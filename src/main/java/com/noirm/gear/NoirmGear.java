@@ -237,6 +237,11 @@ public final class NoirmGear {
 
     private NoirmGear() {}
 
+    /** Outfits only a master gives at graduation (no recipe): the Copy Ninja's set. */
+    public static boolean isMasterGift(net.minecraft.resources.ResourceLocation id) {
+        return id != null && id.getPath().startsWith("copy_ninja_");
+    }
+
     private static RegistryObject<Item> piece(String id, GearMaterial material, ArmorItem.Type type, String texture) {
         return piece(id, material, type, texture, GearPerk.NONE, 0f);
     }

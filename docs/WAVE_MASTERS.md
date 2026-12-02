@@ -236,3 +236,21 @@ reads), and earned the Sannin title with the others by surviving Hanzō.
 1. The framework plus **Kakashi** (he reuses the most existing systems).
 2. **Jiraiya and Tsunade**, plus a basic summon system (toad, slug, ninken).
 3. **Orochimaru** (Curse Mark, hideout, the mind fight).
+
+## Part 1 as built (2026-12-02, branch `claude/wave-masters-1`)
+- **Framework** (`com.noirm.master`): an optional `apprenticeship` object in a master's JSON (`Apprenticeship`) turns a
+  master into a canon master; the classic ones are untouched. Player state: `ApprenticeRecord` per master inside
+  `MasterProgress` (saved with ShinobiData, server-only). Rules: `Apprentices` (bond tiers 0/10/30/70/150, gifts once a
+  day, arcs of typed steps `story`/`drill`/`field`/`spar`/`errand`/`wait`/`bell`, clones ×(1 + 0.8 per clone) on drills
+  with fatigue, the master's eye and homework, graduation). Lessons can name an `arc` they need.
+- **World**: `MasterWorld` (saved data: one body per master, death/return day, memorial stones, aid cooldown),
+  `MasterRoaming` (dawn routine at memorial stones in Leaf villages, leaving, villager rumours), `MasterBoss` (hit twice
+  → legend-tier fight; killed → gone `return_days`, grudge `grudge_days`; aid when a pupil is downed, ambushed by hunters
+  or joins a war).
+- **Kakashi**: `data/noirm/masters/kakashi.json` (12 arcs, 9 lessons), the bell test (`BellTest`), new jutsu
+  Raikiri, Lightning Clone, Ninken Pack (`NinkenPack`), perks Copy Mastery and Team Tactics, Chidori/Raikiri
+  counterable by guard or dodge without a Sharingan. Research and mapping: [`masters/kakashi.md`](masters/kakashi.md).
+- **UI**: master screen shows bond, arc step and homework; the Handbook's Masters chapter lists your masters
+  (journal packet), also `/noirm master journal`.
+- **Not in part 1**: Jiraiya, Tsunade, Orochimaru, Toad Mountain, the summon system for other clans, masters hunting a
+  grudge-holder, rival disciples, Sannin clashes. The pattern memory hook is `Apprentices.habitSource`.

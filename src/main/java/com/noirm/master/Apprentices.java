@@ -224,6 +224,10 @@ public final class Apprentices {
     /** Extra rules for a canon master's lesson: the grudge, rivals and the arc it needs. Null if none apply. */
     public static Component lessonBlocker(ShinobiData data, ResourceLocation master, MasterDefinition def, MasterDefinition.Lesson lesson,
                                           Long today) {
+        ApprenticeRecord grudge = data.masters().apprenticeIfAny(master.toString());
+        if (today != null && grudge != null && grudge.grudgeUntil > today) {
+            return Component.translatable("screen.noirm.master.why.grudge", grudge.grudgeUntil - today);
+        }
         if (!lesson.arc().isEmpty()) {
             ApprenticeRecord rec = data.masters().apprenticeIfAny(master.toString());
             if (rec == null || !rec.arcsDone.contains(lesson.arc())) {
