@@ -1,5 +1,8 @@
 # The world wave: hunter squads, wars, more villages, the downed system
 
+> **v0.8 follow-up** ([`WAVE_DOWNED_POLISH.md`](WAVE_DOWNED_POLISH.md)): the crawl pose, carrying the downed to safety,
+> war XP ×5 (cap ×10) and fame-and-fear heat from ninja kills. Numbers below that changed are marked there.
+
 The owner's brief (2026-12-02), in our words, with the design as built. Both parts are built in **NOIRM v0.7
 (= v0.24.0, branch `claude/wave-squads-wars`)**: Part B (hunter squads and world events) first, then, at the owner's
 request in the same session, Part A (villages, more wild ninjas, the downed system).

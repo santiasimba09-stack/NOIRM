@@ -54,7 +54,12 @@ public class NoirmPlayerRenderer extends PlayerRenderer {
     /** The animation's {@code body} bone moves the whole character (lunges, spins, bob, lean). */
     @Override
     protected void setupRotations(AbstractClientPlayer player, PoseStack poseStack, float ageInTicks, float rotationYaw, float partialTicks) {
-        super.setupRotations(player, poseStack, ageInTicks, rotationYaw, partialTicks);
+        if (!player.isInWater() && (com.noirm.client.DownedClient.isDowned(player) || HumanoidAnimator.lyingWeight(player) > 0f)) {
+            // Down or carried: our posture lays the body down; vanilla's swim tilt (the prone pose) would double it.
+            poseStack.mulPose(com.mojang.math.Axis.YP.rotationDegrees(180f - rotationYaw));
+        } else {
+            super.setupRotations(player, poseStack, ageInTicks, rotationYaw, partialTicks);
+        }
         applyBody(HumanoidAnimator.bodyTransform(player, ageInTicks, player.walkAnimation.position(partialTicks),
                 player.walkAnimation.speed(partialTicks)), poseStack);
     }

@@ -2,6 +2,32 @@
 
 Newest first. One entry per working session or PR.
 
+## 2026-12-02 — NOIRM v0.8 (= v0.26.0): the downed polish (branch `claude/wave-downed-polish`; protocol 42)
+
+Brief and design: [`WAVE_DOWNED_POLISH.md`](WAVE_DOWNED_POLISH.md).
+
+- **A visible crawl pose.** A downed player lies face down and crawls (arms reaching forward in turn, legs dragging),
+  drawn by our own animation engine; everyone around sees it. The hitbox shrinks to the crawling height (0.6 blocks).
+  Crawling is at sneak speed (the old heavy slowness is gone). A beaten (yielded) ninja lies down the same way, with
+  the same small hitbox, and crawls slowly away from whoever beat it. One new packet (protocol 41 → 42).
+- **Carrying the downed to safety.** With enemies within 16 blocks, a rescuer that reaches you (crew mate, resident,
+  neutral ninja, a great hound on its back) **picks you up** and runs away from them; once nobody hostile is near for
+  3 s it puts you down and you get up (wounded, as before). With no enemies near they revive you on the spot as before.
+  **Another player** picks you up with sneak + use (sneak 1 s to put you down). The carrier walks 35 % slower and
+  can't attack; **one hit of 6 or more** on the carrier drops you (still downed). Your bleed-out clock stops while
+  carried. **Beaten enemy ninjas** are carried off by their group mates the same way, and get back up when safe.
+  Poses: the carrier holds the body across the shoulders, the carried hangs limp. Config: `downed.carryMaxSeconds`
+  (30), `downed.carryDropDamage` (6).
+- **War XP ×5** ("born in war: very strong or dead young"). `events.warXpMultiplier` defaults to 5; the event cap went
+  from ×5 to ×10 (config range 1–10). Your own bonuses (training weights, a stronger opponent, the training-speed
+  config) still multiply on top. *An existing `config/noirm-common.toml` keeps 2: delete that line to take the new
+  default.*
+- **Fame and fear.** Every ninja you (or your crew or hound) kill raises your heat by `hunts.famePerKill` × (1 + its
+  class: D 1 … S 5), fading by 1 per `hunts.fameFadeMinutes` (5) of play, at most `hunts.fameMax` (30). Shown as
+  "fame and fear +N" in `/noirm hunt`. Hunts still depend only on heat.
+- Tests: the prone pose and hitbox (players and ninjas), carried → safe → revived, a hard hit drops the body, an ally
+  carries a beaten ninja off, war ×5 (and room above it), fame rising, capped, fading.
+
 ## 2026-12-02 — NOIRM v0.7 (= v0.25.0): hunter squads, the Ninja War, more villages, the downed system (branch `claude/wave-squads-wars`; protocol 41, unchanged)
 
 Brief and design: [`WAVE_WORLD.md`](WAVE_WORLD.md). (The brief asked for v0.24.0, but the Shukaku release already uses
