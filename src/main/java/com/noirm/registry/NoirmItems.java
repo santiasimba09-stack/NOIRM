@@ -52,6 +52,14 @@ public final class NoirmItems {
     public static final RegistryObject<Item> VILLAGE_MERCHANT_SPAWN_EGG = ITEMS.register("village_merchant_spawn_egg",
             () -> new ForgeSpawnEggItem(NoirmEntities.VILLAGE_MERCHANT, 0xE8D3A9, 0xD9661E, new Item.Properties()));
 
+    /** Mount Myōboku's toad, and its giant leaf plant blocks (world wave 1). */
+    public static final RegistryObject<Item> MYOBOKU_TOAD_SPAWN_EGG = ITEMS.register("myoboku_toad_spawn_egg",
+            () -> new ForgeSpawnEggItem(NoirmEntities.MYOBOKU_TOAD, 0xC9822E, 0x5E7A33, new Item.Properties()));
+    public static final RegistryObject<Item> MYOBOKU_STALK = ITEMS.register("myoboku_stalk",
+            () -> new net.minecraft.world.item.BlockItem(NoirmBlocks.MYOBOKU_STALK.get(), new Item.Properties()));
+    public static final RegistryObject<Item> MYOBOKU_LEAF = ITEMS.register("myoboku_leaf",
+            () -> new net.minecraft.world.item.BlockItem(NoirmBlocks.MYOBOKU_LEAF.get(), new Item.Properties()));
+
     /** Eyes taken from a fallen Uchiha, for transplants (see dojutsu/MangekyoTransplant). */
     public static final RegistryObject<Item> SHARINGAN_EYE = ITEMS.register("sharingan_eye",
             () -> new com.noirm.dojutsu.SharinganEyeItem(new Item.Properties().stacksTo(1).rarity(net.minecraft.world.item.Rarity.RARE)));
@@ -86,6 +94,10 @@ public final class NoirmItems {
             BEAST_SPAWN_EGGS.forEach(egg -> event.accept(egg.get().getDefaultInstance()));
             event.accept(VILLAGE_MERCHANT_SPAWN_EGG);
             event.accept(MASTER_SPAWN_EGG);
+            event.accept(MYOBOKU_TOAD_SPAWN_EGG);
+        } else if (event.getTabKey() == CreativeModeTabs.NATURAL_BLOCKS) {
+            event.accept(MYOBOKU_STALK);
+            event.accept(MYOBOKU_LEAF);
         } else if (event.getTabKey() == CreativeModeTabs.FOOD_AND_DRINKS) {
             event.accept(RAMEN);
         } else if (event.getTabKey() == CreativeModeTabs.COMBAT) {

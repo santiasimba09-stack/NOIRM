@@ -25,6 +25,13 @@ public final class NoirmBlocks {
             () -> new com.noirm.jutsu.WoodReleaseBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GREEN).strength(3f, 8f)
                     .sound(SoundType.WOOD).noLootTable()));
 
+    /** Mount Myōboku's giant leaf plants: the tall green stalk and the broad leaf (world wave 1; our own textures, tools/landgen). */
+    public static final RegistryObject<Block> MYOBOKU_STALK = BLOCKS.register("myoboku_stalk",
+            () -> new net.minecraft.world.level.block.RotatedPillarBlock(BlockBehaviour.Properties.of().mapColor(MapColor.PLANT).strength(1.5f)
+                    .sound(SoundType.BAMBOO_WOOD)));
+    public static final RegistryObject<Block> MYOBOKU_LEAF = BLOCKS.register("myoboku_leaf",
+            () -> new Block(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_CYAN).strength(0.6f).sound(SoundType.AZALEA_LEAVES)));
+
     private NoirmBlocks() {}
 
     public static void register(IEventBus modBus) {
