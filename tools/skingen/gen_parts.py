@@ -1170,6 +1170,52 @@ def part_face_bandage():
     return p
 
 
+COPY_MASK = hx("#17181d")
+COPY_SCAR = hx("#b5786c")
+
+
+def part_copy_face():
+    """The Copy Ninja's face (outer head layer, fixed colours): a black cloth mask over the lower face
+    up to the nose bridge, his left eye (the texture-right one) as a red Sharingan, and a vertical scar
+    running down through it. His hair comes from the look's hair style."""
+    p = Part(tint=False)
+    style = "narrow"
+
+    def fn(f):
+        if f.name in ("top", "bottom"):
+            return None
+        X, Y = f.X, f.Y
+        k = weave(f, 101, -0.1)
+        if f.name == "front":
+            top = MASK_TOP + 0.12 * np.abs(X - 4) ** 1.3 * 0.25
+            a = np.clip((Y - top) * SCALE + 0.5, 0, 1)
+            k = k + 0.5 * gauss(f, 4, 5.6, 0.32, 0.6) - 0.3 * gauss(f, 4.55, 5.9, 0.25, 0.5)  # over the nose
+            k = k + crease(f, 2.2, 6.2, 3.6, 7.4, 0.18, 0.4) + crease(f, 5.8, 6.2, 4.4, 7.4, 0.18, 0.4)
+            k = k + crease(f, 3.4, 6.9, 4.6, 6.9, 0.14, 0.25)
+            k = k + A.round_edges(f, 0.25)
+            k = k + 0.25 * np.exp(-((Y - top - 0.15) / 0.12) ** 2) - 0.3 * np.exp(-((Y - top - 0.38) / 0.06) ** 2)
+            rgb = tone(COPY_MASK, k)
+            eye_rgb, eye_a = _sharingan_pixels(f, style, (A.EYE_XS[1],))
+            rgb = np.where((eye_a > a)[..., None], eye_rgb, rgb)
+            a = np.maximum(a, eye_a)
+            cx = A.EYE_XS[1]
+            scar = stroke(f, [(cx + 0.28, A.EYE_Y - 1.7), (cx + 0.05, A.EYE_Y + 0.1), (cx - 0.15, A.EYE_Y + 1.9)], 0.17, 0.05) * (Y < MASK_TOP + 0.05)
+            rgb = np.where((scar > 0.5)[..., None], tone(COPY_SCAR, np.where(Y > A.EYE_Y + 0.1, -0.2, 0.25)), rgb)
+            a = np.maximum(a, np.where(scar > 0.5, 1.0, 0.0))
+            return rgb, a
+        if f.side:
+            top = MASK_TOP + 0.1 * (8 - f.MX) * 0.1
+            a = np.clip((Y - top) * SCALE + 0.5, 0, 1)
+            k = k - 0.15 - 0.3 * sstep(3.5, 0, f.MX) + crease(f, 1.0, 6.0, 3.5, 7.0, 0.18, 0.3)
+            k = k + 0.25 * np.exp(-((Y - top - 0.15) / 0.12) ** 2) - 0.3 * np.exp(-((Y - top - 0.38) / 0.06) ** 2)
+            return tone(COPY_MASK, k), a
+        a = np.clip((Y - MASK_TOP) * SCALE + 0.5, 0, 1)
+        return tone(COPY_MASK, k - 0.35 + seam(f, [(4, MASK_TOP), (4, 8)], 0.3)), a
+
+    hat_paint(p, fn)
+    return p
+
+
 # ---------------------------------------------------------------------------
 # Dojutsu layers, one per eye style (drawn full-bright over the head; see client/SharinganEyesLayer)
 # ---------------------------------------------------------------------------
@@ -1188,40 +1234,42 @@ def _dot(f, x, y):
     return A.crisp(box_cov(f, x - q, y - q, x + q, y + q))
 
 
+def _sharingan_pixels(f, style, xs):
+    """The Sharingan's pixels on a head front face for the eyes at x positions xs: (rgb, alpha)."""
+    s = A.EYE_SHAPES[style]
+    q = 0.25
+    rgb = np.zeros(f.X.shape + (3,), np.float32)
+    a = f.zeros()
+    for cx in xs:
+        vis = visible_iris(f, cx, s)
+        ix, iy = A.iris_centre(cx, s)
+        rx, ry = A.iris_radii(s)
+        top, _ = A.lid_curves(f.X, cx, s)
+        d = ell_d(f, ix, iy, rx, ry)
+        v = (f.Y - iy) / ry
+        col = rgb_of(DOJUTSU_RED, f.X.shape).copy()
+        col = np.where((v > 0.15)[..., None], np.array(DOJUTSU_RED_LIGHT, np.float32), col)
+        col = np.where((f.Y - top < 0.3)[..., None], np.array(DOJUTSU_RED_DARK, np.float32), col)
+        col = np.where(((d > 0.8) & (v > 0.3))[..., None], np.array(DOJUTSU_RING, np.float32), col)
+        # the pupil, and three tomoe around it (one above, two below: a turning pinwheel)
+        marks = _dot(f, ix, iy)
+        for dx, dy in ((0, -1), (-1, 1), (1, 1)):
+            marks = np.maximum(marks, _dot(f, ix + dx * q, iy + dy * q))
+        col = np.where((marks > 0)[..., None], np.array(DOJUTSU_BLACK, np.float32), col)
+        shine = _dot(f, ix - q, iy - q)
+        col = np.where((shine > 0)[..., None], np.array((255, 214, 206), np.float32), col)
+        rgb = np.where((vis > 0)[..., None], col, rgb)
+        a = np.maximum(a, vis)
+    return rgb, a
+
+
 def part_sharingan_eyes(style):
     """The Sharingan over one eye style (client/SharinganEyesLayer draws it opaque and full-bright
     over the head): a red iris that fits that style's opening exactly (the lid still cuts across
     it), a dark ring, a lighter lower half, a black pupil with three tomoe around it and a small
     highlight. Only the iris pixels you can see are drawn."""
-    s = A.EYE_SHAPES[style]
     p = Part(tint=False)
-    q = 0.25
-
-    def fn(f):
-        rgb = np.zeros(f.X.shape + (3,), np.float32)
-        a = f.zeros()
-        for cx in A.EYE_XS:
-            vis = visible_iris(f, cx, s)
-            ix, iy = A.iris_centre(cx, s)
-            rx, ry = A.iris_radii(s)
-            top, _ = A.lid_curves(f.X, cx, s)
-            d = ell_d(f, ix, iy, rx, ry)
-            v = (f.Y - iy) / ry
-            col = rgb_of(DOJUTSU_RED, f.X.shape).copy()
-            col = np.where((v > 0.15)[..., None], np.array(DOJUTSU_RED_LIGHT, np.float32), col)
-            col = np.where((f.Y - top < 0.3)[..., None], np.array(DOJUTSU_RED_DARK, np.float32), col)
-            col = np.where(((d > 0.8) & (v > 0.3))[..., None], np.array(DOJUTSU_RING, np.float32), col)
-            # the pupil, and three tomoe around it (one above, two below: a turning pinwheel)
-            marks = _dot(f, ix, iy)
-            for dx, dy in ((0, -1), (-1, 1), (1, 1)):
-                marks = np.maximum(marks, _dot(f, ix + dx * q, iy + dy * q))
-            col = np.where((marks > 0)[..., None], np.array(DOJUTSU_BLACK, np.float32), col)
-            shine = _dot(f, ix - q, iy - q)
-            col = np.where((shine > 0)[..., None], np.array((255, 214, 206), np.float32), col)
-            rgb = np.where((vis > 0)[..., None], col, rgb)
-            a = np.maximum(a, vis)
-        return rgb, a
-    head_front(p, fn)
+    head_front(p, lambda f: _sharingan_pixels(f, style, A.EYE_XS))
     return p
 
 
@@ -1411,6 +1459,24 @@ CLANS = {
         "wraps": [[1, 1]],
         "mark": [["none", 1]],
         "accessory": [["none", 1]],
+        "accessory_color": ACC_COLORS,
+    },
+    # The Copy Ninja (Kakashi's master look): pale skin, spiky silver hair, a dark grey right eye, the
+    # black mask + red Sharingan + scar (the accessory "copy_face"), navy long-sleeved shirt and trousers.
+    "copy_ninja": {
+        "skin": [["#ecc9ac", 1]],
+        "hair_style": [["spiky", 1]],
+        "hair_color": [["#d9dce2", 1]],
+        "eyes": [["narrow", 1]],
+        "eye_color": [["#2e3036", 1]],
+        "brows": [["thin", 1]],
+        "shirt": [["longsleeve", 1]],
+        "shirt_color": [["#1c2438", 1]],
+        "pants": [["long", 1]],
+        "pants_color": [["#1c2438", 1]],
+        "wraps": [[1, 1]],
+        "mark": [["none", 1]],
+        "accessory": [["copy_face", 1]],
         "accessory_color": ACC_COLORS,
     },
     # The Stone Hermit (our own sage master, senjutsu): weathered tan skin, long ash-white hair,
@@ -1669,6 +1735,7 @@ def main():
     parts["acc_head_bandage"] = part_head_bandage()
     parts["acc_eyepatch"] = part_eyepatch()
     parts["acc_face_bandage"] = part_face_bandage()
+    parts["acc_copy_face"] = part_copy_face()
     for name, part in parts.items():
         part.save(os.path.join(OUT_DIR, name + ".png"))
     write_dojutsu()

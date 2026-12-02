@@ -4024,5 +4024,13 @@
   "downed.noirm.carried_safe": "%s carried you to safety: you get up",
   "downed.noirm.bar_carried": "Carried by %s, away from the enemies…",
   "downed.noirm.bar_carried_safe": "Carried by %s: safe, getting you up…",
-  "downed.noirm.dropped": "Your carrier was hit: you're dropped!"
+  "downed.noirm.dropped": "Your carrier was hit: you're dropped!",
+  "item.noirm.copy_ninja_headband": "Copy Ninja's Forehead Protector",
+  "item.noirm.copy_ninja_vest": "Copy Ninja's Flak Vest",
+  "item.noirm.copy_ninja_pants": "Copy Ninja's Trousers",
+  "item.noirm.copy_ninja_sandals": "Copy Ninja's Sandals",
+  "item.noirm.white_chakra_sabre": "White Chakra Sabre",
+  "item.noirm.joke_novel": "Joke Novel",
+  "item.noirm.training_bell": "Training Bell",
+  "item.noirm.master_letter": "Master's Letter"
 }

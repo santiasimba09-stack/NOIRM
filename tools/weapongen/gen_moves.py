@@ -285,6 +285,9 @@ STATS = {
     "tanto": {"moveset": "tanto", "damage": 4.5, "speed": 2.4, "reach": 0.0, "durability": 300, "enchantability": 16, "trait": "backstab",
               # Lightning (White Fang's glowing short blade): a stab in the back paralyses.
               "flow": {"nature": "lightning", "damage": 1.1, "chakra": 1.5, "backstab_stun": 14}},
+    # His father's white chakra tanto: a tanto with more bite and a longer stun (Kakashi's master items).
+    "white_chakra_sabre": {"moveset": "tanto", "damage": 6.5, "speed": 2.4, "reach": 0.0, "durability": 1500, "enchantability": 20, "trait": "backstab",
+                           "flow": {"nature": "lightning", "damage": 1.5, "chakra": 1.0, "backstab_stun": 20}},
     "katana": {"moveset": "katana", "damage": 7.0, "speed": 1.5, "reach": 0.5, "durability": 600, "enchantability": 16, "trait": "none",
                "flow": {"nature": "lightning", "damage": 1.25, "chakra": 2.0, "stun": 5}},
     "nodachi": {"moveset": "greatsword", "damage": 10.0, "speed": 0.85, "reach": 1.0, "durability": 700, "enchantability": 12, "trait": "cleave",
