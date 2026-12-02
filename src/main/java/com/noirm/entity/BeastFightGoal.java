@@ -66,6 +66,10 @@ final class BeastFightGoal extends Goal {
         }
         drumming = -1;
         beast.getNavigation().stop();
+        if (beast.isGiant()) {
+            beast.giant().cancelAttacks();
+            beast.giant().stop();
+        }
     }
 
     @Override
@@ -75,6 +79,10 @@ final class BeastFightGoal extends Goal {
             return;
         }
         beast.getLookControl().setLookAt(target, 30f, 30f);
+        if (beast.isGiant()) {
+            beast.giant().fight(target); // a 60-block beast fights its own way (BeastGiant)
+            return;
+        }
         double distance = beast.distanceTo(target);
         double reach = beast.getBbWidth() / 2 + 2.5;
         if (attackCooldown > 0) {

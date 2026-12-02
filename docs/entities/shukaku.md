@@ -129,3 +129,46 @@ Each mood holds at least 30 ticks before it can change.
 2. Markings: indigo-black (our mix) or pure manga black or anime blue?
 3. Should Shukaku talk ("ore-sama" taunts in chat) when it turns manic?
 4. Sand moves: a sand-wave or sand-bullet attack next?
+
+## Giant form (owner, 2026-12-02: "a big Shukaku, like 60 blocks tall")
+No canon height exists (sources only say it matched Gamabunta, whose Part II profile lists 17 m), so the owner's 60
+blocks is the spec. By default (`creatures.shukakuSize` = 22) the One-Tail is the giant; below 6 it is the partner-sized
+prototype (the old `creatures.shukakuScale` key was renamed so saved 1.3 values don't hide the giant).
+
+**Its own model** (`shukaku_giant.bbmodel`, `tools/beastgen/gen_shukaku_giant.py`, painted with the shared
+`tools/beastgen/beastkit.py`). The owner's second set of references (statue, anime art, figures, renders) set the body form:
+- a huge **round egg of a body**: a ball of a belly almost on the ground with a radiating sunburst of navy lines, an
+  arched back and a hunched chest rising out of it;
+- a **small head** sunk between broad shoulders, poking forward a little; an **almost flat face** (owner: "his face is
+  supposed to be almost flat") with the wide mouth opening right in it, jagged diamond teeth top and bottom, a small flat
+  nose, small eyes in black patches with a dark stripe back to each ear, pointed ears swept back with dark tips;
+- **long, muscular arms** (bicep, triceps and forearm bulges) bent at the elbow, reaching the ground in front, big hands
+  with four long two-part curved claws and a thumb; short haunches bulging from the belly's sides, clawed feet poking out;
+- a **tail as big as the body**: 12 segments that rise tall behind and curl forward over the back, fanning wide in the
+  middle, covered in staggered rows of big pointed leaf-shaped scales (cut-out cards), each with an eye-shaped navy oval;
+- thin flowing navy **vein lines** everywhere instead of blobs.
+Round masses are stacks of slices (three cubes each: wide, deep, and one turned 45°) shaded from the ellipsoid's own
+normal, so they read as one smooth body; the file stores each mass's shape (`noirm_form`) so the game lights it with smooth
+normals too. 39 bones, 653 cubes, a 1920 px sheet (big plain masses painted at lower density).
+Authored 7.17 blocks tall; drawn at 22 × 2.76 / 7.17 ≈ 8.5 so it stands 60 blocks.
+
+**Behaviour** (`entity/BeastGiant`):
+- no pathfinding (nothing that size fits a path): it walks straight, turning 2.5° a tick, its paws following the ground's
+  height over hills;
+- it tramples trees and plants (terrain rules + mobGriefing; they grow back);
+- each footfall is a camera quake, sand and a thud; when angry it stomps what's under its paws;
+- a boss bar, 6× health (900; vanilla caps health at 1024), sees 96 blocks, can't be knocked back or pushed.
+
+Fights:
+- **claw slam**: rears and raises a paw for 26 ticks, then slams where you stood when it raised it. Run out from under
+  it. The ground cracks.
+- **Drilling Air Bullet**: drums its belly, then three wind balls fly from its mouth to where you were, bursting in craters.
+- Its actions play at 0.6× speed: weight.
+
+**Tail** (owner: "move around like a real tail, in any direction"): it wanders side to side and up and down on seeded
+paths at a mood-set pace (lazy when calm, lashing when angry). Waves travel down it as S-curves, springs carry the motion
+to the tip, it twists a little, the tip flicks now and then, and it streams back in a charge.
+
+Not done yet (follow-ups): multi-part hitboxes (one big box for now), sand attacks, the giant's own taunts; check in game
+whether the silhouette outline still steps on the sliced masses now that they have smooth normals (if so, turn it off
+for the giant: `OUTLINE_PX` path in `ShukakuRenderer`).

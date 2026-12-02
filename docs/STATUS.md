@@ -16,6 +16,9 @@ Inuzuka hound) on top of NOIRM APX 0.1 (= v0.18.0, the baseline). Details: [`CHA
 
 ## In progress
 
+- **Giant Shukaku** (2026-12-02, branch `claude/wave-shukaku`): the One-Tail as a 60-block boss with its own model rebuilt
+  from the owner's references, a living tail, and the "outline only what matters" rule. Waiting for the owner's look in game;
+  the last model passes were not re-tested (owner's call). Then the other tailed beasts the same way.
 - **Shukaku, the One-Tail** (2026-11-26, branch `claude/wave-shukaku`, draft PR, v0.23.0): the first creature from the
   three creature skills: own model, texture, glowing eyes, moods, idle habits, the belly-drum Air Bullet. Beasts 2–9
   still use the zoglin. Brief: [`entities/shukaku.md`](entities/shukaku.md). Waiting for the owner's playtest and

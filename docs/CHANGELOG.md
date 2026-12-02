@@ -2,6 +2,32 @@
 
 Newest first. One entry per working session or PR.
 
+## 2026-12-02 — Giant Shukaku and the outline rule (v0.24.0, branch `claude/wave-shukaku`; protocol 41, unchanged)
+
+- **Outlines only on what matters** (owner): textures no longer ink every cube edge; only eyes, mouth, nose, ears,
+  claws, markings, fur tufts and a few real form edges. A thin silhouette outline is drawn by the renderer
+  (`BakedBbModel.renderOutline`, an inverted hull). The rule is in ART_STYLE.md and the textures skill.
+- **Giant Shukaku, about 60 blocks tall**, now the default One-Tail (`creatures.shukakuSize` 22; below 6 = the
+  partner-sized prototype; the key was renamed from `shukakuScale` so saved values don't hide the giant).
+  - Its own model, rebuilt from the owner's references: a round egg body with a sunburst belly, a small head with an
+    almost flat face and a wide jagged mouth, long muscular arms, haunches with clawed feet, and a huge fan tail of
+    pointed scales curling over the back. 653 cubes, `tools/beastgen/gen_shukaku_giant.py`.
+  - The shared painter `tools/beastgen/beastkit.py`: round masses from slices, tapered limbs, cut-out scale cards,
+    texture density per cube.
+  - The model file can store a mass's shape (`noirm_form`, read by `BbModel`), so the game lights sliced masses with
+    smooth normals.
+- **A boss** (`entity/BeastGiant`): a boss bar and 6× health (900). It walks without pathfinding, its feet following
+  the ground. It tramples trees and plants, which grow back. Its footfalls shake the camera and it stomps when angry.
+  - A claw slam lands where you stood when it raised its paw.
+  - The Drilling Air Bullet fires wind balls that fly to you and burst in craters.
+- **The tail moves like a real tail, in every direction:**
+  - seeded side-to-side and up-and-down wandering, at a pace set by the mood;
+  - S-waves travelling down it, with springs carrying the motion to the tip;
+  - a slow twist, tip flicks, and streaming back in a charge.
+- Tests: 2 new giant game tests, and the beast tests updated for a giant One-Tail. The targeted run was green (26/26)
+  before the last model passes. At the owner's request, the final face, arm, tail-motion and smooth-normal changes
+  were not re-tested, and the full suite was not run.
+
 ## 2026-11-26 — Shukaku, the One-Tail (v0.23.0, branch `claude/wave-shukaku`; protocol 41, unchanged)
 
 The first creature made with the three creature skills (a test of them, the owner's request).

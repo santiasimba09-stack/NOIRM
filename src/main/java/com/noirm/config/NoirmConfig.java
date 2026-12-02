@@ -110,7 +110,7 @@ public final class NoirmConfig {
     // ---------------------------------------------------------------- medicine (foods and pills)
     public static final Value<Double> PILL_STRENGTH = value("medicine.pillStrength", 1.0);
     // ---------------------------------------------------------------- creatures (docs/entities/)
-    public static final Value<Double> SHUKAKU_SCALE = value("creatures.shukakuScale", 1.3);
+    public static final Value<Double> SHUKAKU_SCALE = value("creatures.shukakuSize", 22.0);
 
     public static final ForgeConfigSpec SPEC;
 
@@ -178,8 +178,9 @@ public final class NoirmConfig {
         b.pop();
 
         b.comment("Creatures: sizes of the beasts and summons that have their own models (docs/entities/).").push("creatures");
-        SHUKAKU_SCALE.spec = b.comment("Shukaku's size: 1.0 = a 1.35 x 2.3 block hitbox; the default 1.3 makes it about 3 blocks tall and 4 long. Canon is building-sized.")
-                .defineInRange("shukakuScale", 1.3, 0.5, 4.0);
+        SHUKAKU_SCALE.spec = b.comment("Shukaku's size. 22 (default) = the giant, about 60 blocks tall; 6 or more is a giant (its own movement and attacks,",
+                        "a boss bar); below 6 it is partner-sized (1.3 = about 3 blocks tall) and fights like the other beasts.")
+                .defineInRange("shukakuSize", 22.0, 0.5, 40.0);
         b.pop();
         SPEC = b.build();
     }

@@ -105,6 +105,12 @@ public final class BbModel {
         public final boolean boxUv;
         public final boolean visible;
         public final Map<Side, Face> faces;
+        /**
+         * Optional ({@code "noirm_form"} in the file, written by tools/beastgen): the centre and radii (pixels, before the
+         * cube's rotation) of the round mass this cube is a slice of. Its corners then get the mass's smooth normals,
+         * so a stack of slices is lit as one round body. Null for ordinary cubes.
+         */
+        public float[] formCentre, formRadii;
 
         Cube(String name, String uuid, float[] from, float[] to, float[] origin, float[] rotation, float inflate,
              boolean boxUv, boolean visible, Map<Side, Face> faces) {
@@ -130,7 +136,12 @@ public final class BbModel {
     }
 
     /** One face ready to draw: 4 corners (x, y, z pixels) counter-clockwise from outside, their UVs in texels, the outward normal. */
-    public record Quad(Side side, float[][] pos, float[][] uv, float[] normal, int texture) {}
+    public record Quad(Side side, float[][] pos, float[][] uv, float[] normal, int texture, float[][] vertexNormals) {
+        /** A flat face: every corner has the face's normal. */
+        public Quad(Side side, float[][] pos, float[][] uv, float[] normal, int texture) {
+            this(side, pos, uv, normal, texture, null);
+        }
+    }
 
     /** A keyframe animation: per bone, the rotation/position/scale channels. */
     public record Animation(String name, float length, Loop loop, Map<String, BoneTrack> tracks) {}
@@ -277,8 +288,16 @@ public final class BbModel {
                 faces.put(s, new Face(uv[0], uv[1], uv[2], uv[3], texture(f), f.has("rotation") ? f.get("rotation").getAsInt() : 0));
             }
         }
-        return new Cube(str(c, "name", "cube"), str(c, "uuid", "cube" + System.identityHashCode(c)), from, to, origin, vec(c, "rotation"),
+        Cube cube = new Cube(str(c, "name", "cube"), str(c, "uuid", "cube" + System.identityHashCode(c)), from, to, origin, vec(c, "rotation"),
                 c.has("inflate") ? c.get("inflate").getAsFloat() : 0f, boxUv, !c.has("visibility") || c.get("visibility").getAsBoolean(), faces);
+        if (c.has("noirm_form") && c.get("noirm_form").isJsonObject()) {
+            JsonObject form = c.getAsJsonObject("noirm_form");
+            if (form.has("centre") && form.has("radii")) {
+                cube.formCentre = vec(form, "centre");
+                cube.formRadii = vec(form, "radii");
+            }
+        }
+        return cube;
     }
 
     private static int texture(JsonObject face) {

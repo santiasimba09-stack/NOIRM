@@ -72,7 +72,7 @@ public class TailedBeast extends PathfinderMob implements Enemy, CombatStats, Co
     private static final EntityDataAccessor<Byte> ACTION_ID = SynchedEntityData.defineId(TailedBeast.class, EntityDataSerializers.BYTE);
     private static final EntityDataAccessor<Integer> ACTION_START = SynchedEntityData.defineId(TailedBeast.class, EntityDataSerializers.INT);
     private static final byte ATTACK_EVENT = 4;
-    /** Shukaku's hitbox at scale 1 (blocks; a hunched quadruped, its body about 3 long); {@code creatures.shukakuScale} multiplies it. */
+    /** Shukaku's hitbox at scale 1 (blocks; a hunched quadruped, its body about 3 long); {@code creatures.shukakuSize} multiplies it. */
     public static final float SHUKAKU_WIDTH = 1.35f, SHUKAKU_HEIGHT = 2.3f;
     /** A mood holds at least this long before it can change (no flicker). */
     static final int MOOD_HOLD = 30;
@@ -90,6 +90,14 @@ public class TailedBeast extends PathfinderMob implements Enemy, CombatStats, Co
     public static final byte ACTION_NONE = 0, ACTION_CLAW = 1, ACTION_DRUM = 2, ACTION_LAUGH = 3, ACTION_SNIFF = 4,
             ACTION_SHAKE = 5, ACTION_YAWN = 6, ACTION_ROAR = 7;
 
+    private final BeastGiant giant = new BeastGiant(this);
+    private net.minecraft.server.level.ServerBossEvent bossBar;
+    /** Shukaku's model height in blocks at scale 1, tail arch included (measured from the .bbmodel). */
+    public static final float SHUKAKU_MODEL_HEIGHT = 2.76f;
+    /** The giant's own model (shukaku_giant.bbmodel) is authored this tall, in blocks (measured, tail arch included). */
+    public static final float GIANT_MODEL_HEIGHT = 7.165f;
+    /** The giant's hitbox at scale 1: square, as wide as the body is long, so the head and claws are inside it. */
+    public static final float GIANT_WIDTH = 2.4f, GIANT_HEIGHT = 2.3f;
     private int moodHeld;
     private boolean wasOnGround = true;
     private int quietTicks;
@@ -145,14 +153,24 @@ public class TailedBeast extends PathfinderMob implements Enemy, CombatStats, Co
 
     @Override
     protected void registerGoals() {
-        goalSelector.addGoal(0, new FloatGoal(this));
+        goalSelector.addGoal(0, new FloatGoal(this) {
+            @Override
+            public boolean canUse() {
+                return !isGiant() && super.canUse(); // a giant wades
+            }
+        });
         goalSelector.addGoal(1, new BeastFightGoal(this));
         // Idle habits (docs/entities/shukaku.md): each runs only when calm and sets ACTION for the renderer.
         goalSelector.addGoal(4, new BeastIdleGoal(this, ACTION_SNIFF, 60, 200, 500, true));
         goalSelector.addGoal(4, new BeastIdleGoal(this, ACTION_SHAKE, 30, 400, 800, true));
         goalSelector.addGoal(4, new BeastIdleGoal(this, ACTION_LAUGH, 36, 400, 800, true));
         goalSelector.addGoal(4, new BeastIdleGoal(this, ACTION_YAWN, 40, 600, 1200, true));
-        goalSelector.addGoal(5, new WaterAvoidingRandomStrollGoal(this, 0.6));
+        goalSelector.addGoal(5, new WaterAvoidingRandomStrollGoal(this, 0.6) {
+            @Override
+            public boolean canUse() {
+                return !isGiant() && super.canUse(); // a giant wanders on its own (BeastGiant): no path fits it
+            }
+        });
         goalSelector.addGoal(6, new LookAtPlayerGoal(this, Player.class, 16f));
         goalSelector.addGoal(7, new RandomLookAroundGoal(this));
         targetSelector.addGoal(1, new HurtByTargetGoal(this));
@@ -169,12 +187,22 @@ public class TailedBeast extends PathfinderMob implements Enemy, CombatStats, Co
     public void setTails(int tails) {
         int clamped = Mth.clamp(tails, 1, BijuData.MAX_TAILS);
         entityData.set(TAILS, (byte) clamped);
+        boolean giantNow = isGiant();
         AttributeInstance health = getAttribute(Attributes.MAX_HEALTH);
         if (health != null) {
-            health.setBaseValue(healthFor(clamped) * com.noirm.config.NoirmConfig.NPC_HEALTH.get()); // config: difficulty.npcHealth
+            health.setBaseValue(healthFor(clamped) * (giantNow ? BeastGiant.HEALTH : 1f)
+                    * com.noirm.config.NoirmConfig.NPC_HEALTH.get()); // config: difficulty.npcHealth
+        }
+        AttributeInstance follow = getAttribute(Attributes.FOLLOW_RANGE);
+        if (follow != null) {
+            follow.setBaseValue(giantNow ? BeastGiant.FOLLOW_RANGE : 40);
+        }
+        AttributeInstance knock = getAttribute(Attributes.KNOCKBACK_RESISTANCE);
+        if (knock != null) {
+            knock.setBaseValue(giantNow ? 1.0 : 0.8);
         }
         setHealth(getMaxHealth());
-        CombatStates.get(this).setMaxPosture(150f + 25f * clamped);
+        CombatStates.get(this).setMaxPosture(maxPosture());
         refreshDimensions();
     }
 
@@ -187,7 +215,44 @@ public class TailedBeast extends PathfinderMob implements Enemy, CombatStats, Co
         return tails() == 1;
     }
 
-    /** {@code creatures.shukakuScale} (config), read when the size is refreshed, not every tick. */
+    /** Shukaku at {@code creatures.shukakuSize} ≥ {@link BeastGiant#FROM_SCALE}: the 60-block giant (default). */
+    public boolean isGiant() {
+        return isShukaku() && shukakuScale() >= BeastGiant.FROM_SCALE;
+    }
+
+    public BeastGiant giant() {
+        return giant;
+    }
+
+    /**
+     * The scale its model is drawn at: the giant has its own, taller model, drawn so it stands as tall as the
+     * prototype would at {@code creatures.shukakuSize} (22: about 60 blocks).
+     */
+    public float renderScale() {
+        return isGiant() ? shukakuScale() * SHUKAKU_MODEL_HEIGHT / GIANT_MODEL_HEIGHT : scale();
+    }
+
+    /** How fast the renderer plays its actions (and the server times them): a giant moves with weight. */
+    public float animSpeed() {
+        return isGiant() ? 0.6f : 1f;
+    }
+
+    /** How far in front of you {@code /noirm beast spawn} puts this beast. */
+    public static double spawnDistance(int tails) {
+        return tails == 1 && shukakuScale() >= BeastGiant.FROM_SCALE ? 1.6 * shukakuScale() : 6 + tails;
+    }
+
+    private float maxPosture() {
+        return (150f + 25f * tails()) * (isGiant() ? 8f : 1f);
+    }
+
+    /** Stops walking (navigation and the giant's own stride): idle habits that hold still use it. */
+    public void holdStill() {
+        getNavigation().stop();
+        giant.stop();
+    }
+
+    /** {@code creatures.shukakuSize} (config), read when the size is refreshed, not every tick. */
     public static float shukakuScale() {
         return com.noirm.config.NoirmConfig.f(com.noirm.config.NoirmConfig.SHUKAKU_SCALE);
     }
@@ -195,9 +260,71 @@ public class TailedBeast extends PathfinderMob implements Enemy, CombatStats, Co
     @Override
     public EntityDimensions getDimensions(Pose pose) {
         if (isShukaku()) {
-            return EntityDimensions.scalable(SHUKAKU_WIDTH, SHUKAKU_HEIGHT).scale(shukakuScale());
+            return shukakuDimensions();
         }
         return super.getDimensions(pose).scale(scale());
+    }
+
+    private EntityDimensions shukakuDimensions() {
+        float s = shukakuScale();
+        return s >= BeastGiant.FROM_SCALE ? EntityDimensions.scalable(GIANT_WIDTH, GIANT_HEIGHT).scale(s)
+                : EntityDimensions.scalable(SHUKAKU_WIDTH, SHUKAKU_HEIGHT).scale(s);
+    }
+
+    @Override
+    protected float getStandingEyeHeight(Pose pose, EntityDimensions dims) {
+        return tails() == 1 && shukakuScale() >= BeastGiant.FROM_SCALE ? dims.height * 0.6f : super.getStandingEyeHeight(pose, dims);
+    }
+
+    @Override
+    public void tick() {
+        noPhysics = isGiant(); // walks through trees and over hills on its own (BeastGiant); nothing suffocates it
+        super.tick();
+    }
+
+    @Override
+    public boolean isPushable() {
+        return !isGiant() && super.isPushable();
+    }
+
+    @Override
+    protected void pushEntities() {
+        if (!isGiant()) {
+            super.pushEntities(); // a giant doesn't shove everything inside its huge box; it stomps instead
+        }
+    }
+
+    @Override
+    public net.minecraft.world.phys.AABB getBoundingBoxForCulling() {
+        float s = scale();
+        return isGiant() ? getBoundingBox().inflate(s * 0.6, s * 0.4, s * 0.6) : super.getBoundingBoxForCulling();
+    }
+
+    @Override
+    public void startSeenByPlayer(net.minecraft.server.level.ServerPlayer player) {
+        super.startSeenByPlayer(player);
+        bossBar().addPlayer(player);
+    }
+
+    @Override
+    public void stopSeenByPlayer(net.minecraft.server.level.ServerPlayer player) {
+        super.stopSeenByPlayer(player);
+        bossBar().removePlayer(player);
+    }
+
+    /** The giant gets a boss health bar (others don't show one). */
+    public net.minecraft.server.level.ServerBossEvent bossBar() {
+        if (bossBar == null) {
+            bossBar = new net.minecraft.server.level.ServerBossEvent(getDisplayName(), net.minecraft.world.BossEvent.BossBarColor.YELLOW,
+                    net.minecraft.world.BossEvent.BossBarOverlay.NOTCHED_10);
+            bossBar.setVisible(isGiant());
+        }
+        return bossBar;
+    }
+
+    @Override
+    protected float getSoundVolume() {
+        return isGiant() ? 6f : super.getSoundVolume();
     }
 
     // ---------------------------------------------------------------- mood and actions (synced, for the renderer)
@@ -373,8 +500,8 @@ public class TailedBeast extends PathfinderMob implements Enemy, CombatStats, Co
         if (attackAnimation > 0) {
             attackAnimation--;
         }
-        if (isShukaku() && tickCount % 100 == 7 && Math.abs(getBbWidth() - SHUKAKU_WIDTH * shukakuScale()) > 0.01f) {
-            refreshDimensions(); // creatures.shukakuScale changed (config reload)
+        if (isShukaku() && tickCount % 100 == 7 && Math.abs(getBbWidth() - shukakuDimensions().width) > 0.01f) {
+            refreshDimensions(); // creatures.shukakuSize changed (config reload)
         }
         if (level().isClientSide()) {
             chakraAura();
@@ -386,8 +513,17 @@ public class TailedBeast extends PathfinderMob implements Enemy, CombatStats, Co
             summonPoof();
         }
         updateMood();
+        boolean giantNow = isGiant();
+        setNoGravity(giantNow);
+        if (giantNow && level() instanceof ServerLevel level) {
+            giant.tick(level);
+        }
+        if (tickCount % 10 == 0) {
+            bossBar().setVisible(giantNow);
+            bossBar().setProgress(Mth.clamp(getHealth() / getMaxHealth(), 0f, 1f));
+        }
         if (tickCount % 100 == 1) {
-            CombatStates.get(this).setMaxPosture(150f + 25f * tails());
+            CombatStates.get(this).setMaxPosture(maxPosture());
         }
         if (isSubdued()) {
             setDeltaMovement(getDeltaMovement().multiply(0, 1, 0));
@@ -564,6 +700,9 @@ public class TailedBeast extends PathfinderMob implements Enemy, CombatStats, Co
 
     @Override
     public float getVoicePitch() {
+        if (isGiant()) {
+            return 0.45f;
+        }
         return 1.1f - 0.06f * tails();
     }
 

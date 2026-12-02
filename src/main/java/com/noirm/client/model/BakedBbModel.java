@@ -163,7 +163,14 @@ public final class BakedBbModel {
                     data[n * 5 + 3] = q.uv()[n][0] / tw;
                     data[n * 5 + 4] = q.uv()[n][1] / th;
                 }
-                part.quads.add(new BakedQuad(data, q.normal()[0], q.normal()[1], q.normal()[2], q.side().ordinal()));
+                float[] vn = null;
+                if (q.vertexNormals() != null) {
+                    vn = new float[12];
+                    for (int n = 0; n < 4; n++) {
+                        System.arraycopy(q.vertexNormals()[n], 0, vn, n * 3, 3);
+                    }
+                }
+                part.quads.add(new BakedQuad(data, q.normal()[0], q.normal()[1], q.normal()[2], q.side().ordinal(), vn));
             }
         }
         byName.putIfAbsent(bone.name, part);
@@ -173,7 +180,8 @@ public final class BakedBbModel {
         return part;
     }
 
-    record BakedQuad(float[] data, float nx, float ny, float nz, int side) {}
+    /** {@code vn}: per-corner normals (x, y, z × 4) for slices of a round mass, else null (the face normal). */
+    record BakedQuad(float[] data, float nx, float ny, float nz, int side, float[] vn) {}
 
     /** One posable part (a Blockbench group). */
     public static final class Part {
@@ -242,6 +250,9 @@ public final class BakedBbModel {
                 float[] d = q.data;
                 for (int n = 0; n < 4; n++) {
                     int i = n * 5;
+                    if (q.vn != null) {
+                        nm.transform(NRM.set(q.vn[n * 3], q.vn[n * 3 + 1], q.vn[n * 3 + 2]));
+                    }
                     m.transform(POS.set(d[i], d[i + 1], d[i + 2], 1f));
                     out.vertex(POS.x(), POS.y(), POS.z(), cr, cg, cb, a, d[i + 3], d[i + 4], overlay, light, NRM.x(), NRM.y(), NRM.z());
                 }
@@ -272,7 +283,9 @@ public final class BakedBbModel {
                 float[] d = q.data;
                 for (int n = 3; n >= 0; n--) { // reversed winding: only the shell's far side survives culling
                     int i = n * 5;
-                    m.transform(POS.set(d[i] + q.nx * t, d[i + 1] + q.ny * t, d[i + 2] + q.nz * t, 1f));
+                    // smooth masses push out along their smooth normal: one closed shell, no line at every slice
+                    float ex = q.vn != null ? q.vn[n * 3] : q.nx, ey = q.vn != null ? q.vn[n * 3 + 1] : q.ny, ez = q.vn != null ? q.vn[n * 3 + 2] : q.nz;
+                    m.transform(POS.set(d[i] + ex * t, d[i + 1] + ey * t, d[i + 2] + ez * t, 1f));
                     out.vertex(POS.x(), POS.y(), POS.z(), r, g, b, 1f, d[i + 3], d[i + 4],
                             net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY, light, NRM.x(), NRM.y(), NRM.z());
                 }

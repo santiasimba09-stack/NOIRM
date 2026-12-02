@@ -48,7 +48,7 @@ final class BeastIdleGoal extends Goal {
         endsAt = beast.level().getGameTime() + duration; // game time: vanilla ticks most goals only every other tick
         beast.setAction(action);
         if (getFlags().contains(Flag.MOVE)) {
-            beast.getNavigation().stop();
+            beast.holdStill();
         }
     }
 

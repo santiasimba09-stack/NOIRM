@@ -157,7 +157,7 @@ public final class SpawnCommand {
         if (beast == null) {
             return 0;
         }
-        place(source, beast, 6 + tails);
+        place(source, beast, TailedBeast.spawnDistance(tails)); // giant Shukaku stands well clear of you
         beast.setTails(tails);
         source.getLevel().addFreshEntity(beast);
         return Cmd.ok(source, "command.noirm.spawn.spawned", beast.getDisplayName());

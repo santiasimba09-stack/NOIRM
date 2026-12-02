@@ -225,7 +225,7 @@ def add_group(doc, name, origin=(0, 0, 0), rotation=(0, 0, 0), parent=None):
     return g
 
 
-def add_cube(doc, group, name, frm, to, origin=None, rotation=(0, 0, 0), faces=None, box_uv=None, inflate=0, mirror=False):
+def add_cube(doc, group, name, frm, to, origin=None, rotation=(0, 0, 0), faces=None, box_uv=None, inflate=0, mirror=False, extra=None):
     """faces: {side: [u1, v1, u2, v2] or (uv, rotation)}; missing sides are left empty. box_uv: (u, v) offset instead."""
     origin = list(origin) if origin is not None else [(a + b) / 2 for a, b in zip(frm, to)]
     c = {'name': name, 'box_uv': box_uv is not None, 'rescale': False, 'locked': False, 'render_order': 'default',
@@ -249,6 +249,8 @@ def add_cube(doc, group, name, frm, to, origin=None, rotation=(0, 0, 0), faces=N
                 c['faces'][s] = {'uv': [round(v, 4) for v in uv], 'texture': 0}
                 if rot:
                     c['faces'][s]['rotation'] = rot
+    if extra:
+        c.update(extra)  # e.g. noirm_form (smooth normals for slices of a round mass; see BbModel.Cube.formCentre)
     doc['elements'].append(c)
     group['children'].append(c['uuid'])
     return c
