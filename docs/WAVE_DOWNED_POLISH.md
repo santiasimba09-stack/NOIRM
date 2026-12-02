@@ -65,3 +65,18 @@ A small follow-up to the world wave ([`WAVE_WORLD.md`](WAVE_WORLD.md)). Branch `
 ## Deferred
 - A giant summon (Shukaku-size) carrying on its back: skipped (no rider seat on those models yet).
 - NPC-to-NPC executions of downed ninjas (enemies finishing a carried NPC) are not modelled.
+
+## What to test (for the owner)
+
+Cheats on, `/gamemode survival`. Delete `warXpMultiplier` from an old `config/noirm-common.toml` to get the new ×5.
+1. **Crawl:** let a rogue beat you, or use `/damage @s 1000`. You lie face down and crawl slowly; press F5 to see it. A
+   friend on a second account sees it too. You fit under a one-block gap.
+2. **Carried away:** go down near a crew mate or village residents while an enemy is close. A friend picks you up
+   and runs (both of you are posed), then puts you down and you get up wounded. Hit the carrier hard (an enemy, or
+   you on a second account) and the body drops.
+3. **Carry a friend:** on two accounts, one goes down and the other sneak + uses them. You walk slower and can't hit;
+   sneak for a second to put them down.
+4. **Beaten ninjas:** beat a ninja in a wild group until it yields. It lies down and crawls away from you, and a group
+   mate comes, picks it up and carries it off. Hit the carrier hard to stop it.
+5. **War XP:** `/noirm event start war`, join a side, kill a few. The XP should be about 5× normal.
+6. **Fame:** kill a few ninjas, then `/noirm hunt` shows "fame and fear +N". It falls by 1 every 5 minutes of play.
