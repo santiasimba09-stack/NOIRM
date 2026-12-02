@@ -139,6 +139,14 @@ class NinjaFightGoal extends Goal {
             List.of(AttackInput.GRAB, AttackInput.LIGHT, AttackInput.BACK_HEAVY));
 
     private static final ResourceLocation SUBSTITUTION = com.noirm.Noirm.id("universal/substitution");
+    /** The ninja evasions (data/noirm/combat/evasions) and how often a ninja who has them reaches for them. */
+    private static final ResourceLocation EVADE_SUBSTITUTION = com.noirm.Noirm.id("substitution");
+    private static final ResourceLocation EVADE_ROTATION = com.noirm.Noirm.id("rotation");
+    static final float SUBSTITUTION_CHANCE = 0.25f;
+    static final float ROTATION_CHANCE = 0.35f;
+    /** A ninja evades when the hit is this many ticks away, plus 0..spread (a perfect slip needs 5 or fewer). */
+    static final int EVADE_LEAD_MIN = 2;
+    static final int EVADE_LEAD_SPREAD = 3;
     /** Jutsu behaviors by when they're used. */
     private static final Set<String> RANGED = union(Set.of("projectile", "genjutsu", "beam", "bind", "pillar", "rain", "cloud", "strike", "wave", "ash_cloud", "chain",
             "amaterasu", "tsukuyomi", "kotoamatsukami",
@@ -171,6 +179,9 @@ class NinjaFightGoal extends Goal {
     private boolean openerDone;
     private int guardTicks;
     private boolean reactedToCurrentWindup;
+    /** A planned evasion: from whom, and how many ticks before their hit lands. */
+    private LivingEntity evadeFrom;
+    private int evadeLead;
     /** Whether this wind-up was already considered for a feint. */
     private boolean feintConsidered;
     /** Which way it circles (1 or -1); flips now and then. */
@@ -243,6 +254,7 @@ class NinjaFightGoal extends Goal {
             CombatSystem.setGuard(ninja, false);
         }
         reactToOpponent(target, distance);
+        evadeWhenItLands();
         if (com.noirm.aburame.AburameFightGoal.tick(ninja, target, distance)) {
             return; // an Aburame fights at range, with insects (docs/ABURAME.md, 2.11)
         }
@@ -623,12 +635,15 @@ class NinjaFightGoal extends Goal {
             return;
         }
         combo.clear();
-        if (ninja.knownJutsu().contains(SUBSTITUTION) && ninja.getRandom().nextFloat() < 0.25f
-                && cast(SUBSTITUTION, null, 1f, false)) {
+        // Ninja evasions (the evasion system): the Substitution waits for the hit, the Rotation turns it away.
+        int hitIn = Math.round(opponent.phaseLength() - opponent.phaseTime()) + (opponent.currentMove() == null ? 0 : opponent.currentMove().timing().active());
+        com.noirm.combat.EvasionContext context = com.noirm.combat.Evasions.context(ninja, -1f, 0f, false).withIncoming(target, hitIn);
+        if (ninja.getRandom().nextFloat() < SUBSTITUTION_CHANCE
+                && CombatSystem.requestEvasion(ninja, EVADE_SUBSTITUTION, context.withFlags(false, true, false))) {
             return;
         }
-        if (ninja.knownJutsu().contains(Byakugan.ROTATION) && ninja.getRandom().nextFloat() < 0.35f
-                && cast(Byakugan.ROTATION, null, 1f, false)) {
+        if (ninja.getRandom().nextFloat() < ROTATION_CHANCE
+                && CombatSystem.requestEvasion(ninja, EVADE_ROTATION, context.withFlags(false, false, true))) {
             return;
         }
         boolean shield = !CombatSystem.heldShield(ninja).isEmpty();
@@ -646,8 +661,35 @@ class NinjaFightGoal extends Goal {
             CombatSystem.setGuard(ninja, true);
             guardTicks = shield ? 25 : guard.counter() ? COUNTER_GUARD_TICKS : 15;
         } else {
-            float strafe = ninja.getRandom().nextBoolean() ? 0.6f : -0.6f;
-            CombatSystem.requestDodge(ninja, -1f, strafe);
+            // Evade when the hit is about to land (a slip, a circle step, a backflip, the roll: the evasion system picks).
+            evadeLead = EVADE_LEAD_MIN + ninja.getRandom().nextInt(EVADE_LEAD_SPREAD + 1);
+            evadeFrom = target;
+        }
+    }
+
+    /** A planned evasion goes off once the opponent's hit is {@link #evadeLead} ticks away (or already out). */
+    private void evadeWhenItLands() {
+        LivingEntity enemy = evadeFrom;
+        if (enemy == null) {
+            return;
+        }
+        CombatState opponent = CombatStates.getIfPresent(enemy);
+        if (opponent == null || !enemy.isAlive() || opponent.phase() != CombatPhase.WINDUP && opponent.phase() != CombatPhase.ACTIVE) {
+            evadeFrom = null;
+            return;
+        }
+        if (opponent.phase() == CombatPhase.WINDUP && opponent.phaseLength() - opponent.phaseTime() > evadeLead) {
+            return;
+        }
+        evadeFrom = null;
+        float roll = ninja.getRandom().nextFloat();
+        float forward = roll < 0.45f ? 0f : -1f;
+        float strafe = roll < 0.45f || roll >= 0.75f ? (ninja.getRandom().nextBoolean() ? 1f : -1f) * (forward == 0 ? 1f : 0.6f) : 0f;
+        boolean backHeld = roll >= 0.45f && roll < 0.75f;
+        com.noirm.combat.EvasionContext context = com.noirm.combat.Evasions.context(ninja, forward, strafe, backHeld);
+        ResourceLocation id = com.noirm.combat.Evasions.npcChoose(ninja, context);
+        if (id == null || !CombatSystem.requestEvasion(ninja, id, context)) {
+            CombatSystem.requestDodge(ninja, forward, strafe);
         }
     }
 }

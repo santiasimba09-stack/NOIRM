@@ -61,19 +61,23 @@ public final class CombatInputPackets {
         }
     }
 
-    /** {@code forward}/{@code strafe} are the movement keys held (-1..1), strafe positive = left. */
-    public record Dodge(float forward, float strafe) {
+    /**
+     * {@code forward}/{@code strafe} are the movement keys held (-1..1), strafe positive = left; {@code backHeld}: S has
+     * been held for a moment (the evasions tell a backflip from a tap back).
+     */
+    public record Dodge(float forward, float strafe, boolean backHeld) {
         public void encode(FriendlyByteBuf buf) {
             buf.writeFloat(forward);
             buf.writeFloat(strafe);
+            buf.writeBoolean(backHeld);
         }
 
         public static Dodge decode(FriendlyByteBuf buf) {
-            return new Dodge(sanitize(buf.readFloat()), sanitize(buf.readFloat()));
+            return new Dodge(sanitize(buf.readFloat()), sanitize(buf.readFloat()), buf.readBoolean());
         }
 
         public void handle(Supplier<NetworkEvent.Context> context) {
-            withPlayer(context, player -> CombatSystem.requestDodge(player, forward, strafe), true);
+            withPlayer(context, player -> CombatSystem.requestDodge(player, forward, strafe, backHeld), true);
         }
 
         private static float sanitize(float value) {

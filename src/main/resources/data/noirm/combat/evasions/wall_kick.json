@@ -1,0 +1,37 @@
+{
+  "_comment": "Dodging into a wall (or beside one in the air): kick off it, away and up. Can cancel into an air step.",
+  "priority": 40,
+  "when": {
+    "near_wall": true
+  },
+  "motion": {
+    "type": "wall",
+    "speed": 1.1,
+    "lift": 0.55
+  },
+  "timing": {
+    "ticks": 10,
+    "iframes": 6,
+    "perfect": 3
+  },
+  "cost": {
+    "stamina": 1.0
+  },
+  "animations": {
+    "any": "noirm:evade_wall_kick"
+  },
+  "follow_ups": [
+    {
+      "type": "counter",
+      "window": 14
+    },
+    {
+      "type": "evasion",
+      "opens": 3,
+      "window": 10,
+      "into": [
+        "noirm:air_step"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "_comment": "Crane, holding back: a high back leap that leaves you in the air (air kicks from there).",
+  "priority": 75,
+  "who": {
+    "styles": [
+      "noirm:crane"
+    ]
+  },
+  "when": {
+    "direction": [
+      "back"
+    ],
+    "back_held": true,
+    "airborne": false
+  },
+  "motion": {
+    "speed": 0.8,
+    "lift": 0.62
+  },
+  "timing": {
+    "ticks": 12,
+    "iframes": 7,
+    "perfect": 3
+  },
+  "cost": {
+    "stamina": 1.0
+  },
+  "animations": {
+    "any": "noirm:dodge_hop_back"
+  },
+  "follow_ups": [
+    {
+      "type": "counter",
+      "window": 14
+    },
+    {
+      "type": "evasion",
+      "window": 10,
+      "into": [
+        "noirm:air_step"
+      ]
+    }
+  ]
+}

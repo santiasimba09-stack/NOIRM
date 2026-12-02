@@ -1,0 +1,42 @@
+{
+  "_comment": "Iai: a side or back step with the hand on the hilt; the next attack comes out as a near-instant draw.",
+  "priority": 70,
+  "who": {
+    "styles": [
+      "noirm:blade_iai"
+    ]
+  },
+  "when": {
+    "direction": [
+      "side",
+      "back"
+    ],
+    "crouching": false,
+    "airborne": false
+  },
+  "motion": {
+    "speed": 0.75,
+    "lift": 0.05
+  },
+  "timing": {
+    "ticks": 9,
+    "iframes": 6,
+    "perfect": 4
+  },
+  "cost": {
+    "stamina": 0.9
+  },
+  "animations": {
+    "any": "noirm:evade_draw_step"
+  },
+  "follow_ups": [
+    {
+      "type": "counter",
+      "window": 14
+    },
+    {
+      "type": "fast_attack",
+      "window": 10
+    }
+  ]
+}

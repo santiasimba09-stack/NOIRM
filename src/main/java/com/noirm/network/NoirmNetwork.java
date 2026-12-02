@@ -11,7 +11,7 @@ import net.minecraftforge.network.simple.SimpleChannel;
 /** NOIRM's network channel: every packet between server and client is registered here. */
 public final class NoirmNetwork {
     /** Bump this when packets change, so mismatched client/server versions refuse to connect. */
-    private static final String PROTOCOL_VERSION = "41";
+    private static final String PROTOCOL_VERSION = "42";
 
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             Noirm.id("main"),
@@ -56,6 +56,9 @@ public final class NoirmNetwork {
         CHANNEL.messageBuilder(CombatClientPackets.Feedback.class, id++, NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(CombatClientPackets.Feedback::encode).decoder(CombatClientPackets.Feedback::decode)
                 .consumerMainThread(CombatClientPackets.Feedback::handle).add();
+        CHANNEL.messageBuilder(CombatClientPackets.StruggleSync.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(CombatClientPackets.StruggleSync::encode).decoder(CombatClientPackets.StruggleSync::decode)
+                .consumerMainThread(CombatClientPackets.StruggleSync::handle).add();
 
         // Powers: client → server
         CHANNEL.messageBuilder(PowerPackets.JutsuKey.class, id++, NetworkDirection.PLAY_TO_SERVER)

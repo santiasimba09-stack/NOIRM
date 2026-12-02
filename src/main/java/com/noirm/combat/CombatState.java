@@ -30,6 +30,7 @@ public final class CombatState {
     boolean bufferedDodge;
     float bufferedForward;
     float bufferedStrafe;
+    boolean bufferedBackHeld;
     int bufferTicks;
 
     // Defence
@@ -110,6 +111,31 @@ public final class CombatState {
     int feints;
     int sways;
 
+    // Evasions (the evasion wave): the evasion in progress and the follow-ups it opened
+    /** The evasion in progress (or the last one), its id, and its own timing as performed. */
+    Evasion evasion;
+    ResourceLocation evasionId;
+    /** Game time each evasion is ready again (their own cooldowns). */
+    final java.util.Map<ResourceLocation, Long> evasionReadyAt = new java.util.HashMap<>();
+    /** One air evasion per jump (reset on landing or by a wall kick). */
+    boolean airEvasionUsed;
+    /** The evasion's push direction (world, horizontal unit) and speed, for a curve or an orbit. */
+    double evasionDirX, evasionDirZ, evasionSpeed;
+    /** An orbit: who around, which way (+1 = left), and the angle step per tick (radians). */
+    net.minecraft.world.entity.LivingEntity orbitAround;
+    float orbitSign;
+    double orbitStep;
+    /** Follow-up windows, in game time (open..close inclusive); the chain's targets. */
+    long dashFollowOpen = NEVER, dashFollowClose = NEVER;
+    long fastFollowOpen = NEVER, fastFollowClose = NEVER;
+    long jutsuFollowOpen = NEVER, jutsuFollowClose = NEVER;
+    long chainFollowOpen = NEVER, chainFollowClose = NEVER;
+    java.util.List<ResourceLocation> chainInto = java.util.List.of();
+    /** The game time as of this fighter's last tick (for windows checked without the entity). */
+    long clock;
+    /** Evasions made (tests and the masters' spars can count them). */
+    int evasions;
+
     // Sync
     private boolean dirty = true;
     int lastSyncedPosture = -1;
@@ -124,6 +150,11 @@ public final class CombatState {
 
     public ResourceLocation moveId() {
         return moveId;
+    }
+
+    /** Ticks into the current phase. */
+    public float phaseTime() {
+        return phaseTime;
     }
 
     public float phaseLength() {
@@ -245,6 +276,29 @@ public final class CombatState {
     /** The current dodge's invulnerable ticks (the style's dodge). */
     public int dodgeIframes() {
         return dodgeIframes;
+    }
+
+    /** The evasion in progress or the last one made (null before the first). */
+    public ResourceLocation evasionId() {
+        return evasionId;
+    }
+
+    public int evasionCount() {
+        return evasions;
+    }
+
+    /** The current dodge's perfect window. */
+    public int dodgePerfect() {
+        return dodgePerfect;
+    }
+
+    /** Game time {@code id} is ready again (0 if it never was used). */
+    public long evasionReadyAt(ResourceLocation id) {
+        return evasionReadyAt.getOrDefault(id, 0L);
+    }
+
+    static boolean open(long now, long from, long to) {
+        return now >= from && now <= to;
     }
 
     public void setMaxPosture(float value) {

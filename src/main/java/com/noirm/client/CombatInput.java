@@ -28,6 +28,9 @@ public final class CombatInput {
     private static boolean guardSent;
     private static boolean useWasDown;
 
+    /** How long S has been held (ticks). */
+    private static int backHeldTicks;
+
     private CombatInput() {}
 
     @SubscribeEvent
@@ -41,6 +44,7 @@ public final class CombatInput {
             return;
         }
         ClientCombat.tick();
+        backHeldTicks = player.input.forwardImpulse < 0 ? backHeldTicks + 1 : 0; // holding back, not a tap (a backflip)
         while (CombatKeys.COMBAT_MODE.consumeClick()) {
             setCombatMode(player, !ClientCombat.isCombatMode());
         }
@@ -59,7 +63,8 @@ public final class CombatInput {
             sendGuard(false);
         } else {
             while (CombatKeys.DODGE.consumeClick()) {
-                NoirmNetwork.sendToServer(new CombatInputPackets.Dodge(player.input.forwardImpulse, player.input.leftImpulse));
+                NoirmNetwork.sendToServer(new CombatInputPackets.Dodge(player.input.forwardImpulse, player.input.leftImpulse,
+                        backHeldTicks >= com.noirm.combat.Evasions.BACK_HELD_TICKS));
                 com.noirm.movement.MovementFeel.noteDodge(player); // the roll: no landing recovery
             }
             while (CombatKeys.LOCK_ON.consumeClick()) {

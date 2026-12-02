@@ -1,0 +1,34 @@
+{
+  "_comment": "Locked on and moving sideways: orbit around the target (arc in degrees), ending facing them.",
+  "priority": 30,
+  "when": {
+    "direction": [
+      "side"
+    ],
+    "locked_on": true,
+    "airborne": false
+  },
+  "motion": {
+    "type": "orbit",
+    "arc": 75,
+    "lift": 0.05
+  },
+  "timing": {
+    "ticks": 10,
+    "iframes": 6,
+    "perfect": 3
+  },
+  "cost": {
+    "stamina": 0.9
+  },
+  "animations": {
+    "left": "noirm:dodge_step_left",
+    "right": "noirm:dodge_step_right"
+  },
+  "follow_ups": [
+    {
+      "type": "counter",
+      "window": 16
+    }
+  ]
+}

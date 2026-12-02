@@ -1,0 +1,39 @@
+{
+  "_comment": "Holding back (S held, not tapped): a back handspring out of range. Can cancel into an air step.",
+  "priority": 20,
+  "when": {
+    "direction": [
+      "back"
+    ],
+    "back_held": true,
+    "airborne": false
+  },
+  "motion": {
+    "speed": 1.15,
+    "lift": 0.32
+  },
+  "timing": {
+    "ticks": 12,
+    "iframes": 7,
+    "perfect": 3
+  },
+  "cost": {
+    "stamina": 1.1
+  },
+  "animations": {
+    "any": "noirm:dodge_flip_back"
+  },
+  "follow_ups": [
+    {
+      "type": "counter",
+      "window": 14
+    },
+    {
+      "type": "evasion",
+      "window": 8,
+      "into": [
+        "noirm:air_step"
+      ]
+    }
+  ]
+}
