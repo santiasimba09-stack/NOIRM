@@ -126,7 +126,8 @@ public final class WildSpawner {
      */
     public static int rate(ServerLevel level) {
         int rule = RULE == null ? 100 : Mth.clamp(level.getGameRules().getInt(RULE), 0, MAX_RATE);
-        return Mth.clamp((int) ((long) rule * com.noirm.config.NoirmConfig.WILD_RATE.get() / 100L), 0, MAX_RATE);
+        int rate = Mth.clamp((int) ((long) rule * com.noirm.config.NoirmConfig.WILD_RATE.get() / 100L), 0, MAX_RATE);
+        return Mth.clamp(Math.round(rate * com.noirm.world.event.WorldEvents.wildRateMultiplier()), 0, MAX_RATE); // a rogue uprising: more
     }
 
     /** At most this many groups near a player (config {@code wildNinjas.maxGroupsNear}; default {@link #MAX_GROUPS_NEAR}). */
@@ -270,7 +271,7 @@ public final class WildSpawner {
         for (int i = 0; i < ids.size(); i++) {
             EncounterType type = Encounters.get(ids.get(i));
             boolean allowed = distance >= type.minDistance() && minutes >= type.minPlayedMinutes() && !(peaceful && type.hostile());
-            weights[i] = allowed ? type.weightAt(night) : 0;
+            weights[i] = allowed ? type.weightAt(night) * (type.hostile() ? com.noirm.world.event.WorldEvents.rogueWeightMultiplier() : 1) : 0;
             total += weights[i];
         }
         if (total <= 0) {
@@ -362,6 +363,12 @@ public final class WildSpawner {
      * the spot, the others around them. Returns the group (leader first; empty if the id is unknown).
      */
     public static List<SparringNinja> spawn(ServerLevel level, ResourceLocation id, BlockPos spot, float danger, RandomSource random) {
+        return spawn(level, id, spot, danger, random, null);
+    }
+
+    /** {@link #spawn}, in {@code palette}'s uniform (null = the look of the villages around: a war's sides use their own). */
+    public static List<SparringNinja> spawn(ServerLevel level, ResourceLocation id, BlockPos spot, float danger, RandomSource random,
+                                            VillagePalette palette) {
         EncounterType type = Encounters.get(id);
         List<SparringNinja> group = new ArrayList<>();
         if (type == null || level.getServer() == null) {
@@ -371,7 +378,9 @@ public final class WildSpawner {
         UUID groupId = UUID.randomUUID();
         WorldClans clans = WorldClans.get(level.getServer());
         Clan shared = type.sameClan() ? clans.rollForNewcomer(random) : null;
-        VillagePalette palette = paletteNear(level, spot);
+        if (palette == null) {
+            palette = paletteNear(level, spot);
+        }
         float yaw = random.nextFloat() * 360f;
         for (int i = 0; i < size; i++) {
             SparringNinja ninja = NoirmEntities.SPARRING_NINJA.get().create(level);

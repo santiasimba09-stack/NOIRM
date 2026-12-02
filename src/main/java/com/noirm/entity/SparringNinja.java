@@ -509,6 +509,9 @@ public class SparringNinja extends PathfinderMob implements CombatStats, CombatL
         if (com.noirm.world.wild.WildNinjas.sameGroup(this, other)) {
             return true; // travelling together
         }
+        if (com.noirm.world.event.WorldEvents.sameSide(this, other)) {
+            return true; // the same side of a war
+        }
         return super.isAlliedTo(other);
     }
 

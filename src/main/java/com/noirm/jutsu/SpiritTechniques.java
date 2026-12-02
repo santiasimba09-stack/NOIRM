@@ -163,7 +163,8 @@ public final class SpiritTechniques {
     public static float genjutsuChance(LivingEntity caster, LivingEntity target, float power) {
         float ratio = mind(target) / Math.max(1f, mind(caster));
         return Mth.clamp((GENJUTSU_BASE_CHANCE - GENJUTSU_RATIO_WEIGHT * ratio) * Math.min(1.5f, power), GENJUTSU_MIN_CHANCE, GENJUTSU_MAX_CHANCE)
-                * com.noirm.traits.Perks.genjutsuTakeMultiplier(target); // Iron Will, the Kurama, the Yamanaka
+                * com.noirm.traits.Perks.genjutsuTakeMultiplier(target) // Iron Will, the Kurama, the Yamanaka
+                * com.noirm.world.hunt.HunterSquads.gazeMultiplier(caster, target); // hunters who studied a Sharingan avoid its eyes
     }
 
     /** An open Sharingan sees through any of these illusions. */

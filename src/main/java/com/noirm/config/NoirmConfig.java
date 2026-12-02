@@ -93,6 +93,22 @@ public final class NoirmConfig {
     public static final Value<Integer> WILD_MAX_GROUPS = value("wildNinjas.maxGroupsNear", 2);
     public static final Value<Integer> WILD_MAX_NINJAS = value("wildNinjas.maxNinjasNear", 6);
     public static final Value<Integer> WILD_SAFE_MINUTES = value("wildNinjas.safeStartMinutes", 20);
+    // ---------------------------------------------------------------- hunter squads (docs/WAVE_WORLD.md)
+    public static final Value<Boolean> HUNTS_ENABLED = value("hunts.enabled", true);
+    public static final Value<Integer> HUNT_RATE = value("hunts.ratePercent", 100);
+    public static final Value<Integer> HUNT_SAFE_MINUTES = value("hunts.safeStartMinutes", 60);
+    public static final Value<Integer> HUNT_GRACE_MINUTES = value("hunts.graceMinutes", 10);
+    public static final Value<Integer> HUNT_COOLDOWN_MINUTES = value("hunts.cooldownMinutes", 20);
+    public static final Value<Integer> HUNT_MAX_SQUAD = value("hunts.maxSquad", 6);
+    public static final Value<Integer> HUNT_SHADOW_SECONDS = value("hunts.shadowSeconds", 120);
+    public static final Value<Integer> HUNT_GATHER_SECONDS = value("hunts.gatherSeconds", 180);
+    // ---------------------------------------------------------------- world events (docs/WAVE_WORLD.md)
+    public static final Value<Boolean> EVENTS_ENABLED = value("events.enabled", true);
+    public static final Value<Integer> WAR_EVERY_MINUTES = value("events.warEveryMinutes", 150);
+    public static final Value<Integer> WAR_DAYS = value("events.warDays", 3);
+    public static final Value<Double> WAR_XP = value("events.warXpMultiplier", 2.0);
+    public static final Value<Integer> WAR_MAX_NINJAS = value("events.warMaxNinjas", 16);
+    public static final Value<Integer> SMALL_EVENT_MINUTES = value("events.smallEveryMinutes", 40);
     // ---------------------------------------------------------------- legends
     public static final Value<Integer> LEGEND_COUNT = value("legends.perWorld", 4);
     public static final Value<Integer> LEGEND_SAFE_RADIUS = value("legends.safeRadius", 1000);
@@ -138,6 +154,26 @@ public final class NoirmConfig {
                 .defineInRange("maxNinjasNear", 6, 0, 64);
         WILD_SAFE_MINUTES.spec = b.comment("Near the world spawn, nothing turns up until a player has played this many minutes.")
                 .defineInRange("safeStartMinutes", 20, 0, 10000);
+        b.pop();
+
+        b.comment("Hunter squads: they shadow you, learn how you fight, then ambush you (docs/WAVE_WORLD.md).").push("hunts");
+        HUNTS_ENABLED.spec = b.comment("Whether hunter squads come at all.").define("enabled", true);
+        HUNT_RATE.spec = b.comment("How often hunts start, in percent of normal (0 = never).").defineInRange("ratePercent", 100, 0, 1000);
+        HUNT_SAFE_MINUTES.spec = b.comment("No hunts in a player's first this-many minutes of play.").defineInRange("safeStartMinutes", 60, 0, 100000);
+        HUNT_GRACE_MINUTES.spec = b.comment("No hunt for this many minutes after you respawn.").defineInRange("graceMinutes", 10, 0, 10000);
+        HUNT_COOLDOWN_MINUTES.spec = b.comment("Minutes of play between the end of one hunt and the next.").defineInRange("cooldownMinutes", 20, 0, 10000);
+        HUNT_MAX_SQUAD.spec = b.comment("At most this many hunters in an ambush.").defineInRange("maxSquad", 6, 1, 12);
+        HUNT_SHADOW_SECONDS.spec = b.comment("How long the scout shadows you before it starts studying your fights.").defineInRange("shadowSeconds", 120, 10, 3600);
+        HUNT_GATHER_SECONDS.spec = b.comment("How long the scout studies you, at most, before it reports.").defineInRange("gatherSeconds", 180, 10, 3600);
+        b.pop();
+
+        b.comment("World events: the Ninja War and the smaller events between wars (docs/WAVE_WORLD.md).").push("events");
+        EVENTS_ENABLED.spec = b.comment("Whether world events start by themselves (the /noirm event commands still work).").define("enabled", true);
+        WAR_EVERY_MINUTES.spec = b.comment("Minutes of play between two wars.").defineInRange("warEveryMinutes", 150, 10, 100000);
+        WAR_DAYS.spec = b.comment("How many in-game days a war lasts (a day is 20 minutes).").defineInRange("warDays", 3, 1, 30);
+        WAR_XP.spec = b.comment("Combat XP multiplier during a war (all event multipliers together never go above 5).").defineInRange("warXpMultiplier", 2.0, 1.0, 5.0);
+        WAR_MAX_NINJAS.spec = b.comment("At most this many war ninjas at the front at once.").defineInRange("warMaxNinjas", 16, 2, 64);
+        SMALL_EVENT_MINUTES.spec = b.comment("Minutes of play between two small events (skirmish, rogue uprising, beast rampage).").defineInRange("smallEveryMinutes", 40, 5, 100000);
         b.pop();
 
         b.comment("Legendary ninjas from the bingo book.").push("legends");

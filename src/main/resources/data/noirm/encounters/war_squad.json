@@ -1,0 +1,7 @@
+{
+  "_comment": "World events (world/event/WorldEvents): a squad of one side in a war or a skirmish. Weight 0: never a normal wild group.",
+  "weight": 0, "night_weight": 0,
+  "min_size": 3, "max_size": 5,
+  "leader_strength": 1.3, "member_strength": 0.85,
+  "outfit": "village"
+}
