@@ -5,7 +5,11 @@ description: Design a new NOIRM creature, summon or boss before any model, textu
 
 # NOIRM entity design
 
-This is step 1 of 3. It produces an **entity brief** (`docs/entities/<id>.md`). After it come
+This is step 1 of 3. It produces an **entity brief** (`docs/entities/<id>.md`). It works hand in hand with
+**`noirm-reference-reading`** + **`noirm-ref-creature`**: whenever the owner has sent (or can send) reference images,
+those skills read them into a measured **reference sheet** in this brief and drive a clay **blockout** that the owner
+checks before any texture or animation. Canon text (step 1 below) fills in what the images don't show; **where the
+images and the text disagree, the images win** (the owner: "just copy what you see"). After it come
 `noirm-entity-textures` (the PNG and `.bbmodel`) and `noirm-entity-animation` (the rig, the
 procedural motion, the Java entity). Don't model or paint before the brief exists: a creature feels alive
 because its shape, weight and behaviour come from one idea. They can't be bolted on afterwards.
@@ -32,11 +36,14 @@ the features a fan would name if asked to describe it.
    `grounded-research` skill when available. Record the source next to each anchor in the brief. If the
    manga and the anime differ, take the manga and note the difference. If something can't be confirmed,
    write "unverified" and ask the owner. Don't invent it.
-3. **Pin down how it stands and moves first** (biped or quadruped, which limbs carry the weight, how it rears or
+3. **Ask for reference images** (several angles: front, side, 3/4, an action pose) if the owner hasn't sent any, and
+   run `noirm-reference-reading` with `noirm-ref-creature` on them before step 2. Their consensus proportions
+   (head ÷ body, limb thickness, tail length...) are the numbers the bone tree and the blockout use.
+4. **Pin down how it stands and moves first** (biped or quadruped, which limbs carry the weight, how it rears or
    coils) and its overall posture (hunched, upright, coiled): ask the owner for reference images if wiki text leaves it
    open. Wiki pages describe colours and markings well but rarely the gait; Shukaku's first pass was built upright
    from the wiki and had to be rebuilt as a hunched quadruped once the owner's references arrived.
-4. The roster below is a **starting checklist**. Its details are the points to check, not the final word.
+5. The roster below is a **starting checklist**. Its details are the points to check, not the final word.
 
 ### Roster (verify before use)
 **Tailed beasts** (boss and partner forms; tails = power tier, as in `TailedBeast.scaleFor`)
@@ -131,6 +138,7 @@ Write these four tables in the brief. The animation skill turns them into code.
 ## 6. The brief (write it to `docs/entities/<id>.md`)
 ```
 # <Name> (<id>)
+Reference sheet: <from noirm-reference-reading: references table, measurements + consensus, must-match list, conflicts>
 Source anchors: <anchor> — <chapter/page or link> (verified | unverified)
 Manga vs anime notes:
 Role: summon / beast / boss (phases?) — summoner/jinchūriki — clan/village
@@ -147,6 +155,10 @@ Effects: emissive / aura / summon poof
 Attacks & AI (boss phases):
 Open questions for the owner:
 ```
+**Blockout check-in (required):** before `noirm-entity-textures` paints anything, build the brief's masses as a clay
+blockout and compare it with the references from their cameras (`tools/models/refcompare.py`, skill
+`noirm-reference-reading` step 7); send the owner the comparison sheet and wait for their answer.
+
 Add the doc to `docs/INDEX.md` (one row covers `entities/<id>.md`). Show the owner the brief and the open questions
 **before** moving on, and wait for their answers. In a helper or autonomous task (no owner in the loop), don't wait:
 give each open question a stated default in the brief, build with the defaults, and list the questions in your report.

@@ -71,13 +71,41 @@ public final class BbGeometry {
                 uv[n] = base[Math.floorMod(n - k, 4)];
             }
             float[] normal = normal(e.getKey());
+            float[][] smooth = null;
+            if (c.formCentre != null && c.formRadii != null) {
+                // a slice of a round mass: each corner gets the mass's own normal (its gradient), mostly, so the
+                // stack is lit as one smooth body; a little of the face's normal keeps the edges readable
+                smooth = new float[4][];
+                for (int n = 0; n < 4; n++) {
+                    float[] g = new float[3];
+                    float len = 0f;
+                    for (int a = 0; a < 3; a++) {
+                        float r = Math.max(0.01f, c.formRadii[a]);
+                        g[a] = (corners[n][a] - c.formCentre[a]) / (r * r);
+                        len += g[a] * g[a];
+                    }
+                    len = (float) Math.sqrt(len);
+                    float[] v = new float[3];
+                    float vl = 0f;
+                    for (int a = 0; a < 3; a++) {
+                        v[a] = (len > 1e-6f ? g[a] / len : normal[a]) * 0.85f + normal[a] * 0.15f;
+                        vl += v[a] * v[a];
+                    }
+                    vl = (float) Math.sqrt(vl);
+                    for (int a = 0; a < 3; a++) {
+                        v[a] /= vl;
+                    }
+                    smooth[n] = rotate(v, new float[3], c.rotation);
+                }
+            }
             for (int n = 0; n < 4; n++) {
                 corners[n] = rotate(corners[n], c.origin, c.rotation);
             }
             normal = rotate(normal, new float[3], c.rotation);
             // counter-clockwise from outside: TL, BL, BR, TR
             out.add(new Quad(e.getKey(), new float[][]{corners[0], corners[3], corners[2], corners[1]},
-                    new float[][]{uv[0], uv[3], uv[2], uv[1]}, normal, f.texture()));
+                    new float[][]{uv[0], uv[3], uv[2], uv[1]}, normal, f.texture(),
+                    smooth == null ? null : new float[][]{smooth[0], smooth[3], smooth[2], smooth[1]}));
         }
         return out;
     }

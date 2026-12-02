@@ -11,7 +11,9 @@ personal meaning to the owner, so keep it.
 2. **The skill for your task** in `.claude/skills/<name>/SKILL.md`: `helper-rules` (every helper), `add-jutsu`,
    `add-entity`, `add-command`, `add-clan-perk`, `game-tests`, `blockbench-model`, `textures`, `client-shot`,
    `merge-helper-branch`, `release`, and the creature pipeline `noirm-entity-design` →
-   `noirm-entity-textures` → `noirm-entity-animation` (summons, beasts, bosses). They are short checklists pointing at the real files and scripts.
+   `noirm-entity-textures` → `noirm-entity-animation` (summons, beasts, bosses). **Reference images from the owner:**
+   `noirm-reference-reading` with `noirm-ref-part-map` plus its domain skill (`noirm-ref-creature`, `-gear`, `-weapon`, `-vfx`, `-place`): save them
+   to `refs/` (local, never committed), measure, blockout, compare, check in. They are short checklists pointing at the real files and scripts.
 3. `docs/STATUS.md` (a 3 KB dashboard) when planning or briefing; `docs/COMBAT_DESIGN.md` /
    `docs/POWERS_DESIGN.md` before combat or powers work.
 

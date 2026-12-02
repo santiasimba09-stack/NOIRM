@@ -328,6 +328,32 @@ public final class Destruction {
                 || state.is(Blocks.FERN) || state.is(Blocks.DEAD_BUSH);
     }
 
+    /**
+     * A giant walking through: tramples trees and plants in a column (leaves, logs, flowers, grass, snow, saplings),
+     * never stone, earth or anything with a block entity. Same rules as jutsu damage (config + gamerule) plus vanilla
+     * {@code mobGriefing}, and it grows back like every crater. Returns how many blocks it flattened.
+     */
+    public static int trample(ServerLevel level, Vec3 center, float radius, float height) {
+        if (!enabled(level) || !level.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING)) {
+            return 0;
+        }
+        int r = (int) Math.ceil(radius);
+        BlockPos origin = BlockPos.containing(center);
+        int broken = 0;
+        for (BlockPos pos : BlockPos.betweenClosed(origin.offset(-r, 0, -r), origin.offset(r, (int) Math.ceil(height), r))) {
+            if (pos.distToCenterSqr(center.x, pos.getY() + 0.5, center.z) > radius * radius) {
+                continue;
+            }
+            BlockState state = level.getBlockState(pos);
+            boolean soft = state.is(BlockTags.LEAVES) || state.is(BlockTags.LOGS) || state.is(BlockTags.SAPLINGS)
+                    || !state.isAir() && state.canBeReplaced() && state.getFluidState().isEmpty();
+            if (soft && breakBlock(level, pos.immutable(), 3f)) {
+                broken++;
+            }
+        }
+        return broken;
+    }
+
     private static boolean breakBlock(ServerLevel level, BlockPos pos, float maxHardness) {
         BlockState state = level.getBlockState(pos);
         if (state.isAir() || !state.getFluidState().isEmpty() || state.hasBlockEntity()) {

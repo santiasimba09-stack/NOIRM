@@ -8,6 +8,9 @@ trace or sample them).
 ## The mood: "raw and tough"
 - **Ink first.** High contrast: deep near-black shadows, hard light edges, few mid-tones. Shapes read
   from far away by their dark/light pattern.
+- **Outlines on what matters (owner, 2026-11-30).** Ink the features (eyes, mouth, fur tufts, claws, markings) and
+  the silhouette, never every cube or voxel edge, and not so much that a model looks rough. Creatures: skill
+  `noirm-entity-textures`, section 2.
 - **Raw texture.** Gritty grain, ink scratches, dry-brush streaks and splatter instead of smooth
   gradients. Edges a little rough, never airbrushed.
 - **Anatomy that cuts.** Muscle groups carved with hard shadows (chest, abs, shoulders, forearms),

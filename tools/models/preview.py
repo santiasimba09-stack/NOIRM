@@ -6,6 +6,8 @@
     python3 tools/models/preview.py MODEL.bbmodel --hide wings          # hide a bone
     python3 tools/models/preview.py MODEL.bbmodel --anim walk --time 0.25
     python3 tools/models/preview.py MODEL.bbmodel --texture path/to.png # draw with another texture
+    python3 tools/models/preview.py MODEL.bbmodel --views 35:20,-60:5   # any camera: yaw:pitch in degrees (match a reference)
+    python3 tools/models/preview.py MODEL.bbmodel --flat                # untextured clay (judge a blockout's shapes)
 
 Default output: build/preview/<model>.png (four 128 px views in a row, about 10-20 KB). Orthographic camera, nearest
 texel sampling, alpha cut-out, a simple light. Faces follow com.noirm.model.BbGeometry (through bbmodel.py), so the
@@ -181,11 +183,14 @@ def main():
     ap.add_argument('--anim')
     ap.add_argument('--time', type=float, default=0.0)
     ap.add_argument('--texture')
+    ap.add_argument('--flat', action='store_true', help='untextured light clay, to judge shapes (blockouts)')
     args = ap.parse_args()
 
     doc = bb.load(args.model)
     dw, dh = doc.get('resolution', {}).get('width', 16), doc.get('resolution', {}).get('height', 16)
     tex = load_texture(doc, args.model, args.texture)
+    if args.flat:
+        tex = flat_texture()
     pose = animation_pose(doc, args.anim, args.time) if args.anim else {}
     for b in filter(None, args.hide.split(',')):
         pose.setdefault(b, {})['visible'] = False
@@ -199,7 +204,7 @@ def main():
     names = [v.strip() for v in args.views.split(',') if v.strip()]
     tiles = []
     for name in names:
-        yaw, pitch = VIEWS[name]
+        yaw, pitch = parse_view(name)
         tile = Image.fromarray(render(quads, tex, yaw, pitch, args.size, scale, center))
         ImageDraw.Draw(tile).text((3, 2), name, fill=(200, 200, 200))
         tiles.append(tile)
@@ -211,6 +216,19 @@ def main():
     sheet.save(out, optimize=True)
     bones = sorted({n for n in _bones(doc)})
     print(f'{out}  ({sheet.size[0]}x{sheet.size[1]}, {os.path.getsize(out) // 1024 + 1} KB, {len(quads)} faces, bones: {", ".join(bones)})')
+
+
+def parse_view(name):
+    """A named view ('front', 'threequarter'...) or 'yaw:pitch' in degrees (yaw 0 = its front, 90 = its left side)."""
+    if ':' in name:
+        yaw, pitch = name.split(':', 1)
+        return float(yaw), float(pitch)
+    return VIEWS[name]
+
+
+def flat_texture():
+    """A 1x1 light clay texture: every face the same colour, so only the shapes and the light read."""
+    return np.array([[[0.82, 0.78, 0.72, 1.0]]], dtype=np.float32)
 
 
 def _bones(doc):

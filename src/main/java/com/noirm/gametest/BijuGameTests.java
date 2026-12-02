@@ -37,14 +37,15 @@ public final class BijuGameTests {
 
     @GameTest(template = "empty", batch = BEAST_BATCH)
     public static void moreTailsMeansABiggerBeast(GameTestHelper helper) {
+        // Beasts 2-9 still share the placeholder and grow with their tails; the One-Tail is now giant Shukaku (ShukakuGameTests).
         floor(helper);
-        TailedBeast one = helper.spawnWithNoFreeWill(NoirmEntities.TAILED_BEAST.get(), 1.5f, 1f, 1.5f);
+        TailedBeast two = helper.spawnWithNoFreeWill(NoirmEntities.TAILED_BEAST.get(), 1.5f, 1f, 1.5f);
         TailedBeast nine = helper.spawnWithNoFreeWill(NoirmEntities.TAILED_BEAST.get(), 1.5f, 1f, 1.5f);
-        one.setTails(1);
+        two.setTails(2);
         nine.setTails(9);
-        helper.assertTrue(nine.getBbWidth() > one.getBbWidth() * 2, "the Nine-Tails should dwarf the One-Tails");
+        helper.assertTrue(nine.getBbWidth() > two.getBbWidth() * 2, "the Nine-Tails should dwarf the Two-Tails");
         helper.assertTrue(nine.getMaxHealth() == TailedBeast.healthFor(9) && nine.getHealth() == nine.getMaxHealth(), "health follows the tails");
-        helper.assertTrue(nine.combatTaijutsu() > one.combatTaijutsu(), "more tails, stronger blows");
+        helper.assertTrue(nine.combatTaijutsu() > two.combatTaijutsu(), "more tails, stronger blows");
         cleanUp(helper);
     }
 
@@ -181,6 +182,7 @@ public final class BijuGameTests {
     public static void beastFightsItsTarget(GameTestHelper helper) {
         floor(helper);
         TailedBeast beast = helper.spawn(NoirmEntities.TAILED_BEAST.get(), 1.5f, 1f, 0.5f);
+        beast.setTails(2); // the regular beast fight (the giant One-Tail has its own: ShukakuGameTests)
         SparringNinja target = helper.spawnWithNoFreeWill(NoirmEntities.SPARRING_NINJA.get(), 1.5f, 1f, 3.5f);
         target.setCombatStyle(com.noirm.combat.CombatData.DEFAULT_STYLE); // tests expect the basic moves
         target.joinClan(TestClans.PLAIN);

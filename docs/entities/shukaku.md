@@ -129,3 +129,114 @@ Each mood holds at least 30 ticks before it can change.
 2. Markings: indigo-black (our mix) or pure manga black or anime blue?
 3. Should Shukaku talk ("ore-sama" taunts in chat) when it turns manic?
 4. Sand moves: a sand-wave or sand-bullet attack next?
+
+## Giant form (owner, 2026-12-02: "a big Shukaku, like 60 blocks tall")
+No canon height exists (sources only say it matched Gamabunta, whose Part II profile lists 17 m), so the owner's 60
+blocks is the spec. By default (`creatures.shukakuSize` = 22) the One-Tail is the giant; below 6 it is the partner-sized
+prototype (the old `creatures.shukakuScale` key was renamed so saved 1.3 values don't hide the giant).
+
+**Its own model** (`shukaku_giant.bbmodel`, `tools/beastgen/gen_shukaku_giant.py`, painted with the shared
+`tools/beastgen/beastkit.py`). The owner's second set of references (statue, anime art, figures, renders) set the body form:
+- a huge **round egg of a body**: a ball of a belly almost on the ground with a radiating sunburst of navy lines, an
+  arched back and a hunched chest rising out of it;
+- a **small head** sunk between broad shoulders, poking forward a little; an **almost flat face** (owner: "his face is
+  supposed to be almost flat") with the wide mouth opening right in it, jagged diamond teeth top and bottom, a small flat
+  nose, small eyes in black patches with a dark stripe back to each ear, pointed ears swept back with dark tips;
+- **long, muscular arms** (bicep, triceps and forearm bulges) bent at the elbow, reaching the ground in front, big hands
+  with four long finger-like claws (tapering, curled digits fanning out, dark points) and a thumb; short haunches bulging from the belly's sides, clawed feet poking out;
+- a **tail as big as the body**: 12 segments that rise tall behind and curl forward over the back, fanning wide in the
+  middle, covered in staggered rows of big pointed leaf-shaped scales (cut-out cards), each with an eye-shaped navy oval;
+- thin flowing navy **vein lines** everywhere instead of blobs.
+Round masses are stacks of slices (three cubes each: wide, deep, and one turned 45°) shaded from the ellipsoid's own
+normal, so they read as one smooth body; the file stores each mass's shape (`noirm_form`) so the game lights it with smooth
+normals too. 39 bones, 663 cubes, a 1920 px sheet (big plain masses painted at lower density).
+Authored 7.17 blocks tall; drawn at 22 × 2.76 / 7.17 ≈ 8.5 so it stands 60 blocks.
+
+**Behaviour** (`entity/BeastGiant`):
+- no pathfinding (nothing that size fits a path): it walks straight, turning 2.5° a tick, its paws following the ground's
+  height over hills;
+- it tramples trees and plants (terrain rules + mobGriefing; they grow back);
+- each footfall is a camera quake, sand and a thud; when angry it stomps what's under its paws;
+- a boss bar, 6× health (900; vanilla caps health at 1024), sees 96 blocks, can't be knocked back or pushed.
+
+Fights:
+- **claw slam**: rears and raises a paw for 26 ticks, then slams where you stood when it raised it. Run out from under
+  it. The ground cracks.
+- **Drilling Air Bullet**: drums its belly, then three wind balls fly from its mouth to where you were, bursting in craters.
+- Its actions play at 0.6× speed: weight.
+
+**Tail** (owner: "move around like a real tail, in any direction"): it wanders side to side and up and down on seeded
+paths at a mood-set pace (lazy when calm, lashing when angry). Waves travel down it as S-curves, springs carry the motion
+to the tip, it twists a little, the tip flicks now and then, and it streams back in a charge.
+
+Not done yet (follow-ups): multi-part hitboxes (one big box for now), sand attacks, the giant's own taunts; check in game
+whether the silhouette outline still steps on the sliced masses now that they have smooth normals (if so, turn it off
+for the giant: `OUTLINE_PX` path in `ShukakuRenderer`).
+
+## Reference sheet (giant, 2026-12-02; skill noirm-reference-reading)
+Five references (local in `refs/shukaku/`, never committed). The owner's angle notes are in `refs/shukaku/views.md`.
+| # | Source | Camera (refcompare view) | Pose | Trust |
+|---|---|---|---|---|
+| 01 | official-style colour art | 3/4 from its left-front, a little above (50:10) | crouched, mouth agape, near arm to the ground | high |
+| 02 | anime still | front, slightly low (0:-5) | standing, tail arcing over and away to its right | high: the only uncropped front |
+| 03 | anime still | front, turned a little (-25:5) | hunched, arm forward (cropped) | medium |
+| 04 | anime still | side, facing image-right, low (-70:-5) | arm raised, body twisted | arm and tail proportions |
+| 05 | anime still | front, level (0:0) | hunched, arms down (cropped) | medium |
+
+Measurements (H = body height without the tail, W = body width, h = head width):
+| Ratio | 01 | 02 | 03 | 04 | 05 | Consensus |
+|---|---|---|---|---|---|---|
+| W ÷ H (front) | - | 1.2-1.3 | cropped | - | > 1.5 (cropped, close) | **1.2** |
+| h ÷ W | - | 0.26 | small | - | ≤ 0.18 | **0.22** |
+| head top below the body's top, ÷ H | head under the dome | 0.21 | below the hump | below the shoulder | 0.2 | **0.2** |
+| head centre height ÷ H | 0.6 | 0.62 | - | 0.6 | - | **0.6** |
+| face profile | flat, mouth agape | flat | flat | flat, jagged mouth | flat | **flat, no snout** |
+| ear size ÷ h | - | - | 0.3 | - | 0.32 | **0.3** (blue, upper corners) |
+| arm thickness ÷ H | 0.25 | merged in the dome's sides | 0.28 | 0.28 | 0.28 | **0.27** |
+| arm length (shoulder to wrist) ÷ H | - | - | - | 0.78 | - | **0.75** |
+| belly ball diameter ÷ H | 0.65 | 0.6 | - | - | - | **0.65** |
+| tail length ÷ W | fan (foreshortened) | 2.6 | - | > 2 | - | **2.6** |
+| tail thickness ÷ W | - | 0.22 | - | 0.25 (root) | - | **0.22**, even, tapering only at the tip |
+| tail arc top above the body's top, ÷ H | - | 0.6 | - | 0.4 | - | **0.6** |
+
+Must match (most identity first):
+1. a **dome silhouette** about 1.2× wider than tall, with the shoulders and back rising above the head;
+2. a **long tail** (2.6 W) of even thickness rising from behind and arcing high over the body (its top 0.6 H above), then
+   trailing away to one side;
+3. a **small head** (h = 0.22 W) set into the upper front of the dome with no neck, and a **flat face**;
+4. **thick arms** (0.27 H across, 0.75 H long) merging into the dome's sides;
+5. the face: a black mask round yellow eyes, blue triangular marks above them, blue-lined ears (0.3 h) at the head's
+   upper corners, a wide jagged mouth low on the face that opens very wide;
+6. a big belly ball (0.65 H) with the radiating lines;
+7. hands with long finger-like claws; hind feet poking out under the belly.
+
+Conflicts:
+- 01 (art) shows the tail as a compact fan. The stills show a long arcing tail; 01 is foreshortened toward the camera,
+  so the stills win.
+- Markings differ by era (flame streaks in 02/04, curly swirls in 03/05): use a mix.
+
+Unknowns for the owner:
+- Does "60 blocks tall" mean the body or the top of the tail's arc?
+- At rest, does the tail trail to one side as in 02, or arc symmetrically over the back?
+
+Owner's answers at the first blockout check (2026-12-02):
+- the width is right;
+- the arms were too straight: they should be bigger and muscular, bent, with real hands with curved, spread claw fingers;
+- copy the wide swing at the tail's base, and make the tail much bigger: now 3.2 W long, 0.3 W thick, rising higher;
+- 60 blocks = the **body's** height, and the tail reaches higher above it;
+- map the parts in the images first, then build to the map and compare (new skill `noirm-ref-part-map`, tool
+  `tools/models/refmap.py`; the maps are in `refs/shukaku/*.map.json`, local).
+
+Second blockout: muscular bent arms, hands with spread curved fingers, a bigger tail swinging out low on its left.
+The part-by-part compare is within about 0.1 body heights on the neutral views, except what the poses explain (the
+raised arm in 04, the tail's swing) and the belly in 02, which the trees hide.
+
+## Blockout check 2 and the build (owner, 2026-12-02)
+- "The arms look awesome"; the claws must spread from a palm, not one point → a palm cube with a knuckle per finger,
+  the fingers fanning out and curling down. The tail "should be thicker, just that" → radius 0.2 × body width.
+  "Else, it's great": the detailed model reuses the blockout's shapes exactly (`gen_shukaku_giant.py` imports
+  `blockout_shukaku_giant.py`) and only adds paint and small parts (teeth, nose, scales, claws).
+- Tail motion: "if he goes forward, it should kind of lean back a bit" → the tail leans against his speed in his own
+  frame (forward, sideways, up/down), the springs carry it down the tail, and it swings past rest when he stops.
+- In game the body (feet to the top of the back) is 60 blocks at size 22; the claw tips sink a few blocks into the
+  ground (the fingers curl below the feet), which reads as gripping the earth at that size.

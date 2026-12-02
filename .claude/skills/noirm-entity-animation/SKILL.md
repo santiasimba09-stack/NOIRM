@@ -143,6 +143,20 @@ Use stiffness 30–80 and damping 6–12 for tails, stiffer for ears and softer 
 the previous segment's lagged angle, so motion **flows to the tip**. This one layer does the most for "alive".
 Add gravity sag for long chains when standing still.
 
+**Momentum (owner: "if he goes forward, it should kind of lean back a bit").** Chains also carry the body's own
+movement, not just its turns. Each frame, take the body's velocity from its interpolated position
+(`lerp(partial, xo, x)`, minus last frame's, over `dt`; skip jumps over 20 blocks/s, which are teleports), turn it into
+the body's frame (forward = `(-sin yaw, cos yaw)`, its right = `(-cos yaw, -sin yaw)`), smooth it, and divide it by the
+body's size (`0.9 + 0.35 × renderScale` blocks), so a giant leans on a slow walk the way a small one does on a trot.
+Add it to the root segment's target: forward speed lowers a backward tail (`+xRot`), a sideways step swings it away
+(`+yRot` for a step to the creature's right), dropping lifts it. The springs then carry the lean to the tip a moment
+later and swing it past rest when the body stops. Cap each term (about 0.4-0.5 rad per body size a second). Reference:
+`ShukakuRenderer.bodyVelocity` and `tail`.
+
+**Long chains.** A tail with many segments (the giant Shukaku has 22) sums every per-segment bend, so scale the
+per-segment waves, flicks and the chain's carry-over by `n = min(1, 10 / segments)`, keep spring stiffness above about
+4 down the chain, and raise the motion's segment cap (`ShukakuMotion.TAIL`) to match the model.
+
 **Reactions.** On hurt (`hurtTime` rising), kick a spring on the body and head away from the attacker's direction
 (small creatures: a big kick and a hop; giants: a slow rock and a head jerk) and briefly close the eyes. On big
 nearby impacts (shockwaves, explosions), give a startle: ears up, head toward the sound. Intimidation (entering
@@ -175,6 +189,15 @@ for the transition clip (roar, transformation, smoke or chakra burst, screen sha
 a new posture, aura and attack set, and new texture islands if the brief has a damaged form. Telegraph every big
 attack with at least 10 ticks of wind-up and a glow or particle tell. Big hits get hit-stop and camera shake
 (`ART_STYLE.md`: "strong first frame, slower decay").
+
+**Giant scale (60-block beasts).** Size the giant by its **body** (feet to the top of the back, tail left out), as the
+owner measures it. The model's body height in blocks sets `renderScale`. After any remodel, re-measure from the
+`.bbmodel` (`tools/models/refmap.py`'s `bone_geometry`) and update these:
+- the hitbox, sized to cover the planted paws;
+- the culling box, which must hold the whole tail (`inflate` sideways, `expandTowards` up);
+- the centring offset;
+- every attack point as a fraction of scale: `fraction = model px / 16 × renderScale / scale`, forward measured from
+  the centred body.
 
 ## 6. Done means
 1. `./gradlew build` compiles (under `flock /tmp/noirm-gradle-heavy.lock`, as `CLAUDE.md` says).

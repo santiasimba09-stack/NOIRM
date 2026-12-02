@@ -27,3 +27,6 @@ forge*changelog.txt
 .claude/worktrees/
 __pycache__/
 release/
+
+# Owner reference images (official art, figures): local only, never committed (the repo is public). Skill noirm-reference-reading.
+/refs/

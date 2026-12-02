@@ -65,9 +65,13 @@ TAIL_LEN = 6.0
 CUBES = []  # (group, name, from, to, material, extra)
 
 
-def cube(group, name, frm, to, mat='fur', rotation=(0, 0, 0), origin=None, sides=None, contact=()):
+def cube(group, name, frm, to, mat='fur', rotation=(0, 0, 0), origin=None, sides=None, ink=(), fringe=False, outline=False):
+    """ink: feature lines on chosen edges of the cube, in world terms: (axis, 'min'|'max', texels), e.g. ('y', 'min', 3)
+    is the line under a head. fringe: fur tufts inked along the bottom of the side faces. outline: a thin line round
+    every face (only for small feature parts: claws, ears, the nose). Nothing else gets an outline (the owner: ink
+    the features that matter, not every cube)."""
     CUBES.append(dict(group=group, name=name, frm=list(frm), to=list(to), mat=mat, rotation=rotation, origin=origin,
-                      sides=sides, contact=set(contact)))
+                      sides=sides, ink=list(ink), fringe=fringe, outline=outline))
 
 
 def tail_half(i):
@@ -112,23 +116,23 @@ def build_groups(doc):
 def build_cubes():
     # torso: haunches at the back, a huge round belly slung low, a top-heavy chest and shoulder hump in front
     cube('body', 'pelvis', [-8.5, 10, 1], [8.5, 22, 13])
-    cube('belly', 'belly', [-11, 7.5, -10], [11, 25, 5])
+    cube('belly', 'belly', [-11, 7.5, -10], [11, 25, 5], ink=[('y', 'min', 3)])
     cube('belly', 'belly_low', [-9, 6, -8], [9, 8, 3], mat='belly')
     cube('belly', 'belly_front', [-8.5, 9, -12], [8.5, 22, -9.5], mat='belly')
-    cube('belly', 'belly_side_l', [-12.2, 10, -7], [-10.5, 22, 2])
-    cube('belly', 'belly_side_r', [10.5, 10, -7], [12.2, 22, 2])
-    cube('chest', 'chest', [-12, 18, -16], [12, 33, -4], contact={'down'})
+    cube('belly', 'belly_side_l', [-12.2, 10, -7], [-10.5, 22, 2], fringe=True)
+    cube('belly', 'belly_side_r', [10.5, 10, -7], [12.2, 22, 2], fringe=True)
+    cube('chest', 'chest', [-12, 18, -16], [12, 33, -4], fringe=True)
     cube('chest', 'hump', [-9.5, 30, -13], [9.5, 37, 0])
     cube('chest', 'back', [-9, 22, -4], [9, 30, 4])
     # head: low and wide, a broad muzzle, a jaw that opens very wide, a dark mouth
-    cube('head', 'skull', [-8, 20, HEAD_FRONT], [8, 32, -14], contact={'south'})
-    cube('head', 'cheek_l', [-9.5, 20.5, -24.5], [-7.5, 27, -16])
-    cube('head', 'cheek_r', [7.5, 20.5, -24.5], [9.5, 27, -16])
+    cube('head', 'skull', [-8, 20, HEAD_FRONT], [8, 32, -14], ink=[('y', 'min', 3)])
+    cube('head', 'cheek_l', [-9.5, 20.5, -24.5], [-7.5, 27, -16], fringe=True)
+    cube('head', 'cheek_r', [7.5, 20.5, -24.5], [9.5, 27, -16], fringe=True)
     cube('head', 'muzzle', [-7, 21, -30], [7, 26, -25.5])
-    cube('head', 'nose', [-1.7, 25, -30.8], [1.7, 26.6, -29.8], mat='nose')
+    cube('head', 'nose', [-1.7, 25, -30.8], [1.7, 26.6, -29.8], mat='nose', outline=True)
     cube('head', 'mouth_inside', [-6.4, 18.6, -29], [6.4, 21.4, -21.5], mat='mouth')
-    cube('jaw', 'jaw', [-6.5, 17.5, -29.6], [6.5, 21.2, -21])
-    cube('brow', 'brow', [-7.5, 29.2, -26.9], [7.5, 30.8, -25.6])
+    cube('jaw', 'jaw', [-6.5, 17.5, -29.6], [6.5, 21.2, -21], ink=[('y', 'min', 2)])
+    cube('brow', 'brow', [-7.5, 29.2, -26.9], [7.5, 30.8, -25.6], ink=[('y', 'min', 2)])
     for s, sx in (('l', -1), ('r', 1)):
         ex, ey = EYES[s]
         cube('eye_' + s, 'eye_' + s, [ex - EYE_W / 2, ey - EYE_H / 2, HEAD_FRONT - 0.2], [ex + EYE_W / 2, ey + EYE_H / 2, HEAD_FRONT - 0.05],
@@ -137,43 +141,43 @@ def build_cubes():
         cube('lid_' + s, 'lid_' + s, [ex - EYE_W / 2 - 0.2, ey + EYE_H / 2, HEAD_FRONT - 0.45],
              [ex + EYE_W / 2 + 0.2, ey + EYE_H / 2 + EYE_H + 0.2, HEAD_FRONT - 0.25])
         x0, x1 = sorted([5 * sx, 9 * sx])
-        cube('ear_' + s, 'ear_' + s, [x0, 30.5, -21], [x1, 34.5, -18])
+        cube('ear_' + s, 'ear_' + s, [x0, 30.5, -21], [x1, 34.5, -18], outline=True)
         x0, x1 = sorted([6 * sx, 8.4 * sx])
         cube('ear_' + s + '_tip', 'ear_' + s + '_tip', [x0, 34, -20.5], [x1, 37.5, -18.5])
         # long, thick arms that reach the ground: shoulder, forearm, a big paw with five claws
         x0, x1 = sorted([8.2 * sx, 14.2 * sx])
-        cube('arm_' + s, 'arm_' + s, [x0, 15, -13.5], [x1, 31, -6], contact={'up'})
+        cube('arm_' + s, 'arm_' + s, [x0, 15, -13.5], [x1, 31, -6], fringe=True)
         x0, x1 = sorted([8.6 * sx, 14.2 * sx])
         cube('forearm_' + s, 'forearm_' + s, [x0, 3, -13.5], [x1, 17, -7])
         x0, x1 = sorted([7.8 * sx, 15 * sx])
-        cube('hand_' + s, 'hand_' + s, [x0, 0, -16.5], [x1, 3.8, -7.5], contact={'down'})
+        cube('hand_' + s, 'hand_' + s, [x0, 0, -16.5], [x1, 3.8, -7.5])
         for k in range(5):
             cx = 8.1 + k * 1.42
             x0, x1 = sorted([cx * sx, (cx + 1.0) * sx])
-            cube('hand_' + s, 'claw_%s%d' % (s, k), [x0, 0, -19], [x1, 2.2, -16.3], mat='bone')
+            cube('hand_' + s, 'claw_%s%d' % (s, k), [x0, 0, -19], [x1, 2.2, -16.3], mat='bone', outline=True)
         # short, thick hind legs
         x0, x1 = sorted([3 * sx, 12.5 * sx])
-        cube('leg_' + s, 'leg_' + s, [x0, 6.5, 2.5], [x1, 18, 13.5])
+        cube('leg_' + s, 'leg_' + s, [x0, 6.5, 2.5], [x1, 18, 13.5], fringe=True)
         x0, x1 = sorted([4.5 * sx, 11.5 * sx])
         cube('shin_' + s, 'shin_' + s, [x0, 2, 5], [x1, 8, 12])
         x0, x1 = sorted([4 * sx, 12 * sx])
-        cube('foot_' + s, 'foot_' + s, [x0, 0, 1.5], [x1, 2.8, 12], contact={'down'})
+        cube('foot_' + s, 'foot_' + s, [x0, 0, 1.5], [x1, 2.8, 12])
         for k in range(4):
             cx = 4.3 + k * 1.95
             x0, x1 = sorted([cx * sx, (cx + 1.2) * sx])
-            cube('foot_' + s, 'toe_%s%d' % (s, k), [x0, 0, -0.2], [x1, 1.5, 1.6], mat='bone')
+            cube('foot_' + s, 'toe_%s%d' % (s, k), [x0, 0, -0.2], [x1, 1.5, 1.6], mat='bone', outline=True)
     # one enormous tail, as big as the body: a core per segment shingled with sand plates (top and both sides)
     for i in range(TAIL_N):
         z0 = 12 + TAIL_LEN * i
         h = tail_half(i)
         g = 'tail%d' % (i + 1)
-        cube(g, g, [-h, 16 - h, z0], [h, 16 + h, z0 + TAIL_LEN + 1], contact={'north'} if i == 0 else ())
+        cube(g, g, [-h, 16 - h, z0], [h, 16 + h, z0 + TAIL_LEN + 1], ink=[('z', 'min', 3)] if i == 0 else ())
         # plates overlap the next segment and flare outward, like stacked slabs
-        cube(g, g + '_plate_t', [-h - 0.7, 16 + h - 0.4, z0 + 0.6], [h + 0.7, 16 + h + 1.1, z0 + TAIL_LEN + 1.6], mat='plate',
+        cube(g, g + '_plate_t', [-h - 0.7, 16 + h - 0.4, z0 + 0.6], [h + 0.7, 16 + h + 1.1, z0 + TAIL_LEN + 1.6], mat='plate', ink=[('z', 'max', 2)],
              rotation=(-10, 0, 0), origin=[0, 16 + h, z0 + 0.6])
-        cube(g, g + '_plate_l', [-h - 1.1, 16 - h * 0.7, z0 + 0.6], [-h + 0.4, 16 + h * 0.8, z0 + TAIL_LEN + 1.6], mat='plate',
+        cube(g, g + '_plate_l', [-h - 1.1, 16 - h * 0.7, z0 + 0.6], [-h + 0.4, 16 + h * 0.8, z0 + TAIL_LEN + 1.6], mat='plate', ink=[('z', 'max', 2)],
              rotation=(0, 10, 0), origin=[-h, 16, z0 + 0.6])
-        cube(g, g + '_plate_r', [h - 0.4, 16 - h * 0.7, z0 + 0.6], [h + 1.1, 16 + h * 0.8, z0 + TAIL_LEN + 1.6], mat='plate',
+        cube(g, g + '_plate_r', [h - 0.4, 16 - h * 0.7, z0 + 0.6], [h + 1.1, 16 + h * 0.8, z0 + TAIL_LEN + 1.6], mat='plate', ink=[('z', 'max', 2)],
              rotation=(0, -10, 0), origin=[h, 16, z0 + 0.6])
 
 
@@ -366,6 +370,48 @@ def paint_eye(rgb, alpha, glow, tw, th, side_name):
     glow[halo, 3] = np.maximum(glow[halo, 3], 110)
 
 
+def brush(t, w):
+    """A brush line's width along its length t (0..1): thin at the ends, full in the middle."""
+    return w * (0.45 + 0.55 * np.sin(np.pi * np.clip(t, 0, 1)))
+
+
+def feature_ink(c, side, P, U, V, tw, th, rng):
+    """The cube's chosen feature lines (see cube()): a tapered brush line along an edge in world terms, drawn on every
+    face that touches that edge (never on the face lying flat on it), with a short break here and there."""
+    mask = np.zeros((th, tw), dtype=bool)
+    axis_of = {'x': 0, 'y': 1, 'z': 2}
+    normal_axis = [i for i, v in enumerate(bb.NORMALS[side]) if v][0]
+    for axis, end, width in c['ink']:
+        ai = axis_of[axis]
+        if ai == normal_axis:
+            continue
+        bound = (min if end == 'min' else max)(c['frm'][ai], c['to'][ai])
+        dist = np.abs(P[..., ai] - bound) * K  # in texels
+        along = U if abs(dist[-1, 0] - dist[0, 0]) > abs(dist[0, -1] - dist[0, 0]) else V
+        mask |= dist < brush(along, width)
+    if c['outline']:
+        yy, xx = np.mgrid[0:th, 0:tw]
+        mask |= (xx < 1.5) | (xx >= tw - 1.5) | (yy < 1.5) | (yy >= th - 1.5)
+    if mask.any() and c['mat'] in ('fur', 'belly', 'plate'):
+        for _ in range(2):  # brushy breaks
+            gx, gy = rng.integers(0, max(1, tw - 3)), rng.integers(0, max(1, th - 3))
+            mask[gy:gy + 3, gx:gx + 5] = False
+    return mask
+
+
+def fur_fringe(rgb, pal, U, V, tw, th, rng):
+    """Fur tufts along the bottom of a side face: a zig-zag of pointed clumps, the fur under it in shadow, the zig-zag
+    itself inked with a tapered line. Returns the line mask."""
+    n = max(2, int(round(tw / (3.2 * K))))  # a tuft every ~3 px
+    depth = min(0.3, 3.0 * K / th)
+    tri = 1 - np.abs(((U * n + 0.5 * rng.random()) % 1.0) - 0.5) * 2  # 1 at a tuft tip
+    edge = 1 - depth * (1 - tri) - 0.02                                   # tips reach the bottom, notches rise
+    below = V > edge
+    rgb[below] = rgb[below] * 0.55 + pal[1] * 0.45
+    width = (0.8 + 0.9 * tri) / th                                         # thicker toward the tips
+    return np.abs(V - edge) < width
+
+
 def paint_face(ci, c, side, tw, th):
     """Returns (rgb, alpha, glow) arrays for one face."""
     rng = rng_for(c['name'], side)
@@ -386,8 +432,8 @@ def paint_face(ci, c, side, tw, th):
         s = streaks(rng, th, tw, length=3)
         rgb *= (1 + (s - 0.5)[..., None] * 0.22)
         speck = rng.random((th, tw))
-        rgb[speck < 0.06] = rgb[speck < 0.06] * 0.78
-        rgb[speck > 0.95] = rgb[speck > 0.95] * 0.7 + pal[4] * 0.3
+        rgb[speck < 0.035] = rgb[speck < 0.035] * 0.82
+        rgb[speck > 0.975] = rgb[speck > 0.975] * 0.75 + pal[4] * 0.25
         if c['mat'] == 'plate':
             # slab strata: a couple of thin ink cracks across each plate
             strata = (np.abs(((V * 3.2 + 0.15 * np.sin(U * 9)) % 1.0) - 0.5) < 0.03)
@@ -400,9 +446,6 @@ def paint_face(ci, c, side, tw, th):
             rgb[m] = mk[m]
             edge = dilate(m, 1) & ~m
             rgb[edge] = rgb[edge] * 0.45 + PALETTE['mark'][0] * 0.55
-        # short ink hatching in the shadow band
-        hatch = (lam < 0.12) & (((np.arange(tw)[None, :] + np.arange(th)[:, None]) % 6) == 0) & (rng.random((th, tw)) > 0.4)
-        rgb[hatch] = rgb[hatch] * 0.5 + pal[0] * 0.5
     # the mouth: a jagged, concave grin - dark inside, zig-zag teeth, no tongue
     if c['name'] == 'muzzle' and side == 'north':
         mouth_top = 0.42
@@ -428,25 +471,14 @@ def paint_face(ci, c, side, tw, th):
     if c['name'] == 'nose' and side in ('north', 'up'):
         rgb[(np.hypot(U - 0.35, V - 0.3) < 0.15)] = PALETTE['nose'][4]
     # grain inside the tone bands
-    rgb *= (1 + (rng.random((th, tw, 1)) - 0.5) * 0.1)
-    # big contrast outlines: 2 texels on every edge, 3-4 where the part meets the body; brushy gaps on the lit side
+    rgb *= (1 + (rng.random((th, tw, 1)) - 0.5) * 0.06)
+    # ink only where it carries meaning (owner, 2026-11-30): feature lines, fur tufts, small feature parts
     ink = PALETTE['mark'][0] * 0.4 + PALETTE[c['mat']][0] * 0.6
-    w = 2
-    yy, xx = np.mgrid[0:th, 0:tw]
-    edge = (xx < w) | (xx >= tw - w) | (yy < w) | (yy >= th - w)
-    thick = 4 if side in c['contact'] else 0
-    if thick:
-        edge |= (xx < thick) | (xx >= tw - thick) | (yy < thick) | (yy >= th - thick)
-    if side in ('up', 'north') and c['mat'] in ('fur', 'belly'):
-        gaps = rng.random((th, tw)) > 0.0
-        # break the line in a few short runs
-        run = np.zeros((th, tw), dtype=bool)
-        for _ in range(2):
-            gx, gy = rng.integers(0, max(1, tw - 4)), rng.integers(0, max(1, th - 4))
-            run[gy:gy + 2, gx:gx + 6] = True
-        edge &= ~(run & gaps & ((yy < w) | (xx < w)))
-    if c['mat'] not in ('eye',):
-        rgb[edge] = rgb[edge] * 0.15 + ink * 0.85
+    if c['mat'] != 'eye':
+        line = feature_ink(c, side, P, U, V, tw, th, rng)
+        if c['fringe'] and side in ('north', 'south', 'east', 'west'):
+            line |= fur_fringe(rgb, PALETTE[c['mat']], U, V, tw, th, rng)
+        rgb[line] = rgb[line] * 0.12 + ink * 0.88
     return np.clip(rgb, 0, 255), alpha, glow
 
 
