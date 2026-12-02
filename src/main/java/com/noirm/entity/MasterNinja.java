@@ -50,6 +50,27 @@ public class MasterNinja extends SparringNinja {
     private long lastBreakSeen;
     /** A spar just ended: restore full strength and health next tick. */
     private boolean restorePending;
+    /** What the spar showed about the student (for the master's eye). */
+    private int sparTaken;
+    private int sparGuards;
+    private int sparJutsu;
+
+    /** What a canon master is doing besides teaching: a real fight ({@code BOSS}) or coming to a pupil's aid ({@code AID}). */
+    public enum Mode { CALM, BOSS, AID }
+    private Mode mode = Mode.CALM;
+    /** The player fought (boss) or protected (aid). */
+    private Player modePlayer;
+    private long modeUntil;
+    /** Boss mode: the ninken already answered at half health. */
+    private boolean packCalled;
+    private net.minecraft.server.level.ServerBossEvent bossBar;
+    /** A canon master roaming the world on their routine (not one placed by a command or a structure). */
+    private boolean roaming;
+    /** Came later than their routine said (Kakashi): the first talk of the day gets an excuse. */
+    private boolean late;
+    /** The last provocation (a hit outside a spar): who and when. */
+    private java.util.UUID provokedBy;
+    private long provokedAt;
 
     public MasterNinja(EntityType<? extends MasterNinja> type, Level level) {
         super(type, level);
@@ -140,6 +161,19 @@ public class MasterNinja extends SparringNinja {
         setCombatStats(speed, taijutsu);
     }
 
+    /** Legend-tier stats for a real fight (boss mode). */
+    public void applyBossStrength(com.noirm.master.Apprenticeship.Boss boss) {
+        setStat(TrainingSystem.Stat.VITALITY, boss.stats().vitality());
+        setCombatStats(boss.stats().speed(), boss.stats().taijutsu());
+        knownJutsu().clear();
+        for (ResourceLocation jutsu : boss.jutsu()) {
+            if (com.noirm.jutsu.JutsuData.get(jutsu) != null) {
+                knownJutsu().add(jutsu);
+            }
+        }
+        setHealth(getMaxHealth());
+    }
+
     private static float scaled(float full, float level, float floor) {
         return Math.min(full, Math.max(full * level, floor));
     }
@@ -186,6 +220,10 @@ public class MasterNinja extends SparringNinja {
         if (entityData.get(MASTER_ID).isEmpty() && MasterData.get(MasterData.MIGHT_GUY) != null) {
             setMaster(MasterData.MIGHT_GUY); // from a plain spawn egg: the first master
         }
+        if (mode != Mode.CALM) {
+            com.noirm.master.MasterBoss.tick(this);
+            return;
+        }
         if (!hasRestriction()) {
             restrictTo(blockPosition(), HOME_RADIUS); // a master keeps to their spot, so you can find them
         }
@@ -199,13 +237,116 @@ public class MasterNinja extends SparringNinja {
         }
     }
 
+    // ---------------------------------------------------------------- boss and aid (canon masters)
+
+    public Mode mode() {
+        return mode;
+    }
+
+    public Player modePlayer() {
+        return modePlayer;
+    }
+
+    public long modeUntil() {
+        return modeUntil;
+    }
+
+    /** Enters a mode ({@link com.noirm.master.MasterBoss} drives it); CALM restores the teacher. */
+    public void setMode(Mode next, Player player, long until) {
+        mode = next;
+        modePlayer = next == Mode.CALM ? null : player;
+        modeUntil = until;
+        packCalled = false;
+        if (next != Mode.CALM) {
+            clearRestriction();
+        }
+        if (bossBar != null && next != Mode.BOSS) {
+            bossBar.removeAllPlayers();
+            bossBar = null;
+        }
+        if (next == Mode.BOSS) {
+            bossBar = new net.minecraft.server.level.ServerBossEvent(getDisplayName(), net.minecraft.world.BossEvent.BossBarColor.YELLOW,
+                    net.minecraft.world.BossEvent.BossBarOverlay.NOTCHED_10);
+        }
+    }
+
+    public net.minecraft.server.level.ServerBossEvent bossBar() {
+        return bossBar;
+    }
+
+    public boolean packCalled() {
+        return packCalled;
+    }
+
+    public void setPackCalled() {
+        packCalled = true;
+    }
+
+    public boolean roaming() {
+        return roaming;
+    }
+
+    public void setRoaming(boolean value) {
+        roaming = value;
+    }
+
+    public boolean cameLate() {
+        return late;
+    }
+
+    public void setLate(boolean value) {
+        late = value;
+    }
+
+    /** A hit outside a spar: whether the same player already hit within {@code window} ticks (the second hit starts a fight). */
+    public boolean provoke(Player player, int window) {
+        long now = level().getGameTime();
+        boolean again = player.getUUID().equals(provokedBy) && now - provokedAt <= window;
+        provokedBy = player.getUUID();
+        provokedAt = now;
+        return again;
+    }
+
+    @Override
+    public void die(DamageSource source) {
+        if (bossBar != null) {
+            bossBar.removeAllPlayers();
+        }
+        super.die(source);
+    }
+
+    @Override
+    public void remove(RemovalReason reason) {
+        if (bossBar != null) {
+            bossBar.removeAllPlayers();
+            bossBar = null;
+        }
+        super.remove(reason);
+    }
+
     @Override
     public boolean hurt(DamageSource source, float amount) {
         if (level().isClientSide()) {
             return super.hurt(source, amount);
         }
+        if (mode != Mode.CALM) {
+            return com.noirm.master.MasterBoss.hurt(this, source, amount) && super.hurt(source, amount);
+        }
         boolean fromPartner = partner != null && source.getEntity() == partner;
+        if (partner != null && com.noirm.master.BellTest.active(this)
+                && (fromPartner || com.noirm.master.BellTest.teammate(partner, source.getEntity()))) {
+            CombatState bellState = CombatStates.getIfPresent(this);
+            boolean cleanBell = bellState == null || CombatSystem.classify(this, bellState, source.getEntity()) == CombatSystem.Outcome.HIT;
+            boolean hurtBell = super.hurt(source, amount);
+            if (hurtBell && cleanBell) {
+                com.noirm.master.BellTest.onHit(this, source.getEntity());
+            }
+            return hurtBell;
+        }
         if (!fromPartner && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
+            if (source.getEntity() instanceof Player player && com.noirm.master.MasterBoss.provoked(this, player)) {
+                return false; // a canon master can be fought for real: the second hit starts it
+            }
             if (source.getEntity() instanceof Player player && tickCount % 10 == 0) {
                 player.displayClientMessage(Component.translatable("message.noirm.master.not_like_that", getDisplayName()), true);
             }
@@ -232,9 +373,15 @@ public class MasterNinja extends SparringNinja {
         if (level().isClientSide()) {
             return InteractionResult.SUCCESS;
         }
-        if (partner != null) {
+        if (partner != null || mode == Mode.BOSS) {
             player.displayClientMessage(Component.translatable("message.noirm.master.focus"), true);
         } else if (player instanceof net.minecraft.server.level.ServerPlayer serverPlayer) {
+            ItemStack held = player.getItemInHand(hand);
+            if (player.isShiftKeyDown() && !held.isEmpty() && com.noirm.master.Apprentices.isCanon(definition())) {
+                com.noirm.master.Apprentices.gift(player, this, held); // crouch and right-click with an item: a gift
+                return InteractionResult.CONSUME;
+            }
+            com.noirm.master.Apprentices.talk(serverPlayer, this);
             com.noirm.master.MasterPackets.open(serverPlayer, this);
         }
         return InteractionResult.CONSUME;
@@ -258,6 +405,26 @@ public class MasterNinja extends SparringNinja {
         return postureBreaks;
     }
 
+    /** What the student did in this spar: clean hits landed, hits taken, guards, jutsu cast. */
+    public record SparStats(int landed, int taken, int guards, int jutsu) {}
+
+    public SparStats sparStats() {
+        return new SparStats(cleanHits, sparTaken, sparGuards, sparJutsu);
+    }
+
+    /** The student took a hit / guarded one / cast a jutsu (counted for the master's eye). */
+    public void countTaken() {
+        sparTaken++;
+    }
+
+    public void countGuard() {
+        sparGuards++;
+    }
+
+    public void countJutsu() {
+        sparJutsu++;
+    }
+
     /** Ticks left in the spar. */
     public int sparTicksLeft() {
         return partner == null ? 0 : (int) Math.max(0, sparEnds - level().getGameTime());
@@ -275,7 +442,10 @@ public class MasterNinja extends SparringNinja {
         cleanHits = 0;
         postureBreaks = 0;
         lastBreakSeen = CombatSystem.lastPostureBreak(this);
-        applyStrength(def, def.test().level(), student);
+        sparTaken = 0;
+        sparGuards = 0;
+        sparJutsu = 0;
+        applyStrength(def, MasterSystem.sparLevel(student, masterId(), def), student);
         setHealth(getMaxHealth());
         setTarget(student);
     }
@@ -337,6 +507,7 @@ public class MasterNinja extends SparringNinja {
     public void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);
         tag.putString("Master", entityData.get(MASTER_ID));
+        tag.putBoolean("Roaming", roaming);
     }
 
     @Override
@@ -346,6 +517,7 @@ public class MasterNinja extends SparringNinja {
         if (id != null && !tag.getString("Master").isEmpty()) {
             setMaster(id);
         }
+        roaming = tag.getBoolean("Roaming");
     }
 
     @Override
