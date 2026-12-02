@@ -236,3 +236,28 @@ reads), and earned the Sannin title with the others by surviving Hanzō.
 1. The framework plus **Kakashi** (he reuses the most existing systems).
 2. **Jiraiya and Tsunade**, plus a basic summon system (toad, slug, ninken).
 3. **Orochimaru** (Curse Mark, hideout, the mind fight).
+
+## The owner's answers to the expanded design (2026-12-02)
+1. **Keep all of it.** The owner likes it as it stands, but wants it expanded later: deeper and more complex.
+2. **Jiraiya's late arc: yes.** He leaves on a dangerous mission and may not come back unless you help.
+3. **Edo Tensei: yes.** "Too dark, but I love it."
+   - **Orochimaru must be creepy as hell**, and not only in looks: in the way he talks, his dialogue, his test,
+     everything.
+   - The voice: slow, intimate, unsettling; praise that feels like being measured for a coffin; an interest in your
+     body and your "potential".
+   - The Curse Mark test and the experiments should feel uncomfortable. Keep it PG: no gore beyond the mod's
+     existing gore settings.
+4. **Toad Mountain (Myōboku) is a new, rare, huge biome with its own generation.** From the owner's two reference
+   images (described here; mood only, build our own):
+   - **Giant plants:** enormous broad leaves on tall curved stalks (taller than trees), some drooping over the
+     path like umbrellas, and giant red-capped mushrooms in the undergrowth.
+   - **Rock:** huge **curved, horn-shaped stone pillars and natural arches** of sandy-orange rock, eroded and
+     pitted with small holes, some curling over into arches.
+   - **Water:** big lakes, and many **tall thin waterfalls** pouring from the rock spires into the lakes; shafts
+     of sunlight.
+   - **Palette:** lush green and teal against warm sandy rock; soft pink-and-teal sky tones in the anime version.
+   - **Size and life:** the biome is huge but rare. **Toads are very rare there** (a small chance to meet one).
+     The elder toads and the Sage training happen here.
+   - **Build:** a custom biome plus features: giant leaf plants (new blocks or structure pieces), curved pillar
+     and arch features, lakes and waterfalls, giant mushrooms. Make it reachable on foot (it lives in the
+     overworld) as well as by reverse summoning.
