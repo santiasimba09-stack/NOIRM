@@ -1,0 +1,18 @@
+{
+  "structures": [
+    {
+      "structure": "noirm:ninja_town",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 38,
+    "separation": 16,
+    "salt": 551390829,
+    "exclusion_zone": {
+      "other_set": "noirm:hidden_villages",
+      "chunk_count": 16
+    }
+  }
+}

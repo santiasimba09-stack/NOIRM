@@ -46,7 +46,8 @@ public final class WildTravelGoal extends Goal {
 
     @Override
     public boolean canUse() {
-        return WildNinjas.isWild(ninja) && ninja.getTarget() == null && !ninja.isYielded() && !ninja.isPassenger();
+        return WildNinjas.isWild(ninja) && ninja.getTarget() == null && !ninja.isYielded() && !ninja.isPassenger()
+                && !com.noirm.world.hunt.HunterSquads.steers(ninja) && !com.noirm.world.event.WorldEvents.steers(ninja); // (hunts and wars move their own)
     }
 
     @Override

@@ -57,14 +57,19 @@ public final class VillageGameTests {
         var capitals = sets.get(Noirm.id("hidden_villages"));
         var wards = sets.get(Noirm.id("hidden_village_wards"));
         var settlements = sets.get(Noirm.id("ninja_settlements"));
-        helper.assertTrue(capitals != null && wards != null && settlements != null, "and they have placement rules");
+        var towns = sets.get(Noirm.id("ninja_towns"));
+        helper.assertTrue(capitals != null && wards != null && settlements != null && towns != null, "and they have placement rules");
         helper.assertTrue(capitals.placement() instanceof net.minecraft.world.level.levelgen.structure.placement.RandomSpreadStructurePlacement spread
-                && spread.spacing() == 96 && spread.separation() == 48, "hidden villages are far apart (spacing 96, separation 48)");
+                && spread.spacing() == 62 && spread.separation() == 30, "hidden villages about every 1,000 blocks (spacing 62, separation 30)");
         helper.assertTrue(wards.placement() instanceof com.noirm.world.village.WardPlacement placement
                 && placement.anchors().location().equals(Noirm.id("hidden_villages")) && wards.structures().get(0).structure().value() == ward,
                 "the wards are placed around the hidden villages");
-        helper.assertTrue(settlements.structures().stream().allMatch(e -> e.structure().value() == town || e.structure().value() == outpost),
-                "towns and outposts share a set");
+        helper.assertTrue(settlements.structures().stream().allMatch(e -> e.structure().value() == outpost)
+                && settlements.placement() instanceof net.minecraft.world.level.levelgen.structure.placement.RandomSpreadStructurePlacement o && o.spacing() == 17,
+                "outposts about every 270 blocks (spacing 17)");
+        helper.assertTrue(towns.structures().stream().allMatch(e -> e.structure().value() == town)
+                && towns.placement() instanceof net.minecraft.world.level.levelgen.structure.placement.RandomSpreadStructurePlacement t && t.spacing() == 38,
+                "towns about every 600 blocks (spacing 38)");
         helper.succeed();
     }
 

@@ -274,6 +274,14 @@ public final class WildNinjas {
         if (member == null || ninja.isYielded() || target == ninja || !target.isAlive() || sameGroup(ninja, target)) {
             return false;
         }
+        Boolean war = com.noirm.world.event.WorldEvents.soldierWouldAttack(ninja, target);
+        if (war != null) {
+            return war; // a war ninja: the other side, and players who aren't on theirs
+        }
+        Boolean hunt = com.noirm.world.hunt.HunterSquads.wouldAttack(ninja, target);
+        if (hunt != null) {
+            return hunt; // a hunter: only the one they hunt (and whoever helps them)
+        }
         if (target instanceof Player player) {
             return member.hostile && !player.isCreative() && !player.isSpectator();
         }
@@ -283,7 +291,7 @@ public final class WildNinjas {
     /** Whether this wild ninja ever picks a fight by itself (so its targeting goal is worth running). */
     public static boolean seeksFights(SparringNinja ninja) {
         Member member = member(ninja);
-        return member != null && (member.hostile || member.huntsRogues);
+        return member != null && (member.hostile || member.huntsRogues || com.noirm.world.event.WorldEvents.isSoldier(ninja));
     }
 
     /**

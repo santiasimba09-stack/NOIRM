@@ -321,7 +321,8 @@ public final class TrainingSystem {
             return 0f;
         }
         float ratio = Perception.basePower(living) / Math.max(1f, Perception.basePower(player));
-        return Mth.clamp(ratio, MIN_OPPONENT_RATIO, MAX_OPPONENT_RATIO) * REAL_FIGHT_BONUS;
+        return Mth.clamp(ratio, MIN_OPPONENT_RATIO, MAX_OPPONENT_RATIO) * REAL_FIGHT_BONUS
+                * com.noirm.world.event.WorldEvents.xpMultiplier(player); // a war or a skirmish: real fights teach more
     }
 
     /** 1 below {@link #DRILL_CAP}, 0 at or above it. */

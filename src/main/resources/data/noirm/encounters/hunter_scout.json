@@ -1,0 +1,7 @@
+{
+  "_comment": "Hunter squads (world/hunt/HunterSquads): the scout that shadows you. Weight 0: never a normal wild group.",
+  "weight": 0, "night_weight": 0,
+  "min_size": 1, "max_size": 1,
+  "leader_strength": 0.9,
+  "outfit": "rogue"
+}

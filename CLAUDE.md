@@ -10,7 +10,8 @@ personal meaning to the owner, so keep it.
    docs your task needs (big ones a section at a time: `python3 tools/dev/docsec.py docs/X.md "heading"`).
 2. **The skill for your task** in `.claude/skills/<name>/SKILL.md`: `helper-rules` (every helper), `add-jutsu`,
    `add-entity`, `add-command`, `add-clan-perk`, `game-tests`, `blockbench-model`, `textures`, `client-shot`,
-   `merge-helper-branch`, `release`, and the creature pipeline `noirm-entity-design` →
+   `merge-helper-branch`, `release`, `wrap-up` (end of every session), `start-wave`, `add-config-option`, `add-encounter` (ninja
+   groups, hunts, world events), `add-player-data`, `village-worldgen`, and the creature pipeline `noirm-entity-design` →
    `noirm-entity-textures` → `noirm-entity-animation` (summons, beasts, bosses). **Reference images from the owner:**
    `noirm-reference-reading` with `noirm-ref-part-map` plus its domain skill (`noirm-ref-creature`, `-gear`, `-weapon`, `-vfx`, `-place`): save them
    to `refs/` (local, never committed), measure, blockout, compare, check in. They are short checklists pointing at the real files and scripts.
@@ -41,7 +42,7 @@ by keyword, using a narrow pattern and limited output. It's 625 KB.
 | `tools/dev/test.sh <words>` | **The quick runner:** only the game tests whose name, batch or class contains a word (`hound`, `a,b`, `=exact`), then a 3-line summary. Use it after each change. |
 | `tools/dev/test.sh --twice` | The full suite twice in a row (the bar before a release or at the end of a helper task). Plain `./gradlew runGameTestServer` still works. |
 | `python3 tools/dev/gtsummary.py <log>` | Pass/fail counts and failure lines from any game-test log. |
-| `python3 tools/dev/lang.py check` / `add KEY en es [es_mx]` / `resolve` | The three lang files: sync check, add a key to all three, 3-way merge after a conflict (`install-driver` once per clone makes git do it). |
+| `python3 tools/dev/lang.py check` / `add KEY en es [es_mx]` / `add-file keys.json` (many at once) / `resolve` | The three lang files: sync check, add a key to all three, 3-way merge after a conflict (`install-driver` once per clone makes git do it). |
 | `python3 tools/dev/protocol.py bump` / `resolve` | PROTOCOL_VERSION: bump once per branch that changes packets; resolve a merge conflict (higher + 1). |
 | `python3 tools/dev/codemap.py [word] [-d]` / `-r` | A compact, fresh code map (packages → classes); `-r` lists data and asset folders. |
 | `python3 tools/dev/docsec.py <doc> ["heading"]` | A big doc's outline, or one section. |
@@ -90,7 +91,7 @@ its 3×3 area (cleanup only clears entities inside it). Leftovers break later te
 
 ## Keeping context fresh (required)
 
-At the end of every working session, before the final commit:
+At the end of every working session, before the final commit (skill `wrap-up` has the steps):
 
 1. Update **`docs/STATUS.md`**: what's done, what's in progress, the next steps. Keep it short; it's a dashboard,
    not a diary (old release tables go to `docs/status/history.md`, decisions to `docs/DECISIONS.md`, open

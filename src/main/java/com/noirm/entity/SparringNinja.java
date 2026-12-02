@@ -302,6 +302,11 @@ public class SparringNinja extends PathfinderMob implements CombatStats, CombatL
         return yieldedTo != null && level().getGameTime() < yieldedUntil;
     }
 
+    /** Who they yielded to (null if nobody). */
+    public java.util.UUID yieldedTo() {
+        return isYielded() ? yieldedTo : null;
+    }
+
     public void setYielded(java.util.UUID to, long until) {
         yieldedTo = to;
         yieldedUntil = until;
@@ -509,6 +514,9 @@ public class SparringNinja extends PathfinderMob implements CombatStats, CombatL
         if (com.noirm.world.wild.WildNinjas.sameGroup(this, other)) {
             return true; // travelling together
         }
+        if (com.noirm.world.event.WorldEvents.sameSide(this, other)) {
+            return true; // the same side of a war
+        }
         return super.isAlliedTo(other);
     }
 
@@ -520,6 +528,11 @@ public class SparringNinja extends PathfinderMob implements CombatStats, CombatL
                 com.noirm.ally.AllyMind.respect(this, -3f, "message.noirm.ally.hurt_by_you");
             }
             return false; // a stray hit from your own side
+        }
+        if (!level().isClientSide() && com.noirm.downed.Downed.executes(this, source)) {
+            yieldedTo = null; // the victor strikes a yielded (downed) enemy: an execution
+            invulnerableTime = 0;
+            return super.hurt(source, getHealth() + getAbsorptionAmount() + 1000f);
         }
         boolean hurt = super.hurt(source, amount);
         if (hurt && !level().isClientSide()) {
@@ -565,6 +578,10 @@ public class SparringNinja extends PathfinderMob implements CombatStats, CombatL
             feeding |= inCrew() && player.isShiftKeyDown() && player.getItemInHand(hand).getItem() instanceof com.noirm.dojutsu.SharinganEyeItem;
             return feeding || isYielded() || player.getUUID().equals(leader) ? net.minecraft.world.InteractionResult.SUCCESS
                     : super.mobInteract(player, hand);
+        }
+        if (isYielded() && player.getUUID().equals(yieldedTo) && player.isShiftKeyDown()) {
+            com.noirm.downed.Downed.spare(player, this); // sneak + use: spared, they flee
+            return net.minecraft.world.InteractionResult.CONSUME;
         }
         if (isYielded() && player.getUUID().equals(yieldedTo)) {
             com.noirm.ally.Crew.recruit(player, this);

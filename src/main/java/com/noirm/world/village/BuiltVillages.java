@@ -32,6 +32,11 @@ public final class BuiltVillages extends SavedData {
         setDirty();
     }
 
+    /** Every built village. */
+    public List<Entry> all() {
+        return java.util.Collections.unmodifiableList(entries);
+    }
+
     /** The village whose ground (within its radius, and up to 80 blocks above it) {@code pos} is in, or null. */
     public Entry at(BlockPos pos) {
         for (Entry entry : entries) {

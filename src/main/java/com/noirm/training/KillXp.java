@@ -118,7 +118,7 @@ public final class KillXp {
         com.noirm.progress.DefeatTrigger.defeated(player, com.noirm.bounty.NinjaClass.code(enemy)); // "Path of the Shinobi"
         FightLog log = data.training().fight();
         float worth = worthFactor(player, enemy);
-        float pool = KILL_XP * worth;
+        float pool = KILL_XP * worth * com.noirm.world.event.WorldEvents.xpMultiplier(player); // a war: more XP
 
         Map<String, Float> scores = new LinkedHashMap<>();
         scores.put(Stat.TAIJUTSU.key(), log.hits() * W_HIT + log.parries() * W_PARRY + log.guards() * W_GUARD);

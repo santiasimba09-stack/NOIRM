@@ -1,0 +1,8 @@
+{
+  "_comment": "Hunter squads (world/hunt/HunterSquads): the ambush squad. Size and strength come from your heat, not from here. Weight 0: never a normal wild group.",
+  "weight": 0, "night_weight": 0,
+  "min_size": 1, "max_size": 1,
+  "hostile": true,
+  "leader_strength": 1.25, "member_strength": 0.9,
+  "outfit": "rogue"
+}

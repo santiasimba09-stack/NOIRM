@@ -2,6 +2,39 @@
 
 Newest first. One entry per working session or PR.
 
+## 2026-12-02 — NOIRM v0.7 (= v0.25.0): hunter squads, the Ninja War, more villages, the downed system (branch `claude/wave-squads-wars`; protocol 41, unchanged)
+
+Brief and design: [`WAVE_WORLD.md`](WAVE_WORLD.md). (The brief asked for v0.24.0, but the Shukaku release already uses
+that number, so this is v0.25.0.)
+
+- **Hunter squads.** You have a **heat** score (`/noirm hunt`): your class, rank, bounty, loud chakra, a tailed beast,
+  special eyes, hunters you killed, and time since your last hunt. With enough heat a **scout shadows you** (hidden;
+  rustling, "you feel watched", a glimpse on a ridge; the Byakugan, the sensor perk and your hound reveal it). Kill it or
+  drive it off before it reports and the hunt is off. Otherwise it **studies your fights**, and a squad prepared
+  against your nature (Water hunters for a Fire user…) and your Sharingan (they avoid your eyes) **ambushes** you at a
+  bad moment: night, hurt, low chakra, or mid-fight. A whistle and smoke warn you 3 s before; then they encircle you
+  with smoke, wire and an explosive tag. Ryo per hunter, a chance of a style scroll; survivors come back with more.
+- **World events.** The **Ninja War** about every 2.5 hours of play, for 3 in-game days: two villages fight along a
+  front, squads keep arriving, a boss bar keeps score. Join a side (sneak + use on a Kage, patrol or guard, or
+  `/noirm event join`), or stay neutral and be attacked by both. **Combat XP ×2.** At 40 points or ¾ of the time the
+  losing side's **Kage** comes: beat it to win (1,500 ryo for the winning side). Between wars: **border skirmishes**,
+  **rogue uprisings** (3× the rogues and a warlord) and **tailed-beast rampages**. `/noirm event status|start|stop|join`.
+- **Villages much more common:** they no longer need flat land (the slope limit is doubled; the builder levels the
+  site), and outposts (~every 270 blocks), towns (~600) and hidden villages (~1,000) are spaced on their own, in more
+  biomes. Only new chunks change: explore new land or start a new world.
+- **More wild ninjas:** about one group every 2.5 minutes (was 4); up to 3 groups and 8 ninjas near you. An existing
+  config file keeps the old caps: delete `maxGroupsNear` and `maxNinjasNear` from `config/noirm-common.toml` to take
+  the new ones.
+- **Downed instead of dead:** at 0 health you collapse and crawl; 45 s to be saved. An enemy standing over you for 2 s
+  finishes you (hit it to stop it); a friend beside you for 3 s gets you up (crew and hound come running; village
+  people, neutral ninjas and sneaking players help); or get yourself up (sneak) with Uzumaki vitality, a medical jutsu,
+  Resolve, or a pill. You're wounded for 3 minutes after; downed again while wounded is death.
+- **Downed enemies:** a ninja who yields to you can be **executed** (hit it), **spared** (sneak + use: it flees) or
+  **recruited** (use, as before).
+- Config: new sections `[hunts]`, `[events]`, `[downed]` (docs/TUNING.md). 18 new game tests.
+- **Skills** for cheaper sessions: `release` (it was listed but missing), `wrap-up`, `start-wave`, `add-config-option`,
+  `add-encounter`, `add-player-data`, `village-worldgen`; `game-tests` gained the test-player and stale-world notes.
+
 ## 2026-12-02 — Giant Shukaku from the reference workflow (branch `claude/wave-shukaku`, PR #10)
 
 - **Reference-reading skills** (owner): `noirm-reference-reading` (the method), `noirm-ref-part-map` (map the parts in
