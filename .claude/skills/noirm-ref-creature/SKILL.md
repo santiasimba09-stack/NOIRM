@@ -27,6 +27,11 @@ for step 4. Unit: the **body height without appendages** (H), plus the **head wi
 | Markings | pattern families (thin lines, swirls, blocks), their direction on each region, size ÷ H, colour |
 | Colours | base, shadow, light, marking, eye, mouth (sample with your eyes, write hex guesses) |
 
+## Part map names (for `noirm-ref-part-map`)
+Boxes: `body` (everything but the tail), `head`, `belly`, `arm_l/_r` (shoulder to wrist), `hand_l/_r`, `leg_l/_r`,
+`foot_l/_r`. Points: `shoulder_`, `elbow_`, `wrist_` (each `_l/_r`), `eye_l/_r`, `tail_root`, `tail_top`, `tail_tip`.
+Lines: `tail` (centre line, root first). They match the bone names of the creature pipeline, so `parts.json` stays short.
+
 ## Into the model
 - The measurements set the **bone tree pivots and the blockout sizes** in `noirm-entity-design` (authored size H in
   pixels; every other number follows from its ratio).

@@ -179,8 +179,8 @@ Five references (local in `refs/shukaku/`, never committed). The owner's angle n
 |---|---|---|---|---|
 | 01 | official-style colour art | 3/4 from its left-front, a little above (50:10) | crouched, mouth agape, near arm to the ground | high |
 | 02 | anime still | front, slightly low (0:-5) | standing, tail arcing over and away to its right | high: the only uncropped front |
-| 03 | anime still | front from its right (-25:5) | hunched, arm forward (cropped) | medium |
-| 04 | anime still | its right side, low (-70:-5) | arm raised, body twisted | arm and tail proportions |
+| 03 | anime still | front, turned a little (-25:5) | hunched, arm forward (cropped) | medium |
+| 04 | anime still | side, facing image-right, low (-70:-5) | arm raised, body twisted | arm and tail proportions |
 | 05 | anime still | front, level (0:0) | hunched, arms down (cropped) | medium |
 
 Measurements (H = body height without the tail, W = body width, h = head width):
@@ -218,3 +218,15 @@ Conflicts:
 Unknowns for the owner:
 - Does "60 blocks tall" mean the body or the top of the tail's arc?
 - At rest, does the tail trail to one side as in 02, or arc symmetrically over the back?
+
+Owner's answers at the first blockout check (2026-12-02):
+- the width is right;
+- the arms were too straight: they should be bigger and muscular, bent, with real hands with curved, spread claw fingers;
+- copy the wide swing at the tail's base, and make the tail much bigger: now 3.2 W long, 0.3 W thick, rising higher;
+- 60 blocks = the **body's** height, and the tail reaches higher above it;
+- map the parts in the images first, then build to the map and compare (new skill `noirm-ref-part-map`, tool
+  `tools/models/refmap.py`; the maps are in `refs/shukaku/*.map.json`, local).
+
+Second blockout: muscular bent arms, hands with spread curved fingers, a bigger tail swinging out low on its left.
+The part-by-part compare is within about 0.1 body heights on the neutral views, except what the poses explain (the
+raised arm in 04, the tail's swing) and the belly in 02, which the trees hide.

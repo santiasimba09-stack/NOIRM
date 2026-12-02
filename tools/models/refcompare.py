@@ -4,8 +4,8 @@
     python3 -I tools/models/refcompare.py MODEL.bbmodel refs/shukaku/02_front_forest.png=0:5 refs/shukaku/01_threequarter_crouch.png=-35:15
     python3 -I tools/models/refcompare.py MODEL.bbmodel refs/x/a.png=30:10 --flat --out build/preview/compare.png
 
-Each pair is IMAGE=YAW:PITCH[@X0,Y0,X1,Y1] (degrees; yaw 0 = the model's front, 90 = the side preview.py calls
-'side', pitch looks down). The optional box is where the subject sits in the reference (pixels, read off
+Each pair is IMAGE=YAW:PITCH[@X0,Y0,X1,Y1] (degrees; yaw 0 = the model faces the camera; positive yaw turns it to face
+image-left (as preview.py's 'side'), negative image-right; pitch > 0 looks down). The optional box is where the subject sits in the reference (pixels, read off
 `--grid`): the render's outline is then scaled and moved onto it, so proportions compare directly. --hide (e.g.
 tail1) leaves a bone chain out of the render, to fit the body alone when the reference's tail is framed differently. One row per pair: the reference on the left, the render on the right, both the same height, with
 a silhouette outline of the render drawn over a faint copy of the reference in the middle, so differences in shape and

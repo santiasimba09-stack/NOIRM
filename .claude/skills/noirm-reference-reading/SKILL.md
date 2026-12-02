@@ -1,6 +1,6 @@
 ---
 name: noirm-reference-reading
-description: Read the owner's reference images precisely before making anything from them - save them as local files, classify each (source, camera angle, pose, trust), measure proportions off a grid, read region by region, separate pose from design, write a reference sheet with numbers, then build a clay blockout and compare it side by side from each reference's camera, and check in with the owner before any detail. Use whenever the owner sends images or says "follow the reference", "it doesn't look like it", "copy what you see", for any creature, clothing, weapon, effect or building. Works with the domain skills noirm-ref-creature, noirm-ref-gear, noirm-ref-weapon, noirm-ref-vfx, noirm-ref-place.
+description: Read the owner's reference images precisely before making anything from them - save them as local files, classify each (source, camera angle, pose, trust), measure proportions off a grid, read region by region, separate pose from design, write a reference sheet with numbers, then build a clay blockout and compare it side by side from each reference's camera, and check in with the owner before any detail. Use whenever the owner sends images or says "follow the reference", "it doesn't look like it", "copy what you see", for any creature, clothing, weapon, effect or building. Works with noirm-ref-part-map (map the parts, compare part by part) and the domain skills noirm-ref-creature, noirm-ref-gear, noirm-ref-weapon, noirm-ref-vfx, noirm-ref-place.
 ---
 
 # Reading reference images
@@ -38,7 +38,10 @@ References are for proportions and design only: our art is our own pixels (never
    overall width:height, head size, where the head sits, limb length and thickness, appendage length and thickness,
    the distance between key points. Write one table: rows = ratios, columns = references, then a **consensus**
    (median of the trusted views) and the spread.
-3. Box each subject (x0, y0, x1, y1 in reference pixels): the comparison tool fits the model onto these boxes.
+3. **Map the parts** in every image with **`noirm-ref-part-map`** (owner: "map out the parts of the body in the
+   images, then render according to that, then compare"): boxes per part, key points (joints, eyes, tail root and
+   tip), centre lines for tails, checked drawn over the image. The measurements come from the map, and so does the
+   part-by-part comparison after each blockout pass.
 
 ## 4. Read region by region
 Never summarise the whole picture in one sentence. Fill the domain skill's checklist (noirm-ref-creature,
@@ -65,8 +68,10 @@ In `docs/entities/<id>.md` (or the domain's doc), a section "Reference sheet":
 2. Compare from each reference's camera:
    `python3 -I tools/models/refcompare.py MODEL refs/x/02.png=0:-5@185,157,455,365 refs/x/01.png=50:10@25,45,290,242 --flat --hide tail1`
    One row per reference: the reference, the reference ghosted with the model's outline in red (scaled onto its box),
-   and the render. `IMAGE=YAW:PITCH@BOX`: yaw 0 = the model's front, 90 = the side `preview.py` calls `side`.
-3. Write a numbered **diff list**: part, reference value, model value, fix. Fix the biggest first (silhouette and
+   and the render. `IMAGE=YAW:PITCH@BOX`: yaw 0 = the model faces the camera; **positive yaw turns it to face image-left, negative
+   image-right** (pick the sign from where the head points, never from which side you think shows); pitch > 0 looks down.
+3. Run `tools/models/refmap.py compare` (skill `noirm-ref-part-map`): its table is the numbered **diff list** (part,
+   reference value, model value); add the fix to each line. Fix the biggest first (silhouette and
    masses, then proportions, then features), re-render, and repeat until every must-match item is within about 10 %.
 
 ## 8. Check in with the owner (required)

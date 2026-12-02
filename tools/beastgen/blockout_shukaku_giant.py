@@ -24,11 +24,11 @@ h = 0.22 * W             # head width
 CLAY = [hx('5A5048'), hx('9C9286'), hx('C8BEB0'), hx('DDD4C8'), hx('EEE8DE')]
 PALETTE = {k: CLAY for k in ('fur', 'belly', 'plate', 'mark', 'mouth', 'bone', 'nose')}
 EYE = dict(sclera=hx('0E0C10'), iris=hx('E8C030'), iris_light=hx('FFE680'), pupil=hx('0E0C10'), glow=hx('FFD84A'))
-TAIL_N = 18
-TAIL_STEP = 2.6 * W / TAIL_N           # 2.6 W long
-TAIL_R = 0.115 * W                     # half of 0.22-0.23 W thick
-TAIL_PITCH = [-62, -10, -10, -6] + [-12] * 7 + [3] * 7  # up from behind, over the top, then easing out
-TAIL_YAW = [-16, -10, -6, 0] + [4] * 4 + [9] * 10    # out on its left first, then over and away to its right (02)
+TAIL_N = 22
+TAIL_STEP = 3.2 * W / TAIL_N           # owner: "the tail is much bigger": 3.2 W long...
+TAIL_R = 0.15 * W                      # ...and 0.3 W thick
+TAIL_PITCH = [-50, -12, -12, -12, -10] + [-9] * 8 + [-2] * 9   # rises high from behind, arcs over, then trails out
+TAIL_YAW = [-30, -18, -10, -4, 0] + [3] * 8 + [8] * 9           # swings out wide on its left, then over and away (02)
 
 
 def X(sx, a, b):
@@ -50,9 +50,9 @@ def build(kit):
         g('lid_' + s, [4 * sx, 58.2, -50.5], 'head')
         g('ear_' + s, [7 * sx, 62, -41], 'head', rotation=(-10, 0, 20 * sx))
         g('ear_' + s + '_tip', [7.4 * sx, 66, -41], 'ear_' + s)
-        g('arm_' + s, [36 * sx, 52, -12], 'chest', rotation=(22, 0, 10 * sx))
-        g('forearm_' + s, [36 * sx, 26, -12], 'arm_' + s, rotation=(-6, 0, -8 * sx))
-        g('hand_' + s, [36 * sx, -4, -12], 'forearm_' + s, rotation=(-16, 0, -2 * sx))
+        g('arm_' + s, [36 * sx, 52, -12], 'chest', rotation=(12, 0, 16 * sx))      # elbows out
+        g('forearm_' + s, [36 * sx, 26, -12], 'arm_' + s, rotation=(26, 0, -28 * sx))  # forearm in and forward
+        g('hand_' + s, [36 * sx, -2, -12], 'forearm_' + s, rotation=(-38, 0, 12 * sx))  # palm flat on the ground
         g('leg_' + s, [28 * sx, 22, 12], 'root')
         g('shin_' + s, [30 * sx, 7, 10], 'leg_' + s)
         g('foot_' + s, [30 * sx, 3, 6], 'shin_' + s)
@@ -80,17 +80,36 @@ def build(kit):
         c('ear_' + s, 'ear_%s_0' % s, [lo, 61.5, -43], [hi, 66, -39])
         lo, hi = X(sx, 5.8, 9)
         c('ear_' + s + '_tip', 'ear_%s_1' % s, [lo, 66, -42.3], [hi, 69.5, -39.7])
-        # 4. thick arms: 0.27 H across, 0.75 H long, leaving the dome's sides
-        kit.limb('arm_' + s, 'arm_' + s, (36 * sx, 53, -12), 27, 0.145 * H, 0.125 * H, 7)
-        ell('arm_' + s, 'elbow_' + s, (36 * sx, 26, -12), (10.5, 10, 10.5), 5)
-        kit.limb('forearm_' + s, 'forearm_' + s, (36 * sx, 26, -12), 30, 0.125 * H, 0.105 * H, 7)
-        # 7. a big hand with long finger-claws (blocked as a palm and four digits)
-        lo, hi = X(sx, 28, 44)
-        c('hand_' + s, 'hand_' + s, [lo, -8, -26], [hi, -1, -6])
-        for k in range(4):
-            fx = 29 + k * 4.2
-            lo, hi = X(sx, fx, fx + 3.4)
-            c('hand_' + s, 'finger_%s%d' % (s, k), [lo, -7.5, -40], [hi, -3, -26])
+        # 4. big, muscular, bent arms (owner): a deltoid cap, biceps and triceps, a big elbow, a forearm that swells
+        #    below the elbow; elbows out, forearms angled in and forward to the hands (front stills 02, 05)
+        ell('arm_' + s, 'deltoid_' + s, (37 * sx, 55, -10), (15, 14, 15), 7)
+        kit.limb('arm_' + s, 'arm_' + s, (36 * sx, 53, -12), 27, 0.16 * H, 0.14 * H, 7)
+        ell('arm_' + s, 'bicep_' + s, (36.5 * sx, 40, -20), (11, 12, 8), 6)
+        ell('arm_' + s, 'tricep_' + s, (37 * sx, 42, -3.5), (10.5, 12, 8), 6)
+        ell('arm_' + s, 'elbow_' + s, (36 * sx, 26, -12), (11.5, 11, 11.5), 6)
+        kit.limb('forearm_' + s, 'forearm_' + s, (36 * sx, 26, -12), 28, 0.14 * H, 0.115 * H, 7)
+        ell('forearm_' + s, 'forearm_bulge_' + s, (36.5 * sx, 17, -14), (11, 9.5, 10.5), 6)
+        # 7. a real hand: a broad palm, four long fingers spread like a fan and curling down into claws, and a thumb
+        lo, hi = X(sx, 24, 48)
+        c('hand_' + s, 'hand_' + s, [lo, -10, -24], [hi, 0, -4])
+        for k, spread in enumerate((-42, -14, 14, 42)):
+            fx = (27 + k * 6.0) * sx
+            fg = 'finger_%s%d' % (s, k)
+            kit.group(fg, [fx, -5, -24], 'hand_' + s, rotation=(0, spread * sx, 0))
+            z = -24.0
+            for j, (w, ln, curl) in enumerate(((6.0, 11.0, -8), (5.0, 10.0, -22), (4.0, 9.0, -36))):
+                c(fg, 'finger_%s%d_%d' % (s, k, j), [fx - w / 2, -5 - w / 2, z - ln], [fx + w / 2, -5 + w / 2, z + 0.6],
+                  rotation=(curl, 0, 0), origin=[fx, -5 + w / 2, z])
+                z -= ln * 0.9
+            c(fg, 'claw_%s%d' % (s, k), [fx - 1.5, -8, z - 8], [fx + 1.5, -5, z + 0.5], rotation=(-50, 0, 0),
+              origin=[fx, -5.5, z])
+        tg = 'thumb_' + s
+        kit.group(tg, [25 * sx, -5, -12], 'hand_' + s, rotation=(0, -60 * sx, 0))
+        z = -12.0
+        for j, (w, ln, curl) in enumerate(((6.0, 10.0, -12), (4.6, 9.0, -30))):
+            c(tg, 'thumb_%s_%d' % (s, j), [25 * sx - w / 2, -5 - w / 2, z - ln], [25 * sx + w / 2, -5 + w / 2, z + 0.6],
+              rotation=(curl, 0, 0), origin=[25 * sx, -5 + w / 2, z])
+            z -= ln * 0.9
         # hind legs: haunches bulging from the belly's sides, feet poking out
         ell('leg_' + s, 'thigh_' + s, (30 * sx, 18, 12), (12, 16, 18), 7)
         lo, hi = X(sx, 22, 38)
@@ -103,11 +122,15 @@ def build(kit):
         ell(tg, tg, (0, 30, z0 + TAIL_STEP / 2), (r, r, TAIL_STEP / 2 + 1.5), 3, axis='z', keep_hidden=True)
 
 
+TAIL_ROOT_SHIFT = (-20, -4, -4)   # the tail leaves the body low on its left side (front still 02)
+
+
 def main():
     kit = bk.Kit('shukaku_giant_blockout', k=1, palette=PALETTE, markings=lambda c, P, side, U, V: None, eyes=EYE,
                  out_dir=OUT)
     build(kit)
-    res, w = kit.write()
+    kit.shift(['tail%d' % (i + 1) for i in range(TAIL_N)], TAIL_ROOT_SHIFT)
+    res, w = kit.write(sizes=(256, 384, 512, 768, 1024, 1536, 2048))  # clay: the sheet size does not matter
     print('blockout: %d bones, %d cubes -> %s' % (len(kit.groups), len(kit.cubes), kit.model_path))
 
 
