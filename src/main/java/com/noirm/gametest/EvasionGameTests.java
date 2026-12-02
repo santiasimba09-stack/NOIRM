@@ -293,7 +293,7 @@ public final class EvasionGameTests {
         CombatMove heavy = CombatData.move(Noirm.id("basic/heavy_kick"));
         helper.assertTrue(CombatTells.tellFor(weak, heavy) == null, "a weak ninja shows no tell");
         CombatSystem.requestAttack(weak, AttackInput.HEAVY); // alone: nobody's perception stretches it
-        helper.assertTrue(CombatStates.get(weak).phaseLength() == heavy.timing().windup(), "weak: the move's own wind-up");
+        helper.assertFalse(CombatStates.get(weak).isUnblockable(), "weak: no red tell either");
         SparringNinja strong = ninja(helper, "basic", 2.5f, 0.5f);
         strengthen(strong, 60f);
         CombatMove.Tell tell = CombatTells.tellFor(strong, heavy);

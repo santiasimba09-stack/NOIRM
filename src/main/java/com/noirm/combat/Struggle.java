@@ -255,6 +255,8 @@ public final class Struggle {
     private void finish(Outcome result) {
         outcome = result;
         ACTIVE.remove(this);
+        BY_FIGHTER.remove(a, this); // (the struggle holds both fighters: leaving it in the map would keep them alive)
+        BY_FIGHTER.remove(b, this);
         long free = a.level().getGameTime() + rules.cooldown();
         FREE_AT.put(a, free);
         FREE_AT.put(b, free);

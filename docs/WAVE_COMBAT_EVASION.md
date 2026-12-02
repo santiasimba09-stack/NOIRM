@@ -74,10 +74,13 @@ The default set (the numbers keep today's feel: 20 stamina, 10 ticks, 6 i-frames
 
 ### 3. Tells (`"tell"` in move JSON)
 
-- `"tell": {"ticks": 8, "type": "parryable" | "unblockable"}`. Shown by NPCs only (players don't tell). Strong NPCs
-  (class B and up, legends, tailed beasts) show every move's tell; the wind-up becomes at least the tell's length
-  (× difficulty: easy 1.25, normal 1, hard 0.85; clamped 6–12). A glint at the hand (white for parryable, red for
-  unblockable), a ring and a sound. **Unblockable** moves go through guard (a dodge still works).
+- `"tell": {"ticks": 8, "type": "parryable" | "unblockable"}` in a move's JSON. Shown by NPCs only (players don't
+  tell): class B and up, legends, tailed beasts. Moves without one: guard breakers get a red 9-tick tell, other heavy
+  moves a white 8-tick one, light moves none. The wind-up becomes at least the tell's length (× difficulty: easy 1.25,
+  normal 1, hard 0.85; clamped 6–12). A glint at the hand (white = parryable, red = unblockable), a sound.
+  **Unblockable** blows go through guard and parry (a dodge still works). Most move files are written by the
+  `tools/animgen` and `tools/weapongen` scripts, so the guard-breaker default lives in code (`CombatTells`); the
+  beast's tells are in its JSON (kept by `gen_moves_unarmed.py`).
 
 ### 4. Pattern memory (`combat/PatternMemory`)
 
@@ -92,3 +95,23 @@ The default set (the numbers keep today's feel: 20 stamina, 10 ticks, 6 i-frames
 - Struggles for melee jutsu (Rasengan vs Chidori held in the hand): the projectile and strike clash covers most of it;
   the held-orb case needs the jutsu to know it's "in the hand". Noted for the solid-jutsu wave.
 - Per-evasion custom animations beyond one pose each (most reuse the existing dodge clips).
+
+## What to test (for the owner)
+
+Turn on combat mode (R), dodge with Alt.
+
+1. **Roll still feels the same:** tap Alt with no keys, or tap S + Alt. Then **hold S** for a moment and press Alt:
+   a backflip that goes further and higher.
+2. **Slip:** let a sparring ninja swing a heavy at you and press Alt right as it lands: you barely move, and your next
+   click is a counter from behind.
+3. **Circle step:** lock on (Z), hold A or D and press Alt: you orbit around them.
+4. **Air and walls:** jump and press Alt (air step); dodge back into a wall (wall kick, then Alt again in the air).
+5. **Ninja evasions:** hold sneak + Alt as a hit comes (Substitution: a log, you're behind them); sneak + Alt otherwise
+   (Body Flicker). As a Hyūga, hold guard (V) + Alt (Rotation).
+6. **Style evasions:** Drunken Fist (stumbling sway), Iai (draw-step, then click: a very fast draw), Wind Step (long
+   glide), Crane (hold S + Alt: a high leap).
+7. **Struggle:** trade heavies (right click) with a ninja at the same moment: mash left click, watch the bar.
+8. **Tells:** fight a strong ninja (`/summon noirm:sparring_ninja ~ ~ ~ {Speed:60,Taijutsu:60}`) or a tailed beast:
+   a white glint before big blows (block or dodge), a red one with a low hum (dodge only).
+9. **Pattern memory:** open with the same string again and again against a strong ninja: "… has read your pattern!",
+   then it starts parrying and slipping you. Mix it up and it forgets.
