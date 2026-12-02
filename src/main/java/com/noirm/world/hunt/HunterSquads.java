@@ -86,6 +86,8 @@ public final class HunterSquads {
         /** Extra hunters because survivors got away last time. */
         public int reinforcements;
         long lastNear;
+        /** The hunted player as last seen (the player list is asked first; a respawn makes a new object). */
+        java.lang.ref.WeakReference<ServerPlayer> ref = new java.lang.ref.WeakReference<>(null);
 
         Hunt(UUID player) {
             this.player = player;
@@ -167,7 +169,7 @@ public final class HunterSquads {
         if (target.getUUID().equals(hunt.player)) {
             return !(target instanceof Player p) || !p.isCreative() && !p.isSpectator();
         }
-        Entity hunted = ninja.level() instanceof ServerLevel level ? level.getPlayerByUUID(hunt.player) : null;
+        Entity hunted = ninja.level() instanceof ServerLevel level ? hunted(level, hunt) : null;
         return hunted instanceof LivingEntity h && com.noirm.ally.Crew.sameSide(h, target); // whoever helps them
     }
 
@@ -290,6 +292,7 @@ public final class HunterSquads {
             return null;
         }
         Hunt hunt = new Hunt(player.getUUID());
+        hunt.ref = new java.lang.ref.WeakReference<>(player);
         hunt.heat = heat;
         hunt.phaseStart = level.getGameTime();
         hunt.reinforcements = Heat.data(player).getInt("Reinforce");
@@ -316,7 +319,7 @@ public final class HunterSquads {
         scout.setTarget(null);
     }
 
-    static void tick(ServerLevel level, ServerPlayer player, Hunt hunt) {
+    public static void tick(ServerLevel level, ServerPlayer player, Hunt hunt) {
         if (!player.isAlive() || player.level() != level) {
             return; // (death is handled by the death event; another dimension pauses the hunt)
         }
@@ -680,7 +683,7 @@ public final class HunterSquads {
         if (hunt == null) {
             return;
         }
-        ServerPlayer hunted = level.getServer().getPlayerList().getPlayer(hunt.player);
+        ServerPlayer hunted = hunted(level, hunt);
         Player killer = killer(event.getSource().getEntity(), hunted);
         MEMBERS.remove(dead.getUUID());
         if (dead.getUUID().equals(hunt.scout)) {
@@ -708,6 +711,11 @@ public final class HunterSquads {
                 }
             }
         }
+    }
+
+    static ServerPlayer hunted(ServerLevel level, Hunt hunt) {
+        ServerPlayer p = level.getServer().getPlayerList().getPlayer(hunt.player);
+        return p != null ? p : hunt.ref.get();
     }
 
     /** Who gets the credit: a player who struck it, else the hunted player when a crew mate, hound or clone did. */

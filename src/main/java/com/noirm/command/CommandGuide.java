@@ -250,6 +250,13 @@ public final class CommandGuide {
                 .add("pharmacology", "/noirm pill pharmacology <1-100>", "/noirm pill pharmacology 30", true)
                 .add("learn", "/noirm pill learn <recipe|all>", "/noirm pill learn focus_pill", true)
                 .add("clear", "/noirm pill clear", "/noirm pill clear", true);
+        section("events")
+                .add("status", "/noirm event status", "/noirm event status", false)
+                .add("join", "/noirm event join <side|neutral>", "/noirm event join neutral", false)
+                .add("start", "/noirm event start <war|skirmish|uprising|rampage>", "/noirm event start skirmish", true)
+                .add("stop", "/noirm event stop", "/noirm event stop", true)
+                .add("hunt", "/noirm hunt", "/noirm hunt", false)
+                .add("hunt_start", "/noirm hunt <start|next|stop>", "/noirm hunt next", true);
     }
 
     private CommandGuide() {}

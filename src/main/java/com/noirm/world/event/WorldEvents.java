@@ -541,8 +541,8 @@ public final class WorldEvents extends SavedData {
         if (spot == null) {
             spot = level.hasChunkAt(point) && WildSpawner.standable(level, point) ? point : null;
         }
-        if (spot == null && kind != Kind.WAR) {
-            spot = front; // (a skirmish or a test: at the centre if nothing better)
+        if (spot == null && level.hasChunkAt(front)) {
+            spot = front; // (nothing better on that half: at the centre)
         }
         if (spot == null) {
             return List.of();
