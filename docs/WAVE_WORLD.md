@@ -160,3 +160,28 @@ Raise the base rate (`WildSpawner.BASE_CHANCE` / the attempt interval), keeping 
 - **Downed applies to enemy ninjas too:** the player chooses to **execute**, **spare** (they flee) or **recruit** them
   (tied into the existing yield and recruit system). Their allies may carry them off.
 - **Wars:** rare and big (as built above).
+
+## What to test (for the owner)
+
+Cheats on (`/gamemode survival` for the fights). Commands to skip the waiting:
+1. **A hunt:** `/noirm hunt` shows your heat. `/noirm hunt start`, then look around: rustling, "you feel watched",
+   a figure on a ridge now and then. Open the Byakugan or bring your hound: the scout should glow. Kill it: "the hunt
+   is off". Start another and step it with `/noirm hunt next` (gather → report → warning → ambush): a whistle, smoke,
+   "Ambush!", then a ring of hunters with smoke, wire and a tag. Fire user? They should throw Water at you.
+2. **A war:** `/noirm event start war` near a village (or anywhere). Title, chat, a red boss bar with the score. Go to
+   the front (`/noirm event status` gives its position): squads fight each other. Sneak + use on a patrol of one side,
+   or `/noirm event join <side>`; the other side should come for you. Kill a few; check your XP doubles. Wait for (or
+   force by scoring) the Kage and its purple bar. `/noirm event stop` ends it.
+3. **Small events:** `/noirm event start skirmish`, `uprising`, `rampage`.
+4. **Villages:** a **new world**, fly around: outposts every few hundred blocks, towns and hidden villages on hills and
+   in forests now, not only deserts. Tell us if a levelled site looks too carved.
+5. **Wild ninjas:** a group every couple of minutes (delete `maxGroupsNear`/`maxNinjasNear` from your old
+   `config/noirm-common.toml` first).
+6. **Downed:** let a rogue bring you to 0: you collapse, the action bar counts down. Let it stand over you (finished in
+   2 s), or hit it to stop it. With a crew mate or hound nearby: they come and get you up. Alone as an Uzumaki: hold
+   sneak. Eat a pill. Afterwards you're slowed and weak for 3 minutes.
+7. **Downed enemies:** beat a ninja until it yields: hit it again (executed), or sneak + use (spared, it vanishes),
+   or use (recruit, as before).
+
+Questions for the owner: is ×2 war XP too much? Should hunts be rarer or more common (heat thresholds)? Do you want a
+visible crawling pose (needs client work and a packet)?
