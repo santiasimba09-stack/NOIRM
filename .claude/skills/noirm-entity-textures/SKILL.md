@@ -19,6 +19,11 @@ Read first: the repo skills `blockbench-model` (the format rules, `tools/models/
 `textures`, plus `docs/ART_STYLE.md`. Reuse `tools/skingen/pixlib.py` (`Canvas`, `tone`, `mix`, `hx`) or numpy+PIL.
 Owner references are mood only, and so is anything from the anime or manga: draw our own pixels, never trace or sample.
 
+## 0. Only after the blockout check-in
+The owner approves a clay blockout first (skill `noirm-reference-reading`, steps 7-8; `preview.py --flat`,
+`refcompare.py`). Build the final geometry from the approved blockout, and run one last `refcompare.py` (textured) before
+handing over.
+
 ## 1. Build the model from the bone tree
 1. Use `bbmodel.py` (`new_model`, `add_group`, `add_cube`, `add_texture`) inside the generator script, so the
    model and its UV layout come from one source. Then the texture always lines up.

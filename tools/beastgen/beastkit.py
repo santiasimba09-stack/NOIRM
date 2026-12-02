@@ -61,7 +61,7 @@ def brush(t, w):
 
 
 class Kit:
-    def __init__(self, id, k, palette, markings, special=None, eyes=None, group_dir='beast', seed=1):
+    def __init__(self, id, k, palette, markings, special=None, eyes=None, group_dir='beast', seed=1, out_dir=None):
         """palette: {material: [ink, shadow, base, light, highlight]} plus 'mark', 'mouth', 'bone', 'nose'.
         markings(c, P) -> bool mask; special(c, side, rgb, U, V, P, kit) paints faces by name (mouth, nose...).
         eyes: dict(sclera, iris, iris_light, pupil, glow) colours for faces of material 'eye'."""
@@ -74,6 +74,12 @@ class Kit:
         self.tex = os.path.join(self.tex_dir, id + '.png')
         self.glow = os.path.join(self.tex_dir, id + '_glow.png')
         self.rel = '../../textures/entity/%s/%s.png' % (group_dir, id)
+        if out_dir:  # a blockout or a test: write next to each other there, not into the mod's assets
+            self.model_path = os.path.join(out_dir, id + '.bbmodel')
+            self.tex_dir = out_dir
+            self.tex = os.path.join(out_dir, id + '.png')
+            self.glow = os.path.join(out_dir, id + '_glow.png')
+            self.rel = id + '.png'
         self._group_specs = []
 
     # ---------------------------------------------------------------- building

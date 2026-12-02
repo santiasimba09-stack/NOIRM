@@ -172,3 +172,49 @@ to the tip, it twists a little, the tip flicks now and then, and it streams back
 Not done yet (follow-ups): multi-part hitboxes (one big box for now), sand attacks, the giant's own taunts; check in game
 whether the silhouette outline still steps on the sliced masses now that they have smooth normals (if so, turn it off
 for the giant: `OUTLINE_PX` path in `ShukakuRenderer`).
+
+## Reference sheet (giant, 2026-12-02; skill noirm-reference-reading)
+Five references (local in `refs/shukaku/`, never committed). The owner's angle notes are in `refs/shukaku/views.md`.
+| # | Source | Camera (refcompare view) | Pose | Trust |
+|---|---|---|---|---|
+| 01 | official-style colour art | 3/4 from its left-front, a little above (50:10) | crouched, mouth agape, near arm to the ground | high |
+| 02 | anime still | front, slightly low (0:-5) | standing, tail arcing over and away to its right | high: the only uncropped front |
+| 03 | anime still | front from its right (-25:5) | hunched, arm forward (cropped) | medium |
+| 04 | anime still | its right side, low (-70:-5) | arm raised, body twisted | arm and tail proportions |
+| 05 | anime still | front, level (0:0) | hunched, arms down (cropped) | medium |
+
+Measurements (H = body height without the tail, W = body width, h = head width):
+| Ratio | 01 | 02 | 03 | 04 | 05 | Consensus |
+|---|---|---|---|---|---|---|
+| W ÷ H (front) | - | 1.2-1.3 | cropped | - | > 1.5 (cropped, close) | **1.2** |
+| h ÷ W | - | 0.26 | small | - | ≤ 0.18 | **0.22** |
+| head top below the body's top, ÷ H | head under the dome | 0.21 | below the hump | below the shoulder | 0.2 | **0.2** |
+| head centre height ÷ H | 0.6 | 0.62 | - | 0.6 | - | **0.6** |
+| face profile | flat, mouth agape | flat | flat | flat, jagged mouth | flat | **flat, no snout** |
+| ear size ÷ h | - | - | 0.3 | - | 0.32 | **0.3** (blue, upper corners) |
+| arm thickness ÷ H | 0.25 | merged in the dome's sides | 0.28 | 0.28 | 0.28 | **0.27** |
+| arm length (shoulder to wrist) ÷ H | - | - | - | 0.78 | - | **0.75** |
+| belly ball diameter ÷ H | 0.65 | 0.6 | - | - | - | **0.65** |
+| tail length ÷ W | fan (foreshortened) | 2.6 | - | > 2 | - | **2.6** |
+| tail thickness ÷ W | - | 0.22 | - | 0.25 (root) | - | **0.22**, even, tapering only at the tip |
+| tail arc top above the body's top, ÷ H | - | 0.6 | - | 0.4 | - | **0.6** |
+
+Must match (most identity first):
+1. a **dome silhouette** about 1.2× wider than tall, with the shoulders and back rising above the head;
+2. a **long tail** (2.6 W) of even thickness rising from behind and arcing high over the body (its top 0.6 H above), then
+   trailing away to one side;
+3. a **small head** (h = 0.22 W) set into the upper front of the dome with no neck, and a **flat face**;
+4. **thick arms** (0.27 H across, 0.75 H long) merging into the dome's sides;
+5. the face: a black mask round yellow eyes, blue triangular marks above them, blue-lined ears (0.3 h) at the head's
+   upper corners, a wide jagged mouth low on the face that opens very wide;
+6. a big belly ball (0.65 H) with the radiating lines;
+7. hands with long finger-like claws; hind feet poking out under the belly.
+
+Conflicts:
+- 01 (art) shows the tail as a compact fan. The stills show a long arcing tail; 01 is foreshortened toward the camera,
+  so the stills win.
+- Markings differ by era (flame streaks in 02/04, curly swirls in 03/05): use a mix.
+
+Unknowns for the owner:
+- Does "60 blocks tall" mean the body or the top of the tail's arc?
+- At rest, does the tail trail to one side as in 02, or arc symmetrically over the back?
