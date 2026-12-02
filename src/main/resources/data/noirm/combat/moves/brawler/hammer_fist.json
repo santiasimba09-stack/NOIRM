@@ -22,5 +22,6 @@
   },
   "next": {
     "light": "noirm:brawler/elbow"
-  }
+  },
+  "tell": { "ticks": 9, "type": "unblockable" }
 }

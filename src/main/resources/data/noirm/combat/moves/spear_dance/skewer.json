@@ -22,5 +22,6 @@
   },
   "next": {
     "light": "noirm:spear_dance/dance_thrust"
-  }
+  },
+  "tell": { "ticks": 9, "type": "unblockable" }
 }

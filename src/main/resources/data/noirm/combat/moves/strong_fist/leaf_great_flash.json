@@ -22,5 +22,6 @@
   },
   "next": {
     "light": "noirm:strong_fist/jab"
-  }
+  },
+  "tell": { "ticks": 9, "type": "unblockable" }
 }

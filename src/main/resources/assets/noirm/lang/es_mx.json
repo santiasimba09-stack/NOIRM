@@ -4017,5 +4017,11 @@
   "downed.noirm.self.pill": "La píldora hace efecto y te levantas. Estás herido un rato.",
   "downed.noirm.bar": "DERRIBADO · %s s · un amigo puede levantarte",
   "downed.noirm.bar_self": "DERRIBADO · %s s · mantén agacharte para levantarte, o espera a un amigo",
-  "downed.noirm.spared": "Perdonas a %s. Huye."
+  "downed.noirm.spared": "Perdonas a %s. Huye.",
+  "hud.noirm.struggle": "FORCEJEO",
+  "hud.noirm.struggle.mash": "¡Machaca ataque!",
+  "hud.noirm.struggle.won": "¡Te impusiste!",
+  "hud.noirm.struggle.lost": "¡Te superaron!",
+  "hud.noirm.struggle.tie": "¡Ambos salen despedidos!",
+  "message.noirm.pattern.read": "¡%s ha leído tu patrón!"
 }

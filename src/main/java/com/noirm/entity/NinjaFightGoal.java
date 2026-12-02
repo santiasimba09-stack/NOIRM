@@ -631,9 +631,13 @@ class NinjaFightGoal extends Goal {
         // Some styles are harder to read (the Drunken Fist's irregular timing).
         float read = com.noirm.combat.StyleSystem.identityOf(target).strike().read();
         float chance = Math.min(0.85f, BASE_REACTION_CHANCE * Perception.slowFactor(ninja, target) * read);
+        // Pattern memory: a string or opener they've read, they see coming (and answer with a slip or a parry).
+        float readBonus = com.noirm.combat.PatternMemory.readBonus(ninja, target);
+        chance = Math.min(0.95f, chance + readBonus);
         if (ninja.getRandom().nextFloat() >= chance) {
             return;
         }
+        boolean readIt = readBonus >= com.noirm.combat.PatternMemory.READ_REACT_BONUS * 0.99f;
         combo.clear();
         // Ninja evasions (the evasion system): the Substitution waits for the hit, the Rotation turns it away.
         int hitIn = Math.round(opponent.phaseLength() - opponent.phaseTime()) + (opponent.currentMove() == null ? 0 : opponent.currentMove().timing().active());
@@ -654,6 +658,9 @@ class NinjaFightGoal extends Goal {
             case "parry", "high" -> PARRY_GUARD_CHANCE;
             default -> GUARD_CHANCE;
         };
+        if (readIt) {
+            guardChance = ninja.getRandom().nextBoolean() ? 1f : 0f; // read: switch answers, a parry or a timed slip
+        }
         if (guard.evasive() || ninja.getRandom().nextFloat() < guardChance) {
             // (An evasive style's "guard" is a sway out of the way: setGuard does that.)
             ninja.stopUsingItem();
@@ -662,7 +669,7 @@ class NinjaFightGoal extends Goal {
             guardTicks = shield ? 25 : guard.counter() ? COUNTER_GUARD_TICKS : 15;
         } else {
             // Evade when the hit is about to land (a slip, a circle step, a backflip, the roll: the evasion system picks).
-            evadeLead = EVADE_LEAD_MIN + ninja.getRandom().nextInt(EVADE_LEAD_SPREAD + 1);
+            evadeLead = readIt ? EVADE_LEAD_MIN : EVADE_LEAD_MIN + ninja.getRandom().nextInt(EVADE_LEAD_SPREAD + 1);
             evadeFrom = target;
         }
     }

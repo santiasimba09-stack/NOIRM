@@ -16,5 +16,6 @@
     "hitstop": 4,
     "shake": 1.0,
     "ender": "splat"
-  }
+  },
+  "tell": { "ticks": 8, "type": "parryable" }
 }

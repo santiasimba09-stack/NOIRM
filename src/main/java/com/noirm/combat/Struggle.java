@@ -214,6 +214,10 @@ public final class Struggle {
             return;
         }
         age++;
+        if (Math.abs(meter) >= 1f) {
+            finish(meter > 0 ? Outcome.A_WINS : Outcome.B_WINS); // pressed all the way since the last tick
+            return;
+        }
         // NPCs push by power (a little unevenly, so two NPCs don't always tie).
         if (!(a instanceof Player)) {
             meter += rules.npcPush() * pushA * (0.7f + 0.6f * a.getRandom().nextFloat());

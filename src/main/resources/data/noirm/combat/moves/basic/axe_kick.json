@@ -18,5 +18,6 @@
     "lunge": 0.3,
     "guard_break": true,
     "ender": "knockdown"
-  }
+  },
+  "tell": { "ticks": 9, "type": "unblockable" }
 }

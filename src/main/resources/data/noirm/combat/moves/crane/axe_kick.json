@@ -21,5 +21,6 @@
   },
   "next": {
     "light": "noirm:crane/snap_kick"
-  }
+  },
+  "tell": { "ticks": 9, "type": "unblockable" }
 }

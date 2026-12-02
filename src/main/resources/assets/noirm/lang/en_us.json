@@ -4017,5 +4017,11 @@
   "downed.noirm.self.pill": "The pill kicks in and you get up. You're wounded for a while.",
   "downed.noirm.bar": "DOWNED · %s s · a friend can get you up",
   "downed.noirm.bar_self": "DOWNED · %s s · hold sneak to get up, or wait for a friend",
-  "downed.noirm.spared": "You spare %s. They flee."
+  "downed.noirm.spared": "You spare %s. They flee.",
+  "hud.noirm.struggle": "STRUGGLE",
+  "hud.noirm.struggle.mash": "Mash attack!",
+  "hud.noirm.struggle.won": "You broke through!",
+  "hud.noirm.struggle.lost": "Overpowered!",
+  "hud.noirm.struggle.tie": "Both thrown back!",
+  "message.noirm.pattern.read": "%s has read your pattern!"
 }

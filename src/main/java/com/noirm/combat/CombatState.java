@@ -133,6 +133,10 @@ public final class CombatState {
     java.util.List<ResourceLocation> chainInto = java.util.List.of();
     /** The game time as of this fighter's last tick (for windows checked without the entity). */
     long clock;
+    /** The move the attack in progress followed in a string (null for an opener): pattern memory's key. */
+    ResourceLocation patternFrom;
+    /** The attack in progress showed a red (unblockable) tell: guard and parry can't stop it. */
+    boolean unblockable;
     /** Evasions made (tests and the masters' spars can count them). */
     int evasions;
 
@@ -290,6 +294,11 @@ public final class CombatState {
     /** The current dodge's perfect window. */
     public int dodgePerfect() {
         return dodgePerfect;
+    }
+
+    /** The attack in progress showed an unblockable tell. */
+    public boolean isUnblockable() {
+        return unblockable;
     }
 
     /** Game time {@code id} is ready again (0 if it never was used). */

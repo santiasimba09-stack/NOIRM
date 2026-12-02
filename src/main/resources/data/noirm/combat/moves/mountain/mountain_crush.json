@@ -20,5 +20,6 @@
   },
   "next": {
     "light": "noirm:mountain/stone_palm"
-  }
+  },
+  "tell": { "ticks": 9, "type": "unblockable" }
 }

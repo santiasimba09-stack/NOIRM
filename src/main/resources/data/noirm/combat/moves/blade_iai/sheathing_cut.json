@@ -22,5 +22,6 @@
   },
   "next": {
     "light": "noirm:blade_iai/draw_cut"
-  }
+  },
+  "tell": { "ticks": 9, "type": "unblockable" }
 }

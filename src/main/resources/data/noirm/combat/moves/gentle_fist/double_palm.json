@@ -25,5 +25,6 @@
   },
   "variants": {
     "aggressive": "noirm:gentle_fist/lion_palms"
-  }
+  },
+  "tell": { "ticks": 9, "type": "unblockable" }
 }

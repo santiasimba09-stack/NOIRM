@@ -253,6 +253,11 @@ public final class CombatSystem {
      * moment (a backflip rather than the roll).
      */
     public static boolean requestDodge(LivingEntity entity, float forward, float strafe, boolean backHeld) {
+        return requestDodge(entity, Evasions.context(entity, forward, strafe, backHeld));
+    }
+
+    /** The dodge key in a given context (what {@link Evasions#context} sees; tests craft their own). */
+    public static boolean requestDodge(LivingEntity entity, EvasionContext c) {
         if (com.noirm.aburame.Drain.isDrained(entity)) {
             return false; // eaten down to nothing: no strength left to dodge (docs/ABURAME.md)
         }
@@ -263,7 +268,6 @@ public final class CombatSystem {
         long now = entity.level().getGameTime();
         if (state.phase == CombatPhase.DODGE && CombatState.open(now, state.chainFollowOpen, state.chainFollowClose)) {
             // A chain follow-up: this evasion can cancel into one of a few others (a wall kick into an air step).
-            EvasionContext c = Evasions.context(entity, forward, strafe, backHeld);
             List<ResourceLocation> into = state.chainInto;
             ResourceLocation id = Evasions.choose(entity, c, into::contains);
             if (id != null && performEvasion(entity, state, id, Evasions.orRoll(id), c, 1f, 1f, null)) {
@@ -271,10 +275,11 @@ public final class CombatSystem {
             }
         }
         if (canDodge(state)) {
-            EvasionContext c = Evasions.context(entity, forward, strafe, backHeld);
             ResourceLocation id = Evasions.choose(entity, c);
             return performEvasion(entity, state, id, Evasions.orRoll(id), c, 1f, 1f, null);
         }
+        float forward = c.forward(), strafe = c.strafe();
+        boolean backHeld = c.backHeld();
         if (state.phase == CombatPhase.ACTIVE || state.phase == CombatPhase.DODGE) {
             clearBuffer(state);
             state.bufferedDodge = true;
@@ -750,6 +755,13 @@ public final class CombatSystem {
             state.feintTicks = 0;
         }
         state.feintArmed = feintFollow;
+        // A strong NPC's tell: a readable glint, and at least the tell's wind-up (a fair window to react).
+        CombatMove.Tell tell = dodgeCounter || riposte ? null : CombatTells.tellFor(entity, move);
+        if (tell != null) {
+            windup = Math.max(windup, CombatTells.ticks(entity, tell));
+            CombatTells.show(entity, tell);
+        }
+        state.unblockable = tell != null && tell.type() == CombatMove.Tell.Type.UNBLOCKABLE;
         // Perception focus: the defender sees this (heavy) attack coming in slow motion.
         if (target != null && slow - 1f >= PERCEPTION_FOCUS_MIN && (!PERCEPTION_FOCUS_HEAVY_ONLY || move.hit().isHeavy())) {
             state.perceivedBy = target.getId();
@@ -768,6 +780,8 @@ public final class CombatSystem {
         state.dashStrike = dash;
         CombatMove previous = from == null ? null : CombatData.move(from);
         state.comboDepth = !dodgeCounter && !riposte && previous != null && route(previous, input) != null ? state.comboDepth + 1 : 0;
+        state.patternFrom = state.comboDepth > 0 ? from : null;
+        PatternMemory.onAttack(entity, id, state.patternFrom); // ninjas fighting you remember your strings
 
         if (target != null) {
             Sharingan.onAttackWindup(entity, target, Math.round(windup));
@@ -1240,7 +1254,8 @@ public final class CombatSystem {
         }
         // A counter (after a just-frame parry) can't be guarded or parried.
         boolean counter = attackerState.hasCounter();
-        if (counter && (outcome == Outcome.GUARDED || outcome == Outcome.PARRIED)) {
+        // ...and neither can a blow whose red tell said so (a strong NPC's unblockable move): only a dodge works.
+        if ((counter || attackerState.unblockable) && (outcome == Outcome.GUARDED || outcome == Outcome.PARRIED)) {
             outcome = Outcome.HIT;
         }
         if (outcome == Outcome.PARRIED) {

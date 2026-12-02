@@ -24,5 +24,6 @@
   },
   "effects": {
     "armour": 0.6
-  }
+  },
+  "tell": { "ticks": 9, "type": "unblockable" }
 }

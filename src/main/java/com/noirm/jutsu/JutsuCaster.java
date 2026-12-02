@@ -658,6 +658,7 @@ public final class JutsuCaster {
 
     private static void afterCast(LivingEntity caster, ResourceLocation id, JutsuDefinition def) {
         if (caster instanceof Player player) {
+            com.noirm.combat.PatternMemory.onJutsu(player, id); // ninjas fighting you notice a spammed jutsu
             com.noirm.training.TrainingSystem.onJutsuCast(player, def.behavior()); // Body Flicker trains speed; kill XP
             com.noirm.progress.JutsuTrigger.cast(player, def.rank()); // "Path of the Shinobi"
             ShinobiCapability.get(player).ifPresent(data -> {

@@ -19,5 +19,6 @@
   "next": {
     "light": "noirm:beast/claw_back",
     "heavy": "noirm:beast/slam"
-  }
+  },
+  "tell": { "ticks": 8, "type": "parryable" }
 }

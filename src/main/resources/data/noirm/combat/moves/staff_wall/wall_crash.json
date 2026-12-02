@@ -21,5 +21,6 @@
   },
   "next": {
     "light": "noirm:staff_wall/wall_thrust"
-  }
+  },
+  "tell": { "ticks": 9, "type": "unblockable" }
 }

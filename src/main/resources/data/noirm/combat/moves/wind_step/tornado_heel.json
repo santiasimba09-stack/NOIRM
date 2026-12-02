@@ -19,5 +19,6 @@
   },
   "next": {
     "light": "noirm:wind_step/gust_jab"
-  }
+  },
+  "tell": { "ticks": 9, "type": "unblockable" }
 }

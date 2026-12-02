@@ -16,5 +16,6 @@
     "hitstop": 5,
     "shake": 1.0,
     "ender": "launch"
-  }
+  },
+  "tell": { "ticks": 10, "type": "unblockable" }
 }

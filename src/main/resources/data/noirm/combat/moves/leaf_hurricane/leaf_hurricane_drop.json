@@ -21,5 +21,6 @@
   },
   "next": {
     "light": "noirm:leaf_hurricane/hurricane_jab"
-  }
+  },
+  "tell": { "ticks": 9, "type": "unblockable" }
 }
