@@ -1,11 +1,14 @@
 {
   "structures": [
-    { "structure": "noirm:hidden_village", "weight": 1 }
+    {
+      "structure": "noirm:hidden_village",
+      "weight": 1
+    }
   ],
   "placement": {
     "type": "minecraft:random_spread",
-    "spacing": 96,
-    "separation": 48,
+    "spacing": 62,
+    "separation": 30,
     "salt": 718236451
   }
 }

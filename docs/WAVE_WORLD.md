@@ -1,8 +1,8 @@
 # The world wave: hunter squads, wars, more villages, the downed system
 
-The owner's brief (2026-12-02), in our words, with the design as built. **Part B** (hunter squads and world events) is
-built in NOIRM v0.7 (= v0.24.0, branch `claude/wave-squads-wars`). **Part A** (villages, more wild ninjas, the downed
-system) is the **next** session: it is written down here so that session starts from it.
+The owner's brief (2026-12-02), in our words, with the design as built. Both parts are built in **NOIRM v0.7
+(= v0.24.0, branch `claude/wave-squads-wars`)**: Part B (hunter squads and world events) first, then, at the owner's
+request in the same session, Part A (villages, more wild ninjas, the downed system).
 
 ## What the owner said
 
@@ -112,7 +112,29 @@ Everything ticks once a second at most, per player, with no world scans: hunters
 ninjas in the existing registry (counted, swept and despawned the same way); hunt and war ninjas the system lost track
 of (after a restart) are removed when they load. No new packets (titles and boss bars are vanilla).
 
-## Part A: next session (write-up only, not built yet)
+## Part A: as built (v0.7)
+
+- **Villages:** the slope limit is doubled (outpost 9 → 20 blocks, town 20 → 40, capital 40 → 64): the builder already
+  cuts the hills and fills the hollows, and the terrain adaptation banks the edges, so steeper land now works.
+  Outposts and towns have their own spacing now: **outposts every ~270 blocks** (`ninja_settlements`, spacing 17
+  chunks), **towns every ~600** (`ninja_towns`, spacing 38), **hidden villages every ~1,000** (spacing 62, was 96).
+  More biomes allow them (old-growth forests and taigas, badlands, sparse jungle, windswept lands, swamps for
+  outposts). *Only new chunks change: explore new land, or start a new world, to see it.* Real terracing (several
+  floor levels) is left for later; today a site is levelled to one floor.
+- **More wild ninjas:** a try every 45 s at 30 % (was 60 s at 25 %): about one group every 2.5 minutes (was 4); caps 3
+  groups and 8 ninjas near you (was 2 and 6). *An existing `config/noirm-common.toml` keeps its old caps: delete those two
+  lines (or the file) to take the new defaults.*
+- **Downed** (`com.noirm.downed.Downed`, config `[downed]`): at 0 health you collapse (slowed, can't jump or attack,
+  no more damage). Bleed-out timer 45 s. An enemy that wants you, standing over you unhurt for 2 s, **executes** you;
+  hitting it resets the finisher. A **friend** beside you for 3 s gets you up: crew mates and your hound come running,
+  village residents and neutral wild ninjas help, another player helps by sneaking next to you. **Self-revive** by
+  holding sneak for 3 s with the Uzumaki vitality (or any health-regen perk), 25 chakra and a medical jutsu, or 50
+  Resolve; or swallow a pill. You get up at 30 % health, **wounded** for 3 minutes (weakness and slowness); downed again
+  while wounded is a real death. `/kill` and the void kill at once; logging out while downed is a death.
+- **Enemy ninjas downed:** a ninja who yields to you is your downed enemy: **hit it** to execute it, **sneak + use** to
+  spare it (it flees), **use** to recruit it (as before). Their allies carrying them off is left for later.
+
+## Part A: the brief (as the owner asked)
 
 ### Villages and outposts much more common
 - **Root cause (found by the orchestrator):** `NinjaVillageStructure.findGenerationPoint` rejects every site whose

@@ -90,8 +90,8 @@ public final class NoirmConfig {
     public static final Value<Double> NINJA_ARMOUR = value("difficulty.ninjaArmour", (double) com.noirm.combat.ChakraReinforcement.ARMOUR_SHARE);
     // ---------------------------------------------------------------- wild ninjas
     public static final Value<Integer> WILD_RATE = value("wildNinjas.ratePercent", 100);
-    public static final Value<Integer> WILD_MAX_GROUPS = value("wildNinjas.maxGroupsNear", 2);
-    public static final Value<Integer> WILD_MAX_NINJAS = value("wildNinjas.maxNinjasNear", 6);
+    public static final Value<Integer> WILD_MAX_GROUPS = value("wildNinjas.maxGroupsNear", 3);
+    public static final Value<Integer> WILD_MAX_NINJAS = value("wildNinjas.maxNinjasNear", 8);
     public static final Value<Integer> WILD_SAFE_MINUTES = value("wildNinjas.safeStartMinutes", 20);
     // ---------------------------------------------------------------- hunter squads (docs/WAVE_WORLD.md)
     public static final Value<Boolean> HUNTS_ENABLED = value("hunts.enabled", true);
@@ -109,6 +109,12 @@ public final class NoirmConfig {
     public static final Value<Double> WAR_XP = value("events.warXpMultiplier", 2.0);
     public static final Value<Integer> WAR_MAX_NINJAS = value("events.warMaxNinjas", 16);
     public static final Value<Integer> SMALL_EVENT_MINUTES = value("events.smallEveryMinutes", 40);
+    // ---------------------------------------------------------------- the downed system (docs/WAVE_WORLD.md)
+    public static final Value<Boolean> DOWNED_ENABLED = value("downed.enabled", true);
+    public static final Value<Integer> DOWNED_BLEED_SECONDS = value("downed.bleedOutSeconds", 45);
+    public static final Value<Integer> DOWNED_EXECUTE_TICKS = value("downed.executeTicks", 40);
+    public static final Value<Integer> DOWNED_REVIVE_TICKS = value("downed.reviveTicks", 60);
+    public static final Value<Integer> DOWNED_WOUNDED_MINUTES = value("downed.woundedMinutes", 3);
     // ---------------------------------------------------------------- legends
     public static final Value<Integer> LEGEND_COUNT = value("legends.perWorld", 4);
     public static final Value<Integer> LEGEND_SAFE_RADIUS = value("legends.safeRadius", 1000);
@@ -149,9 +155,9 @@ public final class NoirmConfig {
         WILD_RATE.spec = b.comment("How often groups turn up, in percent of normal (0 = never). Multiplied with the world's noirmWildNinjas gamerule.")
                 .defineInRange("ratePercent", 100, 0, 1000);
         WILD_MAX_GROUPS.spec = b.comment("At most this many wild groups within 128 blocks of a player.")
-                .defineInRange("maxGroupsNear", 2, 0, 16);
+                .defineInRange("maxGroupsNear", 3, 0, 16);
         WILD_MAX_NINJAS.spec = b.comment("At most this many wild ninjas within 128 blocks of a player.")
-                .defineInRange("maxNinjasNear", 6, 0, 64);
+                .defineInRange("maxNinjasNear", 8, 0, 64);
         WILD_SAFE_MINUTES.spec = b.comment("Near the world spawn, nothing turns up until a player has played this many minutes.")
                 .defineInRange("safeStartMinutes", 20, 0, 10000);
         b.pop();
@@ -174,6 +180,14 @@ public final class NoirmConfig {
         WAR_XP.spec = b.comment("Combat XP multiplier during a war (all event multipliers together never go above 5).").defineInRange("warXpMultiplier", 2.0, 1.0, 5.0);
         WAR_MAX_NINJAS.spec = b.comment("At most this many war ninjas at the front at once.").defineInRange("warMaxNinjas", 16, 2, 64);
         SMALL_EVENT_MINUTES.spec = b.comment("Minutes of play between two small events (skirmish, rogue uprising, beast rampage).").defineInRange("smallEveryMinutes", 40, 5, 100000);
+        b.pop();
+
+        b.comment("The downed system: at 0 health you collapse instead of dying (docs/WAVE_WORLD.md).").push("downed");
+        DOWNED_ENABLED.spec = b.comment("Whether players collapse (downed) instead of dying at once.").define("enabled", true);
+        DOWNED_BLEED_SECONDS.spec = b.comment("Seconds a downed player has before bleeding out (a normal death).").defineInRange("bleedOutSeconds", 45, 5, 600);
+        DOWNED_EXECUTE_TICKS.spec = b.comment("Ticks an enemy needs, standing over you unhurt, to finish you (20 = 1 s).").defineInRange("executeTicks", 40, 5, 400);
+        DOWNED_REVIVE_TICKS.spec = b.comment("Ticks a friend (or you, sneaking, with a way to self-revive) needs to get you up.").defineInRange("reviveTicks", 60, 5, 600);
+        DOWNED_WOUNDED_MINUTES.spec = b.comment("Minutes you stay wounded after getting up (weaker, slower; downed again while wounded = death).").defineInRange("woundedMinutes", 3, 0, 60);
         b.pop();
 
         b.comment("Legendary ninjas from the bingo book.").push("legends");

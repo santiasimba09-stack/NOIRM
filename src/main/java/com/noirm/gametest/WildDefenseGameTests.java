@@ -33,27 +33,27 @@ import java.util.UUID;
 public final class WildDefenseGameTests {
     private WildDefenseGameTests() {}
 
-    /** A try a minute at 25 %: about one group every 4 minutes; at most 2 groups and 6 ninjas near a player. */
+    /** Wave "world" (v0.7, owner: "ninjas are hard to find"): a try every 45 s at 30 %: about one group every 2.5 minutes; at most 3 groups and 8 ninjas near a player. */
     @GameTest(template = "empty", batch = "noirm_wild_rate", timeoutTicks = 20)
     public static void encountersAreQuieter(GameTestHelper helper) {
-        helper.assertTrue(WildSpawner.interval(100) == 20 * 60, "a try every minute, got " + WildSpawner.interval(100) + " ticks");
-        helper.assertTrue(Math.abs(WildSpawner.chance(100) - 0.25f) < 1e-4, "at 25 %, got " + WildSpawner.chance(100));
+        helper.assertTrue(WildSpawner.interval(100) == 20 * 45, "a try every 45 s, got " + WildSpawner.interval(100) + " ticks");
+        helper.assertTrue(Math.abs(WildSpawner.chance(100) - 0.30f) < 1e-4, "at 30 %, got " + WildSpawner.chance(100));
         float minutes = WildSpawner.averageMinutesBetweenGroups(100);
-        helper.assertTrue(minutes >= 3.5f && minutes <= 4.5f, "about one group every 4 minutes, got " + minutes);
+        helper.assertTrue(minutes >= 2f && minutes <= 3f, "about one group every 2.5 minutes, got " + minutes);
         helper.assertTrue(WildSpawner.averageMinutesBetweenGroups(200) < minutes, "the gamerule still makes it busier");
         helper.assertTrue(WildSpawner.averageMinutesBetweenGroups(50) > minutes, "or quieter");
-        helper.assertTrue(WildSpawner.MAX_GROUPS_NEAR >= 1 && WildSpawner.MAX_GROUPS_NEAR <= 2, "at most 1-2 groups near a player");
-        helper.assertTrue(WildSpawner.MAX_NINJAS_NEAR <= 6, "and a handful of ninjas");
-        // The dice, played out: an hour of tries (60) a thousand times over comes to about 15 groups an hour.
+        helper.assertTrue(WildSpawner.MAX_GROUPS_NEAR >= 1 && WildSpawner.MAX_GROUPS_NEAR <= 3, "at most 1-3 groups near a player");
+        helper.assertTrue(WildSpawner.MAX_NINJAS_NEAR <= 8, "and a handful of ninjas");
+        // The dice, played out: an hour of tries (80) a thousand times over comes to about 24 groups an hour.
         RandomSource random = RandomSource.create(4242L);
-        int groups = 0, tries = 60 * 1000;
+        int groups = 0, tries = 80 * 1000;
         for (int i = 0; i < tries; i++) {
             if (random.nextFloat() < WildSpawner.chance(100)) {
                 groups++;
             }
         }
         float perHour = groups / 1000f;
-        helper.assertTrue(perHour > 13.5f && perHour < 16.5f, "about 15 groups an hour (one every 4 minutes), got " + perHour);
+        helper.assertTrue(perHour > 22f && perHour < 26f, "about 24 groups an hour (one every 2.5 minutes), got " + perHour);
         helper.succeed();
     }
 

@@ -61,14 +61,14 @@ public final class WildSpawner {
     public static final int MAX_RATE = 1000;
 
     // ---------------------------------------------------------------- how often
-    /** Ticks between tries per player at the normal rate (60 s). */
-    public static final int ATTEMPT_TICKS = 20 * 60;
+    /** Ticks between tries per player at the normal rate (45 s; it was 60 s before wave "world", v0.7). */
+    public static final int ATTEMPT_TICKS = 20 * 45;
     /**
      * The chance a try brings a group (normal rate): one try a minute at 25 % is about one group
      * every 4 minutes on average (owner, after v0.13: "fewer"; it was a try every 30 s at 35 %,
      * one group every 1.5 minutes). See {@link #averageMinutesBetweenGroups}.
      */
-    public static final float BASE_CHANCE = 0.25f;
+    public static final float BASE_CHANCE = 0.30f; // wave "world" (v0.7, owner: "ninjas are hard to find"): 25 % a minute → 30 % every 45 s, about one group every 2.5 minutes
     /** Never try more often than this (high rates). */
     public static final int MIN_ATTEMPT_TICKS = 40;
     /** How often wild ninjas far from everyone are swept away. */
@@ -82,8 +82,8 @@ public final class WildSpawner {
     public static final int SPOT_TRIES = 8;
     /** Caps around each player. */
     public static final double CAP_RADIUS = 128;
-    public static final int MAX_GROUPS_NEAR = 2;
-    public static final int MAX_NINJAS_NEAR = 6;
+    public static final int MAX_GROUPS_NEAR = 3;
+    public static final int MAX_NINJAS_NEAR = 8;
     /** Around the world spawn, nothing turns up until the player has played this long. */
     public static final int SPAWN_SAFE_RADIUS = 160;
     public static final int SAFE_PLAY_MINUTES = 20;

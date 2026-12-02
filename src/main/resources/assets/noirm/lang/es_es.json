@@ -4005,5 +4005,17 @@
   "event.noirm.warlord": "Señor de la guerra renegado",
   "encounter.noirm.hunter_scout": "Un explorador oculto",
   "encounter.noirm.hunters": "Un escuadrón cazador",
-  "encounter.noirm.war_squad": "Un escuadrón de guerra"
+  "encounter.noirm.war_squad": "Un escuadrón de guerra",
+  "downed.noirm.down": "¡Te desplomas! Arrástrate a un lugar seguro; un amigo puede levantarte, o un enemigo rematarte.",
+  "downed.noirm.executing": "¡%s se alza sobre ti, listo para rematarte! Golpéalo o aléjate.",
+  "downed.noirm.executed": "%s te remató.",
+  "downed.noirm.bled_out": "Nadie llegó a tiempo. Te desangraste.%s",
+  "downed.noirm.saved": "%s te pone en pie. Estás herido: tómatelo con calma un rato.",
+  "downed.noirm.self.vitality": "Tu vitalidad Uzumaki te levanta. Estás herido un rato.",
+  "downed.noirm.self.medical": "Cierras tus heridas con chakra médico y te levantas. Estás herido un rato.",
+  "downed.noirm.self.resolve": "La pura determinación te vuelve a levantar. Estás herido un rato.",
+  "downed.noirm.self.pill": "La píldora hace efecto y te levantas. Estás herido un rato.",
+  "downed.noirm.bar": "DERRIBADO · %s s · un amigo puede levantarte",
+  "downed.noirm.bar_self": "DERRIBADO · %s s · mantén agacharte para levantarte, o espera a un amigo",
+  "downed.noirm.spared": "Perdonas a %s. Huye."
 }

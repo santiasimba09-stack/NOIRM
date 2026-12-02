@@ -4005,5 +4005,17 @@
   "event.noirm.warlord": "Rogue Warlord",
   "encounter.noirm.hunter_scout": "A hidden scout",
   "encounter.noirm.hunters": "A hunter squad",
-  "encounter.noirm.war_squad": "A war squad"
+  "encounter.noirm.war_squad": "A war squad",
+  "downed.noirm.down": "You collapse! Crawl to safety; a friend can get you up, or an enemy can finish you.",
+  "downed.noirm.executing": "%s stands over you, ready to finish you! Hit it or get away.",
+  "downed.noirm.executed": "%s finished you.",
+  "downed.noirm.bled_out": "Nobody came in time. You bled out.%s",
+  "downed.noirm.saved": "%s gets you back on your feet. You're wounded: take it easy for a while.",
+  "downed.noirm.self.vitality": "Your Uzumaki vitality pulls you back up. You're wounded for a while.",
+  "downed.noirm.self.medical": "You seal your wounds with medical chakra and get up. You're wounded for a while.",
+  "downed.noirm.self.resolve": "Sheer resolve gets you back up. You're wounded for a while.",
+  "downed.noirm.self.pill": "The pill kicks in and you get up. You're wounded for a while.",
+  "downed.noirm.bar": "DOWNED · %s s · a friend can get you up",
+  "downed.noirm.bar_self": "DOWNED · %s s · hold sneak to get up, or wait for a friend",
+  "downed.noirm.spared": "You spare %s. They flee."
 }
