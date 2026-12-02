@@ -5,6 +5,7 @@ import com.noirm.clan.ClanSystem;
 import com.noirm.clan.Nature;
 import com.noirm.config.NoirmConfig;
 import com.noirm.entity.SparringNinja;
+import com.noirm.registry.NoirmEntities;
 import com.noirm.player.ShinobiData;
 import com.noirm.world.event.WorldEvents;
 import com.noirm.world.hunt.Heat;
@@ -60,6 +61,44 @@ public final class HuntWarGameTests {
         helper.assertTrue(Heat.strength(50) > Heat.strength(10), "stronger with more heat");
         Heat.clear(player);
         ProgressGameTests.leave(helper, player);
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "noirm_hunt_fame")
+    public static void killingNinjasSpreadsFameThatFades(GameTestHelper helper) {
+        ServerPlayer player = player(helper);
+        SparringNinja victim = helper.spawnWithNoFreeWill(NoirmEntities.SPARRING_NINJA.get(), new BlockPos(1, 1, 1));
+        try {
+            helper.assertTrue(Heat.fameHeat(player) == 0f, "no kills, no fame");
+            float before = Heat.of(player);
+            // Any ninja killed by your hand (the death hook in HunterSquads): fame by its class.
+            float expected = Heat.famePerKill(com.noirm.bounty.NinjaClass.of(victim));
+            net.minecraftforge.common.ForgeHooks.onLivingDeath(victim, helper.getLevel().damageSources().playerAttack(player));
+            helper.assertTrue(Math.abs(Heat.fameHeat(player) - expected) < 0.01f, "a ninja killed: fame +" + expected + " (got " + Heat.fameHeat(player) + ")");
+            helper.assertTrue(Heat.of(player) > before && Heat.parts(player).get("fame") > 0f, "it shows in your heat and its breakdown");
+            Heat.ninjaKilled(player, com.noirm.bounty.NinjaClass.S);
+            helper.assertTrue(Heat.famePerKill(com.noirm.bounty.NinjaClass.S) == 5f * Heat.famePerKill(com.noirm.bounty.NinjaClass.D), "an S-class kill weighs 5 D-class ones");
+            float fame = Heat.fameHeat(player);
+            helper.assertTrue(fame >= expected + 5f - 0.01f, "stronger kills, more fame (" + fame + ")");
+            for (int i = 0; i < 20; i++) {
+                Heat.ninjaKilled(player, com.noirm.bounty.NinjaClass.S);
+            }
+            helper.assertTrue(Heat.fameHeat(player) <= NoirmConfig.f(NoirmConfig.HUNT_FAME_MAX) + 0.01f, "capped at fameMax");
+            // Ten minutes of play later: 2 less (1 per 5 minutes).
+            var stat = net.minecraft.stats.Stats.CUSTOM.get(net.minecraft.stats.Stats.PLAY_TIME);
+            float capped = Heat.fameHeat(player);
+            player.getStats().setValue(player, stat, player.getStats().getValue(stat) + 2 * NoirmConfig.HUNT_FAME_FADE_MINUTES.get() * 1200);
+            helper.assertTrue(Math.abs(Heat.fameHeat(player) - (capped - 2f)) < 0.01f, "fame fades slowly (" + capped + " → " + Heat.fameHeat(player) + ")");
+            NoirmConfig.HUNT_FAME_PER_KILL.override(0.0);
+            float now = Heat.fameHeat(player);
+            Heat.ninjaKilled(player, com.noirm.bounty.NinjaClass.S);
+            helper.assertTrue(Heat.fameHeat(player) == now, "famePerKill 0 turns it off");
+        } finally {
+            NoirmConfig.resetAll();
+            victim.discard();
+            Heat.clear(player);
+            ProgressGameTests.leave(helper, player);
+        }
         helper.succeed();
     }
 
@@ -135,8 +174,10 @@ public final class HuntWarGameTests {
         try {
             helper.assertTrue(events.start(level, WorldEvents.Kind.WAR, at), "the war starts");
             helper.assertTrue(WorldEvents.current() == WorldEvents.Kind.WAR && events.front().equals(at), "it's on, at the front");
-            helper.assertTrue(WorldEvents.xpMultiplier(null) == 2f, "XP ×2 in a war");
-            NoirmConfig.WAR_XP.override(9.0);
+            helper.assertTrue(WorldEvents.xpMultiplier(null) == 5f, "XP ×5 in a war (born in war: very strong or dead young)");
+            NoirmConfig.WAR_XP.override(7.0);
+            helper.assertTrue(WorldEvents.xpMultiplier(null) == 7f, "the cap leaves room above ×5");
+            NoirmConfig.WAR_XP.override(50.0);
             helper.assertTrue(WorldEvents.xpMultiplier(null) == WorldEvents.MAX_XP, "never above ×" + WorldEvents.MAX_XP);
             NoirmConfig.WAR_XP.reset();
             List<SparringNinja> a = events.squad(level, WorldEvents.SIDE_A, null);

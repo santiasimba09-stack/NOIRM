@@ -73,7 +73,7 @@ public final class WorldEvents extends SavedData {
 
     // ------------------------------------------------------------ numbers (docs/TUNING.md)
     /** All event XP multipliers together never go above this. */
-    public static final float MAX_XP = 5f;
+    public static final float MAX_XP = 10f;
     public static final float SKIRMISH_XP = 1.25f;
     /** The front reaches this far from its centre; players this close bring squads. */
     public static final int FRONT_RADIUS = 96;

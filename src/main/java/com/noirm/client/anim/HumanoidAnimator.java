@@ -79,6 +79,14 @@ public final class HumanoidAnimator {
     private static final Map<Integer, PlayerAction> PLAYER_ACTIONS = new HashMap<>();
     private static final SkeletonPose GUARD = guardPose();
     private static final SkeletonPose STAGGER = staggerPose();
+    /** Downed, carried and carrying (docs/WAVE_DOWNED_POLISH.md): the whole body, and the parts. */
+    private static final SkeletonPose DOWNED_BODY = downedBody();
+    private static final SkeletonPose CARRIED_ON_SHOULDERS = carriedBody(true);
+    private static final SkeletonPose CARRIED_ON_BACK = carriedBody(false);
+    private static final SkeletonPose CARRIED_PARTS = carriedParts();
+    private static final SkeletonPose CARRYING_PARTS = carryingParts();
+    /** Ticks a posture (lying down, being carried, carrying) takes to blend in or out. */
+    static final float POSTURE_FADE = 6f;
 
     private HumanoidAnimator() {}
 
@@ -224,6 +232,10 @@ public final class HumanoidAnimator {
         float pin;
         float guardWeight;
         float staggerWeight;
+        float downedWeight;
+        float carriedWeight;
+        float carryingWeight;
+        boolean carriedOnShoulders = true;
         float legacyWeight;
         SparringNinja.Pose legacyPose = SparringNinja.Pose.IDLE;
         float runWeight;
@@ -529,10 +541,20 @@ public final class HumanoidAnimator {
         }
         state.legacyWeight = approach(state.legacyWeight, legacy ? 1f : 0f, dt / LEGACY_FADE);
 
+        // Down, carried, or carrying a body (docs/WAVE_DOWNED_POLISH.md).
+        com.noirm.client.DownedClient.Posture posture = com.noirm.client.DownedClient.posture(entity);
+        state.downedWeight = approach(state.downedWeight, posture == com.noirm.client.DownedClient.Posture.DOWNED ? 1f : 0f, dt / POSTURE_FADE);
+        state.carriedWeight = approach(state.carriedWeight, posture == com.noirm.client.DownedClient.Posture.CARRIED ? 1f : 0f, dt / POSTURE_FADE);
+        state.carryingWeight = approach(state.carryingWeight, posture == com.noirm.client.DownedClient.Posture.CARRYING ? 1f : 0f, dt / POSTURE_FADE);
+        if (posture == com.noirm.client.DownedClient.Posture.CARRIED) {
+            state.carriedOnShoulders = entity.getVehicle() instanceof Player || entity.getVehicle() instanceof SparringNinja;
+        }
+        boolean lying = posture == com.noirm.client.DownedClient.Posture.DOWNED || posture == com.noirm.client.DownedClient.Posture.CARRIED;
+
         // Movement facts.
         double dx = entity.getX() - entity.xo, dz = entity.getZ() - entity.zo, dy = entity.getY() - entity.yo;
         state.speed = (float) Math.sqrt(dx * dx + dz * dz);
-        state.procedural = !entity.isPassenger() && !entity.isFallFlying() && !entity.isSwimming() && !entity.isSleeping()
+        state.procedural = !lying && !entity.isPassenger() && !entity.isFallFlying() && !entity.isSwimming() && !entity.isSleeping()
                 && !entity.isAutoSpinAttack() && entity.getPose() != Pose.DYING && !entity.isInWater()
                 && !(entity instanceof Player p && p.getAbilities().flying);
         boolean onGround = entity.onGround();
@@ -609,6 +631,8 @@ public final class HumanoidAnimator {
         add(body, Bone.BODY, SkeletonPose.RZ, state.lean);
         state.pelvis += (state.pelvisTarget - state.pelvis) * Math.min(1f, dt * 0.5f);
         add(body, Bone.BODY, SkeletonPose.PY, -state.pelvis / 16f);
+        body.blend(DOWNED_BODY, state.downedWeight);
+        body.blend(state.carriedOnShoulders ? CARRIED_ON_SHOULDERS : CARRIED_ON_BACK, state.carriedWeight);
         smoothBody(state, body, dt);
     }
 
@@ -691,8 +715,23 @@ public final class HumanoidAnimator {
         if (flinch > 0f) {
             flinch(pose, flinch, state.flinchFront, state.flinchSide, state.flinchStrength);
         }
+        // Down, carried, carrying: over everything else.
+        if (state.downedWeight > 0f) {
+            SkeletonPose crawl = state.scratch;
+            crawl.clear();
+            crawlParts(crawl, limbSwing, limbAmount, time);
+            pose.blend(crawl, state.downedWeight);
+        }
+        pose.blend(CARRIED_PARTS, state.carriedWeight);
+        pose.blend(CARRYING_PARTS, state.carryingWeight);
         // The head keeps looking ahead while the torso twists.
         add(pose, Bone.HEAD, SkeletonPose.RY, -HEAD_STABILISE * pose.get(Bone.TORSO, SkeletonPose.RY));
+    }
+
+    /** How much {@code entity} is lying down (downed or carried) right now: renderers drop vanilla's swim tilt. */
+    public static float lyingWeight(LivingEntity entity) {
+        State state = STATES.get(entity);
+        return state == null ? 0f : Math.max(state.downedWeight, state.carriedWeight);
     }
 
     /** The keyframed layers (stance excluded): moves, guard, old wind-ups, stagger. */
@@ -1005,6 +1044,93 @@ public final class HumanoidAnimator {
         p.set(Bone.LEFT_LEG, SkeletonPose.BEND, 0.4f);
         return p;
     }
+
+    // ------------------------------------------------------------ down and carried (docs/WAVE_DOWNED_POLISH.md)
+
+    /**
+     * Lying face down, head forward: a quarter turn forward around the hips, lowered to the ground and slid back so
+     * the body lies over the crawling hitbox.
+     */
+    private static SkeletonPose downedBody() {
+        SkeletonPose p = new SkeletonPose();
+        p.set(Bone.BODY, SkeletonPose.RX, -PI_HALF);
+        p.set(Bone.BODY, SkeletonPose.PY, -0.56f);
+        p.set(Bone.BODY, SkeletonPose.PZ, 0.25f);
+        p.set(Bone.BODY, SkeletonPose.RY, 0f);
+        p.set(Bone.BODY, SkeletonPose.RZ, 0f);
+        return p;
+    }
+
+    /**
+     * Crawling: the arms reach forward over the head in turn and pull, the legs drag with a small push, the head
+     * lifts to look ahead. Still when not moving (a slow breath only).
+     */
+    static void crawlParts(SkeletonPose p, float limbSwing, float limbAmount, float time) {
+        float a = Mth.clamp(limbAmount * 3f, 0f, 1f);
+        float phase = limbSwing * 0.45f;
+        float c = Mth.cos(phase), s = Mth.sin(phase);
+        float breath = Mth.sin(time * 0.08f) * 0.03f;
+        arm(p, Bone.RIGHT_ARM, -2.45f + 0.55f * c * a, 0.15f, 0.35f + 0.1f * s * a, 0.55f - 0.35f * c * a);
+        arm(p, Bone.LEFT_ARM, -2.45f - 0.55f * c * a, -0.15f, -0.35f + 0.1f * s * a, 0.55f + 0.35f * c * a);
+        p.set(Bone.HEAD, SkeletonPose.RX, -1.05f + breath);
+        p.set(Bone.HEAD, SkeletonPose.RY, 0.12f * s * a);
+        p.set(Bone.TORSO, SkeletonPose.RX, 0f);
+        p.set(Bone.TORSO, SkeletonPose.RY, 0.12f * c * a);
+        p.set(Bone.TORSO, SkeletonPose.BEND, -0.08f + breath);
+        p.set(Bone.RIGHT_LEG, SkeletonPose.RX, 0.12f - 0.25f * c * a);
+        p.set(Bone.LEFT_LEG, SkeletonPose.RX, 0.12f + 0.25f * c * a);
+        p.set(Bone.RIGHT_LEG, SkeletonPose.RZ, 0.08f);
+        p.set(Bone.LEFT_LEG, SkeletonPose.RZ, -0.08f);
+        p.set(Bone.RIGHT_LEG, SkeletonPose.BEND, 0.25f + 0.45f * Math.max(0f, c) * a);
+        p.set(Bone.LEFT_LEG, SkeletonPose.BEND, 0.25f + 0.45f * Math.max(0f, -c) * a);
+    }
+
+    /**
+     * Slung across a carrier: face down, a quarter turn so the body lies across the carrier's way. On a humanoid
+     * it rests across the shoulders, behind the head; on a hound, across its back.
+     */
+    private static SkeletonPose carriedBody(boolean shoulders) {
+        SkeletonPose p = new SkeletonPose();
+        p.set(Bone.BODY, SkeletonPose.RX, -PI_HALF);
+        p.set(Bone.BODY, SkeletonPose.RY, PI_HALF);
+        p.set(Bone.BODY, SkeletonPose.RZ, 0f);
+        p.set(Bone.BODY, SkeletonPose.PX, 0f);
+        p.set(Bone.BODY, SkeletonPose.PY, shoulders ? -0.14f : -0.22f);
+        p.set(Bone.BODY, SkeletonPose.PZ, shoulders ? 0.3f : 0f);
+        return p;
+    }
+
+    /** Limp: arms and shins hang, the head droops. */
+    private static SkeletonPose carriedParts() {
+        SkeletonPose p = new SkeletonPose();
+        arm(p, Bone.RIGHT_ARM, -1.45f, 0f, 0.1f, 0.25f);
+        arm(p, Bone.LEFT_ARM, -1.6f, 0f, -0.1f, 0.35f);
+        p.set(Bone.HEAD, SkeletonPose.RX, 0.7f);
+        p.set(Bone.HEAD, SkeletonPose.RY, 0f);
+        p.set(Bone.TORSO, SkeletonPose.RX, 0f);
+        p.set(Bone.TORSO, SkeletonPose.RY, 0f);
+        p.set(Bone.TORSO, SkeletonPose.BEND, 0.35f);
+        p.set(Bone.RIGHT_LEG, SkeletonPose.RX, -0.95f);
+        p.set(Bone.LEFT_LEG, SkeletonPose.RX, -0.8f);
+        p.set(Bone.RIGHT_LEG, SkeletonPose.RZ, 0f);
+        p.set(Bone.LEFT_LEG, SkeletonPose.RZ, 0f);
+        p.set(Bone.RIGHT_LEG, SkeletonPose.BEND, 1.0f);
+        p.set(Bone.LEFT_LEG, SkeletonPose.BEND, 0.8f);
+        return p;
+    }
+
+    /** Both hands up holding the body on the shoulders, a little stoop under the weight; the legs keep walking. */
+    private static SkeletonPose carryingParts() {
+        SkeletonPose p = new SkeletonPose();
+        arm(p, Bone.RIGHT_ARM, -2.75f, -0.25f, 0.25f, 1.55f);
+        arm(p, Bone.LEFT_ARM, -2.65f, 0.25f, -0.25f, 1.6f);
+        p.set(Bone.TORSO, SkeletonPose.RX, 0.18f);
+        p.set(Bone.TORSO, SkeletonPose.BEND, 0.15f);
+        p.set(Bone.HEAD, SkeletonPose.RX, 0.1f);
+        return p;
+    }
+
+    private static final float PI_HALF = (float) (Math.PI / 2);
 
     /** The old hard-coded wind-ups and strike, for moves that have no animation file. */
     private static void legacyPose(SparringNinja.Pose pose, SkeletonPose p) {

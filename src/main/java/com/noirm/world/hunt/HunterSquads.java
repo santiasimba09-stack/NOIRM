@@ -672,6 +672,12 @@ public final class HunterSquads {
         if (!(dead.level() instanceof ServerLevel level)) {
             return;
         }
+        if (com.noirm.training.KillXp.isNinja(dead)) {
+            Player famous = credit(level, event.getSource().getEntity());
+            if (famous != null && !com.noirm.ally.Crew.sameSide(famous, dead)) {
+                Heat.ninjaKilled(famous, com.noirm.bounty.NinjaClass.of(dead)); // fame and fear: any ninja, not only hunters
+            }
+        }
         if (dead instanceof ServerPlayer player) {
             Hunt hunt = HUNTS.get(player.getUUID());
             if (hunt != null) {
@@ -719,7 +725,21 @@ public final class HunterSquads {
     }
 
     /** Who gets the credit: a player who struck it, else the hunted player when a crew mate, hound or clone did. */
-    static Player killer(Entity source, ServerPlayer hunted) {
+    /** Who gets the name for a kill by {@code source}: a player, or the leader of the crew mate or hound that did it. */
+    static Player credit(ServerLevel level, Entity source) {
+        if (source instanceof Player p) {
+            return p;
+        }
+        if (source instanceof SparringNinja ninja && ninja.leaderId() != null) {
+            return level.getPlayerByUUID(ninja.leaderId());
+        }
+        if (source instanceof com.noirm.hound.NinjaHound hound && hound.getOwner() instanceof Player owner) {
+            return owner;
+        }
+        return null;
+    }
+
+        static Player killer(Entity source, ServerPlayer hunted) {
         if (source instanceof Player p) {
             return p;
         }

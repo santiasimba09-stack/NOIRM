@@ -54,7 +54,9 @@ import java.util.UUID;
  *   <li><b>bled out:</b> nobody came in time: a normal death.</li>
  * </ul>
  * Back up, they're <b>wounded</b> for a few minutes (weaker and slower); downed again while wounded is death.
- * Server side, in memory (logging out while downed is a death). No packets: the action bar and effects say it.
+ * Server side, in memory (logging out while downed is a death). Downed players lie prone (Forge's forced
+ * swimming pose: the crawling hitbox), told to every client by {@link DownedPackets.Sync}; rescuers may carry
+ * them off to safety first ({@link Carry}, docs/WAVE_DOWNED_POLISH.md).
  */
 @Mod.EventBusSubscriber(modid = Noirm.MOD_ID)
 public final class Downed {
@@ -78,6 +80,8 @@ public final class Downed {
         public UUID executor;
         public int revive;
         public int self;
+        /** Ticks bled so far (the clock stands still while carried). */
+        public int bled;
         boolean warned;
 
         State(long since) {
@@ -139,11 +143,25 @@ public final class Downed {
         DOWNED.put(player.getUUID(), new State(player.level().getGameTime()));
         player.level().playSound(null, player.blockPosition(), SoundEvents.PLAYER_HURT, SoundSource.PLAYERS, 1f, 0.6f);
         player.sendSystemMessage(Component.translatable("downed.noirm.down").withStyle(ChatFormatting.RED));
+        setProne(player, true);
         crawl(player);
     }
 
+    /** Lying prone (the crawling hitbox) or back on their feet; every client that sees them is told. */
+    static void setProne(ServerPlayer player, boolean prone) {
+        player.setForcedPose(prone ? net.minecraft.world.entity.Pose.SWIMMING : null);
+        player.setPose(prone ? net.minecraft.world.entity.Pose.SWIMMING : net.minecraft.world.entity.Pose.STANDING);
+        com.noirm.network.NoirmNetwork.sendToTrackingAndSelf(player, new DownedPackets.Sync(player.getId(), prone));
+    }
+
+    /** Whether {@code player} lies downed, on either side (the forced pose is set on the server and the clients). */
+    public static boolean looksDowned(Player player) {
+        return player.getForcedPose() == net.minecraft.world.entity.Pose.SWIMMING;
+    }
+
     private static void crawl(ServerPlayer player) {
-        player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 30, 3, false, false));
+        // (Crawling is already slow: the prone pose moves at sneak speed; a little more on top.)
+        player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 30, 0, false, false));
         player.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 30, 4, false, false));
         player.addEffect(new MobEffectInstance(MobEffects.DIG_SLOWDOWN, 30, 3, false, false));
         player.addEffect(new MobEffectInstance(MobEffects.JUMP, 30, 128, false, false)); // (a huge amplifier wraps round: no jumping)
@@ -185,13 +203,18 @@ public final class Downed {
     public static void tick(ServerPlayer player, State state, int ticks) {
         if (!player.isAlive()) {
             DOWNED.remove(player.getUUID());
+            setProne(player, false);
             return;
         }
         ServerLevel level = player.serverLevel();
         long now = level.getGameTime();
         crawl(player);
+        if (Carry.isCarried(player)) {
+            return; // on someone's shoulders: the clock stops, Carry takes them to safety
+        }
+        state.bled += ticks;
         int bleed = NoirmConfig.DOWNED_BLEED_SECONDS.get() * 20;
-        long left = bleed - (now - state.since);
+        long left = bleed - state.bled;
         if (left <= 0) {
             die(player, null, "downed.noirm.bled_out");
             return;
@@ -216,8 +239,13 @@ public final class Downed {
         } else {
             state.execute = 0;
             state.executor = null;
-            // A friend beside you gets you up.
+            // A friend beside you gets you up (or, with enemies near, carries you off first).
             LivingEntity helper = helper(player);
+            if (helper != null && !(helper instanceof Player) && Carry.canCarry(helper)
+                    && !Carry.threats(player, helper, Carry.SAFE_RADIUS).isEmpty() && Carry.pickUp(helper, player)) {
+                state.revive = 0;
+                return;
+            }
             state.revive = helper != null ? state.revive + ticks : 0;
             if (helper != null && state.revive >= NoirmConfig.DOWNED_REVIVE_TICKS.get()) {
                 revive(player, Component.translatable("downed.noirm.saved", helper.getDisplayName()));
@@ -349,6 +377,11 @@ public final class Downed {
         if (DOWNED.remove(player.getUUID()) == null) {
             return;
         }
+        Carry.Carrying carried = Carry.ofBody(player);
+        if (carried != null) {
+            Carry.drop(carried, player.serverLevel(), false);
+        }
+        setProne(player, false);
         player.setHealth(Math.max(MIN_REVIVE_HEALTH, player.getMaxHealth() * REVIVE_HEALTH));
         int wounded = NoirmConfig.DOWNED_WOUNDED_MINUTES.get() * 1200;
         player.removeEffect(MobEffects.JUMP);
@@ -376,6 +409,15 @@ public final class Downed {
         }
         ALLOW.remove(player.getUUID());
         DOWNED.remove(player.getUUID());
+        setProne(player, false);
+    }
+
+    /** Someone starts seeing a downed player: they're told it lies prone. */
+    @SubscribeEvent
+    public static void onStartTracking(PlayerEvent.StartTracking event) {
+        if (event.getTarget() instanceof ServerPlayer target && isDowned(target) && event.getEntity() instanceof ServerPlayer viewer) {
+            com.noirm.network.NoirmNetwork.sendToPlayer(viewer, new DownedPackets.Sync(target.getId(), true));
+        }
     }
 
     @SubscribeEvent
@@ -400,6 +442,51 @@ public final class Downed {
      */
     public static boolean executes(SparringNinja ninja, DamageSource source) {
         return ninja.isYielded() && source.getEntity() instanceof Player p && p.getUUID().equals(ninja.yieldedTo());
+    }
+
+    /** A downed ninja crawls away from the one who beat it, slowly. */
+    public static final double CRAWL_SPEED = 0.35;
+    /** It crawls while its victor is this close, to a spot this far off. */
+    public static final double CRAWL_FROM = 6;
+
+    /**
+     * Every tick of a yielded (downed) {@code ninja}: it crawls slowly away from its victor, and calls its nearest
+     * group mate, who picks it up and carries it off ({@link Carry}).
+     */
+    public static void tickYielded(SparringNinja ninja) {
+        if (!(ninja.level() instanceof ServerLevel level) || Carry.isCarried(ninja)) {
+            return;
+        }
+        if (ninja.tickCount % 10 != 0) {
+            return;
+        }
+        Player victor = ninja.yieldedTo() == null ? null : level.getPlayerByUUID(ninja.yieldedTo());
+        if (victor != null && victor.distanceToSqr(ninja) < CRAWL_FROM * CRAWL_FROM) {
+            net.minecraft.world.phys.Vec3 away = net.minecraft.world.entity.ai.util.LandRandomPos.getPosAway(ninja, 5, 2, victor.position());
+            if (away != null) {
+                ninja.getNavigation().moveTo(away.x, away.y, away.z, CRAWL_SPEED);
+            }
+        } else {
+            ninja.getNavigation().stop();
+        }
+        SparringNinja mate = null;
+        double best = CALL_RANGE * CALL_RANGE;
+        for (SparringNinja other : com.noirm.world.wild.WildNinjas.groupOf(ninja)) {
+            double d = other.distanceToSqr(ninja);
+            if (other != ninja && d < best && Carry.canCarry(other)) {
+                best = d;
+                mate = other;
+            }
+        }
+        if (mate == null) {
+            return;
+        }
+        if (best <= HELP_REACH * HELP_REACH) {
+            Carry.pickUp(mate, ninja);
+        } else {
+            mate.setTarget(null);
+            mate.getNavigation().moveTo(ninja, 1.2);
+        }
     }
 
     /** Spares a yielded {@code ninja}: it leaves in a puff of smoke. */

@@ -102,11 +102,14 @@ public final class NoirmConfig {
     public static final Value<Integer> HUNT_MAX_SQUAD = value("hunts.maxSquad", 6);
     public static final Value<Integer> HUNT_SHADOW_SECONDS = value("hunts.shadowSeconds", 120);
     public static final Value<Integer> HUNT_GATHER_SECONDS = value("hunts.gatherSeconds", 180);
+    public static final Value<Double> HUNT_FAME_PER_KILL = value("hunts.famePerKill", 1.0);
+    public static final Value<Integer> HUNT_FAME_FADE_MINUTES = value("hunts.fameFadeMinutes", 5);
+    public static final Value<Double> HUNT_FAME_MAX = value("hunts.fameMax", 30.0);
     // ---------------------------------------------------------------- world events (docs/WAVE_WORLD.md)
     public static final Value<Boolean> EVENTS_ENABLED = value("events.enabled", true);
     public static final Value<Integer> WAR_EVERY_MINUTES = value("events.warEveryMinutes", 150);
     public static final Value<Integer> WAR_DAYS = value("events.warDays", 3);
-    public static final Value<Double> WAR_XP = value("events.warXpMultiplier", 2.0);
+    public static final Value<Double> WAR_XP = value("events.warXpMultiplier", 5.0);
     public static final Value<Integer> WAR_MAX_NINJAS = value("events.warMaxNinjas", 16);
     public static final Value<Integer> SMALL_EVENT_MINUTES = value("events.smallEveryMinutes", 40);
     // ---------------------------------------------------------------- the downed system (docs/WAVE_WORLD.md)
@@ -115,6 +118,8 @@ public final class NoirmConfig {
     public static final Value<Integer> DOWNED_EXECUTE_TICKS = value("downed.executeTicks", 40);
     public static final Value<Integer> DOWNED_REVIVE_TICKS = value("downed.reviveTicks", 60);
     public static final Value<Integer> DOWNED_WOUNDED_MINUTES = value("downed.woundedMinutes", 3);
+    public static final Value<Integer> DOWNED_CARRY_MAX_SECONDS = value("downed.carryMaxSeconds", 30);
+    public static final Value<Double> DOWNED_CARRY_DROP_DAMAGE = value("downed.carryDropDamage", 6.0);
     // ---------------------------------------------------------------- legends
     public static final Value<Integer> LEGEND_COUNT = value("legends.perWorld", 4);
     public static final Value<Integer> LEGEND_SAFE_RADIUS = value("legends.safeRadius", 1000);
@@ -171,13 +176,16 @@ public final class NoirmConfig {
         HUNT_MAX_SQUAD.spec = b.comment("At most this many hunters in an ambush.").defineInRange("maxSquad", 6, 1, 12);
         HUNT_SHADOW_SECONDS.spec = b.comment("How long the scout shadows you before it starts studying your fights.").defineInRange("shadowSeconds", 120, 10, 3600);
         HUNT_GATHER_SECONDS.spec = b.comment("How long the scout studies you, at most, before it reports.").defineInRange("gatherSeconds", 180, 10, 3600);
+        HUNT_FAME_PER_KILL.spec = b.comment("Fame and fear: heat per ninja you kill, times (1 + its class: D 1, C 2, B 3, A 4, S 5). 0 = off.").defineInRange("famePerKill", 1.0, 0.0, 20.0);
+        HUNT_FAME_FADE_MINUTES.spec = b.comment("Fame fades by 1 heat per this many minutes of play.").defineInRange("fameFadeMinutes", 5, 1, 1000);
+        HUNT_FAME_MAX.spec = b.comment("Fame adds at most this much heat.").defineInRange("fameMax", 30.0, 0.0, 100.0);
         b.pop();
 
         b.comment("World events: the Ninja War and the smaller events between wars (docs/WAVE_WORLD.md).").push("events");
         EVENTS_ENABLED.spec = b.comment("Whether world events start by themselves (the /noirm event commands still work).").define("enabled", true);
         WAR_EVERY_MINUTES.spec = b.comment("Minutes of play between two wars.").defineInRange("warEveryMinutes", 150, 10, 100000);
         WAR_DAYS.spec = b.comment("How many in-game days a war lasts (a day is 20 minutes).").defineInRange("warDays", 3, 1, 30);
-        WAR_XP.spec = b.comment("Combat XP multiplier during a war (all event multipliers together never go above 5).").defineInRange("warXpMultiplier", 2.0, 1.0, 5.0);
+        WAR_XP.spec = b.comment("Combat XP multiplier during a war (people born in war are either very strong or die young). Your own bonuses (training weights, a stronger opponent) still multiply on top; the event part never goes above 10.").defineInRange("warXpMultiplier", 5.0, 1.0, 10.0);
         WAR_MAX_NINJAS.spec = b.comment("At most this many war ninjas at the front at once.").defineInRange("warMaxNinjas", 16, 2, 64);
         SMALL_EVENT_MINUTES.spec = b.comment("Minutes of play between two small events (skirmish, rogue uprising, beast rampage).").defineInRange("smallEveryMinutes", 40, 5, 100000);
         b.pop();
@@ -188,6 +196,8 @@ public final class NoirmConfig {
         DOWNED_EXECUTE_TICKS.spec = b.comment("Ticks an enemy needs, standing over you unhurt, to finish you (20 = 1 s).").defineInRange("executeTicks", 40, 5, 400);
         DOWNED_REVIVE_TICKS.spec = b.comment("Ticks a friend (or you, sneaking, with a way to self-revive) needs to get you up.").defineInRange("reviveTicks", 60, 5, 600);
         DOWNED_WOUNDED_MINUTES.spec = b.comment("Minutes you stay wounded after getting up (weaker, slower; downed again while wounded = death).").defineInRange("woundedMinutes", 3, 0, 60);
+        DOWNED_CARRY_MAX_SECONDS.spec = b.comment("A rescuer carrying a downed body puts it down and revives it after this long, even if enemies are still near.").defineInRange("carryMaxSeconds", 30, 3, 600);
+        DOWNED_CARRY_DROP_DAMAGE.spec = b.comment("One hit at least this strong on a carrier makes them drop the body (6 = three hearts).").defineInRange("carryDropDamage", 6.0, 0.5, 1000.0);
         b.pop();
 
         b.comment("Legendary ninjas from the bingo book.").push("legends");
