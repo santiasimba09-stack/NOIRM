@@ -1569,6 +1569,104 @@
     ]
    ]
   },
+  "copy_ninja": {
+   "skin": [
+    [
+     "#ecc9ac",
+     1
+    ]
+   ],
+   "hair_style": [
+    [
+     "spiky",
+     1
+    ]
+   ],
+   "hair_color": [
+    [
+     "#d9dce2",
+     1
+    ]
+   ],
+   "eyes": [
+    [
+     "narrow",
+     1
+    ]
+   ],
+   "eye_color": [
+    [
+     "#2e3036",
+     1
+    ]
+   ],
+   "brows": [
+    [
+     "thin",
+     1
+    ]
+   ],
+   "shirt": [
+    [
+     "longsleeve",
+     1
+    ]
+   ],
+   "shirt_color": [
+    [
+     "#1c2438",
+     1
+    ]
+   ],
+   "pants": [
+    [
+     "long",
+     1
+    ]
+   ],
+   "pants_color": [
+    [
+     "#1c2438",
+     1
+    ]
+   ],
+   "wraps": [
+    [
+     1,
+     1
+    ]
+   ],
+   "mark": [
+    [
+     "none",
+     1
+    ]
+   ],
+   "accessory": [
+    [
+     "copy_face",
+     1
+    ]
+   ],
+   "accessory_color": [
+    [
+     "#1f2638",
+     3
+    ],
+    [
+     "#22252b",
+     3
+    ],
+    [
+     "#3a3f48",
+     2
+    ],
+    [
+     "#2c2330",
+     1
+    ]
+   ]
+  },
   "sage_hermit": {
    "skin": [
     [
