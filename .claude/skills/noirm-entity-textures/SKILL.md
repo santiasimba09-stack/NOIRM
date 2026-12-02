@@ -53,14 +53,20 @@ Paint every face from a shared set of rules, so the whole creature looks like on
 - **Cel shading, mostly 3 tones** (shadow / base / light) with **hard edges**, plus occasional highlights.
   Light comes from above and front-left. Each face gets the tone its direction earns: top faces light, sides base,
   undersides and the faces under overhangs shadow. Soft gradients only inside glow areas.
-- **Big contrast outlines, the signature:**
-  - a 2–3 texel ink line along every face edge that is a **silhouette edge** of its part (the outer rim of
-    limbs, tail segments, ears, jaw line);
-  - a thicker ink line (3–4 texels) where a part meets the body (under the head, armpits, the tail root), to
-    fake the contact shadow;
-  - interior ink lines for anatomy and markings (eye rims, mouth line, muscle separation, scale or plate edges),
-    drawn with a pressure taper: thick in the middle, thin at the ends, like a brush.
-  - Lines break here and there (1–2 texel gaps) on the lit side. That keeps it inked, not vector-clean.
+- **Big contrast outlines, on the features that matter (owner, 2026-11-30):** "I like the contrast in anime because
+  the forms vary a lot. Don't outline every cube; outline the features that matter (the eyes, fur, etc.), but not so
+  much that the model looks rough." So:
+  - **Never** ink every cube or face edge. A box ringed in black reads as a voxel grid, not a drawing.
+  - **Paint ink only on features:** eye rims and patches, the mouth line and teeth, the nose, ear rims, claws, the
+    edges of markings, **fur tufts** (a zig-zag of pointed clumps with a tapered line, shadow under it) where fur
+    hangs (cheeks, chest ruff, elbows, haunches, belly), and the few edges that are real forms (under the chin, the
+    jaw line, the brow over the eyes, the tail root, the overlapping edge of a plate or scale). In the template these
+    are per-cube `ink=[(axis, 'min'|'max', texels)]`, `fringe=True` and `outline=True` (small parts only).
+  - Every line is a brush: tapered (thin ends, full middle) with a short break or two.
+  - **The silhouette and overlapping forms** (an arm in front of the body, the head over the chest) are inked by the
+    renderer, not the texture: `BakedBbModel.renderOutline` (an inverted-hull pass, thin, scaled with distance). It
+    follows the shape, so it varies with the forms exactly as anime outlines do.
+  - Keep it clean: soft grain, no cross-hatching over whole faces. Roughness lives in a few strokes, not everywhere.
 - **Markings as 3D functions:** give every texel its rest-pose model point (bilinear over the face corners from
   `bbmodel.corners`) and paint markings from functions of that point (bands by `z` along a tail, rings around a
   belly centre, eye rings by distance to the eye). They then line up across faces and between cubes for free.

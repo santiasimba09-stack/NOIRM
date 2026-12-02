@@ -27,6 +27,12 @@ public final class ShukakuRenderer extends EntityRenderer<TailedBeast> {
     public static final ResourceLocation MODEL = Noirm.id("shukaku");
     public static final ResourceLocation TEXTURE = Noirm.id("textures/entity/beast/shukaku.png");
     public static final ResourceLocation GLOW = Noirm.id("textures/entity/beast/shukaku_glow.png");
+    /**
+     * The ink outline around the silhouette and overlapping forms (model pixels; 0 = off). Thin on purpose: the owner
+     * wants the anime contrast on the forms that matter without the model looking rough.
+     */
+    static final float OUTLINE_PX = 0.35f;
+    private static final java.util.Set<String> NO_OUTLINE = java.util.Set.of("eye_l", "eye_r", "lid_l", "lid_r", "brow");
     /** Tail springs (docs/TUNING.md): stiffer = snappier tail, more damping = less wobble. */
     static final float TAIL_STIFFNESS = 45f, TAIL_DAMPING = 8f;
     private static final float EYE_H = 3.4f;
@@ -91,6 +97,11 @@ public final class ShukakuRenderer extends EntityRenderer<TailedBeast> {
 
         int overlay = LivingEntityRenderer.getOverlayCoords(beast, 0f);
         model.render(stack, buffers.getBuffer(RenderType.entityCutoutNoCull(TEXTURE)), light, overlay, 1f, 1f, 1f, 1f);
+        if (OUTLINE_PX > 0f && lod < 2) {
+            // culling on (entityCutout), so the reversed shell only shows past the edges of the forms
+            model.renderOutline(stack, buffers.getBuffer(RenderType.entityCutout(TEXTURE)), light, OUTLINE_PX * (lod == 0 ? 1f : 1.6f),
+                    0.07f, 0.06f, 0.09f, NO_OUTLINE);
+        }
         float glow = m.glow * (lod < 2 ? 0.85f + 0.15f * Mth.sin(t * (beast.mood() == Mood.ANGRY || beast.mood() == Mood.MANIC ? 9f : 2.5f)) : 1f);
         if (glow > 0.02f) {
             model.render(stack, buffers.getBuffer(RenderType.eyes(GLOW)), 0xF000F0, overlay, glow, glow, glow, 1f);

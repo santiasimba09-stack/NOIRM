@@ -128,6 +128,21 @@ public final class BakedBbModel {
         }
     }
 
+    /**
+     * Draws an ink outline around the model's silhouette and wherever one form overlaps another (an arm in front of the
+     * body, the head over the chest), never along flat cube seams: the "inverted hull" toon trick. Every face is pushed
+     * out along its normal by {@code thicknessPx} model pixels and drawn with its winding reversed, so back-face culling
+     * keeps only the shell's far side, which peeks out past the edges of the forms in front of it. Use a culling render
+     * type with the model's own texture (cut-out alpha keeps eye panels and thin cards neat) and a near-black colour.
+     * Parts named in {@code skip} (and their children) get no shell: eyes, eyelids, anything that should stay crisp.
+     */
+    public void renderOutline(PoseStack pose, VertexConsumer out, int light, float thicknessPx, float r, float g, float b,
+                              java.util.Set<String> skip) {
+        for (Part p : roots) {
+            p.renderOutline(pose, out, light, thicknessPx / 16f, r, g, b, skip);
+        }
+    }
+
     private static Part bake(BbModel.Bone bone, float[] parentOrigin, BbModel model, Map<String, Part> byName) {
         float[] o = bone.origin;
         Part part = new Part(bone.name, o[0] - parentOrigin[0], o[1] - parentOrigin[1], o[2] - parentOrigin[2],
@@ -233,6 +248,37 @@ public final class BakedBbModel {
             }
             for (Part c : children) {
                 c.render(pose, out, light, overlay, r, g, b, a, sideShade);
+            }
+            pose.popPose();
+        }
+
+        void renderOutline(PoseStack pose, VertexConsumer out, int light, float t, float r, float g, float b, java.util.Set<String> skip) {
+            if (!visible || skip.contains(name)) {
+                return;
+            }
+            pose.pushPose();
+            pose.translate(x / 16f, y / 16f, z / 16f);
+            if (xRot != 0f || yRot != 0f || zRot != 0f) {
+                pose.mulPose(ROT.rotationZYX(zRot, yRot, xRot));
+            }
+            if (scaleX != 1f || scaleY != 1f || scaleZ != 1f) {
+                pose.scale(scaleX, scaleY, scaleZ);
+            }
+            PoseStack.Pose last = pose.last();
+            Matrix4f m = last.pose();
+            Matrix3f nm = last.normal();
+            for (BakedQuad q : quads) {
+                nm.transform(NRM.set(-q.nx, -q.ny, -q.nz));
+                float[] d = q.data;
+                for (int n = 3; n >= 0; n--) { // reversed winding: only the shell's far side survives culling
+                    int i = n * 5;
+                    m.transform(POS.set(d[i] + q.nx * t, d[i + 1] + q.ny * t, d[i + 2] + q.nz * t, 1f));
+                    out.vertex(POS.x(), POS.y(), POS.z(), r, g, b, 1f, d[i + 3], d[i + 4],
+                            net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY, light, NRM.x(), NRM.y(), NRM.z());
+                }
+            }
+            for (Part c : children) {
+                c.renderOutline(pose, out, light, t, r, g, b, skip);
             }
             pose.popPose();
         }
