@@ -2,6 +2,7 @@ package com.noirm.gametest;
 
 import com.noirm.Noirm;
 import com.noirm.config.NoirmConfig;
+import com.noirm.downed.Carry;
 import com.noirm.downed.Downed;
 import com.noirm.entity.SparringNinja;
 import com.noirm.registry.NoirmEntities;
@@ -121,6 +122,114 @@ public final class DownedGameTests {
         } finally {
             executed.discard();
             spared.discard();
+            done(helper, player);
+        }
+        helper.succeed();
+    }
+
+    // ------------------------------------------------------------ the polish wave (docs/WAVE_DOWNED_POLISH.md)
+
+    @GameTest(template = "empty", batch = "noirm_downed_prone", timeoutTicks = 100)
+    public static void aDownedBodyLiesProneWithACrawlingHitbox(GameTestHelper helper) {
+        ServerPlayer player = player(helper);
+        SparringNinja beaten = ninja(helper);
+        try {
+            Downed.goDown(player);
+            helper.assertTrue(Downed.looksDowned(player) && player.getPose() == net.minecraft.world.entity.Pose.SWIMMING,
+                    "downed: forced prone pose");
+            helper.assertTrue(player.getBbHeight() < 1f, "the crawling hitbox (" + player.getBbHeight() + ")");
+            Downed.revive(player, net.minecraft.network.chat.Component.empty());
+            helper.assertTrue(!Downed.looksDowned(player) && player.getPose() == net.minecraft.world.entity.Pose.STANDING
+                    && player.getBbHeight() > 1.5f, "back up: standing, full height");
+            beaten.setYielded(player.getUUID(), helper.getLevel().getGameTime() + 1000);
+            helper.assertTrue(beaten.getPose() == net.minecraft.world.entity.Pose.SWIMMING && beaten.getBbHeight() < 1f,
+                    "a beaten ninja lies prone too (" + beaten.getBbHeight() + ")");
+        } finally {
+            beaten.discard();
+            done(helper, player);
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "noirm_downed_carry", timeoutTicks = 100)
+    public static void aRescuerCarriesYouToSafetyThenRevives(GameTestHelper helper) {
+        ServerPlayer player = player(helper);
+        SparringNinja friend = ninja(helper);
+        SparringNinja enemy = helper.spawnWithNoFreeWill(NoirmEntities.SPARRING_NINJA.get(), new BlockPos(1, 1, 1).offset(0, 0, 0));
+        try {
+            friend.makeResident(helper.absolutePos(new BlockPos(1, 1, 1)), 5);
+            enemy.moveTo(player.getX() + 6, player.getY(), player.getZ()); // near, but too far to finish you
+            enemy.setTarget(player);
+            double walk = friend.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED);
+            Downed.goDown(player);
+            Downed.tick(player, Downed.state(player), 5);
+            helper.assertTrue(Carry.isCarried(player) && player.getVehicle() == friend && Carry.isCarrying(friend),
+                    "an enemy near: the friend picks you up");
+            helper.assertTrue(friend.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED) < walk * 0.8,
+                    "the carrier walks slower");
+            boolean blocked = net.minecraftforge.common.MinecraftForge.EVENT_BUS.post(
+                    new net.minecraftforge.event.entity.living.LivingAttackEvent(enemy, helper.getLevel().damageSources().mobAttack(friend), 4f));
+            helper.assertTrue(blocked, "the carrier can't attack");
+            NoirmConfig.DOWNED_BLEED_SECONDS.override(0);
+            Downed.tick(player, Downed.state(player), 5);
+            helper.assertTrue(player.isAlive() && Downed.isDowned(player), "carried: the bleed-out clock stands still");
+            Carry.Carrying c = Carry.ofBody(player);
+            Carry.tick(helper.getLevel(), c, 5);
+            helper.assertTrue(Carry.isCarried(player) && c.safe == 0, "enemies near: still carried, not safe yet");
+            enemy.discard(); // got away
+            Carry.tick(helper.getLevel(), c, NoirmConfig.DOWNED_REVIVE_TICKS.get());
+            helper.assertTrue(!Carry.isCarried(player) && !player.isPassenger() && !Downed.isDowned(player) && player.isAlive(),
+                    "safe: put down and revived");
+            helper.assertTrue(Downed.isWounded(player) && !Downed.looksDowned(player), "up, wounded, standing");
+            helper.assertTrue(Math.abs(friend.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED) - walk) < 1.0e-6,
+                    "the carrier walks normally again");
+        } finally {
+            enemy.discard();
+            friend.discard();
+            done(helper, player);
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "noirm_downed_drop", timeoutTicks = 100)
+    public static void aHardHitMakesTheCarrierDropYou(GameTestHelper helper) {
+        ServerPlayer player = player(helper);
+        SparringNinja friend = ninja(helper);
+        try {
+            friend.makeResident(helper.absolutePos(new BlockPos(1, 1, 1)), 5);
+            Downed.goDown(player);
+            helper.assertTrue(Carry.pickUp(friend, player), "picked up");
+            var source = helper.getLevel().damageSources().generic();
+            net.minecraftforge.common.MinecraftForge.EVENT_BUS.post(new net.minecraftforge.event.entity.living.LivingHurtEvent(friend, source, 1f));
+            helper.assertTrue(Carry.isCarried(player), "a light hit: still carried");
+            float hard = (float) NoirmConfig.f(NoirmConfig.DOWNED_CARRY_DROP_DAMAGE);
+            net.minecraftforge.common.MinecraftForge.EVENT_BUS.post(new net.minecraftforge.event.entity.living.LivingHurtEvent(friend, source, hard));
+            helper.assertTrue(!Carry.isCarried(player) && !player.isPassenger() && Downed.isDowned(player), "a hard hit: dropped, still down");
+            helper.assertTrue(!Carry.canCarry(friend), "and the carrier can't pick you up again at once");
+        } finally {
+            friend.discard();
+            done(helper, player);
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "noirm_downed_npc_carry", timeoutTicks = 100)
+    public static void aDownedNinjaIsCarriedOffByAnAlly(GameTestHelper helper) {
+        ServerPlayer player = player(helper);
+        SparringNinja beaten = ninja(helper);
+        SparringNinja mate = ninja(helper);
+        try {
+            beaten.setYielded(player.getUUID(), helper.getLevel().getGameTime() + 1000);
+            helper.assertTrue(Carry.pickUp(mate, beaten) && beaten.getVehicle() == mate, "its ally picks it up");
+            Carry.Carrying c = Carry.ofBody(beaten);
+            helper.assertTrue(Carry.isThreat(beaten, mate, player), "the victor is a threat to it");
+            helper.assertTrue(!Carry.canCarry(beaten) && Carry.isCarrying(mate), "the carried can't carry; the carrier is busy");
+            Carry.tick(helper.getLevel(), c, NoirmConfig.DOWNED_REVIVE_TICKS.get());
+            helper.assertTrue(!Carry.isCarried(beaten) && !beaten.isPassenger() && !beaten.isYielded()
+                    && beaten.getPose() == net.minecraft.world.entity.Pose.STANDING, "safe: it gets back up");
+        } finally {
+            beaten.discard();
+            mate.discard();
             done(helper, player);
         }
         helper.succeed();

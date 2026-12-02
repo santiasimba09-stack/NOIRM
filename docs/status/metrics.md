@@ -92,3 +92,13 @@ Quick runner: one system's tests in 2–3 min instead of about 4 min × 2 for th
   skills).
 - Cheaper next time: the new `start-wave`, `add-encounter`, `add-player-data` and `wrap-up` skills cover what this wave
   had to look up by hand.
+
+### The downed polish (2026-12-02, branch `claude/wave-downed-polish`, NOIRM v0.8)
+| Who | Tokens | Tool calls | Time | Notes |
+|---|---|---|---|---|
+| One session, no helpers | not shown by the harness | ~75 | ~1.5 h | crawl pose, carrying, war ×5, fame heat |
+
+- Test runs: the quick runner once (36/36 on the first try), the full suite twice at the end (656/656 both).
+- Client smoke: once. The carried, carrying and prone poses rendered with no errors; three self-check screenshots, none committed.
+- Rework: `Carry` first looked bodies up by UUID, which fails for test players that aren't in the world, so it now holds the entities directly. The smoke setup's `/damage` was blocked by spawn protection, so it was re-sent through chat.
+- Helped: the posture layer fit cleanly into `HumanoidAnimator` (blend weights, as guard and stagger do), Forge's `setForcedPose` gave the crawl hitbox for free, and vanilla riding did the carrying sync.

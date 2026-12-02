@@ -4017,5 +4017,12 @@
   "downed.noirm.self.pill": "The pill kicks in and you get up. You're wounded for a while.",
   "downed.noirm.bar": "DOWNED · %s s · a friend can get you up",
   "downed.noirm.bar_self": "DOWNED · %s s · hold sneak to get up, or wait for a friend",
-  "downed.noirm.spared": "You spare %s. They flee."
+  "downed.noirm.spared": "You spare %s. They flee.",
+  "hunt.noirm.heat.fame": "fame and fear +%s",
+  "downed.noirm.carried": "%s picks you up and carries you off",
+  "downed.noirm.carrying": "You carry %s (slower, no attacks; sneak 1 s to put them down)",
+  "downed.noirm.carried_safe": "%s carried you to safety: you get up",
+  "downed.noirm.bar_carried": "Carried by %s, away from the enemies…",
+  "downed.noirm.bar_carried_safe": "Carried by %s: safe, getting you up…",
+  "downed.noirm.dropped": "Your carrier was hit: you're dropped!"
 }

@@ -183,11 +183,14 @@ public class SparringNinja extends PathfinderMob implements CombatStats, CombatL
         if (!level().isClientSide()) {
             settleJutsuSet(); // personal jutsu set (see the section at the end)
             tickCrew();
-            if (!isYielded()) {
+            boolean carrying = com.noirm.downed.Carry.isCarrying(this);
+            if (!isYielded() && !carrying) {
                 Threat.tick(this); // turn on whoever is hurting them most
             }
             tickChakra();
-            com.noirm.world.wild.WildNinjas.tick(this); // wild groups: fight together, leave the wild for a crew
+            if (!carrying) {
+                com.noirm.world.wild.WildNinjas.tick(this); // wild groups: fight together, leave the wild for a crew
+            }
             com.noirm.ally.AllyFood.tickSelfFeed(this);
             com.noirm.pills.NpcPills.tick(this); // a blood or soldier pill in a fight, sparingly
             syncAnimationState();
@@ -310,7 +313,35 @@ public class SparringNinja extends PathfinderMob implements CombatStats, CombatL
     public void setYielded(java.util.UUID to, long until) {
         yieldedTo = to;
         yieldedUntil = until;
-        setPose(net.minecraft.world.entity.Pose.CROUCHING); // down on one knee
+        setPose(net.minecraft.world.entity.Pose.SWIMMING); // down: prone, crawling (docs/WAVE_DOWNED_POLISH.md)
+    }
+
+    /** Carried to safety by a group mate (downed.Carry): back on their feet, wounded, with their group. */
+    public void recoverFromYield() {
+        yieldedTo = null;
+        yieldedUntil = 0L;
+        setPose(net.minecraft.world.entity.Pose.STANDING);
+        setHealth(Math.max(getHealth(), getMaxHealth() * com.noirm.downed.Downed.REVIVE_HEALTH));
+    }
+
+    /** Down (yielded): the crawling hitbox, like a player's. */
+    @Override
+    public net.minecraft.world.entity.EntityDimensions getDimensions(net.minecraft.world.entity.Pose pose) {
+        net.minecraft.world.entity.EntityDimensions d = super.getDimensions(pose);
+        return pose == net.minecraft.world.entity.Pose.SWIMMING ? net.minecraft.world.entity.EntityDimensions.scalable(d.width, Math.min(d.height, 0.6f)) : d;
+    }
+
+    /** Carried (downed.Carry): sits as low on the carrier as a carried player does. */
+    @Override
+    public double getMyRidingOffset() {
+        return getPose() == net.minecraft.world.entity.Pose.SWIMMING ? -0.35 : super.getMyRidingOffset();
+    }
+
+    /** A body on their shoulders never steers them. */
+    @Override
+    @javax.annotation.Nullable
+    public LivingEntity getControllingPassenger() {
+        return null;
     }
 
     public void joinCrew(java.util.UUID player) {
@@ -486,8 +517,11 @@ public class SparringNinja extends PathfinderMob implements CombatStats, CombatL
         }
         if (isYielded()) {
             setTarget(null);
-            getNavigation().stop();
+            com.noirm.downed.Downed.tickYielded(this); // crawl off; a group mate may carry them away
             return;
+        }
+        if (com.noirm.downed.Carry.isCarrying(this)) {
+            return; // carrying a body to safety (downed.Carry steers)
         }
         var player = leaderPlayer();
         if (player == null || !player.isAlive()) {
