@@ -102,3 +102,16 @@ Quick runner: one system's tests in 2–3 min instead of about 4 min × 2 for th
 - Client smoke: once. The carried, carrying and prone poses rendered with no errors; three self-check screenshots, none committed.
 - Rework: `Carry` first looked bodies up by UUID, which fails for test players that aren't in the world, so it now holds the entities directly. The smoke setup's `/damage` was blocked by spawn protection, so it was re-sent through chat.
 - Helped: the posture layer fit cleanly into `HumanoidAnimator` (blend weights, as guard and stagger do), Forge's `setForcedPose` gave the crawl hitbox for free, and vanilla riding did the carrying sync.
+
+### The canon masters, part 1 (2026-12-02, branch `claude/wave-masters-1`, NOIRM v0.9)
+| Who | Tokens | Tool calls | Time | Notes |
+|---|---|---|---|---|
+| Coordinator | not shown by the harness | ~110 | ~4 h (plus a usage-limit pause) | framework, Kakashi, tests, docs |
+| Art helper (cheaper model) | not shown | not shown | stopped at the usage limit | outfit, sabre, icons, Kakashi's look; committed everything before stopping, only its test run was left |
+
+- Test runs: the quick runner twice (77 tests, then 133), the full suite twice at the end.
+- Client smoke: once (Kakashi spawns, named, rendered in his outfit with no errors). No screenshots.
+- Rework: four existing tests assumed every blade and gear piece is craftable and carried by wanderers; master gifts
+  are now marked (`isMasterGift`) and skipped. A grudge check ran after the arc check (fixed: grudge first).
+- Helped: the existing spar code (the no-death floor) carried the bell test; the hound tech made the ninken pack a
+  small class; the training ground already had a memorial stone and the bell-test posts.
