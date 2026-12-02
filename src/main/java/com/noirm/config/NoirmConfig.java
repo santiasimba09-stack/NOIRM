@@ -127,6 +127,8 @@ public final class NoirmConfig {
     // ---------------------------------------------------------------- world
     public static final Value<Boolean> TERRAIN_DESTRUCTION = value("world.terrainDestruction", true);
     public static final Value<Double> TERRAIN_REGEN_SCALE = value("world.terrainRegenScale", 1.0);
+    public static final Value<Boolean> NOIRM_WORLD_DEFAULT = value("world.noirmWorldDefault", true);
+    public static final Value<Integer> ROAD_TRAVELLERS = value("world.roadTravellers", 50);
     // ---------------------------------------------------------------- gore
     public static final Value<Boolean> GORE_ENABLED = value("gore.enabled", true);
     public static final Value<Double> GORE_INTENSITY = value("gore.intensity", 1.0);
@@ -214,6 +216,10 @@ public final class NoirmConfig {
                 .define("terrainDestruction", true);
         TERRAIN_REGEN_SCALE.spec = b.comment("Regrowth time = the noirmTerrainRegen gamerule (seconds) × this. 0.5 = twice as fast.")
                 .defineInRange("terrainRegenScale", 1.0, 0.05, 100.0);
+        NOIRM_WORLD_DEFAULT.spec = b.comment("Whether Create World picks the NOIRM world type (lands, hidden villages, roads) by default. Vanilla types stay selectable.")
+                .define("noirmWorldDefault", true);
+        ROAD_TRAVELLERS.spec = b.comment("In a NOIRM world: the share (percent) of wild ninja groups that turn up on a road near the player, travelling it.")
+                .defineInRange("roadTravellers", 50, 0, 100);
         b.pop();
 
         b.comment("Gore. Needs both this and the noirmGore gamerule; each player's goreLevel (noirm-client.toml) can turn it down further.").push("gore");

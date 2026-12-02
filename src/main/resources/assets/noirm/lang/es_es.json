@@ -4024,5 +4024,19 @@
   "downed.noirm.carried_safe": "%s te puso a salvo: te levantas",
   "downed.noirm.bar_carried": "%s te lleva lejos de los enemigos…",
   "downed.noirm.bar_carried_safe": "%s te lleva: a salvo, te está levantando…",
-  "downed.noirm.dropped": "¡Golpearon a quien te llevaba: caes al suelo!"
+  "downed.noirm.dropped": "¡Golpearon a quien te llevaba: caes al suelo!",
+  "block.noirm.myoboku_stalk": "Tallo de Myōboku",
+  "block.noirm.myoboku_leaf": "Hoja gigante de Myōboku",
+  "entity.noirm.myoboku_toad": "Sapo de Myōboku",
+  "item.noirm.myoboku_toad_spawn_egg": "Huevo generador de sapo de Myōboku",
+  "generator.noirm.noirm": "NOIRM",
+  "biome.noirm.fire_forest": "Bosque del País del Fuego",
+  "biome.noirm.fire_giant_grove": "Arboleda de árboles gigantes",
+  "biome.noirm.wind_dunes": "Mar de dunas del Viento",
+  "biome.noirm.wind_canyons": "Cañones del Viento",
+  "biome.noirm.mist_isles": "Islas de la Niebla",
+  "biome.noirm.mist_sea": "Mar de la Niebla",
+  "biome.noirm.lightning_peaks": "Picos del Rayo",
+  "biome.noirm.earth_wastes": "Páramos de roca de la Tierra",
+  "biome.noirm.myoboku": "Monte Myōboku"
 }

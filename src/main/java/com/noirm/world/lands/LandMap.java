@@ -50,6 +50,8 @@ public final class LandMap {
     /** How wide each border is (blocks from the border line). */
     public static final double RIDGE_WIDTH = 260, RIVER_BANK = 60, SEA_WIDTH = 190;
     public static final int SEA_LEVEL = 63;
+    /** How smooth a levelled site's ground is (vanilla's 3D noise barely moves it). */
+    public static final double SITE_FACTOR = 18;
     /** Peaks above this are squashed (they'd reach the world's top slide at y 240). */
     public static final double PEAK_SOFT = 200;
 
@@ -439,7 +441,7 @@ public final class LandMap {
             }
             double t = smooth((d - s.role().flat) / s.role().blend);
             out[0] = lerp(s.y(), out[0], t);
-            out[1] = lerp(9, out[1], t);
+            out[1] = lerp(SITE_FACTOR, out[1], t);
             out[2] = lerp(0, out[2], t);
             if (t < 1) {
                 flags[0] |= SITE;

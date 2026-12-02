@@ -1,0 +1,13 @@
+{
+  "structures": [
+    {
+      "structure": "noirm:land_capital_ward",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "noirm:village_wards",
+    "anchors": "noirm:land_capitals",
+    "salt": 920335105
+  }
+}

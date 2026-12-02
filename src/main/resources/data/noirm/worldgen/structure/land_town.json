@@ -1,0 +1,9 @@
+{
+  "type": "noirm:ninja_village",
+  "size": "town",
+  "planned": "town",
+  "biomes": "#minecraft:is_overworld",
+  "step": "top_layer_modification",
+  "terrain_adaptation": "beard_thin",
+  "spawn_overrides": {}
+}

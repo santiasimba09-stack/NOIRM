@@ -34,10 +34,10 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 public final class LandPlanner {
     public static final double MYOBOKU_CHANCE = 0.3;
-    public static final int TOWNS = 5, OUTPOSTS = 12;
+    public static final int TOWNS = 12, OUTPOSTS = 150;
     public static final int CHECKPOINT_OFFSET = 110;
     /** Room kept between places (blocks). */
-    public static final int TOWN_GAP = 650, OUTPOST_GAP = 330;
+    public static final int TOWN_GAP = 480, OUTPOST_GAP = 190;
 
     private final LandMap map;
     private final Map<Long, Settlement> capitals = new ConcurrentHashMap<>();
@@ -285,38 +285,9 @@ public final class LandPlanner {
             }
         }
 
-        RandomSource random = new XoroshiroRandomSource(map.hash(gx, gz, 51));
-        // Towns.
-        int towns = TOWNS + random.nextInt(3);
-        List<Settlement> townList = new ArrayList<>();
-        for (int i = 0; i < 90 && townList.size() < towns; i++) {
-            int[] p = scatter(random, sx, sz, 2000);
-            LandMap.Column c = map.base(p[0], p[1]);
-            if (c.land != land || c.edge < 300 || c.has(LandMap.RIVER) || near(myoboku, p, 220) || capital.distanceTo(p[0], p[1]) < 720
-                    || tooClose(townList, p, TOWN_GAP) || (kind == LandKind.WATER && i < 45 && c.height < 61)) {
-                continue;
-            }
-            townList.add(new Settlement(SettlementRole.TOWN, p[0], p[1], level(kind, SettlementRole.TOWN, p[0], p[1]), kind, land,
-                    facingToward(capital.x() - p[0], capital.z() - p[1])));
-        }
-        all.addAll(townList);
-        // Outposts.
-        int outposts = OUTPOSTS + random.nextInt(5);
-        List<Settlement> outpostList = new ArrayList<>();
-        for (int i = 0; i < 260 && outpostList.size() < outposts; i++) {
-            int[] p = scatter(random, sx, sz, 2100);
-            LandMap.Column c = map.base(p[0], p[1]);
-            if (c.land != land || c.edge < 180 || c.has(LandMap.RIVER) || near(myoboku, p, 120) || capital.distanceTo(p[0], p[1]) < 460
-                    || tooClose(townList, p, 270) || tooClose(outpostList, p, OUTPOST_GAP)) {
-                continue;
-            }
-            outpostList.add(new Settlement(SettlementRole.OUTPOST, p[0], p[1], level(kind, SettlementRole.OUTPOST, p[0], p[1]), kind, land,
-                    random.nextInt(4)));
-        }
-        all.addAll(outpostList);
-
-        // Checkpoints, where the roads to the neighbours cross the borders.
         List<Road> roads = new ArrayList<>();
+        List<Settlement> checkpoints = new ArrayList<>();
+        // Checkpoints, where the roads to the neighbours cross the borders.
         for (int i = -1; i <= 1; i++) {
             for (int j = -1; j <= 1; j++) {
                 if (i == 0 && j == 0) {
@@ -328,10 +299,11 @@ public final class LandPlanner {
                     continue;
                 }
                 Settlement mine = checkpoint(land, c);
-                if (mine == null || tooClose(all, new int[] {mine.x(), mine.z()}, 190)) {
+                if (mine == null) {
                     continue;
                 }
                 all.add(mine);
+                checkpoints.add(mine);
                 if (land < other) {
                     Settlement theirs = checkpoint(other, c);
                     if (theirs != null) {
@@ -340,6 +312,37 @@ public final class LandPlanner {
                 }
             }
         }
+
+        RandomSource random = new XoroshiroRandomSource(map.hash(gx, gz, 51));
+        // Towns.
+        int towns = TOWNS + random.nextInt(4);
+        List<Settlement> townList = new ArrayList<>();
+        for (int i = 0; i < 300 && townList.size() < towns; i++) {
+            int[] p = scatter(random, sx, sz, 2000);
+            LandMap.Column c = map.base(p[0], p[1]);
+            if (c.land != land || c.edge < 300 || c.has(LandMap.RIVER) || near(myoboku, p, 220) || capital.distanceTo(p[0], p[1]) < 720
+                    || tooClose(townList, p, TOWN_GAP) || tooClose(checkpoints, p, 300) || (kind == LandKind.WATER && i < 150 && c.height < 61)) {
+                continue;
+            }
+            townList.add(new Settlement(SettlementRole.TOWN, p[0], p[1], level(kind, SettlementRole.TOWN, p[0], p[1]), kind, land,
+                    facingToward(capital.x() - p[0], capital.z() - p[1])));
+        }
+        all.addAll(townList);
+        // Outposts.
+        int outposts = OUTPOSTS + random.nextInt(21);
+        List<Settlement> outpostList = new ArrayList<>();
+        for (int i = 0; i < 2000 && outpostList.size() < outposts; i++) {
+            int[] p = scatter(random, sx, sz, 2100);
+            LandMap.Column c = map.base(p[0], p[1]);
+            if (c.land != land || c.edge < 180 || c.has(LandMap.RIVER) || near(myoboku, p, 120) || capital.distanceTo(p[0], p[1]) < 460
+                    || tooClose(townList, p, 230) || tooClose(outpostList, p, OUTPOST_GAP)
+                    || tooClose(checkpoints, p, OUTPOST_GAP)) {
+                continue;
+            }
+            outpostList.add(new Settlement(SettlementRole.OUTPOST, p[0], p[1], level(kind, SettlementRole.OUTPOST, p[0], p[1]), kind, land,
+                    random.nextInt(4)));
+        }
+        all.addAll(outpostList);
 
         // Roads: a spanning tree over every place, plus the hidden village's road to each town.
         roads.addAll(network(all));

@@ -226,11 +226,22 @@ public final class WildSpawner {
         if (near[0] >= maxGroupsNear() || near[1] >= maxNinjasNear()) {
             return Result.CAPPED;
         }
-        BlockPos spot = findSpot(level, origin, random, minDistance, maxDistance);
+        BlockPos spot = null;
+        boolean onRoad = false;
+        if (random.nextInt(100) < com.noirm.config.NoirmConfig.ROAD_TRAVELLERS.get()) {
+            spot = com.noirm.world.lands.LandRoads.spotOnRoad(level, origin, random, minDistance, maxDistance); // NOIRM world: travellers on the road
+            onRoad = spot != null;
+        }
+        if (spot == null) {
+            spot = findSpot(level, origin, random, minDistance, maxDistance);
+        }
         if (spot == null) {
             return Result.NO_SPOT;
         }
-        ResourceLocation id = pick(level, spot, playedTicks, random);
+        ResourceLocation id = onRoad ? com.noirm.world.lands.LandRoads.roadEncounter(random) : pick(level, spot, playedTicks, random);
+        if (id == null) {
+            id = pick(level, spot, playedTicks, random);
+        }
         if (id == null) {
             return Result.NO_ENCOUNTER;
         }

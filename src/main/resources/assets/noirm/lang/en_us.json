@@ -4024,5 +4024,19 @@
   "downed.noirm.carried_safe": "%s carried you to safety: you get up",
   "downed.noirm.bar_carried": "Carried by %s, away from the enemies…",
   "downed.noirm.bar_carried_safe": "Carried by %s: safe, getting you up…",
-  "downed.noirm.dropped": "Your carrier was hit: you're dropped!"
+  "downed.noirm.dropped": "Your carrier was hit: you're dropped!",
+  "block.noirm.myoboku_stalk": "Myōboku Stalk",
+  "block.noirm.myoboku_leaf": "Giant Myōboku Leaf",
+  "entity.noirm.myoboku_toad": "Myōboku Toad",
+  "item.noirm.myoboku_toad_spawn_egg": "Myōboku Toad Spawn Egg",
+  "generator.noirm.noirm": "NOIRM",
+  "biome.noirm.fire_forest": "Land of Fire Forest",
+  "biome.noirm.fire_giant_grove": "Giant Tree Grove",
+  "biome.noirm.wind_dunes": "Wind Dune Sea",
+  "biome.noirm.wind_canyons": "Wind Canyons",
+  "biome.noirm.mist_isles": "Mist Isles",
+  "biome.noirm.mist_sea": "Mist Sea",
+  "biome.noirm.lightning_peaks": "Lightning Peaks",
+  "biome.noirm.earth_wastes": "Earth Rock Wastes",
+  "biome.noirm.myoboku": "Mount Myōboku"
 }

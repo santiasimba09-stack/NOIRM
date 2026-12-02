@@ -113,7 +113,7 @@ public final class LandDensity implements DensityFunction.SimpleFunction {
     public double maxValue() {
         return switch (channel) {
             case OFFSET -> 1.5;
-            case FACTOR -> 12;
+            case FACTOR -> 20;
             case JAGGEDNESS, CONTINENTS -> 1;
             case PROBE -> 0;
         };

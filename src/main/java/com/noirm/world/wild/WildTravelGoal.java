@@ -126,6 +126,12 @@ public final class WildTravelGoal extends Goal {
         if (Float.isNaN(heading)) {
             heading = ninja.getYRot();
         }
+        // In the NOIRM world, a group near a road travels along it.
+        BlockPos along = com.noirm.world.lands.LandRoads.nextAlongRoad(level, ninja.blockPosition(), heading, LEG_MAX);
+        if (along != null && Math.abs(along.getY() - ninja.getBlockY()) <= 12 && WildSpawner.isGoodSpot(level, along)) {
+            heading = (float) (Math.atan2(-(along.getX() - ninja.getX()), along.getZ() - ninja.getZ()) * Mth.RAD_TO_DEG);
+            return along;
+        }
         for (int i = 0; i < 4; i++) {
             float yaw = heading + (ninja.getRandom().nextFloat() - 0.5f) * 120f + (i > 1 ? 180f : 0f);
             double distance = LEG_MIN + ninja.getRandom().nextInt(LEG_MAX - LEG_MIN + 1);
