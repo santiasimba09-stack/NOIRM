@@ -41,6 +41,9 @@ public final class NinjaBlades {
     /** Tessen: an iron war fan. Quick strikes, a shoving gust, swats thrown things away. */
     public static final RegistryObject<NinjaBladeItem> TESSEN = blade("tessen", Rarity.COMMON);
 
+    /** The White Chakra Sabre: a master's tanto; stronger, tougher, a longer backstab stun. */
+    public static final RegistryObject<NinjaBladeItem> WHITE_CHAKRA_SABRE = blade("white_chakra_sabre", Rarity.EPIC);
+
     private NinjaBlades() {}
 
     private static RegistryObject<NinjaBladeItem> blade(String id, Rarity rarity) {
