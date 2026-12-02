@@ -872,7 +872,8 @@ public class NinjaHound extends TamableAnimal implements PlayerRideableJumping {
     @Override
     @Nullable
     public LivingEntity getControllingPassenger() {
-        return getFirstPassenger() instanceof Player player && isOwnedBy(player) ? player : null;
+        return getFirstPassenger() instanceof Player player && isOwnedBy(player)
+                && player.getForcedPose() != net.minecraft.world.entity.Pose.SWIMMING ? player : null; // (a downed owner carried on its back doesn't steer)
     }
 
     @Override

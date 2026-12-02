@@ -1,6 +1,7 @@
 package com.noirm.world.hunt;
 
 import com.noirm.bounty.NinjaClass;
+import com.noirm.config.NoirmConfig;
 import com.noirm.mission.PlayerRank;
 import com.noirm.player.ShinobiCapability;
 import com.noirm.player.ShinobiData;
@@ -73,6 +74,31 @@ public final class Heat {
         return Math.max(0f, t.getFloat("Kills") - Math.max(0f, faded));
     }
 
+    /** Heat from fame and fear (ninjas killed, weighted by class), after fading. */
+    public static float fameHeat(Player player) {
+        CompoundTag t = data(player);
+        long fadeTicks = Math.max(1L, NoirmConfig.HUNT_FAME_FADE_MINUTES.get() * 1200L);
+        float faded = (played(player) - t.getLong("FameAt")) / (float) fadeTicks;
+        return Mth.clamp(t.getFloat("Fame") - Math.max(0f, faded), 0f, NoirmConfig.f(NoirmConfig.HUNT_FAME_MAX));
+    }
+
+    /** Fame one kill of a ninja of {@code ninjaClass} brings: famePerKill × (1 + class), D 1 … S 5. */
+    public static float famePerKill(NinjaClass ninjaClass) {
+        return NoirmConfig.f(NoirmConfig.HUNT_FAME_PER_KILL) * (1 + ninjaClass.ordinal());
+    }
+
+    /** {@code player} (or their crew, or hound) killed a ninja of {@code ninjaClass}: word spreads. */
+    public static void ninjaKilled(Player player, NinjaClass ninjaClass) {
+        float gain = famePerKill(ninjaClass);
+        if (gain <= 0f) {
+            return;
+        }
+        CompoundTag t = data(player);
+        t.putFloat("Fame", Math.min(NoirmConfig.f(NoirmConfig.HUNT_FAME_MAX), fameHeat(player) + gain));
+        t.putLong("FameAt", played(player));
+        save(player, t);
+    }
+
     /** Your own bounty (ryo), halved for each quiet hour since it last grew. */
     public static int bounty(Player player) {
         CompoundTag t = data(player);
@@ -140,6 +166,7 @@ public final class Heat {
         parts.put("sharingan", d != null && d.eyes().sharinganStage() > 0 ? SHARINGAN : 0f);
         parts.put("byakugan", d != null && d.eyes().hasByakugan() ? BYAKUGAN : 0f);
         parts.put("kills", killHeat(player));
+        parts.put("fame", fameHeat(player));
         long since = played(player) - lastHunt(player);
         parts.put("time", Math.min(TIME_MAX, Math.max(0L, since) / (float) TIME_TICKS));
         return parts;
