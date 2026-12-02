@@ -41,6 +41,10 @@ From Shukaku (2026-11-26 to 12-02), each one a correction the owner had to make:
   thumb. After any rotation, check the spread's sign: outer fingers must point outward.
 - **Big appendages go bold.** "The tail is much bigger... thicker": when the measurement and the impression differ, err
   toward the bolder, anime-sized version and show it.
+- **Appendages carry the body's momentum.** "If he goes forward, it should kind of lean back a bit": tails, ears and
+  manes lean against the body's movement and swing past rest when it stops (skill `noirm-entity-animation`,
+  "Momentum").
+- **Size = the body, not the tail.** "60 blocks" meant feet to the top of the back; the tail reaches higher.
 - **Follow the references precisely.** "Just copy what you see": the images outrank canon text and your own ideas.
 - **Arms reaching under the face in a 3/4 view are usually the far ones.** Check which limb overlaps which.
 - **Show close-ups** of the hands, the face and the tail at every check-in, not only full views: small parts hide in

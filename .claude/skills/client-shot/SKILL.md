@@ -34,4 +34,9 @@ is purely visual and genuinely uncertain (e.g. "is the model facing forward?"). 
 - More options (FOV zoom, GUI scale, subtitles, creator screen): `tools/client-smoke/README.md`.
 - The software-GL scene looks dark; judge shape and placement, not brightness.
 - If Forge's early loading window hangs, set `earlyWindowControl = false` in `run/config/fml.toml`.
+- **Render distance is 4 chunks**: anything past about 60 blocks is not drawn, giants included. Stand within that
+  (`RENDER_DISTANCE=8` in the environment raises it, slower).
+- To move the camera after joining, type commands in chat: `xinput.py :99 key t sleep 0.5 type "/tp @s 76 100 -75 0 25"
+  key Return`; `/tp @s ~ ~ ~ facing entity @e[type=noirm:tailed_beast,limit=1] feet` aims at a creature, and
+  `/data get entity @e[...,limit=1] Pos` (read back from the log's CHAT lines) finds it.
 - Delete big logs when done (`client.log` can reach tens of MB).

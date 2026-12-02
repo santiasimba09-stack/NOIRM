@@ -23,6 +23,12 @@ Owner references are mood only, and so is anything from the anime or manga: draw
 The owner approves a clay blockout first (skill `noirm-reference-reading`, steps 7-8; `preview.py --flat`,
 `refcompare.py`). Build the final geometry from the approved blockout, and run one last `refcompare.py` (textured) before
 handing over.
+- **The approved shape is the shipped shape.** The detail script imports the blockout script and calls its `build(kit)`
+  (`gen_shukaku_giant.py` imports `blockout_shukaku_giant.py`). It never redraws the masses. It only does three things:
+  sets materials and density by cube name (belly, claws, hidden cores); adds small parts (teeth, nose, scale cards,
+  claws); and paints. Repeat the blockout's final steps (such as `kit.shift` of the tail) in the same order.
+- Owner, on the result: "love how it turned out". The method worked, so keep it for every creature: reference
+  images, part maps, a clay blockout, owner check-ins, then detail on the exact blockout.
 
 ## 1. Build the model from the bone tree
 1. Use `bbmodel.py` (`new_model`, `add_group`, `add_cube`, `add_texture`) inside the generator script, so the
@@ -115,6 +121,14 @@ Layout: per-face UV at resolution <W>x<H> model px; PNG is 4x (64 px/block). See
   and `glow(face)` helpers. Each face is painted from its cube, its side and its bone, so all edits stay in the script.
 - Embed the PNG in the `.bbmodel` texture `source` (data URI), so the owner sees it in Blockbench.
 - Add the script's row to the table in the repo skill `textures`.
+- **Texture budget.** If `kit.write` raises `StopIteration`, the faces don't fit the largest sheet size. Don't just
+  grow the sheet (a 600+ cube giant should stay near 2048 px, about 7 MB). First lower `density` where detail is
+  wasted:
+  - cores hidden under scales: about 0.2;
+  - scale and leaf cards, which paint both faces: about 0.45;
+  - the big masses: about 0.75.
+
+  Measure what takes the space: the face area per group, from `kit.face_size`.
 
 ## 6. Check before handing over
 1. `preview.py` front, side, back and 3/4 at 128 and at 32 (the readability test). Read the PNGs.
