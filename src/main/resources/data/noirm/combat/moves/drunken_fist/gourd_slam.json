@@ -22,6 +22,5 @@
   },
   "next": {
     "light": "noirm:drunken_fist/stagger_jab"
-  },
-  "tell": { "ticks": 9, "type": "unblockable" }
+  }
 }

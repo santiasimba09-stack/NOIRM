@@ -20,6 +20,5 @@
   },
   "next": {
     "light": "noirm:monkey/swipe"
-  },
-  "tell": { "ticks": 9, "type": "unblockable" }
+  }
 }

@@ -25,6 +25,5 @@
   },
   "effects": {
     "stamina_drain": 16
-  },
-  "tell": { "ticks": 9, "type": "unblockable" }
+  }
 }

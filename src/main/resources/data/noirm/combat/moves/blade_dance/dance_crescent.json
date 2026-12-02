@@ -22,6 +22,5 @@
   },
   "variants": {
     "aggressive": "noirm:blade_dance/dance_whirlwind"
-  },
-  "tell": { "ticks": 9, "type": "unblockable" }
+  }
 }

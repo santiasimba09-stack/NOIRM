@@ -23,7 +23,7 @@ def N(x):
     return x if ":" in x else "noirm:" + x
 
 
-def move(path, anim, timing, hit=None, nxt=None, variants=None, drop=()):
+def move(path, anim, timing, hit=None, nxt=None, variants=None, drop=(), tell=None):
     f = os.path.join(ROOT, "moves", path + ".json")
     d = json.load(open(f)) if os.path.exists(f) else {"hit": {}}
     if anim:
@@ -42,7 +42,9 @@ def move(path, anim, timing, hit=None, nxt=None, variants=None, drop=()):
         d["variants"] = {k: N(v) for k, v in variants.items()}
     else:
         d.pop("variants", None)
-    order = ["animation", "timing", "hit", "next", "variants"]
+    if tell:
+        d["tell"] = tell  # the tell strong NPCs show (CombatMove.Tell; the evasion wave)
+    order = ["animation", "timing", "hit", "next", "variants", "effects", "tell"]
     out = {k: d[k] for k in order if k in d}
     os.makedirs(os.path.dirname(f), exist_ok=True)
     with open(f, "w") as fh:
@@ -187,9 +189,10 @@ move("clinch/headbutt", "clinch_headbutt", (4, 2, 8, 5), {"hitstop": 3})
 move("clinch/throw", "throw", (5, 3, 9, 6), {"hitstop": 4, "ender": "knockdown"})
 
 # ------------------------------------------------------------------ beasts (tailed beasts: their own model)
-move("beast/claw", None, (10, 4, 12, 8), {"hitstop": 4}, {"light": "beast/claw_back", "heavy": "beast/slam"})
-move("beast/claw_back", None, (7, 4, 12, 9), {"hitstop": 4, "ender": "splat"}, {})
-move("beast/slam", None, (18, 4, 18, 15), {"hitstop": 5, "ender": "launch"}, {})
+move("beast/claw", None, (10, 4, 12, 8), {"hitstop": 4}, {"light": "beast/claw_back", "heavy": "beast/slam"},
+     tell={"ticks": 8, "type": "parryable"})
+move("beast/claw_back", None, (7, 4, 12, 9), {"hitstop": 4, "ender": "splat"}, {}, tell={"ticks": 8, "type": "parryable"})
+move("beast/slam", None, (18, 4, 18, 15), {"hitstop": 5, "ender": "launch"}, {}, tell={"ticks": 10, "type": "unblockable"})
 style("beast", {"light": "beast/claw", "heavy": "beast/slam", "launcher": "beast/slam"}, None, None)
 
 print("wrote the unarmed moves and styles")

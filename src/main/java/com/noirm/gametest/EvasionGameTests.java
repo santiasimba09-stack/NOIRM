@@ -285,7 +285,10 @@ public final class EvasionGameTests {
         CombatMove slam = CombatData.move(Noirm.id("beast/slam"));
         helper.assertTrue(slam.tell().isPresent() && slam.tell().get().ticks() == 10
                 && slam.tell().get().type() == CombatMove.Tell.Type.UNBLOCKABLE, "the beast's slam: a 10-tick unblockable tell");
-        helper.assertTrue(CombatData.move(Noirm.id("mountain/mountain_crush")).tell().isPresent(), "guard breakers tell too");
+        SparringNinja jonin = ninja(helper, "basic", 1.5f, 2.5f);
+        strengthen(jonin, 60f);
+        CombatMove.Tell crush = CombatTells.tellFor(jonin, CombatData.move(Noirm.id("mountain/mountain_crush")));
+        helper.assertTrue(crush != null && crush.type() == CombatMove.Tell.Type.UNBLOCKABLE, "guard breakers tell red");
         SparringNinja weak = ninja(helper, "basic", 0.5f, 0.5f);
         CombatMove heavy = CombatData.move(Noirm.id("basic/heavy_kick"));
         helper.assertTrue(CombatTells.tellFor(weak, heavy) == null, "a weak ninja shows no tell");

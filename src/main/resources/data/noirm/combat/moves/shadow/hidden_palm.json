@@ -24,6 +24,5 @@
   "variants": {
     "aggressive": "noirm:shadow/shadow_reap",
     "defensive": "noirm:shadow/fade_strike"
-  },
-  "tell": { "ticks": 9, "type": "unblockable" }
+  }
 }

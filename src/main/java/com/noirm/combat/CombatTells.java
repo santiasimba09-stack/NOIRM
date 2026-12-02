@@ -18,12 +18,14 @@ import org.joml.Vector3f;
 /**
  * Enemy tells (the evasion wave, part 3): before a big blow a strong NPC flashes a readable warning, and its wind-up is
  * stretched to give a fair reaction window. White glint = parryable (guard, parry or dodge); red glint with a low hum =
- * unblockable (only a dodge). The data is the move's {@code tell} ({@link CombatMove.Tell}); heavy moves without one get
- * a parryable {@link #DEFAULT_TICKS}.
+ * unblockable (only a dodge). The data is the move's {@code tell} ({@link CombatMove.Tell}); moves without one get a
+ * red {@link #GUARD_BREAK_TICKS} if they break guards, a white {@link #DEFAULT_TICKS} if they're heavy, none otherwise.
  */
 public final class CombatTells {
     /** A heavy move's tell when its JSON has none. */
     public static final int DEFAULT_TICKS = 8;
+    /** A guard-breaking move's tell when its JSON has none: red (unblockable), this long. */
+    public static final int GUARD_BREAK_TICKS = 9;
     /** Fair reaction windows: a tell is never shorter or longer than this (after difficulty). */
     public static final int MIN_TICKS = 6, MAX_TICKS = 12;
     /** × the tell's ticks by difficulty: easy (and peaceful) gives more time, hard less. */
@@ -48,6 +50,9 @@ public final class CombatTells {
         }
         if (move.tell().isPresent()) {
             return move.tell().get().ticks() > 0 ? move.tell().get() : null;
+        }
+        if (move.hit().guardBreak()) {
+            return new CombatMove.Tell(GUARD_BREAK_TICKS, CombatMove.Tell.Type.UNBLOCKABLE); // a guard can't stop it: say so
         }
         return move.hit().isHeavy() ? new CombatMove.Tell(DEFAULT_TICKS, CombatMove.Tell.Type.PARRYABLE) : null;
     }

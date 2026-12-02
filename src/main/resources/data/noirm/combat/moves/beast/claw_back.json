@@ -17,5 +17,8 @@
     "shake": 1.0,
     "ender": "splat"
   },
-  "tell": { "ticks": 8, "type": "parryable" }
+  "tell": {
+    "ticks": 8,
+    "type": "parryable"
+  }
 }
