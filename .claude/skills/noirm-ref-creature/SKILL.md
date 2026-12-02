@@ -27,6 +27,25 @@ for step 4. Unit: the **body height without appendages** (H), plus the **head wi
 | Markings | pattern families (thin lines, swirls, blocks), their direction on each region, size ÷ H, colour |
 | Colours | base, shadow, light, marking, eye, mouth (sample with your eyes, write hex guesses) |
 
+## The owner's critiques so far (apply them by default; add every new one here)
+From Shukaku (2026-11-26 to 12-02), each one a correction the owner had to make:
+- **Silhouette before detail.** "The colours and forms are spot on but the form of the body just isn't it": get the
+  big masses right on a clay blockout first.
+- **Copy the face's profile exactly.** "His face is supposed to be almost flat": no invented snout or muzzle.
+- **Limbs are never straight posts.** "They look way too straight": bend every joint at rest (elbows out, forearms in
+  and forward), and give arms muscle masses: a deltoid cap, biceps, triceps and a forearm that swells below the elbow.
+  When the references show muscle, go bigger, not smaller.
+- **Hands are hands.** "Claw-like hands but not just straight fingers: curved and spread out, like a real hand", and
+  "they look like they come out of a single point": a broad palm block, a knuckle per finger spaced along its front
+  edge, each finger springing from its own knuckle in three joints, fanning outward and curling down into a claw, plus a
+  thumb. After any rotation, check the spread's sign: outer fingers must point outward.
+- **Big appendages go bold.** "The tail is much bigger... thicker": when the measurement and the impression differ, err
+  toward the bolder, anime-sized version and show it.
+- **Follow the references precisely.** "Just copy what you see": the images outrank canon text and your own ideas.
+- **Arms reaching under the face in a 3/4 view are usually the far ones.** Check which limb overlaps which.
+- **Show close-ups** of the hands, the face and the tail at every check-in, not only full views: small parts hide in
+  full shots.
+
 ## Part map names (for `noirm-ref-part-map`)
 Boxes: `body` (everything but the tail), `head`, `belly`, `arm_l/_r` (shoulder to wrist), `hand_l/_r`, `leg_l/_r`,
 `foot_l/_r`. Points: `shoulder_`, `elbow_`, `wrist_` (each `_l/_r`), `eye_l/_r`, `tail_root`, `tail_top`, `tail_tip`.

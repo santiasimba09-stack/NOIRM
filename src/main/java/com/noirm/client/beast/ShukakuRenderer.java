@@ -39,12 +39,12 @@ public final class ShukakuRenderer extends EntityRenderer<TailedBeast> {
     /** The outline's thickness on screen: this many blocks per block of distance, so it reads the same near or far. */
     static final float OUTLINE_PER_DISTANCE = 0.0035f;
     /** The model's length is centred over the entity: it is shifted back this many model pixels. */
-    static final float CENTRE_PX = 5.75f, CENTRE_PX_GIANT = 7.5f;
+    static final float CENTRE_PX = 5.75f, CENTRE_PX_GIANT = 6.5f;
     private static final java.util.Set<String> NO_OUTLINE = java.util.Set.of("eye_l", "eye_r", "lid_l", "lid_r", "brow");
     /** Tail springs (docs/TUNING.md): stiffer = snappier tail, more damping = less wobble. */
     static final float TAIL_STIFFNESS = 45f, TAIL_DAMPING = 8f;
     private static final float EYE_H = 3.4f;
-    /** Up to this many tail segments (tail1, tail2, ...): 7 on the prototype, 10 on the giant. */
+    /** Up to this many tail segments (tail1, tail2, ...): 7 on the prototype, 22 on the giant. */
     static final int MAX_TAIL = ShukakuMotion.TAIL;
 
     private BakedBbModel cachedModel;
@@ -110,7 +110,7 @@ public final class ShukakuRenderer extends EntityRenderer<TailedBeast> {
         idleLife(beast, m, t, lod);
         look(beast, m, partial, dt, bodyYaw);
         action(model, beast, m, partial, t, dt);
-        secondary(beast, m, t, dt, bodyYaw, lod);
+        secondary(beast, m, t, dt, bodyYaw, partial, lod);
         reactions(beast, m, dt);
 
         int overlay = LivingEntityRenderer.getOverlayCoords(beast, 0f);
@@ -391,12 +391,13 @@ public final class ShukakuRenderer extends EntityRenderer<TailedBeast> {
 
     // ---------------------------------------------------------------- 6. secondary motion: springs on tail, ears, belly
 
-    private void secondary(TailedBeast beast, ShukakuMotion m, float t, float dt, float bodyYaw, int lod) {
+    private void secondary(TailedBeast beast, ShukakuMotion m, float t, float dt, float bodyYaw, float partial, int lod) {
         float yawVel = 0f;
         if (!Float.isNaN(m.lastBodyYaw) && dt > 0f) {
             yawVel = Mth.wrapDegrees(bodyYaw - m.lastBodyYaw) * Mth.DEG_TO_RAD / dt;
         }
         m.lastBodyYaw = bodyYaw;
+        bodyVelocity(beast, m, dt, bodyYaw, partial);
         tail(beast, m, t, dt, yawVel, lod);
         // ears swing against head turns; the belly jiggles on footfalls
         m.earSwing.step(Mth.clamp(yawVel * 0.05f, -0.4f, 0.4f), 90f, 9f, dt);
@@ -407,11 +408,36 @@ public final class ShukakuRenderer extends EntityRenderer<TailedBeast> {
         belly.scaleX *= 1f - m.bellyJiggle.a * 0.5f;
     }
 
+    /** The body's speed in its own frame (forward, to its right, up), from where it is drawn frame to frame, smoothed. */
+    private static void bodyVelocity(TailedBeast beast, ShukakuMotion m, float dt, float bodyYaw, float partial) {
+        double x = Mth.lerp(partial, beast.xo, beast.getX()), y = Mth.lerp(partial, beast.yo, beast.getY()),
+                z = Mth.lerp(partial, beast.zo, beast.getZ());
+        if (!Double.isNaN(m.lastX) && dt > 1e-4f) {
+            double vx = (x - m.lastX) / dt, vy = (y - m.lastY) / dt, vz = (z - m.lastZ) / dt;
+            if (vx * vx + vy * vy + vz * vz < 400) {   // a teleport is not a lunge
+                float yaw = bodyYaw * Mth.DEG_TO_RAD;
+                float fwd = (float) (-Mth.sin(yaw) * vx + Mth.cos(yaw) * vz);
+                float side = (float) (-Mth.cos(yaw) * vx - Mth.sin(yaw) * vz);
+                float k = Math.min(1f, dt * 8f);
+                m.velFwd += (fwd - m.velFwd) * k;
+                m.velSide += (side - m.velSide) * k;
+                m.velUp += ((float) vy - m.velUp) * k;
+            }
+        }
+        m.lastX = x;
+        m.lastY = y;
+        m.lastZ = z;
+    }
+
     /**
      * The tail lives on its own, in every direction (owner: "like a real tail"): the root wanders on two seeded random
      * paths (side to side and up and down) at a pace set by the mood; waves travel down it so it bends in S-curves;
      * each segment chases the one before through a spring, so motion flows to the tip; it twists a little; the tip
-     * flicks now and then; it lags behind body turns and streams back in a charge. The giant's moves slower and heavier.
+     * flicks now and then; it lags behind body turns. It carries the body's momentum (owner: "if he goes forward, it should lean back a
+     * bit"): the root leans against the body's own speed (back when it goes forward, to the other side when it steps
+     * sideways, up when it drops, down when it jumps), and because each segment is a spring the lean flows down the tail
+     * a moment later and swings past rest when the body stops. Speeds count in body sizes, so the 60-block giant leans
+     * on a slow walk the way the small one does on a trot. The giant's moves slower and heavier.
      */
     private void tail(TailedBeast beast, ShukakuMotion m, float t, float dt, float yawVel, int lod) {
         float energy = switch (beast.mood()) {
@@ -435,31 +461,41 @@ public final class ShukakuRenderer extends EntityRenderer<TailedBeast> {
         float ampYaw = 0.16f + 0.22f * e, ampPitch = 0.08f + 0.12f * e;
         float wanderYaw = ampYaw * (0.6f * Mth.sin(t * w + p1) + 0.3f * Mth.sin(t * w * 1.73f + p2) + 0.15f * Mth.sin(t * w * 2.9f + p3));
         float wanderPitch = ampPitch * (0.6f * Mth.sin(t * w * 0.81f + p4) + 0.35f * Mth.sin(t * w * 1.37f + p5));
-        float run = Math.min(1f, beast.walkAnimation.speed());
+        // momentum: speeds in body sizes per second (a body is about 2.8 blocks × the render scale tall)
+        float size = 0.9f + 0.35f * beast.renderScale();
+        float leanBack = Mth.clamp(m.velFwd / size, -1f, 1.2f) * 0.45f;
+        float leanSide = Mth.clamp(m.velSide / size, -1.5f, 1.5f) * 0.4f;
+        float leanUp = Mth.clamp(m.velUp / size, -1.5f, 1.5f) * 0.3f;
+        float inertiaPitch = leanBack + leanUp;   // +x on a backward chain lowers it: leans it back, away from the motion
+        float inertiaYaw = leanSide;              // + swings it to the creature's left, away from a step to its right
+        float n = Math.min(1f, 10f / Math.max(1, tailCount));   // a long tail spreads the same bend over more joints
         float tip = m.tailTip.value(t * pace);
         float flickSide = CreatureRig.hash(seed, (int) (t * pace / 4f)) < 0.5f ? -1f : 1f;
         if (lod > 0) {
             // far: the same waves without springs
             for (int i = 0; i < tailCount; i++) {
-                tail[i].yRot += (i == 0 ? wanderYaw : 0f) + (0.03f + 0.012f * i) * (0.5f + e) * Mth.sin(t * w * 1.6f - i * 0.55f + p6);
-                tail[i].xRot += (i == 0 ? -m.tailLift + wanderPitch : 0f) + 0.025f * (0.5f + e) * Mth.sin(t * w * 1.3f - i * 0.5f + p7);
+                float lag = i * 0.55f * n;
+                tail[i].yRot += (i == 0 ? wanderYaw + inertiaYaw : 0f) + n * (0.03f + 0.012f * i * n) * (0.5f + e) * Mth.sin(t * w * 1.6f - lag + p6);
+                tail[i].xRot += (i == 0 ? -m.tailLift + wanderPitch + inertiaPitch : 0f) + n * 0.025f * (0.5f + e) * Mth.sin(t * w * 1.3f - lag + p7);
             }
             return;
         }
         float stiff = TAIL_STIFFNESS * (pace < 1f ? 0.45f : 1f), damp = TAIL_DAMPING * (pace < 1f ? 0.75f : 1f);
         for (int i = 0; i < tailCount; i++) {
-            float wave = (0.03f + 0.012f * i) * (0.5f + e);         // grows toward the tip
-            float yawWave = wave * Mth.sin(t * w * 1.6f - i * 0.55f + p6);
-            float pitchWave = wave * 0.8f * Mth.sin(t * w * 1.3f - i * 0.5f + p7);
-            float flick = i >= tailCount - 4 ? 0.35f * tip * flickSide : 0f;
-            float yawTarget = (i == 0 ? Mth.clamp(-yawVel * 0.12f, -0.6f, 0.6f) + wanderYaw : m.tailYaw[i - 1].a * 0.85f) + yawWave + flick;
-            float pitchTarget = (i == 0 ? -m.tailLift + wanderPitch + m.lastBob * 0.1f + 0.35f * run : m.tailPitch[i - 1].a * 0.45f)
-                    + pitchWave + (i >= tailCount - 3 ? -0.2f * tip : 0f);
-            m.tailYaw[i].step(yawTarget, stiff - i * 1.5f, damp, dt);
+            float wave = n * (0.03f + 0.012f * i * n) * (0.5f + e);   // grows toward the tip
+            float lag = i * 0.55f * n;
+            float yawWave = wave * Mth.sin(t * w * 1.6f - lag + p6);
+            float pitchWave = wave * 0.8f * Mth.sin(t * w * 1.3f - lag + p7);
+            float flick = i >= tailCount - 4 ? 0.35f * n * tip * flickSide : 0f;
+            float yawTarget = (i == 0 ? Mth.clamp(-yawVel * 0.12f, -0.6f, 0.6f) + wanderYaw + inertiaYaw : m.tailYaw[i - 1].a * (1f - 0.15f * n))
+                    + yawWave + flick;
+            float pitchTarget = (i == 0 ? -m.tailLift + wanderPitch + m.lastBob * 0.1f + inertiaPitch : m.tailPitch[i - 1].a * 0.45f * n)
+                    + pitchWave + (i >= tailCount - 3 ? -0.2f * n * tip : 0f);
+            m.tailYaw[i].step(yawTarget, Math.max(4f, stiff - i * 1.5f * n), damp, dt);
             m.tailPitch[i].step(pitchTarget, stiff + 10f, damp, dt);
             tail[i].yRot += m.tailYaw[i].a;
             tail[i].xRot += m.tailPitch[i].a;
-            tail[i].zRot += 0.035f * i / Math.max(1, tailCount) * 6f * (0.4f + e) * Mth.sin(t * w * 0.7f + p8); // a slow twist
+            tail[i].zRot += 0.035f * n * i / Math.max(1, tailCount) * 6f * (0.4f + e) * Mth.sin(t * w * 0.7f + p8); // a slow twist
         }
     }
 

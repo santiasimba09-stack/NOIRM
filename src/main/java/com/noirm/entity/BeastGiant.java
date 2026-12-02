@@ -85,19 +85,19 @@ public final class BeastGiant {
     /** The four paws: fore left/right, hind left/right. */
     private Vec3 paw(int i) {
         return switch (i) {
-            case 0 -> at(1.29, -0.70, 0);
-            case 1 -> at(1.29, 0.70, 0);
-            case 2 -> at(0.12, -0.57, 0);
-            default -> at(0.12, 0.57, 0);
+            case 0 -> at(1.67, -1.31, 0);
+            case 1 -> at(1.67, 1.31, 0);
+            case 2 -> at(-0.26, -1.04, 0);
+            default -> at(-0.26, 1.04, 0);
         };
     }
 
     public Vec3 mouth() {
-        return at(1.05, 0, 1.25);
+        return at(1.47, 0, 1.62);
     }
 
     public Vec3 clawImpact() {
-        return at(1.25, 0, 0);
+        return at(2.0, 0, 0);
     }
 
     double reach() {

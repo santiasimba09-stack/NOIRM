@@ -26,7 +26,7 @@ PALETTE = {k: CLAY for k in ('fur', 'belly', 'plate', 'mark', 'mouth', 'bone', '
 EYE = dict(sclera=hx('0E0C10'), iris=hx('E8C030'), iris_light=hx('FFE680'), pupil=hx('0E0C10'), glow=hx('FFD84A'))
 TAIL_N = 22
 TAIL_STEP = 3.2 * W / TAIL_N           # owner: "the tail is much bigger": 3.2 W long...
-TAIL_R = 0.15 * W                      # ...and 0.3 W thick
+TAIL_R = 0.2 * W                       # ...and 0.4 W thick (owner: thicker)
 TAIL_PITCH = [-50, -12, -12, -12, -10] + [-9] * 8 + [-2] * 9   # rises high from behind, arcs over, then trails out
 TAIL_YAW = [-30, -18, -10, -4, 0] + [3] * 8 + [8] * 9           # swings out wide on its left, then over and away (02)
 
@@ -90,25 +90,29 @@ def build(kit):
         kit.limb('forearm_' + s, 'forearm_' + s, (36 * sx, 26, -12), 28, 0.14 * H, 0.115 * H, 7)
         ell('forearm_' + s, 'forearm_bulge_' + s, (36.5 * sx, 17, -14), (11, 9.5, 10.5), 6)
         # 7. a real hand: a broad palm, four long fingers spread like a fan and curling down into claws, and a thumb
-        lo, hi = X(sx, 24, 48)
-        c('hand_' + s, 'hand_' + s, [lo, -10, -24], [hi, 0, -4])
-        for k, spread in enumerate((-42, -14, 14, 42)):
-            fx = (27 + k * 6.0) * sx
+        # a broad palm block; four knuckles spaced along its front edge; each finger springs from its own knuckle,
+        # fanning out a little and curling down into a claw (owner: not all from one point)
+        lo, hi = X(sx, 23, 49)
+        c('hand_' + s, 'hand_' + s, [lo, -10, -30], [hi, 0, -4])
+        for k, spread in enumerate((-20, -7, 7, 20)):
+            fx = (26 + k * 6.6) * sx
+            lo, hi = X(sx, 26 + k * 6.6 - 2.8, 26 + k * 6.6 + 2.8)
+            c('hand_' + s, 'knuckle_%s%d' % (s, k), [lo, -8, -32.5], [hi, -1.5, -28])
             fg = 'finger_%s%d' % (s, k)
-            kit.group(fg, [fx, -5, -24], 'hand_' + s, rotation=(0, spread * sx, 0))
-            z = -24.0
-            for j, (w, ln, curl) in enumerate(((6.0, 11.0, -8), (5.0, 10.0, -22), (4.0, 9.0, -36))):
+            kit.group(fg, [fx, -5, -32], 'hand_' + s, rotation=(0, -spread * sx, 0))   # outer fingers fan outward
+            z = -32.0
+            for j, (w, ln, curl) in enumerate(((5.6, 10.0, -8), (4.8, 9.0, -22), (3.8, 8.0, -36))):
                 c(fg, 'finger_%s%d_%d' % (s, k, j), [fx - w / 2, -5 - w / 2, z - ln], [fx + w / 2, -5 + w / 2, z + 0.6],
                   rotation=(curl, 0, 0), origin=[fx, -5 + w / 2, z])
                 z -= ln * 0.9
             c(fg, 'claw_%s%d' % (s, k), [fx - 1.5, -8, z - 8], [fx + 1.5, -5, z + 0.5], rotation=(-50, 0, 0),
               origin=[fx, -5.5, z])
         tg = 'thumb_' + s
-        kit.group(tg, [25 * sx, -5, -12], 'hand_' + s, rotation=(0, -60 * sx, 0))
-        z = -12.0
+        kit.group(tg, [23 * sx, -5, -14], 'hand_' + s, rotation=(0, -55 * sx, 0))
+        z = -14.0
         for j, (w, ln, curl) in enumerate(((6.0, 10.0, -12), (4.6, 9.0, -30))):
-            c(tg, 'thumb_%s_%d' % (s, j), [25 * sx - w / 2, -5 - w / 2, z - ln], [25 * sx + w / 2, -5 + w / 2, z + 0.6],
-              rotation=(curl, 0, 0), origin=[25 * sx, -5 + w / 2, z])
+            c(tg, 'thumb_%s_%d' % (s, j), [23 * sx - w / 2, -5 - w / 2, z - ln], [23 * sx + w / 2, -5 + w / 2, z + 0.6],
+              rotation=(curl, 0, 0), origin=[23 * sx, -5 + w / 2, z])
             z -= ln * 0.9
         # hind legs: haunches bulging from the belly's sides, feet poking out
         ell('leg_' + s, 'thigh_' + s, (30 * sx, 18, 12), (12, 16, 18), 7)

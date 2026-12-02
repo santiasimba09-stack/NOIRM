@@ -75,6 +75,9 @@ In `docs/entities/<id>.md` (or the domain's doc), a section "Reference sheet":
    masses, then proportions, then features), re-render, and repeat until every must-match item is within about 10 %.
 
 ## 8. Check in with the owner (required)
+Include close-ups of the parts that hide in full views (hands, face, tail), the part-map sheet and the outline sheets.
+Every critique the owner makes goes into the domain skill's "owner's critiques" list the same day, so the next
+subject starts from it (`noirm-ref-creature` has the list for creatures).
 Send the comparison sheet (`SendUserFile`, display `render`; the owner allowed preview images for this check, an
 exception to "no screenshots") with the reference sheet's must-match list and the open questions. **Wait for their
 answer** before detailing, texturing or animating. After they approve, the domain's build skill takes over (for

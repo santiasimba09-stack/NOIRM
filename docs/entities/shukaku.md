@@ -230,3 +230,13 @@ Owner's answers at the first blockout check (2026-12-02):
 Second blockout: muscular bent arms, hands with spread curved fingers, a bigger tail swinging out low on its left.
 The part-by-part compare is within about 0.1 body heights on the neutral views, except what the poses explain (the
 raised arm in 04, the tail's swing) and the belly in 02, which the trees hide.
+
+## Blockout check 2 and the build (owner, 2026-12-02)
+- "The arms look awesome"; the claws must spread from a palm, not one point → a palm cube with a knuckle per finger,
+  the fingers fanning out and curling down. The tail "should be thicker, just that" → radius 0.2 × body width.
+  "Else, it's great": the detailed model reuses the blockout's shapes exactly (`gen_shukaku_giant.py` imports
+  `blockout_shukaku_giant.py`) and only adds paint and small parts (teeth, nose, scales, claws).
+- Tail motion: "if he goes forward, it should kind of lean back a bit" → the tail leans against his speed in his own
+  frame (forward, sideways, up/down), the springs carry it down the tail, and it swings past rest when he stops.
+- In game the body (feet to the top of the back) is 60 blocks at size 22; the claw tips sink a few blocks into the
+  ground (the fingers curl below the feet), which reads as gripping the earth at that size.

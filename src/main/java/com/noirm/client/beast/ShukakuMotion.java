@@ -17,7 +17,7 @@ import java.util.UUID;
  * postures live here, keyed by entity id). Dropped when the entity leaves the client level.
  */
 public final class ShukakuMotion {
-    static final int TAIL = 12;
+    static final int TAIL = 24;
     private static final Int2ObjectMap<ShukakuMotion> STATE = new Int2ObjectOpenHashMap<>();
 
     final long seed;
@@ -30,6 +30,9 @@ public final class ShukakuMotion {
     float lookYaw, lookPitch;
     float tailEnergy = 0.35f;
     float lastT = -1f, lastBodyYaw = Float.NaN, lastBob;
+    /** Where the body was last frame and its smoothed speed in its own frame (blocks/s): the tail leans against it. */
+    double lastX = Double.NaN, lastY, lastZ;
+    float velFwd, velSide, velUp;
     int lastHurt;
     float hurtFlash;
     byte action, prevAction;

@@ -94,10 +94,12 @@ public class TailedBeast extends PathfinderMob implements Enemy, CombatStats, Co
     private net.minecraft.server.level.ServerBossEvent bossBar;
     /** Shukaku's model height in blocks at scale 1, tail arch included (measured from the .bbmodel). */
     public static final float SHUKAKU_MODEL_HEIGHT = 2.76f;
-    /** The giant's own model (shukaku_giant.bbmodel) is authored this tall, in blocks (measured, tail arch included). */
-    public static final float GIANT_MODEL_HEIGHT = 7.165f;
-    /** The giant's hitbox at scale 1: square, as wide as the body is long, so the head and claws are inside it. */
-    public static final float GIANT_WIDTH = 2.4f, GIANT_HEIGHT = 2.3f;
+    /** The giant's own model (shukaku_giant.bbmodel): its body (feet to the top of the back, tail left out) is authored
+     * this tall in blocks, so the body stands SHUKAKU_MODEL_HEIGHT × size blocks (60 at the default size 22) and the
+     * tail rises far above it, as in the references. */
+    public static final float GIANT_MODEL_HEIGHT = 5.0f;
+    /** The giant's hitbox at scale 1: square, wide enough for the paws planted ahead and to the sides. */
+    public static final float GIANT_WIDTH = 3.4f, GIANT_HEIGHT = 2.76f;
     private int moodHeld;
     private boolean wasOnGround = true;
     private int quietTicks;
@@ -297,7 +299,7 @@ public class TailedBeast extends PathfinderMob implements Enemy, CombatStats, Co
     @Override
     public net.minecraft.world.phys.AABB getBoundingBoxForCulling() {
         float s = scale();
-        return isGiant() ? getBoundingBox().inflate(s * 0.6, s * 0.4, s * 0.6) : super.getBoundingBoxForCulling();
+        return isGiant() ? getBoundingBox().inflate(s * 2.6, 0, s * 2.6).expandTowards(0, s * 4.5, 0) : super.getBoundingBoxForCulling();
     }
 
     @Override

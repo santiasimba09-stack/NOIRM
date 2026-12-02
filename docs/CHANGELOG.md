@@ -2,6 +2,28 @@
 
 Newest first. One entry per working session or PR.
 
+## 2026-12-02 — Giant Shukaku from the reference workflow (branch `claude/wave-shukaku`, PR #10)
+
+- **Reference-reading skills** (owner): `noirm-reference-reading` (the method), `noirm-ref-part-map` (map the parts in
+  every image, then compare part by part) and one checklist per kind of subject (`noirm-ref-creature`, `-gear`,
+  `-weapon`, `-vfx`, `-place`). `noirm-entity-design` and `noirm-entity-textures` now work with them, and a clay
+  blockout check-in with the owner is required before any detail. The owner's critiques are kept in
+  `noirm-ref-creature`. Images stay local in `refs/` (git-ignored, copyrighted).
+- Tools: `tools/models/refmap.py` (part maps and a part-by-part diff table), `tools/models/refcompare.py` (outline
+  overlay from each reference's camera), `preview.py --flat` (clay) and `yaw:pitch` views.
+- **Giant Shukaku rebuilt on the approved blockout** (`tools/beastgen/blockout_shukaku_giant.py`, reused by
+  `gen_shukaku_giant.py`, 911 cubes):
+  - a body wider than tall, a flat face, big bent muscular arms;
+  - hands with a palm and four curled, spread fingers plus a thumb;
+  - a tail three body-widths long and thicker, rising far above the body.
+  - The paint: the black eye mask with blue triangles, blue-lined ears, jagged teeth, scales with eye-shaped marks,
+    dark claws.
+- In game the **body** stands 60 blocks tall (the tail rises higher). The hitbox, paw, mouth and claw points are
+  re-measured.
+- **The tail carries his momentum** (owner): it leans back when he goes forward, swings away from a sideways step,
+  streams up when he drops, and swings past rest when he stops. This adds to the turn lag and the wandering. The
+  22-segment tail spreads the same bend over more joints.
+
 ## 2026-12-02 — Giant Shukaku and the outline rule (v0.24.0, branch `claude/wave-shukaku`; protocol 41, unchanged)
 
 - **Outlines only on what matters** (owner): textures no longer ink every cube edge; only eyes, mouth, nose, ears,
