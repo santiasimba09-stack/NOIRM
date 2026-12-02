@@ -1,6 +1,6 @@
 # Project status
 
-_Last updated: 2026-11-26 · branch `claude/wave-shukaku` · protocol 41 · a short dashboard: history lives in
+_Last updated: 2026-12-02 · branch `claude/wave-squads-wars` · protocol 41 · a short dashboard: history lives in
 [`status/history.md`](status/history.md) and [`CHANGELOG.md`](CHANGELOG.md)._
 
 **Progress map:** https://claude.ai/artifact/2vipQQ4goqPot6eTa3xMQp (page source `docs/progress-map/index.html`; its data
@@ -16,6 +16,11 @@ Inuzuka hound) on top of NOIRM APX 0.1 (= v0.18.0, the baseline). Details: [`CHA
 
 ## In progress
 
+- **NOIRM v0.7 (= v0.25.0), the world wave** (2026-12-02, branch `claude/wave-squads-wars`, draft PR): hunter squads
+  (heat → a hidden scout → a prepared ambush), the Ninja War and small world events, villages much more common, more
+  wild ninjas, and the downed system (players and enemy ninjas). Brief: [`WAVE_WORLD.md`](WAVE_WORLD.md). Waiting for
+  the owner's playtest. Left for later: real terracing (several floor levels), allies carrying a downed body away, a
+  crawling pose on screen.
 - **Giant Shukaku** (2026-12-02, branch `claude/wave-shukaku`): the One-Tail as a 60-block boss with its own model rebuilt
   from the owner's references, a living tail, and the "outline only what matters" rule. Rebuilt with the new reference
   skills (part maps, clay blockout, owner check-ins): the body is 60 blocks, with a much bigger tail that carries his
@@ -35,7 +40,7 @@ Inuzuka hound) on top of NOIRM APX 0.1 (= v0.18.0, the baseline). Details: [`CHA
 
 ## Next steps (in order)
 
-1. **Playtest** Shukaku; if the owner likes the skills' result, the next beasts the same way (Matatabi, Kurama…).
+1. **Playtest** the world wave (v0.7); then Shukaku; if the owner likes the skills' result, the next beasts the same way (Matatabi, Kurama…).
    **Playtest and release** the Hyūga wave; then the owner's next request ([`WAVE_NEXT.md`](WAVE_NEXT.md)).
    Later idea for the Hyūga (needs new content, so not in this wave): main and branch houses, the caged-bird seal.
 2. **On hold:** the remaining Aburame phases (v0.3.1, [`ABURAME.md`](ABURAME.md)), the complex clan work

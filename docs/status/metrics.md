@@ -79,3 +79,16 @@ Quick runner: one system's tests in 2–3 min instead of about 4 min × 2 for th
 - **Helped:** `preview.py --anim` (caught the jaw sign and checked the rear-up in seconds), `bbmodel.py`, the
   quick runner, the design skill's brief template. **Got in the way:** the skills had no rule for autonomous runs
   ("wait for the owner") and didn't ask about the gait up front; both now fixed in the skills.
+
+### The world wave (2026-12-02, branch `claude/wave-squads-wars`, NOIRM v0.7)
+| Who | Tokens | Tool calls | Time | Notes |
+|---|---|---|---|---|
+| One session, no helpers | not shown by the harness | ~110 | ~3.5 h (one worker restart) | Part B, then Part A and the skills pass at the owner's request |
+
+- Test runs: the quick runner 6 times (hunt/event/wild/village/downed/command), the full suite twice at the end.
+- Rework: one hunt test (the test player isn't in the player list: the hunt now keeps a reference); the downed tests
+  (test players have spawn protection: events are posted directly); two worldgen/config failures from a stale
+  `run/world` and `run/config` (moved aside; now noted in the `game-tests`, `village-worldgen` and `add-config-option`
+  skills).
+- Cheaper next time: the new `start-wave`, `add-encounter`, `add-player-data` and `wrap-up` skills cover what this wave
+  had to look up by hand.
