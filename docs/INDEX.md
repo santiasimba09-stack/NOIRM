@@ -16,6 +16,7 @@ the part you need: `python3 tools/dev/docsec.py docs/X.md` prints the outline, `
 |---|---|---|
 | `ROADMAP.md` | 10 | The vision and milestones. When planning a wave. |
 | `WAVE_WORLD.md` | 9 | The world wave (v0.7): hunter squads, the Ninja War and small events, more villages and wild ninjas, the downed system. Hunts, events, worldgen or downed work. |
+| `WAVE_DOWNED_POLISH.md` | 5 | The downed polish (v0.8): crawl pose, carrying the downed to safety, war XP ×5, fame-and-fear heat. Downed, carry or heat work. |
 | `WAVE_NEXT.md` | 2 | The owner's queued requests (next build). When planning. |
 | `WAVE_V03.md`, `WAVE_STYLES_CLANS.md`, `WAVE_CREATOR_UI.md`, `WAVE_JUTSU_VISUALS.md`, `CHAKRA_WAVE.md`, `WAVE_HYUGA.md` | 2-24 | One owner brief per wave (what was asked, in the owner's words). When working on that wave. |
 | `BLUEPRINT.md` | 7 | The owner's master blueprint ("guides, doesn't erase"). Before rebuilding a system. |

@@ -33,8 +33,8 @@ A small follow-up to the world wave ([`WAVE_WORLD.md`](WAVE_WORLD.md)). Branch `
 
 ### Carrying
 - A rescuer that reaches a downed body **while enemies are near** (an enemy within 16 blocks) picks it up; with no
-  enemies near it revives on the spot as before. Rescuers: crew mates, residents, neutral wild ninjas, a grown hound
-  (on its back), or a player **sneak + use** on the body (players always pick up).
+  enemies near it revives on the spot as before. Rescuers: crew mates, residents, neutral wild ninjas, a great hound
+  (on its back, once it's big enough to ride), or a player **sneak + use** on the body (players always pick up).
 - The body rides the carrier (vanilla riding, so everyone sees it smoothly). The carrier is **35 % slower** and **can't
   attack** (its hits are cancelled, NPC carriers drop their target).
 - **NPC carriers** run away from the nearest enemies. Once no enemy is within 16 blocks for `downed.reviveTicks`, they put
@@ -45,8 +45,8 @@ A small follow-up to the world wave ([`WAVE_WORLD.md`](WAVE_WORLD.md)). Branch `
   body (still downed); the carrier can't pick it up again for 3 seconds.
 - The bleed-out timer **pauses while carried**. Enemies can't execute a carried body.
 - **Downed enemy ninjas:** a yielded ninja's group mate (a wild group member nearby, not itself yielded) comes for it,
-  carries it off away from the victor, and once safe both get away (they leave the area). The victor can stop it by
-  hitting the carrier hard.
+  carries it off away from the victor, and once safe it gets back up (30 % health) and rejoins its group. The victor
+  can stop it by hitting the carrier hard, or execute the body on the carrier's shoulders.
 
 ### War XP ×5
 - `events.warXpMultiplier` defaults to **5**. The event cap (`WorldEvents.MAX_XP`) rises from 5 to **10** (the config range
