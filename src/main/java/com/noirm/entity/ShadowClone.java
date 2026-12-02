@@ -328,6 +328,9 @@ public class ShadowClone extends SparringNinja {
         if (level() instanceof ServerLevel level) {
             dispelEffects(level, position().add(0, 1, 0));
         }
+        if (!level().isClientSide()) {
+            com.noirm.master.NinkenPack.onClonePopped(this); // a lightning clone bursts
+        }
         if (owner instanceof Player player && !level().isClientSide()) {
             // What's left of its chakra share comes home, with its memories (and the fatigue they bring).
             if (chakraShare > 0 && !player.getAbilities().instabuild) {

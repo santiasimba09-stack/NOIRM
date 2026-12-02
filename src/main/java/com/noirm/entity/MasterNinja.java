@@ -220,6 +220,9 @@ public class MasterNinja extends SparringNinja {
         if (entityData.get(MASTER_ID).isEmpty() && MasterData.get(MasterData.MIGHT_GUY) != null) {
             setMaster(MasterData.MIGHT_GUY); // from a plain spawn egg: the first master
         }
+        if (roaming && tickCount % 100 == 0) {
+            com.noirm.master.MasterRoaming.checkBody(this); // one body per master in a world
+        }
         if (mode != Mode.CALM) {
             com.noirm.master.MasterBoss.tick(this);
             return;

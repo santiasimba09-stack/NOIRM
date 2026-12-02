@@ -601,6 +601,7 @@ public final class JutsuCaster {
             behavior.cast(context);
             com.noirm.aburame.Swarms.onJutsuCast(caster, def, power); // fire burns swarms, wind scatters them
             Sharingan.onJutsuCast(caster, id);
+            com.noirm.master.ApprenticeEvents.onJutsuCast(caster, id); // lesson steps, homework, the master's eye
         } else {
             behavior.channel(context, tick);
         }

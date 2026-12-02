@@ -174,6 +174,13 @@ public class MasterScreen extends Screen implements NoirmStyled {
                 ty += Theme.LINE;
             }
         }
+        // A canon master: your bond, the arc and step you're on, homework (one line each).
+        for (Component line : info.apprentice()) {
+            if (Ui.text(g, font, line, x + Theme.S3, ty, w - Theme.S3, Theme.GOLD)) {
+                hits.add(new Hit(x, ty, w, Theme.LINE, null, List.of(line)));
+            }
+            ty += Theme.LINE;
+        }
         return ty;
     }
 
