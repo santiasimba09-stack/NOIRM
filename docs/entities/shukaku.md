@@ -143,13 +143,13 @@ prototype (the old `creatures.shukakuScale` key was renamed so saved 1.3 values 
   supposed to be almost flat") with the wide mouth opening right in it, jagged diamond teeth top and bottom, a small flat
   nose, small eyes in black patches with a dark stripe back to each ear, pointed ears swept back with dark tips;
 - **long, muscular arms** (bicep, triceps and forearm bulges) bent at the elbow, reaching the ground in front, big hands
-  with four long two-part curved claws and a thumb; short haunches bulging from the belly's sides, clawed feet poking out;
+  with four long finger-like claws (tapering, curled digits fanning out, dark points) and a thumb; short haunches bulging from the belly's sides, clawed feet poking out;
 - a **tail as big as the body**: 12 segments that rise tall behind and curl forward over the back, fanning wide in the
   middle, covered in staggered rows of big pointed leaf-shaped scales (cut-out cards), each with an eye-shaped navy oval;
 - thin flowing navy **vein lines** everywhere instead of blobs.
 Round masses are stacks of slices (three cubes each: wide, deep, and one turned 45°) shaded from the ellipsoid's own
 normal, so they read as one smooth body; the file stores each mass's shape (`noirm_form`) so the game lights it with smooth
-normals too. 39 bones, 653 cubes, a 1920 px sheet (big plain masses painted at lower density).
+normals too. 39 bones, 663 cubes, a 1920 px sheet (big plain masses painted at lower density).
 Authored 7.17 blocks tall; drawn at 22 × 2.76 / 7.17 ≈ 8.5 so it stands 60 blocks.
 
 **Behaviour** (`entity/BeastGiant`):

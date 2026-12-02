@@ -137,20 +137,27 @@ def build(kit):
         ell('forearm_' + s, 'forearm_muscle_' + s, (24 * sx, 25, -21.5), (8.6, 9, 7.6), 5)
         lo, hi = X(sx, 17, 31)
         c('hand_' + s, 'hand_' + s, [lo, -2, -33], [hi, 5, -15])
+        # finger-like claws (owner's references): four long digits fanning out from the palm, each tapering through
+        # three curled joints to a point, sand-coloured with a dark tip, and a thumb on the inner side
         for k in range(4):
-            fx = 18.2 + k * 3.0
-            lo, hi = X(sx, fx, fx + 2.7)
-            c('hand_' + s, 'finger_%s%d' % (s, k), [lo, -2, -39], [hi, 2, -32.5])
-            m = (lo + hi) / 2
-            c('hand_' + s, 'claw_%s%d' % (s, k), [m - 1.05, -1.6, -43.5], [m + 1.05, 1.6, -38.5], mat='bone', outline=True,
-              rotation=(-12, 0, 0), origin=[m, 1.6, -38.5])
-            c('hand_' + s, 'claw_tip_%s%d' % (s, k), [m - 0.75, -1.6, -47.5], [m + 0.75, 0.8, -43], mat='bone', outline=True,
-              rotation=(-32, 0, 0), origin=[m, 0.8, -43])
-        lo, hi = X(sx, 15.5, 18.5)
-        c('hand_' + s, 'thumb_' + s, [lo, -1.5, -30], [hi, 2, -23.5])
-        m = (lo + hi) / 2
-        c('hand_' + s, 'thumb_claw_' + s, [m - 0.9, -1.2, -34], [m + 0.9, 1.6, -29.5], mat='bone', outline=True,
-          rotation=(-18, 0, 0), origin=[m, 1.6, -29.5])
+            fx = 18.8 + k * 3.5
+            spread = (k - 1.5) * 11 * sx           # fan outward from the middle of the hand
+            fg = 'finger_%s%d' % (s, k)
+            kit.group(fg, [fx * sx, 1.2, -32.5], 'hand_' + s, rotation=(0, -spread, 0))
+            cx = fx * sx
+            for j, (w, h, z0, ln, curl) in enumerate(((3.0, 3.4, -32.5, 6.5, -6), (2.5, 2.8, -38.6, 6.0, -16), (1.9, 2.2, -44.2, 5.5, -30))):
+                c(fg, 'finger_%s%d_%d' % (s, k, j), [cx - w / 2, 1.2 - h / 2, z0 - ln], [cx + w / 2, 1.2 + h / 2, z0 + 0.4],
+                  rotation=(curl, 0, 0), origin=[cx, 1.2 + h / 2, z0], ink=[('z', 'min', 2)] if j == 2 else ())
+            c(fg, 'finger_%s%d_tip' % (s, k), [cx - 0.7, 0.2, -52.4], [cx + 0.7, 1.6, -49.3], mat='bone', outline=True,
+              rotation=(-40, 0, 0), origin=[cx, 1.6, -49.3])
+        tg = 'thumb_' + s
+        kit.group(tg, [16.5 * sx, 1.2, -26], 'hand_' + s, rotation=(0, -38 * sx, 0))
+        tx = 16.5 * sx
+        for j, (w, h, z0, ln, curl) in enumerate(((2.8, 3.2, -26, 5.5, -8), (2.1, 2.5, -31.1, 5.0, -24))):
+            c(tg, 'thumb_%s_%d' % (s, j), [tx - w / 2, 1.2 - h / 2, z0 - ln], [tx + w / 2, 1.2 + h / 2, z0 + 0.4],
+              rotation=(curl, 0, 0), origin=[tx, 1.2 + h / 2, z0])
+        c(tg, 'thumb_%s_tip' % s, [tx - 0.65, 0.3, -38.6], [tx + 0.65, 1.6, -35.8], mat='bone', outline=True,
+          rotation=(-38, 0, 0), origin=[tx, 1.6, -35.8])
         # ---- short hind legs: haunches bulging from the belly's sides, clawed feet poking out
         ell('leg_' + s, 'thigh_' + s, (23 * sx, 18, 12), (9, 12, 13), 6)
         lo, hi = X(sx, 19, 27)

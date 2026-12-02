@@ -11,7 +11,7 @@ Newest first. One entry per working session or PR.
   partner-sized prototype; the key was renamed from `shukakuScale` so saved values don't hide the giant).
   - Its own model, rebuilt from the owner's references: a round egg body with a sunburst belly, a small head with an
     almost flat face and a wide jagged mouth, long muscular arms, haunches with clawed feet, and a huge fan tail of
-    pointed scales curling over the back. 653 cubes, `tools/beastgen/gen_shukaku_giant.py`.
+    pointed scales curling over the back. 663 cubes, `tools/beastgen/gen_shukaku_giant.py`.
   - The shared painter `tools/beastgen/beastkit.py`: round masses from slices, tapered limbs, cut-out scale cards,
     texture density per cube.
   - The model file can store a mass's shape (`noirm_form`, read by `BbModel`), so the game lights sliced masses with
