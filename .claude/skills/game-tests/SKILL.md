@@ -36,6 +36,14 @@ description: Write and run NOIRM game tests (@GameTest), including the quick run
 - **Fixed clans:** use `TestClans.PLAIN`, `FIRE`, `SHARINGAN`, `BYAKUGAN`, `EVERY_NATURE` so random rolls never change timings.
 - **Config overrides:** `NoirmConfig.X.set(...)` in a test; `NoirmConfig.resetAll()` after.
 - Data checks (every JSON parses, lang keys exist) read files via `ModList.get().getModFileById(Noirm.MOD_ID).getFile().findResource(...)` (see `ToolingGameTests.keys`).
+- **Real players:** `ProgressGameTests.player(helper)` gives a `ServerPlayer` with a no-op network handler. It isn't in the
+  level's player list (tick your system for it directly) and has spawn protection (`hurt` does nothing: post
+  `ForgeHooks.onLivingDeath` / a `LivingAttackEvent` instead). Systems that skip test servers (wild spawner, hunts,
+  events, the downed system) need a public entry point or a `testing` switch (`Downed.testing`).
+- **Global state** (world events, config overrides, `testing` switches): set and undo it inside the test's
+  `try/finally`, in its own batch.
+- **Stale run folder:** worldgen tests (`/locate`) and the config defaults test fail on a `run/world` or
+  `run/config/noirm-common.toml` made before a placement or default changed. Move them to your scratch folder and rerun.
 - Add a test for each new mechanic where you can. Client-only things (renderers, HUD) can't be game-tested: use the client smoke test.
 
 ## Known flaky tests
