@@ -2,7 +2,7 @@
 
 Newest first. One entry per working session or PR.
 
-## 2026-12-03 — NOIRM v0.10 (= v0.28.0): the NOIRM world, part 1 (branch `claude/wave-worldgen-1`; protocol 42)
+## 2026-12-03 — NOIRM v0.10 (= v0.28.0): the NOIRM world, part 1 (branch `claude/wave-worldgen-1`; protocol 43 after merging v0.9; no packet changes of its own)
 
 Brief and design: [`WAVE_WORLDGEN.md`](WAVE_WORLDGEN.md) ("WG-1 as built"). **New worlds only:** existing worlds keep
 generating as before.
