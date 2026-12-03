@@ -43,7 +43,7 @@ Session ids don't need tracking: start new ones from the `orchestrate` skill's t
 | process fixes (tooling) | unchanged (0.29.0) | unchanged (44) | on main (#17) |
 | feel fixes (`WAVE_FEEL.md`) | 0.30.0 | 45 | reserved, running |
 | biome beauty (`WAVE_BIOMES.md`) | 0.31.0 | 46 | reserved, running |
-| Sannin part 2 (Jiraiya + summons) | 0.32.0 | 47 | reserved, queued |
+| Sannin part 2 (Jiraiya + summons + clan DNA and Hashirama cells, `WAVE_DNA.md`) | 0.32.0 | 47 | reserved, queued |
 | next | 0.33.0 | 48 | unreserved |
 Rule: waves never pick their own; take the next free pair here, then confirm with
 `python3 tools/dev/protocol.py check origin/main`.
