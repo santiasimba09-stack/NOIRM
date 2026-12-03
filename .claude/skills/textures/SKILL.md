@@ -14,6 +14,7 @@ Run every script from the repository root.
 |---|---|---|
 | Player/NPC skin parts, hair, eyes decals, sage marks | `tools/skingen/gen_parts.py`, `gen_player_parts.py`, `gen_hair.py`, `gen_eye_decals.py`, `gen_sage.py` (`looks.py` = look tables, `pixlib.py` / `hdskin.py` = shared helpers) | `textures/entity/...` parts, `assets/noirm/hair/` |
 | Worn gear, clan clothing, drapes | `tools/gear/gen_gear.py`, `more_gear.py`, `armor_wave.py`, `clan_wear.py`, `drape_art.py` | `textures/models/armor/`, item icons |
+| Masters' outfits (Copy Ninja armour set), plus the master items' icons | `tools/gear/master_wear.py` (`--preview out.png`), `tools/icons/gen_master_icons.py` (joke novel, training bell, master letter) | `textures/models/armor/copy_ninja_layer_*.png`, item icons and models |
 | Weapon icons, held models, weapon moves | `tools/weapongen/gen_weapons.py`, `gen_held.py`, `gen_moves.py`, `gen_blade_anims.py` | `textures/item/`, `data/noirm/weapons/stats.json`, moves |
 | Animations (moves, styles, seals) | `tools/animgen/gen_anims.py`, `gen_styles.py`, `seals.py` (`motion.py` = the authoring kit) | `assets/noirm/player_animation/`, `data/noirm/jutsu_seals/` |
 | Creatures from the entity skills (Shukaku first) | `tools/beastgen/gen_<id>.py` (model + texture + glow from one script; `beastkit.py` = the shared ink painter with round masses, limbs and scale cards; skill `noirm-entity-textures`) | `models/bb/<id>.bbmodel`, `textures/entity/beast/<id>.png`, `<id>_glow.png` |

@@ -141,6 +141,13 @@ public final class PatternMemory {
         return READ_REACT_BONUS * share * share;
     }
 
+    /** How many of {@code opponent}'s patterns {@code npc} has read in their fights (a master's eye reads this). */
+    public static int patternsRead(LivingEntity npc, LivingEntity opponent) {
+        Map<LivingEntity, Memory> all = MEMORIES.get(npc);
+        Memory memory = all == null ? null : all.get(opponent);
+        return memory == null ? 0 : memory.announced.size();
+    }
+
     /** Forgets everything {@code npc} remembers (tests). */
     public static void forget(LivingEntity npc) {
         MEMORIES.remove(npc);

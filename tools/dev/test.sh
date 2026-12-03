@@ -20,6 +20,9 @@ status=0
 for n in $(seq 1 $runs); do
   log="build/gametest-$n.log"
   echo "== game tests${filter:+ matching '$filter'} (run $n/$runs), log: $log"
+  # The game-test framework force-loads every test's area and saves that list in the world; thousands of stale
+  # force-loaded chunks make the next start run out of memory. Each run force-loads what it needs again.
+  rm -f run/world/data/chunks.dat
   flock /tmp/noirm-gradle-heavy.lock ./gradlew runGameTestServer ${filter:+-PnoirmTests="$filter"} > "$log" 2>&1
   python3 tools/dev/gtsummary.py "$log"
   status=$?

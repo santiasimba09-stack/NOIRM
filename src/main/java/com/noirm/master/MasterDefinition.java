@@ -28,10 +28,12 @@ import java.util.Optional;
  *                 for {@code test.seconds}, see {@code medical.MedicTrial})
  * @param natures  natures they have: meditating by them drills those natures faster ({@code nature.NatureDrills})
  * @param jutsu    jutsu they use in their test (a jutsu duel); masters without any fight with their body
+ * @param apprenticeship the canon masters' long apprenticeship ({@link Apprenticeship}); absent for the classic ones
  */
 public record MasterDefinition(String name, String greeting, Optional<ResourceLocation> style, String look,
                                Map<String, ResourceLocation> gear, Stats stats, Test test, boolean grantsStyle, List<Lesson> lessons,
-                               String trial, List<com.noirm.clan.Nature> natures, List<ResourceLocation> jutsu) {
+                               String trial, List<com.noirm.clan.Nature> natures, List<ResourceLocation> jutsu,
+                               Optional<Apprenticeship> apprenticeship) {
 
     public static final Codec<MasterDefinition> CODEC = RecordCodecBuilder.create(i -> i.group(
             Codec.STRING.fieldOf("name").forGetter(MasterDefinition::name),
@@ -45,8 +47,14 @@ public record MasterDefinition(String name, String greeting, Optional<ResourceLo
             Lesson.CODEC.listOf().optionalFieldOf("lessons", List.of()).forGetter(MasterDefinition::lessons),
             Codec.STRING.optionalFieldOf("trial", "spar").forGetter(MasterDefinition::trial),
             com.noirm.clan.Nature.CODEC.listOf().optionalFieldOf("natures", List.of()).forGetter(MasterDefinition::natures),
-            ResourceLocation.CODEC.listOf().optionalFieldOf("jutsu", List.of()).forGetter(MasterDefinition::jutsu)
+            ResourceLocation.CODEC.listOf().optionalFieldOf("jutsu", List.of()).forGetter(MasterDefinition::jutsu),
+            Apprenticeship.CODEC.optionalFieldOf("apprenticeship").forGetter(MasterDefinition::apprenticeship)
     ).apply(i, MasterDefinition::new));
+
+    /** The long apprenticeship (bond, arcs, roaming, boss), or null for the classic masters (docs/WAVE_MASTERS.md). */
+    public Apprenticeship apprentice() {
+        return apprenticeship.orElse(null);
+    }
 
     public Optional<Lesson> lesson(String id) {
         return lessons.stream().filter(l -> l.id().equals(id)).findFirst();
@@ -100,10 +108,11 @@ public record MasterDefinition(String name, String greeting, Optional<ResourceLo
      * @param rank      the player rank needed ({@code genin}, {@code chunin}, {@code jonin}…), or "" for none
      * @param ryo       the price in ryo (paid when you learn it, or each time for a service)
      * @param style     the fighting style it teaches (null for none; see {@code combat.StyleSystem})
+     * @param arc       an apprenticeship arc (this master's) you must finish first, or "" ({@link Apprenticeship.Arc})
      */
     public record Lesson(String id, ResourceLocation jutsu, float taijutsu, float speed, boolean test, List<String> after,
                          Map<ResourceLocation, Integer> mastery, float control, String perk, String service, String rank, int ryo,
-                         ResourceLocation style) {
+                         ResourceLocation style, String arc) {
         public static final Codec<Lesson> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.STRING.fieldOf("id").forGetter(Lesson::id),
                 ResourceLocation.CODEC.optionalFieldOf("jutsu").forGetter(l -> Optional.ofNullable(l.jutsu())),
@@ -117,9 +126,10 @@ public record MasterDefinition(String name, String greeting, Optional<ResourceLo
                 Codec.STRING.optionalFieldOf("service", "").forGetter(Lesson::service),
                 Codec.STRING.optionalFieldOf("rank", "").forGetter(Lesson::rank),
                 Codec.intRange(0, 1_000_000).optionalFieldOf("ryo", 0).forGetter(Lesson::ryo),
-                ResourceLocation.CODEC.optionalFieldOf("style").forGetter(l -> Optional.ofNullable(l.style()))
-        ).apply(i, (id, jutsu, taijutsu, speed, test, after, mastery, control, perk, service, rank, ryo, style) ->
-                new Lesson(id, jutsu.orElse(null), taijutsu, speed, test, after, mastery, control, perk, service, rank, ryo, style.orElse(null))));
+                ResourceLocation.CODEC.optionalFieldOf("style").forGetter(l -> Optional.ofNullable(l.style())),
+                Codec.STRING.optionalFieldOf("arc", "").forGetter(Lesson::arc)
+        ).apply(i, (id, jutsu, taijutsu, speed, test, after, mastery, control, perk, service, rank, ryo, style, arc) ->
+                new Lesson(id, jutsu.orElse(null), taijutsu, speed, test, after, mastery, control, perk, service, rank, ryo, style.orElse(null), arc)));
 
         /** Whether this lesson teaches a fighting style. */
         public boolean teachesStyle() {

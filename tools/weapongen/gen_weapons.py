@@ -20,6 +20,7 @@ yari: wind, tonfa: earth, tantō: white lightning): the item model draws them fu
 weapon while its wielder's chakra flows into it. Long weapons also get a straight "held" texture
 and model (tools/weapongen/gen_held.py).
 """
+import json
 import math
 import os
 import sys
@@ -88,6 +89,7 @@ WIND = Mat(0xF4FFF8, 0xB6F2DA, 0x6ACFAE, 0x2E8E78, 0x14483E)
 FIRE = Mat(0xFFF8D8, 0xFFD24A, 0xFF8A1E, 0xD2381A, 0x6A120A)
 EARTH = Mat(0xFFF0C8, 0xF2C46A, 0xC88A34, 0x8A5A20, 0x46300E)
 WHITE_LIGHT = Mat(0xFFFFFF, 0xF2F8FF, 0xCFE4FA, 0x96B8E6, 0x4E70A8)
+SABRE_STEEL = Mat(0xFFFFFF, 0xEEF2F6, 0xC9D3DE, 0x8E9CB0, 0x3C4658)    # pale white-silver
 
 
 # ---------------------------------------------------------------- noise
@@ -570,6 +572,40 @@ def tanto(glow=False):
     return cv
 
 
+def white_chakra_sabre(glow=False):
+    """The White Chakra Sabre: a short straight tanto-length blade, pale white-silver, with a faint
+    blue-white glow line down it, a plain dark wrapped grip and a small round guard. The glow layer
+    is that line plus a soft halo (drawn full-bright while chakra flows)."""
+    cv = Canvas()
+    start, end = (2.4, 13.6), (13.4, 2.6)
+    if glow:
+        along(cv, start, end, [
+            (0.50, 0.86, 1.3, 1.4, glow_blade(WHITE_LIGHT, 166)),
+            (0.86, 1.00, 1.4, 0.15, glow_blade(WHITE_LIGHT, 166)),
+        ])
+        return cv
+    base = blade(SABRE_STEEL, 165, double=True)
+
+    def lit(c):
+        col = base(c)
+        if col is not None and abs(c.n - 0.02) < 0.16 and 0.1 < c.k < 0.97:
+            col = mix(col, LIGHTNING.light, 0.7)   # the faint blue-white line
+        return col
+    along(cv, start, end, [
+        (0.00, 0.06, 0.95, 0.95, metal(DSTEEL, 161)),                  # pommel cap
+        (0.06, 0.40, 0.88, 0.88, wrap_diamond(CLOTH, CLOTH, 162, 1.0)),  # plain dark wrap
+        (0.40, 0.45, 1.5, 1.5, metal(DSTEEL, 163)),                    # the round guard
+        (0.45, 0.50, 1.0, 1.0, metal(SABRE_STEEL, 164)),               # collar
+        (0.50, 0.86, 1.0, 1.1, lit),
+        (0.86, 1.00, 1.1, 0.0, lit),
+    ])
+    # a round guard: a small disc on the line, across the blade
+    gx, gy = start[0] + (end[0] - start[0]) * 0.425, start[1] + (end[1] - start[1]) * 0.425
+    disc(cv, gx, gy, 1.15, metal(DSTEEL, 163))
+    outline(cv)
+    return cv
+
+
 def ninjato():
     cv = Canvas()
     along(cv, (1.2, 14.8), (14.9, 1.1), [
@@ -1004,6 +1040,7 @@ ICONS = {
     "kusarigama": kusarigama,
     # v0.13 weapons
     "tanto": lambda: tanto(),
+    "white_chakra_sabre": lambda: white_chakra_sabre(),
     "katana": lambda: katana(),
     "nodachi": lambda: nodachi(),
     "tonfa": lambda: tonfa(),
@@ -1020,7 +1057,21 @@ GLOWS = {
     "yari_glow": lambda: yari(glow=True),
     "tonfa_glow": lambda: tonfa(glow=True),
     "tanto_glow": lambda: tanto(glow=True),
+    "white_chakra_sabre_glow": lambda: white_chakra_sabre(glow=True),
 }
+
+
+def write_sabre_models():
+    """Item models for the sabre, shaped like tanto.json / tanto_flow.json (a glow layer while chakra flows)."""
+    mdir = "src/main/resources/assets/noirm/models/item"
+    plain = {"parent": "minecraft:item/handheld", "textures": {"layer0": "noirm:item/white_chakra_sabre"},
+             "overrides": [{"predicate": {"noirm:flow": 1}, "model": "noirm:item/white_chakra_sabre_flow"}]}
+    flow = {"parent": "minecraft:item/handheld", "loader": "forge:item_layers",
+            "textures": {"layer0": "noirm:item/white_chakra_sabre", "layer1": "noirm:item/white_chakra_sabre_glow"},
+            "forge_data": {"layers": {"1": {"block_light": 15, "sky_light": 15}}}}
+    for name, data in (("white_chakra_sabre", plain), ("white_chakra_sabre_flow", flow)):
+        with open(os.path.join(mdir, name + ".json"), "w") as f:
+            f.write(json.dumps(data, indent=2) + "\n")
 
 
 def main():
@@ -1044,6 +1095,7 @@ def main():
             sheet.alpha_composite(img.resize((16, 16), Image.BOX), (ox, oy + N * 2 + 8))
             sheet.alpha_composite(img.resize((32, 32), Image.BOX), (ox + 24, oy + N * 2 + 8))
         sheet.save(out)
+    write_sabre_models()
     print("wrote", len(images), f"textures ({N}x{N}) to", OUT)
 
 

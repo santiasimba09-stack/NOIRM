@@ -41,6 +41,8 @@ public final class JutsuBehaviors {
             Map.entry("burst", JutsuBehaviors::burst),
             Map.entry("wall", JutsuBehaviors::wall),
             Map.entry("dash_strike", JutsuBehaviors::dashStrike),
+            Map.entry("ninken_pack", com.noirm.master.NinkenPack::cast),
+            Map.entry("lightning_clone", com.noirm.master.NinkenPack::lightningClone),
             Map.entry("substitution", JutsuBehaviors::substitution),
             Map.entry("flicker", BodyFlicker::cast),
             Map.entry("hiraishin", com.noirm.hiraishin.HiraishinJump::cast),
@@ -330,6 +332,16 @@ public final class JutsuBehaviors {
             caster.addEffect(new MobEffectInstance(MobEffects.DARKNESS, 30, 0, false, false));
             com.noirm.combat.CombatSystem.stun(caster, 6);
         }
+        if (victim != null && com.noirm.dojutsu.Sharingan.activeStage(caster) == 0 && countersTunnelVision(victim, caster)) {
+            // Tunnel vision (canon): the charge runs straight, so a raised guard or a dodge meets it. Countered: the
+            // thrust glances off and the caster is left open. The Sharingan reads the counter and avoids this.
+            com.noirm.combat.CombatSystem.stun(caster, TUNNEL_VISION_COUNTER_STUN);
+            JutsuEffects.particles(victim, ParticleTypes.CRIT, 12, 0.4, 0.2);
+            if (caster instanceof net.minecraft.world.entity.player.Player player) {
+                player.displayClientMessage(net.minecraft.network.chat.Component.translatable("message.noirm.chidori.countered"), true);
+            }
+            victim = null;
+        }
         if (victim != null) {
             JutsuEffects.hit(caster, victim, (p.damage() + p.chargeDamage() * ctx.charge()) * ctx.power(), p.knockback(),
                     p.posture() * ctx.power(), p.fireSeconds(), direction);
@@ -341,6 +353,15 @@ public final class JutsuBehaviors {
             com.noirm.vfx.LightningVfx.groundForks(level, victim.position(), 3.5f, 5);
         }
         sound(caster, com.noirm.sound.NoirmSounds.LIGHTNING_SNAP.get(), 0.7f, 1.26f);
+    }
+
+    /** Stun (ticks) on a lightning charge whose tunnel vision was countered. */
+    public static final int TUNNEL_VISION_COUNTER_STUN = 30;
+
+    /** Whether {@code victim} is guarding or dodging the charge right now (only Chidori and Raikiri: the lightning thrusts). */
+    static boolean countersTunnelVision(LivingEntity victim, LivingEntity caster) {
+        com.noirm.combat.CombatState state = com.noirm.combat.CombatStates.getIfPresent(victim);
+        return state != null && com.noirm.combat.CombatSystem.classify(victim, state, caster) != com.noirm.combat.CombatSystem.Outcome.HIT;
     }
 
     // ------------------------------------------------------------ substitution / flicker

@@ -474,6 +474,7 @@ public final class HunterSquads {
 
     /** The squad encircles the player and opens with traps. */
     static void strike(ServerLevel level, ServerPlayer player, Hunt hunt) {
+        com.noirm.master.MasterBoss.comeToAid(player, "ambush"); // a master may come to their pupil's side
         RandomSource random = level.getRandom();
         int size = Math.min(NoirmConfig.HUNT_MAX_SQUAD.get(), Heat.squadSize(hunt.heat, NoirmConfig.HUNT_MAX_SQUAD.get()) + hunt.reinforcements);
         float danger = WildSpawner.danger(level, player.blockPosition(), WildSpawner.playedTicks(player));

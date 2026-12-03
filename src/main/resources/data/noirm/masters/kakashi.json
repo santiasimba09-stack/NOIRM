@@ -1,0 +1,475 @@
+{
+  "name": "master.noirm.kakashi",
+  "greeting": "master.noirm.kakashi.greeting",
+  "look": "copy_ninja:1",
+  "gear": {
+    "head": "noirm:copy_ninja_headband",
+    "chest": "noirm:copy_ninja_vest",
+    "legs": "noirm:copy_ninja_pants",
+    "feet": "noirm:copy_ninja_sandals"
+  },
+  "stats": {
+    "speed": 90,
+    "taijutsu": 80,
+    "vitality": 70
+  },
+  "trial": "bell",
+  "test": {
+    "hits": 0,
+    "posture_breaks": 0,
+    "seconds": 120,
+    "level": 0.35,
+    "end_health": 0.3
+  },
+  "grants_style": false,
+  "natures": [
+    "lightning",
+    "earth"
+  ],
+  "jutsu": [
+    "noirm:raiton/chidori",
+    "noirm:universal/substitution"
+  ],
+  "lessons": [
+    {
+      "id": "chidori",
+      "jutsu": "noirm:raiton/chidori",
+      "arc": "chidori",
+      "speed": 20
+    },
+    {
+      "id": "lightning_clone",
+      "jutsu": "noirm:raiton/lightning_clone",
+      "arc": "lightning_clone"
+    },
+    {
+      "id": "headhunter",
+      "jutsu": "noirm:doton/headhunter",
+      "arc": "earth_trick"
+    },
+    {
+      "id": "ninken_pack",
+      "jutsu": "noirm:hound/ninken_pack",
+      "arc": "ninken"
+    },
+    {
+      "id": "team_tactics",
+      "perk": "team_tactics",
+      "arc": "teamwork"
+    },
+    {
+      "id": "nature_his_way",
+      "perk": "nature_insight",
+      "arc": "nature_his_way"
+    },
+    {
+      "id": "raikiri",
+      "jutsu": "noirm:raiton/raikiri",
+      "arc": "raikiri",
+      "speed": 40,
+      "after": [
+        "chidori"
+      ]
+    },
+    {
+      "id": "copy_mastery",
+      "perk": "copy_mastery",
+      "arc": "copy"
+    },
+    {
+      "id": "kamui",
+      "jutsu": "noirm:mangekyo/kamui",
+      "arc": "kamui"
+    }
+  ],
+  "apprenticeship": {
+    "loves": [
+      "noirm:joke_novel"
+    ],
+    "likes": [
+      "minecraft:cooked_salmon",
+      "minecraft:cooked_cod",
+      "minecraft:baked_potato"
+    ],
+    "dislikes": [
+      "minecraft:cake",
+      "minecraft:cookie",
+      "minecraft:pumpkin_pie"
+    ],
+    "rivals": [],
+    "home": "memorial_stone",
+    "routine": {
+      "arrive": 0,
+      "leave": 5000,
+      "late_min": 400,
+      "late_max": 2000
+    },
+    "excuses": 5,
+    "lore": 4,
+    "arcs": [
+      {
+        "id": "chakra_feet",
+        "bond": 2,
+        "steps": [
+          {
+            "type": "story",
+            "text": "master.noirm.kakashi.story.chakra_feet.1"
+          },
+          {
+            "type": "drill",
+            "event": "tree_climb",
+            "amount": 90
+          },
+          {
+            "type": "drill",
+            "event": "water_walk",
+            "amount": 90
+          },
+          {
+            "type": "spar"
+          }
+        ],
+        "xp": {
+          "reserves": 20
+        }
+      },
+      {
+        "id": "speed",
+        "bond": 2,
+        "after": [
+          "chakra_feet"
+        ],
+        "steps": [
+          {
+            "type": "story",
+            "text": "master.noirm.kakashi.story.speed.1"
+          },
+          {
+            "type": "drill",
+            "event": "sprint",
+            "amount": 300
+          },
+          {
+            "type": "wait",
+            "days": 1
+          },
+          {
+            "type": "spar"
+          }
+        ],
+        "xp": {
+          "speed": 40
+        }
+      },
+      {
+        "id": "ninken",
+        "bond": 2,
+        "after": [
+          "chakra_feet"
+        ],
+        "steps": [
+          {
+            "type": "story",
+            "text": "master.noirm.kakashi.story.ninken.1"
+          },
+          {
+            "type": "errand",
+            "item": "minecraft:cooked_beef",
+            "count": 8
+          },
+          {
+            "type": "field",
+            "event": "kill",
+            "amount": 6
+          },
+          {
+            "type": "story",
+            "text": "master.noirm.kakashi.story.ninken.2"
+          }
+        ]
+      },
+      {
+        "id": "chidori",
+        "bond": 2,
+        "after": [
+          "speed"
+        ],
+        "steps": [
+          {
+            "type": "story",
+            "text": "master.noirm.kakashi.story.chidori.1"
+          },
+          {
+            "type": "drill",
+            "event": "jutsu:noirm:raiton/chidori",
+            "amount": 10
+          },
+          {
+            "type": "field",
+            "event": "kill",
+            "amount": 5
+          },
+          {
+            "type": "spar"
+          },
+          {
+            "type": "story",
+            "text": "master.noirm.kakashi.story.chidori.2"
+          }
+        ]
+      },
+      {
+        "id": "lightning_clone",
+        "bond": 2,
+        "after": [
+          "chidori"
+        ],
+        "steps": [
+          {
+            "type": "story",
+            "text": "master.noirm.kakashi.story.lightning_clone.1"
+          },
+          {
+            "type": "field",
+            "event": "kill_ninja",
+            "amount": 3
+          },
+          {
+            "type": "wait",
+            "days": 1
+          },
+          {
+            "type": "story",
+            "text": "master.noirm.kakashi.story.lightning_clone.2"
+          }
+        ]
+      },
+      {
+        "id": "earth_trick",
+        "bond": 2,
+        "after": [
+          "chidori"
+        ],
+        "steps": [
+          {
+            "type": "story",
+            "text": "master.noirm.kakashi.story.earth_trick.1"
+          },
+          {
+            "type": "errand",
+            "item": "minecraft:clay_ball",
+            "count": 16
+          },
+          {
+            "type": "field",
+            "event": "kill",
+            "amount": 8
+          },
+          {
+            "type": "story",
+            "text": "master.noirm.kakashi.story.earth_trick.2"
+          }
+        ]
+      },
+      {
+        "id": "copy",
+        "bond": 2,
+        "sharingan": 2,
+        "steps": [
+          {
+            "type": "story",
+            "text": "master.noirm.kakashi.story.copy.1"
+          },
+          {
+            "type": "field",
+            "event": "copy",
+            "amount": 3
+          },
+          {
+            "type": "spar"
+          }
+        ]
+      },
+      {
+        "id": "teamwork",
+        "bond": 3,
+        "after": [
+          "lightning_clone"
+        ],
+        "steps": [
+          {
+            "type": "story",
+            "text": "master.noirm.kakashi.story.teamwork.1"
+          },
+          {
+            "type": "field",
+            "event": "crew_kill",
+            "amount": 10
+          },
+          {
+            "type": "spar"
+          },
+          {
+            "type": "story",
+            "text": "master.noirm.kakashi.story.teamwork.2"
+          }
+        ],
+        "bond_reward": 12
+      },
+      {
+        "id": "nature_his_way",
+        "bond": 3,
+        "after": [
+          "teamwork"
+        ],
+        "steps": [
+          {
+            "type": "story",
+            "text": "master.noirm.kakashi.story.nature_his_way.1"
+          },
+          {
+            "type": "drill",
+            "event": "leaf",
+            "amount": 180
+          },
+          {
+            "type": "wait",
+            "days": 2
+          },
+          {
+            "type": "spar"
+          }
+        ],
+        "xp": {
+          "reserves": 30
+        }
+      },
+      {
+        "id": "raikiri",
+        "bond": 3,
+        "after": [
+          "chidori",
+          "nature_his_way"
+        ],
+        "steps": [
+          {
+            "type": "story",
+            "text": "master.noirm.kakashi.story.raikiri.1"
+          },
+          {
+            "type": "drill",
+            "event": "jutsu:noirm:raiton/chidori",
+            "amount": 25
+          },
+          {
+            "type": "field",
+            "event": "kill_ninja",
+            "amount": 8
+          },
+          {
+            "type": "wait",
+            "days": 2
+          },
+          {
+            "type": "spar"
+          },
+          {
+            "type": "story",
+            "text": "master.noirm.kakashi.story.raikiri.2"
+          }
+        ],
+        "bond_reward": 15
+      },
+      {
+        "id": "kamui",
+        "bond": 3,
+        "mangekyo": true,
+        "after": [
+          "copy"
+        ],
+        "steps": [
+          {
+            "type": "story",
+            "text": "master.noirm.kakashi.story.kamui.1"
+          },
+          {
+            "type": "wait",
+            "days": 3
+          },
+          {
+            "type": "spar"
+          },
+          {
+            "type": "story",
+            "text": "master.noirm.kakashi.story.kamui.2"
+          }
+        ]
+      },
+      {
+        "id": "bells_again",
+        "bond": 3,
+        "after": [
+          "raikiri",
+          "earth_trick",
+          "ninken"
+        ],
+        "steps": [
+          {
+            "type": "story",
+            "text": "master.noirm.kakashi.story.bells_again.1"
+          },
+          {
+            "type": "bell"
+          },
+          {
+            "type": "story",
+            "text": "master.noirm.kakashi.story.bells_again.2"
+          }
+        ],
+        "bond_reward": 20
+      }
+    ],
+    "graduation": {
+      "arcs": [
+        "chakra_feet",
+        "speed",
+        "ninken",
+        "chidori",
+        "lightning_clone",
+        "earth_trick",
+        "teamwork",
+        "nature_his_way",
+        "raikiri",
+        "bells_again"
+      ],
+      "title": "title.noirm.disciple_kakashi",
+      "items": [
+        "noirm:copy_ninja_headband",
+        "noirm:copy_ninja_vest",
+        "noirm:copy_ninja_pants",
+        "noirm:copy_ninja_sandals",
+        "noirm:white_chakra_sabre",
+        "noirm:master_letter"
+      ]
+    },
+    "boss": {
+      "stats": {
+        "speed": 300,
+        "taijutsu": 300,
+        "vitality": 300
+      },
+      "jutsu": [
+        "noirm:raiton/chidori",
+        "noirm:raiton/raikiri",
+        "noirm:raiton/lightning_clone",
+        "noirm:doton/headhunter",
+        "noirm:universal/substitution"
+      ],
+      "pack": 4,
+      "evasion": 0.25,
+      "return_days": 5,
+      "grudge_days": 10
+    },
+    "help": 0.3
+  }
+}

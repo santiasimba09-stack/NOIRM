@@ -78,8 +78,28 @@ public final class MasterSystem {
         if (player.getHealth() < player.getMaxHealth() * SPAR_MIN_HEALTH) {
             return Component.translatable("screen.noirm.master.why.rest");
         }
-        return null;
+        if (master.mode() != MasterNinja.Mode.CALM) {
+            return Component.translatable("screen.noirm.master.why.busy");
+        }
+        return Apprentices.testBlocker(player, data, master.masterId(), def);
     }
+
+    /** How strongly they fight in a spar: the test's level, and for a canon master a little more with each arc you finished. */
+    public static float sparLevel(Player student, ResourceLocation id, MasterDefinition def) {
+        float level = def.test().level();
+        if (Apprentices.isCanon(def) && student != null && id != null) {
+            ShinobiData data = ShinobiCapability.get(student).orElse(null);
+            ApprenticeRecord rec = data == null ? null : data.masters().apprenticeIfAny(id.toString());
+            if (rec != null) {
+                level += SPAR_LEVEL_PER_ARC * rec.arcsDone.size();
+            }
+        }
+        return Math.min(SPAR_MAX_LEVEL, level);
+    }
+
+    /** A canon master's spar gets this much harder per finished arc, up to {@link #SPAR_MAX_LEVEL} of their strength. */
+    public static final float SPAR_LEVEL_PER_ARC = 0.08f;
+    public static final float SPAR_MAX_LEVEL = 0.9f;
 
     /** Starts the test. Returns whether it started (if not, the player is told why). */
     public static boolean startSpar(Player player, MasterNinja master) {
@@ -98,6 +118,9 @@ public final class MasterSystem {
         if (com.noirm.medical.MedicTrial.isTrialMaster(master)) {
             return com.noirm.medical.MedicTrial.start(player, master); // keep a patient alive, not a spar
         }
+        if (BellTest.wants(player, master)) {
+            return BellTest.start(player, master); // Kakashi's bells: teamwork, not a spar
+        }
         CombatSystem.setCombatMode(player, true); // a spar is a fight: hands up
         master.beginSpar(player);
         player.sendSystemMessage(Component.translatable("message.noirm.master.spar_start", master.getDisplayName(),
@@ -108,11 +131,16 @@ public final class MasterSystem {
 
     /** Called by the master when a spar ends. */
     public static void onSparEnded(Player student, MasterNinja master, boolean passed, String messageKey) {
+        boolean bell = BellTest.ended(student, master, passed);
+        boolean wasPupil = ShinobiCapability.get(student).map(d -> d.masters().passed(String.valueOf(master.masterId()))).orElse(false);
         student.sendSystemMessage(Component.translatable(messageKey, master.getDisplayName())
                 .withStyle(passed ? ChatFormatting.GREEN : ChatFormatting.GRAY));
         if (passed) {
             passTest(student, master.masterId());
             student.level().playSound(null, master.blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.NEUTRAL, 0.8f, 1.2f);
+        }
+        if (wasPupil) {
+            Apprentices.onSparEnded(student, master, passed, bell); // the entry test itself isn't a lesson step
         }
     }
 
@@ -128,6 +156,7 @@ public final class MasterSystem {
                 player.sendSystemMessage(Component.translatable("message.noirm.style.unlocked",
                         Component.translatable(StyleSystem.translationKey(def.style().get()))).withStyle(ChatFormatting.AQUA));
             }
+            Apprentices.onTestPassed(player, data, masterId);
             data.markDirty();
             data.markPowersDirty();
         });
@@ -144,14 +173,23 @@ public final class MasterSystem {
             return;
         }
         if (event.getSource().getEntity() instanceof MasterNinja master && victim instanceof Player player) {
+            if (master.mode() == MasterNinja.Mode.BOSS && master.modePlayer() == player) {
+                return; // a real fight: no floor
+            }
             if (master.sparPartner() != player) {
                 event.setCanceled(true);
                 return;
             }
+            master.countTaken();
             float floor = floor(player, master.definition());
             if (player.getHealth() - event.getAmount() <= floor) {
                 event.setAmount(Math.max(0f, player.getHealth() - floor));
                 master.endSpar(false, "message.noirm.master.you_fell");
+            }
+        } else if (victim instanceof MasterNinja master && master.isSparring() && BellTest.active(master)) {
+            float floor = floor(master, master.definition()); // the bells: worn down, he just shrugs it off
+            if (master.getHealth() - event.getAmount() <= floor) {
+                event.setAmount(Math.max(0f, master.getHealth() - floor));
             }
         } else if (victim instanceof MasterNinja master && master.isSparring() && event.getSource().getEntity() == master.sparPartner()) {
             float floor = floor(master, master.definition());
@@ -182,6 +220,10 @@ public final class MasterSystem {
         if (lesson.teachesJutsu() ? JutsuData.get(lesson.jutsu()) == null
                 : lesson.teachesStyle() ? com.noirm.combat.CombatData.style(lesson.style()) == null : !MasterPerks.known(lesson)) {
             return Component.translatable("screen.noirm.master.why.unknown");
+        }
+        Component apprentice = Apprentices.lessonBlocker(data, masterId, def, lesson, null);
+        if (apprentice != null) {
+            return apprentice;
         }
         if (lesson.test() && !data.masters().passed(key)) {
             return Component.translatable("screen.noirm.master.why.test");
@@ -232,6 +274,10 @@ public final class MasterSystem {
 
     /** As the other {@code lessonBlocker}, plus what a service needs from the player (an eye to transplant...). */
     public static Component lessonBlocker(Player player, ShinobiData data, ResourceLocation masterId, MasterDefinition def, MasterDefinition.Lesson lesson) {
+        Component grudge = Apprentices.lessonBlocker(data, masterId, def, lesson, Apprentices.day(player.level()));
+        if (grudge != null) {
+            return grudge;
+        }
         Component blocker = lessonBlocker(data, masterId, def, lesson);
         return blocker != null || !lesson.isService() ? blocker : MasterPerks.serviceBlocker(player, data, lesson);
     }
@@ -265,6 +311,7 @@ public final class MasterSystem {
             return false;
         }
         data.masters().learn(masterId.toString(), lessonId);
+        Apprentices.onLessonLearned(player, data, masterId);
         if (lesson.teachesJutsu()) {
             data.jutsu().learn(lesson.jutsu(), false);
             data.jutsu().equipIfRoom(lesson.jutsu());

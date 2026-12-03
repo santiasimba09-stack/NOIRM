@@ -1,0 +1,5 @@
+{
+  "nature": "lightning", "cast": "tap", "behavior": "lightning_clone", "rank": "A",
+  "chakra_cost": 30, "cooldown": 400,
+  "params": { "damage": 8, "stun": 30, "duration": 400 }
+}

@@ -233,6 +233,9 @@ public final class WorldEvents extends SavedData {
     public void join(Player player, int side) {
         sides.put(player.getUUID(), side);
         setDirty();
+        if (side != SIDE_NEUTRAL && player instanceof net.minecraft.server.level.ServerPlayer sp) {
+            com.noirm.master.MasterBoss.comeToAid(sp, "war"); // a master may march beside their pupil
+        }
     }
 
     /** How many war ninjas of {@code side} are loaded (0 = both). */

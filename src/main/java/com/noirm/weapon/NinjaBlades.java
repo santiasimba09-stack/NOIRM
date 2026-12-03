@@ -41,6 +41,14 @@ public final class NinjaBlades {
     /** Tessen: an iron war fan. Quick strikes, a shoving gust, swats thrown things away. */
     public static final RegistryObject<NinjaBladeItem> TESSEN = blade("tessen", Rarity.COMMON);
 
+    /** The White Chakra Sabre: a master's tanto; stronger, tougher, a longer backstab stun. */
+    public static final RegistryObject<NinjaBladeItem> WHITE_CHAKRA_SABRE = blade("white_chakra_sabre", Rarity.EPIC);
+
+    /** Blades only a master gives (no recipe, never carried by ninjas): the white chakra sabre. */
+    public static boolean isMasterGift(net.minecraft.resources.ResourceLocation id) {
+        return id != null && id.getPath().equals("white_chakra_sabre");
+    }
+
     private NinjaBlades() {}
 
     private static RegistryObject<NinjaBladeItem> blade(String id, Rarity rarity) {
