@@ -95,10 +95,12 @@ public final class Perks {
     /** A player's totals. */
     public static EnumMap<Perk, Float> totals(ShinobiData data) {
         TalentData talents = data.talents();
-        long key = ((long) data.identity().version() << 40) ^ ((long) talents.changes() << 16) ^ Talents.version();
+        long key = ((long) data.identity().version() << 40) ^ ((long) talents.changes() << 16) ^ Talents.version()
+                ^ ((long) data.dna().changes() << 52); // foreign blood (docs/WAVE_DNA.md)
         EnumMap<Perk, Float> cached = talents.cached(key);
         if (cached == null) {
             cached = resolve(data.identity().perks(), talents.talents());
+            com.noirm.dna.Genome.contribute(cached, data.dna());
             talents.cache(key, cached);
         }
         return cached;

@@ -11,7 +11,7 @@ import net.minecraftforge.network.simple.SimpleChannel;
 /** NOIRM's network channel: every packet between server and client is registered here. */
 public final class NoirmNetwork {
     /** Bump this when packets change, so mismatched client/server versions refuse to connect. */
-    private static final String PROTOCOL_VERSION = "44";
+    private static final String PROTOCOL_VERSION = "47";
 
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             Noirm.id("main"),
@@ -135,6 +135,7 @@ public final class NoirmNetwork {
         id = com.noirm.mission.CareerPackets.register(CHANNEL, id); // ryo, missions, rank, shops
         id = com.noirm.nature.NaturePackets.register(CHANNEL, id); // hidden natures and nature drills
         id = com.noirm.senjutsu.SagePackets.register(CHANNEL, id); // the sage path: marks, stone skin
+        id = com.noirm.dna.DnaPackets.register(CHANNEL, id); // Hashirama cells: the wood grain (protocol 46)
         id = com.noirm.bounty.BountyPackets.register(CHANNEL, id); // ninja classes and the bingo book
         id = com.noirm.workshop.WorkshopPackets.register(CHANNEL, id); // the jutsu workshop and the training screen
         id = com.noirm.pills.PillPackets.register(CHANNEL, id); // foods and pills: effects, cooldowns, the apothecary

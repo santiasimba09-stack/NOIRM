@@ -39,6 +39,7 @@ public class NoirmPlayerRenderer extends PlayerRenderer {
         addLayer(new EyeDecalLayer<>(this)); // the high-detail eyes
         addLayer(new HairLayer<>(this)); // 3D hair from the look
         addLayer(new SageLayer<>(this)); // sage marks and eyes, the stone skin of petrification
+        addLayer(new CellsLayer<>(this)); // Hashirama cells: wood grain creeping over the skin (docs/WAVE_DNA.md)
     }
 
     /** Character creation height (0.85-1.15x); the hitbox follows on both sides ({@code creator.CreatorEvents}). */

@@ -1,4 +1,4 @@
-# Wave: Jiraiya, the Toad Sage (NOIRM v0.14 = 0.32.0, protocol 45 only if packets change)
+# Wave: Jiraiya, the Toad Sage (NOIRM v0.16 = 0.34.0, protocol 47)
 
 Branch `claude/wave-jiraiya` (2026-12-03). The design is [`masters/jiraiya.md`](masters/jiraiya.md); the owner's
 answers are in [`WAVE_MASTERS.md`](WAVE_MASTERS.md) ("The Sannin: the owner's answers (2026-12-03)").
@@ -26,7 +26,7 @@ This doc is the brief as asked, the decisions taken while building, and what's l
 
 - **No new packets.** Everything new talks through chat (clickable choices run a hidden `/noirm jiraiya choose`
   command), the action bar (the Rasengan minigame's meter), written books (letters, the novel), entity data (the
-  toad's size, mood and variant) and the existing master screen. Protocol stays at 44.
+  toad's size, mood and variant) and the existing master screen. The protocol number follows the orchestrator's reservation (47, after the DNA wave's 46).
 - **Generic first:** the summon system is data (`data/noirm/summons/<contract>.json`), not toad code; the
   apprenticeship gains generic `choice` steps and per-master `flags`, so Tsunade and Orochimaru reuse them.
 - **Myōboku's toads** are one entity with variants (wild, partner, elder, chief), one Blockbench model.

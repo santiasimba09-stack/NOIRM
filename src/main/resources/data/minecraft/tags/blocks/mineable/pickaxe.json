@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "noirm:apothecary"
+    "noirm:apothecary",
+    "noirm:gene_lab"
   ]
 }

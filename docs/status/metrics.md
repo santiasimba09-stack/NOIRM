@@ -169,9 +169,17 @@ Quick runner: one system's tests in 2–3 min instead of about 4 min × 2 for th
 | Test runs | 6 quick, 2 full fresh (694/701, then 701/701) |
 | Rework | world-damage scaling first caught every no-attacker source (broke DUR tests): narrowed to falls/fire/drowning/etc.; old tests hard-coded 40 ninja health |
 
-### Jiraiya wave (v0.14, 2026-12-03, `claude/wave-jiraiya`)
+### Jiraiya wave (v0.16, 2026-12-03, `claude/wave-jiraiya`)
 | Measure | Value |
 |---|---|
 | Tool calls | ~230 (one session, interrupted once by a usage limit and a worker restart) |
 | Test runs | 2 quick (51/52, then the fix), 1 full fresh (see the PR) |
 | Rework | Maven Central rate-limited the first compiles (retried); the test player isn't on the server's list, so the toad remembers its summoner and act 2 / zones got test-driven ticks; a fresh test world's game time is small, so the feed cooldown started negative; an eye panel sat off its bump in the first toad model |
+### DNA wave (v0.15, 2026-12-03, `claude/wave-dna`)
+| Measure | Value |
+|---|---|
+| Tool calls | ~110 (the session restarted once: "try again") |
+| Test runs | 3 quick DNA runs (21/23, then 23/23), 1 quick cross-check (35/35), 1 full fresh (716/717: the known Amaterasu flake, passed alone) |
+| Client smoke | once: the gene lab, items and the wood-grain layer load and render, no errors |
+| Rework | two tests expected more from medical skill 50 than the design gives (fixed the tests, not the numbers); added `/noirm dna cells take` to reach the skin layer in the smoke test |
+| Helped | the sage path (petrification packet, layer and generator) was the template for the takeover and wood grain |

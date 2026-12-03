@@ -3,6 +3,8 @@
   "entries": [
     "noirm:nature_loot",
     "noirm:pill_loot",
-    "noirm:style_loot"
+    "noirm:style_loot",
+    "noirm:dna_loot",
+    "noirm:dna_lab_loot"
   ]
 }

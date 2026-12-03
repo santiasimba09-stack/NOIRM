@@ -1,0 +1,12 @@
+{
+  "type": "noirm:dna_loot",
+  "conditions": [],
+  "tables": [
+    "noirm:chests/hidden_lab",
+    "noirm:chests/senju_remains"
+  ],
+  "sample_chance": 0.9,
+  "min_purity": 0.7,
+  "max_purity": 0.98,
+  "cells_chance": 0.05
+}

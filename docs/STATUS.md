@@ -1,6 +1,7 @@
 # Project status
 
-_Last updated: 2026-12-03 · branch `claude/wave-jiraiya` (v0.14, on main with v0.12 + v0.13) · protocol 44 (no packet changes) · a short dashboard: history lives in
+_Last updated: 2026-12-03 · branch `claude/wave-jiraiya` (v0.16, on main with v0.12, v0.13 and v0.15) · protocol 47 · a short dashboard: history lives in
+
 [`status/history.md`](status/history.md) and [`CHANGELOG.md`](CHANGELOG.md)._
 
 **Progress map:** https://claude.ai/artifact/2vipQQ4goqPot6eTa3xMQp (page source `docs/progress-map/index.html`; its data
@@ -16,13 +17,20 @@ Inuzuka hound) on top of NOIRM APX 0.1 (= v0.18.0, the baseline). Details: [`CHA
 
 ## In progress
 
-- **NOIRM v0.14 (= v0.32.0), Jiraiya** (2026-12-03, branch `claude/wave-jiraiya`, draft PR): Jiraiya at the hot
+- **NOIRM v0.16 (= v0.34.0), Jiraiya** (2026-12-03, branch `claude/wave-jiraiya`, draft PR): Jiraiya at the hot
   springs, his three-act impress test, 11 chapters (Rasengan minigames, seals, oil, hair, Toad Mouth, Myōboku, Toad
   Sage Mode with the elders, swamp, Frog Kata, barrier, spy network), toad letters, his novel, the disguise, the
   hot-springs twist, the late arc's set-up (go with him or stay, then "to be continued"), his boss phases and
   graduation outfit; a reusable **summon system** and a **permanent toad partner**; a real toad model. Brief:
   [`WAVE_JIRAIYA.md`](WAVE_JIRAIYA.md). Waiting for the owner's playtest. Next: Tsunade (reuses the summon system),
   then Orochimaru; Pain later picks up the `late_arc` flag.
+- **NOIRM v0.15 (= v0.33.0), clan DNA and Hashirama cells** (2026-12-03, branch `claude/wave-dna`, draft PR): DNA
+  samples (kit, drops, spoiling, jars, chests), implants with full perks and canon drawbacks growing over days,
+  rejection odds (bloods, purity, compatibility, medicine, lab, helper), genetic load glitches, Hashirama cells
+  (survival, Wood Release, takeover, limiter seal, wood-grain skin, limb regrowth, Sharingan help), desecration,
+  heat, a black-market dealer and the gene lab with its timing minigame. Brief: [`WAVE_DNA.md`](WAVE_DNA.md).
+  Waiting for the owner's playtest. Hooks for later: Orochimaru's labs, Senju remains, Kabuto/Tsunade as helpers, the Rinnegan path.
+
 - **NOIRM v0.13 (= v0.31.0), the biome beauty pass** (2026-12-03, branch `claude/wave-biomes`, draft PR): every NOIRM
   biome gets Myōboku-level landmarks with open ground between them (ancient trees with runnable limbs, oases, arches,
   hoodoos, stilt ruins and docks, mangroves, storm spires with ledges, fulgurite and crystal veins, huge spires, stone

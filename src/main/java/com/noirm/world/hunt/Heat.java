@@ -167,6 +167,7 @@ public final class Heat {
         parts.put("byakugan", d != null && d.eyes().hasByakugan() ? BYAKUGAN : 0f);
         parts.put("kills", killHeat(player));
         parts.put("fame", fameHeat(player));
+        parts.put("dna", d == null ? 0f : com.noirm.dna.DnaEvents.heat(d)); // foreign blood draws hunters (docs/WAVE_DNA.md)
         long since = played(player) - lastHunt(player);
         parts.put("time", Math.min(TIME_MAX, Math.max(0L, since) / (float) TIME_TICKS));
         return parts;

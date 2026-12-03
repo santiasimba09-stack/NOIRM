@@ -146,6 +146,26 @@ public final class NoirmConfig {
     public static final Value<Double> PILL_STRENGTH = value("medicine.pillStrength", 1.0);
     // ---------------------------------------------------------------- creatures (docs/entities/)
     public static final Value<Double> SHUKAKU_SCALE = value("creatures.shukakuSize", 22.0);
+    // ---------------------------------------------------------------- clan DNA and Hashirama cells (docs/WAVE_DNA.md)
+    public static final Value<Boolean> DNA_ENABLED = value("dna.enabled", true);
+    public static final Value<Double> DNA_SPOIL_DAYS = value("dna.spoilDays", 3.0);
+    public static final Value<Double> DNA_DROP_CHANCE = value("dna.dropChance", 0.05);
+    public static final Value<Double> DNA_REJECTION_BASE = value("dna.rejectionBase", 0.15);
+    public static final Value<Double> DNA_REJECTION_PER_CLAN = value("dna.rejectionPerClan", 0.12);
+    public static final Value<Double> DNA_IMPURITY_WEIGHT = value("dna.impurityWeight", 0.5);
+    public static final Value<Double> DNA_MEDICAL_CUT = value("dna.medicalCut", 0.7);
+    public static final Value<Double> DNA_LAB_FACTOR = value("dna.labFactor", 0.75);
+    public static final Value<Double> DNA_HELPER_FACTOR = value("dna.helperFactor", 0.8);
+    public static final Value<Double> DNA_REJECTION_DAYS = value("dna.rejectionDays", 3.0);
+    public static final Value<Double> DNA_EXPRESSION_DAYS = value("dna.expressionDays", 5.0);
+    public static final Value<Double> DNA_LOAD_THRESHOLD = value("dna.loadThreshold", 2.0);
+    public static final Value<Double> DNA_GLITCH_CHANCE = value("dna.glitchChance", 0.15);
+    public static final Value<Double> DNA_HEAT_PER_CLAN = value("dna.heatPerClan", 4.0);
+    public static final Value<Double> HASHIRAMA_BASE_SURVIVAL = value("dna.hashiramaBaseSurvival", 0.08);
+    public static final Value<Double> HASHIRAMA_TAKEOVER_RATE = value("dna.takeoverRate", 1.5);
+    public static final Value<Double> HASHIRAMA_TAKEOVER_HOLD = value("dna.takeoverHold", 80.0);
+    public static final Value<Double> HASHIRAMA_LIMITER_DAYS = value("dna.limiterDays", 7.0);
+    public static final Value<Double> DNA_BLACK_MARKET_CHANCE = value("dna.blackMarketChance", 0.01);
 
     public static final ForgeConfigSpec SPEC;
 
@@ -266,6 +286,46 @@ public final class NoirmConfig {
         SHUKAKU_SCALE.spec = b.comment("Shukaku's size. 22 (default) = the giant, about 60 blocks tall; 6 or more is a giant (its own movement and attacks,",
                         "a boss bar); below 6 it is partner-sized (1.3 = about 3 blocks tall) and fights like the other beasts.")
                 .defineInRange("shukakuSize", 22.0, 0.5, 40.0);
+        b.pop();
+        b.comment("Clan DNA implants and Hashirama cells (docs/WAVE_DNA.md). Days are in-game days (20 real minutes each).").push("dna");
+        DNA_ENABLED.spec = b.comment("Whether ninjas can be harvested for DNA and samples or cells implanted at all.")
+                .define("enabled", true);
+        DNA_SPOIL_DAYS.spec = b.comment("An open sample (not in a sealed jar or the gene lab) spoils after this many in-game days.")
+                .defineInRange("spoilDays", 3.0, 0.05, 1000.0);
+        DNA_DROP_CHANCE.spec = b.comment("Chance a clan ninja's death drops a (less pure) DNA sample.")
+                .defineInRange("dropChance", 0.05, 0.0, 1.0);
+        DNA_REJECTION_BASE.spec = b.comment("Rejection chance of any implant before clans, purity, compatibility and medicine.")
+                .defineInRange("rejectionBase", 0.15, 0.0, 1.0);
+        DNA_REJECTION_PER_CLAN.spec = b.comment("Rejection chance added for every clan you already carry (your born clan counts).")
+                .defineInRange("rejectionPerClan", 0.12, 0.0, 1.0);
+        DNA_IMPURITY_WEIGHT.spec = b.comment("Rejection chance added by an impure sample: this x (1 - purity).")
+                .defineInRange("impurityWeight", 0.5, 0.0, 2.0);
+        DNA_MEDICAL_CUT.spec = b.comment("How much of the rejection chance perfect medical skill (100) removes (0.7 = 70%).")
+                .defineInRange("medicalCut", 0.7, 0.0, 1.0);
+        DNA_LAB_FACTOR.spec = b.comment("Rejection chance x this when the implant is done at the gene lab.")
+                .defineInRange("labFactor", 0.75, 0.0, 1.0);
+        DNA_HELPER_FACTOR.spec = b.comment("Rejection chance x this when a medic helps (a medic crew mate near you).")
+                .defineInRange("helperFactor", 0.8, 0.0, 1.0);
+        DNA_REJECTION_DAYS.spec = b.comment("How many in-game days a rejection weakens you.")
+                .defineInRange("rejectionDays", 3.0, 0.0, 100.0);
+        DNA_EXPRESSION_DAYS.spec = b.comment("In-game days for a new clan's perks to rise from 20% to 100%.")
+                .defineInRange("expressionDays", 5.0, 0.0, 100.0);
+        DNA_LOAD_THRESHOLD.spec = b.comment("Genetic load your body takes before it glitches (each implanted clan adds 1; medical skill adds up to 3).")
+                .defineInRange("loadThreshold", 2.0, 0.0, 100.0);
+        DNA_GLITCH_CHANCE.spec = b.comment("Chance per minute, per point of load over the threshold, of a glitch (stat flicker, chakra hiccup, rejection flare).")
+                .defineInRange("glitchChance", 0.15, 0.0, 1.0);
+        DNA_HEAT_PER_CLAN.spec = b.comment("Hunter heat per implanted clan (Hashirama cells add 10 more).")
+                .defineInRange("heatPerClan", 4.0, 0.0, 50.0);
+        HASHIRAMA_BASE_SURVIVAL.spec = b.comment("Chance anyone survives Hashirama cells before blood, vitality, medicine and the lab.")
+                .defineInRange("hashiramaBaseSurvival", 0.08, 0.0, 1.0);
+        HASHIRAMA_TAKEOVER_RATE.spec = b.comment("How fast the cells take over (points a minute out of 100) when you can't hold them at all.")
+                .defineInRange("takeoverRate", 1.5, 0.0, 100.0);
+        HASHIRAMA_TAKEOVER_HOLD.spec = b.comment("The average of chakra control and willpower that holds the cells back completely.")
+                .defineInRange("takeoverHold", 80.0, 1.0, 10000.0);
+        HASHIRAMA_LIMITER_DAYS.spec = b.comment("In-game days a limiter seal holds the cells.")
+                .defineInRange("limiterDays", 7.0, 0.0, 1000.0);
+        DNA_BLACK_MARKET_CHANCE.spec = b.comment("Chance per minute of night that a black-market dealer turns up near you.")
+                .defineInRange("blackMarketChance", 0.01, 0.0, 1.0);
         b.pop();
         SPEC = b.build();
     }

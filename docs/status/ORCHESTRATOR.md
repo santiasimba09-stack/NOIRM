@@ -43,9 +43,10 @@ Session ids don't need tracking: start new ones from the `orchestrate` skill's t
 | process fixes (tooling) | unchanged (0.29.0) | unchanged (44) | on main (#17) |
 | feel fixes (`WAVE_FEEL.md`) | 0.30.0 | 44 (no packets) | merged (#19) |
 | biome beauty (`WAVE_BIOMES.md`) | 0.31.0 | 44 (no packets) | merged via #21 |
-| Sannin part 2: Jiraiya + toad partner + summon system | 0.32.0 | 45 | reserved, running |
-| Clan DNA + Hashirama cells (`WAVE_DNA.md`) | 0.33.0 | 46 | reserved, running |
-| next | 0.34.0 | 47 | unreserved |
+| Sannin part 2: Jiraiya + toad partner + summon system | 0.34.0 | 47 | running (renumbered after DNA landed first) |
+| Clan DNA + Hashirama cells (`WAVE_DNA.md`) | 0.33.0 | 46 | done; merging via #24 |
+| Orochimaru (+ Kabuto, labs, Curse Mark, Edo Tensei; uses the summon system + DNA) | 0.35.0 | 48 | reserved; starts when Jiraiya lands; owner wants it delivered right after Jiraiya |
+| next | 0.36.0 | 49 | unreserved |
 Rule: waves never pick their own; take the next free pair here, then confirm with
 `python3 tools/dev/protocol.py check origin/main`.
 

@@ -81,6 +81,8 @@ public final class ShinobiData {
     private final com.noirm.workshop.CreationBook creations = new com.noirm.workshop.CreationBook();
     /** Foods and pills: pharmacology, toxicity, cooldowns and the effects running now ({@code pills.*}). */
     private final com.noirm.pills.PillData pills = new com.noirm.pills.PillData();
+    /** Foreign blood: implanted clans, rejection, Hashirama cells (docs/WAVE_DNA.md). */
+    private final com.noirm.dna.DnaData dna = new com.noirm.dna.DnaData();
     /** Your crew mates (ninjas who joined you), by UUID. */
     private final java.util.List<java.util.UUID> crew = new java.util.ArrayList<>();
     /** Personal talents (rolled per character) and perk bookkeeping (docs/TRAITS.md). */
@@ -154,6 +156,11 @@ public final class ShinobiData {
     /** Foods and pills: pharmacology, toxicity, cooldowns, active effects. */
     public com.noirm.pills.PillData pills() {
         return pills;
+    }
+
+    /** Foreign blood: implanted clans, rejection, Hashirama cells. */
+    public com.noirm.dna.DnaData dna() {
+        return dna;
     }
 
     public java.util.List<java.util.UUID> crew() {
@@ -446,6 +453,7 @@ public final class ShinobiData {
         tag.put("Hound", hound.save());
         tag.put("Colony", colony.save());
         tag.put("Summons", summons.save());
+        tag.put("Dna", dna.save());
         return tag;
     }
 
@@ -484,6 +492,7 @@ public final class ShinobiData {
         hound.load(tag.getCompound("Hound"));
         colony.load(tag.getCompound("Colony"));
         summons.load(tag.getCompound("Summons"));
+        dna.load(tag.getCompound("Dna"));
         staminaRegenDelay = 0;
         dirty = true;
         powersDirty = true;
