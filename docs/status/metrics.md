@@ -109,7 +109,8 @@ Quick runner: one system's tests in 2–3 min instead of about 4 min × 2 for th
 | One session, no helpers | not shown by the harness | ~120 | ~4 h (one worker restart, one usage-limit pause) | evasions, struggles, tells, pattern memory |
 
 - Test runs: the quick runner 5 times (combat/dodge/style 61/61 before the new tests; the wave's 14 → 15 after one fix;
-  a broad 142-test set), the full suite twice at the end.
+  a broad 142-test set), the full suite twice at the end (670/670 both, after moving a stale `run/world` aside: it ran the
+  server out of memory at startup once the first OOM run was killed mid-save).
 - Client smoke: once, no errors (14 evasions and the struggle rules loaded, the overlay registered).
 - Rework: one test assumed ninjas don't know the Substitution (they start with it); tells were first written into 27
   generated move files, then moved into code (`CombatTells`) because `tools/animgen` and `tools/weapongen` rewrite
