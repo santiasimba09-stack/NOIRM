@@ -40,6 +40,7 @@ Folders: `katon` (fire), `suiton`, `futon`, `raiton`, `doton`, combined natures 
 7. **Balance:** numbers you're unsure of go in your report as questions; the owner can tune them later (`docs/TUNING.md`).
 
 ## Notes
+- **Never hand-edit generated files** (`jutsu_seals/**` and `seals_*.json` come from `tools/animgen/seals.py`; moves and animations from `tools/animgen`, `tools/weapongen`): change the generator (`docs/GENERATED.md`).
 - Jutsu JSON reloads with `/reload`; the jutsu list is re-sent to clients automatically.
 - Visuals come from the behaviour (`vfx/Vfx` palettes and presets by nature); a new look is a new preset there.
 - Big jutsu that change terrain use `world/Destruction` (it queues regrowth and respects the gamerules).

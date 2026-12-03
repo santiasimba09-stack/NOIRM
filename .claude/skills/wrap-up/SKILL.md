@@ -7,8 +7,9 @@ description: The end-of-session routine CLAUDE.md requires - update docs/STATUS.
 
 ## 1. Files (short; dashboards, not diaries)
 - `docs/STATUS.md`: "Where we are", "In progress", "Next steps", flaky tests. Move old detail to `docs/status/history.md`,
-  decisions to `docs/DECISIONS.md`. Bump the `_Last updated_` line (date, branch, protocol).
+  decisions to `docs/DECISIONS.md`. Bump the `_Last updated_` line (date, branch, protocol). The test bar in the report: one fresh full run (`tools/dev/test.sh --once`) + green CI.
 - `docs/CHANGELOG.md`: one entry per session or PR, newest first (format in skill `release`).
+- `docs/status/ORCHESTRATOR.md`: only the orchestrator updates it (skill `orchestrate`); a wave doesn't touch it, but reports the numbers it used.
 - `docs/INDEX.md`: a row for every new doc (size in KB, what/when).
 - `docs/ROADMAP.md`: only if a milestone or the vision changed.
 - `docs/TUNING.md`: a row for every number the owner may tune (config key or file, meaning, safe range, how to apply).

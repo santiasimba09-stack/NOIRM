@@ -1,0 +1,45 @@
+---
+name: fix-flaky-test
+description: Root-cause a flaky NOIRM game test (one that fails now and then, then passes) instead of rerunning it - the checklist of causes already found (batch neighbours, entity ticking, game-time timing, test players, spawn protection, stale worlds, seeds, chance effects) and the current flaky list. Use when a test is red but passes alone, or when asked to hunt flaky tests.
+---
+
+# Fix a flaky test
+
+Goal: after the fix a red test is always a real failure. Don't "fix" by adding retries or skipping the test.
+
+## 1. Reproduce
+- Alone: `tools/dev/test.sh =<testname>` x3. Passes alone but fails in a full run → neighbours or a stale world.
+- Its batch: `tools/dev/test.sh <batchword>`; then the full suite on a **fresh world** (`tools/dev/test.sh --once`, the default).
+- Read the failure line only (`python3 tools/dev/gtsummary.py build/gametest-1.log`); `grep -n <testname> build/gametest-1.log` for context.
+
+## 2. Causes found so far (check in this order)
+1. **Stale world or config.** An old `run/world`/`run/config` (saved force-loaded chunks, old village spacing, old defaults).
+   Full runs now start fresh; if it only fails with `--keep`, that's it.
+2. **Batch neighbours.** Tests in one batch run a few blocks apart; swings, knockback, big spawns, eye or focus effects
+   hit the next test. Give the test its **own `batch`** (`noirm_<feature>_<what>`) and remove everything it throws out of
+   its 3x3 (`TestKit.clearStrays(helper)` before counting).
+3. **Entity ticking.** Entities a few blocks away may not tick yet: wait for `level.isPositionEntityTicking(pos)` before
+   acting (`helper.succeedWhen` / `runAfterDelay`).
+4. **Timing by goal ticks.** Vanilla ticks goals every other tick; time habits and cooldowns by `level.getGameTime()`.
+5. **Test players** (`makeMockPlayer`, `ProgressGameTests.player`) aren't in the level's player list (tick the system for
+   them, or keep a reference) and have **spawn protection** (`hurt` does nothing: post `ForgeHooks.onLivingDeath` or a
+   `LivingAttackEvent`).
+6. **Seed-dependent checks** (worldgen, `/locate`, wards): a fixed edge case on some seeds. Sweep several seeds in the test
+   (the `wardsCoverTheHiddenVillage` fix: 25 seeds, 3 with a close neighbour) or pin one.
+7. **Chance-based effects** (burn, bleed, blood pill, procs): pin the roll (fixed clan `TestClans.*`, config override,
+   a seeded RNG) or retry inside the test up to N times with a game-time budget.
+8. **Global state** left by another test (config overrides, `testing` switches, world events): set and undo it in
+   `try/finally`, in its own batch; `NoirmConfig.resetAll()`.
+9. **Machine load / timeouts:** only after 1-8 are ruled out, raise `timeoutTicks`, never the assertion.
+
+## 3. Fix and prove
+- Change the test (or a real bug it found). Run it alone x3, its batch, then one full run.
+- Remove the test from the flaky list in `docs/STATUS.md` once it has passed 3 full runs (CI counts); add the cause to
+  this list if it's new, and a line in the CHANGELOG.
+
+## Current flaky list (from `docs/STATUS.md`, none root-caused)
+`woodlockingwallclosesthensplinters`, `outpostisbuilt`, `vacuumwavecutsallaround`, `despawnrules` (mostly on a fresh
+world), `groupmatesjointhefight`, `dodgeIntoCounterLandsBehind`, `wavesRollOverAndCarry`, `ninjasCastFromTheirOwnSet`,
+`killingTheScoutCallsTheHuntOff`, `heavyHitsSplatAgainstWalls`, `catchingAMobChangesWhatItDoes`,
+`aHurtNinjaSwallowsABloodPill`, `amaterasuBurnsThroughWater` (no burn damage in 50 ticks, 2 of 6 full runs),
+`wardsCoverTheHiddenVillage` (seed-dependent; the sweep fix is in).

@@ -23,3 +23,4 @@ set and every field). Code: `combat/Evasion` (the schema), `Evasions` (context a
    inside). Snake-case bone names (`right_arm`).
 7. **Test:** add the id to `EvasionGameTests.evasionDataLoads` and a context line to `evasionPickedByContext`; run
    `tools/dev/test.sh evasion,dodge`. Add a `docs/TUNING.md` row only for a new kind of number.
+- **Never hand-edit generated files:** the `dodge_*` animations and the move JSON come from `tools/animgen` (`gen_styles.py`, `gen_anims.py`, `gen_moves_unarmed.py`); change the generator (`docs/GENERATED.md`). Evasion JSON in `data/noirm/combat/evasions/` is hand-written.
