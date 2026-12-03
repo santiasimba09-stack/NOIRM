@@ -5,7 +5,13 @@
       "type": "minecraft:weighted_state_provider",
       "entries": [
         {
-          "weight": 4,
+          "weight": 3,
+          "data": {
+            "Name": "minecraft:deepslate"
+          }
+        },
+        {
+          "weight": 2,
           "data": {
             "Name": "minecraft:stone"
           }
@@ -13,7 +19,13 @@
         {
           "weight": 1,
           "data": {
-            "Name": "minecraft:andesite"
+            "Name": "minecraft:basalt"
+          }
+        },
+        {
+          "weight": 1,
+          "data": {
+            "Name": "minecraft:blackstone"
           }
         }
       ]
@@ -27,16 +39,42 @@
     "height": {
       "type": "minecraft:uniform",
       "value": {
-        "min_inclusive": 16,
-        "max_inclusive": 42
+        "min_inclusive": 20,
+        "max_inclusive": 48
       }
     },
     "radius": {
       "type": "minecraft:uniform",
       "value": {
-        "min_inclusive": 1,
-        "max_inclusive": 3
+        "min_inclusive": 2,
+        "max_inclusive": 4
       }
-    }
+    },
+    "cap": 0,
+    "ledge": 0.5,
+    "vein": {
+      "type": "minecraft:weighted_state_provider",
+      "entries": [
+        {
+          "weight": 3,
+          "data": {
+            "Name": "minecraft:tinted_glass"
+          }
+        },
+        {
+          "weight": 2,
+          "data": {
+            "Name": "minecraft:calcite"
+          }
+        },
+        {
+          "weight": 1,
+          "data": {
+            "Name": "minecraft:smooth_basalt"
+          }
+        }
+      ]
+    },
+    "vein_chance": 0.06
   }
 }

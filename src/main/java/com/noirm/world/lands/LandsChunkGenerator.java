@@ -76,7 +76,7 @@ public final class LandsChunkGenerator extends NoiseBasedChunkGenerator {
     @Override
     public void applyBiomeDecoration(WorldGenLevel level, ChunkAccess chunk, StructureManager structures) {
         super.applyBiomeDecoration(level, chunk, structures);
-        LandMap map = LandDensity.mapOf(level.getLevel().getChunkSource().randomState());
+        LandMap map = LandDensity.mapOf(level);
         if (map != null) {
             RoadCarver.carve(level, chunk, map);
         }

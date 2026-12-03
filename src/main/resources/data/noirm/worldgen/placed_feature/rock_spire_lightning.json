@@ -2,8 +2,13 @@
   "feature": "noirm:rock_spire_lightning",
   "placement": [
     {
-      "type": "minecraft:rarity_filter",
-      "chance": 3
+      "type": "noirm:landmark",
+      "cell": 3,
+      "salt": 401,
+      "slot": 0,
+      "weight": 1,
+      "slots": 1,
+      "chance": 0.9
     },
     {
       "type": "minecraft:in_square"
@@ -18,6 +23,10 @@
     },
     {
       "type": "minecraft:biome"
+    },
+    {
+      "type": "noirm:clear_of_plan",
+      "margin": 10
     }
   ]
 }

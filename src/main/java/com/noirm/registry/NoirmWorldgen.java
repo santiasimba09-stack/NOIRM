@@ -8,7 +8,17 @@ import com.noirm.world.lands.LandBiomeSource;
 import com.noirm.world.lands.LandDensity;
 import com.noirm.world.lands.LandsChunkGenerator;
 import com.noirm.world.lands.PlannedPlacement;
+import com.noirm.world.lands.feature.ArchConfig;
+import com.noirm.world.lands.feature.ClearOfPlanFilter;
+import com.noirm.world.lands.feature.CliffVeinFeature;
+import com.noirm.world.lands.feature.FallenLogFeature;
+import com.noirm.world.lands.feature.LedgePathFeature;
+import com.noirm.world.lands.feature.OasisFeature;
+import com.noirm.world.lands.feature.RockArchFeature;
+import com.noirm.world.lands.feature.StiltRuinFeature;
+import com.noirm.world.lands.feature.VeinConfig;
 import com.noirm.world.lands.feature.GiantLeafPlantFeature;
+import com.noirm.world.lands.feature.LandmarkPlacement;
 import com.noirm.world.lands.feature.GiantMushroomFeature;
 import com.noirm.world.lands.feature.GiantTreeFeature;
 import com.noirm.world.lands.feature.HornPillarFeature;
@@ -20,6 +30,8 @@ import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.DensityFunction;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
+import net.minecraft.world.level.levelgen.feature.configurations.SimpleBlockConfiguration;
+import net.minecraft.world.level.levelgen.placement.PlacementModifierType;
 import net.minecraft.world.level.levelgen.structure.StructureType;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType;
 import net.minecraft.world.level.levelgen.structure.placement.StructurePlacementType;
@@ -41,6 +53,7 @@ public final class NoirmWorldgen {
     private static final DeferredRegister<StructureType<?>> TYPES = DeferredRegister.create(Registries.STRUCTURE_TYPE, Noirm.MOD_ID);
     private static final DeferredRegister<StructurePieceType> PIECES = DeferredRegister.create(Registries.STRUCTURE_PIECE, Noirm.MOD_ID);
     private static final DeferredRegister<Feature<?>> FEATURES = DeferredRegister.create(Registries.FEATURE, Noirm.MOD_ID);
+    private static final DeferredRegister<PlacementModifierType<?>> MODIFIERS = DeferredRegister.create(Registries.PLACEMENT_MODIFIER_TYPE, Noirm.MOD_ID);
 
     public static final RegistryObject<Codec<? extends DensityFunction>> LAND = DENSITY.register("land", LandDensity.CODEC::codec);
     public static final RegistryObject<Codec<? extends BiomeSource>> LANDS_BIOMES = BIOME_SOURCES.register("lands", () -> LandBiomeSource.CODEC);
@@ -58,6 +71,18 @@ public final class NoirmWorldgen {
     public static final RegistryObject<Feature<NoneFeatureConfiguration>> GIANT_LEAF_PLANT = FEATURES.register("giant_leaf_plant", GiantLeafPlantFeature::new);
     public static final RegistryObject<Feature<NoneFeatureConfiguration>> GIANT_MUSHROOM = FEATURES.register("giant_mushroom", GiantMushroomFeature::new);
 
+    public static final RegistryObject<Feature<ArchConfig>> ROCK_ARCH = FEATURES.register("rock_arch", RockArchFeature::new);
+    public static final RegistryObject<Feature<NoneFeatureConfiguration>> OASIS = FEATURES.register("oasis", OasisFeature::new);
+    public static final RegistryObject<Feature<NoneFeatureConfiguration>> STILT_RUIN = FEATURES.register("stilt_ruin", StiltRuinFeature::new);
+    public static final RegistryObject<Feature<NoneFeatureConfiguration>> FALLEN_LOG = FEATURES.register("fallen_log", FallenLogFeature::new);
+    public static final RegistryObject<Feature<VeinConfig>> CLIFF_VEIN = FEATURES.register("cliff_vein", CliffVeinFeature::new);
+    public static final RegistryObject<Feature<SimpleBlockConfiguration>> LEDGE_PATH = FEATURES.register("ledge_path", LedgePathFeature::new);
+
+    public static final RegistryObject<PlacementModifierType<LandmarkPlacement.Modifier>> LANDMARK = MODIFIERS.register("landmark",
+            () -> () -> LandmarkPlacement.Modifier.CODEC);
+    public static final RegistryObject<PlacementModifierType<ClearOfPlanFilter>> CLEAR_OF_PLAN = MODIFIERS.register("clear_of_plan",
+            () -> () -> ClearOfPlanFilter.CODEC);
+
     private NoirmWorldgen() {}
 
     public static void register(IEventBus modBus) {
@@ -68,5 +93,6 @@ public final class NoirmWorldgen {
         TYPES.register(modBus);
         PIECES.register(modBus);
         FEATURES.register(modBus);
+        MODIFIERS.register(modBus);
     }
 }

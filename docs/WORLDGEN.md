@@ -185,6 +185,12 @@ border checkpoints) joined by roads. The random village sets above still run in 
 world leaves them out and uses `noirm:planned` placements instead. Full design and numbers:
 [`WAVE_WORLDGEN.md`](WAVE_WORLDGEN.md), "WG-1 as built".
 
+**Biome beauty pass (v0.31):** every NOIRM biome has its own landmarks (ancient trees and fallen logs, wind arches,
+hoodoos and oases, stilt ruins, docks and mangroves, storm spires with ledges and fulgurite, huge spires, stone bridges
+and crystal veins), spaced by the `noirm:landmark` placement so there is always open ground between them, and kept off
+roads and villages by `noirm:clear_of_plan`. Tests generate real chunk patches off to the side (`gametest/LandSandbox`).
+Details: [`WAVE_BIOMES.md`](WAVE_BIOMES.md), "As built".
+
 ## Limitations / ideas for later
 
 - Villages need fairly flat, dry land (the capital's site is measured on a 9×9 grid plus the cell

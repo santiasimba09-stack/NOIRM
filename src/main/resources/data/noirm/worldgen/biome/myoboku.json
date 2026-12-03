@@ -82,6 +82,7 @@
     ],
     [
       "noirm:giant_leaf_plant",
+      "noirm:giant_leaf_plant_scatter",
       "noirm:giant_mushroom",
       "minecraft:glow_lichen",
       "minecraft:flower_warm",

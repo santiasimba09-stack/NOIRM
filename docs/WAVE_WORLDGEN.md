@@ -129,3 +129,6 @@ Code: `world/lands/` (+ `registry/NoirmWorldgen`, `client/LandClient`). Data: `t
 - **For WG-2:** new places = a new `SettlementRole` + a planner rule + a structure with `"planned": "<role>"` (or its
   own structure type reading `LandPlanner.settlementAt`) + a structure set with `noirm:planned`. New biomes = a row in
   `gen_lands.py` + `LandBiome` + a rule in `LandBiome.surface`. A new sage land = a region like `LandPlan.Myoboku`.
+  New land features: a `Feature` in `world/lands/feature/` (use `Shapes3.fit` so big shapes stay in the chunks a
+  feature may write), placed in `gen_lands.py` with `landmark(...)` (spacing) and `clear(...)` (off the plan); check them
+  with `LandSandbox` like `BiomeBeautyGameTests` (v0.31, [`WAVE_BIOMES.md`](WAVE_BIOMES.md)).

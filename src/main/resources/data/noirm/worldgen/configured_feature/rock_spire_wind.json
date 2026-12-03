@@ -37,6 +37,8 @@
         "min_inclusive": 2,
         "max_inclusive": 4
       }
-    }
+    },
+    "cap": 2,
+    "ledge": 0.0
   }
 }
