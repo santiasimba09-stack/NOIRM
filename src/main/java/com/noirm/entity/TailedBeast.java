@@ -124,9 +124,12 @@ public class TailedBeast extends PathfinderMob implements Enemy, CombatStats, Co
                 .add(Attributes.ATTACK_DAMAGE, 1);
     }
 
-    /** 150 health with one tail, 550 with nine. */
+    /** Beasts follow the NOIRM health curve's growth (wave "feel"): ×this on the old 100 + 50 per tail. */
+    public static final float HEALTH_CURVE_SCALE = 3.5f;
+
+    /** 525 health with one tail, 1,925 with nine. */
     public static float healthFor(int tails) {
-        return 100f + 50f * tails;
+        return (100f + 50f * tails) * HEALTH_CURVE_SCALE;
     }
 
     /** Speed and taijutsu: 19 with one tail, 59 with nine. */

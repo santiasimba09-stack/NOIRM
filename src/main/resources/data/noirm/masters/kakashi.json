@@ -18,7 +18,6 @@
     "hits": 0,
     "posture_breaks": 0,
     "seconds": 120,
-    "level": 0.35,
     "end_health": 0.3
   },
   "grants_style": false,
@@ -34,8 +33,7 @@
     {
       "id": "chidori",
       "jutsu": "noirm:raiton/chidori",
-      "arc": "chidori",
-      "speed": 20
+      "arc": "chidori"
     },
     {
       "id": "lightning_clone",
@@ -66,7 +64,6 @@
       "id": "raikiri",
       "jutsu": "noirm:raiton/raikiri",
       "arc": "raikiri",
-      "speed": 40,
       "after": [
         "chidori"
       ]

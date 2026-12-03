@@ -52,8 +52,8 @@ public final class ApprenticeEvents {
             return;
         }
         var data = ShinobiCapability.get(player).orElse(null);
-        if (data == null || data.masters().apprentices().isEmpty()) {
-            return;
+        if (data == null || data.masters().apprentices().isEmpty() && data.masters().trials().isEmpty()) {
+            return; // no apprenticeship and no lesson trial running
         }
         float seconds = DRILL_TICKS / 20f;
         if (ChakraDrills.climbing(player)) {
@@ -71,6 +71,7 @@ public final class ApprenticeEvents {
         }
         if (player.tickCount % 100 == 0) {
             Apprentices.tick(player, data);
+            LessonTrials.tick(player, data);
         }
     }
 

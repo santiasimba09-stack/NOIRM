@@ -4221,5 +4221,10 @@
   "biome.noirm.mist_sea": "Mist Sea",
   "biome.noirm.lightning_peaks": "Lightning Peaks",
   "biome.noirm.earth_wastes": "Earth Rock Wastes",
-  "biome.noirm.myoboku": "Mount Myōboku"
+  "biome.noirm.myoboku": "Mount Myōboku",
+  "hud.noirm.ui.health": "Health",
+  "screen.noirm.master.need.trial": "a trial (%s steps)",
+  "screen.noirm.master.why.trial": "Trial %s/%s: %s",
+  "message.noirm.master.trial_start": "%s sets you a trial for %s. Pass it and the lesson is yours.",
+  "message.noirm.master.trial_passed": "Trial passed: %s!"
 }

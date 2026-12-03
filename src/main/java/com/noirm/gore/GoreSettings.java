@@ -29,12 +29,18 @@ public final class GoreSettings {
     private static final ForgeConfigSpec.EnumValue<Level> LEVEL;
     /** The level as a plain field, so drawing code reads it for free. */
     private static volatile Level level = Level.FULL;
+    /** The NOIRM health bar (wave "feel"): shown in the HUD corner with numbers, and vanilla's hearts hidden. */
+    private static final ForgeConfigSpec.BooleanValue HEALTH_BAR;
+    private static volatile boolean healthBar = true;
 
     static {
         ForgeConfigSpec.Builder builder = new ForgeConfigSpec.Builder();
         LEVEL = builder.comment("How much gore you see: OFF, MILD (marks and limbs, little blood) or FULL (blood on bodies, clothes and the ground).",
                         "The world's noirmGore game rule still decides whether there is any gore at all.")
                 .defineEnum("goreLevel", Level.FULL);
+        HEALTH_BAR = builder.comment("The NOIRM health bar (top-left, with numbers) instead of vanilla's hearts, which can't show",
+                        "hundreds of health. false = vanilla hearts.")
+                .define("healthBar", true);
         SPEC = builder.build();
     }
 
@@ -60,6 +66,11 @@ public final class GoreSettings {
         return level() == Level.FULL;
     }
 
+    /** Whether the NOIRM health bar replaces vanilla's hearts ({@code healthBar} in noirm-client.toml). */
+    public static boolean healthBar() {
+        return healthBar;
+    }
+
     /** Sets the level for this session (the file is unchanged); for tests. */
     public static void set(Level value) {
         level = value;
@@ -78,6 +89,7 @@ public final class GoreSettings {
     private static void read(ModConfig config) {
         if (config.getSpec() == SPEC) {
             level = LEVEL.get();
+            healthBar = HEALTH_BAR.get();
         }
     }
 }

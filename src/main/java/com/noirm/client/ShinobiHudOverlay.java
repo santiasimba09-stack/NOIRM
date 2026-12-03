@@ -33,6 +33,7 @@ public final class ShinobiHudOverlay {
     private static final int STAMINA_COLOR = 0xFF5CCB6A;
     private static final int TARGET_BAR_WIDTH = 128;
 
+    private static final Smooth HEALTH = new Smooth(Anim.BAR_TAU_MS);
     private static final Smooth CHAKRA = new Smooth(Anim.BAR_TAU_MS);
     private static final Smooth STAMINA = new Smooth(Anim.BAR_TAU_MS);
     private static final Smooth POSTURE = new Smooth(Anim.BAR_TAU_MS);
@@ -53,6 +54,15 @@ public final class ShinobiHudOverlay {
         Font font = minecraft.font;
         boolean combat = ClientCombat.isCombatMode();
         int y = Y;
+        if (com.noirm.gore.GoreSettings.healthBar() && minecraft.gameMode != null && minecraft.gameMode.canHurtPlayer()) {
+            // The NOIRM health bar (wave "feel"): hundreds of health don't fit in hearts. Numbers always show.
+            float hp = minecraft.player.getHealth() + minecraft.player.getAbsorptionAmount();
+            float max = minecraft.player.getMaxHealth();
+            HEALTH.update(fraction(hp, max));
+            String value = com.noirm.player.BigNumbers.compact((float) Math.ceil(hp)) + "/" + com.noirm.player.BigNumbers.compact(max);
+            y = HudKit.barRow(graphics, font, X, y, BAR_WIDTH, HudLabels.get("hud.noirm.ui.health"), value, 1f, HEALTH,
+                    minecraft.player.getAbsorptionAmount() > 0 ? Theme.GOLD : Theme.HEALTH);
+        }
         CHAKRA.update(fraction(data.chakra(), data.maxChakra()));
         y = HudKit.barRow(graphics, font, X, y, BAR_WIDTH, HudLabels.get("hud.noirm.ui.chakra"),
                 numbers(CHAKRA, data.chakra(), data.maxChakra(), combat), valueAlpha(CHAKRA, combat), CHAKRA, Theme.CHAKRA);
@@ -184,6 +194,20 @@ public final class ShinobiHudOverlay {
         @SubscribeEvent
         public static void registerOverlays(RegisterGuiOverlaysEvent event) {
             event.registerAboveAll("shinobi_bars", ShinobiHudOverlay::render);
+        }
+    }
+
+    /** Hides vanilla's hearts while the NOIRM health bar is on. */
+    @Mod.EventBusSubscriber(modid = Noirm.MOD_ID, value = Dist.CLIENT)
+    public static final class HeartsHider {
+        private HeartsHider() {}
+
+        @SubscribeEvent
+        public static void hideHearts(net.minecraftforge.client.event.RenderGuiOverlayEvent.Pre event) {
+            if (com.noirm.gore.GoreSettings.healthBar()
+                    && event.getOverlay().id().equals(net.minecraftforge.client.gui.overlay.VanillaGuiOverlay.PLAYER_HEALTH.id())) {
+                event.setCanceled(true);
+            }
         }
     }
 

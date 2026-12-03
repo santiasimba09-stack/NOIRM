@@ -995,12 +995,12 @@ public class SparringNinja extends PathfinderMob implements CombatStats, CombatL
         if (movement != null) {
             movement.setBaseValue(0.32 * com.noirm.player.Movement.runMultiplier(this.speed));
         }
-        // Stronger ninjas have more health too (on top of their durability).
+        // Stronger ninjas have more health too (on top of their durability): the same curve as players (wave "feel").
         var health = getAttribute(Attributes.MAX_HEALTH);
         if (health != null) {
             boolean full = getHealth() >= getMaxHealth();
             float scale = inCrew() ? 1f : com.noirm.config.NoirmConfig.f(com.noirm.config.NoirmConfig.NPC_HEALTH); // config: difficulty.npcHealth (enemies only)
-            health.setBaseValue(Mth.clamp(40 + (combatVitality() - ShinobiData.DEFAULT_STAT), 20, 1024) * scale);
+            health.setBaseValue(com.noirm.health.HealthCurve.npc(combatVitality(), (this.speed + this.taijutsu) / 2f) * scale); // the NOIRM health curve
             if (full || getHealth() > getMaxHealth()) {
                 setHealth(getMaxHealth());
             }

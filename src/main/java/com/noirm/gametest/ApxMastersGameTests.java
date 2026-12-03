@@ -28,7 +28,6 @@ import com.noirm.medical.EyeSurgery;
 import com.noirm.medical.MedicTrial;
 import com.noirm.medical.MedicalEvents;
 import com.noirm.medical.MedicalItems;
-import com.noirm.mission.PlayerRank;
 import com.noirm.nature.NatureDrills;
 import com.noirm.player.ShinobiCapability;
 import com.noirm.player.ShinobiData;
@@ -85,7 +84,7 @@ public final class ApxMastersGameTests {
             for (var lesson : MasterData.get(id).lessons()) {
                 helper.assertTrue(lesson.teachesJutsu() ? JutsuData.get(lesson.jutsu()) != null : MasterPerks.known(lesson),
                         id + "/" + lesson.id() + " teaches something real");
-                helper.assertTrue(lesson.rank().isEmpty() || lesson.neededRank() != null, lesson.id() + " names a real rank");
+                helper.assertTrue(lesson.isService() || lesson.hasTrial(), lesson.id() + " is earned with a trial (no rank gate)");
             }
         }
         MasterNinja rensai = master(helper, SCHOLAR);
@@ -176,17 +175,14 @@ public final class ApxMastersGameTests {
     }
 
     @GameTest(template = "empty", batch = "noirm_apxm_scholar")
-    public static void scholarLessonsNeedRankRyoAndNature(GameTestHelper helper) {
+    public static void scholarLessonsNeedRyoAndNature(GameTestHelper helper) {
         Player player = helper.makeMockPlayer();
         ShinobiData data = data(player);
         ClanSystem.assign(player, data, TestClans.PLAIN); // water only
         var def = MasterData.get(SCHOLAR);
         MasterSystem.passTest(player, SCHOLAR);
-        data.setControl(12);
-        // Swift Seals: genin, 150 ryo.
-        helper.assertTrue(key(MasterSystem.lessonBlocker(data, SCHOLAR, def, def.lesson("swift_seals").orElseThrow()), "screen.noirm.master.why.rank"),
-                "an Academy student is too junior");
-        data.career().setRank(PlayerRank.GENIN);
+        com.noirm.master.LessonTrials.passAll(player, SCHOLAR); // skip the trials here (LessonTrialGameTests plays them)
+        // Swift Seals: 150 ryo (an Academy student can learn it: no rank gate).
         helper.assertTrue(key(MasterSystem.lessonBlocker(data, SCHOLAR, def, def.lesson("swift_seals").orElseThrow()), "screen.noirm.master.why.ryo"),
                 "and it costs ryo");
         data.career().setRyo(200);
@@ -195,8 +191,7 @@ public final class ApxMastersGameTests {
         helper.assertTrue(data.career().ryo() == 50, "150 ryo paid, " + data.career().ryo() + " left");
         helper.assertTrue(sealsBefore == 10 && MasterPerks.sealTicks(player, 10) == 6, "seals take 60% of the time: " + MasterPerks.sealTicks(player, 10));
         helper.assertFalse(MasterSystem.learn(player, SCHOLAR, "swift_seals"), "a perk is learned once");
-        // A nature jutsu: chūnin, and only for a nature you have.
-        data.career().setRank(PlayerRank.CHUNIN);
+        // A nature jutsu: only for a nature you have.
         data.career().setRyo(5000);
         helper.assertTrue(key(MasterSystem.lessonBlocker(data, SCHOLAR, def, def.lesson("ember_net").orElseThrow()), "screen.noirm.master.why.nature"),
                 "Ember Net needs the fire nature");
@@ -208,16 +203,12 @@ public final class ApxMastersGameTests {
         var fireball = JutsuData.get(FIREBALL);
         data.setControl(20);
         float before = JutsuCaster.cost(player, FIREBALL, fireball);
-        helper.assertTrue(key(MasterSystem.lessonBlocker(data, SCHOLAR, def, def.lesson("chakra_efficiency").orElseThrow()), "screen.noirm.master.why.rank"),
-                "Chakra Efficiency is for jōnin");
-        data.career().setRank(PlayerRank.JONIN);
         helper.assertTrue(MasterSystem.learn(player, SCHOLAR, "chakra_efficiency"), "Chakra Efficiency learned");
         float after = JutsuCaster.cost(player, FIREBALL, fireball);
         helper.assertTrue(Math.abs(after / before - 0.84f) < 0.01f, "16% cheaper at CTL 20: " + before + " -> " + after);
         data.setControl(40);
         helper.assertTrue(Math.abs(MasterPerks.costMultiplier(data) - 0.75f) < 1e-4, "capped at 25% off");
         // Nature Insight: half a drill of a hidden nature (once the paper showed it).
-        data.career().setRank(PlayerRank.GENIN);
         helper.assertTrue(key(MasterSystem.lessonBlocker(data, SCHOLAR, def, def.lesson("nature_insight").orElseThrow()), "screen.noirm.master.why.insight"),
                 "nothing to study yet");
         data.natureTraining().setHidden(List.of(Nature.EARTH));
@@ -271,7 +262,7 @@ public final class ApxMastersGameTests {
         Player player = player(helper);
         ShinobiData data = data(player);
         MasterSystem.passTest(player, MEDIC);
-        data.career().setRank(PlayerRank.GENIN);
+        com.noirm.master.LessonTrials.passAll(player, MEDIC); // skip the trials here (LessonTrialGameTests plays them)
         data.career().setRyo(2000);
         // Healing Palm: no nature needed; heals over time and costs chakra.
         helper.assertTrue(MasterSystem.learn(player, MEDIC, "healing_palm") && data.jutsu().knows(HEALING_PALM), "Healing Palm learned");
@@ -284,11 +275,7 @@ public final class ApxMastersGameTests {
             JutsuBehaviors.get(palm.behavior()).channel(palmCtx, t);
         }
         helper.assertTrue(player.getHealth() > 10f, "two seconds of it heal you: " + player.getHealth());
-        // The Chakra Scalpel: chūnin, CTL 16, Healing Palm practised.
-        helper.assertFalse(MasterSystem.learn(player, MEDIC, "chakra_scalpel"), "not yet");
-        data.career().setRank(PlayerRank.CHUNIN);
-        data.setControl(16);
-        data.jutsu().addXp(HEALING_PALM, 10); // ★1
+        // The Chakra Scalpel: after Healing Palm (its trial is passed above).
         helper.assertTrue(MasterSystem.learn(player, MEDIC, "chakra_scalpel") && data.jutsu().knows(SCALPEL), "the Chakra Scalpel learned");
         Pig pig = helper.spawnWithNoFreeWill(EntityType.PIG, 1.5f, 1f, 2.5f);
         helper.assertTrue(ChakraScalpel.cut(player, pig, player.damageSources().playerAttack(player)) == 0f, "no scalpels up yet");
@@ -329,7 +316,6 @@ public final class ApxMastersGameTests {
         ShinobiData data = data(player);
         ClanSystem.assign(player, data, TestClans.PLAIN);
         MasterSystem.passTest(player, MEDIC);
-        data.career().setRank(PlayerRank.JONIN);
         data.career().setRyo(1500);
         helper.assertFalse(MasterSystem.learn(player, MEDIC, "eye_transplant"), "no eye, no surgery");
         helper.assertTrue(data.career().ryo() == 1500, "and nothing paid");

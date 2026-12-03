@@ -129,7 +129,7 @@ public final class AwakeningSystem {
         awakening.setNatureSurge(false);
         data.setChakra(Math.max(data.getChakra(), data.getMaxChakra() * 0.5f));
         data.refillStamina();
-        player.heal(player.getMaxHealth() * 0.25f);
+        com.noirm.health.HealthCurve.healShare(player, 0.25f);
         player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 20, 4, false, false));
         player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, LOCKED_IN_TICKS, 1, false, false));
 

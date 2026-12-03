@@ -30,7 +30,7 @@ public final class BeastGiant {
     /** At or above this {@code creatures.shukakuSize} the One-Tail is a giant. */
     public static final float FROM_SCALE = 6f;
     /** The giant's health is the One-Tail's ×this; it also sees farther and can't be knocked back. */
-    public static final float HEALTH = 6f, FOLLOW_RANGE = 96f; // 900 health: vanilla caps max health at 1024
+    public static final float HEALTH = 6f, FOLLOW_RANGE = 96f; // 3,150 health (the cap is raised past vanilla's 1024)
     /** Walking and charging speed, blocks per tick. */
     static final double WALK = 0.22, CHARGE = 0.42;
     /** Claw slam: a long wind-up you can see coming (it rears and raises a paw), then the hit. */

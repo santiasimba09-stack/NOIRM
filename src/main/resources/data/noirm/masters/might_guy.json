@@ -15,7 +15,6 @@
     "hits": 6,
     "posture_breaks": 1,
     "seconds": 90,
-    "level": 0.25,
     "end_health": 0.2
   },
   "grants_style": true,
@@ -23,65 +22,142 @@
     {
       "id": "gate_of_opening",
       "jutsu": "noirm:taijutsu/gate_of_opening",
-      "taijutsu": 15
+      "trial": [
+        {
+          "type": "drill",
+          "event": "sprint",
+          "amount": 120
+        },
+        {
+          "type": "field",
+          "event": "kill",
+          "amount": 5
+        },
+        {
+          "type": "spar"
+        }
+      ]
     },
     {
       "id": "front_lotus",
       "jutsu": "noirm:taijutsu/front_lotus",
-      "taijutsu": 20,
       "after": [
         "gate_of_opening"
       ],
-      "mastery": {
-        "noirm:taijutsu/gate_of_opening": 1
-      }
+      "trial": [
+        {
+          "type": "drill",
+          "event": "jutsu:noirm:taijutsu/gate_of_opening",
+          "amount": 10
+        },
+        {
+          "type": "spar"
+        }
+      ]
     },
     {
       "id": "gate_of_limit",
       "jutsu": "noirm:taijutsu/gate_of_limit",
-      "taijutsu": 30,
-      "speed": 20,
       "after": [
         "front_lotus"
       ],
-      "mastery": {
-        "noirm:taijutsu/gate_of_opening": 2
-      }
+      "trial": [
+        {
+          "type": "drill",
+          "event": "jutsu:noirm:taijutsu/gate_of_opening",
+          "amount": 25
+        },
+        {
+          "type": "field",
+          "event": "kill_ninja",
+          "amount": 3
+        },
+        {
+          "type": "spar"
+        }
+      ]
     },
     {
       "id": "morning_peacock",
       "jutsu": "noirm:taijutsu/morning_peacock",
-      "taijutsu": 40,
       "after": [
         "gate_of_limit"
       ],
-      "mastery": {
-        "noirm:taijutsu/gate_of_limit": 1
-      }
+      "trial": [
+        {
+          "type": "drill",
+          "event": "jutsu:noirm:taijutsu/gate_of_limit",
+          "amount": 10
+        },
+        {
+          "type": "field",
+          "event": "kill_ninja",
+          "amount": 5
+        },
+        {
+          "type": "wait",
+          "days": 1
+        },
+        {
+          "type": "spar"
+        }
+      ]
     },
     {
       "id": "daytime_tiger",
       "jutsu": "noirm:taijutsu/daytime_tiger",
-      "taijutsu": 50,
-      "speed": 30,
       "after": [
         "morning_peacock"
       ],
-      "mastery": {
-        "noirm:taijutsu/morning_peacock": 2
-      }
+      "trial": [
+        {
+          "type": "drill",
+          "event": "jutsu:noirm:taijutsu/morning_peacock",
+          "amount": 25
+        },
+        {
+          "type": "field",
+          "event": "kill_ninja",
+          "amount": 8
+        },
+        {
+          "type": "wait",
+          "days": 2
+        },
+        {
+          "type": "spar"
+        }
+      ]
     },
     {
       "id": "iron_body_style",
       "style": "noirm:iron_body",
-      "taijutsu": 16
+      "trial": [
+        {
+          "type": "field",
+          "event": "kill",
+          "amount": 8
+        },
+        {
+          "type": "spar"
+        }
+      ]
     },
     {
       "id": "leaf_hurricane_style",
       "style": "noirm:leaf_hurricane",
-      "taijutsu": 22,
       "after": [
         "iron_body_style"
+      ],
+      "trial": [
+        {
+          "type": "drill",
+          "event": "sprint",
+          "amount": 180
+        },
+        {
+          "type": "spar"
+        }
       ]
     }
   ]

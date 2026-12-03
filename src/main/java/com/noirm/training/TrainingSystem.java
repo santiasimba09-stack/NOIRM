@@ -81,8 +81,6 @@ public final class TrainingSystem {
 
     /** Vitality: XP per point of damage taken (and survived). */
     public static final float VITALITY_XP_PER_DAMAGE = 2f;
-    /** +0.5 max health per vitality point above 10 (+5 hearts at 30). */
-    public static final double HEALTH_PER_VITALITY = 0.5;
     /** Reserves: XP per point of chakra spent (jutsu, eyes…). */
     public static final float RESERVES_XP_PER_CHAKRA = 0.25f;
     /**
@@ -237,7 +235,8 @@ public final class TrainingSystem {
         }
         Entity attacker = source.getEntity();
         float factor = attacker != null && attacker != player ? opponentFactor(player, attacker, Stat.VITALITY) : drillFactor(player, Stat.VITALITY);
-        grant(player, Stat.VITALITY, amount * VITALITY_XP_PER_DAMAGE * factor);
+        // Per point of the old health bar: a bigger bar (the NOIRM curve) soaks more damage, but doesn't train faster.
+        grant(player, Stat.VITALITY, amount * VITALITY_XP_PER_DAMAGE * factor / com.noirm.health.HealthCurve.ratio(player));
         if (attacker != null && attacker != player) {
             Supplementary.onExchange(player, attacker);
         }
@@ -266,22 +265,33 @@ public final class TrainingSystem {
         }
     }
 
-    /** Max health from vitality. */
+    /** Max health from vitality and rank: the NOIRM health curve ({@link com.noirm.health.HealthCurve}). */
     public static void applyVitality(Player player, float vitality) {
+        int rank = ShinobiCapability.get(player).map(d -> d.career().rank().ordinal()).orElse(0);
+        applyVitality(player, vitality, rank);
+    }
+
+    public static void applyVitality(Player player, float vitality, int rank) {
         AttributeInstance health = player.getAttribute(Attributes.MAX_HEALTH);
         if (health == null) {
             return;
         }
-        double amount = (vitality - ShinobiData.DEFAULT_STAT) * HEALTH_PER_VITALITY;
+        // The attribute's base is vanilla's 20: the modifier adds the rest of the curve. It is permanent (saved with
+        // the player), so logging in with 300 health doesn't clamp you to 20 before the first tick.
+        double amount = com.noirm.health.HealthCurve.player(vitality, rank) - health.getBaseValue();
         AttributeModifier current = health.getModifier(HEALTH_MODIFIER_ID);
         if (current != null && Math.abs(current.getAmount() - amount) < 1e-6) {
             return;
         }
+        float before = player.getMaxHealth();
+        boolean full = player.getHealth() >= before - 1e-3f;
         health.removeModifier(HEALTH_MODIFIER_ID);
         if (amount != 0) {
-            health.addTransientModifier(new AttributeModifier(HEALTH_MODIFIER_ID, "noirm_vitality", amount, AttributeModifier.Operation.ADDITION));
+            health.addPermanentModifier(new AttributeModifier(HEALTH_MODIFIER_ID, "noirm_vitality", amount, AttributeModifier.Operation.ADDITION));
         }
-        if (player.getHealth() > player.getMaxHealth()) {
+        if (full && player.isAlive()) {
+            player.setHealth(player.getMaxHealth()); // full stays full (also a fresh respawn at vanilla's 20)
+        } else if (player.getHealth() > player.getMaxHealth()) {
             player.setHealth(player.getMaxHealth());
         }
     }

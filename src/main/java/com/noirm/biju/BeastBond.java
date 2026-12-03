@@ -227,7 +227,7 @@ public final class BeastBond {
         if (dying && biju.bond() >= 40 && biju.chakraCooldown() == 0) {
             biju.setChakraCooldown(CHAKRA_COOLDOWN);
             data.setChakra(data.getMaxChakra());
-            player.heal(player.getMaxHealth() * 0.3f);
+            com.noirm.health.HealthCurve.healShare(player, 0.3f);
             say(player, biju, "message.noirm.beast.saves");
             burst(player, biju);
         } else if (dying && biju.bond() < -40 && biju.cloakStage() == 0 && random.nextFloat() < 0.05f) {

@@ -349,7 +349,7 @@ public final class MedicalTechniques {
             }
             if (!seal.snapped()[0] && body.getHealth() < body.getMaxHealth() * SEAL_SNAP_BELOW) {
                 seal.snapped()[0] = true;
-                body.heal(body.getMaxHealth() * SEAL_SNAP_HEAL);
+                com.noirm.health.HealthCurve.healShare(body, SEAL_SNAP_HEAL);
                 SpiritVfx.seal(body.level(), body, true);
                 Vfx.flash(body.level(), body.position().add(0, body.getBbHeight() * 0.6, 0), SpiritVfx.MEDICAL, 1.4f);
                 body.level().playSound(null, body.getX(), body.getY(), body.getZ(), SoundEvents.TOTEM_USE, SoundSource.PLAYERS, 0.6f, 1.6f);
