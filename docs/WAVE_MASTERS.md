@@ -262,6 +262,7 @@ reads), and earned the Sannin title with the others by surviving Hanzō.
      and arch features, lakes and waterfalls, giant mushrooms. Make it reachable on foot (it lives in the
      overworld) as well as by reverse summoning.
 
+
 ## Part 1 as built (2026-12-02, branch `claude/wave-masters-1`)
 - **Framework** (`com.noirm.master`): an optional `apprenticeship` object in a master's JSON (`Apprenticeship`) turns a
   master into a canon master; the classic ones are untouched. Player state: `ApprenticeRecord` per master inside

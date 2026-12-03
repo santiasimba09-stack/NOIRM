@@ -61,6 +61,11 @@ public final class NoirmEntities {
                     .build(Noirm.id("master").toString()));
 
     /** A shopkeeper in a ninja village (see {@code com.noirm.world.village}). */
+    /** A rare toad of Mount Myōboku (world wave 1). */
+    public static final RegistryObject<EntityType<com.noirm.world.lands.MyobokuToad>> MYOBOKU_TOAD = ENTITY_TYPES.register("myoboku_toad",
+            () -> EntityType.Builder.<com.noirm.world.lands.MyobokuToad>of(com.noirm.world.lands.MyobokuToad::new, MobCategory.CREATURE)
+                    .sized(0.8f, 0.8f).clientTrackingRange(10).build(Noirm.id("myoboku_toad").toString()));
+
     public static final RegistryObject<EntityType<com.noirm.entity.VillageMerchant>> VILLAGE_MERCHANT = ENTITY_TYPES.register("village_merchant",
             () -> EntityType.Builder.of(com.noirm.entity.VillageMerchant::new, MobCategory.MISC)
                     .sized(0.6f, 1.8f)
@@ -140,6 +145,15 @@ public final class NoirmEntities {
         event.put(TRAINING_DUMMY.get(), TrainingDummy.createAttributes().build());
         event.put(TAILED_BEAST.get(), TailedBeast.createAttributes().build());
         event.put(VILLAGE_MERCHANT.get(), com.noirm.entity.VillageMerchant.createAttributes().build());
+        event.put(MYOBOKU_TOAD.get(), com.noirm.world.lands.MyobokuToad.createAttributes().build());
         event.put(NATURE_SPIRIT.get(), com.noirm.senjutsu.NatureSpirit.createAttributes().build());
+    }
+
+    /** Where natural spawns may put our mobs (the Myōboku toad: on grass, like any animal). */
+    @SubscribeEvent
+    public static void spawnPlacements(net.minecraftforge.event.entity.SpawnPlacementRegisterEvent event) {
+        event.register(MYOBOKU_TOAD.get(), net.minecraft.world.entity.SpawnPlacements.Type.ON_GROUND,
+                net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                net.minecraft.world.entity.animal.Animal::checkAnimalSpawnRules, net.minecraftforge.event.entity.SpawnPlacementRegisterEvent.Operation.REPLACE);
     }
 }

@@ -5,6 +5,8 @@
     "minecraft:sparse_jungle",
     "minecraft:bamboo_jungle",
     "minecraft:swamp",
-    "minecraft:dark_forest"
+    "minecraft:dark_forest",
+    "noirm:fire_giant_grove",
+    "noirm:myoboku"
   ]
 }

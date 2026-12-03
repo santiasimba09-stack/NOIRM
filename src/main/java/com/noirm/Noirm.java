@@ -37,6 +37,7 @@ public final class Noirm {
         com.noirm.combat.StyleItems.register(modBus); // the style scroll (fighting styles found as loot)
         com.noirm.workshop.WorkshopItems.register(modBus); // blank and creation scrolls (the jutsu workshop)
         com.noirm.registry.NoirmStructures.register(modBus);
+        com.noirm.registry.NoirmWorldgen.register(modBus);
         com.noirm.mission.CareerItems.register(modBus); // the mission board, ryo pouches, mission items
         com.noirm.bounty.BountyItems.register(modBus); // the bingo book
         com.noirm.medical.MedicalItems.register(modBus); // the antidote

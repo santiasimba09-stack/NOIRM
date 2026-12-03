@@ -130,3 +130,21 @@ Quick runner: one system's tests in 2–3 min instead of about 4 min × 2 for th
   are now marked (`isMasterGift`) and skipped. A grudge check ran after the arc check (fixed: grudge first).
 - Helped: the existing spar code (the no-death floor) carried the bell test; the hound tech made the ninken pack a
   small class; the training ground already had a memorial stone and the bell-test posts.
+
+### The NOIRM world, part 1 (2026-12-02/03, branch `claude/wave-worldgen-1`, NOIRM v0.11)
+| Who | Tokens | Tool calls | Time | Notes |
+|---|---|---|---|---|
+| One session, no helpers | not shown by the harness | ~150 | ~5 h (one worker restart) | land map, planner, roads, 9 biomes, Myōboku, tests |
+
+- Test runs: the land tests three times (26/28, then 62/64 with village + worldgen, then 28/28); the full suite: 667/668 (the hunt test `killingTheScoutCallsTheHuntOff`, which passed alone twice and isn't touched by this wave), then 668/668 twice; after merging the combat wave 682/682 twice; after merging the masters wave 696/696 twice (two full runs in between each had one `amaterasuBurnsThroughWater` failure, a known flaky test that passed alone twice).
+- A standalone harness (the land map's pure-Java classes compiled against the Minecraft jar) drew top-down maps of the
+  lands, plans and Myōboku in under a second each: lands, warp, water and lake tuning were done there, not in game.
+- Dedicated server runs: two fresh NOIRM worlds (spawn area 23.4 s, 22.5 s) and one vanilla (15.7 s); no world-gen errors.
+- Client smoke: once (toad renderer, the two new blocks): no errors.
+- Rework: the first plan had far fewer towns and outposts than the old system really managed (58 vs 184 in a 6,000-block
+  square); raised to 385. Checkpoints were sometimes dropped next to dense outposts, which cut border roads; they're now
+  planned first. Levelled sites wobbled ±5 blocks; site smoothness raised (factor 18).
+- Orchestrator follow-up: root-caused `wardsCoverTheHiddenVillage` with a throwaway 3,000-seed sweep of the old checks
+  (407 failures, all the past-the-edge check with a neighbouring village reaching there); the test now sweeps 25 seeds.
+- Helped: dumping vanilla's built-in worldgen data from a game test (exact noise router and biome lists to build on),
+  and decompiling only the dozen vanilla classes involved.

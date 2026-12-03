@@ -5,6 +5,8 @@
     "minecraft:wooded_badlands",
     "minecraft:eroded_badlands",
     "minecraft:savanna_plateau",
-    "minecraft:windswept_savanna"
+    "minecraft:windswept_savanna",
+    "noirm:wind_canyons",
+    "noirm:earth_wastes"
   ]
 }

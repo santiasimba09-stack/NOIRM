@@ -1,0 +1,13 @@
+{
+  "structures": [
+    {
+      "structure": "noirm:land_outpost",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "noirm:planned",
+    "role": "outpost",
+    "salt": 920335103
+  }
+}

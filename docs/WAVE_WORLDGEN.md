@@ -88,3 +88,44 @@ does a **process review**:
   Forge game tests, the owner testing builds).
 - **New skills:** write skills for repeated tasks that could have been done faster, cheaper or better.
 - **Deliver:** the feedback to the owner, and apply the improvements.
+
+## WG-1 as built (v0.29, branch `claude/wave-worldgen-1`)
+Code: `world/lands/` (+ `registry/NoirmWorldgen`, `client/LandClient`). Data: `tools/landgen/gen_lands.py` writes it all
+(world preset, noise settings, density functions, biomes, features, structures, tags). Tests: `LandWorldgenGameTests`
+(quick runner word `land`).
+
+- **World type:** `noirm:noirm` (`data/noirm/worldgen/world_preset/noirm.json`), listed in the `minecraft:normal` tag;
+  `client/LandClient` selects it on Create World (config `world.noirmWorldDefault`). Re-creating a world keeps its type.
+  Dedicated servers: `level-type=noirm\:noirm` in `server.properties`.
+- **Generator:** `LandsChunkGenerator` = vanilla's noise generator (caves, ores, aquifers, mineshafts, strongholds and the
+  End portal all vanilla) minus vanilla villages and the old random NOIRM village sets, plus the road carver.
+- **Land map** (`LandMap`): a warped Voronoi of 4,096-block squares, one great land each; kinds follow (x + 2z) mod 5 with
+  a per-seed shuffle, so no two neighbours share a kind. Neutral lands (700–1,050 radius) at 75 % of square corners.
+  Borders per pair of lands: mountains (ridge up to ~130 high, 260 wide, a pass where the road crosses), river
+  (~18 wide channel, banks 60) or sea (~190 wide strait, a sand bar under the road). Lands blend over 320 blocks.
+- **Terrain:** the land map feeds vanilla's own terrain recipe through three density functions (`noirm:land`
+  offset/factor/jaggedness), so vanilla caves stay. The seed reaches the land map through a seeded noise
+  (`noirm:land_seed`); the biome source and placements find it in the router's temperature slot.
+- **Biomes (ours):** fire_forest, fire_giant_grove, wind_dunes, wind_canyons, mist_isles, mist_sea, lightning_peaks,
+  earth_wastes, myoboku. Vanilla blended in: plains, birch/flower/forest, desert, savanna, swamp, beach, windswept
+  hills, grove, gravelly hills, meadow, cherry grove, sunflower plains (neutral lands), rivers, oceans, cave biomes.
+  Fog/sky/water colours per biome; the Mist fog closes in client-side; visual-only lightning over the peaks.
+- **Plan** (`LandPlanner`, per land, cached): 1 hidden village (near the middle, ≥ 650 from borders, least uneven of
+  25 spots, ground levelled 290 out + 150 blend, plus each look's surroundings: Leaf cliff behind, Sand canyon ring,
+  Mist island in a moat, Cloud ring of peaks, Stone rock wall; roads keep gaps), 12–15 towns (gap 480), 150–170
+  outposts (gap 190), a checkpoint each side of every border crossing, roads = minimum spanning tree + capital→town.
+  Neutral lands: a town, 2–3 outposts, a road to each neighbour's nearest place.
+- **Placement:** `noirm:planned` (a random_spread on an 8-chunk grid that only says yes where the plan put one), so
+  `/locate` and the capital wards work unchanged. Structures `noirm:land_capital(+_ward)`, `land_town`,
+  `land_outpost`, `land_checkpoint`, `myoboku_elders`.
+- **Roads:** carved after decoration (`RoadCarver`): dirt path (sandstone in the deserts, gravel in the hills), plank
+  bridges with rails over water. 50 % of wild groups (config `world.roadTravellers`) turn up on a road as travellers
+  or a patrol; any wild group near a road walks along it.
+- **Mount Myōboku:** 30 % of great lands, a 600–850 radius region 1,500 from the land's middle; lakes; features
+  `horn_pillar` (curved sandstone horns, 1 in 3 an arch, pitted, 45 % with a waterfall), `giant_leaf_plant` (new
+  blocks `myoboku_stalk`/`myoboku_leaf`, our textures `tools/landgen/gen_myoboku_art.py`), `giant_mushroom`.
+  Toads (`noirm:myoboku_toad`, a 1.6× frog placeholder) at creature chance 0.012. **Hook:** the elders' seat
+  structure in the middle (`/locate structure noirm:myoboku_elders`, `LandPlanner` role ELDERS).
+- **For WG-2:** new places = a new `SettlementRole` + a planner rule + a structure with `"planned": "<role>"` (or its
+  own structure type reading `LandPlanner.settlementAt`) + a structure set with `noirm:planned`. New biomes = a row in
+  `gen_lands.py` + `LandBiome` + a rule in `LandBiome.surface`. A new sage land = a region like `LandPlan.Myoboku`.

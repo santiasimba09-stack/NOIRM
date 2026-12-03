@@ -1,6 +1,6 @@
 # Project status
 
-_Last updated: 2026-12-03 · branch `claude/wave-masters-1` · protocol 44 · a short dashboard: history lives in
+_Last updated: 2026-12-03 · branch `claude/wave-worldgen-1` · protocol 44 · a short dashboard: history lives in
 [`status/history.md`](status/history.md) and [`CHANGELOG.md`](CHANGELOG.md)._
 
 **Progress map:** https://claude.ai/artifact/2vipQQ4goqPot6eTa3xMQp (page source `docs/progress-map/index.html`; its data
@@ -16,6 +16,12 @@ Inuzuka hound) on top of NOIRM APX 0.1 (= v0.18.0, the baseline). Details: [`CHA
 
 ## In progress
 
+- **NOIRM v0.11 (= v0.29.0), the NOIRM world part 1** (2026-12-03, branch `claude/wave-worldgen-1`, draft PR): a NOIRM
+  world type (the Create World default): procedural lands (Fire, Wind, Water, Lightning, Earth, neutral), natural
+  borders, nine new biomes, planned settlements (a hidden village per land, towns, outposts, checkpoints) linked by
+  roads with travellers, and Mount Myōboku (giant leaf plants, sandstone horns, lakes, waterfalls, rare toads, the
+  elders' seat hook). Brief: [`WAVE_WORLDGEN.md`](WAVE_WORLDGEN.md). Waiting for the owner's playtest; WG-2 next
+  (Forest of Death, Uzushio, Ryūchi, Shikkotsu, Tanzaku, ruins).
 - **NOIRM v0.10 (= v0.28.0), the canon masters part 1** (2026-12-02, branch `claude/wave-masters-1`, draft PR, on top
   of v0.9): the apprenticeship framework (bond tiers, gifts, lesson arcs of typed steps, clones speed up drills, the
   master's eye and homework, graduation, roaming with rumours, rivalry list, aid in fights, the real boss fight with a
@@ -52,19 +58,20 @@ Inuzuka hound) on top of NOIRM APX 0.1 (= v0.18.0, the baseline). Details: [`CHA
 
 ## Next steps (in order)
 
-1. **Playtest** the world wave (v0.7); then Shukaku; if the owner likes the skills' result, the next beasts the same way (Matatabi, Kurama…).
+1. **Playtest the NOIRM world** (v0.11) in a new world; then world-gen part 2 (WG-2).
+2. **Playtest** the world wave (v0.7); then Shukaku; if the owner likes the skills' result, the next beasts the same way (Matatabi, Kurama…).
    **Playtest and release** the Hyūga wave; then the owner's next request ([`WAVE_NEXT.md`](WAVE_NEXT.md)).
    Later idea for the Hyūga (needs new content, so not in this wave): main and branch houses, the caged-bird seal.
-2. **On hold:** the remaining Aburame phases (v0.3.1, [`ABURAME.md`](ABURAME.md)), the complex clan work
+3. **On hold:** the remaining Aburame phases (v0.3.1, [`ABURAME.md`](ABURAME.md)), the complex clan work
    ([`clans/README.md`](clans/README.md)), the solid-jutsu wave ([`WAVE_JUTSU_VISUALS.md`](WAVE_JUTSU_VISUALS.md)).
-3. Later: the rest of the survival staples, exploration, new paths, endgame ([`SURVIVAL.md`](SURVIVAL.md)).
+4. Later: the rest of the survival staples, exploration, new paths, endgame ([`SURVIVAL.md`](SURVIVAL.md)).
 
 ## Known flaky tests
 
 Fail now and then while the machine is busy; each passed on the next run (none root-caused):
 `woodlockingwallclosesthensplinters`, `outpostisbuilt`, `vacuumwavecutsallaround`, `despawnrules` (mostly on a freshly
 generated test world), `groupmatesjointhefight`, `dodgeIntoCounterLandsBehind`, `wavesRollOverAndCarry`,
-`ninjasCastFromTheirOwnSet`, `heavyHitsSplatAgainstWalls`, `catchingAMobChangesWhatItDoes`, `aHurtNinjaSwallowsABloodPill`, `amaterasuBurnsThroughWater`.
+`ninjasCastFromTheirOwnSet`, `killingTheScoutCallsTheHuntOff` (once in a full run, 2026-12-03), `heavyHitsSplatAgainstWalls`, `catchingAMobChangesWhatItDoes`, `aHurtNinjaSwallowsABloodPill`, `amaterasuBurnsThroughWater` (2 of 6 full runs on 2026-12-03: the target took no burn damage in 50 ticks).
 `wardsCoverTheHiddenVillage` fails for some world seeds (a seed-dependent edge check, seen on the masters wave's fresh test world; not root-caused).
 
 ## Where the rest went

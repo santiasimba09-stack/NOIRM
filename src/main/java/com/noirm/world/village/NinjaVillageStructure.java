@@ -44,8 +44,10 @@ public class NinjaVillageStructure extends Structure {
     public static final Codec<NinjaVillageStructure> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             settingsCodec(instance),
             VillageKind.CODEC.fieldOf("size").forGetter(s -> s.kind),
-            ResourceKey.codec(Registries.STRUCTURE_SET).optionalFieldOf("avoid").forGetter(s -> s.avoid)
-    ).apply(instance, NinjaVillageStructure::new));
+            ResourceKey.codec(Registries.STRUCTURE_SET).optionalFieldOf("avoid").forGetter(s -> s.avoid),
+            com.mojang.serialization.Codec.STRING.optionalFieldOf("planned").forGetter(s -> s.planned.map(r -> r.id))
+    ).apply(instance, (settings, kind, avoid, planned) -> new NinjaVillageStructure(settings, kind, avoid,
+            planned.map(com.noirm.world.lands.SettlementRole::byId))));
 
     /** Room kept between a town or outpost's ground and a hidden village's (blocks). */
     public static final int CAPITAL_GAP = 32;
@@ -62,6 +64,12 @@ public class NinjaVillageStructure extends Structure {
 
     private final VillageKind kind;
     private final Optional<ResourceKey<StructureSet>> avoid;
+    /**
+     * In the NOIRM world, the settlement role this structure builds where the land plan put one
+     * ({@code "planned": "capital"}, {@code "town"}, {@code "outpost"}, {@code "checkpoint"}): no site
+     * survey (the plan already levelled the ground), the look of the land.
+     */
+    private final Optional<com.noirm.world.lands.SettlementRole> planned;
 
     /** What a village needs to be built: its centre (on the new ground), look, rotation, seed and how high to clear. */
     public record Site(BlockPos origin, VillagePalette palette, Rotation rotation, long seed, int clear) {}
@@ -70,9 +78,15 @@ public class NinjaVillageStructure extends Structure {
     private record SiteKey(int world, int structure, long seed, long anchor) {}
 
     public NinjaVillageStructure(StructureSettings settings, VillageKind kind, Optional<ResourceKey<StructureSet>> avoid) {
+        this(settings, kind, avoid, Optional.empty());
+    }
+
+    public NinjaVillageStructure(StructureSettings settings, VillageKind kind, Optional<ResourceKey<StructureSet>> avoid,
+                                 Optional<com.noirm.world.lands.SettlementRole> planned) {
         super(settings);
         this.kind = kind;
         this.avoid = avoid;
+        this.planned = planned;
     }
 
     public VillageKind kind() {
@@ -168,6 +182,9 @@ public class NinjaVillageStructure extends Structure {
      * must be above sea level. The builder clears the hills and fills the water and hollows.
      */
     public Optional<Site> site(GenerationContext context) {
+        if (planned.isPresent()) {
+            return plannedSite(context);
+        }
         int cx = context.chunkPos().getMiddleBlockX();
         int cz = context.chunkPos().getMiddleBlockZ();
         ChunkGenerator generator = context.chunkGenerator();
@@ -225,6 +242,28 @@ public class NinjaVillageStructure extends Structure {
         Rotation rotation = Rotation.getRandom(context.random());
         long seed = context.random().nextLong();
         return Optional.of(new Site(new BlockPos(cx, ground, cz), palette, rotation, seed, clear));
+    }
+
+    /**
+     * A planned settlement's site (NOIRM world): where the land plan put one of this structure's role in
+     * the context's chunk, on the ground the plan levelled, in its land's look (a neutral land's town
+     * takes its biome's look), turned toward its main road.
+     */
+    private Optional<Site> plannedSite(GenerationContext context) {
+        com.noirm.world.lands.LandMap map = com.noirm.world.lands.LandDensity.mapOf(context.randomState());
+        if (map == null) {
+            return Optional.empty();
+        }
+        com.noirm.world.lands.Settlement s = map.planner().settlementAt(planned.get(), context.chunkPos().x, context.chunkPos().z);
+        if (s == null) {
+            return Optional.empty();
+        }
+        BlockPos origin = new BlockPos(s.x(), s.y(), s.z());
+        VillagePalette palette = s.kind().great() ? s.kind().palette() : VillagePalette.forBiome(context.biomeSource().getNoiseBiome(
+                QuartPos.fromBlock(s.x()), QuartPos.fromBlock(s.y()), QuartPos.fromBlock(s.z()), context.randomState().sampler()));
+        Rotation rotation = Rotation.values()[Math.floorMod(s.facing(), 4)];
+        long seed = context.random().nextLong();
+        return Optional.of(new Site(origin, palette, rotation, seed, kind.height));
     }
 
     /**
