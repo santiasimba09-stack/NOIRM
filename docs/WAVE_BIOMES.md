@@ -41,3 +41,36 @@ mind."
   - the generation-time check.
 - Quick runner, then `--once` plus CI. No screenshots as deliverables.
 - Report "PR #N green".
+
+## As built (v0.31.0, branch `claude/wave-biomes`, no packet changes: protocol stays at main's)
+Code: `world/lands/feature/` (new features and two placement rules), `world/lands/Sandstorm` + `client/SandstormClient`,
+data from `tools/landgen/gen_lands.py`. Tests: `BiomeBeautyGameTests` (quick-runner word `BiomeBeauty`), on real chunk
+patches generated off to the side by `gametest/LandSandbox` (biomes, terrain, surface, decoration and roads, the server's
+own steps; caves, structures and light left out). Each test run also draws a top-down map of each biome's patch to
+`run/biome_maps/*.png` (darker = blocked ground), for anyone who wants to see the spacing.
+
+**The walkability rule, in code:**
+- `noirm:landmark` (`LandmarkPlacement`): the world is cut into cells of N×N chunks per biome group; a cell holds at most
+  one landmark of the group, in a chunk away from its far edges, so two landmarks never stand in neighbouring chunks.
+  Groups: Fire forest 2×2 cells (half of them get a giant tree), giant grove 2×2 (95 %), dunes 4×4 (80 %: oasis, arch,
+  hoodoos), canyons 3×3 (90 %), Mist ruins 3×3 (80 %), Lightning spires 3×3 (90 %), Earth 3×3 (90 %: spires, a huge spire,
+  a stone bridge), Myōboku 2×2 (85 %: two leaf plants, a mushroom, a horn per four cells).
+- `noirm:clear_of_plan` (`ClearOfPlanFilter`): nothing is placed within a margin (landmarks 10-16 blocks, small things
+  3-6) of a road or of a settlement's levelled ground. Big shapes are pulled toward their chunk's middle
+  (`Shapes3.fit`) so they never write past the chunks a feature may touch.
+
+**What each biome has now:**
+| Biome | Landmarks and details |
+|---|---|
+| Fire forest | Ancient trees (2×2 trunks 24-38 tall on buttress roots you can climb, 2-3 level limbs two blocks wide to run along, crowns with light gaps and hanging vines, moss on roots and limbs), mossy fallen logs (also across streams), mossy boulders, fewer ordinary trees (3 a chunk instead of ~10), flowers and grass that don't block. Mossy banks below y 66. |
+| Fire giant grove | The same ancient trees, close together (one per 2×2 chunks), fallen logs, podzol, one ordinary tree a chunk. |
+| Fire river (new biome) | The Land of Fire's rivers: green water, moss on the banks, mossy cobble, clay and gravel beds, lily pads, reeds, fallen logs. |
+| Wind dunes | Oases (a still pool sunk in the sand, grass and reeds, lily pads, 2-4 leaning palms), wind-carved arches in coloured bands, hoodoos (red stacks with a flat cap). |
+| Wind canyons | Banded canyon walls (as before), arches, hoodoos. |
+| Wind (both) | **Sandstorms**, a look only: about one five-minute spell in three, the fog closes to 40 blocks and turns sandy and gusts of sand blow past along the wind. Client-side, worked out from game time, no packets. |
+| Mist isles and sea | Stilt-hut ruins in the shallows (rotten decks on dark posts, broken walls, half a roof, vines, sometimes a chest of old supplies) and old docks from the shore; mangroves rooted in the shallows (mud floors); swamp oaks, reeds, lily pads, seagrass; the soft fog as before. |
+| Lightning peaks | Storm-scarred spires (deepslate, basalt and blackstone banded with white calcite, glassy fulgurite glints, half of them with a ledge winding up), fulgurite veins down cliff faces, ledge paths cut across steep slopes, scorched streaks (blackstone, smooth basalt) and dark deepslate faces; the flashes as before. |
+| Earth wastes | Rock spires with crystal and ore glints, rarer **huge** spires (42-70 tall, some with a ledge path), natural stone bridges (flat arches 18-26 across), crystal and ore veins in cliffs (amethyst, copper, iron), ledge paths, gravel down in the valleys, tuff faces, fewer boulders. |
+| Mount Myōboku | Thinned: one landmark per 2×2 chunks (was about three per chunk) plus a lone leaf plant every third chunk; open meadows between. |
+
+**Numbers (seed 20261202, 8×8-chunk patches, `biomesLeaveOpenGround`):** see the table below and CHANGELOG.

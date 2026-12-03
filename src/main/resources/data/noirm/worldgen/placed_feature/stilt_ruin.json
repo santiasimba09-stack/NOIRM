@@ -3,19 +3,15 @@
   "placement": [
     {
       "type": "noirm:landmark",
-      "cell": 4,
+      "cell": 3,
       "salt": 301,
       "slot": 0,
       "weight": 1,
       "slots": 1,
-      "chance": 0.7
+      "chance": 0.8
     },
     {
       "type": "minecraft:in_square"
-    },
-    {
-      "type": "minecraft:surface_water_depth_filter",
-      "max_water_depth": 6
     },
     {
       "type": "minecraft:heightmap",

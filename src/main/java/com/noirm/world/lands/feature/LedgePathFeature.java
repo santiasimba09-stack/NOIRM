@@ -24,7 +24,7 @@ public class LedgePathFeature extends Feature<SimpleBlockConfiguration> {
     public boolean place(FeaturePlaceContext<SimpleBlockConfiguration> context) {
         WorldGenLevel level = context.level();
         RandomSource random = context.random();
-        BlockPos origin = Shapes3.fit(level, context.origin(), HALF + 3);
+        BlockPos origin = Shapes3.fit(level, context.origin(), HALF + 6);
         int x0 = origin.getX(), z0 = origin.getZ();
         // The slope: which way is uphill, and is it steep enough to need a path?
         double gx = Shapes3.ground(level, x0 + 5, z0) - Shapes3.ground(level, x0 - 5, z0);

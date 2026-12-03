@@ -144,7 +144,7 @@ final class LandSandbox {
 
         /** Terrain (biomes, noise, surface) per chunk generated. */
         double terrainMs() {
-            return terrainNanos / 1e6 / (span * span);
+            return terrainNanos / 1e6 / ((span - 2) * (span - 2));
         }
 
         /** Decoration per decorated chunk. */
@@ -169,7 +169,12 @@ final class LandSandbox {
                     p.chunks[dx + dz * p.span] = chunk;
                 }
             }
-            for (ProtoChunk chunk : p.chunks) {
+            for (int i = 0; i < p.chunks.length; i++) {
+                int dx = i % p.span, dz = i / p.span;
+                if (dx == 0 || dz == 0 || dx == p.span - 1 || dz == p.span - 1) {
+                    continue; // the outer ring only lends its biomes to the surface
+                }
+                ProtoChunk chunk = p.chunks[i];
                 WorldGenRegion one = new WorldGenRegion(level, List.of(chunk), ChunkStatus.NOISE, 0);
                 lands.generator().fillFromNoise(Runnable::run, Blender.empty(), lands.random(), structures(level, one), chunk).join();
                 chunk.setStatus(ChunkStatus.NOISE);
@@ -194,6 +199,9 @@ final class LandSandbox {
             if (decorate) {
                 long t1 = System.nanoTime();
                 for (ProtoChunk chunk : p.chunks) {
+                    if (chunk.getStatus() != ChunkStatus.CARVERS) {
+                        continue;
+                    }
                     Heightmap.primeHeightmaps(chunk, EnumSet.of(Heightmap.Types.MOTION_BLOCKING, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
                             Heightmap.Types.OCEAN_FLOOR, Heightmap.Types.WORLD_SURFACE));
                 }

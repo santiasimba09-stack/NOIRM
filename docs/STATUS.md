@@ -1,6 +1,6 @@
 # Project status
 
-_Last updated: 2026-12-03 · branch `claude/wave-worldgen-1` · protocol 44 · a short dashboard: history lives in
+_Last updated: 2026-12-03 · branch `claude/wave-biomes` · protocol 44 (no packet changes) · a short dashboard: history lives in
 [`status/history.md`](status/history.md) and [`CHANGELOG.md`](CHANGELOG.md)._
 
 **Progress map:** https://claude.ai/artifact/2vipQQ4goqPot6eTa3xMQp (page source `docs/progress-map/index.html`; its data
@@ -16,6 +16,12 @@ Inuzuka hound) on top of NOIRM APX 0.1 (= v0.18.0, the baseline). Details: [`CHA
 
 ## In progress
 
+- **NOIRM v0.13 (= v0.31.0), the biome beauty pass** (2026-12-03, branch `claude/wave-biomes`, draft PR): every NOIRM
+  biome gets Myōboku-level landmarks with open ground between them (ancient trees with runnable limbs, oases, arches,
+  hoodoos, stilt ruins and docks, mangroves, storm spires with ledges, fulgurite and crystal veins, huge spires, stone
+  bridges, a mossy Fire river biome, sandstorms), and Myōboku is thinned out. Landmark spacing and road/village
+  clearance are placement rules; tests run on real chunk patches. Brief: [`WAVE_BIOMES.md`](WAVE_BIOMES.md). Waiting
+  for the owner's playtest in a new world.
 - **NOIRM v0.11 (= v0.29.0), the NOIRM world part 1** (2026-12-03, branch `claude/wave-worldgen-1`, draft PR): a NOIRM
   world type (the Create World default): procedural lands (Fire, Wind, Water, Lightning, Earth, neutral), natural
   borders, nine new biomes, planned settlements (a hidden village per land, towns, outposts, checkpoints) linked by
@@ -58,7 +64,7 @@ Inuzuka hound) on top of NOIRM APX 0.1 (= v0.18.0, the baseline). Details: [`CHA
 
 ## Next steps (in order)
 
-1. **Playtest the NOIRM world** (v0.11) in a new world; then world-gen part 2 (WG-2).
+1. **Playtest the NOIRM world** (v0.11 + the v0.13 biome pass) in a new world; then world-gen part 2 (WG-2).
 2. **Playtest** the world wave (v0.7); then Shukaku; if the owner likes the skills' result, the next beasts the same way (Matatabi, Kurama…).
    **Playtest and release** the Hyūga wave; then the owner's next request ([`WAVE_NEXT.md`](WAVE_NEXT.md)).
    Later idea for the Hyūga (needs new content, so not in this wave): main and branch houses, the caged-bird seal.

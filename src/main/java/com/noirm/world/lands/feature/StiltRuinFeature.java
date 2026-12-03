@@ -30,10 +30,19 @@ public class StiltRuinFeature extends Feature<NoneFeatureConfiguration> {
     public boolean place(FeaturePlaceContext<NoneFeatureConfiguration> context) {
         WorldGenLevel level = context.level();
         RandomSource random = context.random();
-        BlockPos origin = Shapes3.fit(level, context.origin(), 20);
         int sea = level.getSeaLevel() - 1;
-        int depth = sea - origin.getY() + 1;
-        if (depth < 1 || depth > 6 || !level.getBlockState(origin).is(Blocks.WATER)) {
+        BlockPos origin = null;
+        // Look around its own chunk for shallow water (the shore wanders), a few tries.
+        for (int t = 0; t < 8 && origin == null; t++) {
+            BlockPos o = context.origin();
+            BlockPos at = t == 0 ? o : new BlockPos((o.getX() & ~15) + random.nextInt(16), o.getY(), (o.getZ() & ~15) + random.nextInt(16));
+            at = Shapes3.fit(level, new BlockPos(at.getX(), Shapes3.ground(level, at.getX(), at.getZ()), at.getZ()), 20);
+            int depth = sea - at.getY() + 1;
+            if (depth >= 1 && depth <= 6 && level.getBlockState(at).is(Blocks.WATER)) {
+                origin = at;
+            }
+        }
+        if (origin == null) {
             return false;
         }
         if (random.nextInt(5) < 2 && dock(level, origin, sea, random)) {

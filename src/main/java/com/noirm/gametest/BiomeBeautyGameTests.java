@@ -71,7 +71,7 @@ public final class BiomeBeautyGameTests {
             LandBiome.WIND_DUNES, List.of("oasis", "rock_arch_dunes", "rock_spire_wind"),
             LandBiome.WIND_CANYONS, List.of("rock_arch_canyons", "rock_spire_canyons"),
             LandBiome.MIST_ISLES, List.of("stilt_ruin", "mist_trees", "mist_mangrove"),
-            LandBiome.MIST_SEA, List.of("stilt_ruin"),
+            LandBiome.MIST_SEA, List.of("stilt_ruin", "mist_mangrove"),
             LandBiome.LIGHTNING_PEAKS, List.of("rock_spire_lightning", "ledge_path_peaks", "fulgurite_vein"),
             LandBiome.EARTH_WASTES, List.of("rock_spire_earth", "rock_spire_earth_huge", "stone_bridge", "ledge_path_earth", "crystal_vein"),
             LandBiome.MYOBOKU, List.of("horn_pillar", "giant_leaf_plant", "giant_leaf_plant_scatter", "giant_mushroom")));
@@ -274,7 +274,41 @@ public final class BiomeBeautyGameTests {
             helper.assertTrue(open >= (b == LandBiome.MYOBOKU ? MYOBOKU_OPEN_MIN : OPEN_MIN),
                     String.format("%s keeps open ground to walk on: %.3f", b.id, open));
         }
+        // The Mist's coast: mangroves root in the shallows and old ruins stand in the water.
+        int[] shore = spot(lands, LandBiome.MIST_ISLES, PATCH, true);
+        LandSandbox.Patch p = LandSandbox.generate(level, lands, shore[0], shore[1], PATCH, true);
+        p.draw(Path.of("biome_maps", "noirm_mist_shore.png"));
+        int roots = 0, planks = 0;
+        for (int x = p.minX(); x < p.minX() + p.width(); x++) {
+            for (int z = p.minZ(); z < p.minZ() + p.width(); z++) {
+                int g = p.ground[p.index(x, z)];
+                for (int y = g - 2; y < g + 12; y++) {
+                    var b = p.block(x, y, z);
+                    roots += b.is(net.minecraft.world.level.block.Blocks.MANGROVE_ROOTS) ? 1 : 0;
+                    planks += b.is(net.minecraft.world.level.block.Blocks.DARK_OAK_SLAB) || b.is(net.minecraft.world.level.block.Blocks.DARK_OAK_LOG)
+                            || b.is(net.minecraft.world.level.block.Blocks.SPRUCE_FENCE) ? 1 : 0;
+                }
+            }
+        }
+        log.append(String.format("\n  mist shore: %d mangrove root blocks, %d ruin/dock blocks (posts, roof, rails; road bridges add rails too), at %d,%d", roots, planks, shore[0] * 16, shore[1] * 16));
         Noirm.LOGGER.info("Open ground per biome (seed {}):{}", SEED, log);
+        helper.assertTrue(roots > 20, "mangroves root in the Mist's shallows: " + roots);
+        helper.succeed();
+    }
+
+    /** Sandstorms blow now and then (about one five-minute spell in three), never all the time. */
+    @GameTest(template = "empty", batch = "noirm_biome_features")
+    public static void sandstormsComeAndGo(GameTestHelper helper) {
+        int stormy = 0, spells = 300;
+        for (int i = 0; i < spells; i++) {
+            long middle = i * (long) com.noirm.world.lands.Sandstorm.SPELL + com.noirm.world.lands.Sandstorm.SPELL / 2;
+            float s = com.noirm.world.lands.Sandstorm.strength(middle);
+            helper.assertTrue(s == 0f || s == 1f, "a spell is calm or stormy in its middle");
+            stormy += s > 0 ? 1 : 0;
+            helper.assertTrue(com.noirm.world.lands.Sandstorm.strength(i * (long) com.noirm.world.lands.Sandstorm.SPELL) == 0f,
+                    "storms rise from calm");
+        }
+        helper.assertTrue(stormy > spells * 0.2 && stormy < spells * 0.47, "about one spell in three is a storm: " + stormy);
         helper.succeed();
     }
 

@@ -49,7 +49,7 @@ public class CliffVeinFeature extends Feature<VeinConfig> {
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
         int placed = 0;
         for (int i = 0; i < length; i++) {
-            side += random.nextInt(3) - 1;
+            side = Math.max(-4, Math.min(4, side + random.nextInt(3) - 1));
             int x = fx + along.getStepX() * (int) side, z = fz + along.getStepZ() * (int) side;
             // Step into the face until the rock.
             for (int k = 0; k < 4; k++) {
