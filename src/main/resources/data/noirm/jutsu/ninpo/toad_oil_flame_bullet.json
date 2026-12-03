@@ -1,0 +1,5 @@
+{
+  "cast": "tap", "behavior": "oil_flame_bullet", "rank": "A",
+  "chakra_cost": 35, "cooldown": 240,
+  "params": { "range": 10, "damage": 8 }
+}

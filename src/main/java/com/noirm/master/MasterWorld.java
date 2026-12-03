@@ -27,6 +27,10 @@ public final class MasterWorld extends SavedData {
     private final Map<String, Long> deadUntil = new HashMap<>();
     private final Map<String, Long> lastHelp = new HashMap<>();
     private final List<BlockPos> stones = new ArrayList<>();
+    /** Hot springs found so far (Jiraiya's haunts; wave "Jiraiya"). */
+    private final List<BlockPos> springs = new ArrayList<>();
+    /** Masters away on a story errand (not roaming), with the reason ("" = not away). */
+    private final Map<String, String> away = new HashMap<>();
 
     public static MasterWorld of(MinecraftServer server) {
         return server.overworld().getDataStorage().computeIfAbsent(MasterWorld::load, MasterWorld::new, NAME);
@@ -113,6 +117,58 @@ public final class MasterWorld extends SavedData {
         return best;
     }
 
+    // ---------------------------------------------------------------- hot springs
+
+    public List<BlockPos> springs() {
+        return java.util.Collections.unmodifiableList(springs);
+    }
+
+    /** Remembers a hot spring (once; within 24 blocks of a known one counts as the same). Returns whether it was new. */
+    public boolean addSpring(BlockPos pos) {
+        for (BlockPos known : springs) {
+            if (known.distManhattan(pos) < 24) {
+                return false;
+            }
+        }
+        springs.add(pos.immutable());
+        setDirty();
+        return true;
+    }
+
+    public BlockPos nearestSpring(BlockPos from, int range) {
+        BlockPos best = null;
+        double bestSq = (double) range * range;
+        for (BlockPos spring : springs) {
+            double sq = spring.distSqr(from);
+            if (sq <= bestSq) {
+                best = spring;
+                bestSq = sq;
+            }
+        }
+        return best;
+    }
+
+    // ---------------------------------------------------------------- away on a story errand
+
+    public boolean isAway(ResourceLocation master) {
+        return !away.getOrDefault(master.toString(), "").isEmpty();
+    }
+
+    public String awayReason(ResourceLocation master) {
+        return away.getOrDefault(master.toString(), "");
+    }
+
+    /** Sends a master away (a non-empty {@code reason}) or brings them back ({@code ""}). */
+    public void setAway(ResourceLocation master, String reason) {
+        if (reason == null || reason.isEmpty()) {
+            away.remove(master.toString());
+        } else {
+            away.put(master.toString(), reason);
+            bodies.remove(master.toString());
+        }
+        setDirty();
+    }
+
     // ---------------------------------------------------------------- saving
 
     public static MasterWorld load(CompoundTag tag) {
@@ -132,6 +188,13 @@ public final class MasterWorld extends SavedData {
         for (Tag t : tag.getList("Stones", Tag.TAG_COMPOUND)) {
             world.stones.add(NbtUtils.readBlockPos((CompoundTag) t));
         }
+        for (Tag t : tag.getList("Springs", Tag.TAG_COMPOUND)) {
+            world.springs.add(NbtUtils.readBlockPos((CompoundTag) t));
+        }
+        CompoundTag aw = tag.getCompound("Away");
+        for (String key : aw.getAllKeys()) {
+            world.away.put(key, aw.getString(key));
+        }
         return world;
     }
 
@@ -149,6 +212,12 @@ public final class MasterWorld extends SavedData {
         ListTag list = new ListTag();
         stones.forEach(s -> list.add(NbtUtils.writeBlockPos(s)));
         tag.put("Stones", list);
+        ListTag sp = new ListTag();
+        springs.forEach(s -> sp.add(NbtUtils.writeBlockPos(s)));
+        tag.put("Springs", sp);
+        CompoundTag aw = new CompoundTag();
+        away.forEach(aw::putString);
+        tag.put("Away", aw);
         return tag;
     }
 }

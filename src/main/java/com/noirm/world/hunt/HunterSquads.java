@@ -456,6 +456,7 @@ public final class HunterSquads {
         hunt.scout = null;
         setPhase(hunt, Phase.WAIT, level.getGameTime());
         player.displayClientMessage(Component.translatable("hunt.noirm.reported").withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC), true);
+        com.noirm.jiraiya.ToadLetters.warnAmbush(player); // Jiraiya's spy network: a toad brings warning before they strike
     }
 
     /** The fair warning: a whistle, a smoke puff, "Ambush!". */

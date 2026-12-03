@@ -97,6 +97,13 @@ public final class ShinobiData {
         return hound;
     }
 
+    /** Your summoning contracts and your toad partner (wave "Jiraiya", docs/WAVE_JIRAIYA.md). Server-only. */
+    private final com.noirm.summon.SummonData summons = new com.noirm.summon.SummonData();
+
+    public com.noirm.summon.SummonData summons() {
+        return summons;
+    }
+
     /** Your insect colony, if you're an Aburame (docs/ABURAME.md). */
     private final com.noirm.aburame.ColonyData colony = new com.noirm.aburame.ColonyData();
 
@@ -438,6 +445,7 @@ public final class ShinobiData {
         tag.put("Talents", talents.save());
         tag.put("Hound", hound.save());
         tag.put("Colony", colony.save());
+        tag.put("Summons", summons.save());
         return tag;
     }
 
@@ -475,6 +483,7 @@ public final class ShinobiData {
         talents.load(tag.getCompound("Talents"));
         hound.load(tag.getCompound("Hound"));
         colony.load(tag.getCompound("Colony"));
+        summons.load(tag.getCompound("Summons"));
         staminaRegenDelay = 0;
         dirty = true;
         powersDirty = true;

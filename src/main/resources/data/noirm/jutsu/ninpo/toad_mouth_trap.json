@@ -1,0 +1,5 @@
+{
+  "cast": "tap", "behavior": "toad_mouth", "rank": "A",
+  "chakra_cost": 45, "cooldown": 600,
+  "params": { "range": 12, "radius": 5, "duration": 200 }
+}

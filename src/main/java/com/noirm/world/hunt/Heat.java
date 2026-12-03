@@ -178,7 +178,7 @@ public final class Heat {
         for (float part : parts(player).values()) {
             total += part;
         }
-        return Mth.clamp(total, 0f, MAX);
+        return Mth.clamp(total * com.noirm.jiraiya.Disguise.heatFactor(player), 0f, MAX); // a disguise halves it
     }
 
     /** "42 (class +12, rank +6, time +20, …)": the non-zero parts. */

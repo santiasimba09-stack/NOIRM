@@ -1,0 +1,5 @@
+{
+  "cast": "tap", "behavior": "five_seal", "rank": "A",
+  "chakra_cost": 30, "cooldown": 400,
+  "params": { "range": 4 }
+}

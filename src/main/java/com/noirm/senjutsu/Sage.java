@@ -119,7 +119,13 @@ public final class Sage {
 
     /** Opened to nature by the hermit (can draw past the limit, and so can petrify). */
     public static boolean opened(ShinobiData data) {
-        return learned(data, LESSON_OPEN);
+        // Jiraiya's toad path opens you too: in his stillness chapter, and once Toad Sage Mode is learned
+        return learned(data, LESSON_OPEN) || com.noirm.jiraiya.ToadSage.training(data) || com.noirm.jiraiya.ToadSage.learned(data);
+    }
+
+    /** Balanced: the hermit's Stone Balance, or Toad Sage Mode learned (Jiraiya's chapter done). */
+    public static boolean balanced(ShinobiData data) {
+        return learned(data, LESSON_BALANCE) || com.noirm.jiraiya.ToadSage.learned(data);
     }
 
     /** The hermit's student: passed his test. */
@@ -129,7 +135,7 @@ public final class Sage {
 
     /** How fast you draw nature energy (meditation and Nature Gathering). */
     public static float gainMultiplier(ShinobiData data) {
-        if (learned(data, LESSON_BALANCE)) {
+        if (balanced(data)) {
             return GAIN_BALANCE;
         }
         return opened(data) ? GAIN_OPEN : 1f;
@@ -137,7 +143,7 @@ public final class Sage {
 
     /** Where meditation stops drawing: your limit, except for a student opened but not yet balanced. */
     public static float meditationCap(ShinobiData data) {
-        if (opened(data) && !learned(data, LESSON_BALANCE)) {
+        if (opened(data) && !balanced(data)) {
             return Meditation.NATURE_MAX;
         }
         return safeLimit(data);
@@ -170,7 +176,8 @@ public final class Sage {
             }
             if (!creative) {
                 float before = sage.petrification();
-                sage.setPetrification(before + (PETRIFY_BASE + PETRIFY_PER_EXCESS * excess) / 20f);
+                sage.setPetrification(before + (PETRIFY_BASE + PETRIFY_PER_EXCESS * excess) / 20f
+                        * com.noirm.jiraiya.ToadSage.petrifyFactor(player)); // toad oil: the stone creeps slower
                 warnOnStage(player, before, sage.petrification());
                 if (sage.petrification() >= STATUE) {
                     becomeStatue(player, data, sage);
@@ -263,6 +270,11 @@ public final class Sage {
             rescue(player, data, sage, hermit);
             return;
         }
+        com.noirm.summon.Toad toad = hermit == null ? com.noirm.jiraiya.ToadSage.rescuer(player, data) : null;
+        if (toad != null && ticks >= RESCUE_DELAY) {
+            whack(player, data, sage, toad.getDisplayName()); // an elder toad (or your own) knocks the stone off
+            return;
+        }
         if (ticks % 20 == 0 && ticks < STATUE_SECONDS * 20) {
             notify(player, Component.translatable("message.noirm.sage.statue_left", STATUE_SECONDS - ticks / 20).withStyle(ChatFormatting.DARK_RED));
         }
@@ -300,6 +312,24 @@ public final class Sage {
         sync(player, data);
     }
 
+    /**
+     * The elders' whack (Jiraiya's path): a toad knocks the stone off you. It hurts ({@code ToadSage.WHACK_HEALTH} of
+     * your health) and the nature energy goes with the stone.
+     */
+    public static void whack(Player player, ShinobiData data, SageData sage, Component who) {
+        sage.setStatueTicks(0);
+        sage.setPetrification(0f);
+        data.senjutsu().setNatureEnergy(0f);
+        applyStoneBody(player, sage);
+        player.setHealth(Math.max(1f, player.getHealth() - player.getMaxHealth() * com.noirm.jiraiya.ToadSage.WHACK_HEALTH));
+        player.sendSystemMessage(Component.translatable("message.noirm.sage.whacked", who).withStyle(ChatFormatting.GREEN));
+        player.level().playSound(null, player.blockPosition(), SoundEvents.STONE_BREAK, SoundSource.PLAYERS, 1.2f, 0.9f);
+        player.level().playSound(null, player.blockPosition(), SoundEvents.FROG_TONGUE, SoundSource.PLAYERS, 1.2f, 0.7f);
+        Vfx.burst(player.level(), Vfx.shard(0x8C8A84, 0.25f, 30), player.position().add(0, 1, 0), 24, 0.5, 0.25);
+        data.markDirty();
+        sync(player, data);
+    }
+
     /** The nearest Stone Hermit within {@code range} blocks, or null. */
     public static MasterNinja nearHermit(Player player, double range) {
         MasterNinja best = null;
@@ -331,7 +361,7 @@ public final class Sage {
     // ---------------------------------------------------------------- helpers
 
     /** Tells the player (and everyone who sees them) how they look, when it changed. */
-    static void sync(Player player, ShinobiData data) {
+    public static void sync(Player player, ShinobiData data) {
         if (player instanceof ServerPlayer server && data.senjutsu().sage().visualsChanged(safeLimit(data))) {
             SagePackets.broadcast(server, data);
         }

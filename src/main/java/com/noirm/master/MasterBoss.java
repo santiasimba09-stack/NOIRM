@@ -107,6 +107,7 @@ public final class MasterBoss {
     /** Ends the real fight with nobody dead: back to the calm teacher, full health. */
     public static void endBoss(MasterNinja master, String messageKey) {
         Player player = master.modePlayer();
+        com.noirm.jiraiya.JiraiyaBoss.end(master); // his toad goes home
         master.setMode(MasterNinja.Mode.CALM, null, 0L);
         master.setTarget(null);
         ResourceLocation id = master.masterId();
@@ -120,6 +121,9 @@ public final class MasterBoss {
     }
 
     /** Every tick while not calm (from {@link MasterNinja#aiStep}). */
+    /** A master's own boss phases (Jiraiya's toads and Sage Mode), every tick of a real fight. */
+    public static final java.util.List<java.util.function.Consumer<MasterNinja>> bossTickListeners = new java.util.concurrent.CopyOnWriteArrayList<>();
+
     public static void tick(MasterNinja master) {
         if (master.mode() == MasterNinja.Mode.BOSS) {
             tickBoss(master);
@@ -158,6 +162,9 @@ public final class MasterBoss {
                 && def.apprentice().boss().pack() > 0) {
             master.setPackCalled();
             NinkenPack.summon(master, player, def.apprentice().boss().pack());
+        }
+        for (var listener : bossTickListeners) {
+            listener.accept(master);
         }
     }
 

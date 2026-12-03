@@ -1,0 +1,5 @@
+{
+  "cast": "charge", "behavior": "rasengan", "rank": "S",
+  "chakra_cost": 60, "cooldown": 400, "min_charge": 16, "max_charge": 50,
+  "params": { "damage": 24, "range": 4.5, "radius": 4, "knockback": 3.5 }
+}

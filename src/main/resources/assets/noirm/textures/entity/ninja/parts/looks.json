@@ -7188,6 +7188,104 @@
      1
     ]
    ]
+  },
+  "toad_sage": {
+   "skin": [
+    [
+     "#e3b48f",
+     1
+    ]
+   ],
+   "hair_style": [
+    [
+     "wild_mane",
+     1
+    ]
+   ],
+   "hair_color": [
+    [
+     "#eeeeea",
+     1
+    ]
+   ],
+   "eyes": [
+    [
+     "narrow",
+     1
+    ]
+   ],
+   "eye_color": [
+    [
+     "#3a2e24",
+     1
+    ]
+   ],
+   "brows": [
+    [
+     "thick",
+     1
+    ]
+   ],
+   "shirt": [
+    [
+     "wrap",
+     1
+    ]
+   ],
+   "shirt_color": [
+    [
+     "#6b6a3a",
+     1
+    ]
+   ],
+   "pants": [
+    [
+     "long",
+     1
+    ]
+   ],
+   "pants_color": [
+    [
+     "#6b6a3a",
+     1
+    ]
+   ],
+   "wraps": [
+    [
+     2,
+     1
+    ]
+   ],
+   "mark": [
+    [
+     "tear_lines",
+     1
+    ]
+   ],
+   "accessory": [
+    [
+     "none",
+     1
+    ]
+   ],
+   "accessory_color": [
+    [
+     "#1f2638",
+     3
+    ],
+    [
+     "#22252b",
+     3
+    ],
+    [
+     "#3a3f48",
+     2
+    ],
+    [
+     "#2c2330",
+     1
+    ]
+   ]
   }
  },
  "family": {
