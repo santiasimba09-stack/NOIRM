@@ -1,0 +1,35 @@
+{
+  "_comment": "In the air: a mid-air hop (once per jump; a wall kick gives it back). A jutsu can start out of it.",
+  "priority": 50,
+  "when": {
+    "airborne": true
+  },
+  "motion": {
+    "speed": 0.7,
+    "lift": 0.5
+  },
+  "timing": {
+    "ticks": 8,
+    "iframes": 6,
+    "perfect": 3
+  },
+  "cost": {
+    "stamina": 0.9
+  },
+  "animations": {
+    "forward": "noirm:dodge_hop_forward",
+    "back": "noirm:dodge_hop_back",
+    "left": "noirm:dodge_hop_left",
+    "right": "noirm:dodge_hop_right"
+  },
+  "follow_ups": [
+    {
+      "type": "counter",
+      "window": 14
+    },
+    {
+      "type": "jutsu",
+      "window": 10
+    }
+  ]
+}

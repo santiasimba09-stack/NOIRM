@@ -543,6 +543,56 @@ public final class JutsuCaster {
         }
     }
 
+    /**
+     * Could {@code caster} cast {@code id} as an evasion now (a reflex: no seals): known, allowed, off cooldown, with
+     * the chakra for it. Players and ninjas alike; nothing is spent.
+     */
+    public static boolean readyAsEvasion(LivingEntity caster, ResourceLocation id) {
+        JutsuDefinition def = JutsuData.get(id);
+        if (def == null || CASTING.containsKey(caster) || checkRequirements(caster, id, def) != Result.OK) {
+            return false;
+        }
+        float cost = cost(caster, id, def);
+        if (caster instanceof Player player) {
+            ShinobiData data = ShinobiCapability.get(player).orElse(null);
+            return data != null && data.jutsu().knows(id) && data.jutsu().cooldown(id) <= 0
+                    && (player.getAbilities().instabuild || data.getChakra() >= cost);
+        }
+        if (caster instanceof com.noirm.entity.SparringNinja ninja) {
+            return ninja.knownJutsu().contains(id) && npcReady(caster, id) && ninja.chakra() >= cost;
+        }
+        return false;
+    }
+
+    /**
+     * Casts {@code id} as an evasion (the evasion system, {@code combat.Evasions}): pays its chakra and starts its
+     * cooldown, trains it like a cast, and (if {@code run}) runs its behaviour at once. False if it isn't ready.
+     */
+    public static boolean castAsEvasion(LivingEntity caster, ResourceLocation id, boolean run) {
+        if (!readyAsEvasion(caster, id)) {
+            return false;
+        }
+        JutsuDefinition def = JutsuData.get(id);
+        float cost = cost(caster, id, def);
+        if (caster instanceof Player player) {
+            ShinobiData data = ShinobiCapability.get(player).orElse(null);
+            if (data == null || !player.getAbilities().instabuild && !data.tryConsumeChakra(cost)) {
+                return false;
+            }
+        } else if (caster instanceof com.noirm.entity.SparringNinja ninja && !ninja.tryUseChakra(cost)) {
+            return false;
+        }
+        if (run) {
+            runBehavior(caster, id, def, 1f, true, 0);
+        }
+        if (caster instanceof Player) {
+            afterCast(caster, id, def);
+        } else {
+            afterNpcCast(caster, id, def);
+        }
+        return true;
+    }
+
     /** Is this NPC's own cooldown for {@code id} over? */
     public static boolean npcReady(LivingEntity caster, ResourceLocation id) {
         Map<ResourceLocation, Long> ready = NPC_READY_AT.get(caster);
@@ -608,6 +658,7 @@ public final class JutsuCaster {
 
     private static void afterCast(LivingEntity caster, ResourceLocation id, JutsuDefinition def) {
         if (caster instanceof Player player) {
+            com.noirm.combat.PatternMemory.onJutsu(player, id); // ninjas fighting you notice a spammed jutsu
             com.noirm.training.TrainingSystem.onJutsuCast(player, def.behavior()); // Body Flicker trains speed; kill XP
             com.noirm.progress.JutsuTrigger.cast(player, def.rank()); // "Path of the Shinobi"
             ShinobiCapability.get(player).ifPresent(data -> {

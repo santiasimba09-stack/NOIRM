@@ -1,6 +1,6 @@
 # Project status
 
-_Last updated: 2026-12-02 · branch `claude/wave-downed-polish` · protocol 42 · a short dashboard: history lives in
+_Last updated: 2026-12-02 · branch `claude/wave-combat-evasion` · protocol 43 · a short dashboard: history lives in
 [`status/history.md`](status/history.md) and [`CHANGELOG.md`](CHANGELOG.md)._
 
 **Progress map:** https://claude.ai/artifact/2vipQQ4goqPot6eTa3xMQp (page source `docs/progress-map/index.html`; its data
@@ -16,6 +16,12 @@ Inuzuka hound) on top of NOIRM APX 0.1 (= v0.18.0, the baseline). Details: [`CHA
 
 ## In progress
 
+- **NOIRM v0.9 (= v0.27.0), the combat evasion wave** (2026-12-02, branch `claude/wave-combat-evasion`, draft PR, on
+  top of v0.8): 14 data-driven evasions picked by context (roll, slip, backflip, circle step, wall kick, air step,
+  forward step, four style evasions, Substitution / Body Flicker / Rotation as evasions), struggles when strong attacks
+  meet, tells before strong enemies' big blows, and ninjas that read your repeated patterns. Brief:
+  [`WAVE_COMBAT_EVASION.md`](WAVE_COMBAT_EVASION.md). Waiting for the owner's playtest. Left for later: struggles for
+  held melee jutsu (Rasengan vs Chidori in the hand).
 - **NOIRM v0.8 (= v0.26.0), the downed polish** (2026-12-02, branch `claude/wave-downed-polish`, draft PR, on top of
   v0.7): a visible crawl pose (players and beaten ninjas, small hitbox), rescuers carry the downed away from enemies
   and revive them when safe (a hard hit drops the body), war XP ×5 (cap ×10), and fame-and-fear heat from ninja
@@ -55,7 +61,7 @@ Inuzuka hound) on top of NOIRM APX 0.1 (= v0.18.0, the baseline). Details: [`CHA
 Fail now and then while the machine is busy; each passed on the next run (none root-caused):
 `woodlockingwallclosesthensplinters`, `outpostisbuilt`, `vacuumwavecutsallaround`, `despawnrules` (mostly on a freshly
 generated test world), `groupmatesjointhefight`, `dodgeIntoCounterLandsBehind`, `wavesRollOverAndCarry`,
-`ninjasCastFromTheirOwnSet`, `catchingAMobChangesWhatItDoes`, `aHurtNinjaSwallowsABloodPill`, `amaterasuBurnsThroughWater`.
+`ninjasCastFromTheirOwnSet`, `heavyHitsSplatAgainstWalls`, `catchingAMobChangesWhatItDoes`, `aHurtNinjaSwallowsABloodPill`, `amaterasuBurnsThroughWater`.
 
 ## Where the rest went
 

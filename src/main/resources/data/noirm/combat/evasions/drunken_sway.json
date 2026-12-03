@@ -1,0 +1,36 @@
+{
+  "_comment": "Drunken Fist: every dodge is a stumbling sway to a random side; a wide perfect window.",
+  "priority": 70,
+  "who": {
+    "styles": [
+      "noirm:drunken_fist"
+    ]
+  },
+  "when": {
+    "crouching": false,
+    "airborne": false
+  },
+  "motion": {
+    "direction": "random_side",
+    "speed": 0.6,
+    "lift": 0.05
+  },
+  "timing": {
+    "ticks": 11,
+    "iframes": 7,
+    "perfect": 4
+  },
+  "cost": {
+    "stamina": 0.8
+  },
+  "animations": {
+    "left": "noirm:dodge_sway_left",
+    "right": "noirm:dodge_sway_right"
+  },
+  "follow_ups": [
+    {
+      "type": "counter",
+      "window": 18
+    }
+  ]
+}

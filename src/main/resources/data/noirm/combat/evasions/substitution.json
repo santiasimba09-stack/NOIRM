@@ -1,0 +1,30 @@
+{
+  "_comment": "Crouch + dodge as a hit lands: a log takes the hit, you reappear behind them (the jutsu's chakra and cooldown).",
+  "priority": 95,
+  "action": "substitution",
+  "jutsu": "noirm:universal/substitution",
+  "when": {
+    "crouching": true,
+    "incoming": true
+  },
+  "motion": {
+    "type": "none"
+  },
+  "timing": {
+    "ticks": 6,
+    "iframes": 0,
+    "perfect": 0
+  },
+  "cost": {
+    "stamina": 0.0
+  },
+  "animations": {
+    "any": "noirm:evade_slip"
+  },
+  "follow_ups": [
+    {
+      "type": "counter",
+      "window": 16
+    }
+  ]
+}

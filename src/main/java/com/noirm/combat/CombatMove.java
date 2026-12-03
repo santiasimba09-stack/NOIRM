@@ -18,9 +18,11 @@ import java.util.Optional;
  * @param variants  the move that comes out instead while the fighter is in a given sub-stance
  *                  (a low sweep when crouching, an air kick in the air…)
  * @param effects   the move's own extra hooks (stamina drain, backstab, aerial, armour, recoil; see {@link Effects})
+ * @param tell      the tell strong NPCs show before it (see {@link Tell}, {@link CombatTells}); heavy moves without one
+ *                  get {@link CombatTells#DEFAULT_TICKS} as parryable
  */
 public record CombatMove(Optional<ResourceLocation> animation, Timing timing, Hit hit, Map<AttackInput, ResourceLocation> next,
-                         Map<SubStance, ResourceLocation> variants, Effects effects) {
+                         Map<SubStance, ResourceLocation> variants, Effects effects, Optional<Tell> tell) {
 
     public static final Codec<CombatMove> CODEC = RecordCodecBuilder.create(i -> i.group(
             ResourceLocation.CODEC.optionalFieldOf("animation").forGetter(CombatMove::animation),
@@ -28,8 +30,39 @@ public record CombatMove(Optional<ResourceLocation> animation, Timing timing, Hi
             Hit.CODEC.fieldOf("hit").forGetter(CombatMove::hit),
             Codec.unboundedMap(AttackInput.CODEC, ResourceLocation.CODEC).optionalFieldOf("next", Map.of()).forGetter(CombatMove::next),
             Codec.unboundedMap(SubStance.CODEC, ResourceLocation.CODEC).optionalFieldOf("variants", Map.of()).forGetter(CombatMove::variants),
-            Effects.CODEC.optionalFieldOf("effects", Effects.NONE).forGetter(CombatMove::effects)
+            Effects.CODEC.optionalFieldOf("effects", Effects.NONE).forGetter(CombatMove::effects),
+            Tell.CODEC.optionalFieldOf("tell").forGetter(CombatMove::tell)
     ).apply(i, CombatMove::new));
+
+    /**
+     * A tell (the evasion wave): strong NPCs (class B and up, legends, tailed beasts) flash it before the blow.
+     *
+     * @param ticks how long before the hit (the wind-up is stretched to at least this; × difficulty, clamped 6-12)
+     * @param type  {@code parryable} (a white glint: guard, parry or dodge it) or {@code unblockable} (a red glint and a
+     *              low warning: guard can't stop it, only a dodge)
+     */
+    public record Tell(int ticks, Type type) {
+        public static final Codec<Tell> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Codec.intRange(0, 40).optionalFieldOf("ticks", CombatTells.DEFAULT_TICKS).forGetter(Tell::ticks),
+                Type.CODEC.optionalFieldOf("type", Type.PARRYABLE).forGetter(Tell::type)
+        ).apply(i, Tell::new));
+
+        public enum Type implements net.minecraft.util.StringRepresentable {
+            PARRYABLE("parryable"), UNBLOCKABLE("unblockable");
+
+            public static final Codec<Type> CODEC = net.minecraft.util.StringRepresentable.fromEnum(Type::values);
+            private final String name;
+
+            Type(String name) {
+                this.name = name;
+            }
+
+            @Override
+            public String getSerializedName() {
+                return name;
+            }
+        }
+    }
 
     /**
      * A move's own hooks, on top of its style's ({@link StyleIdentity.Strike}); all optional.

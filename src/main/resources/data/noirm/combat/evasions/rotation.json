@@ -1,0 +1,29 @@
+{
+  "_comment": "Hyuga: guard held + dodge casts the Rotation (its own chakra and cooldown): a guard that turns everything away.",
+  "priority": 90,
+  "action": "jutsu",
+  "jutsu": "noirm:byakugan/rotation",
+  "when": {
+    "guarding": true
+  },
+  "motion": {
+    "type": "none"
+  },
+  "timing": {
+    "ticks": 10,
+    "iframes": 10,
+    "perfect": 4
+  },
+  "cost": {
+    "stamina": 0.0
+  },
+  "animations": {
+    "any": "noirm:evade_slip"
+  },
+  "follow_ups": [
+    {
+      "type": "counter",
+      "window": 14
+    }
+  ]
+}

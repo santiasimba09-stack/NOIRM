@@ -1,0 +1,50 @@
+{
+  "_comment": "Wind Step: a long, light glide (pushed on each tick of the curve) for less stamina.",
+  "priority": 70,
+  "who": {
+    "styles": [
+      "noirm:wind_step"
+    ]
+  },
+  "when": {
+    "crouching": false,
+    "airborne": false
+  },
+  "motion": {
+    "speed": 1.0,
+    "lift": 0.1,
+    "curve": [
+      1.0,
+      0.9,
+      0.75,
+      0.55
+    ]
+  },
+  "timing": {
+    "ticks": 10,
+    "iframes": 6,
+    "perfect": 3
+  },
+  "cost": {
+    "stamina": 0.6
+  },
+  "animations": {
+    "forward": "noirm:dodge_slide_forward",
+    "back": "noirm:dodge_slide_back",
+    "left": "noirm:dodge_slide_left",
+    "right": "noirm:dodge_slide_right"
+  },
+  "follow_ups": [
+    {
+      "type": "counter",
+      "window": 14
+    },
+    {
+      "type": "evasion",
+      "window": 8,
+      "into": [
+        "noirm:air_step"
+      ]
+    }
+  ]
+}

@@ -10,7 +10,7 @@ personal meaning to the owner, so keep it.
    docs your task needs (big ones a section at a time: `python3 tools/dev/docsec.py docs/X.md "heading"`).
 2. **The skill for your task** in `.claude/skills/<name>/SKILL.md`: `helper-rules` (every helper), `add-jutsu`,
    `add-entity`, `add-command`, `add-clan-perk`, `game-tests`, `blockbench-model`, `textures`, `client-shot`,
-   `merge-helper-branch`, `release`, `wrap-up` (end of every session), `start-wave`, `add-config-option`, `add-encounter` (ninja
+   `merge-helper-branch`, `release`, `wrap-up` (end of every session), `start-wave`, `add-config-option`, `add-evasion`, `add-encounter` (ninja
    groups, hunts, world events), `add-player-data`, `village-worldgen`, and the creature pipeline `noirm-entity-design` →
    `noirm-entity-textures` → `noirm-entity-animation` (summons, beasts, bosses). **Reference images from the owner:**
    `noirm-reference-reading` with `noirm-ref-part-map` plus its domain skill (`noirm-ref-creature`, `-gear`, `-weapon`, `-vfx`, `-place`): save them
