@@ -178,6 +178,13 @@ fills holes below with the foundation block.
     `SeatEntity`).
 - **Animals:** a cat on some porches, chickens in the kitchen gardens, koi in the ponds.
 
+## The NOIRM world type (world wave 1, v0.27)
+New worlds default to the **NOIRM** world type: procedural lands (Fire, Wind, Water, Lightning, Earth, small neutral
+lands), natural borders, our biomes, and **planned** settlements (a hidden village per great land, towns, outposts,
+border checkpoints) joined by roads. The random village sets above still run in plain (vanilla-type) worlds; the NOIRM
+world leaves them out and uses `noirm:planned` placements instead. Full design and numbers:
+[`WAVE_WORLDGEN.md`](WAVE_WORLDGEN.md), "WG-1 as built".
+
 ## Limitations / ideas for later
 
 - Villages need fairly flat, dry land (the capital's site is measured on a 9×9 grid plus the cell

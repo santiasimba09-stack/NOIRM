@@ -2,6 +2,37 @@
 
 Newest first. One entry per working session or PR.
 
+## 2026-12-03 — NOIRM v0.9 (= v0.27.0): the NOIRM world, part 1 (branch `claude/wave-worldgen-1`; protocol 42)
+
+Brief and design: [`WAVE_WORLDGEN.md`](WAVE_WORLDGEN.md) ("WG-1 as built"). **New worlds only:** existing worlds keep
+generating as before.
+
+- **A NOIRM world type, the default on Create World** (vanilla types still one click away; config
+  `world.noirmWorldDefault`). Our own generator in the mod jar, no library mods. Vanilla caves, ores, mineshafts,
+  strongholds and the End portal stay; vanilla villages are gone (ninja towns replace them).
+- **Procedural lands about 4,000 blocks across**, each a great land of a kind (Fire, Wind, Water, Lightning, Earth,
+  shuffled per seed, never two alike side by side), with small **neutral lands** between them and natural **borders**:
+  mountain ranges (with a pass on the road), rivers (with a bridge) and sea straits (with a sand bar).
+- **Nine new biomes** with their own sky, fog and water colours and terrain: Land of Fire forests and giant tree
+  groves (rivers, cliff terraces, giant broadleaf trees), Wind dune seas and red canyon mazes with mesas and rock
+  stacks, Mist isles and sea (the fog closes in), Lightning peaks (jagged mountains, needles, lightning flashes over
+  the peaks), Earth rock wastes (buttes, rock spires, boulders). Some vanilla biomes are blended in.
+- **Planned settlements:** every great land has **one hidden village** in its own look (Leaf, Sand, Mist, Cloud,
+  Stone), on levelled ground with its setting (a cliff behind the Leaf, a canyon ring round the Sand, a moat round the
+  Mist's island, peaks round the Cloud, a rock wall round the Stone); 12-15 towns and 150-170 outposts per land
+  (about twice as many as a plain world really managed); **checkpoints** where roads cross borders. The ground is
+  levelled for each one, so the old "only on flat land" problem is gone.
+- **Roads:** dirt roads (sandstone in the deserts, gravel in the hills) link every place in a land and the lands to each
+  other, with plank bridges over water. Half the wild groups now turn up on roads as travellers or patrols (config
+  `world.roadTravellers`), and wild groups near a road walk along it.
+- **Mount Myōboku**, the first sage land: rare but several per world (about one land in three), huge (600-850
+  blocks), with big lakes, curved sandstone horns and arches pitted with holes, tall thin waterfalls, giant leaf
+  plants on curved stalks (new blocks with our own textures) and giant red mushrooms. **Myōboku toads** are very rare
+  (placeholder: a big frog). The **elders' seat** in its middle is the hook for the masters wave
+  (`/locate structure noirm:myoboku_elders`).
+- Tests: `LandWorldgenGameTests` (11 tests, quick runner word `land`). Spawn area in a fresh world: 22.5 s (NOIRM)
+  vs 15.7 s (vanilla), the difference being the villages, roads and giant features built near spawn.
+
 ## 2026-12-02 — NOIRM v0.8 (= v0.26.0): the downed polish (branch `claude/wave-downed-polish`; protocol 42)
 
 Brief and design: [`WAVE_DOWNED_POLISH.md`](WAVE_DOWNED_POLISH.md).
