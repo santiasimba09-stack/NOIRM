@@ -18,10 +18,12 @@ names the `noirm-lang` driver; this sets its command in `.git/config`, shared by
      `git add`s it). Keys changed differently on both sides are listed (ours kept): fix those by hand.
    - **PROTOCOL_VERSION** (`network/NoirmNetwork.java`): `python3 tools/dev/protocol.py resolve`. Rule: both branches
      bumped → one above the higher number, so the merged jar never shares a number with either branch's jar.
+     **Numbers are reserved by the orchestrator** (each brief names its `mod_version` and `PROTOCOL_VERSION`), so a
+     clash should not happen; if `check` shows one, the brief was wrong: fix the number to the reserved one, tell the orchestrator.
      Before merging (and after), run `python3 tools/dev/protocol.py check [base]` (default `origin/main`): it warns
      when the branch's number isn't above the base's although network files changed (two branches picked the same
      number last wave). A warning exits 1.
-   - **Generated files** (`docs/COMMANDS.md`, animations, textures): don't hand-merge; rerun the generator
+   - **Generated files** (list: `docs/GENERATED.md`; e.g. `docs/COMMANDS.md`, animations, textures): don't hand-merge; rerun the generator
      (`python3 tools/docs/gen_commands.py`, the `tools/*gen` script) after the code merge.
    - **Docs** (STATUS, CHANGELOG): the coordinator's own; keep main's version and add the helper's news by hand.
    - Code: resolve normally; keep both sides' entries in registries and `Map.ofEntries` lists.
@@ -29,9 +31,9 @@ names the `noirm-lang` driver; this sets its command in `.git/config`, shared by
    1. `python3 tools/dev/lang.py check` (key sets, duplicates, placeholders)
    2. `flock /tmp/noirm-gradle-heavy.lock ./gradlew compileJava -q`
    3. `tools/dev/test.sh <words for the merged features>` (both helpers' areas)
-   4. Before a release only: `tools/dev/test.sh --twice` (full suite twice) and the client smoke check if entities or
+   4. Before a release only: `tools/dev/test.sh --once` (fresh world; CI on the PR is the second pass) and the client smoke check if entities or
       client code changed (skill `client-shot`).
 5. Commit the merge with the trailers from `helper-rules`.
 
 ## After several merges
-Run the full suite twice once, not after each merge. Note the merged branches for the CHANGELOG entry (skill `release`).
+Run the full suite once (`--once`), not after each merge. Note the merged branches for the CHANGELOG entry (skill `release`).

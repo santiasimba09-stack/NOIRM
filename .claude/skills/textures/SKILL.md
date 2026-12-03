@@ -6,7 +6,7 @@ description: Where every NOIRM texture, icon, sound and generated asset comes fr
 # Textures and generated assets
 
 All art is **ours, drawn by scripts** (no copied images; style rules in `docs/ART_STYLE.md`, UI in `docs/UI.md`).
-Never hand-edit a generated PNG: change the script and rerun it, or the next run overwrites your edit.
+**Never hand-edit a generated file** (PNG, JSON, lang keys): change the script and rerun it, or the next run overwrites your edit. Every generated folder is listed in `docs/GENERATED.md`.
 Run every script from the repository root.
 
 ## Who makes what

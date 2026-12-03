@@ -11,7 +11,7 @@ personal meaning to the owner, so keep it.
 2. **The skill for your task** in `.claude/skills/<name>/SKILL.md`: `helper-rules` (every helper), `add-jutsu`,
    `add-entity`, `add-command`, `add-clan-perk`, `game-tests`, `blockbench-model`, `textures`, `client-shot`,
    `merge-helper-branch`, `release`, `wrap-up` (end of every session), `start-wave`, `add-config-option`, `add-evasion`, `add-encounter` (ninja
-   groups, hunts, world events), `add-player-data`, `village-worldgen`, and the creature pipeline `noirm-entity-design` →
+   groups, hunts, world events), `orchestrate` (the orchestrator session only), `fix-flaky-test`, `add-player-data`, `village-worldgen`, and the creature pipeline `noirm-entity-design` →
    `noirm-entity-textures` → `noirm-entity-animation` (summons, beasts, bosses). **Reference images from the owner:**
    `noirm-reference-reading` with `noirm-ref-part-map` plus its domain skill (`noirm-ref-creature`, `-gear`, `-weapon`, `-vfx`, `-place`): save them
    to `refs/` (local, never committed), measure, blockout, compare, check in. They are short checklists pointing at the real files and scripts.
@@ -40,10 +40,10 @@ by keyword, using a narrow pattern and limited output. It's 625 KB.
 |---|---|
 | `./gradlew build` | Compile and package (`build/libs/noirm-<ver>.jar`). The first run takes about 4 minutes. |
 | `tools/dev/test.sh <words>` | **The quick runner:** only the game tests whose name, batch or class contains a word (`hound`, `a,b`, `=exact`), then a 3-line summary. Use it after each change. |
-| `tools/dev/test.sh --twice` | The full suite twice in a row (the bar before a release or at the end of a helper task). Plain `./gradlew runGameTestServer` still works. |
+| `tools/dev/test.sh --once` (or no words) | **The full suite once, on a fresh world:** moves `run/world` and `run/config` to `run/stale/<time>/` (newest 2 kept) first. The release bar is this once **plus green CI on the PR**. `--keep` skips the move; `--twice` runs it twice (rare). Filtered runs keep the world. |
 | `python3 tools/dev/gtsummary.py <log>` | Pass/fail counts and failure lines from any game-test log. |
 | `python3 tools/dev/lang.py check` / `add KEY en es [es_mx]` / `add-file keys.json` (many at once) / `resolve` | The three lang files: sync check, add a key to all three, 3-way merge after a conflict (`install-driver` once per clone makes git do it). |
-| `python3 tools/dev/protocol.py bump` / `resolve` | PROTOCOL_VERSION: bump once per branch that changes packets; resolve a merge conflict (higher + 1). |
+| `python3 tools/dev/protocol.py bump` / `resolve` / `check [base]` | PROTOCOL_VERSION: the brief reserves the number (never pick your own); `bump` once per branch that changes packets; `resolve` a merge conflict (higher + 1); `check` before pushing and merging (exit 1 if network files changed without going above `origin/main`'s number). |
 | `python3 tools/dev/codemap.py [word] [-d]` / `-r` | A compact, fresh code map (packages → classes); `-r` lists data and asset folders. |
 | `python3 tools/dev/docsec.py <doc> ["heading"]` | A big doc's outline, or one section. |
 | `python3 tools/models/preview.py <model>.bbmodel` | Draws a Blockbench model to a small PNG from 4 angles in under a second (no Minecraft). |
@@ -52,8 +52,8 @@ by keyword, using a narrow pattern and limited output. It's 625 KB.
 | `tools/client-smoke/run.sh` | Runs the **real client off-screen** (Xvfb) in a test arena (skill `client-shot`). Use it for client-side checks (a renderer doesn't crash, a HUD shows). Screenshots are optional self-checks only, never deliverables: the owner tests builds. |
 
 Run Gradle in the background under `flock /tmp/noirm-gradle-heavy.lock` (the test script does). A green
-game-test run is the bar for "works": your own tests with the quick runner while working, the full suite twice at the
-end. Add a game test for each new mechanic where you can, using
+game-test run is the bar for "works": your own tests with the quick runner while working, the full suite once at the
+end (`--once`), then green CI on the PR. Add a game test for each new mechanic where you can, using
 `template = "empty"` (our `data/noirm/structures/empty.nbt`, since Forge 1.20.1 ships none).
 Tests in one batch run side by side, a few blocks apart: give any test where fighters swing,
 knock things back or spawn big entities its own `batch`, and remove anything it throws out of
@@ -64,6 +64,8 @@ its 3×3 area (cleanup only clears entities inside it). Leftovers break later te
 - Code goes in `src/main/java/com/noirm/<feature>/`, one package per system (`player`,
   `combat`, `training`…). Assets go in `src/main/resources/assets/noirm/`, data in
   `src/main/resources/data/noirm/`.
+- **Never hand-edit generated files** (move JSON, animations, textures, lang from generators, `docs/COMMANDS.md`): change the
+  script and rerun it. The list is `docs/GENERATED.md`.
 - Prefer data-driven content (JSON) over hard-coded content, the way NYDO does VFX and
   animations.
 - Make the server authoritative for gameplay state, and use the client for input, rendering and

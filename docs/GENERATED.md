@@ -1,0 +1,63 @@
+# Generated files: change the generator, never the output
+
+Everything below is written by a script in `tools/`. A hand edit is overwritten the next time someone reruns the
+script (this happened with enemy tells written into move JSON that `tools/animgen` rewrites). Run every script from the
+repository root, then commit the script **and** its regenerated files together. Not sure who wrote a file?
+`grep -rl "<file name>" tools/`. Per-asset detail: skill `textures`.
+
+Paths are under `src/main/resources/` unless they start with `docs/`.
+
+## Hybrid files (data the generator writes AND the owner/code may tune)
+| Files | Script | Rule |
+|---|---|---|
+| `data/noirm/combat/moves/{kunai,staff,sword}/`, `combat/styles/weapon_*.json`, `weapons/stats.json` | `tools/weapongen/gen_moves.py` | Change numbers in the script, rerun it, then `gen_blade_anims.py`. The script's own header allows "edit the JSON and **stop running** the script": do that only for a whole move set and say so in the commit. |
+| `data/noirm/combat/moves/{basic,brawler,strong_fist,gentle_fist,clinch,beast}/`, `combat/styles/{basic,brawler,strong_fist,gentle_fist,beast}.json` | `tools/animgen/gen_moves_unarmed.py` | Fields it sets are overwritten; fields it doesn't set (chakra, pierce, clinch…) survive. New behaviour like **tells** goes in code or in a field the script leaves alone, not in a field it writes. |
+| `data/noirm/combat/moves/<style>/`, `combat/styles/<style>.json` for the ten styles and four weapon styles | `tools/animgen/gen_styles.py` (then `check_moves.py`) | Same as above. |
+
+## Combat and animation
+| Files | Script | Regenerate |
+|---|---|---|
+| `assets/noirm/player_animation/*.json` (moves, stances, dodges) | `tools/animgen/gen_anims.py` (`motion.py` = kit), `gen_styles.py`; blades: `tools/weapongen/gen_blade_anims.py` | Order: `gen_moves*.py` → `gen_anims.py` → `gen_blade_anims.py`; check with `check_moves.py`, `check_uv.py`. |
+| `data/noirm/jutsu_seals/**`, `player_animation/seals_*.json` | `tools/animgen/seals.py` | `python3 tools/animgen/seals.py` after editing `SEQUENCES`. |
+| Style texts in `assets/noirm/lang/*.json` | `tools/animgen/style_lang.py` | Rerun (existing keys are overwritten). |
+
+## Textures, models, icons
+| Files | Script | Regenerate |
+|---|---|---|
+| `assets/noirm/textures/entity/` skin parts, `assets/noirm/hair/` | `tools/skingen/gen_parts.py`, `gen_player_parts.py`, `gen_hair.py`, `gen_eye_decals.py`, `gen_sage.py` | Rerun the script. |
+| `textures/models/armor/**`, drapes, `assets/noirm/gear/drapes.json`, clan wear icons/models/recipes, `docs/screenshots/gear-clan-wear.png` | `tools/gear/gen_gear.py`, `more_gear.py`, `armor_wave.py`, `clan_wear.py`, `drape_art.py` (`hd.py` helper) | Rerun the script. |
+| Copy Ninja armour set | `tools/gear/master_wear.py` | Rerun. |
+| Master item icons, training icons, guide icons, effect icons | `tools/icons/gen_master_icons.py`, `gen_training_icons.py`, `gen_guide_icons.py`, `gen_effect_icons.py` | Rerun. |
+| `textures/item/` weapon icons, `textures/item/held/`, `models/item/` for weapons | `tools/weapongen/gen_weapons.py`, `gen_held.py` | Rerun. |
+| `models/bb/<id>.bbmodel`, `textures/entity/beast/<id>.png`, `<id>_glow.png` | `tools/beastgen/gen_<id>.py` (`beastkit.py`) | Rerun. Edited-in-Blockbench models: the owner's file wins; stop running that generator (say so in the commit). |
+| `models/bb/*.bbmodel` (beetle) | `tools/models/export_beetle.py` | Rerun. |
+| `assets/noirm/hound/atlas.json`, `textures/entity/hound/` | `tools/houndgen/gen_hound.py` | Rerun. |
+| `textures/entity/aburame/`, Aburame items, blocks, models | `tools/aburamegen/gen_art.py` | Rerun. |
+| `data/noirm/jutsu/aburame/`, `clans/aburame.json` perks, recipes, loot tables, Aburame lang keys | `tools/aburamegen/gen_jutsu.py`, `clan_perks.py`, `gen_data.py`, `lang.py` | Rerun the script that owns the file. |
+| Mangekyō patterns, eye icons | `tools/eyegen/gen_eyes.py` | Rerun. |
+| Gore decals | `tools/goregen/gen_gore.py` | Rerun. |
+| `textures/particle/`, `assets/noirm/particles/*.json` | `tools/vfxgen/gen_particles.py`, `gen_particles_kekkei_a.py`, `gen_spacetime.py` | Rerun. |
+| `textures/block/mokuton_*` | `tools/woodgen/gen_wood.py` | Rerun. |
+| `textures/gui/ui/` (one atlas per look) | `tools/uigen/gen_ui.py` | Rerun. |
+| Pill, food, herb, crop, apothecary icons, models, blockstates, pill data and pill lang | `tools/pillgen/gen_pills.py`, `pill_lang.py` | Rerun. |
+| Nature/jutsu scroll and chakra paper icons | `tools/naturegen/gen_items.py` | Rerun. |
+| Bingo book icon | `tools/bingogen/gen_book.py` | Rerun. |
+| Myōboku block textures | `tools/landgen/gen_myoboku_art.py` | Rerun. |
+
+## Data, lang and docs
+| Files | Script | Regenerate |
+|---|---|---|
+| `data/noirm/worldgen/**` (world preset, land noise, density functions, `lands.json` noise settings, biomes), `data/minecraft/tags/worldgen/world_preset/normal.json` | `tools/landgen/gen_lands.py` (vanilla inputs in `tools/landgen/vanilla/`) | Rerun after changing lands or terrain numbers; never edit the JSON. |
+| `data/noirm/advancements/shinobi/**`, `data/noirm/loot_tables/advancement/*.json`, `advancement.noirm.*` lang keys | `tools/advancements/gen_advancements.py` | Edit the table in the script, rerun. |
+| `assets/noirm/sounds/`, `sounds.json` | `tools/soundgen/gen_sounds.py` (`recipes.py`, `dsp.py`) | Rerun. |
+| `docs/COMMANDS.md` | `tools/docs/gen_commands.py` | Rerun after any command change (skill `add-command`). |
+| `docs/CODEMAP.md` | `python3 tools/dev/codemap.py` | Rerun. |
+
+## Not generated (edit by hand, with the tool)
+- The three lang files in general: add keys with `python3 tools/dev/lang.py add` (the generators above only own their keys).
+- `PROTOCOL_VERSION`: `python3 tools/dev/protocol.py bump` (the orchestrator reserves the number: skill `orchestrate`).
+- Progress-map data: the artifact's database, not a file.
+
+## Adding a generator
+Put it in `tools/<thing>gen/`, write its docstring (what it writes, how to run it), and add a row here and in the
+`textures` skill's table.

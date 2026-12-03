@@ -9,11 +9,13 @@ description: Write and run NOIRM game tests (@GameTest), including the quick run
 | Need | Command | Cost |
 |---|---|---|
 | Only your tests | `tools/dev/test.sh hound` (words match the test name, batch or class; `a,b` for several; `=exact_name`) | ~2-3 min, a 3-line summary |
-| The release bar | `tools/dev/test.sh --twice` (full suite twice, stops at the first red run) | ~10 min |
+| The release bar | `tools/dev/test.sh --once` (full suite once on a **fresh world**) plus green CI on the PR | ~5 min |
+| Rare extra check | `tools/dev/test.sh --twice` (twice, stops at the first red run) | ~10 min |
 | Summarise any log | `python3 tools/dev/gtsummary.py build/gametest-1.log` | counts + `FAIL name failed! message` lines |
 
 - `test.sh` runs `./gradlew runGameTestServer -PnoirmTests=<words>` under `flock /tmp/noirm-gradle-heavy.lock`, logs to `build/gametest-<n>.log`.
 - The filter is `gametest/TestFilter` (system property `noirm.tests`), applied by `mixin/GameTestRegistryMixin`. No words = every test.
+- **Fresh world by default:** a full run (no words) first moves `run/world` and `run/config` into `run/stale/<timestamp>/` (newest 2 kept) and generates a new world with default config. `--keep` skips that; filtered runs always keep the world (faster).
 - Exit codes: 0 green, 1 failures, 2 the run never finished (compile error, crash: the summary shows the last error lines).
 - Don't paste whole logs into your context: grep `build/gametest-1.log` for a test name if you need its lines.
 
@@ -42,9 +44,9 @@ description: Write and run NOIRM game tests (@GameTest), including the quick run
   events, the downed system) need a public entry point or a `testing` switch (`Downed.testing`).
 - **Global state** (world events, config overrides, `testing` switches): set and undo it inside the test's
   `try/finally`, in its own batch.
-- **Stale run folder:** worldgen tests (`/locate`) and the config defaults test fail on a `run/world` or
+- **Stale run folder** (only a filtered run or `--keep` can have one): worldgen tests (`/locate`) and the config defaults test fail on a `run/world` or
   `run/config/noirm-common.toml` made before a placement or default changed. Move them to your scratch folder and rerun.
 - Add a test for each new mechanic where you can. Client-only things (renderers, HUD) can't be game-tested: use the client smoke test.
 
 ## Known flaky tests
-Listed in `docs/STATUS.md`. One of them failing once, then passing on the rerun, is accepted; anything else is a real failure.
+Listed in `docs/STATUS.md`. One of them failing once, then passing when rerun alone (`test.sh =<name>`), is accepted; anything else is a real failure. To root-cause one, skill `fix-flaky-test`.
