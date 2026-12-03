@@ -107,6 +107,10 @@ Ranges are "safe" in the sense that nothing breaks; outside them, things still w
 | How common villages are | `data/noirm/worldgen/structure_set/ninja_settlements.json` (outposts), `ninja_towns.json`, `hidden_villages.json` → `spacing`, `separation` (chunks); `VillageKind` `maxSlope` (code) | One village per spacing×spacing chunks, at least `separation` apart; how uneven the land may be | spacing > separation; outposts 12–40, towns 24–80, hidden 48–128 | data, new chunks only (a restart) |
 | Legends | config `legends.perWorld`, `safeRadius`, `graceMinutes` | How many, how far from spawn, minutes before they hunt you | 0–6; 0–100000; 0–100000 | config (perWorld is read when the bingo book is first filled) |
 | Terrain damage and regrowth | config `world.terrainDestruction`, `world.terrainRegenScale` | On/off; 0.5 = regrows twice as fast | 0.05–100 | config |
+| NOIRM world type picked by default on Create World | config `world.noirmWorldDefault` | true = starts on NOIRM; vanilla types stay selectable | true/false | config |
+| How many wild groups travel the roads (NOIRM world) | config `world.roadTravellers` | Percent of wild groups that turn up on a road | 0–100 | config |
+| NOIRM world: biome colours, feature frequency, toad rarity | `tools/landgen/gen_lands.py` (BIOMES, PLACED tables), then rerun it | Regenerates the biome and feature JSON | — | code |
+| NOIRM world: land size, borders, settlement counts | constants at the top of `world/lands/LandMap` and `LandPlanner` | e.g. `OUTPOSTS = 150`, `TOWN_GAP = 480` | — | code |
 | Gore | config `gore.enabled`, `gore.intensity` | On/off; how fast wounds build and limbs sever | 0–3 | config |
 
 ### Creatures (summons and beasts with their own models)

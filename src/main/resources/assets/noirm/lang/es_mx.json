@@ -4207,5 +4207,19 @@
   "arc.noirm.kakashi.kamui": "Doblar el espacio",
   "arc.noirm.kakashi.bells_again": "Los cascabeles, otra vez",
   "tooltip.noirm.blade.flow.white_chakra_sabre": "Flujo de chakra de rayo: en manos de un usuario del Rayo la hoja blanca canta (más afilada, una puñalada por la espalda paraliza más, 1 de chakra por golpe)",
-  "apprentice.noirm.eye.predictable": "La misma apertura, la misma secuencia, cada vez. Te leí al tercer intento. Varía y haz que entre."
+  "apprentice.noirm.eye.predictable": "La misma apertura, la misma secuencia, cada vez. Te leí al tercer intento. Varía y haz que entre.",
+  "block.noirm.myoboku_stalk": "Tallo de Myōboku",
+  "block.noirm.myoboku_leaf": "Hoja gigante de Myōboku",
+  "entity.noirm.myoboku_toad": "Sapo de Myōboku",
+  "item.noirm.myoboku_toad_spawn_egg": "Huevo generador de sapo de Myōboku",
+  "generator.noirm.noirm": "NOIRM",
+  "biome.noirm.fire_forest": "Bosque del País del Fuego",
+  "biome.noirm.fire_giant_grove": "Arboleda de árboles gigantes",
+  "biome.noirm.wind_dunes": "Mar de dunas del Viento",
+  "biome.noirm.wind_canyons": "Cañones del Viento",
+  "biome.noirm.mist_isles": "Islas de la Niebla",
+  "biome.noirm.mist_sea": "Mar de la Niebla",
+  "biome.noirm.lightning_peaks": "Picos del Rayo",
+  "biome.noirm.earth_wastes": "Páramos de roca de la Tierra",
+  "biome.noirm.myoboku": "Monte Myōboku"
 }

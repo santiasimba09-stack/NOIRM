@@ -1,0 +1,4 @@
+{ "variants": {
+  "axis=x": { "model": "noirm:block/myoboku_stalk", "x": 90, "y": 90 },
+  "axis=y": { "model": "noirm:block/myoboku_stalk" },
+  "axis=z": { "model": "noirm:block/myoboku_stalk", "x": 90 } } }

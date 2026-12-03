@@ -1,0 +1,8 @@
+{
+  "type": "noirm:village_ward",
+  "anchors": "noirm:land_capitals",
+  "biomes": "#minecraft:is_overworld",
+  "step": "top_layer_modification",
+  "terrain_adaptation": "beard_thin",
+  "spawn_overrides": {}
+}

@@ -4207,5 +4207,19 @@
   "arc.noirm.kakashi.kamui": "Bending Space",
   "arc.noirm.kakashi.bells_again": "The Bells, Again",
   "tooltip.noirm.blade.flow.white_chakra_sabre": "Lightning chakra flow: in a Lightning user's hand the white blade sings (sharper, a stab in the back paralyses longer, 1 chakra a hit)",
-  "apprentice.noirm.eye.predictable": "Same opener, same string, every time. I read you after three tries. Mix it up and make it land."
+  "apprentice.noirm.eye.predictable": "Same opener, same string, every time. I read you after three tries. Mix it up and make it land.",
+  "block.noirm.myoboku_stalk": "Myōboku Stalk",
+  "block.noirm.myoboku_leaf": "Giant Myōboku Leaf",
+  "entity.noirm.myoboku_toad": "Myōboku Toad",
+  "item.noirm.myoboku_toad_spawn_egg": "Myōboku Toad Spawn Egg",
+  "generator.noirm.noirm": "NOIRM",
+  "biome.noirm.fire_forest": "Land of Fire Forest",
+  "biome.noirm.fire_giant_grove": "Giant Tree Grove",
+  "biome.noirm.wind_dunes": "Wind Dune Sea",
+  "biome.noirm.wind_canyons": "Wind Canyons",
+  "biome.noirm.mist_isles": "Mist Isles",
+  "biome.noirm.mist_sea": "Mist Sea",
+  "biome.noirm.lightning_peaks": "Lightning Peaks",
+  "biome.noirm.earth_wastes": "Earth Rock Wastes",
+  "biome.noirm.myoboku": "Mount Myōboku"
 }
