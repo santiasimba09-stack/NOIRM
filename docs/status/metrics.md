@@ -168,3 +168,10 @@ Quick runner: one system's tests in 2–3 min instead of about 4 min × 2 for th
 | Tool calls | ~150 |
 | Test runs | 6 quick, 2 full fresh (694/701, then 701/701) |
 | Rework | world-damage scaling first caught every no-attacker source (broke DUR tests): narrowed to falls/fire/drowning/etc.; old tests hard-coded 40 ninja health |
+
+### Jiraiya wave (v0.14, 2026-12-03, `claude/wave-jiraiya`)
+| Measure | Value |
+|---|---|
+| Tool calls | ~230 (one session, interrupted once by a usage limit and a worker restart) |
+| Test runs | 2 quick (51/52, then the fix), 1 full fresh (see the PR) |
+| Rework | Maven Central rate-limited the first compiles (retried); the test player isn't on the server's list, so the toad remembers its summoner and act 2 / zones got test-driven ticks; a fresh test world's game time is small, so the feed cooldown started negative; an eye panel sat off its bump in the first toad model |
