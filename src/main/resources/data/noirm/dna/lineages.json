@@ -1,0 +1,28 @@
+{
+  "_comment": "Clan DNA (docs/WAVE_DNA.md). families: related bloods accept each other (rejection chance + related per clan you carry); rivals fight hardest (+ rival); anything else + unrelated. survival_blood: Hashirama survival chance added by carrying that blood (the best counts). hashirama_perks: what the cells give (perk keys, docs/CLANS.md). /reload applies changes.",
+  "families": [
+    ["senju", "uzumaki"],
+    ["hyuga", "uchiha"],
+    ["hozuki", "hoshigaki", "yuki"],
+    ["kaguya", "jugo"]
+  ],
+  "rivals": [
+    ["senju", "uchiha"]
+  ],
+  "related": -0.10,
+  "rival": 0.15,
+  "unrelated": 0.05,
+  "survival_blood": {
+    "senju": 0.5,
+    "uzumaki": 0.4
+  },
+  "hashirama_perks": {
+    "max_health": 30,
+    "health_regen": 1.0,
+    "chakra_pool": 9,
+    "chakra_regen": 1.0,
+    "max_stamina": 100,
+    "strain": -0.4,
+    "dot_resist": 0.3
+  }
+}

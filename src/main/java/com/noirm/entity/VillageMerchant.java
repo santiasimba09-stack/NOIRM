@@ -53,7 +53,10 @@ public class VillageMerchant extends AbstractVillager {
     public enum Role { MERCHANT, CIVILIAN, CHILD, CHIEF }
 
     public static final int SHOP_GENERAL = 0, SHOP_RAMEN = 1, SHOP_WEAPONS = 2, SHOP_SCROLLS = 3, SHOP_FLOWERS = 4, SHOP_TEAHOUSE = 5;
-    private static final String[] SHOP_KEYS = {"merchant", "ramen_chef", "weaponsmith", "scroll_seller", "florist", "teahouse_keeper"};
+    /** The masked dealer of the black market: DNA samples (docs/WAVE_DNA.md, dna/BlackMarket). Never planned in a village. */
+    public static final int SHOP_BLACK_MARKET = 6;
+    private static final String[] SHOP_KEYS = {"merchant", "ramen_chef", "weaponsmith", "scroll_seller", "florist", "teahouse_keeper",
+            "black_market_dealer"};
     /** How many things each kind of person can say (lang keys {@code villager.noirm.line.<kind>.<n>}). */
     private static final int ADULT_LINES = 10, CHILD_LINES = 6, CHIEF_LINES = 4;
 
@@ -390,6 +393,11 @@ public class VillageMerchant extends AbstractVillager {
                 offers.add(sell(1, new ItemStack(NoirmItems.RAMEN.get(), 2), 16));
                 offers.add(buy(new ItemStack(Items.SUGAR, 16)));
                 offers.add(buy(new ItemStack(Items.SWEET_BERRIES, 20)));
+            }
+            case SHOP_BLACK_MARKET -> {
+                offers.add(sell(3, new ItemStack(com.noirm.dna.DnaRegistry.SAMPLE_KIT.get()), 4));
+                offers.add(sell(1, new ItemStack(com.noirm.dna.DnaRegistry.SAMPLE_JAR.get(), 2), 8));
+                offers.add(sell(8, new ItemStack(com.noirm.dna.DnaRegistry.LIMITER_SEAL.get()), 2));
             }
             default -> {
                 offers.add(sell(2, new ItemStack(com.noirm.weapon.NinjaWeapons.KUNAI.get(), 4), 8));
