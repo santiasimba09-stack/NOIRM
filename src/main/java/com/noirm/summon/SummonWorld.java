@@ -42,6 +42,11 @@ public final class SummonWorld extends SavedData {
         return homes.get(home);
     }
 
+    public void forget(String home) {
+        homes.remove(home);
+        setDirty();
+    }
+
     public void set(String home, BlockPos pos) {
         homes.put(home, pos.immutable());
         setDirty();

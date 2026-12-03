@@ -183,6 +183,11 @@ public final class Summons {
         return null;
     }
 
+    /** The command's cheat: exactly this tier, free. */
+    public static Entity spawnTierForCommand(ServerPlayer player, SummonContract.Tier tier) {
+        return spawnTier(player, tier, null);
+    }
+
     private static Entity spawnTier(ServerPlayer player, SummonContract.Tier tier, ResourceLocation contract) {
         EntityType<?> type = ForgeRegistries.ENTITY_TYPES.getValue(tier.entity());
         if (type == null || !(player.level() instanceof ServerLevel level)) {
@@ -526,7 +531,7 @@ public final class Summons {
         ServerLevel overworld = player.getServer().overworld();
         boolean atHome = player.level() == overworld && player.blockPosition().distSqr(home) < 64 * 64;
         if (atHome && !data.returnDimension.isEmpty()) {
-            ResourceKey<Level> dim = ResourceKey.create(net.minecraft.core.registries.Registries.DIMENSION, new ResourceLocation(data.returnDimension));
+            ResourceKey<Level> dim = ResourceKey.create(net.minecraft.core.registries.Registries.DIMENSION, ResourceLocation.tryParse(data.returnDimension));
             ServerLevel back = player.getServer().getLevel(dim);
             if (back == null) {
                 back = overworld;

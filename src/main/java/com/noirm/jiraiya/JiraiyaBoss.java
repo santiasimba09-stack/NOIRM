@@ -58,7 +58,7 @@ public final class JiraiyaBoss {
         return FIGHTS.get(master);
     }
 
-    static void tick(MasterNinja master) {
+    public static void tick(MasterNinja master) {
         if (!Jiraiya.is(master) || !(master.level() instanceof ServerLevel level)) {
             return;
         }

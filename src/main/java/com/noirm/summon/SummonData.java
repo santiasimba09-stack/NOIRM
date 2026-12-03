@@ -30,8 +30,8 @@ public final class SummonData {
     public UUID partnerEntity;
     /** Knocked out (sent home hurt): no summoning it until this game time. */
     public long partnerHurtUntil;
-    public long lastPraise;
-    public long lastFeed;
+    public long lastPraise = -100000L;
+    public long lastFeed = -100000L;
     /** Reverse summoning: where you were before (to go back), in which dimension ("" = nowhere to go back to). */
     public String returnDimension = "";
     public BlockPos returnPos = BlockPos.ZERO;
@@ -57,6 +57,8 @@ public final class SummonData {
         partnerMood = 60f;
         partnerEntity = null;
         partnerHurtUntil = 0;
+        lastPraise = -100000L;
+        lastFeed = -100000L;
         returnDimension = "";
     }
 
@@ -91,8 +93,8 @@ public final class SummonData {
         partnerMood = tag.contains("Mood") ? tag.getFloat("Mood") : 60f;
         partnerEntity = tag.hasUUID("Entity") ? tag.getUUID("Entity") : null;
         partnerHurtUntil = tag.getLong("HurtUntil");
-        lastPraise = tag.getLong("LastPraise");
-        lastFeed = tag.getLong("LastFeed");
+        lastPraise = tag.contains("LastPraise") ? tag.getLong("LastPraise") : -100000L;
+        lastFeed = tag.contains("LastFeed") ? tag.getLong("LastFeed") : -100000L;
         returnDimension = tag.getString("ReturnDim");
         returnPos = NbtUtils.readBlockPos(tag.getCompound("ReturnPos"));
     }

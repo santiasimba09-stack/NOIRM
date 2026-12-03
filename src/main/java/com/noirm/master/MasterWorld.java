@@ -135,6 +135,12 @@ public final class MasterWorld extends SavedData {
         return true;
     }
 
+    /** Forgets a hot spring (tests clean up after themselves). */
+    public void removeSpring(BlockPos pos) {
+        springs.removeIf(s -> s.equals(pos));
+        setDirty();
+    }
+
     public BlockPos nearestSpring(BlockPos from, int range) {
         BlockPos best = null;
         double bestSq = (double) range * range;

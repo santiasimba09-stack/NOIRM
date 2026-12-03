@@ -289,6 +289,18 @@ public final class JiraiyaTechniques {
         }
     }
 
+    /** A zone made directly (tests and boss phases): {@code kind} is toad_mouth, swamp or barrier. */
+    public static Zone zoneAt(String kind, ServerLevel level, Vec3 centre, float radius, int ticks, UUID owner) {
+        Zone z = new Zone(kind, level, centre, radius, level.getGameTime() + ticks, owner);
+        ZONES.add(z);
+        return z;
+    }
+
+    /** One step of a zone with its owner given (tests: their player isn't in the level). */
+    public static void tickZone(Zone z, LivingEntity owner) {
+        tickZone(z, owner, z.level.getGameTime() - z.level.getGameTime() % 20);
+    }
+
     private static void tickZone(Zone z, LivingEntity owner, long now) {
         ServerLevel level = z.level;
         AABB box = new AABB(z.centre, z.centre).inflate(z.radius, "barrier".equals(z.kind) ? z.radius : 2.5, z.radius);

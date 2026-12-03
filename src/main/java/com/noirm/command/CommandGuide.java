@@ -215,7 +215,23 @@ public final class CommandGuide {
                 .add("bond", "/noirm master bond <master> <amount>", "/noirm master bond kakashi 30", true)
                 .add("arc", "/noirm master arc <master> <arc>", "/noirm master arc kakashi chidori", true)
                 .add("step", "/noirm master step <master>", "/noirm master step kakashi", true)
-                .add("memorial", "/noirm master memorial", "/noirm master memorial", true);
+                .add("memorial", "/noirm master memorial", "/noirm master memorial", true)
+                .add("hotspring", "/noirm master hotspring", "/noirm master hotspring", true)
+                .add("choose", "/noirm master choose <master> <answer>", "/noirm master choose noirm:jiraiya impress_frog_king", false);
+        section("summon")
+                .add("contract", "/noirm summon contract [contract]", "/noirm summon contract noirm:toads", true)
+                .add("sign", "/noirm summon sign [contract]", "/noirm summon sign noirm:toads", true)
+                .add("call", "/noirm summon call <small|medium|large|giant>", "/noirm summon call medium", true)
+                .add("dismiss", "/noirm summon dismiss", "/noirm summon dismiss", false)
+                .add("partner", "/noirm summon partner <level> [mood]", "/noirm summon partner 5 80", true)
+                .add("home", "/noirm summon home", "/noirm summon home", true)
+                .add("elders", "/noirm summon elders", "/noirm summon elders", true);
+        section("jiraiya")
+                .add("letter", "/noirm jiraiya letter", "/noirm jiraiya letter", true)
+                .add("novel", "/noirm jiraiya novel", "/noirm jiraiya novel", true)
+                .add("impress", "/noirm jiraiya impress <1-3>", "/noirm jiraiya impress 2", true)
+                .add("return", "/noirm jiraiya return", "/noirm jiraiya return", true)
+                .add("peep", "/noirm jiraiya peep", "/noirm jiraiya peep", true);
         section("career")
                 .add("ryo", "/noirm ryo", "/noirm ryo", false)
                 .add("ryo_withdraw", "/noirm ryo withdraw <amount>", "/noirm ryo withdraw 100", false)

@@ -68,7 +68,7 @@ public final class ImpressTest {
     private static final Map<MasterNinja, Trial> TRIALS = new WeakHashMap<>();
 
     /** Act 2 in progress. */
-    public static final class Trial {
+    public static class Trial {
         final UUID student;
         final long ends;
         final List<Toad> toads = new ArrayList<>();
@@ -205,7 +205,35 @@ public final class ImpressTest {
     }
 
     private static void tickTrial(MasterNinja master, Trial trial, net.minecraft.server.MinecraftServer server) {
-        ServerPlayer player = server.getPlayerList().getPlayer(trial.student);
+        tickTrial(master, trial, server.getPlayerList().getPlayer(trial.student));
+    }
+
+    /** One tick of act 2 for {@code player} (tests drive it directly: their player isn't on the server's list). */
+    public static void tickFor(MasterNinja master, ServerPlayer player) {
+        Trial trial = TRIALS.get(master);
+        if (trial != null) {
+            tickTrial(master, trial, player);
+        }
+    }
+
+    /** Act 2 runs out now (tests). */
+    public static void endNow(MasterNinja master) {
+        Trial trial = TRIALS.get(master);
+        if (trial != null) {
+            TRIALS.put(master, new Trial(trial.student, 0) {
+                {
+                    toads.addAll(trial.toads);
+                }
+            });
+        }
+    }
+
+    public static List<Toad> toads(MasterNinja master) {
+        Trial trial = TRIALS.get(master);
+        return trial == null ? List.of() : trial.toads;
+    }
+
+    private static void tickTrial(MasterNinja master, Trial trial, ServerPlayer player) {
         if (player == null || !master.isAlive() || !player.isAlive() || player.level() != master.level() || player.distanceTo(master) > 40) {
             end(master, trial, player, false);
             return;

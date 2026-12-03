@@ -112,12 +112,12 @@ public final class JiraiyaNovel {
     }
 
     /** Kakashi loves a Jiraiya novel (the framework's taste override). */
-    static Integer taste(ResourceLocation master, ItemStack stack) {
+    public static Integer taste(ResourceLocation master, ItemStack stack) {
         return isNovel(stack) && "kakashi".equals(master.getPath()) ? 2 : null;
     }
 
     /** Every few seconds: the carried novel's passive (attribute modifiers, kept in step). */
-    static void tick(ServerPlayer player) {
+    public static void tick(ServerPlayer player) {
         String tone = carried(player);
         set(player.getAttribute(Attributes.KNOCKBACK_RESISTANCE), GALLANT_ID, "gallant".equals(tone) ? GALLANT_KNOCKBACK : 0f);
         set(player.getAttribute(Attributes.LUCK), COMIC_ID, "comic".equals(tone) ? COMIC_LUCK : 0f);

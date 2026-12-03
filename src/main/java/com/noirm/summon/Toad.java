@@ -282,10 +282,26 @@ public class Toad extends TamableAnimal implements Summoned {
 
     // ================================================================ summoning
 
+    /** The summoner as last seen (a summon knows who called it even before the level lists them). */
+    private java.lang.ref.WeakReference<Player> ownerRef = new java.lang.ref.WeakReference<>(null);
+
+    @Override
+    public LivingEntity getOwner() {
+        LivingEntity owner = super.getOwner();
+        if (owner == null) {
+            Player p = ownerRef.get();
+            if (p != null && !p.isRemoved() && p.getUUID().equals(getOwnerUUID())) {
+                return p;
+            }
+        }
+        return owner;
+    }
+
     @Override
     public void setupSummon(Player owner, String variant, int ticks) {
         setKind(Kind.of(variant));
         tame(owner);
+        ownerRef = new java.lang.ref.WeakReference<>(owner);
         setPersistenceRequired();
         expiresAt = ticks > 0 ? level().getGameTime() + ticks : 0;
         setHealth(getMaxHealth());

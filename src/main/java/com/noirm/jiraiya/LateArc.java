@@ -35,7 +35,7 @@ public final class LateArc {
         return rec.flag(FLAG);
     }
 
-    static void onArcFinished(ServerPlayer player, ShinobiData data, ApprenticeRecord rec, String arc) {
+    public static void onArcFinished(ServerPlayer player, ShinobiData data, ApprenticeRecord rec, String arc) {
         if (!"title_page".equals(arc) || outcome(rec).isEmpty()) {
             return;
         }
@@ -55,7 +55,7 @@ public final class LateArc {
         player.sendSystemMessage(Component.translatable("message.noirm.late_arc.left").withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
     }
 
-    static void tick(ServerPlayer player, ShinobiData data, ApprenticeRecord rec) {
+    public static void tick(ServerPlayer player, ShinobiData data, ApprenticeRecord rec) {
         if (outcome(rec).isEmpty() || !rec.flags.containsKey("late_day") || rec.flags.containsKey("late_letter")) {
             return;
         }
