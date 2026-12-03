@@ -67,14 +67,14 @@ public final class MasterPackets {
 
     /** Everything the master screen shows. {@code sparBlocker} is empty if you can spar now. */
     public record Info(int entityId, String nameKey, String greetingKey, String styleKey, boolean passed, boolean styleGranted,
-                       int hits, int postureBreaks, int seconds, Component sparBlocker, List<LessonRow> lessons) {
+                       int hits, int postureBreaks, int seconds, Component sparBlocker, List<LessonRow> lessons, List<Component> apprentice) {
         public static Info of(ServerPlayer player, MasterNinja master) {
             MasterDefinition def = master.definition();
             ShinobiData data = ShinobiCapability.get(player).orElse(null);
             ResourceLocation id = master.masterId();
             if (def == null || data == null || id == null) {
                 return new Info(master.getId(), "entity.noirm.master", "", "", false, false, 0, 0, 0,
-                        Component.translatable("screen.noirm.master.why.unknown"), List.of());
+                        Component.translatable("screen.noirm.master.why.unknown"), List.of(), List.of());
             }
             List<LessonRow> rows = new ArrayList<>();
             for (MasterDefinition.Lesson lesson : def.lessons()) {
@@ -91,7 +91,7 @@ public final class MasterPackets {
             return new Info(master.getId(), def.name(), def.greeting(), style, data.masters().passed(id.toString()),
                     def.style().map(s -> data.masters().hasStyle(s.toString())).orElse(false),
                     def.test().hits(), def.test().postureBreaks(), def.test().seconds(),
-                    blocker == null ? Component.empty() : blocker, rows);
+                    blocker == null ? Component.empty() : blocker, rows, Apprentices.status(player, data, id, def));
         }
 
         /** "Taijutsu 20 · after Gate of Opening · Gate of Opening ★1", or "Pass the test". */
@@ -145,11 +145,13 @@ public final class MasterPackets {
             buf.writeVarInt(seconds);
             buf.writeComponent(sparBlocker);
             buf.writeCollection(lessons, (b, row) -> row.encode(b));
+            buf.writeCollection(apprentice, FriendlyByteBuf::writeComponent);
         }
 
         public static Info decode(FriendlyByteBuf buf) {
             return new Info(buf.readVarInt(), buf.readUtf(128), buf.readUtf(128), buf.readUtf(128), buf.readBoolean(), buf.readBoolean(),
-                    buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readComponent(), buf.readList(LessonRow::decode));
+                    buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readComponent(), buf.readList(LessonRow::decode),
+                    buf.readList(FriendlyByteBuf::readComponent));
         }
 
         public void handle(Supplier<NetworkEvent.Context> context) {
@@ -159,6 +161,26 @@ public final class MasterPackets {
     }
 
     public enum Action { SPAR, LEARN }
+
+    /** The Handbook's "Masters" pages for this player ({@link Apprentices#journal}), sent when they open the Handbook. */
+    public record Journal(List<Component> lines) {
+        public static void send(ServerPlayer player) {
+            NoirmNetwork.sendToPlayer(player, new Journal(Apprentices.journal(player)));
+        }
+
+        public void encode(FriendlyByteBuf buf) {
+            buf.writeCollection(lines, FriendlyByteBuf::writeComponent);
+        }
+
+        public static Journal decode(FriendlyByteBuf buf) {
+            return new Journal(buf.readList(FriendlyByteBuf::readComponent));
+        }
+
+        public void handle(Supplier<NetworkEvent.Context> context) {
+            DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> com.noirm.client.HandbookScreen.receiveJournal(lines));
+            context.get().setPacketHandled(true);
+        }
+    }
 
     /** A button on the master screen. */
     public record Command(int entityId, Action action, String arg) {

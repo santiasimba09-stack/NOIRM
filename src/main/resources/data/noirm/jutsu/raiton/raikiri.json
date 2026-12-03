@@ -1,0 +1,5 @@
+{
+  "nature": "lightning", "cast": "charge", "behavior": "dash_strike", "rank": "S",
+  "chakra_cost": 45, "cooldown": 240, "min_charge": 10, "max_charge": 30,
+  "params": { "damage": 10, "charge_damage": 16, "range": 11, "knockback": 1.0, "posture": 90, "stun": 40 }
+}

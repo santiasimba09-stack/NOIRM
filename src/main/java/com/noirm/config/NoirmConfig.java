@@ -120,6 +120,12 @@ public final class NoirmConfig {
     public static final Value<Integer> DOWNED_WOUNDED_MINUTES = value("downed.woundedMinutes", 3);
     public static final Value<Integer> DOWNED_CARRY_MAX_SECONDS = value("downed.carryMaxSeconds", 30);
     public static final Value<Double> DOWNED_CARRY_DROP_DAMAGE = value("downed.carryDropDamage", 6.0);
+    // ---------------------------------------------------------------- masters (canon apprenticeships)
+    public static final Value<Boolean> MASTER_ROAMING = value("masters.roaming", true);
+    public static final Value<Double> MASTER_SPAWN_CHANCE = value("masters.spawnChance", 0.15);
+    public static final Value<Double> MASTER_LESSON_SPEED = value("masters.lessonSpeed", 1.0);
+    public static final Value<Double> MASTER_BOND_SPEED = value("masters.bondSpeed", 1.0);
+    public static final Value<Double> MASTER_AID_CHANCE = value("masters.aidChance", 1.0);
     // ---------------------------------------------------------------- legends
     public static final Value<Integer> LEGEND_COUNT = value("legends.perWorld", 4);
     public static final Value<Integer> LEGEND_SAFE_RADIUS = value("legends.safeRadius", 1000);
@@ -198,6 +204,19 @@ public final class NoirmConfig {
         DOWNED_WOUNDED_MINUTES.spec = b.comment("Minutes you stay wounded after getting up (weaker, slower; downed again while wounded = death).").defineInRange("woundedMinutes", 3, 0, 60);
         DOWNED_CARRY_MAX_SECONDS.spec = b.comment("A rescuer carrying a downed body puts it down and revives it after this long, even if enemies are still near.").defineInRange("carryMaxSeconds", 30, 3, 600);
         DOWNED_CARRY_DROP_DAMAGE.spec = b.comment("One hit at least this strong on a carrier makes them drop the body (6 = three hearts).").defineInRange("carryDropDamage", 6.0, 0.5, 1000.0);
+        b.pop();
+
+        b.comment("The canon masters' apprenticeships (Kakashi...; docs/WAVE_MASTERS.md).").push("masters");
+        MASTER_ROAMING.spec = b.comment("Whether canon masters roam the world on their routines (off: only /noirm master spawn).")
+                .define("roaming", true);
+        MASTER_SPAWN_CHANCE.spec = b.comment("Chance, every 10 seconds near their place during their hours, that a master shows up.")
+                .defineInRange("spawnChance", 0.15, 0.0, 1.0);
+        MASTER_LESSON_SPEED.spec = b.comment("Multiplies progress on drill and field lesson steps (2 = lessons twice as fast).")
+                .defineInRange("lessonSpeed", 1.0, 0.1, 100.0);
+        MASTER_BOND_SPEED.spec = b.comment("Multiplies every bond gain with a master (2 = they warm up twice as fast).")
+                .defineInRange("bondSpeed", 1.0, 0.1, 100.0);
+        MASTER_AID_CHANCE.spec = b.comment("Multiplies the chance a master comes to help their downed or ambushed pupil (0 = never).")
+                .defineInRange("aidChance", 1.0, 0.0, 10.0);
         b.pop();
 
         b.comment("Legendary ninjas from the bingo book.").push("legends");

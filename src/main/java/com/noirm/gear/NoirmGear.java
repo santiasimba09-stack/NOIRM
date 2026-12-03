@@ -197,6 +197,13 @@ public final class NoirmGear {
     public static final RegistryObject<Item> MEDIC_GOWN = piece("medic_gown", GearMaterial.CLOTH, ArmorItem.Type.CHESTPLATE, "medic_gown", GearPerk.MENDING, 0f);
     public static final RegistryObject<Item> MEDIC_GOWN_HEM = piece("medic_gown_hem", GearMaterial.CLOTH, ArmorItem.Type.LEGGINGS, "medic_gown");
 
+    // ---- Masters' outfits (textures: tools/gear/master_wear.py) ----
+    // The Copy Ninja: slanted forehead protector with a black face mask, jonin flak vest over a navy shirt, trousers, sandals.
+    public static final RegistryObject<Item> COPY_NINJA_HEADBAND = piece("copy_ninja_headband", GearMaterial.FOREHEAD_PROTECTOR, ArmorItem.Type.HELMET, "copy_ninja");
+    public static final RegistryObject<Item> COPY_NINJA_VEST = piece("copy_ninja_vest", GearMaterial.FLAK, ArmorItem.Type.CHESTPLATE, "copy_ninja");
+    public static final RegistryObject<Item> COPY_NINJA_PANTS = piece("copy_ninja_pants", GearMaterial.CLOTH, ArmorItem.Type.LEGGINGS, "copy_ninja");
+    public static final RegistryObject<Item> COPY_NINJA_SANDALS = piece("copy_ninja_sandals", GearMaterial.CLOTH, ArmorItem.Type.BOOTS, "copy_ninja");
+
     /** The cape-sewing recipe (a chest piece + a cape). */
     private static final DeferredRegister<net.minecraft.world.item.crafting.RecipeSerializer<?>> SERIALIZERS =
             DeferredRegister.create(ForgeRegistries.RECIPE_SERIALIZERS, Noirm.MOD_ID);
@@ -229,6 +236,11 @@ public final class NoirmGear {
     }
 
     private NoirmGear() {}
+
+    /** Outfits only a master gives at graduation (no recipe): the Copy Ninja's set. */
+    public static boolean isMasterGift(net.minecraft.resources.ResourceLocation id) {
+        return id != null && id.getPath().startsWith("copy_ninja_");
+    }
 
     private static RegistryObject<Item> piece(String id, GearMaterial material, ArmorItem.Type type, String texture) {
         return piece(id, material, type, texture, GearPerk.NONE, 0f);

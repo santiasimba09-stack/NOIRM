@@ -45,7 +45,7 @@ public final class GearGameTests {
         helper.assertTrue(senju >= 7, "Senju armor is at least iron-strong (" + senju + ")");
         var recipes = helper.getLevel().getRecipeManager();
         for (RegistryObject<Item> piece : NoirmGear.ALL) {
-            helper.assertTrue(recipes.byKey(piece.getId()).isPresent(), "a recipe for " + piece.getId());
+            helper.assertTrue(NoirmGear.isMasterGift(piece.getId()) || recipes.byKey(piece.getId()).isPresent(), "a recipe for " + piece.getId());
         }
         helper.succeed();
     }

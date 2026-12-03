@@ -36,7 +36,7 @@ description: The rules every NOIRM helper (a Claude agent working in a worktree 
 ## Client checks
 - `flock /tmp/noirm-client.lock tools/client-smoke/run.sh` (read its README). Needed after adding an entity (renderer crash check) or touching client code you can't test otherwise.
 - Kill only your own client's PIDs, never `pkill -f`. If Forge's early window hangs, disable it in `run/config/fml.toml`. Watch the disk; delete big logs.
-- If the game-test server runs out of memory loading an old `run/world`, move the world into your scratch folder and let a fresh one generate.
+- If the game-test server runs out of memory loading an old `run/world`: the usual cause is the saved list of force-loaded test chunks (`run/world/data/chunks.dat`, thousands after a full run). `tools/dev/test.sh` now deletes it before each run; if it still happens, move the world into your scratch folder and let a fresh one generate.
 
 ## Rules
 - **Commands:** follow `add-command` (CommandGuide, three lang files, `gen_commands.py`).

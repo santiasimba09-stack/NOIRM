@@ -210,7 +210,12 @@ public final class CommandGuide {
                 .add("spawn", "/noirm master spawn <master>", "/noirm master spawn might_guy", true)
                 .add("pass", "/noirm master pass <master>", "/noirm master pass might_guy", true)
                 .add("learnall", "/noirm master learnall <master>", "/noirm master learnall might_guy", true)
-                .add("reset", "/noirm master reset", "/noirm master reset", true);
+                .add("reset", "/noirm master reset", "/noirm master reset", true)
+                .add("journal", "/noirm master journal", "/noirm master journal", false)
+                .add("bond", "/noirm master bond <master> <amount>", "/noirm master bond kakashi 30", true)
+                .add("arc", "/noirm master arc <master> <arc>", "/noirm master arc kakashi chidori", true)
+                .add("step", "/noirm master step <master>", "/noirm master step kakashi", true)
+                .add("memorial", "/noirm master memorial", "/noirm master memorial", true);
         section("career")
                 .add("ryo", "/noirm ryo", "/noirm ryo", false)
                 .add("ryo_withdraw", "/noirm ryo withdraw <amount>", "/noirm ryo withdraw 100", false)

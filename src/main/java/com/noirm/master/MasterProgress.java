@@ -17,6 +17,32 @@ public final class MasterProgress {
     private final Set<String> passed = new LinkedHashSet<>();
     private final Set<String> lessons = new LinkedHashSet<>();
     private final Set<String> styles = new LinkedHashSet<>();
+    /** The canon masters' apprenticeships, by master id ({@link ApprenticeRecord}). */
+    private final java.util.Map<String, ApprenticeRecord> apprentices = new java.util.LinkedHashMap<>();
+    /** Titles earned by graduating ("Disciple of ..."), as lang keys. */
+    private final Set<String> titles = new LinkedHashSet<>();
+
+    /** This player's record with {@code master} (made on first use). */
+    public ApprenticeRecord apprentice(String master) {
+        return apprentices.computeIfAbsent(master, k -> new ApprenticeRecord());
+    }
+
+    /** The record if there is one (null otherwise; nothing is made). */
+    public ApprenticeRecord apprenticeIfAny(String master) {
+        return apprentices.get(master);
+    }
+
+    public java.util.Map<String, ApprenticeRecord> apprentices() {
+        return Collections.unmodifiableMap(apprentices);
+    }
+
+    public Set<String> titles() {
+        return Collections.unmodifiableSet(titles);
+    }
+
+    public boolean addTitle(String key) {
+        return titles.add(key);
+    }
 
     public boolean passed(String master) {
         return passed.contains(master);
@@ -51,6 +77,8 @@ public final class MasterProgress {
         passed.clear();
         lessons.clear();
         styles.clear();
+        apprentices.clear();
+        titles.clear();
     }
 
     public CompoundTag save() {
@@ -58,6 +86,10 @@ public final class MasterProgress {
         tag.put("Passed", list(passed));
         tag.put("Lessons", list(lessons));
         tag.put("Styles", list(styles));
+        CompoundTag app = new CompoundTag();
+        apprentices.forEach((k, v) -> app.put(k, v.save()));
+        tag.put("Apprentices", app);
+        tag.put("Titles", list(titles));
         return tag;
     }
 
@@ -66,6 +98,11 @@ public final class MasterProgress {
         read(tag.getList("Passed", Tag.TAG_STRING), passed);
         read(tag.getList("Lessons", Tag.TAG_STRING), lessons);
         read(tag.getList("Styles", Tag.TAG_STRING), styles);
+        CompoundTag app = tag.getCompound("Apprentices");
+        for (String key : app.getAllKeys()) {
+            apprentices.put(key, ApprenticeRecord.load(app.getCompound(key)));
+        }
+        read(tag.getList("Titles", Tag.TAG_STRING), titles);
     }
 
     private static ListTag list(Set<String> values) {

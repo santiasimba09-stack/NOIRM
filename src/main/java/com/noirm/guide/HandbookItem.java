@@ -45,6 +45,9 @@ public class HandbookItem extends Item {
     public static void opened(Player player) {
         ShinobiCapability.get(player).ifPresent(data -> data.guide().setOpenedHandbook(true));
         com.noirm.progress.BeginningsTrigger.handbook(player); // "Path of the Shinobi"
+        if (player instanceof net.minecraft.server.level.ServerPlayer sp) {
+            com.noirm.master.MasterPackets.Journal.send(sp); // your masters, for the "Masters" chapter
+        }
     }
 
     @Override
