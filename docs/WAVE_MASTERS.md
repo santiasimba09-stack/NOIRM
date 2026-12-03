@@ -280,3 +280,23 @@ reads), and earned the Sannin title with the others by surviving Hanzō.
   (journal packet), also `/noirm master journal`.
 - **Not in part 1**: Jiraiya, Tsunade, Orochimaru, Toad Mountain, the summon system for other clans, masters hunting a
   grudge-holder, rival disciples, Sannin clashes. The master's eye reads the pattern memory (combat wave) when it caught you repeating yourself (`PatternMemory.patternsRead`), else the spar's counts.
+
+## The Sannin: the owner's answers (2026-12-03), for masters part 2 onward
+- **No rank, stat or mastery gates:** lessons are unlocked by passing progressive tests or missions (built in the
+  feel wave for existing masters; the Sannin follow the same rule). Spars adapt to the player (the feel wave).
+- **Jiraiya:**
+  - his summon is a **permanent toad partner**, like the hound: it has a mood, grows with your bond, fights and
+    combos with you. A giant chief toad is a rare late summon;
+  - **late arc: you must go with him for the best ending.** Win and he survives. If you don't go, he dies off-screen
+    and leaves his last message, scroll and title.
+- **Tsunade:**
+  - **bad omen = a random bad event** (a hunt, a beast, a storm, a rogue band) when she wins at dice;
+  - **gambling dens are open to everyone** in towns;
+  - **cheating at dice is allowed** with high perception or a Sharingan; getting caught angers her and the den;
+  - **no permanent cost** for Creation Rebirth (not selected).
+- **Orochimaru:** "MAKE IT BAD. I want him creepy. He's always been one of the most interesting characters in Naruto
+  for me, so make him look good and feel great in actual gameplay." All of these are yes:
+  - surprise takeovers while he lives in your Curse Mark;
+  - the "hand over a subject" choice (PG);
+  - Kabuto can become a long-term ally;
+  - **Edo Tensei costs max health.**

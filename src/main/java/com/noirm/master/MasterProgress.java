@@ -19,6 +19,8 @@ public final class MasterProgress {
     private final Set<String> styles = new LinkedHashSet<>();
     /** The canon masters' apprenticeships, by master id ({@link ApprenticeRecord}). */
     private final java.util.Map<String, ApprenticeRecord> apprentices = new java.util.LinkedHashMap<>();
+    /** Lesson trials (wave "feel"), by {@code "<master>/<lesson>"}: started ones, in progress or passed. */
+    private final java.util.Map<String, LessonTrials.State> trials = new java.util.LinkedHashMap<>();
     /** Titles earned by graduating ("Disciple of ..."), as lang keys. */
     private final Set<String> titles = new LinkedHashSet<>();
 
@@ -34,6 +36,19 @@ public final class MasterProgress {
 
     public java.util.Map<String, ApprenticeRecord> apprentices() {
         return Collections.unmodifiableMap(apprentices);
+    }
+
+    /** The trial state for a lesson, or null if its trial hasn't been started. */
+    public LessonTrials.State trial(String master, String lesson) {
+        return trials.get(master + "/" + lesson);
+    }
+
+    public LessonTrials.State startTrial(String master, String lesson) {
+        return trials.computeIfAbsent(master + "/" + lesson, k -> new LessonTrials.State());
+    }
+
+    public java.util.Map<String, LessonTrials.State> trials() {
+        return Collections.unmodifiableMap(trials);
     }
 
     public Set<String> titles() {
@@ -78,6 +93,7 @@ public final class MasterProgress {
         lessons.clear();
         styles.clear();
         apprentices.clear();
+        trials.clear();
         titles.clear();
     }
 
@@ -90,6 +106,9 @@ public final class MasterProgress {
         apprentices.forEach((k, v) -> app.put(k, v.save()));
         tag.put("Apprentices", app);
         tag.put("Titles", list(titles));
+        CompoundTag tr = new CompoundTag();
+        trials.forEach((k, v) -> tr.put(k, v.save()));
+        tag.put("Trials", tr);
         return tag;
     }
 
@@ -103,6 +122,10 @@ public final class MasterProgress {
             apprentices.put(key, ApprenticeRecord.load(app.getCompound(key)));
         }
         read(tag.getList("Titles", Tag.TAG_STRING), titles);
+        CompoundTag tr = tag.getCompound("Trials");
+        for (String key : tr.getAllKeys()) {
+            trials.put(key, LessonTrials.State.load(tr.getCompound(key)));
+        }
     }
 
     private static ListTag list(Set<String> values) {

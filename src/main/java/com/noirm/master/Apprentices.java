@@ -304,7 +304,7 @@ public final class Apprentices {
         tryGraduate(player, data, id, def, rec);
     }
 
-    private static boolean takeErrand(Player player, Apprenticeship.Step step) {
+    static boolean takeErrand(Player player, Apprenticeship.Step step) {
         Item item = step.item().map(ForgeRegistries.ITEMS::getValue).orElse(null);
         if (item == null) {
             return true;
@@ -481,6 +481,7 @@ public final class Apprentices {
      * {@code kill_ninja}, {@code jutsu:noirm:raiton/chidori}); {@code amount} is seconds or a count.
      */
     public static void progress(Player player, String event, float amount) {
+        LessonTrials.progress(player, event, amount); // the lesson trials listen to the same events (wave "feel")
         ShinobiData data = ShinobiCapability.get(player).orElse(null);
         if (data == null || data.masters().apprentices().isEmpty() || player.level().isClientSide()) {
             return;
@@ -683,10 +684,15 @@ public final class Apprentices {
 
     /** A step in one line: "Drill: climb trees with chakra (12/60 s)". */
     public static Component describe(Apprenticeship.Step step, ApprenticeRecord rec) {
+        return describe(step, rec.progress);
+    }
+
+    /** As above, with the progress on a counted step given directly (lesson trials keep their own). */
+    public static Component describe(Apprenticeship.Step step, float progress) {
         String type = step.type();
         if (step.counted()) {
             Component what = eventName(step.event());
-            return Component.translatable("apprentice.noirm.step." + type, what, (int) Math.floor(rec.progress), (int) step.amount());
+            return Component.translatable("apprentice.noirm.step." + type, what, (int) Math.floor(progress), (int) step.amount());
         }
         if (Apprenticeship.Step.WAIT.equals(type)) {
             return Component.translatable("apprentice.noirm.step.wait", step.days());

@@ -2,6 +2,24 @@
 
 Newest first. One entry per working session or PR.
 
+## 2026-12-03 — NOIRM v0.12 (= v0.30.0): the feel fixes (branch `claude/wave-feel`; protocol 44, no packet changes)
+
+Brief and design: [`WAVE_FEEL.md`](WAVE_FEEL.md) ("As built").
+
+- **More health for everyone, scaling fast:** 30 + 3.5 per vitality point above 10 + a rank bonus. 15 hearts at the
+  start, ~45 as a chūnin, ~90 as a jōnin, 200+ fully trained. Ninjas use the same curve (+20), tailed beasts ×3.5,
+  and max health can now pass vanilla's 1024. Heals and the world's own damage (falls, fire, lava) keep their share of
+  the bar; blows don't, so fights between equals last 1.5× longer at the start and 3–6× longer from jōnin on.
+- **A NOIRM health bar** (top left, with numbers) replaces vanilla's hearts; `healthBar` in `noirm-client.toml`.
+- **Spars adapt to you:** a master fights at min(their own stats, yours × 1.1–1.25), and no blow in a spar takes more
+  than 12 % of your health. The real boss fight is unchanged.
+- **No rank, stat or mastery gates on masters:** every lesson is earned with a short trial (drills, field tasks,
+  spars, errands, waits). Asking for a lesson starts it; passing it teaches you. Anyone can spar with a master.
+- Health is saved with the player (logging in no longer drops you to 20). Vitality XP counts per point of the old bar.
+- Simulator: a "Health and fight length" table (old → new), longer fights cost play time, the Stone Hermit's trials.
+- Tests: `FeelGameTests` (4), `MasterGameTests.lessonsAreEarnedWithTrials` and `noLessonHasARankStatOrMasteryGate`;
+  old gate tests rewritten.
+
 ## 2026-12-03 — NOIRM v0.11 (= v0.29.0): the NOIRM world, part 1 (branch `claude/wave-worldgen-1`; protocol 44 after merging v0.9 and v0.10; no packet changes of its own)
 
 Brief and design: [`WAVE_WORLDGEN.md`](WAVE_WORLDGEN.md) ("WG-1 as built"). **New worlds only:** existing worlds keep

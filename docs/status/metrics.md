@@ -148,3 +148,10 @@ Quick runner: one system's tests in 2–3 min instead of about 4 min × 2 for th
   (407 failures, all the past-the-edge check with a neighbouring village reaching there); the test now sweeps 25 seeds.
 - Helped: dumping vanilla's built-in worldgen data from a game test (exact noise router and biome lists to build on),
   and decompiling only the dozen vanilla classes involved.
+
+### Feel wave (v0.12, 2026-12-03, `claude/wave-feel`)
+| Measure | Value |
+|---|---|
+| Tool calls | ~150 |
+| Test runs | 6 quick, 2 full fresh (694/701, then 701/701) |
+| Rework | world-damage scaling first caught every no-attacker source (broke DUR tests): narrowed to falls/fire/drowning/etc.; old tests hard-coded 40 ninja health |

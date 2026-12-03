@@ -21,20 +21,52 @@
     {
       "id": "insect_gathering",
       "jutsu": "noirm:aburame/insect_gathering",
-      "rank": "genin",
-      "ryo": 150
+      "ryo": 150,
+      "trial": [
+        {
+          "type": "drill",
+          "event": "leaf",
+          "amount": 60
+        },
+        {
+          "type": "spar"
+        }
+      ]
     },
     {
       "id": "scout_swarm",
       "jutsu": "noirm:aburame/scout_swarm",
-      "rank": "genin",
-      "ryo": 250
+      "ryo": 250,
+      "trial": [
+        {
+          "type": "drill",
+          "event": "jutsu:noirm:aburame/insect_gathering",
+          "amount": 10
+        },
+        {
+          "type": "spar"
+        }
+      ]
     },
     {
       "id": "poison_draw",
       "jutsu": "noirm:aburame/poison_draw",
-      "rank": "chunin",
-      "ryo": 400
+      "ryo": 400,
+      "trial": [
+        {
+          "type": "drill",
+          "event": "jutsu:noirm:aburame/insect_gathering",
+          "amount": 20
+        },
+        {
+          "type": "field",
+          "event": "kill_ninja",
+          "amount": 3
+        },
+        {
+          "type": "spar"
+        }
+      ]
     }
   ]
 }

@@ -141,17 +141,13 @@ public final class SageGameTests {
         }
         helper.assertTrue(data.masters().passed(Sage.HERMIT.toString()), "still as the mountain: passed");
         helper.assertTrue(SageTrial.trial(hermit) == null, "the test is over");
-        // Lessons: the first needs only the test; the next needs CTL 15 and practice.
+        // Lessons (trials passed here): in order, no stat needed.
+        com.noirm.master.LessonTrials.passAll(player, Sage.HERMIT);
+        helper.assertFalse(MasterSystem.learn(player, Sage.HERMIT, Sage.LESSON_BALANCE), "Stone Balance comes after Open to Nature");
         helper.assertTrue(MasterSystem.learn(player, Sage.HERMIT, Sage.LESSON_OPEN), "Open to Nature");
         helper.assertTrue(data.jutsu().knows(Sage.NATURE_GATHERING), "teaches Nature Gathering");
-        helper.assertFalse(MasterSystem.learn(player, Sage.HERMIT, Sage.LESSON_BALANCE), "Stone Balance needs CTL 15");
-        data.setControl(15);
-        data.jutsu().addXp(Sage.NATURE_GATHERING, 10);
         helper.assertTrue(MasterSystem.learn(player, Sage.HERMIT, Sage.LESSON_BALANCE), "then Stone Balance");
-        helper.assertFalse(MasterSystem.learn(player, Sage.HERMIT, Sage.LESSON_SAGE), "Sage Mode needs CTL 20 and taijutsu 15");
-        data.setControl(20);
-        data.setTaijutsu(15);
-        helper.assertTrue(MasterSystem.learn(player, Sage.HERMIT, Sage.LESSON_SAGE), "then Sage Mode");
+        helper.assertTrue(MasterSystem.learn(player, Sage.HERMIT, Sage.LESSON_SAGE), "then Sage Mode, at CTL 10 and taijutsu 10");
         hermit.discard();
         clearAround(helper);
     }

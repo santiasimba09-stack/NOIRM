@@ -316,6 +316,7 @@ public final class StyleWaveGameTests {
         data.setTaijutsu(23f);
         helper.assertFalse(MasterSystem.learn(player, MasterData.MIGHT_GUY, "iron_body_style"), "not before his test");
         MasterSystem.passTest(player, MasterData.MIGHT_GUY);
+        com.noirm.master.LessonTrials.passAll(player, MasterData.MIGHT_GUY); // skip the trials here (LessonTrialGameTests plays them)
         helper.assertTrue(MasterSystem.learn(player, MasterData.MIGHT_GUY, "iron_body_style"), "the Iron Body lesson");
         helper.assertTrue(StyleSystem.knows(data, Noirm.id("iron_body")), "Iron Body learned");
         helper.assertTrue(MasterSystem.learn(player, MasterData.MIGHT_GUY, "leaf_hurricane_style"), "then the Leaf Hurricane");

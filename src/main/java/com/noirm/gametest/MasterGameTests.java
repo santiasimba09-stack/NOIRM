@@ -17,6 +17,7 @@ import com.noirm.master.MasterSystem;
 import com.noirm.player.ShinobiCapability;
 import com.noirm.player.ShinobiData;
 import com.noirm.registry.NoirmEntities;
+import java.util.List;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.chat.contents.TranslatableContents;
@@ -76,9 +77,18 @@ public final class MasterGameTests {
         helper.assertTrue(MasterSystem.startSpar(player, guy), "the spar starts");
         helper.assertTrue(guy.isSparring() && guy.sparPartner() == player, "Guy is sparring the player");
         helper.assertTrue(guy.getMaxHealth() < 80f, "he holds back: " + guy.getMaxHealth() + " health in a spar");
+        // A huge blow takes at most SPAR_HIT_CAP of the student's health (no one-shots); blows keep coming until they fall.
+        float before = player.getHealth();
         player.invulnerableTime = 0;
         player.hurt(guy.damageSources().mobAttack(guy), 1000f);
-        helper.assertTrue(player.isAlive() && player.getHealth() >= 1f, "the student survives a huge blow, health " + player.getHealth());
+        helper.assertTrue(before - player.getHealth() <= player.getMaxHealth() * MasterSystem.SPAR_HIT_CAP + 0.01f,
+                "one blow takes at most 12%: " + before + " -> " + player.getHealth());
+        helper.assertTrue(guy.isSparring(), "one blow doesn't end it");
+        for (int i = 0; i < 20 && guy.isSparring(); i++) {
+            player.invulnerableTime = 0;
+            player.hurt(guy.damageSources().mobAttack(guy), 1000f);
+        }
+        helper.assertTrue(player.isAlive() && player.getHealth() >= 1f, "the student survives the beating, health " + player.getHealth());
         helper.assertFalse(guy.isSparring(), "and the spar ends");
         helper.assertFalse(data.masters().passed(GUY), "without a pass");
         player.invulnerableTime = 0;
@@ -112,28 +122,62 @@ public final class MasterGameTests {
     }
 
     @GameTest(template = "empty", batch = "noirm_master_lessons")
-    public static void lessonsNeedTheirRequirements(GameTestHelper helper) {
+    public static void lessonsAreEarnedWithTrials(GameTestHelper helper) {
         Player player = helper.makeMockPlayer();
         ShinobiData data = ShinobiCapability.get(player).orElseThrow(IllegalStateException::new);
         var guy = MasterData.MIGHT_GUY;
+        var def = MasterData.get(guy);
         helper.assertFalse(MasterSystem.learn(player, guy, "gate_of_opening"), "not before the test");
         MasterSystem.passTest(player, guy);
-        helper.assertFalse(MasterSystem.learn(player, guy, "gate_of_opening"), "not at taijutsu 10 (needs 15)");
-        data.setTaijutsu(15);
-        helper.assertTrue(MasterSystem.learn(player, guy, "gate_of_opening"), "the Gate of Opening at taijutsu 15");
-        helper.assertTrue(data.jutsu().knows(GATE_1), "the jutsu is learned");
+        // Asking starts the trial (sprint 120 s, defeat 5, pass a spar): no taijutsu, rank or mastery needed.
+        helper.assertFalse(MasterSystem.learn(player, guy, "gate_of_opening"), "asking starts the trial instead");
+        var why = MasterSystem.lessonBlocker(data, guy, def, def.lesson("gate_of_opening").orElseThrow());
+        helper.assertTrue(why != null && why.getContents() instanceof TranslatableContents t && t.getKey().equals("screen.noirm.master.why.trial"),
+                "and the screen shows the trial: " + why);
+        com.noirm.master.LessonTrials.progress(player, "sprint", 120f);
+        for (int i = 0; i < 5; i++) {
+            com.noirm.master.LessonTrials.progress(player, "kill", 1f);
+        }
+        helper.assertFalse(data.jutsu().knows(GATE_1), "not until the last step");
+        com.noirm.master.LessonTrials.onSparEnded(player, guy, false);
+        helper.assertFalse(data.jutsu().knows(GATE_1), "a lost spar doesn't count");
+        com.noirm.master.LessonTrials.onSparEnded(player, guy, true);
+        helper.assertTrue(data.jutsu().knows(GATE_1), "trial passed: the Gate of Opening, at taijutsu " + data.getTaijutsu());
         helper.assertFalse(MasterSystem.learn(player, guy, "gate_of_opening"), "a lesson is learned once");
-        data.setTaijutsu(20);
-        helper.assertFalse(MasterSystem.learn(player, guy, "front_lotus"), "the Lotus needs practice with the gate first");
-        var def = MasterData.get(guy);
-        var why = MasterSystem.lessonBlocker(data, guy, def, def.lesson("front_lotus").orElseThrow());
-        helper.assertTrue(why != null && why.getContents() instanceof TranslatableContents t && t.getKey().equals("screen.noirm.master.why.practice"),
-                "and says so: " + why);
-        data.jutsu().addXp(GATE_1, 10); // ★1
-        helper.assertTrue(MasterSystem.learn(player, guy, "front_lotus"), "practised: the Front Lotus");
-        helper.assertTrue(data.jutsu().knows(LOTUS), "known");
-        helper.assertFalse(MasterSystem.learn(player, guy, "morning_peacock"), "the Peacock needs the Gate of Limit lesson first");
-        helper.assertFalse(MasterSystem.learn(player, guy, "gate_of_limit"), "the Gate of Limit needs taijutsu 30");
+        // The chain still runs in order.
+        helper.assertTrue(MasterSystem.lessonBlocker(data, guy, def, def.lesson("morning_peacock").orElseThrow()) != null,
+                "the Peacock needs the Gate of Limit lesson first");
+        MasterSystem.learn(player, guy, "front_lotus");
+        for (int i = 0; i < 10; i++) {
+            com.noirm.master.LessonTrials.progress(player, "jutsu:" + GATE_1, 1f);
+        }
+        com.noirm.master.LessonTrials.onSparEnded(player, guy, true);
+        helper.assertTrue(data.jutsu().knows(LOTUS), "the Front Lotus after its own trial");
+        helper.succeed();
+    }
+
+    /** No lesson of any master asks for a rank, a stat or a mastery level (owner, wave "feel"). */
+    @GameTest(template = "empty", batch = "noirm_master_lessons")
+    public static void noLessonHasARankStatOrMasteryGate(GameTestHelper helper) {
+        var resources = helper.getLevel().getServer().getResourceManager()
+                .listResources("masters", path -> path.getPath().endsWith(".json"));
+        helper.assertTrue(resources.size() >= 6, "the masters' files: " + resources.size());
+        for (var entry : resources.entrySet()) {
+            try (var reader = entry.getValue().openAsReader()) {
+                var json = com.google.gson.JsonParser.parseReader(reader).getAsJsonObject();
+                helper.assertFalse(json.has("test") && json.getAsJsonObject("test").has("min_taijutsu"), entry.getKey() + ": no taijutsu to spar");
+                for (var element : json.has("lessons") ? json.getAsJsonArray("lessons") : new com.google.gson.JsonArray()) {
+                    var lesson = element.getAsJsonObject();
+                    for (String gate : List.of("taijutsu", "speed", "control", "rank", "mastery")) {
+                        helper.assertFalse(lesson.has(gate), entry.getKey() + " / " + lesson.get("id") + " has a " + gate + " gate");
+                    }
+                    helper.assertTrue(lesson.has("trial") || lesson.has("arc") || lesson.has("service"),
+                            entry.getKey() + " / " + lesson.get("id") + " is earned with a trial or an arc");
+                }
+            } catch (java.io.IOException e) {
+                helper.fail("can't read " + entry.getKey());
+            }
+        }
         helper.succeed();
     }
 

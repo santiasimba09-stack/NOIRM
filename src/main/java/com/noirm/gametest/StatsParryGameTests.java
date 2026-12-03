@@ -33,7 +33,7 @@ import net.minecraftforge.gametest.PrefixGameTestTemplate;
 @GameTestHolder(Noirm.MOD_ID)
 @PrefixGameTestTemplate(false)
 public final class StatsParryGameTests {
-    private static final float NINJA_HEALTH = 40f;
+    private static final float NINJA_HEALTH = com.noirm.health.HealthCurve.npc(10f, 10f); // a ninja with stats 10 (the health curve)
     private static final ResourceLocation FIREBALL = Noirm.id("katon/great_fireball");
 
     private StatsParryGameTests() {}

@@ -163,10 +163,12 @@ public final class TrainingGameTests {
     @GameTest(template = "empty")
     public static void vitalityRaisesMaxHealth(GameTestHelper helper) {
         Player player = helper.makeMockPlayer();
-        TrainingSystem.applyVitality(player, 30f);
-        assertNear(helper, 30f, player.getMaxHealth(), "vitality 30 = 20 + 10 health");
-        TrainingSystem.applyVitality(player, 10f);
-        assertNear(helper, 20f, player.getMaxHealth(), "vitality 10 = normal health");
+        TrainingSystem.applyVitality(player, 30f, 0);
+        assertNear(helper, 100f, player.getMaxHealth(), "vitality 30 = 30 + 20 x 3.5 health (the NOIRM curve)");
+        TrainingSystem.applyVitality(player, 10f, 0);
+        assertNear(helper, 30f, player.getMaxHealth(), "vitality 10 = 30 health (15 hearts)");
+        TrainingSystem.applyVitality(player, 10f, 2);
+        assertNear(helper, 55f, player.getMaxHealth(), "a chunin gets the rank bonus too");
         helper.succeed();
     }
 
@@ -202,11 +204,11 @@ public final class TrainingGameTests {
         Player player = helper.makeMockPlayer();
         net.minecraft.world.entity.monster.Zombie zombie = helper.spawnWithNoFreeWill(EntityType.ZOMBIE, 1.5f, 1f, 1.5f);
         TrainingSystem.onDamageTaken(player, player.damageSources().mobAttack(zombie), 5f);
-        assertNear(helper, 5f * TrainingSystem.VITALITY_XP_PER_DAMAGE * TrainingSystem.REAL_FIGHT_BONUS,
+        assertNear(helper, 5f * TrainingSystem.VITALITY_XP_PER_DAMAGE * TrainingSystem.REAL_FIGHT_BONUS / com.noirm.health.HealthCurve.ratio(player),
                 data(player).training().xp(Stat.VITALITY), "a zombie's hit (an equal) trains vitality");
         data(player).training().setXp(Stat.VITALITY, 0f);
         TrainingSystem.onDamageTaken(player, player.damageSources().fall(), 4f);
-        assertNear(helper, 4f * TrainingSystem.VITALITY_XP_PER_DAMAGE, data(player).training().xp(Stat.VITALITY), "a fall is a drill");
+        assertNear(helper, 4f * TrainingSystem.VITALITY_XP_PER_DAMAGE / com.noirm.health.HealthCurve.ratio(player), data(player).training().xp(Stat.VITALITY), "a fall is a drill");
         zombie.discard();
         helper.succeed();
     }

@@ -72,9 +72,6 @@ public final class MasterSystem {
                 || com.noirm.aburame.ShibiTrial.trial(master) != null) {
             return Component.translatable("screen.noirm.master.why.busy");
         }
-        if (data.getTaijutsu() < def.test().minTaijutsu()) {
-            return Component.translatable("screen.noirm.master.why.taijutsu", fmt(data.getTaijutsu()), fmt(def.test().minTaijutsu()));
-        }
         if (player.getHealth() < player.getMaxHealth() * SPAR_MIN_HEALTH) {
             return Component.translatable("screen.noirm.master.why.rest");
         }
@@ -84,22 +81,30 @@ public final class MasterSystem {
         return Apprentices.testBlocker(player, data, master.masterId(), def);
     }
 
-    /** How strongly they fight in a spar: the test's level, and for a canon master a little more with each arc you finished. */
-    public static float sparLevel(Player student, ResourceLocation id, MasterDefinition def) {
-        float level = def.test().level();
+    /**
+     * How far above the student a master fights in a spar (wave "feel"): their stats are
+     * {@code min(their own, the student's x this edge)}. A little over you, so a spar is a real test you can pass, and
+     * for a canon master a little more with each arc you finished.
+     */
+    public static float sparEdge(Player student, ResourceLocation id, MasterDefinition def) {
+        float edge = SPAR_EDGE;
         if (Apprentices.isCanon(def) && student != null && id != null) {
             ShinobiData data = ShinobiCapability.get(student).orElse(null);
             ApprenticeRecord rec = data == null ? null : data.masters().apprenticeIfAny(id.toString());
             if (rec != null) {
-                level += SPAR_LEVEL_PER_ARC * rec.arcsDone.size();
+                edge += SPAR_EDGE_PER_ARC * rec.arcsDone.size();
             }
         }
-        return Math.min(SPAR_MAX_LEVEL, level);
+        return Math.min(SPAR_MAX_EDGE, edge);
     }
 
-    /** A canon master's spar gets this much harder per finished arc, up to {@link #SPAR_MAX_LEVEL} of their strength. */
-    public static final float SPAR_LEVEL_PER_ARC = 0.08f;
-    public static final float SPAR_MAX_LEVEL = 0.9f;
+    /** A master spars at most this much above the student's stats (they never exceed their own). */
+    public static final float SPAR_EDGE = 1.1f;
+    /** A canon master's spar edge grows this much per finished arc, up to {@link #SPAR_MAX_EDGE}. */
+    public static final float SPAR_EDGE_PER_ARC = 0.015f;
+    public static final float SPAR_MAX_EDGE = 1.25f;
+    /** In a spar, one hit from the master takes at most this share of the student's max health: never a one-shot. */
+    public static final float SPAR_HIT_CAP = 0.12f;
 
     /** Starts the test. Returns whether it started (if not, the player is told why). */
     public static boolean startSpar(Player player, MasterNinja master) {
@@ -141,6 +146,7 @@ public final class MasterSystem {
         }
         if (wasPupil) {
             Apprentices.onSparEnded(student, master, passed, bell); // the entry test itself isn't a lesson step
+            LessonTrials.onSparEnded(student, master.masterId(), passed); // ...nor a trial's spar step
         }
     }
 
@@ -181,6 +187,8 @@ public final class MasterSystem {
                 return;
             }
             master.countTaken();
+            // A spar holds back: one blow takes at most SPAR_HIT_CAP of your health (wave "feel"; no one-shots).
+            event.setAmount(Math.min(event.getAmount(), player.getMaxHealth() * SPAR_HIT_CAP));
             float floor = floor(player, master.definition());
             if (player.getHealth() - event.getAmount() <= floor) {
                 event.setAmount(Math.max(0f, player.getHealth() - floor));
@@ -235,10 +243,6 @@ public final class MasterSystem {
                 return Component.translatable("screen.noirm.master.why.after", name);
             }
         }
-        com.noirm.mission.PlayerRank rank = lesson.neededRank();
-        if (rank != null && !data.career().rank().atLeast(rank)) {
-            return Component.translatable("screen.noirm.master.why.rank", rank.title(), data.career().rank().title());
-        }
         if (lesson.teachesJutsu()) {
             var nature = JutsuData.get(lesson.jutsu()).nature();
             if (nature.isPresent() && data.identity().affinity(nature.get()) <= 0f) {
@@ -246,24 +250,13 @@ public final class MasterSystem {
                         Component.translatable(nature.get().translationKey()));
             }
         }
-        if (data.getTaijutsu() < lesson.taijutsu()) {
-            return Component.translatable("screen.noirm.master.why.taijutsu", fmt(data.getTaijutsu()), fmt(lesson.taijutsu()));
-        }
-        if (data.getSpeed() < lesson.speed()) {
-            return Component.translatable("screen.noirm.master.why.speed", fmt(data.getSpeed()), fmt(lesson.speed()));
-        }
-        if (data.getControl() < lesson.control()) {
-            return Component.translatable("screen.noirm.master.why.control", fmt(data.getControl()), fmt(lesson.control()));
-        }
-        for (var practice : lesson.mastery().entrySet()) {
-            if (data.jutsu().masteryLevel(practice.getKey()) < practice.getValue()) {
-                return Component.translatable("screen.noirm.master.why.practice", Component.translatable(jutsuKey(practice.getKey())),
-                        practice.getValue());
-            }
-        }
         Component perk = MasterPerks.blocker(data, lesson);
         if (perk != null) {
             return perk;
+        }
+        Component trial = LessonTrials.blocker(data, masterId, lesson); // a trial under way (not started = ask to start it)
+        if (trial != null) {
+            return trial;
         }
         if (lesson.ryo() > 0 && data.career().ryo() < lesson.ryo()) {
             return Component.translatable("screen.noirm.master.why.ryo", com.noirm.economy.Ryo.format(lesson.ryo()),
@@ -296,6 +289,10 @@ public final class MasterSystem {
         Component blocker = lessonBlocker(player, data, masterId, def, lesson);
         if (blocker != null) {
             player.displayClientMessage(blocker.copy().withStyle(ChatFormatting.RED), true);
+            return false;
+        }
+        if (lesson.hasTrial() && !LessonTrials.passed(data, masterId, lesson)) {
+            LessonTrials.start(player, data, masterId, def, lesson); // asking for the lesson starts its trial
             return false;
         }
         if (lesson.isService()) {

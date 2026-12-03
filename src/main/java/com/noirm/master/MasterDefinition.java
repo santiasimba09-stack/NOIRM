@@ -72,21 +72,18 @@ public record MasterDefinition(String name, String greeting, Optional<ResourceLo
 
     /**
      * The spar. You pass by landing {@code hits} clean (unguarded) hits, or breaking their posture
-     * {@code posture_breaks} times, within {@code seconds}. They fight at {@code level} of their
-     * strength (but never weaker than you), and nobody dies: whoever drops to {@code end_health} of
-     * their max health ends the spar (if it's the master, you pass).
-     *
-     * @param minTaijutsu taijutsu you need before they'll spar with you at all
+     * {@code posture_breaks} times, within {@code seconds}. They fight a little above your own stats, never above
+     * theirs ({@code MasterSystem.sparEdge}), no blow takes more than {@code MasterSystem.SPAR_HIT_CAP} of your
+     * health, and nobody dies: whoever drops to {@code end_health} of their max health ends the spar (if it's the
+     * master, you pass). Anyone may spar: no stat or rank needed (wave "feel").
      */
-    public record Test(int hits, int postureBreaks, int seconds, float level, float endHealth, float minTaijutsu) {
-        public static final Test DEFAULT = new Test(6, 1, 90, 0.3f, 0.2f, 0f);
+    public record Test(int hits, int postureBreaks, int seconds, float endHealth) {
+        public static final Test DEFAULT = new Test(6, 1, 90, 0.2f);
         public static final Codec<Test> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.intRange(0, 1000).optionalFieldOf("hits", 6).forGetter(Test::hits),
                 Codec.intRange(0, 100).optionalFieldOf("posture_breaks", 1).forGetter(Test::postureBreaks),
                 Codec.intRange(5, 3600).optionalFieldOf("seconds", 90).forGetter(Test::seconds),
-                Codec.floatRange(0.05f, 1f).optionalFieldOf("level", 0.3f).forGetter(Test::level),
-                Codec.floatRange(0.05f, 0.9f).optionalFieldOf("end_health", 0.2f).forGetter(Test::endHealth),
-                Codec.floatRange(0, 10000).optionalFieldOf("min_taijutsu", 0f).forGetter(Test::minTaijutsu)
+                Codec.floatRange(0.05f, 0.9f).optionalFieldOf("end_health", 0.2f).forGetter(Test::endHealth)
         ).apply(i, Test::new));
     }
 
@@ -96,40 +93,41 @@ public record MasterDefinition(String name, String greeting, Optional<ResourceLo
      * {@code nature_insight}, {@code poison_lore}), or is a <b>service</b> the master performs each time you
      * ask and pay ({@code eye_transplant}).
      *
+     * <p>No lesson asks for a rank, a stat or a mastery level (owner, wave "feel"): a lesson is earned by passing its
+     * <b>trial</b>, a short chain of steps of the same kinds as the apprenticeship arcs (story, drill, field, spar,
+     * errand, wait; see {@link Apprenticeship.Step} and {@link LessonTrials}). Asking for the lesson starts its trial;
+     * passing it teaches the lesson.
+     *
      * @param jutsu     the jutsu it teaches (null for a perk or a service)
-     * @param taijutsu  taijutsu stat needed
-     * @param speed     speed stat needed
      * @param test      whether you must have passed this master's spar
      * @param after     lessons (ids, this master's) you must have learned first
-     * @param mastery   practice: jutsu you must have used enough to reach a mastery level (★)
-     * @param control   chakra control (CTL) needed
      * @param perk      the perk it grants, or ""
      * @param service   the service the master performs, or "" (a service is never "learned": ask again any time)
-     * @param rank      the player rank needed ({@code genin}, {@code chunin}, {@code jonin}…), or "" for none
      * @param ryo       the price in ryo (paid when you learn it, or each time for a service)
      * @param style     the fighting style it teaches (null for none; see {@code combat.StyleSystem})
      * @param arc       an apprenticeship arc (this master's) you must finish first, or "" ({@link Apprenticeship.Arc})
+     * @param trial     the trial's steps (empty: none, the lesson is taught once the rest allows)
      */
-    public record Lesson(String id, ResourceLocation jutsu, float taijutsu, float speed, boolean test, List<String> after,
-                         Map<ResourceLocation, Integer> mastery, float control, String perk, String service, String rank, int ryo,
-                         ResourceLocation style, String arc) {
+    public record Lesson(String id, ResourceLocation jutsu, boolean test, List<String> after, String perk, String service, int ryo,
+                         ResourceLocation style, String arc, List<Apprenticeship.Step> trial) {
         public static final Codec<Lesson> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.STRING.fieldOf("id").forGetter(Lesson::id),
                 ResourceLocation.CODEC.optionalFieldOf("jutsu").forGetter(l -> Optional.ofNullable(l.jutsu())),
-                Codec.floatRange(0, 10000).optionalFieldOf("taijutsu", 0f).forGetter(Lesson::taijutsu),
-                Codec.floatRange(0, 10000).optionalFieldOf("speed", 0f).forGetter(Lesson::speed),
                 Codec.BOOL.optionalFieldOf("test", true).forGetter(Lesson::test),
                 Codec.STRING.listOf().optionalFieldOf("after", List.of()).forGetter(Lesson::after),
-                Codec.unboundedMap(ResourceLocation.CODEC, Codec.intRange(1, 5)).optionalFieldOf("mastery", Map.of()).forGetter(Lesson::mastery),
-                Codec.floatRange(0, 10000).optionalFieldOf("control", 0f).forGetter(Lesson::control),
                 Codec.STRING.optionalFieldOf("perk", "").forGetter(Lesson::perk),
                 Codec.STRING.optionalFieldOf("service", "").forGetter(Lesson::service),
-                Codec.STRING.optionalFieldOf("rank", "").forGetter(Lesson::rank),
                 Codec.intRange(0, 1_000_000).optionalFieldOf("ryo", 0).forGetter(Lesson::ryo),
                 ResourceLocation.CODEC.optionalFieldOf("style").forGetter(l -> Optional.ofNullable(l.style())),
-                Codec.STRING.optionalFieldOf("arc", "").forGetter(Lesson::arc)
-        ).apply(i, (id, jutsu, taijutsu, speed, test, after, mastery, control, perk, service, rank, ryo, style, arc) ->
-                new Lesson(id, jutsu.orElse(null), taijutsu, speed, test, after, mastery, control, perk, service, rank, ryo, style.orElse(null), arc)));
+                Codec.STRING.optionalFieldOf("arc", "").forGetter(Lesson::arc),
+                Apprenticeship.Step.CODEC.listOf().optionalFieldOf("trial", List.of()).forGetter(Lesson::trial)
+        ).apply(i, (id, jutsu, test, after, perk, service, ryo, style, arc, trial) ->
+                new Lesson(id, jutsu.orElse(null), test, after, perk, service, ryo, style.orElse(null), arc, trial)));
+
+        /** Whether learning this lesson takes a trial first (services never do: they're asked for each time). */
+        public boolean hasTrial() {
+            return !trial.isEmpty() && service.isEmpty();
+        }
 
         /** Whether this lesson teaches a fighting style. */
         public boolean teachesStyle() {
@@ -143,11 +141,6 @@ public record MasterDefinition(String name, String greeting, Optional<ResourceLo
 
         public boolean isService() {
             return !service.isEmpty();
-        }
-
-        /** The rank it needs (null for none, or an unknown name). */
-        public com.noirm.mission.PlayerRank neededRank() {
-            return rank.isEmpty() ? null : com.noirm.mission.PlayerRank.byKey(rank);
         }
 
         /** The lang key of what it teaches: the jutsu's name, or {@code perk.noirm.<perk>} / {@code service.noirm.<service>}. */

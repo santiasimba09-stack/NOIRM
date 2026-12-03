@@ -16,7 +16,6 @@
     "hits": 4,
     "posture_breaks": 0,
     "seconds": 120,
-    "level": 0.3,
     "end_health": 0.25
   },
   "grants_style": false,
@@ -36,76 +35,186 @@
     {
       "id": "swift_seals",
       "perk": "swift_seals",
-      "rank": "genin",
       "ryo": 150,
-      "control": 12
+      "trial": [
+        {
+          "type": "drill",
+          "event": "jutsu",
+          "amount": 15
+        },
+        {
+          "type": "spar"
+        }
+      ]
     },
     {
       "id": "nature_insight",
       "perk": "nature_insight",
-      "rank": "genin",
-      "ryo": 250
+      "ryo": 250,
+      "trial": [
+        {
+          "type": "drill",
+          "event": "leaf",
+          "amount": 120
+        },
+        {
+          "type": "wait",
+          "days": 1
+        }
+      ]
     },
     {
       "id": "ember_net",
       "jutsu": "noirm:katon/ember_net",
-      "rank": "chunin",
       "ryo": 400,
       "after": [
         "swift_seals"
+      ],
+      "trial": [
+        {
+          "type": "drill",
+          "event": "jutsu",
+          "amount": 25
+        },
+        {
+          "type": "field",
+          "event": "kill_ninja",
+          "amount": 3
+        },
+        {
+          "type": "spar"
+        }
       ]
     },
     {
       "id": "tide_lance",
       "jutsu": "noirm:suiton/tide_lance",
-      "rank": "chunin",
       "ryo": 400,
       "after": [
         "swift_seals"
+      ],
+      "trial": [
+        {
+          "type": "drill",
+          "event": "jutsu",
+          "amount": 25
+        },
+        {
+          "type": "field",
+          "event": "kill_ninja",
+          "amount": 3
+        },
+        {
+          "type": "spar"
+        }
       ]
     },
     {
       "id": "gale_blades",
       "jutsu": "noirm:futon/gale_blades",
-      "rank": "chunin",
       "ryo": 400,
       "after": [
         "swift_seals"
+      ],
+      "trial": [
+        {
+          "type": "drill",
+          "event": "jutsu",
+          "amount": 25
+        },
+        {
+          "type": "field",
+          "event": "kill_ninja",
+          "amount": 3
+        },
+        {
+          "type": "spar"
+        }
       ]
     },
     {
       "id": "thunder_snare",
       "jutsu": "noirm:raiton/thunder_snare",
-      "rank": "chunin",
       "ryo": 400,
       "after": [
         "swift_seals"
+      ],
+      "trial": [
+        {
+          "type": "drill",
+          "event": "jutsu",
+          "amount": 25
+        },
+        {
+          "type": "field",
+          "event": "kill_ninja",
+          "amount": 3
+        },
+        {
+          "type": "spar"
+        }
       ]
     },
     {
       "id": "stone_fist",
       "jutsu": "noirm:doton/stone_fist",
-      "rank": "chunin",
       "ryo": 400,
       "after": [
         "swift_seals"
+      ],
+      "trial": [
+        {
+          "type": "drill",
+          "event": "jutsu",
+          "amount": 25
+        },
+        {
+          "type": "field",
+          "event": "kill_ninja",
+          "amount": 3
+        },
+        {
+          "type": "spar"
+        }
       ]
     },
     {
       "id": "chakra_efficiency",
       "perk": "chakra_efficiency",
-      "rank": "jonin",
       "ryo": 900,
-      "control": 20,
       "after": [
         "swift_seals"
+      ],
+      "trial": [
+        {
+          "type": "drill",
+          "event": "water_walk",
+          "amount": 180
+        },
+        {
+          "type": "drill",
+          "event": "jutsu",
+          "amount": 50
+        },
+        {
+          "type": "spar"
+        }
       ]
     },
     {
       "id": "shadow_style",
       "style": "noirm:shadow",
-      "rank": "genin",
-      "ryo": 300
+      "ryo": 300,
+      "trial": [
+        {
+          "type": "field",
+          "event": "kill",
+          "amount": 6
+        },
+        {
+          "type": "spar"
+        }
+      ]
     }
   ]
 }
