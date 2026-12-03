@@ -43,7 +43,7 @@ Session ids don't need tracking: start new ones from the `orchestrate` skill's t
 | process fixes (tooling) | unchanged (0.29.0) | unchanged (44) | on main (#17) |
 | feel fixes (`WAVE_FEEL.md`) | 0.30.0 | 44 (no packets) | merged (#19) |
 | biome beauty (`WAVE_BIOMES.md`) | 0.31.0 | 44 (no packets) | merged via #21 |
-| Sannin part 2: Jiraiya + toad partner + summon system | 0.34.0 | 47 | merged (#23) |
+| Sannin part 2: Jiraiya + toad partner + summon system | 0.34.0 | 47 | merged (#23); jar delivered (with DNA) |
 | Clan DNA + Hashirama cells (`WAVE_DNA.md`) | 0.33.0 | 46 | merged (#24) |
 | Orochimaru (+ Kabuto, labs, Curse Mark, Edo Tensei; uses the summon system + DNA) | 0.35.0 | 48 | running; deliver the jar with everything when it lands |
 | next | 0.36.0 | 49 | unreserved |
