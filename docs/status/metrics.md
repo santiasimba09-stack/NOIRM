@@ -155,3 +155,12 @@ Quick runner: one system's tests in 2–3 min instead of about 4 min × 2 for th
 | Tool calls | ~150 |
 | Test runs | 6 quick, 2 full fresh (694/701, then 701/701) |
 | Rework | world-damage scaling first caught every no-attacker source (broke DUR tests): narrowed to falls/fire/drowning/etc.; old tests hard-coded 40 ninja health |
+
+### DNA wave (v0.15, 2026-12-03, `claude/wave-dna`)
+| Measure | Value |
+|---|---|
+| Tool calls | ~110 (the session restarted once: "try again") |
+| Test runs | 3 quick DNA runs (21/23, then 23/23), 1 quick cross-check (35/35), 1 full fresh (716/717: the known Amaterasu flake, passed alone) |
+| Client smoke | once: the gene lab, items and the wood-grain layer load and render, no errors |
+| Rework | two tests expected more from medical skill 50 than the design gives (fixed the tests, not the numbers); added `/noirm dna cells take` to reach the skin layer in the smoke test |
+| Helped | the sage path (petrification packet, layer and generator) was the template for the takeover and wood grain |
