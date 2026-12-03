@@ -1,0 +1,5 @@
+{
+  "cast": "tap", "behavior": "ninken_pack", "rank": "B",
+  "chakra_cost": 25, "cooldown": 900,
+  "params": { "count": 4, "duration": 600, "range": 24 }
+}

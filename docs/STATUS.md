@@ -1,6 +1,6 @@
 # Project status
 
-_Last updated: 2026-12-03 · branch `claude/wave-worldgen-1` · protocol 43 · a short dashboard: history lives in
+_Last updated: 2026-12-03 · branch `claude/wave-worldgen-1` · protocol 44 · a short dashboard: history lives in
 [`status/history.md`](status/history.md) and [`CHANGELOG.md`](CHANGELOG.md)._
 
 **Progress map:** https://claude.ai/artifact/2vipQQ4goqPot6eTa3xMQp (page source `docs/progress-map/index.html`; its data
@@ -16,22 +16,25 @@ Inuzuka hound) on top of NOIRM APX 0.1 (= v0.18.0, the baseline). Details: [`CHA
 
 ## In progress
 
-- **NOIRM v0.10 (= v0.28.0), the NOIRM world part 1** (2026-12-03, branch `claude/wave-worldgen-1`, draft PR): a NOIRM
+- **NOIRM v0.11 (= v0.29.0), the NOIRM world part 1** (2026-12-03, branch `claude/wave-worldgen-1`, draft PR): a NOIRM
   world type (the Create World default): procedural lands (Fire, Wind, Water, Lightning, Earth, neutral), natural
   borders, nine new biomes, planned settlements (a hidden village per land, towns, outposts, checkpoints) linked by
   roads with travellers, and Mount Myōboku (giant leaf plants, sandstone horns, lakes, waterfalls, rare toads, the
   elders' seat hook). Brief: [`WAVE_WORLDGEN.md`](WAVE_WORLDGEN.md). Waiting for the owner's playtest; WG-2 next
   (Forest of Death, Uzushio, Ryūchi, Shikkotsu, Tanzaku, ruins).
-- **NOIRM v0.9 (= v0.27.0), the combat evasion wave** (2026-12-02, branch `claude/wave-combat-evasion`, draft PR, on
+- **NOIRM v0.10 (= v0.28.0), the canon masters part 1** (2026-12-02, branch `claude/wave-masters-1`, draft PR, on top
+  of v0.9): the apprenticeship framework (bond tiers, gifts, lesson arcs of typed steps, clones speed up drills, the
+  master's eye and homework, graduation, roaming with rumours, rivalry list, aid in fights, the real boss fight with a
+  grudge) and **Kakashi** in full (memorial stone at dawn, the bell test, 12 arcs, Raikiri, Lightning Clone, the ninken
+  pack, Copy Mastery, Team Tactics, his outfit and the white chakra sabre). Brief: [`WAVE_MASTERS.md`](WAVE_MASTERS.md).
+  Waiting for the owner's playtest. Next: part 2, Jiraiya and Tsunade plus a basic summon system.
+- **NOIRM v0.9 (= v0.27.0), the combat evasion wave** (2026-12-02, branch `claude/wave-combat-evasion`, merged on main, on
   top of v0.8): 14 data-driven evasions picked by context (roll, slip, backflip, circle step, wall kick, air step,
   forward step, four style evasions, Substitution / Body Flicker / Rotation as evasions), struggles when strong attacks
   meet, tells before strong enemies' big blows, and ninjas that read your repeated patterns. Brief:
   [`WAVE_COMBAT_EVASION.md`](WAVE_COMBAT_EVASION.md). Waiting for the owner's playtest. Left for later: struggles for
   held melee jutsu (Rasengan vs Chidori in the hand).
-- **NOIRM v0.8 (= v0.26.0), the downed polish** (2026-12-02, branch `claude/wave-downed-polish`, draft PR, on top of
-  v0.7): a visible crawl pose (players and beaten ninjas, small hitbox), rescuers carry the downed away from enemies
-  and revive them when safe (a hard hit drops the body), war XP ×5 (cap ×10), and fame-and-fear heat from ninja
-  kills. Brief: [`WAVE_DOWNED_POLISH.md`](WAVE_DOWNED_POLISH.md). Waiting for the owner's playtest.
+- **NOIRM v0.8 (= v0.26.0), the downed polish** is merged on main (crawl pose, carrying, war XP ×5, fame-and-fear heat).
 - **NOIRM v0.7 (= v0.25.0), the world wave** (2026-12-02, branch `claude/wave-squads-wars`, draft PR): hunter squads
   (heat → a hidden scout → a prepared ambush), the Ninja War and small world events, villages much more common, more
   wild ninjas, and the downed system (players and enemy ninjas). Brief: [`WAVE_WORLD.md`](WAVE_WORLD.md). Waiting for
@@ -55,7 +58,7 @@ Inuzuka hound) on top of NOIRM APX 0.1 (= v0.18.0, the baseline). Details: [`CHA
 
 ## Next steps (in order)
 
-1. **Playtest the NOIRM world** (v0.10) in a new world; then world-gen part 2 (WG-2).
+1. **Playtest the NOIRM world** (v0.11) in a new world; then world-gen part 2 (WG-2).
 2. **Playtest** the world wave (v0.7); then Shukaku; if the owner likes the skills' result, the next beasts the same way (Matatabi, Kurama…).
    **Playtest and release** the Hyūga wave; then the owner's next request ([`WAVE_NEXT.md`](WAVE_NEXT.md)).
    Later idea for the Hyūga (needs new content, so not in this wave): main and branch houses, the caged-bird seal.
@@ -69,6 +72,7 @@ Fail now and then while the machine is busy; each passed on the next run (none r
 `woodlockingwallclosesthensplinters`, `outpostisbuilt`, `vacuumwavecutsallaround`, `despawnrules` (mostly on a freshly
 generated test world), `groupmatesjointhefight`, `dodgeIntoCounterLandsBehind`, `wavesRollOverAndCarry`,
 `ninjasCastFromTheirOwnSet`, `killingTheScoutCallsTheHuntOff` (once in a full run, 2026-12-03), `heavyHitsSplatAgainstWalls`, `catchingAMobChangesWhatItDoes`, `aHurtNinjaSwallowsABloodPill`, `amaterasuBurnsThroughWater`.
+`wardsCoverTheHiddenVillage` fails for some world seeds (a seed-dependent edge check, seen on the masters wave's fresh test world; not root-caused).
 
 ## Where the rest went
 

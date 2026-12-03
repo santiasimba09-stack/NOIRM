@@ -2,7 +2,7 @@
 
 Newest first. One entry per working session or PR.
 
-## 2026-12-03 — NOIRM v0.10 (= v0.28.0): the NOIRM world, part 1 (branch `claude/wave-worldgen-1`; protocol 43 after merging v0.9; no packet changes of its own)
+## 2026-12-03 — NOIRM v0.11 (= v0.29.0): the NOIRM world, part 1 (branch `claude/wave-worldgen-1`; protocol 44 after merging v0.9 and v0.10; no packet changes of its own)
 
 Brief and design: [`WAVE_WORLDGEN.md`](WAVE_WORLDGEN.md) ("WG-1 as built"). **New worlds only:** existing worlds keep
 generating as before.
@@ -33,6 +33,43 @@ generating as before.
 - Tests: `LandWorldgenGameTests` (11 tests, quick runner word `land`); full suite 682/682 twice (after merging main; 668/668 twice before). Spawn area in a fresh world: 22.5 s (NOIRM)
   vs 15.7 s (vanilla), the difference being the villages, roads and giant features built near spawn.
 
+## 2026-12-02 — NOIRM v0.10 (= v0.28.0): the canon masters, part 1 — the apprenticeship and Kakashi (branch `claude/wave-masters-1`; protocol 44)
+
+Brief and design: [`WAVE_MASTERS.md`](WAVE_MASTERS.md) (section "Part 1 as built"); Kakashi's research:
+[`masters/kakashi.md`](masters/kakashi.md). Built on v0.9 (the combat evasion wave).
+
+- **The apprenticeship.** Canon masters now have a long journey: a **bond** with five tiers (stranger, acquaintance,
+  student, disciple, successor) raised by talking once a day, **gifts** (each master loves, likes and dislikes things;
+  crouch and right-click them with an item), lessons, spars and homework. **Lesson arcs** are chains of steps that wait
+  for you: drills on our existing controls (tree climbing, water walking, sprinting, the leaf), world tasks, errands,
+  spars that get harder with each arc, story talks and waits of a few in-game days. **Shadow clones speed up drills**
+  (×1.8 per clone), at a fatigue cost, and the master comments on it. After each spar **the master's eye** names a
+  habit and sets homework for a bonus. **Graduation**: a title, the master's outfit and a final gift. The classic
+  masters (Guy, Rensai, Tsubaki, the Stone Hermit, Shibi) work as before.
+- **Masters in the world.** Each canon master exists once per world and keeps a routine. **Villagers drop rumours**
+  that lead to them. **Rivalry** is a data list (a pupil of a rival is refused). They **come to help** a pupil who is
+  downed, ambushed by hunters or joins a war (more often the deeper the bond), fight beside you and revive you. They
+  **can be fought for real**: hit one twice and it's a legend-tier boss fight with a boss bar; killed, they come back
+  after some days with a grudge (no lessons for a while).
+- **Kakashi, the Copy Ninja.** At the memorial stone on Leaf-style villages' training grounds, in the early morning,
+  always late (with excuses). **The bell test**: alone you fail by design; you pass if a teammate (shadow clone, crew
+  mate, hound) takes a bell or if you give your bell to a teammate. 12 lesson arcs: chakra in your feet, speed, the
+  ninken pack, Chidori, the Lightning Clone, an Earth trick (Headhunter), teamwork (perk Team Tactics), nature training
+  his way, Raikiri, the bells again, and for Sharingan users copying mastery and Kamui. New jutsu: **Lightning Blade**
+  (Raikiri), **Lightning Clone** (bursts when struck), **Summoning: Ninken Pack** (tracks and pins down).
+  **Chidori and Raikiri can now be countered**: without an active Sharingan, a target guarding or dodging turns the
+  charge aside and the caster is left stunned. Graduation: "Disciple of Kakashi", the Copy Ninja outfit (forehead
+  protector with mask, flak vest, trousers, sandals) and **his father's white chakra sabre** (a tantō that channels
+  lightning). New items: the joke novel (his favourite gift), the training bell, the master's letter. As a boss: Chidori,
+  Raikiri, Lightning Clone, Headhunter, substitution logs, and his ninken at half health.
+- **Screens.** The master screen shows your bond, the arc and step you're on, and homework. The Handbook's Masters
+  chapter lists your masters: progress, likes and gifts, lore unlocked by bond (also `/noirm master journal`).
+- **Config** (`[masters]`): `roaming`, `spawnChance` (0.15), `lessonSpeed` (1.0), `bondSpeed` (1.0), `aidChance`
+  (1.0). Commands: `/noirm master journal | bond | arc | step | memorial`.
+- **Protocol 43 → 44** (the master screen's info grew, and a new Handbook journal packet).
+- Tests: `ApprenticeGameTests` (bond tiers, arc steps and waits, clone acceleration, the bell test both ways, lesson
+  gates, the boss's death, return and grudge, graduation rewards, rivalry, homework, aid, the ninken pack, the
+  lightning clone).
 ## 2026-12-02 — NOIRM v0.9 (= v0.27.0): the combat evasion wave (branch `claude/wave-combat-evasion`; protocol 43)
 
 Brief and design: [`WAVE_COMBAT_EVASION.md`](WAVE_COMBAT_EVASION.md); how it works and how to add an evasion:

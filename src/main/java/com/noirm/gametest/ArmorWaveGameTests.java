@@ -50,7 +50,7 @@ public final class ArmorWaveGameTests {
         for (RegistryObject<Item> piece : NoirmGear.armorWave()) {
             GearItem gear = (GearItem) piece.get();
             helper.assertTrue(gear.getDefense() > 0, piece.getId() + " gives armour");
-            helper.assertTrue(recipes.byKey(piece.getId()).isPresent(), "a recipe for " + piece.getId());
+            helper.assertTrue(com.noirm.gear.NoirmGear.isMasterGift(piece.getId()) || recipes.byKey(piece.getId()).isPresent(), "a recipe for " + piece.getId());
             types.add(gear.getType());
         }
         helper.assertTrue(types.size() == 4, "the wave covers head, chest, legs and feet");

@@ -47,7 +47,14 @@ public final class MasterPerks {
     public static final String HIGH_GRADE_PILLS = com.noirm.pills.PillLore.HIGH_GRADE_PILLS;
     public static final String PILL_SUPPLY = com.noirm.pills.PillLore.PILL_SUPPLY;
 
-    private static final Set<String> PERKS = Set.of(SWIFT_SEALS, CHAKRA_EFFICIENCY, NATURE_INSIGHT, POISON_LORE, PILL_LORE, HIGH_GRADE_PILLS);
+    /** Kakashi: copy with a two-tomoe Sharingan (not only three). */
+    public static final String COPY_MASTERY = "copy_mastery";
+    /** Kakashi: your crew and you hit harder on what the other just hit ({@link #TEAM_WINDOW} ticks). */
+    public static final String TEAM_TACTICS = "team_tactics";
+    public static final float TEAM_ALLY_BONUS = 1.25f, TEAM_OWN_BONUS = 1.15f;
+    public static final int TEAM_WINDOW = 60;
+    private static final Set<String> PERKS = Set.of(SWIFT_SEALS, CHAKRA_EFFICIENCY, NATURE_INSIGHT, POISON_LORE, PILL_LORE, HIGH_GRADE_PILLS,
+            COPY_MASTERY, TEAM_TACTICS);
     private static final Set<String> SERVICES = Set.of(EYE_TRANSPLANT, PILL_SUPPLY);
 
     // ---------------------------------------------------------------- tuning

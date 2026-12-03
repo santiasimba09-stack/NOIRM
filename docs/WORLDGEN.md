@@ -178,7 +178,7 @@ fills holes below with the foundation block.
     `SeatEntity`).
 - **Animals:** a cat on some porches, chickens in the kitchen gardens, koi in the ponds.
 
-## The NOIRM world type (world wave 1, v0.28)
+## The NOIRM world type (world wave 1, v0.29)
 New worlds default to the **NOIRM** world type: procedural lands (Fire, Wind, Water, Lightning, Earth, small neutral
 lands), natural borders, our biomes, and **planned** settlements (a hidden village per great land, towns, outposts,
 border checkpoints) joined by roads. The random village sets above still run in plain (vanilla-type) worlds; the NOIRM

@@ -19,6 +19,8 @@ the part you need: `python3 tools/dev/docsec.py docs/X.md` prints the outline, `
 | `WAVE_WORLDGEN.md` | 12 | The NOIRM world (owner's brief, WG-1 as built: lands, borders, biomes, planned settlements, roads, Myōboku; WG-2 plans). Any world-gen work. |
 | `WAVE_COMBAT_EVASION.md` | 6 | The combat evasion wave (v0.9): data-driven evasions picked by context, struggles, enemy tells, NPC pattern memory. Evasion, clash, tell or NPC-adaptation work. |
 | `WAVE_DOWNED_POLISH.md` | 5 | The downed polish (v0.8): crawl pose, carrying the downed to safety, war XP ×5, fame-and-fear heat. Downed, carry or heat work. |
+| `WAVE_MASTERS.md` | 15 | The canon masters wave: the owner's answers, the expanded design (A–E) and part 1 as built (the apprenticeship framework, Kakashi). Masters work. |
+| `masters/<name>.md` | 3 | Per-master research and how canon became game pieces (`masters/kakashi.md`). Before touching that master. |
 | `WAVE_NEXT.md` | 2 | The owner's queued requests (next build). When planning. |
 | `WAVE_V03.md`, `WAVE_STYLES_CLANS.md`, `WAVE_CREATOR_UI.md`, `WAVE_JUTSU_VISUALS.md`, `CHAKRA_WAVE.md`, `WAVE_HYUGA.md` | 2-24 | One owner brief per wave (what was asked, in the owner's words). When working on that wave. |
 | `BLUEPRINT.md` | 7 | The owner's master blueprint ("guides, doesn't erase"). Before rebuilding a system. |

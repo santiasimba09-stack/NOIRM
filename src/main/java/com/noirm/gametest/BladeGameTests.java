@@ -67,7 +67,7 @@ public final class BladeGameTests {
     /** Every blade exists with a recipe, a name, its data numbers, a loaded moveset whose moves all exist. */
     @GameTest(template = "empty", batch = "noirm_blades_data")
     public static void bladesAreComplete(GameTestHelper helper) {
-        helper.assertTrue(NinjaBlades.ALL.size() == 7, "seven new blades, got " + NinjaBlades.ALL.size());
+        helper.assertTrue(NinjaBlades.ALL.size() == 8, "seven new blades and the master's sabre, got " + NinjaBlades.ALL.size());
         JsonObject stats = json("/data/noirm/weapons/stats.json");
         JsonObject lang = json("/assets/noirm/lang/en_us.json");
         var recipes = helper.getLevel().getRecipeManager();
@@ -76,7 +76,7 @@ public final class BladeGameTests {
         for (RegistryObject<NinjaBladeItem> blade : NinjaBlades.ALL) {
             String id = blade.getId().getPath();
             ItemStack stack = new ItemStack(blade.get());
-            helper.assertTrue(recipes.byKey(blade.getId()).isPresent(), "a recipe for " + id);
+            helper.assertTrue(NinjaBlades.isMasterGift(blade.getId()) || recipes.byKey(blade.getId()).isPresent(), "a recipe for " + id);
             helper.assertTrue(lang.has("item.noirm." + id), "an English name for " + id);
             // The numbers come from data.
             JsonObject s = stats.getAsJsonObject(id);
@@ -369,7 +369,8 @@ public final class BladeGameTests {
             }
         }
         for (var blade : NinjaBlades.ALL) {
-            helper.assertTrue(rogue.getOrDefault(blade.get(), 0) > 10, "wanderers carry " + blade.getId() + ": " + rogue.get(blade.get()));
+            helper.assertTrue(NinjaBlades.isMasterGift(blade.getId()) || rogue.getOrDefault(blade.get(), 0) > 10,
+                    "wanderers carry " + blade.getId() + ": " + rogue.get(blade.get()));
         }
         helper.assertTrue(resident.getOrDefault(NinjaBlades.NODACHI.get(), 0) == 0, "village ninjas never carry a nodachi");
         helper.assertTrue(NinjaArsenal.isRogueBlade(NinjaBlades.NODACHI.get()), "a nodachi marks a rogue swordsman");

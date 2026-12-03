@@ -48,7 +48,96 @@ public final class MasterCommand {
                         .then(Commands.argument("id", StringArgumentType.greedyString()).suggests(MASTERS)
                                 .executes(ctx -> learnAll(ctx.getSource(), StringArgumentType.getString(ctx, "id")))))
                 .then(Commands.literal("reset").requires(s -> s.hasPermission(CHEATS))
-                        .executes(ctx -> reset(ctx.getSource())))));
+                        .executes(ctx -> reset(ctx.getSource())))
+                // The canon masters' apprenticeships (docs/WAVE_MASTERS.md)
+                .then(Commands.literal("journal").executes(ctx -> journal(ctx.getSource())))
+                .then(Commands.literal("bond").requires(s -> s.hasPermission(CHEATS))
+                        .then(Commands.argument("master", StringArgumentType.word()).suggests(CANON)
+                                .then(Commands.argument("amount", com.mojang.brigadier.arguments.FloatArgumentType.floatArg(-1000, 1000))
+                                        .executes(ctx -> bond(ctx.getSource(), StringArgumentType.getString(ctx, "master"),
+                                                com.mojang.brigadier.arguments.FloatArgumentType.getFloat(ctx, "amount"))))))
+                .then(Commands.literal("arc").requires(s -> s.hasPermission(CHEATS))
+                        .then(Commands.argument("master", StringArgumentType.word()).suggests(CANON)
+                                .then(Commands.argument("arc", StringArgumentType.word())
+                                        .executes(ctx -> arc(ctx.getSource(), StringArgumentType.getString(ctx, "master"),
+                                                StringArgumentType.getString(ctx, "arc"))))))
+                .then(Commands.literal("step").requires(s -> s.hasPermission(CHEATS))
+                        .then(Commands.argument("master", StringArgumentType.word()).suggests(CANON)
+                                .executes(ctx -> step(ctx.getSource(), StringArgumentType.getString(ctx, "master")))))
+                .then(Commands.literal("memorial").requires(s -> s.hasPermission(CHEATS))
+                        .executes(ctx -> memorial(ctx.getSource())))));
+    }
+
+    private static final SuggestionProvider<CommandSourceStack> CANON = (ctx, builder) -> SharedSuggestionProvider.suggest(
+            MasterData.all().entrySet().stream().filter(e -> com.noirm.master.Apprentices.isCanon(e.getValue()))
+                    .map(e -> e.getKey().getPath()).toList(), builder);
+
+    /** Your masters, as the Handbook shows them, in chat. */
+    private static int journal(CommandSourceStack source) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+        ServerPlayer player = source.getPlayerOrException();
+        for (Component line : com.noirm.master.Apprentices.journal(player)) {
+            player.sendSystemMessage(line);
+        }
+        return 1;
+    }
+
+    private static int bond(CommandSourceStack source, String text, float amount) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+        ResourceLocation id = parse(text);
+        var def = id == null ? null : MasterData.get(id);
+        if (!com.noirm.master.Apprentices.isCanon(def)) {
+            source.sendFailure(Component.translatable("commands.noirm.master.unknown", text));
+            return 0;
+        }
+        ServerPlayer player = source.getPlayerOrException();
+        var data = Cmd.data(source);
+        com.noirm.master.Apprentices.addBond(player, data, id, amount);
+        var rec = com.noirm.master.Apprentices.record(data, id);
+        return Cmd.ok(source, "command.noirm.master.bond", Component.translatable(def.name()), Math.round(rec.bond),
+                com.noirm.master.Apprentices.tierName(com.noirm.master.Apprentices.tier(rec.bond)));
+    }
+
+    private static int arc(CommandSourceStack source, String text, String arcId) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+        ResourceLocation id = parse(text);
+        var def = id == null ? null : MasterData.get(id);
+        var arc = com.noirm.master.Apprentices.isCanon(def) ? def.apprentice().arc(arcId).orElse(null) : null;
+        if (arc == null) {
+            source.sendFailure(Component.translatable("commands.noirm.master.unknown", text + " " + arcId));
+            return 0;
+        }
+        ServerPlayer player = source.getPlayerOrException();
+        var data = Cmd.data(source);
+        if (!data.masters().passed(id.toString())) {
+            MasterSystem.passTest(player, id);
+        }
+        var rec = com.noirm.master.Apprentices.record(data, id);
+        rec.arcsDone.remove(arcId);
+        com.noirm.master.Apprentices.startArc(player, data, id, rec, arc);
+        return 1;
+    }
+
+    private static int step(CommandSourceStack source, String text) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+        ResourceLocation id = parse(text);
+        var def = id == null ? null : MasterData.get(id);
+        if (!com.noirm.master.Apprentices.isCanon(def)) {
+            source.sendFailure(Component.translatable("commands.noirm.master.unknown", text));
+            return 0;
+        }
+        ServerPlayer player = source.getPlayerOrException();
+        var data = Cmd.data(source);
+        var rec = com.noirm.master.Apprentices.record(data, id);
+        if (com.noirm.master.Apprentices.currentStep(def, rec) == null) {
+            source.sendFailure(Component.translatable("command.noirm.master.no_step"));
+            return 0;
+        }
+        com.noirm.master.Apprentices.completeStep(player, data, id, def, rec);
+        return 1;
+    }
+
+    private static int memorial(CommandSourceStack source) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+        ServerPlayer player = source.getPlayerOrException();
+        net.minecraft.core.BlockPos base = player.blockPosition().relative(player.getDirection(), 3);
+        com.noirm.master.MasterRoaming.buildStone(player.serverLevel(), base);
+        return Cmd.ok(source, "command.noirm.master.memorial");
     }
 
     /** Passes the master's test and learns every lesson at once, skipping their requirements. */

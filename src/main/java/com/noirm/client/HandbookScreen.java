@@ -135,6 +135,16 @@ public class HandbookScreen extends Screen implements NoirmStyled {
         return left + w - PAD - pageX();
     }
 
+    /** Your masters' pages, as the server last sent them (on opening the Handbook). */
+    private static List<Component> journal = List.of();
+
+    public static void receiveJournal(List<Component> lines) {
+        journal = List.copyOf(lines);
+        if (net.minecraft.client.Minecraft.getInstance().screen instanceof HandbookScreen screen) {
+            screen.layout();
+        }
+    }
+
     /** Wraps the chapter's text (paragraphs split by blank lines) to the page width. */
     private void layout() {
         List<FormattedCharSequence> out = new ArrayList<>();
@@ -146,6 +156,14 @@ public class HandbookScreen extends Screen implements NoirmStyled {
                 continue;
             }
             out.addAll(font.split(Component.literal(paragraph), pageW() - 8));
+        }
+        if ("masters".equals(current().id()) && !journal.isEmpty()) {
+            // Your own masters, from the server: bond, arcs, homework, likes, lore unlocked by bond.
+            out.add(FormattedCharSequence.EMPTY);
+            out.addAll(font.split(Component.translatable("handbook.noirm.masters.yours").withStyle(net.minecraft.ChatFormatting.BOLD), pageW() - 8));
+            for (Component line : journal) {
+                out.addAll(line.getString().isEmpty() ? List.of(FormattedCharSequence.EMPTY) : font.split(line, pageW() - 8));
+            }
         }
         lines = out;
         scroll = 0;

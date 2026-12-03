@@ -292,7 +292,8 @@ public final class Sharingan {
 
     /** {@code watcher} saw {@code caster} use a jutsu: with 3 tomoe active, they learn it. */
     public static boolean tryCopy(Player watcher, LivingEntity caster, ResourceLocation id) {
-        if (activeStage(watcher) < COPY_STAGE || Mangekyo.isMangekyoJutsu(id) || com.noirm.workshop.JutsuDesign.isCreation(id)
+        int copyAt = com.noirm.master.MasterPerks.has(watcher, com.noirm.master.MasterPerks.COPY_MASTERY) ? COPY_STAGE - 1 : COPY_STAGE;
+        if (activeStage(watcher) < copyAt || Mangekyo.isMangekyoJutsu(id) || com.noirm.workshop.JutsuDesign.isCreation(id)
                 || !isWatching(watcher, caster)) { // a self-made jutsu is only shared by its scroll or a lesson
             return false;
         }
@@ -309,6 +310,7 @@ public final class Sharingan {
         data.jutsu().equipIfRoom(id);
         data.markPowersDirty();
         watcher.displayClientMessage(Component.translatable("message.noirm.sharingan.copied", Component.translatable(jutsuKey(id))), false);
+        com.noirm.master.Apprentices.progress(watcher, "copy", 1f); // Kakashi's copying lessons
         watcher.level().playSound(null, watcher.getX(), watcher.getY(), watcher.getZ(),
                 SoundEvents.ENCHANTMENT_TABLE_USE, SoundSource.PLAYERS, 1f, 1.4f);
         return true;

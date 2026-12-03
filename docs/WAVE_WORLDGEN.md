@@ -78,7 +78,7 @@ world gen. If you think it's pertinent to add more structures, sanctuaries, etc.
 - **Skills:** `village-worldgen`, `noirm-ref-place` (canon places), `game-tests` (worldgen tests on fresh worlds;
   move stale `run/world` aside), `add-config-option`, `add-entity` (toads etc.).
 
-## WG-1 as built (v0.28, branch `claude/wave-worldgen-1`)
+## WG-1 as built (v0.29, branch `claude/wave-worldgen-1`)
 Code: `world/lands/` (+ `registry/NoirmWorldgen`, `client/LandClient`). Data: `tools/landgen/gen_lands.py` writes it all
 (world preset, noise settings, density functions, biomes, features, structures, tags). Tests: `LandWorldgenGameTests`
 (quick runner word `land`).

@@ -145,6 +145,7 @@ public final class Downed {
         player.sendSystemMessage(Component.translatable("downed.noirm.down").withStyle(ChatFormatting.RED));
         setProne(player, true);
         crawl(player);
+        com.noirm.master.MasterBoss.comeToAid(player, "downed"); // a master may come for their downed pupil
     }
 
     /** Lying prone (the crawling hitbox) or back on their feet; every client that sees them is told. */
