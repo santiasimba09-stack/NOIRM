@@ -416,7 +416,8 @@ def simulate(g, a, max_hours=60, verbose=False):
             h = int(minute) // 60
             curve[h] = (round(p.power(), 1), class_of(p.power(), g),
                         round(ninja_power(danger(g, a["HOME_DISTANCE"], h) * g["ENCOUNTERS"]["rogue"]["leader_strength"], g), 1),
-                        round(ninja_power(danger(g, 1200, h) * g["ENCOUNTERS"]["rogue_strong"]["leader_strength"], g), 1), g["RANKS"][rank_index][0])
+                        round(ninja_power(danger(g, 1200, h) * g["ENCOUNTERS"]["rogue_strong"]["leader_strength"], g), 1), g["RANKS"][rank_index][0],
+                        dict(p.s), rank_index)
         day = int(minute // day_len)
         in_day = minute % day_len
         night = in_day >= 13
@@ -734,7 +735,7 @@ def main():
     print("|---:|---|---|---:|---:|")
     for h in sorted(ev["_curve"]):
         if h <= 12 or h % 4 == 0:
-            pw, c, home, strong, rank = ev["_curve"][h]
+            pw, c, home, strong, rank = ev["_curve"][h][:5]
             print(f"| {h} | {pw} ({c}) | {rank} | {home} ({class_of(home, g)}) | {strong} ({class_of(strong, g)}) |")
     print(f"Exam ready on points but too weak to try, from hour: {ev.get('_exam_waits', {})}")
     print(f"Exam fails: {ev.get('_exam_fails', {})}; missions skipped as unwinnable: {ev.get('_skipped', {})}; "

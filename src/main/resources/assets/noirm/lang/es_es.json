@@ -4221,5 +4221,6 @@
   "biome.noirm.mist_sea": "Mar de la Niebla",
   "biome.noirm.lightning_peaks": "Picos del Rayo",
   "biome.noirm.earth_wastes": "Páramos de roca de la Tierra",
-  "biome.noirm.myoboku": "Monte Myōboku"
+  "biome.noirm.myoboku": "Monte Myōboku",
+  "hud.noirm.ui.health": "Vida"
 }

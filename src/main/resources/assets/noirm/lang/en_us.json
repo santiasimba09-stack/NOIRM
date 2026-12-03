@@ -4221,5 +4221,6 @@
   "biome.noirm.mist_sea": "Mist Sea",
   "biome.noirm.lightning_peaks": "Lightning Peaks",
   "biome.noirm.earth_wastes": "Earth Rock Wastes",
-  "biome.noirm.myoboku": "Mount Myōboku"
+  "biome.noirm.myoboku": "Mount Myōboku",
+  "hud.noirm.ui.health": "Health"
 }
