@@ -1,21 +1,32 @@
 # Orchestrator handoff
 
-_Template, filled from `docs/STATUS.md` and the `WAVE_*.md` briefs on 2026-12-03. **The orchestrator must correct it**
+_Filled in by the orchestrator on 2026-12-03 after the v0.11 round. Originally a template filled from `docs/STATUS.md` and the `WAVE_*.md` briefs on 2026-12-03. **The orchestrator must correct it**
 (this was written without seeing the live sessions or the PR list). Update it after every start, merge and delivery
 (skill `orchestrate`). A fresh orchestrator reads this first, then `STATUS.md`, then the progress map's `questions`
 and `notes`._
 
 ## Open PRs
-| PR | Branch | What | State |
-|---|---|---|---|
-| ? | `claude/wave-worldgen-1` | v0.11 the NOIRM world, part 1 (merged as #15 on main) | waiting for the owner's playtest |
-| ? | `claude/wave-masters-1` | v0.10 canon masters part 1 (Kakashi) | playtest (STATUS says draft PR; check if merged) |
-| ? | `claude/wave-combat-evasion` | v0.9 evasion (STATUS: merged on main) | playtest |
-| ? | `claude/process-fixes` | tooling only (this change) | draft |
-Also unplaytested per STATUS: v0.7 world wave, Giant Shukaku, the Hyūga wave. Check `gh api repos/<owner>/<repo>/pulls`.
+None. Everything through v0.11 and the process fixes is merged on main (PRs #1–#17). Releases v0.20.0–v0.29.0 are on
+GitHub (the release workflow publishes on each `mod_version` change on main).
 
 ## Running sessions
-_(none known: fill in id, branch, what, when started. At most 2 at once.)_
+None. The last ones (worldgen-1, masters-1, combat-evasion, process-fixes) all finished and reported.
+Session ids don't need tracking: start new ones from the `orchestrate` skill's template.
+
+## Waiting on the owner (playtests and questions)
+- **Playtest:** v0.7 (hunts and wars), v0.8 (crawl and carry), v0.9 (evasions, struggles, tells, pattern memory),
+  v0.10 (Kakashi), v0.11 (the NOIRM world), plus the giant Shukaku and the Hyūga wave.
+- **Questions for WG-2** (also on the progress map):
+  - Is ~4,000 blocks per land right? Are ~150 outposts per land too many?
+  - Water lands: keep the long sea bridges, or use boats or sand bars?
+  - Should the toads get a model before masters part 2?
+  - Forest of Death and training grounds: next to Leaf villages only, or near every hidden village?
+  - Uzushio: one per Water land, or rarer?
+  - Ryūchi and Shikkotsu: as rare as Myōboku?
+  - Tanzaku-style towns: one per land, or only in neutral lands?
+- **Decisions asked 2026-12-03:**
+  - rotate to a fresh orchestrator (this document is the handoff);
+  - a flaky-test hunt session.
 
 ## Queued waves
 1. WG-2: Forest of Death, Uzushio, Ryūchi, Shikkotsu, Tanzaku, ruins (`WAVE_WORLDGEN.md`).
@@ -28,7 +39,7 @@ _(none known: fill in id, branch, what, when started. At most 2 at once.)_
 | Wave | mod_version | PROTOCOL_VERSION | Status |
 |---|---|---|---|
 | v0.11 world part 1 | 0.29.0 | 44 | on main |
-| process fixes (tooling) | unchanged (0.29.0) | unchanged (44) | this PR |
+| process fixes (tooling) | unchanged (0.29.0) | unchanged (44) | on main (#17) |
 | next wave | 0.30.0 | 45 | **unreserved: reserve it when you write the brief** |
 Rule: waves never pick their own; take the next free pair here, then confirm with
 `python3 tools/dev/protocol.py check origin/main`.
