@@ -30,6 +30,11 @@ generating as before.
   plants on curved stalks (new blocks with our own textures) and giant red mushrooms. **Myōboku toads** are very rare
   (placeholder: a big frog). The **elders' seat** in its middle is the hook for the masters wave
   (`/locate structure noirm:myoboku_elders`).
+- **Fixed test `wardsCoverTheHiddenVillage`** (failed on about 14 % of world seeds): it asserted that no ward stands
+  just past a hidden village's edge, but hidden villages may sit 31 chunks apart on one axis, so that spot can be
+  inside the neighbouring village (407 of seeds 1-3,000, every failure that case; the placement itself was right). It
+  now checks 25 seeds, including three with a close neighbour, and requires a ward past the edge exactly when a
+  neighbour reaches there.
 - Tests: `LandWorldgenGameTests` (11 tests, quick runner word `land`); full suite 682/682 twice (after merging main; 668/668 twice before). Spawn area in a fresh world: 22.5 s (NOIRM)
   vs 15.7 s (vanilla), the difference being the villages, roads and giant features built near spawn.
 

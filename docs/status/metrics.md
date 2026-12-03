@@ -144,5 +144,7 @@ Quick runner: one system's tests in 2–3 min instead of about 4 min × 2 for th
 - Rework: the first plan had far fewer towns and outposts than the old system really managed (58 vs 184 in a 6,000-block
   square); raised to 385. Checkpoints were sometimes dropped next to dense outposts, which cut border roads; they're now
   planned first. Levelled sites wobbled ±5 blocks; site smoothness raised (factor 18).
+- Orchestrator follow-up: root-caused `wardsCoverTheHiddenVillage` with a throwaway 3,000-seed sweep of the old checks
+  (407 failures, all the past-the-edge check with a neighbouring village reaching there); the test now sweeps 25 seeds.
 - Helped: dumping vanilla's built-in worldgen data from a game test (exact noise router and biome lists to build on),
   and decompiling only the dozen vanilla classes involved.

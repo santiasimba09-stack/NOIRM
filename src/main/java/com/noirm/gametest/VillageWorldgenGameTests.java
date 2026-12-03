@@ -64,17 +64,42 @@ public final class VillageWorldgenGameTests {
 
     // ------------------------------------------------------------ wards
 
-    @GameTest(template = "empty", batch = "noirm_worldgen_wards")
+    /**
+     * Wards go exactly where a hidden village reaches, for the test world's seed and two dozen others.
+     *
+     * <p>(It used to check this for the test world's seed only, and end by asserting that no ward stands 19
+     * chunks east or south of the village. That failed on some seeds: hidden villages may sit as little as 31
+     * chunks apart on one axis, so the spot past one village's edge can be inside its neighbour's (407 of seeds 1-3,000). Now that
+     * spot must be past this village's reach, and it gets a ward exactly when a neighbour reaches it.)
+     */
+    @GameTest(template = "empty", batch = "noirm_worldgen_wards", timeoutTicks = 400)
     public static void wardsCoverTheHiddenVillage(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
+        int neighboursReaching = 0;
+        // 226, 230 and 245 have a neighbouring village reaching past this one's edge (as 407 of seeds 1-3,000 do).
+        java.util.List<Long> seeds = new ArrayList<>(List.of(level.getSeed(), 226L, 230L, 245L));
+        for (long i = 1; i <= 21; i++) {
+            seeds.add(i * 0x9E3779B97F4A7C15L);
+        }
+        for (long seed : seeds) {
+            neighboursReaching += checkWards(helper, level, seed);
+        }
+        com.noirm.Noirm.LOGGER.info("Ward placement checked for {} seeds ({} edge spots inside a neighbouring village)", seeds.size(), neighboursReaching);
+        helper.assertTrue(neighboursReaching >= 3, "the seeds include villages with a close neighbour: " + neighboursReaching);
+        helper.succeed();
+    }
+
+    /** Checks one seed's wards around the village anchored in region (0, 0); returns how many edge spots a neighbour reaches. */
+    private static int checkWards(GameTestHelper helper, ServerLevel level, long seed) {
         var sets = level.registryAccess().registryOrThrow(Registries.STRUCTURE_SET);
         RandomSpreadStructurePlacement capitals = capitals(level);
         StructurePlacement wards = sets.get(Noirm.id("hidden_village_wards")).placement();
-        ChunkGeneratorStructureState state = state(level);
-        long seed = level.getSeed();
+        var source = level.getChunkSource();
+        ChunkGeneratorStructureState state = ChunkGeneratorStructureState.createForNormal(source.randomState(), seed,
+                source.getGenerator().getBiomeSource(), level.registryAccess().lookupOrThrow(Registries.STRUCTURE_SET));
         ChunkPos anchor = capitals.getPotentialStructureChunk(seed, 0, 0);
-        helper.assertTrue(capitals.isStructureChunk(state, anchor.x, anchor.z), "a hidden village may be anchored at " + anchor);
-        helper.assertFalse(wards.isStructureChunk(state, anchor.x, anchor.z), "the anchor chunk is the core's, not a ward's");
+        helper.assertTrue(capitals.isStructureChunk(state, anchor.x, anchor.z), "seed " + seed + ": a hidden village may be anchored at " + anchor);
+        helper.assertFalse(wards.isStructureChunk(state, anchor.x, anchor.z), "seed " + seed + ": the anchor chunk is the core's, not a ward's");
 
         // Every anchor that could reach the area we look at.
         List<ChunkPos> anchors = new ArrayList<>();
@@ -88,15 +113,9 @@ public final class VillageWorldgenGameTests {
         for (int dx = -40; dx <= 40; dx++) {
             for (int dz = -40; dz <= 40; dz++) {
                 int x = anchor.x + dx, z = anchor.z + dz;
-                boolean expected = false;
-                for (ChunkPos a : anchors) {
-                    if (!(a.x == x && a.z == z) && nearest(a, x, z) <= reach) {
-                        expected = true;
-                    }
-                }
                 boolean placed = wards.isStructureChunk(state, x, z);
-                if (placed != expected) {
-                    throw new GameTestAssertException("ward at chunk " + x + ", " + z + ": expected " + expected + ", got " + placed);
+                if (placed != wardExpected(anchors, null, x, z, reach)) {
+                    throw new GameTestAssertException("seed " + seed + ": ward at chunk " + x + ", " + z + ": expected " + !placed + ", got " + placed);
                 }
                 if (placed && nearest(anchor, x, z) <= reach) {
                     ring++;
@@ -104,10 +123,27 @@ public final class VillageWorldgenGameTests {
             }
         }
         // π (288 / 16)² ≈ 1,018 chunks, plus the part-chunks along the edge.
-        helper.assertTrue(ring > 950 && ring < 1250, "a whole village's worth of wards around the anchor, got " + ring);
-        helper.assertFalse(wards.isStructureChunk(state, anchor.x + 19, anchor.z) || wards.isStructureChunk(state, anchor.x, anchor.z - 19),
-                "and none past its edge");
-        helper.succeed();
+        helper.assertTrue(ring > 950 && ring < 1250, "seed " + seed + ": a whole village's worth of wards around the anchor, got " + ring);
+        // Past its edge: none of this village's wards (a neighbour's may reach there).
+        int neighbours = 0;
+        for (ChunkPos past : new ChunkPos[] {new ChunkPos(anchor.x + 19, anchor.z), new ChunkPos(anchor.x, anchor.z - 19)}) {
+            helper.assertTrue(nearest(anchor, past.x, past.z) > reach, "seed " + seed + ": chunk " + past + " is past the village's reach");
+            boolean neighbour = wardExpected(anchors, anchor, past.x, past.z, reach);
+            helper.assertTrue(wards.isStructureChunk(state, past.x, past.z) == neighbour,
+                    "seed " + seed + ": past the edge at " + past + " a ward only if a neighbouring village reaches it (" + neighbour + ")");
+            neighbours += neighbour ? 1 : 0;
+        }
+        return neighbours;
+    }
+
+    /** Whether chunk (x, z) should hold a ward: some anchor other than {@code except} (and other than the chunk itself) reaches it. */
+    private static boolean wardExpected(List<ChunkPos> anchors, ChunkPos except, int x, int z, int reach) {
+        for (ChunkPos a : anchors) {
+            if (!a.equals(except) && !(a.x == x && a.z == z) && nearest(a, x, z) <= reach) {
+                return true;
+            }
+        }
+        return false;
     }
 
     @GameTest(template = "empty", batch = "noirm_worldgen_wards", timeoutTicks = 200)
