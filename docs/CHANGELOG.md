@@ -35,7 +35,8 @@ Brief and numbers: [`WAVE_JIRAIYA.md`](WAVE_JIRAIYA.md); research and design: [`
   red haori, olive kimono trousers, geta), his scroll (summons 20 % cheaper), the dedication page.
 - Framework additions any master can use: `choice` steps, per-master story flags, hot-spring homes, away-on-errand,
   talk/gift/arc/boss hooks. Commands: `/noirm summon ...`, `/noirm jiraiya ...`, `/noirm master hotspring|choose`.
-- Tests: `JiraiyaGameTests` (21).
+- Tests: `JiraiyaGameTests` (21). Full suite once on a fresh world: 725/728; the two flaky ones passed alone, and the
+  third (`wardsBuildTheSameVillageAsTheCore`) depends on the world seed (worldgen untouched here).
 
 ## 2026-12-03 — NOIRM v0.13 (= v0.31.0): the biome beauty pass (branch `claude/wave-biomes`; no packet changes)
 
