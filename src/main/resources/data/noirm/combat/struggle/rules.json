@@ -1,0 +1,18 @@
+{
+  "ticks": 40,
+  "tie_margin": 0.2,
+  "press_push": 0.09,
+  "rhythm_min": 3,
+  "rhythm_max": 6,
+  "rhythm_bonus": 1.5,
+  "npc_push": 0.022,
+  "power_cap": 2.0,
+  "win_knockback": 1.5,
+  "win_stun": 24,
+  "win_posture": 30,
+  "tie_knockback": 0.9,
+  "tie_stun": 10,
+  "cooldown": 60,
+  "jutsu_margin": 0.35,
+  "jutsu_min_power": 8
+}

@@ -103,6 +103,20 @@ Quick runner: one system's tests in 2–3 min instead of about 4 min × 2 for th
 - Rework: `Carry` first looked bodies up by UUID, which fails for test players that aren't in the world, so it now holds the entities directly. The smoke setup's `/damage` was blocked by spawn protection, so it was re-sent through chat.
 - Helped: the posture layer fit cleanly into `HumanoidAnimator` (blend weights, as guard and stagger do), Forge's `setForcedPose` gave the crawl hitbox for free, and vanilla riding did the carrying sync.
 
+### The combat evasion wave (2026-12-02, branch `claude/wave-combat-evasion`, NOIRM v0.9)
+| Who | Tokens | Tool calls | Time | Notes |
+|---|---|---|---|---|
+| One session, no helpers | not shown by the harness | ~120 | ~4 h (one worker restart, one usage-limit pause) | evasions, struggles, tells, pattern memory |
+
+- Test runs: the quick runner 5 times (combat/dodge/style 61/61 before the new tests; the wave's 14 → 15 after one fix;
+  a broad 142-test set), the full suite twice at the end (670/670 both, after moving a stale `run/world` aside: it ran the
+  server out of memory at startup once the first OOM run was killed mid-save).
+- Client smoke: once, no errors (14 evasions and the struggle rules loaded, the overlay registered).
+- Rework: one test assumed ninjas don't know the Substitution (they start with it); tells were first written into 27
+  generated move files, then moved into code (`CombatTells`) because `tools/animgen` and `tools/weapongen` rewrite
+  those files; a stale `run/config` (war XP 2 instead of v0.8's 5) failed two v0.8 tests after merging main (moved aside).
+- Helped: `CodecJsonLoader` (a new data folder in one line), the existing dodge-counter/slip-around code, `TestKit`.
+
 ### The canon masters, part 1 (2026-12-02, branch `claude/wave-masters-1`, NOIRM v0.9)
 | Who | Tokens | Tool calls | Time | Notes |
 |---|---|---|---|---|

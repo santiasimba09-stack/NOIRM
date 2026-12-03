@@ -1,0 +1,33 @@
+{
+  "_comment": "Tapped as a hit lands: a tiny sway, almost no movement, a wide perfect window and the biggest counter window.",
+  "priority": 60,
+  "when": {
+    "incoming": true,
+    "crouching": false,
+    "airborne": false
+  },
+  "motion": {
+    "speed": 0.25,
+    "lift": 0.0
+  },
+  "timing": {
+    "ticks": 8,
+    "iframes": 6,
+    "perfect": 5
+  },
+  "cost": {
+    "stamina": 0.6
+  },
+  "animations": {
+    "forward": "noirm:evade_slip",
+    "back": "noirm:evade_slip",
+    "left": "noirm:dodge_sway_left",
+    "right": "noirm:dodge_sway_right"
+  },
+  "follow_ups": [
+    {
+      "type": "counter",
+      "window": 20
+    }
+  ]
+}

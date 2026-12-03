@@ -4025,6 +4025,12 @@
   "downed.noirm.bar_carried": "Carried by %s, away from the enemies…",
   "downed.noirm.bar_carried_safe": "Carried by %s: safe, getting you up…",
   "downed.noirm.dropped": "Your carrier was hit: you're dropped!",
+  "hud.noirm.struggle": "STRUGGLE",
+  "hud.noirm.struggle.mash": "Mash attack!",
+  "hud.noirm.struggle.won": "You broke through!",
+  "hud.noirm.struggle.lost": "Overpowered!",
+  "hud.noirm.struggle.tie": "Both thrown back!",
+  "message.noirm.pattern.read": "%s has read your pattern!",
   "item.noirm.copy_ninja_headband": "Copy Ninja's Forehead Protector",
   "item.noirm.copy_ninja_vest": "Copy Ninja's Flak Vest",
   "item.noirm.copy_ninja_pants": "Copy Ninja's Trousers",
@@ -4200,5 +4206,6 @@
   "arc.noirm.kakashi.raikiri": "The Lightning Blade",
   "arc.noirm.kakashi.kamui": "Bending Space",
   "arc.noirm.kakashi.bells_again": "The Bells, Again",
-  "tooltip.noirm.blade.flow.white_chakra_sabre": "Lightning chakra flow: in a Lightning user's hand the white blade sings (sharper, a stab in the back paralyses longer, 1 chakra a hit)"
+  "tooltip.noirm.blade.flow.white_chakra_sabre": "Lightning chakra flow: in a Lightning user's hand the white blade sings (sharper, a stab in the back paralyses longer, 1 chakra a hit)",
+  "apprentice.noirm.eye.predictable": "Same opener, same string, every time. I read you after three tries. Mix it up and make it land."
 }

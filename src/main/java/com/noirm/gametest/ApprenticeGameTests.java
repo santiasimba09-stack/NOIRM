@@ -411,6 +411,17 @@ public final class ApprenticeGameTests {
         Apprentices.homework(player, "jutsu");
         helper.assertFalse(rec.hasHomework(), "done");
         helper.assertTrue(rec.bond > bond, "for a bonus");
+        // The pattern memory: a master who read a repeated opener sets clean-hit homework.
+        floor(helper);
+        MasterNinja master = kakashi(helper);
+        for (int i = 0; i < 12; i++) {
+            com.noirm.combat.PatternMemory.note(master, player, "test_opener");
+        }
+        helper.assertTrue(com.noirm.combat.PatternMemory.patternsRead(master, player) > 0, "he read the pattern");
+        Apprentices.masterEye(player, master, rec);
+        helper.assertTrue("hits".equals(rec.homework), "homework from the pattern memory: " + rec.homework);
+        helper.assertTrue(com.noirm.combat.PatternMemory.patternsRead(master, player) == 0, "and a fresh eye for next time");
+        master.discard();
         helper.succeed();
     }
 

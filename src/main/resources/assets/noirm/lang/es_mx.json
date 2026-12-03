@@ -4025,6 +4025,12 @@
   "downed.noirm.bar_carried": "%s te lleva lejos de los enemigos…",
   "downed.noirm.bar_carried_safe": "%s te lleva: a salvo, te está levantando…",
   "downed.noirm.dropped": "¡Golpearon a quien te llevaba: caes al suelo!",
+  "hud.noirm.struggle": "FORCEJEO",
+  "hud.noirm.struggle.mash": "¡Machaca ataque!",
+  "hud.noirm.struggle.won": "¡Te impusiste!",
+  "hud.noirm.struggle.lost": "¡Te superaron!",
+  "hud.noirm.struggle.tie": "¡Ambos salen despedidos!",
+  "message.noirm.pattern.read": "¡%s ha leído tu patrón!",
   "item.noirm.copy_ninja_headband": "Protector frontal del Ninja Copia",
   "item.noirm.copy_ninja_vest": "Chaleco antibalas del Ninja Copia",
   "item.noirm.copy_ninja_pants": "Pantalones del Ninja Copia",
@@ -4200,5 +4206,6 @@
   "arc.noirm.kakashi.raikiri": "El filo relámpago",
   "arc.noirm.kakashi.kamui": "Doblar el espacio",
   "arc.noirm.kakashi.bells_again": "Los cascabeles, otra vez",
-  "tooltip.noirm.blade.flow.white_chakra_sabre": "Flujo de chakra de rayo: en manos de un usuario del Rayo la hoja blanca canta (más afilada, una puñalada por la espalda paraliza más, 1 de chakra por golpe)"
+  "tooltip.noirm.blade.flow.white_chakra_sabre": "Flujo de chakra de rayo: en manos de un usuario del Rayo la hoja blanca canta (más afilada, una puñalada por la espalda paraliza más, 1 de chakra por golpe)",
+  "apprentice.noirm.eye.predictable": "La misma apertura, la misma secuencia, cada vez. Te leí al tercer intento. Varía y haz que entre."
 }

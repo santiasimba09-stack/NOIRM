@@ -253,4 +253,4 @@ reads), and earned the Sannin title with the others by surviving Hanzō.
 - **UI**: master screen shows bond, arc step and homework; the Handbook's Masters chapter lists your masters
   (journal packet), also `/noirm master journal`.
 - **Not in part 1**: Jiraiya, Tsunade, Orochimaru, Toad Mountain, the summon system for other clans, masters hunting a
-  grudge-holder, rival disciples, Sannin clashes. The pattern memory hook is `Apprentices.habitSource`.
+  grudge-holder, rival disciples, Sannin clashes. The master's eye reads the pattern memory (combat wave) when it caught you repeating yourself (`PatternMemory.patternsRead`), else the spar's counts.

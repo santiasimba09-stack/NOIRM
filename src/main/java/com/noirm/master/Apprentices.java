@@ -546,13 +546,20 @@ public final class Apprentices {
     /**
      * Names the habit the master saw in the spar and sets homework: {@code guards} (you trade blows instead of
      * guarding), {@code hits} (you rarely land clean), {@code jutsu} (you forget your jutsu), {@code dodges} (you only
-     * turtle). The pattern memory can supply the habit instead ({@link #habitSource}).
+     * turtle), or {@code predictable} when the pattern memory caught you repeating yourself (homework: clean hits).
+     * A custom source can replace both ({@link #habitSource}).
      */
     public static void masterEye(Player player, MasterNinja master, ApprenticeRecord rec) {
         String habit = habitSource == null ? null : habitSource.apply(player);
+        String seen = null;
+        if (habit == null && com.noirm.combat.PatternMemory.patternsRead(master, player) > 0) {
+            seen = "predictable"; // the pattern memory caught a repeated opener, string or jutsu: mix it up
+            habit = "hits";
+        }
         if (habit == null) {
             habit = habitOf(master.sparStats());
         }
+        com.noirm.combat.PatternMemory.forget(master); // a fresh eye for the next spar
         ResourceLocation id = master.masterId();
         if (habit == null || id == null) {
             return;
@@ -567,7 +574,7 @@ public final class Apprentices {
         rec.homeworkTarget = target;
         rec.homeworkDone = 0;
         rec.homeworkUntil = day(player.level()) + HOMEWORK_DAYS;
-        say(player, id, Component.translatable("apprentice.noirm.eye." + habit));
+        say(player, id, Component.translatable("apprentice.noirm.eye." + (seen != null ? seen : habit)));
         player.sendSystemMessage(Component.translatable("apprentice.noirm.homework", Component.translatable("apprentice.noirm.homework." + habit, target),
                 HOMEWORK_DAYS).withStyle(ChatFormatting.YELLOW));
     }
