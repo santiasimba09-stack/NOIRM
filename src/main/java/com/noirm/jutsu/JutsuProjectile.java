@@ -214,9 +214,35 @@ public class JutsuProjectile extends Projectile {
         entityData.define(LOOK, (byte) 0);
     }
 
+    /** Held still at a struggle's contact point (its owners are locked in a jutsu struggle); its motion when released. */
+    private boolean held;
+    private Vec3 heldMotion = Vec3.ZERO;
+
+    /** Holds it in place (a jutsu struggle) or lets it fly on with the motion it had. */
+    void setHeld(boolean hold) {
+        if (hold && !held) {
+            heldMotion = getDeltaMovement();
+            setDeltaMovement(Vec3.ZERO);
+        } else if (!hold && held) {
+            setDeltaMovement(heldMotion);
+            hasImpulse = true;
+        }
+        held = hold;
+    }
+
+    public boolean isHeld() {
+        return held;
+    }
+
     @Override
     public void tick() {
         super.tick();
+        if (held) {
+            if (!level().isClientSide() && tickCount % 2 == 0 && level() instanceof net.minecraft.server.level.ServerLevel server) {
+                server.sendParticles(net.minecraft.core.particles.ParticleTypes.ELECTRIC_SPARK, getX(), getY(), getZ(), 3, 0.2, 0.2, 0.2, 0.2);
+            }
+            return; // locked against the other jutsu while their casters struggle
+        }
         if (!level().isClientSide()) {
             HitResult hit = ProjectileUtil.getHitResultOnMoveVector(this, this::canHitEntity);
             if (hit.getType() != HitResult.Type.MISS) {

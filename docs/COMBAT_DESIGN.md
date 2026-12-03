@@ -544,3 +544,85 @@ Tests: `gametest/StyleWaveGameTests` (kits, feint, parry window and riposte, pos
 stamina drain, backstab, aerial, sway and style dodges, scroll, master, watching and clan, weapon styles, NPC rolls,
 an NPC fighting in sumo); `CombatRebuildGameTests.strikePosesLandOnTheHitTick` checks every new move's strike pose.
 Screenshots: `docs/screenshots/st-*.jpg`.
+
+## Evasions, struggles, tells and pattern memory (the evasion wave, 2026-12-02)
+
+The owner's brief: [`WAVE_COMBAT_EVASION.md`](WAVE_COMBAT_EVASION.md). Four systems, all server side.
+
+### Evasions (`combat/Evasion`, `Evasions`, `EvasionContext`; data `data/noirm/combat/evasions/*.json`)
+
+The dodge key no longer does one hard-coded dash. The server reads the **context** (`Evasions.context`: steering
+direction, S held ≥ 5 ticks, lock-on, airborne ≥ 3 ticks, a wall where you dodge, an enemy hit landing now, sneak
+held, guard held) and picks, from the evasions the fighter **may use** (style, clan, class, stats, known jutsu, its own
+cooldown, one air evasion per jump), the one whose `when` matches with the highest `priority`.
+`CombatSystem.performEvasion` pays for it, moves the body (`dash`, `orbit`, `wall`, `none`, with an optional per-tick
+`curve`), sets its i-frames and perfect window, plays its clip and opens its follow-ups. The **roll** (`from_style:
+true`) copies the style's own `identity.dodge`, so every style's default dodge is exactly what it was (same 20
+stamina, 10 ticks, 6 i-frames, 3 perfect).
+
+| Evasion | When (priority) | Numbers (ticks / i-frames / perfect, stamina ×20) | Follow-ups |
+|---|---|---|---|
+| roll | fallback (0) | the style's dodge | counter 14 |
+| forward_step | forward (10) | 8/5/3, ×0.8 | counter 14, dash strike 8 |
+| backflip | back, S held (20) | 12/7/3, ×1.1, lift 0.32 | counter 14, → air_step 8 |
+| circle_step | sideways, locked on (30) | 10/6/3, ×0.9, orbit 75° | counter 16 |
+| wall_kick | a wall where you dodge (40) | 10/6/3, ×1, lift 0.55 | counter 14, → air_step 10 (from tick 3) |
+| air_step | airborne (50), once per jump | 8/6/3, ×0.9, lift 0.5 | counter 14, jutsu 10 |
+| slip | a hit landing now (60) | 8/6/**5**, ×0.6, almost no motion | **counter 20** |
+| drunken_sway | Drunken Fist (70) | 11/7/4, ×0.8, random side | counter 18 |
+| draw_step | Iai, side/back (70) | 9/6/4, ×0.9 | counter 14, fast attack 10 (wind-up ≤ 2) |
+| gale_step | Wind Step (70) | 10/6/3, ×0.6, a 4-tick glide | counter 14, → air_step 8 |
+| crane_leap | Crane, S held (75) | 12/7/3, ×1, lift 0.62 | counter 14, → air_step 10 |
+| body_flicker | sneak, nothing incoming (85) | casts the Body Flicker (its chakra, chain, cooldown) | counter 14, jutsu 8 |
+| rotation | guard held (90) | casts the Rotation (Hyūga; its chakra, cooldown) | counter 14 |
+| substitution | sneak + a hit landing (95) | arms the Substitution (its chakra, cooldown): the log takes the hit | counter 16 (from behind) |
+
+**NPCs** use the same system: `NinjaFightGoal` decides at the opponent's wind-up (as before) but evades when the hit
+is 2–5 ticks away, through `Evasions.npcChoose` (a weighted draw, `npc_weight`, among the evasions that match a
+randomised steer). Substitution and Rotation are tried first (25% / 35%) via `CombatSystem.requestEvasion`.
+
+**How to add an evasion** (skill `add-evasion` has the checklist):
+
+1. Copy the closest file in `data/noirm/combat/evasions/` (e.g. `slip.json` for a "timed" one, `gale_step.json` for a
+   style one) to `<name>.json`. Fields: `priority`, `from_style`, `action` (`move` / `substitution` / `jutsu`),
+   `jutsu`, `motion` (`type`, `direction`, `speed`, `lift`, `curve`, `arc`), `timing` (`ticks`, `iframes`,
+   `perfect`), `cost` (`stamina` ×20, `chakra`, `cooldown`), `animations` (`forward`/`back`/`left`/`right` or `any`),
+   `when` (`direction` list, `back_held`, `locked_on`, `airborne`, `near_wall`, `incoming`, `crouching`, `guarding`:
+   true = must, false = must not, absent = either), `who` (`styles`, `clans`, `min_class`, `min_taijutsu`,
+   `min_speed`), `follow_ups` (`counter`, `dash_strike`, `fast_attack`, `jutsu`, `evasion` with `into`; each with
+   `window`, and `opens` = the tick it opens, default the end of the i-frames), `npc_weight`.
+2. Pick a priority that slots it in the table above (style evasions sit at 70–79, above the generic ones).
+3. One clear pose is enough: reuse a `dodge_*` clip or add one to `assets/noirm/player_animation/` (`evade_*`).
+4. `/reload` in game; add its id to `EvasionGameTests.evasionDataLoads` and a context line to `evasionPickedByContext`.
+
+### Struggles (`combat/Struggle`, `client/StruggleHud`; data `data/noirm/combat/struggle/rules.json`)
+
+When a blow reaches a fighter who is swinging back in the same moment (their active frames or the last wind-up tick),
+facing them and in reach, and both blows are heavy (or both fighters are armed and one blow is heavy: a blade lock),
+`CombatSystem.strongMeet` starts a struggle instead of the hit. Two jutsu projectiles of opposed casters whose clash
+powers are within 35% (and both ≥ 8) are held where they meet (`JutsuClash.struggle`) while their casters struggle.
+Both are stunned and held facing each other; the meter (−1..+1) moves with each player attack press (0.09; ×1.5 for
+presses 3–6 ticks apart, ×0.5 under 2) and each NPC tick (0.022), × √(power ratio) capped at 2. At ±1, or after 40
+ticks (a tie under 0.2), it ends: the winner knocks the loser back (1.5), staggers them (24) and adds 30 posture; a tie
+throws both back (0.9, 10 ticks); a jutsu struggle's winner flies on, the loser's is snuffed, a tie bursts both. 60
+ticks before the same fighter can struggle again. A HUD bar (`StruggleSync` packet), sparks, grinding and shake.
+
+### Tells (`combat/CombatTells`; `"tell"` in move JSON)
+
+NPCs of class B and up, legends and tailed beasts show a tell before a move: its JSON `tell` (`ticks`, `type`), else a
+red 9-tick tell on guard breakers and a white 8-tick tell on heavy moves. The wind-up is stretched to at least the
+tell (× 1.25 easy, 0.85 hard, clamped 6–12). White glint + bell = parryable; red glint + a low evoker hum =
+unblockable (guard and parry don't stop it, a dodge does). The beast's slam, claw and claw-back carry tells in JSON
+(`tools/animgen/gen_moves_unarmed.py` writes them).
+
+### Pattern memory (`combat/PatternMemory`)
+
+Ninjas fighting a player note each opener (`opener:<move>`), each two-move string (`string:<a>><b>`) and each jutsu
+(`jutsu:<id>`) the player uses: +adapt rate per repeat (class D 0.4, C 0.7, B 1.0, A 1.3, S/legend 1.6), fading 8%
+a second. At 3 the pattern is **read**: the ninja reacts to its wind-up +60% more often (below 3 the bonus grows with
+the square of the score), switches between a parry and a perfectly timed slip, sidesteps that jutsu as it is cast,
+and says so once ("<name> has read your pattern!" above the hotbar, a glint over its head).
+
+Tests: `gametest/EvasionGameTests` (data, context, a real incoming slip, frames and perfect windows, follow-ups,
+Substitution and Body Flicker as evasions, NPC picks, struggle win / tie / heavies meeting, tells from data and the
+unblockable slam, pattern memory rising and fading).

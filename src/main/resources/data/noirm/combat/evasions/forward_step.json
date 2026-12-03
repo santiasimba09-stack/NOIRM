@@ -1,0 +1,35 @@
+{
+  "_comment": "Going in: a short step forward; the next attack within the window comes out as a dash strike.",
+  "priority": 10,
+  "when": {
+    "direction": [
+      "forward"
+    ],
+    "airborne": false
+  },
+  "motion": {
+    "speed": 0.85,
+    "lift": 0.08
+  },
+  "timing": {
+    "ticks": 8,
+    "iframes": 5,
+    "perfect": 3
+  },
+  "cost": {
+    "stamina": 0.8
+  },
+  "animations": {
+    "any": "noirm:dodge_step_forward"
+  },
+  "follow_ups": [
+    {
+      "type": "counter",
+      "window": 14
+    },
+    {
+      "type": "dash_strike",
+      "window": 8
+    }
+  ]
+}

@@ -4024,5 +4024,11 @@
   "downed.noirm.carried_safe": "%s carried you to safety: you get up",
   "downed.noirm.bar_carried": "Carried by %s, away from the enemies…",
   "downed.noirm.bar_carried_safe": "Carried by %s: safe, getting you up…",
-  "downed.noirm.dropped": "Your carrier was hit: you're dropped!"
+  "downed.noirm.dropped": "Your carrier was hit: you're dropped!",
+  "hud.noirm.struggle": "STRUGGLE",
+  "hud.noirm.struggle.mash": "Mash attack!",
+  "hud.noirm.struggle.won": "You broke through!",
+  "hud.noirm.struggle.lost": "Overpowered!",
+  "hud.noirm.struggle.tie": "Both thrown back!",
+  "message.noirm.pattern.read": "%s has read your pattern!"
 }

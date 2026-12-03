@@ -2,6 +2,35 @@
 
 Newest first. One entry per working session or PR.
 
+## 2026-12-02 — NOIRM v0.9 (= v0.27.0): the combat evasion wave (branch `claude/wave-combat-evasion`; protocol 43)
+
+Brief and design: [`WAVE_COMBAT_EVASION.md`](WAVE_COMBAT_EVASION.md); how it works and how to add an evasion:
+[`COMBAT_DESIGN.md`](COMBAT_DESIGN.md), last section; skill `add-evasion`.
+
+- **Evasions, picked by context.** The dodge key no longer does one fixed dash. 14 evasions are JSON files
+  (`data/noirm/combat/evasions/`) with their own motion, i-frames, perfect window, cost, cooldown, look, context, who may
+  use them and follow-ups. The server reads what you're doing and the highest-priority match goes off: **roll** (the
+  fallback: your style's own dodge, unchanged), **forward step** (into a dash strike), **backflip** (hold S), **circle
+  step** (locked on + sideways: orbit the target), **wall kick** (dodge into a wall), **air step** (once per jump),
+  **slip** (dodge as a hit lands: barely moves, 5-tick perfect window, 20-tick counter), style evasions (**Drunken
+  sway**, **Iai draw-step** into a near-instant draw, **Wind Step gale step**, **Crane leap**), and ninja evasions
+  (**sneak + dodge**: the **Substitution** if a hit is landing, else the **Body Flicker**; **guard + dodge**: the Hyūga
+  **Rotation**), paying their jutsu's chakra and cooldown. NPCs use the same system and now evade just before the hit.
+  The client sends "S held" with the dodge (protocol 42 → 43 after merging v0.8).
+- **Struggles.** Two heavies meeting at the same moment, a blade lock, or two strong jutsu of close power lock both
+  fighters for up to 2 s: mash attack (a steady rhythm pushes more), NPCs push by power. The winner knocks the loser
+  back and staggers them; a tie throws both back; in a jutsu struggle the winner's jutsu flies on. A HUD bar, sparks,
+  grinding, shake. Numbers: `data/noirm/combat/struggle/rules.json`. One new packet.
+- **Enemy tells.** Ninjas of class B and up, legends and tailed beasts flash a tell before big blows and their wind-up
+  is at least the tell (6–12 ticks, longer on easy, shorter on hard): a white glint and a bell = parryable, a red glint
+  and a low hum = unblockable (only a dodge works). Guard breakers tell red; the tailed beast's slam is red, its claws
+  white (`tell` in move JSON).
+- **Pattern memory.** Ninjas remember your openers, two-move strings and spammed jutsu; repeats build up (faster for
+  stronger ninjas), and fade 8% a second. Once read, they react to it much more often (a parry or a timed slip), dodge
+  that jutsu as you cast it, and you see "<name> has read your pattern!".
+- Tests: `EvasionGameTests` (15: data, context, a real slip, frames and windows, follow-ups, Substitution and Body
+  Flicker, NPC picks, struggle win, tie and heavies meeting, tells and the unblockable slam, pattern memory).
+
 ## 2026-12-02 — NOIRM v0.8 (= v0.26.0): the downed polish (branch `claude/wave-downed-polish`; protocol 42)
 
 Brief and design: [`WAVE_DOWNED_POLISH.md`](WAVE_DOWNED_POLISH.md).
