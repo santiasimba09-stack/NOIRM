@@ -1,0 +1,11 @@
+{
+  "name": "summon.noirm.snakes",
+  "home": "",
+  "master": "noirm:orochimaru",
+  "tiers": [
+    { "size": "small", "entity": "noirm:snake", "variant": "wild", "chakra": 20, "seconds": 45 },
+    { "size": "medium", "entity": "noirm:snake", "variant": "partner", "chakra": 45, "seconds": 600 },
+    { "size": "large", "entity": "noirm:snake", "variant": "battle", "chakra": 100, "seconds": 90, "bond": 3 },
+    { "size": "giant", "entity": "noirm:snake", "variant": "giant", "chakra": 260, "seconds": 45, "bond": 4, "chance": 0.35 }
+  ]
+}

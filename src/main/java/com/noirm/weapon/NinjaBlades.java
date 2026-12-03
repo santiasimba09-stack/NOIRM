@@ -43,10 +43,12 @@ public final class NinjaBlades {
 
     /** The White Chakra Sabre: a master's tanto; stronger, tougher, a longer backstab stun. */
     public static final RegistryObject<NinjaBladeItem> WHITE_CHAKRA_SABRE = blade("white_chakra_sabre", Rarity.EPIC);
+    /** The Kusanagi (wave "Orochimaru"): long, straight and light, drawn from a seal; his graduation sword. */
+    public static final RegistryObject<NinjaBladeItem> KUSANAGI = blade("kusanagi", Rarity.EPIC);
 
     /** Blades only a master gives (no recipe, never carried by ninjas): the white chakra sabre. */
     public static boolean isMasterGift(net.minecraft.resources.ResourceLocation id) {
-        return id != null && id.getPath().equals("white_chakra_sabre");
+        return id != null && (id.getPath().equals("white_chakra_sabre") || id.getPath().equals("kusanagi"));
     }
 
     private NinjaBlades() {}

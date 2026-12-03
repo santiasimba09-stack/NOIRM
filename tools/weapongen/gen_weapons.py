@@ -606,6 +606,33 @@ def white_chakra_sabre(glow=False):
     return cv
 
 
+KUSANAGI_STEEL = Mat(0xFFFFFF, 0xE4E8EE, 0xB4BCC8, 0x6E7888, 0x2C323C)
+VIOLET = Mat(0xC9A8E8, 0x8A5AB8, 0x63408A, 0x41285C, 0x20132E)
+
+
+def kusanagi():
+    """The Kusanagi (wave "Orochimaru"): a long, very straight and narrow blade with no guard to speak of, a thin
+    dark collar and a slender black grip wrapped in violet; the blade's edge catches a cold white line."""
+    cv = Canvas()
+    start, end = (1.4, 14.6), (15.0, 1.0)
+    base = blade(KUSANAGI_STEEL, 191, double=True, ridge=0.04)
+
+    def cold(c):
+        col = base(c)
+        if col is not None and abs(c.n) < 0.12 and 0.1 < c.k < 0.95:
+            col = mix(col, WHITE_LIGHT.light, 0.5)
+        return col
+    along(cv, start, end, [
+        (0.00, 0.04, 0.7, 0.7, metal(DSTEEL, 192)),
+        (0.04, 0.30, 0.66, 0.66, wrap_diamond(LACQ_BLACK, VIOLET, 193, 1.0)),
+        (0.30, 0.33, 0.95, 0.95, metal(DSTEEL, 194)),
+        (0.33, 0.92, 0.62, 0.55, cold),
+        (0.92, 1.00, 0.55, 0.0, cold),
+    ])
+    outline(cv)
+    return cv
+
+
 def ninjato():
     cv = Canvas()
     along(cv, (1.2, 14.8), (14.9, 1.1), [
@@ -1047,6 +1074,8 @@ ICONS = {
     "yari": lambda: yari(),
     "tekko_kagi": lambda: tekko_kagi(),
     "tessen": tessen,
+    # the Orochimaru wave
+    "kusanagi": kusanagi,
 }
 
 # Chakra-flow glow layers (drawn full-bright over the weapon by the item model).
@@ -1069,7 +1098,8 @@ def write_sabre_models():
     flow = {"parent": "minecraft:item/handheld", "loader": "forge:item_layers",
             "textures": {"layer0": "noirm:item/white_chakra_sabre", "layer1": "noirm:item/white_chakra_sabre_glow"},
             "forge_data": {"layers": {"1": {"block_light": 15, "sky_light": 15}}}}
-    for name, data in (("white_chakra_sabre", plain), ("white_chakra_sabre_flow", flow)):
+    kusanagi_model = {"parent": "minecraft:item/handheld", "textures": {"layer0": "noirm:item/kusanagi"}}
+    for name, data in (("white_chakra_sabre", plain), ("white_chakra_sabre_flow", flow), ("kusanagi", kusanagi_model)):
         with open(os.path.join(mdir, name + ".json"), "w") as f:
             f.write(json.dumps(data, indent=2) + "\n")
 

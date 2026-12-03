@@ -13,6 +13,7 @@ import java.util.Map;
 @Mod.EventBusSubscriber(modid = Noirm.MOD_ID)
 public final class SummonContracts {
     public static final ResourceLocation TOADS = Noirm.id("toads");
+    public static final ResourceLocation SNAKES = Noirm.id("snakes");
 
     private static Map<ResourceLocation, SummonContract> contracts = Map.of();
 

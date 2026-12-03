@@ -28,6 +28,7 @@ Paths are under `src/main/resources/` unless they start with `docs/`.
 | `textures/models/armor/**`, drapes, `assets/noirm/gear/drapes.json`, clan wear icons/models/recipes, `docs/screenshots/gear-clan-wear.png` | `tools/gear/gen_gear.py`, `more_gear.py`, `armor_wave.py`, `clan_wear.py`, `drape_art.py` (`hd.py` helper) | Rerun the script. |
 | Copy Ninja armour set | `tools/gear/master_wear.py` | Rerun. |
 | Toad Sage armour set (Jiraiya) | `tools/gear/toad_sage_wear.py` | Rerun. |
+| Snake Sannin armour set (Orochimaru) | `tools/gear/snake_sannin_wear.py` | Rerun. |
 | Jiraiya-wave item icons (contract scroll, toad oil, Rasengan aids, notebook, letters, charm, page) | `tools/icons/gen_jiraiya_icons.py` | Rerun. |
 | Toad model and texture (`models/bb/toad.bbmodel`, `textures/entity/toad/toad*.png`) | `tools/beastgen/gen_toad.py` | Rerun (if the owner edits the model in Blockbench, the owner's file wins). |
 | Master item icons, training icons, guide icons, effect icons | `tools/icons/gen_master_icons.py`, `gen_training_icons.py`, `gen_guide_icons.py`, `gen_effect_icons.py` | Rerun. |
