@@ -34,3 +34,36 @@ points to him, and he comes in a later wave.
   - **Sources:** very rare. Senju bodies (legends, ruins), Orochimaru's labs and his "experiment" offer.
 - **Ties into:** Orochimaru's arc (Cell Studies, Hashirama implant), Kabuto as an ally (a better implant chance),
   Tsunade's medical training (medical skill), the clan system (`traits/`, clan perks), the downed and death rules.
+
+## Refinements chosen by the owner (2026-12-03)
+**Balancers** (all three):
+1. **Drawbacks come along.** An implant gives the clan's full perks **and its canon weaknesses** (Uchiha strain,
+   Kaguya illness, Hōzuki frailty…). Stacking clans stacks their curses.
+2. **Genetic load.**
+   - Each clan adds load. Above a threshold the body glitches: random stat flickers, chakra hiccups, and a chance
+     that rejection flares up again.
+   - Medical skill raises the threshold.
+   - This keeps the "no hard limit" rule, but with growing pressure.
+3. **Expression grows over days.** A new clan's perks start at 20% and rise to 100% over several in-game days as
+   the body adapts.
+
+**Extras:**
+- **Hashirama cells:**
+  - they regrow severed limbs (the gore system);
+  - they feed the Sharingan: less strain, cheaper Izanagi (Danzō's trick);
+  - **visible wood grain** creeps over the skin as the cells take over, held back by a **limiter seal** from
+    Jiraiya or an Uzumaki.
+- **Compatibility and world consequences:**
+  - related clans accept each other more easily (Senju–Uzumaki cousins; Hyūga–Uchiha share an ancient root), while
+    unrelated clans fight each other;
+  - harvesting DNA is desecration: villages turn hostile if they catch you, and crew mates react;
+  - carrying many clans raises hunter heat;
+  - a black market buys and sells samples.
+- **A gene lab block:** craftable. It stores samples without spoiling, purifies them, and runs the implant
+  procedure with a medical minigame; Kabuto or Tsunade as helpers raise the odds.
+
+**Not chosen:** DNA as the Edo Tensei ingredient, and the Jūgo DNA / Curse Mark / Sage Mode link. Keep Edo Tensei's
+max-health cost as designed.
+
+**Future (don't build):** Uchiha + Senju DNA or Hashirama cells → the Rinnegan path (with Pain, later). Leave room in
+the data model.
