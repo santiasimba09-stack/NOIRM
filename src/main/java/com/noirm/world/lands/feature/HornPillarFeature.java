@@ -27,7 +27,7 @@ public class HornPillarFeature extends Feature<NoneFeatureConfiguration> {
     @Override
     public boolean place(FeaturePlaceContext<NoneFeatureConfiguration> context) {
         WorldGenLevel level = context.level();
-        BlockPos origin = context.origin();
+        BlockPos origin = Shapes3.fit(level, context.origin(), 17);
         RandomSource random = context.random();
         if (!level.getBlockState(origin.below()).isSolidRender(level, origin.below())) {
             return false;

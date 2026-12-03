@@ -7,6 +7,8 @@ package com.noirm.world.lands;
 public enum LandBiome {
     FIRE_FOREST("noirm:fire_forest"),
     FIRE_GIANT_GROVE("noirm:fire_giant_grove"),
+    /** The Land of Fire's rivers: green water, mossy banks and beds, fallen logs across them. */
+    FIRE_RIVER("noirm:fire_river"),
     WIND_DUNES("noirm:wind_dunes"),
     WIND_CANYONS("noirm:wind_canyons"),
     MIST_ISLES("noirm:mist_isles"),
@@ -62,7 +64,7 @@ public enum LandBiome {
             return MYOBOKU;
         }
         if (c.has(LandMap.RIVER) && h < LandMap.SEA_LEVEL + 0.5) {
-            return RIVER;
+            return c.kind == LandKind.FIRE ? FIRE_RIVER : RIVER;
         }
         double v = map.variety(c.x, c.z), w = map.variety2(c.x, c.z);
         return switch (c.kind) {

@@ -36,6 +36,7 @@
       "minecraft:lake_lava_surface"
     ],
     [
+      "noirm:mossy_rock",
       "minecraft:amethyst_geode"
     ],
     [
@@ -81,9 +82,10 @@
     ],
     [
       "noirm:giant_tree_sparse",
+      "noirm:fallen_log",
+      "noirm:fire_trees",
       "minecraft:glow_lichen",
       "minecraft:forest_flowers",
-      "minecraft:trees_birch_and_oak",
       "minecraft:flower_default",
       "minecraft:patch_grass_forest",
       "minecraft:brown_mushroom_normal",
