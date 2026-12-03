@@ -25,6 +25,7 @@ Brief and design: [`WAVE_DNA.md`](WAVE_DNA.md) ("Design as built"). Every number
 - **Gene lab** block (craftable): stores and purifies samples, runs the implant as a three-beat timing minigame.
 - `/noirm dna` (status, odds, cheats for testing). Room left for the Rinnegan path (`Genome.rinneganPath`).
 - Tests: `DnaGameTests` (17).
+
 ## 2026-12-03 — NOIRM v0.13 (= v0.31.0): the biome beauty pass (branch `claude/wave-biomes`; no packet changes)
 
 Brief and numbers: [`WAVE_BIOMES.md`](WAVE_BIOMES.md) ("As built"). **New chunks only:** explore new land or start a
