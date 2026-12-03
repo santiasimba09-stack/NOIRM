@@ -148,15 +148,15 @@ public class MasterNinja extends SparringNinja {
     }
 
     /**
-     * Sets their stats to {@code level} of the master's own. Against a student, never below the
-     * student's own stats (an even fight), and never above full strength.
+     * Their stats for a spar against {@code student}: {@code min(their own, the student's x edge)} (wave "feel": a
+     * spar adapts to you and never goes past the master's real strength). Without a student, full strength.
      */
-    private void applyStrength(MasterDefinition def, float level, Player student) {
+    private void applyStrength(MasterDefinition def, float edge, Player student) {
         MasterDefinition.Stats stats = def.stats();
         ShinobiData data = student == null ? null : ShinobiCapability.get(student).orElse(null);
-        float speed = scaled(stats.speed(), level, data == null ? 0 : data.getSpeed());
-        float taijutsu = scaled(stats.taijutsu(), level, data == null ? 0 : data.getTaijutsu());
-        float vitality = scaled(stats.vitality(), level, data == null ? 0 : data.getVitality());
+        float speed = data == null ? stats.speed() : sparStat(stats.speed(), data.getSpeed(), edge);
+        float taijutsu = data == null ? stats.taijutsu() : sparStat(stats.taijutsu(), data.getTaijutsu(), edge);
+        float vitality = data == null ? stats.vitality() : sparStat(stats.vitality(), data.getVitality(), edge);
         setStat(TrainingSystem.Stat.VITALITY, vitality);
         setCombatStats(speed, taijutsu);
     }
@@ -174,8 +174,9 @@ public class MasterNinja extends SparringNinja {
         setHealth(getMaxHealth());
     }
 
-    private static float scaled(float full, float level, float floor) {
-        return Math.min(full, Math.max(full * level, floor));
+    /** A master's stat in a spar: the student's x {@code edge}, never above the master's own. */
+    public static float sparStat(float own, float student, float edge) {
+        return Math.min(own, Math.max(1f, student * edge));
     }
 
     @Override
@@ -385,6 +386,7 @@ public class MasterNinja extends SparringNinja {
                 return InteractionResult.CONSUME;
             }
             com.noirm.master.Apprentices.talk(serverPlayer, this);
+            com.noirm.master.LessonTrials.talk(serverPlayer, masterId(), definition()); // lesson trials: stories, errands, waits
             com.noirm.master.MasterPackets.open(serverPlayer, this);
         }
         return InteractionResult.CONSUME;
@@ -448,7 +450,7 @@ public class MasterNinja extends SparringNinja {
         sparTaken = 0;
         sparGuards = 0;
         sparJutsu = 0;
-        applyStrength(def, MasterSystem.sparLevel(student, masterId(), def), student);
+        applyStrength(def, MasterSystem.sparEdge(student, masterId(), def), student);
         setHealth(getMaxHealth());
         setTarget(student);
     }

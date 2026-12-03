@@ -94,31 +94,18 @@ public final class MasterPackets {
                     blocker == null ? Component.empty() : blocker, rows, Apprentices.status(player, data, id, def));
         }
 
-        /** "Taijutsu 20 · after Gate of Opening · Gate of Opening ★1", or "Pass the test". */
+        /** "200 ryo · after Gate of Opening · a trial (3 steps)", or "Pass the test". */
         private static Component needs(MasterDefinition def, MasterDefinition.Lesson lesson) {
             List<Component> parts = new ArrayList<>();
-            if (lesson.neededRank() != null) {
-                parts.add(lesson.neededRank().title());
-            }
             if (lesson.ryo() > 0) {
                 parts.add(com.noirm.economy.Ryo.text(lesson.ryo()));
-            }
-            if (lesson.taijutsu() > 0) {
-                parts.add(Component.translatable("screen.noirm.master.need.taijutsu", MasterSystem.fmt(lesson.taijutsu())));
-            }
-            if (lesson.speed() > 0) {
-                parts.add(Component.translatable("screen.noirm.master.need.speed", MasterSystem.fmt(lesson.speed())));
-            }
-            if (lesson.control() > 0) {
-                parts.add(Component.translatable("screen.noirm.master.need.control", MasterSystem.fmt(lesson.control())));
             }
             for (String before : lesson.after()) {
                 def.lesson(before).ifPresent(l -> parts.add(Component.translatable("screen.noirm.master.need.after",
                         Component.translatable(l.titleKey()))));
             }
-            for (var practice : lesson.mastery().entrySet()) {
-                parts.add(Component.translatable("screen.noirm.master.need.practice",
-                        com.noirm.dojutsu.Sharingan.jutsuName(practice.getKey()), practice.getValue()));
+            if (lesson.hasTrial()) {
+                parts.add(Component.translatable("screen.noirm.master.need.trial", lesson.trial().size()));
             }
             if (parts.isEmpty()) {
                 return Component.translatable(lesson.test() ? "screen.noirm.master.need.test" : "screen.noirm.master.need.nothing");

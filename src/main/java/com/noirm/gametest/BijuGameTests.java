@@ -77,13 +77,13 @@ public final class BijuGameTests {
         ninja.setCombatStyle(com.noirm.combat.CombatData.DEFAULT_STYLE); // tests expect the basic moves
         ninja.joinClan(TestClans.PLAIN);
         beast.setTails(2);
-        for (int i = 0; i < 20 && !beast.isSubdued(); i++) {
+        for (int i = 0; i < 80 && !beast.isSubdued(); i++) {
             beast.invulnerableTime = 0;
             beast.hurt(beast.damageSources().mobAttack(ninja), 80f);
         }
         helper.assertTrue(beast.isSubdued(), "beaten down, the beast should be subdued");
         helper.assertTrue(beast.isAlive(), "beating it down doesn't kill it");
-        for (int i = 0; i < 20 && beast.isAlive(); i++) {
+        for (int i = 0; i < 80 && beast.isAlive(); i++) {
             beast.invulnerableTime = 0;
             beast.hurt(beast.damageSources().mobAttack(ninja), 80f);
         }

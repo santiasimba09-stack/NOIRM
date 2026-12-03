@@ -27,88 +27,169 @@
     {
       "id": "healing_palm",
       "jutsu": "noirm:medical/healing_palm",
-      "rank": "genin",
       "ryo": 200,
-      "control": 10
+      "trial": [
+        {
+          "type": "errand",
+          "item": "minecraft:sweet_berries",
+          "count": 8
+        },
+        {
+          "type": "drill",
+          "event": "water_walk",
+          "amount": 60
+        },
+        {
+          "type": "spar"
+        }
+      ]
     },
     {
       "id": "poison_lore",
       "perk": "poison_lore",
-      "rank": "genin",
-      "ryo": 150
+      "ryo": 150,
+      "trial": [
+        {
+          "type": "errand",
+          "item": "minecraft:spider_eye",
+          "count": 4
+        },
+        {
+          "type": "wait",
+          "days": 1
+        }
+      ]
     },
     {
       "id": "pill_lore",
       "perk": "pill_lore",
-      "rank": "genin",
-      "ryo": 200
+      "ryo": 200,
+      "trial": [
+        {
+          "type": "errand",
+          "item": "minecraft:brown_mushroom",
+          "count": 8
+        },
+        {
+          "type": "wait",
+          "days": 1
+        }
+      ]
     },
     {
       "id": "pill_supply",
       "service": "pill_supply",
-      "rank": "genin",
       "ryo": 250
     },
     {
       "id": "chakra_scalpel",
       "jutsu": "noirm:medical/chakra_scalpel",
-      "rank": "chunin",
       "ryo": 500,
-      "control": 16,
       "after": [
         "healing_palm"
       ],
-      "mastery": {
-        "noirm:medical/healing_palm": 1
-      }
+      "trial": [
+        {
+          "type": "drill",
+          "event": "jutsu:noirm:medical/healing_palm",
+          "amount": 10
+        },
+        {
+          "type": "spar"
+        }
+      ]
     },
     {
       "id": "deep_mend",
       "jutsu": "noirm:medical/deep_mend",
-      "rank": "chunin",
       "ryo": 700,
-      "control": 18,
       "after": [
         "healing_palm"
       ],
-      "mastery": {
-        "noirm:medical/healing_palm": 2
-      }
+      "trial": [
+        {
+          "type": "drill",
+          "event": "jutsu:noirm:medical/healing_palm",
+          "amount": 25
+        },
+        {
+          "type": "field",
+          "event": "kill_ninja",
+          "amount": 3
+        },
+        {
+          "type": "spar"
+        }
+      ]
     },
     {
       "id": "hundred_healings",
       "jutsu": "noirm:medical/hundred_healings",
-      "rank": "jonin",
       "ryo": 2500,
-      "control": 28,
       "after": [
         "deep_mend"
       ],
-      "mastery": {
-        "noirm:medical/deep_mend": 2
-      }
+      "trial": [
+        {
+          "type": "drill",
+          "event": "jutsu:noirm:medical/deep_mend",
+          "amount": 25
+        },
+        {
+          "type": "drill",
+          "event": "water_walk",
+          "amount": 180
+        },
+        {
+          "type": "wait",
+          "days": 2
+        },
+        {
+          "type": "spar"
+        }
+      ]
     },
     {
       "id": "eye_transplant",
       "service": "eye_transplant",
-      "rank": "jonin",
       "ryo": 1500
     },
     {
       "id": "high_grade_pills",
       "perk": "high_grade_pills",
-      "rank": "jonin",
       "ryo": 2000,
-      "control": 25,
       "after": [
         "pill_lore"
+      ],
+      "trial": [
+        {
+          "type": "errand",
+          "item": "minecraft:glistering_melon_slice",
+          "count": 4
+        },
+        {
+          "type": "wait",
+          "days": 1
+        },
+        {
+          "type": "spar"
+        }
       ]
     },
     {
       "id": "viper_style",
       "style": "noirm:viper",
-      "rank": "genin",
-      "ryo": 300
+      "ryo": 300,
+      "trial": [
+        {
+          "type": "field",
+          "event": "kill",
+          "amount": 6
+        },
+        {
+          "type": "spar"
+        }
+      ]
     }
   ]
 }

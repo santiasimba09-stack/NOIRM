@@ -4222,5 +4222,9 @@
   "biome.noirm.lightning_peaks": "Picos del Rayo",
   "biome.noirm.earth_wastes": "Páramos de roca de la Tierra",
   "biome.noirm.myoboku": "Monte Myōboku",
-  "hud.noirm.ui.health": "Vida"
+  "hud.noirm.ui.health": "Vida",
+  "screen.noirm.master.need.trial": "una prueba (%s pasos)",
+  "screen.noirm.master.why.trial": "Prueba %s/%s: %s",
+  "message.noirm.master.trial_start": "%s te pone una prueba para %s. Pásala y la lección es tuya.",
+  "message.noirm.master.trial_passed": "¡Prueba superada: %s!"
 }
