@@ -59,6 +59,7 @@ Fail now and then while the machine is busy; each passed on the next run (none r
 `woodlockingwallclosesthensplinters`, `outpostisbuilt`, `vacuumwavecutsallaround`, `despawnrules` (mostly on a freshly
 generated test world), `groupmatesjointhefight`, `dodgeIntoCounterLandsBehind`, `wavesRollOverAndCarry`,
 `ninjasCastFromTheirOwnSet`, `catchingAMobChangesWhatItDoes`, `aHurtNinjaSwallowsABloodPill`, `amaterasuBurnsThroughWater`.
+`wardsCoverTheHiddenVillage` fails for some world seeds (a seed-dependent edge check, seen on the masters wave's fresh test world; not root-caused).
 
 ## Where the rest went
 

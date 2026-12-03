@@ -83,7 +83,7 @@ public final class ApprenticeGameTests {
 
     // ---------------------------------------------------------------- data
 
-    @GameTest(template = "empty", batch = "noirm_apprentice_data")
+    @GameTest(template = "empty", batch = "noirm_apprentice")
     public static void kakashiLoadsWithHisApprenticeship(GameTestHelper helper) {
         MasterDefinition def = def();
         helper.assertTrue(def != null && Apprentices.isCanon(def), "kakashi.json loads with an apprenticeship");
@@ -272,7 +272,7 @@ public final class ApprenticeGameTests {
 
     // ---------------------------------------------------------------- lessons
 
-    @GameTest(template = "empty", batch = "noirm_apprentice_lessons")
+    @GameTest(template = "empty", batch = "noirm_apprentice")
     public static void kakashisLessonsOpenWithTheirArcs(GameTestHelper helper) {
         floor(helper);
         ServerPlayer player = ProgressGameTests.player(helper);
@@ -347,7 +347,7 @@ public final class ApprenticeGameTests {
 
     // ---------------------------------------------------------------- graduation and rivals
 
-    @GameTest(template = "empty", batch = "noirm_apprentice_grad")
+    @GameTest(template = "empty", batch = "noirm_apprentice")
     public static void graduationGivesTitleOutfitAndSabre(GameTestHelper helper) {
         floor(helper);
         ServerPlayer player = ProgressGameTests.player(helper);
@@ -369,7 +369,7 @@ public final class ApprenticeGameTests {
         helper.succeed();
     }
 
-    @GameTest(template = "empty", batch = "noirm_apprentice_rival")
+    @GameTest(template = "empty", batch = "noirm_apprentice")
     public static void rivalsWontShareAPupil(GameTestHelper helper) {
         MasterProgress progress = new MasterProgress();
         Apprenticeship rivalOfGuy = new Apprenticeship(List.of(), List.of(), List.of(), List.of(MasterData.MIGHT_GUY), "",
@@ -392,7 +392,7 @@ public final class ApprenticeGameTests {
 
     // ---------------------------------------------------------------- the master's eye, aid, the pack
 
-    @GameTest(template = "empty", batch = "noirm_apprentice_eye")
+    @GameTest(template = "empty", batch = "noirm_apprentice")
     public static void theMastersEyeSetsHomework(GameTestHelper helper) {
         helper.assertTrue("guards".equals(Apprentices.habitOf(new MasterNinja.SparStats(2, 8, 1, 1))), "takes hits: guard");
         helper.assertTrue("dodges".equals(Apprentices.habitOf(new MasterNinja.SparStats(1, 2, 9, 1))), "only guards: dodge");

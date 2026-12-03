@@ -109,7 +109,8 @@ Quick runner: one system's tests in 2–3 min instead of about 4 min × 2 for th
 | Coordinator | not shown by the harness | ~110 | ~4 h (plus a usage-limit pause) | framework, Kakashi, tests, docs |
 | Art helper (cheaper model) | not shown | not shown | stopped at the usage limit | outfit, sabre, icons, Kakashi's look; committed everything before stopping, only its test run was left |
 
-- Test runs: the quick runner twice (77 tests, then 133), the full suite twice at the end.
+- Test runs: the quick runner twice (77 tests, then 133); full suite 670/670 on the old test world; after a fresh world, 668 and 669 of 670 (the misses: the known-flaky Amaterasu test and a seed-dependent village-wards check).
+- Out-of-memory on the second run: the saved list of force-loaded test chunks (3,601 after a full run). `tools/dev/test.sh` now clears it before each run; the quiet apprentice tests share one batch.
 - Client smoke: once (Kakashi spawns, named, rendered in his outfit with no errors). No screenshots.
 - Rework: four existing tests assumed every blade and gear piece is craftable and carried by wanderers; master gifts
   are now marked (`isMasterGift`) and skipped. A grudge check ran after the arc check (fixed: grudge first).
