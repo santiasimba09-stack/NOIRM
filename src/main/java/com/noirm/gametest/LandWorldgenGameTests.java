@@ -13,7 +13,7 @@ import com.noirm.world.lands.LandMap;
 import com.noirm.world.lands.LandPlan;
 import com.noirm.world.lands.LandPlanner;
 import com.noirm.world.lands.LandsChunkGenerator;
-import com.noirm.world.lands.MyobokuToad;
+import com.noirm.summon.Toad;
 import com.noirm.world.lands.PlannedPlacement;
 import com.noirm.world.lands.Road;
 import com.noirm.world.lands.Settlement;
@@ -421,7 +421,7 @@ public final class LandWorldgenGameTests {
 
     @GameTest(template = "empty", batch = "noirm_land_toad", timeoutTicks = 200)
     public static void aMyobokuToadHopsAbout(GameTestHelper helper) {
-        MyobokuToad toad = helper.spawn(NoirmEntities.MYOBOKU_TOAD.get(), 1, 2, 1);
+        Toad toad = helper.spawn(NoirmEntities.MYOBOKU_TOAD.get(), 1, 2, 1);
         helper.runAfterDelay(40, () -> {
             helper.assertTrue(toad.isAlive() && toad.getMaxHealth() >= 20, "the toad lives and is sturdy");
             toad.discard();

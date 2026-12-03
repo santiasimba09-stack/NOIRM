@@ -2,6 +2,41 @@
 
 Newest first. One entry per working session or PR.
 
+## 2026-12-03 — NOIRM v0.16 (= v0.34.0): Jiraiya, the Toad Sage (branch `claude/wave-jiraiya`; protocol 47, renumbered after the DNA wave; no new packets)
+
+Brief and numbers: [`WAVE_JIRAIYA.md`](WAVE_JIRAIYA.md); research and design: [`masters/jiraiya.md`](masters/jiraiya.md).
+
+- **Jiraiya roams the world's hot springs** (a village onsen, found by its steaming grate; `/noirm master hotspring`
+  builds one), 4 days at each before moving on; villager rumours name the town he's at now, or the nearest village.
+- **His pupil test, "Impress me", in three acts:** make him laugh (pick the most absurd of three clickable lines, or
+  give a gift he likes), survive 90 s of his tadpole toads while he reads, and collect 5 stories from villagers in his
+  research notebook. Failing an act means tomorrow.
+- **11 chapters after the test (12 with it), no rank or stat gates:** the Rasengan in three minigames (water balloon,
+  rubber ball, paper balloon: a timing meter on the action bar; clones widen the last window), the Five-Elements Seal
+  and Unseal, Toad Oil Bullet, Wild Lion's Mane, Toad Mouth Trap, signing the toad contract, Mount Myōboku, Toad Sage
+  Mode with the elders, Swamp of the Underworld, Frog Kata, Barrier Encampment, the spy network, Big Ball Rasengan.
+- **Unique mechanics:** toad letters (written books with live intel: hunters on your trail, sent before the ambush; the
+  war front; where other masters are), writing his novel with him (choices give a book whose tone gives a small
+  passive; Kakashi loves it), Frog Kata's growing reach, toad oil as the Sage crutch, the elders' whack, the
+  hot-springs twist (regeneration, and a caught-peeping scene), the transformation charm (disguise).
+- **A reusable summon system** (`data/noirm/summons/`, `com.noirm.summon`): sign a contract scroll in blood, the
+  chakra you put in picks the size (small messenger, medium partner, large battle toad, rare giant chief), reverse
+  summoning to the contract's home (Myōboku's elders' seat, or a pocket seat in other world types) and back.
+- **A permanent toad partner** like the hound: a name, levels 1–10 capped by your bond with Jiraiya, a mood (feed
+  it sweets, praise it; a sulking toad won't fight), knocked home instead of dying, and the **Toad Oil Flame Bullet**
+  combo (its oil + your fire: +50 %).
+- **A real toad model** for every toad (`tools/beastgen/gen_toad.py`, `docs/entities/toad.md`) with an animated
+  renderer (hops, breathing throat, croaks, tongue, spit, stomp, moods); the vanilla-frog placeholder is gone.
+- **The late arc's set-up:** the last chapter ends with "go with him" or "stay"; he leaves for the rain village, a last
+  letter comes, then "To be continued". The outcome is kept (`late_arc`) for the Pain wave. `/noirm jiraiya return`
+  brings him back.
+- **Boss version:** the Showman (distracted openings), Toad Duo (a battle toad, Toad Mouth Trap), Sage (Big Ball
+  Rasengan with a tell). **Graduation:** "Disciple of the Toad Sage", the Toad Sage outfit (horned headband with 油,
+  red haori, olive kimono trousers, geta), his scroll (summons 20 % cheaper), the dedication page.
+- Framework additions any master can use: `choice` steps, per-master story flags, hot-spring homes, away-on-errand,
+  talk/gift/arc/boss hooks. Commands: `/noirm summon ...`, `/noirm jiraiya ...`, `/noirm master hotspring|choose`.
+- Tests: `JiraiyaGameTests` (21). Full suite once on a fresh world: 725/728; the two flaky ones passed alone, and the
+  third (`wardsBuildTheSameVillageAsTheCore`) depends on the world seed (worldgen untouched here).
 ## 2026-12-03 — NOIRM v0.15 (= v0.33.0): clan DNA and Hashirama cells (branch `claude/wave-dna`; protocol 46)
 
 Brief and design: [`WAVE_DNA.md`](WAVE_DNA.md) ("Design as built"). Every number is a `dna.*` config option (`TUNING.md`).

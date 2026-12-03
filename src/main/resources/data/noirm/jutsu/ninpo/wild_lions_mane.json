@@ -1,0 +1,5 @@
+{
+  "cast": "tap", "behavior": "lions_mane", "rank": "B",
+  "chakra_cost": 20, "cooldown": 400,
+  "params": { "duration": 240 }
+}

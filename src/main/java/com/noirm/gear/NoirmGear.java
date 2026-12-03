@@ -203,6 +203,12 @@ public final class NoirmGear {
     public static final RegistryObject<Item> COPY_NINJA_VEST = piece("copy_ninja_vest", GearMaterial.FLAK, ArmorItem.Type.CHESTPLATE, "copy_ninja");
     public static final RegistryObject<Item> COPY_NINJA_PANTS = piece("copy_ninja_pants", GearMaterial.CLOTH, ArmorItem.Type.LEGGINGS, "copy_ninja");
     public static final RegistryObject<Item> COPY_NINJA_SANDALS = piece("copy_ninja_sandals", GearMaterial.CLOTH, ArmorItem.Type.BOOTS, "copy_ninja");
+    // The Toad Sage (wave "Jiraiya"): the horned forehead protector with 油, the red haori with yellow circles over the olive
+    // kimono and mesh, olive trousers with mesh at the ankles, wooden geta.
+    public static final RegistryObject<Item> TOAD_SAGE_HEADBAND = piece("toad_sage_headband", GearMaterial.FOREHEAD_PROTECTOR, ArmorItem.Type.HELMET, "toad_sage");
+    public static final RegistryObject<Item> TOAD_SAGE_HAORI = piece("toad_sage_haori", GearMaterial.CLOTH, ArmorItem.Type.CHESTPLATE, "toad_sage", GearPerk.NONE, 0f);
+    public static final RegistryObject<Item> TOAD_SAGE_PANTS = piece("toad_sage_pants", GearMaterial.CLOTH, ArmorItem.Type.LEGGINGS, "toad_sage");
+    public static final RegistryObject<Item> TOAD_SAGE_GETA = piece("toad_sage_geta", GearMaterial.CLOTH, ArmorItem.Type.BOOTS, "toad_sage");
 
     /** The cape-sewing recipe (a chest piece + a cape). */
     private static final DeferredRegister<net.minecraft.world.item.crafting.RecipeSerializer<?>> SERIALIZERS =
@@ -237,9 +243,9 @@ public final class NoirmGear {
 
     private NoirmGear() {}
 
-    /** Outfits only a master gives at graduation (no recipe): the Copy Ninja's set. */
+    /** Outfits only a master gives at graduation (no recipe): the Copy Ninja's and the Toad Sage's sets. */
     public static boolean isMasterGift(net.minecraft.resources.ResourceLocation id) {
-        return id != null && id.getPath().startsWith("copy_ninja_");
+        return id != null && (id.getPath().startsWith("copy_ninja_") || id.getPath().startsWith("toad_sage_"));
     }
 
     private static RegistryObject<Item> piece(String id, GearMaterial material, ArmorItem.Type type, String texture) {

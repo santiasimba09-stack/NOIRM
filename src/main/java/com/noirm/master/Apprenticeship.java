@@ -110,10 +110,13 @@ public record Apprenticeship(List<ResourceLocation> loves, List<ResourceLocation
      *   <li>{@code spar}: pass a spar with them (they fight harder each arc);</li>
      *   <li>{@code errand}: bring {@code count} × {@code item} (taken when you talk to them);</li>
      *   <li>{@code wait}: {@code days} in-game days pass;</li>
-     *   <li>{@code bell}: pass the bell test (the test itself, or a harder rerun later).</li>
+     *   <li>{@code bell}: pass the bell test (the test itself, or a harder rerun later);</li>
+     *   <li>{@code choice}: they say {@code text} and offer {@code options} (clickable in chat); the answer goes into the
+     *       record's {@code flag} and moves the bond (wave "Jiraiya").</li>
      * </ul>
      */
-    public record Step(String type, String event, float amount, int days, Optional<ResourceLocation> item, int count, String text) {
+    public record Step(String type, String event, float amount, int days, Optional<ResourceLocation> item, int count, String text,
+                       String flag, List<Option> options) {
         public static final Codec<Step> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.STRING.fieldOf("type").forGetter(Step::type),
                 Codec.STRING.optionalFieldOf("event", "").forGetter(Step::event),
@@ -121,16 +124,39 @@ public record Apprenticeship(List<ResourceLocation> loves, List<ResourceLocation
                 Codec.intRange(0, 365).optionalFieldOf("days", 1).forGetter(Step::days),
                 ResourceLocation.CODEC.optionalFieldOf("item").forGetter(Step::item),
                 Codec.intRange(1, 64 * 36).optionalFieldOf("count", 1).forGetter(Step::count),
-                Codec.STRING.optionalFieldOf("text", "").forGetter(Step::text)
+                Codec.STRING.optionalFieldOf("text", "").forGetter(Step::text),
+                Codec.STRING.optionalFieldOf("flag", "").forGetter(Step::flag),
+                Option.CODEC.listOf().optionalFieldOf("options", List.of()).forGetter(Step::options)
         ).apply(i, Step::new));
 
+        /** Old-style steps (no choice). */
+        public Step(String type, String event, float amount, int days, Optional<ResourceLocation> item, int count, String text) {
+            this(type, event, amount, days, item, count, text, "", List.of());
+        }
+
         public static final String STORY = "story", DRILL = "drill", FIELD = "field", SPAR = "spar", ERRAND = "errand",
-                WAIT = "wait", BELL = "bell";
+                WAIT = "wait", BELL = "bell", CHOICE = "choice";
 
         /** Whether progress comes from events (drill and field steps). */
         public boolean counted() {
             return DRILL.equals(type) || FIELD.equals(type);
         }
+
+        public Optional<Option> option(String id) {
+            return options.stream().filter(o -> o.id().equals(id)).findFirst();
+        }
+    }
+
+    /**
+     * One answer of a {@code choice} step: shown as a clickable line ({@code master.noirm.<master>.choice.<flag>.<id>}),
+     * answered by the master ({@code ...<id>.reply}); choosing it sets the step's {@code flag} to {@code id} and moves
+     * the bond by {@code bond}.
+     */
+    public record Option(String id, float bond) {
+        public static final Codec<Option> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Codec.STRING.fieldOf("id").forGetter(Option::id),
+                Codec.floatRange(-100, 100).optionalFieldOf("bond", 0f).forGetter(Option::bond)
+        ).apply(i, Option::new));
     }
 
     /** Graduation: finish {@code arcs} (and reach the disciple tier) to earn {@code title} and {@code items}. */

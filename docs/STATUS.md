@@ -1,6 +1,6 @@
 # Project status
 
-_Last updated: 2026-12-03 · branch `claude/wave-dna` · protocol 46 · a short dashboard: history lives in
+_Last updated: 2026-12-03 · branch `claude/wave-jiraiya` (v0.16, on main with v0.12, v0.13 and v0.15) · protocol 47 · a short dashboard: history lives in
 
 [`status/history.md`](status/history.md) and [`CHANGELOG.md`](CHANGELOG.md)._
 
@@ -17,6 +17,13 @@ Inuzuka hound) on top of NOIRM APX 0.1 (= v0.18.0, the baseline). Details: [`CHA
 
 ## In progress
 
+- **NOIRM v0.16 (= v0.34.0), Jiraiya** (2026-12-03, branch `claude/wave-jiraiya`, draft PR): Jiraiya at the hot
+  springs, his three-act impress test, 11 chapters (Rasengan minigames, seals, oil, hair, Toad Mouth, Myōboku, Toad
+  Sage Mode with the elders, swamp, Frog Kata, barrier, spy network), toad letters, his novel, the disguise, the
+  hot-springs twist, the late arc's set-up (go with him or stay, then "to be continued"), his boss phases and
+  graduation outfit; a reusable **summon system** and a **permanent toad partner**; a real toad model. Brief:
+  [`WAVE_JIRAIYA.md`](WAVE_JIRAIYA.md). Waiting for the owner's playtest. Next: Tsunade (reuses the summon system),
+  then Orochimaru; Pain later picks up the `late_arc` flag.
 - **NOIRM v0.15 (= v0.33.0), clan DNA and Hashirama cells** (2026-12-03, branch `claude/wave-dna`, draft PR): DNA
   samples (kit, drops, spoiling, jars, chests), implants with full perks and canon drawbacks growing over days,
   rejection odds (bloods, purity, compatibility, medicine, lab, helper), genetic load glitches, Hashirama cells
@@ -90,8 +97,8 @@ Inuzuka hound) on top of NOIRM APX 0.1 (= v0.18.0, the baseline). Details: [`CHA
 Fail now and then while the machine is busy; each passed on the next run (none root-caused):
 `woodlockingwallclosesthensplinters`, `outpostisbuilt`, `vacuumwavecutsallaround`, `despawnrules` (mostly on a freshly
 generated test world), `groupmatesjointhefight`, `dodgeIntoCounterLandsBehind`, `wavesRollOverAndCarry`,
-`ninjasCastFromTheirOwnSet`, `killingTheScoutCallsTheHuntOff` (once in a full run, 2026-12-03), `heavyHitsSplatAgainstWalls`, `catchingAMobChangesWhatItDoes`, `aHurtNinjaSwallowsABloodPill`, `amaterasuBurnsThroughWater` (2 of 6 full runs on 2026-12-03: the target took no burn damage in 50 ticks).
-`wardsCoverTheHiddenVillage` fails for some world seeds (a seed-dependent edge check, seen on the masters wave's fresh test world; not root-caused).
+`ninjasCastFromTheirOwnSet`, `killingTheScoutCallsTheHuntOff` (once in a full run, 2026-12-03), `heavyHitsSplatAgainstWalls`, `catchingAMobChangesWhatItDoes`, `aHurtNinjaSwallowsABloodPill`, `npcAburameKeepsDistanceAndSpheres`, `beatenNinjaSinks` (once each in the Jiraiya wave's full run; passed alone), `amaterasuBurnsThroughWater` (2 of 6 full runs on 2026-12-03: the target took no burn damage in 50 ticks).
+`wardsCoverTheHiddenVillage` and `wardsBuildTheSameVillageAsTheCore` (seen on the Jiraiya wave's fresh world) fail for some world seeds (a seed-dependent edge check, seen on the masters wave's fresh test world; not root-caused).
 
 ## Where the rest went
 

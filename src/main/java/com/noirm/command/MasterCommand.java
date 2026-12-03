@@ -65,7 +65,32 @@ public final class MasterCommand {
                         .then(Commands.argument("master", StringArgumentType.word()).suggests(CANON)
                                 .executes(ctx -> step(ctx.getSource(), StringArgumentType.getString(ctx, "master")))))
                 .then(Commands.literal("memorial").requires(s -> s.hasPermission(CHEATS))
-                        .executes(ctx -> memorial(ctx.getSource())))));
+                        .executes(ctx -> memorial(ctx.getSource())))
+                .then(Commands.literal("hotspring").requires(s -> s.hasPermission(CHEATS))
+                        .executes(ctx -> hotSpring(ctx.getSource())))
+                // the clickable answers in chat (choice steps, the impress test, the novel...)
+                .then(Commands.literal("choose")
+                        .then(Commands.argument("master", net.minecraft.commands.arguments.ResourceLocationArgument.id()).suggests(MASTERS)
+                                .then(Commands.argument("option", StringArgumentType.word())
+                                        .executes(ctx -> choose(ctx.getSource(), net.minecraft.commands.arguments.ResourceLocationArgument.getId(ctx, "master"),
+                                                StringArgumentType.getString(ctx, "option"))))))));
+    }
+
+    private static int choose(CommandSourceStack source, ResourceLocation master, String option)
+            throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+        ServerPlayer player = source.getPlayerOrException();
+        if (!com.noirm.master.Apprentices.choose(player, master, option)) {
+            player.displayClientMessage(Component.translatable("apprentice.noirm.choice_gone").withStyle(net.minecraft.ChatFormatting.GRAY), true);
+            return 0;
+        }
+        return 1;
+    }
+
+    /** A small hot spring (a stone pool with a steaming grate) at your feet; Jiraiya's haunt. */
+    private static int hotSpring(CommandSourceStack source) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+        ServerPlayer player = source.getPlayerOrException();
+        var pos = com.noirm.master.MasterRoaming.buildHotSpring(player.serverLevel(), player.blockPosition().relative(player.getDirection(), 3));
+        return Cmd.ok(source, "command.noirm.master.hotspring", pos.getX(), pos.getY(), pos.getZ());
     }
 
     private static final SuggestionProvider<CommandSourceStack> CANON = (ctx, builder) -> SharedSuggestionProvider.suggest(

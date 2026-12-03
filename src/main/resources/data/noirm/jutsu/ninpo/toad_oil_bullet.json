@@ -1,0 +1,5 @@
+{
+  "cast": "tap", "behavior": "oil_bullet", "rank": "C",
+  "chakra_cost": 15, "cooldown": 120,
+  "params": { "range": 10 }
+}

@@ -61,9 +61,12 @@ public final class NoirmEntities {
                     .build(Noirm.id("master").toString()));
 
     /** A shopkeeper in a ninja village (see {@code com.noirm.world.village}). */
-    /** A rare toad of Mount Myōboku (world wave 1). */
-    public static final RegistryObject<EntityType<com.noirm.world.lands.MyobokuToad>> MYOBOKU_TOAD = ENTITY_TYPES.register("myoboku_toad",
-            () -> EntityType.Builder.<com.noirm.world.lands.MyobokuToad>of(com.noirm.world.lands.MyobokuToad::new, MobCategory.CREATURE)
+    /**
+     * A toad of Mount Myōboku: the rare wild ones, the elders, and every summoned toad (wave "Jiraiya",
+     * {@link com.noirm.summon.Toad}); the size here is the wild one's, each kind scales it.
+     */
+    public static final RegistryObject<EntityType<com.noirm.summon.Toad>> MYOBOKU_TOAD = ENTITY_TYPES.register("myoboku_toad",
+            () -> EntityType.Builder.<com.noirm.summon.Toad>of(com.noirm.summon.Toad::new, MobCategory.CREATURE)
                     .sized(0.8f, 0.8f).clientTrackingRange(10).build(Noirm.id("myoboku_toad").toString()));
 
     public static final RegistryObject<EntityType<com.noirm.entity.VillageMerchant>> VILLAGE_MERCHANT = ENTITY_TYPES.register("village_merchant",
@@ -145,7 +148,7 @@ public final class NoirmEntities {
         event.put(TRAINING_DUMMY.get(), TrainingDummy.createAttributes().build());
         event.put(TAILED_BEAST.get(), TailedBeast.createAttributes().build());
         event.put(VILLAGE_MERCHANT.get(), com.noirm.entity.VillageMerchant.createAttributes().build());
-        event.put(MYOBOKU_TOAD.get(), com.noirm.world.lands.MyobokuToad.createAttributes().build());
+        event.put(MYOBOKU_TOAD.get(), com.noirm.summon.Toad.createAttributes().build());
         event.put(NATURE_SPIRIT.get(), com.noirm.senjutsu.NatureSpirit.createAttributes().build());
     }
 

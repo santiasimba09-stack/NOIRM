@@ -193,6 +193,20 @@ Ranges are "safe" in the sense that nothing breaks; outside them, things still w
 | Breeding speed | same class → `BREED_SHARE_PER_MIN`, `BREED_FLAT_PER_MIN` | Share of the colony and flat insects added per minute | — | code (rebuild) |
 | An insect technique's cost | `data/noirm/jutsu/aburame/<jutsu>.json` → `hiden.insects`, `hiden.share` | Insects it spends (flat, or a share of the colony) | — | data + `/reload` |
 
+### Jiraiya, summons and toads (wave "Jiraiya")
+
+| Wish | File and key | What the number means | Safe range | Apply |
+|---|---|---|---|---|
+| Summons cost more or less chakra, last longer, the chief answers more often | `data/noirm/summons/toads.json` → each tier's `chakra`, `seconds`, `bond`, `chance` | Total chakra; seconds before it goes home (0 = the permanent partner); bond tier with Jiraiya needed (2 student, 3 disciple, 4 successor); the chance it answers | chakra 0–500; chance 0–1 | data + `/reload` |
+| Jiraiya's chapters easier or longer | `data/noirm/masters/jiraiya.json` → `apprenticeship.arcs[].steps[].amount` | How many beats, blows, seconds or casts a drill or field step wants | 1–200 | data + `/reload` |
+| How long he stays at a hot spring | `com.noirm.master.MasterRoaming.SPRING_STAY_DAYS` (4) | In-game days before he moves to the next known spring | 1–14 | code (rebuild) |
+| The impress test's act 2 | `com.noirm.jiraiya.ImpressTest.SECONDS` (90), `FLOOR` (0.3) | Seconds to survive; you fail below this share of your health | 30–180; 0.1–0.5 | code (rebuild) |
+| The Rasengan minigame's windows | `com.noirm.jiraiya.RasenganDrill.WIDTH` (0.30, 0.18, 0.13), `SPEED`, `CLONE_WIDEN` (0.035) | Window width per stage (share of the bar); swing speed; how much each helping clone widens stage 3 | widths 0.08–0.5 | code (rebuild) |
+| Toad oil | `com.noirm.summon.ToadOil` → `SLICK_TICKS` (160), `BURN_TICKS` (100), `BURN_DAMAGE` (2.5), `COMBO_BONUS` (1.5) | How long a slick and its fire last; damage every half second; the combo's extra | — | code (rebuild) |
+| The partner's growth | `com.noirm.summon.Summons` → `xpToNext` (30 × level), `XP_HIT`, `XP_KILL`, `MOOD_FOOD`; `Toad.partnerHealth` (20 + 11 per level) | XP per level and per deed; mood per meal | — | code (rebuild) |
+| Frog Kata reach | `com.noirm.jiraiya.FrogKata.REACH_PER_HIT` (0.5), `MAX_REACH` (2.5) | Blocks of reach per blow and at most | 0.1–1; 1–4 | code (rebuild) |
+| Toad oil as the Sage crutch | `com.noirm.jiraiya.ToadSage.OIL_ENERGY` (20), `OIL_PETRIFY` (0.5), `WHACK_HEALTH` (0.15) | Nature energy per drink; petrification speed under the oil; health the elders' whack costs | — | code (rebuild) |
+
 ### Crew mates' eyes and fusions
 
 | Wish | File and key | What the number means | Safe range | Apply |

@@ -1,0 +1,4 @@
+{
+  "cast": "tap", "behavior": "five_unseal", "rank": "B",
+  "chakra_cost": 15, "cooldown": 200
+}

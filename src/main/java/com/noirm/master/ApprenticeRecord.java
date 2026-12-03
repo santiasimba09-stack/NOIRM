@@ -36,6 +36,27 @@ public final class ApprenticeRecord {
     public long homeworkUntil;
     /** The bell test: attempts that failed (he gives more hints each time). */
     public int bellFails;
+    /**
+     * Free-form story flags for this master (wave "Jiraiya"): choices made ({@code choice} steps write their
+     * {@code flag}), test acts, the novel's tones, the late arc's outcome. Kept for later waves to read.
+     */
+    public final java.util.Map<String, String> flags = new java.util.LinkedHashMap<>();
+
+    public String flag(String key) {
+        return flags.getOrDefault(key, "");
+    }
+
+    public int flagInt(String key) {
+        try {
+            return Integer.parseInt(flags.getOrDefault(key, "0"));
+        } catch (NumberFormatException e) {
+            return 0;
+        }
+    }
+
+    public void setFlag(String key, Object value) {
+        flags.put(key, String.valueOf(value));
+    }
 
     public boolean hasHomework() {
         return !homework.isEmpty();
@@ -68,6 +89,9 @@ public final class ApprenticeRecord {
         tag.putInt("HomeworkDone", homeworkDone);
         tag.putLong("HomeworkUntil", homeworkUntil);
         tag.putInt("BellFails", bellFails);
+        CompoundTag f = new CompoundTag();
+        flags.forEach(f::putString);
+        tag.put("Flags", f);
         return tag;
     }
 
@@ -89,6 +113,10 @@ public final class ApprenticeRecord {
         r.homeworkDone = tag.getInt("HomeworkDone");
         r.homeworkUntil = tag.getLong("HomeworkUntil");
         r.bellFails = tag.getInt("BellFails");
+        CompoundTag f = tag.getCompound("Flags");
+        for (String key : f.getAllKeys()) {
+            r.flags.put(key, f.getString(key));
+        }
         return r;
     }
 }

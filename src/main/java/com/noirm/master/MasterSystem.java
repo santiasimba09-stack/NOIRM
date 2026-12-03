@@ -69,7 +69,7 @@ public final class MasterSystem {
             return Component.translatable("screen.noirm.master.why.unknown");
         }
         if (master.isSparring() || com.noirm.senjutsu.SageTrial.trial(master) != null || com.noirm.medical.MedicTrial.trial(master) != null
-                || com.noirm.aburame.ShibiTrial.trial(master) != null) {
+                || com.noirm.aburame.ShibiTrial.trial(master) != null || com.noirm.jiraiya.ImpressTest.busy(master)) {
             return Component.translatable("screen.noirm.master.why.busy");
         }
         if (player.getHealth() < player.getMaxHealth() * SPAR_MIN_HEALTH) {
@@ -125,6 +125,9 @@ public final class MasterSystem {
         }
         if (BellTest.wants(player, master)) {
             return BellTest.start(player, master); // Kakashi's bells: teamwork, not a spar
+        }
+        if (com.noirm.jiraiya.ImpressTest.wants(player, master)) {
+            return com.noirm.jiraiya.ImpressTest.start(player, master); // Jiraiya reads; his tadpoles test you
         }
         CombatSystem.setCombatMode(player, true); // a spar is a fight: hands up
         master.beginSpar(player);

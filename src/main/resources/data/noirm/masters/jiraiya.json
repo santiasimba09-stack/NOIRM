@@ -1,0 +1,632 @@
+{
+  "name": "master.noirm.jiraiya",
+  "greeting": "master.noirm.jiraiya.greeting",
+  "look": "toad_sage:1",
+  "gear": {
+    "head": "noirm:toad_sage_headband",
+    "chest": "noirm:toad_sage_haori",
+    "legs": "noirm:toad_sage_pants",
+    "feet": "noirm:toad_sage_geta"
+  },
+  "stats": {
+    "speed": 75,
+    "taijutsu": 85,
+    "vitality": 95
+  },
+  "trial": "impress",
+  "test": {
+    "hits": 0,
+    "posture_breaks": 0,
+    "seconds": 90,
+    "end_health": 0.3
+  },
+  "grants_style": false,
+  "natures": [
+    "fire",
+    "earth",
+    "water",
+    "wind"
+  ],
+  "jutsu": [
+    "noirm:ninpo/toad_oil_bullet",
+    "noirm:ninpo/wild_lions_mane",
+    "noirm:universal/substitution"
+  ],
+  "lessons": [
+    {
+      "id": "toad_oil_bullet",
+      "jutsu": "noirm:ninpo/toad_oil_bullet",
+      "arc": "seal_oil"
+    },
+    {
+      "id": "five_elements_seal",
+      "jutsu": "noirm:fuinjutsu/five_elements_seal",
+      "arc": "seal_oil"
+    },
+    {
+      "id": "five_elements_unseal",
+      "jutsu": "noirm:fuinjutsu/five_elements_unseal",
+      "arc": "seal_oil"
+    },
+    {
+      "id": "wild_lions_mane",
+      "jutsu": "noirm:ninpo/wild_lions_mane",
+      "arc": "hair"
+    },
+    {
+      "id": "toad_mouth_trap",
+      "jutsu": "noirm:ninpo/toad_mouth_trap",
+      "arc": "toad_mouth"
+    },
+    {
+      "id": "summoning",
+      "jutsu": "noirm:universal/summoning",
+      "arc": "toad_mouth"
+    },
+    {
+      "id": "toad_oil_flame_bullet",
+      "jutsu": "noirm:ninpo/toad_oil_flame_bullet",
+      "arc": "toad_mouth"
+    },
+    {
+      "id": "reverse_summoning",
+      "jutsu": "noirm:universal/reverse_summoning",
+      "arc": "mountain"
+    },
+    {
+      "id": "toad_sage_mode",
+      "jutsu": "noirm:senjutsu/toad_sage_mode",
+      "arc": "stillness"
+    },
+    {
+      "id": "swamp_of_the_underworld",
+      "jutsu": "noirm:ninpo/swamp_of_the_underworld",
+      "arc": "stillness"
+    },
+    {
+      "id": "frog_kata",
+      "jutsu": "noirm:taijutsu/frog_kata",
+      "arc": "frog_kata"
+    },
+    {
+      "id": "barrier_encampment",
+      "jutsu": "noirm:fuinjutsu/barrier_encampment",
+      "arc": "frog_kata"
+    },
+    {
+      "id": "big_ball_rasengan",
+      "jutsu": "noirm:universal/big_ball_rasengan",
+      "arc": "title_page"
+    }
+  ],
+  "apprenticeship": {
+    "loves": [
+      "minecraft:writable_book",
+      "noirm:joke_novel"
+    ],
+    "likes": [
+      "minecraft:sweet_berries",
+      "minecraft:cookie",
+      "minecraft:honey_bottle",
+      "minecraft:book",
+      "minecraft:paper"
+    ],
+    "dislikes": [
+      "minecraft:rotten_flesh",
+      "minecraft:spider_eye",
+      "minecraft:poisonous_potato"
+    ],
+    "rivals": [
+      "noirm:orochimaru"
+    ],
+    "home": "hot_spring",
+    "routine": {
+      "arrive": 6000,
+      "leave": 18000,
+      "late_min": 0,
+      "late_max": 1500
+    },
+    "excuses": 5,
+    "lore": 4,
+    "arcs": [
+      {
+        "id": "book_begins",
+        "bond": 2,
+        "steps": [
+          {
+            "type": "story",
+            "text": "master.noirm.jiraiya.story.book_begins.1"
+          },
+          {
+            "type": "choice",
+            "flag": "critique",
+            "text": "master.noirm.jiraiya.choice.critique",
+            "options": [
+              {
+                "id": "honest",
+                "bond": 2
+              },
+              {
+                "id": "flatter",
+                "bond": 1
+              }
+            ]
+          },
+          {
+            "type": "errand",
+            "item": "minecraft:bread",
+            "count": 3
+          },
+          {
+            "type": "drill",
+            "event": "still",
+            "amount": 60
+          },
+          {
+            "type": "drill",
+            "event": "rasengan_1",
+            "amount": 15
+          },
+          {
+            "type": "choice",
+            "flag": "novel_2",
+            "text": "master.noirm.jiraiya.choice.novel_2",
+            "options": [
+              {
+                "id": "gallant",
+                "bond": 1
+              },
+              {
+                "id": "comic",
+                "bond": 1
+              },
+              {
+                "id": "tragic",
+                "bond": 1
+              }
+            ]
+          }
+        ],
+        "xp": {
+          "control": 15
+        }
+      },
+      {
+        "id": "rubber",
+        "bond": 2,
+        "after": [
+          "book_begins"
+        ],
+        "steps": [
+          {
+            "type": "story",
+            "text": "master.noirm.jiraiya.story.rubber.1"
+          },
+          {
+            "type": "drill",
+            "event": "rasengan_2",
+            "amount": 12
+          },
+          {
+            "type": "spar"
+          },
+          {
+            "type": "wait",
+            "days": 1
+          },
+          {
+            "type": "story",
+            "text": "master.noirm.jiraiya.story.rubber.2"
+          }
+        ],
+        "xp": {
+          "reserves": 20
+        }
+      },
+      {
+        "id": "shape",
+        "bond": 2,
+        "after": [
+          "rubber"
+        ],
+        "steps": [
+          {
+            "type": "story",
+            "text": "master.noirm.jiraiya.story.shape.1"
+          },
+          {
+            "type": "drill",
+            "event": "rasengan_3",
+            "amount": 10
+          },
+          {
+            "type": "story",
+            "text": "master.noirm.jiraiya.story.shape.2"
+          }
+        ],
+        "bond_reward": 10
+      },
+      {
+        "id": "seal_oil",
+        "bond": 3,
+        "after": [
+          "shape"
+        ],
+        "steps": [
+          {
+            "type": "field",
+            "event": "jutsu:noirm:universal/rasengan",
+            "amount": 5
+          },
+          {
+            "type": "story",
+            "text": "master.noirm.jiraiya.story.seal_oil.1"
+          },
+          {
+            "type": "errand",
+            "item": "minecraft:paper",
+            "count": 8
+          },
+          {
+            "type": "story",
+            "text": "master.noirm.jiraiya.story.seal_oil.2"
+          }
+        ]
+      },
+      {
+        "id": "hair",
+        "bond": 3,
+        "after": [
+          "seal_oil"
+        ],
+        "steps": [
+          {
+            "type": "drill",
+            "event": "seal",
+            "amount": 3
+          },
+          {
+            "type": "drill",
+            "event": "jutsu:noirm:fuinjutsu/five_elements_unseal",
+            "amount": 1
+          },
+          {
+            "type": "story",
+            "text": "master.noirm.jiraiya.story.hair.1"
+          },
+          {
+            "type": "choice",
+            "flag": "joke",
+            "text": "master.noirm.jiraiya.choice.joke",
+            "options": [
+              {
+                "id": "join",
+                "bond": 2
+              },
+              {
+                "id": "scold",
+                "bond": 1
+              }
+            ]
+          },
+          {
+            "type": "spar"
+          },
+          {
+            "type": "choice",
+            "flag": "novel_6",
+            "text": "master.noirm.jiraiya.choice.novel_6",
+            "options": [
+              {
+                "id": "gallant",
+                "bond": 1
+              },
+              {
+                "id": "comic",
+                "bond": 1
+              },
+              {
+                "id": "tragic",
+                "bond": 1
+              }
+            ]
+          }
+        ],
+        "xp": {
+          "durability": 20
+        }
+      },
+      {
+        "id": "toad_mouth",
+        "bond": 3,
+        "after": [
+          "hair"
+        ],
+        "steps": [
+          {
+            "type": "drill",
+            "event": "lion_mane",
+            "amount": 5
+          },
+          {
+            "type": "story",
+            "text": "master.noirm.jiraiya.story.toad_mouth.1"
+          },
+          {
+            "type": "field",
+            "event": "sign_contract",
+            "amount": 1
+          },
+          {
+            "type": "field",
+            "event": "summon_medium",
+            "amount": 1
+          },
+          {
+            "type": "story",
+            "text": "master.noirm.jiraiya.story.toad_mouth.2"
+          }
+        ],
+        "bond_reward": 10
+      },
+      {
+        "id": "mountain",
+        "bond": 3,
+        "after": [
+          "toad_mouth"
+        ],
+        "steps": [
+          {
+            "type": "field",
+            "event": "toad_mouth",
+            "amount": 3
+          },
+          {
+            "type": "field",
+            "event": "oil_flame",
+            "amount": 1
+          },
+          {
+            "type": "story",
+            "text": "master.noirm.jiraiya.story.mountain.1"
+          },
+          {
+            "type": "field",
+            "event": "myoboku",
+            "amount": 1
+          },
+          {
+            "type": "story",
+            "text": "master.noirm.jiraiya.story.mountain.2"
+          }
+        ]
+      },
+      {
+        "id": "stillness",
+        "bond": 3,
+        "after": [
+          "mountain"
+        ],
+        "steps": [
+          {
+            "type": "story",
+            "text": "master.noirm.jiraiya.story.stillness.1"
+          },
+          {
+            "type": "drill",
+            "event": "sage_hold",
+            "amount": 60
+          },
+          {
+            "type": "story",
+            "text": "master.noirm.jiraiya.story.stillness.2"
+          },
+          {
+            "type": "choice",
+            "flag": "novel_9",
+            "text": "master.noirm.jiraiya.choice.novel_9",
+            "options": [
+              {
+                "id": "gallant",
+                "bond": 1
+              },
+              {
+                "id": "comic",
+                "bond": 1
+              },
+              {
+                "id": "tragic",
+                "bond": 1
+              }
+            ]
+          }
+        ],
+        "bond_reward": 15,
+        "xp": {
+          "control": 30
+        }
+      },
+      {
+        "id": "frog_kata",
+        "bond": 4,
+        "after": [
+          "stillness"
+        ],
+        "steps": [
+          {
+            "type": "drill",
+            "event": "jutsu:noirm:senjutsu/toad_sage_mode",
+            "amount": 2
+          },
+          {
+            "type": "drill",
+            "event": "jutsu:noirm:ninpo/swamp_of_the_underworld",
+            "amount": 3
+          },
+          {
+            "type": "story",
+            "text": "master.noirm.jiraiya.story.frog_kata.1"
+          },
+          {
+            "type": "spar"
+          },
+          {
+            "type": "wait",
+            "days": 2
+          },
+          {
+            "type": "story",
+            "text": "master.noirm.jiraiya.story.frog_kata.2"
+          }
+        ],
+        "xp": {
+          "taijutsu": 40
+        }
+      },
+      {
+        "id": "spy_network",
+        "bond": 4,
+        "after": [
+          "frog_kata"
+        ],
+        "steps": [
+          {
+            "type": "drill",
+            "event": "frog_kata",
+            "amount": 20
+          },
+          {
+            "type": "story",
+            "text": "master.noirm.jiraiya.story.spy_network.1"
+          },
+          {
+            "type": "field",
+            "event": "deliver_letter",
+            "amount": 3
+          },
+          {
+            "type": "choice",
+            "flag": "official",
+            "text": "master.noirm.jiraiya.choice.official",
+            "options": [
+              {
+                "id": "expose",
+                "bond": 3
+              },
+              {
+                "id": "blackmail",
+                "bond": -5
+              }
+            ]
+          },
+          {
+            "type": "story",
+            "text": "master.noirm.jiraiya.story.spy_network.2"
+          }
+        ]
+      },
+      {
+        "id": "title_page",
+        "bond": 4,
+        "after": [
+          "spy_network"
+        ],
+        "steps": [
+          {
+            "type": "drill",
+            "event": "jutsu:noirm:fuinjutsu/barrier_encampment",
+            "amount": 2
+          },
+          {
+            "type": "story",
+            "text": "master.noirm.jiraiya.story.title_page.1"
+          },
+          {
+            "type": "choice",
+            "flag": "novel_12",
+            "text": "master.noirm.jiraiya.choice.novel_12",
+            "options": [
+              {
+                "id": "gallant",
+                "bond": 1
+              },
+              {
+                "id": "comic",
+                "bond": 1
+              },
+              {
+                "id": "tragic",
+                "bond": 1
+              }
+            ]
+          },
+          {
+            "type": "story",
+            "text": "master.noirm.jiraiya.story.title_page.2"
+          },
+          {
+            "type": "choice",
+            "flag": "late_arc",
+            "text": "master.noirm.jiraiya.choice.late_arc",
+            "options": [
+              {
+                "id": "went",
+                "bond": 5
+              },
+              {
+                "id": "stayed",
+                "bond": 0
+              }
+            ]
+          }
+        ],
+        "bond_reward": 20
+      }
+    ],
+    "graduation": {
+      "arcs": [
+        "book_begins",
+        "rubber",
+        "shape",
+        "seal_oil",
+        "hair",
+        "toad_mouth",
+        "mountain",
+        "stillness",
+        "frog_kata",
+        "spy_network",
+        "title_page"
+      ],
+      "title": "title.noirm.disciple_jiraiya",
+      "items": [
+        "noirm:toad_sage_headband",
+        "noirm:toad_sage_haori",
+        "noirm:toad_sage_pants",
+        "noirm:toad_sage_geta",
+        "noirm:summoning_contract",
+        "noirm:dedication_page",
+        "noirm:master_letter"
+      ]
+    },
+    "boss": {
+      "stats": {
+        "speed": 260,
+        "taijutsu": 320,
+        "vitality": 360
+      },
+      "jutsu": [
+        "noirm:ninpo/toad_oil_bullet",
+        "noirm:ninpo/toad_oil_flame_bullet",
+        "noirm:ninpo/wild_lions_mane",
+        "noirm:universal/rasengan",
+        "noirm:ninpo/swamp_of_the_underworld",
+        "noirm:universal/substitution"
+      ],
+      "pack": 0,
+      "evasion": 0.2,
+      "return_days": 5,
+      "grudge_days": 10
+    },
+    "help": 0.3
+  }
+}

@@ -45,6 +45,11 @@ import java.util.UUID;
 @Mod.EventBusSubscriber(modid = Noirm.MOD_ID)
 public final class MasterRoaming {
     public static final String MEMORIAL_STONE = "memorial_stone";
+    /** Jiraiya's home: a village hot spring (wave "Jiraiya"); he moves on to the next known one every {@link #SPRING_STAY_DAYS}. */
+    public static final String HOT_SPRING = "hot_spring";
+    public static final int SPRING_STAY_DAYS = 4;
+    public static final int SPRING_SCAN_RADIUS = 40;
+    public static final int SPRING_SCAN_HEIGHT = 6;
     public static final int CHECK_TICKS = 200;
     /** A stone this close to a player counts; stones are looked for this far around players in a Leaf village. */
     public static final int STONE_RANGE = 64;
@@ -133,7 +138,7 @@ public final class MasterRoaming {
         }
         for (var entry : MasterData.all().entrySet()) {
             MasterDefinition def = entry.getValue();
-            if (Apprentices.isCanon(def) && MEMORIAL_STONE.equals(def.apprentice().home())) {
+            if (Apprentices.isCanon(def) && (MEMORIAL_STONE.equals(def.apprentice().home()) || HOT_SPRING.equals(def.apprentice().home()))) {
                 tickMaster(overworld, entry.getKey(), def);
             }
         }
@@ -144,6 +149,12 @@ public final class MasterRoaming {
         long time = level.getDayTime();
         Apprenticeship.Routine routine = def.apprentice().routine();
         MasterNinja master = body(level, id);
+        if (world.isAway(id)) {
+            if (master != null && !master.isSparring() && master.mode() == MasterNinja.Mode.CALM) {
+                leave(master);
+            }
+            return;
+        }
         if (master != null) {
             boolean busy = master.isSparring() || master.mode() != MasterNinja.Mode.CALM;
             boolean nobody = level.getNearestPlayer(master, LEAVE_RANGE) == null;
@@ -169,8 +180,9 @@ public final class MasterRoaming {
         if (!routine.about(time, late)) {
             return;
         }
+        boolean spring = HOT_SPRING.equals(def.apprentice().home());
         for (ServerPlayer player : level.players()) {
-            BlockPos stone = stoneNear(level, player);
+            BlockPos stone = spring ? springNear(level, player, id) : stoneNear(level, player);
             if (stone != null && level.getRandom().nextFloat() < NoirmConfig.f(NoirmConfig.MASTER_SPAWN_CHANCE)) {
                 MasterNinja arrived = appearAt(level, id, stone);
                 if (arrived != null) {
@@ -208,6 +220,82 @@ public final class MasterRoaming {
             world.addStone(found);
         }
         return found;
+    }
+
+    /**
+     * The hot spring {@code master} is staying at today, if {@code player} is near it. Springs are found (and remembered)
+     * when a player stands in a village that has one: a campfire under iron bars, steaming beside water.
+     */
+    public static BlockPos springNear(ServerLevel level, ServerPlayer player, ResourceLocation master) {
+        MasterWorld world = MasterWorld.of(level.getServer());
+        if (VillageAtmosphere.paletteAt(level, player) >= 0 && world.nearestSpring(player.blockPosition(), SPRING_SCAN_RADIUS + 16) == null) {
+            BlockPos found = scanForSpring(level, player.blockPosition());
+            if (found != null) {
+                world.addSpring(found);
+            }
+        }
+        BlockPos current = currentSpring(level, master);
+        return current != null && current.distSqr(player.blockPosition()) <= (double) STONE_RANGE * STONE_RANGE ? current : null;
+    }
+
+    /** Where a hot-spring master stays today: the known springs in turn, {@link #SPRING_STAY_DAYS} days each. Null if none known. */
+    public static BlockPos currentSpring(ServerLevel level, ResourceLocation master) {
+        List<BlockPos> springs = MasterWorld.of(level.getServer()).springs();
+        if (springs.isEmpty()) {
+            return null;
+        }
+        long slot = Apprentices.day(level) / SPRING_STAY_DAYS + Math.floorMod(master.hashCode(), 7);
+        return springs.get((int) Math.floorMod(slot, (long) springs.size()));
+    }
+
+    /** Looks for a hot spring's steaming grate (a campfire under iron bars, with water within 4 blocks) around {@code centre}. */
+    public static BlockPos scanForSpring(ServerLevel level, BlockPos centre) {
+        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+        for (int dx = -SPRING_SCAN_RADIUS; dx <= SPRING_SCAN_RADIUS; dx++) {
+            for (int dz = -SPRING_SCAN_RADIUS; dz <= SPRING_SCAN_RADIUS; dz++) {
+                for (int dy = -SPRING_SCAN_HEIGHT; dy <= SPRING_SCAN_HEIGHT; dy++) {
+                    pos.set(centre.getX() + dx, centre.getY() + dy, centre.getZ() + dz);
+                    if (level.getBlockState(pos).is(Blocks.CAMPFIRE) && level.getBlockState(pos.above()).is(Blocks.IRON_BARS)
+                            && waterNear(level, pos)) {
+                        return pos.immutable();
+                    }
+                }
+            }
+        }
+        return null;
+    }
+
+    private static boolean waterNear(ServerLevel level, BlockPos pos) {
+        for (BlockPos p : BlockPos.betweenClosed(pos.offset(-4, -2, -4), pos.offset(4, 1, 4))) {
+            if (level.getFluidState(p).is(net.minecraft.tags.FluidTags.WATER)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Builds a small hot spring at {@code base} (a 4×4 stone pool, a steaming grate beside it) and remembers it. */
+    public static BlockPos buildHotSpring(ServerLevel level, BlockPos base) {
+        for (int x = -1; x <= 4; x++) {
+            for (int z = -1; z <= 4; z++) {
+                boolean rim = x == -1 || x == 4 || z == -1 || z == 4;
+                level.setBlockAndUpdate(base.offset(x, -2, z), Blocks.STONE_BRICKS.defaultBlockState());
+                level.setBlockAndUpdate(base.offset(x, -1, z), rim ? Blocks.MOSSY_COBBLESTONE.defaultBlockState() : Blocks.WATER.defaultBlockState());
+                level.setBlockAndUpdate(base.offset(x, 0, z), Blocks.AIR.defaultBlockState());
+            }
+        }
+        BlockPos grate = base.offset(6, -1, 1);
+        level.setBlockAndUpdate(grate.below(), Blocks.STONE_BRICKS.defaultBlockState());
+        level.setBlockAndUpdate(grate, Blocks.CAMPFIRE.defaultBlockState());
+        level.setBlockAndUpdate(grate.above(), Blocks.IRON_BARS.defaultBlockState());
+        MasterWorld.of(level.getServer()).addSpring(grate);
+        return grate;
+    }
+
+    /** Whether {@code pos} is in or right beside a hot spring's warm water (within 6 blocks of a steaming grate). */
+    public static boolean inHotSpring(ServerLevel level, BlockPos pos) {
+        return level.getFluidState(pos).is(net.minecraft.tags.FluidTags.WATER)
+                && MasterWorld.of(level.getServer()).nearestSpring(pos, 12) != null;
     }
 
     /** Looks for a memorial stone (chiseled deepslate on polished deepslate) around {@code centre}. */
@@ -275,7 +363,20 @@ public final class MasterRoaming {
         if (world.isDead(id, Apprentices.day(player.level()))) {
             return Component.translatable(base + ".rumour_dead");
         }
-        BlockPos stone = world.nearestStone(player.blockPosition(), 2000);
+        if (world.isAway(id)) {
+            return Component.translatable(base + ".rumour_away");
+        }
+        MasterDefinition def = MasterData.get(id);
+        boolean spring = def != null && HOT_SPRING.equals(def.apprentice().home());
+        BlockPos stone = spring ? currentSpring(player.serverLevel(), id) : world.nearestStone(player.blockPosition(), 2000);
+        if (stone == null && spring) {
+            // No hot spring known yet: the nearest town (any village) is where he was last seen bathing.
+            var village = com.noirm.world.village.BuiltVillages.of(player.serverLevel()).nearest(player.blockPosition(), 3000);
+            stone = village == null ? null : village.centre();
+            if (stone == null) {
+                stone = player.serverLevel().findNearestMapStructure(VillageAtmosphere.VILLAGES, player.blockPosition(), 32, false);
+            }
+        }
         if (stone == null) {
             return Component.translatable(base + ".rumour");
         }

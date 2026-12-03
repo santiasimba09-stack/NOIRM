@@ -161,6 +161,12 @@ public final class Apprentices {
         Item item = stack.getItem();
         ResourceLocation key = ForgeRegistries.ITEMS.getKey(item);
         int taste = key == null ? 0 : def.apprentice().taste(key);
+        for (TasteOverride override : tasteOverrides) {
+            Integer t = override.taste(id, stack);
+            if (t != null) {
+                taste = t;
+            }
+        }
         rec.lastGiftDay = today;
         stack.shrink(1);
         float bond = switch (taste) {
@@ -177,6 +183,9 @@ public final class Apprentices {
         };
         say(player, id, Component.translatable("master.noirm." + path(id) + ".gift." + reaction));
         addBond(player, data, id, bond);
+        for (GiftListener listener : giftListeners) {
+            listener.gifted(player, data, id, rec, taste);
+        }
         return true;
     }
 
@@ -279,6 +288,11 @@ public final class Apprentices {
             return;
         }
         checkHomework(player, rec, today);
+        for (TalkListener listener : talkListeners) {
+            if (listener.talk(player, master, data, rec)) {
+                return; // a master's own scene took the talk (Jiraiya's impress test, the late arc...)
+            }
+        }
         if (!data.masters().passed(id.toString())) {
             return;
         }
@@ -298,11 +312,101 @@ public final class Apprentices {
                     }
                 }
                 case Apprenticeship.Step.WAIT -> checkWait(player, data, id, def, rec, today);
+                case Apprenticeship.Step.CHOICE -> offerChoice(player, id, step);
                 default -> { }
             }
         }
         tryGraduate(player, data, id, def, rec);
     }
+
+    /** A choice step: the master says the step's text and lists its answers as clickable lines. */
+    public static void offerChoice(Player player, ResourceLocation master, Apprenticeship.Step step) {
+        if (!step.text().isEmpty()) {
+            say(player, master, Component.translatable(step.text()));
+        }
+        String base = "master.noirm." + path(master) + ".choice." + step.flag() + ".";
+        for (Apprenticeship.Option option : step.options()) {
+            String run = "/noirm master choose " + master + " " + option.id();
+            player.sendSystemMessage(Component.literal("  \u25b8 ").withStyle(ChatFormatting.GOLD)
+                    .append(Component.translatable(base + option.id()).withStyle(s -> s.withColor(ChatFormatting.YELLOW).withUnderlined(true)
+                            .withClickEvent(new net.minecraft.network.chat.ClickEvent(net.minecraft.network.chat.ClickEvent.Action.RUN_COMMAND, run))
+                            .withHoverEvent(new net.minecraft.network.chat.HoverEvent(net.minecraft.network.chat.HoverEvent.Action.SHOW_TEXT,
+                                    Component.translatable("apprentice.noirm.choose_hint"))))));
+        }
+    }
+
+    /**
+     * The player picked {@code optionId} on the current choice step with {@code master} (the clickable chat line). Returns
+     * whether it counted. Other systems can listen to choices through {@link #choiceListeners}.
+     */
+    public static boolean choose(Player player, ResourceLocation master, String optionId) {
+        ShinobiData data = ShinobiCapability.get(player).orElse(null);
+        MasterDefinition def = MasterData.get(master);
+        if (data == null || !isCanon(def)) {
+            return false;
+        }
+        for (ChoiceListener listener : choiceListeners) {
+            if (listener.choose(player, data, master, optionId)) {
+                return true;
+            }
+        }
+        ApprenticeRecord rec = record(data, master);
+        Apprenticeship.Step step = currentStep(def, rec);
+        if (step == null || !Apprenticeship.Step.CHOICE.equals(step.type())) {
+            return false;
+        }
+        Apprenticeship.Option option = step.option(optionId).orElse(null);
+        if (option == null) {
+            return false;
+        }
+        rec.setFlag(step.flag(), option.id());
+        say(player, master, Component.translatable("master.noirm." + path(master) + ".choice." + step.flag() + "." + option.id() + ".reply"));
+        if (option.bond() != 0f) {
+            addBond(player, data, master, option.bond());
+        }
+        completeStep(player, data, master, def, rec);
+        return true;
+    }
+
+    /** Something besides a choice step that answers clickable lines (the impress test, the novel, the late arc). */
+    @FunctionalInterface
+    public interface ChoiceListener {
+        boolean choose(Player player, ShinobiData data, ResourceLocation master, String option);
+    }
+
+    public static final List<ChoiceListener> choiceListeners = new java.util.concurrent.CopyOnWriteArrayList<>();
+
+    /** A master's own scenes on a talk (before arcs move on). Return true to take the whole talk. */
+    @FunctionalInterface
+    public interface TalkListener {
+        boolean talk(ServerPlayer player, MasterNinja master, ShinobiData data, ApprenticeRecord rec);
+    }
+
+    public static final List<TalkListener> talkListeners = new java.util.concurrent.CopyOnWriteArrayList<>();
+
+    /** A gift's taste for a master decided by the stack itself (a novel with your name in it): -1, 0, 1, 2 or null. */
+    @FunctionalInterface
+    public interface TasteOverride {
+        Integer taste(ResourceLocation master, ItemStack stack);
+    }
+
+    /** A gift was given (after the bond): {@code taste} as {@link Apprenticeship#taste}. */
+    @FunctionalInterface
+    public interface GiftListener {
+        void gifted(Player player, ShinobiData data, ResourceLocation master, ApprenticeRecord rec, int taste);
+    }
+
+    public static final List<GiftListener> giftListeners = new java.util.concurrent.CopyOnWriteArrayList<>();
+
+    public static final List<TasteOverride> tasteOverrides = new java.util.concurrent.CopyOnWriteArrayList<>();
+
+    /** An arc was finished (after its rewards and graduation). */
+    @FunctionalInterface
+    public interface ArcListener {
+        void finished(Player player, ShinobiData data, ResourceLocation master, ApprenticeRecord rec, String arc);
+    }
+
+    public static final List<ArcListener> arcListeners = new java.util.concurrent.CopyOnWriteArrayList<>();
 
     static boolean takeErrand(Player player, Apprenticeship.Step step) {
         Item item = step.item().map(ForgeRegistries.ITEMS::getValue).orElse(null);
@@ -447,6 +551,9 @@ public final class Apprentices {
         }
         ensureArc(player, data, master, def, rec);
         tryGraduate(player, data, master, def, rec);
+        for (ArcListener listener : arcListeners) {
+            listener.finished(player, data, master, rec, arc.id());
+        }
         data.markDirty();
         data.markPowersDirty();
     }

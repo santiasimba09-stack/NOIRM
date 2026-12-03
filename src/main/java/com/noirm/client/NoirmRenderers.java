@@ -25,7 +25,7 @@ public final class NoirmRenderers {
         event.registerEntityRenderer(NoirmEntities.TRAINING_DUMMY.get(), TrainingDummyRenderer::new);
         event.registerEntityRenderer(NoirmEntities.TAILED_BEAST.get(), TailedBeastRenderer::new);
         event.registerEntityRenderer(NoirmEntities.VILLAGE_MERCHANT.get(), VillageMerchantRenderer::new);
-        event.registerEntityRenderer(NoirmEntities.MYOBOKU_TOAD.get(), MyobokuToadRenderer::new);
+        event.registerEntityRenderer(NoirmEntities.MYOBOKU_TOAD.get(), com.noirm.client.toad.ToadRenderer::new);
         // Jutsu projectiles are drawn entirely with particles (see JutsuProjectile#trail).
         event.registerEntityRenderer(NoirmEntities.JUTSU_PROJECTILE.get(), NoopRenderer::new);
         // Seats are invisible: villagers sitting are all you see.

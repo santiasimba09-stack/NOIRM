@@ -87,7 +87,7 @@ public final class SageMode {
     /** Why Sage Mode can't start (a translation key), or null if it can. */
     public static String blocker(Player player, ShinobiData data) {
         SageData sage = data.senjutsu().sage();
-        if (!Sage.learned(data, Sage.LESSON_SAGE) && !data.jutsu().knows(Sage.SAGE_MODE)) {
+        if (!Sage.learned(data, Sage.LESSON_SAGE) && !data.jutsu().knows(Sage.SAGE_MODE) && !com.noirm.jiraiya.ToadSage.learned(data)) {
             return "message.noirm.sage.not_learned";
         }
         if (sage.isStatue()) {
@@ -261,7 +261,7 @@ public final class SageMode {
 
     /** Extra reach for combat-mode swings. */
     public static float reachBonus(LivingEntity entity) {
-        return isActive(entity) ? REACH : 0f;
+        return (isActive(entity) ? REACH : 0f) + com.noirm.jiraiya.FrogKata.reachBonus(entity); // + Frog Kata's growing reach
     }
 
     // ---------------------------------------------------------------- the sage jutsu (JutsuBehaviors)

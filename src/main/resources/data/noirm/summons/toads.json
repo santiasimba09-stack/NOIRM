@@ -1,0 +1,11 @@
+{
+  "name": "summon.noirm.toads",
+  "home": "myoboku",
+  "master": "noirm:jiraiya",
+  "tiers": [
+    { "size": "small", "entity": "noirm:myoboku_toad", "variant": "messenger", "chakra": 20, "seconds": 60 },
+    { "size": "medium", "entity": "noirm:myoboku_toad", "variant": "partner", "chakra": 40, "seconds": 0 },
+    { "size": "large", "entity": "noirm:myoboku_toad", "variant": "battle", "chakra": 90, "seconds": 90, "bond": 3 },
+    { "size": "giant", "entity": "noirm:myoboku_toad", "variant": "chief", "chakra": 250, "seconds": 45, "bond": 4, "chance": 0.35 }
+  ]
+}

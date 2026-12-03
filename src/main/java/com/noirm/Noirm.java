@@ -27,6 +27,8 @@ public final class Noirm {
         NoirmBlocks.register(modBus);
         NoirmEntities.register(modBus);
         com.noirm.hound.HoundRegistry.register(modBus); // the ninja hound and its items (docs/INUZUKA.md)
+        com.noirm.summon.SummonRegistry.register(modBus); // contract scrolls and toad oil (docs/WAVE_JIRAIYA.md)
+        com.noirm.jiraiya.JiraiyaItems.register(modBus); // Jiraiya's items (docs/WAVE_JIRAIYA.md)
         com.noirm.aburame.AburameRegistry.register(modBus); // the Aburame: swarms, hives, jars, wild insects (docs/ABURAME.md)
         NoirmItems.register(modBus);
         com.noirm.gear.NoirmGear.register(modBus);

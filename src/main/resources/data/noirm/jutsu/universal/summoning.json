@@ -1,0 +1,4 @@
+{
+  "cast": "charge", "behavior": "summoning", "rank": "B",
+  "chakra_cost": 10, "cooldown": 100, "min_charge": 6, "max_charge": 60
+}

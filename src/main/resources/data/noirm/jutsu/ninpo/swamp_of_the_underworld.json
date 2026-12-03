@@ -1,0 +1,5 @@
+{
+  "cast": "tap", "behavior": "swamp", "rank": "A",
+  "chakra_cost": 40, "cooldown": 500,
+  "params": { "range": 12, "radius": 5, "duration": 160 }
+}

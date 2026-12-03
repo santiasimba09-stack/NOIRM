@@ -1,0 +1,5 @@
+{
+  "cast": "tap", "behavior": "barrier_dome", "rank": "B",
+  "chakra_cost": 25, "cooldown": 900,
+  "params": { "radius": 24, "duration": 600 }
+}
