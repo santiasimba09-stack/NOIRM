@@ -35,7 +35,7 @@ generating as before.
   inside the neighbouring village (407 of seeds 1-3,000, every failure that case; the placement itself was right). It
   now checks 25 seeds, including three with a close neighbour, and requires a ward past the edge exactly when a
   neighbour reaches there.
-- Tests: `LandWorldgenGameTests` (11 tests, quick runner word `land`); full suite 682/682 twice (after merging main; 668/668 twice before). Spawn area in a fresh world: 22.5 s (NOIRM)
+- Tests: `LandWorldgenGameTests` (11 tests, quick runner word `land`); full suite 696/696 twice after merging main (v0.9 and v0.10). Spawn area in a fresh world: 22.5 s (NOIRM)
   vs 15.7 s (vanilla), the difference being the villages, roads and giant features built near spawn.
 
 ## 2026-12-02 — NOIRM v0.10 (= v0.28.0): the canon masters, part 1 — the apprenticeship and Kakashi (branch `claude/wave-masters-1`; protocol 44)
