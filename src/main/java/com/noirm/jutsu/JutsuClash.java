@@ -101,7 +101,7 @@ public final class JutsuClash {
         Vec3 va = self.getDeltaMovement();
         for (int i = 0; i < LIVE.size(); i++) {
             JutsuProjectile other = LIVE.get(i);
-            if (other == self || other.isRemoved() || other.level() != self.level()) {
+            if (other == self || other.isRemoved() || other.level() != self.level() || other.isHeld()) {
                 continue;
             }
             // Closest approach over the next `ahead` ticks (both fly straight in that time).
@@ -115,10 +115,68 @@ public final class JutsuClash {
             if (cx * cx + cy * cy + cz * cz > meet * meet || !opposed(self, other)) {
                 continue;
             }
+            if (struggle(self, other, r)) {
+                return false; // held at the contact point while the casters push it out
+            }
             resolve(self, other, r);
             return self.isRemoved();
         }
         return false;
+    }
+
+    /** How far a caster can be from the contact point and still be locked into a jutsu struggle. */
+    public static final double STRUGGLE_RANGE = 16;
+
+    /**
+     * Two strong jutsu of close power (the struggle rules' {@code jutsu_margin} and {@code jutsu_min_power}) whose casters
+     * are both near: instead of resolving at once, both balls are held where they meet and their casters struggle
+     * ({@code combat.Struggle}); the winner's jutsu flies on, the loser's is snuffed out, a tie bursts them together.
+     */
+    static boolean struggle(JutsuProjectile a, JutsuProjectile b, Rules r) {
+        if (!(a.getOwner() instanceof LivingEntity ownerA) || !(b.getOwner() instanceof LivingEntity ownerB)) {
+            return false;
+        }
+        com.noirm.combat.Struggle.Rules s = com.noirm.combat.Struggle.rules();
+        float ea = a.clashPower() * (beats(a.nature(), b.nature()) ? r.advantage() : 1f);
+        float eb = b.clashPower() * (beats(b.nature(), a.nature()) ? r.advantage() : 1f);
+        float high = Math.max(ea, eb);
+        if (Math.min(a.clashPower(), b.clashPower()) < s.jutsuMinPower() || high <= 0 || Math.abs(ea - eb) > s.jutsuMargin() * high) {
+            return false;
+        }
+        Vec3 at = a.position().add(b.position()).scale(0.5);
+        if (ownerA.distanceToSqr(at) > STRUGGLE_RANGE * STRUGGLE_RANGE || ownerB.distanceToSqr(at) > STRUGGLE_RANGE * STRUGGLE_RANGE) {
+            return false;
+        }
+        float mean = (ea + eb) / 2f;
+        a.setHeld(true);
+        b.setHeld(true);
+        a.setPos(at.x, at.y, at.z);
+        b.setPos(at.x, at.y, at.z);
+        com.noirm.combat.Struggle started = com.noirm.combat.Struggle.start(ownerA, ownerB, com.noirm.combat.Struggle.Kind.JUTSU,
+                ea / mean, eb / mean, outcome -> {
+                    a.setHeld(false);
+                    b.setHeld(false);
+                    if (a.isRemoved() || b.isRemoved()) {
+                        return;
+                    }
+                    switch (outcome) {
+                        case A_WINS -> {
+                            a.clashWon(Math.max(r.winnerMinRemaining(), 0.6f));
+                            b.clashLost(a.nature());
+                        }
+                        case B_WINS -> {
+                            b.clashWon(Math.max(r.winnerMinRemaining(), 0.6f));
+                            a.clashLost(b.nature());
+                        }
+                        case TIE -> burstTogether(a, b, r);
+                    }
+                });
+        if (started == null) {
+            a.setHeld(false);
+            b.setHeld(false);
+            return false;
+        }
+        return true;
     }
 
     /** Different casters, not on the same side. */

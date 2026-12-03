@@ -15,6 +15,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.phys.Vec3;
 
 /**
  * The sounds, particles, animations and screen feedback of combat — the "feel" layer. The sounds
@@ -351,7 +352,7 @@ final class CombatEffects {
         }
     }
 
-    private static void feedback(LivingEntity entity, Feedback.Kind kind, float strength) {
+    static void feedback(LivingEntity entity, Feedback.Kind kind, float strength) {
         if (entity instanceof ServerPlayer player) {
             NoirmNetwork.sendToPlayer(player, Feedback.simple(kind, strength));
         }
@@ -368,5 +369,51 @@ final class CombatEffects {
             level.sendParticles(particle, entity.getX(), entity.getY() + entity.getBbHeight() * 0.6, entity.getZ(),
                     count, spread, spread, spread, 0.1);
         }
+    }
+
+    // ---------------------------------------------------------------- struggles (the evasion wave)
+
+    /** Two strong attacks meet: a crack, a flash of sparks, a hard shake. */
+    static void struggleStart(Struggle s) {
+        if (!(s.a.level() instanceof ServerLevel level)) {
+            return;
+        }
+        Vec3 at = s.contact;
+        level.sendParticles(ParticleTypes.FLASH, at.x, at.y, at.z, 1, 0, 0, 0, 0);
+        level.sendParticles(ParticleTypes.CRIT, at.x, at.y, at.z, 24, 0.2, 0.2, 0.2, 0.6);
+        level.playSound(null, at.x, at.y, at.z, s.kind == Struggle.Kind.WEAPON ? SoundEvents.ANVIL_LAND : NoirmSounds.SWING_HEAVY.get(),
+                SoundSource.PLAYERS, 0.8f, s.kind == Struggle.Kind.WEAPON ? 1.6f : 0.7f);
+        feedback(s.a, Feedback.Kind.SHAKE, 0.6f);
+        feedback(s.b, Feedback.Kind.SHAKE, 0.6f);
+    }
+
+    /** While they push: sparks at the contact point, a grinding sound, a steady tremble. */
+    static void struggleTick(Struggle s) {
+        if (!(s.a.level() instanceof ServerLevel level) || s.age % 3 != 0) {
+            return;
+        }
+        Vec3 at = s.contact;
+        level.sendParticles(s.kind == Struggle.Kind.JUTSU ? ParticleTypes.ELECTRIC_SPARK : ParticleTypes.CRIT,
+                at.x, at.y, at.z, 6, 0.15, 0.15, 0.15, 0.35);
+        if (s.age % 9 == 0) {
+            level.playSound(null, at.x, at.y, at.z, s.kind == Struggle.Kind.WEAPON ? SoundEvents.GRINDSTONE_USE : NoirmSounds.SWING_LIGHT.get(),
+                    SoundSource.PLAYERS, 0.5f, 0.8f + 0.4f * Math.abs(s.meter));
+        }
+        feedback(s.a, Feedback.Kind.SHAKE, 0.15f + 0.2f * Math.abs(s.meter));
+        feedback(s.b, Feedback.Kind.SHAKE, 0.15f + 0.2f * Math.abs(s.meter));
+    }
+
+    /** It breaks: a burst at the contact point, and a heavy shake for whoever lost. */
+    static void struggleEnd(Struggle s) {
+        if (!(s.a.level() instanceof ServerLevel level)) {
+            return;
+        }
+        Vec3 at = s.contact;
+        level.sendParticles(ParticleTypes.EXPLOSION, at.x, at.y, at.z, 1, 0, 0, 0, 0);
+        level.sendParticles(ParticleTypes.CRIT, at.x, at.y, at.z, 30, 0.3, 0.3, 0.3, 0.8);
+        level.playSound(null, at.x, at.y, at.z, NoirmSounds.EXPLOSION_BOOM.get(), SoundSource.PLAYERS, 0.6f, 1.4f);
+        boolean tie = s.outcome == Struggle.Outcome.TIE;
+        feedback(s.a, Feedback.Kind.SHAKE, tie || s.outcome == Struggle.Outcome.B_WINS ? 0.9f : 0.4f);
+        feedback(s.b, Feedback.Kind.SHAKE, tie || s.outcome == Struggle.Outcome.A_WINS ? 0.9f : 0.4f);
     }
 }

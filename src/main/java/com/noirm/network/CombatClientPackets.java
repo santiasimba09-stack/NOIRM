@@ -99,4 +99,30 @@ public final class CombatClientPackets {
             context.get().setPacketHandled(true);
         }
     }
+
+    /**
+     * A struggle's bar ({@code combat.Struggle}) for a player locked in one: fighters {@code a} and {@code b}, the meter
+     * (-1 = A loses, +1 = A wins), ticks left of {@code total}, whether it's still on, and its kind (strike, weapon, jutsu).
+     */
+    public record StruggleSync(int a, int b, float meter, int left, int total, boolean active, int kind) {
+        public void encode(FriendlyByteBuf buf) {
+            buf.writeVarInt(a);
+            buf.writeVarInt(b);
+            buf.writeFloat(meter);
+            buf.writeVarInt(left);
+            buf.writeVarInt(total);
+            buf.writeBoolean(active);
+            buf.writeVarInt(kind);
+        }
+
+        public static StruggleSync decode(FriendlyByteBuf buf) {
+            return new StruggleSync(buf.readVarInt(), buf.readVarInt(), buf.readFloat(), buf.readVarInt(), buf.readVarInt(),
+                    buf.readBoolean(), buf.readVarInt());
+        }
+
+        public void handle(Supplier<NetworkEvent.Context> context) {
+            DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> com.noirm.client.StruggleHud.sync(this));
+            context.get().setPacketHandled(true);
+        }
+    }
 }

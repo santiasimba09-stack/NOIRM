@@ -1,0 +1,11 @@
+{
+  "_comment": "The fallback: the style's own dodge (identity.dodge in the style JSON), exactly as before the evasion wave.",
+  "priority": 0,
+  "from_style": true,
+  "follow_ups": [
+    {
+      "type": "counter",
+      "window": 14
+    }
+  ]
+}

@@ -7,6 +7,7 @@ import com.noirm.dojutsu.Sharingan;
 import com.noirm.jutsu.HyugaTechniques;
 import com.noirm.jutsu.Substitution;
 import com.noirm.player.ShinobiCapability;
+import com.noirm.player.ShinobiData;
 import com.noirm.training.TrainingSystem;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
@@ -27,6 +28,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.Comparator;
+import java.util.List;
 import java.util.UUID;
 
 /**
@@ -46,6 +48,10 @@ public final class CombatSystem {
     public static final int PERFECT_DODGE_TICKS = 3;
     public static final float DODGE_STAMINA_COST = 20f;
     public static final double DODGE_SPEED = 1.0;
+    /** A {@code fast_attack} follow-up (Iai's draw-step): the next attack's wind-up is at most this. */
+    public static final int FAST_ATTACK_WINDUP = 2;
+    /** Struggles: the defender's swing counts as "meeting" yours in its active frames or this last bit of its wind-up. */
+    public static final int STRUGGLE_LATE_WINDUP = 1;
 
     /** Raising guard this many ticks before a hit lands parries it. */
     public static final int PARRY_WINDOW = 5;
@@ -216,6 +222,9 @@ public final class CombatSystem {
 
     /** Starts an attack now if possible, otherwise remembers it briefly. Returns true if it started. */
     public static boolean requestAttack(LivingEntity entity, AttackInput input) {
+        if (Struggle.press(entity)) {
+            return false; // locked in a struggle: every press pushes
+        }
         if (SealLock.blocksMelee(entity)) {
             return false; // hands busy forming seals: refused, not buffered
         }
@@ -236,6 +245,19 @@ public final class CombatSystem {
      * in -1..1, strafe positive = left). No direction = step back.
      */
     public static boolean requestDodge(LivingEntity entity, float forward, float strafe) {
+        return requestDodge(entity, forward, strafe, false);
+    }
+
+    /**
+     * The dodge key: the context ({@link Evasions#context}) picks the evasion. {@code backHeld}: S has been held for a
+     * moment (a backflip rather than the roll).
+     */
+    public static boolean requestDodge(LivingEntity entity, float forward, float strafe, boolean backHeld) {
+        return requestDodge(entity, Evasions.context(entity, forward, strafe, backHeld));
+    }
+
+    /** The dodge key in a given context (what {@link Evasions#context} sees; tests craft their own). */
+    public static boolean requestDodge(LivingEntity entity, EvasionContext c) {
         if (com.noirm.aburame.Drain.isDrained(entity)) {
             return false; // eaten down to nothing: no strength left to dodge (docs/ABURAME.md)
         }
@@ -243,17 +265,48 @@ public final class CombatSystem {
         if (state.clinchedBy != null) {
             return escapeClinch(entity, state);
         }
-        if (canDodge(state)) {
-            return doDodge(entity, state, forward, strafe);
+        long now = entity.level().getGameTime();
+        if (state.phase == CombatPhase.DODGE && CombatState.open(now, state.chainFollowOpen, state.chainFollowClose)) {
+            // A chain follow-up: this evasion can cancel into one of a few others (a wall kick into an air step).
+            List<ResourceLocation> into = state.chainInto;
+            ResourceLocation id = Evasions.choose(entity, c, into::contains);
+            if (id != null && performEvasion(entity, state, id, Evasions.orRoll(id), c, 1f, 1f, null)) {
+                return true;
+            }
         }
+        if (canDodge(state)) {
+            ResourceLocation id = Evasions.choose(entity, c);
+            return performEvasion(entity, state, id, Evasions.orRoll(id), c, 1f, 1f, null);
+        }
+        float forward = c.forward(), strafe = c.strafe();
+        boolean backHeld = c.backHeld();
         if (state.phase == CombatPhase.ACTIVE || state.phase == CombatPhase.DODGE) {
             clearBuffer(state);
             state.bufferedDodge = true;
             state.bufferedForward = forward;
             state.bufferedStrafe = strafe;
+            state.bufferedBackHeld = backHeld;
             state.bufferTicks = BUFFER_TICKS;
         }
         return false;
+    }
+
+    /**
+     * A specific evasion (NPC AI and tests): goes off if {@code entity} may use it now, whatever the context. Returns
+     * true if it did.
+     */
+    public static boolean requestEvasion(LivingEntity entity, ResourceLocation id, float forward, float strafe) {
+        return requestEvasion(entity, id, Evasions.context(entity, forward, strafe, false));
+    }
+
+    public static boolean requestEvasion(LivingEntity entity, ResourceLocation id, EvasionContext context) {
+        CombatState state = CombatStates.get(entity);
+        Evasion evasion = Evasions.orRoll(id);
+        if (state.clinchedBy != null || !canDodge(state) || com.noirm.aburame.Drain.isDrained(entity)
+                || !Evasions.ROLL.equals(id) && (Evasions.get(id) == null || !Evasions.mayUse(entity, id, evasion))) {
+            return false;
+        }
+        return performEvasion(entity, state, id, evasion, context, 1f, 1f, null);
     }
 
     /**
@@ -291,7 +344,8 @@ public final class CombatSystem {
     public static boolean canAct(LivingEntity entity) {
         CombatState state = CombatStates.getIfPresent(entity);
         return state == null || (!state.guarding
-                && (state.phase == CombatPhase.IDLE || state.phase == CombatPhase.RECOVERY));
+                && (state.phase == CombatPhase.IDLE || state.phase == CombatPhase.RECOVERY
+                || state.phase == CombatPhase.DODGE && CombatState.open(entity.level().getGameTime(), state.jutsuFollowOpen, state.jutsuFollowClose)));
     }
 
     /** Stuns a fighter (interrupting what they were doing) for {@code ticks}. Used by jutsu. */
@@ -345,6 +399,7 @@ public final class CombatSystem {
         if (state == null) {
             return;
         }
+        state.clock = entity.level().getGameTime();
         if (state.timeScaleTicks > 0 && --state.timeScaleTicks == 0) {
             state.timeScale = 1f;
         }
@@ -359,6 +414,12 @@ public final class CombatSystem {
         }
         updateStyleSpeed(entity, state);
         state.airTicks = entity.onGround() || entity.isInWater() ? 0 : state.airTicks + 1;
+        if (state.airTicks == 0) {
+            state.airEvasionUsed = false;
+        }
+        if (state.phase == CombatPhase.DODGE && state.evasion != null) {
+            evasionMotion(entity, state);
+        }
         updateSubStance(entity, state);
         if (state.postureRegenDelay > 0) {
             state.postureRegenDelay--;
@@ -405,7 +466,7 @@ public final class CombatSystem {
             return false;
         }
         Entity attacker = source.getEntity();
-        if (Substitution.trySubstitute(target, attacker) || HyugaTechniques.deflect(target, attacker)) {
+        if (substituted(target, attacker) || HyugaTechniques.deflect(target, attacker)) {
             return true;
         }
         CombatState state = CombatStates.getIfPresent(target);
@@ -624,7 +685,10 @@ public final class CombatSystem {
         return state.phase == CombatPhase.IDLE
                 || (state.phase == CombatPhase.RECOVERY && state.phaseTime >= state.move.timing().cancelAfter())
                 // After a perfect dodge the counter cuts the roll short (once its invulnerable start is over).
-                || (state.phase == CombatPhase.DODGE && state.dodgeCounterTicks > 0 && state.phaseTime >= state.dodgePerfect);
+                || (state.phase == CombatPhase.DODGE && state.dodgeCounterTicks > 0 && state.phaseTime >= state.dodgePerfect)
+                // An evasion's attack follow-ups (a forward step into a dash strike, a draw-step into a fast draw).
+                || (state.phase == CombatPhase.DODGE && (CombatState.open(state.clock, state.dashFollowOpen, state.dashFollowClose)
+                        || CombatState.open(state.clock, state.fastFollowOpen, state.fastFollowClose)));
     }
 
     static boolean canDodge(CombatState state) {
@@ -655,7 +719,11 @@ public final class CombatSystem {
             return false;
         }
         StyleIdentity identity = StyleSystem.identityOf(entity);
-        boolean dash = !dodgeCounter && isDashInput(entity, input);
+        long now = entity.level().getGameTime();
+        boolean dashFollow = !dodgeCounter && !riposte && input != AttackInput.GRAB && CombatState.open(now, state.dashFollowOpen, state.dashFollowClose);
+        boolean fastFollow = !dodgeCounter && !riposte && input != AttackInput.GRAB && CombatState.open(now, state.fastFollowOpen, state.fastFollowClose);
+        state.dashFollowClose = state.fastFollowClose = CombatState.NEVER; // used (or passed up) by this attack
+        boolean dash = !dodgeCounter && (dashFollow || isDashInput(entity, input));
         if (dodgeCounter) {
             slipAround(entity, state, dodged);
         }
@@ -676,6 +744,9 @@ public final class CombatSystem {
             if (dash && windup > 1f) {
                 windup = Math.max(1f, windup - DASH_STRIKE_WINDUP_CUT);
             }
+            if (fastFollow) {
+                windup = Math.min(windup, FAST_ATTACK_WINDUP);
+            }
         }
         // Just feinted: the real attack comes out fast, and slips through the guard the feint drew.
         boolean feintFollow = !dodgeCounter && !riposte && state.feintTicks > 0 && identity.feint().isPresent();
@@ -684,6 +755,13 @@ public final class CombatSystem {
             state.feintTicks = 0;
         }
         state.feintArmed = feintFollow;
+        // A strong NPC's tell: a readable glint, and at least the tell's wind-up (a fair window to react).
+        CombatMove.Tell tell = dodgeCounter || riposte ? null : CombatTells.tellFor(entity, move);
+        if (tell != null) {
+            windup = Math.max(windup, CombatTells.ticks(entity, tell));
+            CombatTells.show(entity, tell);
+        }
+        state.unblockable = tell != null && tell.type() == CombatMove.Tell.Type.UNBLOCKABLE;
         // Perception focus: the defender sees this (heavy) attack coming in slow motion.
         if (target != null && slow - 1f >= PERCEPTION_FOCUS_MIN && (!PERCEPTION_FOCUS_HEAVY_ONLY || move.hit().isHeavy())) {
             state.perceivedBy = target.getId();
@@ -702,6 +780,8 @@ public final class CombatSystem {
         state.dashStrike = dash;
         CombatMove previous = from == null ? null : CombatData.move(from);
         state.comboDepth = !dodgeCounter && !riposte && previous != null && route(previous, input) != null ? state.comboDepth + 1 : 0;
+        state.patternFrom = state.comboDepth > 0 ? from : null;
+        PatternMemory.onAttack(entity, id, state.patternFrom); // ninjas fighting you remember your strings
 
         if (target != null) {
             Sharingan.onAttackWindup(entity, target, Math.round(windup));
@@ -837,54 +917,218 @@ public final class CombatSystem {
         }
     }
 
+    /** A dodge picked by context (a buffered dodge going off). */
     private static boolean doDodge(LivingEntity entity, CombatState state, float forward, float strafe) {
-        return doDodge(entity, state, forward, strafe, 1f, 1f, null);
+        EvasionContext c = Evasions.context(entity, forward, strafe, state.bufferedBackHeld);
+        ResourceLocation id = Evasions.choose(entity, c);
+        return performEvasion(entity, state, id, Evasions.orRoll(id), c, 1f, 1f, null);
     }
 
     /**
-     * A dodge in the fighter's style ({@code identity.dodge}: how far, how long, how invulnerable, how
-     * it looks). {@code reach} and {@code staminaShare} scale the style's distance and cost (a sway is
-     * a small dodge); {@code animation} overrides the look (null = the style's for that direction).
+     * The style's own dodge (the roll) scaled: {@code reach} and {@code staminaShare} scale its distance and cost (a
+     * sway is a small dodge); {@code animation} overrides the look (null = the style's for that direction).
      */
     private static boolean doDodge(LivingEntity entity, CombatState state, float forward, float strafe, float reach, float staminaShare,
                                    ResourceLocation animation) {
+        EvasionContext c = Evasions.context(entity, forward, strafe, false);
+        return performEvasion(entity, state, Evasions.ROLL, Evasions.orRoll(Evasions.ROLL), c, reach, staminaShare, animation);
+    }
+
+    /**
+     * Performs {@code evasion} (see {@link Evasion}): pays for it (stamina, chakra, its jutsu), moves the body, sets its
+     * i-frames and perfect window, plays its look and opens its follow-ups. A {@code from_style} evasion (the roll)
+     * takes all of that from the style's own dodge, so every style dodges as it always did.
+     */
+    static boolean performEvasion(LivingEntity entity, CombatState state, ResourceLocation id, Evasion evasion, EvasionContext c,
+                                  float reach, float staminaShare, ResourceLocation animation) {
         StyleIdentity.Dodge style = StyleSystem.identityOf(entity).dodge();
-        if (entity instanceof Player player && !player.getAbilities().instabuild) {
-            float cost = DODGE_STAMINA_COST * style.stamina() * staminaShare;
-            boolean paid = ShinobiCapability.get(player).map(d -> d.tryConsumeStamina(cost)).orElse(true);
-            if (!paid) {
-                CombatEffects.outOfStamina(entity);
-                return false;
-            }
-        }
-        stopGuard(entity, state);
-        clearBuffer(state);
+        boolean fromStyle = evasion.fromStyle();
+        float forward = c.forward(), strafe = c.strafe();
         if (forward == 0 && strafe == 0) {
             forward = -1;
         }
+        Player player = entity instanceof Player p ? p : null;
+        boolean free = player != null && player.getAbilities().instabuild;
+        float stamina = DODGE_STAMINA_COST * (fromStyle ? style.stamina() : evasion.cost().stamina()) * staminaShare;
+        float chakra = evasion.cost().chakra();
+        ShinobiData data = player == null ? null : ShinobiCapability.get(player).orElse(null);
+        if (data != null && !free && (data.getStamina() < stamina || data.getChakra() < chakra)) {
+            CombatEffects.outOfStamina(entity);
+            return false;
+        }
+        if (chakra > 0 && entity instanceof com.noirm.entity.SparringNinja ninja && ninja.chakra() < chakra) {
+            return false;
+        }
+        if (evasion.jutsu().isPresent() && evasion.action() != Evasion.Action.MOVE) {
+            // A ninja evasion: the jutsu is paid (its chakra, its cooldown) and, for a jutsu action, cast now.
+            if (!com.noirm.jutsu.JutsuCaster.castAsEvasion(entity, evasion.jutsu().get(), evasion.action() == Evasion.Action.JUTSU)) {
+                return false;
+            }
+        }
+        if (data != null && !free) {
+            data.tryConsumeStamina(stamina);
+            if (chakra > 0) {
+                data.tryConsumeChakra(chakra);
+            }
+        } else if (chakra > 0 && entity instanceof com.noirm.entity.SparringNinja ninja) {
+            ninja.tryUseChakra(chakra);
+        }
+        stopGuard(entity, state);
+        clearBuffer(state);
         float length = Mth.sqrt(forward * forward + strafe * strafe);
         forward /= length;
         strafe /= length;
+        Evasion.Motion motion = evasion.motion();
+        if ("random_side".equals(motion.direction())) {
+            forward = -0.3f;
+            strafe = entity.getRandom().nextBoolean() ? 1f : -1f;
+        } else if ("back".equals(motion.direction())) {
+            forward = -1;
+            strafe = 0;
+        }
         state.dodgeStrafe = strafe;
+        long now = entity.level().getGameTime();
+        state.clock = now;
+        int ticks = fromStyle ? style.ticks() : evasion.timing().ticks();
+        int iframes = fromStyle ? style.iframes() : evasion.timing().iframes();
+        int perfect = fromStyle ? style.perfect() : evasion.timing().perfect();
         float yaw = entity.getYRot() * Mth.DEG_TO_RAD;
         double x = strafe * Mth.cos(yaw) - forward * Mth.sin(yaw);
         double z = forward * Mth.cos(yaw) + strafe * Mth.sin(yaw);
-        double y = entity.onGround() ? style.lift() : entity.getDeltaMovement().y;
-        double speed = DODGE_SPEED * style.speed() * reach;
-        entity.setDeltaMovement(x * speed, y, z * speed);
+        double speed = DODGE_SPEED * (fromStyle ? style.speed() : motion.speed()) * reach;
+        float lift = fromStyle ? style.lift() : motion.lift();
+        state.orbitAround = null;
+        state.evasionSpeed = 0;
+        switch (fromStyle ? "dash" : motion.type()) {
+            case "orbit" -> {
+                LivingEntity around = c.lockTarget();
+                if (around != null) {
+                    // Around the target: the step per tick so the whole arc fits in the evasion's moving ticks.
+                    int moving = Math.max(1, motion.curve().isEmpty() ? Math.max(iframes, ticks / 2) : motion.curve().size());
+                    state.orbitAround = around;
+                    state.orbitSign = strafe >= 0 ? 1f : -1f;
+                    state.orbitStep = motion.arc() * Mth.DEG_TO_RAD / moving;
+                    state.evasionSpeed = moving; // ticks left to orbit
+                    entity.setDeltaMovement(0, entity.onGround() ? lift : entity.getDeltaMovement().y, 0);
+                } else {
+                    entity.setDeltaMovement(x * speed, entity.onGround() ? lift : entity.getDeltaMovement().y, z * speed);
+                }
+            }
+            case "wall" -> {
+                Vec3 out = c.wallNormal() != null ? c.wallNormal() : new Vec3(x, 0, z);
+                entity.setDeltaMovement(out.x * speed, lift, out.z * speed);
+                state.airEvasionUsed = false; // off the wall: one more air step
+                entity.fallDistance = 0;
+            }
+            case "none" -> {
+                Vec3 m = entity.getDeltaMovement();
+                entity.setDeltaMovement(m.x * 0.3, entity.onGround() ? 0 : Math.max(m.y, 0), m.z * 0.3);
+            }
+            default -> {
+                double y = entity.onGround() ? lift : (c.airborne() && lift > 0.2f ? lift : entity.getDeltaMovement().y);
+                entity.setDeltaMovement(x * speed, y, z * speed);
+                if (!fromStyle && !motion.curve().isEmpty()) {
+                    state.evasionDirX = x;
+                    state.evasionDirZ = z;
+                    state.evasionSpeed = speed;
+                }
+            }
+        }
+        if (c.airborne() && evasion.when().airborne().orElse(false)) {
+            state.airEvasionUsed = true;
+            entity.fallDistance = 0;
+        }
         entity.hurtMarked = true;
 
         state.moveId = null;
         state.move = null;
         state.comboFrom = null;
         state.perfectDodgeUsed = false;
-        state.dodgeIframes = style.iframes();
-        state.dodgePerfect = style.perfect();
-        enterPhase(entity, state, CombatPhase.DODGE, style.ticks());
+        state.dodgeIframes = iframes;
+        state.dodgePerfect = perfect;
+        state.evasion = evasion;
+        state.evasionId = id;
+        state.evasions++;
+        if (evasion.cost().cooldown() > 0) {
+            state.evasionReadyAt.put(id, now + evasion.cost().cooldown());
+        }
+        openFollowUps(state, evasion, now, iframes);
+        if (evasion.action() == Evasion.Action.SUBSTITUTION) {
+            // The log waits for the hit that's coming (at least as long as the evasion).
+            com.noirm.jutsu.Substitution.arm(entity, Math.max(ticks, Math.min(40, c.incomingTicks() + 2)));
+        }
+        enterPhase(entity, state, CombatPhase.DODGE, ticks);
         com.noirm.movement.MovementFeel.noteDodge(entity); // a dodge is the roll that skips landing recovery
-        CombatEffects.dodge(entity, forward, strafe, style.ticks(), animation != null ? animation : dodgeAnimation(style, forward, strafe));
+        ResourceLocation look = animation != null ? animation
+                : fromStyle ? dodgeAnimation(style, forward, strafe) : evasionAnimation(evasion, style, forward, strafe);
+        CombatEffects.dodge(entity, forward, strafe, ticks, look);
         TrainingSystem.onDodge(entity);
         return true;
+    }
+
+    /** Opens the evasion's follow-up windows (the counter opens later, on a perfect dodge). */
+    private static void openFollowUps(CombatState state, Evasion evasion, long now, int iframes) {
+        state.dashFollowOpen = state.dashFollowClose = CombatState.NEVER;
+        state.fastFollowOpen = state.fastFollowClose = CombatState.NEVER;
+        state.jutsuFollowOpen = state.jutsuFollowClose = CombatState.NEVER;
+        state.chainFollowOpen = state.chainFollowClose = CombatState.NEVER;
+        state.chainInto = List.of();
+        for (Evasion.FollowUp f : evasion.followUps()) {
+            long open = now + (f.opens() >= 0 ? f.opens() : iframes);
+            long close = open + f.window();
+            switch (f.kind()) {
+                case DASH_STRIKE -> { state.dashFollowOpen = open; state.dashFollowClose = close; }
+                case FAST_ATTACK -> { state.fastFollowOpen = open; state.fastFollowClose = close; }
+                case JUTSU -> { state.jutsuFollowOpen = open; state.jutsuFollowClose = close; }
+                case EVASION -> { state.chainFollowOpen = open; state.chainFollowClose = close; state.chainInto = f.into(); }
+                case COUNTER -> { }
+            }
+        }
+    }
+
+    /** Each tick of an evasion: a displacement curve keeps pushing, an orbit keeps circling its target. */
+    private static void evasionMotion(LivingEntity entity, CombatState state) {
+        int tick = (int) state.phaseTime;
+        LivingEntity around = state.orbitAround;
+        if (around != null) {
+            if (state.evasionSpeed <= 0 || !around.isAlive() || around.level() != entity.level()) {
+                state.orbitAround = null;
+                return;
+            }
+            state.evasionSpeed--;
+            Vec3 center = around.position();
+            Vec3 from = entity.position().subtract(center);
+            double radius = Math.max(1.2, Math.sqrt(from.x * from.x + from.z * from.z));
+            double angle = Math.atan2(from.z, from.x) - state.orbitSign * state.orbitStep;
+            Vec3 next = center.add(Math.cos(angle) * radius, 0, Math.sin(angle) * radius);
+            Vec3 m = entity.getDeltaMovement();
+            entity.setDeltaMovement(next.x - entity.getX(), m.y, next.z - entity.getZ());
+            if (!(entity instanceof Player)) {
+                float yaw = (float) (Mth.atan2(center.z - next.z, center.x - next.x) * Mth.RAD_TO_DEG) - 90f;
+                entity.setYRot(yaw);
+                entity.setYHeadRot(yaw);
+                entity.setYBodyRot(yaw);
+            }
+            entity.hurtMarked = true;
+            return;
+        }
+        List<Float> curve = state.evasion.motion().curve();
+        if (state.evasionSpeed > 0 && tick < curve.size()) {
+            double v = state.evasionSpeed * curve.get(tick);
+            Vec3 m = entity.getDeltaMovement();
+            entity.setDeltaMovement(state.evasionDirX * v, m.y, state.evasionDirZ * v);
+            entity.hurtMarked = true;
+        }
+    }
+
+    /** An evasion's look for the direction it went: its own clip, else the style's dodge for that direction. */
+    static ResourceLocation evasionAnimation(Evasion evasion, StyleIdentity.Dodge style, float forward, float strafe) {
+        String direction = Math.abs(strafe) > Math.abs(forward) ? (strafe > 0 ? "left" : "right") : forward >= 0 ? "forward" : "back";
+        ResourceLocation own = evasion.animations().get(direction);
+        if (own == null) {
+            own = evasion.animations().get("any");
+        }
+        return own != null ? own : dodgeAnimation(style, forward, strafe);
     }
 
     private static void startGuard(LivingEntity entity, CombatState state) {
@@ -996,10 +1240,13 @@ public final class CombatSystem {
     }
 
     private static void applyHit(LivingEntity attacker, CombatState attackerState, LivingEntity target, CombatMove move, boolean firstOfSwing) {
-        if (Substitution.trySubstitute(target, attacker) || HyugaTechniques.deflect(target, attacker)) {
+        if (substituted(target, attacker) || HyugaTechniques.deflect(target, attacker)) {
             return;
         }
         CombatState targetState = CombatStates.get(target);
+        if (strongMeet(attacker, attackerState, target, targetState)) {
+            return; // two strong attacks met: a struggle instead of a hit
+        }
         Outcome outcome = classify(target, targetState, attacker);
         if (outcome == Outcome.DODGED) {
             onDodged(target, targetState, attacker);
@@ -1007,7 +1254,8 @@ public final class CombatSystem {
         }
         // A counter (after a just-frame parry) can't be guarded or parried.
         boolean counter = attackerState.hasCounter();
-        if (counter && (outcome == Outcome.GUARDED || outcome == Outcome.PARRIED)) {
+        // ...and neither can a blow whose red tell said so (a strong NPC's unblockable move): only a dodge works.
+        if ((counter || attackerState.unblockable) && (outcome == Outcome.GUARDED || outcome == Outcome.PARRIED)) {
             outcome = Outcome.HIT;
         }
         if (outcome == Outcome.PARRIED) {
@@ -1178,11 +1426,66 @@ public final class CombatSystem {
         }
     }
 
+    /**
+     * Do two strong attacks meet here (the evasion wave's struggles)? {@code target} is swinging back at {@code attacker}
+     * in the same moment (its active frames, or the last tick of its wind-up), facing them and within its own reach, and
+     * both blows are heavy (or both are armed and one is heavy: a blade lock). If so, a {@link Struggle} starts.
+     */
+    static boolean strongMeet(LivingEntity attacker, CombatState attackerState, LivingEntity target, CombatState targetState) {
+        CombatMove mine = attackerState.move, theirs = targetState.move;
+        if (mine == null || theirs == null || attackerState.hasCounter() || targetState.hasCounter()
+                || mine.hit().clinch() != CombatMove.Hit.Clinch.NONE || theirs.hit().clinch() != CombatMove.Hit.Clinch.NONE) {
+            return false;
+        }
+        boolean swinging = targetState.phase == CombatPhase.ACTIVE
+                || targetState.phase == CombatPhase.WINDUP && targetState.phaseLength - targetState.phaseTime <= STRUGGLE_LATE_WINDUP;
+        if (!swinging || !isFacing(target, attacker) || target.distanceTo(attacker) > theirs.hit().range() + 0.75f) {
+            return false;
+        }
+        boolean heavyA = mine.hit().isHeavy(), heavyB = theirs.hit().isHeavy();
+        boolean armed = !attacker.getMainHandItem().isEmpty() && com.noirm.weapon.WeaponMoves.styleFor(attacker.getMainHandItem()) != null
+                && !target.getMainHandItem().isEmpty() && com.noirm.weapon.WeaponMoves.styleFor(target.getMainHandItem()) != null;
+        Struggle.Kind kind;
+        if (heavyA && heavyB) {
+            kind = armed ? Struggle.Kind.WEAPON : Struggle.Kind.STRIKE;
+        } else if (armed && (heavyA || heavyB)) {
+            kind = Struggle.Kind.WEAPON;
+        } else {
+            return false;
+        }
+        return Struggle.start(attacker, target, kind, 1f, 1f, null) != null;
+    }
+
+    /**
+     * The Substitution takes the hit (a log in your place, you behind them). Made as an evasion, it then opens the
+     * evasion's counter window like a perfect dodge.
+     */
+    private static boolean substituted(LivingEntity target, Entity attacker) {
+        if (!Substitution.trySubstitute(target, attacker)) {
+            return false;
+        }
+        CombatState state = CombatStates.getIfPresent(target);
+        if (state != null && state.evasion != null && state.evasion.action() == Evasion.Action.SUBSTITUTION
+                && attacker instanceof LivingEntity enemy) {
+            int window = state.evasion.followUp(Evasion.FollowUp.Kind.COUNTER).map(Evasion.FollowUp::window).orElse(0);
+            if (window > 0) {
+                state.dodgeCounterTicks = window;
+                state.dodgeCounterFrom = enemy;
+                state.dodgeStrafe = 0f; // from behind
+            }
+            CombatEffects.perfectDodge(target);
+            focus(target);
+        }
+        return true;
+    }
+
     private static void onDodged(LivingEntity target, CombatState state, Entity attacker) {
         if (!state.perfectDodgeUsed && state.phaseTime < state.dodgePerfect) {
             state.perfectDodgeUsed = true;
-            if (attacker instanceof LivingEntity enemy) {
-                state.dodgeCounterTicks = DODGE_COUNTER_WINDOW; // your next attack: a counter from behind or beside
+            int window = state.evasion == null ? DODGE_COUNTER_WINDOW
+                    : state.evasion.followUp(Evasion.FollowUp.Kind.COUNTER).map(Evasion.FollowUp::window).orElse(0);
+            if (attacker instanceof LivingEntity enemy && window > 0) {
+                state.dodgeCounterTicks = window; // your next attack: a counter from behind or beside
                 state.dodgeCounterFrom = enemy;
             }
             CombatEffects.perfectDodge(target);
@@ -1600,7 +1903,7 @@ public final class CombatSystem {
     }
 
     /** Is {@code target} facing {@code source} closely enough to block it (within 75°)? */
-    private static boolean isFacing(LivingEntity target, Entity source) {
+    static boolean isFacing(LivingEntity target, Entity source) {
         Vec3 offset = source.position().subtract(target.position());
         double horizontal = Math.sqrt(offset.x * offset.x + offset.z * offset.z);
         if (horizontal < 0.01) {

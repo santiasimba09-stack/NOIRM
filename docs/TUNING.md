@@ -75,6 +75,18 @@ Ranges are "safe" in the sense that nothing breaks; outside them, things still w
 | Enemies hit harder / have more health | config `difficulty.npcDamage`, `difficulty.npcHealth` | 1.0 = normal | 0.1–10 | config |
 | Armour against ninjas | config `difficulty.ninjaArmour` | Share of vanilla armour that counts against ninja attacks (1.0 = full) | 0–1 | config |
 | Combat system rules (perception cap, juggles, wall splats) | constants at the top of `com.noirm.combat.CombatSystem` | Read `docs/COMBAT_DESIGN.md` first | — | code (rebuild) |
+| A dodge (evasion) goes further, lasts longer or costs less | `data/noirm/combat/evasions/<evasion>.json` → `motion.speed`, `motion.lift`, `timing.ticks`, `cost.stamina`, `cost.cooldown` | speed × 1 block/tick push; ticks (20 = 1 s); stamina × 20 | speed 0.2–2; ticks 4–20; stamina 0–2 | data + `/reload` |
+| A dodge is safer (more invulnerable) or its perfect dodge easier | same file → `timing.iframes`, `timing.perfect` | Ticks from the start that can't be hit / that count as a perfect dodge (opening the counter) | iframes 3–10; perfect 2–6 | data + `/reload` |
+| The counter after a perfect dodge stays open longer | same file → `follow_ups` → `{"type": "counter", "window": N}` | Ticks to start the counter | 8–25 | data + `/reload` |
+| Which dodge comes out when | same file → `priority`, `when` | Highest priority among those whose context matches wins (the roll is 0) | — | data + `/reload` |
+| The roll (the default dodge) per style | `data/noirm/combat/styles/<style>.json` → `identity.dodge` | The roll copies the style's dodge (`from_style`) | as in the style | data + `/reload` |
+| Holding back counts as "held" sooner or later (backflip vs roll) | `Evasions.BACK_HELD_TICKS` in `com.noirm.combat.Evasions` | Ticks S must be held | 3–10 | code (rebuild) |
+| Struggles last longer, or mashing pushes harder | `data/noirm/combat/struggle/rules.json` → `ticks`, `press_push`, `npc_push`, `rhythm_min`/`rhythm_max`/`rhythm_bonus` | ticks (40 = 2 s); push = share of the half-bar per press / per tick | ticks 20–80; press 0.05–0.15; npc 0.01–0.04 | data + `/reload` |
+| A struggle's loser is punished more or less | same file → `win_knockback`, `win_stun`, `win_posture`; ties: `tie_knockback`, `tie_stun` | knockback strength, stun ticks, posture points | knockback 0.5–3; stun 10–40 | data + `/reload` |
+| Jutsu struggle more or less often | same file → `jutsu_margin`, `jutsu_min_power` | Clash powers within this share of each other; both at least this strong | margin 0–0.6; power 4–30 | data + `/reload` |
+| A boss's tell is longer or shorter | the move's JSON → `tell.ticks`, `tell.type` (`parryable` / `unblockable`) | Ticks of warning before the blow (× difficulty: easy 1.25, hard 0.85; always 6–12) | 6–12 | data + `/reload` |
+| Tells: who shows them, default lengths | `CombatTells` constants (`DEFAULT_TICKS` 8, `GUARD_BREAK_TICKS` 9, `MIN_TICKS`/`MAX_TICKS`, `EASY`/`HARD`) | Strong NPCs = class B+, legends, tailed beasts | — | code (rebuild) |
+| Enemies read your patterns faster or forget slower | `PatternMemory` constants: `READ_AT` 3, `DECAY_PER_SECOND` 0.92, `ADAPT` per class, `READ_REACT_BONUS` 0.6 | Repeats to be read (÷ adapt rate); share kept per second | READ_AT 2–6; decay 0.85–0.97 | code (rebuild) |
 
 ### The world
 
