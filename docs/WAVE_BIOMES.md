@@ -73,4 +73,28 @@ own steps; caves, structures and light left out). Each test run also draws a top
 | Earth wastes | Rock spires with crystal and ore glints, rarer **huge** spires (42-70 tall, some with a ledge path), natural stone bridges (flat arches 18-26 across), crystal and ore veins in cliffs (amethyst, copper, iron), ledge paths, gravel down in the valleys, tuff faces, fewer boulders. |
 | Mount Myōboku | Thinned: one landmark per 2×2 chunks (was about three per chunk) plus a lone leaf plant every third chunk; open meadows between. |
 
-**Numbers (seed 20261202, 8×8-chunk patches, `biomesLeaveOpenGround`):** see the table below and CHANGELOG.
+**Numbers** (seed 20261202, the same 8×8-chunk patches before and after; "open" = share of dry ground with two free
+blocks above it; before = the pre-wave code with the same test harness):
+
+| Biome | Open before | Open after | Decoration ms/chunk before → after |
+|---|---|---|---|
+| Fire forest | 0.853 | 0.927 | 6.0 → about 9-13 (the costliest biome: ancient trees) |
+| Fire giant grove | 0.905 | 0.946 | 5.4 → 6-9 |
+| Wind dunes | 0.983 | 0.997 | 7.2 → 7-8 |
+| Wind canyons | 0.958 | 0.991 | 5.1 → 5 |
+| Mist isles | 0.854 | 0.979 | 5.7 → 6 |
+| Lightning peaks | 0.963 | 0.972 | 5.7 → 6 |
+| Earth wastes | 0.856 | 0.947 | 5.8 → 5 |
+| **Mount Myōboku** | **0.804** | **0.984** | 5.1 → 5-7 |
+
+- **Generation time:** terrain (noise and surface) costs 45-67 ms a chunk on the test machine and is unchanged; decoration
+  went from about 6 to about 7 ms a chunk on average, so a whole chunk costs about 2 % more (the brief's budget was
+  10 %). The test `landFeaturesStayCheap` keeps decoration under a quarter of the terrain time (before: 0.136 of it;
+  now 0.10-0.13, the run-to-run spread is bigger than the change).
+- **Mist coast** (a shore patch): 268 mangrove root blocks and a ruin or dock per few coves (0 mangroves before).
+- **Roads:** a road stretch through the wild stays open (`roadsAndVillagesStayClear`); no landmark within 10-16 blocks
+  of a road or village ground.
+
+**Deferred / ideas:** real light shafts (light blocks under crown gaps) if the forests feel dark; the Fire forests'
+cliffs are still the terrain's own (no new cliff feature); sandstorms are a look only (no visibility effect on mobs);
+`run/biome_maps` drawing could become a `/noirm` debug command for the owner.
