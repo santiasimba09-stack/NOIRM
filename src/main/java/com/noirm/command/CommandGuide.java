@@ -255,6 +255,16 @@ public final class CommandGuide {
                 .add("pharmacology", "/noirm pill pharmacology <1-100>", "/noirm pill pharmacology 30", true)
                 .add("learn", "/noirm pill learn <recipe|all>", "/noirm pill learn focus_pill", true)
                 .add("clear", "/noirm pill clear", "/noirm pill clear", true);
+        section("dna")
+                .add("status", "/noirm dna", "/noirm dna", false)
+                .add("odds", "/noirm dna odds", "/noirm dna odds", false)
+                .add("sample", "/noirm dna sample <clan> [purity]", "/noirm dna sample uchiha 0.8", true)
+                .add("cells", "/noirm dna cells", "/noirm dna cells", true)
+                .add("implant", "/noirm dna implant <clan> [purity]", "/noirm dna implant senju 0.9", true)
+                .add("takeover", "/noirm dna takeover <0-99>", "/noirm dna takeover 60", true)
+                .add("days", "/noirm dna days <days>", "/noirm dna days 5", true)
+                .add("dealer", "/noirm dna dealer", "/noirm dna dealer", true)
+                .add("clear", "/noirm dna clear", "/noirm dna clear", true);
         section("events")
                 .add("status", "/noirm event status", "/noirm event status", false)
                 .add("join", "/noirm event join <side|neutral>", "/noirm event join neutral", false)

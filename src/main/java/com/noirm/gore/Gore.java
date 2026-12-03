@@ -166,6 +166,20 @@ public final class Gore {
         return marks == null || marks.entity != entity ? 0f : marks.fresh;
     }
 
+    /**
+     * Grows a severed {@code part} back on a living body (Hashirama cells, docs/WAVE_DNA.md). Returns whether
+     * it was missing.
+     */
+    public static boolean regrow(LivingEntity entity, SeveredLimb.Part part) {
+        GoreMarks marks = MARKS.get(entity.getId());
+        if (marks == null || marks.entity != entity || (marks.severed & part.bit()) == 0) {
+            return false;
+        }
+        marks.severed &= ~part.bit();
+        syncIfChanged(marks, true);
+        return true;
+    }
+
     /** Severed parts of this (dying) body, as a {@link SeveredLimb.Part} bit mask. */
     public static int severed(LivingEntity entity) {
         GoreMarks marks = MARKS.get(entity.getId());

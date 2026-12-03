@@ -465,7 +465,7 @@ public final class MangekyoAbilities {
         }
         sound(entity, SoundEvents.TOTEM_USE, 0.8f, 0.5f);
         message(entity, Component.translatable("message.noirm.mangekyo.izanagi.rewritten"));
-        Mangekyo.addStrain(entity, IZANAGI_TRIGGER_STRAIN);
+        Mangekyo.addStrain(entity, IZANAGI_TRIGGER_STRAIN * com.noirm.dna.HashiramaCells.izanagiMultiplier(entity)); // the cells feed the eye
     }
 
     // ---------------------------------------------------------------- ticking
