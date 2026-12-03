@@ -43,6 +43,38 @@
         "min_inclusive": 2,
         "max_inclusive": 5
       }
-    }
+    },
+    "cap": 0,
+    "ledge": 0.0,
+    "vein": {
+      "type": "minecraft:weighted_state_provider",
+      "entries": [
+        {
+          "weight": 2,
+          "data": {
+            "Name": "minecraft:amethyst_block"
+          }
+        },
+        {
+          "weight": 3,
+          "data": {
+            "Name": "minecraft:copper_ore"
+          }
+        },
+        {
+          "weight": 2,
+          "data": {
+            "Name": "minecraft:iron_ore"
+          }
+        },
+        {
+          "weight": 1,
+          "data": {
+            "Name": "minecraft:calcite"
+          }
+        }
+      ]
+    },
+    "vein_chance": 0.03
   }
 }

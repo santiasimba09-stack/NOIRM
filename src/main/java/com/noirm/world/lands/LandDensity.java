@@ -84,6 +84,15 @@ public final class LandDensity implements DensityFunction.SimpleFunction {
         return state == null ? null : mapOf(state.sampler());
     }
 
+    /** A map a test sandbox generates chunks with on this thread (its region's level is the test world). */
+    public static final ThreadLocal<LandMap> SANDBOX = new ThreadLocal<>();
+
+    /** The land map of the world a feature or decoration step is generating, or null outside a NOIRM world. */
+    public static LandMap mapOf(net.minecraft.world.level.WorldGenLevel level) {
+        LandMap sandbox = SANDBOX.get();
+        return sandbox != null ? sandbox : mapOf(level.getLevel().getChunkSource().randomState());
+    }
+
     @Override
     public double compute(FunctionContext context) {
         if (channel == Channel.PROBE) {

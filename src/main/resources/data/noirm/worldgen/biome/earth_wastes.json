@@ -31,6 +31,10 @@
     ],
     [
       "noirm:rock_spire_earth",
+      "noirm:rock_spire_earth_huge",
+      "noirm:stone_bridge",
+      "noirm:ledge_path_earth",
+      "noirm:crystal_vein",
       "noirm:boulder_earth",
       "noirm:boulder_andesite",
       "minecraft:amethyst_geode"
