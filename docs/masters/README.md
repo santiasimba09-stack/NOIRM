@@ -8,7 +8,7 @@ a time.
 |---|---|---|---|
 | [`jiraiya.md`](jiraiya.md) | Jiraiya, the Toad Sage | storyteller and spymaster | intel letters, co-writing the novel, Frog Kata reach combo, petrification-risk Sage Mode, oil combos |
 | [`tsunade.md`](tsunade.md) | Tsunade, the Slug Princess | nerve, cost, medicine | bets and world luck, bad-omen rule, strength timing meter, triage, blood-fear arc, Hundred Seal bank |
-| [`kakashi.md`](kakashi.md) | Kakashi, the Copy Ninja | habits, observation, teamwork | lateness and excuses, bell-test variants, Chidori tunnel vision, copy mechanics, ninken network, philosophy flag |
+| [`kakashi.md`](kakashi_design.md) | Kakashi, the Copy Ninja | habits, observation, teamwork | lateness and excuses, bell-test variants, Chidori tunnel vision, copy mechanics, ninken network, philosophy flag |
 | [`orochimaru.md`](orochimaru.md) | Orochimaru, the Snake Sannin | the forbidden path | creepy interview and Traits, staged Curse Mark and takeover, cell studies, Kabuto, Edo Tensei, mind-fight boss |
 
 ## Shared framework (all four use it)
