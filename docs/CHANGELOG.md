@@ -30,7 +30,7 @@ generating as before.
   plants on curved stalks (new blocks with our own textures) and giant red mushrooms. **Myōboku toads** are very rare
   (placeholder: a big frog). The **elders' seat** in its middle is the hook for the masters wave
   (`/locate structure noirm:myoboku_elders`).
-- Tests: `LandWorldgenGameTests` (11 tests, quick runner word `land`). Spawn area in a fresh world: 22.5 s (NOIRM)
+- Tests: `LandWorldgenGameTests` (11 tests, quick runner word `land`); full suite 668/668 twice. Spawn area in a fresh world: 22.5 s (NOIRM)
   vs 15.7 s (vanilla), the difference being the villages, roads and giant features built near spawn.
 
 ## 2026-12-02 — NOIRM v0.8 (= v0.26.0): the downed polish (branch `claude/wave-downed-polish`; protocol 42)

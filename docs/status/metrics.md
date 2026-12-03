@@ -108,7 +108,7 @@ Quick runner: one system's tests in 2–3 min instead of about 4 min × 2 for th
 |---|---|---|---|---|
 | One session, no helpers | not shown by the harness | ~150 | ~5 h (one worker restart) | land map, planner, roads, 9 biomes, Myōboku, tests |
 
-- Test runs: the land tests three times (26/28, then 62/64 with village + worldgen, then 28/28), the full suite twice at the end.
+- Test runs: the land tests three times (26/28, then 62/64 with village + worldgen, then 28/28); the full suite: 667/668 (the hunt test `killingTheScoutCallsTheHuntOff`, which passed alone twice and isn't touched by this wave), then 668/668 twice.
 - A standalone harness (the land map's pure-Java classes compiled against the Minecraft jar) drew top-down maps of the
   lands, plans and Myōboku in under a second each: lands, warp, water and lake tuning were done there, not in game.
 - Dedicated server runs: two fresh NOIRM worlds (spawn area 23.4 s, 22.5 s) and one vanilla (15.7 s); no world-gen errors.
