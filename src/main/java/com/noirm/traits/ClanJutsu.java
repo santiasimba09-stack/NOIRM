@@ -46,7 +46,7 @@ public final class ClanJutsu {
         }
         if (caster instanceof Player player) {
             return ShinobiCapability.get(player).map(d -> d.identity().clanJutsu().contains(id)
-                    || allowedFor(d.identity().clanId(), id)).orElse(false);
+                    || allowedFor(d.identity().clanId(), id) || com.noirm.dna.Genome.allowsJutsu(d, id)).orElse(false);
         }
         if (caster instanceof SparringNinja ninja) {
             return allowedFor(ninja.clanId(), id);

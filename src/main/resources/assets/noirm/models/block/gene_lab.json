@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/orientable_with_bottom",
+  "textures": {
+    "top": "noirm:block/gene_lab_top",
+    "bottom": "noirm:block/gene_lab_side",
+    "side": "noirm:block/gene_lab_side",
+    "front": "noirm:block/gene_lab_front"
+  }
+}

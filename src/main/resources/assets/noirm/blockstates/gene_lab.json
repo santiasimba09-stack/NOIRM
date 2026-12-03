@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "noirm:block/gene_lab"
+    }
+  }
+}

@@ -20,6 +20,7 @@ the part you need: `python3 tools/dev/docsec.py docs/X.md` prints the outline, `
 | `WAVE_BIOMES.md` | 7 | The biome beauty pass (v0.31): landmarks per biome with open ground between, the `landmark` and `clear_of_plan` placement rules, sandstorms, the chunk-patch tests and their numbers. Any biome or land-feature work. |
 | `WAVE_COMBAT_EVASION.md` | 6 | The combat evasion wave (v0.9): data-driven evasions picked by context, struggles, enemy tells, NPC pattern memory. Evasion, clash, tell or NPC-adaptation work. |
 | `WAVE_DOWNED_POLISH.md` | 5 | The downed polish (v0.8): crawl pose, carrying the downed to safety, war XP ×5, fame-and-fear heat. Downed, carry or heat work. |
+| `WAVE_DNA.md` | 9 | The clan DNA wave (v0.15): samples, implants, genetic load, Hashirama cells, the gene lab, the black market, with every number. DNA, cells or medical-skill work. |
 | `WAVE_FEEL.md` | 6 | The feel wave (v0.12): the health curve for everyone and the health bar, spars that adapt to you, lesson trials instead of rank/stat/mastery gates. Health, spar or master-lesson work. |
 | `WAVE_MASTERS.md` | 15 | The canon masters wave: the owner's answers, the expanded design (A–E) and part 1 as built (the apprenticeship framework, Kakashi). Masters work. |
 | `masters/<name>.md` | 3 | Per-master research and how canon became game pieces (`masters/kakashi.md`). Before touching that master. |
