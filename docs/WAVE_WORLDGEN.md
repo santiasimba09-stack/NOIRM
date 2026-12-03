@@ -78,6 +78,17 @@ world gen. If you think it's pertinent to add more structures, sanctuaries, etc.
 - **Skills:** `village-worldgen`, `noirm-ref-place` (canon places), `game-tests` (worldgen tests on fresh worlds;
   move stale `run/world` aside), `add-config-option`, `add-entity` (toads etc.).
 
+---
+## The owner's instruction for after this round (2026-12-02)
+When the current three waves are finished (world gen part 1, masters part 1, and the combat wave), the orchestrator
+does a **process review**:
+- **What to look at:** how we could be better, faster and cheaper; bottlenecks and things slowing us down; things
+  that would speed us up; token optimisation.
+- **Research:** look into these, always applied to this mod and our setup (cloud sessions, helpers, GitHub CI, the
+  Forge game tests, the owner testing builds).
+- **New skills:** write skills for repeated tasks that could have been done faster, cheaper or better.
+- **Deliver:** the feedback to the owner, and apply the improvements.
+
 ## WG-1 as built (v0.29, branch `claude/wave-worldgen-1`)
 Code: `world/lands/` (+ `registry/NoirmWorldgen`, `client/LandClient`). Data: `tools/landgen/gen_lands.py` writes it all
 (world preset, noise settings, density functions, biomes, features, structures, tags). Tests: `LandWorldgenGameTests`
