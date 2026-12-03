@@ -29,6 +29,7 @@ Session ids don't need tracking: start new ones from the `orchestrate` skill's t
   - a flaky-test hunt session.
 
 ## Queued waves
+0. Order (owner 2026-12-03): feel fixes (with the biome pass in parallel) → the Sannin (`WAVE_MASTERS.md`, last section) → motivation (`WAVE_MOTIVATION.md`). WG-2 places come with the Sannin (Tanzaku, labs, Ryūchi, Shikkotsu).
 1. WG-2: Forest of Death, Uzushio, Ryūchi, Shikkotsu, Tanzaku, ruins (`WAVE_WORLDGEN.md`).
 2. Masters part 2: Jiraiya and Tsunade plus a basic summon system (`WAVE_MASTERS.md`).
 3. The other tailed beasts, built like Shukaku (Matatabi, Kurama…) once the owner likes Shukaku.
@@ -40,7 +41,10 @@ Session ids don't need tracking: start new ones from the `orchestrate` skill's t
 |---|---|---|---|
 | v0.11 world part 1 | 0.29.0 | 44 | on main |
 | process fixes (tooling) | unchanged (0.29.0) | unchanged (44) | on main (#17) |
-| next wave | 0.30.0 | 45 | **unreserved: reserve it when you write the brief** |
+| feel fixes (`WAVE_FEEL.md`) | 0.30.0 | 45 | reserved, running |
+| biome beauty (`WAVE_BIOMES.md`) | 0.31.0 | 46 | reserved, running |
+| Sannin part 2 (Jiraiya + summons) | 0.32.0 | 47 | reserved, queued |
+| next | 0.33.0 | 48 | unreserved |
 Rule: waves never pick their own; take the next free pair here, then confirm with
 `python3 tools/dev/protocol.py check origin/main`.
 
