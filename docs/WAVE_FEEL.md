@@ -61,7 +61,7 @@ The owner's order: **feel fixes first**, then the Sannin, then motivation. The b
 - **Heals keep their share of the bar:** every heal (food regeneration, pills, medical jutsu, potions) is ×(new curve ÷
   old formula) for players and ninjas (`HealthEvents`); heals that were already a share of max health (awakening, the
   beast's rescue, the seal snap) use `HealthCurve.healShare`.
-- **The world's own damage keeps its share too:** falls, fire, lava, drowning, cactus (no attacker) are × the same
+- **The world's own damage keeps its share too:** falls, fire, lava, drowning, freezing, cactus, suffocating (no attacker) are × the same
   ratio; `/kill` and the void are untouched. Blows and jutsu are **not** multiplied: that's what makes fights longer.
 - **Vitality XP is per point of the old bar**, so a bigger bar doesn't train vitality faster (no runaway loop).
 - Share-based rules (downed threshold, spar end, DUR XP, Tsukuyomi, gore) already worked as shares; nothing to change.
