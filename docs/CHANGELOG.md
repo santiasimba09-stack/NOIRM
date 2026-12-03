@@ -25,6 +25,26 @@ Brief and design: [`WAVE_DNA.md`](WAVE_DNA.md) ("Design as built"). Every number
 - **Gene lab** block (craftable): stores and purifies samples, runs the implant as a three-beat timing minigame.
 - `/noirm dna` (status, odds, cheats for testing). Room left for the Rinnegan path (`Genome.rinneganPath`).
 - Tests: `DnaGameTests` (17).
+## 2026-12-03 — NOIRM v0.13 (= v0.31.0): the biome beauty pass (branch `claude/wave-biomes`; no packet changes)
+
+Brief and numbers: [`WAVE_BIOMES.md`](WAVE_BIOMES.md) ("As built"). **New chunks only:** explore new land or start a
+new NOIRM world to see it.
+
+- **Every NOIRM biome has its own landmarks, with open ground between them.** Fire: ancient trees on buttress roots
+  with level limbs you can run along, light gaps and hanging vines, mossy fallen logs, mossy banks, fewer small trees,
+  and a new mossy **Fire river** biome. Wind: oases with palms and reeds, wind-carved arches, capped hoodoos, and
+  **sandstorms** now and then (a look only). Mist: stilt-hut ruins (sometimes with a chest), old docks, mangroves in the
+  shallows, reeds and lily pads. Lightning: storm-scarred spires with white bands, fulgurite glints and ledges winding
+  up, fulgurite veins, ledge paths across steep slopes, scorched rock. Earth: huge spires, natural stone bridges,
+  crystal and ore veins in the cliffs, gravel valleys.
+- **Mount Myōboku is less crowded:** about one landmark per four chunks (was about three a chunk), with meadows
+  between; its open ground went from 80 % to 98 %. Every biome's open ground went up (see the brief's table).
+- **Walkable by rule:** a `noirm:landmark` placement keeps a biome's landmarks in separate cells (never in neighbouring
+  chunks), and `noirm:clear_of_plan` keeps features off roads and village grounds.
+- **Still quick:** chunks cost about 2 % more to generate (budget 10 %).
+- Tests: `BiomeBeautyGameTests` (6 tests) on real chunk patches generated off to the side (`LandSandbox`): every
+  landmark builds in its biome, open ground per biome, Myōboku above 92 %, mangroves on the Mist coast, roads stay
+  open, the landmark rule's spacing, sandstorm timing, and the generation-time check. Full suite on a fresh world: 702/702.
 
 ## 2026-12-03 — NOIRM v0.12 (= v0.30.0): the feel fixes (branch `claude/wave-feel`; protocol 44, no packet changes)
 

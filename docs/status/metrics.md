@@ -149,6 +149,19 @@ Quick runner: one system's tests in 2–3 min instead of about 4 min × 2 for th
 - Helped: dumping vanilla's built-in worldgen data from a game test (exact noise router and biome lists to build on),
   and decompiling only the dozen vanilla classes involved.
 
+## Biome beauty pass (v0.31.0, branch `claude/wave-biomes`, 2026-12-03)
+| Setup | Usage | Tool calls | Wall time | Built |
+|---|---|---|---|---|
+| One session, no helpers | not shown by the harness | ~130 | ~2.5 h | 6 new features + 2 placement rules, tree/spire rework, Fire river biome, sandstorm, 6 tests |
+
+- Test runs: quick runs of the biome and land tests ~10 times (one red: a feature reaching out of its chunk area, fixed;
+  one red: no mangroves because the shallows are the Mist sea biome, fixed); the pre-wave code once in a throwaway
+  worktree for same-spot "before" numbers; the full suite once on a fresh world: 702/702.
+- Helped: `LandSandbox` (real chunk patches generated in a game test without touching the test world) gave open-ground
+  shares, timings and top-down PNG maps in about a minute; tuning was done from those maps.
+- Rework: mangroves first grew on dry grass (their sapling survives there), the map drawing first hid tree crowns
+  (read from the pre-decoration height), a placement codec wrapped with `xmap` couldn't be read inline by the registry.
+
 ### Feel wave (v0.12, 2026-12-03, `claude/wave-feel`)
 | Measure | Value |
 |---|---|

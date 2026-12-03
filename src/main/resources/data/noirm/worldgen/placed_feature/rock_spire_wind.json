@@ -2,8 +2,13 @@
   "feature": "noirm:rock_spire_wind",
   "placement": [
     {
-      "type": "minecraft:rarity_filter",
-      "chance": 5
+      "type": "noirm:landmark",
+      "cell": 4,
+      "salt": 201,
+      "slot": 2,
+      "weight": 2,
+      "slots": 4,
+      "chance": 0.8
     },
     {
       "type": "minecraft:in_square"
@@ -18,6 +23,10 @@
     },
     {
       "type": "minecraft:biome"
+    },
+    {
+      "type": "noirm:clear_of_plan",
+      "margin": 10
     }
   ]
 }

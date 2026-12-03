@@ -115,6 +115,9 @@ Ranges are "safe" in the sense that nothing breaks; outside them, things still w
 | NOIRM world type picked by default on Create World | config `world.noirmWorldDefault` | true = starts on NOIRM; vanilla types stay selectable | true/false | config |
 | How many wild groups travel the roads (NOIRM world) | config `world.roadTravellers` | Percent of wild groups that turn up on a road | 0–100 | config |
 | NOIRM world: biome colours, feature frequency, toad rarity | `tools/landgen/gen_lands.py` (BIOMES, PLACED tables), then rerun it | Regenerates the biome and feature JSON | — | code |
+| NOIRM world: how far apart landmarks stand (giant trees, arches, spires, oases, ruins, Myōboku's horns, leaf plants and mushrooms) | `tools/landgen/gen_lands.py` → `PLACED`: `landmark(cell, salt, slot, weight, slots, chance)` | At most one landmark of a biome's group per `cell`×`cell` chunks; `chance` = share of cells that get one; `weight` of `slots` = this feature's share of the group. Bigger cell or lower chance = more open ground | cell 1–16; chance 0–1 | code (rerun the script; new chunks only) |
+| NOIRM world: how far features keep off roads and villages | same → `clear(margin)` on each placed feature | Blocks kept clear around a road's edge and a settlement's levelled ground | 0–64 | code (rerun) |
+| Wind lands' sandstorms (look only) | `world/lands/Sandstorm.java` (`SPELL`, `RAMP`, `ONE_IN`), `client/SandstormClient.java` (`STORM_FAR`) | Length of a weather spell in ticks; ramp up/down; one spell in `ONE_IN` is a storm; how far you see in a full storm | spell 1200–48000; one in 1–20; far 16–128 | code |
 | NOIRM world: land size, borders, settlement counts | constants at the top of `world/lands/LandMap` and `LandPlanner` | e.g. `OUTPOSTS = 150`, `TOWN_GAP = 480` | — | code |
 | Gore | config `gore.enabled`, `gore.intensity` | On/off; how fast wounds build and limbs sever | 0–3 | config |
 

@@ -1,0 +1,32 @@
+{
+  "feature": "noirm:stone_bridge",
+  "placement": [
+    {
+      "type": "noirm:landmark",
+      "cell": 3,
+      "salt": 501,
+      "slot": 3,
+      "weight": 1,
+      "slots": 4,
+      "chance": 0.9
+    },
+    {
+      "type": "minecraft:in_square"
+    },
+    {
+      "type": "minecraft:surface_water_depth_filter",
+      "max_water_depth": 0
+    },
+    {
+      "type": "minecraft:heightmap",
+      "heightmap": "OCEAN_FLOOR"
+    },
+    {
+      "type": "minecraft:biome"
+    },
+    {
+      "type": "noirm:clear_of_plan",
+      "margin": 16
+    }
+  ]
+}

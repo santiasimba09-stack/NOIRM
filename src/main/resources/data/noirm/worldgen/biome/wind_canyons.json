@@ -36,7 +36,8 @@
       "minecraft:lake_lava_surface"
     ],
     [
-      "noirm:rock_spire_wind",
+      "noirm:rock_spire_canyons",
+      "noirm:rock_arch_canyons",
       "minecraft:amethyst_geode"
     ],
     [
