@@ -1,6 +1,6 @@
 # Project status
 
-_Last updated: 2026-12-03 · branch `claude/wave-feel` · protocol 44 · a short dashboard: history lives in
+_Last updated: 2026-12-03 · branch `claude/wave-dna` · protocol 46 · a short dashboard: history lives in
 [`status/history.md`](status/history.md) and [`CHANGELOG.md`](CHANGELOG.md)._
 
 **Progress map:** https://claude.ai/artifact/2vipQQ4goqPot6eTa3xMQp (page source `docs/progress-map/index.html`; its data
@@ -16,6 +16,12 @@ Inuzuka hound) on top of NOIRM APX 0.1 (= v0.18.0, the baseline). Details: [`CHA
 
 ## In progress
 
+- **NOIRM v0.15 (= v0.33.0), clan DNA and Hashirama cells** (2026-12-03, branch `claude/wave-dna`, draft PR): DNA
+  samples (kit, drops, spoiling, jars, chests), implants with full perks and canon drawbacks growing over days,
+  rejection odds (bloods, purity, compatibility, medicine, lab, helper), genetic load glitches, Hashirama cells
+  (survival, Wood Release, takeover, limiter seal, wood-grain skin, limb regrowth, Sharingan help), desecration,
+  heat, a black-market dealer and the gene lab with its timing minigame. Brief: [`WAVE_DNA.md`](WAVE_DNA.md).
+  Waiting for the owner's playtest. Hooks for later: Orochimaru's labs, Senju remains, Kabuto/Tsunade as helpers, the Rinnegan path.
 - **NOIRM v0.12 (= v0.30.0), the feel fixes** (2026-12-03, branch `claude/wave-feel`, draft PR): a health curve for
   everyone (15 hearts at the start, 200+ at the top; ninjas and beasts too; heals and falls keep their share) with a
   NOIRM health bar, spars that adapt to you (never above the master's stats, 12 % per blow at most), and lesson trials

@@ -2,6 +2,30 @@
 
 Newest first. One entry per working session or PR.
 
+## 2026-12-03 — NOIRM v0.15 (= v0.33.0): clan DNA and Hashirama cells (branch `claude/wave-dna`; protocol 46)
+
+Brief and design: [`WAVE_DNA.md`](WAVE_DNA.md) ("Design as built"). Every number is a `dna.*` config option (`TUNING.md`).
+
+- **DNA samples:** sneak + use a **sample kit** on a downed clan ninja (purity by rank, D 35 % … S 95 %), or a 5 % drop
+  when you kill one. Open samples spoil in 3 in-game days; a **sample jar** or the **gene lab** stops the clock.
+  Rare samples (and very rare Hashirama cells) in dungeon and temple chests, plus hook tables for hidden labs and
+  Senju remains.
+- **Implants:** the clan's full perks and its canon drawbacks (drawbacks at once, good perks 20 % → 100 % over 5
+  days), clan jutsu learnable at once and learned at full expression. No eyes. Rejection rises with every blood you
+  carry, impurity and incompatibility (Senju–Uzumaki and Hyūga–Uchiha related, Senju–Uchiha rivals), and falls with
+  medical skill (pharmacology, medical jutsu, Medical Power, CTL), the lab and a medic crew mate. Rejection: 3 days of
+  weakness (milk won't help).
+- **Genetic load:** past a threshold (raised by medicine) stat flickers, chakra hiccups and rejection flares.
+- **Hashirama cells:** survival 8 % base + Senju/Uzumaki blood, vitality, medicine, the lab; failing kills you (half
+  the time as a tree). Survivors get Wood Release, +30 health, regen, chakra ×10, less Mangekyō strain, cheaper
+  Izanagi, regrown limbs, and a takeover that grows unless CTL/WIL hold it or a **limiter seal** (Uzumaki or a
+  sealer) does; wood grain creeps over the skin (a new skin layer); at 100 you become a tree.
+- **World:** harvesting is desecration (witnesses turn the village hostile for a day, merchants refuse you, crew
+  mates lose respect); foreign blood adds hunter heat; a masked **black-market dealer** turns up at night now and then.
+- **Gene lab** block (craftable): stores and purifies samples, runs the implant as a three-beat timing minigame.
+- `/noirm dna` (status, odds, cheats for testing). Room left for the Rinnegan path (`Genome.rinneganPath`).
+- Tests: `DnaGameTests` (17).
+
 ## 2026-12-03 — NOIRM v0.12 (= v0.30.0): the feel fixes (branch `claude/wave-feel`; protocol 44, no packet changes)
 
 Brief and design: [`WAVE_FEEL.md`](WAVE_FEEL.md) ("As built").

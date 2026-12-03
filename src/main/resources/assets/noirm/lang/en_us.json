@@ -4325,5 +4325,6 @@
   "help.noirm.dna.takeover": "sets how far the cells have taken over",
   "help.noirm.dna.days": "ages your implants by some in-game days (expression grows)",
   "help.noirm.dna.dealer": "brings a black-market dealer next to you",
-  "help.noirm.dna.clear": "removes every implant, the cells, rejection and the desecration mark"
+  "help.noirm.dna.clear": "removes every implant, the cells, rejection and the desecration mark",
+  "help.noirm.dna.cells_take": "takes Hashirama cells and survives (no roll)"
 }

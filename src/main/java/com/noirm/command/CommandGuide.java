@@ -260,6 +260,7 @@ public final class CommandGuide {
                 .add("odds", "/noirm dna odds", "/noirm dna odds", false)
                 .add("sample", "/noirm dna sample <clan> [purity]", "/noirm dna sample uchiha 0.8", true)
                 .add("cells", "/noirm dna cells", "/noirm dna cells", true)
+                .add("cells_take", "/noirm dna cells take", "/noirm dna cells take", true)
                 .add("implant", "/noirm dna implant <clan> [purity]", "/noirm dna implant senju 0.9", true)
                 .add("takeover", "/noirm dna takeover <0-99>", "/noirm dna takeover 60", true)
                 .add("days", "/noirm dna days <days>", "/noirm dna days 5", true)

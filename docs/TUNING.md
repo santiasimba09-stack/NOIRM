@@ -132,6 +132,26 @@ Ranges are "safe" in the sense that nothing breaks; outside them, things still w
 | Shukaku's charge speed | `CHARGE_SPEED` 1.6 in `com.noirm.entity.BeastFightGoal` | × its walking speed when it charges on all fours | 1–2.5 | code (rebuild) |
 | Air Bullet frequency / wind-up | `DRUM_TICKS` 20, `DRUM_FIRE` 14 and `drumCooldown` (120–200) in `com.noirm.entity.BeastFightGoal`; its damage is `data/noirm/jutsu/futon/vacuum_bullets.json` | ticks | — | code / data + `/reload` |
 
+### Clan DNA and Hashirama cells (docs/WAVE_DNA.md)
+| Wish | Where | Meaning | Safe range | How |
+|---|---|---|---|---|
+| Turn DNA off | config `dna.enabled` | No harvesting, implants, drops or dealers | true/false | config |
+| Samples last longer / shorter | config `dna.spoilDays` | In-game days an open sample lasts (jars and the lab stop the clock) | 0.5–30 | config |
+| More dropped samples | config `dna.dropChance` | Chance a clan ninja you kill drops a sample (purity ×0.6) | 0–0.5 | config |
+| Implants rejected less / more | config `dna.rejectionBase`, `dna.rejectionPerClan`, `dna.impurityWeight` | Base chance; added per blood you carry (born clan counts); added × (1 − purity) | 0–0.5 each | config |
+| Medicine matters more / less | config `dna.medicalCut` | Share of the rejection chance perfect medical skill removes | 0–1 | config |
+| The lab or a medic matter more | config `dna.labFactor`, `dna.helperFactor` | The chance × this at the lab / with a medic crew mate | 0.3–1 | config |
+| Rejection shorter / longer | config `dna.rejectionDays` | In-game days of weakness after a rejection | 0.5–10 | config |
+| New blood settles faster | config `dna.expressionDays` | Days for good perks to grow from 20 % to 100 % | 0–20 | config |
+| Carry more clans before glitches | config `dna.loadThreshold`, `dna.glitchChance` | Load before glitches (each clan 1, medicine +3 at most); chance per minute per point over | 1–10; 0–0.5 | config |
+| Less hunter heat for implants | config `dna.heatPerClan` | Heat per implanted clan (the cells add 10) | 0–15 | config |
+| Hashirama cells kill less / more | config `dna.hashiramaBaseSurvival` | Survival before blood (Senju +0.5, Uzumaki +0.4), vitality, medicine, lab | 0–0.5 | config |
+| The cells take over faster / slower | config `dna.takeoverRate`, `dna.takeoverHold` | Takeover points a minute with no hold; the CTL/WIL average that holds them fully | 0.2–10; 20–300 | config |
+| A limiter seal lasts longer | config `dna.limiterDays` | In-game days a limiter seal holds | 1–30 | config |
+| Black-market dealers more often | config `dna.blackMarketChance` | Chance per night minute a dealer turns up near you | 0–0.1 | config |
+| Which clans are related or rivals, what the cells give | data `data/noirm/dna/lineages.json` | Families, rivals and their rejection change; Hashirama survival per blood; the cells' perks | see the file | data + `/reload` |
+| Samples in chests | data `data/noirm/loot_modifiers/dna_loot.json`, `dna_lab_loot.json` | Loot tables, sample chance and purity, cells chance | 0–1 | data + `/reload` |
+
 ### Training and progression
 
 | Wish | File and key | What the number means | Safe range | Apply |

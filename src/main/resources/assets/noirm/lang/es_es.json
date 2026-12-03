@@ -4325,5 +4325,6 @@
   "help.noirm.dna.takeover": "fija cuánto han dominado las células",
   "help.noirm.dna.days": "envejece tus implantes unos días de juego (la expresión crece)",
   "help.noirm.dna.dealer": "trae un traficante del mercado negro a tu lado",
-  "help.noirm.dna.clear": "quita todos los implantes, las células, el rechazo y la marca de profanación"
+  "help.noirm.dna.clear": "quita todos los implantes, las células, el rechazo y la marca de profanación",
+  "help.noirm.dna.cells_take": "toma células de Hashirama y sobrevive (sin tirada)"
 }

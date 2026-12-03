@@ -35,7 +35,7 @@ import java.util.Locale;
  * <ul>
  *   <li>{@code /noirm dna} — your foreign blood: implants and expression, load, rejection, the cells</li>
  *   <li>{@code /noirm dna odds} — the odds for the sample or cells in your hand</li>
- *   <li>{@code /noirm dna sample <clan> [purity]}, {@code cells}, {@code implant <clan> [purity]}, {@code takeover <v>},
+ *   <li>{@code /noirm dna sample <clan> [purity]}, {@code cells [take]}, {@code implant <clan> [purity]}, {@code takeover <v>},
  *       {@code days <n>}, {@code dealer}, {@code clear} — cheats for testing</li>
  * </ul>
  */
@@ -57,7 +57,8 @@ public final class DnaCommand {
                                 .then(Commands.argument("purity", FloatArgumentType.floatArg(0.05f, 1f))
                                         .executes(ctx -> sample(ctx.getSource(), StringArgumentType.getString(ctx, "clan"),
                                                 FloatArgumentType.getFloat(ctx, "purity"))))))
-                .then(Commands.literal("cells").requires(s -> s.hasPermission(Cmd.CHEATS)).executes(ctx -> cells(ctx.getSource())))
+                .then(Commands.literal("cells").requires(s -> s.hasPermission(Cmd.CHEATS)).executes(ctx -> cells(ctx.getSource()))
+                        .then(Commands.literal("take").executes(ctx -> takeCells(ctx.getSource()))))
                 .then(Commands.literal("implant").requires(s -> s.hasPermission(Cmd.CHEATS))
                         .then(Commands.argument("clan", StringArgumentType.word()).suggests(CLANS)
                                 .executes(ctx -> implant(ctx.getSource(), StringArgumentType.getString(ctx, "clan"), 0.9f))
@@ -138,6 +139,19 @@ public final class DnaCommand {
     static int cells(CommandSourceStack source) throws CommandSyntaxException {
         Cmd.player(source).getInventory().add(new ItemStack(DnaRegistry.HASHIRAMA_CELLS.get()));
         return Cmd.ok(source, "command.noirm.dna.given_cells");
+    }
+
+    /** Takes the cells and survives (the roll is skipped). */
+    static int takeCells(CommandSourceStack source) throws CommandSyntaxException {
+        ServerPlayer player = Cmd.player(source);
+        HashiramaCells.Outcome outcome = HashiramaCells.implant(player, Cmd.data(source), Genome.Context.BARE,
+                new net.minecraft.world.level.levelgen.LegacyRandomSource(0) {
+                    @Override
+                    public float nextFloat() {
+                        return 0f;
+                    }
+                });
+        return outcome == HashiramaCells.Outcome.SURVIVED ? 1 : Cmd.fail(source, "command.noirm.dna.result", outcome.name().toLowerCase(Locale.ROOT));
     }
 
     static int implant(CommandSourceStack source, String clan, float purity) throws CommandSyntaxException {
