@@ -102,3 +102,19 @@ Quick runner: one system's tests in 2–3 min instead of about 4 min × 2 for th
 - Client smoke: once. The carried, carrying and prone poses rendered with no errors; three self-check screenshots, none committed.
 - Rework: `Carry` first looked bodies up by UUID, which fails for test players that aren't in the world, so it now holds the entities directly. The smoke setup's `/damage` was blocked by spawn protection, so it was re-sent through chat.
 - Helped: the posture layer fit cleanly into `HumanoidAnimator` (blend weights, as guard and stagger do), Forge's `setForcedPose` gave the crawl hitbox for free, and vanilla riding did the carrying sync.
+
+### The NOIRM world, part 1 (2026-12-02/03, branch `claude/wave-worldgen-1`, NOIRM v0.10)
+| Who | Tokens | Tool calls | Time | Notes |
+|---|---|---|---|---|
+| One session, no helpers | not shown by the harness | ~150 | ~5 h (one worker restart) | land map, planner, roads, 9 biomes, Myōboku, tests |
+
+- Test runs: the land tests three times (26/28, then 62/64 with village + worldgen, then 28/28), the full suite twice at the end.
+- A standalone harness (the land map's pure-Java classes compiled against the Minecraft jar) drew top-down maps of the
+  lands, plans and Myōboku in under a second each: lands, warp, water and lake tuning were done there, not in game.
+- Dedicated server runs: two fresh NOIRM worlds (spawn area 23.4 s, 22.5 s) and one vanilla (15.7 s); no world-gen errors.
+- Client smoke: once (toad renderer, the two new blocks): no errors.
+- Rework: the first plan had far fewer towns and outposts than the old system really managed (58 vs 184 in a 6,000-block
+  square); raised to 385. Checkpoints were sometimes dropped next to dense outposts, which cut border roads; they're now
+  planned first. Levelled sites wobbled ±5 blocks; site smoothness raised (factor 18).
+- Helped: dumping vanilla's built-in worldgen data from a game test (exact noise router and biome lists to build on),
+  and decompiling only the dozen vanilla classes involved.

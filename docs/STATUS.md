@@ -16,7 +16,7 @@ Inuzuka hound) on top of NOIRM APX 0.1 (= v0.18.0, the baseline). Details: [`CHA
 
 ## In progress
 
-- **NOIRM v0.9 (= v0.27.0), the NOIRM world part 1** (2026-12-03, branch `claude/wave-worldgen-1`, draft PR): a NOIRM
+- **NOIRM v0.10 (= v0.28.0), the NOIRM world part 1** (2026-12-03, branch `claude/wave-worldgen-1`, draft PR): a NOIRM
   world type (the Create World default): procedural lands (Fire, Wind, Water, Lightning, Earth, neutral), natural
   borders, nine new biomes, planned settlements (a hidden village per land, towns, outposts, checkpoints) linked by
   roads with travellers, and Mount Myōboku (giant leaf plants, sandstone horns, lakes, waterfalls, rare toads, the
@@ -49,7 +49,7 @@ Inuzuka hound) on top of NOIRM APX 0.1 (= v0.18.0, the baseline). Details: [`CHA
 
 ## Next steps (in order)
 
-1. **Playtest the NOIRM world** (v0.9) in a new world; then world-gen part 2 (WG-2).
+1. **Playtest the NOIRM world** (v0.10) in a new world; then world-gen part 2 (WG-2).
 2. **Playtest** the world wave (v0.7); then Shukaku; if the owner likes the skills' result, the next beasts the same way (Matatabi, Kurama…).
    **Playtest and release** the Hyūga wave; then the owner's next request ([`WAVE_NEXT.md`](WAVE_NEXT.md)).
    Later idea for the Hyūga (needs new content, so not in this wave): main and branch houses, the caged-bird seal.
