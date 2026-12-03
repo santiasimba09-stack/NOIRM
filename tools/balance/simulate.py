@@ -61,7 +61,7 @@ def read_game():
     g = {}
     t = "training/TrainingSystem.java"
     for n in ["DRILL_CAP", "HIT_XP", "HEAVY_HIT_BONUS", "DODGE_REAL_XP", "FAST_STRING_XP", "SPRINT_XP", "SPRINT_INTERVAL",
-              "REAL_FIGHT_BONUS", "MIN_OPPONENT_RATIO", "MAX_OPPONENT_RATIO", "VITALITY_XP_PER_DAMAGE", "HEALTH_PER_VITALITY",
+              "REAL_FIGHT_BONUS", "MIN_OPPONENT_RATIO", "MAX_OPPONENT_RATIO", "VITALITY_XP_PER_DAMAGE",
               "RESERVES_XP_PER_CHAKRA", "CHAKRA_PER_RESERVES", "REGEN_PER_RESERVES"]:
         g[n] = const(t, n)
     g["KILL_XP"] = const("training/KillXp.java", "KILL_XP")
@@ -119,6 +119,12 @@ def read_game():
     g["EXAM_MISSIONS"] = load_json("missions/exam/*.json")
     g["ENCOUNTERS"] = {k.split("/")[-1]: v for k, v in load_json("encounters/*.json").items()}
     g["JUTSU"] = load_json("jutsu/**/*.json")
+    h = "health/HealthCurve.java"
+    g["HC_BASE"] = const(h, "BASE")
+    g["HC_PER_VIT"] = const(h, "PER_VITALITY")
+    g["HC_NPC_BONUS"] = const(h, "NPC_BONUS")
+    g["HC_RANK"] = [const(h, f"RANK_BONUS[{i}]") for i in range(6)]
+    g["HC_NPC_RANK"] = [const(h, f"NPC_RANK_STRENGTH[{i}]") for i in range(5)]
     g["MASTERS"] = {k.split("/")[-1]: v for k, v in load_json("masters/*.json").items()}
     return g
 
@@ -164,6 +170,8 @@ ASSUMPTIONS = {
     "MEDITATE_PER_NIGHT": 5.0,
     # The hidden nature: the paper shows one about half the time for the nature a normal player picks.
     "HIDDEN_CHANCE": 0.5,
+    # Minutes of play the Stone Hermit's three lesson trials take (drills, a spar, a day's wait) once you've met him.
+    "HERMIT_TRIALS_MIN": 40,
     # Extra minutes to reach the Stone Hermit once you go (rumour: far, mountain/jungle, searching).
     "HERMIT_SEARCH_MIN": 25,
     # Water walking a normal player does per hour (minutes): trains chakra control below 30.
@@ -220,6 +228,7 @@ class Player:
         self.jutsu = 4  # two clan starters + Substitution + Body Flicker
         self.sage = False
         self.casts = 0.0  # casts of the main clan starter (mastery)
+        self.extra_min = 0.0  # extra minutes longer fights took (added to the clock)
 
     def grant(self, stat, xp):
         xp *= max(0.1, 1 + clan_perk("stat_xp") + clan_perk("xp_" + STAT_PERK[stat]))  # the clan trains this stat faster or slower
@@ -241,8 +250,27 @@ class Player:
         extras = min(self.g["MAX_JUTSU"], max(0, self.jutsu - 2) * self.g["PER_JUTSU"]) + (self.g["SAGE_BONUS"] if self.sage else 0)
         return stat * (1 + extras)
 
-    def max_health(self):
-        return 20 + (self.s["vit"] - 10) * self.g["HEALTH_PER_VITALITY"] + clan_perk("max_health")
+    def max_health(self, rank=0):
+        """The NOIRM health curve (health/HealthCurve): base + per vitality point + the rank's bonus."""
+        return player_health(self.s["vit"], rank, self.g) + clan_perk("max_health")
+
+    def legacy_health(self):
+        """The old curve (20 + 0.5 per vitality point): vitality XP is per point of this bar."""
+        return 20 + (self.s["vit"] - 10) * 0.5 + clan_perk("max_health")
+
+
+def player_health(vit, rank, g):
+    return max(10.0, g["HC_BASE"] + g["HC_PER_VIT"] * (vit - 10) + g["HC_RANK"][max(0, min(5, rank))])
+
+
+def npc_health(strength, g):
+    """A ninja of this strength (vitality = strength): the same curve, a rank from its strength, plus NPC_BONUS."""
+    rank = sum(1 for m in g["HC_NPC_RANK"] if strength >= m)
+    return max(10.0, player_health(strength, rank, g) + g["HC_NPC_BONUS"])
+
+
+def legacy_npc_health(strength):
+    return max(20.0, 40 + strength - 10)
 
 
 def ninja_power(strength, g, jutsu_bonus=0.06):
@@ -308,11 +336,13 @@ def fight(p, foe_power, a, g):
     ratio = max(g["MIN_OPPONENT_RATIO"], min(g["MAX_OPPONENT_RATIO"], foe_power / max(1, me)))
     factor = ratio * g["REAL_FIGHT_BONUS"]
     strength = foe_power / 1.06
-    ehp = (40 + strength - 10) * math.sqrt(max(1, strength / 10)) / (1 - negation(strength, g))
+    ehp = npc_health(strength, g) * math.sqrt(max(1, strength / 10)) / (1 - negation(strength, g))
     hits = ehp / (a["AVG_HIT"] * max(0.5, p.s["tai"] / 10)) * a["SWINGS_PER_HIT"]
+    # A longer fight takes longer: half of a wild fight's minutes is the fighting itself.
+    p.extra_min += a["WILD_FIGHT_MIN"] * 0.5 * max(0.0, npc_health(strength, g) / legacy_npc_health(strength) - 1)
     p.grant("tai", hits * (g["HIT_XP"] + g["HEAVY_HIT_BONUS"] / 3) * factor)
     p.grant("spd", hits * a["STRING_SHARE"] * g["FAST_STRING_XP"] * factor + hits / 3 * g["DODGE_REAL_XP"] * factor)
-    taken = a["DAMAGE_SHARE"] * p.max_health()
+    taken = a["DAMAGE_SHARE"] * p.legacy_health()  # vitality XP per point of the old bar (TrainingSystem.onDamageTaken)
     p.grant("vit", taken * g["VITALITY_XP_PER_DAMAGE"] * factor)
     p.grant("dur", 100 * a["DAMAGE_SHARE"] * g["DUR_XP_PER_PERCENT"] * factor)
     p.casts += a["JUTSU_PER_FIGHT"] * 0.5
@@ -385,6 +415,7 @@ def simulate(g, a, max_hours=60, verbose=False):
     second_jutsu_casts = 0
     village = False
     met_hermit = False
+    hermit_met_at = 0.0
     shopping = [("bingo_book", g["BINGO_BOOK_PRICE"]), ("chakra_paper", g["RYO_PER_EMERALD"]), ("swift_seals", 150),
                 ("nature_insight", 250), ("healing_palm", 200), ("c_scroll", 6 * g["RYO_PER_EMERALD"]),
                 ("b_scroll", 14 * g["RYO_PER_EMERALD"]), ("nature_scroll", 24 * g["RYO_PER_EMERALD"])]
@@ -424,7 +455,8 @@ def simulate(g, a, max_hours=60, verbose=False):
         # The real-time minute only partly goes to NOIRM.
         step = 1.0
         active = a["NOIRM_SHARE"]
-        minute += step
+        minute += step + p.extra_min
+        p.extra_min = 0.0
         # Running around always trains a little speed (drill).
         p.drill("spd", 60 * active * 0.3 / (g["SPRINT_INTERVAL"] / 20) * g["SPRINT_XP"])
         if hours * 60 * a["WATER_MIN_PER_HOUR"] / 60 > 0:
@@ -613,12 +645,14 @@ def simulate(g, a, max_hours=60, verbose=False):
             mark("A-rank jutsu (scroll or Rensai, gates met)", minute)
         if p.s["res"] >= g["RESERVES_FOR_RANK"][5] and rank_index >= 4:
             mark("S-rank jutsu (scroll, gates met)", minute)
-        # Stone Hermit: a normal player goes once they roam 1,500+ blocks; Sage Mode needs CTL 20, TAI 15.
+        # Stone Hermit: a normal player goes once they roam 1,500+ blocks; Sage Mode is his third lesson, earned with
+        # trials (no stat gate since the feel wave).
         if not met_hermit and roam >= 1500:
             met_hermit = True
             minute += a["HERMIT_SEARCH_MIN"]
             mark("met the Stone Hermit", minute)
-        if met_hermit and not p.sage and p.s["ctl"] >= 20 and p.s["tai"] >= 15:
+            hermit_met_at = minute
+        if met_hermit and not p.sage and minute >= hermit_met_at + a["HERMIT_TRIALS_MIN"] / max(0.2, a["NOIRM_SHARE"]):
             p.sage = True
             mark("Sage Mode", minute)
     ev["_curve"] = curve
@@ -737,6 +771,22 @@ def main():
         if h <= 12 or h % 4 == 0:
             pw, c, home, strong, rank = ev["_curve"][h][:5]
             print(f"| {h} | {pw} ({c}) | {rank} | {home} ({class_of(home, g)}) | {strong} ({class_of(strong, g)}) |")
+    print()
+    print("Health and fight length (an equal NPC: strength = your power; hits are average landed blows):")
+    print()
+    print("| Hour | Rank | Vitality | Your health (old -> new) | Equal NPC's health (old -> new) | Its hits to down you (old -> new) | Your hits to down it (old -> new) |")
+    print("|---:|---|---:|---:|---:|---:|---:|")
+    for h in sorted(ev["_curve"]):
+        if h in (0, 2, 6, 12, 20, 28, 40, 56):
+            pw, c, home, strong, rank, stats, rank_i = ev["_curve"][h]
+            vit, tai, dur = stats["vit"], stats["tai"], stats["dur"]
+            old_hp, new_hp = 20 + (vit - 10) * 0.5, player_health(vit, rank_i, g)
+            S = pw / 1.06
+            old_npc, new_npc = legacy_npc_health(S), npc_health(S, g)
+            to_me = a["AVG_HIT"] * max(0.5, S / 10) / math.sqrt(max(1, vit / 10)) * (1 - negation(dur, g))
+            to_it = a["AVG_HIT"] * max(0.5, tai / 10) / math.sqrt(max(1, S / 10)) * (1 - negation(S, g))
+            print(f"| {h} | {rank} | {vit:.0f} | {old_hp:.0f} -> {new_hp:.0f} | {old_npc:.0f} -> {new_npc:.0f} | "
+                  f"{old_hp / to_me:.1f} -> {new_hp / to_me:.1f} | {old_npc / to_it:.1f} -> {new_npc / to_it:.1f} |")
     print(f"Exam ready on points but too weak to try, from hour: {ev.get('_exam_waits', {})}")
     print(f"Exam fails: {ev.get('_exam_fails', {})}; missions skipped as unwinnable: {ev.get('_skipped', {})}; "
           f"minutes where local wild ninjas were too strong: {ev.get('_too_strong_minutes', 0)}")

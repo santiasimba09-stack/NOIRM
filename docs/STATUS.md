@@ -1,6 +1,6 @@
 # Project status
 
-_Last updated: 2026-12-03 · branch `claude/wave-worldgen-1` · protocol 44 · a short dashboard: history lives in
+_Last updated: 2026-12-03 · branch `claude/wave-feel` · protocol 44 · a short dashboard: history lives in
 [`status/history.md`](status/history.md) and [`CHANGELOG.md`](CHANGELOG.md)._
 
 **Progress map:** https://claude.ai/artifact/2vipQQ4goqPot6eTa3xMQp (page source `docs/progress-map/index.html`; its data
@@ -16,6 +16,11 @@ Inuzuka hound) on top of NOIRM APX 0.1 (= v0.18.0, the baseline). Details: [`CHA
 
 ## In progress
 
+- **NOIRM v0.12 (= v0.30.0), the feel fixes** (2026-12-03, branch `claude/wave-feel`, draft PR): a health curve for
+  everyone (15 hearts at the start, 200+ at the top; ninjas and beasts too; heals and falls keep their share) with a
+  NOIRM health bar, spars that adapt to you (never above the master's stats, 12 % per blow at most), and lesson trials
+  instead of rank/stat/mastery gates on every master. Brief: [`WAVE_FEEL.md`](WAVE_FEEL.md). Waiting for the owner's
+  playtest. Next in the owner's order: the Sannin ([`WAVE_MASTERS.md`](WAVE_MASTERS.md)), then motivation.
 - **NOIRM v0.11 (= v0.29.0), the NOIRM world part 1** (2026-12-03, branch `claude/wave-worldgen-1`, draft PR): a NOIRM
   world type (the Create World default): procedural lands (Fire, Wind, Water, Lightning, Earth, neutral), natural
   borders, nine new biomes, planned settlements (a hidden village per land, towns, outposts, checkpoints) linked by
