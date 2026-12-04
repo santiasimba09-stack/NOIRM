@@ -1,0 +1,5 @@
+{
+  "cast": "tap", "behavior": "five_prong", "rank": "A",
+  "chakra_cost": 35, "cooldown": 500,
+  "params": { "range": 4, "duration": 160 }
+}

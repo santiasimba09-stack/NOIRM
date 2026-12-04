@@ -1,0 +1,4 @@
+{
+  "cast": "charge", "behavior": "evil_sealing", "rank": "A",
+  "chakra_cost": 60, "cooldown": 2400, "min_charge": 40, "max_charge": 40
+}

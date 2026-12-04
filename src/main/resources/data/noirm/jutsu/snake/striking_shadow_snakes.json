@@ -1,0 +1,5 @@
+{
+  "cast": "tap", "behavior": "striking_snakes", "rank": "B",
+  "chakra_cost": 28, "cooldown": 140,
+  "params": { "damage": 4, "range": 12 }
+}

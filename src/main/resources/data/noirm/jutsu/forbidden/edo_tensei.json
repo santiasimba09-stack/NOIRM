@@ -1,0 +1,4 @@
+{
+  "cast": "charge", "behavior": "edo_tensei", "rank": "S",
+  "chakra_cost": 120, "cooldown": 1200, "min_charge": 60, "max_charge": 60
+}

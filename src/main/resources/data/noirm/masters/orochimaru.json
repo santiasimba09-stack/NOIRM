@@ -1,0 +1,533 @@
+{
+  "name": "master.noirm.orochimaru",
+  "greeting": "master.noirm.orochimaru.greeting",
+  "look": "snake_sannin:1",
+  "gear": {
+    "chest": "noirm:snake_sannin_tunic",
+    "legs": "noirm:snake_sannin_trousers",
+    "feet": "noirm:snake_sannin_sandals"
+  },
+  "stats": {
+    "speed": 85,
+    "taijutsu": 80,
+    "vitality": 90
+  },
+  "trial": "dark_bargain",
+  "test": {
+    "hits": 0,
+    "posture_breaks": 0,
+    "seconds": 90,
+    "end_health": 0.25
+  },
+  "grants_style": false,
+  "natures": [
+    "wind",
+    "earth",
+    "water",
+    "fire"
+  ],
+  "jutsu": [
+    "noirm:snake/striking_shadow_snakes",
+    "noirm:snake/hidden_shadow_snake_hands",
+    "noirm:universal/substitution"
+  ],
+  "lessons": [
+    {
+      "id": "shed_skin",
+      "jutsu": "noirm:snake/shed_skin",
+      "arc": "skin"
+    },
+    {
+      "id": "hidden_shadow_snake_hands",
+      "jutsu": "noirm:snake/hidden_shadow_snake_hands",
+      "arc": "skin"
+    },
+    {
+      "id": "striking_shadow_snakes",
+      "jutsu": "noirm:snake/striking_shadow_snakes",
+      "arc": "hands_of_snakes"
+    },
+    {
+      "id": "summoning",
+      "jutsu": "noirm:universal/summoning",
+      "arc": "hands_of_snakes"
+    },
+    {
+      "id": "kusanagi",
+      "jutsu": "noirm:snake/kusanagi",
+      "arc": "sword_in_throat"
+    },
+    {
+      "id": "five_pronged_seal",
+      "jutsu": "noirm:snake/five_pronged_seal",
+      "arc": "cells"
+    },
+    {
+      "id": "curse_mark_2",
+      "jutsu": "noirm:curse/curse_mark_2",
+      "arc": "fear"
+    },
+    {
+      "id": "edo_tensei",
+      "jutsu": "noirm:forbidden/edo_tensei",
+      "arc": "hashirama"
+    },
+    {
+      "id": "eight_branches",
+      "jutsu": "noirm:snake/eight_branches",
+      "arc": "the_dead"
+    }
+  ],
+  "apprenticeship": {
+    "loves": [
+      "minecraft:egg",
+      "minecraft:turtle_egg",
+      "minecraft:sniffer_egg"
+    ],
+    "likes": [
+      "minecraft:book",
+      "minecraft:fermented_spider_eye",
+      "minecraft:glass_bottle",
+      "minecraft:ender_eye",
+      "noirm:dna_sample",
+      "noirm:hashirama_cells"
+    ],
+    "dislikes": [
+      "minecraft:snowball",
+      "minecraft:ice",
+      "minecraft:packed_ice",
+      "minecraft:blue_ice",
+      "minecraft:powder_snow_bucket",
+      "minecraft:honeycomb",
+      "noirm:insect_jar"
+    ],
+    "rivals": [
+      "noirm:jiraiya",
+      "noirm:tsunade"
+    ],
+    "home": "hideout",
+    "routine": {
+      "arrive": 0,
+      "leave": 23999,
+      "late_min": 0,
+      "late_max": 0
+    },
+    "excuses": 0,
+    "lore": 4,
+    "arcs": [
+      {
+        "id": "skin",
+        "bond": 2,
+        "steps": [
+          {
+            "type": "story",
+            "text": "master.noirm.orochimaru.story.skin.1"
+          },
+          {
+            "type": "drill",
+            "event": "still",
+            "amount": 40
+          },
+          {
+            "type": "story",
+            "text": "master.noirm.orochimaru.story.skin.2"
+          }
+        ],
+        "xp": {
+          "speed": 15
+        },
+        "bond_reward": 4
+      },
+      {
+        "id": "hands_of_snakes",
+        "bond": 2,
+        "after": [
+          "skin"
+        ],
+        "steps": [
+          {
+            "type": "field",
+            "event": "shed_skin",
+            "amount": 3
+          },
+          {
+            "type": "drill",
+            "event": "jutsu:noirm:snake/hidden_shadow_snake_hands",
+            "amount": 5
+          },
+          {
+            "type": "spar"
+          },
+          {
+            "type": "story",
+            "text": "master.noirm.orochimaru.story.hands_of_snakes.1"
+          },
+          {
+            "type": "field",
+            "event": "sign_contract",
+            "amount": 1
+          },
+          {
+            "type": "field",
+            "event": "summon_medium",
+            "amount": 1
+          },
+          {
+            "type": "story",
+            "text": "master.noirm.orochimaru.story.hands_of_snakes.2"
+          }
+        ],
+        "bond_reward": 6
+      },
+      {
+        "id": "sword_in_throat",
+        "bond": 2,
+        "after": [
+          "hands_of_snakes"
+        ],
+        "steps": [
+          {
+            "type": "drill",
+            "event": "jutsu:noirm:snake/striking_shadow_snakes",
+            "amount": 8
+          },
+          {
+            "type": "story",
+            "text": "master.noirm.orochimaru.story.sword_in_throat.1"
+          },
+          {
+            "type": "choice",
+            "flag": "swallow",
+            "text": "master.noirm.orochimaru.choice.swallow",
+            "options": [
+              {
+                "id": "swallow",
+                "bond": 3
+              },
+              {
+                "id": "refuse",
+                "bond": 1
+              }
+            ]
+          },
+          {
+            "type": "story",
+            "text": "master.noirm.orochimaru.story.sword_in_throat.2"
+          }
+        ],
+        "bond_reward": 10,
+        "xp": {
+          "taijutsu": 20
+        }
+      },
+      {
+        "id": "cells",
+        "bond": 3,
+        "after": [
+          "sword_in_throat"
+        ],
+        "steps": [
+          {
+            "type": "drill",
+            "event": "jutsu:noirm:snake/kusanagi",
+            "amount": 1
+          },
+          {
+            "type": "field",
+            "event": "kusanagi_kill",
+            "amount": 3
+          },
+          {
+            "type": "story",
+            "text": "master.noirm.orochimaru.story.cells.1"
+          },
+          {
+            "type": "choice",
+            "flag": "study_1",
+            "text": "master.noirm.orochimaru.choice.study_1",
+            "options": [
+              {
+                "id": "venom_blood",
+                "bond": 2
+              },
+              {
+                "id": "slit_pupils",
+                "bond": 2
+              },
+              {
+                "id": "flexible_joints",
+                "bond": 2
+              }
+            ]
+          },
+          {
+            "type": "wait",
+            "days": 1
+          },
+          {
+            "type": "story",
+            "text": "master.noirm.orochimaru.story.cells.2"
+          }
+        ],
+        "bond_reward": 5
+      },
+      {
+        "id": "five_prongs",
+        "bond": 3,
+        "after": [
+          "cells"
+        ],
+        "steps": [
+          {
+            "type": "story",
+            "text": "master.noirm.orochimaru.story.five_prongs.1"
+          },
+          {
+            "type": "field",
+            "event": "five_prong",
+            "amount": 3
+          },
+          {
+            "type": "spar"
+          },
+          {
+            "type": "story",
+            "text": "master.noirm.orochimaru.story.five_prongs.2"
+          }
+        ],
+        "xp": {
+          "reserves": 25
+        },
+        "bond_reward": 5
+      },
+      {
+        "id": "fear",
+        "bond": 3,
+        "after": [
+          "five_prongs"
+        ],
+        "steps": [
+          {
+            "type": "story",
+            "text": "master.noirm.orochimaru.story.fear.1"
+          },
+          {
+            "type": "field",
+            "event": "subject",
+            "amount": 1
+          },
+          {
+            "type": "choice",
+            "flag": "subject",
+            "text": "master.noirm.orochimaru.choice.subject",
+            "options": [
+              {
+                "id": "hand_over",
+                "bond": 6
+              },
+              {
+                "id": "free",
+                "bond": -2
+              }
+            ]
+          },
+          {
+            "type": "story",
+            "text": "master.noirm.orochimaru.story.fear.2"
+          },
+          {
+            "type": "choice",
+            "flag": "study_2",
+            "text": "master.noirm.orochimaru.choice.study_2",
+            "options": [
+              {
+                "id": "cold_skin",
+                "bond": 2
+              },
+              {
+                "id": "snake_sense",
+                "bond": 2
+              },
+              {
+                "id": "shed_healing",
+                "bond": 2
+              }
+            ]
+          }
+        ],
+        "bond_reward": 8
+      },
+      {
+        "id": "hashirama",
+        "bond": 3,
+        "after": [
+          "fear"
+        ],
+        "steps": [
+          {
+            "type": "story",
+            "text": "master.noirm.orochimaru.story.hashirama.1"
+          },
+          {
+            "type": "choice",
+            "flag": "implant",
+            "text": "master.noirm.orochimaru.choice.implant",
+            "options": [
+              {
+                "id": "accept",
+                "bond": 4
+              },
+              {
+                "id": "decline",
+                "bond": 1
+              }
+            ]
+          },
+          {
+            "type": "wait",
+            "days": 2
+          },
+          {
+            "type": "story",
+            "text": "master.noirm.orochimaru.story.hashirama.2"
+          }
+        ],
+        "bond_reward": 10,
+        "xp": {
+          "vitality": 25
+        }
+      },
+      {
+        "id": "the_dead",
+        "bond": 3,
+        "after": [
+          "hashirama"
+        ],
+        "steps": [
+          {
+            "type": "story",
+            "text": "master.noirm.orochimaru.story.the_dead.1"
+          },
+          {
+            "type": "field",
+            "event": "edo_tensei",
+            "amount": 1
+          },
+          {
+            "type": "story",
+            "text": "master.noirm.orochimaru.story.the_dead.2"
+          }
+        ],
+        "bond_reward": 15
+      },
+      {
+        "id": "three_years",
+        "bond": 4,
+        "after": [
+          "the_dead"
+        ],
+        "steps": [
+          {
+            "type": "story",
+            "text": "master.noirm.orochimaru.story.three_years.1"
+          },
+          {
+            "type": "field",
+            "event": "mind_fight",
+            "amount": 1
+          },
+          {
+            "type": "story",
+            "text": "master.noirm.orochimaru.story.three_years.2"
+          }
+        ],
+        "bond_reward": 15,
+        "xp": {
+          "reserves": 40
+        }
+      },
+      {
+        "id": "the_result",
+        "bond": 4,
+        "after": [
+          "three_years"
+        ],
+        "steps": [
+          {
+            "type": "drill",
+            "event": "jutsu:noirm:snake/eight_branches",
+            "amount": 2
+          },
+          {
+            "type": "story",
+            "text": "master.noirm.orochimaru.story.the_result.1"
+          },
+          {
+            "type": "choice",
+            "flag": "parting",
+            "text": "master.noirm.orochimaru.choice.parting",
+            "options": [
+              {
+                "id": "thank",
+                "bond": 2
+              },
+              {
+                "id": "threaten",
+                "bond": 3
+              },
+              {
+                "id": "silent",
+                "bond": 1
+              }
+            ]
+          },
+          {
+            "type": "story",
+            "text": "master.noirm.orochimaru.story.the_result.2"
+          }
+        ],
+        "bond_reward": 20
+      }
+    ],
+    "graduation": {
+      "arcs": [
+        "skin",
+        "hands_of_snakes",
+        "sword_in_throat",
+        "cells",
+        "five_prongs",
+        "fear",
+        "hashirama",
+        "the_dead",
+        "three_years",
+        "the_result"
+      ],
+      "title": "title.noirm.disciple_orochimaru",
+      "items": [
+        "noirm:snake_sannin_tunic",
+        "noirm:snake_sannin_trousers",
+        "noirm:snake_sannin_sandals",
+        "noirm:kusanagi",
+        "noirm:summoning_contract",
+        "noirm:master_letter"
+      ]
+    },
+    "boss": {
+      "stats": {
+        "speed": 280,
+        "taijutsu": 300,
+        "vitality": 420
+      },
+      "jutsu": [
+        "noirm:snake/striking_shadow_snakes",
+        "noirm:snake/hidden_shadow_snake_hands",
+        "noirm:universal/substitution"
+      ],
+      "pack": 0,
+      "evasion": 0.25,
+      "return_days": 7,
+      "grudge_days": 10
+    },
+    "help": 0.0
+  }
+}

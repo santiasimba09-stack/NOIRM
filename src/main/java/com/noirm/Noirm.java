@@ -47,7 +47,8 @@ public final class Noirm {
         com.noirm.master.MasterItems.register(modBus); // the canon masters: the training bell, gifts, letters
         com.noirm.hiraishin.HiraishinItems.register(modBus); // the Flying Raijin kunai and the Space-Time Formula scroll
         com.noirm.pills.PillItems.register(modBus); // foods, herbs, pills and the apothecary (docs/PILLS.md)
-        com.noirm.dna.DnaRegistry.register(modBus); // clan DNA, Hashirama cells, the gene lab (docs/WAVE_DNA.md)
+        com.noirm.dna.DnaRegistry.register(modBus);
+        com.noirm.orochimaru.OrochimaruRegistry.register(modBus); // Orochimaru: the Curse Mark, his items (docs/WAVE_OROCHIMARU.md) // clan DNA, Hashirama cells, the gene lab (docs/WAVE_DNA.md)
         com.noirm.registry.NoirmMenus.register(modBus);
         com.noirm.vfx.NoirmParticles.register(modBus);
         com.noirm.traits.PerkEffects.register(modBus); // clan technique effects (the chakra seal)
