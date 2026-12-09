@@ -1,6 +1,9 @@
 {
   "id": "chinoike",
   "name": "Chinoike",
+  "power_type": "bloodline",
+  "home": "wandering",
+  "source": "novel",
   "weight": 1,
   "natures": {
     "yin": 1.5,
@@ -28,8 +31,8 @@
     "eyes": "#8e2b2b"
   },
   "talent_bias": {
-    "genjutsu_talent": 4,
-    "cursed_luck": 2,
+    "genjutsu_talent": 2.0,
+    "cursed_luck": 1.5,
     "keen_eyes": 2
   }
 }

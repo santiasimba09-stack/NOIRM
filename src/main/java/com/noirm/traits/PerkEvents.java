@@ -139,15 +139,35 @@ public final class PerkEvents {
                 data.markDirty();
                 data.markPowersDirty();
             }
-            if (!migrate(player, data) && data.identity().isCanon() && data.identity().isPure()) {
-                // A canon clan's file was tuned since: take the new perks (no stats are re-added).
-                clanOf(player, data).filter(c -> !c.perks().equals(data.identity().perks())
-                        || !c.clanJutsu().equals(data.identity().clanJutsu())).ifPresent(c -> {
-                    data.identity().refreshPerks(c);
-                    data.markPowersDirty();
-                });
+            if (!migrate(player, data) && data.identity().isPure()) {
+                refreshCanon(player, data);
             }
+            com.noirm.clan.ClanHouses.canonClan(data).ifPresent(c -> com.noirm.clan.ClanHouses.ensure(player, data, c));
         });
+    }
+
+    /**
+     * A canon clan's file was tuned since (the clan revision lightened the family-level names): take the new perks
+     * (no stats are re-added) and learn any clan jutsu the file added (the Akimichi pills). The clan itself never
+     * changes, so old saves keep their clan. Returns whether anything changed. Public for tests.
+     */
+    public static boolean refreshCanon(Player player, ShinobiData data) {
+        if (!data.identity().isCanon() || !data.identity().isPure()) { // a mixed blood keeps its picked perks (Bloodlines)
+            return false;
+        }
+        Clan clan = clanOf(player, data).filter(c -> !c.perks().equals(data.identity().perks())
+                || !c.clanJutsu().equals(data.identity().clanJutsu())).orElse(null);
+        if (clan == null) {
+            return false;
+        }
+        data.identity().refreshPerks(clan);
+        for (net.minecraft.resources.ResourceLocation id : clan.clanJutsu()) {
+            if (data.jutsu().learn(id, false)) {
+                data.jutsu().equipIfRoom(id);
+            }
+        }
+        data.markPowersDirty();
+        return true;
     }
 
     // ---------------------------------------------------------------- every tick
@@ -172,6 +192,11 @@ public final class PerkEvents {
         }
         if (player.tickCount % 20 == 0) {
             regen(player, t.getOrDefault(Perk.HEALTH_REGEN, 0f), player.getFoodData().getFoodLevel() >= REGEN_MIN_FOOD);
+            ClanCanonEvents.tick(player, data, t); // the Kaguya illness, the Iburi underground
+            if (player.tickCount > 0 && player.tickCount % 100 == 0 && !(player instanceof FakePlayer) && data.creator().mode() == CreatorData.Mode.NONE) {
+                // a new character's house and heirlooms (the Hyūga houses; family heirlooms)
+                com.noirm.clan.ClanHouses.canonClan(data).ifPresent(c -> com.noirm.clan.ClanHouses.ensure(player, data, c));
+            }
             if (t.getOrDefault(Perk.HOUND, 0f) > 0f && !data.talents().houndGiven() && !(player instanceof FakePlayer)
                     && !data.creator().held()) {
                 giveHound(player, data);
@@ -255,7 +280,13 @@ public final class PerkEvents {
             return;
         }
         float phase = t.getOrDefault(Perk.PHASE_DODGE, 0f);
+        if (phase > 0f && ClanCanonEvents.smokeBlocked(victim, event.getSource())) {
+            phase = 0f; // wind scatters a smoke body (the Iburi)
+        }
         float perk = t.getOrDefault(Perk.WATER_DODGE, 0f);
+        if (perk > 0f && ClanCanonEvents.liquidBlocked(victim, event.getSource())) {
+            perk = 0f; // lightning breaks hydrification (the Hōzuki)
+        }
         Player hozuki = victim instanceof Player p ? p : null; // players spend body water (BodyWater); NPCs, chakra
         float hydrify = hozuki != null ? BodyWater.chance(hozuki, perk) : hydrifyChance(victim, perk);
         float chance = Math.min(Perks.MAX_DODGE, phase + hydrify);

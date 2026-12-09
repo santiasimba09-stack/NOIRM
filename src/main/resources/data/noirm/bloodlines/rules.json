@@ -10,13 +10,6 @@
   "rare_pairs": [
     {
       "clans": [
-        "senju",
-        "uchiha"
-      ],
-      "keep": 0.04
-    },
-    {
-      "clans": [
         "uchiha",
         "hyuga"
       ],
@@ -83,7 +76,8 @@
         "max_health": 8,
         "medical_power": 0.3,
         "strain": -0.2
-      }
+      },
+      "relation": "kin"
     },
     {
       "id": "tide_seal",
@@ -123,38 +117,11 @@
     },
     {
       "id": "ino_shika_cho",
-      "clans": [
-        "nara",
-        "yamanaka"
-      ],
+      "relation": "partnership",
       "perks": {
         "start_control": 2,
         "crew_respect": 0.25,
-        "genjutsu_resist": 0.15
-      }
-    },
-    {
-      "id": "ino_shika_cho",
-      "clans": [
-        "nara",
-        "akimichi"
-      ],
-      "perks": {
-        "start_control": 2,
-        "crew_respect": 0.25,
-        "max_stamina": 20
-      }
-    },
-    {
-      "id": "ino_shika_cho",
-      "clans": [
-        "yamanaka",
-        "akimichi"
-      ],
-      "perks": {
-        "start_control": 2,
-        "crew_respect": 0.25,
-        "max_stamina": 20
+        "max_stamina": 15
       }
     },
     {

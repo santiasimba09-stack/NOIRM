@@ -1,5 +1,6 @@
 package com.noirm.clan;
 
+import com.noirm.player.ShinobiCapability;
 import com.noirm.player.ShinobiData;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -108,7 +109,12 @@ public final class Bloodlines {
         for (String key : keys) {
             boolean fromDominant = random.nextFloat() < rules.dominantShare();
             Float d = dominant.perks().get(key);
-            Float s = second.perks().get(key);
+            Float s = secondBorn(second, key) ? second.perks().get(key) : null; // clan revision: power types
+            if (s != null && PARTNER_BOND.contains(key)) {
+                fromDominant = false; // the partner bond (hound, colony) comes with the blood
+            } else if (s == null && d != null && second.perks().containsKey(key)) {
+                fromDominant = true; // the second parent's is withheld (hiden, family): the dominant's own
+            }
             if (d != null) {
                 picks.add(new Bloodline.PerkPick(key, d, Bloodline.DOMINANT, fromDominant));
             }
@@ -134,6 +140,58 @@ public final class Bloodlines {
         return new Bloodline(dominant.id(), second.id(), fatherDominant, List.copyOf(picks), List.copyOf(traits), natures,
                 dormant, special.map(BloodlineRules.Special::id).orElse(""), rules.rarePair(dominant.id(), second.id()).isPresent(),
                 rollChakraColor(random), look[0], look[1], look[2]);
+    }
+
+    // ================================================================ power types (clan revision, docs/CLANS.md)
+
+    /** Perks a {@code family} second clan passes on: its name's reputation only, no bloodline perks. */
+    public static final java.util.Set<String> REPUTATION = java.util.Set.of("crew_respect", "resolve");
+    /** Perks that are a partnership's bond (the Inuzuka hound, the Aburame colony): always passed on. */
+    public static final java.util.Set<String> PARTNER_BOND = java.util.Set.of("hound", "colony");
+
+    /**
+     * Whether a second clan's perk is born: a {@code bloodline} or {@code partnership} clan's all are (per-perk
+     * genetics); a {@code hiden} clan's arts aren't (a parent or origin teaches them: {@link #teachHiden}); a
+     * {@code family} passes its name's reputation only.
+     */
+    public static boolean secondBorn(Clan second, String perk) {
+        return switch (second.powerType()) {
+            case BLOODLINE, PARTNERSHIP -> true;
+            case HIDEN -> false;
+            case FAMILY -> REPUTATION.contains(perk);
+        };
+    }
+
+    /** Whether a second clan's clan jutsu come with the blood (not hiden arts, and a family has none). */
+    public static boolean bornWithJutsu(Clan second) {
+        return second.powerType() == Clan.PowerType.BLOODLINE || second.powerType() == Clan.PowerType.PARTNERSHIP;
+    }
+
+    /**
+     * A parent or origin teaches a hiden clan's arts (Part B's teachers; the cheat {@code /noirm bloodline teach}):
+     * the clan's secret techniques may be used and are learned. Returns how many were new; 0 for a clan that isn't
+     * hiden or isn't found.
+     */
+    public static int teachHiden(Player player, String clanId) {
+        if (player.getServer() == null) {
+            return 0;
+        }
+        Clan clan = WorldClans.get(player.getServer()).find(clanId).orElse(null);
+        ShinobiData data = ShinobiCapability.get(player).orElse(null);
+        if (clan == null || data == null || clan.powerType() != Clan.PowerType.HIDEN) {
+            return 0;
+        }
+        int learned = 0;
+        for (ResourceLocation id : clan.clanJutsu()) {
+            data.identity().addClanJutsu(id);
+            if (data.jutsu().learn(id, false)) {
+                data.jutsu().equipIfRoom(id);
+                learned++;
+            }
+        }
+        data.markDirty();
+        data.markPowersDirty();
+        return learned;
     }
 
     // ================================================================ natures

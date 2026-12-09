@@ -65,16 +65,29 @@ public record BloodlineRules(float pureChance, float dominantShare, List<Float> 
         }
     }
 
-    /** A half-blood special: a canon-linked pair's named bonus (lang {@code bloodline.noirm.special.<id>}). */
-    public record Special(String id, List<String> clans, Map<String, Float> perks) {
+    /**
+     * A half-blood special: a canon-linked pair's named bonus (lang {@code bloodline.noirm.special.<id>}). It names
+     * its pair with {@code clans}, or a {@code relation} kind from {@code clan_relations.json} (clan revision: the
+     * Ino–Shika–Chō special belongs to the {@code partnership}, Blood of the First to {@code kin}): any two clans of
+     * one such relation match.
+     */
+    public record Special(String id, List<String> clans, Map<String, Float> perks, String relation) {
         public static final Codec<Special> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.STRING.fieldOf("id").forGetter(Special::id),
-                Codec.STRING.listOf().fieldOf("clans").forGetter(Special::clans),
-                Codec.unboundedMap(Codec.STRING, Codec.FLOAT).optionalFieldOf("perks", Map.of()).forGetter(Special::perks)
+                Codec.STRING.listOf().optionalFieldOf("clans", List.of()).forGetter(Special::clans),
+                Codec.unboundedMap(Codec.STRING, Codec.FLOAT).optionalFieldOf("perks", Map.of()).forGetter(Special::perks),
+                Codec.STRING.optionalFieldOf("relation", "").forGetter(Special::relation)
         ).apply(i, Special::new));
 
+        public Special(String id, List<String> clans, Map<String, Float> perks) {
+            this(id, clans, perks, "");
+        }
+
         public boolean matches(String a, String b) {
-            return clans.size() == 2 && (clans.get(0).equals(a) && clans.get(1).equals(b) || clans.get(0).equals(b) && clans.get(1).equals(a));
+            if (clans.size() == 2 && (clans.get(0).equals(a) && clans.get(1).equals(b) || clans.get(0).equals(b) && clans.get(1).equals(a))) {
+                return true;
+            }
+            return !relation.isEmpty() && ClanRelations.between(a, b).stream().anyMatch(r -> r.kind().getSerializedName().equals(relation));
         }
     }
 
@@ -138,8 +151,16 @@ public record BloodlineRules(float pureChance, float dominantShare, List<Float> 
         current = loaded;
     }
 
-    /** The rare pair for these two clans, if they are one. */
+    /**
+     * The rare pair for these two clans, if they are one: every {@code rivals} and {@code grudge} relation in
+     * {@code clan_relations.json} (its {@code rare_keep}), then the extra powerful pairs in {@code rare_pairs}.
+     */
     public Optional<RarePair> rarePair(String a, String b) {
+        for (ClanRelations.Relation r : ClanRelations.between(a, b)) {
+            if (r.kind() == ClanRelations.Kind.RIVALS || r.kind() == ClanRelations.Kind.GRUDGE) {
+                return Optional.of(new RarePair(List.of(a, b), r.rareKeep()));
+            }
+        }
         return rarePairs.stream().filter(p -> p.matches(a, b)).findFirst();
     }
 

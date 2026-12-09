@@ -1,0 +1,18 @@
+{
+  "behavior": "mode",
+  "rank": "C",
+  "quick": true,
+  "chakra_cost": 0,
+  "cooldown": 1200,
+  "params": {
+    "duration": 600
+  },
+  "mode": {
+    "damage": 1.3,
+    "defense": 0.85,
+    "drain": 0,
+    "crash": "hunger:0",
+    "crash_ticks": 300,
+    "aura": ["#E8FFD8", "#4AA040", "#1A4A18", "#9AE080"]
+  }
+}

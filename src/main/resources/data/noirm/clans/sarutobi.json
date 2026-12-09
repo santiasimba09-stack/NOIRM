@@ -1,6 +1,9 @@
 {
   "id": "sarutobi",
   "name": "Sarutobi",
+  "power_type": "family",
+  "home": "leaf",
+  "source": "manga",
   "weight": 2,
   "natures": {
     "fire": 1.5,
@@ -8,14 +11,10 @@
   },
   "awakening": "will",
   "perks": {
-    "mastery": 0.6,
-    "jutsu_power": 0.3,
-    "crew_respect": 0.6,
-    "resolve": 0.4,
-    "xp_willpower": 0.4,
-    "chakra_pool": 1.0,
-    "xp_speed": -0.2,
-    "nature_xp": 0.5
+    "crew_respect": 0.3,
+    "nature_xp": 0.3,
+    "mastery": 0.2,
+    "resolve": 0.2
   },
   "look": {
     "hair": [
@@ -25,9 +24,10 @@
     "eyes": "#3a2a1e"
   },
   "talent_bias": {
-    "born_leader": 4,
+    "born_leader": 1.5,
     "quick_learner": 2,
     "prodigy": 2,
-    "iron_will": 2
-  }
+    "iron_will": 1.5
+  },
+  "style": "monkey"
 }

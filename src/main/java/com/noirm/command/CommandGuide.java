@@ -83,6 +83,7 @@ public final class CommandGuide {
         section("bloodline")
                 .add("show", "/noirm bloodline", "/noirm bloodline", false)
                 .add("second", "/noirm bloodline second <clan>", "/noirm bloodline second hozuki", true)
+                .add("teach", "/noirm bloodline teach <clan>", "/noirm bloodline teach nara", true)
                 .add("pure", "/noirm bloodline pure", "/noirm bloodline pure", true)
                 .add("awaken", "/noirm bloodline awaken", "/noirm bloodline awaken", true)
                 .add("release", "/noirm bloodline release [nature]", "/noirm bloodline release lava", true)

@@ -1,6 +1,9 @@
 {
   "id": "iburi",
   "name": "Iburi",
+  "power_type": "bloodline",
+  "home": "leaf",
+  "source": "anime",
   "weight": 1,
   "natures": {
     "fire": 1.5
@@ -12,7 +15,9 @@
     "genjutsu_resist": 0.2,
     "xp_speed": 0.2,
     "max_health": -6,
-    "damage_taken": 0.1
+    "damage_taken": 0.1,
+    "wind_weakness": 0.5,
+    "dark_home": 0.5
   },
   "clan_jutsu": [
     "noirm:clan/smoke_haze"
@@ -25,8 +30,8 @@
     "eyes": "#7a7f86"
   },
   "talent_bias": {
-    "sickly": 3,
-    "frail_but_precise": 3,
+    "sickly": 2.0,
+    "frail_but_precise": 2.0,
     "fleet_footed": 2
   }
 }

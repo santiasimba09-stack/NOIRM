@@ -1,0 +1,28 @@
+{
+  "id": "hagoromo",
+  "name": "Hagoromo",
+  "power_type": "family",
+  "home": "leaf",
+  "source": "manga",
+  "weight": 1,
+  "natures": {
+    "fire": 1.0
+  },
+  "awakening": "will",
+  "perks": {
+    "xp_taijutsu": 0.1,
+    "melee_damage": 0.05,
+    "max_stamina": 20,
+    "resolve": 0.1
+  },
+  "look": {
+    "hair": [
+      "#2e2620",
+      "#4a3e30"
+    ],
+    "eyes": "#3a3028"
+  },
+  "talent_bias": {
+    "tough_as_nails": 1.5
+  }
+}

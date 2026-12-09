@@ -130,7 +130,22 @@ public enum Perk {
     /** Meditation progress on a nature drill (NatureDrills.study): the Senju's "thousand skills". */
     NATURE_XP(Kind.PERCENT, false),
     /** Sharingan growth XP (Sharingan.addXp): the Uchiha's eyes grow faster. */
-    SHARINGAN_XP(Kind.PERCENT, false);
+    SHARINGAN_XP(Kind.PERCENT, false),
+    // ---- clan revision (docs/CLANS.md "Clan revision"): canon weaknesses and risks, all read in PerkEvents
+    /** More damage from lightning, and a lightning hit breaks a liquid body for a while (the Hōzuki: hydrification fails). */
+    LIGHTNING_WEAKNESS(Kind.PERCENT, true),
+    /** More damage from wind, and a wind hit scatters a smoke body for a while (the Iburi). */
+    WIND_WEAKNESS(Kind.PERCENT, true),
+    /** Out of the sky's sight (caves, underground) the body heals this much HP per second (the Iburi live underground). */
+    DARK_HOME(Kind.FLAT, false),
+    /** Chance each minute of an illness flare: weak, slow and hungry for a while (the Kaguya; Kimimaro's illness). */
+    ILLNESS(Kind.CHANCE, true),
+    /** Badly hurt, the body may soak up nature energy on its own: a surge of strength it doesn't control (Jūgo's kin). */
+    NATURE_SURGE(Kind.CHANCE, false),
+    /** Badly hurt, a second self may take over: illusions burst onto everyone near, the user reels (the Kurama). */
+    SECOND_SELF(Kind.CHANCE, false),
+    /** The Caged Bird seal of the Hyūga branch house: the eyes are shielded (no blindness or darkness takes hold). */
+    CAGED_BIRD(Kind.FLAG, false);
 
     public enum Kind { FLAT, PERCENT, CHANCE, FLAG, TIMES, TIMES_MORE }
 

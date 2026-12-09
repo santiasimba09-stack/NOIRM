@@ -1,6 +1,9 @@
 {
   "id": "inuzuka",
   "name": "Inuzuka",
+  "power_type": "partnership",
+  "home": "leaf",
+  "source": "manga",
   "weight": 2,
   "natures": {
     "earth": 1.5
@@ -30,9 +33,9 @@
     "eyes": "#6a4a2a"
   },
   "talent_bias": {
-    "kindred_spirit": 4,
-    "fleet_footed": 3,
-    "hot_blooded": 3,
+    "kindred_spirit": 1.5,
+    "fleet_footed": 2.0,
+    "hot_blooded": 1.5,
     "heavy_handed": 2,
     "taijutsu_genius": 2,
     "strategist": 0.4

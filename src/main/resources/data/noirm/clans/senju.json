@@ -1,6 +1,9 @@
 {
   "id": "senju",
   "name": "Senju",
+  "power_type": "bloodline",
+  "home": "leaf",
+  "source": "manga",
   "weight": 2,
   "natures": {
     "earth": 1.5,
@@ -37,11 +40,11 @@
     "eyes": "#3a2a1c"
   },
   "talent_bias": {
-    "healing_hands": 3,
+    "healing_hands": 2.0,
     "tough_as_nails": 2,
     "deep_reserves": 2,
     "pill_prodigy": 2,
-    "born_leader": 2,
+    "born_leader": 1.5,
     "shaky_control": 1.5
   }
 }

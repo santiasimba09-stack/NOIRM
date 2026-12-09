@@ -1,17 +1,19 @@
 {
   "id": "shimura",
   "name": "Shimura",
+  "power_type": "family",
+  "home": "leaf",
+  "source": "manga",
   "weight": 1,
   "natures": {
     "wind": 1.5
   },
   "awakening": "will",
   "perks": {
-    "genjutsu_resist": 0.3,
-    "start_willpower": 7,
-    "xp_willpower": 0.4,
-    "jutsu_cost": -0.1,
-    "crew_respect": -0.4
+    "genjutsu_resist": 0.2,
+    "start_willpower": 3,
+    "xp_willpower": 0.2,
+    "crew_respect": -0.2
   },
   "look": {
     "hair": [
@@ -21,9 +23,13 @@
     "eyes": "#2a2a2e"
   },
   "talent_bias": {
-    "iron_will": 3,
-    "strategist": 3,
-    "cursed_luck": 2,
+    "iron_will": 1.5,
+    "strategist": 1.5,
+    "cursed_luck": 1.5,
     "born_leader": 0.4
-  }
+  },
+  "style": "shadow",
+  "start_items": [
+    "noirm:root_robe"
+  ]
 }

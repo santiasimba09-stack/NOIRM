@@ -1,6 +1,6 @@
 # Project status
 
-_Last updated: 2026-12-09 · branch `claude/wave-bloodlines` (v0.18 part A = 0.36.0) · protocol 49 · a short dashboard: history lives in
+_Last updated: 2026-12-09 · branch `claude/wave-clan-revision` (v0.18 clan revision = 0.36.1, on main with v0.18 part A) · protocol 49 (unchanged) · a short dashboard: history lives in
 
 [`status/history.md`](status/history.md) and [`CHANGELOG.md`](CHANGELOG.md)._
 
@@ -17,6 +17,11 @@ Inuzuka hound) on top of NOIRM APX 0.1 (= v0.18.0, the baseline). Details: [`CHA
 
 ## In progress
 
+- **NOIRM v0.18 clan revision (= v0.36.1)** (2026-12-09, branch `claude/wave-clan-revision`, draft PR): power
+  types and homes for every clan, family-level names made notable families, canon fixes with mechanics (Hōzuki vs
+  lightning, Iburi vs wind, Kaguya illness, Jūgo surge, Kurama second self, Hyūga houses, Akimichi pills), 7 new
+  clans, clan relations and the Ino–Shika–Chō bonus. Brief: [`WAVE_CLAN_REVISION.md`](WAVE_CLAN_REVISION.md).
+  Merges before the Bloodlines wave (0.36.0), which reads `power_type` and `clan_relations.json`.
 - **NOIRM v0.17.1 (= v0.35.1), fixes** (2026-12-09, branch `claude/wave-fixes-0351`, draft PR): an execution while
   downed no longer maxes VIT/DUR (and inflated saves are repaired once on load); Hōzuki hydrification works anywhere
   with a body-water meter (HUD bar; refilled by water bottles, swimming, rain, time). Protocol 48.

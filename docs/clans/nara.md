@@ -58,3 +58,7 @@ ch. 107, 533; ep. 146 `[anime-only]`; Narutopedia: *Nara Clan*, *Shikamaru Nara*
 - **Payoff:** turn the area dark (32 blocks, 30 s): every creature without a light source is bound,
   then caught by Shadow Neck Bind (6 dmg/s).
 - **Cost:** 8 chakra/s, and you can't move during it.
+
+## Clan revision (v0.36.1)
+
+Power type **hiden** (the shadow arts are taught, book §57). **Ino–Shika–Chō** (book §31, §104): a Yamanaka and/or Akimichi on your side within 16 blocks adds +10% damage and −5% damage taken each. The "lazy" talent bias was lowered (a clan isn't a personality).

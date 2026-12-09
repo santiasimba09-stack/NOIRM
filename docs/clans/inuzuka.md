@@ -31,3 +31,7 @@ couldn't (ch. 364) `[canon]`. **Ultimate: Fang of the Wild Wolf.** You, your hou
 to 4 summoned ninken) merge into a **10-block two-headed wolf** for 30 s whose Fang Over Fang bores
 through stone. Cost: the hound is exhausted for an in-game day. Bold extra: **pack alpha** (wolves in
 your area follow you).
+
+## Clan revision (v0.36.1)
+
+Power type **partnership** (the ninken, book §32, §57).

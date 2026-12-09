@@ -1,6 +1,10 @@
 {
   "id": "yuki",
   "name": "Yuki",
+  "power_type": "bloodline",
+  "home": "mist",
+  "source": "databook",
+  "inheritance": "maternal",
   "weight": 1,
   "natures": {
     "ice": 1.5,
@@ -18,7 +22,8 @@
     "jutsu_power": 0.25,
     "max_health": -4,
     "fire_weakness": 0.3,
-    "start_speed": 2
+    "start_speed": 2,
+    "crew_respect": -0.1
   },
   "look": {
     "hair": [
@@ -28,7 +33,7 @@
     "eyes": "#3a2a22"
   },
   "talent_bias": {
-    "fine_control": 3,
+    "fine_control": 2.0,
     "fleet_footed": 2,
     "healing_hands": 2,
     "frail_but_precise": 2

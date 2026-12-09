@@ -1,0 +1,29 @@
+{
+  "id": "izuno",
+  "name": "Izuno",
+  "power_type": "hiden",
+  "home": "leaf",
+  "source": "boruto_anime",
+  "weight": 1,
+  "natures": {
+    "earth": 1.0
+  },
+  "awakening": "will",
+  "perks": {
+    "start_speed": 2,
+    "xp_speed": 0.3,
+    "perception": 0.15,
+    "melee_damage": 0.1
+  },
+  "look": {
+    "hair": [
+      "#c86a8a",
+      "#7a4a3a"
+    ],
+    "eyes": "#c8a040"
+  },
+  "talent_bias": {
+    "fleet_footed": 1.5,
+    "keen_eyes": 1.5
+  }
+}

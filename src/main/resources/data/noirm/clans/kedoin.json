@@ -1,0 +1,31 @@
+{
+  "id": "kedoin",
+  "name": "Kedōin",
+  "power_type": "hiden",
+  "home": "leaf",
+  "source": "anime",
+  "weight": 1,
+  "natures": {
+    "yin": 1.0,
+    "earth": 1.0
+  },
+  "awakening": "will",
+  "perks": {
+    "genjutsu_power": 0.3,
+    "perception": 0.15,
+    "start_control": 3,
+    "xp_control": 0.3,
+    "crew_respect": -0.15
+  },
+  "look": {
+    "hair": [
+      "#4a3a5a",
+      "#2e2e36"
+    ],
+    "eyes": "#5a4a6a"
+  },
+  "talent_bias": {
+    "fine_control": 1.5,
+    "genjutsu_talent": 1.5
+  }
+}
