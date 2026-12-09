@@ -1,6 +1,5 @@
 package com.noirm.orochimaru;
 
-import com.noirm.ally.Crew;
 import com.noirm.combat.CombatSystem;
 import com.noirm.entity.MasterNinja;
 import com.noirm.entity.SparringNinja;
@@ -396,6 +395,25 @@ public final class DarkBargain {
         }
     }
 
+    /** One breath now, good or missed, then the fever's checks (tests). */
+    public static void breathe(ServerPlayer player, boolean good) {
+        Fever f = FEVERS.get(player.getUUID());
+        if (f == null) {
+            return;
+        }
+        if (good) {
+            f.good++;
+            f.missStreak = 0;
+        } else {
+            miss(player, f);
+        }
+        if (f.missStreak >= MISS_STREAK) {
+            endFever(player, f, false);
+        } else if (f.good >= f.need) {
+            endFever(player, f, true);
+        }
+    }
+
     private static void miss(ServerPlayer player, Fever f) {
         f.missStreak++;
         f.misses++;
@@ -567,7 +585,4 @@ public final class DarkBargain {
         }
     }
 
-    static Crew crewOf(Player player) {
-        return null;
-    }
 }

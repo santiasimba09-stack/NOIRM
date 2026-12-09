@@ -294,7 +294,7 @@ public final class CurseMark {
     }
 
     /** Every second: level 1 erodes chakra, hatred cools, lingering debuffs come back, and the Mark glows at night. */
-    static void tick(ServerPlayer player, ShinobiData data, ApprenticeRecord rec) {
+    public static void tick(ServerPlayer player, ShinobiData data, ApprenticeRecord rec) {
         if (player.tickCount % 100 == 0) {
             reapply(player, rec);
         }

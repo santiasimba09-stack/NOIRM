@@ -140,7 +140,7 @@ public final class CellStudies {
     // ================================================================ the effects
 
     /** Every second: the lasting parts of each study. */
-    static void tick(ServerPlayer player, ApprenticeRecord rec) {
+    public static void tick(ServerPlayer player, ApprenticeRecord rec) {
         List<String> studies = active(rec);
         joints(player, studies.contains(FLEXIBLE_JOINTS));
         if (studies.isEmpty()) {

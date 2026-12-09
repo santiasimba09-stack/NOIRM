@@ -209,8 +209,24 @@ public class Snake extends TamableAnimal implements Summoned {
 
     // ================================================================ summoning and binding
 
+    /** The summoner as last seen (a summon knows who called it even before the level lists them). */
+    private java.lang.ref.WeakReference<Player> ownerRef = new java.lang.ref.WeakReference<>(null);
+
+    @Override
+    public LivingEntity getOwner() {
+        LivingEntity owner = super.getOwner();
+        if (owner == null) {
+            Player p = ownerRef.get();
+            if (p != null && !p.isRemoved() && p.getUUID().equals(getOwnerUUID())) {
+                return p;
+            }
+        }
+        return owner;
+    }
+
     @Override
     public void setupSummon(Player owner, String variant, int ticks) {
+        ownerRef = new java.lang.ref.WeakReference<>(owner);
         Kind kind = Kind.of(variant);
         if (kind == Kind.PARTNER) {
             ApprenticeRecord rec = ShinobiCapability.get(owner).map(d -> d.masters().apprenticeIfAny(Orochimaru.ID.toString())).orElse(null);
