@@ -12,3 +12,7 @@ the Uchiha massacre they were given authority over the Konoha Military Police (K
 **Mechanics `[ours]`:** a returning **giant shuriken** (thrown, boomerangs, 10 damage, +1 per Fūma
 mastery); **police authority** (can arrest NPC criminals for bounties in Konoha-type villages); anime
 variant: chakra-thread traps. **Sources:** B-vol. 10; Narutopedia *Fūma Clan*, *Fūma Clan (Land of Sound)*.
+
+## Clan revision (v0.35.2)
+
+Power type **hiden**, home **Land of Rice Paddies**, source anime (book §39): the game's Fūma are the Rice Paddies clan (Sasame, Arashi) caught up in **Orochimaru's network**. Other Fūma-named groups (the manga's Konoha Fūma) are not linked without a source; the old "distant kin of the Uchiha" text is gone.

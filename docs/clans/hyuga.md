@@ -117,3 +117,7 @@ ch. 58, 102, 103, 195–197, 396, 614; B-ch. 53; DB1 p265; ep. 136–141 `[anime
   and the **Golden Wheel Rebirth Explosion**: a gravity collapse that levels a 20-block area.
 - **Cost:** 6 chakra/s; branch members can't reach it while sealed; eye thieves target you
   constantly; the moon boss returns to take the eyes back.
+
+## Clan revision (v0.35.2)
+
+**Main house vs branch house** (book §30, §56), rolled once at birth (`houses` in `hyuga.json`): main 30% (`crew_respect +0.15`, `gentle_fist +0.15`), branch 70% with the **Caged Bird seal** (`caged_bird`: the eyes are shielded, no blindness or darkness; `xp_taijutsu +0.25`; `crew_respect −0.1`: the main house holds the seal, a story drawback). Old saves roll at the next login. NPC Hyūga have no house.

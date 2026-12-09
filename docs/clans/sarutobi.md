@@ -38,3 +38,7 @@ village** without the prerequisite chain, and fight with all five natures. Their
 Adamantine Prison + Five-Element Barrage**: the staff cages a boss for 8 s while you cast one jutsu
 of each nature for free. Cost: Hiruzen's death seal is the last resort (`[canon]` lineage): you can learn
 the Dead Demon Consuming Seal without the Uzumaki mask, and it kills you.
+
+## Clan revision (v0.35.2)
+
+**A notable family** (famous Hokage, no exclusive bloodline, book §57). `crew_respect 0.3` (reputation), `nature_xp 0.3`, `mastery 0.2`, `resolve 0.2`, the **Monkey** style, weight 15.

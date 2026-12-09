@@ -31,6 +31,70 @@ make their perks noticeable." Personal talents (part 3) are in `TRAITS.md`._
 The perk names, what each means and where it's used are listed in `traits/Perk.java`; the numbers
 live in the JSON. "+35%" perks add to 100% (several sources are added, not multiplied).
 
+## Clan revision (v0.35.2): power types, homes, houses, relations
+
+From the owner's research book ([`clans/clans_research.md`](clans/clans_research.md)); wave brief and the per-clan
+table: [`WAVE_CLAN_REVISION.md`](WAVE_CLAN_REVISION.md). 33 canon clans now.
+
+**New fields in every clan file** (all optional; `clan/Clan.Info`):
+
+| Field | Values | Meaning |
+|---|---|---|
+| `power_type` | `bloodline`, `hiden`, `partnership`, `family` | Where the power comes from (book §57). **bloodline** (kekkei genkai, inborn: Uchiha, Hyūga, Senju, Uzumaki, Kaguya, Yuki, Chinoike, Iburi, Jūgo's kin, Kurama); **hiden** (secret arts taught in the clan: Nara, Yamanaka, Akimichi, Hōzuki, Fūma, Tsuchigumo, Kedōin, Izuno); **partnership** (a bond with animals the clan raises: Aburame, Inuzuka, Kamizuru); **family** (a famous name with no clan-wide inborn power: Hatake, Sarutobi, Shimura, Hoshigaki, Kazekage household, Yotsuki, Might, Kurogane, Funato, Wasabi, Wagarashi, Hagoromo). Default `bloodline` (generated clans). **The Bloodlines wave reads it:** bloodline traits are inherited, hiden arts are taught by a parent's clan. |
+| `home` | `leaf`, `mist`, `stone`, `sand`, `cloud`, `tea`, `rice`, `iron`, `uzushio`, `wandering`, `unknown` | Home village or land. Not read by world gen yet. |
+| `source` | `manga`, `databook`, `anime`, `boruto_anime`, `novel`, `unresolved` | The canon layer (book §76–81). Anime and novel clans say so in their in-game text too. |
+| `inheritance` | `either` (default), `maternal` | Which parent passes the bloodline (Yuki: the mother's line). For the Bloodlines wave. |
+| `houses` | `{"main": {"chance": 0.3, "perks": {...}}, ...}` | Houses rolled once at birth, their perks added on top of the clan's (`ClanHouses`; saved in the identity as `House`/`HousePerks`). Only the Hyūga have houses. |
+| `start_items` | item ids | Heirlooms handed once (`ClanHouses`, tag `noirm_clan_kit`); old saves get them at their next login. |
+
+**Family-level names** are notable families now: perks of +0.1 to +0.3 (reputation through `crew_respect`, a little
+training speed), a signature **style** and often an **heirloom**, and weights of 6–15 per thousand (Nara is 60). Old
+characters keep their clan; their perks follow the lighter file at the next login (`PerkEvents.refreshCanon`); stats
+from creation stay. Ōtsutsuki is never rollable (there is no clan file for it).
+
+**New perks** (`traits/Perk`, read in `traits/ClanCanonEvents`):
+
+| Perk | Kind | Who | What it does |
+|---|---|---|---|
+| `lightning_weakness` | percent, bad | Hōzuki 0.5 | More lightning damage; a lightning hit breaks the liquid body for `BODY_BROKEN_TICKS` (100). A lightning hit is never washed through. |
+| `wind_weakness` | percent, bad | Iburi 0.5 | The same for wind and the smoke body. |
+| `dark_home` | HP/s | Iburi 0.5 | Healing while the sky can't see you (caves, underground). |
+| `illness` | chance a minute | Kaguya 0.05 | A flare: weakness, slowness and hunger for `ILLNESS_TICKS` (600). |
+| `nature_surge` | chance | Jūgo's kin 0.35 | Below `EPISODE_HEALTH` (35%) per hit: 10 s of Strength II, Resistance, Speed, and nausea. Cooldown `EPISODE_COOLDOWN` (1200). |
+| `second_self` | chance | Kurama 0.3 | Below 35% per hit: blindness and slowness on everyone within 10 blocks for 5 s; the user reels and loses 30% chakra. |
+| `caged_bird` | flag | Hyūga branch house | Blindness and darkness don't take hold. |
+
+A hit's element (`traits/HitNature`): a vanilla lightning bolt, a jutsu projectile's nature, the nature of the jutsu
+being cast when it lands (direct and area jutsu), or the attacker's active mode (Lightning Armour). Lightning and
+Storm count as lightning; Wind as wind.
+
+**Akimichi pills** (clan jutsu `clan/spinach_pill`, `curry_pill`, `chili_pill`): modes with a body cost. Modes got
+three optional fields, `crash` (effects like `"weakness:1,slowness:0"`), `crash_ticks` and `crash_health` (a share of
+max health taken at once, never below one heart), applied when the mode ends (`ModeSystem.crash`).
+
+### Clan relations (`data/noirm/clan_relations.json`)
+
+One file (not a folder), loaded by `clan/ClanRelations`, `/reload` applies it:
+
+```json
+{"relations": [
+  {"kind": "rivals",      "clans": ["senju", "uchiha"], "damage_bonus": 0.05, "note": "..."},
+  {"kind": "kin",         "clans": ["senju", "uzumaki"]},
+  {"kind": "grudge",      "clans": ["chinoike", "uchiha"], "damage_bonus": 0.15},
+  {"kind": "partnership", "clans": ["nara", "yamanaka", "akimichi"], "range": 16, "partner_damage": 0.1, "partner_guard": 0.05}
+]}
+```
+
+- `rivals`: both ways, `damage_bonus` more damage against each other. Senju–Uchiha, Aburame–Kamizuru, Wasabi–Wagarashi.
+- `grudge`: the **first** clan deals `damage_bonus` more to the others. Chinoike → Uchiha.
+- `kin`: no combat effect; for the Bloodlines wave (rare pairs, half-blood specials). Senju–Uzumaki.
+- `partnership`: each **other** clan of the list standing on your side (same crew) within `range` adds `partner_damage`
+  to the damage you deal and takes `partner_guard` off the damage you take. Ino–Shika–Chō.
+- `note`: the canon behind it, docs only. API: `ClanRelations.between(a, b)`, `damageBonus(a, b)`, `formation(entity)`.
+
+Shared names prove nothing (book §108): the human Kaguya aren't the Ōtsutsuki's kin, the Hagoromo clan isn't the
+Sage's, the Tea Wasabi aren't Wasabi Izuno's family, and only the Rice Paddies Fūma are in the game.
+
 ## Research table
 
 Sources (titles only): *Naruto* and *Naruto Shippūden* (manga by Masashi Kishimoto, and the
@@ -366,7 +430,10 @@ Geniuses (jutsu power +15%, mastery +20%, max health −4).
 
 ## Tuning
 
-- Clan perks, clan jutsu, looks, biases: `data/noirm/clans/*.json`.
+- Clan perks, clan jutsu, looks, biases, power type, home, houses, heirlooms: `data/noirm/clans/*.json`.
+- Rivals, grudges, kin, partnerships: `data/noirm/clan_relations.json`.
+- Clan revision timers: constants at the top of `traits/ClanCanonEvents` (body broken 100 ticks, episodes below 35%
+  health with a 1200-tick cooldown, illness checked every 1200 ticks).
 - Which clans newcomers roll: `data/noirm/clan_odds/canon.json` (`canon_share`, weights per thousand).
 - Creator rolls: `CharacterCreator.MAX_ROLLS` (5) and `MAX_TALENT_REROLLS` (5).
 - Big pools: regen scales with the pool (`ShinobiData.chakraRegenMultiplier`), Reserves XP per chakra

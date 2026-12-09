@@ -2,6 +2,27 @@
 
 Newest first. One entry per working session or PR.
 
+## 2026-12-09 — NOIRM v0.17.2 (= v0.35.2): the clan revision (branch `claude/wave-clan-revision`; protocol 48, no packet changes)
+
+From the owner's clan research book ([`clans/clans_research.md`](clans/clans_research.md)). Brief and per-clan table:
+[`WAVE_CLAN_REVISION.md`](WAVE_CLAN_REVISION.md); format: [`CLANS.md`](CLANS.md) "Clan revision".
+
+- **Power types** in every clan file (`power_type`: bloodline, hiden, partnership, family), plus `home`, `source`,
+  `inheritance` (Yuki: maternal) — for the Bloodlines wave.
+- **Family-level names are notable families:** Hatake, Sarutobi, Shimura, Hoshigaki, the Kazekage household (no more
+  Magnet Release as a clan trait), Yotsuki, Might (taijutsu ×2, was ×4) and Kurogane get light perks, a signature
+  style, often an heirloom item, and weights of 6–15. Old saves keep their clan; the perks follow at the next login.
+- **Canon fixes, each with a mechanic:** lightning breaks Hōzuki hydrification (+50% and 5 s without the liquid
+  body); wind scatters the Iburi smoke body, and they heal underground; the Kaguya illness flares; Jūgo's kin
+  (unnamed clan) surge uncontrolled when badly hurt; the Kurama second self breaks loose; Hyūga **main or branch
+  house** rolled at birth (the Caged Bird seal shields the eyes); the **Akimichi three pills** with a body cost
+  (a new mode field `crash`); Chinoike grudge on the Uchiha; Kamizuru (Stone) rivals the Aburame; Fūma moved to the
+  Land of Rice Paddies; Uzumaki diaspora text.
+- **Ino–Shika–Chō:** +10% damage and −5% damage taken per partner clan on your side within 16 blocks.
+- **7 new clans:** Tsuchigumo, Kedōin, Funato, Izuno, Wasabi, Wagarashi, Hagoromo (anime and novel clans say so).
+- **`data/noirm/clan_relations.json`:** rivals, grudge, kin, partnership.
+- Talent biases lightened (a clan isn't a personality). 7 new perk keys. `ClanRevisionGameTests` (10 tests).
+
 ## 2026-12-09 — NOIRM v0.17 (= v0.35.0): Orochimaru, the Snake Sannin (branch `claude/wave-orochimaru`; protocol 47, no new packets)
 
 Brief and numbers: [`WAVE_OROCHIMARU.md`](WAVE_OROCHIMARU.md); research and design: [`masters/orochimaru.md`](masters/orochimaru.md)

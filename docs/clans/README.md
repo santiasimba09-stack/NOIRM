@@ -46,3 +46,17 @@ own design docs ([`../ABURAME.md`](../ABURAME.md), [`../INUZUKA.md`](../INUZUKA.
 - [Kamizuru (神鶴) · Tier C+ · `[anime-only]`](kamizuru.md) (2 KB)
 - [Kurogane (黒鉄) · Tier C+ · `[anime-only]`](kurogane.md) (1 KB)
 - [Fūma (風魔) · Tier C](fuma.md) (2 KB)
+
+## Added by the clan revision (v0.35.2, from the research book)
+
+- [Tsuchigumo (土蜘蛛) · Tier C · `[anime-only]`](tsuchigumo.md)
+- [Kedōin (毛道院) · Tier C · `[anime-only]`](kedoin.md)
+- [Funato (船人) · Tier C · `[Boruto anime-only]`](funato.md)
+- [Izuno · Tier C · `[Boruto anime-only]`](izuno.md)
+- [Wasabi (山葵) · Tier C · `[anime-only]`](wasabi.md)
+- [Wagarashi (和芥子) · Tier C · `[anime-only]`](wagarashi.md)
+- [Hagoromo (羽衣) · Tier C · manga, thin](hagoromo.md)
+
+The owner's research book: [`clans_research.md`](clans_research.md) (216 KB; power types §57, the evidence audit
+§76–81, relationships §102–110). Family-level names (Hatake, Sarutobi, Shimura, Hoshigaki, Kazekage, Yotsuki, Might,
+Kurogane) are notable families now: [`../CLANS.md`](../CLANS.md) "Clan revision".

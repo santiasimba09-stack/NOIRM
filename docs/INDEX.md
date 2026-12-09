@@ -28,6 +28,7 @@ the part you need: `python3 tools/dev/docsec.py docs/X.md` prints the outline, `
 | `WAVE_JIRAIYA.md` | 8 | The Jiraiya wave (v0.16): his presence, the impress test, 12 chapters, toad letters, the novel, Frog Kata, Toad Sage Mode at Myōboku, the summon system and the toad partner, the late-arc set-up, the boss. Jiraiya, summon or toad work. |
 | `WAVE_OROCHIMARU.md` | 12 | The Orochimaru wave (v0.17): hidden labs, the Dark Bargain, 12 chapters, the Curse Mark and takeovers, Cell Studies, Edo Tensei, Kabuto, the mind fight, the Sound Four, the White Snake boss, with every number. Orochimaru, snake or Curse Mark work. |
 | `WAVE_NEXT.md` | 2 | The owner's queued requests (next build). When planning. |
+| `WAVE_CLAN_REVISION.md` | 5 | The clan revision (v0.35.2): power types, homes, family-level names made notable families, canon fixes with mechanics, 7 new clans, clan relations, per-clan table. Clan work, the Bloodlines wave. |
 | `WAVE_V03.md`, `WAVE_STYLES_CLANS.md`, `WAVE_CREATOR_UI.md`, `WAVE_JUTSU_VISUALS.md`, `CHAKRA_WAVE.md`, `WAVE_HYUGA.md` | 2-24 | One owner brief per wave (what was asked, in the owner's words). When working on that wave. |
 | `BLUEPRINT.md` | 7 | The owner's master blueprint ("guides, doesn't erase"). Before rebuilding a system. |
 | `APX.md`, `SURVIVAL.md`, `PLAYTHROUGH.md` | 4-17 | APX 0.1 decisions; the survival plan; the survival playthrough and balance findings. Balance or survival work. |
@@ -42,7 +43,8 @@ the part you need: `python3 tools/dev/docsec.py docs/X.md` prints the outline, `
 |---|---|---|
 | `COMBAT_DESIGN.md` | 42 | Combat rules, moves, styles, the animation engine. Any combat work (CLAUDE.md requires it). |
 | `POWERS_DESIGN.md` | 24 | Clans, jutsu, Sharingan, awakening, tailed beasts, water walking. Powers work. |
-| `CLANS.md` | 37 | The 26 canon clans as built: perks, gaps, clan jutsu. Clan work. |
+| `CLANS.md` | 44 | The 33 canon clans as built: perks, gaps, clan jutsu; "Clan revision": `power_type`, `home`, houses, heirlooms, the new perks and the `clan_relations.json` format. Clan work. |
+| `clans/clans_research.md` | 216 | The owner's clan research book (history, power types §57, evidence audit §76–81, relationships §102–110). Read a section at a time with `docsec.py`. |
 | `clans/README.md` | 3 | Index of the per-clan canon research (`clans/<clan>.md`, 1-16 KB each; `_overview.md`, `balance.md`). Before designing a clan feature. |
 | `CLAN_RESEARCH.md` | 1 | Stub pointing to `clans/`. |
 | `TRAITS.md` | 6 | Personal talents. Talent work. |

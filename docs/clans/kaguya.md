@@ -132,3 +132,7 @@ ch. 201, 206, 211, 212, 215, 216, 351, 531, 585, 684; DB2 pp230–231; DB4 pp25,
 - **Without the relic: The Last Dance.** At Bone Fever stage 4, once in your life: 3 minutes of every
   bone free, ×2 damage and speed, no pain. Then you **die for real** (character death: the clan's
   ending, Kimimaro's last battle). The game asks twice.
+
+## Clan revision (v0.35.2)
+
+Power type **bloodline**, home Mist (they attacked Kirigakure and were wiped out, book §34). **Illness**: `illness 0.05`, a 5% chance each minute of a 30 s flare (weakness, slowness, hunger), on top of the old drawbacks. **The human Kaguya clan is not related to Kaguya Ōtsutsuki**: a shared name is not a genealogy (book §34, §108).

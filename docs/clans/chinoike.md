@@ -39,3 +39,7 @@ the Ketsuryūgan is compared to the **Three Great Dōjutsu** `[canon statement]`
 Every bleeding creature within 16 blocks is under your control for 6 s (move, freeze, or turn their blood
 into spikes from inside). Cost: you bleed too (−4 max health until you sleep), and every Uchiha NPC in
 the world becomes hostile.
+
+## Clan revision (v0.35.2)
+
+Power type **bloodline** (the Ketsuryūgan), home **wandering** (exiled), source **novel** (*Sasuke Shinden*, book §45, §78). **Grudge against the Uchiha**: +15% damage to them (`clan_relations.json`).

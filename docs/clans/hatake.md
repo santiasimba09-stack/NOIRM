@@ -46,3 +46,7 @@ battle, Obito's spirit lent him **both Mangekyō eyes and a full Susanoo** for a
 dies holding Sharingan eyes, once in your life their spirit lends you a **double Mangekyō and a
 complete Susanoo for 5 minutes**. Cost: you lose all implanted eyes afterwards. Bold extra: the
 **White Light Chakra Sabre** at full mastery cuts jutsu clean in half.
+
+## Clan revision (v0.35.2)
+
+**A notable family**, not a bloodline clan (book §38, §80). Lighter perks (`mastery 0.3`, `xp_speed 0.15`, `perception 0.1`, `melee_damage 0.05`, the ninken contract), the **Blade Dance** style (Sakumo's chakra sabre), a **tantō** heirloom, weight 10.

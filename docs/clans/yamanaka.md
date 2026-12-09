@@ -46,3 +46,7 @@ ch. 42, 55, 72–73, 332, 523, 533, 616; Narutopedia: *Yamanaka Clan*, *Mind Bod
 - **Payoff:** for 60 s, every allied NPC and player within 128 blocks fights as one mind: +30%
   accuracy, no friendly fire, and focus-fire on your target.
 - **Cost:** your body lies inert the whole time; if it's hit, everyone linked takes the damage.
+
+## Clan revision (v0.35.2)
+
+Power type **hiden**. **Ino–Shika–Chō** formation bonus (see Nara).

@@ -164,3 +164,7 @@ a Hundred Seal*, *Creation Rebirth*, *Tobirama Senju*.
 - **Cost:** all chakra, Sage Mode ends, one cell division, a 24-hour cooldown, and **the land stays
   scarred**: the strike leaves a permanent forest of giant trees and craters (a new Valley of the End in
   your world).
+
+## Clan revision (v0.35.2)
+
+Power type **bloodline**. Rivals of the Uchiha (+5% both ways, book §102); kin of the Uzumaki (book §103).

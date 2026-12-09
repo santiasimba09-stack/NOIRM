@@ -1,6 +1,6 @@
 # Project status
 
-_Last updated: 2026-12-09 · branch `claude/wave-orochimaru` (v0.17 = 0.35.0, on main with v0.16) · protocol 47 · a short dashboard: history lives in
+_Last updated: 2026-12-09 · branch `claude/wave-clan-revision` (v0.17.2 = 0.35.2, on main with v0.17) · protocol 48 · a short dashboard: history lives in
 
 [`status/history.md`](status/history.md) and [`CHANGELOG.md`](CHANGELOG.md)._
 
@@ -17,6 +17,11 @@ Inuzuka hound) on top of NOIRM APX 0.1 (= v0.18.0, the baseline). Details: [`CHA
 
 ## In progress
 
+- **NOIRM v0.17.2 (= v0.35.2), the clan revision** (2026-12-09, branch `claude/wave-clan-revision`, draft PR): power
+  types and homes for every clan, family-level names made notable families, canon fixes with mechanics (Hōzuki vs
+  lightning, Iburi vs wind, Kaguya illness, Jūgo surge, Kurama second self, Hyūga houses, Akimichi pills), 7 new
+  clans, clan relations and the Ino–Shika–Chō bonus. Brief: [`WAVE_CLAN_REVISION.md`](WAVE_CLAN_REVISION.md).
+  Merges before the Bloodlines wave (0.36.0), which reads `power_type` and `clan_relations.json`.
 - **NOIRM v0.17 (= v0.35.0), Orochimaru** (2026-12-09, branch `claude/wave-orochimaru`, draft PR): hidden labs with
   Kabuto and the Sound Four, the Dark Bargain (interview, the Mark's fever or the snake ring), 10 chapters, the Curse
   Mark (two levels, takeovers, sealing, surprise takeovers when he lives in it), Cell Studies, the subject, Edo Tensei

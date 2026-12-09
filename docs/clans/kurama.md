@@ -31,3 +31,7 @@ ep. 203–207 `[anime-only]`; Narutopedia: *Kurama Clan*, *Yakumo Kurama*.
 mountain of the tengu `[name meaning]`. **Ultimate: The Painted World.** A 64-block genjutsu where you
 repaint reality: lava rivers, falling mountains, cages, all doing real damage, for 20 s. Cost: Ido takes
 over for 60 s afterwards.
+
+## Clan revision (v0.35.2)
+
+Power type **bloodline** (an inborn gift), home Leaf, source **anime** (book §40). **Second self**: `second_self 0.3`, below 35% health a 30% chance per hit that illusions blind and slow everyone within 10 blocks (friend or foe) for 5 s while the user reels and loses 30% chakra; 60 s cooldown.
