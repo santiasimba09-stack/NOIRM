@@ -62,6 +62,7 @@ the part you need: `python3 tools/dev/docsec.py docs/X.md` prints the outline, `
 | `../refs/<subject>/` | - | The owner's reference images, local only (never committed: copyrighted; the repo is public), with `views.md`. Skill `noirm-reference-reading`. |
 | `entities/<id>.md` | 3-6 | Creature briefs (skill `noirm-entity-design`): canon anchors, bone tree, moods, idle life. `entities/shukaku.md` is the first; `entities/toad.md` (every Myōboku toad). Before touching that creature. |
 | `RESEARCH.md` | 10 | General canon research notes. |
+| `research/genetics/BORUTO_SCIENCE.md` + `suggestions_boruto.json` | 71 + 66 | Genetics wave research R1 (Boruto era): Kāma, Kawaki's engineered body, Amado, Kara, scientific ninja tools, Shinjutsu, chakra fruit, Claw Grimes and God Trees, Jōgan, Nue; 12 build suggestions with owner questions. Genetics or Boruto-era work (use `docsec.py`). |
 
 ## Reference and how-to
 | Doc | KB | What / when |
