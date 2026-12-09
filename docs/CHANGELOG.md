@@ -2,6 +2,37 @@
 
 Newest first. One entry per working session or PR.
 
+## 2026-12-09 — NOIRM v0.18 part B (= v0.37.0) (branch `claude/wave-living-world`; protocol 50)
+
+The living world: each new world rolls its own history, each character its own story. Brief and as-built:
+[`WAVE_UNIQUE.md`](WAVE_UNIQUE.md) "Part B as built". Code in `com.noirm.living`; numbers in `data/noirm/living/`
+([`TUNING.md`](TUNING.md) "The living world").
+
+- **The world roll** (once per world, from one seed): a clan power map (dominant, scattered, nearly extinct; clan
+  rolls weighted by it), the Seven Swordsmen era, the bingo book's legends with deeds, beasts 1–9 sealed / free /
+  captured, canon masters present / away / wandering, and a Bloodline Purge in about 30 % of worlds.
+- **The last of a clan:** a story popup, +20 % training XP, villagers remember the clan, `blood` heat, and three
+  overgrown ruins with the clan's relic and a jutsu scroll (built when you come near). New item: the **clan relic**.
+- **The Seven Swordsmen of the Mist** (canon rosters, two eras) as legend bingo pages carrying their blades; beat one
+  (or make them yield) to take the blade. **Seven new blades** with their own powers and icons: Kubikiribōchō,
+  Samehada, Kiba, Nuibari, Kabutowari, Shibuki, Hiramekarei.
+- **The Bloodline Purge:** heat for kekkei genkai users (dormant ones too), hidden refugee camps to save, and the
+  Purge Captain; it ends with the captain or eight rescues.
+- **Origins** in the creator (a new Origin tab, 3 rerolls): clan heir, orphan, war refugee, merchant's kid, Root
+  recruit, missing-nin's child, temple child. Each sets the start, gear, ryo, shop prices, heat, parents and a first
+  quest.
+- **Parents, one per clan** (Part A's Lineage API): living parents at home who teach clan techniques, hiden arts or
+  drills once a day; dead ones leave a letter and a keepsake; lost ones are found; a rogue one is a bingo page.
+  Raids can hurt or kill them.
+- **The rival:** their own bloodline and the opposite path; they start at your power and grow every day. They show
+  up to fight, challenge you, take a master's attention, beat you to your relic, a blade or a bounty, and give back
+  what they took when beaten.
+- **World news in three sizes** (`NewsPacket`, protocol 50): a local banner, a regional ink scroll with a paper
+  sound, and a world brush-stroke title with a drum (two new sounds). World events use it, and a **chronicle**
+  rolls background events every day (raids, clan feuds, beasts, swordsman duels, legends, a Kage's death).
+- Cheats: `/noirm history [reroll|day|event|purge]`, `news`, `swordsman list|spawn`, `rival [spawn|advance|act]`,
+  `origin [set]`, `parents`. `LivingWorldGameTests` (12 tests).
+
 ## 2026-12-09 — NOIRM v0.18 clan revision (= v0.36.1) (branch `claude/wave-clan-revision`; protocol 49 unchanged, no packet changes)
 
 From the owner's clan research book ([`clans/clans_research.md`](clans/clans_research.md)). Brief and per-clan table:

@@ -1,0 +1,78 @@
+package com.noirm.living.origin;
+
+import com.noirm.bounty.BingoBook;
+import com.noirm.world.lands.LandMap;
+import com.noirm.world.lands.LandPlan;
+import com.noirm.world.lands.Settlement;
+import com.noirm.world.lands.SettlementRole;
+import com.noirm.world.village.BuiltVillages;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.RandomSource;
+
+/** Where an origin starts you (docs/WAVE_UNIQUE.md, "Origins"): near a village, a town, out in the wild, up high. */
+public final class Places {
+    private Places() {}
+
+    /**
+     * A start spot (x/z; y is a guess until the chunk loads) for {@code kind}: {@code village}, {@code town},
+     * {@code wild}, {@code far_wild} or {@code mountain}, around {@code from}.
+     */
+    public static BlockPos start(ServerLevel level, String kind, BlockPos from, RandomSource r) {
+        return switch (kind) {
+            case "village" -> settlement(level, from, SettlementRole.CAPITAL, r);
+            case "town" -> settlement(level, from, SettlementRole.TOWN, r);
+            case "far_wild" -> BingoBook.pickArea(level, r, 700, 1100);
+            case "mountain" -> mountain(level, r);
+            default -> BingoBook.pickArea(level, r, 300, 600);
+        };
+    }
+
+    /** The nearest planned settlement of {@code role} (a NOIRM world), else the nearest built village, else near spawn. */
+    public static BlockPos settlement(ServerLevel level, BlockPos from, SettlementRole role, RandomSource r) {
+        LandMap map = LandMap.forLevelSeed(level.getSeed());
+        Settlement best = null;
+        if (map != null) {
+            for (LandPlan plan : map.plansAround(from.getX(), from.getZ())) {
+                for (Settlement s : plan.settlements) {
+                    if ((s.role() == role || role == SettlementRole.TOWN && s.role() == SettlementRole.CAPITAL)
+                            && (best == null || s.distanceTo(from.getX(), from.getZ()) < best.distanceTo(from.getX(), from.getZ()))) {
+                        best = s;
+                    }
+                }
+            }
+        }
+        if (best != null) {
+            // just outside the walls, so you walk in
+            double a = r.nextDouble() * Math.PI * 2;
+            int d = role == SettlementRole.CAPITAL ? 110 : 50;
+            return new BlockPos(best.x() + (int) (Math.cos(a) * d), best.y(), best.z() + (int) (Math.sin(a) * d));
+        }
+        BuiltVillages.Entry v = BuiltVillages.of(level).nearest(from, 3000);
+        if (v != null) {
+            return v.centre().offset(v.radius() + 8, 0, 0);
+        }
+        return from;
+    }
+
+    /** The highest of a few spots 300–900 blocks out (loads their chunks: called once per character). */
+    static BlockPos mountain(ServerLevel level, RandomSource r) {
+        BlockPos best = null;
+        int bestY = Integer.MIN_VALUE;
+        for (int i = 0; i < 6; i++) {
+            BlockPos p = BingoBook.pickArea(level, r, 300, 900);
+            int y = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, p.getX(), p.getZ());
+            if (y > bestY) {
+                bestY = y;
+                best = new BlockPos(p.getX(), y, p.getZ());
+            }
+        }
+        return best;
+    }
+
+    /** The ground at (x, z) (loads the chunk). */
+    public static BlockPos ground(ServerLevel level, BlockPos at) {
+        int y = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, at.getX(), at.getZ());
+        return new BlockPos(at.getX(), y, at.getZ());
+    }
+}

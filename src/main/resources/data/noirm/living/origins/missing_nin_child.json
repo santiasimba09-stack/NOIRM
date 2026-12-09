@@ -1,0 +1,5 @@
+{
+  "weight": 1, "start": "far_wild", "ryo": 80,
+  "gear": [{"item": "noirm:kunai", "count": 6}, {"item": "noirm:explosive_tag", "count": 2}],
+  "trust": {"shop": 1.25, "heat": 10}, "parents": "rogue", "quest": "find_rogue_parent"
+}

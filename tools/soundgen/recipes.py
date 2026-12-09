@@ -1023,6 +1023,32 @@ def insect_recall(rng, v):
     env = np.linspace(1.0, 0.0, len(x)) ** 1.5
     return fade(lowpass(x * env, 2600), 0.02, 0.2)
 
+
+def news_scroll(rng, v):
+    """World news, regional: a paper scroll unrolling (dry rustle sweeping up) and a soft wooden tap at the end."""
+    p = vary(rng, 0.05)
+    dur = 0.9
+    x = np.zeros(samples(dur))
+    rustle = bandpass(white(0.7, rng), 1400 * p, 7000 * p) * env_points(0.7, [(0, 0), (0.08, 0.6), (0.5, 1), (0.7, 0)])
+    place(x, rustle, 0, 0.55)
+    for i in range(7):  # the paper's little catches as it unrolls
+        place(x, click(rng, 0.005, 1200, 6000), int((0.05 + i * 0.085) * SR), 0.25)
+    place(x, thump(420 * p, 300 * p, 0.08, 0.02), int(0.72 * SR), 0.5)
+    return reverb(x, rng, 0.35, 0.06, wet=0.18, brightness=5000)
+
+
+def news_drum(rng, v):
+    """World news, world: one big war drum (taiko) hit, a deep skin boom with a long room tail."""
+    p = vary(rng, 0.04)
+    dur = 2.2
+    x = np.zeros(samples(dur))
+    place(x, thump(110 * p, 55 * p, 1.4, 0.35), 0, 1.0)
+    place(x, thump(220 * p, 120 * p, 0.25, 0.06), 0, 0.45)
+    slap = bandpass(white(0.06, rng), 300, 2500, order=2) * env_ad(0.06, 0.0008, 0.02)
+    place(x, slap, 0, 0.5)
+    return reverb(x, rng, 0.9, 0.12, wet=0.3, brightness=3000)
+
+
 SOUNDS = {
     "seal.clap": (seal_clap, 4, -4.0, False),
     "seal.complete": (seal_complete, 3, -3.0, False),
@@ -1091,4 +1117,6 @@ SOUNDS = {
     "insect.itch": (insect_itch, 2, -10.0, False),
     "insect.burst": (insect_burst, 3, -4.0, False),
     "insect.recall": (insect_recall, 2, -6.0, False),
+    "news.scroll": (news_scroll, 2, -4.0, False),
+    "news.drum": (news_drum, 2, -1.5, False),
 }

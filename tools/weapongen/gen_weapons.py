@@ -1054,6 +1054,170 @@ def kusarigama():
     return cv
 
 
+
+# ---------------------------------------------------------------- the Seven Swordsmen's blades (wave "living world")
+# Our own drawings of the canon blades' silhouettes (docs/WAVE_UNIQUE.md): a cleaver with a round hole and a
+# half-moon bite, a bandaged scale club, twin jagged lightning swords, a long needle with a wire, an axe with a hammer
+# on a chain, a tag-wrapped broadsword and a twin-hilted wrapped blade.
+
+BANDAGE = Mat(0xF4EEDE, 0xDCD2BC, 0xB8AC94, 0x857A66, 0x4A4236)
+
+
+def bandage(mat=BANDAGE, salt=301, period=0.9):
+    """Bandage wrapping: slanted overlapping strips with a dark seam."""
+    def f(c):
+        q = ((c.lt + c.s * 0.7) / period) % 1
+        col = mat.light if q < 0.45 else mat.mid if q < 0.85 else mat.dark
+        if abs(c.n) > 0.85:
+            col = mat.dark
+        return gritty(col, c.x, c.y, salt, 0.06, 0.03)
+    return f
+
+
+def kubikiribocho():
+    cv = Canvas()
+    along(cv, (1.2, 14.8), (14.0, 2.0), [
+        (0.00, 0.05, 0.9, 0.9, metal(DSTEEL, 311)),
+        (0.05, 0.27, 0.8, 0.8, wrap_diamond(CLOTH, CLOTH, 312, 0.9)),
+        (0.27, 0.31, 1.3, 1.3, metal(DSTEEL, 313)),
+        (0.31, 1.00, 3.5, 3.5, blade(STEEL, 314, nicks=(0.45, 0.6, 0.78), blood=0.05)),  # the huge cleaver slab
+    ])
+    punch(cv, 11.2, 5.2, 1.45)    # the round hole near the end
+    punch(cv, 6.3, 5.2, 1.55)     # the half-moon bite out of the back, near the grip
+    outline(cv)
+    return cv
+
+
+def samehada():
+    cv = Canvas()
+
+    def scales(c):
+        q = (c.lt * 2.4) % 1
+        col = SCALE_SKIN.mid if q > 0.3 else SCALE_SKIN.deep
+        if abs(c.n) > 0.8 and q < 0.4:
+            return None  # spines poke out of the wrapping
+        return gritty(col, c.x, c.y, 321, 0.07, 0.03)
+
+    def wrapped(c):
+        if 0.42 < ((c.lt * 0.9) % 1) < 0.58:
+            return scales(c)   # scales showing between the bandages
+        return bandage(BANDAGE, 322)(c)
+    along(cv, (1.4, 14.6), (14.2, 1.8), [
+        (0.00, 0.06, 1.1, 1.1, metal(IVORY, 323)),          # the pale pommel
+        (0.06, 0.30, 0.8, 0.8, wrap_spiral(CLOTH, 324, 0.6)),
+        (0.30, 0.90, 2.3, 3.0, wrapped),
+        (0.90, 1.00, 3.0, 1.6, wrapped),
+    ])
+    outline(cv)
+    return cv
+
+
+def kiba():
+    cv = Canvas()
+    for i, off in enumerate((-2.1, 2.1)):
+        a, b = offset_line(*DIAG, off * 0.75)
+
+        def jag(c, i=i):
+            col = blade(BOLT_STEEL, 331 + i, double=True)(c)
+            if col is not None and abs(c.n) > 0.55 and int(c.lt * 2.2) % 2 == 0:
+                return None   # the saw-toothed, bolt-like edge
+            return col
+        along(cv, a, b, [
+            (0.04, 0.34, 0.6, 0.6, wrap_spiral(CLOTH_RED, 333 + i, 0.5)),
+            (0.34, 0.40, 1.2, 1.2, metal(DSTEEL, 335 + i)),
+            (0.40, 0.95, 1.15, 1.0, jag),
+            (0.95, 1.00, 1.0, 0.0, jag),
+        ])
+    along(cv, (7.6, 4.0), (11.2, 7.4), [(0.0, 1.0, 0.28, 0.28, lambda c: LIGHTNING.hi if abs(math.sin(c.lt * 6)) < 0.75 else None)])
+    outline(cv)
+    return cv
+
+
+def nuibari():
+    cv = Canvas()
+    along(cv, (2.2, 13.8), (15.3, 0.7), [
+        (0.00, 0.08, 0.7, 0.7, metal(DSTEEL, 341)),
+        (0.08, 0.30, 0.6, 0.6, wrap_spiral(CLOTH, 342, 0.5)),
+        (0.30, 0.95, 0.42, 0.3, blade(STEEL, 343, double=True, edge_line=False)),   # the long thin needle
+        (0.95, 1.00, 0.3, 0.0, blade(STEEL, 343, double=True, edge_line=False)),
+    ])
+    disc(cv, 2.4, 13.6, 1.1, metal(DSTEEL, 344), r_in=0.55)    # the eye the wire runs through
+    along(cv, (2.0, 14.0), (0.6, 8.0), [(0.0, 1.0, 0.18, 0.18, lambda c: ROPE.light if int(c.lt * 3) % 2 == 0 else ROPE.mid)],
+          curve=1.4)
+    outline(cv)
+    return cv
+
+
+def kabutowari():
+    cv = Canvas()
+    along(cv, (5.0, 13.0), (13.0, 5.0), [
+        (0.00, 1.00, 0.6, 0.6, wood(DARK_WOOD, 351)),            # the short haft
+    ])
+    polygon(cv, [(10.0, 2.2), (15.2, 3.2), (15.0, 8.0), (12.8, 9.2), (11.0, 6.2)], blade(STEEL, 352, edge_line=False)
+            if False else (lambda c: gritty(STEEL.mid if c.v < 5.5 else STEEL.dark, c.x, c.y, 353, 0.08, 0.03)))  # the axe
+    along(cv, (15.0, 3.0), (15.0, 8.2), [(0.0, 1.0, 0.35, 0.35, lambda c: BONE)])   # its bone-white edge
+    along(cv, (5.0, 13.0), (2.6, 10.4), [(0.0, 1.0, 0.25, 0.25, lambda c: DSTEEL.mid if int(c.lt * 3) % 2 == 0 else None)])  # chain
+    polygon(cv, [(0.6, 8.6), (3.8, 8.6), (3.8, 11.0), (0.6, 11.0)], metal(DSTEEL, 354))   # the hammer
+    outline(cv)
+    return cv
+
+
+def shibuki():
+    cv = Canvas()
+
+    def tagged(c):
+        q = (c.lt / 1.1) % 1
+        if q < 0.12:
+            return gritty(STEEL.dark, c.x, c.y, 361, 0.05, 0.02)
+        col = PAPER.light if abs(c.n) < 0.6 else PAPER.mid
+        if 0.35 < q < 0.6 and abs(c.n) < 0.25:
+            col = BLOOD   # the seal's red mark on each tag
+        return gritty(col, c.x, c.y, 362, 0.05, 0.03)
+    along(cv, (1.3, 14.7), (14.4, 1.6), [
+        (0.00, 0.06, 0.9, 0.9, metal(DSTEEL, 363)),
+        (0.06, 0.30, 0.75, 0.75, wrap_diamond(CLOTH, CLOTH_RED, 364, 1.0)),
+        (0.30, 0.35, 1.9, 1.9, metal(DSTEEL, 365)),
+        (0.35, 0.93, 2.6, 2.6, tagged),         # the broad blade, a scroll of explosive tags
+        (0.93, 1.00, 2.6, 1.0, tagged),
+    ])
+    outline(cv)
+    return cv
+
+
+def hiramekarei():
+    cv = Canvas()
+    along(cv, (1.2, 14.8), (14.4, 1.6), [
+        (0.00, 0.20, 0.7, 0.7, wrap_spiral(CLOTH, 371, 0.5)),
+        (0.20, 0.24, 1.2, 1.2, metal(BRASS, 372)),
+        (0.24, 0.40, 0.7, 0.7, wrap_spiral(CLOTH, 373, 0.5)),     # the second hilt
+        (0.40, 0.44, 1.3, 1.3, metal(BRASS, 374)),
+        (0.44, 0.95, 2.4, 2.4, bandage(BANDAGE, 375, 0.7)),       # the wrapped blade
+        (0.95, 1.00, 2.4, 1.2, bandage(BANDAGE, 375, 0.7)),
+    ])
+    along(cv, (8.0, 8.0), (12.6, 3.4), [(0.0, 1.0, 0.25, 0.25, lambda c: CHAKRA_STEEL.light)])   # stored chakra
+    outline(cv)
+    return cv
+
+
+def write_mist_blade_models():
+    """Plain handheld item models for the seven blades."""
+    for name in MIST_BLADES:
+        path = "src/main/resources/assets/noirm/models/item/" + name + ".json"
+        with open(path, "w") as f:
+            f.write('{ "parent": "minecraft:item/handheld", "textures": { "layer0": "noirm:item/' + name + '" } }\n')
+
+
+MIST_BLADES = {
+    "kubikiribocho": kubikiribocho,
+    "samehada": samehada,
+    "kiba": kiba,
+    "nuibari": nuibari,
+    "kabutowari": kabutowari,
+    "shibuki": shibuki,
+    "hiramekarei": hiramekarei,
+}
+
+
 ICONS = {
     "kunai": lambda: kunai(),
     "explosive_kunai": lambda: kunai(tag=True),
@@ -1082,6 +1246,7 @@ ICONS = {
     "tessen": tessen,
     # the Orochimaru wave
     "kusanagi": lambda: kusanagi(),
+    **MIST_BLADES,
 }
 
 # Chakra-flow glow layers (drawn full-bright over the weapon by the item model).
@@ -1137,6 +1302,7 @@ def main():
             sheet.alpha_composite(img.resize((32, 32), Image.BOX), (ox + 24, oy + N * 2 + 8))
         sheet.save(out)
     write_sabre_models()
+    write_mist_blade_models()
     print("wrote", len(images), f"textures ({N}x{N}) to", OUT)
 
 

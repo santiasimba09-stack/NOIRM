@@ -1,0 +1,5 @@
+{
+  "weight": 2, "start": "wild", "ryo": 20,
+  "gear": [{"item": "minecraft:bread", "count": 3}, {"item": "minecraft:leather_boots", "count": 1}],
+  "trust": {"shop": 1.1, "heat": 0}, "parents": "lost", "quest": "find_family"
+}

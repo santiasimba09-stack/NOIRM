@@ -264,7 +264,7 @@ public final class BingoBook extends SavedData {
     }
 
     /** A name like "Kazen" or "Rokumon" (two or three syllables). */
-    static String name(RandomSource random) {
+    public static String name(RandomSource random) {
         int n = 2 + (random.nextInt(3) == 0 ? 1 : 0);
         StringBuilder b = new StringBuilder();
         for (int i = 0; i < n; i++) {
@@ -274,7 +274,7 @@ public final class BingoBook extends SavedData {
     }
 
     /** A spot on land {@code min}–{@code max} blocks from the world spawn (y = sea level until they're met). */
-    static BlockPos pickArea(ServerLevel level, RandomSource random, int min, int max) {
+    public static BlockPos pickArea(ServerLevel level, RandomSource random, int min, int max) {
         BlockPos spawn = level.getSharedSpawnPos();
         BlockPos pos = spawn;
         for (int i = 0; i < 24; i++) {
@@ -313,7 +313,7 @@ public final class BingoBook extends SavedData {
     }
 
     /** Not ocean or river (works without loading the chunk: the biome comes from the world generator). */
-    static boolean isLand(ServerLevel level, BlockPos pos) {
+    public static boolean isLand(ServerLevel level, BlockPos pos) {
         var biome = level.getBiome(pos);
         return !biome.is(BiomeTags.IS_OCEAN) && !biome.is(BiomeTags.IS_DEEP_OCEAN) && !biome.is(BiomeTags.IS_RIVER);
     }

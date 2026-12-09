@@ -243,6 +243,25 @@ Ranges are "safe" in the sense that nothing breaks; outside them, things still w
 | A crew mate's Sharingan grows faster | constants at the top of `com.noirm.ally.CrewEyes` → `FIGHT_XP_PER_SECOND`, `HIT_XP`, `DANGER_XP`; tomoe thresholds `Sharingan.STAGE_XP` | Growth points (300 for 2 tomoe, 1,200 for 3) | — | code (rebuild) |
 | When "near death" awakens an Uchiha crew mate | `CrewEyes.DANGER_HEALTH` (0.3), `DANGER_RANGE` (24) | Share of max health; blocks | — | code (rebuild) |
 
+### The living world (wave "living world", docs/WAVE_UNIQUE.md Part B)
+
+| Wish | File and key | What the number means | Safe range | Apply |
+|---|---|---|---|---|
+| Fewer or more nearly extinct clans in new worlds | `data/noirm/living/tuning.json` → `roll.extinct_share` (0.2), `roll.dominant_share` (0.3), `roll.extinct_lean` | Share of canon clans rolled nearly extinct / dominant; the lean list rolls extinct 2.5× as often | 0–0.5 | `/reload`, then a new world or `/noirm history reroll` |
+| Dominant clans turn up more often | `data/noirm/living/tuning.json` → `roll.dominant_weight` (1.5), `roll.extinct_weight` (0.3) | Multiplier on that clan's weight in clan rolls (newcomers, NPCs) | 0.1–3 | `/reload` |
+| The last of a clan: bonuses and heat | `data/noirm/living/tuning.json` → `last_of_clan.xp_bonus` (0.2), `heat` (12), `caches` (3), `cache_build_range` (48), `relic_ryo` (600) | Extra training XP share; heat points; relic ruins per extinct clan; blocks; what a foreign relic sells for | — | `/reload` |
+| Swordsmen stronger or weaker | `data/noirm/living/tuning.json` → `swordsmen.strength_min` (120), `strength_max` (170), `bounty` (9000), `fallen_chance` (0.14); each era file's `strength` | NPC strength range (× the member's factor); bounty ryo; chance one already fell | — | `/reload` + reroll |
+| Who the Seven Swordsmen are | `data/noirm/living/eras/*.json` | Each era's seven members, blades and weight (how often a world rolls it) | 7 members | `/reload` + reroll |
+| A blade's power | `data/noirm/living/tuning.json` → `blades.*` (e.g. `samehada_chakra` 14, `kiba_stun` 8, `shibuki_damage` 6, `shibuki_cooldown_ticks` 60, `hiramekarei_max` 3) | Chakra eaten, stun ticks, blast damage and cooldown, stored charges… | — | `/reload` |
+| Beasts and masters shuffled differently | `data/noirm/living/tuning.json` → `roll.beast_sealed_chance` (0.45), `beast_free_chance` (0.4), `beast_spawn_range` (80), `master_away_chance` (0.25), `master_away_days_min/max` (2/8) | Starting states; how near a free beast appears; how long a master is away | 0–1 | `/reload` + reroll |
+| The Bloodline Purge more or less often, easier to end | `data/noirm/living/tuning.json` → `purge.chance` (0.3), `heat` (15), `camps` (4), `refugees_per_camp` (3), `rescues_to_end` (8), `rescue_ryo` (120) | Chance per world; heat for kekkei genkai users; camps; refugees saved to end it | — | `/reload` |
+| Background events (the chronicle) | `data/noirm/living/tuning.json` → `chronicle.events_per_day_max` (2), `event_chance` (0.6), `parent_hurt_chance` (0.25), `parent_killed_chance` (0.06), `kage_dies_chance` (0.04) | Events per day; chances a raid hurts or kills a parent | — | `/reload` |
+| Origins: start, gear, trust, parents | `data/noirm/living/origins/<id>.json` (`start`, `gear`, `ryo`, `trust.shop`, `trust.heat`, `parents`, `quest`, `weight`) | Where you start (village, town, wild, far_wild, mountain), what you carry, shop price factor, starting heat | shop 0.5–1.5 | `/reload` (new characters) |
+| Origin rerolls and first quests | `data/noirm/living/tuning.json` → `origin.rerolls` (3), `earn_ryo` (300), `root_kills` (3), `meditate_seconds` (60), `quest_ryo` (200) | Rerolls in the creator; quest goals; quest reward | — | `/reload` |
+| Parents teach more often, heal faster | `data/noirm/living/tuning.json` → `parents.teach_cooldown_days` (1), `visit_range` (64), `lost_find_range` (24), `hurt_days` (3), `drill_xp` (40) | Days between lessons; blocks; days hurt; drill XP | — | `/reload` |
+| The rival grows faster or slower | `data/noirm/living/tuning.json` → `rival.growth_per_day` (1.5), `catch_up_gap` (0.3), `catch_up_factor` (2), `max_level` (200), `start_factor` (1) | Level points a day; how far behind before they push harder; cap; start vs your power | growth 0–5 | `/reload` |
+| The rival shows up less, takes less | `data/noirm/living/tuning.json` → `rival.enabled` (true), `action_chance` (0.7), `flee_health` (0.3), `win_ryo_share` (0.1), `master_away_days` (2), `beaten_xp` (80) | Chance they act each day; health share at which they flee; share of your ryo they take when they win | — | `/reload` |
+
 ## Telling Claude what you changed
 
 If a number you found feels right, tell Claude the file, the key and the new value so it goes into the mod for

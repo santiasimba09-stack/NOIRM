@@ -1,0 +1,5 @@
+{
+  "weight": 2, "start": "town", "ryo": 600,
+  "gear": [{"item": "noirm:shuriken", "count": 8}, {"item": "minecraft:cooked_beef", "count": 6}],
+  "trust": {"shop": 0.8, "heat": 0}, "parents": "alive", "quest": "earn_ryo"
+}

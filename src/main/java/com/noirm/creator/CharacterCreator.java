@@ -109,6 +109,8 @@ public final class CharacterCreator {
         if (!creator.hasLook()) {
             creator.setLook(PlayerLook.random(player.getRandom()));
         }
+        creator.setOrigin(com.noirm.living.origin.Origins.roll(player.getRandom())); // the origin story (docs/WAVE_UNIQUE.md)
+        creator.resetOriginRerolls();
         creator.setMode(CreatorData.Mode.FIRST_JOIN);
         creator.hold(player.getX(), player.getY(), player.getZ());
         sendState(player, data);
@@ -138,6 +140,7 @@ public final class CharacterCreator {
             creator.addRoll(roll(player));
             creator.setChosen(0);
         }
+        creator.setOrigin(""); // origins are rolled only for a new character (docs/WAVE_UNIQUE.md)
         if (!creator.hasLook()) {
             creator.setLook(PlayerLook.random(player.getRandom()));
         }
@@ -154,6 +157,23 @@ public final class CharacterCreator {
         creator.useReroll();
         creator.addRoll(roll(player));
         creator.setChosen(creator.rolls().size() - 1);
+        sendState(player, data);
+        return true;
+    }
+
+    /** A new origin story, if any origin rerolls are left (genetics modes only). */
+    public static boolean rerollOrigin(ServerPlayer player, ShinobiData data) {
+        CreatorData creator = data.creator();
+        if (!creator.mode().genetics() || creator.originRerollsLeft() <= 0) {
+            return false;
+        }
+        creator.useOriginReroll();
+        String old = creator.origin();
+        String next = old;
+        for (int i = 0; i < 8 && next.equals(old); i++) {
+            next = com.noirm.living.origin.Origins.roll(player.getRandom());
+        }
+        creator.setOrigin(next);
         sendState(player, data);
         return true;
     }
@@ -223,6 +243,11 @@ public final class CharacterCreator {
             player.sendSystemMessage(ClanSystem.describe(data.identity()));
         }
         if (mode == CreatorData.Mode.FIRST_JOIN) {
+            // the origin story: where you start, your gear, parents and first quest (docs/WAVE_UNIQUE.md)
+            String origin = creator.origin().isEmpty() ? com.noirm.living.origin.Origins.roll(player.getRandom()) : creator.origin();
+            creator.release(); // (so the move isn't undone by the hold)
+            com.noirm.living.origin.Origins.apply(player, origin, true);
+            com.noirm.living.history.LastOfClan.tellStory(player);
             BijuSystem.maybeBornJinchuriki(player, data, player.getRandom().nextFloat(), player.getRandom());
             player.sendSystemMessage(Component.translatable("message.noirm.clan.hint"));
             player.sendSystemMessage(Component.translatable("message.noirm.creator.done").withStyle(ChatFormatting.GRAY));

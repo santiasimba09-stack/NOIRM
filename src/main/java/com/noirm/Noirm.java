@@ -34,6 +34,8 @@ public final class Noirm {
         com.noirm.gear.NoirmGear.register(modBus);
         com.noirm.weapon.NinjaWeapons.register(modBus);
         com.noirm.weapon.SpecialWeapons.register(modBus);
+        com.noirm.weapon.MistBlades.register(modBus); // the Seven Swordsmen's blades (docs/WAVE_UNIQUE.md)
+        com.noirm.living.LivingItems.register(modBus); // clan relics and heirlooms (docs/WAVE_UNIQUE.md)
         com.noirm.weapon.NinjaBlades.register(modBus);
         com.noirm.nature.NatureItems.register(modBus); // chakra paper, nature and jutsu scrolls (+ their chest loot)
         com.noirm.combat.StyleItems.register(modBus); // the style scroll (fighting styles found as loot)
