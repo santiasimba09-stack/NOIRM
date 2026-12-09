@@ -34,7 +34,7 @@ and the owner's research brief [`masters/orochimaru_research.md`](masters/orochi
   (pale, long black hair, yellow slit eyes with purple markings) and a **wearable outfit** (tunic with the purple rope
   bow and arm warmers, trousers, bandaged shins).
 - Rivalry: Jiraiya and Tsunade refuse his pupils; Leaf villages charge 20 % more and watch you; Sound-marked heat.
-- 22 new game tests (`OrochimaruGameTests`).
+- 21 new game tests (`OrochimaruGameTests`).
 
 ## 2026-12-03 — NOIRM v0.16 (= v0.34.0): Jiraiya, the Toad Sage (branch `claude/wave-jiraiya`; protocol 47, renumbered after the DNA wave; no new packets)
 

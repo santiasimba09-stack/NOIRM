@@ -2,5 +2,13 @@
   "parent": "minecraft:item/handheld",
   "textures": {
     "layer0": "noirm:item/kusanagi"
-  }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "noirm:flow": 1
+      },
+      "model": "noirm:item/kusanagi_flow"
+    }
+  ]
 }
