@@ -1004,6 +1004,17 @@ def _blush(f):
     return colour_layer(f, mirrored(f, one) * 0.75, hx("#c4505a"))
 
 
+# the Orochimaru wave (2026-12-03): purple markings round the eyes (the Snake Sannin), lids and a wing below
+@mark("snake_eyes")
+def _snake_eyes(f):
+    def one(f, X):
+        lid = stroke(f, bezier((0.75, 4.15), (1.9, 3.55), (3.25, 4.0), 14), 0.26, 0.1, X=X)
+        under = stroke(f, bezier((0.9, 5.05), (1.8, 5.45), (3.05, 5.0), 14), 0.2, 0.08, X=X)
+        wing = stroke(f, [(0.75, 4.15), (0.25, 4.6), (0.55, 5.1)], 0.18, 0.06, X=X)
+        return np.maximum(np.maximum(lid, under), wing)
+    return colour_layer(f, mirrored(f, one) * 0.9, hx("#6a2f8a"), -0.25 * sstep(3.6, 4.2, f.Y))
+
+
 def part_mark(name):
     p = Part(tint=False)
     head_front(p, MARKS[name])
@@ -1533,6 +1544,60 @@ CLANS = {
         "wraps": [[0, 1]],
         "mark": [["none", 1]],
         "accessory": [["none", 1]],
+        "accessory_color": ACC_COLORS,
+    },
+    # The Toad Sage (Jiraiya's master look; was only in looks.json before the Orochimaru wave put it here).
+    "toad_sage": {
+        "skin": [["#e3b48f", 1]],
+        "hair_style": [["wild_mane", 1]],
+        "hair_color": [["#eeeeea", 1]],
+        "eyes": [["narrow", 1]],
+        "eye_color": [["#3a2e24", 1]],
+        "brows": [["thick", 1]],
+        "shirt": [["wrap", 1]],
+        "shirt_color": [["#6b6a3a", 1]],
+        "pants": [["long", 1]],
+        "pants_color": [["#6b6a3a", 1]],
+        "wraps": [[2, 1]],
+        "mark": [["tear_lines", 1]],
+        "accessory": [["none", 1]],
+        "accessory_color": ACC_COLORS,
+    },
+    # The Snake Sannin (Orochimaru's master look): very pale skin, long straight black hair, yellow slit
+    # eyes with purple markings round them, thin brows, black long sleeves (his arm warmers), dark grey
+    # trousers, bandaged shins.
+    "snake_sannin": {
+        "skin": [["#f1ebe6", 1]],
+        "hair_style": [["long", 1]],
+        "hair_color": [["#121216", 1]],
+        "eyes": [["slit", 1]],
+        "eye_color": [["#d9b21e", 1]],
+        "brows": [["thin", 1]],
+        "shirt": [["longsleeve", 1]],
+        "shirt_color": [["#18181c", 1]],
+        "pants": [["long", 1]],
+        "pants_color": [["#3a3b42", 1]],
+        "wraps": [[1, 1]],
+        "mark": [["snake_eyes", 1]],
+        "accessory": [["none", 1]],
+        "accessory_color": ACC_COLORS,
+    },
+    # The medic-spy at the hatch (Kabuto-like): fair skin, silver-grey hair in a low ponytail, round glasses,
+    # dark eyes, a deep purple long-sleeved shirt and trousers, wrapped forearms.
+    "medic_spy": {
+        "skin": [["#e8c6a8", 1]],
+        "hair_style": [["ponytail", 1]],
+        "hair_color": [["#b8bcc4", 1]],
+        "eyes": [["round", 1]],
+        "eye_color": [["#2a2a32", 1]],
+        "brows": [["thin", 1]],
+        "shirt": [["longsleeve", 1]],
+        "shirt_color": [["#3a2a52", 1]],
+        "pants": [["long", 1]],
+        "pants_color": [["#2e2a3a", 1]],
+        "wraps": [[2, 1]],
+        "mark": [["none", 1]],
+        "accessory": [["glasses", 1]],
         "accessory_color": ACC_COLORS,
     },
 }

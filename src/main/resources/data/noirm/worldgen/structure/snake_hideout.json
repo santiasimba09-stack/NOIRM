@@ -1,0 +1,7 @@
+{
+  "type": "noirm:snake_hideout",
+  "biomes": "#noirm:has_structure/snake_hideout",
+  "step": "underground_structures",
+  "terrain_adaptation": "none",
+  "spawn_overrides": {}
+}

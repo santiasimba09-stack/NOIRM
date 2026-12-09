@@ -209,6 +209,11 @@ public final class NoirmGear {
     public static final RegistryObject<Item> TOAD_SAGE_HAORI = piece("toad_sage_haori", GearMaterial.CLOTH, ArmorItem.Type.CHESTPLATE, "toad_sage", GearPerk.NONE, 0f);
     public static final RegistryObject<Item> TOAD_SAGE_PANTS = piece("toad_sage_pants", GearMaterial.CLOTH, ArmorItem.Type.LEGGINGS, "toad_sage");
     public static final RegistryObject<Item> TOAD_SAGE_GETA = piece("toad_sage_geta", GearMaterial.CLOTH, ArmorItem.Type.BOOTS, "toad_sage");
+    // The Snake Sannin (wave "Orochimaru"): the long beige tunic with the purple rope bow and black arm warmers, dark grey
+    // trousers under the tunic's hem, bandaged shins and sandals (tools/gear/snake_sannin_wear.py).
+    public static final RegistryObject<Item> SNAKE_SANNIN_TUNIC = piece("snake_sannin_tunic", GearMaterial.CLOTH, ArmorItem.Type.CHESTPLATE, "snake_sannin");
+    public static final RegistryObject<Item> SNAKE_SANNIN_TROUSERS = piece("snake_sannin_trousers", GearMaterial.CLOTH, ArmorItem.Type.LEGGINGS, "snake_sannin");
+    public static final RegistryObject<Item> SNAKE_SANNIN_SANDALS = piece("snake_sannin_sandals", GearMaterial.CLOTH, ArmorItem.Type.BOOTS, "snake_sannin");
 
     /** The cape-sewing recipe (a chest piece + a cape). */
     private static final DeferredRegister<net.minecraft.world.item.crafting.RecipeSerializer<?>> SERIALIZERS =
@@ -245,7 +250,8 @@ public final class NoirmGear {
 
     /** Outfits only a master gives at graduation (no recipe): the Copy Ninja's and the Toad Sage's sets. */
     public static boolean isMasterGift(net.minecraft.resources.ResourceLocation id) {
-        return id != null && (id.getPath().startsWith("copy_ninja_") || id.getPath().startsWith("toad_sage_"));
+        return id != null && (id.getPath().startsWith("copy_ninja_") || id.getPath().startsWith("toad_sage_")
+                || id.getPath().startsWith("snake_sannin_"));
     }
 
     private static RegistryObject<Item> piece(String id, GearMaterial material, ArmorItem.Type type, String texture) {

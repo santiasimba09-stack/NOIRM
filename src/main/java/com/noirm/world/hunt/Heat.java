@@ -168,6 +168,7 @@ public final class Heat {
         parts.put("kills", killHeat(player));
         parts.put("fame", fameHeat(player));
         parts.put("dna", d == null ? 0f : com.noirm.dna.DnaEvents.heat(d)); // foreign blood draws hunters (docs/WAVE_DNA.md)
+        parts.put("sound", com.noirm.orochimaru.Orochimaru.heat(player)); // Sound-marked, the dead raised (docs/WAVE_OROCHIMARU.md)
         long since = played(player) - lastHunt(player);
         parts.put("time", Math.min(TIME_MAX, Math.max(0L, since) / (float) TIME_TICKS));
         return parts;

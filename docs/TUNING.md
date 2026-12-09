@@ -206,6 +206,13 @@ Ranges are "safe" in the sense that nothing breaks; outside them, things still w
 | The partner's growth | `com.noirm.summon.Summons` → `xpToNext` (30 × level), `XP_HIT`, `XP_KILL`, `MOOD_FOOD`; `Toad.partnerHealth` (20 + 11 per level) | XP per level and per deed; mood per meal | — | code (rebuild) |
 | Frog Kata reach | `com.noirm.jiraiya.FrogKata.REACH_PER_HIT` (0.5), `MAX_REACH` (2.5) | Blocks of reach per blow and at most | 0.1–1; 1–4 | code (rebuild) |
 | Toad oil as the Sage crutch | `com.noirm.jiraiya.ToadSage.OIL_ENERGY` (20), `OIL_PETRIFY` (0.5), `WHACK_HEALTH` (0.15) | Nature energy per drink; petrification speed under the oil; health the elders' whack costs | — | code (rebuild) |
+| Snake summons (Orochimaru's contract) | `data/noirm/summons/snakes.json` → each tier's `chakra`, `seconds`, `bond`, `chance` | As the toads; the partner snake is the medium tier and stays 600 s | chakra 0–500 | data + `/reload` |
+| Orochimaru's chapters easier or longer | `data/noirm/masters/orochimaru.json` → `apprenticeship.arcs[].steps[].amount` | Casts, kills, seals or seconds a step wants | 1–200 | data + `/reload` |
+| The Mark's fever (his test) | `com.noirm.orochimaru.DarkBargain` → `BREATHS` (10), `MIN_BREATHS` (5), `STAT_PER_BREATH` (40), `MISS_STREAK` (4), `FEVER_SECONDS` (40), `WINDOW_FROM`/`WINDOW_TO` (19–28 of a 30-tick pulse) | Good breaths needed (one fewer per 40 Vitality and per 40 Resolve); misses in a row that fail it; the breathing window | — | code (rebuild) |
+| Curse Mark stages | `com.noirm.orochimaru.CurseMark` → `L1_SECONDS` (60), `L1_DRAIN` (2/s), `L2_SECONDS` (30), `EXHAUSTION_SECONDS` (20); the boosts are the effects in `OrochimaruRegistry` (+15 %, +40 %) | How long each level lasts and what it costs | — | code (rebuild) |
+| Curse Mark takeovers | `CurseMark.LOW_HEALTH` (0.2), `TAKEOVER_CHANCE` (0.25), `TAKEOVER_CHANCE_HEAVEN` (0.35), `HATRED_LINE` (70), `SURPRISE_CHANCE` (0.01), `SEAL_DAYS` (7) | When it can seize you and how often; how long a seal holds | chances 0–1 | code (rebuild) |
+| Edo Tensei's price | `com.noirm.orochimaru.EdoTensei` → `HEALTH_COST` (0.06), `HEALTH_COST_CAP` (0.48), `SECONDS` (600), `COOLDOWN_DAYS` (7), `HEAT` (15) | Max health lost for good per use, and at most; how long the dead walk; days between uses | 0–0.2; 0–0.8 | code (rebuild) |
+| His help with implants | `com.noirm.orochimaru.CellStudies` → `PROCEDURE_FACTOR` (0.75), `KABUTO_FACTOR` (0.85) | Rejection chance × this (his procedure: the next implant; Kabuto in your crew: every implant) | 0.3–1 | code (rebuild) |
 
 ### Crew mates' eyes and fusions
 

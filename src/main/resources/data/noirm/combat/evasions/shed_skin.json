@@ -1,0 +1,30 @@
+{
+  "_comment": "Dodge as a hit lands (not crouching): Orochimaru's Shed Skin. Your old skin takes the blow and you slip three blocks away (the jutsu's chakra and its 10 s cooldown; only if you learned it).",
+  "priority": 88,
+  "action": "jutsu",
+  "jutsu": "noirm:snake/shed_skin",
+  "when": {
+    "crouching": false,
+    "incoming": true
+  },
+  "motion": {
+    "type": "none"
+  },
+  "timing": {
+    "ticks": 6,
+    "iframes": 8,
+    "perfect": 3
+  },
+  "cost": {
+    "stamina": 0.0
+  },
+  "animations": {
+    "any": "noirm:dodge_step_back"
+  },
+  "follow_ups": [
+    {
+      "type": "counter",
+      "window": 14
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+{
+  "cast": "tap", "behavior": "eight_branches", "rank": "S",
+  "chakra_cost": 140, "cooldown": 1200,
+  "params": { "damage": 16, "range": 9, "knockback": 1.6 }
+}

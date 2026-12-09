@@ -1,0 +1,5 @@
+{
+  "cast": "tap", "behavior": "snake_hands", "rank": "B",
+  "chakra_cost": 18, "cooldown": 80,
+  "params": { "damage": 5, "range": 14, "duration": 40 }
+}

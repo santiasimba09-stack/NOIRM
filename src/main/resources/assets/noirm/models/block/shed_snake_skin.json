@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/carpet",
+  "textures": {
+    "wool": "noirm:block/shed_snake_skin"
+  },
+  "render_type": "minecraft:cutout"
+}
