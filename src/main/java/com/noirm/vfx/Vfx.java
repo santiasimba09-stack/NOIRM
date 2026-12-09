@@ -60,6 +60,18 @@ public final class Vfx {
         };
     }
 
+    /**
+     * A palette tinted by a caster's own chakra colour: the accent becomes it and the middle leans halfway
+     * to it, so a jutsu keeps its nature's look but carries who cast it. No colour: unchanged.
+     */
+    public static Palette tint(net.minecraft.world.entity.LivingEntity caster, Palette palette) {
+        int c = caster == null ? 0 : com.noirm.clan.Lineage.of(caster).map(com.noirm.clan.Lineage::chakraColor).orElse(0);
+        if (c == 0) {
+            return palette;
+        }
+        return new Palette(palette.core(), com.noirm.clan.Bloodlines.blend(palette.mid(), c), palette.edge(), c);
+    }
+
     // ---------------------------------------------------------------- building blocks
 
     public static VfxOptions glow(int color, int endColor, float size, float endSize, int life) {
@@ -148,6 +160,7 @@ public final class Vfx {
      * raise a pillar of the nature's light. The "here it comes" moment.
      */
     public static void castFlourish(Level level, net.minecraft.world.entity.LivingEntity caster, Palette palette, String rank) {
+        palette = tint(caster, palette); // the caster's own chakra colour runs through it (docs/WAVE_UNIQUE.md A.8)
         Vec3 hands = caster.getEyePosition().add(caster.getViewVector(1f).scale(0.6)).add(0, -0.45, 0);
         boolean big = "A".equals(rank) || "S".equals(rank);
         burst(level, glow(palette.core(), palette.mid(), big ? 0.9f : 0.5f, 0.1f, 6), hands, 1, 0, 0);
