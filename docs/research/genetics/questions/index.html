@@ -1,0 +1,389 @@
+<title>Genetic Engineering Ideas</title>
+<meta name="claude:search" content="A questionnaire for a Minecraft Naruto mod's genetic engineering ideas. Each idea card shows what canon shows, the strange parts kept, the planned look with colour swatches and links to canon pictures, then multiple-choice questions whose answers save by themselves. Looks like a lab file under a rack of specimen vials that fill as questions are answered. Also: survey, design questionnaire, idea board.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Antique&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/* VOICE everyday: a game owner deciding what to build, in the mod's own ink-and-paper voice
+   IDEA Orochimaru's specimen shelf: every idea is a labelled vial and a lab file
+   PICTURE a rack of vials, each holding its idea's canon colours, filling as its questions are answered
+   COLOUR washi paper ground, sumi ink, blood-red seal leading, chakra blue for suggestions (the progress map's palette)
+   TYPE Zen Antique for titles, Inter for text
+   LAYOUT laptop: title and progress, the rack full width, then one card per idea (file on top, questions two by two);
+          phone: title, progress, rack six vials a row, cards stacked */
+:root { color-scheme: light dark;
+  --bg: #efe9df; --panel: #f8f4ec; --ink: #1b1716; --muted: #6a615b; --line: #d8cfc3;
+  --accent: #a3161d; --chakra: #2c66a5; --tint: #f3dcd9; --glass: rgba(255,255,255,.55); --cork: #8a6a48;
+  --display: "Zen Antique", "Hiragino Mincho ProN", "Times New Roman", serif;
+  --body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, Menlo, monospace; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #121112; --panel: #1b191a; --ink: #ece6dc; --muted: #a39a92; --line: #322d2d;
+  --accent: #e0525a; --chakra: #6fa6e6; --tint: #34191b; --glass: rgba(255,255,255,.06); --cork: #9c7a55; color-scheme: dark } }
+:root[data-theme="dark"] { --bg: #121112; --panel: #1b191a; --ink: #ece6dc; --muted: #a39a92; --line: #322d2d;
+  --accent: #e0525a; --chakra: #6fa6e6; --tint: #34191b; --glass: rgba(255,255,255,.06); --cork: #9c7a55; color-scheme: dark }
+:root[data-theme="light"] { color-scheme: light }
+* { box-sizing: border-box; min-width: 0; }
+body { background: var(--bg); color: var(--ink); font: 16px/1.55 var(--body); overflow-x: clip; margin: 0; }
+body::before { content: ""; position: fixed; inset: 0 0 auto 0; height: env(safe-area-inset-top, 0px); background: var(--bg); z-index: 30; }
+.wrap { max-width: 1240px; margin: 0 auto; padding-left: max(5vw, 16px, env(safe-area-inset-left, 0px)); padding-right: max(5vw, 16px, env(safe-area-inset-right, 0px)); }
+h1, h2, h3 { font-family: var(--display); font-weight: 400; margin: 0; text-wrap: balance; }
+a { color: var(--chakra); }
+button { font: inherit; color: inherit; }
+
+header { padding-block: 32px 18px; }
+.title-row { display: flex; align-items: center; gap: 14px; }
+.seal { flex: none; display: grid; place-items: center; width: 46px; height: 46px; background: var(--accent); color: #fff; font-family: var(--display); font-size: 1.55rem; border-radius: 3px; transform: rotate(-4deg); }
+h1 { font-size: clamp(2rem, 5.4vw, 3.2rem); line-height: 1.05; letter-spacing: -.01em; }
+.lede { margin: 14px 0 0; max-width: 68ch; color: var(--muted); }
+.lede b { color: var(--ink); font-weight: 600; }
+
+.bar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; background: var(--bg); border-bottom: 2px solid var(--ink); }
+.bar .wrap { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding-block: 10px; }
+.count { font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.meter { flex: 1 1 160px; height: 8px; background: var(--line); border-radius: 4px; overflow: hidden; }
+.meter i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .4s; }
+.status { font-size: 14px; color: var(--muted); white-space: nowrap; }
+.status.warn { color: var(--accent); white-space: normal; }
+
+.rack-band { padding-block: 22px 8px; }
+.era-row { display: grid; grid-template-columns: 140px minmax(0, 1fr); gap: 18px; align-items: center; padding-block: 12px; border-bottom: 1px solid var(--line); }
+.era-row h2 { font-size: 1.35rem; line-height: 1.15; text-wrap: wrap; }
+.rack { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 14px 4px; }
+.vial { display: grid; justify-items: center; gap: 4px; text-decoration: none; color: var(--ink); border-radius: 8px; padding: 6px 2px; }
+.vial:hover, .vial:focus-visible { background: var(--panel); outline: none; }
+.cork { width: 30px; height: 9px; background: var(--cork); border-radius: 2px 2px 0 0; }
+.glass { position: relative; width: 30px; height: 96px; border: 2px solid var(--ink); border-top-width: 1px; border-radius: 0 0 15px 15px; overflow: hidden; background: var(--glass); }
+.glass::before { content: ""; position: absolute; inset: 0; background: var(--pal); opacity: .3; }
+.liquid { position: absolute; left: 0; right: 0; bottom: 0; height: var(--fill, 0%); background: var(--pal); transition: height .5s; }
+.glass::after { content: ""; position: absolute; top: 6px; bottom: 10px; left: 5px; width: 3px; border-radius: 2px; background: rgba(255,255,255,.55); }
+.vname { font-size: 13px; line-height: 1.2; text-align: center; font-weight: 600; }
+.vcount { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.vial.done .vcount { color: var(--accent); font-weight: 600; }
+
+main { padding-block: 26px 40px; display: grid; gap: 34px; }
+.era-head { border-bottom: 2px solid var(--ink); padding-bottom: 8px; display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.era-head h2 { font-size: 1.8rem; }
+.era-head p { margin: 0; color: var(--muted); font-size: 15px; }
+.idea { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: clamp(16px, 3vw, 28px); scroll-margin-top: 70px; display: grid; gap: 22px; }
+.ihead { display: flex; gap: 16px; align-items: flex-start; }
+.ihead .vial { flex: none; padding: 0; pointer-events: none; }
+.ihead .glass { height: 74px; }
+.kicker { font-size: 14px; color: var(--muted); margin: 0 0 4px; }
+.idea h3 { font-size: clamp(1.5rem, 3.4vw, 2.1rem); line-height: 1.1; }
+.pitch { margin: 10px 0 0; max-width: 72ch; font-size: 17px; }
+.file { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 22px 32px; }
+.file h4 { margin: 0 0 4px; font-size: 15px; font-weight: 700; }
+.file p, .file ul { margin: 0; font-size: 15px; }
+.file ul { padding-left: 1.1em; display: grid; gap: 4px; }
+.file section { display: grid; gap: 4px; align-content: start; }
+.col { display: grid; gap: 18px; align-content: start; }
+.sw { display: inline-block; width: .95em; height: .95em; border-radius: 2px; border: 1px solid rgba(0,0,0,.25); vertical-align: -.12em; margin-right: 3px; }
+code { font: 500 13px var(--mono); white-space: nowrap; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.chip { display: flex; align-items: center; gap: 6px; padding: 4px 8px 4px 4px; border: 1px solid var(--line); border-radius: 4px; background: var(--bg); }
+.chip .sw { width: 22px; height: 22px; margin: 0; }
+.pics a { display: inline-block; margin-right: 12px; }
+.headsup { border-left: 4px solid var(--accent); background: var(--tint); padding: 10px 12px; border-radius: 3px; font-size: 15px; }
+
+.qs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+fieldset.q { margin: 0; border: 1px solid var(--line); border-radius: 6px; padding: 12px 14px 14px; background: var(--bg); display: grid; gap: 8px; align-content: start; }
+fieldset.q.answered { border-color: color-mix(in srgb, var(--accent) 55%, var(--line)); }
+legend { padding: 0; font-weight: 600; font-size: 16px; line-height: 1.35; float: left; width: 100%; margin-bottom: 4px; }
+.opt { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 2px 10px; text-align: left; padding: 10px 12px; min-height: 44px; border: 1px solid var(--line); border-radius: 5px; background: var(--panel); cursor: pointer; }
+.opt:hover { border-color: var(--ink); }
+.opt:focus-visible { outline: 2px solid var(--chakra); outline-offset: 2px; }
+.dot { grid-row: span 2; width: 18px; height: 18px; margin-top: 2px; border: 2px solid var(--muted); border-radius: 50%; }
+.opt b { font-weight: 600; font-size: 15px; }
+.opt span.d { grid-column: 2; font-size: 14px; color: var(--muted); line-height: 1.4; }
+.sug { color: var(--chakra); font-weight: 600; font-size: 13px; margin-left: 6px; white-space: nowrap; }
+.opt[aria-pressed="true"] { border: 2px solid var(--accent); background: var(--tint); padding: 9px 11px; }
+.opt[aria-pressed="true"] .dot { border-color: var(--accent); background: radial-gradient(circle, var(--accent) 0 45%, transparent 50%); }
+input.own, textarea { width: 100%; font: 16px var(--body); color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: 5px; padding: 9px 11px; }
+input.own:focus, textarea:focus { outline: 2px solid var(--chakra); outline-offset: 1px; border-color: transparent; }
+textarea { min-height: 76px; resize: vertical; }
+
+.verdict { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 14px 28px; align-items: start; border-top: 1px solid var(--line); padding-top: 18px; }
+.verdict h4 { margin: 0 0 8px; font-size: 16px; }
+.seg { display: flex; flex-wrap: wrap; gap: 8px; }
+.seg button { min-height: 44px; padding: 8px 14px; border: 1px solid var(--ink); border-radius: 5px; background: var(--panel); cursor: pointer; font-weight: 600; }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+.seg button:focus-visible, .fill:focus-visible { outline: 2px solid var(--chakra); outline-offset: 2px; }
+.fill { margin-top: 12px; background: none; border: none; padding: 6px 0; color: var(--chakra); font-weight: 600; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; min-height: 44px; }
+.closing { display: grid; gap: 10px; max-width: 760px; }
+.closing h2 { font-size: 1.6rem; }
+footer { padding-block: 10px 48px; color: var(--muted); font-size: 14px; }
+
+@media (max-width: 899px) {
+  .rack { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .qs { grid-template-columns: minmax(0, 1fr); }
+  .file, .verdict { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 600px) {
+  .era-row { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+  .era-row h2 { padding-bottom: 0; }
+  .rack { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px 4px; }
+  .vname { font-size: 12px; overflow-wrap: anywhere; }
+  .ihead .vial { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .liquid, .meter i { transition: none; } }
+</style>
+
+<header class="wrap">
+  <div class="title-row"><span class="seal" aria-hidden="true">遺</span><h1>Genetic engineering ideas</h1></div>
+  <p class="lede">Two helpers read the manga, anime and databooks on genetic engineering in Naruto and Boruto. These are their ideas for NOIRM. Each one shows <b>what canon shows</b>, <b>the crazy parts we keep</b> and <b>how it looks in the mod</b>, with links to canon pictures. Names and looks follow canon, like the rest of the mod. Pick an answer for each question: it saves by itself, and Claude reads it before planning the build. The suggested answer is marked, and your own words always win.</p>
+</header>
+
+<div class="bar"><div class="wrap">
+  <span class="count" id="count">0 answered</span>
+  <span class="meter" aria-hidden="true"><i id="meterfill"></i></span>
+  <span class="status" id="status" role="status">Loading the ideas…</span>
+</div></div>
+
+<section class="rack-band"><div class="wrap" id="rack"></div></section>
+
+<main class="wrap" id="ideas"></main>
+
+<section class="wrap closing">
+  <h2>Anything else?</h2>
+  <label for="general-note">Ideas we missed, things you saw in the anime, or how these should fit together.</label>
+  <textarea id="general-note" placeholder="Write anything here"></textarea>
+</section>
+<footer class="wrap">Pictures behind the links belong to their owners and are for looking only; the mod's art is our own.</footer>
+
+<script>
+{
+const $ = (s) => document.querySelector(s);
+function h(tag, props, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(props || {})) {
+    if (k === "class") e.className = v;
+    else if (k === "text") e.textContent = v;
+    else if (k.startsWith("on")) e.addEventListener(k.slice(2), v);
+    else if (v !== false && v != null) e.setAttribute(k, v === true ? "" : v);
+  }
+  for (const c of kids.flat()) if (c != null && c !== false) e.append(c.nodeType ? c : document.createTextNode(String(c)));
+  return e;
+}
+const HEX = /#[0-9A-Fa-f]{6}\b/g;
+const anchor = (id) => id.replace(/[^A-Za-z0-9]+/g, "-");
+const S = { ideas: [], byId: {}, qIndex: {}, answers: {}, verdicts: {}, general: "", db: null, dirty: new Set(), timers: {} };
+const BUILD = [["first", "Build first"], ["later", "Build later"], ["skip", "Skip it"]];
+const TIER = { manga: "From the manga", anime: "From the anime", film: "From the films", novel: "From the novels", databook: "From the databooks", game: "From the games" };
+
+function setStatus(text, kind) { const s = $("#status"); s.textContent = text; s.className = "status" + (kind ? " " + kind : ""); }
+function palette(idea) {
+  const seen = [];
+  for (const m of (idea.visuals + " " + idea.canon).matchAll(HEX)) { const c = m[0].toUpperCase(); if (!seen.includes(c)) seen.push(c); }
+  return seen.length ? seen : ["#A3161D", "#2C66A5", "#D8CFC3"];
+}
+function gradient(cols) {
+  const c = cols.slice(0, 4), step = 100 / c.length;
+  return "linear-gradient(to top," + c.map((x, i) => `${x} ${(i * step).toFixed(1)}% ${((i + 1) * step).toFixed(1)}%`).join(",") + ")";
+}
+function richText(text) {
+  const out = []; let last = 0;
+  for (const m of text.matchAll(HEX)) {
+    out.push(text.slice(last, m.index));
+    const sw = h("span", { class: "sw", "aria-hidden": "true" }); sw.style.background = m[0];
+    out.push(sw, h("code", { text: m[0] }));
+    last = m.index + m[0].length;
+  }
+  out.push(text.slice(last));
+  return out;
+}
+function vial(idea, link) {
+  const glass = h("span", { class: "glass" }, h("span", { class: "liquid" }));
+  glass.style.setProperty("--pal", gradient(palette(idea)));
+  const kids = [h("span", { class: "cork" }), glass];
+  if (link) kids.push(h("span", { class: "vname", text: idea.short }), h("span", { class: "vcount", "data-vcount": idea.id }));
+  const v = h(link ? "a" : "span", { class: "vial", "data-vial": idea.id, href: link ? "#" + anchor(idea.id) : null, "aria-hidden": link ? null : "true" }, kids);
+  if (link) v.addEventListener("click", (e) => { e.preventDefault(); document.getElementById(anchor(idea.id))?.scrollIntoView({ behavior: "smooth", block: "start" }); history.replaceState(null, "", "#" + anchor(idea.id)); });
+  return v;
+}
+
+function buildRack(eras) {
+  const rack = $("#rack");
+  for (const era of eras) {
+    const ideas = S.ideas.filter((i) => i.era === era.id);
+    if (ideas.length) rack.append(h("div", { class: "era-row" }, h("h2", { text: era.title }), h("div", { class: "rack" }, ideas.map((i) => vial(i, true)))));
+  }
+}
+
+function question(idea, q) {
+  const opts = q.options.map((o) => h("button", { type: "button", class: "opt", "aria-pressed": "false", "data-q": q.id, "data-label": o.label, onclick: () => choose(q.id, o.label) },
+    h("span", { class: "dot", "aria-hidden": "true" }),
+    h("b", {}, o.label, o.rec ? h("span", { class: "sug", text: "Suggested" }) : null),
+    h("span", { class: "d", text: o.description })));
+  const own = h("input", { class: "own", id: "own-" + q.id, type: "text", placeholder: "Or write your own answer", "aria-label": "Your own answer", "data-own": q.id });
+  own.addEventListener("input", () => { S.answers[q.id] = { ...(S.answers[q.id] || {}), note: own.value }; paintIdea(idea.id); later("a:" + q.id, () => saveAnswer(q.id)); });
+  own.addEventListener("blur", () => flush("a:" + q.id));
+  return h("fieldset", { class: "q", "data-qbox": q.id }, h("legend", { text: q.question }), opts, own);
+}
+
+function card(idea) {
+  const left = h("div", { class: "col" },
+    h("section", {}, h("h4", { text: "What canon shows" }), h("p", { text: idea.canon })),
+    idea.crazy.length ? h("section", {}, h("h4", { text: "The crazy parts we keep" }), h("ul", {}, idea.crazy.map((c) => h("li", { text: c })))) : null);
+  const cols = palette(idea);
+  const right = h("div", { class: "col" },
+    h("section", {}, h("h4", { text: "How it looks in the mod" }), h("p", {}, richText(idea.visuals)),
+      h("div", { class: "chips", "aria-label": "Colours" }, cols.slice(0, 8).map((c) => { const sw = h("span", { class: "sw" }); sw.style.background = c; return h("span", { class: "chip" }, sw, h("code", { text: c })); }))),
+    h("section", { class: "pics" }, h("h4", { text: "See it in canon" }),
+      h("p", {}, idea.search.map((q) => h("a", { href: "https://www.google.com/search?tbm=isch&q=" + encodeURIComponent(q), text: q })))),
+    idea.headsup ? h("p", { class: "headsup", text: idea.headsup }) : null);
+  const verdict = h("div", { class: "verdict" },
+    h("div", {}, h("h4", { text: "Build it?" }),
+      h("div", { class: "seg", role: "group", "aria-label": "Build it?" }, BUILD.map(([v, label]) => h("button", { type: "button", "aria-pressed": "false", "data-verdict": idea.id, "data-v": v, onclick: () => decide(idea.id, v), text: label }))),
+      h("button", { type: "button", class: "fill", onclick: () => fillSuggested(idea.id), text: "Use the suggested answer where I haven't picked one" })),
+    h("div", {}, h("label", { for: "note-" + idea.id }, h("h4", { text: "Anything else about this idea?" })),
+      (() => { const t = h("textarea", { id: "note-" + idea.id, "data-note": idea.id, placeholder: "Changes, details you remember, what matters most" });
+        t.addEventListener("input", () => { S.verdicts[idea.id] = { ...(S.verdicts[idea.id] || {}), note: t.value }; later("i:" + idea.id, () => saveIdea(idea.id)); });
+        t.addEventListener("blur", () => flush("i:" + idea.id)); return t; })()));
+  return h("article", { class: "idea", id: anchor(idea.id) },
+    h("div", { class: "ihead" }, vial(idea, false),
+      h("div", {}, h("p", { class: "kicker", text: `Idea ${idea.n}. ${TIER[idea.tier] || idea.tier || ""}`.trim() }), h("h3", { text: idea.title }), h("p", { class: "pitch", text: idea.pitch }))),
+    h("div", { class: "file" }, left, right),
+    h("div", { class: "qs" }, idea.questions.map((q) => question(idea, q))),
+    verdict);
+}
+
+function buildIdeas(eras) {
+  const main = $("#ideas");
+  for (const era of eras) {
+    const ideas = S.ideas.filter((i) => i.era === era.id);
+    if (!ideas.length) continue;
+    const qn = ideas.reduce((n, i) => n + i.questions.length, 0);
+    main.append(h("div", { class: "era-head" }, h("h2", { text: era.title }), h("p", { text: `${ideas.length} ideas, ${qn} questions` })));
+    for (const i of ideas) main.append(card(i));
+  }
+}
+
+const answered = (qid) => { const a = S.answers[qid]; return !!a && (!!a.choice || !!(a.note || "").trim()); };
+function paintQuestion(qid) {
+  const a = S.answers[qid] || {};
+  document.querySelectorAll(`[data-q="${CSS.escape(qid)}"]`).forEach((b) => b.setAttribute("aria-pressed", b.dataset.label === a.choice ? "true" : "false"));
+  const own = document.querySelector(`[data-own="${CSS.escape(qid)}"]`);
+  if (own && document.activeElement !== own && own.value !== (a.note || "")) own.value = a.note || "";
+  document.querySelector(`[data-qbox="${CSS.escape(qid)}"]`)?.classList.toggle("answered", answered(qid));
+}
+function paintIdea(id) {
+  const idea = S.byId[id]; if (!idea) return;
+  const done = idea.questions.filter((q) => answered(q.id)).length, total = idea.questions.length;
+  const fill = (done / total * 100).toFixed(0) + "%";
+  document.querySelectorAll(`[data-vial="${CSS.escape(id)}"] .liquid`).forEach((l) => l.style.setProperty("--fill", fill));
+  const vc = document.querySelector(`[data-vcount="${CSS.escape(id)}"]`);
+  if (vc) { vc.textContent = done === total ? "Done" : `${done}/${total}`; vc.closest(".vial").classList.toggle("done", done === total); }
+  const v = S.verdicts[id] || {};
+  document.querySelectorAll(`[data-verdict="${CSS.escape(id)}"]`).forEach((b) => b.setAttribute("aria-pressed", b.dataset.v === v.build ? "true" : "false"));
+  const t = document.querySelector(`[data-note="${CSS.escape(id)}"]`);
+  if (t && document.activeElement !== t && t.value !== (v.note || "")) t.value = v.note || "";
+  paintProgress();
+}
+function paintProgress() {
+  const all = S.ideas.flatMap((i) => i.questions), done = all.filter((q) => answered(q.id)).length;
+  const picked = S.ideas.filter((i) => (S.verdicts[i.id] || {}).build).length;
+  $("#count").textContent = `${done} of ${all.length} answered · ${picked} of ${S.ideas.length} ideas decided`;
+  $("#meterfill").style.width = (all.length ? done / all.length * 100 : 0) + "%";
+}
+function paintAll() {
+  for (const i of S.ideas) { for (const q of i.questions) paintQuestion(q.id); paintIdea(i.id); }
+  const g = $("#general-note"); if (document.activeElement !== g && g.value !== S.general) g.value = S.general;
+}
+
+/* Saving: one write at a time per document, the newest body wins. */
+const writers = new Map();
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+function later(key, fn) { clearTimeout(S.timers[key]); S.dirty.add(key); S.timers[key] = setTimeout(() => { delete S.timers[key]; fn(); }, 900); S.timers[key + ":fn"] = fn; }
+function flush(key) { if (S.timers[key]) { clearTimeout(S.timers[key]); delete S.timers[key]; S.timers[key + ":fn"](); } }
+function save(path, body, key) {
+  if (!S.db) { S.dirty.delete(key); return; }
+  S.dirty.add(key);
+  let w = writers.get(path); if (!w) { w = { running: false, next: null }; writers.set(path, w); }
+  w.next = body; if (!w.running) run(path, w, key);
+}
+async function run(path, w, key) {
+  w.running = true;
+  while (w.next) {
+    const body = w.next; w.next = null; setStatus("Saving…");
+    for (let attempt = 0; attempt < 2; attempt++) {
+      try { await S.db.doc(path).set(body); setStatus("All answers saved"); break; }
+      catch (e) {
+        const code = (e && e.code) || "error";
+        if (code === "unavailable" && attempt === 0) { await sleep(400 + Math.random() * 700); continue; }
+        setStatus(code === "quota_exceeded" ? "Not saved: this page's storage is full" : "Not saved (" + code + "). Your pick is still on screen; try again in a moment.", "warn"); break;
+      }
+    }
+  }
+  w.running = false; S.dirty.delete(key);
+}
+function saveAnswer(qid) {
+  const q = S.qIndex[qid], a = S.answers[qid] || {};
+  save("answers/" + qid, { idea: q.idea, question: q.text, choice: a.choice || "", note: (a.note || "").trim(), at: new Date().toISOString() }, "a:" + qid);
+}
+function saveIdea(id) {
+  const v = S.verdicts[id] || {};
+  save("ideas/" + id, { title: S.byId[id].title, build: v.build || "", note: (v.note || "").trim(), at: new Date().toISOString() }, "i:" + id);
+}
+function choose(qid, label) {
+  const a = S.answers[qid] || {};
+  S.answers[qid] = { ...a, choice: a.choice === label ? "" : label };
+  paintQuestion(qid); paintIdea(S.qIndex[qid].idea); saveAnswer(qid);
+}
+function decide(id, v) {
+  const cur = S.verdicts[id] || {};
+  S.verdicts[id] = { ...cur, build: cur.build === v ? "" : v };
+  paintIdea(id); saveIdea(id);
+}
+async function fillSuggested(id) {
+  for (const q of S.byId[id].questions) {
+    const a = S.answers[q.id] || {}, rec = q.options.find((o) => o.rec);
+    if (!a.choice && rec) { S.answers[q.id] = { ...a, choice: rec.label }; paintQuestion(q.id); saveAnswer(q.id); }
+  }
+  paintIdea(id);
+}
+
+async function connect() {
+  setStatus("Connecting to saved answers…");
+  let db = null;
+  try { db = await window.claude?.use?.("db"); } catch (e) { db = null; }
+  if (!db) { setStatus("Saving isn't available in this view, so answers stay on this screen only. Open the page in Claude to save them.", "warn"); return; }
+  S.db = db;
+  let loaded = 0;
+  const timer = setTimeout(() => { if (loaded < 3) setStatus("Can't reach saved answers yet. Picks made now still save when it connects.", "warn"); }, 10000);
+  const ready = (snap) => { if (!snap.metadata.fromCache && ++loaded === 3) { clearTimeout(timer); setStatus("All answers saved"); } };
+  const fail = (e) => { clearTimeout(timer); setStatus("Saved answers can't be read right now (" + ((e && e.code) || "error") + ").", "warn"); };
+  db.collection("answers").onSnapshot((snap) => {
+    const next = {};
+    for (const d of snap.docs) { const v = d.data() || {}; next[d.id] = { choice: typeof v.choice === "string" ? v.choice : "", note: typeof v.note === "string" ? v.note : "" }; }
+    for (const k of Object.keys(S.answers)) if (S.dirty.has("a:" + k)) next[k] = S.answers[k];
+    S.answers = next; paintAll(); ready(snap);
+  }, fail);
+  db.collection("ideas").onSnapshot((snap) => {
+    const next = {};
+    for (const d of snap.docs) { const v = d.data() || {}; next[d.id] = { build: typeof v.build === "string" ? v.build : "", note: typeof v.note === "string" ? v.note : "" }; }
+    for (const k of Object.keys(S.verdicts)) if (S.dirty.has("i:" + k)) next[k] = S.verdicts[k];
+    S.verdicts = next; paintAll(); ready(snap);
+  }, fail);
+  db.doc("general/note").onSnapshot((snap) => {
+    if (!S.dirty.has("g")) { const v = snap.exists ? snap.data() || {} : {}; S.general = typeof v.note === "string" ? v.note : ""; paintAll(); }
+    ready(snap);
+  }, fail);
+}
+
+async function boot() {
+  let data;
+  try { const r = await fetch("ideas.json"); if (!r.ok) throw new Error(r.status); data = await r.json(); }
+  catch (e) { setStatus("The ideas couldn't be loaded. Reload the page.", "warn"); return; }
+  S.ideas = data.ideas;
+  for (const i of S.ideas) { S.byId[i.id] = i; for (const q of i.questions) S.qIndex[q.id] = { idea: i.id, text: q.question }; }
+  buildRack(data.eras); buildIdeas(data.eras); paintAll();
+  const g = $("#general-note");
+  g.addEventListener("input", () => { S.general = g.value; later("g", () => save("general/note", { note: S.general.trim(), at: new Date().toISOString() }, "g")); });
+  g.addEventListener("blur", () => flush("g"));
+  if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
+  connect();
+}
+boot();
+}
+</script>
