@@ -38,7 +38,7 @@ what's left for later.
 
 ## Decisions taken while building
 
-- **No new packets** (protocol stays 47): his scenes talk through clickable chat (`/noirm master choose noirm:orochimaru
+- **No new packets** (protocol stays 47; the reserved 48 isn't needed): his scenes talk through clickable chat (`/noirm master choose noirm:orochimaru
   …`), the action bar (the breathing minigame), the existing genjutsu scene packet (the mind fight is a scene file),
   vanilla mob effects (the Curse Mark's stages sync to the marked player by themselves, and the client draws the marks
   from them) and entity data (the snake's variant and size).
@@ -99,9 +99,9 @@ what's left for later.
 Tiers as the framework: chapters 3–5 at student, 6–10 at disciple (bond 30), 11–12 at successor (bond 70).
 
 ### The Curse Mark (flags `mark` heaven/earth, `mark_level`, `hatred`, `sealed_until`, `possessed`)
-- **Level 1** (`curse/curse_mark`, no hand seals): **60 s**, +15 % damage and speed (Heaven +20 %), chakra erodes
+- **Level 1** (`curse/curse_mark`, no hand seals): **60 s**, +15 % damage and speed (both variants), chakra erodes
   **2/s**; recharge **180 s**. The marks spread across your skin (drawn by the client from the effect).
-- **Level 2** (`curse/curse_mark_2`, after chapter 8): **30 s**, +40 % damage (Heaven +50 %), +4 armour (Earth +8),
+- **Level 2** (`curse/curse_mark_2`, after chapter 8): **30 s**, +40 % damage (Heaven +50 %), +4 armour (Earth also takes 15 % less),
   greyed skin, a chakra-free burst when it starts (knockback ring); then **20 s exhaustion** (−30 % speed, weakness);
   recharge **300 s**. One second of frenzy at the start (your aim is pulled to the nearest creature).
 - **Takeover (5 s):** when a hit leaves you under **20 %** health (25 % chance, Heaven 35 %), or when **hatred** is
@@ -127,8 +127,8 @@ Tiers as the framework: chapters 3–5 at student, 6–10 at disciple (bond 30),
 
 ### DNA hooks (docs/WAVE_DNA.md)
 - The study's chest holds rare samples (a sealed clan sample, sometimes Hashirama cells).
-- **The Hashirama experiment** (chapter 9, accepted): he hands you Hashirama cells and his **procedure** raises your
-  next implant's odds by **+25 %** for 7 days. **Kabuto** in your crew: **+15 %** on every implant.
+- **The Hashirama experiment** (chapter 9, accepted): he hands you Hashirama cells and his **procedure** cuts your
+  next implant's rejection chance to **×0.75** (one implant). **Kabuto** in your crew: **×0.85** on every implant.
 
 ### Hand over a subject (chapter 8)
 Defeat a rogue, carry them (the carry system) to Orochimaru: they're taken into a cell. Then:
@@ -186,6 +186,17 @@ Rivals: Jiraiya and Tsunade (both ways). His pupils: **Leaf villages** charge **
 ### Graduation
 Title **"Disciple of the Snake Sannin"**, the outfit (beige tunic with the purple rope bow and black arm warmers, dark
 grey trousers, bandaged shins and sandals), the **Kusanagi**, the snake contract (summons cost −20 %).
+
+## Notes from building (2026-12-09)
+- The owner's research brief ([`masters/orochimaru_research.md`](masters/orochimaru_research.md), 220 KB) was used
+  for canon checks: Edo Tensei is credited to the Second Hokage (he refined it), the Mark is a seal that a counter-seal
+  holds down without erasing it, Heaven and Earth are variants, the Four Black Fogs and Kabuto's later Sage Mode are
+  not his. His techniques are the ones the audit confirms (no invented elemental roster in his lines).
+- The boss never dies: at 10 % he flees in his last skin, and one more hit makes him concede (no grudge).
+- The labs remember themselves (found or built) in `noirm_snake_hideouts` saved data: the Sound Four's day, whether
+  Kabuto left, who visited.
+- The Curse Mark is drawn on the marked player only (mob effects reach only their own client); the Sound Four show
+  theirs as ink bursts and auras.
 
 ## Left for later
 - Manda as his own creature (the giant snake is the generic giant variant, purple); Rashōmon; Poison Mist as a jutsu.

@@ -2,6 +2,40 @@
 
 Newest first. One entry per working session or PR.
 
+## 2026-12-09 — NOIRM v0.17 (= v0.35.0): Orochimaru, the Snake Sannin (branch `claude/wave-orochimaru`; protocol 47, no new packets)
+
+Brief and numbers: [`WAVE_OROCHIMARU.md`](WAVE_OROCHIMARU.md); research and design: [`masters/orochimaru.md`](masters/orochimaru.md)
+and the owner's research brief [`masters/orochimaru_research.md`](masters/orochimaru_research.md).
+
+- **Hidden labs** (`noirm:snake_hideout`, rare and remote, `/noirm orochimaru hideout` builds one): a ring of shed
+  skins round a mossy hatch, 14 blocks down to corridors, a tank lab, barred cells, his study (a rare-sample chest)
+  and a snake pit; ambient PG lab horror; villagers' rumours of missing ninja point the way; **Kabuto** at the hatch,
+  the **Sound Four** as guards, Orochimaru in his study.
+- **The Dark Bargain:** a three-question interview he remembers and uses in later lines, then two doors: the **Mark**
+  (Heaven or Earth; a 40 s fever in the downed pose with a breathing minigame; failure = 3 days weaker, never death)
+  or **his snake ring** and a sealed scroll you may or may not open.
+- **10 chapters after the test (12 with it), no rank gates:** Shed Skin (a new evasion), Hidden Shadow Snake Hands,
+  Striking Shadow Snakes, the snake contract, the Kusanagi (a new blade, drawn from a seal), Cell Studies, the
+  Five-Pronged Seal, "hand over a subject", the Hashirama procedure, Edo Tensei, the mind fight, the Eight Branches.
+- **The Curse Mark:** level 1 (marks spread on your skin, +15 % damage and speed, chakra erodes), level 2 (ash-grey
+  transformation, burst, then exhaustion), takeovers at low health or high hatred (your aim is dragged and you
+  strike), sealing by Kakashi, Jiraiya or Uzumaki blood, and **surprise takeovers and whispers while he lives in your
+  Mark**.
+- **Cell Studies** (six trade-offs, undoable after graduation), **Edo Tensei** (raises the last ninja you beat or a
+  fallen crew mate for 10 minutes; **−6 % max health for good each use**, heat, the Leaf's anger), **Kabuto** as a
+  medic crew mate who improves implant odds, his **procedure** for the next implant.
+- **The mind fight** (Living Corpse Reincarnation) in a new genjutsu scene: echoes of your interview, three pillars,
+  the White Snake round your Mark. Win: Snake Sense, XP, an upgraded Kusanagi. Lose: days of stat loss and he lives
+  in your Mark.
+- **The boss, "Orochimaru, the White Snake":** the Host (shed skin when hit from behind), the Ritual (battle snake,
+  reanimated ninjas, Five-Pronged Seal), the True Form (a giant white snake that is his body, poison mist, Eight
+  Branches), the Last Skin (he flees and concedes when caught). Weak to insects and cold.
+- **Snakes** (`noirm:snake`, own model and slithering renderer; wild, partner, battle, giant, white), his look
+  (pale, long black hair, yellow slit eyes with purple markings) and a **wearable outfit** (tunic with the purple rope
+  bow and arm warmers, trousers, bandaged shins).
+- Rivalry: Jiraiya and Tsunade refuse his pupils; Leaf villages charge 20 % more and watch you; Sound-marked heat.
+- 22 new game tests (`OrochimaruGameTests`).
+
 ## 2026-12-03 — NOIRM v0.16 (= v0.34.0): Jiraiya, the Toad Sage (branch `claude/wave-jiraiya`; protocol 47, renumbered after the DNA wave; no new packets)
 
 Brief and numbers: [`WAVE_JIRAIYA.md`](WAVE_JIRAIYA.md); research and design: [`masters/jiraiya.md`](masters/jiraiya.md).

@@ -1,6 +1,6 @@
 # Project status
 
-_Last updated: 2026-12-03 · branch `claude/wave-jiraiya` (v0.16, on main with v0.12, v0.13 and v0.15) · protocol 47 · a short dashboard: history lives in
+_Last updated: 2026-12-09 · branch `claude/wave-orochimaru` (v0.17 = 0.35.0, on main with v0.16) · protocol 47 · a short dashboard: history lives in
 
 [`status/history.md`](status/history.md) and [`CHANGELOG.md`](CHANGELOG.md)._
 
@@ -17,6 +17,11 @@ Inuzuka hound) on top of NOIRM APX 0.1 (= v0.18.0, the baseline). Details: [`CHA
 
 ## In progress
 
+- **NOIRM v0.17 (= v0.35.0), Orochimaru** (2026-12-09, branch `claude/wave-orochimaru`, draft PR): hidden labs with
+  Kabuto and the Sound Four, the Dark Bargain (interview, the Mark's fever or the snake ring), 10 chapters, the Curse
+  Mark (two levels, takeovers, sealing, surprise takeovers when he lives in it), Cell Studies, the subject, Edo Tensei
+  (costs max health for good), Kabuto as a crew mate, the mind fight, the White Snake boss, snakes, his outfit. Brief:
+  [`WAVE_OROCHIMARU.md`](WAVE_OROCHIMARU.md). Waiting for the owner's playtest. Next: Tsunade.
 - **NOIRM v0.16 (= v0.34.0), Jiraiya** (2026-12-03, branch `claude/wave-jiraiya`, draft PR): Jiraiya at the hot
   springs, his three-act impress test, 11 chapters (Rasengan minigames, seals, oil, hair, Toad Mouth, Myōboku, Toad
   Sage Mode with the elders, swamp, Frog Kata, barrier, spy network), toad letters, his novel, the disguise, the
