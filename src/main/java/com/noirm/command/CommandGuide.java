@@ -232,6 +232,17 @@ public final class CommandGuide {
                 .add("impress", "/noirm jiraiya impress <1-3>", "/noirm jiraiya impress 2", true)
                 .add("return", "/noirm jiraiya return", "/noirm jiraiya return", true)
                 .add("peep", "/noirm jiraiya peep", "/noirm jiraiya peep", true);
+        section("orochimaru")
+                .add("mark", "/noirm orochimaru mark <heaven|earth> <1-2>", "/noirm orochimaru mark heaven 1", true)
+                .add("unmark", "/noirm orochimaru unmark", "/noirm orochimaru unmark", true)
+                .add("takeover", "/noirm orochimaru takeover", "/noirm orochimaru takeover", true)
+                .add("seal", "/noirm orochimaru seal", "/noirm orochimaru seal", true)
+                .add("fever", "/noirm orochimaru fever", "/noirm orochimaru fever", true)
+                .add("hideout", "/noirm orochimaru hideout", "/noirm orochimaru hideout", true)
+                .add("mindfight", "/noirm orochimaru mindfight", "/noirm orochimaru mindfight", true)
+                .add("edo", "/noirm orochimaru edo", "/noirm orochimaru edo", true)
+                .add("kabuto", "/noirm orochimaru kabuto", "/noirm orochimaru kabuto", true)
+                .add("soundfour", "/noirm orochimaru soundfour", "/noirm orochimaru soundfour", true);
         section("career")
                 .add("ryo", "/noirm ryo", "/noirm ryo", false)
                 .add("ryo_withdraw", "/noirm ryo withdraw <amount>", "/noirm ryo withdraw 100", false)

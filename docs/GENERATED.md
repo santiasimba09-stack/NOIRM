@@ -30,7 +30,10 @@ Paths are under `src/main/resources/` unless they start with `docs/`.
 | Toad Sage armour set (Jiraiya) | `tools/gear/toad_sage_wear.py` | Rerun. |
 | Snake Sannin armour set (Orochimaru) | `tools/gear/snake_sannin_wear.py` | Rerun. |
 | Jiraiya-wave item icons (contract scroll, toad oil, Rasengan aids, notebook, letters, charm, page) | `tools/icons/gen_jiraiya_icons.py` | Rerun. |
+| Orochimaru-wave textures (shed snake skin block, sealed scroll) and their models, blockstate, loot | `tools/icons/gen_orochimaru_icons.py` | Rerun. |
 | Toad model and texture (`models/bb/toad.bbmodel`, `textures/entity/toad/toad*.png`) | `tools/beastgen/gen_toad.py` | Rerun (if the owner edits the model in Blockbench, the owner's file wins). |
+| Snake model and texture (`models/bb/snake.bbmodel`, `textures/entity/snake/snake*.png`) | `tools/beastgen/gen_snake.py` | Rerun (the owner's Blockbench edits win). |
+| Curse Mark skin overlays (`textures/entity/curse/curse_mark_{1,2}.png`) | `tools/skingen/gen_curse_marks.py` | Rerun. |
 | Master item icons, training icons, guide icons, effect icons | `tools/icons/gen_master_icons.py`, `gen_training_icons.py`, `gen_guide_icons.py`, `gen_effect_icons.py` | Rerun. |
 | `textures/item/` weapon icons, `textures/item/held/`, `models/item/` for weapons | `tools/weapongen/gen_weapons.py`, `gen_held.py` | Rerun. |
 | `models/bb/<id>.bbmodel`, `textures/entity/beast/<id>.png`, `<id>_glow.png` | `tools/beastgen/gen_<id>.py` (`beastkit.py`) | Rerun. Edited-in-Blockbench models: the owner's file wins; stop running that generator (say so in the commit). |
