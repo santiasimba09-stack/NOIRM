@@ -155,6 +155,11 @@ public final class AwakeningSystem {
             }
             case WILL -> "title.noirm.awakening.will";
         };
+        // The big moment may wake what sleeps in the blood: a second clan's kekkei genkai, or a two-nature release.
+        String blood = com.noirm.clan.Bloodlines.onCrisis(player, data, player.getRandom().nextFloat());
+        if (blood != null) {
+            subtitle = blood;
+        }
         data.markPowersDirty();
         effects(player, subtitle);
     }

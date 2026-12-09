@@ -167,6 +167,7 @@ public final class Heat {
         parts.put("byakugan", d != null && d.eyes().hasByakugan() ? BYAKUGAN : 0f);
         parts.put("kills", killHeat(player));
         parts.put("fame", fameHeat(player));
+        parts.put("blood", d == null ? 0f : com.noirm.clan.Lineage.heat(d)); // a rare pair: hunters notice (docs/WAVE_UNIQUE.md A.4)
         parts.put("dna", d == null ? 0f : com.noirm.dna.DnaEvents.heat(d)); // foreign blood draws hunters (docs/WAVE_DNA.md)
         parts.put("sound", com.noirm.orochimaru.Orochimaru.heat(player)); // Sound-marked, the dead raised (docs/WAVE_OROCHIMARU.md)
         long since = played(player) - lastHunt(player);

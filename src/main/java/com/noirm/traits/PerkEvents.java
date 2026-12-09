@@ -133,7 +133,13 @@ public final class PerkEvents {
             if (data.creator().mode() != CreatorData.Mode.NONE) {
                 return; // still making the character: the creator rolls talents
             }
-            if (!migrate(player, data) && data.identity().isCanon()) {
+            if (data.identity().isAssigned() && data.identity().chakraColor() == 0) {
+                // characters made before bloodlines get a chakra colour of their own (they stay pure: docs/WAVE_UNIQUE.md)
+                data.identity().setChakraColor(com.noirm.clan.Bloodlines.rollChakraColor(player.getRandom()));
+                data.markDirty();
+                data.markPowersDirty();
+            }
+            if (!migrate(player, data) && data.identity().isCanon() && data.identity().isPure()) {
                 // A canon clan's file was tuned since: take the new perks (no stats are re-added).
                 clanOf(player, data).filter(c -> !c.perks().equals(data.identity().perks())
                         || !c.clanJutsu().equals(data.identity().clanJutsu())).ifPresent(c -> {

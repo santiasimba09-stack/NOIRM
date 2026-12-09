@@ -134,6 +134,9 @@ public final class Perks {
         if (ninja.clanId().isEmpty() || ninja.getServer() == null) {
             return Map.of();
         }
+        if (!ninja.blood().dominant().isEmpty()) {
+            return ninja.blood().perks(); // a rolled bloodline: each perk from one parent (docs/WAVE_UNIQUE.md)
+        }
         return WorldClans.get(ninja.getServer()).find(ninja.clanId()).map(Clan::perks).orElse(Map.of());
     }
 

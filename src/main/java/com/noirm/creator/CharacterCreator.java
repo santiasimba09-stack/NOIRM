@@ -117,7 +117,7 @@ public final class CharacterCreator {
     /** A player logs back in: still creating? Hold them where they are now and reopen. */
     public static void resume(ServerPlayer player, ShinobiData data) {
         CreatorData creator = data.creator();
-        creator.fillMissingTalents(r -> clanOf(player.server, r).map(Clan::talentBias).orElse(java.util.Map.of()), player.getRandom());
+        creator.fillMissingTalents(r -> talentBias(player.server, r), player.getRandom());
         if (creator.held()) {
             creator.hold(player.getX(), player.getY(), player.getZ());
         }
@@ -165,7 +165,7 @@ public final class CharacterCreator {
         if (!creator.mode().genetics() || roll == null || creator.talentRerollsLeft() <= 0) {
             return false;
         }
-        java.util.Map<String, Float> bias = clanOf(player.server, roll).map(Clan::talentBias).orElse(java.util.Map.of());
+        java.util.Map<String, Float> bias = talentBias(player.server, roll);
         creator.useTalentReroll();
         creator.addTalentSet(com.noirm.traits.Talents.roll(player.getRandom(), bias));
         sendState(player, data);
@@ -260,9 +260,39 @@ public final class CharacterCreator {
     /** A fresh roll: a clan from the world's list and a blank stat spread. */
     public static GeneticRoll roll(ServerPlayer player) {
         RandomSource random = player.getRandom();
-        Clan clan = WorldClans.get(player.server).rollForNewcomer(random);
+        // one or two clans, each perk from one parent (docs/WAVE_UNIQUE.md Part A)
+        com.noirm.clan.Bloodline blood = com.noirm.clan.Bloodlines.roll(player.server, random);
+        WorldClans clans = WorldClans.get(player.server);
+        Clan clan = clans.find(blood.dominant()).orElseThrow();
+        Clan second = blood.isPure() ? null : clans.find(blood.second()).orElse(null);
         return new GeneticRoll(clan.id(), stat(random), stat(random), stat(random), stat(random), stat(random),
-                com.noirm.traits.Talents.roll(random, clan.talentBias())); // personal talents, biased by the clan
+                com.noirm.traits.Talents.roll(random, talentBias(clan, second)), blood); // personal talents, biased by the clans
+    }
+
+    /** Both parents' talent leanings (the stronger one where they share a talent). */
+    public static java.util.Map<String, Float> talentBias(Clan clan, Clan second) {
+        if (second == null) {
+            return clan.talentBias();
+        }
+        java.util.Map<String, Float> out = new java.util.HashMap<>(clan.talentBias());
+        second.talentBias().forEach((k, v) -> out.merge(k, v, Math::max));
+        return out;
+    }
+
+    /** A roll's talent leanings (its clan's, or both parents'). */
+    public static java.util.Map<String, Float> talentBias(MinecraftServer server, GeneticRoll roll) {
+        Clan clan = clanOf(server, roll).orElse(null);
+        return clan == null ? java.util.Map.of() : talentBias(clan, secondOf(server, roll).orElse(null));
+    }
+
+    /** The second clan of a mixed roll, if any. */
+    public static Optional<Clan> secondOf(MinecraftServer server, GeneticRoll roll) {
+        return roll.hasBlood() && !roll.blood().isPure() ? WorldClans.get(server).find(roll.blood().second()) : Optional.empty();
+    }
+
+    /** The perks a roll's blood gives (the bloodline's, or the clan's in full). */
+    public static java.util.Map<String, Float> bloodPerks(GeneticRoll roll, Clan clan) {
+        return roll.hasBlood() ? roll.blood().perks() : clan == null ? java.util.Map.of() : clan.perks();
     }
 
     private static int stat(RandomSource random) {
@@ -280,9 +310,9 @@ public final class CharacterCreator {
      * Chakra Flow → CTL, Iron Will → WIL).
      */
     public static float[] finalStats(GeneticRoll roll, Clan clan) {
-        java.util.List<ClanTrait> traits = clan == null ? java.util.List.of() : clan.traits();
+        java.util.List<ClanTrait> traits = roll.hasBlood() ? roll.blood().traits() : clan == null ? java.util.List.of() : clan.traits();
         java.util.Map<com.noirm.traits.Perk, Float> perks = com.noirm.traits.Perks.resolve(
-                clan == null ? java.util.Map.of() : clan.perks(), roll.talents()); // the blood's and the talents' starting stats
+                bloodPerks(roll, clan), roll.talents()); // the blood's and the talents' starting stats
         return new float[]{
                 Math.max(1f, roll.reserves() + (traits.contains(ClanTrait.DEEP_RESERVES) ? TRAIT_STAT_BONUS : 0)
                         + perks.getOrDefault(com.noirm.traits.Perk.START_RESERVES, 0f)),
@@ -304,14 +334,15 @@ public final class CharacterCreator {
             Noirm.LOGGER.warn("Character creation: unknown clan {} for {}", roll.clanId(), player.getName().getString());
             return;
         }
-        ClanSystem.assign(player, data, clan);
+        Clan second = secondOf(server, roll).orElse(null);
+        ClanSystem.assign(player, data, clan, roll.hasBlood() ? roll.blood() : null, second);
         float[] stats = finalStats(roll, clan);
         data.setReserves(stats[0]);
         data.setTaijutsu(stats[1]);
         data.setSpeed(stats[2]);
         data.setControl(stats[3]);
         data.setWillpower(stats[4]);
-        java.util.Map<com.noirm.traits.Perk, Float> perks = com.noirm.traits.Perks.resolve(clan.perks(), roll.talents());
+        java.util.Map<com.noirm.traits.Perk, Float> perks = com.noirm.traits.Perks.resolve(bloodPerks(roll, clan), roll.talents());
         data.setVitality(ShinobiData.DEFAULT_STAT + perks.getOrDefault(com.noirm.traits.Perk.START_VITALITY, 0f));
         data.setDurability(ShinobiData.DEFAULT_STAT + perks.getOrDefault(com.noirm.traits.Perk.START_DURABILITY, 0f));
         data.talents().set(roll.talents());
