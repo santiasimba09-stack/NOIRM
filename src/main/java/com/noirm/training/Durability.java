@@ -96,10 +96,13 @@ public final class Durability {
         if (victim.level().isClientSide() || event.isCanceled() || amount <= 0f) {
             return;
         }
+        if (victim instanceof Player downed && com.noirm.downed.Downed.isDowned(downed)) {
+            return; // the finishing blow (Downed.die): no DUR, and no lesson either (v0.35.1)
+        }
         // DUR, plus chakra reinforcement against ninja attacks (together capped: combat.ChakraReinforcement).
         event.setAmount(com.noirm.combat.ChakraReinforcement.defend(victim, event.getSource(), amount));
         if (victim instanceof Player player && !exempt(event.getSource())) {
-            onHitTaken(player, event.getSource().getEntity(), amount);
+            onHitTaken(player, event.getSource().getEntity(), TrainingSystem.trainableDamage(player, amount));
         }
     }
 
@@ -108,10 +111,11 @@ public final class Durability {
      * Trains DUR and logs the damage for kill XP. Public for tests.
      */
     public static void onHitTaken(Player player, Entity attacker, float amount) {
-        if (player.level().isClientSide() || amount <= 0f || player.getAbilities().invulnerable) {
+        if (player.level().isClientSide() || !(amount > 0f) || !Float.isFinite(amount) || player.getAbilities().invulnerable) {
             return;
         }
-        float percent = 100f * amount / Math.max(1f, player.getMaxHealth());
+        // One hit is worth at most a full health bar (v0.35.1: Float.MAX_VALUE once maxed DUR).
+        float percent = Math.min(100f, 100f * amount / Math.max(1f, player.getMaxHealth()));
         boolean real = attacker != null && attacker != player;
         float factor = real ? TrainingSystem.opponentFactor(player, attacker, TrainingSystem.Stat.DURABILITY)
                 : TrainingSystem.drillFactor(player, TrainingSystem.Stat.DURABILITY);

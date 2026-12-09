@@ -36,6 +36,9 @@ public final class ShinobiData {
      */
     public static final float MAX_STAT = 10000f;
 
+    /** Set on every save from v0.35.1 on: the save was checked for the downed-execution bug. */
+    public static final String STATS_REPAIRED_TAG = "StatsRepaired";
+
     private float maxChakra = DEFAULT_MAX_CHAKRA;
     private float chakra = DEFAULT_MAX_CHAKRA;
     private float maxStamina = DEFAULT_MAX_STAMINA;
@@ -416,6 +419,42 @@ public final class ShinobiData {
         return wasDirty;
     }
 
+    /**
+     * Repairs saves hit by the v0.35.0 downed-execution bug: the finishing blow ({@code Float.MAX_VALUE}
+     * damage) trained Vitality and Durability straight to {@link #MAX_STAT}. Reaching 10000 by training
+     * would take about 10^10 XP (each point costs {@code TrainingSystem.xpToNext}), so a stat sitting
+     * at the cap can only come from that bug (or a cheat command). Each such stat goes back to the
+     * player's highest stat that is still believable (at least {@link #DEFAULT_STAT}): stats train
+     * side by side, so that is a fair guess at where it stood. Runs once per player, on the first load
+     * by v0.35.1 or later. Returns how many stats it repaired. Public for tests.
+     */
+    public int repairInflatedStats() {
+        float[] all = {speed, taijutsu, vitality, reserves, control, willpower, durability};
+        float believable = DEFAULT_STAT;
+        int inflated = 0;
+        for (float value : all) {
+            if (value >= MAX_STAT || !Float.isFinite(value)) {
+                inflated++;
+            } else {
+                believable = Math.max(believable, value);
+            }
+        }
+        if (inflated == 0) {
+            return 0;
+        }
+        float fixed = believable;
+        java.util.function.UnaryOperator<Float> repair = v -> v >= MAX_STAT || !Float.isFinite(v) ? fixed : v;
+        speed = repair.apply(speed);
+        taijutsu = repair.apply(taijutsu);
+        vitality = repair.apply(vitality);
+        reserves = repair.apply(reserves);
+        control = repair.apply(control);
+        willpower = repair.apply(willpower);
+        durability = repair.apply(durability);
+        com.noirm.Noirm.LOGGER.info("NOIRM: repaired {} stat(s) inflated by the downed-execution bug (now {})", inflated, fixed);
+        return inflated;
+    }
+
     public CompoundTag save() {
         CompoundTag tag = new CompoundTag();
         tag.putFloat("MaxChakra", maxChakra);
@@ -429,6 +468,7 @@ public final class ShinobiData {
         tag.putFloat("Control", control);
         tag.putFloat("Willpower", willpower);
         tag.putFloat("Durability", durability);
+        tag.putBoolean(STATS_REPAIRED_TAG, true); // saved by v0.35.1+: nothing left to repair
         tag.putString("Style", combatStyle);
         net.minecraft.nbt.ListTag crewTag = new net.minecraft.nbt.ListTag();
         crew.forEach(id -> crewTag.add(net.minecraft.nbt.NbtUtils.createUUID(id)));
@@ -469,6 +509,9 @@ public final class ShinobiData {
         control = Mth.clamp(tag.contains("Control") ? tag.getFloat("Control") : DEFAULT_STAT, 1f, MAX_STAT);
         willpower = Mth.clamp(tag.contains("Willpower") ? tag.getFloat("Willpower") : DEFAULT_STAT, 1f, MAX_STAT);
         durability = Mth.clamp(tag.contains("Durability") ? tag.getFloat("Durability") : DEFAULT_STAT, 1f, MAX_STAT);
+        if (!tag.getBoolean(STATS_REPAIRED_TAG)) {
+            repairInflatedStats(); // once, for saves from before v0.35.1
+        }
         combatStyle = tag.getString("Style");
         crew.clear();
         tag.getList("Crew", net.minecraft.nbt.Tag.TAG_INT_ARRAY).forEach(t -> crew.add(net.minecraft.nbt.NbtUtils.loadUUID(t)));

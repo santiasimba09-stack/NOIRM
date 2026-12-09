@@ -17,6 +17,9 @@ Inuzuka hound) on top of NOIRM APX 0.1 (= v0.18.0, the baseline). Details: [`CHA
 
 ## In progress
 
+- **NOIRM v0.17.1 (= v0.35.1), fixes** (2026-12-09, branch `claude/wave-fixes-0351`, draft PR): an execution while
+  downed no longer maxes VIT/DUR (and inflated saves are repaired once on load); Hōzuki hydrification works anywhere
+  (~45% dry, 75% wet, 2 chakra a dodge).
 - **NOIRM v0.17 (= v0.35.0), Orochimaru** (2026-12-09, branch `claude/wave-orochimaru`, draft PR): hidden labs with
   Kabuto and the Sound Four, the Dark Bargain (interview, the Mark's fever or the snake ring), 10 chapters, the Curse
   Mark (two levels, takeovers, sealing, surprise takeovers when he lives in it), Cell Studies, the subject, Edo Tensei

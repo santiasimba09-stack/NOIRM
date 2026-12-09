@@ -2,6 +2,22 @@
 
 Newest first. One entry per working session or PR.
 
+## 2026-12-09 — NOIRM v0.17.1 (= v0.35.1): fixes (branch `claude/wave-fixes-0351`; protocol 47, no new packets)
+
+- **Dying while downed no longer maxes Vitality and Durability** (owner report). The finishing blow
+  (`Downed.die`, `Float.MAX_VALUE` damage) counted as a lesson and pushed both stats to 10000, with Infinity XP.
+  Now a downed player's finishing blow trains nothing (DUR, VIT, Resolve, Sharingan pressure, the kill-XP damage
+  log); every hit's training is capped at the health it could actually take (at most a full bar); XP that is NaN or
+  infinite is refused and cleared on load.
+- **Save repair:** on the first load by v0.35.1, any stat stuck at the 10000 cap goes back to the player's highest
+  believable stat (at least 10). It runs once per player (`StatsRepaired` in the save), so a later
+  `/noirm stat ... 10000` cheat stays.
+- **Hōzuki hydrification works anywhere** (owner request): ~45% of blows wash through on dry land, 75% when wet (in
+  water, rain or near it), and each liquefied dodge costs 2 chakra (no chakra, no dodge). Same for NPC Hōzuki and DNA
+  implants. Tunable: config `clans.hydrifyDryShare`, `clans.hydrifyChakraCost` (docs/TUNING.md).
+- Tests: `DownedGameTests.anExecutionTrainsNothingAndInflatedSavesAreRepaired`; the Hōzuki clan test now checks dry
+  dodges, more when wet, chakra spent, and none without chakra.
+
 ## 2026-12-09 — NOIRM v0.17 (= v0.35.0): Orochimaru, the Snake Sannin (branch `claude/wave-orochimaru`; protocol 47, no new packets)
 
 Brief and numbers: [`WAVE_OROCHIMARU.md`](WAVE_OROCHIMARU.md); research and design: [`masters/orochimaru.md`](masters/orochimaru.md)

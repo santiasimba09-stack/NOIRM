@@ -166,6 +166,8 @@ public final class NoirmConfig {
     public static final Value<Double> HASHIRAMA_TAKEOVER_HOLD = value("dna.takeoverHold", 80.0);
     public static final Value<Double> HASHIRAMA_LIMITER_DAYS = value("dna.limiterDays", 7.0);
     public static final Value<Double> DNA_BLACK_MARKET_CHANCE = value("dna.blackMarketChance", 0.01);
+    public static final Value<Double> HYDRIFY_DRY_SHARE = value("clans.hydrifyDryShare", 0.6);
+    public static final Value<Double> HYDRIFY_CHAKRA_COST = value("clans.hydrifyChakraCost", 2.0);
 
     public static final ForgeConfigSpec SPEC;
 
@@ -326,6 +328,13 @@ public final class NoirmConfig {
                 .defineInRange("limiterDays", 7.0, 0.0, 1000.0);
         DNA_BLACK_MARKET_CHANCE.spec = b.comment("Chance per minute of night that a black-market dealer turns up near you.")
                 .defineInRange("blackMarketChance", 0.01, 0.0, 1.0);
+        b.pop();
+        b.comment("Clan abilities (docs/CLANS.md).").push("clans");
+        HYDRIFY_DRY_SHARE.spec = b.comment("Hozuki hydrification away from water: this share of the full (wet) dodge chance.",
+                        "0.6 (default) = about 45% dry against 75% wet, in the rain or near water; 0 = water only, as before v0.35.1.")
+                .defineInRange("hydrifyDryShare", 0.6, 0.0, 1.0);
+        HYDRIFY_CHAKRA_COST.spec = b.comment("Chakra each liquefied dodge costs. Without it, the blow lands.")
+                .defineInRange("hydrifyChakraCost", 2.0, 0.0, 100.0);
         b.pop();
         SPEC = b.build();
     }

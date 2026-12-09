@@ -248,15 +248,21 @@ public final class PerkEvents {
         if (t.isEmpty()) {
             return;
         }
-        float chance = t.getOrDefault(Perk.PHASE_DODGE, 0f);
-        boolean water = false;
-        float wet = t.getOrDefault(Perk.WATER_DODGE, 0f);
-        if (wet > 0f && wet(victim)) {
-            chance += wet;
-            water = true;
+        float phase = t.getOrDefault(Perk.PHASE_DODGE, 0f);
+        float hydrify = hydrifyChance(victim, t.getOrDefault(Perk.WATER_DODGE, 0f));
+        float chance = Math.min(Perks.MAX_DODGE, phase + hydrify);
+        if (chance <= 0f || victim.getRandom().nextFloat() >= chance) {
+            return;
         }
-        chance = Math.min(Perks.MAX_DODGE, chance);
-        if (chance > 0f && victim.getRandom().nextFloat() < chance) {
+        // Which body let the blow through: water (hydrification, costs chakra) or smoke (free).
+        boolean water = hydrify > 0f && victim.getRandom().nextFloat() * (phase + hydrify) < hydrify;
+        if (water && !com.noirm.combat.ChakraReinforcement.pay(victim, hydrifyCost())) {
+            if (phase <= 0f) {
+                return; // no chakra left to liquefy: the blow lands
+            }
+            water = false;
+        }
+        {
             event.setCanceled(true);
             if (victim.level() instanceof ServerLevel level) {
                 level.sendParticles(water ? ParticleTypes.SPLASH : ParticleTypes.LARGE_SMOKE, victim.getX(), victim.getY() + victim.getBbHeight() * 0.6,
@@ -368,6 +374,25 @@ public final class PerkEvents {
     }
 
     /** In water, in the rain, or with water close by (a river, the sea). */
+    /**
+     * Hōzuki hydrification (v0.35.1, owner): the body liquefies anywhere, kept hydrated from the water
+     * bottle. Away from water a blow washes through at {@code clans.hydrifyDryShare} of the perk's value
+     * (0.75 × 0.6 ≈ 45%); wet (in water, rain or next to it) at the full value (75%). Each dodge costs
+     * {@link #hydrifyCost()} chakra. {@code perk} is already scaled for DNA implants by {@code Perks.totals}.
+     */
+    public static float hydrifyChance(LivingEntity entity, float perk) {
+        if (perk <= 0f) {
+            return 0f;
+        }
+        return wet(entity) ? perk : perk * (float) com.noirm.config.NoirmConfig.f(com.noirm.config.NoirmConfig.HYDRIFY_DRY_SHARE);
+    }
+
+    /** Chakra one liquefied dodge costs (scaled by the difficulty's chakra cost). */
+    public static float hydrifyCost() {
+        return (float) (com.noirm.config.NoirmConfig.f(com.noirm.config.NoirmConfig.HYDRIFY_CHAKRA_COST)
+                * com.noirm.config.NoirmConfig.f(com.noirm.config.NoirmConfig.CHAKRA_COST));
+    }
+
     public static boolean wet(LivingEntity entity) {
         return entity.isInWaterRainOrBubble() || com.noirm.jutsu.JutsuCaster.nearWater(entity);
     }
