@@ -1,6 +1,9 @@
 {
   "id": "hozuki",
   "name": "Hōzuki",
+  "power_type": "bloodline",
+  "home": "mist",
+  "source": "manga",
   "weight": 1,
   "natures": {
     "water": 1.5
@@ -12,7 +15,8 @@
     "chakra_pool": 1.0,
     "dot_resist": 0.3,
     "xp_speed": 0.2,
-    "max_health": -4
+    "max_health": -4,
+    "lightning_weakness": 0.5
   },
   "clan_jutsu": [
     "noirm:clan/water_gun"
@@ -26,8 +30,9 @@
   },
   "talent_bias": {
     "fleet_footed": 2,
-    "hot_blooded": 2,
+    "hot_blooded": 1.5,
     "heavy_handed": 2,
     "glass_jaw": 1.5
-  }
+  },
+  "style": "blade_dance"
 }

@@ -1,21 +1,20 @@
 {
   "id": "hoshigaki",
   "name": "Hoshigaki",
+  "power_type": "family",
+  "home": "mist",
+  "source": "manga",
   "weight": 1,
   "natures": {
     "water": 1.5
   },
-  "taijutsu_bonus": 1,
   "awakening": "will",
   "perks": {
-    "chakra_pool": 29.0,
-    "chakra_regen": 1.0,
-    "melee_damage": 0.25,
-    "max_health": 8,
-    "xp_reserves": 0.3,
-    "rough_control": 0.25,
-    "crew_respect": -0.3,
-    "chakra_beacon": 0.5
+    "chakra_pool": 1.0,
+    "melee_damage": 0.1,
+    "xp_reserves": 0.2,
+    "chakra_beacon": 0.2,
+    "crew_respect": -0.15
   },
   "look": {
     "hair": [
@@ -25,8 +24,12 @@
     "eyes": "#d8d4cc"
   },
   "talent_bias": {
-    "deep_reserves": 4,
-    "heavy_handed": 3,
+    "deep_reserves": 2.0,
+    "heavy_handed": 2.0,
     "tough_as_nails": 2
-  }
+  },
+  "style": "mountain",
+  "start_items": [
+    "noirm:hoshigaki_cloak"
+  ]
 }

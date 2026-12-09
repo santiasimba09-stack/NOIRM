@@ -138,11 +138,16 @@ public record JutsuDefinition(Optional<Nature> nature, CastType cast, String beh
      * @param endHealth   the mode ends (and can't start) at or below this fraction of max health
      * @param gate        which tier of the Eight Gates this is (0 = not a gate); jutsu can require one
      * @param aura        the aura's colours, {@code ["#core", "#mid", "#edge", "#accent"]}; empty = the nature's
+     * @param crash       the body's bill when the mode ends, like {@code "weakness:1,slowness:0"} (vanilla effect ids
+     *                    and levels, 0 = level I), for {@code crashTicks} (the Akimichi pills, clan revision)
+     * @param crashTicks  how long the crash lasts
+     * @param crashHealth share of max health the crash takes at once (0–0.9; never below one heart)
      */
     public record Mode(float speed, float perception, float damage, float defense, float actionSpeed, float drain,
-                       float healthDrain, float endHealth, int gate, java.util.List<String> aura) {
+                       float healthDrain, float endHealth, int gate, java.util.List<String> aura, String crash, int crashTicks,
+                       float crashHealth) {
         /** A mode with no effects (for a {@code "mode"} jutsu without a {@code mode} block). */
-        public static final Mode NONE = new Mode(0, 1, 1, 1, 1, 1, 0, 0, 0, java.util.List.of());
+        public static final Mode NONE = new Mode(0, 1, 1, 1, 1, 1, 0, 0, 0, java.util.List.of(), "", 0, 0f);
 
         public static final Codec<Mode> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.FLOAT.optionalFieldOf("speed", 0f).forGetter(Mode::speed),
@@ -154,7 +159,10 @@ public record JutsuDefinition(Optional<Nature> nature, CastType cast, String beh
                 Codec.FLOAT.optionalFieldOf("health_drain", 0f).forGetter(Mode::healthDrain),
                 Codec.floatRange(0, 1).optionalFieldOf("end_health", 0f).forGetter(Mode::endHealth),
                 Codec.intRange(0, 8).optionalFieldOf("gate", 0).forGetter(Mode::gate),
-                Codec.STRING.listOf().optionalFieldOf("aura", java.util.List.of()).forGetter(Mode::aura)
+                Codec.STRING.listOf().optionalFieldOf("aura", java.util.List.of()).forGetter(Mode::aura),
+                Codec.STRING.optionalFieldOf("crash", "").forGetter(Mode::crash),
+                Codec.intRange(0, 72000).optionalFieldOf("crash_ticks", 0).forGetter(Mode::crashTicks),
+                Codec.floatRange(0, 0.9f).optionalFieldOf("crash_health", 0f).forGetter(Mode::crashHealth)
         ).apply(i, Mode::new));
 
         /** The aura's palette, or null to use the nature's. */

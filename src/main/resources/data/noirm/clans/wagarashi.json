@@ -1,0 +1,28 @@
+{
+  "id": "wagarashi",
+  "name": "Wagarashi",
+  "power_type": "family",
+  "home": "tea",
+  "source": "anime",
+  "weight": 1,
+  "natures": {
+    "water": 1.0
+  },
+  "awakening": "will",
+  "perks": {
+    "melee_damage": 0.1,
+    "perception": 0.1,
+    "xp_taijutsu": 0.15,
+    "crew_respect": -0.05
+  },
+  "look": {
+    "hair": [
+      "#2a2a2a",
+      "#4a3a2a"
+    ],
+    "eyes": "#3a3a3a"
+  },
+  "talent_bias": {
+    "keen_eyes": 1.5
+  }
+}

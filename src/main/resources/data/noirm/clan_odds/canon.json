@@ -1,4 +1,5 @@
 {
+  "_comment": "Per thousand rolls among canon clans (ClanOdds). Clan revision: family-level names (power_type family) roll rarer; Otsutsuki is never rollable (no clan file).",
   "canon_share": 0.8,
   "weights": {
     "uchiha": 35,
@@ -6,28 +7,33 @@
     "senju": 25,
     "uzumaki": 25,
     "kaguya": 20,
-
     "nara": 60,
     "akimichi": 60,
     "yamanaka": 60,
     "inuzuka": 60,
     "aburame": 50,
-    "sarutobi": 40,
-    "hatake": 25,
-    "might": 20,
-
-    "yotsuki": 35,
+    "sarutobi": 15,
+    "hatake": 10,
+    "might": 8,
+    "yotsuki": 12,
     "fuma": 35,
     "hozuki": 30,
     "kamizuru": 30,
-    "kurogane": 30,
-    "shimura": 25,
+    "kurogane": 10,
+    "shimura": 8,
     "yuki": 20,
     "kurama": 15,
     "iburi": 15,
-    "kazekage": 14,
+    "kazekage": 6,
     "chinoike": 12,
-    "hoshigaki": 12,
-    "jugo": 12
+    "hoshigaki": 6,
+    "jugo": 12,
+    "tsuchigumo": 10,
+    "kedoin": 8,
+    "funato": 10,
+    "izuno": 10,
+    "wasabi": 6,
+    "wagarashi": 6,
+    "hagoromo": 3
   }
 }

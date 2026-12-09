@@ -2,6 +2,33 @@
 
 Newest first. One entry per working session or PR.
 
+## 2026-12-09 — NOIRM v0.18 clan revision (= v0.36.1) (branch `claude/wave-clan-revision`; protocol 49 unchanged, no packet changes)
+
+From the owner's clan research book ([`clans/clans_research.md`](clans/clans_research.md)). Brief and per-clan table:
+[`WAVE_CLAN_REVISION.md`](WAVE_CLAN_REVISION.md); format: [`CLANS.md`](CLANS.md) "Clan revision".
+
+- **Power types** in every clan file (`power_type`: bloodline, hiden, partnership, family), plus `home`, `source`,
+  `inheritance` (Yuki: maternal) — for the Bloodlines wave.
+- **Family-level names are notable families:** Hatake, Sarutobi, Shimura, Hoshigaki, the Kazekage household (no more
+  Magnet Release as a clan trait), Yotsuki, Might (taijutsu ×2, was ×4) and Kurogane get light perks, a signature
+  style, often an heirloom item, and weights of 6–15. Old saves keep their clan; the perks follow at the next login.
+- **Canon fixes, each with a mechanic:** lightning breaks Hōzuki hydrification (+50% and 5 s without the liquid
+  body); wind scatters the Iburi smoke body, and they heal underground; the Kaguya illness flares; Jūgo's kin
+  (unnamed clan) surge uncontrolled when badly hurt; the Kurama second self breaks loose; Hyūga **main or branch
+  house** rolled at birth (the Caged Bird seal shields the eyes); the **Akimichi three pills** with a body cost
+  (a new mode field `crash`); Chinoike grudge on the Uchiha; Kamizuru (Stone) rivals the Aburame; Fūma moved to the
+  Land of Rice Paddies; Uzumaki diaspora text.
+- **Ino–Shika–Chō:** +10% damage and −5% damage taken per partner clan on your side within 16 blocks.
+- **7 new clans:** Tsuchigumo, Kedōin, Funato, Izuno, Wasabi, Wagarashi, Hagoromo (anime and novel clans say so).
+- **`data/noirm/clan_relations.json`:** rivals, grudge, kin, partnership.
+- **Wired into Bloodlines:** a hiden second clan's arts aren't born (`Bloodlines.teachHiden`, `/noirm bloodline
+  teach`), a family second clan passes reputation only, a partnership's bond always comes; every rivals and grudge
+  relation is a rare pair (rules.json keeps the extras); the Ino–Shika–Chō special belongs to the partnership; either
+  blood counts for the formation. Hōzuki counted as bloodline (dormant hydrification).
+- Talent biases lightened (a clan isn't a personality). 7 new perk keys. `ClanRevisionGameTests` (10 tests).
+- Test fix: `aClanNinjasDeathMayDropASample` asserted no drops at all, but ryo, pills and scrolls drop by their own
+  rolls; it now asserts no DNA sample (cause added to skill `fix-flaky-test`).
+
 ## 2026-12-09 — NOIRM v0.18 part A (= v0.36.0): Bloodlines, two clans and chakra identity (branch `claude/wave-bloodlines`; protocol 49)
 
 Brief and as-built notes: [`WAVE_UNIQUE.md`](WAVE_UNIQUE.md) Part A; canon research: [`clans/bloodlines.md`](clans/bloodlines.md);

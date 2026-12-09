@@ -52,6 +52,9 @@ public final class BloodlineCommand {
                 .then(Commands.literal("second").requires(s -> s.hasPermission(Cmd.CHEATS))
                         .then(Commands.argument("clan", StringArgumentType.word()).suggests(CLANS)
                                 .executes(ctx -> second(ctx.getSource(), StringArgumentType.getString(ctx, "clan")))))
+                .then(Commands.literal("teach").requires(s -> s.hasPermission(Cmd.CHEATS))
+                        .then(Commands.argument("clan", StringArgumentType.word()).suggests(CLANS)
+                                .executes(ctx -> teach(ctx.getSource(), StringArgumentType.getString(ctx, "clan")))))
                 .then(Commands.literal("pure").requires(s -> s.hasPermission(Cmd.CHEATS)).executes(ctx -> pure(ctx.getSource())))
                 .then(Commands.literal("awaken").requires(s -> s.hasPermission(Cmd.CHEATS)).executes(ctx -> awaken(ctx.getSource())))
                 .then(Commands.literal("release").requires(s -> s.hasPermission(Cmd.CHEATS))
@@ -101,6 +104,19 @@ public final class BloodlineCommand {
     }
 
     /** Gives a second clan (re-rolling each perk between the two); the stats, natures and jutsu you have stay. */
+    /** A hiden clan's arts taught to you (what a parent or origin will do in Part B). */
+    private static int teach(CommandSourceStack source, String clanId) throws CommandSyntaxException {
+        ServerPlayer player = source.getPlayerOrException();
+        Clan clan = WorldClans.get(source.getServer()).find(clanId).orElse(null);
+        if (clan == null || clan.powerType() != Clan.PowerType.HIDEN) {
+            source.sendFailure(Component.translatable("command.noirm.bloodline.not_hiden", clanId));
+            return 0;
+        }
+        int learned = com.noirm.clan.Bloodlines.teachHiden(player, clanId);
+        source.sendSuccess(() -> Component.translatable("command.noirm.bloodline.taught", clan.name(), learned), false);
+        return 1;
+    }
+
     private static int second(CommandSourceStack source, String clanId) throws CommandSyntaxException {
         ServerPlayer player = source.getPlayerOrException();
         ShinobiData data = com.noirm.player.ShinobiCapability.get(player).orElseThrow();

@@ -54,3 +54,7 @@ Clan*, *Kikaichū*, *Torune Aburame*.
 - **Payoff:** a 24-block storm of insects for 20 s: drains 10 chakra/s from everything inside, eats every
   jutsu cast into it, and leaves anyone at 0 chakra paralysed.
 - **Cost:** 70% of your colony (it regrows over an in-game day).
+
+## Clan revision (v0.36.1)
+
+Power type **partnership** (the insects, book §32, §57). Rivals of the Kamizuru (+5% both ways).

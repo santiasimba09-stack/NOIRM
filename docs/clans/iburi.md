@@ -21,3 +21,7 @@ Orochimaru killed the whole clan except **Yukimi**, who can **possess a person**
 
 ## Sources
 S-ep. 349–361 `[anime-only]`; Narutopedia: *Iburi Clan*, *Yukimi*.
+
+## Clan revision (v0.36.1)
+
+Power type **bloodline**, home Leaf (Land of Fire), source anime (book §42). **Wind disperses the smoke body**: `wind_weakness 0.5` (+50% wind damage, 5 s without the smoke body). **They live underground**: `dark_home 0.5` heals 0.5 HP/s out of the sky's sight.

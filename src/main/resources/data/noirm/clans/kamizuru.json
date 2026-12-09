@@ -1,6 +1,9 @@
 {
   "id": "kamizuru",
   "name": "Kamizuru",
+  "power_type": "partnership",
+  "home": "stone",
+  "source": "anime",
   "weight": 1,
   "natures": {
     "earth": 1.5
@@ -25,7 +28,7 @@
     "eyes": "#c9a445"
   },
   "talent_bias": {
-    "kindred_spirit": 3,
+    "kindred_spirit": 1.5,
     "pill_prodigy": 2,
     "chakra_sensor": 2
   }

@@ -100,6 +100,7 @@ public final class Perks {
         EnumMap<Perk, Float> cached = talents.cached(key);
         if (cached == null) {
             cached = resolve(data.identity().perks(), talents.talents());
+            add(cached, data.identity().housePerks()); // the Hyūga main or branch house (ClanHouses)
             com.noirm.dna.Genome.contribute(cached, data.dna());
             talents.cache(key, cached);
         }

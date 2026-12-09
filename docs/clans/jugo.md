@@ -54,3 +54,7 @@ Sage Transformation with the nature meter full and controlled (needs a calmer): 
 shape-shifts at once, cannons and boosters, regenerating 1 health/s, for 45 s. Cost: when it ends, roll
 a 30% chance of a frenzy anyway. Bold extra: **curse-seal smith**: brand up to 3 crew mates with level-2
 seals (Part I).
+
+## Clan revision (v0.36.1)
+
+The clan is **unnamed in canon** (book §36): the game calls it "Jūgo's kin (unnamed clan)" and keeps the id `jugo`. Power type **bloodline**, home **unknown**. Spontaneous natural-energy absorption with **uncontrolled transformations**: `nature_surge 0.35`, below 35% health a 35% chance per hit of a 10 s surge (Strength II, Resistance, Speed, and nausea), 60 s cooldown. The curse mark is Orochimaru's derivative, not clan membership.
