@@ -5,7 +5,14 @@
     "extinct_share": 0.2,
     "dominant_weight": 1.5,
     "extinct_weight": 0.3,
-    "extinct_lean": ["uchiha", "senju", "uzumaki", "chinoike", "kaguya", "yuki"],
+    "extinct_lean": [
+      "uchiha",
+      "senju",
+      "uzumaki",
+      "chinoike",
+      "kaguya",
+      "yuki"
+    ],
     "master_away_chance": 0.25,
     "master_wandering_chance": 0.15,
     "master_away_days_min": 2,
@@ -76,5 +83,25 @@
     "flee_health": 0.25,
     "win_ryo_share": 0.1,
     "master_away_days": 2
+  },
+  "blades": {
+    "kubikiri_heal_share": 0.25,
+    "kubikiri_heal_max": 4,
+    "kubikiri_mend": 12,
+    "samehada_chakra": 14,
+    "samehada_posture": 15,
+    "samehada_npc_heal": 2,
+    "kiba_stun": 8,
+    "kiba_arc_range": 5,
+    "kiba_arc_damage": 3,
+    "nuibari_stitch_ticks": 30,
+    "nuibari_pull": 0.5,
+    "kabutowari_posture": 30,
+    "shibuki_cooldown_ticks": 60,
+    "shibuki_radius": 3,
+    "shibuki_damage": 6,
+    "hiramekarei_max": 3,
+    "hiramekarei_wave_base": 4,
+    "hiramekarei_wave_per_charge": 4
   }
 }
