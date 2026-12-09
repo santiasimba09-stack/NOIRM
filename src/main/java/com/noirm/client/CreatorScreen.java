@@ -1101,16 +1101,17 @@ public class CreatorScreen extends Screen implements NoirmStyled {
                         Component.translatable(isFather(roll, source) ? "bloodline.noirm.father" : "bloodline.noirm.mother"),
                         clanOf(roll, source)).withStyle(st -> st.withColor(0xFF000000 | parentColour(roll, source)));
             }
+            int room = col - 4 - (roll.mixed() ? font.width("M") + 4 : 0); // the parent tag takes a little room
             int width = font.width(line);
-            if (width <= col - 4) {
+            if (width <= room) {
                 g.drawString(font, line, cx, cy, colour, false);
             } else {
                 // A long perk shrinks to fit (down to 3/4 size) before it is cut; hovering shows it in full.
-                float scale = Math.max(0.75f, (col - 4) / (float) width);
+                float scale = Math.max(0.75f, room / (float) width);
                 g.pose().pushPose();
                 g.pose().translate(cx, cy + (1 - scale) * 4, 0);
                 g.pose().scale(scale, scale, 1);
-                g.drawString(font, cut(line, (int) ((col - 4) / scale)), 0, 0, colour, false);
+                g.drawString(font, cut(line, (int) (room / scale)), 0, 0, colour, false);
                 g.pose().popPose();
             }
             List<Component> perkTip = new ArrayList<>(List.of(line, Component.translatable(perk.translationKey() + ".desc")
