@@ -45,15 +45,55 @@ public final class CreatorPackets {
                            List<Integer> traits, int[] base, float[] stats,
                            String clanId, Map<com.noirm.traits.Perk, Float> perks, List<String> clanJutsu,
                            List<com.noirm.traits.ProfileSync.TalentView> talents, int hair, int eyes,
-                           int talentSet, int talentSets) {
+                           int talentSet, int talentSets,
+                           com.noirm.clan.Bloodline blood, String secondName, boolean secondCanon) {
         static RollView of(GeneticRoll roll, Clan clan) {
-            return of(roll, clan, 0, 1);
+            return of(roll, clan, null, 0, 1);
+        }
+
+        /** A mixed character (docs/WAVE_UNIQUE.md Part A): two clans. */
+        public boolean mixed() {
+            return blood != null && !blood.second().isEmpty();
+        }
+
+        /** The skin colour the blood rolled (-1 none). */
+        public int skin() {
+            return blood == null ? -1 : blood.skin();
+        }
+
+        /** Tells rolls apart for the screen's colour defaults (a new pair or new colours). */
+        public String colourKey() {
+            return clanId + "|" + (blood == null ? "" : blood.second() + "|" + blood.hair() + "|" + blood.eyes() + "|" + blood.skin());
         }
 
         /** {@code talentSet} of {@code talentSets}: which of the talent sets seen for this roll it holds. */
-        static RollView of(GeneticRoll roll, Clan clan, int talentSet, int talentSets) {
+        static RollView of(GeneticRoll roll, Clan clan, Clan second, int talentSet, int talentSets) {
             List<Map.Entry<Integer, Float>> natures = new ArrayList<>();
             List<Integer> traits = new ArrayList<>();
+            if (roll.hasBlood()) { // a rolled bloodline: its natures, traits, perks and colours
+                com.noirm.clan.Bloodline blood = roll.blood();
+                blood.natures().entrySet().stream()
+                        .sorted(Map.Entry.<Nature, Float>comparingByValue().reversed())
+                        .forEach(e -> natures.add(Map.entry(e.getKey().ordinal(), e.getValue())));
+                blood.traits().forEach(t -> traits.add(t.ordinal()));
+                List<String> jutsu = new ArrayList<>();
+                if (clan != null) {
+                    clan.clanJutsu().forEach(id -> jutsu.add(id.toString()));
+                }
+                if (second != null && second.kekkeiGenkai().isEmpty()) {
+                    second.clanJutsu().stream().map(Object::toString).filter(id -> !jutsu.contains(id)).forEach(jutsu::add);
+                }
+                int defHair = clan == null ? -1 : clan.look().map(Clan.Look::defaultHair).orElse(-1);
+                int defEyes = clan == null ? -1 : clan.look().map(Clan.Look::defaultEyes).orElse(-1);
+                return new RollView(clan == null ? roll.clanId() : clan.name(), clan != null && clan.canon(),
+                        clan == null ? "" : clan.kekkeiGenkai().orElse(""), natures, traits, roll.stats(),
+                        CharacterCreator.finalStats(roll, clan), roll.clanId(),
+                        com.noirm.traits.ProfileSync.perks(blood.perks()), jutsu,
+                        com.noirm.traits.ProfileSync.views(roll.talents()),
+                        blood.hair() >= 0 ? blood.hair() : defHair, blood.eyes() >= 0 ? blood.eyes() : defEyes,
+                        talentSet, Math.max(1, talentSets), blood,
+                        second == null ? blood.second() : second.name(), second != null && second.canon());
+            }
             if (clan != null) {
                 clan.natures().entrySet().stream()
                         .sorted(Map.Entry.<Nature, Float>comparingByValue().reversed())
@@ -68,7 +108,7 @@ public final class CreatorPackets {
                     com.noirm.traits.ProfileSync.views(roll.talents()),
                     clan == null ? -1 : clan.look().map(Clan.Look::defaultHair).orElse(-1),
                     clan == null ? -1 : clan.look().map(Clan.Look::defaultEyes).orElse(-1),
-                    talentSet, Math.max(1, talentSets));
+                    talentSet, Math.max(1, talentSets), com.noirm.clan.Bloodline.NONE, "", false);
         }
 
         /** The player's current clan and stats (appearance-only mode). */
@@ -78,7 +118,7 @@ public final class CreatorPackets {
             identity.natures().forEach((n, a) -> natures.add(Map.entry(n.ordinal(), a)));
             List<Integer> traits = new ArrayList<>();
             identity.traits().forEach(t -> traits.add(t.ordinal()));
-            String kekkei = identity.hasSharingan() ? "sharingan" : identity.hasByakugan() ? "byakugan" : "";
+            String kekkei = identity.kekkeiGenkai();
             float[] stats = {data.getReserves(), data.getTaijutsu(), data.getSpeed(), data.getControl(), data.getWillpower()};
             int[] base = new int[5];
             for (int i = 0; i < 5; i++) {
@@ -86,7 +126,8 @@ public final class CreatorPackets {
             }
             return new RollView(identity.clanName(), identity.isCanon(), kekkei, natures, traits, base, stats, identity.clanId(),
                     com.noirm.traits.ProfileSync.perks(identity.perks()), identity.clanJutsu().stream().map(Object::toString).toList(),
-                    com.noirm.traits.ProfileSync.views(data.talents().talents()), -1, -1, 0, 1);
+                    com.noirm.traits.ProfileSync.views(data.talents().talents()), -1, -1, 0, 1,
+                    identity.lineage(), identity.secondClanName(), identity.isSecondCanon());
         }
 
         void encode(FriendlyByteBuf buf) {
@@ -112,6 +153,9 @@ public final class CreatorPackets {
             buf.writeInt(eyes);
             buf.writeVarInt(talentSet);
             buf.writeVarInt(talentSets);
+            (blood == null ? com.noirm.clan.Bloodline.NONE : blood).encode(buf);
+            buf.writeUtf(secondName, 64);
+            buf.writeBoolean(secondCanon);
         }
 
         static RollView decode(FriendlyByteBuf buf) {
@@ -136,7 +180,8 @@ public final class CreatorPackets {
             }
             return new RollView(name, canon, kekkei, natures, traits, base, stats, buf.readUtf(64),
                     com.noirm.traits.ProfileSync.readPerks(buf), buf.readList(b -> b.readUtf(256)),
-                    com.noirm.traits.ProfileSync.readTalents(buf), buf.readInt(), buf.readInt(), buf.readVarInt(), buf.readVarInt());
+                    com.noirm.traits.ProfileSync.readTalents(buf), buf.readInt(), buf.readInt(), buf.readVarInt(), buf.readVarInt(),
+                    com.noirm.clan.Bloodline.decode(buf), buf.readUtf(64), buf.readBoolean());
         }
 
         public List<Nature> natureList() {
@@ -173,7 +218,7 @@ public final class CreatorPackets {
                 for (int i = 0; i < seen.size(); i++) {
                     GeneticRoll roll = seen.get(i);
                     rolls.add(RollView.of(roll, CharacterCreator.clanOf(player.server, roll).orElse(null),
-                            creator.talentChoice(i), creator.talentSetCount(i)));
+                            CharacterCreator.secondOf(player.server, roll).orElse(null), creator.talentChoice(i), creator.talentSetCount(i)));
                 }
             } else if (creator.mode() != CreatorData.Mode.NONE) {
                 rolls.add(RollView.current(data));

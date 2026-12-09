@@ -1,6 +1,6 @@
 # Project status
 
-_Last updated: 2026-12-09 · branch `claude/wave-fixes-0351` (v0.17.1 = 0.35.1) · protocol 48 · a short dashboard: history lives in
+_Last updated: 2026-12-09 · branch `claude/wave-bloodlines` (v0.18 part A = 0.36.0) · protocol 49 · a short dashboard: history lives in
 
 [`status/history.md`](status/history.md) and [`CHANGELOG.md`](CHANGELOG.md)._
 
@@ -20,6 +20,11 @@ Inuzuka hound) on top of NOIRM APX 0.1 (= v0.18.0, the baseline). Details: [`CHA
 - **NOIRM v0.17.1 (= v0.35.1), fixes** (2026-12-09, branch `claude/wave-fixes-0351`, draft PR): an execution while
   downed no longer maxes VIT/DUR (and inflated saves are repaired once on load); Hōzuki hydrification works anywhere
   with a body-water meter (HUD bar; refilled by water bottles, swimming, rain, time). Protocol 48.
+- **NOIRM v0.18 part A (= v0.36.0), Bloodlines** (2026-12-09, branch `claude/wave-bloodlines`, draft PR): one or two
+  clans, per-perk genetics with the parent shown in the creator, the dormant kekkei genkai woken in a crisis, rare
+  pairs, half-blood specials, chakra colours, clan-biased natures and rare two-nature releases, NPCs with two clans,
+  the Lineage API. Brief: [`WAVE_UNIQUE.md`](WAVE_UNIQUE.md). Part B (living world) builds on it next; then the owner tests v0.18.
+
 - **NOIRM v0.17 (= v0.35.0), Orochimaru** (2026-12-09, branch `claude/wave-orochimaru`, draft PR): hidden labs with
   Kabuto and the Sound Four, the Dark Bargain (interview, the Mark's fever or the snake ring), 10 chapters, the Curse
   Mark (two levels, takeovers, sealing, surprise takeovers when he lives in it), Cell Studies, the subject, Edo Tensei

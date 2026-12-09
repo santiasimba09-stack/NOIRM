@@ -65,7 +65,7 @@ public final class ShinobiHudOverlay {
         }
         CHAKRA.update(fraction(data.chakra(), data.maxChakra()));
         y = HudKit.barRow(graphics, font, X, y, BAR_WIDTH, HudLabels.get("hud.noirm.ui.chakra"),
-                numbers(CHAKRA, data.chakra(), data.maxChakra(), combat), valueAlpha(CHAKRA, combat), CHAKRA, Theme.CHAKRA);
+                numbers(CHAKRA, data.chakra(), data.maxChakra(), combat), valueAlpha(CHAKRA, combat), CHAKRA, chakraColour());
         boolean flash = ClientCombat.staminaFlashing() && (minecraft.player.tickCount / 2) % 2 == 0;
         STAMINA.update(fraction(data.stamina(), data.maxStamina()));
         y = HudKit.barRow(graphics, font, X, y, BAR_WIDTH, HudLabels.get("hud.noirm.ui.stamina"),
@@ -220,5 +220,12 @@ public final class ShinobiHudOverlay {
         public static void loggingOut(ClientPlayerNetworkEvent.LoggingOut event) {
             ClientShinobiData.reset();
         }
+    }
+
+    /** The bar in the player's own chakra colour (docs/WAVE_UNIQUE.md A.8), the theme's blue before it syncs. */
+    private static int chakraColour() {
+        com.noirm.network.PowerPackets.SyncPowers powers = ClientPowers.get();
+        int c = powers == null || powers.profile() == null ? 0 : powers.profile().chakraColor();
+        return c == 0 ? Theme.CHAKRA : 0xFF000000 | c;
     }
 }

@@ -13,8 +13,9 @@ import java.util.Map;
  * each creator roll): the clan's perks, its clan jutsu, the talents with their modifiers (the
  * client can't read data files), and the sensing radius for the radar.
  */
-public record ProfileSync(String clanId, Map<Perk, Float> clanPerks, List<String> clanJutsu, List<TalentView> talents, float sensor) {
-    public static final ProfileSync EMPTY = new ProfileSync("", Map.of(), List.of(), List.of(), 0f);
+public record ProfileSync(String clanId, Map<Perk, Float> clanPerks, List<String> clanJutsu, List<TalentView> talents, float sensor,
+                          String secondClan, int chakraColor) {
+    public static final ProfileSync EMPTY = new ProfileSync("", Map.of(), List.of(), List.of(), 0f, "", 0);
 
     /** A talent as the client shows it. */
     public record TalentView(String id, Talent.Kind kind, Map<Perk, Float> modifiers) {
@@ -37,7 +38,8 @@ public record ProfileSync(String clanId, Map<Perk, Float> clanPerks, List<String
     public static ProfileSync of(ShinobiData data) {
         List<TalentView> talents = data.talents().talents().stream().map(TalentView::of).toList();
         return new ProfileSync(data.identity().clanId(), perks(data.identity().perks()),
-                data.identity().clanJutsu().stream().map(Object::toString).toList(), talents, Perks.get(data, Perk.SENSOR));
+                data.identity().clanJutsu().stream().map(Object::toString).toList(), talents, Perks.get(data, Perk.SENSOR),
+                data.identity().secondClanName(), data.identity().chakraColor()); // the second clan and chakra colour (docs/WAVE_UNIQUE.md)
     }
 
     /** JSON-style perk keys → perks (unknown keys dropped). */
@@ -97,9 +99,12 @@ public record ProfileSync(String clanId, Map<Perk, Float> clanPerks, List<String
         buf.writeCollection(clanJutsu, (b, s) -> b.writeUtf(s, 256));
         writeTalents(buf, talents);
         buf.writeFloat(sensor);
+        buf.writeUtf(secondClan, 64);
+        buf.writeInt(chakraColor);
     }
 
     public static ProfileSync decode(FriendlyByteBuf buf) {
-        return new ProfileSync(buf.readUtf(64), readPerks(buf), buf.readList(b -> b.readUtf(256)), readTalents(buf), buf.readFloat());
+        return new ProfileSync(buf.readUtf(64), readPerks(buf), buf.readList(b -> b.readUtf(256)), readTalents(buf), buf.readFloat(),
+                buf.readUtf(64), buf.readInt());
     }
 }

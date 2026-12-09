@@ -45,6 +45,9 @@ public final class AllyMind {
         float before = ally.respect();
         Player leader = ally.level().getPlayerByUUID(ally.leaderId());
         float charisma = leader != null && amount > 0 ? com.noirm.traits.Perks.mult(leader, com.noirm.traits.Perk.CREW_RESPECT) : 1f;
+        if (leader != null && amount > 0) {
+            charisma *= com.noirm.clan.Lineage.distrust(leader, ally); // a rare pair's clans distrust you (docs/WAVE_UNIQUE.md A.4)
+        }
         ally.setRespect(before + amount * ally.trait().respectGain * charisma);
         if (leader != null && reasonKey != null && Math.abs(amount) >= 3) {
             leader.displayClientMessage(Component.translatable(reasonKey, ally.getDisplayName()), true);
