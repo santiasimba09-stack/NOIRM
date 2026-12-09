@@ -62,8 +62,16 @@ The questions are on a page the owner answers at their own pace:
 
   Unanswered questions have no doc. Treat an idea marked `skip` as cut, whatever its answers say.
 
-## Phase 3: build waves
-Build waves start from the answers.
+## Phase 3: build waves (planned 2026-12-09 from the answers)
+The answers are copied in `docs/research/genetics/answers.md`. Seven ideas are "build first"; the owner's general
+note asks for everything to meet in **character creation**, so every run starts different. Order:
+
+| Wave | Version / protocol | What |
+|---|---|---|
+| **G1: Born different** | 0.38.0 / 51 | A **Birth** roll in the creator beside clan, purity, talents and origin: what your body is. Births are data (`data/noirm/living/births/*.json`), weighted, rerolled with each clan roll. First births use systems that exist: village-born (common), Orochimaru's test subject (DNA implants already in), Hashirama-cell survivor (Yamato), the rejects-nothing body (Shin), the perfect clone (an Artificial Human: clone quality, the Sage Transformation with the horn or the cyan aura by chance and quality). About 10 new genetic talents (rejection, expression, load, cell survival, dormant blood). The Aburame fix and `/noirm aburame off|on` ride along. |
+| G2: Amado and the engineered body | 0.39.0 | Amado as a full master in a hidden lab (trust, ryo/samples/secrets, a removable kill switch), the engineered body (blade, spikes, hammer; the free dial; overheat shutdown; lines on use), prosthetics (living arm loss, many modules, breakable, repairable), the Kote (tool bench, cartridge tiers from mediocre to very rare and strong, disqualified if seen in an exam). Adds the births "engineered body" and "Amado's lab child". |
+| G3: Grown bodies | 0.40.0 | Artificial Humans grown at the gene lab from samples (crew mates with free will, memory reset, the vats room in Orochimaru's hideouts), White Zetsu (spores, mimics of crew/NPCs/the player, cocoons, an army from Hashirama cells, the Guruguru half-body armour), the Chimera Technique (forbidden, whole person, no limit, solar eclipse event). |
+| Later | — | The 16 "later" ideas, Kāma first (and its 0.3 % birth). |
 
 ## Rules for every phase
 - **Canon first, with evidence tiers.** The tiers are manga > official databook > anime > novel or film > game, as
