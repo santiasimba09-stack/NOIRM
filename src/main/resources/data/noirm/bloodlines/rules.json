@@ -1,0 +1,226 @@
+{
+  "pure_chance": 0.3,
+  "dominant_share": 0.6,
+  "nature_counts": [
+    0.89,
+    0.1,
+    0.01
+  ],
+  "look_blend_chance": 0.25,
+  "rare_pairs": [
+    {
+      "clans": [
+        "uchiha",
+        "hyuga"
+      ],
+      "keep": 0.04
+    },
+    {
+      "clans": [
+        "uzumaki",
+        "senju"
+      ],
+      "keep": 0.08
+    },
+    {
+      "clans": [
+        "uchiha",
+        "uzumaki"
+      ],
+      "keep": 0.08
+    }
+  ],
+  "rare_pair_heat": 20,
+  "rare_pair_respect": 0.5,
+  "dormant": {
+    "chance": 0.25,
+    "per_crisis": 0.25
+  },
+  "release": {
+    "chance": 0.06,
+    "per_crisis": 0.04,
+    "triple_factor": 0.35
+  },
+  "kekkei_perks": {
+    "sharingan": [
+      "sharingan_xp"
+    ],
+    "hydrification": [
+      "water_dodge"
+    ],
+    "smoke_body": [
+      "phase_dodge"
+    ],
+    "ketsuryugan": [
+      "genjutsu_power"
+    ],
+    "shikotsumyaku": [
+      "posture"
+    ],
+    "byakugan": [
+      "gentle_fist",
+      "sensor"
+    ],
+    "ice_release": [],
+    "magnet_release": []
+  },
+  "specials": [
+    {
+      "id": "blood_of_the_first",
+      "clans": [
+        "senju",
+        "uzumaki"
+      ],
+      "perks": {
+        "health_regen": 0.5,
+        "max_health": 8,
+        "medical_power": 0.3,
+        "strain": -0.2
+      },
+      "relation": "kin"
+    },
+    {
+      "id": "tide_seal",
+      "clans": [
+        "hozuki",
+        "uzumaki"
+      ],
+      "perks": {
+        "sealing_power": 0.4,
+        "water_dodge": 0.15,
+        "chakra_regen": 0.3
+      }
+    },
+    {
+      "id": "brothers_truce",
+      "clans": [
+        "uchiha",
+        "senju"
+      ],
+      "perks": {
+        "combo_affinity": 0.3,
+        "resolve": 0.3,
+        "strain": -0.25
+      }
+    },
+    {
+      "id": "sunflower_eyes",
+      "clans": [
+        "hyuga",
+        "uzumaki"
+      ],
+      "perks": {
+        "perception": 0.25,
+        "sensor": 8,
+        "chakra_regen": 0.3
+      }
+    },
+    {
+      "id": "ino_shika_cho",
+      "relation": "partnership",
+      "perks": {
+        "start_control": 2,
+        "crew_respect": 0.25,
+        "max_stamina": 15
+      }
+    },
+    {
+      "id": "swordsmen_blood",
+      "clans": [
+        "hozuki",
+        "hoshigaki"
+      ],
+      "perks": {
+        "melee_damage": 0.15,
+        "water_dodge": 0.1,
+        "max_stamina": 30
+      }
+    }
+  ],
+  "chakra": {
+    "classic_share": 0.4,
+    "classic_hue": [
+      190,
+      220
+    ],
+    "saturation": [
+      0.55,
+      0.9
+    ],
+    "brightness": [
+      0.85,
+      1.0
+    ]
+  },
+  "nature_bias": {
+    "baseline": 10,
+    "clans": {
+      "uchiha": {
+        "fire": 80,
+        "lightning": 12
+      },
+      "hyuga": {
+        "water": 30,
+        "fire": 15,
+        "lightning": 15,
+        "earth": 15,
+        "wind": 15
+      },
+      "senju": {
+        "earth": 42,
+        "water": 42
+      },
+      "uzumaki": {
+        "wind": 40,
+        "water": 25,
+        "fire": 10
+      },
+      "hozuki": {
+        "water": 92
+      },
+      "hoshigaki": {
+        "water": 92
+      },
+      "yuki": {
+        "water": 45,
+        "wind": 45
+      },
+      "kazekage": {
+        "wind": 40,
+        "earth": 42
+      },
+      "sarutobi": {
+        "fire": 45,
+        "wind": 30,
+        "earth": 15
+      },
+      "hatake": {
+        "lightning": 70,
+        "earth": 12,
+        "water": 8
+      },
+      "yotsuki": {
+        "lightning": 85
+      },
+      "nara": {
+        "earth": 40,
+        "fire": 30
+      },
+      "akimichi": {
+        "earth": 45,
+        "fire": 20
+      },
+      "shimura": {
+        "wind": 72
+      },
+      "fuma": {
+        "wind": 40,
+        "fire": 40
+      },
+      "iburi": {
+        "fire": 72
+      },
+      "might": {}
+    }
+  }
+}

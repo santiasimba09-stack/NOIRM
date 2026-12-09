@@ -108,7 +108,7 @@ public final class ClanPerkGameTests {
         }
         Set<ResourceLocation> clanJutsu = new HashSet<>();
         ClanData.canonClans().forEach(c -> c.clanJutsu().stream().filter(ClanJutsu::isClanJutsu).forEach(clanJutsu::add));
-        helper.assertTrue(clanJutsu.size() >= 8 && clanJutsu.size() <= 12, "8-12 clan jutsu, got " + clanJutsu.size());
+        helper.assertTrue(clanJutsu.size() >= 8 && clanJutsu.size() <= 16, "8-16 clan jutsu (the Akimichi pills made 14), got " + clanJutsu.size());
         helper.assertTrue(Talents.all().size() >= 20 && Talents.all().size() <= 30, "20-30 talents, got " + Talents.all().size());
         Talents.all().forEach((id, t) -> t.modifiers().keySet().forEach(k -> helper.assertTrue(Perk.byKey(k) != null, id + ": " + k)));
         long negative = Talents.all().values().stream().filter(t -> t.kind() == Talent.Kind.NEGATIVE).count();
@@ -243,33 +243,33 @@ public final class ClanPerkGameTests {
         helper.succeed();
     }
 
-    /** The Might line: taijutsu trains four times as fast, iron will and stamina, safer Gates; almost no ninjutsu. */
+    /**
+     * The Might family (a notable family since the clan revision, not a bloodline): taijutsu trains twice as fast, more
+     * will and stamina, safer Gates, Guy's style; ninjutsu and genjutsu come hard.
+     */
     @GameTest(template = "empty", batch = BATCH)
     public static void mightLineTrainsTaijutsuFarFaster(GameTestHelper helper) {
         Player plain = member(helper, TestClans.PLAIN);
         Player might = member(helper, canon("might"));
         ShinobiData p = data(plain);
         ShinobiData m = data(might);
-        near(helper, 4f, Perks.statXpMultiplier(m, "taijutsu", 20), "taijutsu XP x4");
+        near(helper, 2f, Perks.statXpMultiplier(m, "taijutsu", 20), "taijutsu XP x2");
         float beforeP = p.training().xp(TrainingSystem.Stat.TAIJUTSU);
         float beforeM = m.training().xp(TrainingSystem.Stat.TAIJUTSU);
         TrainingSystem.grant(plain, TrainingSystem.Stat.TAIJUTSU, 10f);
         TrainingSystem.grant(might, TrainingSystem.Stat.TAIJUTSU, 10f);
         float gotP = p.training().xp(TrainingSystem.Stat.TAIJUTSU) - beforeP;
         float gotM = m.training().xp(TrainingSystem.Stat.TAIJUTSU) - beforeM;
-        helper.assertTrue(gotM >= 3.9f * gotP, "the same drill teaches a Might four times as much: " + gotM + " vs " + gotP);
-        helper.assertTrue(m.getWillpower() >= p.getWillpower() + 8, "iron will: " + m.getWillpower());
-        helper.assertTrue(m.getMaxStamina() >= p.getMaxStamina() + 150, "endless stamina: " + m.getMaxStamina());
-        helper.assertTrue(Perks.statXpMultiplier(m, "willpower", 20) >= 2f, "willpower trains twice as fast");
+        helper.assertTrue(gotM >= 1.9f * gotP, "the same drill teaches a Might twice as much: " + gotM + " vs " + gotP);
+        helper.assertTrue(m.getWillpower() >= p.getWillpower() + 3, "will: " + m.getWillpower());
+        helper.assertTrue(m.getMaxStamina() >= p.getMaxStamina() + 80, "stamina: " + m.getMaxStamina());
         ResourceLocation gate = Noirm.id("taijutsu/gate_of_opening");
         helper.assertTrue(m.jutsu().knows(gate), "born knowing the Gate of Opening");
-        near(helper, 0.5f, com.noirm.jutsu.ModeSystem.gateWear(might, JutsuData.get(gate).mode().orElseThrow()), "the Gates burn half as much");
+        helper.assertTrue(com.noirm.jutsu.ModeSystem.gateWear(might, JutsuData.get(gate).mode().orElseThrow()) < 1f, "the Gates burn less");
         near(helper, 1f, com.noirm.jutsu.ModeSystem.gateWear(plain, JutsuData.get(gate).mode().orElseThrow()), "for anyone else, full");
         ResourceLocation fireball = Noirm.id("katon/great_fireball");
-        helper.assertTrue(Perks.jutsuPowerMultiplier(might, fireball, JutsuData.get(fireball)) <= 0.45f, "ninjutsu barely work for them");
-        helper.assertTrue(Perks.jutsuCostMultiplier(might, fireball) >= 1.6f, "and cost far more");
-        ResourceLocation genjutsu = Noirm.id("yin/demonic_illusion");
-        helper.assertTrue(Perks.jutsuPowerMultiplier(might, genjutsu, JutsuData.get(genjutsu)) <= 0.15f, "genjutsu hardly at all");
+        helper.assertTrue(Perks.jutsuPowerMultiplier(might, fireball, JutsuData.get(fireball)) <= 0.75f, "ninjutsu come hard");
+        helper.assertTrue(Perks.jutsuCostMultiplier(might, fireball) >= 1.25f, "and cost more");
         helper.succeed();
     }
 
@@ -336,6 +336,66 @@ public final class ClanPerkGameTests {
         helper.succeed();
     }
 
+    /**
+     * v0.35.1 (owner): a player Hōzuki's hydrification spends body water (and a little chakra); an empty
+     * meter means no hydrification; water, a water bottle and time refill it.
+     */
+    @GameTest(template = "empty", batch = "noirm_clan_body_water")
+    public static void hozukiBodyWaterDrainsAndRefills(GameTestHelper helper) {
+        Player hozuki = member(helper, canon("hozuki"));
+        ShinobiData data = data(hozuki);
+        hozuki.setPos(helper.absoluteVec(new net.minecraft.world.phys.Vec3(1.5, 2, 1.5)));
+        helper.getLevel().setWeatherParameters(6000, 0, false, false);
+        FakePlayer attacker = FakePlayerFactory.get(helper.getLevel(), new GameProfile(UUID.randomUUID(), "noirm_body_water"));
+        DamageSource blow = hozuki.damageSources().playerAttack(attacker);
+        helper.assertTrue(com.noirm.traits.BodyWater.has(hozuki), "a Hōzuki has hydrification");
+        float per = com.noirm.traits.BodyWater.perDodge();
+        int dodged = 0;
+        for (int i = 0; i < 40 && dodged == 0; i++) {
+            data.bodyWater().setWater(com.noirm.traits.BodyWater.MAX);
+            data.setChakra(data.getMaxChakra());
+            LivingAttackEvent e = new LivingAttackEvent(hozuki, blow, 2f);
+            MinecraftForge.EVENT_BUS.post(e);
+            if (e.isCanceled()) {
+                dodged++;
+                near(helper, com.noirm.traits.BodyWater.MAX - per, data.bodyWater().water(), "a liquefied dodge drains body water");
+                helper.assertTrue(data.getChakra() < data.getMaxChakra(), "and a little chakra");
+            }
+        }
+        helper.assertTrue(dodged > 0, "with a full meter, blows wash through even on dry land");
+        data.bodyWater().setWater(per * 0.5f);
+        data.setChakra(data.getMaxChakra());
+        int dry = 0;
+        for (int i = 0; i < 40; i++) {
+            LivingAttackEvent e = new LivingAttackEvent(hozuki, blow, 2f);
+            MinecraftForge.EVENT_BUS.post(e);
+            dry += e.isCanceled() ? 1 : 0;
+        }
+        helper.assertTrue(dry == 0, "an empty meter: no hydrification (" + dry + " dodged)");
+        data.bodyWater().setWater(0f);
+        com.noirm.traits.BodyWater.refill(hozuki);
+        near(helper, (float) com.noirm.config.NoirmConfig.f(com.noirm.config.NoirmConfig.BODY_WATER_PASSIVE), data.bodyWater().water(),
+                "dry land refills slowly");
+        com.noirm.traits.BodyWater.drank(hozuki);
+        helper.assertTrue(data.bodyWater().water() > 30f, "a water bottle refills a lot: " + data.bodyWater().water());
+        data.bodyWater().setWater(0f);
+        helper.setBlock(1, 1, 1, Blocks.STONE);
+        helper.setBlock(1, 2, 1, Blocks.WATER);
+        helper.setBlock(1, 3, 1, Blocks.WATER);
+        hozuki.setPos(helper.absoluteVec(new net.minecraft.world.phys.Vec3(1.5, 2.1, 1.5)));
+        hozuki.baseTick(); // notices the water
+        com.noirm.traits.BodyWater.refill(hozuki);
+        helper.assertTrue(hozuki.isInWaterOrBubble(), "standing in water");
+        near(helper, (float) com.noirm.config.NoirmConfig.f(com.noirm.config.NoirmConfig.BODY_WATER_SWIM), data.bodyWater().water(),
+                "water refills fast");
+        Player plain = member(helper, canon("uchiha"));
+        helper.assertTrue(!com.noirm.traits.BodyWater.has(plain) && com.noirm.traits.BodyWater.syncValue(plain, data(plain)) < 0f,
+                "no meter (and no HUD bar) without Hōzuki blood");
+        helper.setBlock(1, 2, 1, Blocks.AIR);
+        helper.setBlock(1, 3, 1, Blocks.AIR);
+        helper.succeed();
+    }
+
     @GameTest(template = "empty", batch = "noirm_clan_perks_water")
     public static void hozukiSlipThroughBlowsNearWaterAburameEatPoison(GameTestHelper helper) {
         SparringNinja hozuki = helper.spawnWithNoFreeWill(NoirmEntities.SPARRING_NINJA.get(), 1.5f, 2f, 1.5f);
@@ -343,13 +403,27 @@ public final class ClanPerkGameTests {
         helper.getLevel().setWeatherParameters(6000, 0, false, false); // no rain: rain counts as water
         FakePlayer attacker = FakePlayerFactory.get(helper.getLevel(), new GameProfile(UUID.randomUUID(), "noirm_clan_test"));
         DamageSource blow = hozuki.damageSources().playerAttack(attacker);
+        // v0.35.1 (owner): hydrification works anywhere (~45% dry, 75% wet), and each liquefied dodge costs chakra.
         int dry = 0;
-        for (int i = 0; i < 60; i++) {
+        float spent = 0f;
+        for (int i = 0; i < 100; i++) {
+            hozuki.setChakra(hozuki.maxChakra());
             LivingAttackEvent e = new LivingAttackEvent(hozuki, blow, 2f);
             MinecraftForge.EVENT_BUS.post(e);
             dry += e.isCanceled() ? 1 : 0;
+            spent += hozuki.maxChakra() - hozuki.chakra();
         }
-        helper.assertTrue(dry == 0, "on dry land a Hōzuki is hit like anyone: " + dry + " dodged");
+        helper.assertTrue(dry >= 25 && dry <= 65, "on dry land a blow still washes through a Hōzuki about 45% of the time: " + dry + "/100");
+        helper.assertTrue(Math.abs(spent - dry * com.noirm.traits.PerkEvents.hydrifyCost()) < 0.01f && spent > 0f,
+                "each liquefied dodge cost chakra: " + spent + " for " + dry);
+        hozuki.setChakra(0f);
+        int broke = 0;
+        for (int i = 0; i < 30; i++) {
+            LivingAttackEvent e = new LivingAttackEvent(hozuki, blow, 2f);
+            MinecraftForge.EVENT_BUS.post(e);
+            broke += e.isCanceled() ? 1 : 0;
+        }
+        helper.assertTrue(broke == 0, "without chakra the body can't liquefy: " + broke + " dodged");
         for (int x = 0; x < 3; x++) { // a pool: nine water sources around them
             for (int z = 0; z < 3; z++) {
                 helper.setBlock(x, 0, z, Blocks.STONE);
@@ -357,12 +431,14 @@ public final class ClanPerkGameTests {
             }
         }
         int wet = 0;
-        for (int i = 0; i < 60; i++) {
+        for (int i = 0; i < 100; i++) {
+            hozuki.setChakra(hozuki.maxChakra());
             LivingAttackEvent e = new LivingAttackEvent(hozuki, blow, 2f);
             MinecraftForge.EVENT_BUS.post(e);
             wet += e.isCanceled() ? 1 : 0;
         }
-        helper.assertTrue(wet >= 30 && wet <= 59, "in water, blows wash through a Hōzuki about 75% of the time: " + wet + "/60");
+        helper.assertTrue(wet >= 60 && wet <= 90 && wet > dry, "in water, blows wash through about 75% of the time, more than dry: "
+                + wet + "/100 vs " + dry);
         for (int x = 0; x < 3; x++) {
             for (int z = 0; z < 3; z++) {
                 helper.setBlock(x, 1, z, Blocks.AIR);

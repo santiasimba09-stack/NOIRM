@@ -106,14 +106,26 @@ public final class ModeSystem {
     }
 
     public static void end(LivingEntity entity) {
-        if (ACTIVE.remove(entity) == null) {
+        Active ended = ACTIVE.remove(entity);
+        if (ended == null) {
             return;
         }
+        crash(entity, ended.mode());
         AttributeInstance speed = entity.getAttribute(Attributes.MOVEMENT_SPEED);
         if (speed != null) {
             speed.removeModifier(SPEED_ID);
         }
         entity.level().playSound(null, entity.getX(), entity.getY(), entity.getZ(), SoundEvents.FIRE_EXTINGUISH, SoundSource.PLAYERS, 0.5f, 1.4f);
+    }
+
+    /** The body's bill when a mode ends (the Akimichi pills): effects for a while and a share of health at once. */
+    public static void crash(LivingEntity entity, JutsuDefinition.Mode mode) {
+        if (!mode.crash().isBlank() && mode.crashTicks() > 0) {
+            JutsuEffects.applyEffects(entity, mode.crash(), mode.crashTicks());
+        }
+        if (mode.crashHealth() > 0f && entity.isAlive()) {
+            entity.setHealth(Math.max(2f, entity.getHealth() - entity.getMaxHealth() * mode.crashHealth()));
+        }
     }
 
     /** The mode {@code entity} has on, or null. */

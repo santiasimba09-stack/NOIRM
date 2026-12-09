@@ -7,6 +7,7 @@ reading). What is **built** lives in [`../CLANS.md`](../CLANS.md); the Aburame a
 own design docs ([`../ABURAME.md`](../ABURAME.md), [`../INUZUKA.md`](../INUZUKA.md)).
 
 - [`_overview.md`](_overview.md): source tags, NOIRM numbers, the owner's bold-reading brief, the summary table, the family tree, databook stats. Read it once per clan task.
+- [`bloodlines.md`](bloodlines.md): canon behind the two-clan bloodlines (v0.36.0): mixed blood, the half-blood specials, rare pairs, clan nature biases.
 - [`balance.md`](balance.md): clans we lack, the power ranking, how each tier balances, shared systems, corrections to older docs, things hard to confirm, the smaller clans' bold hooks.
 
 ## S tier: the great clans
@@ -46,3 +47,17 @@ own design docs ([`../ABURAME.md`](../ABURAME.md), [`../INUZUKA.md`](../INUZUKA.
 - [Kamizuru (神鶴) · Tier C+ · `[anime-only]`](kamizuru.md) (2 KB)
 - [Kurogane (黒鉄) · Tier C+ · `[anime-only]`](kurogane.md) (1 KB)
 - [Fūma (風魔) · Tier C](fuma.md) (2 KB)
+
+## Added by the clan revision (v0.35.2, from the research book)
+
+- [Tsuchigumo (土蜘蛛) · Tier C · `[anime-only]`](tsuchigumo.md)
+- [Kedōin (毛道院) · Tier C · `[anime-only]`](kedoin.md)
+- [Funato (船人) · Tier C · `[Boruto anime-only]`](funato.md)
+- [Izuno · Tier C · `[Boruto anime-only]`](izuno.md)
+- [Wasabi (山葵) · Tier C · `[anime-only]`](wasabi.md)
+- [Wagarashi (和芥子) · Tier C · `[anime-only]`](wagarashi.md)
+- [Hagoromo (羽衣) · Tier C · manga, thin](hagoromo.md)
+
+The owner's research book: [`clans_research.md`](clans_research.md) (216 KB; power types §57, the evidence audit
+§76–81, relationships §102–110). Family-level names (Hatake, Sarutobi, Shimura, Hoshigaki, Kazekage, Yotsuki, Might,
+Kurogane) are notable families now: [`../CLANS.md`](../CLANS.md) "Clan revision".

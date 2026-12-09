@@ -1,6 +1,9 @@
 {
   "id": "nara",
   "name": "Nara",
+  "power_type": "hiden",
+  "home": "leaf",
+  "source": "manga",
   "weight": 2,
   "natures": {
     "yin": 1.5,
@@ -30,8 +33,8 @@
     "eyes": "#2a2a2e"
   },
   "talent_bias": {
-    "strategist": 5,
-    "easygoing": 4,
+    "strategist": 1.5,
+    "easygoing": 1.5,
     "fine_control": 2,
     "quick_learner": 2,
     "taijutsu_genius": 0.4

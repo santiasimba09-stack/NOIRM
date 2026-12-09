@@ -133,15 +133,41 @@ public final class PerkEvents {
             if (data.creator().mode() != CreatorData.Mode.NONE) {
                 return; // still making the character: the creator rolls talents
             }
-            if (!migrate(player, data) && data.identity().isCanon()) {
-                // A canon clan's file was tuned since: take the new perks (no stats are re-added).
-                clanOf(player, data).filter(c -> !c.perks().equals(data.identity().perks())
-                        || !c.clanJutsu().equals(data.identity().clanJutsu())).ifPresent(c -> {
-                    data.identity().refreshPerks(c);
-                    data.markPowersDirty();
-                });
+            if (data.identity().isAssigned() && data.identity().chakraColor() == 0) {
+                // characters made before bloodlines get a chakra colour of their own (they stay pure: docs/WAVE_UNIQUE.md)
+                data.identity().setChakraColor(com.noirm.clan.Bloodlines.rollChakraColor(player.getRandom()));
+                data.markDirty();
+                data.markPowersDirty();
             }
+            if (!migrate(player, data) && data.identity().isPure()) {
+                refreshCanon(player, data);
+            }
+            com.noirm.clan.ClanHouses.canonClan(data).ifPresent(c -> com.noirm.clan.ClanHouses.ensure(player, data, c));
         });
+    }
+
+    /**
+     * A canon clan's file was tuned since (the clan revision lightened the family-level names): take the new perks
+     * (no stats are re-added) and learn any clan jutsu the file added (the Akimichi pills). The clan itself never
+     * changes, so old saves keep their clan. Returns whether anything changed. Public for tests.
+     */
+    public static boolean refreshCanon(Player player, ShinobiData data) {
+        if (!data.identity().isCanon() || !data.identity().isPure()) { // a mixed blood keeps its picked perks (Bloodlines)
+            return false;
+        }
+        Clan clan = clanOf(player, data).filter(c -> !c.perks().equals(data.identity().perks())
+                || !c.clanJutsu().equals(data.identity().clanJutsu())).orElse(null);
+        if (clan == null) {
+            return false;
+        }
+        data.identity().refreshPerks(clan);
+        for (net.minecraft.resources.ResourceLocation id : clan.clanJutsu()) {
+            if (data.jutsu().learn(id, false)) {
+                data.jutsu().equipIfRoom(id);
+            }
+        }
+        data.markPowersDirty();
+        return true;
     }
 
     // ---------------------------------------------------------------- every tick
@@ -166,6 +192,11 @@ public final class PerkEvents {
         }
         if (player.tickCount % 20 == 0) {
             regen(player, t.getOrDefault(Perk.HEALTH_REGEN, 0f), player.getFoodData().getFoodLevel() >= REGEN_MIN_FOOD);
+            ClanCanonEvents.tick(player, data, t); // the Kaguya illness, the Iburi underground
+            if (player.tickCount > 0 && player.tickCount % 100 == 0 && !(player instanceof FakePlayer) && data.creator().mode() == CreatorData.Mode.NONE) {
+                // a new character's house and heirlooms (the Hyūga houses; family heirlooms)
+                com.noirm.clan.ClanHouses.canonClan(data).ifPresent(c -> com.noirm.clan.ClanHouses.ensure(player, data, c));
+            }
             if (t.getOrDefault(Perk.HOUND, 0f) > 0f && !data.talents().houndGiven() && !(player instanceof FakePlayer)
                     && !data.creator().held()) {
                 giveHound(player, data);
@@ -248,15 +279,29 @@ public final class PerkEvents {
         if (t.isEmpty()) {
             return;
         }
-        float chance = t.getOrDefault(Perk.PHASE_DODGE, 0f);
-        boolean water = false;
-        float wet = t.getOrDefault(Perk.WATER_DODGE, 0f);
-        if (wet > 0f && wet(victim)) {
-            chance += wet;
-            water = true;
+        float phase = t.getOrDefault(Perk.PHASE_DODGE, 0f);
+        if (phase > 0f && ClanCanonEvents.smokeBlocked(victim, event.getSource())) {
+            phase = 0f; // wind scatters a smoke body (the Iburi)
         }
-        chance = Math.min(Perks.MAX_DODGE, chance);
-        if (chance > 0f && victim.getRandom().nextFloat() < chance) {
+        float perk = t.getOrDefault(Perk.WATER_DODGE, 0f);
+        if (perk > 0f && ClanCanonEvents.liquidBlocked(victim, event.getSource())) {
+            perk = 0f; // lightning breaks hydrification (the Hōzuki)
+        }
+        Player hozuki = victim instanceof Player p ? p : null; // players spend body water (BodyWater); NPCs, chakra
+        float hydrify = hozuki != null ? BodyWater.chance(hozuki, perk) : hydrifyChance(victim, perk);
+        float chance = Math.min(Perks.MAX_DODGE, phase + hydrify);
+        if (chance <= 0f || victim.getRandom().nextFloat() >= chance) {
+            return;
+        }
+        // Which body let the blow through: water (hydrification, costs chakra) or smoke (free).
+        boolean water = hydrify > 0f && victim.getRandom().nextFloat() * (phase + hydrify) < hydrify;
+        if (water && !(hozuki != null ? BodyWater.pay(hozuki) : com.noirm.combat.ChakraReinforcement.pay(victim, hydrifyCost()))) {
+            if (phase <= 0f) {
+                return; // no chakra left to liquefy: the blow lands
+            }
+            water = false;
+        }
+        {
             event.setCanceled(true);
             if (victim.level() instanceof ServerLevel level) {
                 level.sendParticles(water ? ParticleTypes.SPLASH : ParticleTypes.LARGE_SMOKE, victim.getX(), victim.getY() + victim.getBbHeight() * 0.6,
@@ -368,6 +413,25 @@ public final class PerkEvents {
     }
 
     /** In water, in the rain, or with water close by (a river, the sea). */
+    /**
+     * Hōzuki hydrification for NPCs (v0.35.1, owner; players use {@link BodyWater}): the body liquefies anywhere, kept hydrated from the water
+     * bottle. Away from water a blow washes through at {@code clans.hydrifyDryShare} of the perk's value
+     * (0.75 × 0.6 ≈ 45%); wet (in water, rain or next to it) at the full value (75%). Each dodge costs
+     * {@link #hydrifyCost()} chakra. {@code perk} is already scaled for DNA implants by {@code Perks.totals}.
+     */
+    public static float hydrifyChance(LivingEntity entity, float perk) {
+        if (perk <= 0f) {
+            return 0f;
+        }
+        return wet(entity) ? perk : perk * (float) com.noirm.config.NoirmConfig.f(com.noirm.config.NoirmConfig.HYDRIFY_DRY_SHARE);
+    }
+
+    /** Chakra one liquefied dodge costs (scaled by the difficulty's chakra cost). */
+    public static float hydrifyCost() {
+        return (float) (com.noirm.config.NoirmConfig.f(com.noirm.config.NoirmConfig.HYDRIFY_CHAKRA_COST)
+                * com.noirm.config.NoirmConfig.f(com.noirm.config.NoirmConfig.CHAKRA_COST));
+    }
+
     public static boolean wet(LivingEntity entity) {
         return entity.isInWaterRainOrBubble() || com.noirm.jutsu.JutsuCaster.nearWater(entity);
     }

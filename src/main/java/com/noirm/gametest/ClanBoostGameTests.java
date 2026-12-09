@@ -136,7 +136,7 @@ public final class ClanBoostGameTests {
         ShinobiData hatake = data(member(helper, canon("hatake")));
         near(helper, plain.getMaxChakra(), hatake.getMaxChakra(), 0.01f, "Hatake: average reserves");
         near(helper, plain.chakraRegenMultiplier(), hatake.chakraRegenMultiplier(), 0.01f, "and average regen");
-        helper.assertTrue("Kazekage line".equals(canon("kazekage").name()), "no invented surname for the Kazekage line");
+        helper.assertTrue("Kazekage household".equals(canon("kazekage").name()), "no invented surname for the Kazekage household");
         helper.succeed();
     }
 

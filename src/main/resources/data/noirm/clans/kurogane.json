@@ -1,20 +1,21 @@
 {
   "id": "kurogane",
   "name": "Kurogane",
+  "power_type": "family",
+  "home": "iron",
+  "source": "boruto_anime",
   "weight": 1,
   "natures": {
     "earth": 1.0
   },
-  "taijutsu_bonus": 2,
+  "taijutsu_bonus": 1,
   "awakening": "will",
   "perks": {
-    "melee_damage": 0.4,
-    "posture": 60,
-    "start_durability": 5,
-    "xp_taijutsu": 0.4,
-    "genjutsu_resist": 0.2,
-    "jutsu_power": -0.4,
-    "jutsu_cost": 0.3
+    "melee_damage": 0.15,
+    "posture": 25,
+    "xp_taijutsu": 0.2,
+    "jutsu_power": -0.2,
+    "jutsu_cost": 0.15
   },
   "look": {
     "hair": [
@@ -24,9 +25,13 @@
     "eyes": "#2a2a2e"
   },
   "talent_bias": {
-    "taijutsu_genius": 3,
-    "iron_will": 3,
+    "taijutsu_genius": 2.0,
+    "iron_will": 1.5,
     "heavy_handed": 2,
     "stubborn_body": 2
-  }
+  },
+  "style": "blade_iai",
+  "start_items": [
+    "noirm:katana"
+  ]
 }

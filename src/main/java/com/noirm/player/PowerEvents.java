@@ -130,8 +130,11 @@ public final class PowerEvents {
         if (victim.level().isClientSide() || event.getAmount() <= 0) {
             return;
         }
+        if (victim instanceof Player downed && com.noirm.downed.Downed.isDowned(downed)) {
+            return; // the finishing blow builds nothing (v0.35.1)
+        }
         if (victim instanceof Player player && event.getSource().getEntity() != null) {
-            AwakeningSystem.onDamageTaken(player, event.getAmount());
+            AwakeningSystem.onDamageTaken(player, com.noirm.training.TrainingSystem.trainableDamage(player, event.getAmount()));
         }
         if (victim instanceof Player player) {
             com.noirm.training.TrainingSystem.onDamageTaken(player, event.getSource(), event.getAmount());

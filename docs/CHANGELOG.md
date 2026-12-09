@@ -2,6 +2,77 @@
 
 Newest first. One entry per working session or PR.
 
+## 2026-12-09 — NOIRM v0.18 clan revision (= v0.36.1) (branch `claude/wave-clan-revision`; protocol 49 unchanged, no packet changes)
+
+From the owner's clan research book ([`clans/clans_research.md`](clans/clans_research.md)). Brief and per-clan table:
+[`WAVE_CLAN_REVISION.md`](WAVE_CLAN_REVISION.md); format: [`CLANS.md`](CLANS.md) "Clan revision".
+
+- **Power types** in every clan file (`power_type`: bloodline, hiden, partnership, family), plus `home`, `source`,
+  `inheritance` (Yuki: maternal) — for the Bloodlines wave.
+- **Family-level names are notable families:** Hatake, Sarutobi, Shimura, Hoshigaki, the Kazekage household (no more
+  Magnet Release as a clan trait), Yotsuki, Might (taijutsu ×2, was ×4) and Kurogane get light perks, a signature
+  style, often an heirloom item, and weights of 6–15. Old saves keep their clan; the perks follow at the next login.
+- **Canon fixes, each with a mechanic:** lightning breaks Hōzuki hydrification (+50% and 5 s without the liquid
+  body); wind scatters the Iburi smoke body, and they heal underground; the Kaguya illness flares; Jūgo's kin
+  (unnamed clan) surge uncontrolled when badly hurt; the Kurama second self breaks loose; Hyūga **main or branch
+  house** rolled at birth (the Caged Bird seal shields the eyes); the **Akimichi three pills** with a body cost
+  (a new mode field `crash`); Chinoike grudge on the Uchiha; Kamizuru (Stone) rivals the Aburame; Fūma moved to the
+  Land of Rice Paddies; Uzumaki diaspora text.
+- **Ino–Shika–Chō:** +10% damage and −5% damage taken per partner clan on your side within 16 blocks.
+- **7 new clans:** Tsuchigumo, Kedōin, Funato, Izuno, Wasabi, Wagarashi, Hagoromo (anime and novel clans say so).
+- **`data/noirm/clan_relations.json`:** rivals, grudge, kin, partnership.
+- **Wired into Bloodlines:** a hiden second clan's arts aren't born (`Bloodlines.teachHiden`, `/noirm bloodline
+  teach`), a family second clan passes reputation only, a partnership's bond always comes; every rivals and grudge
+  relation is a rare pair (rules.json keeps the extras); the Ino–Shika–Chō special belongs to the partnership; either
+  blood counts for the formation. Hōzuki counted as bloodline (dormant hydrification).
+- Talent biases lightened (a clan isn't a personality). 7 new perk keys. `ClanRevisionGameTests` (10 tests).
+- Test fix: `aClanNinjasDeathMayDropASample` asserted no drops at all, but ryo, pills and scrolls drop by their own
+  rolls; it now asserts no DNA sample (cause added to skill `fix-flaky-test`).
+
+## 2026-12-09 — NOIRM v0.18 part A (= v0.36.0): Bloodlines, two clans and chakra identity (branch `claude/wave-bloodlines`; protocol 49)
+
+Brief and as-built notes: [`WAVE_UNIQUE.md`](WAVE_UNIQUE.md) Part A; canon research: [`clans/bloodlines.md`](clans/bloodlines.md);
+the Lineage API for Part B: [`CLANS.md`](CLANS.md) → "Lineage API".
+
+- **One or two clans:** most characters roll a father's and a mother's clan (30 % stay pure, at full strength). The
+  dominant clan's kekkei genkai, style and clan jutsu are yours from the start.
+- **Per-perk genetics:** every perk and trait comes from one parent at random (60 % the dominant one), so two
+  children of the same pair differ; values are never above a parent's.
+- **The dormant kekkei genkai:** the second clan's sleeps (with its perks, combined nature and clan jutsu) until a
+  crisis wakes it (25 % + 25 % per crisis). A sleeping Sharingan or Byakugan opens for real.
+- **Rare pairs** (Senju + Uchiha, Uchiha + Hyūga, Uzumaki + Senju, Uchiha + Uzumaki) are kept 4-8 % of the time:
+  +20 heat, and crew mates of either clan warm up at half speed. **Half-blood specials:** Blood of the First, Tide
+  Seal, the Brothers' Truce, Sunflower Eyes, Ino-Shika-Chō, Blood of the Swordsmen.
+- **Chakra identity:** a chakra colour of your own (HUD bar, every jutsu's opening flash, the locked-in aura);
+  natures biased by clan (an Uchiha gets Fire ~85 %), 10 % roll two, 1 % three; born natures can fuse into a
+  release (Lava, Boil, Storm…) in a crisis, very rarely.
+- **Mixed looks:** hair, eyes and skin from either parent, sometimes a blend; mixed NPCs wear either clan's outfit.
+- **NPCs** roll one or two clans like you. **Old saves** stay pure (they get a chakra colour). DNA: a born second clan
+  is your own blood (no genetic load).
+- **The creator** shows "Uzumaki × Hōzuki", Father/Mother with the dominant ★, an F/M/✦ tag on every perk, what you
+  didn't inherit, the sleeping kekkei genkai, the special, rare-pair warning and a chakra swatch.
+- **Cheats:** `/noirm bloodline` (show), `second <clan>`, `pure`, `awaken`, `release [nature]`, `chakra`, `roll`.
+- 9 new game tests (`BloodlineGameTests`); tunables in `data/noirm/bloodlines/rules.json` (rows in `TUNING.md`).
+
+## 2026-12-09 — NOIRM v0.17.1 (= v0.35.1): fixes (branch `claude/wave-fixes-0351`; protocol 48: SyncPowers carries body water)
+
+- **Dying while downed no longer maxes Vitality and Durability** (owner report). The finishing blow
+  (`Downed.die`, `Float.MAX_VALUE` damage) counted as a lesson and pushed both stats to 10000, with Infinity XP.
+  Now a downed player's finishing blow trains nothing (DUR, VIT, Resolve, Sharingan pressure, the kill-XP damage
+  log); every hit's training is capped at the health it could actually take (at most a full bar); XP that is NaN or
+  infinite is refused and cleared on load.
+- **Save repair:** on the first load by v0.35.1, any stat stuck at the 10000 cap goes back to the player's highest
+  believable stat (at least 10). It runs once per player (`StatsRepaired` in the save), so a later
+  `/noirm stat ... 10000` cheat stays.
+- **Hōzuki hydrification works anywhere, with a body-water meter** (owner request and decision): each liquefied dodge
+  spends body water (10 of 100) and 0.5 chakra; the chance is 75% while the meter is over half, then fades with it
+  (being wet adds back half); an empty meter means no hydrification. It refills by drinking a water bottle (+40),
+  swimming (+8/s), rain (+3/s) or slowly anywhere (+0.25/s). A blue **Body water** bar on the HUD, only for players
+  with Hōzuki blood (born or implanted). NPC Hōzuki have no meter: ~45% dry, 75% wet, 2 chakra a dodge. Config rows
+  in docs/TUNING.md (`clans.*`).
+- Tests: `DownedGameTests.anExecutionTrainsNothingAndInflatedSavesAreRepaired`; the Hōzuki clan test now checks dry
+  dodges, more when wet, chakra spent, and none without chakra;
+  new `hozukiBodyWaterDrainsAndRefills` (a dodge drains the meter, an empty meter means no dodge, water/bottle/time refill).
 ## 2026-12-09 — NOIRM v0.17 (= v0.35.0): Orochimaru, the Snake Sannin (branch `claude/wave-orochimaru`; protocol 47, no new packets)
 
 Brief and numbers: [`WAVE_OROCHIMARU.md`](WAVE_OROCHIMARU.md); research and design: [`masters/orochimaru.md`](masters/orochimaru.md)

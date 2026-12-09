@@ -193,3 +193,22 @@ Quick runner: one system's tests in 2–3 min instead of about 4 min × 2 for th
 | Client smoke | once: snakes (4 kinds), Kabuto, the Curse Mark layer and tint render with no errors |
 | Rework | the snake didn't remember a summoner the level doesn't list (test player); the test player's spawn protection swallowed `hurt`; the Kusanagi needed the flow glow every blade has; dialogue checked against the owner's research brief |
 | Helped | Jiraiya's wave (listeners, choice steps, flags, the toad renderer and beastkit), the sanctuary structure, the DNA wave's hooks |
+
+## NOIRM v0.18 part A (Bloodlines), 2026-12-09, branch `claude/wave-bloodlines`
+
+| | |
+|---|---|
+| Tool calls | ~120 (one worker restart; nothing lost) |
+| Test runs | quick: 45 (43/45: one old creator test read the full clan perks, one share check measured wrongly; tests fixed), 25/25, 43/43; 1 full fresh: 774/774 |
+| Client smoke | twice: the creator's clan tab shows both clans, F/M tags, the not-inherited line and the chakra swatch; no errors. A long perk ran into the next column's tag (fixed) |
+| Rework | protocol bumped to 48 by the tool, set to the reserved 49 by hand |
+| Helped | the existing awakening, fusion trial and perk-resolution code; GeneticRoll and RollView already carried everything per roll |
+
+## NOIRM v0.18 clan revision (= v0.36.1), 2026-12-09, branch `claude/wave-clan-revision`
+
+| | |
+|---|---|
+| Tool calls | ~190 |
+| Test runs | quick: 77 (74, 3 fixed), 131, 25, 83, 99, 108, 108; full fresh: 774/775 (a too-strict DNA test, fixed), then one after the Bloodlines merge |
+| Rework | renumbered mid-wave (Bloodlines landed first): two main merges, then the power types wired into Bloodlines; Hōzuki moved from hiden to bloodline (Bloodlines' dormant hydrification); a forced-dominant rule briefly changed ordinary pairs (caught by its test); a docs helper truncated three files (restored and re-merged) |
+| Helped | the perk system and mode behaviour took the canon mechanics as data; the Bloodlines author's exact rules |

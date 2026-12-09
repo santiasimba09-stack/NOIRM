@@ -134,8 +134,9 @@ public final class SharinganAwakening {
             return;
         }
         Entity source = event.getSource().getEntity();
-        if (victim instanceof Player player && source instanceof LivingEntity attacker && attacker != player) {
-            onExchange(player, attacker, event.getAmount(), true);
+        if (victim instanceof Player player && source instanceof LivingEntity attacker && attacker != player
+                && !com.noirm.downed.Downed.isDowned(player)) { // not the finishing blow (v0.35.1)
+            onExchange(player, attacker, com.noirm.training.TrainingSystem.trainableDamage(player, event.getAmount()), true);
         }
         if (source instanceof Player player && player != victim) {
             onExchange(player, victim, event.getAmount(), false);

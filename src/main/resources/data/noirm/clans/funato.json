@@ -1,0 +1,29 @@
+{
+  "id": "funato",
+  "name": "Funato",
+  "power_type": "family",
+  "home": "mist",
+  "source": "boruto_anime",
+  "weight": 1,
+  "natures": {
+    "water": 1.5
+  },
+  "awakening": "will",
+  "perks": {
+    "max_stamina": 30,
+    "melee_damage": 0.1,
+    "xp_speed": 0.1,
+    "start_durability": 2
+  },
+  "look": {
+    "hair": [
+      "#2a3a4a",
+      "#6a7a8a"
+    ],
+    "eyes": "#3a5a7a"
+  },
+  "talent_bias": {
+    "tough_as_nails": 1.5,
+    "fleet_footed": 1.5
+  }
+}

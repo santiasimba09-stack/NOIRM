@@ -9,3 +9,7 @@ tornado through her blade. Land of Iron samurai channel chakra into blades inste
 **Mechanics `[ours]`:** **Iaidō**: sheathed, the first strike is instant and crits (×2); **chakra
 blade** cuts through jutsu projectiles; **scabbard parry**; no ninjutsu (existing −40%). **Sources:**
 B-ep. 221; Narutopedia *Tsubaki Kurogane*.
+
+## Clan revision (v0.36.1)
+
+**A notable family** of Land of Iron samurai (Boruto anime). `melee_damage 0.15`, `posture 25`, `xp_taijutsu 0.2`, jutsu −20%, the **Iaidō** style, a **katana** heirloom, weight 10.

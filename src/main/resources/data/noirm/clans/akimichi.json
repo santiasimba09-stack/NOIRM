@@ -1,6 +1,9 @@
 {
   "id": "akimichi",
   "name": "Akimichi",
+  "power_type": "hiden",
+  "home": "leaf",
+  "source": "manga",
   "weight": 2,
   "natures": {
     "earth": 1.5,
@@ -21,7 +24,10 @@
     "xp_speed": -0.35
   },
   "clan_jutsu": [
-    "noirm:clan/multi_size"
+    "noirm:clan/multi_size",
+    "noirm:clan/spinach_pill",
+    "noirm:clan/curry_pill",
+    "noirm:clan/chili_pill"
   ],
   "look": {
     "hair": [
@@ -31,11 +37,11 @@
     "eyes": "#5a3c24"
   },
   "talent_bias": {
-    "glutton": 6,
-    "stubborn_body": 3,
-    "tough_as_nails": 3,
+    "glutton": 1.5,
+    "stubborn_body": 2.0,
+    "tough_as_nails": 2.0,
     "heavy_handed": 2,
-    "kindred_spirit": 2,
+    "kindred_spirit": 1.5,
     "fleet_footed": 0.4
   },
   "style": "sumo"

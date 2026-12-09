@@ -258,9 +258,7 @@ public final class Rivals {
         n.moveTo(spot.getX() + 0.5, spot.getY(), spot.getZ() + 0.5, level.getRandom().nextFloat() * 360f, 0f);
         n.setCombatStats(stat, stat);
         n.finalizeSpawn(level, level.getCurrentDifficultyAt(spot), MobSpawnType.EVENT, null, null);
-        if (!r.clans.isEmpty()) {
-            Lineage.clan(level.getServer(), r.clans.get(0)).ifPresent(n::joinClan);
-        }
+        Lineage.joinClans(n, r.clans, RandomSource.create(r.name.hashCode())); // their own clan mix
         n.setCustomName(Component.translatable("living.rival.name", r.name));
         n.setCustomNameVisible(true);
         CompoundTag tag = new CompoundTag();

@@ -94,6 +94,22 @@ Part A lands first. Part B merges main after A and adapts.
 ## Hōzuki (in the 0.35.1 fixes)
 Hydrification works anywhere, with a **body-water meter**: drink, swim or stand in rain to refill.
 
+## Part A as built (v0.36.0, branch `claude/wave-bloodlines`)
+- **Code:** `clan/Bloodline` (what one character carries), `clan/Bloodlines` (rolling, inheritance, natures, chakra
+  colour, looks, the crisis awakenings), `clan/BloodlineRules` (`data/noirm/bloodlines/rules.json`), `clan/Lineage`
+  (the API for Part B, documented in `docs/CLANS.md` → "Lineage API"). `ClanIdentity` keeps the blood (old saves load
+  as pure); `SparringNinja.joinLineage` for NPCs; `CharacterCreator.roll` rolls a bloodline; the creator screen shows
+  both clans, F/M/✦ tags on each perk, what wasn't inherited, the dormant kekkei genkai, the special and a chakra swatch.
+- **Numbers:** pure 30 %; each perk from the dominant parent 60 %; natures 89/10/1 %; rare pairs kept 4-8 %
+  (+20 heat, crew of either clan respect ×0.5); dormant awakening 25 % + 25 %/crisis; release 6 % + 4 %/crisis
+  (Dust ×0.35). Canon research: `docs/clans/bloodlines.md`.
+- **Cheats:** `/noirm bloodline` (show), `second <clan>`, `pure`, `awaken`, `release [nature]`, `chakra`, `roll`.
+- **Seams for Part B:** `Bloodlines.child(father, mother, random)` for parents; `Lineage.of(bloodline)` for a
+  rival before it spawns; `Lineage.heat` / `Lineage.distrust` are where clan-power-map reactions can hook in.
+- **Clan clothing:** a mixed NPC wears either parent's clan outfit (50/50). **Deferred:** the player's clan
+  wearables are unchanged (offering both clans' wearables is a small follow-up). Chakra colour tints
+  every jutsu's opening flash, the locked-in aura and the HUD bar, not every particle of every jutsu.
+
 ## Part B as built (v0.37.0, protocol 50, branch `claude/wave-living-world`)
 
 Everything lives in **`com.noirm.living`** (one package per system below). The tunable numbers are in

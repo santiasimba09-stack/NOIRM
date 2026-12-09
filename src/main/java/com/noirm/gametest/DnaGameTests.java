@@ -159,7 +159,8 @@ public final class DnaGameTests {
             NoirmConfig.DNA_DROP_CHANCE.override(0.0);
             List<ItemEntity> none = new ArrayList<>();
             MinecraftForge.EVENT_BUS.post(new LivingDropsEvent(enemy, player.damageSources().playerAttack(player), none, 0, true));
-            helper.assertTrue(none.isEmpty(), "no drop at a 0 chance");
+            helper.assertTrue(none.stream().noneMatch(d -> Samples.isSample(d.getItem())),
+                    "no sample at a 0 chance (other drops like ryo, pills or scrolls are their own rolls)");
             helper.succeed();
         } finally {
             enemy.discard();

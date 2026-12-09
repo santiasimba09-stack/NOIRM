@@ -78,6 +78,9 @@ public final class Genome {
         if (!data.identity().clanId().isEmpty()) {
             out.add(data.identity().clanId());
         }
+        if (!data.identity().secondClanId().isEmpty()) {
+            out.add(data.identity().secondClanId()); // a born second clan (not an implant: no genetic load)
+        }
         out.addAll(data.dna().foreignLineages());
         return out;
     }
@@ -203,7 +206,7 @@ public final class Genome {
         if (ClanData.canon(clan).isEmpty()) {
             return Result.UNKNOWN;
         }
-        if (clan.equals(data.identity().clanId())) {
+        if (data.identity().hasBlood(clan)) { // your own blood, from either parent
             return Result.OWN_BLOOD;
         }
         if (data.dna().carries(clan)) {

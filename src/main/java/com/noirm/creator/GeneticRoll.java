@@ -14,10 +14,21 @@ import java.util.List;
  * them: reserves, taijutsu, speed, chakra control and willpower; vitality isn't rolled), and the
  * character's personal talents (biased by the clan, {@code com.noirm.traits.Talents#roll}).
  */
-public record GeneticRoll(String clanId, int reserves, int taijutsu, int speed, int control, int willpower, List<String> talents) {
+public record GeneticRoll(String clanId, int reserves, int taijutsu, int speed, int control, int willpower, List<String> talents,
+                          com.noirm.clan.Bloodline blood) {
 
     public GeneticRoll(String clanId, int reserves, int taijutsu, int speed, int control, int willpower) {
         this(clanId, reserves, taijutsu, speed, control, willpower, List.of());
+    }
+
+    /** A roll without a bloodline (old saves, tests): the clan exactly as its file says. */
+    public GeneticRoll(String clanId, int reserves, int taijutsu, int speed, int control, int willpower, List<String> talents) {
+        this(clanId, reserves, taijutsu, speed, control, willpower, talents, com.noirm.clan.Bloodline.NONE);
+    }
+
+    /** Whether this roll carries a rolled bloodline (two clans, or a pure clan with rolled natures). */
+    public boolean hasBlood() {
+        return blood != null && !blood.dominant().isEmpty();
     }
 
     public int[] stats() {
@@ -25,7 +36,7 @@ public record GeneticRoll(String clanId, int reserves, int taijutsu, int speed, 
     }
 
     public GeneticRoll withTalents(List<String> talents) {
-        return new GeneticRoll(clanId, reserves, taijutsu, speed, control, willpower, List.copyOf(talents));
+        return new GeneticRoll(clanId, reserves, taijutsu, speed, control, willpower, List.copyOf(talents), blood);
     }
 
     public CompoundTag save() {
@@ -35,6 +46,9 @@ public record GeneticRoll(String clanId, int reserves, int taijutsu, int speed, 
         ListTag list = new ListTag();
         talents.forEach(t -> list.add(StringTag.valueOf(t)));
         tag.put("Talents", list);
+        if (hasBlood()) {
+            tag.put("Blood", blood.save());
+        }
         return tag;
     }
 
@@ -48,6 +62,7 @@ public record GeneticRoll(String clanId, int reserves, int taijutsu, int speed, 
         for (Tag t : tag.getList("Talents", Tag.TAG_STRING)) {
             talents.add(t.getAsString());
         }
-        return new GeneticRoll(tag.getString("Clan"), v[0], v[1], v[2], v[3], v[4], List.copyOf(talents));
+        return new GeneticRoll(tag.getString("Clan"), v[0], v[1], v[2], v[3], v[4], List.copyOf(talents),
+                tag.contains("Blood") ? com.noirm.clan.Bloodline.load(tag.getCompound("Blood")) : com.noirm.clan.Bloodline.NONE);
     }
 }

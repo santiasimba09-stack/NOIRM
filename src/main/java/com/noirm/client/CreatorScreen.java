@@ -143,10 +143,13 @@ public class CreatorScreen extends Screen implements NoirmStyled {
             return;
         }
         CreatorPackets.RollView roll = state.rolls().get(Mth.clamp(state.chosen(), 0, state.rolls().size() - 1));
-        if (roll.clanId().equals(colouredFor)) {
+        if (roll.colourKey().equals(colouredFor)) {
             return;
         }
-        colouredFor = roll.clanId();
+        colouredFor = roll.colourKey(); // a new pair or new rolled colours (docs/WAVE_UNIQUE.md A.7)
+        if (roll.skin() >= 0) {
+            draft.setColor(Tone.SKIN, roll.skin());
+        }
         if (roll.hair() >= 0) {
             draft.setColor(Tone.HAIR, roll.hair());
         }
@@ -886,7 +889,7 @@ public class CreatorScreen extends Screen implements NoirmStyled {
         if (chosen) {
             g.fill(x, y, x + 1, y + h, CHAKRA);
         }
-        MutableComponent name = Component.literal(roll.clanName()).withStyle(s -> s.withBold(true));
+        MutableComponent name = bloodName(roll);
         g.drawString(font, cut(name, w - 60), x + 5, y + 3, roll.canon() ? RED : GOLD, false);
         int pickerHit = -1;
         if (chosen) {
@@ -928,6 +931,7 @@ public class CreatorScreen extends Screen implements NoirmStyled {
         if (roll.canon()) {
             tip.add(Component.translatable("creator.noirm.genetics.canon"));
         }
+        bloodTips(roll, tip);
         MutableComponent natures = Component.empty();
         boolean first = true;
         for (var e : roll.natures()) {
@@ -1077,18 +1081,19 @@ public class CreatorScreen extends Screen implements NoirmStyled {
             return;
         }
         CreatorPackets.RollView roll = rolls.get(Mth.clamp(state.chosen(), 0, rolls.size() - 1));
-        MutableComponent name = Component.literal(roll.clanName()).withStyle(s -> s.withBold(true));
+        MutableComponent name = bloodName(roll);
         g.drawString(font, cut(name, w), x, y, roll.canon() ? RED : GOLD, false);
         if (!roll.kekkeiGenkai().isEmpty()) {
             Component k = Component.translatable("creator.noirm.genetics.kekkei." + roll.kekkeiGenkai());
             g.drawString(font, cut(k, w / 2), x + w - Math.min(w / 2, font.width(k)), y, 0xFFD06AD0, false);
         }
         y += 12;
+        y = drawParents(g, x, y, w, roll); // both clans, the sleeping blood, a special, the chakra colour
         y = com.noirm.client.aburame.NestCard.draw(g, font, x, y, w, roll); // an Aburame's nest (docs/ABURAME.md)
         // The flavour line only gets the room the perks and talents leave (two lines at most).
         int bottom = vy + vh - 9;
         int perkRows = (roll.perks().size() + 1) / 2;
-        int needed = 10 + Math.max(1, perkRows) * 10 + 2 + (roll.clanJutsu().isEmpty() ? 0 : 12) + 10
+        int needed = (roll.mixed() ? 10 : 0) + 10 + Math.max(1, perkRows) * 10 + 2 + (roll.clanJutsu().isEmpty() ? 0 : 12) + 10
                 + Math.max(1, roll.talents().size()) * 11;
         int flavourLines = Mth.clamp((bottom - y - needed - 3) / 9, 0, 2);
         Component flavour = roll.canon() ? Component.translatable("clan.noirm." + roll.clanId() + ".desc")
@@ -1125,22 +1130,38 @@ public class CreatorScreen extends Screen implements NoirmStyled {
             int cx = x + 4 + (i / Math.max(1, rowsUsed)) * col;
             int cy = y + (i % Math.max(1, rowsUsed)) * 10;
             int colour = perk.good(value) ? 0xFF7FD38A : 0xFFE06A5A;
+            Component from = null;
+            if (roll.mixed()) { // which parent this perk came from (F / M, or ✦ the half-blood special)
+                byte source = perkSource(roll, perk);
+                Component tag = parentTag(roll, source);
+                g.drawString(font, tag, cx - 3, cy, parentColour(roll, source), false);
+                cx += font.width(tag) + 1;
+                from = Component.translatable(source == com.noirm.clan.Bloodline.SPECIAL ? "bloodline.noirm.from_special" : "bloodline.noirm.from",
+                        Component.translatable(isFather(roll, source) ? "bloodline.noirm.father" : "bloodline.noirm.mother"),
+                        clanOf(roll, source)).withStyle(st -> st.withColor(0xFF000000 | parentColour(roll, source)));
+            }
+            int room = col - 4 - (roll.mixed() ? font.width("M") + 4 : 0); // the parent tag takes a little room
             int width = font.width(line);
-            if (width <= col - 4) {
+            if (width <= room) {
                 g.drawString(font, line, cx, cy, colour, false);
             } else {
                 // A long perk shrinks to fit (down to 3/4 size) before it is cut; hovering shows it in full.
-                float scale = Math.max(0.75f, (col - 4) / (float) width);
+                float scale = Math.max(0.75f, room / (float) width);
                 g.pose().pushPose();
                 g.pose().translate(cx, cy + (1 - scale) * 4, 0);
                 g.pose().scale(scale, scale, 1);
-                g.drawString(font, cut(line, (int) ((col - 4) / scale)), 0, 0, colour, false);
+                g.drawString(font, cut(line, (int) (room / scale)), 0, 0, colour, false);
                 g.pose().popPose();
             }
-            hits.add(new Hit(cx, cy, col - 4, 10, null, List.of(line, Component.translatable(perk.translationKey() + ".desc")
-                    .withStyle(s -> s.withColor(0xA0A0A0)))));
+            List<Component> perkTip = new ArrayList<>(List.of(line, Component.translatable(perk.translationKey() + ".desc")
+                    .withStyle(s -> s.withColor(0xA0A0A0))));
+            if (from != null) {
+                perkTip.add(from);
+            }
+            hits.add(new Hit(cx, cy, col - 4, 10, null, perkTip));
         }
         y += rowsUsed * 10 + 2;
+        y = drawMissed(g, x, y, w, roll); // the perks this child did not inherit
         if (!roll.clanJutsu().isEmpty()) {
             MutableComponent jutsu = Component.empty();
             for (int i = 0; i < roll.clanJutsu().size(); i++) {
@@ -1213,6 +1234,174 @@ public class CreatorScreen extends Screen implements NoirmStyled {
             }
             g.drawString(font, line, x, y, FAINT, false);
             y += 9;
+        }
+    }
+
+    // ---------------------------------------------------------------- bloodlines (docs/WAVE_UNIQUE.md Part A)
+
+    private static final int FATHER = 0x6FA8DC;
+    private static final int MOTHER = 0xE08AB8;
+    private static final int SPECIAL = 0xF0C850;
+
+    /** "Uzumaki × Hōzuki" (dominant first), or the single clan's name. */
+    private MutableComponent bloodName(CreatorPackets.RollView roll) {
+        MutableComponent name = Component.literal(roll.clanName()).withStyle(s -> s.withBold(true));
+        if (roll.mixed()) {
+            name.append(Component.literal(" × ").withStyle(s -> s.withBold(false).withColor(0xA0A0A0)))
+                    .append(Component.literal(roll.secondName()).withStyle(s -> s.withColor(roll.secondCanon() ? RED : GOLD)));
+        }
+        if (roll.blood() != null && roll.blood().rarePair()) {
+            name.append(Component.literal(" ★").withStyle(s -> s.withColor(0xC060F0)));
+        }
+        return name;
+    }
+
+    private static boolean isFather(CreatorPackets.RollView roll, byte source) {
+        boolean dominantSide = source == com.noirm.clan.Bloodline.DOMINANT;
+        return dominantSide == roll.blood().fatherDominant();
+    }
+
+    private static int parentColour(CreatorPackets.RollView roll, byte source) {
+        if (source == com.noirm.clan.Bloodline.SPECIAL) {
+            return SPECIAL;
+        }
+        return isFather(roll, source) ? FATHER : MOTHER;
+    }
+
+    private static Component parentTag(CreatorPackets.RollView roll, byte source) {
+        return Component.translatable(source == com.noirm.clan.Bloodline.SPECIAL ? "bloodline.noirm.tag.special"
+                : isFather(roll, source) ? "bloodline.noirm.tag.father" : "bloodline.noirm.tag.mother");
+    }
+
+    private static Component clanOf(CreatorPackets.RollView roll, byte source) {
+        if (source == com.noirm.clan.Bloodline.SPECIAL) {
+            return Component.translatable("bloodline.noirm.special." + roll.blood().special());
+        }
+        return Component.literal(source == com.noirm.clan.Bloodline.DOMINANT ? roll.clanName() : roll.secondName());
+    }
+
+    /** Where this perk's (largest) share came from. */
+    private static byte perkSource(CreatorPackets.RollView roll, Perk perk) {
+        byte best = com.noirm.clan.Bloodline.DOMINANT;
+        float most = -1f;
+        for (com.noirm.clan.Bloodline.PerkPick p : roll.blood().picks()) {
+            if (p.kept() && p.source() != com.noirm.clan.Bloodline.DORMANT && perk == Perk.byKey(p.key()) && Math.abs(p.value()) > most) {
+                most = Math.abs(p.value());
+                best = p.source() == com.noirm.clan.Bloodline.SECOND ? com.noirm.clan.Bloodline.SECOND : p.source();
+            }
+        }
+        return best;
+    }
+
+    /** "Father: Uzumaki ★ · Mother: Hōzuki", the sleeping kekkei genkai, the special, rare pair and chakra colour. */
+    private int drawParents(GuiGraphics g, int x, int y, int w, CreatorPackets.RollView roll) {
+        com.noirm.clan.Bloodline blood = roll.blood();
+        if (blood == null || blood.dominant().isEmpty()) {
+            return y;
+        }
+        if (roll.mixed()) {
+            String father = blood.fatherDominant() ? roll.clanName() : roll.secondName();
+            String mother = blood.fatherDominant() ? roll.secondName() : roll.clanName();
+            MutableComponent line = Component.empty()
+                    .append(Component.translatable("bloodline.noirm.father_of", father + (blood.fatherDominant() ? " ★" : "")).withStyle(s -> s.withColor(FATHER)))
+                    .append(Component.literal("  ·  ").withStyle(s -> s.withColor(0x808080)))
+                    .append(Component.translatable("bloodline.noirm.mother_of", mother + (blood.fatherDominant() ? "" : " ★")).withStyle(s -> s.withColor(MOTHER)));
+            g.drawString(font, cut(line, w - 24), x, y, PAPER, false);
+            hits.add(new Hit(x, y, w - 24, 9, null, List.of(line, Component.translatable("bloodline.noirm.dominant_tip", roll.clanName())
+                    .withStyle(s -> s.withColor(0xA0A0A0)), Component.translatable("bloodline.noirm.perks_tip").withStyle(s -> s.withColor(0xA0A0A0)))));
+        } else {
+            Component pure = Component.translatable("bloodline.noirm.pure", roll.clanName());
+            g.drawString(font, cut(pure, w - 24), x, y, DIM, false);
+            hits.add(new Hit(x, y, w - 24, 9, null, List.of(pure, Component.translatable("bloodline.noirm.pure_tip").withStyle(s -> s.withColor(0xA0A0A0)))));
+        }
+        if (blood.chakraColor() != 0) { // the chakra swatch at the right
+            int sx = x + w - 18;
+            g.fill(sx - 1, y - 1, sx + 17, y + 9, 0xFF101010);
+            g.fill(sx, y, sx + 16, y + 8, 0xFF000000 | blood.chakraColor());
+            hits.add(new Hit(sx, y, 16, 8, null, List.of(Component.translatable("bloodline.noirm.chakra")
+                    .withStyle(s -> s.withColor(blood.chakraColor())), Component.translatable("bloodline.noirm.chakra_tip").withStyle(s -> s.withColor(0xA0A0A0)))));
+        }
+        y += 10;
+        if (!blood.dormantKekkei().isEmpty()) {
+            Component line = Component.translatable("bloodline.noirm.dormant_line",
+                    Component.translatable("creator.noirm.genetics.kekkei." + blood.dormantKekkei()));
+            g.drawString(font, cut(line, w), x, y, 0xFF9A6AD0, false);
+            hits.add(new Hit(x, y, w, 9, null, List.of(line, Component.translatable("bloodline.noirm.dormant_tip").withStyle(s -> s.withColor(0xA0A0A0)))));
+            y += 10;
+        }
+        if (!blood.special().isEmpty()) {
+            Component line = Component.translatable("bloodline.noirm.special_line", Component.translatable("bloodline.noirm.special." + blood.special()));
+            g.drawString(font, cut(line, w), x, y, 0xFF000000 | SPECIAL, false);
+            hits.add(new Hit(x, y, w, 9, null, List.of(line, Component.translatable("bloodline.noirm.special." + blood.special() + ".desc")
+                    .withStyle(s -> s.withColor(0xA0A0A0)))));
+            y += 10;
+        }
+        if (blood.rarePair()) {
+            Component line = Component.translatable("bloodline.noirm.rare_line");
+            g.drawString(font, cut(line, w), x, y, 0xFFC060F0, false);
+            hits.add(new Hit(x, y, w, 9, null, List.of(line, Component.translatable("bloodline.noirm.rare_tip").withStyle(s -> s.withColor(0xA0A0A0)))));
+            y += 10;
+        }
+        return y + 2;
+    }
+
+    /** "Not inherited: 4 perks" (hover for the list, each with the parent who had it). */
+    private int drawMissed(GuiGraphics g, int x, int y, int w, CreatorPackets.RollView roll) {
+        if (!roll.mixed()) {
+            return y;
+        }
+        List<Component> tip = new ArrayList<>();
+        tip.add(Component.translatable("bloodline.noirm.missed_title"));
+        int count = 0;
+        int held = 0;
+        for (com.noirm.clan.Bloodline.PerkPick p : roll.blood().picks()) {
+            Perk perk = Perk.byKey(p.key());
+            if (perk == null) {
+                continue;
+            }
+            if (p.kept() && p.source() == com.noirm.clan.Bloodline.DORMANT) {
+                held++;
+                tip.add(Component.literal("◇ ").append(Component.translatable(perk.translationKey(), perk.format(p.value())))
+                        .append(Component.translatable("bloodline.noirm.held")).withStyle(s -> s.withColor(0x9A6AD0)));
+            } else if (!p.kept()) {
+                count++;
+                byte source = p.source() == com.noirm.clan.Bloodline.DORMANT ? com.noirm.clan.Bloodline.SECOND : p.source();
+                tip.add(Component.literal("✗ ").append(Component.translatable(perk.translationKey(), perk.format(p.value())))
+                        .append(" (").append(clanOf(roll, source)).append(")").withStyle(s -> s.withColor(0x707070)));
+            }
+        }
+        if (count + held == 0) {
+            return y;
+        }
+        Component line = Component.translatable("bloodline.noirm.missed", count, held);
+        g.drawString(font, cut(line, w), x + 4, y, FAINT, false);
+        hits.add(new Hit(x, y, w, 9, null, tip));
+        return y + 10;
+    }
+
+    /** The roll card's tooltip lines for the blood. */
+    private void bloodTips(CreatorPackets.RollView roll, List<Component> tip) {
+        com.noirm.clan.Bloodline blood = roll.blood();
+        if (blood == null || blood.dominant().isEmpty()) {
+            return;
+        }
+        if (roll.mixed()) {
+            tip.add(Component.translatable("bloodline.noirm.father_of", blood.fatherDominant() ? roll.clanName() : roll.secondName()).withStyle(s -> s.withColor(FATHER)));
+            tip.add(Component.translatable("bloodline.noirm.mother_of", blood.fatherDominant() ? roll.secondName() : roll.clanName()).withStyle(s -> s.withColor(MOTHER)));
+            tip.add(Component.translatable("bloodline.noirm.dominant_tip", roll.clanName()).withStyle(s -> s.withColor(0xA0A0A0)));
+        } else {
+            tip.add(Component.translatable("bloodline.noirm.pure", roll.clanName()).withStyle(s -> s.withColor(0xA0A0A0)));
+        }
+        if (!blood.dormantKekkei().isEmpty()) {
+            tip.add(Component.translatable("bloodline.noirm.dormant_line", Component.translatable("creator.noirm.genetics.kekkei." + blood.dormantKekkei()))
+                    .withStyle(s -> s.withColor(0x9A6AD0)));
+        }
+        if (!blood.special().isEmpty()) {
+            tip.add(Component.translatable("bloodline.noirm.special_line", Component.translatable("bloodline.noirm.special." + blood.special()))
+                    .withStyle(s -> s.withColor(SPECIAL)));
+        }
+        if (blood.rarePair()) {
+            tip.add(Component.translatable("bloodline.noirm.rare_line").withStyle(s -> s.withColor(0xC060F0)));
         }
     }
 

@@ -1,6 +1,9 @@
 {
   "id": "kurama",
   "name": "Kurama",
+  "power_type": "bloodline",
+  "home": "leaf",
+  "source": "anime",
   "weight": 1,
   "natures": {
     "yin": 1.5
@@ -12,7 +15,8 @@
     "start_willpower": 5,
     "max_health": -6,
     "max_stamina": -50,
-    "melee_damage": -0.15
+    "melee_damage": -0.15,
+    "second_self": 0.3
   },
   "look": {
     "hair": [
@@ -22,9 +26,9 @@
     "eyes": "#7a2a24"
   },
   "talent_bias": {
-    "genjutsu_talent": 5,
-    "frail_but_precise": 3,
+    "genjutsu_talent": 2.0,
+    "frail_but_precise": 2.0,
     "sickly": 2,
-    "iron_will": 2
+    "iron_will": 1.5
   }
 }

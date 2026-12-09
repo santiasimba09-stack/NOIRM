@@ -31,6 +31,83 @@ make their perks noticeable." Personal talents (part 3) are in `TRAITS.md`._
 The perk names, what each means and where it's used are listed in `traits/Perk.java`; the numbers
 live in the JSON. "+35%" perks add to 100% (several sources are added, not multiplied).
 
+## Clan revision (v0.36.1): power types, homes, houses, relations
+
+From the owner's research book ([`clans/clans_research.md`](clans/clans_research.md)); wave brief and the per-clan
+table: [`WAVE_CLAN_REVISION.md`](WAVE_CLAN_REVISION.md). 33 canon clans now.
+
+**New fields in every clan file** (all optional; `clan/Clan.Info`):
+
+| Field | Values | Meaning |
+|---|---|---|
+| `power_type` | `bloodline`, `hiden`, `partnership`, `family` | Where the power comes from (book §57). **bloodline** (kekkei genkai, inborn: Uchiha, Hyūga, Senju, Uzumaki, Hōzuki, Kaguya, Yuki, Chinoike, Iburi, Jūgo's kin, Kurama); **hiden** (secret arts taught in the clan: Nara, Yamanaka, Akimichi, Fūma, Tsuchigumo, Kedōin, Izuno); **partnership** (a bond with animals the clan raises: Aburame, Inuzuka, Kamizuru); **family** (a famous name with no clan-wide inborn power: Hatake, Sarutobi, Shimura, Hoshigaki, Kazekage household, Yotsuki, Might, Kurogane, Funato, Wasabi, Wagarashi, Hagoromo). Default `bloodline` (generated clans). **The Bloodlines wave reads it:** bloodline traits are inherited, hiden arts are taught by a parent's clan. |
+| `home` | `leaf`, `mist`, `stone`, `sand`, `cloud`, `tea`, `rice`, `iron`, `uzushio`, `wandering`, `unknown` | Home village or land. Not read by world gen yet. |
+| `source` | `manga`, `databook`, `anime`, `boruto_anime`, `novel`, `unresolved` | The canon layer (book §76–81). Anime and novel clans say so in their in-game text too. |
+| `inheritance` | `either` (default), `maternal` | Which parent passes the bloodline (Yuki: the mother's line). For the Bloodlines wave. |
+| `houses` | `{"main": {"chance": 0.3, "perks": {...}}, ...}` | Houses rolled once at birth, their perks added on top of the clan's (`ClanHouses`; saved in the identity as `House`/`HousePerks`). Only the Hyūga have houses. |
+| `start_items` | item ids | Heirlooms handed once (`ClanHouses`, tag `noirm_clan_kit`); old saves get them at their next login. |
+
+**Family-level names** are notable families now: perks of +0.1 to +0.3 (reputation through `crew_respect`, a little
+training speed), a signature **style** and often an **heirloom**, and weights of 6–15 per thousand (Nara is 60). Old
+characters keep their clan; their perks follow the lighter file at the next login (`PerkEvents.refreshCanon`); stats
+from creation stay. Ōtsutsuki is never rollable (there is no clan file for it).
+
+**New perks** (`traits/Perk`, read in `traits/ClanCanonEvents`):
+
+| Perk | Kind | Who | What it does |
+|---|---|---|---|
+| `lightning_weakness` | percent, bad | Hōzuki 0.5 | More lightning damage; a lightning hit breaks the liquid body for `BODY_BROKEN_TICKS` (100). A lightning hit is never washed through. |
+| `wind_weakness` | percent, bad | Iburi 0.5 | The same for wind and the smoke body. |
+| `dark_home` | HP/s | Iburi 0.5 | Healing while the sky can't see you (caves, underground). |
+| `illness` | chance a minute | Kaguya 0.05 | A flare: weakness, slowness and hunger for `ILLNESS_TICKS` (600). |
+| `nature_surge` | chance | Jūgo's kin 0.35 | Below `EPISODE_HEALTH` (35%) per hit: 10 s of Strength II, Resistance, Speed, and nausea. Cooldown `EPISODE_COOLDOWN` (1200). |
+| `second_self` | chance | Kurama 0.3 | Below 35% per hit: blindness and slowness on everyone within 10 blocks for 5 s; the user reels and loses 30% chakra. |
+| `caged_bird` | flag | Hyūga branch house | Blindness and darkness don't take hold. |
+
+A hit's element (`traits/HitNature`): a vanilla lightning bolt, a jutsu projectile's nature, the nature of the jutsu
+being cast when it lands (direct and area jutsu), or the attacker's active mode (Lightning Armour). Lightning and
+Storm count as lightning; Wind as wind.
+
+**Akimichi pills** (clan jutsu `clan/spinach_pill`, `curry_pill`, `chili_pill`): modes with a body cost. Modes got
+three optional fields, `crash` (effects like `"weakness:1,slowness:0"`), `crash_ticks` and `crash_health` (a share of
+max health taken at once, never below one heart), applied when the mode ends (`ModeSystem.crash`).
+
+### Clan relations (`data/noirm/clan_relations.json`)
+
+One file (not a folder), loaded by `clan/ClanRelations`, `/reload` applies it:
+
+```json
+{"relations": [
+  {"kind": "rivals",      "clans": ["senju", "uchiha"], "damage_bonus": 0.05, "note": "..."},
+  {"kind": "kin",         "clans": ["senju", "uzumaki"]},
+  {"kind": "grudge",      "clans": ["chinoike", "uchiha"], "damage_bonus": 0.15},
+  {"kind": "partnership", "clans": ["nara", "yamanaka", "akimichi"], "range": 16, "partner_damage": 0.1, "partner_guard": 0.05}
+]}
+```
+
+- `rivals`: both ways, `damage_bonus` more damage against each other. Senju–Uchiha, Aburame–Kamizuru, Wasabi–Wagarashi.
+- `grudge`: the **first** clan deals `damage_bonus` more to the others. Chinoike → Uchiha.
+- `kin`: no combat effect; for the Bloodlines wave (rare pairs, half-blood specials). Senju–Uzumaki.
+- `partnership`: each **other** clan of the list standing on your side (same crew) within `range` adds `partner_damage`
+  to the damage you deal and takes `partner_guard` off the damage you take. Ino–Shika–Chō.
+- `note`: the canon behind it, docs only. API: `ClanRelations.between(a, b)`, `damageBonus(a, b)`, `formation(entity)`.
+
+### Power types and relations in Bloodlines (v0.36.1)
+
+- **bloodline**: per-perk genetics as Bloodlines built it. **hiden**: a hiden *second* clan's perks and clan jutsu
+  aren't born (the dominant clan's are, taught at home); `Bloodlines.teachHiden(player, clanId)` (Part B's parents and
+  origins; cheat `/noirm bloodline teach <clan>`) grants its clan jutsu. **partnership**: the bond perks (`hound`,
+  `colony`) always come with the blood. **family**: as the second clan, only reputation perks (`crew_respect`,
+  `resolve`: `Bloodlines.REPUTATION`) and its name.
+- **Rare pairs:** every `rivals` and `grudge` relation is one (kept `rare_keep`, default 0.05; Senju–Uchiha 0.04);
+  `bloodlines/rules.json` `rare_pairs` keeps only the extra powerful pairs (Uchiha+Hyūga, Uzumaki+Senju, Uchiha+Uzumaki).
+- **Specials** may name a `relation` kind instead of `clans`: `ino_shika_cho` is the `partnership`'s (any two of the
+  three), `blood_of_the_first` also matches `kin`.
+- **Formation:** either blood counts (`ClanRelations.bloodsOf`): a half-Akimichi stands in the Ino–Shika–Chō.
+
+Shared names prove nothing (book §108): the human Kaguya aren't the Ōtsutsuki's kin, the Hagoromo clan isn't the
+Sage's, the Tea Wasabi aren't Wasabi Izuno's family, and only the Rice Paddies Fūma are in the game.
+
 ## Research table
 
 Sources (titles only): *Naruto* and *Naruto Shippūden* (manga by Masashi Kishimoto, and the
@@ -109,8 +186,9 @@ each clan's strengths and weaknesses, in our own words. Sources are titles only 
   family teaches and leads, and carries the Will of Fire.
 - **Kaguya.** Kimimaro turns bones into blades and armour that are nearly unbreakable. He died of an
   incurable illness. The clan was bloodthirsty.
-- **Hōzuki.** Hydrification turns the body to water: blows pass through. They need water to stay
-  strong and are weak to lightning.
+- **Hōzuki.** Hydrification turns the body to water anywhere (Suigetsu keeps hydrated from his water
+  bottle): blows pass through, each spending body water (a HUD meter refilled by drinking a water bottle,
+  swimming, rain, or slowly over time) and a little chakra. An empty meter means no liquid body. They are weak to lightning.
 - **Yuki.** Haku's Ice Release and mirrors. They're incredibly fast and precise, and frail.
 - **Chinoike.** The Ketsuryūgan: blood genjutsu and blood control. They were feared and exiled.
 - **Kurama (the house of Yakumo).** Genjutsu so strong they can hurt in reality. Their bodies are
@@ -267,7 +345,7 @@ shinobi at the same Reserves.
 | **Hatake** | mastery +25%, SPD +2, perception +5%, melee +5%, hound; chakra −10 | **mastery +60%**, SPD +3, speed training +30%, perception +15%, melee +10%, hound (unchanged hook) | **chakra ×0.6, regen −20%** (Kakashi's small reserves) |
 | **Sarutobi** | mastery +20%, jutsu +8%, crew respect +25%, Resolve +20%, WIL training +15% | mastery +50%, jutsu power +25%, **crew respect +60%**, Resolve +40%, willpower training +40%, chakra ×1.5 | speed training −20% |
 | **Kaguya** | DUR +6, health +4, damage taken −8%, melee +12%, DUR training +25%; DoT +20% | **DUR +10**, health +8, damage taken −15%, melee +25%, durability training +60%, posture +40 | **DoT +50% (the illness)**, loses 0.05 HP/s, jutsu power −20% |
-| **Hōzuki** | 60% liquid body near water, chakra +20, DoT −15%, speed training +10%; health −2 | **75% liquid body** near water, chakra ×1.5, DoT −30%, speed training +20% | health −4 |
+| **Hōzuki** | 60% liquid body near water, chakra +20, DoT −15%, speed training +10%; health −2 | **liquid body anywhere, spending body water** (players: 75% while the meter is over half, fading as it empties; NPCs: 75% wet, ~45% dry, 2 chakra) (v0.35.1), chakra ×1.5, DoT −30%, speed training +20% | health −4 |
 | **Yuki** | Ice, CTL +2, perception +5%, speed training +15%, DoT −10%; health −2 | Ice, CTL +4, **speed training +40%**, perception +15%, DoT −20%, jutsu power +15% | health −4, fire +30% |
 | **Chinoike** | genjutsu +40%, perception +10%, genjutsu resistance +15%; health −2, strain +10% | **genjutsu ×2**, perception +20%, genjutsu resistance +40%, WIL +3 | health −4, strain +30%, crew respect −30% |
 | **Kurama** | genjutsu +50%, genjutsu resistance +30%, WIL +2; health −4, stamina −20 | **genjutsu ×2.2**, genjutsu resistance +60%, WIL +5 | **health −6, stamina −50**, melee −15% |
@@ -366,7 +444,10 @@ Geniuses (jutsu power +15%, mastery +20%, max health −4).
 
 ## Tuning
 
-- Clan perks, clan jutsu, looks, biases: `data/noirm/clans/*.json`.
+- Clan perks, clan jutsu, looks, biases, power type, home, houses, heirlooms: `data/noirm/clans/*.json`.
+- Rivals, grudges, kin, partnerships: `data/noirm/clan_relations.json`.
+- Clan revision timers: constants at the top of `traits/ClanCanonEvents` (body broken 100 ticks, episodes below 35%
+  health with a 1200-tick cooldown, illness checked every 1200 ticks).
 - Which clans newcomers roll: `data/noirm/clan_odds/canon.json` (`canon_share`, weights per thousand).
 - Creator rolls: `CharacterCreator.MAX_ROLLS` (5) and `MAX_TALENT_REROLLS` (5).
 - Big pools: regen scales with the pool (`ShinobiData.chakraRegenMultiplier`), Reserves XP per chakra
@@ -379,3 +460,42 @@ Geniuses (jutsu power +15%, mastery +20%, max health −4).
   NPC share: `Perks.NPC_COMBAT_SHARE` (0.5). The Uzumaki's Flying Raijin gift: constants in `traits/ClanHiraishin`.
 - Compare clans: `python3 tools/balance/simulate.py --clans` (and `--clan <id>` for one clan's full timeline).
 - NPC looks: `tools/skingen/gen_parts.py` (`CLANS`), then `python3 tools/skingen/gen_parts.py --looks-only`.
+
+## Bloodlines: one or two clans (v0.36.0, docs/WAVE_UNIQUE.md Part A)
+- **Rolls:** 30 % of characters are **pure** (one clan, every perk and trait at full strength); the rest have a
+  father's and a mother's clan. One is **dominant**: its kekkei genkai, awakening path, fighting style, stat bonuses
+  and clan jutsu are yours from the start, and it is `clanId()` everywhere old code looks.
+- **Per-perk genetics:** each perk and trait of either clan comes from one parent at random (60 % the dominant one).
+  If that parent lacks it, so do you. Values are never above a parent's. The creator tags every perk F (father),
+  M (mother) or ✦ (a special) and lists what you didn't inherit.
+- **Dormant kekkei genkai:** the second clan's kekkei genkai sleeps with its perks (`kekkei_perks`), its combined
+  nature (Ice, Magnet) and its clan jutsu. A crisis (the near-death awakening) wakes it: 25 % plus 25 % per crisis.
+  A sleeping Sharingan wakes at stage 1 and the awakening path becomes the Sharingan's.
+- **Natures:** 1 (89 %), 2 (10 %) or 3 (1 %) elemental affinities, picked with both clans' bias (`nature_bias`);
+  the first is primary (or the clan's stronger affinity: an Uchiha's Fire is 2.0). Combined natures come from the
+  dominant clan, Yin and Yang from either. Born natures can fuse into a release in a crisis (6 % + 4 %/crisis).
+- **Rare pairs, specials, chakra colour, looks:** see `data/noirm/bloodlines/rules.json` and
+  [`clans/bloodlines.md`](clans/bloodlines.md). Everyone rolls a chakra colour (the HUD bar, every jutsu's opening
+  flash, the locked-in aura). Hair, eyes and (mixed only) skin come from either parent, sometimes a blend.
+- **NPCs** roll the same way (`SparringNinja.joinLineage`, saved as `Blood`); explicit `joinClan(clan)` (tests,
+  commands, villages) stays a single clan as its file says.
+- **Old saves** stay pure; they get a chakra colour on their next login. `/noirm bloodline second <clan>` adds a
+  second clan for testing. A born second clan is your own blood for DNA (no load, can't be implanted).
+
+### Lineage API
+For Part B (parents, the rival, clan reactions) and anything that asks "who is this, by blood?":
+```java
+Lineage l = Lineage.of(entity).orElse(Lineage.NONE); // players and NPC ninjas
+l.clans();          // ["uzumaki", "hozuki"]: dominant first, 1 or 2 ids
+l.dominant();       // its kekkei genkai works from the start (== ClanIdentity.clanId() / SparringNinja.clanId())
+l.second();         // "" when pure
+l.fatherClan(); l.motherClan();
+l.dormantKekkei();  // the second clan's kekkei genkai while asleep ("" none); awakenedKekkei() once awake
+l.special(); l.rarePair(); l.chakraColor(); l.hasBlood("hozuki");
+Lineage.of(bloodline);                               // a rolled parent or rival before they exist
+```
+Making blood: `Bloodlines.roll(server, random)` (a newcomer by the world's clan odds), `Bloodlines.child(father,
+mother, random)` (two given parent clans; pure when they match), `Bloodlines.mix(dominant, second, fatherDominant,
+random)`. Applying it: `ClanSystem.assign(player, data, dominant, blood, second)` or `ninja.joinLineage(blood)`.
+Player data: `ClanIdentity.lineage()` (the full `Bloodline`: picks with sources, natures, looks), `secondClanId()`,
+`hasBlood(id)`, `hasDormant()`, `hasKekkei(id)`. Waking: `Bloodlines.onCrisis`, `awakenDormant`, `awakenRelease`.

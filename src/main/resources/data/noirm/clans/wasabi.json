@@ -1,0 +1,29 @@
+{
+  "id": "wasabi",
+  "name": "Wasabi",
+  "power_type": "family",
+  "home": "tea",
+  "source": "anime",
+  "weight": 1,
+  "natures": {
+    "wind": 1.0
+  },
+  "awakening": "will",
+  "perks": {
+    "start_speed": 2,
+    "xp_speed": 0.25,
+    "max_stamina": 30,
+    "crew_respect": 0.05
+  },
+  "look": {
+    "hair": [
+      "#3a2a1e",
+      "#5a4a30"
+    ],
+    "eyes": "#4a3a24"
+  },
+  "talent_bias": {
+    "fleet_footed": 2.0
+  },
+  "style": "wind_step"
+}

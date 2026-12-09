@@ -241,6 +241,9 @@ public final class Parents {
         }
         p.taughtDay = today;
         story.save(player);
+        if (Lineage.clans(player).contains(p.clan) && Lineage.teachHiden(player, p.clan) > 0) {
+            return Component.translatable("living.parent.hiden", p.name, Lineage.clanName(player.server, p.clan)).withStyle(ChatFormatting.AQUA);
+        }
         ShinobiData data = ShinobiCapability.get(player).orElse(null);
         if (data != null && Lineage.clans(player).contains(p.clan)) {
             for (ResourceLocation id : com.noirm.traits.ClanJutsu.of(p.clan)) {

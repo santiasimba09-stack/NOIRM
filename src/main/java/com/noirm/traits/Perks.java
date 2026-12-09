@@ -100,6 +100,7 @@ public final class Perks {
         EnumMap<Perk, Float> cached = talents.cached(key);
         if (cached == null) {
             cached = resolve(data.identity().perks(), talents.talents());
+            add(cached, data.identity().housePerks()); // the Hyūga main or branch house (ClanHouses)
             com.noirm.dna.Genome.contribute(cached, data.dna());
             talents.cache(key, cached);
         }
@@ -133,6 +134,9 @@ public final class Perks {
     private static Map<String, Float> clanPerks(SparringNinja ninja) {
         if (ninja.clanId().isEmpty() || ninja.getServer() == null) {
             return Map.of();
+        }
+        if (!ninja.blood().dominant().isEmpty()) {
+            return ninja.blood().perks(); // a rolled bloodline: each perk from one parent (docs/WAVE_UNIQUE.md)
         }
         return WorldClans.get(ninja.getServer()).find(ninja.clanId()).map(Clan::perks).orElse(Map.of());
     }
