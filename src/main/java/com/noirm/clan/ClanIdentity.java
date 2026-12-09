@@ -28,6 +28,10 @@ public final class ClanIdentity {
     private final java.util.List<net.minecraft.resources.ResourceLocation> clanJutsu = new java.util.ArrayList<>();
     /** Bumped whenever the clan or its perks change (cached perk totals are rebuilt). */
     private int version;
+    /** The house rolled at birth inside a clan that has houses (Hyūga: {@code main} or {@code branch}); empty otherwise. */
+    private String house = "";
+    /** What the house adds on top of the clan's perks (a copy of the clan file's house perks). */
+    private final java.util.Map<String, Float> housePerks = new java.util.TreeMap<>();
 
     public boolean isAssigned() {
         return !clanId.isEmpty();
@@ -85,6 +89,23 @@ public final class ClanIdentity {
         return version;
     }
 
+    /** The house rolled at birth ({@code ""}: none, or not rolled yet). */
+    public String house() {
+        return house;
+    }
+
+    public java.util.Map<String, Float> housePerks() {
+        return java.util.Collections.unmodifiableMap(housePerks);
+    }
+
+    /** Puts the member in a house (ClanHouses), with what it adds. */
+    public void setHouse(String house, java.util.Map<String, Float> perks) {
+        this.house = house == null ? "" : house;
+        housePerks.clear();
+        housePerks.putAll(perks);
+        version++;
+    }
+
     /** Takes the clan's current perks and clan jutsu (old saves, a clan file that changed). */
     public void refreshPerks(Clan clan) {
         perks.clear();
@@ -124,6 +145,8 @@ public final class ClanIdentity {
         traits.addAll(clan.traits());
         kekkeiGenkai = clan.kekkeiGenkai().orElse("");
         awakening = clan.awakening();
+        house = ""; // a new clan: its house (if it has houses) is rolled again
+        housePerks.clear();
         refreshPerks(clan);
     }
 
@@ -146,6 +169,12 @@ public final class ClanIdentity {
         ListTag jutsuList = new ListTag();
         clanJutsu.forEach(id -> jutsuList.add(StringTag.valueOf(id.toString())));
         tag.put("ClanJutsu", jutsuList);
+        if (!house.isEmpty()) {
+            tag.putString("House", house);
+            CompoundTag houseTag = new CompoundTag();
+            housePerks.forEach(houseTag::putFloat);
+            tag.put("HousePerks", houseTag);
+        }
         return tag;
     }
 
@@ -186,6 +215,12 @@ public final class ClanIdentity {
             if (id != null) {
                 clanJutsu.add(id);
             }
+        }
+        house = tag.getString("House"); // old saves: none, rolled at the next login (ClanHouses)
+        housePerks.clear();
+        CompoundTag houseTag = tag.getCompound("HousePerks");
+        for (String key : houseTag.getAllKeys()) {
+            housePerks.put(key, houseTag.getFloat(key));
         }
         version++;
     }

@@ -134,13 +134,20 @@ public final class PerkEvents {
                 return; // still making the character: the creator rolls talents
             }
             if (!migrate(player, data) && data.identity().isCanon()) {
-                // A canon clan's file was tuned since: take the new perks (no stats are re-added).
+                // A canon clan's file was tuned since: take the new perks (no stats are re-added), and learn any
+                // clan jutsu the file added (the clan revision gave the Akimichi their three pills).
                 clanOf(player, data).filter(c -> !c.perks().equals(data.identity().perks())
                         || !c.clanJutsu().equals(data.identity().clanJutsu())).ifPresent(c -> {
                     data.identity().refreshPerks(c);
+                    for (net.minecraft.resources.ResourceLocation id : c.clanJutsu()) {
+                        if (data.jutsu().learn(id, false)) {
+                            data.jutsu().equipIfRoom(id);
+                        }
+                    }
                     data.markPowersDirty();
                 });
             }
+            com.noirm.clan.ClanHouses.canonClan(data).ifPresent(c -> com.noirm.clan.ClanHouses.ensure(player, data, c));
         });
     }
 
@@ -166,6 +173,11 @@ public final class PerkEvents {
         }
         if (player.tickCount % 20 == 0) {
             regen(player, t.getOrDefault(Perk.HEALTH_REGEN, 0f), player.getFoodData().getFoodLevel() >= REGEN_MIN_FOOD);
+            ClanCanonEvents.tick(player, data, t); // the Kaguya illness, the Iburi underground
+            if (player.tickCount % 100 == 0 && !(player instanceof FakePlayer) && data.creator().mode() == CreatorData.Mode.NONE) {
+                // a new character's house and heirlooms (the Hyūga houses; family heirlooms)
+                com.noirm.clan.ClanHouses.canonClan(data).ifPresent(c -> com.noirm.clan.ClanHouses.ensure(player, data, c));
+            }
             if (t.getOrDefault(Perk.HOUND, 0f) > 0f && !data.talents().houndGiven() && !(player instanceof FakePlayer)
                     && !data.creator().held()) {
                 giveHound(player, data);
@@ -249,9 +261,12 @@ public final class PerkEvents {
             return;
         }
         float chance = t.getOrDefault(Perk.PHASE_DODGE, 0f);
+        if (chance > 0f && ClanCanonEvents.smokeBlocked(victim, event.getSource())) {
+            chance = 0f; // wind scatters a smoke body (the Iburi)
+        }
         boolean water = false;
         float wet = t.getOrDefault(Perk.WATER_DODGE, 0f);
-        if (wet > 0f && wet(victim)) {
+        if (wet > 0f && wet(victim) && !ClanCanonEvents.liquidBlocked(victim, event.getSource())) { // lightning breaks hydrification
             chance += wet;
             water = true;
         }

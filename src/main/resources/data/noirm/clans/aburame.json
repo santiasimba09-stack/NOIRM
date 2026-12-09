@@ -1,6 +1,9 @@
 {
   "id": "aburame",
   "name": "Aburame",
+  "power_type": "partnership",
+  "home": "leaf",
+  "source": "manga",
   "weight": 2,
   "natures": {
     "earth": 1.5
@@ -30,10 +33,10 @@
     "eyes": "#2a2a2e"
   },
   "talent_bias": {
-    "chakra_sensor": 3,
+    "chakra_sensor": 2.0,
     "fine_control": 2,
-    "strategist": 2,
-    "easygoing": 2,
+    "strategist": 1.5,
+    "easygoing": 1.5,
     "hot_blooded": 0.3
   }
 }

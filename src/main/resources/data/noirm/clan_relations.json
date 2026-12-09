@@ -1,0 +1,11 @@
+{
+  "_comment": "How clans stand with each other (clan revision, docs/CLANS.md 'Clan relations'). kind: rivals (both ways, damage_bonus against each other), grudge (the first clan deals damage_bonus more to the rest), kin (no combat effect; the Bloodlines wave reads it), partnership (each partner clan standing within range on your side adds partner_damage dealt and partner_guard less taken). /reload applies changes.",
+  "relations": [
+    {"kind": "rivals", "clans": ["senju", "uchiha"], "damage_bonus": 0.05, "note": "Book §102: the founding rivalry that became Konoha."},
+    {"kind": "rivals", "clans": ["aburame", "kamizuru"], "damage_bonus": 0.05, "note": "Anime (Bikōchū arc): Stone bees against Leaf insects; different traditions."},
+    {"kind": "rivals", "clans": ["wasabi", "wagarashi"], "damage_bonus": 0.05, "note": "Anime (Land of Tea race): a local contest for influence."},
+    {"kind": "kin", "clans": ["senju", "uzumaki"], "note": "Book §103: distant kinship and alliance (Mito, Kushina)."},
+    {"kind": "grudge", "clans": ["chinoike", "uchiha"], "damage_bonus": 0.15, "note": "Novel (Sasuke Shinden): the Chinoike carry their exile as a grievance against the Uchiha."},
+    {"kind": "partnership", "clans": ["nara", "yamanaka", "akimichi"], "range": 16, "partner_damage": 0.1, "partner_guard": 0.05, "note": "Book §104: the Ino–Shika–Chō formation."}
+  ]
+}

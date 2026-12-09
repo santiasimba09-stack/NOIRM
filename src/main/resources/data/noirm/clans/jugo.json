@@ -1,6 +1,9 @@
 {
   "id": "jugo",
-  "name": "Jūgo's clan",
+  "name": "Jūgo's kin (unnamed clan)",
+  "power_type": "bloodline",
+  "home": "unknown",
+  "source": "manga",
   "weight": 1,
   "natures": {
     "earth": 1.0
@@ -16,7 +19,8 @@
     "start_control": -6,
     "rough_control": 0.3,
     "genjutsu_resist": -0.5,
-    "crew_respect": -0.3
+    "crew_respect": -0.3,
+    "nature_surge": 0.35
   },
   "clan_jutsu": [
     "noirm:clan/sage_frenzy"
@@ -29,10 +33,10 @@
     "eyes": "#c9a445"
   },
   "talent_bias": {
-    "hot_blooded": 4,
-    "heavy_handed": 3,
+    "hot_blooded": 1.5,
+    "heavy_handed": 2.0,
     "tough_as_nails": 2,
-    "kindred_spirit": 2,
+    "kindred_spirit": 1.5,
     "shaky_control": 2
   }
 }

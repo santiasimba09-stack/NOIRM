@@ -1,6 +1,9 @@
 {
   "id": "uzumaki",
   "name": "Uzumaki",
+  "power_type": "bloodline",
+  "home": "uzushio",
+  "source": "manga",
   "weight": 2,
   "natures": {
     "wind": 1.5,
@@ -43,12 +46,12 @@
     "eyes": "#3a6a9a"
   },
   "talent_bias": {
-    "deep_reserves": 4,
-    "natural_sealer": 5,
-    "iron_will": 2,
+    "deep_reserves": 2.0,
+    "natural_sealer": 2.0,
+    "iron_will": 1.5,
     "chakra_sensor": 2,
     "quick_recovery": 2,
-    "kindred_spirit": 2,
+    "kindred_spirit": 1.5,
     "sickly": 0.3,
     "shaky_control": 1.5
   }

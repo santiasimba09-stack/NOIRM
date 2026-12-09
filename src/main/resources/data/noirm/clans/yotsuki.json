@@ -1,20 +1,20 @@
 {
   "id": "yotsuki",
   "name": "Yotsuki",
+  "power_type": "family",
+  "home": "cloud",
+  "source": "unresolved",
   "weight": 1,
   "natures": {
     "lightning": 1.5
   },
-  "taijutsu_bonus": 2,
+  "taijutsu_bonus": 1,
   "awakening": "will",
   "perks": {
-    "max_health": 10,
-    "melee_damage": 0.25,
-    "start_durability": 5,
-    "max_stamina": 50,
-    "xp_taijutsu": 0.3,
-    "start_control": -3,
-    "genjutsu_power": -0.3
+    "max_health": 4,
+    "melee_damage": 0.1,
+    "max_stamina": 25,
+    "xp_taijutsu": 0.15
   },
   "look": {
     "hair": [
@@ -24,10 +24,11 @@
     "eyes": "#2a2a2e"
   },
   "talent_bias": {
-    "heavy_handed": 3,
-    "taijutsu_genius": 3,
+    "heavy_handed": 2.0,
+    "taijutsu_genius": 2.0,
     "tough_as_nails": 2,
-    "hot_blooded": 2,
-    "born_leader": 2
-  }
+    "hot_blooded": 1.5,
+    "born_leader": 1.5
+  },
+  "style": "strong_fist"
 }

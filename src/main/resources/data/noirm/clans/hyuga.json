@@ -1,6 +1,9 @@
 {
   "id": "hyuga",
   "name": "Hyūga",
+  "power_type": "bloodline",
+  "home": "leaf",
+  "source": "manga",
   "weight": 3,
   "natures": {
     "water": 1.0
@@ -36,10 +39,27 @@
     "eyes": "#e4dcef"
   },
   "talent_bias": {
-    "fine_control": 3,
+    "fine_control": 2.0,
     "taijutsu_genius": 2,
     "keen_eyes": 2,
     "iron_will": 1.5
   },
-  "style": "gentle_fist"
+  "style": "gentle_fist",
+  "houses": {
+    "main": {
+      "chance": 0.3,
+      "perks": {
+        "crew_respect": 0.15,
+        "gentle_fist": 0.15
+      }
+    },
+    "branch": {
+      "chance": 0.7,
+      "perks": {
+        "caged_bird": 1,
+        "xp_taijutsu": 0.25,
+        "crew_respect": -0.1
+      }
+    }
+  }
 }

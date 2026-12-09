@@ -1,0 +1,30 @@
+{
+  "id": "tsuchigumo",
+  "name": "Tsuchigumo",
+  "power_type": "hiden",
+  "home": "leaf",
+  "source": "anime",
+  "weight": 1,
+  "natures": {
+    "earth": 1.5
+  },
+  "awakening": "will",
+  "perks": {
+    "sealing_power": 0.3,
+    "jutsu_power": 0.15,
+    "start_control": 3,
+    "xp_control": 0.3,
+    "crew_respect": -0.1
+  },
+  "look": {
+    "hair": [
+      "#3a3028",
+      "#5a4a38"
+    ],
+    "eyes": "#6a5040"
+  },
+  "talent_bias": {
+    "natural_sealer": 1.5,
+    "fine_control": 1.5
+  }
+}

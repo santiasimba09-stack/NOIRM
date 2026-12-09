@@ -1,6 +1,9 @@
 {
   "id": "uchiha",
   "name": "Uchiha",
+  "power_type": "bloodline",
+  "home": "leaf",
+  "source": "manga",
   "weight": 3,
   "natures": {
     "fire": 2.0,
@@ -36,10 +39,10 @@
     "eyes": "#1e1a1f"
   },
   "talent_bias": {
-    "genjutsu_talent": 3,
+    "genjutsu_talent": 2.0,
     "prodigy": 2,
     "keen_eyes": 2,
-    "hot_blooded": 2,
-    "cursed_luck": 2
+    "hot_blooded": 1.5,
+    "cursed_luck": 1.5
   }
 }

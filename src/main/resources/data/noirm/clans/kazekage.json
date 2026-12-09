@@ -1,22 +1,20 @@
 {
   "id": "kazekage",
-  "name": "Kazekage line",
+  "name": "Kazekage household",
+  "power_type": "family",
+  "home": "sand",
+  "source": "manga",
   "weight": 1,
   "natures": {
-    "magnet": 1.5,
-    "wind": 1.0,
+    "wind": 1.5,
     "earth": 1.0
   },
-  "kekkei_genkai": "magnet_release",
   "awakening": "will",
   "perks": {
-    "start_durability": 8,
-    "posture": 50,
-    "jutsu_power": 0.2,
-    "chakra_pool": 2.0,
-    "damage_taken": -0.15,
-    "max_stamina": -30,
-    "xp_speed": -0.2
+    "crew_respect": 0.3,
+    "start_durability": 3,
+    "jutsu_power": 0.1,
+    "posture": 20
   },
   "look": {
     "hair": [
@@ -26,9 +24,13 @@
     "eyes": "#3aa8a0"
   },
   "talent_bias": {
-    "stubborn_body": 3,
-    "born_leader": 2,
+    "stubborn_body": 2.0,
+    "born_leader": 1.5,
     "deep_reserves": 2,
     "fine_control": 2
-  }
+  },
+  "style": "wind_step",
+  "start_items": [
+    "noirm:sand_gourd"
+  ]
 }

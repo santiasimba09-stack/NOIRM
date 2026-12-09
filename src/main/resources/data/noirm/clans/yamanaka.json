@@ -1,6 +1,9 @@
 {
   "id": "yamanaka",
   "name": "Yamanaka",
+  "power_type": "hiden",
+  "home": "leaf",
+  "source": "manga",
   "weight": 2,
   "natures": {
     "yin": 1.5,
@@ -29,9 +32,9 @@
     "eyes": "#9ec4e8"
   },
   "talent_bias": {
-    "chakra_sensor": 4,
-    "genjutsu_talent": 3,
-    "iron_will": 2,
+    "chakra_sensor": 2.0,
+    "genjutsu_talent": 2.0,
+    "iron_will": 1.5,
     "healing_hands": 2,
     "frail_but_precise": 2
   }

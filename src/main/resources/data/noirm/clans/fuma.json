@@ -1,6 +1,9 @@
 {
   "id": "fuma",
   "name": "Fūma",
+  "power_type": "hiden",
+  "home": "rice",
+  "source": "anime",
   "weight": 1,
   "natures": {
     "wind": 1.0,

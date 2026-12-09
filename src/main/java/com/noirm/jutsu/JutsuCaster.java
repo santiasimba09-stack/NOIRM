@@ -644,6 +644,17 @@ public final class JutsuCaster {
         float power = start ? power(caster, id, def) * spamFactor(caster, id, def) : power(caster, id, def);
         JutsuContext context = new JutsuContext(caster, id, def, power, charge);
         FriendlyZones.mark(caster);
+        com.noirm.traits.HitNature.push(def.nature().orElse(null)); // the hit's element (clan weaknesses)
+        try {
+            runBehavior(caster, def, behavior, context, start, tick, power);
+        } finally {
+            com.noirm.traits.HitNature.pop();
+        }
+    }
+
+    private static void runBehavior(LivingEntity caster, JutsuDefinition def, JutsuBehavior behavior, JutsuContext context,
+                                    boolean start, int tick, float power) {
+        ResourceLocation id = context.id();
         if (start) {
             if (!"mode".equals(def.behavior()) || !ModeSystem.isActive(caster, id)) {
                 com.noirm.vfx.Vfx.castFlourish(caster.level(), caster, com.noirm.vfx.Vfx.palette(def.nature().orElse(null)), def.rank());
