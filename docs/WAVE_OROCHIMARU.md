@@ -192,6 +192,11 @@ grey trousers, bandaged shins and sandals), the **Kusanagi**, the snake contract
   for canon checks: Edo Tensei is credited to the Second Hokage (he refined it), the Mark is a seal that a counter-seal
   holds down without erasing it, Heaven and Earth are variants, the Four Black Fogs and Kabuto's later Sage Mode are
   not his. His techniques are the ones the audit confirms (no invented elemental roster in his lines).
+- From a full read of its key sections: the Mark is given by a bite and the first ten children marked had one
+  survivor (the fever's opening line); sixty children took the Hashirama cells and one survived (chapter 9); the
+  Five-Pronged Seal is the Five Elements Seal, which Jiraiya's Unseal lifts (it already does, same effect); the mind
+  fight is canon's inner space where the target's will resists; the Eight Branches is his own white serpent form (the
+  boss's true form), not a summon; Kabuto's lines lean on his many false names and his search for a self.
 - The boss never dies: at 10 % he flees in his last skin, and one more hit makes him concede (no grudge).
 - The labs remember themselves (found or built) in `noirm_snake_hideouts` saved data: the Sound Four's day, whether
   Kabuto left, who visited.
