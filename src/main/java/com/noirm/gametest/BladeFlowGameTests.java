@@ -195,7 +195,7 @@ public final class BladeFlowGameTests {
             helper.assertTrue(glowing.toString().contains("noirm:item/" + id + "_glow"), id + "'s glowing model draws its glow");
             image(helper, "/assets/noirm/textures/item/" + id + "_glow.png", 64, 64);
         }
-        helper.assertTrue(flows == 7, "six blades and the master's sabre take a chakra flow, got " + flows);
+        helper.assertTrue(flows == 8, "six blades, the master's sabre and the Kusanagi take a chakra flow, got " + flows);
         for (String id : List.of("yari", "nodachi", "bo_staff")) {
             JsonObject model = json("/assets/noirm/models/item/" + id + ".json");
             helper.assertTrue("forge:separate_transforms".equals(model.get("loader").getAsString()), id + ": a held model and an icon");

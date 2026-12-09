@@ -68,6 +68,10 @@ public final class NoirmEntities {
     public static final RegistryObject<EntityType<com.noirm.summon.Toad>> MYOBOKU_TOAD = ENTITY_TYPES.register("myoboku_toad",
             () -> EntityType.Builder.<com.noirm.summon.Toad>of(com.noirm.summon.Toad::new, MobCategory.CREATURE)
                     .sized(0.8f, 0.8f).clientTrackingRange(10).build(Noirm.id("myoboku_toad").toString()));
+    /** Orochimaru's snakes (wave "Orochimaru"; one type for every kind, {@link com.noirm.orochimaru.Snake}). */
+    public static final RegistryObject<EntityType<com.noirm.orochimaru.Snake>> SNAKE = ENTITY_TYPES.register("snake",
+            () -> EntityType.Builder.<com.noirm.orochimaru.Snake>of(com.noirm.orochimaru.Snake::new, MobCategory.CREATURE)
+                    .sized(0.8f, 0.5f).clientTrackingRange(10).build(Noirm.id("snake").toString()));
 
     public static final RegistryObject<EntityType<com.noirm.entity.VillageMerchant>> VILLAGE_MERCHANT = ENTITY_TYPES.register("village_merchant",
             () -> EntityType.Builder.of(com.noirm.entity.VillageMerchant::new, MobCategory.MISC)
@@ -149,6 +153,7 @@ public final class NoirmEntities {
         event.put(TAILED_BEAST.get(), TailedBeast.createAttributes().build());
         event.put(VILLAGE_MERCHANT.get(), com.noirm.entity.VillageMerchant.createAttributes().build());
         event.put(MYOBOKU_TOAD.get(), com.noirm.summon.Toad.createAttributes().build());
+        event.put(SNAKE.get(), com.noirm.orochimaru.Snake.createAttributes().build());
         event.put(NATURE_SPIRIT.get(), com.noirm.senjutsu.NatureSpirit.createAttributes().build());
     }
 

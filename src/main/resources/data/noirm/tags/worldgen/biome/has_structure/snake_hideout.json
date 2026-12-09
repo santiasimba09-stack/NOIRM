@@ -1,0 +1,17 @@
+{
+  "replace": false,
+  "values": [
+    "#minecraft:is_forest",
+    "#minecraft:is_taiga",
+    "#minecraft:is_jungle",
+    "minecraft:swamp",
+    "minecraft:mangrove_swamp",
+    "minecraft:dark_forest",
+    "minecraft:windswept_hills",
+    "minecraft:windswept_forest",
+    "noirm:fire_forest",
+    "noirm:fire_giant_grove",
+    "noirm:lightning_peaks",
+    "noirm:mist_isles"
+  ]
+}

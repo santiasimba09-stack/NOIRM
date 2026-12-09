@@ -56,7 +56,7 @@ public final class EvasionGameTests {
     @GameTest(template = "empty")
     public static void evasionDataLoads(GameTestHelper helper) {
         for (String id : new String[]{"roll", "forward_step", "backflip", "circle_step", "wall_kick", "air_step", "slip", "drunken_sway",
-                "draw_step", "gale_step", "crane_leap", "body_flicker", "rotation", "substitution"}) {
+                "draw_step", "gale_step", "crane_leap", "body_flicker", "rotation", "substitution", "shed_skin"}) {
             helper.assertTrue(Evasions.get(Noirm.id(id)) != null, "evasion " + id + " should load");
         }
         Evasion roll = Evasions.get(ROLL);

@@ -138,7 +138,8 @@ public final class MasterRoaming {
         }
         for (var entry : MasterData.all().entrySet()) {
             MasterDefinition def = entry.getValue();
-            if (Apprentices.isCanon(def) && (MEMORIAL_STONE.equals(def.apprentice().home()) || HOT_SPRING.equals(def.apprentice().home()))) {
+            if (Apprentices.isCanon(def) && (MEMORIAL_STONE.equals(def.apprentice().home()) || HOT_SPRING.equals(def.apprentice().home())
+                    || com.noirm.orochimaru.Hideouts.HOME.equals(def.apprentice().home()))) {
                 tickMaster(overworld, entry.getKey(), def);
             }
         }
@@ -152,6 +153,19 @@ public final class MasterRoaming {
         if (world.isAway(id)) {
             if (master != null && !master.isSparring() && master.mode() == MasterNinja.Mode.CALM) {
                 leave(master);
+            }
+            return;
+        }
+        if (com.noirm.orochimaru.Hideouts.HOME.equals(def.apprentice().home())) {
+            // he lives in his labs: he comes when someone enters one (Hideouts.appear) and goes when nobody's near
+            if (master != null && !master.isSparring() && master.mode() == MasterNinja.Mode.CALM && level.getNearestPlayer(master, LEAVE_RANGE) == null) {
+                leave(master);
+            }
+            if (master == null && world.body(id) != null) {
+                world.setBody(id, null);
+            }
+            if (world.returnDay(id) >= 0 && !world.isDead(id, Apprentices.day(level))) {
+                world.revive(id);
             }
             return;
         }
@@ -368,6 +382,12 @@ public final class MasterRoaming {
         }
         MasterDefinition def = MasterData.get(id);
         boolean spring = def != null && HOT_SPRING.equals(def.apprentice().home());
+        if (def != null && com.noirm.orochimaru.Hideouts.HOME.equals(def.apprentice().home())) {
+            // missing ninja: the rumour points at the nearest of his labs
+            BlockPos lab = com.noirm.orochimaru.Hideouts.nearest(player.serverLevel(), player.blockPosition());
+            return lab == null ? Component.translatable(base + ".rumour")
+                    : Component.translatable(base + ".rumour_near", (int) Math.sqrt(lab.distSqr(player.blockPosition())), compass(player.blockPosition(), lab));
+        }
         BlockPos stone = spring ? currentSpring(player.serverLevel(), id) : world.nearestStone(player.blockPosition(), 2000);
         if (stone == null && spring) {
             // No hot spring known yet: the nearest town (any village) is where he was last seen bathing.

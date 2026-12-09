@@ -67,7 +67,7 @@ public final class BladeGameTests {
     /** Every blade exists with a recipe, a name, its data numbers, a loaded moveset whose moves all exist. */
     @GameTest(template = "empty", batch = "noirm_blades_data")
     public static void bladesAreComplete(GameTestHelper helper) {
-        helper.assertTrue(NinjaBlades.ALL.size() == 8, "seven new blades and the master's sabre, got " + NinjaBlades.ALL.size());
+        helper.assertTrue(NinjaBlades.ALL.size() == 9, "seven new blades, the master's sabre and the Kusanagi, got " + NinjaBlades.ALL.size());
         JsonObject stats = json("/data/noirm/weapons/stats.json");
         JsonObject lang = json("/assets/noirm/lang/en_us.json");
         var recipes = helper.getLevel().getRecipeManager();

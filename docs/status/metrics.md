@@ -183,3 +183,13 @@ Quick runner: one system's tests in 2–3 min instead of about 4 min × 2 for th
 | Client smoke | once: the gene lab, items and the wood-grain layer load and render, no errors |
 | Rework | two tests expected more from medical skill 50 than the design gives (fixed the tests, not the numbers); added `/noirm dna cells take` to reach the skin layer in the smoke test |
 | Helped | the sage path (petrification packet, layer and generator) was the template for the takeover and wood grain |
+
+## NOIRM v0.17 (Orochimaru), 2026-12-03 → 12-09, branch `claude/wave-orochimaru`
+
+| | |
+|---|---|
+| Tool calls | ~250 (two worker restarts and a usage-limit pause; nothing lost: work was committed and pushed) |
+| Test runs | quick: 42 (39/42, then the 3 fixed), 1, 1, 23/23; 1 full fresh: 763/765 (two real Kusanagi gaps, fixed) |
+| Client smoke | once: snakes (4 kinds), Kabuto, the Curse Mark layer and tint render with no errors |
+| Rework | the snake didn't remember a summoner the level doesn't list (test player); the test player's spawn protection swallowed `hurt`; the Kusanagi needed the flow glow every blade has; dialogue checked against the owner's research brief |
+| Helped | Jiraiya's wave (listeners, choice steps, flags, the toad renderer and beastkit), the sanctuary structure, the DNA wave's hooks |

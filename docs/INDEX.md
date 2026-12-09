@@ -24,7 +24,9 @@ the part you need: `python3 tools/dev/docsec.py docs/X.md` prints the outline, `
 | `WAVE_FEEL.md` | 6 | The feel wave (v0.12): the health curve for everyone and the health bar, spars that adapt to you, lesson trials instead of rank/stat/mastery gates. Health, spar or master-lesson work. |
 | `WAVE_MASTERS.md` | 15 | The canon masters wave: the owner's answers, the expanded design (A–E) and part 1 as built (the apprenticeship framework, Kakashi). Masters work. |
 | `masters/<name>.md` | 3 | Per-master research and how canon became game pieces (`masters/kakashi.md`). Before touching that master. |
+| `masters/orochimaru_research.md` | 217 | The owner's long Orochimaru research brief (life, motives, experiments, labs, techniques, the attribution audit). Use `docsec.py` a section at a time; for canon checks on Orochimaru. |
 | `WAVE_JIRAIYA.md` | 8 | The Jiraiya wave (v0.16): his presence, the impress test, 12 chapters, toad letters, the novel, Frog Kata, Toad Sage Mode at Myōboku, the summon system and the toad partner, the late-arc set-up, the boss. Jiraiya, summon or toad work. |
+| `WAVE_OROCHIMARU.md` | 12 | The Orochimaru wave (v0.17): hidden labs, the Dark Bargain, 12 chapters, the Curse Mark and takeovers, Cell Studies, Edo Tensei, Kabuto, the mind fight, the Sound Four, the White Snake boss, with every number. Orochimaru, snake or Curse Mark work. |
 | `WAVE_NEXT.md` | 2 | The owner's queued requests (next build). When planning. |
 | `WAVE_V03.md`, `WAVE_STYLES_CLANS.md`, `WAVE_CREATOR_UI.md`, `WAVE_JUTSU_VISUALS.md`, `CHAKRA_WAVE.md`, `WAVE_HYUGA.md` | 2-24 | One owner brief per wave (what was asked, in the owner's words). When working on that wave. |
 | `BLUEPRINT.md` | 7 | The owner's master blueprint ("guides, doesn't erase"). Before rebuilding a system. |

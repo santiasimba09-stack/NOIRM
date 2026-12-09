@@ -1,0 +1,5 @@
+{
+  "cast": "tap", "behavior": "kusanagi", "rank": "A",
+  "chakra_cost": 15, "cooldown": 60,
+  "params": { "damage": 9, "range": 7 }
+}

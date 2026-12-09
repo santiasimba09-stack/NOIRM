@@ -1961,6 +1961,300 @@
     ]
    ]
   },
+  "toad_sage": {
+   "skin": [
+    [
+     "#e3b48f",
+     1
+    ]
+   ],
+   "hair_style": [
+    [
+     "wild_mane",
+     1
+    ]
+   ],
+   "hair_color": [
+    [
+     "#eeeeea",
+     1
+    ]
+   ],
+   "eyes": [
+    [
+     "narrow",
+     1
+    ]
+   ],
+   "eye_color": [
+    [
+     "#3a2e24",
+     1
+    ]
+   ],
+   "brows": [
+    [
+     "thick",
+     1
+    ]
+   ],
+   "shirt": [
+    [
+     "wrap",
+     1
+    ]
+   ],
+   "shirt_color": [
+    [
+     "#6b6a3a",
+     1
+    ]
+   ],
+   "pants": [
+    [
+     "long",
+     1
+    ]
+   ],
+   "pants_color": [
+    [
+     "#6b6a3a",
+     1
+    ]
+   ],
+   "wraps": [
+    [
+     2,
+     1
+    ]
+   ],
+   "mark": [
+    [
+     "tear_lines",
+     1
+    ]
+   ],
+   "accessory": [
+    [
+     "none",
+     1
+    ]
+   ],
+   "accessory_color": [
+    [
+     "#1f2638",
+     3
+    ],
+    [
+     "#22252b",
+     3
+    ],
+    [
+     "#3a3f48",
+     2
+    ],
+    [
+     "#2c2330",
+     1
+    ]
+   ]
+  },
+  "snake_sannin": {
+   "skin": [
+    [
+     "#f1ebe6",
+     1
+    ]
+   ],
+   "hair_style": [
+    [
+     "long",
+     1
+    ]
+   ],
+   "hair_color": [
+    [
+     "#121216",
+     1
+    ]
+   ],
+   "eyes": [
+    [
+     "slit",
+     1
+    ]
+   ],
+   "eye_color": [
+    [
+     "#d9b21e",
+     1
+    ]
+   ],
+   "brows": [
+    [
+     "thin",
+     1
+    ]
+   ],
+   "shirt": [
+    [
+     "longsleeve",
+     1
+    ]
+   ],
+   "shirt_color": [
+    [
+     "#18181c",
+     1
+    ]
+   ],
+   "pants": [
+    [
+     "long",
+     1
+    ]
+   ],
+   "pants_color": [
+    [
+     "#3a3b42",
+     1
+    ]
+   ],
+   "wraps": [
+    [
+     1,
+     1
+    ]
+   ],
+   "mark": [
+    [
+     "snake_eyes",
+     1
+    ]
+   ],
+   "accessory": [
+    [
+     "none",
+     1
+    ]
+   ],
+   "accessory_color": [
+    [
+     "#1f2638",
+     3
+    ],
+    [
+     "#22252b",
+     3
+    ],
+    [
+     "#3a3f48",
+     2
+    ],
+    [
+     "#2c2330",
+     1
+    ]
+   ]
+  },
+  "medic_spy": {
+   "skin": [
+    [
+     "#e8c6a8",
+     1
+    ]
+   ],
+   "hair_style": [
+    [
+     "ponytail",
+     1
+    ]
+   ],
+   "hair_color": [
+    [
+     "#b8bcc4",
+     1
+    ]
+   ],
+   "eyes": [
+    [
+     "round",
+     1
+    ]
+   ],
+   "eye_color": [
+    [
+     "#2a2a32",
+     1
+    ]
+   ],
+   "brows": [
+    [
+     "thin",
+     1
+    ]
+   ],
+   "shirt": [
+    [
+     "longsleeve",
+     1
+    ]
+   ],
+   "shirt_color": [
+    [
+     "#3a2a52",
+     1
+    ]
+   ],
+   "pants": [
+    [
+     "long",
+     1
+    ]
+   ],
+   "pants_color": [
+    [
+     "#2e2a3a",
+     1
+    ]
+   ],
+   "wraps": [
+    [
+     2,
+     1
+    ]
+   ],
+   "mark": [
+    [
+     "none",
+     1
+    ]
+   ],
+   "accessory": [
+    [
+     "glasses",
+     1
+    ]
+   ],
+   "accessory_color": [
+    [
+     "#1f2638",
+     3
+    ],
+    [
+     "#22252b",
+     3
+    ],
+    [
+     "#3a3f48",
+     2
+    ],
+    [
+     "#2c2330",
+     1
+    ]
+   ]
+  },
   "nara": {
    "skin": [
     [
@@ -7168,104 +7462,6 @@
     [
      "none",
      12
-    ]
-   ],
-   "accessory_color": [
-    [
-     "#1f2638",
-     3
-    ],
-    [
-     "#22252b",
-     3
-    ],
-    [
-     "#3a3f48",
-     2
-    ],
-    [
-     "#2c2330",
-     1
-    ]
-   ]
-  },
-  "toad_sage": {
-   "skin": [
-    [
-     "#e3b48f",
-     1
-    ]
-   ],
-   "hair_style": [
-    [
-     "wild_mane",
-     1
-    ]
-   ],
-   "hair_color": [
-    [
-     "#eeeeea",
-     1
-    ]
-   ],
-   "eyes": [
-    [
-     "narrow",
-     1
-    ]
-   ],
-   "eye_color": [
-    [
-     "#3a2e24",
-     1
-    ]
-   ],
-   "brows": [
-    [
-     "thick",
-     1
-    ]
-   ],
-   "shirt": [
-    [
-     "wrap",
-     1
-    ]
-   ],
-   "shirt_color": [
-    [
-     "#6b6a3a",
-     1
-    ]
-   ],
-   "pants": [
-    [
-     "long",
-     1
-    ]
-   ],
-   "pants_color": [
-    [
-     "#6b6a3a",
-     1
-    ]
-   ],
-   "wraps": [
-    [
-     2,
-     1
-    ]
-   ],
-   "mark": [
-    [
-     "tear_lines",
-     1
-    ]
-   ],
-   "accessory": [
-    [
-     "none",
-     1
     ]
    ],
    "accessory_color": [
