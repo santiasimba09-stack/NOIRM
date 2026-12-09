@@ -1,0 +1,1703 @@
+{
+ "suggestions": [
+  {
+   "id": "kama_vessel",
+   "title": "Kāma: a god's backup living in your palm",
+   "pitch": "A dying Ōtsutsuki brands you with a Kāma mark. It gives you real power (absorbing jutsu, strength, speed, later a horn and a space-time gate), but every time you use it the god inside grows, and at 100 % it overwrites you. You fight to keep it in check with will, seals and Amado's help.",
+   "canon": "Kāma marks are Ōtsutsuki 'data chips' holding all their DNA; the data leaks into the host until the host becomes the Ōtsutsuki (Boruto ch. 46). Momoshiki branded Boruto's right palm as he died (film; anime ep. 65); the mark spreads over half the body with a horn and a changed eye (ch. 43). It absorbs only chakra jutsu, not viruses, Claw Marks or 'natural' flames (ch. 41, 47, 72). When one copy resurrects, all other marks vanish (ch. 47). Momoshiki revived Boruto with his remaining Kāma (ch. 67); in TBV using Kāma gives Momoshiki an opening (TBV ch. 36, 38).",
+   "tier": "manga",
+   "crazy_canon": [
+    "A god's whole genome fits in a palm tattoo and eats you from the inside over years.",
+    "The emergency version: the god shrinks and crawls in through the host's ear (Isshiki into Jigen).",
+    "Resurrect through one host and every other host's mark vanishes at the same instant.",
+    "The god inside revives you when you die, because he needs the body."
+   ],
+   "visuals": "A small black diamond on the palm (Boruto right, Kawaki left). On activation black geometric lines race up the arm to one half of the face in about 1.5 s; the eye on that side changes; at high progress a single short ivory horn grows from the forehead. The palm glows (proposal: cyan for Momoshiki's line, red for Isshiki's). Space-time gate: a 2-block black ellipse with a thin white rim. Sounds: glassy chime, dry crackle, bone creak.",
+   "fits": [
+    "dna",
+    "hashirama_cells",
+    "curse_mark",
+    "space_time",
+    "downed",
+    "mind_fight",
+    "lineage"
+   ],
+   "questions": [
+    {
+     "question": "How should a player get a Kāma mark in NOIRM?",
+     "header": "Getting it",
+     "options": [
+      {
+       "label": "Dying Ōtsutsuki event (Recommended)",
+       "description": "A rare world event: a defeated Ōtsutsuki boss brands the player who landed the last hit, like Momoshiki and Boruto."
+      },
+      {
+       "label": "Amado's lab implant",
+       "description": "Bought or earned from Amado as an engineered 'weapon Kāma' (Kawaki's later version), with lab risks."
+      },
+      {
+       "label": "Both ways",
+       "description": "A true mark from a dying god, or a weaker weapon mark from the lab."
+      }
+     ]
+    },
+    {
+     "question": "What should happen when a player's Kāma takeover reaches 100 %?",
+     "header": "At 100 %",
+     "options": [
+      {
+       "label": "Ōtsutsuki boss spawns (Recommended)",
+       "description": "The player falls and a hostile Ōtsutsuki wearing their skin rises; defeat it to get your body back, mark gone."
+      },
+      {
+       "label": "Permanent death",
+       "description": "The player is overwritten for good, like Hashirama-cell tree death: hardcore and canon."
+      },
+      {
+       "label": "Loss of control only",
+       "description": "The player is possessed for a while (the mind-fight scene) and wakes up weakened, progress reset to 75 %."
+      }
+     ]
+    },
+    {
+     "question": "How fast should Kāma takeover grow, and what slows it?",
+     "header": "Growth",
+     "options": [
+      {
+       "label": "Only when used (Recommended)",
+       "description": "Progress rises each time you activate it (stronger use, more progress); will, seals and Amado's pills slow it."
+      },
+      {
+       "label": "Constant slow leak",
+       "description": "Like canon's years-long leak: it grows a little every in-game day whatever you do, faster when you use it."
+      },
+      {
+       "label": "Owner sets numbers",
+       "description": "A config value per source, tuned later in TUNING.md."
+      }
+     ]
+    },
+    {
+     "question": "How strong should Kāma's jutsu absorption be?",
+     "header": "Absorption",
+     "options": [
+      {
+       "label": "Palm block, chakra only (Recommended)",
+       "description": "A palm-up block that eats chakra projectiles and refills your chakra; useless against weapons, poison mist, Claw Marks and 'natural' flames, like canon."
+      },
+      {
+       "label": "Absorb and fire back",
+       "description": "Also stores the jutsu and fires it back (Momoshiki's palm eyes): stronger, less canon for Boruto."
+      },
+      {
+       "label": "Passive chance",
+       "description": "A chance to absorb any incoming chakra jutsu without blocking."
+      }
+     ]
+    },
+    {
+     "question": "Which Kāma stages should NOIRM show on the player's body?",
+     "header": "Stages",
+     "options": [
+      {
+       "label": "Palm, spread, horn, gate (Recommended)",
+       "description": "Four stages: palm mark, lines to half the face plus eye, a horn, then the space-time gate at the top stage."
+      },
+      {
+       "label": "Palm and spread only",
+       "description": "Simpler: the mark and its spread, no horn or gates."
+      },
+      {
+       "label": "Full Ōtsutsuki look",
+       "description": "Add hair and skin paling toward Ōtsutsuki white near 100 %."
+      }
+     ]
+    },
+    {
+     "question": "Who should be able to carry Kāma in the world?",
+     "header": "Who",
+     "options": [
+      {
+       "label": "Players and Kara NPCs (Recommended)",
+       "description": "Players by event or lab; some Kara NPCs carry marks (absorb, horn) as elite enemies."
+      },
+      {
+       "label": "Players only",
+       "description": "Keep it unique to players."
+      },
+      {
+       "label": "Bosses only",
+       "description": "Only Ōtsutsuki bosses and Kawaki-like NPCs, never the player."
+      }
+     ]
+    },
+    {
+     "question": "How canon-strict should Kāma be about the 'one soul, one body' rule (all other marks vanish when the Ōtsutsuki resurrects)?",
+     "header": "Canon rule",
+     "options": [
+      {
+       "label": "Keep it (Recommended)",
+       "description": "Kill a resurrected Ōtsutsuki soon after, or it comes back; when it resurrects, every other host's mark (including a player's) vanishes."
+      },
+      {
+       "label": "Ignore it",
+       "description": "Each mark is independent; simpler to build."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "kawaki_body",
+   "title": "Engineered body: shape-changing limbs and the attack/defence dial",
+   "pitch": "Like Kawaki, your body is packed with microscopic scientific ninja tools. Your arms grow blades, spikes, a hammer fist or bars in combat, and a dial sets how much of the body goes into attack or defence: full defence means a surprise hit can't kill you, full attack hits hardest but can overheat and shut you down.",
+   "canon": "Wikipedia: Kawaki was 'heavily modified with microscopic Shinobi-Ware implanted in his body, giving him the ability to alter his physiology for combat'. His transformed arm pierces Boruto (Boruto ch. 66); Kāma appendages grab Amado (TBV ch. 17). TBV ch. 35: his body is normally 100 % defence ('even if caught from behind, he will never die'), 85/15 in battle; he demanded 100 % offence; a scientific ninja tool toad on his body switches it and Amado can change it remotely; against Mamushi he overheated and shut down, and the 15 % defence saved him.",
+   "tier": "manga",
+   "crazy_canon": [
+    "A boy with no chakra of his own, run on someone else's chakra piped through his robot arm (ch. 52).",
+    "A dial on the body: 100 % defence makes a surprise kill impossible; 100 % offence overheats and shuts him down.",
+    "The dial is a toad gadget living on his shoulder that his scientist turns remotely.",
+    "He keeps his adoptive parents unconscious inside a pocket dimension to protect them (TBV ch. 38)."
+   ],
+   "visuals": "Limbs morph in 6 ticks: the skin splits along black lines (no extra blood), black mass pushes out, final shape: a 10 px blade, 3-5 spikes, a block-sized hammer fist, or 1x1x12 px black rods. A small green toad (#6E9B4A) clings to the back of the shoulder; its eyes glow orange-red at 100 % offence; overheat shows steam puffs and the toad turning red. Sounds: meat-and-metal creak, rising whine, dead click at shutdown.",
+   "fits": [
+    "combat",
+    "downed",
+    "gore",
+    "dna",
+    "chakra_armour",
+    "styles"
+   ],
+   "questions": [
+    {
+     "question": "How should a player get the engineered body (shape-changing limbs)?",
+     "header": "Getting it",
+     "options": [
+      {
+       "label": "Amado's surgery (Recommended)",
+       "description": "A long, costly procedure at Amado's lab, with a rejection risk like DNA implants."
+      },
+      {
+       "label": "Kara capture event",
+       "description": "You're captured and modified against your will, then escape with it (Kawaki's story)."
+      },
+      {
+       "label": "Both ways",
+       "description": "Either the paid surgery or the capture story."
+      }
+     ]
+    },
+    {
+     "question": "Which limb weapon forms should the engineered body have?",
+     "header": "Forms",
+     "options": [
+      {
+       "label": "Blade, spikes, hammer (Recommended)",
+       "description": "Three melee forms with their own move sets, chosen by a key and context."
+      },
+      {
+       "label": "Add rods and cube",
+       "description": "Also Daikokuten-style thrown black rods and a dropped giant cube (needs Kāma)."
+      },
+      {
+       "label": "One form only",
+       "description": "A single arm-blade, simplest to build."
+      }
+     ]
+    },
+    {
+     "question": "How should the attack/defence dial work for the engineered body?",
+     "header": "Dial",
+     "options": [
+      {
+       "label": "Three presets (Recommended)",
+       "description": "Defence (can't be one-shot from behind; goes to downed instead), Balanced 85/15, Full attack (more damage, overheat meter)."
+      },
+      {
+       "label": "Free slider",
+       "description": "Any split from 0 to 100 % in steps of 5."
+      },
+      {
+       "label": "No dial",
+       "description": "Skip the dial; keep only the limb weapons."
+      }
+     ]
+    },
+    {
+     "question": "What should overheating do at full attack on the engineered body?",
+     "header": "Overheat",
+     "options": [
+      {
+       "label": "Forced shutdown (Recommended)",
+       "description": "When the meter fills you freeze for 5 s, taking extra damage: Kawaki against Mamushi. Very risky."
+      },
+      {
+       "label": "Damage over time",
+       "description": "You take burn damage while overheated but can keep fighting."
+      },
+      {
+       "label": "Cooldown lock",
+       "description": "The dial jumps back to defence and locks for a minute."
+      }
+     ]
+    },
+    {
+     "question": "Should someone else be able to control your engineered body's dial (a kill switch, like Amado's remote toad)?",
+     "header": "Kill switch",
+     "options": [
+      {
+       "label": "Amado can, once (Recommended)",
+       "description": "Amado keeps a remote; if you betray him he shuts you down once, unless you pay to have it removed."
+      },
+      {
+       "label": "Nobody",
+       "description": "Your body, your dial."
+      },
+      {
+       "label": "Enemy hackers too",
+       "description": "Kara scientists can try to hijack it in fights."
+      }
+     ]
+    },
+    {
+     "question": "Who besides the player should have engineered bodies?",
+     "header": "Who",
+     "options": [
+      {
+       "label": "Kara elites (Recommended)",
+       "description": "Some Kara Inners and outlaw cyborgs use limb weapons and the dial as enemies."
+      },
+      {
+       "label": "Crew mates too",
+       "description": "Your crew mates can get the surgery as well."
+      },
+      {
+       "label": "Player only",
+       "description": "Keep it unique."
+      }
+     ]
+    },
+    {
+     "question": "How should the engineered body look at rest?",
+     "header": "Look",
+     "options": [
+      {
+       "label": "Normal, lines on use (Recommended)",
+       "description": "The body looks normal; black lines and the toad only appear when you morph or turn the dial."
+      },
+      {
+       "label": "Always visible seams",
+       "description": "Thin dark seam lines always show on the arms, a constant 'modified' look."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "prosthetics",
+   "title": "Prosthetic limbs: Amado's and Katasuke's arms",
+   "pitch": "In NOIRM you can lose an arm, and today only Hashirama cells regrow one. Add science prosthetics: a jutsu-absorbing arm (Naruto's anime prototype), Kawaki's combat arm, Ao's war-veteran limbs. Each has a module and a cost, and a scientist may keep a back door into it.",
+   "canon": "Naruto's anime prosthetic arm absorbs and neutralises jutsu but can't fire them back; the idea came from Momoshiki's palm eyes (anime ep. 181). Kawaki's prosthetic arm carries Naruto's chakra and was rebuilt by Amado with a hidden Kāma (ch. 52, 65-66); his prosthetic hand breaks off and works again (ch. 39). Ao lost his limbs in the Fourth War and Kara (Victor, Kashin Koji) gave him prostheses (anime eps. 182, 186).",
+   "tier": "manga",
+   "crazy_canon": [
+    "The jutsu-eating arm is copied from a god's palm eyes.",
+    "Amado secretly rebuilt a god's curse into Kawaki's arm while fixing it.",
+    "A hand that snaps off in a fight and keeps working."
+   ],
+   "visuals": "Absorbing arm: white and grey segmented plates (#E6E8EA / #8E949A) with a palm intake ring glowing blue (#6FD3FF) when absorbing. Combat arm: matte dark grey (#3A3D42) with thin panel lines and cool edge highlights. War-veteran limb: worn steel with straps. Sounds: servo whirr, a soft intake hum.",
+   "fits": [
+    "gore",
+    "medical",
+    "dna",
+    "jutsu",
+    "amado"
+   ],
+   "questions": [
+    {
+     "question": "Should NOIRM let players replace a lost arm with a prosthetic?",
+     "header": "Allow it",
+     "options": [
+      {
+       "label": "Yes, from scientists (Recommended)",
+       "description": "Amado or a Katasuke-like engineer fits it; an alternative to Hashirama cells."
+      },
+      {
+       "label": "Yes, from any medic",
+       "description": "Medical ninjas can fit a basic one too."
+      },
+      {
+       "label": "No",
+       "description": "Lost limbs stay lost unless Hashirama cells regrow them."
+      }
+     ]
+    },
+    {
+     "question": "Which prosthetic arm modules should exist?",
+     "header": "Modules",
+     "options": [
+      {
+       "label": "Absorb, blade, cannon (Recommended)",
+       "description": "Jutsu-absorbing palm (Naruto's arm), a hidden blade, and a built-in blast cannon (Garo)."
+      },
+      {
+       "label": "Absorb only",
+       "description": "Just the canon jutsu-absorbing arm."
+      },
+      {
+       "label": "Many modules",
+       "description": "A module slot system with five or more swappable modules."
+      }
+     ]
+    },
+    {
+     "question": "How strong should a prosthetic arm be compared with a real arm?",
+     "header": "Strength",
+     "options": [
+      {
+       "label": "Different, not better (Recommended)",
+       "description": "Stronger grip and module, but weaker chakra flow for hand seals (slower casting)."
+      },
+      {
+       "label": "Better",
+       "description": "A pure upgrade, like a cyborg dream."
+      },
+      {
+       "label": "Weaker",
+       "description": "A downgrade that only beats having no arm."
+      }
+     ]
+    },
+    {
+     "question": "What should a prosthetic arm cost to get?",
+     "header": "Cost",
+     "options": [
+      {
+       "label": "Ryo plus parts (Recommended)",
+       "description": "Ryo plus rare materials or a mission for the scientist."
+      },
+      {
+       "label": "A favour owed",
+       "description": "Free, but the scientist calls in a favour later (a forced mission)."
+      },
+      {
+       "label": "Ryo only",
+       "description": "Just buy it."
+      }
+     ]
+    },
+    {
+     "question": "Can a prosthetic arm break in a fight (Kawaki's hand snapped off in ch. 39)?",
+     "header": "Breakage",
+     "options": [
+      {
+       "label": "Yes, repairable (Recommended)",
+       "description": "Heavy hits can disable it until repaired at a bench or by the scientist."
+      },
+      {
+       "label": "No",
+       "description": "It never breaks."
+      },
+      {
+       "label": "Yes, permanent",
+       "description": "It must be replaced when it breaks."
+      }
+     ]
+    },
+    {
+     "question": "Who else should have prosthetic limbs in the world?",
+     "header": "Who",
+     "options": [
+      {
+       "label": "War veterans and Kara (Recommended)",
+       "description": "Ao-like veterans and Kara cyborgs show them; some NPCs wear them."
+      },
+      {
+       "label": "Players only",
+       "description": "Keep them rare."
+      },
+      {
+       "label": "Anyone who loses a limb",
+       "description": "NPCs who lose limbs in fights come back with prosthetics."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "amado_lab",
+   "title": "Amado, the Kara scientist, and his lab",
+   "pitch": "A Boruto-era cousin of Orochimaru: where Orochimaru is the occult path, Amado is the science path. He trades body modifications (cores, limiters, prosthetics, the body dial, Kāma reconstruction, clones) for ryo, samples and secrets, and he always keeps a hidden kill switch.",
+   "canon": "Kara's chief scientist (an Inner); he defected to Konoha for protection (ch. 44-45). His daughter Akebi died 12 years earlier; he cloned her, but the clone (voice, looks, memories) was a different person and became Delta (ch. 75). He joined Kara for the Ōtsutsuki power of resurrection. He remodelled his own eyes so no impostor can pass as him; Code's limiters open only with his voice and iris (ch. 57). He rebuilt Kawaki's Kāma unasked (ch. 65-66), set Kawaki's body dial (TBV ch. 35), knocked out Kashin Koji with a shutdown phrase, and forced an ultrasound procedure on him that he called 'parental love' (TBV ch. 36).",
+   "tier": "manga",
+   "crazy_canon": [
+    "He cloned his dead daughter, got a stranger with her face, and turned her into a combat cyborg.",
+    "Kill switches everywhere: voice and iris locks, spoken shutdown phrases, a remote toad on his ally.",
+    "A spare body of his daughter waits in his lab for a soul.",
+    "Forced brain ultrasound on a prophet, called 'parental love'."
+   ],
+   "visuals": "A thin older man, long grey-black hair tied back (#4A4A52 with #8C8C94 streaks), round glasses that glint cyan (#7FE3FF) when his eye tech reads something, olive lab coat (#6B6A4A), striped trousers, cigarette ember. Lab: white pods (#E8ECEF) with frosted windows, cables, a cryo hiss. Sounds: lab hum, pod hiss, a synthesised shutdown chirp.",
+   "fits": [
+    "orochimaru",
+    "dna",
+    "master",
+    "black_market",
+    "gene_lab",
+    "living_world"
+   ],
+   "questions": [
+    {
+     "question": "What kind of character should Amado be in NOIRM?",
+     "header": "Role",
+     "options": [
+      {
+       "label": "Lab NPC who trades (Recommended)",
+       "description": "A service NPC in a hidden lab: you trade for procedures; a short quest line unlocks more."
+      },
+      {
+       "label": "Full master",
+       "description": "A master with an apprenticeship arc like Orochimaru and Jiraiya, 12 chapters."
+      },
+      {
+       "label": "Villain only",
+       "description": "An enemy you raid for his tech."
+      }
+     ]
+    },
+    {
+     "question": "Where should Amado's lab be?",
+     "header": "Place",
+     "options": [
+      {
+       "label": "Hidden lab structure (Recommended)",
+       "description": "A new hidden lab that generates in the world, like Orochimaru's hideouts, found by rumours."
+      },
+      {
+       "label": "Inside a village",
+       "description": "Konoha-style: he lives under protection in a big village (canon after defecting)."
+      },
+      {
+       "label": "Moves around",
+       "description": "He moves between labs, so you must track him."
+      }
+     ]
+    },
+    {
+     "question": "What should Amado charge for his procedures?",
+     "header": "Price",
+     "options": [
+      {
+       "label": "Ryo, samples, secrets (Recommended)",
+       "description": "Each procedure has its own mix: ryo, DNA samples, Kara intel or a favour."
+      },
+      {
+       "label": "Mostly ryo",
+       "description": "Simple shop prices."
+      },
+      {
+       "label": "Favours only",
+       "description": "He wants missions, not money."
+      }
+     ]
+    },
+    {
+     "question": "Should Amado always plant a kill switch in what he builds (canon: voice locks, shutdown phrases)?",
+     "header": "Kill switch",
+     "options": [
+      {
+       "label": "Yes, removable (Recommended)",
+       "description": "Every modification comes with a hidden switch he can trigger once; pay or quest to remove it."
+      },
+      {
+       "label": "Only for enemies",
+       "description": "He only puts switches in Kara's things, not yours."
+      },
+      {
+       "label": "No",
+       "description": "No hidden switches."
+      }
+     ]
+    },
+    {
+     "question": "How should Amado relate to Orochimaru in NOIRM?",
+     "header": "Orochimaru",
+     "options": [
+      {
+       "label": "Rival scientists (Recommended)",
+       "description": "They know of each other; working with one cools the other; some samples only one can use."
+      },
+      {
+       "label": "Independent",
+       "description": "Unrelated systems."
+      },
+      {
+       "label": "Partners",
+       "description": "They trade research; later recipes need both labs."
+      }
+     ]
+    },
+    {
+     "question": "Should Amado's daughter Akebi and her spare body be part of his story?",
+     "header": "Akebi",
+     "options": [
+      {
+       "label": "Yes, quest line (Recommended)",
+       "description": "A sad side story: he asks you for things to revive her; you choose to help or stop him."
+      },
+      {
+       "label": "Mention only",
+       "description": "Lore in his dialogue, no quest."
+      },
+      {
+       "label": "No",
+       "description": "Leave it out."
+      }
+     ]
+    },
+    {
+     "question": "Can a player who is not a Kara ally use Amado's lab at all?",
+     "header": "Access",
+     "options": [
+      {
+       "label": "Yes, after trust (Recommended)",
+       "description": "First visits are limited; trust (missions, samples) opens deeper procedures."
+      },
+      {
+       "label": "Anyone, any time",
+       "description": "Open shop."
+      },
+      {
+       "label": "Outlaws only",
+       "description": "Only players with enough heat (wanted) can find him."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "science_clones",
+   "title": "Science clones: the body and memories, not the soul",
+   "pitch": "With a strong DNA sample, Amado can grow a clone of a ninja: their look, jutsu and memories, but not their self. A clone can become an ally, a bodyguard or a monster, with a kill phrase hidden in it. Canon gives us Delta (a clone of Amado's daughter) and Kashin Koji (a clone of Jiraiya).",
+   "canon": "Amado's first clone of his dead daughter Akebi had her voice, looks and memories but was 'a completely different person'; she became Delta (ch. 75). A new Delta model, 'Bronco', sleeps in a pod in Konoha to protect it (ch. 68). Kashin Koji is a clone of Jiraiya with toads, Sannin techniques and flames the Kāma can't absorb (ch. 47); in TBV he sees possible futures in 'compulsory updates', and Amado shuts him down with a code phrase (TBV ch. 35-36).",
+   "tier": "manga",
+   "crazy_canon": [
+    "A father clones his dead daughter and gets a stranger who remembers being her.",
+    "A dead legend (Jiraiya) returns as a masked clone who doesn't feel like Jiraiya.",
+    "Clones come with a spoken off-switch.",
+    "A clone can see the future, but only when an update arrives, like a seizure."
+   ],
+   "visuals": "Cloning pod: an upright 1x1x2 white capsule (#E8ECEF), frosted blue window (#9FD6E8), vents; growth shown as a silhouette that fills in over a day. Clone NPCs wear the original's skin with a faint lab mark (a tiny barcode stripe on the neck) and slightly duller eyes. Delta: pale-gold hair, visor, dark bodysuit; her eye beam is a white line with a pink edge. Kashin Koji: tall, long dark cloak, tengu-like mask, orange-white flames.",
+   "fits": [
+    "dna",
+    "gene_lab",
+    "ally",
+    "living_world",
+    "summon",
+    "amado"
+   ],
+   "questions": [
+    {
+     "question": "Should NOIRM have science clones grown from DNA samples?",
+     "header": "Allow it",
+     "options": [
+      {
+       "label": "Yes, at Amado's lab (Recommended)",
+       "description": "A rare procedure using a high-purity sample; the clone appears after some in-game days."
+      },
+      {
+       "label": "Story NPCs only",
+       "description": "Only canon-style clones (a Delta-like and a Kashin-Koji-like NPC), never player-made."
+      },
+      {
+       "label": "No",
+       "description": "Leave cloning out."
+      }
+     ]
+    },
+    {
+     "question": "What should a player's science clone be?",
+     "header": "Clone role",
+     "options": [
+      {
+       "label": "A crew mate (Recommended)",
+       "description": "It joins your crew with the original's look and jutsu, its own personality."
+      },
+      {
+       "label": "A guard",
+       "description": "It guards a place (your base, a lab) and doesn't travel."
+      },
+      {
+       "label": "A disposable fighter",
+       "description": "It fights for a while and then breaks down."
+      }
+     ]
+    },
+    {
+     "question": "Whose DNA can be cloned?",
+     "header": "Whose DNA",
+     "options": [
+      {
+       "label": "Clan NPCs and legends (Recommended)",
+       "description": "Any sampled clan ninja, and rare legend samples (Jiraiya-like) from labs."
+      },
+      {
+       "label": "Clan NPCs only",
+       "description": "No legends."
+      },
+      {
+       "label": "Even players",
+       "description": "Clone another player from their DNA, in multiplayer."
+      }
+     ]
+    },
+    {
+     "question": "How should a clone differ from the original ninja?",
+     "header": "Difference",
+     "options": [
+      {
+       "label": "Same skills, new self (Recommended)",
+       "description": "Canon: same body, jutsu and memories, but a different personality and loyalty."
+      },
+      {
+       "label": "Weaker copy",
+       "description": "About 70 % of the original's strength."
+      },
+      {
+       "label": "Unstable",
+       "description": "Strong, but it may go rogue at random."
+      }
+     ]
+    },
+    {
+     "question": "Should clones carry a spoken kill phrase like Kashin Koji?",
+     "header": "Kill phrase",
+     "options": [
+      {
+       "label": "Yes, the maker knows it (Recommended)",
+       "description": "The maker (you or Amado) can shut a clone down with a phrase or item; enemies can learn it."
+      },
+      {
+       "label": "No",
+       "description": "Clones are free beings."
+      },
+      {
+       "label": "Only Amado's",
+       "description": "Only clones Amado makes have one."
+      }
+     ]
+    },
+    {
+     "question": "Should Kashin Koji's future-sight exist in NOIRM?",
+     "header": "Prescience",
+     "options": [
+      {
+       "label": "As NPC hints (Recommended)",
+       "description": "A clone NPC who sometimes gives you a vision of a likely threat (a mission hint)."
+      },
+      {
+       "label": "As a player power",
+       "description": "A rare power: random 'updates' that warn of ambushes."
+      },
+      {
+       "label": "No",
+       "description": "Leave it out."
+      }
+     ]
+    },
+    {
+     "question": "How canon-strict should NOIRM's clones be about looks?",
+     "header": "Canon",
+     "options": [
+      {
+       "label": "Inspired, not copies (Recommended)",
+       "description": "Original characters in the same mould (a Delta-like cyborg, a masked toad clone), no franchise names."
+      },
+      {
+       "label": "Canon names",
+       "description": "Use Delta and Kashin Koji by name as NPCs."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "kara_faction",
+   "title": "Kara: the cyborg cult with regeneration cores (and Boro, the body-horror boss)",
+   "pitch": "A secret organisation of modified ninjas roams the world. Inners wear numbered face tattoos and carry a regeneration core that slides around inside them: hit it, or they keep getting up. Their brute, a Boro-like giant, breathes a virus mist and, when you rip out his core, swells into a mountain of flesh.",
+   "canon": "Kara ('husk') splits into Inners with Roman-numeral tattoos and Outers (CBR; ch. 14-15). All carry Amado's scientific ninja tools and a regeneration core that must be destroyed, 'the bigger the member, the more powerful' (ch. 42). Boro's body makes a black-mist virus that Kāma can't absorb; his blood carries the antibodies (ch. 41); he moves his healing core with hand signs and survives losing his head and half his body (ch. 41-42); Sarada's Sharingan finds the core and her Chidori destroys it; then his tools run wild into an 'Akira'-style mass (ch. 43) or a kaiju octopus (anime ep. 207). Victor regrows limbs and grows two giant arms; Deepa (anime-only) turns his skin to black carbon armour.",
+   "tier": "manga",
+   "crazy_canon": [
+    "A heart-like core crawls around inside them; kill the core or they get up without a head.",
+    "Boro's body brews a plague, and his own blood is the cure.",
+    "Pull the core out and the tools inside him run wild: he swells into a mountain of meat.",
+    "An old man sprouts two extra giant arms; another turns his skin into black diamond-hard carbon."
+   ],
+   "visuals": "Kara cloak: long, dark (#1B1A21), high collar, pale rim, a Roman numeral on the face. Core: a fist-sized node glowing lime (#C8FF5A) under the skin, visible with Byakugan or Sharingan, sliding between hits. Boro's mist: slow low cloud (#1E1B22) with greenish flecks. Runaway form: swells to 3x over 3 s, 8 spring-driven tentacles from the back, stretched seams drawn as dark-red lines (no extra blood). Sounds: core heartbeat thump that speeds up when hurt, mist hiss, flesh groans.",
+   "fits": [
+    "encounters",
+    "living_world",
+    "byakugan",
+    "sharingan",
+    "boss",
+    "bounty",
+    "hunts"
+   ],
+   "questions": [
+    {
+     "question": "How should the Kara-like cult appear in NOIRM's world?",
+     "header": "Presence",
+     "options": [
+      {
+       "label": "Rare roaming squads (Recommended)",
+       "description": "Small Inner squads roam and hunt for 'vessels' (Kāma carriers, modified players); hideouts can be raided."
+      },
+      {
+       "label": "Story arc only",
+       "description": "They show up only in a quest line."
+      },
+      {
+       "label": "World faction",
+       "description": "A full faction with territory, war events and recruitment."
+      }
+     ]
+    },
+    {
+     "question": "How should the regeneration core work on Kara enemies?",
+     "header": "Core",
+     "options": [
+      {
+       "label": "Weak spot that moves (Recommended)",
+       "description": "They regenerate until the core is hit; the core moves every few hits; dōjutsu users can see it."
+      },
+      {
+       "label": "Fixed weak spot",
+       "description": "Always in the chest."
+      },
+      {
+       "label": "Just tougher enemies",
+       "description": "No core mechanic, only high health and regeneration."
+      }
+     ]
+    },
+    {
+     "question": "Should NOIRM use the canon name 'Kara' and the numbered tattoos?",
+     "header": "Canon name",
+     "options": [
+      {
+       "label": "Original name, same idea (Recommended)",
+       "description": "An original cult name with numbered face tattoos; avoids copying franchise names."
+      },
+      {
+       "label": "Use 'Kara'",
+       "description": "Canon name, Inners and Outers as in the manga."
+      }
+     ]
+    },
+    {
+     "question": "How should the Boro-like boss's runaway form look and fight?",
+     "header": "Boss form",
+     "options": [
+      {
+       "label": "Swollen tentacle giant (Recommended)",
+       "description": "Anime-style: 3x size, tentacles, slow and huge; a new phase with new attacks."
+      },
+      {
+       "label": "Manga swelling mass",
+       "description": "A shapeless swelling blob that rolls and crushes."
+      },
+      {
+       "label": "No runaway phase",
+       "description": "End the fight when the core breaks."
+      }
+     ]
+    },
+    {
+     "question": "What should Boro's virus mist do to the player?",
+     "header": "Virus",
+     "options": [
+      {
+       "label": "Weakness until cured (Recommended)",
+       "description": "A 'virus' effect: weaker attacks and slower chakra regen until you take an antidote made from the boss's blood (canon)."
+      },
+      {
+       "label": "Damage over time",
+       "description": "Plain poison damage."
+      },
+      {
+       "label": "Chakra drain",
+       "description": "Drains chakra while you stand in it."
+      }
+     ]
+    },
+    {
+     "question": "Which other Kara members should be bosses or elites?",
+     "header": "Members",
+     "options": [
+      {
+       "label": "Victor and Deepa types (Recommended)",
+       "description": "An old regenerator with giant arms, and a carbon-skin bruiser (anime-only Deepa)."
+      },
+      {
+       "label": "Ao type too",
+       "description": "Add a veteran with a stolen Byakugan and prosthetics."
+      },
+      {
+       "label": "Boro only",
+       "description": "Keep it to one boss for now."
+      }
+     ]
+    },
+    {
+     "question": "What should defeating a Kara member drop?",
+     "header": "Rewards",
+     "options": [
+      {
+       "label": "Core and tool parts (Recommended)",
+       "description": "Their core and scientific ninja tool parts, for Amado's lab and prosthetics."
+      },
+      {
+       "label": "Ryo and bounty",
+       "description": "Bingo Book bounty money."
+      },
+      {
+       "label": "Both",
+       "description": "Parts plus bounty."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "kote_cartridges",
+   "title": "The Kote: jutsu cartridges anyone can fire",
+   "pitch": "A gauntlet that fires jutsu stored on little scroll cartridges, without your own chakra or training. It lets a weak ninja throw a nature they never learned, but in an exam or a spar it is cheating: get caught and you are disqualified and shamed, like Boruto.",
+   "canon": "Katasuke's Scientific Ninja Tool gauntlet stores pre-written jutsu on scroll cartridges and fires them without the user's own chakra (Boruto ch. 1-4, film, anime eps. 55-62). Naruto refused it for the Chūnin Exams; Boruto cheated with it (water and lightning against the Senka triplets ep. 57, Purple Lightning against Shinki ep. 61) and Naruto disqualified him (ch. 4). It was useless against Momoshiki (ep. 62). A related tool uploads digital data into a paper scroll.",
+   "tier": "manga",
+   "crazy_canon": [
+    "Jutsu on a cartridge: anyone can throw a nature they never trained.",
+    "The Hokage disqualifies his own son live in the arena.",
+    "Digital data written into an ink-and-paper scroll.",
+    "The same lab's tool accidentally revives the god it was aimed at (film)."
+   ],
+   "visuals": "A forearm gauntlet, steel-grey (#7C838C) with a black grip, a rotating cylinder chamber on top. Cartridges: tiny rolled scrolls with a coloured band per nature (fire #E0502A, water #3B8DE0, lightning #A98BFF, wind #7ED67E, earth #B08A4E). Firing: chamber clicks round, the band colour flashes on the knuckles, the jutsu leaves the fist, a spent paper curl ejects smoking. Sounds: click-click, paper puff, a small digital chirp.",
+   "fits": [
+    "jutsu",
+    "workshop",
+    "exams",
+    "nature",
+    "items"
+   ],
+   "questions": [
+    {
+     "question": "How should players get the Kote gauntlet?",
+     "header": "Getting it",
+     "options": [
+      {
+       "label": "Craft at a tool bench (Recommended)",
+       "description": "A new science tool bench crafts the gauntlet and cartridges from parts and scrolls."
+      },
+      {
+       "label": "Buy from engineers",
+       "description": "Sold by a science NPC in big villages."
+      },
+      {
+       "label": "Loot only",
+       "description": "Found in labs and on Kara members."
+      }
+     ]
+    },
+    {
+     "question": "Where should Kote jutsu cartridges come from?",
+     "header": "Cartridges",
+     "options": [
+      {
+       "label": "Record a known jutsu (Recommended)",
+       "description": "Someone who knows the jutsu records it onto a blank cartridge (you, a crew mate, a teacher)."
+      },
+      {
+       "label": "Buy them",
+       "description": "Pre-made cartridges in shops."
+      },
+      {
+       "label": "Both",
+       "description": "Record or buy."
+      }
+     ]
+    },
+    {
+     "question": "How strong should a Kote cartridge jutsu be?",
+     "header": "Strength",
+     "options": [
+      {
+       "label": "Weaker than real (Recommended)",
+       "description": "About 70 % of the real jutsu's power, one use per cartridge."
+      },
+      {
+       "label": "Same as real",
+       "description": "Full power, one use."
+      },
+      {
+       "label": "Stronger but rare",
+       "description": "Full power plus a bonus, very expensive."
+      }
+     ]
+    },
+    {
+     "question": "What should happen if a player uses the Kote in an exam or spar?",
+     "header": "Cheating",
+     "options": [
+      {
+       "label": "Disqualified if seen (Recommended)",
+       "description": "If a judge or rival sees it you lose the match and some respect, like Boruto."
+      },
+      {
+       "label": "Always allowed",
+       "description": "No rule against it."
+      },
+      {
+       "label": "Banned outright",
+       "description": "You can't use it in exams at all."
+      }
+     ]
+    },
+    {
+     "question": "Should NPCs use Kote gauntlets too?",
+     "header": "NPCs",
+     "options": [
+      {
+       "label": "Genin and Kara (Recommended)",
+       "description": "Weak genin (cheaters) and Kara tool users carry them."
+      },
+      {
+       "label": "Nobody",
+       "description": "Players only."
+      },
+      {
+       "label": "Many NPCs",
+       "description": "A common sight in modern villages."
+      }
+     ]
+    },
+    {
+     "question": "Which jutsu can go on a Kote cartridge?",
+     "header": "Limits",
+     "options": [
+      {
+       "label": "Basic nature jutsu (Recommended)",
+       "description": "Only basic and C-rank nature jutsu; no kekkei genkai, no forbidden jutsu."
+      },
+      {
+       "label": "Any non-clan jutsu",
+       "description": "Anything except clan secrets."
+      },
+      {
+       "label": "Anything",
+       "description": "Even kekkei genkai, if recorded by a carrier."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "shinjutsu_implants",
+   "title": "Shinjutsu from a god's corpse: Charm, Rebound and Senrigan",
+   "pitch": "Somewhere lie the remains of a god-level Ōtsutsuki. A sliver of those cells, implanted at a lab, can give a godly power no ninjutsu matches: a Charm that makes enemies lose the will to fight you, a Rebound that turns a hit back on the attacker, or Senrigan sight across the world. The rejection risk is extreme.",
+   "canon": "Shibai Ōtsutsuki ate many chakra fruits over millennia and evolved into godhood (Boruto ch. 75). Amado unknowingly gave his cyborgs Eida and Daemon Shinjutsu from Shibai's remains (ch. 75, 79). Eida's Charm makes almost anyone fall for her except Ōtsutsuki and blood relatives (ch. 58); her Senrigan sees anywhere and any moment of her life; her Omnipotence rewrote the world's memories, swapping Boruto and Kawaki (ch. 79). Daemon's power reflects attacks: a guard who tries to behead him loses his own head (ch. 59-63, anime ep. 288).",
+   "tier": "manga",
+   "crazy_canon": [
+    "A god's corpse used as lab material, implanted into children.",
+    "A girl who can't control her power and accidentally rewrites everyone's memories.",
+    "A boy you can't hurt: whatever you do to him happens to you instead.",
+    "Blood relatives and gods are the only ones immune to the Charm."
+   ],
+   "visuals": "Implant: a pale, faintly luminous sliver of cells in a jar (#F3EEE8 with a lavender sheen #B59BD9). Charm: a faint pink haze around the user (#FFB3D9), enemies' eyes soften. Rebound: on a hit, the attack's effect mirrors onto the attacker, a white outline flash and a glassy chime on the user. Senrigan: the screen edges vignette white and the map reveals briefly. Sounds: a choir-like shimmer for any Shinjutsu.",
+   "fits": [
+    "dna",
+    "gene_lab",
+    "living_world",
+    "combat",
+    "evasion",
+    "ai"
+   ],
+   "questions": [
+    {
+     "question": "How should a player find Shinjutsu cells?",
+     "header": "Getting it",
+     "options": [
+      {
+       "label": "Ultra-rare lab loot (Recommended)",
+       "description": "A tiny chance in hidden labs and Ōtsutsuki ruins, or a reward from a top boss."
+      },
+      {
+       "label": "Amado sells it",
+       "description": "Amado sells a sliver for a huge price."
+      },
+      {
+       "label": "Story reward",
+       "description": "Only at the end of a long quest."
+      }
+     ]
+    },
+    {
+     "question": "Which Shinjutsu should a player be able to get?",
+     "header": "Powers",
+     "options": [
+      {
+       "label": "Charm, Rebound, Senrigan (Recommended)",
+       "description": "Three, one per implant: Charm (enemies hesitate), Rebound (reflect window), Senrigan (world scan)."
+      },
+      {
+       "label": "Rebound only",
+       "description": "Only the simplest combat one."
+      },
+      {
+       "label": "Add Omnipotence",
+       "description": "Also a tiny Omnipotence (rewrite one NPC's memory of you)."
+      }
+     ]
+    },
+    {
+     "question": "What should happen if a Shinjutsu implant is rejected?",
+     "header": "Rejection",
+     "options": [
+      {
+       "label": "Death or near-death (Recommended)",
+       "description": "Very high risk: failing can kill you (or leave you downed for a day), like Hashirama cells."
+      },
+      {
+       "label": "Long sickness",
+       "description": "Days of heavy rejection effects, no death."
+      },
+      {
+       "label": "Just lost",
+       "description": "The cells are wasted, nothing else."
+      }
+     ]
+    },
+    {
+     "question": "How strong should Rebound be?",
+     "header": "Rebound",
+     "options": [
+      {
+       "label": "Short timed window (Recommended)",
+       "description": "Activate it for 1 s: hits in that window go back to the attacker; long cooldown."
+      },
+      {
+       "label": "Passive chance",
+       "description": "A small chance to reflect any hit."
+      },
+      {
+       "label": "Full canon",
+       "description": "Every melee hit reflects while active, a near-invincible state."
+      }
+     ]
+    },
+    {
+     "question": "Who is immune to Charm in NOIRM?",
+     "header": "Charm",
+     "options": [
+      {
+       "label": "Canon: kin and gods (Recommended)",
+       "description": "Your blood relatives (Lineage API) and Ōtsutsuki are immune, like canon."
+      },
+      {
+       "label": "Bosses only",
+       "description": "Only bosses and masters are immune."
+      },
+      {
+       "label": "Nobody",
+       "description": "It works on everyone, weaker on strong ninjas."
+      }
+     ]
+    },
+    {
+     "question": "Should Omnipotence exist as a world event?",
+     "header": "Omnipotence",
+     "options": [
+      {
+       "label": "Rare story event (Recommended)",
+       "description": "An NPC with Omnipotence can 'rewrite' the world: villages forget you or remember you as someone else, until fixed."
+      },
+      {
+       "label": "No",
+       "description": "Too big; leave it out."
+      },
+      {
+       "label": "Player power",
+       "description": "Let a player rewrite the world themselves."
+      }
+     ]
+    },
+    {
+     "question": "How canon-strict should Shinjutsu be?",
+     "header": "Canon",
+     "options": [
+      {
+       "label": "Inspired power set (Recommended)",
+       "description": "Keep the ideas (charm, reflect, far sight) with original names in-game."
+      },
+      {
+       "label": "Canon names",
+       "description": "Use Shinjutsu, Senrigan and the canon names."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "chakra_fruit",
+   "title": "Chakra fruit: evolution by eating a planet's life",
+   "pitch": "Ōtsutsuki evolve by eating chakra fruit, a planet's life squeezed into one fruit. In NOIRM a God Tree grows in the world and drains the land around it; if it fruits, whoever eats the fruit evolves (a power leap, a horn, a godly look). Ōtsutsuki NPC pairs come for it, and one may turn the other into a pill and eat him.",
+   "canon": "When an Ōtsutsuki's God Tree absorbs all life on a planet it forms a chakra fruit, 'colossal energy and genetic information'; eating it makes them evolve (Boruto ch. 75). Momoshiki and Kinshiki wanted one for immortality (film). When cornered, Momoshiki turned Kinshiki into a red pill (film) or chakra fruit (anime eps. 64-65) and ate him, growing a third Rinnegan on his forehead and growing to Kinshiki's size. Momoshiki has a Rinnegan in each palm that absorbs and fires back ninjutsu. Shibai reached godhood by eating many fruits (ch. 75).",
+   "tier": "manga",
+   "crazy_canon": [
+    "A species that eats planets, condensed into a fruit, and evolves by digestion.",
+    "Momoshiki turns his own partner into a pill and swallows him, then a third eye opens on his forehead.",
+    "Eyes in the palms that eat your jutsu and spit it back.",
+    "Enough fruits and you stop needing a body (Shibai)."
+   ],
+   "visuals": "God Tree: a huge pale tree (bark #DCD6C8) that slowly greys the biome around it. Fruit: fist-sized, red-orange (#D8422E) with gold seams (#F2C14E), glowing. Fusion (frame by frame, 2 s): partner kneels, glows, shrinks into a red fruit or pill; the eater swallows it; black skin with violet lines crawls over him (#151318 / #7B5BB6); a third eye opens on the forehead (Rinnegan rings, lavender); he grows to 1.6x. Palm eyes: 3x3 px ringed eyes that open over 4 ticks when absorbing. Sounds: deep chime, wet swallow, rising choir.",
+   "fits": [
+    "worldgen",
+    "living_world",
+    "tailed_beast",
+    "boss",
+    "dna",
+    "heat"
+   ],
+   "questions": [
+    {
+     "question": "Should a God Tree that grows a chakra fruit be a world event in NOIRM?",
+     "header": "World event",
+     "options": [
+      {
+       "label": "Rare late-game event (Recommended)",
+       "description": "Very rarely an Ōtsutsuki plants a tree somewhere; it drains the land for days; stop it or harvest it."
+      },
+      {
+       "label": "Story only",
+       "description": "Only in a final quest."
+      },
+      {
+       "label": "No",
+       "description": "No God Tree events."
+      }
+     ]
+    },
+    {
+     "question": "What should eating a chakra fruit do for the player?",
+     "header": "Eating it",
+     "options": [
+      {
+       "label": "Permanent evolution (Recommended)",
+       "description": "A big permanent jump (chakra, stats), a horn and paler look, plus huge heat: everyone hunts you."
+      },
+      {
+       "label": "Temporary god mode",
+       "description": "A few minutes of enormous power."
+      },
+      {
+       "label": "Unlock Shinjutsu",
+       "description": "It unlocks a Shinjutsu slot."
+      }
+     ]
+    },
+    {
+     "question": "How should the God Tree affect the land around it?",
+     "header": "Land drain",
+     "options": [
+      {
+       "label": "Grey-out spreading (Recommended)",
+       "description": "Blocks and mobs in a growing radius grey out and die; villages nearby panic."
+      },
+      {
+       "label": "Only visual",
+       "description": "Pale leaves and fog, no real damage."
+      },
+      {
+       "label": "Harsh",
+       "description": "Players near it lose health and chakra over time."
+      }
+     ]
+    },
+    {
+     "question": "Should Ōtsutsuki bosses come in pairs like Momoshiki and Kinshiki, with the fusion?",
+     "header": "Boss pair",
+     "options": [
+      {
+       "label": "Yes, with fusion (Recommended)",
+       "description": "A leader and a giant servant; at low health the leader turns the servant into a pill and eats it: phase 2 with a third eye."
+      },
+      {
+       "label": "Single bosses",
+       "description": "One Ōtsutsuki at a time, no fusion."
+      },
+      {
+       "label": "Pairs, no fusion",
+       "description": "A pair fight without the eating."
+      }
+     ]
+    },
+    {
+     "question": "How should palm eyes (absorb and fire back) work on Ōtsutsuki bosses?",
+     "header": "Palm eyes",
+     "options": [
+      {
+       "label": "Absorb and return (Recommended)",
+       "description": "The boss eats your jutsu and fires it back; use taijutsu and weapons, or overload it (canon: Naruto overloaded Delta)."
+      },
+      {
+       "label": "Absorb only",
+       "description": "It just eats jutsu."
+      },
+      {
+       "label": "No palm eyes",
+       "description": "Leave it out."
+      }
+     ]
+    },
+    {
+     "question": "How canon-strict should the Ōtsutsuki looks be?",
+     "header": "Looks",
+     "options": [
+      {
+       "label": "Original gods, same traits (Recommended)",
+       "description": "Original Ōtsutsuki-like characters: pale, white hair, horns, Byakugan and Rinnegan eyes; no canon names."
+      },
+      {
+       "label": "Canon characters",
+       "description": "Use Momoshiki and Kinshiki themselves."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "god_trees",
+   "title": "Claw Grimes and the God Tree clones",
+   "pitch": "A monster of pale bark eats a ninja, who becomes a tree with their face frozen in the trunk. From that tree a thorny soul-seed grows, and when it hatches, a living copy of the victim walks out: same face, same jutsu, a new self that hunts the people the victim loved. Steal the seed back to free the victim.",
+   "canon": "Code's Claw Marks are iron from his blood plus chakra; Kāma can't absorb them (ch. 72). Freed from his limiters, he dices the Ten-Tails into humanoid pieces (ch. 72). In TBV, Claw Grimes absorb people, who fall unconscious inside trees; Thorn Soul Bulbs (Togedama) carry the victim's essence; harvested, they hatch humanoid God Trees: Jura (the Ten-Tails itself), Hidari (Sasuke), Matsuri (Moegi), Ryū (Shinki), Mamushi (Bug). Each hunts the people its source loves; devouring brings knowledge, and until then they can't kill the planet (TBV ch. 12-18). A knocked-out tree drops its bulb, which rots if not revived; bulbs are the key to freeing victims (TBV ch. 12).",
+   "tier": "manga",
+   "crazy_canon": [
+    "The Ten-Tails is diced into people.",
+    "A monster eats your friend, grows their face on a tree, and a seed hatches a perfect copy that wants to eat the person your friend loved.",
+    "The copy's soul-seed rots if nobody revives it.",
+    "A god-tree who wants to understand humans and cooks dinner with the enemy's strategist."
+   ],
+   "visuals": "Claw Mark: 3-5 parallel jagged strokes on a surface, rust-black (#3A1F1A) with a dull red glow (#A33A2C). Claw Grime: a 2.5-block thin pale humanoid of bark and bone (#DCD6C8, grey cracks #8A8478), a claw-slash instead of a face, root-tipped fingers, a twitchy hunched walk. Victim tree: 3 blocks, the victim's face in the trunk with closed eyes. Thorn Soul Bulb: a fist-sized thorny bulb (#C9D8B0, dark thorns #3C4A2A) that pulses; rotting turns it brown. God Tree clone: the victim's skin desaturated toward bark-white (35 %), thin bark seams on cheeks and hands, pale eyes. Birth (3 s): bulb splits, roots stand up, knot into a body, bark smooths into skin, eyes open. Sounds: creaks, sap drips, a hollow whistle, a seed-pod crack.",
+   "fits": [
+    "hashirama_cells",
+    "wood_release",
+    "downed",
+    "lineage",
+    "ally",
+    "rivals",
+    "space_time",
+    "living_world"
+   ],
+   "questions": [
+    {
+     "question": "How should Claw Grimes appear in NOIRM's world?",
+     "header": "Spawning",
+     "options": [
+      {
+       "label": "From marks in ruins (Recommended)",
+       "description": "Claw Marks appear in certain ruins and battlefields at night; Grimes crawl out of them."
+      },
+      {
+       "label": "Boss summons",
+       "description": "Only a Code-like boss creates them."
+      },
+      {
+       "label": "World event wave",
+       "description": "A rare event spreads marks over a whole region."
+      }
+     ]
+    },
+    {
+     "question": "What should happen when a Claw Grime catches a downed ninja?",
+     "header": "Absorbed",
+     "options": [
+      {
+       "label": "Becomes a tree (Recommended)",
+       "description": "If nobody carries the downed ninja away in time, they become a victim tree (players: you are trapped until freed or you give up)."
+      },
+      {
+       "label": "Instant death",
+       "description": "Just a kill."
+      },
+      {
+       "label": "NPCs only",
+       "description": "Only NPCs can be absorbed, never players."
+      }
+     ]
+    },
+    {
+     "question": "Should a God Tree clone copy a real NPC or player it absorbed?",
+     "header": "Copy who",
+     "options": [
+      {
+       "label": "Yes, real victims (Recommended)",
+       "description": "It copies the actual victim's look and jutsu: your crew mate or rival can come back as a hostile copy."
+      },
+      {
+       "label": "Generic clones",
+       "description": "Copies are random ninjas, not people you know."
+      },
+      {
+       "label": "Canon-like named trees",
+       "description": "Fixed named trees, not copies of your people."
+      }
+     ]
+    },
+    {
+     "question": "Whom should a God Tree clone hunt?",
+     "header": "Its target",
+     "options": [
+      {
+       "label": "The victim's loved ones (Recommended)",
+       "description": "Its source's crew mates, family (Lineage API) and rival, like canon."
+      },
+      {
+       "label": "The nearest player",
+       "description": "Simple hostile mob."
+      },
+      {
+       "label": "Whoever freed it",
+       "description": "It hunts the player who harvested its bulb."
+      }
+     ]
+    },
+    {
+     "question": "How should players free a victim trapped in a tree?",
+     "header": "Rescue",
+     "options": [
+      {
+       "label": "Return the bulb (Recommended)",
+       "description": "Defeat the clone, take its Thorn Soul Bulb before it rots, bring it to the tree with a medic or sealer."
+      },
+      {
+       "label": "Destroy the tree",
+       "description": "Chop the tree to free them, at a cost."
+      },
+      {
+       "label": "No rescue",
+       "description": "Victims are lost."
+      }
+     ]
+    },
+    {
+     "question": "How strong should God Tree clones be?",
+     "header": "Strength",
+     "options": [
+      {
+       "label": "Victim plus tree powers (Recommended)",
+       "description": "The victim's jutsu plus regeneration, flight and Wood Release from tree cells; a mini-boss."
+      },
+      {
+       "label": "Same as victim",
+       "description": "Exactly the victim's strength."
+      },
+      {
+       "label": "Boss level",
+       "description": "Every clone is a full boss."
+      }
+     ]
+    },
+    {
+     "question": "Should a Jura-like leader (the Ten-Tails as a person) exist?",
+     "header": "Leader",
+     "options": [
+      {
+       "label": "Late-game boss (Recommended)",
+       "description": "A towering pale god-tree leader who appears when several clones exist; beating him stops the spread."
+      },
+      {
+       "label": "No",
+       "description": "Keep only Grimes and clones."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "jogan_possession",
+   "title": "The Jōgan and the god behind your eyes",
+   "pitch": "A Kāma carrier's right eye can change: in the anime it becomes the Jōgan (it sees hostility, chakra points and hidden dimensions, and opens portals); in the manga it is a dead god's Byakugan, borrowed. The more you use it, the more the god inside wakes up and may take you over in a mind fight.",
+   "canon": "Anime: Boruto's Jōgan ('Pure Eye') turns his right eye white-blue, sees contaminated chakra, detects hostility and dimensional barriers, and teleported him and Sumire to another dimension (anime eps. 10-13). Manga: the Jōgan is never named; Boruto shows Momoshiki's Byakugan in his right eye (ch. 61; TBV ch. 29), and in TBV it sits where his lost eye was (TBV ch. 35-36). Momoshiki possesses Boruto (ch. 43, 54) and takes full control when Boruto's despair grows (ch. 75); using Kāma gives him an opening (TBV ch. 36, 38).",
+   "tier": "manga",
+   "crazy_canon": [
+    "A boy wears a dead god's eye in the empty socket where his own eye was cut out.",
+    "The more power he takes, the more the god wakes behind his eyes.",
+    "He dies with a hole in his chest and the god inside revives him."
+   ],
+   "visuals": "Jōgan (anime): a white-blue iris (#EAF6FF, outer ring #7FC6F0) with a star-like geometric pupil; thin cyan lines (#56C2FF) radiate around the socket while active; portals are oval space-ripples with a blue edge (#4FB0FF). Manga version: a Byakugan-like pale eye with veins in the right socket. Possession: the Kāma lines plus a single ivory horn, and a deeper second voice layered on your sounds. Sounds: a thin rising tone as it opens.",
+   "fits": [
+    "dojutsu",
+    "byakugan",
+    "threat_sense",
+    "mind_fight",
+    "curse_mark",
+    "eye_surgery",
+    "kama"
+   ],
+   "questions": [
+    {
+     "question": "Which version of Boruto's eye should NOIRM build?",
+     "header": "Version",
+     "options": [
+      {
+       "label": "Both, by source (Recommended)",
+       "description": "A Jōgan for Kāma carriers with Hyūga or Uzumaki blood (anime), and a borrowed Ōtsutsuki Byakugan for anyone with a Kāma (manga)."
+      },
+      {
+       "label": "Anime Jōgan only",
+       "description": "The named Jōgan with portals."
+      },
+      {
+       "label": "Manga Byakugan only",
+       "description": "Strict manga: a borrowed Byakugan, no Jōgan."
+      }
+     ]
+    },
+    {
+     "question": "What should the Jōgan be able to do?",
+     "header": "Powers",
+     "options": [
+      {
+       "label": "Sense, see, portal (Recommended)",
+       "description": "Hostility sense, chakra-point sight and finding hidden dimensional rifts; portals only at a high level."
+      },
+      {
+       "label": "Sense only",
+       "description": "Just hostility and chakra sight."
+      },
+      {
+       "label": "Everything canon",
+       "description": "Including teleporting into other dimensions at will."
+      }
+     ]
+    },
+    {
+     "question": "How should possession by the god in the Kāma work?",
+     "header": "Possession",
+     "options": [
+      {
+       "label": "Mind fight at thresholds (Recommended)",
+       "description": "At high progress or near death, the god tries to take over: a mind-fight scene; lose and he controls your body for a while."
+      },
+      {
+       "label": "Random takeover",
+       "description": "A chance each time you use the eye."
+      },
+      {
+       "label": "No possession",
+       "description": "The eye is just a power."
+      }
+     ]
+    },
+    {
+     "question": "Can a player who lost an eye get an Ōtsutsuki eye in the socket (TBV)?",
+     "header": "Lost eye",
+     "options": [
+      {
+       "label": "Yes, with a Kāma (Recommended)",
+       "description": "With a Kāma, a lost right eye regrows as the god's eye: stronger, more possession."
+      },
+      {
+       "label": "Through surgery",
+       "description": "An eye surgery can fit one from a dead Ōtsutsuki."
+      },
+      {
+       "label": "No",
+       "description": "Eyes stay lost."
+      }
+     ]
+    },
+    {
+     "question": "What should the Jōgan or borrowed eye cost to use?",
+     "header": "Cost",
+     "options": [
+      {
+       "label": "Kāma progress (Recommended)",
+       "description": "Each use adds a little Kāma takeover progress."
+      },
+      {
+       "label": "Chakra only",
+       "description": "A normal chakra cost."
+      },
+      {
+       "label": "Both",
+       "description": "Chakra plus progress."
+      }
+     ]
+    },
+    {
+     "question": "Should NPCs ever have a Jōgan?",
+     "header": "NPCs",
+     "options": [
+      {
+       "label": "No, players only (Recommended)",
+       "description": "Keep it ultra-rare: only a player can have it."
+      },
+      {
+       "label": "Rare boss",
+       "description": "One rare boss has it."
+      },
+      {
+       "label": "Yes",
+       "description": "A few Kāma-carrier NPCs."
+      }
+     ]
+    },
+    {
+     "question": "How should the god's voice show during possession?",
+     "header": "Voice",
+     "options": [
+      {
+       "label": "Text and a voice layer (Recommended)",
+       "description": "His lines appear in chat, the screen tints, and a deeper voice layer plays on your sounds."
+      },
+      {
+       "label": "Text only",
+       "description": "Chat lines only."
+      },
+      {
+       "label": "Nothing",
+       "description": "No god's voice."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "nue_summon",
+   "title": "Nue: the bomb-beast that loves you",
+   "pitch": "A secret program sealed a chimera beast into a child, fed it on people's negative feelings and built it as a suicide bomb. In NOIRM, Nue is a sealed summon that lives in your hand, grows by eating negative chakra, and can be ordered to explode, unless it loves you too much to do it.",
+   "canon": "Anime only. Sumire Kakei carried Nue, a Danzō-era fail-safe that needed people's negative chakra to awaken (anime eps. 11-13). Released, it was defeated by Boruto (ep. 14); the Gozu Tennō technique was removed from her (ep. 15). Nue returned, lost control (ep. 102), then saved Boruto against Sumire's orders (ep. 103); Sumire joined the Scientific Ninja Weapons Team to work with it. Search summaries (wiki pages unread): the seal used Hashirama cells; Nue was built to detonate; it saw Sumire as a parent and refused; it lives sealed in her left hand; it is a chimera with a monkey head, white mane, tanuki body, tiger legs, a white snake tail and yellow eyes.",
+   "tier": "anime",
+   "crazy_canon": [
+    "A schoolgirl carries a bomb-beast fed on people's bad feelings.",
+    "The bomb loved its keeper and refused to go off.",
+    "The seal was built with a dead Hokage's cells (unverified)."
+   ],
+   "visuals": "Small form: cat-sized, a round grey-brown tanuki body (#8A7766), cream belly, a white mane tuft, big yellow eyes (#FFD23F). Grown form: 3 blocks long, a monkey head with fangs and a white mane (#F2F0EA), tanuki-brown body (#6E5A48), orange tiger legs with black stripes (#D8842E / #1E1A16), a white snake tail with its own head (#ECEAE4). Growth steps: smoke puff, size step, roar (5 ticks each). Sounds: chittering cat-monkey call; a big roar layered with a snake hiss from the tail.",
+   "fits": [
+    "summon",
+    "hashirama_cells",
+    "creature_pipeline",
+    "ally",
+    "living_world"
+   ],
+   "questions": [
+    {
+     "question": "How should a player get the Nue summon?",
+     "header": "Getting it",
+     "options": [
+      {
+       "label": "Rescue a sealed child (Recommended)",
+       "description": "A quest frees a child carrying Nue; it binds to you when the child is safe (or the child joins your crew)."
+      },
+      {
+       "label": "Root lab loot",
+       "description": "A sealing scroll found in a Root-like secret lab."
+      },
+      {
+       "label": "Both",
+       "description": "Either way."
+      }
+     ]
+    },
+    {
+     "question": "How should Nue grow?",
+     "header": "Growth",
+     "options": [
+      {
+       "label": "Eats negative chakra (Recommended)",
+       "description": "It grows from fights near it (enemies' fear and pain): small, medium, large stages."
+      },
+      {
+       "label": "Levels with you",
+       "description": "It grows with your level."
+      },
+      {
+       "label": "Fixed size",
+       "description": "No growth."
+      }
+     ]
+    },
+    {
+     "question": "Should Nue be able to self-destruct, as canon's suicide device?",
+     "header": "Explosion",
+     "options": [
+      {
+       "label": "Yes, if bond is low (Recommended)",
+       "description": "You can order a huge explosion; with a high bond Nue refuses and saves you instead (canon)."
+      },
+      {
+       "label": "Always can",
+       "description": "A last-resort bomb whenever you want."
+      },
+      {
+       "label": "Never",
+       "description": "No explosion."
+      }
+     ]
+    },
+    {
+     "question": "Where should Nue live when not summoned?",
+     "header": "Sealed",
+     "options": [
+      {
+       "label": "Sealed in your hand (Recommended)",
+       "description": "A seal mark on the left hand; it pops out in smoke when summoned, like canon."
+      },
+      {
+       "label": "Follows like a pet",
+       "description": "Always out, following you."
+      },
+      {
+       "label": "In a scroll",
+       "description": "Like other summons, from a scroll."
+      }
+     ]
+    },
+    {
+     "question": "How strong should a fully grown Nue be?",
+     "header": "Strength",
+     "options": [
+      {
+       "label": "Like a toad boss (Recommended)",
+       "description": "About as strong as a big toad summon: a real fight partner."
+      },
+      {
+       "label": "Companion level",
+       "description": "Helpful but weaker than you."
+      },
+      {
+       "label": "Beast level",
+       "description": "Close to a small tailed beast."
+      }
+     ]
+    },
+    {
+     "question": "How canon-strict should Nue's look be (it follows the Japanese yōkai nue)?",
+     "header": "Look",
+     "options": [
+      {
+       "label": "Yōkai-faithful (Recommended)",
+       "description": "Monkey head, tanuki body, tiger legs, snake tail: the folk-legend chimera, which canon also follows."
+      },
+      {
+       "label": "Cuter",
+       "description": "Softer and rounder at every stage."
+      },
+      {
+       "label": "Scarier",
+       "description": "More monster than pet."
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
