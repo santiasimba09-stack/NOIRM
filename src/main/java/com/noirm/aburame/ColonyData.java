@@ -22,6 +22,10 @@ import java.util.UUID;
  */
 public final class ColonyData {
     private boolean has;
+    /** Turned off with {@code /noirm aburame off}. */
+    private boolean dormant;
+    /** Given by the grant command, so a clan without the colony perk keeps it. */
+    private boolean granted;
     private final EnumMap<Species, Integer> body = new EnumMap<>(Species.class);
     /** Species you host (kikaichū first; slots open with hive rank). */
     private final Set<Species> hosted = new LinkedHashSet<>();
@@ -74,8 +78,32 @@ public final class ColonyData {
     /** One of your hives: where it is and how many it held when last seen. */
     public record HiveRef(String dimension, BlockPos pos, int count) {}
 
+    /** Whether you have a colony that is awake ({@code /noirm aburame off} puts it to sleep: it then counts as none). */
     public boolean has() {
+        return has && !dormant;
+    }
+
+    /** Whether you carry a colony at all, awake or asleep. */
+    public boolean owned() {
         return has;
+    }
+
+    /** Asleep ({@code /noirm aburame off}): no insects out, no breeding, no techniques, no HUD, until turned on. */
+    public boolean dormant() {
+        return dormant;
+    }
+
+    public void setDormant(boolean dormant) {
+        this.dormant = dormant;
+    }
+
+    /** Given by {@code /noirm aburame grant} (cheats): kept even without Aburame blood. */
+    public boolean granted() {
+        return granted;
+    }
+
+    public void setGranted(boolean granted) {
+        this.granted = granted;
     }
 
     public void setHas(boolean has) {
@@ -397,6 +425,8 @@ public final class ColonyData {
     public CompoundTag save() {
         CompoundTag tag = new CompoundTag();
         tag.putBoolean("Has", has);
+        tag.putBoolean("Dormant", dormant);
+        tag.putBoolean("Granted", granted);
         CompoundTag counts = new CompoundTag();
         body.forEach((s, n) -> counts.putInt(s.key(), n));
         tag.put("Body", counts);
@@ -459,6 +489,8 @@ public final class ColonyData {
 
     public void load(CompoundTag tag) {
         has = tag.getBoolean("Has");
+        dormant = tag.getBoolean("Dormant");
+        granted = tag.getBoolean("Granted");
         body.clear();
         CompoundTag counts = tag.getCompound("Body");
         for (Species s : Species.values()) {

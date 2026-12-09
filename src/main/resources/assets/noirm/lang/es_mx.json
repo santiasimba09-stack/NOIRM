@@ -5400,5 +5400,12 @@
   "help.noirm.living.rival_act": "Tu rival hace algo ya.",
   "help.noirm.living.origin": "Tu historia de origen y tu primera misión.",
   "help.noirm.living.origin_set": "Date un origen (equipo, padres, misión; te quedas donde estás).",
-  "help.noirm.living.parents": "Tus padres: quiénes son y cómo están."
+  "help.noirm.living.parents": "Tus padres: quiénes son y cómo están.",
+  "command.noirm.aburame.off": "Tu colonia se duerme: sin insectos, sin panel de colonia y sin técnicas de insectos hasta /noirm aburame on.",
+  "command.noirm.aburame.on": "Tu colonia despierta.",
+  "command.noirm.aburame.already_off": "Tu colonia ya está dormida.",
+  "command.noirm.aburame.already_on": "Tu colonia ya está despierta.",
+  "command.noirm.aburame.asleep": "Tu colonia está dormida. Despiértala con /noirm aburame on.",
+  "help.noirm.aburame.off": "Duerme tu colonia de insectos: se quedan dentro, quietos, sin panel ni técnicas.",
+  "help.noirm.aburame.on": "Despierta de nuevo tu colonia de insectos."
 }

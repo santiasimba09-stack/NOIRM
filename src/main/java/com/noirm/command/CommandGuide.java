@@ -186,6 +186,8 @@ public final class CommandGuide {
         section("aburame")
                 .add("status", "/noirm aburame", "/noirm aburame", false)
                 .add("recall", "/noirm aburame recall", "/noirm aburame recall", false)
+                .add("off", "/noirm aburame off", "/noirm aburame off", false)
+                .add("on", "/noirm aburame on", "/noirm aburame on", false)
                 .add("grant", "/noirm aburame grant [rinkaichu]", "/noirm aburame grant", true)
                 .add("set", "/noirm aburame set <count> [species]", "/noirm aburame set 20000 kikaichu", true)
                 .add("rank", "/noirm aburame rank <nestling|genin|chunin|jonin|clan_master|living_hive>", "/noirm aburame rank chunin", true)

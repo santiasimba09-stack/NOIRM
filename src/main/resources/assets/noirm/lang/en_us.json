@@ -5400,5 +5400,12 @@
   "help.noirm.living.rival_act": "Your rival does one thing now.",
   "help.noirm.living.origin": "Your origin story and first quest.",
   "help.noirm.living.origin_set": "Give yourself an origin (gear, parents, quest; you stay where you are).",
-  "help.noirm.living.parents": "Your parents: who they are and how they are."
+  "help.noirm.living.parents": "Your parents: who they are and how they are.",
+  "command.noirm.aburame.off": "Your colony goes to sleep: no insects, no colony HUD and no insect techniques until /noirm aburame on.",
+  "command.noirm.aburame.on": "Your colony wakes up.",
+  "command.noirm.aburame.already_off": "Your colony is already asleep.",
+  "command.noirm.aburame.already_on": "Your colony is already awake.",
+  "command.noirm.aburame.asleep": "Your colony is asleep. Wake it with /noirm aburame on.",
+  "help.noirm.aburame.off": "Put your insect colony to sleep: the insects stay inside, quiet, with no HUD or techniques.",
+  "help.noirm.aburame.on": "Wake your insect colony again."
 }
