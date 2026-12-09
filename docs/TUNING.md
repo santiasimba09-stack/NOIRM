@@ -48,6 +48,15 @@ Ranges are "safe" in the sense that nothing breaks; outside them, things still w
 | Uzumaki jinchūriki pool | same file → `perks.jinchuriki_pool` | With a beast inside, the pool is ×(1 + `chakra_pool` + this) | 0–200 | data + `/reload` |
 | Any clan's bonuses | `data/noirm/clans/<clan>.json` → `perks` | Each key is a perk (meanings in `com.noirm.traits.Perk`). `0.35` = +35% for percent perks; `max_health: 10` = +10 health points (5 hearts) | percent perks −0.9…3 | data + `/reload` |
 | Clan odds (who you roll) | `data/noirm/clan_odds/canon.json` → `canon_share`, `weights.<clan>` | `canon_share`: chance a new character is a canon clan (0.8 = 80%). `weights`: relative odds between canon clans (Nara 60 vs Uchiha 35 = Nara is ~1.7× as likely) | `canon_share` 0–1; weights 0–200 (0 = never) | data + `/reload` (affects new characters and NPCs) |
+| Pure vs two clans | `data/noirm/bloodlines/rules.json` → `pure_chance` | Chance a new character (or NPC) is one pure clan; the rest have a father's and a mother's clan | 0–1 (0.3) | data + `/reload` (new characters) |
+| How perks split between parents | same file → `dominant_share` | Chance each perk or trait comes from the dominant parent (the other parent's otherwise) | 0.5–1 (0.6) | data + `/reload` |
+| How many natures people roll | same file → `nature_counts` | Odds of 1, 2, 3 elemental affinities | ([0.89, 0.10, 0.01]) | data + `/reload` |
+| Which natures a clan leans to | same file → `nature_bias.clans.<clan>` | Weight per nature (`fire: 80`); `baseline` is shared by the natures not listed. Unlisted clans use their own JSON natures | 0–100 | data + `/reload` |
+| Rare pairs | same file → `rare_pairs[].keep`, `rare_pair_heat`, `rare_pair_respect` | `keep`: share of times a rolled rival pair is kept (0.04 = 4%); heat added; crew respect multiplier from either clan | keep 0–1 | data + `/reload` |
+| Waking the sleeping kekkei genkai | same file → `dormant.chance`, `dormant.per_crisis` | Chance a crisis (near-death awakening) wakes it, plus this per earlier crisis | 0–1 | data + `/reload` |
+| Two natures fusing in a crisis | same file → `release.chance`, `per_crisis`, `triple_factor` | As above, for Lava, Boil, Storm…; Dust × `triple_factor` | 0–1 | data + `/reload` |
+| Half-blood specials | same file → `specials[]` (`clans`, `perks`) | A pair's named bonus; perk keys as in clan files | — | data + `/reload` |
+| Chakra colours | same file → `chakra` | `classic_share` of people get a blue hue in `classic_hue`; saturation and brightness ranges | — | data + `/reload` (`/noirm bloodline chakra` rerolls yours) |
 | A talent's strength | `data/noirm/traits/<talent>.json` → `modifiers` | Same perk keys as clans; `weight` = how often it is rolled | — | data + `/reload` |
 | Chakra cost of all jutsu | config `difficulty.chakraCost` | 1.0 normal, 0.5 = half price (players only) | 0.1–10 | config |
 

@@ -81,6 +81,8 @@ public class SparringNinja extends PathfinderMob implements CombatStats, CombatL
 
     /** Clan id, chosen when first needed (or from the {@code Clan} NBT tag). */
     private String clanId = "";
+    /** A mixed ninja's blood (docs/WAVE_UNIQUE.md Part A): both clans, inherited perks, rolled natures; NONE = one clan as its file says. */
+    private com.noirm.clan.Bloodline blood = com.noirm.clan.Bloodline.NONE;
     private final EnumMap<Nature, Float> natures = new EnumMap<>(Nature.class);
     private final List<ResourceLocation> jutsu = new ArrayList<>();
 
@@ -166,9 +168,11 @@ public class SparringNinja extends PathfinderMob implements CombatStats, CombatL
     @Override
     public void aiStep() {
         if (!level().isClientSide() && clanId.isEmpty() && rollsClan() && level().getServer() != null) {
-            Clan rolled = WorldClans.get(level().getServer()).rollForNewcomer(getRandom());
-            joinClan(rolled);
-            com.noirm.dojutsu.SharinganAwakening.rollNpcDormant(this, rolled); // some Uchiha haven't awakened yet
+            // NPCs roll one or two clans like the player (docs/WAVE_UNIQUE.md A.6)
+            com.noirm.clan.Bloodline rolled = com.noirm.clan.Bloodlines.roll(level().getServer(), getRandom());
+            Clan dominant = WorldClans.get(level().getServer()).find(rolled.dominant()).orElseThrow();
+            joinLineage(rolled);
+            com.noirm.dojutsu.SharinganAwakening.rollNpcDormant(this, dominant); // some Uchiha haven't awakened yet
         }
         if (!level().isClientSide() && !tailsDecided) {
             tailsDecided = true;
@@ -644,9 +648,51 @@ public class SparringNinja extends PathfinderMob implements CombatStats, CombatL
         return super.mobInteract(player, hand);
     }
 
+    /**
+     * Takes on a rolled bloodline (docs/WAVE_UNIQUE.md A.6): the dominant clan as {@link #joinClan}, then the
+     * blood's natures and the second clan's name. Its perks come from the blood ({@code Perks.totals}).
+     */
+    public void joinLineage(com.noirm.clan.Bloodline rolled) {
+        if (level().getServer() == null) {
+            return;
+        }
+        WorldClans clans = WorldClans.get(level().getServer());
+        Clan dominant = clans.find(rolled.dominant()).orElse(null);
+        if (dominant == null) {
+            return;
+        }
+        joinClan(dominant);
+        blood = rolled;
+        Clan second = rolled.isPure() ? null : clans.find(rolled.second()).orElse(null);
+        if (second != null) {
+            entityData.set(CLAN_NAME, dominant.name() + "-" + second.name());
+            if (!level().isClientSide() && !(this instanceof ShadowClone) && getRandom().nextBoolean()) {
+                com.noirm.gear.ClanOutfits.equip(this, second, getRandom()); // clan clothing from either parent
+            }
+        }
+        if (!rolled.natures().isEmpty()) {
+            natures.clear();
+            natures.putAll(rolled.natures());
+            allyState.learned().forEach(natures::putIfAbsent);
+            rebuildJutsu();
+        }
+        com.noirm.traits.Perks.forget(this);
+    }
+
+    /** The ninja's blood: both clans (Lineage API, docs/CLANS.md); NONE for a single clan as its file says. */
+    public com.noirm.clan.Bloodline blood() {
+        return blood;
+    }
+
+    /** The second clan's id, or "". */
+    public String secondClanId() {
+        return blood.second();
+    }
+
     /** Takes on a clan's natures, jutsu and (for the Uchiha) an active Sharingan. */
     public void joinClan(Clan clan) {
         clanId = clan.id();
+        blood = com.noirm.clan.Bloodline.NONE;
         entityData.set(CLAN_NAME, clan.name());
         if (!NinjaLook.fits(entityData.get(SKIN), clan.id())) {
             entityData.set(SKIN, NinjaLook.random(clan.id(), getRandom()));
@@ -1013,6 +1059,9 @@ public class SparringNinja extends PathfinderMob implements CombatStats, CombatL
         tag.putFloat("Speed", speed);
         tag.putFloat("Taijutsu", taijutsu);
         tag.putString("Clan", clanId);
+        if (!blood.dominant().isEmpty()) {
+            tag.put("Blood", blood.save());
+        }
         tag.putByte("Sharingan", entityData.get(SHARINGAN));
         tag.putInt("Tails", tails());
         if (style != null) {
@@ -1158,7 +1207,11 @@ public class SparringNinja extends PathfinderMob implements CombatStats, CombatL
         loadJutsuSet(tag);
         if (!savedClan.isEmpty() && level().getServer() != null) {
             WorldClans.get(level().getServer()).find(savedClan).ifPresent(clan -> {
-                joinClan(clan);
+                if (tag.contains("Blood")) {
+                    joinLineage(com.noirm.clan.Bloodline.load(tag.getCompound("Blood")));
+                } else {
+                    joinClan(clan);
+                }
                 if (tag.contains("Sharingan")) {
                     entityData.set(SHARINGAN, tag.getByte("Sharingan"));
                     rebuildJutsu(); // the saved eyes decide the Sharingan genjutsu

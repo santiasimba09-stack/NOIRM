@@ -155,6 +155,11 @@ public final class AwakeningSystem {
             }
             case WILL -> "title.noirm.awakening.will";
         };
+        // The big moment may wake what sleeps in the blood: a second clan's kekkei genkai, or a two-nature release.
+        String blood = com.noirm.clan.Bloodlines.onCrisis(player, data, player.getRandom().nextFloat());
+        if (blood != null) {
+            subtitle = blood;
+        }
         data.markPowersDirty();
         effects(player, subtitle);
     }
@@ -165,7 +170,13 @@ public final class AwakeningSystem {
         if (awakening.isLockedIn()) {
             awakening.setLockedInTicks(awakening.lockedInTicks() - 1);
             if (player.tickCount % 4 == 0 && player.level() instanceof ServerLevel level) {
-                level.sendParticles(ParticleTypes.END_ROD, player.getX(), player.getY() + 1, player.getZ(), 2, 0.4, 0.6, 0.4, 0.02);
+                int c = data.identity().chakraColor(); // the aura in the character's own chakra colour
+                if (c == 0) {
+                    level.sendParticles(ParticleTypes.END_ROD, player.getX(), player.getY() + 1, player.getZ(), 2, 0.4, 0.6, 0.4, 0.02);
+                } else {
+                    com.noirm.vfx.Vfx.aura(level, player.position(), player.getBbWidth(), player.getBbHeight(),
+                            new com.noirm.vfx.Vfx.Palette(0xFFFFFF, c, 0x101018, c), 3);
+                }
             }
             if (!awakening.isLockedIn()) {
                 awakening.setNatureSurge(false);
