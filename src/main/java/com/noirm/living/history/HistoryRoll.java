@@ -67,6 +67,13 @@ public final class HistoryRoll {
         return h;
     }
 
+    /** Forgets the roll entirely (its pages, away masters and the saved state): the game tests clean up with this. */
+    public static void clear(ServerLevel level) {
+        WorldHistory h = WorldHistory.get(level.getServer());
+        undo(level, h);
+        h.reset();
+    }
+
     /** Takes back what a previous roll put into the world. */
     private static void undo(ServerLevel level, WorldHistory h) {
         BingoBook book = BingoBook.get(level.getServer());

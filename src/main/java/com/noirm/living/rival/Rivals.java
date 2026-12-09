@@ -250,7 +250,7 @@ public final class Rivals {
         if (n == null) {
             return null;
         }
-        BlockPos spot = WildSpawner.findSpot(level, near, level.getRandom(), 0, 6);
+        BlockPos spot = WildSpawner.standable(level, near) ? near : WildSpawner.findSpot(level, near, level.getRandom(), 0, 6);
         if (spot == null) {
             spot = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, near);
         }

@@ -112,7 +112,8 @@ public final class MistBladeEvents {
             }
             case BLAST -> {
                 long now = level.getGameTime();
-                if (now - weapon.getOrCreateTag().getLong(BLAST_AT) < LivingData.integer("blades.shibuki_cooldown_ticks", 60)) {
+                if (weapon.getOrCreateTag().contains(BLAST_AT)
+                        && now - weapon.getOrCreateTag().getLong(BLAST_AT) < LivingData.integer("blades.shibuki_cooldown_ticks", 60)) {
                     return;
                 }
                 weapon.getOrCreateTag().putLong(BLAST_AT, now);

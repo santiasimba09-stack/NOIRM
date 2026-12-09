@@ -40,7 +40,12 @@ public final class BloodlinePurge {
         if (!level.hasChunkAt(camp.pos) || camp.left <= 0) {
             return out;
         }
-        BlockPos ground = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, camp.pos);
+        return spawnCamp(level, camp, level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, camp.pos));
+    }
+
+    /** As {@link #spawnCamp(ServerLevel, WorldHistory.Camp)}, around {@code ground}. */
+    public static List<Villager> spawnCamp(ServerLevel level, WorldHistory.Camp camp, BlockPos ground) {
+        List<Villager> out = new ArrayList<>();
         if (level.getBlockState(ground).isAir() && level.getBlockState(ground.below()).isSolid()) {
             level.setBlock(ground, net.minecraft.world.level.block.Blocks.CAMPFIRE.defaultBlockState(), 2);
         }

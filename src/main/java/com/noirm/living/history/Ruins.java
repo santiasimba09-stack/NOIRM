@@ -26,7 +26,11 @@ public final class Ruins {
         if (!level.hasChunkAt(cache.pos)) {
             return null;
         }
-        BlockPos base = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, cache.pos);
+        return build(level, cache, level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, cache.pos));
+    }
+
+    /** Builds {@code cache}'s ruin standing on {@code base} (its chest at {@code base}). */
+    public static BlockPos build(ServerLevel level, WorldHistory.Cache cache, BlockPos base) {
         RandomSource r = RandomSource.create(cache.pos.asLong());
         for (int dx = -3; dx <= 3; dx++) {
             for (int dz = -3; dz <= 3; dz++) {
