@@ -203,3 +203,12 @@ Quick runner: one system's tests in 2–3 min instead of about 4 min × 2 for th
 | Client smoke | twice: the creator's clan tab shows both clans, F/M tags, the not-inherited line and the chakra swatch; no errors. A long perk ran into the next column's tag (fixed) |
 | Rework | protocol bumped to 48 by the tool, set to the reserved 49 by hand |
 | Helped | the existing awakening, fusion trial and perk-resolution code; GeneticRoll and RollView already carried everything per roll |
+
+## NOIRM v0.18 clan revision (= v0.36.1), 2026-12-09, branch `claude/wave-clan-revision`
+
+| | |
+|---|---|
+| Tool calls | ~190 |
+| Test runs | quick: 77 (74, 3 fixed), 131, 25, 83, 99, 108, 108; full fresh: 774/775 (a too-strict DNA test, fixed), then one after the Bloodlines merge |
+| Rework | renumbered mid-wave (Bloodlines landed first): two main merges, then the power types wired into Bloodlines; Hōzuki moved from hiden to bloodline (Bloodlines' dormant hydrification); a forced-dominant rule briefly changed ordinary pairs (caught by its test); a docs helper truncated three files (restored and re-merged) |
+| Helped | the perk system and mode behaviour took the canon mechanics as data; the Bloodlines author's exact rules |
