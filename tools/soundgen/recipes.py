@@ -1117,6 +1117,6 @@ SOUNDS = {
     "insect.itch": (insect_itch, 2, -10.0, False),
     "insect.burst": (insect_burst, 3, -4.0, False),
     "insect.recall": (insect_recall, 2, -6.0, False),
-    "news.scroll": (news_scroll, 1, -4.0, False),
-    "news.drum": (news_drum, 1, -1.5, False),
+    "news.scroll": (news_scroll, 2, -4.0, False),
+    "news.drum": (news_drum, 2, -1.5, False),
 }

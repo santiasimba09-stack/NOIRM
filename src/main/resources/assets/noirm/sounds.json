@@ -806,13 +806,15 @@
   "news.scroll": {
     "subtitle": "subtitles.noirm.news.scroll",
     "sounds": [
-      "noirm:news/scroll_1"
+      "noirm:news/scroll_1",
+      "noirm:news/scroll_2"
     ]
   },
   "news.drum": {
     "subtitle": "subtitles.noirm.news.drum",
     "sounds": [
-      "noirm:news/drum_1"
+      "noirm:news/drum_1",
+      "noirm:news/drum_2"
     ]
   }
 }
