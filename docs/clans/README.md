@@ -7,6 +7,7 @@ reading). What is **built** lives in [`../CLANS.md`](../CLANS.md); the Aburame a
 own design docs ([`../ABURAME.md`](../ABURAME.md), [`../INUZUKA.md`](../INUZUKA.md)).
 
 - [`_overview.md`](_overview.md): source tags, NOIRM numbers, the owner's bold-reading brief, the summary table, the family tree, databook stats. Read it once per clan task.
+- [`bloodlines.md`](bloodlines.md): canon behind the two-clan bloodlines (v0.36.0): mixed blood, the half-blood specials, rare pairs, clan nature biases.
 - [`balance.md`](balance.md): clans we lack, the power ranking, how each tier balances, shared systems, corrections to older docs, things hard to confirm, the smaller clans' bold hooks.
 
 ## S tier: the great clans

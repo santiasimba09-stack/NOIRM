@@ -2,6 +2,31 @@
 
 Newest first. One entry per working session or PR.
 
+## 2026-12-09 — NOIRM v0.18 part A (= v0.36.0): Bloodlines, two clans and chakra identity (branch `claude/wave-bloodlines`; protocol 49)
+
+Brief and as-built notes: [`WAVE_UNIQUE.md`](WAVE_UNIQUE.md) Part A; canon research: [`clans/bloodlines.md`](clans/bloodlines.md);
+the Lineage API for Part B: [`CLANS.md`](CLANS.md) → "Lineage API".
+
+- **One or two clans:** most characters roll a father's and a mother's clan (30 % stay pure, at full strength). The
+  dominant clan's kekkei genkai, style and clan jutsu are yours from the start.
+- **Per-perk genetics:** every perk and trait comes from one parent at random (60 % the dominant one), so two
+  children of the same pair differ; values are never above a parent's.
+- **The dormant kekkei genkai:** the second clan's sleeps (with its perks, combined nature and clan jutsu) until a
+  crisis wakes it (25 % + 25 % per crisis). A sleeping Sharingan or Byakugan opens for real.
+- **Rare pairs** (Senju + Uchiha, Uchiha + Hyūga, Uzumaki + Senju, Uchiha + Uzumaki) are kept 4-8 % of the time:
+  +20 heat, and crew mates of either clan warm up at half speed. **Half-blood specials:** Blood of the First, Tide
+  Seal, the Brothers' Truce, Sunflower Eyes, Ino-Shika-Chō, Blood of the Swordsmen.
+- **Chakra identity:** a chakra colour of your own (HUD bar, every jutsu's opening flash, the locked-in aura);
+  natures biased by clan (an Uchiha gets Fire ~85 %), 10 % roll two, 1 % three; born natures can fuse into a
+  release (Lava, Boil, Storm…) in a crisis, very rarely.
+- **Mixed looks:** hair, eyes and skin from either parent, sometimes a blend; mixed NPCs wear either clan's outfit.
+- **NPCs** roll one or two clans like you. **Old saves** stay pure (they get a chakra colour). DNA: a born second clan
+  is your own blood (no genetic load).
+- **The creator** shows "Uzumaki × Hōzuki", Father/Mother with the dominant ★, an F/M/✦ tag on every perk, what you
+  didn't inherit, the sleeping kekkei genkai, the special, rare-pair warning and a chakra swatch.
+- **Cheats:** `/noirm bloodline` (show), `second <clan>`, `pure`, `awaken`, `release [nature]`, `chakra`, `roll`.
+- 9 new game tests (`BloodlineGameTests`); tunables in `data/noirm/bloodlines/rules.json` (rows in `TUNING.md`).
+
 ## 2026-12-09 — NOIRM v0.17 (= v0.35.0): Orochimaru, the Snake Sannin (branch `claude/wave-orochimaru`; protocol 47, no new packets)
 
 Brief and numbers: [`WAVE_OROCHIMARU.md`](WAVE_OROCHIMARU.md); research and design: [`masters/orochimaru.md`](masters/orochimaru.md)

@@ -379,3 +379,42 @@ Geniuses (jutsu power +15%, mastery +20%, max health −4).
   NPC share: `Perks.NPC_COMBAT_SHARE` (0.5). The Uzumaki's Flying Raijin gift: constants in `traits/ClanHiraishin`.
 - Compare clans: `python3 tools/balance/simulate.py --clans` (and `--clan <id>` for one clan's full timeline).
 - NPC looks: `tools/skingen/gen_parts.py` (`CLANS`), then `python3 tools/skingen/gen_parts.py --looks-only`.
+
+## Bloodlines: one or two clans (v0.36.0, docs/WAVE_UNIQUE.md Part A)
+- **Rolls:** 30 % of characters are **pure** (one clan, every perk and trait at full strength); the rest have a
+  father's and a mother's clan. One is **dominant**: its kekkei genkai, awakening path, fighting style, stat bonuses
+  and clan jutsu are yours from the start, and it is `clanId()` everywhere old code looks.
+- **Per-perk genetics:** each perk and trait of either clan comes from one parent at random (60 % the dominant one).
+  If that parent lacks it, so do you. Values are never above a parent's. The creator tags every perk F (father),
+  M (mother) or ✦ (a special) and lists what you didn't inherit.
+- **Dormant kekkei genkai:** the second clan's kekkei genkai sleeps with its perks (`kekkei_perks`), its combined
+  nature (Ice, Magnet) and its clan jutsu. A crisis (the near-death awakening) wakes it: 25 % plus 25 % per crisis.
+  A sleeping Sharingan wakes at stage 1 and the awakening path becomes the Sharingan's.
+- **Natures:** 1 (89 %), 2 (10 %) or 3 (1 %) elemental affinities, picked with both clans' bias (`nature_bias`);
+  the first is primary (or the clan's stronger affinity: an Uchiha's Fire is 2.0). Combined natures come from the
+  dominant clan, Yin and Yang from either. Born natures can fuse into a release in a crisis (6 % + 4 %/crisis).
+- **Rare pairs, specials, chakra colour, looks:** see `data/noirm/bloodlines/rules.json` and
+  [`clans/bloodlines.md`](clans/bloodlines.md). Everyone rolls a chakra colour (the HUD bar, every jutsu's opening
+  flash, the locked-in aura). Hair, eyes and (mixed only) skin come from either parent, sometimes a blend.
+- **NPCs** roll the same way (`SparringNinja.joinLineage`, saved as `Blood`); explicit `joinClan(clan)` (tests,
+  commands, villages) stays a single clan as its file says.
+- **Old saves** stay pure; they get a chakra colour on their next login. `/noirm bloodline second <clan>` adds a
+  second clan for testing. A born second clan is your own blood for DNA (no load, can't be implanted).
+
+### Lineage API
+For Part B (parents, the rival, clan reactions) and anything that asks "who is this, by blood?":
+```java
+Lineage l = Lineage.of(entity).orElse(Lineage.NONE); // players and NPC ninjas
+l.clans();          // ["uzumaki", "hozuki"]: dominant first, 1 or 2 ids
+l.dominant();       // its kekkei genkai works from the start (== ClanIdentity.clanId() / SparringNinja.clanId())
+l.second();         // "" when pure
+l.fatherClan(); l.motherClan();
+l.dormantKekkei();  // the second clan's kekkei genkai while asleep ("" none); awakenedKekkei() once awake
+l.special(); l.rarePair(); l.chakraColor(); l.hasBlood("hozuki");
+Lineage.of(bloodline);                               // a rolled parent or rival before they exist
+```
+Making blood: `Bloodlines.roll(server, random)` (a newcomer by the world's clan odds), `Bloodlines.child(father,
+mother, random)` (two given parent clans; pure when they match), `Bloodlines.mix(dominant, second, fatherDominant,
+random)`. Applying it: `ClanSystem.assign(player, data, dominant, blood, second)` or `ninja.joinLineage(blood)`.
+Player data: `ClanIdentity.lineage()` (the full `Bloodline`: picks with sources, natures, looks), `secondClanId()`,
+`hasBlood(id)`, `hasDormant()`, `hasKekkei(id)`. Waking: `Bloodlines.onCrisis`, `awakenDormant`, `awakenRelease`.

@@ -666,6 +666,9 @@ public class SparringNinja extends PathfinderMob implements CombatStats, CombatL
         Clan second = rolled.isPure() ? null : clans.find(rolled.second()).orElse(null);
         if (second != null) {
             entityData.set(CLAN_NAME, dominant.name() + "-" + second.name());
+            if (!level().isClientSide() && !(this instanceof ShadowClone) && getRandom().nextBoolean()) {
+                com.noirm.gear.ClanOutfits.equip(this, second, getRandom()); // clan clothing from either parent
+            }
         }
         if (!rolled.natures().isEmpty()) {
             natures.clear();
