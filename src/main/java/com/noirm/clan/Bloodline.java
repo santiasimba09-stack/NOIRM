@@ -88,6 +88,11 @@ public record Bloodline(String dominant, String second, boolean fatherDominant, 
         return second.isEmpty();
     }
 
+    /** Whether this is a mix of exactly these two clans. */
+    public boolean hasRare(String a, String b) {
+        return !second.isEmpty() && (dominant.equals(a) && second.equals(b) || dominant.equals(b) && second.equals(a));
+    }
+
     /** The father's clan id. */
     public String father() {
         return fatherDominant || second.isEmpty() ? dominant : second;

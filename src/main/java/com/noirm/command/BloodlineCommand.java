@@ -118,7 +118,7 @@ public final class BloodlineCommand {
     }
 
     /** The cheat's work (also used by tests): mixes the two clans, keeping the natures and jutsu already owned. */
-    public static void giveSecond(ServerPlayer player, ShinobiData data, Clan dominant, Clan second) {
+    public static void giveSecond(net.minecraft.world.entity.player.Player player, ShinobiData data, Clan dominant, Clan second) {
         Map<Nature, Float> kept = new EnumMap<>(Nature.class);
         kept.putAll(data.identity().natures());
         int color = data.identity().chakraColor();
