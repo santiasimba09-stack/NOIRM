@@ -1,0 +1,1756 @@
+{
+ "suggestions": [
+  {
+   "id": "danzo_arm",
+   "title": "The Sharingan Arm (Danzō's graft)",
+   "pitch": "Graft a donor arm studded with stolen Sharingan onto your body at the gene lab. Each eye on the arm is one Izanagi: you rewrite a deadly moment, and that eye closes forever. Hashirama cells keep the arm alive, and if your chakra runs low the arm bursts into a tree.",
+   "canon": "Danzō's right arm is Shin's harvested arm with ten Sharingan and Hashirama's cells, sealed by bandages and three gold braces, with Hashirama's face on the shoulder (ch. 477-481; Naruto Gaiden). Each eye gives about a minute of Izanagi and then closes (ch. 479 p5). When his chakra fails the cells grow wild and he cuts the arm off (ch. 480). Anime: ep. 209 'Danzō's Right Arm'.",
+   "tier": "manga",
+   "crazy_canon": [
+    "Ten red eyes on one arm, each a one-minute extra life",
+    "Another man's face growing out of your shoulder",
+    "The arm turns into a tree when you are tired",
+    "The arm was cut off a boy whose body rejects nothing"
+   ],
+   "visuals": "Closed: bandages #D8CFC0 with three gold braces #C9A23A (shoulder, upper arm, forearm). Open: the bandages unroll in 1 s; pale wood-grained skin #E8DCC8 with 10 Sharingan (red #C4161C, black tomoe) - 4 upper arm, 4 forearm, 2 at the elbow; each used eye shows a grey closed lid. Hashirama's pale face #EFE6D4 in relief on the right shoulder. Going wild: wood spikes #8B6A43 and leaves #6B8E3A push out over 3 s. Sounds: eye-close click, wood creak, chain snap when a brace breaks.",
+   "fits": [
+    "dna",
+    "dojutsu",
+    "hashirama_cells",
+    "gore",
+    "medical",
+    "orochimaru"
+   ],
+   "questions": [
+    {
+     "question": "How should a player get the Sharingan Arm graft?",
+     "header": "Obtaining",
+     "options": [
+      {
+       "label": "Gene lab surgery (Recommended)",
+       "description": "Build it: a donor arm, Sharingan eye items and Hashirama cells, then the lab procedure minigame. Fits the DNA system."
+      },
+      {
+       "label": "Only from Orochimaru",
+       "description": "A late chapter reward of the Orochimaru apprenticeship; rarer, story-driven."
+      },
+      {
+       "label": "Loot from a Danzō boss",
+       "description": "Defeat a Root/Danzō boss and take his arm; no crafting."
+      }
+     ]
+    },
+    {
+     "question": "How many Sharingan should the Sharingan Arm hold at most?",
+     "header": "Eye count",
+     "options": [
+      {
+       "label": "Up to ten, canon (Recommended)",
+       "description": "Ten eyes = ten Izanagi uses, exactly like Danzō. Each needs an eye item."
+      },
+      {
+       "label": "Up to five",
+       "description": "Easier to fill and weaker; less grind for eye items."
+      },
+      {
+       "label": "Any number you can find",
+       "description": "No cap; the strain grows with each eye."
+      }
+     ]
+    },
+    {
+     "question": "What should happen when the Sharingan Arm's Hashirama cells 'go wild'?",
+     "header": "Going wild",
+     "options": [
+      {
+       "label": "Tree bursts, arm is lost (Recommended)",
+       "description": "Canon: the arm turns into a tree and you must cut it off (lose the graft and its remaining eyes)."
+      },
+      {
+       "label": "Tree bursts, you're stunned",
+       "description": "The arm sprouts wood that roots you for a few seconds, then recovers."
+      },
+      {
+       "label": "Never goes wild",
+       "description": "No takeover risk; the arm is only a resource."
+      }
+     ]
+    },
+    {
+     "question": "What should a used Izanagi eye on the Sharingan Arm become?",
+     "header": "Used eyes",
+     "options": [
+      {
+       "label": "Closed forever (Recommended)",
+       "description": "Canon: the eye goes blind and stays shut; the arm shows how many lives are left."
+      },
+      {
+       "label": "Recharges in a week",
+       "description": "Eyes reopen after an in-game week; much stronger."
+      },
+      {
+       "label": "Can be replaced",
+       "description": "Cut out the blind eye and put a new eye item in at the lab."
+      }
+     ]
+    },
+    {
+     "question": "Should the Sharingan Arm show Hashirama's face on the shoulder?",
+     "header": "Face",
+     "options": [
+      {
+       "label": "Yes, always (Recommended)",
+       "description": "Canon look: a pale relief of the First Hokage's face on the shoulder when the arm is open."
+      },
+      {
+       "label": "Only when going wild",
+       "description": "The face appears as the cells take over, as a warning."
+      },
+      {
+       "label": "No face",
+       "description": "Keep the arm only; softer body horror."
+      }
+     ]
+    },
+    {
+     "question": "Who can carry a Sharingan Arm?",
+     "header": "Users",
+     "options": [
+      {
+       "label": "Players and rare NPC bosses (Recommended)",
+       "description": "Players can earn it; Root/Danzō bosses and Orochimaru's subjects can carry one."
+      },
+      {
+       "label": "Players only",
+       "description": "Unique to the player."
+      },
+      {
+       "label": "NPC bosses only",
+       "description": "A boss gimmick the player fights but can't get."
+      }
+     ]
+    },
+    {
+     "question": "How canon-strict should the Sharingan Arm be (Izanagi needs Uchiha or Senju blood)?",
+     "header": "Canon",
+     "options": [
+      {
+       "label": "Strict: needs the cells (Recommended)",
+       "description": "Canon: a non-Uchiha needs Hashirama cells in the arm to use Izanagi; anyone with a successful graft can."
+      },
+      {
+       "label": "Uchiha only",
+       "description": "Only players with Uchiha blood can use the eyes."
+      },
+      {
+       "label": "Anyone, no cells",
+       "description": "Skip the cells; the eyes alone work."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "madara_graft",
+   "title": "The Senju Graft: a face in your chest and the road to the Rinnegan",
+   "pitch": "Implant Hashirama's flesh into your chest instead of your blood. Over a long time it grows into a pale copy of the First Hokage's face, gives you a little Wood Release, and if you have an awakened Sharingan, a near-death moment can turn your eyes into the Rinnegan.",
+   "canon": "Madara took Hashirama's flesh after their last fight; decades later the Senju (Asura) and Uchiha (Indra) mix awakened his Rinnegan and restored a blind eye (ch. 560, 606, 671). In the Kage fight his armour tears and Hashirama's face is seen on his chest; he uses Wood Release (ch. 575 'Will of Stone' [verify]).",
+   "tier": "manga",
+   "crazy_canon": [
+    "Your rival's face alive in your chest",
+    "Eyes that evolve decades after the graft",
+    "Nobody in canon explains why it became a face"
+   ],
+   "visuals": "A 7x8 px pale face #F0E8DA on the left pectoral (skin #E9CFB4), eyes closed, long-hair lines, a thin seam #C7B9A3. When Wood Release fires, the face's eyes open for a frame and the seam glows green #9BD36A. Rinnegan: pale purple #B7A6D9 with dark rings #5B4F78, awakened in a white flash with a deep bell sound.",
+   "fits": [
+    "dna",
+    "hashirama_cells",
+    "bloodlines",
+    "awakening",
+    "dojutsu",
+    "senjutsu"
+   ],
+   "questions": [
+    {
+     "question": "How long should the Senju Graft take to mature before it can awaken the Rinnegan?",
+     "header": "Maturing",
+     "options": [
+      {
+       "label": "A long time, months (Recommended)",
+       "description": "About 60 in-game days, echoing Madara's decades; a long-term goal."
+      },
+      {
+       "label": "A few days",
+       "description": "About 7 in-game days; quicker payoff."
+      },
+      {
+       "label": "Instant at a crisis",
+       "description": "The next near-death awakening can trigger it right away."
+      }
+     ]
+    },
+    {
+     "question": "Who should be able to awaken the Rinnegan through the Senju Graft?",
+     "header": "Who wakes",
+     "options": [
+      {
+       "label": "Uchiha with a Sharingan (Recommended)",
+       "description": "Canon recipe: Uchiha eyes plus Senju cells. Fits DnaData.rinneganPath()."
+      },
+      {
+       "label": "Anyone with both bloods",
+       "description": "Uchiha + Senju from birth, implants or the graft, eyes or not."
+      },
+      {
+       "label": "Nobody, cosmetic only",
+       "description": "The graft gives Wood Release and the face but never the Rinnegan."
+      }
+     ]
+    },
+    {
+     "question": "Should the Senju Graft show Hashirama's face on the chest?",
+     "header": "Face",
+     "options": [
+      {
+       "label": "Yes, canon face (Recommended)",
+       "description": "A pale face on the left chest; visible when armour is off."
+      },
+      {
+       "label": "Wood-grain scar instead",
+       "description": "A spiral of wood grain, no face; less disturbing."
+      },
+      {
+       "label": "Face that talks",
+       "description": "The face whispers lines in fights (our addition, not canon)."
+      }
+     ]
+    },
+    {
+     "question": "What should the Senju Graft cost?",
+     "header": "Cost",
+     "options": [
+      {
+       "label": "Hashirama takeover risk (Recommended)",
+       "description": "It uses the existing cells takeover meter; a limiter seal holds it."
+      },
+      {
+       "label": "Permanent max-health loss",
+       "description": "Simple cost: less health for good."
+      },
+      {
+       "label": "Senju villages hate you",
+       "description": "A world cost: Senju-descended NPCs see it as desecration."
+      }
+     ]
+    },
+    {
+     "question": "How strong should the Rinnegan from the Senju Graft be at first?",
+     "header": "Strength",
+     "options": [
+      {
+       "label": "Weak, grows with use (Recommended)",
+       "description": "It starts with one Path ability and unlocks more by training."
+      },
+      {
+       "label": "Full power at once",
+       "description": "All six Paths available immediately; very strong."
+      },
+      {
+       "label": "Only one eye",
+       "description": "Like Obito: a single Rinnegan with half the abilities."
+      }
+     ]
+    },
+    {
+     "question": "Where should the Senju Graft's Hashirama flesh come from?",
+     "header": "Source",
+     "options": [
+      {
+       "label": "Senju remains loot (Recommended)",
+       "description": "The existing senju_remains loot table and rare black-market cells."
+      },
+      {
+       "label": "Only Orochimaru's lab",
+       "description": "Gated behind Orochimaru's chapters."
+      },
+      {
+       "label": "A Hashirama Edo boss",
+       "description": "Take it from a reanimated Hashirama in a late event."
+      }
+     ]
+    },
+    {
+     "question": "Can NPCs (rival Uchiha, bosses) also carry the Senju Graft?",
+     "header": "NPCs",
+     "options": [
+      {
+       "label": "Rare world-boss only (Recommended)",
+       "description": "One 'Madara-like' boss per world may carry it; a hint for players."
+      },
+      {
+       "label": "Rivals can get it too",
+       "description": "The living-world rivals can follow the same path and become dangerous."
+      },
+      {
+       "label": "Never NPCs",
+       "description": "A player-only secret."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "kakuzu_hearts",
+   "title": "Earth Grudge: steal hearts, wear their masks",
+   "pitch": "Learn the forbidden thread technique and your body becomes held together by black threads. You can tear the heart out of a beaten ninja and keep it in a mask on your back: each heart is one extra life and gives you its owner's chakra nature, and the masks can walk off as thread monsters to fight for you.",
+   "canon": "Kakuzu's Earth Grudge Fear: black threads through his body; he stitches limbs (even Hidan's head) and steals hearts. Five hearts: four in masks on his back (Fire, Wind, Lightning, Water) and his own (Earth). The masks detach as thread monsters (ch. 312, 330-342; ch. 334 'The Black Transformation'). Age 91, fought Hashirama. Red sclera, green irises. Killed by Rasenshuriken and Raikiri (ch. 341-342). Hidan, his partner, links to a victim with a blood circle (ch. 325-326).",
+   "tier": "manga",
+   "crazy_canon": [
+    "Five hearts, four stolen from people he killed",
+    "Each heart gives its dead owner's element",
+    "Masks walk around as thread monsters",
+    "He is 91 and fought the First Hokage",
+    "He sewed his partner's head back on"
+   ],
+   "visuals": "Tan skin #B98B5E, stitched mouth corners, red sclera #A3161A, green iris #59B04A. Black 1-px threads #1E1E1E writhing from seams. Four white porcelain masks #EDEAE2 on the back with coloured accents (Fire #C0392B, Lightning #3A6FB0, Wind #7FB77E, Water #2E5E8C). Heart theft: threads plunge into a downed target and pull a red heart #8E2A2A back in 1.2 s. Sounds: wool/spider rustle for threads, two muffled heartbeats.",
+   "fits": [
+    "downed",
+    "gore",
+    "dna",
+    "natures",
+    "summons",
+    "bounty"
+   ],
+   "questions": [
+    {
+     "question": "How should a player learn Earth Grudge (the heart-stealing threads)?",
+     "header": "Learning",
+     "options": [
+      {
+       "label": "Forbidden scroll in Taki ruins (Recommended)",
+       "description": "A rare scroll in Takigakure-style ruins; a forbidden jutsu with heat."
+      },
+      {
+       "label": "From a Kakuzu boss",
+       "description": "Defeat a Kakuzu-like bounty target to take the technique."
+      },
+      {
+       "label": "Orochimaru's research",
+       "description": "Part of the dark experiments at the gene lab."
+      }
+     ]
+    },
+    {
+     "question": "How many stolen hearts should an Earth Grudge user be able to hold?",
+     "header": "Hearts",
+     "options": [
+      {
+       "label": "Four spares, canon (Recommended)",
+       "description": "Four masks plus your own heart = five lives."
+      },
+      {
+       "label": "Two spares",
+       "description": "Weaker and easier to balance."
+      },
+      {
+       "label": "Unlimited",
+       "description": "Keep stealing; each heart adds threads and load."
+      }
+     ]
+    },
+    {
+     "question": "What should one stolen heart give the Earth Grudge user?",
+     "header": "Heart gift",
+     "options": [
+      {
+       "label": "Extra life + its nature (Recommended)",
+       "description": "It absorbs one killing blow and lets you cast its owner's chakra nature."
+      },
+      {
+       "label": "Extra life only",
+       "description": "Simpler: a heart is a spare life."
+      },
+      {
+       "label": "Nature only",
+       "description": "No extra life; hearts are only elements."
+      }
+     ]
+    },
+    {
+     "question": "Should Earth Grudge masks fight on their own as thread monsters?",
+     "header": "Masks",
+     "options": [
+      {
+       "label": "Yes, as summons (Recommended)",
+       "description": "Send a mask out as a thread creature that casts its element; recall it to refill a heart."
+      },
+      {
+       "label": "Only fire blasts",
+       "description": "Masks stay on the back and shoot elemental blasts."
+      },
+      {
+       "label": "No, passive",
+       "description": "Masks just hold hearts."
+      }
+     ]
+    },
+    {
+     "question": "Who can have their heart stolen by Earth Grudge?",
+     "header": "Victims",
+     "options": [
+      {
+       "label": "Downed NPC ninja only (Recommended)",
+       "description": "Only yielded/downed NPCs; it kills them and counts as desecration."
+      },
+      {
+       "label": "Players too (PvP)",
+       "description": "Players can lose a heart to another player; harsh."
+      },
+      {
+       "label": "Only bounty targets",
+       "description": "Limited to criminals in the bingo book."
+      }
+     ]
+    },
+    {
+     "question": "How should Earth Grudge look on the player?",
+     "header": "Look",
+     "options": [
+      {
+       "label": "Stitches + threads, canon (Recommended)",
+       "description": "Visible stitch seams and moving black threads at the joints, masks on the back."
+      },
+      {
+       "label": "Only masks",
+       "description": "Keep the body normal; just the masks."
+      },
+      {
+       "label": "Full Kakuzu cloak look",
+       "description": "Hooded, masked face as in canon."
+      }
+     ]
+    },
+    {
+     "question": "Should Hidan's blood-circle ritual come with the Earth Grudge wave as its pair?",
+     "header": "Hidan",
+     "options": [
+      {
+       "label": "Yes, as boss duo (Recommended)",
+       "description": "A Hidan-and-Kakuzu bounty pair; the ritual stays an NPC trick."
+      },
+      {
+       "label": "Yes, playable too",
+       "description": "Players can learn the damage-mirror ritual as well."
+      },
+      {
+       "label": "Not now",
+       "description": "Keep only Kakuzu in this wave."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "level2_forms",
+   "title": "Curse Mark Level 2: six canon forms",
+   "pitch": "Our Curse Mark already has a Level 2 with wing or hand forms. Give it the real canon looks and tricks: Sasuke's hand-wings, Kimimaro's bone tail, Sakon's horn and twin, Kidōmaru's third eye and six arms, Tayuya's horns and demons, and Jirōbō's mane and chakra drain. Which form you get comes from your body and choices.",
+   "canon": "Level 2: skin darkens or reddens, black sclera with yellow iris, long hair, plus each bearer's own parts (Sasuke grey skin, hand-shaped wings, nose-bridge mark; Kimimaro dinosaur-like with bone tail; Sakon/Ukon red oni with one horn each; Kidōmaru dark red, horns, third eye; Tayuya dark red-brown, horns; Jirōbō reddish-brown, mane, warts). Ch. 186-235; Jūgo's enzyme is the source (ch. 579).",
+   "tier": "manga",
+   "crazy_canon": [
+    "Wings shaped like giant hands",
+    "A bone dinosaur tail",
+    "A third eye that opens on the forehead",
+    "A brother living in your back",
+    "Ten times strength from a tattoo"
+   ],
+   "visuals": "Transformation 2 s: 0-0.5 s black marks crawl from the seal; 0.5-1 s skin tint wave outward (Sasuke grey #7A7480, Kimimaro grey-brown #6E5A4E, Sakon red #B3412F, Kidōmaru dark red #8C3B2F, Tayuya red-brown #6B3B2A, Jirōbō red-brown #8A4A33); 1-1.5 s hair grows; 1.5-2 s parts extrude (wings #5E5868, bone #EDE6D3, horns, third eye). Black sclera, yellow iris #E8C440. Sound: a dark pulse, bone cracks, wing flap.",
+   "fits": [
+    "orochimaru",
+    "curse_mark",
+    "skin_layers",
+    "combat",
+    "evasions"
+   ],
+   "questions": [
+    {
+     "question": "How should a player's Curse Mark Level 2 form be chosen?",
+     "header": "Form pick",
+     "options": [
+      {
+       "label": "By your body and style (Recommended)",
+       "description": "Clan, build and fighting style pick the closest form (bone clan = Kimimaro, archer = Kidōmaru...)."
+      },
+      {
+       "label": "Player picks at the trial",
+       "description": "Choose any of the six forms when Level 2 unlocks."
+      },
+      {
+       "label": "Random",
+       "description": "The seal decides; you live with it."
+      }
+     ]
+    },
+    {
+     "question": "Should each Curse Mark Level 2 form have its own ability, not just a look?",
+     "header": "Abilities",
+     "options": [
+      {
+       "label": "Yes, one signature each (Recommended)",
+       "description": "Wings = short flight; tail = bone sweep; third eye = aim; twin = extra fists; horns = flute summon; mane = chakra drain."
+      },
+      {
+       "label": "Look only",
+       "description": "Same stats for all; cosmetic variants."
+      },
+      {
+       "label": "Full kit each",
+       "description": "Several abilities per form; a big build."
+      }
+     ]
+    },
+    {
+     "question": "How long should a Curse Mark Level 2 form last?",
+     "header": "Duration",
+     "options": [
+      {
+       "label": "30 s then exhausted (Recommended)",
+       "description": "Keep the current rule: 30 s of power, then 20 s of weakness."
+      },
+      {
+       "label": "As long as chakra lasts",
+       "description": "Drains chakra quickly; ends when empty."
+      },
+      {
+       "label": "Until you choose",
+       "description": "No timer; the takeover risk rises instead."
+      }
+     ]
+    },
+    {
+     "question": "Should NPCs (Sound Four guards, Orochimaru's subjects) use the six Curse Mark Level 2 forms?",
+     "header": "NPCs",
+     "options": [
+      {
+       "label": "Yes, each boss its form (Recommended)",
+       "description": "The hideout guards become the canon Sound Four with their real Level 2s."
+      },
+      {
+       "label": "Players only",
+       "description": "Only players transform."
+      },
+      {
+       "label": "Generic NPC form",
+       "description": "NPCs get one shared Level 2."
+      }
+     ]
+    },
+    {
+     "question": "How canon-exact should the Curse Mark Level 2 looks be (skin colours, horns, wings)?",
+     "header": "Canon look",
+     "options": [
+      {
+       "label": "Exact canon (Recommended)",
+       "description": "Match each canon form, including uncertain details checked later."
+      },
+      {
+       "label": "Inspired, our own",
+       "description": "Same idea, original shapes; safer from copying."
+      },
+      {
+       "label": "Mix with player skin",
+       "description": "Keep the player's face, add only the parts."
+      }
+     ]
+    },
+    {
+     "question": "Should Kimimaro's bloodline illness come with the Curse Mark Level 2 bone form?",
+     "header": "Illness",
+     "options": [
+      {
+       "label": "Yes, as a rare cost (Recommended)",
+       "description": "A slow incurable illness may appear in very strong bone users; only extreme cures help."
+      },
+      {
+       "label": "No illness",
+       "description": "Keep bones free of that cost."
+      },
+      {
+       "label": "Only for Kaguya NPCs",
+       "description": "A story detail for NPCs."
+      }
+     ]
+    },
+    {
+     "question": "Should Sasuke's Level-2 hand-wings let the player actually fly?",
+     "header": "Wings fly",
+     "options": [
+      {
+       "label": "Short glides and leaps (Recommended)",
+       "description": "Canon shows short flight: a strong jump plus a glide, no free flight."
+      },
+      {
+       "label": "Full flight",
+       "description": "Real flight while the form lasts."
+      },
+      {
+       "label": "No flight",
+       "description": "Wings are only for show and a slam attack."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "kabuto_dna_stacking",
+   "title": "The Kabuto Path: one ability per DNA sample, until you're a dragon",
+   "pitch": "A darker way to use DNA samples: instead of taking a whole clan, you graft one signature ability from each sample (Jūgo's sage energy, Kimimaro's bones, Kidōmaru's silk, Suigetsu's water body). Every graft makes you look more like a snake: scales, then slit eyes, then horns and a tail. Finish Ryūchi Cave and you get Snake Sage Mode.",
+   "canon": "Kabuto takes Orochimaru's remains into his arm (ch. 357+); scales spread, yellow slit eyes with purple markings, a snake round his waist (ch. 489-520). He carries DNA of the Sound Five, Jūgo, Suigetsu and Karin (ch. 585; a databook lists only Orochimaru, Kimimaro and the Sound Four). Trained at Ryūchi Cave (ch. 579): four horns, purple pigment to the shoulders, a brille; 'from snake to dragon'. Beaten by Itachi's Izanami (ch. 586-590).",
+   "tier": "manga",
+   "crazy_canon": [
+    "He grafts people's DNA into himself one sample at a time",
+    "He grows horns and an eye-scale and calls himself a dragon",
+    "He is beaten by a time loop that ends only when he accepts who he is"
+   ],
+   "visuals": "Stage 1: scaled left forearm (pale #ECE8DD, grey diamond outlines #B9B3A6). Stage 2: scales to neck and half the face, yellow slit eyes #E6C229, purple ring #6B3A87, a white snake #F2EFE7 coiled round the waist. Sage Mode: four horns #F0EDE6, purple #4E2764 down the cheeks to the shoulder blades, glossy brille on the eyes, a snake tail. Sound: scale rustle, horn crack, hiss.",
+   "fits": [
+    "dna",
+    "orochimaru",
+    "senjutsu",
+    "skin_layers",
+    "medical"
+   ],
+   "questions": [
+    {
+     "question": "How should the Kabuto Path differ from normal DNA implants?",
+     "header": "Difference",
+     "options": [
+      {
+       "label": "One ability per sample (Recommended)",
+       "description": "Each sample gives one signature technique, not the whole clan; less load per graft, more grafts."
+      },
+      {
+       "label": "Whole clan, more load",
+       "description": "Same as now but with snake looks."
+      },
+      {
+       "label": "Choose per graft",
+       "description": "Pick whole clan or one ability each time."
+      }
+     ]
+    },
+    {
+     "question": "How many grafts should the Kabuto Path allow?",
+     "header": "Graft cap",
+     "options": [
+      {
+       "label": "Up to eight (Recommended)",
+       "description": "Like Kabuto's donors; the genetic-load threshold still bites."
+      },
+      {
+       "label": "Up to four",
+       "description": "Matches the DNA system's clan limit."
+      },
+      {
+       "label": "No cap",
+       "description": "Limited only by load and glitches."
+      }
+     ]
+    },
+    {
+     "question": "Should the Kabuto Path's snake looks (scales, slit eyes, horns, tail) be forced?",
+     "header": "Snake look",
+     "options": [
+      {
+       "label": "Yes, stage by stage (Recommended)",
+       "description": "Every two grafts the body gets more snake-like; canon's cost."
+      },
+      {
+       "label": "Optional toggle",
+       "description": "Players can hide it."
+      },
+      {
+       "label": "Only in Sage Mode",
+       "description": "Normal body until Sage Mode."
+      }
+     ]
+    },
+    {
+     "question": "How should Snake Sage Mode be unlocked on the Kabuto Path?",
+     "header": "Sage Mode",
+     "options": [
+      {
+       "label": "Ryūchi Cave trial (Recommended)",
+       "description": "A snake sage trial; failure turns you into a snake for a while."
+      },
+      {
+       "label": "After enough grafts",
+       "description": "It unlocks by itself after the Jūgo graft plus others."
+      },
+      {
+       "label": "Never playable",
+       "description": "Only Kabuto the boss gets it."
+      }
+     ]
+    },
+    {
+     "question": "What should failing the Ryūchi Cave trial do on the Kabuto Path?",
+     "header": "Failure",
+     "options": [
+      {
+       "label": "Become a snake, then recover (Recommended)",
+       "description": "You turn into a snake mob for a day, then wake up; canon-flavoured, not deadly."
+      },
+      {
+       "label": "Death",
+       "description": "Canon-harsh: the sage swallows you."
+      },
+      {
+       "label": "Lose a graft",
+       "description": "The cave burns out one implanted ability."
+      }
+     ]
+    },
+    {
+     "question": "Who should guide the Kabuto Path?",
+     "header": "Guide",
+     "options": [
+      {
+       "label": "Kabuto himself (Recommended)",
+       "description": "Kabuto, already in NOIRM as Orochimaru's assistant, becomes the teacher of this path."
+      },
+      {
+       "label": "Orochimaru",
+       "description": "Keep it inside Orochimaru's apprenticeship."
+      },
+      {
+       "label": "No teacher",
+       "description": "Self-taught at the gene lab."
+      }
+     ]
+    },
+    {
+     "question": "Should Izanami (the loop that broke Kabuto) be a way to remove the Kabuto Path?",
+     "header": "Izanami",
+     "options": [
+      {
+       "label": "Yes, an Uchiha cure (Recommended)",
+       "description": "An Uchiha ally's Izanami can strip the snake changes, at the cost of their eye."
+      },
+      {
+       "label": "No, permanent",
+       "description": "Once a snake, always a snake."
+      },
+      {
+       "label": "Any medic can undo it",
+       "description": "A long treatment removes it."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "human_puppet",
+   "title": "Human Puppets (Sasori's art)",
+   "pitch": "Turn a fallen ninja's body into a puppet that keeps their clan powers, and fight with it on chakra threads. A Third-Kazekage-style puppet still uses Iron Sand. In the far end you can even turn yourself into a puppet: no hunger, no tiredness, but one living core that is your only weak spot.",
+   "canon": "Sasori made human puppets that keep their chakra, techniques and kekkei genkai; his favourite is the Third Kazekage with Iron Sand (ch. 267-270). His own body is a puppet with a living core marked 'scorpion' in the left chest, a cable stinger, blades and hip propellers; he controls over a hundred puppets (ch. 266-272). Killed by his parent puppets through the core (ch. 272-275).",
+   "tier": "manga",
+   "crazy_canon": [
+    "Bodies of killed ninja kept as weapons that still use their bloodline",
+    "He replaced his own body",
+    "He was killed by puppets of his own parents"
+   ],
+   "visuals": "Puppet body: wood #C9A27A with black joint lines #3A2A1C. Core: a 3x4 px cylinder (metal #8F8676, flesh window #C46A5A, the kanji for scorpion). Cables #4A4A4A from the chest; stinger tail of 6 segments; hip blades spinning. Chakra threads: thin blue lines #6EC6F0 from fingertips to the puppet. Iron Sand: dark particles #2B2B30. Sound: ratchets, clicks, a faint string hum.",
+   "fits": [
+    "downed",
+    "edo_tensei",
+    "ally",
+    "gore",
+    "bloodlines",
+    "workshop"
+   ],
+   "questions": [
+    {
+     "question": "Where should the Human Puppet art be learned?",
+     "header": "Learning",
+     "options": [
+      {
+       "label": "Suna puppet master + scroll (Recommended)",
+       "description": "A puppet master teaches normal puppets; a forbidden scroll adds human puppets."
+      },
+      {
+       "label": "Orochimaru's lab",
+       "description": "Part of the dark experiments."
+      },
+      {
+       "label": "Sasori boss drop",
+       "description": "Defeat a Sasori-like boss for his notes."
+      }
+     ]
+    },
+    {
+     "question": "What body can become a Human Puppet?",
+     "header": "Bodies",
+     "options": [
+      {
+       "label": "Ninja you killed (Recommended)",
+       "description": "Only someone you beat; a heavy desecration cost."
+      },
+      {
+       "label": "Any corpse found",
+       "description": "Graves and ruins too."
+      },
+      {
+       "label": "Only bounty criminals",
+       "description": "Bingo-book targets only, to keep it lighter."
+      }
+     ]
+    },
+    {
+     "question": "What should a Human Puppet keep from the living ninja?",
+     "header": "Kept power",
+     "options": [
+      {
+       "label": "Clan perks + one jutsu (Recommended)",
+       "description": "Their clan traits and signature jutsu, at puppet strength."
+      },
+      {
+       "label": "Everything",
+       "description": "Full kit; very strong."
+      },
+      {
+       "label": "Only the look",
+       "description": "A shell you fight with; no bloodline."
+      }
+     ]
+    },
+    {
+     "question": "How many Human Puppets can a player control at once?",
+     "header": "Puppets",
+     "options": [
+      {
+       "label": "One, more with mastery (Recommended)",
+       "description": "Start with one; masters reach three; 'a hundred' stays NPC-only."
+      },
+      {
+       "label": "Three from the start",
+       "description": "A small army early."
+      },
+      {
+       "label": "Ten",
+       "description": "Canon-ish swarm play."
+      }
+     ]
+    },
+    {
+     "question": "Should a player be able to turn themselves into a Human Puppet?",
+     "header": "Self puppet",
+     "options": [
+      {
+       "label": "Yes, a late, permanent choice (Recommended)",
+       "description": "No hunger or fatigue, no natural healing, one core weak spot; very dark ending option."
+      },
+      {
+       "label": "Yes, reversible",
+       "description": "A long treatment returns your flesh."
+      },
+      {
+       "label": "No",
+       "description": "Only NPCs and others become puppets."
+      }
+     ]
+    },
+    {
+     "question": "How should villages react to a Human Puppet user?",
+     "header": "World",
+     "options": [
+      {
+       "label": "Desecration + heat (Recommended)",
+       "description": "Like DNA harvesting: hostile if seen, heat rises with each puppet."
+      },
+      {
+       "label": "Only Suna cares",
+       "description": "Suna-style villages honour or hate it; others don't mind."
+      },
+      {
+       "label": "Nobody reacts",
+       "description": "No world cost."
+      }
+     ]
+    },
+    {
+     "question": "Should the Human Puppet art replace or sit beside Edo Tensei?",
+     "header": "Edo Tensei",
+     "options": [
+      {
+       "label": "Beside it (Recommended)",
+       "description": "Edo raises a soul; puppets keep a body. Two dark paths with different costs."
+      },
+      {
+       "label": "Replace Edo for most uses",
+       "description": "Puppets become the main way to use the dead."
+      },
+      {
+       "label": "Locked if you used Edo",
+       "description": "Pick one dark art per save."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "parasite_twin",
+   "title": "Parasite Twin (Sakon and Ukon)",
+   "pitch": "A twin who lives inside your body can come out of your back to fight beside you, or melt into an enemy and destroy them from the inside. The catch is canon: while the twin is inside someone, it feels what they feel, so a brave victim can stab themselves to hurt it.",
+   "canon": "Sakon and Ukon share one body; Ukon sleeps inside Sakon, can come out of his back, add extra fists, or separate. With Level 2 they break down at the cell level and enter an opponent to destroy them cell by cell; inside, Ukon feels the host's pain, and Kiba stabs himself to force him out (ch. 200-205). Killed by Kankurō (ch. 214).",
+   "tier": "manga",
+   "crazy_canon": [
+    "A brother living in your back",
+    "Melting into an enemy's body",
+    "The counter is to stab yourself"
+   ],
+   "visuals": "Ukon emerging: a second head pushes out of the upper back (0.6 s), then shoulders and arms. Merging: the twin melts into dark red liquid #7A1E1E that seeps into the target (1.2 s); inside, the twin's face bulges from the victim's skin as a moving 4x4 px decal. Sound: wet tearing (slime squish + honey slide).",
+   "fits": [
+    "combat",
+    "orochimaru",
+    "medical",
+    "curse_mark",
+    "bloodlines"
+   ],
+   "questions": [
+    {
+     "question": "Who should have the Parasite Twin ability?",
+     "header": "Users",
+     "options": [
+      {
+       "label": "Boss and rare bloodline (Recommended)",
+       "description": "A Sakon/Ukon boss in hideouts, and a rare 'twin body' bloodline players can be born with."
+      },
+      {
+       "label": "Boss only",
+       "description": "A boss gimmick, not playable."
+      },
+      {
+       "label": "Anyone via lab",
+       "description": "A gene-lab experiment can give it."
+      }
+     ]
+    },
+    {
+     "question": "How should a player hit by the Parasite Twin get it out?",
+     "header": "Counter",
+     "options": [
+      {
+       "label": "Hurt yourself or a medic (Recommended)",
+       "description": "Self-damage hurts the twin equally (canon), or a medic pulls it out."
+      },
+      {
+       "label": "Wait it out",
+       "description": "It leaves after some seconds."
+      },
+      {
+       "label": "Only a medic",
+       "description": "No self-harm counter."
+      }
+     ]
+    },
+    {
+     "question": "How much damage should the Parasite Twin deal from inside?",
+     "header": "Damage",
+     "options": [
+      {
+       "label": "Steady, deadly if ignored (Recommended)",
+       "description": "A strong damage-over-time that can kill in about 20 s."
+      },
+      {
+       "label": "Light",
+       "description": "A nuisance status."
+      },
+      {
+       "label": "Instant kill at the end",
+       "description": "A timer; if it runs out, the host dies."
+      }
+     ]
+    },
+    {
+     "question": "Should the Parasite Twin be shown as a face bulging out of the victim's skin?",
+     "header": "Look",
+     "options": [
+      {
+       "label": "Yes, canon face (Recommended)",
+       "description": "A moving face on the victim's side or arm."
+      },
+      {
+       "label": "A dark stain only",
+       "description": "Less body horror."
+      },
+      {
+       "label": "Screen effect only",
+       "description": "No visible change, just HUD."
+      }
+     ]
+    },
+    {
+     "question": "Can the Parasite Twin also fight outside the body as a separate ally?",
+     "header": "Separate",
+     "options": [
+      {
+       "label": "Yes, for short times (Recommended)",
+       "description": "The twin steps out and fights beside you, sharing your health."
+      },
+      {
+       "label": "No, only merging",
+       "description": "It only lives inside."
+      },
+      {
+       "label": "Yes, fully separate",
+       "description": "A second fighter with its own health."
+      }
+     ]
+    },
+    {
+     "question": "Does the Parasite Twin need the Curse Mark Level 2 to merge, as in canon?",
+     "header": "Canon",
+     "options": [
+      {
+       "label": "Yes, Level 2 only (Recommended)",
+       "description": "Canon: the cell-level merge needed Level 2."
+      },
+      {
+       "label": "No, any time",
+       "description": "Merging is the twin's base ability."
+      },
+      {
+       "label": "Needs a sage form",
+       "description": "Any sage or Level-2 style power-up."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "shin_organ_bank",
+   "title": "Shin's Organ Bank: clones as spare parts",
+   "pitch": "Grow small clones of yourself at the gene lab and keep them as living spare parts: in a fight you can swap a ruined organ for a clone's, healing almost anything. It needs a body that rejects nothing, and the clones may turn on you if you treat them badly.",
+   "canon": "Shin Uchiha, an Orochimaru subject whose body accepts any transplant, covered himself in Sharingan from Danzō's stock and kept clones grown from his cells as spare parts. Wounded by Sakura, he opened his own belly and swapped in a clone's organs while talking, then stapled himself shut. His clones killed him for being defective (Naruto Gaiden; Boruto eps. 20-23).",
+   "tier": "manga",
+   "crazy_canon": [
+    "A man covered in dozens of red eyes",
+    "Surgery on himself mid-fight with organs taken from his 'son'",
+    "Murdered by his own clones for being the defective original"
+   ],
+   "visuals": "Shin: pale #E7DCCB, 10-30 Sharingan (5x5 px, red #C4161C) scattered on head, shoulders, forearms and palms that all turn toward the target; stitched right eye. Self-surgery 3 s: a dark line across the belly, a red organ cube #8E2A2A pulled from a clone, 4 staples #B8B8B8. Clones: 0.6-0.8 scale bald copies. Sound: a sharp eye-open shink, wet squish.",
+   "fits": [
+    "dna",
+    "medical",
+    "dojutsu",
+    "ally",
+    "orochimaru"
+   ],
+   "questions": [
+    {
+     "question": "How should a player get the 'rejects nothing' body the Organ Bank needs?",
+     "header": "Body",
+     "options": [
+      {
+       "label": "A dangerous lab experiment (Recommended)",
+       "description": "Orochimaru's experiment: low survival, but then rejection is almost zero for all implants."
+      },
+      {
+       "label": "A rare birth trait",
+       "description": "One in many characters is born with it."
+      },
+      {
+       "label": "Not needed",
+       "description": "Anyone can use the organ bank."
+      }
+     ]
+    },
+    {
+     "question": "What should one Organ Bank swap do?",
+     "header": "Swap",
+     "options": [
+      {
+       "label": "Big heal + clears injuries (Recommended)",
+       "description": "Restores most health, cures poison and bleeding, regrows a lost limb; uses up one clone."
+      },
+      {
+       "label": "Full heal",
+       "description": "Back to full health."
+      },
+      {
+       "label": "Revive when downed",
+       "description": "Only used to get up from downed."
+      }
+     ]
+    },
+    {
+     "question": "How many Organ Bank clones can a player keep?",
+     "header": "Clones",
+     "options": [
+      {
+       "label": "Three (Recommended)",
+       "description": "Grown in vats, one per few in-game days."
+      },
+      {
+       "label": "One",
+       "description": "A rare, precious spare."
+      },
+      {
+       "label": "Ten",
+       "description": "A whole family of spares."
+      }
+     ]
+    },
+    {
+     "question": "Should Organ Bank clones be able to rebel, as Shin's did?",
+     "header": "Rebellion",
+     "options": [
+      {
+       "label": "Yes, if mistreated (Recommended)",
+       "description": "Using them up fast or leaving them alone raises a grudge; at the top they attack you."
+      },
+      {
+       "label": "Never",
+       "description": "They are tools."
+      },
+      {
+       "label": "Always eventually",
+       "description": "A timer: they will turn one day."
+      }
+     ]
+    },
+    {
+     "question": "Should a Shin-style boss covered in Sharingan appear in Orochimaru's hideouts?",
+     "header": "Shin boss",
+     "options": [
+      {
+       "label": "Yes, drops eye items (Recommended)",
+       "description": "A boss with eyes all over that heals with his clones; kill the clones first."
+      },
+      {
+       "label": "No boss",
+       "description": "Keep Shin as lore only."
+      },
+      {
+       "label": "As a rival NPC",
+       "description": "He hunts the player in the living world."
+      }
+     ]
+    },
+    {
+     "question": "How visible should the Organ Bank surgery be?",
+     "header": "Gore",
+     "options": [
+      {
+       "label": "Stylised: line, cube, staples (Recommended)",
+       "description": "A dark line, a red cube, staples; no extra blood, matches NOIRM gore."
+      },
+      {
+       "label": "Off-screen",
+       "description": "A flash and a sound only."
+      },
+      {
+       "label": "Follow gore setting",
+       "description": "Full when gore is on, off-screen when off."
+      }
+     ]
+    },
+    {
+     "question": "Can the Organ Bank's clones also give eyes (Sharingan) for transplants?",
+     "header": "Eyes",
+     "options": [
+      {
+       "label": "Yes, if you have them (Recommended)",
+       "description": "A clone of an eye-bearer grows usable eyes: spare Sharingan without killing."
+      },
+      {
+       "label": "No, organs only",
+       "description": "Eyes still come from others."
+      },
+      {
+       "label": "Only for Uchiha",
+       "description": "Only Uchiha clones grow working eyes."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "artificial_human",
+   "title": "Grow an Artificial Human (Mitsuki and Log)",
+   "pitch": "Grow a child in a vat next to your gene lab from the DNA samples you choose. It wakes as a crew mate with traits from its samples (snake arms from Orochimaru's cells, sage energy from Jūgo's) and must choose who its 'sun' is. If you don't like the result you can reset its memory, like Orochimaru did six times.",
+   "canon": "Mitsuki is an artificial human grown by Orochimaru from his own genes, raised in a container, with stretching snake limbs and a Sage Transformation from Jūgo's line (one brow horn, cyan shroud). Log, an older artificial 'brother', reveals Mitsuki's test had been run six times (B-ep. 39). Boruto finds two more Mitsuki bodies at different growth stages in Orochimaru's lab (B-ep. 73).",
+   "tier": "anime",
+   "crazy_canon": [
+    "A boy grown in a jar",
+    "His memory test was re-run six times",
+    "A shelf of half-grown copies of him at different ages",
+    "His parent is also his genetic original"
+   ],
+   "visuals": "Clone vat 1x1x2: liquid #7FD1B9 at 60% with rising bubbles, a pale curled body growing from 0.5 to 1.0 scale over days, brass rings #8C6B3A, cables into the floor. Mitsuki-like look: pale #EDE9E4, white-blue hair #C9DDE6, gold slit eyes #E2B636; Sage form: one horn, cyan shroud #5FD3E8 with ghost snakes. Sounds: bubbling, a heart-monitor tick every 2 s.",
+   "fits": [
+    "dna",
+    "ally",
+    "orochimaru",
+    "senjutsu",
+    "living_world"
+   ],
+   "questions": [
+    {
+     "question": "Who should be able to grow an Artificial Human?",
+     "header": "Who grows",
+     "options": [
+      {
+       "label": "Players at a gene lab (Recommended)",
+       "description": "A late gene-lab upgrade (the vat); Orochimaru teaches it."
+      },
+      {
+       "label": "Only Orochimaru",
+       "description": "Orochimaru grows one for you as a reward."
+      },
+      {
+       "label": "NPC only",
+       "description": "Artificial humans exist in the world but players can't make them."
+      }
+     ]
+    },
+    {
+     "question": "What should decide an Artificial Human's powers?",
+     "header": "Powers",
+     "options": [
+      {
+       "label": "The samples you put in (Recommended)",
+       "description": "Each sample adds traits (snake limbs, sage energy, a clan's nature)."
+      },
+      {
+       "label": "Your own DNA",
+       "description": "It becomes a copy of you, like Mitsuki of Orochimaru."
+      },
+      {
+       "label": "Random",
+       "description": "You can't control it."
+      }
+     ]
+    },
+    {
+     "question": "How long should an Artificial Human take to grow?",
+     "header": "Grow time",
+     "options": [
+      {
+       "label": "A few in-game days (Recommended)",
+       "description": "About 5 days in the vat, with the body visibly growing."
+      },
+      {
+       "label": "A week or more",
+       "description": "A long project."
+      },
+      {
+       "label": "Instant",
+       "description": "Comes out ready."
+      }
+     ]
+    },
+    {
+     "question": "Should a player be able to reset an Artificial Human's memory?",
+     "header": "Reset",
+     "options": [
+      {
+       "label": "Yes, at a loyalty cost (Recommended)",
+       "description": "A reset wipes traits learned and relationship; it remembers a little each time (darkly canon)."
+      },
+      {
+       "label": "No",
+       "description": "Once awake, it is a person."
+      },
+      {
+       "label": "Yes, freely",
+       "description": "A tool for re-rolling."
+      }
+     ]
+    },
+    {
+     "question": "Should an Artificial Human be able to leave you and choose another 'sun'?",
+     "header": "Free will",
+     "options": [
+      {
+       "label": "Yes, if bond is low (Recommended)",
+       "description": "Like Mitsuki: it follows who it chooses; mistreat it and it leaves for an NPC."
+      },
+      {
+       "label": "Always loyal",
+       "description": "It never leaves."
+      },
+      {
+       "label": "It always leaves once",
+       "description": "A story beat: it must leave and come back."
+      }
+     ]
+    },
+    {
+     "question": "How should the Artificial Human's Sage Transformation look?",
+     "header": "Sage look",
+     "options": [
+      {
+       "label": "Canon: horn and cyan aura (Recommended)",
+       "description": "One brow horn, a cyan shroud with ghost snakes."
+      },
+      {
+       "label": "Jūgo-style body parts",
+       "description": "Partial monster limbs instead of an aura."
+      },
+      {
+       "label": "No sage form",
+       "description": "Keep them simpler."
+      }
+     ]
+    },
+    {
+     "question": "Should Orochimaru's hideouts show clone vats with half-grown copies, as in the anime?",
+     "header": "Vats room",
+     "options": [
+      {
+       "label": "Yes, as a lab room (Recommended)",
+       "description": "A room of vats with bodies at different stages; breaking one is a choice."
+      },
+      {
+       "label": "No",
+       "description": "Keep vats only in the player's lab."
+      },
+      {
+       "label": "Yes, and they wake up",
+       "description": "Breaking a vat releases a hostile clone."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "white_zetsu_army",
+   "title": "White Zetsu: spores, mimics and the cocoons",
+   "pitch": "Add the White Zetsu: pale plant-men who hide in the ground and trees, plant spores that grow into copies on your body, and copy a ninja so well you can't tell which is real. Late in the game, a God Tree event wraps villagers in cocoons, and if you don't free them they slowly become White Zetsu.",
+   "canon": "Madara grew 100,000 White Zetsu from Hashirama's cells (ch. 512, 545), strengthened with Yamato's cells. They merge into ground and plants, use spores that bud clones off a victim, and copy look and chakra perfectly (ch. 545-550). Late reveal: they are victims of Kaguya's Infinite Tsukuyomi turned into drones on the God Tree (ch. 679). Cocoons hang from the tree (ch. 677-678). Guruguru, a spiral Zetsu, was worn by Obito as a living suit (ch. 603).",
+   "tier": "manga",
+   "crazy_canon": [
+    "The cute plant-men are dreaming human victims",
+    "Spores bud copies off your body",
+    "Mimics fool your friends into stabbing the wrong person",
+    "A living Zetsu worn as armour"
+   ],
+   "visuals": "White Zetsu: smooth white #F4F3EE, black dot eyes, a stubby leaf crest. Spores: pale puffballs that stick and grow into a small Zetsu over 6 s. Mimic tell: eyes flash to black dots for one frame every 10 s. Cocoons: cream #EFE9DC 1x2 blocks hanging from pale roots #D8CDB8 with a slow red-purple pulse #9C4D7A. Zetsu flytrap: green #4E7A3A. Sounds: squelch, leaf rustle, heartbeat in cocoons.",
+   "fits": [
+    "wild",
+    "encounters",
+    "hashirama_cells",
+    "world_events",
+    "genjutsu",
+    "village"
+   ],
+   "questions": [
+    {
+     "question": "Where should White Zetsu appear in the world?",
+     "header": "Spawning",
+     "options": [
+      {
+       "label": "Late-game events + forests (Recommended)",
+       "description": "Rare scouts in deep forests; armies in war/God Tree events."
+      },
+      {
+       "label": "Common forest mob",
+       "description": "Everywhere in forests from early on."
+      },
+      {
+       "label": "Events only",
+       "description": "Never wild; only events."
+      }
+     ]
+    },
+    {
+     "question": "How should White Zetsu mimicry work against the player?",
+     "header": "Mimicry",
+     "options": [
+      {
+       "label": "Copies crew mates or NPCs (Recommended)",
+       "description": "A Zetsu replaces a crew mate or villager; small tells let you spot it."
+      },
+      {
+       "label": "Copies the player",
+       "description": "Fake players attack your crew."
+      },
+      {
+       "label": "No mimicry",
+       "description": "Keep them simple fighters."
+      }
+     ]
+    },
+    {
+     "question": "Should the God Tree cocoon event turn trapped villagers into White Zetsu if not freed?",
+     "header": "Cocoons",
+     "options": [
+      {
+       "label": "Yes, slowly (Recommended)",
+       "description": "Free them within some in-game days or they become Zetsu; canon horror."
+      },
+      {
+       "label": "No, they just sleep",
+       "description": "Cocoons are only a puzzle."
+      },
+      {
+       "label": "Skip the event",
+       "description": "No God Tree event (leave it to R1's Boruto wave)."
+      }
+     ]
+    },
+    {
+     "question": "Should players be able to grow their own White Zetsu from Hashirama cells?",
+     "header": "Player use",
+     "options": [
+      {
+       "label": "Yes, as a body double (Recommended)",
+       "description": "One Zetsu clone that can mimic you as a decoy or scout."
+      },
+      {
+       "label": "Yes, an army",
+       "description": "Several Zetsu servants."
+      },
+      {
+       "label": "No",
+       "description": "Zetsu are enemies only."
+      }
+     ]
+    },
+    {
+     "question": "Should a living Zetsu suit (Guruguru) be wearable armour?",
+     "header": "Guruguru",
+     "options": [
+      {
+       "label": "Yes, rare armour (Recommended)",
+       "description": "It lets you sink into the ground and takes one big hit; it talks sometimes."
+      },
+      {
+       "label": "No",
+       "description": "Lore only."
+      },
+      {
+       "label": "As a companion",
+       "description": "A talkative Zetsu pet."
+      }
+     ]
+    },
+    {
+     "question": "How strong should a single White Zetsu be?",
+     "header": "Strength",
+     "options": [
+      {
+       "label": "Weak alone, deadly in groups (Recommended)",
+       "description": "Like canon: a genin can beat one; their danger is numbers, spores and copies."
+      },
+      {
+       "label": "Chūnin-level",
+       "description": "Each one is a real fight."
+      },
+      {
+       "label": "Very weak",
+       "description": "Fodder."
+      }
+     ]
+    },
+    {
+     "question": "Should spore Zetsu grow from the player's own body (a status that must be cut off)?",
+     "header": "Spores",
+     "options": [
+      {
+       "label": "Yes, drains chakra (Recommended)",
+       "description": "A spore sticks, drains chakra and grows; hit it or burn it off."
+      },
+      {
+       "label": "Only on NPCs",
+       "description": "Players are immune."
+      },
+      {
+       "label": "No spores",
+       "description": "Skip the spore technique."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "pain_receivers",
+   "title": "Chakra Receivers: control bodies like Pain",
+   "pitch": "Pierce black chakra receivers into a defeated body and control it from afar, seeing through its eyes. At first one body, later up to six, each a 'path' with one power. Receivers are also weapons: a rod stuck in an enemy disrupts their chakra until they pull it out.",
+   "canon": "Nagato controls six corpses (Yahiko and others) through black chakra receivers pierced into them; all share the Rinnegan's sight (ch. 372-383, 419-440). His real body is wasted, in a mechanical walker with black receivers in his back linked to the Gedō Mazō (ch. 443-449). Receiver rods pin Naruto and disrupt his chakra; Obito uses receivers on reanimated jinchūriki, and Naruto pulls one out of himself (ch. 566-575).",
+   "tier": "manga",
+   "crazy_canon": [
+    "Six dead bodies sharing one pair of eyes",
+    "A man plugged into a statue through rods in his spine",
+    "Stabbing a rod in an enemy to borrow their body"
+   ],
+   "visuals": "Receivers: black #1A1A1A studs and bars (1 px) on face and arms; rods 1.5 blocks, black with a flat bulb top. Controlled bodies: Rinnegan-purple eyes #B7A6D9 with dark rings #5B4F78. Nagato-style user: thin, rods in the back into a walker #5A5550. Sound: a quiet heavy thunk on insertion, a low receiver hum.",
+   "fits": [
+    "downed",
+    "edo_tensei",
+    "ally",
+    "dojutsu",
+    "combat"
+   ],
+   "questions": [
+    {
+     "question": "What should Chakra Receivers need to control a body?",
+     "header": "Needs",
+     "options": [
+      {
+       "label": "Rinnegan or a lab substitute (Recommended)",
+       "description": "Canon needs the Rinnegan; a weak lab version allows one body without it."
+      },
+      {
+       "label": "Rinnegan only",
+       "description": "Strict canon; very late game."
+      },
+      {
+       "label": "Anyone with the item",
+       "description": "Just the receivers."
+      }
+     ]
+    },
+    {
+     "question": "What bodies can Chakra Receivers control?",
+     "header": "Bodies",
+     "options": [
+      {
+       "label": "Defeated NPCs, dead or downed (Recommended)",
+       "description": "Pierce a downed or killed NPC ninja; living ones fight back."
+      },
+      {
+       "label": "Only the dead",
+       "description": "Corpses only (Pain-style)."
+      },
+      {
+       "label": "Living players too",
+       "description": "PvP body control."
+      }
+     ]
+    },
+    {
+     "question": "How many bodies should a Chakra Receiver user control at once?",
+     "header": "Count",
+     "options": [
+      {
+       "label": "One, six with mastery (Recommended)",
+       "description": "Start with one; the Six Paths at the top."
+      },
+      {
+       "label": "Six from the start",
+       "description": "Full Pain fantasy at once."
+      },
+      {
+       "label": "Only one",
+       "description": "A single remote body."
+      }
+     ]
+    },
+    {
+     "question": "How should the player see through Chakra Receiver bodies?",
+     "header": "Vision",
+     "options": [
+      {
+       "label": "Switch view + shared sight (Recommended)",
+       "description": "Swap camera to any body; enemies seen by one show to all."
+      },
+      {
+       "label": "Shared sight only",
+       "description": "No camera switching; just marks enemies."
+      },
+      {
+       "label": "Full control each",
+       "description": "Drive each body yourself, one at a time."
+      }
+     ]
+    },
+    {
+     "question": "Should a Chakra Receiver rod stuck in an enemy disrupt their chakra?",
+     "header": "Rod weapon",
+     "options": [
+      {
+       "label": "Yes, until pulled out (Recommended)",
+       "description": "Chakra use costs double until they pull it (a short animation)."
+      },
+      {
+       "label": "Yes, short timer",
+       "description": "Disrupted for 5 s."
+      },
+      {
+       "label": "No",
+       "description": "Rods are only for control."
+      }
+     ]
+    },
+    {
+     "question": "What should using many Chakra Receiver bodies cost the user?",
+     "header": "Cost",
+     "options": [
+      {
+       "label": "Your body wastes away (Recommended)",
+       "description": "Max health and movement fall while bodies are linked; Nagato's look."
+      },
+      {
+       "label": "Chakra drain only",
+       "description": "Each body costs chakra over time."
+      },
+      {
+       "label": "Nothing extra",
+       "description": "Only the item cost."
+      }
+     ]
+    },
+    {
+     "question": "How should villages react to Chakra Receiver bodies?",
+     "header": "World",
+     "options": [
+      {
+       "label": "Desecration if seen (Recommended)",
+       "description": "Same rule as harvesting: residents who see a pierced corpse turn hostile."
+      },
+      {
+       "label": "Fear only",
+       "description": "NPCs run, no hostility."
+      },
+      {
+       "label": "No reaction",
+       "description": "Nobody notices."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "chimera_technique",
+   "title": "Hiruko's Chimera Technique (film)",
+   "pitch": "A forbidden technique from the third Shippūden film: absorb a beaten kekkei genkai user whole and take their bloodline at full strength, instantly. You can hold four, like Hiruko. A fifth can only be taken during a rare solar eclipse event, which the whole world will notice.",
+   "canon": "In Naruto Shippūden the Movie: The Will of Fire (2009), Hiruko, a former friend of the Sannin, absorbs the chakra and kekkei genkai of ninja from four lands (Storm, Dark, Steel and Swift Release per secondary sources). A fifth needs a solar eclipse. He targets Kakashi's Sharingan through a curse planted ten years before; he cannot absorb the Rasenshuriken and dies to it.",
+   "tier": "film",
+   "crazy_canon": [
+    "A man who eats bloodlines",
+    "He needs a solar eclipse to swallow a fifth",
+    "A curse planted in Kakashi a decade early to steal his eye"
+   ],
+   "visuals": "Absorption: the victim is pulled into the user's skin as a dark swirl #2B1E2E with element flashes (Storm cyan #6FD3E6, Steel grey #8E959C, Swift yellow #F2D24A, Dark violet #4A2B5E); faint shapes of the absorbed show under the skin (our design). Eclipse sky: sun #FFF4C2 covered by a black disk with a thin ring #FFD37A. Sound: a deep inhale, a crunch, a choir chord at the eclipse.",
+   "fits": [
+    "dna",
+    "downed",
+    "world_events",
+    "bloodlines",
+    "bounty"
+   ],
+   "questions": [
+    {
+     "question": "Should the Chimera Technique (film-only) be in NOIRM at all?",
+     "header": "Include",
+     "options": [
+      {
+       "label": "Yes, as a forbidden path (Recommended)",
+       "description": "A rare, dark alternative to DNA implants; marked as film canon."
+      },
+      {
+       "label": "As an NPC villain only",
+       "description": "A Hiruko-like boss uses it; players can't."
+      },
+      {
+       "label": "No, manga only",
+       "description": "Leave film material out."
+      }
+     ]
+    },
+    {
+     "question": "How should the Chimera Technique differ from DNA implants?",
+     "header": "Difference",
+     "options": [
+      {
+       "label": "Whole person, full power (Recommended)",
+       "description": "Absorb a downed clan ninja: their bloodline at 100 % at once, no rejection roll, but they die."
+      },
+      {
+       "label": "Same as implants",
+       "description": "Just a faster implant."
+      },
+      {
+       "label": "Steals chakra only",
+       "description": "No bloodline, only power."
+      }
+     ]
+    },
+    {
+     "question": "How many bloodlines should the Chimera Technique hold?",
+     "header": "Limit",
+     "options": [
+      {
+       "label": "Four, fifth at eclipse (Recommended)",
+       "description": "Canon: four, and a fifth only during the eclipse event."
+      },
+      {
+       "label": "Two",
+       "description": "Much safer for balance."
+      },
+      {
+       "label": "No limit",
+       "description": "Absorb everyone you can."
+      }
+     ]
+    },
+    {
+     "question": "What should the Chimera Technique cost?",
+     "header": "Cost",
+     "options": [
+      {
+       "label": "Huge heat + body strain (Recommended)",
+       "description": "Hunters and every clan hunt you; genetic load maxes out, glitches get worse."
+      },
+      {
+       "label": "Lose your own clan",
+       "description": "Your born bloodline is pushed out."
+      },
+      {
+       "label": "Shorter life",
+       "description": "Max health falls with each absorption."
+      }
+     ]
+    },
+    {
+     "question": "Should a solar eclipse be a world event that the Chimera Technique and others react to?",
+     "header": "Eclipse",
+     "options": [
+      {
+       "label": "Yes, rare, announced (Recommended)",
+       "description": "A news-announced eclipse every few in-game months; Chimera users get the fifth chance, others get omens."
+      },
+      {
+       "label": "Only for the Chimera user",
+       "description": "A private event."
+      },
+      {
+       "label": "No eclipse",
+       "description": "The fifth is impossible."
+      }
+     ]
+    },
+    {
+     "question": "Should there be a counter to the Chimera Technique, as in the film?",
+     "header": "Counter",
+     "options": [
+      {
+       "label": "Some jutsu resist absorption (Recommended)",
+       "description": "Some jutsu (wind shape-change) can't be absorbed and hurt the user extra."
+      },
+      {
+       "label": "A sealing counter",
+       "description": "A pre-placed seal (like Tsunade's) breaks the absorption."
+      },
+      {
+       "label": "No counter",
+       "description": "Pure power."
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
