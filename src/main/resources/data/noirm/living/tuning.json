@@ -87,7 +87,8 @@
     "show_up_max_distance": 28,
     "flee_health": 0.3,
     "win_ryo_share": 0.1,
-    "master_away_days": 2
+    "master_away_days": 2,
+    "beaten_xp": 80
   },
   "blades": {
     "kubikiri_heal_share": 0.25,

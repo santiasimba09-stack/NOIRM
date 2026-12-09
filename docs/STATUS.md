@@ -1,6 +1,6 @@
 # Project status
 
-_Last updated: 2026-12-09 · branch `claude/wave-clan-revision` (v0.18 clan revision = 0.36.1, on main with v0.18 part A) · protocol 49 (unchanged) · a short dashboard: history lives in
+_Last updated: 2026-12-09 · branch `claude/wave-living-world` (v0.18 part B = 0.37.0, on top of main's 0.36.1) · protocol 50 · a short dashboard: history lives in
 
 [`status/history.md`](status/history.md) and [`CHANGELOG.md`](CHANGELOG.md)._
 
@@ -17,6 +17,11 @@ Inuzuka hound) on top of NOIRM APX 0.1 (= v0.18.0, the baseline). Details: [`CHA
 
 ## In progress
 
+- **NOIRM v0.18 part B (= v0.37.0), the living world** (2026-12-09, branch `claude/wave-living-world`, draft PR): each
+  world rolls its history (clan power map, the Seven Swordsmen as bosses with seven canon blades, legends, shuffled
+  beasts and masters, the Bloodline Purge), each character an origin with parents and a first quest, a rival who
+  grows with the world, and world news in three popup sizes with a daily chronicle. Brief and as-built:
+  [`WAVE_UNIQUE.md`](WAVE_UNIQUE.md) Part B. Waiting for the owner's playtest (one jar with part A).
 - **NOIRM v0.18 clan revision (= v0.36.1)** (2026-12-09, branch `claude/wave-clan-revision`, draft PR): power
   types and homes for every clan, family-level names made notable families, canon fixes with mechanics (Hōzuki vs
   lightning, Iburi vs wind, Kaguya illness, Jūgo surge, Kurama second self, Hyūga houses, Akimichi pills), 7 new

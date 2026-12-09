@@ -81,11 +81,11 @@ public final class NewsPopups {
         }
     }
 
-    /** Local: a thin dark strip that slides down from the top edge, a red seal dot, title and line. */
+    /** Local: a thin dark strip that slides down to just under the HUD, a red seal dot, title and line. */
     private static void banner(GuiGraphics g, Font font, int width, float t, float fade) {
         int w = Math.min(260, width - 20);
         int x = width / 2 - w / 2;
-        int y = Math.round(-26 + 30 * Mth.clamp(t / 0.08f, 0f, 1f));
+        int y = Math.round(24 + 28 * Mth.clamp(t / 0.08f, 0f, 1f)); // slides down to just under the HUD bars
         g.fill(x, y, x + w, y + 24, Theme.fade(0xE0100C0C, fade));
         g.fill(x, y + 23, x + w, y + 24, Theme.fade(Theme.SEAL, fade));
         g.fill(x + 6, y + 8, x + 10, y + 12, Theme.fade(Theme.SEAL, fade));
@@ -102,7 +102,7 @@ public final class NewsPopups {
         List<FormattedCharSequence> lines = font.split(current.text, full - 24);
         int h = 26 + Math.min(3, lines.size()) * 10;
         int x = width / 2 - w / 2;
-        int y = 30;
+        int y = 56; // under the HUD bars (top left)
         int paper = 0xFFE9DDC0, shade = 0xFFD2C29E, ink = 0xFF1A1410;
         g.fill(x, y, x + w, y + h, Theme.fade(paper, fade));
         g.fill(x, y + h - 3, x + w, y + h, Theme.fade(shade, fade));
