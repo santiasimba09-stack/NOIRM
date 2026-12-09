@@ -1,5 +1,6 @@
 package com.noirm.training;
 
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 
@@ -77,7 +78,9 @@ public final class FightLog {
     }
 
     public void damaged(Player player, float percent) {
-        damagePercent += Math.max(0f, percent);
+        if (Float.isFinite(percent)) {
+            damagePercent += Mth.clamp(percent, 0f, 100f); // one hit is worth at most a full health bar
+        }
         touch(player);
     }
 

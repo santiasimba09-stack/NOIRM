@@ -85,6 +85,74 @@ public final class DownedGameTests {
         helper.succeed();
     }
 
+    /**
+     * v0.35.1 (owner report): being executed while downed sent Vitality and Durability to 10000, because the
+     * finishing blow ({@code Float.MAX_VALUE} damage) counted as a lesson. Now it teaches nothing, and saves
+     * that were already inflated are repaired once on load.
+     */
+    @GameTest(template = "empty", batch = "noirm_downed_noxp", timeoutTicks = 100)
+    public static void anExecutionTrainsNothingAndInflatedSavesAreRepaired(GameTestHelper helper) {
+        ServerPlayer player = player(helper);
+        SparringNinja enemy = ninja(helper);
+        try {
+            var data = ProgressGameTests.data(player);
+            data.setVitality(20f);
+            data.setDurability(20f);
+            float vit = data.getVitality(), dur = data.getDurability();
+            float vitXp = data.training().xp(com.noirm.training.TrainingSystem.Stat.VITALITY);
+            float durXp = data.training().xp(com.noirm.training.TrainingSystem.Stat.DURABILITY);
+            Downed.goDown(player);
+            // The finishing blow as the damage pipeline sees it (sent directly: test players have spawn protection).
+            net.minecraftforge.common.MinecraftForge.EVENT_BUS.post(new net.minecraftforge.event.entity.living.LivingDamageEvent(
+                    player, helper.getLevel().damageSources().mobAttack(enemy), Float.MAX_VALUE));
+            enemy.setTarget(player);
+            int need = NoirmConfig.DOWNED_EXECUTE_TICKS.get();
+            Downed.tick(player, Downed.state(player), need);
+            Downed.tick(player, Downed.state(player), need);
+            helper.assertTrue(!player.isAlive(), "the enemy finished the downed player");
+            helper.assertTrue(Math.abs(data.getVitality() - vit) < 0.01f && Math.abs(data.getDurability() - dur) < 0.01f,
+                    "the execution trained nothing: VIT " + data.getVitality() + ", DUR " + data.getDurability());
+            float vitXpAfter = data.training().xp(com.noirm.training.TrainingSystem.Stat.VITALITY);
+            float durXpAfter = data.training().xp(com.noirm.training.TrainingSystem.Stat.DURABILITY);
+            helper.assertTrue(Float.isFinite(vitXpAfter) && Float.isFinite(durXpAfter) && vitXpAfter - vitXp < 1f && durXpAfter - durXp < 1f,
+                    "no XP from the execution: VIT xp " + vitXpAfter + ", DUR xp " + durXpAfter);
+            helper.assertTrue(Float.isFinite(data.training().fight().damagePercent()) && data.training().fight().damagePercent() <= 100f,
+                    "the kill-XP damage log stays sane: " + data.training().fight().damagePercent());
+            // An absurd grant is refused, whatever its source.
+            com.noirm.training.TrainingSystem.grant(player, com.noirm.training.TrainingSystem.Stat.VITALITY, Float.POSITIVE_INFINITY);
+            com.noirm.training.TrainingSystem.grant(player, com.noirm.training.TrainingSystem.Stat.VITALITY, Float.NaN);
+            helper.assertTrue(Math.abs(data.getVitality() - vit) < 0.01f, "infinite or NaN XP is ignored");
+
+            // A save from before the fix: VIT and DUR stuck at the cap, Infinity XP. Loading it repairs them once.
+            net.minecraft.nbt.CompoundTag old = data.save();
+            old.remove(com.noirm.player.ShinobiData.STATS_REPAIRED_TAG);
+            old.putFloat("Vitality", com.noirm.player.ShinobiData.MAX_STAT);
+            old.putFloat("Durability", com.noirm.player.ShinobiData.MAX_STAT);
+            for (String other : new String[] {"Speed", "Reserves", "Control", "Willpower"}) {
+                old.putFloat(other, 10f);
+            }
+            old.putFloat("Taijutsu", 35f);
+            old.getCompound("Training").putFloat("DurabilityXp", Float.POSITIVE_INFINITY);
+            var loaded = new com.noirm.player.ShinobiData();
+            loaded.load(old);
+            helper.assertTrue(loaded.getVitality() == 35f && loaded.getDurability() == 35f,
+                    "inflated stats go back to the highest believable one: VIT " + loaded.getVitality() + ", DUR " + loaded.getDurability());
+            helper.assertTrue(loaded.getTaijutsu() == 35f, "the others are untouched");
+            float xpLoaded = loaded.training().xp(com.noirm.training.TrainingSystem.Stat.DURABILITY);
+            helper.assertTrue(Float.isFinite(xpLoaded), "infinite XP is cleared on load: " + xpLoaded);
+            // Saved again by this version: a later cheat to the cap stays.
+            net.minecraft.nbt.CompoundTag fresh = loaded.save();
+            fresh.putFloat("Durability", com.noirm.player.ShinobiData.MAX_STAT);
+            var again = new com.noirm.player.ShinobiData();
+            again.load(fresh);
+            helper.assertTrue(again.getDurability() == com.noirm.player.ShinobiData.MAX_STAT, "the repair runs only once per player");
+        } finally {
+            enemy.discard();
+            done(helper, player);
+        }
+        helper.succeed();
+    }
+
     @GameTest(template = "empty", batch = "noirm_downed_revive", timeoutTicks = 100)
     public static void aFriendGetsYouUpWounded(GameTestHelper helper) {
         ServerPlayer player = player(helper);

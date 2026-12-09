@@ -336,6 +336,66 @@ public final class ClanPerkGameTests {
         helper.succeed();
     }
 
+    /**
+     * v0.35.1 (owner): a player Hōzuki's hydrification spends body water (and a little chakra); an empty
+     * meter means no hydrification; water, a water bottle and time refill it.
+     */
+    @GameTest(template = "empty", batch = "noirm_clan_body_water")
+    public static void hozukiBodyWaterDrainsAndRefills(GameTestHelper helper) {
+        Player hozuki = member(helper, canon("hozuki"));
+        ShinobiData data = data(hozuki);
+        hozuki.setPos(helper.absoluteVec(new net.minecraft.world.phys.Vec3(1.5, 2, 1.5)));
+        helper.getLevel().setWeatherParameters(6000, 0, false, false);
+        FakePlayer attacker = FakePlayerFactory.get(helper.getLevel(), new GameProfile(UUID.randomUUID(), "noirm_body_water"));
+        DamageSource blow = hozuki.damageSources().playerAttack(attacker);
+        helper.assertTrue(com.noirm.traits.BodyWater.has(hozuki), "a Hōzuki has hydrification");
+        float per = com.noirm.traits.BodyWater.perDodge();
+        int dodged = 0;
+        for (int i = 0; i < 40 && dodged == 0; i++) {
+            data.bodyWater().setWater(com.noirm.traits.BodyWater.MAX);
+            data.setChakra(data.getMaxChakra());
+            LivingAttackEvent e = new LivingAttackEvent(hozuki, blow, 2f);
+            MinecraftForge.EVENT_BUS.post(e);
+            if (e.isCanceled()) {
+                dodged++;
+                near(helper, com.noirm.traits.BodyWater.MAX - per, data.bodyWater().water(), "a liquefied dodge drains body water");
+                helper.assertTrue(data.getChakra() < data.getMaxChakra(), "and a little chakra");
+            }
+        }
+        helper.assertTrue(dodged > 0, "with a full meter, blows wash through even on dry land");
+        data.bodyWater().setWater(per * 0.5f);
+        data.setChakra(data.getMaxChakra());
+        int dry = 0;
+        for (int i = 0; i < 40; i++) {
+            LivingAttackEvent e = new LivingAttackEvent(hozuki, blow, 2f);
+            MinecraftForge.EVENT_BUS.post(e);
+            dry += e.isCanceled() ? 1 : 0;
+        }
+        helper.assertTrue(dry == 0, "an empty meter: no hydrification (" + dry + " dodged)");
+        data.bodyWater().setWater(0f);
+        com.noirm.traits.BodyWater.refill(hozuki);
+        near(helper, (float) com.noirm.config.NoirmConfig.f(com.noirm.config.NoirmConfig.BODY_WATER_PASSIVE), data.bodyWater().water(),
+                "dry land refills slowly");
+        com.noirm.traits.BodyWater.drank(hozuki);
+        helper.assertTrue(data.bodyWater().water() > 30f, "a water bottle refills a lot: " + data.bodyWater().water());
+        data.bodyWater().setWater(0f);
+        helper.setBlock(1, 1, 1, Blocks.STONE);
+        helper.setBlock(1, 2, 1, Blocks.WATER);
+        helper.setBlock(1, 3, 1, Blocks.WATER);
+        hozuki.setPos(helper.absoluteVec(new net.minecraft.world.phys.Vec3(1.5, 2.1, 1.5)));
+        hozuki.baseTick(); // notices the water
+        com.noirm.traits.BodyWater.refill(hozuki);
+        helper.assertTrue(hozuki.isInWaterOrBubble(), "standing in water");
+        near(helper, (float) com.noirm.config.NoirmConfig.f(com.noirm.config.NoirmConfig.BODY_WATER_SWIM), data.bodyWater().water(),
+                "water refills fast");
+        Player plain = member(helper, canon("uchiha"));
+        helper.assertTrue(!com.noirm.traits.BodyWater.has(plain) && com.noirm.traits.BodyWater.syncValue(plain, data(plain)) < 0f,
+                "no meter (and no HUD bar) without Hōzuki blood");
+        helper.setBlock(1, 2, 1, Blocks.AIR);
+        helper.setBlock(1, 3, 1, Blocks.AIR);
+        helper.succeed();
+    }
+
     @GameTest(template = "empty", batch = "noirm_clan_perks_water")
     public static void hozukiSlipThroughBlowsNearWaterAburameEatPoison(GameTestHelper helper) {
         SparringNinja hozuki = helper.spawnWithNoFreeWill(NoirmEntities.SPARRING_NINJA.get(), 1.5f, 2f, 1.5f);
@@ -343,13 +403,27 @@ public final class ClanPerkGameTests {
         helper.getLevel().setWeatherParameters(6000, 0, false, false); // no rain: rain counts as water
         FakePlayer attacker = FakePlayerFactory.get(helper.getLevel(), new GameProfile(UUID.randomUUID(), "noirm_clan_test"));
         DamageSource blow = hozuki.damageSources().playerAttack(attacker);
+        // v0.35.1 (owner): hydrification works anywhere (~45% dry, 75% wet), and each liquefied dodge costs chakra.
         int dry = 0;
-        for (int i = 0; i < 60; i++) {
+        float spent = 0f;
+        for (int i = 0; i < 100; i++) {
+            hozuki.setChakra(hozuki.maxChakra());
             LivingAttackEvent e = new LivingAttackEvent(hozuki, blow, 2f);
             MinecraftForge.EVENT_BUS.post(e);
             dry += e.isCanceled() ? 1 : 0;
+            spent += hozuki.maxChakra() - hozuki.chakra();
         }
-        helper.assertTrue(dry == 0, "on dry land a Hōzuki is hit like anyone: " + dry + " dodged");
+        helper.assertTrue(dry >= 25 && dry <= 65, "on dry land a blow still washes through a Hōzuki about 45% of the time: " + dry + "/100");
+        helper.assertTrue(Math.abs(spent - dry * com.noirm.traits.PerkEvents.hydrifyCost()) < 0.01f && spent > 0f,
+                "each liquefied dodge cost chakra: " + spent + " for " + dry);
+        hozuki.setChakra(0f);
+        int broke = 0;
+        for (int i = 0; i < 30; i++) {
+            LivingAttackEvent e = new LivingAttackEvent(hozuki, blow, 2f);
+            MinecraftForge.EVENT_BUS.post(e);
+            broke += e.isCanceled() ? 1 : 0;
+        }
+        helper.assertTrue(broke == 0, "without chakra the body can't liquefy: " + broke + " dodged");
         for (int x = 0; x < 3; x++) { // a pool: nine water sources around them
             for (int z = 0; z < 3; z++) {
                 helper.setBlock(x, 0, z, Blocks.STONE);
@@ -357,12 +431,14 @@ public final class ClanPerkGameTests {
             }
         }
         int wet = 0;
-        for (int i = 0; i < 60; i++) {
+        for (int i = 0; i < 100; i++) {
+            hozuki.setChakra(hozuki.maxChakra());
             LivingAttackEvent e = new LivingAttackEvent(hozuki, blow, 2f);
             MinecraftForge.EVENT_BUS.post(e);
             wet += e.isCanceled() ? 1 : 0;
         }
-        helper.assertTrue(wet >= 30 && wet <= 59, "in water, blows wash through a Hōzuki about 75% of the time: " + wet + "/60");
+        helper.assertTrue(wet >= 60 && wet <= 90 && wet > dry, "in water, blows wash through about 75% of the time, more than dry: "
+                + wet + "/100 vs " + dry);
         for (int x = 0; x < 3; x++) {
             for (int z = 0; z < 3; z++) {
                 helper.setBlock(x, 1, z, Blocks.AIR);
