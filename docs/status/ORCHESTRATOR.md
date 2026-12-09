@@ -46,7 +46,10 @@ Session ids don't need tracking: start new ones from the `orchestrate` skill's t
 | Sannin part 2: Jiraiya + toad partner + summon system | 0.34.0 | 47 | merged (#23); jar delivered (with DNA) |
 | Clan DNA + Hashirama cells (`WAVE_DNA.md`) | 0.33.0 | 46 | merged (#24) |
 | Orochimaru | 0.35.0 | 47 (no packets) | merged (#25); jar delivered |
-| next | 0.36.0 | 49 | unreserved |
+| Fixes (downed stat spike, Hōzuki water meter) | 0.35.1 | 47 or 48 | running |
+| Unique A: Bloodlines (two clans, chakra identity) | 0.36.0 | 49 | running |
+| Unique B: Living world (world roll, origins, rival, Seven Swordsmen, event popups) | 0.37.0 | 50 | running; merge after A; one jar v0.18 |
+| next | 0.38.0 | 51 | unreserved (Tsunade, then motivation) |
 Rule: waves never pick their own; take the next free pair here, then confirm with
 `python3 tools/dev/protocol.py check origin/main`.
 
