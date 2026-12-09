@@ -111,6 +111,8 @@ public final class CharacterCreator {
         }
         creator.setOrigin(com.noirm.living.origin.Origins.roll(player.getRandom())); // the origin story (docs/WAVE_UNIQUE.md)
         creator.resetOriginRerolls();
+        rollBirth(player, creator); // what the body is (docs/WAVE_GENETICS.md G1)
+        creator.resetBirthRerolls();
         creator.setMode(CreatorData.Mode.FIRST_JOIN);
         creator.hold(player.getX(), player.getY(), player.getZ());
         sendState(player, data);
@@ -139,6 +141,8 @@ public final class CharacterCreator {
             creator.clearRolls();
             creator.addRoll(roll(player));
             creator.setChosen(0);
+            rollBirth(player, creator); // a new body too (docs/WAVE_GENETICS.md G1)
+            creator.resetBirthRerolls();
         }
         creator.setOrigin(""); // origins are rolled only for a new character (docs/WAVE_UNIQUE.md)
         if (!creator.hasLook()) {
@@ -174,6 +178,33 @@ public final class CharacterCreator {
             next = com.noirm.living.origin.Origins.roll(player.getRandom());
         }
         creator.setOrigin(next);
+        sendState(player, data);
+        return true;
+    }
+
+    /**
+     * Rolls a birth onto the creator (docs/WAVE_GENETICS.md G1). Always a village birth on the game-test server, so
+     * the creator's tests stay steady (BirthGameTests covers births).
+     */
+    static void rollBirth(ServerPlayer player, CreatorData creator) {
+        RandomSource random = player.getRandom();
+        String birth = player.server instanceof net.minecraft.gametest.framework.GameTestServer ? com.noirm.dna.Births.VILLAGE
+                : com.noirm.dna.Births.roll(random);
+        creator.setBirth(birth, com.noirm.dna.Births.rollQuality(random), com.noirm.dna.Births.rollSecret(birth, random));
+    }
+
+    /** A new birth, if any birth rerolls are left (genetics modes only). */
+    public static boolean rerollBirth(ServerPlayer player, ShinobiData data) {
+        CreatorData creator = data.creator();
+        if (!creator.mode().genetics() || creator.birthRerollsLeft() <= 0) {
+            return false;
+        }
+        creator.useBirthReroll();
+        String old = creator.birth();
+        for (int i = 0; i < 8 && creator.birth().equals(old); i++) {
+            String birth = com.noirm.dna.Births.roll(player.getRandom());
+            creator.setBirth(birth, com.noirm.dna.Births.rollQuality(player.getRandom()), com.noirm.dna.Births.rollSecret(birth, player.getRandom()));
+        }
         sendState(player, data);
         return true;
     }
@@ -240,6 +271,8 @@ public final class CharacterCreator {
             if (roll != null) {
                 apply(player, data, roll);
             }
+            com.noirm.dna.Births.apply(player, data, creator.birth(), creator.birthQuality(), creator.birthSecret(),
+                    player.getRandom()); // the body (docs/WAVE_GENETICS.md G1)
             player.sendSystemMessage(ClanSystem.describe(data.identity()));
             player.sendSystemMessage(com.noirm.dna.Births.describe(data)); // the birth (WAVE_GENETICS G1)
         }
@@ -292,10 +325,7 @@ public final class CharacterCreator {
         Clan clan = clans.find(blood.dominant()).orElseThrow();
         Clan second = blood.isPure() ? null : clans.find(blood.second()).orElse(null);
         return new GeneticRoll(clan.id(), stat(random), stat(random), stat(random), stat(random), stat(random),
-                com.noirm.traits.Talents.roll(random, talentBias(clan, second)), blood, // personal talents, biased by the clans
-                // what the body is (WAVE_GENETICS G1); always a village birth on the game-test server, so tests stay steady
-                player.server instanceof net.minecraft.gametest.framework.GameTestServer ? com.noirm.dna.Births.VILLAGE
-                        : com.noirm.dna.Births.roll(random), com.noirm.dna.Births.rollQuality(random));
+                com.noirm.traits.Talents.roll(random, talentBias(clan, second)), blood); // personal talents, biased by the clans
     }
 
     /** Both parents' talent leanings (the stronger one where they share a talent). */
@@ -353,10 +383,6 @@ public final class CharacterCreator {
                         + perks.getOrDefault(com.noirm.traits.Perk.START_CONTROL, 0f)),
                 Math.max(1f, roll.willpower() + (traits.contains(ClanTrait.IRON_WILL) ? TRAIT_STAT_BONUS : 0)
                         + perks.getOrDefault(com.noirm.traits.Perk.START_WILLPOWER, 0f))};
-        int lab = com.noirm.dna.Births.cloneStats(roll.birthId(), roll.birthQuality()); // a perfect clone (WAVE_GENETICS G1)
-        for (int i = 0; i < out.length; i++) {
-            out[i] += lab;
-        }
         return out;
     }
 
@@ -381,7 +407,6 @@ public final class CharacterCreator {
         data.setDurability(ShinobiData.DEFAULT_STAT + perks.getOrDefault(com.noirm.traits.Perk.START_DURABILITY, 0f));
         data.talents().set(roll.talents());
         data.talents().setVersion(com.noirm.traits.TalentData.CURRENT);
-        com.noirm.dna.Births.apply(player, data, roll.birthId(), roll.birthQuality(), player.getRandom()); // the body (WAVE_GENETICS G1)
         data.refill();
         data.markDirty();
         data.markPowersDirty();

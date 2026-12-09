@@ -54,6 +54,11 @@ public final class CreatorData {
     /** The origin rolled on the screen (docs/WAVE_UNIQUE.md, "Origins"), and how many origin rerolls were used. */
     private String origin = "";
     private int originRerollsUsed;
+    /** The birth rolled on the Birth tab (docs/WAVE_GENETICS.md G1), its quality, whether it is secret, rerolls used. */
+    private String birth = "";
+    private float birthQuality = 1f;
+    private boolean birthSecret;
+    private int birthRerollsUsed;
 
     /** The player's look, or null if they never made one (older characters: their own skin). */
     public PlayerLook look() {
@@ -223,6 +228,36 @@ public final class CreatorData {
         return Math.max(0, com.noirm.living.LivingData.integer("origin.rerolls", 3) - originRerollsUsed);
     }
 
+    public String birth() {
+        return birth;
+    }
+
+    public float birthQuality() {
+        return birthQuality;
+    }
+
+    public boolean birthSecret() {
+        return birthSecret;
+    }
+
+    public void setBirth(String birth, float quality, boolean secret) {
+        this.birth = birth == null ? "" : birth;
+        this.birthQuality = quality;
+        this.birthSecret = secret;
+    }
+
+    public int birthRerollsLeft() {
+        return Math.max(0, com.noirm.dna.Births.REROLLS - birthRerollsUsed);
+    }
+
+    void useBirthReroll() {
+        birthRerollsUsed++;
+    }
+
+    void resetBirthRerolls() {
+        birthRerollsUsed = 0;
+    }
+
     void useOriginReroll() {
         originRerollsUsed++;
     }
@@ -263,6 +298,10 @@ public final class CreatorData {
         tag.putInt("TalentRerollsUsed", talentRerollsUsed);
         tag.putString("Origin", origin);
         tag.putInt("OriginRerollsUsed", originRerollsUsed);
+        tag.putString("Birth", birth);
+        tag.putFloat("BirthQuality", birthQuality);
+        tag.putBoolean("BirthSecret", birthSecret);
+        tag.putInt("BirthRerollsUsed", birthRerollsUsed);
         return tag;
     }
 
@@ -282,6 +321,10 @@ public final class CreatorData {
         talentRerollsUsed = tag.getInt("TalentRerollsUsed");
         origin = tag.getString("Origin");
         originRerollsUsed = tag.getInt("OriginRerollsUsed");
+        birth = tag.getString("Birth");
+        birthQuality = tag.contains("BirthQuality") ? tag.getFloat("BirthQuality") : 1f;
+        birthSecret = tag.getBoolean("BirthSecret");
+        birthRerollsUsed = tag.getInt("BirthRerollsUsed");
         // Talent sets per roll; rolls saved before talent rerolls existed start with their own set.
         talentSets.clear();
         talentChoice.clear();

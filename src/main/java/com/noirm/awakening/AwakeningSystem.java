@@ -157,6 +157,7 @@ public final class AwakeningSystem {
         };
         // The big moment may wake what sleeps in the blood: a second clan's kekkei genkai, or a two-nature release.
         String blood = com.noirm.clan.Bloodlines.onCrisis(player, data, player.getRandom().nextFloat());
+        com.noirm.dna.Births.onCrisis(player, data); // a secret birth comes out (docs/WAVE_GENETICS.md G1)
         if (blood != null) {
             subtitle = blood;
         }

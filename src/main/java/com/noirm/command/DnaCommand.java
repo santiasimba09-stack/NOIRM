@@ -72,26 +72,7 @@ public final class DnaCommand {
                         .then(Commands.argument("days", FloatArgumentType.floatArg(0, 100))
                                 .executes(ctx -> days(ctx.getSource(), FloatArgumentType.getFloat(ctx, "days")))))
                 .then(Commands.literal("dealer").requires(s -> s.hasPermission(Cmd.CHEATS)).executes(ctx -> dealer(ctx.getSource())))
-                .then(Commands.literal("birth").requires(s -> s.hasPermission(Cmd.CHEATS))
-                        .then(Commands.argument("birth", com.mojang.brigadier.arguments.StringArgumentType.word())
-                                .suggests((c, b) -> net.minecraft.commands.SharedSuggestionProvider.suggest(com.noirm.dna.Births.all().keySet(), b))
-                                .executes(ctx -> birth(ctx.getSource(), com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "birth"), 1f))
-                                .then(Commands.argument("quality", com.mojang.brigadier.arguments.FloatArgumentType.floatArg(0.5f, 1f))
-                                        .executes(ctx -> birth(ctx.getSource(), com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "birth"),
-                                                com.mojang.brigadier.arguments.FloatArgumentType.getFloat(ctx, "quality"))))))
                 .then(Commands.literal("clear").requires(s -> s.hasPermission(Cmd.CHEATS)).executes(ctx -> clear(ctx.getSource())))));
-    }
-
-    /** {@code /noirm dna birth <id> [quality]} (cheats): be born again as {@code id} (clears your foreign blood). */
-    private static int birth(CommandSourceStack source, String id, float quality) throws CommandSyntaxException {
-        ServerPlayer player = Cmd.player(source);
-        ShinobiData data = Cmd.data(source);
-        if (!com.noirm.dna.Births.exists(id)) {
-            return Cmd.fail(source, "command.noirm.dna.no_birth", id);
-        }
-        com.noirm.dna.Births.apply(player, data, id, quality, player.getRandom());
-        player.sendSystemMessage(com.noirm.dna.Births.describe(data));
-        return 1;
     }
 
     private static String pct(float f) {

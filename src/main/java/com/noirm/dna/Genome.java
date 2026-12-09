@@ -176,12 +176,12 @@ public final class Genome {
                 }
             });
         }
-        Births.perks(dna.birth()).forEach((key, amount) -> { // what the body was born as (WAVE_GENETICS G1)
+        Births.contribute((key, amount) -> { // what the body was born as (WAVE_GENETICS G1)
             Perk perk = Perk.byKey(key);
             if (perk != null) {
                 merge(totals, perk, amount);
             }
-        });
+        }, dna);
         if (dna.rejectedUntil() > 0L) {
             merge(totals, Perk.DAMAGE_TAKEN, REJECT_DAMAGE_TAKEN);
             merge(totals, Perk.JUTSU_POWER, REJECT_JUTSU);
@@ -240,6 +240,7 @@ public final class Genome {
         data.markDirty();
         player.sendSystemMessage(Component.translatable("message.noirm.dna.implanted", Samples.clanName(clan))
                 .withStyle(ChatFormatting.GREEN));
+        Births.reveal(player, data, "implant"); // the way the blood took tells a secret body what it is (WAVE_GENETICS G1)
         player.level().playSound(null, player.blockPosition(), SoundEvents.BEACON_POWER_SELECT, SoundSource.PLAYERS, 0.7f, 1.4f);
         if (!player.level().isClientSide()) {
             Vfx.burst(player.level(), Vfx.ring(0x7CD67C, 1.4f, 20), player.position().add(0, 1, 0), 1, 0, 0);

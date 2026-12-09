@@ -5,5 +5,12 @@
     "gene_rejection": -0.9,
     "gene_load": 3.0,
     "cell_survival": 0.15
+  },
+  "story": {
+    "secret": 0.7,
+    "reveal_days": [
+      5,
+      15
+    ]
   }
 }

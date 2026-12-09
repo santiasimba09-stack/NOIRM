@@ -173,6 +173,7 @@ Ranges are "safe" in the sense that nothing breaks; outside them, things still w
 | A limiter seal lasts longer | config `dna.limiterDays` | In-game days a limiter seal holds | 1–30 | config |
 | Black-market dealers more often | config `dna.blackMarketChance` | Chance per night minute a dealer turns up near you | 0–0.1 | config |
 | Which clans are related or rivals, what the cells give | data `data/noirm/dna/lineages.json` | Families, rivals and their rejection change; Hashirama survival per blood; the cells' perks | see the file | data + `/reload` |
+| How often each birth is rolled, what it gives | data `data/noirm/births/<id>.json` | `weight` (village 50 of 97.8 in all; see `/noirm birth list`), `rarity`, `perks`, `body` (`implants`, `cells`, `clone`, `awaken`, `kind`, `jutsu`, `stats`, `mutations`), `story` (`secret` chance, `reveal_days`, `maker`, `heat`) | weights 0+ | data + `/reload` |
 | Samples in chests | data `data/noirm/loot_modifiers/dna_loot.json`, `dna_lab_loot.json` | Loot tables, sample chance and purity, cells chance | 0–1 | data + `/reload` |
 
 ### Training and progression
@@ -266,3 +267,6 @@ Ranges are "safe" in the sense that nothing breaks; outside them, things still w
 
 If a number you found feels right, tell Claude the file, the key and the new value so it goes into the mod for
 everyone. If something broke after a change, delete your copy from the tuning pack, `/reload`, and say which file it was.
+| The engineered body's dial, heat and last stand | code `dna/Engineered` | `ATTACK_DAMAGE` 0.45, `DEFENCE_TAKEN` −0.35, `HOT` 0.8, `HEAT_RATE` 25/s, `SHUTDOWN_TICKS` 100, `LAST_STAND_TICKS` 1200 | | code |
+| The Kāma | code `dna/Kama` | `GROWTH` 0.5 %/s while released, `ABSORB_CHANCE` 0.25, `ABSORB_CHAKRA` 10, stages 25/50/80, `AFTER_FIT` 70 | | code |
+| Birth rerolls, kill switch | code `dna/Births` | `REROLLS` 3, `KILL_SWITCH_DAILY` 0.04, `KILL_SWITCH_TICKS` 120 | | code |

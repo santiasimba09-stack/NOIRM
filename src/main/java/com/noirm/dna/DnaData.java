@@ -94,6 +94,21 @@ public final class DnaData {
     private String birth = "";
     /** How well a lab body turned out, 0.5–1 (the perfect clone's quality); rolled for every birth. */
     private float birthQuality = 1f;
+    /** A natural mutation picked at birth (a key in the birth's {@code mutations}), "" none. */
+    private String mutation = "";
+    /** A secret birth: shown as a village birth until {@code revealAt} (game time), a crisis or an implant. */
+    private boolean birthSecret;
+    private long revealAt;
+    /** The maker's kill switch (lab births): armed, and whether it was used (once in a life). */
+    private boolean killSwitch;
+    private boolean killSwitchUsed;
+    /** The engineered body: the dial (share of the body in attack, 0–1), its heat (0–100) and a shutdown's end. */
+    private float dial = Engineered.DEFAULT_ATTACK;
+    private float overheat;
+    private long shutdownUntil;
+    private long lastStandAt;
+    /** Kāma: how far the god's mark has spread (0–100). */
+    private float kama;
     /** Bumped on every change that alters perks: cached perk totals are rebuilt. Not saved. */
     private int changes;
 
@@ -241,6 +256,85 @@ public final class DnaData {
         changed();
     }
 
+    public String mutation() {
+        return mutation;
+    }
+
+    public void setMutation(String mutation) {
+        this.mutation = mutation == null ? "" : mutation;
+        changed();
+    }
+
+    public boolean birthSecret() {
+        return birthSecret;
+    }
+
+    public long revealAt() {
+        return revealAt;
+    }
+
+    public void setSecret(boolean secret, long revealAt) {
+        this.birthSecret = secret;
+        this.revealAt = revealAt;
+        changed();
+    }
+
+    public boolean killSwitch() {
+        return killSwitch;
+    }
+
+    public boolean killSwitchUsed() {
+        return killSwitchUsed;
+    }
+
+    public void setKillSwitch(boolean armed, boolean used) {
+        this.killSwitch = armed;
+        this.killSwitchUsed = used;
+    }
+
+    public float dial() {
+        return dial;
+    }
+
+    public void setDial(float dial) {
+        this.dial = Mth.clamp(dial, 0f, 1f);
+        changed();
+    }
+
+    public float overheat() {
+        return overheat;
+    }
+
+    public void setOverheat(float overheat) {
+        this.overheat = Mth.clamp(overheat, 0f, 100f);
+    }
+
+    public long shutdownUntil() {
+        return shutdownUntil;
+    }
+
+    public void setShutdownUntil(long until) {
+        this.shutdownUntil = until;
+        changed();
+    }
+
+    public long lastStandAt() {
+        return lastStandAt;
+    }
+
+    public void setLastStandAt(long at) {
+        this.lastStandAt = at;
+    }
+
+    public float kama() {
+        return kama;
+    }
+
+    public void setKama(float kama) {
+        this.kama = Mth.clamp(kama, 0f, 100f);
+        changed();
+    }
+
     // ---------------------------------------------------------------- bookkeeping
 
     public int changes() {
@@ -266,6 +360,15 @@ public final class DnaData {
         t.putLong("FlickerUntil", flickerUntil);
         t.putString("Birth", birth);
         t.putFloat("BirthQuality", birthQuality);
+        t.putString("Mutation", mutation);
+        t.putBoolean("BirthSecret", birthSecret);
+        t.putLong("RevealAt", revealAt);
+        t.putBoolean("KillSwitch", killSwitch);
+        t.putBoolean("KillSwitchUsed", killSwitchUsed);
+        t.putFloat("Dial", dial);
+        t.putFloat("Overheat", overheat);
+        t.putLong("ShutdownUntil", shutdownUntil);
+        t.putFloat("Kama", kama);
         return t;
     }
 
@@ -282,6 +385,15 @@ public final class DnaData {
         flickerUntil = t.getLong("FlickerUntil");
         birth = t.getString("Birth");
         birthQuality = t.contains("BirthQuality") ? t.getFloat("BirthQuality") : 1f;
+        mutation = t.getString("Mutation");
+        birthSecret = t.getBoolean("BirthSecret");
+        revealAt = t.getLong("RevealAt");
+        killSwitch = t.getBoolean("KillSwitch");
+        killSwitchUsed = t.getBoolean("KillSwitchUsed");
+        dial = t.contains("Dial") ? t.getFloat("Dial") : Engineered.DEFAULT_ATTACK;
+        overheat = t.getFloat("Overheat");
+        shutdownUntil = t.getLong("ShutdownUntil");
+        kama = t.getFloat("Kama");
         changed();
     }
 }

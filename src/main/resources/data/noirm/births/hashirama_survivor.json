@@ -4,6 +4,11 @@
   "perks": {
     "cell_takeover": -0.3
   },
-  "cells": true,
-  "heat": 5
+  "body": {
+    "cells": true
+  },
+  "story": {
+    "maker": "orochimaru",
+    "heat": 5
+  }
 }

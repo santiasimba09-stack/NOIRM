@@ -46,8 +46,7 @@ public final class CreatorPackets {
                            String clanId, Map<com.noirm.traits.Perk, Float> perks, List<String> clanJutsu,
                            List<com.noirm.traits.ProfileSync.TalentView> talents, int hair, int eyes,
                            int talentSet, int talentSets,
-                           com.noirm.clan.Bloodline blood, String secondName, boolean secondCanon,
-                           String birth, float birthQuality, String birthRarity) {
+                           com.noirm.clan.Bloodline blood, String secondName, boolean secondCanon) {
         static RollView of(GeneticRoll roll, Clan clan) {
             return of(roll, clan, null, 0, 1);
         }
@@ -93,8 +92,7 @@ public final class CreatorPackets {
                         com.noirm.traits.ProfileSync.views(roll.talents()),
                         blood.hair() >= 0 ? blood.hair() : defHair, blood.eyes() >= 0 ? blood.eyes() : defEyes,
                         talentSet, Math.max(1, talentSets), blood,
-                        second == null ? blood.second() : second.name(), second != null && second.canon(),
-                        roll.birthId(), roll.birthQuality(), com.noirm.dna.Births.get(roll.birthId()).rarity());
+                        second == null ? blood.second() : second.name(), second != null && second.canon());
             }
             if (clan != null) {
                 clan.natures().entrySet().stream()
@@ -110,8 +108,7 @@ public final class CreatorPackets {
                     com.noirm.traits.ProfileSync.views(roll.talents()),
                     clan == null ? -1 : clan.look().map(Clan.Look::defaultHair).orElse(-1),
                     clan == null ? -1 : clan.look().map(Clan.Look::defaultEyes).orElse(-1),
-                    talentSet, Math.max(1, talentSets), com.noirm.clan.Bloodline.NONE, "", false,
-                    roll.birthId(), roll.birthQuality(), com.noirm.dna.Births.get(roll.birthId()).rarity());
+                    talentSet, Math.max(1, talentSets), com.noirm.clan.Bloodline.NONE, "", false);
         }
 
         /** The player's current clan and stats (appearance-only mode). */
@@ -130,9 +127,7 @@ public final class CreatorPackets {
             return new RollView(identity.clanName(), identity.isCanon(), kekkei, natures, traits, base, stats, identity.clanId(),
                     com.noirm.traits.ProfileSync.perks(identity.perks()), identity.clanJutsu().stream().map(Object::toString).toList(),
                     com.noirm.traits.ProfileSync.views(data.talents().talents()), -1, -1, 0, 1,
-                    identity.lineage(), identity.secondClanName(), identity.isSecondCanon(),
-                    com.noirm.dna.Births.orVillage(data.dna().birth()), data.dna().birthQuality(),
-                    com.noirm.dna.Births.get(data.dna().birth()).rarity());
+                    identity.lineage(), identity.secondClanName(), identity.isSecondCanon());
         }
 
         void encode(FriendlyByteBuf buf) {
@@ -161,9 +156,6 @@ public final class CreatorPackets {
             (blood == null ? com.noirm.clan.Bloodline.NONE : blood).encode(buf);
             buf.writeUtf(secondName, 64);
             buf.writeBoolean(secondCanon);
-            buf.writeUtf(birth == null ? "" : birth, 64);
-            buf.writeFloat(birthQuality);
-            buf.writeUtf(birthRarity == null ? "" : birthRarity, 32);
         }
 
         static RollView decode(FriendlyByteBuf buf) {
@@ -189,8 +181,7 @@ public final class CreatorPackets {
             return new RollView(name, canon, kekkei, natures, traits, base, stats, buf.readUtf(64),
                     com.noirm.traits.ProfileSync.readPerks(buf), buf.readList(b -> b.readUtf(256)),
                     com.noirm.traits.ProfileSync.readTalents(buf), buf.readInt(), buf.readInt(), buf.readVarInt(), buf.readVarInt(),
-                    com.noirm.clan.Bloodline.decode(buf), buf.readUtf(64), buf.readBoolean(),
-                    buf.readUtf(64), buf.readFloat(), buf.readUtf(32));
+                    com.noirm.clan.Bloodline.decode(buf), buf.readUtf(64), buf.readBoolean());
         }
 
         public List<Nature> natureList() {
@@ -219,7 +210,7 @@ public final class CreatorPackets {
      * holds every roll seen (genetics modes) or the current clan (appearance mode).
      */
     public record State(int mode, boolean held, int rerollsLeft, int chosen, List<RollView> rolls, PlayerLook look, int talentRerollsLeft,
-                        String origin, int originRerollsLeft) {
+                        String origin, int originRerollsLeft, String birth, float birthQuality, String birthRarity, int birthRerollsLeft) {
         public static State of(ServerPlayer player, ShinobiData data) {
             CreatorData creator = data.creator();
             List<RollView> rolls = new ArrayList<>();
@@ -235,7 +226,11 @@ public final class CreatorPackets {
             }
             PlayerLook look = creator.hasLook() ? creator.look() : PlayerLook.random(player.getRandom());
             return new State(creator.mode().ordinal(), creator.held(), creator.rerollsLeft(), creator.chosen(), rolls, look,
-                    creator.talentRerollsLeft(), creator.origin(), creator.originRerollsLeft()); // origin: docs/WAVE_UNIQUE.md
+                    creator.talentRerollsLeft(), creator.origin(), creator.originRerollsLeft(), // origin: docs/WAVE_UNIQUE.md
+                    // the birth (docs/WAVE_GENETICS.md G1): a secret one shows as a village birth
+                    creator.birthSecret() ? com.noirm.dna.Births.VILLAGE : creator.birth(), creator.birthQuality(),
+                    com.noirm.dna.Births.get(creator.birthSecret() ? com.noirm.dna.Births.VILLAGE : creator.birth()).rarity(),
+                    creator.birthRerollsLeft());
         }
 
         public CreatorData.Mode modeEnum() {
@@ -253,6 +248,10 @@ public final class CreatorPackets {
             buf.writeByte(talentRerollsLeft);
             buf.writeUtf(origin, 64);
             buf.writeByte(originRerollsLeft);
+            buf.writeUtf(birth, 64);
+            buf.writeFloat(birthQuality);
+            buf.writeUtf(birthRarity, 32);
+            buf.writeByte(birthRerollsLeft);
         }
 
         static State decode(FriendlyByteBuf buf) {
@@ -267,7 +266,8 @@ public final class CreatorPackets {
             }
             PlayerLook look = PlayerLook.decode(buf);
             int talentLeft = buf.readByte();
-            return new State(mode, held, left, chosen, rolls, look, talentLeft, buf.readUtf(64), buf.readByte());
+            return new State(mode, held, left, chosen, rolls, look, talentLeft, buf.readUtf(64), buf.readByte(),
+                    buf.readUtf(64), buf.readFloat(), buf.readUtf(32), buf.readByte());
         }
 
         void handle(Supplier<NetworkEvent.Context> context) {
@@ -304,7 +304,7 @@ public final class CreatorPackets {
 
     /** Client → server: a button on the creation screen. */
     public record Action(Kind kind, int arg) {
-        public enum Kind { REROLL, CHOOSE, CANCEL, TALENT_REROLL, CHOOSE_TALENTS, REROLL_ORIGIN }
+        public enum Kind { REROLL, CHOOSE, CANCEL, TALENT_REROLL, CHOOSE_TALENTS, REROLL_ORIGIN, REROLL_BIRTH }
 
         void encode(FriendlyByteBuf buf) {
             buf.writeEnum(kind);
@@ -326,6 +326,7 @@ public final class CreatorPackets {
                         case TALENT_REROLL -> CharacterCreator.rerollTalents(player, data);
                         case CHOOSE_TALENTS -> CharacterCreator.chooseTalents(player, data, arg);
                         case REROLL_ORIGIN -> CharacterCreator.rerollOrigin(player, data);
+                        case REROLL_BIRTH -> CharacterCreator.rerollBirth(player, data);
                     }
                 });
             }

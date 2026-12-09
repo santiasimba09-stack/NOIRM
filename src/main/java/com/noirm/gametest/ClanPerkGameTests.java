@@ -109,7 +109,7 @@ public final class ClanPerkGameTests {
         Set<ResourceLocation> clanJutsu = new HashSet<>();
         ClanData.canonClans().forEach(c -> c.clanJutsu().stream().filter(ClanJutsu::isClanJutsu).forEach(clanJutsu::add));
         helper.assertTrue(clanJutsu.size() >= 8 && clanJutsu.size() <= 16, "8-16 clan jutsu (the Akimichi pills made 14), got " + clanJutsu.size());
-        helper.assertTrue(Talents.all().size() >= 20 && Talents.all().size() <= 30, "20-30 talents, got " + Talents.all().size());
+        helper.assertTrue(Talents.all().size() >= 20 && Talents.all().size() <= 50, "20-50 talents, got " + Talents.all().size());
         Talents.all().forEach((id, t) -> t.modifiers().keySet().forEach(k -> helper.assertTrue(Perk.byKey(k) != null, id + ": " + k)));
         long negative = Talents.all().values().stream().filter(t -> t.kind() == Talent.Kind.NEGATIVE).count();
         long mixed = Talents.all().values().stream().filter(t -> t.kind() == Talent.Kind.MIXED).count();

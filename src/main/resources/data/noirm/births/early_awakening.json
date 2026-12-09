@@ -1,0 +1,11 @@
+{
+  "weight": 3,
+  "rarity": "rare",
+  "perks": {
+    "dormant_wake": 0.2,
+    "sharingan_xp": 0.2
+  },
+  "body": {
+    "awaken": true
+  }
+}

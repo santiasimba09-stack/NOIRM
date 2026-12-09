@@ -69,7 +69,7 @@ public class CreatorScreen extends Screen implements NoirmStyled {
 
     private enum Tab {
         FACE("face", 1.75f), EYES("eyes", 2.3f), BODY("body", 1f), MARKS("marks", 1.25f), HAIR("hair", 1.6f),
-        GENETICS("genetics", 1f), CLAN("clan", 1f), ORIGIN("origin", 1f);
+        GENETICS("genetics", 1f), CLAN("clan", 1f), BIRTH("birth", 1f), ORIGIN("origin", 1f);
 
         final String key;
         final float zoom;
@@ -248,7 +248,7 @@ public class CreatorScreen extends Screen implements NoirmStyled {
         drawTabs(g, mouseX, mouseY);
         int top = contentTop();
         int bottom = contentBottom();
-        boolean scrolls = tab != Tab.GENETICS && tab != Tab.CLAN && tab != Tab.ORIGIN;
+        boolean scrolls = tab != Tab.GENETICS && tab != Tab.CLAN && tab != Tab.ORIGIN && tab != Tab.BIRTH;
         int max = Math.max(0, contentHeight - (bottom - top));
         scroll[tab.ordinal()] = Mth.clamp(scroll[tab.ordinal()], 0, max);
         int cy = top - (scrolls ? Math.round(scroll[tab.ordinal()]) : 0);
@@ -270,6 +270,10 @@ public class CreatorScreen extends Screen implements NoirmStyled {
             }
             case CLAN -> {
                 drawClan(g, cy, mouseX, mouseY);
+                yield cy;
+            }
+            case BIRTH -> {
+                drawBirthTab(g, cy, mouseX, mouseY);
                 yield cy;
             }
             case ORIGIN -> {
@@ -443,7 +447,7 @@ public class CreatorScreen extends Screen implements NoirmStyled {
             case EYES -> Tone.EYE;
             case MARKS -> Tone.PAINT;
             case HAIR -> Tone.HAIR;
-            case GENETICS, CLAN, ORIGIN -> activeTone;
+            case GENETICS, CLAN, BIRTH, ORIGIN -> activeTone;
         };
     }
 
@@ -931,10 +935,6 @@ public class CreatorScreen extends Screen implements NoirmStyled {
         if (roll.canon()) {
             tip.add(Component.translatable("creator.noirm.genetics.canon"));
         }
-        if (roll.birth() != null && !roll.birth().isEmpty() && !"village".equals(roll.birth())) { // a lab body (WAVE_GENETICS G1)
-            tip.add(Component.translatable("creator.noirm.birth", Component.translatable("birth.noirm." + roll.birth()))
-                    .withStyle(s -> s.withColor(birthColour(roll.birthRarity()))));
-        }
         bloodTips(roll, tip);
         MutableComponent natures = Component.empty();
         boolean first = true;
@@ -1076,27 +1076,54 @@ public class CreatorScreen extends Screen implements NoirmStyled {
                 List.of(label, Component.translatable("creator.noirm.origin.reroll_tip")));
     }
 
-    /** "Birth: Perfect clone (quality 82%)" in the birth's rarity colour, with what it means on hover. Returns the y below. */
-    private int drawBirth(GuiGraphics g, int x, int y, int w, CreatorPackets.RollView roll) {
-        String birth = roll.birth() == null || roll.birth().isEmpty() ? "village" : roll.birth();
-        Component name = Component.translatable("birth.noirm." + birth);
-        Component line = "perfect_clone".equals(birth)
-                ? Component.translatable("creator.noirm.birth.quality", name, Math.round(roll.birthQuality() * 100))
-                : name;
-        Component text = Component.translatable("creator.noirm.birth", line);
-        g.drawString(font, cut(text, w), x, y, birthColour(roll.birthRarity()), false);
-        hits.add(new Hit(x, y - 1, Math.min(w, font.width(text)), 10, null, birthTip(roll)));
-        return y + 11;
-    }
-
-    private List<Component> birthTip(CreatorPackets.RollView roll) {
-        String birth = roll.birth() == null || roll.birth().isEmpty() ? "village" : roll.birth();
-        List<Component> tip = new ArrayList<>();
-        tip.add(Component.translatable("birth.noirm." + birth).withStyle(s -> s.withColor(birthColour(roll.birthRarity()))));
-        tip.add(Component.translatable("birth.noirm." + birth + ".desc"));
-        tip.add(Component.translatable("creator.noirm.birth.rarity." + (roll.birthRarity().isEmpty() ? "common" : roll.birthRarity()))
-                .withStyle(s -> s.withColor(birthColour(roll.birthRarity()))));
-        return tip;
+    /**
+     * The Birth tab (docs/WAVE_GENETICS.md G1): what your body is, in its rarity colour, what it means, and a reroll
+     * button with its own rerolls. A secret birth shows as a village birth here too.
+     */
+    private void drawBirthTab(GuiGraphics g, int y, int mx, int my) {
+        int x = px + 11;
+        int w = pw - 22;
+        if (state.birth().isEmpty()) {
+            for (FormattedCharSequence line : font.split(Component.translatable("creator.noirm.birth.none"), w)) {
+                g.drawString(font, line, x, y, DIM, false);
+                y += 10;
+            }
+            return;
+        }
+        String id = state.birth();
+        int colour = birthColour(state.birthRarity());
+        Component name = Component.translatable("birth.noirm." + id).withStyle(s -> s.withBold(true));
+        g.drawString(font, cut(name, w), x, y, colour, false);
+        y += 12;
+        Component rarity = Component.translatable("creator.noirm.birth.rarity." + (state.birthRarity().isEmpty() ? "common" : state.birthRarity()));
+        g.drawString(font, cut(rarity, w), x, y, colour, false);
+        y += 12;
+        if ("perfect_clone".equals(id)) {
+            g.drawString(font, cut(Component.translatable("creator.noirm.birth.quality_line", Math.round(state.birthQuality() * 100)), w),
+                    x, y, PAPER, false);
+            y += 12;
+        }
+        for (FormattedCharSequence line : font.split(Component.translatable("birth.noirm." + id + ".desc"), w)) {
+            if (y > vy + vh - 52) {
+                break;
+            }
+            g.drawString(font, line, x, y, PAPER, false);
+            y += 10;
+        }
+        y += 6;
+        for (FormattedCharSequence line : font.split(Component.translatable("creator.noirm.birth.note"), w)) {
+            if (y > vy + vh - 40) {
+                break;
+            }
+            g.drawString(font, line, x, y, FAINT, false);
+            y += 10;
+        }
+        int by = vy + vh - 25;
+        boolean can = state.birthRerollsLeft() > 0;
+        Component label = can ? Component.translatable("creator.noirm.birth.reroll", state.birthRerollsLeft())
+                : Component.translatable("creator.noirm.birth.no_rerolls");
+        button(g, x, by, w, 14, cut(label, w - 8), can, mx, my, () -> send(CreatorPackets.Action.Kind.REROLL_BIRTH, 0),
+                List.of(label, Component.translatable("creator.noirm.birth.reroll_tip")));
     }
 
     private static int birthColour(String rarity) {
@@ -1126,7 +1153,6 @@ public class CreatorScreen extends Screen implements NoirmStyled {
         y += 12;
         y = drawParents(g, x, y, w, roll); // both clans, the sleeping blood, a special, the chakra colour
         y = com.noirm.client.aburame.NestCard.draw(g, font, x, y, w, roll); // an Aburame's nest (docs/ABURAME.md)
-        y = drawBirth(g, x, y, w, roll); // what the body is (docs/WAVE_GENETICS.md G1)
         // The flavour line only gets the room the perks and talents leave (two lines at most).
         int bottom = vy + vh - 9;
         int perkRows = (roll.perks().size() + 1) / 2;

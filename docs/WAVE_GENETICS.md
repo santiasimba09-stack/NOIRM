@@ -73,6 +73,35 @@ note asks for everything to meet in **character creation**, so every run starts 
 | G3: Grown bodies | 0.40.0 | Artificial Humans grown at the gene lab from samples (crew mates with free will, memory reset, the vats room in Orochimaru's hideouts), White Zetsu (spores, mimics of crew/NPCs/the player, cocoons, an army from Hashirama cells, the Guruguru half-body armour), the Chimera Technique (forbidden, whole person, no limit, solar eclipse event). |
 | Later | — | The 16 "later" ideas, Kāma first (and its 0.3 % birth). |
 
+### G1 as built (v0.38.0, protocol 51, branch `claude/project-thread-88nn9f`)
+- **Births** are `data/noirm/births/<id>.json` (`weight`, `rarity`, `perks`, optional `body` and `story`; see the
+  javadoc of `dna/Births` and `docs/TUNING.md`), loaded by `dna/Births` (`/reload`). The owner's answers: birth stays
+  separate from origin, more diversity, its own rerolls, some secret, lab births have a maker with a kill switch, Kāma
+  and the engineered body now in a simple form. So the birth lives in `CreatorData` (birth, quality, secret, rerolls
+  used; `State` sends it, a secret one as village; protocol 51) and has its own **Birth tab** with 3 rerolls
+  (`Action REROLL_BIRTH` → `CharacterCreator.rerollBirth`). `CharacterCreator.finish` calls `Births.apply` after the
+  clan. On the game-test server the birth is always village, so creator tests stay steady.
+- **12 births:** village 50, test subject 9, born strong 7, mutant 7, frail 6, perfect clone 5, rejects nothing 4,
+  sage-touched 3, early awakening 3, Hashirama survivor 2, engineered body 1.5, Kāma 0.3 (weights).
+- **Secret births** (`DnaData` `BirthSecret`, `RevealAt`): perks work, techniques and heat wait. `Births.reveal` on the
+  day (`Births.tick`, once a second from `BirthEvents`), in a crisis (`AwakeningSystem` → `Births.onCrisis`), at an
+  implant (`Genome.implant`), or when the kill switch fires.
+- **Kill switch** (`KillSwitch`, `KillSwitchUsed`): births with a `maker`. 4 % a day, once: slowness, weakness and
+  blindness for 6 s, then the reveal. G2 adds the surgery to take it out.
+- **Engineered body** (`dna/Engineered`, body kind `engineered`): three mode jutsu in `jutsu/engineered/`, the dial
+  (`melee_damage` and `damage_taken` perks), heat and shutdown, the last stand (`BirthEvents` LivingHurt, LOW).
+- **Kāma** (`dna/Kama`, body kind `kama`): `jutsu/kama/kama_release`, growth while it is active, absorb (cancels a
+  chakra hit: magic, explosions, projectiles), stages, the god's fit at 100 %. The Ōtsutsuki boss, the horn model and
+  the Kāma's visuals come with a later wave.
+- **Perks:** `gene_rejection` (×, Genome.rejectionChance), `gene_expression` (×, Genome.tick), `gene_load` (+,
+  Genome.threshold), `gene_glitch` (×, Genome.checkLoad), `cell_survival` (+, HashiramaCells.survivalChance),
+  `cell_takeover` (×, HashiramaCells.perMinute), `dormant_wake` (+, Bloodlines.onCrisis).
+- **Talents** (`data/noirm/traits/`): stable_genome, volatile_genome, quick_expression, deep_genome, fragile_genome,
+  cell_affinity, awakened_blood, chimeric_flesh.
+- **Not built yet:** the horn model (the full Sage Transformation shows the cyan shroud with a gold edge for now), a
+  clone's Mitsuki look in the creator, the Kāma's marks on the skin, Amado as an NPC who can use the kill switch on
+  purpose, and removing it by surgery (G2).
+
 ## Rules for every phase
 - **Canon first, with evidence tiers.** The tiers are manga > official databook > anime > novel or film > game, as
   in `docs/clans/clans_research.md`.

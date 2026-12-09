@@ -1,10 +1,20 @@
 {
-  "weight": 6,
+  "weight": 5,
   "rarity": "rare",
   "perks": {
     "gene_rejection": -0.3,
     "gene_expression": 0.5
   },
-  "clone": true,
-  "heat": 3
+  "body": {
+    "clone": true
+  },
+  "story": {
+    "secret": 0.5,
+    "reveal_days": [
+      3,
+      10
+    ],
+    "maker": "orochimaru",
+    "heat": 3
+  }
 }

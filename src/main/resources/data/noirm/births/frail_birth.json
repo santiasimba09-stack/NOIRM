@@ -1,0 +1,12 @@
+{
+  "weight": 6,
+  "rarity": "uncommon",
+  "perks": {
+    "max_health": -4,
+    "mastery": 0.4,
+    "stat_xp": 0.25
+  },
+  "body": {
+    "stats": -1
+  }
+}

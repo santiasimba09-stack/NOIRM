@@ -1,14 +1,24 @@
 {
-  "weight": 12,
+  "weight": 9,
   "rarity": "uncommon",
   "perks": {
     "gene_rejection": -0.2
   },
-  "implants": {
-    "min": 1,
-    "max": 2,
-    "purity_min": 0.6,
-    "purity_max": 0.9
+  "body": {
+    "implants": {
+      "min": 1,
+      "max": 2,
+      "purity_min": 0.6,
+      "purity_max": 0.9
+    }
   },
-  "heat": 5
+  "story": {
+    "secret": 0.3,
+    "reveal_days": [
+      2,
+      8
+    ],
+    "maker": "orochimaru",
+    "heat": 5
+  }
 }
