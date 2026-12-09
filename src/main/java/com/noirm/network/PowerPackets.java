@@ -150,7 +150,7 @@ public final class PowerPackets {
                              int sharinganPressure, int sharinganDrillXp,
                              int mangekyoFlags, int mangekyoPattern, int mangekyoDonorPattern,
                              int mangekyoLeft, int mangekyoRight, float mangekyoStrain, int susanooStage,
-                             boolean meditating, float natureEnergy,
+                             boolean meditating, float natureEnergy, float bodyWater,
                              com.noirm.arts.ArtsSync arts, List<com.noirm.workshop.JutsuDesign> creations,
                              com.noirm.traits.ProfileSync profile, com.noirm.hound.HoundPackets.HoundSync hound,
                              com.noirm.aburame.ColonyPackets.ColonySync colony) {
@@ -216,7 +216,7 @@ public final class PowerPackets {
                     eyes.pattern(), eyes.donorPattern(),
                     eyes.left() == null ? -1 : eyes.left().ordinal(), eyes.right() == null ? -1 : eyes.right().ordinal(),
                     eyes.strain(), com.noirm.dojutsu.Susanoo.stage(player),
-                    data.senjutsu().isMeditating(), data.senjutsu().natureEnergy(),
+                    data.senjutsu().isMeditating(), data.senjutsu().natureEnergy(), com.noirm.traits.BodyWater.syncValue(player, data),
                     com.noirm.arts.ArtsSync.of(data), data.creations().list(), com.noirm.traits.ProfileSync.of(data),
                     com.noirm.hound.HoundPackets.HoundSync.of(player, data), com.noirm.aburame.ColonyPackets.ColonySync.of(player, data));
         }
@@ -260,6 +260,7 @@ public final class PowerPackets {
             buf.writeByte(susanooStage);
             buf.writeBoolean(meditating);
             buf.writeFloat(natureEnergy);
+            buf.writeFloat(bodyWater);
             arts.encode(buf);
             buf.writeCollection(creations, (b, d) -> d.encode(b));
             profile.encode(buf);
@@ -279,7 +280,7 @@ public final class PowerPackets {
                     buf.readByte(), buf.readByte(), buf.readVarInt() - 100,
                     buf.readVarInt() - 1, buf.readVarInt(),
                     buf.readVarInt(), buf.readByte(), buf.readByte(), buf.readByte(), buf.readByte(), buf.readFloat(), buf.readByte(),
-                    buf.readBoolean(), buf.readFloat(),
+                    buf.readBoolean(), buf.readFloat(), buf.readFloat(),
                     com.noirm.arts.ArtsSync.decode(buf), buf.readList(com.noirm.workshop.JutsuDesign::decode),
                     com.noirm.traits.ProfileSync.decode(buf), com.noirm.hound.HoundPackets.HoundSync.decode(buf),
                     com.noirm.aburame.ColonyPackets.ColonySync.decode(buf));
