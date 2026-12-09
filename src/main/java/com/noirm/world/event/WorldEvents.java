@@ -18,9 +18,6 @@ import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.network.protocol.game.ClientboundSetSubtitleTextPacket;
-import net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket;
-import net.minecraft.network.protocol.game.ClientboundSetTitlesAnimationPacket;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerBossEvent;
 import net.minecraft.server.level.ServerLevel;
@@ -517,15 +514,15 @@ public final class WorldEvents extends SavedData {
         return level.hasChunkAt(column) ? new BlockPos(x, level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z), z) : column;
     }
 
+    /**
+     * World news for an event (docs/WAVE_UNIQUE.md, "World news"): a skirmish or an ending is local, an uprising or a
+     * rampage regional, the war, its Kage and its end world-sized.
+     */
     private static void announce(ServerLevel level, String key, Object... args) {
-        Component title = Component.translatable(key + ".title").withStyle(ChatFormatting.RED, ChatFormatting.BOLD);
-        Component text = Component.translatable(key, args).withStyle(ChatFormatting.GOLD);
-        for (ServerPlayer p : level.getServer().getPlayerList().getPlayers()) {
-            p.sendSystemMessage(text);
-            p.connection.send(new ClientboundSetTitlesAnimationPacket(10, 60, 20));
-            p.connection.send(new ClientboundSetTitleTextPacket(title));
-            p.connection.send(new ClientboundSetSubtitleTextPacket(text));
-        }
+        com.noirm.living.news.NewsTier tier = key.startsWith("event.noirm.war.") ? com.noirm.living.news.NewsTier.WORLD
+                : key.equals("event.noirm.uprising.start") || key.equals("event.noirm.rampage.start") ? com.noirm.living.news.NewsTier.REGIONAL
+                : com.noirm.living.news.NewsTier.LOCAL;
+        com.noirm.living.news.WorldNews.post(level.getServer(), tier, key, args);
     }
 
     // ------------------------------------------------------------ bringing people in

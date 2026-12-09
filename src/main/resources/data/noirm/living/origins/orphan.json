@@ -1,0 +1,5 @@
+{
+  "weight": 3, "start": "village", "ryo": 50,
+  "gear": [{"item": "noirm:kunai", "count": 4}, {"item": "minecraft:bread", "count": 4}],
+  "trust": {"shop": 1.0, "heat": 0}, "parents": "dead", "quest": "read_letter"
+}

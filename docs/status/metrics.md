@@ -212,3 +212,13 @@ Quick runner: one system's tests in 2–3 min instead of about 4 min × 2 for th
 | Test runs | quick: 77 (74, 3 fixed), 131, 25, 83, 99, 108, 108; full fresh: 774/775 (a too-strict DNA test, fixed), then one after the Bloodlines merge |
 | Rework | renumbered mid-wave (Bloodlines landed first): two main merges, then the power types wired into Bloodlines; Hōzuki moved from hiden to bloodline (Bloodlines' dormant hydrification); a forced-dominant rule briefly changed ordinary pairs (caught by its test); a docs helper truncated three files (restored and re-merged) |
 | Helped | the perk system and mode behaviour took the canon mechanics as data; the Bloodlines author's exact rules |
+
+### The living world (v0.18 part B = 0.37.0, 2026-12-09, branch `claude/wave-living-world`)
+| Who | Tool calls | Time | Notes |
+|---|---|---|---|
+| Wave session (no helpers) | ~170 | one long session (with a worker restart) | 4 quick-runner runs of the 12 living tests, 1 full fresh run, 1 client smoke test |
+
+Rework: the build was blocked for a while by the package mirror rate-limiting (HTTP 429) after a fresh Gradle cache,
+fixed by `--refresh-dependencies`; a stray brace from a scripted edit; three test fixes (the blast's first-use
+cooldown was a real bug, the rival appeared on the surface when its spot was underground, NBT-sensitive inventory
+check); the popups first overlapped the HUD bars (seen in the smoke test).

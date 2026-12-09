@@ -1,0 +1,13 @@
+{
+  "_comment": "The Seven Swordsmen of the Mist in Zabuza and Kisame's time (canon roster; Chojuro took up Hiramekarei later). weight = how often a world rolls this era. strength = x the swordsman strength roll in tuning.json.",
+  "weight": 3,
+  "members": [
+    {"id": "zabuza", "given": "Zabuza Momochi", "blade": "noirm:kubikiribocho", "clan": "", "kind": "SHADOW", "strength": 1.1},
+    {"id": "kisame", "given": "Kisame Hoshigaki", "blade": "noirm:samehada", "clan": "hoshigaki", "kind": "SHADOW", "strength": 1.25},
+    {"id": "kushimaru", "given": "Kushimaru Kuriarare", "blade": "noirm:nuibari", "clan": "", "kind": "SHADOW", "strength": 1.0},
+    {"id": "jinpachi", "given": "Jinpachi Munashi", "blade": "noirm:shibuki", "clan": "", "kind": "FIRE", "strength": 1.0},
+    {"id": "jinin", "given": "Jinin Akebino", "blade": "noirm:kabutowari", "clan": "", "kind": "SHADOW", "strength": 1.0},
+    {"id": "ameyuri", "given": "Ameyuri Ringo", "blade": "noirm:kiba", "clan": "", "kind": "SHADOW", "strength": 1.05},
+    {"id": "chojuro", "given": "Chojuro", "blade": "noirm:hiramekarei", "clan": "", "kind": "SHADOW", "strength": 0.95}
+  ]
+}

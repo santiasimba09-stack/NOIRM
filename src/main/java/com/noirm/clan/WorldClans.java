@@ -61,10 +61,13 @@ public final class WorldClans extends SavedData {
         List<Clan> canon = ClanData.canonClans();
         ClanOdds odds = ClanOdds.get();
         if (!canon.isEmpty() && random.nextFloat() < odds.canonShare()) {
-            int total = canon.stream().mapToInt(odds::weight).sum();
+            // this world's clan power map (docs/WAVE_UNIQUE.md): dominant clans turn up more, nearly extinct ones less
+            java.util.function.ToIntFunction<Clan> weight = c -> Math.max(1, Math.round(odds.weight(c) * 10
+                    * com.noirm.living.history.WorldHistory.currentWeightFactor(c.id())));
+            int total = canon.stream().mapToInt(weight).sum();
             int roll = random.nextInt(total);
             for (Clan clan : canon) {
-                roll -= odds.weight(clan);
+                roll -= weight.applyAsInt(clan);
                 if (roll < 0) {
                     return clan;
                 }

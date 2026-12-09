@@ -229,6 +229,7 @@ public final class BingoEvents {
             Legendary.apply(n, e);
         }
         n.setCustomName(e.name());
+        com.noirm.living.history.HistoryRoles.onSpawn(n, e); // swordsmen carry their blades, parents… (docs/WAVE_UNIQUE.md)
         n.setPersistenceRequired();
         n.getPersistentData().putInt(TAG, e.id);
         WildNinjas.mark(n, new WildNinjas.Member(new UUID(0xB1460L, e.id), Encounters.ROGUE, true, true, false, false, 0));
@@ -346,6 +347,7 @@ public final class BingoEvents {
         BODIES.remove(entryId(dead));
         if (e != null && payee != null) {
             book.claim(e, payee);
+            com.noirm.living.history.HistoryRoles.onDefeat(e, payee, dead, false);
         } else if (e != null) {
             // Fell to something else (a fall, a monster, /kill): rumours say they survived and fled
             // far away, so they don't walk straight back in.
@@ -365,6 +367,7 @@ public final class BingoEvents {
         }
         BingoBook book = BingoBook.get(ninja.getServer());
         boolean paid = book.claim(book.find(id), victor);
+        com.noirm.living.history.HistoryRoles.onDefeat(book.find(id), victor, ninja, true);
         ninja.getPersistentData().remove(TAG);
         BODIES.remove(id);
         return paid;

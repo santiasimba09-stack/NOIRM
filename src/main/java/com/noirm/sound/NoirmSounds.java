@@ -107,6 +107,9 @@ public final class NoirmSounds {
     public static final RegistryObject<SoundEvent> INSECT_ITCH = register("insect.itch");
     public static final RegistryObject<SoundEvent> INSECT_BURST = register("insect.burst");
     public static final RegistryObject<SoundEvent> INSECT_RECALL = register("insect.recall");
+    /** World news popups (docs/WAVE_UNIQUE.md): the regional scroll and the world drum. */
+    public static final RegistryObject<SoundEvent> NEWS_SCROLL = register("news.scroll");
+    public static final RegistryObject<SoundEvent> NEWS_DRUM = register("news.drum");
 
     /** What a jutsu of some nature is doing: being cast, landing, or held (a sustained sound). */
     public enum Kind { CAST, IMPACT, SUSTAIN }

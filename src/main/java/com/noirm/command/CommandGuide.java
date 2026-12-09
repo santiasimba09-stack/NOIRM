@@ -309,6 +309,22 @@ public final class CommandGuide {
                 .add("stop", "/noirm event stop", "/noirm event stop", true)
                 .add("hunt", "/noirm hunt", "/noirm hunt", false)
                 .add("hunt_start", "/noirm hunt <start|next|stop>", "/noirm hunt next", true);
+        section("living")
+                .add("history", "/noirm history", "/noirm history", false)
+                .add("reroll", "/noirm history reroll [seed]", "/noirm history reroll 42", true)
+                .add("day", "/noirm history day", "/noirm history day", true)
+                .add("event", "/noirm history event <raid|feud|beast|duel|deed|kage>", "/noirm history event feud", true)
+                .add("purge", "/noirm history purge <start|end>", "/noirm history purge start", true)
+                .add("news", "/noirm news <local|regional|world>", "/noirm news world", true)
+                .add("swordsmen", "/noirm swordsman list", "/noirm swordsman list", false)
+                .add("swordsman", "/noirm swordsman spawn <id>", "/noirm swordsman spawn kisame", true)
+                .add("rival", "/noirm rival", "/noirm rival", false)
+                .add("rival_spawn", "/noirm rival spawn", "/noirm rival spawn", true)
+                .add("rival_advance", "/noirm rival advance <days>", "/noirm rival advance 5", true)
+                .add("rival_act", "/noirm rival act <show_up|challenge|master|item|bounty>", "/noirm rival act challenge", true)
+                .add("origin", "/noirm origin", "/noirm origin", false)
+                .add("origin_set", "/noirm origin set <id>", "/noirm origin set orphan", true)
+                .add("parents", "/noirm parents", "/noirm parents", false);
     }
 
     private CommandGuide() {}

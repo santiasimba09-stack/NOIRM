@@ -1,0 +1,13 @@
+{
+  "_comment": "The older generation: Mangetsu Hozuki (who could wield all seven, here with Kubikiribocho) and Fuguki Suikazan with Samehada, beside Kushimaru, Jinpachi, Jinin and Ameyuri. Canon names no Hiramekarei swordsman of that time, so one is generated (given = \"\").",
+  "weight": 2,
+  "members": [
+    {"id": "mangetsu", "given": "Mangetsu Hozuki", "blade": "noirm:kubikiribocho", "clan": "hozuki", "kind": "SHADOW", "strength": 1.25},
+    {"id": "fuguki", "given": "Fuguki Suikazan", "blade": "noirm:samehada", "clan": "", "kind": "SHADOW", "strength": 1.1},
+    {"id": "kushimaru", "given": "Kushimaru Kuriarare", "blade": "noirm:nuibari", "clan": "", "kind": "SHADOW", "strength": 1.0},
+    {"id": "jinpachi", "given": "Jinpachi Munashi", "blade": "noirm:shibuki", "clan": "", "kind": "FIRE", "strength": 1.0},
+    {"id": "jinin", "given": "Jinin Akebino", "blade": "noirm:kabutowari", "clan": "", "kind": "SHADOW", "strength": 1.0},
+    {"id": "ameyuri", "given": "Ameyuri Ringo", "blade": "noirm:kiba", "clan": "", "kind": "SHADOW", "strength": 1.05},
+    {"id": "hiramekarei_bearer", "given": "", "blade": "noirm:hiramekarei", "clan": "", "kind": "SHADOW", "strength": 0.95}
+  ]
+}

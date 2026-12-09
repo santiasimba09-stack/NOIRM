@@ -1,0 +1,6 @@
+{
+  "_comment": "start: village | town | wild | far_wild | mountain. gear: item ids and counts. trust.shop: price factor (1 = normal). trust.heat: starting heat (fame). parents: alive | dead | lost | rogue. quest: the first quest (see living/origin/FirstQuests).",
+  "weight": 3, "start": "village", "ryo": 300,
+  "gear": [{"item": "noirm:kunai", "count": 8}, {"item": "minecraft:bread", "count": 6}],
+  "trust": {"shop": 0.9, "heat": 0}, "parents": "alive", "quest": "meet_parents"
+}

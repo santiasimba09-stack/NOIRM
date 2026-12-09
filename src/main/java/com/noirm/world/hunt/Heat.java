@@ -170,6 +170,8 @@ public final class Heat {
         parts.put("blood", d == null ? 0f : com.noirm.clan.Lineage.heat(d)); // a rare pair: hunters notice (docs/WAVE_UNIQUE.md A.4)
         parts.put("dna", d == null ? 0f : com.noirm.dna.DnaEvents.heat(d)); // foreign blood draws hunters (docs/WAVE_DNA.md)
         parts.put("sound", com.noirm.orochimaru.Orochimaru.heat(player)); // Sound-marked, the dead raised (docs/WAVE_OROCHIMARU.md)
+        parts.put("blood", com.noirm.living.history.LastOfClan.heat(player)); // the last of a clan, a purged bloodline (docs/WAVE_UNIQUE.md)
+        parts.put("origin", com.noirm.living.origin.Origins.heat(player)); // a missing-nin's child, a Root recruit
         long since = played(player) - lastHunt(player);
         parts.put("time", Math.min(TIME_MAX, Math.max(0L, since) / (float) TIME_TICKS));
         return parts;
