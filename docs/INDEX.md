@@ -21,6 +21,9 @@ the part you need: `python3 tools/dev/docsec.py docs/X.md` prints the outline, `
 | `WAVE_COMBAT_EVASION.md` | 6 | The combat evasion wave (v0.9): data-driven evasions picked by context, struggles, enemy tells, NPC pattern memory. Evasion, clash, tell or NPC-adaptation work. |
 | `WAVE_DOWNED_POLISH.md` | 5 | The downed polish (v0.8): crawl pose, carrying the downed to safety, war XP ×5, fame-and-fear heat. Downed, carry or heat work. |
 | `WAVE_DNA.md` | 9 | The clan DNA wave (v0.15): samples, implants, genetic load, Hashirama cells, the gene lab, the black market, with every number. DNA, cells or medical-skill work. |
+| `WAVE_GENETICS.md` | 3 | The genetics wave brief (owner's words, two research parts R1 Boruto / R2 Naruto, then questions and build waves). Genetics work. |
+| `research/genetics/NARUTO_BODIES.md` | 81 | R2 research: Naruto-era bodies (Mitsuki/Shin, curse-mark Level-2 atlas, Kabuto, Hashirama-cell creations, Akatsuki bodies, transplants, Zetsu, Root, film Chimera) with tiers, chapter refs, visual specs (hex) and NOIRM fit. Use `docsec.py`; before any genetics/body-mod build. |
+| `research/genetics/suggestions_naruto.json` | 61 | 12 owner-facing build suggestions from R2, each with 6-7 multiple-choice questions. For the orchestrator's question round. |
 | `WAVE_FEEL.md` | 6 | The feel wave (v0.12): the health curve for everyone and the health bar, spars that adapt to you, lesson trials instead of rank/stat/mastery gates. Health, spar or master-lesson work. |
 | `WAVE_MASTERS.md` | 15 | The canon masters wave: the owner's answers, the expanded design (A–E) and part 1 as built (the apprenticeship framework, Kakashi). Masters work. |
 | `masters/<name>.md` | 3 | Per-master research and how canon became game pieces (`masters/kakashi.md`). Before touching that master. |
