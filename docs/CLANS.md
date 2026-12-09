@@ -110,7 +110,8 @@ each clan's strengths and weaknesses, in our own words. Sources are titles only 
 - **Kaguya.** Kimimaro turns bones into blades and armour that are nearly unbreakable. He died of an
   incurable illness. The clan was bloodthirsty.
 - **Hōzuki.** Hydrification turns the body to water anywhere (Suigetsu keeps hydrated from his water
-  bottle): blows pass through for a little chakra each, more often when wet. They are weak to lightning.
+  bottle): blows pass through, each spending body water (a HUD meter refilled by drinking a water bottle,
+  swimming, rain, or slowly over time) and a little chakra. An empty meter means no liquid body. They are weak to lightning.
 - **Yuki.** Haku's Ice Release and mirrors. They're incredibly fast and precise, and frail.
 - **Chinoike.** The Ketsuryūgan: blood genjutsu and blood control. They were feared and exiled.
 - **Kurama (the house of Yakumo).** Genjutsu so strong they can hurt in reality. Their bodies are
@@ -267,7 +268,7 @@ shinobi at the same Reserves.
 | **Hatake** | mastery +25%, SPD +2, perception +5%, melee +5%, hound; chakra −10 | **mastery +60%**, SPD +3, speed training +30%, perception +15%, melee +10%, hound (unchanged hook) | **chakra ×0.6, regen −20%** (Kakashi's small reserves) |
 | **Sarutobi** | mastery +20%, jutsu +8%, crew respect +25%, Resolve +20%, WIL training +15% | mastery +50%, jutsu power +25%, **crew respect +60%**, Resolve +40%, willpower training +40%, chakra ×1.5 | speed training −20% |
 | **Kaguya** | DUR +6, health +4, damage taken −8%, melee +12%, DUR training +25%; DoT +20% | **DUR +10**, health +8, damage taken −15%, melee +25%, durability training +60%, posture +40 | **DoT +50% (the illness)**, loses 0.05 HP/s, jutsu power −20% |
-| **Hōzuki** | 60% liquid body near water, chakra +20, DoT −15%, speed training +10%; health −2 | **liquid body anywhere: 75% wet, ~45% dry, 2 chakra a dodge** (v0.35.1), chakra ×1.5, DoT −30%, speed training +20% | health −4 |
+| **Hōzuki** | 60% liquid body near water, chakra +20, DoT −15%, speed training +10%; health −2 | **liquid body anywhere, spending body water** (players: 75% while the meter is over half, fading as it empties; NPCs: 75% wet, ~45% dry, 2 chakra) (v0.35.1), chakra ×1.5, DoT −30%, speed training +20% | health −4 |
 | **Yuki** | Ice, CTL +2, perception +5%, speed training +15%, DoT −10%; health −2 | Ice, CTL +4, **speed training +40%**, perception +15%, DoT −20%, jutsu power +15% | health −4, fire +30% |
 | **Chinoike** | genjutsu +40%, perception +10%, genjutsu resistance +15%; health −2, strain +10% | **genjutsu ×2**, perception +20%, genjutsu resistance +40%, WIL +3 | health −4, strain +30%, crew respect −30% |
 | **Kurama** | genjutsu +50%, genjutsu resistance +30%, WIL +2; health −4, stamina −20 | **genjutsu ×2.2**, genjutsu resistance +60%, WIL +5 | **health −6, stamina −50**, melee −15% |

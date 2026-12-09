@@ -42,6 +42,7 @@ public final class PowerHud {
 
     private static final Smooth RESOLVE = new Smooth(Anim.BAR_TAU_MS);
     private static final Smooth NATURE = new Smooth(Anim.BAR_TAU_MS);
+    private static final Smooth BODY_WATER = new Smooth(Anim.BAR_TAU_MS);
     private static final Smooth EYES = new Smooth(Anim.BAR_TAU_MS);
     private static final Smooth SIGHT = new Smooth(Anim.BAR_TAU_MS);
     private static final Smooth BOND = new Smooth(Anim.BAR_TAU_MS);
@@ -93,6 +94,7 @@ public final class PowerHud {
             return y;
         }
         y = drawNature(graphics, font, powers, y, minecraft.player.tickCount);
+        y = drawBodyWater(graphics, font, powers, y, minecraft.player.tickCount);
 
         // The clan: a few seconds after joining (or changing clan), then it stays on the J screen.
         if (!powers.clanName().equals(lastClan)) {
@@ -263,6 +265,24 @@ public final class PowerHud {
             HudKit.text(graphics, font, Component.translatable("hud.noirm.meditating", dots), X, y, 0xFFA8E890, 1f);
             y += LINE;
         }
+        return y + 2;
+    }
+
+    /**
+     * A Hōzuki's body water (v0.35.1): only for players with hydrification. Blinks when too low to
+     * liquefy. Returns the y below what it drew.
+     */
+    private static int drawBodyWater(GuiGraphics graphics, Font font, PowerPackets.SyncPowers powers, int y, int tick) {
+        float fill = powers.bodyWater();
+        if (fill < 0f) {
+            return y;
+        }
+        BODY_WATER.update(Math.min(1f, fill));
+        boolean dry = fill * com.noirm.traits.BodyWater.MAX < 10f;
+        int color = dry && (tick / 10) % 2 == 0 ? 0xFF6A7C8C : 0xFF5AB4F0;
+        String value = Math.round(fill * 100f) + "%";
+        y = HudKit.barRow(graphics, font, X, y, 92, HudLabels.get("hud.noirm.ui.body_water"), value,
+                fill < 0.999f ? 1f : Math.max(0.5f, BODY_WATER.recency()), BODY_WATER, color);
         return y + 2;
     }
 

@@ -2,7 +2,7 @@
 
 Newest first. One entry per working session or PR.
 
-## 2026-12-09 — NOIRM v0.17.1 (= v0.35.1): fixes (branch `claude/wave-fixes-0351`; protocol 47, no new packets)
+## 2026-12-09 — NOIRM v0.17.1 (= v0.35.1): fixes (branch `claude/wave-fixes-0351`; protocol 48: SyncPowers carries body water)
 
 - **Dying while downed no longer maxes Vitality and Durability** (owner report). The finishing blow
   (`Downed.die`, `Float.MAX_VALUE` damage) counted as a lesson and pushed both stats to 10000, with Infinity XP.
@@ -12,11 +12,15 @@ Newest first. One entry per working session or PR.
 - **Save repair:** on the first load by v0.35.1, any stat stuck at the 10000 cap goes back to the player's highest
   believable stat (at least 10). It runs once per player (`StatsRepaired` in the save), so a later
   `/noirm stat ... 10000` cheat stays.
-- **Hōzuki hydrification works anywhere** (owner request): ~45% of blows wash through on dry land, 75% when wet (in
-  water, rain or near it), and each liquefied dodge costs 2 chakra (no chakra, no dodge). Same for NPC Hōzuki and DNA
-  implants. Tunable: config `clans.hydrifyDryShare`, `clans.hydrifyChakraCost` (docs/TUNING.md).
+- **Hōzuki hydrification works anywhere, with a body-water meter** (owner request and decision): each liquefied dodge
+  spends body water (10 of 100) and 0.5 chakra; the chance is 75% while the meter is over half, then fades with it
+  (being wet adds back half); an empty meter means no hydrification. It refills by drinking a water bottle (+40),
+  swimming (+8/s), rain (+3/s) or slowly anywhere (+0.25/s). A blue **Body water** bar on the HUD, only for players
+  with Hōzuki blood (born or implanted). NPC Hōzuki have no meter: ~45% dry, 75% wet, 2 chakra a dodge. Config rows
+  in docs/TUNING.md (`clans.*`).
 - Tests: `DownedGameTests.anExecutionTrainsNothingAndInflatedSavesAreRepaired`; the Hōzuki clan test now checks dry
-  dodges, more when wet, chakra spent, and none without chakra.
+  dodges, more when wet, chakra spent, and none without chakra;
+  new `hozukiBodyWaterDrainsAndRefills` (a dodge drains the meter, an empty meter means no dodge, water/bottle/time refill).
 
 ## 2026-12-09 — NOIRM v0.17 (= v0.35.0): Orochimaru, the Snake Sannin (branch `claude/wave-orochimaru`; protocol 47, no new packets)
 

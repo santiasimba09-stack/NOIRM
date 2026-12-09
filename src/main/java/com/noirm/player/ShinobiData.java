@@ -109,6 +109,13 @@ public final class ShinobiData {
         return summons;
     }
 
+    /** A Hōzuki's body water, spent by hydrification (v0.35.1). Synced (the HUD bar). */
+    private final com.noirm.traits.BodyWaterData bodyWater = new com.noirm.traits.BodyWaterData();
+
+    public com.noirm.traits.BodyWaterData bodyWater() {
+        return bodyWater;
+    }
+
     /** Your insect colony, if you're an Aburame (docs/ABURAME.md). */
     private final com.noirm.aburame.ColonyData colony = new com.noirm.aburame.ColonyData();
 
@@ -493,6 +500,7 @@ public final class ShinobiData {
         tag.put("Hound", hound.save());
         tag.put("Colony", colony.save());
         tag.put("Summons", summons.save());
+        tag.put("BodyWater", bodyWater.save());
         tag.put("Dna", dna.save());
         return tag;
     }
@@ -535,6 +543,7 @@ public final class ShinobiData {
         hound.load(tag.getCompound("Hound"));
         colony.load(tag.getCompound("Colony"));
         summons.load(tag.getCompound("Summons"));
+        bodyWater.load(tag.getCompound("BodyWater"));
         dna.load(tag.getCompound("Dna"));
         staminaRegenDelay = 0;
         dirty = true;

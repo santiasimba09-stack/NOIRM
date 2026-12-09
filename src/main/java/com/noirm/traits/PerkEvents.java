@@ -249,14 +249,16 @@ public final class PerkEvents {
             return;
         }
         float phase = t.getOrDefault(Perk.PHASE_DODGE, 0f);
-        float hydrify = hydrifyChance(victim, t.getOrDefault(Perk.WATER_DODGE, 0f));
+        float perk = t.getOrDefault(Perk.WATER_DODGE, 0f);
+        Player hozuki = victim instanceof Player p ? p : null; // players spend body water (BodyWater); NPCs, chakra
+        float hydrify = hozuki != null ? BodyWater.chance(hozuki, perk) : hydrifyChance(victim, perk);
         float chance = Math.min(Perks.MAX_DODGE, phase + hydrify);
         if (chance <= 0f || victim.getRandom().nextFloat() >= chance) {
             return;
         }
         // Which body let the blow through: water (hydrification, costs chakra) or smoke (free).
         boolean water = hydrify > 0f && victim.getRandom().nextFloat() * (phase + hydrify) < hydrify;
-        if (water && !com.noirm.combat.ChakraReinforcement.pay(victim, hydrifyCost())) {
+        if (water && !(hozuki != null ? BodyWater.pay(hozuki) : com.noirm.combat.ChakraReinforcement.pay(victim, hydrifyCost()))) {
             if (phase <= 0f) {
                 return; // no chakra left to liquefy: the blow lands
             }
@@ -375,7 +377,7 @@ public final class PerkEvents {
 
     /** In water, in the rain, or with water close by (a river, the sea). */
     /**
-     * Hōzuki hydrification (v0.35.1, owner): the body liquefies anywhere, kept hydrated from the water
+     * Hōzuki hydrification for NPCs (v0.35.1, owner; players use {@link BodyWater}): the body liquefies anywhere, kept hydrated from the water
      * bottle. Away from water a blow washes through at {@code clans.hydrifyDryShare} of the perk's value
      * (0.75 × 0.6 ≈ 45%); wet (in water, rain or next to it) at the full value (75%). Each dodge costs
      * {@link #hydrifyCost()} chakra. {@code perk} is already scaled for DNA implants by {@code Perks.totals}.

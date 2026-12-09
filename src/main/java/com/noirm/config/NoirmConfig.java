@@ -168,6 +168,13 @@ public final class NoirmConfig {
     public static final Value<Double> DNA_BLACK_MARKET_CHANCE = value("dna.blackMarketChance", 0.01);
     public static final Value<Double> HYDRIFY_DRY_SHARE = value("clans.hydrifyDryShare", 0.6);
     public static final Value<Double> HYDRIFY_CHAKRA_COST = value("clans.hydrifyChakraCost", 2.0);
+    public static final Value<Double> BODY_WATER_PER_DODGE = value("clans.bodyWaterPerDodge", 10.0);
+    public static final Value<Double> BODY_WATER_CHAKRA_COST = value("clans.bodyWaterChakraCost", 0.5);
+    public static final Value<Double> BODY_WATER_WET_BONUS = value("clans.bodyWaterWetBonus", 0.5);
+    public static final Value<Double> BODY_WATER_BOTTLE = value("clans.bodyWaterBottle", 40.0);
+    public static final Value<Double> BODY_WATER_SWIM = value("clans.bodyWaterSwimPerSecond", 8.0);
+    public static final Value<Double> BODY_WATER_RAIN = value("clans.bodyWaterRainPerSecond", 3.0);
+    public static final Value<Double> BODY_WATER_PASSIVE = value("clans.bodyWaterPassivePerSecond", 0.25);
 
     public static final ForgeConfigSpec SPEC;
 
@@ -330,11 +337,25 @@ public final class NoirmConfig {
                 .defineInRange("blackMarketChance", 0.01, 0.0, 1.0);
         b.pop();
         b.comment("Clan abilities (docs/CLANS.md).").push("clans");
-        HYDRIFY_DRY_SHARE.spec = b.comment("Hozuki hydrification away from water: this share of the full (wet) dodge chance.",
-                        "0.6 (default) = about 45% dry against 75% wet, in the rain or near water; 0 = water only, as before v0.35.1.")
+        HYDRIFY_DRY_SHARE.spec = b.comment("NPC Hozuki away from water: this share of the full (wet) dodge chance.",
+                        "0.6 (default) = about 45% dry against 75% wet, in the rain or near water. Players use the body-water meter instead.")
                 .defineInRange("hydrifyDryShare", 0.6, 0.0, 1.0);
-        HYDRIFY_CHAKRA_COST.spec = b.comment("Chakra each liquefied dodge costs. Without it, the blow lands.")
+        HYDRIFY_CHAKRA_COST.spec = b.comment("Chakra each liquefied dodge costs an NPC Hozuki. Without it, the blow lands.")
                 .defineInRange("hydrifyChakraCost", 2.0, 0.0, 100.0);
+        BODY_WATER_PER_DODGE.spec = b.comment("Player Hozuki: body water (of 100) each liquefied dodge spends. Below this, no hydrification.")
+                .defineInRange("bodyWaterPerDodge", 10.0, 0.0, 100.0);
+        BODY_WATER_CHAKRA_COST.spec = b.comment("Player Hozuki: the little chakra each liquefied dodge costs on top of the water.")
+                .defineInRange("bodyWaterChakraCost", 0.5, 0.0, 100.0);
+        BODY_WATER_WET_BONUS.spec = b.comment("Player Hozuki: being wet (in water, rain or next to it) adds this to the meter's factor (1 = full chance).")
+                .defineInRange("bodyWaterWetBonus", 0.5, 0.0, 1.0);
+        BODY_WATER_BOTTLE.spec = b.comment("Player Hozuki: body water one drunk water bottle gives back.")
+                .defineInRange("bodyWaterBottle", 40.0, 0.0, 100.0);
+        BODY_WATER_SWIM.spec = b.comment("Player Hozuki: body water per second while swimming or standing in water.")
+                .defineInRange("bodyWaterSwimPerSecond", 8.0, 0.0, 100.0);
+        BODY_WATER_RAIN.spec = b.comment("Player Hozuki: body water per second while standing in the rain.")
+                .defineInRange("bodyWaterRainPerSecond", 3.0, 0.0, 100.0);
+        BODY_WATER_PASSIVE.spec = b.comment("Player Hozuki: body water per second anywhere else (0.25 = empty to full in under 7 minutes).")
+                .defineInRange("bodyWaterPassivePerSecond", 0.25, 0.0, 100.0);
         b.pop();
         SPEC = b.build();
     }
