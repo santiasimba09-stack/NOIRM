@@ -133,22 +133,35 @@ public final class PerkEvents {
             if (data.creator().mode() != CreatorData.Mode.NONE) {
                 return; // still making the character: the creator rolls talents
             }
-            if (!migrate(player, data) && data.identity().isCanon()) {
-                // A canon clan's file was tuned since: take the new perks (no stats are re-added), and learn any
-                // clan jutsu the file added (the clan revision gave the Akimichi their three pills).
-                clanOf(player, data).filter(c -> !c.perks().equals(data.identity().perks())
-                        || !c.clanJutsu().equals(data.identity().clanJutsu())).ifPresent(c -> {
-                    data.identity().refreshPerks(c);
-                    for (net.minecraft.resources.ResourceLocation id : c.clanJutsu()) {
-                        if (data.jutsu().learn(id, false)) {
-                            data.jutsu().equipIfRoom(id);
-                        }
-                    }
-                    data.markPowersDirty();
-                });
+            if (!migrate(player, data)) {
+                refreshCanon(player, data);
             }
             com.noirm.clan.ClanHouses.canonClan(data).ifPresent(c -> com.noirm.clan.ClanHouses.ensure(player, data, c));
         });
+    }
+
+    /**
+     * A canon clan's file was tuned since (the clan revision lightened the family-level names): take the new perks
+     * (no stats are re-added) and learn any clan jutsu the file added (the Akimichi pills). The clan itself never
+     * changes, so old saves keep their clan. Returns whether anything changed. Public for tests.
+     */
+    public static boolean refreshCanon(Player player, ShinobiData data) {
+        if (!data.identity().isCanon()) {
+            return false;
+        }
+        Clan clan = clanOf(player, data).filter(c -> !c.perks().equals(data.identity().perks())
+                || !c.clanJutsu().equals(data.identity().clanJutsu())).orElse(null);
+        if (clan == null) {
+            return false;
+        }
+        data.identity().refreshPerks(clan);
+        for (net.minecraft.resources.ResourceLocation id : clan.clanJutsu()) {
+            if (data.jutsu().learn(id, false)) {
+                data.jutsu().equipIfRoom(id);
+            }
+        }
+        data.markPowersDirty();
+        return true;
     }
 
     // ---------------------------------------------------------------- every tick
@@ -174,7 +187,7 @@ public final class PerkEvents {
         if (player.tickCount % 20 == 0) {
             regen(player, t.getOrDefault(Perk.HEALTH_REGEN, 0f), player.getFoodData().getFoodLevel() >= REGEN_MIN_FOOD);
             ClanCanonEvents.tick(player, data, t); // the Kaguya illness, the Iburi underground
-            if (player.tickCount % 100 == 0 && !(player instanceof FakePlayer) && data.creator().mode() == CreatorData.Mode.NONE) {
+            if (player.tickCount > 0 && player.tickCount % 100 == 0 && !(player instanceof FakePlayer) && data.creator().mode() == CreatorData.Mode.NONE) {
                 // a new character's house and heirlooms (the Hyūga houses; family heirlooms)
                 com.noirm.clan.ClanHouses.canonClan(data).ifPresent(c -> com.noirm.clan.ClanHouses.ensure(player, data, c));
             }
