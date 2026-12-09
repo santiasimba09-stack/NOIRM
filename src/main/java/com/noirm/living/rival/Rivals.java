@@ -174,7 +174,7 @@ public final class Rivals {
                 h.setDirty();
                 r.level = Math.min(LivingData.num("rival.max_level", 200f), r.level + 2f);
                 Component master = Component.translatable("master.noirm." + id.getPath());
-                r.deed("living.rival.deed.master", id.getPath());
+                r.deed("living.rival.deed.master", master.getString());
                 WorldNews.tell(player, NewsTier.LOCAL, "living.news.rival_master", name, master);
                 return true;
             }
@@ -186,7 +186,7 @@ public final class Rivals {
                         c.takenBy = "rival:" + player.getUUID();
                         h.setDirty();
                         r.stash.add(ClanRelicItem.of(c.what, null));
-                        r.deed("living.rival.deed.relic", c.what);
+                        r.deed("living.rival.deed.relic", Lineage.clanName(level.getServer(), c.what));
                         WorldNews.tell(player, NewsTier.REGIONAL, "living.news.rival_relic", name, Lineage.clanName(level.getServer(), c.what));
                         return true;
                     }
@@ -205,7 +205,7 @@ public final class Rivals {
                         bingo.setDirty();
                         h.setDirty();
                         r.stash.add(new ItemStack(blade));
-                        r.deed("living.rival.deed.blade", s.blade);
+                        r.deed("living.rival.deed.blade", e.given);
                         WorldNews.post(level.getServer(), NewsTier.REGIONAL, "living.news.rival_blade", name, Component.literal(e.given),
                                 Component.translatable(blade.getDescriptionId()));
                         return true;
