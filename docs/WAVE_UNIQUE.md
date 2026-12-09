@@ -93,3 +93,72 @@ Part A lands first. Part B merges main after A and adapts.
 
 ## Hōzuki (in the 0.35.1 fixes)
 Hydrification works anywhere, with a **body-water meter**: drink, swim or stand in rain to refill.
+
+## Part B as built (v0.37.0, protocol 50, branch `claude/wave-living-world`)
+
+Everything lives in **`com.noirm.living`** (one package per system below). The tunable numbers are in
+**`data/noirm/living/`** (`tuning.json`, `eras/*.json`, `origins/*.json`), reloaded by vanilla `/reload` (rows in
+`docs/TUNING.md`). Missing keys fall back to the defaults in code, so a half-edited file never breaks a world.
+
+### The world roll (`living/history`)
+- **`WorldHistory`** (saved data `noirm_world_history`): rolled once per world, the first time a player is on the server
+  (or by `/noirm history reroll [seed]`). It keeps the seed, the clan power map, the Seven Swordsmen era, the purge, the
+  beasts' and masters' starting states, the relic caches and the chronicle (the last 40 news lines, for `/noirm history`).
+- **Clan power map:** every canon clan rolls `dominant` (≈30 %), `scattered` (≈50 %) or `nearly_extinct` (≈20 %); the
+  Uchiha and Senju lean extinct, as in canon. Newcomer and NPC clan rolls are weighted ×1.5 / ×1 / ×0.3.
+  **Your clan nearly extinct ("last of your blood"):** a story page when you're created, +20 % training XP, villagers
+  react when you talk to them, a `blood` share of heat (hunters want your blood, +12), and **3 relic caches** (small
+  overgrown ruins built the first time you come near, each with a chest: your clan's relic and a clan scroll). The
+  relic, used by one of its clan, teaches a clan technique you lack and raises your best stat; others can sell it.
+- **Random legends:** the bingo book's legends are seeded with the roll, and each gets a rolled deed in the chronicle.
+- **The Seven Swordsmen of the Mist** (canon, PG): the roll picks an era (`eras/*.json`): *Zabuza's generation*
+  (Zabuza, Kisame, Kushimaru, Jinpachi, Jinin, Ameyuri, Chōjūrō) or *the old generation* (Mangetsu, Fuguki, Kushimaru,
+  Jinpachi, Jinin, Ameyuri, and an unnamed Hiramekarei swordsman). Each is a **bingo book page** (`role: swordsman`),
+  a legend-strength named boss carrying their blade; ~1 in 7 already fell and their blade lies in a ruin instead.
+  Beat (or make yield) a swordsman to take the blade. The seven blades (`weapon/MistBlades`):
+  - **Kubikiribōchō:** heavy; heals you on hits and rebuilds itself from the blood (full mend on a kill).
+  - **Samehada:** eats chakra (more than the sharkskin greatsword) and feeds it to you; it grows hungry.
+  - **Kiba:** twin lightning blades, stun and a lightning arc to a second enemy.
+  - **Nuibari:** the long needle; its wire stitches the target in place (slow, then pulled toward you).
+  - **Kabutowari:** the axe-and-hammer; smashes guards (big posture damage, guard broken).
+  - **Shibuki:** explosive tags on the blade: a blast on hit (every 3 s, no block damage, never hurts you).
+  - **Hiramekarei:** stores chakra on each hit (up to 3); right click releases a chakra blade wave.
+- **Shuffled masters and beasts:** each canon master starts `present`, `away` (back on a rolled day, with a reason the
+  rumours tell) or `wandering`. Beasts 1–9 start `sealed` (a jinchūriki legend in the bingo book), `free` (roaming a
+  land; a beast appears when you come near its spot) or `captured` (gone for now; freed later by the chronicle).
+- **The Bloodline Purge** (≈30 % of worlds; canon: the Bloody Mist): a village (the Mist when it exists) hunts kekkei
+  genkai users: a `purge` share of heat (+15) if your blood carries one, **hidden refugee camps** (frightened refugees;
+  talk to one to lead them to safety, ryo and thanks), and **the Purge Captain** (a bingo page). The purge ends when the
+  captain falls, or when enough refugees are saved (8): world news.
+
+### Origins (`living/origin`) and parents
+Rolled in the creator (a new **Origin** tab, 3 rerolls), saved in persisted player NBT (`noirm_story`), applied when the
+creator finishes for a new character. Each origin (`origins/*.json`) sets where you start, your gear, your first quest
+and who trusts you (shop prices, starting heat):
+`clan_heir`, `orphan`, `war_refugee`, `merchant_kid`, `root_recruit`, `missing_nin_child`, `hermit`.
+- **Parents, one per clan** (through `living/Lineage`, the one adapter to Part A's Lineage API): heir: both alive,
+  living ninjas at home who teach clan basics (a clan technique, or clan XP, once a day); orphan: both dead, a letter and
+  an heirloom; refugee: lost in a far settlement, found when you get there; missing-nin's child: one is a wanted rogue
+  (a bingo page): beat them to make them yield and they come home, kill them and they're gone. Living parents can be
+  hurt or killed in raids near their home (local news).
+- First quests (one per origin) are checked once a second and pay ryo and XP: meet your parents, read the letter, find
+  your family, earn 300 ryo, beat three ninjas, find the rogue parent, meditate for a minute.
+
+### The rival (`living/rival`)
+One per player (saved data `noirm_rivals`): your age, their own clan mix, the opposite path (loyal if you're a rogue,
+missing-nin if not). Their level starts at yours and **grows every day** (+1.5/day, faster when far behind); you stay
+ahead only by training. Each day they may: show up to fight you (a named ninja at their level; beaten, they flee and drop
+what they took), send a challenge (a meeting point), take a master's attention (the master is away 2 days), beat you to
+your clan's relic or a swordsman's blade (yours when you beat them), or claim a bounty page before you.
+
+### World news (`living/news`)
+`WorldNews.post` sends one packet (`NewsPacket`, protocol 50) to the players it concerns, plus the chat line:
+**local** (a small banner at the top), **regional** (an ink scroll unrolling with a paper sound), **world** (a full-screen
+brush-stroke title with a drum hit). The existing events use it: skirmish = local, uprising and rampage = regional, war,
+the Kage's arrival and the war's end = world. The **chronicle** rolls 0–2 background events a day that happen without
+you (raids, clan feuds that shift the power map, beast sightings, swordsman duels, a Kage dying).
+
+### Cheats (all under `/noirm`, cheats on)
+`history`, `history reroll [seed]`, `history purge start|end`, `history day`, `news <local|regional|world>`,
+`swordsman list`, `swordsman spawn <id>`, `rival`, `rival spawn`, `rival advance <days>`, `origin`, `origin set <id>`,
+`parents`.

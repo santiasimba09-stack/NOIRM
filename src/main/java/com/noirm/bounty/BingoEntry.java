@@ -57,6 +57,13 @@ public final class BingoEntry {
     public final Set<UUID> met = new HashSet<>();
     /** When the page was added (game time). */
     public long added;
+    /**
+     * A special page from the living world (docs/WAVE_UNIQUE.md): {@code swordsman} (one of the Seven Swordsmen,
+     * {@link #roleData} = their id), {@code purge_captain}, {@code parent} (a player's rogue parent, {@link #roleData}
+     * = the player's UUID). Empty for ordinary pages. See {@code living.history.HistoryRoles}.
+     */
+    public String role = "";
+    public String roleData = "";
 
     public boolean active() {
         return status == Status.ACTIVE;
@@ -111,6 +118,10 @@ public final class BingoEntry {
         met.forEach(u -> metTag.add(NbtUtils.createUUID(u)));
         tag.put("Met", metTag);
         tag.putLong("Added", added);
+        if (!role.isEmpty()) {
+            tag.putString("Role", role);
+            tag.putString("RoleData", roleData);
+        }
         return tag;
     }
 
@@ -147,6 +158,8 @@ public final class BingoEntry {
             e.met.add(NbtUtils.loadUUID(t));
         }
         e.added = tag.getLong("Added");
+        e.role = tag.getString("Role");
+        e.roleData = tag.getString("RoleData");
         return e;
     }
 }

@@ -802,5 +802,17 @@
       "noirm:insect/recall_1",
       "noirm:insect/recall_2"
     ]
+  },
+  "news.scroll": {
+    "subtitle": "subtitles.noirm.news.scroll",
+    "sounds": [
+      "noirm:news/scroll_1"
+    ]
+  },
+  "news.drum": {
+    "subtitle": "subtitles.noirm.news.drum",
+    "sounds": [
+      "noirm:news/drum_1"
+    ]
   }
 }
