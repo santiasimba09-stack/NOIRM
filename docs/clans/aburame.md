@@ -55,6 +55,6 @@ Clan*, *Kikaichū*, *Torune Aburame*.
   jutsu cast into it, and leaves anyone at 0 chakra paralysed.
 - **Cost:** 70% of your colony (it regrows over an in-game day).
 
-## Clan revision (v0.35.2)
+## Clan revision (v0.36.1)
 
 Power type **partnership** (the insects, book §32, §57). Rivals of the Kamizuru (+5% both ways).

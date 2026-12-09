@@ -32,6 +32,6 @@ to 4 summoned ninken) merge into a **10-block two-headed wolf** for 30 s whose F
 through stone. Cost: the hound is exhausted for an in-game day. Bold extra: **pack alpha** (wolves in
 your area follow you).
 
-## Clan revision (v0.35.2)
+## Clan revision (v0.36.1)
 
 Power type **partnership** (the ninken, book §32, §57).

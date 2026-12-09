@@ -24,8 +24,22 @@ public final class ClanSystem {
      * progress are cleared (this is for new characters and the test command).
      */
     public static void assign(Player player, ShinobiData data, Clan clan) {
+        assign(player, data, clan, null, null);
+    }
+
+    /**
+     * Makes the player a child of a rolled bloodline (docs/WAVE_UNIQUE.md Part A): as {@link #assign(Player,
+     * ShinobiData, Clan)} with the dominant clan, but the natures, traits and perks are the bloodline's.
+     * {@code blood} null (or {@code second} null with a pure blood) is a single clan exactly as its file says.
+     */
+    public static void assign(Player player, ShinobiData data, Clan clan, Bloodline blood, Clan second) {
         ClanIdentity identity = data.identity();
-        identity.setFrom(clan);
+        if (blood == null) {
+            identity.setFrom(clan);
+        } else {
+            identity.setFrom(blood, clan, second);
+        }
+        java.util.Map<String, Float> bloodPerks = identity.perks();
         data.setMaxChakra(ShinobiData.DEFAULT_MAX_CHAKRA + (identity.has(ClanTrait.DEEP_RESERVES) ? 30 : 0));
         data.training().setAppliedChakraBonus(0f); // the Reserves bonus is re-added next tick
         data.setVitality(ShinobiData.DEFAULT_STAT);
@@ -37,7 +51,7 @@ public final class ClanSystem {
         data.setControl(ShinobiData.DEFAULT_STAT);
         data.setWillpower(ShinobiData.DEFAULT_STAT);
         data.setDurability(ShinobiData.DEFAULT_STAT);
-        com.noirm.traits.PerkEvents.addStartStats(data, clan.perks(), java.util.List.of()); // the blood's starting stats
+        com.noirm.traits.PerkEvents.addStartStats(data, bloodPerks, java.util.List.of()); // the blood's starting stats
         data.talents().setVersion(com.noirm.traits.TalentData.CURRENT); // talents are rolled by the creator, not here
         data.refill();
         data.eyes().setSharinganStage(0);
@@ -47,14 +61,14 @@ public final class ClanSystem {
 
         data.jutsu().clear();
         List<ResourceLocation> starters = new ArrayList<>();
-        clan.natures().entrySet().stream()
+        identity.natures().entrySet().stream()
                 .sorted(Map.Entry.<Nature, Float>comparingByValue(Comparator.reverseOrder()))
                 .forEach(e -> starters.addAll(JutsuData.startersFor(e.getKey())));
         starters.addAll(JutsuData.startersFor(null));
         if (identity.hasByakugan()) {
             starters.addAll(Byakugan.JUTSU);
         }
-        starters.addAll(clan.clanJutsu()); // the clan's secret techniques
+        starters.addAll(identity.clanJutsu()); // the clan's secret techniques (a second clan's too, docs/WAVE_UNIQUE.md)
         // The clan's own fighting style (Hyuga: Gentle Fist, Akimichi: Sumo, Might: Leaf Hurricane).
         clan.style().ifPresent(style -> com.noirm.combat.StyleSystem.grant(player,
                 style.contains(":") ? new ResourceLocation(style) : com.noirm.Noirm.id(style)));
@@ -70,6 +84,22 @@ public final class ClanSystem {
     public static Component describe(ClanIdentity identity) {
         MutableComponent text = Component.translatable("message.noirm.clan.member",
                 Component.literal(identity.clanName()).withStyle(identity.isCanon() ? ChatFormatting.RED : ChatFormatting.GOLD));
+        if (!identity.isPure()) { // two clans: which parent is which, the sleeping blood, a special (docs/WAVE_UNIQUE.md)
+            text.append("\n").append(Component.translatable("message.noirm.bloodline.mixed",
+                    Component.literal(identity.secondClanName()).withStyle(identity.isSecondCanon() ? ChatFormatting.RED : ChatFormatting.GOLD),
+                    Component.translatable(identity.lineage().fatherDominant() ? "bloodline.noirm.father" : "bloodline.noirm.mother")));
+            if (identity.hasDormant()) {
+                text.append("\n").append(Component.translatable("message.noirm.bloodline.dormant",
+                        Bloodlines.kekkeiName(identity.lineage().dormantKekkei())).withStyle(ChatFormatting.DARK_PURPLE));
+            }
+            if (!identity.lineage().special().isEmpty()) {
+                text.append("\n").append(Component.translatable("message.noirm.bloodline.special",
+                        Component.translatable("bloodline.noirm.special." + identity.lineage().special())).withStyle(ChatFormatting.GOLD));
+            }
+            if (identity.lineage().rarePair()) {
+                text.append("\n").append(Component.translatable("message.noirm.bloodline.rare").withStyle(ChatFormatting.DARK_RED));
+            }
+        }
         text.append("\n").append(Component.translatable("message.noirm.clan.natures", natures(identity)));
         MutableComponent traits = Component.empty();
         boolean first = true;

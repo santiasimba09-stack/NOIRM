@@ -57,6 +57,15 @@ Ranges are "safe" in the sense that nothing breaks; outside them, things still w
 | Akimichi pills | `data/noirm/jutsu/clan/{spinach,curry,chili}_pill.json` → `mode.damage`, `params.duration`, `mode.crash`, `mode.crash_ticks`, `mode.crash_health`, `cooldown` | Damage ×; ticks; the crash effects, how long, the share of max health taken when it ends | crash_health 0–0.9 | data + `/reload` |
 | Rivals, grudges, Ino–Shika–Chō | `data/noirm/clan_relations.json` → `damage_bonus`, `partner_damage`, `partner_guard`, `range` | Extra damage against the other clan; per partner clan nearby: damage dealt +, damage taken −; blocks | 0–0.5; 0–0.3; 4–32 | data + `/reload` |
 | Family heirlooms | `data/noirm/clans/<clan>.json` → `start_items` | Item ids handed once to a member (old saves at next login) | — | data + `/reload` |
+| Pure vs two clans | `data/noirm/bloodlines/rules.json` → `pure_chance` | Chance a new character (or NPC) is one pure clan; the rest have a father's and a mother's clan | 0–1 (0.3) | data + `/reload` (new characters) |
+| How perks split between parents | same file → `dominant_share` | Chance each perk or trait comes from the dominant parent (the other parent's otherwise) | 0.5–1 (0.6) | data + `/reload` |
+| How many natures people roll | same file → `nature_counts` | Odds of 1, 2, 3 elemental affinities | ([0.89, 0.10, 0.01]) | data + `/reload` |
+| Which natures a clan leans to | same file → `nature_bias.clans.<clan>` | Weight per nature (`fire: 80`); `baseline` is shared by the natures not listed. Unlisted clans use their own JSON natures | 0–100 | data + `/reload` |
+| Rare pairs | same file → `rare_pairs[].keep`, `rare_pair_heat`, `rare_pair_respect` | `keep`: share of times a rolled rival pair is kept (0.04 = 4%); heat added; crew respect multiplier from either clan | keep 0–1 | data + `/reload` |
+| Waking the sleeping kekkei genkai | same file → `dormant.chance`, `dormant.per_crisis` | Chance a crisis (near-death awakening) wakes it, plus this per earlier crisis | 0–1 | data + `/reload` |
+| Two natures fusing in a crisis | same file → `release.chance`, `per_crisis`, `triple_factor` | As above, for Lava, Boil, Storm…; Dust × `triple_factor` | 0–1 | data + `/reload` |
+| Half-blood specials | same file → `specials[]` (`clans`, `perks`) | A pair's named bonus; perk keys as in clan files | — | data + `/reload` |
+| Chakra colours | same file → `chakra` | `classic_share` of people get a blue hue in `classic_hue`; saturation and brightness ranges | — | data + `/reload` (`/noirm bloodline chakra` rerolls yours) |
 | A talent's strength | `data/noirm/traits/<talent>.json` → `modifiers` | Same perk keys as clans; `weight` = how often it is rolled | — | data + `/reload` |
 | Chakra cost of all jutsu | config `difficulty.chakraCost` | 1.0 normal, 0.5 = half price (players only) | 0.1–10 | config |
 

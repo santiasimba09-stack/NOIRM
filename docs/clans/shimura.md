@@ -22,6 +22,6 @@ _Clan research (B tier). Source tags and NOIRM numbers: [`_overview.md`](_overvi
 ## Sources
 ch. 479, 481, 625; Narutopedia: *Shimura Clan*, *Danzō Shimura*.
 
-## Clan revision (v0.35.2)
+## Clan revision (v0.36.1)
 
 **A notable family** known through Danzō (book §38). `genjutsu_resist 0.2`, `start_willpower 3`, `xp_willpower 0.2`, `crew_respect −0.2`, the **Shadow** style, a **Root robe** heirloom, weight 8.

@@ -11,6 +11,6 @@ bee**. *Konoha Hiden* hints a beekeeper descendant `[novel]`.
 for chakra pills (+20% pill effect); **wax armour** jutsu (blocks 1 hit); a **giant bee mount** at the
 end of a clan quest; fire +30% (existing). **Sources:** ep. 136–141; Narutopedia *Kamizuru Clan*.
 
-## Clan revision (v0.35.2)
+## Clan revision (v0.36.1)
 
 Power type **partnership** (bees), home **Stone**, source anime (book §41). **Rivals of the Aburame**: +5% damage both ways. Bee and insect traditions stay distinct.

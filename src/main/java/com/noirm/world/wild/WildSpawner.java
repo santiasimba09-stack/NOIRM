@@ -409,8 +409,18 @@ public final class WildSpawner {
                 ninja.setVillageRole("PATROL"); // a squad leader knows at least a chūnin's jutsu
             }
             ninja.finalizeSpawn(level, level.getCurrentDifficultyAt(at), MobSpawnType.EVENT, null, null);
-            Clan clan = shared != null ? shared : clans.rollForNewcomer(random);
-            ninja.joinClan(clan); // their clan's natures, jutsu, look and weapons (the usual way)
+            Clan clan;
+            if (shared != null) {
+                clan = shared;
+                ninja.joinClan(clan); // their clan's natures, jutsu, look and weapons (the usual way)
+            } else { // one or two clans, like the player (docs/WAVE_UNIQUE.md A.6)
+                com.noirm.clan.Bloodline blood = com.noirm.clan.Bloodlines.roll(() -> clans.rollForNewcomer(random), random);
+                clan = clans.find(blood.dominant()).orElseGet(() -> clans.rollForNewcomer(random));
+                ninja.joinLineage(blood);
+                if (!clan.id().equals(ninja.clanId())) {
+                    ninja.joinClan(clan);
+                }
+            }
             dress(ninja, type.outfit(), leader, clan, palette, random);
             WildNinjas.mark(ninja, new WildNinjas.Member(groupId, id, leader, type.hostile(),
                     random.nextFloat() < type.sparChance(), type.huntsRogues(), i));

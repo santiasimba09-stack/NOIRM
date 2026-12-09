@@ -76,6 +76,6 @@ ch. 52, 84, 85, 87, 258, 506, 507, 512, 667–669; DB3 p224; B-ep. 70 `[anime-on
   intangibility.
 - **Cost:** death, or crippled for 7 days if a Six Paths Yang healer saves you (Part I).
 
-## Clan revision (v0.35.2)
+## Clan revision (v0.36.1)
 
 **A notable family** (Might Duy, Guy; the Lee name is not a clan, book §80). Taijutsu XP ×2 (was ×4), `max_stamina 80`, `start_willpower 3`, `gate_mastery 0.25`, ninjutsu −30%, the **Leaf Hurricane** and the Gate of Opening (Guy teaches), the **leg warmers** heirloom, weight 8.

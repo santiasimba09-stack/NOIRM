@@ -63,6 +63,6 @@ ch. 188, 189, 534; First Fanbook; B-ep. 67, 156 `[anime-only]`; Narutopedia: *Ak
 - **Cost:** the whole store, then 3 minutes at Hunger 0 and Slowness II; without mastery, the Chilli
   pill death clock (Part I).
 
-## Clan revision (v0.35.2)
+## Clan revision (v0.36.1)
 
 Power type **hiden**. **The three pills** (book §31) as clan jutsu with a body cost when they wear off: Spinach (×1.3 damage for 30 s, then hunger), Curry (×1.6 for 20 s, then weakness, slowness, hunger and −25% health), Chili (×2.2 and faster for 15 s, then heavy weakness, slowness, hunger and −60% health; 10 min cooldown). **Ino–Shika–Chō**: +10% damage and −5% damage taken per partner clan beside you.

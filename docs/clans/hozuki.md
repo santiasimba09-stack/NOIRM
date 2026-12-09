@@ -35,6 +35,6 @@ Gengetsu was the **Second Mizukage** `[canon]`; **鬼灯 "demon lantern"** `[nam
 Great Water Arm / Ocean Body.** Become a 10-block water giant for 30 s: blows pass through entirely,
 your fists are tidal waves. Cost: all hydration; lightning instantly ends it and stuns you 5 s.
 
-## Clan revision (v0.35.2)
+## Clan revision (v0.36.1)
 
-Power type **hiden** (Hydrification is passed down as a technique, book §35), home Mist. **Lightning breaks hydrification** (book §35: Suigetsu is vulnerable when electrified): `lightning_weakness 0.5` = +50% lightning damage and 5 s without the liquid body; a lightning hit is never washed through. The clan ties to the **Seven Ninja Swordsmen**: Mangetsu mastered all seven blades, Gengetsu was the Second Mizukage; members are taught the Blade Dance style.
+Power type **bloodline** (the book calls Hydrification a technique, §35, but the game treats it as a kekkei genkai that can sleep in a half-blood), home Mist. **Lightning breaks hydrification** (book §35: Suigetsu is vulnerable when electrified): `lightning_weakness 0.5` = +50% lightning damage and 5 s without the liquid body; a lightning hit is never washed through. The clan ties to the **Seven Ninja Swordsmen**: Mangetsu mastered all seven blades, Gengetsu was the Second Mizukage; members are taught the Blade Dance style.

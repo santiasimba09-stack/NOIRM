@@ -279,6 +279,75 @@ public final class ClanRevisionGameTests {
         helper.succeed();
     }
 
+    // ---------------------------------------------------------------- with Bloodlines (power types, relations)
+
+    /** Rivals and grudges are rare pairs; the extras stay in rules.json; specials follow kin and the partnership. */
+    @GameTest(template = "empty", batch = BATCH)
+    public static void relationsDriveRarePairsAndSpecials(GameTestHelper helper) {
+        com.noirm.clan.BloodlineRules rules = com.noirm.clan.BloodlineRules.get();
+        helper.assertTrue(rules.rarePair("aburame", "kamizuru").isPresent() && rules.rarePair("wagarashi", "wasabi").isPresent(),
+                "every rivals relation is a rare pair");
+        helper.assertTrue(rules.rarePair("uchiha", "chinoike").isPresent(), "a grudge is a rare pair");
+        helper.assertTrue(Math.abs(rules.rarePair("senju", "uchiha").orElseThrow().keep() - 0.04f) < 1e-4, "Senju–Uchiha keeps its 4%");
+        helper.assertTrue(rules.rarePair("uchiha", "hyuga").isPresent() && rules.rarePair("uchiha", "uzumaki").isPresent()
+                && rules.rarePair("uzumaki", "senju").isPresent(), "the extra powerful pairs stay");
+        helper.assertTrue(rules.rarePair("nara", "inuzuka").isEmpty(), "an ordinary pair isn't rare");
+        helper.assertTrue(rules.rarePairs().stream().noneMatch(p -> p.matches("senju", "uchiha")), "rules.json no longer repeats a relation");
+        for (String[] pair : new String[][]{{"nara", "yamanaka"}, {"akimichi", "nara"}, {"yamanaka", "akimichi"}}) {
+            helper.assertTrue(rules.special(pair[0], pair[1]).map(sp -> sp.id().equals("ino_shika_cho")).orElse(false),
+                    "Ino–Shika–Chō special from the partnership: " + pair[0] + "+" + pair[1]);
+        }
+        helper.assertTrue(rules.special("uzumaki", "senju").map(sp -> sp.id().equals("blood_of_the_first")).orElse(false), "kin keeps its special");
+        helper.succeed();
+    }
+
+    private static List<com.noirm.clan.Bloodline.PerkPick> secondPicks(com.noirm.clan.Bloodline b) {
+        return b.picks().stream().filter(p -> p.source() == com.noirm.clan.Bloodline.SECOND).toList();
+    }
+
+    /** A hiden second clan's arts aren't born, but can be taught; a family passes reputation only. */
+    @GameTest(template = "empty", batch = BATCH)
+    public static void hidenIsTaughtFamilyIsReputation(GameTestHelper helper) {
+        RandomSource random = RandomSource.create(7L);
+        for (int i = 0; i < 20; i++) {
+            com.noirm.clan.Bloodline hiden = com.noirm.clan.Bloodlines.mix(canon("uchiha"), canon("nara"), true, random);
+            helper.assertTrue(secondPicks(hiden).isEmpty(), "no Nara art is born: " + secondPicks(hiden));
+            com.noirm.clan.Bloodline family = com.noirm.clan.Bloodlines.mix(canon("nara"), canon("sarutobi"), true, random);
+            helper.assertTrue(secondPicks(family).stream().allMatch(p -> com.noirm.clan.Bloodlines.REPUTATION.contains(p.key())),
+                    "a family passes reputation only: " + secondPicks(family));
+            helper.assertTrue(!secondPicks(family).isEmpty(), "and its reputation does pass");
+        }
+        Player player = helper.makeMockPlayer();
+        ShinobiData data = data(player);
+        Clan uchiha = canon("uchiha"), nara = canon("nara");
+        com.noirm.clan.Bloodline blood = com.noirm.clan.Bloodlines.mix(uchiha, nara, true, random);
+        ClanSystem.assign(player, data, uchiha, blood, nara);
+        ResourceLocation shadow = Noirm.id("clan/shadow_possession");
+        helper.assertTrue(!data.identity().clanJutsu().contains(shadow) && !data.jutsu().knows(shadow), "the shadow art isn't born");
+        helper.assertTrue(com.noirm.clan.Bloodlines.teachHiden(player, "nara") >= 1, "a teacher passes it on");
+        helper.assertTrue(data.identity().clanJutsu().contains(shadow) && data.jutsu().knows(shadow), "now it's yours");
+        helper.assertTrue(com.noirm.clan.Bloodlines.teachHiden(player, "uchiha") == 0, "a bloodline can't be taught");
+        helper.succeed();
+    }
+
+    /** A partnership's bond comes with the blood, and a half-blood counts as either clan for the formation. */
+    @GameTest(template = "empty", batch = "noirm_clan_revision_partners")
+    public static void partnershipBondAndHalfBloodFormation(GameTestHelper helper) {
+        RandomSource random = RandomSource.create(11L);
+        for (int i = 0; i < 20; i++) {
+            com.noirm.clan.Bloodline b = com.noirm.clan.Bloodlines.mix(canon("nara"), canon("inuzuka"), true, random);
+            helper.assertTrue(secondPicks(b).stream().anyMatch(p -> p.key().equals("hound") && p.kept()), "the Inuzuka hound comes with the blood");
+        }
+        java.util.UUID leader = java.util.UUID.randomUUID();
+        SparringNinja yamanaka = ninja(helper, "yamanaka", leader, 0.5f);
+        SparringNinja half = ninja(helper, "uchiha", leader, 1.5f);
+        half.joinLineage(com.noirm.clan.Bloodlines.mix(canon("uchiha"), canon("akimichi"), true, random));
+        helper.assertTrue(ClanRelations.bloodsOf(half).contains("akimichi"), "the half-blood carries Akimichi blood: " + ClanRelations.bloodsOf(half));
+        helper.assertTrue(ClanRelations.formation(yamanaka).partners() == 1, "and counts as an Akimichi beside a Yamanaka");
+        List.of(yamanaka, half).forEach(SparringNinja::discard);
+        helper.succeed();
+    }
+
     private static SparringNinja ninja(GameTestHelper helper, String clan, java.util.UUID leader, float z) {
         SparringNinja ninja = helper.spawnWithNoFreeWill(NoirmEntities.SPARRING_NINJA.get(), 1.5f, 1f, z);
         ninja.joinClan(canon(clan));

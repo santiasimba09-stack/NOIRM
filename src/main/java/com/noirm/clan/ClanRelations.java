@@ -66,9 +66,11 @@ public final class ClanRelations {
      * @param partnerDamage partnerships: damage dealt per partner clan present
      * @param partnerGuard  partnerships: damage taken removed per partner clan present
      * @param note          the canon behind it (docs only)
+     * @param rareKeep      rivals and grudges: a rare pair for the Bloodlines wave, kept this share of the times it is
+     *                      rolled (BloodlineRules.rarePair)
      */
     public record Relation(Kind kind, List<String> clans, float damageBonus, float range, float partnerDamage, float partnerGuard,
-                           String note) {
+                           String note, float rareKeep) {
         public static final Codec<Relation> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Kind.CODEC.fieldOf("kind").forGetter(Relation::kind),
                 Codec.STRING.listOf().fieldOf("clans").forGetter(Relation::clans),
@@ -76,7 +78,8 @@ public final class ClanRelations {
                 Codec.FLOAT.optionalFieldOf("range", 16f).forGetter(Relation::range),
                 Codec.FLOAT.optionalFieldOf("partner_damage", 0f).forGetter(Relation::partnerDamage),
                 Codec.FLOAT.optionalFieldOf("partner_guard", 0f).forGetter(Relation::partnerGuard),
-                Codec.STRING.optionalFieldOf("note", "").forGetter(Relation::note)
+                Codec.STRING.optionalFieldOf("note", "").forGetter(Relation::note),
+                Codec.floatRange(0, 1).optionalFieldOf("rare_keep", 0.05f).forGetter(Relation::rareKeep)
         ).apply(i, Relation::new));
 
         public boolean has(String clan) {
@@ -133,23 +136,37 @@ public final class ClanRelations {
         return bonus;
     }
 
-    /** The best partnership bonus {@code fighter} has from allies of the partner clans standing near. */
+    /** Every clan whose blood {@code entity} carries (dominant first; two for a mixed blood, Bloodlines). */
+    public static List<String> bloodsOf(LivingEntity entity) {
+        List<String> clans = Lineage.of(entity).map(Lineage::clans).orElse(List.of());
+        if (clans.isEmpty()) {
+            String clan = clanOf(entity);
+            return clan.isEmpty() ? List.of() : List.of(clan);
+        }
+        return clans;
+    }
+
+    /**
+     * The best partnership bonus {@code fighter} has from allies of the partner clans standing near. Either blood
+     * counts: a Nara × Akimichi half-blood is both (clan revision with Bloodlines).
+     */
     public static Formation formation(LivingEntity fighter) {
-        String clan = clanOf(fighter);
-        if (clan.isEmpty()) {
+        List<String> mine = bloodsOf(fighter);
+        if (mine.isEmpty()) {
             return Formation.NONE;
         }
         Formation best = Formation.NONE;
         for (Relation r : all()) {
-            if (r.kind() != Kind.PARTNERSHIP || !r.has(clan)) {
+            if (r.kind() != Kind.PARTNERSHIP || mine.stream().noneMatch(r::has)) {
                 continue;
             }
             Set<String> present = new HashSet<>();
             for (LivingEntity other : fighter.level().getEntitiesOfClass(LivingEntity.class, fighter.getBoundingBox().inflate(r.range()),
                     e -> e != fighter && e.isAlive() && com.noirm.ally.Crew.sameSide(fighter, e))) {
-                String theirs = clanOf(other);
-                if (!theirs.equals(clan) && r.has(theirs)) {
-                    present.add(theirs);
+                for (String theirs : bloodsOf(other)) {
+                    if (!mine.contains(theirs) && r.has(theirs)) {
+                        present.add(theirs);
+                    }
                 }
             }
             if (present.size() > best.partners()) {

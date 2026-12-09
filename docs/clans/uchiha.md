@@ -165,6 +165,6 @@ Narutopedia: *Uchiha Clan*, *Sharingan*, *Mangekyō Sharingan*, *Susanoo*, *Izan
   until you sleep; your **destined rival** spawns: an Asura-heritage NPC (Senju or Uzumaki) who hunts you,
   grows with you and returns every time you ascend. And you're the world's most wanted eyes.
 
-## Clan revision (v0.35.2)
+## Clan revision (v0.36.1)
 
 Power type **bloodline**. Rivals of the Senju (+5% both ways); the Chinoike hold a grudge against them (+15% their way).

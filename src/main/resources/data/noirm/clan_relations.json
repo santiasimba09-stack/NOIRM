@@ -1,7 +1,7 @@
 {
-  "_comment": "How clans stand with each other (clan revision, docs/CLANS.md 'Clan relations'). kind: rivals (both ways, damage_bonus against each other), grudge (the first clan deals damage_bonus more to the rest), kin (no combat effect; the Bloodlines wave reads it), partnership (each partner clan standing within range on your side adds partner_damage dealt and partner_guard less taken). /reload applies changes.",
+  "_comment": "How clans stand with each other (clan revision, docs/CLANS.md 'Clan relations'). kind: rivals (both ways, damage_bonus against each other), grudge (the first clan deals damage_bonus more to the rest), kin (no combat effect; the Bloodlines special blood_of_the_first is tied to it), partnership (the Bloodlines special ino_shika_cho is tied to it; each partner clan standing within range on your side adds partner_damage dealt and partner_guard less taken). Every rivals and grudge relation is also a Bloodlines rare pair, kept rare_keep (default 0.05) of the times it is rolled; data/noirm/bloodlines/rules.json rare_pairs holds only the extra powerful pairs. /reload applies changes.",
   "relations": [
-    {"kind": "rivals", "clans": ["senju", "uchiha"], "damage_bonus": 0.05, "note": "Book §102: the founding rivalry that became Konoha."},
+    {"kind": "rivals", "clans": ["senju", "uchiha"], "damage_bonus": 0.05, "rare_keep": 0.04, "note": "Book §102: the founding rivalry that became Konoha."},
     {"kind": "rivals", "clans": ["aburame", "kamizuru"], "damage_bonus": 0.05, "note": "Anime (Bikōchū arc): Stone bees against Leaf insects; different traditions."},
     {"kind": "rivals", "clans": ["wasabi", "wagarashi"], "damage_bonus": 0.05, "note": "Anime (Land of Tea race): a local contest for influence."},
     {"kind": "kin", "clans": ["senju", "uzumaki"], "note": "Book §103: distant kinship and alliance (Mito, Kushina)."},

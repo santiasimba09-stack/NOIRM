@@ -45,6 +45,6 @@ on it, or raise a sand **tsunami** that buries a village quarter. With Iron Sand
 (spiked iron structures that grow across the area). Cost: the gourd's whole reservoir, 30 s of no
 shield, and the desert stays (the area remains sand until you sleep).
 
-## Clan revision (v0.35.2)
+## Clan revision (v0.36.1)
 
 **The Kazekage household** (a ruling family, no shared inherited technique, book §38, §51). Magnet Release is no longer a clan trait (new characters roll wind 1.5, earth 1.0). `crew_respect 0.3`, `start_durability 3`, `jutsu_power 0.1`, `posture 20`, the **Wind Step** style, a **sand gourd** heirloom, weight 6.

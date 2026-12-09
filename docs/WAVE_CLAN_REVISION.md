@@ -1,8 +1,8 @@
-# Wave: clan revision (NOIRM v0.17.2 = v0.35.2)
+# Wave: clan revision (NOIRM v0.18 clan revision = v0.36.1)
 
-Branch `claude/wave-clan-revision`. Protocol unchanged (47 on main; the brief said 48, nothing here touches packets). Source: the owner's clan research book,
+Branch `claude/wave-clan-revision`. Protocol 49 unchanged (no packet changes). Source: the owner's clan research book,
 [`clans/clans_research.md`](clans/clans_research.md) (216 KB; read a section at a time with `tools/dev/docsec.py`).
-Merges **before** the Bloodlines wave (0.36.0), which reads `power_type`, `inheritance` and `clan_relations.json`.
+Renumbered 0.36.1: merges **after** the Bloodlines wave (0.36.0), and wires `power_type` and `clan_relations.json` into it (CLANS.md "Power types and relations in Bloodlines").
 
 ## The brief (orchestrator, summarised)
 
@@ -23,7 +23,7 @@ Scope rule: clan data, clan docs, perks and lang only. The creator UI and the cl
 
 | Clan | Type · home · source | Change (mechanic) |
 |---|---|---|
-| Hōzuki | hiden · mist · manga | `lightning_weakness 0.5`: +50% lightning damage, and a lightning hit stops the liquid body for 5 s (a lightning hit is never washed through). Blade Dance style (the Seven Swordsmen; Mangetsu, Gengetsu in the docs). |
+| Hōzuki | bloodline · mist · manga | `lightning_weakness 0.5`: +50% lightning damage, and a lightning hit stops the liquid body for 5 s (a lightning hit is never washed through). Blade Dance style (the Seven Swordsmen; Mangetsu, Gengetsu in the docs). |
 | Iburi | bloodline · leaf · anime | `wind_weakness 0.5`: +50% wind damage, a wind hit scatters the smoke body for 5 s. `dark_home 0.5`: +0.5 HP/s out of the sky's sight. |
 | Kaguya | bloodline · mist · manga | `illness 0.05`: each minute a 5% chance of a 30 s flare (weakness, slowness, hunger). Docs: not related to Kaguya Ōtsutsuki. |
 | Yuki | bloodline · mist · databook | `inheritance: maternal` (for Bloodlines), `crew_respect −0.1` (feared). |
@@ -43,7 +43,7 @@ Rivals: Senju–Uchiha, Aburame–Kamizuru, Wasabi–Wagarashi (+5%). Kin: Senju
 
 ## Decisions taken without the owner (questions in the report)
 
-- Hōzuki counts as **hiden** (Hydrification is taught across generations in the book's wording); Kurama as **bloodline**.
+- Hōzuki counts as **bloodline** (Bloodlines treats Hydrification as a kekkei genkai that can sleep in a half-blood; the book calls it a technique, §35: a question for the owner). Kurama as **bloodline** too.
 - Homes that the "Leaf: the rest" rule would get wrong were set to the canon place: Uzumaki `uzushio`, Chinoike
   `wandering`, Jūgo `unknown`, Kazekage `sand`, Yotsuki `cloud`, Kurogane `iron`, Hoshigaki `mist`.
 - Funato, Wasabi, Wagarashi and Hagoromo are **family** type (named clans without a clan-wide power).

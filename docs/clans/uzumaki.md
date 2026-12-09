@@ -192,6 +192,6 @@ Sealing Chains*.
   village NPC who died in the last 10 minutes within 64 blocks. **Cost:** a normal shinobi dies; an
   Uzumaki lives, but at **half max health for good** (Nagato's withered body) and with seal 7 re-locked.
 
-## Clan revision (v0.35.2)
+## Clan revision (v0.36.1)
 
 Power type **bloodline**, home **Uzushio** (fallen): a **scattered diaspora** since its destruction (book §29, §66, §93). Vitality and sealing were already built. Kin of the Senju (`clan_relations.json`, book §103).

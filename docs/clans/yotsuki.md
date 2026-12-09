@@ -18,6 +18,6 @@ discount (−30% cost). Flag the "Raikage line" wording in `CLANS.md` as fanon.
 ## Sources
 DB4 p17; ch. 412 `[unverified]`; Narutopedia: *Yotsuki Clan*, *Lightning Release Chakra Mode*.
 
-## Clan revision (v0.35.2)
+## Clan revision (v0.36.1)
 
 **A notable family**, clan status **unresolved** in the book (§80, §81). `max_health 4`, `melee_damage 0.1`, `max_stamina 25`, `xp_taijutsu 0.15`, the **Strong Fist** style, weight 12.

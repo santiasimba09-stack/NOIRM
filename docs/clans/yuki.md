@@ -40,6 +40,6 @@ Winter.** The biome around you turns to snow for 5 minutes (64 blocks): water fr
 and you **teleport between any two ice surfaces** you can see. Cost: frail, and you can't heal while it
 lasts.
 
-## Clan revision (v0.35.2)
+## Clan revision (v0.36.1)
 
 Power type **bloodline**, home Mist, source **databook** (the manga shows Haku's maternal line; the Yuki name comes from the databook, book §33). `inheritance: maternal` (Ice Release came through Haku's mother; the Bloodlines wave reads it). **Feared and persecuted**: `crew_respect −0.1`.

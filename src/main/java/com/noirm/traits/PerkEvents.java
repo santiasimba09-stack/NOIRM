@@ -133,7 +133,13 @@ public final class PerkEvents {
             if (data.creator().mode() != CreatorData.Mode.NONE) {
                 return; // still making the character: the creator rolls talents
             }
-            if (!migrate(player, data)) {
+            if (data.identity().isAssigned() && data.identity().chakraColor() == 0) {
+                // characters made before bloodlines get a chakra colour of their own (they stay pure: docs/WAVE_UNIQUE.md)
+                data.identity().setChakraColor(com.noirm.clan.Bloodlines.rollChakraColor(player.getRandom()));
+                data.markDirty();
+                data.markPowersDirty();
+            }
+            if (!migrate(player, data) && data.identity().isPure()) {
                 refreshCanon(player, data);
             }
             com.noirm.clan.ClanHouses.canonClan(data).ifPresent(c -> com.noirm.clan.ClanHouses.ensure(player, data, c));
@@ -146,7 +152,7 @@ public final class PerkEvents {
      * changes, so old saves keep their clan. Returns whether anything changed. Public for tests.
      */
     public static boolean refreshCanon(Player player, ShinobiData data) {
-        if (!data.identity().isCanon()) {
+        if (!data.identity().isCanon() || !data.identity().isPure()) { // a mixed blood keeps its picked perks (Bloodlines)
             return false;
         }
         Clan clan = clanOf(player, data).filter(c -> !c.perks().equals(data.identity().perks())

@@ -80,6 +80,15 @@ public final class CommandGuide {
                 .add("drills", "/noirm drills", "/noirm drills", false)
                 .add("nature_train", "/noirm nature train <nature> <0-100>", "/noirm nature train wind 90", true)
                 .add("nature_hidden", "/noirm nature hidden <nature>", "/noirm nature hidden earth", true);
+        section("bloodline")
+                .add("show", "/noirm bloodline", "/noirm bloodline", false)
+                .add("second", "/noirm bloodline second <clan>", "/noirm bloodline second hozuki", true)
+                .add("teach", "/noirm bloodline teach <clan>", "/noirm bloodline teach nara", true)
+                .add("pure", "/noirm bloodline pure", "/noirm bloodline pure", true)
+                .add("awaken", "/noirm bloodline awaken", "/noirm bloodline awaken", true)
+                .add("release", "/noirm bloodline release [nature]", "/noirm bloodline release lava", true)
+                .add("chakra", "/noirm bloodline chakra", "/noirm bloodline chakra", true)
+                .add("roll", "/noirm bloodline roll", "/noirm bloodline roll", true);
         section("trait")
                 .add("list", "/noirm trait list", "/noirm trait list", false)
                 .add("list_all", "/noirm trait list all", "/noirm trait list all", false)

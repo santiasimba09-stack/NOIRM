@@ -31,7 +31,7 @@ make their perks noticeable." Personal talents (part 3) are in `TRAITS.md`._
 The perk names, what each means and where it's used are listed in `traits/Perk.java`; the numbers
 live in the JSON. "+35%" perks add to 100% (several sources are added, not multiplied).
 
-## Clan revision (v0.35.2): power types, homes, houses, relations
+## Clan revision (v0.36.1): power types, homes, houses, relations
 
 From the owner's research book ([`clans/clans_research.md`](clans/clans_research.md)); wave brief and the per-clan
 table: [`WAVE_CLAN_REVISION.md`](WAVE_CLAN_REVISION.md). 33 canon clans now.
@@ -40,7 +40,7 @@ table: [`WAVE_CLAN_REVISION.md`](WAVE_CLAN_REVISION.md). 33 canon clans now.
 
 | Field | Values | Meaning |
 |---|---|---|
-| `power_type` | `bloodline`, `hiden`, `partnership`, `family` | Where the power comes from (book §57). **bloodline** (kekkei genkai, inborn: Uchiha, Hyūga, Senju, Uzumaki, Kaguya, Yuki, Chinoike, Iburi, Jūgo's kin, Kurama); **hiden** (secret arts taught in the clan: Nara, Yamanaka, Akimichi, Hōzuki, Fūma, Tsuchigumo, Kedōin, Izuno); **partnership** (a bond with animals the clan raises: Aburame, Inuzuka, Kamizuru); **family** (a famous name with no clan-wide inborn power: Hatake, Sarutobi, Shimura, Hoshigaki, Kazekage household, Yotsuki, Might, Kurogane, Funato, Wasabi, Wagarashi, Hagoromo). Default `bloodline` (generated clans). **The Bloodlines wave reads it:** bloodline traits are inherited, hiden arts are taught by a parent's clan. |
+| `power_type` | `bloodline`, `hiden`, `partnership`, `family` | Where the power comes from (book §57). **bloodline** (kekkei genkai, inborn: Uchiha, Hyūga, Senju, Uzumaki, Hōzuki, Kaguya, Yuki, Chinoike, Iburi, Jūgo's kin, Kurama); **hiden** (secret arts taught in the clan: Nara, Yamanaka, Akimichi, Fūma, Tsuchigumo, Kedōin, Izuno); **partnership** (a bond with animals the clan raises: Aburame, Inuzuka, Kamizuru); **family** (a famous name with no clan-wide inborn power: Hatake, Sarutobi, Shimura, Hoshigaki, Kazekage household, Yotsuki, Might, Kurogane, Funato, Wasabi, Wagarashi, Hagoromo). Default `bloodline` (generated clans). **The Bloodlines wave reads it:** bloodline traits are inherited, hiden arts are taught by a parent's clan. |
 | `home` | `leaf`, `mist`, `stone`, `sand`, `cloud`, `tea`, `rice`, `iron`, `uzushio`, `wandering`, `unknown` | Home village or land. Not read by world gen yet. |
 | `source` | `manga`, `databook`, `anime`, `boruto_anime`, `novel`, `unresolved` | The canon layer (book §76–81). Anime and novel clans say so in their in-game text too. |
 | `inheritance` | `either` (default), `maternal` | Which parent passes the bloodline (Yuki: the mother's line). For the Bloodlines wave. |
@@ -91,6 +91,19 @@ One file (not a folder), loaded by `clan/ClanRelations`, `/reload` applies it:
 - `partnership`: each **other** clan of the list standing on your side (same crew) within `range` adds `partner_damage`
   to the damage you deal and takes `partner_guard` off the damage you take. Ino–Shika–Chō.
 - `note`: the canon behind it, docs only. API: `ClanRelations.between(a, b)`, `damageBonus(a, b)`, `formation(entity)`.
+
+### Power types and relations in Bloodlines (v0.36.1)
+
+- **bloodline**: per-perk genetics as Bloodlines built it. **hiden**: a hiden *second* clan's perks and clan jutsu
+  aren't born (the dominant clan's are, taught at home); `Bloodlines.teachHiden(player, clanId)` (Part B's parents and
+  origins; cheat `/noirm bloodline teach <clan>`) grants its clan jutsu. **partnership**: the bond perks (`hound`,
+  `colony`) always come with the blood. **family**: as the second clan, only reputation perks (`crew_respect`,
+  `resolve`: `Bloodlines.REPUTATION`) and its name.
+- **Rare pairs:** every `rivals` and `grudge` relation is one (kept `rare_keep`, default 0.05; Senju–Uchiha 0.04);
+  `bloodlines/rules.json` `rare_pairs` keeps only the extra powerful pairs (Uchiha+Hyūga, Uzumaki+Senju, Uchiha+Uzumaki).
+- **Specials** may name a `relation` kind instead of `clans`: `ino_shika_cho` is the `partnership`'s (any two of the
+  three), `blood_of_the_first` also matches `kin`.
+- **Formation:** either blood counts (`ClanRelations.bloodsOf`): a half-Akimichi stands in the Ino–Shika–Chō.
 
 Shared names prove nothing (book §108): the human Kaguya aren't the Ōtsutsuki's kin, the Hagoromo clan isn't the
 Sage's, the Tea Wasabi aren't Wasabi Izuno's family, and only the Rice Paddies Fūma are in the game.
@@ -447,3 +460,42 @@ Geniuses (jutsu power +15%, mastery +20%, max health −4).
   NPC share: `Perks.NPC_COMBAT_SHARE` (0.5). The Uzumaki's Flying Raijin gift: constants in `traits/ClanHiraishin`.
 - Compare clans: `python3 tools/balance/simulate.py --clans` (and `--clan <id>` for one clan's full timeline).
 - NPC looks: `tools/skingen/gen_parts.py` (`CLANS`), then `python3 tools/skingen/gen_parts.py --looks-only`.
+
+## Bloodlines: one or two clans (v0.36.0, docs/WAVE_UNIQUE.md Part A)
+- **Rolls:** 30 % of characters are **pure** (one clan, every perk and trait at full strength); the rest have a
+  father's and a mother's clan. One is **dominant**: its kekkei genkai, awakening path, fighting style, stat bonuses
+  and clan jutsu are yours from the start, and it is `clanId()` everywhere old code looks.
+- **Per-perk genetics:** each perk and trait of either clan comes from one parent at random (60 % the dominant one).
+  If that parent lacks it, so do you. Values are never above a parent's. The creator tags every perk F (father),
+  M (mother) or ✦ (a special) and lists what you didn't inherit.
+- **Dormant kekkei genkai:** the second clan's kekkei genkai sleeps with its perks (`kekkei_perks`), its combined
+  nature (Ice, Magnet) and its clan jutsu. A crisis (the near-death awakening) wakes it: 25 % plus 25 % per crisis.
+  A sleeping Sharingan wakes at stage 1 and the awakening path becomes the Sharingan's.
+- **Natures:** 1 (89 %), 2 (10 %) or 3 (1 %) elemental affinities, picked with both clans' bias (`nature_bias`);
+  the first is primary (or the clan's stronger affinity: an Uchiha's Fire is 2.0). Combined natures come from the
+  dominant clan, Yin and Yang from either. Born natures can fuse into a release in a crisis (6 % + 4 %/crisis).
+- **Rare pairs, specials, chakra colour, looks:** see `data/noirm/bloodlines/rules.json` and
+  [`clans/bloodlines.md`](clans/bloodlines.md). Everyone rolls a chakra colour (the HUD bar, every jutsu's opening
+  flash, the locked-in aura). Hair, eyes and (mixed only) skin come from either parent, sometimes a blend.
+- **NPCs** roll the same way (`SparringNinja.joinLineage`, saved as `Blood`); explicit `joinClan(clan)` (tests,
+  commands, villages) stays a single clan as its file says.
+- **Old saves** stay pure; they get a chakra colour on their next login. `/noirm bloodline second <clan>` adds a
+  second clan for testing. A born second clan is your own blood for DNA (no load, can't be implanted).
+
+### Lineage API
+For Part B (parents, the rival, clan reactions) and anything that asks "who is this, by blood?":
+```java
+Lineage l = Lineage.of(entity).orElse(Lineage.NONE); // players and NPC ninjas
+l.clans();          // ["uzumaki", "hozuki"]: dominant first, 1 or 2 ids
+l.dominant();       // its kekkei genkai works from the start (== ClanIdentity.clanId() / SparringNinja.clanId())
+l.second();         // "" when pure
+l.fatherClan(); l.motherClan();
+l.dormantKekkei();  // the second clan's kekkei genkai while asleep ("" none); awakenedKekkei() once awake
+l.special(); l.rarePair(); l.chakraColor(); l.hasBlood("hozuki");
+Lineage.of(bloodline);                               // a rolled parent or rival before they exist
+```
+Making blood: `Bloodlines.roll(server, random)` (a newcomer by the world's clan odds), `Bloodlines.child(father,
+mother, random)` (two given parent clans; pure when they match), `Bloodlines.mix(dominant, second, fatherDominant,
+random)`. Applying it: `ClanSystem.assign(player, data, dominant, blood, second)` or `ninja.joinLineage(blood)`.
+Player data: `ClanIdentity.lineage()` (the full `Bloodline`: picks with sources, natures, looks), `secondClanId()`,
+`hasBlood(id)`, `hasDormant()`, `hasKekkei(id)`. Waking: `Bloodlines.onCrisis`, `awakenDormant`, `awakenRelease`.

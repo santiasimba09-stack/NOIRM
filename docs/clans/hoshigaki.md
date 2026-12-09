@@ -49,6 +49,6 @@ can **absorb a sealing**: a Sealing Scroll used on them stores the chakra instea
 (swim at 3× speed, bite drains 20 chakra), and every enemy drowns slowly unless they can breathe water.
 Cost: all chakra, the living sword sleeps for an in-game day.
 
-## Clan revision (v0.35.2)
+## Clan revision (v0.36.1)
 
 **A notable family** (Kisame, Shizuma; no shown institution, book §38). The tailed-beast pool is gone: `chakra_pool 1.0`, `melee_damage 0.1`, `xp_reserves 0.2`, `chakra_beacon 0.2`, `crew_respect −0.15`, the **Mountain** style, the **shark cloak** heirloom, weight 6.

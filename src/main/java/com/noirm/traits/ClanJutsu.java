@@ -49,7 +49,9 @@ public final class ClanJutsu {
                     || allowedFor(d.identity().clanId(), id) || com.noirm.dna.Genome.allowsJutsu(d, id)).orElse(false);
         }
         if (caster instanceof SparringNinja ninja) {
-            return allowedFor(ninja.clanId(), id);
+            return allowedFor(ninja.clanId(), id) || !ninja.secondClanId().isEmpty()
+                    && ClanData.canon(ninja.secondClanId()).map(c -> c.kekkeiGenkai().isEmpty()).orElse(false)
+                    && allowedFor(ninja.secondClanId(), id); // a second clan's techniques (not a sleeping kekkei genkai's)
         }
         return true;
     }
