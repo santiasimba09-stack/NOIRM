@@ -290,6 +290,10 @@ public final class Orochimaru {
             }
         }
         Hideouts.ambience(player);
+        if (player.tickCount % 200 == 0) {
+            leafWatch(player, com.noirm.world.village.VillageAtmosphere.paletteAt(player.serverLevel(), player)
+                    == com.noirm.world.village.VillagePalette.LEAF.ordinal());
+        }
         murmur(player, rec);
     }
 

@@ -134,6 +134,13 @@ public final class Shop {
             }
         }
         rows.add(new Row(new ItemStack(Items.EMERALD), 20, true, PlayerRank.ACADEMY));
+        // Orochimaru's pupils pay more in Leaf villages (and Cold Skin a little more anywhere): docs/WAVE_OROCHIMARU.md
+        boolean leaf = player instanceof net.minecraft.server.level.ServerPlayer sp
+                && com.noirm.world.village.VillageAtmosphere.paletteAt(sp.serverLevel(), sp) == com.noirm.world.village.VillagePalette.LEAF.ordinal();
+        float factor = com.noirm.orochimaru.Orochimaru.priceFactor(player, leaf);
+        if (factor != 1f) {
+            rows.replaceAll(r -> r.sell() ? r : new Row(r.stack(), Math.max(1, Math.round(r.price() * factor)), false, r.need()));
+        }
         boolean loot = merchant.shop() == VillageMerchant.SHOP_WEAPONS || merchant.shop() == VillageMerchant.SHOP_GENERAL;
         if (loot) {
             rows.add(new Row(new ItemStack(Items.DIAMOND), 80, true, PlayerRank.ACADEMY));

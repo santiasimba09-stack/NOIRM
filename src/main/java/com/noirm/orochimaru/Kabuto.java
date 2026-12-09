@@ -9,6 +9,7 @@ import com.noirm.player.ShinobiData;
 import com.noirm.registry.NoirmEntities;
 import com.noirm.training.TrainingSystem;
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -167,6 +168,10 @@ public final class Kabuto {
         final java.util.UUID id = kabuto.getUUID();
         ShinobiCapability.get(player).ifPresent(d -> d.crew().add(id));
         rec.setFlag(CellStudies.KABUTO_ALLY, 1);
+        BlockPos lab = Hideouts.labAt(player.serverLevel(), kabuto.blockPosition());
+        if (lab != null) {
+            Hideouts.Registry.of(player.serverLevel()).setKabutoGone(lab);
+        }
         say(player, "joined");
         player.level().playSound(null, player.blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.6f, 0.8f);
         Orochimaru.dirty(player);

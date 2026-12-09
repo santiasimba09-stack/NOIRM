@@ -108,6 +108,7 @@ public final class MasterBoss {
     public static void endBoss(MasterNinja master, String messageKey) {
         Player player = master.modePlayer();
         com.noirm.jiraiya.JiraiyaBoss.end(master); // his toad goes home
+        com.noirm.orochimaru.OrochimaruBoss.end(master); // the White Snake and his dead go
         master.setMode(MasterNinja.Mode.CALM, null, 0L);
         master.setTarget(null);
         ResourceLocation id = master.masterId();
@@ -177,6 +178,10 @@ public final class MasterBoss {
         if (master.mode() == MasterNinja.Mode.AID) {
             Player pupil = master.modePlayer();
             return attacker == null || pupil == null || attacker != pupil && !BellTest.teammate(pupil, attacker);
+        }
+        if (master.mode() == MasterNinja.Mode.BOSS && com.noirm.orochimaru.Orochimaru.is(master)
+                && !com.noirm.orochimaru.OrochimaruBoss.hurt(master, source, amount)) {
+            return false; // shed skin, the true form, his concession
         }
         MasterDefinition def = master.definition();
         if (attacker instanceof Player && Apprentices.isCanon(def) && master.level() instanceof ServerLevel level) {
