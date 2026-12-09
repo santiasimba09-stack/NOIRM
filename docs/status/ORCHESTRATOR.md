@@ -50,7 +50,9 @@ Session ids don't need tracking: start new ones from the `orchestrate` skill's t
 | Clan revision from the owner's clan book | 0.36.1 (was 0.35.2) | 49 | merged (#28) |
 | Unique A: Bloodlines (two clans, chakra identity) | 0.36.0 | 49 | merged (#29; #27 closed) |
 | Unique B: Living world (world roll, origins, rival, Seven Swordsmen, event popups) | 0.37.0 | 50 | merged (#30); v0.18 jar delivered |
-| next | 0.38.0 | 51 | unreserved (Tsunade, then motivation) |
+| Genetics research R1 (Boruto science) | — | — | running, session_01KETs217eMZ6RsDBtnwqmVe, docs only (`WAVE_GENETICS.md`) |
+| Genetics research R2 (Naruto bodies) | — | — | running, session_01KETs21eiPGzF95ACZET9kJ, docs only |
+| next | 0.38.0 | 51 | unreserved (genetics build waves after the owner's answers; then Tsunade, motivation) |
 Rule: waves never pick their own; take the next free pair here, then confirm with
 `python3 tools/dev/protocol.py check origin/main`.
 
