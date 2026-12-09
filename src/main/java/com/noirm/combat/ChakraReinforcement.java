@@ -245,7 +245,7 @@ public final class ChakraReinforcement {
     }
 
     /** Spends {@code cost} chakra if there is enough (creative players and other mobs: free if they have stats). */
-    private static boolean pay(LivingEntity entity, float cost) {
+    public static boolean pay(LivingEntity entity, float cost) {
         if (entity instanceof Player player) {
             if (player.getAbilities().instabuild) {
                 return true;

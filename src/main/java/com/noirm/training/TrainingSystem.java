@@ -230,6 +230,7 @@ public final class TrainingSystem {
      * are drills.
      */
     public static void onDamageTaken(Player player, net.minecraft.world.damagesource.DamageSource source, float amount) {
+        amount = trainableDamage(player, amount);
         if (player.level().isClientSide() || amount <= 0 || player.getAbilities().invulnerable) {
             return;
         }
@@ -240,6 +241,18 @@ public final class TrainingSystem {
         if (attacker != null && attacker != player) {
             Supplementary.onExchange(player, attacker);
         }
+    }
+
+    /**
+     * How much of a hit of {@code amount} may teach anything (v0.35.1): nothing while downed (the
+     * finishing blow is not a lesson), nothing if it's NaN or infinite, and never more than the
+     * health it could actually take (at most a full health bar).
+     */
+    public static float trainableDamage(Player player, float amount) {
+        if (!Float.isFinite(amount) || amount <= 0f || com.noirm.downed.Downed.isDowned(player)) {
+            return 0f;
+        }
+        return Math.min(amount, Math.min(Math.max(0f, player.getHealth()), player.getMaxHealth()));
     }
 
     /**
@@ -345,8 +358,8 @@ public final class TrainingSystem {
         float xp = baseXp * com.noirm.config.NoirmConfig.f(com.noirm.config.NoirmConfig.TRAINING_SPEED) // config: progression.trainingSpeed
                 * com.noirm.pills.PillEffects.trainingXpMultiplier(player) // a training meal (foods)
                 * WeightedTraining.xpMultiplier(player, stat); // training weights
-        if (xp <= 0f) {
-            return;
+        if (!(xp > 0f) || !Float.isFinite(xp)) {
+            return; // nothing, NaN or infinite (v0.35.1: never let one absurd hit max a stat)
         }
         CloneTraining.onOwnerXp(player, stat, baseXp); // idle shadow clones train alongside you
         ShinobiCapability.get(player).ifPresent(data -> {

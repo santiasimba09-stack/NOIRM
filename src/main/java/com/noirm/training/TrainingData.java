@@ -59,7 +59,7 @@ public final class TrainingData {
     }
 
     public void setXp(TrainingSystem.Stat stat, float value) {
-        xp.put(stat, Math.max(0f, value));
+        xp.put(stat, sane(value));
     }
 
     public float xp(Supplementary.Stat stat) {
@@ -68,10 +68,15 @@ public final class TrainingData {
 
     public void setXp(Supplementary.Stat stat, float value) {
         if (stat == Supplementary.Stat.CONTROL) {
-            controlXp = Math.max(0f, value);
+            controlXp = sane(value);
         } else {
-            willpowerXp = Math.max(0f, value);
+            willpowerXp = sane(value);
         }
+    }
+
+    /** XP is never negative, NaN or infinite (v0.35.1: a downed execution once stored Infinity here). */
+    private static float sane(float value) {
+        return Float.isFinite(value) ? Math.max(0f, value) : 0f;
     }
 
     public void addPressureSpent(float amount) {
@@ -146,8 +151,8 @@ public final class TrainingData {
             setXp(stat, tag.getFloat(stat.key() + "Xp"));
         }
         appliedChakraBonus = tag.getFloat("AppliedChakraBonus");
-        controlXp = Math.max(0f, tag.getFloat("ControlXp"));
-        willpowerXp = Math.max(0f, tag.getFloat("WillpowerXp"));
+        controlXp = sane(tag.getFloat("ControlXp"));
+        willpowerXp = sane(tag.getFloat("WillpowerXp"));
         cloneFatigue = Math.max(0f, tag.getFloat("CloneFatigue"));
         sprintTicks = 0;
         pressureSpent = 0f;
