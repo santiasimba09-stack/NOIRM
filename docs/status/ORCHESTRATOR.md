@@ -49,7 +49,7 @@ Session ids don't need tracking: start new ones from the `orchestrate` skill's t
 | Fixes (downed stat spike, Hōzuki water meter) | 0.35.1 | 48 | merged (#26) |
 | Clan revision from the owner's clan book | 0.36.1 (was 0.35.2) | 49 | merged (#28) |
 | Unique A: Bloodlines (two clans, chakra identity) | 0.36.0 | 49 | merged (#29; #27 closed) |
-| Unique B: Living world (world roll, origins, rival, Seven Swordsmen, event popups) | 0.37.0 | 50 | running; merge after A; one jar v0.18 |
+| Unique B: Living world (world roll, origins, rival, Seven Swordsmen, event popups) | 0.37.0 | 50 | merged (#30); v0.18 jar delivered |
 | next | 0.38.0 | 51 | unreserved (Tsunade, then motivation) |
 Rule: waves never pick their own; take the next free pair here, then confirm with
 `python3 tools/dev/protocol.py check origin/main`.
