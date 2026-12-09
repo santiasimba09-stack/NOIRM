@@ -215,6 +215,9 @@ public final class Orochimaru {
             return false;
         }
         ApprenticeRecord rec = Apprentices.record(data, ID);
+        if (option.startsWith("kabuto_")) {
+            return Kabuto.choose(sp, rec, option);
+        }
         if (DarkBargain.choose(sp, data, rec, option)) {
             return true;
         }
@@ -279,6 +282,9 @@ public final class Orochimaru {
         if (rec != null) {
             CurseMark.tick(player, data, rec);
             CellStudies.tick(player, rec);
+            if (player.tickCount % 100 == 0) {
+                EdoTensei.applyCost(player, rec);
+            }
             if (player.tickCount % 200 == 0) {
                 boredom(player, data, rec);
             }

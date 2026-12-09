@@ -45,6 +45,11 @@ public final class NoirmStructures {
 
     public static final RegistryObject<StructurePieceType> SANCTUARY_PIECE = PIECES.register("sage_sanctuary_piece",
             () -> (StructurePieceType.ContextlessType) com.noirm.world.sanctuary.SanctuaryPiece::new);
+    /** Orochimaru's hidden labs (wave "Orochimaru", {@code orochimaru.Hideouts}). */
+    public static final RegistryObject<StructureType<com.noirm.orochimaru.HideoutStructure>> SNAKE_HIDEOUT = TYPES.register("snake_hideout",
+            () -> () -> com.noirm.orochimaru.HideoutStructure.CODEC);
+    public static final RegistryObject<StructurePieceType> HIDEOUT_PIECE = PIECES.register("snake_hideout_piece",
+            () -> (StructurePieceType.ContextlessType) com.noirm.orochimaru.HideoutPiece::new);
 
     private NoirmStructures() {}
 

@@ -114,6 +114,7 @@ public final class Genome {
             chance *= NoirmConfig.f(NoirmConfig.DNA_HELPER_FACTOR);
         }
         chance *= ctx.minigame();
+        chance *= com.noirm.orochimaru.CellStudies.implantFactor(data); // his procedure, Kabuto in your crew (docs/WAVE_OROCHIMARU.md)
         return Mth.clamp(chance, MIN_CHANCE, MAX_CHANCE);
     }
 
@@ -212,6 +213,7 @@ public final class Genome {
             return Result.SPOILED;
         }
         float chance = rejectionChance(data, clan, purity, ctx);
+        com.noirm.orochimaru.CellStudies.procedureUsed(data); // his procedure covers one implant
         long now = player.level().getGameTime();
         if (random.nextFloat() < chance) {
             reject(player, data, NoirmConfig.DNA_REJECTION_DAYS.get(), true);
