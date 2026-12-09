@@ -1,40 +1,59 @@
 # Orchestrator handoff
 
-_Filled in by the orchestrator on 2026-12-03 after the v0.11 round. Originally a template filled from `docs/STATUS.md` and the `WAVE_*.md` briefs on 2026-12-03. **The orchestrator must correct it**
+_Last brought up to date 2026-12-09 (genetics research done, questions page out). First filled in 2026-12-03 after the v0.11 round. Originally a template filled from `docs/STATUS.md` and the `WAVE_*.md` briefs on 2026-12-03. **The orchestrator must correct it**
 (this was written without seeing the live sessions or the PR list). Update it after every start, merge and delivery
 (skill `orchestrate`). A fresh orchestrator reads this first, then `STATUS.md`, then the progress map's `questions`
 and `notes`._
 
 ## Open PRs
-None. Everything through v0.11 and the process fixes is merged on main (PRs #1–#17). Releases v0.20.0–v0.29.0 are on
-GitHub (the release workflow publishes on each `mod_version` change on main).
+- #31 and #32, the genetics research PRs (docs only), are landed through the orchestrator branch's PR. GitHub marks
+  them merged when that PR merges.
+- Everything else through v0.18 (0.37.0) is merged.
 
 ## Running sessions
-None. The last ones (worldgen-1, masters-1, combat-evasion, process-fixes) all finished and reported.
-Session ids don't need tracking: start new ones from the `orchestrate` skill's template.
+None. The genetics research sessions R1 and R2 finished and were told to stand down.
 
 ## Waiting on the owner (playtests and questions)
-- **Playtest:** v0.7 (hunts and wars), v0.8 (crawl and carry), v0.9 (evasions, struggles, tells, pattern memory),
-  v0.10 (Kakashi), v0.11 (the NOIRM world), plus the giant Shukaku and the Hyūga wave.
-- **Questions for WG-2** (also on the progress map):
-  - Is ~4,000 blocks per land right? Are ~150 outposts per land too many?
-  - Water lands: keep the long sea bridges, or use boats or sand bars?
-  - Should the toads get a model before masters part 2?
-  - Forest of Death and training grounds: next to Leaf villages only, or near every hidden village?
-  - Uzushio: one per Water land, or rarer?
-  - Ryūchi and Shikkotsu: as rare as Myōboku?
-  - Tanzaku-style towns: one per land, or only in neutral lands?
-- **Decisions asked 2026-12-03:**
-  - rotate to a fresh orchestrator (this document is the handoff);
-  - a flaky-test hunt session.
+- **The genetics questions page:** https://claude.ai/artifact/8wHVCpaZwV1jQZfQbkXDs6
+  - 24 ideas and 157 questions, plus a "Build it?" pick per idea.
+  - The answers are in the page's database: `ArtifactData` `list` on `answers` and `ideas`, `get` on
+    `general/note`.
+  - Wait for the owner to say they're done, then plan the genetics build waves from the answers (`WAVE_GENETICS.md`
+    Phase 2 and 3).
+- **Unanswered v0.18 questions** (asked in chat 2026-12-09):
+  1. Is 30% pure right?
+  2. Should perks lean 60/40 or 50/50?
+  3. Is the dormant kekkei genkai's 25% + 25% per crisis right?
+  4. Hōzuki hydrification: bloodline or taught art?
+  5. Are the famous families too light?
+  6. Akimichi pill costs?
+  7. Is the rival pace too pushy?
+  8. Should "last of your clan" get a quest line?
+  9. Are 0–2 chronicle events a day too many?
+
+  Also unanswered: Orochimaru (takeover odds, the Edo Tensei health cost, how the marks and snakes look) and
+  Jiraiya (does he stay away until Pain, the chief toad's pipe and blade, bond pace).
+- **Playtests:** the jars v0.16 (DNA + Jiraiya), v0.17 (Orochimaru) and v0.18 (two clans, the clan revision, the
+  living world). The body-water HUD bar has not been seen in a real client yet.
+- **Older WG-2 questions** are on the progress map.
 
 ## Queued waves
-0. Order (owner 2026-12-03): feel fixes (with the biome pass in parallel) → the Sannin (`WAVE_MASTERS.md`, last section) → motivation (`WAVE_MOTIVATION.md`). WG-2 places come with the Sannin (Tanzaku, labs, Ryūchi, Shikkotsu).
-1. WG-2: Forest of Death, Uzushio, Ryūchi, Shikkotsu, Tanzaku, ruins (`WAVE_WORLDGEN.md`).
-2. Masters part 2: Jiraiya and Tsunade plus a basic summon system (`WAVE_MASTERS.md`).
-3. The other tailed beasts, built like Shukaku (Matatabi, Kurama…) once the owner likes Shukaku.
-4. Owner's queued requests (`WAVE_NEXT.md`); on hold: Aburame v0.3.1, complex clan work, solid-jutsu wave.
-5. Suggested, not started: a flaky-test hunt (skill `fix-flaky-test`), splitting the creature skills into core + advanced.
+1. Genetics build waves, from the owner's answers. Split them by theme, for example:
+   - bodies: Kawaki's body, prosthetics, Level 2, the Kabuto path;
+   - labs: Amado, the clones, the organ bank, the Mitsuki vat;
+   - god-tier: Kāma, Jōgan, chakra fruit, God Trees, Shinjutsu;
+   - Akatsuki and Sound bodies.
+2. Tsunade: gambling towns, cheating at dice, a random bad omen, no permanent cost.
+3. Motivation (`WAVE_MOTIVATION.md`): goal tracker, level-ups, unlock trees, genin team, training goals.
+4. Follow-ups from v0.18:
+   - use the clan `home` field in the living world;
+   - a news-history screen;
+   - relic names for generated clans;
+   - both clans' wearables in the creator.
+5. WG-2 places (`WAVE_WORLDGEN.md`), the other tailed beasts (built like Shukaku), and a flaky-test hunt
+   (`aburameNinjasWearCoats`, `ninjaLandsAndStandsOnWater`, `dodgeIntoCounterLandsBehind`; skill
+   `fix-flaky-test`).
+6. On hold by the owner: Pain and the Rinnegan, and reincarnation (Asura/Indra).
 
 ## Reserved numbers
 | Wave | mod_version | PROTOCOL_VERSION | Status |
@@ -47,10 +66,12 @@ Session ids don't need tracking: start new ones from the `orchestrate` skill's t
 | Clan DNA + Hashirama cells (`WAVE_DNA.md`) | 0.33.0 | 46 | merged (#24) |
 | Orochimaru | 0.35.0 | 47 (no packets) | merged (#25); jar delivered |
 | Fixes (downed stat spike, Hōzuki water meter) | 0.35.1 | 48 | merged (#26) |
-| Clan revision from the owner's clan book | 0.36.1 (was 0.35.2) | 49 | running; merges after Bloodlines |
-| Unique A: Bloodlines (two clans, chakra identity) | 0.36.0 | 49 | merging via #29 (PR #27 resolved onto main) |
-| Unique B: Living world (world roll, origins, rival, Seven Swordsmen, event popups) | 0.37.0 | 50 | running; merge after A; one jar v0.18 |
-| next | 0.38.0 | 51 | unreserved (Tsunade, then motivation) |
+| Clan revision from the owner's clan book | 0.36.1 (was 0.35.2) | 49 | merged (#28) |
+| Unique A: Bloodlines (two clans, chakra identity) | 0.36.0 | 49 | merged (#29; #27 closed) |
+| Unique B: Living world (world roll, origins, rival, Seven Swordsmen, event popups) | 0.37.0 | 50 | merged (#30); v0.18 jar delivered |
+| Genetics research R1 (Boruto science) | — | — | done (#31, docs only, landed via the orchestrator branch) |
+| Genetics research R2 (Naruto bodies) | — | — | done (#32, docs only, landed via the orchestrator branch); the owner answers 157 questions on https://claude.ai/artifact/8wHVCpaZwV1jQZfQbkXDs6 (how to read them: `WAVE_GENETICS.md` Phase 2) |
+| next | 0.38.0 | 51 | unreserved (genetics build waves after the owner's answers; then Tsunade, motivation) |
 Rule: waves never pick their own; take the next free pair here, then confirm with
 `python3 tools/dev/protocol.py check origin/main`.
 

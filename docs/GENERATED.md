@@ -61,6 +61,7 @@ Paths are under `src/main/resources/` unless they start with `docs/`.
 | `assets/noirm/sounds/`, `sounds.json` | `tools/soundgen/gen_sounds.py` (`recipes.py`, `dsp.py`) | Rerun. |
 | `docs/COMMANDS.md` | `tools/docs/gen_commands.py` | Rerun after any command change (skill `add-command`). |
 | `docs/CODEMAP.md` | `python3 tools/dev/codemap.py` | Rerun. |
+| `docs/research/genetics/questions/ideas.json` (the owner's genetics questions page) | `docs/research/genetics/questions/build.py` (reads `docs/research/genetics/suggestions_*.json`, plus its own curation table) | Rerun, then republish `questions/index.html` to its artifact (URL in `docs/WAVE_GENETICS.md`) with `ideas.json` as a file. Answers live in the artifact's database, not in the repo. |
 
 ## Not generated (edit by hand, with the tool)
 - The three lang files in general: add keys with `python3 tools/dev/lang.py add` (the generators above only own their keys).
