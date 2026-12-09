@@ -1,0 +1,95 @@
+# Wave: unique worlds, unique runs (owner's brief, 2026-12-09)
+
+**The owner's words:** "I want each new world to feel more unique, each run and player to feel much more active and
+unique… for example having 2 principal clans, you can be half Uzumaki half Hōzuki, and combine traits."
+
+**How to deliver:** one jar, **v0.18**, containing the 0.35.1 fixes plus this wave. The owner will test this wave on its
+own before Tsunade and the motivation wave.
+
+The wave is split into two sessions:
+- **Part A, Bloodlines:** 0.36.0, protocol 49.
+- **Part B, Living world:** 0.37.0, protocol 50.
+
+Part A lands first. Part B merges main after A and adapts.
+
+## Part A: Bloodlines (two clans, chakra identity)
+1. **One or two clans.**
+   - Most characters roll **two clans** (a father's and a mother's). A roll can still give a **pure single clan**.
+     - Pure single-clan characters get that clan at full strength.
+     - Mixed characters inherit **perk by perk**.
+   - Rolls and rerolls work as in the creator today. The creator shows both clans and which parent each perk came from.
+2. **Perks are rolled per perk** (real genetics). Each of the two clans' perks and drawbacks is inherited from one
+   parent at random. Every mixed character is different, even with the same pair. Keep the existing perk caps and
+   balance rules.
+3. **Kekkei genkai:**
+   - The dominant clan's kekkei genkai is usable from the start.
+   - The other clan's is **dormant** and can **awaken later** through a trial or a big moment, using the existing
+     awakening system (`clan/AwakeningPath`).
+4. **Rare pairs:** rival or very powerful pairs (Senju + Uchiha, Uchiha + Hyūga, Uzumaki + Senju…) are **possible but
+   very rare**, and have story consequences: both clans distrust you, and hunters notice.
+5. **Half-blood specials:** a handful of **canon-linked pairs** get a named special nobody else has. Research canon
+   ties first. Examples:
+   - Senju + Uzumaki: "Blood of the First", longevity and healing;
+   - Hōzuki + Uzumaki: water plus sealing;
+   - Uchiha + Senju: rare, and never Asura or Indra (that stays reincarnation-only, in a later wave).
+6. **NPCs follow the same rules:** NPC ninjas roll one or two clans like the player.
+7. **Mixed looks:** hair, eyes and skin are rolled from both parents, sometimes as a blend. Clan clothing comes from
+   either clan.
+8. **Chakra identity:**
+   - Each character rolls a **unique chakra colour** that tints their aura and jutsu effects.
+   - **Nature affinities are biased by clan.** An Uchiha very likely gets Fire; Hōzuki get Water.
+   - About 10% of characters roll **two affinities** and about 1% roll three.
+9. **Two-nature kekkei genkai, rare awakening** (canon: Mei Terumī). A character with both natures can, through a hard
+   trial or a crisis, awaken the combined release: Lava, Boil, Storm, Ice, Magnet, Dust… It is very rare and earned.
+   Build it on the existing nature-fusion code (`ally/CrewFusion`, `nature/`).
+10. **Old saves:** existing characters stay pure single-clan. Add a cheat command to give a second clan for testing.
+11. **DNA:** implants still work. A born second clan is not an implant and doesn't add genetic load.
+
+## Part B: Living world (world roll, origins, rival, events)
+1. **The world roll: a canon base with shuffled details.** Villages and the great clans stay canon. Each world rolls:
+   - **The clan power map:** some clans dominant, some scattered, some nearly extinct. If *your* clan is nearly
+     extinct, you get story and bonuses: people react, hunters want your blood, and clan relics and scrolls are hidden
+     in ruins for you.
+   - **Random legends:** generated famous ninjas with a bounty book.
+   - **The canon Seven Swordsmen of the Mist** (Zabuza, Kisame, Mangetsu, Kushimaru, Jinpachi, Jinin, Ameyuri, Fuguki…
+     use the canon roster for the generation the world rolls) as **named bosses carrying their blades**. Beat one to
+     take their blade. Each blade has its own power: Samehada eats chakra, Kiba carries lightning, the Executioner's
+     Blade regenerates from blood…
+   - **Shuffled masters and tailed beasts:** masters, beasts and jinchūriki start in different places and states.
+   - **A "Bloodline Purge" era**, rolled in some worlds (canon: the Bloody Mist). A village hunts kekkei genkai users:
+     more hunters if you have one, hidden refugees to rescue, and a way to end the purge.
+2. **Origin stories**, rolled in the creator and rerollable. Each changes where you start, your gear, your first quest
+   and who trusts you:
+   - clan heir;
+   - orphan;
+   - war refugee;
+   - merchant's kid;
+   - Root recruit;
+   - missing-nin's child;
+   - hermit or temple child.
+3. **Parents depend on your origin.**
+   - Heir: both alive, living NPCs who teach clan basics.
+   - Orphan: both dead; they leave a letter and an heirloom.
+   - Refugee: lost; you can find them.
+   - Missing-nin's child: one parent is a wanted rogue.
+   - Living parents can be hurt or killed in world events.
+4. **A personal rival, generated each run:** your age, with their own clan mix, on the opposite path. The rival
+   **grows with the world**: if you play a lot you stay ahead, and if not they catch up. They can beat you to a master,
+   an item or your clan's relic. They show up to fight, challenge or steal your target.
+5. **World news and events with a big popup in 3 tiers:**
+   - **Local** (a village raided nearby): a small banner.
+   - **Regional** (a beast sighted, a clan feud): a bigger ink-scroll popup with a sound.
+   - **World** (a Great War, a beast rampage, a Kage dies): a full-screen brush-stroke title with a drum hit.
+
+   Events happen without you, and reuse the existing world events, wars and hunts.
+
+## Left out for now (owner)
+- the signature jutsu forge;
+- the hardcore heir or legacy mode;
+- clan compounds and clan rank (later);
+- training goals (they go into the motivation wave);
+- mission boards and rival "encounter spam" beyond the rival above;
+- reincarnation (Asura and Indra, with the Rinnegan and Pain later).
+
+## Hōzuki (in the 0.35.1 fixes)
+Hydrification works anywhere, with a **body-water meter**: drink, swim or stand in rain to refill.
