@@ -164,7 +164,8 @@ public final class CreatorPackets {
      * Server → the player: the creation screen's state. Mode NONE closes the screen. {@code rolls}
      * holds every roll seen (genetics modes) or the current clan (appearance mode).
      */
-    public record State(int mode, boolean held, int rerollsLeft, int chosen, List<RollView> rolls, PlayerLook look, int talentRerollsLeft) {
+    public record State(int mode, boolean held, int rerollsLeft, int chosen, List<RollView> rolls, PlayerLook look, int talentRerollsLeft,
+                        String origin, int originRerollsLeft) {
         public static State of(ServerPlayer player, ShinobiData data) {
             CreatorData creator = data.creator();
             List<RollView> rolls = new ArrayList<>();
@@ -180,7 +181,7 @@ public final class CreatorPackets {
             }
             PlayerLook look = creator.hasLook() ? creator.look() : PlayerLook.random(player.getRandom());
             return new State(creator.mode().ordinal(), creator.held(), creator.rerollsLeft(), creator.chosen(), rolls, look,
-                    creator.talentRerollsLeft());
+                    creator.talentRerollsLeft(), creator.origin(), creator.originRerollsLeft()); // origin: docs/WAVE_UNIQUE.md
         }
 
         public CreatorData.Mode modeEnum() {
@@ -196,6 +197,8 @@ public final class CreatorPackets {
             rolls.forEach(r -> r.encode(buf));
             look.encode(buf);
             buf.writeByte(talentRerollsLeft);
+            buf.writeUtf(origin, 64);
+            buf.writeByte(originRerollsLeft);
         }
 
         static State decode(FriendlyByteBuf buf) {
@@ -209,7 +212,8 @@ public final class CreatorPackets {
                 rolls.add(RollView.decode(buf));
             }
             PlayerLook look = PlayerLook.decode(buf);
-            return new State(mode, held, left, chosen, rolls, look, buf.readByte());
+            int talentLeft = buf.readByte();
+            return new State(mode, held, left, chosen, rolls, look, talentLeft, buf.readUtf(64), buf.readByte());
         }
 
         void handle(Supplier<NetworkEvent.Context> context) {
@@ -246,7 +250,7 @@ public final class CreatorPackets {
 
     /** Client → server: a button on the creation screen. */
     public record Action(Kind kind, int arg) {
-        public enum Kind { REROLL, CHOOSE, CANCEL, TALENT_REROLL, CHOOSE_TALENTS }
+        public enum Kind { REROLL, CHOOSE, CANCEL, TALENT_REROLL, CHOOSE_TALENTS, REROLL_ORIGIN }
 
         void encode(FriendlyByteBuf buf) {
             buf.writeEnum(kind);
@@ -267,6 +271,7 @@ public final class CreatorPackets {
                         case CANCEL -> CharacterCreator.cancel(player, data);
                         case TALENT_REROLL -> CharacterCreator.rerollTalents(player, data);
                         case CHOOSE_TALENTS -> CharacterCreator.chooseTalents(player, data, arg);
+                        case REROLL_ORIGIN -> CharacterCreator.rerollOrigin(player, data);
                     }
                 });
             }

@@ -344,7 +344,8 @@ public final class TrainingSystem {
     public static void grant(Player player, Stat stat, float baseXp) {
         float xp = baseXp * com.noirm.config.NoirmConfig.f(com.noirm.config.NoirmConfig.TRAINING_SPEED) // config: progression.trainingSpeed
                 * com.noirm.pills.PillEffects.trainingXpMultiplier(player) // a training meal (foods)
-                * WeightedTraining.xpMultiplier(player, stat); // training weights
+                * WeightedTraining.xpMultiplier(player, stat) // training weights
+                * com.noirm.living.history.LastOfClan.xpMultiplier(player); // the last of a nearly extinct clan (docs/WAVE_UNIQUE.md)
         if (xp <= 0f) {
             return;
         }

@@ -53,6 +53,11 @@ public final class LivingData {
         origins = Map.copyOf(o);
     }
 
+    /** The whole tuning file (read only). */
+    public static JsonObject tuning() {
+        return tuning;
+    }
+
     public static Map<String, JsonObject> eras() {
         return eras;
     }

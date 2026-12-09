@@ -51,6 +51,9 @@ public final class CreatorData {
     private int chosen;
     private int rerollsUsed;
     private int talentRerollsUsed;
+    /** The origin rolled on the screen (docs/WAVE_UNIQUE.md, "Origins"), and how many origin rerolls were used. */
+    private String origin = "";
+    private int originRerollsUsed;
 
     /** The player's look, or null if they never made one (older characters: their own skin). */
     public PlayerLook look() {
@@ -208,6 +211,26 @@ public final class CreatorData {
         return Math.max(0, CharacterCreator.MAX_REROLLS - rerollsUsed);
     }
 
+    public String origin() {
+        return origin;
+    }
+
+    public void setOrigin(String origin) {
+        this.origin = origin == null ? "" : origin;
+    }
+
+    public int originRerollsLeft() {
+        return Math.max(0, com.noirm.living.LivingData.integer("origin.rerolls", 3) - originRerollsUsed);
+    }
+
+    void useOriginReroll() {
+        originRerollsUsed++;
+    }
+
+    void resetOriginRerolls() {
+        originRerollsUsed = 0;
+    }
+
     public CompoundTag save() {
         CompoundTag tag = new CompoundTag();
         if (look != null) {
@@ -238,6 +261,8 @@ public final class CreatorData {
         }
         tag.put("TalentSets", sets);
         tag.putInt("TalentRerollsUsed", talentRerollsUsed);
+        tag.putString("Origin", origin);
+        tag.putInt("OriginRerollsUsed", originRerollsUsed);
         return tag;
     }
 
@@ -255,6 +280,8 @@ public final class CreatorData {
         chosen = tag.getInt("Chosen");
         rerollsUsed = tag.getInt("RerollsUsed");
         talentRerollsUsed = tag.getInt("TalentRerollsUsed");
+        origin = tag.getString("Origin");
+        originRerollsUsed = tag.getInt("OriginRerollsUsed");
         // Talent sets per roll; rolls saved before talent rerolls existed start with their own set.
         talentSets.clear();
         talentChoice.clear();

@@ -69,7 +69,7 @@ public class CreatorScreen extends Screen implements NoirmStyled {
 
     private enum Tab {
         FACE("face", 1.75f), EYES("eyes", 2.3f), BODY("body", 1f), MARKS("marks", 1.25f), HAIR("hair", 1.6f),
-        GENETICS("genetics", 1f), CLAN("clan", 1f);
+        GENETICS("genetics", 1f), CLAN("clan", 1f), ORIGIN("origin", 1f);
 
         final String key;
         final float zoom;
@@ -245,7 +245,7 @@ public class CreatorScreen extends Screen implements NoirmStyled {
         drawTabs(g, mouseX, mouseY);
         int top = contentTop();
         int bottom = contentBottom();
-        boolean scrolls = tab != Tab.GENETICS && tab != Tab.CLAN;
+        boolean scrolls = tab != Tab.GENETICS && tab != Tab.CLAN && tab != Tab.ORIGIN;
         int max = Math.max(0, contentHeight - (bottom - top));
         scroll[tab.ordinal()] = Mth.clamp(scroll[tab.ordinal()], 0, max);
         int cy = top - (scrolls ? Math.round(scroll[tab.ordinal()]) : 0);
@@ -267,6 +267,10 @@ public class CreatorScreen extends Screen implements NoirmStyled {
             }
             case CLAN -> {
                 drawClan(g, cy, mouseX, mouseY);
+                yield cy;
+            }
+            case ORIGIN -> {
+                drawOrigin(g, cy, mouseX, mouseY);
                 yield cy;
             }
         };
@@ -436,7 +440,7 @@ public class CreatorScreen extends Screen implements NoirmStyled {
             case EYES -> Tone.EYE;
             case MARKS -> Tone.PAINT;
             case HAIR -> Tone.HAIR;
-            case GENETICS, CLAN -> activeTone;
+            case GENETICS, CLAN, ORIGIN -> activeTone;
         };
     }
 
@@ -1029,6 +1033,41 @@ public class CreatorScreen extends Screen implements NoirmStyled {
         return start;
     }
 
+    // ---------------------------------------------------------------- origin (docs/WAVE_UNIQUE.md)
+
+    /** The origin story rolled for a new character: its name, what it means, and a reroll button. */
+    private void drawOrigin(GuiGraphics g, int y, int mx, int my) {
+        int x = px + 11;
+        int w = pw - 22;
+        if (state.origin().isEmpty()) {
+            for (FormattedCharSequence line : font.split(Component.translatable("creator.noirm.origin.none"), w)) {
+                g.drawString(font, line, x, y, DIM, false);
+                y += 10;
+            }
+            return;
+        }
+        String id = state.origin();
+        MutableComponent name = Component.translatable("living.origin." + id).withStyle(s -> s.withBold(true));
+        g.drawString(font, cut(name, w), x, y, GOLD, false);
+        y += 14;
+        for (String part : new String[] {"desc", "start", "parents", "quest"}) {
+            for (FormattedCharSequence line : font.split(Component.translatable("living.origin." + id + "." + part), w)) {
+                if (y > vy + vh - 40) {
+                    break;
+                }
+                g.drawString(font, line, x, y, part.equals("desc") ? PAPER : DIM, false);
+                y += 10;
+            }
+            y += 4;
+        }
+        int by = vy + vh - 25;
+        boolean can = state.originRerollsLeft() > 0;
+        Component label = can ? Component.translatable("creator.noirm.origin.reroll", state.originRerollsLeft())
+                : Component.translatable("creator.noirm.origin.no_rerolls");
+        button(g, x, by, w, 14, cut(label, w - 8), can, mx, my, () -> send(CreatorPackets.Action.Kind.REROLL_ORIGIN, 0),
+                List.of(label, Component.translatable("creator.noirm.origin.reroll_tip")));
+    }
+
     private void drawClan(GuiGraphics g, int y, int mx, int my) {
         int x = px + 11;
         int w = pw - 22;
@@ -1345,7 +1384,7 @@ public class CreatorScreen extends Screen implements NoirmStyled {
         }
         // over a tab body that's longer than the panel, the wheel scrolls it
         if (mouseX >= px && mouseX < px + pw && mouseY >= contentTop() && mouseY < contentBottom()
-                && contentHeight > contentBottom() - contentTop() && tab != Tab.GENETICS && tab != Tab.CLAN) {
+                && contentHeight > contentBottom() - contentTop() && tab != Tab.GENETICS && tab != Tab.CLAN && tab != Tab.ORIGIN) {
             scroll[tab.ordinal()] -= (float) delta * 18f;
             return true;
         }

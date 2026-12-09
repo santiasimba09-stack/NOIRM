@@ -137,7 +137,8 @@ public final class Shop {
         // Orochimaru's pupils pay more in Leaf villages (and Cold Skin a little more anywhere): docs/WAVE_OROCHIMARU.md
         boolean leaf = player instanceof net.minecraft.server.level.ServerPlayer sp
                 && com.noirm.world.village.VillageAtmosphere.paletteAt(sp.serverLevel(), sp) == com.noirm.world.village.VillagePalette.LEAF.ordinal();
-        float factor = com.noirm.orochimaru.Orochimaru.priceFactor(player, leaf);
+        float factor = com.noirm.orochimaru.Orochimaru.priceFactor(player, leaf)
+                * com.noirm.living.origin.Origins.shopFactor(player); // who trusts you (your origin, docs/WAVE_UNIQUE.md)
         if (factor != 1f) {
             rows.replaceAll(r -> r.sell() ? r : new Row(r.stack(), Math.max(1, Math.round(r.price() * factor)), false, r.need()));
         }

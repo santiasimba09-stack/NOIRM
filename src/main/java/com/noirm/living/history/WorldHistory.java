@@ -141,8 +141,24 @@ public final class WorldHistory extends SavedData {
         java.util.Arrays.fill(beastEntry, -1);
     }
 
+    /** The running server's history (for code that has no server at hand, like clan rolls); null when none. */
+    private static volatile WorldHistory current;
+
     public static WorldHistory get(MinecraftServer server) {
-        return server.overworld().getDataStorage().computeIfAbsent(WorldHistory::load, WorldHistory::new, NAME);
+        WorldHistory h = server.overworld().getDataStorage().computeIfAbsent(WorldHistory::load, WorldHistory::new, NAME);
+        current = h;
+        return h;
+    }
+
+    /** {@link #weightFactor} of the running world (1 when nothing is rolled or loaded). */
+    public static float currentWeightFactor(String clanId) {
+        WorldHistory h = current;
+        return h == null ? 1f : h.weightFactor(clanId);
+    }
+
+    /** Forgets the running world (server stopped). */
+    public static void forgetCurrent() {
+        current = null;
     }
 
     /** Forgets everything (before a re-roll). */

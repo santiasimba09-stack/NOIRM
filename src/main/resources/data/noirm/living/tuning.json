@@ -65,10 +65,15 @@
     "teach_cooldown_days": 1,
     "visit_range": 64,
     "lost_find_range": 24,
-    "hurt_days": 3
+    "hurt_days": 3,
+    "drill_xp": 40
   },
   "origin": {
-    "rerolls": 3
+    "rerolls": 3,
+    "earn_ryo": 300,
+    "root_kills": 3,
+    "meditate_seconds": 60,
+    "quest_ryo": 200
   },
   "rival": {
     "enabled": true,
@@ -80,7 +85,7 @@
     "action_chance": 0.7,
     "show_up_min_distance": 18,
     "show_up_max_distance": 28,
-    "flee_health": 0.25,
+    "flee_health": 0.3,
     "win_ryo_share": 0.1,
     "master_away_days": 2
   },
