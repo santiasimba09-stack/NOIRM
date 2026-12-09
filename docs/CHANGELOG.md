@@ -22,6 +22,8 @@ From the owner's clan research book ([`clans/clans_research.md`](clans/clans_res
 - **7 new clans:** Tsuchigumo, Kedōin, Funato, Izuno, Wasabi, Wagarashi, Hagoromo (anime and novel clans say so).
 - **`data/noirm/clan_relations.json`:** rivals, grudge, kin, partnership.
 - Talent biases lightened (a clan isn't a personality). 7 new perk keys. `ClanRevisionGameTests` (10 tests).
+- Test fix: `aClanNinjasDeathMayDropASample` asserted no drops at all, but ryo, pills and scrolls drop by their own
+  rolls; it now asserts no DNA sample (cause added to skill `fix-flaky-test`).
 
 ## 2026-12-09 — NOIRM v0.17 (= v0.35.0): Orochimaru, the Snake Sannin (branch `claude/wave-orochimaru`; protocol 47, no new packets)
 
