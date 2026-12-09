@@ -1,0 +1,8 @@
+{
+  "kind": "positive",
+  "weight": 3,
+  "modifiers": {
+    "cell_survival": 0.15,
+    "cell_takeover": -0.25
+  }
+}

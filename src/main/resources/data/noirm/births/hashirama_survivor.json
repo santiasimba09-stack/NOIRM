@@ -1,0 +1,9 @@
+{
+  "weight": 2,
+  "rarity": "legendary",
+  "perks": {
+    "cell_takeover": -0.3
+  },
+  "cells": true,
+  "heat": 5
+}

@@ -241,6 +241,7 @@ public final class CharacterCreator {
                 apply(player, data, roll);
             }
             player.sendSystemMessage(ClanSystem.describe(data.identity()));
+            player.sendSystemMessage(com.noirm.dna.Births.describe(data)); // the birth (WAVE_GENETICS G1)
         }
         if (mode == CreatorData.Mode.FIRST_JOIN) {
             // the origin story: where you start, your gear, parents and first quest (docs/WAVE_UNIQUE.md)
@@ -291,7 +292,10 @@ public final class CharacterCreator {
         Clan clan = clans.find(blood.dominant()).orElseThrow();
         Clan second = blood.isPure() ? null : clans.find(blood.second()).orElse(null);
         return new GeneticRoll(clan.id(), stat(random), stat(random), stat(random), stat(random), stat(random),
-                com.noirm.traits.Talents.roll(random, talentBias(clan, second)), blood); // personal talents, biased by the clans
+                com.noirm.traits.Talents.roll(random, talentBias(clan, second)), blood, // personal talents, biased by the clans
+                // what the body is (WAVE_GENETICS G1); always a village birth on the game-test server, so tests stay steady
+                player.server instanceof net.minecraft.gametest.framework.GameTestServer ? com.noirm.dna.Births.VILLAGE
+                        : com.noirm.dna.Births.roll(random), com.noirm.dna.Births.rollQuality(random));
     }
 
     /** Both parents' talent leanings (the stronger one where they share a talent). */
@@ -338,7 +342,7 @@ public final class CharacterCreator {
         java.util.List<ClanTrait> traits = roll.hasBlood() ? roll.blood().traits() : clan == null ? java.util.List.of() : clan.traits();
         java.util.Map<com.noirm.traits.Perk, Float> perks = com.noirm.traits.Perks.resolve(
                 bloodPerks(roll, clan), roll.talents()); // the blood's and the talents' starting stats
-        return new float[]{
+        float[] out = new float[]{
                 Math.max(1f, roll.reserves() + (traits.contains(ClanTrait.DEEP_RESERVES) ? TRAIT_STAT_BONUS : 0)
                         + perks.getOrDefault(com.noirm.traits.Perk.START_RESERVES, 0f)),
                 Math.max(1f, roll.taijutsu() + (clan == null ? 0 : clan.taijutsuBonus()) + (traits.contains(ClanTrait.FIERCE) ? FIERCE_BONUS : 0)
@@ -349,6 +353,11 @@ public final class CharacterCreator {
                         + perks.getOrDefault(com.noirm.traits.Perk.START_CONTROL, 0f)),
                 Math.max(1f, roll.willpower() + (traits.contains(ClanTrait.IRON_WILL) ? TRAIT_STAT_BONUS : 0)
                         + perks.getOrDefault(com.noirm.traits.Perk.START_WILLPOWER, 0f))};
+        int lab = com.noirm.dna.Births.cloneStats(roll.birthId(), roll.birthQuality()); // a perfect clone (WAVE_GENETICS G1)
+        for (int i = 0; i < out.length; i++) {
+            out[i] += lab;
+        }
+        return out;
     }
 
     /** Joins the roll's clan (natures, starter jutsu, kekkei genkai) and sets the rolled stats. */
@@ -372,6 +381,7 @@ public final class CharacterCreator {
         data.setDurability(ShinobiData.DEFAULT_STAT + perks.getOrDefault(com.noirm.traits.Perk.START_DURABILITY, 0f));
         data.talents().set(roll.talents());
         data.talents().setVersion(com.noirm.traits.TalentData.CURRENT);
+        com.noirm.dna.Births.apply(player, data, roll.birthId(), roll.birthQuality(), player.getRandom()); // the body (WAVE_GENETICS G1)
         data.refill();
         data.markDirty();
         data.markPowersDirty();

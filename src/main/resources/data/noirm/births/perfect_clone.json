@@ -1,0 +1,10 @@
+{
+  "weight": 6,
+  "rarity": "rare",
+  "perks": {
+    "gene_rejection": -0.3,
+    "gene_expression": 0.5
+  },
+  "clone": true,
+  "heat": 3
+}

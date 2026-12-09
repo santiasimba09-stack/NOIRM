@@ -373,7 +373,8 @@ public final class Bloodlines {
         ClanIdentity identity = data.identity();
         BloodlineRules rules = BloodlineRules.get();
         if (identity.hasDormant()) {
-            if (roll < rules.dormant().after(identity.dormantCrises(), false)) {
+            if (roll < rules.dormant().after(identity.dormantCrises(), false)
+                    + com.noirm.traits.Perks.get(data, com.noirm.traits.Perk.DORMANT_WAKE)) { // Awakened Blood (WAVE_GENETICS G1)
                 awakenDormant(player, data);
                 return "title.noirm.awakening.bloodline";
             }

@@ -1,0 +1,12 @@
+{
+  "kind": "positive",
+  "weight": 4,
+  "modifiers": {
+    "gene_rejection": -0.35,
+    "gene_load": 0.5
+  },
+  "excludes": [
+    "volatile_genome",
+    "fragile_genome"
+  ]
+}

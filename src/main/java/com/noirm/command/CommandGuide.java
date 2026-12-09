@@ -303,6 +303,7 @@ public final class CommandGuide {
                 .add("takeover", "/noirm dna takeover <0-99>", "/noirm dna takeover 60", true)
                 .add("days", "/noirm dna days <days>", "/noirm dna days 5", true)
                 .add("dealer", "/noirm dna dealer", "/noirm dna dealer", true)
+                .add("birth", "/noirm dna birth <birth> [quality 0.5-1]", "/noirm dna birth perfect_clone 0.9", true)
                 .add("clear", "/noirm dna clear", "/noirm dna clear", true);
         section("events")
                 .add("status", "/noirm event status", "/noirm event status", false)

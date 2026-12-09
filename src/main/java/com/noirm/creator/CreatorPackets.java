@@ -46,7 +46,8 @@ public final class CreatorPackets {
                            String clanId, Map<com.noirm.traits.Perk, Float> perks, List<String> clanJutsu,
                            List<com.noirm.traits.ProfileSync.TalentView> talents, int hair, int eyes,
                            int talentSet, int talentSets,
-                           com.noirm.clan.Bloodline blood, String secondName, boolean secondCanon) {
+                           com.noirm.clan.Bloodline blood, String secondName, boolean secondCanon,
+                           String birth, float birthQuality, String birthRarity) {
         static RollView of(GeneticRoll roll, Clan clan) {
             return of(roll, clan, null, 0, 1);
         }
@@ -92,7 +93,8 @@ public final class CreatorPackets {
                         com.noirm.traits.ProfileSync.views(roll.talents()),
                         blood.hair() >= 0 ? blood.hair() : defHair, blood.eyes() >= 0 ? blood.eyes() : defEyes,
                         talentSet, Math.max(1, talentSets), blood,
-                        second == null ? blood.second() : second.name(), second != null && second.canon());
+                        second == null ? blood.second() : second.name(), second != null && second.canon(),
+                        roll.birthId(), roll.birthQuality(), com.noirm.dna.Births.get(roll.birthId()).rarity());
             }
             if (clan != null) {
                 clan.natures().entrySet().stream()
@@ -108,7 +110,8 @@ public final class CreatorPackets {
                     com.noirm.traits.ProfileSync.views(roll.talents()),
                     clan == null ? -1 : clan.look().map(Clan.Look::defaultHair).orElse(-1),
                     clan == null ? -1 : clan.look().map(Clan.Look::defaultEyes).orElse(-1),
-                    talentSet, Math.max(1, talentSets), com.noirm.clan.Bloodline.NONE, "", false);
+                    talentSet, Math.max(1, talentSets), com.noirm.clan.Bloodline.NONE, "", false,
+                    roll.birthId(), roll.birthQuality(), com.noirm.dna.Births.get(roll.birthId()).rarity());
         }
 
         /** The player's current clan and stats (appearance-only mode). */
@@ -127,7 +130,9 @@ public final class CreatorPackets {
             return new RollView(identity.clanName(), identity.isCanon(), kekkei, natures, traits, base, stats, identity.clanId(),
                     com.noirm.traits.ProfileSync.perks(identity.perks()), identity.clanJutsu().stream().map(Object::toString).toList(),
                     com.noirm.traits.ProfileSync.views(data.talents().talents()), -1, -1, 0, 1,
-                    identity.lineage(), identity.secondClanName(), identity.isSecondCanon());
+                    identity.lineage(), identity.secondClanName(), identity.isSecondCanon(),
+                    com.noirm.dna.Births.orVillage(data.dna().birth()), data.dna().birthQuality(),
+                    com.noirm.dna.Births.get(data.dna().birth()).rarity());
         }
 
         void encode(FriendlyByteBuf buf) {
@@ -156,6 +161,9 @@ public final class CreatorPackets {
             (blood == null ? com.noirm.clan.Bloodline.NONE : blood).encode(buf);
             buf.writeUtf(secondName, 64);
             buf.writeBoolean(secondCanon);
+            buf.writeUtf(birth == null ? "" : birth, 64);
+            buf.writeFloat(birthQuality);
+            buf.writeUtf(birthRarity == null ? "" : birthRarity, 32);
         }
 
         static RollView decode(FriendlyByteBuf buf) {
@@ -181,7 +189,8 @@ public final class CreatorPackets {
             return new RollView(name, canon, kekkei, natures, traits, base, stats, buf.readUtf(64),
                     com.noirm.traits.ProfileSync.readPerks(buf), buf.readList(b -> b.readUtf(256)),
                     com.noirm.traits.ProfileSync.readTalents(buf), buf.readInt(), buf.readInt(), buf.readVarInt(), buf.readVarInt(),
-                    com.noirm.clan.Bloodline.decode(buf), buf.readUtf(64), buf.readBoolean());
+                    com.noirm.clan.Bloodline.decode(buf), buf.readUtf(64), buf.readBoolean(),
+                    buf.readUtf(64), buf.readFloat(), buf.readUtf(32));
         }
 
         public List<Nature> natureList() {

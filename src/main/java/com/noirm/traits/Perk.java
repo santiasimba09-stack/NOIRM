@@ -145,7 +145,23 @@ public enum Perk {
     /** Badly hurt, a second self may take over: illusions burst onto everyone near, the user reels (the Kurama). */
     SECOND_SELF(Kind.CHANCE, false),
     /** The Caged Bird seal of the Hyūga branch house: the eyes are shielded (no blindness or darkness takes hold). */
-    CAGED_BIRD(Kind.FLAG, false);
+    CAGED_BIRD(Kind.FLAG, false),
+
+    // Genetics (docs/WAVE_GENETICS.md G1): talents and births that change how a body takes foreign blood.
+    /** DNA implant rejection chance, ×(1 + amount) (Genome.rejectionChance): −0.9 = Shin's body that rejects nothing. */
+    GENE_REJECTION(Kind.PERCENT, true),
+    /** How fast an implant's expression grows, ×(1 + amount) (Genome.tick). */
+    GENE_EXPRESSION(Kind.PERCENT, false),
+    /** Genetic load the body takes before it glitches, flat (Genome.threshold). */
+    GENE_LOAD(Kind.FLAT, false),
+    /** Load glitch chance, ×(1 + amount) (Genome.checkLoad). */
+    GENE_GLITCH(Kind.PERCENT, true),
+    /** Hashirama cell survival chance, added (HashiramaCells.survivalChance). */
+    CELL_SURVIVAL(Kind.CHANCE, false),
+    /** How fast Hashirama cells take over, ×(1 + amount) (HashiramaCells.perMinute). */
+    CELL_TAKEOVER(Kind.PERCENT, true),
+    /** Added to the chance a crisis wakes the dormant kekkei genkai (Bloodlines.onCrisis). */
+    DORMANT_WAKE(Kind.CHANCE, false);
 
     public enum Kind { FLAT, PERCENT, CHANCE, FLAG, TIMES, TIMES_MORE }
 

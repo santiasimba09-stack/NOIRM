@@ -1,0 +1,8 @@
+{
+  "kind": "positive",
+  "weight": 3,
+  "modifiers": {
+    "dormant_wake": 0.15,
+    "sharingan_xp": 0.1
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "kind": "negative",
+  "weight": 3,
+  "modifiers": {
+    "gene_glitch": 0.6,
+    "gene_rejection": 0.15
+  },
+  "excludes": [
+    "stable_genome"
+  ]
+}

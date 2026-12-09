@@ -15,7 +15,13 @@ import java.util.List;
  * character's personal talents (biased by the clan, {@code com.noirm.traits.Talents#roll}).
  */
 public record GeneticRoll(String clanId, int reserves, int taijutsu, int speed, int control, int willpower, List<String> talents,
-                          com.noirm.clan.Bloodline blood) {
+                          com.noirm.clan.Bloodline blood, String birth, float birthQuality) {
+
+    /** A roll without a birth (old saves, tests): an ordinary village birth (docs/WAVE_GENETICS.md G1). */
+    public GeneticRoll(String clanId, int reserves, int taijutsu, int speed, int control, int willpower, List<String> talents,
+                       com.noirm.clan.Bloodline blood) {
+        this(clanId, reserves, taijutsu, speed, control, willpower, talents, blood, "", 1f);
+    }
 
     public GeneticRoll(String clanId, int reserves, int taijutsu, int speed, int control, int willpower) {
         this(clanId, reserves, taijutsu, speed, control, willpower, List.of());
@@ -36,7 +42,16 @@ public record GeneticRoll(String clanId, int reserves, int taijutsu, int speed, 
     }
 
     public GeneticRoll withTalents(List<String> talents) {
-        return new GeneticRoll(clanId, reserves, taijutsu, speed, control, willpower, List.copyOf(talents), blood);
+        return new GeneticRoll(clanId, reserves, taijutsu, speed, control, willpower, List.copyOf(talents), blood, birth, birthQuality);
+    }
+
+    public GeneticRoll withBirth(String birth, float quality) {
+        return new GeneticRoll(clanId, reserves, taijutsu, speed, control, willpower, talents, blood, birth, quality);
+    }
+
+    /** The birth id, the village if none was rolled. */
+    public String birthId() {
+        return com.noirm.dna.Births.orVillage(birth);
     }
 
     public CompoundTag save() {
@@ -49,6 +64,8 @@ public record GeneticRoll(String clanId, int reserves, int taijutsu, int speed, 
         if (hasBlood()) {
             tag.put("Blood", blood.save());
         }
+        tag.putString("Birth", birth == null ? "" : birth);
+        tag.putFloat("BirthQuality", birthQuality);
         return tag;
     }
 
@@ -63,6 +80,7 @@ public record GeneticRoll(String clanId, int reserves, int taijutsu, int speed, 
             talents.add(t.getAsString());
         }
         return new GeneticRoll(tag.getString("Clan"), v[0], v[1], v[2], v[3], v[4], List.copyOf(talents),
-                tag.contains("Blood") ? com.noirm.clan.Bloodline.load(tag.getCompound("Blood")) : com.noirm.clan.Bloodline.NONE);
+                tag.contains("Blood") ? com.noirm.clan.Bloodline.load(tag.getCompound("Blood")) : com.noirm.clan.Bloodline.NONE,
+                tag.getString("Birth"), tag.contains("BirthQuality") ? tag.getFloat("BirthQuality") : 1f);
     }
 }

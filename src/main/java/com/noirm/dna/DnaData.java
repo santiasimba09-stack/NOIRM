@@ -90,6 +90,10 @@ public final class DnaData {
     private String flickerPerk = "";
     private float flickerAmount;
     private long flickerUntil;
+    /** What this body was born as (docs/WAVE_GENETICS.md G1, {@link Births}): "" = an ordinary village birth. */
+    private String birth = "";
+    /** How well a lab body turned out, 0.5–1 (the perfect clone's quality); rolled for every birth. */
+    private float birthQuality = 1f;
     /** Bumped on every change that alters perks: cached perk totals are rebuilt. Not saved. */
     private int changes;
 
@@ -221,6 +225,22 @@ public final class DnaData {
         return out;
     }
 
+    // ---------------------------------------------------------------- the birth (docs/WAVE_GENETICS.md G1)
+
+    public String birth() {
+        return birth;
+    }
+
+    public float birthQuality() {
+        return birthQuality;
+    }
+
+    public void setBirth(String birth, float quality) {
+        this.birth = birth == null ? "" : birth;
+        this.birthQuality = Mth.clamp(quality, 0f, 1f);
+        changed();
+    }
+
     // ---------------------------------------------------------------- bookkeeping
 
     public int changes() {
@@ -244,6 +264,8 @@ public final class DnaData {
         t.putString("FlickerPerk", flickerPerk);
         t.putFloat("FlickerAmount", flickerAmount);
         t.putLong("FlickerUntil", flickerUntil);
+        t.putString("Birth", birth);
+        t.putFloat("BirthQuality", birthQuality);
         return t;
     }
 
@@ -258,6 +280,8 @@ public final class DnaData {
         flickerPerk = t.getString("FlickerPerk");
         flickerAmount = t.getFloat("FlickerAmount");
         flickerUntil = t.getLong("FlickerUntil");
+        birth = t.getString("Birth");
+        birthQuality = t.contains("BirthQuality") ? t.getFloat("BirthQuality") : 1f;
         changed();
     }
 }

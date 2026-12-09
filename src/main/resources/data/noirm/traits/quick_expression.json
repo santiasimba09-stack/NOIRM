@@ -1,0 +1,10 @@
+{
+  "kind": "positive",
+  "weight": 3,
+  "modifiers": {
+    "gene_expression": 1.0
+  },
+  "excludes": [
+    "volatile_genome"
+  ]
+}
