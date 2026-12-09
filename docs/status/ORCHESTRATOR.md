@@ -45,7 +45,7 @@ Session ids don't need tracking: start new ones from the `orchestrate` skill's t
 | biome beauty (`WAVE_BIOMES.md`) | 0.31.0 | 44 (no packets) | merged via #21 |
 | Sannin part 2: Jiraiya + toad partner + summon system | 0.34.0 | 47 | merged (#23); jar delivered (with DNA) |
 | Clan DNA + Hashirama cells (`WAVE_DNA.md`) | 0.33.0 | 46 | merged (#24) |
-| Orochimaru (+ Kabuto, labs, Curse Mark, Edo Tensei; uses the summon system + DNA) | 0.35.0 | 48 | running; deliver the jar with everything when it lands |
+| Orochimaru | 0.35.0 | 47 (no packets) | merged (#25); jar delivered |
 | next | 0.36.0 | 49 | unreserved |
 Rule: waves never pick their own; take the next free pair here, then confirm with
 `python3 tools/dev/protocol.py check origin/main`.
