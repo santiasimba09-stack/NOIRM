@@ -2,7 +2,7 @@
 
 Newest first. One entry per working session or PR.
 
-## 2026-12-09 — NOIRM v0.17.2 (= v0.35.2): the clan revision (branch `claude/wave-clan-revision`; protocol 48, no packet changes)
+## 2026-12-09 — NOIRM v0.17.2 (= v0.35.2): the clan revision (branch `claude/wave-clan-revision`; protocol unchanged at 47, no packet changes)
 
 From the owner's clan research book ([`clans/clans_research.md`](clans/clans_research.md)). Brief and per-clan table:
 [`WAVE_CLAN_REVISION.md`](WAVE_CLAN_REVISION.md); format: [`CLANS.md`](CLANS.md) "Clan revision".

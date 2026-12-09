@@ -1,6 +1,6 @@
 # Wave: clan revision (NOIRM v0.17.2 = v0.35.2)
 
-Branch `claude/wave-clan-revision`. Protocol stays **48** (no packet changes). Source: the owner's clan research book,
+Branch `claude/wave-clan-revision`. Protocol unchanged (47 on main; the brief said 48, nothing here touches packets). Source: the owner's clan research book,
 [`clans/clans_research.md`](clans/clans_research.md) (216 KB; read a section at a time with `tools/dev/docsec.py`).
 Merges **before** the Bloodlines wave (0.36.0), which reads `power_type`, `inheritance` and `clan_relations.json`.
 

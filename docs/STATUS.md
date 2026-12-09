@@ -1,6 +1,6 @@
 # Project status
 
-_Last updated: 2026-12-09 · branch `claude/wave-clan-revision` (v0.17.2 = 0.35.2, on main with v0.17) · protocol 48 · a short dashboard: history lives in
+_Last updated: 2026-12-09 · branch `claude/wave-clan-revision` (v0.17.2 = 0.35.2, on main with v0.17) · protocol 47 (unchanged) · a short dashboard: history lives in
 
 [`status/history.md`](status/history.md) and [`CHANGELOG.md`](CHANGELOG.md)._
 
