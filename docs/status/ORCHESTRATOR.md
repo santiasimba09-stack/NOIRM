@@ -71,7 +71,8 @@ None. The genetics research sessions R1 and R2 finished and were told to stand d
 | Unique B: Living world (world roll, origins, rival, Seven Swordsmen, event popups) | 0.37.0 | 50 | merged (#30); v0.18 jar delivered |
 | Genetics research R1 (Boruto science) | — | — | done (#31, docs only, landed via the orchestrator branch) |
 | Genetics research R2 (Naruto bodies) | — | — | done (#32, docs only, landed via the orchestrator branch); the owner answers 157 questions on https://claude.ai/artifact/8wHVCpaZwV1jQZfQbkXDs6 (how to read them: `WAVE_GENETICS.md` Phase 2) |
-| next | 0.38.0 | 51 | unreserved (genetics build waves after the owner's answers; then Tsunade, motivation) |
+| Genetics G1: Born different (births, secret births, kill switches, simple engineered body and Kāma) | 0.38.0 | 51 | merged (#34); jar released |
+| next | 0.39.0 | 52 | genetics G2 (Amado and the engineered body), then G3 0.40.0 (grown bodies); then Tsunade, motivation |
 Rule: waves never pick their own; take the next free pair here, then confirm with
 `python3 tools/dev/protocol.py check origin/main`.
 

@@ -1,6 +1,6 @@
 # Project status
 
-_Last updated: 2026-12-09 · branch `claude/project-thread-88nn9f` (genetics G1 = 0.38.0, on top of main's 0.37.0) · protocol 51 · a short dashboard: history lives in
+_Last updated: 2026-12-09 · main at 0.38.0 (genetics G1, PR 34) · protocol 51 · a short dashboard: history lives in
 
 [`status/history.md`](status/history.md) and [`CHANGELOG.md`](CHANGELOG.md)._
 
@@ -17,7 +17,7 @@ Inuzuka hound) on top of NOIRM APX 0.1 (= v0.18.0, the baseline). Details: [`CHA
 
 ## In progress
 
-- **Genetics G1, "Born different" (= v0.38.0)** (2026-12-09, branch `claude/project-thread-88nn9f`): a **Birth tab** in
+- **Genetics G1, "Born different" (= v0.38.0)** (2026-12-09, merged in PR 34, waiting on the owner's feedback): a **Birth tab** in
   the creator with its own rerolls, 12 births (village 51 % down to the engineered body 1.5 % and the Kāma 0.3 %),
   secret births, makers with kill switches, a simple engineered body and Kāma, `/noirm birth` for every detail, 8
   genetic talents and 7 genetic perks. Also the

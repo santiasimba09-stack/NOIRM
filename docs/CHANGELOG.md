@@ -2,7 +2,7 @@
 
 Newest first. One entry per working session or PR.
 
-## 2026-12-09 — Genetics G1 "Born different" (= v0.38.0) (branch `claude/project-thread-88nn9f`; protocol 51)
+## 2026-12-09 — Genetics G1 "Born different" (= v0.38.0) (PR 34, branch `claude/project-thread-88nn9f`; protocol 51)
 
 The first genetics build wave, from the owner's answers ([`research/genetics/answers.md`](research/genetics/answers.md))
 and their note that everything should meet in character creation. Brief: [`WAVE_GENETICS.md`](WAVE_GENETICS.md).
