@@ -33,6 +33,16 @@ public final class TrainingData {
     private float cloneFatigue;
     /** Weighted training (WeightedTraining): seconds worn in total, for its message. */
     private int weightTicks;
+    /** The chakra drain band is on (science.TrainingGear; not saved): regen halves, every spend is "under pressure". */
+    private boolean drainActive;
+
+    public boolean drainActive() {
+        return drainActive;
+    }
+
+    public void setDrainActive(boolean active) {
+        drainActive = active;
+    }
 
     public float cloneFatigue() {
         return cloneFatigue;

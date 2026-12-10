@@ -109,5 +109,10 @@
     "hiramekarei_max": 3,
     "hiramekarei_wave_base": 4,
     "hiramekarei_wave_per_charge": 4
+  },
+  "tech": {
+    "_comment": "The world's tech age (docs/WAVE_SCIENCE.md): odds that a new world is modern (labs, simulators and drugs in shops) or classic (tech is rare: black market, Amado's labs, Kara cells). /noirm world tech sets it.",
+    "modern_weight": 40,
+    "classic_weight": 60
   }
 }

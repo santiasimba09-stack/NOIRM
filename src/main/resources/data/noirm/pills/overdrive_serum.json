@@ -1,0 +1,157 @@
+{
+  "item": "noirm:overdrive_serum",
+  "color": "#E0303A",
+  "cooldown": 900,
+  "toxicity": 70,
+  "effects": [
+    {
+      "type": "taijutsu_xp",
+      "amount": 2.0,
+      "seconds": 240
+    },
+    {
+      "type": "speed_xp",
+      "amount": 2.0,
+      "seconds": 240
+    },
+    {
+      "type": "vitality_xp",
+      "amount": 2.0,
+      "seconds": 240
+    },
+    {
+      "type": "reserves_xp",
+      "amount": 2.0,
+      "seconds": 240
+    },
+    {
+      "type": "durability_xp",
+      "amount": 2.0,
+      "seconds": 240
+    },
+    {
+      "type": "control_xp",
+      "amount": 2.0,
+      "seconds": 240
+    },
+    {
+      "type": "willpower_xp",
+      "amount": 2.0,
+      "seconds": 240
+    },
+    {
+      "type": "taijutsu",
+      "amount": 0.1,
+      "seconds": 240
+    },
+    {
+      "type": "speed",
+      "amount": 0.1,
+      "seconds": 240
+    },
+    {
+      "type": "vitality",
+      "amount": 0.1,
+      "seconds": 240
+    },
+    {
+      "type": "reserves",
+      "amount": 0.1,
+      "seconds": 240
+    },
+    {
+      "type": "durability",
+      "amount": 0.1,
+      "seconds": 240
+    },
+    {
+      "type": "control",
+      "amount": 0.1,
+      "seconds": 240
+    },
+    {
+      "type": "willpower",
+      "amount": 0.1,
+      "seconds": 240
+    }
+  ],
+  "crash": [
+    {
+      "type": "taijutsu",
+      "amount": -0.15,
+      "seconds": 180
+    },
+    {
+      "type": "speed",
+      "amount": -0.15,
+      "seconds": 180
+    },
+    {
+      "type": "vitality",
+      "amount": -0.15,
+      "seconds": 180
+    },
+    {
+      "type": "reserves",
+      "amount": -0.15,
+      "seconds": 180
+    },
+    {
+      "type": "durability",
+      "amount": -0.15,
+      "seconds": 180
+    },
+    {
+      "type": "control",
+      "amount": -0.15,
+      "seconds": 180
+    },
+    {
+      "type": "willpower",
+      "amount": -0.15,
+      "seconds": 180
+    },
+    {
+      "type": "effect",
+      "seconds": 180,
+      "effect": "minecraft:slowness",
+      "amplifier": 1
+    },
+    {
+      "type": "effect",
+      "seconds": 180,
+      "effect": "minecraft:weakness",
+      "amplifier": 1
+    },
+    {
+      "type": "chakra_regen",
+      "amount": 0.3,
+      "seconds": 180
+    }
+  ],
+  "recipe": {
+    "ingredients": [
+      {
+        "item": "noirm:lab_reagent",
+        "count": 3
+      },
+      {
+        "item": "noirm:ashthorn",
+        "count": 2
+      },
+      {
+        "item": "noirm:bloodleaf",
+        "count": 1
+      },
+      {
+        "item": "minecraft:nether_wart",
+        "count": 1
+      }
+    ],
+    "yield": 1,
+    "difficulty": 55,
+    "min_pharmacology": 40,
+    "unlock": "perk:overdrive_formula",
+    "xp": 80
+  }
+}

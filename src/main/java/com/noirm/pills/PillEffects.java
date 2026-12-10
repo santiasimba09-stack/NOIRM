@@ -120,6 +120,7 @@ public final class PillEffects {
                 ? com.noirm.sound.NoirmSounds.CHAKRA_CHARGE.get() : com.noirm.sound.NoirmSounds.MEDICAL_CHIME.get(), SoundSource.PLAYERS, 0.5f, 1.3f);
         PillTrigger.swallowed(player, id.getPath());
         PillTrigger.toxicity(player, Math.round(pills.toxicity()));
+        com.noirm.science.Drugs.onTaken(player, data, id, grade); // training drugs: tech mark, veins, overdrive's roll
         return Result.TAKEN;
     }
 
@@ -365,6 +366,22 @@ public final class PillEffects {
 
     public static float trainingXpMultiplier(ShinobiData data) {
         return product(data, Boost.Kind.TRAINING_XP);
+    }
+
+    /** One stat's XP × this (by save key: "Taijutsu", "Control"…): the training drugs (docs/WAVE_SCIENCE.md). */
+    public static float statXpMultiplier(ShinobiData data, String statKey) {
+        Boost.Kind kind = Boost.Kind.byKey(statKey.toLowerCase(java.util.Locale.ROOT) + "_xp");
+        return kind == null ? 1f : product(data, kind);
+    }
+
+    /** The simulator's share × this (the neural accelerator). */
+    public static float simXpMultiplier(Player player) {
+        return ShinobiCapability.get(player).map(d -> product(d, Boost.Kind.SIM_XP)).orElse(1f);
+    }
+
+    /** Shadow-clone fatigue gained × this. */
+    public static float cloneFatigueMultiplier(ShinobiData data) {
+        return product(data, Boost.Kind.CLONE_FATIGUE);
     }
 
     /** Perception × this ({@code Perception}): a focus pill. Players only (ninjas use vanilla effects). */

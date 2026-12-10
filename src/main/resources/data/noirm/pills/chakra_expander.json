@@ -1,0 +1,37 @@
+{
+  "item": "noirm:chakra_expander",
+  "color": "#4A90F0",
+  "cooldown": 240,
+  "toxicity": 35,
+  "effects": [
+    {
+      "type": "reserves_xp",
+      "amount": 1.8,
+      "seconds": 180
+    }
+  ],
+  "crash": [
+    {
+      "type": "chakra_regen",
+      "amount": 0.5,
+      "seconds": 90
+    }
+  ],
+  "recipe": {
+    "ingredients": [
+      {
+        "item": "noirm:lab_reagent",
+        "count": 1
+      },
+      {
+        "item": "noirm:moonroot",
+        "count": 3
+      }
+    ],
+    "yield": 2,
+    "difficulty": 24,
+    "min_pharmacology": 14,
+    "unlock": "perk:drug_lore",
+    "xp": 36
+  }
+}

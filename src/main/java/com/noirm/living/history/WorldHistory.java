@@ -115,6 +115,8 @@ public final class WorldHistory extends SavedData {
     public boolean rolled;
     public long seed;
     public String era = "";
+    /** The tech age (docs/WAVE_SCIENCE.md): "classic" (the Naruto era) or "modern" (the Boruto era); "" until rolled. */
+    public String techAge = "";
     public final Map<String, ClanPower> power = new TreeMap<>();
     public final List<Swordsman> swordsmen = new ArrayList<>();
     public final BeastState[] beasts = new BeastState[10];
@@ -165,6 +167,7 @@ public final class WorldHistory extends SavedData {
     void reset() {
         rolled = false;
         era = "";
+        techAge = "";
         power.clear();
         swordsmen.clear();
         java.util.Arrays.fill(beasts, BeastState.CAPTURED);
@@ -235,6 +238,7 @@ public final class WorldHistory extends SavedData {
         tag.putBoolean("Rolled", rolled);
         tag.putLong("Seed", seed);
         tag.putString("Era", era);
+        tag.putString("TechAge", techAge);
         CompoundTag p = new CompoundTag();
         power.forEach((k, v) -> p.putString(k, v.key()));
         tag.put("Power", p);
@@ -279,6 +283,7 @@ public final class WorldHistory extends SavedData {
         h.rolled = tag.getBoolean("Rolled");
         h.seed = tag.getLong("Seed");
         h.era = tag.getString("Era");
+        h.techAge = tag.getString("TechAge");
         CompoundTag p = tag.getCompound("Power");
         p.getAllKeys().forEach(k -> h.power.put(k, ClanPower.byKey(p.getString(k))));
         tag.getList("Swordsmen", Tag.TAG_COMPOUND).forEach(t -> h.swordsmen.add(Swordsman.load((CompoundTag) t)));

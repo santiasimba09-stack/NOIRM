@@ -1,0 +1,51 @@
+{
+  "item": "noirm:clarity_drops",
+  "color": "#7FE0D0",
+  "cooldown": 240,
+  "toxicity": 25,
+  "effects": [
+    {
+      "type": "control_xp",
+      "amount": 1.7,
+      "seconds": 180
+    },
+    {
+      "type": "perception",
+      "amount": 1.1,
+      "seconds": 180
+    }
+  ],
+  "crash": [
+    {
+      "type": "effect",
+      "seconds": 60,
+      "effect": "minecraft:nausea"
+    },
+    {
+      "type": "perception",
+      "amount": 0.9,
+      "seconds": 60
+    }
+  ],
+  "recipe": {
+    "ingredients": [
+      {
+        "item": "noirm:lab_reagent",
+        "count": 1
+      },
+      {
+        "item": "noirm:mistcap",
+        "count": 2
+      },
+      {
+        "item": "noirm:moonroot",
+        "count": 1
+      }
+    ],
+    "yield": 2,
+    "difficulty": 26,
+    "min_pharmacology": 16,
+    "unlock": "perk:drug_lore",
+    "xp": 38
+  }
+}

@@ -291,6 +291,24 @@ Ranges are "safe" in the sense that nothing breaks; outside them, things still w
 | Harder / easier to cheat | code `Kote` → `SEEN_RANGE` (32), `SEEN_COS` (0.2) | How far an examiner or master sees, and how wide (0.2 ≈ 78° off their look) | | code |
 | More / fewer ninjas with Kotes | data `encounters/*.json` → `kote_chance` (squad 0.2, rogue_band 0.15, kara_cell 1.0) | Chance per member to carry a Kote | 0–1 | data + `/reload` |
 
+### Science that trains (docs/WAVE_SCIENCE.md, 0.41.0)
+
+| Wish | File and key | What the number means | Safe range | Apply |
+|---|---|---|---|---|
+| More (or fewer) modern worlds | data `living/tuning.json` → `tech.modern_weight` (40), `tech.classic_weight` (60) | Relative odds of each tech age when a world rolls its history (`/noirm world tech` sets it) | 0–100 | data + `/reload` (new worlds) |
+| The simulator teaches more / higher | code `science/Simulator` → `SHARE` (0.8), `CAP` (60), `CAP_BONUS` (15), `MAX_TICKS` (12000) | A sim fight's XP × a real one; the stat it stops teaching at; what the neural accelerator adds; a session's length in ticks | 0.3–1; 30–100 | code |
+| Squad sizes and levels | code `Simulator` → `MAX_COPIES` (3), `LEVELS` (0.75, 1, 1.25, 1.5) | Copies per session; copy strength choices | | code |
+| Weighted suit | code `science/TrainingGear` → `SUIT_SLOW_PER_LEVEL` (0.05), `SUIT_XP_PER_LEVEL` (0.12), `SUIT_VITALITY_FROM` (3), `DROP_AFTER_TICKS` (6000), `LIGHT_SPEED` (0.25), `LIGHT_TICKS` (1200) | Speed lost and body XP gained per dial level; when Vitality counts; how long to wear it before dropping it pays; the speed boost and how long | | code |
+| Drain band, blindfold | code `TrainingGear` → `DRAIN_PER_SECOND` (0.02), `DRAIN_XP` (1.6), `BLIND_XP` (2) | Share of max chakra drained a second; Reserves and CTL XP ×; dodge XP × blindfolded | | code |
+| Training drugs | data `pills/<drug>.json` → `effects[].amount`, `seconds`, `crash`, `toxicity`, `cooldown`, `recipe` | XP ×, length, the crash, toxicity, the wait before another, the brew | | data + `/reload` |
+| Overdrive harm | code `science/Drugs` → `harmChance` (crude 0.25, standard 0.12, refined 0.05, perfect 0), `HARM_POINTS` (1) | Chance the serum takes a stat point for good, by grade | 0–1 | code |
+| Reflex trainer | code `science/Machines` → `REFLEX_TICKS` (1200), `REFLEX_START_INTERVAL` (30), `REFLEX_END_INTERVAL` (8), `DART_POSTURE` (8) | Round length; ticks between darts at the start and the end; posture a hit costs | | code |
+| Chakra press | code `Machines` → `PRESS_WIDTH` (0.24), `PRESS_SHRINK` (0.85), `PRESS_SPEED` (0.025), `PRESS_XP` (4), `PRESS_MISS_CHAKRA` (3), `PRESS_MAX_MISSES` (10) | The band's starting width and how it shrinks per hit; needle speed; CTL XP per hit; chakra a miss costs; misses before the round ends | | code |
+| Masters' views on tech | data `science/tech_views.json` → `views.<master>` (`scorn`, `frown`, `shrug`, `likes`) | What each master thinks; scorn −4 bond, frown −2, likes +1 (classic masters without bond: a day without lessons) | | data + `/reload` |
+| Prices | code `science/ScienceShop` → `SUIT`, `GAUGE`, `POD`… , `CLASSIC_MARKUP` (1.6) | Ryo per item; the black market's markup in a classic world | | code |
+| Kara cell loot | code `science/ScienceLoot` → `REAGENT_CHANCE` (0.6), `DRUG_CHANCE` (0.4), `NOTES_CHANCE` (0.12), `FORMULA_CHANCE` (0.2) | Chance per Kara cell member | 0–1 | code |
+| Bench recipes | code `science/LabRecipes.ALL` | What each lab item costs at the tool bench | | code |
+
 ## Telling Claude what you changed
 
 If a number you found feels right, tell Claude the file, the key and the new value so it goes into the mod for

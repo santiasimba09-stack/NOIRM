@@ -1,0 +1,52 @@
+{
+  "item": "noirm:pain_dampener",
+  "color": "#B0B8C8",
+  "cooldown": 240,
+  "toxicity": 35,
+  "effects": [
+    {
+      "type": "vitality_xp",
+      "amount": 1.5,
+      "seconds": 120
+    },
+    {
+      "type": "durability_xp",
+      "amount": 1.5,
+      "seconds": 120
+    },
+    {
+      "type": "posture_recovery",
+      "amount": 3.0,
+      "seconds": 120
+    }
+  ],
+  "crash": [
+    {
+      "type": "effect",
+      "seconds": 30,
+      "effect": "minecraft:slowness",
+      "amplifier": 1
+    }
+  ],
+  "recipe": {
+    "ingredients": [
+      {
+        "item": "noirm:lab_reagent",
+        "count": 2
+      },
+      {
+        "item": "noirm:ironmillet",
+        "count": 1
+      },
+      {
+        "item": "noirm:bloodleaf",
+        "count": 1
+      }
+    ],
+    "yield": 2,
+    "difficulty": 30,
+    "min_pharmacology": 20,
+    "unlock": "perk:drug_lore",
+    "xp": 42
+  }
+}

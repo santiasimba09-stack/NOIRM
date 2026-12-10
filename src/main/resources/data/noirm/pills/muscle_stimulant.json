@@ -1,0 +1,51 @@
+{
+  "item": "noirm:muscle_stimulant",
+  "color": "#D2553A",
+  "cooldown": 240,
+  "toxicity": 30,
+  "effects": [
+    {
+      "type": "taijutsu_xp",
+      "amount": 1.6,
+      "seconds": 180
+    },
+    {
+      "type": "durability_xp",
+      "amount": 1.3,
+      "seconds": 180
+    }
+  ],
+  "crash": [
+    {
+      "type": "effect",
+      "seconds": 60,
+      "effect": "minecraft:weakness"
+    },
+    {
+      "type": "taijutsu",
+      "amount": -0.1,
+      "seconds": 60
+    }
+  ],
+  "recipe": {
+    "ingredients": [
+      {
+        "item": "noirm:lab_reagent",
+        "count": 1
+      },
+      {
+        "item": "noirm:ironmillet",
+        "count": 2
+      },
+      {
+        "item": "noirm:bloodleaf",
+        "count": 1
+      }
+    ],
+    "yield": 2,
+    "difficulty": 22,
+    "min_pharmacology": 12,
+    "unlock": "perk:drug_lore",
+    "xp": 34
+  }
+}

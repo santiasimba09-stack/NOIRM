@@ -61,6 +61,7 @@ public final class ToolBench {
         }
         player.sendSystemMessage(option("bench.noirm.record", "/noirm bench record", Kote.RECORD_PAPER, Kote.RECORD_PARTS,
                 Math.round(Kote.RECORD_CHAKRA)));
+        com.noirm.science.LabRecipes.menu(player); // the gauge, training gear, reagents, lab machines (docs/WAVE_SCIENCE.md)
     }
 
     /** The jutsu {@code player} could record, as clickable lines. */

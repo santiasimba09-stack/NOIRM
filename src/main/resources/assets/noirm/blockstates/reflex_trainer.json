@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "noirm:block/reflex_trainer"
+    },
+    "facing=east": {
+      "model": "noirm:block/reflex_trainer",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "noirm:block/reflex_trainer",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "noirm:block/reflex_trainer",
+      "y": 270
+    }
+  }
+}

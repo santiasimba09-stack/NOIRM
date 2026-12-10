@@ -56,7 +56,8 @@ public class MedicalScrollItem extends Item {
     public static ResourceLocation read(Player player, ShinobiData data, RandomSource random) {
         List<ResourceLocation> unknown = new ArrayList<>();
         for (var e : PillRegistry.recipes()) {
-            if (!Apothecary.knows(data, e.getKey(), e.getValue().recipe().get())) {
+            if (!Apothecary.knows(data, e.getKey(), e.getValue().recipe().get())
+                    && !com.noirm.science.Drugs.OVERDRIVE_FORMULA.equals(e.getValue().recipe().get().perk())) { // only Kara's formula
                 unknown.add(e.getKey());
             }
         }

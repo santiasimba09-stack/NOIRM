@@ -381,13 +381,16 @@ public final class PillGameTests {
         helper.assertTrue(player.getInventory().countItem(PillItems.APOTHECARY_ITEM.get()) == 1, "and an apothecary");
         // A medical scroll teaches something new each time, until there's nothing left.
         int learned = 0;
-        for (int i = 0; i < 12; i++) {
+        for (int i = 0; i < 24; i++) {
             if (MedicalScrollItem.read(player, data, RandomSource.create(i)) != null) {
                 learned++;
             }
         }
         helper.assertTrue(learned > 0, "scrolls teach");
         for (var e : PillRegistry.recipes()) {
+            if (com.noirm.science.Drugs.OVERDRIVE_FORMULA.equals(e.getValue().recipe().get().perk())) {
+                continue; // only Kara's formula teaches the overdrive serum (docs/WAVE_SCIENCE.md)
+            }
             helper.assertTrue(Apothecary.knows(data, e.getKey(), e.getValue().recipe().get()), "all known in the end: " + e.getKey());
         }
         helper.succeed();

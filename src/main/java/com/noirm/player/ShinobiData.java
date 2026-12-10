@@ -345,7 +345,7 @@ public final class ShinobiData {
         }
         setChakra(chakra - amount);
         training.addChakraSpent(amount);
-        if (amount >= com.noirm.training.Supplementary.PRESSURE_MIN_SPEND && chakra < maxChakra * 0.5f) {
+        if (amount >= com.noirm.training.Supplementary.PRESSURE_MIN_SPEND && (chakra < maxChakra * 0.5f || training.drainActive())) {
             training.addPressureSpent(amount); // spending under pressure trains chakra control
         }
         return true;
@@ -382,6 +382,9 @@ public final class ShinobiData {
             multiplier *= 0.5f;
         }
         multiplier *= com.noirm.pills.PillEffects.chakraRegenMultiplier(this); // foods and pills
+        if (training.drainActive()) {
+            multiplier *= com.noirm.science.TrainingGear.DRAIN_REGEN; // the chakra drain band (docs/WAVE_SCIENCE.md)
+        }
         multiplier *= com.noirm.traits.Perks.mult(this, com.noirm.traits.Perk.CHAKRA_REGEN); // clan blood, talents
         // A huge pool refills as fast as a small one: regen grows with the blood's pool (x100 for an Uzumaki),
         // so the time to refill depends on chakra_regen, not on the size of the pool. Small pools keep normal regen.

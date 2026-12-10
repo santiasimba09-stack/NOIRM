@@ -164,7 +164,8 @@ public final class TrainingSystem {
     /** {@code defender} parried {@code attacker}. */
     public static void onParry(LivingEntity defender, Entity attacker) {
         if (defender instanceof Player player && !player.level().isClientSide()) {
-            grant(player, Stat.TAIJUTSU, PARRY_XP * opponentFactor(player, attacker, Stat.TAIJUTSU));
+            grant(player, Stat.TAIJUTSU, PARRY_XP * opponentFactor(player, attacker, Stat.TAIJUTSU)
+                    * com.noirm.science.TrainingGear.blindMultiplier(player)); // a blindfold: you sense instead of see
             ShinobiCapability.get(player).ifPresent(d -> d.training().fight().parried(player));
         }
     }
@@ -175,14 +176,14 @@ public final class TrainingSystem {
             com.noirm.ally.AllyTraining.onDodge(ninja);
         }
         if (entity instanceof Player player && !player.level().isClientSide()) {
-            grant(player, Stat.SPEED, drillFactor(player, Stat.SPEED) * DODGE_XP);
+            grant(player, Stat.SPEED, drillFactor(player, Stat.SPEED) * DODGE_XP * com.noirm.science.TrainingGear.blindMultiplier(player));
         }
     }
 
     /** A dodge that slipped a real attack at the last moment. */
     public static void onPerfectDodge(LivingEntity entity) {
         if (entity instanceof Player player && !player.level().isClientSide()) {
-            grant(player, Stat.SPEED, PERFECT_DODGE_XP);
+            grant(player, Stat.SPEED, PERFECT_DODGE_XP * com.noirm.science.TrainingGear.blindMultiplier(player));
         }
     }
 
@@ -196,10 +197,11 @@ public final class TrainingSystem {
             return;
         }
         boolean known = attacker != null && attacker != player;
+        float blind = com.noirm.science.TrainingGear.blindMultiplier(player); // a blindfold doubles it
         if (perfect) {
-            grant(player, Stat.SPEED, PERFECT_DODGE_XP * (known ? opponentFactor(player, attacker, Stat.SPEED) : 1f));
+            grant(player, Stat.SPEED, PERFECT_DODGE_XP * (known ? opponentFactor(player, attacker, Stat.SPEED) : 1f) * blind);
         } else if (known) {
-            grant(player, Stat.SPEED, DODGE_REAL_XP * opponentFactor(player, attacker, Stat.SPEED));
+            grant(player, Stat.SPEED, DODGE_REAL_XP * opponentFactor(player, attacker, Stat.SPEED) * blind);
         }
         if (known) {
             ShinobiCapability.get(player).ifPresent(d -> d.training().fight().dodged(player, perfect));
@@ -344,8 +346,9 @@ public final class TrainingSystem {
             return 0f;
         }
         float ratio = Perception.basePower(living) / Math.max(1f, Perception.basePower(player));
-        return Mth.clamp(ratio, MIN_OPPONENT_RATIO, MAX_OPPONENT_RATIO) * REAL_FIGHT_BONUS
+        float factor = Mth.clamp(ratio, MIN_OPPONENT_RATIO, MAX_OPPONENT_RATIO) * REAL_FIGHT_BONUS
                 * com.noirm.world.event.WorldEvents.xpMultiplier(player); // a war or a skirmish: real fights teach more
+        return com.noirm.science.Simulator.isCopy(target) ? com.noirm.science.Simulator.factor(player, stat, factor) : factor; // a sim copy: a share, to the sim cap
     }
 
     /** 1 below {@link #DRILL_CAP}, 0 at or above it. */
@@ -368,7 +371,9 @@ public final class TrainingSystem {
             if (value >= ShinobiData.MAX_STAT) {
                 return;
             }
-            float total = data.training().xp(stat) + xp * com.noirm.traits.Perks.statXpMultiplier(data, stat); // talents, clan
+            float total = data.training().xp(stat) + xp * com.noirm.traits.Perks.statXpMultiplier(data, stat) // talents, clan
+                    * com.noirm.pills.PillEffects.statXpMultiplier(data, stat.key()) // a training drug (docs/WAVE_SCIENCE.md)
+                    * com.noirm.science.TrainingGear.drainMultiplier(data, stat.key()); // the chakra drain band
             int gained = 0;
             while (total >= xpToNext(value) && value < ShinobiData.MAX_STAT) {
                 total -= xpToNext(value);

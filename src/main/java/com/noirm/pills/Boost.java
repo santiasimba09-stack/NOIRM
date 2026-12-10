@@ -33,6 +33,18 @@ public final class Boost {
         CONTROL(Unit.STAT_SHARE),
         WILLPOWER(Unit.STAT_SHARE),
         DURABILITY(Unit.STAT_SHARE),
+        /** One stat's training XP × amount (training drugs, docs/WAVE_SCIENCE.md). */
+        TAIJUTSU_XP(Unit.MULTIPLIER),
+        SPEED_XP(Unit.MULTIPLIER),
+        VITALITY_XP(Unit.MULTIPLIER),
+        RESERVES_XP(Unit.MULTIPLIER),
+        DURABILITY_XP(Unit.MULTIPLIER),
+        CONTROL_XP(Unit.MULTIPLIER),
+        WILLPOWER_XP(Unit.MULTIPLIER),
+        /** The simulator's share × amount; above 1 it also raises the sim cap (the neural accelerator). */
+        SIM_XP(Unit.MULTIPLIER),
+        /** Mental fatigue from shadow clones' memories × amount. */
+        CLONE_FATIGUE(Unit.MULTIPLIER),
         /** Poison and wither are washed out as soon as they take hold. */
         POISON_WARD(Unit.NONE),
         /** A vanilla status effect ({@code effect}, {@code amplifier}) for the boost's length. */

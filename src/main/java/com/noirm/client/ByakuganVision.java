@@ -336,6 +336,40 @@ public final class ByakuganVision {
         }
     }
 
+    /**
+     * Draws {@code entity} as a flat see-through silhouette of {@code argb} into {@code buffers} (the blindfold's chakra
+     * sight uses it too, docs/WAVE_SCIENCE.md). End the batch with {@link #flushSilhouettes}.
+     */
+    public static void silhouette(LivingEntity entity, float partialTick, Vec3 cam, PoseStack poseStack, MultiBufferSource.BufferSource buffers,
+                                  int argb) {
+        Minecraft minecraft = Minecraft.getInstance();
+        double x = Mth.lerp(partialTick, entity.xOld, entity.getX()) - cam.x;
+        double y = Mth.lerp(partialTick, entity.yOld, entity.getY()) - cam.y;
+        double z = Mth.lerp(partialTick, entity.zOld, entity.getZ()) - cam.z;
+        poseStack.pushPose();
+        poseStack.translate(x, y, z);
+        EntityRenderer<? super LivingEntity> renderer = minecraft.getEntityRenderDispatcher().getRenderer(entity);
+        try {
+            renderer.render(entity, Mth.lerp(partialTick, entity.yRotO, entity.getYRot()), partialTick, poseStack,
+                    new Silhouettes(buffers, argb), 0xF000F0);
+        } catch (RuntimeException ignored) {
+            // A modded renderer that can't draw this way just isn't shown.
+        }
+        poseStack.popPose();
+    }
+
+    /** The silhouette buffer itself (flat colour quads, no depth test), for anything else drawn in the same pass. */
+    public static VertexConsumer silhouetteBuffer(MultiBufferSource.BufferSource buffers) {
+        return buffers.getBuffer(XRayType.SILHOUETTE);
+    }
+
+    /** Draws the silhouettes queued so far, through walls. */
+    public static void flushSilhouettes(MultiBufferSource.BufferSource buffers) {
+        RenderSystem.disableDepthTest();
+        buffers.endBatch(XRayType.SILHOUETTE);
+        RenderSystem.enableDepthTest();
+    }
+
     /** Sends every model quad to the see-through silhouette type, in one color; drops the rest. */
     private record Silhouettes(MultiBufferSource.BufferSource buffers, int color) implements MultiBufferSource {
         @Override
