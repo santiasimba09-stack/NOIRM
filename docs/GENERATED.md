@@ -51,6 +51,7 @@ Paths are under `src/main/resources/` unless they start with `docs/`.
 | `textures/entity/prosthetic/<kind>_<side>.png` (prosthetic arms on the skin) | `tools/skingen/gen_prosthetics.py` | Rerun. |
 | Scientific parts, module, Kote and Kote scroll icons; the tool bench's textures, models and blockstate | `tools/bodygen/gen_bodytech.py` | Rerun. |
 | `textures/gui/ui/` (one atlas per look) | `tools/uigen/gen_ui.py` | Rerun. |
+| `textures/gui/world_table/{desk,map,atlas,light,vignette}.png` (the World Table) | `tools/uigen/gen_world_table.py` | Rerun. |
 | Pill, food, herb, crop, apothecary icons, models, blockstates, pill data and pill lang | `tools/pillgen/gen_pills.py`, `pill_lang.py` | Rerun. |
 | Nature/jutsu scroll and chakra paper icons | `tools/naturegen/gen_items.py` | Rerun. |
 | Bingo book icon | `tools/bingogen/gen_book.py` | Rerun. |

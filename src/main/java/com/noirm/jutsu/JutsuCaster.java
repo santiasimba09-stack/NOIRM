@@ -28,7 +28,7 @@ import java.util.WeakHashMap;
  */
 public final class JutsuCaster {
     /** What can stop a cast. Each has a message ({@code message.noirm.jutsu.<name>}). */
-    public enum Result { OK, EMPTY_SLOT, UNKNOWN, COOLDOWN, NO_CHAKRA, NO_NATURE, NEEDS_DOJUTSU, NEEDS_CLOAK, BUSY, SEALED, NEEDS_GATE, TOO_HURT, TOO_DEMANDING, NOT_CLAN, NEEDS_HOUND, NEEDS_COLONY, DRAINED, NEEDS_ARM }
+    public enum Result { OK, EMPTY_SLOT, UNKNOWN, COOLDOWN, NO_CHAKRA, NO_NATURE, NEEDS_DOJUTSU, NEEDS_CLOAK, BUSY, SEALED, NEEDS_GATE, TOO_HURT, TOO_DEMANDING, NOT_CLAN, NEEDS_HOUND, NEEDS_COLONY, DRAINED, NEEDS_ARM, NO_SEALS }
 
     /**
      * A jutsu in progress: hand seals before a TAP jutsu (or an NPC's cast) fires, or a CHARGE or
@@ -340,7 +340,8 @@ public final class JutsuCaster {
         }
         float paid = player.getAbilities().instabuild ? 0f : cost;
         if (def.cast() == CastType.TAP) {
-            int seals = com.noirm.master.MasterPerks.sealTicks(player, sealPhaseTicks(id, def)); // Swift Seals: faster hands
+            int seals = com.noirm.run.RunRules.sealless(player) ? 0 // the Sealless gift: no seals at all
+                    : com.noirm.master.MasterPerks.sealTicks(player, sealPhaseTicks(id, def)); // Swift Seals: faster hands
             if (seals == 0) {
                 execute(player, id, def, 1f); // no seals, or a reflex jutsu: at once
             } else {
@@ -521,7 +522,7 @@ public final class JutsuCaster {
         if (def.cast() == CastType.CHANNEL) {
             return false; // NPCs only use instant jutsu for now
         }
-        int seals = sealPhaseTicks(id, def);
+        int seals = com.noirm.run.RunRules.sealless(caster) ? 0 : sealPhaseTicks(id, def);
         if (seals > 0) {
             Casting casting = new Casting(id, def, -1, 0f, true, charge, seals);
             CASTING.put(caster, casting);
@@ -729,6 +730,9 @@ public final class JutsuCaster {
         }
         if (com.noirm.aburame.Drain.isDrained(caster)) {
             return Result.DRAINED; // eaten down to nothing: no chakra to mould (docs/ABURAME.md, 2.5)
+        }
+        if (com.noirm.run.RunRules.blocksSeals(caster, id, def)) {
+            return Result.NO_SEALS; // a world without hand seals (docs/WAVE_UNIQUE_RUNS.md)
         }
         if (def.isAburame() && !com.noirm.aburame.Colony.canCast(caster, def)) {
             return Result.NEEDS_COLONY; // insect techniques need a colony, a hive rank and the insects to send

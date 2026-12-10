@@ -323,7 +323,8 @@ public final class TrainingSystem {
         // Clan blood and talents: a flat amount, then the whole pool ×(1 + chakra_pool) (the Uzumaki's huge reserves).
         float flat = com.noirm.traits.Perks.get(data, com.noirm.traits.Perk.MAX_CHAKRA);
         // poolMultiplier counts a sealed beast's chakra on top of an already huge pool (the Uzumaki).
-        float pool = com.noirm.traits.Perks.poolMultiplier(data) - 1f;
+        // A scarce-chakra world halves every pool (docs/WAVE_UNIQUE_RUNS.md): ×0.5 on the whole, so it nets out here too.
+        float pool = com.noirm.traits.Perks.poolMultiplier(data) * com.noirm.run.RunRules.chakraScale() - 1f;
         bonus += flat + pool * (ShinobiData.DEFAULT_MAX_CHAKRA + bonus + flat);
         float applied = data.training().appliedChakraBonus();
         if (Math.abs(bonus - applied) > 1e-4) {

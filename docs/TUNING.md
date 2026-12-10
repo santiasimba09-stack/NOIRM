@@ -261,7 +261,7 @@ Ranges are "safe" in the sense that nothing breaks; outside them, things still w
 | The Bloodline Purge more or less often, easier to end | `data/noirm/living/tuning.json` → `purge.chance` (0.3), `heat` (15), `camps` (4), `refugees_per_camp` (3), `rescues_to_end` (8), `rescue_ryo` (120) | Chance per world; heat for kekkei genkai users; camps; refugees saved to end it | — | `/reload` |
 | Background events (the chronicle) | `data/noirm/living/tuning.json` → `chronicle.events_per_day_max` (2), `event_chance` (0.6), `parent_hurt_chance` (0.25), `parent_killed_chance` (0.06), `kage_dies_chance` (0.04) | Events per day; chances a raid hurts or kills a parent | — | `/reload` |
 | Origins: start, gear, trust, parents | `data/noirm/living/origins/<id>.json` (`start`, `gear`, `ryo`, `trust.shop`, `trust.heat`, `parents`, `quest`, `weight`) | Where you start (village, town, wild, far_wild, mountain), what you carry, shop price factor, starting heat | shop 0.5–1.5 | `/reload` (new characters) |
-| Origin rerolls and first quests | `data/noirm/living/tuning.json` → `origin.rerolls` (3), `earn_ryo` (300), `root_kills` (3), `meditate_seconds` (60), `quest_ryo` (200) | Rerolls in the creator; quest goals; quest reward | — | `/reload` |
+| Origin rerolls and first quests | rerolls: the world's run settings since 0.43.0 (the World Table, `/noirm run rolls origin <n>`); `data/noirm/living/tuning.json` → `earn_ryo` (300), `root_kills` (3), `meditate_seconds` (60), `quest_ryo` (200) | Rerolls in the creator; quest goals; quest reward | — | `/reload` |
 | Parents teach more often, heal faster | `data/noirm/living/tuning.json` → `parents.teach_cooldown_days` (1), `visit_range` (64), `lost_find_range` (24), `hurt_days` (3), `drill_xp` (40) | Days between lessons; blocks; days hurt; drill XP | — | `/reload` |
 | The rival grows faster or slower | `data/noirm/living/tuning.json` → `rival.growth_per_day` (1.5), `catch_up_gap` (0.3), `catch_up_factor` (2), `max_level` (200), `start_factor` (1) | Level points a day; how far behind before they push harder; cap; start vs your power | growth 0–5 | `/reload` |
 | The rival shows up less, takes less | `data/noirm/living/tuning.json` → `rival.enabled` (true), `action_chance` (0.7), `flee_health` (0.3), `win_ryo_share` (0.1), `master_away_days` (2), `beaten_xp` (80) | Chance they act each day; health share at which they flee; share of your ryo they take when they win | — | `/reload` |
@@ -315,10 +315,22 @@ Ranges are "safe" in the sense that nothing breaks; outside them, things still w
 | Kara cell loot | code `science/ScienceLoot` → `REAGENT_CHANCE` (0.6), `DRUG_CHANCE` (0.4), `NOTES_CHANCE` (0.12), `FORMULA_CHANCE` (0.2) | Chance per Kara cell member | 0–1 | code |
 | Bench recipes | code `science/LabRecipes.ALL` | What each lab item costs at the tool bench | | code |
 
+### The world table and run settings (docs/WAVE_UNIQUE_RUNS.md, 0.43.0)
+
+Most of these are set per world on the World Table before the world is made, or later with `/noirm run ...` (cheats).
+
+| Wish | File and key | What the number means | Safe range | Apply |
+|---|---|---|---|---|
+| Where the tiers start | data `run/tiers.json` → `civilian` (0.10), `genin` (0.04), `chunin` (0.015), `jonin` (0.005), `kage` (0.001) | The lowest base share (of its category) for each tier; anything rarer than `kage` is Sage | 0–1, falling | data + `/reload` |
+| Presets | code `run/RunPreset` | Each preset's rerolls, tier multipliers, jinchūriki chance, kekkei genkai and eyes multipliers, era, people, storyteller, quirk chance | | code |
+| Limits and pity | code `run/RunSettings` → `MAX_ROLLS` (20), `MAX_MULT` (10), `PITY_STEP` (0.25), `DEFAULT_JINCHURIKI` (0.03), `DEFAULT_QUIRK` (1/3) | Most rerolls per part; highest multiplier; odds a pity miss adds; born jinchūriki default; surprise quirk default | | code |
+| Scarce chakra | code `run/RunRules` → `SCARCE_CHAKRA` (0.5), `SCARCE_REGEN` (0.5), `SCARCE_MELEE` (1.2), `SCARCE_HEALTH` (0.2) | Max chakra ×, regen ×, melee damage ×, extra health share | | code |
+| The Sealless gift | data `traits/sealless.json` → `weight` (2) | How often it's rolled (a rare gift) | 0–10 | data + `/reload` |
+
 ## Telling Claude what you changed
 
 If a number you found feels right, tell Claude the file, the key and the new value so it goes into the mod for
 everyone. If something broke after a change, delete your copy from the tuning pack, `/reload`, and say which file it was.
 | The engineered body's dial, heat and last stand | code `dna/Engineered` | `ATTACK_DAMAGE` 0.45, `DEFENCE_TAKEN` −0.35, `HOT` 0.8, `HEAT_RATE` 25/s, `SHUTDOWN_TICKS` 100, `LAST_STAND_TICKS` 1200 | | code |
 | The Kāma | code `dna/Kama` | `GROWTH` 0.5 %/s while released, `ABSORB_CHANCE` 0.25, `ABSORB_CHAKRA` 10, stages 25/50/80, `AFTER_FIT` 70 | | code |
-| Birth rerolls, kill switch | code `dna/Births` | `REROLLS` 3, `KILL_SWITCH_DAILY` 0.04, `KILL_SWITCH_TICKS` 120 | | code |
+| Birth rerolls, kill switch | rerolls: the world's run settings since 0.43.0 (`/noirm run rolls birth <n>`); code `dna/Births` | `KILL_SWITCH_DAILY` 0.04, `KILL_SWITCH_TICKS` 120 | | code |

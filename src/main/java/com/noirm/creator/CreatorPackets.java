@@ -4,6 +4,7 @@ import com.noirm.clan.Clan;
 import com.noirm.clan.ClanIdentity;
 import com.noirm.clan.ClanTrait;
 import com.noirm.clan.Nature;
+import com.noirm.clan.WorldClans;
 import com.noirm.player.ShinobiCapability;
 import com.noirm.player.ShinobiData;
 import net.minecraft.network.FriendlyByteBuf;
@@ -210,7 +211,8 @@ public final class CreatorPackets {
      * holds every roll seen (genetics modes) or the current clan (appearance mode).
      */
     public record State(int mode, boolean held, int rerollsLeft, int chosen, List<RollView> rolls, PlayerLook look, int talentRerollsLeft,
-                        String origin, int originRerollsLeft, String birth, float birthQuality, String birthRarity, int birthRerollsLeft) {
+                        String origin, int originRerollsLeft, String birth, float birthQuality, String birthRarity, int birthRerollsLeft,
+                        RunView run) {
         public static State of(ServerPlayer player, ShinobiData data) {
             CreatorData creator = data.creator();
             List<RollView> rolls = new ArrayList<>();
@@ -230,7 +232,7 @@ public final class CreatorPackets {
                     // the birth (docs/WAVE_GENETICS.md G1): a secret one shows as a village birth
                     creator.birthSecret() ? com.noirm.dna.Births.VILLAGE : creator.birth(), creator.birthQuality(),
                     com.noirm.dna.Births.get(creator.birthSecret() ? com.noirm.dna.Births.VILLAGE : creator.birth()).rarity(),
-                    creator.birthRerollsLeft());
+                    creator.birthRerollsLeft(), RunView.of(player, creator));
         }
 
         public CreatorData.Mode modeEnum() {
@@ -252,6 +254,7 @@ public final class CreatorPackets {
             buf.writeFloat(birthQuality);
             buf.writeUtf(birthRarity, 32);
             buf.writeByte(birthRerollsLeft);
+            run.encode(buf);
         }
 
         static State decode(FriendlyByteBuf buf) {
@@ -259,7 +262,7 @@ public final class CreatorPackets {
             boolean held = buf.readBoolean();
             int left = buf.readByte();
             int chosen = buf.readByte();
-            int n = Math.min(buf.readVarInt(), 16);
+            int n = Math.min(buf.readVarInt(), 64);
             List<RollView> rolls = new ArrayList<>();
             for (int i = 0; i < n; i++) {
                 rolls.add(RollView.decode(buf));
@@ -267,12 +270,91 @@ public final class CreatorPackets {
             PlayerLook look = PlayerLook.decode(buf);
             int talentLeft = buf.readByte();
             return new State(mode, held, left, chosen, rolls, look, talentLeft, buf.readUtf(64), buf.readByte(),
-                    buf.readUtf(64), buf.readFloat(), buf.readUtf(32), buf.readByte());
+                    buf.readUtf(64), buf.readFloat(), buf.readUtf(32), buf.readByte(), RunView.decode(buf));
         }
 
         void handle(Supplier<NetworkEvent.Context> context) {
             DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> com.noirm.client.ClientCreator.state(this));
             context.get().setPacketHandled(true);
+        }
+    }
+
+    /**
+     * The run's side of the creator (docs/WAVE_UNIQUE_RUNS.md): each part's pool size, the shared pool, pity, and the
+     * real odds of what's on screen (each clan roll's dominant clan, the origin, the birth), with their tiers.
+     */
+    public record RunView(int[] totals, int sharedLeft, int sharedTotal, boolean pity, int[] misses, float[] clanChances,
+                          int[] clanTiers, float originChance, int originTier, float birthChance, int birthTier) {
+        static RunView of(ServerPlayer player, CreatorData creator) {
+            com.noirm.run.RunSettings s = com.noirm.run.RunSettings.current();
+            com.noirm.run.RunSettings.Part[] parts = com.noirm.run.RunSettings.Part.values();
+            int[] totals = new int[parts.length];
+            int[] misses = new int[parts.length];
+            for (int i = 0; i < parts.length; i++) {
+                totals[i] = s.rolls(parts[i]);
+                misses[i] = creator.misses(parts[i]);
+            }
+            List<GeneticRoll> seen = creator.mode().genetics() ? creator.rolls() : List.of();
+            float[] chances = new float[seen.size()];
+            int[] tiers = new int[seen.size()];
+            WorldClans clans = WorldClans.get(player.server);
+            float generated = 1f - com.noirm.run.RunOdds.canonShare(s, com.noirm.clan.ClanOdds.get().canonShare());
+            for (int i = 0; i < chances.length; i++) {
+                String id = seen.get(i).clanId();
+                boolean canon = clans.find(id).map(Clan::canon).orElse(false);
+                chances[i] = canon ? com.noirm.run.RunCatalog.chanceNow(com.noirm.run.RunSettings.Category.CLANS, id) : generated;
+                tiers[i] = canon ? com.noirm.run.RunCatalog.tierNow(com.noirm.run.RunSettings.Category.CLANS, id).ordinal() : 0;
+            }
+            String origin = creator.origin();
+            String birth = creator.birthSecret() ? com.noirm.dna.Births.VILLAGE : creator.birth();
+            return new RunView(totals, creator.sharedLeft(), s.shared(), s.pity(), misses, chances, tiers,
+                    origin.isEmpty() ? 0f : com.noirm.run.RunCatalog.chanceNow(com.noirm.run.RunSettings.Category.ORIGINS, origin),
+                    origin.isEmpty() ? 0 : com.noirm.run.RunCatalog.tierNow(com.noirm.run.RunSettings.Category.ORIGINS, origin).ordinal(),
+                    birth.isEmpty() ? 0f : com.noirm.run.RunCatalog.chanceNow(com.noirm.run.RunSettings.Category.BIRTHS, birth),
+                    birth.isEmpty() ? 0 : com.noirm.run.RunCatalog.tierNow(com.noirm.run.RunSettings.Category.BIRTHS, birth).ordinal());
+        }
+
+        /** Pool size of a part (CLAN, GIFTS, ORIGIN, BIRTH). */
+        public int total(com.noirm.run.RunSettings.Part part) {
+            return totals[part.ordinal()];
+        }
+
+        public int misses(com.noirm.run.RunSettings.Part part) {
+            return misses[part.ordinal()];
+        }
+
+        void encode(FriendlyByteBuf buf) {
+            buf.writeVarIntArray(totals);
+            buf.writeByte(sharedLeft);
+            buf.writeByte(sharedTotal);
+            buf.writeBoolean(pity);
+            buf.writeVarIntArray(misses);
+            buf.writeVarInt(clanChances.length);
+            for (int i = 0; i < clanChances.length; i++) {
+                buf.writeFloat(clanChances[i]);
+                buf.writeByte(clanTiers[i]);
+            }
+            buf.writeFloat(originChance);
+            buf.writeByte(originTier);
+            buf.writeFloat(birthChance);
+            buf.writeByte(birthTier);
+        }
+
+        static RunView decode(FriendlyByteBuf buf) {
+            int[] totals = buf.readVarIntArray(8);
+            int sharedLeft = buf.readByte();
+            int sharedTotal = buf.readByte();
+            boolean pity = buf.readBoolean();
+            int[] misses = buf.readVarIntArray(8);
+            int n = Math.min(buf.readVarInt(), 64);
+            float[] chances = new float[n];
+            int[] tiers = new int[n];
+            for (int i = 0; i < n; i++) {
+                chances[i] = buf.readFloat();
+                tiers[i] = buf.readByte();
+            }
+            return new RunView(totals, sharedLeft, sharedTotal, pity, misses, chances, tiers, buf.readFloat(), buf.readByte(),
+                    buf.readFloat(), buf.readByte());
         }
     }
 

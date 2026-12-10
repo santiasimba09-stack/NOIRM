@@ -59,6 +59,10 @@ public final class CreatorData {
     private float birthQuality = 1f;
     private boolean birthSecret;
     private int birthRerollsUsed;
+    /** Rerolls taken from the run's shared pool once a part's own pool ran dry (docs/WAVE_UNIQUE_RUNS.md). */
+    private int sharedUsed;
+    /** Pity: rerolls per part since the last Jōnin-tier or rarer result (counted only while the run has pity on). */
+    private final int[] misses = new int[com.noirm.run.RunSettings.Part.values().length];
 
     /** The player's look, or null if they never made one (older characters: their own skin). */
     public PlayerLook look() {
@@ -125,6 +129,8 @@ public final class CreatorData {
         chosen = 0;
         rerollsUsed = 0;
         talentRerollsUsed = 0;
+        sharedUsed = 0;
+        java.util.Arrays.fill(misses, 0);
     }
 
     /** Rolls saved before talents existed get theirs (biased by the roll's clan). */
@@ -188,8 +194,9 @@ public final class CreatorData {
         talentRerollsUsed++;
     }
 
+    /** Gift (talent) rerolls left in its own pool (the run's settings). */
     public int talentRerollsLeft() {
-        return Math.max(0, CharacterCreator.MAX_TALENT_REROLLS - talentRerollsUsed);
+        return own(com.noirm.run.RunSettings.Part.GIFTS);
     }
 
     public int chosen() {
@@ -212,8 +219,70 @@ public final class CreatorData {
         rerollsUsed++;
     }
 
+    /** Clan rerolls left in its own pool (the run's settings). */
     public int rerollsLeft() {
-        return Math.max(0, CharacterCreator.MAX_REROLLS - rerollsUsed);
+        return own(com.noirm.run.RunSettings.Part.CLAN);
+    }
+
+    // ---------------------------------------------------------------- the run's pools (docs/WAVE_UNIQUE_RUNS.md)
+
+    private int used(com.noirm.run.RunSettings.Part part) {
+        return switch (part) {
+            case CLAN -> rerollsUsed;
+            case GIFTS -> talentRerollsUsed;
+            case ORIGIN -> originRerollsUsed;
+            case BIRTH -> birthRerollsUsed;
+        };
+    }
+
+    /** What's left of a part's own pool. */
+    public int own(com.noirm.run.RunSettings.Part part) {
+        return Math.max(0, com.noirm.run.RunSettings.current().rolls(part) - used(part));
+    }
+
+    /** What's left of the shared pool. */
+    public int sharedLeft() {
+        return Math.max(0, com.noirm.run.RunSettings.current().shared() - sharedUsed);
+    }
+
+    public int sharedUsed() {
+        return sharedUsed;
+    }
+
+    /** A reroll of this part is possible: its own pool, then the shared one. */
+    public boolean canReroll(com.noirm.run.RunSettings.Part part) {
+        return own(part) > 0 || sharedLeft() > 0;
+    }
+
+    /** Spends a reroll of this part: its own pool first, then the shared one. */
+    void spend(com.noirm.run.RunSettings.Part part) {
+        if (own(part) > 0) {
+            switch (part) {
+                case CLAN -> rerollsUsed++;
+                case GIFTS -> talentRerollsUsed++;
+                case ORIGIN -> originRerollsUsed++;
+                case BIRTH -> birthRerollsUsed++;
+            }
+        } else {
+            sharedUsed++;
+        }
+    }
+
+    /** Every reroll spent on this character, shared pool included (0 = Child of Fate). */
+    public int totalUsed() {
+        return Math.max(0, rerollsUsed + talentRerollsUsed + originRerollsUsed + birthRerollsUsed + sharedUsed);
+    }
+
+    public int misses(com.noirm.run.RunSettings.Part part) {
+        return misses[part.ordinal()];
+    }
+
+    /** After a reroll: a rare result clears this part's pity, anything else adds a miss (only while pity is on). */
+    void pityAfter(com.noirm.run.RunSettings.Part part, boolean rare) {
+        if (!com.noirm.run.RunSettings.current().pity()) {
+            return;
+        }
+        misses[part.ordinal()] = rare ? 0 : misses[part.ordinal()] + 1;
     }
 
     public String origin() {
@@ -224,8 +293,9 @@ public final class CreatorData {
         this.origin = origin == null ? "" : origin;
     }
 
+    /** Origin rerolls left in its own pool (the run's settings). */
     public int originRerollsLeft() {
-        return Math.max(0, com.noirm.living.LivingData.integer("origin.rerolls", 3) - originRerollsUsed);
+        return own(com.noirm.run.RunSettings.Part.ORIGIN);
     }
 
     public String birth() {
@@ -246,8 +316,9 @@ public final class CreatorData {
         this.birthSecret = secret;
     }
 
+    /** Birth rerolls left in its own pool (the run's settings). */
     public int birthRerollsLeft() {
-        return Math.max(0, com.noirm.dna.Births.REROLLS - birthRerollsUsed);
+        return own(com.noirm.run.RunSettings.Part.BIRTH);
     }
 
     void useBirthReroll() {
@@ -312,6 +383,8 @@ public final class CreatorData {
         tag.putFloat("BirthQuality", birthQuality);
         tag.putBoolean("BirthSecret", birthSecret);
         tag.putInt("BirthRerollsUsed", birthRerollsUsed);
+        tag.putInt("SharedUsed", sharedUsed);
+        tag.putIntArray("PityMisses", misses.clone());
         return tag;
     }
 
@@ -335,6 +408,11 @@ public final class CreatorData {
         birthQuality = tag.contains("BirthQuality") ? tag.getFloat("BirthQuality") : 1f;
         birthSecret = tag.getBoolean("BirthSecret");
         birthRerollsUsed = tag.getInt("BirthRerollsUsed");
+        sharedUsed = tag.getInt("SharedUsed");
+        int[] m = tag.getIntArray("PityMisses");
+        for (int i = 0; i < misses.length; i++) {
+            misses[i] = i < m.length ? Math.max(0, m[i]) : 0;
+        }
         // Talent sets per roll; rolls saved before talent rerolls existed start with their own set.
         talentSets.clear();
         talentChoice.clear();

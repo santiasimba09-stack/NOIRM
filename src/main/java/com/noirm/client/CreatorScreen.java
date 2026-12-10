@@ -99,6 +99,9 @@ public class CreatorScreen extends Screen implements NoirmStyled {
     private Tone activeTone = Tone.SKIN;
     /** How far each tab's body is scrolled (GUI px), and how tall it was last frame. */
     private final float[] scroll = new float[Tab.values().length];
+    /** The clan roll list's first shown roll when there are more rolls than fit (wheel to scroll), and the count last seen. */
+    private int rollScroll;
+    private int rollsSeenLast = -1;
     private int contentHeight;
     private final List<Hit> hits = new ArrayList<>();
     private final List<Bar> bars = new ArrayList<>();
@@ -839,26 +842,41 @@ public class CreatorScreen extends Screen implements NoirmStyled {
         y = rollCounters(g, x, y, w, seen, mx, my);
         int cardH = 31;
         int room = vy + vh - 30 - y;
-        int step = Math.min(cardH + 3, Math.max(22, room / Math.max(1, seen)));
-        for (int i = 0; i < seen; i++) {
+        int fit = Math.max(1, room / 22);
+        int step = seen <= fit ? Math.min(cardH + 3, Math.max(22, room / Math.max(1, seen))) : 22;
+        // more rolls than fit (a run with many rerolls): a window over them, following the newest; the wheel scrolls it
+        if (seen != rollsSeenLast) {
+            rollsSeenLast = seen;
+            rollScroll = Math.max(0, seen - fit);
+        }
+        rollScroll = Mth.clamp(rollScroll, 0, Math.max(0, seen - fit));
+        int first = seen <= fit ? 0 : rollScroll;
+        int listTop = y;
+        for (int i = first; i < Math.min(seen, first + fit); i++) {
             rollCard(g, x, y, w, rolls.get(i), i == state.chosen(), i, mx, my);
             y += step;
+        }
+        if (seen > fit) {
+            int trackH = fit * step;
+            int thumb = Math.max(8, trackH * fit / seen);
+            int ty = listTop + (trackH - thumb) * first / Math.max(1, seen - fit);
+            g.fill(x + w + 2, listTop, x + w + 3, listTop + trackH, FAINT);
+            g.fill(x + w + 1, ty, x + w + 4, ty + thumb, CHAKRA);
         }
         // the two reroll buttons, side by side
         int by = vy + vh - 25;
         int half = (w - 4) / 2;
-        boolean can = state.rerollsLeft() > 0;
-        Component label = can ? Component.translatable("creator.noirm.genetics.reroll", state.rerollsLeft())
-                : Component.translatable("creator.noirm.genetics.no_rerolls");
+        boolean can = canReroll(state.rerollsLeft());
+        Component label = rerollLabel("creator.noirm.genetics.reroll", "creator.noirm.genetics.no_rerolls", state.rerollsLeft());
         button(g, x, by, half, 14, cut(label, half - 8), can, mx, my, () -> send(CreatorPackets.Action.Kind.REROLL, 0),
-                List.of(label, Component.translatable("creator.noirm.genetics.reroll_tip", com.noirm.creator.CharacterCreator.MAX_ROLLS)));
-        boolean canTalents = state.talentRerollsLeft() > 0 && !rolls.isEmpty();
-        Component talentLabel = canTalents ? Component.translatable("creator.noirm.genetics.talent_reroll", state.talentRerollsLeft())
-                : Component.translatable("creator.noirm.genetics.no_talent_rerolls");
+                List.of(label, Component.translatable("creator.noirm.genetics.reroll_tip", state.run().total(com.noirm.run.RunSettings.Part.CLAN) + 1)));
+        boolean canTalents = canReroll(state.talentRerollsLeft()) && !rolls.isEmpty();
+        Component talentLabel = rerollLabel("creator.noirm.genetics.talent_reroll", "creator.noirm.genetics.no_talent_rerolls",
+                state.talentRerollsLeft());
         button(g, x + w - half, by, half, 14, cut(talentLabel, half - 8), canTalents, mx, my,
                 () -> send(CreatorPackets.Action.Kind.TALENT_REROLL, 0),
                 List.of(talentLabel, Component.translatable("creator.noirm.genetics.talent_reroll_tip",
-                        com.noirm.creator.CharacterCreator.MAX_TALENT_REROLLS)));
+                        state.run().total(com.noirm.run.RunSettings.Part.GIFTS))));
     }
 
     /**
@@ -866,8 +884,8 @@ public class CreatorScreen extends Screen implements NoirmStyled {
      * the player always sees what's left. Returns the y below them.
      */
     private int rollCounters(GuiGraphics g, int x, int y, int w, int seen, int mx, int my) {
-        int clanTotal = com.noirm.creator.CharacterCreator.MAX_ROLLS;
-        int talentTotal = com.noirm.creator.CharacterCreator.MAX_TALENT_REROLLS;
+        int clanTotal = state.run().total(com.noirm.run.RunSettings.Part.CLAN) + 1;
+        int talentTotal = state.run().total(com.noirm.run.RunSettings.Part.GIFTS);
         String clan = Component.translatable("creator.noirm.genetics.clan_left", state.rerollsLeft(), clanTotal - 1).getString();
         String talents = Component.translatable("creator.noirm.genetics.talents_left", state.talentRerollsLeft(), talentTotal).getString();
         int cw = Ui.chip(g, font, x, y, clan, state.rerollsLeft() > 0 ? CHAKRA : FAINT);
@@ -880,6 +898,28 @@ public class CreatorScreen extends Screen implements NoirmStyled {
         }
         int tw = Ui.chip(g, font, tx, y, talents, state.talentRerollsLeft() > 0 ? TALENT : FAINT);
         hits.add(new Hit(tx, y, tw, 11, null, List.of(Component.translatable("creator.noirm.genetics.talents_left_tip"))));
+        // the run's shared pool and pity (docs/WAVE_UNIQUE_RUNS.md)
+        int ex = tx + tw + 4;
+        if (state.run().sharedTotal() > 0) {
+            String shared = Component.translatable("creator.noirm.run.shared_chip", state.run().sharedLeft(), state.run().sharedTotal()).getString();
+            if (ex + font.width(shared) + 6 > x + w) {
+                ex = x;
+                y += 13;
+            }
+            int sw = Ui.chip(g, font, ex, y, shared, state.run().sharedLeft() > 0 ? GOLD : FAINT);
+            hits.add(new Hit(ex, y, sw, 11, null, List.of(Component.translatable("creator.noirm.run.shared_tip"))));
+            ex += sw + 4;
+        }
+        if (state.run().pity()) {
+            int misses = state.run().misses(com.noirm.run.RunSettings.Part.CLAN);
+            String pity = Component.translatable("creator.noirm.run.pity_chip", Math.round(misses * com.noirm.run.RunSettings.PITY_STEP * 100)).getString();
+            if (ex + font.width(pity) + 6 > x + w) {
+                ex = x;
+                y += 13;
+            }
+            int pw2 = Ui.chip(g, font, ex, y, pity, misses > 0 ? GOLD : FAINT);
+            hits.add(new Hit(ex, y, pw2, 11, null, List.of(Component.translatable("creator.noirm.run.pity_tip"))));
+        }
         return y + 14;
     }
 
@@ -894,11 +934,19 @@ public class CreatorScreen extends Screen implements NoirmStyled {
             g.fill(x, y, x + 1, y + h, CHAKRA);
         }
         MutableComponent name = bloodName(roll);
-        g.drawString(font, cut(name, w - 60), x + 5, y + 3, roll.canon() ? RED : GOLD, false);
+        // the real odds of this roll's clan under the run's settings (docs/WAVE_UNIQUE_RUNS.md)
+        String odds = index >= 0 && index < state.run().clanChances().length
+                ? Component.translatable("creator.noirm.run.one_in", com.noirm.run.RunOdds.oneIn(state.run().clanChances()[index])).getString() : "";
+        int oddsW = odds.isEmpty() ? 0 : font.width(odds) + 6;
+        if (!odds.isEmpty()) {
+            com.noirm.run.RunSettings.Tier tier = tierOf(state.run().clanTiers()[index]);
+            g.drawString(font, odds, x + w - 5 - font.width(odds), y + 3, tier.colour, false);
+        }
+        g.drawString(font, cut(name, w - 60 - oddsW), x + 5, y + 3, roll.canon() ? RED : GOLD, false);
         int pickerHit = -1;
         if (chosen) {
             Component kept = Component.translatable("creator.noirm.genetics.kept");
-            int kx = x + w - 5 - font.width(kept);
+            int kx = x + w - 5 - oddsW - font.width(kept);
             g.drawString(font, kept, kx, y + 3, CHAKRA, false);
             if (index >= 0 && roll.talentSets() > 1) {
                 pickerHit = talentPicker(g, kx - 4, y + 3, roll, mx, my);
@@ -932,6 +980,12 @@ public class CreatorScreen extends Screen implements NoirmStyled {
         }
         List<Component> tip = new ArrayList<>();
         tip.add(Component.literal(roll.clanName()).withStyle(s -> s.withColor(roll.canon() ? RED : GOLD)));
+        if (!odds.isEmpty()) {
+            com.noirm.run.RunSettings.Tier tier = tierOf(state.run().clanTiers()[index]);
+            tip.add(Component.translatable("creator.noirm.run.odds_tip", Component.translatable("run.noirm.tier." + tier.key()),
+                    com.noirm.run.RunOdds.percent(state.run().clanChances()[index]), com.noirm.run.RunOdds.oneIn(state.run().clanChances()[index]))
+                    .withStyle(st -> st.withColor(tier.colour & 0xFFFFFF)));
+        }
         if (roll.canon()) {
             tip.add(Component.translatable("creator.noirm.genetics.canon"));
         }
@@ -1057,7 +1111,8 @@ public class CreatorScreen extends Screen implements NoirmStyled {
         String id = state.origin();
         MutableComponent name = Component.translatable("living.origin." + id).withStyle(s -> s.withBold(true));
         g.drawString(font, cut(name, w), x, y, GOLD, false);
-        y += 14;
+        y += 11;
+        y = oddsLine(g, x, y, w, state.run().originChance(), state.run().originTier(), com.noirm.run.RunSettings.Part.ORIGIN) + 3;
         for (String part : new String[] {"desc", "start", "parents", "quest"}) {
             for (FormattedCharSequence line : font.split(Component.translatable("living.origin." + id + "." + part), w)) {
                 if (y > vy + vh - 40) {
@@ -1069,9 +1124,8 @@ public class CreatorScreen extends Screen implements NoirmStyled {
             y += 4;
         }
         int by = vy + vh - 25;
-        boolean can = state.originRerollsLeft() > 0;
-        Component label = can ? Component.translatable("creator.noirm.origin.reroll", state.originRerollsLeft())
-                : Component.translatable("creator.noirm.origin.no_rerolls");
+        boolean can = canReroll(state.originRerollsLeft());
+        Component label = rerollLabel("creator.noirm.origin.reroll", "creator.noirm.origin.no_rerolls", state.originRerollsLeft());
         button(g, x, by, w, 14, cut(label, w - 8), can, mx, my, () -> send(CreatorPackets.Action.Kind.REROLL_ORIGIN, 0),
                 List.of(label, Component.translatable("creator.noirm.origin.reroll_tip")));
     }
@@ -1097,7 +1151,8 @@ public class CreatorScreen extends Screen implements NoirmStyled {
         y += 12;
         Component rarity = Component.translatable("creator.noirm.birth.rarity." + (state.birthRarity().isEmpty() ? "common" : state.birthRarity()));
         g.drawString(font, cut(rarity, w), x, y, colour, false);
-        y += 12;
+        y += 11;
+        y = oddsLine(g, x, y, w, state.run().birthChance(), state.run().birthTier(), com.noirm.run.RunSettings.Part.BIRTH) + 3;
         if ("perfect_clone".equals(id)) {
             g.drawString(font, cut(Component.translatable("creator.noirm.birth.quality_line", Math.round(state.birthQuality() * 100)), w),
                     x, y, PAPER, false);
@@ -1123,11 +1178,51 @@ public class CreatorScreen extends Screen implements NoirmStyled {
         Component tradeLabel = Component.translatable("creator.noirm.birth.trade", state.originRerollsLeft());
         button(g, x, by - 18, w, 14, cut(tradeLabel, w - 8), trade, mx, my, () -> send(CreatorPackets.Action.Kind.TRADE_FOR_BIRTH, 0),
                 List.of(tradeLabel, Component.translatable("creator.noirm.birth.trade_tip")));
-        boolean can = state.birthRerollsLeft() > 0;
-        Component label = can ? Component.translatable("creator.noirm.birth.reroll", state.birthRerollsLeft())
-                : Component.translatable("creator.noirm.birth.no_rerolls");
+        boolean can = canReroll(state.birthRerollsLeft());
+        Component label = rerollLabel("creator.noirm.birth.reroll", "creator.noirm.birth.no_rerolls", state.birthRerollsLeft());
         button(g, x, by, w, 14, cut(label, w - 8), can, mx, my, () -> send(CreatorPackets.Action.Kind.REROLL_BIRTH, 0),
                 List.of(label, Component.translatable("creator.noirm.birth.reroll_tip")));
+    }
+
+    // ---------------------------------------------------------------- the run (docs/WAVE_UNIQUE_RUNS.md)
+
+    /** A reroll is possible: its own pool, or the run's shared pool. */
+    private boolean canReroll(int own) {
+        return own > 0 || state.run().sharedLeft() > 0;
+    }
+
+    /** "Reroll (3 left)", "Reroll (shared pool: 2)" or "No rerolls left". */
+    private Component rerollLabel(String key, String noneKey, int own) {
+        if (own > 0) {
+            return Component.translatable(key, own);
+        }
+        if (state.run().sharedLeft() > 0) {
+            return Component.translatable("creator.noirm.run.shared_reroll", state.run().sharedLeft());
+        }
+        return Component.translatable(noneKey);
+    }
+
+    private static com.noirm.run.RunSettings.Tier tierOf(int ordinal) {
+        com.noirm.run.RunSettings.Tier[] tiers = com.noirm.run.RunSettings.Tier.values();
+        return ordinal >= 0 && ordinal < tiers.length ? tiers[ordinal] : com.noirm.run.RunSettings.Tier.CIVILIAN;
+    }
+
+    /** "Jōnin · 1 in 74" in the tier's colour, and the pity line while pity is on. Returns the y below. */
+    private int oddsLine(GuiGraphics g, int x, int y, int w, float chance, int tierOrdinal, com.noirm.run.RunSettings.Part part) {
+        if (chance > 0f) {
+            com.noirm.run.RunSettings.Tier tier = tierOf(tierOrdinal);
+            Component line = Component.translatable("creator.noirm.run.odds_line", Component.translatable("run.noirm.tier." + tier.key()),
+                    com.noirm.run.RunOdds.oneIn(chance), com.noirm.run.RunOdds.percent(chance));
+            g.drawString(font, cut(line, w), x, y, tier.colour, false);
+            y += 10;
+        }
+        if (state.run().pity()) {
+            int misses = state.run().misses(part);
+            g.drawString(font, cut(Component.translatable("creator.noirm.run.pity_line", Math.round(misses * com.noirm.run.RunSettings.PITY_STEP * 100)),
+                    w), x, y, misses > 0 ? GOLD : FAINT, false);
+            y += 10;
+        }
+        return y;
     }
 
     private static int birthColour(String rarity) {
@@ -1251,7 +1346,7 @@ public class CreatorScreen extends Screen implements NoirmStyled {
         g.drawString(font, Component.translatable("creator.noirm.clan.talents"), x, y, DIM, false);
         if (state.modeEnum().genetics()) {
             String left = Component.translatable("creator.noirm.clan.talent_rerolls_short", state.talentRerollsLeft(),
-                    com.noirm.creator.CharacterCreator.MAX_TALENT_REROLLS).getString();
+                    state.run().total(com.noirm.run.RunSettings.Part.GIFTS)).getString();
             int lw = font.width(left);
             g.drawString(font, left, x + w - lw, y, state.talentRerollsLeft() > 0 ? TALENT : FAINT, false);
             hits.add(new Hit(x + w - lw, y, lw, 9, null, List.of(Component.translatable("creator.noirm.genetics.talents_left_tip"))));
@@ -1636,6 +1731,11 @@ public class CreatorScreen extends Screen implements NoirmStyled {
     public boolean mouseScrolled(double mouseX, double mouseY, double delta) {
         if (inViewport(mouseX, mouseY)) {
             zoomTarget = Mth.clamp(zoomTarget + (float) delta * 0.25f, 0.8f, 2.8f);
+            return true;
+        }
+        // the genetics tab's roll list, when there are more rolls than fit
+        if (tab == Tab.GENETICS && mouseX >= px && mouseX < px + pw && mouseY >= contentTop() && mouseY < contentBottom()) {
+            rollScroll -= (int) Math.signum(delta);
             return true;
         }
         // over a tab body that's longer than the panel, the wheel scrolls it

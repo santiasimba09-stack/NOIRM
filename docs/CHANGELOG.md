@@ -2,6 +2,35 @@
 
 Newest first. One entry per working session or PR.
 
+## 2026-12-10 — Unique runs wave 1 "The world table" (= v0.43.0) (branch `claude/project-thread-88nn9f`; protocol 55)
+
+The first of 17 waves from the owner's 539 answers on the "Unique Runs Ideas" page. Plan and as-built notes:
+[`WAVE_UNIQUE_RUNS.md`](WAVE_UNIQUE_RUNS.md) (wave 1).
+
+- **The World Table** (`client/run/NoirmWorldScreen`): opens by itself when you make a new world (and from a
+  **NOIRM...** button on Create World). A map that unfolds on a desk with a candle, brass tacks and ink, four tabs:
+  **Story** (five presets as stamped seals: Canon story, Chaos, Hard life, Legend run, Custom; era, people, storyteller),
+  **Rolls** (rerolls 0–20 for clan, gifts, origin and birth, a shared pool, pity), **Odds** (a multiplier per tier per
+  category, an own multiplier per item, canon share, kekkei genkai, eyes, born jinchūriki, and the live odds of every
+  clan, birth, origin and gift) and **Rules**. Copy and Paste a world code (`NR1-...`, every setting plus the seed).
+- **Run settings** (package `run`): saved per world; a new world adopts what the table chose, older worlds get Canon
+  story. Six odds tiers with canon names (Civilian, Genin, Chūnin, Jōnin, Kage, Sage) from each item's base share
+  (`data/noirm/run/tiers.json`). The odds reach NPCs too (clan rolls are shared).
+- **Rerolls:** each part has its own pool, then the shared pool. Canon story gives 6/6/4/4 +3 shared (was 4/5/3/3).
+  **Pity** (off by default): each miss of a Jōnin-or-rarer result adds +25 % to those odds for that part.
+- **World rules:** scarce chakra (chakra and regen ×0.5, melee and health ×1.2), no hand seals (and the rare new gift
+  **Sealless**), free beasts (never sealed, no jinchūriki anywhere), everyone has a kekkei genkai, long days. A world
+  rolls a surprise **quirk** 1 in 3 by default. The era sets the tech age (Boruto modern; Warring States and Third War
+  classic); era, people and storyteller are saved now and do more in waves 13 and 14.
+- **The run card** (`/noirm run card`, and after the creator): your clan, gifts, birth and origin with their tier and
+  "1 in N", the rerolls used, the rarest pull, the world summary; no rerolls at all names you a **Child of Fate**.
+- **The creator** shows the shared pool, the pity counter and each roll's real odds; the genetics list scrolls.
+- **Commands:** `/noirm run` (show, card, code, odds; cheats: preset, rolls, shared, tier, item, canonshare,
+  jinchuriki, kekkei, eyes, rule, quirk, pity, canon, era, storyteller, load).
+- Art from `tools/uigen/gen_world_table.py` (desk, map, seals and tokens atlas, candle light, vignette).
+- `.gitignore` ignores only the top-level `run/` folder now (it hid every package named `run`).
+- 14 new game tests (`RunGameTests`).
+
 ## 2026-12-10 — S2 "The mindscape" (= v0.42.0) (branch `claude/project-thread-88nn9f`; protocol 54)
 
 Part 2 of the science wave, from the owner's mindscape answers. As-built notes: [`WAVE_SCIENCE.md`](WAVE_SCIENCE.md) (S2).

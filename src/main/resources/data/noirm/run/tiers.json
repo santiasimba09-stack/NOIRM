@@ -1,0 +1,7 @@
+{
+  "civilian": 0.10,
+  "genin": 0.04,
+  "chunin": 0.015,
+  "jonin": 0.005,
+  "kage": 0.001
+}

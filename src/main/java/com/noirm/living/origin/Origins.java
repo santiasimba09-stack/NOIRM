@@ -41,24 +41,15 @@ public final class Origins {
 
     private Origins() {}
 
-    /** A weighted random origin from the data (clan_heir if none loaded). */
+    /** A weighted random origin under the run's odds (docs/WAVE_UNIQUE_RUNS.md); clan_heir-or-canon if none loaded. */
     public static String roll(RandomSource r) {
         Map<String, JsonObject> all = LivingData.origins();
         if (all.isEmpty()) {
             return CANON.get(r.nextInt(CANON.size()));
         }
-        float total = 0;
-        for (JsonObject o : all.values()) {
-            total += Math.max(0f, LivingData.num(o, "weight", 1f));
-        }
-        float pick = r.nextFloat() * total;
-        for (Map.Entry<String, JsonObject> e : all.entrySet()) {
-            pick -= Math.max(0f, LivingData.num(e.getValue(), "weight", 1f));
-            if (pick <= 0) {
-                return e.getKey();
-            }
-        }
-        return all.keySet().iterator().next();
+        String id = com.noirm.run.RunCatalog.pick(com.noirm.run.RunSettings.Category.ORIGINS,
+                com.noirm.run.RunCatalog.serverItems(com.noirm.run.RunSettings.Category.ORIGINS), 1f, r);
+        return id == null ? all.keySet().stream().sorted().findFirst().orElse("clan_heir") : id;
     }
 
     public static boolean exists(String id) {

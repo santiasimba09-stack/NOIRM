@@ -91,3 +91,17 @@ setting (cheats). Some settings change later (odds and storyteller yes, era and 
   textures come from `tools/uigen/gen_world_table.py`. The screen reads the built-in clan, birth, origin and gift data
   from the mod jar for its live odds (there is no server at the title screen).
 - Tests: `RunGameTests`.
+
+**As built (0.43.0):**
+- The World Table opens by itself the first time a Create World screen appears (a new instance clears any old
+  choice), and again from its **NOIRM...** button. Done keeps the choice for the world being made; a new world
+  (no run data, game time 0) adopts it at server start, rolls its quirk from the seed, and greets players with the
+  quirk once. Worlds made before 0.43.0 load as Canon story with no quirk and say so on the run card.
+- The test server always runs `RunSettings.classic()` (4/5/3/3, no shared pool, no rules), and clan rolls keep the
+  integer weights, so with classic settings every random draw is the same as before.
+- Under "everyone has a kekkei genkai" the canon share counts as 100 % (only canon kekkei genkai clans, plus known
+  generated ones that carry one). Free beasts also keeps the bingo book free of beast pages.
+- The run card's odds are the odds when the card was made; a generated clan shows the chance of any new clan.
+- `RunCatalog.fromJar()` reads the built-in data straight from the mod file for the title screen, and a game test
+  checks it matches what the server loads.
+- The Child of Fate note sits under pity on the Rolls tab when the window is tall enough.

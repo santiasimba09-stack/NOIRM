@@ -219,11 +219,16 @@ public final class HistoryRoll {
     static void rollBeasts(ServerLevel level, WorldHistory h, RandomSource r) {
         BingoBook book = BingoBook.get(level.getServer());
         float sealed = LivingData.num("roll.beast_sealed_chance", 0.45f), free = LivingData.num("roll.beast_free_chance", 0.4f);
+        boolean neverSealed = com.noirm.run.RunRules.has(com.noirm.run.RunSettings.Rule.FREE_BEASTS);
+        if (neverSealed) {
+            sealed = 0f; // the beasts were never sealed (docs/WAVE_UNIQUE_RUNS.md): all nine roam
+            free = 1f;
+        }
         int minD = LivingData.integer("roll.beast_min_distance", 900), maxD = LivingData.integer("roll.beast_max_distance", 3000);
         for (int t = 1; t <= 9; t++) {
             final int tails = t;
             BingoEntry held = book.entries().stream().filter(e -> e.active() && e.tails == tails).findFirst().orElse(null);
-            if (held != null) {
+            if (held != null && !neverSealed) {
                 h.beasts[t] = WorldHistory.BeastState.SEALED;
                 h.beastEntry[t] = held.id;
                 continue;
