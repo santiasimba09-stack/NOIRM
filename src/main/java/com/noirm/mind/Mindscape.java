@@ -783,6 +783,38 @@ public final class Mindscape {
 
     // ---------------------------------------------------------------- tests
 
+    /** Tests: the trial's figures come now (no countdown). */
+    public static void spawnNow(Player player) {
+        Session s = session(player);
+        if (s != null && s.trial != null && !s.spawned) {
+            s.spawnAt = s.level.getGameTime();
+            s.spawned = true;
+            TrialLogic.spawn(s, player);
+        }
+    }
+
+    /** Tests: builds a hall at {@code origin} with {@code open} doors (a session that isn't anyone's). */
+    public static Session hallForTest(ServerLevel level, BlockPos origin, Player player, List<Trial> open) {
+        Session s = new Session(player.getUUID(), level, origin, -1, false, level.getGameTime());
+        MindHall.build(level, origin, player, open, s);
+        return s;
+    }
+
+    /** Tests: the door {@code pos} stands in, or null. */
+    public static Trial doorAt(Session s, net.minecraft.world.phys.Vec3 pos) {
+        return MindHall.doorAt(s, pos);
+    }
+
+    /** Tests: takes a hall's labels away. */
+    public static void closeHallForTest(Session s) {
+        for (UUID id : s.displays) {
+            Entity e = s.level.getEntity(id);
+            if (e != null) {
+                e.discard();
+            }
+        }
+    }
+
     public static void registerTestPlayer(Player player) {
         TEST_PLAYERS.put(player.getUUID(), player);
     }

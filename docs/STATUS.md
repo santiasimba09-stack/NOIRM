@@ -1,6 +1,6 @@
 # Project status
 
-_Last updated: 2026-12-10 · main at 0.40.0 (prosthetics and the Kote, PR 36); 0.41.0 on the branch · protocol 53 · a short dashboard: history lives in
+_Last updated: 2026-12-10 · main at 0.41.0 (science that trains, PR 37); 0.42.0 on the branch · protocol 54 · a short dashboard: history lives in
 
 [`status/history.md`](status/history.md) and [`CHANGELOG.md`](CHANGELOG.md)._
 
@@ -17,14 +17,17 @@ Inuzuka hound) on top of NOIRM APX 0.1 (= v0.18.0, the baseline). Details: [`CHA
 
 ## In progress
 
-- **S1 "Science that trains" (= v0.41.0)** (2026-12-10, branch `claude/project-thread-88nn9f`): a tech age per world
-  (classic or modern), the chakra gauge, the body scanner's potential scan, the simulator pod and its own dimension
-  (hologram copies of ninjas you met, four arenas), the weighted suit, drain band and blindfold, 8 training drugs (the
-  overdrive serum forbidden), the reflex trainer and chakra press, masters who frown on tech; commands for all of it.
-  As built: [`WAVE_SCIENCE.md`](WAVE_SCIENCE.md). Next: S2 the mindscape (0.42.0), then the owner's queued asks:
-  research and a big question page on jutsu visuals (auras, Sage Mode, Jūgo's transformation, Kāma marks, the beast
-  cloak), world-start roll and odds settings and a big trait and clan perk expansion while the owner answers, then the
-  visuals remodel. 854 game tests (full fresh run: 850 first, the 4 fixed and re-run green).
+- **S2 "The mindscape" (= v0.42.0)** (2026-12-10, branch `claude/project-thread-88nn9f`): a dimension inside your
+  mind with a flooded hall and a door per trial, nine trials (the chain of five ending in the dark self you accept, and
+  one per inhabitant: beast tug-of-war, Kāma, curse mark, cells), gifts (willpower, control, losing a weakness, genjutsu
+  resistance, calmer inhabitants), a mind figures shader and HUD, Taiko of the Falls at the new Falls of Truth, the mind
+  seal scroll, `/noirm mind`. Also fixed far-start origins dropping new players into the void. As built:
+  [`WAVE_SCIENCE.md`](WAVE_SCIENCE.md). Next, the owner's queued asks, shaped by their answers on the "Unique Runs
+  Ideas" page (539 questions): world-start roll and odds settings, a big trait and clan perk expansion, then the
+  visuals remodel (auras, Sage Mode, Jūgo, Kāma marks, the beast cloak). 866 game tests.
+- **S1 "Science that trains" (= v0.41.0)** (2026-12-10, merged in PR 37 and released): a tech age per world, the
+  chakra gauge, the body scanner, the simulator pod and its dimension, training gear, 8 training drugs, the reflex
+  trainer and chakra press, masters who frown on tech. As built: [`WAVE_SCIENCE.md`](WAVE_SCIENCE.md).
 - **Genetics G2 part 2, prosthetics and the Kote (= v0.40.0)** (2026-12-10, merged in PR 36 and released):
   arms lost for good in deadly fights (rare), prosthetic arms from scientists (the medic's veteran arm, Amado's combat
   and scientific arms) that beat a real arm, five modules, wear, breaking and repair with scientific parts; the Kote

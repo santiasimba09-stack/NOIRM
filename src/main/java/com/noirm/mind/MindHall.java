@@ -54,7 +54,7 @@ public final class MindHall {
         for (Entity e : level.getEntitiesOfClass(Entity.class, box, e -> !(e instanceof Player))) {
             e.discard(); // whatever a crash left here
         }
-        // Clear, then the floor: black concrete, still water, glass.
+        // Clear, then the floor: black concrete, still water, dark glass.
         fill(level, origin.offset(-RADIUS - 2, -4, -RADIUS - 2), origin.offset(RADIUS + 2, 22, GATE_Z + DEN_DEPTH + 2), Blocks.AIR.defaultBlockState());
         floor(level, origin, -RADIUS, RADIUS, -RADIUS, RADIUS);
         // Invisible walls round the edge (nobody falls out of their own mind).
@@ -98,7 +98,7 @@ public final class MindHall {
                 set(level, origin.offset(x, -3, z), Blocks.BLACK_CONCRETE.defaultBlockState());
                 set(level, origin.offset(x, -2, z), Blocks.WATER.defaultBlockState());
                 boolean rim = Math.abs(x) == Math.abs(x0) || Math.abs(z) == Math.abs(z0);
-                set(level, origin.offset(x, -1, z), (rim ? Blocks.TINTED_GLASS : Blocks.GLASS).defaultBlockState());
+                set(level, origin.offset(x, -1, z), (rim ? Blocks.TINTED_GLASS : Blocks.BLACK_STAINED_GLASS).defaultBlockState());
             }
         }
     }
@@ -235,6 +235,7 @@ public final class MindHall {
         tag.putString("id", "minecraft:text_display");
         tag.putString("text", Component.Serializer.toJson(text));
         tag.putString("billboard", "center");
+        tag.putString("alignment", "center"); // read even when absent (1.20.1 logs "Not a string" without it)
         tag.putInt("background", 0x70000000);
         Entity e = EntityType.loadEntityRecursive(tag, level, ent -> {
             ent.moveTo(at.x, at.y, at.z, 0f, 0f);

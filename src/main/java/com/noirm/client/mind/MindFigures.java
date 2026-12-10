@@ -35,6 +35,7 @@ import java.util.Map;
 public final class MindFigures {
     private static ShaderInstance shader;
     private static final Map<ResourceLocation, RenderType> TYPES = new HashMap<>();
+    private static boolean logged;
 
     private MindFigures() {}
 
@@ -73,6 +74,10 @@ public final class MindFigures {
     /** A buffer source that draws {@code ninja}'s parts in its form; with {@code onlyTexture}, other textures are left out. */
     public static MultiBufferSource buffers(MultiBufferSource buffers, SparringNinja ninja, ResourceLocation onlyTexture) {
         MindForm form = MindForm.of(ninja.mindForm());
+        if (!logged) {
+            logged = true;
+            Noirm.LOGGER.info("Mind figures: shader {}, holograms {}", shader != null ? "loaded" : "MISSING", Hologram.ready() ? "ready" : "broken");
+        }
         if (shader == null) {
             return buffers;
         }
@@ -260,7 +265,10 @@ public final class MindFigures {
         @SubscribeEvent
         public static void registerMindShader(RegisterShadersEvent event) throws IOException {
             event.registerShader(new ShaderInstance(event.getResourceProvider(), Noirm.id("rendertype_noirm_mind"),
-                    DefaultVertexFormat.NEW_ENTITY), loaded -> shader = loaded);
+                    DefaultVertexFormat.NEW_ENTITY), loaded -> {
+                shader = loaded;
+                Noirm.LOGGER.info("Mind figures: shader loaded");
+            });
         }
     }
 }

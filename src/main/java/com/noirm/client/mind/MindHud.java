@@ -69,7 +69,7 @@ public final class MindHud {
 
         // The trial's name on a strip of ink.
         Component name = Component.translatable("mind.noirm.trial." + s.trial());
-        int w = Math.max(120, font.width(name) + 40);
+        int w = Math.max(150, font.width(name) + 90); // room for the clock at its right end
         brush(g, cx - w / 2, 6, w, 16, INK);
         g.fill(cx - w / 2 + 6, 21, cx + w / 2 - 6, 22, HoloUi.alpha(moodColor, 0.8f));
         inkText(g, font, name, cx, 10, PAPER);
@@ -88,7 +88,7 @@ public final class MindHud {
         int seconds = Math.max(0, s.left() - (s.over() || s.countdown() > 0 ? 0 : (int) (ClientMind.sinceState() / 20)));
         String time = String.format(java.util.Locale.ROOT, "%d:%02d", seconds / 60, seconds % 60);
         boolean late = s.total() > 0 && seconds <= 10;
-        g.drawString(font, time, cx + w / 2 + 6, 10, late ? 0xFFFF6060 : HoloUi.alpha(PAPER, 0.8f), false);
+        g.drawString(font, time, cx + w / 2 - font.width(time) - 8, 10, late ? 0xFFFF6060 : HoloUi.alpha(PAPER, 0.8f), false);
 
         // The gauge.
         if (gauge != TrialLogic.Gauge.NONE) {

@@ -215,7 +215,7 @@ public final class TrialLogic {
             case RIVAL -> add(s, player, rival(s, player), MindForm.SHADE, true);
             case DARK_SELF -> {
                 SparringNinja dark = figure(s, player, MindForm.DARK,
-                        Component.translatable("mind.noirm.dark.name", player.getDisplayName()).withStyle(ChatFormatting.DARK_RED), 1f, spot(s, 0, 5));
+                        Component.translatable("mind.noirm.dark.name", player.getName()).withStyle(ChatFormatting.DARK_RED), 1f, spot(s, 0, 5));
                 if (dark != null && player.getServer() != null) {
                     ShinobiData data = ShinobiCapability.get(player).orElse(null);
                     if (data != null) {
