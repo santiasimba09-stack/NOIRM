@@ -336,6 +336,7 @@ public final class CommandGuide {
                 .add("menu", "/noirm bench", "/noirm bench", false)
                 .add("kote", "/noirm bench kote", "/noirm bench kote", false)
                 .add("module", "/noirm bench module <module>", "/noirm bench module grapple", false)
+                .add("make", "/noirm bench make <what>", "/noirm bench make chakra_gauge", false)
                 .add("record", "/noirm bench record [jutsu]", "/noirm bench record noirm:raiton/chidori_senbon", false);
         section("birth")
                 .add("status", "/noirm birth", "/noirm birth", false)

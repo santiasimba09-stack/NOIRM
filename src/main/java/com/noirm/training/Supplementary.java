@@ -187,7 +187,12 @@ public final class Supplementary {
         }
         float ratio = Perception.basePower(living) / Math.max(1f, Perception.basePower(player));
         if (ratio >= STRONG_FOE_RATIO) {
-            ShinobiCapability.get(player).ifPresent(data -> grant(player, data, Stat.WILLPOWER, WIL_STRONG_FOE_XP * Math.min(ratio, 3f)));
+            boolean sim = com.noirm.science.Simulator.isCopy(opponent); // a sim copy: a share, below the sim cap
+            ShinobiCapability.get(player).ifPresent(data -> {
+                if (!sim || data.getWillpower() < com.noirm.science.Simulator.cap(player)) {
+                    grant(player, data, Stat.WILLPOWER, WIL_STRONG_FOE_XP * Math.min(ratio, 3f) * (sim ? com.noirm.science.Simulator.share(player) : 1f));
+                }
+            });
         }
     }
 
@@ -222,7 +227,9 @@ public final class Supplementary {
             return;
         }
         float total = data.training().xp(stat) + xp * com.noirm.pills.PillEffects.trainingXpMultiplier(data) // a training meal
-                * com.noirm.traits.Perks.statXpMultiplier(data, stat.key().toLowerCase(java.util.Locale.ROOT), value); // talents, clan
+                * com.noirm.traits.Perks.statXpMultiplier(data, stat.key().toLowerCase(java.util.Locale.ROOT), value) // talents, clan
+                * com.noirm.pills.PillEffects.statXpMultiplier(data, stat.key()) // a training drug (docs/WAVE_SCIENCE.md)
+                * com.noirm.science.TrainingGear.drainMultiplier(data, stat.key()); // the chakra drain band
         int gained = 0;
         while (total >= TrainingSystem.xpToNext(value) && value < ShinobiData.MAX_STAT) {
             total -= TrainingSystem.xpToNext(value);

@@ -99,6 +99,8 @@ public class SparringNinja extends PathfinderMob implements CombatStats, CombatL
     /** Whether their clan gear was handed out already (see {@code gear/ClanOutfits}). */
     private boolean gearRolled;
     private static final EntityDataAccessor<Boolean> IN_CREW = SynchedEntityData.defineId(SparringNinja.class, EntityDataSerializers.BOOLEAN);
+    /** A holographic copy in the simulation (science.Simulator): drawn as a hologram, drops nothing, never yields or joins. */
+    private static final EntityDataAccessor<Boolean> SIM_COPY = SynchedEntityData.defineId(SparringNinja.class, EntityDataSerializers.BOOLEAN);
     /** Fighting style; chosen when first needed (or from the {@code Style} NBT tag). */
     private ResourceLocation style;
     private float speed = ShinobiData.DEFAULT_STAT;
@@ -163,10 +165,35 @@ public class SparringNinja extends PathfinderMob implements CombatStats, CombatL
         entityData.define(MANGEKYO, 0);
         entityData.define(STANCE, "");
         entityData.define(SUB_STANCE, (byte) (2 << 3));
+        entityData.define(SIM_COPY, false);
+    }
+
+    /** Whether this is a holographic copy in the simulation (docs/WAVE_SCIENCE.md). */
+    public boolean isSimCopy() {
+        return entityData.get(SIM_COPY);
+    }
+
+    /** Makes this a simulation copy (before it's added to the level). */
+    public void markSimCopy() {
+        entityData.set(SIM_COPY, true);
+    }
+
+    /** The sim screen's preview (client): the look, eyes and clan name a record carries. */
+    public void previewFrom(CompoundTag tag, String clanName) {
+        if (!tag.getString("Skin").isEmpty()) {
+            entityData.set(SKIN, NinjaLook.normalize(tag.getString("Skin")));
+        }
+        entityData.set(SHARINGAN, tag.getByte("Sharingan"));
+        entityData.set(CLAN_NAME, clanName);
+        entityData.set(SIM_COPY, true);
     }
 
     @Override
     public void aiStep() {
+        if (!level().isClientSide() && isSimCopy() && !com.noirm.science.Simulator.owns(this)) {
+            discard(); // a copy whose simulation ended (or a copy saved by a crash): it was never real
+            return;
+        }
         if (!level().isClientSide() && clanId.isEmpty() && rollsClan() && level().getServer() != null) {
             // NPCs roll one or two clans like the player (docs/WAVE_UNIQUE.md A.6)
             com.noirm.clan.Bloodline rolled = com.noirm.clan.Bloodlines.roll(level().getServer(), getRandom());
@@ -580,6 +607,9 @@ public class SparringNinja extends PathfinderMob implements CombatStats, CombatL
         if (com.noirm.world.event.WorldEvents.sameSide(this, other)) {
             return true; // the same side of a war
         }
+        if (isSimCopy() && other instanceof SparringNinja ninja && ninja.isSimCopy()) {
+            return true; // copies in one simulation fight together
+        }
         return super.isAlliedTo(other);
     }
 
@@ -621,12 +651,12 @@ public class SparringNinja extends PathfinderMob implements CombatStats, CombatL
 
     /** Whether this ninja can ever join a player's crew (masters can't). */
     public boolean recruitable() {
-        return true;
+        return !isSimCopy();
     }
 
     /** Whether this ninja can be beaten into joining (not clones, not cloaked jinchūriki, not crew). */
     protected boolean canYield() {
-        return leader == null && !isCloaked();
+        return leader == null && !isCloaked() && !isSimCopy(); // copies fight until they break apart
     }
 
     @Override
@@ -1111,6 +1141,9 @@ public class SparringNinja extends PathfinderMob implements CombatStats, CombatL
             }
         }
         tag.put("Ally", allyState.save());
+        if (isSimCopy()) {
+            tag.putBoolean("SimCopy", true);
+        }
         saveJutsuSet(tag);
         if (leader != null) {
             tag.putUUID("Leader", leader);
@@ -1161,6 +1194,9 @@ public class SparringNinja extends PathfinderMob implements CombatStats, CombatL
         gearRolled = tag.getBoolean("GearRolled");
         chakra = tag.contains("Chakra") ? Math.max(0f, tag.getFloat("Chakra")) : -1f;
         allyState.load(tag.getCompound("Ally"));
+        if (tag.getBoolean("SimCopy")) {
+            entityData.set(SIM_COPY, true);
+        }
         if (tag.getBoolean("Resident")) {
             resident = true;
             villageRole = tag.getString("VillageRole");

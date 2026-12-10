@@ -9,6 +9,8 @@ import com.noirm.client.anim.SkeletonPose.Bone;
 import com.noirm.entity.SparringNinja;
 import net.minecraft.client.model.PlayerModel;
 import net.minecraft.client.model.geom.ModelLayers;
+import net.minecraft.client.renderer.LightTexture;
+import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.HumanoidMobRenderer;
 import net.minecraft.resources.ResourceLocation;
@@ -37,6 +39,17 @@ public class SparringNinjaRenderer extends HumanoidMobRenderer<SparringNinja, Pl
         addLayer(new DrapeLayer<>(this)); // capes, robe skirts, collars, hoods, hats in 3D (gear/Drapes)
         addLayer(new EyeDecalLayer<>(this)); // the high-detail eyes
         addLayer(new HairLayer<>(this)); // 3D hair from their look
+    }
+
+    /** A simulator copy is drawn as a hologram, full bright, over a projector ring (client/science/Hologram). */
+    @Override
+    public void render(SparringNinja ninja, float yaw, float partialTick, PoseStack poseStack, MultiBufferSource buffers, int light) {
+        if (ninja.isSimCopy()) {
+            com.noirm.client.science.Hologram.projector(ninja, partialTick, poseStack, buffers);
+            super.render(ninja, yaw, partialTick, poseStack, com.noirm.client.science.Hologram.buffers(buffers), LightTexture.FULL_BRIGHT);
+            return;
+        }
+        super.render(ninja, yaw, partialTick, poseStack, buffers, light);
     }
 
     @Override

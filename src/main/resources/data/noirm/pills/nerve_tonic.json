@@ -1,0 +1,41 @@
+{
+  "item": "noirm:nerve_tonic",
+  "color": "#9A7AE0",
+  "cooldown": 240,
+  "toxicity": 25,
+  "effects": [
+    {
+      "type": "willpower_xp",
+      "amount": 1.6,
+      "seconds": 180
+    }
+  ],
+  "crash": [
+    {
+      "type": "effect",
+      "seconds": 60,
+      "effect": "minecraft:mining_fatigue"
+    }
+  ],
+  "recipe": {
+    "ingredients": [
+      {
+        "item": "noirm:lab_reagent",
+        "count": 1
+      },
+      {
+        "item": "noirm:mistcap",
+        "count": 1
+      },
+      {
+        "item": "noirm:ashthorn",
+        "count": 1
+      }
+    ],
+    "yield": 2,
+    "difficulty": 28,
+    "min_pharmacology": 18,
+    "unlock": "perk:drug_lore",
+    "xp": 40
+  }
+}

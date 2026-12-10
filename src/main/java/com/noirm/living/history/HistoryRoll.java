@@ -62,6 +62,7 @@ public final class HistoryRoll {
         rollMasters(level, h, r);
         rollPurge(level, h, r);
         rollCaches(level, h, r);
+        h.techAge = com.noirm.science.TechAge.roll(seed); // its own random: older rolls stay the same
         h.setDirty();
         Noirm.LOGGER.info("World history rolled (seed {}): era {}, purge {}, {} caches", seed, h.era, h.purge, h.caches.size());
         return h;

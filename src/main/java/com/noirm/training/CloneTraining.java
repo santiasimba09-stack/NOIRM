@@ -189,6 +189,7 @@ public final class CloneTraining {
     }
 
     public static void addFatigue(Player player, float amount) {
+        amount *= ShinobiCapability.get(player).map(com.noirm.pills.PillEffects::cloneFatigueMultiplier).orElse(1f); // the neural accelerator
         float before = fatigue(player);
         setFatigue(player, before + amount);
         float after = fatigue(player);

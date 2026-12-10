@@ -99,6 +99,14 @@ public final class ProstheticCommand {
                     return m == null ? Cmd.fail(ctx.getSource(), "command.noirm.prosthetic.unknown_module", StringArgumentType.getString(ctx, "module"))
                             : benchResult(ctx.getSource(), ToolBench.makeModule(Cmd.player(ctx.getSource()), m));
                 })))
+                .then(Commands.literal("make").then(Commands.argument("what", StringArgumentType.word())
+                        .suggests((c, b) -> SharedSuggestionProvider.suggest(com.noirm.science.LabRecipes.ALL.stream()
+                                .map(com.noirm.science.LabRecipes.Recipe::key), b))
+                        .executes(ctx -> {
+                            com.noirm.science.LabRecipes.Recipe r = com.noirm.science.LabRecipes.byKey(StringArgumentType.getString(ctx, "what"));
+                            return r == null ? Cmd.fail(ctx.getSource(), "command.noirm.science.unknown_recipe", StringArgumentType.getString(ctx, "what"))
+                                    : benchResult(ctx.getSource(), com.noirm.science.LabRecipes.make(Cmd.player(ctx.getSource()), r));
+                        })))
                 .then(Commands.literal("record").executes(ctx -> benchRecordMenu(ctx.getSource()))
                         .then(Commands.argument("jutsu", ResourceLocationArgument.id())
                                 .executes(ctx -> benchResult(ctx.getSource(), ToolBench.record(Cmd.player(ctx.getSource()),

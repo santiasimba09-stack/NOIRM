@@ -38,6 +38,7 @@ import java.util.Set;
  *       scientific parts, {@code prosthetic.Prosthetics})</td></tr>
  *   <tr><td>{@code fit_combat_arm}, {@code fit_scientific_arm}, {@code repair_prosthetic} (services)</td><td>Amado</td><td>the
  *       stronger arms, and a full repair</td></tr>
+ *   <tr><td>{@code drug_lore}</td><td>Amado</td><td>the training drugs' recipes ({@code science.Drugs})</td></tr>
  * </table>
  */
 public final class MasterPerks {
@@ -57,8 +58,10 @@ public final class MasterPerks {
     public static final String TEAM_TACTICS = "team_tactics";
     public static final float TEAM_ALLY_BONUS = 1.25f, TEAM_OWN_BONUS = 1.15f;
     public static final int TEAM_WINDOW = 60;
+    /** Amado (docs/WAVE_SCIENCE.md): the training drugs' recipes. */
+    public static final String DRUG_LORE = com.noirm.science.Drugs.DRUG_LORE;
     private static final Set<String> PERKS = Set.of(SWIFT_SEALS, CHAKRA_EFFICIENCY, NATURE_INSIGHT, POISON_LORE, PILL_LORE, HIGH_GRADE_PILLS,
-            COPY_MASTERY, TEAM_TACTICS);
+            COPY_MASTERY, TEAM_TACTICS, DRUG_LORE);
     /** Amado (docs/WAVE_GENETICS.md G2): the engineered body, and taking a maker's kill switch out. */
     public static final String ENGINEERED_SURGERY = "engineered_surgery", REMOVE_KILL_SWITCH = "remove_kill_switch";
     /** Prosthetic arms (G2 part 2): fitting one of each kind, and a full repair. */

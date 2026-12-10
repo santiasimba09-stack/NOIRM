@@ -129,6 +129,20 @@ public final class PillItems {
     public static final RegistryObject<Item> MEDICAL_SCROLL = ITEMS.register("medical_scroll",
             () -> new MedicalScrollItem(new Item.Properties().stacksTo(16).rarity(Rarity.UNCOMMON)));
 
+    // ---------------------------------------------------------------- training drugs (docs/WAVE_SCIENCE.md)
+    public static final RegistryObject<Item> MUSCLE_STIMULANT = drug("muscle_stimulant", Rarity.UNCOMMON, false);
+    public static final RegistryObject<Item> ADRENAL_BOOSTER = drug("adrenal_booster", Rarity.UNCOMMON, false);
+    public static final RegistryObject<Item> CHAKRA_EXPANDER = drug("chakra_expander", Rarity.UNCOMMON, true);
+    public static final RegistryObject<Item> CLARITY_DROPS = drug("clarity_drops", Rarity.UNCOMMON, true);
+    public static final RegistryObject<Item> NERVE_TONIC = drug("nerve_tonic", Rarity.UNCOMMON, true);
+    public static final RegistryObject<Item> PAIN_DAMPENER = drug("pain_dampener", Rarity.UNCOMMON, false);
+    public static final RegistryObject<Item> NEURAL_ACCELERATOR = drug("neural_accelerator", Rarity.RARE, false);
+    public static final RegistryObject<Item> OVERDRIVE_SERUM = drug("overdrive_serum", Rarity.EPIC, false);
+
+    private static RegistryObject<Item> drug(String name, Rarity rarity, boolean vial) {
+        return ITEMS.register(name, () -> new DrugItem(vial, new Item.Properties().stacksTo(16).rarity(rarity)));
+    }
+
     private static RegistryObject<Item> pill(String name, Rarity rarity) {
         return ITEMS.register(name, () -> new PillItem(new Item.Properties().stacksTo(16).rarity(rarity)));
     }
@@ -155,6 +169,12 @@ public final class PillItems {
         return List.of(STAMINA_PILL, SOLDIER_PILL, CHAKRA_PILL, BLOOD_PILL, ANTIDOTE_PILL, FOCUS_PILL, IRON_BONE_PILL, THREE_SEAL_PILL);
     }
 
+    /** Every training drug (pills too: same data, same apothecary). */
+    public static List<RegistryObject<Item>> drugs() {
+        return List.of(MUSCLE_STIMULANT, ADRENAL_BOOSTER, CHAKRA_EXPANDER, CLARITY_DROPS, NERVE_TONIC, PAIN_DAMPENER, NEURAL_ACCELERATOR,
+                OVERDRIVE_SERUM);
+    }
+
     /** Every food item NOIRM adds here (the stand ramen lives in {@code NoirmItems}). */
     public static List<RegistryObject<Item>> foods() {
         return List.of(STEAMED_RICE, ONIGIRI, PLUM_ONIGIRI, FISH_RAMEN, BEEF_RAMEN, DANGO, CURRY_RICE, GRILLED_FISH, FIELD_RATION,
@@ -173,6 +193,7 @@ public final class PillItems {
         if (event.getTabKey() == CreativeModeTabs.FOOD_AND_DRINKS) {
             foods().forEach(event::accept);
             pills().forEach(event::accept);
+            drugs().forEach(event::accept);
             for (RegistryObject<Item> pill : List.of(SOLDIER_PILL, BLOOD_PILL, THREE_SEAL_PILL)) {
                 event.accept(Grade.PERFECT.apply(new net.minecraft.world.item.ItemStack(pill.get())));
             }

@@ -52,6 +52,7 @@ public final class Noirm {
         com.noirm.dna.DnaRegistry.register(modBus);
         com.noirm.amado.AmadoRegistry.register(modBus); // Amado: his labs, lab notes, his surgeries (docs/WAVE_GENETICS.md G2)
         com.noirm.prosthetic.BodyTech.register(modBus); // prosthetic arms, the Kote, the tool bench (docs/WAVE_GENETICS.md G2 part 2)
+        com.noirm.science.Science.register(modBus); // science that trains: gauge, gear, lab machines, the simulator (docs/WAVE_SCIENCE.md)
         com.noirm.orochimaru.OrochimaruRegistry.register(modBus); // Orochimaru: the Curse Mark, his items (docs/WAVE_OROCHIMARU.md) // clan DNA, Hashirama cells, the gene lab (docs/WAVE_DNA.md)
         com.noirm.registry.NoirmMenus.register(modBus);
         com.noirm.vfx.NoirmParticles.register(modBus);

@@ -43,6 +43,14 @@
       ]
     },
     {
+      "id": "drug_lore",
+      "perk": "drug_lore",
+      "ryo": 600,
+      "trial": [
+        { "type": "errand", "item": "noirm:lab_notes", "count": 1 }
+      ]
+    },
+    {
       "id": "repair_prosthetic",
       "service": "repair_prosthetic",
       "ryo": 200

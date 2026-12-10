@@ -31,7 +31,8 @@ public final class WeightedTraining {
     /** The XP multiplier for {@code stat} (1 unless weighted and a body stat). */
     public static float xpMultiplier(Player player, TrainingSystem.Stat stat) {
         boolean body = stat == TrainingSystem.Stat.SPEED || stat == TrainingSystem.Stat.TAIJUTSU || stat == TrainingSystem.Stat.DURABILITY;
-        return body && weighted(player) ? XP_MULTIPLIER : 1f;
+        float weights = body && weighted(player) ? XP_MULTIPLIER : 1f;
+        return Math.max(weights, com.noirm.science.TrainingGear.suitMultiplier(player, stat)); // the weighted suit: the higher counts
     }
 
     /** Twice a second: keeps the slowdown in line with whether the weights are carried. */

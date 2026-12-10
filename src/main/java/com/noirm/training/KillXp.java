@@ -115,10 +115,14 @@ public final class KillXp {
             return Map.of();
         }
         enemy.getPersistentData().putBoolean(REWARDED_TAG, true);
-        com.noirm.progress.DefeatTrigger.defeated(player, com.noirm.bounty.NinjaClass.code(enemy)); // "Path of the Shinobi"
+        boolean sim = com.noirm.science.Simulator.isCopy(enemy); // a simulator copy: a share of the XP, only below the sim cap
+        if (!sim) {
+            com.noirm.progress.DefeatTrigger.defeated(player, com.noirm.bounty.NinjaClass.code(enemy)); // "Path of the Shinobi"
+        }
         FightLog log = data.training().fight();
         float worth = worthFactor(player, enemy);
-        float pool = KILL_XP * worth * com.noirm.world.event.WorldEvents.xpMultiplier(player); // a war: more XP
+        float pool = KILL_XP * worth * com.noirm.world.event.WorldEvents.xpMultiplier(player) // a war: more XP
+                * (sim ? com.noirm.science.Simulator.share(player) : 1f);
 
         Map<String, Float> scores = new LinkedHashMap<>();
         scores.put(Stat.TAIJUTSU.key(), log.hits() * W_HIT + log.parries() * W_PARRY + log.guards() * W_GUARD);
@@ -145,6 +149,9 @@ public final class KillXp {
         }
         if (worth >= WIL_RATIO) {
             given.put(Supplementary.Stat.WILLPOWER.key(), pool * WIL_SHARE);
+        }
+        if (sim) {
+            given.keySet().removeIf(key -> !com.noirm.science.Simulator.belowCap(player, data, key));
         }
         List<Map.Entry<String, Float>> sorted = new ArrayList<>(given.entrySet());
         sorted.sort(Map.Entry.<String, Float>comparingByValue().reversed());
@@ -213,7 +220,11 @@ public final class KillXp {
             log.reset(); // a fight long over
         }
         if (player.tickCount % 20 == 0) {
-            chaseCheck(player, currentFoe(player));
+            LivingEntity foe = currentFoe(player);
+            chaseCheck(player, foe);
+            if (foe != null) {
+                com.noirm.science.Simulator.onFoe(player, foe); // everyone you fight is recorded for the simulator
+            }
         }
     }
 

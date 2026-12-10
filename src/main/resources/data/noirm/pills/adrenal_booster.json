@@ -1,0 +1,51 @@
+{
+  "item": "noirm:adrenal_booster",
+  "color": "#E8A23A",
+  "cooldown": 240,
+  "toxicity": 30,
+  "effects": [
+    {
+      "type": "speed_xp",
+      "amount": 1.6,
+      "seconds": 120
+    },
+    {
+      "type": "speed",
+      "amount": 0.1,
+      "seconds": 120
+    }
+  ],
+  "crash": [
+    {
+      "type": "effect",
+      "seconds": 60,
+      "effect": "minecraft:slowness"
+    },
+    {
+      "type": "stamina_regen",
+      "amount": 0.6,
+      "seconds": 60
+    }
+  ],
+  "recipe": {
+    "ingredients": [
+      {
+        "item": "noirm:lab_reagent",
+        "count": 1
+      },
+      {
+        "item": "noirm:bloodleaf",
+        "count": 2
+      },
+      {
+        "item": "minecraft:sugar",
+        "count": 2
+      }
+    ],
+    "yield": 2,
+    "difficulty": 22,
+    "min_pharmacology": 12,
+    "unlock": "perk:drug_lore",
+    "xp": 34
+  }
+}
