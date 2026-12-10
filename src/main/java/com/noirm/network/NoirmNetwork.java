@@ -147,6 +147,7 @@ public final class NoirmNetwork {
         id = com.noirm.genjutsu.GenjutsuPackets.register(CHANNEL, id); // genjutsu scenes in the victim's mind
         id = com.noirm.hiraishin.HiraishinPackets.register(CHANNEL, id); // the Flying Raijin, its marks, the Body Flicker
         id = com.noirm.science.SciencePackets.register(CHANNEL, id); // the gauge, the scan, the simulator, lab machines (protocol 53)
+        id = com.noirm.mind.MindPackets.register(CHANNEL, id); // the mindscape's HUD (protocol 54)
         // The ninja hound panel's orders (protocol 32; the panel's view rides on SyncPowers).
         CHANNEL.messageBuilder(com.noirm.hound.HoundPackets.Command.class, id++, NetworkDirection.PLAY_TO_SERVER)
                 .encoder(com.noirm.hound.HoundPackets.Command::encode).decoder(com.noirm.hound.HoundPackets.Command::decode)

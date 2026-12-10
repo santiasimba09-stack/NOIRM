@@ -101,6 +101,8 @@ public class SparringNinja extends PathfinderMob implements CombatStats, CombatL
     private static final EntityDataAccessor<Boolean> IN_CREW = SynchedEntityData.defineId(SparringNinja.class, EntityDataSerializers.BOOLEAN);
     /** A holographic copy in the simulation (science.Simulator): drawn as a hologram, drops nothing, never yields or joins. */
     private static final EntityDataAccessor<Boolean> SIM_COPY = SynchedEntityData.defineId(SparringNinja.class, EntityDataSerializers.BOOLEAN);
+    /** A figure of the mindscape (mind.Mindscape; 0 = none, see {@code mind.MindForm}): also a sim copy, drawn in its own look. */
+    private static final EntityDataAccessor<Byte> MIND_FORM = SynchedEntityData.defineId(SparringNinja.class, EntityDataSerializers.BYTE);
     /** Fighting style; chosen when first needed (or from the {@code Style} NBT tag). */
     private ResourceLocation style;
     private float speed = ShinobiData.DEFAULT_STAT;
@@ -166,6 +168,18 @@ public class SparringNinja extends PathfinderMob implements CombatStats, CombatL
         entityData.define(STANCE, "");
         entityData.define(SUB_STANCE, (byte) (2 << 3));
         entityData.define(SIM_COPY, false);
+        entityData.define(MIND_FORM, (byte) 0);
+    }
+
+    /** The mindscape figure's form ({@code mind.MindForm} ordinal), 0 if this isn't one. */
+    public int mindForm() {
+        return entityData.get(MIND_FORM);
+    }
+
+    /** Makes this a mindscape figure of {@code form} (before it's added to the level); figures are sim copies too. */
+    public void setMindForm(int form) {
+        entityData.set(SIM_COPY, true);
+        entityData.set(MIND_FORM, (byte) form);
     }
 
     /** Whether this is a holographic copy in the simulation (docs/WAVE_SCIENCE.md). */
@@ -190,7 +204,7 @@ public class SparringNinja extends PathfinderMob implements CombatStats, CombatL
 
     @Override
     public void aiStep() {
-        if (!level().isClientSide() && isSimCopy() && !com.noirm.science.Simulator.owns(this)) {
+        if (!level().isClientSide() && isSimCopy() && !com.noirm.science.Simulator.owns(this) && !com.noirm.mind.Mindscape.owns(this)) {
             discard(); // a copy whose simulation ended (or a copy saved by a crash): it was never real
             return;
         }

@@ -63,6 +63,11 @@ public final class Hologram {
         };
     }
 
+    /** The texture a render type draws with, or null (the mind figures use it too). */
+    public static ResourceLocation textureOf(RenderType type) {
+        return texture(type);
+    }
+
     /** The texture a render type draws with, or null. */
     static ResourceLocation texture(RenderType type) {
         ResourceLocation cached = TEXTURES.get(type);

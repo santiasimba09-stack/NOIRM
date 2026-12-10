@@ -119,7 +119,8 @@ public final class InnerWorlds {
 
     @SubscribeEvent
     public static void onLogin(PlayerEvent.PlayerLoggedInEvent event) {
-        if (event.getEntity() instanceof ServerPlayer player && inner(player.level()) && !Simulator.inSession(player)) {
+        if (event.getEntity() instanceof ServerPlayer player && inner(player.level()) && !Simulator.inSession(player)
+                && !com.noirm.mind.Mindscape.inSession(player)) {
             sendBack(player); // the simulation ended while they were away (or the game closed in there)
         }
     }

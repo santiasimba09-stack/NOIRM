@@ -187,6 +187,14 @@ public final class Meditation {
         });
     }
 
+    /** Ends meditation without the rise animation or message (stepping into the mindscape, docs/WAVE_SCIENCE.md S2). */
+    public static void endQuietly(Player player, ShinobiData data) {
+        if (data.senjutsu().isMeditating()) {
+            data.senjutsu().end();
+            data.markPowersDirty();
+        }
+    }
+
     // ---------------------------------------------------------------- every server tick
 
     /** Runs every server tick for every player (public so tests can drive it). */
@@ -207,6 +215,9 @@ public final class Meditation {
             return;
         }
         int ticks = m.tickAndCount();
+        if (com.noirm.mind.MindWays.meditating(player, data, ticks)) {
+            return; // stepped through the door into the mindscape (docs/WAVE_SCIENCE.md S2)
+        }
         // Fast recovery: the extra on top of normal regen.
         data.setChakra(data.getChakra() + ShinobiData.CHAKRA_REGEN_PER_TICK * data.chakraRegenMultiplier() * (CHAKRA_REGEN_MULTIPLIER - 1f));
         data.setStamina(data.getStamina() + ShinobiData.STAMINA_REGEN_PER_TICK * data.staminaRegenMultiplier() * (STAMINA_REGEN_MULTIPLIER - 1f));
