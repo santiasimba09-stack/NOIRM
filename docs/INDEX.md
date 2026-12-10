@@ -23,6 +23,7 @@ the part you need: `python3 tools/dev/docsec.py docs/X.md` prints the outline, `
 | `WAVE_DNA.md` | 9 | The clan DNA wave (v0.15): samples, implants, genetic load, Hashirama cells, the gene lab, the black market, with every number. DNA, cells or medical-skill work. |
 | `WAVE_GENETICS.md` | 6 | The genetics wave brief (owner's words, research R1/R2, questions) and the build plan: G1 births in the creator (as built), G2 Amado and the engineered body, G3 grown bodies. Genetics work. |
 | `WAVE_SCIENCE.md` | 14 | The training science brief (owner's answers, plan) and as-built notes: S1 lab science (gauge, scan, simulator, gear, drugs, machines, tech views), S2 the mindscape. Science or training work. |
+| `WAVE_UNIQUE_RUNS.md` | 8 | The unique-runs plan (17 waves from the owner's 539 answers) and wave 1, the world table: run settings, presets, rolls and odds tiers, pity, world rules and quirks, the run card. Run settings, odds, world rules or any later unique-runs wave. |
 | `WAVE_FEEL.md` | 6 | The feel wave (v0.12): the health curve for everyone and the health bar, spars that adapt to you, lesson trials instead of rank/stat/mastery gates. Health, spar or master-lesson work. |
 | `WAVE_MASTERS.md` | 15 | The canon masters wave: the owner's answers, the expanded design (A–E) and part 1 as built (the apprenticeship framework, Kakashi). Masters work. |
 | `masters/<name>.md` | 3 | Per-master research and how canon became game pieces (`masters/kakashi.md`). Before touching that master. |

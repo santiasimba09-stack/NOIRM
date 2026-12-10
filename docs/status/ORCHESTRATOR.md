@@ -75,8 +75,9 @@ None. The genetics research sessions R1 and R2 finished and were told to stand d
 | Genetics G2 part 1: Amado and his labs (+ stacking modes, downed ninjas stop, Jūgo's nature absorption, clean DNA implants) | 0.39.0 | 51 (no packets) | merged (#35); released |
 | Genetics G2 part 2: prosthetic arms, the Kote, the tool bench, Amado's lab child | 0.40.0 | 52 | merged (#36); released |
 | S1 Science that trains (tech age, gauge, scan, simulator dimension, training gear, drugs, machines, tech views) | 0.41.0 | 53 | merged (#37); released |
-| S2 The mindscape (dimension, nine trials, Taiko and the Falls of Truth, mind seal scroll; far-start origin void fix) | 0.42.0 | 54 | branch `claude/project-thread-88nn9f` |
-| next | 0.43.0 | 55 | the owner's queued asks (2026-12-10), shaped by their answers on the "Unique Runs Ideas" page (https://claude.ai/artifact/E3FrH7JE9xJ21J5WUZt8dT, 539 questions, includes the jutsu visuals: auras, Sage Mode, Jūgo, Kāma marks, beast cloak): world-start settings (how many rolls and the odds of each roll), then a big trait and clan perk expansion; then own lab + incubator, gene editing + chakra network, training life, heirs; G3 grown bodies; Tsunade, motivation |
+| S2 The mindscape (dimension, nine trials, Taiko and the Falls of Truth, mind seal scroll; far-start origin void fix) | 0.42.0 | 54 | merged (#38); released |
+| Unique runs wave 1: the world table (run settings, presets, odds tiers, pity, world rules, quirks, run card; `WAVE_UNIQUE_RUNS.md`) | 0.43.0 | 55 | branch `claude/project-thread-88nn9f` |
+| next | 0.44.0 | 56 | unique runs wave 2, hits that land (impact feel); then waves 3-17 in `WAVE_UNIQUE_RUNS.md` (one version each, 0.45.0..0.59.0; protocol only when packets change) |
 Rule: waves never pick their own; take the next free pair here, then confirm with
 `python3 tools/dev/protocol.py check origin/main`.
 
