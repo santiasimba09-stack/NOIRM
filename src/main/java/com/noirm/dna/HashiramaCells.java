@@ -253,6 +253,16 @@ public final class HashiramaCells {
 
     /** Grows back one severed limb (head last: a body without one is already dead). Returns the part, or null. */
     public static SeveredLimb.Part regrowOne(LivingEntity entity) {
+        if (entity instanceof Player p) { // an arm lost for good, with nothing fitted in its place (G2 part 2)
+            com.noirm.player.ShinobiData data = com.noirm.player.ShinobiCapability.get(p).orElse(null);
+            com.noirm.prosthetic.ProstheticData.Side side = data == null ? null : com.noirm.prosthetic.Prosthetics.bareStump(data);
+            if (side != null && com.noirm.prosthetic.Prosthetics.regrow(p, data, side)) {
+                p.displayClientMessage(Component.translatable("message.noirm.dna.regrow").withStyle(ChatFormatting.GREEN), true);
+                Vfx.burst(p.level(), Vfx.smoke(0x7FA05A, 0.5f, 20), p.position().add(0, 1, 0), 10, 0.3, 0.03);
+                p.level().playSound(null, p.blockPosition(), SoundEvents.WOOD_PLACE, SoundSource.PLAYERS, 0.8f, 0.8f);
+                return side == com.noirm.prosthetic.ProstheticData.Side.RIGHT ? SeveredLimb.Part.RIGHT_ARM : SeveredLimb.Part.LEFT_ARM;
+            }
+        }
         int severed = Gore.severed(entity);
         for (SeveredLimb.Part part : SeveredLimb.Part.values()) {
             if (part != SeveredLimb.Part.HEAD && (severed & part.bit()) != 0 && Gore.regrow(entity, part)) {

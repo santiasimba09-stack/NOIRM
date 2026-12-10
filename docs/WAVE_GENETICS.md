@@ -120,6 +120,44 @@ part is Amado and the labs; prosthetics, the Kote and the "Amado's lab child" bi
   surgeon first.
 - **Item:** `lab_notes` (`AmadoRegistry`), found in the labs, asked for by his procedures and loved as a gift.
 
+### G2 part 2 as built (v0.40.0, protocol 52, branch `claude/project-thread-88nn9f`)
+The owner chose prosthetics and the Kote ahead of the training science. Built from the genetics answers: prosthetics
+allowed, from scientists, many modules, better than a real arm, ryo plus parts, they break and are repaired, worn by
+war veterans and Kara, and only after really losing an arm (rare, in deadly fights). The Kote: made at a tool bench,
+scrolls bought and made, a power system of tiers, any non-clan jutsu, disqualified if seen in an exam or spar, carried
+by genin and Kara. Plus "Amado's lab child".
+- **State:** `prosthetic/ProstheticData` inside `DnaData` (`Dna/Prosthetics`): a lost-arm mask (right, left) and a fitted
+  `Arm` per side (kind, integrity 0-100, modules). Synced in `DnaPackets.Visuals` (a packed int, protocol 52);
+  `ClientCells.stumps` hides a bare stump in `BendyModel`, `client/ProstheticLayer` draws a fitted arm
+  (`tools/skingen/gen_prosthetics.py`, darker when broken).
+- **Rules** (`prosthetic/Prosthetics`): perks through `Births.contribute` (a stump or broken arm: -20% melee, +25% jutsu
+  cost; veteran +5% melee and 1 slot; combat +15%, -3% damage taken, 2 slots; scientific +25%, -5%, 3 slots). Hits wear
+  arms (0.6 per damage × the kind's wear), modules wear 2 per use; at 0 it breaks. Scientific parts repair 25 each.
+  Losing an arm: a blade, blast or 8+ hit that leaves you under 30% health, 4% × gore intensity, gore on, never in an
+  exam. Hashirama cells grow back a bare arm.
+- **Modules:** blade and shield (modes, group `prosthetic`), chakra cannon (projectile), grapple line (flicker),
+  absorbing seal (passive: 40% to drink an elemental hit into chakra). Module jutsu are known while an arm carries them
+  and blocked (`Result.NEEDS_ARM`) while it's broken.
+- **Getting one:** master services `fit_veteran_arm` (medic Tsubaki, 600 ryo, 4 parts), `fit_combat_arm` (Amado, 1,500,
+  8 parts), `fit_scientific_arm` (Amado, 4,000, 16 parts, lab notes once), `repair_prosthetic` (Amado, 200).
+- **Kote** (`prosthetic/Kote`, `KoteItem`, `KoteScrollItem`): 3 scrolls, use to fire (loads from the bag when empty),
+  30 ticks between shots, no chakra or seals. `JutsuCaster.fireStored` runs the behaviour at the scroll's power: crude
+  45%, standard 70%, fine 90%, masterwork 115% (shop weights 50/32/14/4). Recorded scrolls follow your mastery (a third,
+  two thirds, all; mastered may come out a masterwork, 25%, +25% for Amado's lab child). Clan, eye, beast, sage, body,
+  gate and channelled jutsu can't be sealed.
+- **Tool bench** (`ToolBench`, a chat menu running `/noirm bench`): a Kote (4 iron, 2 parts), modules (parts + 2 iron),
+  recording (paper, a part, 30 chakra). In Amado's workshop too, with parts, a module and a scroll in the parts chest.
+- **Shops:** weaponsmith (parts 60, two crude/standard scrolls), scroll seller (three scrolls, any tier), black market
+  (a Kote 1,500, cheaper parts, two scrolls up to masterwork).
+- **Cheating:** `Kote.caught` after every shot: your examiner (`Exams.examiner`) or sparring master who sees you (32
+  blocks, in sight, turned your way) fails the exam or ends the spar.
+- **NPCs:** encounter fields `kote_chance` and `kara`: village squads 20% per member, rogue bands 15%, the new
+  `kara_cell` (rare, far out, everyone armed with better scrolls). `NinjaFightGoal` fires a loaded scroll instead of a
+  ranged jutsu now and then.
+- **Birth:** `amado_lab_child` (rare): body `prosthetic` (born without the right arm, his scientific arm with a blade),
+  Amado's kill switch, the recording edge.
+- **Commands:** `/noirm prosthetic`, `/noirm kote`, `/noirm bench`.
+
 ## Rules for every phase
 - **Canon first, with evidence tiers.** The tiers are manga > official databook > anime > novel or film > game, as
   in `docs/clans/clans_research.md`.

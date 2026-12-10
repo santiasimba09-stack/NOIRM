@@ -422,6 +422,9 @@ public final class WildSpawner {
                 }
             }
             dress(ninja, type.outfit(), leader, clan, palette, random);
+            if ((!leader || type.kara()) && type.koteChance() > 0f && random.nextFloat() < type.koteChance()) {
+                com.noirm.prosthetic.Kote.arm(ninja, random, type.kara()); // genin with a Kote; Kara's scientific tools
+            }
             WildNinjas.mark(ninja, new WildNinjas.Member(groupId, id, leader, type.hostile(),
                     random.nextFloat() < type.sparChance(), type.huntsRogues(), i));
             if (level.addFreshEntity(ninja)) {

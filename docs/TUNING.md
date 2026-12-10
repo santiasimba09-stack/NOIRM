@@ -275,6 +275,22 @@ Ranges are "safe" in the sense that nothing breaks; outside them, things still w
 | More or fewer labs | `data/noirm/worldgen/structure_set/amado_labs.json` → `spacing` (60), `separation` (30); biomes: `tags/worldgen/biome/has_structure/amado_lab.json` | Chunks between lab chances (a lab per ~60×60 chunks at most) | spacing 30–200 | data, new chunks only |
 | Labs nearer spawn | `amado/AmadoLabStructure` → `MIN_DISTANCE` (800) | No lab within this many blocks of the world's centre (0, 0) | 0–3000 | code |
 
+### Prosthetic arms and the Kote (docs/WAVE_GENETICS.md G2 part 2)
+
+| I want… | Where | What it does | Safe range | Apply |
+|---|---|---|---|---|
+| Arms lost more / less often | code `prosthetic/Prosthetics` → `LOSS_CHANCE` (0.04), `LOSS_HEALTH` (0.3), `LOSS_HEAVY` (8) | Chance a blade, blast or heavy hit takes an arm when it leaves you below this share of health (× config `gore.intensity`; off with gore off) | 0–0.3 | code |
+| Stumps hurt more / less | code `Prosthetics` → `STUMP_MELEE` (−0.2), `STUMP_JUTSU_COST` (0.25) | Melee damage and jutsu cost per bare (or broken) arm | −0.5–0, 0–1 | code |
+| Stronger / weaker arms | code `Prosthetics.Kind` | Per arm: melee, damage taken, module slots, wear, parts to build (veteran 0.05/0/1/1/4, combat 0.15/−0.03/2/0.7/8, scientific 0.25/−0.05/3/0.5/16) | | code |
+| Arms wear faster / slower | code `Prosthetics` → `WEAR_PER_DAMAGE` (0.6), `MODULE_WEAR` (2), `REPAIR_PER_PART` (25) | Integrity lost per damage point and per module use; restored per scientific part | | code |
+| The absorbing seal | code `Prosthetics` → `ABSORB_CHANCE` (0.4), `ABSORB_CHAKRA` (2), `ABSORB_WEAR` (4) | Chance to drink an elemental hit, chakra per damage point, wear per drink | 0–1 | code |
+| Fitting prices | data `masters/amado.json`, `masters/medic_tsubaki.json` → `fit_*_arm`, `repair_prosthetic` `ryo` | Ryo per fitting (parts come from `Kind`) | | data + `/reload` |
+| Module costs and powers | code `Prosthetics.Module` (parts), `MODULE_IRON` (2); data `jutsu/prosthetic/*.json` | Parts per module at the tool bench; the module jutsu's numbers | | code / data |
+| Scroll tiers | code `prosthetic/Kote.Tier` | Power × a full cast, shop weight, price: crude 0.45/50/120, standard 0.7/32/350, fine 0.9/14/900, masterwork 1.15/4/2600 | | code |
+| The Kote itself | code `Kote` → `CAPACITY` (3), `COOLDOWN` (30 ticks), `RECORD_CHAKRA` (30), `MASTERWORK_CHANCE` (0.25), `LAB_CHILD_EDGE` (0.25) | Scrolls held, ticks between shots, recording cost, masterwork odds | | code |
+| Harder / easier to cheat | code `Kote` → `SEEN_RANGE` (32), `SEEN_COS` (0.2) | How far an examiner or master sees, and how wide (0.2 ≈ 78° off their look) | | code |
+| More / fewer ninjas with Kotes | data `encounters/*.json` → `kote_chance` (squad 0.2, rogue_band 0.15, kara_cell 1.0) | Chance per member to carry a Kote | 0–1 | data + `/reload` |
+
 ## Telling Claude what you changed
 
 If a number you found feels right, tell Claude the file, the key and the new value so it goes into the mod for

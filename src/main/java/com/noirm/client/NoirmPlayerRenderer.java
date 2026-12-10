@@ -40,6 +40,7 @@ public class NoirmPlayerRenderer extends PlayerRenderer {
         addLayer(new HairLayer<>(this)); // 3D hair from the look
         addLayer(new SageLayer<>(this)); // sage marks and eyes, the stone skin of petrification
         addLayer(new CellsLayer<>(this)); // Hashirama cells: wood grain creeping over the skin (docs/WAVE_DNA.md)
+        addLayer(new ProstheticLayer<>(this)); // prosthetic arms (docs/WAVE_GENETICS.md G2 part 2)
         addLayer(new CurseMarkLayer<>(this)); // the Curse Mark spreading over the skin (docs/WAVE_OROCHIMARU.md)
     }
 

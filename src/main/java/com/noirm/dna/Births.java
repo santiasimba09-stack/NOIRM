@@ -35,7 +35,8 @@ import java.util.TreeMap;
  *   <li>{@code body}: {@code stats} (added to the five rolled stats), {@code mutations} (one perk set picked at random),
  *   {@code implants} (clan DNA already in, fully expressed), {@code cells} (born with Hashirama cells), {@code clone}
  *   (a perfect clone: quality → stats and the Sage Transformation), {@code awaken} (the dormant blood or an Uchiha's
- *   first tomoe already awake), {@code body} ({@code engineered}: Kawaki's dial body; {@code kama}: a god's mark), and
+ *   first tomoe already awake), {@code body} ({@code engineered}: Kawaki's dial body; {@code kama}: a god's mark; {@code prosthetic}:
+ *   born without the right arm, Amado's scientific arm in its place), and
  *   {@code jutsu} (known once the birth is known);</li>
  *   <li>{@code story}: {@code secret} (the chance it starts hidden), {@code reveal_days} [min, max], {@code maker}
  *   (orochimaru, amado: a kill switch used at most once), {@code heat} (lab records hunters read).</li>
@@ -44,6 +45,8 @@ import java.util.TreeMap;
 public final class Births {
     /** An ordinary village birth: the fallback whenever a birth is missing or unknown. */
     public static final String VILLAGE = "village";
+    /** The body kind of a child born with a prosthetic arm (Amado's lab child). */
+    public static final String PROSTHETIC = "prosthetic";
     /** Birth rerolls on the creator's Birth tab. */
     public static final int REROLLS = 3;
     /** A perfect clone's quality is rolled in this range. */
@@ -219,6 +222,7 @@ public final class Births {
         if (Engineered.KIND.equals(b.body().kind()) || Engineered.KIND.equals(dna.surgery())) {
             Engineered.contribute(sink, dna);
         }
+        com.noirm.prosthetic.Prosthetics.contribute(sink, dna.prosthetics()); // lost arms and prosthetics (G2 part 2)
     }
 
     /** The perks of {@code id} (empty for the village). */
@@ -291,6 +295,9 @@ public final class Births {
         }
         if (Engineered.KIND.equals(b.body().kind())) {
             dna.setDial(Engineered.DEFAULT_ATTACK);
+        }
+        if (PROSTHETIC.equals(b.body().kind())) {
+            com.noirm.prosthetic.Prosthetics.bornWith(player, data); // Amado's lab child: his arm from the start
         }
         if (!secret) {
             teach(data, random);

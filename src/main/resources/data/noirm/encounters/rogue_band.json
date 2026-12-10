@@ -4,5 +4,6 @@
   "hostile": true,
   "leader_strength": 1.1, "member_strength": 0.85,
   "outfit": "rogue",
-  "min_distance": 500, "min_played_minutes": 45
+  "min_distance": 500, "min_played_minutes": 45,
+  "kote_chance": 0.15
 }

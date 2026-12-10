@@ -82,6 +82,11 @@
       "ryo": 250
     },
     {
+      "id": "fit_veteran_arm",
+      "service": "fit_veteran_arm",
+      "ryo": 600
+    },
+    {
       "id": "chakra_scalpel",
       "jutsu": "noirm:medical/chakra_scalpel",
       "ryo": 500,

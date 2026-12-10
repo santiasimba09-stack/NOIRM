@@ -1,0 +1,14 @@
+{
+  "behavior": "projectile",
+  "rank": "B",
+  "quick": true,
+  "chakra_cost": 12,
+  "cooldown": 100,
+  "params": {
+    "damage": 7,
+    "speed": 1.3,
+    "radius": 1.4,
+    "knockback": 0.9,
+    "posture": 22
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "cast": "tap",
+  "behavior": "flicker",
+  "rank": "C",
+  "quick": true,
+  "chakra_cost": 4,
+  "cooldown": 50,
+  "params": {
+    "range": 14
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "behavior": "mode",
+  "rank": "C",
+  "quick": true,
+  "chakra_cost": 5,
+  "cooldown": 40,
+  "params": {
+    "duration": 0
+  },
+  "mode": {
+    "damage": 1.25,
+    "action_speed": 1.1,
+    "drain": 0.3,
+    "group": "prosthetic",
+    "aura": [
+      "#8A9099",
+      "#3A3D42",
+      "#101012",
+      "#C8D0D8"
+    ]
+  }
+}

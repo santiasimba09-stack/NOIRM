@@ -1,0 +1,9 @@
+{
+  "weight": 1, "night_weight": 2,
+  "min_size": 2, "max_size": 3,
+  "hostile": true,
+  "leader_strength": 1.8, "member_strength": 1.2,
+  "outfit": "rogue",
+  "kote_chance": 1.0, "kara": true,
+  "min_distance": 1500, "min_played_minutes": 120
+}

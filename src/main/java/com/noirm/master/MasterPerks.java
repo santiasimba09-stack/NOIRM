@@ -34,6 +34,10 @@ import java.util.Set;
  *   <tr><td>{@code pill_lore}, {@code high_grade_pills}</td><td>the medical ninja</td><td>pill recipes and pharmacology
  *       ({@code pills.PillLore})</td></tr>
  *   <tr><td>{@code pill_supply} (service)</td><td>the medical ninja</td><td>a few soldier and blood pills</td></tr>
+ *   <tr><td>{@code fit_veteran_arm} (service)</td><td>the medical ninja</td><td>a veteran's prosthetic arm (needs a lost arm and
+ *       scientific parts, {@code prosthetic.Prosthetics})</td></tr>
+ *   <tr><td>{@code fit_combat_arm}, {@code fit_scientific_arm}, {@code repair_prosthetic} (services)</td><td>Amado</td><td>the
+ *       stronger arms, and a full repair</td></tr>
  * </table>
  */
 public final class MasterPerks {
@@ -57,7 +61,21 @@ public final class MasterPerks {
             COPY_MASTERY, TEAM_TACTICS);
     /** Amado (docs/WAVE_GENETICS.md G2): the engineered body, and taking a maker's kill switch out. */
     public static final String ENGINEERED_SURGERY = "engineered_surgery", REMOVE_KILL_SWITCH = "remove_kill_switch";
-    private static final Set<String> SERVICES = Set.of(EYE_TRANSPLANT, PILL_SUPPLY, ENGINEERED_SURGERY, REMOVE_KILL_SWITCH);
+    /** Prosthetic arms (G2 part 2): fitting one of each kind, and a full repair. */
+    public static final String FIT_VETERAN_ARM = "fit_veteran_arm", FIT_COMBAT_ARM = "fit_combat_arm",
+            FIT_SCIENTIFIC_ARM = "fit_scientific_arm", REPAIR_PROSTHETIC = "repair_prosthetic";
+    private static final Set<String> SERVICES = Set.of(EYE_TRANSPLANT, PILL_SUPPLY, ENGINEERED_SURGERY, REMOVE_KILL_SWITCH,
+            FIT_VETERAN_ARM, FIT_COMBAT_ARM, FIT_SCIENTIFIC_ARM, REPAIR_PROSTHETIC);
+
+    /** The arm a fitting service gives (null if it isn't one). */
+    static com.noirm.prosthetic.Prosthetics.Kind armOf(String service) {
+        return switch (service) {
+            case FIT_VETERAN_ARM -> com.noirm.prosthetic.Prosthetics.Kind.VETERAN;
+            case FIT_COMBAT_ARM -> com.noirm.prosthetic.Prosthetics.Kind.COMBAT;
+            case FIT_SCIENTIFIC_ARM -> com.noirm.prosthetic.Prosthetics.Kind.SCIENTIFIC;
+            default -> null;
+        };
+    }
 
     // ---------------------------------------------------------------- tuning
     /** Swift Seals: the seal phase takes this share of its time. */
@@ -140,6 +158,12 @@ public final class MasterPerks {
         if (REMOVE_KILL_SWITCH.equals(lesson.service()) && !data.dna().killSwitch()) {
             return Component.translatable("screen.noirm.master.why.no_kill_switch");
         }
+        if (armOf(lesson.service()) != null) {
+            return com.noirm.prosthetic.Prosthetics.fitBlocker(player, data, armOf(lesson.service()));
+        }
+        if (REPAIR_PROSTHETIC.equals(lesson.service()) && !com.noirm.prosthetic.Prosthetics.worn(data)) {
+            return Component.translatable("screen.noirm.master.why.arm_whole");
+        }
         return null;
     }
 
@@ -153,6 +177,12 @@ public final class MasterPerks {
         }
         if (ENGINEERED_SURGERY.equals(lesson.service())) {
             return com.noirm.dna.Engineered.surgery(player, data, "amado");
+        }
+        if (armOf(lesson.service()) != null) {
+            return com.noirm.prosthetic.Prosthetics.fitByScientist(player, data, armOf(lesson.service()));
+        }
+        if (REPAIR_PROSTHETIC.equals(lesson.service())) {
+            return com.noirm.prosthetic.Prosthetics.repair(player, data, 100f);
         }
         if (REMOVE_KILL_SWITCH.equals(lesson.service())) {
             boolean done = com.noirm.dna.Births.removeKillSwitch(data);

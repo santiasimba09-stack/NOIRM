@@ -267,6 +267,19 @@ public final class Exams {
         promote(player, exam.target);
     }
 
+    /** The opponent watching {@code player}'s exam fight right now, or null. */
+    public static Entity examiner(Player player) {
+        CareerData career = Missions.career(player).orElse(null);
+        CareerData.Exam exam = career == null ? null : career.exam();
+        return exam == null || exam.examiner == null || !(player.level() instanceof ServerLevel level) ? null : level.getEntity(exam.examiner);
+    }
+
+    /** Whether {@code player} is in an exam right now (a fight or the jōnin trial). */
+    public static boolean inExam(Player player) {
+        CareerData career = Missions.career(player).orElse(null);
+        return career != null && career.exam() != null;
+    }
+
     /** The exam fails: the opponent leaves, and it can be retaken after a while. */
     public static void fail(Player player, String reasonKey) {
         CareerData career = Missions.career(player).orElse(null);
