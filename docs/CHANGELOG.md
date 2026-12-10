@@ -8,7 +8,7 @@ The first genetics build wave, from the owner's answers ([`research/genetics/ans
 and their note that everything should meet in character creation. Brief: [`WAVE_GENETICS.md`](WAVE_GENETICS.md).
 
 - **Births** (`com.noirm.dna.Births`, data in `data/noirm/births/`): a **Birth tab** in the creator, separate from clan and
-  origin, with its **own 3 rerolls**. 12 births: village (51 %), born strong, frail birth, mutant (one of 8 mutations),
+  origin, with its **own 3 rerolls** (and a button that trades an origin reroll for one more birth reroll). 12 births: village (51 %), born strong, frail birth, mutant (one of 8 mutations),
   sage-touched, early awakening, Orochimaru's test subject, perfect clone (quality adds up to +4 per stat and picks the
   Sage Transformation), the body that rejects nothing, Hashirama-cell survivor, the **engineered body** (1.5 %) and
   **born with a Kāma** (0.3 %). Commons are green, rares aqua, legendaries purple.

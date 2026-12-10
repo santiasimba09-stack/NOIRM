@@ -304,7 +304,7 @@ public final class CreatorPackets {
 
     /** Client → server: a button on the creation screen. */
     public record Action(Kind kind, int arg) {
-        public enum Kind { REROLL, CHOOSE, CANCEL, TALENT_REROLL, CHOOSE_TALENTS, REROLL_ORIGIN, REROLL_BIRTH }
+        public enum Kind { REROLL, CHOOSE, CANCEL, TALENT_REROLL, CHOOSE_TALENTS, REROLL_ORIGIN, REROLL_BIRTH, TRADE_FOR_BIRTH }
 
         void encode(FriendlyByteBuf buf) {
             buf.writeEnum(kind);
@@ -327,6 +327,7 @@ public final class CreatorPackets {
                         case CHOOSE_TALENTS -> CharacterCreator.chooseTalents(player, data, arg);
                         case REROLL_ORIGIN -> CharacterCreator.rerollOrigin(player, data);
                         case REROLL_BIRTH -> CharacterCreator.rerollBirth(player, data);
+                        case TRADE_FOR_BIRTH -> CharacterCreator.tradeOriginForBirth(player, data);
                     }
                 });
             }

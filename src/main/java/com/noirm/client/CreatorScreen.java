@@ -1112,13 +1112,17 @@ public class CreatorScreen extends Screen implements NoirmStyled {
         }
         y += 6;
         for (FormattedCharSequence line : font.split(Component.translatable("creator.noirm.birth.note"), w)) {
-            if (y > vy + vh - 40) {
+            if (y > vy + vh - 58) {
                 break;
             }
             g.drawString(font, line, x, y, FAINT, false);
             y += 10;
         }
         int by = vy + vh - 25;
+        boolean trade = state.originRerollsLeft() > 0;
+        Component tradeLabel = Component.translatable("creator.noirm.birth.trade", state.originRerollsLeft());
+        button(g, x, by - 18, w, 14, cut(tradeLabel, w - 8), trade, mx, my, () -> send(CreatorPackets.Action.Kind.TRADE_FOR_BIRTH, 0),
+                List.of(tradeLabel, Component.translatable("creator.noirm.birth.trade_tip")));
         boolean can = state.birthRerollsLeft() > 0;
         Component label = can ? Component.translatable("creator.noirm.birth.reroll", state.birthRerollsLeft())
                 : Component.translatable("creator.noirm.birth.no_rerolls");

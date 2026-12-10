@@ -254,6 +254,16 @@ public final class CreatorData {
         birthRerollsUsed++;
     }
 
+    /** One origin reroll becomes one more birth reroll (the owner's idea, 2026-12-09). */
+    boolean tradeOriginForBirth() {
+        if (originRerollsLeft() <= 0) {
+            return false;
+        }
+        originRerollsUsed++;
+        birthRerollsUsed--;
+        return true;
+    }
+
     void resetBirthRerolls() {
         birthRerollsUsed = 0;
     }

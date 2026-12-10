@@ -5547,5 +5547,7 @@
   "message.noirm.kama.stage_name.palm": "on the palm",
   "message.noirm.kama.stage_name.spread": "spreading",
   "message.noirm.kama.stage_name.horn": "the horn",
-  "message.noirm.kama.stage_name.gate": "the gate"
+  "message.noirm.kama.stage_name.gate": "the gate",
+  "creator.noirm.birth.trade": "Trade an origin reroll for a birth reroll (%s left)",
+  "creator.noirm.birth.trade_tip": "Gives up one origin reroll for one more birth reroll."
 }

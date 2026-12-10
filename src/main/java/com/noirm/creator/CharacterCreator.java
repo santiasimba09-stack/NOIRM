@@ -209,6 +209,16 @@ public final class CharacterCreator {
         return true;
     }
 
+    /** Trades one origin reroll for one more birth reroll (genetics modes only). */
+    public static boolean tradeOriginForBirth(ServerPlayer player, ShinobiData data) {
+        CreatorData creator = data.creator();
+        if (!creator.mode().genetics() || !creator.tradeOriginForBirth()) {
+            return false;
+        }
+        sendState(player, data);
+        return true;
+    }
+
     /** New talents for the chosen roll (its clan and stats stay), if any talent rerolls are left. */
     public static boolean rerollTalents(ServerPlayer player, ShinobiData data) {
         CreatorData creator = data.creator();

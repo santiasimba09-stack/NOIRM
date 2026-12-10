@@ -5547,5 +5547,7 @@
   "message.noirm.kama.stage_name.palm": "en la palma",
   "message.noirm.kama.stage_name.spread": "extendiéndose",
   "message.noirm.kama.stage_name.horn": "el cuerno",
-  "message.noirm.kama.stage_name.gate": "la puerta"
+  "message.noirm.kama.stage_name.gate": "la puerta",
+  "creator.noirm.birth.trade": "Cambiar una tirada de origen por una de nacimiento (%s restantes)",
+  "creator.noirm.birth.trade_tip": "Renuncias a una tirada de origen a cambio de una tirada de nacimiento más."
 }

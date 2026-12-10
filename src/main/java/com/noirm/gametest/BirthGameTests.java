@@ -264,6 +264,10 @@ public final class BirthGameTests {
             helper.assertTrue(CharacterCreator.rerollBirth(p, d), "reroll " + i);
         }
         helper.assertFalse(CharacterCreator.rerollBirth(p, d), "then no more");
+        int origins = c.originRerollsLeft();
+        helper.assertTrue(origins > 0 && CharacterCreator.tradeOriginForBirth(p, d), "an origin reroll can be traded");
+        helper.assertTrue(c.originRerollsLeft() == origins - 1 && c.birthRerollsLeft() == 1, "for one more birth reroll");
+        helper.assertTrue(CharacterCreator.rerollBirth(p, d), "which works");
         CreatorData back = new CreatorData();
         back.load(c.save());
         helper.assertTrue(back.birthRerollsLeft() == 0 && back.birth().equals(c.birth()), "birth and rerolls are saved");
