@@ -1,6 +1,6 @@
 # Project status
 
-_Last updated: 2026-12-10 · main at 0.42.0 (the mindscape, PR 38); 0.43.0 on the branch · protocol 55 · a short dashboard: history lives in
+_Last updated: 2026-12-10 · main at 0.43.0 (the world table, PR 39); 0.44.0 on the branch · protocol 56 · a short dashboard: history lives in
 
 [`status/history.md`](status/history.md) and [`CHANGELOG.md`](CHANGELOG.md)._
 
@@ -17,13 +17,16 @@ Inuzuka hound) on top of NOIRM APX 0.1 (= v0.18.0, the baseline). Details: [`CHA
 
 ## In progress
 
-- **Unique runs wave 1, "The world table" (= v0.43.0)** (2026-12-10, branch `claude/project-thread-88nn9f`): a
-  screen before each new world (a map on a desk) with presets, rerolls per part plus a shared pool, pity, odds in six
-  canon tiers with multipliers per tier and per item (live odds shown), world rules (scarce chakra, no hand seals, free
-  beasts, everyone kekkei genkai, long days) and a surprise quirk, era, people and storyteller, share codes; the run
-  card with the Child of Fate title; the creator shows real odds; `/noirm run`. The first of 17 waves planned from the
-  owner's 539 answers ([`WAVE_UNIQUE_RUNS.md`](WAVE_UNIQUE_RUNS.md); plan doc
-  https://claude.ai/artifact/3HQnrW6aAcv7TD5XgwKDxf). Next: wave 2 "Hits that land" (0.44.0). 882 game tests.
+- **Unique runs wave 2, "Hits that land" (= v0.44.0)** (2026-12-10, branch `claude/project-thread-88nn9f`): every
+  blow weighed by the share of health it took: a longer hit stop, shake for everyone near, chakra sparks in the
+  hitter's colour, echoes, cracks, craters; the manga **impact frame** on finishing blows (a post shader); speed lines;
+  jutsu clashes that land; **power moments** for every form (sky tints, flinches, a first-time title card, exhaustion
+  when it ends); per-player shake/flash/moment/line settings; `/noirm feel`. As built:
+  [`WAVE_UNIQUE_RUNS.md`](WAVE_UNIQUE_RUNS.md). Next: wave 3 "Gifts and flaws" (0.45.0). 893 game tests.
+- **Unique runs wave 1, "The world table" (= v0.43.0)** (2026-12-10, merged in PR 39 and released): the map on a
+  desk before each new world (presets, rerolls, pity, odds in six tiers, world rules, quirks, share codes), the run card,
+  `/noirm run`. The first of 17 waves from the owner's 539 answers (plan doc
+  https://claude.ai/artifact/3HQnrW6aAcv7TD5XgwKDxf). 882 game tests.
 - **S2 "The mindscape" (= v0.42.0)** (2026-12-10, merged in PR 38 and released): a dimension inside your
   mind with a flooded hall and a door per trial, nine trials (the chain of five ending in the dark self you accept, and
   one per inhabitant: beast tug-of-war, Kāma, curse mark, cells), gifts (willpower, control, losing a weakness, genjutsu

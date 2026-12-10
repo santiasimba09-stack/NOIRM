@@ -1049,6 +1049,82 @@ def news_drum(rng, v):
     return reverb(x, rng, 0.9, 0.12, wet=0.3, brightness=3000)
 
 
+# ------------------------------------------------------------------ impact feel and power moments (unique runs wave 2)
+
+def impact_echo(rng, v):
+    """The tail of a big hit rolling away: a soft low boom and a long dark room, no attack."""
+    p = vary(rng, 0.06)
+    dur = 1.8
+    boom = thump(70 * p, 34 * p, 1.1, 0.3)
+    air = lowpass(brown(dur, rng), 260 * p) * env_points(dur, [(0, 0), (0.05, 1), (0.6, 0.45), (dur, 0)])
+    x = mix((boom, 0.9), (air, 0.35))
+    x = fade(pad_to(x, dur), 0.03, 0.5)
+    return reverb(x, rng, 1.6, 0.35, wet=0.55, brightness=1400)
+
+
+def impact_ground(rng, v):
+    """The ground giving way under a blow: a split crack, a dull thud and grit spilling."""
+    p = vary(rng, 0.08)
+    dur = 0.9
+    x = np.zeros(samples(dur))
+    t = 0.0
+    for i in range(rng.integers(2, 4)):
+        place(x, crack(rng, 0.05, 180 * p, 3800 * p, rng.uniform(0.004, 0.009)) * (1.0 - i * 0.2), samples(t))
+        t += rng.uniform(0.01, 0.03)
+    body = thump(95 * p, 40 * p, 0.35, 0.08)
+    grit = grains(0.6, rng, 34, lambda r: crack(r, 0.02, 700, 3800, 0.002) * r.uniform(0.05, 0.35),
+                  density_env=lambda u: 1 - u)
+    x = mix((x, 0.9), (body, 1.0), (place(np.zeros(samples(dur)), grit, samples(0.06)), 0.45))
+    return reverb(saturate(x, 2.0), rng, 0.7, 0.16, wet=0.16, brightness=2800)
+
+
+def impact_frame(rng, v):
+    """The impact frame: a sharp metallic shing over a sub drop, cut short."""
+    p = vary(rng, 0.04)
+    dur = 0.9
+    ring = modal([2400 * p, 3720 * p, 5150 * p, 7300 * p], [0.25, 0.18, 0.12, 0.08], [1.0, 0.6, 0.4, 0.25], dur, rng)
+    hiss = highpass(white(0.25, rng), 4000) * env_ad(0.25, 0.001, 0.06)
+    sub = thump(60 * p, 30 * p, 0.7, 0.2)
+    x = mix((ring, 0.35), (hiss, 0.35), (sub, 1.0), (click(rng, 0.004, 3000, 12000), 0.7))
+    return reverb(saturate(x, 1.8), rng, 0.8, 0.18, wet=0.22, brightness=4000)
+
+
+def power_rise(rng, v):
+    """Power gathering: a rising roar of wind over a swelling low hum."""
+    p = vary(rng, 0.05)
+    dur = 1.6
+    wind = whoosh(rng, dur, 180 * p, 2600 * p, peak_at=0.85, q=1.2, body=0.4)
+    f = glide(55 * p, 95 * p, dur)
+    hum = (saw(f, harmonics=12) * 0.5 + sine(f)) * env_swell(dur, 0.9)
+    x = mix((wind, 0.8), (saturate(hum * 1.5, 2), 0.6))
+    return fade(x, 0.05, 0.08)
+
+
+def power_burst(rng, v):
+    """A form bursting on: a huge boom, a shockwave of air and stones settling."""
+    p = vary(rng, 0.06)
+    dur = 2.0
+    boom = thump(90 * p, 28 * p, 1.2, 0.28)
+    blast = lowpass(white(0.5, rng), 1800 * p) * env_ad(0.5, 0.002, 0.12)
+    wind = whoosh(rng, 1.4, 120 * p, 1400 * p, peak_at=0.15, q=1.0, body=0.5)
+    stones = grains(1.2, rng, 24, lambda r: crack(r, 0.03, 200, 2500, r.uniform(0.003, 0.008)) * r.uniform(0.05, 0.3),
+                    density_env=lambda u: 1 - u)
+    x = mix((boom, 1.0), (saturate(blast * 2, 2), 0.6), (place(np.zeros(samples(dur)), wind, 0), 0.5),
+            (place(np.zeros(samples(dur)), stones, samples(0.25)), 0.3))
+    return reverb(saturate(x, 2.2), rng, 1.4, 0.25, wet=0.25, brightness=2600)
+
+
+def power_exhale(rng, v):
+    """A form let go: a long, heavy, shaky breath out, steam hissing off the skin."""
+    p = vary(rng, 0.08)
+    dur = 1.7
+    breath = bandpass(pink(dur, rng), 350 * p, 2200 * p) * env_points(dur, [(0, 0), (0.12, 1), (0.9, 0.6), (dur, 0)])
+    breath = breath * (0.75 + 0.25 * smooth_random(dur, rng, 9))
+    steam = highpass(white(dur, rng), 5000) * env_points(dur, [(0, 0), (0.2, 0.5), (1.2, 0.3), (dur, 0)])
+    x = mix((breath, 1.0), (steam, 0.25))
+    return reverb(x, rng, 0.4, 0.08, wet=0.12, brightness=4000)
+
+
 SOUNDS = {
     "seal.clap": (seal_clap, 4, -4.0, False),
     "seal.complete": (seal_complete, 3, -3.0, False),
@@ -1064,6 +1140,12 @@ SOUNDS = {
     "combat.swing_heavy": (swing_heavy, 3, -3.0, False),
     "combat.body_thud": (body_thud, 3, -1.5, False),
     "combat.wall_splat": (wall_splat, 3, -1.0, False),
+    "impact.echo": (impact_echo, 3, -4.0, False),
+    "impact.ground": (impact_ground, 3, -2.0, False),
+    "impact.frame": (impact_frame, 2, -3.0, False),
+    "power.rise": (power_rise, 2, -3.0, False),
+    "power.burst": (power_burst, 3, -1.0, False),
+    "power.exhale": (power_exhale, 3, -3.0, False),
     "weapon.throw": (weapon_throw, 4, -4.0, False),
     "weapon.impact": (weapon_impact, 4, -2.0, False),
     "weapon.clash": (weapon_clash, 3, -1.5, False),

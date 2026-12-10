@@ -792,6 +792,31 @@ rise.key(12, NEUTRAL, "easeInOutSine")
 add(rise)
 
 
+# ------------------------------------------------------------------ power moments (unique runs wave 2, impact/PowerMoments)
+# power_up: power floods in. Gather low (fists at the hips, knees bent), then burst open: chest up, arms flung
+# out and down, head thrown back in a roar, held while the shockwave goes out.
+power_up = Anim("power_up", 32)
+power_up.key(0, NEUTRAL)
+power_up.key(9, NEUTRAL(torso=(25, 0, 0, 15), head=(15, 0, 0), right_arm=(-20, 0, 20, 90), left_arm=(-20, 0, -20, 90),
+                        right_leg=(-35, 0, 8, 60), left_leg=(-35, 0, -8, 60), body=dict(pos=(0, -3, 0))), "easeOutQuad")
+power_up.snapkey(12, NEUTRAL(torso=(-18, 0, 0, -6), head=(-28, 0, 0), right_arm=(-25, 0, 70, 10), left_arm=(-25, 0, -70, 10),
+                             right_leg=(-10, 0, 14, 15), left_leg=(-10, 0, -14, 15), body=dict(pos=(0, -1, 0))), hold=10, strike=False)
+power_up.key(32, NEUTRAL, "easeInOutSine")
+add(power_up)
+# form_exhale: a form let go. Sag forward with hands near the knees, drop to one knee, two heavy breaths, stand.
+KNEEL = NEUTRAL(torso=(30, 0, 0, 15), head=(25, 0, 0), right_arm=(-35, 0, 15, 30), left_arm=(-60, 0, -10, 50),
+                right_leg=(-5, 0, 6, 95), left_leg=(-80, 0, -6, 90), body=dict(pos=(0, -7, 0)))
+form_exhale = Anim("form_exhale", 36)
+form_exhale.key(0, NEUTRAL)
+form_exhale.key(8, NEUTRAL(torso=(40, 0, 0, 20), head=(20, 0, 0), right_arm=(-50, 0, 10, 40), left_arm=(-50, 0, -10, 40),
+                           right_leg=(-40, 0, 6, 70), left_leg=(-40, 0, -6, 70), body=dict(pos=(0, -4, 0))), "easeInQuad")
+form_exhale.key(14, KNEEL, "easeOutQuad")
+form_exhale.key(21, KNEEL(torso=(18, 0, 0, 8), head=(10, 0, 0)), "easeInOutSine")
+form_exhale.key(28, KNEEL, "easeInOutSine")
+form_exhale.key(36, NEUTRAL, "easeInOutSine")
+add(form_exhale)
+
+
 if __name__ == "__main__":
     for anim in ANIMS:
         anim.write()

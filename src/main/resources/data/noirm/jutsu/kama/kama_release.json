@@ -8,6 +8,7 @@
     "duration": 0
   },
   "mode": {
+    "moment": "kama",
     "damage": 1.45,
     "defense": 0.75,
     "speed": 0.2,

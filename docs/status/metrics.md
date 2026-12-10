@@ -222,3 +222,13 @@ Rework: the build was blocked for a while by the package mirror rate-limiting (H
 fixed by `--refresh-dependencies`; a stray brace from a scripted edit; three test fixes (the blast's first-use
 cooldown was a real bug, the rival appeared on the surface when its spot was underground, NBT-sensitive inventory
 check); the popups first overlapped the HUD bars (seen in the smoke test).
+
+## Unique runs wave 2 "Hits that land" (= v0.44.0), 2026-12-10, branch `claude/project-thread-88nn9f`
+
+| | |
+|---|---|
+| Tool calls | ~120 |
+| Test runs | quick: 17, 31, 14, 2 (all green); full fresh: 891/892 (heavy hits sank the training dummy into a crater: a real bug, fixed, plus a test) |
+| Client smoke | one run: the impact frame shader, the title card, the red sky, cracks and the crater all rendered, no errors; speed lines too faint on a bright sky (darker lines added) |
+| Rework | the frame overlay's inverted fill first used `GuiGraphics.fill` (its render type overrides the blend, so raw buffers instead); `PostChain` has no pass accessor, so the passes are added in code to set uniforms |
+| Helped | Forge 47 patches `EffectInstance` for namespaced shader programs (checked with javap before writing the shader) |

@@ -146,6 +146,8 @@ public final class BijuSystem {
             com.noirm.vfx.Vfx.shockwave(level, player.position().add(0, 0.2, 0), palette, 1.5f + 0.5f * tails);
             com.noirm.vfx.Vfx.flash(level, player.position().add(0, 1, 0), palette, 1f + 0.3f * tails);
         }
+        // Each tail is a power moment; from the second the sky turns red.
+        com.noirm.impact.PowerMoments.play(player, com.noirm.impact.PowerMoments.Form.CLOAK, tails, cloakPalette(biju));
         String key = BeastBond.fullMode(biju) ? "message.noirm.biju.full_mode" : tails >= 4 ? "message.noirm.biju.tails_v2" : "message.noirm.biju.tails";
         player.displayClientMessage(Component.translatable(key, tails), true);
         data.markPowersDirty();
@@ -191,6 +193,8 @@ public final class BijuSystem {
         data.biju().setCloak(stage, ticks);
         if (stage == 2) {
             data.biju().setCloakTails(Math.max(data.biju().cloakTails(), Math.min(data.biju().tails(), 4)));
+            // The beast takes over: the moment at full weight (blood-red sky).
+            com.noirm.impact.PowerMoments.play(player, com.noirm.impact.PowerMoments.Form.CLOAK, Math.max(2, data.biju().cloakTails()), cloakPalette(data.biju()));
         }
         applySpeed(player, data.biju());
         data.markPowersDirty();
@@ -203,7 +207,9 @@ public final class BijuSystem {
         if (data.biju().cloakStage() == 0) {
             return;
         }
+        com.noirm.vfx.Vfx.Palette was = cloakPalette(data.biju());
         data.biju().setCloak(0, 0);
+        com.noirm.impact.PowerMoments.exhausted(player, com.noirm.impact.PowerMoments.Form.CLOAK, was);
         data.biju().setCooldownTicks(CLOAK_COOLDOWN);
         AttributeInstance speed = player.getAttribute(Attributes.MOVEMENT_SPEED);
         if (speed != null) {

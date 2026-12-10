@@ -12,6 +12,7 @@
     "duration": 0
   },
   "mode": {
+    "moment": "lightning_armor",
     "speed": 1.0,
     "perception": 2.2,
     "damage": 1.8,

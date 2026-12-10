@@ -41,6 +41,7 @@ public final class GoreSettings {
         HEALTH_BAR = builder.comment("The NOIRM health bar (top-left, with numbers) instead of vanilla's hearts, which can't show",
                         "hundreds of health. false = vanilla hearts.")
                 .define("healthBar", true);
+        com.noirm.impact.FeelSettings.define(builder); // shake, flashes, power moments, speed lines (wave 2)
         SPEC = builder.build();
     }
 
@@ -90,6 +91,7 @@ public final class GoreSettings {
         if (config.getSpec() == SPEC) {
             level = LEVEL.get();
             healthBar = HEALTH_BAR.get();
+            com.noirm.impact.FeelSettings.read();
         }
     }
 }

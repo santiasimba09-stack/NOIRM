@@ -136,6 +136,8 @@ public final class Engineered {
         }
         dna.setLastStandAt(now);
         player.sendSystemMessage(Component.translatable("message.noirm.engineered.last_stand").withStyle(ChatFormatting.AQUA));
+        com.noirm.impact.PowerMoments.play(player, com.noirm.impact.PowerMoments.Form.LAST_STAND, 1,
+                new com.noirm.vfx.Vfx.Palette(0xE8FFFF, 0x40C8E0, 0x0A2A30, 0xFFFFFF));
         return Math.max(0f, player.getHealth() - 1f);
     }
 }

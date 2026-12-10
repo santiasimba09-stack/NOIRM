@@ -7,6 +7,7 @@
     "duration": 0
   },
   "mode": {
+    "moment": "jugo",
     "speed": 0.25,
     "perception": 1.15,
     "damage": 1.7,

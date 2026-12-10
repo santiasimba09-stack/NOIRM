@@ -79,6 +79,11 @@ public final class ClientCombat {
         return shake;
     }
 
+    /** Adds a camera shake (the stronger of this and what's left wins): hits felt nearby, power moments. */
+    public static void addShake(float strength) {
+        shake = Math.max(shake, strength);
+    }
+
     public static int focusTicks() {
         return focusTicks;
     }

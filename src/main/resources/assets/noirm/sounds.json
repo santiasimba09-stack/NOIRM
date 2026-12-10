@@ -131,6 +131,52 @@
       }
     ]
   },
+  "impact.echo": {
+    "subtitle": "subtitles.noirm.impact.echo",
+    "sounds": [
+      "noirm:impact/echo_1",
+      "noirm:impact/echo_2",
+      "noirm:impact/echo_3"
+    ]
+  },
+  "impact.ground": {
+    "subtitle": "subtitles.noirm.impact.ground",
+    "sounds": [
+      "noirm:impact/ground_1",
+      "noirm:impact/ground_2",
+      "noirm:impact/ground_3"
+    ]
+  },
+  "impact.frame": {
+    "subtitle": "subtitles.noirm.impact.frame",
+    "sounds": [
+      "noirm:impact/frame_1",
+      "noirm:impact/frame_2"
+    ]
+  },
+  "power.rise": {
+    "subtitle": "subtitles.noirm.power.rise",
+    "sounds": [
+      "noirm:power/rise_1",
+      "noirm:power/rise_2"
+    ]
+  },
+  "power.burst": {
+    "subtitle": "subtitles.noirm.power.burst",
+    "sounds": [
+      "noirm:power/burst_1",
+      "noirm:power/burst_2",
+      "noirm:power/burst_3"
+    ]
+  },
+  "power.exhale": {
+    "subtitle": "subtitles.noirm.power.exhale",
+    "sounds": [
+      "noirm:power/exhale_1",
+      "noirm:power/exhale_2",
+      "noirm:power/exhale_3"
+    ]
+  },
   "weapon.throw": {
     "subtitle": "subtitles.noirm.weapon.throw",
     "sounds": [

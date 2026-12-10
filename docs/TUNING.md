@@ -327,6 +327,22 @@ Most of these are set per world on the World Table before the world is made, or 
 | Scarce chakra | code `run/RunRules` → `SCARCE_CHAKRA` (0.5), `SCARCE_REGEN` (0.5), `SCARCE_MELEE` (1.2), `SCARCE_HEALTH` (0.2) | Max chakra ×, regen ×, melee damage ×, extra health share | | code |
 | The Sealless gift | data `traits/sealless.json` → `weight` (2) | How often it's rolled (a rare gift) | 0–10 | data + `/reload` |
 
+### Hits that land and power moments (docs/WAVE_UNIQUE_RUNS.md wave 2, 0.44.0)
+
+Your own feel options live in `config/noirm-client.toml` → `[feel]` (or `/noirm feel ...` in game): `shakeStrength`
+0–100, `flashes`, `powerMoments` FULL/SHORT/OFF, `speedLines`.
+
+| Wish | File and key | What the number means | Safe range | Apply |
+|---|---|---|---|---|
+| When a hit is felt, echoes, craters | code `impact/Impact` → `MIN_WEIGHT` (0.3), `ECHO_WEIGHT` (0.5), `CRATER_WEIGHT` (0.85) | Impact weight (0–1: damage ÷ max(20, max health) × 1.6, +0.1 for heavy blows) where each part starts | 0–1, rising | code |
+| Longer hit stop | code `impact/Impact` → `MAX_HITSTOP_BONUS` (4) | Extra hit-stop ticks at weight 1 (scaled from `MIN_WEIGHT`) | 0–6 | code |
+| Who feels it | code `impact/Impact` → `SHAKE_RADIUS` (16), `FRAME_RADIUS` (24), `CRATER_COOLDOWN` (40) | Blocks the shake and the impact frame reach; ticks between craters under one target | | code |
+| The finisher | code `impact/Impact` → `FINISHER_HEALTH` (0.10), `FRAME_MIN_HEALTH` (10) | An ender leaving less than this share of health gets the frame; frailer targets never do | | code |
+| The frame itself | code `client/impact/ImpactFrame` → `DURATION_MS` (120), `COOLDOWN_MS` (1500); look in `shaders/program/impact_frame.fsh` | How long it holds; shortest gap between two | 60–250 | code |
+| Speed lines | code `client/impact/SpeedLines` → `START` (0.5), `FULL` (1.3) | Blocks per tick where lines begin and are full (a sprint is ~0.28) | | code |
+| Power moments | code `impact/PowerMoments` → `FLINCH_RADIUS` (8), `Form` sky colours; `client/impact/PowerMomentClient` → `SKY_TICKS` (110), `TITLE_TICKS` (70) | Who flinches; each form's sky tint; how long the sky and the title card last | | code |
+| Which modes have a moment | data `jutsu/**.json` → `mode.moment` (`"jugo"`, `"akimichi:3"`) | The form (and stage) a mode plays when switched on; gates always do | a `PowerMoments.Form` id | data + `/reload` |
+
 ## Telling Claude what you changed
 
 If a number you found feels right, tell Claude the file, the key and the new value so it goes into the mod for

@@ -148,3 +148,32 @@ form off shows exhaustion (steam, a kneel, heavy breath).
 `ImpactPackets`) and `client/impact` (`ImpactClient` shake, ground crack decals and sound layers; `SpeedLines`;
 `ImpactFrame` post shader; `PowerMomentClient` push, tint, title card; `FeelSettings` options). Sounds from
 `tools/soundgen` (echo, ground crack, power boom, power rise, exhale). Tests: `ImpactGameTests`.
+
+**As built (2026-12-10, v0.44.0, protocol 56):**
+- The weight is `damage ÷ max(20, max health) × 1.6`, +0.1 for heavy NOIRM blows, clamped 0–1 (`Impact.weight`), read
+  at the end of `LivingDamageEvent` (only blows with an attacker, or explosions). Felt from 0.3, echo and cracks from
+  0.5, crater from 0.85 (once per 2 s per target; never under a training dummy or a non-pushable target, and a dummy
+  gets no finisher frame: the full suite caught heavy hits sinking dummies). The extra hit stop goes onto unguarded NOIRM melee hits in
+  `CombatSystem` (it can pass the old 5-tick cap by up to 4).
+- Chakra sparks fire on jutsu damage (magic types or a `JutsuProjectile`) and on any blow from someone in a mode; the
+  Gentle Fist and plain reinforced fists don't count yet.
+- The impact frame is a `PostChain` built in code (`shaders/post/impact_frame.json` holds only the swap target; the pass
+  `noirm:impact_frame` uses vanilla's `sobel` vertex shader) and run in `RenderGuiEvent.Pre`, so the HUD stays clear.
+  It is not a 3-frame flash but ~120 ms (in at once, out over the last third), at most one every 1.5 s. Frames only
+  for targets with 10+ max health, and NPC-only fights only from weight 0.6. It shows for everyone within 24 blocks,
+  not just those looking at it. Checked in the real client: inverted ink, chakra-coloured edges, lines from the blow.
+- Jutsu clashes already existed (struggles, outcomes, the both-burst tie): this wave only adds their feel
+  (`Impact.clash`): two-colour rings and sparks, a quake within 28 blocks, cracks, the frame on a tie.
+- Power moments: modes play one when their JSON names it (`mode.moment`, `"form"` or `"form:stage"`; new codec field)
+  or when they are a gate. Moments set so far: Jūgo's sage transformation (and full, stage 2), the sage frenzy, Kāma's
+  release, lightning and lava armour, the three Akimichi pills (1–3). The beast cloak plays one per tail drawn and when
+  the beast takes over; the curse mark on each level; Sage Mode on start; Jūgo's nature surge; the engineered last
+  stand. Exhaustion when a mode is let go (not when another replaces it), Sage Mode ends, the cloak ends, or curse
+  mark stage 2 runs out. The "few frames of slow motion" is a closing vignette in the form's colour (no real slow
+  motion); the "camera push in" is an FOV punch outward. The title card uses the World Table's brush line and a 力
+  hanko. First-time flags live in the persisted player NBT (`noirm_power_moments`), so they survive death;
+  `/noirm feel forget` clears them.
+- Extra commands beyond the brief: `/noirm feel exhale <form>`, `/noirm feel forget`, `/noirm feel lines` (2 s of
+  lines). `/noirm feel clash` bursts a fire and a water palette 4 blocks ahead (no projectiles).
+- Speed lines start at 0.5 blocks/tick (a sprint is ~0.28), full at 1.3; teleports (8+ blocks in a tick) don't count.
+  White lines with a few dark ones so they read on bright skies.

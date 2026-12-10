@@ -8,6 +8,7 @@
     "duration": 600
   },
   "mode": {
+    "moment": "akimichi",
     "damage": 1.3,
     "defense": 0.85,
     "drain": 0,

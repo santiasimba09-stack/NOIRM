@@ -110,6 +110,13 @@ public final class NoirmSounds {
     /** World news popups (docs/WAVE_UNIQUE.md): the regional scroll and the world drum. */
     public static final RegistryObject<SoundEvent> NEWS_SCROLL = register("news.scroll");
     public static final RegistryObject<SoundEvent> NEWS_DRUM = register("news.drum");
+    /** Hits that land (docs/WAVE_UNIQUE_RUNS.md wave 2): the echo, the ground giving, the impact frame, power moments. */
+    public static final RegistryObject<SoundEvent> IMPACT_ECHO = register("impact.echo");
+    public static final RegistryObject<SoundEvent> IMPACT_GROUND = register("impact.ground");
+    public static final RegistryObject<SoundEvent> IMPACT_FRAME = register("impact.frame");
+    public static final RegistryObject<SoundEvent> POWER_RISE = register("power.rise");
+    public static final RegistryObject<SoundEvent> POWER_BURST = register("power.burst");
+    public static final RegistryObject<SoundEvent> POWER_EXHALE = register("power.exhale");
 
     /** What a jutsu of some nature is doing: being cast, landing, or held (a sustained sound). */
     public enum Kind { CAST, IMPACT, SUSTAIN }

@@ -260,6 +260,18 @@ public final class CommandGuide {
                 .add("era", "/noirm run era <era>", "/noirm run era boruto", true)
                 .add("storyteller", "/noirm run storyteller <storyteller>", "/noirm run storyteller war_god", true)
                 .add("load", "/noirm run load <code>", "/noirm run load NR1-AAAA", true);
+        section("feel")
+                .add("show", "/noirm feel", "/noirm feel", false)
+                .add("shake", "/noirm feel shake <0-100>", "/noirm feel shake 50", false)
+                .add("flash", "/noirm feel flash <true|false>", "/noirm feel flash false", false)
+                .add("moments", "/noirm feel moments <full|short|off>", "/noirm feel moments short", false)
+                .add("lines", "/noirm feel lines [true|false]", "/noirm feel lines false", false)
+                .add("forget", "/noirm feel forget", "/noirm feel forget", false)
+                .add("impact", "/noirm feel impact <0-1>", "/noirm feel impact 0.9", true)
+                .add("moment", "/noirm feel moment <form> [stage]", "/noirm feel moment cloak 2", true)
+                .add("exhale", "/noirm feel exhale <form>", "/noirm feel exhale sage", true)
+                .add("frame", "/noirm feel frame", "/noirm feel frame", true)
+                .add("clash", "/noirm feel clash", "/noirm feel clash", true);
         section("mind")
                 .add("status", "/noirm mind", "/noirm mind", false)
                 .add("leave", "/noirm mind leave", "/noirm mind leave", false)
