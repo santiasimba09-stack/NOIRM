@@ -55,6 +55,12 @@ public final class NoirmStructures {
     public static final RegistryObject<StructurePieceType> AMADO_LAB_PIECE = PIECES.register("amado_lab_piece",
             () -> (StructurePieceType.ContextlessType) com.noirm.amado.AmadoLabPiece::new);
 
+    /** The Falls of Truth, where Taiko teaches the way into your mind (docs/WAVE_SCIENCE.md S2, {@code world.falls}). */
+    public static final RegistryObject<StructureType<com.noirm.world.falls.FallsStructure>> FALLS_OF_TRUTH = TYPES.register("falls_of_truth",
+            () -> () -> com.noirm.world.falls.FallsStructure.CODEC);
+    public static final RegistryObject<StructurePieceType> FALLS_PIECE = PIECES.register("falls_of_truth_piece",
+            () -> (StructurePieceType.ContextlessType) com.noirm.world.falls.FallsPiece::new);
+
     private NoirmStructures() {}
 
     public static void register(IEventBus modBus) {

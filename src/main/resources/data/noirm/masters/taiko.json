@@ -1,0 +1,86 @@
+{
+  "name": "master.noirm.taiko",
+  "greeting": "master.noirm.taiko.greeting",
+  "look": "yotsuki:7a1c",
+  "gear": {
+    "legs": "noirm:hakama",
+    "feet": "noirm:waraji"
+  },
+  "stats": {
+    "speed": 55,
+    "taijutsu": 60,
+    "vitality": 65
+  },
+  "trial": "meditation",
+  "test": {
+    "hits": 30,
+    "posture_breaks": 0,
+    "seconds": 120
+  },
+  "grants_style": false,
+  "natures": [
+    "water",
+    "lightning"
+  ],
+  "lessons": [
+    {
+      "id": "the_way_in",
+      "perk": "mind_way",
+      "trial": [
+        {
+          "type": "drill",
+          "event": "falls_sit",
+          "amount": 60
+        }
+      ]
+    },
+    {
+      "id": "mind_seal",
+      "service": "mind_seal",
+      "ryo": 300,
+      "after": [
+        "the_way_in"
+      ],
+      "trial": [
+        {
+          "type": "drill",
+          "event": "mind_trial",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "id": "mind_over_illusion",
+      "perk": "mind_over_illusion",
+      "ryo": 250,
+      "after": [
+        "the_way_in"
+      ],
+      "trial": [
+        {
+          "type": "drill",
+          "event": "endure",
+          "amount": 120
+        }
+      ]
+    },
+    {
+      "id": "beast_rhythm",
+      "perk": "beast_rhythm",
+      "ryo": 400,
+      "after": [
+        "mind_over_illusion"
+      ],
+      "trial": [
+        {
+          "type": "drill",
+          "event": "mind_trial",
+          "amount": 2
+        },
+        {
+          "type": "spar"
+        }
+      ]
+    }
+  ]
+}

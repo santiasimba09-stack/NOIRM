@@ -1,0 +1,29 @@
+{
+  "display": {
+    "icon": {
+      "item": "minecraft:prismarine_shard"
+    },
+    "title": {
+      "translate": "advancement.noirm.shinobi.masters.taiko.title"
+    },
+    "description": {
+      "translate": "advancement.noirm.shinobi.masters.taiko.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "parent": "noirm:shinobi/natures/first_drill",
+  "criteria": {
+    "done": {
+      "trigger": "noirm:master",
+      "conditions": {
+        "key": "taiko"
+      }
+    }
+  },
+  "rewards": {
+    "experience": 80
+  }
+}

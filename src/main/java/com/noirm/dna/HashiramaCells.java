@@ -214,7 +214,11 @@ public final class HashiramaCells {
         }
         long now = player.level().getGameTime();
         float before = dna.takeover();
-        dna.setTakeover(before + perMinute(data, now) * seconds / 60f);
+        float change = perMinute(data, now) * seconds / 60f;
+        if (change > 0f && com.noirm.mind.MindData.flag(player, com.noirm.mind.MindData.CELLS_HOLD)) {
+            change *= com.noirm.mind.MindWays.CELLS_HOLD_FACTOR; // you held the roots back inside your mind
+        }
+        dna.setTakeover(before + change);
         float after = dna.takeover();
         int stageBefore = stage(before), stageAfter = stage(after);
         if (stageAfter != stageBefore) {

@@ -332,6 +332,9 @@ public final class CurseMark {
         }
         float mind = ShinobiCapability.get(player).map(ShinobiData::getWillpower).orElse(10f);
         float chance = forceChance >= 0 ? forceChance : Math.max(0f, base - mind * RESIST_PER_MIND);
+        if (forceChance < 0 && com.noirm.mind.MindData.flag(player, com.noirm.mind.MindData.CURSE_QUIET)) {
+            chance *= com.noirm.mind.MindWays.CURSE_QUIET_FACTOR; // the mark's snakes were beaten inside your mind
+        }
         if (player.getRandom().nextFloat() >= chance) {
             return false;
         }

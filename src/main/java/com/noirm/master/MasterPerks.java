@@ -61,14 +61,15 @@ public final class MasterPerks {
     /** Amado (docs/WAVE_SCIENCE.md): the training drugs' recipes. */
     public static final String DRUG_LORE = com.noirm.science.Drugs.DRUG_LORE;
     private static final Set<String> PERKS = Set.of(SWIFT_SEALS, CHAKRA_EFFICIENCY, NATURE_INSIGHT, POISON_LORE, PILL_LORE, HIGH_GRADE_PILLS,
-            COPY_MASTERY, TEAM_TACTICS, DRUG_LORE);
+            COPY_MASTERY, TEAM_TACTICS, DRUG_LORE, com.noirm.mind.MindWays.MIND_WAY, com.noirm.mind.MindWays.MIND_OVER_ILLUSION,
+            com.noirm.mind.MindWays.BEAST_RHYTHM);
     /** Amado (docs/WAVE_GENETICS.md G2): the engineered body, and taking a maker's kill switch out. */
     public static final String ENGINEERED_SURGERY = "engineered_surgery", REMOVE_KILL_SWITCH = "remove_kill_switch";
     /** Prosthetic arms (G2 part 2): fitting one of each kind, and a full repair. */
     public static final String FIT_VETERAN_ARM = "fit_veteran_arm", FIT_COMBAT_ARM = "fit_combat_arm",
             FIT_SCIENTIFIC_ARM = "fit_scientific_arm", REPAIR_PROSTHETIC = "repair_prosthetic";
     private static final Set<String> SERVICES = Set.of(EYE_TRANSPLANT, PILL_SUPPLY, ENGINEERED_SURGERY, REMOVE_KILL_SWITCH,
-            FIT_VETERAN_ARM, FIT_COMBAT_ARM, FIT_SCIENTIFIC_ARM, REPAIR_PROSTHETIC);
+            FIT_VETERAN_ARM, FIT_COMBAT_ARM, FIT_SCIENTIFIC_ARM, REPAIR_PROSTHETIC, com.noirm.mind.MindWays.MIND_SEAL);
 
     /** The arm a fitting service gives (null if it isn't one). */
     static com.noirm.prosthetic.Prosthetics.Kind armOf(String service) {
@@ -167,6 +168,9 @@ public final class MasterPerks {
         if (REPAIR_PROSTHETIC.equals(lesson.service()) && !com.noirm.prosthetic.Prosthetics.worn(data)) {
             return Component.translatable("screen.noirm.master.why.arm_whole");
         }
+        if (com.noirm.mind.MindWays.MIND_SEAL.equals(lesson.service()) && com.noirm.mind.MindData.flag(player, com.noirm.mind.MindData.SEAL)) {
+            return Component.translatable("screen.noirm.master.why.mind_sealed");
+        }
         return null;
     }
 
@@ -186,6 +190,11 @@ public final class MasterPerks {
         }
         if (REPAIR_PROSTHETIC.equals(lesson.service())) {
             return com.noirm.prosthetic.Prosthetics.repair(player, data, 100f);
+        }
+        if (com.noirm.mind.MindWays.MIND_SEAL.equals(lesson.service())) {
+            com.noirm.mind.MindData.setFlag(player, com.noirm.mind.MindData.SEAL, true);
+            player.sendSystemMessage(Component.translatable("message.noirm.mind.sealed").withStyle(net.minecraft.ChatFormatting.DARK_AQUA));
+            return true;
         }
         if (REMOVE_KILL_SWITCH.equals(lesson.service())) {
             boolean done = com.noirm.dna.Births.removeKillSwitch(data);

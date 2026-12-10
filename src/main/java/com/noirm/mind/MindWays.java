@@ -11,7 +11,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.material.FlowingFluid;
 import net.minecraft.world.level.material.FluidState;
-import net.minecraft.world.level.material.Fluids;
 
 /**
  * The ways into the mindscape (docs/WAVE_SCIENCE.md, S2; the owner chose "meditation, special places and a master's
@@ -32,6 +31,8 @@ public final class MindWays {
             MIND_SEAL = "mind_seal";
     /** Mind Over Illusion: this much more genjutsu resistance. Beast Rhythm: one more safe tail. */
     public static final float ILLUSION_RESIST = 0.05f;
+    /** What the inhabitants' trials give: Kāma grows this much as fast, the Curse Mark's takeovers this likely, the cells' takeover this fast. */
+    public static final float KAMA_RESOLVE_FACTOR = 0.6f, CURSE_QUIET_FACTOR = 0.5f, CELLS_HOLD_FACTOR = 0.6f;
 
     private MindWays() {}
 
@@ -50,12 +51,26 @@ public final class MindWays {
         return s;
     }
 
-    /** Whether there's a waterfall by {@code pos}: enough falling water close by. */
+    /**
+     * Whether there's a waterfall by {@code pos}: enough falling water close by. Falling water counts, and so does
+     * still water standing in a column with air beside it (water two blocks up, and open to the air on a side: a
+     * curtain, not a lake or a pool), the way the sanctuary's falls are built.
+     */
     public static boolean nearFalls(Level level, BlockPos pos) {
         int found = 0;
-        for (BlockPos p : BlockPos.betweenClosed(pos.offset(-FALLS_REACH, -1, -FALLS_REACH), pos.offset(FALLS_REACH, 4, FALLS_REACH))) {
+        for (BlockPos p : BlockPos.betweenClosed(pos.offset(-FALLS_REACH, -1, -FALLS_REACH), pos.offset(FALLS_REACH, 5, FALLS_REACH))) {
             FluidState fs = level.getFluidState(p);
-            if (fs.getType() == Fluids.FLOWING_WATER && fs.getValue(FlowingFluid.FALLING) && ++found >= FALLS_BLOCKS) {
+            if (!fs.is(net.minecraft.tags.FluidTags.WATER)) {
+                continue;
+            }
+            boolean falls = !fs.isSource() && fs.getValue(FlowingFluid.FALLING);
+            if (!falls && level.getFluidState(p.above()).is(net.minecraft.tags.FluidTags.WATER)
+                    && level.getFluidState(p.above(2)).is(net.minecraft.tags.FluidTags.WATER)) {
+                for (net.minecraft.core.Direction d : net.minecraft.core.Direction.Plane.HORIZONTAL) {
+                    falls |= level.getBlockState(p.relative(d)).isAir();
+                }
+            }
+            if (falls && ++found >= FALLS_BLOCKS) {
                 return true;
             }
         }
@@ -67,11 +82,14 @@ public final class MindWays {
      * Returns true when the player stepped in (meditation has ended quietly).
      */
     public static boolean meditating(Player player, ShinobiData data, int ticks) {
-        if (!(player instanceof ServerPlayer sp) || InnerWorlds.inner(player.level()) || Mindscape.inSession(player) || ticks < 20 * SEAL_SECONDS) {
+        if (!(player instanceof ServerPlayer sp) || InnerWorlds.inner(player.level()) || Mindscape.inSession(player) || ticks < 20) {
             return false;
         }
         if (ticks % 20 == 0) {
             boolean falls = nearFalls(player.level(), player.blockPosition());
+            if (falls) {
+                com.noirm.master.Apprentices.progress(player, "falls_sit", 1f); // Taiko's first lesson
+            }
             player.getPersistentData().putInt("noirm_mind_door", doorSeconds(player, data, falls) * 20);
         }
         int need = player.getPersistentData().contains("noirm_mind_door") ? player.getPersistentData().getInt("noirm_mind_door") : ALONE_SECONDS * 20;

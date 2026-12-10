@@ -210,7 +210,8 @@ public final class BeastBond {
 
         // Too many tails for the trust between you: it may take over.
         // Willpower (WIL) lets you hold a few more tails before it pushes back.
-        int safe = safeTails(biju.bond()) + com.noirm.training.Supplementary.extraSafeTails(data);
+        int safe = safeTails(biju.bond()) + com.noirm.training.Supplementary.extraSafeTails(data)
+                + com.noirm.mind.MindWays.extraTails(player, data); // the tug-of-war won in your mind, Beast Rhythm
         if (biju.cloakStage() == 1 && !fullMode(biju) && biju.cloakTails() > safe) {
             float chance = 0.04f * (biju.cloakTails() - safe);
             if (random.nextFloat() < chance) {

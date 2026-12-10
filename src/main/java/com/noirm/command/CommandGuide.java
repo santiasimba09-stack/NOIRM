@@ -239,6 +239,17 @@ public final class CommandGuide {
                 .add("tech", "/noirm tech", "/noirm tech", false)
                 .add("tech_use", "/noirm tech <use <what>|clear>", "/noirm tech use sim", true)
                 .add("drugs", "/noirm pill give <drug> [grade] [count]", "/noirm pill give neural_accelerator refined 2", true);
+        section("mind")
+                .add("status", "/noirm mind", "/noirm mind", false)
+                .add("leave", "/noirm mind leave", "/noirm mind leave", false)
+                .add("rumour", "/noirm mind rumour", "/noirm mind rumour", false)
+                .add("enter", "/noirm mind enter [trial]", "/noirm mind enter dark_self", true)
+                .add("win", "/noirm mind <win|fail>", "/noirm mind win", true)
+                .add("reset", "/noirm mind reset", "/noirm mind reset", true)
+                .add("endure", "/noirm mind endure <seconds>", "/noirm mind endure 1200", true)
+                .add("flag", "/noirm mind flag <flag> <true|false>", "/noirm mind flag seal true", true)
+                .add("won", "/noirm mind won <trial> <true|false>", "/noirm mind won hall true", true)
+                .add("falls", "/noirm mind falls", "/noirm mind falls", true);
         section("master")
                 .add("list", "/noirm master list", "/noirm master list", false)
                 .add("spawn", "/noirm master spawn <master>", "/noirm master spawn might_guy", true)

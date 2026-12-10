@@ -57,6 +57,9 @@ public final class Kama {
     /** Once a second while the release is on: the mark spreads. */
     public static void feed(Player player, ShinobiData data, float amount) {
         DnaData dna = data.dna();
+        if (amount > 0f && com.noirm.mind.MindData.flag(player, com.noirm.mind.MindData.KAMA_RESOLVE)) {
+            amount *= com.noirm.mind.MindWays.KAMA_RESOLVE_FACTOR; // you stood before the vessel in your mind and walked away
+        }
         int before = stage(dna.kama());
         dna.setKama(dna.kama() + amount);
         int after = stage(dna.kama());
