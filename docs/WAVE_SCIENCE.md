@@ -194,27 +194,43 @@ only says so. Jiraiya, Kakashi, Orochimaru and Amado use bond as planned.)
 - Machines: a reflex dodge gives Speed XP, and a press in the band gives CTL.
 - Frowns: tech then talk costs bond with a frowning master and adds it with one who likes tech.
 
-## S2: the mindscape (outline; questions answered above)
-- **Ways in:**
-  - meditate long enough (the meditation system);
-  - meditate at a waterfall (the "Waterfall of Truth": falling water in front of you) or at a mind shrine;
-  - a master's seal (the Killer Bee-type master's service, and a one-use mind seal scroll).
-- **The place:** a real dimension (`noirm:mindscape`). Time outside is paused while you're in: the daylight and weather
-  cycles stop. You arrive in a dark, flooded hall. Its look follows what lives in you: a cage for a beast, roots for
-  cells, a black mark for the curse mark, white stone for a Kāma.
-- **The chain of five:**
-  1. **The flooded hall:** endure a genjutsu. This trains genjutsu resistance, which also grows from enduring
-     genjutsu anywhere.
-  2. **Your past:** a scene from your origin and parents.
-  3. **The fear:** your weakness takes form.
-  4. **The rival's shadow:** your rival, or the strongest ninja you've met.
-  5. **The dark self:** you can't beat it by fighting (it mirrors you and heals). You win by accepting it.
-- **One trial per inhabitant:**
-  - a tailed beast: a tug-of-war for its chakra;
-  - a Kāma: resist the vessel's pull;
-  - the curse mark: Orochimaru's shard;
-  - Hashirama cells: the takeover.
-- **Rewards:** Willpower and control (safer beast tails, lower takeover odds), and a chance to lose a weakness.
-- **Failing:** you wake up shaken (weakness and slowness, chakra halved for a few minutes), and that trial waits a day.
-- **The master:** a Killer Bee-type jinchūriki who raps, lives by a waterfall, and teaches the way in, the seal and
-  beast control.
+## S2: the mindscape (as built, 0.42.0 / protocol 54)
+Package `com.noirm.mind` (server), `com.noirm.client.mind` (sky, figures shader, HUD). Data per player: `MindData`
+(`noirm_mindscape` in persistent data: wins, day locks, flags, endured seconds, genjutsu resistance).
+- **Ways in (`MindWays`):** meditate (the senjutsu meditation) for 180 s; 45 s with Taiko's *The Way In*; 15 s on the
+  seat at falling water (`nearFalls`: 6+ falling-water blocks within 4); 5 s with the mind seal (Taiko's service).
+  A door opens with a message, sneak to sink in. The **mind seal scroll** (rare, Taiko's barrel, 2 per falls) is a
+  one-use way in anywhere. `Mindscape.enterHere` runs a trial where you stand (tests and the scroll in the sim).
+- **The place:** dimension `noirm:mindscape` (fixed night, mood sky `MindscapeSky`: dome tinted per trial, a pale
+  moon with ripples, swaying sealing chains, bubbles, memory sparks; mood fog). Each player gets a hall slot 1,024
+  blocks apart at y 64 (`MindHall`): black glass floor over water, tinted rim, soul-lantern pillars, a labelled door
+  per open trial. Daylight and weather stop while anyone is inside. Leaving the hall's leash (22) or 10 minutes wakes you.
+  Sneak 3 s to wake. Coming back uses `InnerWorlds.sendBack`, which now lands you on the surface if the saved spot
+  is inside the ground (see below).
+- **Trials (`Trial`, `TrialLogic`):** the chain in order, then one per inhabitant once it lives in you.
+  1. *Flooded hall:* a grip gauge rises (shades touch you); stand still to calm it; endure 40 s.
+  2. *Your past:* figures from your origin and parents (lines per origin), beat them.
+  3. *Your fear:* your weakness takes form; beating it has a 35% chance to remove the weakness (+15% per try, max 80%).
+  4. *The rival's shadow:* your rival, else the strongest ninja you met.
+  5. *Your dark self:* your own skin, inverted. Hits feed it; stay close, sneak, don't strike: the acceptance gauge
+     fills over 120 s.
+  - *Beast:* a two-sided tug-of-war for its chakra (90 s). *Kāma:* resist the pull (35 s). *Curse mark:*
+    Orochimaru's shard and its snakes. *Hashirama cells:* hold against the takeover and its wood clones (45 s).
+  - A loss (or leaving mid-trial) wakes you shaken (weak, slow, half chakra for 3 min) and the trial waits a day.
+    A lethal blow inside only ends the trial.
+- **Gifts:** each chain win +2 willpower and +1 control; the dark self +3 willpower and the `accepted` flag;
+  each inhabitant +1 willpower and its flag: safer beast tails (`extraTails`), Kāma feeds ×0.6, curse takeover odds
+  ×0.5, cell changes ×0.6. Genjutsu resistance: +5% per 30 s endured anywhere (max 25%), +5% for the hall, +10% for
+  accepting, total max 35%, all fed into `Perks.genjutsuTakeMultiplier`.
+- **Figures:** mind figures are sparring ninjas with a synced form byte (`MindForm`, sim-copy protections apply),
+  drawn by the `rendertype_noirm_mind` shader (seven looks: shade, memory, phantom jitter, vessel, dark wobble,
+  wood, beast) with a hurt flash. The HUD (`MindHud`) is ink-style: trial strip with the clock, countdown, gauges.
+- **Taiko of the Falls** (`masters/taiko.json`, Yotsuki, water and lightning, a rapping jinchūriki): lessons *The Way
+  In* (perk), *Mind Seal* (service), *Mind Over Illusion* (+5% genjutsu resistance), *Beast Rhythm* (+1 safe tail).
+  Lives at the **Falls of Truth** (`world/falls`, structure set spacing 56, a cliff with a falling curtain, pool, seat,
+  hut with drums and a barrel).
+- **Commands:** `/noirm mind [status|leave|rumour|enter [trial]|win|fail|reset|endure|flag|won|falls]`.
+- **Fixed while testing:** `Places.ground` read an unloaded chunk's height as the bottom of the world, so far-start
+  origins (war refugee, far wild, mountain) put you in the bedrock and you fell out of the world; it now loads the
+  chunk first. `InnerWorlds.safeY` guards the way back from the simulator and the mindscape the same way.
+- **Tests:** `MindGameTests` (12).

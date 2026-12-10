@@ -83,8 +83,23 @@ public final class InnerWorlds {
             player.teleportTo(to, spawn.getX() + 0.5, spawn.getY(), spawn.getZ() + 0.5, player.getYRot(), 0f);
             return true;
         }
-        player.teleportTo(to, t.getDouble("X"), t.getDouble("Y"), t.getDouble("Z"), t.getFloat("Yaw"), t.getFloat("Pitch"));
+        double x = t.getDouble("X"), z = t.getDouble("Z");
+        player.teleportTo(to, x, safeY(to, x, t.getDouble("Y"), z), z, t.getFloat("Yaw"), t.getFloat("Pitch"));
         return true;
+    }
+
+    /**
+     * A height to land at (x, z) that isn't inside the ground: {@code y} itself, unless it is below the world or in a
+     * solid block, then the surface there. Loads the chunk first (an unloaded chunk's height reads as the world's
+     * bottom, which once sent players waking from the mindscape through the bedrock).
+     */
+    public static double safeY(ServerLevel level, double x, double y, double z) {
+        BlockPos at = BlockPos.containing(x, y, z);
+        level.getChunk(at); // generate and load it
+        if (y >= level.getMinBuildHeight() + 1 && !level.getBlockState(at).isSuffocating(level, at)) {
+            return y;
+        }
+        return level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, at.getX(), at.getZ());
     }
 
     /** Puts {@code player} in {@code level} at {@code at}, facing {@code yaw}. */
@@ -119,7 +134,8 @@ public final class InnerWorlds {
 
     @SubscribeEvent
     public static void onLogin(PlayerEvent.PlayerLoggedInEvent event) {
-        if (event.getEntity() instanceof ServerPlayer player && inner(player.level()) && !Simulator.inSession(player)) {
+        if (event.getEntity() instanceof ServerPlayer player && inner(player.level()) && !Simulator.inSession(player)
+                && !com.noirm.mind.Mindscape.inSession(player)) {
             sendBack(player); // the simulation ended while they were away (or the game closed in there)
         }
     }

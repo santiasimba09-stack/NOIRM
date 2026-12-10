@@ -41,9 +41,18 @@ public class SparringNinjaRenderer extends HumanoidMobRenderer<SparringNinja, Pl
         addLayer(new HairLayer<>(this)); // 3D hair from their look
     }
 
-    /** A simulator copy is drawn as a hologram, full bright, over a projector ring (client/science/Hologram). */
+    /**
+     * A figure in someone's mind is drawn in its form's look over rippling water (client/mind/MindFigures); a simulator
+     * copy as a hologram, full bright, over a projector ring (client/science/Hologram).
+     */
     @Override
     public void render(SparringNinja ninja, float yaw, float partialTick, PoseStack poseStack, MultiBufferSource buffers, int light) {
+        if (ninja.mindForm() > 0) {
+            com.noirm.client.mind.MindFigures.ripple(ninja, partialTick, poseStack, buffers);
+            super.render(ninja, yaw, partialTick, poseStack,
+                    com.noirm.client.mind.MindFigures.buffers(buffers, ninja, com.noirm.client.mind.MindFigures.texture(ninja)), LightTexture.FULL_BRIGHT);
+            return;
+        }
         if (ninja.isSimCopy()) {
             com.noirm.client.science.Hologram.projector(ninja, partialTick, poseStack, buffers);
             super.render(ninja, yaw, partialTick, poseStack, com.noirm.client.science.Hologram.buffers(buffers), LightTexture.FULL_BRIGHT);
@@ -54,6 +63,10 @@ public class SparringNinjaRenderer extends HumanoidMobRenderer<SparringNinja, Pl
 
     @Override
     public ResourceLocation getTextureLocation(SparringNinja ninja) {
+        ResourceLocation mind = ninja.mindForm() > 0 ? com.noirm.client.mind.MindFigures.texture(ninja) : null;
+        if (mind != null) {
+            return mind; // the dark self wears your skin
+        }
         String look = ninja.outfit();
         return look.isEmpty() ? TEXTURE : NinjaSkins.texture(look); // built from their look key
     }

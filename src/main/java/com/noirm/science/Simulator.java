@@ -407,6 +407,9 @@ public final class Simulator {
 
     /** {@code copy} was beaten (it would have died): it breaks apart and the fight's XP is given. */
     static void defeated(SparringNinja copy) {
+        if (com.noirm.mind.Mindscape.figureDefeated(copy)) {
+            return; // a mindscape figure: its trial decides
+        }
         UUID owner = COPY_OWNER.remove(copy.getUUID());
         if (copy.level() instanceof ServerLevel level) {
             shatter(level, copy);

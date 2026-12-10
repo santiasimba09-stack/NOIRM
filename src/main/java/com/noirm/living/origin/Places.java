@@ -61,7 +61,7 @@ public final class Places {
         int bestY = Integer.MIN_VALUE;
         for (int i = 0; i < 6; i++) {
             BlockPos p = BingoBook.pickArea(level, r, 300, 900);
-            int y = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, p.getX(), p.getZ());
+            int y = ground(level, p).getY();
             if (y > bestY) {
                 bestY = y;
                 best = new BlockPos(p.getX(), y, p.getZ());
@@ -70,8 +70,12 @@ public final class Places {
         return best;
     }
 
-    /** The ground at (x, z) (loads the chunk). */
+    /**
+     * The ground at (x, z). Loads the chunk first: an unloaded chunk's height reads as the bottom of the world, which
+     * put far-start origins (a war refugee 300+ blocks out) in the bedrock, to fall out of the world.
+     */
     public static BlockPos ground(ServerLevel level, BlockPos at) {
+        level.getChunk(at.getX() >> 4, at.getZ() >> 4); // generate and load it
         int y = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, at.getX(), at.getZ());
         return new BlockPos(at.getX(), y, at.getZ());
     }

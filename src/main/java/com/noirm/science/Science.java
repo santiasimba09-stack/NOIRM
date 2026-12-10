@@ -67,6 +67,9 @@ public final class Science {
     /** A scientist's notes: teaches every training drug's recipe but the overdrive serum. */
     public static final RegistryObject<Item> DRUG_NOTES = ITEMS.register("drug_notes",
             () -> new DrugNotesItem(false, new Item.Properties().stacksTo(16).rarity(Rarity.UNCOMMON)));
+    /** Taiko's mind seal on paper (S2): opens your mind at once, one use ({@code mind.MindSealItem}). */
+    public static final RegistryObject<Item> MIND_SEAL_SCROLL = ITEMS.register("mind_seal_scroll",
+            () -> new com.noirm.mind.MindSealItem(new Item.Properties().stacksTo(16).rarity(Rarity.RARE)));
     /** Kara's formula: teaches the forbidden overdrive serum. */
     public static final RegistryObject<Item> OVERDRIVE_FORMULA = ITEMS.register("overdrive_formula",
             () -> new DrugNotesItem(true, new Item.Properties().stacksTo(16).rarity(Rarity.RARE)));
@@ -101,6 +104,7 @@ public final class Science {
             event.accept(DRAIN_BAND);
             event.accept(DRUG_NOTES);
             event.accept(OVERDRIVE_FORMULA);
+            event.accept(MIND_SEAL_SCROLL);
         } else if (event.getTabKey() == CreativeModeTabs.COMBAT) {
             event.accept(WEIGHTED_SUIT);
             event.accept(BLINDFOLD);

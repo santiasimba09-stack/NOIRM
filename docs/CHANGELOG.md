@@ -2,6 +2,30 @@
 
 Newest first. One entry per working session or PR.
 
+## 2026-12-10 — S2 "The mindscape" (= v0.42.0) (branch `claude/project-thread-88nn9f`; protocol 54)
+
+Part 2 of the science wave, from the owner's mindscape answers. As-built notes: [`WAVE_SCIENCE.md`](WAVE_SCIENCE.md) (S2).
+
+- **The mindscape** (`noirm:mindscape`, package `mind`): a flooded hall inside your own mind with a door per open
+  trial, a mood sky (tinted dome, pale moon with ripples, swaying sealing chains, bubbles, memory sparks) and fog.
+  Time stops outside while you're in. Sneak 3 s to wake.
+- **Ways in:** meditate 180 s (45 s with Taiko's lesson, 15 s at falling water, 5 s with the mind seal), or burn a
+  one-use **mind seal scroll**.
+- **Nine trials:** the chain (flooded hall, your past, your fear, the rival's shadow, your dark self) and one per
+  inhabitant (tailed beast tug-of-war, Kāma's pull, the curse mark's shard, Hashirama cells' takeover). The dark self
+  wears your own skin, inverted, and is beaten only by accepting it. A loss wakes you shaken and the trial waits a day.
+- **Gifts:** willpower and control, a chance to lose a weakness (your fear), genjutsu resistance (also from enduring
+  genjutsu anywhere, max 35 %), safer beast tails, calmer Kāma, curse mark and cells.
+- **Mind figures shader** (`rendertype_noirm_mind`): seven looks (shade, memory, phantom, vessel, dark self, wood,
+  beast) and an ink-style HUD with gauges.
+- **Taiko of the Falls**, a rapping jinchūriki master at the new **Falls of Truth** structure (cliff, falling
+  curtain, pool, meditation seat, hut with drums): The Way In, Mind Seal, Mind Over Illusion, Beast Rhythm.
+- **Commands:** `/noirm mind` (status, leave, rumour, enter, win, fail, reset, endure, flag, won, falls).
+- **Fix:** far-start origins (war refugee, far wild, mountain) read an unloaded chunk's ground as the bottom of the
+  world, so new players could start in the bedrock and fall out of the world. `Places.ground` loads the chunk first,
+  and the way back from the simulator or the mindscape never lands you inside the ground (`InnerWorlds.safeY`).
+- 12 new game tests (`MindGameTests`), 866 in all.
+
 ## 2026-12-10 — S1 "Science that trains" (= v0.41.0) (branch `claude/project-thread-88nn9f`; protocol 53)
 
 The owner's lab_training answers ("go crazy... make the visuals insane"). Part 1 of 2 (part 2 is the mindscape).

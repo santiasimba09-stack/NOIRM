@@ -1,0 +1,12 @@
+{
+  "structures": [
+    { "structure": "noirm:falls_of_truth", "weight": 1 }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 56,
+    "separation": 28,
+    "salt": 1718203914,
+    "exclusion_zone": { "other_set": "noirm:hidden_villages", "chunk_count": 16 }
+  }
+}

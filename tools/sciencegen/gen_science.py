@@ -386,8 +386,33 @@ def dropper(liquid_hex, salt):
     return ic.image()
 
 
+def mind_seal_scroll():
+    """Taiko's mind seal (S2, the mindscape): a rolled paper scroll, a deep blue seal circle with a spiral, a water-blue cord."""
+    ic = Icon(319)
+    paper, paper_s = rgb("#efe7d2"), rgb("#c9bd9c")
+    ic.rect(2, 4, 13, 11, paper)
+    for x in range(2, 14):
+        ic.put(x, 11, paper_s)
+    ic.rect(1, 3, 2, 12, rgb("#7a5634"))  # the rod ends
+    ic.rect(13, 3, 14, 12, rgb("#7a5634"))
+    ink = rgb("#1d2a55")
+    for a in range(0, 360, 20):  # the seal circle
+        r = 2.6
+        ic.put(int(round(7.5 + r * math.cos(math.radians(a)))), int(round(7.5 + r * math.sin(math.radians(a)))), ink)
+    for i in range(10):  # a spiral in it
+        t = i * 0.6
+        r = 0.25 * t
+        ic.put(int(round(7.5 + r * math.cos(t))), int(round(7.5 + r * math.sin(t))), rgb("#3b63c9"))
+    ic.put(7, 7, CYAN)
+    ic.line(7, 12, 9, 14, rgb("#4fb8e8"))  # the cord
+    ic.put(10, 14, rgb("#2f86b8"))
+    ic.outline()
+    return ic.image()
+
+
 def items():
     return {
+        "mind_seal_scroll": mind_seal_scroll(),
         "chakra_gauge": chakra_gauge(),
         "weighted_suit": weighted_suit(),
         "chakra_drain_band": drain_band(),
