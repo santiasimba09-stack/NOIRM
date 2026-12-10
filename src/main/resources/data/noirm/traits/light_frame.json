@@ -1,0 +1,14 @@
+{
+  "kind": "mixed",
+  "weight": 6,
+  "family": "body",
+  "modifiers": {
+    "start_speed": 3,
+    "max_health": -2,
+    "xp_speed": 0.2
+  },
+  "excludes": [
+    "giant_frame"
+  ],
+  "hideable": false
+}

@@ -1,4 +1,16 @@
-# Personal talents
+# Gifts and flaws (personal talents)
+
+> **Since 0.45.0 (unique runs wave 3, `WAVE_UNIQUE_RUNS.md`) talents are "Gifts and flaws":** 158 can be rolled
+> (the older 38 plus 121 from `tools/traitgen/gen_gifts.py`), in seven families (Body, Chakra, Mind, Spirit, Social,
+> Craft, Quirk), about a third mixed. The run decides the counts (`/noirm run gifts|flaws|hidden`: 2 gifts, up to
+> 2 flaws, 25 % hidden by default; the classic test numbers keep 2 / 1 / 0). Clans bias harder (bias^1.5). A born
+> roll may hide gifts (`?id`: they work, the player doesn't know them until their day 3–40, a crisis under 25 %
+> health, the potential scan, or a command) and give a late bloomer a sleeping gift (`~id`: nothing until it wakes
+> on day 14–35, every weak start gets one). Strong starts (score 3+) add envy to the hunters' heat; weak starts
+> (0 or less) get the "prove them wrong" dream. Some flaws wear away with training (`"cure"` in the JSON). Rule
+> gifts (the five rods, Beast Tongue, Night/Sun-born, Photographic Memory, Blind, Afraid of Water, Can't Swim,
+> Hemophobia) live in `gifts/GiftRules`; the rest of the life cycle in `gifts/Gifts`. Commands: `/noirm gift ...`.
+> The sections below describe the original system; the counts in them are the classic numbers.
 
 _Owner's brief, 2026-11-18 (`WAVE_STYLES_CLANS.md`, part 3): "traits should not be per clan but
 more like per player: talents can differ even within the same clan."_
@@ -75,9 +87,11 @@ are in `traits/Perk.java`; the same perks make up clan perks (`CLANS.md`).
 
 ## Adding a talent
 
-1. `data/noirm/traits/<id>.json`: `kind` (`positive`, `mixed`, `negative`), `weight`,
-   `modifiers` (perk → amount), optional `excludes`.
-2. `talent.noirm.<id>` and `talent.noirm.<id>.desc` in all three lang files.
+1. Add a `g(...)` line to `tools/traitgen/gen_gifts.py` (id, family, kind, weight, modifiers, English and Spanish
+   name and description, optional `excludes`, `hideable=False`, `cure=cure(stat, points)`) and rerun it: it writes
+   `data/noirm/traits/<id>.json` and the lang keys. (Fields: `kind`, `weight`, `family`, `modifiers`, `excludes`,
+   `hideable`, `cure`.)
+2. The script adds `talent.noirm.<id>` and `talent.noirm.<id>.desc` to all three lang files.
 3. Optionally bias clans toward it (`talent_bias` in the clan or perk-package file).
 
 ## Tuning

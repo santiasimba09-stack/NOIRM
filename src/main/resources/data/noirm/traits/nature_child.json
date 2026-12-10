@@ -1,0 +1,8 @@
+{
+  "kind": "positive",
+  "weight": 6,
+  "family": "chakra",
+  "modifiers": {
+    "nature_xp": 0.4
+  }
+}

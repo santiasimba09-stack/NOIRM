@@ -415,6 +415,10 @@ public final class JutsuBehaviors {
         // A strong mind (perception, and willpower for players) may resist; an open Sharingan sees through
         // (except the Sharingan's own genjutsu: eye against eye, it comes down to the mind).
         boolean eyeGenjutsu = ctx.def().requires().isPresent();
+        if (eyeGenjutsu && com.noirm.gifts.GiftRules.blindTo(target)) { // Blind: eyes can't meet eyes that don't see (wave 3)
+            message(caster, com.noirm.gifts.GiftRules.blindMessage(target));
+            return;
+        }
         if (!eyeGenjutsu && SpiritTechniques.seesThrough(target)) {
             com.noirm.vfx.SpiritVfx.shatter(ctx.level(), target.position().add(0, target.getBbHeight() * 0.85, 0));
             message(caster, Component.translatable("message.noirm.genjutsu.seen_through", target.getDisplayName()));

@@ -226,3 +226,32 @@ weaknesses curable by effort (long training, the mindscape).
   `inspect`, `families`, `count`, plus the run settings `/noirm run gifts|flaws|hidden <n>`.
 - **Tests:** one per rule gift, hidden/sleeping parsing, rolling counts and flaws, reveal by day and scan, waking,
   envy heat, the dream, cures, the old-save path, the share code (old `NR1-` codes still read).
+
+**As built (0.45.0):**
+- 159 gift files, 158 rolled (Sealless weight 0): 121 new from `tools/traitgen/gen_gifts.py` (which also adds the
+  older 38's `family` and three cures, and every name in English and Spanish). 77 gifts, 51 mixed (32 %), 30 flaws;
+  Body 42, Chakra 28, Mind 22, Spirit 22, Social 16, Craft 15, Quirk 14. 24 flaws have a training cure.
+- Rolled ids carry marks only between the roll and the character: `TalentData.set` stores bare ids plus `hidden` and
+  `sleeping` sets (NBT `Hidden`, `Sleeping`), so every older reader of `talents()` keeps working; `Talents.get` and
+  `Perks.resolve` read marked ids too (a `~id` gives nothing). NPCs roll with `Talents.roll` (no marks).
+- The run's hidden setting at 0 turns sleeping gifts off as well (the classic test numbers are 2 gifts, 1 flaw, 0 %).
+  Presets: Canon 2/2/25 %, Chaos 3/3/40 %, Hard life 2/2/35 %, Legend run 3/1/20 %. The World Table's Odds page shows
+  three tokens for them on the Gifts tab. Share codes became `NR2-`; `NR1-` codes still load with the defaults.
+- Days lived count from the world day of the character's first tick after the creator (`TalentData.bornDay`);
+  `/noirm gift days <n>` moves that day back. A crisis can reveal once a minute at most.
+- Envy: 6 heat at a score of 3, +3 per point above, at most 15 (`hunt.noirm.heat.envy`).
+- The dream comes on waking from a bed or by day 2, once; old characters with a weak start get it too (without the
+  foretelling line unless they sleep on a gift).
+- Rods react to `HitNature` (projectiles of the nature, a jutsu being cast, a vanilla lightning bolt, a blow from
+  someone in a mode of that nature); fusions count for each part (Storm answers the Water and the Lightning Rod). A
+  caught hit is cancelled and the same damage goes back to the attacker as magic; two rods never bounce it twice.
+- Blind's cost is −15 % perception (it reads moves late) instead of weaker thrown weapons (there's no thrown-weapon
+  perk); it blocks the Sharingan's genjutsu (any genjutsu jutsu that `requires` an eye) and Tsukuyomi.
+- Beast Tongue speaks for cows, mooshrooms, pigs, sheep, chickens, wolves, cats, horses, foxes, rabbits, goats, bees
+  (and a general voice), with the animal's health and the nearest monster or ninja hunting you within 32 blocks.
+- Photographic Memory counts one watch per 3 s, of jutsu without a clan secret (`hiden`), an eye (`requires`), a
+  Mangekyō, a creation or a mode.
+- Can't Swim: under water, 20 more air lost each second, Slowness II, a push down. Afraid of Water: Weakness I and
+  Slowness I while in water. Hemophobia: a physical blow of 3+ freezes 35 % of the time for 2 s (Slowness IV,
+  Weakness II, a 1 s stun), then not for 10 s.
+- NPC gifts show through `/noirm gift inspect` (the ninja you look at); there is no in-world inspect screen yet.

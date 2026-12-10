@@ -1,0 +1,13 @@
+{
+  "kind": "negative",
+  "weight": 4,
+  "family": "quirk",
+  "modifiers": {
+    "cant_swim": 1
+  },
+  "hideable": false,
+  "cure": {
+    "stat": "speed",
+    "points": 10
+  }
+}

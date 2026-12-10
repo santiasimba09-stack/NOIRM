@@ -1,0 +1,9 @@
+{
+  "kind": "mixed",
+  "weight": 5,
+  "family": "mind",
+  "modifiers": {
+    "genjutsu_power": 0.2,
+    "perception": -0.1
+  }
+}

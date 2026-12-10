@@ -1,0 +1,10 @@
+{
+  "kind": "mixed",
+  "weight": 4,
+  "family": "social",
+  "modifiers": {
+    "crew_respect": -0.2,
+    "posture": 20,
+    "melee_damage": 0.05
+  }
+}

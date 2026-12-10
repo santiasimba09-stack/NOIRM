@@ -1,0 +1,17 @@
+{
+  "kind": "negative",
+  "weight": 4,
+  "family": "spirit",
+  "modifiers": {
+    "resolve": -0.25,
+    "xp_willpower": -0.2
+  },
+  "excludes": [
+    "unbreakable",
+    "dauntless"
+  ],
+  "cure": {
+    "stat": "willpower",
+    "points": 10
+  }
+}

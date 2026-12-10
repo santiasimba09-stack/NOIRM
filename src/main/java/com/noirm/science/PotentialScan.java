@@ -93,7 +93,18 @@ public final class PotentialScan {
         if (worst < 0.999f) {
             lines.add(new Line(BORN, Component.translatable("scan.noirm.worst", stat(worstAt), pct(worst)), 0xFF8A8A));
         }
+        if (reveal) {
+            com.noirm.gifts.Gifts.revealAll(player, data, "scan"); // the scan finds hidden gifts (wave 3)
+        }
         for (String id : data.talents().talents()) {
+            if (data.talents().isSleeping(id)) { // a late bloomer's gift: the scan sees something, not what
+                lines.add(new Line(BORN, Component.translatable("scan.noirm.sleeping"), 0xC8B070));
+                continue;
+            }
+            if (data.talents().isHidden(id)) {
+                lines.add(new Line(BORN, Component.translatable("scan.noirm.talent", com.noirm.gifts.Gifts.view(data.talents(), id).name()), 0x9A9AA8));
+                continue;
+            }
             com.noirm.traits.Talent t = com.noirm.traits.Talents.get(id);
             int color = t == null ? 0xC8D8E8 : t.kind().color();
             lines.add(new Line(BORN, Component.translatable("scan.noirm.talent", Component.translatable(com.noirm.traits.Talent.translationKey(id))), color & 0xFFFFFF));

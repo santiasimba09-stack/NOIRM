@@ -1,0 +1,9 @@
+{
+  "kind": "positive",
+  "weight": 6,
+  "family": "body",
+  "modifiers": {
+    "poison_immunity": 1,
+    "food_power": 0.15
+  }
+}

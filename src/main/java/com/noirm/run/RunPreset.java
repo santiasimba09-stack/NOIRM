@@ -42,6 +42,13 @@ public enum RunPreset {
                     CanonLevel.MIXED, Era.PRESENT, Storyteller.PATIENT_SAGE);
             case CUSTOM -> { }
         }
+        switch (this) { // gifts and flaws (wave 3): base gifts, most flaws, hidden share
+            case CANON_STORY -> s.presetGifts(RunSettings.DEFAULT_GIFTS, RunSettings.DEFAULT_FLAWS, RunSettings.DEFAULT_HIDDEN);
+            case CHAOS -> s.presetGifts(3, 3, 0.4f);
+            case HARD_LIFE -> s.presetGifts(2, 2, 0.35f);
+            case LEGEND_RUN -> s.presetGifts(3, 1, 0.2f);
+            case CUSTOM -> { }
+        }
         s.setPresetOnly(this);
     }
 }

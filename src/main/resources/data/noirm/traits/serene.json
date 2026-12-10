@@ -1,0 +1,12 @@
+{
+  "kind": "positive",
+  "weight": 6,
+  "family": "spirit",
+  "modifiers": {
+    "chakra_regen": 0.12,
+    "strain": -0.1
+  },
+  "excludes": [
+    "restless"
+  ]
+}

@@ -387,6 +387,7 @@ public final class TrainingSystem {
                 setStat(data, stat, value);
                 announce(player, stat, value);
                 com.noirm.progress.StatTrigger.reached(player, stat, value - com.noirm.pills.PillEffects.statBonus(data, stat));
+                com.noirm.gifts.Gifts.trained(player, data, stat.key().toLowerCase(java.util.Locale.ROOT), gained); // flaws worn away (wave 3)
             }
             data.markDirty();
         });

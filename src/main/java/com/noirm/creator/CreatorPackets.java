@@ -127,7 +127,7 @@ public final class CreatorPackets {
             }
             return new RollView(identity.clanName(), identity.isCanon(), kekkei, natures, traits, base, stats, identity.clanId(),
                     com.noirm.traits.ProfileSync.perks(identity.perks()), identity.clanJutsu().stream().map(Object::toString).toList(),
-                    com.noirm.traits.ProfileSync.views(data.talents().talents()), -1, -1, 0, 1,
+                    com.noirm.traits.ProfileSync.views(data.talents().marked()), -1, -1, 0, 1,
                     identity.lineage(), identity.secondClanName(), identity.isSecondCanon());
         }
 

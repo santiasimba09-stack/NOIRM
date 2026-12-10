@@ -589,6 +589,34 @@ public final class NoirmWorldScreen extends Screen implements NoirmStyled {
                     List.of(Component.translatable("run.noirm.screen.jinchuriki.desc"), Component.translatable("run.noirm.screen.click_steps")), 5203);
             y += 15;
         }
+        if (oddsCategory == Category.GIFTS) { // gifts and flaws (wave 3): how many, the most flaws, the hidden share
+            int ew = (rw - 4) / 3;
+            token(g, rx, y, ew, 12, Component.translatable("run.noirm.screen.gifts", settings.gifts()), settings.gifts() != RunSettings.DEFAULT_GIFTS,
+                    true, mx, my, () -> {
+                        settings.setGifts(settings.gifts() >= RunSettings.MAX_GIFTS ? 1 : settings.gifts() + 1);
+                        UiSounds.click();
+                    }, () -> {
+                        settings.setGifts(settings.gifts() <= 1 ? RunSettings.MAX_GIFTS : settings.gifts() - 1);
+                        UiSounds.click();
+                    }, List.of(Component.translatable("run.noirm.screen.gifts.desc"), Component.translatable("run.noirm.screen.click_steps")), 5210);
+            token(g, rx + ew + 2, y, ew, 12, Component.translatable("run.noirm.screen.flaws", settings.flaws()), settings.flaws() != RunSettings.DEFAULT_FLAWS,
+                    true, mx, my, () -> {
+                        settings.setFlaws(settings.flaws() >= RunSettings.MAX_FLAWS ? 0 : settings.flaws() + 1);
+                        UiSounds.click();
+                    }, () -> {
+                        settings.setFlaws(settings.flaws() <= 0 ? RunSettings.MAX_FLAWS : settings.flaws() - 1);
+                        UiSounds.click();
+                    }, List.of(Component.translatable("run.noirm.screen.flaws.desc"), Component.translatable("run.noirm.screen.click_steps")), 5211);
+            token(g, rx + 2 * (ew + 2), y, rw - 2 * (ew + 2), 12, Component.translatable("run.noirm.screen.hidden", RunOdds.percent(settings.hidden())),
+                    Math.abs(settings.hidden() - RunSettings.DEFAULT_HIDDEN) > 1e-3f, true, mx, my, () -> {
+                        settings.setHidden(settings.hidden() >= 0.99f ? 0f : Math.round((settings.hidden() + 0.05f) * 20f) / 20f);
+                        UiSounds.click();
+                    }, () -> {
+                        settings.setHidden(settings.hidden() <= 0.01f ? 1f : Math.round((settings.hidden() - 0.05f) * 20f) / 20f);
+                        UiSounds.click();
+                    }, List.of(Component.translatable("run.noirm.screen.hidden.desc"), Component.translatable("run.noirm.screen.click_steps")), 5212);
+            y += 15;
+        }
         // the table: each item, its tier, its chance now, and its own multiplier
         List<RunOdds.Row> rows = new ArrayList<>(catalog.table(settings, oddsCategory));
         rows.sort(Comparator.comparingDouble((RunOdds.Row r) -> -r.baseShare()).thenComparing(RunOdds.Row::id));

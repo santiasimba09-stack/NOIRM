@@ -1,0 +1,17 @@
+{
+  "kind": "negative",
+  "weight": 4,
+  "family": "body",
+  "modifiers": {
+    "damage_taken": 0.08,
+    "max_health": -2
+  },
+  "excludes": [
+    "thick_skin",
+    "tough_as_nails"
+  ],
+  "cure": {
+    "stat": "durability",
+    "points": 12
+  }
+}

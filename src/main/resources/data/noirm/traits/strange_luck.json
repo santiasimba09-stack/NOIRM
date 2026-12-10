@@ -1,0 +1,9 @@
+{
+  "kind": "mixed",
+  "weight": 5,
+  "family": "quirk",
+  "modifiers": {
+    "stat_xp": 0.15,
+    "damage_taken": 0.04
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "kind": "positive",
+  "weight": 6,
+  "family": "mind",
+  "modifiers": {
+    "mastery": 0.4,
+    "perception": 0.05
+  },
+  "excludes": [
+    "scatterbrained"
+  ]
+}

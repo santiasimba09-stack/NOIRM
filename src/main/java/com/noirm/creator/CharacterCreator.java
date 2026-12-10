@@ -240,8 +240,8 @@ public final class CharacterCreator {
         java.util.Map<String, Float> bias = talentBias(player.server, roll);
         creator.spend(com.noirm.run.RunSettings.Part.GIFTS);
         java.util.List<String> gifts = com.noirm.run.RunOdds.withPity(com.noirm.run.RunSettings.Category.GIFTS,
-                creator.misses(com.noirm.run.RunSettings.Part.GIFTS), () -> com.noirm.traits.Talents.roll(player.getRandom(), bias));
-        creator.pityAfter(com.noirm.run.RunSettings.Part.GIFTS, gifts.stream().anyMatch(t -> com.noirm.run.RunCatalog.tierNow(com.noirm.run.RunSettings.Category.GIFTS, t).rare()));
+                creator.misses(com.noirm.run.RunSettings.Part.GIFTS), () -> com.noirm.traits.Talents.rollBorn(player.getRandom(), bias));
+        creator.pityAfter(com.noirm.run.RunSettings.Part.GIFTS, gifts.stream().anyMatch(t -> com.noirm.run.RunCatalog.tierNow(com.noirm.run.RunSettings.Category.GIFTS, com.noirm.traits.Talents.bare(t)).rare()));
         creator.addTalentSet(gifts);
         sendState(player, data);
         return true;
@@ -353,7 +353,7 @@ public final class CharacterCreator {
         Clan clan = clans.find(blood.dominant()).orElseThrow();
         Clan second = blood.isPure() ? null : clans.find(blood.second()).orElse(null);
         return new GeneticRoll(clan.id(), stat(random), stat(random), stat(random), stat(random), stat(random),
-                com.noirm.traits.Talents.roll(random, talentBias(clan, second)), blood); // personal talents, biased by the clans
+                com.noirm.traits.Talents.rollBorn(random, talentBias(clan, second)), blood); // personal talents, biased by the clans
     }
 
     /** Both parents' talent leanings (the stronger one where they share a talent). */

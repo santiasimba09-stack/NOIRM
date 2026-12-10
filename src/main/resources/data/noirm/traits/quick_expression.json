@@ -6,5 +6,6 @@
   },
   "excludes": [
     "volatile_genome"
-  ]
+  ],
+  "family": "body"
 }

@@ -7,5 +7,10 @@
   },
   "excludes": [
     "fine_control"
-  ]
+  ],
+  "family": "chakra",
+  "cure": {
+    "stat": "control",
+    "points": 12
+  }
 }

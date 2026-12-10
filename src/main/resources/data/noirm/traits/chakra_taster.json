@@ -1,0 +1,9 @@
+{
+  "kind": "positive",
+  "weight": 5,
+  "family": "chakra",
+  "modifiers": {
+    "sensor": 12,
+    "genjutsu_resist": 0.1
+  }
+}

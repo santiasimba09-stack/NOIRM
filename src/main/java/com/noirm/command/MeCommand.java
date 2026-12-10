@@ -93,7 +93,7 @@ public final class MeCommand {
         if (!identity.clanJutsu().isEmpty()) {
             line(text, Component.translatable("message.noirm.clan.clan_jutsu", com.noirm.traits.Perks.jutsuNames(identity.clanJutsu())));
         }
-        line(text, Component.translatable("command.noirm.me.talents", com.noirm.traits.Perks.talentNames(data.talents().talents())));
+        line(text, Component.translatable("command.noirm.me.talents", com.noirm.traits.Perks.talentNames(data.talents())));
         line(text, CareerCommand.summary(data.career())); // rank, points, ryo, missions done
         line(text, BountyCommand.meLine(player)); // your class (D–S): your strength, not your rank
         line(text, Component.translatable("command.noirm.me.bars", Math.round(player.getHealth()), Math.round(player.getMaxHealth()),

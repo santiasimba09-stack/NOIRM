@@ -1,0 +1,9 @@
+{
+  "kind": "positive",
+  "weight": 3,
+  "family": "social",
+  "modifiers": {
+    "beast_tongue": 1,
+    "beast_bond": 0.3
+  }
+}

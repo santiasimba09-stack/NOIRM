@@ -1,0 +1,9 @@
+{
+  "kind": "positive",
+  "weight": 5,
+  "family": "craft",
+  "modifiers": {
+    "medical_power": 0.25,
+    "xp_control": 0.1
+  }
+}

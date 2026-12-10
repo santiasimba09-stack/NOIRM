@@ -1,0 +1,12 @@
+{
+  "kind": "positive",
+  "weight": 7,
+  "family": "body",
+  "modifiers": {
+    "damage_taken": -0.05,
+    "dot_resist": 0.1
+  },
+  "excludes": [
+    "glass_bones"
+  ]
+}

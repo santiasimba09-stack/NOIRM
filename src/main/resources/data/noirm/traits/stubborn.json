@@ -1,0 +1,9 @@
+{
+  "kind": "mixed",
+  "weight": 6,
+  "family": "mind",
+  "modifiers": {
+    "resolve": 0.3,
+    "stat_xp": -0.08
+  }
+}

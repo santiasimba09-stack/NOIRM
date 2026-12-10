@@ -31,6 +31,11 @@ public final class RunCards {
                 clan(picks, clans, roll.blood().second(), "second");
             }
             for (String gift : roll.talents()) {
+                if (com.noirm.traits.Talents.isHidden(gift)) { // a hidden or sleeping gift stays a secret on the card (wave 3)
+                    picks.add(new Pick("gifts", "?", com.noirm.traits.Talents.isSleeping(gift) ? "run.noirm.card.sleeping_gift"
+                            : "run.noirm.card.hidden_gift", false, -1f, RunSettings.Tier.CIVILIAN.ordinal()));
+                    continue;
+                }
                 picks.add(pick("gifts", Category.GIFTS, gift, "talent.noirm." + gift));
             }
         }

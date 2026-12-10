@@ -1,0 +1,12 @@
+{
+  "kind": "negative",
+  "weight": 4,
+  "family": "spirit",
+  "modifiers": {
+    "hemophobia": 1
+  },
+  "cure": {
+    "stat": "willpower",
+    "points": 15
+  }
+}

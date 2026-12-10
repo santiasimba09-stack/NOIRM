@@ -1,0 +1,9 @@
+{
+  "kind": "positive",
+  "weight": 6,
+  "family": "chakra",
+  "modifiers": {
+    "chakra_regen": 0.2,
+    "stamina_regen": 0.1
+  }
+}

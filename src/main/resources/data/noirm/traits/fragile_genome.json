@@ -7,5 +7,6 @@
   },
   "excludes": [
     "stable_genome"
-  ]
+  ],
+  "family": "body"
 }

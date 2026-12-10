@@ -6,5 +6,6 @@
   },
   "excludes": [
     "quick_learner"
-  ]
+  ],
+  "family": "quirk"
 }

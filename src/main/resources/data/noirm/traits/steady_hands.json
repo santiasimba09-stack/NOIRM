@@ -1,0 +1,12 @@
+{
+  "kind": "positive",
+  "weight": 6,
+  "family": "craft",
+  "modifiers": {
+    "sealing_power": 0.2,
+    "medical_power": 0.1
+  },
+  "excludes": [
+    "clumsy_fingers"
+  ]
+}

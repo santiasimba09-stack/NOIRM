@@ -1,0 +1,13 @@
+{
+  "kind": "positive",
+  "weight": 7,
+  "family": "body",
+  "modifiers": {
+    "start_speed": 2,
+    "xp_speed": 0.25,
+    "max_stamina": 10
+  },
+  "excludes": [
+    "bad_knees"
+  ]
+}

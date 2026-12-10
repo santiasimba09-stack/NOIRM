@@ -1,0 +1,16 @@
+{
+  "kind": "negative",
+  "weight": 4,
+  "family": "social",
+  "modifiers": {
+    "crew_respect": -0.2,
+    "resolve": -0.1
+  },
+  "excludes": [
+    "charming"
+  ],
+  "cure": {
+    "stat": "any",
+    "points": 15
+  }
+}

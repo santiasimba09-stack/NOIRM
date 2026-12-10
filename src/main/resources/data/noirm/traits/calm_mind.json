@@ -1,0 +1,12 @@
+{
+  "kind": "positive",
+  "weight": 6,
+  "family": "mind",
+  "modifiers": {
+    "genjutsu_resist": 0.2,
+    "strain": -0.1
+  },
+  "excludes": [
+    "fragile_mind"
+  ]
+}

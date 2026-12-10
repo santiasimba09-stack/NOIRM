@@ -1,0 +1,11 @@
+{
+  "kind": "positive",
+  "weight": 5,
+  "family": "chakra",
+  "modifiers": {
+    "max_chakra": 60
+  },
+  "excludes": [
+    "thin_coils"
+  ]
+}

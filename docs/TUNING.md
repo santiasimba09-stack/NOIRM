@@ -343,6 +343,18 @@ Your own feel options live in `config/noirm-client.toml` → `[feel]` (or `/noir
 | Power moments | code `impact/PowerMoments` → `FLINCH_RADIUS` (8), `Form` sky colours; `client/impact/PowerMomentClient` → `SKY_TICKS` (110), `TITLE_TICKS` (70) | Who flinches; each form's sky tint; how long the sky and the title card last | | code |
 | Which modes have a moment | data `jutsu/**.json` → `mode.moment` (`"jugo"`, `"akimichi:3"`) | The form (and stage) a mode plays when switched on; gates always do | a `PowerMoments.Form` id | data + `/reload` |
 
+### Gifts and flaws (docs/WAVE_UNIQUE_RUNS.md wave 3, 0.45.0)
+
+| Wish | File and key | What the number means | Safe range | Apply |
+|---|---|---|---|---|
+| More or fewer gifts, flaws, hidden gifts | the world table (Odds → Gifts) or `/noirm run gifts|flaws|hidden` | Base gifts at birth (extras: +1 at 50 %, +1 more at 25 %); the most flaws; the share hidden (0 also turns sleeping gifts off) | 1–5; 0–3; 0–100 % | at once (new characters) |
+| A gift's numbers, weight, family, cure | `tools/traitgen/gen_gifts.py` (the table), then rerun; the older 38 are their own JSON in `data/noirm/traits/` | `modifiers` (perk → amount), `weight` (how often), `cure` (`stat`, `points` of training) | | rerun + `/reload` |
+| Clans bias gifts harder or softer | code `traits/Talents` → `BIAS_POWER` (1.5) | A clan's ×b becomes ×b^this | 1–2 | code |
+| How many late bloomers | code `traits/Talents` → `BLOOM_PER_HIDDEN` (0.6) | Share of characters with a sleeping gift, × the hidden setting (25 % → 15 %); weak starts always | 0–1 | code |
+| When hidden gifts show and sleeping ones wake | code `gifts/Gifts` → `REVEAL_MIN_DAY`/`MAX` (3/40), `WAKE_MIN_DAY`/`MAX` (14/35), `CRISIS_HEALTH` (0.25), `CRISIS_CHANCE` (0.5) | Days lived; the crisis health share and its chance | | code |
+| Strong and weak starts | code `gifts/Gifts` → `STRONG_START` (3), `WEAK_START` (0), `ENVY_BASE`/`STEP`/`MAX` (6/3/15), `DREAM_BY_DAY` (2) | The start score (gift +1, mixed +0.5, flaw −1) for each; the hunters' heat from envy | | code |
+| The rule gifts | code `gifts/GiftRules` → `ROD_CATCH` (0.35), `ROD_TAKEN` (1.3), `TIME_STRONG`/`WEAK` (1.15/0.9), `WATCHES_TO_LEARN` (3), `HEMO_CHANCE` (0.35), `HEMO_MIN_DAMAGE` (3), `HEMO_FREEZE_TICKS` (40) | Rod catch chance and the uncaught multiplier; Night/Sun-born damage and chakra regen; Photographic Memory's watches; Hemophobia | | code |
+
 ## Telling Claude what you changed
 
 If a number you found feels right, tell Claude the file, the key and the new value so it goes into the mod for

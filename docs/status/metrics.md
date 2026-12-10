@@ -232,3 +232,13 @@ check); the popups first overlapped the HUD bars (seen in the smoke test).
 | Client smoke | one run: the impact frame shader, the title card, the red sky, cracks and the crater all rendered, no errors; speed lines too faint on a bright sky (darker lines added) |
 | Rework | the frame overlay's inverted fill first used `GuiGraphics.fill` (its render type overrides the blend, so raw buffers instead); `PostChain` has no pass accessor, so the passes are added in code to set uniforms |
 | Helped | Forge 47 patches `EffectInstance` for namespaced shader programs (checked with javap before writing the shader) |
+
+## Unique runs wave 3 "Gifts and flaws" (= v0.45.0), 2026-12-10, branch `claude/project-thread-88nn9f`
+
+| | |
+|---|---|
+| Tool calls | ~170 |
+| Test runs | quick: gift 19 → 21 (2 fixed), neighbours 160 (159 → 160 after the clan talent-count bound); full fresh: 911/911 |
+| Client smoke | one run: `/noirm gift` lists hidden gifts as "??? (Chakra)", the creator's Clan tab shows "??? (Mind)" and a sleeping gift, no new errors |
+| Rework | a negative born day on a young world read as "unset" (UNBORN = Long.MIN_VALUE sentinel); the crisis test needed its other gifts re-hidden first |
+| Helped | a generator (tools/traitgen/gen_gifts.py) for 121 new gifts and 249 lang keys instead of hand-written JSON |

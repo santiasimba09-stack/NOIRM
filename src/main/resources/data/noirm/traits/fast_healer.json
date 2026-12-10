@@ -1,0 +1,12 @@
+{
+  "kind": "positive",
+  "weight": 6,
+  "family": "body",
+  "modifiers": {
+    "health_regen": 0.08,
+    "dot_resist": 0.1
+  },
+  "excludes": [
+    "bleeder"
+  ]
+}

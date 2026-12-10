@@ -1,0 +1,17 @@
+{
+  "kind": "negative",
+  "weight": 4,
+  "family": "craft",
+  "modifiers": {
+    "sealing_cost": 0.25,
+    "sealing_power": -0.15
+  },
+  "excludes": [
+    "steady_hands",
+    "seal_scribe"
+  ],
+  "cure": {
+    "stat": "control",
+    "points": 12
+  }
+}

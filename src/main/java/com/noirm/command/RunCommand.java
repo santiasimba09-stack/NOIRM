@@ -101,6 +101,12 @@ public final class RunCommand {
                                         BoolArgumentType.getBool(ctx, "on"))))))
                 .then(cheat("quirk").then(Commands.argument("percent", IntegerArgumentType.integer(0, 100))
                         .executes(ctx -> set(ctx.getSource(), s -> s.setQuirkChance(IntegerArgumentType.getInteger(ctx, "percent") / 100f)))))
+                .then(cheat("gifts").then(Commands.argument("count", IntegerArgumentType.integer(1, RunSettings.MAX_GIFTS))
+                        .executes(ctx -> set(ctx.getSource(), s -> s.setGifts(IntegerArgumentType.getInteger(ctx, "count"))))))
+                .then(cheat("flaws").then(Commands.argument("count", IntegerArgumentType.integer(0, RunSettings.MAX_FLAWS))
+                        .executes(ctx -> set(ctx.getSource(), s -> s.setFlaws(IntegerArgumentType.getInteger(ctx, "count"))))))
+                .then(cheat("hidden").then(Commands.argument("percent", IntegerArgumentType.integer(0, 100))
+                        .executes(ctx -> set(ctx.getSource(), s -> s.setHidden(IntegerArgumentType.getInteger(ctx, "percent") / 100f)))))
                 .then(cheat("pity").then(Commands.argument("on", BoolArgumentType.bool())
                         .executes(ctx -> set(ctx.getSource(), s -> s.setPity(BoolArgumentType.getBool(ctx, "on"))))))
                 .then(choice("canon", RunSettings.CanonLevel.values(), RunSettings.CanonLevel.class, RunSettings::setCanon))
@@ -154,6 +160,8 @@ public final class RunCommand {
         source.sendSuccess(() -> Component.translatable("command.noirm.run.special", RunOdds.percent(RunOdds.canonShare(s,
                 com.noirm.clan.ClanOdds.get().canonShare())), RunOdds.percent(com.noirm.run.RunRules.bornJinchurikiChance()),
                 trim(s.kekkei()), trim(s.eyes()), Math.round(s.quirkChance() * 100f)), false);
+        source.sendSuccess(() -> Component.translatable("command.noirm.run.gifts", s.gifts(), s.flaws(),
+                Math.round(s.hidden() * 100f)), false); // gifts and flaws (wave 3)
         if (!s.items().isEmpty()) {
             MutableComponent items = Component.translatable("command.noirm.run.items");
             s.items().forEach((k, v) -> items.append(" " + k + " ×" + trim(v)));

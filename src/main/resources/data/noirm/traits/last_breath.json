@@ -1,0 +1,9 @@
+{
+  "kind": "mixed",
+  "weight": 4,
+  "family": "spirit",
+  "modifiers": {
+    "resolve": 0.5,
+    "max_health": -2
+  }
+}

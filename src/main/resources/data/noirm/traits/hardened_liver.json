@@ -1,0 +1,12 @@
+{
+  "kind": "mixed",
+  "weight": 5,
+  "family": "craft",
+  "modifiers": {
+    "pill_toxicity": -0.35,
+    "food_power": -0.1
+  },
+  "excludes": [
+    "pill_sensitive"
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "kind": "positive",
+  "weight": 6,
+  "family": "chakra",
+  "modifiers": {
+    "strain": -0.25,
+    "jutsu_cost": -0.05
+  },
+  "excludes": [
+    "burns_out"
+  ]
+}

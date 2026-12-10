@@ -138,7 +138,7 @@ public final class CreatorData {
         for (int i = 0; i < rolls.size(); i++) {
             GeneticRoll roll = rolls.get(i);
             if (roll.talents().isEmpty()) {
-                GeneticRoll filled = roll.withTalents(com.noirm.traits.Talents.roll(random, bias.apply(roll)));
+                GeneticRoll filled = roll.withTalents(com.noirm.traits.Talents.rollBorn(random, bias.apply(roll)));
                 rolls.set(i, filled);
                 talentSets.set(i, new ArrayList<>(List.of(filled.talents())));
                 talentChoice.set(i, 0);

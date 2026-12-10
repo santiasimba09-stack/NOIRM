@@ -1,0 +1,9 @@
+{
+  "kind": "mixed",
+  "weight": 5,
+  "family": "quirk",
+  "modifiers": {
+    "food_power": 0.3,
+    "max_stamina": -5
+  }
+}

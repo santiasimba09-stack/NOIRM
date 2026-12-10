@@ -1,0 +1,12 @@
+{
+  "kind": "positive",
+  "weight": 5,
+  "family": "body",
+  "modifiers": {
+    "parry_window": 0.15,
+    "xp_taijutsu": 0.15
+  },
+  "excludes": [
+    "clumsy"
+  ]
+}

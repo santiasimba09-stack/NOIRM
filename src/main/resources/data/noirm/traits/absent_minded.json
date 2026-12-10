@@ -1,0 +1,13 @@
+{
+  "kind": "negative",
+  "weight": 4,
+  "family": "mind",
+  "modifiers": {
+    "jutsu_cost": 0.08,
+    "mastery": -0.15
+  },
+  "cure": {
+    "stat": "control",
+    "points": 10
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "kind": "positive",
+  "weight": 6,
+  "family": "body",
+  "modifiers": {
+    "melee_damage": 0.08,
+    "guard": 0.1
+  },
+  "hideable": false
+}

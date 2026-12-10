@@ -1,0 +1,9 @@
+{
+  "kind": "mixed",
+  "weight": 4,
+  "family": "quirk",
+  "modifiers": {
+    "medical_power": -0.15,
+    "melee_damage": 0.1
+  }
+}

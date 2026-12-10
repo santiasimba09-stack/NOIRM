@@ -689,6 +689,7 @@ public final class JutsuCaster {
             behavior.cast(context);
             com.noirm.aburame.Swarms.onJutsuCast(caster, def, power); // fire burns swarms, wind scatters them
             Sharingan.onJutsuCast(caster, id);
+            com.noirm.gifts.GiftRules.onJutsuCast(caster, id); // Photographic Memory (wave 3)
             com.noirm.master.ApprenticeEvents.onJutsuCast(caster, id); // lesson steps, homework, the master's eye
             com.noirm.summon.ToadOil.onJutsuCast(caster, id, def); // fire lights toad oil (the Toad Oil Flame Bullet)
         } else {

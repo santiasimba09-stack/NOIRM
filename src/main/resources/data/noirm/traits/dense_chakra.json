@@ -1,0 +1,9 @@
+{
+  "kind": "mixed",
+  "weight": 6,
+  "family": "chakra",
+  "modifiers": {
+    "jutsu_power": 0.15,
+    "jutsu_cost": 0.1
+  }
+}

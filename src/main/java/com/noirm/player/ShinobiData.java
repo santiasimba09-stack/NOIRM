@@ -390,6 +390,7 @@ public final class ShinobiData {
         // so the time to refill depends on chakra_regen, not on the size of the pool. Small pools keep normal regen.
         multiplier *= Math.max(1f, com.noirm.traits.Perks.poolMultiplier(this));
         multiplier *= com.noirm.run.RunRules.regenScale(); // a scarce-chakra world (docs/WAVE_UNIQUE_RUNS.md)
+        multiplier *= talents.timeFactor(); // Night-born and Sun-born (gifts and flaws, wave 3)
         return biju.cloakStage() > 0 ? multiplier * 3f : multiplier;
     }
 

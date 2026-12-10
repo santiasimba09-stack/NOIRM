@@ -1,0 +1,12 @@
+{
+  "kind": "positive",
+  "weight": 5,
+  "family": "social",
+  "modifiers": {
+    "crew_respect": 0.25,
+    "mastery": 0.15
+  },
+  "excludes": [
+    "lone_wolf"
+  ]
+}

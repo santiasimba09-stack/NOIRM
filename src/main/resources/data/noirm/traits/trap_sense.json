@@ -1,0 +1,9 @@
+{
+  "kind": "positive",
+  "weight": 5,
+  "family": "craft",
+  "modifiers": {
+    "perception": 0.1,
+    "sensor": 6
+  }
+}

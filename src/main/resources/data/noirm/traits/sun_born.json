@@ -1,0 +1,11 @@
+{
+  "kind": "mixed",
+  "weight": 4,
+  "family": "spirit",
+  "modifiers": {
+    "sun_born": 1
+  },
+  "excludes": [
+    "night_born"
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "kind": "positive",
+  "weight": 5,
+  "family": "chakra",
+  "modifiers": {
+    "nature_xp": 0.25,
+    "jutsu_power": 0.05
+  }
+}

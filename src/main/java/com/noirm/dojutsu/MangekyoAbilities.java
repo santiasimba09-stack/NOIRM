@@ -211,6 +211,10 @@ public final class MangekyoAbilities {
             message(caster, Component.translatable("message.noirm.genjutsu.no_target"));
             return;
         }
+        if (com.noirm.gifts.GiftRules.blindTo(target)) { // Blind (wave 3): no eye contact to make
+            message(caster, com.noirm.gifts.GiftRules.blindMessage(target));
+            return;
+        }
         if (target instanceof Player && !facing(target, caster)) {
             message(caster, Component.translatable("message.noirm.mangekyo.tsukuyomi.looked_away", target.getDisplayName()));
             return;

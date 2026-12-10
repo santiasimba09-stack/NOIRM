@@ -1,0 +1,9 @@
+{
+  "kind": "positive",
+  "weight": 3,
+  "family": "quirk",
+  "modifiers": {
+    "mastery": 0.3,
+    "sealing_power": 0.1
+  }
+}

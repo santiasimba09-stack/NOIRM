@@ -1,0 +1,12 @@
+{
+  "kind": "mixed",
+  "weight": 5,
+  "family": "chakra",
+  "modifiers": {
+    "max_chakra": 50,
+    "jutsu_cost": 0.08
+  },
+  "excludes": [
+    "thin_coils"
+  ]
+}

@@ -12,7 +12,6 @@ import com.noirm.creator.CreatorData;
 import com.noirm.creator.CreatorPackets;
 import com.noirm.traits.Perk;
 import com.noirm.traits.ProfileSync;
-import com.noirm.traits.Talent;
 import net.minecraft.resources.ResourceLocation;
 import java.util.Map;
 import com.noirm.creator.PlayerLook;
@@ -1018,7 +1017,7 @@ public class CreatorScreen extends Screen implements NoirmStyled {
             tip.add(Component.translatable("creator.noirm.genetics.kekkei." + roll.kekkeiGenkai()).withStyle(s -> s.withColor(0xD06AD0)));
         }
         for (ProfileSync.TalentView t : roll.talents()) { // personal talents (details on the Clan tab)
-            tip.add(Component.literal("◆ ").append(Component.translatable(Talent.translationKey(t.id()))).withStyle(s -> s.withColor(t.kind().color())));
+            tip.add(Component.literal("◆ ").append(t.name()).withStyle(s -> s.withColor(t.color())));
         }
         if (!roll.perks().isEmpty() || !roll.talents().isEmpty()) {
             tip.add(Component.translatable("creator.noirm.genetics.see_clan").withStyle(s -> s.withColor(0x808080)));
@@ -1367,7 +1366,7 @@ public class CreatorScreen extends Screen implements NoirmStyled {
                 y += 11;
                 break;
             }
-            Component tname = Component.translatable(Talent.translationKey(t.id()));
+            Component tname = t.name(); // "??? (Body)" while hidden (wave 3)
             MutableComponent mods = Component.empty();
             boolean first = true;
             for (Map.Entry<Perk, Float> e : t.modifiers().entrySet()) {
@@ -1379,13 +1378,15 @@ public class CreatorScreen extends Screen implements NoirmStyled {
                 first = false;
             }
             int nameW = Math.min(w / 2, font.width(tname) + 6);
-            g.drawString(font, cut(tname, nameW), x + 4, y, 0xFF000000 | t.kind().color(), false);
+            g.drawString(font, cut(tname, nameW), x + 4, y, 0xFF000000 | t.color(), false);
             g.drawString(font, cut(mods, w - nameW - 8), x + 4 + nameW, y, FAINT, false);
             List<Component> tip = new ArrayList<>();
-            tip.add(tname.copy().withStyle(s -> s.withColor(t.kind().color())));
-            tip.add(Component.translatable("talent.noirm.kind." + t.kind().getSerializedName()).withStyle(s -> s.withColor(0x808080)));
-            tip.add(Component.translatable(Talent.descriptionKey(t.id())));
-            tip.add(mods);
+            tip.add(tname.copy().withStyle(s -> s.withColor(t.color())));
+            tip.add(t.kindLine().withStyle(s -> s.withColor(0x808080)));
+            tip.add(t.description());
+            if (!t.hidden()) {
+                tip.add(mods);
+            }
             hits.add(new Hit(x, y, w, 10, null, tip));
             y += 11;
         }

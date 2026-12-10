@@ -8,5 +8,6 @@
   "excludes": [
     "volatile_genome",
     "fragile_genome"
-  ]
+  ],
+  "family": "body"
 }

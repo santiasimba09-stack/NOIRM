@@ -1,0 +1,10 @@
+{
+  "kind": "positive",
+  "weight": 6,
+  "family": "quirk",
+  "modifiers": {
+    "parry_window": 0.08,
+    "combo_affinity": 1
+  },
+  "hideable": false
+}

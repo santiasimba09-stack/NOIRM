@@ -1,0 +1,9 @@
+{
+  "kind": "mixed",
+  "weight": 5,
+  "family": "chakra",
+  "modifiers": {
+    "chakra_regen": 0.5,
+    "chakra_beacon": 1.0
+  }
+}

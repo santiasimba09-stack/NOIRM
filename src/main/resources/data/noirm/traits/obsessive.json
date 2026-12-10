@@ -1,0 +1,9 @@
+{
+  "kind": "mixed",
+  "weight": 5,
+  "family": "mind",
+  "modifiers": {
+    "mastery": 0.6,
+    "stamina_regen": -0.15
+  }
+}

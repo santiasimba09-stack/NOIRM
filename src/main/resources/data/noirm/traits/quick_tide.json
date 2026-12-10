@@ -1,0 +1,12 @@
+{
+  "kind": "mixed",
+  "weight": 5,
+  "family": "chakra",
+  "modifiers": {
+    "chakra_regen": 0.3,
+    "max_chakra": -20
+  },
+  "excludes": [
+    "slow_tide"
+  ]
+}

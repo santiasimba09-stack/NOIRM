@@ -1,0 +1,9 @@
+{
+  "kind": "mixed",
+  "weight": 5,
+  "family": "social",
+  "modifiers": {
+    "melee_damage": 0.08,
+    "damage_taken": 0.05
+  }
+}

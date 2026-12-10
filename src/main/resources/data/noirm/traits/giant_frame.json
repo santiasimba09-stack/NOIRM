@@ -1,0 +1,15 @@
+{
+  "kind": "mixed",
+  "weight": 4,
+  "family": "body",
+  "modifiers": {
+    "max_health": 6,
+    "start_speed": -2,
+    "posture": 15
+  },
+  "excludes": [
+    "light_frame",
+    "small_and_quick"
+  ],
+  "hideable": false
+}

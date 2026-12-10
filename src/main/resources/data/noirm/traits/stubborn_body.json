@@ -4,5 +4,6 @@
   "modifiers": {
     "start_durability": 4,
     "xp_durability": 0.5
-  }
+  },
+  "family": "body"
 }

@@ -18,17 +18,28 @@ import java.util.TreeMap;
  * The talent list ({@code data/noirm/traits/}) and the perk packages generated clans are made of
  * ({@code data/noirm/clan_perks/}), and how talents are rolled.
  *
- * <p><b>Rolling:</b> {@link #MIN_TALENTS} talents, plus one more {@value #THIRD_CHANCE} of the time
- * and a fourth {@value #FOURTH_CHANCE} of the time. Each pick is weighted by the talent's
- * {@code weight} × the clan's bias for it; no repeats, nothing a pick excludes, and at most
- * {@value #MAX_NEGATIVE} negative talent.
+ * <p><b>Rolling:</b> the run's base count of gifts ({@link com.noirm.run.RunSettings#gifts}, 2 by default),
+ * plus one more {@value #THIRD_CHANCE} of the time and another {@value #FOURTH_CHANCE} of the time. Each pick is
+ * weighted by the talent's {@code weight} × the clan's bias for it (raised to {@value #BIAS_POWER}: clans count more
+ * since wave 3); no repeats, nothing a pick excludes, and at most the run's number of flaws
+ * ({@link com.noirm.run.RunSettings#flaws}).
+ *
+ * <p><b>Born gifts</b> ({@link #rollBorn}, players): some come out hidden ({@code "?id"}) and a late bloomer's gift
+ * sleeps ({@code "~id"}); {@link TalentData#set} reads the marks (docs/WAVE_UNIQUE_RUNS.md, wave 3).
  */
 @Mod.EventBusSubscriber(modid = Noirm.MOD_ID)
 public final class Talents {
     public static final int MIN_TALENTS = 2;
     public static final float THIRD_CHANCE = 0.5f;
     public static final float FOURTH_CHANCE = 0.25f;
+    /** The classic number of flaws (the run setting decides now: {@link com.noirm.run.RunSettings#flaws}). */
     public static final int MAX_NEGATIVE = 1;
+    /** Clans bias their members' gifts this much harder: a bias b becomes b^this. */
+    public static final float BIAS_POWER = 1.5f;
+    /** Marks on a rolled id: a hidden gift, a sleeping gift (also hidden). */
+    public static final char HIDDEN = '?', SLEEPING = '~';
+    /** The share of characters with a late bloomer's sleeping gift, as a share of the run's hidden setting (25 % → 15 %). */
+    public static final float BLOOM_PER_HIDDEN = 0.6f;
     /** Perk packages a generated clan is made of. */
     public static final int PACKAGES_PER_CLAN = 2;
 
@@ -44,7 +55,26 @@ public final class Talents {
     }
 
     public static Talent get(String id) {
-        return talents.get(id);
+        return id == null ? null : talents.get(bare(id));
+    }
+
+    /** A rolled id without its hidden or sleeping mark. */
+    public static String bare(String raw) {
+        return raw != null && !raw.isEmpty() && (raw.charAt(0) == HIDDEN || raw.charAt(0) == SLEEPING) ? raw.substring(1) : raw;
+    }
+
+    /** Whether a rolled id is marked hidden (sleeping ones are hidden too). */
+    public static boolean isHidden(String raw) {
+        return raw != null && !raw.isEmpty() && (raw.charAt(0) == HIDDEN || raw.charAt(0) == SLEEPING);
+    }
+
+    /** Whether a rolled id is a late bloomer's sleeping gift. */
+    public static boolean isSleeping(String raw) {
+        return raw != null && !raw.isEmpty() && raw.charAt(0) == SLEEPING;
+    }
+
+    public static List<String> bare(List<String> raw) {
+        return raw.stream().map(Talents::bare).toList();
     }
 
     public static Map<String, Talent> packages() {
@@ -81,13 +111,64 @@ public final class Talents {
 
     // ---------------------------------------------------------------- rolling
 
-    /** A fresh set of 2–4 talents, biased by a clan's {@code talent_bias}. */
+    /** A fresh set of talents (the run's base count, maybe one or two more), biased by a clan's {@code talent_bias}. */
     public static List<String> roll(RandomSource random, Map<String, Float> bias) {
-        int count = MIN_TALENTS + (random.nextFloat() < THIRD_CHANCE ? 1 : 0);
-        if (count > MIN_TALENTS && random.nextFloat() < FOURTH_CHANCE) {
+        com.noirm.run.RunSettings run = com.noirm.run.RunSettings.current();
+        int base = run.gifts();
+        int count = base + (random.nextFloat() < THIRD_CHANCE ? 1 : 0);
+        if (count > base && random.nextFloat() < FOURTH_CHANCE) {
             count++;
         }
-        return pick(talents, random, bias, count, MAX_NEGATIVE, runFactors());
+        return pick(talents, random, stronger(bias), count, run.flaws(), runFactors());
+    }
+
+    /**
+     * A character's born gifts: {@link #roll}, then each hideable one may come out hidden ({@code "?id"}), and a late
+     * bloomer gets one more gift that sleeps ({@code "~id"}): some by chance, every weak start (score 0 or less).
+     * The run's hidden setting at 0 turns both off (the classic numbers, the game-test server).
+     */
+    public static List<String> rollBorn(RandomSource random, Map<String, Float> bias) {
+        List<String> picked = roll(random, bias);
+        float hidden = com.noirm.run.RunSettings.current().hidden();
+        if (hidden <= 0f) {
+            return picked;
+        }
+        List<String> out = new ArrayList<>();
+        for (String id : picked) {
+            Talent t = talents.get(id);
+            out.add(t != null && t.hideable() && random.nextFloat() < hidden ? HIDDEN + id : id);
+        }
+        if (com.noirm.gifts.Gifts.score(picked) <= com.noirm.gifts.Gifts.WEAK_START || random.nextFloat() < hidden * BLOOM_PER_HIDDEN) {
+            String bloom = bloomGift(random, bias, picked);
+            if (bloom != null) {
+                out.add(SLEEPING + bloom);
+            }
+        }
+        return out;
+    }
+
+    /** A gift (never a flaw or a mixed one) for a late bloomer, not clashing with what they have. */
+    public static String bloomGift(RandomSource random, Map<String, Float> bias, List<String> have) {
+        Map<String, Talent> gifts = new TreeMap<>();
+        talents.forEach((id, t) -> {
+            if (t.kind() == Talent.Kind.POSITIVE && t.weight() > 0) {
+                gifts.put(id, t);
+            }
+        });
+        List<String> chosen = new ArrayList<>(bare(have));
+        int before = chosen.size();
+        List<String> one = pick(gifts, random, stronger(bias), 1, 0, runFactors(), chosen);
+        return one.size() > before ? one.get(one.size() - 1) : null;
+    }
+
+    /** A clan's bias, made stronger ({@value #BIAS_POWER}): ×2 becomes ×2.8, ×0.5 becomes ×0.35. */
+    public static Map<String, Float> stronger(Map<String, Float> bias) {
+        if (bias.isEmpty()) {
+            return bias;
+        }
+        Map<String, Float> out = new java.util.HashMap<>();
+        bias.forEach((k, v) -> out.put(k, v <= 0f ? 0f : (float) Math.pow(v, BIAS_POWER)));
+        return out;
     }
 
     /** The run's odds on gifts (docs/WAVE_UNIQUE_RUNS.md): each talent's multiplier from its tier and its own setting. */
@@ -112,7 +193,12 @@ public final class Talents {
 
     static List<String> pick(Map<String, Talent> from, RandomSource random, Map<String, Float> bias, int count, int maxNegative,
                              Map<String, Float> run) {
-        List<String> chosen = new ArrayList<>();
+        return pick(from, random, bias, count, maxNegative, run, new ArrayList<>());
+    }
+
+    /** Picks {@code count} more into {@code chosen} (which may hold some already) and returns it. */
+    static List<String> pick(Map<String, Talent> from, RandomSource random, Map<String, Float> bias, int count, int maxNegative,
+                             Map<String, Float> run, List<String> chosen) {
         int negatives = 0;
         for (int n = 0; n < count; n++) {
             List<String> ids = new ArrayList<>();
@@ -157,7 +243,7 @@ public final class Talents {
     private static boolean clashes(Map<String, Talent> from, List<String> chosen, String id) {
         Talent t = from.get(id);
         for (String c : chosen) {
-            Talent other = from.get(c);
+            Talent other = from.containsKey(c) ? from.get(c) : talents.get(c);
             if (t.excludes().contains(c) || other != null && other.excludes().contains(id)) {
                 return true;
             }

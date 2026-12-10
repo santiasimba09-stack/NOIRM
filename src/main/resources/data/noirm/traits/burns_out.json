@@ -1,0 +1,16 @@
+{
+  "kind": "negative",
+  "weight": 4,
+  "family": "chakra",
+  "modifiers": {
+    "strain": 0.25,
+    "chakra_regen": -0.1
+  },
+  "excludes": [
+    "stable_core"
+  ],
+  "cure": {
+    "stat": "control",
+    "points": 12
+  }
+}

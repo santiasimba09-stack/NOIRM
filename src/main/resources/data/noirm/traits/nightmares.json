@@ -1,0 +1,9 @@
+{
+  "kind": "negative",
+  "weight": 4,
+  "family": "mind",
+  "modifiers": {
+    "resolve": -0.2,
+    "health_regen": -0.02
+  }
+}

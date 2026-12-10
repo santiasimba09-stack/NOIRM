@@ -1,0 +1,12 @@
+{
+  "kind": "positive",
+  "weight": 6,
+  "family": "mind",
+  "modifiers": {
+    "xp_control": 0.25,
+    "jutsu_power": 0.05
+  },
+  "excludes": [
+    "scatterbrained"
+  ]
+}

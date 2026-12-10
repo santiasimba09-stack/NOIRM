@@ -25,6 +25,9 @@ public record NestRoll(int colony, boolean rinkaichu, int temperament) {
             seed = seed * 31 + s;
         }
         for (String t : talents) {
+            if (t.isEmpty() || com.noirm.traits.Talents.isHidden(t)) {
+                continue; // a hidden gift (wave 3) reaches the creator screen without its id: leave it out on both sides
+            }
             seed = seed * 31 + t.hashCode();
         }
         return of(seed);

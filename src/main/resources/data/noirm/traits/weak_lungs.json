@@ -1,0 +1,17 @@
+{
+  "kind": "negative",
+  "weight": 4,
+  "family": "body",
+  "modifiers": {
+    "max_stamina": -15,
+    "stamina_regen": -0.2
+  },
+  "excludes": [
+    "tireless",
+    "iron_lungs"
+  ],
+  "cure": {
+    "stat": "vitality",
+    "points": 10
+  }
+}

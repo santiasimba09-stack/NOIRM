@@ -1,0 +1,9 @@
+{
+  "kind": "positive",
+  "weight": 5,
+  "family": "body",
+  "modifiers": {
+    "combo_affinity": 1,
+    "xp_taijutsu": 0.15
+  }
+}
