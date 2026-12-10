@@ -97,3 +97,10 @@ _The owner's and the project's standing decisions (moved out of `STATUS.md`). Ad
   deepslate. The framework only clears a small space round each 3×3 test, so a floor bigger than that
   uses `TestKit.openFloor` (stone floor + air above), and a test that counts or fights what's around
   it calls `TestKit.clearStrays` first (a failed earlier test leaves its fighters behind).
+- **DNA implants done well have no side effects (owner, 2026-12-10).** Replaces the 2026-12-03 balancers "drawbacks
+  come along", "genetic load" and "expression grows over days" for implants done well: an implant whose rejection
+  odds were at most `dna.cleanChance` (25 %) goes in **clean** (full strength at once, none of the clan's weaknesses,
+  no load). A rough implant (done badly) keeps all three. Rejection, compatibility and hunter heat stay. Hashirama
+  cells keep their canon-brutal risks. Implants from older saves count as clean.
+- **Modes stack (owner, 2026-12-10):** the Gates, Sage Mode and other modes stay on together if you've earned them
+  (up to 3 at once, one per group).

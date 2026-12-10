@@ -62,6 +62,11 @@ points to him, and he comes in a later wave.
 - **A gene lab block:** craftable. It stores samples without spoiling, purifies them, and runs the implant
   procedure with a medical minigame; Kabuto or Tsunade as helpers raise the odds.
 
+**Changed by the owner (2026-12-10):** "if it's done good there should be no bad side effects". An implant whose
+rejection odds were at most `dna.cleanChance` (25 %) goes in **clean**: the three balancers above don't apply to it
+(full strength at once, no clan weaknesses, no load). A rough implant keeps them. Code: `DnaData.Implant.clean`,
+`Genome.cleanChance`, `Genome.contribute`/`load`/`tick`.
+
 **Not chosen:** DNA as the Edo Tensei ingredient, and the Jūgo DNA / Curse Mark / Sage Mode link. Keep Edo Tensei's
 max-health cost as designed.
 

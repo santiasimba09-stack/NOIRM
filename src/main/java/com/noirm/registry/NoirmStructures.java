@@ -50,6 +50,10 @@ public final class NoirmStructures {
             () -> () -> com.noirm.orochimaru.HideoutStructure.CODEC);
     public static final RegistryObject<StructurePieceType> HIDEOUT_PIECE = PIECES.register("snake_hideout_piece",
             () -> (StructurePieceType.ContextlessType) com.noirm.orochimaru.HideoutPiece::new);
+    public static final RegistryObject<StructureType<com.noirm.amado.AmadoLabStructure>> AMADO_LAB = TYPES.register("amado_lab",
+            () -> () -> com.noirm.amado.AmadoLabStructure.CODEC);
+    public static final RegistryObject<StructurePieceType> AMADO_LAB_PIECE = PIECES.register("amado_lab_piece",
+            () -> (StructurePieceType.ContextlessType) com.noirm.amado.AmadoLabPiece::new);
 
     private NoirmStructures() {}
 

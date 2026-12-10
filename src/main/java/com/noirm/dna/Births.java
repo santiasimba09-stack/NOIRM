@@ -216,7 +216,7 @@ public final class Births {
         if (!dna.mutation().isEmpty()) {
             b.body().mutations().getOrDefault(dna.mutation(), Map.of()).forEach(sink);
         }
-        if (Engineered.KIND.equals(b.body().kind())) {
+        if (Engineered.KIND.equals(b.body().kind()) || Engineered.KIND.equals(dna.surgery())) {
             Engineered.contribute(sink, dna);
         }
     }
@@ -231,9 +231,14 @@ public final class Births {
         return data.dna().birthSecret() ? 0f : get(data.dna().birth()).story().heat();
     }
 
-    /** Whether {@code data}'s body is of kind {@code kind} ({@code engineered}, {@code kama}). */
+    /** Whether {@code data}'s body is of kind {@code kind} ({@code engineered}, {@code kama}): born so, or rebuilt by surgery. */
     public static boolean body(ShinobiData data, String kind) {
-        return kind.equals(get(data.dna().birth()).body().kind());
+        return kind.equals(get(data.dna().birth()).body().kind()) || kind.equals(data.dna().surgery());
+    }
+
+    /** Who holds {@code data}'s kill switch: the surgeon who planted one, else the birth's maker ("" if nobody). */
+    public static String maker(DnaData dna) {
+        return !dna.maker().isEmpty() ? dna.maker() : get(dna.birth()).story().maker();
     }
 
     /**
@@ -247,6 +252,8 @@ public final class Births {
         Birth b = get(birth);
         DnaData dna = data.dna();
         dna.clear(); // a new body
+        dna.setSurgery("");
+        dna.setMaker("");
         dna.setBirth(birth, quality);
         dna.setMutation(rollMutation(birth, random));
         long now = player.level().getGameTime();
@@ -274,7 +281,7 @@ public final class Births {
         for (int i = 0; i < count && !pool.isEmpty(); i++) {
             String clan = pool.remove(random.nextInt(pool.size()));
             float purity = im.purityMin() + random.nextFloat() * Math.max(0f, im.purityMax() - im.purityMin());
-            dna.addImplant(new DnaData.Implant(clan, purity, now - Math.round(daysToFull() * Samples.DAY), 1f));
+            dna.addImplant(new DnaData.Implant(clan, purity, now - Math.round(daysToFull() * Samples.DAY), 1f, true)); // his lab work is clean
         }
         if (b.body().cells()) {
             HashiramaCells.bornWith(player, data);
@@ -357,7 +364,7 @@ public final class Births {
         player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, KILL_SWITCH_TICKS, 6, false, false, true));
         player.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, KILL_SWITCH_TICKS, 4, false, false, true));
         player.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 40, 0, false, false, true));
-        String maker = get(dna.birth()).story().maker();
+        String maker = maker(dna);
         player.sendSystemMessage(Component.translatable("message.noirm.birth.kill_switch",
                 Component.translatable("birth.noirm.maker." + (maker.isEmpty() ? "unknown" : maker))).withStyle(ChatFormatting.DARK_RED));
         reveal(player, data, "kill_switch");

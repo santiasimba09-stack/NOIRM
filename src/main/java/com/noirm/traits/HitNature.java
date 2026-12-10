@@ -48,10 +48,9 @@ public final class HitNature {
             return casting;
         }
         if (source.getEntity() instanceof LivingEntity attacker) {
-            ResourceLocation mode = ModeSystem.activeMode(attacker);
-            JutsuDefinition def = mode == null ? null : JutsuData.get(mode);
-            if (def != null) {
-                return def.nature().orElse(null);
+            Nature mode = ModeSystem.activeNature(attacker);
+            if (mode != null) {
+                return mode;
             }
         }
         return null;

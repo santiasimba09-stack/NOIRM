@@ -81,6 +81,35 @@ public final class Engineered {
         }
     }
 
+    /** The three limb forms an engineered body knows. */
+    public static final java.util.List<net.minecraft.resources.ResourceLocation> LIMBS = java.util.List.of(
+            com.noirm.Noirm.id("engineered/limb_blade"), com.noirm.Noirm.id("engineered/limb_spikes"), com.noirm.Noirm.id("engineered/limb_hammer"));
+
+    /**
+     * Amado's surgery (G2): the body is rebuilt as an engineered one on top of the birth, the limb forms are learned,
+     * and {@code surgeon} plants a kill switch (canon: he always keeps one). Returns false if it already is one.
+     */
+    public static boolean surgery(Player player, ShinobiData data, String surgeon) {
+        if (Births.body(data, KIND)) {
+            return false;
+        }
+        DnaData dna = data.dna();
+        dna.setSurgery(KIND);
+        dna.setDial(DEFAULT_ATTACK);
+        dna.setOverheat(0f);
+        dna.setMaker(surgeon);
+        dna.setKillSwitch(true, false);
+        for (net.minecraft.resources.ResourceLocation id : LIMBS) {
+            if (com.noirm.jutsu.JutsuData.get(id) != null && data.jutsu().learn(id, false)) {
+                data.jutsu().equipIfRoom(id);
+            }
+        }
+        player.sendSystemMessage(Component.translatable("message.noirm.engineered.surgery").withStyle(ChatFormatting.AQUA));
+        data.markPowersDirty();
+        data.markDirty();
+        return true;
+    }
+
     /** Overheated: the body stops for a few seconds and the dial falls back. */
     public static void shutdown(Player player, ShinobiData data) {
         DnaData dna = data.dna();

@@ -55,7 +55,9 @@ public final class MasterPerks {
     public static final int TEAM_WINDOW = 60;
     private static final Set<String> PERKS = Set.of(SWIFT_SEALS, CHAKRA_EFFICIENCY, NATURE_INSIGHT, POISON_LORE, PILL_LORE, HIGH_GRADE_PILLS,
             COPY_MASTERY, TEAM_TACTICS);
-    private static final Set<String> SERVICES = Set.of(EYE_TRANSPLANT, PILL_SUPPLY);
+    /** Amado (docs/WAVE_GENETICS.md G2): the engineered body, and taking a maker's kill switch out. */
+    public static final String ENGINEERED_SURGERY = "engineered_surgery", REMOVE_KILL_SWITCH = "remove_kill_switch";
+    private static final Set<String> SERVICES = Set.of(EYE_TRANSPLANT, PILL_SUPPLY, ENGINEERED_SURGERY, REMOVE_KILL_SWITCH);
 
     // ---------------------------------------------------------------- tuning
     /** Swift Seals: the seal phase takes this share of its time. */
@@ -132,6 +134,12 @@ public final class MasterPerks {
         if (EYE_TRANSPLANT.equals(lesson.service())) {
             return EyeSurgery.blocker(player, data);
         }
+        if (ENGINEERED_SURGERY.equals(lesson.service()) && com.noirm.dna.Births.body(data, com.noirm.dna.Engineered.KIND)) {
+            return Component.translatable("screen.noirm.master.why.engineered");
+        }
+        if (REMOVE_KILL_SWITCH.equals(lesson.service()) && !data.dna().killSwitch()) {
+            return Component.translatable("screen.noirm.master.why.no_kill_switch");
+        }
         return null;
     }
 
@@ -142,6 +150,16 @@ public final class MasterPerks {
         }
         if (PILL_SUPPLY.equals(lesson.service())) {
             return com.noirm.pills.PillLore.supply(player);
+        }
+        if (ENGINEERED_SURGERY.equals(lesson.service())) {
+            return com.noirm.dna.Engineered.surgery(player, data, "amado");
+        }
+        if (REMOVE_KILL_SWITCH.equals(lesson.service())) {
+            boolean done = com.noirm.dna.Births.removeKillSwitch(data);
+            if (done) {
+                player.sendSystemMessage(Component.translatable("message.noirm.amado.kill_switch_out").withStyle(net.minecraft.ChatFormatting.AQUA));
+            }
+            return done;
         }
         return false;
     }

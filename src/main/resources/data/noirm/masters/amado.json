@@ -1,0 +1,102 @@
+{
+  "name": "master.noirm.amado",
+  "greeting": "master.noirm.amado.greeting",
+  "look": "ninjutsu_scholar:1",
+  "gear": {
+    "chest": "noirm:medic_coat",
+    "legs": "noirm:hakama",
+    "feet": "noirm:tabi"
+  },
+  "stats": {
+    "speed": 30,
+    "taijutsu": 25,
+    "vitality": 50
+  },
+  "trial": "amado_trust",
+  "test": {
+    "hits": 0,
+    "posture_breaks": 0,
+    "seconds": 60
+  },
+  "grants_style": false,
+  "natures": [],
+  "lessons": [
+    {
+      "id": "remove_kill_switch",
+      "service": "remove_kill_switch",
+      "ryo": 800,
+      "trial": [
+        { "type": "errand", "item": "noirm:lab_notes", "count": 2 }
+      ]
+    },
+    {
+      "id": "engineered_surgery",
+      "service": "engineered_surgery",
+      "ryo": 3000,
+      "trial": [
+        { "type": "errand", "item": "noirm:dna_sample", "count": 4 },
+        { "type": "errand", "item": "noirm:lab_notes", "count": 3 },
+        { "type": "wait", "days": 2 }
+      ]
+    }
+  ],
+  "apprenticeship": {
+    "loves": ["noirm:dna_sample", "noirm:hashirama_cells", "noirm:lab_notes"],
+    "likes": ["minecraft:redstone", "minecraft:copper_ingot", "minecraft:amethyst_shard", "minecraft:observer", "minecraft:book"],
+    "dislikes": ["noirm:shed_snake_skin", "noirm:insect_jar", "minecraft:rotten_flesh"],
+    "rivals": [],
+    "home": "amado_lab",
+    "routine": { "arrive": 0, "leave": 23999, "late_min": 0, "late_max": 0 },
+    "excuses": 0,
+    "lore": 3,
+    "arcs": [
+      {
+        "id": "first_cut",
+        "bond": 10,
+        "steps": [
+          { "type": "story", "text": "master.noirm.amado.story.first_cut.1" },
+          { "type": "errand", "item": "noirm:dna_sample", "count": 2 },
+          { "type": "story", "text": "master.noirm.amado.story.first_cut.2" }
+        ],
+        "bond_reward": 5
+      },
+      {
+        "id": "the_body",
+        "bond": 30,
+        "after": ["first_cut"],
+        "steps": [
+          { "type": "story", "text": "master.noirm.amado.story.the_body.1" },
+          { "type": "errand", "item": "noirm:lab_notes", "count": 3 },
+          { "type": "wait", "days": 1 },
+          { "type": "story", "text": "master.noirm.amado.story.the_body.2" }
+        ],
+        "bond_reward": 8
+      },
+      {
+        "id": "kara",
+        "bond": 70,
+        "after": ["the_body"],
+        "steps": [
+          { "type": "story", "text": "master.noirm.amado.story.kara.1" },
+          { "type": "field", "event": "kill_ninja", "amount": 5 },
+          { "type": "story", "text": "master.noirm.amado.story.kara.2" }
+        ],
+        "bond_reward": 10
+      }
+    ],
+    "graduation": {
+      "arcs": ["first_cut", "the_body", "kara"],
+      "title": "title.noirm.disciple_amado",
+      "items": ["noirm:medic_coat", "noirm:master_letter"]
+    },
+    "boss": {
+      "stats": { "speed": 80, "taijutsu": 60, "vitality": 140 },
+      "jutsu": [],
+      "pack": 0,
+      "evasion": 0.1,
+      "return_days": 5,
+      "grudge_days": 7
+    },
+    "help": 0.0
+  }
+}

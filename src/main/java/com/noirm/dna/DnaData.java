@@ -18,19 +18,34 @@ import java.util.Set;
  * sees the wood grain ({@link DnaPackets}).
  */
 public final class DnaData {
-    /** One implanted clan. {@code expression} is 0.2–1, refreshed by {@link Genome#tick}. */
+    /**
+     * One implanted clan. {@code expression} is 0.2–1, refreshed by {@link Genome#tick}. A <b>clean</b> implant (done
+     * well: low rejection odds, {@link Genome#cleanChance}) is at full strength from the start and carries none of the
+     * clan's weaknesses and no genetic load; a rough one brings them and grows over days.
+     */
     public static final class Implant {
         private final String clan;
         private final float purity;
         private final long at;
+        private final boolean clean;
         private float expression;
         private boolean jutsuGiven;
 
         public Implant(String clan, float purity, long at, float expression) {
+            this(clan, purity, at, expression, false);
+        }
+
+        public Implant(String clan, float purity, long at, float expression, boolean clean) {
             this.clan = clan;
             this.purity = Mth.clamp(purity, 0f, 1f);
             this.at = at;
-            this.expression = expression;
+            this.clean = clean;
+            this.expression = clean ? 1f : expression;
+        }
+
+        /** Done well: full strength, no weaknesses, no load. */
+        public boolean clean() {
+            return clean;
         }
 
         public String clan() {
@@ -69,12 +84,14 @@ public final class DnaData {
             t.putLong("At", at);
             t.putFloat("Expression", expression);
             t.putBoolean("Jutsu", jutsuGiven);
+            t.putBoolean("Clean", clean);
             return t;
         }
 
         static Implant load(CompoundTag t) {
+            // implants made before v0.39.0 have no flag: they count as clean (the owner's call: done right, no side effects)
             Implant i = new Implant(t.getString("Clan"), t.getFloat("Purity"), t.getLong("At"),
-                    t.contains("Expression") ? t.getFloat("Expression") : Genome.START_EXPRESSION);
+                    t.contains("Expression") ? t.getFloat("Expression") : Genome.START_EXPRESSION, !t.contains("Clean") || t.getBoolean("Clean"));
             i.jutsuGiven = t.getBoolean("Jutsu");
             return i;
         }
@@ -109,6 +126,10 @@ public final class DnaData {
     private long lastStandAt;
     /** Kāma: how far the god's mark has spread (0–100). */
     private float kama;
+    /** A body kind given by surgery ({@code "engineered"} from Amado, G2), on top of the birth; "" if none. */
+    private String surgery = "";
+    /** Who holds the kill switch when it isn't the birth's maker (Amado plants one in every body he rebuilds). */
+    private String maker = "";
     /** Bumped on every change that alters perks: cached perk totals are rebuilt. Not saved. */
     private int changes;
 
@@ -132,7 +153,7 @@ public final class DnaData {
         List<Implant> old = new ArrayList<>(implants);
         implants.clear();
         for (Implant i : old) {
-            Implant aged = new Implant(i.clan, i.purity, i.at - ticks, i.expression);
+            Implant aged = new Implant(i.clan, i.purity, i.at - ticks, i.expression, i.clean);
             aged.jutsuGiven = i.jutsuGiven;
             implants.add(aged);
         }
@@ -335,6 +356,23 @@ public final class DnaData {
         changed();
     }
 
+    public String surgery() {
+        return surgery;
+    }
+
+    public void setSurgery(String surgery) {
+        this.surgery = surgery == null ? "" : surgery;
+        changed();
+    }
+
+    public String maker() {
+        return maker;
+    }
+
+    public void setMaker(String maker) {
+        this.maker = maker == null ? "" : maker;
+    }
+
     // ---------------------------------------------------------------- bookkeeping
 
     public int changes() {
@@ -369,6 +407,8 @@ public final class DnaData {
         t.putFloat("Overheat", overheat);
         t.putLong("ShutdownUntil", shutdownUntil);
         t.putFloat("Kama", kama);
+        t.putString("Surgery", surgery);
+        t.putString("Maker", maker);
         return t;
     }
 
@@ -394,6 +434,8 @@ public final class DnaData {
         overheat = t.getFloat("Overheat");
         shutdownUntil = t.getLong("ShutdownUntil");
         kama = t.getFloat("Kama");
+        surgery = t.getString("Surgery");
+        maker = t.getString("Maker");
         changed();
     }
 }

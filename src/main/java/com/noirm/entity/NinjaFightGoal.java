@@ -53,7 +53,7 @@ import java.util.Set;
  * shield makes them guard rather than dodge. Swords and the like just make their hits count
  * more (that's in {@code CombatSystem}).
  */
-class NinjaFightGoal extends Goal {
+public class NinjaFightGoal extends Goal {
     private static final double ATTACK_RANGE = 2.7;
     private static final float BASE_REACTION_CHANCE = 0.25f;
 
@@ -189,7 +189,7 @@ class NinjaFightGoal extends Goal {
     /** Bow drawn (or crossbow loading) for this many ticks. */
     private int drawTicks;
 
-    NinjaFightGoal(SparringNinja ninja) {
+    public NinjaFightGoal(SparringNinja ninja) {
         this.ninja = ninja;
         setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
     }
@@ -197,7 +197,7 @@ class NinjaFightGoal extends Goal {
     @Override
     public boolean canUse() {
         LivingEntity target = ninja.getTarget();
-        return target != null && target.isAlive();
+        return target != null && target.isAlive() && !ninja.isYielded() && !com.noirm.downed.Carry.isCarried(ninja); // never while down
     }
 
     @Override
@@ -449,8 +449,8 @@ class NinjaFightGoal extends Goal {
             if (ranged && def.params().range() > 0 && distance > def.params().range() + 1) {
                 return false; // out of its reach
             }
-            if ("mode".equals(def.behavior()) && ModeSystem.activeMode(ninja) != null) {
-                return false; // already powered up (casting it again would switch it off)
+            if ("mode".equals(def.behavior()) && ModeSystem.groupOn(ninja, id, def)) {
+                return false; // already powered up that way (casting it again would switch it off or swap it)
             }
             if (("shadow_clone".equals(def.behavior()) || "wood_clone".equals(def.behavior())) && (ninja instanceof ShadowClone || hasClones())) {
                 return false;
@@ -483,14 +483,15 @@ class NinjaFightGoal extends Goal {
 
     /** Modes cost chakra every second while on; out of chakra, the mode ends. */
     private void payForMode() {
-        ResourceLocation mode = ModeSystem.activeMode(ninja);
-        if (mode == null || ninja instanceof ShadowClone) {
+        if (ninja instanceof ShadowClone) {
             return;
         }
-        JutsuDefinition def = JutsuData.get(mode);
-        float drain = def == null ? 0f : def.mode().map(JutsuDefinition.Mode::drain).orElse(0f) / 20f;
-        if (drain > 0 && !ninja.tryUseChakra(drain)) {
-            ModeSystem.end(ninja);
+        for (ResourceLocation mode : ModeSystem.activeModes(ninja)) {
+            JutsuDefinition def = JutsuData.get(mode);
+            float drain = def == null ? 0f : def.mode().map(JutsuDefinition.Mode::drain).orElse(0f) / 20f;
+            if (drain > 0 && !ninja.tryUseChakra(drain)) {
+                ModeSystem.end(ninja, mode);
+            }
         }
     }
 

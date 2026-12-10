@@ -122,11 +122,21 @@ public final class Genome {
         return Mth.clamp(chance, MIN_CHANCE, MAX_CHANCE);
     }
 
-    /** The genetic load you carry. */
+    /**
+     * The rejection odds at or under which an implant goes in <b>clean</b> (done well): full strength at once, none of
+     * the clan's weaknesses, no genetic load (config {@code dna.cleanChance}).
+     */
+    public static float cleanChance() {
+        return NoirmConfig.f(NoirmConfig.DNA_CLEAN_CHANCE);
+    }
+
+    /** The genetic load you carry (only rough implants add any). */
     public static float load(ShinobiData data) {
         float load = 0f;
         for (DnaData.Implant implant : data.dna().implants()) {
-            load += LOAD_PER_CLAN + (implant.purity() < IMPURE ? LOAD_IMPURE : 0f);
+            if (!implant.clean()) {
+                load += LOAD_PER_CLAN + (implant.purity() < IMPURE ? LOAD_IMPURE : 0f);
+            }
         }
         return load;
     }
@@ -152,8 +162,9 @@ public final class Genome {
     // ---------------------------------------------------------------- the perks
 
     /**
-     * Adds the foreign blood to perk {@code totals}: each implant's perks (the bad ones in full, the good ones at
-     * its expression), the cells' perks, a running rejection and a load flicker.
+     * Adds the foreign blood to perk {@code totals}: each implant's perks (a rough one: the bad ones in full, the good
+     * ones at its expression; a clean one: only the good ones, in full), the cells' perks, a running rejection and a
+     * load flicker.
      */
     public static void contribute(EnumMap<Perk, Float> totals, DnaData dna) {
         for (DnaData.Implant implant : dna.implants()) {
@@ -163,8 +174,13 @@ public final class Genome {
             }
             clan.perks().forEach((key, amount) -> {
                 Perk perk = Perk.byKey(key);
-                if (perk != null && !NOT_CARRIED.contains(perk)) {
-                    merge(totals, perk, perk.good(amount) ? amount * implant.expression() : amount);
+                if (perk == null || NOT_CARRIED.contains(perk)) {
+                    return;
+                }
+                if (perk.good(amount)) {
+                    merge(totals, perk, amount * implant.expression());
+                } else if (!implant.clean()) {
+                    merge(totals, perk, amount); // a rough implant brings the clan's weaknesses too
                 }
             });
         }
@@ -211,8 +227,14 @@ public final class Genome {
 
     // ---------------------------------------------------------------- implanting
 
-    /** Implants {@code clan} at {@code purity}: rolls rejection with {@code random}. */
+    /** Implants {@code clan} at {@code purity}: rolls rejection with {@code random}; clean if the odds were low enough. */
     public static Result implant(Player player, ShinobiData data, String clan, float purity, Context ctx, RandomSource random) {
+        return implant(player, data, clan, purity, ctx, random, null);
+    }
+
+    /** As {@link #implant(Player, ShinobiData, String, float, Context, RandomSource)}; {@code forceClean} (commands) overrides the odds. */
+    public static Result implant(Player player, ShinobiData data, String clan, float purity, Context ctx, RandomSource random,
+                                 Boolean forceClean) {
         if (!NoirmConfig.DNA_ENABLED.get()) {
             return Result.DISABLED;
         }
@@ -235,11 +257,13 @@ public final class Genome {
             reject(player, data, NoirmConfig.DNA_REJECTION_DAYS.get(), true);
             return Result.REJECTED;
         }
-        data.dna().addImplant(new DnaData.Implant(clan, purity, now, expression(now, now)));
+        boolean clean = forceClean != null ? forceClean : chance <= cleanChance(); // done well: no side effects
+        data.dna().addImplant(new DnaData.Implant(clan, purity, now, expression(now, now), clean));
         data.markPowersDirty();
         data.markDirty();
-        player.sendSystemMessage(Component.translatable("message.noirm.dna.implanted", Samples.clanName(clan))
-                .withStyle(ChatFormatting.GREEN));
+        player.sendSystemMessage((clean ? Component.translatable("message.noirm.dna.implanted_clean", Samples.clanName(clan))
+                : Component.translatable("message.noirm.dna.implanted", Samples.clanName(clan), Math.round(chance * 100),
+                        Math.round(cleanChance() * 100))).withStyle(ChatFormatting.GREEN));
         Births.reveal(player, data, "implant"); // the way the blood took tells a secret body what it is (WAVE_GENETICS G1)
         player.level().playSound(null, player.blockPosition(), SoundEvents.BEACON_POWER_SELECT, SoundSource.PLAYERS, 0.7f, 1.4f);
         if (!player.level().isClientSide()) {
@@ -279,7 +303,7 @@ public final class Genome {
         long now = player.level().getGameTime();
         float speed = com.noirm.traits.Perks.mult(data, Perk.GENE_EXPRESSION);
         for (DnaData.Implant implant : dna.implants()) {
-            float target = expression(implant.at(), now, speed);
+            float target = implant.clean() ? 1f : expression(implant.at(), now, speed); // a clean implant is full from the start
             float stepped = target >= 1f ? 1f : (float) Math.floor(target / EXPRESSION_STEP) * EXPRESSION_STEP;
             stepped = Math.max(START_EXPRESSION, stepped);
             if (Math.abs(stepped - implant.expression()) > 1e-4f) {
@@ -346,6 +370,9 @@ public final class Genome {
                 // One good perk of an implanted clan turns against you for a while.
                 List<Map.Entry<String, Float>> good = new ArrayList<>();
                 for (DnaData.Implant implant : data.dna().implants()) {
+                    if (implant.clean()) {
+                        continue; // only rough blood fights you
+                    }
                     ClanData.canon(implant.clan()).ifPresent(c -> c.perks().forEach((k, v) -> {
                         Perk p = Perk.byKey(k);
                         if (p != null && !NOT_CARRIED.contains(p) && p.kind() != Perk.Kind.FLAG && p.good(v)) {

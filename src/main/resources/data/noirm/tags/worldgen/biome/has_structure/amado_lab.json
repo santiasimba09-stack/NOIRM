@@ -1,0 +1,15 @@
+{
+  "replace": false,
+  "values": [
+    "#minecraft:is_savanna",
+    "#minecraft:is_badlands",
+    "#minecraft:is_hill",
+    "minecraft:plains",
+    "minecraft:desert",
+    "minecraft:snowy_plains",
+    "minecraft:snowy_taiga",
+    "minecraft:windswept_gravelly_hills",
+    "minecraft:stony_peaks",
+    "minecraft:meadow"
+  ]
+}

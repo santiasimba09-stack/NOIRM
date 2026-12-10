@@ -8,6 +8,7 @@ import com.noirm.clan.Nature;
 import com.noirm.config.NoirmConfig;
 import com.noirm.dna.BlackMarket;
 import com.noirm.dna.Desecration;
+import com.noirm.dna.DnaData;
 import com.noirm.dna.DnaEvents;
 import com.noirm.dna.DnaRegistry;
 import com.noirm.dna.GeneLabBlock;
@@ -318,6 +319,7 @@ public final class DnaGameTests {
     public static void anImplantGivesPerksAndDrawbacksThatGrowOverDays(GameTestHelper helper) {
         ServerPlayer player = player(helper, "nara");
         try {
+            NoirmConfig.DNA_CLEAN_CHANCE.override(0.0); // a rough implant (done badly): see aCleanImplantHasNoSideEffects
             ShinobiData data = data(player);
             float melee = Perks.get(data, Perk.MELEE_DAMAGE), dot = Perks.get(data, Perk.DOT_RESIST);
             var bullets = Noirm.id("clan/finger_bone_bullets");
@@ -334,6 +336,51 @@ public final class DnaGameTests {
             helper.assertTrue(data.jutsu().knows(bullets), "at full expression the blood remembers its technique");
             helper.assertTrue(Genome.implant(player, data, "kaguya", 0.9f, Genome.Context.BARE, NEVER) == Genome.Result.ALREADY, "once per clan");
             helper.assertTrue(Genome.implant(player, data, "nara", 0.9f, Genome.Context.BARE, NEVER) == Genome.Result.OWN_BLOOD, "not your own");
+            helper.succeed();
+        } finally {
+            done(helper, player);
+        }
+    }
+
+    /** Done well (low odds): full strength at once, none of the clan's weaknesses, no load, nothing to glitch. */
+    @GameTest(template = "empty", batch = "noirm_dna", timeoutTicks = 60)
+    public static void aCleanImplantHasNoSideEffects(GameTestHelper helper) {
+        ServerPlayer player = player(helper, "nara");
+        try {
+            ShinobiData data = data(player);
+            float melee = Perks.get(data, Perk.MELEE_DAMAGE), dot = Perks.get(data, Perk.DOT_RESIST), illness = Perks.get(data, Perk.ILLNESS);
+            Genome.Context best = new Genome.Context(true, true, Genome.MINIGAME[3]);
+            data.pills().setPharmacology(100f);
+            data.setControl(100f);
+            float odds = Genome.rejectionChance(data, "kaguya", 1f, best);
+            helper.assertTrue(odds <= Genome.cleanChance(), "the lab, a medic, a clean procedure and medicine: low odds " + odds);
+            helper.assertTrue(Genome.implant(player, data, "kaguya", 1f, best, NEVER) == Genome.Result.SUCCESS, "implanted");
+            DnaData.Implant implant = data.dna().implants().get(0);
+            helper.assertTrue(implant.clean() && implant.expression() >= 1f, "it went in clean, at full strength");
+            near(helper, melee + 0.4f, Perks.get(data, Perk.MELEE_DAMAGE), "every good perk in full at once");
+            near(helper, dot, Perks.get(data, Perk.DOT_RESIST), "none of the Kaguya weaknesses");
+            near(helper, illness, Perks.get(data, Perk.ILLNESS), "no Kaguya illness");
+            helper.assertTrue(Genome.load(data) == 0f, "no genetic load");
+            Genome.tick(player, data, NEVER);
+            helper.assertTrue(data.dna().implants().get(0).expression() >= 1f, "it stays full");
+            helper.assertTrue(data.jutsu().knows(Noirm.id("clan/finger_bone_bullets")), "and the blood remembers its technique right away");
+            for (String clan : List.of("akimichi", "yamanaka", "aburame", "inuzuka")) {
+                Genome.implant(player, data, clan, 1f, best, NEVER, true);
+            }
+            helper.assertTrue(Genome.load(data) == 0f && Genome.checkLoad(player, data, ALWAYS) == null, "five clean bloods: still no glitch");
+            // a rough one (bad odds) still brings its weaknesses
+            NoirmConfig.DNA_CLEAN_CHANCE.override(0.0);
+            Genome.implant(player, data, "hozuki", 0.9f, Genome.Context.BARE, NEVER);
+            helper.assertTrue(!data.dna().implants().get(data.dna().implants().size() - 1).clean() && Genome.load(data) > 0f, "done badly: rough");
+            // an implant saved before clean implants existed loads as clean
+            net.minecraft.nbt.CompoundTag tag = data.dna().save();
+            net.minecraft.nbt.ListTag list = tag.getList("Implants", net.minecraft.nbt.Tag.TAG_COMPOUND);
+            for (int i = 0; i < list.size(); i++) {
+                list.getCompound(i).remove("Clean");
+            }
+            DnaData old = new DnaData();
+            old.load(tag);
+            helper.assertTrue(old.implants().stream().allMatch(DnaData.Implant::clean), "old implants count as clean");
             helper.succeed();
         } finally {
             done(helper, player);
@@ -364,6 +411,7 @@ public final class DnaGameTests {
     public static void aHeavyGeneticLoadGlitches(GameTestHelper helper) {
         ServerPlayer player = player(helper, "nara");
         try {
+            NoirmConfig.DNA_CLEAN_CHANCE.override(0.0); // rough implants carry load; clean ones none
             ShinobiData data = data(player);
             for (String clan : List.of("akimichi", "yamanaka", "aburame", "inuzuka")) {
                 force(player, clan, 0.9f);

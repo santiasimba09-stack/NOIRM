@@ -169,11 +169,7 @@ public final class ClanCanonEvents {
         float second = t.getOrDefault(Perk.SECOND_SELF, 0f);
         Perk fired = null;
         if (surge > 0f && roll < surge) {
-            // Nature energy floods in on its own: strong, fast and tough, but out of control (the world spins).
-            victim.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, SURGE_TICKS, 1));
-            victim.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, SURGE_TICKS, 0));
-            victim.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, SURGE_TICKS, 0));
-            victim.addEffect(new MobEffectInstance(MobEffects.CONFUSION, SURGE_TICKS, 0));
+            surge(victim);
             message(victim, "message.noirm.clan.nature_surge");
             fired = Perk.NATURE_SURGE;
         } else if (second > 0f && roll < second) {
@@ -198,6 +194,14 @@ public final class ClanCanonEvents {
             }
         }
         return fired;
+    }
+
+    /** Nature energy floods in on its own: strong, fast and tough, but out of control (the world spins). Also a vessel's overflow. */
+    public static void surge(LivingEntity victim) {
+        victim.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, SURGE_TICKS, 1));
+        victim.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, SURGE_TICKS, 0));
+        victim.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, SURGE_TICKS, 0));
+        victim.addEffect(new MobEffectInstance(MobEffects.CONFUSION, SURGE_TICKS, 0));
     }
 
     private static void message(LivingEntity entity, String key) {

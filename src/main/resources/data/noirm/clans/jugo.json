@@ -20,7 +20,8 @@
     "rough_control": 0.3,
     "genjutsu_resist": -0.5,
     "crew_respect": -0.3,
-    "nature_surge": 0.35
+    "nature_surge": 0.35,
+    "nature_absorb": 0.25
   },
   "clan_jutsu": [
     "noirm:clan/sage_frenzy"

@@ -35,7 +35,7 @@ import java.util.Locale;
  * <ul>
  *   <li>{@code /noirm dna} — your foreign blood: implants and expression, load, rejection, the cells</li>
  *   <li>{@code /noirm dna odds} — the odds for the sample or cells in your hand</li>
- *   <li>{@code /noirm dna sample <clan> [purity]}, {@code cells [take]}, {@code implant <clan> [purity]}, {@code takeover <v>},
+ *   <li>{@code /noirm dna sample <clan> [purity]}, {@code cells [take]}, {@code implant <clan> [purity] [clean|rough]}, {@code takeover <v>},
  *       {@code days <n>}, {@code dealer}, {@code clear} — cheats for testing</li>
  * </ul>
  */
@@ -61,10 +61,14 @@ public final class DnaCommand {
                         .then(Commands.literal("take").executes(ctx -> takeCells(ctx.getSource()))))
                 .then(Commands.literal("implant").requires(s -> s.hasPermission(Cmd.CHEATS))
                         .then(Commands.argument("clan", StringArgumentType.word()).suggests(CLANS)
-                                .executes(ctx -> implant(ctx.getSource(), StringArgumentType.getString(ctx, "clan"), 0.9f))
+                                .executes(ctx -> implant(ctx.getSource(), StringArgumentType.getString(ctx, "clan"), 0.9f, null))
                                 .then(Commands.argument("purity", FloatArgumentType.floatArg(0.05f, 1f))
                                         .executes(ctx -> implant(ctx.getSource(), StringArgumentType.getString(ctx, "clan"),
-                                                FloatArgumentType.getFloat(ctx, "purity"))))))
+                                                FloatArgumentType.getFloat(ctx, "purity"), null))
+                                        .then(Commands.literal("clean").executes(ctx -> implant(ctx.getSource(),
+                                                StringArgumentType.getString(ctx, "clan"), FloatArgumentType.getFloat(ctx, "purity"), true)))
+                                        .then(Commands.literal("rough").executes(ctx -> implant(ctx.getSource(),
+                                                StringArgumentType.getString(ctx, "clan"), FloatArgumentType.getFloat(ctx, "purity"), false))))))
                 .then(Commands.literal("takeover").requires(s -> s.hasPermission(Cmd.CHEATS))
                         .then(Commands.argument("value", FloatArgumentType.floatArg(0, 99))
                                 .executes(ctx -> takeover(ctx.getSource(), FloatArgumentType.getFloat(ctx, "value")))))
@@ -94,7 +98,9 @@ public final class DnaCommand {
         }
         for (DnaData.Implant implant : dna.implants()) {
             text.append("\n ").append(Component.translatable("command.noirm.dna.implant", Samples.clanName(implant.clan()),
-                    pct(implant.expression()), pct(implant.purity())).withStyle(ChatFormatting.AQUA));
+                    pct(implant.expression()), pct(implant.purity())).withStyle(ChatFormatting.AQUA))
+                    .append(Component.translatable(implant.clean() ? "command.noirm.dna.clean" : "command.noirm.dna.rough")
+                            .withStyle(implant.clean() ? ChatFormatting.GREEN : ChatFormatting.GOLD));
         }
         if (dna.rejected(now)) {
             text.append("\n ").append(Component.translatable("command.noirm.dna.rejected",
@@ -124,8 +130,9 @@ public final class DnaCommand {
         }
         String clan = Samples.clan(held);
         float purity = Samples.purity(held, player.level().getGameTime());
-        return Cmd.ok(source, "command.noirm.dna.odds", Samples.clanName(clan), pct(Genome.rejectionChance(data, clan, purity, bare)),
+        Cmd.ok(source, "command.noirm.dna.odds", Samples.clanName(clan), pct(Genome.rejectionChance(data, clan, purity, bare)),
                 pct(Genome.rejectionChance(data, clan, purity, lab)), pct(Genome.rejectionChance(data, clan, purity, best)));
+        return Cmd.ok(source, "command.noirm.dna.clean_at", pct(Genome.cleanChance()));
     }
 
     static int sample(CommandSourceStack source, String clan, float purity) throws CommandSyntaxException {
@@ -155,16 +162,16 @@ public final class DnaCommand {
         return outcome == HashiramaCells.Outcome.SURVIVED ? 1 : Cmd.fail(source, "command.noirm.dna.result", outcome.name().toLowerCase(Locale.ROOT));
     }
 
-    static int implant(CommandSourceStack source, String clan, float purity) throws CommandSyntaxException {
+    /** A forced implant: the roll always succeeds; {@code clean} (null: by the odds by hand) picks clean or rough. */
+    static int implant(CommandSourceStack source, String clan, float purity, Boolean clean) throws CommandSyntaxException {
         ServerPlayer player = Cmd.player(source);
         ShinobiData data = Cmd.data(source);
-        // a forced implant: the roll always succeeds
         Genome.Result result = Genome.implant(player, data, clan, purity, Genome.Context.BARE, new net.minecraft.world.level.levelgen.LegacyRandomSource(0) {
             @Override
             public float nextFloat() {
                 return 0.999f;
             }
-        });
+        }, clean);
         return result == Genome.Result.SUCCESS ? 1
                 : Cmd.fail(source, "command.noirm.dna.result", result.name().toLowerCase(Locale.ROOT));
     }
