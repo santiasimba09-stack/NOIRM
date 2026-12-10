@@ -1,0 +1,18 @@
+{
+  "kind": "negative",
+  "weight": 4,
+  "family": "craft",
+  "modifiers": {
+    "pill_toxicity": 0.3,
+    "pill_power": -0.1
+  },
+  "excludes": [
+    "herbalist",
+    "hardened_liver",
+    "pill_prodigy"
+  ],
+  "cure": {
+    "stat": "vitality",
+    "points": 12
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "kind": "mixed",
+  "weight": 5,
+  "family": "social",
+  "modifiers": {
+    "crew_respect": -0.3,
+    "stat_xp": 0.12
+  },
+  "excludes": [
+    "born_leader",
+    "natural_teacher"
+  ]
+}

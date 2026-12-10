@@ -1,0 +1,9 @@
+{
+  "kind": "mixed",
+  "weight": 4,
+  "family": "quirk",
+  "modifiers": {
+    "stamina_regen": 0.15,
+    "perception": -0.08
+  }
+}

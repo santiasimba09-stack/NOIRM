@@ -1,0 +1,9 @@
+{
+  "kind": "mixed",
+  "weight": 5,
+  "family": "spirit",
+  "modifiers": {
+    "xp_willpower": 0.3,
+    "xp_speed": -0.15
+  }
+}

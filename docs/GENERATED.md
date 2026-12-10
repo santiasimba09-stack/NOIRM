@@ -53,6 +53,7 @@ Paths are under `src/main/resources/` unless they start with `docs/`.
 | `textures/gui/ui/` (one atlas per look) | `tools/uigen/gen_ui.py` | Rerun. |
 | `textures/gui/world_table/{desk,map,atlas,light,vignette}.png` (the World Table) | `tools/uigen/gen_world_table.py` | Rerun. |
 | `textures/entity/impact/cracks.png` (ground cracks under heavy hits) | `tools/impactgen/gen_cracks.py` | Rerun. |
+| The 121 wave 3 gifts in `data/noirm/traits/` (every id in the script's table), their `talent.noirm.*` names, the `gift.noirm.family.*` names, and the `family`/`cure` fields of the older 38 | `tools/traitgen/gen_gifts.py` | Edit the table, rerun. |
 | Pill, food, herb, crop, apothecary icons, models, blockstates, pill data and pill lang | `tools/pillgen/gen_pills.py`, `pill_lang.py` | Rerun. |
 | Nature/jutsu scroll and chakra paper icons | `tools/naturegen/gen_items.py` | Rerun. |
 | Bingo book icon | `tools/bingogen/gen_book.py` | Rerun. |

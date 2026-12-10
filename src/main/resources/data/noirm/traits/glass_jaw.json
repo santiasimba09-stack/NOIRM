@@ -4,5 +4,10 @@
   "modifiers": {
     "posture": -20,
     "damage_taken": 0.06
+  },
+  "family": "body",
+  "cure": {
+    "stat": "durability",
+    "points": 12
   }
 }

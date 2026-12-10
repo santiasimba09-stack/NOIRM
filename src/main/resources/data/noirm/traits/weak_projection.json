@@ -1,0 +1,13 @@
+{
+  "kind": "negative",
+  "weight": 4,
+  "family": "chakra",
+  "modifiers": {
+    "jutsu_power": -0.1,
+    "mastery": -0.2
+  },
+  "cure": {
+    "stat": "control",
+    "points": 15
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "kind": "positive",
+  "weight": 6,
+  "family": "craft",
+  "modifiers": {
+    "pharmacology_xp": 0.5,
+    "pill_power": 0.1
+  },
+  "excludes": [
+    "pill_sensitive"
+  ]
+}

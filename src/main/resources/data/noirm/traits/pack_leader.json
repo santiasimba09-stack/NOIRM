@@ -1,0 +1,9 @@
+{
+  "kind": "positive",
+  "weight": 4,
+  "family": "social",
+  "modifiers": {
+    "beast_bond": 0.3,
+    "crew_respect": 0.15
+  }
+}

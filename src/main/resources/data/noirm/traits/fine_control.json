@@ -7,5 +7,6 @@
   },
   "excludes": [
     "shaky_control"
-  ]
+  ],
+  "family": "chakra"
 }

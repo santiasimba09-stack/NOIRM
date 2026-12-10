@@ -1,0 +1,16 @@
+{
+  "kind": "negative",
+  "weight": 4,
+  "family": "spirit",
+  "modifiers": {
+    "water_fear": 1
+  },
+  "excludes": [
+    "water_rod"
+  ],
+  "hideable": false,
+  "cure": {
+    "stat": "willpower",
+    "points": 12
+  }
+}

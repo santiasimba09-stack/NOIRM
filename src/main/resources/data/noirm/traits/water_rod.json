@@ -1,0 +1,16 @@
+{
+  "kind": "mixed",
+  "weight": 3,
+  "family": "chakra",
+  "modifiers": {
+    "rod_water": 1,
+    "nature_xp": 0.1
+  },
+  "excludes": [
+    "fire_rod",
+    "wind_rod",
+    "lightning_rod",
+    "earth_rod",
+    "afraid_of_water"
+  ]
+}

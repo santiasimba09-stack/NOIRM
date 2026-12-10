@@ -1,0 +1,12 @@
+{
+  "kind": "negative",
+  "weight": 4,
+  "family": "spirit",
+  "modifiers": {
+    "damage_taken": 0.06,
+    "pill_toxicity": 0.15
+  },
+  "excludes": [
+    "lucky"
+  ]
+}

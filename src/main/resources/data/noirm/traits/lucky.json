@@ -1,0 +1,14 @@
+{
+  "kind": "positive",
+  "weight": 6,
+  "family": "spirit",
+  "modifiers": {
+    "damage_taken": -0.03,
+    "pill_power": 0.1,
+    "stat_xp": 0.05
+  },
+  "excludes": [
+    "bad_omen",
+    "cursed_luck"
+  ]
+}

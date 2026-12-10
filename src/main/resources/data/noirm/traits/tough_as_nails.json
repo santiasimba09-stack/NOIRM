@@ -8,5 +8,6 @@
   "excludes": [
     "frail_but_precise",
     "sickly"
-  ]
+  ],
+  "family": "body"
 }

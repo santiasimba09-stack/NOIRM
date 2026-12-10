@@ -1,0 +1,16 @@
+{
+  "kind": "negative",
+  "weight": 4,
+  "family": "body",
+  "modifiers": {
+    "start_speed": -2,
+    "xp_speed": -0.25
+  },
+  "excludes": [
+    "born_runner"
+  ],
+  "cure": {
+    "stat": "speed",
+    "points": 10
+  }
+}

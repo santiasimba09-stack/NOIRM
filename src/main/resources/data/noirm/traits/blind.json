@@ -1,0 +1,16 @@
+{
+  "kind": "mixed",
+  "weight": 2,
+  "family": "quirk",
+  "modifiers": {
+    "blind": 1,
+    "sensor": 20,
+    "genjutsu_resist": 0.2,
+    "perception": -0.15
+  },
+  "excludes": [
+    "keen_eyes",
+    "illusion_eye"
+  ],
+  "hideable": false
+}

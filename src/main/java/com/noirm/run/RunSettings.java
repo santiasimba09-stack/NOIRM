@@ -38,7 +38,12 @@ public final class RunSettings {
     public static final float DEFAULT_JINCHURIKI = 0.03f;
     public static final float DEFAULT_QUIRK = 1f / 3f;
     /** The share code's prefix (and format version). */
-    public static final String CODE_PREFIX = "NR1-";
+    public static final String CODE_PREFIX = "NR2-";
+    /** Codes made before gifts and flaws (0.43.0–0.44.0) still read; their gift settings come out as the defaults. */
+    public static final String OLD_CODE_PREFIX = "NR1-";
+    /** Gifts and flaws (wave 3): the base count of born gifts, the most flaws, the share of born gifts hidden. */
+    public static final int DEFAULT_GIFTS = 2, MAX_GIFTS = 5, DEFAULT_FLAWS = 2, MAX_FLAWS = 3;
+    public static final float DEFAULT_HIDDEN = 0.25f;
 
     /** The four kinds of creator rerolls. */
     public enum Part {
@@ -159,6 +164,9 @@ public final class RunSettings {
     private Rule quirk;
     /** A world made before run settings existed (0.43.0). */
     private boolean legacy;
+    private int gifts = DEFAULT_GIFTS;
+    private int flaws = DEFAULT_FLAWS;
+    private float hidden = DEFAULT_HIDDEN;
 
     public RunSettings() {
         RunPreset.CANON_STORY.apply(this);
@@ -191,6 +199,9 @@ public final class RunSettings {
         s.rolls[Part.BIRTH.ordinal()] = 3;
         s.shared = 0;
         s.quirkChance = 0f;
+        s.gifts = DEFAULT_GIFTS;
+        s.flaws = 1; // one flaw at most, and nothing hidden or sleeping: older tests keep their meaning
+        s.hidden = 0f;
         return s;
     }
 
@@ -394,6 +405,43 @@ public final class RunSettings {
         return legacy;
     }
 
+    /** How many gifts a character is born with before the extra chances (1–5). */
+    public int gifts() {
+        return gifts;
+    }
+
+    public void setGifts(int n) {
+        gifts = Math.max(1, Math.min(MAX_GIFTS, n));
+        custom();
+    }
+
+    /** The most flaws (weaknesses) one character can roll (0–3). */
+    public int flaws() {
+        return flaws;
+    }
+
+    public void setFlaws(int n) {
+        flaws = Math.max(0, Math.min(MAX_FLAWS, n));
+        custom();
+    }
+
+    /** The share of born gifts that start hidden (0–1); 0 also turns sleeping gifts off. */
+    public float hidden() {
+        return hidden;
+    }
+
+    public void setHidden(float share) {
+        hidden = Float.isNaN(share) ? 0f : Math.max(0f, Math.min(1f, share));
+        custom();
+    }
+
+    /** Called by {@link RunPreset#apply}: the preset's gift numbers. */
+    void presetGifts(int giftCount, int flawCount, float hiddenShare) {
+        gifts = giftCount;
+        flaws = flawCount;
+        hidden = hiddenShare;
+    }
+
     void setLegacy(boolean legacy) {
         this.legacy = legacy;
     }
@@ -463,6 +511,9 @@ public final class RunSettings {
         tag.putFloat("QuirkChance", quirkChance);
         tag.putString("Quirk", quirk == null ? "" : quirk.key());
         tag.putBoolean("Legacy", legacy);
+        tag.putInt("Gifts", gifts);
+        tag.putInt("Flaws", flaws);
+        tag.putFloat("Hidden", hidden);
         return tag;
     }
 
@@ -504,6 +555,9 @@ public final class RunSettings {
         quirkChance = tag.contains("QuirkChance") ? Math.max(0f, Math.min(1f, tag.getFloat("QuirkChance"))) : DEFAULT_QUIRK;
         quirk = byKey(Rule.class, tag.getString("Quirk"), null);
         legacy = tag.getBoolean("Legacy");
+        gifts = tag.contains("Gifts") ? Math.max(1, Math.min(MAX_GIFTS, tag.getInt("Gifts"))) : DEFAULT_GIFTS;
+        flaws = tag.contains("Flaws") ? Math.max(0, Math.min(MAX_FLAWS, tag.getInt("Flaws"))) : DEFAULT_FLAWS;
+        hidden = tag.contains("Hidden") ? Math.max(0f, Math.min(1f, tag.getFloat("Hidden"))) : DEFAULT_HIDDEN;
     }
 
     /** For packets: everything, compactly. */
@@ -539,9 +593,17 @@ public final class RunSettings {
         buf.writeFloat(quirkChance);
         buf.writeByte(quirk == null ? -1 : quirk.ordinal());
         buf.writeBoolean(legacy);
+        buf.writeByte(gifts);
+        buf.writeByte(flaws);
+        buf.writeFloat(hidden);
     }
 
     public static RunSettings read(FriendlyByteBuf buf) {
+        return read(buf, true);
+    }
+
+    /** {@code withGifts} false: an old ({@value #OLD_CODE_PREFIX}) code without the gift settings. */
+    static RunSettings read(FriendlyByteBuf buf, boolean withGifts) {
         RunSettings s = new RunSettings();
         s.preset = pick(RunPreset.values(), buf.readByte(), RunPreset.CUSTOM);
         s.canon = pick(CanonLevel.values(), buf.readByte(), CanonLevel.MIXED);
@@ -577,6 +639,15 @@ public final class RunSettings {
         int q = buf.readByte();
         s.quirk = q >= 0 && q < Rule.values().length ? Rule.values()[q] : null;
         s.legacy = buf.readBoolean();
+        if (withGifts) {
+            s.gifts = Math.max(1, Math.min(MAX_GIFTS, buf.readByte()));
+            s.flaws = Math.max(0, Math.min(MAX_FLAWS, buf.readByte()));
+            s.hidden = Math.max(0f, Math.min(1f, buf.readFloat()));
+        } else {
+            s.gifts = DEFAULT_GIFTS;
+            s.flaws = DEFAULT_FLAWS;
+            s.hidden = DEFAULT_HIDDEN;
+        }
         return s;
     }
 
@@ -611,11 +682,12 @@ public final class RunSettings {
             return null;
         }
         String c = code.trim();
-        if (!c.startsWith(CODE_PREFIX)) {
+        boolean old = c.startsWith(OLD_CODE_PREFIX);
+        if (!c.startsWith(CODE_PREFIX) && !old) {
             return null;
         }
         try {
-            byte[] packed = Base64.getUrlDecoder().decode(c.substring(CODE_PREFIX.length()));
+            byte[] packed = Base64.getUrlDecoder().decode(c.substring(CODE_PREFIX.length())); // both prefixes are 4 long
             Inflater inflater = new Inflater(true);
             inflater.setInput(packed);
             ByteArrayOutputStream out = new ByteArrayOutputStream();
@@ -630,7 +702,7 @@ public final class RunSettings {
             }
             inflater.end();
             FriendlyByteBuf buf = new FriendlyByteBuf(Unpooled.wrappedBuffer(out.toByteArray()));
-            RunSettings s = read(buf);
+            RunSettings s = read(buf, !old);
             s.legacy = false;
             String seed = buf.readableBytes() > 0 ? buf.readUtf(64) : "";
             return new Decoded(s, seed);

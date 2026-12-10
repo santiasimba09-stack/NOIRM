@@ -1,0 +1,12 @@
+{
+  "kind": "positive",
+  "weight": 6,
+  "family": "chakra",
+  "modifiers": {
+    "jutsu_cost": -0.08,
+    "chakra_regen": 0.08
+  },
+  "excludes": [
+    "leaky_seals"
+  ]
+}

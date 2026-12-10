@@ -4,5 +4,6 @@
   "modifiers": {
     "genjutsu_power": 0.3,
     "xp_willpower": 0.15
-  }
+  },
+  "family": "mind"
 }

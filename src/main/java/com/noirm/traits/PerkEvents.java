@@ -76,7 +76,7 @@ public final class PerkEvents {
     /** A brand-new character without the creator (gamerule off): roll talents now. */
     public static void rollFresh(Player player, ShinobiData data) {
         Map<String, Float> bias = clanOf(player, data).map(Clan::talentBias).orElse(Map.of());
-        List<String> rolled = Talents.roll(player.getRandom(), bias);
+        List<String> rolled = Talents.rollBorn(player.getRandom(), bias);
         data.talents().set(rolled);
         addStartStats(data, Map.of(), rolled);
         data.talents().setVersion(TalentData.CURRENT);
@@ -104,14 +104,14 @@ public final class PerkEvents {
             }
         }
         if (data.talents().talents().isEmpty()) {
-            data.talents().set(Talents.roll(player.getRandom(), clan == null ? Map.of() : clan.talentBias()));
+            data.talents().set(Talents.rollBorn(player.getRandom(), clan == null ? Map.of() : clan.talentBias()));
         }
         addStartStats(data, data.identity().perks(), data.talents().talents());
         data.talents().setVersion(TalentData.CURRENT);
         data.markDirty();
         data.markPowersDirty();
         player.sendSystemMessage(Component.translatable("message.noirm.talents.migrated").withStyle(ChatFormatting.GOLD));
-        player.sendSystemMessage(Component.translatable("message.noirm.talents.yours", Perks.talentNames(data.talents().talents())));
+        player.sendSystemMessage(Component.translatable("message.noirm.talents.yours", Perks.talentNames(data.talents())));
         player.sendSystemMessage(Component.translatable("message.noirm.clan.perks_hint").withStyle(ChatFormatting.GRAY));
         return true;
     }

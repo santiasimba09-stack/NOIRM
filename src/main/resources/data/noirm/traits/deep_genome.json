@@ -3,5 +3,6 @@
   "weight": 3,
   "modifiers": {
     "gene_load": 1.5
-  }
+  },
+  "family": "body"
 }

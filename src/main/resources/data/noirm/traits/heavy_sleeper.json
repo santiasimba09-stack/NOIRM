@@ -1,0 +1,9 @@
+{
+  "kind": "mixed",
+  "weight": 5,
+  "family": "body",
+  "modifiers": {
+    "health_regen": 0.06,
+    "perception": -0.08
+  }
+}

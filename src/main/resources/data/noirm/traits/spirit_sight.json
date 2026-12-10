@@ -1,0 +1,9 @@
+{
+  "kind": "positive",
+  "weight": 4,
+  "family": "spirit",
+  "modifiers": {
+    "sensor": 10,
+    "genjutsu_resist": 0.15
+  }
+}

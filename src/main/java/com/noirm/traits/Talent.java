@@ -18,8 +18,65 @@ import java.util.Map;
  * @param modifiers {@link Perk} key → amount
  * @param excludes  talents (or packages) that can't come with this one
  * @param talentBias packages only: talent id → × likelier for the clan's members
+ * @param family    the gift's family (docs/WAVE_UNIQUE_RUNS.md, wave 3: Gifts and flaws)
+ * @param hideable  whether a born gift may start hidden (obvious ones like Blind never do)
+ * @param cure      a flaw training can wear away, or {@link Cure#NONE}
  */
-public record Talent(Kind kind, int weight, Map<String, Float> modifiers, List<String> excludes, Map<String, Float> talentBias) {
+public record Talent(Kind kind, int weight, Map<String, Float> modifiers, List<String> excludes, Map<String, Float> talentBias,
+                     Family family, boolean hideable, Cure cure) {
+
+    public Talent(Kind kind, int weight, Map<String, Float> modifiers, List<String> excludes, Map<String, Float> talentBias) {
+        this(kind, weight, modifiers, excludes, talentBias, Family.QUIRK, true, Cure.NONE);
+    }
+
+    /** The seven families of gifts and flaws. */
+    public enum Family implements StringRepresentable {
+        BODY, CHAKRA, MIND, SPIRIT, SOCIAL, CRAFT, QUIRK;
+
+        public static final Codec<Family> CODEC = StringRepresentable.fromEnum(Family::values);
+
+        @Override
+        public String getSerializedName() {
+            return name().toLowerCase(java.util.Locale.ROOT);
+        }
+
+        public String translationKey() {
+            return "gift.noirm.family." + getSerializedName();
+        }
+
+        /** The family's ink on screens. */
+        public int color() {
+            return switch (this) {
+                case BODY -> 0xE08A5A;
+                case CHAKRA -> 0x6AB8FF;
+                case MIND -> 0xB08AE0;
+                case SPIRIT -> 0xF0D070;
+                case SOCIAL -> 0x7FD38A;
+                case CRAFT -> 0xC8A878;
+                case QUIRK -> 0xE070B0;
+            };
+        }
+    }
+
+    /**
+     * How a flaw is worn away by effort: {@code points} stat points gained in {@code stat} ("any" for every stat).
+     * {@link #NONE} (0 points) can't be cured by training (the mindscape's fear trial still can).
+     */
+    public record Cure(String stat, int points) {
+        public static final Cure NONE = new Cure("", 0);
+        public static final Codec<Cure> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Codec.STRING.optionalFieldOf("stat", "any").forGetter(Cure::stat),
+                Codec.intRange(0, 500).optionalFieldOf("points", 0).forGetter(Cure::points)
+        ).apply(i, Cure::new));
+
+        public boolean curable() {
+            return points > 0;
+        }
+
+        public boolean counts(String gained) {
+            return curable() && ("any".equals(stat) || stat.equals(gained));
+        }
+    }
 
     public enum Kind implements StringRepresentable {
         POSITIVE, MIXED, NEGATIVE;
@@ -46,7 +103,10 @@ public record Talent(Kind kind, int weight, Map<String, Float> modifiers, List<S
             Codec.intRange(0, 1000).optionalFieldOf("weight", 10).forGetter(Talent::weight),
             Codec.unboundedMap(Codec.STRING, Codec.FLOAT).optionalFieldOf("modifiers", Map.of()).forGetter(Talent::modifiers),
             Codec.STRING.listOf().optionalFieldOf("excludes", List.of()).forGetter(Talent::excludes),
-            Codec.unboundedMap(Codec.STRING, Codec.FLOAT).optionalFieldOf("talent_bias", Map.of()).forGetter(Talent::talentBias)
+            Codec.unboundedMap(Codec.STRING, Codec.FLOAT).optionalFieldOf("talent_bias", Map.of()).forGetter(Talent::talentBias),
+            Family.CODEC.optionalFieldOf("family", Family.QUIRK).forGetter(Talent::family),
+            Codec.BOOL.optionalFieldOf("hideable", true).forGetter(Talent::hideable),
+            Cure.CODEC.optionalFieldOf("cure", Cure.NONE).forGetter(Talent::cure)
     ).apply(i, Talent::new));
 
     public static String translationKey(String id) {

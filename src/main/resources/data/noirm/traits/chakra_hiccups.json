@@ -1,0 +1,12 @@
+{
+  "kind": "negative",
+  "weight": 4,
+  "family": "quirk",
+  "modifiers": {
+    "jutsu_cost": 0.06
+  },
+  "cure": {
+    "stat": "control",
+    "points": 8
+  }
+}

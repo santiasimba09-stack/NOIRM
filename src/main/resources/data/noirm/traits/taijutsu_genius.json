@@ -4,5 +4,6 @@
   "modifiers": {
     "xp_taijutsu": 0.6,
     "melee_damage": 0.1
-  }
+  },
+  "family": "body"
 }

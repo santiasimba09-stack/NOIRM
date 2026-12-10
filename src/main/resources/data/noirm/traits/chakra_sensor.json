@@ -4,5 +4,6 @@
   "modifiers": {
     "sensor": 28,
     "perception": 0.05
-  }
+  },
+  "family": "chakra"
 }

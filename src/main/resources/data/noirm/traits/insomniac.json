@@ -1,0 +1,12 @@
+{
+  "kind": "mixed",
+  "weight": 5,
+  "family": "quirk",
+  "modifiers": {
+    "perception": 0.1,
+    "health_regen": -0.03
+  },
+  "excludes": [
+    "heavy_sleeper"
+  ]
+}

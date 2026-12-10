@@ -4,5 +4,6 @@
   "modifiers": {
     "melee_damage": 0.15,
     "xp_speed": -0.2
-  }
+  },
+  "family": "body"
 }

@@ -317,7 +317,7 @@ public final class Sharingan {
     }
 
     /** Within ~40° of where the watcher is looking, in sight. */
-    static boolean isWatching(Player watcher, LivingEntity caster) {
+    public static boolean isWatching(Player watcher, LivingEntity caster) {
         Vec3 to = caster.getEyePosition().subtract(watcher.getEyePosition()).normalize();
         double dot = watcher.getViewVector(1f).dot(to);
         return dot >= Math.cos(Math.toRadians(40)) && watcher.hasLineOfSight(caster);

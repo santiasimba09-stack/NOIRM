@@ -1,0 +1,12 @@
+{
+  "kind": "positive",
+  "weight": 7,
+  "family": "body",
+  "modifiers": {
+    "max_stamina": 20,
+    "stamina_regen": 0.15
+  },
+  "excludes": [
+    "weak_lungs"
+  ]
+}

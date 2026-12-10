@@ -1,0 +1,8 @@
+{
+  "kind": "positive",
+  "weight": 6,
+  "family": "quirk",
+  "modifiers": {
+    "stamina_regen": 0.25
+  }
+}

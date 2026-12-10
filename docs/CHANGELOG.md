@@ -2,6 +2,37 @@
 
 Newest first. One entry per working session or PR.
 
+## 2026-12-10 — Unique runs wave 3 "Gifts and flaws" (= v0.45.0) (branch `claude/project-thread-88nn9f`; protocol 57)
+
+The owner's answers on trait_pool, rule_traits and bad_rolls. Brief and as-built notes:
+[`WAVE_UNIQUE_RUNS.md`](WAVE_UNIQUE_RUNS.md) (wave 3); the system: [`TRAITS.md`](TRAITS.md).
+
+- **158 gifts and flaws** (121 new from `tools/traitgen/gen_gifts.py`, with English and Spanish names) in seven
+  **families**: Body, Chakra, Mind, Spirit, Social, Craft, Quirk; 77 gifts, 51 mixed (a gift with a cost), 30 flaws.
+  The wave 1 Sealless gift is no longer rolled (the owner said no; its file stays for old saves).
+- **The run decides**: base gifts at birth (2), the most flaws (2; was 1), the share hidden (25 %), on the World
+  Table's Gifts odds page and `/noirm run gifts|flaws|hidden`. Presets set their own (Chaos 3/3/40 %, Hard life
+  2/2/35 %, Legend run 3/1/20 %). Share codes are now `NR2-` (old `NR1-` codes still load). Clans bias gifts harder
+  (bias^1.5).
+- **Hidden gifts**: a born gift may be hidden. It works from day one; the creator, the run card, `/noirm me` and the
+  scan show "??? (Body)". It shows itself on its own day (3–40 days lived), in a crisis (under a quarter of your
+  health, half the time) or under the potential scan.
+- **Late bloomers**: some characters (and every weak start) are born with a sleeping gift that does nothing until it
+  wakes 14–35 days in, with a title, a chime and its starting stats.
+- **Starts**: strong starts (a start score of 3+) add **envy** to the hunters' heat; weak starts (0 or less) get the
+  **"prove them wrong" dream** the first time they sleep (or by day 2), which foretells the sleeping gift.
+- **Cures**: 24 flaws wear away with training (Bad Knees with speed, Glass Bones with durability, Fragile Mind with
+  willpower…); the mindscape's fear trial still lifts one too.
+- **Rule gifts** (`gifts/GiftRules`): the **five rods** (a third of that nature's hits are caught and thrown back at
+  the caster; the rest land ×1.3), **Beast Tongue** (sneak-use an animal: what it says, how it feels, the nearest
+  danger and where), **Chakra Leak** (fast regen, loud to sensors and beasts), **Night-born / Sun-born** (+15 % damage
+  and chakra regen in their half of the day, −10 % in the other), **Photographic Memory** (the third watch of an
+  ordinary jutsu teaches it), **Blind** (eye genjutsu and Tsukuyomi can't catch you; you sense chakra), **Afraid of
+  Water**, **Can't Swim** (you sink and lose air twice as fast), **Hemophobia** (a heavy blow may freeze you).
+- **NPCs** roll from the same pool; `/noirm gift inspect` shows the gifts of the ninja you look at.
+- **Commands:** `/noirm gift` (list, info, families, start, inspect; cheats: give known/hidden/sleeping, take, reveal,
+  wake, days, dream, cure, try rod|beast|time|memory|blind|water|blood). 19 new game tests (`GiftGameTests`).
+
 ## 2026-12-10 — Unique runs wave 2 "Hits that land" (= v0.44.0) (branch `claude/project-thread-88nn9f`; protocol 56)
 
 The owner's "build this as one of the first, this looks SICK" idea (impact feel) plus power moments. Brief and as-built

@@ -1,0 +1,12 @@
+{
+  "kind": "positive",
+  "weight": 6,
+  "family": "spirit",
+  "modifiers": {
+    "posture": 15,
+    "resolve": 0.2
+  },
+  "excludes": [
+    "faint_heart"
+  ]
+}

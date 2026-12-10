@@ -1,0 +1,9 @@
+{
+  "kind": "positive",
+  "weight": 6,
+  "family": "social",
+  "modifiers": {
+    "food_power": 0.15,
+    "perception": 0.05
+  }
+}

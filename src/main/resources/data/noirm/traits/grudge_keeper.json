@@ -1,0 +1,9 @@
+{
+  "kind": "mixed",
+  "weight": 5,
+  "family": "spirit",
+  "modifiers": {
+    "melee_damage": 0.1,
+    "crew_respect": -0.15
+  }
+}

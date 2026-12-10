@@ -1,0 +1,13 @@
+{
+  "kind": "negative",
+  "weight": 4,
+  "family": "body",
+  "modifiers": {
+    "start_taijutsu": -2,
+    "posture": -15
+  },
+  "cure": {
+    "stat": "vitality",
+    "points": 12
+  }
+}

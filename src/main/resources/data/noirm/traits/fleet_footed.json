@@ -4,5 +4,6 @@
   "modifiers": {
     "start_speed": 3,
     "xp_speed": 0.3
-  }
+  },
+  "family": "body"
 }

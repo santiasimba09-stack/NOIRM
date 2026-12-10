@@ -171,9 +171,9 @@ public final class TraitCommand {
     static int reroll(CommandSourceStack source) throws CommandSyntaxException {
         ShinobiData data = Cmd.data(source);
         Map<String, Float> bias = WorldClans.get(source.getServer()).find(data.identity().clanId()).map(Clan::talentBias).orElse(Map.of());
-        data.talents().set(Talents.roll(Cmd.player(source).getRandom(), bias));
+        data.talents().set(Talents.rollBorn(Cmd.player(source).getRandom(), bias));
         data.markDirty();
         data.markPowersDirty();
-        return Cmd.ok(source, "message.noirm.talents.yours", Perks.talentNames(data.talents().talents()));
+        return Cmd.ok(source, "message.noirm.talents.yours", Perks.talentNames(data.talents()));
     }
 }

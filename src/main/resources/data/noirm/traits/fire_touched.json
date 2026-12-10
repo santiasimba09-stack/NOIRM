@@ -1,0 +1,9 @@
+{
+  "kind": "mixed",
+  "weight": 3,
+  "family": "quirk",
+  "modifiers": {
+    "fire_weakness": -0.4,
+    "wind_weakness": 0.2
+  }
+}

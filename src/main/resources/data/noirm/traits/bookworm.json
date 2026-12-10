@@ -1,0 +1,9 @@
+{
+  "kind": "mixed",
+  "weight": 5,
+  "family": "mind",
+  "modifiers": {
+    "xp_control": 0.3,
+    "xp_taijutsu": -0.2
+  }
+}

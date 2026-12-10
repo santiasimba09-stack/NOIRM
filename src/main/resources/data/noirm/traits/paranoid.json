@@ -1,0 +1,9 @@
+{
+  "kind": "mixed",
+  "weight": 5,
+  "family": "mind",
+  "modifiers": {
+    "perception": 0.15,
+    "resolve": -0.1
+  }
+}

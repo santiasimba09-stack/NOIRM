@@ -1,0 +1,11 @@
+{
+  "kind": "mixed",
+  "weight": 6,
+  "family": "body",
+  "modifiers": {
+    "parry_window": 0.15,
+    "melee_damage": 0.05,
+    "xp_speed": -0.1
+  },
+  "hideable": false
+}

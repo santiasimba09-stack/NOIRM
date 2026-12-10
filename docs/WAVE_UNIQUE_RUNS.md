@@ -177,3 +177,81 @@ form off shows exhaustion (steam, a kneel, heavy breath).
   lines). `/noirm feel clash` bursts a fire and a water palette 4 blocks ahead (no projectiles).
 - Speed lines start at 0.5 blocks/tick (a sprint is ~0.28), full at 1.3; teleports (8+ blocks in a tick) don't count.
   White lines with a few dark ones so they read on bright skies.
+
+## Wave 3: gifts and flaws (0.45.0, protocol 57)
+
+**Owner's words** (trait_pool, rule_traits, bad_rolls): ~150 born talents ("150 should do the trick"), renamed
+**Gifts and flaws**; families Body, Chakra, Mind, Spirit, Social, Craft, Quirk; quirk talents; about a third mixed (a
+gift with a cost); up to 2 weaknesses; 1 in 4 born talents hidden until revealed; clans bias talents more strongly;
+how many each character rolls is a run setting; NPCs roll from the same pool and show their talents on inspect.
+Rule-changers: Lightning Rod and friends (one per nature: catch that nature's jutsu and throw it back, take more from
+it); Beast Tongue (talk to animals); Chakra Leak (fast regen, but sensors find you far away); Night-born and Sun-born;
+Photographic Memory (learn by watching 3 times, slower than eyes); Blind (immune to eye genjutsu); rule weaknesses
+(Afraid of Water, Can't Swim, Hemophobia); NO Heavy Bones, NO Seal-less; each rule-changer gets a game test and a
+command. Bad rolls: pure luck (no fate points, no earned rerolls, no underdog training); late bloomers (a hidden gift
+wakes after weeks); strong starts draw more enemies (hunters, envy); weak starts get a "prove them wrong" dream; some
+weaknesses curable by effort (long training, the mindscape).
+
+**Plan:**
+- **Data:** the talent JSON gains `family` (body, chakra, mind, spirit, social, craft, quirk), `hideable` (default
+  true; obvious flaws like Blind are never hidden) and `cure` (`{"stat": "<stat>|any", "points": N}`: stat points
+  gained by training wear the flaw away). The existing 38 get a family; ~112 new ones come from
+  `tools/traitgen/gen_gifts.py` (JSON + English and Spanish names). About a third mixed. The wave 1 `sealless` gift
+  gets weight 0 (the file stays for old saves).
+- **Rolling** (`Talents.rollBorn`, players only; NPCs keep `roll`): the run settings gain **gifts** (the base count,
+  default 2; extras still come by chance, +1 at 50 %, +1 more at 25 %), **flaws** (the most weaknesses, default 2;
+  the classic test numbers keep 1) and **hidden** (the share of born gifts hidden, default 25 %; 0 on the test
+  server). Clan bias counts more (raised to the power 1.5). A roll marks hidden gifts `?id` and a sleeping one `~id`
+  so the creator and the run card can show "???" before the character exists.
+- **Hidden and sleeping:** hidden gifts work from day one, you just don't know them. They show themselves on a rolled
+  day (3–40 days lived), in a crisis (under 25 % health, 1 in 2), under the potential scan, or by command. A late
+  bloomer's gift sleeps (no effect) and wakes after 14–35 days with a title, a sound and its starting stats. 15 % of
+  characters get one; every weak start gets one.
+- **Starts:** a start score (gifts +1, mixed +0.5, flaws −1). Strong (3+) adds **envy** to the hunters' heat. Weak
+  (0 or less) gets the **"prove them wrong" dream** the first time they sleep (or after two days), which foretells
+  the sleeping gift.
+- **Cures:** curable flaws wear away with training (stat points gained), on top of the mindscape's fear trial.
+- **Rule gifts** (new perk keys, each with a test): five **rods** (fire, wind, lightning, earth, water: a hit of that
+  nature has a 35 % chance to be caught and thrown back at the caster for the same damage, otherwise it lands ×1.3);
+  **beast tongue** (sneak-use an animal: what it says, its health and the nearest danger); **chakra leak** (data only:
+  chakra regen + chakra beacon); **night-born / sun-born** (+15 % damage and chakra regen in their time, −10 % in the
+  other); **photographic memory** (watching the same ordinary jutsu cast 3 times teaches it; no clan secrets, eye
+  techniques or creations); **blind** (immune to eye genjutsu, better sensing, weaker thrown weapons); **afraid of
+  water** (weak and slow while in water); **can't swim** (sinks and runs out of air twice as fast underwater);
+  **hemophobia** (a heavy physical hit may freeze you for 2 s).
+- **UI:** the creator and the run card show hidden gifts as "??? (family)"; `/noirm me` and the scan too; NPC gifts
+  show with `/noirm gift inspect` (the ninja you look at).
+- **Commands:** `/noirm gift` (list with states), `give/take <id> [hidden|sleeping]`, `reveal [id|all]`, `wake`,
+  `days <n>` (time passes for wake and reveal days), `start` (score, envy, dream), `dream`, `cure <id> <points>`,
+  `inspect`, `families`, `count`, plus the run settings `/noirm run gifts|flaws|hidden <n>`.
+- **Tests:** one per rule gift, hidden/sleeping parsing, rolling counts and flaws, reveal by day and scan, waking,
+  envy heat, the dream, cures, the old-save path, the share code (old `NR1-` codes still read).
+
+**As built (0.45.0):**
+- 159 gift files, 158 rolled (Sealless weight 0): 121 new from `tools/traitgen/gen_gifts.py` (which also adds the
+  older 38's `family` and three cures, and every name in English and Spanish). 77 gifts, 51 mixed (32 %), 30 flaws;
+  Body 42, Chakra 28, Mind 22, Spirit 22, Social 16, Craft 15, Quirk 14. 24 flaws have a training cure.
+- Rolled ids carry marks only between the roll and the character: `TalentData.set` stores bare ids plus `hidden` and
+  `sleeping` sets (NBT `Hidden`, `Sleeping`), so every older reader of `talents()` keeps working; `Talents.get` and
+  `Perks.resolve` read marked ids too (a `~id` gives nothing). NPCs roll with `Talents.roll` (no marks).
+- The run's hidden setting at 0 turns sleeping gifts off as well (the classic test numbers are 2 gifts, 1 flaw, 0 %).
+  Presets: Canon 2/2/25 %, Chaos 3/3/40 %, Hard life 2/2/35 %, Legend run 3/1/20 %. The World Table's Odds page shows
+  three tokens for them on the Gifts tab. Share codes became `NR2-`; `NR1-` codes still load with the defaults.
+- Days lived count from the world day of the character's first tick after the creator (`TalentData.bornDay`);
+  `/noirm gift days <n>` moves that day back. A crisis can reveal once a minute at most.
+- Envy: 6 heat at a score of 3, +3 per point above, at most 15 (`hunt.noirm.heat.envy`).
+- The dream comes on waking from a bed or by day 2, once; old characters with a weak start get it too (without the
+  foretelling line unless they sleep on a gift).
+- Rods react to `HitNature` (projectiles of the nature, a jutsu being cast, a vanilla lightning bolt, a blow from
+  someone in a mode of that nature); fusions count for each part (Storm answers the Water and the Lightning Rod). A
+  caught hit is cancelled and the same damage goes back to the attacker as magic; two rods never bounce it twice.
+- Blind's cost is −15 % perception (it reads moves late) instead of weaker thrown weapons (there's no thrown-weapon
+  perk); it blocks the Sharingan's genjutsu (any genjutsu jutsu that `requires` an eye) and Tsukuyomi.
+- Beast Tongue speaks for cows, mooshrooms, pigs, sheep, chickens, wolves, cats, horses, foxes, rabbits, goats, bees
+  (and a general voice), with the animal's health and the nearest monster or ninja hunting you within 32 blocks.
+- Photographic Memory counts one watch per 3 s, of jutsu without a clan secret (`hiden`), an eye (`requires`), a
+  Mangekyō, a creation or a mode.
+- Can't Swim: under water, 20 more air lost each second, Slowness II, a push down. Afraid of Water: Weakness I and
+  Slowness I while in water. Hemophobia: a physical blow of 3+ freezes 35 % of the time for 2 s (Slowness IV,
+  Weakness II, a 1 s stun), then not for 10 s.
+- NPC gifts show through `/noirm gift inspect` (the ninja you look at); there is no in-world inspect screen yet.

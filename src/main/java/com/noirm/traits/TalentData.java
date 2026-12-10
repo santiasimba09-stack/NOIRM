@@ -8,7 +8,11 @@ import net.minecraft.nbt.Tag;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.EnumMap;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.TreeMap;
 
 /**
  * A player's personal talents (part of {@code ShinobiData}, saved as "Talents") and the
@@ -16,12 +20,31 @@ import java.util.List;
  *
  * <p>{@link #version}: 0 = a character made before talents existed. On their next login they roll
  * talents once and get their clan's perks ({@code PerkEvents.migrate}).
+ *
+ * <p>Gifts and flaws (docs/WAVE_UNIQUE_RUNS.md, wave 3): some gifts are <b>hidden</b> (they work; the player doesn't
+ * know them yet) and a late bloomer's gift <b>sleeps</b> (no effect until it wakes). {@link #set} reads the marks a
+ * born roll puts on ids ({@code ?id}, {@code ~id}). Days are counted from {@link #bornDay}, the world day the
+ * character first lived; cure progress and Photographic Memory's watch counts are kept here too.
  */
 public final class TalentData {
     /** The current version of talents and clan perks. */
     public static final int CURRENT = 1;
 
     private final List<String> talents = new ArrayList<>();
+    private final Set<String> hidden = new LinkedHashSet<>();
+    private final Set<String> sleeping = new LinkedHashSet<>();
+    /** {@link #bornDay} before the character's first day (a born day may be below 0 once days have been passed by command). */
+    public static final long UNBORN = Long.MIN_VALUE;
+    /** The world day this character first lived ({@link #UNBORN}: not yet). */
+    private long bornDay = UNBORN;
+    /** Training points gained against each curable flaw. */
+    private final Map<String, Integer> cure = new TreeMap<>();
+    /** Photographic Memory: jutsu id → times watched. */
+    private final Map<String, Integer> watched = new TreeMap<>();
+    /** Whether the weak start's dream came. */
+    private boolean dreamt;
+    /** Night-born and Sun-born: the regen factor right now (not saved; set every second by {@code Gifts}). */
+    private float timeFactor = 1f;
     private int version;
     /** Max stamina currently added by perks (so a change replaces it, never stacks). */
     private float appliedStamina;
@@ -42,10 +65,54 @@ public final class TalentData {
         return talents.contains(id);
     }
 
+    /** The talents that work right now (sleeping ones don't). */
+    public List<String> active() {
+        if (sleeping.isEmpty()) {
+            return talents();
+        }
+        return talents.stream().filter(t -> !sleeping.contains(t)).toList();
+    }
+
+    public boolean isHidden(String id) {
+        return hidden.contains(id) || sleeping.contains(id);
+    }
+
+    public boolean isSleeping(String id) {
+        return sleeping.contains(id);
+    }
+
+    public Set<String> hidden() {
+        return Collections.unmodifiableSet(hidden);
+    }
+
+    public Set<String> sleeping() {
+        return Collections.unmodifiableSet(sleeping);
+    }
+
+    /** Sets the talents; ids may carry a born roll's marks ({@code ?id} hidden, {@code ~id} sleeping). */
     public void set(List<String> ids) {
         talents.clear();
-        ids.stream().distinct().forEach(talents::add);
+        hidden.clear();
+        sleeping.clear();
+        cure.clear();
+        for (String raw : ids) {
+            String id = Talents.bare(raw);
+            if (talents.contains(id)) {
+                continue;
+            }
+            talents.add(id);
+            if (Talents.isSleeping(raw)) {
+                sleeping.add(id);
+            } else if (Talents.isHidden(raw)) {
+                hidden.add(id);
+            }
+        }
         changes++;
+    }
+
+    /** The talents with their marks, as a born roll writes them. */
+    public List<String> marked() {
+        return talents.stream().map(t -> sleeping.contains(t) ? Talents.SLEEPING + t : hidden.contains(t) ? Talents.HIDDEN + t : t).toList();
     }
 
     public boolean add(String id) {
@@ -57,12 +124,96 @@ public final class TalentData {
         return true;
     }
 
+    /** Adds a gift that starts hidden or sleeping. */
+    public boolean add(String id, boolean hide, boolean sleep) {
+        if (!add(id)) {
+            return false;
+        }
+        if (sleep) {
+            sleeping.add(id);
+        } else if (hide) {
+            hidden.add(id);
+        }
+        return true;
+    }
+
     public boolean remove(String id) {
         boolean removed = talents.remove(id);
         if (removed) {
+            hidden.remove(id);
+            sleeping.remove(id);
+            cure.remove(id);
             changes++;
         }
         return removed;
+    }
+
+    /** The player learns a hidden gift (a sleeping one stays asleep). Returns whether it was hidden. */
+    public boolean reveal(String id) {
+        boolean was = hidden.remove(id);
+        if (was) {
+            changes++;
+        }
+        return was;
+    }
+
+    /** A sleeping gift wakes (and is known). Returns whether it slept. */
+    public boolean wake(String id) {
+        boolean was = sleeping.remove(id);
+        hidden.remove(id);
+        if (was) {
+            changes++;
+        }
+        return was;
+    }
+
+    public long bornDay() {
+        return bornDay;
+    }
+
+    public void setBornDay(long day) {
+        bornDay = day;
+    }
+
+    public int cureProgress(String id) {
+        return cure.getOrDefault(id, 0);
+    }
+
+    public void setCureProgress(String id, int points) {
+        if (points <= 0) {
+            cure.remove(id);
+        } else {
+            cure.put(id, points);
+        }
+    }
+
+    /** Photographic Memory: one more watch of {@code jutsu}; returns the count now. */
+    public int watch(String jutsu) {
+        return watched.merge(jutsu, 1, Integer::sum);
+    }
+
+    public int watched(String jutsu) {
+        return watched.getOrDefault(jutsu, 0);
+    }
+
+    public void forgetWatched(String jutsu) {
+        watched.remove(jutsu);
+    }
+
+    public boolean dreamt() {
+        return dreamt;
+    }
+
+    public void setDreamt(boolean dreamt) {
+        this.dreamt = dreamt;
+    }
+
+    public float timeFactor() {
+        return timeFactor;
+    }
+
+    public void setTimeFactor(float factor) {
+        timeFactor = factor;
     }
 
     public int version() {
@@ -110,6 +261,16 @@ public final class TalentData {
         tag.putInt("Version", version);
         tag.putFloat("AppliedStamina", appliedStamina);
         tag.putBoolean("Hound", houndGiven);
+        tag.put("Hidden", strings(hidden));
+        tag.put("Sleeping", strings(sleeping));
+        tag.putLong("BornDay", bornDay);
+        CompoundTag c = new CompoundTag();
+        cure.forEach(c::putInt);
+        tag.put("Cure", c);
+        CompoundTag w = new CompoundTag();
+        watched.forEach(w::putInt);
+        tag.put("Watched", w);
+        tag.putBoolean("Dreamt", dreamt);
         return tag;
     }
 
@@ -121,6 +282,32 @@ public final class TalentData {
         version = tag.getInt("Version");
         appliedStamina = tag.getFloat("AppliedStamina");
         houndGiven = tag.getBoolean("Hound");
+        hidden.clear();
+        sleeping.clear();
+        for (Tag t : tag.getList("Hidden", Tag.TAG_STRING)) {
+            if (talents.contains(t.getAsString())) {
+                hidden.add(t.getAsString());
+            }
+        }
+        for (Tag t : tag.getList("Sleeping", Tag.TAG_STRING)) {
+            if (talents.contains(t.getAsString())) {
+                sleeping.add(t.getAsString());
+            }
+        }
+        bornDay = tag.contains("BornDay") ? tag.getLong("BornDay") : UNBORN;
+        cure.clear();
+        CompoundTag c = tag.getCompound("Cure");
+        c.getAllKeys().forEach(k -> cure.put(k, c.getInt(k)));
+        watched.clear();
+        CompoundTag w = tag.getCompound("Watched");
+        w.getAllKeys().forEach(k -> watched.put(k, w.getInt(k)));
+        dreamt = tag.getBoolean("Dreamt");
         changes++;
+    }
+
+    private static ListTag strings(Set<String> set) {
+        ListTag list = new ListTag();
+        set.forEach(s -> list.add(StringTag.valueOf(s)));
+        return list;
     }
 }

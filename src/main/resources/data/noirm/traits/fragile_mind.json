@@ -1,0 +1,16 @@
+{
+  "kind": "negative",
+  "weight": 4,
+  "family": "mind",
+  "modifiers": {
+    "genjutsu_resist": -0.3
+  },
+  "excludes": [
+    "iron_will",
+    "calm_mind"
+  ],
+  "cure": {
+    "stat": "willpower",
+    "points": 12
+  }
+}

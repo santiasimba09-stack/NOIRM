@@ -1,0 +1,9 @@
+{
+  "kind": "positive",
+  "weight": 6,
+  "family": "body",
+  "modifiers": {
+    "posture": 25,
+    "start_durability": 2
+  }
+}

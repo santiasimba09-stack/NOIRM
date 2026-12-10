@@ -4,5 +4,6 @@
   "modifiers": {
     "food_power": 0.4,
     "max_stamina": 10
-  }
+  },
+  "family": "body"
 }

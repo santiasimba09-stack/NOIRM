@@ -1,0 +1,9 @@
+{
+  "kind": "positive",
+  "weight": 6,
+  "family": "craft",
+  "modifiers": {
+    "melee_damage": 0.08,
+    "parry_window": 0.08
+  }
+}

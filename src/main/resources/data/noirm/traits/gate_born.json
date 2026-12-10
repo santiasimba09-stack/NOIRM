@@ -1,0 +1,9 @@
+{
+  "kind": "mixed",
+  "weight": 3,
+  "family": "chakra",
+  "modifiers": {
+    "gate_mastery": 0.4,
+    "max_health": -2
+  }
+}

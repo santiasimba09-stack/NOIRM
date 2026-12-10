@@ -1,0 +1,12 @@
+{
+  "kind": "positive",
+  "weight": 6,
+  "family": "body",
+  "modifiers": {
+    "parry_window": 0.12,
+    "start_speed": 1
+  },
+  "excludes": [
+    "clumsy"
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "kind": "negative",
+  "weight": 4,
+  "family": "body",
+  "modifiers": {
+    "parry_window": -0.2,
+    "combo_affinity": -1
+  },
+  "excludes": [
+    "double_jointed",
+    "cat_reflexes"
+  ],
+  "cure": {
+    "stat": "taijutsu",
+    "points": 10
+  }
+}

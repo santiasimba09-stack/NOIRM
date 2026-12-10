@@ -1,0 +1,9 @@
+{
+  "kind": "mixed",
+  "weight": 5,
+  "family": "body",
+  "modifiers": {
+    "dot_resist": 0.25,
+    "stamina_regen": -0.1
+  }
+}

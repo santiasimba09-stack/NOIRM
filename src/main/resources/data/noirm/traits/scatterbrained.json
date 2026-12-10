@@ -1,0 +1,17 @@
+{
+  "kind": "negative",
+  "weight": 4,
+  "family": "mind",
+  "modifiers": {
+    "mastery": -0.3,
+    "stat_xp": -0.1
+  },
+  "excludes": [
+    "analytical",
+    "focused"
+  ],
+  "cure": {
+    "stat": "willpower",
+    "points": 12
+  }
+}

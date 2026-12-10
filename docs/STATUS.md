@@ -1,6 +1,6 @@
 # Project status
 
-_Last updated: 2026-12-10 · main at 0.43.0 (the world table, PR 39); 0.44.0 on the branch · protocol 56 · a short dashboard: history lives in
+_Last updated: 2026-12-10 · main at 0.44.0 (hits that land, PR 40); 0.45.0 on the branch · protocol 57 · a short dashboard: history lives in
 
 [`status/history.md`](status/history.md) and [`CHANGELOG.md`](CHANGELOG.md)._
 
@@ -17,12 +17,20 @@ Inuzuka hound) on top of NOIRM APX 0.1 (= v0.18.0, the baseline). Details: [`CHA
 
 ## In progress
 
-- **Unique runs wave 2, "Hits that land" (= v0.44.0)** (2026-12-10, branch `claude/project-thread-88nn9f`): every
+- **Unique runs wave 3, "Gifts and flaws" (= v0.45.0)** (2026-12-10, branch `claude/project-thread-88nn9f`): talents
+  become 158 **gifts and flaws** in seven families (about a third mixed); the run sets how many gifts, the most flaws
+  and the hidden share; clans bias harder; **hidden gifts** (they work; you find them on their day, in a crisis or under
+  the scan) and **late bloomers' sleeping gifts** (wake after weeks); strong starts draw envy (hunters), weak starts
+  get the "prove them wrong" dream; flaws that training wears away; **rule gifts** (five nature rods that catch and
+  throw back, Beast Tongue, Chakra Leak, Night/Sun-born, Photographic Memory, Blind, Afraid of Water, Can't Swim,
+  Hemophobia); `/noirm gift`. As built: [`WAVE_UNIQUE_RUNS.md`](WAVE_UNIQUE_RUNS.md). Next: wave 4 "The VFX base and
+  the beast cloak" (0.46.0). 911 game tests.
+- **Unique runs wave 2, "Hits that land" (= v0.44.0)** (2026-12-10, merged in PR 40 and released): every
   blow weighed by the share of health it took: a longer hit stop, shake for everyone near, chakra sparks in the
   hitter's colour, echoes, cracks, craters; the manga **impact frame** on finishing blows (a post shader); speed lines;
   jutsu clashes that land; **power moments** for every form (sky tints, flinches, a first-time title card, exhaustion
   when it ends); per-player shake/flash/moment/line settings; `/noirm feel`. As built:
-  [`WAVE_UNIQUE_RUNS.md`](WAVE_UNIQUE_RUNS.md). Next: wave 3 "Gifts and flaws" (0.45.0). 893 game tests.
+  [`WAVE_UNIQUE_RUNS.md`](WAVE_UNIQUE_RUNS.md). 893 game tests.
 - **Unique runs wave 1, "The world table" (= v0.43.0)** (2026-12-10, merged in PR 39 and released): the map on a
   desk before each new world (presets, rerolls, pity, odds in six tiers, world rules, quirks, share codes), the run card,
   `/noirm run`. The first of 17 waves from the owner's 539 answers (plan doc

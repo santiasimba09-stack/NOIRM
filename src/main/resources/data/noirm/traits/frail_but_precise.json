@@ -9,5 +9,6 @@
   },
   "excludes": [
     "tough_as_nails"
-  ]
+  ],
+  "family": "body"
 }

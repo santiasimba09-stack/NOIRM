@@ -6,5 +6,6 @@
     "pill_toxicity": 0.25,
     "resolve": 0.2,
     "stat_xp": 0.05
-  }
+  },
+  "family": "spirit"
 }

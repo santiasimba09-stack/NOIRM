@@ -1,0 +1,12 @@
+{
+  "kind": "positive",
+  "weight": 6,
+  "family": "social",
+  "modifiers": {
+    "crew_respect": 0.35
+  },
+  "excludes": [
+    "abrasive",
+    "shy"
+  ]
+}

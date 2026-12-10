@@ -1,0 +1,12 @@
+{
+  "kind": "negative",
+  "weight": 4,
+  "family": "body",
+  "modifiers": {
+    "dot_resist": -0.3,
+    "health_regen": -0.03
+  },
+  "excludes": [
+    "fast_healer"
+  ]
+}

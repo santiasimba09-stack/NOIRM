@@ -70,11 +70,14 @@ public final class Perks {
 
     // ---------------------------------------------------------------- totals
 
-    /** Sums clan perks and talents' modifiers. */
+    /** Sums clan perks and talents' modifiers (a sleeping gift, {@code ~id}, gives nothing yet). */
     public static EnumMap<Perk, Float> resolve(Map<String, Float> clanPerks, List<String> talents) {
         EnumMap<Perk, Float> totals = new EnumMap<>(Perk.class);
         add(totals, clanPerks);
         for (String id : talents) {
+            if (Talents.isSleeping(id)) {
+                continue;
+            }
             Talent talent = Talents.get(id);
             if (talent != null) {
                 add(totals, talent.modifiers());
@@ -99,7 +102,7 @@ public final class Perks {
                 ^ ((long) data.dna().changes() << 52); // foreign blood (docs/WAVE_DNA.md)
         EnumMap<Perk, Float> cached = talents.cached(key);
         if (cached == null) {
-            cached = resolve(data.identity().perks(), talents.talents());
+            cached = resolve(data.identity().perks(), talents.active()); // sleeping gifts wait (wave 3)
             add(cached, data.identity().housePerks()); // the Hyūga main or branch house (ClanHouses)
             com.noirm.dna.Genome.contribute(cached, data.dna());
             talents.cache(key, cached);
@@ -317,7 +320,12 @@ public final class Perks {
                 .withStyle(perk.good(amount) ? ChatFormatting.GREEN : ChatFormatting.RED);
     }
 
-    /** "Deep Reserves, Prodigy, Cursed Luck" coloured by kind, with each description on hover. */
+    /** A player's gifts by name, the hidden ones as "??? (family)". */
+    public static MutableComponent talentNames(TalentData data) {
+        return talentNames(data.marked());
+    }
+
+    /** "Deep Reserves, Prodigy, Cursed Luck" coloured by kind, with each description on hover (ids may carry marks). */
     public static MutableComponent talentNames(List<String> ids) {
         MutableComponent text = Component.empty();
         boolean first = true;
@@ -326,14 +334,21 @@ public final class Perks {
                 text.append(Component.literal(", ").withStyle(ChatFormatting.GRAY));
             }
             Talent t = Talents.get(id);
+            if (Talents.isHidden(id)) { // a hidden or sleeping gift (wave 3): only its family shows
+                ProfileSync.TalentView view = ProfileSync.TalentView.of(id);
+                text.append(view.name().withStyle(s -> s.withColor(view.color()).withHoverEvent(new net.minecraft.network.chat.HoverEvent(
+                        net.minecraft.network.chat.HoverEvent.Action.SHOW_TEXT, view.description()))));
+                first = false;
+                continue;
+            }
             int color = t == null ? 0xAAAAAA : t.kind().color();
-            MutableComponent hover = Component.translatable(Talent.descriptionKey(id));
+            MutableComponent hover = Component.translatable(Talent.descriptionKey(Talents.bare(id)));
             if (t != null) {
                 for (Component l : lines(t.modifiers())) {
                     hover.append("\n").append(l);
                 }
             }
-            text.append(Component.translatable(Talent.translationKey(id)).withStyle(s -> s.withColor(color)
+            text.append(Component.translatable(Talent.translationKey(Talents.bare(id))).withStyle(s -> s.withColor(color)
                     .withHoverEvent(new net.minecraft.network.chat.HoverEvent(net.minecraft.network.chat.HoverEvent.Action.SHOW_TEXT, hover))));
             first = false;
         }

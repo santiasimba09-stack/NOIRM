@@ -1,0 +1,9 @@
+{
+  "kind": "positive",
+  "weight": 3,
+  "family": "mind",
+  "modifiers": {
+    "photographic_memory": 1,
+    "xp_control": 0.1
+  }
+}

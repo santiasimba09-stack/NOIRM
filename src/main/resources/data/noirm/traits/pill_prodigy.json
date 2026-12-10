@@ -5,5 +5,6 @@
     "pharmacology_xp": 1.0,
     "pill_power": 0.15,
     "pill_toxicity": -0.15
-  }
+  },
+  "family": "craft"
 }

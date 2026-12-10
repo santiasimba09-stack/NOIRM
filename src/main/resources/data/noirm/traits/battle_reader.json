@@ -1,0 +1,9 @@
+{
+  "kind": "positive",
+  "weight": 5,
+  "family": "mind",
+  "modifiers": {
+    "parry_window": 0.12,
+    "combo_affinity": 1
+  }
+}

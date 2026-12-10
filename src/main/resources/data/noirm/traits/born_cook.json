@@ -1,0 +1,8 @@
+{
+  "kind": "positive",
+  "weight": 6,
+  "family": "craft",
+  "modifiers": {
+    "food_power": 0.5
+  }
+}

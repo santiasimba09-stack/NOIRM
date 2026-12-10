@@ -170,9 +170,37 @@ public enum Perk {
     DORMANT_WAKE(Kind.CHANCE, false),
     /**
      * Weaves no hand seals: every jutsu fires as if sealless (JutsuCaster), and in a no-hand-seals world this caster
-     * still casts them (RunRules.blocksSeals, docs/WAVE_UNIQUE_RUNS.md). The rare gift "Sealless".
+     * still casts them (RunRules.blocksSeals, docs/WAVE_UNIQUE_RUNS.md). The rare gift "Sealless" (weight 0 since
+     * wave 3, by the owner's answer: kept for old saves).
      */
-    SEALLESS(Kind.FLAG, false);
+    SEALLESS(Kind.FLAG, false),
+    // ---- rule gifts (docs/WAVE_UNIQUE_RUNS.md, wave 3); all read in com.noirm.gifts.GiftRules
+    /** Fire Rod: a fire hit may be caught and thrown back at its caster; the rest lands harder. */
+    ROD_FIRE(Kind.FLAG, false),
+    /** Wind Rod (the same for wind). */
+    ROD_WIND(Kind.FLAG, false),
+    /** Lightning Rod (the same for lightning). */
+    ROD_LIGHTNING(Kind.FLAG, false),
+    /** Earth Rod (the same for earth). */
+    ROD_EARTH(Kind.FLAG, false),
+    /** Water Rod (the same for water). */
+    ROD_WATER(Kind.FLAG, false),
+    /** Beast Tongue: sneak-use an animal to hear what it says (its health, the nearest danger). */
+    BEAST_TONGUE(Kind.FLAG, false),
+    /** Night-born: stronger at night (damage, chakra regen), weaker by day. */
+    NIGHT_BORN(Kind.FLAG, false),
+    /** Sun-born: stronger by day, weaker at night. */
+    SUN_BORN(Kind.FLAG, false),
+    /** Photographic Memory: watching the same ordinary jutsu cast 3 times teaches it. */
+    PHOTOGRAPHIC_MEMORY(Kind.FLAG, false),
+    /** Blind: eye genjutsu (the Sharingan's, Tsukuyomi) can't catch you. */
+    BLIND(Kind.FLAG, false),
+    /** Afraid of Water: weak and slow while in water. */
+    WATER_FEAR(Kind.FLAG, true),
+    /** Can't Swim: you sink, and run out of air twice as fast underwater. */
+    CANT_SWIM(Kind.FLAG, true),
+    /** Hemophobia: a heavy physical hit may freeze you for a moment. */
+    HEMOPHOBIA(Kind.FLAG, true);
 
     public enum Kind { FLAT, PERCENT, CHANCE, FLAG, TIMES, TIMES_MORE }
 

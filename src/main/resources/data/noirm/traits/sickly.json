@@ -8,5 +8,10 @@
   },
   "excludes": [
     "tough_as_nails"
-  ]
+  ],
+  "family": "body",
+  "cure": {
+    "stat": "vitality",
+    "points": 15
+  }
 }

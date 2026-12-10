@@ -1,0 +1,9 @@
+{
+  "kind": "positive",
+  "weight": 6,
+  "family": "body",
+  "modifiers": {
+    "resolve": 0.2,
+    "damage_taken": -0.04
+  }
+}

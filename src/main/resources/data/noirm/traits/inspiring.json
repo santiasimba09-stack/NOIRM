@@ -1,0 +1,9 @@
+{
+  "kind": "positive",
+  "weight": 5,
+  "family": "social",
+  "modifiers": {
+    "resolve": 0.15,
+    "crew_respect": 0.2
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "kind": "negative",
+  "weight": 4,
+  "family": "chakra",
+  "modifiers": {
+    "max_chakra": -30,
+    "xp_reserves": -0.2
+  },
+  "excludes": [
+    "vast_pool",
+    "overflowing",
+    "deep_reserves"
+  ],
+  "cure": {
+    "stat": "reserves",
+    "points": 12
+  }
+}

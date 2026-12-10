@@ -17,26 +17,69 @@ public record ProfileSync(String clanId, Map<Perk, Float> clanPerks, List<String
                           String secondClan, int chakraColor) {
     public static final ProfileSync EMPTY = new ProfileSync("", Map.of(), List.of(), List.of(), 0f, "", 0);
 
-    /** A talent as the client shows it. */
-    public record TalentView(String id, Talent.Kind kind, Map<Perk, Float> modifiers) {
-        public static TalentView of(String id) {
-            Talent t = Talents.get(id);
-            return new TalentView(id, t == null ? Talent.Kind.POSITIVE : t.kind(), t == null ? Map.of() : perks(t.modifiers()));
+    /**
+     * A talent as the client shows it. A hidden or sleeping gift (wave 3) travels without its name, kind or numbers:
+     * only its family, so screens show "??? (Body)".
+     */
+    public record TalentView(String id, Talent.Kind kind, Map<Perk, Float> modifiers, int state, Talent.Family family) {
+        public static final int KNOWN = 0, HIDDEN = 1, SLEEPING = 2;
+
+        /** A talent id, which may carry a born roll's mark ({@code ?id}, {@code ~id}). */
+        public static TalentView of(String raw) {
+            Talent t = Talents.get(raw);
+            Talent.Family family = t == null ? Talent.Family.QUIRK : t.family();
+            if (Talents.isHidden(raw)) {
+                return new TalentView("", Talent.Kind.POSITIVE, Map.of(), Talents.isSleeping(raw) ? SLEEPING : HIDDEN, family);
+            }
+            return new TalentView(raw, t == null ? Talent.Kind.POSITIVE : t.kind(), t == null ? Map.of() : perks(t.modifiers()), KNOWN, family);
+        }
+
+        public boolean hidden() {
+            return state != KNOWN;
+        }
+
+        /** The name to show: the gift's, or "??? (Body)". */
+        public net.minecraft.network.chat.MutableComponent name() {
+            if (hidden()) {
+                return net.minecraft.network.chat.Component.translatable(state == SLEEPING ? "gift.noirm.sleeping" : "gift.noirm.hidden",
+                        net.minecraft.network.chat.Component.translatable(family.translationKey()));
+            }
+            return net.minecraft.network.chat.Component.translatable(Talent.translationKey(id));
+        }
+
+        /** The ink: by kind, grey for a hidden one. */
+        public int color() {
+            return hidden() ? 0x9A9AA8 : kind.color();
+        }
+
+        /** The kind line of a tooltip ("A gift", "Hidden"). */
+        public net.minecraft.network.chat.MutableComponent kindLine() {
+            return net.minecraft.network.chat.Component.translatable(hidden() ? "gift.noirm.kind.hidden"
+                    : "talent.noirm.kind." + kind.getSerializedName()).append(" · ")
+                    .append(net.minecraft.network.chat.Component.translatable(family.translationKey()));
+        }
+
+        /** The description line of a tooltip. */
+        public net.minecraft.network.chat.MutableComponent description() {
+            return net.minecraft.network.chat.Component.translatable(hidden() ? (state == SLEEPING ? "gift.noirm.sleeping.desc" : "gift.noirm.hidden.desc")
+                    : Talent.descriptionKey(id));
         }
 
         void encode(FriendlyByteBuf buf) {
             buf.writeUtf(id, 64);
             buf.writeEnum(kind);
             writePerks(buf, modifiers);
+            buf.writeByte(state);
+            buf.writeEnum(family);
         }
 
         static TalentView decode(FriendlyByteBuf buf) {
-            return new TalentView(buf.readUtf(64), buf.readEnum(Talent.Kind.class), readPerks(buf));
+            return new TalentView(buf.readUtf(64), buf.readEnum(Talent.Kind.class), readPerks(buf), buf.readByte(), buf.readEnum(Talent.Family.class));
         }
     }
 
     public static ProfileSync of(ShinobiData data) {
-        List<TalentView> talents = data.talents().talents().stream().map(TalentView::of).toList();
+        List<TalentView> talents = data.talents().marked().stream().map(TalentView::of).toList();
         return new ProfileSync(data.identity().clanId(), perks(data.identity().perks()),
                 data.identity().clanJutsu().stream().map(Object::toString).toList(), talents, Perks.get(data, Perk.SENSOR),
                 data.identity().secondClanName(), data.identity().chakraColor()); // the second clan and chakra colour (docs/WAVE_UNIQUE.md)

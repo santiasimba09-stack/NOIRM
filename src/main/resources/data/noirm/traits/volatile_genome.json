@@ -8,5 +8,6 @@
   "excludes": [
     "stable_genome",
     "quick_expression"
-  ]
+  ],
+  "family": "body"
 }

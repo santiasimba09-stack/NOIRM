@@ -1,0 +1,9 @@
+{
+  "kind": "positive",
+  "weight": 5,
+  "family": "craft",
+  "modifiers": {
+    "mastery": 0.2,
+    "pharmacology_xp": 0.2
+  }
+}

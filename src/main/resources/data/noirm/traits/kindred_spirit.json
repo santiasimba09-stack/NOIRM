@@ -4,5 +4,6 @@
   "modifiers": {
     "beast_bond": 0.6,
     "crew_respect": 0.2
-  }
+  },
+  "family": "social"
 }
