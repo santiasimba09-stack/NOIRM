@@ -30,6 +30,24 @@
       ]
     },
     {
+      "id": "fit_combat_arm",
+      "service": "fit_combat_arm",
+      "ryo": 1500
+    },
+    {
+      "id": "fit_scientific_arm",
+      "service": "fit_scientific_arm",
+      "ryo": 4000,
+      "trial": [
+        { "type": "errand", "item": "noirm:lab_notes", "count": 2 }
+      ]
+    },
+    {
+      "id": "repair_prosthetic",
+      "service": "repair_prosthetic",
+      "ryo": 200
+    },
+    {
       "id": "engineered_surgery",
       "service": "engineered_surgery",
       "ryo": 3000,

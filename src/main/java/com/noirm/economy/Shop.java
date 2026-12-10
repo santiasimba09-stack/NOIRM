@@ -118,6 +118,7 @@ public final class Shop {
             });
         }
         com.noirm.pills.PillShop.addStock(merchant.shop(), rows, stocked); // foods, herbs and pills (docs/PILLS.md)
+        com.noirm.prosthetic.Kote.addShopRows(merchant, rows); // Kote scrolls, scientific parts (docs/WAVE_GENETICS.md G2 part 2)
         if (merchant.shop() == VillageMerchant.SHOP_BLACK_MARKET) {
             com.noirm.dna.BlackMarket.addRows(merchant, player, rows); // samples and cells (docs/WAVE_DNA.md)
         }

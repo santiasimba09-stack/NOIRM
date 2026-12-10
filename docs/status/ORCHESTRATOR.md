@@ -72,8 +72,9 @@ None. The genetics research sessions R1 and R2 finished and were told to stand d
 | Genetics research R1 (Boruto science) | — | — | done (#31, docs only, landed via the orchestrator branch) |
 | Genetics research R2 (Naruto bodies) | — | — | done (#32, docs only, landed via the orchestrator branch); the owner answers 157 questions on https://claude.ai/artifact/8wHVCpaZwV1jQZfQbkXDs6 (how to read them: `WAVE_GENETICS.md` Phase 2) |
 | Genetics G1: Born different (births, secret births, kill switches, simple engineered body and Kāma) | 0.38.0 | 51 | merged (#34); jar released |
-| Genetics G2 part 1: Amado and his labs (+ stacking modes, downed ninjas stop, Jūgo's nature absorption, clean DNA implants) | 0.39.0 | 51 (no packets) | branch `claude/project-thread-88nn9f`; test jar |
-| next | 0.40.0 | 52 | genetics G2 part 2 (prosthetics, the Kote), then G3 (grown bodies); then Tsunade, motivation |
+| Genetics G2 part 1: Amado and his labs (+ stacking modes, downed ninjas stop, Jūgo's nature absorption, clean DNA implants) | 0.39.0 | 51 (no packets) | merged (#35); released |
+| Genetics G2 part 2: prosthetic arms, the Kote, the tool bench, Amado's lab child | 0.40.0 | 52 | branch `claude/project-thread-88nn9f` |
+| next | 0.41.0 | 53 | the training science ("science that trains": simulators, training drugs, the mindscape, `research/training-body/answers.md` in project files), then own lab + incubator, gene editing + chakra network, training life, heirs; G3 grown bodies; Tsunade, motivation |
 Rule: waves never pick their own; take the next free pair here, then confirm with
 `python3 tools/dev/protocol.py check origin/main`.
 

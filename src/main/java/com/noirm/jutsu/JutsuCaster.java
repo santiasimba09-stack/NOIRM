@@ -28,7 +28,7 @@ import java.util.WeakHashMap;
  */
 public final class JutsuCaster {
     /** What can stop a cast. Each has a message ({@code message.noirm.jutsu.<name>}). */
-    public enum Result { OK, EMPTY_SLOT, UNKNOWN, COOLDOWN, NO_CHAKRA, NO_NATURE, NEEDS_DOJUTSU, NEEDS_CLOAK, BUSY, SEALED, NEEDS_GATE, TOO_HURT, TOO_DEMANDING, NOT_CLAN, NEEDS_HOUND, NEEDS_COLONY, DRAINED }
+    public enum Result { OK, EMPTY_SLOT, UNKNOWN, COOLDOWN, NO_CHAKRA, NO_NATURE, NEEDS_DOJUTSU, NEEDS_CLOAK, BUSY, SEALED, NEEDS_GATE, TOO_HURT, TOO_DEMANDING, NOT_CLAN, NEEDS_HOUND, NEEDS_COLONY, DRAINED, NEEDS_ARM }
 
     /**
      * A jutsu in progress: hand seals before a TAP jutsu (or an NPC's cast) fires, or a CHARGE or
@@ -533,6 +533,32 @@ public final class JutsuCaster {
         return true;
     }
 
+    /**
+     * Fires {@code id} from a stored source, a Kote scroll (docs/WAVE_GENETICS.md G2 part 2): no chakra, no hand seals,
+     * none of the caster's own cooldown, mastery or lessons; its power is the scroll's ({@code power}), not the caster's.
+     * A charge jutsu goes off fully charged; channelled ones can't be stored. False if it can't go off now.
+     */
+    public static boolean fireStored(LivingEntity caster, ResourceLocation id, float power) {
+        JutsuDefinition def = JutsuData.get(id);
+        JutsuBehavior behavior = def == null ? null : JutsuBehaviors.get(def.behavior());
+        if (behavior == null || def.cast() == CastType.CHANNEL || CASTING.containsKey(caster) || !CombatSystem.canAct(caster)) {
+            return false;
+        }
+        castAnimation(caster, "cast_release", 10);
+        JutsuContext context = new JutsuContext(caster, id, def, power, 1f);
+        FriendlyZones.mark(caster);
+        com.noirm.traits.HitNature.push(def.nature().orElse(null));
+        try {
+            com.noirm.vfx.Vfx.castFlourish(caster.level(), caster, com.noirm.vfx.Vfx.palette(def.nature().orElse(null)), def.rank());
+            behavior.cast(context);
+            com.noirm.aburame.Swarms.onJutsuCast(caster, def, power);
+            com.noirm.summon.ToadOil.onJutsuCast(caster, id, def);
+        } finally {
+            com.noirm.traits.HitNature.pop();
+        }
+        return true;
+    }
+
     /** An NPC's jutsu went off: its cooldown, training and mastery. */
     private static void afterNpcCast(LivingEntity caster, ResourceLocation id, JutsuDefinition def) {
         NPC_READY_AT.computeIfAbsent(caster, e -> new HashMap<>()).put(id, caster.level().getGameTime() + cooldown(caster, id, def));
@@ -674,6 +700,7 @@ public final class JutsuCaster {
             com.noirm.combat.PatternMemory.onJutsu(player, id); // ninjas fighting you notice a spammed jutsu
             com.noirm.training.TrainingSystem.onJutsuCast(player, def.behavior()); // Body Flicker trains speed; kill XP
             com.noirm.progress.JutsuTrigger.cast(player, def.rank()); // "Path of the Shinobi"
+            com.noirm.prosthetic.Prosthetics.onJutsuCast(player, id); // a prosthetic's module wears the arm
             ShinobiCapability.get(player).ifPresent(data -> {
                 data.jutsu().setCooldown(id, cooldown(caster, id, def));
                 com.noirm.arts.ArtsEvents.onJutsuCast(player, data, id, def); // fusion proof, shape Power stage, mind practice
@@ -696,6 +723,9 @@ public final class JutsuCaster {
         }
         if (!com.noirm.traits.ClanJutsu.allowed(caster, id)) {
             return Result.NOT_CLAN; // a clan's secret technique answers only to its blood
+        }
+        if (com.noirm.prosthetic.Prosthetics.moduleBlocked(caster, id)) {
+            return Result.NEEDS_ARM; // a prosthetic's module: only while a whole arm carries it
         }
         if (com.noirm.aburame.Drain.isDrained(caster)) {
             return Result.DRAINED; // eaten down to nothing: no chakra to mould (docs/ABURAME.md, 2.5)

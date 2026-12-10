@@ -47,6 +47,8 @@ Paths are under `src/main/resources/` unless they start with `docs/`.
 | `textures/block/mokuton_*` | `tools/woodgen/gen_wood.py` | Rerun. |
 | DNA item icons, the gene lab's textures, models and blockstate, the Rejection icon | `tools/dnagen/gen_dna.py` | Rerun. |
 | `textures/entity/dna/wood_grain_<1-4>.png` (Hashirama cells on the skin) | `tools/skingen/gen_cells.py` | Rerun. |
+| `textures/entity/prosthetic/<kind>_<side>.png` (prosthetic arms on the skin) | `tools/skingen/gen_prosthetics.py` | Rerun. |
+| Scientific parts, module, Kote and Kote scroll icons; the tool bench's textures, models and blockstate | `tools/bodygen/gen_bodytech.py` | Rerun. |
 | `textures/gui/ui/` (one atlas per look) | `tools/uigen/gen_ui.py` | Rerun. |
 | Pill, food, herb, crop, apothecary icons, models, blockstates, pill data and pill lang | `tools/pillgen/gen_pills.py`, `pill_lang.py` | Rerun. |
 | Nature/jutsu scroll and chakra paper icons | `tools/naturegen/gen_items.py` | Rerun. |

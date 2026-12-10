@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/orientable_with_bottom",
+  "textures": {
+    "top": "noirm:block/tool_bench_top",
+    "bottom": "noirm:block/tool_bench_side",
+    "side": "noirm:block/tool_bench_side",
+    "front": "noirm:block/tool_bench_front"
+  }
+}

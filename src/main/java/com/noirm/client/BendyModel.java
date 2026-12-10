@@ -186,7 +186,7 @@ public class BendyModel<T extends LivingEntity> extends PlayerModel<T> {
         com.noirm.client.anim.HumanoidAnimator.animateParts(entity, this, pose, limbSwing, limbSwingAmount, ageInTicks);
         lastPose.copyFrom(pose);
         applyPose(pose);
-        severedMask = GoreClient.severed(entity.getId()); // gore: parts a dying body has lost
+        severedMask = GoreClient.severed(entity.getId()) | ClientCells.stumps(entity.getId()); // gore; arms lost for good
         BodyShape.apply(this, entity); // creator body types: torso and arm width
     }
 

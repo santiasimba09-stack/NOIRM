@@ -315,6 +315,28 @@ public final class CommandGuide {
                 .add("deal", "/noirm amado deal", "/noirm amado deal", true)
                 .add("surgery", "/noirm amado surgery", "/noirm amado surgery", true)
                 .add("notes", "/noirm amado notes [count]", "/noirm amado notes 4", true);
+        section("prosthetic")
+                .add("status", "/noirm prosthetic", "/noirm prosthetic", false)
+                .add("lose", "/noirm prosthetic lose <right|left>", "/noirm prosthetic lose left", true)
+                .add("regrow", "/noirm prosthetic regrow <right|left>", "/noirm prosthetic regrow left", true)
+                .add("fit", "/noirm prosthetic fit <veteran|combat|scientific> [right|left]", "/noirm prosthetic fit combat right", true)
+                .add("module", "/noirm prosthetic module <add|remove> <module>", "/noirm prosthetic module add cannon", true)
+                .add("integrity", "/noirm prosthetic integrity <0-100>", "/noirm prosthetic integrity 0", true)
+                .add("repair", "/noirm prosthetic repair", "/noirm prosthetic repair", true)
+                .add("parts", "/noirm prosthetic parts [count]", "/noirm prosthetic parts 16", true)
+                .add("give", "/noirm prosthetic give <module>", "/noirm prosthetic give absorb", true);
+        section("kote")
+                .add("status", "/noirm kote", "/noirm kote", false)
+                .add("give", "/noirm kote give", "/noirm kote give", true)
+                .add("scroll", "/noirm kote scroll <jutsu> <crude|standard|fine|masterwork>", "/noirm kote scroll noirm:katon/great_fireball fine", true)
+                .add("load", "/noirm kote load <jutsu> <tier>", "/noirm kote load noirm:futon/vacuum_wave masterwork", true)
+                .add("fire", "/noirm kote fire", "/noirm kote fire", true)
+                .add("kara", "/noirm kote kara", "/noirm kote kara", true);
+        section("bench")
+                .add("menu", "/noirm bench", "/noirm bench", false)
+                .add("kote", "/noirm bench kote", "/noirm bench kote", false)
+                .add("module", "/noirm bench module <module>", "/noirm bench module grapple", false)
+                .add("record", "/noirm bench record [jutsu]", "/noirm bench record noirm:raiton/chidori_senbon", false);
         section("birth")
                 .add("status", "/noirm birth", "/noirm birth", false)
                 .add("list", "/noirm birth list", "/noirm birth list", false)

@@ -2,6 +2,38 @@
 
 Newest first. One entry per working session or PR.
 
+## 2026-12-10 — Genetics G2 part 2 "Prosthetics and the Kote" (= v0.40.0) (branch `claude/project-thread-88nn9f`; protocol 52)
+
+The owner chose prosthetics and the Kote before the training science. Built from their genetics answers.
+
+- **Losing an arm** (`prosthetic/Prosthetics`): rare, only in deadly fights. A blade, blast or heavy hit that leaves you
+  under 30% health has a 4% chance (times gore intensity, gore on, never in an exam) to take an arm for good. A bare
+  stump hits 20% weaker and makes one-handed seals cost 25% more chakra. Hashirama cells grow it back.
+- **Prosthetic arms** from scientists, as master services paid in ryo and scientific parts: the medic fits a veteran's
+  arm (600 ryo, 4 parts); Amado fits combat (1,500, 8) and scientific arms (4,000, 16) and repairs them (200). Each is
+  better than a real arm (+5%, +15%, +25% melee; the better two also take less damage) and has 1-3 module slots.
+- **Modules** made at the tool bench and installed by using them: arm blade and arm shield (modes), chakra cannon,
+  grapple line, absorbing seal (sometimes drinks an elemental jutsu into chakra). A module's jutsu is known while the
+  arm carries it.
+- **Wear and repair:** hits and module use wear an arm down; at 0 it breaks (it counts as a stump, its modules stop)
+  until patched with scientific parts (25% each, a new crafting recipe: iron, copper, redstone).
+- **The Kote:** a gauntlet that fires jutsu sealed in scrolls with no chakra and no seals (3 scrolls, use to fire).
+  Scrolls come in four tiers: crude 45%, standard 70%, fine 90%, masterwork 115% of a full cast. Record one at the
+  **tool bench** from a jutsu you know (the tier follows your mastery; a mastered one may come out a masterwork), or buy
+  them (weaponsmith, scroll seller, black market). Clan, eye, beast, sage, body and channelled jutsu can't be sealed.
+- **Cheating:** if your examiner or sparring master sees you fire a Kote (close, in sight, turned your way), the exam
+  fails or the spar ends.
+- **Ninjas with Kotes:** village squads (20% per member), rogue bands (15%) and the new rare **Kara cell** (all armed,
+  better scrolls) carry one on the off hand and fire it in fights.
+- **Birth "Amado's Lab Child"** (rare): born without the right arm, Amado's scientific arm with a blade in its place,
+  his kill switch, better Kote recordings.
+- **Art:** prosthetic arm overlays (`tools/skingen/gen_prosthetics.py`), item icons and the tool bench
+  (`tools/bodygen/gen_bodytech.py`). Amado's workshop has a tool bench and parts, a module and a scroll in its chest.
+- **Commands:** `/noirm prosthetic` (status, lose, regrow, fit, module, integrity, repair, parts, give), `/noirm kote`
+  (status, give, scroll, load, fire, kara), `/noirm bench` (menu, kote, module, record).
+- **Fix:** the engineered body's last stand works in a young world too (it waited for the first minute of world time).
+- 14 new game tests (`ProstheticGameTests`).
+
 ## 2026-12-10 — Genetics G2 part 1 "Amado and his labs" (= v0.39.0) (branch `claude/project-thread-88nn9f`; protocol 51, no packet changes)
 
 The owner's asks: Amado and his labs (every detail, large, a test build), modes that stack, downed ninjas that stop

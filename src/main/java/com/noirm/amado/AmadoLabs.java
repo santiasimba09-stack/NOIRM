@@ -480,7 +480,7 @@ public final class AmadoLabs {
         w.set(-19, fy, -4, Blocks.SMITHING_TABLE);
         w.set(-18, fy, -4, Blocks.ANVIL);
         w.set(-17, fy, -4, Blocks.GRINDSTONE);
-        w.set(-16, fy, -4, Blocks.CRAFTING_TABLE);
+        w.set(-16, fy, -4, com.noirm.prosthetic.BodyTech.TOOL_BENCH.get()); // Kotes, modules, scrolls (G2 part 2)
         w.set(-19, fy, 4, Blocks.BLAST_FURNACE);
         w.set(-18, fy, 4, Blocks.STONECUTTER);
         w.set(-17, fy, 4, Blocks.FLETCHING_TABLE);
@@ -507,6 +507,14 @@ public final class AmadoLabs {
             c.setItem(9, new ItemStack(AmadoRegistry.LAB_NOTES.get(), 1));
             if (random.nextFloat() < 0.4f) {
                 c.setItem(13, new ItemStack(Items.DIAMOND, 1));
+            }
+            c.setItem(10, new ItemStack(com.noirm.prosthetic.BodyTech.SCIENTIFIC_PARTS.get(), 4 + random.nextInt(6)));
+            com.noirm.prosthetic.Prosthetics.Module[] modules = com.noirm.prosthetic.Prosthetics.Module.values();
+            c.setItem(11, com.noirm.prosthetic.ModuleItem.of(modules[random.nextInt(modules.length)]));
+            net.minecraft.resources.ResourceLocation jutsu = com.noirm.prosthetic.Kote.randomShopJutsu(random);
+            if (jutsu != null) {
+                c.setItem(12, com.noirm.prosthetic.Kote.scroll(jutsu, com.noirm.prosthetic.Kote.rollTier(random,
+                        com.noirm.prosthetic.Kote.Tier.MASTERWORK)));
             }
         });
     }

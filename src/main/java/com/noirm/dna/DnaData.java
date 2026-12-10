@@ -123,15 +123,22 @@ public final class DnaData {
     private float dial = Engineered.DEFAULT_ATTACK;
     private float overheat;
     private long shutdownUntil;
-    private long lastStandAt;
+    /** When the last stand was used (never: far in the past, so a young world allows it too). Not saved. */
+    private long lastStandAt = Long.MIN_VALUE / 2;
     /** Kāma: how far the god's mark has spread (0–100). */
     private float kama;
     /** A body kind given by surgery ({@code "engineered"} from Amado, G2), on top of the birth; "" if none. */
     private String surgery = "";
     /** Who holds the kill switch when it isn't the birth's maker (Amado plants one in every body he rebuilds). */
     private String maker = "";
+    /** Lost arms and prosthetics (G2 part 2, {@link com.noirm.prosthetic.Prosthetics}). */
+    private final com.noirm.prosthetic.ProstheticData prosthetics = new com.noirm.prosthetic.ProstheticData();
     /** Bumped on every change that alters perks: cached perk totals are rebuilt. Not saved. */
     private int changes;
+
+    public com.noirm.prosthetic.ProstheticData prosthetics() {
+        return prosthetics;
+    }
 
     // ---------------------------------------------------------------- implants
 
@@ -379,7 +386,7 @@ public final class DnaData {
         return changes;
     }
 
-    void changed() {
+    public void changed() {
         changes++;
     }
 
@@ -409,6 +416,7 @@ public final class DnaData {
         t.putFloat("Kama", kama);
         t.putString("Surgery", surgery);
         t.putString("Maker", maker);
+        t.put("Prosthetics", prosthetics.save());
         return t;
     }
 
@@ -436,6 +444,7 @@ public final class DnaData {
         kama = t.getFloat("Kama");
         surgery = t.getString("Surgery");
         maker = t.getString("Maker");
+        prosthetics.load(t.getCompound("Prosthetics"));
         changed();
     }
 }

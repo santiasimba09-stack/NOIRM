@@ -1,6 +1,6 @@
 # Project status
 
-_Last updated: 2026-12-10 · main at 0.38.0 (genetics G1, PR 34); 0.39.0 on the branch · protocol 51 · a short dashboard: history lives in
+_Last updated: 2026-12-10 · main at 0.39.0 (genetics G2 part 1, PR 35); 0.40.0 on the branch · protocol 52 · a short dashboard: history lives in
 
 [`status/history.md`](status/history.md) and [`CHANGELOG.md`](CHANGELOG.md)._
 
@@ -17,11 +17,17 @@ Inuzuka hound) on top of NOIRM APX 0.1 (= v0.18.0, the baseline). Details: [`CHA
 
 ## In progress
 
-- **Genetics G2 part 1, "Amado and his labs" (= v0.39.0)** (2026-12-10, branch `claude/project-thread-88nn9f`, a test
+- **Genetics G2 part 2, prosthetics and the Kote (= v0.40.0)** (2026-12-10, branch `claude/project-thread-88nn9f`):
+  arms lost for good in deadly fights (rare), prosthetic arms from scientists (the medic's veteran arm, Amado's combat
+  and scientific arms) that beat a real arm, five modules, wear, breaking and repair with scientific parts; the Kote
+  with scrolls in four tiers (crude to masterwork), recorded at a new tool bench or bought; seen using one in an exam or
+  spar disqualifies you; village genin, rogues and the new Kara cells carry Kotes; the "Amado's lab child" birth;
+  `/noirm prosthetic`, `/noirm kote`, `/noirm bench`. As built: [`WAVE_GENETICS.md`](WAVE_GENETICS.md). Next: the
+  training science (simulators, training drugs, the mindscape), from the 20-idea answers.
+- **Genetics G2 part 1, "Amado and his labs" (= v0.39.0)** (2026-12-10, merged in PR 35 and released, a test
   build): rare two-floor bunkers under weather stations with 14 rooms, lore and loot; Amado as a master whose trust is a
   deal, with the engineered-body surgery and kill-switch removal; `/noirm amado`. Also modes stack (up to 3), downed
-  ninjas stop fighting, Jūgo's kin absorb nature energy, and a well-done DNA implant has no side effects. As built: [`WAVE_GENETICS.md`](WAVE_GENETICS.md). Next: G2
-  part 2 (prosthetics, the Kote), after the owner's feedback.
+  ninjas stop fighting, Jūgo's kin absorb nature energy, and a well-done DNA implant has no side effects. As built: [`WAVE_GENETICS.md`](WAVE_GENETICS.md).
 - **Genetics G1, "Born different" (= v0.38.0)** (2026-12-09, merged in PR 34, waiting on the owner's feedback): a **Birth tab** in
   the creator with its own rerolls, 12 births (village 51 % down to the engineered body 1.5 % and the Kāma 0.3 %),
   secret births, makers with kill switches, a simple engineered body and Kāma, `/noirm birth` for every detail, 8

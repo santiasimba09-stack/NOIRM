@@ -419,6 +419,14 @@ public class NinjaFightGoal extends Goal {
             pick = choose(DASH, distance, false);
         }
         boolean clear = distance >= RANGED_MIN && ninja.hasLineOfSight(target) && clearShot(target);
+        if (pick == null && clear && distance <= RANGED_MAX && com.noirm.prosthetic.Kote.npcShots(ninja) > 0
+                && random.nextFloat() < RANGED_CHANCE * com.noirm.prosthetic.Kote.NPC_SHOT_CHANCE) {
+            aim(target, false); // a Kote scroll: no chakra, no seals (docs/WAVE_GENETICS.md G2 part 2)
+            if (com.noirm.prosthetic.Kote.npcFire(ninja)) {
+                jutsuRest = JUTSU_REST_MIN + random.nextInt(JUTSU_REST_MAX - JUTSU_REST_MIN + 1);
+                return;
+            }
+        }
         if (pick == null && clear && distance <= RANGED_MAX && random.nextFloat() < RANGED_CHANCE) {
             pick = choose(RANGED, distance, true);
         }
