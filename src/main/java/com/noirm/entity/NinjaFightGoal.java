@@ -449,8 +449,8 @@ class NinjaFightGoal extends Goal {
             if (ranged && def.params().range() > 0 && distance > def.params().range() + 1) {
                 return false; // out of its reach
             }
-            if ("mode".equals(def.behavior()) && ModeSystem.activeMode(ninja) != null) {
-                return false; // already powered up (casting it again would switch it off)
+            if ("mode".equals(def.behavior()) && ModeSystem.groupOn(ninja, id, def)) {
+                return false; // already powered up that way (casting it again would switch it off or swap it)
             }
             if (("shadow_clone".equals(def.behavior()) || "wood_clone".equals(def.behavior())) && (ninja instanceof ShadowClone || hasClones())) {
                 return false;
@@ -483,14 +483,15 @@ class NinjaFightGoal extends Goal {
 
     /** Modes cost chakra every second while on; out of chakra, the mode ends. */
     private void payForMode() {
-        ResourceLocation mode = ModeSystem.activeMode(ninja);
-        if (mode == null || ninja instanceof ShadowClone) {
+        if (ninja instanceof ShadowClone) {
             return;
         }
-        JutsuDefinition def = JutsuData.get(mode);
-        float drain = def == null ? 0f : def.mode().map(JutsuDefinition.Mode::drain).orElse(0f) / 20f;
-        if (drain > 0 && !ninja.tryUseChakra(drain)) {
-            ModeSystem.end(ninja);
+        for (ResourceLocation mode : ModeSystem.activeModes(ninja)) {
+            JutsuDefinition def = JutsuData.get(mode);
+            float drain = def == null ? 0f : def.mode().map(JutsuDefinition.Mode::drain).orElse(0f) / 20f;
+            if (drain > 0 && !ninja.tryUseChakra(drain)) {
+                ModeSystem.end(ninja, mode);
+            }
         }
     }
 

@@ -13,20 +13,33 @@ import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.WeakHashMap;
 
 /**
- * Modes: states you switch on with a jutsu and keep up with chakra (Lightning Armor now; Sage
- * Mode and the Gates later). Using the jutsu again switches it off. While on: faster movement,
- * sharper perception, faster moves, harder hits, less damage taken, and an aura.
+ * Modes: states you switch on with a jutsu and keep up with chakra (the Gates, Lightning Armor, the Akimichi pills, the
+ * engineered limbs…). Using the jutsu again switches it off. While on: faster movement, sharper perception, faster
+ * moves, harder hits, less damage taken, and an aura.
+ * <p><b>Stacking</b> (the owner, 2026-12-09: "you should be able to use the gates and sage mode if you've worked for
+ * both"): modes from different <b>groups</b> stay on together, up to {@link #MAX_STACK}; a mode from the same group
+ * replaces the old one (gate 1 → gate 3, one pill at a time, one limb form at a time). The group is the mode's
+ * {@code group}, else {@code gates} for a gate, else the jutsu's folder ({@code raiton}, {@code clan}, {@code engineered}).
+ * Their effects multiply, their drains add up, and the gate tier is the highest one open. (Sage Mode itself is its own
+ * system, {@code senjutsu.SageMode}, and always stacks with these.)
  */
 public final class ModeSystem {
     private static final UUID SPEED_ID = UUID.fromString("5d6e7f80-1a2b-4c3d-8e9f-0a1b2c3d4e6f");
 
     /** {@code strength}: how far the mode's effects go, 1 at first, +25% per mastery level. */
     private record Active(ResourceLocation id, JutsuDefinition def, JutsuDefinition.Mode mode, long until, float strength) {
+        String group() {
+            return ModeSystem.group(id, mode);
+        }
+
         float boost(float multiplier) {
             return 1f + (multiplier - 1f) * strength;
         }
@@ -40,20 +53,61 @@ public final class ModeSystem {
     /** Each mastery level makes a mode's effects 25% stronger. */
     public static final float MASTERY_STRENGTH = 0.25f;
 
-    private static final Map<LivingEntity, Active> ACTIVE = new WeakHashMap<>();
+    /** How many modes can be on at once (from different groups). */
+    public static final int MAX_STACK = 3;
+
+    /** Each entity's modes on, oldest first (keyed by group). */
+    private static final Map<LivingEntity, LinkedHashMap<String, Active>> ACTIVE = new WeakHashMap<>();
 
     private ModeSystem() {}
+
+    /** The stacking group of a mode: its own {@code group}, {@code gates} for a gate, else the jutsu's folder. */
+    public static String group(ResourceLocation id, JutsuDefinition.Mode mode) {
+        if (mode != null && !mode.group().isBlank()) {
+            return mode.group();
+        }
+        if (mode != null && mode.gate() > 0) {
+            return "gates";
+        }
+        String path = id.getPath();
+        int slash = path.indexOf('/');
+        return slash < 0 ? path : path.substring(0, slash);
+    }
+
+    private static List<Active> all(LivingEntity entity) {
+        LinkedHashMap<String, Active> map = ACTIVE.get(entity);
+        return map == null ? List.of() : List.copyOf(map.values());
+    }
+
+    private static Active find(LivingEntity entity, ResourceLocation id) {
+        for (Active a : all(entity)) {
+            if (a.id().equals(id)) {
+                return a;
+            }
+        }
+        return null;
+    }
+
+    /** One speed modifier for every mode on (their bonuses add up). */
+    private static void applySpeed(LivingEntity entity) {
+        AttributeInstance speed = entity.getAttribute(Attributes.MOVEMENT_SPEED);
+        if (speed == null) {
+            return;
+        }
+        speed.removeModifier(SPEED_ID);
+        float total = speedBonus(entity);
+        if (total != 0f) {
+            speed.addTransientModifier(new AttributeModifier(SPEED_ID, "noirm_mode", Math.max(-0.9, total),
+                    AttributeModifier.Operation.MULTIPLY_TOTAL));
+        }
+    }
 
     /** The {@code mode} behavior: switch it on, or off if it's already on. */
     static void toggle(JutsuContext ctx) {
         LivingEntity caster = ctx.caster();
-        Active current = ACTIVE.get(caster);
-        if (current != null && current.id().equals(ctx.id())) {
-            end(caster);
+        if (find(caster, ctx.id()) != null) {
+            end(caster, ctx.id());
             return;
-        }
-        if (current != null) {
-            end(caster);
         }
         JutsuDefinition.Mode mode = ctx.def().mode().orElse(JutsuDefinition.Mode.NONE);
         int duration = ctx.params().duration();
@@ -67,13 +121,16 @@ public final class ModeSystem {
         int mastery = caster instanceof Player player
                 ? ShinobiCapability.get(player).map(d -> d.jutsu().masteryLevel(ctx.id())).orElse(0) : 1;
         Active active = new Active(ctx.id(), ctx.def(), mode, until, 1f + MASTERY_STRENGTH * mastery);
-        ACTIVE.put(caster, active);
-        AttributeInstance speed = caster.getAttribute(Attributes.MOVEMENT_SPEED);
-        if (speed != null && mode.speed() != 0) {
-            speed.removeModifier(SPEED_ID);
-            speed.addTransientModifier(new AttributeModifier(SPEED_ID, "noirm_mode", Math.max(-0.9, mode.speed() * active.strength()),
-                    AttributeModifier.Operation.MULTIPLY_TOTAL));
+        LinkedHashMap<String, Active> on = ACTIVE.computeIfAbsent(caster, k -> new LinkedHashMap<>());
+        Active same = on.get(active.group());
+        if (same != null) {
+            endOne(caster, same, false); // the same group: the new one replaces it (gate 1 → gate 3)
         }
+        while (on.size() >= MAX_STACK) {
+            endOne(caster, on.values().iterator().next(), false); // too many: the oldest drops
+        }
+        on.put(active.group(), active);
+        applySpeed(caster);
         Vfx.flash(caster.level(), caster.position().add(0, 1, 0), paletteOf(active), 2.5f);
         if (ctx.def().nature().orElse(null) == Nature.LIGHTNING) {
             // Switching on: a burst of bolts racing out along the ground and a crack of light.
@@ -90,32 +147,46 @@ public final class ModeSystem {
         }
     }
 
-    /** {@code to} takes on {@code from}'s active mode, if any (a shadow clone copies its owner's). */
+    /** {@code to} takes on {@code from}'s active modes, if any (a shadow clone copies its owner's). */
     public static void copyTo(LivingEntity from, LivingEntity to) {
-        Active active = ACTIVE.get(from);
-        if (active == null) {
+        LinkedHashMap<String, Active> on = ACTIVE.get(from);
+        if (on == null || on.isEmpty()) {
             return;
         }
-        ACTIVE.put(to, active);
-        AttributeInstance speed = to.getAttribute(Attributes.MOVEMENT_SPEED);
-        if (speed != null && active.mode().speed() != 0) {
-            speed.removeModifier(SPEED_ID);
-            speed.addTransientModifier(new AttributeModifier(SPEED_ID, "noirm_mode", Math.max(-0.9, active.mode().speed() * active.strength()),
-                    AttributeModifier.Operation.MULTIPLY_TOTAL));
+        ACTIVE.put(to, new LinkedHashMap<>(on));
+        applySpeed(to);
+    }
+
+    /** Ends every mode {@code entity} has on. */
+    public static void end(LivingEntity entity) {
+        for (Active a : all(entity)) {
+            endOne(entity, a, true);
         }
     }
 
-    public static void end(LivingEntity entity) {
-        Active ended = ACTIVE.remove(entity);
-        if (ended == null) {
+    /** Ends one mode, if it's on. Returns whether it was. */
+    public static boolean end(LivingEntity entity, ResourceLocation id) {
+        Active a = find(entity, id);
+        if (a == null) {
+            return false;
+        }
+        endOne(entity, a, true);
+        return true;
+    }
+
+    private static void endOne(LivingEntity entity, Active ended, boolean sound) {
+        LinkedHashMap<String, Active> on = ACTIVE.get(entity);
+        if (on == null || on.remove(ended.group()) == null) {
             return;
         }
-        crash(entity, ended.mode());
-        AttributeInstance speed = entity.getAttribute(Attributes.MOVEMENT_SPEED);
-        if (speed != null) {
-            speed.removeModifier(SPEED_ID);
+        if (on.isEmpty()) {
+            ACTIVE.remove(entity);
         }
-        entity.level().playSound(null, entity.getX(), entity.getY(), entity.getZ(), SoundEvents.FIRE_EXTINGUISH, SoundSource.PLAYERS, 0.5f, 1.4f);
+        crash(entity, ended.mode());
+        applySpeed(entity);
+        if (sound) {
+            entity.level().playSound(null, entity.getX(), entity.getY(), entity.getZ(), SoundEvents.FIRE_EXTINGUISH, SoundSource.PLAYERS, 0.5f, 1.4f);
+        }
     }
 
     /** The body's bill when a mode ends (the Akimichi pills): effects for a while and a share of health at once. */
@@ -128,25 +199,64 @@ public final class ModeSystem {
         }
     }
 
-    /** The mode {@code entity} has on, or null. */
+    /** The mode {@code entity} switched on last, or null. */
     public static ResourceLocation activeMode(LivingEntity entity) {
-        Active active = ACTIVE.get(entity);
-        return active == null ? null : active.id();
+        List<Active> on = all(entity);
+        return on.isEmpty() ? null : on.get(on.size() - 1).id();
+    }
+
+    /** Every mode {@code entity} has on, oldest first. */
+    public static List<ResourceLocation> activeModes(LivingEntity entity) {
+        List<ResourceLocation> out = new ArrayList<>();
+        for (Active a : all(entity)) {
+            out.add(a.id());
+        }
+        return out;
+    }
+
+    /** The newest mode on whose jutsu has {@code nature}, or null. */
+    public static ResourceLocation modeOfNature(LivingEntity entity, Nature nature) {
+        List<Active> on = all(entity);
+        for (int i = on.size() - 1; i >= 0; i--) {
+            if (on.get(i).def().nature().orElse(null) == nature) {
+                return on.get(i).id();
+            }
+        }
+        return null;
+    }
+
+    /** The nature of the newest mode on that has one, or null. */
+    public static Nature activeNature(LivingEntity entity) {
+        List<Active> on = all(entity);
+        for (int i = on.size() - 1; i >= 0; i--) {
+            Nature n = on.get(i).def().nature().orElse(null);
+            if (n != null) {
+                return n;
+            }
+        }
+        return null;
+    }
+
+    /** Whether a mode from {@code id}'s group is on already (NPCs don't swap one for another mid-fight). */
+    public static boolean groupOn(LivingEntity entity, ResourceLocation id, JutsuDefinition def) {
+        LinkedHashMap<String, Active> on = ACTIVE.get(entity);
+        return on != null && on.containsKey(group(id, def.mode().orElse(JutsuDefinition.Mode.NONE)));
     }
 
     public static boolean isActive(LivingEntity entity, ResourceLocation id) {
-        Active active = ACTIVE.get(entity);
-        return active != null && active.id().equals(id);
+        return find(entity, id) != null;
     }
 
-    /** Every server tick: drain chakra, end when it runs out or time is up, draw the aura. */
+    /** Every server tick: drain chakra, end when it runs out or time is up, draw the auras. */
     public static void tick(LivingEntity entity) {
-        Active active = ACTIVE.get(entity);
-        if (active == null) {
-            return;
+        for (Active active : all(entity)) {
+            tickOne(entity, active);
         }
+    }
+
+    private static void tickOne(LivingEntity entity, Active active) {
         if (!entity.isAlive() || entity.level().getGameTime() > active.until()) {
-            end(entity);
+            endOne(entity, active, true);
             if (entity.isAlive() && active.mode().gate() > 0) {
                 EightGates.slamShut(entity, active.mode().gate()); // time's up: worn out for a while, no damage
             }
@@ -158,7 +268,7 @@ public final class ModeSystem {
         if (entity instanceof Player player && !player.getAbilities().instabuild) {
             boolean paid = ShinobiCapability.get(player).map(d -> d.tryConsumeChakra(active.mode().drain() / 20f)).orElse(false);
             if (!paid) {
-                end(entity);
+                endOne(entity, active, true);
                 player.displayClientMessage(Component.translatable("message.noirm.mode.out_of_chakra"), true);
                 return;
             }
@@ -193,35 +303,47 @@ public final class ModeSystem {
     }
 
     public static float perceptionMultiplier(LivingEntity entity) {
-        Active active = ACTIVE.get(entity);
-        return active == null ? 1f : active.boost(active.mode().perception());
+        float m = 1f;
+        for (Active a : all(entity)) {
+            m *= a.boost(a.mode().perception());
+        }
+        return m;
     }
 
     public static float damageMultiplier(LivingEntity entity) {
-        Active active = ACTIVE.get(entity);
-        return active == null ? 1f : active.boost(active.mode().damage());
+        float m = 1f;
+        for (Active a : all(entity)) {
+            m *= a.boost(a.mode().damage());
+        }
+        return m;
     }
 
-    /** Multiplies damage taken. */
+    /** Multiplies damage taken (stacked guards multiply, never below 10% getting through). */
     public static float defenseMultiplier(LivingEntity entity) {
-        Active active = ACTIVE.get(entity);
-        if (active == null) {
-            return 1f;
+        float m = 1f;
+        for (Active a : all(entity)) {
+            float defense = a.mode().defense();
+            m *= defense < 1f ? a.guard(defense) : defense;
         }
-        float defense = active.mode().defense();
-        return defense < 1f ? active.guard(defense) : defense;
+        return Math.max(0.1f, m);
     }
 
     /** How fast your own moves play (wind-up and recovery). */
     public static float actionSpeed(LivingEntity entity) {
-        Active active = ACTIVE.get(entity);
-        return active == null ? 1f : active.boost(active.mode().actionSpeed());
+        float m = 1f;
+        for (Active a : all(entity)) {
+            m *= a.boost(a.mode().actionSpeed());
+        }
+        return m;
     }
 
     /** The tier of the Eight Gates {@code entity} has open (0 = none). */
     public static int gateTier(LivingEntity entity) {
-        Active active = ACTIVE.get(entity);
-        return active == null ? 0 : active.mode().gate();
+        int tier = 0;
+        for (Active a : all(entity)) {
+            tier = Math.max(tier, a.mode().gate());
+        }
+        return tier;
     }
 
     /**
@@ -251,9 +373,12 @@ public final class ModeSystem {
         return own != null ? own : Vfx.palette(active.def().nature().orElse(null));
     }
 
-    /** The active mode's run-speed bonus (e.g. 1.0 = twice as fast), for jumps and leaps. */
+    /** The modes' run-speed bonus, added up (e.g. 1.0 = twice as fast), for jumps and leaps. */
     public static float speedBonus(LivingEntity entity) {
-        Active active = ACTIVE.get(entity);
-        return active == null ? 0f : active.mode().speed() * active.strength();
+        float total = 0f;
+        for (Active a : all(entity)) {
+            total += a.mode().speed() * a.strength();
+        }
+        return total;
     }
 }

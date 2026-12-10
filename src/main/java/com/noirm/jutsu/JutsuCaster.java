@@ -312,7 +312,7 @@ public final class JutsuCaster {
             return Result.UNKNOWN;
         }
         if (def.behavior().equals("mode") && ModeSystem.isActive(player, id)) {
-            ModeSystem.end(player); // switching a mode off is free and ignores its cooldown
+            ModeSystem.end(player, id); // switching a mode off is free and ignores its cooldown
             return Result.OK;
         }
         if (def.behavior().equals("sage_mode") && com.noirm.senjutsu.SageMode.isActive(player)) {

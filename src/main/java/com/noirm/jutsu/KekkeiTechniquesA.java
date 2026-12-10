@@ -122,9 +122,7 @@ public final class KekkeiTechniquesA {
                 || attacker == wearer || attacker.distanceTo(wearer) > LAVA_ARMOR_REACH) {
             return;
         }
-        ResourceLocation mode = ModeSystem.activeMode(wearer);
-        JutsuDefinition def = mode == null ? null : JutsuData.get(mode);
-        if (def == null || def.nature().orElse(null) != Nature.LAVA || attacker.fireImmune()) {
+        if (ModeSystem.modeOfNature(wearer, Nature.LAVA) == null || attacker.fireImmune()) {
             return;
         }
         attacker.setSecondsOnFire(LAVA_ARMOR_BURN);
