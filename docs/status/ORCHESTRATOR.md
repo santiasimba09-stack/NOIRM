@@ -78,8 +78,9 @@ None. The genetics research sessions R1 and R2 finished and were told to stand d
 | S2 The mindscape (dimension, nine trials, Taiko and the Falls of Truth, mind seal scroll; far-start origin void fix) | 0.42.0 | 54 | merged (#38); released |
 | Unique runs wave 1: the world table (run settings, presets, odds tiers, pity, world rules, quirks, run card; `WAVE_UNIQUE_RUNS.md`) | 0.43.0 | 55 | merged (#39); released |
 | Unique runs wave 2: hits that land (impact weight, speed lines, impact frames, jutsu clashes, power moments; `WAVE_UNIQUE_RUNS.md`) | 0.44.0 | 56 | merged (#40); released |
-| Unique runs wave 3: gifts and flaws (~150 gifts, families, hidden and sleeping gifts, rule gifts, starts, cures; `WAVE_UNIQUE_RUNS.md`) | 0.45.0 | 57 | branch `claude/project-thread-88nn9f` |
-| next | 0.46.0 | 58 | unique runs wave 4, the VFX base and the beast cloak; then waves 5-17 in `WAVE_UNIQUE_RUNS.md` (one version each, 0.47.0..0.59.0; protocol only when packets change) |
+| Unique runs wave 3: gifts and flaws (~150 gifts, families, hidden and sleeping gifts, rule gifts, starts, cures; `WAVE_UNIQUE_RUNS.md`) | 0.45.0 | 57 | merged (#41); released |
+| Unique runs wave 4: the VFX base and the beast cloak (effect files, chakra shader, ink outlines, Low/High/Insane, cloak V1/V2, physical tails, nine looks, full mode, seal glow; `WAVE_UNIQUE_RUNS.md`) | 0.46.0 | 58 | branch `claude/project-thread-88nn9f` |
+| next | 0.47.0 | 59 | unique runs wave 5, trait tiers and chakra identity; then waves 6-17 in `WAVE_UNIQUE_RUNS.md` (one version each, 0.48.0..0.59.0; protocol only when packets change) |
 Rule: waves never pick their own; take the next free pair here, then confirm with
 `python3 tools/dev/protocol.py check origin/main`.
 
