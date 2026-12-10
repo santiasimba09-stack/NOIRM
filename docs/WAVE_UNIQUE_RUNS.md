@@ -105,3 +105,46 @@ setting (cheats). Some settings change later (odds and storyteller yes, era and 
 - `RunCatalog.fromJar()` reads the built-in data straight from the mod file for the title screen, and a game test
   checks it matches what the server loads.
 - The Child of Fate note sits under pity on the Rolls tab when the window is tall enough.
+
+## Wave 2: hits that land (0.44.0, protocol 56)
+
+**Owner's words:** impact_feel "build this as one of the first, this looks SICK". The answers (impact_feel,
+power_moments): scaled hit stop on heavy hits; a gentle camera shake on big hits; anime speed lines on dashes and
+flickers; jutsu clashes (struggle and burst); temporary ground cracks and craters; chakra sparks in the user's colour;
+a little stylised blood; layered impact sounds (whoosh, crack, echo); a special impact frame for a finishing blow; a
+"reduce shake and flash" option. Power moments: a 2–3 s activation moment with a small camera push and shake, a
+shockwave ring and lifting debris; the biggest forms tint the sky for a moment (red for the beast, gold for full
+Sage Mode); time slows a few frames (visual only); nearby NPCs flinch or back off; the first activation of a form is a
+longer special scene; rare anime impact frames (a black-and-white silhouette); skippable in the settings; switching a
+form off shows exhaustion (steam, a kneel, heavy breath).
+
+**Decisions:**
+- One **impact weight** (0–1) per landed hit, melee or jutsu, from the damage against the target's max health, heavy
+  and ender flags and the attacker's power. It scales the hit stop (up to +4 ticks), the shake (the attacker, the
+  target, and now gently every player within 16 blocks of a big hit), the sound layers (an echo from weight 0.5) and
+  the ground: cracks under heavy hits that land on the ground (a decal that fades in ~8 s), a real crater (the existing
+  temporary `Destruction.crater`, terrain rules apply) from weight 0.85 with a knockdown or a slam.
+- **Chakra sparks** take the attacker's chakra colour (the bloodline colour) on hits that carry chakra (jutsu,
+  reinforced fists, the Gentle Fist).
+- **The impact frame**: a killing blow (or an ender that leaves the target under 10 %) flashes a 3-frame black-and-white
+  inverted frame with radial lines for the attacker and anyone within 24 blocks looking at it. A post shader.
+- **Speed lines**: anime lines from the screen edges while you move fast (dashes, dodges, body flicker, a high-speed
+  sprint); a short burst on a flicker's arrival. Other fighters moving that fast leave thin white streaks.
+- **Jutsu clashes**: two jutsu projectiles that meet stop and push (sparks, grinding, a tremble) for up to 1.5 s, then
+  the stronger one (chakra spent × mastery) bursts through and the weaker one bursts apart; equal ones both explode.
+- **Power moments** (`PowerMoments`) for every form: jutsu modes (the Gates, chakra modes), Sage Mode, the beast cloak
+  (each tail), the curse mark, Jūgo's surge, the Kāma, the engineered last stand. A burst (ring, rising debris, a boom
+  and wind), a camera push in and a small shake (none for the Gates: the owner asked for none earlier), a brief tint of
+  the sky for the biggest (red: beast cloak 2+ tails and the curse mark's second stage; gold: Sage Mode), a few frames
+  of visual slow motion, NPCs within 8 blocks flinch and back off a step. The first time each form is used: a longer
+  scene (a brush-stroke title card with the form's name, a black-and-white impact frame, a bigger ring). Switching a
+  form off: steam from the body, a kneel and heavy breath.
+- **Settings** (client, `noirm-client.toml`, and `/noirm feel ...`): shake strength 0–100 %, flashes on/off (impact
+  frames, sky tints, white flashes), power moments full / short / off, speed lines on/off.
+- Commands: `/noirm feel` (show, shake, flash, moments, lines; cheats: `impact <weight>` to test a hit's feel,
+  `moment <form>` to play a power moment, `frame` to flash an impact frame, `clash` to spawn two clashing jutsu).
+
+**How it's built:** package `impact` (server: `Impact` weight and sending, `PowerMoments`, `JutsuClash`,
+`ImpactPackets`) and `client/impact` (`ImpactClient` shake, ground crack decals and sound layers; `SpeedLines`;
+`ImpactFrame` post shader; `PowerMomentClient` push, tint, title card; `FeelSettings` options). Sounds from
+`tools/soundgen` (echo, ground crack, power boom, power rise, exhale). Tests: `ImpactGameTests`.
