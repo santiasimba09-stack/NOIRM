@@ -29,6 +29,7 @@ Paths are under `src/main/resources/` unless they start with `docs/`.
 | Copy Ninja armour set | `tools/gear/master_wear.py` | Rerun. |
 | Toad Sage armour set (Jiraiya) | `tools/gear/toad_sage_wear.py` | Rerun. |
 | Snake Sannin armour set (Orochimaru) | `tools/gear/snake_sannin_wear.py` | Rerun. |
+| Science items, worn layers, lab machines and simulation blocks (`textures/item/{chakra_gauge,weighted_suit,...}`, `textures/models/armor/{weighted_suit,blindfold}_layer_1.png`, `textures/block/sci_*`, `sim_*` (+ `.mcmeta`), their models and blockstates) | `tools/sciencegen/gen_science.py` | Rerun. |
 | Jiraiya-wave item icons (contract scroll, toad oil, Rasengan aids, notebook, letters, charm, page) | `tools/icons/gen_jiraiya_icons.py` | Rerun. |
 | Orochimaru-wave textures (shed snake skin block, sealed scroll) and their models, blockstate, loot | `tools/icons/gen_orochimaru_icons.py` | Rerun. |
 | Toad model and texture (`models/bb/toad.bbmodel`, `textures/entity/toad/toad*.png`) | `tools/beastgen/gen_toad.py` | Rerun (if the owner edits the model in Blockbench, the owner's file wins). |

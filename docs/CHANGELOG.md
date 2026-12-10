@@ -2,6 +2,46 @@
 
 Newest first. One entry per working session or PR.
 
+## 2026-12-10 — S1 "Science that trains" (= v0.41.0) (branch `claude/project-thread-88nn9f`; protocol 53)
+
+The owner's lab_training answers ("go crazy... make the visuals insane"). Part 1 of 2 (part 2 is the mindscape).
+Brief and as-built notes: [`WAVE_SCIENCE.md`](WAVE_SCIENCE.md).
+
+- **Tech age** (`science/TechAge`): each world rolls classic (60) or modern (40) with its history. Modern villages sell
+  gauges, training gear, reagents, drug notes and the lab machines; in a classic world science comes from the tool
+  bench, Amado's labs and the black market (×1.6). `/noirm world tech`.
+- **Chakra gauge** (item): a hologram screen with the seven stats, XP bars, growth, what still teaches each stat
+  (drills to 30, the simulator to 60, then only real fights), boosts, chakra numbers and a heptagon radar. Used on a
+  ninja it reads them next to you and records them for the simulator.
+- **Body scanner** (machine): a five-second sweep, then a scan screen with a rotating DNA helix: born strengths and a
+  potential grade, natures, blood, birth (a secret birth is revealed), body (implants, cells, load, prosthetics, curse
+  mark, Kāma, tailed beast).
+- **Simulator pod** (machine) and the **simulation dimension** (`noirm:simulation`): fight copies of ninjas you've
+  fought, read or sparred (30 records, pin to keep) in four arenas (grid, forest, lake, ruins) under a wireframe dome,
+  1-3 copies at 75-150 %, with your crew if you like. Copies are holograms (a new shader: cyan ramp, scanlines, glitch
+  slices, flicker), shatter into light, drop nothing; a lethal blow only ends the simulation. A sim fight teaches ×0.8
+  up to 60. Data-rush transition, countdown, results card.
+- **Training gear:** the weighted suit (dial 1-5, −5 % speed and +12 % body XP a level; take it off after 5 minutes:
+  a crater and +25 % speed for 60 s), the chakra drain band (2 % chakra a second, Reserves and CTL XP ×1.6), the
+  blindfold (dodge, parry, perfect dodge XP ×2; you see nearby fighters as chakra silhouettes).
+- **Training drugs** (8 pills brewed at the apothecary from herbs and lab reagents, behind *drug lore* from Amado or
+  drug notes): muscle stimulant, adrenal booster, chakra expander, clarity drops, nerve tonic, pain dampener, neural
+  accelerator (the simulator teaches more and higher), and the forbidden overdrive serum (Kara's formula only; all XP ×2,
+  a brutal crash, and a chance to lose a stat point for good, never when brewed perfect).
+- **Reflex trainer** (a dart turret, 60 s, faster and faster: dodges teach Speed, hits cost posture) and **chakra press**
+  (press when the needle is in the band: CTL XP, the band shrinks; a miss costs chakra).
+- **Masters and tech:** Orochimaru, Amado, Tsubaki and Rensai like it; Jiraiya and the stone hermit frown; Might Guy
+  scorns it (a classic master: he won't teach you that day); Kakashi and Shibi shrug.
+- **Where it comes from:** bench recipes (`/noirm bench make`), shops, Amado's labs (machines in the workshop, server
+  room and arena), Kara cells (reagents, drugs, notes, the formula).
+- **Art:** `tools/sciencegen/gen_science.py`: 15 item icons, the suit and blindfold worn layers, the four machines as
+  models with full-bright lights, animated pod glass, scanner beam, sim grid and sim walls.
+- **Commands:** `/noirm gauge`, `scan`, `sim` (records, record, start, leave, pin, unpin, forget, win, clear), `gear`
+  (weights, drain, blindfold, drop), `reflex`, `press`, `tech`, `world tech`.
+- 15 new game tests (`ScienceGameTests`). Old tests updated for the drugs (Amado teaches a perk now; medical scrolls
+  never teach the overdrive serum). Flaky test fixed: `illnessSurgeAndSecondSelf` (the test player's first perk tick
+  could already roll a Kaguya flare, so the flare the test asked for was refused).
+
 ## 2026-12-10 — Genetics G2 part 2 "Prosthetics and the Kote" (= v0.40.0) (branch `claude/project-thread-88nn9f`; protocol 52)
 
 The owner chose prosthetics and the Kote before the training science. Built from their genetics answers.

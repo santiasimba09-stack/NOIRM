@@ -1,6 +1,6 @@
 # Project status
 
-_Last updated: 2026-12-10 · main at 0.39.0 (genetics G2 part 1, PR 35); 0.40.0 on the branch · protocol 52 · a short dashboard: history lives in
+_Last updated: 2026-12-10 · main at 0.40.0 (prosthetics and the Kote, PR 36); 0.41.0 on the branch · protocol 53 · a short dashboard: history lives in
 
 [`status/history.md`](status/history.md) and [`CHANGELOG.md`](CHANGELOG.md)._
 
@@ -17,7 +17,15 @@ Inuzuka hound) on top of NOIRM APX 0.1 (= v0.18.0, the baseline). Details: [`CHA
 
 ## In progress
 
-- **Genetics G2 part 2, prosthetics and the Kote (= v0.40.0)** (2026-12-10, branch `claude/project-thread-88nn9f`):
+- **S1 "Science that trains" (= v0.41.0)** (2026-12-10, branch `claude/project-thread-88nn9f`): a tech age per world
+  (classic or modern), the chakra gauge, the body scanner's potential scan, the simulator pod and its own dimension
+  (hologram copies of ninjas you met, four arenas), the weighted suit, drain band and blindfold, 8 training drugs (the
+  overdrive serum forbidden), the reflex trainer and chakra press, masters who frown on tech; commands for all of it.
+  As built: [`WAVE_SCIENCE.md`](WAVE_SCIENCE.md). Next: S2 the mindscape (0.42.0), then the owner's queued asks:
+  research and a big question page on jutsu visuals (auras, Sage Mode, Jūgo's transformation, Kāma marks, the beast
+  cloak), world-start roll and odds settings and a big trait and clan perk expansion while the owner answers, then the
+  visuals remodel. 854 game tests (full fresh run: 850 first, the 4 fixed and re-run green).
+- **Genetics G2 part 2, prosthetics and the Kote (= v0.40.0)** (2026-12-10, merged in PR 36 and released):
   arms lost for good in deadly fights (rare), prosthetic arms from scientists (the medic's veteran arm, Amado's combat
   and scientific arms) that beat a real arm, five modules, wear, breaking and repair with scientific parts; the Kote
   with scrolls in four tiers (crude to masterwork), recorded at a new tool bench or bought; seen using one in an exam or

@@ -238,7 +238,7 @@ public final class CommandGuide {
                 .add("press_hit", "/noirm press hit <0-100>", "/noirm press hit 50", true)
                 .add("tech", "/noirm tech", "/noirm tech", false)
                 .add("tech_use", "/noirm tech <use <what>|clear>", "/noirm tech use sim", true)
-                .add("drugs", "/noirm pill give <drug> [grade] [count]", "/noirm pill give noirm:neural_accelerator refined 2", true);
+                .add("drugs", "/noirm pill give <drug> [grade] [count]", "/noirm pill give neural_accelerator refined 2", true);
         section("master")
                 .add("list", "/noirm master list", "/noirm master list", false)
                 .add("spawn", "/noirm master spawn <master>", "/noirm master spawn might_guy", true)

@@ -60,11 +60,11 @@ weight 40). Worlds rolled before 0.41.0 roll theirs the first time it's needed, 
 ### The chakra gauge (an item)
 A Boruto-style handheld meter.
 - **Use it** to open the gauge screen, a hologram with:
-  - all eight stats to one decimal, each with its XP bar, the XP still needed and your growth rate ("born good at");
+  - all seven stats to one decimal, each with its XP bar, the XP still needed and your growth rate ("born good at");
   - what still teaches that stat (drills to 30, the simulator to 60, then only real fights);
   - your boosts (drugs, weights, the drain band);
   - your chakra numbers (max, regen, CTL's cost cut, WIL's strain cut);
-  - your power and class, on a radar chart of the eight stats.
+  - your power and class, on a heptagon radar of the seven stats.
 - **Use it on a ninja or player** to read their stats, class and power next to yours. This also records their chakra
   signature for the simulator.
 
@@ -149,6 +149,10 @@ and `clone_fatigue`.
   - found in Amado's labs (the arena has a pod and a reflex trainer, the server room a scanner, the workshop a press).
 
 ### Masters who frown on tech
+(As built: the classic masters with no apprenticeship and so no bond, Might Guy, the stone hermit, Tsubaki, Rensai and
+Shibi, react when you talk to them: one who scorns or frowns won't teach you for the rest of the day; one who likes it
+only says so. Jiraiya, Kakashi, Orochimaru and Amado use bond as planned.)
+
 `data/noirm/science/tech_views.json` gives each master a view: `scorn`, `frown`, `shrug` or `likes`.
 - Might Guy scorns tech. Jiraiya and the stone hermit frown. Kakashi shrugs. Orochimaru, Amado, Tsubaki and
   Rensai like it.
@@ -158,6 +162,10 @@ and `clone_fatigue`.
   - a master who likes it gives +1 bond (once a day), with a line.
 
 ### Commands
+(As built, see `docs/COMMANDS.md` section "science": also `/noirm gauge look`, `sim clear`, `sim unpin`, `gear` (state),
+`gear blindfold`, `press hit <0-100>`, `press stop`, `tech use <what>`, `tech clear`. The bench makes the lab science:
+`/noirm bench make <what>`.)
+
 - `/noirm gauge [player]`, `/noirm scan [player]` (a scan reveals, as the machine does).
 - `/noirm sim`, `sim records`, `sim record` (the ninja you look at), `sim start <record> [arena] [count] [level]
   [crew]`, `sim leave`, `sim pin|forget <record>`, `sim win`.

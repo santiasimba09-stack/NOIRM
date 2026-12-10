@@ -34,6 +34,11 @@ is purely visual and genuinely uncertain (e.g. "is the model facing forward?"). 
 - More options (FOV zoom, GUI scale, subtitles, creator screen): `tools/client-smoke/README.md`.
 - The software-GL scene looks dark; judge shape and placement, not brightness.
 - If Forge's early loading window hangs, set `earlyWindowControl = false` in `run/config/fml.toml`.
+- **"Worlds using Experimental Settings are not supported"** (a fresh `run/world` since 0.41.0's custom dimensions):
+  the client waits on that screen and never joins. Click Proceed once (it's remembered for that world):
+  `xinput.py :99 move 400 474 sleep 0.3 click 1`. The log then shows `joined the game`.
+- Typing `^` through `xinput.py type` gets lost: use `~` offsets, or `/tp @s @e[...]` then a second `/tp ... facing`.
+- In an inner dimension (the simulation), limit selectors with `distance=..80` or they can pick an entity in the overworld.
 - **Render distance is 4 chunks**: anything past about 60 blocks is not drawn, giants included. Stand within that
   (`RENDER_DISTANCE=8` in the environment raises it, slower).
 - To move the camera after joining, type commands in chat: `xinput.py :99 key t sleep 0.5 type "/tp @s 76 100 -75 0 25"

@@ -52,7 +52,7 @@ public final class AmadoGameTests {
         return player;
     }
 
-    /** His master file: a deal for a trial, his labs for a home, two procedures for lessons. */
+    /** His master file: a deal for a trial, his labs for a home, procedures for lessons (plus the drug lore since 0.41.0). */
     @GameTest(template = "empty", batch = BATCH)
     public static void heLoadsAsAMasterWithProcedures(GameTestHelper helper) {
         MasterDefinition def = MasterData.get(Amado.ID);
@@ -61,8 +61,11 @@ public final class AmadoGameTests {
         helper.assertTrue(AmadoLabs.HOME.equals(def.apprentice().home()), "he lives in his labs");
         Set<String> services = new HashSet<>();
         for (MasterDefinition.Lesson l : def.lessons()) {
-            helper.assertTrue(l.isService() && MasterPerks.known(l), "a known procedure: " + l.id());
-            services.add(l.service());
+            helper.assertTrue(MasterPerks.known(l), "a known procedure or perk: " + l.id());
+            helper.assertTrue(l.isService() || MasterPerks.DRUG_LORE.equals(l.perk()), "procedures, and the drug lore: " + l.id());
+            if (l.isService()) {
+                services.add(l.service());
+            }
         }
         helper.assertTrue(services.containsAll(List.of(MasterPerks.ENGINEERED_SURGERY, MasterPerks.REMOVE_KILL_SWITCH)), "both procedures");
         helper.succeed();

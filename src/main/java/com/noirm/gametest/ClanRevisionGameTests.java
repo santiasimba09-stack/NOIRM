@@ -226,6 +226,7 @@ public final class ClanRevisionGameTests {
     public static void illnessSurgeAndSecondSelf(GameTestHelper helper) {
         Player kaguya = member(helper, "kaguya");
         helper.assertTrue(Perks.get(data(kaguya), Perk.ILLNESS) > 0f, "the Kaguya illness");
+        kaguya.removeAllEffects(); // member()'s first perk tick (tickCount 0) may already have rolled a flare
         helper.assertTrue(ClanCanonEvents.illness(kaguya, true) && kaguya.hasEffect(MobEffects.WEAKNESS), "a flare weakens");
         Player jugo = member(helper, "jugo");
         ClanCanonEvents.reset(jugo);
