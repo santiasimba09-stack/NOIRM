@@ -242,6 +242,42 @@ public final class ClanRevisionGameTests {
         helper.succeed();
     }
 
+    /** Jūgo's kin soak up nature energy on their own, never fade or turn to stone, and a full body overflows into a rage. */
+    @GameTest(template = "empty", batch = BATCH)
+    public static void jugosKinAbsorbNatureEnergy(GameTestHelper helper) {
+        Player jugo = member(helper, "jugo");
+        ShinobiData d = data(jugo);
+        helper.assertTrue(Perks.get(d, Perk.NATURE_ABSORB) > 0f && com.noirm.senjutsu.Sage.vessel(d), "Jūgo's kin are vessels");
+        d.senjutsu().setNatureEnergy(0f);
+        for (int i = 0; i < 200; i++) {
+            com.noirm.senjutsu.Meditation.tick(jugo, d);
+        }
+        float after = d.senjutsu().natureEnergy();
+        helper.assertTrue(after > 0.5f, "ten seconds without meditating fill it: " + after);
+        Player nara = member(helper, "nara");
+        data(nara).senjutsu().setNatureEnergy(10f);
+        for (int i = 0; i < 200; i++) {
+            com.noirm.senjutsu.Meditation.tick(nara, data(nara));
+        }
+        helper.assertTrue(data(nara).senjutsu().natureEnergy() < 10f, "anyone else's fades");
+        // Far past the safe limit: no stone for them.
+        d.senjutsu().setNatureEnergy(90f);
+        for (int i = 0; i < 40; i++) {
+            com.noirm.senjutsu.Sage.tick(jugo, d);
+        }
+        helper.assertTrue(d.senjutsu().sage().petrification() == 0f && d.senjutsu().natureEnergy() >= 89.9f,
+                "held without venting or petrifying: " + d.senjutsu().natureEnergy());
+        // Full to the brim: the rage breaks out and the energy drops to the safe limit.
+        d.senjutsu().setNatureEnergy(com.noirm.senjutsu.Meditation.NATURE_MAX - 0.001f);
+        com.noirm.senjutsu.Meditation.absorb(jugo, d, 1f);
+        helper.assertTrue(jugo.hasEffect(MobEffects.DAMAGE_BOOST) && jugo.hasEffect(MobEffects.CONFUSION), "the overflow rage");
+        helper.assertTrue(d.senjutsu().natureEnergy() <= com.noirm.senjutsu.Sage.safeLimit(d) + 0.01f,
+                "drained back to the safe limit: " + d.senjutsu().natureEnergy());
+        helper.assertTrue(com.noirm.senjutsu.Meditation.absorbFactor(helper.getLevel(), helper.absolutePos(new net.minecraft.core.BlockPos(1, 1, 1)), 1f) > 0f,
+                "a factor anywhere");
+        helper.succeed();
+    }
+
     // ---------------------------------------------------------------- relations
 
     /** Rivals, the Chinoike grudge, Senju–Uzumaki kin. */

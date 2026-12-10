@@ -302,4 +302,25 @@ public final class DownedGameTests {
         }
         helper.succeed();
     }
+
+    /** The owner, 2026-12-09: "make ninjas deactivate fight mode when downed, im getting attacked by dying ninjas". */
+    @GameTest(template = "empty", batch = "noirm_downed_stop", timeoutTicks = 100)
+    public static void aDownedNinjaStopsFighting(GameTestHelper helper) {
+        ServerPlayer player = player(helper);
+        try {
+            SparringNinja enemy = ninja(helper);
+            enemy.setTarget(player);
+            helper.assertTrue(enemy.getTarget() == player, "it's fighting you");
+            com.noirm.ally.Crew.yieldTo(enemy, player);
+            helper.assertTrue(enemy.isYielded() && enemy.getTarget() == null, "down: it drops its target");
+            enemy.setTarget(player);
+            helper.assertTrue(enemy.getTarget() == null, "and takes no new one while it's down");
+            helper.assertFalse(new com.noirm.entity.NinjaFightGoal(enemy).canUse(), "its fight goal won't run");
+            helper.assertTrue(com.noirm.jutsu.ModeSystem.activeModes(enemy).isEmpty(), "no mode stays on");
+            enemy.discard();
+        } finally {
+            done(helper, player);
+        }
+        helper.succeed();
+    }
 }

@@ -50,6 +50,7 @@ public final class Noirm {
         com.noirm.hiraishin.HiraishinItems.register(modBus); // the Flying Raijin kunai and the Space-Time Formula scroll
         com.noirm.pills.PillItems.register(modBus); // foods, herbs, pills and the apothecary (docs/PILLS.md)
         com.noirm.dna.DnaRegistry.register(modBus);
+        com.noirm.amado.AmadoRegistry.register(modBus); // Amado: his labs, lab notes, his surgeries (docs/WAVE_GENETICS.md G2)
         com.noirm.orochimaru.OrochimaruRegistry.register(modBus); // Orochimaru: the Curse Mark, his items (docs/WAVE_OROCHIMARU.md) // clan DNA, Hashirama cells, the gene lab (docs/WAVE_DNA.md)
         com.noirm.registry.NoirmMenus.register(modBus);
         com.noirm.vfx.NoirmParticles.register(modBus);

@@ -1,0 +1,7 @@
+{
+  "type": "noirm:amado_lab",
+  "biomes": "#noirm:has_structure/amado_lab",
+  "step": "underground_structures",
+  "terrain_adaptation": "none",
+  "spawn_overrides": {}
+}

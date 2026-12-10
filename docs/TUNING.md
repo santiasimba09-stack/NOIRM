@@ -45,6 +45,7 @@ Ranges are "safe" in the sense that nothing breaks; outside them, things still w
 | Wish | File and key | What the number means | Safe range | Apply |
 |---|---|---|---|---|
 | Bigger (or smaller) Uzumaki chakra | `data/noirm/clans/uzumaki.json` → `perks.chakra_pool` | The pool is ×(1 + this). `99` = 100× a normal ninja's | 0–200 | data + `/reload` |
+| Jūgo's kin fill with nature energy faster / slower | `data/noirm/clans/jugo.json` → `perks.nature_absorb` (0.25); `senjutsu/Meditation` → `ABSORB_INDOORS` (0.3), `ABSORB_NATURE_MAX` (2) | Nature energy a second on open ground (100 = full, then the overflow rage); indoors ×0.3; among plants up to ×2 | 0.05–1 | data + `/reload` (the factors: code) |
 | Uzumaki jinchūriki pool | same file → `perks.jinchuriki_pool` | With a beast inside, the pool is ×(1 + `chakra_pool` + this) | 0–200 | data + `/reload` |
 | Any clan's bonuses | `data/noirm/clans/<clan>.json` → `perks` | Each key is a perk (meanings in `com.noirm.traits.Perk`). `0.35` = +35% for percent perks; `max_health: 10` = +10 health points (5 hearts) | percent perks −0.9…3 | data + `/reload` |
 | Clan odds (who you roll) | `data/noirm/clan_odds/canon.json` → `canon_share`, `weights.<clan>` | `canon_share`: chance a new character is a canon clan (0.8 = 80%). `weights`: relative odds between canon clans (Nara 60 vs Uchiha 35 = Nara is ~1.7× as likely) | `canon_share` 0–1; weights 0–200 (0 = never) | data + `/reload` (affects new characters and NPCs) |
@@ -76,6 +77,7 @@ Ranges are "safe" in the sense that nothing breaks; outside them, things still w
 | Jutsu damage | `data/noirm/jutsu/<nature>/<jutsu>.json` → `params.damage` | Health points per hit (20 = a full vanilla health bar) | 1–60 | data + `/reload` |
 | Jutsu cost / cooldown | same file → `chakra_cost`, `cooldown` | Chakra points; cooldown in **ticks** (20 ticks = 1 second) | cost 1–500; cooldown 0–6000 | data + `/reload` |
 | Jutsu size and reach | same file → `params.radius`, `params.range` | Blocks | radius 0.5–15; range 2–64 | data + `/reload` |
+| More or fewer modes at once | `jutsu/ModeSystem` → `MAX_STACK` (3); a mode's group: jutsu JSON → `mode.group` (default: the Gates share one, otherwise the jutsu's folder) | Modes active together (a 4th drops the oldest); modes of one group replace each other | 1–5 | code (`MAX_STACK`), data + `/reload` (group) |
 | When a jutsu unlocks | same file → `unlock.after` and `unlock.mastery` | Needs that other jutsu at this many stars (★1–★5, or up to Lv 10 for a jutsu with `max_mastery` 10) | mastery 1–10 | data + `/reload` |
 | A jutsu's mastery ceiling | same file → `max_mastery` | Highest mastery level (default 5). Levels 6–10 need 250 / 400 / 600 / 850 / 1150 casts and add +10% power and −4% cooldown each (the Hyūga techniques have 10) | 1–10 | data + `/reload` |
 | A jutsu costs no chakra | same file → `"chakra_free": true` | A body art: no chakra cost, no Reserves gate, power follows Taijutsu, no clan `jutsu_power` penalty (the Hyūga techniques) | true / false | data + `/reload` |
@@ -166,6 +168,7 @@ Ranges are "safe" in the sense that nothing breaks; outside them, things still w
 | The lab or a medic matter more | config `dna.labFactor`, `dna.helperFactor` | The chance × this at the lab / with a medic crew mate | 0.3–1 | config |
 | Rejection shorter / longer | config `dna.rejectionDays` | In-game days of weakness after a rejection | 0.5–10 | config |
 | New blood settles faster | config `dna.expressionDays` | Days for good perks to grow from 20 % to 100 % | 0–20 | config |
+| More implants go in clean (no side effects) | config `dna.cleanChance` | Rejection odds at or under which an implant is clean: full strength at once, no clan weaknesses, no load (1 = every implant that takes) | 0–1 (0.25) | config |
 | Carry more clans before glitches | config `dna.loadThreshold`, `dna.glitchChance` | Load before glitches (each clan 1, medicine +3 at most); chance per minute per point over | 1–10; 0–0.5 | config |
 | Less hunter heat for implants | config `dna.heatPerClan` | Heat per implanted clan (the cells add 10) | 0–15 | config |
 | Hashirama cells kill less / more | config `dna.hashiramaBaseSurvival` | Survival before blood (Senju +0.5, Uzumaki +0.4), vitality, medicine, lab | 0–0.5 | config |
@@ -262,6 +265,15 @@ Ranges are "safe" in the sense that nothing breaks; outside them, things still w
 | Parents teach more often, heal faster | `data/noirm/living/tuning.json` → `parents.teach_cooldown_days` (1), `visit_range` (64), `lost_find_range` (24), `hurt_days` (3), `drill_xp` (40) | Days between lessons; blocks; days hurt; drill XP | — | `/reload` |
 | The rival grows faster or slower | `data/noirm/living/tuning.json` → `rival.growth_per_day` (1.5), `catch_up_gap` (0.3), `catch_up_factor` (2), `max_level` (200), `start_factor` (1) | Level points a day; how far behind before they push harder; cap; start vs your power | growth 0–5 | `/reload` |
 | The rival shows up less, takes less | `data/noirm/living/tuning.json` → `rival.enabled` (true), `action_chance` (0.7), `flee_health` (0.3), `win_ryo_share` (0.1), `master_away_days` (2), `beaten_xp` (80) | Chance they act each day; health share at which they flee; share of your ryo they take when they win | — | `/reload` |
+
+### Amado and his labs (docs/WAVE_GENETICS.md G2)
+| Wish | Where | Meaning | Safe range | How |
+|---|---|---|---|---|
+| His procedures cost more / less | `data/noirm/masters/amado.json` → `lessons[].ryo` (surgery 3000, kill switch 800) and `trial` (samples, lab notes, wait days) | Ryo, then the errands and days before he operates | ryo 0–20000 | data + `/reload` |
+| He trusts you sooner / later | `amado/Amado` → `TRUST_BOND` (10, the "acquaintance" bond tier) | Bond needed before he offers his deal | 0–150 | code |
+| What he loves as gifts | `amado.json` → `apprenticeship.loves`, `likes`, `dislikes` | Items and how much bond they give (the usual gift rules) | — | data + `/reload` |
+| More or fewer labs | `data/noirm/worldgen/structure_set/amado_labs.json` → `spacing` (60), `separation` (30); biomes: `tags/worldgen/biome/has_structure/amado_lab.json` | Chunks between lab chances (a lab per ~60×60 chunks at most) | spacing 30–200 | data, new chunks only |
+| Labs nearer spawn | `amado/AmadoLabStructure` → `MIN_DISTANCE` (800) | No lab within this many blocks of the world's centre (0, 0) | 0–3000 | code |
 
 ## Telling Claude what you changed
 

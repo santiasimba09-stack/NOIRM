@@ -172,7 +172,9 @@ public final class HistoryRoll {
             } catch (IllegalArgumentException ex) {
                 kind = Legendary.Kind.SHADOW;
             }
-            BingoEntry e = book.add(level, r, true, kind, area);
+            // the page's own details (name, clan) draw from their own source: the world's clan list changes as clans are
+            // generated, and must not shift the rest of the roll (the same seed rolls the same history)
+            BingoEntry e = book.add(level, RandomSource.create(r.nextLong()), true, kind, area);
             e.role = SWORDSMAN;
             e.roleData = s.id;
             String given = LivingData.str(m, "given", "");
@@ -227,7 +229,8 @@ public final class HistoryRoll {
             }
             float x = r.nextFloat();
             if (x < sealed) {
-                BingoEntry e = book.add(level, r, true, Legendary.Kind.BEAST, BingoBook.pickArea(level, r, minD, maxD));
+                RandomSource page = RandomSource.create(r.nextLong()); // as for the swordsmen: the page can't shift the roll
+                BingoEntry e = book.add(level, page, true, Legendary.Kind.BEAST, BingoBook.pickArea(level, r, minD, maxD));
                 e.tails = t;
                 e.role = JINCHURIKI;
                 e.roleData = String.valueOf(t);
@@ -305,7 +308,7 @@ public final class HistoryRoll {
             h.camps.add(c);
         }
         BingoBook book = BingoBook.get(level.getServer());
-        BingoEntry e = book.add(level, r, false, null, BingoBook.pickArea(level, r, 600, 1600));
+        BingoEntry e = book.add(level, RandomSource.create(r.nextLong()), false, null, BingoBook.pickArea(level, r, 600, 1600));
         e.role = CAPTAIN;
         e.given = BingoBook.name(r);
         e.strength = LivingData.num("purge.captain_strength", 150f);

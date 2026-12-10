@@ -34,7 +34,8 @@ class NinjaThrowGoal extends Goal {
     @Override
     public boolean canUse() {
         LivingEntity target = ninja.getTarget();
-        return target != null && target.isAlive() && !NinjaArsenal.throwable(ninja).isEmpty();
+        return target != null && target.isAlive() && !NinjaArsenal.throwable(ninja).isEmpty()
+                && !ninja.isYielded() && !com.noirm.downed.Carry.isCarried(ninja); // never while down
     }
 
     @Override

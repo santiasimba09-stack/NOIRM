@@ -2,6 +2,48 @@
 
 Newest first. One entry per working session or PR.
 
+## 2026-12-10 — Genetics G2 part 1 "Amado and his labs" (= v0.39.0) (branch `claude/project-thread-88nn9f`; protocol 51, no packet changes)
+
+The owner's asks: Amado and his labs (every detail, large, a test build), modes that stack, downed ninjas that stop
+fighting, Jūgo's clan absorbing nature energy on its own (plus a search for similar slips), and DNA implants without
+side effects when done well.
+
+- **Amado's labs** (`com.noirm.amado.AmadoLabs`, worldgen `amado_lab` / `amado_labs`): a rare hidden bunker under an
+  old weather station (hut, humming mast, dish, a ladder shaft down) in open, dry and cold biomes, about 63 × 61
+  blocks over **two floors** and **14 named rooms**: airlock, cryo hall (pods, Akebi's pink pod), surgery,
+  prosthetics workshop, his office (journal, safe), living quarters, the stairwell; below, the hub (Kara's file),
+  growth vats, server room, test arena, Kāma research, generator and the sample freezer. Each room has its own
+  furniture, sounds and loot (lab notes, DNA samples, four lore books). The first visit greets you, and each room
+  names itself the first time you step in. Amado waits behind his desk.
+- **Amado** (`data/noirm/masters/amado.json`, `amado/Amado`): a master who doesn't fight. His trust is a **deal**:
+  bond 10 (gifts: samples, cells, lab notes; parts like redstone and copper), then talk and shake on it. Then his
+  **procedures** open: the **engineered body surgery** (3,000 ryo, 4 samples, 3 lab notes, 2 days) and **removing a kill
+  switch** (800 ryo, 2 lab notes). He names whose switch you carry. Three arcs (first cut, the rebuilt body, Kara's
+  loose ends), a title and graduation gifts. Rumours point to his nearest lab.
+- **The engineered body by surgery:** the same limbs and dial as the birth, with Amado's kill switch in it.
+- **`/noirm amado`**: status, rooms, lab, tp, room, summon, trust, deal, surgery, notes.
+- **Modes stack** (`jutsu/ModeSystem`): up to 3 modes at once from different groups (the Gates, a limb, a clan mode,
+  Sage Mode…). A new mode of the same group replaces the old one; a 4th drops the oldest. Speed bonuses add up,
+  damage and defence multiply.
+- **Downed ninjas stop fighting:** a ninja who yields drops its target, lowers its guard, leaves fight mode, cancels
+  jutsu and ends its modes, and won't pick a new target while down or carried.
+- **Jūgo's kin absorb nature energy** (`nature_absorb` perk, `Meditation.absorb`): it fills on its own (faster outdoors
+  among plants, slow indoors), never fades, never turns them to stone, and a full body breaks out in a rage (the
+  clan's surge) and drops back to the safe limit. Meditating or Sage Mode holds it.
+- **Clan audit:** every clan perk key is read by code and every clan jutsu, talent and style exists; the canon
+  signature check found Jūgo's absorption as the one missing trait.
+- **A well-done DNA implant has no side effects** (the owner's call): if its rejection odds were 25 % or less (a pure
+  sample, the gene lab, a medic, a good procedure, medical skill), it goes in **clean**: full strength at once, none
+  of the clan's weaknesses, no genetic load and so no glitches. A rough implant (done badly) still brings them.
+  `/noirm dna` shows clean or rough, `/noirm dna odds` the clean line, `/noirm dna implant <clan> [purity] [clean|rough]`
+  picks one. Implants from older saves count as clean. Config `dna.cleanChance` (new; existing config files get it
+  with the default).
+- **The world roll is reproducible again:** the same seed always rolls the same history. Swordsman, jinchūriki and purge
+  captain pages now draw their names and clans from their own random source, so clans generated along the way no longer
+  shift the rest of the roll (`theWorldRollIsTheSameForTheSameSeed` failed on some full runs).
+- Tests: `AmadoGameTests` (6), `ModeStackGameTests` (2), `aDownedNinjaStopsFighting`, `jugosKinAbsorbNatureEnergy`,
+  `aCleanImplantHasNoSideEffects`.
+
 ## 2026-12-09 — Genetics G1 "Born different" (= v0.38.0) (PR 34, branch `claude/project-thread-88nn9f`; protocol 51)
 
 The first genetics build wave, from the owner's answers ([`research/genetics/answers.md`](research/genetics/answers.md))

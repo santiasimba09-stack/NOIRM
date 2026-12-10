@@ -102,6 +102,24 @@ note asks for everything to meet in **character creation**, so every run starts 
   clone's Mitsuki look in the creator, the Kāma's marks on the skin, Amado as an NPC who can use the kill switch on
   purpose, and removing it by surgery (G2).
 
+### G2 part 1 as built (v0.39.0, protocol 51, branch `claude/project-thread-88nn9f`)
+The owner asked for "Amado and his labs, every lab detail, large, a test build" (and not to go too hard), so this
+part is Amado and the labs; prosthetics, the Kote and the "Amado's lab child" birth wait for G2 part 2.
+- **Labs:** `amado/AmadoLabs` builds one code piece per chunk (the Orochimaru hideout pattern): `AmadoLabStructure`,
+  `AmadoLabPiece`, `worldgen/structure/amado_lab.json`, set `amado_labs` (spacing 60, separation 30, kept 20 chunks
+  from hidden villages), biome tag `has_structure/amado_lab`. Upper floor 12 below the surface, lower floor 9 below that.
+  Rooms are `AmadoLabs.ROOMS` (id, floor, box, named); `AmadoLabs.Registry` (SavedData `noirm_amado_labs`) remembers
+  labs and the rooms each player has seen. `ambience` plays the hum and room sounds and shows names; `appear` puts
+  Amado at his desk.
+- **Amado:** a canon master with `trial: amado_trust`. `Amado.talk` (an `Apprentices` talk listener) holds you at
+  "wary" below bond 10, then offers the deal (a clickable choice); the master screen's test button talks instead of
+  sparring (`MasterSystem.startSpar`). Lessons are services (`MasterPerks.ENGINEERED_SURGERY`, `REMOVE_KILL_SWITCH`)
+  with ryo and errand/wait trials. `MasterRoaming.labHome` treats `amado_lab` like Orochimaru's hideouts.
+- **Surgery:** `Engineered.surgery(player, data, "amado")` sets `DnaData.surgery` and `maker`, arms the kill switch and
+  teaches the limbs; `Births.body` and `Births.contribute` read the surgery like a birth; `Births.maker` names the
+  surgeon first.
+- **Item:** `lab_notes` (`AmadoRegistry`), found in the labs, asked for by his procedures and loved as a gift.
+
 ## Rules for every phase
 - **Canon first, with evidence tiers.** The tiers are manga > official databook > anime > novel or film > game, as
   in `docs/clans/clans_research.md`.

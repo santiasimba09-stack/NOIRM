@@ -53,7 +53,7 @@ import java.util.Set;
  * shield makes them guard rather than dodge. Swords and the like just make their hits count
  * more (that's in {@code CombatSystem}).
  */
-class NinjaFightGoal extends Goal {
+public class NinjaFightGoal extends Goal {
     private static final double ATTACK_RANGE = 2.7;
     private static final float BASE_REACTION_CHANCE = 0.25f;
 
@@ -189,7 +189,7 @@ class NinjaFightGoal extends Goal {
     /** Bow drawn (or crossbow loading) for this many ticks. */
     private int drawTicks;
 
-    NinjaFightGoal(SparringNinja ninja) {
+    public NinjaFightGoal(SparringNinja ninja) {
         this.ninja = ninja;
         setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
     }
@@ -197,7 +197,7 @@ class NinjaFightGoal extends Goal {
     @Override
     public boolean canUse() {
         LivingEntity target = ninja.getTarget();
-        return target != null && target.isAlive();
+        return target != null && target.isAlive() && !ninja.isYielded() && !com.noirm.downed.Carry.isCarried(ninja); // never while down
     }
 
     @Override

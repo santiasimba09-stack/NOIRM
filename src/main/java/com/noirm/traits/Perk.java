@@ -142,6 +142,12 @@ public enum Perk {
     ILLNESS(Kind.CHANCE, true),
     /** Badly hurt, the body may soak up nature energy on its own: a surge of strength it doesn't control (Jūgo's kin). */
     NATURE_SURGE(Kind.CHANCE, false),
+    /**
+     * Nature energy soaked up every second without meditating, always (Jūgo's kin, Meditation.absorb): outdoors ×1 to ×2
+     * with the nature around, indoors or underground ×0.3. These bodies hold it without turning to stone (Sage.tick); a body
+     * full to the brim breaks out in a rage instead (Meditation.overflow), unless it is meditating or in Sage Mode.
+     */
+    NATURE_ABSORB(Kind.FLAT, false),
     /** Badly hurt, a second self may take over: illusions burst onto everyone near, the user reels (the Kurama). */
     SECOND_SELF(Kind.CHANCE, false),
     /** The Caged Bird seal of the Hyūga branch house: the eyes are shielded (no blindness or darkness takes hold). */

@@ -130,6 +130,9 @@ public final class MasterSystem {
         if (com.noirm.orochimaru.DarkBargain.wants(player, master)) {
             return com.noirm.orochimaru.DarkBargain.start(player, master); // Orochimaru's bargain goes through talk
         }
+        if (com.noirm.amado.Amado.is(master)) {
+            return com.noirm.amado.Amado.start(player, master); // Amado doesn't fight: his trust is a deal, made by talking
+        }
         if (com.noirm.jiraiya.ImpressTest.wants(player, master)) {
             return com.noirm.jiraiya.ImpressTest.start(player, master); // Jiraiya reads; his tadpoles test you
         }

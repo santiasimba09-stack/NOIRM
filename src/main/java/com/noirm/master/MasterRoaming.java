@@ -139,10 +139,15 @@ public final class MasterRoaming {
         for (var entry : MasterData.all().entrySet()) {
             MasterDefinition def = entry.getValue();
             if (Apprentices.isCanon(def) && (MEMORIAL_STONE.equals(def.apprentice().home()) || HOT_SPRING.equals(def.apprentice().home())
-                    || com.noirm.orochimaru.Hideouts.HOME.equals(def.apprentice().home()))) {
+                    || labHome(def.apprentice().home()))) {
                 tickMaster(overworld, entry.getKey(), def);
             }
         }
+    }
+
+    /** Masters who live in their labs (Orochimaru's hideouts, Amado's bunkers): they appear when someone comes in. */
+    public static boolean labHome(String home) {
+        return com.noirm.orochimaru.Hideouts.HOME.equals(home) || com.noirm.amado.AmadoLabs.HOME.equals(home);
     }
 
     private static void tickMaster(ServerLevel level, ResourceLocation id, MasterDefinition def) {
@@ -156,7 +161,7 @@ public final class MasterRoaming {
             }
             return;
         }
-        if (com.noirm.orochimaru.Hideouts.HOME.equals(def.apprentice().home())) {
+        if (labHome(def.apprentice().home())) {
             // he lives in his labs: he comes when someone enters one (Hideouts.appear) and goes when nobody's near
             if (master != null && !master.isSparring() && master.mode() == MasterNinja.Mode.CALM && level.getNearestPlayer(master, LEAVE_RANGE) == null) {
                 leave(master);
@@ -382,9 +387,11 @@ public final class MasterRoaming {
         }
         MasterDefinition def = MasterData.get(id);
         boolean spring = def != null && HOT_SPRING.equals(def.apprentice().home());
-        if (def != null && com.noirm.orochimaru.Hideouts.HOME.equals(def.apprentice().home())) {
-            // missing ninja: the rumour points at the nearest of his labs
-            BlockPos lab = com.noirm.orochimaru.Hideouts.nearest(player.serverLevel(), player.blockPosition());
+        if (def != null && labHome(def.apprentice().home())) {
+            // missing ninja (Orochimaru), a scientist's bunker (Amado): the rumour points at the nearest of his labs
+            BlockPos lab = com.noirm.amado.AmadoLabs.HOME.equals(def.apprentice().home())
+                    ? com.noirm.amado.AmadoLabs.nearest(player.serverLevel(), player.blockPosition())
+                    : com.noirm.orochimaru.Hideouts.nearest(player.serverLevel(), player.blockPosition());
             return lab == null ? Component.translatable(base + ".rumour")
                     : Component.translatable(base + ".rumour_near", (int) Math.sqrt(lab.distSqr(player.blockPosition())), compass(player.blockPosition(), lab));
         }

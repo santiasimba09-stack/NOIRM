@@ -1,0 +1,12 @@
+{
+  "structures": [
+    { "structure": "noirm:amado_lab", "weight": 1 }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 60,
+    "separation": 30,
+    "salt": 2093847561,
+    "exclusion_zone": { "other_set": "noirm:hidden_villages", "chunk_count": 20 }
+  }
+}

@@ -318,6 +318,31 @@ public class SparringNinja extends PathfinderMob implements CombatStats, CombatL
         yieldedTo = to;
         yieldedUntil = until;
         setPose(net.minecraft.world.entity.Pose.SWIMMING); // down: prone, crawling (docs/WAVE_DOWNED_POLISH.md)
+        if (!level().isClientSide() && to != null) {
+            stopFighting();
+        }
+    }
+
+    /**
+     * Down: the fight is over for them (the owner, 2026-12-09: "im getting attacked by dying ninjas"). No target, the
+     * swing they were winding up is cut off, their jutsu and modes end, the guard drops.
+     */
+    public void stopFighting() {
+        super.setTarget(null);
+        com.noirm.combat.CombatSystem.stun(this, 2); // cuts off a swing in its wind-up
+        com.noirm.combat.CombatSystem.setGuard(this, false);
+        com.noirm.combat.CombatSystem.setCombatMode(this, false);
+        com.noirm.jutsu.JutsuCaster.cancel(this);
+        com.noirm.jutsu.ModeSystem.end(this);
+    }
+
+    /** A downed ninja takes no new target (until they're hit and fight on, or get back up). */
+    @Override
+    public void setTarget(@javax.annotation.Nullable LivingEntity target) {
+        if (target != null && !level().isClientSide() && (isYielded() || com.noirm.downed.Carry.isCarried(this))) {
+            return;
+        }
+        super.setTarget(target);
     }
 
     /** Carried to safety by a group mate (downed.Carry): back on their feet, wounded, with their group. */

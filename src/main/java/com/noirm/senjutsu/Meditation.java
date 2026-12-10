@@ -64,6 +64,10 @@ public final class Meditation {
     public static final int NATURE_BLOCKS_FOR_MAX = 80;
     /** Gain multiplier deep in nature (1 on bare stone, up to this in a forest or by a pond). */
     public static final float NATURE_MAX_MULTIPLIER = 3f;
+    /** Passive absorption (Perk.NATURE_ABSORB): indoors or underground it slows to this share … */
+    public static final float ABSORB_INDOORS = 0.3f;
+    /** … and under the open sky the nature around raises it up to this (a forest doubles it). */
+    public static final float ABSORB_NATURE_MAX = 2f;
     /** Extra gain at night (the one small bonus: the world is quiet). */
     public static final float NIGHT_BONUS = 1.5f;
     /** "In a fight": hurt, or hurt something, in the last 5 seconds. */
@@ -189,7 +193,10 @@ public final class Meditation {
     public static void tick(Player player, ShinobiData data) {
         MeditationData m = data.senjutsu();
         if (!m.isMeditating()) {
-            if (m.natureEnergy() > 0f && !m.sage().active()) { // Sage Mode burns it instead (SageMode)
+            float absorb = com.noirm.traits.Perks.get(data, com.noirm.traits.Perk.NATURE_ABSORB);
+            if (absorb > 0f) {
+                absorb(player, data, absorb); // Jūgo's kin: it never fades, it keeps coming
+            } else if (m.natureEnergy() > 0f && !m.sage().active()) { // Sage Mode burns it instead (SageMode)
                 m.setNatureEnergy(m.natureEnergy() - NATURE_FADE_PER_TICK);
                 syncEnergy(data);
             }
@@ -231,6 +238,49 @@ public final class Meditation {
         if (ticks % PARTICLE_INTERVAL == 0) {
             particles(player, m.natureEnergy() / NATURE_MAX);
         }
+    }
+
+    // ---------------------------------------------------------------- bodies that absorb it on their own (Jūgo's kin)
+
+    /**
+     * One tick of passive absorption ({@link com.noirm.traits.Perk#NATURE_ABSORB}, {@code perSecond} energy a second
+     * on bare open ground). Full to the brim outside Sage Mode, the body overflows (public so tests can drive it).
+     */
+    public static void absorb(Player player, ShinobiData data, float perSecond) {
+        MeditationData m = data.senjutsu();
+        if (m.sage().isStatue() || player.isSpectator()) {
+            return;
+        }
+        if (player.tickCount % NATURE_SCAN_INTERVAL == 0) {
+            m.setNatureFactor(natureFactor(player.level(), player.blockPosition()));
+        }
+        float gain = perSecond / 20f * absorbFactor(player.level(), player.blockPosition(), m.natureFactor());
+        m.setNatureEnergy(Math.min(NATURE_MAX, m.natureEnergy() + gain));
+        if (m.natureEnergy() >= NATURE_MAX && !m.sage().active()) {
+            overflow(player, data);
+        }
+        syncEnergy(data);
+    }
+
+    /** How fast a vessel absorbs here: under the open sky ×1 to ×2 with the nature around, indoors or underground {@link #ABSORB_INDOORS}. */
+    public static float absorbFactor(Level level, BlockPos pos, float natureFactor) {
+        if (!level.canSeeSky(pos.above())) {
+            return ABSORB_INDOORS;
+        }
+        return 1f + (natureFactor - 1f) * (ABSORB_NATURE_MAX - 1f) / (NATURE_MAX_MULTIPLIER - 1f);
+    }
+
+    /** A vessel full to the brim: the energy breaks out as a rage (the clan's surge) and drains back to the safe limit. */
+    public static void overflow(Player player, ShinobiData data) {
+        MeditationData m = data.senjutsu();
+        m.setNatureEnergy(Math.min(m.natureEnergy(), Sage.safeLimit(data)));
+        com.noirm.traits.ClanCanonEvents.surge(player);
+        notify(player, Component.translatable("message.noirm.clan.nature_overflow").withStyle(ChatFormatting.DARK_PURPLE));
+        if (player.level() instanceof net.minecraft.server.level.ServerLevel level) {
+            level.sendParticles(net.minecraft.core.particles.ParticleTypes.ANGRY_VILLAGER, player.getX(), player.getY() + player.getBbHeight() * 0.7,
+                    player.getZ(), 16, 0.5, 0.5, 0.5, 0.05);
+        }
+        syncEnergy(data);
     }
 
     /** Nature energy gained per tick with this nature multiplier (night adds {@link #NIGHT_BONUS}). */

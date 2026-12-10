@@ -141,9 +141,14 @@ public final class Sage {
         return opened(data) ? GAIN_OPEN : 1f;
     }
 
-    /** Where meditation stops drawing: your limit, except for a student opened but not yet balanced. */
+    /** A body that soaks up nature energy on its own (Perk.NATURE_ABSORB, Jūgo's kin): it holds any amount without stone. */
+    public static boolean vessel(ShinobiData data) {
+        return com.noirm.traits.Perks.get(data, com.noirm.traits.Perk.NATURE_ABSORB) > 0f;
+    }
+
+    /** Where meditation stops drawing: your limit, except for a student opened but not yet balanced (or a vessel). */
     public static float meditationCap(ShinobiData data) {
-        if (opened(data) && !balanced(data)) {
+        if (vessel(data) || opened(data) && !balanced(data)) {
             return Meditation.NATURE_MAX;
         }
         return safeLimit(data);
@@ -167,7 +172,12 @@ public final class Sage {
         float excess = energy - limit;
         boolean drawing = m.isMeditating() || SageMode.gathering(player);
         boolean creative = player.getAbilities().instabuild;
-        if (excess > 0f && !opened(data)) {
+        if (vessel(data)) {
+            // Jūgo's kin: the body holds it and never turns to stone (a full body overflows instead, Meditation.overflow).
+            if (sage.petrification() > 0f) {
+                sage.setPetrification(sage.petrification() - PETRIFY_RECOVERY / 20f);
+            }
+        } else if (excess > 0f && !opened(data)) {
             // An untrained body won't hold it: the excess just drains away.
             m.setNatureEnergy(Math.max(limit, energy - VENT_PER_SECOND * UNTRAINED_VENT_MULTIPLIER / 20f));
         } else if (excess > 0f) {

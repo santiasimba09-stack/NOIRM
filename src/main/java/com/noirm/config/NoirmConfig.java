@@ -159,6 +159,7 @@ public final class NoirmConfig {
     public static final Value<Double> DNA_REJECTION_DAYS = value("dna.rejectionDays", 3.0);
     public static final Value<Double> DNA_EXPRESSION_DAYS = value("dna.expressionDays", 5.0);
     public static final Value<Double> DNA_LOAD_THRESHOLD = value("dna.loadThreshold", 2.0);
+    public static final Value<Double> DNA_CLEAN_CHANCE = value("dna.cleanChance", 0.25);
     public static final Value<Double> DNA_GLITCH_CHANCE = value("dna.glitchChance", 0.15);
     public static final Value<Double> DNA_HEAT_PER_CLAN = value("dna.heatPerClan", 4.0);
     public static final Value<Double> HASHIRAMA_BASE_SURVIVAL = value("dna.hashiramaBaseSurvival", 0.08);
@@ -323,6 +324,8 @@ public final class NoirmConfig {
                 .defineInRange("loadThreshold", 2.0, 0.0, 100.0);
         DNA_GLITCH_CHANCE.spec = b.comment("Chance per minute, per point of load over the threshold, of a glitch (stat flicker, chakra hiccup, rejection flare).")
                 .defineInRange("glitchChance", 0.15, 0.0, 1.0);
+        DNA_CLEAN_CHANCE.spec = b.comment("An implant done with rejection odds at or under this goes in clean: full strength at once, none of the clan's weaknesses, no genetic load (1 = every implant that takes is clean, 0 = none).")
+                .defineInRange("cleanChance", 0.25, 0.0, 1.0);
         DNA_HEAT_PER_CLAN.spec = b.comment("Hunter heat per implanted clan (Hashirama cells add 10 more).")
                 .defineInRange("heatPerClan", 4.0, 0.0, 50.0);
         HASHIRAMA_BASE_SURVIVAL.spec = b.comment("Chance anyone survives Hashirama cells before blood, vitality, medicine and the lab.")
