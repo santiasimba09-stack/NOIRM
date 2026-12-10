@@ -60,23 +60,52 @@ public final class WorldClans extends SavedData {
     public Clan rollForNewcomer(RandomSource random) {
         List<Clan> canon = ClanData.canonClans();
         ClanOdds odds = ClanOdds.get();
-        if (!canon.isEmpty() && random.nextFloat() < odds.canonShare()) {
+        com.noirm.run.RunSettings run = com.noirm.run.RunSettings.current();
+        // the run's odds (docs/WAVE_UNIQUE_RUNS.md): tier and per-clan multipliers, kekkei genkai and eyes, pity
+        float[] factors = com.noirm.run.RunOdds.factors(run, com.noirm.run.RunSettings.Category.CLANS, runItems(canon, odds),
+                odds.canonShare());
+        int[] weights = new int[canon.size()];
+        int total = 0;
+        for (int i = 0; i < weights.length; i++) {
+            Clan c = canon.get(i);
             // this world's clan power map (docs/WAVE_UNIQUE.md): dominant clans turn up more, nearly extinct ones less
-            java.util.function.ToIntFunction<Clan> weight = c -> Math.max(1, Math.round(odds.weight(c) * 10
-                    * com.noirm.living.history.WorldHistory.currentWeightFactor(c.id())));
-            int total = canon.stream().mapToInt(weight).sum();
-            int roll = random.nextInt(total);
-            for (Clan clan : canon) {
-                roll -= weight.applyAsInt(clan);
-                if (roll < 0) {
-                    return clan;
-                }
-            }
+            weights[i] = factors[i] <= 0f ? 0 : Math.max(1, Math.round(odds.weight(c) * 10
+                    * com.noirm.living.history.WorldHistory.currentWeightFactor(c.id()) * factors[i]));
+            total += weights[i];
         }
-        if (!custom.isEmpty() && random.nextFloat() < KNOWN_CLAN_CHANCE) {
-            return custom.get(random.nextInt(custom.size()));
+        if (total > 0 && random.nextFloat() < com.noirm.run.RunOdds.canonShare(run, odds.canonShare())) {
+            return pickCanon(canon, weights, total, random);
+        }
+        boolean kekkeiWorld = run.has(com.noirm.run.RunSettings.Rule.KEKKEI_WORLD);
+        List<Clan> known = kekkeiWorld ? custom.stream().filter(c -> c.kekkeiGenkai().isPresent()).toList() : custom;
+        if (!known.isEmpty() && random.nextFloat() < KNOWN_CLAN_CHANCE) {
+            return known.get(random.nextInt(known.size()));
+        }
+        if (kekkeiWorld && total > 0) {
+            return pickCanon(canon, weights, total, random); // everyone has a kekkei genkai: a new clan wouldn't
         }
         return generate(random);
+    }
+
+    private static Clan pickCanon(List<Clan> canon, int[] weights, int total, RandomSource random) {
+        int roll = random.nextInt(total);
+        for (int i = 0; i < weights.length; i++) {
+            roll -= weights[i];
+            if (roll < 0) {
+                return canon.get(i);
+            }
+        }
+        return canon.get(canon.size() - 1);
+    }
+
+    /** The canon clans as odds items (base weight, kekkei genkai, eyes), in the same order. */
+    public static List<com.noirm.run.RunOdds.Item> runItems(List<Clan> canon, ClanOdds odds) {
+        List<com.noirm.run.RunOdds.Item> items = new java.util.ArrayList<>(canon.size());
+        for (Clan c : canon) {
+            String kg = c.kekkeiGenkai().orElse(null);
+            items.add(new com.noirm.run.RunOdds.Item(c.id(), odds.weight(c), kg != null, kg != null && com.noirm.run.RunOdds.EYES.contains(kg)));
+        }
+        return items;
     }
 
     @Override

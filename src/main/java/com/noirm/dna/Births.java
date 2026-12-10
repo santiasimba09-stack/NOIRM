@@ -150,23 +150,11 @@ public final class Births {
 
     // ================================================================ rolling
 
-    /** A weighted random birth (village if no data is loaded). */
+    /** A weighted random birth under the run's odds (docs/WAVE_UNIQUE_RUNS.md); village if no data is loaded. */
     public static String roll(RandomSource random) {
-        float total = 0f;
-        for (Birth b : all.values()) {
-            total += Math.max(0f, b.weight());
-        }
-        if (total <= 0f) {
-            return VILLAGE;
-        }
-        float pick = random.nextFloat() * total;
-        for (Map.Entry<String, Birth> e : all.entrySet()) {
-            pick -= Math.max(0f, e.getValue().weight());
-            if (pick <= 0f) {
-                return e.getKey();
-            }
-        }
-        return VILLAGE;
+        String id = com.noirm.run.RunCatalog.pick(com.noirm.run.RunSettings.Category.BIRTHS,
+                com.noirm.run.RunCatalog.serverItems(com.noirm.run.RunSettings.Category.BIRTHS), 1f, random);
+        return id == null ? VILLAGE : id;
     }
 
     /** The share of births that are {@code id} (0–1), from the weights. */

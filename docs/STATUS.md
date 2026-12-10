@@ -1,6 +1,6 @@
 # Project status
 
-_Last updated: 2026-12-10 · main at 0.41.0 (science that trains, PR 37); 0.42.0 on the branch · protocol 54 · a short dashboard: history lives in
+_Last updated: 2026-12-10 · main at 0.42.0 (the mindscape, PR 38); 0.43.0 on the branch · protocol 55 · a short dashboard: history lives in
 
 [`status/history.md`](status/history.md) and [`CHANGELOG.md`](CHANGELOG.md)._
 
@@ -17,14 +17,19 @@ Inuzuka hound) on top of NOIRM APX 0.1 (= v0.18.0, the baseline). Details: [`CHA
 
 ## In progress
 
-- **S2 "The mindscape" (= v0.42.0)** (2026-12-10, branch `claude/project-thread-88nn9f`): a dimension inside your
+- **Unique runs wave 1, "The world table" (= v0.43.0)** (2026-12-10, branch `claude/project-thread-88nn9f`): a
+  screen before each new world (a map on a desk) with presets, rerolls per part plus a shared pool, pity, odds in six
+  canon tiers with multipliers per tier and per item (live odds shown), world rules (scarce chakra, no hand seals, free
+  beasts, everyone kekkei genkai, long days) and a surprise quirk, era, people and storyteller, share codes; the run
+  card with the Child of Fate title; the creator shows real odds; `/noirm run`. The first of 17 waves planned from the
+  owner's 539 answers ([`WAVE_UNIQUE_RUNS.md`](WAVE_UNIQUE_RUNS.md); plan doc
+  https://claude.ai/artifact/3HQnrW6aAcv7TD5XgwKDxf). Next: wave 2 "Hits that land" (0.44.0). 882 game tests.
+- **S2 "The mindscape" (= v0.42.0)** (2026-12-10, merged in PR 38 and released): a dimension inside your
   mind with a flooded hall and a door per trial, nine trials (the chain of five ending in the dark self you accept, and
   one per inhabitant: beast tug-of-war, Kāma, curse mark, cells), gifts (willpower, control, losing a weakness, genjutsu
   resistance, calmer inhabitants), a mind figures shader and HUD, Taiko of the Falls at the new Falls of Truth, the mind
   seal scroll, `/noirm mind`. Also fixed far-start origins dropping new players into the void. As built:
-  [`WAVE_SCIENCE.md`](WAVE_SCIENCE.md). Next, the owner's queued asks, shaped by their answers on the "Unique Runs
-  Ideas" page (539 questions): world-start roll and odds settings, a big trait and clan perk expansion, then the
-  visuals remodel (auras, Sage Mode, Jūgo, Kāma marks, the beast cloak). 866 game tests.
+  [`WAVE_SCIENCE.md`](WAVE_SCIENCE.md). 866 game tests.
 - **S1 "Science that trains" (= v0.41.0)** (2026-12-10, merged in PR 37 and released): a tech age per world, the
   chakra gauge, the body scanner, the simulator pod and its dimension, training gear, 8 training drugs, the reflex
   trainer and chakra press, masters who frown on tech. As built: [`WAVE_SCIENCE.md`](WAVE_SCIENCE.md).
@@ -149,7 +154,7 @@ Inuzuka hound) on top of NOIRM APX 0.1 (= v0.18.0, the baseline). Details: [`CHA
 Fail now and then while the machine is busy; each passed on the next run (none root-caused):
 `woodlockingwallclosesthensplinters`, `outpostisbuilt`, `vacuumwavecutsallaround`, `despawnrules` (mostly on a freshly
 generated test world), `groupmatesjointhefight`, `dodgeIntoCounterLandsBehind`, `wavesRollOverAndCarry`,
-`ninjasCastFromTheirOwnSet`, `killingTheScoutCallsTheHuntOff` (once in a full run, 2026-12-03), `heavyHitsSplatAgainstWalls`, `catchingAMobChangesWhatItDoes`, `aHurtNinjaSwallowsABloodPill`, `npcAburameKeepsDistanceAndSpheres`, `beatenNinjaSinks` (once each in the Jiraiya wave's full run; passed alone), `amaterasuBurnsThroughWater` (2 of 6 full runs on 2026-12-03: the target took no burn damage in 50 ticks). `ninjaLandsAndStandsOnWater` (once in the living-world wave's fresh full run, 2026-12-09: the ninja stood at y=2.0; passed alone).
+`ninjasCastFromTheirOwnSet`, `killingTheScoutCallsTheHuntOff` (once in a full run, 2026-12-03), `heavyHitsSplatAgainstWalls`, `catchingAMobChangesWhatItDoes`, `aHurtNinjaSwallowsABloodPill`, `npcAburameKeepsDistanceAndSpheres`, `beatenNinjaSinks` (once each in the Jiraiya wave's full run; passed alone), `amaterasuBurnsThroughWater` (2 of 6 full runs on 2026-12-03: the target took no burn damage in 50 ticks). `ninjaLandsAndStandsOnWater` (once in the living-world wave's fresh full run, 2026-12-09: the ninja stood at y=2.0; passed alone). `badlyHurtLeaveATrail` (once in the world-table wave's fresh full run, 2026-12-10: the bleeding ninja lost health while pacing; passed alone twice).
 `wardsCoverTheHiddenVillage` and `wardsBuildTheSameVillageAsTheCore` (seen on the Jiraiya wave's fresh world) fail for some world seeds (a seed-dependent edge check, seen on the masters wave's fresh test world; not root-caused).
 
 ## Where the rest went

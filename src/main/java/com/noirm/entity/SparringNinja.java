@@ -261,7 +261,7 @@ public class SparringNinja extends PathfinderMob implements CombatStats, CombatL
         // Their clan's pool counts, capped (Perks.NPC_POOL_CAP): an Uzumaki ninja casts more, but not forever.
         return Math.max(MIN_MAX_CHAKRA, (ShinobiData.DEFAULT_MAX_CHAKRA
                 + (combatReserves() - ShinobiData.DEFAULT_STAT) * com.noirm.training.TrainingSystem.CHAKRA_PER_RESERVES)
-                * com.noirm.traits.Perks.npcPoolMultiplier(this));
+                * com.noirm.traits.Perks.npcPoolMultiplier(this) * com.noirm.run.RunRules.chakraScale()); // scarce-chakra worlds
     }
 
     public float chakra() {

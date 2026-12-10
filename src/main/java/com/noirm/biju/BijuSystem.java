@@ -87,7 +87,8 @@ public final class BijuSystem {
      * Returns the tails sealed, or 0.
      */
     public static int maybeBornJinchuriki(Player player, ShinobiData data, float roll, RandomSource random) {
-        if (roll >= BORN_JINCHURIKI_CHANCE || data.biju().isJinchuriki()) {
+        // the run's chance (docs/WAVE_UNIQUE_RUNS.md: 3 % by default, 0 when the beasts were never sealed)
+        if (roll >= com.noirm.run.RunRules.bornJinchurikiChance() || data.biju().isJinchuriki()) {
             return 0;
         }
         int tails = 1 + random.nextInt(BijuData.MAX_TAILS);

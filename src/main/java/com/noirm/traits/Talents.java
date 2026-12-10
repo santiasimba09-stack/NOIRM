@@ -87,7 +87,18 @@ public final class Talents {
         if (count > MIN_TALENTS && random.nextFloat() < FOURTH_CHANCE) {
             count++;
         }
-        return pick(talents, random, bias, count, MAX_NEGATIVE);
+        return pick(talents, random, bias, count, MAX_NEGATIVE, runFactors());
+    }
+
+    /** The run's odds on gifts (docs/WAVE_UNIQUE_RUNS.md): each talent's multiplier from its tier and its own setting. */
+    static Map<String, Float> runFactors() {
+        List<com.noirm.run.RunOdds.Item> items = com.noirm.run.RunCatalog.serverItems(com.noirm.run.RunSettings.Category.GIFTS);
+        float[] f = com.noirm.run.RunOdds.factors(com.noirm.run.RunSettings.current(), com.noirm.run.RunSettings.Category.GIFTS, items, 1f);
+        Map<String, Float> out = new java.util.HashMap<>();
+        for (int i = 0; i < f.length; i++) {
+            out.put(items.get(i).id(), f[i]);
+        }
+        return out;
     }
 
     /** Perk packages for a generated clan. */
@@ -96,6 +107,11 @@ public final class Talents {
     }
 
     static List<String> pick(Map<String, Talent> from, RandomSource random, Map<String, Float> bias, int count, int maxNegative) {
+        return pick(from, random, bias, count, maxNegative, Map.of());
+    }
+
+    static List<String> pick(Map<String, Talent> from, RandomSource random, Map<String, Float> bias, int count, int maxNegative,
+                             Map<String, Float> run) {
         List<String> chosen = new ArrayList<>();
         int negatives = 0;
         for (int n = 0; n < count; n++) {
@@ -109,7 +125,7 @@ public final class Talents {
                         || clashes(from, chosen, id)) {
                     continue;
                 }
-                float w = t.weight() * Math.max(0f, bias.getOrDefault(id, 1f));
+                float w = t.weight() * Math.max(0f, bias.getOrDefault(id, 1f)) * run.getOrDefault(id, 1f);
                 if (w <= 0f) {
                     continue;
                 }

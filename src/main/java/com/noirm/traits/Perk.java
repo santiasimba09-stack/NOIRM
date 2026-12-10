@@ -167,7 +167,12 @@ public enum Perk {
     /** How fast Hashirama cells take over, ×(1 + amount) (HashiramaCells.perMinute). */
     CELL_TAKEOVER(Kind.PERCENT, true),
     /** Added to the chance a crisis wakes the dormant kekkei genkai (Bloodlines.onCrisis). */
-    DORMANT_WAKE(Kind.CHANCE, false);
+    DORMANT_WAKE(Kind.CHANCE, false),
+    /**
+     * Weaves no hand seals: every jutsu fires as if sealless (JutsuCaster), and in a no-hand-seals world this caster
+     * still casts them (RunRules.blocksSeals, docs/WAVE_UNIQUE_RUNS.md). The rare gift "Sealless".
+     */
+    SEALLESS(Kind.FLAG, false);
 
     public enum Kind { FLAT, PERCENT, CHANCE, FLAG, TIMES, TIMES_MORE }
 

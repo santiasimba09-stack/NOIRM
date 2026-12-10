@@ -35,6 +35,10 @@ public enum TechAge {
 
     /** The age a history seed rolls (as its key). */
     public static String roll(long seed) {
+        TechAge forced = com.noirm.run.RunSettings.current().era().techAge(); // the run's era decides (docs/WAVE_UNIQUE_RUNS.md)
+        if (forced != null) {
+            return forced.key();
+        }
         RandomSource r = RandomSource.create(seed ^ SALT);
         float modern = Math.max(0f, LivingData.num("tech.modern_weight", 40f));
         float classic = Math.max(0f, LivingData.num("tech.classic_weight", 60f));

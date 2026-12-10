@@ -155,11 +155,14 @@ public final class CharacterCreator {
     /** One more roll, if any are left. Returns whether it happened. */
     public static boolean reroll(ServerPlayer player, ShinobiData data) {
         CreatorData creator = data.creator();
-        if (!creator.mode().genetics() || creator.rerollsLeft() <= 0) {
+        if (!creator.mode().genetics() || !creator.canReroll(com.noirm.run.RunSettings.Part.CLAN)) {
             return false;
         }
-        creator.useReroll();
-        creator.addRoll(roll(player));
+        creator.spend(com.noirm.run.RunSettings.Part.CLAN); // its own pool, then the run's shared pool (docs/WAVE_UNIQUE_RUNS.md)
+        GeneticRoll next = com.noirm.run.RunOdds.withPity(com.noirm.run.RunSettings.Category.CLANS,
+                creator.misses(com.noirm.run.RunSettings.Part.CLAN), () -> roll(player));
+        creator.pityAfter(com.noirm.run.RunSettings.Part.CLAN, com.noirm.run.RunCatalog.tierNow(com.noirm.run.RunSettings.Category.CLANS, next.clanId()).rare());
+        creator.addRoll(next);
         creator.setChosen(creator.rolls().size() - 1);
         sendState(player, data);
         return true;
@@ -168,15 +171,19 @@ public final class CharacterCreator {
     /** A new origin story, if any origin rerolls are left (genetics modes only). */
     public static boolean rerollOrigin(ServerPlayer player, ShinobiData data) {
         CreatorData creator = data.creator();
-        if (!creator.mode().genetics() || creator.originRerollsLeft() <= 0) {
+        if (!creator.mode().genetics() || !creator.canReroll(com.noirm.run.RunSettings.Part.ORIGIN)) {
             return false;
         }
-        creator.useOriginReroll();
+        creator.spend(com.noirm.run.RunSettings.Part.ORIGIN);
         String old = creator.origin();
-        String next = old;
-        for (int i = 0; i < 8 && next.equals(old); i++) {
-            next = com.noirm.living.origin.Origins.roll(player.getRandom());
-        }
+        String next = com.noirm.run.RunOdds.withPity(com.noirm.run.RunSettings.Category.ORIGINS, creator.misses(com.noirm.run.RunSettings.Part.ORIGIN), () -> {
+            String n = old;
+            for (int i = 0; i < 8 && n.equals(old); i++) {
+                n = com.noirm.living.origin.Origins.roll(player.getRandom());
+            }
+            return n;
+        });
+        creator.pityAfter(com.noirm.run.RunSettings.Part.ORIGIN, com.noirm.run.RunCatalog.tierNow(com.noirm.run.RunSettings.Category.ORIGINS, next).rare());
         creator.setOrigin(next);
         sendState(player, data);
         return true;
@@ -196,15 +203,19 @@ public final class CharacterCreator {
     /** A new birth, if any birth rerolls are left (genetics modes only). */
     public static boolean rerollBirth(ServerPlayer player, ShinobiData data) {
         CreatorData creator = data.creator();
-        if (!creator.mode().genetics() || creator.birthRerollsLeft() <= 0) {
+        if (!creator.mode().genetics() || !creator.canReroll(com.noirm.run.RunSettings.Part.BIRTH)) {
             return false;
         }
-        creator.useBirthReroll();
+        creator.spend(com.noirm.run.RunSettings.Part.BIRTH);
         String old = creator.birth();
-        for (int i = 0; i < 8 && creator.birth().equals(old); i++) {
-            String birth = com.noirm.dna.Births.roll(player.getRandom());
-            creator.setBirth(birth, com.noirm.dna.Births.rollQuality(player.getRandom()), com.noirm.dna.Births.rollSecret(birth, player.getRandom()));
-        }
+        com.noirm.run.RunOdds.withPity(com.noirm.run.RunSettings.Category.BIRTHS, creator.misses(com.noirm.run.RunSettings.Part.BIRTH), () -> {
+            for (int i = 0; i < 8 && creator.birth().equals(old); i++) {
+                String birth = com.noirm.dna.Births.roll(player.getRandom());
+                creator.setBirth(birth, com.noirm.dna.Births.rollQuality(player.getRandom()), com.noirm.dna.Births.rollSecret(birth, player.getRandom()));
+            }
+            return null;
+        });
+        creator.pityAfter(com.noirm.run.RunSettings.Part.BIRTH, com.noirm.run.RunCatalog.tierNow(com.noirm.run.RunSettings.Category.BIRTHS, creator.birth()).rare());
         sendState(player, data);
         return true;
     }
@@ -223,12 +234,15 @@ public final class CharacterCreator {
     public static boolean rerollTalents(ServerPlayer player, ShinobiData data) {
         CreatorData creator = data.creator();
         GeneticRoll roll = creator.chosenRoll();
-        if (!creator.mode().genetics() || roll == null || creator.talentRerollsLeft() <= 0) {
+        if (!creator.mode().genetics() || roll == null || !creator.canReroll(com.noirm.run.RunSettings.Part.GIFTS)) {
             return false;
         }
         java.util.Map<String, Float> bias = talentBias(player.server, roll);
-        creator.useTalentReroll();
-        creator.addTalentSet(com.noirm.traits.Talents.roll(player.getRandom(), bias));
+        creator.spend(com.noirm.run.RunSettings.Part.GIFTS);
+        java.util.List<String> gifts = com.noirm.run.RunOdds.withPity(com.noirm.run.RunSettings.Category.GIFTS,
+                creator.misses(com.noirm.run.RunSettings.Part.GIFTS), () -> com.noirm.traits.Talents.roll(player.getRandom(), bias));
+        creator.pityAfter(com.noirm.run.RunSettings.Part.GIFTS, gifts.stream().anyMatch(t -> com.noirm.run.RunCatalog.tierNow(com.noirm.run.RunSettings.Category.GIFTS, t).rare()));
+        creator.addTalentSet(gifts);
         sendState(player, data);
         return true;
     }
@@ -292,7 +306,8 @@ public final class CharacterCreator {
             creator.release(); // (so the move isn't undone by the hold)
             com.noirm.living.origin.Origins.apply(player, origin, true);
             com.noirm.living.history.LastOfClan.tellStory(player);
-            BijuSystem.maybeBornJinchuriki(player, data, player.getRandom().nextFloat(), player.getRandom());
+            int tails = BijuSystem.maybeBornJinchuriki(player, data, player.getRandom().nextFloat(), player.getRandom());
+            com.noirm.run.RunCards.record(player, data, creator, tails); // the run card (docs/WAVE_UNIQUE_RUNS.md)
             player.sendSystemMessage(Component.translatable("message.noirm.clan.hint"));
             player.sendSystemMessage(Component.translatable("message.noirm.creator.done").withStyle(ChatFormatting.GRAY));
         }
@@ -300,6 +315,9 @@ public final class CharacterCreator {
         creator.setMode(CreatorData.Mode.NONE);
         creator.clearRolls();
         com.noirm.progress.BeginningsTrigger.created(player); // "Path of the Shinobi"
+        if (mode == CreatorData.Mode.FIRST_JOIN) {
+            com.noirm.run.RunPackets.openCard(player); // the run card flips open
+        }
         data.markDirty();
         data.markPowersDirty();
         sendState(player, data);

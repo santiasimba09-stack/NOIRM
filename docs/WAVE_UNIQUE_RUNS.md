@@ -1,0 +1,107 @@
+# Unique runs: the build plan and the waves
+
+The owner asked (2026-12-10) for two worlds to feel like two whole different runs: world-start settings (how many
+rolls, the odds of every roll), many more traits, births, origins and scenarios, eras, legends, a storyteller, and a
+remodel of how jutsu visuals work (auras, Sage Mode, Jūgo, Kāma marks, the beast cloak). They answered 539 questions on
+the "Unique Runs Ideas" page (https://claude.ai/artifact/E3FrH7JE9xJ21J5WUZt8dT, DB collections `answers`, `ideas`) and
+said "finished, get to work, first plan how you'll cover it all, then get to work". The digest of every answer is in
+the project files (`research/unique-runs/answers.md`); the plan doc is "NOIRM unique runs: the build plan"
+(https://claude.ai/artifact/3HQnrW6aAcv7TD5XgwKDxf).
+
+## The 17 waves (one release each)
+
+| # | Version | Wave | Main ideas |
+|---|---|---|---|
+| 1 | 0.43.0 | The world table | world_ui, run_settings, roll_counts, roll_odds, run_rules (part of bad_rolls: pity) |
+| 2 | 0.44.0 | Hits that land | impact_feel, power_moments |
+| 3 | 0.45.0 | Gifts and flaws | trait_pool (~150), rule_traits, bad_rolls (late bloomers, weaknesses) |
+| 4 | 0.46.0 | The VFX base and the beast cloak | vfx_foundation, beast_cloak |
+| 5 | 0.47.0 | Trait tiers and chakra identity | trait_growth (5 tiers, ~50 combos), chakra_identity |
+| 6 | 0.48.0 | Auras and Sage Mode | auras, sage_mode |
+| 7 | 0.49.0 | Clan trees | clan_perks_more |
+| 8 | 0.50.0 | Jūgo, Kāma and other forms | jugo_form, kama_marks, other_forms |
+| 9 | 0.51.0 | New stats and bodies | stats_rethink, body_identity |
+| 10 | 0.52.0 | Births, origins, scenarios | births_more (60+), origins_more, scenario_starts |
+| 11 | 0.53.0 | The new creator | creator_ui |
+| 12 | 0.54.0 | Natures redrawn | jutsu_looks |
+| 13 | 0.55.0 | Eras and the canon level | world_eras, canon_slider |
+| 14 | 0.56.0 | Legends and the storyteller | legends (the Sage of Six Paths "like ninja Jesus"), storyteller |
+| 15 | 0.57.0 | Map layouts and the atlas | geography, the in-game Atlas |
+| 16 | 0.58.0 | The jutsu library and combat identity | jutsu_rethink, combat_identity |
+| 17 | 0.59.0 | Team, death and legacy | crew_rethink, death_legacy |
+
+Later (after 17): life_path, personality, village_variety, politics, factions, world_events, world_scars, economy,
+masters_rethink. Skipped by the owner: careers, multiplayer, npc_lives, run_goals. Every idea gets commands for every
+detail (the owner answered yes to all of them).
+
+## Wave 1: the world table (0.43.0, protocol 55)
+
+**Owner's words:** world_ui "make this the first of all"; the look is "the map on a desk is great, make sure the
+visuals of all these new UI look nastyyyy". Run settings live in both places: a NOIRM screen before the world is made
+(world rules, rolls, odds) and the character creator (your rolls). Presets in one click: Canon story, Chaos, Hard life,
+Legend run, Custom. The default feels canon. Old worlds get Canon. Always show the real odds, with a line of explanation
+per setting. A run card screen summarises the world and the character. Share a world as a code. Commands mirror every
+setting (cheats). Some settings change later (odds and storyteller yes, era and map no; anything with cheats).
+
+**Decisions from the answers (and the contradictions settled):**
+- Rolls: each part has its own pool (clan, gifts, origin, birth) plus a shared pool; 0 to 20 each. The Canon story
+  preset gives more than today. No rolls are earned in play. Every roll you've seen stays pickable. A character who
+  uses no rerolls at all earns the title **Child of Fate** on their run card.
+- Odds: six tiers with canon words, set by how rare an item is at its base odds: **Civilian** (10 % or more of its
+  category), **Genin** (4–10 %), **Chūnin** (1.5–4 %), **Jōnin** (0.5–1.5 %), **Kage** (0.1–0.5 %), **Sage** (under
+  0.1 %). Each category (clans, births, origins, gifts) has a multiplier per tier, and each item its own multiplier
+  (0 = never). Clans also have the canon share (canon vs generated), a kekkei genkai multiplier and an eyes multiplier
+  (dōjutsu clans: "both" own odds and following the clan). The odds apply to NPCs too (clan rolls are shared).
+  Born jinchūriki chance 0–100 % (default 3 %).
+- Pity: a run setting, **off** in every preset (pure luck by default). When on, each reroll that misses a Jōnin-tier or
+  rarer result adds +25 % to those tiers' odds for that part, and the creator shows the counter.
+- World rules (any number at once, toggled later with cheats): **scarce chakra** (everyone's chakra ×0.5, regen ×0.5,
+  bodies stronger: melee ×1.2, health ×1.2), **no hand seals** (jutsu with hand seals can't be cast; sealless jutsu,
+  taijutsu and kekkei genkai still work; the new rare gift **Sealless** lets its owner weave anyway), **free beasts**
+  (the nine were never sealed: all roam, no jinchūriki anywhere, born-jinchūriki 0 %), **everyone has a kekkei genkai**
+  (clan rolls only give kekkei genkai clans, for NPCs too), **long days** (days last twice as long). One life (with
+  heirs) comes with wave 17 and the clans-only world with the Warring States era in wave 13.
+- A world rolls a surprise **quirk** (one rule it picks itself) 1 in 3 by default; settable 0–100 %. Old worlds never
+  get one.
+- Era (Warring States, Third War, Present, Boruto) and storyteller (Patient Sage, Wandering Bard, War God, Shadow) are
+  chosen now and saved; the era sets the tech age at once (Boruto = modern, Warring States and Third War = classic,
+  Present = rolled as before); their full effects arrive in waves 13 and 14. Canon level (Canon, Mixed, Original;
+  default Mixed) is saved now, used from wave 13.
+- Presets: **Canon story** (rolls clan 6, gifts 6, origin 4, birth 4, shared 3; canon odds; Mixed; Present; Patient
+  Sage), **Chaos** (8/8/6/6, shared 5; rare tiers up to ×10; jinchūriki 10 %; Original; Wandering Bard; quirk always),
+  **Hard life** (1/1/1/1, shared 0; rare tiers down to ×0.25; jinchūriki 1 %; War God), **Legend run** (10/10/6/6,
+  shared 10; rare tiers up to ×4; jinchūriki 8 %), **Custom** (anything).
+- Share codes: one code holds every setting (`/noirm run code`, `/noirm run load <code>`, Copy and Paste on the screen).
+
+**How it's built:**
+- `com.noirm.run`: `RunSettings` (every setting, save/load, the share code), `RunPreset`, `RunOdds` (tiers and
+  adjusted weights, shared by the server rolls and the screen's live odds), `RunRules` (the rule hooks), `RunData`
+  (SavedData in the overworld: the settings, the quirk, and each player's run card), `RunEvents` (adopts the settings
+  a new world was made with, ticks long days), `RunCommand` (`/noirm run ...`), `RunPackets` (sync to clients).
+- The settings travel from the title screen to the new world through `PendingRunSettings` (set by the screen, adopted
+  when a world with no run data starts at game time 0). On the game-test server the settings are the **classic**
+  numbers (today's: clan 4, gifts 5, origin 3, birth 3, no shared pool, no rules) so older tests stay steady.
+- Hooks: `WorldClans.rollForNewcomer` (clan odds, everyone-KG), `Births.roll`, `Origins.roll`, `Talents.roll` (gift
+  odds), `BijuSystem.maybeBornJinchuriki`, `HistoryRoll.rollBeasts` and the bingo book's legend kinds (free beasts),
+  `TrainingSystem.applyReserves`, `ShinobiData.chakraRegenMultiplier` and `SparringNinja.maxChakra` (scarce chakra),
+  `JutsuCaster` (no seals), the overworld tick (long days).
+- Client: `NoirmWorldScreen` (a button on Create World opens it: a folding map on a desk with tabs Story, Rolls, Odds,
+  Rules, a one-line summary and Copy/Paste), `RunCardScreen` (`/noirm run card`, and after finishing the creator), the
+  creator shows the shared pool, the pity counter and the real odds ("1 in N") of each roll. The desk, map and seal
+  textures come from `tools/uigen/gen_world_table.py`. The screen reads the built-in clan, birth, origin and gift data
+  from the mod jar for its live odds (there is no server at the title screen).
+- Tests: `RunGameTests`.
+
+**As built (0.43.0):**
+- The World Table opens by itself the first time a Create World screen appears (a new instance clears any old
+  choice), and again from its **NOIRM...** button. Done keeps the choice for the world being made; a new world
+  (no run data, game time 0) adopts it at server start, rolls its quirk from the seed, and greets players with the
+  quirk once. Worlds made before 0.43.0 load as Canon story with no quirk and say so on the run card.
+- The test server always runs `RunSettings.classic()` (4/5/3/3, no shared pool, no rules), and clan rolls keep the
+  integer weights, so with classic settings every random draw is the same as before.
+- Under "everyone has a kekkei genkai" the canon share counts as 100 % (only canon kekkei genkai clans, plus known
+  generated ones that carry one). Free beasts also keeps the bingo book free of beast pages.
+- The run card's odds are the odds when the card was made; a generated clan shows the chance of any new clan.
+- `RunCatalog.fromJar()` reads the built-in data straight from the mod file for the title screen, and a game test
+  checks it matches what the server loads.
+- The Child of Fate note sits under pity on the Rolls tab when the window is tall enough.
