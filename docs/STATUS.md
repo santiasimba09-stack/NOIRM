@@ -23,7 +23,7 @@ Inuzuka hound) on top of NOIRM APX 0.1 (= v0.18.0, the baseline). Details: [`CHA
   beasts, everyone kekkei genkai, long days) and a surprise quirk, era, people and storyteller, share codes; the run
   card with the Child of Fate title; the creator shows real odds; `/noirm run`. The first of 17 waves planned from the
   owner's 539 answers ([`WAVE_UNIQUE_RUNS.md`](WAVE_UNIQUE_RUNS.md); plan doc
-  https://claude.ai/artifact/3HQnrW6aAcv7TD5XgwKDxf). Next: wave 2 "Hits that land" (0.44.0). 880 game tests.
+  https://claude.ai/artifact/3HQnrW6aAcv7TD5XgwKDxf). Next: wave 2 "Hits that land" (0.44.0). 882 game tests.
 - **S2 "The mindscape" (= v0.42.0)** (2026-12-10, merged in PR 38 and released): a dimension inside your
   mind with a flooded hall and a door per trial, nine trials (the chain of five ending in the dark self you accept, and
   one per inhabitant: beast tug-of-war, Kāma, curse mark, cells), gifts (willpower, control, losing a weakness, genjutsu

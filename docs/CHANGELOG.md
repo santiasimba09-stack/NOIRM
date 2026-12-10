@@ -29,7 +29,7 @@ The first of 17 waves from the owner's 539 answers on the "Unique Runs Ideas" pa
   jinchuriki, kekkei, eyes, rule, quirk, pity, canon, era, storyteller, load).
 - Art from `tools/uigen/gen_world_table.py` (desk, map, seals and tokens atlas, candle light, vignette).
 - `.gitignore` ignores only the top-level `run/` folder now (it hid every package named `run`).
-- 14 new game tests (`RunGameTests`).
+- 14 new game tests (`RunGameTests`), 882 in all.
 
 ## 2026-12-10 — S2 "The mindscape" (= v0.42.0) (branch `claude/project-thread-88nn9f`; protocol 54)
 
