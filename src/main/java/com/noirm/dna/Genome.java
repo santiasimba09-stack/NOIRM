@@ -118,6 +118,7 @@ public final class Genome {
         }
         chance *= ctx.minigame();
         chance *= com.noirm.orochimaru.CellStudies.implantFactor(data); // his procedure, Kabuto in your crew (docs/WAVE_OROCHIMARU.md)
+        chance *= com.noirm.traits.Perks.mult(data, Perk.GENE_REJECTION); // genetic talents and births (WAVE_GENETICS G1)
         return Mth.clamp(chance, MIN_CHANCE, MAX_CHANCE);
     }
 
@@ -132,13 +133,19 @@ public final class Genome {
 
     /** The load your body takes before it glitches. */
     public static float threshold(ShinobiData data) {
-        return NoirmConfig.f(NoirmConfig.DNA_LOAD_THRESHOLD) + LOAD_MEDICAL * Medicine.skill(data) / 100f;
+        return NoirmConfig.f(NoirmConfig.DNA_LOAD_THRESHOLD) + LOAD_MEDICAL * Medicine.skill(data) / 100f
+                + com.noirm.traits.Perks.get(data, Perk.GENE_LOAD);
     }
 
     /** Expression of an implant made at {@code at}, by game time {@code now}. */
     public static float expression(long at, long now) {
+        return expression(at, now, 1f);
+    }
+
+    /** As {@link #expression(long, long)}, with the body's adaptation speed ({@link Perk#GENE_EXPRESSION}). */
+    public static float expression(long at, long now, float speed) {
         double days = NoirmConfig.DNA_EXPRESSION_DAYS.get();
-        float grown = days <= 0 ? 1f : (float) Mth.clamp((now - at) / (days * Samples.DAY), 0.0, 1.0);
+        float grown = days <= 0 ? 1f : (float) Mth.clamp((now - at) * (double) speed / (days * Samples.DAY), 0.0, 1.0);
         return START_EXPRESSION + (1f - START_EXPRESSION) * grown;
     }
 
@@ -169,6 +176,12 @@ public final class Genome {
                 }
             });
         }
+        Births.contribute((key, amount) -> { // what the body was born as (WAVE_GENETICS G1)
+            Perk perk = Perk.byKey(key);
+            if (perk != null) {
+                merge(totals, perk, amount);
+            }
+        }, dna);
         if (dna.rejectedUntil() > 0L) {
             merge(totals, Perk.DAMAGE_TAKEN, REJECT_DAMAGE_TAKEN);
             merge(totals, Perk.JUTSU_POWER, REJECT_JUTSU);
@@ -227,6 +240,7 @@ public final class Genome {
         data.markDirty();
         player.sendSystemMessage(Component.translatable("message.noirm.dna.implanted", Samples.clanName(clan))
                 .withStyle(ChatFormatting.GREEN));
+        Births.reveal(player, data, "implant"); // the way the blood took tells a secret body what it is (WAVE_GENETICS G1)
         player.level().playSound(null, player.blockPosition(), SoundEvents.BEACON_POWER_SELECT, SoundSource.PLAYERS, 0.7f, 1.4f);
         if (!player.level().isClientSide()) {
             Vfx.burst(player.level(), Vfx.ring(0x7CD67C, 1.4f, 20), player.position().add(0, 1, 0), 1, 0, 0);
@@ -263,8 +277,9 @@ public final class Genome {
     public static void tick(Player player, ShinobiData data, RandomSource random) {
         DnaData dna = data.dna();
         long now = player.level().getGameTime();
+        float speed = com.noirm.traits.Perks.mult(data, Perk.GENE_EXPRESSION);
         for (DnaData.Implant implant : dna.implants()) {
-            float target = expression(implant.at(), now);
+            float target = expression(implant.at(), now, speed);
             float stepped = target >= 1f ? 1f : (float) Math.floor(target / EXPRESSION_STEP) * EXPRESSION_STEP;
             stepped = Math.max(START_EXPRESSION, stepped);
             if (Math.abs(stepped - implant.expression()) > 1e-4f) {
@@ -312,7 +327,8 @@ public final class Genome {
     /** The load check: over the threshold, a glitch at {@code glitchChance} × the excess. Returns the glitch, or null. */
     public static Glitch checkLoad(Player player, ShinobiData data, RandomSource random) {
         float excess = load(data) - threshold(data);
-        if (excess <= 0f || random.nextFloat() >= NoirmConfig.f(NoirmConfig.DNA_GLITCH_CHANCE) * excess) {
+        if (excess <= 0f || random.nextFloat() >= NoirmConfig.f(NoirmConfig.DNA_GLITCH_CHANCE) * excess
+                * com.noirm.traits.Perks.mult(data, Perk.GENE_GLITCH)) {
             return null;
         }
         float roll = random.nextFloat();

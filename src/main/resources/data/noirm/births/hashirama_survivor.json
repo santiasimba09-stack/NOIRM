@@ -1,0 +1,14 @@
+{
+  "weight": 2,
+  "rarity": "legendary",
+  "perks": {
+    "cell_takeover": -0.3
+  },
+  "body": {
+    "cells": true
+  },
+  "story": {
+    "maker": "orochimaru",
+    "heat": 5
+  }
+}

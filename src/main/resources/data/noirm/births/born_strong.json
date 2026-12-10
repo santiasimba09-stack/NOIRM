@@ -1,0 +1,11 @@
+{
+  "weight": 7,
+  "rarity": "uncommon",
+  "perks": {
+    "max_health": 4,
+    "posture": 10
+  },
+  "body": {
+    "stats": 2
+  }
+}

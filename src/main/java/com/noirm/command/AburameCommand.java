@@ -30,6 +30,7 @@ import java.util.Arrays;
  * <ul>
  *   <li>{@code /noirm aburame} — your colony: counts, Vigour, rank and what the next one needs</li>
  *   <li>{@code /noirm aburame recall} — call every swarm home (the Swarm key's tap)</li>
+ *   <li>{@code /noirm aburame off} / {@code on} — put your colony to sleep (no insects, HUD or techniques) or wake it</li>
  *   <li>{@code /noirm aburame grant [rinkaichu]} — a colony for you, whatever your clan (cheats)</li>
  *   <li>{@code /noirm aburame set <n> [species]} — set the body count (cheats)</li>
  *   <li>{@code /noirm aburame rank <rank>} / {@code vigour <0-100>} / {@code adapt <harm> <pct>} (cheats)</li>
@@ -47,6 +48,8 @@ public final class AburameCommand {
         event.getDispatcher().register(Commands.literal("noirm").then(Commands.literal("aburame")
                 .executes(ctx -> status(ctx.getSource()))
                 .then(Commands.literal("recall").executes(ctx -> recall(ctx.getSource())))
+                .then(Commands.literal("off").executes(ctx -> awake(ctx.getSource(), false)))
+                .then(Commands.literal("on").executes(ctx -> awake(ctx.getSource(), true)))
                 .then(Commands.literal("grant").requires(s -> s.hasPermission(Cmd.CHEATS))
                         .executes(ctx -> grant(ctx.getSource(), false))
                         .then(Commands.literal("rinkaichu").executes(ctx -> grant(ctx.getSource(), true))))
@@ -102,6 +105,9 @@ public final class AburameCommand {
 
     private static int status(CommandSourceStack source) throws CommandSyntaxException {
         ServerPlayer player = Cmd.player(source);
+        if (Cmd.data(source).colony().dormant()) {
+            return Cmd.ok(source, "command.noirm.aburame.asleep");
+        }
         ColonyData c = colony(source);
         if (c == null) {
             return 0;
@@ -122,11 +128,24 @@ public final class AburameCommand {
         return Cmd.ok(source, "message.noirm.colony.recalled", Swarms.recall(player));
     }
 
+    private static int awake(CommandSourceStack source, boolean on) throws CommandSyntaxException {
+        ServerPlayer player = Cmd.player(source);
+        ShinobiData data = Cmd.data(source);
+        if (!data.colony().owned()) {
+            return Cmd.fail(source, "message.noirm.colony.none");
+        }
+        if (!Colony.setAwake(player, data, on)) {
+            return Cmd.fail(source, on ? "command.noirm.aburame.already_on" : "command.noirm.aburame.already_off");
+        }
+        return Cmd.ok(source, on ? "command.noirm.aburame.on" : "command.noirm.aburame.off");
+    }
+
     private static int grant(CommandSourceStack source, boolean rinkaichu) throws CommandSyntaxException {
         ServerPlayer player = Cmd.player(source);
         ShinobiData data = Cmd.data(source);
         data.colony().clear();
         Colony.grant(player, data, new NestRoll(3000, rinkaichu, 0));
+        data.colony().setGranted(true); // kept whatever the clan
         return Cmd.ok(source, "command.noirm.aburame.granted", 3000);
     }
 

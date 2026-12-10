@@ -48,7 +48,8 @@ public final class DnaEvents {
         if (!NoirmConfig.DNA_ENABLED.get()) {
             return 0f;
         }
-        return NoirmConfig.f(NoirmConfig.DNA_HEAT_PER_CLAN) * data.dna().implants().size() + (data.dna().hasCells() ? CELLS_HEAT : 0f);
+        return NoirmConfig.f(NoirmConfig.DNA_HEAT_PER_CLAN) * data.dna().implants().size() + (data.dna().hasCells() ? CELLS_HEAT : 0f)
+                + Births.heat(data); // labs keep records (WAVE_GENETICS G1)
     }
 
     /** How pure a harvest from a ninja of {@code ninjaClass} is (before the spread). */

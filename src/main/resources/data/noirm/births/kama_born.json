@@ -1,0 +1,22 @@
+{
+  "weight": 0.3,
+  "rarity": "legendary",
+  "perks": {
+    "chakra_regen": 0.2,
+    "max_chakra": 20
+  },
+  "body": {
+    "body": "kama",
+    "jutsu": [
+      "noirm:kama/kama_release"
+    ]
+  },
+  "story": {
+    "secret": 1.0,
+    "reveal_days": [
+      5,
+      15
+    ],
+    "heat": 10
+  }
+}

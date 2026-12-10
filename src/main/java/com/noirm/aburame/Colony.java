@@ -62,7 +62,7 @@ public final class Colony {
      */
     public static void grant(Player player, ShinobiData data, NestRoll nest) {
         ColonyData colony = data.colony();
-        if (colony.has()) {
+        if (colony.owned()) {
             return;
         }
         colony.clear();
@@ -76,6 +76,55 @@ public final class Colony {
         }
         learnRankJutsu(player, colony.rank());
         data.markPowersDirty();
+    }
+
+    /**
+     * Keeps the colony in step with the blood, every second: Aburame blood without a colony gets one
+     * (the implantation, off-screen at birth); a colony without the blood (the clan changed: a reroll,
+     * a new character) is taken away, unless the grant command gave it.
+     */
+    public static void matchBlood(ServerPlayer player, ShinobiData data) {
+        if (!data.identity().isAssigned()) {
+            return;
+        }
+        ColonyData colony = data.colony();
+        boolean blood = Perks.get(data, Perk.COLONY) > 0f;
+        if (!colony.owned() && blood) {
+            grant(player, data, nestFor(player, data));
+        } else if (colony.owned() && !blood && !colony.granted()) {
+            remove(player, data);
+        }
+    }
+
+    /**
+     * Takes the colony away (the clan changed to one without the colony perk): every swarm out is
+     * dropped, the insects and the colony's progress are forgotten. Hives in the world stay.
+     */
+    public static void remove(ServerPlayer player, ShinobiData data) {
+        for (InsectSwarm s : Swarms.owned(player)) {
+            s.discard();
+        }
+        data.colony().clear();
+        data.markPowersDirty();
+    }
+
+    /**
+     * Puts the colony to sleep ({@code off}) or wakes it ({@code on}). Swarms out are called home
+     * first (their insects go straight back into the body). Returns false if nothing changed.
+     */
+    public static boolean setAwake(ServerPlayer player, ShinobiData data, boolean awake) {
+        ColonyData colony = data.colony();
+        if (!colony.owned() || colony.dormant() == !awake) {
+            return false;
+        }
+        if (!awake) {
+            for (InsectSwarm s : Swarms.owned(player)) {
+                s.returnHome(player); // (while still awake, so they count back in)
+            }
+        }
+        colony.setDormant(!awake);
+        data.markPowersDirty();
+        return true;
     }
 
     /** The nest for {@code player}: from their creator roll if they made one, otherwise from their UUID. */

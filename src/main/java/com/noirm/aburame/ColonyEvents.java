@@ -5,8 +5,6 @@ import com.noirm.entity.SparringNinja;
 import com.noirm.jutsu.JutsuCaster;
 import com.noirm.player.ShinobiCapability;
 import com.noirm.player.ShinobiData;
-import com.noirm.traits.Perk;
-import com.noirm.traits.Perks;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.DamageTypeTags;
@@ -61,9 +59,7 @@ public final class ColonyEvents {
             return;
         }
         ColonyData colony = data.colony();
-        if (!colony.has() && Perks.get(data, Perk.COLONY) > 0f && data.identity().isAssigned()) {
-            Colony.grant(player, data, Colony.nestFor(player, data)); // the implantation, off-screen at birth
-        }
+        Colony.matchBlood(player, data);
         if (colony.has() && !player.isSpectator()) {
             Colony.tickSecond(player, data);
         }

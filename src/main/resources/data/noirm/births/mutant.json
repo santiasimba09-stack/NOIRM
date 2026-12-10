@@ -1,0 +1,35 @@
+{
+  "weight": 7,
+  "rarity": "uncommon",
+  "body": {
+    "mutations": {
+      "thick_skin": {
+        "damage_taken": -0.08,
+        "max_health": 2
+      },
+      "night_eyes": {
+        "perception": 0.2
+      },
+      "extra_lungs": {
+        "max_stamina": 40,
+        "stamina_regen": 0.2
+      },
+      "quick_blood": {
+        "health_regen": 0.3
+      },
+      "dense_bones": {
+        "posture": 20,
+        "guard": 0.1
+      },
+      "chakra_veins": {
+        "chakra_regen": 0.25
+      },
+      "keen_nose": {
+        "sensor": 12
+      },
+      "cold_blood": {
+        "genjutsu_resist": 0.2
+      }
+    }
+  }
+}

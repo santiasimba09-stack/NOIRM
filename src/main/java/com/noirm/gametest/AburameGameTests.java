@@ -369,6 +369,43 @@ public final class AburameGameTests {
         done(helper);
     }
 
+    @GameTest(template = "empty", batch = "noirm_aburame_reroll")
+    public static void colonyLeavesWhenTheClanChanges(GameTestHelper helper) {
+        FakePlayer p = aburame(helper, "noirm_ab_reroll", false);
+        ShinobiData d = data(p);
+        Colony.matchBlood(p, d);
+        helper.assertTrue(d.colony().has(), "an Aburame keeps the colony");
+        ClanSystem.assign(p, d, ClanData.canon("uzumaki").orElseThrow());
+        Colony.matchBlood(p, d);
+        helper.assertFalse(d.colony().owned(), "an Uzumaki has no insects left inside");
+        helper.assertTrue(d.colony().bodyTotal() == 0, "no insects counted");
+        // the grant command's colony stays, whatever the clan
+        Colony.grant(p, d, new NestRoll(3000, false, 0));
+        d.colony().setGranted(true);
+        Colony.matchBlood(p, d);
+        helper.assertTrue(d.colony().has(), "a granted colony stays");
+        done(helper);
+    }
+
+    @GameTest(template = "empty", batch = "noirm_aburame_reroll")
+    public static void colonyCanSleepAndWake(GameTestHelper helper) {
+        FakePlayer p = aburame(helper, "noirm_ab_sleep", false);
+        ShinobiData d = data(p);
+        int before = d.colony().bodyTotal();
+        Swarms.send(p, Species.KIKAICHU, 500, p.position().add(0, 1, 0), SwarmMode.CLOUD, 1f, 1f);
+        helper.assertTrue(Colony.setAwake(p, d, false), "turned off");
+        helper.assertFalse(d.colony().has(), "asleep counts as no colony");
+        helper.assertTrue(Colony.of(p) == null, "no colony for techniques and swarms");
+        helper.assertTrue(Swarms.owned(p).isEmpty(), "the swarm out came home");
+        helper.assertTrue(d.colony().bodyTotal() == before, "no insects lost: " + d.colony().bodyTotal());
+        Colony.matchBlood(p, d);
+        helper.assertTrue(d.colony().owned() && d.colony().dormant(), "still asleep, not re-granted or removed");
+        helper.assertFalse(Colony.setAwake(p, d, false), "already off");
+        helper.assertTrue(Colony.setAwake(p, d, true), "turned on");
+        helper.assertTrue(d.colony().has() && Colony.of(p) != null, "awake again");
+        done(helper);
+    }
+
     @GameTest(template = "empty", batch = "noirm_aburame_mark")
     public static void femaleMarkTracksWithoutLineOfSight(GameTestHelper helper) {
         FakePlayer p = aburame(helper, "noirm_ab_mark", false);

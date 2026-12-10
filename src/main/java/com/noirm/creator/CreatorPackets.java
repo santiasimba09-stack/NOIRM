@@ -210,7 +210,7 @@ public final class CreatorPackets {
      * holds every roll seen (genetics modes) or the current clan (appearance mode).
      */
     public record State(int mode, boolean held, int rerollsLeft, int chosen, List<RollView> rolls, PlayerLook look, int talentRerollsLeft,
-                        String origin, int originRerollsLeft) {
+                        String origin, int originRerollsLeft, String birth, float birthQuality, String birthRarity, int birthRerollsLeft) {
         public static State of(ServerPlayer player, ShinobiData data) {
             CreatorData creator = data.creator();
             List<RollView> rolls = new ArrayList<>();
@@ -226,7 +226,11 @@ public final class CreatorPackets {
             }
             PlayerLook look = creator.hasLook() ? creator.look() : PlayerLook.random(player.getRandom());
             return new State(creator.mode().ordinal(), creator.held(), creator.rerollsLeft(), creator.chosen(), rolls, look,
-                    creator.talentRerollsLeft(), creator.origin(), creator.originRerollsLeft()); // origin: docs/WAVE_UNIQUE.md
+                    creator.talentRerollsLeft(), creator.origin(), creator.originRerollsLeft(), // origin: docs/WAVE_UNIQUE.md
+                    // the birth (docs/WAVE_GENETICS.md G1): a secret one shows as a village birth
+                    creator.birthSecret() ? com.noirm.dna.Births.VILLAGE : creator.birth(), creator.birthQuality(),
+                    com.noirm.dna.Births.get(creator.birthSecret() ? com.noirm.dna.Births.VILLAGE : creator.birth()).rarity(),
+                    creator.birthRerollsLeft());
         }
 
         public CreatorData.Mode modeEnum() {
@@ -244,6 +248,10 @@ public final class CreatorPackets {
             buf.writeByte(talentRerollsLeft);
             buf.writeUtf(origin, 64);
             buf.writeByte(originRerollsLeft);
+            buf.writeUtf(birth, 64);
+            buf.writeFloat(birthQuality);
+            buf.writeUtf(birthRarity, 32);
+            buf.writeByte(birthRerollsLeft);
         }
 
         static State decode(FriendlyByteBuf buf) {
@@ -258,7 +266,8 @@ public final class CreatorPackets {
             }
             PlayerLook look = PlayerLook.decode(buf);
             int talentLeft = buf.readByte();
-            return new State(mode, held, left, chosen, rolls, look, talentLeft, buf.readUtf(64), buf.readByte());
+            return new State(mode, held, left, chosen, rolls, look, talentLeft, buf.readUtf(64), buf.readByte(),
+                    buf.readUtf(64), buf.readFloat(), buf.readUtf(32), buf.readByte());
         }
 
         void handle(Supplier<NetworkEvent.Context> context) {
@@ -295,7 +304,7 @@ public final class CreatorPackets {
 
     /** Client → server: a button on the creation screen. */
     public record Action(Kind kind, int arg) {
-        public enum Kind { REROLL, CHOOSE, CANCEL, TALENT_REROLL, CHOOSE_TALENTS, REROLL_ORIGIN }
+        public enum Kind { REROLL, CHOOSE, CANCEL, TALENT_REROLL, CHOOSE_TALENTS, REROLL_ORIGIN, REROLL_BIRTH, TRADE_FOR_BIRTH }
 
         void encode(FriendlyByteBuf buf) {
             buf.writeEnum(kind);
@@ -317,6 +326,8 @@ public final class CreatorPackets {
                         case TALENT_REROLL -> CharacterCreator.rerollTalents(player, data);
                         case CHOOSE_TALENTS -> CharacterCreator.chooseTalents(player, data, arg);
                         case REROLL_ORIGIN -> CharacterCreator.rerollOrigin(player, data);
+                        case REROLL_BIRTH -> CharacterCreator.rerollBirth(player, data);
+                        case TRADE_FOR_BIRTH -> CharacterCreator.tradeOriginForBirth(player, data);
                     }
                 });
             }

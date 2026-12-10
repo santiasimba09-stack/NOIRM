@@ -1,6 +1,6 @@
 # Project status
 
-_Last updated: 2026-12-09 · branch `claude/wave-living-world` (v0.18 part B = 0.37.0, on top of main's 0.36.1) · protocol 50 · a short dashboard: history lives in
+_Last updated: 2026-12-09 · main at 0.38.0 (genetics G1, PR 34) · protocol 51 · a short dashboard: history lives in
 
 [`status/history.md`](status/history.md) and [`CHANGELOG.md`](CHANGELOG.md)._
 
@@ -17,6 +17,13 @@ Inuzuka hound) on top of NOIRM APX 0.1 (= v0.18.0, the baseline). Details: [`CHA
 
 ## In progress
 
+- **Genetics G1, "Born different" (= v0.38.0)** (2026-12-09, merged in PR 34, waiting on the owner's feedback): a **Birth tab** in
+  the creator with its own rerolls, 12 births (village 51 % down to the engineered body 1.5 % and the Kāma 0.3 %),
+  secret births, makers with kill switches, a simple engineered body and Kāma, `/noirm birth` for every detail, 8
+  genetic talents and 7 genetic perks. Also the
+  Aburame fix (the colony leaves when the clan changes) and `/noirm aburame off|on`. Brief and the next waves (G2 Amado
+  and the engineered body, G3 grown bodies): [`WAVE_GENETICS.md`](WAVE_GENETICS.md); the owner's 157 answers:
+  [`research/genetics/answers.md`](research/genetics/answers.md).
 - **NOIRM v0.18 part B (= v0.37.0), the living world** (2026-12-09, branch `claude/wave-living-world`, draft PR): each
   world rolls its history (clan power map, the Seven Swordsmen as bosses with seven canon blades, legends, shuffled
   beasts and masters, the Bloodline Purge), each character an origin with parents and a first quest, a rival who

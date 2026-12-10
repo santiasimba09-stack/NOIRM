@@ -1,0 +1,12 @@
+{
+  "kind": "mixed",
+  "weight": 3,
+  "modifiers": {
+    "gene_rejection": 0.4,
+    "gene_expression": 1.0
+  },
+  "excludes": [
+    "stable_genome",
+    "quick_expression"
+  ]
+}

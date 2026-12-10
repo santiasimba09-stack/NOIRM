@@ -2,6 +2,38 @@
 
 Newest first. One entry per working session or PR.
 
+## 2026-12-09 — Genetics G1 "Born different" (= v0.38.0) (PR 34, branch `claude/project-thread-88nn9f`; protocol 51)
+
+The first genetics build wave, from the owner's answers ([`research/genetics/answers.md`](research/genetics/answers.md))
+and their note that everything should meet in character creation. Brief: [`WAVE_GENETICS.md`](WAVE_GENETICS.md).
+
+- **Births** (`com.noirm.dna.Births`, data in `data/noirm/births/`): a **Birth tab** in the creator, separate from clan and
+  origin, with its **own 3 rerolls** (and a button that trades an origin reroll for one more birth reroll). 12 births: village (51 %), born strong, frail birth, mutant (one of 8 mutations),
+  sage-touched, early awakening, Orochimaru's test subject, perfect clone (quality adds up to +4 per stat and picks the
+  Sage Transformation), the body that rejects nothing, Hashirama-cell survivor, the **engineered body** (1.5 %) and
+  **born with a Kāma** (0.3 %). Commons are green, rares aqua, legendaries purple.
+- **Secret births:** some births start hidden (the Kāma always). The body's perks already work, but the techniques and
+  the hunters' heat wait until it comes out: on its day (a few game days), in a near-death crisis, at a DNA implant,
+  or when the maker's kill switch fires. Until then it shows as village-born.
+- **Makers and kill switches:** Orochimaru's and Amado's births carry a kill switch. Once, on a random day, the maker
+  speaks the phrase and you drop for six seconds (and learn what you are). It can be taken out by command for now.
+- **Engineered body (simple form):** limb blade, spikes and hammer (mode jutsu) and a **dial** from attack to defence
+  (`/noirm birth dial`). Over 80 % attack in a fight it heats up and shuts down for five seconds; at full defence a
+  killing blow leaves you standing, once a minute. Later waves add Amado, prosthetics and the Kote.
+- **Kāma (simple form):** the palm sometimes swallows a chakra attack (25 %) and gives you its chakra. **Kāma Release**
+  spreads the mark (palm, spread, horn, gate); at 100 % the god tries to wake (a fit) and the mark falls back to 70 %.
+- **`/noirm birth`**: status, list, odds, set, secret, reveal, hide, quality, mutation, killswitch, dial, heat, shutdown,
+  kama. It replaces `/noirm dna birth`.
+- **8 genetic talents:** Stable Genome, Volatile Genome, Quick Expression, Deep Genome, Fragile Genome, Cell Affinity,
+  Awakened Blood, Chimeric Flesh. **7 genetic perks** they and births use: `gene_rejection`, `gene_expression`,
+  `gene_load`, `gene_glitch`, `cell_survival`, `cell_takeover`, `dormant_wake`.
+- **Sage Transformation** for perfect clones (two mode jutsu, `clone/`): the cyan shroud, or the full form by chance
+  and clone quality.
+- **Aburame fix:** a colony no longer stays in your body after the clan changes (only the grant command's colony stays).
+  **`/noirm aburame off|on`** puts your colony to sleep and wakes it.
+- A talent test's threshold fixed (it asked for more than the Uzumaki ×2 bias can give and passed only by luck).
+- Tests: `BirthGameTests` (12), two Aburame tests. The canon clan test now allows 20–50 talents.
+
 ## 2026-12-09 — NOIRM v0.18 part B (= v0.37.0) (branch `claude/wave-living-world`; protocol 50)
 
 The living world: each new world rolls its own history, each character its own story. Brief and as-built:

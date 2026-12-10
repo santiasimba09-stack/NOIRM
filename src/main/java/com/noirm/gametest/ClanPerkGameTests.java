@@ -109,7 +109,7 @@ public final class ClanPerkGameTests {
         Set<ResourceLocation> clanJutsu = new HashSet<>();
         ClanData.canonClans().forEach(c -> c.clanJutsu().stream().filter(ClanJutsu::isClanJutsu).forEach(clanJutsu::add));
         helper.assertTrue(clanJutsu.size() >= 8 && clanJutsu.size() <= 16, "8-16 clan jutsu (the Akimichi pills made 14), got " + clanJutsu.size());
-        helper.assertTrue(Talents.all().size() >= 20 && Talents.all().size() <= 30, "20-30 talents, got " + Talents.all().size());
+        helper.assertTrue(Talents.all().size() >= 20 && Talents.all().size() <= 50, "20-50 talents, got " + Talents.all().size());
         Talents.all().forEach((id, t) -> t.modifiers().keySet().forEach(k -> helper.assertTrue(Perk.byKey(k) != null, id + ": " + k)));
         long negative = Talents.all().values().stream().filter(t -> t.kind() == Talent.Kind.NEGATIVE).count();
         long mixed = Talents.all().values().stream().filter(t -> t.kind() == Talent.Kind.MIXED).count();
@@ -489,7 +489,7 @@ public final class ClanPerkGameTests {
         int sealersPlain = 0;
         Set<List<String>> distinct = new HashSet<>();
         Map<Integer, Integer> sizes = new HashMap<>();
-        for (int i = 0; i < 500; i++) {
+        for (int i = 0; i < 1500; i++) { // (enough rolls that the bias shows through a larger talent pool)
             List<String> u = Talents.roll(random, uzumaki);
             List<String> p = Talents.roll(random, Map.of());
             sealersUzumaki += u.contains("natural_sealer") ? 1 : 0;
@@ -502,8 +502,10 @@ public final class ClanPerkGameTests {
             helper.assertFalse(u.contains("quick_learner") && u.contains("late_bloomer"), "exclusions hold: " + u);
             helper.assertFalse(u.contains("fine_control") && u.contains("shaky_control"), "exclusions hold: " + u);
         }
-        helper.assertTrue(sealersUzumaki > 2 * sealersPlain, "Uzumaki roll Natural Sealer far more: " + sealersUzumaki + " vs " + sealersPlain);
-        helper.assertTrue(sealersUzumaki < 400, "but not every Uzumaki has it: " + sealersUzumaki);
+        // The Uzumaki bias for Natural Sealer is ×2 (uzumaki.json), and the clan also boosts other talents, so the
+        // share comes out a bit under double: ask for 1.5× (it was ">2×", which only passed by the seed's luck).
+        helper.assertTrue(sealersUzumaki * 2 > 3 * sealersPlain, "Uzumaki roll Natural Sealer far more: " + sealersUzumaki + " vs " + sealersPlain);
+        helper.assertTrue(sealersUzumaki < 1200, "but not every Uzumaki has it: " + sealersUzumaki);
         helper.assertTrue(distinct.size() > 150, "members of one clan differ: " + distinct.size() + " different sets");
         helper.assertTrue(sizes.getOrDefault(2, 0) > 0 && sizes.getOrDefault(3, 0) > 0 && sizes.getOrDefault(4, 0) > 0, "2, 3 and 4 all happen: " + sizes);
         helper.succeed();

@@ -111,6 +111,8 @@ public final class CharacterCreator {
         }
         creator.setOrigin(com.noirm.living.origin.Origins.roll(player.getRandom())); // the origin story (docs/WAVE_UNIQUE.md)
         creator.resetOriginRerolls();
+        rollBirth(player, creator); // what the body is (docs/WAVE_GENETICS.md G1)
+        creator.resetBirthRerolls();
         creator.setMode(CreatorData.Mode.FIRST_JOIN);
         creator.hold(player.getX(), player.getY(), player.getZ());
         sendState(player, data);
@@ -139,6 +141,8 @@ public final class CharacterCreator {
             creator.clearRolls();
             creator.addRoll(roll(player));
             creator.setChosen(0);
+            rollBirth(player, creator); // a new body too (docs/WAVE_GENETICS.md G1)
+            creator.resetBirthRerolls();
         }
         creator.setOrigin(""); // origins are rolled only for a new character (docs/WAVE_UNIQUE.md)
         if (!creator.hasLook()) {
@@ -174,6 +178,43 @@ public final class CharacterCreator {
             next = com.noirm.living.origin.Origins.roll(player.getRandom());
         }
         creator.setOrigin(next);
+        sendState(player, data);
+        return true;
+    }
+
+    /**
+     * Rolls a birth onto the creator (docs/WAVE_GENETICS.md G1). Always a village birth on the game-test server, so
+     * the creator's tests stay steady (BirthGameTests covers births).
+     */
+    static void rollBirth(ServerPlayer player, CreatorData creator) {
+        RandomSource random = player.getRandom();
+        String birth = player.server instanceof net.minecraft.gametest.framework.GameTestServer ? com.noirm.dna.Births.VILLAGE
+                : com.noirm.dna.Births.roll(random);
+        creator.setBirth(birth, com.noirm.dna.Births.rollQuality(random), com.noirm.dna.Births.rollSecret(birth, random));
+    }
+
+    /** A new birth, if any birth rerolls are left (genetics modes only). */
+    public static boolean rerollBirth(ServerPlayer player, ShinobiData data) {
+        CreatorData creator = data.creator();
+        if (!creator.mode().genetics() || creator.birthRerollsLeft() <= 0) {
+            return false;
+        }
+        creator.useBirthReroll();
+        String old = creator.birth();
+        for (int i = 0; i < 8 && creator.birth().equals(old); i++) {
+            String birth = com.noirm.dna.Births.roll(player.getRandom());
+            creator.setBirth(birth, com.noirm.dna.Births.rollQuality(player.getRandom()), com.noirm.dna.Births.rollSecret(birth, player.getRandom()));
+        }
+        sendState(player, data);
+        return true;
+    }
+
+    /** Trades one origin reroll for one more birth reroll (genetics modes only). */
+    public static boolean tradeOriginForBirth(ServerPlayer player, ShinobiData data) {
+        CreatorData creator = data.creator();
+        if (!creator.mode().genetics() || !creator.tradeOriginForBirth()) {
+            return false;
+        }
         sendState(player, data);
         return true;
     }
@@ -240,7 +281,10 @@ public final class CharacterCreator {
             if (roll != null) {
                 apply(player, data, roll);
             }
+            com.noirm.dna.Births.apply(player, data, creator.birth(), creator.birthQuality(), creator.birthSecret(),
+                    player.getRandom()); // the body (docs/WAVE_GENETICS.md G1)
             player.sendSystemMessage(ClanSystem.describe(data.identity()));
+            player.sendSystemMessage(com.noirm.dna.Births.describe(data)); // the birth (WAVE_GENETICS G1)
         }
         if (mode == CreatorData.Mode.FIRST_JOIN) {
             // the origin story: where you start, your gear, parents and first quest (docs/WAVE_UNIQUE.md)
@@ -338,7 +382,7 @@ public final class CharacterCreator {
         java.util.List<ClanTrait> traits = roll.hasBlood() ? roll.blood().traits() : clan == null ? java.util.List.of() : clan.traits();
         java.util.Map<com.noirm.traits.Perk, Float> perks = com.noirm.traits.Perks.resolve(
                 bloodPerks(roll, clan), roll.talents()); // the blood's and the talents' starting stats
-        return new float[]{
+        float[] out = new float[]{
                 Math.max(1f, roll.reserves() + (traits.contains(ClanTrait.DEEP_RESERVES) ? TRAIT_STAT_BONUS : 0)
                         + perks.getOrDefault(com.noirm.traits.Perk.START_RESERVES, 0f)),
                 Math.max(1f, roll.taijutsu() + (clan == null ? 0 : clan.taijutsuBonus()) + (traits.contains(ClanTrait.FIERCE) ? FIERCE_BONUS : 0)
@@ -349,6 +393,7 @@ public final class CharacterCreator {
                         + perks.getOrDefault(com.noirm.traits.Perk.START_CONTROL, 0f)),
                 Math.max(1f, roll.willpower() + (traits.contains(ClanTrait.IRON_WILL) ? TRAIT_STAT_BONUS : 0)
                         + perks.getOrDefault(com.noirm.traits.Perk.START_WILLPOWER, 0f))};
+        return out;
     }
 
     /** Joins the roll's clan (natures, starter jutsu, kekkei genkai) and sets the rolled stats. */

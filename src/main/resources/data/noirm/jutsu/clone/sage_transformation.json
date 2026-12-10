@@ -1,0 +1,18 @@
+{
+  "behavior": "mode",
+  "rank": "B",
+  "quick": true,
+  "chakra_cost": 15,
+  "cooldown": 200,
+  "params": {
+    "duration": 0
+  },
+  "mode": {
+    "speed": 0.15,
+    "perception": 1.15,
+    "damage": 1.2,
+    "defense": 0.85,
+    "drain": 1.6,
+    "aura": ["#E9FBFF", "#5FD3E8", "#1E5E6E", "#9AF0FF"]
+  }
+}

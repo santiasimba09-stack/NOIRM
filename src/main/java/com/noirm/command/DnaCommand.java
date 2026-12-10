@@ -85,6 +85,7 @@ public final class DnaCommand {
         DnaData dna = data.dna();
         long now = player.level().getGameTime();
         MutableComponent text = Component.translatable("command.noirm.dna.header").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD);
+        text.append("\n ").append(com.noirm.dna.Births.describe(data)); // what the body was born as (WAVE_GENETICS G1)
         text.append("\n ").append(Component.translatable("command.noirm.dna.medical", Math.round(Medicine.skill(data)),
                 String.format(Locale.ROOT, "%.1f", Genome.load(data)), String.format(Locale.ROOT, "%.1f", Genome.threshold(data)))
                 .withStyle(ChatFormatting.GRAY));

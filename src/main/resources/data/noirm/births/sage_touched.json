@@ -1,0 +1,8 @@
+{
+  "weight": 3,
+  "rarity": "uncommon",
+  "perks": {
+    "nature_xp": 0.25,
+    "perception": 0.1
+  }
+}

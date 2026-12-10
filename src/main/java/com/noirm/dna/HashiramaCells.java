@@ -90,7 +90,8 @@ public final class HashiramaCells {
                 + VITALITY_SHARE * vit / (vit + VITALITY_HALF)
                 + MEDICAL_SHARE * Medicine.skill(data) / 100f
                 + (ctx.lab() ? LAB_BONUS : 0f) + (ctx.helper() ? HELPER_BONUS : 0f)
-                + (1f - ctx.minigame()) * MINIGAME_SHARE;
+                + (1f - ctx.minigame()) * MINIGAME_SHARE
+                + com.noirm.traits.Perks.get(data, com.noirm.traits.Perk.CELL_SURVIVAL); // talents and births (WAVE_GENETICS G1)
         return Mth.clamp(chance, 0f, MAX_CHANCE);
     }
 
@@ -120,6 +121,20 @@ public final class HashiramaCells {
         player.level().playSound(null, player.blockPosition(), SoundEvents.TOTEM_USE, SoundSource.PLAYERS, 0.7f, 0.7f);
         sync(player, data);
         return Outcome.SURVIVED;
+    }
+
+    /**
+     * Born carrying the cells (the Hashirama-cell survivor birth, docs/WAVE_GENETICS.md G1): no survival roll, the
+     * body already won once. Takeover starts where an implant's does; Wood Release comes with it.
+     */
+    public static void bornWith(Player player, ShinobiData data) {
+        data.dna().setCells(true, player.level().getGameTime());
+        data.dna().setTakeover(START_TAKEOVER);
+        if (data.identity().affinity(Nature.WOOD) <= 0f) {
+            com.noirm.clan.NatureSystem.grant(data, Nature.WOOD, Clan.SECONDARY_AFFINITY);
+        }
+        data.markPowersDirty();
+        data.markDirty();
     }
 
     /** The cells win: you die, maybe as a tree. Not caught by the downed system. */
@@ -179,7 +194,7 @@ public final class HashiramaCells {
 
     /** Takeover change per minute right now (negative: it recedes). */
     public static float perMinute(ShinobiData data, long now) {
-        float rate = NoirmConfig.f(NoirmConfig.HASHIRAMA_TAKEOVER_RATE);
+        float rate = NoirmConfig.f(NoirmConfig.HASHIRAMA_TAKEOVER_RATE) * com.noirm.traits.Perks.mult(data, com.noirm.traits.Perk.CELL_TAKEOVER);
         if (data.dna().limited(now)) {
             return -LIMITER_RECEDE;
         }
