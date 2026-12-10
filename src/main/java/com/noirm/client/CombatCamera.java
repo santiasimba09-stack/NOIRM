@@ -18,7 +18,7 @@ public final class CombatCamera {
 
     @SubscribeEvent
     public static void cameraAngles(ViewportEvent.ComputeCameraAngles event) {
-        float shake = ClientCombat.shake();
+        float shake = ClientCombat.shake() * com.noirm.impact.FeelSettings.shake(); // the player's own shake strength
         if (shake <= 0 || Minecraft.getInstance().level == null) {
             return;
         }

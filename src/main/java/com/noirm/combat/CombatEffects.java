@@ -101,6 +101,7 @@ final class CombatEffects {
         feedback(attacker, Feedback.Kind.SHAKE, shake * 0.8f);
         feedback(target, Feedback.Kind.SHAKE, shake);
         heavyImpact(target, 1.5f);
+        com.noirm.impact.Impact.enderLanded(attacker, target); // under 10 % left: the impact frame
     }
 
     /** Blood (when gore is on) and debris kicked up from the ground: heavy hits and enders. */

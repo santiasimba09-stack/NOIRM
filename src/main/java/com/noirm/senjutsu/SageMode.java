@@ -130,6 +130,7 @@ public final class SageMode {
         level.playSound(null, player.blockPosition(), SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, 1f, 0.6f);
         level.playSound(null, player.blockPosition(), com.noirm.sound.NoirmSounds.YANG_SWELL.get(), SoundSource.PLAYERS, 0.7f, 0.84f);
         level.playSound(null, player.blockPosition(), SoundEvents.ROOTED_DIRT_BREAK, SoundSource.PLAYERS, 1f, 0.5f);
+        com.noirm.impact.PowerMoments.play(player, com.noirm.impact.PowerMoments.Form.SAGE, 1, PALETTE); // the sky turns gold
         Sage.notify(player, Component.translatable("message.noirm.sage.on").withStyle(ChatFormatting.GREEN));
         Sage.sync(player, data);
         return true;
@@ -144,6 +145,7 @@ public final class SageMode {
             }
             sage.setActive(false);
             applyAttributes(player, false);
+            com.noirm.impact.PowerMoments.exhausted(player, com.noirm.impact.PowerMoments.Form.SAGE, PALETTE);
             if (exhausted) {
                 sage.setExhaustionTicks(EXHAUSTION_SECONDS * 20);
                 player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, EXHAUSTION_SECONDS * 20, 1));

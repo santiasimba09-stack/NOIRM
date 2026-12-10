@@ -206,6 +206,9 @@ public final class JutsuClash {
         float remaining = Math.max(r.winnerMinRemaining(), (high - Math.min(ea, eb)) / high);
         Vec3 contact = a.position().add(b.position()).scale(0.5);
         com.noirm.vfx.Vfx.flash(winner.level(), contact, winner.palette(), 0.6f + winner.size());
+        if (winner.level() instanceof ServerLevel level) {
+            com.noirm.impact.Impact.clash(level, contact, winner.palette(), loser.palette(), false);
+        }
         winner.clashWon(remaining);
         loser.clashLost(winner.nature());
         return winner == a ? Outcome.WON : Outcome.LOST;
@@ -229,6 +232,7 @@ public final class JutsuClash {
         }
         com.noirm.vfx.Vfx.explosion(level, at, a.palette(), radius);
         com.noirm.vfx.Vfx.explosion(level, at, b.palette(), radius * 0.8f);
+        com.noirm.impact.Impact.clash(level, at, a.palette(), b.palette(), true); // both colours, a quake, the impact frame
         float destruction = Math.max(0.5f, damage / 8f);
         // The ground takes what each nature does to it (Destruction honours noirmTerrainDamage).
         com.noirm.world.Destruction.natureImpact(level, at, a.nature(), radius * 0.5f, destruction);

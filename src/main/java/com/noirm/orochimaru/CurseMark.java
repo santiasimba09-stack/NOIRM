@@ -235,6 +235,9 @@ public final class CurseMark {
         activate(caster, 2);
     }
 
+    /** The Mark's colours for its power moment: ink-black flames with a bruised purple edge. */
+    public static final com.noirm.vfx.Vfx.Palette MARK_PALETTE = new com.noirm.vfx.Vfx.Palette(0xF0E0FF, 0x5A1A78, 0x0A0010, 0xB060FF);
+
     /** The Mark flares on {@code entity} (players and NPCs). */
     public static void activate(LivingEntity entity, int level) {
         if (!(entity.level() instanceof ServerLevel server)) {
@@ -253,6 +256,7 @@ public final class CurseMark {
             }
             server.sendParticles(ParticleTypes.SQUID_INK, entity.getX(), entity.getY() + 1, entity.getZ(), 60, 1.2, 0.8, 1.2, 0.1);
             server.playSound(null, entity.blockPosition(), SoundEvents.WITHER_SHOOT, SoundSource.PLAYERS, 1f, 0.5f);
+            com.noirm.impact.PowerMoments.play(entity, com.noirm.impact.PowerMoments.Form.CURSE_MARK, 2, MARK_PALETTE);
             if (entity instanceof ServerPlayer player) {
                 frenzy(player, 20);
             }
@@ -260,6 +264,7 @@ public final class CurseMark {
             entity.addEffect(new MobEffectInstance(OrochimaruRegistry.CURSE_MARK_1.get(), L1_SECONDS * 20, 0, false, true));
             server.sendParticles(INK, entity.getX(), entity.getY() + 1.4, entity.getZ(), 30, 0.3, 0.5, 0.3, 0.02);
             server.playSound(null, entity.blockPosition(), SoundEvents.WITHER_AMBIENT, SoundSource.PLAYERS, 0.6f, 1.8f);
+            com.noirm.impact.PowerMoments.play(entity, com.noirm.impact.PowerMoments.Form.CURSE_MARK, 1, MARK_PALETTE);
         }
     }
 

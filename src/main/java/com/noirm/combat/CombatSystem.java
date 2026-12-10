@@ -1417,6 +1417,10 @@ public final class CombatSystem {
             Byakugan.gentleFist(attacker, target, hit.isHeavy(), damage); // internal damage, closed points, chakra shut off
         }
         int hitstop = Math.min(MAX_HITSTOP, guarded ? hit.hitstop() / 2 : splatted ? hit.hitstop() + WALL_SPLAT_HITSTOP : hit.hitstop());
+        if (!guarded) {
+            // Hits that land (wave 2): the heavier the blow against their health, the longer the world holds.
+            hitstop += com.noirm.impact.Impact.hitstopBonus(target);
+        }
         attackerState.hitstop = Math.max(attackerState.hitstop, hitstop);
         targetState.hitstop = Math.max(targetState.hitstop, hitstop);
         CombatEffects.hitstop(attacker, target, hitstop);

@@ -145,6 +145,7 @@ public final class ModeSystem {
         } else {
             caster.level().playSound(null, caster.getX(), caster.getY(), caster.getZ(), com.noirm.sound.NoirmSounds.LIGHTNING_SNAP.get(), SoundSource.PLAYERS, 0.8f, 1.26f);
         }
+        com.noirm.impact.PowerMoments.mode(caster, mode.gate(), mode.moment(), paletteOf(active)); // a gate, Jugo, Kama...
     }
 
     /** {@code to} takes on {@code from}'s active modes, if any (a shadow clone copies its owner's). */
@@ -186,6 +187,7 @@ public final class ModeSystem {
         applySpeed(entity);
         if (sound) {
             entity.level().playSound(null, entity.getX(), entity.getY(), entity.getZ(), SoundEvents.FIRE_EXTINGUISH, SoundSource.PLAYERS, 0.5f, 1.4f);
+            com.noirm.impact.PowerMoments.modeEnded(entity, ended.mode().gate(), ended.mode().moment(), paletteOf(ended));
         }
     }
 

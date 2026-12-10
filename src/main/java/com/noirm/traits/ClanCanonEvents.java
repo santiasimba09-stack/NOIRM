@@ -202,6 +202,8 @@ public final class ClanCanonEvents {
         victim.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, SURGE_TICKS, 0));
         victim.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, SURGE_TICKS, 0));
         victim.addEffect(new MobEffectInstance(MobEffects.CONFUSION, SURGE_TICKS, 0));
+        com.noirm.impact.PowerMoments.play(victim, com.noirm.impact.PowerMoments.Form.SURGE, 1,
+                new com.noirm.vfx.Vfx.Palette(0xFFF0D0, 0xE07A20, 0x3A1A08, 0x60E0C0));
     }
 
     private static void message(LivingEntity entity, String key) {

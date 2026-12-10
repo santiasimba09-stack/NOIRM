@@ -2,6 +2,38 @@
 
 Newest first. One entry per working session or PR.
 
+## 2026-12-10 — Unique runs wave 2 "Hits that land" (= v0.44.0) (branch `claude/project-thread-88nn9f`; protocol 56)
+
+The owner's "build this as one of the first, this looks SICK" idea (impact feel) plus power moments. Brief and as-built
+notes: [`WAVE_UNIQUE_RUNS.md`](WAVE_UNIQUE_RUNS.md) (wave 2).
+
+- **Impact weight** (package `impact`, `Impact`): every blow is weighed 0–1 by how much of the target's health it took
+  (against at least 20), a little more for heavy blows. From 0.3 it is felt: the hit stop grows by up to +4 ticks,
+  everyone within 16 blocks feels a gentle shake (those in the fight more), jutsu and blows thrown in a mode burst in
+  sparks of the attacker's own chakra colour. From 0.5 the blow **echoes** away three ticks later and **cracks** open in
+  the ground under the target (decals that fade in 8 s). From 0.85 a grounded target is driven into a small
+  **crater** (temporary, terrain rules apply, once per 2 s per target; never under training dummies or other planted
+  things, which also get no finisher frame).
+- **The impact frame** (`client/impact/ImpactFrame`, a post shader): a kill, or a combo ender that leaves the target
+  under 10 %, freezes for a tenth of a second as a manga panel for everyone within 24 blocks: light turned to ink,
+  every edge inked in the hitter's chakra colour, speed lines bursting from the blow. The HUD stays clear. An overlay
+  stands in if the shader can't load. Frail animals never get one; NPC-only fights only for big blows.
+- **Jutsu clashes** now land too: both colours burst in rings, a quake, cracks, and a tie (both blow up) gets the frame.
+- **Speed lines**: dashes, dodges, the Body Flicker and gate leaps pull lines in from the screen's edges; others that
+  fast leave white streaks.
+- **Power moments** (`PowerMoments`) for every form: the Gates (never a camera shake), Sage Mode (a gold sky), the
+  beast's cloak (each tail; the sky turns red from two tails and when the beast takes over), the curse mark (red sky at
+  stage 2), Jūgo's sage transformation and nature surge, Kāma, the engineered body's last stand, lightning and lava
+  armour, the Akimichi pills. A shockwave in the form's colours, the ground kicked up, a boom, the body thrown open
+  (`power_up`), nearby ninjas pushed back a step, the view punching out. **The first time** a character takes a form,
+  its name is inked across the screen with an impact frame (kept through death). **Letting a form go** costs: steam off
+  the skin, a heavy breath, a knee down (`form_exhale`). Mode JSONs name their moment (`"moment": "jugo:2"`).
+- **Your settings** (in `noirm-client.toml`, per player): shake 0–100 %, flashes on/off, power moments full/short/off,
+  speed lines on/off.
+- **Commands:** `/noirm feel` (show, shake, flash, moments, lines, forget; cheats: impact, moment, exhale, frame, clash).
+- Six new sounds (echo, ground crack, impact frame, power rise, power burst, exhale), two animations, the crack
+  texture (`tools/impactgen/gen_cracks.py`). 11 new game tests (`ImpactGameTests`).
+
 ## 2026-12-10 — Unique runs wave 1 "The world table" (= v0.43.0) (branch `claude/project-thread-88nn9f`; protocol 55)
 
 The first of 17 waves from the owner's 539 answers on the "Unique Runs Ideas" page. Plan and as-built notes:

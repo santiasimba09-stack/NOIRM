@@ -142,12 +142,13 @@ public record JutsuDefinition(Optional<Nature> nature, CastType cast, String beh
      *                    and levels, 0 = level I), for {@code crashTicks} (the Akimichi pills, clan revision)
      * @param crashTicks  how long the crash lasts
      * @param crashHealth share of max health the crash takes at once (0–0.9; never below one heart)
+     * @param moment      the power moment it plays when switched on ({@code impact/PowerMoments.Form} id; "" = none, gates always)
      */
     public record Mode(float speed, float perception, float damage, float defense, float actionSpeed, float drain,
                        float healthDrain, float endHealth, int gate, java.util.List<String> aura, String crash, int crashTicks,
-                       float crashHealth, String group) {
+                       float crashHealth, String group, String moment) {
         /** A mode with no effects (for a {@code "mode"} jutsu without a {@code mode} block). */
-        public static final Mode NONE = new Mode(0, 1, 1, 1, 1, 1, 0, 0, 0, java.util.List.of(), "", 0, 0f, "");
+        public static final Mode NONE = new Mode(0, 1, 1, 1, 1, 1, 0, 0, 0, java.util.List.of(), "", 0, 0f, "", "");
 
         public static final Codec<Mode> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.FLOAT.optionalFieldOf("speed", 0f).forGetter(Mode::speed),
@@ -163,7 +164,9 @@ public record JutsuDefinition(Optional<Nature> nature, CastType cast, String beh
                 Codec.STRING.optionalFieldOf("crash", "").forGetter(Mode::crash),
                 Codec.intRange(0, 72000).optionalFieldOf("crash_ticks", 0).forGetter(Mode::crashTicks),
                 Codec.floatRange(0, 0.9f).optionalFieldOf("crash_health", 0f).forGetter(Mode::crashHealth),
-                Codec.STRING.optionalFieldOf("group", "").forGetter(Mode::group)
+                Codec.STRING.optionalFieldOf("group", "").forGetter(Mode::group),
+                // The power moment it plays when switched on (impact/PowerMoments.Form, e.g. "jugo", "kama"); gates always do.
+                Codec.STRING.optionalFieldOf("moment", "").forGetter(Mode::moment)
         ).apply(i, Mode::new));
 
         /** The aura's palette, or null to use the nature's. */
