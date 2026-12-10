@@ -49,6 +49,12 @@ public final class ProstheticGameTests {
 
     private ProstheticGameTests() {}
 
+    /** Losing an arm throws it (a SeveredLimb, not a mob): remove them, or they lie there into later tests. */
+    private static void clearLimbs(GameTestHelper helper) {
+        net.minecraft.world.phys.AABB area = new net.minecraft.world.phys.AABB(helper.absolutePos(new BlockPos(1, 1, 1))).inflate(16);
+        helper.getLevel().getEntitiesOfClass(com.noirm.gore.SeveredLimb.class, area, e -> true).forEach(e -> e.discard());
+    }
+
     private static ServerPlayer player(GameTestHelper helper) {
         TestKit.floor(helper);
         ServerPlayer player = ProgressGameTests.player(helper);
@@ -85,7 +91,7 @@ public final class ProstheticGameTests {
         helper.assertTrue(c.arm(Side.RIGHT) != null && "combat".equals(c.arm(Side.RIGHT).kind), "the arm saved");
         helper.assertTrue(c.arm(Side.RIGHT).modules().contains("cannon"), "with its module");
         helper.assertTrue(c.arm(Side.LEFT) == null, "the stump stays a stump");
-        TestKit.clearStrays(helper);
+        clearLimbs(helper);
         helper.succeed();
     }
 
@@ -103,7 +109,7 @@ public final class ProstheticGameTests {
         helper.assertTrue(Perks.get(d, Perk.MELEE_DAMAGE) > melee + 0.2f, "Amado's arm hits harder than the real one did");
         helper.assertTrue(Math.abs(Perks.get(d, Perk.JUTSU_COST) - cost) < 0.01f, "and seals are two-handed again");
         helper.assertTrue(Prosthetics.fit(p, d, Prosthetics.Kind.VETERAN, null) == Prosthetics.Result.ALREADY_BETTER, "no downgrade");
-        TestKit.clearStrays(helper);
+        clearLimbs(helper);
         helper.succeed();
     }
 
@@ -134,7 +140,7 @@ public final class ProstheticGameTests {
         helper.assertTrue(JutsuCaster.checkRequirements(p, CANNON, def) == JutsuCaster.Result.OK, "usable again");
         helper.assertTrue(Prosthetics.uninstall(p, d, Prosthetics.Module.CANNON), "the cannon comes out");
         helper.assertFalse(d.jutsu().knows(CANNON), "and its jutsu with it");
-        TestKit.clearStrays(helper);
+        clearLimbs(helper);
         helper.succeed();
     }
 
@@ -149,7 +155,7 @@ public final class ProstheticGameTests {
         p.getMainHandItem().use(helper.getLevel(), p, InteractionHand.MAIN_HAND);
         helper.assertTrue(Prosthetics.carries(d.dna().prosthetics(), Prosthetics.Module.ABSORB, true), "the absorber is in");
         helper.assertTrue(p.getMainHandItem().isEmpty(), "the item is used up");
-        TestKit.clearStrays(helper);
+        clearLimbs(helper);
         helper.succeed();
     }
 
@@ -174,7 +180,7 @@ public final class ProstheticGameTests {
         helper.assertTrue(MasterPerks.perform(p, d, amado, fit), "he fits it");
         helper.assertTrue(BodyTech.count(p, BodyTech.SCIENTIFIC_PARTS.get()) == 0, "the parts are spent");
         helper.assertTrue("combat".equals(d.dna().prosthetics().arm(Side.RIGHT).kind), "a combat arm now");
-        TestKit.clearStrays(helper);
+        clearLimbs(helper);
         helper.succeed();
     }
 
@@ -190,7 +196,7 @@ public final class ProstheticGameTests {
         Prosthetics.fit(p, d, Prosthetics.Kind.VETERAN, null);
         HashiramaCells.regrowOne(p);
         helper.assertTrue(d.dna().prosthetics().lost(Side.RIGHT), "a fitted prosthetic is left alone");
-        TestKit.clearStrays(helper);
+        clearLimbs(helper);
         helper.succeed();
     }
 
