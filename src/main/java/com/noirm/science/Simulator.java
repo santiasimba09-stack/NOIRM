@@ -123,6 +123,14 @@ public final class Simulator {
         long fightStart;
         int sneakTicks;
 
+        public int beaten() {
+            return beaten;
+        }
+
+        public String why() {
+            return why;
+        }
+
         Session(UUID player, SimRecords.Record record, int count, float strength, Arena arena, boolean teleported, ServerLevel level,
                 BlockPos origin, int slot, long now) {
             this.player = player;

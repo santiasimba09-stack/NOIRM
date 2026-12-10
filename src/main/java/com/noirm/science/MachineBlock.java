@@ -36,7 +36,7 @@ public class MachineBlock extends HorizontalDirectionalBlock {
         }
     }
 
-    private static final VoxelShape POD = Shapes.or(Block.box(1, 0, 1, 15, 4, 15), Block.box(2, 4, 2, 14, 16, 14));
+    private static final VoxelShape POD = Shapes.or(Block.box(1, 0, 1, 15, 4, 15), Block.box(2, 4, 2, 14, 24, 14));
     private static final VoxelShape SCANNER = Block.box(0, 0, 0, 16, 2, 16);
     private static final VoxelShape TURRET = Shapes.or(Block.box(2, 0, 2, 14, 6, 14), Block.box(4, 6, 4, 12, 14, 12));
     private static final VoxelShape PRESS = Shapes.or(Block.box(1, 0, 1, 15, 3, 15), Block.box(3, 3, 3, 13, 13, 13));

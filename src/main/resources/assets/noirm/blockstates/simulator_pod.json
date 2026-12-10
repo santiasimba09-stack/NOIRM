@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "noirm:block/simulator_pod"
+    },
+    "facing=east": {
+      "model": "noirm:block/simulator_pod",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "noirm:block/simulator_pod",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "noirm:block/simulator_pod",
+      "y": 270
+    }
+  }
+}

@@ -286,7 +286,7 @@ public final class Machines {
      * A dart reached {@code player}: dodged inside the dodge's invulnerable frames (it flies through), parried, blocked
      * or landed. Returns whether the dart flies on (dodged).
      */
-    static boolean dartReached(TrainingDart dart, ServerPlayer player) {
+    public static boolean dartReached(TrainingDart dart, ServerPlayer player) {
         DartOutcome outcome = classify(player, dart);
         Reflex r = REFLEX.get(player.getUUID());
         ServerLevel level = player.serverLevel();

@@ -386,6 +386,7 @@ public class MasterNinja extends SparringNinja {
                 return InteractionResult.CONSUME;
             }
             com.noirm.master.Apprentices.talk(serverPlayer, this);
+            com.noirm.science.TechViews.classicTalk(serverPlayer, this); // old-school masters frown on tech (docs/WAVE_SCIENCE.md)
             com.noirm.master.LessonTrials.talk(serverPlayer, masterId(), definition()); // lesson trials: stories, errands, waits
             com.noirm.master.MasterPackets.open(serverPlayer, this);
         }

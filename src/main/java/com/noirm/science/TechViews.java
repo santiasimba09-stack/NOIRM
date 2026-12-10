@@ -23,7 +23,9 @@ import java.util.Map;
  * ({@code "views": {"might_guy": "scorn", ...}}). Any tech training (a sim fight, a drug, a lab machine, a gauge
  * reading, the suit or the drain band) sets a "last tech" time ({@link ScienceData#usedTech}). Talking to a master within
  * {@link #WINDOW} ticks of it, once a day: one who scorns tech takes {@code 4} bond, one who frowns {@code 2}, one who
- * likes it gives {@code 1}, each with a line. One who shrugs says nothing.
+ * likes it gives {@code 1}, each with a line. One who shrugs says nothing. The classic masters (no apprenticeship, so no
+ * bond: Might Guy, the stone hermit, Tsubaki, Rensai, Shibi) react through {@link #classicTalk}: one who scorns or
+ * frowns won't teach you for the rest of the day (a grudge on the lesson list); one who likes it only says so.
  */
 @Mod.EventBusSubscriber(modid = Noirm.MOD_ID)
 public final class TechViews {
@@ -74,6 +76,15 @@ public final class TechViews {
         return views;
     }
 
+    /** A classic master (no apprenticeship) was talked to ({@code MasterNinja}): the canon ones react through the talk hook. */
+    public static void classicTalk(ServerPlayer player, MasterNinja master) {
+        if (master.masterId() == null || Apprentices.isCanon(master.definition())) {
+            return;
+        }
+        com.noirm.player.ShinobiCapability.get(player).ifPresent(data ->
+                react(player, master.masterId(), data, Apprentices.record(data, master.masterId())));
+    }
+
     /** The talk hook: never takes the talk over, only reacts. */
     static boolean onTalk(ServerPlayer player, MasterNinja master, ShinobiData data, ApprenticeRecord rec) {
         react(player, master.masterId(), data, rec);
@@ -92,7 +103,12 @@ public final class TechViews {
             return 0f;
         }
         rec.setFlag(DAY_FLAG, day);
-        Apprentices.addBond(player, data, id, view.bond);
+        if (Apprentices.isCanon(com.noirm.master.MasterData.get(id))) {
+            Apprentices.addBond(player, data, id, view.bond);
+        } else if (view.bond < 0f) {
+            rec.grudgeUntil = Math.max(rec.grudgeUntil, day + 1); // a classic master has no bond: he won't teach you today
+            data.markDirty();
+        }
         String what = ScienceData.lastTechWhat(player);
         int n = 1 + player.getRandom().nextInt(3);
         Apprentices.say(player, id, Component.translatable("science.noirm.view." + view.key() + "." + n,
