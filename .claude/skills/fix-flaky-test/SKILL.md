@@ -36,7 +36,11 @@ Goal: after the fix a red test is always a real failure. Don't "fix" by adding r
    picked clans through `WorldClans.rollForNewcomer`, which generates (and keeps) new clans, so the second roll drew a
    different number of random values. Give each part that touches world state its own `RandomSource.create(r.nextLong())`
    (`theWorldRollIsTheSameForTheSameSeed`, v0.39.0).
-11. **Machine load / timeouts:** only after 1-10 are ruled out, raise `timeoutTicks`, never the assertion.
+11. **The test world's seed leaking into a sandbox.** A fresh test world gets a random seed every full run, and a
+   `WorldGenRegion` built on it rolls decoration (`getSeed()`) and biome edges (`getBiomeManager()`) from that seed, not
+   the test's. `LandSandbox.Region` pins both to the sandbox seed; reproduce such a failure with a filtered run, which
+   keeps the failing world (`landFeaturesStayCheap`, v0.39.0: vanilla sculk read two chunks out of a 3x3 region).
+12. **Machine load / timeouts:** only after 1-11 are ruled out, raise `timeoutTicks`, never the assertion.
 
 ## 3. Fix and prove
 - Change the test (or a real bug it found). Run it alone x3, its batch, then one full run.

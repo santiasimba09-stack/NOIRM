@@ -41,6 +41,11 @@ side effects when done well.
 - **The world roll is reproducible again:** the same seed always rolls the same history. Swordsman, jinchūriki and purge
   captain pages now draw their names and clans from their own random source, so clans generated along the way no longer
   shift the rest of the roll (`theWorldRollIsTheSameForTheSameSeed` failed on some full runs).
+- **The worldgen sandbox matches the server** (test-only, `gametest/LandSandbox`): `landFeaturesStayCheap` crashed on
+  some full runs ("a chunk out of bound") because vanilla's deep-dark sculk patches spread two chunks sideways, which
+  the server allows but the sandbox's 3 × 3 region didn't. Decoration now reads two chunks out, the sandbox rolls
+  decoration and biome edges from its own seed (the test world gets a new seed every fresh run), and a failed feature
+  is named in the test log.
 - Tests: `AmadoGameTests` (6), `ModeStackGameTests` (2), `aDownedNinjaStopsFighting`, `jugosKinAbsorbNatureEnergy`,
   `aCleanImplantHasNoSideEffects`.
 

@@ -9,6 +9,7 @@ import net.minecraft.server.level.WorldGenRegion;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.StructureManager;
 import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.biome.BiomeManager;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.ChunkStatus;
@@ -181,7 +182,7 @@ final class LandSandbox {
             }
             for (int dz = 1; dz < p.span - 1; dz++) {
                 for (int dx = 1; dx < p.span - 1; dx++) {
-                    WorldGenRegion region = region(level, p, dx, dz, ChunkStatus.SURFACE);
+                    WorldGenRegion region = region(level, p, dx, dz, ChunkStatus.SURFACE, 1, lands.seed());
                     ProtoChunk chunk = p.chunks[dx + dz * p.span];
                     lands.generator().buildSurface(region, structures(level, region), lands.random(), chunk);
                     chunk.setStatus(ChunkStatus.CARVERS);
@@ -207,8 +208,12 @@ final class LandSandbox {
                 }
                 for (int dz = MARGIN; dz < MARGIN + size; dz++) {
                     for (int dx = MARGIN; dx < MARGIN + size; dx++) {
-                        WorldGenRegion region = region(level, p, dx, dz, ChunkStatus.FEATURES);
-                        lands.generator().applyBiomeDecoration(region, p.chunks[dx + dz * p.span], structures(level, region));
+                        WorldGenRegion region = region(level, p, dx, dz, ChunkStatus.FEATURES, MARGIN, lands.seed());
+                        try {
+                            lands.generator().applyBiomeDecoration(region, p.chunks[dx + dz * p.span], structures(level, region));
+                        } catch (net.minecraft.ReportedException e) {
+                            throw failed(e, p.chunks[dx + dz * p.span].getPos());
+                        }
                     }
                 }
                 p.decorationNanos = System.nanoTime() - t1;
@@ -231,7 +236,7 @@ final class LandSandbox {
         }
         LandDensity.SANDBOX.set(lands.map());
         try {
-            WorldGenRegion region = region(level, p, dx, dz, ChunkStatus.FEATURES);
+            WorldGenRegion region = region(level, p, dx, dz, ChunkStatus.FEATURES, MARGIN, lands.seed());
             int y = p.chunk(x >> 4, z >> 4).getHeight(Heightmap.Types.OCEAN_FLOOR_WG, x & 15, z & 15) + 1;
             return feature.place(region, lands.generator(), net.minecraft.util.RandomSource.create(seed), new BlockPos(x, y, z));
         } finally {
@@ -239,18 +244,70 @@ final class LandSandbox {
         }
     }
 
+    /**
+     * A failed decoration as one line that names the feature: the test log shows only the deepest cause, which
+     * never says what was being placed.
+     */
+    private static IllegalStateException failed(net.minecraft.ReportedException e, ChunkPos chunk) {
+        Throwable root = e;
+        while (root.getCause() != null) {
+            root = root.getCause();
+        }
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile("\tDescription: (\\S+)").matcher(e.getReport().getFriendlyReport());
+        String feature = "a feature";
+        while (m.find()) {
+            feature = m.group(1); // the report's own title is "Description:" too, without the tab; the feature's comes last
+        }
+        IllegalStateException out = new IllegalStateException(feature + " in chunk " + chunk.x + ", " + chunk.z
+                + ": " + root.getMessage());
+        out.setStackTrace(root.getStackTrace());
+        com.noirm.Noirm.LOGGER.error("Sandbox decoration failed: {}", out.getMessage(), root);
+        return out;
+    }
+
     private static StructureManager structures(ServerLevel level, WorldGenRegion region) {
         return level.structureManager().forWorldGenRegion(region);
     }
 
     /** The 3×3 chunks around one (the neighbours a step may read and write). */
-    private static WorldGenRegion region(ServerLevel level, Patch p, int dx, int dz, ChunkStatus status) {
-        List<ChunkAccess> cache = new ArrayList<>(9);
-        for (int oz = -1; oz <= 1; oz++) {
-            for (int ox = -1; ox <= 1; ox++) {
+    /**
+     * The chunks within {@code radius} of (dx, dz) as a region that writes only to its own chunk and the ring
+     * around it, as the server does. Decoration reads two chunks out (the patch's margin): vanilla lets a
+     * feature read much further (deep-dark sculk wanders past the ring), and a 3×3 region crashed on it.
+     */
+    private static WorldGenRegion region(ServerLevel level, Patch p, int dx, int dz, ChunkStatus status, int radius, long seed) {
+        List<ChunkAccess> cache = new ArrayList<>((2 * radius + 1) * (2 * radius + 1));
+        for (int oz = -radius; oz <= radius; oz++) {
+            for (int ox = -radius; ox <= radius; ox++) {
                 cache.add(p.chunks[(dx + ox) + (dz + oz) * p.span]);
             }
         }
-        return new WorldGenRegion(level, cache, status, 1);
+        return new Region(level, cache, status, seed);
+    }
+
+    /**
+     * A region that rolls decoration and blurs biome edges with the sandbox's own seed. The server's region
+     * uses the test world's seed, and a fresh test world gets a new one every run, so the same patch came out
+     * different from run to run.
+     */
+    private static final class Region extends WorldGenRegion {
+        private final long seed;
+        private final BiomeManager biomes;
+
+        Region(ServerLevel level, List<ChunkAccess> cache, ChunkStatus status, long seed) {
+            super(level, cache, status, 1);
+            this.seed = seed;
+            this.biomes = new BiomeManager(this, BiomeManager.obfuscateSeed(seed));
+        }
+
+        @Override
+        public long getSeed() {
+            return seed;
+        }
+
+        @Override
+        public BiomeManager getBiomeManager() {
+            return biomes;
+        }
     }
 }
