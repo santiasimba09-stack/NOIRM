@@ -1,0 +1,8 @@
+{
+  "weight": 30,
+  "modifiers": {
+    "chakra_regen": 0.08,
+    "jutsu_power": -0.03
+  },
+  "shade": 0
+}

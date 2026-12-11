@@ -1,0 +1,10 @@
+{
+  "kind": "positive",
+  "weight": 0,
+  "family": "craft",
+  "modifiers": {
+    "sealing_power": 0.15,
+    "sealing_cost": -0.15
+  },
+  "hideable": false
+}

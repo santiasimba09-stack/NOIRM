@@ -139,6 +139,11 @@ public final class PerkEvents {
                 data.markDirty();
                 data.markPowersDirty();
             }
+            if (data.identity().isAssigned() && !data.chakraIdentity().rolled()) {
+                // characters made before chakra identity (wave 5) get theirs now
+                com.noirm.chakra.ChakraIdentity.roll(player, data);
+                com.noirm.chakra.ChakraEvents.tellIdentity(player, data);
+            }
             if (!migrate(player, data) && data.identity().isPure()) {
                 refreshCanon(player, data);
             }

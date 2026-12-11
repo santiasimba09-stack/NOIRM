@@ -1,0 +1,10 @@
+{
+  "kind": "positive",
+  "weight": 0,
+  "family": "quirk",
+  "modifiers": {
+    "stamina_regen": 0.1,
+    "max_stamina": 10
+  },
+  "hideable": false
+}

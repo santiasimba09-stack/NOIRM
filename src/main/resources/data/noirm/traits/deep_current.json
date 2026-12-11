@@ -1,0 +1,15 @@
+{
+  "kind": "positive",
+  "weight": 0,
+  "family": "chakra",
+  "modifiers": {
+    "chakra_regen": 0.12,
+    "jutsu_power": 0.08
+  },
+  "hideable": false,
+  "recipe": {
+    "water_rod": 3,
+    "quick_tide": 2
+  },
+  "recipe_nature": "water"
+}

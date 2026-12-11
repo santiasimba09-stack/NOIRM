@@ -58,9 +58,47 @@ public final class Talents {
         return id == null ? null : talents.get(bare(id));
     }
 
-    /** A rolled id without its hidden or sleeping mark. */
+    /** A rolled id without its hidden or sleeping mark, or its tier ({@code id#3}, wave 5). */
     public static String bare(String raw) {
-        return raw != null && !raw.isEmpty() && (raw.charAt(0) == HIDDEN || raw.charAt(0) == SLEEPING) ? raw.substring(1) : raw;
+        if (raw == null || raw.isEmpty()) {
+            return raw;
+        }
+        String s = raw.charAt(0) == HIDDEN || raw.charAt(0) == SLEEPING ? raw.substring(1) : raw;
+        int hash = s.indexOf(TIER);
+        return hash < 0 ? s : s.substring(0, hash);
+    }
+
+    /** The tier mark: {@code keen_eyes#3} is Keen Eyes at tier III (only where perks are summed: players' tiered lists, NPCs). */
+    public static final char TIER = '#';
+
+    /** The tier an id carries (1 without a mark). */
+    public static int tier(String raw) {
+        int hash = raw == null ? -1 : raw.indexOf(TIER);
+        if (hash < 0) {
+            return 1;
+        }
+        try {
+            return Math.max(1, Math.min(5, Integer.parseInt(raw.substring(hash + 1))));
+        } catch (NumberFormatException e) {
+            return 1;
+        }
+    }
+
+    /** An id with its tier (no mark at tier I). */
+    public static String withTier(String id, int tier) {
+        String bare = bare(id);
+        return tier <= 1 ? bare : bare + TIER + tier;
+    }
+
+    /** The combination gifts (they have a recipe), by id. */
+    public static Map<String, Talent> combos() {
+        Map<String, Talent> out = new TreeMap<>();
+        talents.forEach((id, t) -> {
+            if (t.isCombo()) {
+                out.put(id, t);
+            }
+        });
+        return out;
     }
 
     /** Whether a rolled id is marked hidden (sleeping ones are hidden too). */

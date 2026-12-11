@@ -1,0 +1,11 @@
+{
+  "weight": 16,
+  "nature_bias": {
+    "fire": 2.5,
+    "yang": 1.5
+  },
+  "modifiers": {
+    "health_regen": 0.02
+  },
+  "particle": "ember"
+}

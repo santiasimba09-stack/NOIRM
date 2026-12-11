@@ -1,0 +1,10 @@
+{
+  "weight": 16,
+  "nature_bias": {
+    "earth": 2.5
+  },
+  "modifiers": {
+    "posture": 8
+  },
+  "particle": "dust"
+}

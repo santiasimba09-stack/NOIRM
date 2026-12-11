@@ -1,0 +1,14 @@
+{
+  "kind": "positive",
+  "weight": 0,
+  "family": "chakra",
+  "modifiers": {
+    "jutsu_power": 0.12,
+    "max_chakra": 40
+  },
+  "hideable": false,
+  "recipe": {
+    "overflowing": 3,
+    "wild_chakra": 2
+  }
+}

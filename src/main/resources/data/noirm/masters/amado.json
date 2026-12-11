@@ -26,7 +26,11 @@
       "service": "remove_kill_switch",
       "ryo": 800,
       "trial": [
-        { "type": "errand", "item": "noirm:lab_notes", "count": 2 }
+        {
+          "type": "errand",
+          "item": "noirm:lab_notes",
+          "count": 2
+        }
       ]
     },
     {
@@ -39,7 +43,11 @@
       "service": "fit_scientific_arm",
       "ryo": 4000,
       "trial": [
-        { "type": "errand", "item": "noirm:lab_notes", "count": 2 }
+        {
+          "type": "errand",
+          "item": "noirm:lab_notes",
+          "count": 2
+        }
       ]
     },
     {
@@ -47,7 +55,11 @@
       "perk": "drug_lore",
       "ryo": 600,
       "trial": [
-        { "type": "errand", "item": "noirm:lab_notes", "count": 1 }
+        {
+          "type": "errand",
+          "item": "noirm:lab_notes",
+          "count": 1
+        }
       ]
     },
     {
@@ -60,19 +72,54 @@
       "service": "engineered_surgery",
       "ryo": 3000,
       "trial": [
-        { "type": "errand", "item": "noirm:dna_sample", "count": 4 },
-        { "type": "errand", "item": "noirm:lab_notes", "count": 3 },
-        { "type": "wait", "days": 2 }
+        {
+          "type": "errand",
+          "item": "noirm:dna_sample",
+          "count": 4
+        },
+        {
+          "type": "errand",
+          "item": "noirm:lab_notes",
+          "count": 3
+        },
+        {
+          "type": "wait",
+          "days": 2
+        }
       ]
+    },
+    {
+      "id": "raise_gift",
+      "service": "raise_gift",
+      "ryo": 1000
     }
   ],
   "apprenticeship": {
-    "loves": ["noirm:dna_sample", "noirm:hashirama_cells", "noirm:lab_notes"],
-    "likes": ["minecraft:redstone", "minecraft:copper_ingot", "minecraft:amethyst_shard", "minecraft:observer", "minecraft:book"],
-    "dislikes": ["noirm:shed_snake_skin", "noirm:insect_jar", "minecraft:rotten_flesh"],
+    "loves": [
+      "noirm:dna_sample",
+      "noirm:hashirama_cells",
+      "noirm:lab_notes"
+    ],
+    "likes": [
+      "minecraft:redstone",
+      "minecraft:copper_ingot",
+      "minecraft:amethyst_shard",
+      "minecraft:observer",
+      "minecraft:book"
+    ],
+    "dislikes": [
+      "noirm:shed_snake_skin",
+      "noirm:insect_jar",
+      "minecraft:rotten_flesh"
+    ],
     "rivals": [],
     "home": "amado_lab",
-    "routine": { "arrive": 0, "leave": 23999, "late_min": 0, "late_max": 0 },
+    "routine": {
+      "arrive": 0,
+      "leave": 23999,
+      "late_min": 0,
+      "late_max": 0
+    },
     "excuses": 0,
     "lore": 3,
     "arcs": [
@@ -80,43 +127,91 @@
         "id": "first_cut",
         "bond": 10,
         "steps": [
-          { "type": "story", "text": "master.noirm.amado.story.first_cut.1" },
-          { "type": "errand", "item": "noirm:dna_sample", "count": 2 },
-          { "type": "story", "text": "master.noirm.amado.story.first_cut.2" }
+          {
+            "type": "story",
+            "text": "master.noirm.amado.story.first_cut.1"
+          },
+          {
+            "type": "errand",
+            "item": "noirm:dna_sample",
+            "count": 2
+          },
+          {
+            "type": "story",
+            "text": "master.noirm.amado.story.first_cut.2"
+          }
         ],
         "bond_reward": 5
       },
       {
         "id": "the_body",
         "bond": 30,
-        "after": ["first_cut"],
+        "after": [
+          "first_cut"
+        ],
         "steps": [
-          { "type": "story", "text": "master.noirm.amado.story.the_body.1" },
-          { "type": "errand", "item": "noirm:lab_notes", "count": 3 },
-          { "type": "wait", "days": 1 },
-          { "type": "story", "text": "master.noirm.amado.story.the_body.2" }
+          {
+            "type": "story",
+            "text": "master.noirm.amado.story.the_body.1"
+          },
+          {
+            "type": "errand",
+            "item": "noirm:lab_notes",
+            "count": 3
+          },
+          {
+            "type": "wait",
+            "days": 1
+          },
+          {
+            "type": "story",
+            "text": "master.noirm.amado.story.the_body.2"
+          }
         ],
         "bond_reward": 8
       },
       {
         "id": "kara",
         "bond": 70,
-        "after": ["the_body"],
+        "after": [
+          "the_body"
+        ],
         "steps": [
-          { "type": "story", "text": "master.noirm.amado.story.kara.1" },
-          { "type": "field", "event": "kill_ninja", "amount": 5 },
-          { "type": "story", "text": "master.noirm.amado.story.kara.2" }
+          {
+            "type": "story",
+            "text": "master.noirm.amado.story.kara.1"
+          },
+          {
+            "type": "field",
+            "event": "kill_ninja",
+            "amount": 5
+          },
+          {
+            "type": "story",
+            "text": "master.noirm.amado.story.kara.2"
+          }
         ],
         "bond_reward": 10
       }
     ],
     "graduation": {
-      "arcs": ["first_cut", "the_body", "kara"],
+      "arcs": [
+        "first_cut",
+        "the_body",
+        "kara"
+      ],
       "title": "title.noirm.disciple_amado",
-      "items": ["noirm:medic_coat", "noirm:master_letter"]
+      "items": [
+        "noirm:medic_coat",
+        "noirm:master_letter"
+      ]
     },
     "boss": {
-      "stats": { "speed": 80, "taijutsu": 60, "vitality": 140 },
+      "stats": {
+        "speed": 80,
+        "taijutsu": 60,
+        "vitality": 140
+      },
       "jutsu": [],
       "pack": 0,
       "evasion": 0.1,

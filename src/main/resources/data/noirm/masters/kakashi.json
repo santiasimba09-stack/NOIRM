@@ -77,6 +77,11 @@
       "id": "kamui",
       "jutsu": "noirm:mangekyo/kamui",
       "arc": "kamui"
+    },
+    {
+      "id": "raise_gift",
+      "service": "raise_gift",
+      "ryo": 900
     }
   ],
   "apprenticeship": {

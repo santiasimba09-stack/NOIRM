@@ -1,0 +1,14 @@
+{
+  "kind": "positive",
+  "weight": 0,
+  "family": "body",
+  "modifiers": {
+    "parry_window": 0.15,
+    "damage_taken": -0.03
+  },
+  "hideable": false,
+  "recipe": {
+    "double_jointed": 2,
+    "cat_reflexes": 3
+  }
+}

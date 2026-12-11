@@ -1,0 +1,14 @@
+{
+  "kind": "positive",
+  "weight": 0,
+  "family": "mind",
+  "modifiers": {
+    "perception": 0.2,
+    "genjutsu_resist": 0.1
+  },
+  "hideable": false,
+  "recipe": {
+    "keen_eyes": 3,
+    "cold_reader": 2
+  }
+}

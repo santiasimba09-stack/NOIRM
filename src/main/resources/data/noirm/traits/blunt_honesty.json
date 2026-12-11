@@ -1,0 +1,10 @@
+{
+  "kind": "positive",
+  "weight": 0,
+  "family": "social",
+  "modifiers": {
+    "crew_respect": 0.2,
+    "resolve": 0.1
+  },
+  "hideable": false
+}

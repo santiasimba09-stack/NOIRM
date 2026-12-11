@@ -1,0 +1,15 @@
+{
+  "kind": "positive",
+  "weight": 0,
+  "family": "body",
+  "modifiers": {
+    "damage_taken": -0.08,
+    "posture": 20,
+    "dot_resist": 0.1
+  },
+  "hideable": false,
+  "recipe": {
+    "thick_skin": 3,
+    "tough_as_nails": 3
+  }
+}

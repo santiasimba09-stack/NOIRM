@@ -171,7 +171,8 @@ public final class AwakeningSystem {
         if (awakening.isLockedIn()) {
             awakening.setLockedInTicks(awakening.lockedInTicks() - 1);
             if (player.tickCount % 4 == 0 && player.level() instanceof ServerLevel level) {
-                int c = data.identity().chakraColor(); // the aura in the character's own chakra colour
+                int c = com.noirm.chakra.ChakraIdentity.displayColor(data); // the aura in the character's own chakra colour, shaded (wave 5)
+                com.noirm.chakra.ChakraLooks.show(player, player.position().add(0, 1, 0), 2, 0.4); // and its texture
                 if (c == 0) {
                     level.sendParticles(ParticleTypes.END_ROD, player.getX(), player.getY() + 1, player.getZ(), 2, 0.4, 0.6, 0.4, 0.02);
                 } else {

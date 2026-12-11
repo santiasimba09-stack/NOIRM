@@ -1,0 +1,9 @@
+{
+  "chance": 0.01,
+  "color": "#F4F6FF",
+  "modifiers": {
+    "medical_power": 0.06,
+    "genjutsu_resist": 0.04
+  },
+  "particle": "light"
+}

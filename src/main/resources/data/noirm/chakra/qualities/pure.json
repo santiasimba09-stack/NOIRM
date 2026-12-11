@@ -1,0 +1,8 @@
+{
+  "weight": 20,
+  "modifiers": {
+    "medical_power": 0.1,
+    "genjutsu_resist": 0.06
+  },
+  "shade": 20
+}

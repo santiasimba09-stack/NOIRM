@@ -1,0 +1,15 @@
+{
+  "kind": "positive",
+  "weight": 0,
+  "family": "chakra",
+  "modifiers": {
+    "sensor": 20,
+    "perception": 0.08,
+    "genjutsu_resist": 0.1
+  },
+  "hideable": false,
+  "recipe": {
+    "chakra_sensor": 3,
+    "spirit_sight": 2
+  }
+}

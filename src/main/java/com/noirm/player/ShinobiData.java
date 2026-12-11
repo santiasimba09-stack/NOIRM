@@ -95,6 +95,13 @@ public final class ShinobiData {
         return talents;
     }
 
+    /** Chakra identity: texture, quality, shade, nature strengths, ninjas met (docs/WAVE_UNIQUE_RUNS.md, wave 5). */
+    private final com.noirm.chakra.ChakraIdentity chakraIdentity = new com.noirm.chakra.ChakraIdentity();
+
+    public com.noirm.chakra.ChakraIdentity chakraIdentity() {
+        return chakraIdentity;
+    }
+
     /** Your ninja hound (docs/INUZUKA.md): kept with you, so it follows you anywhere. */
     private final com.noirm.hound.HoundData hound = new com.noirm.hound.HoundData();
 
@@ -502,6 +509,7 @@ public final class ShinobiData {
         tag.put("Pills", pills.save());
         tag.put("Styles", styles.save());
         tag.put("Talents", talents.save());
+        tag.put("Chakra", chakraIdentity.save());
         tag.put("Hound", hound.save());
         tag.put("Colony", colony.save());
         tag.put("Summons", summons.save());
@@ -545,6 +553,7 @@ public final class ShinobiData {
         pills.load(tag.getCompound("Pills"));
         styles.load(tag.getCompound("Styles"));
         talents.load(tag.getCompound("Talents"));
+        chakraIdentity.load(tag.getCompound("Chakra"));
         hound.load(tag.getCompound("Hound"));
         colony.load(tag.getCompound("Colony"));
         summons.load(tag.getCompound("Summons"));

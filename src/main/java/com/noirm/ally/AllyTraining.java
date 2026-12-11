@@ -96,6 +96,7 @@ public final class AllyTraining {
         ninja.setXp(stat, total);
         if (gained > 0) {
             ninja.setStat(stat, value);
+            com.noirm.gifts.GiftGrowth.allyTrained(ninja, stat.key().toLowerCase(java.util.Locale.ROOT), gained); // crew gifts grow (wave 5)
             Player leader = ninja.leaderId() == null ? null : ninja.level().getPlayerByUUID(ninja.leaderId());
             if (leader != null) {
                 leader.sendSystemMessage(Component.translatable("message.noirm.ally.stat_up", ninja.getDisplayName(),

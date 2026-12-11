@@ -1,0 +1,14 @@
+{
+  "kind": "positive",
+  "weight": 0,
+  "family": "quirk",
+  "modifiers": {
+    "melee_damage": 0.08,
+    "parry_window": 0.08
+  },
+  "hideable": false,
+  "recipe": {
+    "left_handed": 3,
+    "ambidextrous": 2
+  }
+}

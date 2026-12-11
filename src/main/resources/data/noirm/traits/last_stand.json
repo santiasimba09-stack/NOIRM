@@ -1,0 +1,14 @@
+{
+  "kind": "positive",
+  "weight": 0,
+  "family": "spirit",
+  "modifiers": {
+    "resolve": 0.3,
+    "damage_taken": -0.05
+  },
+  "hideable": false,
+  "recipe": {
+    "last_breath": 3,
+    "unbreakable": 2
+  }
+}

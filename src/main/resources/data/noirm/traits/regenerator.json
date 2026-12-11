@@ -1,0 +1,14 @@
+{
+  "kind": "positive",
+  "weight": 0,
+  "family": "body",
+  "modifiers": {
+    "health_regen": 0.12,
+    "dot_resist": 0.15
+  },
+  "hideable": false,
+  "recipe": {
+    "fast_healer": 3,
+    "quick_recovery": 2
+  }
+}

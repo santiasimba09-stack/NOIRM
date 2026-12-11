@@ -1,0 +1,9 @@
+{
+  "chance": 0.01,
+  "color": "#FFC830",
+  "modifiers": {
+    "chakra_regen": 0.06,
+    "crew_respect": 0.05
+  },
+  "particle": "gold"
+}

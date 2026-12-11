@@ -76,6 +76,11 @@
       "id": "eight_branches",
       "jutsu": "noirm:snake/eight_branches",
       "arc": "the_dead"
+    },
+    {
+      "id": "raise_gift",
+      "service": "raise_gift",
+      "ryo": 1500
     }
   ],
   "apprenticeship": {

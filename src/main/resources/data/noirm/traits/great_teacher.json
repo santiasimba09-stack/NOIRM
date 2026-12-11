@@ -1,0 +1,14 @@
+{
+  "kind": "positive",
+  "weight": 0,
+  "family": "social",
+  "modifiers": {
+    "crew_respect": 0.3,
+    "stat_xp": 0.05
+  },
+  "hideable": false,
+  "recipe": {
+    "natural_teacher": 3,
+    "charming": 2
+  }
+}

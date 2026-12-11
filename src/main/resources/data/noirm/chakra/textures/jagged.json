@@ -1,0 +1,10 @@
+{
+  "weight": 16,
+  "nature_bias": {
+    "wind": 2.5
+  },
+  "modifiers": {
+    "melee_damage": 0.03
+  },
+  "particle": "shard"
+}

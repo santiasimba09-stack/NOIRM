@@ -1,0 +1,15 @@
+{
+  "kind": "positive",
+  "weight": 0,
+  "family": "body",
+  "modifiers": {
+    "food_power": 0.3,
+    "health_regen": 0.04,
+    "max_stamina": 10
+  },
+  "hideable": false,
+  "recipe": {
+    "glutton": 2,
+    "iron_stomach": 2
+  }
+}

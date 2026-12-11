@@ -1,0 +1,10 @@
+{
+  "kind": "positive",
+  "weight": 0,
+  "family": "chakra",
+  "modifiers": {
+    "jutsu_power": 0.08,
+    "mastery": 0.1
+  },
+  "hideable": false
+}

@@ -1,0 +1,10 @@
+{
+  "kind": "positive",
+  "weight": 0,
+  "family": "chakra",
+  "modifiers": {
+    "max_chakra": 30,
+    "xp_reserves": 0.2
+  },
+  "hideable": false
+}

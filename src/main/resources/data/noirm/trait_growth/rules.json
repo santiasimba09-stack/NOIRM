@@ -1,0 +1,114 @@
+{
+  "thresholds": [
+    30,
+    90,
+    200,
+    400
+  ],
+  "scales": [
+    1.0,
+    1.25,
+    1.5,
+    1.8,
+    2.25
+  ],
+  "linked_points": 2,
+  "other_points": 1,
+  "family_stats": {
+    "body": [
+      "taijutsu",
+      "speed",
+      "vitality",
+      "durability"
+    ],
+    "chakra": [
+      "reserves",
+      "control"
+    ],
+    "mind": [
+      "control",
+      "willpower"
+    ],
+    "spirit": [
+      "willpower",
+      "vitality"
+    ]
+  },
+  "lose_chance": 0.02,
+  "master_share": 0.5,
+  "masters": {
+    "might_guy": [
+      "body",
+      "spirit"
+    ],
+    "kakashi": [
+      "mind",
+      "craft"
+    ],
+    "medic_tsubaki": [
+      "craft",
+      "body"
+    ],
+    "jiraiya": [
+      "social",
+      "spirit",
+      "chakra"
+    ],
+    "orochimaru": [
+      "body",
+      "chakra"
+    ],
+    "scholar_rensai": [
+      "mind",
+      "craft"
+    ],
+    "shibi": [
+      "mind",
+      "chakra"
+    ],
+    "stone_hermit": [
+      "spirit",
+      "chakra"
+    ],
+    "taiko": [
+      "spirit",
+      "mind"
+    ],
+    "amado": [
+      "craft",
+      "body"
+    ]
+  },
+  "flips": {
+    "abrasive": "blunt_honesty",
+    "absent_minded": "present_mind",
+    "afraid_of_water": "tide_tamer",
+    "allergies": "clean_blood",
+    "bad_knees": "spring_legs",
+    "bad_omen": "omen_breaker",
+    "bleeder": "quick_clot",
+    "burns_out": "slow_burn",
+    "cant_swim": "strong_swimmer",
+    "chakra_hiccups": "steady_pulse",
+    "clumsy": "hard_won_grace",
+    "clumsy_fingers": "patient_fingers",
+    "faint_heart": "brave_heart",
+    "fragile_genome": "settled_genome",
+    "fragile_mind": "tempered_mind",
+    "glass_bones": "mended_bones",
+    "glass_jaw": "iron_jaw",
+    "haunted": "ghost_friend",
+    "hemophobia": "steel_nerves",
+    "leaky_seals": "tight_seals",
+    "nightmares": "dream_walker",
+    "old_injury": "scar_tissue",
+    "pill_sensitive": "pill_wise",
+    "scatterbrained": "many_minds",
+    "shaky_control": "hard_earned_control",
+    "shy": "quiet_strength",
+    "sickly": "survivor",
+    "thin_coils": "stretched_coils",
+    "weak_lungs": "bellows_chest",
+    "weak_projection": "focused_projection"
+  }
+}

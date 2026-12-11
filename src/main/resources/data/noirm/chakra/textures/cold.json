@@ -1,0 +1,11 @@
+{
+  "weight": 16,
+  "nature_bias": {
+    "water": 2.0,
+    "ice": 3.0
+  },
+  "modifiers": {
+    "genjutsu_resist": 0.04
+  },
+  "particle": "frost"
+}

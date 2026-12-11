@@ -1,0 +1,14 @@
+{
+  "kind": "positive",
+  "weight": 0,
+  "family": "body",
+  "modifiers": {
+    "max_stamina": 30,
+    "stamina_regen": 0.2
+  },
+  "hideable": false,
+  "recipe": {
+    "tireless": 3,
+    "iron_lungs": 2
+  }
+}

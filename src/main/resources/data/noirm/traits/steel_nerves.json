@@ -1,0 +1,10 @@
+{
+  "kind": "positive",
+  "weight": 0,
+  "family": "spirit",
+  "modifiers": {
+    "resolve": 0.2,
+    "melee_damage": 0.04
+  },
+  "hideable": false
+}

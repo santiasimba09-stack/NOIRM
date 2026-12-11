@@ -1,0 +1,10 @@
+{
+  "weight": 16,
+  "nature_bias": {
+    "lightning": 2.5
+  },
+  "modifiers": {
+    "perception": 0.04
+  },
+  "particle": "spark"
+}

@@ -1,0 +1,10 @@
+{
+  "kind": "positive",
+  "weight": 0,
+  "family": "body",
+  "modifiers": {
+    "pill_toxicity": -0.15,
+    "dot_resist": 0.1
+  },
+  "hideable": false
+}

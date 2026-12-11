@@ -1,0 +1,14 @@
+{
+  "kind": "positive",
+  "weight": 0,
+  "family": "spirit",
+  "modifiers": {
+    "mastery": 0.25,
+    "strain": -0.1
+  },
+  "hideable": false,
+  "recipe": {
+    "old_soul": 3,
+    "patient_crafter": 2
+  }
+}

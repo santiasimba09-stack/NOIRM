@@ -1,0 +1,14 @@
+{
+  "kind": "positive",
+  "weight": 0,
+  "family": "body",
+  "modifiers": {
+    "posture": 40,
+    "guard": 0.1
+  },
+  "hideable": false,
+  "recipe": {
+    "bull_neck": 3,
+    "broad_shoulders": 2
+  }
+}

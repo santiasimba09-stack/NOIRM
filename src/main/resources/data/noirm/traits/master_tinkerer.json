@@ -1,0 +1,15 @@
+{
+  "kind": "positive",
+  "weight": 0,
+  "family": "craft",
+  "modifiers": {
+    "sealing_power": 0.15,
+    "mastery": 0.1,
+    "perception": 0.06
+  },
+  "hideable": false,
+  "recipe": {
+    "tinkerer": 3,
+    "patient_crafter": 2
+  }
+}

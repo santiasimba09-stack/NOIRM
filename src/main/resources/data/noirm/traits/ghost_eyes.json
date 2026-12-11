@@ -1,0 +1,15 @@
+{
+  "kind": "positive",
+  "weight": 0,
+  "family": "spirit",
+  "modifiers": {
+    "sensor": 12,
+    "genjutsu_resist": 0.15,
+    "dormant_wake": 0.1
+  },
+  "hideable": false,
+  "recipe": {
+    "spirit_sight": 3,
+    "awakened_blood": 2
+  }
+}

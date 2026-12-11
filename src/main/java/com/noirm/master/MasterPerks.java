@@ -68,8 +68,10 @@ public final class MasterPerks {
     /** Prosthetic arms (G2 part 2): fitting one of each kind, and a full repair. */
     public static final String FIT_VETERAN_ARM = "fit_veteran_arm", FIT_COMBAT_ARM = "fit_combat_arm",
             FIT_SCIENTIFIC_ARM = "fit_scientific_arm", REPAIR_PROSTHETIC = "repair_prosthetic";
+    /** Every master (wave 5, trait growth): raise one of your gifts of their families a tier ({@code gifts.GiftGrowth}). */
+    public static final String RAISE_GIFT = "raise_gift";
     private static final Set<String> SERVICES = Set.of(EYE_TRANSPLANT, PILL_SUPPLY, ENGINEERED_SURGERY, REMOVE_KILL_SWITCH,
-            FIT_VETERAN_ARM, FIT_COMBAT_ARM, FIT_SCIENTIFIC_ARM, REPAIR_PROSTHETIC, com.noirm.mind.MindWays.MIND_SEAL);
+            FIT_VETERAN_ARM, FIT_COMBAT_ARM, FIT_SCIENTIFIC_ARM, REPAIR_PROSTHETIC, com.noirm.mind.MindWays.MIND_SEAL, RAISE_GIFT);
 
     /** The arm a fitting service gives (null if it isn't one). */
     static com.noirm.prosthetic.Prosthetics.Kind armOf(String service) {
@@ -153,6 +155,16 @@ public final class MasterPerks {
 
     /** Why a service can't be done now (null if it can). */
     public static Component serviceBlocker(Player player, ShinobiData data, MasterDefinition.Lesson lesson) {
+        return serviceBlocker(player, data, null, lesson);
+    }
+
+    /** As the other {@code serviceBlocker}, for the master {@code masterId} (null: unknown). */
+    public static Component serviceBlocker(Player player, ShinobiData data, net.minecraft.resources.ResourceLocation masterId,
+                                           MasterDefinition.Lesson lesson) {
+        if (RAISE_GIFT.equals(lesson.service())) {
+            return masterId != null && com.noirm.gifts.GiftGrowth.masterPick(data, masterId.getPath()) != null ? null
+                    : Component.translatable("screen.noirm.master.why.no_gift");
+        }
         if (EYE_TRANSPLANT.equals(lesson.service())) {
             return EyeSurgery.blocker(player, data);
         }
@@ -176,6 +188,15 @@ public final class MasterPerks {
 
     /** Performs a service. Returns whether it was done (it's paid for only then). */
     public static boolean perform(Player player, ShinobiData data, MasterDefinition master, MasterDefinition.Lesson lesson) {
+        return perform(player, data, null, master, lesson);
+    }
+
+    /** Performs a service for the master {@code masterId} (null: unknown; "Raise a gift" needs it). */
+    public static boolean perform(Player player, ShinobiData data, net.minecraft.resources.ResourceLocation masterId, MasterDefinition master,
+                                  MasterDefinition.Lesson lesson) {
+        if (RAISE_GIFT.equals(lesson.service())) {
+            return masterId != null && com.noirm.gifts.GiftGrowth.masterRaise(player, data, masterId.getPath(), Component.translatable(master.name()));
+        }
         if (EYE_TRANSPLANT.equals(lesson.service())) {
             return EyeSurgery.byMedic(player, data, Component.translatable(master.name()));
         }

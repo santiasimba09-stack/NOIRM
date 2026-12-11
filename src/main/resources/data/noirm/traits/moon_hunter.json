@@ -1,0 +1,14 @@
+{
+  "kind": "positive",
+  "weight": 0,
+  "family": "spirit",
+  "modifiers": {
+    "perception": 0.12,
+    "melee_damage": 0.06
+  },
+  "hideable": false,
+  "recipe": {
+    "night_born": 3,
+    "keen_eyes": 2
+  }
+}

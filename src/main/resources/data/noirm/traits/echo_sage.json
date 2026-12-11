@@ -1,0 +1,14 @@
+{
+  "kind": "positive",
+  "weight": 0,
+  "family": "quirk",
+  "modifiers": {
+    "jutsu_cost": -0.08,
+    "sealing_power": 0.15
+  },
+  "hideable": false,
+  "recipe": {
+    "echo_seals": 3,
+    "natural_sealer": 2
+  }
+}

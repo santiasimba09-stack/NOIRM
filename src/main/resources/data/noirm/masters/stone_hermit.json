@@ -73,6 +73,11 @@
           "type": "spar"
         }
       ]
+    },
+    {
+      "id": "raise_gift",
+      "service": "raise_gift",
+      "ryo": 800
     }
   ]
 }

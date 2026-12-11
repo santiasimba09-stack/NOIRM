@@ -1,0 +1,14 @@
+{
+  "kind": "positive",
+  "weight": 0,
+  "family": "craft",
+  "modifiers": {
+    "perception": 0.15,
+    "parry_window": 0.06
+  },
+  "hideable": false,
+  "recipe": {
+    "trap_sense": 3,
+    "street_smart": 2
+  }
+}

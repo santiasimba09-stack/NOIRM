@@ -1,0 +1,10 @@
+{
+  "kind": "positive",
+  "weight": 0,
+  "family": "body",
+  "modifiers": {
+    "xp_speed": 0.25,
+    "parry_window": 0.05
+  },
+  "hideable": false
+}

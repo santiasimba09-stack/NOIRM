@@ -435,7 +435,7 @@ public final class JutsuCaster {
                 // Anticipation: energy gathers in front of the caster, tighter and brighter as it fills.
                 float progress = Math.min(1f, casting.ticks / (float) Math.max(1, casting.def.maxCharge()));
                 net.minecraft.world.phys.Vec3 hand = entity.getEyePosition().add(entity.getViewVector(1f).scale(0.8)).add(0, -0.35, 0);
-                com.noirm.vfx.Vfx.Palette palette = com.noirm.vfx.Vfx.palette(casting.def.nature().orElse(null));
+                com.noirm.vfx.Vfx.Palette palette = com.noirm.vfx.Vfx.tint(entity, com.noirm.vfx.Vfx.palette(casting.def.nature().orElse(null))); // the opening in the caster's colour (wave 5)
                 com.noirm.vfx.Vfx.gather(entity.level(), hand, palette, 1.2f - 0.6f * progress, 3 + Math.round(progress * 4));
                 com.noirm.vfx.Vfx.burst(entity.level(), com.noirm.vfx.Vfx.glow(palette.core(), palette.mid(), 0.2f + 0.5f * progress, 0.1f, 4), hand, 1, 0, 0);
                 if (casting.def.nature().orElse(null) == com.noirm.clan.Nature.FIRE) {
@@ -790,9 +790,9 @@ public final class JutsuCaster {
             if (affinity <= 0 && data.jutsu().isCopied(id) && data.eyes().sharinganStage() > 0) {
                 return Clan.IMITATION_AFFINITY;
             }
-            return affinity;
+            return affinity * com.noirm.chakra.ChakraIdentity.strengthScale(caster, nature); // weak, normal, strong (wave 5)
         }
-        return caster instanceof JutsuUser user ? user.jutsuAffinity(nature) : 0f;
+        return caster instanceof JutsuUser user ? user.jutsuAffinity(nature) * com.noirm.chakra.ChakraIdentity.strengthScale(caster, nature) : 0f;
     }
 
     /** Damage/size multiplier. */

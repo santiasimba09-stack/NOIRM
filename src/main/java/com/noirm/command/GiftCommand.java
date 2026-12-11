@@ -50,6 +50,11 @@ public final class GiftCommand {
         return SharedSuggestionProvider.suggest(ids, b);
     };
     static final List<String> RULES = List.of("rod", "beast", "time", "memory", "blind", "water", "blood");
+    private static final SuggestionProvider<CommandSourceStack> COMBOS = (ctx, b) -> SharedSuggestionProvider.suggest(Talents.combos().keySet(), b);
+    private static final SuggestionProvider<CommandSourceStack> FLAWS = (ctx, b) -> SharedSuggestionProvider.suggest(
+            com.noirm.gifts.GiftGrowth.rules().flips().keySet(), b);
+    private static final SuggestionProvider<CommandSourceStack> MASTERS = (ctx, b) -> SharedSuggestionProvider.suggest(
+            com.noirm.gifts.GiftGrowth.rules().masters().keySet(), b);
 
     private GiftCommand() {}
 
@@ -62,6 +67,23 @@ public final class GiftCommand {
                 .then(Commands.literal("families").executes(ctx -> families(ctx.getSource())))
                 .then(Commands.literal("start").executes(ctx -> start(ctx.getSource())))
                 .then(Commands.literal("inspect").executes(ctx -> inspect(ctx.getSource())))
+                // wave 5: tiers, combinations, flips
+                .then(Commands.literal("synergy").executes(ctx -> synergy(ctx.getSource())))
+                .then(Commands.literal("combos").executes(ctx -> combos(ctx.getSource(), false))
+                        .then(cheat("all").executes(ctx -> combos(ctx.getSource(), true))))
+                .then(cheat("tier").then(Commands.argument("id", StringArgumentType.word()).suggests(MINE)
+                        .then(Commands.argument("tier", IntegerArgumentType.integer(1, 5))
+                                .executes(ctx -> tier(ctx.getSource(), StringArgumentType.getString(ctx, "id"), IntegerArgumentType.getInteger(ctx, "tier"))))))
+                .then(cheat("grow").then(Commands.argument("id", StringArgumentType.word()).suggests(MINE)
+                        .then(Commands.argument("points", IntegerArgumentType.integer(1, 1000))
+                                .executes(ctx -> grow(ctx.getSource(), StringArgumentType.getString(ctx, "id"), IntegerArgumentType.getInteger(ctx, "points"))))))
+                .then(cheat("combo").then(Commands.argument("id", StringArgumentType.word()).suggests(COMBOS)
+                        .executes(ctx -> combo(ctx.getSource(), StringArgumentType.getString(ctx, "id")))))
+                .then(cheat("flip").then(Commands.argument("flaw", StringArgumentType.word()).suggests(FLAWS)
+                        .executes(ctx -> flip(ctx.getSource(), StringArgumentType.getString(ctx, "flaw")))))
+                .then(cheat("lesson").then(Commands.argument("master", StringArgumentType.word()).suggests(MASTERS)
+                        .executes(ctx -> lesson(ctx.getSource(), StringArgumentType.getString(ctx, "master")))))
+                .then(cheat("lose").executes(ctx -> lose(ctx.getSource())))
                 .then(cheat("give").then(Commands.argument("id", StringArgumentType.word()).suggests(GIFTS)
                         .executes(ctx -> give(ctx.getSource(), StringArgumentType.getString(ctx, "id"), "known"))
                         .then(Commands.argument("state", StringArgumentType.word())
@@ -112,8 +134,19 @@ public final class GiftCommand {
                     : t.isHidden(id) ? Talents.HIDDEN + id : id)));
             if (!t.isHidden(id)) { // a hidden or sleeping one already says so in its name
                 line.append(" ").append(Gifts.state(t, id).withStyle(ChatFormatting.DARK_GRAY));
+                if (com.noirm.gifts.GiftGrowth.grows(Talents.get(id))) {
+                    line.append(" ").append(growthLine(t, id));
+                }
             }
             source.sendSuccess(() -> line, false);
+        }
+        List<Component> syn = com.noirm.gifts.GiftGrowth.synergies(data);
+        if (!syn.isEmpty()) {
+            source.sendSuccess(() -> Component.translatable("command.noirm.gift.synergy_title").withStyle(ChatFormatting.AQUA), false);
+            syn.stream().limit(6).forEach(l -> source.sendSuccess(() -> Component.literal(" ✦ ").append(l), false));
+            if (syn.size() > 6) {
+                source.sendSuccess(() -> Component.translatable("command.noirm.gift.synergy_more", syn.size() - 6).withStyle(ChatFormatting.DARK_GRAY), false);
+            }
         }
         return t.talents().size();
     }
@@ -342,6 +375,160 @@ public final class GiftCommand {
                 source.sendFailure(Component.translatable("command.noirm.gift.try.unknown", rule, String.join(", ", RULES)));
                 return 0;
             }
+        }
+    }
+
+    /** "Tier III · 120/200": a gift's tier and its growth toward the next ("max" at V; V waits for a master). */
+    static MutableComponent growthLine(TalentData t, String id) {
+        int tier = t.tier(id);
+        String next = tier >= com.noirm.gifts.GiftGrowth.MAX_TIER ? "max" : t.growth(id) + "/" + com.noirm.gifts.GiftGrowth.threshold(tier + 1);
+        return Component.translatable("command.noirm.gift.tier_line", com.noirm.gifts.GiftGrowth.roman(tier), next)
+                .withStyle(s -> s.withColor(com.noirm.gifts.GiftGrowth.tierColor(tier)));
+    }
+
+    // ---------------------------------------------------------------- wave 5: tiers, combinations, flips
+
+    private static int synergy(CommandSourceStack source) throws CommandSyntaxException {
+        ShinobiData data = data(Cmd.player(source));
+        List<Component> syn = com.noirm.gifts.GiftGrowth.synergies(data);
+        source.sendSuccess(() -> Component.translatable("command.noirm.gift.synergy_title").withStyle(ChatFormatting.AQUA), false);
+        if (syn.isEmpty()) {
+            source.sendSuccess(() -> Component.translatable("command.noirm.gift.synergy_none").withStyle(ChatFormatting.GRAY), false);
+        }
+        syn.forEach(l -> source.sendSuccess(() -> Component.literal(" ✦ ").append(l), false));
+        return syn.size();
+    }
+
+    /** The combinations you own (and how many recipes there are); with cheats, every recipe. */
+    private static int combos(CommandSourceStack source, boolean all) throws CommandSyntaxException {
+        ShinobiData data = data(Cmd.player(source));
+        Map<String, Talent> combos = Talents.combos();
+        long owned = combos.keySet().stream().filter(data.talents()::has).count();
+        source.sendSuccess(() -> Component.translatable("command.noirm.gift.combos", owned, combos.size()).withStyle(ChatFormatting.GOLD), false);
+        combos.forEach((id, t) -> {
+            boolean has = data.talents().has(id);
+            if (!has && !all) {
+                return;
+            }
+            MutableComponent parts = Component.empty();
+            boolean first = true;
+            for (Map.Entry<String, Integer> p : t.recipe().entrySet()) {
+                if (!first) {
+                    parts.append(" + ");
+                }
+                parts.append(Component.translatable(Talent.translationKey(p.getKey()))).append(" " + com.noirm.gifts.GiftGrowth.roman(p.getValue()));
+                first = false;
+            }
+            if (!t.recipeNature().isEmpty()) {
+                parts.append(" + ").append(Component.translatable("nature.noirm." + t.recipeNature()));
+            }
+            source.sendSuccess(() -> Component.literal(has ? " ◆ " : " ◇ ").append(Component.translatable(Talent.translationKey(id))
+                    .withStyle(has ? ChatFormatting.GOLD : ChatFormatting.GRAY)).append(Component.literal(" = ").withStyle(ChatFormatting.DARK_GRAY))
+                    .append(parts.withStyle(ChatFormatting.DARK_GRAY)), false);
+        });
+        return (int) owned;
+    }
+
+    private static int tier(CommandSourceStack source, String id, int tier) throws CommandSyntaxException {
+        ServerPlayer player = Cmd.player(source);
+        ShinobiData data = data(player);
+        if (!data.talents().has(id) || !com.noirm.gifts.GiftGrowth.grows(Talents.get(id))) {
+            source.sendFailure(Component.translatable("command.noirm.gift.no_tier", id));
+            return 0;
+        }
+        com.noirm.gifts.GiftGrowth.setTier(player, data, id, tier, null);
+        return Cmd.ok(source, "command.noirm.gift.tier_set", com.noirm.gifts.GiftGrowth.tiered(id, data.talents().tier(id)));
+    }
+
+    private static int grow(CommandSourceStack source, String id, int points) throws CommandSyntaxException {
+        ServerPlayer player = Cmd.player(source);
+        ShinobiData data = data(player);
+        if (!data.talents().has(id) || !com.noirm.gifts.GiftGrowth.grows(Talents.get(id))) {
+            source.sendFailure(Component.translatable("command.noirm.gift.no_tier", id));
+            return 0;
+        }
+        data.talents().setGrowth(id, data.talents().growth(id) + points);
+        com.noirm.gifts.GiftGrowth.checkTiers(player, data);
+        com.noirm.gifts.GiftGrowth.checkCombos(player, data);
+        data.markDirty();
+        return Cmd.ok(source, "command.noirm.gift.grown", com.noirm.gifts.GiftGrowth.tiered(id, data.talents().tier(id)), growthLine(data.talents(), id));
+    }
+
+    /** Gives a combination's parts at their tiers (and its nature), so it awakens right away. */
+    private static int combo(CommandSourceStack source, String id) throws CommandSyntaxException {
+        ServerPlayer player = Cmd.player(source);
+        ShinobiData data = data(player);
+        Talent combo = Talents.combos().get(id);
+        if (combo == null) {
+            source.sendFailure(Component.translatable("command.noirm.gift.not_combo", id));
+            return 0;
+        }
+        for (Map.Entry<String, Integer> p : combo.recipe().entrySet()) {
+            data.talents().add(p.getKey());
+            data.talents().wake(p.getKey());
+            data.talents().reveal(p.getKey());
+            if (data.talents().tier(p.getKey()) < p.getValue()) {
+                data.talents().setTier(p.getKey(), p.getValue());
+                data.talents().setGrowth(p.getKey(), Math.max(data.talents().growth(p.getKey()), com.noirm.gifts.GiftGrowth.threshold(p.getValue())));
+            }
+        }
+        if (!combo.recipeNature().isEmpty()) {
+            for (com.noirm.clan.Nature n : com.noirm.clan.Nature.values()) {
+                if (n.getSerializedName().equals(combo.recipeNature()) && data.identity().affinity(n) <= 0f) {
+                    data.identity().addNature(n, com.noirm.clan.Clan.SECONDARY_AFFINITY);
+                }
+            }
+        }
+        data.markPowersDirty();
+        List<String> woke = com.noirm.gifts.GiftGrowth.checkCombos(player, data);
+        return woke.contains(id) ? 1 : Cmd.ok(source, "command.noirm.gift.combo_owned", Component.translatable(Talent.translationKey(id)));
+    }
+
+    /** A flaw overcome on the spot: it goes, and its strength comes. */
+    private static int flip(CommandSourceStack source, String flaw) throws CommandSyntaxException {
+        ServerPlayer player = Cmd.player(source);
+        ShinobiData data = data(player);
+        if (com.noirm.gifts.GiftGrowth.flipOf(flaw) == null) {
+            source.sendFailure(Component.translatable("command.noirm.gift.no_flip", flaw));
+            return 0;
+        }
+        data.talents().remove(flaw);
+        String to = com.noirm.gifts.GiftGrowth.overcome(player, data, flaw);
+        if (to == null) {
+            source.sendFailure(Component.translatable("command.noirm.gift.has", Component.translatable(Talent.translationKey(com.noirm.gifts.GiftGrowth.flipOf(flaw)))));
+            return 0;
+        }
+        return 1;
+    }
+
+    /** A master's "Raise a gift" lesson, free and on the spot. */
+    private static int lesson(CommandSourceStack source, String master) throws CommandSyntaxException {
+        ServerPlayer player = Cmd.player(source);
+        ShinobiData data = data(player);
+        String pick = com.noirm.gifts.GiftGrowth.masterPick(data, master);
+        if (pick == null) {
+            source.sendFailure(Component.translatable("command.noirm.gift.no_lesson", master));
+            return 0;
+        }
+        com.noirm.gifts.GiftGrowth.raise(player, data, pick, Component.literal(master));
+        return 1;
+    }
+
+    /** The rare death roll, forced: one gift of tier II+ drops a tier. */
+    private static int lose(CommandSourceStack source) throws CommandSyntaxException {
+        ServerPlayer player = Cmd.player(source);
+        ShinobiData data = data(player);
+        float before = com.noirm.gifts.GiftGrowth.forceLoseRoll;
+        com.noirm.gifts.GiftGrowth.forceLoseRoll = 0f;
+        try {
+            String id = com.noirm.gifts.GiftGrowth.death(player, data, player.getRandom());
+            if (id == null) {
+                source.sendFailure(Component.translatable("command.noirm.gift.nothing_to_lose"));
+                return 0;
+            }
+            return 1;
+        } finally {
+            com.noirm.gifts.GiftGrowth.forceLoseRoll = before;
         }
     }
 

@@ -1,0 +1,14 @@
+{
+  "kind": "positive",
+  "weight": 0,
+  "family": "chakra",
+  "modifiers": {
+    "chakra_regen": 0.2,
+    "strain": -0.1
+  },
+  "hideable": false,
+  "recipe": {
+    "deep_breather": 3,
+    "stable_core": 2
+  }
+}

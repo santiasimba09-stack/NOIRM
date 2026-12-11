@@ -1,0 +1,14 @@
+{
+  "kind": "positive",
+  "weight": 0,
+  "family": "spirit",
+  "modifiers": {
+    "resolve": 0.35,
+    "melee_damage": 0.06
+  },
+  "hideable": false,
+  "recipe": {
+    "fire_in_the_belly": 3,
+    "dauntless": 2
+  }
+}

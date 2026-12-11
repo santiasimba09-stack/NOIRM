@@ -1,0 +1,10 @@
+{
+  "kind": "positive",
+  "weight": 0,
+  "family": "body",
+  "modifiers": {
+    "parry_window": 0.12,
+    "combo_affinity": 1
+  },
+  "hideable": false
+}

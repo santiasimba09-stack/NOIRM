@@ -1,0 +1,10 @@
+{
+  "kind": "positive",
+  "weight": 0,
+  "family": "spirit",
+  "modifiers": {
+    "resolve": 0.3,
+    "xp_willpower": 0.15
+  },
+  "hideable": false
+}

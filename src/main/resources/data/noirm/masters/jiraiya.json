@@ -97,6 +97,11 @@
       "id": "big_ball_rasengan",
       "jutsu": "noirm:universal/big_ball_rasengan",
       "arc": "title_page"
+    },
+    {
+      "id": "raise_gift",
+      "service": "raise_gift",
+      "ryo": 1200
     }
   ],
   "apprenticeship": {

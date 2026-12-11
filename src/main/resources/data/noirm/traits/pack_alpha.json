@@ -1,0 +1,14 @@
+{
+  "kind": "positive",
+  "weight": 0,
+  "family": "social",
+  "modifiers": {
+    "beast_bond": 0.25,
+    "crew_respect": 0.2
+  },
+  "hideable": false,
+  "recipe": {
+    "pack_leader": 3,
+    "kindred_spirit": 2
+  }
+}

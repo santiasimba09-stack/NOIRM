@@ -1,0 +1,14 @@
+{
+  "kind": "positive",
+  "weight": 0,
+  "family": "mind",
+  "modifiers": {
+    "mastery": 0.4,
+    "stat_xp": 0.05
+  },
+  "hideable": false,
+  "recipe": {
+    "bookworm": 3,
+    "photographic_memory": 2
+  }
+}
