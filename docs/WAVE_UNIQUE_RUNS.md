@@ -477,3 +477,60 @@ had before 0.46.0.
 - **No seal, no scars** (`biju/CloakLooks` → `SEAL_SHOWN`, `SCARS_SHOWN` off): a look always carries stir 0 and
   burn 0, so the belly seal never glows and version 2 leaves no burn scars (it still costs health); scars saved before
   0.47.1 are cleared on the next tick. `/noirm cloak stir` and `cloak burn` are gone (they would do nothing now).
+
+## Wave 6: auras and Sage Mode (0.48.0, protocol 59)
+
+**Owner's words** (auras, sage_mode). Auras: a personal aura per character (colour + texture); it shows **only in
+fights and while charging** ("they shouldn't be always on display"); states **calm, charging, angry, exhausted,
+powered-up**; charging = a **dust ring, small stones lift, air ripples**; its **size grows with the chakra pool**;
+rage = **red spikes**; low chakra **flickers and breaks**; **rare shaped auras (shark, lion, dragon)** for great
+pools; **sensors and the Byakugan see auras through walls**; **named NPCs get their own looks**. Sage Mode: while
+gathering, **the world flows in**; **each school looks different** (toad, snake, slug, Hashirama, others); its aura
+is a **calm breathing shimmer**; **imperfect mode grows animal features** (warts, webbed hands, scales, horns);
+failing **petrifies you from the feet up** with a creeping stone texture; **everything alive glows faintly**
+(sensing); **the eyes animate**; the eye marks **paint on with a brush stroke**; sage taijutsu shows **green ripples
+and longer reach**; **elder toads on your shoulders** for an imperfect (toad) mode. The owner's 0.47.1 call stands:
+no outer shells, coats on the body.
+
+**Plan:**
+- **The aura** (`com.noirm.aura`): every player and NPC ninja has a look the server works out every 5 ticks and
+  sends when it changes (`AuraPackets.Look`, the one packet change: protocol 59): colour (the shaded chakra colour,
+  wave 5), texture, state, size, shape, and the sage school and imperfect level.
+- **States** (first that applies): **sage** (Sage Mode on), **powered** (a mode, the cloak, an awakening),
+  **charging** (a charged jutsu gathering), **exhausted** (in a fight under 15 % chakra), **angry** (in a fight under
+  35 % health, or with dark chakra), **calm** (in a fight), **hidden** (otherwise: no aura). In a fight = hurt or
+  hurt something in the last 10 s (players), a target or a recent hit (ninjas).
+- **Size** from the chakra pool: 0.85 at 100 chakra, +0.35 per doubling, up to 2.2.
+- **The look on the body** (client `AuraLayer`, like the 0.47.1 cloak coat): a breathing coat in your colour, thin
+  flames of chakra rising off the skin, your texture's particles; **charging** adds a dust ring at the feet, stones
+  lifting off the ground and air ripples, and the coat brightens; **angry** turns the edges red with spikes;
+  **exhausted** flickers and breaks (the coat drops out in random frames, the flames gutter); **powered** is bigger
+  and brighter.
+- **Shapes:** a rare roll with the chakra identity (5 %: shark, lion or dragon, `data/noirm/aura/shapes/`), shown
+  only by a great pool (`min_chakra` per shape, 400) while charging, powered or angry: a big blobby chakra shape
+  around you drawn from boxes (`assets/noirm/vfx/aura_shapes/<id>.json`, the chakra shader).
+- **Named NPCs** (`data/noirm/aura/named/<key>.json`, key = a master id or `legend_<kind>`): a fixed colour,
+  texture and shape (Might Guy green and heavy, Kakashi pale electric, Jiraiya warm red, Orochimaru violet and cold,
+  the legends by kind).
+- **Seeing through walls:** the Byakugan's silhouettes take each body's aura colour while its aura shows; a sensor
+  crouching to concentrate sees glowing aura cores through walls within their sensing range; Sage Mode makes
+  everything alive within 24 blocks glow faintly in the school's colour.
+- **Sage schools** (`data/noirm/sage/schools/<id>.json`: colours, mark colour, eyes, imperfect features,
+  particles): **toad** (signed the toads), **snake** (the snakes), **wood** (Hashirama cells), **slug** (data only
+  for now: no slug contract yet), **stone** (the Stone Hermit's own, everyone else). `/noirm sage school` overrides.
+- **Sage Mode's look:** a calm breathing shimmer in the school's colours (no flames), slow motes; the marks and eyes
+  per school (toad orange pigment and bar pupils, snake violet and slits, wood green, slug pale green, stone
+  ochre) that **paint on in two strokes** over half a second; the irises glint; while gathering, motes and leaves
+  **stream in** from 3-6 blocks around; sage hits throw **green ripples** (the reach bonus stays).
+- **Imperfect** (Sage Mode over your safe limit or with stone on the skin; level 1-3 by how far over): the school's
+  features fade in (toad warts and webbed hands, and two elder toads on the shoulders; snake scales; wood bark and
+  little horns; stone cracks and horns; slug a wet sheen).
+- **Petrification from the feet up:** the stone textures now climb from the feet (stage 1 the legs, 2 to the chest
+  and hands, 3 all but the face, 4 a statue).
+- **Commands:** `/noirm aura` (yours), `aura list`, cheats `aura state <state> [seconds]` (on you or the ninja you look
+  at), `aura shape <id|none>`; `/noirm sage school <id|auto>`, `sage imperfect <0-3> [seconds]`.
+- **Tests:** the state follows the situation (hidden, calm, charging, angry, exhausted, powered, sage); size grows
+  with the pool; shapes only with a great pool while flaring, and rare; named looks; the look is sent only on change;
+  schools from the contract and cells; imperfect over the limit; gathering streams motes in; sage hits ripple; the
+  commands. Client smoke for the layers.
+- **Deferred:** a slug contract (the slug school is data until then); NPC sage users; shaped auras for crews.
