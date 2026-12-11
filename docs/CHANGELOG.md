@@ -30,7 +30,16 @@ The owner's answers on vfx_foundation and beast_cloak. Brief and as-built notes:
   `preview off`, `burst`, `stir <0-3>`, `burn <0-3>`, `lash`.
 - New textures from `tools/skingen/gen_cloak.py` (skeleton, burns, marks, seal). Seven new game tests (files parse,
   the look follows the beast, burns and scars, the seal's stir, tails that hit and previews that don't, bursts on a
-  new tail, the commands); one caught a class-loading order bug in the effect codec before it shipped.
+  new tail, the commands) and three for the loot; one caught a class-loading order bug in the effect codec before it shipped.
+- **Loot in our structures' chests** (the owner's ask for this release): every chest and barrel in villages,
+  towns, hidden villages and outposts now holds what its building would keep, from 18 tables written by
+  `tools/lootgen/gen_structure_loot.py`: homes (food, a few tools, sometimes ryo), the chief's house and inns,
+  ramen shops and restaurants (ramen, curry, dango, tea), shops, storehouses and yards (rice, millet, herb seeds),
+  gardens (herbs), the Academy (practice kunai, balloons, the first scrolls), training grounds (weights, staffs,
+  pills, a rare style scroll), the hospital (antidotes and pills), guard posts and watchtowers (kunai, explosive
+  tags, katana, spears), the Kage tower (bingo book, jutsu scrolls, a ryo vault), shrines (offerings, coins),
+  the onsen, clan compounds, street barrels (produce, often nothing); every outpost chest is a soldier's supply box.
+  Taiko's spare barrel at the Falls and Amado's plain lab barrels too. Loot rolls when a chest is first opened.
 - Test fix: `bountyIsPaidOnceAndToTheLeader` failed on some seeds since 0.44.0 (the killing blow's crater took the
   test floor, so the next rogue had nowhere to stand); it lays the floor again now.
 

@@ -302,6 +302,7 @@ public final class FallsBuilder {
         c.stock(x1 - 1, 0, z0 + 1, new net.minecraft.world.item.ItemStack(com.noirm.science.Science.MIND_SEAL_SCROLL.get(), 2)); // his seals
         c.set(x1 - 1, 1, z0 + 1, Blocks.NOTE_BLOCK.defaultBlockState());
         c.set(x1 - 1, 0, z1 - 1, Blocks.BARREL.defaultBlockState());
+        c.loot(x1 - 1, 0, z1 - 1, com.noirm.world.village.VillageLoot.FALLS); // his food and training gear
         c.set(x1 - 1, 1, z1 - 1, Blocks.NOTE_BLOCK.defaultBlockState());
         c.set(x0 + 1, 0, HUT_Z, Blocks.BROWN_CARPET.defaultBlockState());
         c.set(x1 - 1, 0, HUT_Z, Blocks.LANTERN.defaultBlockState());
@@ -386,6 +387,14 @@ public final class FallsBuilder {
 
         BlockState get(int dx, int dy, int dz) {
             return level.getBlockState(origin.offset(dx, dy, dz));
+        }
+
+        /** Gives the container there a loot table (if it's inside the clip). */
+        void loot(int dx, int dy, int dz, net.minecraft.resources.ResourceLocation table) {
+            BlockPos pos = origin.offset(dx, dy, dz);
+            if (clip.isInside(pos)) {
+                com.noirm.world.village.VillageLoot.stock(level, pos, table);
+            }
         }
 
         /** Puts {@code stack} in the container there (if it's inside the clip). */

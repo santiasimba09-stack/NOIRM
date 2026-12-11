@@ -169,7 +169,9 @@ public final class VillageBuilder {
     public static void buildKageTower(WorldGenLevel level, BoundingBox clip, VillagePalette palette, BlockPos origin, boolean withKage) {
         VillageCanvas canvas = new VillageCanvas(level, clip, origin, Rotation.NONE);
         Lot lot = new Lot(LotType.KAGE_TOWER, -15, -15, 15, 15, Direction.SOUTH, 4, 0, 0L);
+        canvas.loot = VillageLoot.forLot(VillageKind.CAPITAL, LotType.KAGE_TOWER);
         Landmarks.kageTower(new LotFrame(canvas, palette, lot), withKage);
+        canvas.loot = null;
         if (withKage) {
             VillagePlan plan = VillagePlan.of(VillageKind.CAPITAL, palette, 0L);
             VillageResidents.spawn(canvas, plan, new Spawn(VillagePlan.Role.KAGE, 0, TOWER_HEIGHT + 1, 0, 0, TOWER_HEIGHT + 1, 0, 5, 0, 0, 0,
@@ -179,7 +181,9 @@ public final class VillageBuilder {
 
     /** Draws a single lot (its village-local coordinates measured from {@code origin}). Used by the game tests. */
     public static void buildLot(WorldGenLevel level, BoundingBox clip, VillagePalette palette, BlockPos origin, Lot lot) {
-        Buildings.draw(new LotFrame(new VillageCanvas(level, clip, origin, Rotation.NONE), palette, lot));
+        VillageCanvas canvas = new VillageCanvas(level, clip, origin, Rotation.NONE);
+        canvas.loot = VillageLoot.forLot(null, lot.type());
+        Buildings.draw(new LotFrame(canvas, palette, lot));
     }
 
     // ================================================================ ground and streets
@@ -259,8 +263,10 @@ public final class VillageBuilder {
     private void lots() {
         // Only the lots near this chunk (the plan's index), in plan order.
         for (Lot lot : plan.lotsIn(lx1, lz1, lx2, lz2)) {
+            c.loot = VillageLoot.forLot(plan.kind, lot.type()); // its chests and barrels: food at home, weapons in the armoury…
             Buildings.draw(new LotFrame(c, p, lot));
         }
+        c.loot = null;
     }
 
     private void props() {
@@ -408,6 +414,7 @@ public final class VillageBuilder {
     private void barrels(Prop prop) {
         int x = prop.x(), z = prop.z();
         BlockState barrel = Blocks.BARREL.defaultBlockState().setValue(BarrelBlock.FACING, Direction.UP);
+        c.loot = VillageLoot.street(plan.kind); // produce (often little or nothing)
         setIfAir(x, 0, z, barrel);
         if (prop.style() % 2 == 0) {
             setIfAir(x, 1, z, barrel);
@@ -416,6 +423,7 @@ public final class VillageBuilder {
         if (prop.style() % 3 == 0 && plan.isRoad(x + side.getStepX(), z + side.getStepZ())) {
             setIfAir(x + side.getStepX(), 0, z + side.getStepZ(), barrel);
         }
+        c.loot = null;
     }
 
     private static final Block[] POTS = {Blocks.POTTED_RED_TULIP, Blocks.POTTED_AZALEA, Blocks.POTTED_FERN, Blocks.POTTED_CORNFLOWER,

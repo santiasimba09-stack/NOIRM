@@ -23,7 +23,8 @@ Inuzuka hound) on top of NOIRM APX 0.1 (= v0.18.0, the baseline). Details: [`CHA
   effects); the **beast cloak rebuilt**: a bubbling liquid shell with flames (V1), the white skeleton, darker shell and
   burn scars (V2), full mode's glow and seal marks, **tails with physics that hit**, a look for each of the nine
   beasts (ears, horns, spikes, wings, their own particles), the belly seal glowing through clothes, bursts on every
-  stage change; `/noirm vfx`, `/noirm cloak` previews on you or a ninja. As built:
+  stage change; `/noirm vfx`, `/noirm cloak` previews on you or a ninja. Also: **loot in every village, outpost,
+  Falls and lab chest** (food, ninja tools, weapons, pills, scrolls, ryo by kind of building). As built:
   [`WAVE_UNIQUE_RUNS.md`](WAVE_UNIQUE_RUNS.md). Next: wave 5 "Trait tiers and chakra identity" (0.47.0).
 - **Unique runs wave 3, "Gifts and flaws" (= v0.45.0)** (2026-12-10, merged in PR 41 and released): talents
   become 158 **gifts and flaws** in seven families (about a third mixed); the run sets how many gifts, the most flaws

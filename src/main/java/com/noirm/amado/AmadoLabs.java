@@ -174,6 +174,11 @@ public final class AmadoLabs {
 
         void set(int x, int y, int z, Block b) {
             set(x, y, z, b.defaultBlockState());
+            BlockPos p = new BlockPos(ox + x, y, oz + z);
+            if (b == Blocks.BARREL && in(p)) {
+                // A plain barrel (his own crates are filled by barrel()/chest()): reagents, parts, rations.
+                com.noirm.world.village.VillageLoot.stock(level, p, com.noirm.world.village.VillageLoot.LAB);
+            }
         }
 
         void fill(int x0, int y0, int z0, int x1, int y1, int z1, BlockState s) {

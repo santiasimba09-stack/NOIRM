@@ -371,6 +371,7 @@ override them): edit, then F3+T reloads them in a running game.
 | Burns and scars | code `biju/CloakLooks` → `BURN_PER_HIT` (.35), `BURN_FADE_PER_SECOND` (3/3600) | Scar added every 2 s of version 2 (3 = deepest); fades with the cloak off (all of it in an hour) | | code |
 | When the seal glows | code `biju/CloakLooks` → `STIR_AFTER` (100), `STIR_HURT` (.5), `STIR_DYING` (.25); NPC cloaks `NPC_TAILS` (3) | Ticks it glows after the beast speaks or the cloak ends; health shares for glow 2 and 3; tails an NPC jinchūriki draws | | code |
 | The V2 skeleton, burns, marks, seal | `tools/skingen/gen_cloak.py`, then rerun | The overlay textures in `textures/entity/cloak/` | | rerun + F3+T |
+| What village, outpost, Falls and lab chests hold | `tools/lootgen/gen_structure_loot.py` (the tables at the top), then rerun; which building uses which table: code `world/village/VillageLoot.forLot` | Per table: pools of (rolls min–max, entries (item, weight, count min–max), chance); `ryo:N` is a pouch of N ryo | | rerun + `/reload` (chests nobody opened yet) |
 
 ## Telling Claude what you changed
 

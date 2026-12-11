@@ -341,3 +341,10 @@ preview each stage and beast.
   `vfx play` suggests the mod's effect files (the client may have more from resource packs).
 - A game test caught a class-loading order bug (the layer codec read the type list before it existed): the lists now
   come first in `EffectDef`.
+- **Also in 0.46.0, the owner's ask (2026-12-10 22:35 Bogota):** "add loot to the chests in villages, outposts,
+  etc.: things from the mod that make sense there, food, instruments, swords". `world/village/VillageLoot` picks a
+  table per lot type (an outpost uses its supply table everywhere); `VillageCanvas.loot` stocks every chest and
+  barrel placed while a lot is drawn, and the street barrels; the Falls' spare barrel and Amado's plain barrels get
+  theirs too. Tables from `tools/lootgen/gen_structure_loot.py`. The mod has no musical instruments, so
+  "instruments" was read as ninja tools (kunai, shuriken, senbon, explosive tags). Green tea and barbecue are the
+  renamed vanilla items the merchant sells.

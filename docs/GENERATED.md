@@ -49,6 +49,7 @@ Paths are under `src/main/resources/` unless they start with `docs/`.
 | DNA item icons, the gene lab's textures, models and blockstate, the Rejection icon | `tools/dnagen/gen_dna.py` | Rerun. |
 | `textures/entity/dna/wood_grain_<1-4>.png` (Hashirama cells on the skin) | `tools/skingen/gen_cells.py` | Rerun. |
 | `textures/entity/prosthetic/<kind>_<side>.png` (prosthetic arms on the skin) | `tools/skingen/gen_prosthetics.py` | Rerun. |
+| `data/noirm/loot_tables/chests/{village/*,outpost,falls_supply,lab_supply}.json` (what our structures' chests hold) | `tools/lootgen/gen_structure_loot.py` | Rerun. |
 | `textures/entity/cloak/{skeleton,burn_1..3,marks,seal,white}.png` (the beast cloak's V2 skeleton, burn scars, full-mode marks, the belly seal) | `tools/skingen/gen_cloak.py` | Rerun. |
 | Scientific parts, module, Kote and Kote scroll icons; the tool bench's textures, models and blockstate | `tools/bodygen/gen_bodytech.py` | Rerun. |
 | `textures/gui/ui/` (one atlas per look) | `tools/uigen/gen_ui.py` | Rerun. |
