@@ -1,0 +1,10 @@
+{
+  "kind": "positive",
+  "weight": 0,
+  "family": "social",
+  "modifiers": {
+    "resolve": 0.15,
+    "perception": 0.05
+  },
+  "hideable": false
+}

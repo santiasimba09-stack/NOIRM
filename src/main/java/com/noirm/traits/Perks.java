@@ -70,7 +70,10 @@ public final class Perks {
 
     // ---------------------------------------------------------------- totals
 
-    /** Sums clan perks and talents' modifiers (a sleeping gift, {@code ~id}, gives nothing yet). */
+    /**
+     * Sums clan perks and talents' modifiers (a sleeping gift, {@code ~id}, gives nothing yet). A tiered id
+     * ({@code id#3}, wave 5) multiplies the gift's good modifiers by its tier's scale; costs stay as they are.
+     */
     public static EnumMap<Perk, Float> resolve(Map<String, Float> clanPerks, List<String> talents) {
         EnumMap<Perk, Float> totals = new EnumMap<>(Perk.class);
         add(totals, clanPerks);
@@ -80,10 +83,26 @@ public final class Perks {
             }
             Talent talent = Talents.get(id);
             if (talent != null) {
-                add(totals, talent.modifiers());
+                int tier = Talents.tier(id);
+                if (tier <= 1 || talent.kind() == Talent.Kind.NEGATIVE) {
+                    add(totals, talent.modifiers());
+                } else {
+                    addScaled(totals, talent.modifiers(), com.noirm.gifts.GiftGrowth.scale(tier));
+                }
             }
         }
         return totals;
+    }
+
+    /** Adds modifiers with their good side multiplied by {@code scale} (a cost, the bad side, stays). */
+    static void addScaled(EnumMap<Perk, Float> totals, Map<String, Float> modifiers, float scale) {
+        modifiers.forEach((key, amount) -> {
+            Perk perk = Perk.byKey(key);
+            if (perk != null) {
+                float a = perk.good(amount) ? amount * scale : amount;
+                totals.merge(perk, a, perk.kind() == Perk.Kind.FLAG ? Math::max : Float::sum);
+            }
+        });
     }
 
     private static void add(EnumMap<Perk, Float> totals, Map<String, Float> modifiers) {
@@ -99,10 +118,12 @@ public final class Perks {
     public static EnumMap<Perk, Float> totals(ShinobiData data) {
         TalentData talents = data.talents();
         long key = ((long) data.identity().version() << 40) ^ ((long) talents.changes() << 16) ^ Talents.version()
-                ^ ((long) data.dna().changes() << 52); // foreign blood (docs/WAVE_DNA.md)
+                ^ ((long) data.dna().changes() << 52) // foreign blood (docs/WAVE_DNA.md)
+                ^ ((long) data.chakraIdentity().changes() << 28) ^ ((long) com.noirm.chakra.ChakraLooks.version() << 34); // chakra identity (wave 5)
         EnumMap<Perk, Float> cached = talents.cached(key);
         if (cached == null) {
-            cached = resolve(data.identity().perks(), talents.active()); // sleeping gifts wait (wave 3)
+            cached = resolve(data.identity().perks(), talents.tiered()); // sleeping gifts wait (wave 3), tiers scale (wave 5)
+            com.noirm.chakra.ChakraIdentity.contribute(cached, data.chakraIdentity()); // texture and quality (wave 5)
             add(cached, data.identity().housePerks()); // the Hyūga main or branch house (ClanHouses)
             com.noirm.dna.Genome.contribute(cached, data.dna());
             talents.cache(key, cached);
@@ -120,6 +141,7 @@ public final class Perks {
             NpcCache cache = NPC.get(ninja);
             if (cache == null || ninja.tickCount - cache.tick >= NPC_CACHE_TICKS || ninja.tickCount < cache.tick) {
                 EnumMap<Perk, Float> totals = resolve(clanPerks(ninja), NpcTalents.of(ninja));
+                com.noirm.chakra.ChakraIdentity.contribute(totals, com.noirm.chakra.ChakraIdentity.of(ninja)); // wave 5
                 NPC_SCALED.forEach(p -> totals.computeIfPresent(p, (k, v) -> v * NPC_COMBAT_SHARE));
                 cache = new NpcCache(ninja.tickCount, totals);
                 NPC.put(ninja, cache);
@@ -322,7 +344,7 @@ public final class Perks {
 
     /** A player's gifts by name, the hidden ones as "??? (family)". */
     public static MutableComponent talentNames(TalentData data) {
-        return talentNames(data.marked());
+        return talentNames(data.markedTiered());
     }
 
     /** "Deep Reserves, Prodigy, Cursed Luck" coloured by kind, with each description on hover (ids may carry marks). */
@@ -350,6 +372,11 @@ public final class Perks {
             }
             text.append(Component.translatable(Talent.translationKey(Talents.bare(id))).withStyle(s -> s.withColor(color)
                     .withHoverEvent(new net.minecraft.network.chat.HoverEvent(net.minecraft.network.chat.HoverEvent.Action.SHOW_TEXT, hover))));
+            int tier = Talents.tier(id);
+            if (tier > 1) { // wave 5: the tier in its ink
+                text.append(Component.literal(" " + com.noirm.gifts.GiftGrowth.roman(tier))
+                        .withStyle(s -> s.withColor(com.noirm.gifts.GiftGrowth.tierColor(tier))));
+            }
             first = false;
         }
         if (first) {

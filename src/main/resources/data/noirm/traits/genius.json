@@ -1,0 +1,16 @@
+{
+  "kind": "positive",
+  "weight": 0,
+  "family": "mind",
+  "modifiers": {
+    "mastery": 0.5,
+    "stat_xp": 0.08,
+    "jutsu_cost": -0.05
+  },
+  "hideable": false,
+  "recipe": {
+    "prodigy": 3,
+    "analytical": 2,
+    "quick_wit": 2
+  }
+}

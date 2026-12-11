@@ -1,0 +1,10 @@
+{
+  "kind": "positive",
+  "weight": 0,
+  "family": "body",
+  "modifiers": {
+    "posture": 15,
+    "damage_taken": -0.03
+  },
+  "hideable": false
+}

@@ -21,12 +21,24 @@ import java.util.Map;
  * @param family    the gift's family (docs/WAVE_UNIQUE_RUNS.md, wave 3: Gifts and flaws)
  * @param hideable  whether a born gift may start hidden (obvious ones like Blind never do)
  * @param cure      a flaw training can wear away, or {@link Cure#NONE}
+ * @param recipe    a combination gift (wave 5, trait growth): the gifts it needs → their lowest tier (empty: not a combo)
+ * @param recipeNature a combination that also needs this nature's affinity ("" none)
  */
 public record Talent(Kind kind, int weight, Map<String, Float> modifiers, List<String> excludes, Map<String, Float> talentBias,
-                     Family family, boolean hideable, Cure cure) {
+                     Family family, boolean hideable, Cure cure, Map<String, Integer> recipe, String recipeNature) {
 
     public Talent(Kind kind, int weight, Map<String, Float> modifiers, List<String> excludes, Map<String, Float> talentBias) {
         this(kind, weight, modifiers, excludes, talentBias, Family.QUIRK, true, Cure.NONE);
+    }
+
+    public Talent(Kind kind, int weight, Map<String, Float> modifiers, List<String> excludes, Map<String, Float> talentBias,
+                  Family family, boolean hideable, Cure cure) {
+        this(kind, weight, modifiers, excludes, talentBias, family, hideable, cure, Map.of(), "");
+    }
+
+    /** Whether this gift is a combination of others (it awakens, nobody is born with it). */
+    public boolean isCombo() {
+        return !recipe.isEmpty();
     }
 
     /** The seven families of gifts and flaws. */
@@ -106,7 +118,9 @@ public record Talent(Kind kind, int weight, Map<String, Float> modifiers, List<S
             Codec.unboundedMap(Codec.STRING, Codec.FLOAT).optionalFieldOf("talent_bias", Map.of()).forGetter(Talent::talentBias),
             Family.CODEC.optionalFieldOf("family", Family.QUIRK).forGetter(Talent::family),
             Codec.BOOL.optionalFieldOf("hideable", true).forGetter(Talent::hideable),
-            Cure.CODEC.optionalFieldOf("cure", Cure.NONE).forGetter(Talent::cure)
+            Cure.CODEC.optionalFieldOf("cure", Cure.NONE).forGetter(Talent::cure),
+            Codec.unboundedMap(Codec.STRING, Codec.intRange(1, 5)).optionalFieldOf("recipe", Map.of()).forGetter(Talent::recipe),
+            Codec.STRING.optionalFieldOf("recipe_nature", "").forGetter(Talent::recipeNature)
     ).apply(i, Talent::new));
 
     public static String translationKey(String id) {

@@ -309,6 +309,8 @@ public final class Gifts {
         if (!cured.isEmpty()) {
             data.markPowersDirty();
         }
+        cured.forEach(flaw -> GiftGrowth.overcome(player, data, flaw)); // a flaw overcome flips into its strength (wave 5)
+        GiftGrowth.trained(player, data, stat, points); // and every gift grows (wave 5)
         data.markDirty();
         return cured;
     }

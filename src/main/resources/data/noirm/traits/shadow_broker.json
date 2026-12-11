@@ -1,0 +1,14 @@
+{
+  "kind": "positive",
+  "weight": 0,
+  "family": "social",
+  "modifiers": {
+    "perception": 0.1,
+    "crew_respect": 0.2
+  },
+  "hideable": false,
+  "recipe": {
+    "street_smart": 3,
+    "cold_reader": 2
+  }
+}

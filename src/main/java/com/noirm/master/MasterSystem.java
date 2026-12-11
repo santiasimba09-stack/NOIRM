@@ -282,7 +282,7 @@ public final class MasterSystem {
             return grudge;
         }
         Component blocker = lessonBlocker(data, masterId, def, lesson);
-        return blocker != null || !lesson.isService() ? blocker : MasterPerks.serviceBlocker(player, data, lesson);
+        return blocker != null || !lesson.isService() ? blocker : MasterPerks.serviceBlocker(player, data, masterId, lesson);
     }
 
     /** {@code player} asks to learn a lesson (or for a service). Returns whether they learned it (or it was done). */
@@ -306,7 +306,7 @@ public final class MasterSystem {
             return false;
         }
         if (lesson.isService()) {
-            if (!MasterPerks.perform(player, data, def, lesson)) {
+            if (!MasterPerks.perform(player, data, masterId, def, lesson)) {
                 return false;
             }
             com.noirm.economy.Ryo.take(player, lesson.ryo());

@@ -435,6 +435,8 @@ public final class CharacterCreator {
         data.setDurability(ShinobiData.DEFAULT_STAT + perks.getOrDefault(com.noirm.traits.Perk.START_DURABILITY, 0f));
         data.talents().set(roll.talents());
         data.talents().setVersion(com.noirm.traits.TalentData.CURRENT);
+        com.noirm.chakra.ChakraIdentity.roll(player, data); // texture, quality, nature strengths (wave 5)
+        com.noirm.chakra.ChakraEvents.tellIdentity(player, data);
         data.refill();
         data.markDirty();
         data.markPowersDirty();

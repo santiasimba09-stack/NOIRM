@@ -1,0 +1,14 @@
+{
+  "kind": "positive",
+  "weight": 0,
+  "family": "body",
+  "modifiers": {
+    "damage_taken": -0.06,
+    "resolve": 0.15
+  },
+  "hideable": false,
+  "recipe": {
+    "high_pain_threshold": 3,
+    "thick_skin": 2
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "kind": "positive",
+  "weight": 0,
+  "family": "social",
+  "modifiers": {
+    "crew_respect": 0.35,
+    "resolve": 0.15
+  },
+  "hideable": false,
+  "recipe": {
+    "inspiring": 3,
+    "loyal_heart": 2
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "chance": 0.01,
+  "color": "#14101C",
+  "modifiers": {
+    "genjutsu_power": 0.06,
+    "resolve": 0.05
+  },
+  "particle": "ink"
+}

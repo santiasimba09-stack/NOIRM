@@ -1,0 +1,15 @@
+{
+  "kind": "positive",
+  "weight": 0,
+  "family": "mind",
+  "modifiers": {
+    "parry_window": 0.1,
+    "combo_affinity": 1,
+    "mastery": 0.15
+  },
+  "hideable": false,
+  "recipe": {
+    "strategist": 3,
+    "battle_reader": 2
+  }
+}

@@ -128,6 +128,7 @@ public final class Crew {
         player.sendSystemMessage(Component.translatable("message.noirm.crew.joined", ninja.getDisplayName())
                 .withStyle(ChatFormatting.GREEN));
         player.level().playSound(null, ninja.blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.7f, 1.6f);
+        com.noirm.chakra.ChakraEvents.shift(player, com.noirm.chakra.ChakraEvents.RECRUIT); // a foe made a friend (wave 5)
         return true;
     }
 
@@ -146,6 +147,7 @@ public final class Crew {
             return;
         }
         Player player = level.getPlayerByUUID(leader);
+        com.noirm.chakra.ChakraEvents.shift(player, com.noirm.chakra.ChakraEvents.CREW_DIED); // grief turns to hatred (wave 5)
         // The rest of the crew feels it.
         for (SparringNinja mate : level.getEntitiesOfClass(SparringNinja.class, ninja.getBoundingBox().inflate(48),
                 m -> m != ninja && leader.equals(m.leaderId()))) {

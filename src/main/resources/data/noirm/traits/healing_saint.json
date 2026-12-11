@@ -1,0 +1,14 @@
+{
+  "kind": "positive",
+  "weight": 0,
+  "family": "craft",
+  "modifiers": {
+    "medical_power": 0.4,
+    "health_regen": 0.06
+  },
+  "hideable": false,
+  "recipe": {
+    "healing_hands": 3,
+    "medic_instinct": 2
+  }
+}

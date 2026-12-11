@@ -1,0 +1,15 @@
+{
+  "kind": "positive",
+  "weight": 0,
+  "family": "social",
+  "modifiers": {
+    "crew_respect": 0.3,
+    "mastery": 0.1,
+    "parry_window": 0.05
+  },
+  "hideable": false,
+  "recipe": {
+    "born_leader": 3,
+    "strategist": 2
+  }
+}

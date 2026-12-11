@@ -1,0 +1,14 @@
+{
+  "kind": "positive",
+  "weight": 0,
+  "family": "mind",
+  "modifiers": {
+    "genjutsu_resist": 0.4,
+    "strain": -0.1
+  },
+  "hideable": false,
+  "recipe": {
+    "calm_mind": 3,
+    "iron_will": 3
+  }
+}

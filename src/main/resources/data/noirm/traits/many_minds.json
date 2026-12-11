@@ -1,0 +1,11 @@
+{
+  "kind": "positive",
+  "weight": 0,
+  "family": "mind",
+  "modifiers": {
+    "mastery": 0.15,
+    "stat_xp": 0.05,
+    "perception": 0.06
+  },
+  "hideable": false
+}

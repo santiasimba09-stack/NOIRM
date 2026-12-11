@@ -56,7 +56,7 @@ import java.util.WeakHashMap;
 @Mod.EventBusSubscriber(modid = Noirm.MOD_ID)
 public final class GiftRules {
     /** A rod catches a hit of its nature this often and throws it back; the rest lands this much harder. */
-    public static final float ROD_CATCH = 0.35f, ROD_TAKEN = 1.3f;
+    public static final float ROD_CATCH = 0.35f, ROD_TAKEN = 1.3f, ROD_CATCH_MAX = 0.7f;
     /** Night-born by night and Sun-born by day: damage and chakra regen ×{@link #TIME_STRONG}; the other half ×{@link #TIME_WEAK}. */
     public static final float TIME_STRONG = 1.15f, TIME_WEAK = 0.9f;
     /** Photographic Memory learns a jutsu after this many watches (the Sharingan copies at once). */
@@ -120,10 +120,21 @@ public final class GiftRules {
             return;
         }
         float roll = forceRodRoll >= 0f ? forceRodRoll : victim.getRandom().nextFloat();
-        if (roll < ROD_CATCH) {
+        if (roll < rodCatch(victim, base)) {
             event.setCanceled(true);
             catchAndThrow(victim, event.getSource(), event.getAmount(), base);
         }
+    }
+
+    /** The chance a rod catches a hit: {@link #ROD_CATCH}, more at higher tiers (wave 5), at most {@link #ROD_CATCH_MAX}. */
+    public static float rodCatch(LivingEntity victim, Nature base) {
+        return Math.min(ROD_CATCH_MAX, ROD_CATCH * Math.max(1f, Perks.get(victim, rod(base))));
+    }
+
+    /** Photographic Memory: watches needed, fewer at higher tiers (3; 2 from tier III; 1 at V). */
+    public static int watchesToLearn(LivingEntity watcher) {
+        float a = Perks.get(watcher, Perk.PHOTOGRAPHIC_MEMORY);
+        return a >= com.noirm.gifts.GiftGrowth.scale(5) - 0.001f ? 1 : a >= com.noirm.gifts.GiftGrowth.scale(3) - 0.001f ? 2 : WATCHES_TO_LEARN;
     }
 
     /** The rod catches the hit and sends it back at whoever made it. Public for tests. */
@@ -341,7 +352,8 @@ public final class GiftRules {
         LAST_WATCH.put(watcher, now);
         int count = data.talents().watch(id.toString());
         data.markDirty();
-        if (count >= WATCHES_TO_LEARN && data.jutsu().learn(id, true)) {
+        int needed = watchesToLearn(watcher);
+        if (count >= needed && data.jutsu().learn(id, true)) {
             data.talents().forgetWatched(id.toString());
             data.jutsu().equipIfRoom(id);
             data.markPowersDirty();
@@ -350,7 +362,7 @@ public final class GiftRules {
             watcher.level().playSound(null, watcher.blockPosition(), SoundEvents.BOOK_PAGE_TURN, SoundSource.PLAYERS, 1f, 0.8f);
         } else {
             watcher.displayClientMessage(Component.translatable("gift.noirm.memory.watched", com.noirm.dojutsu.Sharingan.jutsuName(id),
-                    count, WATCHES_TO_LEARN).withStyle(ChatFormatting.LIGHT_PURPLE), true);
+                    count, needed).withStyle(ChatFormatting.LIGHT_PURPLE), true);
         }
         return count;
     }

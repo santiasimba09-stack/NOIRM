@@ -1,0 +1,10 @@
+{
+  "weight": 20,
+  "nature_bias": {
+    "water": 1.5
+  },
+  "modifiers": {
+    "jutsu_cost": -0.03
+  },
+  "particle": "glow"
+}

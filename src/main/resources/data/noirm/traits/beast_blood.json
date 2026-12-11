@@ -1,0 +1,15 @@
+{
+  "kind": "positive",
+  "weight": 0,
+  "family": "body",
+  "modifiers": {
+    "gene_expression": 0.2,
+    "gene_rejection": -0.15,
+    "health_regen": 0.03
+  },
+  "hideable": false,
+  "recipe": {
+    "cell_affinity": 3,
+    "stable_genome": 2
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "kind": "positive",
+  "weight": 0,
+  "family": "chakra",
+  "modifiers": {
+    "jutsu_power": 0.1,
+    "resolve": 0.1
+  },
+  "hideable": false,
+  "recipe": {
+    "fire_rod": 3,
+    "hot_blooded": 2
+  },
+  "recipe_nature": "fire"
+}

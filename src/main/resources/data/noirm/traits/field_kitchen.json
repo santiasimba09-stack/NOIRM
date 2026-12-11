@@ -1,0 +1,14 @@
+{
+  "kind": "positive",
+  "weight": 0,
+  "family": "craft",
+  "modifiers": {
+    "food_power": 0.35,
+    "pill_power": 0.08
+  },
+  "hideable": false,
+  "recipe": {
+    "born_cook": 3,
+    "herbalist": 2
+  }
+}

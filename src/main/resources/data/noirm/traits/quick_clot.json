@@ -1,0 +1,10 @@
+{
+  "kind": "positive",
+  "weight": 0,
+  "family": "body",
+  "modifiers": {
+    "dot_resist": 0.25,
+    "health_regen": 0.03
+  },
+  "hideable": false
+}

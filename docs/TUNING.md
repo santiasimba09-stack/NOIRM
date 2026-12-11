@@ -373,6 +373,26 @@ override them): edit, then F3+T reloads them in a running game.
 | The V2 skeleton, burns, marks, seal | `tools/skingen/gen_cloak.py`, then rerun | The overlay textures in `textures/entity/cloak/` | | rerun + F3+T |
 | What village, outpost, Falls and lab chests hold | `tools/lootgen/gen_structure_loot.py` (the tables at the top), then rerun; which building uses which table: code `world/village/VillageLoot.forLot` | Per table: pools of (rolls min–max, entries (item, weight, count min–max), chance); `ryo:N` is a pouch of N ryo | | rerun + `/reload` (chests nobody opened yet) |
 
+### Trait growth and chakra identity (docs/WAVE_UNIQUE_RUNS.md wave 5, 0.47.0)
+
+`/reload` applies the data files live. `trait_growth/rules.json`, the combos and flips and the lesson prices are written by
+`tools/traitgen/gen_growth.py` (`RULES`, `MASTER_PRICES`, the `gift(...)` lines): to keep a change, make it there and rerun;
+editing the JSON is fine for trying a number.
+
+| Wish | File and key | What the number means | Safe range | Apply |
+|---|---|---|---|---|
+| Gifts grow faster or slower | `data/noirm/trait_growth/rules.json` → `thresholds` (30, 90, 200, 400), `linked_points` (2), `other_points` (1), `family_stats` | Growth points for tiers II–V; points per stat point for gifts of a linked family and for the rest; which stats feed which family | thresholds rising; points 0–5 | `/reload` |
+| How strong each tier is | `rules.json` → `scales` (1, 1.25, 1.5, 1.8, 2.25) | The multiplier on a gift's good modifiers at tiers I–V | 1–3, rising | `/reload` |
+| Losing a tier on death | `rules.json` → `lose_chance` (0.02) | The chance a death knocks one tier II+ gift down a tier | 0–0.2 | `/reload` |
+| When a master will raise a gift | `rules.json` → `master_share` (0.5), `masters` (master → families) | How far toward the next tier you must be (V always needs it full); which families each master teaches | 0–1 | `/reload` |
+| What a master charges | `gen_growth.py` → `MASTER_PRICES` (writes the `raise_gift` lesson's `ryo` in `data/noirm/masters/<master>.json`) | Ryo per lesson | | rerun + `/reload` |
+| Combos, flips, their numbers | `tools/traitgen/gen_growth.py` (the `gift(...)` lines: flips first, then combinations), then rerun | `recipe` (gift → minimum tier), `recipe_nature`, `modifiers` | | rerun + `/reload` |
+| A chakra texture's odds, colour, perk, particles | `data/noirm/chakra/textures/<id>.json` → `weight`, `chance` (rare ones, 0.01), `color`, `nature_bias` (nature → ×weight), `modifiers`, `particle` | How often it rolls; rare chance per character; its colour; which natures favour it; its small perk; its particles (spark, frost, ember, dust, shard, ink, light, gold, glow) | perks 0–0.1 | `/reload` |
+| A chakra quality's odds and perk | `data/noirm/chakra/qualities/<id>.json` → `weight`, `modifiers`, `shade` | How often; its perk; the shade it starts you at | | `/reload` |
+| How fast chakra darkens or brightens | code `chakra/ChakraEvents` → `KILL_VILLAGER` (−10), `KILL_YIELDED` (−8), `CREW_DIED` (−10), `MANGEKYO` (−25), `SPARE` (+5), `RECRUIT` (+3), `DARK_SELF_ACCEPTED` (+25) | Shade change per event (−100 to +100) | | code |
+| When the quality turns | code `chakra/ChakraIdentity` → `TURN` (60), `RETURN` (30) | Shade past ±60 turns it dark or pure; back inside ±30 the born quality returns | | code |
+| Nature strengths | code `chakra/ChakraIdentity` → `WEAK` (0.85), `STRONG` (1.15), `WEAK_CHANCE`/`STRONG_CHANCE` (0.25/0.25) | Affinity multiplier; the odds per born nature | 0.5–1.5 | code |
+
 ## Telling Claude what you changed
 
 If a number you found feels right, tell Claude the file, the key and the new value so it goes into the mod for

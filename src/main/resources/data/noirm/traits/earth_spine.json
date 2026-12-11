@@ -1,0 +1,15 @@
+{
+  "kind": "positive",
+  "weight": 0,
+  "family": "chakra",
+  "modifiers": {
+    "posture": 30,
+    "jutsu_power": 0.08
+  },
+  "hideable": false,
+  "recipe": {
+    "earth_rod": 3,
+    "bull_neck": 2
+  },
+  "recipe_nature": "earth"
+}

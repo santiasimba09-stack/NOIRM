@@ -1,0 +1,14 @@
+{
+  "kind": "positive",
+  "weight": 0,
+  "family": "mind",
+  "modifiers": {
+    "stat_xp": 0.1,
+    "mastery": 0.2
+  },
+  "hideable": false,
+  "recipe": {
+    "quick_learner": 3,
+    "focused": 2
+  }
+}

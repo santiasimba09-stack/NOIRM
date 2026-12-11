@@ -1,0 +1,15 @@
+{
+  "kind": "positive",
+  "weight": 0,
+  "family": "body",
+  "modifiers": {
+    "melee_damage": 0.12,
+    "parry_window": 0.1,
+    "combo_affinity": 1
+  },
+  "hideable": false,
+  "recipe": {
+    "ambidextrous": 3,
+    "weapon_feel": 2
+  }
+}

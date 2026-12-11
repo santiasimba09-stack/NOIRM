@@ -1,0 +1,14 @@
+{
+  "kind": "positive",
+  "weight": 0,
+  "family": "quirk",
+  "modifiers": {
+    "stamina_regen": 0.25,
+    "resolve": 0.2
+  },
+  "hideable": false,
+  "recipe": {
+    "second_wind": 3,
+    "last_breath": 2
+  }
+}

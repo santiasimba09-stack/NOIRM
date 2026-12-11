@@ -1,0 +1,10 @@
+{
+  "kind": "positive",
+  "weight": 0,
+  "family": "spirit",
+  "modifiers": {
+    "stamina_regen": 0.1,
+    "resolve": 0.15
+  },
+  "hideable": false
+}

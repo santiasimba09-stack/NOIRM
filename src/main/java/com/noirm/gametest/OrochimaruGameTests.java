@@ -112,6 +112,9 @@ public final class OrochimaruGameTests {
         helper.assertTrue(Hideouts.HOME.equals(app.home()), "he lives in his labs");
         helper.assertTrue(app.rivals().contains(Noirm.id("jiraiya")) && app.rivals().contains(Noirm.id("tsunade")), "Jiraiya and Tsunade are rivals");
         for (MasterDefinition.Lesson lesson : def.lessons()) {
+            if (lesson.isService()) {
+                continue; // Raise a gift (wave 5): a service every master offers, outside the apprenticeship
+            }
             helper.assertTrue(JutsuData.get(lesson.jutsu()) != null, "lesson jutsu exists: " + lesson.jutsu());
             helper.assertTrue(app.arc(lesson.arc()).isPresent(), "lesson arc exists: " + lesson.arc());
         }

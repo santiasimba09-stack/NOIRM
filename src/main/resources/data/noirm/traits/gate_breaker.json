@@ -1,0 +1,14 @@
+{
+  "kind": "positive",
+  "weight": 0,
+  "family": "chakra",
+  "modifiers": {
+    "gate_mastery": 0.3,
+    "resolve": 0.2
+  },
+  "hideable": false,
+  "recipe": {
+    "gate_born": 3,
+    "unbreakable": 2
+  }
+}

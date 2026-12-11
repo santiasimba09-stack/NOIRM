@@ -1,0 +1,10 @@
+{
+  "kind": "positive",
+  "weight": 0,
+  "family": "quirk",
+  "modifiers": {
+    "jutsu_cost": -0.05,
+    "mastery": 0.1
+  },
+  "hideable": false
+}

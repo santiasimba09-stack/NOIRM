@@ -1,0 +1,8 @@
+{
+  "weight": 30,
+  "modifiers": {
+    "jutsu_power": 0.06,
+    "jutsu_cost": 0.04
+  },
+  "shade": 0
+}

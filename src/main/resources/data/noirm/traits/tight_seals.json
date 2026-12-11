@@ -1,0 +1,10 @@
+{
+  "kind": "positive",
+  "weight": 0,
+  "family": "chakra",
+  "modifiers": {
+    "jutsu_cost": -0.06,
+    "sealing_cost": -0.12
+  },
+  "hideable": false
+}

@@ -1,0 +1,15 @@
+{
+  "kind": "positive",
+  "weight": 0,
+  "family": "craft",
+  "modifiers": {
+    "pill_power": 0.25,
+    "pill_toxicity": -0.2,
+    "pharmacology_xp": 0.3
+  },
+  "hideable": false,
+  "recipe": {
+    "herbalist": 3,
+    "pill_prodigy": 2
+  }
+}

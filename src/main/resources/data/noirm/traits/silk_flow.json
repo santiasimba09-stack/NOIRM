@@ -1,0 +1,14 @@
+{
+  "kind": "positive",
+  "weight": 0,
+  "family": "chakra",
+  "modifiers": {
+    "jutsu_cost": -0.12,
+    "mastery": 0.15
+  },
+  "hideable": false,
+  "recipe": {
+    "smooth_flow": 3,
+    "fine_control": 3
+  }
+}

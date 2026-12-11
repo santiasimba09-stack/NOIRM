@@ -1,0 +1,10 @@
+{
+  "kind": "positive",
+  "weight": 0,
+  "family": "body",
+  "modifiers": {
+    "max_stamina": 15,
+    "stamina_regen": 0.15
+  },
+  "hideable": false
+}

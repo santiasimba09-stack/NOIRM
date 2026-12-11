@@ -1,0 +1,15 @@
+{
+  "kind": "positive",
+  "weight": 0,
+  "family": "body",
+  "modifiers": {
+    "xp_speed": 0.3,
+    "max_stamina": 15,
+    "parry_window": 0.05
+  },
+  "hideable": false,
+  "recipe": {
+    "fleet_footed": 3,
+    "born_runner": 2
+  }
+}

@@ -419,6 +419,7 @@ public final class Mindscape {
                     MindData.setFlag(player, MindData.ACCEPTED, true);
                     out.add(raise(data, Supplementary.Stat.WILLPOWER, ACCEPT_WIL));
                     out.add(Component.translatable("mind.noirm.gift.accepted").withStyle(ChatFormatting.AQUA));
+                    com.noirm.chakra.ChakraEvents.shift(player, data, com.noirm.chakra.ChakraEvents.DARK_SELF_ACCEPTED); // at peace with yourself (wave 5)
                 }
                 default -> { }
             }
@@ -464,6 +465,7 @@ public final class Mindscape {
         if (forceWeaknessRoll >= 0f ? forceWeaknessRoll < chance : player.getRandom().nextFloat() < chance) {
             data.talents().remove(weak);
             MindData.add(player, "WeaknessesLost", 1);
+            com.noirm.gifts.GiftGrowth.overcome(player, data, weak); // it flips into its strength (wave 5)
             return Component.translatable("mind.noirm.gift.weakness_lost", Component.translatable(Talent.translationKey(weak)))
                     .withStyle(ChatFormatting.GOLD);
         }

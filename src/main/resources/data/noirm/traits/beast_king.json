@@ -1,0 +1,14 @@
+{
+  "kind": "positive",
+  "weight": 0,
+  "family": "social",
+  "modifiers": {
+    "beast_bond": 0.35,
+    "sensor": 8
+  },
+  "hideable": false,
+  "recipe": {
+    "animal_magnet": 3,
+    "beast_tongue": 2
+  }
+}

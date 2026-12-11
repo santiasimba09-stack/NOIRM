@@ -1,0 +1,10 @@
+{
+  "kind": "positive",
+  "weight": 0,
+  "family": "craft",
+  "modifiers": {
+    "pill_power": 0.12,
+    "pill_toxicity": -0.15
+  },
+  "hideable": false
+}

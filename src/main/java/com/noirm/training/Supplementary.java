@@ -242,6 +242,8 @@ public final class Supplementary {
             String key = "message.noirm.training." + stat.key().toLowerCase(java.util.Locale.ROOT) + "_up";
             player.sendSystemMessage(Component.translatable(key, Math.round(value)).withStyle(ChatFormatting.GOLD));
             player.level().playSound(null, player.blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.6f, 1.3f);
+            // flaws worn away and gifts grown by Control and Willpower too (wave 5: before, only the body stats counted)
+            com.noirm.gifts.Gifts.trained(player, data, stat.key().toLowerCase(java.util.Locale.ROOT), gained);
         }
         data.markDirty();
     }

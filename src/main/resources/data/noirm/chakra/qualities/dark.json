@@ -1,0 +1,9 @@
+{
+  "weight": 20,
+  "modifiers": {
+    "genjutsu_power": 0.08,
+    "melee_damage": 0.03,
+    "genjutsu_resist": -0.05
+  },
+  "shade": -20
+}

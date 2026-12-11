@@ -1,0 +1,15 @@
+{
+  "kind": "positive",
+  "weight": 0,
+  "family": "spirit",
+  "modifiers": {
+    "strain": -0.15,
+    "genjutsu_resist": 0.15,
+    "chakra_regen": 0.06
+  },
+  "hideable": false,
+  "recipe": {
+    "serene": 3,
+    "calm_mind": 2
+  }
+}

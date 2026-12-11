@@ -145,6 +145,9 @@ public final class JiraiyaGameTests {
             }
         }
         for (MasterDefinition.Lesson lesson : def.lessons()) {
+            if (lesson.isService()) {
+                continue; // Raise a gift (wave 5): a service every master offers, outside the apprenticeship
+            }
             helper.assertTrue(app.arc(lesson.arc()).isPresent(), "lesson's arc exists: " + lesson.id());
             helper.assertTrue(JutsuData.get(lesson.jutsu()) != null, "lesson jutsu exists: " + lesson.id());
         }

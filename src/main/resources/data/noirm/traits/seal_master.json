@@ -1,0 +1,15 @@
+{
+  "kind": "positive",
+  "weight": 0,
+  "family": "craft",
+  "modifiers": {
+    "sealing_power": 0.4,
+    "sealing_cost": -0.25
+  },
+  "hideable": false,
+  "recipe": {
+    "natural_sealer": 3,
+    "seal_scribe": 2,
+    "steady_hands": 2
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "kind": "positive",
+  "weight": 0,
+  "family": "spirit",
+  "modifiers": {
+    "resolve": 0.15,
+    "stamina_regen": 0.12
+  },
+  "hideable": false,
+  "recipe": {
+    "sun_born": 3,
+    "fire_in_the_belly": 2
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "kind": "positive",
+  "weight": 0,
+  "family": "mind",
+  "modifiers": {
+    "genjutsu_resist": 0.25,
+    "strain": -0.05
+  },
+  "hideable": false
+}

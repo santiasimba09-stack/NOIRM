@@ -1,0 +1,15 @@
+{
+  "kind": "positive",
+  "weight": 0,
+  "family": "chakra",
+  "modifiers": {
+    "jutsu_power": 0.1,
+    "perception": 0.06
+  },
+  "hideable": false,
+  "recipe": {
+    "lightning_rod": 3,
+    "storm_born": 2
+  },
+  "recipe_nature": "lightning"
+}

@@ -229,6 +229,7 @@ public final class Mangekyo {
         eyes.setFreeTicks(FREE_TICKS);
         syncJutsu(data);
         data.markPowersDirty();
+        com.noirm.chakra.ChakraEvents.shift(player, data, com.noirm.chakra.ChakraEvents.MANGEKYO); // born of grief: the chakra darkens (wave 5)
         player.sendSystemMessage(Component.translatable("message.noirm.mangekyo.awakened." + route.key()).withStyle(ChatFormatting.DARK_RED));
         player.sendSystemMessage(Component.translatable("message.noirm.mangekyo.abilities",
                 Component.translatable("pattern.noirm.mangekyo." + eyes.pattern()),

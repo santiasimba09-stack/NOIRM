@@ -2,6 +2,37 @@
 
 Newest first. One entry per working session or PR.
 
+## 2026-12-11 — Unique runs wave 5 "Trait tiers and chakra identity" (= v0.47.0) (branch `claude/project-thread-88nn9f`; protocol 58, no packet change)
+
+The owner's answers on trait_growth and chakra_identity. Brief and as-built notes:
+[`WAVE_UNIQUE_RUNS.md`](WAVE_UNIQUE_RUNS.md) (wave 5); numbers to tune: [`TUNING.md`](TUNING.md).
+
+- **Gifts grow in five tiers** (I to V). Training feeds them: each stat point gives 2 growth to gifts of a family
+  linked to that stat and 1 to the rest; tiers II, III and IV arrive at 30, 90 and 200 growth with a title. A tier
+  multiplies only the gift's good side (×1.25, ×1.5, ×1.8, ×2.25); a mixed gift's cost stays put.
+- **Tier V is legendary:** 400 growth and a master's lesson. Every master now offers **Raise a gift** (600 to 1500
+  ryo) for the families they know (Guy body and spirit, Kakashi mind and craft, Jiraiya social, spirit and chakra...).
+- **53 combinations** (rare recipes): own the parts at their tiers (some also need a nature) and a new gift awakens,
+  like Storm Heart (Lightning Rod III + Storm Born II + lightning) or Living Wall (High Pain Threshold III + Thick
+  Skin II). Recipes stay secret until you own every part; then the sheet says a combination stirs.
+- **Flaws flip:** all 30 flaws turn into their strength when overcome (Glass Jaw → Iron Jaw, Faint Heart → Brave
+  Heart, Nightmares → Dream Walker...), by training or in the mindscape.
+- **Rarely lost:** a death has a 2 % chance to knock one gift down a tier. Crew mates' gifts grow from their training
+  too (to tier IV). The gift sheet points out synergies (gifts that fit your clan or each other).
+- **Chakra identity:** every character rolls a texture (smooth, jagged, heavy, cold, warm, electric; your natures
+  favour some), a quality (thin, dense, dark, pure), and a strength for each nature (weak ×0.85, normal, strong
+  ×1.15 on its jutsu). Each texture and quality has a small perk. **Rare** black, white and gold chakra (1 % each)
+  bring their own textures. NPCs roll one too.
+- **Chakra changes:** killing villagers or yielded foes, losing a crew mate and the Mangekyō darken it; sparing,
+  recruiting and accepting your dark self brighten it. Far enough, the quality turns dark or pure. Your shaded colour
+  and your texture's particles show on jutsu openings, the charge, impacts and the awakening aura.
+- **Signature:** ninjas who fought you recognise your chakra when they meet you again; sensors describe a stranger's
+  chakra, and a sensor player hears when a ninja they know comes near.
+- Commands: `/noirm gift synergy|combos|tier|grow|combo|flip|lesson|lose`; `/noirm chakra` (show, list, inspect, and
+  with cheats texture, quality, colour, shade, strength, reroll, meet, sense).
+- Fix: Control and Willpower training now count toward curing flaws (they never did).
+- New generator `tools/traitgen/gen_growth.py`. 21 new game tests.
+
 ## 2026-12-11 — Unique runs wave 4 "The VFX base and the beast cloak" (= v0.46.0) (branch `claude/project-thread-88nn9f`; protocol 58)
 
 The owner's answers on vfx_foundation and beast_cloak. Brief and as-built notes:

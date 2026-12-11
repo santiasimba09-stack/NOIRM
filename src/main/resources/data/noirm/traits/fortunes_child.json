@@ -1,0 +1,15 @@
+{
+  "kind": "positive",
+  "weight": 0,
+  "family": "spirit",
+  "modifiers": {
+    "damage_taken": -0.05,
+    "pill_power": 0.1,
+    "stat_xp": 0.05
+  },
+  "hideable": false,
+  "recipe": {
+    "lucky": 3,
+    "strange_luck": 2
+  }
+}

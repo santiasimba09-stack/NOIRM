@@ -107,7 +107,7 @@ public final class SageGameTests {
     @GameTest(template = "empty", batch = "noirm_sage_trial", timeoutTicks = 200)
     public static void hermitTestOfStillness(GameTestHelper helper) {
         MasterDefinition def = MasterData.get(Sage.HERMIT);
-        helper.assertTrue(def != null && SageTrial.KIND.equals(def.trial()) && def.lessons().size() == 3, "the hermit's data");
+        helper.assertTrue(def != null && SageTrial.KIND.equals(def.trial()) && def.lessons().stream().filter(l -> !l.isService()).count() == 3, "the hermit's data"); // plus Raise a gift (wave 5)
         FakePlayer player = sitter(helper, "noirm_sage_trial");
         ShinobiData data = data(player);
         MasterNinja hermit = MasterSystem.spawn(helper.getLevel(), Sage.HERMIT, helper.absoluteVec(new Vec3(2.5, 1, 2.5)), 0f);

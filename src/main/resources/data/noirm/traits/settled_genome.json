@@ -1,0 +1,10 @@
+{
+  "kind": "positive",
+  "weight": 0,
+  "family": "body",
+  "modifiers": {
+    "gene_glitch": -0.3,
+    "gene_rejection": -0.1
+  },
+  "hideable": false
+}

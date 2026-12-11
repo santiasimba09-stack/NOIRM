@@ -65,7 +65,7 @@ public final class Vfx {
      * to it, so a jutsu keeps its nature's look but carries who cast it. No colour: unchanged.
      */
     public static Palette tint(net.minecraft.world.entity.LivingEntity caster, Palette palette) {
-        int c = caster == null ? 0 : com.noirm.clan.Lineage.of(caster).map(com.noirm.clan.Lineage::chakraColor).orElse(0);
+        int c = caster == null ? 0 : com.noirm.chakra.ChakraIdentity.displayColor(caster); // shaded by hatred or peace (wave 5)
         if (c == 0) {
             return palette;
         }
@@ -165,6 +165,7 @@ public final class Vfx {
         boolean big = "A".equals(rank) || "S".equals(rank);
         burst(level, glow(palette.core(), palette.mid(), big ? 0.9f : 0.5f, 0.1f, 6), hands, 1, 0, 0);
         radial(level, spark(palette.accent(), 0.14f, 8), hands, big ? 12 : 6, 0.3);
+        com.noirm.chakra.ChakraLooks.show(caster, hands, big ? 8 : 4, 0.25); // the caster's chakra texture (wave 5)
         burst(level, ring(palette.mid(), big ? 2.6f : 1.4f, 10), caster.position().add(0, 0.06, 0), 1, 0, 0);
         if (big) {
             for (int i = 0; i < 10; i++) {

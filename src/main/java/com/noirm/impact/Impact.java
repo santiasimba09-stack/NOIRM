@@ -225,7 +225,7 @@ public final class Impact {
     /** The attacker's own chakra colour, or a pale blue. */
     public static int sparkColour(Entity attacker) {
         if (attacker instanceof LivingEntity living) {
-            int c = com.noirm.clan.Lineage.of(living).map(com.noirm.clan.Lineage::chakraColor).orElse(0);
+            int c = com.noirm.chakra.ChakraIdentity.displayColor(living); // shaded (wave 5)
             if (c != 0) {
                 return c;
             }

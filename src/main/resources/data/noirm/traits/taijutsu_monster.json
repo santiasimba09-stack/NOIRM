@@ -1,0 +1,15 @@
+{
+  "kind": "positive",
+  "weight": 0,
+  "family": "body",
+  "modifiers": {
+    "melee_damage": 0.15,
+    "xp_taijutsu": 0.3,
+    "posture": 15
+  },
+  "hideable": false,
+  "recipe": {
+    "taijutsu_genius": 4,
+    "stubborn_body": 2
+  }
+}

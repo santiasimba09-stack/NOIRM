@@ -79,6 +79,21 @@ Kinds: **strength**, **mixed** (a strength with a cost), **weakness**. Amounts a
 The perk names behind these (`max_chakra`, `stat_xp`, `genjutsu_resist`…) and where each is used
 are in `traits/Perk.java`; the same perks make up clan perks (`CLANS.md`).
 
+## Growth, combinations and flips (0.47.0)
+
+- Every gift has **tiers I–V** (kept in `TalentData` → `Tiers`, growth in `Growth`). A tier multiplies only the good
+  modifiers (×1, 1.25, 1.5, 1.8, 2.25); flaws and a mixed gift's cost never grow. Where perks are summed the id carries
+  its tier as `id#3` (`Talents.TIER`); `Talents.bare` strips it with the `?`/`~` marks.
+- **Growth** comes from training (`Gifts.trained` → `GiftGrowth.trained`): 2 points per stat point for gifts of a
+  linked family, 1 for the rest. Tiers II–IV arrive by themselves; **V** needs a master's `raise_gift` lesson.
+- **Combinations** are gifts with a `recipe` (gift → minimum tier, optional `recipe_nature`) and weight 0: they
+  awaken when every part is owned at its tier. **Flips** are weight-0 gifts that replace a flaw once it is overcome
+  (`rules.json` → `flips`). Both are added to `Earned` (gifts gained in play, as opposed to born).
+- A death rarely (2 %) costs one tier; crew mates grow on their own (NPC data `NoirmGiftGrowth`, to IV).
+- Numbers: `data/noirm/trait_growth/rules.json`; generator `tools/traitgen/gen_growth.py`; commands `/noirm gift
+  tier|grow|combos|combo|flip|lesson|lose|synergy`. Chakra identity (texture, quality, nature strengths) lives in
+  `com.noirm.chakra`, outside talents, but adds its small perks to the same totals.
+
 ## Commands
 
 - `/noirm trait list` — your talents, each with its description and modifiers.

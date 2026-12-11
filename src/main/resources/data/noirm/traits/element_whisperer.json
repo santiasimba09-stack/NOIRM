@@ -1,0 +1,14 @@
+{
+  "kind": "positive",
+  "weight": 0,
+  "family": "chakra",
+  "modifiers": {
+    "nature_xp": 0.4,
+    "jutsu_power": 0.06
+  },
+  "hideable": false,
+  "recipe": {
+    "nature_child": 3,
+    "elemental_ear": 2
+  }
+}

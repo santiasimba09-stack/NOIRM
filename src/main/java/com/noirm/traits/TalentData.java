@@ -43,6 +43,12 @@ public final class TalentData {
     private final Map<String, Integer> watched = new TreeMap<>();
     /** Whether the weak start's dream came. */
     private boolean dreamt;
+    /** Wave 5 (trait growth): each gift's tier above I (absent = I). */
+    private final Map<String, Integer> tiers = new TreeMap<>();
+    /** Growth points each gift has gathered toward its tiers. */
+    private final Map<String, Integer> growth = new TreeMap<>();
+    /** Gifts gained in life (combinations, flaws overcome, given by command): not born, so heirs never inherit them. */
+    private final Set<String> earned = new LinkedHashSet<>();
     /** Night-born and Sun-born: the regen factor right now (not saved; set every second by {@code Gifts}). */
     private float timeFactor = 1f;
     private int version;
@@ -95,6 +101,9 @@ public final class TalentData {
         hidden.clear();
         sleeping.clear();
         cure.clear();
+        tiers.clear();
+        growth.clear();
+        earned.clear();
         for (String raw : ids) {
             String id = Talents.bare(raw);
             if (talents.contains(id)) {
@@ -113,6 +122,12 @@ public final class TalentData {
     /** The talents with their marks, as a born roll writes them. */
     public List<String> marked() {
         return talents.stream().map(t -> sleeping.contains(t) ? Talents.SLEEPING + t : hidden.contains(t) ? Talents.HIDDEN + t : t).toList();
+    }
+
+    /** As {@link #marked}, with each known gift's tier ({@code id#3}) for names on screens and in chat (wave 5). */
+    public List<String> markedTiered() {
+        return talents.stream().map(t -> sleeping.contains(t) ? Talents.SLEEPING + t : hidden.contains(t) ? Talents.HIDDEN + t
+                : Talents.withTier(t, tier(t))).toList();
     }
 
     public boolean add(String id) {
@@ -143,9 +158,65 @@ public final class TalentData {
             hidden.remove(id);
             sleeping.remove(id);
             cure.remove(id);
+            tiers.remove(id);
+            growth.remove(id);
+            earned.remove(id);
             changes++;
         }
         return removed;
+    }
+
+    // ---------------------------------------------------------------- tiers (wave 5)
+
+    /** A gift's tier, 1 (I) to 5 (V, legendary). */
+    public int tier(String id) {
+        return tiers.getOrDefault(id, 1);
+    }
+
+    public void setTier(String id, int tier) {
+        int t = Math.max(1, Math.min(5, tier));
+        Integer before = t <= 1 ? tiers.remove(id) : tiers.put(id, t);
+        if (before == null ? t > 1 : before != t) {
+            changes++;
+        }
+    }
+
+    public int growth(String id) {
+        return growth.getOrDefault(id, 0);
+    }
+
+    public void setGrowth(String id, int points) {
+        if (points <= 0) {
+            growth.remove(id);
+        } else {
+            growth.put(id, points);
+        }
+    }
+
+    public boolean isEarned(String id) {
+        return earned.contains(id);
+    }
+
+    public Set<String> earned() {
+        return Collections.unmodifiableSet(earned);
+    }
+
+    /** Adds a gift won in life (a combination, a flaw overcome). */
+    public boolean addEarned(String id) {
+        if (!add(id)) {
+            return false;
+        }
+        earned.add(id);
+        return true;
+    }
+
+    /** The working gifts with their tiers ({@code id#3}), for summing perks. */
+    public List<String> tiered() {
+        List<String> out = new ArrayList<>();
+        for (String id : active()) {
+            out.add(Talents.withTier(id, tier(id)));
+        }
+        return out;
     }
 
     /** The player learns a hidden gift (a sleeping one stays asleep). Returns whether it was hidden. */
@@ -271,6 +342,13 @@ public final class TalentData {
         watched.forEach(w::putInt);
         tag.put("Watched", w);
         tag.putBoolean("Dreamt", dreamt);
+        CompoundTag tg = new CompoundTag();
+        tiers.forEach(tg::putInt);
+        tag.put("Tiers", tg);
+        CompoundTag gr = new CompoundTag();
+        growth.forEach(gr::putInt);
+        tag.put("Growth", gr);
+        tag.put("Earned", strings(earned));
         return tag;
     }
 
@@ -302,6 +380,22 @@ public final class TalentData {
         CompoundTag w = tag.getCompound("Watched");
         w.getAllKeys().forEach(k -> watched.put(k, w.getInt(k)));
         dreamt = tag.getBoolean("Dreamt");
+        tiers.clear();
+        CompoundTag tg = tag.getCompound("Tiers");
+        tg.getAllKeys().forEach(k -> {
+            if (talents.contains(k) && tg.getInt(k) > 1) {
+                tiers.put(k, Math.min(5, tg.getInt(k)));
+            }
+        });
+        growth.clear();
+        CompoundTag gr = tag.getCompound("Growth");
+        gr.getAllKeys().forEach(k -> growth.put(k, gr.getInt(k)));
+        earned.clear();
+        for (Tag t : tag.getList("Earned", Tag.TAG_STRING)) {
+            if (talents.contains(t.getAsString())) {
+                earned.add(t.getAsString());
+            }
+        }
         changes++;
     }
 

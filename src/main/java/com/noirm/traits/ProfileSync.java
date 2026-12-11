@@ -82,7 +82,7 @@ public record ProfileSync(String clanId, Map<Perk, Float> clanPerks, List<String
         List<TalentView> talents = data.talents().marked().stream().map(TalentView::of).toList();
         return new ProfileSync(data.identity().clanId(), perks(data.identity().perks()),
                 data.identity().clanJutsu().stream().map(Object::toString).toList(), talents, Perks.get(data, Perk.SENSOR),
-                data.identity().secondClanName(), data.identity().chakraColor()); // the second clan and chakra colour (docs/WAVE_UNIQUE.md)
+                data.identity().secondClanName(), com.noirm.chakra.ChakraIdentity.displayColor(data)); // the second clan and chakra colour (docs/WAVE_UNIQUE.md)
     }
 
     /** JSON-style perk keys → perks (unknown keys dropped). */
