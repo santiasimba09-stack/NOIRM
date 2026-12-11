@@ -1,0 +1,41 @@
+{
+  "duration": 22,
+  "layers": [
+    {
+      "type": "pop",
+      "size": 1.7,
+      "time": 14
+    },
+    {
+      "type": "ring",
+      "size": 4.5,
+      "time": 12,
+      "alpha": 0.9
+    },
+    {
+      "type": "ring",
+      "size": 2.6,
+      "time": 9,
+      "delay": 2,
+      "alpha": 0.7
+    },
+    {
+      "type": "glow",
+      "size": 3.2,
+      "time": 8,
+      "alpha": 0.6
+    },
+    {
+      "type": "particles",
+      "kind": "spark",
+      "count": 28,
+      "speed": 1.2
+    },
+    {
+      "type": "particles",
+      "kind": "bubble",
+      "count": 18,
+      "speed": 0.6
+    }
+  ]
+}

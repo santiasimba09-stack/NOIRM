@@ -1,0 +1,41 @@
+{
+  "beast": 8,
+  "name": "Gyuki (Eight-Tails): ink",
+  "v1": {
+    "core": "#FFD8F0",
+    "mid": "#C0408A",
+    "edge": "#3A0A2A"
+  },
+  "v2": {
+    "core": "#E05090",
+    "mid": "#2A0620",
+    "edge": "#0A0208"
+  },
+  "full": {
+    "core": "#FFF0FA",
+    "mid": "#F090C8",
+    "edge": "#7A1A5A"
+  },
+  "shell": {
+    "inflate": 0.16,
+    "bubble": 0.55,
+    "wobble": 0.09,
+    "flames": 10,
+    "flame_height": 0.55,
+    "alpha": 0.62
+  },
+  "tail": {
+    "style": "ox",
+    "length": 2.6,
+    "thickness": 0.26,
+    "segments": 13,
+    "curl": 0.55,
+    "lift": 0.25,
+    "sway": 0.55,
+    "spread": 0.8
+  },
+  "features": [
+    "ox_horns"
+  ],
+  "particles": "ink"
+}

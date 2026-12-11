@@ -42,6 +42,7 @@ public class NoirmPlayerRenderer extends PlayerRenderer {
         addLayer(new CellsLayer<>(this)); // Hashirama cells: wood grain creeping over the skin (docs/WAVE_DNA.md)
         addLayer(new ProstheticLayer<>(this)); // prosthetic arms (docs/WAVE_GENETICS.md G2 part 2)
         addLayer(new CurseMarkLayer<>(this)); // the Curse Mark spreading over the skin (docs/WAVE_OROCHIMARU.md)
+        addLayer(new com.noirm.client.vfx.CloakLayer<>(this)); // the beast's chakra cloak, its scars, the seal (wave 4)
     }
 
     /** Character creation height (0.85-1.15x); the hitbox follows on both sides ({@code creator.CreatorEvents}). */

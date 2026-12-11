@@ -1,0 +1,126 @@
+package com.noirm.vfx;
+
+import net.minecraftforge.common.ForgeConfigSpec;
+
+import java.util.Locale;
+
+/**
+ * The player's own effect options, in {@code config/noirm-client.toml} next to the feel options (docs/WAVE_UNIQUE_RUNS.md
+ * wave 4; the owner asked for "Low, High, Insane", Insane aimed at a mid gaming PC, and others' effects as big as yours
+ * within a distance limit):
+ * <ul>
+ *   <li>{@code vfxIntensity} LOW, HIGH or INSANE: mesh detail, flames, particles, tail links, ink and glow.</li>
+ *   <li>{@code vfxFullDistance} blocks: effects on others this close are drawn at your intensity, farther ones at Low.</li>
+ * </ul>
+ * Flashes follow the wave 2 {@code flashes} switch. Changed in game with {@code /noirm vfx ...} or by editing the file.
+ */
+public final class VfxSettings {
+    /**
+     * How much detail big effects get.
+     *
+     * @param rings     segments around a shell's limb
+     * @param stacks    segments along it
+     * @param flames    flame tongues, as a share of the effect file's count
+     * @param particles particles, as a share
+     * @param links     tail links, as a share of the file's segments
+     * @param glow      soft additive halos
+     * @param ink       ink outlines
+     */
+    public enum Intensity {
+        LOW(8, 6, 0.4f, 0.35f, 0.6f, false, false),
+        HIGH(12, 9, 1f, 1f, 1f, true, true),
+        INSANE(18, 13, 1.6f, 2f, 1.5f, true, true);
+
+        public final int rings;
+        public final int stacks;
+        public final float flames;
+        public final float particles;
+        public final float links;
+        public final boolean glow;
+        public final boolean ink;
+
+        Intensity(int rings, int stacks, float flames, float particles, float links, boolean glow, boolean ink) {
+            this.rings = rings;
+            this.stacks = stacks;
+            this.flames = flames;
+            this.particles = particles;
+            this.links = links;
+            this.glow = glow;
+            this.ink = ink;
+        }
+
+        public String id() {
+            return name().toLowerCase(Locale.ROOT);
+        }
+    }
+
+    public static final int DEFAULT_DISTANCE = 48;
+
+    private static ForgeConfigSpec.EnumValue<Intensity> INTENSITY;
+    private static ForgeConfigSpec.IntValue DISTANCE;
+
+    private static volatile Intensity intensity = Intensity.HIGH;
+    private static volatile int distance = DEFAULT_DISTANCE;
+
+    private VfxSettings() {}
+
+    /** Adds the options to the client config's builder (called from {@link com.noirm.gore.GoreSettings}). */
+    public static void define(ForgeConfigSpec.Builder builder) {
+        INTENSITY = builder.comment("How much detail big effects get (chakra cloaks, auras, bursts): LOW, HIGH or INSANE (a mid gaming PC).")
+                .defineEnum("vfxIntensity", Intensity.HIGH);
+        DISTANCE = builder.comment("Effects on other players and NPCs this close (blocks) are drawn at your intensity; farther ones at LOW.")
+                .defineInRange("vfxFullDistance", DEFAULT_DISTANCE, 8, 256);
+    }
+
+    public static void read() {
+        if (INTENSITY == null) {
+            return;
+        }
+        intensity = INTENSITY.get();
+        distance = DISTANCE.get();
+    }
+
+    public static Intensity intensity() {
+        return intensity;
+    }
+
+    /** The intensity for an effect {@code distanceSqr} away (squared blocks): yours up close, LOW far away. */
+    public static Intensity at(double distanceSqr) {
+        return distanceSqr <= (double) distance * distance ? intensity : Intensity.LOW;
+    }
+
+    public static int distance() {
+        return distance;
+    }
+
+    private static void quietly(Runnable write) {
+        try {
+            write.run();
+        } catch (RuntimeException ignored) {
+            // not loaded yet (tests, early start): the session keeps the value
+        }
+    }
+
+    /** Changes one option and saves the file (client side, from {@code /noirm vfx}). Returns whether it was known. */
+    public static boolean set(String option, String value) {
+        try {
+            switch (option) {
+                case "intensity" -> {
+                    intensity = Intensity.valueOf(value.toUpperCase(Locale.ROOT));
+                    quietly(() -> INTENSITY.set(intensity));
+                }
+                case "distance" -> {
+                    distance = Math.max(8, Math.min(256, Integer.parseInt(value)));
+                    quietly(() -> DISTANCE.set(distance));
+                }
+                default -> {
+                    return false;
+                }
+            }
+        } catch (IllegalArgumentException e) {
+            return false;
+        }
+        quietly(com.noirm.gore.GoreSettings.SPEC::save);
+        return true;
+    }
+}

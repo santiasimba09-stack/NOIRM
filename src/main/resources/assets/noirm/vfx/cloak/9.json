@@ -1,0 +1,41 @@
+{
+  "beast": 9,
+  "name": "Kurama (Nine-Tails): fire",
+  "v1": {
+    "core": "#FFE6A0",
+    "mid": "#FF6A14",
+    "edge": "#B41808"
+  },
+  "v2": {
+    "core": "#FF5A3A",
+    "mid": "#5A0A0C",
+    "edge": "#140204"
+  },
+  "full": {
+    "core": "#FFFCE0",
+    "mid": "#FFC21A",
+    "edge": "#FF7A00"
+  },
+  "shell": {
+    "inflate": 0.16,
+    "bubble": 0.6,
+    "wobble": 0.08,
+    "flames": 12,
+    "flame_height": 0.55,
+    "alpha": 0.62
+  },
+  "tail": {
+    "style": "fox",
+    "length": 1.9,
+    "thickness": 0.2,
+    "segments": 10,
+    "curl": 0.45,
+    "lift": 0.45,
+    "sway": 0.4,
+    "spread": 0.6
+  },
+  "features": [
+    "fox_ears"
+  ],
+  "particles": "bubble"
+}

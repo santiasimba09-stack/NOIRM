@@ -355,6 +355,23 @@ Your own feel options live in `config/noirm-client.toml` → `[feel]` (or `/noir
 | Strong and weak starts | code `gifts/Gifts` → `STRONG_START` (3), `WEAK_START` (0), `ENVY_BASE`/`STEP`/`MAX` (6/3/15), `DREAM_BY_DAY` (2) | The start score (gift +1, mixed +0.5, flaw −1) for each; the hunters' heat from envy | | code |
 | The rule gifts | code `gifts/GiftRules` → `ROD_CATCH` (0.35), `ROD_TAKEN` (1.3), `TIME_STRONG`/`WEAK` (1.15/0.9), `WATCHES_TO_LEARN` (3), `HEMO_CHANCE` (0.35), `HEMO_MIN_DAMAGE` (3), `HEMO_FREEZE_TICKS` (40) | Rod catch chance and the uncaught multiplier; Night/Sun-born damage and chakra regen; Photographic Memory's watches; Hemophobia | | code |
 
+### The VFX base and the beast cloak (docs/WAVE_UNIQUE_RUNS.md wave 4, 0.46.0)
+
+Your own effect options live in `config/noirm-client.toml` (or `/noirm vfx ...` in game): `vfxIntensity`
+LOW/HIGH/INSANE, `vfxFullDistance` 8–256 blocks (48). Effect and cloak files are **assets** (a resource pack can
+override them): edit, then F3+T reloads them in a running game.
+
+| Wish | File and key | What the number means | Safe range | Apply |
+|---|---|---|---|---|
+| An effect's colours, sizes, timings | `assets/noirm/vfx/effects/<id>.json` → `duration`, `follow`, `layers[]` (`type` shell/flames/glow/ring/pop/particles, `colors` core/mid/edge `#RRGGBB`, `size`, `alpha`, `time`, `delay`, `count`, `speed`, `inflate`, `bubble`, `wobble`, `height`, `ink`, `kind`) | One layer each; the field list is at the top of `vfx/fx/EffectDef` | sizes 0–4 blocks, alpha 0–1 | F3+T, `/noirm vfx play <id>` |
+| A beast's cloak look | `assets/noirm/vfx/cloak/<1-9>.json` → `v1`, `v2`, `full` (three tones each), `shell` (`inflate` .16, `bubble` .6, `wobble` .08, `flames` 12, `flame_height` .55, `alpha` .62), `tail` (`style`, `length` 1.9, `thickness` .2, `segments` 10, `curl`, `lift`, `sway`, `spread`), `features`, `particles` | Shell: blocks out from the skin, how much it boils and heaves, flame tongues; tail: blocks long and thick, links, shape of the rest pose | inflate 0.05–0.4, length 1–3.5 | F3+T, `/noirm cloak preview <beast> v1` |
+| How much each intensity draws | code `vfx/VfxSettings` → `Intensity` (rings, stacks, flames, particles, tail links, glow, ink) | Shell mesh rings × stacks; flame and particle multipliers; tail links multiplier | | code |
+| How tails swing | code `client/vfx/TailRig` → `STIFF_ROOT` (.3), `STIFF_TIP` (.09), `DAMPING` (.82), `LASH_TICKS` (7) | How hard each link pulls back to its rest pose (root to tip); speed kept each tick; how long a lash whips | stiff 0.05–0.6, damping 0.6–0.95 | code |
+| How hard tails hit | code `biju/TailLash` → `BASE_REACH` (2.4) + `REACH_PER_TAIL` (.25), `BASE_DAMAGE` (2) + `DAMAGE_PER_TAIL` (.6), `COOLDOWN` (32) − `COOLDOWN_PER_TAIL` (2), `MIN_COOLDOWN` (12), `KNOCKBACK` (.55) | Blocks of reach, damage, ticks between lashes, shove | | code |
+| Burns and scars | code `biju/CloakLooks` → `BURN_PER_HIT` (.35), `BURN_FADE_PER_SECOND` (3/3600) | Scar added every 2 s of version 2 (3 = deepest); fades with the cloak off (all of it in an hour) | | code |
+| When the seal glows | code `biju/CloakLooks` → `STIR_AFTER` (100), `STIR_HURT` (.5), `STIR_DYING` (.25); NPC cloaks `NPC_TAILS` (3) | Ticks it glows after the beast speaks or the cloak ends; health shares for glow 2 and 3; tails an NPC jinchūriki draws | | code |
+| The V2 skeleton, burns, marks, seal | `tools/skingen/gen_cloak.py`, then rerun | The overlay textures in `textures/entity/cloak/` | | rerun + F3+T |
+
 ## Telling Claude what you changed
 
 If a number you found feels right, tell Claude the file, the key and the new value so it goes into the mod for

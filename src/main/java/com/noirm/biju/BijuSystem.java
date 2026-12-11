@@ -141,11 +141,7 @@ public final class BijuSystem {
         if (tails == 1) { // the cloak first wraps you
             player.level().playSound(null, player.getX(), player.getY(), player.getZ(), com.noirm.sound.NoirmSounds.CLOAK.get(), SoundSource.PLAYERS, 1.2f, 1f);
         }
-        if (player.level() instanceof ServerLevel level) {
-            com.noirm.vfx.Vfx.Palette palette = cloakPalette(biju);
-            com.noirm.vfx.Vfx.shockwave(level, player.position().add(0, 0.2, 0), palette, 1.5f + 0.5f * tails);
-            com.noirm.vfx.Vfx.flash(level, player.position().add(0, 1, 0), palette, 1f + 0.3f * tails);
-        }
+        // The burst (the shell pops, a ring, sparks) is drawn by every client from the new look (CloakLooks).
         // Each tail is a power moment; from the second the sky turns red.
         com.noirm.impact.PowerMoments.play(player, com.noirm.impact.PowerMoments.Form.CLOAK, tails, cloakPalette(biju));
         String key = BeastBond.fullMode(biju) ? "message.noirm.biju.full_mode" : tails >= 4 ? "message.noirm.biju.tails_v2" : "message.noirm.biju.tails";
@@ -154,6 +150,7 @@ public final class BijuSystem {
         if (player instanceof ServerPlayer serverPlayer) {
             PowerVisuals.broadcast(serverPlayer);
         }
+        CloakLooks.update(player, false);
     }
 
     /**
@@ -201,6 +198,7 @@ public final class BijuSystem {
         if (player instanceof ServerPlayer serverPlayer) {
             PowerVisuals.broadcast(serverPlayer);
         }
+        CloakLooks.update(player, false);
     }
 
     public static void endCloak(Player player, ShinobiData data) {
@@ -219,11 +217,17 @@ public final class BijuSystem {
         if (player instanceof ServerPlayer serverPlayer) {
             PowerVisuals.broadcast(serverPlayer);
         }
+        CloakLooks.stirred(player, data.biju());
+        CloakLooks.update(player, false);
     }
 
-    /** Every server tick: cloak timer, aura, the beast's burn, cooldown. */
+    /**
+     * Every server tick: cloak timer, the tails lashing out, the beast's burn (and its scars), cooldown, and the cloak's
+     * look for everyone who sees you ({@link CloakLooks}: the client draws the shell, the tails and the seal).
+     */
     public static void tick(Player player, ShinobiData data) {
         BijuData biju = data.biju();
+        CloakLooks.tick(player, data);
         if (biju.cloakStage() == 0) {
             if (biju.cooldownTicks() > 0) {
                 biju.setCooldownTicks(biju.cooldownTicks() - 1);
@@ -236,18 +240,16 @@ public final class BijuSystem {
         if (!BeastBond.fullMode(biju)) {
             biju.setCloak(biju.cloakStage(), biju.cloakTicks() - 1); // full Tailed Beast Mode lasts as long as you like
         }
-        if (player.level() instanceof ServerLevel level && player.tickCount % 2 == 0) {
-            com.noirm.vfx.Vfx.Palette palette = cloakPalette(biju);
-            com.noirm.vfx.Vfx.aura(level, player.position(), player.getBbWidth(), player.getBbHeight(), palette, 4 + biju.cloakTails() * 2);
-            drawChakraTails(level, player, biju, palette);
-            if (biju.cloakStage() == 2 || biju.cloakTails() >= 4) {
-                level.sendParticles(ParticleTypes.FLAME, player.getX(), player.getY() + 0.2, player.getZ(), 2, 0.3, 0.1, 0.3, 0.01);
-            }
+        if (player.tickCount % 2 == 0) {
+            TailLash.tick(player);
         }
-        // The beast's chakra burns: in its control, and in version 2 (4+ tails) unless you're partners.
+        // The beast's chakra burns: in its control, and in version 2 (4+ tails) unless you're partners. It scars.
         boolean burns = biju.cloakStage() == 2 || biju.cloakTails() >= 4 && !BeastBond.fullMode(biju);
-        if (burns && player.tickCount % 40 == 0 && player.getHealth() > 2f) {
-            player.hurt(player.damageSources().magic(), RAGE_BURN);
+        if (burns && player.tickCount % 40 == 0) {
+            biju.setBurn(biju.burn() + CloakLooks.BURN_PER_HIT);
+            if (player.getHealth() > 2f) {
+                player.hurt(player.damageSources().magic(), RAGE_BURN);
+            }
         }
         if (biju.cloakTicks() <= 0) {
             endCloak(player, data);
@@ -303,28 +305,6 @@ public final class BijuSystem {
             return 1f;
         }
         return Math.max(0.4f, 1f - 0.05f * tails - (fullMode(entity) ? 0.2f : 0f));
-    }
-
-    /** Chakra tails streaming out behind the jinchūriki, one per tail drawn. */
-    private static void drawChakraTails(ServerLevel level, Player player, BijuData biju, com.noirm.vfx.Vfx.Palette palette) {
-        int tails = biju.cloakTails();
-        if (tails <= 0) {
-            return;
-        }
-        net.minecraft.world.phys.Vec3 back = net.minecraft.world.phys.Vec3.directionFromRotation(0, player.yBodyRot).scale(-1);
-        net.minecraft.world.phys.Vec3 side = new net.minecraft.world.phys.Vec3(-back.z, 0, back.x);
-        net.minecraft.world.phys.Vec3 base = player.position().add(0, 0.9, 0).add(back.scale(0.3));
-        float time = player.tickCount * 0.15f;
-        for (int t = 0; t < tails; t++) {
-            double spread = tails == 1 ? 0 : (t / (double) (tails - 1) - 0.5) * 1.6;
-            for (int i = 1; i <= 6; i++) {
-                double along = i * 0.28;
-                double sway = Math.sin(time + t * 1.3 + i * 0.6) * 0.15 * i;
-                net.minecraft.world.phys.Vec3 at = base.add(back.scale(along)).add(side.scale(spread * along + sway)).add(0, along * 0.35, 0);
-                com.noirm.vfx.Vfx.one(level, com.noirm.vfx.Vfx.glow(palette.core(), palette.mid(), 0.32f - i * 0.03f, 0.05f, 4), at,
-                        net.minecraft.world.phys.Vec3.ZERO);
-            }
-        }
     }
 
     /** While the beast is in control, you can't guard. */

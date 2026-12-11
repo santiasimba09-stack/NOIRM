@@ -1,0 +1,41 @@
+{
+  "beast": 7,
+  "name": "Chomei (Seven-Tails): wings and spores",
+  "v1": {
+    "core": "#F4FFD0",
+    "mid": "#8ED83A",
+    "edge": "#2A5A0A"
+  },
+  "v2": {
+    "core": "#A0E050",
+    "mid": "#1A3006",
+    "edge": "#060C02"
+  },
+  "full": {
+    "core": "#FFFFE8",
+    "mid": "#C8F870",
+    "edge": "#4A8A10"
+  },
+  "shell": {
+    "inflate": 0.16,
+    "bubble": 0.4,
+    "wobble": 0.06,
+    "flames": 8,
+    "flame_height": 0.5,
+    "alpha": 0.55
+  },
+  "tail": {
+    "style": "insect",
+    "length": 1.5,
+    "thickness": 0.12,
+    "segments": 9,
+    "curl": 0.2,
+    "lift": 0.5,
+    "sway": 0.3,
+    "spread": 0.5
+  },
+  "features": [
+    "wings"
+  ],
+  "particles": "spore"
+}

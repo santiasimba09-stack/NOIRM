@@ -1,0 +1,41 @@
+{
+  "beast": 4,
+  "name": "Son Goku (Four-Tails): lava",
+  "v1": {
+    "core": "#FFF0B0",
+    "mid": "#FF6A10",
+    "edge": "#8A1000"
+  },
+  "v2": {
+    "core": "#FF8A30",
+    "mid": "#3A0800",
+    "edge": "#100200"
+  },
+  "full": {
+    "core": "#FFF8D0",
+    "mid": "#FFB030",
+    "edge": "#C04000"
+  },
+  "shell": {
+    "inflate": 0.16,
+    "bubble": 0.7,
+    "wobble": 0.08,
+    "flames": 14,
+    "flame_height": 0.6,
+    "alpha": 0.64
+  },
+  "tail": {
+    "style": "monkey",
+    "length": 2.6,
+    "thickness": 0.16,
+    "segments": 12,
+    "curl": 0.35,
+    "lift": 0.3,
+    "sway": 0.45,
+    "spread": 0.5
+  },
+  "features": [
+    "crest"
+  ],
+  "particles": "drip"
+}

@@ -76,9 +76,6 @@ public class SparringNinja extends PathfinderMob implements CombatStats, CombatL
     /** A jinchūriki ninja calls on its beast below this fraction of its health. */
     public static final float CLOAK_HEALTH = 0.35f;
 
-    private static final net.minecraft.core.particles.DustParticleOptions CLOAK_AURA =
-            new net.minecraft.core.particles.DustParticleOptions(new org.joml.Vector3f(1f, 0.45f, 0.05f), 1.4f);
-
     /** Clan id, chosen when first needed (or from the {@code Clan} NBT tag). */
     private String clanId = "";
     /** A mixed ninja's blood (docs/WAVE_UNIQUE.md Part A): both clans, inherited perks, rolled natures; NONE = one clan as its file says. */
@@ -837,8 +834,12 @@ public class SparringNinja extends PathfinderMob implements CombatStats, CombatL
             entityData.set(CLOAK, true);
             playSound(SoundEvents.RAVAGER_ROAR, 1.5f, 1.3f);
         }
-        if (isCloaked() && tickCount % 2 == 0 && level() instanceof net.minecraft.server.level.ServerLevel level) {
-            level.sendParticles(CLOAK_AURA, getX(), getY() + 1, getZ(), 4, 0.35, 0.7, 0.35, 0);
+        // The cloak is drawn by every client from its look (docs/WAVE_UNIQUE_RUNS.md wave 4), and its tails hit.
+        if (tickCount % com.noirm.biju.CloakLooks.CHECK_EVERY == 0) {
+            com.noirm.biju.CloakLooks.update(this, false);
+        }
+        if (isCloaked() && tickCount % 2 == 0) {
+            com.noirm.biju.TailLash.tick(this);
         }
     }
 

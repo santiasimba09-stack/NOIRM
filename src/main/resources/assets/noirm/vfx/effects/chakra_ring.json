@@ -1,0 +1,28 @@
+{
+  "duration": 20,
+  "follow": false,
+  "layers": [
+    {
+      "type": "ring",
+      "colors": {
+        "core": "#FFFFFF",
+        "mid": "#9FD8FF",
+        "edge": "#1A3A7A"
+      },
+      "size": 5.0,
+      "time": 16,
+      "alpha": 0.9
+    },
+    {
+      "type": "glow",
+      "colors": {
+        "core": "#FFFFFF",
+        "mid": "#9FD8FF",
+        "edge": "#1A3A7A"
+      },
+      "size": 2.0,
+      "time": 8,
+      "alpha": 0.5
+    }
+  ]
+}

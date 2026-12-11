@@ -1,0 +1,41 @@
+{
+  "beast": 2,
+  "name": "Matatabi (Two-Tails): blue fire",
+  "v1": {
+    "core": "#E8FBFF",
+    "mid": "#3FA8FF",
+    "edge": "#0A2A8A"
+  },
+  "v2": {
+    "core": "#6FD0FF",
+    "mid": "#0A1A5A",
+    "edge": "#020414"
+  },
+  "full": {
+    "core": "#F4FFFF",
+    "mid": "#7FE0FF",
+    "edge": "#1A60C0"
+  },
+  "shell": {
+    "inflate": 0.16,
+    "bubble": 0.4,
+    "wobble": 0.07,
+    "flames": 18,
+    "flame_height": 0.7,
+    "alpha": 0.55
+  },
+  "tail": {
+    "style": "cat",
+    "length": 2.1,
+    "thickness": 0.15,
+    "segments": 11,
+    "curl": 0.5,
+    "lift": 0.55,
+    "sway": 0.5,
+    "spread": 0.55
+  },
+  "features": [
+    "cat_ears"
+  ],
+  "particles": "blue_fire"
+}

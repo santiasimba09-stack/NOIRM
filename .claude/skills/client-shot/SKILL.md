@@ -44,4 +44,10 @@ is purely visual and genuinely uncertain (e.g. "is the model facing forward?"). 
 - To move the camera after joining, type commands in chat: `xinput.py :99 key t sleep 0.5 type "/tp @s 76 100 -75 0 25"
   key Return`; `/tp @s ~ ~ ~ facing entity @e[type=noirm:tailed_beast,limit=1] feet` aims at a creature, and
   `/data get entity @e[...,limit=1] Pos` (read back from the log's CHAT lines) finds it.
+- If the client sits on **"Worlds using Experimental Settings"** (a world copied from a game-test run), click Proceed:
+  `xinput.py :99 move 400 475 sleep 0.3 click 1`. The run card screen may open after joining: `key Escape`.
+- Commands that act on "the ninja you look at" (`Cmd.lookedAt`): aim with `/tp @s ~ ~ ~ facing entity <sel> feet`, not
+  `eyes` (the facing is computed from your feet, so `eyes` aims over a nearby target's head). A function runs in one
+  tick, before your head turns: type such commands in chat instead. Previews that last a minute can run out while
+  typing nine of them.
 - Delete big logs when done (`client.log` can reach tens of MB).

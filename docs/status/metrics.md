@@ -242,3 +242,14 @@ check); the popups first overlapped the HUD bars (seen in the smoke test).
 | Client smoke | one run: `/noirm gift` lists hidden gifts as "??? (Chakra)", the creator's Clan tab shows "??? (Mind)" and a sleeping gift, no new errors |
 | Rework | a negative born day on a young world read as "unset" (UNBORN = Long.MIN_VALUE sentinel); the crisis test needed its other gifts re-hidden first |
 | Helped | a generator (tools/traitgen/gen_gifts.py) for 121 new gifts and 249 lang keys instead of hand-written JSON |
+
+## Unique runs wave 4 "The VFX base and the beast cloak" (= v0.46.0), 2026-12-11, branch `claude/project-thread-88nn9f`
+
+| | |
+|---|---|
+| Tool calls | ~230 (across a context compaction and an API-error restart) |
+| Test runs | quick: 35 (34: every effect file failed to parse, a class-loading order bug), cloak 9/9, bounty 10/10; full fresh: 916/918 (`amaterasuBurnsThroughWater`, known flaky; `bountyIsPaidOnceAndToTheLeader`, a pre-existing crater flake, fixed and 3/3 alone) |
+| Client smoke | one run: cloaks on nine ninjas in V1, V2 (skeleton) and full mode, Kurama's tails from the side, no errors; the world copy opened on the "experimental settings" screen and the facing anchor aimed over targets (both noted in the client-shot skill) |
+| Rework | `Codec.STRING.validate` doesn't exist in this DFU (comapFlatMap instead); a name clash with the older `network/VfxPackets`; the effect codec read its type lists before they were set |
+| Helped | checking render facts with javap before writing the shader (poseStack in view space, blend modes, `ModelPart.visit`) |
+

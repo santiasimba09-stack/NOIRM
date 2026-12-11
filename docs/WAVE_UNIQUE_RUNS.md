@@ -310,3 +310,34 @@ preview each stage and beast.
 - **Tests:** every effect file parses; the cloak look follows the beast (tails, V2, full); tails lash an enemy in
   reach and not without the cloak; reach grows with tails; V2 leaves burn scars that fade; the seal stirs at low
   health; a preview on an NPC; the old particle aura is gone. Client smoke for the renderer (each beast, V1, V2, full).
+
+**As built (0.46.0):**
+- Common code: `vfx/fx` (`EffectDef`, `CloakDef`, `Tones`, `VfxFiles` for the game tests), `vfx/EffectPackets`
+  (`Cloak`, `Lash`, `Play`, `Option`; the old `network/VfxPackets` stays for the older effects), `vfx/VfxSettings`
+  (in `noirm-client.toml`), `biju/CloakLooks` (the look record, previews, bursts, stir and burns) and `biju/TailLash`.
+  Client: `client/vfx` (`Chakra` render types and the palette ramp, `ShellMesh`, `Tubes`, `TailRig`, `CloakLayer`,
+  `VfxWorld`, `VfxClient`, `ClientCloaks`, `VfxDefs`).
+- **Ink** is drawn in the fragment shader (a dark line where the surface turns away, `fwidth` keeps it one pixel-ish)
+  instead of an inverted hull: a hull's dark back faces showed through the see-through shell.
+- **Shells** are a superellipsoid around each model cube (head, torso halves, upper and lower limbs on the bendy
+  model), rebuilt each frame and pushed in and out by 3D noise: the bubbling. Flames are crossed quads that always
+  rise along world up. Six shader modes: shell, flame, tube, halo, ring, leaf (features).
+- **Tails** are verlet chains in world space (`TailRig`), drawn in a world pass (after particles) as tapered tubes
+  with the same shader; each style has its own thickness profile. A lash pulls the outer links toward the target for
+  7 ticks. Server side: a cloaked fighter lashes the nearest enemy in reach (2.4 + 0.25 per tail blocks, 2 + 0.6 per
+  tail damage, every 32 − 2 per tail ticks, at least 12), and a cloaked player's melee swing lashes up to one other
+  enemy per tail. Previews never hit.
+- **V2** adds the white skeleton (additive overlay), a darker thicker shell and burns every 2 s (scar 0.35 a hit, up
+  to 3, saved in `BijuData` as `Burn`; fades with the cloak off, all of it in an hour). **Full mode** (all tails, bond
+  80+, V1): the body glows in the beast's full tone with the seal marks, a thin flame coat, no burn.
+- **NPC jinchūriki** draw up to 3 tails in V1 when cloaked; their seal glows from their health.
+- **The seal** is a decal on the lower torso front drawn with the additive eyes render type, so it shows through
+  clothes; it pulses with the stir (0–3).
+- **Bursts** are client effects (`cloak_burst`, `cloak_burst_v2`, `cloak_burst_full`) started when the look packet's
+  burst flag is set (more tails, a version change, full mode, a new beast); joining viewers get the look with no burst.
+- **Settings:** intensity changes mesh rings and stacks (8×6, 12×9, 18×13), flames ×0.4/1/1.6, particles ×0.35/1/2,
+  tail links ×0.6/1/1.5, glow and ink off at Low. Others beyond `vfxFullDistance` draw at Low.
+- **Commands** as planned; previews last a minute; `cloak burn` sets real scars on players (a preview on NPCs);
+  `vfx play` suggests the mod's effect files (the client may have more from resource packs).
+- A game test caught a class-loading order bug (the layer codec read the type list before it existed): the lists now
+  come first in `EffectDef`.

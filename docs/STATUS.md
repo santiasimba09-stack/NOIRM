@@ -1,6 +1,6 @@
 # Project status
 
-_Last updated: 2026-12-10 · main at 0.44.0 (hits that land, PR 40); 0.45.0 on the branch · protocol 57 · a short dashboard: history lives in
+_Last updated: 2026-12-11 · main at 0.45.0 (gifts and flaws, PR 41); 0.46.0 on the branch · protocol 58 · a short dashboard: history lives in
 
 [`status/history.md`](status/history.md) and [`CHANGELOG.md`](CHANGELOG.md)._
 
@@ -17,14 +17,21 @@ Inuzuka hound) on top of NOIRM APX 0.1 (= v0.18.0, the baseline). Details: [`CHA
 
 ## In progress
 
-- **Unique runs wave 3, "Gifts and flaws" (= v0.45.0)** (2026-12-10, branch `claude/project-thread-88nn9f`): talents
+- **Unique runs wave 4, "The VFX base and the beast cloak" (= v0.46.0)** (2026-12-11, branch
+  `claude/project-thread-88nn9f`): our own effect base (data-driven effect files in `assets/noirm/vfx/`, a chakra
+  shader with cel bands, rim and ink lines, morphing shells, Low/High/Insane intensity and a distance limit for others'
+  effects); the **beast cloak rebuilt**: a bubbling liquid shell with flames (V1), the white skeleton, darker shell and
+  burn scars (V2), full mode's glow and seal marks, **tails with physics that hit**, a look for each of the nine
+  beasts (ears, horns, spikes, wings, their own particles), the belly seal glowing through clothes, bursts on every
+  stage change; `/noirm vfx`, `/noirm cloak` previews on you or a ninja. As built:
+  [`WAVE_UNIQUE_RUNS.md`](WAVE_UNIQUE_RUNS.md). Next: wave 5 "Trait tiers and chakra identity" (0.47.0).
+- **Unique runs wave 3, "Gifts and flaws" (= v0.45.0)** (2026-12-10, merged in PR 41 and released): talents
   become 158 **gifts and flaws** in seven families (about a third mixed); the run sets how many gifts, the most flaws
   and the hidden share; clans bias harder; **hidden gifts** (they work; you find them on their day, in a crisis or under
   the scan) and **late bloomers' sleeping gifts** (wake after weeks); strong starts draw envy (hunters), weak starts
   get the "prove them wrong" dream; flaws that training wears away; **rule gifts** (five nature rods that catch and
   throw back, Beast Tongue, Chakra Leak, Night/Sun-born, Photographic Memory, Blind, Afraid of Water, Can't Swim,
-  Hemophobia); `/noirm gift`. As built: [`WAVE_UNIQUE_RUNS.md`](WAVE_UNIQUE_RUNS.md). Next: wave 4 "The VFX base and
-  the beast cloak" (0.46.0). 911 game tests.
+  Hemophobia); `/noirm gift`. As built: [`WAVE_UNIQUE_RUNS.md`](WAVE_UNIQUE_RUNS.md). 911 game tests.
 - **Unique runs wave 2, "Hits that land" (= v0.44.0)** (2026-12-10, merged in PR 40 and released): every
   blow weighed by the share of health it took: a longer hit stop, shake for everyone near, chakra sparks in the
   hitter's colour, echoes, cracks, craters; the manga **impact frame** on finishing blows (a post shader); speed lines;

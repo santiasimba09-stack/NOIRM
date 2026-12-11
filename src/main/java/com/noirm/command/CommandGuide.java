@@ -289,6 +289,19 @@ public final class CommandGuide {
                 .add("exhale", "/noirm feel exhale <form>", "/noirm feel exhale sage", true)
                 .add("frame", "/noirm feel frame", "/noirm feel frame", true)
                 .add("clash", "/noirm feel clash", "/noirm feel clash", true);
+        section("vfx")
+                .add("show", "/noirm vfx", "/noirm vfx", false)
+                .add("list", "/noirm vfx list", "/noirm vfx list", false)
+                .add("intensity", "/noirm vfx intensity <low|high|insane>", "/noirm vfx intensity insane", false)
+                .add("distance", "/noirm vfx distance <8-256>", "/noirm vfx distance 64", false)
+                .add("play", "/noirm vfx play <effect> [target]", "/noirm vfx play cloak_burst", true);
+        section("cloak")
+                .add("preview", "/noirm cloak preview <beast 1-9> <v1|v2|full> [tails]", "/noirm cloak preview 9 v2 4", true)
+                .add("preview_off", "/noirm cloak preview off", "/noirm cloak preview off", true)
+                .add("burst", "/noirm cloak burst", "/noirm cloak burst", true)
+                .add("stir", "/noirm cloak stir <0-3>", "/noirm cloak stir 3", true)
+                .add("burn", "/noirm cloak burn <0-3>", "/noirm cloak burn 2", true)
+                .add("lash", "/noirm cloak lash", "/noirm cloak lash", true);
         section("mind")
                 .add("status", "/noirm mind", "/noirm mind", false)
                 .add("leave", "/noirm mind leave", "/noirm mind leave", false)

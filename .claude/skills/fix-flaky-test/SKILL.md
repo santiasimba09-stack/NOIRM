@@ -40,7 +40,11 @@ Goal: after the fix a red test is always a real failure. Don't "fix" by adding r
    `WorldGenRegion` built on it rolls decoration (`getSeed()`) and biome edges (`getBiomeManager()`) from that seed, not
    the test's. `LandSandbox.Region` pins both to the sandbox seed; reproduce such a failure with a filtered run, which
    keeps the failing world (`landFeaturesStayCheap`, v0.39.0: vanilla sculk read two chunks out of a 3x3 region).
-12. **Machine load / timeouts:** only after 1-11 are ruled out, raise `timeoutTicks`, never the assertion.
+12. **A heavy blow cratered the 3x3 floor.** Since 0.44.0 a hit of impact weight 0.85+ drives a grounded target into a
+   temporary crater (`impact/Impact`), taking the test's floor with it. A later spawn on that spot (`findSpot`,
+   `standable`) then finds no ground, and whether it falls back to the surface depends on the seed. Lay the floor again
+   (`floor(helper)`) after the blow (`bountyIsPaidOnceAndToTheLeader`, v0.46.0).
+13. **Machine load / timeouts:** only after 1-12 are ruled out, raise `timeoutTicks`, never the assertion.
 
 ## 3. Fix and prove
 - Change the test (or a real bug it found). Run it alone x3, its batch, then one full run.
