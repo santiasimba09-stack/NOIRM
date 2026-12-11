@@ -32,6 +32,13 @@ import java.util.WeakHashMap;
  */
 @Mod.EventBusSubscriber(modid = Noirm.MOD_ID)
 public final class CloakLooks {
+    /**
+     * The seal glowing on the belly and the burn scars version 2 leaves: both off since 0.47.1 (the owner: "remove the
+     * seal on the abdomen and the burned state you have after using the cloak"). Looks always carry 0 for them; version
+     * 2 still hurts, it just leaves no marks.
+     */
+    public static final boolean SEAL_SHOWN = false;
+    public static final boolean SCARS_SHOWN = false;
     /** Burn scars gained each time version 2 burns you (every 2 s): about 17 s of burning scars you fully. */
     public static final float BURN_PER_HIT = 0.35f;
     /** Scars fade from 3 to nothing in an hour of play (three in-game days). */
@@ -61,8 +68,8 @@ public final class CloakLooks {
             beast = Mth.clamp(beast, 0, BijuData.MAX_TAILS);
             tails = Mth.clamp(tails, 0, BijuData.MAX_TAILS);
             version = Mth.clamp(version, 0, 2);
-            stir = Mth.clamp(stir, 0, 3);
-            burn = Mth.clamp(burn, 0, 3);
+            stir = SEAL_SHOWN ? Mth.clamp(stir, 0, 3) : 0;
+            burn = SCARS_SHOWN ? Mth.clamp(burn, 0, 3) : 0;
         }
 
         public boolean cloaked() {
@@ -259,6 +266,9 @@ public final class CloakLooks {
             return;
         }
         BijuData biju = data.biju();
+        if (!SCARS_SHOWN && biju.burn() > 0f) {
+            biju.setBurn(0f); // scars from before 0.47.1 go
+        }
         if (biju.burn() > 0f && biju.cloakStage() == 0 && player.tickCount % 20 == 0) {
             biju.setBurn(biju.burn() - BURN_FADE_PER_SECOND);
         }

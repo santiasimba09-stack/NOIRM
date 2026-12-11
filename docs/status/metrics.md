@@ -263,3 +263,13 @@ check); the popups first overlapped the HUD bars (seen in the smoke test).
 | Client smoke | not run: no new client classes, entities or packets (the HUD colour rides the existing field) |
 | Rework | the chakra identity was saved under `Chakra`, the key of the chakra amount (a reload zeroed your chakra): now `ChakraIdentity`; `MasterDefinition` has no id, so the service calls gained a master id |
 | Helped | a generator with a `--check` mode (every recipe part real, no exclusive pairs, every flaw flips) before writing 83 files |
+
+## The owner's cloak and gore pass (= v0.47.1), 2026-12-11, branch `claude/project-thread-88nn9f`
+
+| | |
+|---|---|
+| Tool calls | ~90 |
+| Test runs | quick: gore and neighbours 44 (43: the gore-off test counted the limb test's limb next door, fixed by counting before and after), gore 8/8, cloak/gore/commands/vfx/biju 37 (36: the look test still expected the seal), then 1/1; full fresh: see the PR |
+| Client smoke | one run: V1, V2 and full-mode coats on three ninjas with flames and the aura, no errors (the world copy opened on the experimental settings screen again, and the run card had to be closed) |
+| Rework | none beyond the two tests |
+| Helped | flags (`BLOOD_SHOWN`, `CUTS_SHOWN`, `HEADS_SEVER`, `SEAL_SHOWN`, `SCARS_SHOWN`) instead of deleting code, so any of it can come back with one line |

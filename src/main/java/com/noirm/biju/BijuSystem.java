@@ -246,7 +246,9 @@ public final class BijuSystem {
         // The beast's chakra burns: in its control, and in version 2 (4+ tails) unless you're partners. It scars.
         boolean burns = biju.cloakStage() == 2 || biju.cloakTails() >= 4 && !BeastBond.fullMode(biju);
         if (burns && player.tickCount % 40 == 0) {
-            biju.setBurn(biju.burn() + CloakLooks.BURN_PER_HIT);
+            if (CloakLooks.SCARS_SHOWN) {
+                biju.setBurn(biju.burn() + CloakLooks.BURN_PER_HIT);
+            }
             if (player.getHealth() > 2f) {
                 player.hurt(player.damageSources().magic(), RAGE_BURN);
             }

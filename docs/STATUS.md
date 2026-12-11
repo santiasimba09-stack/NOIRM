@@ -1,6 +1,6 @@
 # Project status
 
-_Last updated: 2026-12-11 · main at 0.46.0 (the VFX base and the beast cloak, PR 42); 0.47.0 on the branch · protocol 58 · a short dashboard: history lives in
+_Last updated: 2026-12-11 · main at 0.47.0 (trait tiers and chakra identity, PR 43); 0.47.1 on the branch · protocol 58 · a short dashboard: history lives in
 
 [`status/history.md`](status/history.md) and [`CHANGELOG.md`](CHANGELOG.md)._
 
@@ -17,14 +17,17 @@ Inuzuka hound) on top of NOIRM APX 0.1 (= v0.18.0, the baseline). Details: [`CHA
 
 ## In progress
 
-- **Unique runs wave 5, "Trait tiers and chakra identity" (= v0.47.0)** (2026-12-11, branch
-  `claude/project-thread-88nn9f`, no packet change): gifts grow in **five tiers** from training (tier V legendary,
+- **The owner's cloak and gore pass (= v0.47.1)** (2026-12-11, branch `claude/project-thread-88nn9f`): the beast
+  cloak loses its outer shell and becomes a coat on the body with more flames and the old glow aura; gore loses all
+  blood and gashes, bruises stay faint, lost limbs are rarer and never the head. Notes:
+  [`WAVE_UNIQUE_RUNS.md`](WAVE_UNIQUE_RUNS.md). Next: wave 6 "Auras and Sage Mode" (0.48.0).
+- **Unique runs wave 5, "Trait tiers and chakra identity" (= v0.47.0)** (2026-12-11, merged in PR 43 and released): gifts grow in **five tiers** from training (tier V legendary,
   only through a master's new **Raise a gift** lesson); **53 combinations** that awaken when you own their parts;
   all **30 flaws flip** into strengths when overcome; a 2 % chance a death costs a tier; crew mates' gifts grow; the
   sheet shows synergies. **Chakra identity**: a texture, a quality, a strength per nature, rare black/white/gold
   chakra, a shade that darkens with killing and brightens with mercy, your colour and texture on openings and auras,
   ninjas and sensors who recognise your chakra; `/noirm gift ...`, `/noirm chakra`. As built:
-  [`WAVE_UNIQUE_RUNS.md`](WAVE_UNIQUE_RUNS.md). Next: wave 6 "Auras and Sage Mode" (0.48.0).
+  [`WAVE_UNIQUE_RUNS.md`](WAVE_UNIQUE_RUNS.md). 941 game tests.
 - **Unique runs wave 4, "The VFX base and the beast cloak" (= v0.46.0)** (2026-12-11, merged in PR 42 and released): our own effect base (data-driven effect files in `assets/noirm/vfx/`, a chakra
   shader with cel bands, rim and ink lines, morphing shells, Low/High/Insane intensity and a distance limit for others'
   effects); the **beast cloak rebuilt**: a bubbling liquid shell with flames (V1), the white skeleton, darker shell and

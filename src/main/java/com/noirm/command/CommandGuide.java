@@ -319,8 +319,6 @@ public final class CommandGuide {
                 .add("preview", "/noirm cloak preview <beast 1-9> <v1|v2|full> [tails]", "/noirm cloak preview 9 v2 4", true)
                 .add("preview_off", "/noirm cloak preview off", "/noirm cloak preview off", true)
                 .add("burst", "/noirm cloak burst", "/noirm cloak burst", true)
-                .add("stir", "/noirm cloak stir <0-3>", "/noirm cloak stir 3", true)
-                .add("burn", "/noirm cloak burn <0-3>", "/noirm cloak burn 2", true)
                 .add("lash", "/noirm cloak lash", "/noirm cloak lash", true);
         section("mind")
                 .add("status", "/noirm mind", "/noirm mind", false)

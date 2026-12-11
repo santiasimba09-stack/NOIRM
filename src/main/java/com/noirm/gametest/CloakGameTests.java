@@ -86,13 +86,13 @@ public final class CloakGameTests {
         biju.setCloakTails(2);
         CloakLooks.Look v1 = CloakLooks.of(player, data(player));
         helper.assertTrue(v1.cloaked() && v1.version() == 1 && v1.tails() == 2 && !v1.full(), "two tails: version 1, " + v1);
-        helper.assertTrue(v1.stir() >= 2, "the seal glows while the cloak is out: " + v1.stir());
+        helper.assertTrue(v1.stir() == 0, "no seal on the belly since 0.47.1: " + v1.stir());
         biju.setCloakTails(4);
         helper.assertTrue(CloakLooks.of(player, data(player)).version() == 2, "four tails: version 2");
         biju.setCloakTails(1);
         biju.setCloak(2, 200);
         CloakLooks.Look rage = CloakLooks.of(player, data(player));
-        helper.assertTrue(rage.version() == 2 && rage.stir() == 3, "the beast's control: version 2, full glow, " + rage);
+        helper.assertTrue(rage.version() == 2 && rage.stir() == 0, "the beast's control: version 2 (no seal glow since 0.47.1), " + rage);
         biju.setCloak(1, 200);
         biju.setCloakTails(9);
         biju.setBond(90);
@@ -103,52 +103,43 @@ public final class CloakGameTests {
         helper.succeed();
     }
 
-    /** Version 2 burns the host and leaves scars that fade when the cloak is off; scars are saved. */
+    /** Version 2 still hurts the host, but since 0.47.1 it leaves no scars, and old scars are cleared. */
     @GameTest(template = "empty", batch = "noirm_cloak_burn")
-    public static void versionTwoBurnsAndTheScarsFade(GameTestHelper helper) {
+    public static void versionTwoLeavesNoScars(GameTestHelper helper) {
         Player player = jinchuriki(helper, 9);
         BijuData biju = data(player).biju();
         biju.setUnlockedTails(9);
         biju.setCloak(1, 400);
-        biju.setCloakTails(2);
-        player.tickCount = 40;
-        BijuSystem.tick(player, data(player));
-        helper.assertTrue(biju.burn() == 0f, "version 1 doesn't burn: " + biju.burn());
         biju.setCloakTails(4);
         player.tickCount = 80;
         BijuSystem.tick(player, data(player));
-        helper.assertTrue(Math.abs(biju.burn() - CloakLooks.BURN_PER_HIT) < 1e-4f, "version 2 burns: " + biju.burn());
-        helper.assertTrue(CloakLooks.of(player, data(player)).burn() == 1, "and the scars show");
-        BijuData copy = new BijuData();
-        copy.load(biju.save());
-        helper.assertTrue(Math.abs(copy.burn() - biju.burn()) < 1e-4f, "scars are saved: " + copy.burn());
+        helper.assertTrue(biju.burn() == 0f, "no scars from version 2: " + biju.burn());
+        helper.assertTrue(CloakLooks.of(player, data(player)).burn() == 0, "and none show");
         biju.setCloak(0, 0);
-        float before = biju.burn();
+        biju.setBurn(2.4f); // a save from before 0.47.1
         player.tickCount = 100;
         CloakLooks.tick(player, data(player));
-        helper.assertTrue(biju.burn() < before, "scars fade with the cloak off: " + biju.burn());
-        biju.setBurn(0.01f);
-        helper.assertTrue(CloakLooks.burnLevel(biju.burn()) == 0 && CloakLooks.burnLevel(2.4f) == 3, "faint scars don't show, deep ones do");
+        helper.assertTrue(biju.burn() == 0f, "old scars are cleared: " + biju.burn());
+        helper.assertTrue(!CloakLooks.SCARS_SHOWN && new CloakLooks.Look(0, 0, 0, false, 0, 3).burn() == 0, "a look never carries scars");
         player.discard();
         helper.succeed();
     }
 
-    /** The seal stirs when you're hurt, worse when you're dying, and for a while after the beast speaks. */
+    /** The seal on the belly never shows since 0.47.1, hurt, dying or when the beast speaks. */
     @GameTest(template = "empty", batch = "noirm_cloak_stir")
-    public static void theSealStirsWhenHurt(GameTestHelper helper) {
+    public static void theSealNeverShows(GameTestHelper helper) {
         Player player = jinchuriki(helper, 9);
         BijuData biju = data(player).biju();
-        player.setHealth(player.getMaxHealth());
         biju.setStirredAt(-10_000L);
-        biju.setRequest(null); // (a wish from the beast makes it glow too)
-        helper.assertTrue(CloakLooks.stir(player, biju) == 0, "calm at full health: " + CloakLooks.stir(player, biju));
-        player.setHealth(player.getMaxHealth() * 0.4f);
-        helper.assertTrue(CloakLooks.stir(player, biju) == 2, "hurt: it stirs");
-        player.setHealth(player.getMaxHealth() * 0.2f);
-        helper.assertTrue(CloakLooks.stir(player, biju) == 3, "dying: it pushes to get out");
+        biju.setRequest(null);
+        for (float share : new float[] {1f, 0.4f, 0.2f}) {
+            player.setHealth(player.getMaxHealth() * share);
+            helper.assertTrue(CloakLooks.of(player, data(player)).stir() == 0, "no seal at health " + share);
+        }
         player.setHealth(player.getMaxHealth());
         CloakLooks.stirred(player, biju);
-        helper.assertTrue(CloakLooks.stir(player, biju) == 2, "it just spoke: it glows");
+        helper.assertTrue(CloakLooks.of(player, data(player)).stir() == 0, "nor when it speaks");
+        helper.assertTrue(!CloakLooks.of(player, data(player)).visible(), "an uncloaked jinchuriki shows nothing");
         player.discard();
         helper.succeed();
     }
@@ -208,7 +199,7 @@ public final class CloakGameTests {
         helper.succeed();
     }
 
-    /** {@code /noirm cloak} puts a preview on you, sets real burns and takes the preview off. */
+    /** {@code /noirm cloak} puts a preview on you and takes it off (no burn or stir commands since 0.47.1). */
     @GameTest(template = "empty", batch = "noirm_cloak_command", timeoutTicks = 60)
     public static void cloakCommandsDoWhatTheySay(GameTestHelper helper) {
         FakePlayer player = FakePlayerFactory.get(helper.getLevel(), new GameProfile(UUID.randomUUID(), "noirm_cloak_test"));
@@ -220,11 +211,9 @@ public final class CloakGameTests {
             dispatcher.execute("noirm cloak preview 9 v2 4", source);
             CloakLooks.Look look = CloakLooks.of(player);
             helper.assertTrue(look.beast() == 9 && look.tails() == 4 && look.version() == 2, "the preview is on: " + look);
-            dispatcher.execute("noirm cloak burn 2", source);
-            helper.assertTrue(data(player).biju().burn() == 2f, "real burns: " + data(player).biju().burn());
             dispatcher.execute("noirm cloak preview off", source);
             helper.assertFalse(CloakLooks.previewing(player), "the preview is off");
-            helper.assertTrue(CloakLooks.of(player).burn() == 2 && !CloakLooks.of(player).cloaked(), "the burns stay: " + CloakLooks.of(player));
+            helper.assertTrue(!CloakLooks.of(player).cloaked(), "nothing left: " + CloakLooks.of(player));
             helper.assertTrue(dispatcher.execute("noirm cloak lash", source) == 0, "no real cloak, no lash");
             dispatcher.execute("noirm vfx play cloak_burst", source);
         } catch (Exception e) {

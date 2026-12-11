@@ -49,14 +49,26 @@ public class CloakLayer<T extends LivingEntity, M extends HumanoidModel<T>> exte
     private static final RenderType[] BURN = new RenderType[3];
     private static final RenderType SKELETON_TYPE = RenderType.eyes(SKELETON);
     private static final RenderType SEAL_TYPE = RenderType.eyes(SEAL);
-    private static final RenderType GOLD_TYPE = RenderType.entityTranslucentEmissive(WHITE);
+    private static final RenderType COAT_TYPE = RenderType.entityTranslucentEmissive(WHITE);
     private static final RenderType MARKS_TYPE = RenderType.entityTranslucentEmissive(MARKS);
-    /** Version 2's shell sits a little farther out and is much less see-through. */
-    static final float V2_INFLATE = 0.05f;
+    /*
+     * Since 0.47.1 (the owner: "remove the other layer of the beast cloak... I love the inner part, make it more flammy,
+     * with the things you did before") there is no outer shell: the cloak is a coat on the body itself (version 1 in the
+     * beast's colour, version 2 dark with the skeleton, full mode gold with the marks), flames licking up off the skin,
+     * and the old particle aura (ClientCloaks.boil).
+     */
+    /** Version 2's coat is much less see-through. Version 1's is the cloak file's {@code shell.alpha}. */
     static final float V2_ALPHA = 0.88f;
-    /** Full mode's coat of flame is thin. */
-    static final float FULL_INFLATE = 0.06f;
-    static final float FULL_ALPHA = 0.42f;
+    /** Full mode's gold. */
+    static final float FULL_ALPHA = 0.85f;
+    /** The coat breathes: its opacity swings by this share. */
+    static final float BREATH = 0.08f;
+    /** Flames root this far off the skin (blocks), and there are this many times more of them, this much taller. */
+    static final float FLAME_ROOT = 0.03f;
+    static final float FLAMES_MORE = 1.8f;
+    static final float FLAMES_TALLER = 1.25f;
+    /** Ears, horns and wings grow from just off the head and back. */
+    static final float FEATURE_INFLATE = 0.06f;
 
     static {
         for (int i = 0; i < 3; i++) {
@@ -103,25 +115,23 @@ public class CloakLayer<T extends LivingEntity, M extends HumanoidModel<T>> exte
             CloakDef def = VfxDefs.cloak(look.beast());
             Tones tones = def.tones(look.version(), look.full());
             int row = Chakra.row(tones);
-            float pop = VfxClient.pop(id, entity.level().getGameTime() + partialTick);
+            float pop = VfxClient.pop(id, entity.level().getGameTime() + partialTick); // a burst makes the flames flare
             CloakDef.Shell shell = def.shell();
             int ink = level.ink ? Chakra.INK : 0;
+            float breath = 1f - BREATH + BREATH * Mth.sin(time * 3.1f + seed * 0.37f);
+            float height = shell.flameHeight() * scale * FLAMES_TALLER * pop;
             if (look.full()) {
-                int gold = def.full().mid(); // the body glows in the beast's full-mode colour (Kurama: gold)
-                model.renderToBuffer(poseStack, buffers.getBuffer(GOLD_TYPE), LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY,
-                        (gold >> 16 & 0xFF) / 255f, (gold >> 8 & 0xFF) / 255f, (gold & 0xFF) / 255f, 0.85f);
+                // the body glows in the beast's full-mode colour (Kurama: gold) with the seal marks
+                coat(poseStack, buffers, model, def.full().mid(), FULL_ALPHA * breath);
                 model.renderToBuffer(poseStack, buffers.getBuffer(MARKS_TYPE), LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, 1f, 1f, 1f, 1f);
-                shells(buffers, level, FULL_INFLATE * pop, shell.wobble() * 0.6f, time, seed, row, shell.bubble() * 0.6f, FULL_ALPHA, ink);
-                flames(buffers, poseStack, level, Math.round(shell.flames() * 1.6f), shell.flameHeight() * 1.2f * scale, time, seed, row, 0.85f,
-                        FULL_INFLATE, ink);
+                flames(buffers, poseStack, level, Math.round(shell.flames() * 1.6f * FLAMES_MORE), height * 1.2f, time, seed, row, 0.85f,
+                        FLAME_ROOT, ink);
             } else {
                 boolean v2 = look.version() >= 2;
-                float inflate = (shell.inflate() + (v2 ? V2_INFLATE : 0f)) * pop;
-                shells(buffers, level, inflate, shell.wobble() * (v2 ? 1.3f : 1f), time, seed, row, Math.min(1f, shell.bubble() * (v2 ? 1.25f : 1f)),
-                        v2 ? V2_ALPHA : shell.alpha(), ink);
-                int flames = v2 ? shell.flames() / 2 : shell.flames();
-                flames(buffers, poseStack, level, flames, shell.flameHeight() * scale * (v2 ? 0.8f : 1f), time, seed, row, v2 ? 0.8f : 0.9f, inflate, ink);
-                features(buffers, def, level, inflate, time, seed, row, v2 ? V2_ALPHA : Math.min(0.92f, shell.alpha() + 0.15f), ink);
+                coat(poseStack, buffers, model, tones.mid(), (v2 ? V2_ALPHA : shell.alpha()) * breath);
+                int flames = Math.round(shell.flames() * (v2 ? 1.4f : FLAMES_MORE));
+                flames(buffers, poseStack, level, flames, height * (v2 ? 0.9f : 1f), time, seed, row, v2 ? 0.85f : 0.92f, FLAME_ROOT, ink);
+                features(buffers, def, level, FEATURE_INFLATE, time, seed, row, v2 ? V2_ALPHA : Math.min(0.92f, shell.alpha() + 0.15f), ink);
                 if (v2) {
                     model.renderToBuffer(poseStack, buffers.getBuffer(SKELETON_TYPE), LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY,
                             1f, 1f, 1f, 1f);
@@ -137,6 +147,12 @@ public class CloakLayer<T extends LivingEntity, M extends HumanoidModel<T>> exte
         cubes.clear();
         poses.clear();
         paths.clear();
+    }
+
+    /** The cloak's coat: the body itself drawn glowing in {@code rgb}, see-through by {@code alpha}. */
+    private static void coat(PoseStack poseStack, MultiBufferSource buffers, HumanoidModel<?> model, int rgb, float alpha) {
+        model.renderToBuffer(poseStack, buffers.getBuffer(COAT_TYPE), LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY,
+                (rgb >> 16 & 0xFF) / 255f, (rgb >> 8 & 0xFF) / 255f, (rgb & 0xFF) / 255f, alpha);
     }
 
     /** The cubes of the body's parts (head, torso, arms, legs and their segments), one per segment, with their poses. */

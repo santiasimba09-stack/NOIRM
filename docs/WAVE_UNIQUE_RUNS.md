@@ -446,3 +446,34 @@ quality and colour.
   code before).
 - **Tests:** 21 new (`GiftGrowthGameTests` 13, `ChakraIdentityGameTests` 8); two old tests now skip what this wave
   added (the canon-clans check counts rolled gifts only; the Stone Hermit's lesson count skips services).
+
+## 0.47.1: the owner's cloak and gore pass (protocol stays 58)
+
+**Owner's words** (2026-12-10 23:50 Bogota, after 0.46.0): "I want the other layer of the beast cloak removed, and
+the blood and injuries from gore. You can still get an arm cut, for example, but lessen the injuries a lot. I love
+the inner part of the cloak though: make it more flammy, with the things you did before."
+
+Ten minutes later: "Also remove the seal on the abdomen and the kind of burned state you have after using the
+cloak. If you need better guidance, you can do a guide with ideas and questions."
+
+**Read as:** the "other layer" is the outer bubbling shell; the "inner part" is the coat on the body itself (full
+mode's gold glow with the marks, version 2's skeleton); "the things you did before" is the particle aura the cloak
+had before 0.46.0.
+
+**As built:**
+- **Cloak** (`client/vfx/CloakLayer`, `ClientCloaks`): no outer shell in any version. Version 1 is a coat on the body
+  in the beast's colour (see-through by the cloak file's `shell.alpha`, .62), version 2 a dark coat (.88) with the
+  white skeleton, full mode the gold coat with the marks. The coat breathes (±8 %). Flames root on the skin, 1.8×
+  as many and 1.25× taller (full mode 1.6× more again), and flare during a burst. Ears, horns and wings grow from
+  just off the head. The old aura is back, drawn by each client in the beast's own tones: soft glows rising all
+  over the body (2 + 1 per tail each tick), flame tongues licking off it, real flames at the feet in version 2. The
+  cloak file's `inflate`, `bubble` and `wobble` are no longer used by the cloak (effect files with shell layers
+  still use the shell).
+- **Gore** (`gore/Gore`): `BLOOD_SHOWN` and `CUTS_SHOWN` are off: no blood on bodies or clothes, no drops, trails,
+  pools or spurts, no gashes. Bruises build at a quarter (`INJURY_SCALE`) and never pass .35 (`INJURY_MAX`). Dirt and
+  soot stay. Killing blows sever far less often (blade .35, blast .3, heavy .2; were 1, .9, .85) and never take the
+  head (`HEADS_SEVER`); a limb comes off in a puff of smoke, and the cut is a dark burn sealed by chakra
+  (`tools/goregen/gen_gore.py` → `wound.png`). Arms lost for good in deadly fights (prosthetics) are unchanged.
+- **No seal, no scars** (`biju/CloakLooks` → `SEAL_SHOWN`, `SCARS_SHOWN` off): a look always carries stir 0 and
+  burn 0, so the belly seal never glows and version 2 leaves no burn scars (it still costs health); scars saved before
+  0.47.1 are cleared on the next tick. `/noirm cloak stir` and `cloak burn` are gone (they would do nothing now).

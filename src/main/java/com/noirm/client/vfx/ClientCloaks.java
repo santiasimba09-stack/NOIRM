@@ -158,6 +158,38 @@ public final class ClientCloaks {
             Vec3 at = new Vec3(e.getX() + (r.nextDouble() - 0.5) * w, e.getY() + r.nextDouble() * h, e.getZ() + (r.nextDouble() - 0.5) * w);
             Vfx.one(level, new VfxOptions(VfxKind.SOOT, tones.edge(), 0x050505, 0.35f, 0.9f, 26, -0.01f, 0.9f), at, new Vec3(0, 0.04, 0));
         }
+        aura(level, e, look, tones, intensity, r);
+    }
+
+    /**
+     * The old aura, back since 0.47.1 (the owner: "make it more flammy, with the things you did before"): soft glows
+     * rising all over the body, more with every tail, flame tongues licking off it, and in version 2 real flames at the
+     * feet. Per tick it is half of what the server used to send every other tick.
+     */
+    private static void aura(ClientLevel level, LivingEntity e, CloakLooks.Look look, Tones tones, VfxSettings.Intensity intensity,
+                             RandomSource r) {
+        double w = e.getBbWidth() * 0.7, h = e.getBbHeight();
+        float glows = (2f + look.tails()) * intensity.particles;
+        int n = (int) glows + (r.nextFloat() < glows - (int) glows ? 1 : 0);
+        for (int i = 0; i < n; i++) {
+            Vec3 at = new Vec3(e.getX() + (r.nextDouble() - 0.5) * w * 2, e.getY() + r.nextDouble() * h, e.getZ() + (r.nextDouble() - 0.5) * w * 2);
+            boolean pop = r.nextInt(4) == 0;
+            Vfx.one(level, new VfxOptions(VfxKind.GLOW, pop ? tones.core() : tones.mid(), tones.edge(), pop ? 0.18f : 0.28f, 0.05f, 12,
+                    -0.02f, 0.9f), at, new Vec3(0, pop ? 0.08 : 0.04, 0));
+        }
+        float licks = (0.8f + 0.3f * look.tails()) * intensity.particles;
+        n = (int) licks + (r.nextFloat() < licks - (int) licks ? 1 : 0);
+        for (int i = 0; i < n; i++) {
+            Vec3 at = new Vec3(e.getX() + (r.nextDouble() - 0.5) * w * 1.4, e.getY() + (0.2 + r.nextDouble() * 0.75) * h,
+                    e.getZ() + (r.nextDouble() - 0.5) * w * 1.4);
+            float s = 0.8f + r.nextFloat() * 0.5f;
+            Vfx.one(level, new VfxOptions(VfxKind.TONGUE, tones.core(), tones.mid(), 0.2f * s, 0.05f, 10 + r.nextInt(6), -0.03f, 0.9f), at,
+                    new Vec3((r.nextDouble() - 0.5) * 0.03, 0.05 + r.nextDouble() * 0.04, (r.nextDouble() - 0.5) * 0.03));
+        }
+        if (look.version() >= 2 && !look.full() && r.nextFloat() < 0.6f * intensity.particles) {
+            level.addParticle(net.minecraft.core.particles.ParticleTypes.FLAME, e.getX() + (r.nextDouble() - 0.5) * 0.6, e.getY() + 0.2,
+                    e.getZ() + (r.nextDouble() - 0.5) * 0.6, 0, 0.01, 0);
+        }
     }
 
     /** A particle of {@code kind} in {@code tones} (the kinds of {@link com.noirm.vfx.fx.EffectDef#PARTICLES}). */

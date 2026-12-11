@@ -115,7 +115,7 @@ final class CombatEffects {
             level.sendParticles(new net.minecraft.core.particles.BlockParticleOption(ParticleTypes.BLOCK, ground),
                     target.getX(), target.getY() + 0.1, target.getZ(), Math.round(8 * amount), 0.35, 0.05, 0.35, 0.15);
         }
-        if (com.noirm.gore.Gore.enabled(level) && com.noirm.gore.Gore.marksOn(target)) {
+        if (com.noirm.gore.Gore.BLOOD_SHOWN && com.noirm.gore.Gore.enabled(level) && com.noirm.gore.Gore.marksOn(target)) {
             int drops = Math.round(4 * amount * com.noirm.gore.Gore.intensity());
             if (drops > 0) {
                 level.sendParticles(com.noirm.gore.GoreParticles.BLOOD_DROP.get(), target.getX(), target.getY() + target.getBbHeight() * 0.62,
