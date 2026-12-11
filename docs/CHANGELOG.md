@@ -2,6 +2,47 @@
 
 Newest first. One entry per working session or PR.
 
+## 2026-12-11 — Unique runs wave 4 "The VFX base and the beast cloak" (= v0.46.0) (branch `claude/project-thread-88nn9f`; protocol 58)
+
+The owner's answers on vfx_foundation and beast_cloak. Brief and as-built notes:
+[`WAVE_UNIQUE_RUNS.md`](WAVE_UNIQUE_RUNS.md) (wave 4); numbers to tune: [`TUNING.md`](TUNING.md).
+
+- **Our own effect base, no library:** effect files in `assets/noirm/vfx/effects/` (layers: shell, flames, glow,
+  ring, pop, particles; three-tone colours; a resource pack can override them, F3+T reloads), a new **chakra shader**
+  (cel bands from a palette ramp, a bright rim, ink lines on the edges, flame tongues, halos, rings), shells that
+  morph and bubble around every body part.
+- **Your effect settings:** intensity Low, High or Insane (mesh detail, flames, particles, tail links, glow and ink),
+  and how far other people's effects stay at your level (48 blocks; farther ones draw at Low).
+  `/noirm vfx`, `vfx list`, `vfx intensity`, `vfx distance`, and with cheats `vfx play <effect> [target]`.
+- **The beast cloak rebuilt** (the old particle aura is gone): **V1** a bubbling liquid shell with flames licking up
+  and the beast's ears or horns; **V2** (4+ tails or the beast in control) a dark shell with the **white skeleton**
+  inside that **burns your skin** and leaves **scars** that fade (saved with your character); **full mode** (all tails,
+  partners with your beast) glows in the beast's colour with seal marks, no burn.
+- **Tails are real:** physics chains that sway, curl and whip, and they **hit**: the nearest enemy in reach on a
+  cooldown (reach, damage and speed grow with tails), and your melee swings lash the enemies around you. NPC
+  jinchūriki get them too (up to three).
+- **Nine looks:** each beast has its colours for V1, V2 and full mode, its tail style (raccoon, cat, shell, monkey,
+  horse, slug, insect, ox, fox), features (round ears, cat ears, shell spikes, crest, horns, wings, ox horns, fox
+  ears) and particles (sand, blue fire, bubbles, lava drips, steam, spores, ink).
+- **The seal** on your belly glows through clothes when the beast stirs (low health, the beast speaking, a wish
+  waiting, the cloak's seconds); **bursts** (the shell pops, rings, sparks) on every stage change.
+- `/noirm cloak preview <beast> <v1|v2|full> [tails]` on you or the ninja you look at (a minute, looks only),
+  `preview off`, `burst`, `stir <0-3>`, `burn <0-3>`, `lash`.
+- New textures from `tools/skingen/gen_cloak.py` (skeleton, burns, marks, seal). Seven new game tests (files parse,
+  the look follows the beast, burns and scars, the seal's stir, tails that hit and previews that don't, bursts on a
+  new tail, the commands) and three for the loot; one caught a class-loading order bug in the effect codec before it shipped.
+- **Loot in our structures' chests** (the owner's ask for this release): every chest and barrel in villages,
+  towns, hidden villages and outposts now holds what its building would keep, from 18 tables written by
+  `tools/lootgen/gen_structure_loot.py`: homes (food, a few tools, sometimes ryo), the chief's house and inns,
+  ramen shops and restaurants (ramen, curry, dango, tea), shops, storehouses and yards (rice, millet, herb seeds),
+  gardens (herbs), the Academy (practice kunai, balloons, the first scrolls), training grounds (weights, staffs,
+  pills, a rare style scroll), the hospital (antidotes and pills), guard posts and watchtowers (kunai, explosive
+  tags, katana, spears), the Kage tower (bingo book, jutsu scrolls, a ryo vault), shrines (offerings, coins),
+  the onsen, clan compounds, street barrels (produce, often nothing); every outpost chest is a soldier's supply box.
+  Taiko's spare barrel at the Falls and Amado's plain lab barrels too. Loot rolls when a chest is first opened.
+- Test fix: `bountyIsPaidOnceAndToTheLeader` failed on some seeds since 0.44.0 (the killing blow's crater took the
+  test floor, so the next rogue had nowhere to stand); it lays the floor again now.
+
 ## 2026-12-10 — Unique runs wave 3 "Gifts and flaws" (= v0.45.0) (branch `claude/project-thread-88nn9f`; protocol 57)
 
 The owner's answers on trait_pool, rule_traits and bad_rolls. Brief and as-built notes:

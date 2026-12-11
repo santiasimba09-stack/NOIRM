@@ -255,3 +255,96 @@ weaknesses curable by effort (long training, the mindscape).
   Slowness I while in water. Hemophobia: a physical blow of 3+ freezes 35 % of the time for 2 s (Slowness IV,
   Weakness II, a 1 s stun), then not for 10 s.
 - NPC gifts show through `/noirm gift inspect` (the ninja you look at); there is no in-world inspect screen yet.
+
+## Wave 4: the VFX base and the beast cloak (0.46.0, protocol 58)
+
+**Owner's words** (vfx_foundation, beast_cloak): big powers are drawn with **our own shaders, morphs and overlays**
+("if you deem necessary add a library for the effects, but if not, our own; think about performance and quality");
+every effect is a **data file** you can tune (colours, sizes, timings); dark **ink outlines** on big effects; the style
+is a **mix** of cel shapes and soft glow; a visuals **intensity** setting Low, High, Insane (Insane targets a mid gaming
+PC); flashes have an off switch; other players' and NPCs' effects are as big as yours **within a distance limit**; no
+shaderpacks; commands to preview any effect on yourself or an NPC; **rebuild the beast cloak first**. The cloak: stages
+**V1 and V2 only** (no giant avatar); V1 a **mix of a bubbling liquid shell and flame**; V2 shows the **white skeleton**
+inside the dark cloak and **burns your skin** (damage, a scar overlay after); **tails are real moving parts** (physics,
+they can hit); **full mode** (gold, seal marks) is the reward for befriending your beast; **all nine beasts** get their
+own cloak look; the **seal glows through clothes** when the beast stirs; switching stages is **a burst**; commands to
+preview each stage and beast.
+
+**Plan:**
+- **No library.** The effect libraries for Forge 1.20.1 (Photon, Veil) would be one more mod for every player to
+  install and would bring their own render pipeline. NOIRM already draws with its own core shaders (the hologram, the
+  mind figures, the gore cloth), so the base grows from those.
+- **Effect files** (`assets/noirm/vfx/`, a resource pack can override them; F3+T reloads): one JSON per effect, made of
+  layers: `shell` (a morphing liquid skin around the body), `flames` (flame tongues licking up from the shell),
+  `tails`, `features` (ears, horns, spikes, wings), `skeleton`, `marks`, `glow` (a soft additive halo), `particles`
+  (bubbles, sparks, sand, steam, drips), `ring` (a shockwave) and `pop` (the shell swelling). Colours are three tones
+  (core, mid, edge). The codec lives in common code so a game test parses every file.
+- **The chakra shader** (`rendertype_noirm_chakra`): cel bands from a palette ramp (a small texture, one row per
+  palette), a bright rim, scrolling noise that bubbles, a soft glow; flame and bubble sprites use the same shader.
+  **Ink outlines** are an inverted hull (the shell drawn again a little bigger, its back faces only, in dark ink).
+- **Intensity** in `noirm-client.toml` (`/noirm vfx intensity low|high|insane`): mesh detail, flame and particle
+  counts, tail segments, ink and glow. **Distance:** others' effects are drawn at your level within
+  `vfxFullDistance` blocks (48), at Low beyond. Flashes follow the wave 2 `flashes` switch.
+- **The cloak look** is one record (beast 1–9, tails drawn, version 1 or 2, full mode, stir 0–3, burn scars 0–3) sent to
+  everyone who can see you (`VfxPackets.CloakLook`), for players and for any entity a preview is put on; NPC
+  jinchūriki read their own synced beast and cloak. The old particle aura goes (a few client sparks remain).
+- **V1** (1–3 tails): the bubbling shell (orange-red for Kurama) with flames, a beast's ears or horns on the head, tails.
+  **V2** (4+ tails, or the beast in control): a dark red-black shell, the **white skeleton** inside (skull, ribs, limb
+  bones, an overlay texture from `tools/skingen/gen_cloak.py`), the burn hurts as now and leaves **burn scars** on the
+  skin that fade over about three days. **Full mode:** the body glows gold with black seal marks (magatama at the neck,
+  the spiral on the belly, lines down the limbs) under a thin flame coat; no burn.
+- **Tails:** verlet chains on the client (root at the tailbone, floating up a little, swaying, curling at the tip),
+  drawn as tapered tubes with the shader and ink. **They hit:** a cloaked fighter's tails lash the nearest enemy in
+  reach on a cooldown (reach and damage grow with tails), and a melee swing also lashes enemies around you; the server
+  sends a lash so the chain whips toward the target.
+- **Nine looks** (`assets/noirm/vfx/cloak/<beast>.json`): palette for V1, V2 and full; tail style (fox, cat, shell,
+  monkey, horse, slug, insect, ox, raccoon); features (fox ears, cat ears, shell spikes, horns, wings); particles (sand
+  grains for Shukaku, blue fire for Matatabi, steam for Kokuō, bubbles for Saiken, lava drips for Son Gokū, ink for
+  Gyūki).
+- **Seal glow:** the spiral seal on the belly is drawn over armour and clothes, glowing with the beast's stir: low
+  health, a bond request waiting, the beast speaking, the seconds around the cloak.
+- **Bursts:** a stage change (more tails, V1 to V2, full mode) pops the shell, throws a ring and sparks.
+- **Commands:** `/noirm vfx` (list), `vfx play <effect> [target]`, `vfx intensity <level>`, `vfx distance <blocks>`;
+  `/noirm cloak preview <beast> <v1|v2|full> [tails]` on you or the ninja you look at, `cloak preview off`,
+  `cloak burst`, `cloak stir <0-3>`, `cloak burn <0-3>`, `cloak lash`.
+- **Tests:** every effect file parses; the cloak look follows the beast (tails, V2, full); tails lash an enemy in
+  reach and not without the cloak; reach grows with tails; V2 leaves burn scars that fade; the seal stirs at low
+  health; a preview on an NPC; the old particle aura is gone. Client smoke for the renderer (each beast, V1, V2, full).
+
+**As built (0.46.0):**
+- Common code: `vfx/fx` (`EffectDef`, `CloakDef`, `Tones`, `VfxFiles` for the game tests), `vfx/EffectPackets`
+  (`Cloak`, `Lash`, `Play`, `Option`; the old `network/VfxPackets` stays for the older effects), `vfx/VfxSettings`
+  (in `noirm-client.toml`), `biju/CloakLooks` (the look record, previews, bursts, stir and burns) and `biju/TailLash`.
+  Client: `client/vfx` (`Chakra` render types and the palette ramp, `ShellMesh`, `Tubes`, `TailRig`, `CloakLayer`,
+  `VfxWorld`, `VfxClient`, `ClientCloaks`, `VfxDefs`).
+- **Ink** is drawn in the fragment shader (a dark line where the surface turns away, `fwidth` keeps it one pixel-ish)
+  instead of an inverted hull: a hull's dark back faces showed through the see-through shell.
+- **Shells** are a superellipsoid around each model cube (head, torso halves, upper and lower limbs on the bendy
+  model), rebuilt each frame and pushed in and out by 3D noise: the bubbling. Flames are crossed quads that always
+  rise along world up. Six shader modes: shell, flame, tube, halo, ring, leaf (features).
+- **Tails** are verlet chains in world space (`TailRig`), drawn in a world pass (after particles) as tapered tubes
+  with the same shader; each style has its own thickness profile. A lash pulls the outer links toward the target for
+  7 ticks. Server side: a cloaked fighter lashes the nearest enemy in reach (2.4 + 0.25 per tail blocks, 2 + 0.6 per
+  tail damage, every 32 − 2 per tail ticks, at least 12), and a cloaked player's melee swing lashes up to one other
+  enemy per tail. Previews never hit.
+- **V2** adds the white skeleton (additive overlay), a darker thicker shell and burns every 2 s (scar 0.35 a hit, up
+  to 3, saved in `BijuData` as `Burn`; fades with the cloak off, all of it in an hour). **Full mode** (all tails, bond
+  80+, V1): the body glows in the beast's full tone with the seal marks, a thin flame coat, no burn.
+- **NPC jinchūriki** draw up to 3 tails in V1 when cloaked; their seal glows from their health.
+- **The seal** is a decal on the lower torso front drawn with the additive eyes render type, so it shows through
+  clothes; it pulses with the stir (0–3).
+- **Bursts** are client effects (`cloak_burst`, `cloak_burst_v2`, `cloak_burst_full`) started when the look packet's
+  burst flag is set (more tails, a version change, full mode, a new beast); joining viewers get the look with no burst.
+- **Settings:** intensity changes mesh rings and stacks (8×6, 12×9, 18×13), flames ×0.4/1/1.6, particles ×0.35/1/2,
+  tail links ×0.6/1/1.5, glow and ink off at Low. Others beyond `vfxFullDistance` draw at Low.
+- **Commands** as planned; previews last a minute; `cloak burn` sets real scars on players (a preview on NPCs);
+  `vfx play` suggests the mod's effect files (the client may have more from resource packs).
+- A game test caught a class-loading order bug (the layer codec read the type list before it existed): the lists now
+  come first in `EffectDef`.
+- **Also in 0.46.0, the owner's ask (2026-12-10 22:35 Bogota):** "add loot to the chests in villages, outposts,
+  etc.: things from the mod that make sense there, food, instruments, swords". `world/village/VillageLoot` picks a
+  table per lot type (an outpost uses its supply table everywhere); `VillageCanvas.loot` stocks every chest and
+  barrel placed while a lot is drawn, and the street barrels; the Falls' spare barrel and Amado's plain barrels get
+  theirs too. Tables from `tools/lootgen/gen_structure_loot.py`. The mod has no musical instruments, so
+  "instruments" was read as ninja tools (kunai, shuriken, senbon, explosive tags). Green tea and barbecue are the
+  renamed vanilla items the merchant sells.

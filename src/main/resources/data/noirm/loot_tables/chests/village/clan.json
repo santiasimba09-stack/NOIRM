@@ -1,0 +1,214 @@
+{
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "rolls": {
+        "type": "minecraft:uniform",
+        "min": 2,
+        "max": 4
+      },
+      "bonus_rolls": 0.0,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "noirm:kunai",
+          "weight": 5,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 2,
+                "max": 4
+              },
+              "add": false
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "noirm:shuriken",
+          "weight": 5,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 3,
+                "max": 6
+              },
+              "add": false
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "noirm:blank_scroll",
+          "weight": 5,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1,
+                "max": 3
+              },
+              "add": false
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "noirm:katana",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "noirm:tanto",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "noirm:chakra_paper",
+          "weight": 3,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1,
+                "max": 2
+              },
+              "add": false
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "noirm:jutsu_scroll_c",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "noirm:formal_robe",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:honey_bottle",
+          "weight": 4,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1,
+                "max": 2
+              },
+              "add": false
+            },
+            {
+              "function": "minecraft:set_name",
+              "name": {
+                "translate": "item.noirm.green_tea",
+                "italic": false
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "noirm:onigiri",
+          "weight": 4,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1,
+                "max": 3
+              },
+              "add": false
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "noirm:soldier_pill",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "noirm:nature_scroll_fire",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "noirm:nature_scroll_wind",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "noirm:nature_scroll_lightning",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "noirm:nature_scroll_earth",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "noirm:nature_scroll_water",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "bonus_rolls": 0.0,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "noirm:ryo_pouch",
+          "weight": 5,
+          "functions": [
+            {
+              "function": "minecraft:set_nbt",
+              "tag": "{Ryo:50}"
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "noirm:ryo_pouch",
+          "weight": 3,
+          "functions": [
+            {
+              "function": "minecraft:set_nbt",
+              "tag": "{Ryo:120}"
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "noirm:ryo_pouch",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_nbt",
+              "tag": "{Ryo:250}"
+            }
+          ]
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.5
+        }
+      ]
+    }
+  ],
+  "random_sequence": "noirm:chests/village/clan"
+}

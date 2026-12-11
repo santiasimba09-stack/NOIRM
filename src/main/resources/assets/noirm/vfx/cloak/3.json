@@ -1,0 +1,41 @@
+{
+  "beast": 3,
+  "name": "Isobu (Three-Tails): coral and water",
+  "v1": {
+    "core": "#D8FFF2",
+    "mid": "#48C0A0",
+    "edge": "#0A4A4A"
+  },
+  "v2": {
+    "core": "#60D0B0",
+    "mid": "#0A2A2A",
+    "edge": "#020A0A"
+  },
+  "full": {
+    "core": "#F0FFF8",
+    "mid": "#80F0C8",
+    "edge": "#1A7A6A"
+  },
+  "shell": {
+    "inflate": 0.16,
+    "bubble": 0.8,
+    "wobble": 0.1,
+    "flames": 4,
+    "flame_height": 0.4,
+    "alpha": 0.6
+  },
+  "tail": {
+    "style": "shell",
+    "length": 1.3,
+    "thickness": 0.3,
+    "segments": 7,
+    "curl": 0.2,
+    "lift": 0.2,
+    "sway": 0.25,
+    "spread": 0.7
+  },
+  "features": [
+    "shell_spikes"
+  ],
+  "particles": "bubble"
+}

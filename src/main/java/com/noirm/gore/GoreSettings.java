@@ -42,6 +42,7 @@ public final class GoreSettings {
                         "hundreds of health. false = vanilla hearts.")
                 .define("healthBar", true);
         com.noirm.impact.FeelSettings.define(builder); // shake, flashes, power moments, speed lines (wave 2)
+        com.noirm.vfx.VfxSettings.define(builder); // effect intensity and distance (wave 4)
         SPEC = builder.build();
     }
 
@@ -92,6 +93,7 @@ public final class GoreSettings {
             level = LEVEL.get();
             healthBar = HEALTH_BAR.get();
             com.noirm.impact.FeelSettings.read();
+            com.noirm.vfx.VfxSettings.read();
         }
     }
 }

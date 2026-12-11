@@ -1,0 +1,39 @@
+{
+  "beast": 6,
+  "name": "Saiken (Six-Tails): slime and bubbles",
+  "v1": {
+    "core": "#FAFFF0",
+    "mid": "#B8E0A8",
+    "edge": "#4A6A3A"
+  },
+  "v2": {
+    "core": "#C8E8A0",
+    "mid": "#2A3A20",
+    "edge": "#0A1006"
+  },
+  "full": {
+    "core": "#FFFFF4",
+    "mid": "#DFF8C0",
+    "edge": "#6A8A40"
+  },
+  "shell": {
+    "inflate": 0.16,
+    "bubble": 1.0,
+    "wobble": 0.14,
+    "flames": 3,
+    "flame_height": 0.35,
+    "alpha": 0.68
+  },
+  "tail": {
+    "style": "slug",
+    "length": 1.8,
+    "thickness": 0.24,
+    "segments": 10,
+    "curl": 0.15,
+    "lift": 0.15,
+    "sway": 0.45,
+    "spread": 0.65
+  },
+  "features": [],
+  "particles": "bubble"
+}

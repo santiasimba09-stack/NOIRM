@@ -11,7 +11,7 @@ import net.minecraftforge.network.simple.SimpleChannel;
 /** NOIRM's network channel: every packet between server and client is registered here. */
 public final class NoirmNetwork {
     /** Bump this when packets change, so mismatched client/server versions refuse to connect. */
-    private static final String PROTOCOL_VERSION = "57";
+    private static final String PROTOCOL_VERSION = "58";
 
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             Noirm.id("main"),
@@ -150,6 +150,7 @@ public final class NoirmNetwork {
         id = com.noirm.mind.MindPackets.register(CHANNEL, id); // the mindscape's HUD (protocol 54)
         id = com.noirm.run.RunPackets.register(CHANNEL, id); // run settings and the run card (protocol 55)
         id = com.noirm.impact.ImpactPackets.register(CHANNEL, id); // hits that land and power moments (protocol 56)
+        id = com.noirm.vfx.EffectPackets.register(CHANNEL, id); // the VFX base and the beast cloak (protocol 58)
         // The ninja hound panel's orders (protocol 32; the panel's view rides on SyncPowers).
         CHANNEL.messageBuilder(com.noirm.hound.HoundPackets.Command.class, id++, NetworkDirection.PLAY_TO_SERVER)
                 .encoder(com.noirm.hound.HoundPackets.Command::encode).decoder(com.noirm.hound.HoundPackets.Command::decode)

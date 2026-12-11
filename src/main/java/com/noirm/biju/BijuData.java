@@ -27,6 +27,13 @@ public final class BijuData {
     private int cloakStage;
     private int cloakTicks;
     private int cooldownTicks;
+    /**
+     * Burn scars from version 2 of the cloak (docs/WAVE_UNIQUE_RUNS.md wave 4): 0 (none) … 3 (badly burnt). They grow
+     * while the beast's chakra burns you and fade over about three days ({@link CloakLooks#BURN_FADE_PER_SECOND}).
+     */
+    private float burn;
+    /** Game time the beast last spoke to you or the cloak last ended (not saved): the seal stirs for a while after. */
+    private long stirredAt = Long.MIN_VALUE / 2;
 
     public boolean isJinchuriki() {
         return tails > 0;
@@ -136,6 +143,22 @@ public final class BijuData {
         cooldownTicks = Math.max(0, ticks);
     }
 
+    public float burn() {
+        return burn;
+    }
+
+    public void setBurn(float value) {
+        burn = Mth.clamp(value, 0f, 3f);
+    }
+
+    public long stirredAt() {
+        return stirredAt;
+    }
+
+    public void setStirredAt(long gameTime) {
+        stirredAt = gameTime;
+    }
+
     public CompoundTag save() {
         CompoundTag tag = new CompoundTag();
         tag.putInt("Tails", tails);
@@ -145,6 +168,9 @@ public final class BijuData {
         tag.putInt("Bond", bond);
         tag.putLong("NextRequest", nextRequestAt);
         tag.putInt("ChakraCooldown", chakraCooldown);
+        if (burn > 0f) {
+            tag.putFloat("Burn", burn);
+        }
         if (request != null) {
             tag.put("Request", request.save());
         }
@@ -162,6 +188,7 @@ public final class BijuData {
         bond = tag.contains("Bond") ? Mth.clamp(tag.getInt("Bond"), -100, 100) : BeastBond.startingBond(tails);
         nextRequestAt = tag.getLong("NextRequest");
         chakraCooldown = tag.getInt("ChakraCooldown");
+        burn = Mth.clamp(tag.getFloat("Burn"), 0f, 3f);
         request = tag.contains("Request") ? BeastBond.Request.load(tag.getCompound("Request")) : null;
     }
 }

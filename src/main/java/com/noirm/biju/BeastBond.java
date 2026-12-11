@@ -134,6 +134,7 @@ public final class BeastBond {
     }
 
     public static void say(Player player, BijuData biju, String key, Object... args) {
+        CloakLooks.stirred(player, biju); // the seal glows while it speaks
         Component name = BijuSystem.beastName(biju.tails());
         player.sendSystemMessage(Component.translatable("message.noirm.beast.says", name,
                 Component.translatable(key, args).withStyle(ChatFormatting.ITALIC)).withStyle(biju.bond() >= 30 ? ChatFormatting.GOLD : ChatFormatting.RED));

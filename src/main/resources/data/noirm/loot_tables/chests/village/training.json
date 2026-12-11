@@ -1,0 +1,167 @@
+{
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "rolls": {
+        "type": "minecraft:uniform",
+        "min": 2,
+        "max": 4
+      },
+      "bonus_rolls": 0.0,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "noirm:kunai",
+          "weight": 6,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 2,
+                "max": 4
+              },
+              "add": false
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "noirm:shuriken",
+          "weight": 6,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 3,
+                "max": 8
+              },
+              "add": false
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "noirm:senbon",
+          "weight": 4,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 3,
+                "max": 6
+              },
+              "add": false
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "noirm:training_weights",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "noirm:weighted_suit",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "noirm:training_bell",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "noirm:bo_staff",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "noirm:tonfa",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "noirm:tekko_kagi",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "noirm:hand_wraps",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "noirm:arm_guards",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "noirm:shin_guards",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "noirm:soldier_pill",
+          "weight": 3,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1,
+                "max": 2
+              },
+              "add": false
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "noirm:stamina_pill",
+          "weight": 3,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1,
+                "max": 2
+              },
+              "add": false
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "noirm:chakra_pill",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "noirm:field_ration",
+          "weight": 3,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1,
+                "max": 2
+              },
+              "add": false
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "noirm:style_scroll",
+          "weight": 1
+        }
+      ]
+    }
+  ],
+  "random_sequence": "noirm:chests/village/training"
+}

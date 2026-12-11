@@ -1,0 +1,41 @@
+{
+  "beast": 1,
+  "name": "Shukaku (One-Tails): sand",
+  "v1": {
+    "core": "#F3E2B0",
+    "mid": "#C9A05A",
+    "edge": "#5E3E1A"
+  },
+  "v2": {
+    "core": "#E0A050",
+    "mid": "#4A2A10",
+    "edge": "#120802"
+  },
+  "full": {
+    "core": "#FFF7D8",
+    "mid": "#F0C860",
+    "edge": "#8A5A18"
+  },
+  "shell": {
+    "inflate": 0.16,
+    "bubble": 0.45,
+    "wobble": 0.06,
+    "flames": 6,
+    "flame_height": 0.45,
+    "alpha": 0.66
+  },
+  "tail": {
+    "style": "raccoon",
+    "length": 1.7,
+    "thickness": 0.34,
+    "segments": 9,
+    "curl": 0.25,
+    "lift": 0.35,
+    "sway": 0.3,
+    "spread": 0.5
+  },
+  "features": [
+    "round_ears"
+  ],
+  "particles": "sand"
+}

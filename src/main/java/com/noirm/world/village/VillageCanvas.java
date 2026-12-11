@@ -31,6 +31,11 @@ public final class VillageCanvas {
     public final BoundingBox clip;
     public final BlockPos origin;
     public final Rotation rotation;
+    /**
+     * The loot table the chests and barrels placed now get ({@link VillageLoot}): the builder sets it for each lot
+     * (by its type) and for the street props; null leaves them empty.
+     */
+    public net.minecraft.resources.ResourceLocation loot;
 
     public VillageCanvas(WorldGenLevel level, BoundingBox clip, BlockPos origin, Rotation rotation) {
         this.level = level;
@@ -87,6 +92,9 @@ public final class VillageCanvas {
         BlockState turned = state.rotate(rotation);
         level.setBlock(pos, turned, FLAGS);
         Block block = turned.getBlock();
+        if (loot != null && VillageLoot.holdsLoot(block)) {
+            VillageLoot.stock(level, pos, loot);
+        }
         // During world generation, fences, panes, walls and stairs connect up when the chunk
         // finishes (like vanilla's structures do).
         if (!(level instanceof ServerLevel)

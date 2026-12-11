@@ -282,11 +282,15 @@ public final class BountyGameTests {
             // Making a listed rogue yield pays too, and they become an ordinary ninja.
             Player other = helper.makeMockPlayer();
             Ryo.set(other, 0);
+            // (The killing blow drove the rogue into a crater (impact/Impact) and took the floor with it: lay it again,
+            // or on a seed whose surface above is water the next rogue finds nowhere to stand and isn't spawned.)
+            floor(helper);
             SparringNinja yielder = BingoEvents.spawn(level, book, y, area);
             helper.assertTrue(BingoEvents.onYield(yielder, other) && Ryo.balance(other) == y.bounty, "a yield pays the bounty");
             helper.assertTrue(BingoEvents.entryId(yielder) < 0 && !BingoEvents.onYield(yielder, other), "and only once");
             yielder.discard();
             // Dying to no one's hand pays nobody: the rogue "survives" and is next seen far away.
+            floor(helper);
             SparringNinja unlucky = BingoEvents.spawn(level, book, y2, area);
             unlucky.hurt(unlucky.damageSources().genericKill(), 1000000f);
             helper.assertTrue(!unlucky.isAlive() && y2.active() && BingoEvents.body(y2) == null, "still at large");

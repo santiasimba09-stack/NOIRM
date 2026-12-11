@@ -39,6 +39,7 @@ public class SparringNinjaRenderer extends HumanoidMobRenderer<SparringNinja, Pl
         addLayer(new DrapeLayer<>(this)); // capes, robe skirts, collars, hoods, hats in 3D (gear/Drapes)
         addLayer(new EyeDecalLayer<>(this)); // the high-detail eyes
         addLayer(new HairLayer<>(this)); // 3D hair from their look
+        addLayer(new com.noirm.client.vfx.CloakLayer<>(this)); // a jinchūriki's chakra cloak, the seal (wave 4)
     }
 
     /**

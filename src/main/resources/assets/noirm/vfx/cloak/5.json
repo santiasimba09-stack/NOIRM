@@ -1,0 +1,41 @@
+{
+  "beast": 5,
+  "name": "Kokuo (Five-Tails): steam",
+  "v1": {
+    "core": "#FFFFFF",
+    "mid": "#E6E2D6",
+    "edge": "#6A6458"
+  },
+  "v2": {
+    "core": "#F0E8E0",
+    "mid": "#3A3630",
+    "edge": "#0C0A08"
+  },
+  "full": {
+    "core": "#FFFFFF",
+    "mid": "#FFF0C8",
+    "edge": "#A08A50"
+  },
+  "shell": {
+    "inflate": 0.16,
+    "bubble": 0.5,
+    "wobble": 0.07,
+    "flames": 8,
+    "flame_height": 0.5,
+    "alpha": 0.6
+  },
+  "tail": {
+    "style": "horse",
+    "length": 1.9,
+    "thickness": 0.22,
+    "segments": 10,
+    "curl": 0.3,
+    "lift": 0.4,
+    "sway": 0.35,
+    "spread": 0.6
+  },
+  "features": [
+    "horns"
+  ],
+  "particles": "steam"
+}
