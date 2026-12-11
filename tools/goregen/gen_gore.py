@@ -24,7 +24,7 @@ arm and leg rects, so worn gear gets dirty, burnt, torn and bloody too (client/G
 the client only draws them where the piece itself has cloth or metal).
 
 Ground decals (blood_decals.png, 4x2 cells of 16x16 at 1x): six splat shapes and two pools.
-Particles: blood_drop_0..2. Wound cap: wound.png.
+Particles: blood_drop_0..2. Wound cap: wound.png (a sealed chakra burn since 0.47.1: the owner asked for no blood).
 
 All art is drawn by the code below (no franchise or NYDO assets, no reference images).
 Standard library only. Run from the repo root:  python3 tools/goregen/gen_gore.py [--scale 4]
@@ -365,20 +365,21 @@ def particles():
 
 
 def wound():
-    """The raw cut at a stump: a red-black rim, torn flesh, a bone-white core."""
+    """The cut where a limb was, bloodless since 0.47.1 (the owner): a dark burn sealed by chakra, an ink rim,
+    charcoal with ash grain, a few dying embers. No red, no bone."""
     cv = Canvas(16 * S, 16 * S)
     f = Face(cv, (0, 0, 16, 16))
-    flesh, bone = hx("8A1A1E"), hx("D8CCB4")
+    char, ash, ember = hx("2B2529"), hx("5A5258"), hx("E0761E")
     for px, py, fx, fy in f.area(8, 8, 8):
         t = ragged(fx, fy, 8, 8, 8.5, 5, 0.25, 2.0)
         n = smooth(fx * 1.4, fy * 1.4, 5)
         g = grain(px, py, 5)
         if t > 0.8:
-            c = BLOOD_CLOT if g > 0.2 else INK
+            c = INK
         elif t > 0.3:
-            c = BLOOD_DEEP if n < 0.55 else (flesh if g > 0.3 else BLOOD_CLOT)
+            c = char if n < 0.6 else (ash if g > 0.55 else char)
         else:
-            c = bone if n > 0.3 else mix(bone, flesh, 0.5)
+            c = ember if (n > 0.72 and g > 0.6) else mix(char, ash, 0.35 + 0.3 * n)
         f.put(px, py, c + (255,))
     cv.save(os.path.join(OUT, "wound.png"))
 

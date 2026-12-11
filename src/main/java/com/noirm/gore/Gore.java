@@ -60,10 +60,24 @@ import net.minecraftforge.fml.common.Mod;
  * </ul>
  * The {@code noirmGore} game rule (default on) turns all of it off; each player can turn it down
  * on their own screen ({@link GoreSettings}).
+ *
+ * <p><b>Since 0.47.1 (the owner: "remove the blood and injuries... you can still get an arm cut, but lessen a lot
+ * the injuries"):</b> no blood anywhere ({@link #BLOOD_SHOWN}: no blood marks, drops, trails, pools or spurts), no
+ * cut marks, bruises build at a quarter and stay light ({@link #INJURY_SCALE}, {@link #INJURY_MAX}), killing blows
+ * sever far less often and never the head, and the cut where a limb was is a dark, sealed burn. Dirt and soot stay.
  */
 @Mod.EventBusSubscriber(modid = Noirm.MOD_ID)
 public final class Gore {
     // ---------------------------------------------------------------- tuning
+
+    /** Blood at all (bodies, clothes, drops, trails, pools, spurts). Off since 0.47.1, the owner's call. */
+    public static final boolean BLOOD_SHOWN = false;
+    /** Cut marks (red gashes) at all. Off since 0.47.1 with the blood. */
+    public static final boolean CUTS_SHOWN = false;
+    /** Bruises build at this share of what they used to (0.47.1: "lessen a lot the injuries")... */
+    public static final float INJURY_SCALE = 0.25f;
+    /** ...and never get darker than this (0–1). */
+    public static final float INJURY_MAX = 0.35f;
 
     /** Marks gained per hit: this × damage ÷ max health (so losing a third of your health = full marks). */
     public static final float GAIN_PER_HEALTH = 3.0f;
@@ -104,10 +118,12 @@ public final class Gore {
     /** A hit at least this big (or this share of max health) counts as heavy. */
     public static final float HEAVY_DAMAGE = 8f;
     public static final float HEAVY_SHARE = 0.4f;
-    /** Chance a killing blow severs a limb, by kind: blade or crit, blast, heavy blunt hit. */
-    public static final float SEVER_CHANCE_BLADE = 1.0f;
-    public static final float SEVER_CHANCE_BLAST = 0.9f;
-    public static final float SEVER_CHANCE_HEAVY = 0.85f;
+    /** Chance a killing blow severs a limb, by kind: blade or crit, blast, heavy blunt hit (0.47.1: far rarer; was 1/0.9/0.85). */
+    public static final float SEVER_CHANCE_BLADE = 0.35f;
+    public static final float SEVER_CHANCE_BLAST = 0.3f;
+    public static final float SEVER_CHANCE_HEAVY = 0.2f;
+    /** Whether a killing blow may take the head (off since 0.47.1; arms and legs only). */
+    public static final boolean HEADS_SEVER = false;
 
     public static GameRules.Key<GameRules.BooleanValue> GORE;
 
@@ -208,8 +224,8 @@ public final class Gore {
             return;
         }
         GoreMarks marks = marksFor(entity);
-        marks.level[mark.ordinal()] = Math.min(1f, marks.level[mark.ordinal()] + amount);
-        if (mark == Mark.BLOOD) {
+        add(marks, mark, amount);
+        if (mark == Mark.BLOOD && BLOOD_SHOWN) {
             marks.fresh = 1f;
         }
         syncIfChanged(marks, false);
@@ -361,7 +377,15 @@ public final class Gore {
     }
 
     private static void add(GoreMarks marks, Mark mark, float amount) {
-        marks.level[mark.ordinal()] = Math.min(1f, marks.level[mark.ordinal()] + amount);
+        if (mark == Mark.BLOOD && !BLOOD_SHOWN || mark == Mark.CUT && !CUTS_SHOWN) {
+            return; // 0.47.1: no blood, no gashes
+        }
+        float cap = 1f;
+        if (mark == Mark.BRUISE) {
+            amount *= INJURY_SCALE;
+            cap = INJURY_MAX;
+        }
+        marks.level[mark.ordinal()] = Math.max(marks.level[mark.ordinal()], Math.min(cap, marks.level[mark.ordinal()] + amount));
         if (mark == Mark.BLOOD) {
             bloodAdded += amount;
         }
@@ -418,7 +442,7 @@ public final class Gore {
             }
             if (!entity.isAlive()) {
                 // The dying body keeps its marks (and missing parts) until it's gone; stumps spurt.
-                if (spurt && marks.severed != 0 && entity.deathTime < SPURT_TICKS && entity.level() instanceof ServerLevel level
+                if (BLOOD_SHOWN && spurt && marks.severed != 0 && entity.deathTime < SPURT_TICKS && entity.level() instanceof ServerLevel level
                         && enabled(level)) {
                     spurt(level, entity, marks.severed);
                 }
@@ -580,7 +604,7 @@ public final class Gore {
         }
         // The body bleeds out where it falls.
         float blood = marks.level[BLOOD];
-        if (blood > 0.02f || marks.severed != 0) {
+        if (BLOOD_SHOWN && (blood > 0.02f || marks.severed != 0)) {
             pool(level, victim.position(), POOL_BODY + POOL_PER_BLOOD * blood + (marks.severed != 0 ? POOL_SEVERED : 0f));
         }
     }
@@ -619,9 +643,9 @@ public final class Gore {
                 leg = !head && (height < 0.35f || random.nextFloat() < 0.4f);
             }
         }
-        if (head) {
+        if (head && HEADS_SEVER) {
             return SeveredLimb.Part.HEAD;
-        }
+        } // 0.47.1: otherwise a high blow takes an arm (leg is false when head is true)
         if (leg) {
             return right ? SeveredLimb.Part.RIGHT_LEG : SeveredLimb.Part.LEFT_LEG;
         }
@@ -653,8 +677,10 @@ public final class Gore {
         }
         GoreMarks marks = marksFor(victim);
         marks.severed |= part.bit();
-        marks.level[BLOOD] = Math.min(1f, marks.level[BLOOD] + 0.5f); // drenched
-        marks.fresh = 1f;
+        if (BLOOD_SHOWN) {
+            marks.level[BLOOD] = Math.min(1f, marks.level[BLOOD] + 0.5f); // drenched
+            marks.fresh = 1f;
+        }
         syncIfChanged(marks, true);
 
         float yaw = victim.yBodyRot * Mth.DEG_TO_RAD;
@@ -696,8 +722,16 @@ public final class Gore {
     private static final com.noirm.vfx.VfxOptions BLOOD_SPRAY = new com.noirm.vfx.VfxOptions(com.noirm.vfx.VfxKind.SMOKE,
             BLOOD_RED, BLOOD_DARK, 0.14f, 0.25f, 10, 0.02f, 0.9f);
 
-    /** A burst of blood where the cut was. */
+    /** A puff of chakra smoke where a limb comes off (no blood since 0.47.1). */
+    private static final com.noirm.vfx.VfxOptions CUT_PUFF = new com.noirm.vfx.VfxOptions(com.noirm.vfx.VfxKind.SMOKE,
+            0xB8B4C8, 0x4A4658, 0.22f, 0.5f, 14, -0.01f, 0.9f);
+
+    /** A burst of blood where the cut was (a puff of smoke since 0.47.1). */
     static void blood(ServerLevel level, Vec3 at) {
+        if (!BLOOD_SHOWN) {
+            Vfx.burst(level, CUT_PUFF, at, 6, 0.08, 0.04);
+            return;
+        }
         level.sendParticles(GoreParticles.BLOOD_DROP.get(), at.x, at.y, at.z, BLOOD_PARTICLES, 0.1, 0.1, 0.1, 0.2);
         bloodSent += BLOOD_PARTICLES;
         Vfx.burst(level, BLOOD_SPRAY, at, 8, 0.08, 0.06);

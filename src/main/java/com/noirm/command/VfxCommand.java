@@ -10,7 +10,6 @@ import com.noirm.biju.BijuData;
 import com.noirm.biju.CloakLooks;
 import com.noirm.biju.TailLash;
 import com.noirm.entity.SparringNinja;
-import com.noirm.player.ShinobiCapability;
 import com.noirm.vfx.EffectPackets;
 import com.noirm.vfx.VfxSettings;
 import com.noirm.vfx.fx.EffectDef;
@@ -79,10 +78,6 @@ public final class VfxCommand {
                                         .then(Commands.argument("tails", IntegerArgumentType.integer(1, BijuData.MAX_TAILS))
                                                 .executes(ctx -> preview(ctx, IntegerArgumentType.getInteger(ctx, "tails")))))))
                 .then(Commands.literal("burst").executes(ctx -> burst(ctx.getSource())))
-                .then(Commands.literal("stir").then(Commands.argument("level", IntegerArgumentType.integer(0, 3))
-                        .executes(ctx -> stir(ctx.getSource(), IntegerArgumentType.getInteger(ctx, "level")))))
-                .then(Commands.literal("burn").then(Commands.argument("level", IntegerArgumentType.integer(0, 3))
-                        .executes(ctx -> burn(ctx.getSource(), IntegerArgumentType.getInteger(ctx, "level")))))
                 .then(Commands.literal("lash").executes(ctx -> lash(ctx.getSource())));
 
         event.getDispatcher().register(Commands.literal("noirm").then(vfx).then(cloak));
@@ -155,27 +150,6 @@ public final class VfxCommand {
             return Cmd.fail(source, "message.noirm.cloak.none", target.getDisplayName());
         }
         return Cmd.ok(source, "message.noirm.cloak.burst", target.getDisplayName());
-    }
-
-    /** Shows the seal glowing at {@code level} for a minute (on top of whatever cloak is showing). */
-    private static int stir(CommandSourceStack source, int level) throws CommandSyntaxException {
-        LivingEntity target = target(source);
-        CloakLooks.Look now = CloakLooks.of(target);
-        CloakLooks.Look look = now.beast() > 0 ? now.withStir(level) : new CloakLooks.Look(9, 0, 0, false, level, now.burn());
-        CloakLooks.preview(target, look, PREVIEW_TICKS);
-        return Cmd.ok(source, "message.noirm.cloak.stir", target.getDisplayName(), level);
-    }
-
-    /** Players keep real scars (they fade over the hours); anyone else gets a minute's preview. */
-    private static int burn(CommandSourceStack source, int level) throws CommandSyntaxException {
-        LivingEntity target = target(source);
-        if (target instanceof Player player) {
-            ShinobiCapability.get(player).ifPresent(d -> d.biju().setBurn(level));
-            CloakLooks.update(player, false);
-        } else {
-            CloakLooks.preview(target, CloakLooks.of(target).withBurn(level), PREVIEW_TICKS);
-        }
-        return Cmd.ok(source, "message.noirm.cloak.burn", target.getDisplayName(), level);
     }
 
     /** The tails strike the nearest enemy in reach now (a real cloak only: previews don't hit). */

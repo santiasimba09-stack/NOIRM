@@ -58,7 +58,10 @@ public final class GoreGameTests {
                 || e instanceof ItemEntity || e instanceof ExperienceOrb).forEach(Entity::discard);
     }
 
-    /** Fire blackens, blades cut, falls dirty, fists bruise; healing makes the marks fade. */
+    /**
+     * Fire blackens, falls dirty, fists bruise (lightly); blades leave no cut and no blood since 0.47.1; healing makes
+     * the marks fade.
+     */
     @GameTest(template = "empty", batch = "noirm_gore_marks", timeoutTicks = 100)
     public static void marksBuildUpByDamageTypeAndFade(GameTestHelper helper) {
         SparringNinja ninja = ninja(helper);
@@ -67,33 +70,49 @@ public final class GoreGameTests {
         helper.assertTrue(Gore.mark(ninja, Gore.Mark.SOOT) > 0.03f, "fire leaves soot");
         helper.assertTrue(Gore.mark(ninja, Gore.Mark.CUT) == 0f && Gore.mark(ninja, Gore.Mark.BRUISE) == 0f, "and nothing else");
         hurt(ninja, sources.playerAttack(swordsman(helper)), 4f);
-        helper.assertTrue(Gore.mark(ninja, Gore.Mark.CUT) > 0.03f, "a sword cuts");
+        helper.assertTrue(Gore.mark(ninja, Gore.Mark.CUT) == 0f && Gore.mark(ninja, Gore.Mark.BLOOD) == 0f, "a sword leaves no gash and no blood");
         hurt(ninja, sources.fall(), 3f);
         helper.assertTrue(Gore.mark(ninja, Gore.Mark.DIRT) > 0.03f, "a fall dirties");
         SparringNinja brawler = helper.spawn(NoirmEntities.SPARRING_NINJA.get(), 0.5f, 1f, 0.5f);
         brawler.setNoAi(true);
         brawler.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY); // bare fists
         hurt(ninja, sources.mobAttack(brawler), 4f);
-        helper.assertTrue(Gore.mark(ninja, Gore.Mark.BRUISE) > 0.03f, "fists bruise");
-        float cut = Gore.mark(ninja, Gore.Mark.CUT);
+        helper.assertTrue(Gore.mark(ninja, Gore.Mark.BRUISE) > 0.005f, "fists bruise, got " + Gore.mark(ninja, Gore.Mark.BRUISE));
+        float bruise = Gore.mark(ninja, Gore.Mark.BRUISE);
         float soot = Gore.mark(ninja, Gore.Mark.SOOT);
         ninja.setHealth(ninja.getMaxHealth()); // healed: the marks fade with it
         helper.runAfterDelay(Gore.FADE_INTERVAL * 2 + 2, () -> {
-            helper.assertTrue(Gore.mark(ninja, Gore.Mark.CUT) < cut * 0.9f, "cuts fade as health comes back");
+            helper.assertTrue(Gore.mark(ninja, Gore.Mark.BRUISE) < bruise * 0.9f, "bruises fade as health comes back");
             helper.assertTrue(Gore.mark(ninja, Gore.Mark.SOOT) < soot * 0.9f, "soot too");
             helper.assertTrue(ninja.getHealth() == ninja.getMaxHealth(), "visual only: marks don't hurt");
+            brawler.discard();
             tidy(helper);
             helper.succeed();
         });
     }
 
-    /** A killing sword blow cuts a limb off; it lies there 15 s, burns away, and is gone. */
+    /**
+     * A killing sword blow can cut a limb off (about a third of the time since 0.47.1); it lies there 15 s, burns away,
+     * and is gone.
+     */
     @GameTest(template = "empty", batch = "noirm_gore_limb", timeoutTicks = 400)
     public static void lethalBladeSeversALimbThatDissolves(GameTestHelper helper) {
-        SparringNinja ninja = ninja(helper);
-        hurt(ninja, helper.getLevel().damageSources().playerAttack(swordsman(helper)), 1000f);
-        helper.assertTrue(ninja.isDeadOrDying(), "the blow kills");
-        helper.assertTrue(Gore.severed(ninja) != 0, "the dying body has lost a part");
+        TestKit.floor(helper);
+        Player swordsman = swordsman(helper);
+        SparringNinja severed = null;
+        for (int i = 0; i < 30 && severed == null; i++) { // 0.35 a kill: 30 kills all whole is about 1 in 400,000
+            SparringNinja ninja = helper.spawn(NoirmEntities.SPARRING_NINJA.get(), 1.5f, 1f, 1.5f);
+            ninja.setNoAi(true);
+            hurt(ninja, helper.getLevel().damageSources().playerAttack(swordsman), 1000f);
+            helper.assertTrue(ninja.isDeadOrDying(), "the blow kills");
+            if (Gore.severed(ninja) != 0) {
+                severed = ninja;
+            } else {
+                ninja.discard();
+            }
+        }
+        helper.assertTrue(severed != null, "some killing blades take a limb");
+        helper.assertTrue((Gore.severed(severed) & SeveredLimb.Part.HEAD.bit()) == 0, "never the head");
         helper.assertTrue(limbs(helper).size() == 1, "one limb flies off, got " + limbs(helper).size());
         helper.assertTrue(SeveredLimb.LIFE_TICKS >= 300, "limbs lie there at least 15 s");
         helper.runAfterDelay(SeveredLimb.LIFE_TICKS - 10, () -> {
@@ -131,8 +150,9 @@ public final class GoreGameTests {
             long sent = Gore.bloodSent();
             hurt(ninja, helper.getLevel().damageSources().playerAttack(swordsman(helper)), 5f);
             helper.assertTrue(Gore.mark(ninja, Gore.Mark.BLOOD) == 0f, "no blood with gore off");
+            int before = limbs(helper).size(); // the limb test next door may have one lying around
             hurt(ninja, helper.getLevel().damageSources().playerAttack(swordsman(helper)), 1000f);
-            helper.assertTrue(limbs(helper).isEmpty(), "no limb with gore off");
+            helper.assertTrue(Gore.severed(ninja) == 0 && limbs(helper).size() == before, "no limb with gore off");
             helper.assertTrue(Gore.bloodSent() == sent, "and not a drop of blood sent");
         } finally {
             rules.getRule(Gore.GORE).set(true, helper.getLevel().getServer());
@@ -159,73 +179,67 @@ public final class GoreGameTests {
         helper.succeed();
     }
 
-    /** Blades bleed: blood builds on the body, fresh and wet, drops fly, and it dries with time. */
+    /**
+     * No blood since 0.47.1 (the owner): blades, blasts and fists leave no blood on the body, no drops fly, the badly
+     * hurt leave no trail, bodies leave no pool; bruises stay light however hard the beating.
+     */
     @GameTest(template = "empty", batch = "noirm_gore_blood", timeoutTicks = 100)
-    public static void bloodBuildsAndDries(GameTestHelper helper) {
+    public static void noBloodAndOnlyLightInjuries(GameTestHelper helper) {
         SparringNinja ninja = ninja(helper);
         long sent = Gore.bloodSent();
+        var sources = helper.getLevel().damageSources();
         Player swordsman = swordsman(helper);
-        hurt(ninja, helper.getLevel().damageSources().playerAttack(swordsman), 3f);
-        float first = Gore.mark(ninja, Gore.Mark.BLOOD);
-        helper.assertTrue(first > 0.1f, "a sword cut bleeds, got " + first);
-        helper.assertTrue(Gore.freshness(ninja) == 1f, "the blood is fresh");
-        helper.assertTrue(Gore.bloodSent() > sent, "drops fly from the cut");
-        hurt(ninja, helper.getLevel().damageSources().playerAttack(swordsman), 3f);
-        helper.assertTrue(Gore.mark(ninja, Gore.Mark.BLOOD) > first, "more cuts, more blood");
-        helper.assertTrue(Gore.mark(ninja, Gore.Mark.BLOOD) > Gore.mark(ninja, Gore.Mark.BRUISE), "blades bleed more than they bruise");
-        float blood = Gore.mark(ninja, Gore.Mark.BLOOD);
-        float health = ninja.getHealth();
-        helper.runAfterDelay(Gore.FADE_INTERVAL * 4 + 2, () -> {
-            float fresh = Gore.freshness(ninja);
-            helper.assertTrue(fresh < 1f && fresh > 0.5f, "it starts to dry, got " + fresh);
-            helper.assertTrue(Gore.mark(ninja, Gore.Mark.BLOOD) > blood * 0.9f, "but stays on the body (slow fade)");
-            helper.assertTrue(ninja.getHealth() >= health, "visual only: no bleeding damage");
-            tidy(helper);
-            helper.succeed();
-        });
-    }
-
-    /** Someone badly hurt who has bled leaves a trail of drops as they move. */
-    @GameTest(template = "empty", batch = "noirm_gore_trail", timeoutTicks = 100)
-    public static void badlyHurtLeaveATrail(GameTestHelper helper) {
-        SparringNinja ninja = ninja(helper);
-        hurt(ninja, helper.getLevel().damageSources().playerAttack(swordsman(helper)), 2f);
-        ninja.setHealth(ninja.getMaxHealth() * 0.2f);
-        long sent = Gore.bloodSent();
-        double x = ninja.getX(), y = ninja.getY(), z = ninja.getZ();
-        float health = ninja.getHealth();
-        for (int i = 1; i <= Gore.BLEED_INTERVAL * 6; i++) {
-            int step = i;
-            helper.runAfterDelay(i, () -> ninja.teleportTo(x + (step % 2 == 0 ? 0.6 : -0.6), y, z)); // pacing back and forth
+        SparringNinja brawler = helper.spawn(NoirmEntities.SPARRING_NINJA.get(), 0.5f, 1f, 0.5f);
+        brawler.setNoAi(true);
+        brawler.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        for (int i = 0; i < 8; i++) {
+            hurt(ninja, sources.playerAttack(swordsman), 3f);
+            hurt(ninja, sources.mobAttack(brawler), 3f);
+            hurt(ninja, sources.explosion(null, null), 2f);
+            ninja.setHealth(ninja.getMaxHealth());
         }
-        helper.runAfterDelay(Gore.BLEED_INTERVAL * 6 + 1, () -> {
-            helper.assertTrue(Gore.bloodSent() - sent >= 4, "a trail of drops, got " + (Gore.bloodSent() - sent));
-            helper.assertTrue(ninja.getHealth() >= health, "visual only: the trail costs no health");
+        helper.assertTrue(Gore.mark(ninja, Gore.Mark.BLOOD) == 0f && Gore.freshness(ninja) == 0f, "no blood on the body");
+        helper.assertTrue(Gore.mark(ninja, Gore.Mark.CUT) == 0f, "no gashes");
+        helper.assertTrue(Gore.mark(ninja, Gore.Mark.BRUISE) <= Gore.INJURY_MAX + 1e-4f, "bruises stay light, got " + Gore.mark(ninja, Gore.Mark.BRUISE));
+        helper.assertTrue(Gore.bloodSent() == sent, "not a drop flew");
+        ninja.setHealth(ninja.getMaxHealth() * 0.2f); // badly hurt and pacing: once a trail of drops
+        double x = ninja.getX(), y = ninja.getY(), z = ninja.getZ();
+        for (int i = 1; i <= Gore.BLEED_INTERVAL * 4; i++) {
+            int step = i;
+            helper.runAfterDelay(i, () -> ninja.teleportTo(x + (step % 2 == 0 ? 0.6 : -0.6), y, z));
+        }
+        helper.runAfterDelay(Gore.BLEED_INTERVAL * 4 + 1, () -> {
+            helper.assertTrue(Gore.bloodSent() == sent, "no trail, got " + (Gore.bloodSent() - sent));
+            hurt(ninja, sources.playerAttack(swordsman), 1000f); // and no pool under the body
+            helper.assertTrue(Gore.bloodSent() == sent, "no pool");
+            brawler.discard();
             tidy(helper);
             helper.succeed();
         });
     }
 
-    /** Heavy blunt killing blows sever most of the time now (85%). */
+    /** Heavy blunt killing blows sever only now and then since 0.47.1 (20 %), and never the head. */
     @GameTest(template = "empty", batch = "noirm_gore_blunt", timeoutTicks = 60)
-    public static void heavyBluntKillsSeverOften(GameTestHelper helper) {
+    public static void heavyBluntKillsSeverOnlySometimes(GameTestHelper helper) {
         TestKit.floor(helper);
         SparringNinja brawler = helper.spawn(NoirmEntities.SPARRING_NINJA.get(), 0.5f, 1f, 0.5f);
         brawler.setNoAi(true);
         brawler.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY); // bare fists
-        int kills = 24, severed = 0;
+        int kills = 40, severed = 0;
         for (int i = 0; i < kills; i++) {
             SparringNinja ninja = helper.spawn(NoirmEntities.SPARRING_NINJA.get(), 1.5f, 1f, 1.5f);
             ninja.setNoAi(true);
             hurt(ninja, helper.getLevel().damageSources().mobAttack(brawler), 1000f);
             helper.assertTrue(ninja.isDeadOrDying(), "the blow kills");
-            if (Gore.severed(ninja) != 0) {
+            int parts = Gore.severed(ninja);
+            helper.assertTrue((parts & SeveredLimb.Part.HEAD.bit()) == 0, "never the head");
+            if (parts != 0) {
                 severed++;
             }
             ninja.discard();
         }
-        helper.assertTrue(Gore.SEVER_CHANCE_HEAVY >= 0.8f, "heavy blunt kills sever at 80%+");
-        helper.assertTrue(severed >= kills / 2, "most heavy blunt kills sever, got " + severed + "/" + kills);
+        helper.assertTrue(Gore.SEVER_CHANCE_HEAVY <= 0.25f && Gore.SEVER_CHANCE_BLADE <= 0.4f, "severing is rare now");
+        helper.assertTrue(severed >= 1 && severed <= kills / 2, "a few heavy blunt kills sever, got " + severed + "/" + kills);
         helper.assertTrue(SeveredLimb.liveCount() <= SeveredLimb.MAX_LIMBS, "and the limb cap holds");
         tidy(helper);
         helper.succeed();

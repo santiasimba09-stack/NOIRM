@@ -2,6 +2,23 @@
 
 Newest first. One entry per working session or PR.
 
+## 2026-12-11 — The owner's cloak and gore pass (= v0.47.1) (branch `claude/project-thread-88nn9f`; protocol 58, no packet change)
+
+The owner's ask after 0.46.0. Notes: [`WAVE_UNIQUE_RUNS.md`](WAVE_UNIQUE_RUNS.md) ("0.47.1").
+
+- **The beast cloak loses its outer shell.** What's left is the coat on the body itself (version 1 in the beast's
+  colour, version 2 dark with the white skeleton, full mode gold with the seal marks), now breathing, with nearly
+  twice as many flames, taller, rooted on the skin, and the **old glow aura back** (soft glows rising off you, more
+  with each tail, flame tongues, real flames at your feet in version 2), in each beast's own colours.
+- **Gore without blood:** no blood on bodies, clothes or the ground, no drops, trails or pools, no gashes; bruises are
+  faint and stay light; dirt and soot stay. Lost limbs stay but are much rarer on killing blows (about a third for
+  blades, a fifth for heavy hits) and never the head; the cut is a dark burn sealed by chakra, and the limb comes off
+  in a puff of smoke. Losing an arm for good in a deadly fight (prosthetics) is unchanged.
+- **No belly seal and no burn scars** after the cloak (the owner's second ask): version 2 still hurts but leaves no
+  marks, and old scars are cleared. `/noirm cloak stir` and `/noirm cloak burn` are gone.
+- Tests: the gore tests now check there's no blood, bruises stay light and severing is rare; a gore test that counted
+  limbs from the test next door now compares before and after.
+
 ## 2026-12-11 — Unique runs wave 5 "Trait tiers and chakra identity" (= v0.47.0) (branch `claude/project-thread-88nn9f`; protocol 58, no packet change)
 
 The owner's answers on trait_growth and chakra_identity. Brief and as-built notes:

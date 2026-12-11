@@ -15,9 +15,10 @@ import net.minecraftforge.fml.event.config.ModConfigEvent;
  * world) and the world's {@code noirmGore} rule ({@code /noirm world gore on|off}); this only turns
  * it down.
  * <ul>
- *   <li>{@code OFF}: nothing (no marks, no blood, no severed limbs drawn).</li>
- *   <li>{@code MILD}: bruises, dirt, soot and cuts; severed limbs; a few blood drops, no stains.</li>
- *   <li>{@code FULL} (default): everything, with blood on bodies, clothes and the ground.</li>
+ *   <li>{@code OFF}: nothing (no marks, no severed limbs drawn).</li>
+ *   <li>{@code MILD} and {@code FULL} (default): dirt, soot, light bruises and severed limbs. Since 0.47.1 the server
+ *   sends no blood and no cuts at all (the owner's call, {@link Gore#BLOOD_SHOWN}), so the two look the same; FULL
+ *   would add blood on bodies, clothes and the ground if it ever came back.</li>
  * </ul>
  * Forge reloads the file when it changes, even while the game runs.
  */
@@ -35,7 +36,7 @@ public final class GoreSettings {
 
     static {
         ForgeConfigSpec.Builder builder = new ForgeConfigSpec.Builder();
-        LEVEL = builder.comment("How much gore you see: OFF, MILD (marks and limbs, little blood) or FULL (blood on bodies, clothes and the ground).",
+        LEVEL = builder.comment("How much gore you see: OFF, MILD or FULL (dirt, soot, light bruises and lost limbs; there is no blood since 0.47.1).",
                         "The world's noirmGore game rule still decides whether there is any gore at all.")
                 .defineEnum("goreLevel", Level.FULL);
         HEALTH_BAR = builder.comment("The NOIRM health bar (top-left, with numbers) instead of vanilla's hearts, which can't show",

@@ -224,7 +224,7 @@ public class SeveredLimb extends Entity {
 
     /** Client: blood spurting from the cut for a moment, and a pool where it comes to rest. */
     private void bleed() {
-        if (!GoreSettings.any()) {
+        if (!Gore.BLOOD_SHOWN || !GoreSettings.any()) { // no blood since 0.47.1
             return;
         }
         if (tickCount < SPURT_TICKS && (tickCount & 1) == 0) {
