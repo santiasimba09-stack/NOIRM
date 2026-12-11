@@ -348,3 +348,62 @@ preview each stage and beast.
   theirs too. Tables from `tools/lootgen/gen_structure_loot.py`. The mod has no musical instruments, so
   "instruments" was read as ninja tools (kunai, shuriken, senbon, explosive tags). Green tea and barbecue are the
   renamed vanilla items the merchant sells.
+
+## Wave 5: trait tiers and chakra identity (0.47.0, protocol stays 58)
+
+**Owner's words** (trait_growth, chakra_identity). Trait growth: FIVE tiers per gift ("give it like 5 tiers with
+their combinations"); ~50 combination recipes ("make a bunch of combos, like 50 or so", "Yes, rare recipes"); a
+weakness can flip into a strength once overcome; you **rarely** lose a good trait; masters raise a tier **as a
+lesson**; the top tier is **legendary** (rare); born traits pass by the bloodline rules; the sheet points out
+synergies with your clan and other traits; traits change with age for heirs; crew mates' traits grow too; commands to
+set a tier and test combos. Chakra identity: a rolled **texture** (smooth, jagged, heavy, cold, warm, electric); a
+**quality** (thin, dense, dark, pure) with small effects; nature **affinity strengths** (weak, normal, strong); the
+colour is **looks only**; chakra **can change** (darken with hatred, brighten with peace); sensors and NPCs
+**recognise your signature**; others see it in your **aura and by sensing**; your colour tints **openings and auras**
+(not every jutsu); **rare colours** (black, white, gold) with rare textures; NPCs roll it too; commands for texture,
+quality and colour.
+
+**Plan:**
+- **Tiers** (`gifts/GiftGrowth`, numbers in `data/noirm/trait_growth/rules.json`): every gift (positive, mixed,
+  combo) has tiers I–V. A tier multiplies the gift's **good** modifiers only (×1, ×1.25, ×1.5, ×1.8, ×2.25); a mixed
+  gift's cost stays the same. Flaws have no tiers (they are overcome instead). Growth points come from training: each
+  stat point gained gives 2 points to gifts of a family linked to that stat (Body: taijutsu, speed, vitality,
+  durability; Chakra: reserves, control; Mind: control, willpower; Spirit: willpower, vitality) and 1 to every other
+  gift. Tiers II, III, IV arrive at 30, 90, 200 points with a title and a sound. **Tier V is legendary**: 400 points
+  AND a master's lesson. Ids carry the tier as `id#3` only where perks are summed (players' tiered list, NPC lists).
+- **Masters' lesson:** a new repeatable service, **Raise a gift** (`raise_gift`), on every master, priced per master;
+  each master raises gifts of their own families (Guy: Body, Spirit; Kakashi: Mind, Craft; Tsubaki: Craft, Body;
+  Jiraiya: Social, Spirit, Chakra; Orochimaru: Body, Chakra; Rensai: Mind, Craft; Shibi: Mind, Chakra; the Stone
+  Hermit: Spirit, Chakra; Taiko: Spirit, Mind; Amado: Craft, Body). They pick your gift with the most growth toward
+  its next tier; you must be at least halfway there (full growth for V).
+- **Combos (~50):** combo gifts are gifts with a `recipe` (gift → minimum tier, optionally a nature you must have).
+  When you own every part at its tier, the combo awakens (a title, "Gift A + Gift B"). Recipes are secret until you
+  own every part; then the sheet shows "a combination stirs" with the tiers still missing. Combos grow tiers too.
+- **Flips:** a flaw overcome (its training cure, or the mindscape's fear trial) turns into its strength
+  (`rules.json` `flips`: 30 flaws → 30 new "overcome" gifts, earned, never rolled).
+- **Losing a gift (rarely):** each death has a 2 % chance to knock one gift of tier II+ down a tier.
+- **Synergies on the sheet** (`/noirm gift`, `/noirm gift synergy`): gifts that push the same perk as another gift
+  or as your clan's perks ("fits your clan"), and stirring combos.
+- **Crew:** a crew mate's gifts grow from the stat points they gain (same rules, kept on the ninja).
+- **Fix:** Control and Willpower training never counted toward flaw cures (only the five body stats did); now they
+  do, and they grow gifts.
+- **Chakra identity** (`chakra/ChakraIdentity` on the player, the same data on NPCs; textures and qualities are data
+  files in `data/noirm/chakra/textures/` and `qualities/`): texture weights favour your natures (warm ↔ fire, cold ↔
+  water, electric ↔ lightning, heavy ↔ earth, jagged ↔ wind); 1 % each for the rare **black** (abyssal), **white**
+  (radiant) and **gold** (regal) chakra, which bring their rare texture. Each texture and quality carries a small perk
+  (about 3–8 %). Each born nature rolls a strength: weak ×0.85, normal ×1, strong ×1.15 on its affinity (25/50/25).
+- **Change:** a shade from −100 (dark) to +100 (bright). Killing villagers or downed foes, a crew mate dying and the
+  Mangekyō darken it; sparing a foe, healing others and accepting your dark self brighten it. Past −60 your quality
+  turns **dark**, past +60 **pure** (it returns when the shade comes back past ±30). The shade tints your colour.
+- **Seen by others:** your colour (shaded) tints jutsu openings (the cast flourish and the charge) and the aura;
+  each texture adds its own particles there (sparks, frost, embers, dust, shards, a soft glow; ink, white light,
+  gold flecks for the rare ones). **Signature:** ninjas who fought you remember your chakra and say so when they
+  meet you again ("That chakra, cold and jagged. You again."); sensor ninjas describe a stranger's chakra; if you are
+  a sensor, a ninja you know entering your range is announced.
+- **Commands:** `/noirm gift tier <id> <1-5>`, `grow <id> <points>`, `combos [all]`, `combo <id>`, `flip <flaw>`,
+  `synergy`, `lose`; `/noirm chakra` (show), `texture <id>`, `quality <id>`, `colour <name|#hex>`, `shade <n>`,
+  `strength <nature> <weak|normal|strong>`, `reroll`, `inspect`, `list`.
+- **No packet changes:** the tiers and identity live on the server; the HUD's chakra colour is sent shaded in the
+  existing field. Protocol stays 58.
+- **Deferred:** passing born gifts to heirs and aging (wave 17, death and legacy; born vs earned is already kept);
+  showing tiers and the identity on the new character card (wave 11); full auras (wave 6).
