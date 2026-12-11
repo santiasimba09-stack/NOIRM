@@ -56,6 +56,7 @@ Paths are under `src/main/resources/` unless they start with `docs/`.
 | `textures/gui/world_table/{desk,map,atlas,light,vignette}.png` (the World Table) | `tools/uigen/gen_world_table.py` | Rerun. |
 | `textures/entity/impact/cracks.png` (ground cracks under heavy hits) | `tools/impactgen/gen_cracks.py` | Rerun. |
 | The 121 wave 3 gifts in `data/noirm/traits/` (every id in the script's table), their `talent.noirm.*` names, the `gift.noirm.family.*` names, and the `family`/`cure` fields of the older 38 | `tools/traitgen/gen_gifts.py` | Edit the table, rerun. |
+| The 53 combination and 30 flip gifts in `data/noirm/traits/` (every `gift(...)` line in the script), `data/noirm/trait_growth/rules.json`, the `raise_gift` lesson in each `data/noirm/masters/*.json`, and their `talent.noirm.*` / `gift.noirm.*` lang | `tools/traitgen/gen_growth.py` | Edit the tables, rerun (`--check` first). |
 | Pill, food, herb, crop, apothecary icons, models, blockstates, pill data and pill lang | `tools/pillgen/gen_pills.py`, `pill_lang.py` | Rerun. |
 | Nature/jutsu scroll and chakra paper icons | `tools/naturegen/gen_items.py` | Rerun. |
 | Bingo book icon | `tools/bingogen/gen_book.py` | Rerun. |

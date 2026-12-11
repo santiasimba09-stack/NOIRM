@@ -253,3 +253,13 @@ check); the popups first overlapped the HUD bars (seen in the smoke test).
 | Rework | `Codec.STRING.validate` doesn't exist in this DFU (comapFlatMap instead); a name clash with the older `network/VfxPackets`; the effect codec read its type lists before they were set |
 | Helped | checking render facts with javap before writing the shader (poseStack in view space, blend modes, `ModelPart.visit`) |
 
+
+## Unique runs wave 5 "Trait tiers and chakra identity" (= v0.47.0), 2026-12-11, branch `claude/project-thread-88nn9f`
+
+| | |
+|---|---|
+| Tool calls | ~200 (across a context compaction) |
+| Test runs | quick: growth/chakra/commands 94 (93: crew totals are halved for NPCs), neighbours 179 (177: two old tests counted every gift and lesson); full fresh: 938/941 (two master tests met the new lesson; `datasurvivessaveandload` caught a real bug), then the 23 affected 23/23 |
+| Client smoke | not run: no new client classes, entities or packets (the HUD colour rides the existing field) |
+| Rework | the chakra identity was saved under `Chakra`, the key of the chakra amount (a reload zeroed your chakra): now `ChakraIdentity`; `MasterDefinition` has no id, so the service calls gained a master id |
+| Helped | a generator with a `--check` mode (every recipe part real, no exclusive pairs, every flaw flips) before writing 83 files |

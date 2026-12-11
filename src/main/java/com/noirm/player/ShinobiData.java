@@ -509,7 +509,7 @@ public final class ShinobiData {
         tag.put("Pills", pills.save());
         tag.put("Styles", styles.save());
         tag.put("Talents", talents.save());
-        tag.put("Chakra", chakraIdentity.save());
+        tag.put("ChakraIdentity", chakraIdentity.save());
         tag.put("Hound", hound.save());
         tag.put("Colony", colony.save());
         tag.put("Summons", summons.save());
@@ -553,7 +553,7 @@ public final class ShinobiData {
         pills.load(tag.getCompound("Pills"));
         styles.load(tag.getCompound("Styles"));
         talents.load(tag.getCompound("Talents"));
-        chakraIdentity.load(tag.getCompound("Chakra"));
+        chakraIdentity.load(tag.getCompound("ChakraIdentity"));
         hound.load(tag.getCompound("Hound"));
         colony.load(tag.getCompound("Colony"));
         summons.load(tag.getCompound("Summons"));

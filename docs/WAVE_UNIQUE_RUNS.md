@@ -407,3 +407,42 @@ quality and colour.
   existing field. Protocol stays 58.
 - **Deferred:** passing born gifts to heirs and aging (wave 17, death and legacy; born vs earned is already kept);
   showing tiers and the identity on the new character card (wave 11); full auras (wave 6).
+
+**As built (0.47.0):**
+- Code: `gifts/GiftGrowth` (rules, growth, tiers, combos, flips, death loss, masters' pick, crew growth, synergies);
+  `chakra/ChakraIdentity` (the data, on players in `ShinobiData` as `ChakraIdentity`, on NPCs in the persistent tag
+  `NoirmChakra`), `chakra/ChakraLooks` (texture and quality files, rolls, particles), `chakra/ChakraColours`,
+  `chakra/ChakraEvents` (shade changes, signatures, sensing); `command/ChakraCommand`. Talents gained `recipe` and
+  `recipe_nature`; `TalentData` keeps `Tiers`, `Growth` and `Earned` (gifts gained in play, for heirs later).
+- **Generated:** `tools/traitgen/gen_growth.py` writes the 53 combos and 30 flips (weight 0: never rolled at birth),
+  `trait_growth/rules.json`, the `raise_gift` lesson on all 10 masters (Guy 600, Kakashi 900, Tsubaki 700, Jiraiya
+  1200, Orochimaru 1500, Rensai 600, Shibi 700, Stone Hermit 800, Taiko 800, Amado 1000 ryo) and their names.
+  `--check` proves every part is a real non-flaw gift, no recipe needs two gifts that exclude each other, and every
+  flaw has a flip.
+- **Tiers** scale only the good side (`Perk.good`): a mixed gift's cost and a flaw never grow. Training raises tiers
+  up to IV by itself; V only through a master (or `/noirm gift tier`). A hidden gift that grows says so by family
+  only. Tier V shows a "LEGENDARY" title with the challenge sound; a combination shows "Combination" with the beacon
+  sound and reveals any hidden parts.
+- **Rule gifts grow too:** the lightning rod catches more (35 % × the tier's scale, at most 70 %), and Perfect memory
+  learns from 2 watches at tier III and 1 at tier V.
+- **Crew mates** keep their growth on the ninja (`NoirmGiftGrowth`); their gifts grow to tier IV at most, and the
+  leader hears about it.
+- **Shade, as built:** killing a villager −10, a yielded foe −8, a crew mate dying −10, the Mangekyō −25; sparing a
+  downed foe +5, recruiting +3, accepting your dark self in the mindscape +25. ("Healing others" was not built: there
+  is no single "you healed someone" moment yet; it can join when medical jutsu get one.) Past −60 the quality turns
+  dark, past +60 pure, and the born quality returns once the shade is back inside ±30.
+- **Strengths** multiply the player's own affinity (not an imitated one) and NPC jutsu affinity.
+- **Looks:** the shaded colour goes to the cast flourish, the charge's gathering palette, impact sparks, the
+  awakening aura and the HUD (the existing colour field, so no packet change). Texture particles: sparks, frost,
+  embers, ash, crits, ink, end-rod light, wax flecks; smooth chakra is a soft glow in your colour.
+- **Signature:** a ninja who trades a hit with you remembers you (up to 8 players each, 48 ninjas on your side); when
+  one targets you again it says "That chakra... you again" (once a minute); a sensor ninja describes a stranger's
+  chakra. A sensor player hears when a ninja they know comes into range (checked every 2 s).
+- **NPCs** roll their identity the first time it is needed (never on the test server, so old tests stay stable).
+- **Commands:** gift `synergy`, `combos [all]`, `tier`, `grow`, `combo`, `flip`, `lesson <master>`, `lose`; chakra
+  (show), `list`, `inspect`, and with cheats `texture`, `quality`, `colour`, `shade`, `strength`, `reroll`, `meet`,
+  `sense`.
+- **Fix:** Control and Willpower training now count toward flaw cures and grow gifts (they never called the gift
+  code before).
+- **Tests:** 21 new (`GiftGrowthGameTests` 13, `ChakraIdentityGameTests` 8); two old tests now skip what this wave
+  added (the canon-clans check counts rolled gifts only; the Stone Hermit's lesson count skips services).

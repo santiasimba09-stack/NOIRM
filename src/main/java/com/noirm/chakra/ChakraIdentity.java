@@ -32,7 +32,7 @@ import java.util.UUID;
  * from −100 (dark) to +100 (bright) that hatred and peace move. Past {@link #TURN} the quality turns dark or pure; it
  * comes back past {@link #RETURN}. The colour itself stays in the blood ({@code Lineage.chakraColor}); the shade tints it.
  *
- * <p>Players keep it in {@code ShinobiData} ("Chakra"); NPC ninjas in their persistent data ({@link #of(SparringNinja)}).
+ * <p>Players keep it in {@code ShinobiData} ("ChakraIdentity"); NPC ninjas in their persistent data ({@link #of(SparringNinja)}).
  * It is rolled once: at the end of the creator, at an older character's login, or the first time an NPC needs it.
  */
 public final class ChakraIdentity {
