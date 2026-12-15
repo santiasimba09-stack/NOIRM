@@ -1,4 +1,5 @@
-# Fast checks on every push and pull request: valid JSON, lang files in sync.
+# Fast checks on every push and pull request: valid JSON, lang files in sync, and the CLAUDE.md rules that
+# tools/dev/conventions.py turns into checks.
 name: Data checks
 
 on:
@@ -40,3 +41,7 @@ jobs:
           print("lang files in sync" if ok else "")
           sys.exit(0 if ok else 1)
           PY
+      - name: The four CLAUDE.md rules (client code, renderers, handler names, generated files)
+        run: python3 tools/dev/conventions.py
+      - name: The rule checks still catch planted mistakes
+        run: python3 tools/dev/test_conventions.py

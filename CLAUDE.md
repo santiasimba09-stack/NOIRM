@@ -41,6 +41,7 @@ by keyword, using a narrow pattern and limited output. It's 625 KB.
 | `./gradlew build` | Compile and package (`build/libs/noirm-<ver>.jar`). The first run takes about 4 minutes. |
 | `tools/dev/test.sh <words>` | **The quick runner:** only the game tests whose name, batch or class contains a word (`hound`, `a,b`, `=exact`), then a 3-line summary. Use it after each change. |
 | `tools/dev/test.sh --once` (or no words) | **The full suite once, on a fresh world:** moves `run/world` and `run/config` to `run/stale/<time>/` (newest 2 kept) first. The release bar is this once **plus green CI on the PR**. `--keep` skips the move; `--twice` runs it twice (rare). Filtered runs keep the world. |
+| `python3 tools/dev/conventions.py [--fast]` | Checks the four rules marked **(checked)** below (client code, renderers, handler names, generated files) in a few seconds, never touching your files. CI runs it on every push; run it before pushing. |
 | `python3 tools/dev/gtsummary.py <log>` | Pass/fail counts and failure lines from any game-test log. |
 | `python3 tools/dev/lang.py check` / `add KEY en es [es_mx]` / `add-file keys.json` (many at once) / `resolve` | The three lang files: sync check, add a key to all three, 3-way merge after a conflict (`install-driver` once per clone makes git do it). |
 | `python3 tools/dev/protocol.py bump` / `resolve` / `check [base]` | PROTOCOL_VERSION: the brief reserves the number (never pick your own); `bump` once per branch that changes packets; `resolve` a merge conflict (higher + 1); `check` before pushing and merging (exit 1 if network files changed without going above `origin/main`'s number). |
@@ -61,10 +62,14 @@ its 3×3 area (cleanup only clears entities inside it). Leftovers break later te
 
 ## Code conventions
 
+**Rules become checks.** When you catch yourself or an agent breaking a convention, prefer adding a check to
+`tools/dev/conventions.py` (plus a planted mistake in `tools/dev/test_conventions.py`) over adding another line
+here: a check can't be forgotten, and its error message should say how to fix the cause.
+
 - Code goes in `src/main/java/com/noirm/<feature>/`, one package per system (`player`,
   `combat`, `training`…). Assets go in `src/main/resources/assets/noirm/`, data in
   `src/main/resources/data/noirm/`.
-- **Never hand-edit generated files** (move JSON, animations, textures, lang from generators, `docs/COMMANDS.md`): change the
+- **(checked)** **Never hand-edit generated files** (move JSON, animations, textures, lang from generators, `docs/COMMANDS.md`): change the
   script and rerun it. The list is `docs/GENERATED.md`.
 - Prefer data-driven content (JSON) over hard-coded content, the way NYDO does VFX and
   animations.
@@ -72,12 +77,12 @@ its 3×3 area (cleanup only clears entities inside it). Leftovers break later te
   animation.
 - Combat tuning: move numbers live in `data/noirm/combat/moves/**.json`; system numbers are the
   constants at the top of `CombatSystem`. Read `docs/COMBAT_DESIGN.md` before combat work.
-- Client-only classes (anything importing `net.minecraft.client`) stay in
+- **(checked)** Client-only classes (anything importing `net.minecraft.client`) stay in
   `com.noirm.client`, and server→client packets reach them through `DistExecutor`.
-- Every entity type needs a client renderer in `client/NoirmRenderers` (even particle-only ones,
+- **(checked)** Every entity type needs a client renderer in `client/NoirmRenderers` (even particle-only ones,
   via `NoopRenderer`), or the client crashes when it spawns. Game tests can't catch this; run the
   client smoke test after adding entities.
-- Forge names its generated event-handler classes after the **simple** class name + method +
+- **(checked)** Forge names its generated event-handler classes after the **simple** class name + method +
   event type, per package. Two nested `Registration` classes in `com.noirm.client` that both have
   `registerOverlays(RegisterGuiOverlaysEvent)` collide and the client crashes at launch. Give
   subscriber classes distinct names (`VignetteRegistration`, …).

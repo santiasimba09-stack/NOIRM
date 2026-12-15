@@ -2,6 +2,22 @@
 
 Newest first. One entry per working session or PR.
 
+## 2026-12-15 — Rule checks (branch `claude/project-thread-mfl0ek`; tooling only, no game or protocol change)
+
+The owner's ask after Lauren Tan's talk "All Code Is Slop (Except Mine)": turn rules agents must remember into
+checks that fail on their own.
+
+- **`tools/dev/conventions.py`** checks four CLAUDE.md rules in about 3 seconds: client-only code stays in
+  `com.noirm.client` (client mixins allowed), every entity type has a renderer, no two event handlers get the same
+  Forge-generated name, and the 19 standard-library text generators reproduce their files exactly (run in a scratch
+  copy, so it never touches your work). Each error says how to fix the cause.
+- **`tools/dev/test_conventions.py`** plants one mistake per check (plus a harmless look-alike) and expects each
+  check to catch it, so the checks can't quietly stop working.
+- Both run in the **Data checks** workflow on every push and PR. CLAUDE.md marks the four rules **(checked)** and
+  asks future sessions to add a check rather than another rule line.
+- **Fixed on the way:** Taiko's advancement (`masters/taiko`) had been added by hand, so rerunning
+  `gen_advancements.py` deleted it and its lang keys. It's now in the generator's table; the output is byte-identical.
+
 ## 2026-12-11 — The owner's cloak and gore pass (= v0.47.1) (branch `claude/project-thread-88nn9f`; protocol 58, no packet change)
 
 The owner's ask after 0.46.0. Notes: [`WAVE_UNIQUE_RUNS.md`](WAVE_UNIQUE_RUNS.md) ("0.47.1").

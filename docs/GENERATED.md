@@ -80,3 +80,6 @@ Paths are under `src/main/resources/` unless they start with `docs/`.
 ## Adding a generator
 Put it in `tools/<thing>gen/`, write its docstring (what it writes, how to run it), and add a row here and in the
 `textures` skill's table.
+If it writes text (JSON, lang, docs) with the standard library only, also add it to `GENERATORS` in
+`tools/dev/conventions.py`: CI then reruns it in a scratch copy on every push and fails if any of its files was
+edited by hand. Image and sound generators aren't rerun there (their bytes depend on library versions).

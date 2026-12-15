@@ -17,6 +17,9 @@ Inuzuka hound) on top of NOIRM APX 0.1 (= v0.18.0, the baseline). Details: [`CHA
 
 ## In progress
 
+- **Rule checks** (2026-12-15, branch `claude/project-thread-mfl0ek`, tooling only, no game change):
+  `tools/dev/conventions.py` turns four CLAUDE.md rules into checks that run on every push; Taiko's advancement moved
+  into its generator. Waiting for the owner's yes to merge.
 - **The owner's cloak and gore pass (= v0.47.1)** (2026-12-11, branch `claude/project-thread-88nn9f`): the beast
   cloak loses its outer shell and becomes a coat on the body with more flames and the old glow aura; gore loses all
   blood and gashes, bruises stay faint, lost limbs are rarer and never the head. Notes:
