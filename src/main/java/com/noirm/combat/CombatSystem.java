@@ -952,7 +952,7 @@ public final class CombatSystem {
         float stamina = DODGE_STAMINA_COST * (fromStyle ? style.stamina() : evasion.cost().stamina()) * staminaShare;
         float chakra = evasion.cost().chakra();
         ShinobiData data = player == null ? null : ShinobiCapability.get(player).orElse(null);
-        if (data != null && !free && (data.getStamina() < stamina || data.getChakra() < chakra)) {
+        if (data != null && !free && (data.getStamina() < stamina || data.getUsableChakra() < chakra)) {
             CombatEffects.outOfStamina(entity);
             return false;
         }

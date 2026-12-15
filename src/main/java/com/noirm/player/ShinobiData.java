@@ -233,6 +233,11 @@ public final class ShinobiData {
         return chakra;
     }
 
+    /** Your chakra plus the beast's on your bar (what a cost can be paid from). */
+    public float getUsableChakra() {
+        return chakra + biju().lent();
+    }
+
     public float getMaxChakra() {
         return maxChakra;
     }
@@ -345,11 +350,22 @@ public final class ShinobiData {
         setStamina(stamina);
     }
 
-    /** Spends chakra if there is enough. Returns false, and spends nothing, otherwise. */
+    /**
+     * Spends chakra if there is enough. Returns false, and spends nothing, otherwise. In the beast cloak the beast's
+     * chakra on your bar goes first (biju.BeastChakra); only your own share trains you.
+     */
     public boolean tryConsumeChakra(float amount) {
-        if (amount < 0f || chakra < amount) {
+        if (amount < 0f) {
             return false;
         }
+        float own = com.noirm.biju.BeastChakra.spend(biju(), chakra, amount);
+        if (own < 0f) {
+            return false;
+        }
+        if (own != amount) {
+            dirty = true;
+        }
+        amount = own;
         setChakra(chakra - amount);
         training.addChakraSpent(amount);
         if (amount >= com.noirm.training.Supplementary.PRESSURE_MIN_SPEND && (chakra < maxChakra * 0.5f || training.drainActive())) {

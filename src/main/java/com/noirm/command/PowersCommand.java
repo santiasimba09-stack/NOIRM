@@ -71,8 +71,13 @@ public final class PowersCommand {
             return 0;
         }
         var biju = data.biju();
-        source.sendSuccess(() -> Component.translatable("commands.noirm.beast.status", com.noirm.biju.BijuSystem.beastName(biju.tails()),
+        source.sendSuccess(() -> Component.translatable("commands.noirm.beast.status", com.noirm.biju.BeastLife.name(biju),
                 biju.bond(), biju.unlockedTails(), biju.tails(), com.noirm.biju.BeastBond.safeTails(biju.bond())), false);
+        // The living beast (biju.BeastLife): where you stand, how it feels, its chakra, its power.
+        source.sendSuccess(() -> Component.translatable("commands.noirm.beast.life",
+                Component.translatable(com.noirm.biju.BondStep.of(biju.bond()).key()), Component.translatable(biju.mood().key()),
+                com.noirm.player.BigNumbers.compact(biju.beastChakra()), com.noirm.player.BigNumbers.compact(com.noirm.biju.BeastChakra.pool(biju.tails())),
+                Component.translatable(com.noirm.biju.BeastPowers.key(biju.tails()))), false);
         var request = biju.request();
         if (request != null) {
             long left = Math.max(0, request.deadline() - player.level().getGameTime()) / 20;

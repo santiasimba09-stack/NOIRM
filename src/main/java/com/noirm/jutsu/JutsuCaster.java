@@ -583,7 +583,7 @@ public final class JutsuCaster {
         if (caster instanceof Player player) {
             ShinobiData data = ShinobiCapability.get(player).orElse(null);
             return data != null && data.jutsu().knows(id) && data.jutsu().cooldown(id) <= 0
-                    && (player.getAbilities().instabuild || data.getChakra() >= cost);
+                    && (player.getAbilities().instabuild || data.getUsableChakra() >= cost);
         }
         if (caster instanceof com.noirm.entity.SparringNinja ninja) {
             return ninja.knownJutsu().contains(id) && npcReady(caster, id) && ninja.chakra() >= cost;

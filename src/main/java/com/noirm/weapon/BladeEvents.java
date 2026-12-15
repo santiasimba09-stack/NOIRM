@@ -289,7 +289,7 @@ public final class BladeEvents {
 
     private static boolean canPay(LivingEntity attacker, float chakra) {
         if (attacker instanceof Player player && !player.getAbilities().instabuild) {
-            return ShinobiCapability.get(player).map(d -> d.getChakra() >= chakra).orElse(false);
+            return ShinobiCapability.get(player).map(d -> d.getUsableChakra() >= chakra).orElse(false);
         }
         return true;
     }

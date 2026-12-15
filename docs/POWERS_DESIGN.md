@@ -265,6 +265,41 @@ across clan re-joins like a taught nature.
   perception, ×1.6 jutsu power, **no guarding**, and it burns you (1 damage every 2 s, never below
   2 health). Full tailed beasts (giant forms) need custom art and come later.
 
+### The beast system (0.48, the owner, 2026-12-15: "make a fully functioning biju system")
+
+Canon (Narutopedia, Version 1 and Jinchūriki): the shroud protects its host and acts on its own against threats the
+host hasn't seen; each tail adds speed, strength and chakra but less control; a beast may lend chakra to protect its
+host; a good bond lets it break genjutsu; each beast grants its own powers. Canon gives no chakra numbers: ours are below.
+
+- **The beast's chakra** (`biju/BeastChakra`): each beast holds a pool (2,000 per tail, the Nine-Tails 20,000). The
+  cloak opens a share of it onto your chakra bar: version 1 up to 25 % (a third of that per tail), version 2 up to
+  60 % with every tail, full mode all of it, the beast in control 60 %. It shows in the beast's colour on top of your
+  own and is spent first; the cloak burns it while it's on (a full share lasts 24 s + 2 s per tail, full mode 150 s),
+  and when it runs dry the cloak fades and you're tired (slowness and weakness, 8 s). What you don't spend goes back;
+  the pool refills with the cloak off, faster the closer you are. `BeastChakra.limiter` is the hook for a later
+  chakra limiter. Asking for chakra (sneak + B) and the beast saving you now take from the pool too.
+- **Bigger tails** (`TailLash.lengthScale`): 1.4× in version 1, 1.6× in version 2 and full mode, and they reach
+  further to match.
+- **Tail attacks with a wind-up** (`TailLash.Kind`): jab (nearest enemy), stab (just past reach), sweep (three or more
+  in reach, all at once), grab (lifts and throws; Gyūki often) and your own melee hit sends a heavy slam that hits
+  around the target. Every strike winds up first on every client, so it can be read and dodged; heavier stages swing
+  slower and hit harder. One tail always stays free.
+- **Tail guard** (`biju/TailGuard`): a free tail may take 60 % of a hit (Shukaku 85 %) or swat a projectile out of the
+  air, for beast chakra. The chance comes from the bond step, the mood and the beast; a beast that hates you never
+  guards. A busy tail (striking or just guarded) can't.
+- **The bond ladder** (`biju/BondStep`, on the old -100 … 100 bond): prisoner, resentful, wary, trusting, ally,
+  partner. Each step sets the guard chance, the refill and how hard version 2 burns (partners: not at all).
+- **A living beast** (`biju/BeastLife`, `BeastMood`): moods (angry with a hated host or after a broken promise, proud
+  after a promise kept or a strong kill, curious near another beast or jinchūriki, asleep on quiet nights; asking wakes
+  it); comments at most once a minute in a hostile, wary or warm voice; it breaks a genjutsu on you once it's your ally;
+  it tells you its true name at bond 50 (until then it's only "the Nine-Tails"). `/noirm beast` shows the step, the
+  mood, its chakra and its power.
+- **Each beast's power** (`biju/BeastPowers`): Shukaku's sand (guards more, slows), Matatabi's blue fire, Isobu's
+  shell (less damage), Son Gokū's lava (burns, harder hits), Kokuō's steam (speed, far knockback), Saiken's acid
+  (poison), Chōmei's wings (soft falls, high jumps), Gyūki's ink and tentacles (reach, grabs, blindness), Kurama's
+  sensing (monsters after you glow) and the fastest refill.
+- Later: summoning the beast outside your body, and sharing the cloak with your crew (canon: Naruto in the war).
+
 ## 7. Sparring ninjas
 
 They roll a clan like players (so they show the world's clans, e.g. "Sparring Ninja (Kazemori)"),

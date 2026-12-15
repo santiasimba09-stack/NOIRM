@@ -95,7 +95,7 @@ public final class ClientCloaks {
     public static void lash(EffectPackets.Lash lash) {
         State state = STATES.get(lash.entity());
         if (state != null) {
-            state.rig.lash(lash.tail(), new Vec3(lash.x(), lash.y(), lash.z()));
+            state.rig.lash(lash.tail(), new Vec3(lash.x(), lash.y(), lash.z()), lash.kind(), lash.windup());
             Minecraft mc = Minecraft.getInstance();
             if (mc.level != null) {
                 state.lastFight = mc.level.getGameTime();
@@ -146,7 +146,7 @@ public final class ClientCloaks {
             State state = entry.getValue();
             CloakLooks.Look look = state.look;
             if (!look.cloaked()) {
-                state.rig.update(living, VfxDefs.FALLBACK, 0, 0, 1f, time);
+                state.rig.update(living, VfxDefs.FALLBACK, 0, 0, 1f, 1f, time);
                 continue;
             }
             long now = mc.level.getGameTime();
@@ -159,7 +159,7 @@ public final class ClientCloaks {
             VfxSettings.Intensity level = VfxSettings.at(entity.distanceToSqr(eye));
             int links = Math.max(4, Math.round(def.tail().segments() * level.links));
             float scale = living.getBbHeight() / 1.8f;
-            state.rig.update(living, def, look.tails(), links, scale, time + state.seed);
+            state.rig.update(living, def, look.tails(), links, scale, com.noirm.biju.TailLash.lengthScale(look.version(), look.full()), time + state.seed);
             if (!living.isInvisible()) {
                 boil(mc.level, living, def, look, level);
             }

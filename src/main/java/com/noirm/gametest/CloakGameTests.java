@@ -197,7 +197,9 @@ public final class CloakGameTests {
         helper.assertTrue(TailLash.tails(player) == 1, "a real cloak with one tail");
         TailLash.ready(player);
         TailLash.tick(player);
-        helper.assertTrue(zombie.getHealth() < full, "the tail struck the zombie 1.5 blocks away: " + zombie.getHealth());
+        helper.assertTrue(zombie.getHealth() == full && TailLash.pending(player).size() == 1, "the tail winds up first (you can read it)");
+        TailLash.landAll(player);
+        helper.assertTrue(zombie.getHealth() < full, "then it strikes the zombie 1.5 blocks away: " + zombie.getHealth());
         float after = zombie.getHealth();
         TailLash.tick(player);
         helper.assertTrue(zombie.getHealth() == after, "then it needs a moment");

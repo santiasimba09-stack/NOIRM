@@ -135,7 +135,7 @@ public final class BeastBond {
 
     public static void say(Player player, BijuData biju, String key, Object... args) {
         CloakLooks.stirred(player, biju); // the seal glows while it speaks
-        Component name = BijuSystem.beastName(biju.tails());
+        Component name = BeastLife.name(biju); // "the Nine-Tails" until it tells you its name
         player.sendSystemMessage(Component.translatable("message.noirm.beast.says", name,
                 Component.translatable(key, args).withStyle(ChatFormatting.ITALIC)).withStyle(biju.bond() >= 30 ? ChatFormatting.GOLD : ChatFormatting.RED));
     }
@@ -152,6 +152,13 @@ public final class BeastBond {
         if (safeTails(biju.bond()) > safeTails(before)) {
             say(player, biju, "message.noirm.beast.trusts_more");
         }
+        // A new step on the ladder (BondStep): say where you stand now.
+        BondStep was = BondStep.of(before), now = BondStep.of(biju.bond());
+        if (now != was) {
+            player.sendSystemMessage(Component.translatable(now.ordinal() > was.ordinal() ? "message.noirm.beast.step_up" : "message.noirm.beast.step_down",
+                    BeastLife.name(biju), Component.translatable(now.key())).withStyle(now.ordinal() > was.ordinal() ? ChatFormatting.GOLD : ChatFormatting.RED));
+        }
+        BeastLife.revealName(player, biju);
     }
 
     // ---------------------------------------------------------------- every second
@@ -164,6 +171,7 @@ public final class BeastBond {
         }
         long now = player.level().getGameTime();
         RandomSource random = player.getRandom();
+        BeastChakra.tickSecond(player, data); // the cloak burns the beast's chakra; with it off, the pool refills
         if (biju.chakraCooldown() > 0) {
             biju.setChakraCooldown(biju.chakraCooldown() - 20);
         }
@@ -174,7 +182,7 @@ public final class BeastBond {
         Request request = biju.request();
         if (request == null && biju.nextRequestAt() == 0) {
             biju.setNextRequestAt(now + REQUEST_INTERVAL / 2 + random.nextInt(REQUEST_INTERVAL));
-        } else if (request == null && now >= biju.nextRequestAt()) {
+        } else if (request == null && now >= biju.nextRequestAt() && biju.mood() != BeastMood.ASLEEP) {
             newRequest(player, biju, now, random);
         } else if (request != null) {
             if (request.kind() == Kind.RELEASE && biju.cloakStage() > 0) {
@@ -228,7 +236,7 @@ public final class BeastBond {
         boolean dying = player.getHealth() < player.getMaxHealth() * 0.25f && fighting;
         if (dying && biju.bond() >= 40 && biju.chakraCooldown() == 0) {
             biju.setChakraCooldown(CHAKRA_COOLDOWN);
-            data.setChakra(data.getMaxChakra());
+            give(data, data.getMaxChakra() - data.getChakra());
             com.noirm.health.HealthCurve.healShare(player, 0.3f);
             say(player, biju, "message.noirm.beast.saves");
             burst(player, biju);
@@ -236,6 +244,7 @@ public final class BeastBond {
             say(player, biju, "message.noirm.beast.takes_chance");
             BijuSystem.beastTakesOver(player, data, 200);
         }
+        BeastLife.tickSecond(player, data, fighting); // its mood, its comments, genjutsu, its name
     }
 
     private static void newRequest(Player player, BijuData biju, long now, RandomSource random) {
@@ -276,6 +285,7 @@ public final class BeastBond {
         biju.setRequest(null);
         biju.setNextRequestAt(now + REQUEST_INTERVAL);
         changeBond(player, biju, 8 + player.getRandom().nextInt(6));
+        BeastLife.feel(player, biju, BeastMood.PROUD);
         say(player, biju, "message.noirm.beast.pleased");
         player.level().playSound(null, player.blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.6f, 0.7f);
     }
@@ -284,6 +294,7 @@ public final class BeastBond {
         biju.setRequest(null);
         biju.setNextRequestAt(player.level().getGameTime() + REQUEST_INTERVAL);
         changeBond(player, biju, -6);
+        BeastLife.feel(player, biju, BeastMood.ANGRY);
         say(player, biju, key);
     }
 
@@ -293,6 +304,9 @@ public final class BeastBond {
     public static void onKill(Player player, LivingEntity victim) {
         ShinobiCapability.get(player).ifPresent(data -> {
             BijuData biju = data.biju();
+            if (biju.isJinchuriki()) {
+                BeastLife.onKill(player, biju, victim);
+            }
             Request request = biju.request();
             if (request == null || !(victim instanceof net.minecraft.world.entity.monster.Enemy || victim instanceof com.noirm.entity.SparringNinja)) {
                 return;
@@ -326,6 +340,9 @@ public final class BeastBond {
     /** Ask the beast for chakra. Returns true if it gave some. */
     public static boolean askForChakra(Player player, ShinobiData data) {
         BijuData biju = data.biju();
+        if (biju.mood() == BeastMood.ASLEEP) {
+            BeastLife.wake(player, biju); // asking wakes it
+        }
         if (biju.chakraCooldown() > 0) {
             say(player, biju, "message.noirm.beast.chakra_wait", (biju.chakraCooldown() + 19) / 20);
             return false;
@@ -336,7 +353,7 @@ public final class BeastBond {
             return false;
         }
         float share = biju.bond() >= 50 ? 1f : biju.bond() >= 0 ? 0.6f : 0.35f;
-        data.setChakra(Math.min(data.getMaxChakra(), data.getChakra() + data.getMaxChakra() * share));
+        give(data, data.getMaxChakra() * share * biju.mood().share);
         biju.setChakraCooldown(CHAKRA_COOLDOWN);
         if (biju.bond() < 20) {
             changeBond(player, biju, -1); // grudging: it doesn't like being used
@@ -344,6 +361,14 @@ public final class BeastBond {
         say(player, biju, biju.bond() >= 50 ? "message.noirm.beast.chakra_gladly" : "message.noirm.beast.chakra_given");
         burst(player, biju);
         return true;
+    }
+
+    /** Fills your own bar by up to {@code amount}, from the beast's pool (it only gives what it has). */
+    private static void give(ShinobiData data, float amount) {
+        BijuData biju = data.biju();
+        float given = Math.max(0f, Math.min(Math.min(amount, data.getMaxChakra() - data.getChakra()), biju.beastChakra()));
+        biju.setBeastChakra(biju.beastChakra() - given);
+        data.setChakra(data.getChakra() + given);
     }
 
     private static void burst(Player player, BijuData biju) {
