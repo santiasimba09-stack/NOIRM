@@ -32,6 +32,8 @@ import java.util.Map;
  */
 @Mod.EventBusSubscriber(modid = Noirm.MOD_ID, value = Dist.CLIENT)
 public final class VfxWorld {
+    /** Tails are drawn this much thicker than their files say (the owner, 2026-12-14: "make the tails bigger"). */
+    static final float TAIL_THICK = 1.35f;
     private static final int MAX_LINKS = Tubes.MAX_POINTS - 1;
     private static final float[] CX = new float[MAX_LINKS + 1], CY = new float[MAX_LINKS + 1], CZ = new float[MAX_LINKS + 1];
     private static final float[] CR = new float[MAX_LINKS + 1];
@@ -76,24 +78,15 @@ public final class VfxWorld {
                 VertexConsumer vc = buffers.getBuffer(Chakra.SHELL);
                 drewShell = true;
                 float alpha = look.version() >= 2 ? 0.86f : look.full() ? 0.8f : Math.min(0.9f, def.shell().alpha() + 0.12f);
-                float thick = def.tail().thickness() * living.getBbHeight() / 1.8f * pop;
+                float thick = def.tail().thickness() * TAIL_THICK * living.getBbHeight() / 1.8f * pop;
                 int sides = level == VfxSettings.Intensity.LOW ? 5 : level == VfxSettings.Intensity.HIGH ? 7 : 10;
                 for (int t = 0; t < rig.tails(); t++) {
                     tail(vc, pose, normal, rig, t, partial, eye, thick, def.tail().style(), sides, row, alpha,
                             def.shell().bubble(), level.ink ? Chakra.INK : 0, state.seed + t * 31);
                 }
             }
-            boolean self = entity == mc.getCameraEntity() && mc.options.getCameraType().isFirstPerson();
-            if (level.glow && !self) {
-                VertexConsumer vc = buffers.getBuffer(Chakra.GLOW);
-                drewGlow = true;
-                double x = Mth.lerp(partial, entity.xo, entity.getX()) - eye.x;
-                double y = Mth.lerp(partial, entity.yo, entity.getY()) + entity.getBbHeight() * 0.5 - eye.y;
-                double z = Mth.lerp(partial, entity.zo, entity.getZ()) - eye.z;
-                float size = entity.getBbHeight() * (look.full() ? 1.2f : 0.95f + 0.05f * look.tails()) * pop;
-                float a = look.full() ? 0.5f : look.version() >= 2 ? 0.3f : 0.34f;
-                billboard(vc, pose, camera, (float) x, (float) y, (float) z, size, row, Chakra.HALO, 0f, a, state.seed);
-            }
+            // No glow disc behind the cloaked body any more (the owner, 2026-12-14: "a circle appears when you transform...
+            // I want it gone").
         }
         // effect files: rings on the ground, halos
         long now = mc.level.getGameTime();

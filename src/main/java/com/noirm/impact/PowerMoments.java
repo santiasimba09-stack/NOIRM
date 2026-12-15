@@ -59,6 +59,14 @@ public final class PowerMoments {
             return shake;
         }
 
+        /**
+         * Whether the moment throws its rings on the ground and its flash. Not for the beast cloak (the owner,
+         * 2026-12-14: the circle on transforming goes; the cloak's own flames carry it).
+         */
+        public boolean rings() {
+            return this != CLOAK;
+        }
+
         public static Form byId(String id) {
             for (Form f : values()) {
                 if (f.id().equals(id)) {
@@ -133,9 +141,11 @@ public final class PowerMoments {
         Vec3 feet = entity.position();
         Vec3 chest = feet.add(0, entity.getBbHeight() * 0.6, 0);
         float size = 1f + 0.15f * Math.min(stage, 9);
-        Vfx.shockwave(level, feet.add(0, 0.1, 0), palette, 3.5f * size);
-        Vfx.shockwave(level, feet.add(0, 0.3, 0), palette, 2f * size);
-        Vfx.flash(level, chest, palette, 1.8f * size);
+        if (form.rings()) {
+            Vfx.shockwave(level, feet.add(0, 0.1, 0), palette, 3.5f * size);
+            Vfx.shockwave(level, feet.add(0, 0.3, 0), palette, 2f * size);
+            Vfx.flash(level, chest, palette, 1.8f * size);
+        }
         Vfx.radial(level, Vfx.spark(palette.accent(), 0.22f, 16), chest, 28, 0.55 * size);
         Vfx.burst(level, Vfx.smoke(palette.edge(), 0.9f, 30), feet.add(0, 0.3, 0), 14, 1.4 * size, 0.08);
         var ground = level.getBlockState(entity.blockPosition().below());

@@ -12,6 +12,7 @@ import com.noirm.entity.SparringNinja;
 import com.noirm.player.ShinobiCapability;
 import com.noirm.player.ShinobiData;
 import com.noirm.registry.NoirmEntities;
+import com.noirm.vfx.AuraDrive;
 import com.noirm.vfx.fx.CloakDef;
 import com.noirm.vfx.fx.EffectDef;
 import com.noirm.vfx.fx.VfxFiles;
@@ -71,6 +72,35 @@ public final class CloakGameTests {
             helper.assertFalse(def.tones(1, false).equals(def.tones(2, false)), "beast " + beast + ": version 2 looks like version 1");
             helper.assertFalse(def.tones(1, true).equals(def.tones(1, false)), "beast " + beast + ": full mode looks like version 1");
         }
+        helper.succeed();
+    }
+
+    /**
+     * The flame shroud (2026-12-14): every beast's file gives each stage its own flame style, Kurama bubbling in version 1,
+     * smoky in version 2 and sharp flames in full mode; the drive burns harder with more tails and flickers harder in a
+     * fight; and the beast cloak's power moment throws no rings or flash.
+     */
+    @GameTest(template = "empty", batch = "noirm_cloak_files")
+    public static void eachStageHasItsOwnFlamesAndTheDriveVaries(GameTestHelper helper) {
+        List<String> errors = new ArrayList<>();
+        Map<String, CloakDef> cloaks = VfxFiles.readBundled(VfxFiles.CLOAKS, CloakDef.CODEC, errors);
+        helper.assertTrue(errors.isEmpty(), "bad files: " + errors);
+        for (int beast = 1; beast <= BijuData.MAX_TAILS; beast++) {
+            CloakDef def = cloaks.get(String.valueOf(beast));
+            helper.assertFalse(def.flame(1, false).style().equals(def.flame(2, false).style()), "beast " + beast + ": version 2 flames like version 1");
+            helper.assertTrue(def.flame(1, true).style().equals("flame"), "beast " + beast + ": full mode isn't sharp flames");
+        }
+        CloakDef kurama = cloaks.get("9");
+        helper.assertTrue(kurama.flame(1, false).style().equals("boil") && kurama.flame(2, false).style().equals("smoke"),
+                "Kurama: version 1 bubbles, version 2 smokes");
+        CloakDef.Flame v1 = kurama.flame(1, false);
+        CloakLooks.Look one = new CloakLooks.Look(9, 1, 1, false, 0, 0), four = new CloakLooks.Look(9, 4, 1, false, 0, 0);
+        AuraDrive.Drive calm = AuraDrive.of(null, one, 0f), more = AuraDrive.of(null, four, 0f), fight = AuraDrive.of(null, one, 1f);
+        helper.assertTrue(AuraDrive.reach(v1, more) > AuraDrive.reach(v1, calm), "more tails, longer flames");
+        helper.assertTrue(AuraDrive.flicker(v1, fight) > AuraDrive.flicker(v1, calm), "a fight makes them flicker harder");
+        helper.assertTrue(AuraDrive.of(null, CloakLooks.Look.NONE, 1f).power() == 0f, "no cloak, no flames");
+        helper.assertFalse(com.noirm.impact.PowerMoments.Form.CLOAK.rings(), "the cloak's moment throws no rings");
+        helper.assertTrue(com.noirm.impact.PowerMoments.Form.SAGE.rings(), "other forms keep theirs");
         helper.succeed();
     }
 

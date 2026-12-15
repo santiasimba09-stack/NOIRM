@@ -15,9 +15,10 @@ import java.util.List;
  * @param name      who it is (for people reading the file; the game shows {@code biju.noirm.<beast>})
  * @param features  {@link #FEATURES}: what grows out of the shell
  * @param particles a particle kind from {@link EffectDef#PARTICLES}: what boils off the cloak
+ * @param aura      the flame shroud for each stage (version 1, version 2, full mode)
  */
 public record CloakDef(int beast, String name, Tones v1, Tones v2, Tones full, Shell shell, Tail tail, List<String> features,
-                       String particles) {
+                       String particles, Aura aura) {
     public static final List<String> FEATURES = List.of("fox_ears", "cat_ears", "round_ears", "horns", "ox_horns", "shell_spikes",
             "wings", "crest");
     public static final List<String> TAIL_STYLES = List.of("fox", "cat", "raccoon", "shell", "monkey", "horse", "slug", "insect", "ox");
@@ -31,8 +32,15 @@ public record CloakDef(int beast, String name, Tones v1, Tones v2, Tones full, S
             Shell.CODEC.optionalFieldOf("shell", Shell.DEFAULT).forGetter(CloakDef::shell),
             Tail.CODEC.optionalFieldOf("tail", Tail.DEFAULT).forGetter(CloakDef::tail),
             oneOf(FEATURES, "feature").listOf().optionalFieldOf("features", List.of()).forGetter(CloakDef::features),
-            oneOf(EffectDef.PARTICLES, "particle kind").optionalFieldOf("particles", "bubble").forGetter(CloakDef::particles)
+            oneOf(EffectDef.PARTICLES, "particle kind").optionalFieldOf("particles", "bubble").forGetter(CloakDef::particles),
+            Aura.CODEC.optionalFieldOf("aura", Aura.DEFAULT).forGetter(CloakDef::aura)
     ).apply(i, CloakDef::new));
+
+    /** The older constructor, without an aura section: every stage gets the default flames. */
+    public CloakDef(int beast, String name, Tones v1, Tones v2, Tones full, Shell shell, Tail tail, List<String> features,
+                    String particles) {
+        this(beast, name, v1, v2, full, shell, tail, features, particles, Aura.DEFAULT);
+    }
 
     static Codec<String> oneOf(List<String> allowed, String what) {
         return Codec.STRING.comapFlatMap(s -> allowed.contains(s) ? DataResult.success(s)
@@ -41,6 +49,11 @@ public record CloakDef(int beast, String name, Tones v1, Tones v2, Tones full, S
 
     public boolean has(String feature) {
         return features.contains(feature);
+    }
+
+    /** The flames for a look: full mode, version 2 or version 1. */
+    public Flame flame(int version, boolean fullMode) {
+        return fullMode ? aura.full : version >= 2 ? aura.v2 : aura.v1;
     }
 
     /** The tones for a look: full mode, version 2 or version 1. */
@@ -94,5 +107,55 @@ public record CloakDef(int beast, String name, Tones v1, Tones v2, Tones full, S
                 Codec.floatRange(0f, 1f).optionalFieldOf("sway", DEFAULT.sway).forGetter(Tail::sway),
                 Codec.floatRange(0f, 1f).optionalFieldOf("spread", DEFAULT.spread).forGetter(Tail::spread)
         ).apply(i, Tail::new));
+    }
+
+    /**
+     * The flame shroud (since the owner's 2026-12-14 pass): the cloak's chakra burning off the body's outline like the
+     * show's Nine-Tails Chakra Mode, one {@link Flame} per stage. Drawn by {@code client/vfx/CloakLayer} through
+     * {@code client/vfx/AuraDrive}, which decides how strong it burns right now (calm or fighting, and later the beast's
+     * chakra pool and the mode's limiter).
+     */
+    public record Aura(Flame v1, Flame v2, Flame full) {
+        public static final Aura DEFAULT = new Aura(Flame.V1, Flame.V2, Flame.FULL);
+        public static final Codec<Aura> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Flame.codec(Flame.V1).optionalFieldOf("v1", Flame.V1).forGetter(Aura::v1),
+                Flame.codec(Flame.V2).optionalFieldOf("v2", Flame.V2).forGetter(Aura::v2),
+                Flame.codec(Flame.FULL).optionalFieldOf("full", Flame.FULL).forGetter(Aura::full)
+        ).apply(i, Aura::new));
+    }
+
+    /**
+     * One stage's flames.
+     *
+     * @param style  {@link #STYLES}: {@code boil} (version 1: bubbling chakra rising in blobs), {@code smoke} (version 2: dark,
+     *               ragged and slow), {@code flame} (full mode: sharp tongues licking straight up), {@code wisp} (thin and
+     *               airy: steam, spores)
+     * @param reach  blocks the flames stand off the skin at full strength
+     * @param alpha  0–1: how solid the flames are
+     * @param calm   0–1: how hard they flicker out of a fight
+     * @param battle 0–1: how hard they flicker in one
+     * @param trail  0–1: how far they stream behind you when you run
+     */
+    public record Flame(String style, float reach, float alpha, float calm, float battle, float trail) {
+        public static final List<String> STYLES = List.of("flame", "boil", "smoke", "wisp");
+        public static final Flame V1 = new Flame("boil", 0.10f, 0.55f, 0.25f, 0.7f, 0.45f);
+        public static final Flame V2 = new Flame("smoke", 0.13f, 0.7f, 0.3f, 0.8f, 0.45f);
+        public static final Flame FULL = new Flame("flame", 0.12f, 0.75f, 0.3f, 0.9f, 0.5f);
+
+        static Codec<Flame> codec(Flame d) {
+            return RecordCodecBuilder.create(i -> i.group(
+                    oneOf(STYLES, "flame style").optionalFieldOf("style", d.style).forGetter(Flame::style),
+                    Codec.floatRange(0f, 0.6f).optionalFieldOf("reach", d.reach).forGetter(Flame::reach),
+                    Codec.floatRange(0f, 1f).optionalFieldOf("alpha", d.alpha).forGetter(Flame::alpha),
+                    Codec.floatRange(0f, 1f).optionalFieldOf("calm", d.calm).forGetter(Flame::calm),
+                    Codec.floatRange(0f, 1f).optionalFieldOf("battle", d.battle).forGetter(Flame::battle),
+                    Codec.floatRange(0f, 1f).optionalFieldOf("trail", d.trail).forGetter(Flame::trail)
+            ).apply(i, Flame::new));
+        }
+
+        /** The shader mode for this style (client/vfx/Chakra.SHROUD + the style's index). */
+        public int styleIndex() {
+            return Math.max(0, STYLES.indexOf(style));
+        }
     }
 }

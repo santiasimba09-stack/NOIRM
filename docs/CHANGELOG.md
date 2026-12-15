@@ -2,6 +2,24 @@
 
 Newest first. One entry per working session or PR.
 
+## 2026-12-15 — The flame shroud for the beast cloak (unreleased) (branch `claude/project-thread-9xslfv`; protocol 58, no packet change)
+
+The owner's ask: the circle on transforming gone, the 0.47.1 fire particles gone, and an aura like the show's Nine-Tails
+Chakra Mode for every beast, built so a bijū chakra pool and a chakra-mode limiter can drive it later.
+
+- **No circle:** the glow disc behind a cloaked body, the burst's rings and halo, and the beast cloak's power-moment
+  rings and flash are gone (other forms keep theirs: `PowerMoments.Form.rings`).
+- **No particle aura and no flame tongues on the skin:** `ClientCloaks.aura` and the cloak's flame quads are gone (the
+  beast's own bits that float off, like bubbles, sand and steam, stay for now).
+- **The flame shroud** (`client/vfx/ShroudMesh`, shader modes 6–9): every body part wrapped a little way out,
+  see-through over the body, its outline torn into flames that rise; taller off the head and shoulders, streaming back a
+  little when you run. Each beast's file gives each stage a style (`flame`, `boil`, `smoke`, `wisp`) and numbers
+  (`aura` in `vfx/cloak/<n>.json`); Kurama bubbles in version 1, smokes in version 2, burns in sharp flames in full mode.
+- **It varies:** `vfx/AuraDrive` gives each wearer a power (from the tails out today; the chakra pool and the limiter
+  plug in through `AuraDrive.source`) and a battle level (hurt, swinging or lashing flares it; it settles after 5 s).
+- **Tails** 1.3× longer and 1.35× thicker, half the idle sway, a little steadier at the tips.
+- Test: `eachStageHasItsOwnFlamesAndTheDriveVaries`.
+
 ## 2026-12-11 — The owner's cloak and gore pass (= v0.47.1) (branch `claude/project-thread-88nn9f`; protocol 58, no packet change)
 
 The owner's ask after 0.46.0. Notes: [`WAVE_UNIQUE_RUNS.md`](WAVE_UNIQUE_RUNS.md) ("0.47.1").

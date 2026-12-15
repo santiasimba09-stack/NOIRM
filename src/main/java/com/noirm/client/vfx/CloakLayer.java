@@ -4,6 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.noirm.Noirm;
 import com.noirm.biju.CloakLooks;
+import com.noirm.vfx.AuraDrive;
 import com.noirm.vfx.VfxSettings;
 import com.noirm.vfx.fx.CloakDef;
 import com.noirm.vfx.fx.EffectDef;
@@ -63,10 +64,12 @@ public class CloakLayer<T extends LivingEntity, M extends HumanoidModel<T>> exte
     static final float FULL_ALPHA = 0.85f;
     /** The coat breathes: its opacity swings by this share. */
     static final float BREATH = 0.08f;
-    /** Flames root this far off the skin (blocks), and there are this many times more of them, this much taller. */
-    static final float FLAME_ROOT = 0.03f;
-    static final float FLAMES_MORE = 1.8f;
-    static final float FLAMES_TALLER = 1.25f;
+    /** The shroud's tops stand up off the head and shoulders by this share of its reach (sharp flames more). */
+    static final float RISE = 0.8f, RISE_FLAME = 1.3f;
+    /** A runner's flames stream back this far (blocks) at sprint speed, times the stage's {@code trail}. */
+    static final float TRAIL = 0.35f;
+    /** Sprinting, blocks per tick. */
+    static final float SPRINT = 0.28f;
     /** Ears, horns and wings grow from just off the head and back. */
     static final float FEATURE_INFLATE = 0.06f;
 
@@ -119,24 +122,22 @@ public class CloakLayer<T extends LivingEntity, M extends HumanoidModel<T>> exte
             CloakDef.Shell shell = def.shell();
             int ink = level.ink ? Chakra.INK : 0;
             float breath = 1f - BREATH + BREATH * Mth.sin(time * 3.1f + seed * 0.37f);
-            float height = shell.flameHeight() * scale * FLAMES_TALLER * pop;
+            AuraDrive.Drive drive = AuraDrive.of(entity, look, ClientCloaks.battle(id));
+            boolean v2 = look.version() >= 2;
             if (look.full()) {
                 // the body glows in the beast's full-mode colour (Kurama: gold) with the seal marks
                 coat(poseStack, buffers, model, def.full().mid(), FULL_ALPHA * breath);
                 model.renderToBuffer(poseStack, buffers.getBuffer(MARKS_TYPE), LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, 1f, 1f, 1f, 1f);
-                flames(buffers, poseStack, level, Math.round(shell.flames() * 1.6f * FLAMES_MORE), height * 1.2f, time, seed, row, 0.85f,
-                        FLAME_ROOT, ink);
             } else {
-                boolean v2 = look.version() >= 2;
                 coat(poseStack, buffers, model, tones.mid(), (v2 ? V2_ALPHA : shell.alpha()) * breath);
-                int flames = Math.round(shell.flames() * (v2 ? 1.4f : FLAMES_MORE));
-                flames(buffers, poseStack, level, flames, height * (v2 ? 0.9f : 1f), time, seed, row, v2 ? 0.85f : 0.92f, FLAME_ROOT, ink);
                 features(buffers, def, level, FEATURE_INFLATE, time, seed, row, v2 ? V2_ALPHA : Math.min(0.92f, shell.alpha() + 0.15f), ink);
                 if (v2) {
                     model.renderToBuffer(poseStack, buffers.getBuffer(SKELETON_TYPE), LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY,
                             1f, 1f, 1f, 1f);
                 }
             }
+            shroud(buffers, poseStack, entity, partialTick, def.flame(look.version(), look.full()), drive, level, scale, pop, row, ink,
+                    seed);
         }
         if (effects) {
             effectShells(buffers, poseStack, id, level, entity.level().getGameTime() + partialTick, time, seed, scale);
@@ -153,6 +154,47 @@ public class CloakLayer<T extends LivingEntity, M extends HumanoidModel<T>> exte
     private static void coat(PoseStack poseStack, MultiBufferSource buffers, HumanoidModel<?> model, int rgb, float alpha) {
         model.renderToBuffer(poseStack, buffers.getBuffer(COAT_TYPE), LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY,
                 (rgb >> 16 & 0xFF) / 255f, (rgb >> 8 & 0xFF) / 255f, (rgb & 0xFF) / 255f, alpha);
+    }
+
+    /**
+     * The flame shroud (the owner's 2026-12-14 pass, after the show's Nine-Tails Chakra Mode): every body part wrapped a
+     * little way out, see-through over the body, its outline torn into flames that rise, flicker harder in a fight and
+     * stream back behind a runner. The stage's {@link CloakDef.Flame} picks the style; {@link AuraDrive} says how strong.
+     */
+    private void shroud(MultiBufferSource buffers, PoseStack poseStack, T entity, float partialTick, CloakDef.Flame flame,
+                        AuraDrive.Drive drive, VfxSettings.Intensity level, float scale, float pop, int row, int ink, int seed) {
+        if (cubes.isEmpty() || drive.power() <= 0f) {
+            return;
+        }
+        Matrix3f root = poseStack.last().normal();
+        Vector3f up = root.transform(new Vector3f(0, -1, 0)).normalize();
+        Vector3f feet = poseStack.last().pose().transformPosition(new Vector3f(0, 1.5f, 0));
+        // which way it moves, in view space: world -> model (undo the body's turn and the renderer's flip) -> view
+        double dx = entity.getX() - entity.xo, dz = entity.getZ() - entity.zo;
+        float speed = (float) Math.sqrt(dx * dx + dz * dz);
+        Vector3f back = new Vector3f(0, 0, 1);
+        float trail = 0f;
+        if (speed > 0.02f) {
+            float yaw = Mth.lerp(partialTick, entity.yBodyRotO, entity.yBodyRot);
+            Vector3f d = new Vector3f((float) -dx, 0f, (float) -dz).normalize();
+            float ang = (float) Math.toRadians(yaw - 180f), c = Mth.cos(ang), sn = Mth.sin(ang);
+            float mx = d.x * c + d.z * sn, mz = -d.x * sn + d.z * c; // turn about y (as Axis.YP does)
+            d.set(-mx, -d.y, mz);                                    // the renderer's flip (scale -1, -1, 1)
+            back = d;
+            trail = TRAIL * flame.trail() * Math.min(1f, speed / SPRINT) * scale;
+        }
+        back = root.transform(back).normalize();
+        float reach = AuraDrive.reach(flame, drive) * scale * pop;
+        float rise = reach * (flame.style().equals("flame") ? RISE_FLAME : RISE);
+        float energy = AuraDrive.flicker(flame, drive);
+        float alpha = AuraDrive.alpha(flame, drive);
+        int mode = Chakra.SHROUD + flame.styleIndex();
+        VertexConsumer vc = buffers.getBuffer(Chakra.SHELL);
+        for (int i = 0; i < cubes.size(); i++) {
+            boolean head = paths.get(i).startsWith("head");
+            ShroudMesh.draw(vc, poses.get(i), cubes.get(i), level.rings, level.stacks, reach * (head ? 1.1f : 1f), up, feet, back,
+                    rise, trail, mode, row, energy, alpha, ink, seed + i * 17);
+        }
     }
 
     /** The cubes of the body's parts (head, torso, arms, legs and their segments), one per segment, with their poses. */
