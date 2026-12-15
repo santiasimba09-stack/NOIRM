@@ -24,6 +24,9 @@ system"; numbers: `TUNING.md` (rows marked 0.48).
   at bond 50. `/noirm beast` shows the step, mood, its chakra and its power.
 - **A power per beast** (`biju/BeastPowers`): sand, blue fire, shell, lava, steam, acid, wings, ink and tentacles,
   sensing.
+- CI: the game-test job now fails when any required test fails. Gradle exits 0 on failed game tests, so a red test
+  used to leave the job green (it hid this branch's own first failure: poison can't touch zombies, so Saiken's acid now
+  turns to Wither on the undead).
 - 64 lang keys. Tests: `BeastSystemGameTests` (6 tests); `tailsLashAnEnemyInReach` now checks the wind-up;
   `syncPacketKeepsItsValues` carries the beast's chakra.
 

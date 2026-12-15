@@ -296,7 +296,7 @@ host; a good bond lets it break genjutsu; each beast grants its own powers. Cano
   mood, its chakra and its power.
 - **Each beast's power** (`biju/BeastPowers`): Shukaku's sand (guards more, slows), Matatabi's blue fire, Isobu's
   shell (less damage), Son Gokū's lava (burns, harder hits), Kokuō's steam (speed, far knockback), Saiken's acid
-  (poison), Chōmei's wings (soft falls, high jumps), Gyūki's ink and tentacles (reach, grabs, blindness), Kurama's
+  (poison; Wither on the undead, whom poison can't touch), Chōmei's wings (soft falls, high jumps), Gyūki's ink and tentacles (reach, grabs, blindness), Kurama's
   sensing (monsters after you glow) and the fastest refill.
 - Later: summoning the beast outside your body, and sharing the cloak with your crew (canon: Naruto in the war).
 

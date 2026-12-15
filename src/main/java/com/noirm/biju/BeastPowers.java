@@ -6,6 +6,7 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.MobType;
 import net.minecraft.world.entity.player.Player;
 
 /**
@@ -113,7 +114,9 @@ public final class BeastPowers {
             case 1 -> target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, SAND_TICKS, 1), owner);
             case 2 -> target.setSecondsOnFire(MATATABI_FIRE);
             case 4 -> target.setSecondsOnFire(SON_FIRE);
-            case 6 -> target.addEffect(new MobEffectInstance(MobEffects.POISON, ACID_TICKS, 1), owner);
+            // Poison can't touch the undead, so Saiken's acid eats them as Wither instead.
+            case 6 -> target.addEffect(new MobEffectInstance(target.getMobType() == MobType.UNDEAD
+                    ? MobEffects.WITHER : MobEffects.POISON, ACID_TICKS, 1), owner);
             case 8 -> target.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, INK_TICKS, 0), owner);
             default -> { }
         }
