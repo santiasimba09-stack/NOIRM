@@ -36,6 +36,10 @@ public final class ClientCloaks {
         CloakLooks.Look look = CloakLooks.Look.NONE;
         final TailRig rig = new TailRig();
         final int seed;
+        /** 0 calm … 1 fighting, eased (see {@link #BATTLE_HOLD}). */
+        float battle;
+        /** The game tick of the last sign of a fight (hurt, swinging, a tail lashing). */
+        long lastFight = Long.MIN_VALUE / 2;
 
         State(int id) {
             seed = (id * 2654435761L >>> 16) == 0 ? 1 : (int) ((id * 2654435761L >>> 16) & 0x7FFF);
@@ -43,6 +47,10 @@ public final class ClientCloaks {
     }
 
     private static final Map<Integer, State> STATES = new HashMap<>();
+    /** A fight keeps the flames wild this many ticks after its last sign. */
+    static final int BATTLE_HOLD = 100;
+    /** How fast the flames flare up when a fight starts, and settle after it (share per tick). */
+    static final float BATTLE_UP = 0.2f, BATTLE_DOWN = 0.025f;
     private static ClientLevel world;
 
     private ClientCloaks() {}
@@ -73,6 +81,12 @@ public final class ClientCloaks {
         return STATES.entrySet();
     }
 
+    /** 0 calm … 1 fighting, for the flames' flicker ({@link AuraDrive}). */
+    public static float battle(int entity) {
+        State state = STATES.get(entity);
+        return state == null ? 0f : state.battle;
+    }
+
     /** The cloak's tones for {@code look} (its beast's file). */
     public static Tones tones(CloakLooks.Look look) {
         return VfxDefs.cloak(look.beast()).tones(look.version(), look.full());
@@ -82,6 +96,10 @@ public final class ClientCloaks {
         State state = STATES.get(lash.entity());
         if (state != null) {
             state.rig.lash(lash.tail(), new Vec3(lash.x(), lash.y(), lash.z()));
+            Minecraft mc = Minecraft.getInstance();
+            if (mc.level != null) {
+                state.lastFight = mc.level.getGameTime();
+            }
         }
     }
 
@@ -131,6 +149,12 @@ public final class ClientCloaks {
                 state.rig.update(living, VfxDefs.FALLBACK, 0, 0, 1f, time);
                 continue;
             }
+            long now = mc.level.getGameTime();
+            if (living.hurtTime > 0 || living.swinging) {
+                state.lastFight = now;
+            }
+            float target = now - state.lastFight < BATTLE_HOLD ? 1f : 0f;
+            state.battle = target > state.battle ? Math.min(target, state.battle + BATTLE_UP) : Math.max(target, state.battle - BATTLE_DOWN);
             CloakDef def = VfxDefs.cloak(look.beast());
             VfxSettings.Intensity level = VfxSettings.at(entity.distanceToSqr(eye));
             int links = Math.max(4, Math.round(def.tail().segments() * level.links));

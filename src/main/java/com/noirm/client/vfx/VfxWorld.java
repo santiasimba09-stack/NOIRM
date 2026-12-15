@@ -32,6 +32,8 @@ import java.util.Map;
  */
 @Mod.EventBusSubscriber(modid = Noirm.MOD_ID, value = Dist.CLIENT)
 public final class VfxWorld {
+    /** Tails are drawn this much thicker than their files say (the owner, 2026-12-14: "make the tails bigger"). */
+    static final float TAIL_THICK = 1.35f;
     private static final int MAX_LINKS = Tubes.MAX_POINTS - 1;
     private static final float[] CX = new float[MAX_LINKS + 1], CY = new float[MAX_LINKS + 1], CZ = new float[MAX_LINKS + 1];
     private static final float[] CR = new float[MAX_LINKS + 1];
@@ -76,7 +78,7 @@ public final class VfxWorld {
                 VertexConsumer vc = buffers.getBuffer(Chakra.SHELL);
                 drewShell = true;
                 float alpha = look.version() >= 2 ? 0.86f : look.full() ? 0.8f : Math.min(0.9f, def.shell().alpha() + 0.12f);
-                float thick = def.tail().thickness() * living.getBbHeight() / 1.8f * pop;
+                float thick = def.tail().thickness() * TAIL_THICK * living.getBbHeight() / 1.8f * pop;
                 int sides = level == VfxSettings.Intensity.LOW ? 5 : level == VfxSettings.Intensity.HIGH ? 7 : 10;
                 for (int t = 0; t < rig.tails(); t++) {
                     tail(vc, pose, normal, rig, t, partial, eye, thick, def.tail().style(), sides, row, alpha,

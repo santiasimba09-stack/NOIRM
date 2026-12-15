@@ -33,6 +33,8 @@ import java.util.Map;
 public final class Chakra {
     /** The shader's modes (vertex colour green). */
     public static final int SHELL_MODE = 0, FLAME = 1, TUBE = 2, HALO = 3, RING = 4, FLAT = 5;
+    /** The beast cloak's flame shroud: this plus the style's index ({@code CloakDef.Flame#styleIndex}, 0–3). */
+    public static final int SHROUD = 6;
     /** Flags (the overlay coordinate). */
     public static final int INK = 1;
 

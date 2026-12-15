@@ -14,9 +14,16 @@ import net.minecraft.world.phys.Vec3;
  * start ({@link #x(int, int, float)} etc.).
  */
 public final class TailRig {
+    /*
+     * The owner, 2026-12-14: "the tails bigger, and don't move that much; the physics and how they look is awesome tho".
+     * So: longer (LENGTH) and thicker (VfxWorld.TAIL_THICK), half the idle sway (SWAY), and the tips follow their rest
+     * curve a little harder and carry a little less swing (STIFF_TIP, DAMPING). Lashes are unchanged.
+     */
+    static final float LENGTH = 1.3f;
+    static final float SWAY = 0.5f;
     static final float STIFF_ROOT = 0.3f;
-    static final float STIFF_TIP = 0.09f;
-    static final float DAMPING = 0.82f;
+    static final float STIFF_TIP = 0.12f;
+    static final float DAMPING = 0.79f;
     static final int ITERATIONS = 3;
     static final int LASH_TICKS = 7;
 
@@ -60,7 +67,7 @@ public final class TailRig {
         double rootX = e.getX() + bx * 0.16 * scale;
         double rootY = e.getY() + 0.74 * scale * crouch;
         double rootZ = e.getZ() + bz * 0.16 * scale;
-        float seg = t.length() * scale / linkCount;
+        float seg = t.length() * LENGTH * scale / linkCount;
         float fan = count == 1 ? 0f : t.spread() * Math.min(2.6f, 0.42f * (count - 1));
         for (int i = 0; i < count; i++) {
             float a = count == 1 ? 0f : -fan / 2 + fan * i / (count - 1);
@@ -80,8 +87,8 @@ public final class TailRig {
             for (int s = 1; s <= linkCount; s++) {
                 float u = s / (float) linkCount;
                 float elev = elev0 + t.curl() * 1.25f * (float) Math.pow(u, 1.3);
-                float sway = Mth.sin(time * 1.25f + i * 1.9f + u * 2.2f) * t.sway() * 0.6f * u;
-                float bob = Mth.sin(time * 0.9f + i * 2.7f + u * 1.6f) * t.sway() * 0.25f * u;
+                float sway = Mth.sin(time * 1.25f + i * 1.9f + u * 2.2f) * t.sway() * SWAY * 0.6f * u;
+                float bob = Mth.sin(time * 0.9f + i * 2.7f + u * 1.6f) * t.sway() * SWAY * 0.25f * u;
                 float ce = Mth.cos(elev), se = Mth.sin(elev);
                 float dx = hx * ce + sx * sway, dy = se + bob, dz = hz * ce + sz * sway;
                 float dl = Mth.sqrt(dx * dx + dy * dy + dz * dz);

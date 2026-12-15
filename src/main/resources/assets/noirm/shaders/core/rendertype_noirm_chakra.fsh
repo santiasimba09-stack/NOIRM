@@ -2,7 +2,8 @@
 
 // NOIRM chakra: cel bands with a soft edge, a bright core and a dark rim from a palette ramp (Sampler0: one row per
 // palette, edge -> mid -> core), noise that boils and rises, and an ink line at the silhouette (manga style). Modes:
-// 0 shell (a liquid skin), 1 flame tongue, 2 tail tube, 3 soft glow, 4 shockwave ring, 5 flat sheet (wings, fins).
+// 0 shell (a liquid skin), 1 flame tongue, 2 tail tube, 3 soft glow, 4 shockwave ring, 5 flat sheet (wings, fins),
+// 6-9 the beast cloak's flame shroud (6 flame, 7 boil, 8 smoke, 9 wisp; UV0.y is the height above the feet, b the energy).
 
 #moj_import <fog.glsl>
 
@@ -86,6 +87,49 @@ void main() {
         if (inked && d > 0.8) {
             colour = inkColour;
             alpha = max(alpha, alphaIn * 0.85) * (1.0 - smoothstep(0.6, 1.0, y));
+        }
+    } else if (mode >= 6 && mode <= 9) {
+        // the flame shroud: see-through where it lies over the body, its outline torn into flames that rise
+        int style = mode - 6;
+        vec3 n = normalize(viewNormal);
+        vec3 v = normalize(-viewPos);
+        float rim = 1.0 - clamp(abs(dot(n, v)), 0.0, 1.0);
+        float energy = param;
+        float h = uv.y;
+        float a = uv.x * TAU;
+        float speed = mix(0.8, 2.6, energy) * (style == 2 ? 0.7 : style == 3 ? 1.2 : 1.0);
+        float stretch = style == 0 ? 2.3 : style == 1 ? 1.2 : style == 2 ? 1.6 : 3.0; // tongues taller than wide
+        float freq = style == 1 ? 3.0 : 2.4;
+        vec3 q = vec3(cos(a) * freq * 0.5, sin(a) * freq * 0.5, h * freq / stretch - t * speed) + seed * 0.731;
+        float f = fbm(q);
+        float bubbles = 0.0;
+        if (style == 1) {
+            float cells = 1.0 - abs(noise(q * 1.8 + vec3(0.0, 0.0, -t * 0.6)) * 2.0 - 1.0);
+            bubbles = smoothstep(0.75, 0.95, cells);
+            f = mix(f, cells, 0.35);
+        }
+        f += 0.06 * energy * sin(t * speed * 4.0 + h * 5.0 + seed);
+        float edge = smoothstep(0.45, 1.0, rim);
+        float cut = mix(0.28, 0.74, edge) - 0.12 * energy;
+        float tongue = smoothstep(cut, cut + 0.05, f);
+        float over = 0.16 * (1.0 - edge) * (0.7 + 0.6 * f);
+        float heat = clamp(0.3 + (f - cut) * 2.6 + (1.0 - edge) * 0.25 + bubbles * 0.3, 0.0, 1.0);
+        if (style == 2) {
+            heat *= 0.75;
+        }
+        colour = ramp(row, cel(heat, 4.0));
+        alpha = alphaIn * max(over, tongue * (0.7 + 0.3 * f));
+        if (style == 3) {
+            alpha *= 0.7;
+        }
+        if (inked && edge > 0.3) {
+            float d = f - cut;
+            float ink = (1.0 - smoothstep(0.03, 0.06, d)) * smoothstep(-0.005, 0.01, d);
+            colour = mix(colour, inkColour, ink);
+            alpha = mix(alpha, max(alpha, alphaIn * 0.9), ink * edge);
+        }
+        if (alpha < 0.01) {
+            discard;
         }
     } else if (mode == 3) {
         // a soft halo (drawn additively)

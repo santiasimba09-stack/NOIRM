@@ -17,6 +17,10 @@ Inuzuka hound) on top of NOIRM APX 0.1 (= v0.18.0, the baseline). Details: [`CHA
 
 ## In progress
 
+- **The beast cloak's flame shroud** (2026-12-15, branch `claude/project-thread-9xslfv`, not merged; the owner tests it
+  on his PC): no circle and no particle aura; a flame outline per beast and stage that flickers harder in a fight and
+  trails when running, driven by `vfx/AuraDrive` (the hook for a bijū chakra pool and a mode limiter); bigger, calmer
+  tails. Next: tail attacks and guards (plan in the task's report). Notes: [`CHANGELOG.md`](CHANGELOG.md).
 - **The owner's cloak and gore pass (= v0.47.1)** (2026-12-11, branch `claude/project-thread-88nn9f`): the beast
   cloak loses its outer shell and becomes a coat on the body with more flames and the old glow aura; gore loses all
   blood and gashes, bruises stay faint, lost limbs are rarer and never the head. Notes:

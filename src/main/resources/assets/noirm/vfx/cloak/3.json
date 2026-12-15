@@ -37,5 +37,31 @@
   "features": [
     "shell_spikes"
   ],
-  "particles": "bubble"
+  "particles": "bubble",
+  "aura": {
+    "v1": {
+      "style": "boil",
+      "reach": 0.1,
+      "alpha": 0.55,
+      "calm": 0.25,
+      "battle": 0.7,
+      "trail": 0.45
+    },
+    "v2": {
+      "style": "smoke",
+      "reach": 0.13,
+      "alpha": 0.7,
+      "calm": 0.3,
+      "battle": 0.8,
+      "trail": 0.45
+    },
+    "full": {
+      "style": "flame",
+      "reach": 0.12,
+      "alpha": 0.75,
+      "calm": 0.3,
+      "battle": 0.9,
+      "trail": 0.5
+    }
+  }
 }
