@@ -284,7 +284,8 @@ public final class BladeGameTests {
         target.setHealth(NINJA_HEALTH);
         helper.runAfterDelay(BladeEvents.BLEED_SECONDS * 20 + 5, () -> {
             float bled = NINJA_HEALTH - target.getHealth();
-            helper.assertTrue(bled >= BladeEvents.BLEED_DAMAGE * (BladeEvents.BLEED_SECONDS - 0.5f), "it bled for a few seconds: " + bled);
+            helper.assertTrue(bled >= BladeEvents.BLEED_DAMAGE * (BladeEvents.BLEED_SECONDS - 0.5f), "it bled for a few seconds: " + bled + " (tails " + target.tails()
+                    + ", clan " + target.clanId() + ", absorbing " + target.getAbsorptionAmount() + ")");
             helper.assertTrue(BladeEvents.bleedTicks(target) == 0, "and stopped");
             clearAround(helper);
         });
@@ -394,7 +395,7 @@ public final class BladeGameTests {
         SparringNinja ninja = helper.spawnWithNoFreeWill(NoirmEntities.SPARRING_NINJA.get(), x, 1f, z);
         ninja.setCombatStyle(CombatData.DEFAULT_STYLE);
         ninja.joinClan(clan);
-        return ninja;
+        return steady(ninja); // no random tailed beast (it heals) or pills to undo the bleed checked here
     }
 
     private static float modifier(ItemStack stack, Attribute attribute) {

@@ -191,6 +191,8 @@ Root-caused on 2026-12-15 (beast-system branch; fix-flaky skill causes 13-15), o
 `npcAburameKeepsDistanceAndSpheres`, `theWorldRollIsTheSameForTheSameSeed`, `settlementsKeepClearOfHiddenVillages`,
 `wardsBuildTheSameVillageAsTheCore`, `deepForestEmergesUnderTheEnemy`, `killingTheScoutCallsTheHuntOff`, `beatenNinjaSinks`.
 `dodgeIntoCounterLandsBehind` got steady ninjas and a fuller failure message; watch it.
+`tonfaCrushesClawsBleedNodachiShoves` failed once on main right after the 0.48.0 merge (bled 2.0 of 3): steady ninjas
+and a fuller message; watch it.
 
 Still not root-caused (1-2 failures each in 123 past CI runs): `woodCloneFanOutTrapAndStandIn` (timeout),
 `expandingCubeErasesAndHurts`, `shieldsBlockWhileGuarding`, `anOutpostsChestsHoldSupplies`, `ninjaLandsAndStandsOnWater`
