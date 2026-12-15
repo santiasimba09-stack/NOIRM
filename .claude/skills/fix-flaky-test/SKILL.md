@@ -62,9 +62,7 @@ Goal: after the fix a red test is always a real failure. Don't "fix" by adding r
 - Remove the test from the flaky list in `docs/STATUS.md` once it has passed 3 full runs (CI counts); add the cause to
   this list if it's new, and a line in the CHANGELOG.
 
-## Current flaky list (from `docs/STATUS.md`, none root-caused)
-`woodlockingwallclosesthensplinters`, `outpostisbuilt`, `vacuumwavecutsallaround`, `despawnrules` (mostly on a fresh
-world), `groupmatesjointhefight`, `dodgeIntoCounterLandsBehind`, `wavesRollOverAndCarry`, `ninjasCastFromTheirOwnSet`,
-`killingTheScoutCallsTheHuntOff`, `heavyHitsSplatAgainstWalls`, `catchingAMobChangesWhatItDoes`,
-`aHurtNinjaSwallowsABloodPill`, `amaterasuBurnsThroughWater` (no burn damage in 50 ticks, 2 of 6 full runs),
-`wardsCoverTheHiddenVillage` (seed-dependent; the sweep fix is in).
+## Current flaky list
+Kept in `docs/STATUS.md` "Known flaky tests" (one list, so it can't drift). Count failures across past CI runs with
+`gh api "repos/{owner}/{repo}/actions/runs?per_page=100"` and each test job's log: a test that fails on several
+branches is a real flake, one that fails on one branch is usually that branch's bug.

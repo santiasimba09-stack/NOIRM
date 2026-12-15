@@ -1,6 +1,6 @@
 # Project status
 
-_Last updated: 2026-12-11 · main at 0.47.0 (trait tiers and chakra identity, PR 43); 0.47.1 on the branch · protocol 58 · a short dashboard: history lives in
+_Last updated: 2026-12-15 · main at 0.48.0 (the full beast system) · protocol 60 (59 held for wave 6) · a short dashboard: history lives in
 
 [`status/history.md`](status/history.md) and [`CHANGELOG.md`](CHANGELOG.md)._
 
@@ -17,7 +17,7 @@ Inuzuka hound) on top of NOIRM APX 0.1 (= v0.18.0, the baseline). Details: [`CHA
 
 ## In progress
 
-- **The full beast system** (2026-12-15, branch `claude/project-thread-9xslfv`, not merged; protocol 60, with 59 left to wave 6; the flame shroud before it
+- **The full beast system** (2026-12-15, released as v0.48.0; protocol 60, with 59 left to wave 6; the flame shroud before it
   was merged in PR 45): the beast's own chakra pool (One-Tail 2,000 … Nine-Tails 20,000) opened onto your bar by stage
   and spent first, the cloak lasting as long as that chakra; tails 1.4–1.6× bigger with readable wind-ups (jab, stab,
   sweep, grab, your hit's slam); free tails that guard and swat projectiles for beast chakra; a six-step bond ladder;
@@ -26,7 +26,7 @@ Inuzuka hound) on top of NOIRM APX 0.1 (= v0.18.0, the baseline). Details: [`CHA
 - **The owner's cloak and gore pass (= v0.47.1)** (2026-12-11, branch `claude/project-thread-88nn9f`): the beast
   cloak loses its outer shell and becomes a coat on the body with more flames and the old glow aura; gore loses all
   blood and gashes, bruises stay faint, lost limbs are rarer and never the head. Notes:
-  [`WAVE_UNIQUE_RUNS.md`](WAVE_UNIQUE_RUNS.md). Next: wave 6 "Auras and Sage Mode" (0.48.0).
+  [`WAVE_UNIQUE_RUNS.md`](WAVE_UNIQUE_RUNS.md). Next: wave 6 "Auras and Sage Mode" (0.49.0: 0.48.0 went to the beast system, which landed first).
 - **Unique runs wave 5, "Trait tiers and chakra identity" (= v0.47.0)** (2026-12-11, merged in PR 43 and released): gifts grow in **five tiers** from training (tier V legendary,
   only through a master's new **Raise a gift** lesson); **53 combinations** that awaken when you own their parts;
   all **30 flaws flip** into strengths when overcome; a 2 % chance a death costs a tier; crew mates' gifts grow; the
@@ -186,11 +186,17 @@ Inuzuka hound) on top of NOIRM APX 0.1 (= v0.18.0, the baseline). Details: [`CHA
 
 ## Known flaky tests
 
-Fail now and then while the machine is busy; each passed on the next run (none root-caused):
-`woodlockingwallclosesthensplinters`, `outpostisbuilt`, `vacuumwavecutsallaround`, `despawnrules` (mostly on a freshly
-generated test world), `groupmatesjointhefight`, `dodgeIntoCounterLandsBehind`, `wavesRollOverAndCarry`,
-`ninjasCastFromTheirOwnSet`, `killingTheScoutCallsTheHuntOff` (once in a full run, 2026-12-03), `heavyHitsSplatAgainstWalls`, `catchingAMobChangesWhatItDoes`, `aHurtNinjaSwallowsABloodPill`, `npcAburameKeepsDistanceAndSpheres`, `beatenNinjaSinks` (once each in the Jiraiya wave's full run; passed alone), `amaterasuBurnsThroughWater` (2 of 6 full runs on 2026-12-03: the target took no burn damage in 50 ticks). `ninjaLandsAndStandsOnWater` (once in the living-world wave's fresh full run, 2026-12-09: the ninja stood at y=2.0; passed alone). `badlyHurtLeaveATrail` (once in the world-table wave's fresh full run, 2026-12-10: the bleeding ninja lost health while pacing; passed alone twice).
-`wardsCoverTheHiddenVillage` and `wardsBuildTheSameVillageAsTheCore` (seen on the Jiraiya wave's fresh world) fail for some world seeds (a seed-dependent edge check, seen on the masters wave's fresh test world; not root-caused).
+Root-caused on 2026-12-15 (beast-system branch; fix-flaky skill causes 13-15), off the list after clean CI runs:
+`amaterasuBurnsThroughWater`, `aHurtNinjaSwallowsABloodPill`, `catchingAMobChangesWhatItDoes`, `vacuumWaveCutsAllAround`,
+`npcAburameKeepsDistanceAndSpheres`, `theWorldRollIsTheSameForTheSameSeed`, `settlementsKeepClearOfHiddenVillages`,
+`wardsBuildTheSameVillageAsTheCore`, `deepForestEmergesUnderTheEnemy`, `killingTheScoutCallsTheHuntOff`, `beatenNinjaSinks`.
+`dodgeIntoCounterLandsBehind` got steady ninjas and a fuller failure message; watch it.
+
+Still not root-caused (1-2 failures each in 123 past CI runs): `woodCloneFanOutTrapAndStandIn` (timeout),
+`expandingCubeErasesAndHurts`, `shieldsBlockWhileGuarding`, `anOutpostsChestsHoldSupplies`, `ninjaLandsAndStandsOnWater`
+(lost 0.075 health), `woodlockingwallclosesthensplinters`, `outpostisbuilt`, `despawnrules`, `groupmatesjointhefight`,
+`wavesRollOverAndCarry`, `ninjasCastFromTheirOwnSet`, `heavyHitsSplatAgainstWalls`, `badlyHurtLeaveATrail`,
+`wardsCoverTheHiddenVillage`.
 
 ## Where the rest went
 

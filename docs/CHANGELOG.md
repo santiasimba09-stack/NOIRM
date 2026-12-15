@@ -2,7 +2,7 @@
 
 Newest first. One entry per working session or PR.
 
-## 2026-12-15 — The full beast system (unreleased) (branch `claude/project-thread-9xslfv`; protocol 60 (59 is held for wave 6; whichever lands second bumps at merge): the tail lash effect and the chakra sync changed)
+## 2026-12-15 — The full beast system (= v0.48.0) (branch `claude/project-thread-9xslfv`; protocol 60 (59 is held for wave 6; whichever lands second bumps at merge): the tail lash effect and the chakra sync changed)
 
 The owner's ask: bigger tails with better attacks, tails that defend you, the beast's immense chakra added to your bar
 by stage, a beast that feels alive, and the bond expanded into a full system. Design: `POWERS_DESIGN.md` "The beast
