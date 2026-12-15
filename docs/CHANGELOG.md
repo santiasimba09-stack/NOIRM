@@ -2,7 +2,42 @@
 
 Newest first. One entry per working session or PR.
 
-## 2026-12-15 — The flame shroud for the beast cloak (unreleased) (branch `claude/project-thread-9xslfv`; protocol 58, no packet change)
+## 2026-12-15 — The full beast system (= v0.48.0) (branch `claude/project-thread-9xslfv`; protocol 60 (59 is held for wave 6; whichever lands second bumps at merge): the tail lash effect and the chakra sync changed)
+
+The owner's ask: bigger tails with better attacks, tails that defend you, the beast's immense chakra added to your bar
+by stage, a beast that feels alive, and the bond expanded into a full system. Design: `POWERS_DESIGN.md` "The beast
+system"; numbers: `TUNING.md` (rows marked 0.48).
+
+- **The beast's chakra** (`biju/BeastChakra`): a pool per beast (2,000 per tail, the Nine-Tails 20,000). The cloak
+  opens 25 % (version 1), 60 % (version 2, the beast in control) or all of it (full mode) onto your bar, in the beast's
+  colour and spent first; the cloak lasts as long as that chakra (full mode now drains too, over 150 s) and leaves you
+  tired when it runs dry. The rest goes back; the pool refills with the bond. Asking for chakra and the beast's rescue
+  take from it. `BeastChakra.limiter` is the hook for a later chakra limiter.
+- **Tails** 1.4× (version 1) and 1.6× (version 2, full mode) longer, thicker, with reach to match; the length and
+  thickness now live in `TailLash.lengthScale`/`thickScale` (`TailRig.LENGTH` and `VfxWorld.TAIL_THICK` are gone).
+- **Tail attacks with a wind-up** every client draws: jab, stab, sweep (three or more in reach), grab and throw, and a
+  heavy slam on your own melee hit. Strikes land after the wind-up only if the target is still in reach.
+- **Tail guard** (`biju/TailGuard`): free tails take 60 % of a hit or swat projectiles, for beast chakra; never for a
+  beast that hates you.
+- **Bond ladder, moods, voice, name** (`BondStep`, `BeastMood`, `BeastLife`): six steps that set guarding, refill and
+  version 2's burn (partners don't burn); moods; comments at most once a minute; genjutsu broken at ally; the true name
+  at bond 50. `/noirm beast` shows the step, mood, its chakra and its power.
+- **A power per beast** (`biju/BeastPowers`): sand, blue fire, shell, lava, steam, acid, wings, ink and tentacles,
+  sensing.
+- CI: the game-test job now fails when any required test fails. The step piped Gradle into `tee` without
+  `pipefail`, so Gradle's failing exit code was lost and a red test left the job green (it hid this branch's own first failure: poison can't touch zombies, so Saiken's acid now
+  turns to Wither on the undead).
+- **Flaky tests, root causes** (the owner chose this before merging; 123 past CI runs, only 47 fully clean): sparring
+  ninjas' first-tick dice (a random clan, tailed beast or blood pill) pinned by the new `TestKit.steady`; checks that
+  looked once at something that comes and goes (a cut that heals, a swarm that has flown home) now watch every tick;
+  genjutsu "wander" picks a reachable spot instead of walking into a wall; the Deep Forest never grows inside its own
+  caster; two real bugs: the world roll's beasts shifted when a beast was already held (each beast now has its own
+  random stream), and a hidden village's ward chunk next to an empty village site was left out (a hole in the wall:
+  wards now try every nearby anchor). Fix-flaky skill causes 13-15.
+- 64 lang keys. Tests: `BeastSystemGameTests` (6 tests); `tailsLashAnEnemyInReach` now checks the wind-up;
+  `syncPacketKeepsItsValues` carries the beast's chakra.
+
+## 2026-12-15 — The flame shroud for the beast cloak (merged in PR 45) (branch `claude/project-thread-9xslfv`; protocol 58, no packet change)
 
 The owner's ask: the circle on transforming gone, the 0.47.1 fire particles gone, and an aura like the show's Nine-Tails
 Chakra Mode for every beast, built so a bijū chakra pool and a chakra-mode limiter can drive it later.

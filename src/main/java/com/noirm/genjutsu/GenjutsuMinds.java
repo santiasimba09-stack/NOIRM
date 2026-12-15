@@ -59,6 +59,8 @@ public final class GenjutsuMinds {
         final Vec3 decoy;
         Vec3 phantom;
         long nextMove;
+        /** Where a wandering victim is drifting (radians); NaN until its first step. */
+        double heading = Double.NaN;
 
         Caught(LivingEntity caster, ResourceLocation sceneId, GenjutsuScene scene, long start, long until, Vec3 decoy) {
             this.caster = caster;
@@ -222,6 +224,33 @@ public final class GenjutsuMinds {
         }
     }
 
+    /** Wander steps tried before a lost creature stands still for a moment (walls all round). */
+    private static final int WANDER_TRIES = 8;
+    /** How far one wandering step goes (blocks). */
+    private static final double WANDER_STEP = 5;
+
+    /**
+     * One aimless step for a creature lost in a scene: it drifts on in roughly the same direction
+     * (turning up to a quarter turn each step) and picks a step it can actually walk, so a wall or a
+     * drop doesn't leave it pacing on the spot (the flaky "it wandered off").
+     */
+    private static void wander(Mob mob, Caught caught, net.minecraft.util.RandomSource random) {
+        double base = Double.isNaN(caught.heading) ? random.nextDouble() * Math.PI * 2
+                : caught.heading + (random.nextDouble() - 0.5) * Math.PI * 0.5;
+        for (int i = 0; i < WANDER_TRIES; i++) {
+            // base, then alternately left and right of it, further each time, all the way round
+            double angle = base + (i == 0 ? 0 : ((i + 1) / 2) * (i % 2 == 0 ? -1 : 1) * Math.PI / 4);
+            Vec3 to = mob.position().add(Math.cos(angle) * WANDER_STEP, 0, Math.sin(angle) * WANDER_STEP);
+            net.minecraft.world.level.pathfinder.Path path = mob.getNavigation().createPath(to.x, to.y, to.z, 1);
+            if (path != null && path.canReach() && path.getNodeCount() > 1) {
+                caught.heading = angle;
+                mob.getNavigation().moveTo(path, 0.7);
+                return;
+            }
+        }
+        caught.heading = Double.NaN; // boxed in: try a fresh direction next time
+    }
+
     /** What a caught creature does about what it sees. */
     private static void react(ServerLevel level, Mob mob, Caught caught, long now) {
         var random = mob.getRandom();
@@ -242,9 +271,7 @@ public final class GenjutsuMinds {
                 mob.setTarget(null);
                 if (now >= caught.nextMove || mob.getNavigation().isDone()) {
                     caught.nextMove = now + 30 + random.nextInt(30);
-                    double angle = random.nextDouble() * Math.PI * 2;
-                    Vec3 to = mob.position().add(Math.cos(angle) * 5, 0, Math.sin(angle) * 5);
-                    mob.getNavigation().moveTo(to.x, to.y, to.z, 0.7);
+                    wander(mob, caught, random);
                 }
                 if (now % 4 == 0) {
                     mob.setYHeadRot(mob.getYRot() + (random.nextFloat() - 0.5f) * 90f);

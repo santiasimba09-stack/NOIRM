@@ -459,12 +459,19 @@ public final class PillGameTests {
         floor(helper);
         SparringNinja ninja = helper.spawn(NoirmEntities.SPARRING_NINJA.get(), 1.5f, 1f, 1.5f);
         TrainingDummy dummy = helper.spawn(NoirmEntities.TRAINING_DUMMY.get(), 1.5f, 1f, 0.5f);
+        // A plain ninja: a random clan could bring a healing jutsu or gift that lifts it back over the
+        // blood-pill line before it thinks of the pill (a flaky "the blood pill is swallowed").
+        ninja.joinClan(TestClans.PLAIN);
+        ninja.sealBeast(0);
         NpcPills.setPouch(ninja, NpcPills.Kind.BLOOD, 1);
         NpcPills.setPouch(ninja, NpcPills.Kind.SOLDIER, 1);
         ninja.setHealth(ninja.getMaxHealth() * 0.2f);
         ninja.setTarget(dummy);
         helper.succeedWhen(() -> {
             ninja.setTarget(dummy);
+            if (NpcPills.pouch(ninja, NpcPills.Kind.BLOOD) > 0) {
+                ninja.setHealth(Math.min(ninja.getHealth(), ninja.getMaxHealth() * 0.2f)); // still badly hurt
+            }
             helper.assertTrue(NpcPills.pouch(ninja, NpcPills.Kind.BLOOD) == 0, "the blood pill is swallowed");
             helper.assertTrue(ninja.hasEffect(MobEffects.REGENERATION), "and it heals");
             helper.assertTrue(NpcPills.used(ninja) == 1, "only one at a time");

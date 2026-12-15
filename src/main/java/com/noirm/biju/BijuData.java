@@ -34,6 +34,20 @@ public final class BijuData {
     private float burn;
     /** Game time the beast last spoke to you or the cloak last ended (not saved): the seal stirs for a while after. */
     private long stirredAt = Long.MIN_VALUE / 2;
+    /**
+     * The beast's own chakra, still inside it ({@link BeastChakra}): its pool, minus what it has lent you. -1 until a
+     * beast is sealed (then it starts full).
+     */
+    private float beastChakra = -1f;
+    /** Beast chakra on your bar right now (spent before your own), and the most the cloak opened (not saved). */
+    private float lent, lentMax;
+    /** The beast told you its true name (docs/POWERS_DESIGN.md "The beast system"). */
+    private boolean knowsName;
+    /** Its mood and until when a passing mood lasts (not saved: it wakes up calm). */
+    private BeastMood mood = BeastMood.CALM;
+    private long moodUntil;
+    /** Game time the beast last spoke unprompted (not saved). */
+    private long spokeAt = Long.MIN_VALUE / 2;
 
     public boolean isJinchuriki() {
         return tails > 0;
@@ -58,7 +72,64 @@ public final class BijuData {
             bond = BeastBond.startingBond(tails);
             request = null;
             nextRequestAt = 0;
+            beastChakra = tails > 0 ? BeastChakra.pool(tails) : -1f;
+            lent = 0f;
+            lentMax = 0f;
+            knowsName = false;
+            mood = BeastMood.CALM;
+            moodUntil = 0;
         }
+    }
+
+    /** The beast's chakra still inside it (its full pool until it lends some). */
+    public float beastChakra() {
+        return isJinchuriki() ? (beastChakra < 0f ? BeastChakra.pool(tails) : beastChakra) : 0f;
+    }
+
+    public void setBeastChakra(float value) {
+        beastChakra = isJinchuriki() ? Mth.clamp(value, 0f, BeastChakra.pool(tails)) : -1f;
+    }
+
+    public float lent() {
+        return lent;
+    }
+
+    public float lentMax() {
+        return lentMax;
+    }
+
+    public void setLent(float value, float max) {
+        lentMax = Math.max(0f, max);
+        lent = Mth.clamp(value, 0f, lentMax);
+    }
+
+    public boolean knowsName() {
+        return knowsName;
+    }
+
+    public void setKnowsName(boolean value) {
+        knowsName = value;
+    }
+
+    public BeastMood mood() {
+        return mood;
+    }
+
+    public long moodUntil() {
+        return moodUntil;
+    }
+
+    public void setMood(BeastMood value, long until) {
+        mood = value == null ? BeastMood.CALM : value;
+        moodUntil = until;
+    }
+
+    public long spokeAt() {
+        return spokeAt;
+    }
+
+    public void setSpokeAt(long gameTime) {
+        spokeAt = gameTime;
     }
 
     public int cloakTails() {
@@ -130,6 +201,11 @@ public final class BijuData {
         cloakTicks = cloakStage == 0 ? 0 : Math.max(0, ticks);
         if (cloakStage == 0) {
             cloakTails = 0;
+            if (lent > 0f && beastChakra >= 0f) { // what you didn't spend goes back to the beast
+                beastChakra = Math.min(BeastChakra.pool(tails), beastChakra + lent);
+            }
+            lent = 0f;
+            lentMax = 0f;
         } else if (cloakTails == 0) {
             cloakTails = 1;
         }
@@ -174,6 +250,12 @@ public final class BijuData {
         if (request != null) {
             tag.put("Request", request.save());
         }
+        if (beastChakra >= 0f) {
+            tag.putFloat("BeastChakra", beastChakra + lent); // what's on your bar goes back to it
+        }
+        if (knowsName) {
+            tag.putBoolean("KnowsName", true);
+        }
         return tag;
     }
 
@@ -190,5 +272,11 @@ public final class BijuData {
         chakraCooldown = tag.getInt("ChakraCooldown");
         burn = Mth.clamp(tag.getFloat("Burn"), 0f, 3f);
         request = tag.contains("Request") ? BeastBond.Request.load(tag.getCompound("Request")) : null;
+        lent = 0f;
+        lentMax = 0f;
+        beastChakra = tails == 0 ? -1f : tag.contains("BeastChakra") ? Mth.clamp(tag.getFloat("BeastChakra"), 0f, BeastChakra.pool(tails)) : BeastChakra.pool(tails);
+        knowsName = tag.getBoolean("KnowsName");
+        mood = BeastMood.CALM;
+        moodUntil = 0;
     }
 }

@@ -279,7 +279,7 @@ public final class WoodTechniques {
                 if (layer > trunk.height() * 0.7 && t % 2 == 1) {
                     continue;
                 }
-                placed[0] += growLayer(level, trunk, layer, placed[0]);
+                placed[0] += growLayer(level, trunk, layer, placed[0], caster);
             }
             // The forest tangles everyone in it while it stands.
             if (t % 10 == 0) {
@@ -320,7 +320,9 @@ public final class WoodTechniques {
     }
 
     /** One horizontal slice of a twisting trunk (and its branches near the top). Returns blocks placed. */
-    private static int growLayer(ServerLevel level, Trunk trunk, int layer, int placedSoFar) {
+    private static int growLayer(ServerLevel level, Trunk trunk, int layer, int placedSoFar, LivingEntity caster) {
+        // Never inside the caster, wherever it has moved to (the flaky "nothing grows inside its caster").
+        AABB spare = caster.getBoundingBox().inflate(0.3);
         if (placedSoFar >= FOREST_BLOCK_BUDGET) {
             return 0;
         }
@@ -337,7 +339,8 @@ public final class WoodTechniques {
             for (int dz = -span; dz <= span; dz++) {
                 double ox = middle.getX() + 0.5 + dx - axis.x;
                 double oz = middle.getZ() + 0.5 + dz - axis.z;
-                if (ox * ox + oz * oz <= r * r + 0.25 && Destruction.grow(level, middle.offset(dx, 0, dz), wood(Direction.Axis.Y), FOREST_REGEN_SCALE)) {
+                if (ox * ox + oz * oz <= r * r + 0.25 && !new AABB(middle.offset(dx, 0, dz)).intersects(spare)
+                        && Destruction.grow(level, middle.offset(dx, 0, dz), wood(Direction.Axis.Y), FOREST_REGEN_SCALE)) {
                     placed++;
                 }
             }
@@ -352,7 +355,7 @@ public final class WoodTechniques {
             int length = 3 + (int) (trunk.thickness() * 1.5);
             for (int s = 1; s <= length; s++) {
                 BlockPos pos = BlockPos.containing(axis.add(Math.cos(ba) * (r + s * 0.8), s * 0.3, Math.sin(ba) * (r + s * 0.8)));
-                if (Destruction.grow(level, pos, wood(branchAxis), FOREST_REGEN_SCALE)) {
+                if (!new AABB(pos).intersects(spare) && Destruction.grow(level, pos, wood(branchAxis), FOREST_REGEN_SCALE)) {
                     placed++;
                 }
             }

@@ -135,11 +135,13 @@ public final class BijuSystem {
     public static void drawTail(Player player, ShinobiData data, int tails) {
         BijuData biju = data.biju();
         biju.setCloakTails(tails);
+        BeastChakra.open(player, data); // each tail opens more of the beast's chakra onto your bar
         applySpeed(player, biju);
         float pitch = 1.5f - 0.1f * tails;
         player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.RAVAGER_ROAR, SoundSource.PLAYERS, 0.5f + 0.1f * tails, pitch);
         if (tails == 1) { // the cloak first wraps you
             player.level().playSound(null, player.getX(), player.getY(), player.getZ(), com.noirm.sound.NoirmSounds.CLOAK.get(), SoundSource.PLAYERS, 1.2f, 1f);
+            BeastLife.voice(player, biju, BeastLife.Event.CLOAK);
         }
         // The burst (the shell pops, a ring, sparks) is drawn by every client from the new look (CloakLooks).
         // Each tail is a power moment; from the second the sky turns red.
@@ -174,7 +176,8 @@ public final class BijuSystem {
         AttributeInstance speed = player.getAttribute(Attributes.MOVEMENT_SPEED);
         if (speed != null) {
             speed.removeModifier(SPEED_ID);
-            double amount = biju.cloakStage() == 2 ? 0.5 : 0.12 + 0.08 * biju.cloakTails() + (BeastBond.fullMode(biju) ? 0.3 : 0);
+            double amount = (biju.cloakStage() == 2 ? 0.5 : 0.12 + 0.08 * biju.cloakTails() + (BeastBond.fullMode(biju) ? 0.3 : 0))
+                    + BeastPowers.speed(biju.tails()); // Kokuō's speed
             speed.addTransientModifier(new AttributeModifier(SPEED_ID, "noirm_cloak", amount, AttributeModifier.Operation.MULTIPLY_TOTAL));
         }
     }
@@ -192,6 +195,7 @@ public final class BijuSystem {
             data.biju().setCloakTails(Math.max(data.biju().cloakTails(), Math.min(data.biju().tails(), 4)));
             // The beast takes over: the moment at full weight (blood-red sky).
             com.noirm.impact.PowerMoments.play(player, com.noirm.impact.PowerMoments.Form.CLOAK, Math.max(2, data.biju().cloakTails()), cloakPalette(data.biju()));
+            BeastChakra.open(player, data); // the beast in control pours its chakra into you
         }
         applySpeed(player, data.biju());
         data.markPowersDirty();
@@ -206,7 +210,8 @@ public final class BijuSystem {
             return;
         }
         com.noirm.vfx.Vfx.Palette was = cloakPalette(data.biju());
-        data.biju().setCloak(0, 0);
+        data.biju().setCloak(0, 0); // what's left of the lent chakra goes back to the beast
+        TailLash.cancel(player);
         com.noirm.impact.PowerMoments.exhausted(player, com.noirm.impact.PowerMoments.Form.CLOAK, was);
         data.biju().setCooldownTicks(CLOAK_COOLDOWN);
         AttributeInstance speed = player.getAttribute(Attributes.MOVEMENT_SPEED);
@@ -237,20 +242,27 @@ public final class BijuSystem {
             }
             return;
         }
-        if (!BeastBond.fullMode(biju)) {
-            biju.setCloak(biju.cloakStage(), biju.cloakTicks() - 1); // full Tailed Beast Mode lasts as long as you like
+        if (biju.cloakStage() == 1 && biju.lentMax() > 0f) {
+            // Your cloak lasts as long as the beast's chakra on your bar (BeastChakra ends it when it runs dry); the
+            // timer only shows what's left at the pace it burns.
+            float upkeep = BeastChakra.upkeep(biju);
+            biju.setCloak(1, upkeep > 0f ? Math.max(1, (int) Math.ceil(biju.lent() / upkeep * 20f)) : biju.cloakTicks());
+        } else if (biju.cloakStage() == 2 || !BeastBond.fullMode(biju)) {
+            biju.setCloak(biju.cloakStage(), biju.cloakTicks() - 1); // the beast in control lets go when it likes
         }
         if (player.tickCount % 2 == 0) {
             TailLash.tick(player);
         }
         // The beast's chakra burns: in its control, and in version 2 (4+ tails) unless you're partners. It scars.
         boolean burns = biju.cloakStage() == 2 || biju.cloakTails() >= 4 && !BeastBond.fullMode(biju);
-        if (burns && player.tickCount % 40 == 0) {
+        // The closer you are, the less it burns (BondStep.burn: partners not at all); in its control, always.
+        float burn = RAGE_BURN * (biju.cloakStage() == 2 ? Math.max(1f, BondStep.of(biju.bond()).burn) : BondStep.of(biju.bond()).burn);
+        if (burns && burn > 0f && player.tickCount % 40 == 0) {
             if (CloakLooks.SCARS_SHOWN) {
                 biju.setBurn(biju.burn() + CloakLooks.BURN_PER_HIT);
             }
             if (player.getHealth() > 2f) {
-                player.hurt(player.damageSources().magic(), RAGE_BURN);
+                player.hurt(player.damageSources().magic(), burn);
             }
         }
         if (biju.cloakTicks() <= 0) {
@@ -306,7 +318,7 @@ public final class BijuSystem {
         if (cloakStage(entity) == 0 || tails == 0) {
             return 1f;
         }
-        return Math.max(0.4f, 1f - 0.05f * tails - (fullMode(entity) ? 0.2f : 0f));
+        return Math.max(0.4f, 1f - 0.05f * tails - (fullMode(entity) ? 0.2f : 0f) - BeastPowers.shell(BeastPowers.beastOf(entity))); // Isobu's shell
     }
 
     /** While the beast is in control, you can't guard. */

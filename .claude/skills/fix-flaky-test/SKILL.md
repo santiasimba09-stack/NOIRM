@@ -44,16 +44,25 @@ Goal: after the fix a red test is always a real failure. Don't "fix" by adding r
    temporary crater (`impact/Impact`), taking the test's floor with it. A later spawn on that spot (`findSpot`,
    `standable`) then finds no ground, and whether it falls back to the surface depends on the seed. Lay the floor again
    (`floor(helper)`) after the blow (`bountyIsPaidOnceAndToTheLeader`, v0.46.0).
-13. **Machine load / timeouts:** only after 1-12 are ruled out, raise `timeoutTicks`, never the assertion.
+13. **A sparring ninja's first-tick dice.** On its first `aiStep` a `SparringNinja` with no clan rolls one (a Senju
+   heals, an Uchiha may wake eyes), may roll a tailed beast, and later swallows a blood pill when hurt. Any of these can
+   undo or change the hit a test checks. Call `steady(ninja)` (`TestKit`) right after the spawn
+   (`amaterasuBurnsThroughWater`, `aHurtNinjaSwallowsABloodPill`, `dodgeIntoCounterLandsBehind`, 2026-12-15).
+14. **One late look at something that comes and goes.** A cut that heals back, a swarm that has already eaten its
+   target and flown home: check every tick with `helper.onEachTick` and remember that it happened, then assert the
+   flag (`vacuumWaveCutsAllAround`, `npcAburameKeepsDistanceAndSpheres`, 2026-12-15).
+15. **The first match of several.** A seeded roll that `continue`s past a held beast skips its draws and shifts the
+   rest (give each item its own `RandomSource` drawn first); a ward that takes the *first* potential village anchor
+   misses the real village beside an empty site (try them all). Both were real bugs, not test bugs
+   (`theWorldRollIsTheSameForTheSameSeed`, `wardsBuildTheSameVillageAsTheCore`, 2026-12-15).
+16. **Machine load / timeouts:** only after 1-15 are ruled out, raise `timeoutTicks`, never the assertion.
 
 ## 3. Fix and prove
 - Change the test (or a real bug it found). Run it alone x3, its batch, then one full run.
 - Remove the test from the flaky list in `docs/STATUS.md` once it has passed 3 full runs (CI counts); add the cause to
   this list if it's new, and a line in the CHANGELOG.
 
-## Current flaky list (from `docs/STATUS.md`, none root-caused)
-`woodlockingwallclosesthensplinters`, `outpostisbuilt`, `vacuumwavecutsallaround`, `despawnrules` (mostly on a fresh
-world), `groupmatesjointhefight`, `dodgeIntoCounterLandsBehind`, `wavesRollOverAndCarry`, `ninjasCastFromTheirOwnSet`,
-`killingTheScoutCallsTheHuntOff`, `heavyHitsSplatAgainstWalls`, `catchingAMobChangesWhatItDoes`,
-`aHurtNinjaSwallowsABloodPill`, `amaterasuBurnsThroughWater` (no burn damage in 50 ticks, 2 of 6 full runs),
-`wardsCoverTheHiddenVillage` (seed-dependent; the sweep fix is in).
+## Current flaky list
+Kept in `docs/STATUS.md` "Known flaky tests" (one list, so it can't drift). Count failures across past CI runs with
+`gh api "repos/{owner}/{repo}/actions/runs?per_page=100"` and each test job's log: a test that fails on several
+branches is a real flake, one that fails on one branch is usually that branch's bug.

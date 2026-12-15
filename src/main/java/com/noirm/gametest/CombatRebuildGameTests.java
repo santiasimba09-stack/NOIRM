@@ -329,7 +329,8 @@ public final class CombatRebuildGameTests {
             helper.assertTrue(offset.dot(facing) < -0.8, "it lands behind the enemy, offset " + offset + " facing " + facing);
         });
         helper.succeedWhen(() -> {
-            helper.assertTrue(attacker.getHealth() < NINJA_HEALTH, "the counter hasn't landed yet");
+            helper.assertTrue(attacker.getHealth() < NINJA_HEALTH, "the counter hasn't landed yet (move " + state.moveId()
+                    + ", phase " + state.phase() + ", " + String.format("%.2f", dodger.distanceTo(attacker)) + " apart)");
             near(helper, NINJA_HEALTH - 4.5f * CombatSystem.COUNTER_DAMAGE, attacker.getHealth(), "the counter hits x1.5");
             clearAround(helper);
         });
@@ -414,7 +415,7 @@ public final class CombatRebuildGameTests {
         SparringNinja ninja = helper.spawnWithNoFreeWill(NoirmEntities.SPARRING_NINJA.get(), x, 1f, z);
         ninja.setCombatStyle(CombatData.DEFAULT_STYLE);
         ninja.joinClan(TestClans.PLAIN);
-        return ninja;
+        return steady(ninja); // no random tailed beast or pills: the damage checks here are exact
     }
 
     private static void near(GameTestHelper helper, float expected, float actual, String what) {

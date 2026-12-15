@@ -67,8 +67,14 @@ public class WardPlacement extends StructurePlacement {
         if (f == null) {
             return false;
         }
-        ChunkPos anchor = anchorCovering(f.spread(), state.getLevelSeed(), chunkX, chunkZ, f.reach());
-        return anchor != null && (anchor.x != chunkX || anchor.z != chunkZ) && f.spread().isStructureChunk(state, anchor.x, anchor.z);
+        boolean any = false;
+        for (ChunkPos anchor : anchorsCovering(f.spread(), state.getLevelSeed(), chunkX, chunkZ, f.reach())) {
+            if (anchor.x == chunkX && anchor.z == chunkZ) {
+                return false; // the core's own chunk
+            }
+            any |= f.spread().isStructureChunk(state, anchor.x, anchor.z);
+        }
+        return any;
     }
 
     private Found find(ChunkGeneratorStructureState state) {
@@ -106,17 +112,28 @@ public class WardPlacement extends StructurePlacement {
      * The placement's {@code separation} keeps anchors far enough apart that there's at most one.
      */
     public static ChunkPos anchorCovering(RandomSpreadStructurePlacement spread, long seed, int chunkX, int chunkZ, int reach) {
+        java.util.List<ChunkPos> all = anchorsCovering(spread, seed, chunkX, chunkZ, reach);
+        return all.isEmpty() ? null : all.get(0);
+    }
+
+    /**
+     * Every potential village anchor whose reach covers the chunk. Near the edge of two regions there
+     * can be two, and the first may be a site where no village grew: a ward has to try each, or that
+     * chunk of the real village is left out (a hole in its wall).
+     */
+    public static java.util.List<ChunkPos> anchorsCovering(RandomSpreadStructurePlacement spread, long seed, int chunkX, int chunkZ, int reach) {
+        java.util.List<ChunkPos> found = new java.util.ArrayList<>(2);
         int spacing = spread.spacing();
         int r = (reach >> 4) + 1;
         for (int rx = Math.floorDiv(chunkX - r, spacing); rx <= Math.floorDiv(chunkX + r, spacing); rx++) {
             for (int rz = Math.floorDiv(chunkZ - r, spacing); rz <= Math.floorDiv(chunkZ + r, spacing); rz++) {
                 ChunkPos anchor = spread.getPotentialStructureChunk(seed, rx * spacing, rz * spacing);
                 if (covers(anchor, chunkX, chunkZ, reach)) {
-                    return anchor;
+                    found.add(anchor);
                 }
             }
         }
-        return null;
+        return found;
     }
 
     /** Whether chunk ({@code chunkX}, {@code chunkZ}) comes within {@code reach} blocks of the centre of the village anchored in {@code anchor}. */

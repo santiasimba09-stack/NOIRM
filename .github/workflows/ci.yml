@@ -27,7 +27,14 @@ jobs:
       - name: Build
         run: ./gradlew build -x test --no-daemon
       - name: Game tests
+        shell: bash  # bash -eo pipefail: without it the pipe into tee hides Gradle's exit code
         run: ./gradlew runGameTestServer --no-daemon 2>&1 | tee gametest.log
+      # Belt and braces: also fail when the log never says every required test passed (a crash, no tests).
+      - name: Every required game test passed
+        run: |
+          if grep -q "required tests failed" gametest.log || ! grep -qE "All [0-9]+ required tests passed" gametest.log; then
+            echo "::error::Game tests failed:"; grep -E "failed!|required tests" gametest.log | tail -20; exit 1
+          fi
       - name: Summary
         if: always()
         run: |

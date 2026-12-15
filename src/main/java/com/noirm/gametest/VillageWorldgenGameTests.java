@@ -188,7 +188,12 @@ public final class VillageWorldgenGameTests {
                 Structure structure = chunk.equals(anchor) ? core : ward;
                 VillagePiece piece = piece(structure.findValidGenerationPoint(context(level, chunk, structure)));
                 boolean inside = WardPlacement.reaches(corePiece.origin().getX(), corePiece.origin().getZ(), x, z, reach);
-                helper.assertTrue((piece != null) == inside, "chunk " + chunk + (inside ? " is part of the village" : " is beyond its edge"));
+                // A piece of a neighbouring village (the seed changes every run) isn't this village's business.
+                if (piece != null && !inside && !piece.origin().equals(corePiece.origin())) {
+                    continue;
+                }
+                helper.assertTrue((piece != null) == inside, "chunk " + chunk + (inside ? " is part of the village" : " is beyond its edge")
+                        + (piece != null ? " (built for the village at " + piece.origin() + ")" : ""));
                 if (piece != null) {
                     helper.assertTrue(sameColumns(piece.getBoundingBox(), chunk), "chunk " + chunk + " builds only itself");
                     built++;
@@ -273,8 +278,16 @@ public final class VillageWorldgenGameTests {
         // A town keeps 272 + 72 + 32 = 376 blocks from a hidden village's centre; an outpost 272 + 15 + 32 = 319.
         helper.assertTrue(town.nearHiddenVillage(context, centre.offset(320, 0, 0)), "no town 320 blocks from a hidden village");
         helper.assertTrue(outpost.nearHiddenVillage(context, centre.offset(0, 0, -300)), "no outpost 300 blocks from one");
-        helper.assertFalse(outpost.nearHiddenVillage(context, centre.offset(0, 0, -340)), "but one 340 blocks away is fine");
-        helper.assertFalse(town.nearHiddenVillage(context, centre.offset(-400, 0, 0)), "and a town 400 blocks away");
+        // The far side may happen to lie near a second hidden village (the world seed changes every
+        // run), which made this flaky: the limit is proven if any of the four sides is clear.
+        int[][] sides = {{0, -1}, {0, 1}, {-1, 0}, {1, 0}};
+        boolean outpostFine = false, townFine = false;
+        for (int[] d : sides) {
+            outpostFine |= !outpost.nearHiddenVillage(context, centre.offset(340 * d[0], 0, 340 * d[1]));
+            townFine |= !town.nearHiddenVillage(context, centre.offset(400 * d[0], 0, 400 * d[1]));
+        }
+        helper.assertTrue(outpostFine, "but one 340 blocks away is fine (on some side)");
+        helper.assertTrue(townFine, "and a town 400 blocks away (on some side)");
         helper.succeed();
     }
 

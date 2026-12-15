@@ -53,18 +53,23 @@ public final class EffectPackets {
         }
     }
 
-    /** One of {@code entity}'s tails whips toward {@code x/y/z} (it hit something there, or swung at it). */
-    public record Lash(int entity, int tail, double x, double y, double z) {
+    /**
+     * One of {@code entity}'s tails moves toward {@code x/y/z}: {@code kind} is a {@link com.noirm.biju.TailLash.Kind}
+     * (jab, stab, sweep, grab, slam, guard) and {@code windup} the ticks it coils back before it strikes (0: at once).
+     */
+    public record Lash(int entity, int tail, double x, double y, double z, int kind, int windup) {
         void encode(FriendlyByteBuf buf) {
             buf.writeVarInt(entity);
             buf.writeVarInt(tail);
             buf.writeDouble(x);
             buf.writeDouble(y);
             buf.writeDouble(z);
+            buf.writeByte(kind);
+            buf.writeVarInt(windup);
         }
 
         static Lash decode(FriendlyByteBuf buf) {
-            return new Lash(buf.readVarInt(), buf.readVarInt(), buf.readDouble(), buf.readDouble(), buf.readDouble());
+            return new Lash(buf.readVarInt(), buf.readVarInt(), buf.readDouble(), buf.readDouble(), buf.readDouble(), buf.readByte(), buf.readVarInt());
         }
 
         void handle(Supplier<NetworkEvent.Context> context) {

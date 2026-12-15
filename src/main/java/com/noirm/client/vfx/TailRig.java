@@ -9,30 +9,34 @@ import net.minecraft.world.phys.Vec3;
  * The cloak's tails as physical chains (docs/WAVE_UNIQUE_RUNS.md wave 4: "tails are real moving parts"): each tail is
  * a verlet chain pinned at the lower back. Every tick the links are pulled toward a rest curve (fanned out behind,
  * floating up, curling at the tip, swaying), carry their own momentum (so they trail and swing when the body turns or
- * runs) and are held at their length. A lash bends one tail's outer half toward the target for a few ticks: the whip.
+ * runs) and are held at their length. A strike (biju.TailLash) first winds up for the ticks the server says (the tail
+ * coils back and up, rears high for a slam, swings wide for a sweep), then its outer half reaches for the target: a
+ * whip for a jab, a straight thrust for a stab, an arc for a sweep, a lift for a grab, a hammer for a slam. A guard
+ * snaps a tail between the body and the blow and holds it there. Each tail moves on its own, so several can strike.
  * Positions are world coordinates; the previous tick's positions double as the verlet velocity and the interpolation
  * start ({@link #x(int, int, float)} etc.).
  */
 public final class TailRig {
     /*
      * The owner, 2026-12-14: "the tails bigger, and don't move that much; the physics and how they look is awesome tho".
-     * So: longer (LENGTH) and thicker (VfxWorld.TAIL_THICK), half the idle sway (SWAY), and the tips follow their rest
-     * curve a little harder and carry a little less swing (STIFF_TIP, DAMPING). Lashes are unchanged.
+     * So: longer and thicker (biju.TailLash.lengthScale, thickScale), half the idle sway (SWAY), and the tips follow their rest
+     * curve a little harder and carry a little less swing (STIFF_TIP, DAMPING). 2026-12-15 ("go with yours"): longer
+     * again by stage (biju.TailLash.lengthScale: 1.4 in version 1, 1.6 in version 2 and full mode).
      */
-    static final float LENGTH = 1.3f;
     static final float SWAY = 0.5f;
     static final float STIFF_ROOT = 0.3f;
     static final float STIFF_TIP = 0.12f;
     static final float DAMPING = 0.79f;
     static final int ITERATIONS = 3;
     static final int LASH_TICKS = 7;
+    static final int GUARD_TICKS = com.noirm.biju.TailLash.GUARD_TICKS;
 
     private int tails;
     private int links;
     private float[][] px, py, pz, ox, oy, oz;
-    private int lashTail = -1;
-    private int lashLeft;
-    private double lashX, lashY, lashZ;
+    /** Per tail: what it's doing (-1 nothing; else TailLash.Kind's order), wind-up ticks left, strike ticks left. */
+    private int[] kind, wind, strike, strikeLen;
+    private double[] aimX, aimY, aimZ;
     private boolean fresh = true;
 
     int tails() {
@@ -44,7 +48,7 @@ public final class TailRig {
     }
 
     /** One tick: re-sizes for {@code count} tails of {@code linkCount} links, then steps the physics. */
-    void update(LivingEntity e, CloakDef def, int count, int linkCount, float scale, float time) {
+    void update(LivingEntity e, CloakDef def, int count, int linkCount, float scale, float length, float time) {
         if (count != tails || linkCount != links || px == null) {
             tails = count;
             links = linkCount;
@@ -54,6 +58,14 @@ public final class TailRig {
             ox = new float[count][linkCount + 1];
             oy = new float[count][linkCount + 1];
             oz = new float[count][linkCount + 1];
+            kind = new int[count];
+            java.util.Arrays.fill(kind, -1);
+            wind = new int[count];
+            strike = new int[count];
+            strikeLen = new int[count];
+            aimX = new double[count];
+            aimY = new double[count];
+            aimZ = new double[count];
             fresh = true;
         }
         if (count == 0) {
@@ -67,7 +79,7 @@ public final class TailRig {
         double rootX = e.getX() + bx * 0.16 * scale;
         double rootY = e.getY() + 0.74 * scale * crouch;
         double rootZ = e.getZ() + bz * 0.16 * scale;
-        float seg = t.length() * LENGTH * scale / linkCount;
+        float seg = t.length() * length * scale / linkCount;
         float fan = count == 1 ? 0f : t.spread() * Math.min(2.6f, 0.42f * (count - 1));
         for (int i = 0; i < count; i++) {
             float a = count == 1 ? 0f : -fan / 2 + fan * i / (count - 1);
@@ -83,7 +95,8 @@ public final class TailRig {
             z[0] = (float) rootZ;
             // the rest curve
             float rx = x[0], ry = y[0], rz = z[0];
-            boolean lashing = i == lashTail && lashLeft > 0;
+            boolean acting = kind[i] >= 0 && (wind[i] > 0 || strike[i] > 0);
+            float full = seg * linkCount;
             for (int s = 1; s <= linkCount; s++) {
                 float u = s / (float) linkCount;
                 float elev = elev0 + t.curl() * 1.25f * (float) Math.pow(u, 1.3);
@@ -96,14 +109,11 @@ public final class TailRig {
                 ry += dy / dl * seg;
                 rz += dz / dl * seg;
                 float tx = rx, ty = ry, tz = rz;
-                if (lashing && u > 0.35f) {
-                    // the whip: the outer links reach for the target
-                    double lx = lashX - x[0], ly = lashY - y[0], lz = lashZ - z[0];
-                    double ll = Math.max(0.01, Math.sqrt(lx * lx + ly * ly + lz * lz));
-                    float reach = seg * s * 1.1f;
-                    tx = (float) (x[0] + lx / ll * reach);
-                    ty = (float) (y[0] + ly / ll * reach);
-                    tz = (float) (z[0] + lz / ll * reach);
+                if (acting && u > 0.3f) {
+                    float[] p = pose(i, x[0], y[0], z[0], sx, sz, full, seg * s);
+                    tx = p[0];
+                    ty = p[1];
+                    tz = p[2];
                 }
                 if (fresh) {
                     x[s] = xo[s] = tx;
@@ -111,7 +121,7 @@ public final class TailRig {
                     z[s] = zo[s] = tz;
                     continue;
                 }
-                float stiff = lashing && u > 0.35f ? 0.5f : STIFF_ROOT + (STIFF_TIP - STIFF_ROOT) * u;
+                float stiff = acting && u > 0.3f ? (wind[i] > 0 ? 0.3f : 0.55f) : STIFF_ROOT + (STIFF_TIP - STIFF_ROOT) * u;
                 float vx = (x[s] - xo[s]) * DAMPING, vy = (y[s] - yo[s]) * DAMPING, vz = (z[s] - zo[s]) * DAMPING;
                 xo[s] = x[s];
                 yo[s] = y[s];
@@ -140,20 +150,66 @@ public final class TailRig {
             }
         }
         fresh = false;
-        if (lashLeft > 0) {
-            lashLeft--;
+        for (int i = 0; i < count; i++) {
+            if (wind[i] > 0) {
+                wind[i]--;
+            } else if (strike[i] > 0) {
+                strike[i]--;
+            } else {
+                kind[i] = -1;
+            }
         }
     }
 
-    void lash(int tail, Vec3 target) {
+    /**
+     * Where tail {@code i}'s link at {@code dist} along it wants to be right now (its outer half, while it acts): the
+     * wind-up pose, then the strike's path toward the aim.
+     */
+    private float[] pose(int i, float rootX, float rootY, float rootZ, float sx, float sz, float full, float dist) {
+        double lx = aimX[i] - rootX, ly = aimY[i] - rootY, lz = aimZ[i] - rootZ;
+        double ll = Math.max(0.01, Math.sqrt(lx * lx + ly * ly + lz * lz));
+        float fx = (float) (lx / ll), fy = (float) (ly / ll), fz = (float) (lz / ll);   // toward the aim
+        int k = kind[i];
+        float gx, gy, gz;                                                                // the direction to take
+        if (wind[i] > 0) {
+            switch (k) {
+                case 4 -> { gx = -fx * 0.2f; gy = 1f; gz = -fz * 0.2f; }                     // slam: rear straight up
+                case 2 -> { gx = sx * 0.9f - fx * 0.3f; gy = 0.35f; gz = sz * 0.9f - fz * 0.3f; } // sweep: swing wide
+                case 1 -> { gx = -fx; gy = 0.25f; gz = -fz; }                                 // stab: draw straight back
+                default -> { gx = -fx * 0.6f; gy = 0.8f; gz = -fz * 0.6f; }                   // jab, grab: coil back and up
+            }
+        } else {
+            float done = strikeLen[i] <= 0 ? 1f : 1f - strike[i] / (float) strikeLen[i];  // 0 → 1 through the strike
+            switch (k) {
+                case 2 -> {                                                                   // sweep: an arc across
+                    float side = 0.9f * (1f - 2f * done);
+                    gx = fx + sx * side; gy = fy; gz = fz + sz * side;
+                }
+                case 3 -> { gx = fx; gy = fy + (done > 0.5f ? (done - 0.5f) * 2.4f : 0f); gz = fz; } // grab: reach, then lift
+                case 5 -> { gx = fx * 0.6f; gy = fy * 0.6f + 0.25f; gz = fz * 0.6f; }        // guard: across the blow
+                default -> { gx = fx; gy = fy; gz = fz; }                                     // jab, stab, slam
+            }
+        }
+        float ol = Math.max(0.01f, Mth.sqrt(gx * gx + gy * gy + gz * gz));
+        float reach = dist * (wind[i] == 0 && k == 1 ? 1.25f : 1.1f);                    // a stab thrusts further
+        if (wind[i] == 0 && k != 5) {
+            reach = Math.min(reach, (float) ll * dist / full + 0.4f);                      // don't pass through the target
+        }
+        return new float[] {rootX + gx / ol * reach, rootY + gy / ol * reach, rootZ + gz / ol * reach};
+    }
+
+    /** Tail {@code tail} starts {@code kindIndex} (TailLash.Kind's order) toward {@code target}, after {@code windup} ticks. */
+    void lash(int tail, Vec3 target, int kindIndex, int windup) {
         if (tails == 0) {
             return;
         }
-        lashTail = Math.floorMod(tail, tails);
-        lashLeft = LASH_TICKS;
-        lashX = target.x;
-        lashY = target.y;
-        lashZ = target.z;
+        int i = Math.floorMod(tail, tails);
+        kind[i] = kindIndex;
+        wind[i] = Math.max(0, windup);
+        strikeLen[i] = strike[i] = kindIndex == 5 ? GUARD_TICKS : kindIndex == 2 ? LASH_TICKS + 2 : LASH_TICKS;
+        aimX[i] = target.x;
+        aimY[i] = target.y;
+        aimZ[i] = target.z;
     }
 
     float x(int tail, int link, float partial) {

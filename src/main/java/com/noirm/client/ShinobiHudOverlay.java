@@ -63,9 +63,21 @@ public final class ShinobiHudOverlay {
             y = HudKit.barRow(graphics, font, X, y, BAR_WIDTH, HudLabels.get("hud.noirm.ui.health"), value, 1f, HEALTH,
                     minecraft.player.getAbsorptionAmount() > 0 ? Theme.GOLD : Theme.HEALTH);
         }
-        CHAKRA.update(fraction(data.chakra(), data.maxChakra()));
+        // In the cloak the beast's chakra stacks on top of yours, in its colour, and goes first (biju.BeastChakra): the
+        // bar's whole length is your own plus what the beast opened, so it rises by the beast's chakra.
+        com.noirm.network.SyncShinobiDataPacket.Beast beast = data.beast();
+        float lentMax = beast == null ? 0f : beast.lentMax();
+        float lent = beast == null ? 0f : beast.lent();
+        CHAKRA.update(fraction(data.chakra() + lent, data.maxChakra() + lentMax));
+        int chakraY = y;
         y = HudKit.barRow(graphics, font, X, y, BAR_WIDTH, HudLabels.get("hud.noirm.ui.chakra"),
-                numbers(CHAKRA, data.chakra(), data.maxChakra(), combat), valueAlpha(CHAKRA, combat), CHAKRA, chakraColour());
+                numbers(CHAKRA, data.chakra() + lent, data.maxChakra() + lentMax, combat), valueAlpha(CHAKRA, combat), CHAKRA,
+                lentMax > 0f ? beastColour() : chakraColour());
+        if (lentMax > 0f) { // your own share, at the start of the bar in your own colour
+            int own = Math.round(BAR_WIDTH * fraction(Math.min(data.chakra(), data.maxChakra()), data.maxChakra() + lentMax));
+            com.noirm.client.ui.Ui.roundRect(graphics, X, chakraY + font.lineHeight + 1, Math.max(own, data.chakra() > 0f ? 1 : 0),
+                    HudKit.BAR_H, chakraColour());
+        }
         boolean flash = ClientCombat.staminaFlashing() && (minecraft.player.tickCount / 2) % 2 == 0;
         STAMINA.update(fraction(data.stamina(), data.maxStamina()));
         y = HudKit.barRow(graphics, font, X, y, BAR_WIDTH, HudLabels.get("hud.noirm.ui.stamina"),
@@ -223,6 +235,13 @@ public final class ShinobiHudOverlay {
     }
 
     /** The bar in the player's own chakra colour (docs/WAVE_UNIQUE.md A.8), the theme's blue before it syncs. */
+    /** The colour of the beast's chakra on your bar: its cloak's middle tone (assets/noirm/vfx/cloak/<n>.json). */
+    private static int beastColour() {
+        com.noirm.network.PowerPackets.SyncPowers powers = ClientPowers.get();
+        int tails = powers == null ? 9 : powers.tails();
+        return 0xFF000000 | com.noirm.client.vfx.VfxDefs.cloak(tails).v1().mid();
+    }
+
     private static int chakraColour() {
         com.noirm.network.PowerPackets.SyncPowers powers = ClientPowers.get();
         int c = powers == null || powers.profile() == null ? 0 : powers.profile().chakraColor();
