@@ -83,17 +83,8 @@ public final class VfxWorld {
                             def.shell().bubble(), level.ink ? Chakra.INK : 0, state.seed + t * 31);
                 }
             }
-            boolean self = entity == mc.getCameraEntity() && mc.options.getCameraType().isFirstPerson();
-            if (level.glow && !self) {
-                VertexConsumer vc = buffers.getBuffer(Chakra.GLOW);
-                drewGlow = true;
-                double x = Mth.lerp(partial, entity.xo, entity.getX()) - eye.x;
-                double y = Mth.lerp(partial, entity.yo, entity.getY()) + entity.getBbHeight() * 0.5 - eye.y;
-                double z = Mth.lerp(partial, entity.zo, entity.getZ()) - eye.z;
-                float size = entity.getBbHeight() * (look.full() ? 1.2f : 0.95f + 0.05f * look.tails()) * pop;
-                float a = look.full() ? 0.5f : look.version() >= 2 ? 0.3f : 0.34f;
-                billboard(vc, pose, camera, (float) x, (float) y, (float) z, size, row, Chakra.HALO, 0f, a, state.seed);
-            }
+            // No glow disc behind the cloaked body any more (the owner, 2026-12-14: "a circle appears when you transform...
+            // I want it gone").
         }
         // effect files: rings on the ground, halos
         long now = mc.level.getGameTime();
