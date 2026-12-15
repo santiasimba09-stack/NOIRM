@@ -156,7 +156,8 @@ public final class HuntWarGameTests {
         helper.assertTrue(hunt != null, "a hunt started");
         Entity scout = helper.getLevel().getEntity(hunt.scout);
         float before = Heat.killHeat(player);
-        ((SparringNinja) scout).hurt(helper.getLevel().damageSources().playerAttack(player), 10000f);
+        // (The scout rolls its clan like any ninja: a smoke or liquid body or a substitution can let one blow through.)
+        helper.assertTrue(TestHits.land((SparringNinja) scout, helper.getLevel().damageSources().playerAttack(player), 10000f), "the blow lands");
         helper.assertTrue(HunterSquads.hunt(player) == null, "the scout died before reporting: no hunt");
         helper.assertTrue(Heat.killHeat(player) > before, "killing it raised your heat");
         helper.assertTrue(Heat.nextHunt(player) > 0, "and the cooldown started");

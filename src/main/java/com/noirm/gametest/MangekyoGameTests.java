@@ -202,6 +202,13 @@ public final class MangekyoGameTests {
         TestKit.clearStrays(helper, 26);
         Player player = mangekyoUser(helper, MangekyoAbility.AMATERASU, MangekyoAbility.KAMUI);
         SparringNinja target = helper.spawnWithNoFreeWill(NoirmEntities.SPARRING_NINJA.get(), 2.5f, 1f, 1.5f);
+        // A plain ninja with no pills and no beast: a random clan (insects that soak jutsu, healing
+        // gifts) or a blood pill could undo two seconds of burning (a flaky "they burn", 7 branches).
+        target.joinClan(TestClans.PLAIN);
+        target.sealBeast(0);
+        com.noirm.pills.NpcPills.setPouch(target, com.noirm.pills.NpcPills.Kind.BLOOD, 0);
+        com.noirm.pills.NpcPills.setPouch(target, com.noirm.pills.NpcPills.Kind.SOLDIER, 0);
+        target.setHealth(target.getMaxHealth());
         face(player, target);
         cast(player, MangekyoAbility.AMATERASU.jutsu());
         helper.assertTrue(MangekyoAbilities.isBurning(target), "black flames on the target");
@@ -210,7 +217,8 @@ public final class MangekyoGameTests {
         helper.runAfterDelay(50, () -> {
             target.clearFire(); // what water does to ordinary fire
             helper.assertTrue(MangekyoAbilities.isBurning(target), "water doesn't put them out");
-            helper.assertTrue(target.getHealth() < start, "they burn");
+            helper.assertTrue(target.getHealth() < start, "they burn (health " + target.getHealth() + " of " + start
+                    + ", clan " + target.clanId() + ", tails " + target.tails() + ", regen " + target.hasEffect(net.minecraft.world.effect.MobEffects.REGENERATION) + ")");
             MangekyoAbilities.reset(target);
             target.discard();
             helper.succeed();

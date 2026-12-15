@@ -39,6 +39,7 @@ public final class WaterWalkGameTests {
         well(helper);
         // Dropped from 8 blocks above the water: lands on it, unhurt, and stays on top.
         SparringNinja ninja = helper.spawnWithNoFreeWill(NoirmEntities.SPARRING_NINJA.get(), 1.5f, 11f, 1.5f);
+        plain(ninja);
         helper.runAfterDelay(60, () -> {
             double y = ninja.getY() - helper.absolutePos(BlockPos.ZERO).getY();
             helper.assertTrue(y > 2.85 && y < 3.05, "the ninja should stand on the water surface, not at y=" + y);
@@ -55,12 +56,13 @@ public final class WaterWalkGameTests {
     public static void beatenNinjaSinks(GameTestHelper helper) {
         well(helper);
         SparringNinja ninja = helper.spawnWithNoFreeWill(NoirmEntities.SPARRING_NINJA.get(), 1.5f, 3.2f, 1.5f);
+        plain(ninja);
         ninja.setYielded(java.util.UUID.randomUUID(), helper.getLevel().getGameTime() + 10_000);
         helper.assertFalse(ninja.canWaterWalk(), "a beaten ninja has no chakra control left");
         helper.runAfterDelay(60, () -> {
             double y = ninja.getY() - helper.absolutePos(BlockPos.ZERO).getY();
             helper.assertTrue(y < 2.7, "a beaten ninja sinks, but is at y=" + y);
-            helper.assertTrue(ninja.isInWater(), "in the water");
+            helper.assertTrue(ninja.isInWater(), "in the water (at y=" + y + ", feet in " + helper.getLevel().getBlockState(ninja.blockPosition()) + ")");
             ninja.discard();
             drain(helper); // later tests reuse this spot: leave no water behind
             helper.succeed();
@@ -124,6 +126,7 @@ public final class WaterWalkGameTests {
     public static void ninjasAreHeldUpToo(GameTestHelper helper) {
         well(helper);
         SparringNinja ninja = helper.spawnWithNoFreeWill(NoirmEntities.SPARRING_NINJA.get(), 1.5f, 3.0f, 1.5f);
+        plain(ninja);
         helper.assertTrue(ninja.canWaterWalk(), "ninjas can walk on water");
         BlockState water = helper.getBlockState(SURFACE);
         helper.assertFalse(water.getCollisionShape(helper.getLevel(), helper.absolutePos(SURFACE), CollisionContext.of(ninja)).isEmpty(),
@@ -167,6 +170,16 @@ public final class WaterWalkGameTests {
                 }
             }
         }
+    }
+
+    /**
+     * No random clan and no beast: a clan rolled on the first tick can bring ice that freezes the well,
+     * a liquid body or a healing gift (the flaky "in the water" and "landing on water doesn't hurt").
+     */
+    private static void plain(SparringNinja ninja) {
+        ninja.joinClan(TestClans.PLAIN);
+        ninja.sealBeast(0);
+        ninja.setHealth(ninja.getMaxHealth());
     }
 
     /** Empties the well (the test framework's cleanup can leave water sources behind). */

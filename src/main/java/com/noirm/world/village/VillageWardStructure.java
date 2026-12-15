@@ -63,11 +63,12 @@ public class VillageWardStructure extends Structure {
         }
         VillageKind kind = core.kind();
         ChunkPos chunk = context.chunkPos();
-        ChunkPos anchor = WardPlacement.anchorCovering(spread, context.seed(), chunk.x, chunk.z, WardPlacement.reach(kind));
-        if (anchor == null || anchor.equals(chunk)) {
-            return Optional.empty(); // not near a village, or the core's own chunk
-        }
-        return core.capitalAt(context, anchor)
+        // Try every anchor that could reach this chunk: the first may be a site where no village grew.
+        for (ChunkPos anchor : WardPlacement.anchorsCovering(spread, context.seed(), chunk.x, chunk.z, WardPlacement.reach(kind))) {
+            if (anchor.equals(chunk)) {
+                return Optional.empty(); // the core's own chunk
+            }
+            Optional<GenerationStub> stub = core.capitalAt(context, anchor)
                 .filter(site -> WardPlacement.reaches(site.origin().getX(), site.origin().getZ(), chunk.x, chunk.z, kind.radius + EDGE))
                 .map(site -> {
                     int ground = site.origin().getY();
@@ -75,6 +76,11 @@ public class VillageWardStructure extends Structure {
                     return new GenerationStub(position, pieces -> pieces.addPiece(new VillagePiece(kind, site.palette(), site.origin(),
                             site.rotation(), site.seed(), site.clear(), VillagePiece.chunkBox(chunk, kind, ground))));
                 });
+            if (stub.isPresent()) {
+                return stub;
+            }
+        }
+        return Optional.empty(); // not near a village
     }
 
     @Override

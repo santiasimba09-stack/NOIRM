@@ -227,16 +227,20 @@ public final class HistoryRoll {
         int minD = LivingData.integer("roll.beast_min_distance", 900), maxD = LivingData.integer("roll.beast_max_distance", 3000);
         for (int t = 1; t <= 9; t++) {
             final int tails = t;
+            // Each beast draws from its own stream, taken before anything can skip it: a beast that is
+            // already held (its page from an earlier roll) used to skip its draws and shift every
+            // later beast, so the same seed rolled different beasts the second time.
+            RandomSource br = RandomSource.create(r.nextLong());
             BingoEntry held = book.entries().stream().filter(e -> e.active() && e.tails == tails).findFirst().orElse(null);
             if (held != null && !neverSealed) {
                 h.beasts[t] = WorldHistory.BeastState.SEALED;
                 h.beastEntry[t] = held.id;
                 continue;
             }
-            float x = r.nextFloat();
+            float x = br.nextFloat();
             if (x < sealed) {
-                RandomSource page = RandomSource.create(r.nextLong()); // as for the swordsmen: the page can't shift the roll
-                BingoEntry e = book.add(level, page, true, Legendary.Kind.BEAST, BingoBook.pickArea(level, r, minD, maxD));
+                RandomSource page = RandomSource.create(br.nextLong()); // as for the swordsmen: the page can't shift the roll
+                BingoEntry e = book.add(level, page, true, Legendary.Kind.BEAST, BingoBook.pickArea(level, br, minD, maxD));
                 e.tails = t;
                 e.role = JINCHURIKI;
                 e.roleData = String.valueOf(t);
@@ -244,7 +248,7 @@ public final class HistoryRoll {
                 h.beastEntry[t] = e.id;
             } else if (x < sealed + free) {
                 h.beasts[t] = WorldHistory.BeastState.FREE;
-                h.beastPos[t] = BingoBook.pickArea(level, r, minD, maxD);
+                h.beastPos[t] = BingoBook.pickArea(level, br, minD, maxD);
             } else {
                 h.beasts[t] = WorldHistory.BeastState.CAPTURED;
             }

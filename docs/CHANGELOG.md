@@ -27,6 +27,13 @@ system"; numbers: `TUNING.md` (rows marked 0.48).
 - CI: the game-test job now fails when any required test fails. The step piped Gradle into `tee` without
   `pipefail`, so Gradle's failing exit code was lost and a red test left the job green (it hid this branch's own first failure: poison can't touch zombies, so Saiken's acid now
   turns to Wither on the undead).
+- **Flaky tests, root causes** (the owner chose this before merging; 123 past CI runs, only 47 fully clean): sparring
+  ninjas' first-tick dice (a random clan, tailed beast or blood pill) pinned by the new `TestKit.steady`; checks that
+  looked once at something that comes and goes (a cut that heals, a swarm that has flown home) now watch every tick;
+  genjutsu "wander" picks a reachable spot instead of walking into a wall; the Deep Forest never grows inside its own
+  caster; two real bugs: the world roll's beasts shifted when a beast was already held (each beast now has its own
+  random stream), and a hidden village's ward chunk next to an empty village site was left out (a hole in the wall:
+  wards now try every nearby anchor). Fix-flaky skill causes 13-15.
 - 64 lang keys. Tests: `BeastSystemGameTests` (6 tests); `tailsLashAnEnemyInReach` now checks the wind-up;
   `syncPacketKeepsItsValues` carries the beast's chakra.
 

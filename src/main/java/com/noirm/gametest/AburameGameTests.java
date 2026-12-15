@@ -691,14 +691,17 @@ public final class AburameGameTests {
         Zombie foe = helper.spawnWithNoFreeWill(EntityType.ZOMBIE, 1.5f, 2f, 4.5f);
         ab.setTarget(foe);
         int[] ticks = {0};
+        // Remember a swarm the moment it flies: by tick 140 the insects may have eaten the zombie
+        // (or the sun burned it) and come home, which made a single late look flaky.
+        boolean[] swarmed = {false};
         helper.onEachTick(() -> {
+            swarmed[0] |= Swarms.owned(ab).stream().anyMatch(s -> s.target() == foe || s.mode() == SwarmMode.SPHERE);
             if (ticks[0]++ % 2 == 0 && foe.isAlive()) {
                 AburameFightGoal.tick(ab, foe, ab.distanceTo(foe));
             }
         });
         helper.runAfterDelay(140, () -> {
-            boolean swarmed = Swarms.owned(ab).stream().anyMatch(s -> s.target() == foe || s.mode() == SwarmMode.SPHERE);
-            helper.assertTrue(swarmed, "it sends insects at the foe");
+            helper.assertTrue(swarmed[0], "it sends insects at the foe (foe alive " + foe.isAlive() + ")");
             helper.assertTrue(ab.getNavigation().isInProgress() || ab.distanceTo(foe) > 3.5f, "and backs away instead of brawling");
             foe.discard();
             ab.discard();

@@ -12,6 +12,23 @@ import net.minecraft.world.phys.AABB;
 final class TestKit {
     private TestKit() {}
 
+    /**
+     * Takes the dice out of a sparring ninja (skill fix-flaky-test, cause 7): an ordinary clan if
+     * it has none, no tailed beast, no pills in its pouch and full health. Without this its first
+     * tick may roll a random clan (a Senju heals, a Hyūga sees through), a jinchūriki's cloak and
+     * tails, or a blood pill that undoes the hit a test just checked.
+     */
+    static com.noirm.entity.SparringNinja steady(com.noirm.entity.SparringNinja ninja) {
+        if (ninja.clanId().isEmpty()) {
+            ninja.joinClan(TestClans.PLAIN);
+        }
+        ninja.sealBeast(0);
+        com.noirm.pills.NpcPills.setPouch(ninja, com.noirm.pills.NpcPills.Kind.BLOOD, 0);
+        com.noirm.pills.NpcPills.setPouch(ninja, com.noirm.pills.NpcPills.Kind.SOLDIER, 0);
+        ninja.setHealth(ninja.getMaxHealth());
+        return ninja;
+    }
+
     /** Lays a 3×3 stone floor so fighters don't fall into the void. */
     static void floor(GameTestHelper helper) {
         for (int x = 0; x < 3; x++) {
