@@ -2,7 +2,6 @@ package com.noirm.dojutsu.kamui;
 
 import com.noirm.Noirm;
 import com.noirm.config.NoirmConfig;
-import com.noirm.dojutsu.EyeData;
 import com.noirm.dojutsu.MangekyoAbility;
 import com.noirm.player.ShinobiCapability;
 import com.noirm.player.ShinobiData;
@@ -44,13 +43,15 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * The Kamui dimension ({@code noirm:kamui}, docs/WAVE_EYES.md): a dark void full of floating stone prisms (ch. 467;
+ * The Kamui dimension ({@code noirm:kamui}, docs/WAVE_EYES.md): an endless pale-grey haze full of floating stone
+ * prisms with no ground below (ch. 467;
  * the anime's earthen boxes, ep. 375), reached only through the eyes (ch. 502, 608). Every Kamui has a region of
- * its own, {@link #REGION_SPACING} blocks apart, and everything it takes arrives on the same raised slab there.
+ * its own, {@link #REGION_SPACING} blocks apart, and everything it takes arrives on the same raised slab there, with
+ * stepping stones leading out from it ({@link #pathPads}).
  * Chakra can't be sensed inside (ch. 395). Things stay until the eye lets them out (ch. 520).
  *
  * <p>Server side. The worldgen (the endless prisms) is data plus {@link KamuiBoxesFeature}; the sky is
- * {@code client/KamuiSky}.
+ * {@code client/eyes/KamuiSky}.
  */
 @Mod.EventBusSubscriber(modid = Noirm.MOD_ID)
 public final class KamuiSpace {
@@ -67,6 +68,13 @@ public final class KamuiSpace {
     public static final double EXIT_SCALE = 8.0;
     /** ... and never further than this from where you went in. */
     public static final double MAX_EXIT_DISTANCE = 256;
+    /**
+     * Stepping stones out from the slab in eight directions, so the dimension really is a road (Q164): 3x3 pads
+     * this far apart centre to centre (a 2-block gap a player jumps, a creature doesn't), out to {@link #PATH_REACH}
+     * (beyond the {@link #MAX_EXIT_DISTANCE} / {@link #EXIT_SCALE} = 32 blocks that reach the farthest way out).
+     */
+    public static final int PATH_PITCH = 5;
+    public static final int PATH_REACH = 46;
 
     private KamuiSpace() {}
 
@@ -129,9 +137,10 @@ public final class KamuiSpace {
         BlockState stone = KamuiRegistry.KAMUI_STONE.get().defaultBlockState();
         BlockState dark = KamuiRegistry.KAMUI_STONE_DARK.get().defaultBlockState();
         int clear = SLAB_RADIUS + 5;
-        for (int cx = (centre.getX() - clear) >> 4; cx <= (centre.getX() + clear) >> 4; cx++) {
-            for (int cz = (centre.getZ() - clear) >> 4; cz <= (centre.getZ() + clear) >> 4; cz++) {
-                level.getChunk(cx, cz); // generate first, so the prisms don't land on the slab later
+        int reach = PATH_REACH + 2;
+        for (int cx = (centre.getX() - reach) >> 4; cx <= (centre.getX() + reach) >> 4; cx++) {
+            for (int cz = (centre.getZ() - reach) >> 4; cz <= (centre.getZ() + reach) >> 4; cz++) {
+                level.getChunk(cx, cz); // generate first, so the prisms don't land on the slab or the path later
             }
         }
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
@@ -154,7 +163,40 @@ public final class KamuiSpace {
                 }
             }
         }
+        for (BlockPos pad : pathPads(slot)) {
+            for (int dx = -1; dx <= 1; dx++) {
+                for (int dz = -1; dz <= 1; dz++) {
+                    level.setBlock(pad.offset(dx, 0, dz), stone, 2);
+                    level.setBlock(pad.offset(dx, -1, dz), dark, 2);
+                    for (int up = 1; up <= 3; up++) {
+                        level.setBlock(pad.offset(dx, up, dz), Blocks.AIR.defaultBlockState(), 2); // a way through any prism
+                    }
+                }
+            }
+        }
         data.markBuilt(slot);
+    }
+
+    /**
+     * The tops of the stepping stones round a region's slab: eight lines of pads (the four sides and the four
+     * corners), {@link #PATH_PITCH} apart, rising and falling a block at most from one pad to the next.
+     */
+    public static List<BlockPos> pathPads(int slot) {
+        BlockPos centre = KamuiData.arrivalBlock(slot);
+        List<BlockPos> pads = new java.util.ArrayList<>();
+        for (int dir = 0; dir < 8; dir++) {
+            double angle = dir * Math.PI / 4;
+            for (int k = 0; ; k++) {
+                // The first pad's near edge sits two blocks past the slab's edge (corners: past its corner).
+                double out = (dir % 2 == 0 ? SLAB_RADIUS : SLAB_RADIUS * Math.sqrt(2)) + 4 + k * PATH_PITCH;
+                if (out > PATH_REACH) {
+                    break;
+                }
+                int dy = (int) Math.round(Math.sin(k * 0.9 + dir * 1.7)); // -1..1, never two steps between pads
+                pads.add(centre.offset((int) Math.round(Math.cos(angle) * out), dy, (int) Math.round(Math.sin(angle) * out)));
+            }
+        }
+        return pads;
     }
 
     // ---------------------------------------------------------------- moving things in and out
@@ -190,6 +232,10 @@ public final class KamuiSpace {
                 server.overworld().getGameTime(), target instanceof Player, target.getName().getString()));
         holdChunk(kamui, slot, true); // first, so the slab is held loaded when it arrives
         Entity moved = move(target, kamui, at);
+        if (moved == null) {
+            forget(server, target.getUUID()); // it couldn't go (another mod stopped it): no record, no held chunks
+            return null;
+        }
         if (moved instanceof Mob mob) {
             mob.setPersistenceRequired(); // held, not despawned
         }
@@ -197,10 +243,14 @@ public final class KamuiSpace {
         return moved;
     }
 
-    /** Lets a captive out at {@code at} in {@code level}, thrown along {@code push}. */
+    /**
+     * Lets a captive out at {@code at} in {@code level}, thrown along {@code push}. Its record goes only once it is
+     * out: a creature not loaded yet (entities load a moment after a restart) stays held for the next try, and a held
+     * player who is offline comes out when they log in.
+     */
     public static Entity release(ServerLevel kamui, UUID entityId, ServerLevel level, Vec3 at, Vec3 push) {
         KamuiData data = KamuiData.get(kamui.getServer());
-        KamuiData.Captive captive = data.free(entityId);
+        KamuiData.Captive captive = data.captive(entityId);
         Entity entity = kamui.getEntity(entityId);
         if (entity == null) {
             ServerPlayer player = kamui.getServer().getPlayerList().getPlayer(entityId);
@@ -208,18 +258,35 @@ public final class KamuiSpace {
                 entity = player;
             }
         }
-        if (captive != null && data.captivesOf(captive.origin()).isEmpty()) {
-            holdChunk(kamui, data.slot(captive.origin()), false);
-        }
         if (entity == null) {
-            return null; // gone (killed inside, or its player left the game: they come out on login)
+            if (captive != null && !captive.player() && slabLoaded(kamui, data.slot(captive.origin()))) {
+                forget(kamui.getServer(), entityId); // its slab is loaded and it isn't there: gone for good
+            }
+            return null;
         }
         Entity out = move(entity, level, new Vec3(at.x, InnerWorlds.safeY(level, at.x, at.y, at.z), at.z));
+        if (out == null) {
+            return null; // still inside: still held
+        }
+        forget(kamui.getServer(), entityId);
         out.setDeltaMovement(push);
         out.hurtMarked = true;
         out.fallDistance = 0;
         departFx(level, out.position(), out);
         return out;
+    }
+
+    /** Whether the creatures on a region's slab (its 3x3 chunks) are loaded. */
+    static boolean slabLoaded(ServerLevel kamui, int slot) {
+        ChunkPos chunk = new ChunkPos(KamuiData.arrivalBlock(slot));
+        for (int dx = -1; dx <= 1; dx++) {
+            for (int dz = -1; dz <= 1; dz++) {
+                if (!kamui.areEntitiesLoaded(ChunkPos.asLong(chunk.x + dx, chunk.z + dz))) {
+                    return false;
+                }
+            }
+        }
+        return true;
     }
 
     /** A captive back where the Kamui took it (the safety release, or its holder is gone). */
@@ -470,6 +537,14 @@ public final class KamuiSpace {
         }
     }
 
+    /** Nor pouring or scooping fluids there (a bucket fires this both ways). */
+    @SubscribeEvent
+    public static void bucket(net.minecraftforge.event.entity.player.FillBucketEvent event) {
+        if (event.getLevel().dimension() == DIMENSION && !event.getEntity().getAbilities().instabuild) {
+            event.setCanceled(true);
+        }
+    }
+
     @SubscribeEvent
     public static void breakBlock(BlockEvent.BreakEvent event) {
         if (event.getLevel() instanceof Level level && level.dimension() == DIMENSION && !event.getPlayer().getAbilities().instabuild) {
@@ -495,13 +570,4 @@ public final class KamuiSpace {
         return Math.max(0, safety - (int) ((player.server.overworld().getGameTime() - c.takenAt()) / 20));
     }
 
-    /** Is the player a Kamui user who walked in themselves (not held)? */
-    public static boolean walkedIn(ServerPlayer player) {
-        return KamuiData.get(player.server).entry(player.getUUID()) != null;
-    }
-
-    /** Eyes helper: the player's EyeData or null. */
-    static EyeData eyes(Player player) {
-        return ShinobiCapability.get(player).map(ShinobiData::eyes).orElse(null);
-    }
 }

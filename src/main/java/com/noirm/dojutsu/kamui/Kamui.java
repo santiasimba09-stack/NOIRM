@@ -18,6 +18,7 @@ import com.noirm.weapon.ThrowingWeaponItem;
 import com.noirm.weapon.ThrownWeapon;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -274,8 +275,8 @@ public final class Kamui {
         ItemStack kept = ItemStack.EMPTY;
         if (projectile instanceof ThrownWeapon weapon && !weapon.getItem().isEmpty()) {
             kept = weapon.getItem().copy();
-        } else if (projectile instanceof Arrow arrow && arrow.pickup == AbstractArrow.Pickup.ALLOWED) {
-            kept = new ItemStack(Items.ARROW); // a skeleton's arrows can't be picked up, so they aren't kept either
+        } else if (projectile instanceof AbstractArrow arrow && arrow.pickup == AbstractArrow.Pickup.ALLOWED) {
+            kept = pickupOf(arrow); // a skeleton's arrows can't be picked up, so they aren't kept either
         }
         if (!kept.isEmpty() && caster.getServer() != null) {
             ItemStack left = KamuiData.get(caster.getServer()).store(KamuiSpace.origin(caster), kept);
@@ -285,6 +286,32 @@ public final class Kamui {
         }
         projectile.discard();
         Mangekyo.addStrain(caster, SWALLOW_STRAIN, EyeSide.LEFT);
+    }
+
+    /**
+     * The item a picked-up arrow or trident would give: the trident itself (enchantments and all), a tipped arrow with
+     * its potion, a spectral arrow, else a plain arrow. Read from the entity's save, as the getter isn't public.
+     */
+    static ItemStack pickupOf(AbstractArrow arrow) {
+        CompoundTag saved = arrow.saveWithoutId(new CompoundTag());
+        if (arrow instanceof net.minecraft.world.entity.projectile.ThrownTrident) {
+            ItemStack trident = ItemStack.of(saved.getCompound("Trident"));
+            return trident.isEmpty() ? new ItemStack(Items.TRIDENT) : trident;
+        }
+        if (arrow instanceof net.minecraft.world.entity.projectile.SpectralArrow) {
+            return new ItemStack(Items.SPECTRAL_ARROW);
+        }
+        if (saved.contains("Potion") || saved.contains("CustomPotionEffects")) {
+            ItemStack tipped = new ItemStack(Items.TIPPED_ARROW);
+            if (saved.contains("Potion")) {
+                tipped.getOrCreateTag().putString("Potion", saved.getString("Potion"));
+            }
+            if (saved.contains("CustomPotionEffects")) {
+                tipped.getOrCreateTag().put("CustomPotionEffects", saved.get("CustomPotionEffects").copy());
+            }
+            return tipped;
+        }
+        return new ItemStack(Items.ARROW);
     }
 
     /** Opens the Kamui store as a chest. */
@@ -439,6 +466,30 @@ public final class Kamui {
         return n;
     }
 
+    /** Whether the barrage fires this stored item (anything else waits in the store, to take out by hand). */
+    static boolean fires(ItemStack stack) {
+        return stack.getItem() instanceof ThrowingWeaponItem || stack.is(Items.ARROW) || stack.is(Items.TIPPED_ARROW)
+                || stack.is(Items.SPECTRAL_ARROW) || stack.is(Items.TRIDENT);
+    }
+
+    /** The projectile one stored item comes back out as (a tipped arrow keeps its potion, a trident its enchantments). */
+    static AbstractArrow shotOf(ServerLevel level, ServerPlayer player, ItemStack one) {
+        if (one.getItem() instanceof ThrowingWeaponItem) {
+            return ThrownWeapon.thrownBy(player, one);
+        }
+        if (one.is(Items.TRIDENT)) {
+            return new net.minecraft.world.entity.projectile.ThrownTrident(level, player, one);
+        }
+        if (one.is(Items.SPECTRAL_ARROW)) {
+            return new net.minecraft.world.entity.projectile.SpectralArrow(level, player);
+        }
+        Arrow arrow = new Arrow(level, player);
+        if (one.is(Items.TIPPED_ARROW)) {
+            arrow.setEffectsFromItem(one);
+        }
+        return arrow;
+    }
+
     /** Fires up to {@link #BARRAGE} stored weapons out of a vortex in front of you. */
     static int barrage(ServerPlayer player, SimpleContainer box) {
         ServerLevel level = player.serverLevel();
@@ -447,17 +498,15 @@ public final class Kamui {
         int fired = 0;
         for (int i = 0; i < box.getContainerSize() && fired < BARRAGE; i++) {
             ItemStack stack = box.getItem(i);
-            while (!stack.isEmpty() && fired < BARRAGE
-                    && (stack.getItem() instanceof ThrowingWeaponItem || stack.is(Items.ARROW))) {
+            while (!stack.isEmpty() && fired < BARRAGE && fires(stack)) {
                 ItemStack one = stack.split(1);
-                AbstractArrow shot = one.getItem() instanceof ThrowingWeaponItem
-                        ? ThrownWeapon.thrownBy(player, one) : new Arrow(level, player);
+                AbstractArrow shot = shotOf(level, player, one);
                 Vec3 from = mouth.add((player.getRandom().nextDouble() - 0.5) * 1.2, (player.getRandom().nextDouble() - 0.5) * 0.8,
                         (player.getRandom().nextDouble() - 0.5) * 1.2);
                 shot.setPos(from);
                 shot.shoot(look.x, look.y, look.z, 2.2f, 6f);
-                if (shot instanceof Arrow arrow) {
-                    arrow.pickup = AbstractArrow.Pickup.ALLOWED;
+                if (!(shot instanceof ThrownWeapon)) {
+                    shot.pickup = AbstractArrow.Pickup.ALLOWED; // yours again, wherever it lands (weapons set their own)
                 }
                 level.addFreshEntity(shot);
                 fired++;

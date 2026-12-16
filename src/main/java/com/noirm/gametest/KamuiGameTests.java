@@ -11,9 +11,11 @@ import com.noirm.dojutsu.EyeSide;
 import com.noirm.dojutsu.Mangekyo;
 import com.noirm.dojutsu.MangekyoAbilities;
 import com.noirm.dojutsu.MangekyoAbility;
+import com.noirm.dojutsu.MangekyoTransplant;
 import com.noirm.dojutsu.Sharingan;
 import com.noirm.dojutsu.kamui.Kamui;
 import com.noirm.dojutsu.kamui.KamuiData;
+import com.noirm.dojutsu.kamui.KamuiRegistry;
 import com.noirm.dojutsu.kamui.KamuiSpace;
 import com.noirm.entity.SparringNinja;
 import com.noirm.jutsu.JutsuBehaviors;
@@ -213,6 +215,22 @@ public final class KamuiGameTests {
         helper.succeed();
     }
 
+    @GameTest(template = "empty", batch = "noirm_kamui_same")
+    public static void aTransplantedKamuiEyeOpensItsFirstOwnersSpace(GameTestHelper helper) {
+        FakePlayer obito = fakeUser(helper, "noirm_kamui_first", MangekyoAbility.KAMUI, MangekyoAbility.KAMUI);
+        data(obito).eyes().setKamuiOrigin(obito.getUUID());
+        MangekyoTransplant.EyeInfo eye = MangekyoTransplant.EyeInfo.of(
+                MangekyoTransplant.fromEyes(data(obito).eyes(), "Obito").toStack());
+        helper.assertTrue(eye != null && obito.getUUID().equals(eye.origin()), "the eye item keeps its first owner: " + eye);
+        FakePlayer kakashi = FakePlayerFactory.get(helper.getLevel(), new GameProfile(UUID.randomUUID(), "noirm_kamui_second"));
+        helper.assertTrue(MangekyoTransplant.transplant(kakashi, data(kakashi), eye) == MangekyoTransplant.Outcome.IMPLANTED,
+                "implanted");
+        helper.assertTrue(KamuiSpace.sameKamui(obito, kakashi), "the new owner reaches the same space");
+        MangekyoTransplant.EyeInfo old = new MangekyoTransplant.EyeInfo(3, true, 0, MangekyoAbility.KAMUI, null, 0, 0f, "Obito");
+        helper.assertTrue(MangekyoTransplant.donorOrigin("Obito").equals(old.kamuiOrigin()), "an older item falls back to the name");
+        helper.succeed();
+    }
+
     // ------------------------------------------------------------ the right eye
 
     @GameTest(template = "empty", batch = "noirm_kamui_phase")
@@ -315,6 +333,26 @@ public final class KamuiGameTests {
                 "each block walked inside is " + KamuiSpace.EXIT_SCALE + " outside: " + walked);
         Vec3 far = KamuiSpace.exitPoint(entry, arrival.add(500, 0, 0));
         helper.assertTrue(Math.abs(far.distanceTo(in) - KamuiSpace.MAX_EXIT_DISTANCE) < 1e-6, "never further than the cap");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "noirm_kamui_path", timeoutTicks = 200)
+    public static void steppingStonesLeadOutFromTheSlab(GameTestHelper helper) {
+        ServerLevel kamui = KamuiSpace.level(helper.getLevel().getServer());
+        int slot = KamuiData.get(helper.getLevel().getServer()).slot(UUID.randomUUID());
+        KamuiSpace.ensureBuilt(kamui, slot);
+        java.util.List<BlockPos> pads = KamuiSpace.pathPads(slot);
+        helper.assertTrue(pads.size() >= 8 * 6, "eight lines of stepping stones: " + pads.size());
+        BlockPos centre = BlockPos.containing(KamuiSpace.arrival(slot));
+        double farthest = 0;
+        for (BlockPos pad : pads) {
+            helper.assertTrue(kamui.getBlockState(pad).is(KamuiRegistry.KAMUI_STONE.get()), "a stone pad at " + pad);
+            helper.assertTrue(kamui.getBlockState(pad.above()).isAir() && kamui.getBlockState(pad.above(2)).isAir(),
+                    "room to stand on " + pad);
+            farthest = Math.max(farthest, Math.sqrt(pad.distSqr(centre.atY(pad.getY()))));
+        }
+        double needed = KamuiSpace.MAX_EXIT_DISTANCE / KamuiSpace.EXIT_SCALE;
+        helper.assertTrue(farthest >= needed, "the path reaches the farthest way out: " + farthest + " < " + needed);
         helper.succeed();
     }
 

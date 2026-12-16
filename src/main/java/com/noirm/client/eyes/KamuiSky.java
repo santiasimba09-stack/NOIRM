@@ -36,8 +36,12 @@ public final class KamuiSky extends DimensionSpecialEffects {
     /** The void's colours: the horizon haze and the deep dark above and below. */
     static final float[] HAZE = {0.50f, 0.51f, 0.55f};
     static final float[] DEEP = {0.28f, 0.28f, 0.31f};
-    /** The overhead swirl: darker than the haze, so it reads against it. */
-    static final int SWIRL_ALPHA = 90;
+    /**
+     * The overhead swirl: much darker than the slate it crosses (the zenith is about 71,71,79), so it reads plainly
+     * from the slab without drawing the eye from the prisms.
+     */
+    static final int SWIRL_ALPHA = 210;
+    static final int[] SWIRL = {22, 20, 30};
     /** Fog from here (clear) to there (all haze): about four grid cells of prisms can be seen. */
     static final float FOG_NEAR = 24f;
     static final float FOG_FAR = 128f;
@@ -137,7 +141,7 @@ public final class KamuiSky extends DimensionSpecialEffects {
     }
 
     private static void swirlPoint(BufferBuilder b, Matrix4f m, float angle, float radius, int alpha) {
-        b.vertex(m, Mth.cos(angle) * radius, Mth.sin(angle) * radius, -DOME * 0.95f).color(58, 58, 72, Mth.clamp(alpha, 0, 255)).endVertex();
+        b.vertex(m, Mth.cos(angle) * radius, Mth.sin(angle) * radius, -DOME * 0.95f).color(SWIRL[0], SWIRL[1], SWIRL[2], Mth.clamp(alpha, 0, 255)).endVertex();
     }
 
     /** Whether the client is in the Kamui dimension. */

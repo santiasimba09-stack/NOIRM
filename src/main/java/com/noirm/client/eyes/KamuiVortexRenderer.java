@@ -5,6 +5,7 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import com.noirm.Noirm;
 import com.noirm.dojutsu.kamui.KamuiVortex;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.EntityRenderer;
@@ -12,6 +13,8 @@ import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;
 
@@ -20,7 +23,9 @@ import org.joml.Matrix4f;
  * charge. A dark core that swallows the light, cool grey arms around it, and a thin dark rim that ripples where
  * space bends at the edge; a pale halo brightens once the barrier is big enough to take the target whole.
  * Snapping shut, it spins up and shrinks to a point. A flash (the right eye) is a quick, smaller swirl that opens
- * and closes round the user. Textures: {@code tools/kamuigen/gen_kamui.py}.
+ * and closes round the user (in first person, {@link KamuiScreenSwirl} draws it round the screen's edges instead).
+ * Every layer sits a little in front of the target, toward the camera, so the body doesn't hide it.
+ * Textures: {@code tools/kamuigen/gen_kamui.py}.
  */
 public class KamuiVortexRenderer extends EntityRenderer<KamuiVortex> {
     private static final ResourceLocation ARMS = Noirm.id("textures/entity/kamui_vortex.png");
@@ -43,8 +48,21 @@ public class KamuiVortexRenderer extends EntityRenderer<KamuiVortex> {
         if (size <= 0.01f) {
             return;
         }
+        Minecraft mc = Minecraft.getInstance();
+        Entity target = vortex.level().getEntity(vortex.targetId());
+        if (flash && target != null && target == mc.getCameraEntity() && mc.options.getCameraType().isFirstPerson()) {
+            return; // on the camera it would fill the screen: KamuiScreenSwirl draws it round the edges instead
+        }
         float spin = 1f + closing * 4f + (flash ? 2f : 0f);
         pose.pushPose();
+        // In front of the target, not through its middle: drawn at its centre the body hides the near half.
+        Vec3 toCamera = entityRenderDispatcher.camera.getPosition().subtract(vortex.getPosition(partialTick));
+        double distance = toCamera.length();
+        if (target != null && distance > 0.05) {
+            double push = Math.min(target.getBbWidth() * 0.6 + 0.1, distance * 0.5);
+            Vec3 step = toCamera.scale(push / distance);
+            pose.translate(step.x, step.y, step.z);
+        }
         pose.mulPose(entityRenderDispatcher.cameraOrientation());
         pose.mulPose(Axis.YP.rotationDegrees(180f));
         // The rim: a thin dark ripple just outside the arms, breathing slowly (space bending at the edge).

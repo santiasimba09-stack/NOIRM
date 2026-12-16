@@ -7,7 +7,7 @@
     "fog_color": 1776416,
     "water_color": 3355460,
     "water_fog_color": 1118498,
-    "ambient_sound": "minecraft:ambient.basalt_deltas.loop",
+    "ambient_sound": "minecraft:ambient.warped_forest.loop",
     "mood_sound": {
       "sound": "minecraft:ambient.soul_sand_valley.mood",
       "tick_delay": 6000,

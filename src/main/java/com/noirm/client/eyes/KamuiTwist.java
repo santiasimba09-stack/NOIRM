@@ -8,13 +8,12 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.client.event.RenderLevelStageEvent;
 import net.minecraftforge.client.event.RenderLivingEvent;
 import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
-import java.util.Collections;
-import java.util.Set;
 import java.util.WeakHashMap;
 
 /**
@@ -25,7 +24,8 @@ import java.util.WeakHashMap;
  */
 @Mod.EventBusSubscriber(modid = Noirm.MOD_ID, value = Dist.CLIENT)
 public final class KamuiTwist {
-    private static final Set<LivingEntity> TWISTED = Collections.newSetFromMap(new WeakHashMap<>());
+    /** Entities whose pose this class pushed in {@link #pre}, with the stack it was pushed on. */
+    private static final java.util.Map<LivingEntity, PoseStack> TWISTED = new WeakHashMap<>();
     /** Client-only twists (a wall pass): entity → the level tick it ends. */
     private static final java.util.Map<LivingEntity, Long> LOCAL = new WeakHashMap<>();
     private static final int LOCAL_TICKS = 6;
@@ -55,14 +55,41 @@ public final class KamuiTwist {
         float thin = Math.max(0.05f, 1f - 0.45f * twist);
         pose.scale(thin, Math.max(0.05f, 1f - 0.25f * twist), thin);
         pose.translate(0, -mid, 0);
-        TWISTED.add(entity);
+        TWISTED.put(entity, pose);
     }
 
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void post(RenderLivingEvent.Post<?, ?> event) {
-        if (TWISTED.remove(event.getEntity())) {
-            event.getPoseStack().popPose();
+        PoseStack pose = TWISTED.remove(event.getEntity());
+        if (pose != null) {
+            pose.popPose();
         }
+    }
+
+    /**
+     * A guard: if another mod cancels the render after {@link #pre} pushed (Post then never fires), pop it here once
+     * the entities are drawn, so the level's pose stack stays balanced.
+     */
+    @SubscribeEvent
+    public static void afterEntities(RenderLevelStageEvent event) {
+        if (event.getStage() == RenderLevelStageEvent.Stage.AFTER_ENTITIES && !TWISTED.isEmpty()) {
+            TWISTED.values().forEach(PoseStack::popPose);
+            TWISTED.clear();
+        }
+    }
+
+    /** The wall-pass twist on this client, 0 to 1 and back (0 = none). */
+    static float localWave(LivingEntity entity, float partialTick) {
+        Long end = LOCAL.get(entity);
+        if (end == null) {
+            return 0f;
+        }
+        float left = (end - entity.level().getGameTime() - partialTick) / LOCAL_TICKS;
+        if (left <= 0f) {
+            LOCAL.remove(entity);
+            return 0f;
+        }
+        return Mth.sin(left * (float) Math.PI);
     }
 
     /** How twisted {@code entity} is right now (0 = not at all). */
@@ -74,19 +101,10 @@ public final class KamuiTwist {
             }
             return Mth.clamp(vortex.progress(), 0f, 1f) * 0.55f + vortex.closing(partialTick);
         }
-        Long end = LOCAL.get(entity);
-        if (end == null) {
-            return 0f;
-        }
-        float left = (end - entity.level().getGameTime() - partialTick) / LOCAL_TICKS;
-        if (left <= 0f) {
-            LOCAL.remove(entity);
-            return 0f;
-        }
-        return 0.4f * Mth.sin(left * (float) Math.PI);
+        return 0.4f * localWave(entity, partialTick);
     }
 
-    private static KamuiVortex vortexOn(LivingEntity entity) {
+    static KamuiVortex vortexOn(LivingEntity entity) {
         var level = Minecraft.getInstance().level;
         if (level == null) {
             return null;

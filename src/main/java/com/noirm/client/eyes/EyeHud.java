@@ -35,19 +35,22 @@ public final class EyeHud {
             return; // out of the way of the chat box, which opens over the same corner
         }
         EyeSync.EyeState s = ClientEyes.state();
-        if (!s.left().present() && !s.right().present()) {
-            return;
+        boolean eyes = s.left().present() || s.right().present();
+        if (!eyes && !s.inside()) {
+            return; // no Sharingan: only someone held in a Kamui gets a line (the time until they're let out)
         }
         float t = mc.player.tickCount + partialTick;
         int x = HudLayout.MARGIN;
         int y = height - HudLayout.MARGIN - H - 5;
-        // On screen the wearer's right eye is on the left, as in a mirror-less portrait: right, then left.
-        // Hundreds of one-pixel fills: batched into one draw.
-        g.drawManaged(() -> {
-            drawEye(g, x, y, s, EyeSide.RIGHT, t);
-            drawEye(g, x + W + GAP, y, s, EyeSide.LEFT, t);
-        });
-        int textX = x + 2 * W + GAP + 5;
+        if (eyes) {
+            // On screen the wearer's right eye is on the left, as in a mirror-less portrait: right, then left.
+            // Hundreds of one-pixel fills: batched into one draw.
+            g.drawManaged(() -> {
+                drawEye(g, x, y, s, EyeSide.RIGHT, t);
+                drawEye(g, x + W + GAP, y, s, EyeSide.LEFT, t);
+            });
+        }
+        int textX = eyes ? x + 2 * W + GAP + 5 : x;
         int line = y + 1;
         if (s.phaseTicks() > 0) {
             g.drawString(mc.font, Component.translatable("hud.noirm.eyes.intangible", s.phaseTicks() / 20), textX, line, 0xB8B8F0, true);

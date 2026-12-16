@@ -13,10 +13,6 @@ public enum EyeSide {
         return name().toLowerCase(Locale.ROOT);
     }
 
-    public EyeSide other() {
-        return this == LEFT ? RIGHT : LEFT;
-    }
-
     public static EyeSide byKey(String key) {
         return "right".equals(key) ? RIGHT : LEFT;
     }

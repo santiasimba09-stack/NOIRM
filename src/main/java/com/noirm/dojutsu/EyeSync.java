@@ -100,7 +100,9 @@ public final class EyeSync {
     public static EyeState state(ServerPlayer player) {
         EyeData eyes = ShinobiCapability.get(player).map(d -> d.eyes()).orElse(null);
         if (eyes == null || !eyes.hasEyes() && !eyes.hasMangekyo()) {
-            return EyeState.NONE;
+            // No Sharingan, but someone else's Kamui may hold them: they still see the time left.
+            return KamuiSpace.inside(player) ? new EyeState(EyeState.NONE.left(), EyeState.NONE.right(), 0, 0, false, false,
+                    false, false, false, 0, 0, 0, true, KamuiSpace.safetyLeft(player)) : EyeState.NONE;
         }
         Eye[] each = new Eye[2];
         for (EyeSide side : EyeSide.values()) {
