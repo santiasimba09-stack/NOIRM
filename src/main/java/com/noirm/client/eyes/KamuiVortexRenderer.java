@@ -59,7 +59,7 @@ public class KamuiVortexRenderer extends EntityRenderer<KamuiVortex> {
     }
 
     private static void layer(PoseStack pose, MultiBufferSource buffers, ResourceLocation texture, float size, float degrees,
-                              int r, int g, int b, int a, int unused) {
+                              int r, int g, int b, int a) {
         pose.pushPose();
         pose.mulPose(Axis.ZP.rotationDegrees(degrees));
         VertexConsumer v = buffers.getBuffer(RenderType.entityTranslucentEmissive(texture));

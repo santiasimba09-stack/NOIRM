@@ -18,7 +18,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
@@ -261,12 +260,7 @@ public final class KamuiSpace {
         Vec3 out;
         if (entry != null) {
             to = player.server.getLevel(entry.dim());
-            Vec3 moved = player.position().subtract(entry.arrival());
-            Vec3 shift = new Vec3(moved.x, 0, moved.z).scale(EXIT_SCALE);
-            if (shift.length() > MAX_EXIT_DISTANCE) {
-                shift = shift.normalize().scale(MAX_EXIT_DISTANCE);
-            }
-            out = entry.at().add(shift);
+            out = exitPoint(entry, player.position());
         } else {
             KamuiData.Captive captive = data.captive(player.getUUID());
             if (captive != null) {
@@ -286,6 +280,19 @@ public final class KamuiSpace {
         return true;
     }
 
+    /**
+     * Where a user who went in at {@code entry} comes out from {@code inside}: each block walked from the slab is
+     * {@link #EXIT_SCALE} blocks from where they went in, at most {@link #MAX_EXIT_DISTANCE} (height is found later).
+     */
+    public static Vec3 exitPoint(KamuiData.Entry entry, Vec3 inside) {
+        Vec3 moved = inside.subtract(entry.arrival());
+        Vec3 shift = new Vec3(moved.x, 0, moved.z).scale(EXIT_SCALE);
+        if (shift.length() > MAX_EXIT_DISTANCE) {
+            shift = shift.normalize().scale(MAX_EXIT_DISTANCE);
+        }
+        return entry.at().add(shift);
+    }
+
     /** Moves any entity into {@code level} at {@code at} (players by teleport; others change dimension). */
     static Entity move(Entity entity, ServerLevel level, Vec3 at) {
         if (entity instanceof ServerPlayer player) {
@@ -297,8 +304,14 @@ public final class KamuiSpace {
 
     /** Keeps a region's slab loaded while it holds captives (they must be there to be let out). */
     static void holdChunk(ServerLevel kamui, int slot, boolean hold) {
+        // The slab straddles chunk corners (its centre sits on one), so hold the 3x3 around it: every captive on it
+        // keeps ticking, which the void catch needs.
         ChunkPos chunk = new ChunkPos(KamuiData.arrivalBlock(slot));
-        kamui.setChunkForced(chunk.x, chunk.z, hold);
+        for (int dx = -1; dx <= 1; dx++) {
+            for (int dz = -1; dz <= 1; dz++) {
+                kamui.setChunkForced(chunk.x + dx, chunk.z + dz, hold);
+            }
+        }
     }
 
     static void arrivalFx(ServerLevel level, Vec3 at, Entity entity) {
@@ -421,10 +434,6 @@ public final class KamuiSpace {
     }
 
     /** For tests: clamp helper used by exits. */
-    static double clampExit(double d) {
-        return Mth.clamp(d, -MAX_EXIT_DISTANCE, MAX_EXIT_DISTANCE);
-    }
-
     /** Is the player a Kamui user who walked in themselves (not held)? */
     public static boolean walkedIn(ServerPlayer player) {
         return KamuiData.get(player.server).entry(player.getUUID()) != null;
