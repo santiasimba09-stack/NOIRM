@@ -30,7 +30,6 @@ import java.util.Deque;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.Map;
-import java.util.WeakHashMap;
 
 /**
  * Style trails (C6): while a flow strike plays, the hands and feet that move fast leave a short ribbon in the style's
@@ -57,8 +56,8 @@ public final class StyleTrails {
 
     private static final Map<Integer, Fx> ACTIVE = new HashMap<>();
     /** Per entity, per limb (0-3: right arm, left arm, right leg, left leg). */
-    private static final Map<LivingEntity, Deque<Sample>[]> TRAILS = new WeakHashMap<>();
-    private static final Map<LivingEntity, Fx> DRAWING = new WeakHashMap<>();
+    private static final Map<LivingEntity, Deque<Sample>[]> TRAILS = com.noirm.data.BodyMaps.weak();
+    private static final Map<LivingEntity, Fx> DRAWING = com.noirm.data.BodyMaps.weak();
 
     /**
      * True while the level's entities are drawn (sky done, entities not yet): the only time a sample is a real world

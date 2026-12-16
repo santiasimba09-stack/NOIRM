@@ -134,6 +134,20 @@ public final class CombatInput {
         }
     }
 
+    /**
+     * Respawned after a death: the fight is over. Combat mode, the guard and the last moves start clean (the server
+     * gives the new body a fresh combat state and says so too). A trip through a portal also makes a new client
+     * body, but the old one is alive then, and the fight goes on.
+     */
+    @SubscribeEvent
+    public static void respawned(ClientPlayerNetworkEvent.Clone event) {
+        if (event.getOldPlayer().isDeadOrDying()) {
+            guardSent = false;
+            ClientCombat.reset();
+            com.noirm.client.anim.HumanoidAnimator.forgetPlayer(event.getNewPlayer().getId());
+        }
+    }
+
     @SubscribeEvent
     public static void loggingOut(ClientPlayerNetworkEvent.LoggingOut event) {
         guardSent = false;

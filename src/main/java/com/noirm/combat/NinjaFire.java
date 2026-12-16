@@ -14,7 +14,6 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
 import java.util.Map;
-import java.util.WeakHashMap;
 
 /**
  * Ninja fire: the burning a jutsu lights, and the rules that keep it dangerous without one-shotting
@@ -59,7 +58,7 @@ public final class NinjaFire {
         float takenInWindow;
     }
 
-    private static final Map<LivingEntity, Mark> MARKS = new WeakHashMap<>();
+    private static final Map<LivingEntity, Mark> MARKS = com.noirm.data.BodyMaps.weak();
 
     private NinjaFire() {}
 

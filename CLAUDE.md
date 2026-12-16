@@ -70,6 +70,9 @@ its 3×3 area (cleanup only clears entities inside it). Leftovers break later te
   animations.
 - Make the server authoritative for gameplay state, and use the client for input, rendering and
   animation.
+- State kept per entity goes in `com.noirm.data.BodyMaps.weak()`, never a `WeakHashMap` keyed by entities:
+  entities compare by id, and a respawned player is a new entity with the dead one's id (the v0.50.0 death bug).
+  `tools/dev/check_entity_maps.py` (CI) refuses new ones.
 - Combat tuning: move numbers live in `data/noirm/combat/moves/**.json`; system numbers are the
   constants at the top of `CombatSystem`. Read `docs/COMBAT_DESIGN.md` before combat work.
 - Client-only classes (anything importing `net.minecraft.client`) stay in

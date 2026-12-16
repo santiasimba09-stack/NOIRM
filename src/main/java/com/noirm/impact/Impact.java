@@ -22,7 +22,6 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
 import java.util.Map;
-import java.util.WeakHashMap;
 
 /**
  * Hits that land (docs/WAVE_UNIQUE_RUNS.md, wave 2). Every hit gets an <b>impact weight</b> from 0 to 1: how much of
@@ -65,9 +64,9 @@ public final class Impact {
     /** The last weight each target took, and when (for the hit stop, read in the same tick). */
     private record Last(float weight, long at) {}
 
-    private static final Map<LivingEntity, Last> LAST = new WeakHashMap<>();
-    private static final Map<LivingEntity, Long> CRATERED = new WeakHashMap<>();
-    private static final Map<LivingEntity, Long> FRAMED = new WeakHashMap<>();
+    private static final Map<LivingEntity, Last> LAST = com.noirm.data.BodyMaps.weak();
+    private static final Map<LivingEntity, Long> CRATERED = com.noirm.data.BodyMaps.weak();
+    private static final Map<LivingEntity, Long> FRAMED = com.noirm.data.BodyMaps.weak();
     /** Test hook: counts of what fired, so game tests can see the feel without a client. */
     private static int frames, craters, felt;
 
@@ -83,7 +82,7 @@ public final class Impact {
 
     /** The extra hit-stop ticks for the hit {@code target} took this tick (0 if none or too light). */
     public static int hitstopBonus(LivingEntity target) {
-        Last last = LAST.get(target);
+        Last last = target == null ? null : LAST.get(target);
         if (last == null || last.at() != target.level().getGameTime() || last.weight() < MIN_WEIGHT) {
             return 0;
         }
@@ -97,7 +96,7 @@ public final class Impact {
 
     /** The weight of the last hit {@code target} took, or 0 (for tests and the command). */
     public static float lastWeight(LivingEntity target) {
-        Last last = LAST.get(target);
+        Last last = target == null ? null : LAST.get(target);
         return last == null ? 0f : last.weight();
     }
 

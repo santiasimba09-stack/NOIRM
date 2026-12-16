@@ -91,7 +91,7 @@ public final class JutsuCaster {
         }
     }
 
-    private static final Map<LivingEntity, Casting> CASTING = new WeakHashMap<>();
+    private static final Map<LivingEntity, Casting> CASTING = com.noirm.data.BodyMaps.weak();
     /** Cooldowns for NPCs (players keep theirs in their JutsuBook): jutsu → game time ready. */
     private static final Map<LivingEntity, Map<ResourceLocation, Long>> NPC_READY_AT = new WeakHashMap<>();
 
@@ -136,7 +136,7 @@ public final class JutsuCaster {
     private JutsuCaster() {}
 
     public static Casting casting(LivingEntity entity) {
-        return CASTING.get(entity);
+        return entity == null ? null : CASTING.get(entity);
     }
 
     /** How long this jutsu's seals take before it fires: 2 ticks a seal, at most 12; 0 if it has none or is quick. */

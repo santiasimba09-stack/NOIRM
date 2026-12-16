@@ -27,7 +27,6 @@ import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.Iterator;
 import java.util.Map;
-import java.util.WeakHashMap;
 
 /**
  * Weapon trails: while a move plays with a blade or staff in hand, the edge leaves a fading
@@ -44,7 +43,7 @@ public final class WeaponTrails {
 
     private record Sample(float time, Vec3 base, Vec3 tip) {}
 
-    private static final Map<LivingEntity, Deque<Sample>> TRAILS = new WeakHashMap<>();
+    private static final Map<LivingEntity, Deque<Sample>> TRAILS = com.noirm.data.BodyMaps.weak();
 
     private WeaponTrails() {}
 

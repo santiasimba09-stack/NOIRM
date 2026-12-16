@@ -6,7 +6,6 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 
 import java.util.Map;
-import java.util.WeakHashMap;
 
 /**
  * Garou's Monster Mode reads bigger (canon: the monster swells): the model grows a little in the mode and a little more
@@ -19,7 +18,7 @@ public final class MonsterSize {
     /** Share of the way to the new size covered per tick (about half a second to settle). */
     static final float EASE_PER_TICK = 0.25f;
 
-    private static final Map<LivingEntity, float[]> SIZE = new WeakHashMap<>(); // {size, last time}
+    private static final Map<LivingEntity, float[]> SIZE = com.noirm.data.BodyMaps.weak(); // {size, last time}
 
     private MonsterSize() {}
 

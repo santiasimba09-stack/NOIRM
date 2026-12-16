@@ -24,7 +24,6 @@ import net.minecraftforge.fml.common.Mod;
 
 import java.util.Map;
 import java.util.UUID;
-import java.util.WeakHashMap;
 
 /**
  * How moving feels (blueprint section 3), kept light so combat stays smooth (owner):
@@ -105,8 +104,8 @@ public final class MovementFeel {
             GRAVITY_MULTIPLIER - 1.0, AttributeModifier.Operation.MULTIPLY_TOTAL);
 
     /** Per player: the last landing and dodge. One map per side (the integrated server runs beside the client). */
-    private static final Map<Player, State> SERVER_STATES = new WeakHashMap<>();
-    private static final Map<Player, State> CLIENT_STATES = new WeakHashMap<>();
+    private static final Map<Player, State> SERVER_STATES = com.noirm.data.BodyMaps.weak();
+    private static final Map<Player, State> CLIENT_STATES = com.noirm.data.BodyMaps.weak();
 
     private static final class State {
         int landTick = Integer.MIN_VALUE / 2;
