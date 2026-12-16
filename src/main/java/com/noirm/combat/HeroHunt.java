@@ -30,6 +30,8 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
@@ -74,6 +76,8 @@ import java.util.UUID;
 @Mod.EventBusSubscriber(modid = Noirm.MOD_ID)
 public final class HeroHunt {
     public static final String TAG = "NoirmHeroHunt";
+    /** Set on the hero who leads a wave (see {@link #markLeader}). */
+    public static final String LEADER_TAG = "NoirmHeroLeader";
 
     // ------------------------------------------------------------ numbers (docs/TUNING.md)
     public static final int WAVES = 3;
@@ -238,14 +242,28 @@ public final class HeroHunt {
         }
         hunt.nextWaveAt = 0;
         if (!wave.isEmpty()) {
-            // the wave's first hero announces it, the way heroes do
+            // the wave's first hero leads it: a glowing outline and a leader title, so the player
+            // can tell at a glance who opens the wave and who speaks for it
             String rank = WAVE_RANK[Math.min(hunt.wave, WAVES - 1)];
+            markLeader(wave.get(0), rank);
             player.sendSystemMessage(Component.translatable("apprentice.noirm.says", wave.get(0).getDisplayName(),
                     Component.translatable("hero.noirm.line." + rank)).withStyle(ChatFormatting.WHITE));
         }
         player.displayClientMessage(Component.translatable("message.noirm.hero_hunt.wave", hunt.wave + 1, WAVES, wave.size())
                 .withStyle(ChatFormatting.RED), true);
         level.playSound(null, player.blockPosition(), SoundEvents.RAID_HORN.value(), SoundSource.HOSTILE, 0.6f, 1.4f);
+    }
+
+    /** Marks a wave's leader: glowing (no particles) for the whole hunt and a leader title. */
+    static void markLeader(SparringNinja hero, String rank) {
+        hero.addEffect(new MobEffectInstance(MobEffects.GLOWING, MobEffectInstance.INFINITE_DURATION, 0, false, false));
+        hero.setCustomName(Component.translatable("hero.noirm.leader." + rank).withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
+        hero.getPersistentData().putBoolean(LEADER_TAG, true);
+    }
+
+    /** True if this hero leads its wave. */
+    public static boolean isLeader(Entity hero) {
+        return hero.getPersistentData().getBoolean(LEADER_TAG);
     }
 
     /** Spot {@code i} of {@code n} on a ring around {@code centre} with open ground, or next to the centre. */

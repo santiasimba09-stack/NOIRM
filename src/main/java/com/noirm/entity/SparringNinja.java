@@ -65,6 +65,8 @@ public class SparringNinja extends PathfinderMob implements CombatStats, CombatL
     private static final EntityDataAccessor<String> ANIMATION = SynchedEntityData.defineId(SparringNinja.class, EntityDataSerializers.STRING);
     private static final EntityDataAccessor<Integer> ANIMATION_TICKS = SynchedEntityData.defineId(SparringNinja.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> ANIMATION_SEQ = SynchedEntityData.defineId(SparringNinja.class, EntityDataSerializers.INT);
+    /** Ticks the current combat animation fades in over (0 = its own blend): Garou's copied moves. */
+    private static final EntityDataAccessor<Byte> ANIMATION_BLEND = SynchedEntityData.defineId(SparringNinja.class, EntityDataSerializers.BYTE);
     /** Fighting style id (for the stance loop) and whether they're in a fight right now. */
     private static final EntityDataAccessor<String> STYLE = SynchedEntityData.defineId(SparringNinja.class, EntityDataSerializers.STRING);
     private static final EntityDataAccessor<Boolean> FIGHTING = SynchedEntityData.defineId(SparringNinja.class, EntityDataSerializers.BOOLEAN);
@@ -159,6 +161,7 @@ public class SparringNinja extends PathfinderMob implements CombatStats, CombatL
         entityData.define(ANIMATION, "");
         entityData.define(ANIMATION_TICKS, 0);
         entityData.define(ANIMATION_SEQ, 0);
+        entityData.define(ANIMATION_BLEND, (byte) 0);
         entityData.define(STYLE, "");
         entityData.define(FIGHTING, false);
         entityData.define(MANGEKYO, 0);
@@ -996,6 +999,12 @@ public class SparringNinja extends PathfinderMob implements CombatStats, CombatL
 
     @Override
     public void playCombatAnimation(ResourceLocation animation, int durationTicks) {
+        playCombatAnimation(animation, durationTicks, 0);
+    }
+
+    @Override
+    public void playCombatAnimation(ResourceLocation animation, int durationTicks, int blendTicks) {
+        entityData.set(ANIMATION_BLEND, (byte) Math.max(0, Math.min(40, blendTicks)));
         entityData.set(ANIMATION, animation.toString());
         entityData.set(ANIMATION_TICKS, Math.max(1, durationTicks));
         entityData.set(ANIMATION_SEQ, entityData.get(ANIMATION_SEQ) + 1);
@@ -1030,6 +1039,11 @@ public class SparringNinja extends PathfinderMob implements CombatStats, CombatL
 
     public int animationTicks() {
         return entityData.get(ANIMATION_TICKS);
+    }
+
+    /** Ticks the current combat animation fades in over (0 = the animation's own). */
+    public int animationBlend() {
+        return entityData.get(ANIMATION_BLEND);
     }
 
     /** Goes up by one each time an animation starts, so the same move twice restarts it. */

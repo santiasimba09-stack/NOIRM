@@ -18,9 +18,11 @@ the engine, the new starting style and Garou. The other four styles come next. N
   and 5 s of tiredness after, which a drawn sword doesn't escape), Awakened under 35% health; **Eat It** (guard and
   sneak to take half, heal some, throw their move back; a parry still wins, and a posture break leaves him nothing);
   learning two-hit moves onto Mimic's three buttons with a style book, pins and fragments; copied moves blend in from
-  the copied stance; the Water Stream Redirect counter. Move names read as martial technique; the claw trails stay.
+  the copied stance (an Eat It throw-back and a sparring ninja's copies too); the Water Stream Redirect counter, with a
+  held deflect. Move names read as martial technique; the claw trails stay. He draws bigger in Monster Mode (more in
+  Awakened); his slow start in a duel doesn't apply against mobs.
 - **The mentor:** beat Garou in a spar, then clear the **Hero Hunt** (three waves of caped heroes, C to A class),
-  which starts when you talk to him.
+  which starts when you talk to him. Each wave's leader glows and carries a leader title.
 - Tests: `FlowGameTests` and friends; 990+ game tests in all.
 
 ## 2026-12-16 — Eyes wave 1: Kamui and two separate eyes (= v0.49.0) (branch `claude/project-thread-rumcq3`, PR 48; protocol 65: the eye state packet carries both eyes, the Kamui count and the inside timer)

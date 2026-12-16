@@ -243,7 +243,8 @@ def stream_redirect(stance):
         palm = full(stance(torso=(26, -34, 0, 10), left_arm=(-60, 30, -20, 40), right_arm=(-94, 8, 6, 4)).add(
             body=dict(pos=(0, -2.2, -2.5))), stance)
         anim.key(0, full(stance, palm))
-        anim.key(max(1.0, w * 0.5), deflect, "easeOutCubic")
+        # the deflect reads: reached in a tick, held two, then the palm snaps through the opening
+        anim.key(1.0, deflect, "easeOutCubic", hold=max(0.0, w - 2.0))
         anim.snapkey(w, palm, hold=h)
         anim.key(w + h + 1.0, full(mix(deflect, palm, OVERSHOOT), palm), "easeOutQuad")
         anim.key(w + h + 1.0 + max(1.0, (total - w - h - 1.0) * 0.5),
@@ -254,9 +255,10 @@ def stream_redirect(stance):
 
 
 def cross_fang(stance):
-    """Cross Fang Dragon Slayer Fist (canon, his final form's art): Water Stream's flowing deflect and Silver Fang's
-    rock-smashing drive at once. The lead hand sweeps the line aside, both arms cross high over his head, then snap
-    apart and down through the target in an X, and he lands low with the arms flung wide."""
+    """Cross Fang Dragon Slayer Fist (canon: the joint art of Bang and Bomb, Water Stream Rock Smashing Fist and
+    Whirlwind Iron Cutting Fist as one, which Garou takes for his own): the flowing deflect and the cutting drive at
+    once. The lead hand sweeps the line aside, both arms cross high over his head, then snap apart and down through
+    the target in an X, and he lands low with the arms flung wide."""
     from motion import Anim, hold_for
 
     def build(name, t):
@@ -343,7 +345,7 @@ g.fmove("monster_shred", "jab", "prowl", "", (4, 3, 4, 2), H(0, 14, 2.8, 180, 0.
 g.fmove("monster_pounce", "break", "feral", "prowl", (10, 3, 7, 4), H(0, 30, 3.4, 120, 1.4, 14, 5, 1.0, dmg=1.3, lunge=3.0),
         anim=leap_strike(MONSTER, FERAL(torso=(60, 0, 0, 22)), MONSTER(torso=(16, 0, 0, 6), left_arm=(-130, 30, -20, 10),
                                                                        right_arm=(-130, -30, 20, 10)), rise=7.0, drive=-14.0), mode=True)
-# The mode's finisher is the Cross Fang Dragon Slayer Fist (canon): the deflect of Water Stream, the crush of Silver Fang.
+# The mode's finisher is the Cross Fang Dragon Slayer Fist (canon: Bang and Bomb's two arts as one, Water Stream and Whirlwind Iron Cutting).
 g.fmove("cross_fang", "finisher", "prowl", "prowl", (14, 3, 8, 5), H(0, 40, 3.0, 170, 1.6, 18, 5, 1.3, dmg=1.4, lunge=0.8, ender="splat"),
         anim=cross_fang(MONSTER), start=MONSTER, mode=True)
 # --- Openers outside a string (C16: running gives a dash attack) and the counter
@@ -353,7 +355,7 @@ g.fmove("running_fang", "break", "prowl", "feral", (9, 3, 7, 4), H(0, 20, 3.0, 1
         hook(PROWL, "right", twist=60, lean=32))
 # The counter is Water Stream Rock Smashing Fist, the art Bang taught him (canon): his open lead hand turns the blow
 # aside like water round a rock, and the rear palm drives through the opening and floors them.
-g.move("stream_redirect", (2, 3, 6, 2), H(4.5, 20, 2.4, 120, 0.9, 14, 4, 0.7, knockdown=True, ender="knockdown"),
+g.move("stream_redirect", (4, 3, 6, 2), H(4.5, 20, 2.4, 120, 0.9, 14, 4, 0.7, knockdown=True, ender="knockdown"),
        anim=stream_redirect(PROWL))
 
 MODE = {"light": "monster_rake", "heavy": "monster_crash", "third": "monster_shred"}

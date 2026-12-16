@@ -73,6 +73,16 @@ public class SparringNinjaRenderer extends HumanoidMobRenderer<SparringNinja, Pl
         return look.isEmpty() ? TEXTURE : NinjaSkins.texture(look); // built from their look key
     }
 
+    /** Garou's Monster Mode draws him bigger (client/flow/MonsterSize). */
+    @Override
+    protected void scale(SparringNinja ninja, PoseStack poseStack, float partialTick) {
+        super.scale(ninja, poseStack, partialTick);
+        float size = com.noirm.client.flow.MonsterSize.scale(ninja, partialTick);
+        if (size != 1f) {
+            poseStack.scale(size, size, size);
+        }
+    }
+
     /**
      * The animation's {@code body} bone moves the whole character, exactly like PlayerAnimator does
      * for players: offset, then roll / yaw / pitch around a point 0.7 blocks above the feet.

@@ -19,9 +19,11 @@ public final class CombatClientPackets {
     /** Not an animation: tells clients to freeze the entity's animation for {@code durationTicks} (hit-stop). */
     public static final ResourceLocation HITSTOP = com.noirm.Noirm.id("hitstop");
 
-    /** Play a player animation on {@code entityId}, stretched to last {@code durationTicks}. */
-    /** {@code blendTicks}: ticks the move fades in over (0 = the animation's own), for a move thrown from a stance it
-     * wasn't made for (Garou's copied moves). */
+    /**
+     * Play a player animation on {@code entityId}, stretched to last {@code durationTicks}. {@code blendTicks} is how
+     * many ticks the move fades in over (0 = the animation's own), for a move thrown from a stance it wasn't made for
+     * (Garou's copied moves).
+     */
     public record PlayAnimation(int entityId, ResourceLocation animation, int durationTicks, int blendTicks) {
         public PlayAnimation(int entityId, ResourceLocation animation, int durationTicks) {
             this(entityId, animation, durationTicks, 0);

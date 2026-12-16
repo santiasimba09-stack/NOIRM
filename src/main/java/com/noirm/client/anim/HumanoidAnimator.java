@@ -468,9 +468,15 @@ public final class HumanoidAnimator {
                     state.previous = state.current;
                 }
                 state.current = new Playing(animation, clock, in.actionTicks());
-                PlayerAction action = entity instanceof Player player ? PLAYER_ACTIONS.get(player.getId()) : null;
-                if (action != null && action.seq() == in.seq() && action.blendTicks() > 0) {
-                    state.current.blendIn = action.blendTicks();
+                int blend = 0;
+                if (entity instanceof SparringNinja ninja) {
+                    blend = ninja.animationBlend();
+                } else if (entity instanceof Player player) {
+                    PlayerAction action = PLAYER_ACTIONS.get(player.getId());
+                    blend = action != null && action.seq() == in.seq() ? action.blendTicks() : 0;
+                }
+                if (blend > 0) {
+                    state.current.blendIn = blend;
                 }
             }
         }

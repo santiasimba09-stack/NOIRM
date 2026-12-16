@@ -661,16 +661,18 @@ Squared and Scrappy, strings of 4, nothing to learn. Bandits and most ninjas kee
 - **Remnant** (he fights better hurt): the first time he falls under half health in a fight, between moves, he drops
   into Remnant; moves thrown from Remnant hit 15% harder while he stays under half health, and a hit taken there keeps him
   in Remnant (anywhere else a hit sends him back to Prowl).
-- Positions read as martial technique, not an animal: Prowl throws the Spear Hand and Whirlwind Elbow, Feral is a
+- Positions read as martial technique, not an animal: Prowl throws the Lead Hook and Double Hammer Fist, Feral is a
   low crouch whose moves are the Crouching Hook, Leaping Knee, Ground Sweep and Leg Reap, Remnant has the Staggering
-  Palm and Last Stand Hammer (the dark red claw trails stay on his hands, GA25; kicks trail as plain streaks). His
+  Hook and Last Stand Knee (the dark red claw trails stay on his hands, GA25; kicks trail as plain streaks). His
   counter is the **Water Stream Redirect** (a visible deflect, palm snap, knockdown), the style he learned from Bang.
-- Monster Mode's finisher, in every position, is the **Cross Fang Dragon Slayer Fist** (canon): the deflect of
-  Water Stream and the crush of Silver Fang at once (sweep aside, arms cross high, snap apart down through them).
+- Monster Mode's finisher, in every position, is the **Cross Fang Dragon Slayer Fist** (canon: Bang and Bomb's joint
+  art, Water Stream Rock Smashing Fist and Whirlwind Iron Cutting Fist as one, which Garou takes for his own): sweep
+  the blow aside, cross the arms high, snap them apart down through the target in an X.
 - Monster Mode has its own stance (lower, arms wide, panting faster), the same in every position, and its deck
   wins in every position, Mimic included (a full Hunger plays monster moves, not copies). Its moves that don't
   travel leave him where he stood. Awakened has a stance of its own (upright, open, eerie calm) and a dark haze
-  with pale star specks around him.
+  with pale star specks around him. He also draws bigger: 8% in Monster Mode, 12% Awakened, grown into over a few
+  ticks (`client/flow/MonsterSize`; only the drawing, his hitbox stays the same).
 - **Hunger** (0–100) fills as he lands hits (+5), takes them (+10), is knocked down (+20) or eats one (+15).
   Full Hunger starts **Monster Mode** (B16: full canon): bigger, wilder moves (GA3), 25% more damage and posture,
   15% less damage taken, faster. It burns Hunger for 15 s; hits in the mode feed back only 2 each and 40 in all, so
@@ -697,19 +699,22 @@ Squared and Scrappy, strings of 4, nothing to learn. Bandits and most ninjas kee
 - **Eat It** (GA29): guard and sneak as a hit lands to take half of it, heal 25% of that back and throw the same
   move straight back. It costs 1.5× the posture of a guarded hit, and his reflex guard rests for 3 s after it. A
   just-frame guard is still a parry: the parry wins outright and Eat It isn't spent. If the eaten blow breaks his
-  posture, he is staggered and throws nothing back (Eat It is a gamble). An eaten hit feeds Hunger once (+15) and counts as a clean hit for learning; against an
+  posture, he is staggered and throws nothing back, and gets no Hunger or heal from it (the stamina and the cooldown
+  are still spent: Eat It is a gamble). An eaten hit feeds Hunger once (+15) and counts as a clean hit for learning; against an
   armed blow he throws his own counter instead of copying it. It is the same blow, only halved (weapon, chakra,
   backstab and momentum all count), it costs posture like a guarded hit, a guard break beats it, and his answer
   is fast but can be guarded (it isn't a counter).
 - **Mimic strings**: a learned move on one of Mimic's buttons plays as a Mimic-to-Mimic jab, so copied moves chain
   into a string like his own. A copied finisher weighs as a jab too (copying a move doesn't copy its weight), and
   copied moves blend in over 3 ticks (`COPIED_BLEND_TICKS`, sent with the move's animation), since Mimic's stance
-  copies whoever he fights. Mimic copies only a bare-handed fighter's stance: against a sword he keeps his own.
+  copies whoever he fights. Mimic copies only a bare-handed fighter's stance: against a sword he keeps his own. A move
+  thrown back by Eat It blends in the same way, and so do a Garou ninja's copies (the blend rides the ninja's synced data).
 - **The mentor** (T15): `masters/garou.json`. Beat Garou in a spar, then clear a **Hero Hunt** (his lesson's
   trial) to earn the style. Talking to Garou while the lesson waits sends the heroes (or says why not yet). Nobody else teaches it, and no scroll does.
 - **The Hero Hunt** (GA12, `combat/HeroHunt`, `/noirm flow hunt` for Garou fighters and his graduates): three waves
   of 1, 2 and 3 heroes at 85%, 90% and 100% of your own stats, who go for you alone. The heroes are C-, B- and A-Class,
-  wave by wave: no masks, a travel cloak with a white, blue or gold cape, and each wave's first hero calls out to you. Clearing it pays ryo
+  wave by wave: no masks, a travel cloak with a white, blue or gold cape, and each wave's first hero leads it: a glowing
+  outline, a leader title over the head, and the call-out to you. Clearing it pays ryo
   once a Minecraft day (later wins still count for the lesson). A wave falls only to heroes that die: one out of reach
   (an unloaded chunk, another dimension) still stands. Dying,
   running 64 blocks for 30 s, logging out or six minutes ends it. A hero whose chunk unloads still counts as near

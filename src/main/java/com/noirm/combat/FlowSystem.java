@@ -90,8 +90,8 @@ public final class FlowSystem {
     }
 
     /** An Eat It happened ({@code damageTaken} got through): the style pays for it. */
-    public static void ateIt(LivingEntity target, CombatState state, float damageTaken) {
-        hooks(target).ateIt(target, state, damageTaken);
+    public static void ateIt(LivingEntity target, CombatState state, float damageTaken, boolean broke) {
+        hooks(target).ateIt(target, state, damageTaken, broke);
     }
 
     /** The deck slot an input fills: light, heavy or third; null for the grab (which keeps the old routing). */
@@ -390,12 +390,18 @@ public final class FlowSystem {
      * (Garou: exchanges, the mode, practice).
      */
     public static float damageMultiplier(LivingEntity attacker, CombatState state, ResourceLocation moveId, CombatMove move) {
+        return damageMultiplier(attacker, state, moveId, move, null);
+    }
+
+    /** As above, against {@code target} (null: the fight's partner). */
+    public static float damageMultiplier(LivingEntity attacker, CombatState state, ResourceLocation moveId, CombatMove move,
+                                         LivingEntity target) {
         float spent = state.fight == null ? 1f : state.fight.spent(attacker.level().getGameTime());
         if (move.flow().isEmpty() && hooks(attacker) == FlowHooks.NONE) {
             return spent;
         }
         float m = 1f + MASTERY_DAMAGE * mastery(attacker, moveId);
-        return spent * m * hooks(attacker).damageMultiplier(attacker, state, moveId);
+        return spent * m * hooks(attacker).damageMultiplier(attacker, state, moveId, target);
     }
 
     /** The attacker's posture multiplier: mastery, the circle, Monster Mode. */
@@ -479,6 +485,19 @@ public final class FlowSystem {
         }
     }
 
+    /**
+     * Any style with a part in this fight can keep it alive, not only the style in hand: drawing a sword mustn't end
+     * Garou's fight early and hand back his once-a-fight limits.
+     */
+    private static boolean keepFightAlive(CombatState state, long quiet, long now) {
+        for (FlowHooks h : HOOKS.values()) {
+            if (h.keepFightAlive(state, quiet, now)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     /** The opponent this fighter trades with now, or null. */
     public static LivingEntity partner(LivingEntity entity, CombatState state) {
         if (state == null || state.fight == null || state.fight.partner < 0) {
@@ -507,7 +526,7 @@ public final class FlowSystem {
             fight.hooksStyle = style;
             FlowHooks hooks = hooks(entity);
             long quiet = now - Math.max(fight.touched, Math.max(state.lastHitDealt, state.lastHitTaken));
-            if (quiet > FIGHT_END_TICKS && !hooks.keepFightAlive(state, quiet, now)) {
+            if (quiet > FIGHT_END_TICKS && !keepFightAlive(state, quiet, now)) {
                 state.fight = null; // the fight is over
             } else {
                 hooks.tick(entity, state, fight, now);

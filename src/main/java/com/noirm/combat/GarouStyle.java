@@ -93,7 +93,12 @@ public final class GarouStyle {
     public static final FlowHooks HOOKS = new FlowHooks() {
         @Override
         public float damageMultiplier(LivingEntity attacker, CombatState state, ResourceLocation moveId) {
-            return GarouStyle.damageMultiplier(attacker, state, moveId);
+            return GarouStyle.damageMultiplier(attacker, state, moveId, null);
+        }
+
+        @Override
+        public float damageMultiplier(LivingEntity attacker, CombatState state, ResourceLocation moveId, LivingEntity target) {
+            return GarouStyle.damageMultiplier(attacker, state, moveId, target);
         }
 
         @Override
@@ -215,7 +220,12 @@ public final class GarouStyle {
 
         @Override
         public void ateIt(LivingEntity target, CombatState state, float damageTaken) {
-            GarouMimic.ateIt(target, state, damageTaken);
+            GarouMimic.ateIt(target, state, damageTaken, false);
+        }
+
+        @Override
+        public void ateIt(LivingEntity target, CombatState state, float damageTaken, boolean broke) {
+            GarouMimic.ateIt(target, state, damageTaken, broke);
         }
     };
 
@@ -267,15 +277,25 @@ public final class GarouStyle {
 
     // ---------------------------------------------------------------- numbers
 
+    /** A fighter who trades exchanges (a player or a ninja), not a mob: only a duel has Garou's slow start. */
+    public static boolean isDuelist(LivingEntity foe) {
+        return foe instanceof Player || foe instanceof CombatListener;
+    }
+
     public static float damageMultiplier(LivingEntity attacker, CombatState state, ResourceLocation moveId) {
+        return damageMultiplier(attacker, state, moveId, null);
+    }
+
+    /** As above, against {@code target} (null: the fight's partner), which decides the duel's slow start. */
+    public static float damageMultiplier(LivingEntity attacker, CombatState state, ResourceLocation moveId, LivingEntity target) {
         if (!isGarou(attacker)) {
             return 1f;
         }
         FlowFight fight = state.fight;
         int exchanges = fight == null ? 0 : fight.exchanges;
         // he starts a duel holding back and grows into it; a mob doesn't trade exchanges, so it gets no slow start
-        LivingEntity partner = FlowSystem.partner(attacker, state);
-        boolean duel = partner instanceof Player || partner instanceof CombatListener;
+        LivingEntity foe = target != null ? target : FlowSystem.partner(attacker, state);
+        boolean duel = isDuelist(foe);
         float m = exchanges < EARLY_EXCHANGES ? (duel ? EARLY_DAMAGE : 1f) : 1f + Math.min(EXCHANGE_BONUS_MAX, EXCHANGE_BONUS * exchanges);
         int stage = stage(state);
         m *= stage >= 2 ? AWAKENED_DAMAGE : stage == 1 ? MONSTER_DAMAGE : 1f;

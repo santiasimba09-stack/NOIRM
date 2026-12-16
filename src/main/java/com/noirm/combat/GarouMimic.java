@@ -246,10 +246,20 @@ public final class GarouMimic {
      * included: their animations carry their own blend).
      */
     public static int copiedBlend(LivingEntity entity, CombatState state, ResourceLocation moveId) {
-        if (moveId == null || "garou".equals(moveId.getPath().split("/")[0]) || borrowedFlow(entity, state, moveId) == null) {
+        return copiedBlend(entity, state, moveId, false);
+    }
+
+    /** As above; {@code thrownBack}: Eat It's answer, their own move thrown straight back (from any position). */
+    public static int copiedBlend(LivingEntity entity, CombatState state, ResourceLocation moveId, boolean thrownBack) {
+        if (moveId == null || ownMove(moveId) || !isGarou(entity)) {
             return 0;
         }
-        return COPIED_BLEND_TICKS;
+        return thrownBack || borrowedFlow(entity, state, moveId) != null ? COPIED_BLEND_TICKS : 0;
+    }
+
+    /** One of Garou's own moves ({@code noirm:garou/...}), not a copy. */
+    static boolean ownMove(ResourceLocation moveId) {
+        return moveId.getNamespace().equals(STYLE.getNamespace()) && moveId.getPath().startsWith(STYLE.getPath() + "/");
     }
 
     /**
@@ -286,7 +296,7 @@ public final class GarouMimic {
      * Pays for an Eat It (stamina, the cooldown, no auto-guard for a moment) and feeds Hunger; the damage, the posture
      * and the riposte are CombatSystem's.
      */
-    static void ateIt(LivingEntity target, CombatState state, float damageTaken) {
+    static void ateIt(LivingEntity target, CombatState state, float damageTaken, boolean broke) {
         long now = target.level().getGameTime();
         GarouFight g = garou(state);
         g.eatItReadyAt = now + EAT_IT_COOLDOWN;
@@ -295,8 +305,10 @@ public final class GarouMimic {
         if (target instanceof Player player && !player.getAbilities().instabuild) {
             ShinobiCapability.get(player).ifPresent(d -> d.tryConsumeStamina(EAT_IT_STAMINA));
         }
-        GarouMonster.addHunger(state, HUNGER_EAT_IT, now);
-        target.heal(damageTaken * EAT_IT_HEAL);
+        if (!broke) { // a blow that broke him pays nothing back: the cost and the cooldown stand, the reward doesn't
+            GarouMonster.addHunger(state, HUNGER_EAT_IT, now);
+            target.heal(damageTaken * EAT_IT_HEAL);
+        }
         if (target.level() instanceof ServerLevel level) {
             Vec3 chest = target.position().add(0, target.getBbHeight() * 0.6, 0);
             Vfx.burst(level, Vfx.spark(PALETTE.mid(), 0.18f, 10), chest, 10, 0.3, 0.05);

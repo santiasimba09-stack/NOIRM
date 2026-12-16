@@ -50,7 +50,7 @@ public class NoirmPlayerRenderer extends PlayerRenderer {
     @Override
     protected void scale(AbstractClientPlayer player, PoseStack poseStack, float partialTick) {
         super.scale(player, poseStack, partialTick);
-        float height = PlayerSkins.renderHeight(player);
+        float height = PlayerSkins.renderHeight(player) * com.noirm.client.flow.MonsterSize.scale(player, partialTick);
         if (height != 1f) {
             poseStack.scale(height, height, height);
         }

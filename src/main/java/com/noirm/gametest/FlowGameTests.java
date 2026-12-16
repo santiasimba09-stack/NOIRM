@@ -668,6 +668,45 @@ public final class FlowGameTests {
         helper.succeed();
     }
 
+    /** The duel's slow start is for duels: against a mob the first exchanges hit full, against a fighter they hold back. */
+    @GameTest(template = "empty", batch = "noirm_flow_duel_penalty")
+    public static void slowStartOnlyInDuels(GameTestHelper helper) {
+        SparringNinja garou = ninja(helper, "garou", 0.5f, 0.5f);
+        SparringNinja fighter = ninja(helper, "basic", 2.5f, 0.5f);
+        net.minecraft.world.entity.monster.Zombie zombie = helper.spawnWithNoFreeWill(
+                net.minecraft.world.entity.EntityType.ZOMBIE, 0.5f, 2f, 2.5f);
+        CombatState state = CombatStates.get(garou);
+        ResourceLocation rake = Noirm.id("garou/fang_rake");
+        float vsMob = GarouStyle.damageMultiplier(garou, state, rake, zombie);
+        float vsFighter = GarouStyle.damageMultiplier(garou, state, rake, fighter);
+        helper.assertTrue(GarouStyle.isDuelist(fighter) && !GarouStyle.isDuelist(zombie), "a fighter duels, a zombie doesn't");
+        near(helper, GarouStyle.EARLY_DAMAGE, vsFighter / vsMob, "the slow start against a fighter only");
+        zombie.discard();
+        helper.succeed();
+    }
+
+    /** A blow that breaks him through Eat It pays nothing back: no Hunger, no heal (the cooldown still stands). */
+    @GameTest(template = "empty")
+    public static void aBrokenEatItPaysNothing(GameTestHelper helper) {
+        SparringNinja garou = ninja(helper, "garou", 1.5f, 1.5f);
+        garou.setInvulnerable(false);
+        CombatState state = CombatStates.get(garou);
+        garou.setHealth(garou.getMaxHealth() - 6f);
+        float before = garou.getHealth();
+        GarouStyle.HOOKS.ateIt(garou, state, 4f, true);
+        near(helper, 0f, GarouStyle.garou(state).hunger(), "broken: no Hunger");
+        near(helper, before, garou.getHealth(), "broken: no heal");
+        CombatSystem.setGuard(garou, true);
+        garou.setShiftKeyDown(true);
+        helper.assertFalse(GarouMimic.canEatIt(garou, state), "the cooldown still stands");
+        garou.setShiftKeyDown(false);
+        CombatSystem.setGuard(garou, false);
+        GarouStyle.HOOKS.ateIt(garou, state, 4f, false);
+        near(helper, GarouStyle.HUNGER_EAT_IT, GarouStyle.garou(state).hunger(), "a clean Eat It feeds");
+        helper.assertTrue(garou.getHealth() > before, "and heals");
+        helper.succeed();
+    }
+
     /** Auto-guard is a reflex for an idle Garou: not mid-swing, and not for a few seconds after an Eat It. */
     @GameTest(template = "empty")
     public static void autoGuardRestsAfterEatIt(GameTestHelper helper) {
@@ -740,6 +779,12 @@ public final class FlowGameTests {
             net.minecraft.world.item.ItemStack chest = hero.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.CHEST);
             helper.assertTrue(chest.hasTag() && chest.getTag().contains(com.noirm.gear.Drapes.SEWN_CAPE)
                     && hero.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.HEAD).isEmpty(), "heroes wear a cape, no mask");
+            long leaders = hunt.heroes.stream().map(id -> helper.getLevel().getEntity(id))
+                    .filter(e -> e != null && HeroHunt.isLeader(e)).count();
+            helper.assertTrue(leaders == 1, "one hero leads the wave");
+            helper.assertTrue(hunt.heroes.stream().map(id -> helper.getLevel().getEntity(id))
+                    .allMatch(e -> e instanceof SparringNinja n && n.hasEffect(net.minecraft.world.effect.MobEffects.GLOWING) == HeroHunt.isLeader(n)),
+                    "and only the leader glows");
             com.noirm.master.LessonTrials.talk(player, HeroHunt.MASTER, garou);
             helper.assertTrue(HeroHunt.hunt(player) == hunt, "talking again starts no second hunt");
         } finally {

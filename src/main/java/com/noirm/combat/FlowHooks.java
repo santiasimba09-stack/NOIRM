@@ -18,6 +18,11 @@ public interface FlowHooks {
         return 1f;
     }
 
+    /** As above, knowing who the blow lands on ({@code target} may be null: the fight's partner stands in). */
+    default float damageMultiplier(LivingEntity attacker, CombatState state, ResourceLocation moveId, LivingEntity target) {
+        return damageMultiplier(attacker, state, moveId);
+    }
+
     /** Posture damage dealt, as a multiplier. */
     default float postureMultiplier(CombatState state) {
         return 1f;
@@ -78,6 +83,11 @@ public interface FlowHooks {
 
     /** An Eat It happened: {@code damageTaken} is what got through. */
     default void ateIt(LivingEntity target, CombatState state, float damageTaken) {}
+
+    /** As above; {@code broke}: the eaten blow broke his posture (he lost the gamble, so it pays nothing). */
+    default void ateIt(LivingEntity target, CombatState state, float damageTaken, boolean broke) {
+        ateIt(target, state, damageTaken);
+    }
 
     // ---------------------------------------------------------------- the mode and the resource
 

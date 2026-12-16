@@ -721,7 +721,8 @@ public final class CombatSystem {
         boolean riposte = state.riposte && !dodgeCounter && input != AttackInput.GRAB;
         state.riposte = false;
         // Eat It throws back a copy of the move that hit (riposteMove); other ripostes use the style's counter.
-        ResourceLocation id = riposte && state.riposteMove != null ? state.riposteMove
+        boolean thrownBack = riposte && state.riposteMove != null;
+        ResourceLocation id = thrownBack ? state.riposteMove
                 : dodgeCounter || riposte ? dodgeCounterMove(entity) : resolveMove(entity, from, input);
         state.riposteMove = null;
         CombatMove move = id == null ? null : CombatData.move(id);
@@ -790,7 +791,7 @@ public final class CombatSystem {
         state.dashStrike = dash;
         CombatMove previous = from == null ? null : CombatData.move(from);
         state.comboDepth = !dodgeCounter && !riposte && previous != null && route(previous, input) != null ? state.comboDepth + 1 : 0;
-        int blend = GarouMimic.copiedBlend(entity, state, id); // before onStart moves him out of Mimic
+        int blend = GarouMimic.copiedBlend(entity, state, id, thrownBack); // before onStart moves him out of Mimic
         FlowSystem.onStart(entity, state, id, move, dodgeCounter || riposte ? null : from); // positions, strings (and the depth)
         state.patternFrom = state.comboDepth > 0 ? from : null;
         PatternMemory.onAttack(entity, id, state.patternFrom); // ninjas fighting you remember your strings
@@ -1476,7 +1477,7 @@ public final class CombatSystem {
             damage *= 1f + Math.min(style.strike().momentumMax(), style.strike().momentum() * attackerState.comboDepth);
         }
         // The redesign: move mastery, the style circle, Garou's exchanges and Monster Mode (both sides).
-        damage *= FlowSystem.damageMultiplier(attacker, attackerState, attackerState.moveId, move) * FlowSystem.damageTaken(target, targetState);
+        damage *= FlowSystem.damageMultiplier(attacker, attackerState, attackerState.moveId, move, target) * FlowSystem.damageTaken(target, targetState);
         posture *= FlowSystem.postureMultiplier(attacker, attackerState, attackerState.moveId, move, target);
         return new Strike(damage, posture);
     }
@@ -1494,6 +1495,7 @@ public final class CombatSystem {
         // eating it is still taking it: the blow rocks him like a guarded one (and can break him)
         // (harder than a guard: eating a blow costs balance, so it is a gamble, not a better block)
         addPosture(target, targetState, strike.posture() * StyleSystem.identityOf(target).guard().posture() * FlowSystem.eatItPosture(target));
+        boolean broke = targetState.phase == CombatPhase.STAGGER; // the gamble lost: no Hunger, no heal, no answer
         boolean hurt;
         applyingHit = true;
         try {
@@ -1503,7 +1505,7 @@ public final class CombatSystem {
             applyingHit = false;
         }
         attackerState.lastHitDealt = now;
-        FlowSystem.ateIt(target, targetState, hurt ? damage : 0f);
+        FlowSystem.ateIt(target, targetState, hurt ? damage : 0f, broke);
         FlowSystem.onHitLanded(attacker, attackerState, target, targetState, attackerState.moveId, move, true);
         attackerState.hitstop = Math.max(attackerState.hitstop, 3);
         targetState.hitstop = Math.max(targetState.hitstop, 3);
@@ -1511,7 +1513,7 @@ public final class CombatSystem {
         ResourceLocation copy = attackerState.moveId;
         CombatMove copied = copy == null ? null : CombatData.move(copy);
         stopGuard(target, targetState); // the guard comes back up after (the button is still held)
-        if (targetState.phase == CombatPhase.STAGGER) {
+        if (broke || targetState.phase == CombatPhase.STAGGER) {
             return; // the blow broke his posture: eating it was a gamble, and he lost it (no answer)
         }
         targetState.riposte = true;

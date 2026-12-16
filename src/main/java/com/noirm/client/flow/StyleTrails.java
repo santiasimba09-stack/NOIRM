@@ -161,6 +161,8 @@ public final class StyleTrails {
                 }
                 any = true;
                 VertexConsumer out = buffers.getBuffer(typeFor(fx.colour));
+                // one direction for the whole swing, so the streaks never zigzag segment to segment
+                Vec3 across = clawSpread(trail.peekFirst(), trail.peekLast(), entry.getKey().yBodyRot);
                 Sample prev = null;
                 for (Sample s : trail) {
                     if (prev != null) {
@@ -168,7 +170,7 @@ public final class StyleTrails {
                         double speed = Math.min(1.0, prev.b.distanceTo(s.b) / dt / FAST);
                         float a0 = alpha(now - prev.time, fx) * (float) speed, a1 = alpha(now - s.time, fx) * (float) speed;
                         if (a0 > 0.01f || a1 > 0.01f) {
-                            band(out, m, cam, prev, s, a0, a1, fx, limb < 2);
+                            band(out, m, cam, prev, s, a0, a1, fx, limb < 2, across);
                         }
                     }
                     prev = s;
@@ -216,12 +218,12 @@ public final class StyleTrails {
      * One band; claws draw three thin streaks (hands only: a kick from a claw style draws a fist's band), palms one wide
      * soft band, fists one narrow band.
      */
-    private static void band(VertexConsumer out, Matrix4f m, Vec3 cam, Sample a, Sample b, float a0, float a1, Fx fx, boolean hand) {
+    private static void band(VertexConsumer out, Matrix4f m, Vec3 cam, Sample a, Sample b, float a0, float a1, Fx fx, boolean hand,
+                             Vec3 across) {
         switch (hand ? fx.kind : "fist") {
             case "claw" -> {
                 // the streaks sit side by side across the swing (perpendicular to both the limb and its motion), so a
                 // downward rake or an uppercut shows three claws just like a sideways one
-                Vec3 across = clawSpread(a, b);
                 for (int k = -1; k <= 1; k++) {
                     Vec3 off = across.scale(k * CLAW_GAP);
                     quad(out, m, cam, a.b.add(off), a.b.add(off).add(a.b.subtract(a.a).scale(0.5)), b.b.add(off),
@@ -237,11 +239,25 @@ public final class StyleTrails {
     /** Claw streaks this far apart (blocks). */
     static final double CLAW_GAP = 0.07;
 
-    /** The unit direction across a swing: limb axis × motion, or straight up when the limb barely moves. */
-    static Vec3 clawSpread(Sample a, Sample b) {
-        Vec3 limb = b.b.subtract(b.a);
-        Vec3 across = limb.cross(b.b.subtract(a.b));
-        return across.lengthSqr() < 1.0e-8 ? new Vec3(0, 1, 0) : across.normalize();
+    /**
+     * The unit direction across a whole swing, from its first and last samples: the limb's axis × the sweep. A straight
+     * punch sweeps along the limb itself (the cross product is tiny and its direction meaningless), so then the
+     * streaks lie side by side horizontally (limb × up), and for a limb pointing straight up or down, the body's side.
+     */
+    static Vec3 clawSpread(Sample first, Sample last, float bodyYaw) {
+        Vec3 limb = last.b.subtract(last.a);
+        Vec3 sweep = last.b.subtract(first.b);
+        Vec3 across = limb.cross(sweep);
+        // sin² of the angle between limb and sweep under 0.1 (about 18°): treat it as a straight thrust
+        if (across.lengthSqr() > 0.1 * limb.lengthSqr() * sweep.lengthSqr() && across.lengthSqr() > 1.0e-8) {
+            return across.normalize();
+        }
+        Vec3 flat = limb.cross(new Vec3(0, 1, 0));
+        if (flat.lengthSqr() > 0.1 * limb.lengthSqr() && flat.lengthSqr() > 1.0e-8) {
+            return flat.normalize();
+        }
+        double yaw = Math.toRadians(bodyYaw);
+        return new Vec3(Math.cos(yaw), 0, Math.sin(yaw)); // the body's right side
     }
 
     private static void quad(VertexConsumer out, Matrix4f m, Vec3 cam, Vec3 aBase, Vec3 aTip, Vec3 bBase, Vec3 bTip, float a0, float a1,
