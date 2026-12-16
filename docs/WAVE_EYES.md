@@ -1,0 +1,75 @@
+# The eyes waves (Sharingan, Byakugan and beyond)
+
+The owner's brief (2026-12-15): "do some BIG research and come up with some ideas for the sharingan and the byakugan",
+then, after answering 390 questions in the research doc ("NOIRM: Sharingan and Byakugan research", a Claude Doc):
+"you have a lot of creative freedom, go crazy, but also dont get too carried away from cannon and what i stablished".
+Every finished wave gets a fresh reviewer's score (1–10 on systems, visuals, canon and code); under 8.5 it is redone.
+
+| Wave | What | State |
+|---|---|---|
+| E1 | Kamui and two separate eyes | this file, below |
+| E2 | Awakening and insight | planned |
+| E3 | Mangekyō, genjutsu, Susanoo stages 1–3 | planned |
+| E4 | Hyūga rework | planned |
+| E5 | Eye trade and Danzō | planned |
+| E6 | Rinnegan | planned |
+| E7 | Tenseigan | planned |
+
+## E1: Kamui and two separate eyes
+
+The owner's answers that shape it: Kamui first and as in canon; split by eye; a slow chakra drain limits time
+inside; creatures stay inside until let out; headband and eyepatch covers; old saves copy into both eyes; two HUD
+icons; strain never heals; canon power, no holding back; "the visuals must look great".
+
+### Two eyes
+- `EyeData` keeps **strain per eye** (`StrainLeft`, `StrainRight`; `Strain` is still written for older builds and
+  read as both eyes when the new keys are missing). `strain()` is the worse eye; `setStrain(v)` sets both.
+- A technique wears the eye that did it (`Mangekyo.addStrain(entity, amount, side)`; null = every eye there is).
+  One eye dark: the message `message.noirm.eyes.one_blind.<side>`, perception at half the bonus
+  (`Sharingan.eyeShare`), that eye's ability gone, no Susanoo. Both dark: blind, as before.
+- An implant sits in one eye (`implantSide`). It can't be closed, only **covered**: with the slanted headband or the
+  eyepatch on (tag `noirm:eye_covers`), the eye key pulls the cover down or lifts it. Taking the cover off uncovers it.
+- The eye HUD (bottom left, `client/eyes/EyeHud`) draws both eyes from the packet `EyeSync.EyeState`: tomoe or the
+  Mangekyō, a film over a blind eye, a band over a covered one, a swirl while phased, a strain bar under each, and
+  the count held in the Kamui.
+
+### Kamui
+Canon split (Obito's right eye, Kakashi's left; Naruto ch. 487, 595–608, 630):
+
+| Eye | Jutsu | What it does |
+|---|---|---|
+| Left | `mangekyo/kamui` (charge) | Look at someone and hold: a vortex grows on them. Let go once it's big enough for their size (`Kamui.chargeNeeded`: ½ charge for a person; more for big things, never above 4 people's volume; ×1.6 for an implant, ×0.6 Eternal) and they're taken whole; too early and the part it covered is torn away (damage and posture up to 2× the jutsu's). Weapons and arrows flying at you while you charge are swallowed into the store. Crouch at full charge: warp yourself in or out (Kakashi, ch. 608) |
+| Right | `mangekyo/kamui_phase` | Intangible for up to 5 min: blows and projectiles pass, you pass through walls (press into one) and sink through floors (crouch). You can't strike. Solid again: a 12-tick gap before the next phase. 0.6 chakra/s |
+| Right | `mangekyo/kamui_warp` | In or out of the Kamui space; with someone within reach (3 blocks), takes them instead |
+| Both | `mangekyo/kamui_release` | Let everyone held out in front of you, thrown the way you look; with no one held, fire up to 12 stored weapons out of a vortex; crouch: open the store (27 slots) |
+
+- **The Kamui space** (`noirm:kamui`): a grey void of floating stone prisms (`KamuiBoxesFeature`), a dome sky with a
+  faint spiral overhead and grey fog (`client/eyes/KamuiSky`). Each Kamui origin has its own region 4096 blocks
+  apart, with a stone slab and four steps. Falling off brings you back to the slab.
+- **Origin:** a pair of eyes opens one Kamui. Awakened eyes take their owner; transplanted eyes keep their donor's
+  (`MangekyoTransplant.donorOrigin`). Two users of the same origin can't warp each other (Obito and Kakashi).
+- **Walking inside is a road:** each block you walk from the slab is 8 blocks from where you went in when you come
+  out (at most 256). Standing inside drains 0.5 chakra/s; at 0 you're pushed out.
+- **Held:** creatures stay until let out (their chunks are held loaded). Players held come out after 180 s, or when
+  no one online holds their Kamui, and on login. Config `kamui.trapPlayers` turns taking players off.
+- **NPCs** keep the old single Kamui (`MangekyoAbilities.kamui`): hurt and warp 8–14 blocks, a 2 s phase.
+
+### Visuals
+- `KamuiVortex`: three camera-facing spiral layers (grey arms, dark faster arms, a black core) that grow with the
+  charge, pulse with a pale rim when ready and spin shut when it closes. The target twists and thins while it grows
+  (`client/eyes/KamuiTwist`).
+- Spirals of dark particles at every warp, arrival and departure, a shard burst for a tear.
+- Textures from `tools/kamuigen/gen_kamui.py`: the stone (light and dark), the vortex layers, the eyepatch.
+
+### Where to tune
+`docs/TUNING.md` rows "The Kamui" (config) and "Kamui details" (constants at the top of `Kamui` and `KamuiSpace`,
+and the four `data/noirm/jutsu/mangekyo/kamui*.json`).
+
+### Tests
+`gametest/KamuiGameTests`: per-eye strain and blindness, old saves, the cover, each Kamui jutsu needing its eye,
+taking a ninja whole and letting it out, a short charge tearing, swallowing and firing back a kunai, same-origin
+users, the phase and its gap (no blows while phased), the exit point, the void catch.
+
+### Not yet
+Playing it in the real client: the HUD, the vortex, the sky and the twist were written but have only been looked
+at as code. Kamui users as roaming NPC bosses (Obito) come with a later wave.
