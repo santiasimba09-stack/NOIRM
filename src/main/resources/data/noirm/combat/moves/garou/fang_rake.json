@@ -1,0 +1,24 @@
+{
+  "animation": "noirm:garou_fang_rake",
+  "timing": {
+    "windup": 4,
+    "active": 2,
+    "recovery": 4,
+    "cancel_after": 2
+  },
+  "hit": {
+    "damage": 3.0,
+    "posture": 8,
+    "range": 2.6,
+    "arc": 120,
+    "knockback": 0.2,
+    "hitstun": 8,
+    "hitstop": 1,
+    "shake": 0.3,
+    "lunge": 0.25
+  },
+  "flow": {
+    "from": "prowl",
+    "weight": "jab"
+  }
+}

@@ -92,7 +92,7 @@ public final class GarouStyle {
 
     // ---------------------------------------------------------------- numbers
 
-    static float damageMultiplier(LivingEntity attacker, CombatState state, ResourceLocation moveId) {
+    public static float damageMultiplier(LivingEntity attacker, CombatState state, ResourceLocation moveId) {
         if (!isGarou(attacker)) {
             return 1f;
         }
@@ -107,7 +107,7 @@ public final class GarouStyle {
         return m;
     }
 
-    static float postureMultiplier(CombatState state) {
+    public static float postureMultiplier(CombatState state) {
         int stage = state.fight == null ? 0 : state.fight.monsterStage;
         return stage >= 2 ? AWAKENED_POSTURE : stage == 1 ? MONSTER_POSTURE : 1f;
     }
@@ -186,7 +186,7 @@ public final class GarouStyle {
     }
 
     /** "I've seen this one": the move is learned (kept by a player), the eyes flash, time slows for a beat. */
-    static void learn(LivingEntity entity, CombatState state, ResourceLocation moveId) {
+    public static void learn(LivingEntity entity, CombatState state, ResourceLocation moveId) {
         state.fight().learnedHere.add(moveId);
         FlowBook book = book(entity);
         if (book != null) {
@@ -226,7 +226,7 @@ public final class GarouStyle {
      * A learned move coming at a Garou fighter who isn't swinging: 40% of the time he guards it by himself. Rolled on
      * the fight's own seeded generator, so a test is repeatable.
      */
-    static boolean autoGuard(LivingEntity target, CombatState state, ResourceLocation moveId) {
+    public static boolean autoGuard(LivingEntity target, CombatState state, ResourceLocation moveId) {
         if (moveId == null || !isGarou(target) || !knows(target, state, moveId)) {
             return false;
         }
@@ -297,7 +297,7 @@ public final class GarouStyle {
     // ---------------------------------------------------------------- Eat It
 
     /** Guard + sneak as a hit lands, ready and paid for. */
-    static boolean canEatIt(LivingEntity target, CombatState state) {
+    public static boolean canEatIt(LivingEntity target, CombatState state) {
         if (!isGarou(target) || !state.guarding || !target.isShiftKeyDown() && !target.isCrouching()) {
             return false;
         }

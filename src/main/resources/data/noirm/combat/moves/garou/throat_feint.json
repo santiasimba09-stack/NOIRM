@@ -1,0 +1,24 @@
+{
+  "animation": "noirm:garou_throat_feint",
+  "timing": {
+    "windup": 5,
+    "active": 2,
+    "recovery": 4,
+    "cancel_after": 2
+  },
+  "hit": {
+    "damage": 1.5,
+    "posture": 0,
+    "range": 2.5,
+    "arc": 90,
+    "knockback": 0.0,
+    "hitstun": 10,
+    "hitstop": 1,
+    "shake": 0.15
+  },
+  "flow": {
+    "from": "prowl",
+    "weight": "jab",
+    "to": "mimic"
+  }
+}

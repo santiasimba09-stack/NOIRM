@@ -1,0 +1,24 @@
+{
+  "animation": "noirm:garou_dragging_hook",
+  "timing": {
+    "windup": 5,
+    "active": 2,
+    "recovery": 4,
+    "cancel_after": 2
+  },
+  "hit": {
+    "damage": 3.0,
+    "posture": 10,
+    "range": 2.5,
+    "arc": 140,
+    "knockback": 0.4,
+    "hitstun": 9,
+    "hitstop": 2,
+    "shake": 0.35
+  },
+  "flow": {
+    "from": "remnant",
+    "weight": "jab",
+    "to": "feral"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "animation": "noirm:garou_ankle_bite",
+  "timing": {
+    "windup": 10,
+    "active": 3,
+    "recovery": 8,
+    "cancel_after": 5
+  },
+  "hit": {
+    "damage": 6.0,
+    "posture": 25,
+    "range": 2.5,
+    "arc": 150,
+    "knockback": 0.3,
+    "hitstun": 18,
+    "hitstop": 4,
+    "shake": 0.9,
+    "knockdown": true,
+    "ender": "knockdown"
+  },
+  "flow": {
+    "from": "feral",
+    "weight": "finisher",
+    "to": "prowl"
+  }
+}

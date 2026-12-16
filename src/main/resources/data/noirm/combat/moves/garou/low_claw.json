@@ -1,0 +1,24 @@
+{
+  "animation": "noirm:garou_low_claw",
+  "timing": {
+    "windup": 4,
+    "active": 2,
+    "recovery": 4,
+    "cancel_after": 2
+  },
+  "hit": {
+    "damage": 3.0,
+    "posture": 9,
+    "range": 2.3,
+    "arc": 140,
+    "knockback": 0.2,
+    "hitstun": 9,
+    "hitstop": 2,
+    "shake": 0.3
+  },
+  "flow": {
+    "from": "feral",
+    "weight": "jab",
+    "to": "remnant"
+  }
+}

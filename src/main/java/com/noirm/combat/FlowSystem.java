@@ -231,7 +231,7 @@ public final class FlowSystem {
     }
 
     /** The attacker's damage multiplier for a flow move: mastery, then Garou's exchanges, Hunger mode and practice. */
-    static float damageMultiplier(LivingEntity attacker, CombatState state, ResourceLocation moveId, CombatMove move) {
+    public static float damageMultiplier(LivingEntity attacker, CombatState state, ResourceLocation moveId, CombatMove move) {
         if (move.flow().isEmpty() && !GarouStyle.isGarou(attacker)) {
             return 1f;
         }
@@ -240,7 +240,7 @@ public final class FlowSystem {
     }
 
     /** The attacker's posture multiplier: mastery, the circle, Monster Mode. */
-    static float postureMultiplier(LivingEntity attacker, CombatState state, ResourceLocation moveId, CombatMove move, LivingEntity target) {
+    public static float postureMultiplier(LivingEntity attacker, CombatState state, ResourceLocation moveId, CombatMove move, LivingEntity target) {
         float m = 1f;
         if (move.flow().isPresent()) {
             m *= 1f + MASTERY_POSTURE * mastery(attacker, moveId);
@@ -252,13 +252,13 @@ public final class FlowSystem {
     }
 
     /** What a guard lets through of {@code move}: breaks and finishers at least {@link #BREAK_GUARD_KEEP}. */
-    static float guardKeep(CombatMove move, float kept) {
+    public static float guardKeep(CombatMove move, float kept) {
         MoveFlow.Weight weight = move.weight();
         return weight == MoveFlow.Weight.BREAK || weight == MoveFlow.Weight.FINISHER ? Math.max(kept, BREAK_GUARD_KEEP) : kept;
     }
 
     /** Ticks mastery cuts off {@code move}'s recovery (one per two levels; the wind-up never changes, to keep the look). */
-    static int recoveryCut(LivingEntity entity, ResourceLocation moveId, CombatMove move) {
+    public static int recoveryCut(LivingEntity entity, ResourceLocation moveId, CombatMove move) {
         return move.flow().isEmpty() ? 0 : mastery(entity, moveId) / 2;
     }
 

@@ -1,0 +1,25 @@
+{
+  "animation": "noirm:garou_prowl_rend",
+  "timing": {
+    "windup": 12,
+    "active": 3,
+    "recovery": 8,
+    "cancel_after": 5
+  },
+  "hit": {
+    "damage": 6.0,
+    "posture": 25,
+    "range": 2.7,
+    "arc": 140,
+    "knockback": 0.9,
+    "hitstun": 14,
+    "hitstop": 4,
+    "shake": 0.9,
+    "lunge": 0.5,
+    "ender": "splat"
+  },
+  "flow": {
+    "from": "prowl",
+    "weight": "finisher"
+  }
+}

@@ -7372,5 +7372,9 @@
   "flow.noirm.position.scrappy": "Scrappy",
   "flow.noirm.resource.hunger": "Hunger",
   "flow.noirm.mode.monster": "MONSTER",
-  "flow.noirm.mode.awakened": "AWAKENED"
+  "flow.noirm.mode.awakened": "AWAKENED",
+  "style.noirm.untrained": "Untrained",
+  "style.noirm.untrained.desc": "How anyone fights before a teacher: square, loose, all arms. Two positions and short strings. You'll want to leave it.",
+  "style.noirm.garou": "Garou",
+  "style.noirm.garou.desc": "The Hero Hunter's style: no form, all instinct. Learns the moves that hit it, feeds Hunger with every exchange, and turns into a monster when it's full."
 }

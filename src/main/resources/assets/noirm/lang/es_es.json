@@ -7372,5 +7372,9 @@
   "flow.noirm.position.scrappy": "Pelea callejera",
   "flow.noirm.resource.hunger": "Hambre",
   "flow.noirm.mode.monster": "MONSTRUO",
-  "flow.noirm.mode.awakened": "DESPERTADO"
+  "flow.noirm.mode.awakened": "DESPERTADO",
+  "style.noirm.untrained": "Sin entrenar",
+  "style.noirm.untrained.desc": "Como pelea cualquiera antes de tener maestro: de frente, suelto, todo con los brazos. Dos posiciones y cadenas cortas. Querrás dejarlo.",
+  "style.noirm.garou": "Garou",
+  "style.noirm.garou.desc": "El estilo del Cazador de Héroes: sin forma, puro instinto. Aprende los golpes que recibe, alimenta el Hambre en cada intercambio y se vuelve un monstruo cuando se llena."
 }

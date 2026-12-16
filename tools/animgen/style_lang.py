@@ -54,6 +54,13 @@ T = {
     "style.noirm.spear_dance": ("Spear Dance", "Danza de la Lanza"),
     "style.noirm.spear_dance.desc": ("Yari: bouncing, spear low and long. Hit and run: thrusts that spring back out of reach, vaults and hops.",
                                      "Yari: saltarín, la lanza baja y larga. Golpea y huye: estocadas que rebotan fuera de alcance, saltos con pértiga."),
+    # ---- the combat redesign's flow styles (gen_flow_styles.py)
+    "style.noirm.untrained": ("Untrained", "Sin entrenar"),
+    "style.noirm.untrained.desc": ("How anyone fights before a teacher: square, loose, all arms. Two positions and short strings. You'll want to leave it.",
+                                   "Como pelea cualquiera antes de tener maestro: de frente, suelto, todo con los brazos. Dos posiciones y cadenas cortas. Querrás dejarlo."),
+    "style.noirm.garou": ("Garou", "Garou"),
+    "style.noirm.garou.desc": ("The Hero Hunter's style: no form, all instinct. Learns the moves that hit it, feeds Hunger with every exchange, and turns into a monster when it's full.",
+                               "El estilo del Cazador de Héroes: sin forma, puro instinto. Aprende los golpes que recibe, alimenta el Hambre en cada intercambio y se vuelve un monstruo cuando se llena."),
     "style.noirm.basic.desc": ("The Academy's all-round style: jabs, kicks and a solid guard.", "El estilo completo de la Academia: golpes, patadas y una guardia sólida."),
     "style.noirm.brawler.desc": ("Elbows, knees and headbutts at close range; grabs into the clinch.", "Codos, rodillas y cabezazos de cerca; agarres al cuerpo a cuerpo."),
     "style.noirm.strong_fist.desc": ("Fast, powerful kicks and the Leaf techniques. Needs taijutsu 18.", "Patadas rápidas y potentes y las técnicas de la Hoja. Requiere taijutsu 18."),

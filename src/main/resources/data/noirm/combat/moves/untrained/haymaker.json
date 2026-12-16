@@ -1,0 +1,25 @@
+{
+  "animation": "noirm:untrained_haymaker",
+  "timing": {
+    "windup": 12,
+    "active": 3,
+    "recovery": 8,
+    "cancel_after": 5
+  },
+  "hit": {
+    "damage": 5.0,
+    "posture": 22,
+    "range": 2.6,
+    "arc": 110,
+    "knockback": 1.0,
+    "hitstun": 14,
+    "hitstop": 4,
+    "shake": 0.8,
+    "lunge": 0.4,
+    "ender": "splat"
+  },
+  "flow": {
+    "from": "squared",
+    "weight": "finisher"
+  }
+}

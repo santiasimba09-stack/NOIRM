@@ -1,0 +1,26 @@
+{
+  "animation": "noirm:garou_last_bite",
+  "timing": {
+    "windup": 13,
+    "active": 3,
+    "recovery": 8,
+    "cancel_after": 5
+  },
+  "hit": {
+    "damage": 6.6,
+    "posture": 26,
+    "range": 2.4,
+    "arc": 100,
+    "knockback": 1.1,
+    "hitstun": 16,
+    "hitstop": 5,
+    "shake": 1.0,
+    "lunge": 0.6,
+    "ender": "splat"
+  },
+  "flow": {
+    "from": "remnant",
+    "weight": "finisher",
+    "to": "prowl"
+  }
+}

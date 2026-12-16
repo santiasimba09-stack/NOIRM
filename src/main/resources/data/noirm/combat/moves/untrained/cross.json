@@ -1,0 +1,25 @@
+{
+  "animation": "noirm:untrained_cross",
+  "timing": {
+    "windup": 9,
+    "active": 2,
+    "recovery": 6,
+    "cancel_after": 3
+  },
+  "hit": {
+    "damage": 3.75,
+    "posture": 16,
+    "range": 2.5,
+    "arc": 90,
+    "knockback": 0.5,
+    "hitstun": 10,
+    "hitstop": 3,
+    "shake": 0.55,
+    "lunge": 0.3
+  },
+  "flow": {
+    "from": "squared",
+    "weight": "break",
+    "to": "scrappy"
+  }
+}

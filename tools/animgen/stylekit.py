@@ -218,7 +218,7 @@ class Style:
         return "%s_%s" % (self.key, name)
 
     def move(self, name, timing, hit, poses=None, nxt=None, variants=None, effects=None, anim=None, settle=None,
-             end=None, weight=True, amp=1.0, start=None):
+             end=None, weight=True, amp=1.0, start=None, antic_hold=0.0, flow=None):
         """A move `<key>/<name>`: its JSON and (from `poses` = (windup, contact)) its snapped animation,
         or `anim` (a function (name, timing) -> Anim) for spins and flips."""
         path = "%s/%s" % (self.key, name)
@@ -230,7 +230,7 @@ class Style:
             wind, contact = poses
             stance = start if start is not None else self.base
             self.anims.append(snap(aname, stance, self.flavour(wind), self.flavour(contact), timing=(w, a, r),
-                                   settle=settle, end=end, weight=weight, amp=amp))
+                                   settle=settle, end=end, weight=weight, amp=amp, antic_hold=antic_hold))
         d = {"animation": N(aname), "timing": {"windup": w, "active": a, "recovery": r, "cancel_after": c}, "hit": hit}
         if nxt:
             d["next"] = {k: N(v if "/" in v else "%s/%s" % (self.key, v)) for k, v in nxt.items()}
@@ -238,6 +238,8 @@ class Style:
             d["variants"] = {k: N(v if "/" in v else "%s/%s" % (self.key, v)) for k, v in variants.items()}
         if effects:
             d["effects"] = effects
+        if flow:
+            d["flow"] = flow
         self.moves[path] = d
         return path
 

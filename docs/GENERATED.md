@@ -17,7 +17,8 @@ Paths are under `src/main/resources/` unless they start with `docs/`.
 ## Combat and animation
 | Files | Script | Regenerate |
 |---|---|---|
-| `assets/noirm/player_animation/*.json` (moves, stances, dodges) | `tools/animgen/gen_anims.py` (`motion.py` = kit), `gen_styles.py`; blades: `tools/weapongen/gen_blade_anims.py` | Order: `gen_moves*.py` → `gen_anims.py` → `gen_blade_anims.py`; check with `check_moves.py`, `check_uv.py`. |
+| `data/noirm/combat/moves/<style>/`, `combat/styles/<style>.json` for the redesign's flow styles (Untrained, Garou, then the other four) | `tools/animgen/gen_flow_styles.py` (then `check_moves.py`, which also checks decks, positions and the N28 wind-up holds) | Same as above. |
+| `assets/noirm/player_animation/*.json` (moves, stances, dodges) | `tools/animgen/gen_anims.py` (`motion.py` = kit), `gen_styles.py`, `gen_flow_styles.py`; blades: `tools/weapongen/gen_blade_anims.py` | Order: `gen_moves*.py` → `gen_anims.py` → `gen_blade_anims.py`; check with `check_moves.py`, `check_uv.py`. |
 | `data/noirm/jutsu_seals/**`, `player_animation/seals_*.json` | `tools/animgen/seals.py` | `python3 tools/animgen/seals.py` after editing `SEQUENCES`. |
 | Style texts in `assets/noirm/lang/*.json` | `tools/animgen/style_lang.py` | Rerun (existing keys are overwritten). |
 

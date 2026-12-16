@@ -319,6 +319,16 @@ public final class CombatState {
         return evasionReadyAt.getOrDefault(id, 0L);
     }
 
+    /** Puts the fighter in a flow style's position (commands, tests); null = the style's first. */
+    public void setFlowPosition(String position) {
+        flowPosition = position;
+    }
+
+    /** Sets how far into a string the fighter is (commands, tests). */
+    public void setFlowString(int hits) {
+        flowString = hits;
+    }
+
     /** The flow position the fighter stands in (null = the style's first). */
     public String flowPosition() {
         return flowPosition;
