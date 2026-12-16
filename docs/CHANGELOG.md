@@ -6,7 +6,7 @@ Newest first. One entry per working session or PR.
 
 The owner's ask: rebuild combat from the answers on "NOIRM: Combat redesign, five styles and anime choreography",
 with a fresh reviewer scoring systems, visuals, canon and code, every area above 7.9. This is the first slice:
-the engine, the new starting style and Garou. The other four styles come next. Not merged: that waits on the owner.
+the engine, the new starting style and Garou. The other four styles come next. Merged into main on the owner's yes (2026-12-16); not released yet.
 
 - **Flow styles:** positions and strings (each move leaves you in a position; the Nth press of a string is its
   finisher), three weights (jab, break that pushes half through a guard, finisher), held wind-ups and follow-through
