@@ -845,8 +845,9 @@ public final class FlowGameTests {
             SparringNinja bystander = ninja(helper, "basic", 1.5f, 0.5f);
             helper.assertFalse(com.noirm.world.wild.WildNinjas.wouldAttack(hero, bystander), "and nobody else");
             helper.assertTrue(hero.getCustomName() != null && hero.getCustomName().getContents()
-                    instanceof net.minecraft.network.chat.contents.TranslatableContents t && t.getKey().equals("hero.noirm.rank.c"),
-                    "wave 1 are C-Class heroes: " + hero.getCustomName());
+                    instanceof net.minecraft.network.chat.contents.TranslatableContents t
+                    && t.getKey().equals(HeroHunt.isLeader(hero) ? "hero.noirm.leader.c" : "hero.noirm.rank.c"),
+                    "wave 1 are C-Class heroes (its leader titled so): " + hero.getCustomName());
             HeroHunt.tick(helper.getLevel(), player, hunt);
             helper.assertTrue(hunt.heroes.contains(hero.getUUID()), "a hero still standing keeps the wave up");
             helper.assertTrue(HeroHunt.skipWave(player) == 1 && hunt.heroes.size() == HeroHunt.WAVE_SIZE[1], "wave 2: two heroes");
