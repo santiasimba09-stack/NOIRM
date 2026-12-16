@@ -1,6 +1,6 @@
 # Project status
 
-_Last updated: 2026-12-16 · main at 0.49.0 (eyes wave 1: Kamui and two eyes) · protocol 65 (59 held for wave 6; 66 taken by the combat branch) · a short dashboard: history lives in
+_Last updated: 2026-12-16 · main at 0.50.0 (combat redesign part 1: the flow engine, Untrained and Garou) · protocol 66 (59 held for wave 6) · a short dashboard: history lives in
 
 [`status/history.md`](status/history.md) and [`CHANGELOG.md`](CHANGELOG.md)._
 
@@ -17,7 +17,7 @@ Inuzuka hound) on top of NOIRM APX 0.1 (= v0.18.0, the baseline). Details: [`CHA
 
 ## In progress
 
-- **Combat redesign, part 1: the flow engine, Untrained and Garou** (2026-12-16, branch `claude/project-thread-c2oyl7`,
+- **Combat redesign, part 1: the flow engine, Untrained and Garou** (2026-12-16, released as v0.50.0, branch `claude/project-thread-c2oyl7`,
   PR 49, merged; protocol 66, reserved by the coordinator): built from the owner's answers on the combat redesign doc.
   Styles become **positions and strings** (each move says where it leaves you; the Nth press is the position's
   finisher), weights (jab, break, finisher) with held wind-ups and follow-through, mastery, the style circle, swing
@@ -25,12 +25,12 @@ Inuzuka hound) on top of NOIRM APX 0.1 (= v0.18.0, the baseline). Details: [`CHA
   styles: Prowl, Mimic, Feral and Remnant; Hunger, Monster Mode (Cross Fang Dragon Slayer Fist) and Awakened; Eat It;
   learning moves from you onto Mimic's buttons (`/noirm flow book`); taught by Garou after a **Hero Hunt**. Reviewed
   by a fresh reviewer each round; the owner's bar is above 7.9 in every area. Design: `COMBAT_DESIGN.md` "Flow
-  styles". Next, in the owner's order: Water Stream, Void Fist (One Punch Man), Silent Killing, Strong Fist (Naruto). Merged into main on the owner's yes (2026-12-16); a release waits on the owner.
+  styles". Next, in the owner's order: Water Stream, Void Fist (One Punch Man), Silent Killing, Strong Fist (Naruto). Merged and released as v0.50.0 on the owner's yes (2026-12-16); nobody has played it in game yet.
 - **Eyes wave 1, Kamui and two separate eyes** (2026-12-16, released as v0.49.0, PR 48; protocol 65): strain and
   blindness per eye, covers for an implanted eye, the canon Kamui split (left eye's vortex, right eye's intangibility
   and warp), the Kamui space with stepping stones and a road out. As built: [`WAVE_EYES.md`](WAVE_EYES.md). Waves 2
   to 7 (awakening, Mangekyō and Susanoo, the Hyūga rework, eye trade, Rinnegan, Tenseigan) wait for the owner, who put
-  combat first. Wave 6 "Auras and Sage Mode" now takes 0.50.0.
+  combat first. Wave 6 "Auras and Sage Mode" now takes 0.51.0 (0.50.0 went to combat part 1, which landed first).
 - **The full beast system** (2026-12-15, released as v0.48.0; protocol 60, with 59 left to wave 6; the flame shroud before it
   was merged in PR 45): the beast's own chakra pool (One-Tail 2,000 … Nine-Tails 20,000) opened onto your bar by stage
   and spent first, the cloak lasting as long as that chakra; tails 1.4–1.6× bigger with readable wind-ups (jab, stab,

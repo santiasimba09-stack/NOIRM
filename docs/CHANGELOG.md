@@ -2,11 +2,13 @@
 
 Newest first. One entry per working session or PR.
 
-## 2026-12-16 — Combat redesign, part 1: the flow engine, Untrained and Garou (branch `claude/project-thread-c2oyl7`, PR 49; protocol 66: the combat packets changed, a copied move's blend among them)
+## 2026-12-16 — Combat redesign, part 1: the flow engine, Untrained and Garou (= v0.50.0) (branch `claude/project-thread-c2oyl7`, PR 49; protocol 66: the combat packets changed, a copied move's blend among them)
 
 The owner's ask: rebuild combat from the answers on "NOIRM: Combat redesign, five styles and anime choreography",
 with a fresh reviewer scoring systems, visuals, canon and code, every area above 7.9. This is the first slice:
-the engine, the new starting style and Garou. The other four styles come next. Merged into main on the owner's yes (2026-12-16); not released yet.
+the engine, the new starting style and Garou. The other four styles come next. Merged and released on the owner's yes. **Nobody has played it in game yet:** it
+was checked by 997 game tests on CI and a fresh reviewer (round 7: systems 8.4, visuals 8.1, canon 8.6, code 8.2), not in
+the client, so expect tuning after the first playtest.
 
 - **Flow styles:** positions and strings (each move leaves you in a position; the Nth press of a string is its
   finisher), three weights (jab, break that pushes half through a guard, finisher), held wind-ups and follow-through
