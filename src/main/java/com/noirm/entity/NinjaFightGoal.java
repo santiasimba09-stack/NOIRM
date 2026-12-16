@@ -138,6 +138,13 @@ public class NinjaFightGoal extends Goal {
             List.of(AttackInput.GRAB, AttackInput.LIGHT, AttackInput.LIGHT, AttackInput.HEAVY),
             List.of(AttackInput.GRAB, AttackInput.LIGHT, AttackInput.BACK_HEAVY));
 
+    /** A flow style's ninja (the redesign) throws whole strings this often, to reach the position's finisher. */
+    static final float FLOW_FULL_STRING = 0.5f;
+    /** Odds of each flow press after the first: heavy (a break that moves position) and third (the third deck slot). */
+    static final float FLOW_HEAVY = 0.25f, FLOW_THIRD = 0.25f;
+    /** A Garou ninja who raises his guard eats the hit on purpose this often (Eat It, GA29). */
+    static final float EAT_IT_CHANCE = 0.4f;
+
     private static final ResourceLocation SUBSTITUTION = com.noirm.Noirm.id("universal/substitution");
     /** The ninja evasions (data/noirm/combat/evasions) and how often a ninja who has them reaches for them. */
     private static final ResourceLocation EVADE_SUBSTITUTION = com.noirm.Noirm.id("substitution");
@@ -216,6 +223,7 @@ public class NinjaFightGoal extends Goal {
     public void stop() {
         combo.clear();
         CombatSystem.setGuard(ninja, false);
+        ninja.setShiftKeyDown(false);
         ninja.getNavigation().stop();
         ninja.stopUsingItem();
         if (ModeSystem.activeMode(ninja) != null && !(ninja instanceof ShadowClone)) {
@@ -252,6 +260,7 @@ public class NinjaFightGoal extends Goal {
         }
         if (guardTicks > 0 && --guardTicks == 0) {
             CombatSystem.setGuard(ninja, false);
+            ninja.setShiftKeyDown(false); // an Eat It guard drops with the guard
         }
         reactToOpponent(target, distance);
         evadeWhenItLands();
@@ -320,7 +329,8 @@ public class NinjaFightGoal extends Goal {
             }
         }
         if (combo.isEmpty() && attackCooldown <= 0 && distance <= ATTACK_RANGE && !self.isGuarding()) {
-            combo.addAll(COMBOS.get(ninja.getRandom().nextInt(COMBOS.size())));
+            com.noirm.combat.FlowStyle flow = com.noirm.combat.FlowSystem.flowOf(ninja);
+            combo.addAll(flow != null ? flowString(flow.stringLength()) : COMBOS.get(ninja.getRandom().nextInt(COMBOS.size())));
             if (identity.strike().aerial() > 1f && ninja.onGround() && ninja.getRandom().nextFloat() < AERIAL_JUMP_CHANCE) {
                 ninja.getJumpControl().jump(); // the Crane, the Monkey: into the air, where they hit harder
             }
@@ -675,12 +685,31 @@ public class NinjaFightGoal extends Goal {
             ninja.stopUsingItem();
             drawTicks = 0;
             CombatSystem.setGuard(ninja, true);
+            if (com.noirm.combat.GarouStyle.isGarou(ninja) && ninja.getRandom().nextFloat() < EAT_IT_CHANCE) {
+                ninja.setShiftKeyDown(true); // guard + sneak: Eat It, half the hit and the move thrown straight back
+            }
             guardTicks = shield ? 25 : guard.counter() ? COUNTER_GUARD_TICKS : 15;
         } else {
             // Evade when the hit is about to land (a slip, a circle step, a backflip, the roll: the evasion system picks).
             evadeLead = readIt ? EVADE_LEAD_MIN : EVADE_LEAD_MIN + ninja.getRandom().nextInt(EVADE_LEAD_SPREAD + 1);
             evadeFrom = target;
         }
+    }
+
+    /**
+     * A string for a flow style: the whole {@code length} (its last press is the position's finisher) half the time,
+     * else 2 or 3 presses; after a light opener the presses mix light, heavy (a break, often into another position)
+     * and third.
+     */
+    private List<AttackInput> flowString(int length) {
+        int n = ninja.getRandom().nextFloat() < FLOW_FULL_STRING ? Math.max(1, length) : 2 + ninja.getRandom().nextInt(2);
+        List<AttackInput> out = new java.util.ArrayList<>();
+        out.add(AttackInput.LIGHT);
+        for (int i = 1; i < n; i++) {
+            float roll = ninja.getRandom().nextFloat();
+            out.add(roll < FLOW_HEAVY ? AttackInput.HEAVY : roll < FLOW_HEAVY + FLOW_THIRD ? AttackInput.THIRD : AttackInput.LIGHT);
+        }
+        return out;
     }
 
     /** A planned evasion goes off once the opponent's hit is {@link #evadeLead} ticks away (or already out). */

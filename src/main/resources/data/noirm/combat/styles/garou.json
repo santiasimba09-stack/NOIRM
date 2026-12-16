@@ -50,7 +50,7 @@
         },
         "finisher": "noirm:garou/prowl_rend",
         "mode": {
-          "stance": "noirm:stance_garou_prowl",
+          "stance": "noirm:stance_garou_monster",
           "deck": {
             "light": "noirm:garou/monster_rake",
             "heavy": "noirm:garou/monster_crash",
@@ -69,7 +69,7 @@
         },
         "finisher": "noirm:garou/mirror_break",
         "mode": {
-          "stance": "noirm:stance_garou_mimic",
+          "stance": "noirm:stance_garou_monster",
           "deck": {
             "light": "noirm:garou/monster_rake",
             "heavy": "noirm:garou/monster_crash",
@@ -88,7 +88,7 @@
         },
         "finisher": "noirm:garou/ankle_bite",
         "mode": {
-          "stance": "noirm:stance_garou_feral",
+          "stance": "noirm:stance_garou_monster",
           "deck": {
             "light": "noirm:garou/monster_rake",
             "heavy": "noirm:garou/monster_pounce",
@@ -107,7 +107,7 @@
         },
         "finisher": "noirm:garou/last_bite",
         "mode": {
-          "stance": "noirm:stance_garou_remnant",
+          "stance": "noirm:stance_garou_monster",
           "deck": {
             "light": "noirm:garou/monster_rake",
             "heavy": "noirm:garou/monster_crash",

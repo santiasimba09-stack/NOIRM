@@ -283,6 +283,23 @@ public final class FlowGameTests {
         });
     }
 
+    /**
+     * The engine names no style: each flow style brings its own hooks (Garou's), the rest play with positions and decks
+     * alone; fragments come only from the other flow styles with something to master.
+     */
+    @GameTest(template = "empty")
+    public static void stylesPlugInThroughHooks(GameTestHelper helper) {
+        SparringNinja garou = ninja(helper, "garou", 0.5f, 0.5f);
+        SparringNinja untrained = ninja(helper, "untrained", 2.5f, 0.5f);
+        helper.assertTrue(FlowSystem.hooks(garou) == GarouStyle.HOOKS, "Garou's own hooks");
+        helper.assertTrue(FlowSystem.hooks(untrained) == com.noirm.combat.FlowHooks.NONE, "Untrained has none");
+        helper.assertFalse(FlowSystem.canEatIt(untrained, CombatStates.get(untrained)), "so no Eat It");
+        near(helper, 1f, FlowSystem.damageTaken(untrained, CombatStates.get(untrained)), "and takes hits as they come");
+        helper.assertFalse(GarouStyle.fragmentStyle(Noirm.id("garou")) || GarouStyle.fragmentStyle(Noirm.id("untrained"))
+                || GarouStyle.fragmentStyle(Noirm.id("basic")), "no fragments from Garou, Untrained or an old style");
+        helper.succeed();
+    }
+
     /** A Garou keeps at most 12 learned moves: the oldest one not yet mastered goes first. */
     @GameTest(template = "empty")
     public static void learnedMovesAreCapped(GameTestHelper helper) {

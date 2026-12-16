@@ -27,7 +27,7 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(__file__))
-from motion import P, stance_set  # noqa: E402
+from motion import P, full, stance_set  # noqa: E402
 from stylekit import (H, N, Style, ROOT, punch, hook, uppercut, elbow, shoulder, knee,  # noqa: E402
                       front_kick, roundhouse, low_sweep, spin_strike, leap_strike)
 
@@ -38,13 +38,24 @@ WEIGHT_DAMAGE = {"jab": 1.0, "break": 1.5, "finisher": 2.0}
 class FlowStyle(Style):
     """A Style with positions: every move names where it starts and where it leaves you."""
 
-    def __init__(self, key, base, period, breathe, base_damage, **kw):
+    def __init__(self, key, base, period, breathe, base_damage, poses=None, mode=None, **kw):
+        """`poses`: position id -> its stance pose, so every move ends in the stance of the position it leaves you in
+        (no pop when the stance loop takes over). `mode`: (name, pose, period, breathe) of the mode's own stance
+        (Garou's Monster Mode), shared by every position while the mode is on."""
         super().__init__(key, base, period, breathe, ("air",), **kw)
         self.base_damage = base_damage
         self.positions = []      # (id, pose, period, breathe, deck, finisher, mode_deck, mode_finisher)
+        self.poses = poses or {}
+        self.mode = mode
 
-    def fmove(self, name, weight, frm, to, timing, hit, poses=None, anim=None, start=None, sink=True, **kw):
-        """A flow move. `hit` is H(...) without the damage: the damage comes from the weight (N3)."""
+    def fmove(self, name, weight, frm, to, timing, hit, poses=None, anim=None, start=None, sink=True, mode=False, **kw):
+        """A flow move. `hit` is H(...) without the damage: the damage comes from the weight (N3). It ends in the
+        stance of its `to` position (or its own, or the mode's stance for a `mode` move)."""
+        end = self.mode[1] if mode and self.mode else self.poses.get(to or frm)
+        if anim is not None and end is not None:
+            anim = ending(anim, end)
+        elif end is not None:
+            kw["end"] = end
         hit = dict(hit)
         hit["damage"] = round(self.base_damage * WEIGHT_DAMAGE[weight] * hit.pop("dmg", 1.0), 2)
         flow = {"from": frm, "weight": weight}
@@ -62,6 +73,9 @@ class FlowStyle(Style):
         out = stance_set_fn(self.key, self.base, self.period, self.breathe, self.kinds, self.lead)
         for pid, pose, period, breathe, *_ in self.positions:
             out += stance_set_fn("%s_%s" % (self.key, pid), pose, period, breathe, (), self.lead)
+        if self.mode:
+            mname, mpose, mperiod, mbreathe = self.mode
+            out += stance_set_fn("%s_%s" % (self.key, mname), mpose, mperiod, mbreathe, (), self.lead)
         return out
 
     def flow_block(self, string_length, beats, trail, resource="", untrained=False):
@@ -72,7 +86,8 @@ class FlowStyle(Style):
             p = {"id": pid, "stance": N("stance_%s_%s" % (self.key, pid)),
                  "deck": {k: path(v) for k, v in deck.items()}, "finisher": path(finisher)}
             if mode_deck:
-                p["mode"] = {"stance": N("stance_%s_%s" % (self.key, pid)),
+                mode_stance = "stance_%s_%s" % (self.key, self.mode[0] if self.mode else pid)
+                p["mode"] = {"stance": N(mode_stance),
                              "deck": {k: path(v) for k, v in mode_deck.items()}, "finisher": path(mode_finisher or finisher)}
             positions.append(p)
         f = {"positions": positions, "string_length": string_length, "trail": trail}
@@ -83,6 +98,21 @@ class FlowStyle(Style):
         if untrained:
             f["untrained"] = True
         return {"flow": f}
+
+
+def ending(build, end):
+    """Wraps a custom animation builder (a leap, a spin) so its last key is `end` (the next position's stance),
+    keeping the body's own turn so a spin doesn't unwind."""
+    def wrapped(name, t):
+        anim = build(name, t)
+        tick, last, ease, hold = anim.keys[-1]
+        pose = full(end, last)
+        turn = last.bones.get("body", {}).get("rot")
+        if turn is not None:
+            pose.bones.setdefault("body", {})["rot"] = turn
+        anim.keys[-1] = (tick, pose, ease, hold)
+        return anim
+    return wrapped
 
 
 def held(build, hold):
@@ -119,7 +149,7 @@ SCRAPPY = P(torso=(12, 18, 6, 6), head=(4, 0, -4), left_arm=(-60, 24, -18, 96), 
             body=dict(pos=(0, -1.4, 0)), **legs((-14, 14, 26), (12, 12, 24)))
 BREATHE = dict(torso=(2, 0, 0, 2), left_arm=(-3, 0, 0, 4), body=dict(pos=(0, -0.4, 0)))
 
-u = FlowStyle("untrained", SQUARE, 46, BREATHE, base_damage=2.5)
+u = FlowStyle("untrained", SQUARE, 46, BREATHE, base_damage=2.5, poses={"squared": SQUARE, "scrappy": SCRAPPY})
 STYLES.append(u)
 u.fmove("jab", "jab", "squared", "squared", (4, 2, 4, 2), H(0, 8, 2.4, 90, 0.2, 8, 1, 0.25), punch(SQUARE, "left", twist=26, lean=8))
 u.fmove("cross", "break", "squared", "scrappy", (9, 2, 6, 3), H(0, 16, 2.5, 90, 0.5, 10, 3, 0.55, lunge=0.3),
@@ -168,13 +198,13 @@ MONSTER = P(torso=(30, 0, 0, 14), head=(-24, 0, 0), left_arm=(-70, 40, -34, 60),
             body=dict(pos=(0, -3.6, 0)), **legs((-22, 26, 50), (18, 26, 48)))
 
 
-def claw(p):
-    """Every Garou pose keeps the fingers hooked (bent wrists read as claws on the blocky model)."""
-    return p
-
-
+# Monster Mode's own stance: lower, arms wide, panting fast (shared by every position while the mode is on).
+MONSTER_BREATHE = dict(torso=(8, -6, 0, 5), head=(8, 0, 0), left_arm=(-6, 4, 0, 6), right_arm=(-6, -4, 0, 6),
+                       body=dict(pos=(0.5, -1.2, 0)))
 g = FlowStyle("garou", PROWL, 30, dict(torso=(4, -6, 0, 3), head=(4, 0, 0), right_arm=(6, 0, 0, -8),
-                                         body=dict(pos=(0.4, -0.5, 0))), base_damage=3.0, flavour=claw)
+                                         body=dict(pos=(0.4, -0.5, 0))), base_damage=3.0,
+              poses={"prowl": PROWL, "mimic": MIMIC, "feral": FERAL, "remnant": REMNANT},
+              mode=("monster", MONSTER, 18, MONSTER_BREATHE))
 STYLES.append(g)
 # --- Prowl
 g.fmove("fang_rake", "jab", "prowl", "prowl", (4, 2, 4, 2), H(0, 8, 2.6, 120, 0.2, 8, 1, 0.3, lunge=0.25),
@@ -219,20 +249,20 @@ g.fmove("last_bite", "finisher", "remnant", "prowl", (13, 3, 8, 5), H(0, 26, 2.4
         knee(REMNANT, "right", height=-118), start=REMNANT)
 # --- Monster Mode (GA3: different and bigger; slower wind-ups, more posture, wider arcs)
 g.fmove("monster_rake", "jab", "prowl", "", (5, 2, 4, 2), H(0, 14, 3.0, 160, 0.6, 10, 3, 0.6, dmg=1.3, lunge=0.5),
-        hook(MONSTER, "left", twist=60, lean=28), start=MONSTER)
+        hook(MONSTER, "left", twist=60, lean=28), start=MONSTER, mode=True)
 g.fmove("monster_crash", "break", "prowl", "feral", (10, 3, 7, 4), H(0, 30, 2.8, 120, 1.5, 14, 5, 1.0, dmg=1.3, lunge=1.0, guard_break=True),
         (MONSTER(torso=(-20, 0, 0, -8), left_arm=(-160, 30, -20, 40), right_arm=(-160, -30, 20, 40)).add(body=dict(pos=(0, 1, 2))),
          MONSTER(torso=(50, 0, 0, 16), left_arm=(-50, -20, -10, 10), right_arm=(-50, 20, 10, 10)).add(body=dict(pos=(0, -4, -5)))),
-        start=MONSTER)
+        start=MONSTER, mode=True)
 g.fmove("monster_shred", "jab", "prowl", "", (5, 3, 4, 2), H(0, 14, 2.8, 180, 0.4, 11, 3, 0.6, dmg=1.3),
-        anim=spin_strike(MONSTER, MONSTER(left_arm=(-90, -60, 0, 20), right_arm=(-90, 60, 0, 20)), MONSTER(torso=(10, -40, 0, 4)), turn=-360))
+        anim=spin_strike(MONSTER, MONSTER(left_arm=(-90, -60, 0, 20), right_arm=(-90, 60, 0, 20)), MONSTER(torso=(10, -40, 0, 4)), turn=-360), mode=True)
 g.fmove("monster_pounce", "break", "feral", "prowl", (10, 3, 7, 4), H(0, 30, 3.4, 120, 1.4, 14, 5, 1.0, dmg=1.3, lunge=3.0),
         anim=leap_strike(MONSTER, FERAL(torso=(60, 0, 0, 22)), MONSTER(torso=(16, 0, 0, 6), left_arm=(-130, 30, -20, 10),
-                                                                       right_arm=(-130, -30, 20, 10)), rise=7.0, drive=-14.0))
+                                                                       right_arm=(-130, -30, 20, 10)), rise=7.0, drive=-14.0), mode=True)
 g.fmove("monster_rend", "finisher", "prowl", "prowl", (14, 3, 8, 5), H(0, 40, 3.0, 170, 1.6, 18, 5, 1.3, dmg=1.4, lunge=0.8, ender="splat"),
         (MONSTER(torso=(-24, -50, 0, -8), left_arm=(-170, 50, -30, 50), right_arm=(-170, -50, 30, 50)).add(body=dict(pos=(0, 1, 2))),
          MONSTER(torso=(54, 20, 0, 16), left_arm=(-30, -40, -10, 10), right_arm=(-30, 40, 10, 10)).add(body=dict(pos=(0, -4, -6)))),
-        start=MONSTER)
+        start=MONSTER, mode=True)
 # --- Openers outside a string (C16: running gives a dash attack) and the counter
 g.fmove("hunting_lunge", "jab", "prowl", "prowl", (5, 2, 5, 2), H(0, 10, 3.0, 100, 0.4, 9, 2, 0.4, lunge=1.0),
         punch(PROWL, "left", twist=36, lean=30, drive=-7))

@@ -92,9 +92,18 @@ public record FlowStyle(List<Position> positions, int stringLength, String beats
     public record Trail(int color, String kind) {
         public static final Trail NONE = new Trail(0xFFFFFF, "none");
         public static final Codec<Trail> CODEC = RecordCodecBuilder.create(i -> i.group(
-                Codec.STRING.xmap(s -> Integer.parseInt(s.replace("#", ""), 16), c -> String.format("#%06X", c))
+                Codec.STRING.comapFlatMap(Trail::parseColour, c -> String.format("#%06X", c))
                         .optionalFieldOf("color", 0xFFFFFF).forGetter(Trail::color),
                 Codec.STRING.optionalFieldOf("kind", "none").forGetter(Trail::kind)
         ).apply(i, Trail::new));
+
+        /** "#9A0A0A" or "9A0A0A" as a colour, or a readable error (a typo in a style file names itself, not a crash). */
+        static com.mojang.serialization.DataResult<Integer> parseColour(String s) {
+            try {
+                return com.mojang.serialization.DataResult.success(Integer.parseInt(s.replace("#", ""), 16) & 0xFFFFFF);
+            } catch (NumberFormatException e) {
+                return com.mojang.serialization.DataResult.error(() -> "not a colour like #9A0A0A: " + s);
+            }
+        }
     }
 }

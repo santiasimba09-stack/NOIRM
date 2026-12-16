@@ -1268,7 +1268,7 @@ public final class CombatSystem {
             onDodged(target, targetState, attacker);
             return;
         }
-        if (outcome == Outcome.HIT && GarouStyle.autoGuard(target, targetState, attackerState.moveId)) {
+        if (outcome == Outcome.HIT && FlowSystem.autoGuard(target, targetState, attackerState.moveId)) {
             outcome = Outcome.GUARDED; // Garou has seen this one: he blocks it by himself
             CombatEffects.guarded(target);
         }
@@ -1279,7 +1279,7 @@ public final class CombatSystem {
             outcome = Outcome.HIT;
         }
         if ((outcome == Outcome.GUARDED || outcome == Outcome.PARRIED) && move.hit().clinch() == CombatMove.Hit.Clinch.NONE
-                && GarouStyle.canEatIt(target, targetState)) {
+                && FlowSystem.canEatIt(target, targetState)) {
             eatIt(attacker, attackerState, target, targetState, move);
             return;
         }
@@ -1339,7 +1339,7 @@ public final class CombatSystem {
             damage *= 1f + Math.min(style.strike().momentumMax(), style.strike().momentum() * attackerState.comboDepth);
         }
         // The redesign: move mastery, the style circle, Garou's exchanges and Monster Mode (both sides).
-        damage *= FlowSystem.damageMultiplier(attacker, attackerState, attackerState.moveId, move) * GarouStyle.damageTaken(targetState);
+        damage *= FlowSystem.damageMultiplier(attacker, attackerState, attackerState.moveId, move) * FlowSystem.damageTaken(target, targetState);
         posture *= FlowSystem.postureMultiplier(attacker, attackerState, attackerState.moveId, move, target);
         // The defender's style: an armoured strike in progress shrugs off part of the hit and doesn't flinch.
         StyleIdentity.Guard defence = StyleSystem.identityOf(target).guard();
@@ -1466,7 +1466,7 @@ public final class CombatSystem {
     private static void eatIt(LivingEntity attacker, CombatState attackerState, LivingEntity target, CombatState targetState, CombatMove move) {
         long now = attacker.level().getGameTime();
         float damage = move.hit().damage() * Perception.damageMultiplier(attacker)
-                * FlowSystem.damageMultiplier(attacker, attackerState, attackerState.moveId, move) * GarouStyle.EAT_IT_TAKEN;
+                * FlowSystem.damageMultiplier(attacker, attackerState, attackerState.moveId, move) * FlowSystem.eatItShare(target);
         targetState.lastHitTaken = now;
         boolean hurt;
         applyingHit = true;
@@ -1477,7 +1477,7 @@ public final class CombatSystem {
             applyingHit = false;
         }
         attackerState.lastHitDealt = now;
-        GarouStyle.ateIt(target, targetState, hurt ? damage : 0f);
+        FlowSystem.ateIt(target, targetState, hurt ? damage : 0f);
         FlowSystem.onHitLanded(attacker, attackerState, target, targetState, attackerState.moveId, move, true);
         attackerState.hitstop = Math.max(attackerState.hitstop, 3);
         targetState.hitstop = Math.max(targetState.hitstop, 3);

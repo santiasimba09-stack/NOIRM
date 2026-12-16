@@ -1,0 +1,73 @@
+package com.noirm.combat;
+
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.LivingEntity;
+
+/**
+ * What makes one flow style more than its positions and decks: its resource, its mode, its tricks. {@link FlowSystem}
+ * asks the hooks of the fighter's own style (registered in {@link FlowSystem#HOOKS}) and never names a style itself, so
+ * Water Stream, the Void Fist, Silent Killing and the Strong Fist each add one class, not branches in the engine.
+ * Every method has a do-nothing default: a style overrides what it needs. Garou's are {@link GarouStyle#HOOKS}.
+ */
+public interface FlowHooks {
+    /** A style with no hooks (Untrained, and any flow style before its own arrive). */
+    FlowHooks NONE = new FlowHooks() {};
+
+    /** Damage dealt with {@code moveId}, as a multiplier. */
+    default float damageMultiplier(LivingEntity attacker, CombatState state, ResourceLocation moveId) {
+        return 1f;
+    }
+
+    /** Posture damage dealt, as a multiplier. */
+    default float postureMultiplier(CombatState state) {
+        return 1f;
+    }
+
+    /** Damage taken, as a multiplier (Monster Mode takes less). */
+    default float damageTaken(CombatState state) {
+        return 1f;
+    }
+
+    /** A move that replaces {@code slot} of {@code position}'s deck (Garou's Mimic copies), or null. */
+    default ResourceLocation deckOverride(LivingEntity entity, CombatState state, FlowStyle.Position position, String slot) {
+        return null;
+    }
+
+    /** A stance animation that replaces {@code position}'s own (Mimic copies the opponent's), or null. */
+    default ResourceLocation stanceOverride(LivingEntity entity, CombatState state, FlowStyle.Position position) {
+        return null;
+    }
+
+    /** The trail colour of a strike with {@code moveId}, given the style's own {@code base}. */
+    default int trailColour(LivingEntity entity, CombatState state, ResourceLocation moveId, int base) {
+        return base;
+    }
+
+    /** Once a tick while a fight is on: the resource, the mode. */
+    default void tick(LivingEntity entity, CombatState state, FlowFight fight, long now) {}
+
+    /** This fighter landed {@code moveId} on {@code target} ({@code guarded}: on a guard). */
+    default void onHitLanded(LivingEntity attacker, CombatState state, LivingEntity target, ResourceLocation moveId, boolean guarded) {}
+
+    /** This fighter was hit by {@code attacker}'s {@code moveId}. */
+    default void onHitTaken(LivingEntity target, CombatState state, LivingEntity attacker, CombatState attackerState,
+                            ResourceLocation moveId, CombatMove move, boolean guarded) {}
+
+    /** A clean hit is coming: whether this fighter guards it by reflex (Garou's learned moves). */
+    default boolean autoGuard(LivingEntity target, CombatState state, ResourceLocation moveId) {
+        return false;
+    }
+
+    /** Whether this fighter takes the hit coming in on purpose (Garou's Eat It); {@link #ateIt} then pays for it. */
+    default boolean canEatIt(LivingEntity target, CombatState state) {
+        return false;
+    }
+
+    /** The share of the hit an Eat It lets through. */
+    default float eatItShare() {
+        return 1f;
+    }
+
+    /** An Eat It happened: {@code damageTaken} is what got through. */
+    default void ateIt(LivingEntity target, CombatState state, float damageTaken) {}
+}

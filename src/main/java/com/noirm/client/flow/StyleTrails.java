@@ -1,8 +1,11 @@
 package com.noirm.client.flow;
 
 import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.blaze3d.vertex.VertexFormat;
+import com.noirm.client.BendyModel;
 import com.noirm.Noirm;
 import com.noirm.network.FlowPackets;
 import net.minecraft.client.Minecraft;
@@ -34,13 +37,19 @@ import java.util.WeakHashMap;
  * colour (Water Stream's palms a soft blue, Garou's claws dark red streaks). The server says when a strike starts and
  * in what colour ({@link FlowPackets.StrikeFx}); this layer samples each limb's end every frame, and only the segments
  * that moved fast enough are drawn, so a still guard hand leaves nothing.
+ *
+ * <p>The samples come from the hand and foot themselves (the bent forearm and shin of {@link BendyModel}), and "fast"
+ * is measured per tick, not per frame, so a trail looks the same at 30 and 144 frames a second. Bright colours glow
+ * (added light); dark ones (Garou's dark red) are painted over the scene, because added dark red is invisible.
  */
 @Mod.EventBusSubscriber(modid = Noirm.MOD_ID, value = Dist.CLIENT)
 public final class StyleTrails {
     /** How long a sample lives (ticks). */
     static final float LIFE = 4f;
-    /** A segment this long (blocks between two frames) or longer draws at full strength; slower ones fade out. */
-    static final double FAST = 0.22;
+    /** A hand moving this fast (blocks per tick) or faster draws at full strength; slower ones fade out. */
+    static final double FAST = 0.6;
+    /** Colours darker than this (0-1 brightness) are painted, not glowed. */
+    static final float DARK = 0.35f;
 
     private record Fx(int colour, String kind, float intensity, long until) {}
 
@@ -84,13 +93,23 @@ public final class StyleTrails {
             Deque<Sample>[] trails = TRAILS.computeIfAbsent(entity, e -> new Deque[]{new ArrayDeque<>(), new ArrayDeque<>(),
                     new ArrayDeque<>(), new ArrayDeque<>()});
             DRAWING.put(entity, fx);
+            ModelPart[] ends = model instanceof BendyModel<?> bendy
+                    ? new ModelPart[]{bendy.rightForearm, bendy.leftForearm, bendy.rightShin, bendy.leftShin} : null;
             for (int i = 0; i < limbs.length; i++) {
                 poseStack.pushPose();
                 limbs[i].translateAndRotate(poseStack);
-                Matrix4f m = poseStack.last().pose();
-                // From the wrist (or ankle) to the knuckles (or toes), in model pixels.
-                Vec3 a = toWorld(m, 0f, 7f / 16f, 0f);
-                Vec3 b = toWorld(m, 0f, 11.5f / 16f, 0f);
+                Vec3 a, b;
+                if (ends != null) {
+                    // The jointed forearm / shin: wrist (ankle) to knuckles (toes) along the lower segment.
+                    ends[i].translateAndRotate(poseStack);
+                    Matrix4f m = poseStack.last().pose();
+                    a = toWorld(m, 0f, 1.5f / 16f, 0f);
+                    b = toWorld(m, 0f, 6.5f / 16f, 0f);
+                } else {
+                    Matrix4f m = poseStack.last().pose();
+                    a = toWorld(m, 0f, 7f / 16f, 0f);
+                    b = toWorld(m, 0f, 11.5f / 16f, 0f);
+                }
                 poseStack.popPose();
                 Sample last = trails[i].peekLast();
                 if (last == null || last.time != ageInTicks) {
@@ -114,7 +133,6 @@ public final class StyleTrails {
         }
         Vec3 cam = event.getCamera().getPosition();
         MultiBufferSource.BufferSource buffers = Minecraft.getInstance().renderBuffers().bufferSource();
-        VertexConsumer out = buffers.getBuffer(RenderType.lightning());
         Matrix4f m = event.getPoseStack().last().pose();
         for (Iterator<Map.Entry<LivingEntity, Deque<Sample>[]>> it = TRAILS.entrySet().iterator(); it.hasNext(); ) {
             Map.Entry<LivingEntity, Deque<Sample>[]> entry = it.next();
@@ -129,10 +147,12 @@ public final class StyleTrails {
                     continue;
                 }
                 any = true;
+                VertexConsumer out = buffers.getBuffer(typeFor(fx.colour));
                 Sample prev = null;
                 for (Sample s : trail) {
                     if (prev != null) {
-                        double speed = Math.min(1.0, prev.b.distanceTo(s.b) / FAST);
+                        float dt = Math.max(0.05f, s.time - prev.time);
+                        double speed = Math.min(1.0, prev.b.distanceTo(s.b) / dt / FAST);
                         float a0 = alpha(now - prev.time, fx) * (float) speed, a1 = alpha(now - s.time, fx) * (float) speed;
                         if (a0 > 0.01f || a1 > 0.01f) {
                             band(out, m, cam, prev, s, a0, a1, fx);
@@ -146,6 +166,33 @@ public final class StyleTrails {
             }
         }
         buffers.endBatch(RenderType.lightning());
+        buffers.endBatch(TrailType.PAINTED);
+    }
+
+    /** Glow for bright colours, painted translucency for dark ones. */
+    static RenderType typeFor(int colour) {
+        return brightness(colour) < DARK ? TrailType.PAINTED : RenderType.lightning();
+    }
+
+    static float brightness(int colour) {
+        return (0.299f * ((colour >> 16) & 0xFF) + 0.587f * ((colour >> 8) & 0xFF) + 0.114f * (colour & 0xFF)) / 255f;
+    }
+
+    /** Plain translucent colour, no texture, both faces, no depth writes. Subclassing gives the shard constants. */
+    private static final class TrailType extends RenderType {
+        static final RenderType PAINTED = RenderType.create("noirm_style_trail", DefaultVertexFormat.POSITION_COLOR,
+                VertexFormat.Mode.QUADS, 4096, false, true,
+                CompositeState.builder()
+                        .setShaderState(POSITION_COLOR_SHADER)
+                        .setTransparencyState(TRANSLUCENT_TRANSPARENCY)
+                        .setCullState(NO_CULL)
+                        .setWriteMaskState(COLOR_WRITE)
+                        .createCompositeState(false));
+
+        private TrailType(String name, VertexFormat format, VertexFormat.Mode mode, int size, boolean crumbling, boolean sort,
+                          Runnable setup, Runnable clear) {
+            super(name, format, mode, size, crumbling, sort, setup, clear);
+        }
     }
 
     private static float alpha(float age, Fx fx) {

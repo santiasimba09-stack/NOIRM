@@ -72,12 +72,87 @@ public final class GarouStyle {
     public static final float MASTERED_DAMAGE = 1.10f;
     /** A stolen move that turned dark red. */
     public static final int MASTERED_COLOUR = 0x7A0A14;
-    /** The styles a fragment can come from (the other four of the five). */
-    public static final List<String> FRAGMENT_STYLES = List.of("noirm:water_stream", "noirm:void_fist", "noirm:silent_killing",
-            "noirm:strong_fist");
     private static final UUID SPEED_ID = UUID.fromString("6b1f3c2e-8a51-4d0e-9a7c-3f2b9e6d4a10");
 
     private GarouStyle() {}
+
+    /** Garou's hooks into the flow engine ({@link FlowSystem#HOOKS}). */
+    public static final FlowHooks HOOKS = new FlowHooks() {
+        @Override
+        public float damageMultiplier(LivingEntity attacker, CombatState state, ResourceLocation moveId) {
+            return GarouStyle.damageMultiplier(attacker, state, moveId);
+        }
+
+        @Override
+        public float postureMultiplier(CombatState state) {
+            return GarouStyle.postureMultiplier(state);
+        }
+
+        @Override
+        public float damageTaken(CombatState state) {
+            return GarouStyle.damageTaken(state);
+        }
+
+        @Override
+        public ResourceLocation deckOverride(LivingEntity entity, CombatState state, FlowStyle.Position position, String slot) {
+            return mimicSlot(entity, state, position, slot);
+        }
+
+        @Override
+        public ResourceLocation stanceOverride(LivingEntity entity, CombatState state, FlowStyle.Position position) {
+            return MIMIC.equals(position.id()) ? mimicStance(entity, state) : null;
+        }
+
+        @Override
+        public int trailColour(LivingEntity entity, CombatState state, ResourceLocation moveId, int base) {
+            return mastered(entity, moveId) ? MASTERED_COLOUR : FlowSystem.modeOn(state) ? PALETTE.accent() : base;
+        }
+
+        @Override
+        public void tick(LivingEntity entity, CombatState state, FlowFight fight, long now) {
+            GarouStyle.tick(entity, state, fight, now);
+        }
+
+        @Override
+        public void onHitLanded(LivingEntity attacker, CombatState state, LivingEntity target, ResourceLocation moveId, boolean guarded) {
+            GarouStyle.onHitLanded(attacker, state, target, moveId, guarded);
+        }
+
+        @Override
+        public void onHitTaken(LivingEntity target, CombatState state, LivingEntity attacker, CombatState attackerState,
+                               ResourceLocation moveId, CombatMove move, boolean guarded) {
+            GarouStyle.onHitTaken(target, state, attacker, attackerState, moveId, move, guarded);
+        }
+
+        @Override
+        public boolean autoGuard(LivingEntity target, CombatState state, ResourceLocation moveId) {
+            return GarouStyle.autoGuard(target, state, moveId);
+        }
+
+        @Override
+        public boolean canEatIt(LivingEntity target, CombatState state) {
+            return GarouStyle.canEatIt(target, state);
+        }
+
+        @Override
+        public float eatItShare() {
+            return EAT_IT_TAKEN;
+        }
+
+        @Override
+        public void ateIt(LivingEntity target, CombatState state, float damageTaken) {
+            GarouStyle.ateIt(target, state, damageTaken);
+        }
+    };
+
+    /**
+     * Whether a hit from {@code style} can leave Garou a fragment (GA27): any of the other flow styles with something to
+     * master (not Untrained, not the old styles, not Garou's own).
+     */
+    public static boolean fragmentStyle(ResourceLocation style) {
+        CombatStyle s = CombatData.style(style);
+        return s != null && !STYLE.equals(style) && s.flow().map(f -> !f.untrained()).orElse(false);
+    }
 
     public static boolean isGarou(LivingEntity entity) {
         return STYLE.equals(CombatSystem.styleFor(entity));
@@ -189,9 +264,10 @@ public final class GarouStyle {
         if (seen >= LEARN_HITS && !knows(target, state, moveId) && fight.learnedHere.size() < LEARN_PER_FIGHT) {
             learn(target, state, moveId);
         }
-        String style = CombatSystem.styleFor(attacker).toString();
+        ResourceLocation attackerStyle = CombatSystem.styleFor(attacker);
+        String style = attackerStyle.toString();
         FlowBook book = book(target);
-        if (book != null && FRAGMENT_STYLES.contains(style) && book.keepFragment(style, moveId.toString())
+        if (book != null && fragmentStyle(attackerStyle) && book.keepFragment(style, moveId.toString())
                 && target instanceof Player player) {
             player.displayClientMessage(Component.translatable("message.noirm.garou.fragment", moveName(moveId),
                     Component.translatable("style.noirm." + new ResourceLocation(style).getPath())).withStyle(ChatFormatting.RED), false);
@@ -347,12 +423,6 @@ public final class GarouStyle {
     // ---------------------------------------------------------------- Monster Mode
 
     static void tick(LivingEntity entity, CombatState state, FlowFight fight, long now) {
-        if (!isGarou(entity)) {
-            if (fight.monsterStage > 0) {
-                endMonster(entity, state, fight, now, false); // switched style mid-mode
-            }
-            return;
-        }
         tearClothes(entity, fight);
         if (fight.monsterStage == 0) {
             if (fight.hunger >= HUNGER_MAX) {

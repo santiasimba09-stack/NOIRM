@@ -53,6 +53,41 @@ public final class FlowSystem {
         return style == null ? null : style.flow().orElse(null);
     }
 
+    /**
+     * Each flow style's own rules ({@link FlowHooks}), by style id. A style missing here plays with positions and decks
+     * alone. The next four styles each add one line.
+     */
+    public static final java.util.Map<ResourceLocation, FlowHooks> HOOKS = java.util.Map.of(GarouStyle.STYLE, GarouStyle.HOOKS);
+
+    /** The hooks of the style {@code entity} fights with ({@link FlowHooks#NONE} for none). */
+    public static FlowHooks hooks(LivingEntity entity) {
+        return HOOKS.getOrDefault(CombatSystem.styleFor(entity), FlowHooks.NONE);
+    }
+
+    /** Damage {@code target} takes, as a multiplier (CombatSystem's hit). */
+    public static float damageTaken(LivingEntity target, CombatState state) {
+        return hooks(target).damageTaken(state);
+    }
+
+    /** Whether {@code target} guards a clean hit with {@code moveId} by reflex (CombatSystem's hit). */
+    public static boolean autoGuard(LivingEntity target, CombatState state, ResourceLocation moveId) {
+        return hooks(target).autoGuard(target, state, moveId);
+    }
+
+    /** Whether {@code target} takes the hit on purpose (Eat It), and how much of it then gets through. */
+    public static boolean canEatIt(LivingEntity target, CombatState state) {
+        return hooks(target).canEatIt(target, state);
+    }
+
+    public static float eatItShare(LivingEntity target) {
+        return hooks(target).eatItShare();
+    }
+
+    /** An Eat It happened ({@code damageTaken} got through): the style pays for it. */
+    public static void ateIt(LivingEntity target, CombatState state, float damageTaken) {
+        hooks(target).ateIt(target, state, damageTaken);
+    }
+
     /** The deck slot an input fills: light, heavy or third; null for the grab (which keeps the old routing). */
     public static String slotOf(AttackInput input) {
         return switch (input) {
@@ -114,7 +149,7 @@ public final class FlowSystem {
                 return dash;
             }
         }
-        ResourceLocation id = GarouStyle.mimicSlot(entity, state, position, slot);
+        ResourceLocation id = hooks(entity).deckOverride(entity, state, position, slot);
         if (id == null) {
             id = playerDeck(entity, position.id(), slot);
         }
@@ -215,11 +250,9 @@ public final class FlowSystem {
             return null;
         }
         FlowStyle.Position position = position(entity, state, flow);
-        if (GarouStyle.MIMIC.equals(position.id()) && GarouStyle.isGarou(entity)) {
-            ResourceLocation copied = GarouStyle.mimicStance(entity, state);
-            if (copied != null) {
-                return copied;
-            }
+        ResourceLocation copied = hooks(entity).stanceOverride(entity, state, position);
+        if (copied != null) {
+            return copied;
         }
         return position.loadout(modeOn(state)).stance();
     }
@@ -229,8 +262,7 @@ public final class FlowSystem {
         if (flow == null || "none".equals(flow.trail().kind()) || entity.level().isClientSide) {
             return;
         }
-        int colour = GarouStyle.mastered(entity, moveId) ? GarouStyle.MASTERED_COLOUR
-                : modeOn(state) ? GarouStyle.PALETTE.accent() : flow.trail().color();
+        int colour = hooks(entity).trailColour(entity, state, moveId, flow.trail().color());
         float intensity = 0.35f + 0.65f * Math.min(1f, mastery(entity, moveId) / 3f);
         if (modeOn(state)) {
             intensity = 1f;
@@ -286,13 +318,13 @@ public final class FlowSystem {
         return flow != null && !flow.beats().isEmpty() && flow.beats().equals(CombatSystem.styleFor(b).toString());
     }
 
-    /** The attacker's damage multiplier for a flow move: mastery, then Garou's exchanges, Hunger mode and practice. */
+    /** The attacker's damage multiplier for a flow move: mastery, then the style's own (Garou: exchanges, the mode, practice). */
     public static float damageMultiplier(LivingEntity attacker, CombatState state, ResourceLocation moveId, CombatMove move) {
-        if (move.flow().isEmpty() && !GarouStyle.isGarou(attacker)) {
+        if (move.flow().isEmpty() && hooks(attacker) == FlowHooks.NONE) {
             return 1f;
         }
         float m = 1f + MASTERY_DAMAGE * mastery(attacker, moveId);
-        return m * GarouStyle.damageMultiplier(attacker, state, moveId);
+        return m * hooks(attacker).damageMultiplier(attacker, state, moveId);
     }
 
     /** The attacker's posture multiplier: mastery, the circle, Monster Mode. */
@@ -304,7 +336,7 @@ public final class FlowSystem {
         if (beats(attacker, target)) {
             m *= 1f + CIRCLE_POSTURE;
         }
-        return m * GarouStyle.postureMultiplier(state);
+        return m * hooks(attacker).postureMultiplier(state);
     }
 
     /** What a guard lets through of {@code move}: breaks and finishers at least {@link #BREAK_GUARD_KEEP}. */
@@ -329,8 +361,8 @@ public final class FlowSystem {
         }
         exchangeHit(attacker, attackerState, target, now);
         exchangeHit(target, targetState, attacker, now);
-        GarouStyle.onHitLanded(attacker, attackerState, target, moveId, guarded);
-        GarouStyle.onHitTaken(target, targetState, attacker, attackerState, moveId, move, guarded);
+        hooks(attacker).onHitLanded(attacker, attackerState, target, moveId, guarded);
+        hooks(target).onHitTaken(target, targetState, attacker, attackerState, moveId, move, guarded);
         if (move.weight() == MoveFlow.Weight.FINISHER && !guarded) {
             closeExchange(attackerState);
             closeExchange(targetState);
@@ -386,7 +418,11 @@ public final class FlowSystem {
             if (quiet > FIGHT_END_TICKS && fight.monsterStage == 0) {
                 state.fight = null; // the fight is over
             } else {
-                GarouStyle.tick(entity, state, fight, now);
+                FlowHooks hooks = hooks(entity);
+                if (hooks == FlowHooks.NONE && fight.monsterStage > 0) {
+                    GarouStyle.calm(entity); // switched style mid-mode: the mode ends, no exhaustion
+                }
+                hooks.tick(entity, state, fight, now);
             }
         }
         if (entity instanceof ServerPlayer player) {
