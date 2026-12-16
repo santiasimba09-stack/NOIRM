@@ -1,0 +1,6 @@
+{
+  "feature": "noirm:kamui_boxes",
+  "placement": [
+    { "type": "minecraft:in_square" }
+  ]
+}

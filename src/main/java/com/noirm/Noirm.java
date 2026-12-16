@@ -54,6 +54,7 @@ public final class Noirm {
         com.noirm.prosthetic.BodyTech.register(modBus); // prosthetic arms, the Kote, the tool bench (docs/WAVE_GENETICS.md G2 part 2)
         com.noirm.science.Science.register(modBus); // science that trains: gauge, gear, lab machines, the simulator (docs/WAVE_SCIENCE.md)
         com.noirm.orochimaru.OrochimaruRegistry.register(modBus); // Orochimaru: the Curse Mark, his items (docs/WAVE_OROCHIMARU.md) // clan DNA, Hashirama cells, the gene lab (docs/WAVE_DNA.md)
+        com.noirm.dojutsu.kamui.KamuiRegistry.register(modBus); // Kamui: its dimension's stone and prisms, the vortex, the eyepatch (docs/WAVE_EYES.md)
         com.noirm.registry.NoirmMenus.register(modBus);
         com.noirm.vfx.NoirmParticles.register(modBus);
         com.noirm.traits.PerkEffects.register(modBus); // clan technique effects (the chakra seal)

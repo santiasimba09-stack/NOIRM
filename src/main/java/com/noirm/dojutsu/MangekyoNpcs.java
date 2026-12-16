@@ -140,8 +140,9 @@ public final class MangekyoNpcs {
         if (hasMangekyo(ninja)) {
             CompoundTag tag = ninja.getPersistentData().getCompound(TAG);
             MangekyoAbility[] abilities = abilities(ninja);
+            boolean kamui = abilities[0] == MangekyoAbility.KAMUI || abilities[1] == MangekyoAbility.KAMUI;
             return new MangekyoTransplant.EyeInfo(3, true, Math.floorMod(tag.getInt("Pattern"), Mangekyo.PATTERNS),
-                    abilities[0], abilities[1], susanooColor(ninja), 0f, donor).toStack();
+                    abilities[0], abilities[1], susanooColor(ninja), 0f, donor, kamui ? ninja.getUUID() : null).toStack();
         }
         boolean crew = ninja.leaderId() != null;
         Entity killer = source.getEntity();

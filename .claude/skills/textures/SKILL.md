@@ -32,6 +32,7 @@ Run every script from the repository root.
 | Nature/jutsu scrolls, chakra paper | `tools/naturegen/gen_items.py` | item icons |
 | Guide and effect icons | `tools/icons/gen_guide_icons.py`, `gen_effect_icons.py` | item / mob_effect icons |
 | Bingo book icon | `tools/bingogen/gen_book.py` | item icon |
+| Kamui stone, vortex, vortex rim (and its 512 px screen copy), eyepatch | `tools/kamuigen/gen_kamui.py` | block, entity, armour layer and item textures |
 | Sounds | `tools/soundgen/gen_sounds.py` (`recipes.py`, `dsp.py`; `docs/SOUND.md`) | `assets/noirm/sounds/`, `sounds.json` |
 | Advancements | `tools/advancements/gen_advancements.py` | `data/noirm/advancements/` |
 | Command docs | `tools/docs/gen_commands.py` | `docs/COMMANDS.md` |

@@ -177,6 +177,12 @@ public final class NoirmConfig {
     public static final Value<Double> BODY_WATER_RAIN = value("clans.bodyWaterRainPerSecond", 3.0);
     public static final Value<Double> BODY_WATER_PASSIVE = value("clans.bodyWaterPassivePerSecond", 0.25);
 
+    // kamui (docs/WAVE_EYES.md)
+    public static final Value<Boolean> KAMUI_TRAP_PLAYERS = value("kamui.trapPlayers", true);
+    public static final Value<Integer> KAMUI_PLAYER_RELEASE = value("kamui.playerReleaseSeconds", 180);
+    public static final Value<Double> KAMUI_PHASE_DRAIN = value("kamui.phaseDrainPerSecond", 0.6);
+    public static final Value<Double> KAMUI_INSIDE_DRAIN = value("kamui.insideDrainPerSecond", 0.5);
+
     public static final ForgeConfigSpec SPEC;
 
     static {
@@ -359,6 +365,16 @@ public final class NoirmConfig {
                 .defineInRange("bodyWaterRainPerSecond", 3.0, 0.0, 100.0);
         BODY_WATER_PASSIVE.spec = b.comment("Player Hozuki: body water per second anywhere else (0.25 = empty to full in under 7 minutes).")
                 .defineInRange("bodyWaterPassivePerSecond", 0.25, 0.0, 100.0);
+        b.pop();
+        b.comment("Kamui: the Mangekyō that warps things into its own dimension (docs/WAVE_EYES.md).").push("kamui");
+        KAMUI_TRAP_PLAYERS.spec = b.comment("Can Kamui pull other players into the dimension? Off: it only tears a piece off them.")
+                .define("trapPlayers", true);
+        KAMUI_PLAYER_RELEASE.spec = b.comment("A player held in someone's Kamui is let out after this many seconds (0 = only when released).")
+                .defineInRange("playerReleaseSeconds", 180, 0, 3600);
+        KAMUI_PHASE_DRAIN.spec = b.comment("Chakra per second while intangible (right eye). 0 = free.")
+                .defineInRange("phaseDrainPerSecond", 0.6, 0.0, 100.0);
+        KAMUI_INSIDE_DRAIN.spec = b.comment("Chakra per second a Kamui user pays to stay inside the dimension; at none left, they're pushed out.")
+                .defineInRange("insideDrainPerSecond", 0.5, 0.0, 100.0);
         b.pop();
         SPEC = b.build();
     }

@@ -1,0 +1,15 @@
+{
+  "type": "noirm:kamui",
+  "generator": {
+    "type": "minecraft:flat",
+    "settings": {
+      "biome": "noirm:kamui",
+      "lakes": false,
+      "features": true,
+      "layers": [
+        { "block": "minecraft:air", "height": 1 }
+      ],
+      "structure_overrides": []
+    }
+  }
+}

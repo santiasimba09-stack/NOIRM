@@ -28,7 +28,7 @@ import java.util.WeakHashMap;
  */
 public final class JutsuCaster {
     /** What can stop a cast. Each has a message ({@code message.noirm.jutsu.<name>}). */
-    public enum Result { OK, EMPTY_SLOT, UNKNOWN, COOLDOWN, NO_CHAKRA, NO_NATURE, NEEDS_DOJUTSU, NEEDS_CLOAK, BUSY, SEALED, NEEDS_GATE, TOO_HURT, TOO_DEMANDING, NOT_CLAN, NEEDS_HOUND, NEEDS_COLONY, DRAINED, NEEDS_ARM, NO_SEALS }
+    public enum Result { OK, EMPTY_SLOT, UNKNOWN, COOLDOWN, NO_CHAKRA, NO_NATURE, NEEDS_DOJUTSU, NEEDS_CLOAK, BUSY, SEALED, NEEDS_GATE, TOO_HURT, TOO_DEMANDING, NOT_CLAN, NEEDS_HOUND, NEEDS_COLONY, DRAINED, NEEDS_ARM, NO_SEALS, PHASED }
 
     /**
      * A jutsu in progress: hand seals before a TAP jutsu (or an NPC's cast) fires, or a CHARGE or
@@ -428,7 +428,10 @@ public final class JutsuCaster {
         casting.ticks++;
         JutsuSounds.held(entity, casting.def, casting.ticks);
         if (casting.def.cast() == CastType.CHARGE) {
-            if (casting.def.behavior().equals("rasengan")) {
+            if (casting.def.behavior().equals("kamui")) {
+                // The left eye's vortex grows on its target, every tick while held (it comes from the eye, not the hand).
+                com.noirm.dojutsu.kamui.Kamui.charging(entity, casting.def, casting.ticks);
+            } else if (casting.def.behavior().equals("rasengan")) {
                 CanonTechniques.rasenganOrb(entity, Math.min(1f, casting.ticks / (float) Math.max(1, casting.def.maxCharge())),
                         casting.def.nature().orElse(null)); // a creation's ball takes its nature's colours
             } else if (casting.ticks <= casting.def.maxCharge() && casting.ticks % 2 == 0) {
@@ -720,6 +723,9 @@ public final class JutsuCaster {
 
     /** Nature and dōjutsu requirements (not chakra or cooldown). */
     public static Result checkRequirements(LivingEntity caster, ResourceLocation id, JutsuDefinition def) {
+        if (com.noirm.dojutsu.kamui.Kamui.isKamuiPhased(caster) && !com.noirm.dojutsu.MangekyoAbility.KAMUI_PHASE.equals(id)) {
+            return Result.PHASED; // half in the other dimension: only the phase itself answers (docs/WAVE_EYES.md)
+        }
         if (Byakugan.isSealed(caster) || com.noirm.traits.PerkEffects.chakraSealed(caster)) {
             return Result.SEALED;
         }
@@ -746,8 +752,7 @@ public final class JutsuCaster {
             if ("sharingan".equals(requirement.dojutsu()) && Sharingan.activeStage(caster) < requirement.stage()) {
                 return Result.NEEDS_DOJUTSU;
             }
-            if ("mangekyo".equals(requirement.dojutsu()) && !com.noirm.dojutsu.Mangekyo.canUse(caster,
-                    com.noirm.dojutsu.MangekyoAbility.byKey(id.getPath().substring(id.getPath().lastIndexOf('/') + 1)))) {
+            if ("mangekyo".equals(requirement.dojutsu()) && !com.noirm.dojutsu.Mangekyo.canUseJutsu(caster, id)) {
                 return Result.NEEDS_DOJUTSU;
             }
             if ("byakugan".equals(requirement.dojutsu()) && !Byakugan.isActive(caster)) {
@@ -912,6 +917,9 @@ public final class JutsuCaster {
     public static float cost(LivingEntity caster, ResourceLocation id, JutsuDefinition def) {
         if (def.chakraFree()) {
             return 0f; // a body art (the Hyūga's Gentle Fist techniques): no chakra at all (docs/WAVE_HYUGA.md)
+        }
+        if (com.noirm.dojutsu.MangekyoAbility.KAMUI_PHASE.equals(id) && com.noirm.dojutsu.kamui.Kamui.isKamuiPhased(caster)) {
+            return 0f; // turning solid again is free: only going intangible costs (docs/WAVE_EYES.md)
         }
         float cost = def.chakraCost() * (1.5f - 0.5f * affinity(caster, id, def)) * com.noirm.training.Supplementary.costMultiplier(caster);
         if (caster instanceof Player player) {

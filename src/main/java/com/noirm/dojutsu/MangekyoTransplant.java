@@ -57,10 +57,27 @@ public final class MangekyoTransplant {
      * @param stage    tomoe (1–3; a Mangekyō is 3)
      * @param mangekyo a Mangekyō (left/right abilities, pattern, Susanoo colour, strain)
      * @param donor    whose eye it was (display only)
+     * @param origin   for a Kamui eye, whose dimension it opens (its first owner's id; null on older items,
+     *                 which fall back to the donor's name)
      */
     public record EyeInfo(int stage, boolean mangekyo, int pattern, MangekyoAbility left, MangekyoAbility right,
-                          int color, float strain, String donor) {
+                          int color, float strain, String donor, java.util.UUID origin) {
         public static final String TAG = "NoirmEye";
+
+        /** An eye with no Kamui origin of its own. */
+        public EyeInfo(int stage, boolean mangekyo, int pattern, MangekyoAbility left, MangekyoAbility right,
+                       int color, float strain, String donor) {
+            this(stage, mangekyo, pattern, left, right, color, strain, donor, null);
+        }
+
+        public boolean hasKamui() {
+            return left == MangekyoAbility.KAMUI || right == MangekyoAbility.KAMUI;
+        }
+
+        /** The Kamui dimension this eye opens: its first owner's, else one named after the donor. */
+        public java.util.UUID kamuiOrigin() {
+            return origin != null ? origin : donorOrigin(donor);
+        }
 
         public static EyeInfo sharingan(int stage, String donor) {
             return new EyeInfo(Mth.clamp(stage, 1, 3), false, 0, null, null, 0, 0f, donor);
@@ -76,6 +93,9 @@ public final class MangekyoTransplant {
             tag.putInt("Color", color);
             tag.putFloat("Strain", strain);
             tag.putString("Donor", donor == null ? "" : donor);
+            if (origin != null) {
+                tag.putUUID("Origin", origin);
+            }
             return tag;
         }
 
@@ -83,7 +103,8 @@ public final class MangekyoTransplant {
             return new EyeInfo(Mth.clamp(tag.getInt("Stage"), 1, 3), tag.getBoolean("Mangekyo"),
                     Math.floorMod(tag.getInt("Pattern"), Mangekyo.PATTERNS), MangekyoAbility.byKey(tag.getString("Left")),
                     MangekyoAbility.byKey(tag.getString("Right")), tag.getInt("Color"),
-                    Mth.clamp(tag.getFloat("Strain"), 0f, Mangekyo.MAX_STRAIN), tag.getString("Donor"));
+                    Mth.clamp(tag.getFloat("Strain"), 0f, Mangekyo.MAX_STRAIN), tag.getString("Donor"),
+                    tag.hasUUID("Origin") ? tag.getUUID("Origin") : null);
         }
 
         /** Reads an eye item (null if it holds nothing). */
@@ -109,7 +130,9 @@ public final class MangekyoTransplant {
         if (!eyes.hasMangekyo()) {
             return EyeInfo.sharingan(eyes.sharinganStage(), donor);
         }
-        return new EyeInfo(3, true, eyes.pattern(), eyes.left(), eyes.right(), eyes.susanooColor(), eyes.strain(), donor);
+        boolean kamui = eyes.left() == MangekyoAbility.KAMUI || eyes.right() == MangekyoAbility.KAMUI;
+        return new EyeInfo(3, true, eyes.pattern(), eyes.left(), eyes.right(), eyes.susanooColor(), eyes.strain(), donor,
+                kamui ? eyes.kamuiOrigin() : null);
     }
 
     /** What putting {@code eye} into {@code data}'s owner would do (doesn't change anything). */
@@ -157,6 +180,7 @@ public final class MangekyoTransplant {
             case IMPLANTED -> {
                 setStage(eyes, eye.mangekyo() ? EyeData.MAX_STAGE : eye.stage());
                 eyes.setTransplanted(true);
+                eyes.setImplantSide(EyeSide.LEFT); // where Kakashi's went (Kakashi Gaiden); a left Kamui is the far-reaching one
                 if (eye.mangekyo()) {
                     takeMangekyo(eyes, eye, eye.left() != null ? eye.left() : eye.right(), null); // one eye, one ability
                 } else {
@@ -200,5 +224,13 @@ public final class MangekyoTransplant {
         eyes.setAbilities(left, right);
         eyes.setSusanooColor(eye.color() == 0 ? Mangekyo.SUSANOO_COLORS[0] : eye.color());
         eyes.setStrain(eye.strain());
+        // A Kamui eye opens its first owner's dimension, whoever wears it now (Kakashi's left eye reached the
+        // same space as Obito's right, ch. 597). The eye carries that owner's id; older items only a name.
+        eyes.setKamuiOrigin(left == MangekyoAbility.KAMUI || right == MangekyoAbility.KAMUI ? eye.kamuiOrigin() : null);
+    }
+
+    /** The Kamui dimension an older eye item from {@code donor} opens, when it holds no origin of its own. */
+    public static java.util.UUID donorOrigin(String donor) {
+        return java.util.UUID.nameUUIDFromBytes(("noirm-kamui:" + (donor == null ? "" : donor)).getBytes(java.nio.charset.StandardCharsets.UTF_8));
     }
 }

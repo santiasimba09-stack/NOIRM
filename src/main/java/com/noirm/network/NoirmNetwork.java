@@ -11,7 +11,7 @@ import net.minecraftforge.network.simple.SimpleChannel;
 /** NOIRM's network channel: every packet between server and client is registered here. */
 public final class NoirmNetwork {
     /** Bump this when packets change, so mismatched client/server versions refuse to connect. */
-    private static final String PROTOCOL_VERSION = "60";
+    private static final String PROTOCOL_VERSION = "65";
 
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             Noirm.id("main"),
@@ -168,6 +168,11 @@ public final class NoirmNetwork {
         CHANNEL.messageBuilder(com.noirm.downed.DownedPackets.Sync.class, id++, NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(com.noirm.downed.DownedPackets.Sync::encode).decoder(com.noirm.downed.DownedPackets.Sync::decode)
                 .consumerMainThread(com.noirm.downed.DownedPackets.Sync::handle).add();
+
+        // Each eye's state for the eye HUD, and the Kamui (docs/WAVE_EYES.md)
+        CHANNEL.messageBuilder(com.noirm.dojutsu.EyeSync.EyeState.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(com.noirm.dojutsu.EyeSync.EyeState::encode).decoder(com.noirm.dojutsu.EyeSync.EyeState::decode)
+                .consumerMainThread(com.noirm.dojutsu.EyeSync.EyeState::handle).add();
     }
 
     /** Sends to every player within {@code radius} blocks of {@code at}. */

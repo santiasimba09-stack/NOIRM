@@ -62,8 +62,10 @@ public final class MangekyoGameTests {
         helper.assertFalse(data.eyes().hasMangekyo(), "a crew mate you weren't close to doesn't open it");
         helper.assertTrue(SharinganAwakening.witnessDeath(player, devoted, killer), "a devoted crew mate's death...");
         helper.assertTrue(data.eyes().hasMangekyo() && data.eyes().isMangekyoActive(), "...awakens the Mangekyō, open");
-        helper.assertTrue(data.eyes().left() != null && data.eyes().right() != null && data.eyes().left() != data.eyes().right(),
-                "two different eye abilities");
+        // Two different abilities, except Kamui, which always opens in both eyes (each eye its own half, docs/WAVE_EYES.md).
+        boolean bothKamui = data.eyes().left() == MangekyoAbility.KAMUI && data.eyes().right() == MangekyoAbility.KAMUI;
+        helper.assertTrue(data.eyes().left() != null && data.eyes().right() != null
+                && (data.eyes().left() != data.eyes().right() || bothKamui), "two different eye abilities (or Kamui in both)");
         helper.assertTrue(data.jutsu().knows(data.eyes().left().jutsu()) && data.jutsu().knows(data.eyes().right().jutsu())
                 && data.jutsu().knows(Mangekyo.SUSANOO), "both abilities and Susanoo are learned as jutsu");
         helper.assertTrue(data.eyes().pattern() >= 0 && data.eyes().pattern() < Mangekyo.PATTERNS, "a pattern of its own");

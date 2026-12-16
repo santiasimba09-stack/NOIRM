@@ -166,7 +166,7 @@ through the same jutsu AI. A Sharingan can't copy them.
 |---|---|---|
 | **Amaterasu** (weight 3) | Black flames where you look (24 blocks): on a creature, or a patch on the ground that lights whoever enters (8 s). 3 dmg/s × power for 10 s; water doesn't put them out | 6 |
 | **Tsukuyomi** (3) | Eye contact (12 blocks; a player must be facing you): frozen 4 s, 25% of max health torn from the mind (× power, at most 60), weakened 10 s; a player sees the world turn red and black. An open Mangekyō resists | 8 |
-| **Kamui** (2) | Looking at someone: hurt and warped 8–14 blocks away. At an incoming projectile: swallowed. Otherwise (or crouching): intangible for 2 s (hits and projectiles pass through) | 4–5 |
+| **Kamui** (2; a roll gives it to both eyes) | Split by eye as in canon (eye wave 1, `docs/WAVE_EYES.md`). **Left eye** (Kakashi): hold to grow a vortex on whoever you look at (24 blocks); let go with enough charge and they're taken whole into the Kamui space, too early and a piece is torn away; thrown weapons flying at you are swallowed into a 27-slot store; crouch at full charge to warp yourself. **Right eye** (Obito): phase intangible for up to 5 min (walk through walls and floors; no blows, other jutsu or items; a short gap after), warp yourself or whoever you touch in and out; **release** lets everyone held out in front of you, or fires the stored weapons (crouch: open the store). NPCs keep the old single Kamui (hurt, warp 8–14 blocks, 2 s phase) | 4–5, on the eye that did it |
 | **Kotoamatsukami** (1) | A creature (not a player) fights for you for 60 s: it can't target you or your crew and hunts your enemies. 3-minute cooldown | 12 |
 | **Izanagi** (1) | Armed for 10 s: a death in that window doesn't happen; you're back where you cast it, at the health you had (at least 30%). 5-minute cooldown | 3, +20 when it triggers |
 | **Susanoo** (both eyes) | Grows every 3 s while kept up: ribcage (damage ×0.6) → torso and arms (×0.45; the key now swipes: 12 dmg, 4.5 blocks) → complete (×0.3; 18 dmg, 6.5 blocks; slower). 25 chakra to summon, 10 per swipe, 3/5/7 chakra a second; crouch + key dismisses; out of chakra it collapses. Drawn as a shell of particles | 4, +0.1/s per stage |
@@ -174,7 +174,11 @@ through the same jutsu AI. A Sharingan can't copy them.
 **The cost: blindness.** Strain (0–100) never heals by itself. Hints at 25 / 50 / 70 / 85 / 100;
 the client darkens the edges of vision from 10 on, more at each step. From 70 the abilities come
 out at 75%, from 85 at 50%. At 100 you're **blind**: the eyes close and won't open (no Sharingan
-either), no eye techniques, and the screen stays dark around a dim centre.
+either), no eye techniques, and the screen stays dark around a dim centre. **Each eye keeps its own
+strain** (eye wave 1): a one-eyed technique (Kamui's halves) wears only its eye; with one eye dark
+you see at half the bonus, keep the other eye's ability, and lose Susanoo. Saves from before copy
+the old strain into both eyes. A transplanted eye can be covered by the slanted headband or an
+eyepatch (the eye key pulls the cover down or lifts it) instead of closed.
 
 **The Eternal Mangekyō** cures it: transplant another Mangekyō's eyes. Strain goes to 0 and never
 builds again, abilities ×1.25, perception +50% (a Mangekyō gives +25%), the eyes drain half the
@@ -207,7 +211,7 @@ Forge persistent data; they don't strain.
   `pattern <0-7>` · `ability <left|right> <name>` · `eye <1-3>` · `eyes` · `npc`.
 - Tuning: constants at the top of `Mangekyo` (awakening, strain, power), `MangekyoAbilities`,
   `Susanoo`, `MangekyoNpcs`; per-ability numbers in each jutsu JSON.
-- Not yet: a medical-ninja ally doing the surgery; taking a player's eyes; Kamui's own dimension;
+- Not yet: a medical-ninja ally doing the surgery; taking a player's eyes;
   Susanoo as a real model.
 
 ## 4d. Crew mates' eyes and fused natures (owner: "give them a Sharingan; make them fuse natures")
