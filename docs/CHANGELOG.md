@@ -2,6 +2,31 @@
 
 Newest first. One entry per working session or PR.
 
+## 2026-12-16 — Eyes wave 1: Kamui and two separate eyes (= v0.49.0) (branch `claude/project-thread-rumcq3`, PR 48; protocol 65: the eye state packet carries both eyes, the Kamui count and the inside timer)
+
+The owner's ask: research the Sharingan and Byakugan, then build them in 7 waves from his 390 answers (research doc
+"NOIRM: Sharingan and Byakugan research"; plan and as-built notes: `WAVE_EYES.md`). This is wave 1; waves 2 to 7 wait
+for the owner. Reviewed four times by a fresh reviewer (5.4, 7.6, 7.9, 7.6; the owner set the bar at 7).
+
+- **Two eyes:** strain per eye (older saves copy into both), one eye can go blind on its own (half perception, that
+  eye's ability gone, no Susanoo), implants sit in one socket and can be covered with the slanted headband or the new
+  eyepatch; a HUD with both eyes, their strain and covers.
+- **Kamui split as in canon:** the left eye charges a vortex on what you look at and takes it whole or tears the part
+  it covered, swallows weapons and arrows flying at you, and fires them back; the right eye turns you intangible
+  (blows pass, walk through walls up to 4 thick, sink through floors; no striking, items or jutsu; a veil and ripple
+  show it to others) and warps you, or whoever you touch, into the Kamui space.
+- **The Kamui space** (`noirm:kamui`): a pale haze of huge stone blocks, a slab per origin, stepping stones out to 46
+  blocks, walking inside as a road out (8 blocks outside per block walked), a slow chakra drain, no building, kept
+  items, held creatures until let out, a void catch, a safe landing when you leave. A transplanted eye opens its first
+  owner's space.
+- **Visuals:** a layered vortex with a twisting body, a first-person screen swirl, a sky with a dark spiral, warp
+  sounds; textures from `tools/kamuigen/gen_kamui.py`. None of it has been seen in the real client yet.
+- NPC Mangekyō users keep their own single Kamui with its own numbers.
+- 33 lang keys. Tests: `KamuiGameTests` (18 tests).
+- Known, left for later: kunai thrown by NPCs can be stored without limit; the left eye's charge keeps its target
+  if you look away; a targeted player's first-person view goes dark while it charges; the swirl textures read dark;
+  explosions push intangible players; old Amaterasu and Kamui saves become Kamui in both eyes.
+
 ## 2026-12-15 — The full beast system (= v0.48.0) (branch `claude/project-thread-9xslfv`; protocol 60 (59 is held for wave 6; whichever lands second bumps at merge): the tail lash effect and the chakra sync changed)
 
 The owner's ask: bigger tails with better attacks, tails that defend you, the beast's immense chakra added to your bar

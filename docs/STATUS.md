@@ -1,6 +1,6 @@
 # Project status
 
-_Last updated: 2026-12-15 · main at 0.48.0 (the full beast system) · protocol 60 (59 held for wave 6) · a short dashboard: history lives in
+_Last updated: 2026-12-16 · main at 0.49.0 (eyes wave 1: Kamui and two eyes) · protocol 65 (59 held for wave 6) · a short dashboard: history lives in
 
 [`status/history.md`](status/history.md) and [`CHANGELOG.md`](CHANGELOG.md)._
 
@@ -17,6 +17,11 @@ Inuzuka hound) on top of NOIRM APX 0.1 (= v0.18.0, the baseline). Details: [`CHA
 
 ## In progress
 
+- **Eyes wave 1, Kamui and two separate eyes** (2026-12-16, released as v0.49.0, PR 48; protocol 65): strain and
+  blindness per eye, covers for an implanted eye, the canon Kamui split (left eye's vortex, right eye's intangibility
+  and warp), the Kamui space with stepping stones and a road out. As built: [`WAVE_EYES.md`](WAVE_EYES.md). Waves 2
+  to 7 (awakening, Mangekyō and Susanoo, the Hyūga rework, eye trade, Rinnegan, Tenseigan) wait for the owner, who put
+  combat first. Wave 6 "Auras and Sage Mode" now takes 0.50.0.
 - **The full beast system** (2026-12-15, released as v0.48.0; protocol 60, with 59 left to wave 6; the flame shroud before it
   was merged in PR 45): the beast's own chakra pool (One-Tail 2,000 … Nine-Tails 20,000) opened onto your bar by stage
   and spent first, the cloak lasting as long as that chakra; tails 1.4–1.6× bigger with readable wind-ups (jab, stab,
