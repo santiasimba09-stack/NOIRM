@@ -60,7 +60,7 @@ Paths are under `src/main/resources/` unless they start with `docs/`.
 | Pill, food, herb, crop, apothecary icons, models, blockstates, pill data and pill lang | `tools/pillgen/gen_pills.py`, `pill_lang.py` | Rerun. |
 | Nature/jutsu scroll and chakra paper icons | `tools/naturegen/gen_items.py` | Rerun. |
 | Bingo book icon | `tools/bingogen/gen_book.py` | Rerun. |
-| `textures/block/kamui_stone{,_dark}.png`, `entity/kamui_vortex{,_core}.png`, `models/armor/eyepatch_layer_1.png`, `item/eyepatch.png` | `tools/kamuigen/gen_kamui.py` | Rerun. |
+| `textures/block/kamui_stone{,_dark}.png`, `entity/kamui_vortex{,_core,_ring}.png`, `models/armor/eyepatch_layer_1.png`, `item/eyepatch.png` | `tools/kamuigen/gen_kamui.py` | Rerun. |
 | Myōboku block textures | `tools/landgen/gen_myoboku_art.py` | Rerun. |
 
 ## Data, lang and docs

@@ -4,6 +4,7 @@ import com.noirm.Noirm;
 import com.noirm.config.NoirmConfig;
 import com.noirm.dojutsu.EyeData;
 import com.noirm.dojutsu.EyeSide;
+import com.noirm.dojutsu.EyeSync;
 import com.noirm.dojutsu.Mangekyo;
 import com.noirm.dojutsu.MangekyoAbilities;
 import com.noirm.dojutsu.MangekyoAbility;
@@ -23,6 +24,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.SimpleContainer;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -37,7 +39,9 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.player.AttackEntityEvent;
+import net.minecraftforge.event.entity.living.LivingEntityUseItemEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
+import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
@@ -79,12 +83,16 @@ public final class Kamui {
     public static final double TOUCH_RANGE = 3.0;
     /** After solidifying, this many ticks before you can turn intangible again (the gap Minato and Kakashi used). */
     public static final int SOLID_GAP = 12;
+    /** How thick a wall the phased can walk through (blocks). */
+    public static final int WALL_REACH = 4;
     /** Longest intangibility (ticks; about five minutes, as Obito held it against the alliance). */
     public static final int PHASE_MAX = 6000;
     /** How many stored weapons one barrage fires. */
     public static final int BARRAGE = 12;
     /** Strain per projectile swallowed while charging. */
     public static final float SWALLOW_STRAIN = 1.5f;
+    /** Strain for going into the dimension yourself (either eye); coming out costs half the eye's usual. */
+    public static final float ENTER_STRAIN = 5f;
 
     private static final double HUMAN_VOLUME = 0.6 * 0.6 * 1.8;
 
@@ -95,8 +103,6 @@ public final class Kamui {
     /** Right eye: when intangibility started (players), and when it can start again. */
     private static final Map<LivingEntity, Long> PHASE_START = new WeakHashMap<>();
     private static final Map<LivingEntity, Long> SOLID_UNTIL = new WeakHashMap<>();
-    /** Ticks a phased player has been pressing into a wall. */
-    private static final Map<Player, Integer> PRESSING = new WeakHashMap<>();
 
     private Kamui() {}
 
@@ -119,32 +125,53 @@ public final class Kamui {
         return Math.min(needed, 1f);
     }
 
-    /** Called by the caster every other tick while the left eye charges (from JutsuCaster). */
-    public static void charging(LivingEntity caster, JutsuDefinition def, float progress) {
+    /** The charge (0-1) a left-eye cast of {@code ticks} held ticks lets go with: the same sum JutsuCaster uses. */
+    public static float chargeOf(JutsuDefinition def, int ticks) {
+        int range = Math.max(1, def.maxCharge() - def.minCharge());
+        return Math.max(0f, Math.min(1f, (ticks - def.minCharge()) / (float) range));
+    }
+
+    /**
+     * Called by the caster every tick while the left eye is held (from JutsuCaster), also past the full charge: the
+     * vortex keeps turning on its target until you let go. A new cast (tick 1) always looks again, and a lock is
+     * dropped when its target dies, leaves, walks out of range or its vortex closed.
+     */
+    public static void charging(LivingEntity caster, JutsuDefinition def, int ticks) {
         if (!def.behavior().equals("kamui") || !(caster.level() instanceof ServerLevel level) || !(caster instanceof Player)) {
             return;
         }
-        Lock lock = LOCKS.get(caster);
-        if (lock == null || !lock.target.isAlive() || lock.target.level() != caster.level()) {
-            LivingEntity target = MangekyoAbilities.lookTarget(caster, def.params().range(), 10);
-            KamuiVortex vortex = null;
-            if (target != null && !KamuiSpace.sameKamui(caster, target)) {
-                vortex = KamuiVortex.on(level, caster, target);
+        float charge = chargeOf(def, ticks);
+        double range = def.params().range();
+        Lock lock = ticks <= 1 ? null : LOCKS.get(caster);
+        if (lock != null && lock.target != null && (!lock.target.isAlive() || lock.target.level() != caster.level()
+                || lock.target.distanceTo(caster) > range * 1.25 || lock.vortex == null || lock.vortex.isRemoved())) {
+            if (lock.vortex != null) {
+                lock.vortex.collapse();
             }
-            lock = new Lock(target, vortex);
+            lock = null;
+        }
+        if (lock == null || lock.target == null) {
+            // Nothing locked yet: keep looking while the eye is held.
+            LivingEntity target = MangekyoAbilities.lookTarget(caster, range, 10);
+            if (target != null && KamuiSpace.sameKamui(caster, target)) {
+                target = null;
+            }
+            lock = new Lock(target, target == null ? null : KamuiVortex.on(level, caster, target));
             LOCKS.put(caster, lock);
         }
         if (lock.vortex != null) {
             float needed = chargeNeeded(caster, lock.target);
-            lock.vortex.feed(Math.min(1f, progress / Math.max(0.05f, needed)), progress >= needed && needed <= 1f);
-        } else if (caster.isShiftKeyDown()) {
-            // Warping yourself: the vortex grows around you instead.
-            Vfx.spiral(level, caster.position(), WARP, 0.6f + 0.9f * progress, caster.getBbHeight(), 1.5f);
+            lock.vortex.feed(Math.min(1f, charge / Math.max(0.05f, Math.min(1f, needed))), needed <= 1f && charge >= needed);
+        } else if (caster.isShiftKeyDown() && ticks % 2 == 0) {
+            // Warping yourself: the vortex grows around you instead (Kakashi, ch. 608).
+            Vfx.spiral(level, caster.position(), WARP, 0.6f + 0.9f * charge, caster.getBbHeight(), 1.5f);
         }
         // Projectiles flying at you vanish into a small vortex in front of your eye.
-        Projectile incoming = incomingProjectile(caster, def.params().range());
-        if (incoming != null) {
-            swallow(caster, incoming);
+        if (ticks % 2 == 0) {
+            Projectile incoming = incomingProjectile(caster, range);
+            if (incoming != null) {
+                swallow(caster, incoming);
+            }
         }
     }
 
@@ -165,9 +192,10 @@ public final class Kamui {
             }
             if (player.isShiftKeyDown() && charge >= 0.999f) {
                 // Kakashi's own warp (ch. 608): slow, but it works.
-                boolean moved = KamuiSpace.inside(player) ? KamuiSpace.leave(player) : KamuiSpace.enter(player);
+                boolean leaving = KamuiSpace.inside(player);
+                boolean moved = leaving ? KamuiSpace.leave(player) : KamuiSpace.enter(player);
                 if (moved) {
-                    Mangekyo.addStrain(player, MangekyoAbility.KAMUI.strain(), EyeSide.LEFT);
+                    Mangekyo.addStrain(player, leaving ? MangekyoAbility.KAMUI.strain() : ENTER_STRAIN, EyeSide.LEFT);
                 }
             } else if (player.isShiftKeyDown()) {
                 say(player, "message.noirm.kamui.self_needs_full");
@@ -191,7 +219,7 @@ public final class Kamui {
             if (KamuiSpace.capture(caster, target) != null) {
                 Vfx.spiral(ctx.level(), at, WARP, 1.4f, h + 0.6f, 4f);
                 Vfx.burst(ctx.level(), Vfx.ring(0x2A2A40, 2.6f, 16), at.add(0, h * 0.5, 0), 1, 0, 0);
-                sound(ctx.level(), at, SoundEvents.ENDERMAN_TELEPORT, 1f, 0.4f);
+                KamuiSpace.warpSound(ctx.level(), at, 0.4f);
                 if (target instanceof Player taken) {
                     taken.displayClientMessage(Component.translatable("message.noirm.kamui.taken").withStyle(ChatFormatting.DARK_PURPLE), false);
                 }
@@ -241,13 +269,13 @@ public final class Kamui {
     public static void swallow(LivingEntity caster, Projectile projectile) {
         if (caster.level() instanceof ServerLevel level) {
             Vfx.spiral(level, projectile.position().add(0, -0.4, 0), WARP, 0.5f, 0.8f, 2f);
-            sound(level, projectile.position(), SoundEvents.ENDERMAN_TELEPORT, 0.5f, 1.4f);
+            KamuiSpace.warpSound(level, projectile.position(), 1.4f);
         }
         ItemStack kept = ItemStack.EMPTY;
         if (projectile instanceof ThrownWeapon weapon && !weapon.getItem().isEmpty()) {
             kept = weapon.getItem().copy();
-        } else if (projectile instanceof Arrow) {
-            kept = new ItemStack(Items.ARROW);
+        } else if (projectile instanceof Arrow arrow && arrow.pickup == AbstractArrow.Pickup.ALLOWED) {
+            kept = new ItemStack(Items.ARROW); // a skeleton's arrows can't be picked up, so they aren't kept either
         }
         if (!kept.isEmpty() && caster.getServer() != null) {
             ItemStack left = KamuiData.get(caster.getServer()).store(KamuiSpace.origin(caster), kept);
@@ -290,7 +318,8 @@ public final class Kamui {
         PHASE_START.put(caster, now);
         Mangekyo.addStrain(caster, MangekyoAbility.KAMUI.strain() * 0.5f, EyeSide.RIGHT);
         if (caster.level() instanceof ServerLevel level) {
-            sound(level, caster.position(), SoundEvents.ILLUSIONER_MIRROR_MOVE, 0.8f, 0.6f);
+            KamuiSpace.warpSound(level, caster.position(), 0.7f);
+            KamuiVortex.flash(level, caster); // the body twists into the other side
         }
         syncSoon(caster);
     }
@@ -303,10 +332,12 @@ public final class Kamui {
         PHASE_START.remove(entity);
         MangekyoAbilities.unphase(entity);
         SOLID_UNTIL.put(entity, entity.level().getGameTime() + SOLID_GAP);
-        PRESSING.remove(entity);
         if (entity.level() instanceof ServerLevel level) {
             Vfx.spiral(level, entity.position(), WARP, entity.getBbWidth() + 0.2f, entity.getBbHeight(), 1.5f);
-            sound(level, entity.position(), SoundEvents.ILLUSIONER_MIRROR_MOVE, 0.6f, 1.1f);
+            KamuiSpace.warpSound(level, entity.position(), 1.0f);
+            if (entity instanceof LivingEntity living) {
+                KamuiVortex.flash(level, living); // and back out, solid
+            }
             if (inWall(entity)) {
                 // Solid inside a wall: pushed out the nearest way rather than suffocating.
                 popOut(entity);
@@ -360,7 +391,7 @@ public final class Kamui {
             return;
         }
         if (KamuiSpace.enter(player)) {
-            Mangekyo.addStrain(player, MangekyoAbility.KAMUI.strain() * 0.5f, EyeSide.RIGHT);
+            Mangekyo.addStrain(player, ENTER_STRAIN, EyeSide.RIGHT);
         }
     }
 
@@ -437,7 +468,7 @@ public final class Kamui {
         if (fired > 0) {
             box.setChanged();
             Vfx.spiral(level, mouth.add(0, -0.6, 0), WARP, 1.0f, 1.2f, 3f);
-            sound(level, mouth, SoundEvents.ENDERMAN_TELEPORT, 0.8f, 1.2f);
+            KamuiSpace.warpSound(level, mouth, 1.2f);
             Mangekyo.addStrain(player, MangekyoAbility.KAMUI.strain() * 0.5f, EyeSide.RIGHT);
             EyeSync.send(player);
         }
@@ -468,17 +499,10 @@ public final class Kamui {
             }
         }
         player.fallDistance = 0;
-        Vec3 move = player.getDeltaMovement();
-        // Walking into a wall: after a few ticks of pressing, you pass through it (up to 4 blocks thick).
-        if (player.horizontalCollision && move.horizontalDistanceSqr() > 1.0e-4) {
-            int pressing = PRESSING.merge(player, 1, Integer::sum);
-            if (pressing >= 3) {
-                PRESSING.remove(player);
-                passWall(player);
-            }
-        } else {
-            PRESSING.remove(player);
-        }
+        // No physics until the next tick starts: the server then takes the client's moves through walls without
+        // pulling it back, and a body inside a block doesn't suffocate. The client walks you through
+        // ({@code client/eyes/ClientPhaseWalls}, using wallExit below).
+        player.noPhysics = true;
         // Crouching sinks you through the floor to the next open space below.
         if (player.isShiftKeyDown() && player.onGround() && player.tickCount % 8 == 0) {
             sink(player);
@@ -494,21 +518,20 @@ public final class Kamui {
         return eyes != null && eyes.hasAbility(MangekyoAbility.KAMUI, EyeSide.RIGHT) && eyes.isActive();
     }
 
-    /** Through the wall ahead: the first free standing space within 4 blocks along your facing. */
-    static boolean passWall(Player player) {
-        Vec3 dir = Vec3.directionFromRotation(0, player.getYRot());
-        Vec3 start = player.position();
-        for (int d = 1; d <= 4; d++) {
+    /**
+     * Through the wall ahead: the first space within {@link #WALL_REACH} blocks along your facing where you fit,
+     * or null. Called by the client (walking into a wall while phased) and by the tests.
+     */
+    public static Vec3 wallExit(Entity entity) {
+        Vec3 dir = Vec3.directionFromRotation(0, entity.getYRot());
+        Vec3 start = entity.position();
+        for (int d = 1; d <= WALL_REACH; d++) {
             Vec3 at = start.add(dir.scale(d + 0.3));
-            if (free(player, at)) {
-                player.teleportTo(at.x, at.y, at.z);
-                if (player.level() instanceof ServerLevel level) {
-                    Vfx.spiral(level, at, WARP, 0.6f, player.getBbHeight(), 1f);
-                }
-                return true;
+            if (free(entity, at)) {
+                return at;
             }
         }
-        return false;
+        return null;
     }
 
     /** Down through the floor to the next space you can stand in (never into the void). */
@@ -563,6 +586,46 @@ public final class Kamui {
         if (isKamuiPhased(event.getEntity())) {
             event.setCanceled(true);
             say(event.getEntity(), "message.noirm.kamui.solidify_first");
+        }
+    }
+
+    /** Intangible hands hold nothing: no drawing a bow, eating, throwing or using what you hold. */
+    @SubscribeEvent
+    public static void useItem(PlayerInteractEvent.RightClickItem event) {
+        if (isKamuiPhased(event.getEntity())) {
+            event.setCanceled(true);
+            event.setCancellationResult(InteractionResult.FAIL);
+        }
+    }
+
+    /** ...or touching blocks and creatures (doors, chests, villagers). */
+    @SubscribeEvent
+    public static void useBlock(PlayerInteractEvent.RightClickBlock event) {
+        if (isKamuiPhased(event.getEntity())) {
+            event.setCanceled(true);
+            event.setCancellationResult(InteractionResult.FAIL);
+        }
+    }
+
+    @SubscribeEvent
+    public static void useEntity(PlayerInteractEvent.EntityInteract event) {
+        if (isKamuiPhased(event.getEntity())) {
+            event.setCanceled(true);
+            event.setCancellationResult(InteractionResult.FAIL);
+        }
+    }
+
+    @SubscribeEvent
+    public static void breakBlock(PlayerEvent.BreakSpeed event) {
+        if (isKamuiPhased(event.getEntity())) {
+            event.setCanceled(true);
+        }
+    }
+
+    @SubscribeEvent
+    public static void startUsing(LivingEntityUseItemEvent.Start event) {
+        if (isKamuiPhased(event.getEntity())) {
+            event.setCanceled(true);
         }
     }
 

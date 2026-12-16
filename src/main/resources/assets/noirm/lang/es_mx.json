@@ -7353,5 +7353,6 @@
   "hud.noirm.eyes.intangible": "Intangible %ss",
   "hud.noirm.eyes.held": "Atrapado en un Kamui: %ss",
   "hud.noirm.eyes.inside": "Dentro de tu Kamui",
-  "hud.noirm.eyes.holding": "Guardas %s, %s objetos"
+  "hud.noirm.eyes.holding": "Guardas %s, %s objetos",
+  "message.noirm.jutsu.phased": "Estás en fase: vuelve a ser sólido primero"
 }

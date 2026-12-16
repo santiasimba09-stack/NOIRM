@@ -4,9 +4,10 @@ import com.noirm.Noirm;
 import com.noirm.client.ui.HudLayout;
 import com.noirm.dojutsu.EyeSide;
 import com.noirm.dojutsu.MangekyoAbility;
-import com.noirm.dojutsu.kamui.EyeSync;
+import com.noirm.dojutsu.EyeSync;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import net.minecraftforge.api.distmarker.Dist;
@@ -30,8 +31,8 @@ public final class EyeHud {
 
     public static void render(ForgeGui gui, GuiGraphics g, float partialTick, int width, int height) {
         Minecraft mc = Minecraft.getInstance();
-        if (mc.options.hideGui || mc.player == null) {
-            return;
+        if (mc.options.hideGui || mc.player == null || mc.screen instanceof ChatScreen) {
+            return; // out of the way of the chat box, which opens over the same corner
         }
         EyeSync.EyeState s = ClientEyes.state();
         if (!s.left().present() && !s.right().present()) {
@@ -41,8 +42,11 @@ public final class EyeHud {
         int x = HudLayout.MARGIN;
         int y = height - HudLayout.MARGIN - H - 5;
         // On screen the wearer's right eye is on the left, as in a mirror-less portrait: right, then left.
-        drawEye(g, x, y, s, EyeSide.RIGHT, t);
-        drawEye(g, x + W + GAP, y, s, EyeSide.LEFT, t);
+        // Hundreds of one-pixel fills: batched into one draw.
+        g.drawManaged(() -> {
+            drawEye(g, x, y, s, EyeSide.RIGHT, t);
+            drawEye(g, x + W + GAP, y, s, EyeSide.LEFT, t);
+        });
         int textX = x + 2 * W + GAP + 5;
         int line = y + 1;
         if (s.phaseTicks() > 0) {
@@ -64,8 +68,12 @@ public final class EyeHud {
         // The lid's shadow, so the icon reads on any background.
         almond(g, x - 1, y - 1, W + 2, H + 2, 0x90000000);
         if (!eye.present()) {
-            // An empty socket: a closed, dark line.
-            almond(g, x, y + H / 2 - 1, W, 3, 0xFF2A2020);
+            if (s.transplanted()) {
+                naturalEye(g, x, y);
+            } else {
+                // An empty socket: a closed, dark line.
+                almond(g, x, y + H / 2 - 1, W, 3, 0xFF2A2020);
+            }
             return;
         }
         boolean covered = s.covered() && s.transplanted() && eye.present();
@@ -108,6 +116,21 @@ public final class EyeHud {
         long flash = Minecraft.getInstance().level == null ? 0 : Minecraft.getInstance().level.getGameTime() - ClientEyes.changedAt();
         if (flash >= 0 && flash < 20) {
             almond(g, x, y, W, H, ((int) (0x80 * (1 - flash / 20f)) << 24) | 0xFFFFFF);
+        }
+    }
+
+    /** Your own eye beside an implanted one (Kakashi's right): plain, dark, no strain bar. */
+    private static void naturalEye(GuiGraphics g, int x, int y) {
+        almond(g, x, y, W, H, 0xFFF2EEE6);
+        int cx = x + W / 2, cy = y + H / 2;
+        for (int dy = -4; dy <= 4; dy++) {
+            for (int dx = -4; dx <= 4; dx++) {
+                float d = Mth.sqrt(dx * dx + dy * dy);
+                if (d > 4.3f || !insideAlmond(cx + dx - x, cy + dy - y)) {
+                    continue;
+                }
+                g.fill(cx + dx, cy + dy, cx + dx + 1, cy + dy + 1, d < 1.6f ? 0xFF0A0606 : d > 3.5f ? 0xFF1A1414 : 0xFF3A2E28);
+            }
         }
     }
 

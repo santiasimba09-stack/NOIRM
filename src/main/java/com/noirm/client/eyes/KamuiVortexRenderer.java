@@ -16,14 +16,16 @@ import org.joml.Matrix3f;
 import org.joml.Matrix4f;
 
 /**
- * The left eye's vortex: three spiral layers facing the camera, each turning its own way and speed, growing with
- * the charge. A dark core that swallows the light, grey arms around it, and a faint pale rim that brightens
- * once the barrier is big enough to take the target whole. Snapping shut, it spins up and shrinks to a point.
- * Texture: {@code tools/kamuigen/gen_kamui.py}.
+ * The left eye's vortex: spiral layers facing the camera, each turning its own way and speed, growing with the
+ * charge. A dark core that swallows the light, cool grey arms around it, and a thin dark rim that ripples where
+ * space bends at the edge; a pale halo brightens once the barrier is big enough to take the target whole.
+ * Snapping shut, it spins up and shrinks to a point. A flash (the right eye) is a quick, smaller swirl that opens
+ * and closes round the user. Textures: {@code tools/kamuigen/gen_kamui.py}.
  */
 public class KamuiVortexRenderer extends EntityRenderer<KamuiVortex> {
     private static final ResourceLocation ARMS = Noirm.id("textures/entity/kamui_vortex.png");
     private static final ResourceLocation CORE = Noirm.id("textures/entity/kamui_vortex_core.png");
+    private static final ResourceLocation RING = Noirm.id("textures/entity/kamui_vortex_ring.png");
 
     public KamuiVortexRenderer(EntityRendererProvider.Context context) {
         super(context);
@@ -32,26 +34,30 @@ public class KamuiVortexRenderer extends EntityRenderer<KamuiVortex> {
     @Override
     public void render(KamuiVortex vortex, float yaw, float partialTick, PoseStack pose, MultiBufferSource buffers, int light) {
         float t = vortex.tickCount + partialTick;
+        boolean flash = vortex.mode() == 3;
         float closing = vortex.closing(partialTick);
-        float grow = 0.25f + 0.85f * Mth.clamp(vortex.progress(), 0f, 1f);
+        float grow = flash ? 0.9f * vortex.flashWave(partialTick) : 0.25f + 0.85f * Mth.clamp(vortex.progress(), 0f, 1f);
         boolean ready = vortex.mode() == 1;
         float pulse = ready ? 1f + 0.06f * Mth.sin(t * 0.9f) : 1f;
         float size = vortex.size() * grow * pulse * (1f - closing * closing);
         if (size <= 0.01f) {
             return;
         }
-        float spin = 1f + closing * 4f;
+        float spin = 1f + closing * 4f + (flash ? 2f : 0f);
         pose.pushPose();
         pose.mulPose(entityRenderDispatcher.cameraOrientation());
         pose.mulPose(Axis.YP.rotationDegrees(180f));
-        // The outer arms: grey, slow, turning clockwise.
-        layer(pose, buffers, ARMS, size * 1.25f, -t * 4f * spin, 0xC8, 0xB0, 0xB0, 0xC0);
+        // The rim: a thin dark ripple just outside the arms, breathing slowly (space bending at the edge).
+        float breathe = 1f + 0.04f * Mth.sin(t * 0.35f);
+        layer(pose, buffers, RING, size * 1.5f * breathe, t * 1.5f, 0x30, 0x30, 0x3C, 0xD0);
+        // The outer arms: cool grey, slow, turning clockwise.
+        layer(pose, buffers, ARMS, size * 1.25f, -t * 4f * spin, 0xA8, 0xAC, 0xBC, 0xD8);
         // The middle arms: darker, faster, the other way.
         layer(pose, buffers, ARMS, size * 0.9f, t * 7f * spin + 40f, 0x40, 0x3A, 0x48, 0xFF);
         // The core: near black, turning fast; it eats the light.
         layer(pose, buffers, CORE, size * 0.6f, -t * 11f * spin, 0x08, 0x06, 0x10, 0xFF);
         if (ready) {
-            // A pale rim when it's big enough: let go now and it takes them.
+            // A pale halo when it's big enough: let go now and it takes them.
             layer(pose, buffers, ARMS, size * 1.4f, t * 2f, 0xE8, 0xE8, 0xFF, (int) (90 + 50 * Mth.sin(t * 0.6f)));
         }
         pose.popPose();

@@ -7,12 +7,13 @@ Our own designs from written descriptions (no franchise art):
 - kamui_stone_dark: the same stone in shadow, cooler and darker (the prisms' undersides and bands).
 - kamui_vortex: white spiral arms fading outward, on transparent (tinted and layered by the renderer).
 - kamui_vortex_core: a soft round dark core with a tight spiral, on transparent.
+- kamui_vortex_ring: a thin dark rim with a slow ripple (space bending at the vortex's edge), on transparent.
 - eyepatch: a dark cloth patch over the left eye on a thin band around the head (armour layer, 256x128 like the
   other gear) and its 16x16 item icon.
 
 Writes (seeded: reruns give the same bytes):
     src/main/resources/assets/noirm/textures/block/kamui_stone.png, kamui_stone_dark.png  (16x16)
-    src/main/resources/assets/noirm/textures/entity/kamui_vortex.png, kamui_vortex_core.png  (64x64)
+    src/main/resources/assets/noirm/textures/entity/kamui_vortex.png, kamui_vortex_core.png, kamui_vortex_ring.png  (64x64)
     src/main/resources/assets/noirm/textures/models/armor/eyepatch_layer_1.png  (256x128)
     src/main/resources/assets/noirm/textures/item/eyepatch.png  (16x16)
 
@@ -103,10 +104,34 @@ def vortex(size, arms, twist, width, seed, core=False):
                 alpha = 255 * min(1.0, disc * (0.75 + 0.25 * arm))
                 v = 255 * (0.15 + 0.35 * arm * r)
             else:
-                alpha = 255 * arm * fade * min(1.0, r * 4)
-                v = 210 + 45 * arm
+                # Strong, near-opaque arms that thin out toward the rim (the renderer tints and layers them).
+                alpha = 255 * min(1.0, 3.0 * arm * fade ** 0.6 * min(1.0, r * 4))
+                v = 200 + 55 * arm
             alpha *= 1 + rng.uniform(-0.04, 0.04)
             px[x, y] = (clamp(v), clamp(v), clamp(v + 8), clamp(alpha))
+    return img
+
+
+def ring(size, seed):
+    """A thin dark rim with a slow ripple: where space bends round the vortex's edge."""
+    rng = random.Random(seed)
+    wobble = [rng.uniform(0, math.tau) for _ in range(3)]
+    img = Image.new("RGBA", (size, size))
+    px = img.load()
+    c = (size - 1) / 2
+    for y in range(size):
+        for x in range(size):
+            dx, dy = x - c, y - c
+            r = math.hypot(dx, dy) / c
+            a = math.atan2(dy, dx)
+            mid = 0.80 + 0.035 * math.sin(5 * a + wobble[0]) + 0.02 * math.sin(9 * a + wobble[1])
+            width = 0.07 + 0.03 * (0.5 + 0.5 * math.sin(3 * a + wobble[2]))
+            d = abs(r - mid) / width
+            if d >= 1:
+                continue
+            alpha = 235 * (1 - d * d)
+            v = 34 + 26 * d
+            px[x, y] = (clamp(v), clamp(v), clamp(v + 12), clamp(alpha))
     return img
 
 
@@ -155,6 +180,7 @@ def main():
     save(stone((92, 90, 96), 0x4A3E2, dark=True), "block", "kamui_stone_dark.png")
     save(vortex(64, 3, 2.4, 2.2, 0x4A3E3), "entity", "kamui_vortex.png")
     save(vortex(64, 4, 3.2, 1.5, 0x4A3E4, core=True), "entity", "kamui_vortex_core.png")
+    save(ring(64, 0x4A3E5), "entity", "kamui_vortex_ring.png")
     eyepatch()
 
 

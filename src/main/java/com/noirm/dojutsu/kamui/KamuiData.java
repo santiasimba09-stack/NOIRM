@@ -100,16 +100,6 @@ public final class KamuiData extends SavedData {
         return slot;
     }
 
-    /** Which Kamui a region slot belongs to (null if none). */
-    public UUID originOfSlot(int slot) {
-        for (Map.Entry<UUID, Integer> e : slots.entrySet()) {
-            if (e.getValue() == slot) {
-                return e.getKey();
-            }
-        }
-        return null;
-    }
-
     public boolean isBuilt(int slot) {
         return built.contains(slot);
     }
@@ -121,6 +111,7 @@ public final class KamuiData extends SavedData {
 
     /** The Kamui's store of things (made on first use). Changes mark the world for saving. */
     public SimpleContainer storage(UUID origin) {
+        slot(origin); // saved under its slot, so a store filled before the first warp is kept too
         return storage.computeIfAbsent(origin, o -> {
             SimpleContainer c = new SimpleContainer(STORAGE_SLOTS);
             c.addListener(x -> setDirty());
@@ -215,7 +206,8 @@ public final class KamuiData extends SavedData {
         return tag;
     }
 
-    private static KamuiData load(CompoundTag tag) {
+    /** Reads saved Kamui data (also used by the game tests to check a round trip). */
+    public static KamuiData load(CompoundTag tag) {
         KamuiData data = new KamuiData();
         for (Tag raw : tag.getList("Kamui", Tag.TAG_COMPOUND)) {
             CompoundTag t = (CompoundTag) raw;
@@ -245,7 +237,7 @@ public final class KamuiData extends SavedData {
         return data;
     }
 
-    /** Unused by the loader: the arrival block of a slot (kept here so both sides agree). */
+    /** The block at the centre of a region's arrival slab. */
     static BlockPos arrivalBlock(int slot) {
         return new BlockPos(slot * KamuiSpace.REGION_SPACING, KamuiSpace.ARRIVAL_Y, 0);
     }

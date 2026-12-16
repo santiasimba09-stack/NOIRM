@@ -1,10 +1,9 @@
-package com.noirm.dojutsu.kamui;
+package com.noirm.dojutsu;
 
 import com.noirm.Noirm;
-import com.noirm.dojutsu.EyeData;
-import com.noirm.dojutsu.EyeSide;
-import com.noirm.dojutsu.MangekyoAbilities;
-import com.noirm.dojutsu.MangekyoAbility;
+import com.noirm.dojutsu.kamui.Kamui;
+import com.noirm.dojutsu.kamui.KamuiData;
+import com.noirm.dojutsu.kamui.KamuiSpace;
 import com.noirm.network.NoirmNetwork;
 import com.noirm.player.ShinobiCapability;
 import net.minecraft.network.FriendlyByteBuf;
@@ -120,8 +119,13 @@ public final class EyeSync {
             captives = data.captivesOf(origin).size();
         }
         return new EyeState(each[0], each[1], eyes.sharinganStage(), eyes.pattern(), eyes.hasMangekyo(), eyes.isEternal(),
-                eyes.isActive(), eyes.isCovered(), eyes.isTransplanted(), stored, captives, Kamui.phaseTicksLeft(player),
+                eyes.isActive(), eyes.isCovered(), eyes.isTransplanted(), stored, captives, wholeSeconds(Kamui.phaseTicksLeft(player)),
                 KamuiSpace.inside(player), KamuiSpace.safetyLeft(player));
+    }
+
+    /** Phase time rounded up to whole seconds, so a phased player's state changes once a second, not every check. */
+    static int wholeSeconds(int ticks) {
+        return ticks <= 0 ? 0 : (ticks + 19) / 20 * 20;
     }
 
     private static int countStored(KamuiData data, java.util.UUID origin) {
@@ -167,8 +171,4 @@ public final class EyeSync {
         }
     }
 
-    /** Used by the Kamui tests: is the entity intangible right now. */
-    static boolean phased(ServerPlayer player) {
-        return MangekyoAbilities.isPhased(player);
-    }
 }

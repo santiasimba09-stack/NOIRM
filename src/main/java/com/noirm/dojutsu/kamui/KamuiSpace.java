@@ -21,6 +21,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
@@ -28,8 +29,12 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.event.entity.EntityJoinLevelEvent;
+import net.minecraftforge.event.entity.living.LivingDeathEvent;
 import net.minecraftforge.event.entity.living.LivingEvent;
+import net.minecraftforge.event.level.BlockEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
+import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
@@ -183,11 +188,11 @@ public final class KamuiSpace {
         Vec3 at = spotOnSlab(slot, 1 + data.captivesOf(origin).size());
         data.capture(new KamuiData.Captive(target.getUUID(), origin, target.level().dimension(), target.position(),
                 server.overworld().getGameTime(), target instanceof Player, target.getName().getString()));
+        holdChunk(kamui, slot, true); // first, so the slab is held loaded when it arrives
         Entity moved = move(target, kamui, at);
         if (moved instanceof Mob mob) {
             mob.setPersistenceRequired(); // held, not despawned
         }
-        holdChunk(kamui, slot, true);
         arrivalFx(kamui, at, moved);
         return moved;
     }
@@ -317,13 +322,22 @@ public final class KamuiSpace {
     static void arrivalFx(ServerLevel level, Vec3 at, Entity entity) {
         float h = entity == null ? 1.8f : entity.getBbHeight();
         Vfx.spiral(level, at, Kamui.WARP, 1.4f, h + 0.4f, 3f);
-        level.playSound(null, at.x, at.y, at.z, SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 0.7f, 0.45f);
+        warpSound(level, at, 0.45f);
+        if (entity instanceof LivingEntity living) {
+            KamuiVortex.flash(level, living); // the body untwists out of the swirl
+        }
     }
 
     static void departFx(ServerLevel level, Vec3 at, Entity entity) {
         float h = entity == null ? 1.8f : entity.getBbHeight();
         Vfx.spiral(level, at, Kamui.WARP, 1.2f, h + 0.3f, 3f);
-        level.playSound(null, at.x, at.y, at.z, SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 0.6f, 0.6f);
+        warpSound(level, at, 0.6f);
+    }
+
+    /** A low rushing twist: a mirror whoosh under a deep warp (no clean Enderman pop). */
+    static void warpSound(ServerLevel level, Vec3 at, float pitch) {
+        level.playSound(null, at.x, at.y, at.z, SoundEvents.ILLUSIONER_MIRROR_MOVE, SoundSource.PLAYERS, 0.9f, pitch);
+        level.playSound(null, at.x, at.y, at.z, SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 0.35f, pitch * 0.7f);
     }
 
     // ---------------------------------------------------------------- inside: the void, the drain, the safety
@@ -423,6 +437,54 @@ public final class KamuiSpace {
         }
     }
 
+    /**
+     * Death inside: whoever died there is no longer held or walked in (a captive's record goes, and with the last one
+     * the slab's chunks stop being held). A player respawns outside as usual.
+     */
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    public static void died(LivingDeathEvent event) {
+        LivingEntity dead = event.getEntity();
+        if (dead.level().isClientSide() || dead.level().dimension() != DIMENSION || dead.getServer() == null) {
+            return;
+        }
+        forget(dead.getServer(), dead.getUUID());
+    }
+
+    /** Clears every record of {@code id} being inside (held or walked in). */
+    static void forget(MinecraftServer server, UUID id) {
+        KamuiData data = KamuiData.get(server);
+        data.leave(id);
+        KamuiData.Captive captive = data.free(id);
+        ServerLevel kamui = level(server);
+        if (captive != null && kamui != null && data.captivesOf(captive.origin()).isEmpty()) {
+            holdChunk(kamui, data.slot(captive.origin()), false);
+        }
+    }
+
+    /** No building in someone else's dimension (Q160): it stays the empty prisms it is, outside creative. */
+    @SubscribeEvent
+    public static void place(BlockEvent.EntityPlaceEvent event) {
+        if (event.getLevel() instanceof Level level && level.dimension() == DIMENSION
+                && !(event.getEntity() instanceof Player player && player.getAbilities().instabuild)) {
+            event.setCanceled(true);
+        }
+    }
+
+    @SubscribeEvent
+    public static void breakBlock(BlockEvent.BreakEvent event) {
+        if (event.getLevel() instanceof Level level && level.dimension() == DIMENSION && !event.getPlayer().getAbilities().instabuild) {
+            event.setCanceled(true);
+        }
+    }
+
+    /** What's dropped in the Kamui stays there for good (Q166): nothing despawns in the dimension. */
+    @SubscribeEvent
+    public static void itemIn(EntityJoinLevelEvent event) {
+        if (!event.getLevel().isClientSide() && event.getLevel().dimension() == DIMENSION && event.getEntity() instanceof ItemEntity item) {
+            item.setUnlimitedLifetime();
+        }
+    }
+
     /** How long a held player has left before the safety lets them out (seconds; -1 if not held or no safety). */
     public static int safetyLeft(ServerPlayer player) {
         KamuiData.Captive c = KamuiData.get(player.server).captive(player.getUUID());
@@ -433,7 +495,6 @@ public final class KamuiSpace {
         return Math.max(0, safety - (int) ((player.server.overworld().getGameTime() - c.takenAt()) / 20));
     }
 
-    /** For tests: clamp helper used by exits. */
     /** Is the player a Kamui user who walked in themselves (not held)? */
     public static boolean walkedIn(ServerPlayer player) {
         return KamuiData.get(player.server).entry(player.getUUID()) != null;

@@ -457,6 +457,11 @@ public final class EyeData {
         implantSide = EyeSide.byKey(tag.getString("ImplantSide"));
         covered = tag.getBoolean("Covered");
         kamuiOrigin = tag.hasUUID("KamuiOrigin") ? tag.getUUID("KamuiOrigin") : null;
+        if (!tag.contains("StrainLeft") && !transplanted && (left == MangekyoAbility.KAMUI) != (right == MangekyoAbility.KAMUI)) {
+            // Saves from before eye wave 1 could roll Kamui in one eye only; Kamui is now both eyes' (each its half).
+            left = MangekyoAbility.KAMUI;
+            right = MangekyoAbility.KAMUI;
+        }
         active = false;
         freeTicks = 0;
     }

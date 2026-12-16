@@ -17,6 +17,7 @@ import com.noirm.dojutsu.kamui.KamuiData;
 import com.noirm.dojutsu.kamui.KamuiSpace;
 import com.noirm.entity.SparringNinja;
 import com.noirm.jutsu.JutsuBehaviors;
+import com.noirm.jutsu.JutsuCaster;
 import com.noirm.jutsu.JutsuContext;
 import com.noirm.jutsu.JutsuData;
 import com.noirm.player.ShinobiCapability;
@@ -30,15 +31,20 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.common.util.FakePlayer;
 import net.minecraftforge.common.util.FakePlayerFactory;
+import net.minecraftforge.event.entity.living.LivingDeathEvent;
 import net.minecraftforge.event.entity.player.AttackEntityEvent;
+import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
 
@@ -93,6 +99,12 @@ public final class KamuiGameTests {
         EyeData again = new EyeData();
         again.load(eyes.save());
         helper.assertTrue(again.strain(EyeSide.LEFT) == 60f && again.strain(EyeSide.RIGHT) == 42f, "each eye is saved on its own");
+        CompoundTag oneKamui = old.copy();
+        oneKamui.putString("Left", MangekyoAbility.KAMUI.key());
+        EyeData repaired = new EyeData();
+        repaired.load(oneKamui);
+        helper.assertTrue(repaired.left() == MangekyoAbility.KAMUI && repaired.right() == MangekyoAbility.KAMUI,
+                "an old save's one-eyed Kamui becomes both eyes' Kamui");
         helper.succeed();
     }
 
@@ -214,6 +226,13 @@ public final class KamuiGameTests {
         AttackEntityEvent swing = new AttackEntityEvent(player, ninja);
         MinecraftForge.EVENT_BUS.post(swing);
         helper.assertTrue(swing.isCanceled(), "you can't strike while intangible");
+        helper.assertTrue(JutsuCaster.checkRequirements(player, LEFT_EYE, JutsuData.get(LEFT_EYE)) == JutsuCaster.Result.PHASED,
+                "no other jutsu while intangible");
+        helper.assertTrue(JutsuCaster.checkRequirements(player, phase, JutsuData.get(phase)) != JutsuCaster.Result.PHASED,
+                "but the phase itself still answers (to turn solid)");
+        PlayerInteractEvent.RightClickItem use = new PlayerInteractEvent.RightClickItem(player, InteractionHand.MAIN_HAND);
+        MinecraftForge.EVENT_BUS.post(use);
+        helper.assertTrue(use.isCanceled(), "nor using what you hold (a bow, a kunai, food)");
         cast(player, phase, 1f);
         helper.assertFalse(Kamui.isKamuiPhased(player), "solid again");
         cast(player, phase, 1f);
@@ -225,6 +244,63 @@ public final class KamuiGameTests {
             ninja.discard();
             helper.succeed();
         });
+    }
+
+    @GameTest(template = "empty", batch = "noirm_kamui_walls")
+    public static void thePhasedWalkThroughWallsButNotIntoRock(GameTestHelper helper) {
+        floor(helper);
+        for (int x = 0; x < 3; x++) {
+            for (int y = 1; y <= 2; y++) {
+                helper.setBlock(new BlockPos(x, y, 1), Blocks.STONE);
+            }
+        }
+        FakePlayer player = FakePlayerFactory.get(helper.getLevel(), new GameProfile(UUID.randomUUID(), "noirm_kamui_walls"));
+        Vec3 start = helper.absoluteVec(new Vec3(1.5, 1, 0.35));
+        player.moveTo(start.x, start.y, start.z, 0f, 0f); // facing +z, into the wall
+        Vec3 through = Kamui.wallExit(player);
+        Vec3 rel = through == null ? null : through.subtract(helper.absoluteVec(Vec3.ZERO));
+        helper.assertTrue(rel != null && rel.z > 2 && rel.z < 3, "out on the far side of the wall: " + rel);
+        helper.setBlock(new BlockPos(1, 2, 2), Blocks.STONE);
+        Vec3 blocked = Kamui.wallExit(player);
+        Vec3 relBlocked = blocked == null ? null : blocked.subtract(helper.absoluteVec(Vec3.ZERO));
+        helper.assertTrue(relBlocked == null || relBlocked.z > 3, "never into a space you don't fit (head height): " + relBlocked);
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "noirm_kamui_save")
+    public static void theKamuiIsSavedAndReadBack(GameTestHelper helper) {
+        KamuiData data = new KamuiData();
+        UUID origin = UUID.randomUUID();
+        UUID held = UUID.randomUUID();
+        UUID walker = UUID.randomUUID();
+        int slot = data.slot(origin);
+        data.store(origin, new ItemStack(NinjaWeapons.KUNAI.get(), 5));
+        data.capture(new KamuiData.Captive(held, origin, helper.getLevel().dimension(), new Vec3(1, 2, 3), 77L, false, "Ninja"));
+        data.enter(walker, new KamuiData.Entry(helper.getLevel().dimension(), new Vec3(4, 5, 6), KamuiSpace.arrival(slot)));
+        KamuiData back = KamuiData.load(data.save(new CompoundTag()));
+        helper.assertTrue(back.slot(origin) == slot, "the same region");
+        helper.assertTrue(back.storage(origin).countItem(NinjaWeapons.KUNAI.get()) == 5, "the store's kunai");
+        KamuiData.Captive c = back.captive(held);
+        helper.assertTrue(c != null && c.origin().equals(origin) && c.takenAt() == 77L && c.from().equals(new Vec3(1, 2, 3)),
+                "who's held, by whom, from where and since when");
+        KamuiData.Entry e = back.entry(walker);
+        helper.assertTrue(e != null && e.at().equals(new Vec3(4, 5, 6)), "where a walker went in");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "noirm_kamui_death", timeoutTicks = 100)
+    public static void dyingInsideClearsTheRecord(GameTestHelper helper) {
+        FakePlayer player = fakeUser(helper, "noirm_kamui_death", MangekyoAbility.KAMUI, MangekyoAbility.KAMUI);
+        SparringNinja ninja = helper.spawnWithNoFreeWill(NoirmEntities.SPARRING_NINJA.get(), 1.5f, 1f, 2.5f);
+        UUID id = ninja.getUUID();
+        Entity held = KamuiSpace.capture(player, ninja);
+        helper.assertTrue(held instanceof LivingEntity, "taken in");
+        KamuiData data = KamuiData.get(helper.getLevel().getServer());
+        helper.assertTrue(data.captive(id) != null, "held");
+        MinecraftForge.EVENT_BUS.post(new LivingDeathEvent((LivingEntity) held, helper.getLevel().damageSources().generic()));
+        helper.assertTrue(data.captive(id) == null, "dead inside: no longer held, nothing to let out");
+        held.discard();
+        helper.succeed();
     }
 
     @GameTest(template = "empty", batch = "noirm_kamui_exit")
@@ -251,13 +327,16 @@ public final class KamuiGameTests {
         helper.assertTrue(held != null, "taken in");
         held.teleportTo(held.getX() + 3, KamuiSpace.VOID_CATCH_Y - 4, held.getZ());
         ServerLevel kamui = KamuiSpace.level(helper.getLevel().getServer());
-        helper.runAfterDelay(10, () -> {
+        // The held slab's chunks load over a few ticks (forced, not by a player), so wait for the catch.
+        helper.succeedWhen(() -> {
             Entity now = kamui.getEntity(id);
-            helper.assertTrue(now != null && now.getY() > KamuiSpace.ARRIVAL_Y - 2, "caught and back on the slab: "
-                    + (now == null ? "gone" : now.getY()));
+            if (now == null) {
+                now = held; // not yet visible in the level's lookup: watch the moved entity itself
+            }
+            helper.assertTrue(!now.isRemoved(), "still held, not lost to the void: " + now.getRemovalReason());
+            helper.assertTrue(now.getY() > KamuiSpace.ARRIVAL_Y - 2, "caught and back on the slab: " + now.getY());
             KamuiData.get(kamui.getServer()).free(id);
             now.discard();
-            helper.succeed();
         });
     }
 

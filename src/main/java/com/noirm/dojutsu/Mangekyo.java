@@ -209,7 +209,7 @@ public final class Mangekyo {
             player.displayClientMessage(Component.translatable("message.noirm.eyes.one_blind." + gone.key()).withStyle(ChatFormatting.DARK_RED), false);
             if (player instanceof ServerPlayer serverPlayer) {
                 PowerVisuals.broadcast(serverPlayer);
-                com.noirm.dojutsu.kamui.EyeSync.send(serverPlayer);
+                com.noirm.dojutsu.EyeSync.send(serverPlayer);
             }
         }
         data.markPowersDirty();

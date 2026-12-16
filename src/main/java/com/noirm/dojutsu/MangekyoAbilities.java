@@ -340,7 +340,10 @@ public final class MangekyoAbilities {
 
     @SubscribeEvent(priority = EventPriority.HIGH)
     public static void attack(LivingAttackEvent event) {
-        if (!event.getEntity().level().isClientSide() && isPhased(event.getEntity())) {
+        // /kill, the void and starving still reach you: being intangible isn't being out of the world.
+        if (!event.getEntity().level().isClientSide() && isPhased(event.getEntity())
+                && !event.getSource().is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)
+                && !event.getSource().is(net.minecraft.world.damagesource.DamageTypes.STARVE)) {
             event.setCanceled(true);
         }
     }

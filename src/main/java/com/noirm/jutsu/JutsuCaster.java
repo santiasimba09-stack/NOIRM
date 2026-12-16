@@ -28,7 +28,7 @@ import java.util.WeakHashMap;
  */
 public final class JutsuCaster {
     /** What can stop a cast. Each has a message ({@code message.noirm.jutsu.<name>}). */
-    public enum Result { OK, EMPTY_SLOT, UNKNOWN, COOLDOWN, NO_CHAKRA, NO_NATURE, NEEDS_DOJUTSU, NEEDS_CLOAK, BUSY, SEALED, NEEDS_GATE, TOO_HURT, TOO_DEMANDING, NOT_CLAN, NEEDS_HOUND, NEEDS_COLONY, DRAINED, NEEDS_ARM, NO_SEALS }
+    public enum Result { OK, EMPTY_SLOT, UNKNOWN, COOLDOWN, NO_CHAKRA, NO_NATURE, NEEDS_DOJUTSU, NEEDS_CLOAK, BUSY, SEALED, NEEDS_GATE, TOO_HURT, TOO_DEMANDING, NOT_CLAN, NEEDS_HOUND, NEEDS_COLONY, DRAINED, NEEDS_ARM, NO_SEALS, PHASED }
 
     /**
      * A jutsu in progress: hand seals before a TAP jutsu (or an NPC's cast) fires, or a CHARGE or
@@ -428,7 +428,10 @@ public final class JutsuCaster {
         casting.ticks++;
         JutsuSounds.held(entity, casting.def, casting.ticks);
         if (casting.def.cast() == CastType.CHARGE) {
-            if (casting.def.behavior().equals("rasengan")) {
+            if (casting.def.behavior().equals("kamui")) {
+                // The left eye's vortex grows on its target, every tick while held (it comes from the eye, not the hand).
+                com.noirm.dojutsu.kamui.Kamui.charging(entity, casting.def, casting.ticks);
+            } else if (casting.def.behavior().equals("rasengan")) {
                 CanonTechniques.rasenganOrb(entity, Math.min(1f, casting.ticks / (float) Math.max(1, casting.def.maxCharge())),
                         casting.def.nature().orElse(null)); // a creation's ball takes its nature's colours
             } else if (casting.ticks <= casting.def.maxCharge() && casting.ticks % 2 == 0) {
@@ -443,7 +446,6 @@ public final class JutsuCaster {
                     com.noirm.vfx.FireVfx.fireball(entity.level(), hand.add(entity.getViewVector(1f).scale(0.6)), net.minecraft.world.phys.Vec3.ZERO, 0.12f + 0.25f * progress);
                 }
                 KekkeiTechniquesA.charging(entity, casting.def, progress); // Storm, Lava and Explosion gather their own way
-                com.noirm.dojutsu.kamui.Kamui.charging(entity, casting.def, progress); // the left eye's vortex grows on its target
                 if (casting.def.behavior().equals("dash_strike")) {
                     // Chidori: "a thousand birds" chirping in the hand.
                     com.noirm.vfx.Vfx.radial(entity.level(), com.noirm.vfx.Vfx.spark(0x9AD8FF, 0.15f, 5), hand, 3, 0.3);
@@ -721,6 +723,9 @@ public final class JutsuCaster {
 
     /** Nature and dōjutsu requirements (not chakra or cooldown). */
     public static Result checkRequirements(LivingEntity caster, ResourceLocation id, JutsuDefinition def) {
+        if (com.noirm.dojutsu.kamui.Kamui.isKamuiPhased(caster) && !com.noirm.dojutsu.MangekyoAbility.KAMUI_PHASE.equals(id)) {
+            return Result.PHASED; // half in the other dimension: only the phase itself answers (docs/WAVE_EYES.md)
+        }
         if (Byakugan.isSealed(caster) || com.noirm.traits.PerkEffects.chakraSealed(caster)) {
             return Result.SEALED;
         }

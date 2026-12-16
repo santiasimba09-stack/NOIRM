@@ -1,6 +1,6 @@
 package com.noirm.client.eyes;
 
-import com.noirm.dojutsu.kamui.EyeSync;
+import com.noirm.dojutsu.EyeSync;
 
 /** The client's copy of the player's eye state ({@link EyeSync.EyeState}), for the eye HUD. */
 public final class ClientEyes {

@@ -19,11 +19,21 @@ import java.util.WeakHashMap;
 
 /**
  * A creature caught in a Kamui vortex twists toward its centre as the vortex fills: turned around the middle and
- * pulled thin, the way bodies bend into the swirl before they vanish (ch. 276, 502).
+ * pulled thin, the way bodies bend into the swirl before they vanish (ch. 276, 502). The right eye's flash
+ * ({@link KamuiVortex#flash}) twists the user in and back out as they warp or phase. A phased player passing a
+ * wall twists the same way for a moment ({@link #start}, client only).
  */
 @Mod.EventBusSubscriber(modid = Noirm.MOD_ID, value = Dist.CLIENT)
 public final class KamuiTwist {
     private static final Set<LivingEntity> TWISTED = Collections.newSetFromMap(new WeakHashMap<>());
+    /** Client-only twists (a wall pass): entity → the level tick it ends. */
+    private static final java.util.Map<LivingEntity, Long> LOCAL = new WeakHashMap<>();
+    private static final int LOCAL_TICKS = 6;
+
+    /** Twists {@code entity} for a moment on this client only. */
+    public static void start(LivingEntity entity) {
+        LOCAL.put(entity, entity.level().getGameTime() + LOCAL_TICKS);
+    }
 
     private KamuiTwist() {}
 
@@ -33,13 +43,7 @@ public final class KamuiTwist {
             return;
         }
         LivingEntity entity = event.getEntity();
-        KamuiVortex vortex = vortexOn(entity);
-        if (vortex == null) {
-            return;
-        }
-        float p = Mth.clamp(vortex.progress(), 0f, 1f);
-        float closing = vortex.closing(event.getPartialTick());
-        float twist = p * 0.55f + closing;
+        float twist = twistOf(entity, event.getPartialTick());
         if (twist <= 0.02f) {
             return;
         }
@@ -59,6 +63,27 @@ public final class KamuiTwist {
         if (TWISTED.remove(event.getEntity())) {
             event.getPoseStack().popPose();
         }
+    }
+
+    /** How twisted {@code entity} is right now (0 = not at all). */
+    private static float twistOf(LivingEntity entity, float partialTick) {
+        KamuiVortex vortex = vortexOn(entity);
+        if (vortex != null) {
+            if (vortex.mode() == 3) {
+                return 0.5f * vortex.flashWave(partialTick); // the right eye: in and back out
+            }
+            return Mth.clamp(vortex.progress(), 0f, 1f) * 0.55f + vortex.closing(partialTick);
+        }
+        Long end = LOCAL.get(entity);
+        if (end == null) {
+            return 0f;
+        }
+        float left = (end - entity.level().getGameTime() - partialTick) / LOCAL_TICKS;
+        if (left <= 0f) {
+            LOCAL.remove(entity);
+            return 0f;
+        }
+        return 0.4f * Mth.sin(left * (float) Math.PI);
     }
 
     private static KamuiVortex vortexOn(LivingEntity entity) {

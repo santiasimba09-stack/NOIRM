@@ -7353,5 +7353,6 @@
   "hud.noirm.eyes.intangible": "Intangible %ss",
   "hud.noirm.eyes.held": "Held in a Kamui: %ss",
   "hud.noirm.eyes.inside": "Inside your Kamui",
-  "hud.noirm.eyes.holding": "Holding %s, %s items"
+  "hud.noirm.eyes.holding": "Holding %s, %s items",
+  "message.noirm.jutsu.phased": "You're phased out: solidify first"
 }

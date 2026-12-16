@@ -170,9 +170,9 @@ public final class NoirmNetwork {
                 .consumerMainThread(com.noirm.downed.DownedPackets.Sync::handle).add();
 
         // Each eye's state for the eye HUD, and the Kamui (docs/WAVE_EYES.md)
-        CHANNEL.messageBuilder(com.noirm.dojutsu.kamui.EyeSync.EyeState.class, id++, NetworkDirection.PLAY_TO_CLIENT)
-                .encoder(com.noirm.dojutsu.kamui.EyeSync.EyeState::encode).decoder(com.noirm.dojutsu.kamui.EyeSync.EyeState::decode)
-                .consumerMainThread(com.noirm.dojutsu.kamui.EyeSync.EyeState::handle).add();
+        CHANNEL.messageBuilder(com.noirm.dojutsu.EyeSync.EyeState.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(com.noirm.dojutsu.EyeSync.EyeState::encode).decoder(com.noirm.dojutsu.EyeSync.EyeState::decode)
+                .consumerMainThread(com.noirm.dojutsu.EyeSync.EyeState::handle).add();
     }
 
     /** Sends to every player within {@code radius} blocks of {@code at}. */

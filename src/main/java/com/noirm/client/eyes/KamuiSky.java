@@ -26,15 +26,21 @@ import net.minecraftforge.fml.common.Mod;
 import org.joml.Matrix4f;
 
 /**
- * The Kamui dimension's sky (effects {@code noirm:kamui}): no sun, no stars, no up or down. A dark void, a shade
- * lighter at the horizon so the prisms stand out against it, and far overhead the faint, slow turning of a vast
- * spiral, the space's own swirl. Grey fog swallows the far prisms.
+ * The Kamui dimension's sky (effects {@code noirm:kamui}): no sun, no stars, no up or down. A pale grey haze all
+ * round (the light is even and comes from nowhere: the dimension type's ambient light), darkening to slate above
+ * and below, and far overhead the slow turning of a vast darker spiral, the space's own swirl. The same grey fog
+ * swallows the far prisms, so the grid fades out instead of ending.
  */
 public final class KamuiSky extends DimensionSpecialEffects {
     private static final float DOME = 100f;
     /** The void's colours: the horizon haze and the deep dark above and below. */
-    static final float[] HAZE = {0.105f, 0.105f, 0.125f};
-    static final float[] DEEP = {0.012f, 0.012f, 0.02f};
+    static final float[] HAZE = {0.50f, 0.51f, 0.55f};
+    static final float[] DEEP = {0.28f, 0.28f, 0.31f};
+    /** The overhead swirl: darker than the haze, so it reads against it. */
+    static final int SWIRL_ALPHA = 90;
+    /** Fog from here (clear) to there (all haze): about four grid cells of prisms can be seen. */
+    static final float FOG_NEAR = 24f;
+    static final float FOG_FAR = 128f;
 
     public KamuiSky() {
         super(Float.NaN, false, SkyType.NONE, false, false);
@@ -95,7 +101,7 @@ public final class KamuiSky extends DimensionSpecialEffects {
         }
         BufferUploader.drawWithShader(b.end());
 
-        // The far swirl overhead: faint grey arms turning very slowly.
+        // The far swirl overhead: slate arms turning very slowly.
         poseStack.pushPose();
         poseStack.mulPose(Axis.XP.rotationDegrees(90f));
         poseStack.mulPose(Axis.ZP.rotationDegrees(t * 0.05f));
@@ -109,7 +115,7 @@ public final class KamuiSky extends DimensionSpecialEffects {
                 float r0 = 4 + i * 1.4f, r1 = 4 + (i + 1) * 1.4f;
                 float a0 = base + i * 0.11f, a1 = base + (i + 1) * 0.11f;
                 float w0 = 0.6f + i * 0.09f, w1 = 0.6f + (i + 1) * 0.09f;
-                int alpha0 = (int) (34 * (1f - i / (float) steps)), alpha1 = (int) (34 * (1f - (i + 1) / (float) steps));
+                int alpha0 = (int) (SWIRL_ALPHA * (1f - i / (float) steps)), alpha1 = (int) (SWIRL_ALPHA * (1f - (i + 1) / (float) steps));
                 swirlPoint(b, s, a0, r0 - w0, alpha0);
                 swirlPoint(b, s, a0, r0 + w0, alpha0);
                 swirlPoint(b, s, a1, r1 + w1, alpha1);
@@ -131,7 +137,7 @@ public final class KamuiSky extends DimensionSpecialEffects {
     }
 
     private static void swirlPoint(BufferBuilder b, Matrix4f m, float angle, float radius, int alpha) {
-        b.vertex(m, Mth.cos(angle) * radius, Mth.sin(angle) * radius, -DOME * 0.95f).color(150, 150, 170, Mth.clamp(alpha, 0, 255)).endVertex();
+        b.vertex(m, Mth.cos(angle) * radius, Mth.sin(angle) * radius, -DOME * 0.95f).color(58, 58, 72, Mth.clamp(alpha, 0, 255)).endVertex();
     }
 
     /** Whether the client is in the Kamui dimension. */
@@ -160,8 +166,8 @@ public final class KamuiSky extends DimensionSpecialEffects {
             if (!inside() || event.getMode() == FogRenderer.FogMode.FOG_SKY) {
                 return;
             }
-            event.setNearPlaneDistance(10f);
-            event.setFarPlaneDistance(Math.min(event.getFarPlaneDistance(), 90f));
+            event.setNearPlaneDistance(FOG_NEAR);
+            event.setFarPlaneDistance(Math.min(event.getFarPlaneDistance(), FOG_FAR));
             event.setCanceled(true);
         }
 

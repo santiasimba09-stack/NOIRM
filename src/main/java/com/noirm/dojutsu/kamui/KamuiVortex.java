@@ -20,13 +20,15 @@ public class KamuiVortex extends Entity {
     private static final EntityDataAccessor<Integer> TARGET = SynchedEntityData.defineId(KamuiVortex.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Float> PROGRESS = SynchedEntityData.defineId(KamuiVortex.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Float> SIZE = SynchedEntityData.defineId(KamuiVortex.class, EntityDataSerializers.FLOAT);
-    /** 0 growing, 1 ready (big enough to take it whole), 2 snapping shut. */
+    /** 0 growing, 1 ready (big enough to take it whole), 2 snapping shut, 3 a flash (the right eye's swirl, {@link #flash}). */
     private static final EntityDataAccessor<Byte> MODE = SynchedEntityData.defineId(KamuiVortex.class, EntityDataSerializers.BYTE);
 
     /** Ticks it closes over. */
     public static final int CLOSE_TICKS = 8;
     /** With no word from the eye for this long, it closes by itself (the caster stopped). */
     public static final int STARVE_TICKS = 8;
+    /** How long a flash lasts: the body twists in and back out. */
+    public static final int FLASH_TICKS = 10;
 
     private int fedAt;
     private int closingAt = -1;
@@ -48,6 +50,30 @@ public class KamuiVortex extends Entity {
         vortex.fedAt = 0;
         level.addFreshEntity(vortex);
         return vortex;
+    }
+
+    /**
+     * A short swirl around {@code who} (the right eye: warping in or out, turning intangible or solid). The body
+     * twists and untwists with it ({@code client/eyes/KamuiTwist}); it closes by itself after {@link #FLASH_TICKS}.
+     */
+    public static KamuiVortex flash(ServerLevel level, LivingEntity who) {
+        KamuiVortex vortex = new KamuiVortex(KamuiRegistry.KAMUI_VORTEX.get(), level);
+        vortex.entityData.set(TARGET, who.getId());
+        vortex.entityData.set(SIZE, Math.max(0.8f, Math.max(who.getBbWidth(), who.getBbHeight()) * 0.75f));
+        vortex.entityData.set(PROGRESS, 0.7f);
+        vortex.entityData.set(MODE, (byte) 3);
+        vortex.follow(who);
+        level.addFreshEntity(vortex);
+        return vortex;
+    }
+
+    /** 0-1-0 over a flash's life (0 for any other vortex). */
+    public float flashWave(float partialTick) {
+        if (mode() != 3) {
+            return 0f;
+        }
+        float age = Math.min(1f, (tickCount + partialTick) / FLASH_TICKS);
+        return net.minecraft.util.Mth.sin(age * (float) Math.PI);
     }
 
     /** The eye's latest charge: {@code progress} 0-1 of what's needed; {@code ready} when it would take it whole. */
@@ -104,6 +130,12 @@ public class KamuiVortex extends Entity {
             }
             return;
         }
+        if (mode() == 3) {
+            if (tickCount >= FLASH_TICKS || target == null) {
+                discard();
+            }
+            return;
+        }
         if (closingAt < 0 && (tickCount - fedAt > STARVE_TICKS || target == null || !target.isAlive())) {
             collapse();
         }
@@ -134,6 +166,12 @@ public class KamuiVortex extends Entity {
     @Override
     public boolean isPickable() {
         return false;
+    }
+
+    /** The spiral reaches well past the entity's own small box; cull by the drawn size, not the box. */
+    @Override
+    public net.minecraft.world.phys.AABB getBoundingBoxForCulling() {
+        return getBoundingBox().inflate(size() * 1.5f);
     }
 
     @Override

@@ -132,7 +132,7 @@ public final class Sharingan {
         player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.ARMOR_EQUIP_LEATHER, SoundSource.PLAYERS, 0.6f,
                 covered ? 0.8f : 1.2f);
         player.displayClientMessage(Component.translatable(covered ? "message.noirm.eyes.covered" : "message.noirm.eyes.uncovered"), true);
-        com.noirm.dojutsu.kamui.EyeSync.send(player);
+        com.noirm.dojutsu.EyeSync.send(player);
     }
 
     /** Share of the Sharingan's sight left: 1 with every eye seeing, ½ when one of a pair has gone blind. */
