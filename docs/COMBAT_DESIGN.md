@@ -626,3 +626,55 @@ and says so once ("<name> has read your pattern!" above the hotbar, a glint over
 Tests: `gametest/EvasionGameTests` (data, context, a real incoming slip, frames and perfect windows, follow-ups,
 Substitution and Body Flicker as evasions, NPC picks, struggle win / tie / heavies meeting, tells from data and the
 unblockable slam, pattern memory rising and fading).
+
+## Flow styles (the combat redesign, owner's answers 2026-12-16)
+
+The owner's answers to the redesign questions (the Claude Doc "NOIRM: Combat redesign, five styles and anime
+choreography") replace the old styles with **five new ones**: Garou, Water Stream, Suiryu's Void Fist, Silent
+Killing and Strong Fist, built in that order (T3). The old styles stay playable until all five exist. Branch
+`claude/project-thread-c2oyl7` (PR #49) has the shared core, Garou and the Untrained starter style.
+
+**How a flow style fights** (`combat/FlowSystem`, `FlowStyle`, `MoveFlow`; a `flow` block in the style JSON):
+- Each style has **four positions** (T4), like stances in a dance. Each position has a deck: what light, heavy and
+  the third button throw there. Every move says where it starts (`from`) and where it leaves you (`to`), so the
+  string you throw walks you round the positions.
+- Moves come in three weights: **jab** (fast, 3–5 tick wind-up), **break** (pushes through a guard: half its damage
+  gets through) and **finisher**. Breaks and finishers **hold their wind-up pose** for 2 ticks first (N28), so the
+  hit reads like an anime blow. The `string_length`-th press of a string is the position's finisher (T11:
+  standing finishers only).
+- Running throws the style's **dash opener** (C16). Holding attack does nothing (C15).
+- **Mastery** grows with use (B22): 8, 25, 60, 120 and 250 landed hits give levels 1–5, each +4% damage and +5%
+  posture, and a tick off the recovery every two levels. The Untrained style has nothing to master.
+- **The circle** (T21): each style beats the next one (`beats`), for 5% extra posture damage.
+- Each style has its own swing trail (C6): Garou's are dark red claws (GA25).
+- `/noirm flow` shows where you stand and every position's moves; `/noirm flow deck` puts another of the style's
+  moves from that position on a button.
+
+**Untrained** (W1) is the style a new character starts in (Hyūga still start in the Gentle Fist): two positions,
+Squared and Scrappy, strings of 4, nothing to learn. Bandits and most ninjas keep the Academy style (A16, W1).
+
+**Garou** (the Human Monster, One Punch Man):
+- Positions: Prowl, Mimic, Feral, Remnant. Mimic's buttons throw the moves he has learned from others.
+- **Hunger** (0–100) fills as he lands hits (+5), takes them (+10), is knocked down (+20) or eats one (+15).
+  Full Hunger starts **Monster Mode** (B16: full canon): bigger, wilder moves (GA3), 25% more damage and posture,
+  15% less damage taken, faster. It burns Hunger for 15 s; hits in the mode feed back only 2 each and 40 in all, so
+  it lasts 15 to about 22 s however hard the trade. Then he is exhausted for 5 s.
+- **Awakened**: in Monster Mode, dropping under 35% health wakes the second stage once a
+  fight (45% more damage, 30% less taken, a 20% heal). The cosmic hint (GA17) is a line of text, nothing more.
+- **Learning** (GA6): two clean hits from the same move teach it (three moves a fight). A player keeps them in the
+  style book; he then guards a learned move by himself 20% of the time when he isn't swinging (he keeps
+  at most 12 learned moves; the oldest unmastered one goes first), and 20 landings master it (+10% damage).
+  Moves seen from the other four new styles are kept as **fragments** (GA27). PvP works the same way (GA8).
+- **Eat It** (GA29): guard and sneak as a hit lands to take half of it, heal 40% of that back and throw the same
+  move straight back.
+- **The mentor** (T15): `masters/garou.json`. Beat Garou in a spar, then clear a **Hero Hunt** (his lesson's
+  trial) to earn the style. Nobody else teaches it, and no scroll does.
+- **The Hero Hunt** (GA12, `combat/HeroHunt`, `/noirm flow hunt`): three waves of 1, 2 and 3 ninjas at 85%, 90%
+  and 100% of your own stats, who go for you alone. The heroes are C-, B- and A-Class, wave by wave. Clearing it pays ryo
+  once a Minecraft day (later wins still count for the lesson). A wave falls only to heroes that die: one out of reach
+  (an unloaded chunk, another dimension) still stands. Dying,
+  running 64 blocks for 30 s, logging out or six minutes ends it.
+
+**Still to build:** Water Stream (Garou's master in canon: it will be the Hero Hunt's prerequisite once it exists),
+Void Fist, Silent Killing, Strong Fist; weapon decks (B20); Garou turning up
+in the world by himself (for now `/noirm master spawn garou`).

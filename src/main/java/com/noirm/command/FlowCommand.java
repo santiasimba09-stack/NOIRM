@@ -131,8 +131,7 @@ public final class FlowCommand {
         ResourceLocation id = Cmd.id(moveText);
         CombatMove move = id == null ? null : CombatData.move(id);
         ResourceLocation style = CombatSystem.styleFor(player);
-        if (move == null || !id.getPath().startsWith(style.getPath() + "/")
-                || move.flow().map(f -> !f.from().equals(position)).orElse(true)) {
+        if (move == null || !FlowSystem.deckable(style, id) || move.flow().map(f -> !f.from().equals(position)).orElse(true)) {
             return Cmd.fail(source, "command.noirm.flow.bad_move", moveText, position(position));
         }
         data.flow().setDeckMove(style.toString(), position, slot, id.toString());

@@ -22,16 +22,16 @@ public final class FlowPackets {
     }
 
     /**
-     * The player's flow HUD: their flow style ("" = an old style, no HUD), the position they stand in (its index of
-     * {@code count}), the style's resource (0-100, named {@code resourceName}, drawn in {@code colour}) and the mode
+     * The player's flow HUD: their flow style ("" = an old style, no HUD), the position they stand in, the hits thrown in
+     * the live string ({@code hits} of {@code length}: the {@code length}th press is the finisher), the style's resource (0-100, named {@code resourceName}, drawn in {@code colour}) and the mode
      * stage (Garou's Monster Mode: 1, Awakened: 2).
      */
-    public record Sync(String style, String position, int index, int count, float resource, int stage, int colour, String resourceName) {
+    public record Sync(String style, String position, int hits, int length, float resource, int stage, int colour, String resourceName) {
         void encode(FriendlyByteBuf buf) {
             buf.writeUtf(style);
             buf.writeUtf(position);
-            buf.writeVarInt(index);
-            buf.writeVarInt(count);
+            buf.writeVarInt(hits);
+            buf.writeVarInt(length);
             buf.writeFloat(resource);
             buf.writeVarInt(stage);
             buf.writeInt(colour);

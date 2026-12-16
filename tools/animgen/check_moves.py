@@ -20,8 +20,14 @@ moves = {}
 for f in glob.glob(os.path.join(MOVES, "*", "*.json")):
     moves["noirm:" + os.path.relpath(f, MOVES)[:-5]] = json.load(open(f))
 
+# CombatSystem.MAX_HITSTOP: the engine clamps longer freezes anyway, and
+# CombatRebuildGameTests.fasterTimings fails on them, so catch them here, before the game runs.
+MAX_HITSTOP = 5
+
 bad = []
 for mid, m in sorted(moves.items()):
+    if m.get("hit", {}).get("hitstop", 0) > MAX_HITSTOP:
+        bad.append("%s: hit-stop %d is over the cap of %d (CombatSystem.MAX_HITSTOP)" % (mid, m["hit"]["hitstop"], MAX_HITSTOP))
     t = m["timing"]
     total = t["windup"] + t["active"] + t["recovery"]
     for k, target in list(m.get("next", {}).items()) + list(m.get("variants", {}).items()):

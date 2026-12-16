@@ -46,7 +46,7 @@ the part you need: `python3 tools/dev/docsec.py docs/X.md` prints the outline, `
 ## Design docs (read the one for the system you touch)
 | Doc | KB | What / when |
 |---|---|---|
-| `COMBAT_DESIGN.md` | 42 | Combat rules, moves, styles, the animation engine. Any combat work (CLAUDE.md requires it). |
+| `COMBAT_DESIGN.md` | 52 | Combat rules, moves, styles, the animation engine, and the flow styles of the redesign (last section). Any combat work (CLAUDE.md requires it). |
 | `POWERS_DESIGN.md` | 24 | Clans, jutsu, Sharingan, awakening, tailed beasts, water walking. Powers work. |
 | `CLANS.md` | 44 | The 33 canon clans as built: perks, gaps, clan jutsu; "Clan revision": `power_type`, `home`, houses, heirlooms, the new perks and the `clan_relations.json` format. Clan work. |
 | `clans/clans_research.md` | 216 | The owner's clan research book (history, power types §57, evidence audit §76–81, relationships §102–110). Read a section at a time with `docsec.py`. |

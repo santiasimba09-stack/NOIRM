@@ -28,7 +28,9 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.EntityJoinLevelEvent;
+import net.minecraftforge.event.entity.EntityLeaveLevelEvent;
 import net.minecraftforge.event.entity.living.LivingDeathEvent;
+import net.minecraftforge.event.entity.living.LivingEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.event.server.ServerStoppedEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -45,12 +47,16 @@ import java.util.UUID;
 /**
  * The Hero Hunt (GA12, docs/COMBAT_DESIGN.md "Flow styles"): Garou's gauntlet. Ninjas who mean to stop you come in
  * {@link #WAVES} waves, each a little bigger and a little stronger, always measured against <b>your</b> stats (never
- * the area's danger), so it's a fair fight at any level. Clear every wave and the hunt is yours: ryo, a full belly of
- * Hunger if you fight as a Garou, and a {@code hero_hunt} event that master lessons can count.
+ * the area's danger), so it's a fair fight at any level. The heroes are ranked like the
+ * Hero Association's: wave 1 is C-Class, wave 2 B-Class, wave 3 A-Class. Clear every wave and the hunt is yours: ryo (once
+ * a Minecraft day, {@link #REWARD_COOLDOWN}, so it isn't a ryo farm) and a {@code hero_hunt} event that master lessons
+ * can count.
  *
- * <p>You lose it by dying, running further than {@link #ESCAPE_RANGE} for {@link #ESCAPE_TICKS}, logging out or
- * running out of time; the heroes leave in smoke. Server side, in memory, one hunt per player; the heroes are ordinary
- * wild ninjas (group AI for free) tagged with {@link #TAG}, removed on load if their hunt is gone (a restart).
+ * <p>A wave only falls to heroes that die (or are removed for good): a hero in an unloaded chunk or another dimension
+ * still stands, and counts as out of reach. You lose by dying, being further than {@link #ESCAPE_RANGE} from every
+ * hero for {@link #ESCAPE_TICKS}, logging out or running out of time; the heroes leave in smoke. Server side, in memory,
+ * one hunt per player; the heroes are ordinary wild ninjas (group AI for free) tagged with {@link #TAG}, and a tagged
+ * hero whose hunt is over is removed wherever it turns up (loaded again after a restart, or left behind).
  */
 @Mod.EventBusSubscriber(modid = Noirm.MOD_ID)
 public final class HeroHunt {
@@ -72,6 +78,12 @@ public final class HeroHunt {
     public static final int TIMEOUT = 20 * 60 * 6;
     /** Ryo for clearing the hunt, before the server's ryo setting. */
     public static final int RYO = 300;
+    /** Game ticks after a paid win before another win pays (a Minecraft day). The lesson event always counts. */
+    public static final long REWARD_COOLDOWN = 24000L;
+    /** Player persistent data: the game time of the last paid win. */
+    static final String LAST_PAID = "NoirmHeroHuntPaid";
+    /** The hero ranks per wave (lang {@code hero.noirm.rank.<rank>}). */
+    public static final String[] WAVE_RANK = {"c", "b", "a"};
 
     /** One hunt: whose, which wave, its live heroes, and when things happened. */
     public static final class Hunt {
@@ -155,6 +167,9 @@ public final class HeroHunt {
                     hero.setHealth(hero.getMaxHealth());
                 }
                 hero.setPersistenceRequired();
+                hero.setCustomName(Component.translatable("hero.noirm.rank." + WAVE_RANK[Math.min(hunt.wave, WAVES - 1)])
+                        .withStyle(ChatFormatting.GOLD));
+                hero.setCustomNameVisible(true);
                 hero.getPersistentData().putUUID(TAG, hunt.player);
                 MEMBERS.put(hero.getUUID(), hunt.player);
                 hunt.heroes.add(hero.getUUID());
@@ -205,16 +220,25 @@ public final class HeroHunt {
         return centre;
     }
 
-    /** Clears the hunt: ryo, Hunger for a Garou, the {@code hero_hunt} event for master lessons. */
+    /** Clears the hunt: ryo (once a day), the {@code hero_hunt} event for master lessons. */
     static void win(ServerLevel level, ServerPlayer player, Hunt hunt) {
         end(level, hunt);
-        int ryo = Ryo.give(player, NoirmConfig.ryoReward(RYO));
-        if (GarouStyle.isGarou(player)) {
-            GarouStyle.setHunger(player, GarouStyle.HUNGER_MAX);
-        }
         com.noirm.master.Apprentices.progress(player, "hero_hunt", 1f);
         title(player, "title.noirm.hero_hunt.won", "title.noirm.hero_hunt.won.sub", ChatFormatting.GOLD);
+        long now = level.getGameTime();
+        var saved = player.getPersistentData();
+        if (saved.contains(LAST_PAID) && now - saved.getLong(LAST_PAID) < REWARD_COOLDOWN && now >= saved.getLong(LAST_PAID)) {
+            player.sendSystemMessage(Component.translatable("message.noirm.hero_hunt.won_unpaid").withStyle(ChatFormatting.GOLD));
+            return;
+        }
+        saved.putLong(LAST_PAID, now);
+        int ryo = Ryo.give(player, NoirmConfig.ryoReward(RYO));
         player.sendSystemMessage(Component.translatable("message.noirm.hero_hunt.won", ryo).withStyle(ChatFormatting.GOLD));
+    }
+
+    /** Forgets the last paid win (commands, tests): the next win pays. */
+    public static void resetReward(Player player) {
+        player.getPersistentData().remove(LAST_PAID);
     }
 
     /** Ends {@code hunt}: the heroes left standing leave in smoke. */
@@ -249,10 +273,13 @@ public final class HeroHunt {
         return true;
     }
 
-    /** Once a second: the next wave, the win, running away, the time limit. */
+    /**
+     * Once a second: the next wave, the win, running away, the time limit. Heroes leave {@link Hunt#heroes} only by
+     * dying or being removed for good ({@link #fallen}); one this level can't see (unloaded, another dimension) still
+     * stands, and isn't near.
+     */
     public static void tick(ServerLevel level, ServerPlayer player, Hunt hunt) {
         long now = level.getGameTime();
-        hunt.heroes.removeIf(id -> !(level.getEntity(id) instanceof SparringNinja hero) || !hero.isAlive());
         boolean near = false;
         for (UUID id : hunt.heroes) {
             if (level.getEntity(id) instanceof SparringNinja hero) {
@@ -326,15 +353,56 @@ public final class HeroHunt {
             ServerPlayer player = event.getServer().getPlayerList().getPlayer(hunt.player);
             if (player == null || !(player.level() instanceof ServerLevel level)) {
                 HUNTS.remove(hunt.player);
-                hunt.heroes.forEach(MEMBERS::remove);
+                List<UUID> heroes = new ArrayList<>(hunt.heroes);
+                heroes.forEach(MEMBERS::remove);
+                hunt.heroes.clear();
+                for (ServerLevel any : event.getServer().getAllLevels()) {
+                    for (UUID id : heroes) {
+                        if (any.getEntity(id) instanceof SparringNinja hero) {
+                            hero.getPersistentData().remove(TAG);
+                            hero.discard(); // the rest go when they next load (onJoin) or tick (onLivingTick)
+                        }
+                    }
+                }
                 continue;
             }
             tick(level, player, hunt);
         }
     }
 
+    /** A hero is down: it leaves its hunt's wave (the wave falls when none is left). */
+    static void fallen(Entity hero) {
+        UUID hunter = MEMBERS.remove(hero.getUUID());
+        Hunt hunt = hunter == null ? null : HUNTS.get(hunter);
+        if (hunt != null) {
+            hunt.heroes.remove(hero.getUUID());
+        }
+    }
+
+    @SubscribeEvent
+    public static void onLeave(EntityLeaveLevelEvent event) {
+        Entity.RemovalReason reason = event.getEntity().getRemovalReason();
+        if (!event.getLevel().isClientSide() && reason != null && reason.shouldDestroy() && MEMBERS.containsKey(event.getEntity().getUUID())) {
+            fallen(event.getEntity()); // killed or discarded; unloaded or changing dimension doesn't count
+        }
+    }
+
+    /** A tagged hero whose hunt is over (left behind in a loaded chunk) leaves within two seconds. */
+    @SubscribeEvent
+    public static void onLivingTick(LivingEvent.LivingTickEvent event) {
+        if (event.getEntity() instanceof SparringNinja ninja && ninja.tickCount % 40 == 0 && !ninja.level().isClientSide()
+                && ninja.getPersistentData().hasUUID(TAG) && !MEMBERS.containsKey(ninja.getUUID())) {
+            ninja.getPersistentData().remove(TAG);
+            ninja.discard();
+        }
+    }
+
     @SubscribeEvent
     public static void onDeath(LivingDeathEvent event) {
+        if (MEMBERS.containsKey(event.getEntity().getUUID())) {
+            fallen(event.getEntity());
+            return;
+        }
         if (!(event.getEntity() instanceof ServerPlayer player) || !(player.level() instanceof ServerLevel level)) {
             return;
         }

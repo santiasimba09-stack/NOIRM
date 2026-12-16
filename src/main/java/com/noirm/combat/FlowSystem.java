@@ -66,7 +66,7 @@ public final class FlowSystem {
     /** The position {@code entity} stands in (the style's first if none, or if it switched style). */
     public static FlowStyle.Position position(LivingEntity entity, CombatState state, FlowStyle flow) {
         ResourceLocation style = CombatSystem.styleFor(entity);
-        if (state == null || state.flowPosition == null || !style.equals(state.flowStyle)) {
+        if (state == null || state.flowPosition == null || (state.flowStyle != null && !style.equals(state.flowStyle))) {
             return flow.positions().get(0);
         }
         return flow.position(state.flowPosition);
@@ -77,17 +77,21 @@ public final class FlowSystem {
         return state != null && state.fight != null && state.fight.monsterStage > 0;
     }
 
-    /** True if {@code from} (the move just thrown) continues into a string: it was a flow move. */
+    /**
+     * True if {@code from} (the move just thrown) continues into a string: it was a flow move, and not a finisher (a
+     * finisher closes its string, so the next press opens a fresh one and may be a dash opener).
+     */
     private static boolean midString(ResourceLocation from) {
         CombatMove previous = from == null ? null : CombatData.move(from);
-        return previous != null && previous.flow().isPresent();
+        return previous != null && previous.flow().map(f -> f.weight() != MoveFlow.Weight.FINISHER).orElse(false);
     }
 
     // ---------------------------------------------------------------- routing
 
     /**
      * The move {@code input} throws for a flow style, or null to fall back to the old routing (old styles, the grab,
-     * a slot with no move). Mid-string, the {@code string_length}th hit is the position's finisher; outside a string
+     * a slot with no move). {@code flowString} counts the hits already thrown in this string, so the
+     * {@code string_length}th press is the position's finisher (5 for Garou: 4 hits, then the finisher); outside a string
      * the running inputs throw the style's dash opener (C16).
      */
     public static ResourceLocation resolve(LivingEntity entity, CombatState state, ResourceLocation from, AttackInput input) {
@@ -139,6 +143,28 @@ public final class FlowSystem {
         return id != null && CombatData.move(id) != null ? id : null;
     }
 
+    /**
+     * Whether a player may put {@code id} in a deck slot of {@code styleId}: one of the style's own flow moves, not a
+     * finisher (the string's last press is the position's), not a mode-only move (Monster Mode's come with the mode),
+     * and not an opener or the counter (they come from running and parrying).
+     */
+    public static boolean deckable(ResourceLocation styleId, ResourceLocation id) {
+        CombatStyle style = CombatData.style(styleId);
+        CombatMove move = id == null ? null : CombatData.move(id);
+        if (style == null || style.flow().isEmpty() || move == null || move.flow().isEmpty()
+                || !id.getNamespace().equals(styleId.getNamespace()) || !id.getPath().startsWith(styleId.getPath() + "/")
+                || move.flow().get().weight() == MoveFlow.Weight.FINISHER
+                || style.openers().containsValue(id) || style.counter().map(id::equals).orElse(false)) {
+            return false;
+        }
+        boolean inMode = false, inBase = false;
+        for (FlowStyle.Position p : style.flow().get().positions()) {
+            inBase |= p.base().deck().containsValue(id);
+            inMode |= p.mode().map(m -> m.deck().containsValue(id)).orElse(false);
+        }
+        return inBase || !inMode;
+    }
+
     /** The move the player put in {@code slot} of this position, if it starts from this position. */
     private static ResourceLocation playerDeck(LivingEntity entity, String position, String slot) {
         if (!(entity instanceof Player player)) {
@@ -151,7 +177,8 @@ public final class FlowSystem {
         String picked = data.flow().deckMove(CombatSystem.styleFor(entity).toString(), position, slot);
         ResourceLocation id = picked.isEmpty() ? null : ResourceLocation.tryParse(picked);
         CombatMove move = id == null ? null : CombatData.move(id);
-        return move != null && move.flow().map(f -> f.from().equals(position)).orElse(false) ? id : null;
+        return move != null && move.flow().map(f -> f.from().equals(position)).orElse(false)
+                && deckable(CombatSystem.styleFor(entity), id) ? id : null;
     }
 
     /** An attack started ({@code CombatSystem.startAttack}): the string count and the position move on. */
@@ -163,11 +190,12 @@ public final class FlowSystem {
             return;
         }
         MoveFlow flow = move.flow().get();
-        state.flowString = midString(from) ? state.flowString + 1 : 0;
+        // flowString = hits thrown in this string: the opener is hit 1.
+        state.flowString = midString(from) ? state.flowString + 1 : 1;
+        state.comboDepth = Math.max(0, state.flowString - 1);
         if (flow.weight() == MoveFlow.Weight.FINISHER) {
-            state.flowString = -1; // the finisher closes the string: what follows is a fresh one
+            state.flowString = 0; // the finisher closes the string: what follows is a fresh one
         }
-        state.comboDepth = Math.max(0, state.flowString);
         state.flowPosition = flow.end();
         state.flowStyle = CombatSystem.styleFor(entity);
         strikeFx(entity, state, id, move, flowOf(entity));
@@ -315,8 +343,11 @@ public final class FlowSystem {
     private static void exchangeHit(LivingEntity self, CombatState state, LivingEntity other, long now) {
         FlowFight fight = state.fight();
         if (fight.partner != other.getId()) {
+            if (fight.partner >= 0) {
+                fight.exchangesWith.put(fight.partner, fight.exchanges); // kept for when the focus comes back
+            }
             fight.partner = other.getId();
-            fight.exchanges = 0;
+            fight.exchanges = fight.exchangesWith.getOrDefault(other.getId(), 0);
             fight.exchangeOpen = false;
         }
         fight.exchangeOpen = true;
@@ -363,20 +394,30 @@ public final class FlowSystem {
         }
     }
 
-    /** Sends the HUD what changed: the style, the position, the resource bar and the mode stage. */
+    /** Sends the HUD what changed: the style, the position, the live string, the resource bar and the mode stage. */
     private static void sync(ServerPlayer player, CombatState state) {
         FlowStyle flow = flowOf(player);
         String style = flow == null ? "" : CombatSystem.styleFor(player).toString();
         String position = flow == null ? "" : position(player, state, flow).id();
-        int index = flow == null ? 0 : Math.max(0, flow.indexOf(position));
+        int hits = flow == null ? 0 : liveHits(state);
         float resource = flow == null || state.fight == null ? 0f : state.fight.hunger;
         int stage = state.fight == null ? 0 : state.fight.monsterStage;
-        int hash = java.util.Objects.hash(style, position, Math.round(resource), stage, state.combatMode);
+        int hash = java.util.Objects.hash(style, position, hits, Math.round(resource), stage, state.combatMode);
         if (hash == state.flowSyncHash) {
             return;
         }
         state.flowSyncHash = hash;
-        NoirmNetwork.sendToPlayer(player, new FlowPackets.Sync(style, position, index, flow == null ? 0 : flow.positions().size(),
+        NoirmNetwork.sendToPlayer(player, new FlowPackets.Sync(style, position, hits, flow == null ? 0 : flow.stringLength(),
                 resource, stage, flow == null ? 0 : flow.trail().color(), flow == null ? "" : flow.resource()));
+    }
+
+    /**
+     * Hits thrown in the string that is still live (the next press would continue it), else 0: the HUD's pips. A
+     * string stays live while the move plays and through its combo window after.
+     */
+    public static int liveHits(CombatState state) {
+        boolean live = state.phase == CombatPhase.WINDUP || state.phase == CombatPhase.ACTIVE
+                || state.phase == CombatPhase.RECOVERY || state.comboFrom != null;
+        return live ? Math.max(0, state.flowString) : 0;
     }
 }

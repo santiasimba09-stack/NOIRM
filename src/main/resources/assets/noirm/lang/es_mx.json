@@ -7386,7 +7386,7 @@
   "command.noirm.flow.here": "Estás en %s, golpe %s de %s.",
   "command.noirm.flow.resource": "%s: %s",
   "command.noirm.flow.bad_slot": "No hay posición %s o botón %s (botones: light, heavy, third).",
-  "command.noirm.flow.bad_move": "%s no es un golpe de tu estilo desde %s.",
+  "command.noirm.flow.bad_move": "%s no puede ir en un mazo en %s: tiene que ser un golpe de tu estilo desde ahí, y no un remate, una apertura ni un golpe del Modo Monstruo.",
   "command.noirm.flow.deck": "%s ahora está en %s, %s.",
   "command.noirm.flow.not_garou": "Solo quien pelea como Garou tiene Hambre y aprende al recibir golpes. Prueba /noirm style set garou.",
   "command.noirm.flow.hunger": "Hambre fijada en %s.",
@@ -7411,5 +7411,10 @@
   "message.noirm.hero_hunt.stopped": "Cancelaste la Caza de Héroes.",
   "apprentice.noirm.event.hero_hunt": "supera una Caza de Héroes (/noirm flow hunt)",
   "master.noirm.garou": "Garou",
-  "master.noirm.garou.greeting": "¿Quieres mi estilo? Entonces derrótame. Y cuando los héroes vengan por ti, y vendrán, ni se te ocurra huir."
+  "master.noirm.garou.greeting": "¿Quieres mi estilo? Entonces derrótame. Y cuando los héroes vengan por ti, y vendrán, ni se te ocurra huir.",
+  "flow.noirm.finisher": "REMATE",
+  "hero.noirm.rank.c": "Héroe de Clase C",
+  "hero.noirm.rank.b": "Héroe de Clase B",
+  "hero.noirm.rank.a": "Héroe de Clase A",
+  "message.noirm.hero_hunt.won_unpaid": "Superaste la Caza de Héroes otra vez. La recompensa solo paga una vez al día, pero la victoria cuenta para tu entrenamiento."
 }

@@ -34,13 +34,13 @@ import java.util.UUID;
  * <ul>
  *   <li><b>Hunger</b>: +5 per hit landed, +10 per hit taken, +20 when knocked down, +15 per Eat It; it never drains
  *       during a fight. At 100: <b>Monster Mode</b> (+25% damage and posture, +20% speed, 15% less damage taken,
- *       bigger moves). Hunger then drains over 15 s, hits feed it back a little. Once per fight, under 35% health (or
- *       Hunger full again in the mode), he <b>Awakens</b>: a heal, the sky darkens, torn clothes, +45% damage. When it
+ *       bigger moves). Hunger then drains over 15 s; hits, landed or taken, feed back only 2 each, at most 40 in all, so the
+ *       mode lasts 15 to about 22 s however hard the trade. Once per fight, under 35% health, he <b>Awakens</b>: a heal, the sky darkens, torn clothes, +45% damage. When it
  *       burns out: exhausted for 5 s, and no Hunger for 20 s.</li>
  *   <li><b>Eat It</b> (guard + sneak as a hit lands): half the damage on purpose, a little of it back as health,
  *       +15 Hunger, and the same move thrown straight back.</li>
- *   <li><b>Learning</b>: a move that hits him twice is learned (3 per fight, kept after it, GA6): a 40% chance to guard
- *       it by himself, and it goes in his Mimic slots. Landing it 20 times turns it dark red (+10% damage, GA25).
+ *   <li><b>Learning</b>: a move that hits him twice is learned (3 per fight, kept after it, GA6): a 20% chance to guard
+ *       it by himself when he isn't swinging; he keeps at most 12 (FlowBook.MAX_LEARNED), and it goes in his Mimic slots. Landing it 20 times turns it dark red (+10% damage, GA25).
  *       One move from each of the other four styles is kept as a <b>fragment</b> (GA27); one can be equipped.</li>
  *   <li><b>Exchanges</b>: 10% less damage in the first two, then +2% per exchange survived, up to +10%.</li>
  * </ul>
@@ -55,7 +55,8 @@ public final class GarouStyle {
     public static final float HUNGER_HIT_LANDED = 5f, HUNGER_HIT_TAKEN = 10f, HUNGER_KNOCKDOWN = 20f, HUNGER_EAT_IT = 15f;
     /** Monster Mode: ticks for a full bar to drain, and what each hit landed feeds back. */
     public static final int MONSTER_TICKS = 300;
-    public static final float MONSTER_FEED = 3f;
+    /** In the mode every gain (a hit landed or taken, Eat It) feeds at most this, and at most MONSTER_FEED_MAX in all. */
+    public static final float MONSTER_FEED = 2f, MONSTER_FEED_MAX = 40f;
     public static final float MONSTER_DAMAGE = 1.25f, MONSTER_POSTURE = 1.25f, MONSTER_SPEED = 0.20f, MONSTER_TAKEN = 0.85f;
     public static final float AWAKENED_DAMAGE = 1.45f, AWAKENED_POSTURE = 1.5f, AWAKENED_SPEED = 0.30f, AWAKENED_TAKEN = 0.7f;
     /** The Awakening: under this share of health; heals this share of max health. */
@@ -64,7 +65,7 @@ public final class GarouStyle {
     public static final float EAT_IT_STAMINA = 15f, EAT_IT_TAKEN = 0.5f, EAT_IT_HEAL = 0.4f;
     public static final int EAT_IT_COOLDOWN = 40;
     public static final int LEARN_HITS = 2, LEARN_PER_FIGHT = 3, MIMIC_SLOTS = 3;
-    public static final float AUTO_GUARD = 0.4f;
+    public static final float AUTO_GUARD = 0.2f;
     public static final int EARLY_EXCHANGES = 2;
     public static final float EARLY_DAMAGE = 0.9f, EXCHANGE_BONUS = 0.02f, EXCHANGE_BONUS_MAX = 0.10f;
     public static final int PRACTICE_MASTERED = 20;
@@ -126,13 +127,25 @@ public final class GarouStyle {
 
     // ---------------------------------------------------------------- Hunger
 
-    /** Adds Hunger (none while it's frozen after Monster Mode). */
+    /**
+     * Adds Hunger (none while it's frozen after Monster Mode). In the mode a gain is cut to {@link #MONSTER_FEED} and the
+     * mode's feeding stops at {@link #MONSTER_FEED_MAX}: trading blows slows the drain, it can't hold the mode up forever.
+     */
     static void addHunger(CombatState state, float amount, long now) {
         FlowFight fight = state.fight();
         if (fight.monsterStage == 0 && now < fight.hungerFrozenUntil) {
             return;
         }
+        if (fight.monsterStage > 0) {
+            amount = Math.max(0f, Math.min(Math.min(amount, MONSTER_FEED), MONSTER_FEED_MAX - fight.monsterFed));
+            fight.monsterFed += amount;
+        }
         fight.hunger = Math.min(HUNGER_MAX, fight.hunger + amount);
+    }
+
+    /** Feeds Hunger as a hit would, with every rule of {@link #addHunger} (tests, other systems). */
+    public static void feed(LivingEntity entity, float amount) {
+        addHunger(CombatStates.get(entity), amount, entity.level().getGameTime());
     }
 
     /** Sets Hunger (commands, tests). */
@@ -349,7 +362,7 @@ public final class GarouStyle {
         }
         fight.monsterTicks++;
         fight.hunger = Math.max(0f, fight.hunger - HUNGER_MAX / MONSTER_TICKS);
-        if (!fight.awakenedUsed && (entity.getHealth() < entity.getMaxHealth() * AWAKENED_HEALTH || fight.hunger >= HUNGER_MAX)) {
+        if (!fight.awakenedUsed && entity.getHealth() < entity.getMaxHealth() * AWAKENED_HEALTH) {
             awaken(entity, fight);
         }
         if (fight.monsterStage >= 2 && fight.monsterTicks % 40 == 0) {
@@ -368,6 +381,7 @@ public final class GarouStyle {
     public static void enterMonster(LivingEntity entity, FlowFight fight) {
         fight.monsterStage = 1;
         fight.monsterTicks = 0;
+        fight.monsterFed = 0f;
         fight.hunger = HUNGER_MAX;
         speed(entity, MONSTER_SPEED);
         PowerMoments.play(entity, PowerMoments.Form.MONSTER, 1, PALETTE);
@@ -381,6 +395,7 @@ public final class GarouStyle {
     public static void awaken(LivingEntity entity, FlowFight fight) {
         fight.monsterStage = 2;
         fight.awakenedUsed = true;
+        fight.monsterFed = 0f; // a second wind: a fresh bar and a fresh feeding budget
         fight.hunger = HUNGER_MAX;
         entity.heal(entity.getMaxHealth() * AWAKENED_HEAL);
         speed(entity, AWAKENED_SPEED);

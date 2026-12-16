@@ -7386,7 +7386,7 @@
   "command.noirm.flow.here": "You're in %s, hit %s of %s.",
   "command.noirm.flow.resource": "%s: %s",
   "command.noirm.flow.bad_slot": "No position %s or button %s (buttons: light, heavy, third).",
-  "command.noirm.flow.bad_move": "%s isn't one of your style's moves from %s.",
+  "command.noirm.flow.bad_move": "%s can't go in a deck at %s: it has to be one of your style's moves from there, and not a finisher, an opener or a Monster Mode move.",
   "command.noirm.flow.deck": "%s now sits on %s, %s.",
   "command.noirm.flow.not_garou": "Only a Garou fighter has Hunger and learns by being hit. Try /noirm style set garou.",
   "command.noirm.flow.hunger": "Hunger set to %s.",
@@ -7411,5 +7411,10 @@
   "message.noirm.hero_hunt.stopped": "You called off the Hero Hunt.",
   "apprentice.noirm.event.hero_hunt": "clear a Hero Hunt (/noirm flow hunt)",
   "master.noirm.garou": "Garou",
-  "master.noirm.garou.greeting": "You want my style? Then beat me. And when the heroes come for you, and they will, don't you dare run."
+  "master.noirm.garou.greeting": "You want my style? Then beat me. And when the heroes come for you, and they will, don't you dare run.",
+  "flow.noirm.finisher": "FINISHER",
+  "hero.noirm.rank.c": "C-Class Hero",
+  "hero.noirm.rank.b": "B-Class Hero",
+  "hero.noirm.rank.a": "A-Class Hero",
+  "message.noirm.hero_hunt.won_unpaid": "You cleared the Hero Hunt again. The bounty only pays once a day, but the win still counts for your training."
 }

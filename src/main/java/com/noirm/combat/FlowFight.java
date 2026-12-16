@@ -23,6 +23,13 @@ public final class FlowFight {
     int partner = -1;
     /** Exchanges survived against {@link #partner} so far in this fight. */
     int exchanges;
+    /**
+     * Exchanges survived against each other opponent in this fight (entity id -> count), so a fight against two or three
+     * ninjas doesn't wipe the count every time the focus switches.
+     */
+    final Map<Integer, Integer> exchangesWith = new HashMap<>();
+    /** Monster Mode: Hunger fed back since the mode (or the Awakening) started, capped at {@link GarouStyle#MONSTER_FEED_MAX}. */
+    float monsterFed;
     /** An exchange is open (hits are flying), and the game time of its last hit. */
     boolean exchangeOpen;
     long lastExchangeHit;

@@ -16,8 +16,8 @@ import net.minecraftforge.fml.common.Mod;
 
 /**
  * The flow styles' HUD (combat.FlowSystem), drawn in combat mode under the posture bar: the style's one resource bar
- * (Garou's Hunger, in red, darker in Monster Mode) and a line with the position you stand in ("◆ Prowl 1/4") and the
- * mode, when it's on. Nothing at all with an old style.
+ * (Garou's Hunger, in red, darker in Monster Mode) and a line with the position you stand in, the live string as pips
+ * ("◆ Feral  ●●○○ ✧", the star lighting up with "FINISHER" when the next press throws it) and the mode, when it's on. Nothing at all with an old style.
  */
 public final class FlowHud {
     private static final Smooth RESOURCE = new Smooth(Anim.BAR_TAU_MS);
@@ -46,12 +46,26 @@ public final class FlowHud {
             String label = Component.translatable("flow.noirm.resource." + s.resourceName()).getString();
             y = HudKit.barRow(g, font, x, y, w, label, Math.round(s.resource()) + "", 0.8f, RESOURCE, colour);
         }
-        String line = "◆ " + Component.translatable("flow.noirm.position." + s.position()).getString()
-                + "  " + (s.index() + 1) + "/" + s.count();
+        String line = "◆ " + Component.translatable("flow.noirm.position." + s.position()).getString() + "  ";
         HudKit.text(g, font, line, x, y, Theme.TEXT, 0.9f);
+        int px = x + font.width(line);
+        // The string: one pip per hit before the finisher, filled as you land them, then the finisher's star, lit
+        // (gold, with its name) when the next press throws it.
+        int before = Math.max(0, s.length() - 1);
+        for (int i = 0; i < before; i++) {
+            String pip = i < s.hits() ? "●" : "○";
+            HudKit.text(g, font, pip, px, y, i < s.hits() ? colour : Theme.TEXT_DIM, 0.9f);
+            px += font.width(pip) + 1;
+        }
+        boolean ready = s.length() > 0 && s.hits() >= before;
+        if (s.length() > 0) {
+            String star = ready ? "✦ " + Component.translatable("flow.noirm.finisher").getString() : "✧";
+            HudKit.text(g, font, star, px + 2, y, ready ? 0xFFFFC040 : Theme.TEXT_DIM, ready ? 1f : 0.9f);
+            px += font.width(star) + 2;
+        }
         if (s.stage() > 0) {
             Component mode = Component.translatable(s.stage() >= 2 ? "flow.noirm.mode.awakened" : "flow.noirm.mode.monster");
-            HudKit.text(g, font, mode, x + font.width(line) + Theme.S4, y, 0xFFE03030, 1f);
+            HudKit.text(g, font, mode, px + Theme.S4, y, 0xFFE03030, 1f);
         }
         return y + Theme.LINE + 2;
     }

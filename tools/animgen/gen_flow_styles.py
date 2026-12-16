@@ -229,7 +229,7 @@ g.fmove("monster_shred", "jab", "prowl", "", (5, 3, 4, 2), H(0, 14, 2.8, 180, 0.
 g.fmove("monster_pounce", "break", "feral", "prowl", (10, 3, 7, 4), H(0, 30, 3.4, 120, 1.4, 14, 5, 1.0, dmg=1.3, lunge=3.0),
         anim=leap_strike(MONSTER, FERAL(torso=(60, 0, 0, 22)), MONSTER(torso=(16, 0, 0, 6), left_arm=(-130, 30, -20, 10),
                                                                        right_arm=(-130, -30, 20, 10)), rise=7.0, drive=-14.0))
-g.fmove("monster_rend", "finisher", "prowl", "prowl", (14, 3, 8, 5), H(0, 40, 3.0, 170, 1.6, 18, 6, 1.3, dmg=1.4, lunge=0.8, ender="splat"),
+g.fmove("monster_rend", "finisher", "prowl", "prowl", (14, 3, 8, 5), H(0, 40, 3.0, 170, 1.6, 18, 5, 1.3, dmg=1.4, lunge=0.8, ender="splat"),
         (MONSTER(torso=(-24, -50, 0, -8), left_arm=(-170, 50, -30, 50), right_arm=(-170, -50, 30, 50)).add(body=dict(pos=(0, 1, 2))),
          MONSTER(torso=(54, 20, 0, 16), left_arm=(-30, -40, -10, 10), right_arm=(-30, 40, 10, 10)).add(body=dict(pos=(0, -4, -6)))),
         start=MONSTER)

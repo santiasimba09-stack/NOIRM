@@ -72,9 +72,31 @@ public final class FlowBook {
         return learned.containsKey(move);
     }
 
-    /** Learns {@code move}; false if it was known already. */
+    /**
+     * The most moves a Garou keeps learned: past it, learning one forgets the oldest that isn't mastered yet (or the
+     * oldest of all, if every one is), so the auto-guard can't grow to cover every move in the game.
+     */
+    public static final int MAX_LEARNED = 12;
+
+    /** Learns {@code move}; false if it was known already. May forget an old one ({@link #MAX_LEARNED}). */
     public boolean learn(String move) {
-        return learned.putIfAbsent(move, 0) == null;
+        if (learned.putIfAbsent(move, 0) != null) {
+            return false;
+        }
+        while (learned.size() > MAX_LEARNED) {
+            String drop = null;
+            for (Map.Entry<String, Integer> e : learned.entrySet()) {
+                if (!e.getKey().equals(move) && e.getValue() < GarouStyle.PRACTICE_MASTERED) {
+                    drop = e.getKey();
+                    break;
+                }
+            }
+            if (drop == null) {
+                drop = learned.keySet().iterator().next();
+            }
+            learned.remove(drop);
+        }
+        return true;
     }
 
     public int practice(String move) {

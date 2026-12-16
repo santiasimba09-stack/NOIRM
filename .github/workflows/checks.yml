@@ -42,3 +42,5 @@ jobs:
           PY
       - name: Game tests schedule nothing inside a scheduled callback
         run: python3 tools/dev/check_gametests.py
+      - name: Combat moves line up with their animations (and stay under the hit-stop cap)
+        run: python3 tools/animgen/check_moves.py

@@ -9,6 +9,7 @@ import com.noirm.client.anim.SkeletonPose.Bone;
 import com.noirm.combat.AttackInput;
 import com.noirm.combat.CombatData;
 import com.noirm.combat.CombatMove;
+import com.noirm.combat.CombatPhase;
 import com.noirm.combat.CombatState;
 import com.noirm.combat.CombatStates;
 import com.noirm.combat.CombatStyle;
@@ -142,8 +143,44 @@ public final class FlowGameTests {
         state.setFlowPosition("prowl");
         helper.assertTrue(CombatSystem.requestAttack(garou, AttackInput.HEAVY), "Dirty Step starts");
         helper.assertTrue("feral".equals(state.flowPosition()), "and leaves him in Feral: " + state.flowPosition());
-        helper.assertTrue(state.flowString() == 0, "a fresh string: " + state.flowString());
+        helper.assertTrue(state.flowString() == 1, "the first hit of a fresh string: " + state.flowString());
         helper.succeed();
+    }
+
+    /**
+     * Real presses, chained as a player mashes: Garou's string is 5 long, so presses 1-4 throw deck moves and the 5th
+     * (and never the 6th) is a finisher; the press after it opens a fresh string. This is the timing the HUD's pips show.
+     */
+    @GameTest(template = "empty", batch = "noirm_flow_chain", timeoutTicks = 400)
+    public static void theFifthPressIsTheFinisher(GameTestHelper helper) {
+        SparringNinja garou = ninja(helper, "garou", 1.5f, 1.5f);
+        CombatState state = CombatStates.get(garou);
+        java.util.List<ResourceLocation> thrown = new java.util.ArrayList<>();
+        int[] hitsSeen = new int[8];
+        CombatPhase[] last = {CombatPhase.IDLE};
+        helper.onEachTick(() -> {
+            CombatSystem.requestAttack(garou, AttackInput.LIGHT);
+            CombatPhase phase = state.phase();
+            if (phase == CombatPhase.WINDUP && last[0] != CombatPhase.WINDUP && thrown.size() < hitsSeen.length) {
+                hitsSeen[thrown.size()] = FlowSystem.liveHits(state);
+                thrown.add(state.moveId());
+            }
+            last[0] = phase;
+        });
+        helper.succeedWhen(() -> {
+            helper.assertTrue(thrown.size() >= 6, "six presses landed: " + thrown);
+            for (int i = 0; i < 6; i++) {
+                CombatMove move = CombatData.move(thrown.get(i));
+                boolean finisher = move.flow().map(f -> f.weight() == MoveFlow.Weight.FINISHER).orElse(false);
+                helper.assertTrue(finisher == (i == 4), "press " + (i + 1) + " (" + thrown.get(i) + ") "
+                        + (i == 4 ? "is the finisher" : "is not a finisher") + ": " + thrown);
+            }
+            for (int i = 0; i < 5; i++) {
+                helper.assertTrue(hitsSeen[i] == i + 1, "the HUD counts press " + (i + 1) + " as hit " + hitsSeen[i]);
+            }
+            helper.assertTrue(hitsSeen[5] == 1, "the press after the finisher opens a fresh string: " + hitsSeen[5]);
+            garou.discard(); // the lunges may have carried him out of the test's area
+        });
     }
 
     // ------------------------------------------------------------ numbers
@@ -209,6 +246,57 @@ public final class FlowGameTests {
         data(player).flow().setDeckMove("noirm:garou", "prowl", "light", "noirm:garou/mirror_jab");
         helper.assertTrue(!Noirm.id("garou/mirror_jab").equals(FlowSystem.deckMove(player, flow, prowl, "light")),
                 "a mimic move doesn't start from prowl");
+        ResourceLocation garou = Noirm.id("garou");
+        helper.assertTrue(FlowSystem.deckable(garou, step), "a deck move can be picked");
+        helper.assertFalse(FlowSystem.deckable(garou, Noirm.id("garou/prowl_rend")), "a finisher can't");
+        helper.assertFalse(FlowSystem.deckable(garou, Noirm.id("garou/hunting_lunge")), "nor the dash opener");
+        helper.assertFalse(FlowSystem.deckable(garou, Noirm.id("garou/monster_rake")), "nor a Monster Mode move");
+        helper.assertFalse(FlowSystem.deckable(garou, Noirm.id("basic/jab")), "nor another style's");
+        data(player).flow().setDeckMove("noirm:garou", "prowl", "light", "noirm:garou/monster_rake");
+        helper.assertTrue(!Noirm.id("garou/monster_rake").equals(FlowSystem.deckMove(player, flow, prowl, "light")),
+                "a saved pick that breaks the rules is ignored");
+        helper.succeed();
+    }
+
+    /**
+     * Trading blows in Monster Mode slows the drain but can't hold the mode up: each gain feeds at most 2, and 40 in all
+     * (the review found hits taken refilled it to 100 and triggered the Awakening at full health).
+     */
+    @GameTest(template = "empty", batch = "noirm_flow_monster_feed", timeoutTicks = 100)
+    public static void monsterModeCantBeFedForever(GameTestHelper helper) {
+        SparringNinja garou = ninja(helper, "garou", 1.5f, 1.5f);
+        CombatState state = CombatStates.get(garou);
+        GarouStyle.setHunger(garou, GarouStyle.HUNGER_MAX);
+        helper.runAfterDelay(2, () -> {
+            FlowFight fight = state.fight();
+            helper.assertTrue(fight.monsterStage() == 1, "full Hunger: Monster Mode");
+            GarouStyle.setHunger(garou, 20f);
+            GarouStyle.feed(garou, GarouStyle.HUNGER_HIT_TAKEN + GarouStyle.HUNGER_KNOCKDOWN);
+            near(helper, 20f + GarouStyle.MONSTER_FEED, fight.hunger(), "a hit in the mode feeds only a little");
+            for (int n = 0; n < 40; n++) {
+                GarouStyle.feed(garou, GarouStyle.HUNGER_HIT_TAKEN);
+            }
+            near(helper, 20f + GarouStyle.MONSTER_FEED_MAX, fight.hunger(), "and the mode's feeding stops at its cap");
+            helper.assertTrue(fight.monsterStage() == 1 && !fight.awakenedUsed(), "full health: no Awakening, however hard the trade");
+            GarouStyle.calm(garou);
+            helper.succeed();
+        });
+    }
+
+    /** A Garou keeps at most 12 learned moves: the oldest one not yet mastered goes first. */
+    @GameTest(template = "empty")
+    public static void learnedMovesAreCapped(GameTestHelper helper) {
+        FlowBook book = new FlowBook();
+        for (int n = 0; n < FlowBook.MAX_LEARNED + 2; n++) {
+            book.learn("noirm:test/move_" + n);
+            if (n == 0) {
+                book.setPractice("noirm:test/move_0", GarouStyle.PRACTICE_MASTERED);
+            }
+        }
+        helper.assertTrue(book.learnedMoves().size() == FlowBook.MAX_LEARNED, "kept " + book.learnedMoves().size());
+        helper.assertTrue(book.hasLearned("noirm:test/move_0"), "the mastered one stays");
+        helper.assertFalse(book.hasLearned("noirm:test/move_1") || book.hasLearned("noirm:test/move_2"), "the oldest others go");
+        helper.assertTrue(book.hasLearned("noirm:test/move_" + (FlowBook.MAX_LEARNED + 1)), "the newest is in");
         helper.succeed();
     }
 
@@ -269,7 +357,7 @@ public final class FlowGameTests {
         });
     }
 
-    /** GA6 / the design's test: a move that hit him twice is learned, and he guards it on his own 35-45% of the time. */
+    /** GA6: a move that hit him twice is learned, and he guards it on his own about 20% of the time. */
     @GameTest(template = "empty")
     public static void learnedMovesAreAutoGuarded(GameTestHelper helper) {
         SparringNinja garou = ninja(helper, "garou", 1.5f, 1.5f);
@@ -285,7 +373,7 @@ public final class FlowGameTests {
                 guarded++;
             }
         }
-        helper.assertTrue(guarded >= 70 && guarded <= 90, "auto-guarded " + guarded + " of 200 (35-45%)");
+        helper.assertTrue(guarded >= 28 && guarded <= 52, "auto-guarded " + guarded + " of 200 (about 20%)");
         helper.assertFalse(GarouStyle.autoGuard(garou, state, Noirm.id("basic/hook")), "only the learned move");
         helper.succeed();
     }
@@ -368,6 +456,11 @@ public final class FlowGameTests {
             helper.assertTrue(com.noirm.world.wild.WildNinjas.wouldAttack(hero, player), "heroes come for you");
             SparringNinja bystander = ninja(helper, "basic", 1.5f, 0.5f);
             helper.assertFalse(com.noirm.world.wild.WildNinjas.wouldAttack(hero, bystander), "and nobody else");
+            helper.assertTrue(hero.getCustomName() != null && hero.getCustomName().getContents()
+                    instanceof net.minecraft.network.chat.contents.TranslatableContents t && t.getKey().equals("hero.noirm.rank.c"),
+                    "wave 1 are C-Class heroes: " + hero.getCustomName());
+            HeroHunt.tick(helper.getLevel(), player, hunt);
+            helper.assertTrue(hunt.heroes.contains(hero.getUUID()), "a hero still standing keeps the wave up");
             helper.assertTrue(HeroHunt.skipWave(player) == 1 && hunt.heroes.size() == HeroHunt.WAVE_SIZE[1], "wave 2: two heroes");
             helper.assertTrue(HeroHunt.skipWave(player) == 2 && hunt.heroes.size() == HeroHunt.WAVE_SIZE[2], "wave 3: three heroes");
             int ryo = com.noirm.economy.Ryo.balance(player);
@@ -376,8 +469,16 @@ public final class FlowGameTests {
             helper.assertTrue(com.noirm.master.LessonTrials.passed(data, Noirm.id("garou"), garou.lesson("way_of_the_monster").orElseThrow()),
                     "Garou's trial counts the hunt");
             helper.assertFalse(HeroHunt.isHero(hero), "the heroes are gone");
+            // Again the same day: the lesson still counts, the bounty doesn't pay twice (no ryo farm).
+            int paid = com.noirm.economy.Ryo.balance(player);
+            HeroHunt.start(player);
+            HeroHunt.skipWave(player);
+            HeroHunt.skipWave(player);
+            helper.assertTrue(HeroHunt.skipWave(player) == -1, "won again");
+            helper.assertTrue(com.noirm.economy.Ryo.balance(player) == paid, "but the bounty pays once a day");
         } finally {
             HeroHunt.stop(player);
+            HeroHunt.resetReward(player);
             ProgressGameTests.leave(helper, player);
         }
         helper.succeed();

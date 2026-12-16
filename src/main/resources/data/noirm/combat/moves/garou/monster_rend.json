@@ -13,7 +13,7 @@
     "arc": 170,
     "knockback": 1.6,
     "hitstun": 18,
-    "hitstop": 6,
+    "hitstop": 5,
     "shake": 1.3,
     "lunge": 0.8,
     "ender": "splat"
