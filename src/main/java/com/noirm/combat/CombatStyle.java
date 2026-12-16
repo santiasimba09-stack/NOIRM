@@ -28,10 +28,11 @@ import java.util.Optional;
  * @param weapons     the weapon movesets it fights with ({@code ["sword", "katana"]}): a weapon style, an
  *                    alternative to those weapons' own (chosen in the style picker); empty = an unarmed style
  * @param npc         which ninjas favour it ({@link Npc})
+ * @param flow        the combat redesign's positions, deck and resource ({@link FlowStyle}); only the new styles have it
  */
 public record CombatStyle(Map<AttackInput, ResourceLocation> openers, float taijutsu, boolean byakugan, int npcWeight, boolean playable,
                           Map<SubStance, Stance> stances, Optional<ResourceLocation> counter, StyleIdentity identity, Learn learn,
-                          java.util.List<String> weapons, Npc npc) {
+                          java.util.List<String> weapons, Npc npc, Optional<FlowStyle> flow) {
     /** Everyone can grab: styles without their own grab use this one. */
     public static final ResourceLocation DEFAULT_GRAB = Noirm.id("clinch/grab");
     /** The dodge counter for styles without their own. */
@@ -48,7 +49,8 @@ public record CombatStyle(Map<AttackInput, ResourceLocation> openers, float taij
             StyleIdentity.CODEC.optionalFieldOf("identity", StyleIdentity.DEFAULT).forGetter(CombatStyle::identity),
             Learn.CODEC.optionalFieldOf("learn", Learn.FREE).forGetter(CombatStyle::learn),
             Codec.STRING.listOf().optionalFieldOf("weapons", java.util.List.of()).forGetter(CombatStyle::weapons),
-            Npc.CODEC.optionalFieldOf("npc", Npc.ANY).forGetter(CombatStyle::npc)
+            Npc.CODEC.optionalFieldOf("npc", Npc.ANY).forGetter(CombatStyle::npc),
+            FlowStyle.CODEC.optionalFieldOf("flow").forGetter(CombatStyle::flow)
     ).apply(i, CombatStyle::new));
 
     /**

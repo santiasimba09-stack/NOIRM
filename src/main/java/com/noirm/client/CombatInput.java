@@ -91,7 +91,9 @@ public final class CombatInput {
         if (event.isAttack()) {
             event.setCanceled(true);
             event.setSwingHand(false);
-            NoirmNetwork.sendToServer(new CombatInputPackets.Attack(directional(player, AttackInput.LIGHT)));
+            // Sneak + left click: the third deck slot (the old styles answer it as a light attack).
+            NoirmNetwork.sendToServer(new CombatInputPackets.Attack(player.isShiftKeyDown() && !player.isSprinting()
+                    ? AttackInput.THIRD : directional(player, AttackInput.LIGHT)));
         } else if (event.isUseItem() && event.getHand() == InteractionHand.MAIN_HAND && isCombatHand(player.getMainHandItem())
                 && !throwsInstead(player)) {
             event.setCanceled(true);

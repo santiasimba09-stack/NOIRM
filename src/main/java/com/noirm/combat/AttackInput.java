@@ -5,7 +5,8 @@ import net.minecraft.util.StringRepresentable;
 
 /**
  * The attack buttons. LAUNCHER is a heavy attack pressed while crouching; the FORWARD ones are
- * pressed while sprinting (a dash attack), the BACK ones while holding back. GRAB starts a clinch.
+ * pressed while sprinting (a dash attack), the BACK ones while holding back. GRAB starts a clinch. THIRD is Sneak + left
+ * click: the third deck slot of the redesign's styles (N2); the old styles answer it as a light attack.
  */
 public enum AttackInput implements StringRepresentable {
     LIGHT("light"),
@@ -15,7 +16,8 @@ public enum AttackInput implements StringRepresentable {
     FORWARD_HEAVY("forward_heavy"),
     BACK_LIGHT("back_light"),
     BACK_HEAVY("back_heavy"),
-    GRAB("grab");
+    GRAB("grab"),
+    THIRD("third");
 
     public static final Codec<AttackInput> CODEC = StringRepresentable.fromEnum(AttackInput::values);
 
@@ -30,6 +32,7 @@ public enum AttackInput implements StringRepresentable {
         return switch (this) {
             case FORWARD_LIGHT, BACK_LIGHT -> LIGHT;
             case FORWARD_HEAVY, BACK_HEAVY -> HEAVY;
+            case THIRD -> LIGHT;
             default -> null;
         };
     }

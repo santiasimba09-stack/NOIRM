@@ -210,6 +210,13 @@ public final class ShinobiData {
         return styles;
     }
 
+    /** The combat redesign: deck picks, move mastery, Garou's learned moves and fragments ({@code combat.FlowSystem}). */
+    private final com.noirm.combat.FlowBook flow = new com.noirm.combat.FlowBook();
+
+    public com.noirm.combat.FlowBook flow() {
+        return flow;
+    }
+
     public TrainingData training() {
         return training;
     }
@@ -524,6 +531,7 @@ public final class ShinobiData {
         tag.put("Creations", creations.save());
         tag.put("Pills", pills.save());
         tag.put("Styles", styles.save());
+        tag.put("Flow", flow.save());
         tag.put("Talents", talents.save());
         tag.put("ChakraIdentity", chakraIdentity.save());
         tag.put("Hound", hound.save());
@@ -568,6 +576,7 @@ public final class ShinobiData {
         creations.load(tag.getList("Creations", net.minecraft.nbt.Tag.TAG_COMPOUND));
         pills.load(tag.getCompound("Pills"));
         styles.load(tag.getCompound("Styles"));
+        flow.load(tag.getCompound("Flow"));
         talents.load(tag.getCompound("Talents"));
         chakraIdentity.load(tag.getCompound("ChakraIdentity"));
         hound.load(tag.getCompound("Hound"));

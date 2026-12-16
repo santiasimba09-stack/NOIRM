@@ -213,6 +213,7 @@ public final class CombatSystem {
         }
         state.combatMode = enabled;
         if (!enabled) {
+            FlowSystem.reset(state);
             state.wantsGuard = false;
             stopGuard(entity, state);
             clearBuffer(state);
@@ -400,6 +401,7 @@ public final class CombatSystem {
             return;
         }
         state.clock = entity.level().getGameTime();
+        FlowSystem.tick(entity, state);
         if (state.timeScaleTicks > 0 && --state.timeScaleTicks == 0) {
             state.timeScale = 1f;
         }
@@ -636,6 +638,11 @@ public final class CombatSystem {
             CombatMove grab = CombatData.move(state.clinchMove);
             return grab == null ? null : route(grab, input);
         }
+        // The redesign's flow styles: the position's deck and finisher decide (FlowSystem); old styles fall through.
+        ResourceLocation flow = FlowSystem.resolve(entity, state, from, input);
+        if (flow != null) {
+            return flow;
+        }
         if (from != null) {
             CombatMove previous = CombatData.move(from);
             ResourceLocation next = previous == null ? null : route(previous, input);
@@ -713,7 +720,10 @@ public final class CombatSystem {
         // A counter stance just parried: this attack is the style's counter, thrown at once (no slip: rooted).
         boolean riposte = state.riposte && !dodgeCounter && input != AttackInput.GRAB;
         state.riposte = false;
-        ResourceLocation id = dodgeCounter || riposte ? dodgeCounterMove(entity) : resolveMove(entity, from, input);
+        // Eat It throws back a copy of the move that hit (riposteMove); other ripostes use the style's counter.
+        ResourceLocation id = riposte && state.riposteMove != null ? state.riposteMove
+                : dodgeCounter || riposte ? dodgeCounterMove(entity) : resolveMove(entity, from, input);
+        state.riposteMove = null;
         CombatMove move = id == null ? null : CombatData.move(id);
         if (move == null) {
             return false;
@@ -780,6 +790,7 @@ public final class CombatSystem {
         state.dashStrike = dash;
         CombatMove previous = from == null ? null : CombatData.move(from);
         state.comboDepth = !dodgeCounter && !riposte && previous != null && route(previous, input) != null ? state.comboDepth + 1 : 0;
+        FlowSystem.onStart(entity, state, id, move, dodgeCounter || riposte ? null : from); // positions, strings (and the depth)
         state.patternFrom = state.comboDepth > 0 ? from : null;
         PatternMemory.onAttack(entity, id, state.patternFrom); // ninjas fighting you remember your strings
 
@@ -905,6 +916,10 @@ public final class CombatSystem {
         CombatStyle style = CombatData.style(styleFor(entity));
         CombatStyle.Stance stance = style == null ? null : style.stance(sub);
         ResourceLocation animation = stance == null ? null : stance.animation();
+        ResourceLocation position = FlowSystem.stance(entity, state, sub);
+        if (position != null) {
+            animation = position; // a flow style stands in its position's stance
+        }
         int switchTicks = stance == null ? 2 : stance.switchTicks();
         if (sub != state.subStance || !java.util.Objects.equals(animation, state.stanceAnimation) || switchTicks != state.stanceSwitch) {
             state.subStance = sub;
@@ -1168,7 +1183,8 @@ public final class CombatSystem {
                 enterPhase(entity, state, CombatPhase.ACTIVE, state.move.timing().active());
                 onActiveStart(entity, state);
             }
-            case ACTIVE -> enterPhase(entity, state, CombatPhase.RECOVERY, state.move.timing().recovery());
+            case ACTIVE -> enterPhase(entity, state, CombatPhase.RECOVERY,
+                    Math.max(1, state.move.timing().recovery() - FlowSystem.recoveryCut(entity, state.moveId, state.move)));
             case RECOVERY -> {
                 state.comboFrom = state.moveId;
                 state.comboResetTicks = COMBO_RESET_TICKS;
@@ -1252,11 +1268,20 @@ public final class CombatSystem {
             onDodged(target, targetState, attacker);
             return;
         }
+        if (outcome == Outcome.HIT && GarouStyle.autoGuard(target, targetState, attackerState.moveId)) {
+            outcome = Outcome.GUARDED; // Garou has seen this one: he blocks it by himself
+            CombatEffects.guarded(target);
+        }
         // A counter (after a just-frame parry) can't be guarded or parried.
         boolean counter = attackerState.hasCounter();
         // ...and neither can a blow whose red tell said so (a strong NPC's unblockable move): only a dodge works.
         if ((counter || attackerState.unblockable) && (outcome == Outcome.GUARDED || outcome == Outcome.PARRIED)) {
             outcome = Outcome.HIT;
+        }
+        if ((outcome == Outcome.GUARDED || outcome == Outcome.PARRIED) && move.hit().clinch() == CombatMove.Hit.Clinch.NONE
+                && GarouStyle.canEatIt(target, targetState)) {
+            eatIt(attacker, attackerState, target, targetState, move);
+            return;
         }
         if (outcome == Outcome.PARRIED) {
             onParried(target, targetState, attacker);
@@ -1313,6 +1338,9 @@ public final class CombatSystem {
         if (style.strike().momentum() > 0f && attackerState.comboDepth > 0) {
             damage *= 1f + Math.min(style.strike().momentumMax(), style.strike().momentum() * attackerState.comboDepth);
         }
+        // The redesign: move mastery, the style circle, Garou's exchanges and Monster Mode (both sides).
+        damage *= FlowSystem.damageMultiplier(attacker, attackerState, attackerState.moveId, move) * GarouStyle.damageTaken(targetState);
+        posture *= FlowSystem.postureMultiplier(attacker, attackerState, attackerState.moveId, move, target);
         // The defender's style: an armoured strike in progress shrugs off part of the hit and doesn't flinch.
         StyleIdentity.Guard defence = StyleSystem.identityOf(target).guard();
         float armour = armourOf(targetState);
@@ -1336,7 +1364,7 @@ public final class CombatSystem {
             float sturdy = guardKept(target); // the guard perk (Hyūga): a sturdier guard
             absorbGuardedHit(target, targetState, posture * (shield ? SHIELD_POSTURE_MULTIPLIER : defence.posture()) * sturdy, damage);
             float kept = Math.max(gentleFist ? Byakugan.GENTLE_FIST_GUARD : (shield ? SHIELD_DAMAGE_MULTIPLIER : defence.keep()) * sturdy, pierce);
-            damage *= kept;
+            damage *= FlowSystem.guardKeep(move, kept); // a blocked break still lets half through
         } else {
             if (!guardBroken) {
                 addPosture(target, targetState, posture * UNGUARDED_POSTURE_RATIO);
@@ -1366,6 +1394,7 @@ public final class CombatSystem {
         }
         attacker.setLastHurtMob(target); // like a vanilla attack: crew mates fight what their leader fights
         attackerState.lastHitDealt = now;
+        FlowSystem.onHitLanded(attacker, attackerState, target, targetState, attackerState.moveId, move, guarded);
         CombatMove.Hit.Ender ender = guarded ? CombatMove.Hit.Ender.NONE : hit.ender();
         applyWeaponEffects(attacker, target, guarded, firstOfSwing);
 
@@ -1427,6 +1456,40 @@ public final class CombatSystem {
         CombatEffects.hitLanded(attacker, target, move, guarded, targetState);
         if (ender != CombatMove.Hit.Ender.NONE || splatted) {
             CombatEffects.ender(attacker, target, splatted ? CombatMove.Hit.Ender.SPLAT : ender, hit);
+        }
+    }
+
+    /**
+     * Garou's Eat It: guard + sneak as a hit lands. He takes it at half damage on purpose (a little comes back as
+     * health, Hunger rises) and throws the very same move straight back (GarouStyle).
+     */
+    private static void eatIt(LivingEntity attacker, CombatState attackerState, LivingEntity target, CombatState targetState, CombatMove move) {
+        long now = attacker.level().getGameTime();
+        float damage = move.hit().damage() * Perception.damageMultiplier(attacker)
+                * FlowSystem.damageMultiplier(attacker, attackerState, attackerState.moveId, move) * GarouStyle.EAT_IT_TAKEN;
+        targetState.lastHitTaken = now;
+        boolean hurt;
+        applyingHit = true;
+        try {
+            target.invulnerableTime = 0;
+            hurt = ChakraReinforcement.hurt(target, damageSource(attacker), damage, ChakraReinforcement.Kind.MELEE);
+        } finally {
+            applyingHit = false;
+        }
+        attackerState.lastHitDealt = now;
+        GarouStyle.ateIt(target, targetState, hurt ? damage : 0f);
+        FlowSystem.onHitLanded(attacker, attackerState, target, targetState, attackerState.moveId, move, true);
+        attackerState.hitstop = Math.max(attackerState.hitstop, 3);
+        targetState.hitstop = Math.max(targetState.hitstop, 3);
+        CombatEffects.hitstop(attacker, target, 3);
+        ResourceLocation copy = attackerState.moveId;
+        CombatMove copied = copy == null ? null : CombatData.move(copy);
+        stopGuard(target, targetState); // the guard comes back up after (the button is still held)
+        targetState.riposte = true;
+        targetState.riposteMove = copied != null && copied.hit().clinch() == CombatMove.Hit.Clinch.NONE ? copy : null;
+        if (!startAttack(target, targetState, AttackInput.LIGHT)) {
+            targetState.riposte = false;
+            targetState.riposteMove = null;
         }
     }
 
@@ -1622,6 +1685,7 @@ public final class CombatSystem {
         }
         clearBuffer(state);
         state.comboFrom = null;
+        FlowSystem.reset(state); // hit: back to the first position
         if (state.clinchTarget != null) {
             releaseClinch(entity, state); // hit while grappling: you let go
         }
