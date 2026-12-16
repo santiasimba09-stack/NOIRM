@@ -17,6 +17,7 @@ import com.noirm.dojutsu.kamui.Kamui;
 import com.noirm.dojutsu.kamui.KamuiData;
 import com.noirm.dojutsu.kamui.KamuiRegistry;
 import com.noirm.dojutsu.kamui.KamuiSpace;
+import com.noirm.dojutsu.kamui.KamuiVortex;
 import com.noirm.entity.SparringNinja;
 import com.noirm.jutsu.JutsuBehaviors;
 import com.noirm.jutsu.JutsuCaster;
@@ -240,6 +241,9 @@ public final class KamuiGameTests {
         ResourceLocation phase = Noirm.id("mangekyo/kamui_phase");
         cast(player, phase, 1f);
         helper.assertTrue(Kamui.isKamuiPhased(player) && Kamui.phaseTicksLeft(player) > 0, "intangible");
+        helper.assertTrue(helper.getLevel().getEntitiesOfClass(KamuiVortex.class, player.getBoundingBox().inflate(3))
+                .stream().anyMatch(v -> v.isVeil() && v.targetId() == player.getId()), "a veil shows the others you're intangible");
+        helper.assertTrue(JutsuCaster.cost(player, phase, JutsuData.get(phase)) == 0f, "turning solid again costs nothing");
         helper.assertTrue(data(player).eyes().strain(EyeSide.RIGHT) > 0 && data(player).eyes().strain(EyeSide.LEFT) == 0, "the right eye strains");
         AttackEntityEvent swing = new AttackEntityEvent(player, ninja);
         MinecraftForge.EVENT_BUS.post(swing);
@@ -251,6 +255,12 @@ public final class KamuiGameTests {
         PlayerInteractEvent.RightClickItem use = new PlayerInteractEvent.RightClickItem(player, InteractionHand.MAIN_HAND);
         MinecraftForge.EVENT_BUS.post(use);
         helper.assertTrue(use.isCanceled(), "nor using what you hold (a bow, a kunai, food)");
+        net.minecraft.world.entity.item.ItemEntity lying = new net.minecraft.world.entity.item.ItemEntity(helper.getLevel(),
+                player.getX(), player.getY(), player.getZ(), new ItemStack(net.minecraft.world.item.Items.STICK));
+        net.minecraftforge.event.entity.player.EntityItemPickupEvent pickup =
+                new net.minecraftforge.event.entity.player.EntityItemPickupEvent(player, lying);
+        MinecraftForge.EVENT_BUS.post(pickup);
+        helper.assertTrue(pickup.isCanceled(), "nor picking things up: they fall through your hands");
         cast(player, phase, 1f);
         helper.assertFalse(Kamui.isKamuiPhased(player), "solid again");
         cast(player, phase, 1f);
@@ -373,9 +383,36 @@ public final class KamuiGameTests {
             }
             helper.assertTrue(!now.isRemoved(), "still held, not lost to the void: " + now.getRemovalReason());
             helper.assertTrue(now.getY() > KamuiSpace.ARRIVAL_Y - 2, "caught and back on the slab: " + now.getY());
-            KamuiData.get(kamui.getServer()).free(id);
+            KamuiSpace.forget(kamui.getServer(), id);
             now.discard();
         });
+    }
+
+    @GameTest(template = "empty", batch = "noirm_kamui_safe")
+    public static void leavingTheKamuiLandsOnGroundNotInTheAirOrInLava(GameTestHelper helper) {
+        floor(helper);
+        ServerLevel level = helper.getLevel();
+        // Over a drop: out in the air above the floor, you land on the floor, not mid-air.
+        Vec3 high = helper.absoluteVec(new Vec3(1.5, 2, 1.5));
+        Vec3 landed = KamuiSpace.safeSpot(level, high);
+        helper.assertTrue(landed != null && Math.abs(landed.y - helper.absoluteVec(new Vec3(0, 1, 0)).y) < 0.01,
+                "down to the floor: " + landed);
+        // Over lava: never on top of it or in it.
+        helper.setBlock(new BlockPos(1, 0, 1), Blocks.LAVA);
+        Vec3 overLava = KamuiSpace.safeSpot(level, helper.absoluteVec(new Vec3(1.5, 1, 1.5)));
+        if (overLava != null) {
+            BlockPos feet = BlockPos.containing(overLava);
+            helper.assertTrue(level.getFluidState(feet.below()).isEmpty() && level.getFluidState(feet).isEmpty(),
+                    "not on or in lava: " + overLava);
+        }
+        // And a fire at head height is no place to stand either.
+        helper.setBlock(new BlockPos(1, 0, 1), Blocks.STONE);
+        helper.setBlock(new BlockPos(1, 2, 1), Blocks.FIRE);
+        Vec3 underFire = KamuiSpace.safeSpot(level, helper.absoluteVec(new Vec3(1.5, 1, 1.5)));
+        helper.assertTrue(underFire == null || Math.abs(underFire.y - helper.absoluteVec(new Vec3(0, 1, 0)).y) > 0.01,
+                "not under a fire: " + underFire);
+        helper.setBlock(new BlockPos(1, 2, 1), Blocks.AIR);
+        helper.succeed();
     }
 
     // ------------------------------------------------------------ helpers

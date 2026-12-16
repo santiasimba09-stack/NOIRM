@@ -918,6 +918,9 @@ public final class JutsuCaster {
         if (def.chakraFree()) {
             return 0f; // a body art (the Hyūga's Gentle Fist techniques): no chakra at all (docs/WAVE_HYUGA.md)
         }
+        if (com.noirm.dojutsu.MangekyoAbility.KAMUI_PHASE.equals(id) && com.noirm.dojutsu.kamui.Kamui.isKamuiPhased(caster)) {
+            return 0f; // turning solid again is free: only going intangible costs (docs/WAVE_EYES.md)
+        }
         float cost = def.chakraCost() * (1.5f - 0.5f * affinity(caster, id, def)) * com.noirm.training.Supplementary.costMultiplier(caster);
         if (caster instanceof Player player) {
             ShinobiData data = ShinobiCapability.get(player).orElse(null);

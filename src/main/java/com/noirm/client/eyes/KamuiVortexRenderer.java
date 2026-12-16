@@ -24,6 +24,7 @@ import org.joml.Matrix4f;
  * space bends at the edge; a pale halo brightens once the barrier is big enough to take the target whole.
  * Snapping shut, it spins up and shrinks to a point. A flash (the right eye) is a quick, smaller swirl that opens
  * and closes round the user (in first person, {@link KamuiScreenSwirl} draws it round the screen's edges instead).
+ * A veil (the right eye's user while intangible) is a faint, slow ripple round the body that never fills in.
  * Every layer sits a little in front of the target, toward the camera, so the body doesn't hide it.
  * Textures: {@code tools/kamuigen/gen_kamui.py}.
  */
@@ -39,6 +40,11 @@ public class KamuiVortexRenderer extends EntityRenderer<KamuiVortex> {
     @Override
     public void render(KamuiVortex vortex, float yaw, float partialTick, PoseStack pose, MultiBufferSource buffers, int light) {
         float t = vortex.tickCount + partialTick;
+        if (vortex.isVeil()) {
+            veil(vortex, t, pose, buffers);
+            super.render(vortex, yaw, partialTick, pose, buffers, light);
+            return;
+        }
         boolean flash = vortex.mode() == 3;
         float closing = vortex.closing(partialTick);
         float grow = flash ? 0.9f * vortex.flashWave(partialTick) : 0.25f + 0.85f * Mth.clamp(vortex.progress(), 0f, 1f);
@@ -80,6 +86,27 @@ public class KamuiVortexRenderer extends EntityRenderer<KamuiVortex> {
         }
         pose.popPose();
         super.render(vortex, yaw, partialTick, pose, buffers, light);
+    }
+
+    /**
+     * Intangible: a faint rim and thin arms round the body, turning slowly and breathing, the outline of the body
+     * half gone into the other side. Not drawn on your own camera in first person (the HUD shows the phase).
+     */
+    private void veil(KamuiVortex vortex, float t, PoseStack pose, MultiBufferSource buffers) {
+        Minecraft mc = Minecraft.getInstance();
+        Entity target = vortex.level().getEntity(vortex.targetId());
+        if (target == null || target == mc.getCameraEntity() && mc.options.getCameraType().isFirstPerson()) {
+            return;
+        }
+        float fadeIn = Mth.clamp(t / 10f, 0f, 1f); // after the flash, not on top of it
+        float breathe = 1f + 0.06f * Mth.sin(t * 0.25f);
+        float size = vortex.size() * 1.55f * breathe;
+        pose.pushPose();
+        pose.mulPose(entityRenderDispatcher.cameraOrientation());
+        pose.mulPose(Axis.YP.rotationDegrees(180f));
+        layer(pose, buffers, RING, size * 1.1f, t * 0.8f, 0x2C, 0x2A, 0x38, (int) (110 * fadeIn));
+        layer(pose, buffers, ARMS, size, -t * 1.2f, 0x9A, 0x9E, 0xB4, (int) ((38 + 14 * Mth.sin(t * 0.4f)) * fadeIn));
+        pose.popPose();
     }
 
     private static void layer(PoseStack pose, MultiBufferSource buffers, ResourceLocation texture, float size, float degrees,

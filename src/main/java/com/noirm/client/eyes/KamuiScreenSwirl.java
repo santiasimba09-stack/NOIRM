@@ -22,7 +22,9 @@ import net.minecraftforge.fml.common.Mod;
  * ({@link KamuiTwist#start}) gives a lighter one.
  */
 public final class KamuiScreenSwirl {
-    private static final ResourceLocation RING = Noirm.id("textures/entity/kamui_vortex_ring.png");
+    /** The vortex's rim at 512 px: it's stretched across the whole screen, where the 64 px one would show its pixels. */
+    private static final ResourceLocation RING = Noirm.id("textures/entity/kamui_vortex_ring_screen.png");
+    private static final int RING_SIZE = 512;
 
     private KamuiScreenSwirl() {}
 
@@ -65,7 +67,7 @@ public final class KamuiScreenSwirl {
         graphics.pose().translate(cx, cy, 0);
         graphics.pose().mulPose(Axis.ZP.rotationDegrees(degrees));
         RenderSystem.setShaderColor(r, g, b, Mth.clamp(a, 0f, 1f));
-        graphics.blit(texture, -s / 2, -s / 2, s, s, 0f, 0f, 64, 64, 64, 64);
+        graphics.blit(texture, -s / 2, -s / 2, s, s, 0f, 0f, RING_SIZE, RING_SIZE, RING_SIZE, RING_SIZE);
         graphics.pose().popPose();
     }
 

@@ -8,12 +8,14 @@ Our own designs from written descriptions (no franchise art):
 - kamui_vortex: white spiral arms fading outward, on transparent (tinted and layered by the renderer).
 - kamui_vortex_core: a soft round dark core with a tight spiral, on transparent.
 - kamui_vortex_ring: a thin dark rim with a slow ripple (space bending at the vortex's edge), on transparent.
+- kamui_vortex_ring_screen: the same rim at 512x512, for the first-person swirl drawn across the whole screen.
 - eyepatch: a dark cloth patch over the left eye on a thin band around the head (armour layer, 256x128 like the
   other gear) and its 16x16 item icon.
 
 Writes (seeded: reruns give the same bytes):
     src/main/resources/assets/noirm/textures/block/kamui_stone.png, kamui_stone_dark.png  (16x16)
-    src/main/resources/assets/noirm/textures/entity/kamui_vortex.png, kamui_vortex_core.png, kamui_vortex_ring.png  (64x64)
+    src/main/resources/assets/noirm/textures/entity/kamui_vortex.png, kamui_vortex_core.png, kamui_vortex_ring.png  (64x64),
+        kamui_vortex_ring_screen.png  (512x512)
     src/main/resources/assets/noirm/textures/models/armor/eyepatch_layer_1.png  (256x128)
     src/main/resources/assets/noirm/textures/item/eyepatch.png  (16x16)
 
@@ -181,6 +183,7 @@ def main():
     save(vortex(64, 3, 2.4, 2.2, 0x4A3E3), "entity", "kamui_vortex.png")
     save(vortex(64, 4, 3.2, 1.5, 0x4A3E4, core=True), "entity", "kamui_vortex_core.png")
     save(ring(64, 0x4A3E5), "entity", "kamui_vortex_ring.png")
+    save(ring(512, 0x4A3E5), "entity", "kamui_vortex_ring_screen.png")  # stretched across the screen: needs the pixels
     eyepatch()
 
 

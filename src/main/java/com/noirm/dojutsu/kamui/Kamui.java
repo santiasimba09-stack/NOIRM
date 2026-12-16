@@ -347,6 +347,7 @@ public final class Kamui {
         if (caster.level() instanceof ServerLevel level) {
             KamuiSpace.warpSound(level, caster.position(), 0.7f);
             KamuiVortex.flash(level, caster); // the body twists into the other side
+            KamuiVortex.veil(level, caster); // and ripples while it stays there, for everyone to see
         }
         syncSoon(caster);
     }
@@ -664,6 +665,21 @@ public final class Kamui {
 
     @SubscribeEvent
     public static void breakBlock(PlayerEvent.BreakSpeed event) {
+        if (isKamuiPhased(event.getEntity())) {
+            event.setCanceled(true);
+        }
+    }
+
+    /** ...or picking up what lies on the ground: it falls through intangible hands. */
+    @SubscribeEvent
+    public static void pickUp(net.minecraftforge.event.entity.player.EntityItemPickupEvent event) {
+        if (isKamuiPhased(event.getEntity())) {
+            event.setCanceled(true);
+        }
+    }
+
+    @SubscribeEvent
+    public static void pickUpXp(net.minecraftforge.event.entity.player.PlayerXpEvent.PickupXp event) {
         if (isKamuiPhased(event.getEntity())) {
             event.setCanceled(true);
         }

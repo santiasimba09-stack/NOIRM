@@ -67,6 +67,13 @@ public final class MangekyoAbilities {
     /** Kamui's warp sends a target this far away (blocks, random direction). */
     public static final double KAMUI_WARP_MIN = 8;
     public static final double KAMUI_WARP_MAX = 14;
+    /**
+     * An NPC's Kamui reach, damage and posture: its own, as {@code kamui.json} now holds the players' left eye
+     * (charged, 24 blocks), and NPCs keep the old single Kamui.
+     */
+    public static final double KAMUI_NPC_RANGE = 10;
+    public static final float KAMUI_NPC_DAMAGE = 6f;
+    public static final float KAMUI_NPC_POSTURE = 30f;
     /** Izanagi: extra strain when it actually rewrites a death (the eye pays for it). */
     public static final float IZANAGI_TRIGGER_STRAIN = 20f;
     /** Izanagi restores at least this share of max health. */
@@ -266,7 +273,7 @@ public final class MangekyoAbilities {
     // ---------------------------------------------------------------- Kamui
 
     /**
-     * Looking at someone: they're warped away (hurt and thrown {@link #KAMUI_WARP_MIN}–
+     * The NPCs' Kamui (players use {@code dojutsu/kamui/Kamui}). Looking at someone: they're warped away (hurt and thrown {@link #KAMUI_WARP_MIN}–
      * {@link #KAMUI_WARP_MAX} blocks). Looking at a projectile coming in: it's swallowed. Neither
      * (or crouching): you turn intangible for {@code duration} ticks; hits and projectiles pass.
      */
@@ -274,11 +281,11 @@ public final class MangekyoAbilities {
         LivingEntity caster = ctx.caster();
         JutsuDefinition.Params p = ctx.params();
         float power = ctx.power() * Mangekyo.powerScale(caster);
-        LivingEntity target = caster.isShiftKeyDown() ? null : lookTarget(caster, p.range(), 8);
-        Projectile projectile = caster.isShiftKeyDown() ? null : incomingProjectile(caster, p.range());
+        LivingEntity target = caster.isShiftKeyDown() ? null : lookTarget(caster, KAMUI_NPC_RANGE, 8);
+        Projectile projectile = caster.isShiftKeyDown() ? null : incomingProjectile(caster, KAMUI_NPC_RANGE);
         if (target != null) {
             Vec3 from = target.position();
-            JutsuEffects.hit(caster, target, p.damage() * power, 0, p.posture() * power, 0, Vec3.ZERO);
+            JutsuEffects.hit(caster, target, KAMUI_NPC_DAMAGE * power, 0, KAMUI_NPC_POSTURE * power, 0, Vec3.ZERO);
             warpAway(target);
             Vfx.spiral(ctx.level(), from, WARP, 1.2f, target.getBbHeight() + 0.4f, 3f);
             Vfx.burst(ctx.level(), Vfx.ring(0x2A2A40, 2.2f, 14), from.add(0, 1, 0), 1, 0, 0);

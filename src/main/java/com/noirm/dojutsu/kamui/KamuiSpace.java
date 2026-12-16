@@ -9,6 +9,7 @@ import com.noirm.science.InnerWorlds;
 import com.noirm.vfx.Vfx;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
@@ -17,6 +18,8 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
@@ -29,6 +32,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.EntityJoinLevelEvent;
+import net.minecraftforge.event.entity.EntityLeaveLevelEvent;
 import net.minecraftforge.event.entity.living.LivingDeathEvent;
 import net.minecraftforge.event.entity.living.LivingEvent;
 import net.minecraftforge.event.level.BlockEvent;
@@ -259,12 +263,9 @@ public final class KamuiSpace {
             }
         }
         if (entity == null) {
-            if (captive != null && !captive.player() && slabLoaded(kamui, data.slot(captive.origin()))) {
-                forget(kamui.getServer(), entityId); // its slab is loaded and it isn't there: gone for good
-            }
-            return null;
+            return null; // not loaded yet (it stays held), or its player is offline (they come out on login)
         }
-        Entity out = move(entity, level, new Vec3(at.x, InnerWorlds.safeY(level, at.x, at.y, at.z), at.z));
+        Entity out = move(entity, level, safeOr(level, at));
         if (out == null) {
             return null; // still inside: still held
         }
@@ -274,19 +275,6 @@ public final class KamuiSpace {
         out.fallDistance = 0;
         departFx(level, out.position(), out);
         return out;
-    }
-
-    /** Whether the creatures on a region's slab (its 3x3 chunks) are loaded. */
-    static boolean slabLoaded(ServerLevel kamui, int slot) {
-        ChunkPos chunk = new ChunkPos(KamuiData.arrivalBlock(slot));
-        for (int dx = -1; dx <= 1; dx++) {
-            for (int dz = -1; dz <= 1; dz++) {
-                if (!kamui.areEntitiesLoaded(ChunkPos.asLong(chunk.x + dx, chunk.z + dz))) {
-                    return false;
-                }
-            }
-        }
-        return true;
     }
 
     /** A captive back where the Kamui took it (the safety release, or its holder is gone). */
@@ -345,10 +333,67 @@ public final class KamuiSpace {
         if (to == null) {
             to = player.server.overworld();
         }
-        double y = InnerWorlds.safeY(to, out.x, out.y, out.z);
-        InnerWorlds.enter(player, to, new Vec3(out.x, y, out.z), player.getYRot());
+        Vec3 land = safeSpot(to, out);
+        if (land == null) {
+            // Nowhere safe near the far end (a sea of lava, a cliff, the Nether's roof): out where they went in.
+            land = entry != null ? safeOr(to, entry.at()) : safeOr(to, out);
+        }
+        InnerWorlds.enter(player, to, land, player.getYRot());
         player.fallDistance = 0;
         departFx(to, player.position(), player);
+        return true;
+    }
+
+    /** How far up or down from the wanted height {@link #safeSpot} looks for ground. */
+    public static final int SAFE_SEARCH = 24;
+
+    /**
+     * The nearest place at (x, z) to stand on, from {@code at}'s height: sturdy ground under the feet, room for a body
+     * (two blocks with nothing solid, no fluid, no fire), no lava below. Looks down first (the closest drop), then up,
+     * {@link #SAFE_SEARCH} blocks each way, never above the dimension's logical height (the Nether's roof). Null if
+     * there is none.
+     */
+    public static Vec3 safeSpot(ServerLevel level, Vec3 at) {
+        BlockPos column = BlockPos.containing(at);
+        level.getChunk(column); // generate and load it
+        int bottom = level.getMinBuildHeight() + 1;
+        int top = Math.min(level.getMaxBuildHeight() - 2, level.getMinBuildHeight() + level.getLogicalHeight() - 2);
+        int start = Mth.clamp(column.getY(), bottom, top);
+        for (int i = 0; i <= SAFE_SEARCH; i++) {
+            if (standable(level, column.atY(start - i), bottom, top)) {
+                return new Vec3(at.x, start - i, at.z);
+            }
+        }
+        for (int i = 1; i <= SAFE_SEARCH; i++) {
+            if (standable(level, column.atY(start + i), bottom, top)) {
+                return new Vec3(at.x, start + i, at.z);
+            }
+        }
+        return null;
+    }
+
+    /** {@link #safeSpot}, else {@code at} as {@link InnerWorlds#safeY} has it (out of the ground, at least). */
+    static Vec3 safeOr(ServerLevel level, Vec3 at) {
+        Vec3 spot = safeSpot(level, at);
+        return spot != null ? spot : new Vec3(at.x, InnerWorlds.safeY(level, at.x, at.y, at.z), at.z);
+    }
+
+    private static boolean standable(ServerLevel level, BlockPos feet, int bottom, int top) {
+        if (feet.getY() < bottom || feet.getY() > top) {
+            return false;
+        }
+        BlockPos below = feet.below();
+        BlockState ground = level.getBlockState(below);
+        if (!ground.isFaceSturdy(level, below, Direction.UP) || !ground.getFluidState().isEmpty() || ground.is(Blocks.MAGMA_BLOCK)) {
+            return false;
+        }
+        for (BlockPos body : new BlockPos[]{feet, feet.above()}) {
+            BlockState state = level.getBlockState(body);
+            if (state.isSuffocating(level, body) || !state.getFluidState().isEmpty() || state.is(BlockTags.FIRE)
+                    || state.is(Blocks.LAVA) || state.is(Blocks.CACTUS) || state.is(Blocks.SWEET_BERRY_BUSH)) {
+                return false;
+            }
+        }
         return true;
     }
 
@@ -424,8 +469,25 @@ public final class KamuiSpace {
             if (entity.level() instanceof ServerLevel level) {
                 arrivalFx(level, at, entity);
             }
+        } else if (!(entity instanceof Player) && entity.tickCount % 20 == 0 && entity.getServer() != null
+                && KamuiData.get(entity.getServer()).captive(entity.getUUID()) != null) {
+            // A held creature stays on its slab, where the held chunks keep it loaded (a flyer, or one knocked off
+            // along the stepping stones, would otherwise wander out of them and be lost to its holder).
+            Vec3 at = arrival(slotAt(entity.getX()));
+            if (Math.abs(entity.getX() - at.x) > LEASH || Math.abs(entity.getZ() - at.z) > LEASH) {
+                Vec3 back = spotOnSlab(slotAt(entity.getX()), 1);
+                entity.teleportTo(back.x, back.y, back.z);
+                entity.setDeltaMovement(Vec3.ZERO);
+                entity.fallDistance = 0;
+                if (entity.level() instanceof ServerLevel level) {
+                    arrivalFx(level, back, entity);
+                }
+            }
         }
     }
+
+    /** How far (each way) a held creature may stray from its slab's centre before it's put back. */
+    static final int LEASH = 12;
 
     @SubscribeEvent
     public static void playerTick(TickEvent.PlayerTickEvent event) {
@@ -517,8 +579,21 @@ public final class KamuiSpace {
         forget(dead.getServer(), dead.getUUID());
     }
 
+    /**
+     * A creature removed inside for good (discarded or killed some way that fires no death event) is no longer held,
+     * so its slab's chunks stop being held once the last one goes. Unloading or changing dimension isn't this.
+     */
+    @SubscribeEvent
+    public static void removed(EntityLeaveLevelEvent event) {
+        Entity entity = event.getEntity();
+        if (!event.getLevel().isClientSide() && event.getLevel() instanceof ServerLevel level && level.dimension() == DIMENSION
+                && !(entity instanceof Player) && entity.getRemovalReason() != null && entity.getRemovalReason().shouldDestroy()) {
+            forget(level.getServer(), entity.getUUID());
+        }
+    }
+
     /** Clears every record of {@code id} being inside (held or walked in). */
-    static void forget(MinecraftServer server, UUID id) {
+    public static void forget(MinecraftServer server, UUID id) {
         KamuiData data = KamuiData.get(server);
         data.leave(id);
         KamuiData.Captive captive = data.free(id);

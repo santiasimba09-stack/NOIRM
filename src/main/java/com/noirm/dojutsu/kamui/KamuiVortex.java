@@ -20,7 +20,10 @@ public class KamuiVortex extends Entity {
     private static final EntityDataAccessor<Integer> TARGET = SynchedEntityData.defineId(KamuiVortex.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Float> PROGRESS = SynchedEntityData.defineId(KamuiVortex.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Float> SIZE = SynchedEntityData.defineId(KamuiVortex.class, EntityDataSerializers.FLOAT);
-    /** 0 growing, 1 ready (big enough to take it whole), 2 snapping shut, 3 a flash (the right eye's swirl, {@link #flash}). */
+    /**
+     * 0 growing, 1 ready (big enough to take it whole), 2 snapping shut, 3 a flash (the right eye's swirl,
+     * {@link #flash}), 4 a veil (a faint ripple that stays on the right eye's user while they're intangible, {@link #veil}).
+     */
     private static final EntityDataAccessor<Byte> MODE = SynchedEntityData.defineId(KamuiVortex.class, EntityDataSerializers.BYTE);
 
     /** Ticks it closes over. */
@@ -65,6 +68,25 @@ public class KamuiVortex extends Entity {
         vortex.follow(who);
         level.addFreshEntity(vortex);
         return vortex;
+    }
+
+    /**
+     * A faint, slow ripple that stays on {@code who} while they're intangible, so everyone can see the body is
+     * half in the other side (blows pass through it). It goes once they're solid again.
+     */
+    public static KamuiVortex veil(ServerLevel level, LivingEntity who) {
+        KamuiVortex vortex = new KamuiVortex(KamuiRegistry.KAMUI_VORTEX.get(), level);
+        vortex.entityData.set(TARGET, who.getId());
+        vortex.entityData.set(SIZE, Math.max(0.8f, Math.max(who.getBbWidth(), who.getBbHeight()) * 0.75f));
+        vortex.entityData.set(MODE, (byte) 4);
+        vortex.follow(who);
+        level.addFreshEntity(vortex);
+        return vortex;
+    }
+
+    /** True for a veil ({@link #veil}). */
+    public boolean isVeil() {
+        return mode() == 4;
     }
 
     /** 0-1-0 over a flash's life (0 for any other vortex). */
@@ -132,6 +154,12 @@ public class KamuiVortex extends Entity {
         }
         if (mode() == 3) {
             if (tickCount >= FLASH_TICKS || target == null) {
+                discard();
+            }
+            return;
+        }
+        if (mode() == 4) {
+            if (target == null || !target.isAlive() || !com.noirm.dojutsu.MangekyoAbilities.isPhased(target)) {
                 discard();
             }
             return;
