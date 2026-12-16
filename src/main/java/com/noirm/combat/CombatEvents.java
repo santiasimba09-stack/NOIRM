@@ -17,6 +17,32 @@ import net.minecraftforge.fml.common.Mod;
 public final class CombatEvents {
     private CombatEvents() {}
 
+    /**
+     * The client made a new body for this player (a respawn, a trip to another dimension, a login): tell it the
+     * combat state again, so its combat mode, guard and stance match the server's. A respawned player is a new
+     * entity and already starts with a fresh state ({@link CombatStates}); this makes sure the client hears it.
+     */
+    @SubscribeEvent
+    public static void respawned(net.minecraftforge.event.entity.player.PlayerEvent.PlayerRespawnEvent event) {
+        resync(event.getEntity());
+    }
+
+    @SubscribeEvent
+    public static void changedDimension(net.minecraftforge.event.entity.player.PlayerEvent.PlayerChangedDimensionEvent event) {
+        resync(event.getEntity());
+    }
+
+    @SubscribeEvent
+    public static void loggedIn(net.minecraftforge.event.entity.player.PlayerEvent.PlayerLoggedInEvent event) {
+        resync(event.getEntity());
+    }
+
+    private static void resync(net.minecraft.world.entity.player.Player player) {
+        if (player instanceof ServerPlayer) {
+            CombatStates.get(player).markDirty();
+        }
+    }
+
     @SubscribeEvent
     public static void livingTick(LivingEvent.LivingTickEvent event) {
         LivingEntity entity = event.getEntity();

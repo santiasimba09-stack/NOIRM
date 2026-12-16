@@ -12,7 +12,6 @@ import net.minecraft.world.entity.player.Player;
 
 import java.util.HashMap;
 import java.util.Map;
-import java.util.WeakHashMap;
 
 /**
  * NOIRM's animation engine for every humanoid fighter (players and NPC ninjas alike), drawn on
@@ -47,6 +46,11 @@ public final class HumanoidAnimator {
     static final float ACTION_FADE_IN = 1.5f;
     static final float ACTION_FADE_OUT = 4f;
     static final float STANCE_FADE = 4f;
+    /**
+     * How far (ticks) an entity's clock may run backwards before its animation state is thrown away. Frames can go
+     * back a fraction of a tick (the inventory preview draws a whole tick ahead); a new body starts again at 0.
+     */
+    static final float RESTART_TICKS = 20f;
     static final float GUARD_FADE = 2.5f;
     static final float STAGGER_FADE_IN = 1.5f;
     static final float STAGGER_FADE_OUT = 4f;
@@ -74,7 +78,7 @@ public final class HumanoidAnimator {
             {6.5f, 0.75f, 1.0f},  // left leg
     };
 
-    private static final Map<LivingEntity, State> STATES = new WeakHashMap<>();
+    private static final Map<LivingEntity, State> STATES = com.noirm.data.BodyMaps.weak();
     /** Actions the server started on players, by entity id (NPCs carry theirs as synced data). */
     private static final Map<Integer, PlayerAction> PLAYER_ACTIONS = new HashMap<>();
     private static final SkeletonPose GUARD = guardPose();
@@ -129,6 +133,14 @@ public final class HumanoidAnimator {
     public static void clear() {
         STATES.clear();
         PLAYER_ACTIONS.clear();
+    }
+
+    /**
+     * A player respawned: the new body keeps the dead one's entity id, so drop the moves the server started on the
+     * dead body (a long one, like meditation, would otherwise be joined by the new body).
+     */
+    public static void forgetPlayer(int entityId) {
+        PLAYER_ACTIONS.remove(entityId);
     }
 
     /** The whole-body transform (the {@code body} bone) for this frame, for the renderer. */
@@ -371,12 +383,24 @@ public final class HumanoidAnimator {
         }
     }
 
+    /**
+     * The entity's clock went back by more than {@link #RESTART_TICKS}: this state belongs to an older life of the body
+     * (its hit-stop, flinch and landing times are on the old clock and would freeze every move). Start over.
+     */
+    static boolean stale(State state, float time) {
+        return !Float.isNaN(state.lastTime) && time < state.lastTime - RESTART_TICKS;
+    }
+
     private static boolean isAngle(int channel) {
         return channel <= SkeletonPose.RZ || channel == SkeletonPose.BEND;
     }
 
     private static State stateFor(LivingEntity entity, float time, float limbSwing, float limbAmount) {
-        State state = STATES.computeIfAbsent(entity, e -> new State());
+        State state = STATES.get(entity);
+        if (state == null || stale(state, time)) {
+            state = new State();
+            STATES.put(entity, state);
+        }
         if (state.lastTime != time) {
             update(entity, state, time, limbSwing, limbAmount);
         }

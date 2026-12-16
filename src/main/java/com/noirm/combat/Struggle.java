@@ -21,7 +21,6 @@ import net.minecraftforge.fml.common.Mod;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.WeakHashMap;
 import java.util.function.Consumer;
 
 /**
@@ -83,8 +82,8 @@ public final class Struggle {
 
     private static Rules rules = Rules.DEFAULT;
     private static final List<Struggle> ACTIVE = new ArrayList<>();
-    private static final Map<LivingEntity, Struggle> BY_FIGHTER = new WeakHashMap<>();
-    private static final Map<LivingEntity, Long> FREE_AT = new WeakHashMap<>();
+    private static final Map<LivingEntity, Struggle> BY_FIGHTER = com.noirm.data.BodyMaps.weak();
+    private static final Map<LivingEntity, Long> FREE_AT = com.noirm.data.BodyMaps.weak();
 
     final LivingEntity a;
     final LivingEntity b;
@@ -114,7 +113,7 @@ public final class Struggle {
 
     /** The struggle {@code entity} is locked in, or null. */
     public static Struggle of(LivingEntity entity) {
-        Struggle s = BY_FIGHTER.get(entity);
+        Struggle s = entity == null ? null : BY_FIGHTER.get(entity);
         return s != null && s.outcome == null ? s : null;
     }
 

@@ -42,5 +42,7 @@ jobs:
           PY
       - name: Game tests schedule nothing inside a scheduled callback
         run: python3 tools/dev/check_gametests.py
+      - name: No new WeakHashMaps keyed by entities (a respawned player shares the dead one's id)
+        run: python3 tools/dev/check_entity_maps.py
       - name: Combat moves line up with their animations (and stay under the hit-stop cap)
         run: python3 tools/animgen/check_moves.py

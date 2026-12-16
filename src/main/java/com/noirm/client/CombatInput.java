@@ -134,6 +134,32 @@ public final class CombatInput {
         }
     }
 
+    /**
+     * Respawned after a death: the fight is over. Combat mode, the guard and the last moves start clean (the server
+     * gives the new body a fresh combat state and says so too). A trip through a portal also makes a new client
+     * body, but the old one is alive then, and the fight goes on.
+     */
+    @SubscribeEvent
+    public static void respawned(ClientPlayerNetworkEvent.Clone event) {
+        if (event.getOldPlayer().isDeadOrDying()) {
+            guardSent = false;
+            ClientCombat.reset();
+            com.noirm.client.anim.HumanoidAnimator.forgetPlayer(event.getOldPlayer().getId());
+        }
+    }
+
+    /**
+     * Another player died and left: forget the moves the server started on their body, or their respawned body (same
+     * entity id) would show the dead one's stance for a few seconds, or rejoin a long move.
+     */
+    @SubscribeEvent
+    public static void playerLeft(net.minecraftforge.event.entity.EntityLeaveLevelEvent event) {
+        if (event.getLevel().isClientSide() && event.getEntity() instanceof net.minecraft.world.entity.player.Player player
+                && player.isDeadOrDying()) {
+            com.noirm.client.anim.HumanoidAnimator.forgetPlayer(player.getId());
+        }
+    }
+
     @SubscribeEvent
     public static void loggingOut(ClientPlayerNetworkEvent.LoggingOut event) {
         guardSent = false;
