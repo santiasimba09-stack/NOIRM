@@ -38,7 +38,7 @@ def findings():
                 continue
             key = DECLARED_KEY.search(code)
             if key is None or entity_like(key.group(1)):
-                found.setdefault(str(path.relative_to(ROOT)), []).append(number)
+                found.setdefault(path.relative_to(ROOT).as_posix(), []).append(number)
     return found
 
 

@@ -16,6 +16,8 @@ combat mode showed only the stance, with no jabs. Fixed here and released on the
   ninja fire marks, impact, movement feel, the animation engine, Monster Mode size and the swing trails. The animation
   engine also starts a body over if its clock runs back more than a second. On respawn the client clears combat mode,
   the guard and the dead body's moves, and the server resends the combat state on respawn, dimension change and login.
+  Other players' bodies drop their dead body's last move too (it showed them in stance for a few seconds), and a
+  downed player killed some other way than the finisher (such as `/kill`) no longer respawns lying prone.
 - **A check so it stays fixed:** `tools/dev/check_entity_maps.py` (in the Data checks CI job) fails on any new
   `WeakHashMap` keyed by entities. 88 older ones (other systems) are listed in its baseline, to move over time.
 - Tests: `RespawnGameTests` (a new body with the dead one's id starts out of combat mode, idle, with free hands, and

@@ -125,7 +125,11 @@ public final class Downed {
             return;
         }
         if (ALLOW.remove(player.getUUID()) || isDowned(player)) {
-            DOWNED.remove(player.getUUID()); // the finisher (or a bleed-out): a real death
+            // The finisher, a bleed-out, or /kill while down: a real death. Stand the body up for every client, or
+            // they would keep the respawned body (same entity id) forced prone.
+            if (DOWNED.remove(player.getUUID()) != null) {
+                setProne(player, false);
+            }
             return;
         }
         DamageSource source = event.getSource();

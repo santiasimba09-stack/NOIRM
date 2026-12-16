@@ -144,7 +144,19 @@ public final class CombatInput {
         if (event.getOldPlayer().isDeadOrDying()) {
             guardSent = false;
             ClientCombat.reset();
-            com.noirm.client.anim.HumanoidAnimator.forgetPlayer(event.getNewPlayer().getId());
+            com.noirm.client.anim.HumanoidAnimator.forgetPlayer(event.getOldPlayer().getId());
+        }
+    }
+
+    /**
+     * Another player died and left: forget the moves the server started on their body, or their respawned body (same
+     * entity id) would show the dead one's stance for a few seconds, or rejoin a long move.
+     */
+    @SubscribeEvent
+    public static void playerLeft(net.minecraftforge.event.entity.EntityLeaveLevelEvent event) {
+        if (event.getLevel().isClientSide() && event.getEntity() instanceof net.minecraft.world.entity.player.Player player
+                && player.isDeadOrDying()) {
+            com.noirm.client.anim.HumanoidAnimator.forgetPlayer(player.getId());
         }
     }
 
