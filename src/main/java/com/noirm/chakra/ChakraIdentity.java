@@ -54,6 +54,10 @@ public final class ChakraIdentity {
     private final EnumMap<Nature, Integer> strengths = new EnumMap<>(Nature.class);
     private final Set<UUID> known = new LinkedHashSet<>();
     private int changes;
+    /** A rare shaped aura this character was born with ("" most people; docs/WAVE_UNIQUE_RUNS.md wave 6). */
+    private String shape = "";
+    /** Whether {@link #shape} has been rolled (identities from before 0.48.0 roll it on first sight). */
+    private boolean shapeRolled;
 
     public boolean rolled() {
         return rolled;
@@ -79,6 +83,26 @@ public final class ChakraIdentity {
         return color;
     }
 
+    /** The shaped aura ({@code data/noirm/aura/shapes/<id>.json}) this character was born with, "" for none. */
+    public String shape() {
+        return shape;
+    }
+
+    public boolean shapeRolled() {
+        return shapeRolled;
+    }
+
+    public void setShape(String id) {
+        shape = id == null ? "" : id;
+        shapeRolled = true;
+        changes++;
+    }
+
+    /** Rolls the shaped aura (one in twenty get one). */
+    public void rollShape(RandomSource random) {
+        setShape(com.noirm.aura.AuraShapes.roll(random));
+    }
+
     public int changes() {
         return changes;
     }
@@ -94,6 +118,7 @@ public final class ChakraIdentity {
 
     public void setTexture(String id) {
         texture = id == null ? "" : id;
+        rollShape(random);
         rolled = true;
         changes++;
     }
@@ -324,6 +349,8 @@ public final class ChakraIdentity {
         ListTag list = new ListTag();
         known.forEach(u -> list.add(StringTag.valueOf(u.toString())));
         tag.put("Known", list);
+        tag.putString("Shape", shape);
+        tag.putBoolean("ShapeRolled", shapeRolled);
         return tag;
     }
 
@@ -341,6 +368,8 @@ public final class ChakraIdentity {
                 strengths.put(n, Mth.clamp(s.getInt(n.getSerializedName()), -1, 1));
             }
         }
+        shape = tag.getString("Shape");
+        shapeRolled = tag.getBoolean("ShapeRolled");
         known.clear();
         for (Tag t : tag.getList("Known", Tag.TAG_STRING)) {
             try {

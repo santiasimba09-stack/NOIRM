@@ -149,6 +149,19 @@ public class CloakLayer<T extends LivingEntity, M extends HumanoidModel<T>> exte
         paths.clear();
     }
 
+    /**
+     * Flame tongues licking off {@code model} in {@code tones} (the personal aura's flames and red spikes,
+     * {@code client/aura/AuraLayer}): {@code count} at Medium, {@code height} blocks tall.
+     */
+    public void auraFlames(PoseStack poseStack, MultiBufferSource buffers, M model, com.noirm.vfx.fx.Tones tones, int count, float height,
+                           float time, int seed, float alpha, VfxSettings.Intensity level) {
+        collect(poseStack, model);
+        flames(buffers, poseStack, level, count, height, time, seed, Chakra.row(tones), alpha, FLAME_ROOT, level.ink ? Chakra.INK : 0);
+        cubes.clear();
+        poses.clear();
+        paths.clear();
+    }
+
     /** The cloak's coat: the body itself drawn glowing in {@code rgb}, see-through by {@code alpha}. */
     private static void coat(PoseStack poseStack, MultiBufferSource buffers, HumanoidModel<?> model, int rgb, float alpha) {
         model.renderToBuffer(poseStack, buffers.getBuffer(COAT_TYPE), LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY,

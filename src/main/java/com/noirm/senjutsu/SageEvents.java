@@ -47,6 +47,18 @@ public final class SageEvents {
     }
 
     /** Nobody dies in the hermit's test: the spirits stop at the floor, and the test is failed. */
+    /** A Sage Mode punch or kick lands: ripples in the school's colour (docs/WAVE_UNIQUE_RUNS.md wave 6). */
+    @SubscribeEvent(priority = EventPriority.LOW)
+    public static void sageHit(LivingHurtEvent event) {
+        if (event.isCanceled() || event.getEntity().level().isClientSide() || event.getAmount() <= 0f) {
+            return;
+        }
+        if (event.getSource().getEntity() instanceof Player attacker && event.getSource().getDirectEntity() == attacker
+                && SageMode.isActive(attacker)) {
+            SageMode.ripple(attacker, event.getEntity());
+        }
+    }
+
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void damage(LivingDamageEvent event) {
         if (event.isCanceled() || !(event.getEntity() instanceof Player player) || player.level().isClientSide()

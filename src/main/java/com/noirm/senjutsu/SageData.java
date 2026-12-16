@@ -16,6 +16,8 @@ public final class SageData {
     private boolean active;
     /** Ticks of exhaustion left after Sage Mode ran dry (no Sage Mode until it's over). Saved. */
     private int exhaustionTicks;
+    /** The Sage Mode school chosen by hand ({@code /noirm sage school}); "" = from the contract or the blood. Saved. */
+    private String school = "";
     /** The stone-body stage whose slowdown is applied right now (not saved: re-applied after a load). */
     private int appliedStage = -1;
     /** What the client last heard (see {@link #visualsChanged}). */
@@ -57,6 +59,15 @@ public final class SageData {
         exhaustionTicks = Math.max(0, ticks);
     }
 
+    /** The school picked by hand, "" for the one the body finds itself ({@link SageSchools#of}). */
+    public String school() {
+        return school;
+    }
+
+    public void setSchool(String id) {
+        school = id == null ? "" : id;
+    }
+
     int appliedStage() {
         return appliedStage;
     }
@@ -96,6 +107,9 @@ public final class SageData {
         tag.putInt("Statue", statueTicks);
         tag.putBoolean("Active", active);
         tag.putInt("Exhaustion", exhaustionTicks);
+        if (!school.isEmpty()) {
+            tag.putString("School", school);
+        }
         return tag;
     }
 
@@ -104,6 +118,7 @@ public final class SageData {
         statueTicks = Math.max(0, tag.getInt("Statue"));
         active = tag.getBoolean("Active");
         exhaustionTicks = Math.max(0, tag.getInt("Exhaustion"));
+        school = tag.getString("School");
         resend();
     }
 }

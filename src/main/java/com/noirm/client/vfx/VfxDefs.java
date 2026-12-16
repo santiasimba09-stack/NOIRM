@@ -36,6 +36,13 @@ public final class VfxDefs implements ResourceManagerReloadListener {
             new Tones(0xFF5A3A, 0x5A0A0C, 0x140204), new Tones(0xFFFCE0, 0xFFC21A, 0xFF7A00), CloakDef.Shell.DEFAULT,
             CloakDef.Tail.DEFAULT, List.of("fox_ears"), "bubble");
 
+    private static final Map<String, com.noirm.aura.AuraShapeDef> AURA_SHAPES = new TreeMap<>();
+
+    /** A shaped aura's outline ({@code assets/noirm/vfx/aura_shapes/<id>.json}), or null. */
+    public static com.noirm.aura.AuraShapeDef auraShape(String id) {
+        return AURA_SHAPES.get(id);
+    }
+
     public static EffectDef effect(String id) {
         return EFFECTS.get(id);
     }
@@ -57,8 +64,10 @@ public final class VfxDefs implements ResourceManagerReloadListener {
         for (CloakDef def : load(manager, VfxFiles.CLOAKS, CloakDef.CODEC).values()) {
             CLOAKS[def.beast()] = def;
         }
-        Noirm.LOGGER.info("NOIRM effects: {} effect files, {} cloaks", EFFECTS.size(),
-                java.util.Arrays.stream(CLOAKS).filter(java.util.Objects::nonNull).count());
+        AURA_SHAPES.clear();
+        AURA_SHAPES.putAll(load(manager, com.noirm.aura.AuraShapeDef.FOLDER, com.noirm.aura.AuraShapeDef.CODEC));
+        Noirm.LOGGER.info("NOIRM effects: {} effect files, {} cloaks, {} aura shapes", EFFECTS.size(),
+                java.util.Arrays.stream(CLOAKS).filter(java.util.Objects::nonNull).count(), AURA_SHAPES.size());
     }
 
     private static <T> Map<String, T> load(ResourceManager manager, String folder, Codec<T> codec) {

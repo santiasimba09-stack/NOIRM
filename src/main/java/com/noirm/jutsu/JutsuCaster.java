@@ -139,6 +139,18 @@ public final class JutsuCaster {
         return CASTING.get(entity);
     }
 
+    /** Holding a charge jutsu right now (the aura's charging look, docs/WAVE_UNIQUE_RUNS.md wave 6)? */
+    public static boolean isCharging(LivingEntity entity) {
+        Casting c = CASTING.get(entity);
+        return c != null && c.def.cast() == CastType.CHARGE;
+    }
+
+    /** The jutsu being cast or channelled right now, or null. */
+    public static ResourceLocation castingId(LivingEntity entity) {
+        Casting c = CASTING.get(entity);
+        return c == null ? null : c.id;
+    }
+
     /** How long this jutsu's seals take before it fires: 2 ticks a seal, at most 12; 0 if it has none or is quick. */
     public static int sealPhaseTicks(ResourceLocation id, JutsuDefinition def) {
         JutsuSeals.Sequence seals = def.quick() || def.isAburame() ? null : JutsuSeals.get(id); // insects need no seals

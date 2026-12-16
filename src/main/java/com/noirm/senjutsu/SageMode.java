@@ -225,22 +225,87 @@ public final class SageMode {
         aura(player);
     }
 
-    /** Moss-green motes rising off the body, a ring at the feet now and then, a low hum. */
+    /**
+     * The school's motes rising off the body (the owner: "a calm breathing shimmer"), a ring at the feet now and then, a
+     * low hum. The colours are the school's ({@link SageSchools}); the stone school keeps the old moss green.
+     */
     private static void aura(Player player) {
         var level = player.level();
+        Vfx.Palette palette = palette(player);
         if (player.tickCount % 2 == 0) {
-            Vfx.aura(level, player.position(), player.getBbWidth(), player.getBbHeight(), PALETTE, 3);
+            Vfx.aura(level, player.position(), player.getBbWidth(), player.getBbHeight(), palette, 3);
             var random = player.getRandom();
             double angle = random.nextDouble() * Math.PI * 2;
             Vec3 at = player.position().add(Math.cos(angle) * 0.45, 0.2 + random.nextDouble() * 1.4, Math.sin(angle) * 0.45);
-            Vfx.one(level, new VfxOptions(VfxKind.SMOKE, 0x6E8A4A, 0x1E2A12, 0.18f, 0.32f, 26, -0.002f, 0.95f), at, new Vec3(0, 0.03, 0));
+            Vfx.one(level, new VfxOptions(VfxKind.SMOKE, palette.mid(), palette.edge(), 0.18f, 0.32f, 26, -0.002f, 0.95f), at, new Vec3(0, 0.03, 0));
         }
         if (player.tickCount % 20 == 0) {
-            Vfx.burst(level, Vfx.ring(PALETTE.mid(), 1.1f, 18), player.position().add(0, 0.05, 0), 1, 0, 0);
+            Vfx.burst(level, Vfx.ring(palette.mid(), 1.1f, 18), player.position().add(0, 0.05, 0), 1, 0, 0);
         }
         if (player.tickCount % 80 == 0) {
             level.playSound(null, player.blockPosition(), SoundEvents.CONDUIT_AMBIENT, SoundSource.PLAYERS, 0.35f, 0.7f);
         }
+    }
+
+    /** {@code player}'s school colours. */
+    public static Vfx.Palette palette(Player player) {
+        return SageSchools.palette(SageSchools.of(player));
+    }
+
+    // ---------------------------------------------------------------- the world flowing in, sage hits
+
+    /** Nature energy flows in from this far away while you gather (blocks). */
+    public static final float INFLOW_MIN = 3f, INFLOW_MAX = 6f;
+    /** ...taking this long to arrive. */
+    public static final int INFLOW_TICKS = 20;
+    private static int inflows;
+    private static int ripples;
+
+    /**
+     * The owner: "while gathering, the world flows in". Motes and leaves start {@link #INFLOW_MIN}–{@link #INFLOW_MAX}
+     * blocks away, low over the ground and in the air, and drift into the body.
+     */
+    public static void inflow(Player player, Vfx.Palette palette, int count) {
+        var level = player.level();
+        var random = player.getRandom();
+        Vec3 core = player.position().add(0, 1.0, 0);
+        for (int i = 0; i < count; i++) {
+            double angle = random.nextDouble() * Math.PI * 2;
+            double d = INFLOW_MIN + random.nextDouble() * (INFLOW_MAX - INFLOW_MIN);
+            double up = random.nextDouble() < 0.6 ? -0.8 + random.nextDouble() * 0.5 : random.nextGaussian() * 0.6;
+            Vec3 from = core.add(Math.cos(angle) * d, up * d * 0.35, Math.sin(angle) * d);
+            Vec3 velocity = core.subtract(from).scale(1.0 / INFLOW_TICKS);
+            boolean leaf = random.nextInt(4) == 0;
+            VfxOptions mote = leaf
+                    ? new VfxOptions(VfxKind.SHARD, palette.accent(), palette.mid(), 0.09f, 0.05f, INFLOW_TICKS, 0f, 1f)
+                    : new VfxOptions(VfxKind.GLOW, palette.mid(), palette.core(), 0.16f, 0.05f, INFLOW_TICKS, 0f, 1f);
+            Vfx.one(level, mote, from, velocity);
+        }
+        inflows++;
+    }
+
+    public static int inflows() {
+        return inflows;
+    }
+
+    /**
+     * A Sage Mode punch or kick (the owner: "sage taijutsu shows green ripples and longer reach"): rings of the school's
+     * colour spread out where it lands and a smaller one behind the target. The reach is {@link #REACH}.
+     */
+    public static void ripple(Player attacker, LivingEntity target) {
+        Vfx.Palette palette = palette(attacker);
+        var level = target.level();
+        Vec3 at = target.position().add(0, target.getBbHeight() * 0.55, 0);
+        Vfx.burst(level, Vfx.ring(palette.mid(), 1.2f, 10), at, 1, 0, 0);
+        Vfx.burst(level, Vfx.ring(palette.core(), 0.7f, 7), at, 1, 0, 0);
+        Vec3 behind = at.add(target.position().subtract(attacker.position()).multiply(1, 0, 1).normalize().scale(0.8));
+        Vfx.burst(level, Vfx.ring(palette.accent(), 0.9f, 12), behind, 1, 0, 0);
+        Vfx.burst(level, Vfx.glow(palette.core(), palette.mid(), 0.2f, 0.05f, 8), at, 5, 0.15, 0.05);
+        ripples++;
+    }
+
+    public static int ripples() {
+        return ripples;
     }
 
     // ---------------------------------------------------------------- what it boosts (hooks)
@@ -306,8 +371,12 @@ public final class SageMode {
                 data.markPowersDirty();
             }
         }
+        Vfx.Palette palette = palette(player);
         if (tick % 3 == 0) {
-            Vfx.gather(player.level(), player.position().add(0, 1, 0), PALETTE, 2.5f, 3);
+            Vfx.gather(player.level(), player.position().add(0, 1, 0), palette, 2.5f, 3);
+        }
+        if (tick % 2 == 0) {
+            inflow(player, palette, 3);
         }
     }
 
