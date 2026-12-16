@@ -80,7 +80,7 @@ public final class Sharingan {
 
     /** Perception multiplier from the active Sharingan. */
     public static float perceptionMultiplier(LivingEntity entity) {
-        return 1f + 0.25f * activeStage(entity) + Mangekyo.perceptionBonus(entity);
+        return 1f + (0.25f * activeStage(entity)) * eyeShare(entity) + Mangekyo.perceptionBonus(entity);
     }
 
     /** The eye toggle key (G): opens or closes whichever dōjutsu the player has. */
@@ -95,13 +95,56 @@ public final class Sharingan {
                 player.displayClientMessage(Component.translatable("message.noirm.mangekyo.blind"), true);
                 return;
             }
-            if (eyes.isTransplanted() && eyes.isActive()) {
-                // An implanted eye can't be closed (the price of an eye you weren't born with).
-                player.displayClientMessage(Component.translatable("message.noirm.transplant.cant_close"), true);
+            if (eyes.isTransplanted()) {
+                // An implanted eye can't be closed, only covered: Kakashi kept his under the slanted forehead
+                // protector and lifted it to fight. With a cover on, the key pulls it down or lifts it.
+                if (!coverWorn(player)) {
+                    player.displayClientMessage(Component.translatable(eyes.isCovered() ? "message.noirm.eyes.cover_gone"
+                            : "message.noirm.transplant.cant_close"), true);
+                    return;
+                }
+                cover(player, data, !eyes.isCovered());
                 return;
             }
             setActive(player, data, !eyes.isActive());
         });
+    }
+
+    /** Item tag of what can cover an implanted eye in the head slot (the slanted headband, the eyepatch). */
+    public static final net.minecraft.tags.TagKey<net.minecraft.world.item.Item> EYE_COVERS =
+            net.minecraft.tags.ItemTags.create(com.noirm.Noirm.id("eye_covers"));
+
+    /** Is something that can cover an eye worn on the head? */
+    public static boolean coverWorn(LivingEntity entity) {
+        return entity.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.HEAD).is(EYE_COVERS);
+    }
+
+    /** Pulls the cover down over the implanted eye (it closes, the drain stops) or lifts it (it opens). */
+    public static void cover(ServerPlayer player, ShinobiData data, boolean covered) {
+        EyeData eyes = data.eyes();
+        eyes.setCovered(covered);
+        if (!covered) {
+            setActive(player, data, true);
+        } else {
+            data.markPowersDirty();
+            PowerVisuals.broadcast(player);
+        }
+        player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.ARMOR_EQUIP_LEATHER, SoundSource.PLAYERS, 0.6f,
+                covered ? 0.8f : 1.2f);
+        player.displayClientMessage(Component.translatable(covered ? "message.noirm.eyes.covered" : "message.noirm.eyes.uncovered"), true);
+        com.noirm.dojutsu.kamui.EyeSync.send(player);
+    }
+
+    /** Share of the Sharingan's sight left: 1 with every eye seeing, ½ when one of a pair has gone blind. */
+    public static float eyeShare(LivingEntity entity) {
+        if (!(entity instanceof Player player)) {
+            return 1f;
+        }
+        return ShinobiCapability.get(player).map(d -> {
+            EyeData eyes = d.eyes();
+            int there = (eyes.hasEye(EyeSide.LEFT) ? 1 : 0) + (eyes.hasEye(EyeSide.RIGHT) ? 1 : 0);
+            return there == 0 ? 1f : eyes.workingEyes() / (float) there;
+        }).orElse(1f);
     }
 
     public static void setActive(ServerPlayer player, ShinobiData data, boolean active) {
@@ -124,8 +167,11 @@ public final class Sharingan {
         if (eyes.freeTicks() > 0) {
             eyes.setFreeTicks(eyes.freeTicks() - 1);
         }
-        if (eyes.isTransplanted() && !eyes.isActive() && !eyes.isBlind()) {
-            setActive(player, data, true); // an implanted eye is always open
+        if (eyes.isCovered() && !coverWorn(player)) {
+            cover(player, data, false); // the headband came off: the eye is bare again
+        }
+        if (eyes.isTransplanted() && !eyes.isActive() && !eyes.isBlind() && !eyes.isCovered()) {
+            setActive(player, data, true); // an implanted eye is always open unless it's covered
         }
         if (eyes.activeStage() == 0) {
             return;

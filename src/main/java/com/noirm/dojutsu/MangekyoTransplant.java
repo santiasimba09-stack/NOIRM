@@ -200,5 +200,13 @@ public final class MangekyoTransplant {
         eyes.setAbilities(left, right);
         eyes.setSusanooColor(eye.color() == 0 ? Mangekyo.SUSANOO_COLORS[0] : eye.color());
         eyes.setStrain(eye.strain());
+        // A Kamui eye opens its first owner's dimension, whoever wears it now (Kakashi's left eye reached the
+        // same space as Obito's right, ch. 597). The donor's name stands for that owner.
+        eyes.setKamuiOrigin(left == MangekyoAbility.KAMUI || right == MangekyoAbility.KAMUI ? donorOrigin(eye.donor()) : null);
+    }
+
+    /** The Kamui dimension an eye from {@code donor} opens (stable for one donor). */
+    public static java.util.UUID donorOrigin(String donor) {
+        return java.util.UUID.nameUUIDFromBytes(("noirm-kamui:" + (donor == null ? "" : donor)).getBytes(java.nio.charset.StandardCharsets.UTF_8));
     }
 }

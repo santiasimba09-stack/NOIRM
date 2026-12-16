@@ -3,6 +3,8 @@
   "values": [
     "noirm:apothecary",
     "noirm:gene_lab",
-    "noirm:tool_bench"
+    "noirm:tool_bench",
+    "noirm:kamui_stone",
+    "noirm:kamui_stone_dark"
   ]
 }

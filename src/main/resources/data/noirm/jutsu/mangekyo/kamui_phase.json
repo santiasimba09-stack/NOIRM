@@ -1,0 +1,6 @@
+{
+  "cast": "tap", "behavior": "kamui_phase", "rank": "S",
+  "requires": { "dojutsu": "mangekyo", "stage": 1 },
+  "chakra_cost": 5, "cooldown": 0,
+  "params": { "duration": 6000 }
+}

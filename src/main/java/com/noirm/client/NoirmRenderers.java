@@ -19,6 +19,7 @@ public final class NoirmRenderers {
     @SubscribeEvent
     public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(NoirmEntities.SPARRING_NINJA.get(), SparringNinjaRenderer::new);
+        event.registerEntityRenderer(com.noirm.dojutsu.kamui.KamuiRegistry.KAMUI_VORTEX.get(), com.noirm.client.eyes.KamuiVortexRenderer::new); // docs/WAVE_EYES.md
         event.registerEntityRenderer(NoirmEntities.SHADOW_CLONE.get(), ShadowCloneRenderer::new);
         // Masters are ninjas with a fixed look (their skin key comes from data/noirm/masters/).
         event.registerEntityRenderer(NoirmEntities.MASTER.get(), SparringNinjaRenderer::new);

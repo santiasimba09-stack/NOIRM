@@ -1,0 +1,437 @@
+package com.noirm.dojutsu.kamui;
+
+import com.noirm.Noirm;
+import com.noirm.config.NoirmConfig;
+import com.noirm.dojutsu.EyeData;
+import com.noirm.dojutsu.MangekyoAbility;
+import com.noirm.player.ShinobiCapability;
+import com.noirm.player.ShinobiData;
+import com.noirm.science.InnerWorlds;
+import com.noirm.vfx.Vfx;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
+import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.event.entity.living.LivingEvent;
+import net.minecraftforge.event.entity.player.PlayerEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
+
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+import java.util.UUID;
+
+/**
+ * The Kamui dimension ({@code noirm:kamui}, docs/WAVE_EYES.md): a dark void full of floating stone prisms (ch. 467;
+ * the anime's earthen boxes, ep. 375), reached only through the eyes (ch. 502, 608). Every Kamui has a region of
+ * its own, {@link #REGION_SPACING} blocks apart, and everything it takes arrives on the same raised slab there.
+ * Chakra can't be sensed inside (ch. 395). Things stay until the eye lets them out (ch. 520).
+ *
+ * <p>Server side. The worldgen (the endless prisms) is data plus {@link KamuiBoxesFeature}; the sky is
+ * {@code client/KamuiSky}.
+ */
+@Mod.EventBusSubscriber(modid = Noirm.MOD_ID)
+public final class KamuiSpace {
+    public static final ResourceKey<Level> DIMENSION = ResourceKey.create(Registries.DIMENSION, Noirm.id("kamui"));
+    /** Regions sit this far apart along X (far beyond anything one Kamui user explores). */
+    public static final int REGION_SPACING = 4096;
+    /** The arrival slab's top (blocks stand on it at ARRIVAL_Y + 1). */
+    public static final int ARRIVAL_Y = 96;
+    /** Half the arrival slab's width. */
+    public static final int SLAB_RADIUS = 6;
+    /** Below this, a falling creature is caught and put back on the slab (the void has no floor). */
+    public static final int VOID_CATCH_Y = ARRIVAL_Y - 56;
+    /** Coming out, how far each block walked inside moves you outside (the dimension as a shortcut). */
+    public static final double EXIT_SCALE = 8.0;
+    /** ... and never further than this from where you went in. */
+    public static final double MAX_EXIT_DISTANCE = 256;
+
+    private KamuiSpace() {}
+
+    public static boolean inside(Entity entity) {
+        return entity.level().dimension() == DIMENSION;
+    }
+
+    public static ServerLevel level(MinecraftServer server) {
+        return server.getLevel(DIMENSION);
+    }
+
+    /** The Kamui an entity's eyes open: a player's eyes (their first owner), else the entity's own id. */
+    public static UUID origin(LivingEntity entity) {
+        if (entity instanceof Player player) {
+            ShinobiData data = ShinobiCapability.get(player).orElse(null);
+            if (data != null && data.eyes().kamuiOrigin() != null) {
+                return data.eyes().kamuiOrigin();
+            }
+        }
+        return entity.getUUID();
+    }
+
+    /** Can {@code entity} use Kamui (either eye)? */
+    public static boolean hasKamui(LivingEntity entity) {
+        if (entity instanceof Player player) {
+            return ShinobiCapability.get(player).map(d -> d.eyes().hasAbility(MangekyoAbility.KAMUI)).orElse(false);
+        }
+        return false;
+    }
+
+    /**
+     * Two people whose Kamui opens the same dimension can't warp each other (Obito and Kakashi, ch. 487, 595, 608):
+     * the space they'd be sent to is the one they already reach.
+     */
+    public static boolean sameKamui(LivingEntity a, LivingEntity b) {
+        return hasKamui(a) && hasKamui(b) && origin(a).equals(origin(b));
+    }
+
+    /** The arrival slab's centre (standing height) of a region. */
+    public static Vec3 arrival(int slot) {
+        return new Vec3(slot * REGION_SPACING + 0.5, ARRIVAL_Y + 1, 0.5);
+    }
+
+    public static Vec3 arrival(MinecraftServer server, UUID origin) {
+        return arrival(KamuiData.get(server).slot(origin));
+    }
+
+    /** The region a spot in the dimension belongs to. */
+    public static int slotAt(double x) {
+        return Math.max(0, (int) Math.round(x / REGION_SPACING));
+    }
+
+    /** Builds the arrival slab of a region the first time (and clears the prisms around it). */
+    public static void ensureBuilt(ServerLevel level, int slot) {
+        KamuiData data = KamuiData.get(level.getServer());
+        if (data.isBuilt(slot)) {
+            return;
+        }
+        BlockPos centre = KamuiData.arrivalBlock(slot);
+        BlockState stone = KamuiRegistry.KAMUI_STONE.get().defaultBlockState();
+        BlockState dark = KamuiRegistry.KAMUI_STONE_DARK.get().defaultBlockState();
+        int clear = SLAB_RADIUS + 5;
+        for (int cx = (centre.getX() - clear) >> 4; cx <= (centre.getX() + clear) >> 4; cx++) {
+            for (int cz = (centre.getZ() - clear) >> 4; cz <= (centre.getZ() + clear) >> 4; cz++) {
+                level.getChunk(cx, cz); // generate first, so the prisms don't land on the slab later
+            }
+        }
+        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+        for (int dx = -clear; dx <= clear; dx++) {
+            for (int dz = -clear; dz <= clear; dz++) {
+                for (int dy = -6; dy <= 10; dy++) {
+                    pos.set(centre.getX() + dx, centre.getY() + dy, centre.getZ() + dz);
+                    boolean slab = Math.abs(dx) <= SLAB_RADIUS && Math.abs(dz) <= SLAB_RADIUS && dy <= 0 && dy >= -4;
+                    // A rough-edged block of stone, darker underneath and along its rim.
+                    boolean rim = Math.abs(dx) == SLAB_RADIUS || Math.abs(dz) == SLAB_RADIUS || dy < -2;
+                    level.setBlock(pos, slab ? (rim ? dark : stone) : Blocks.AIR.defaultBlockState(), 2);
+                }
+            }
+        }
+        // Four low steps on the slab: the box structure everything is dropped onto.
+        for (int[] step : new int[][]{{-3, -3, 2, 2}, {2, -4, 2, 1}, {-4, 2, 1, 2}, {3, 3, 1, 1}}) {
+            for (int dx = 0; dx < step[2]; dx++) {
+                for (int dz = 0; dz < step[3]; dz++) {
+                    level.setBlock(centre.offset(step[0] + dx, 1, step[1] + dz), stone, 2);
+                }
+            }
+        }
+        data.markBuilt(slot);
+    }
+
+    // ---------------------------------------------------------------- moving things in and out
+
+    /** A free spot on the slab for the {@code n}th arrival (spread around the centre, never on a step). */
+    static Vec3 spotOnSlab(int slot, int n) {
+        Vec3 c = arrival(slot);
+        if (n == 0) {
+            return c;
+        }
+        double angle = n * 2.39996; // the golden angle: arrivals spread evenly
+        double r = Math.min(SLAB_RADIUS - 1.2, 1.6 + 0.55 * Math.sqrt(n));
+        return c.add(Math.cos(angle) * r, 0, Math.sin(angle) * r);
+    }
+
+    /**
+     * Takes {@code target} into {@code by}'s Kamui and holds it there. Players arrive on the slab and stay until let
+     * out (or the safety release, {@link NoirmConfig#KAMUI_PLAYER_RELEASE}); creatures stay for good until let out.
+     * Returns the entity as it now is in the dimension (a new object for non-players), or null if it couldn't go.
+     */
+    public static Entity capture(LivingEntity by, LivingEntity target) {
+        MinecraftServer server = by.getServer();
+        ServerLevel kamui = server == null ? null : level(server);
+        if (kamui == null || target.isRemoved() || inside(target)) {
+            return null;
+        }
+        UUID origin = origin(by);
+        KamuiData data = KamuiData.get(server);
+        int slot = data.slot(origin);
+        ensureBuilt(kamui, slot);
+        Vec3 at = spotOnSlab(slot, 1 + data.captivesOf(origin).size());
+        data.capture(new KamuiData.Captive(target.getUUID(), origin, target.level().dimension(), target.position(),
+                server.overworld().getGameTime(), target instanceof Player, target.getName().getString()));
+        Entity moved = move(target, kamui, at);
+        if (moved instanceof Mob mob) {
+            mob.setPersistenceRequired(); // held, not despawned
+        }
+        holdChunk(kamui, slot, true);
+        arrivalFx(kamui, at, moved);
+        return moved;
+    }
+
+    /** Lets a captive out at {@code at} in {@code level}, thrown along {@code push}. */
+    public static Entity release(ServerLevel kamui, UUID entityId, ServerLevel level, Vec3 at, Vec3 push) {
+        KamuiData data = KamuiData.get(kamui.getServer());
+        KamuiData.Captive captive = data.free(entityId);
+        Entity entity = kamui.getEntity(entityId);
+        if (entity == null) {
+            ServerPlayer player = kamui.getServer().getPlayerList().getPlayer(entityId);
+            if (player != null && inside(player)) {
+                entity = player;
+            }
+        }
+        if (captive != null && data.captivesOf(captive.origin()).isEmpty()) {
+            holdChunk(kamui, data.slot(captive.origin()), false);
+        }
+        if (entity == null) {
+            return null; // gone (killed inside, or its player left the game: they come out on login)
+        }
+        Entity out = move(entity, level, new Vec3(at.x, InnerWorlds.safeY(level, at.x, at.y, at.z), at.z));
+        out.setDeltaMovement(push);
+        out.hurtMarked = true;
+        out.fallDistance = 0;
+        departFx(level, out.position(), out);
+        return out;
+    }
+
+    /** A captive back where the Kamui took it (the safety release, or its holder is gone). */
+    public static Entity returnHome(ServerLevel kamui, KamuiData.Captive captive) {
+        ServerLevel home = kamui.getServer().getLevel(captive.fromDim());
+        if (home == null) {
+            home = kamui.getServer().overworld();
+        }
+        return release(kamui, captive.entity(), home, captive.from(), Vec3.ZERO);
+    }
+
+    /** A Kamui user warps themselves in: remembers where from, lands on their slab. */
+    public static boolean enter(ServerPlayer player) {
+        ServerLevel kamui = level(player.server);
+        if (kamui == null || inside(player)) {
+            return false;
+        }
+        UUID origin = origin(player);
+        KamuiData data = KamuiData.get(player.server);
+        int slot = data.slot(origin);
+        ensureBuilt(kamui, slot);
+        Vec3 at = arrival(slot);
+        data.enter(player.getUUID(), new KamuiData.Entry(player.level().dimension(), player.position(), at));
+        departFx(player.serverLevel(), player.position(), player);
+        InnerWorlds.enter(player, kamui, at, player.getYRot());
+        arrivalFx(kamui, at, player);
+        player.fallDistance = 0;
+        return true;
+    }
+
+    /**
+     * A Kamui user comes out. Where depends on where they walked inside: each block away from the slab moves them
+     * {@link #EXIT_SCALE} blocks from where they went in (so the dimension is also a road). A captive with eyes of
+     * its own (a rival Kamui) comes out where it was taken.
+     */
+    public static boolean leave(ServerPlayer player) {
+        if (!inside(player)) {
+            return false;
+        }
+        KamuiData data = KamuiData.get(player.server);
+        KamuiData.Entry entry = data.leave(player.getUUID());
+        ServerLevel to;
+        Vec3 out;
+        if (entry != null) {
+            to = player.server.getLevel(entry.dim());
+            Vec3 moved = player.position().subtract(entry.arrival());
+            Vec3 shift = new Vec3(moved.x, 0, moved.z).scale(EXIT_SCALE);
+            if (shift.length() > MAX_EXIT_DISTANCE) {
+                shift = shift.normalize().scale(MAX_EXIT_DISTANCE);
+            }
+            out = entry.at().add(shift);
+        } else {
+            KamuiData.Captive captive = data.captive(player.getUUID());
+            if (captive != null) {
+                return returnHome(level(player.server), captive) != null;
+            }
+            to = player.server.overworld();
+            BlockPos spawn = to.getSharedSpawnPos();
+            out = Vec3.atBottomCenterOf(spawn);
+        }
+        if (to == null) {
+            to = player.server.overworld();
+        }
+        double y = InnerWorlds.safeY(to, out.x, out.y, out.z);
+        InnerWorlds.enter(player, to, new Vec3(out.x, y, out.z), player.getYRot());
+        player.fallDistance = 0;
+        departFx(to, player.position(), player);
+        return true;
+    }
+
+    /** Moves any entity into {@code level} at {@code at} (players by teleport; others change dimension). */
+    static Entity move(Entity entity, ServerLevel level, Vec3 at) {
+        if (entity instanceof ServerPlayer player) {
+            InnerWorlds.enter(player, level, at, player.getYRot());
+            return player;
+        }
+        return InnerWorlds.move(entity, level, at, entity.getYRot());
+    }
+
+    /** Keeps a region's slab loaded while it holds captives (they must be there to be let out). */
+    static void holdChunk(ServerLevel kamui, int slot, boolean hold) {
+        ChunkPos chunk = new ChunkPos(KamuiData.arrivalBlock(slot));
+        kamui.setChunkForced(chunk.x, chunk.z, hold);
+    }
+
+    static void arrivalFx(ServerLevel level, Vec3 at, Entity entity) {
+        float h = entity == null ? 1.8f : entity.getBbHeight();
+        Vfx.spiral(level, at, Kamui.WARP, 1.4f, h + 0.4f, 3f);
+        level.playSound(null, at.x, at.y, at.z, SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 0.7f, 0.45f);
+    }
+
+    static void departFx(ServerLevel level, Vec3 at, Entity entity) {
+        float h = entity == null ? 1.8f : entity.getBbHeight();
+        Vfx.spiral(level, at, Kamui.WARP, 1.2f, h + 0.3f, 3f);
+        level.playSound(null, at.x, at.y, at.z, SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 0.6f, 0.6f);
+    }
+
+    // ---------------------------------------------------------------- inside: the void, the drain, the safety
+
+    @SubscribeEvent
+    public static void livingTick(LivingEvent.LivingTickEvent event) {
+        LivingEntity entity = event.getEntity();
+        if (entity.level().isClientSide() || entity.level().dimension() != DIMENSION) {
+            return;
+        }
+        if (entity.getY() < VOID_CATCH_Y) {
+            // The void has no floor: whoever falls off is caught and put back on the slab.
+            Vec3 at = arrival(slotAt(entity.getX()));
+            entity.teleportTo(at.x, at.y + 0.5, at.z);
+            entity.setDeltaMovement(Vec3.ZERO);
+            entity.fallDistance = 0;
+            if (entity.level() instanceof ServerLevel level) {
+                arrivalFx(level, at, entity);
+            }
+        }
+    }
+
+    @SubscribeEvent
+    public static void playerTick(TickEvent.PlayerTickEvent event) {
+        if (event.phase != TickEvent.Phase.END || !(event.player instanceof ServerPlayer player) || !inside(player)
+                || player.tickCount % 20 != 0) {
+            return;
+        }
+        ShinobiData data = ShinobiCapability.get(player).orElse(null);
+        if (data == null) {
+            return;
+        }
+        KamuiData kamui = KamuiData.get(player.server);
+        if (kamui.entry(player.getUUID()) != null && !player.getAbilities().instabuild) {
+            // Staying costs a little chakra each second; at nothing left, the eye pushes you out.
+            if (!data.tryConsumeChakra(NoirmConfig.KAMUI_INSIDE_DRAIN.get().floatValue())) {
+                player.displayClientMessage(Component.translatable("message.noirm.kamui.drained").withStyle(ChatFormatting.DARK_RED), true);
+                leave(player);
+            }
+        }
+    }
+
+    /** Every second: let held players out once the safety time is up, or when the one holding them is gone. */
+    @SubscribeEvent
+    public static void serverTick(TickEvent.ServerTickEvent event) {
+        if (event.phase != TickEvent.Phase.END || event.getServer().getTickCount() % 20 != 0) {
+            return;
+        }
+        MinecraftServer server = event.getServer();
+        ServerLevel kamui = level(server);
+        if (kamui == null) {
+            return;
+        }
+        KamuiData data = KamuiData.get(server);
+        long now = server.overworld().getGameTime();
+        int safety = NoirmConfig.KAMUI_PLAYER_RELEASE.get();
+        List<KamuiData.Captive> all = data.allCaptives();
+        if (all.isEmpty()) {
+            return;
+        }
+        Set<UUID> holders = new HashSet<>();
+        for (ServerPlayer p : server.getPlayerList().getPlayers()) {
+            if (hasKamui(p)) {
+                holders.add(origin(p));
+            }
+        }
+        for (KamuiData.Captive c : all) {
+            if (!c.player()) {
+                continue; // creatures stay until let out
+            }
+            ServerPlayer held = server.getPlayerList().getPlayer(c.entity());
+            if (held == null) {
+                continue; // offline: handled at login
+            }
+            boolean timeUp = safety > 0 && now - c.takenAt() >= safety * 20L;
+            boolean holderGone = !holders.contains(c.origin()) && !c.origin().equals(held.getUUID());
+            if (timeUp || holderGone) {
+                held.displayClientMessage(Component.translatable("message.noirm.kamui.released_safety").withStyle(ChatFormatting.GRAY), false);
+                returnHome(kamui, c);
+            }
+        }
+    }
+
+    /** A held player who logs in after their holder left (or after the server restarted) is let out at once. */
+    @SubscribeEvent
+    public static void loggedIn(PlayerEvent.PlayerLoggedInEvent event) {
+        if (!(event.getEntity() instanceof ServerPlayer player) || !inside(player)) {
+            return;
+        }
+        KamuiData data = KamuiData.get(player.server);
+        KamuiData.Captive captive = data.captive(player.getUUID());
+        if (captive != null) {
+            returnHome(level(player.server), captive);
+        } else if (data.entry(player.getUUID()) == null && !hasKamui(player)) {
+            // Somehow inside with no way out (eyes lost, data reset): back to the world.
+            leave(player);
+        }
+    }
+
+    /** How long a held player has left before the safety lets them out (seconds; -1 if not held or no safety). */
+    public static int safetyLeft(ServerPlayer player) {
+        KamuiData.Captive c = KamuiData.get(player.server).captive(player.getUUID());
+        int safety = NoirmConfig.KAMUI_PLAYER_RELEASE.get();
+        if (c == null || safety <= 0) {
+            return -1;
+        }
+        return Math.max(0, safety - (int) ((player.server.overworld().getGameTime() - c.takenAt()) / 20));
+    }
+
+    /** For tests: clamp helper used by exits. */
+    static double clampExit(double d) {
+        return Mth.clamp(d, -MAX_EXIT_DISTANCE, MAX_EXIT_DISTANCE);
+    }
+
+    /** Is the player a Kamui user who walked in themselves (not held)? */
+    public static boolean walkedIn(ServerPlayer player) {
+        return KamuiData.get(player.server).entry(player.getUUID()) != null;
+    }
+
+    /** Eyes helper: the player's EyeData or null. */
+    static EyeData eyes(Player player) {
+        return ShinobiCapability.get(player).map(ShinobiData::eyes).orElse(null);
+    }
+}

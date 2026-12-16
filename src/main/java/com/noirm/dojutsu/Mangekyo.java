@@ -105,17 +105,50 @@ public final class Mangekyo {
     /** Can {@code entity} use {@code ability} right now (eyes open, the ability in one of them, not blind)? */
     public static boolean canUse(LivingEntity entity, MangekyoAbility ability) {
         if (entity instanceof Player player) {
+            // Susanoo (ability null) needs both eyes born to it and both still seeing.
             return ShinobiCapability.get(player).map(d -> d.eyes().isMangekyoActive()
-                    && (ability == null ? !d.eyes().isTransplanted() : d.eyes().hasAbility(ability))).orElse(false);
+                    && (ability == null ? !d.eyes().isTransplanted() && d.eyes().workingEyes() == 2 : d.eyes().hasAbility(ability))).orElse(false);
         }
         return isActive(entity);
+    }
+
+    /**
+     * Can {@code entity} use the Mangekyō jutsu {@code id} now? Kamui is split between the eyes (the left eye's
+     * {@code kamui}, the right eye's {@code kamui_phase} and {@code kamui_warp}), so a player needs the eye that
+     * carries that jutsu open and seeing; anything else goes by {@link #canUse}.
+     */
+    public static boolean canUseJutsu(LivingEntity entity, net.minecraft.resources.ResourceLocation id) {
+        String key = id.getPath().substring(id.getPath().lastIndexOf('/') + 1);
+        MangekyoAbility ability = MangekyoAbility.byKey(key);
+        if (ability != null || !key.startsWith("kamui")) {
+            if (ability == MangekyoAbility.KAMUI && entity instanceof Player player) {
+                return sideCarries(player, id);
+            }
+            return canUse(entity, ability);
+        }
+        return entity instanceof Player player ? sideCarries(player, id) : isActive(entity);
+    }
+
+    private static boolean sideCarries(Player player, net.minecraft.resources.ResourceLocation id) {
+        return ShinobiCapability.get(player).map(d -> {
+            if (!d.eyes().isMangekyoActive()) {
+                return false;
+            }
+            for (EyeSide side : EyeSide.values()) {
+                MangekyoAbility ability = d.eyes().ability(side);
+                if (ability != null && d.eyes().hasAbility(ability, side) && ability.jutsu(side).contains(id)) {
+                    return true;
+                }
+            }
+            return false;
+        }).orElse(false);
     }
 
     public static float perceptionBonus(LivingEntity entity) {
         if (!isActive(entity)) {
             return 0f;
         }
-        return isEternal(entity) ? ETERNAL_PERCEPTION_BONUS : PERCEPTION_BONUS;
+        return (isEternal(entity) ? ETERNAL_PERCEPTION_BONUS : PERCEPTION_BONUS) * Sharingan.eyeShare(entity);
     }
 
     /** How strong the abilities come out: strain weakens them, the Eternal Mangekyō strengthens them. */
@@ -141,8 +174,16 @@ public final class Mangekyo {
 
     // ---------------------------------------------------------------- strain
 
-    /** One use strains the eyes (players only; the Eternal Mangekyō feels nothing). */
+    /** One use strains the eyes (players only; the Eternal Mangekyō feels nothing). Both eyes take it. */
     public static void addStrain(LivingEntity entity, float amount) {
+        addStrain(entity, amount, null);
+    }
+
+    /**
+     * One use strains {@code side} (null: every eye there is). Canon wears the eye that does the work: Kakashi's
+     * single left eye bled after each Kamui (ch. 598), so a one-eyed technique only blinds its own eye.
+     */
+    public static void addStrain(LivingEntity entity, float amount, EyeSide side) {
         if (!(entity instanceof Player player) || amount <= 0) {
             return;
         }
@@ -152,10 +193,25 @@ public final class Mangekyo {
         }
         EyeData eyes = data.eyes();
         float before = eyes.strain();
+        boolean wasBlindLeft = eyes.isBlind(EyeSide.LEFT), wasBlindRight = eyes.isBlind(EyeSide.RIGHT);
         float taken = amount * (eyes.isTransplanted() ? TRANSPLANT_STRAIN : 1f) * com.noirm.training.Supplementary.strainMultiplier(data)
                 * com.noirm.traits.Perks.mult(data, com.noirm.traits.Perk.STRAIN); // the Uchiha curse; Uzumaki longevity
-        eyes.setStrain(before + taken);
+        for (EyeSide each : EyeSide.values()) {
+            if ((side == null || side == each) && eyes.hasEye(each)) {
+                eyes.setStrain(each, eyes.strain(each) + taken);
+            }
+        }
         com.noirm.training.Supplementary.onStrain(player, data, before, taken);
+        boolean oneEyeWent = !eyes.isBlind() && (eyes.isBlind(EyeSide.LEFT) && !wasBlindLeft || eyes.isBlind(EyeSide.RIGHT) && !wasBlindRight);
+        if (oneEyeWent) {
+            // One eye has gone dark but the other still sees: half the sight, no Susanoo.
+            EyeSide gone = eyes.isBlind(EyeSide.LEFT) && !wasBlindLeft ? EyeSide.LEFT : EyeSide.RIGHT;
+            player.displayClientMessage(Component.translatable("message.noirm.eyes.one_blind." + gone.key()).withStyle(ChatFormatting.DARK_RED), false);
+            if (player instanceof ServerPlayer serverPlayer) {
+                PowerVisuals.broadcast(serverPlayer);
+            }
+            com.noirm.dojutsu.kamui.EyeSync.send(player);
+        }
         data.markPowersDirty();
         int tierBefore = strainTier(before);
         int tierAfter = strainTier(eyes.strain());
@@ -219,10 +275,17 @@ public final class Mangekyo {
         EyeData eyes = data.eyes();
         MangekyoAbility left = MangekyoAbility.roll(random, null);
         MangekyoAbility right = MangekyoAbility.roll(random, left);
+        if (left == MangekyoAbility.KAMUI || right == MangekyoAbility.KAMUI) {
+            // Kamui lives in both eyes and works differently in each: the right warps you, the left warps what
+            // you look at (Obito and Kakashi, ch. 597). It takes the place of a second ability.
+            left = MangekyoAbility.KAMUI;
+            right = MangekyoAbility.KAMUI;
+        }
         eyes.setMangekyo(true);
         eyes.setPattern(random.nextInt(PATTERNS));
         eyes.setDonorPattern(-1);
         eyes.setAbilities(left, right);
+        eyes.setKamuiOrigin(left == MangekyoAbility.KAMUI ? player.getUUID() : null);
         eyes.setSusanooColor(SUSANOO_COLORS[random.nextInt(SUSANOO_COLORS.length)]);
         eyes.setStrain(0f);
         eyes.setActive(true);
@@ -248,11 +311,11 @@ public final class Mangekyo {
         EyeData eyes = data.eyes();
         java.util.Set<ResourceLocation> wanted = new java.util.LinkedHashSet<>();
         if (eyes.hasMangekyo()) {
-            if (eyes.left() != null) {
-                wanted.add(eyes.left().jutsu());
-            }
-            if (eyes.right() != null) {
-                wanted.add(eyes.right().jutsu());
+            for (EyeSide side : EyeSide.values()) {
+                MangekyoAbility ability = eyes.ability(side);
+                if (ability != null && eyes.hasEye(side)) {
+                    wanted.addAll(ability.jutsu(side));
+                }
             }
             if (!eyes.isTransplanted()) {
                 wanted.add(SUSANOO);

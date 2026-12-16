@@ -1,0 +1,6 @@
+{
+  "cast": "tap", "behavior": "kamui_release", "rank": "S",
+  "requires": { "dojutsu": "mangekyo", "stage": 1 },
+  "chakra_cost": 10, "cooldown": 20,
+  "params": {}
+}

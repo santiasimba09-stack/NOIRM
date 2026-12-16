@@ -302,6 +302,17 @@ public final class MangekyoAbilities {
         }
     }
 
+    /** Solid again at once (the right eye's Kamui, {@code dojutsu/kamui/Kamui}). */
+    public static void unphase(LivingEntity entity) {
+        PHASED.remove(entity);
+    }
+
+    /** Ticks of intangibility left (0 if solid). */
+    public static int phaseLeft(LivingEntity entity) {
+        Long until = PHASED.get(entity);
+        return until == null ? 0 : (int) Math.max(0, until - entity.level().getGameTime());
+    }
+
     public static boolean isPhased(Entity entity) {
         Long until = entity instanceof LivingEntity living ? PHASED.get(living) : null;
         return until != null && until >= entity.level().getGameTime();
@@ -500,7 +511,7 @@ public final class MangekyoAbilities {
     // ---------------------------------------------------------------- helpers
 
     /** Blood from the eye: the Mangekyō's price, visible to everyone. */
-    static void bleed(LivingEntity caster) {
+    public static void bleed(LivingEntity caster) {
         if (caster.level() instanceof ServerLevel level) {
             Vfx.burst(level, new net.minecraft.core.particles.DustParticleOptions(new org.joml.Vector3f(0.6f, 0f, 0f), 0.6f),
                     caster.getEyePosition().add(0, -0.1, 0), 4, 0.08, 0);
@@ -514,7 +525,7 @@ public final class MangekyoAbilities {
     }
 
     /** The creature closest to the caster's line of sight, within {@code maxAngle}°. */
-    static LivingEntity lookTarget(LivingEntity caster, double range, double maxAngle) {
+    public static LivingEntity lookTarget(LivingEntity caster, double range, double maxAngle) {
         Vec3 eye = caster.getEyePosition();
         Vec3 look = caster.getViewVector(1f);
         if (caster instanceof Mob mob && mob.getTarget() != null && mob.distanceTo(mob.getTarget()) <= range

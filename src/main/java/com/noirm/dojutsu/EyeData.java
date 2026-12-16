@@ -3,10 +3,17 @@ package com.noirm.dojutsu;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.util.Mth;
 
+import java.util.UUID;
+
 /**
  * A player's dōjutsu (eye techniques): the Sharingan (how many tomoe, 0 = not awakened, and
  * progress) and the Byakugan (Hyūga are born with it). One toggle opens whichever eye you have;
  * if you somehow have both, the Sharingan wins.
+ *
+ * <p>Eye wave 1 (docs/WAVE_EYES.md) tracks the two eyes apart: each has its own strain and goes blind on its
+ * own, an implanted eye sits on one side and can be covered (Kakashi's headband), and a Kamui eye remembers
+ * whose dimension it opens ({@link #kamuiOrigin}). The old single-eye calls still work: {@link #strain()} is
+ * the worse working eye, {@link #isBlind()} means no eye can see, {@link #setStrain} sets both.
  */
 public final class EyeData {
     public static final int MAX_STAGE = 3;
@@ -52,8 +59,15 @@ public final class EyeData {
     private MangekyoAbility right;
     /** Susanoo's colour (0xRRGGBB). */
     private int susanooColor = 0x8A3CFF;
-    /** Strain on the eyes, 0–100: vision blurs, abilities weaken, 100 = blind. Never heals by itself. */
-    private float strain;
+    /** Strain on each eye, 0–100: vision blurs, abilities weaken, 100 = that eye is blind. Never heals by itself. */
+    private float leftStrain;
+    private float rightStrain;
+    /** Which side the implanted eye sits on (a non-Uchiha's single Sharingan). */
+    private EyeSide implantSide = EyeSide.LEFT;
+    /** The implanted eye is under a headband or an eyepatch: closed, no drain, no powers. Saved. */
+    private boolean covered;
+    /** Whose Kamui dimension these eyes open (the awakener's id; a transplanted eye keeps its donor's). */
+    private UUID kamuiOrigin;
 
     public int sharinganStage() {
         return sharinganStage;
@@ -99,7 +113,7 @@ public final class EyeData {
     }
 
     public void setActive(boolean active) {
-        this.active = active && hasEyes() && !isBlind();
+        this.active = active && hasEyes() && !isBlind() && !isCovered();
     }
 
     /** Sharingan tomoe while active, else 0. */
@@ -205,7 +219,9 @@ public final class EyeData {
             donorPattern = -1;
             left = null;
             right = null;
-            strain = 0f;
+            leftStrain = 0f;
+            rightStrain = 0f;
+            kamuiOrigin = null;
         }
     }
 
@@ -221,7 +237,8 @@ public final class EyeData {
     public void setEternal(boolean eternal) {
         this.eternal = eternal;
         if (eternal) {
-            strain = 0f;
+            leftStrain = 0f;
+            rightStrain = 0f;
         }
     }
 
@@ -262,8 +279,9 @@ public final class EyeData {
         this.right = right;
     }
 
+    /** Either eye carries {@code ability} and can still see. */
     public boolean hasAbility(MangekyoAbility ability) {
-        return hasMangekyo() && ability != null && (ability == left || ability == right);
+        return hasAbility(ability, EyeSide.LEFT) || hasAbility(ability, EyeSide.RIGHT);
     }
 
     public int susanooColor() {
@@ -274,20 +292,122 @@ public final class EyeData {
         susanooColor = color & 0xFFFFFF;
     }
 
-    public float strain() {
-        return strain;
+    // ---------------------------------------------------------------- each eye
+
+    /** Does this side carry a Sharingan (both for an Uchiha; only the implant's side for an implanted eye)? */
+    public boolean hasEye(EyeSide side) {
+        if (sharinganStage <= 0) {
+            return false;
+        }
+        return !isTransplanted() || side == implantSide;
     }
 
-    public void setStrain(float value) {
-        strain = Mth.clamp(value, 0f, Mangekyo.MAX_STRAIN);
+    /** The ability in one eye (null when that eye carries none). */
+    public MangekyoAbility ability(EyeSide side) {
+        return side == EyeSide.LEFT ? left : right;
+    }
+
+    /** The eye that carries {@code ability}, the left first (null if neither does). */
+    public EyeSide sideOf(MangekyoAbility ability) {
+        if (ability == null || !hasMangekyo()) {
+            return null;
+        }
+        if (left == ability && hasEye(EyeSide.LEFT)) {
+            return EyeSide.LEFT;
+        }
+        return right == ability && hasEye(EyeSide.RIGHT) ? EyeSide.RIGHT : null;
+    }
+
+    public boolean hasAbility(MangekyoAbility ability, EyeSide side) {
+        return hasMangekyo() && ability != null && hasEye(side) && ability(side) == ability && !isBlind(side);
+    }
+
+    public EyeSide implantSide() {
+        return implantSide;
+    }
+
+    public void setImplantSide(EyeSide side) {
+        implantSide = side == null ? EyeSide.LEFT : side;
+    }
+
+    public boolean isCovered() {
+        return covered && isTransplanted();
+    }
+
+    public void setCovered(boolean covered) {
+        this.covered = covered;
+        if (isCovered()) {
+            active = false;
+        }
+    }
+
+    public UUID kamuiOrigin() {
+        return kamuiOrigin;
+    }
+
+    public void setKamuiOrigin(UUID origin) {
+        kamuiOrigin = origin;
+    }
+
+    public float strain(EyeSide side) {
+        return side == EyeSide.LEFT ? leftStrain : rightStrain;
+    }
+
+    public void setStrain(EyeSide side, float value) {
+        float v = Mth.clamp(value, 0f, Mangekyo.MAX_STRAIN);
+        if (side == EyeSide.LEFT) {
+            leftStrain = v;
+        } else {
+            rightStrain = v;
+        }
         if (isBlind()) {
             active = false;
         }
     }
 
-    /** The Mangekyō's strain has taken the sight completely (the Eternal Mangekyō cures it). */
+    /** One eye's sight is gone (only a Mangekyō's strain blinds; the Eternal Mangekyō cures it). */
+    public boolean isBlind(EyeSide side) {
+        return mangekyo && !eternal && hasEye(side) && strain(side) >= Mangekyo.MAX_STRAIN;
+    }
+
+    /** Sharingan eyes that can still see (0–2). */
+    public int workingEyes() {
+        int n = 0;
+        for (EyeSide side : EyeSide.values()) {
+            if (hasEye(side) && !isBlind(side)) {
+                n++;
+            }
+        }
+        return n;
+    }
+
+    /** Strain on the eyes: the worse of the eyes there are (0 with no Sharingan). */
+    public float strain() {
+        float worst = 0f;
+        for (EyeSide side : EyeSide.values()) {
+            if (hasEye(side)) {
+                worst = Math.max(worst, strain(side));
+            }
+        }
+        return worst;
+    }
+
+    /** Sets both eyes' strain (the old single-strain call: commands, transplants, tests). */
+    public void setStrain(float value) {
+        float v = Mth.clamp(value, 0f, Mangekyo.MAX_STRAIN);
+        leftStrain = v;
+        rightStrain = v;
+        if (isBlind()) {
+            active = false;
+        }
+    }
+
+    /** The Mangekyō's strain has taken the sight completely: no eye with a Sharingan can see. */
     public boolean isBlind() {
-        return mangekyo && !eternal && strain >= Mangekyo.MAX_STRAIN;
+        if (!mangekyo || eternal || sharinganStage <= 0) {
+            return false;
+        }
+        return workingEyes() == 0;
     }
 
     public CompoundTag save() {
@@ -305,7 +425,14 @@ public final class EyeData {
         tag.putString("Left", left == null ? "" : left.key());
         tag.putString("Right", right == null ? "" : right.key());
         tag.putInt("SusanooColor", susanooColor);
-        tag.putFloat("Strain", strain);
+        tag.putFloat("Strain", strain()); // the old single value, for older builds
+        tag.putFloat("StrainLeft", leftStrain);
+        tag.putFloat("StrainRight", rightStrain);
+        tag.putString("ImplantSide", implantSide.key());
+        tag.putBoolean("Covered", covered);
+        if (kamuiOrigin != null) {
+            tag.putUUID("KamuiOrigin", kamuiOrigin);
+        }
         return tag;
     }
 
@@ -323,7 +450,13 @@ public final class EyeData {
         left = MangekyoAbility.byKey(tag.getString("Left"));
         right = MangekyoAbility.byKey(tag.getString("Right"));
         susanooColor = tag.contains("SusanooColor") ? tag.getInt("SusanooColor") : 0x8A3CFF;
-        strain = Mth.clamp(tag.getFloat("Strain"), 0f, Mangekyo.MAX_STRAIN);
+        float old = Mth.clamp(tag.getFloat("Strain"), 0f, Mangekyo.MAX_STRAIN);
+        // Saves from before eye wave 1 had one strain: both eyes start from it.
+        leftStrain = tag.contains("StrainLeft") ? Mth.clamp(tag.getFloat("StrainLeft"), 0f, Mangekyo.MAX_STRAIN) : old;
+        rightStrain = tag.contains("StrainRight") ? Mth.clamp(tag.getFloat("StrainRight"), 0f, Mangekyo.MAX_STRAIN) : old;
+        implantSide = EyeSide.byKey(tag.getString("ImplantSide"));
+        covered = tag.getBoolean("Covered");
+        kamuiOrigin = tag.hasUUID("KamuiOrigin") ? tag.getUUID("KamuiOrigin") : null;
         active = false;
         freeTicks = 0;
     }

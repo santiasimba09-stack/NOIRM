@@ -443,6 +443,7 @@ public final class JutsuCaster {
                     com.noirm.vfx.FireVfx.fireball(entity.level(), hand.add(entity.getViewVector(1f).scale(0.6)), net.minecraft.world.phys.Vec3.ZERO, 0.12f + 0.25f * progress);
                 }
                 KekkeiTechniquesA.charging(entity, casting.def, progress); // Storm, Lava and Explosion gather their own way
+                com.noirm.dojutsu.kamui.Kamui.charging(entity, casting.def, progress); // the left eye's vortex grows on its target
                 if (casting.def.behavior().equals("dash_strike")) {
                     // Chidori: "a thousand birds" chirping in the hand.
                     com.noirm.vfx.Vfx.radial(entity.level(), com.noirm.vfx.Vfx.spark(0x9AD8FF, 0.15f, 5), hand, 3, 0.3);
@@ -746,8 +747,7 @@ public final class JutsuCaster {
             if ("sharingan".equals(requirement.dojutsu()) && Sharingan.activeStage(caster) < requirement.stage()) {
                 return Result.NEEDS_DOJUTSU;
             }
-            if ("mangekyo".equals(requirement.dojutsu()) && !com.noirm.dojutsu.Mangekyo.canUse(caster,
-                    com.noirm.dojutsu.MangekyoAbility.byKey(id.getPath().substring(id.getPath().lastIndexOf('/') + 1)))) {
+            if ("mangekyo".equals(requirement.dojutsu()) && !com.noirm.dojutsu.Mangekyo.canUseJutsu(caster, id)) {
                 return Result.NEEDS_DOJUTSU;
             }
             if ("byakugan".equals(requirement.dojutsu()) && !Byakugan.isActive(caster)) {

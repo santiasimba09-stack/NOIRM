@@ -1,6 +1,6 @@
 {
-  "cast": "tap", "behavior": "kamui", "rank": "S",
+  "cast": "charge", "behavior": "kamui", "rank": "S",
   "requires": { "dojutsu": "mangekyo", "stage": 1 },
-  "chakra_cost": 25, "cooldown": 120,
-  "params": { "range": 10, "damage": 6, "posture": 30, "duration": 40 }
+  "chakra_cost": 25, "cooldown": 80, "min_charge": 8, "max_charge": 60,
+  "params": { "range": 24, "damage": 8, "posture": 40, "duration": 40 }
 }

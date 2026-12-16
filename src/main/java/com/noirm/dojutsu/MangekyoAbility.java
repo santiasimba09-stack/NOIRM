@@ -40,6 +40,24 @@ public enum MangekyoAbility {
         return Noirm.id("mangekyo/" + key);
     }
 
+    /** Kamui's jutsu for the right eye (warp yourself, turn intangible). */
+    public static final ResourceLocation KAMUI_PHASE = Noirm.id("mangekyo/kamui_phase");
+    public static final ResourceLocation KAMUI_WARP = Noirm.id("mangekyo/kamui_warp");
+    /** Both Kamui eyes: let out what the dimension holds. */
+    public static final ResourceLocation KAMUI_RELEASE = Noirm.id("mangekyo/kamui_release");
+
+    /**
+     * The jutsu this ability gives in one eye. Most abilities are the same in either eye; Kamui's left eye
+     * reaches far ({@code kamui}: look, hold, and the barrier pulls the target in), its right eye works on
+     * yourself and what you touch ({@code kamui_warp}, {@code kamui_phase}). Both can let things out again.
+     */
+    public java.util.List<ResourceLocation> jutsu(EyeSide side) {
+        if (this != KAMUI) {
+            return java.util.List.of(jutsu());
+        }
+        return side == EyeSide.LEFT ? java.util.List.of(jutsu(), KAMUI_RELEASE) : java.util.List.of(KAMUI_WARP, KAMUI_PHASE, KAMUI_RELEASE);
+    }
+
     public static MangekyoAbility byKey(String key) {
         for (MangekyoAbility ability : values()) {
             if (ability.key.equals(key)) {
