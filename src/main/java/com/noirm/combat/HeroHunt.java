@@ -1,0 +1,368 @@
+package com.noirm.combat;
+
+import com.noirm.Noirm;
+import com.noirm.config.NoirmConfig;
+import com.noirm.economy.Ryo;
+import com.noirm.entity.SparringNinja;
+import com.noirm.player.ShinobiCapability;
+import com.noirm.player.ShinobiData;
+import com.noirm.training.TrainingSystem;
+import com.noirm.training.TrainingSystem.Stat;
+import com.noirm.vfx.Vfx;
+import com.noirm.world.wild.Encounters;
+import com.noirm.world.wild.WildSpawner;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.game.ClientboundSetSubtitleTextPacket;
+import net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket;
+import net.minecraft.network.protocol.game.ClientboundSetTitlesAnimationPacket;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.event.entity.EntityJoinLevelEvent;
+import net.minecraftforge.event.entity.living.LivingDeathEvent;
+import net.minecraftforge.event.entity.player.PlayerEvent;
+import net.minecraftforge.event.server.ServerStoppedEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+
+/**
+ * The Hero Hunt (GA12, docs/COMBAT_DESIGN.md "Flow styles"): Garou's gauntlet. Ninjas who mean to stop you come in
+ * {@link #WAVES} waves, each a little bigger and a little stronger, always measured against <b>your</b> stats (never
+ * the area's danger), so it's a fair fight at any level. Clear every wave and the hunt is yours: ryo, a full belly of
+ * Hunger if you fight as a Garou, and a {@code hero_hunt} event that master lessons can count.
+ *
+ * <p>You lose it by dying, running further than {@link #ESCAPE_RANGE} for {@link #ESCAPE_TICKS}, logging out or
+ * running out of time; the heroes leave in smoke. Server side, in memory, one hunt per player; the heroes are ordinary
+ * wild ninjas (group AI for free) tagged with {@link #TAG}, removed on load if their hunt is gone (a restart).
+ */
+@Mod.EventBusSubscriber(modid = Noirm.MOD_ID)
+public final class HeroHunt {
+    public static final String TAG = "NoirmHeroHunt";
+
+    // ------------------------------------------------------------ numbers (docs/TUNING.md)
+    public static final int WAVES = 3;
+    /** Heroes in wave 1, 2, 3. */
+    public static final int[] WAVE_SIZE = {1, 2, 3};
+    /** Each wave's stats as a share of yours (speed, taijutsu, vitality). */
+    public static final float[] WAVE_STRENGTH = {0.85f, 0.9f, 1.0f};
+    /** Nobody spawns weaker than this, so a brand-new character still gets a fight. */
+    public static final float MIN_STAT = 12f;
+    /** Ticks between one wave falling and the next arriving. */
+    public static final int WAVE_GAP = 60;
+    public static final int RING_MIN = 8, RING_MAX = 11;
+    public static final double ESCAPE_RANGE = 64;
+    public static final int ESCAPE_TICKS = 20 * 30;
+    public static final int TIMEOUT = 20 * 60 * 6;
+    /** Ryo for clearing the hunt, before the server's ryo setting. */
+    public static final int RYO = 300;
+
+    /** One hunt: whose, which wave, its live heroes, and when things happened. */
+    public static final class Hunt {
+        public final UUID player;
+        public int wave;
+        public final Set<UUID> heroes = new LinkedHashSet<>();
+        public long started;
+        /** When the next wave comes (0 = a wave is on the field). */
+        public long nextWaveAt;
+        long lastNear;
+
+        Hunt(UUID player) {
+            this.player = player;
+        }
+    }
+
+    private static final Map<UUID, Hunt> HUNTS = new HashMap<>();
+    /** Hero UUID → the hunted player's UUID. */
+    private static final Map<UUID, UUID> MEMBERS = new HashMap<>();
+
+    private HeroHunt() {}
+
+    // ------------------------------------------------------------ questions
+
+    public static Hunt hunt(Player player) {
+        return HUNTS.get(player.getUUID());
+    }
+
+    public static boolean isHero(Entity entity) {
+        return MEMBERS.containsKey(entity.getUUID());
+    }
+
+    /** For a hero: whether it attacks {@code target} (null = not a hero: the usual rules). Only the hunter, and whoever helps them. */
+    public static Boolean wouldAttack(SparringNinja ninja, LivingEntity target) {
+        UUID hunter = MEMBERS.get(ninja.getUUID());
+        if (hunter == null) {
+            return null;
+        }
+        if (target.getUUID().equals(hunter)) {
+            return !(target instanceof Player p) || !p.isCreative() && !p.isSpectator();
+        }
+        Player hunted = ninja.level().getPlayerByUUID(hunter);
+        return hunted != null && com.noirm.ally.Crew.sameSide(hunted, target);
+    }
+
+    /** One hero's stats: the player's, times the wave's share, never under {@link #MIN_STAT}. */
+    public static float heroStat(float player, int wave) {
+        return Math.max(MIN_STAT, player * WAVE_STRENGTH[Math.min(wave, WAVES - 1)]);
+    }
+
+    // ------------------------------------------------------------ start, waves, end
+
+    /** Starts {@code player}'s hunt (its first wave comes at once). Null if one is already running. */
+    public static Hunt start(ServerPlayer player) {
+        if (!(player.level() instanceof ServerLevel level) || HUNTS.containsKey(player.getUUID())) {
+            return null;
+        }
+        Hunt hunt = new Hunt(player.getUUID());
+        hunt.started = level.getGameTime();
+        hunt.lastNear = hunt.started;
+        HUNTS.put(player.getUUID(), hunt);
+        title(player, "title.noirm.hero_hunt", "title.noirm.hero_hunt.sub", ChatFormatting.DARK_RED);
+        spawnWave(level, player, hunt);
+        Noirm.LOGGER.info("A hero hunt begins for {}", player.getName().getString());
+        return hunt;
+    }
+
+    private static void spawnWave(ServerLevel level, ServerPlayer player, Hunt hunt) {
+        ShinobiData data = ShinobiCapability.get(player).orElse(null);
+        RandomSource random = level.getRandom();
+        int size = WAVE_SIZE[Math.min(hunt.wave, WAVES - 1)];
+        BlockPos centre = player.blockPosition();
+        List<SparringNinja> wave = new ArrayList<>();
+        for (int i = 0; i < size; i++) {
+            BlockPos at = ring(level, centre, i, size, random);
+            for (SparringNinja hero : WildSpawner.spawn(level, Encounters.HUNTERS, at, MIN_STAT, random)) {
+                if (data != null) {
+                    for (Stat stat : new Stat[] {Stat.SPEED, Stat.TAIJUTSU, Stat.VITALITY}) {
+                        hero.setStat(stat, heroStat(TrainingSystem.stat(data, stat), hunt.wave));
+                    }
+                    hero.setHealth(hero.getMaxHealth());
+                }
+                hero.setPersistenceRequired();
+                hero.getPersistentData().putUUID(TAG, hunt.player);
+                MEMBERS.put(hero.getUUID(), hunt.player);
+                hunt.heroes.add(hero.getUUID());
+                hero.setTarget(player);
+                wave.add(hero);
+                Vfx.burst(level, Vfx.smoke(0xE8E8E8, 0.9f, 22), hero.position().add(0, 1, 0), 10, 0.4, 0.03);
+            }
+        }
+        // One group: everyone takes the first hero's group, so the wave fights together.
+        UUID group = null;
+        for (SparringNinja hero : wave) {
+            com.noirm.world.wild.WildNinjas.Member m = com.noirm.world.wild.WildNinjas.member(hero);
+            if (m == null) {
+                continue;
+            }
+            if (group == null) {
+                group = m.group;
+            } else {
+                com.noirm.world.wild.WildNinjas.forget(hero);
+                com.noirm.world.wild.WildNinjas.mark(hero, new com.noirm.world.wild.WildNinjas.Member(group, m.type, false, true, false, false, wave.indexOf(hero)));
+            }
+        }
+        hunt.nextWaveAt = 0;
+        player.displayClientMessage(Component.translatable("message.noirm.hero_hunt.wave", hunt.wave + 1, WAVES, wave.size())
+                .withStyle(ChatFormatting.RED), true);
+        level.playSound(null, player.blockPosition(), SoundEvents.RAID_HORN.value(), SoundSource.HOSTILE, 0.6f, 1.4f);
+    }
+
+    /** Spot {@code i} of {@code n} on a ring around {@code centre} with open ground, or next to the centre. */
+    static BlockPos ring(ServerLevel level, BlockPos centre, int i, int n, RandomSource random) {
+        double angle = Math.PI * 2 * i / Math.max(1, n) + random.nextDouble() * 0.5;
+        double r = RING_MIN + random.nextDouble() * (RING_MAX - RING_MIN);
+        int x = centre.getX() + (int) Math.round(Math.cos(angle) * r), z = centre.getZ() + (int) Math.round(Math.sin(angle) * r);
+        if (level.hasChunkAt(new BlockPos(x, centre.getY(), z))) {
+            BlockPos top = new BlockPos(x, level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z), z);
+            if (Math.abs(top.getY() - centre.getY()) <= 6 && WildSpawner.standable(level, top)) {
+                return top;
+            }
+        }
+        for (int dx = -2; dx <= 2; dx++) {
+            for (int dz = -2; dz <= 2; dz++) {
+                BlockPos p = centre.offset(dx, 0, dz);
+                if ((dx != 0 || dz != 0) && WildSpawner.standable(level, p)) {
+                    return p;
+                }
+            }
+        }
+        return centre;
+    }
+
+    /** Clears the hunt: ryo, Hunger for a Garou, the {@code hero_hunt} event for master lessons. */
+    static void win(ServerLevel level, ServerPlayer player, Hunt hunt) {
+        end(level, hunt);
+        int ryo = Ryo.give(player, NoirmConfig.ryoReward(RYO));
+        if (GarouStyle.isGarou(player)) {
+            GarouStyle.setHunger(player, GarouStyle.HUNGER_MAX);
+        }
+        com.noirm.master.Apprentices.progress(player, "hero_hunt", 1f);
+        title(player, "title.noirm.hero_hunt.won", "title.noirm.hero_hunt.won.sub", ChatFormatting.GOLD);
+        player.sendSystemMessage(Component.translatable("message.noirm.hero_hunt.won", ryo).withStyle(ChatFormatting.GOLD));
+    }
+
+    /** Ends {@code hunt}: the heroes left standing leave in smoke. */
+    static void end(ServerLevel level, Hunt hunt) {
+        HUNTS.remove(hunt.player);
+        for (UUID id : new ArrayList<>(hunt.heroes)) {
+            MEMBERS.remove(id);
+            if (level.getEntity(id) instanceof SparringNinja hero) {
+                Vfx.burst(level, Vfx.smoke(0xE8E8E8, 0.9f, 22), hero.position().add(0, 1, 0), 10, 0.4, 0.03);
+                hero.getPersistentData().remove(TAG);
+                hero.discard();
+            }
+        }
+        hunt.heroes.clear();
+    }
+
+    /** Lost (or called off): the heroes leave, and {@code message} says why. */
+    static void lose(ServerLevel level, Player player, Hunt hunt, String message) {
+        end(level, hunt);
+        if (player != null && message != null) {
+            player.sendSystemMessage(Component.translatable(message).withStyle(ChatFormatting.GRAY));
+        }
+    }
+
+    /** Stops {@code player}'s hunt, if any (commands, tests). */
+    public static boolean stop(ServerPlayer player) {
+        Hunt hunt = HUNTS.get(player.getUUID());
+        if (hunt == null || !(player.level() instanceof ServerLevel level)) {
+            return false;
+        }
+        lose(level, player, hunt, "message.noirm.hero_hunt.stopped");
+        return true;
+    }
+
+    /** Once a second: the next wave, the win, running away, the time limit. */
+    public static void tick(ServerLevel level, ServerPlayer player, Hunt hunt) {
+        long now = level.getGameTime();
+        hunt.heroes.removeIf(id -> !(level.getEntity(id) instanceof SparringNinja hero) || !hero.isAlive());
+        boolean near = false;
+        for (UUID id : hunt.heroes) {
+            if (level.getEntity(id) instanceof SparringNinja hero) {
+                near |= hero.distanceTo(player) <= ESCAPE_RANGE;
+                if (hero.getTarget() == null) {
+                    hero.setTarget(player);
+                }
+            }
+        }
+        if (near || hunt.heroes.isEmpty()) {
+            hunt.lastNear = now;
+        }
+        if (now - hunt.lastNear > ESCAPE_TICKS) {
+            lose(level, player, hunt, "message.noirm.hero_hunt.fled");
+        } else if (now - hunt.started > TIMEOUT) {
+            lose(level, player, hunt, "message.noirm.hero_hunt.timeout");
+        } else if (hunt.heroes.isEmpty()) {
+            advance(level, player, hunt, now);
+        }
+    }
+
+    /** The wave on the field is down: the next one after {@link #WAVE_GAP}, or the win after the last. */
+    static void advance(ServerLevel level, ServerPlayer player, Hunt hunt, long now) {
+        if (hunt.wave + 1 >= WAVES) {
+            win(level, player, hunt);
+        } else if (hunt.nextWaveAt == 0) {
+            hunt.nextWaveAt = now + WAVE_GAP;
+            player.displayClientMessage(Component.translatable("message.noirm.hero_hunt.breathe").withStyle(ChatFormatting.GRAY), true);
+        } else if (now >= hunt.nextWaveAt) {
+            hunt.wave++;
+            spawnWave(level, player, hunt);
+        }
+    }
+
+    /** Clears the wave on the field and moves on (commands, tests). Returns the wave now on the field, or -1 if won. */
+    public static int skipWave(ServerPlayer player) {
+        Hunt hunt = HUNTS.get(player.getUUID());
+        if (hunt == null || !(player.level() instanceof ServerLevel level)) {
+            return -1;
+        }
+        for (UUID id : new ArrayList<>(hunt.heroes)) {
+            if (level.getEntity(id) instanceof SparringNinja hero) {
+                hero.discard();
+            }
+            MEMBERS.remove(id);
+        }
+        hunt.heroes.clear();
+        if (hunt.wave + 1 >= WAVES) {
+            win(level, player, hunt);
+            return -1;
+        }
+        hunt.wave++;
+        spawnWave(level, player, hunt);
+        return hunt.wave;
+    }
+
+    private static void title(ServerPlayer player, String title, String sub, ChatFormatting colour) {
+        player.connection.send(new ClientboundSetTitlesAnimationPacket(8, 40, 12));
+        player.connection.send(new ClientboundSetSubtitleTextPacket(Component.translatable(sub).withStyle(ChatFormatting.GRAY)));
+        player.connection.send(new ClientboundSetTitleTextPacket(Component.translatable(title).withStyle(colour, ChatFormatting.BOLD)));
+    }
+
+    // ------------------------------------------------------------ events
+
+    @SubscribeEvent
+    public static void onServerTick(TickEvent.ServerTickEvent event) {
+        if (event.phase != TickEvent.Phase.END || HUNTS.isEmpty() || event.getServer().getTickCount() % 20 != 0) {
+            return;
+        }
+        for (Hunt hunt : new ArrayList<>(HUNTS.values())) {
+            ServerPlayer player = event.getServer().getPlayerList().getPlayer(hunt.player);
+            if (player == null || !(player.level() instanceof ServerLevel level)) {
+                HUNTS.remove(hunt.player);
+                hunt.heroes.forEach(MEMBERS::remove);
+                continue;
+            }
+            tick(level, player, hunt);
+        }
+    }
+
+    @SubscribeEvent
+    public static void onDeath(LivingDeathEvent event) {
+        if (!(event.getEntity() instanceof ServerPlayer player) || !(player.level() instanceof ServerLevel level)) {
+            return;
+        }
+        Hunt hunt = HUNTS.get(player.getUUID());
+        if (hunt != null) {
+            lose(level, player, hunt, "message.noirm.hero_hunt.lost");
+        }
+    }
+
+    @SubscribeEvent
+    public static void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {
+        Hunt hunt = HUNTS.get(event.getEntity().getUUID());
+        if (hunt != null && event.getEntity().level() instanceof ServerLevel level) {
+            lose(level, null, hunt, null);
+        }
+    }
+
+    @SubscribeEvent
+    public static void onJoin(EntityJoinLevelEvent event) {
+        if (!event.getLevel().isClientSide() && event.getEntity() instanceof SparringNinja ninja
+                && ninja.getPersistentData().hasUUID(TAG) && !MEMBERS.containsKey(ninja.getUUID())) {
+            event.setCanceled(true); // a hero from a hunt that's over (a restart): gone
+        }
+    }
+
+    @SubscribeEvent
+    public static void onServerStopped(ServerStoppedEvent event) {
+        HUNTS.clear();
+        MEMBERS.clear();
+    }
+}

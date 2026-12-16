@@ -282,6 +282,10 @@ public final class WildNinjas {
         if (hunt != null) {
             return hunt; // a hunter: only the one they hunt (and whoever helps them)
         }
+        Boolean hero = com.noirm.combat.HeroHunt.wouldAttack(ninja, target);
+        if (hero != null) {
+            return hero; // a Hero Hunt hero: only the Garou who called the hunt (and whoever helps them)
+        }
         if (target instanceof Player player) {
             return member.hostile && !player.isCreative() && !player.isSpectator();
         }

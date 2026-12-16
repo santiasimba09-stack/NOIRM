@@ -70,7 +70,9 @@ public final class CommandGuide {
                 .add("flow_deck", "/noirm flow deck <position> <light|heavy|third> <move>", "/noirm flow deck prowl third garou/throat_feint", false)
                 .add("flow_hunger", "/noirm flow hunger <0-100>", "/noirm flow hunger 100", true)
                 .add("flow_mastery", "/noirm flow mastery <hits> <move>", "/noirm flow mastery 60 garou/fang_rake", true)
-                .add("flow_learn", "/noirm flow learn <move>", "/noirm flow learn strong_fist/back_kick", true);
+                .add("flow_learn", "/noirm flow learn <move>", "/noirm flow learn strong_fist/back_kick", true)
+                .add("flow_hunt", "/noirm flow hunt [stop]", "/noirm flow hunt", false)
+                .add("flow_hunt_skip", "/noirm flow hunt skip", "/noirm flow hunt skip", true);
         section("clan")
                 .add("show", "/noirm clan", "/noirm clan", false)
                 .add("list", "/noirm clan list", "/noirm clan list", false)

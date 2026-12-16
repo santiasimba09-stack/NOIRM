@@ -18,6 +18,7 @@ import com.noirm.combat.FlowFight;
 import com.noirm.combat.FlowStyle;
 import com.noirm.combat.FlowSystem;
 import com.noirm.combat.GarouStyle;
+import com.noirm.combat.HeroHunt;
 import com.noirm.combat.MoveFlow;
 import com.noirm.combat.StyleSystem;
 import com.noirm.entity.SparringNinja;
@@ -340,6 +341,46 @@ public final class FlowGameTests {
             garou.setShiftKeyDown(false);
             clearAround(helper);
         });
+    }
+
+    /**
+     * The Hero Hunt (GA12): three waves (1, 2, 3 heroes) measured against your stats, who attack only you; clearing them
+     * pays ryo and moves Garou's lesson trial on (the way to his style, T15).
+     */
+    @GameTest(template = "empty", batch = "noirm_hero_hunt", timeoutTicks = 100)
+    public static void heroHuntWavesAndReward(GameTestHelper helper) {
+        floor(helper);
+        net.minecraft.server.level.ServerPlayer player = ProgressGameTests.player(helper);
+        ShinobiData data = ProgressGameTests.data(player);
+        data.setSpeed(80f);
+        data.setTaijutsu(60f);
+        helper.assertTrue(HeroHunt.heroStat(80f, 0) == 80f * HeroHunt.WAVE_STRENGTH[0] && HeroHunt.heroStat(1f, 2) == HeroHunt.MIN_STAT,
+                "heroes scale to you, never under the floor");
+        var garou = com.noirm.master.MasterData.get(Noirm.id("garou"));
+        helper.assertTrue(garou != null && garou.style().isPresent() && !garou.grantsStyle(), "Garou teaches his style by lesson only");
+        data.masters().startTrial("noirm:garou", "way_of_the_monster");
+        try {
+            HeroHunt.Hunt hunt = HeroHunt.start(player);
+            helper.assertTrue(hunt != null && HeroHunt.start(player) == null, "one hunt at a time");
+            helper.assertTrue(hunt.heroes.size() == HeroHunt.WAVE_SIZE[0], "wave 1: " + hunt.heroes.size() + " heroes");
+            SparringNinja hero = (SparringNinja) helper.getLevel().getEntity(hunt.heroes.iterator().next());
+            near(helper, 80f * HeroHunt.WAVE_STRENGTH[0], hero.stat(com.noirm.training.TrainingSystem.Stat.SPEED), "the hero's speed follows yours");
+            helper.assertTrue(com.noirm.world.wild.WildNinjas.wouldAttack(hero, player), "heroes come for you");
+            SparringNinja bystander = ninja(helper, "basic", 1.5f, 0.5f);
+            helper.assertFalse(com.noirm.world.wild.WildNinjas.wouldAttack(hero, bystander), "and nobody else");
+            helper.assertTrue(HeroHunt.skipWave(player) == 1 && hunt.heroes.size() == HeroHunt.WAVE_SIZE[1], "wave 2: two heroes");
+            helper.assertTrue(HeroHunt.skipWave(player) == 2 && hunt.heroes.size() == HeroHunt.WAVE_SIZE[2], "wave 3: three heroes");
+            int ryo = com.noirm.economy.Ryo.balance(player);
+            helper.assertTrue(HeroHunt.skipWave(player) == -1 && HeroHunt.hunt(player) == null, "the last wave down: the hunt is won");
+            helper.assertTrue(com.noirm.economy.Ryo.balance(player) > ryo, "and it pays");
+            helper.assertTrue(com.noirm.master.LessonTrials.passed(data, Noirm.id("garou"), garou.lesson("way_of_the_monster").orElseThrow()),
+                    "Garou's trial counts the hunt");
+            helper.assertFalse(HeroHunt.isHero(hero), "the heroes are gone");
+        } finally {
+            HeroHunt.stop(player);
+            ProgressGameTests.leave(helper, player);
+        }
+        helper.succeed();
     }
 
     // ------------------------------------------------------------ helpers

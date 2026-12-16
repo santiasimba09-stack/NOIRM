@@ -1,0 +1,32 @@
+{
+  "_comment": "Garou, the Human Monster (combat redesign, T15): beat him in a spar, then survive a Hero Hunt (combat/HeroHunt) to earn his style. Only he teaches it.",
+  "name": "master.noirm.garou",
+  "greeting": "master.noirm.garou.greeting",
+  "style": "noirm:garou",
+  "look": "generic:9a0a",
+  "stats": {
+    "speed": 70,
+    "taijutsu": 80,
+    "vitality": 60
+  },
+  "test": {
+    "hits": 8,
+    "posture_breaks": 1,
+    "seconds": 120,
+    "end_health": 0.2
+  },
+  "grants_style": false,
+  "lessons": [
+    {
+      "id": "way_of_the_monster",
+      "style": "noirm:garou",
+      "trial": [
+        {
+          "type": "field",
+          "event": "hero_hunt",
+          "amount": 1
+        }
+      ]
+    }
+  ]
+}

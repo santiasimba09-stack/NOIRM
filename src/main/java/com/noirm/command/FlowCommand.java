@@ -14,6 +14,7 @@ import com.noirm.combat.CombatSystem;
 import com.noirm.combat.FlowStyle;
 import com.noirm.combat.FlowSystem;
 import com.noirm.combat.GarouStyle;
+import com.noirm.combat.HeroHunt;
 import com.noirm.player.ShinobiData;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
@@ -36,7 +37,8 @@ import java.util.List;
  *   <li>{@code /noirm flow deck <position> <slot> <move>} — put one of the style's moves from that position on a button</li>
  *   <li>{@code /noirm flow hunger <0-100>} — set Garou's Hunger (cheats)</li>
  *   <li>{@code /noirm flow mastery <hits> <move>} — set how often you've landed a move (cheats)</li>
- *   <li>{@code /noirm flow learn <move>} — Garou learns a move as if it hit him twice (cheats)</li>
+ *   <li>{@code /noirm flow learn <move>} — learn a move the Garou way (cheats)</li>
+ *   <li>{@code /noirm flow hunt [stop|skip]} — start the Hero Hunt gauntlet, call it off, or clear a wave (cheats)</li>
  * </ul>
  */
 @Mod.EventBusSubscriber(modid = Noirm.MOD_ID)
@@ -77,6 +79,11 @@ public final class FlowCommand {
                                         .then(Commands.argument("move", StringArgumentType.greedyString()).suggests(MOVES)
                                                 .executes(ctx -> mastery(ctx.getSource(), IntegerArgumentType.getInteger(ctx, "hits"),
                                                         StringArgumentType.getString(ctx, "move"))))))
+                        .then(Commands.literal("hunt")
+                                .executes(ctx -> hunt(ctx.getSource()))
+                                .then(Commands.literal("stop").executes(ctx -> huntStop(ctx.getSource())))
+                                .then(Commands.literal("skip").requires(s -> s.hasPermission(Cmd.CHEATS))
+                                        .executes(ctx -> huntSkip(ctx.getSource()))))
                         .then(Commands.literal("learn").requires(s -> s.hasPermission(Cmd.CHEATS))
                                 .then(Commands.argument("move", StringArgumentType.greedyString())
                                         .executes(ctx -> learn(ctx.getSource(), StringArgumentType.getString(ctx, "move")))))));
@@ -165,6 +172,28 @@ public final class FlowCommand {
         GarouStyle.learn(player, CombatStates.get(player), id);
         Cmd.data(source).markDirty();
         return 1;
+    }
+
+    static int hunt(CommandSourceStack source) throws CommandSyntaxException {
+        ServerPlayer player = Cmd.player(source);
+        if (HeroHunt.hunt(player) != null) {
+            return Cmd.fail(source, "command.noirm.flow.hunt_running");
+        }
+        return HeroHunt.start(player) == null ? Cmd.fail(source, "command.noirm.flow.hunt_running")
+                : Cmd.ok(source, "command.noirm.flow.hunt", HeroHunt.WAVES);
+    }
+
+    static int huntStop(CommandSourceStack source) throws CommandSyntaxException {
+        return HeroHunt.stop(Cmd.player(source)) ? 1 : Cmd.fail(source, "command.noirm.flow.no_hunt");
+    }
+
+    static int huntSkip(CommandSourceStack source) throws CommandSyntaxException {
+        ServerPlayer player = Cmd.player(source);
+        if (HeroHunt.hunt(player) == null) {
+            return Cmd.fail(source, "command.noirm.flow.no_hunt");
+        }
+        int wave = HeroHunt.skipWave(player);
+        return wave < 0 ? 1 : Cmd.ok(source, "command.noirm.flow.hunt_skip", wave + 1);
     }
 
     private static MutableComponent position(String id) {
