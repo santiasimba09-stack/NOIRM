@@ -1,5 +1,5 @@
 {
-  "animation": "noirm:garou_monster_rend",
+  "animation": "noirm:garou_cross_fang",
   "timing": {
     "windup": 14,
     "active": 3,

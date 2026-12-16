@@ -1,7 +1,7 @@
 {
   "animation": "noirm:garou_hunting_lunge",
   "timing": {
-    "windup": 5,
+    "windup": 4,
     "active": 2,
     "recovery": 5,
     "cancel_after": 2

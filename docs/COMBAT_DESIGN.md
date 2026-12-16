@@ -661,9 +661,12 @@ Squared and Scrappy, strings of 4, nothing to learn. Bandits and most ninjas kee
 - **Remnant** (he fights better hurt): the first time he falls under half health in a fight, between moves, he drops
   into Remnant; moves thrown from Remnant hit 15% harder while he stays under half health, and a hit taken there keeps him
   in Remnant (anywhere else a hit sends him back to Prowl).
-- Positions read as martial technique, not an animal: Feral is a low crouch whose moves are the Crouching Hook,
-  Leaping Knee, Ground Sweep and Leg Reap (the dark red claw trails stay, GA25). His counter is the **Water Stream
-  Redirect** (deflect, palm snap, knockdown), the style he learned from Bang.
+- Positions read as martial technique, not an animal: Prowl throws the Spear Hand and Whirlwind Elbow, Feral is a
+  low crouch whose moves are the Crouching Hook, Leaping Knee, Ground Sweep and Leg Reap, Remnant has the Staggering
+  Palm and Last Stand Hammer (the dark red claw trails stay on his hands, GA25; kicks trail as plain streaks). His
+  counter is the **Water Stream Redirect** (a visible deflect, palm snap, knockdown), the style he learned from Bang.
+- Monster Mode's finisher, in every position, is the **Cross Fang Dragon Slayer Fist** (canon): the deflect of
+  Water Stream and the crush of Silver Fang at once (sweep aside, arms cross high, snap apart down through them).
 - Monster Mode has its own stance (lower, arms wide, panting faster), the same in every position, and its deck
   wins in every position, Mimic included (a full Hunger plays monster moves, not copies). Its moves that don't
   travel leave him where he stood. Awakened has a stance of its own (upright, open, eerie calm) and a dark haze
@@ -671,8 +674,13 @@ Squared and Scrappy, strings of 4, nothing to learn. Bandits and most ninjas kee
 - **Hunger** (0–100) fills as he lands hits (+5), takes them (+10), is knocked down (+20) or eats one (+15).
   Full Hunger starts **Monster Mode** (B16: full canon): bigger, wilder moves (GA3), 25% more damage and posture,
   15% less damage taken, faster. It burns Hunger for 15 s; hits in the mode feed back only 2 each and 40 in all, so
-  it lasts 15 to about 22 s however hard the trade. Then he is exhausted for 5 s (slow, and his hits do 20% less). Drawing a weapon mid-mode
-  ends it the same way (exhausted, Hunger frozen), so a swap isn't a free way out.
+  it lasts 15 to about 22 s however hard the trade. Then he is exhausted for 5 s (slow, and his hits do 20% less,
+  with any weapon or style: the tiredness belongs to the fight, not the style). Drawing a weapon mid-mode ends it
+  the same way, and his Hunger stays frozen for 20 s after the mode ends, so a swap isn't a free way out.
+- Blocked blows barely feed Hunger: +1 for one he lands into a guard, +2 for one he blocks. Hunger is for trading
+  blows (Eat It is how he feeds on a guard). In a duel with a fighter (a player or a ninja), his first two exchanges
+  hit 10% lighter (he warms up as he reads you, then each exchange adds 2%, up to 10%); against mobs the penalty
+  doesn't apply.
 - **Awakened**: in Monster Mode, dropping under 35% health wakes the second stage once a
   fight (45% more damage, 30% less taken, a 20% heal). The cosmic hint (GA17) is a line of text, nothing more.
 - **Learning** (GA6): two clean hits from the same move teach it (three moves a fight). Only bare-handed strikes
@@ -688,13 +696,15 @@ Squared and Scrappy, strings of 4, nothing to learn. Bandits and most ninjas kee
   move loses its pin. A screen for the book comes later; the commands come first.
 - **Eat It** (GA29): guard and sneak as a hit lands to take half of it, heal 25% of that back and throw the same
   move straight back. It costs 1.5× the posture of a guarded hit, and his reflex guard rests for 3 s after it. A
-  just-frame guard is still a parry: the parry wins outright and Eat It isn't spent. An eaten hit feeds Hunger once (+15) and counts as a clean hit for learning; against an
+  just-frame guard is still a parry: the parry wins outright and Eat It isn't spent. If the eaten blow breaks his
+  posture, he is staggered and throws nothing back (Eat It is a gamble). An eaten hit feeds Hunger once (+15) and counts as a clean hit for learning; against an
   armed blow he throws his own counter instead of copying it. It is the same blow, only halved (weapon, chakra,
   backstab and momentum all count), it costs posture like a guarded hit, a guard break beats it, and his answer
   is fast but can be guarded (it isn't a counter).
 - **Mimic strings**: a learned move on one of Mimic's buttons plays as a Mimic-to-Mimic jab, so copied moves chain
   into a string like his own. A copied finisher weighs as a jab too (copying a move doesn't copy its weight), and
-  copied moves blend in over 3 ticks, since Mimic's stance copies whoever he fights.
+  copied moves blend in over 3 ticks (`COPIED_BLEND_TICKS`, sent with the move's animation), since Mimic's stance
+  copies whoever he fights. Mimic copies only a bare-handed fighter's stance: against a sword he keeps his own.
 - **The mentor** (T15): `masters/garou.json`. Beat Garou in a spar, then clear a **Hero Hunt** (his lesson's
   trial) to earn the style. Talking to Garou while the lesson waits sends the heroes (or says why not yet). Nobody else teaches it, and no scroll does.
 - **The Hero Hunt** (GA12, `combat/HeroHunt`, `/noirm flow hunt` for Garou fighters and his graduates): three waves

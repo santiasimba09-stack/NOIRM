@@ -2,6 +2,27 @@
 
 Newest first. One entry per working session or PR.
 
+## 2026-12-16 — Combat redesign, part 1: the flow engine, Untrained and Garou (branch `claude/project-thread-c2oyl7`, PR 49; protocol 66: the combat packets changed, a copied move's blend among them)
+
+The owner's ask: rebuild combat from the answers on "NOIRM: Combat redesign, five styles and anime choreography",
+with a fresh reviewer scoring systems, visuals, canon and code, every area above 7.9. This is the first slice:
+the engine, the new starting style and Garou. The other four styles come next. Not merged: that waits on the owner.
+
+- **Flow styles:** positions and strings (each move leaves you in a position; the Nth press of a string is its
+  finisher), three weights (jab, break that pushes half through a guard, finisher), held wind-ups and follow-through
+  on heavy blows, mastery levels, a five-style circle (+5% posture), a dash opener, per-style swing trails, a HUD with
+  string pips, `/noirm flow` (where you stand, deck, book, mimic, fragment, hunt).
+- **Untrained**, the style a new character starts in: Squared and Scrappy, strings of four.
+- **Garou:** Prowl, Mimic, Feral, Remnant (fights better under half health); Hunger from trading blows (blocked blows
+  barely feed it), Monster Mode (bigger moves, the Cross Fang Dragon Slayer Fist as its finisher, a 20 s Hunger freeze
+  and 5 s of tiredness after, which a drawn sword doesn't escape), Awakened under 35% health; **Eat It** (guard and
+  sneak to take half, heal some, throw their move back; a parry still wins, and a posture break leaves him nothing);
+  learning two-hit moves onto Mimic's three buttons with a style book, pins and fragments; copied moves blend in from
+  the copied stance; the Water Stream Redirect counter. Move names read as martial technique; the claw trails stay.
+- **The mentor:** beat Garou in a spar, then clear the **Hero Hunt** (three waves of caped heroes, C to A class),
+  which starts when you talk to him.
+- Tests: `FlowGameTests` and friends; 990+ game tests in all.
+
 ## 2026-12-16 — Eyes wave 1: Kamui and two separate eyes (= v0.49.0) (branch `claude/project-thread-rumcq3`, PR 48; protocol 65: the eye state packet carries both eyes, the Kamui count and the inside timer)
 
 The owner's ask: research the Sharingan and Byakugan, then build them in 7 waves from his 390 answers (research doc

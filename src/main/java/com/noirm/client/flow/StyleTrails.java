@@ -150,7 +150,9 @@ public final class StyleTrails {
             Fx fx = DRAWING.get(entry.getKey());
             float now = entry.getKey().tickCount + event.getPartialTick();
             boolean any = false;
-            for (Deque<Sample> trail : entry.getValue()) {
+            Deque<Sample>[] limbTrails = entry.getValue();
+            for (int limb = 0; limb < limbTrails.length; limb++) {
+                Deque<Sample> trail = limbTrails[limb];
                 while (!trail.isEmpty() && (now - trail.peekFirst().time > LIFE || trail.peekFirst().time > now + 1f)) {
                     trail.removeFirst();
                 }
@@ -166,7 +168,7 @@ public final class StyleTrails {
                         double speed = Math.min(1.0, prev.b.distanceTo(s.b) / dt / FAST);
                         float a0 = alpha(now - prev.time, fx) * (float) speed, a1 = alpha(now - s.time, fx) * (float) speed;
                         if (a0 > 0.01f || a1 > 0.01f) {
-                            band(out, m, cam, prev, s, a0, a1, fx);
+                            band(out, m, cam, prev, s, a0, a1, fx, limb < 2);
                         }
                     }
                     prev = s;
@@ -210,12 +212,18 @@ public final class StyleTrails {
         return Math.max(0f, 1f - age / LIFE) * 0.6f * fx.intensity;
     }
 
-    /** One band; claws draw three thin streaks, palms one wide soft band, fists one narrow band. */
-    private static void band(VertexConsumer out, Matrix4f m, Vec3 cam, Sample a, Sample b, float a0, float a1, Fx fx) {
-        switch (fx.kind) {
+    /**
+     * One band; claws draw three thin streaks (hands only: a kick from a claw style draws a fist's band), palms one wide
+     * soft band, fists one narrow band.
+     */
+    private static void band(VertexConsumer out, Matrix4f m, Vec3 cam, Sample a, Sample b, float a0, float a1, Fx fx, boolean hand) {
+        switch (hand ? fx.kind : "fist") {
             case "claw" -> {
+                // the streaks sit side by side across the swing (perpendicular to both the limb and its motion), so a
+                // downward rake or an uppercut shows three claws just like a sideways one
+                Vec3 across = clawSpread(a, b);
                 for (int k = -1; k <= 1; k++) {
-                    Vec3 off = new Vec3(0, k * 0.07, 0);
+                    Vec3 off = across.scale(k * CLAW_GAP);
                     quad(out, m, cam, a.b.add(off), a.b.add(off).add(a.b.subtract(a.a).scale(0.5)), b.b.add(off),
                             b.b.add(off).add(b.b.subtract(b.a).scale(0.5)), a0, a1, fx.colour);
                 }
@@ -224,6 +232,16 @@ public final class StyleTrails {
                     a0 * 0.8f, a1 * 0.8f, fx.colour);
             default -> quad(out, m, cam, a.a.add(a.b).scale(0.5), a.b, b.a.add(b.b).scale(0.5), b.b, a0, a1, fx.colour);
         }
+    }
+
+    /** Claw streaks this far apart (blocks). */
+    static final double CLAW_GAP = 0.07;
+
+    /** The unit direction across a swing: limb axis × motion, or straight up when the limb barely moves. */
+    static Vec3 clawSpread(Sample a, Sample b) {
+        Vec3 limb = b.b.subtract(b.a);
+        Vec3 across = limb.cross(b.b.subtract(a.b));
+        return across.lengthSqr() < 1.0e-8 ? new Vec3(0, 1, 0) : across.normalize();
     }
 
     private static void quad(VertexConsumer out, Matrix4f m, Vec3 cam, Vec3 aBase, Vec3 aTip, Vec3 bBase, Vec3 bTip, float a0, float a1,

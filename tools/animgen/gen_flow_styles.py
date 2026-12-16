@@ -175,24 +175,24 @@ BREATHE = dict(torso=(2, 0, 0, 2), left_arm=(-3, 0, 0, 4), body=dict(pos=(0, -0.
 
 u = FlowStyle("untrained", SQUARE, 46, BREATHE, base_damage=2.5, poses={"squared": SQUARE, "scrappy": SCRAPPY})
 STYLES.append(u)
-u.fmove("jab", "jab", "squared", "squared", (4, 2, 4, 2), H(0, 8, 2.4, 90, 0.2, 8, 1, 0.25), punch(SQUARE, "left", twist=26, lean=8))
+u.fmove("jab", "jab", "squared", "squared", (3, 2, 4, 2), H(0, 8, 2.4, 90, 0.2, 8, 1, 0.25), punch(SQUARE, "left", twist=26, lean=8))
 u.fmove("cross", "break", "squared", "scrappy", (9, 2, 6, 3), H(0, 16, 2.5, 90, 0.5, 10, 3, 0.55, lunge=0.3),
         punch(SQUARE, "right", twist=44, lean=18, drive=-4))
-u.fmove("shove", "jab", "squared", "squared", (5, 2, 5, 2), H(0, 10, 2.2, 100, 0.9, 8, 2, 0.3, dmg=0.6),
+u.fmove("shove", "jab", "squared", "squared", (4, 2, 5, 2), H(0, 10, 2.2, 100, 0.9, 8, 2, 0.3, dmg=0.6),
         (SQUARE(left_arm=(-50, 10, -10, 110), right_arm=(-50, -10, 10, 110)).add(body=dict(pos=(0, -0.5, 1))),
          SQUARE(torso=(16, 0, 0, 4), left_arm=(-92, -6, -6, 10), right_arm=(-92, 6, 6, 10)).add(body=dict(pos=(0, -1, -3)))))
 u.fmove("haymaker", "finisher", "squared", "squared", (12, 3, 8, 5), H(0, 22, 2.6, 110, 1.0, 14, 4, 0.8, lunge=0.4, ender="splat"),
         hook(SQUARE, "right", twist=60, lean=22))
-u.fmove("wild_hook", "jab", "scrappy", "scrappy", (5, 2, 5, 2), H(0, 9, 2.4, 130, 0.3, 8, 2, 0.3), hook(SCRAPPY, "left", twist=46, lean=10),
+u.fmove("wild_hook", "jab", "scrappy", "scrappy", (4, 2, 5, 2), H(0, 9, 2.4, 130, 0.3, 8, 2, 0.3), hook(SCRAPPY, "left", twist=46, lean=10),
         start=SCRAPPY)
 u.fmove("scrappy_kick", "break", "scrappy", "squared", (10, 2, 7, 4), H(0, 16, 2.8, 90, 0.8, 10, 3, 0.5),
         front_kick(SCRAPPY, "right", height=80, lean=-20), start=SCRAPPY)
-u.fmove("headbutt", "jab", "scrappy", "scrappy", (5, 2, 5, 2), H(0, 12, 1.9, 80, 0.3, 9, 2, 0.35),
+u.fmove("headbutt", "jab", "scrappy", "scrappy", (4, 2, 5, 2), H(0, 12, 1.9, 80, 0.3, 9, 2, 0.35),
         (SCRAPPY(torso=(-14, 0, 0, -4), head=(-20, 0, 0)), SCRAPPY(torso=(30, 0, 0, 8), head=(24, 0, 0)).add(body=dict(pos=(0, -1, -2)))),
         start=SCRAPPY)
 u.fmove("tackle", "finisher", "scrappy", "squared", (12, 3, 8, 5), H(0, 22, 2.6, 100, 1.2, 14, 4, 0.8, lunge=0.9, knockdown=True, ender="knockdown"),
         shoulder(SCRAPPY, "left", lean=40, drive=-8), start=SCRAPPY)
-u.fmove("lunge_jab", "jab", "squared", "squared", (5, 2, 5, 2), H(0, 9, 2.8, 90, 0.3, 8, 2, 0.3, lunge=0.6),
+u.fmove("lunge_jab", "jab", "squared", "squared", (4, 2, 5, 2), H(0, 9, 2.8, 90, 0.3, 8, 2, 0.3, lunge=0.6),
         punch(SQUARE, "left", twist=34, lean=20, drive=-5))
 u.fmove("running_swing", "break", "squared", "scrappy", (9, 2, 7, 4), H(0, 16, 2.8, 120, 0.8, 10, 3, 0.5, lunge=0.8),
         hook(SQUARE, "right", twist=56, lean=24))
@@ -224,8 +224,8 @@ MONSTER = P(torso=(30, 0, 0, 14), head=(-24, 0, 0), left_arm=(-70, 40, -34, 60),
 
 
 # Awakened (the mode's second stage): upright out of the hunch, head low, one open hand held out, the other loose.
-AWAKENED = P(torso=(14, 10, 0, 6), head=(10, 0, 0), left_arm=(-96, 12, -6, 18), right_arm=(-24, -18, 16, 40),
-             body=dict(pos=(0, -2.2, 0)), **legs((-16, 20, 36), (16, 18, 34)))
+AWAKENED = P(torso=(6, 10, 0, 3), head=(12, 0, 0), left_arm=(-96, 12, -6, 18), right_arm=(-24, -18, 16, 40),
+             body=dict(pos=(0, -1.0, 0)), **legs((-10, 14, 18), (10, 12, 16)))
 AWAKENED_BREATHE = dict(torso=(3, 0, 0, 2), head=(2, 0, 0), left_arm=(-2, 0, 0, 2), body=dict(pos=(0, -0.4, 0)))
 
 
@@ -243,12 +243,38 @@ def stream_redirect(stance):
         palm = full(stance(torso=(26, -34, 0, 10), left_arm=(-60, 30, -20, 40), right_arm=(-94, 8, 6, 4)).add(
             body=dict(pos=(0, -2.2, -2.5))), stance)
         anim.key(0, full(stance, palm))
-        anim.key(max(0.6, w * 0.5), deflect, "easeOutCubic")
+        anim.key(max(1.0, w * 0.5), deflect, "easeOutCubic")
         anim.snapkey(w, palm, hold=h)
         anim.key(w + h + 1.0, full(mix(deflect, palm, OVERSHOOT), palm), "easeOutQuad")
         anim.key(w + h + 1.0 + max(1.0, (total - w - h - 1.0) * 0.5),
                  full(stance(torso=(16, 10, 0, 6), left_arm=(-80, 30, -10, 60)), palm), "easeOutQuad")
         anim.key(total, full(stance, palm), "easeInOutSine")
+        return anim
+    return build
+
+
+def cross_fang(stance):
+    """Cross Fang Dragon Slayer Fist (canon, his final form's art): Water Stream's flowing deflect and Silver Fang's
+    rock-smashing drive at once. The lead hand sweeps the line aside, both arms cross high over his head, then snap
+    apart and down through the target in an X, and he lands low with the arms flung wide."""
+    from motion import Anim, hold_for
+
+    def build(name, t):
+        w, a, r = t
+        total = w + a + r
+        h = hold_for(a)
+        anim = Anim(name, total, timing=t)
+        sweep = full(stance(torso=(6, 34, 0, 4), left_arm=(-110, -46, -20, 30), right_arm=(-60, -20, 20, 90)), stance)
+        crossed = full(stance(torso=(-18, -6, 0, -6), head=(-10, 0, 0), left_arm=(-158, -38, 28, 36),
+                              right_arm=(-158, 38, -28, 36)).add(body=dict(pos=(0, 0.6, 1.5))), stance)
+        cut = full(stance(torso=(52, 4, 0, 16), head=(-30, 0, 0), left_arm=(-36, 56, -44, 8),
+                          right_arm=(-36, -56, 44, 8)).add(body=dict(pos=(0, -4.2, -5.5))), stance)
+        anim.key(0, full(stance, cut))
+        anim.key(max(1.0, w * 0.3), sweep, "easeOutCubic")
+        anim.key(max(2.0, w - 3.0), crossed, "easeInOutSine")
+        anim.snapkey(w, cut, hold=h)
+        anim.key(w + h + 1.0, full(mix(crossed, cut, OVERSHOOT), cut), "easeOutQuad")
+        anim.key(total, full(stance, cut), "easeInOutSine")
         return anim
     return build
 
@@ -262,12 +288,12 @@ g = FlowStyle("garou", PROWL, 30, dict(torso=(4, -6, 0, 3), head=(4, 0, 0), righ
               mode=("monster", MONSTER, 18, MONSTER_BREATHE))
 STYLES.append(g)
 # --- Prowl
-g.fmove("fang_rake", "jab", "prowl", "prowl", (4, 2, 4, 2), H(0, 8, 2.6, 120, 0.2, 8, 1, 0.3, lunge=0.25),
+g.fmove("fang_rake", "jab", "prowl", "prowl", (3, 2, 4, 2), H(0, 8, 2.6, 120, 0.2, 8, 1, 0.3, lunge=0.25),
         hook(PROWL, "left", twist=40, lean=18))
 g.fmove("dirty_step", "break", "prowl", "feral", (9, 2, 6, 3), H(0, 18, 2.4, 100, 0.4, 12, 3, 0.6, lunge=0.45),
         (PROWL(torso=(10, -20, 0, 6), right_leg=(-40, 0, 10, 70)).add(body=dict(pos=(0, -1, 1))),
          PROWL(torso=(30, 24, 0, 10), right_leg=(-70, 0, 4, 10), left_arm=(-90, -10, -10, 40)).add(body=dict(pos=(0, -2, -3)))))
-g.fmove("throat_feint", "jab", "prowl", "mimic", (5, 2, 4, 2), H(0, 0, 2.5, 90, 0.0, 10, 1, 0.15, dmg=0.5),
+g.fmove("throat_feint", "jab", "prowl", "mimic", (4, 2, 4, 2), H(0, 0, 2.5, 90, 0.0, 10, 1, 0.15, dmg=0.5),
         punch(PROWL, "right", twist=30, lean=14, height=-104, drive=-1))
 g.fmove("prowl_rend", "finisher", "prowl", "prowl", (12, 3, 8, 5), H(0, 25, 2.7, 140, 0.9, 14, 4, 0.9, lunge=0.5, ender="splat"),
         (PROWL(torso=(-10, -40, 0, -4), left_arm=(-150, 40, -30, 60), right_arm=(-150, -40, 30, 60)).add(body=dict(pos=(0, 0.5, 1.5))),
@@ -277,69 +303,68 @@ g.fmove("mirror_jab", "jab", "mimic", "mimic", (3, 2, 4, 2), H(0, 8, 2.5, 90, 0.
         start=MIMIC)
 g.fmove("mirror_step", "break", "mimic", "prowl", (8, 2, 6, 3), H(0, 18, 2.6, 100, 0.6, 12, 3, 0.6, lunge=0.5),
         roundhouse(MIMIC, "right", height=84, turn=80), start=MIMIC)
-g.fmove("mirror_slip", "jab", "mimic", "remnant", (4, 2, 4, 2), H(0, 9, 2.4, 110, 0.3, 8, 2, 0.3),
+g.fmove("mirror_slip", "jab", "mimic", "remnant", (3, 2, 4, 2), H(0, 9, 2.4, 110, 0.3, 8, 2, 0.3),
         elbow(MIMIC.add(torso=(0, 0, -16, 0)), "right", twist=40, lean=16), start=MIMIC)
 g.fmove("mirror_break", "finisher", "mimic", "prowl", (11, 3, 8, 5), H(0, 25, 2.6, 100, 0.6, 16, 4, 0.9, lift=0.6, ender="launch"),
         uppercut(MIMIC, "right", twist=30), start=MIMIC)
 # --- Feral (martial, not animal: Crouching Hook, Leaping Knee, Ground Sweep, Leg Reap; the ids are older than the names)
-g.fmove("rolling_fang", "jab", "feral", "feral", (5, 2, 4, 2), H(0, 10, 2.5, 140, 0.3, 9, 2, 0.35, lunge=0.3),
+g.fmove("rolling_fang", "jab", "feral", "feral", (4, 2, 4, 2), H(0, 10, 2.5, 140, 0.3, 9, 2, 0.35, lunge=0.3),
         hook(FERAL, "right", twist=40, lean=10, height=-60), start=FERAL)
 g.fmove("pounce", "break", "feral", "prowl", (9, 3, 7, 4), H(0, 20, 3.2, 100, 0.8, 12, 3, 0.7, lunge=2.6),
         anim=leap_strike(FERAL, FERAL(torso=(46, 0, 0, 18)),
                          FERAL(torso=(-8, 0, 0, 2), head=(-6, 0, 0), left_arm=(-30, 20, -30, 70), right_arm=(-40, -24, 30, 90),
                                right_leg=(-104, 0, 6, 110), left_leg=(16, 0, -8, 30)), rise=5.0, drive=-12.0))
-g.fmove("low_claw", "jab", "feral", "remnant", (4, 2, 4, 2), H(0, 9, 2.3, 140, 0.2, 9, 2, 0.3),
+g.fmove("low_claw", "jab", "feral", "remnant", (3, 2, 4, 2), H(0, 9, 2.3, 140, 0.2, 9, 2, 0.3),
         low_sweep(FERAL, "left", depth=3.0), start=FERAL, sink=False)
 g.fmove("ankle_bite", "finisher", "feral", "prowl", (10, 3, 8, 5), H(0, 25, 2.5, 150, 0.3, 18, 4, 0.9, knockdown=True, ender="knockdown"),
         low_sweep(FERAL, "right", depth=5.0), start=FERAL, sink=False)
 # --- Remnant
-g.fmove("stagger_claw", "jab", "remnant", "remnant", (4, 2, 4, 2), H(0, 9, 2.5, 120, 0.3, 8, 2, 0.3),
+g.fmove("stagger_claw", "jab", "remnant", "remnant", (3, 2, 4, 2), H(0, 9, 2.5, 120, 0.3, 8, 2, 0.3),
         hook(REMNANT, "right", twist=44, lean=14), start=REMNANT)
 g.fmove("skull_crack", "break", "remnant", "prowl", (10, 2, 7, 4), H(0, 22, 2.0, 80, 0.5, 14, 3, 0.7),
         (REMNANT(torso=(-20, 0, 0, -6), head=(-24, 0, 0)), REMNANT(torso=(36, 0, 0, 10), head=(28, 0, 0)).add(body=dict(pos=(0, -1.5, -3)))),
         start=REMNANT)
-g.fmove("dragging_hook", "jab", "remnant", "feral", (5, 2, 4, 2), H(0, 10, 2.5, 140, 0.4, 9, 2, 0.35),
+g.fmove("dragging_hook", "jab", "remnant", "feral", (4, 2, 4, 2), H(0, 10, 2.5, 140, 0.4, 9, 2, 0.35),
         hook(REMNANT, "left", twist=50, lean=20, height=-70), start=REMNANT)
 g.fmove("last_bite", "finisher", "remnant", "prowl", (13, 3, 8, 5), H(0, 26, 2.4, 100, 1.1, 16, 5, 1.0, lunge=0.6, ender="splat"),
         knee(REMNANT, "right", height=-118), start=REMNANT)
 # --- Monster Mode (GA3: different and bigger; slower wind-ups, more posture, wider arcs)
-g.fmove("monster_rake", "jab", "prowl", "", (5, 2, 4, 2), H(0, 14, 3.0, 160, 0.6, 10, 3, 0.6, dmg=1.3, lunge=0.5),
+g.fmove("monster_rake", "jab", "prowl", "", (4, 2, 4, 2), H(0, 14, 3.0, 160, 0.6, 10, 3, 0.6, dmg=1.3, lunge=0.5),
         hook(MONSTER, "left", twist=60, lean=28), start=MONSTER, mode=True)
 g.fmove("monster_crash", "break", "prowl", "feral", (10, 3, 7, 4), H(0, 30, 2.8, 120, 1.5, 14, 5, 1.0, dmg=1.3, lunge=1.0, guard_break=True),
         (MONSTER(torso=(-20, 0, 0, -8), left_arm=(-160, 30, -20, 40), right_arm=(-160, -30, 20, 40)).add(body=dict(pos=(0, 1, 2))),
          MONSTER(torso=(50, 0, 0, 16), left_arm=(-50, -20, -10, 10), right_arm=(-50, 20, 10, 10)).add(body=dict(pos=(0, -4, -5)))),
         start=MONSTER, mode=True)
 # a wide two-arm sweep across the body, not a spin: it has to read in 5 ticks
-g.fmove("monster_shred", "jab", "prowl", "", (5, 3, 4, 2), H(0, 14, 2.8, 180, 0.4, 11, 3, 0.6, dmg=1.3),
+g.fmove("monster_shred", "jab", "prowl", "", (4, 3, 4, 2), H(0, 14, 2.8, 180, 0.4, 11, 3, 0.6, dmg=1.3),
         (MONSTER(torso=(16, 46, 0, 8), left_arm=(-80, 70, -10, 30), right_arm=(-60, 80, 20, 40)),
          MONSTER(torso=(34, -44, 0, 12), left_arm=(-92, -60, 0, 14), right_arm=(-96, -40, 0, 20)).add(body=dict(pos=(0, -1, -2)))),
         start=MONSTER, mode=True)
 g.fmove("monster_pounce", "break", "feral", "prowl", (10, 3, 7, 4), H(0, 30, 3.4, 120, 1.4, 14, 5, 1.0, dmg=1.3, lunge=3.0),
         anim=leap_strike(MONSTER, FERAL(torso=(60, 0, 0, 22)), MONSTER(torso=(16, 0, 0, 6), left_arm=(-130, 30, -20, 10),
                                                                        right_arm=(-130, -30, 20, 10)), rise=7.0, drive=-14.0), mode=True)
-g.fmove("monster_rend", "finisher", "prowl", "prowl", (14, 3, 8, 5), H(0, 40, 3.0, 170, 1.6, 18, 5, 1.3, dmg=1.4, lunge=0.8, ender="splat"),
-        (MONSTER(torso=(-24, -50, 0, -8), left_arm=(-170, 50, -30, 50), right_arm=(-170, -50, 30, 50)).add(body=dict(pos=(0, 1, 2))),
-         MONSTER(torso=(54, 20, 0, 16), left_arm=(-30, -40, -10, 10), right_arm=(-30, 40, 10, 10)).add(body=dict(pos=(0, -4, -6)))),
-        start=MONSTER, mode=True)
+# The mode's finisher is the Cross Fang Dragon Slayer Fist (canon): the deflect of Water Stream, the crush of Silver Fang.
+g.fmove("cross_fang", "finisher", "prowl", "prowl", (14, 3, 8, 5), H(0, 40, 3.0, 170, 1.6, 18, 5, 1.3, dmg=1.4, lunge=0.8, ender="splat"),
+        anim=cross_fang(MONSTER), start=MONSTER, mode=True)
 # --- Openers outside a string (C16: running gives a dash attack) and the counter
-g.fmove("hunting_lunge", "jab", "prowl", "prowl", (5, 2, 5, 2), H(0, 10, 3.0, 100, 0.4, 9, 2, 0.4, lunge=1.0),
+g.fmove("hunting_lunge", "jab", "prowl", "prowl", (4, 2, 5, 2), H(0, 10, 3.0, 100, 0.4, 9, 2, 0.4, lunge=1.0),
         punch(PROWL, "left", twist=36, lean=30, drive=-7))
 g.fmove("running_fang", "break", "prowl", "feral", (9, 3, 7, 4), H(0, 20, 3.0, 110, 0.9, 12, 3, 0.7, lunge=1.4),
         hook(PROWL, "right", twist=60, lean=32))
 # The counter is Water Stream Rock Smashing Fist, the art Bang taught him (canon): his open lead hand turns the blow
 # aside like water round a rock, and the rear palm drives through the opening and floors them.
-g.move("stream_redirect", (1, 3, 6, 2), H(4.5, 20, 2.4, 120, 0.9, 14, 4, 0.7, knockdown=True, ender="knockdown"),
+g.move("stream_redirect", (2, 3, 6, 2), H(4.5, 20, 2.4, 120, 0.9, 14, 4, 0.7, knockdown=True, ender="knockdown"),
        anim=stream_redirect(PROWL))
 
 MODE = {"light": "monster_rake", "heavy": "monster_crash", "third": "monster_shred"}
 g.position("prowl", PROWL, {"light": "fang_rake", "heavy": "dirty_step", "third": "throat_feint"}, "prowl_rend",
-           MODE, "monster_rend")
+           MODE, "cross_fang")
 g.position("mimic", MIMIC, {"light": "mirror_jab", "heavy": "mirror_step", "third": "mirror_slip"}, "mirror_break",
-           MODE, "monster_rend", period=44)
+           MODE, "cross_fang", period=44)
 g.position("feral", FERAL, {"light": "rolling_fang", "heavy": "pounce", "third": "low_claw"}, "ankle_bite",
-           dict(MODE, heavy="monster_pounce"), "monster_rend", period=22)
+           dict(MODE, heavy="monster_pounce"), "cross_fang", period=22)
 g.position("remnant", REMNANT, {"light": "stagger_claw", "heavy": "skull_crack", "third": "dragging_hook"}, "last_bite",
-           MODE, "monster_rend", period=52)
+           MODE, "cross_fang", period=52)
 
 
 def write_all():
@@ -364,7 +389,7 @@ if __name__ == "__main__":
         for a in st.stance_anims(stance_set):
             a.write()
         if st is g:
-            for a in stance_set("garou_awakened", AWAKENED, 24, AWAKENED_BREATHE, (), g.lead):
+            for a in stance_set("garou_awakened", AWAKENED, 56, AWAKENED_BREATHE, (), g.lead):
                 a.write()
         for a in st.anims:
             a.write()

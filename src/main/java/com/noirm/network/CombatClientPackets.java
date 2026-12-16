@@ -20,15 +20,22 @@ public final class CombatClientPackets {
     public static final ResourceLocation HITSTOP = com.noirm.Noirm.id("hitstop");
 
     /** Play a player animation on {@code entityId}, stretched to last {@code durationTicks}. */
-    public record PlayAnimation(int entityId, ResourceLocation animation, int durationTicks) {
+    /** {@code blendTicks}: ticks the move fades in over (0 = the animation's own), for a move thrown from a stance it
+     * wasn't made for (Garou's copied moves). */
+    public record PlayAnimation(int entityId, ResourceLocation animation, int durationTicks, int blendTicks) {
+        public PlayAnimation(int entityId, ResourceLocation animation, int durationTicks) {
+            this(entityId, animation, durationTicks, 0);
+        }
+
         public void encode(FriendlyByteBuf buf) {
             buf.writeVarInt(entityId);
             buf.writeResourceLocation(animation);
             buf.writeVarInt(durationTicks);
+            buf.writeVarInt(blendTicks);
         }
 
         public static PlayAnimation decode(FriendlyByteBuf buf) {
-            return new PlayAnimation(buf.readVarInt(), buf.readResourceLocation(), buf.readVarInt());
+            return new PlayAnimation(buf.readVarInt(), buf.readResourceLocation(), buf.readVarInt(), buf.readVarInt());
         }
 
         public void handle(Supplier<NetworkEvent.Context> context) {

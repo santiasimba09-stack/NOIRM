@@ -1,6 +1,6 @@
 # Project status
 
-_Last updated: 2026-12-16 · main at 0.49.0 (eyes wave 1: Kamui and two eyes) · protocol 65 (59 held for wave 6) · a short dashboard: history lives in
+_Last updated: 2026-12-16 · main at 0.49.0 (eyes wave 1: Kamui and two eyes) · protocol 65 (59 held for wave 6; 66 taken by the combat branch) · a short dashboard: history lives in
 
 [`status/history.md`](status/history.md) and [`CHANGELOG.md`](CHANGELOG.md)._
 
@@ -17,6 +17,15 @@ Inuzuka hound) on top of NOIRM APX 0.1 (= v0.18.0, the baseline). Details: [`CHA
 
 ## In progress
 
+- **Combat redesign, part 1: the flow engine, Untrained and Garou** (2026-12-16, branch `claude/project-thread-c2oyl7`,
+  draft PR 49; protocol 66, reserved by the coordinator): built from the owner's answers on the combat redesign doc.
+  Styles become **positions and strings** (each move says where it leaves you; the Nth press is the position's
+  finisher), weights (jab, break, finisher) with held wind-ups and follow-through, mastery, the style circle, swing
+  trails per style. **Untrained** is the new starting style. **Garou** (One Punch Man) is the first of the five new
+  styles: Prowl, Mimic, Feral and Remnant; Hunger, Monster Mode (Cross Fang Dragon Slayer Fist) and Awakened; Eat It;
+  learning moves from you onto Mimic's buttons (`/noirm flow book`); taught by Garou after a **Hero Hunt**. Reviewed
+  by a fresh reviewer each round; the owner's bar is above 7.9 in every area. Design: `COMBAT_DESIGN.md` "Flow
+  styles". Next: the other four styles (one more from One Punch Man, three from Naruto). Merging waits on the owner.
 - **Eyes wave 1, Kamui and two separate eyes** (2026-12-16, released as v0.49.0, PR 48; protocol 65): strain and
   blindness per eye, covers for an implanted eye, the canon Kamui split (left eye's vortex, right eye's intangibility
   and warp), the Kamui space with stepping stones and a road out. As built: [`WAVE_EYES.md`](WAVE_EYES.md). Waves 2

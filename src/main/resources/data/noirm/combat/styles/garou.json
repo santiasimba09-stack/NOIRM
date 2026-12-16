@@ -56,7 +56,7 @@
             "heavy": "noirm:garou/monster_crash",
             "third": "noirm:garou/monster_shred"
           },
-          "finisher": "noirm:garou/monster_rend"
+          "finisher": "noirm:garou/cross_fang"
         }
       },
       {
@@ -75,7 +75,7 @@
             "heavy": "noirm:garou/monster_crash",
             "third": "noirm:garou/monster_shred"
           },
-          "finisher": "noirm:garou/monster_rend"
+          "finisher": "noirm:garou/cross_fang"
         }
       },
       {
@@ -94,7 +94,7 @@
             "heavy": "noirm:garou/monster_pounce",
             "third": "noirm:garou/monster_shred"
           },
-          "finisher": "noirm:garou/monster_rend"
+          "finisher": "noirm:garou/cross_fang"
         }
       },
       {
@@ -113,7 +113,7 @@
             "heavy": "noirm:garou/monster_crash",
             "third": "noirm:garou/monster_shred"
           },
-          "finisher": "noirm:garou/monster_rend"
+          "finisher": "noirm:garou/cross_fang"
         }
       }
     ],

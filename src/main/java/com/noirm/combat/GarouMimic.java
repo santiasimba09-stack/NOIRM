@@ -15,7 +15,9 @@ import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
+import java.util.Objects;
 
 import static com.noirm.combat.GarouStyle.*;
 
@@ -139,8 +141,25 @@ public final class GarouMimic {
      * equipped fragment always takes the last slot.
      */
     public static List<ResourceLocation> mimicMoves(LivingEntity entity, CombatState state) {
-        List<ResourceLocation> all = new ArrayList<>();
         FlowBook book = book(entity);
+        GarouFight here = garouIfPresent(state);
+        if (here == null) {
+            return workOutMimic(book, null);
+        }
+        long now = entity.level().getGameTime();
+        int key = book == null ? here.learnedHere.hashCode() : Objects.hash(book.learnedMoves(), book.mimicPin(0), book.mimicPin(1),
+                book.mimicPin(2), book.equippedFragment(), here.learnedHere);
+        if (here.mimicAt != now || here.mimicKey != key || here.mimicCache == null) {
+            here.mimicCache = workOutMimic(book, here);
+            here.mimicAt = now;
+            here.mimicKey = key;
+        }
+        return here.mimicCache;
+    }
+
+    /** The slots, worked out from scratch (see {@link #mimicMoves}). */
+    private static List<ResourceLocation> workOutMimic(FlowBook book, GarouFight here) {
+        List<ResourceLocation> all = new ArrayList<>();
         if (book != null) {
             for (String m : book.learnedMoves()) {
                 ResourceLocation id = ResourceLocation.tryParse(m);
@@ -149,7 +168,6 @@ public final class GarouMimic {
                 }
             }
         }
-        GarouFight here = garouIfPresent(state);
         if (here != null) {
             for (ResourceLocation id : here.learnedHere) {
                 if (!all.contains(id) && CombatData.move(id) != null) {
@@ -195,7 +213,7 @@ public final class GarouMimic {
                 slots[i] = newest.get(next++);
             }
         }
-        return Arrays.asList(slots);
+        return Collections.unmodifiableList(Arrays.asList(slots));
     }
 
     /** A Mimic slot's move, or null (not Garou, not the Mimic position, an empty slot: the position's own deck). */
@@ -215,8 +233,23 @@ public final class GarouMimic {
     /** The stance the Mimic position copies: the opponent's own, or null (the position's). */
     static ResourceLocation mimicStance(LivingEntity entity, CombatState state) {
         LivingEntity partner = FlowSystem.partner(entity, state);
-        CombatState theirs = partner == null ? null : CombatStates.getIfPresent(partner);
+        if (partner == null || !FlowSystem.bareHanded(partner)) {
+            return null; // a sword stance on empty hands reads wrong: he only mirrors a fist fighter's stance
+        }
+        CombatState theirs = CombatStates.getIfPresent(partner);
         return theirs == null ? null : theirs.stanceAnimation;
+    }
+
+    /**
+     * Ticks a copied move fades in over when he throws it from Mimic: it was made for another style's stance, and
+     * Mimic's stance is whatever he copied, so its first frame never matches (0 for anything else, his own Mimic moves
+     * included: their animations carry their own blend).
+     */
+    public static int copiedBlend(LivingEntity entity, CombatState state, ResourceLocation moveId) {
+        if (moveId == null || "garou".equals(moveId.getPath().split("/")[0]) || borrowedFlow(entity, state, moveId) == null) {
+            return 0;
+        }
+        return COPIED_BLEND_TICKS;
     }
 
     /**

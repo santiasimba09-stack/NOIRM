@@ -790,6 +790,7 @@ public final class CombatSystem {
         state.dashStrike = dash;
         CombatMove previous = from == null ? null : CombatData.move(from);
         state.comboDepth = !dodgeCounter && !riposte && previous != null && route(previous, input) != null ? state.comboDepth + 1 : 0;
+        int blend = GarouMimic.copiedBlend(entity, state, id); // before onStart moves him out of Mimic
         FlowSystem.onStart(entity, state, id, move, dodgeCounter || riposte ? null : from); // positions, strings (and the depth)
         state.patternFrom = state.comboDepth > 0 ? from : null;
         PatternMemory.onAttack(entity, id, state.patternFrom); // ninjas fighting you remember your strings
@@ -809,7 +810,7 @@ public final class CombatSystem {
             enterPhase(entity, state, CombatPhase.ACTIVE, move.timing().active());
             onActiveStart(entity, state);
         }
-        CombatEffects.attackStarted(entity, move, Math.round(windup) + move.timing().active() + move.timing().recovery());
+        CombatEffects.attackStarted(entity, move, Math.round(windup) + move.timing().active() + move.timing().recovery(), blend);
         if (dash) {
             CombatEffects.dashStrike(entity);
         }
@@ -1510,6 +1511,9 @@ public final class CombatSystem {
         ResourceLocation copy = attackerState.moveId;
         CombatMove copied = copy == null ? null : CombatData.move(copy);
         stopGuard(target, targetState); // the guard comes back up after (the button is still held)
+        if (targetState.phase == CombatPhase.STAGGER) {
+            return; // the blow broke his posture: eating it was a gamble, and he lost it (no answer)
+        }
         targetState.riposte = true;
         // he copies a fist, not a sword: an armed blow gets his own counter back instead
         targetState.riposteMove = copied != null && copied.hit().clinch() == CombatMove.Hit.Clinch.NONE

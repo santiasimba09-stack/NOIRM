@@ -1,7 +1,7 @@
 {
   "animation": "noirm:untrained_jab",
   "timing": {
-    "windup": 4,
+    "windup": 3,
     "active": 2,
     "recovery": 4,
     "cancel_after": 2

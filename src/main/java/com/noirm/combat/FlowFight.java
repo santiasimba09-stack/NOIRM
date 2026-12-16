@@ -30,6 +30,10 @@ public final class FlowFight {
     boolean exchangeOpen;
     long lastExchangeHit;
 
+    /** Until this game time the fighter is spent (Garou after Monster Mode) and deals {@link #spentDamage} of a blow. */
+    long spentUntil;
+    float spentDamage = 1f;
+
     /** The style whose hooks ran this fight's last tick, so leaving it mid-fight can be noticed. */
     ResourceLocation hooksStyle;
     /** Each style's own part of the fight (Garou's {@link GarouFight}), keyed by its class. */
@@ -37,6 +41,20 @@ public final class FlowFight {
 
     public int exchanges() {
         return exchanges;
+    }
+
+    /**
+     * Spent until {@code until}: every blow does {@code damage} of itself, whatever style or weapon throws it (so switching
+     * style can't shake it off).
+     */
+    public void spend(long until, float damage) {
+        spentUntil = until;
+        spentDamage = damage;
+    }
+
+    /** The damage share while spent, or 1. */
+    public float spent(long now) {
+        return now < spentUntil ? spentDamage : 1f;
     }
 
     /** The style's own state for this fight, made on first use. */

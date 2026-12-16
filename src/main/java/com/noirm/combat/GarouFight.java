@@ -42,6 +42,13 @@ public final class GarouFight {
     final Map<ResourceLocation, Integer> seen = new HashMap<>();
     /** Moves learned in this fight (at most {@link GarouStyle#LEARN_PER_FIGHT}). */
     final List<ResourceLocation> learnedHere = new ArrayList<>();
+    /**
+     * Mimic's three buttons as last worked out, with the game tick and a key of what they came from (the style book's
+     * moves, pins and fragment, and this fight's learned moves): a hit asks for them several times in one tick.
+     */
+    long mimicAt = Long.MIN_VALUE;
+    int mimicKey;
+    List<ResourceLocation> mimicCache;
     /** The learned moves' auto-guard rolls; seeded so a test can make them repeatable. */
     Random rolls = new Random();
 

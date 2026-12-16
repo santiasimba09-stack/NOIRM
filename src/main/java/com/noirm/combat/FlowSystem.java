@@ -385,13 +385,17 @@ public final class FlowSystem {
         return flow != null && !flow.beats().isEmpty() && flow.beats().equals(CombatSystem.styleFor(b).toString());
     }
 
-    /** The attacker's damage multiplier for a flow move: mastery, then the style's own (Garou: exchanges, the mode, practice). */
+    /**
+     * The attacker's damage multiplier: spent (any style, any weapon), then for a flow move mastery and the style's own
+     * (Garou: exchanges, the mode, practice).
+     */
     public static float damageMultiplier(LivingEntity attacker, CombatState state, ResourceLocation moveId, CombatMove move) {
+        float spent = state.fight == null ? 1f : state.fight.spent(attacker.level().getGameTime());
         if (move.flow().isEmpty() && hooks(attacker) == FlowHooks.NONE) {
-            return 1f;
+            return spent;
         }
         float m = 1f + MASTERY_DAMAGE * mastery(attacker, moveId);
-        return m * hooks(attacker).damageMultiplier(attacker, state, moveId);
+        return spent * m * hooks(attacker).damageMultiplier(attacker, state, moveId);
     }
 
     /** The attacker's posture multiplier: mastery, the circle, Monster Mode. */

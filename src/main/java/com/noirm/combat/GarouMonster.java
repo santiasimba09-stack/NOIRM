@@ -71,26 +71,24 @@ public final class GarouMonster {
         state.fight().touched = entity.level().getGameTime();
     }
 
-    /** A blow he landed: Hunger (a little in the mode). */
-    static void onHitLanded(CombatState state, long now) {
-        addHunger(state, garou(state).monsterStage > 0 ? MONSTER_FEED : HUNGER_HIT_LANDED, now);
+    /** A blow he landed: Hunger (a little in the mode, next to none into a guard). */
+    static void onHitLanded(CombatState state, boolean guarded, long now) {
+        addHunger(state, guarded ? HUNGER_GUARDED_LANDED : garou(state).monsterStage > 0 ? MONSTER_FEED : HUNGER_HIT_LANDED, now);
     }
 
     /** A blow he took (not an eaten one, which {@link GarouMimic#ateIt} already fed): Hunger, more if it floored him. */
     static void onHitTaken(CombatState state, CombatMove move, boolean guarded, long now) {
-        boolean floored = !guarded && (move.hit().knockdown() || move.hit().ender() == CombatMove.Hit.Ender.KNOCKDOWN);
+        if (guarded) {
+            addHunger(state, HUNGER_GUARDED_TAKEN, now); // blocking isn't trading: it barely feeds
+            return;
+        }
+        boolean floored = move.hit().knockdown() || move.hit().ender() == CombatMove.Hit.Ender.KNOCKDOWN;
         addHunger(state, HUNGER_HIT_TAKEN + (floored ? HUNGER_KNOCKDOWN : 0f), now);
     }
 
     /** The stance the mode shows: the Awakened one at stage 2, else null (the positions' own mode stance, or no mode). */
     static ResourceLocation stance(CombatState state) {
         return stage(state) >= 2 ? AWAKENED_STANCE : null;
-    }
-
-    /** Burned out: his blows land this much softer until {@link GarouFight#exhaustedUntil}. */
-    static float exhaustion(LivingEntity entity, CombatState state) {
-        GarouFight g = garouIfPresent(state);
-        return g != null && g.exhausted(entity.level().getGameTime()) ? EXHAUSTED_DAMAGE : 1f;
     }
 
     // ---------------------------------------------------------------- the mode
@@ -179,6 +177,8 @@ public final class GarouMonster {
         speed(entity, 0f);
         if (exhausted && entity.isAlive()) {
             fight.exhaustedUntil = now + EXHAUST_TICKS;
+            // kept on the fight itself, not Garou's hooks: a sword drawn to end the mode still swings tired
+            state.fight().spend(fight.exhaustedUntil, EXHAUSTED_DAMAGE);
             entity.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, EXHAUST_TICKS, 1, false, true, true));
             PowerMoments.exhausted(entity, PowerMoments.Form.MONSTER, PALETTE);
         }

@@ -1,7 +1,7 @@
 {
   "animation": "noirm:garou_stream_redirect",
   "timing": {
-    "windup": 1,
+    "windup": 2,
     "active": 3,
     "recovery": 6,
     "cancel_after": 2

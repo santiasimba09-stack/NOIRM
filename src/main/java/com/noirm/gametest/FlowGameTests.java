@@ -606,6 +606,68 @@ public final class FlowGameTests {
         });
     }
 
+    /** Eat It costs posture: with his balance nearly gone, the eaten blow breaks him, and there's no answer. */
+    @GameTest(template = "empty", batch = "noirm_flow_eat_break", timeoutTicks = 100)
+    public static void eatItCanBreakHim(GameTestHelper helper) {
+        SparringNinja garou = steady(ninja(helper, "garou", 1.5f, 1.9f));
+        SparringNinja academy = steady(ninja(helper, "basic", 1.5f, 0.5f));
+        garou.setInvulnerable(false);
+        face(academy, garou);
+        face(garou, academy);
+        CombatState state = CombatStates.get(garou);
+        CombatSystem.setGuard(garou, true);
+        garou.setShiftKeyDown(true);
+        helper.runAfterDelay(CombatSystem.PARRY_WINDOW + 3, () -> {
+            helper.assertTrue(GarouMimic.canEatIt(garou, state), "ready to eat it");
+            CombatSystem.addPostureDamage(garou, state.maxPosture() - state.posture() - 0.5f);
+            face(academy, garou);
+            helper.assertTrue(CombatSystem.requestAttack(academy, AttackInput.LIGHT), "the jab comes");
+        });
+        helper.succeedWhen(() -> {
+            helper.assertTrue(state.phase() == CombatPhase.STAGGER, "the eaten blow broke his posture");
+            helper.assertFalse(Noirm.id("basic/jab").equals(state.moveId()), "so no jab comes back");
+            garou.setShiftKeyDown(false);
+            clearAround(helper);
+        });
+    }
+
+    /** Eat It answers in kind: the eaten jab comes straight back at them, as his own move. */
+    @GameTest(template = "empty", batch = "noirm_flow_eat_back", timeoutTicks = 100)
+    public static void eatItThrowsTheirMoveBack(GameTestHelper helper) {
+        SparringNinja garou = steady(ninja(helper, "garou", 1.5f, 1.9f));
+        SparringNinja academy = steady(ninja(helper, "basic", 1.5f, 0.5f));
+        garou.setInvulnerable(false);
+        face(academy, garou);
+        face(garou, academy);
+        CombatState state = CombatStates.get(garou);
+        CombatSystem.setGuard(garou, true);
+        garou.setShiftKeyDown(true);
+        helper.runAfterDelay(CombatSystem.PARRY_WINDOW + 3, () -> {
+            helper.assertTrue(GarouMimic.canEatIt(garou, state), "ready to eat it");
+            face(academy, garou);
+            helper.assertTrue(CombatSystem.requestAttack(academy, AttackInput.LIGHT), "the jab comes");
+        });
+        helper.succeedWhen(() -> {
+            helper.assertTrue(Noirm.id("basic/jab").equals(state.moveId()), "he throws their jab straight back");
+            garou.setShiftKeyDown(false);
+            clearAround(helper);
+        });
+    }
+
+    /** Blocking isn't trading: a guarded blow feeds Hunger next to nothing (Eat It is how he feeds on a guard). */
+    @GameTest(template = "empty")
+    public static void blockingBarelyFeeds(GameTestHelper helper) {
+        SparringNinja garou = ninja(helper, "garou", 1.5f, 1.5f);
+        SparringNinja academy = ninja(helper, "basic", 2.5f, 0.5f);
+        CombatState state = CombatStates.get(garou);
+        ResourceLocation jab = Noirm.id("basic/jab");
+        GarouStyle.HOOKS.onHitTaken(garou, state, academy, CombatStates.get(academy), jab, CombatData.move(jab), true);
+        near(helper, GarouStyle.HUNGER_GUARDED_TAKEN, GarouStyle.garou(state).hunger(), "a blocked jab");
+        GarouStyle.HOOKS.onHitTaken(garou, state, academy, CombatStates.get(academy), jab, CombatData.move(jab), false);
+        near(helper, GarouStyle.HUNGER_GUARDED_TAKEN + GarouStyle.HUNGER_HIT_TAKEN, GarouStyle.garou(state).hunger(), "a clean one");
+        helper.succeed();
+    }
+
     /** Auto-guard is a reflex for an idle Garou: not mid-swing, and not for a few seconds after an Eat It. */
     @GameTest(template = "empty")
     public static void autoGuardRestsAfterEatIt(GameTestHelper helper) {
@@ -653,6 +715,11 @@ public final class FlowGameTests {
         state.setFlowPosition(GarouStyle.MIMIC);
         helper.assertTrue(FlowSystem.weight(player, state, haymaker, CombatData.move(haymaker)) == MoveFlow.Weight.JAB,
                 "Untrained's finisher from Mimic weighs as a jab");
+        helper.assertTrue(GarouMimic.copiedBlend(player, state, haymaker) == GarouStyle.COPIED_BLEND_TICKS,
+                "a copied move blends in from the copied stance");
+        helper.assertTrue(GarouMimic.copiedBlend(player, state, Noirm.id("garou/mirror_jab")) == 0, "his own moves carry their own blend");
+        state.setFlowPosition("prowl");
+        helper.assertTrue(GarouMimic.copiedBlend(player, state, haymaker) == 0, "outside Mimic nothing is copied");
         helper.succeed();
     }
 
@@ -698,6 +765,9 @@ public final class FlowGameTests {
             helper.assertTrue(GarouStyle.garou(state).monsterStage() == 0, "the sword ends the mode");
             helper.assertTrue(GarouStyle.garou(state).exhausted(garou.level().getGameTime())
                     && garou.hasEffect(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN), "and he's spent, as if it burned out");
+            ResourceLocation jab = Noirm.id("basic/jab");
+            near(helper, GarouStyle.EXHAUSTED_DAMAGE, FlowSystem.damageMultiplier(garou, state, jab, CombatData.move(jab)),
+                    "the sword swings tired too");
             clearAround(helper);
         });
     }

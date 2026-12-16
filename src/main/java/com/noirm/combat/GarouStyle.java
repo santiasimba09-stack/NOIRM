@@ -34,9 +34,19 @@ public final class GarouStyle {
     /** Dark red to black: Hunger, the trail, the mode's moment. */
     public static final Vfx.Palette PALETTE = new Vfx.Palette(0xFFD8C8, 0x9A0A0A, 0x140202, 0xFF3020);
     public static final String MIMIC = "mimic";
+    /**
+     * Ticks a move he copied from another style fades in over when he throws it from Mimic (its first frame was made
+     * for another stance). His own Mimic moves carry the same blend in their animations (gen_flow_styles MIMIC_BLEND_IN).
+     */
+    public static final int COPIED_BLEND_TICKS = 3;
 
     public static final float HUNGER_MAX = 100f;
     public static final float HUNGER_HIT_LANDED = 5f, HUNGER_HIT_TAKEN = 10f, HUNGER_KNOCKDOWN = 20f, HUNGER_EAT_IT = 15f;
+    /**
+     * Hunger from blocked blows: one he lands into a guard, one he blocks. Far less than a clean trade, so turtling
+     * doesn't fill the bar: Hunger is for trading blows (and Eat It is the way to feed on a guard).
+     */
+    public static final float HUNGER_GUARDED_LANDED = 1f, HUNGER_GUARDED_TAKEN = 2f;
     /** Monster Mode: ticks for a full bar to drain, and what each hit landed feeds back. */
     public static final int MONSTER_TICKS = 300;
     /** In the mode every gain (a hit landed or taken, Eat It) feeds at most this, and at most MONSTER_FEED_MAX in all. */
@@ -263,7 +273,10 @@ public final class GarouStyle {
         }
         FlowFight fight = state.fight;
         int exchanges = fight == null ? 0 : fight.exchanges;
-        float m = exchanges < EARLY_EXCHANGES ? EARLY_DAMAGE : 1f + Math.min(EXCHANGE_BONUS_MAX, EXCHANGE_BONUS * exchanges);
+        // he starts a duel holding back and grows into it; a mob doesn't trade exchanges, so it gets no slow start
+        LivingEntity partner = FlowSystem.partner(attacker, state);
+        boolean duel = partner instanceof Player || partner instanceof CombatListener;
+        float m = exchanges < EARLY_EXCHANGES ? (duel ? EARLY_DAMAGE : 1f) : 1f + Math.min(EXCHANGE_BONUS_MAX, EXCHANGE_BONUS * exchanges);
         int stage = stage(state);
         m *= stage >= 2 ? AWAKENED_DAMAGE : stage == 1 ? MONSTER_DAMAGE : 1f;
         if (mastered(attacker, moveId)) {
@@ -272,7 +285,7 @@ public final class GarouStyle {
         if (hurt(attacker) && fromRemnant(attacker, state, moveId)) {
             m *= REMNANT_DAMAGE;
         }
-        return m * GarouMonster.exhaustion(attacker, state);
+        return m;
     }
 
     /**
@@ -308,7 +321,7 @@ public final class GarouStyle {
         if (!isGarou(attacker) || !FlowSystem.worthMastering(target)) {
             return; // a cow or a training dummy feeds no Hunger and trains no copied move
         }
-        GarouMonster.onHitLanded(state, attacker.level().getGameTime());
+        GarouMonster.onHitLanded(state, guarded, attacker.level().getGameTime());
         GarouMimic.practise(attacker, moveId, guarded);
     }
 
