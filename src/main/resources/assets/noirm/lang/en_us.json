@@ -7416,5 +7416,20 @@
   "hero.noirm.rank.c": "C-Class Hero",
   "hero.noirm.rank.b": "B-Class Hero",
   "hero.noirm.rank.a": "A-Class Hero",
-  "message.noirm.hero_hunt.won_unpaid": "You cleared the Hero Hunt again. The bounty only pays once a day, but the win still counts for your training."
+  "message.noirm.hero_hunt.won_unpaid": "You cleared the Hero Hunt again. The bounty only pays once a day, but the win still counts for your training.",
+  "help.noirm.combat.flow_book": "Garou's style book: the moves you've learned, what sits on Mimic's buttons, and your fragments",
+  "help.noirm.combat.flow_mimic": "pin a learned move to one of Mimic's buttons (auto lets the newest learned move take it)",
+  "help.noirm.combat.flow_fragment": "put a style's fragment on Mimic's last button, or none to take it off",
+  "command.noirm.flow.book": "Style book: %s of %s moves learned.",
+  "command.noirm.flow.book_mimic": "Mimic's buttons:",
+  "command.noirm.flow.book_empty": "(the position's own move)",
+  "command.noirm.flow.book_pinned": "(pinned)",
+  "command.noirm.flow.book_fragments": "Fragments:",
+  "command.noirm.flow.mimic": "%s is pinned to Mimic's %s button.",
+  "command.noirm.flow.mimic_auto": "Mimic's %s button takes your newest learned move again.",
+  "command.noirm.flow.not_learned": "You haven't learned %s. Get hit by it twice in a fight first.",
+  "command.noirm.flow.fragment": "%s now sits on Mimic's last button.",
+  "command.noirm.flow.fragment_off": "No fragment on Mimic's last button now.",
+  "command.noirm.flow.no_fragment": "You have no fragment from %s. Beat a fighter of that style and survive their move.",
+  "message.noirm.garou.remnant": "Hurt, and sharper for it: Remnant"
 }

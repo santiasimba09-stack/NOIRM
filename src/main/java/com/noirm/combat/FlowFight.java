@@ -48,6 +48,8 @@ public final class FlowFight {
     long eatItReadyAt;
     /** The highest clothes-tear step shown so far (0-3), so each tear plays once. */
     int tearShown;
+    /** Garou dropped into Remnant once this fight, the first time he fell under half health. */
+    boolean remnantDropped;
 
     // Garou: learning in this fight.
     /** Attacker's move id -> times it has hit this fighter in this fight. */

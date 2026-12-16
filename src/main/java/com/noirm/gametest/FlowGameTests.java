@@ -317,6 +317,67 @@ public final class FlowGameTests {
         helper.succeed();
     }
 
+    /** Under half health, between moves, a Garou drops into Remnant once a fight, and Remnant hits harder while hurt. */
+    @GameTest(template = "empty")
+    public static void hurtGarouDropsIntoRemnant(GameTestHelper helper) {
+        Player player = garouPlayer(helper);
+        CombatState state = CombatStates.get(player);
+        FlowFight fight = state.fight();
+        ResourceLocation claw = Noirm.id("garou/stagger_claw");
+        float healthy = GarouStyle.damageMultiplier(player, state, claw);
+        GarouStyle.HOOKS.tick(player, state, fight, 0L);
+        helper.assertFalse(GarouStyle.REMNANT.equals(state.flowPosition()), "no drop at full health");
+        player.setHealth(player.getMaxHealth() * 0.4f);
+        GarouStyle.HOOKS.tick(player, state, fight, 1L);
+        helper.assertTrue(GarouStyle.REMNANT.equals(state.flowPosition()), "dropped into Remnant");
+        near(helper, healthy * GarouStyle.REMNANT_DAMAGE, GarouStyle.damageMultiplier(player, state, claw), "Remnant hits harder hurt");
+        state.setFlowPosition("prowl");
+        GarouStyle.HOOKS.tick(player, state, fight, 2L);
+        helper.assertTrue("prowl".equals(state.flowPosition()), "only once a fight");
+        near(helper, healthy, GarouStyle.damageMultiplier(player, state, claw), "no bonus outside Remnant");
+        helper.succeed();
+    }
+
+    /**
+     * The style book (GA27): a pinned move keeps its Mimic button while newer moves are learned, the other buttons take
+     * the newest, an equipped fragment takes the last button, pins survive a save, and a forgotten move loses its pin.
+     */
+    @GameTest(template = "empty")
+    public static void theStyleBookPinsMimicsButtons(GameTestHelper helper) {
+        Player player = garouPlayer(helper);
+        FlowBook book = data(player).flow();
+        String[] moves = {"noirm:basic/jab", "noirm:basic/hook", "noirm:basic/backfist", "noirm:basic/body_shot", "noirm:basic/heavy_kick"};
+        for (String m : moves) {
+            book.learn(m);
+        }
+        helper.assertFalse(book.pinMimic(0, "noirm:basic/axe_kick", GarouStyle.MIMIC_SLOTS), "only a learned move can be pinned");
+        helper.assertFalse(book.pinMimic(3, "noirm:basic/jab", GarouStyle.MIMIC_SLOTS), "there are three buttons");
+        helper.assertTrue(book.pinMimic(1, "noirm:basic/jab", GarouStyle.MIMIC_SLOTS), "the oldest pinned to heavy");
+        List<ResourceLocation> slots = GarouStyle.mimicMoves(player, null);
+        same(helper, "basic/body_shot", slots.get(0), "light takes the second newest");
+        same(helper, "basic/jab", slots.get(1), "heavy keeps its pin");
+        same(helper, "basic/heavy_kick", slots.get(2), "third takes the newest");
+
+        book.keepFragment("noirm:strong_fist", "noirm:basic/hook");
+        helper.assertTrue(book.equipFragment("noirm:strong_fist"), "the fragment equips");
+        slots = GarouStyle.mimicMoves(player, null);
+        same(helper, "basic/hook", slots.get(2), "the fragment takes the last button");
+        same(helper, "basic/jab", slots.get(1), "the pin stays");
+        same(helper, "basic/heavy_kick", slots.get(0), "light takes the newest left");
+
+        FlowBook copy = new FlowBook();
+        copy.load(book.save());
+        helper.assertTrue("noirm:basic/jab".equals(copy.mimicPin(1)), "the pin survives a save");
+
+        for (int n = 0; n < FlowBook.MAX_LEARNED; n++) {
+            book.learn("noirm:test/filler_" + n);
+        }
+        helper.assertFalse(book.hasLearned("noirm:basic/jab"), "the jab was forgotten");
+        helper.assertTrue(book.mimicPin(1).isEmpty(), "and its pin went with it");
+        book.clear();
+        helper.succeed();
+    }
+
     /** The flow book (decks, hits, learned moves, fragments) survives a save and a load. */
     @GameTest(template = "empty")
     public static void flowBookRoundTrip(GameTestHelper helper) {

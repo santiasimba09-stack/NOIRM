@@ -39,6 +39,9 @@ import java.util.List;
  *   <li>{@code /noirm flow mastery <hits> <move>} — set how often you've landed a move (cheats)</li>
  *   <li>{@code /noirm flow learn <move>} — learn a move the Garou way (cheats)</li>
  *   <li>{@code /noirm flow hunt [stop|skip]} — start the Hero Hunt gauntlet, call it off, or clear a wave (cheats)</li>
+ *   <li>{@code /noirm flow book} — Garou's style book: learned moves, what sits on Mimic's buttons, fragments</li>
+ *   <li>{@code /noirm flow mimic <slot> <move|auto>} — pin a learned move to one of Mimic's buttons</li>
+ *   <li>{@code /noirm flow fragment <style|none>} — put a style's fragment on Mimic's last button</li>
  * </ul>
  */
 @Mod.EventBusSubscriber(modid = Noirm.MOD_ID)
@@ -56,6 +59,21 @@ public final class FlowCommand {
         return SharedSuggestionProvider.suggest(CombatData.moveIds().stream()
                 .filter(id -> id.getNamespace().equals(style.getNamespace()) && id.getPath().startsWith(prefix))
                 .map(id -> id.getNamespace().equals(Noirm.MOD_ID) ? id.getPath() : id.toString()).sorted().toList(), builder);
+    };
+
+    private static final SuggestionProvider<CommandSourceStack> LEARNED = (ctx, builder) -> {
+        ShinobiData data = Cmd.data(ctx.getSource());
+        List<String> moves = new java.util.ArrayList<>(Cmd.shortIds(data.flow().learnedMoves().stream()
+                .map(ResourceLocation::tryParse).filter(java.util.Objects::nonNull).toList()).toList());
+        moves.add("auto");
+        return SharedSuggestionProvider.suggest(moves, builder);
+    };
+    private static final SuggestionProvider<CommandSourceStack> FRAGMENTS = (ctx, builder) -> {
+        ShinobiData data = Cmd.data(ctx.getSource());
+        List<String> styles = new java.util.ArrayList<>(Cmd.shortIds(data.flow().fragments().keySet().stream()
+                .map(ResourceLocation::tryParse).filter(java.util.Objects::nonNull).toList()).toList());
+        styles.add("none");
+        return SharedSuggestionProvider.suggest(styles, builder);
     };
 
     private FlowCommand() {}
@@ -84,6 +102,15 @@ public final class FlowCommand {
                                 .then(Commands.literal("stop").executes(ctx -> huntStop(ctx.getSource())))
                                 .then(Commands.literal("skip").requires(s -> s.hasPermission(Cmd.CHEATS))
                                         .executes(ctx -> huntSkip(ctx.getSource()))))
+                        .then(Commands.literal("book").executes(ctx -> book(ctx.getSource())))
+                        .then(Commands.literal("mimic")
+                                .then(Commands.argument("slot", StringArgumentType.word()).suggests(SLOT)
+                                        .then(Commands.argument("move", StringArgumentType.greedyString()).suggests(LEARNED)
+                                                .executes(ctx -> mimic(ctx.getSource(), StringArgumentType.getString(ctx, "slot"),
+                                                        StringArgumentType.getString(ctx, "move"))))))
+                        .then(Commands.literal("fragment")
+                                .then(Commands.argument("style", StringArgumentType.greedyString()).suggests(FRAGMENTS)
+                                        .executes(ctx -> fragment(ctx.getSource(), StringArgumentType.getString(ctx, "style")))))
                         .then(Commands.literal("learn").requires(s -> s.hasPermission(Cmd.CHEATS))
                                 .then(Commands.argument("move", StringArgumentType.greedyString())
                                         .executes(ctx -> learn(ctx.getSource(), StringArgumentType.getString(ctx, "move")))))));
@@ -171,6 +198,103 @@ public final class FlowCommand {
         GarouStyle.learn(player, CombatStates.get(player), id);
         Cmd.data(source).markDirty();
         return 1;
+    }
+
+    /** Garou's style book (GA27): every learned move with its practice, Mimic's three buttons, and the fragments. */
+    static int book(CommandSourceStack source) throws CommandSyntaxException {
+        ServerPlayer player = Cmd.player(source);
+        if (!GarouStyle.isGarou(player)) {
+            return Cmd.fail(source, "command.noirm.flow.not_garou");
+        }
+        com.noirm.combat.FlowBook book = Cmd.data(source).flow();
+        MutableComponent text = Component.translatable("command.noirm.flow.book", book.learnedMoves().size(),
+                com.noirm.combat.FlowBook.MAX_LEARNED).withStyle(ChatFormatting.DARK_RED);
+        for (String m : book.learnedMoves()) {
+            ResourceLocation id = ResourceLocation.tryParse(m);
+            if (id == null) {
+                continue;
+            }
+            int practice = book.practice(m);
+            boolean mastered = practice >= GarouStyle.PRACTICE_MASTERED;
+            text.append("\n  ").append(GarouStyle.moveName(id).copy().withStyle(mastered ? ChatFormatting.RED : ChatFormatting.WHITE))
+                    .append(Component.literal(" " + Math.min(practice, GarouStyle.PRACTICE_MASTERED) + "/" + GarouStyle.PRACTICE_MASTERED)
+                            .withStyle(ChatFormatting.DARK_GRAY));
+        }
+        List<ResourceLocation> slots = GarouStyle.mimicMoves(player, CombatStates.getIfPresent(player));
+        text.append("\n").append(Component.translatable("command.noirm.flow.book_mimic").withStyle(ChatFormatting.GRAY));
+        for (int i = 0; i < SLOTS.size(); i++) {
+            ResourceLocation id = i < slots.size() ? slots.get(i) : null;
+            boolean pinned = !book.mimicPin(i).isEmpty() && id != null && id.toString().equals(book.mimicPin(i));
+            text.append("\n  " + SLOTS.get(i) + ": ").append(id == null
+                    ? Component.translatable("command.noirm.flow.book_empty").withStyle(ChatFormatting.DARK_GRAY)
+                    : GarouStyle.moveName(id).copy().withStyle(ChatFormatting.WHITE));
+            if (pinned) {
+                text.append(Component.literal(" ").append(Component.translatable("command.noirm.flow.book_pinned")).withStyle(ChatFormatting.GRAY));
+            }
+        }
+        if (!book.fragments().isEmpty()) {
+            text.append("\n").append(Component.translatable("command.noirm.flow.book_fragments").withStyle(ChatFormatting.GRAY));
+            book.fragments().forEach((style, move) -> {
+                ResourceLocation id = ResourceLocation.tryParse(move);
+                ResourceLocation styleId = ResourceLocation.tryParse(style);
+                if (id == null || styleId == null) {
+                    return;
+                }
+                boolean on = style.equals(book.equippedFragment());
+                text.append("\n  ").append(Component.translatable("style.noirm." + styleId.getPath()).withStyle(ChatFormatting.GRAY))
+                        .append(": ").append(GarouStyle.moveName(id).copy().withStyle(on ? ChatFormatting.GOLD : ChatFormatting.WHITE));
+                if (on) {
+                    text.append(Component.literal(" ✦").withStyle(ChatFormatting.GOLD));
+                }
+            });
+        }
+        source.sendSuccess(() -> text, false);
+        return 1;
+    }
+
+    /** Pins a learned move to a Mimic button, or "auto" to let the newest learned move take it again. */
+    static int mimic(CommandSourceStack source, String slot, String moveText) throws CommandSyntaxException {
+        ServerPlayer player = Cmd.player(source);
+        if (!GarouStyle.isGarou(player)) {
+            return Cmd.fail(source, "command.noirm.flow.not_garou");
+        }
+        int index = SLOTS.indexOf(slot);
+        if (index < 0) {
+            return Cmd.fail(source, "command.noirm.flow.bad_slot", position("mimic"), slot);
+        }
+        ShinobiData data = Cmd.data(source);
+        if (moveText.trim().equalsIgnoreCase("auto")) {
+            data.flow().pinMimic(index, "", GarouStyle.MIMIC_SLOTS);
+            data.markDirty();
+            return Cmd.ok(source, "command.noirm.flow.mimic_auto", slot);
+        }
+        ResourceLocation id = Cmd.id(moveText);
+        if (id == null || CombatData.move(id) == null || !data.flow().pinMimic(index, id.toString(), GarouStyle.MIMIC_SLOTS)) {
+            return Cmd.fail(source, "command.noirm.flow.not_learned", moveText);
+        }
+        data.markDirty();
+        return Cmd.ok(source, "command.noirm.flow.mimic", GarouStyle.moveName(id), slot);
+    }
+
+    /** Puts the fragment kept from {@code style} on Mimic's last button, or takes it off with "none". */
+    static int fragment(CommandSourceStack source, String styleText) throws CommandSyntaxException {
+        ServerPlayer player = Cmd.player(source);
+        if (!GarouStyle.isGarou(player)) {
+            return Cmd.fail(source, "command.noirm.flow.not_garou");
+        }
+        ShinobiData data = Cmd.data(source);
+        if (styleText.trim().equalsIgnoreCase("none")) {
+            data.flow().equipFragment("");
+            data.markDirty();
+            return Cmd.ok(source, "command.noirm.flow.fragment_off");
+        }
+        ResourceLocation style = Cmd.id(styleText);
+        if (style == null || !data.flow().equipFragment(style.toString())) {
+            return Cmd.fail(source, "command.noirm.flow.no_fragment", styleText);
+        }
+        data.markDirty();
+        ResourceLocation move = ResourceLocation.tryParse(data.flow().fragment(style.toString()));
+        return Cmd.ok(source, "command.noirm.flow.fragment", move == null ? Component.literal("?") : GarouStyle.moveName(move));
     }
 
     static int hunt(CommandSourceStack source) throws CommandSyntaxException {

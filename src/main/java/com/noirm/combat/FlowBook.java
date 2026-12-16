@@ -13,7 +13,7 @@ import java.util.Map;
 /**
  * What a player keeps from the combat redesign (part of {@code ShinobiData}, saved as {@code "Flow"}): the moves
  * they put in each position's deck slots, how often each move has landed (move mastery, B22), and Garou's learned
- * moves and fragments (GA6, GA25, GA27). Rules live in {@link FlowSystem} and {@link GarouStyle}; this holds data.
+ * moves, the ones pinned to Mimic's buttons, and fragments (GA6, GA25, GA27: the style book). Rules live in {@link FlowSystem} and {@link GarouStyle}; this holds data.
  */
 public final class FlowBook {
     /** {@code style|position|slot} -> the move put there (absent = the style's default). */
@@ -26,6 +26,8 @@ public final class FlowBook {
     private final Map<String, String> fragments = new LinkedHashMap<>();
     /** Garou: the fragment equipped in the last Mimic slot (a style id), or "". */
     private String equippedFragment = "";
+    /** Garou: Mimic slot (0 light, 1 heavy, 2 third) -> a learned move pinned there; unpinned slots take the newest. */
+    private final Map<Integer, String> mimicPins = new LinkedHashMap<>();
 
     public static String deckKey(String style, String position, String slot) {
         return style + "|" + position + "|" + slot;
@@ -95,8 +97,39 @@ public final class FlowBook {
                 drop = learned.keySet().iterator().next();
             }
             learned.remove(drop);
+            String dropped = drop;
+            mimicPins.values().removeIf(dropped::equals);
         }
         return true;
+    }
+
+    /** The learned move pinned to Mimic slot {@code slot}, or "". */
+    public String mimicPin(int slot) {
+        return mimicPins.getOrDefault(slot, "");
+    }
+
+    /**
+     * Pins a learned move to a Mimic slot ("" unpins it); a move sits in one slot only. False if the move isn't learned
+     * or the slot doesn't exist.
+     */
+    public boolean pinMimic(int slot, String move, int slots) {
+        if (slot < 0 || slot >= slots) {
+            return false;
+        }
+        if (move == null || move.isEmpty()) {
+            mimicPins.remove(slot);
+            return true;
+        }
+        if (!learned.containsKey(move)) {
+            return false;
+        }
+        mimicPins.values().removeIf(move::equals);
+        mimicPins.put(slot, move);
+        return true;
+    }
+
+    public Map<Integer, String> mimicPins() {
+        return Collections.unmodifiableMap(mimicPins);
     }
 
     public int practice(String move) {
@@ -154,6 +187,7 @@ public final class FlowBook {
         learned.clear();
         fragments.clear();
         equippedFragment = "";
+        mimicPins.clear();
     }
 
     public CompoundTag save() {
@@ -176,6 +210,9 @@ public final class FlowBook {
         fragments.forEach(f::putString);
         tag.put("Fragments", f);
         tag.putString("Equipped", equippedFragment);
+        CompoundTag pins = new CompoundTag();
+        mimicPins.forEach((slot, move) -> pins.putString(Integer.toString(slot), move));
+        tag.put("Pins", pins);
         return tag;
     }
 
@@ -199,5 +236,17 @@ public final class FlowBook {
             fragments.put(k, f.getString(k));
         }
         equippedFragment = fragments.containsKey(tag.getString("Equipped")) ? tag.getString("Equipped") : "";
+        CompoundTag pins = tag.getCompound("Pins");
+        for (String k : pins.getAllKeys()) {
+            String move = pins.getString(k);
+            try {
+                int slot = Integer.parseInt(k);
+                if (learned.containsKey(move) && !mimicPins.containsValue(move)) {
+                    mimicPins.put(slot, move);
+                }
+            } catch (NumberFormatException ignored) {
+                // a hand-edited save: drop the pin
+            }
+        }
     }
 }

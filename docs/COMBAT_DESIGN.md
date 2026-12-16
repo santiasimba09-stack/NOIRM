@@ -646,7 +646,9 @@ Killing and Strong Fist, built in that order (T3). The old styles stay playable 
 - **Mastery** grows with use (B22): 8, 25, 60, 120 and 250 landed hits give levels 1–5, each +4% damage and +5%
   posture, and a tick off the recovery every two levels. The Untrained style has nothing to master.
 - **The circle** (T21): each style beats the next one (`beats`), for 5% extra posture damage.
-- Each style has its own swing trail (C6): Garou's are dark red claws (GA25).
+- Each style has its own swing trail (C6): Garou's are dark red claws (GA25). Trails follow the hand and foot
+  themselves, look the same at any frame rate, and dark colours are painted rather than glowed so they stay visible.
+- Every flow move ends in the stance of the position it leaves you in, so nothing pops when the stance takes over.
 - `/noirm flow` shows where you stand and every position's moves; `/noirm flow deck` puts another of the style's
   moves from that position on a button.
 
@@ -655,6 +657,9 @@ Squared and Scrappy, strings of 4, nothing to learn. Bandits and most ninjas kee
 
 **Garou** (the Human Monster, One Punch Man):
 - Positions: Prowl, Mimic, Feral, Remnant. Mimic's buttons throw the moves he has learned from others.
+- **Remnant** (he fights better hurt): the first time he falls under half health in a fight, between moves, he drops
+  into Remnant; Remnant's moves hit 15% harder while he stays under half health.
+- Monster Mode has its own stance (lower, arms wide, panting faster), the same in every position.
 - **Hunger** (0–100) fills as he lands hits (+5), takes them (+10), is knocked down (+20) or eats one (+15).
   Full Hunger starts **Monster Mode** (B16: full canon): bigger, wilder moves (GA3), 25% more damage and posture,
   15% less damage taken, faster. It burns Hunger for 15 s; hits in the mode feed back only 2 each and 40 in all, so
@@ -665,6 +670,10 @@ Squared and Scrappy, strings of 4, nothing to learn. Bandits and most ninjas kee
   style book; he then guards a learned move by himself 20% of the time when he isn't swinging (he keeps
   at most 12 learned moves; the oldest unmastered one goes first), and 20 landings master it (+10% damage).
   Moves seen from the other four new styles are kept as **fragments** (GA27). PvP works the same way (GA8).
+- **The style book** (GA27): `/noirm flow book` lists the learned moves (with practice), what sits on Mimic's three
+  buttons and the fragments. `/noirm flow mimic <button> <move>` pins a learned move to a button (`auto` lets the
+  newest learned move take it again); `/noirm flow fragment <style>` puts a fragment on the last button. A forgotten
+  move loses its pin. A screen for the book comes later; the commands come first.
 - **Eat It** (GA29): guard and sneak as a hit lands to take half of it, heal 40% of that back and throw the same
   move straight back.
 - **The mentor** (T15): `masters/garou.json`. Beat Garou in a spar, then clear a **Hero Hunt** (his lesson's

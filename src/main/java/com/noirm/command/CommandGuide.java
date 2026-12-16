@@ -72,7 +72,10 @@ public final class CommandGuide {
                 .add("flow_mastery", "/noirm flow mastery <hits> <move>", "/noirm flow mastery 60 garou/fang_rake", true)
                 .add("flow_learn", "/noirm flow learn <move>", "/noirm flow learn strong_fist/back_kick", true)
                 .add("flow_hunt", "/noirm flow hunt [stop]", "/noirm flow hunt", false)
-                .add("flow_hunt_skip", "/noirm flow hunt skip", "/noirm flow hunt skip", true);
+                .add("flow_hunt_skip", "/noirm flow hunt skip", "/noirm flow hunt skip", true)
+                .add("flow_book", "/noirm flow book", "/noirm flow book", false)
+                .add("flow_mimic", "/noirm flow mimic <light|heavy|third> <move|auto>", "/noirm flow mimic heavy basic/jab", false)
+                .add("flow_fragment", "/noirm flow fragment <style|none>", "/noirm flow fragment none", false);
         section("clan")
                 .add("show", "/noirm clan", "/noirm clan", false)
                 .add("list", "/noirm clan list", "/noirm clan list", false)

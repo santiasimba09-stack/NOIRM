@@ -70,6 +70,12 @@ public final class GarouStyle {
     public static final float EARLY_DAMAGE = 0.9f, EXCHANGE_BONUS = 0.02f, EXCHANGE_BONUS_MAX = 0.10f;
     public static final int PRACTICE_MASTERED = 20;
     public static final float MASTERED_DAMAGE = 1.10f;
+    /**
+     * Remnant (fights better hurt): the first time a Garou falls under this share of health in a fight he drops into
+     * Remnant when not mid-move, and Remnant's moves hit this much harder while he stays under it.
+     */
+    public static final float REMNANT_HEALTH = 0.5f, REMNANT_DAMAGE = 1.15f;
+    public static final String REMNANT = "remnant";
     /** A stolen move that turned dark red. */
     public static final int MASTERED_COLOUR = 0x7A0A14;
     private static final UUID SPEED_ID = UUID.fromString("6b1f3c2e-8a51-4d0e-9a7c-3f2b9e6d4a10");
@@ -179,6 +185,9 @@ public final class GarouStyle {
         m *= stage >= 2 ? AWAKENED_DAMAGE : stage == 1 ? MONSTER_DAMAGE : 1f;
         if (mastered(attacker, moveId)) {
             m *= MASTERED_DAMAGE;
+        }
+        if (REMNANT.equals(state.flowPosition) && hurt(attacker)) {
+            m *= REMNANT_DAMAGE;
         }
         return m;
     }
@@ -327,7 +336,11 @@ public final class GarouStyle {
 
     // ---------------------------------------------------------------- Mimic
 
-    /** The Mimic position's slots: learned moves (newest last), the equipped fragment in the last slot. */
+    /**
+     * The Mimic position's three slots (light, heavy, third; null = the position's own move): moves pinned in the style
+     * book stay where they were put, the other slots take the newest learned moves (oldest of them first), and an
+     * equipped fragment always takes the last slot.
+     */
     public static List<ResourceLocation> mimicMoves(LivingEntity entity, CombatState state) {
         List<ResourceLocation> all = new ArrayList<>();
         FlowBook book = book(entity);
@@ -346,20 +359,45 @@ public final class GarouStyle {
                 }
             }
         }
-        List<ResourceLocation> slots = new ArrayList<>(all.subList(Math.max(0, all.size() - MIMIC_SLOTS), all.size()));
+        ResourceLocation[] slots = new ResourceLocation[MIMIC_SLOTS];
+        if (book != null) {
+            for (int i = 0; i < MIMIC_SLOTS; i++) {
+                ResourceLocation pin = ResourceLocation.tryParse(book.mimicPin(i));
+                if (pin != null && all.contains(pin)) {
+                    slots[i] = pin;
+                }
+            }
+        }
+        List<ResourceLocation> free = new ArrayList<>(all);
+        for (ResourceLocation pinned : slots) {
+            free.remove(pinned);
+        }
         String fragment = book == null || book.equippedFragment().isEmpty() ? "" : book.fragment(book.equippedFragment());
         ResourceLocation frag = fragment.isEmpty() ? null : ResourceLocation.tryParse(fragment);
-        if (frag != null && CombatData.move(frag) != null) {
-            slots.remove(frag);
-            if (slots.size() >= MIMIC_SLOTS) {
-                slots.remove(0);
-            }
-            while (slots.size() < MIMIC_SLOTS - 1) {
-                slots.add(null);
-            }
-            slots.add(frag);
+        if (frag != null && CombatData.move(frag) == null) {
+            frag = null;
         }
-        return slots;
+        if (frag != null) {
+            free.remove(frag);
+            for (int i = 0; i < MIMIC_SLOTS; i++) {
+                if (frag.equals(slots[i])) {
+                    slots[i] = null;
+                }
+            }
+            slots[MIMIC_SLOTS - 1] = frag;
+        }
+        int empty = 0;
+        for (ResourceLocation s : slots) {
+            empty += s == null ? 1 : 0;
+        }
+        List<ResourceLocation> newest = free.subList(Math.max(0, free.size() - empty), free.size());
+        int next = 0;
+        for (int i = 0; i < MIMIC_SLOTS && next < newest.size(); i++) {
+            if (slots[i] == null) {
+                slots[i] = newest.get(next++);
+            }
+        }
+        return java.util.Arrays.asList(slots);
     }
 
     /** A Mimic slot's move, or null (not Garou, not the Mimic position, an empty slot: the position's own deck). */
@@ -381,6 +419,24 @@ public final class GarouStyle {
         LivingEntity partner = FlowSystem.partner(entity, state);
         CombatState theirs = partner == null ? null : CombatStates.getIfPresent(partner);
         return theirs == null ? null : theirs.stanceAnimation;
+    }
+
+    /** Under {@link #REMNANT_HEALTH} of max health. */
+    static boolean hurt(LivingEntity entity) {
+        return entity.getHealth() < entity.getMaxHealth() * REMNANT_HEALTH;
+    }
+
+    /** The first time he's badly hurt in a fight, between moves: into Remnant, swaying, and hitting harder for it. */
+    static void dropIntoRemnant(LivingEntity entity, CombatState state, FlowFight fight) {
+        if (fight.remnantDropped || !hurt(entity) || state.phase != CombatPhase.IDLE || REMNANT.equals(state.flowPosition)) {
+            return;
+        }
+        fight.remnantDropped = true;
+        state.flowPosition = REMNANT;
+        state.flowString = 0;
+        if (entity instanceof Player player) {
+            player.displayClientMessage(Component.translatable("message.noirm.garou.remnant").withStyle(ChatFormatting.DARK_RED), true);
+        }
     }
 
     // ---------------------------------------------------------------- Eat It
@@ -424,6 +480,7 @@ public final class GarouStyle {
 
     static void tick(LivingEntity entity, CombatState state, FlowFight fight, long now) {
         tearClothes(entity, fight);
+        dropIntoRemnant(entity, state, fight);
         if (fight.monsterStage == 0) {
             if (fight.hunger >= HUNGER_MAX) {
                 enterMonster(entity, fight);
