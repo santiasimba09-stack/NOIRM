@@ -10,7 +10,8 @@ import java.util.Random;
 
 /**
  * Garou's part of one fight ({@link FlowFight#styleState}): Hunger, Monster Mode and what was learned in this fight.
- * The engine never reads it; {@link GarouStyle} does, through its {@link FlowHooks}. Server only, never saved (what
+ * The engine never reads it; {@link GarouStyle}, {@link GarouMimic} and {@link GarouMonster} do, through Garou's
+ * {@link FlowHooks}. Server only, never saved (what
  * lasts lives in {@link FlowBook}).
  */
 public final class GarouFight {
@@ -27,6 +28,10 @@ public final class GarouFight {
     long hungerFrozenUntil;
     /** Eat It is ready again at this game time. */
     long eatItReadyAt;
+    /** No auto-guard before this game time: right after an Eat It he is still swallowing the blow. */
+    long autoGuardOffUntil;
+    /** Exhausted (the mode burned out) until this game time: his blows are weaker. */
+    long exhaustedUntil;
     /** The highest clothes-tear step shown so far (0-3), so each tear plays once. */
     int tearShown;
     /** An Eat It is being paid for: the hit's own onHitTaken that follows adds no Hunger and teaches like a clean hit. */
@@ -50,6 +55,11 @@ public final class GarouFight {
 
     public boolean awakenedUsed() {
         return awakenedUsed;
+    }
+
+    /** True while the mode's burn-out leaves him exhausted. */
+    public boolean exhausted(long now) {
+        return now < exhaustedUntil;
     }
 
     public List<ResourceLocation> learnedHere() {

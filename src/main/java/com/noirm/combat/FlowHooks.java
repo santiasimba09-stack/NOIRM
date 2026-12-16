@@ -53,8 +53,11 @@ public interface FlowHooks {
     default void onHitTaken(LivingEntity target, CombatState state, LivingEntity attacker, CombatState attackerState,
                             ResourceLocation moveId, CombatMove move, boolean guarded) {}
 
-    /** A clean hit is coming: whether this fighter guards it by reflex (Garou's learned moves). */
-    default boolean autoGuard(LivingEntity target, CombatState state, ResourceLocation moveId) {
+    /**
+     * A clean hit from {@code attacker} (null in tests) is coming: whether this fighter guards it by reflex (Garou's
+     * learned moves).
+     */
+    default boolean autoGuard(LivingEntity target, CombatState state, LivingEntity attacker, ResourceLocation moveId) {
         return false;
     }
 
@@ -65,6 +68,11 @@ public interface FlowHooks {
 
     /** The share of the hit an Eat It lets through. */
     default float eatItShare() {
+        return 1f;
+    }
+
+    /** How much harder an eaten blow hits this fighter's balance than a guarded one. */
+    default float eatItPosture() {
         return 1f;
     }
 

@@ -9,10 +9,12 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Lesson trials (owner, wave "feel", docs/WAVE_FEEL.md): masters don't ask for a rank, a stat or a mastery level. Each
@@ -107,6 +109,18 @@ public final class LessonTrials {
         talked(player, data, master, def, lesson, s);
     }
 
+    /** Starts a field step's event for the player, when the master can send them into it (Garou's Hero Hunt). */
+    @FunctionalInterface
+    public interface FieldStarter {
+        void start(ServerPlayer player, ResourceLocation master);
+    }
+
+    /**
+     * Field steps a master starts himself when you talk to him, by the step's event: Garou sends the Hero Hunt. Other
+     * field steps (a hunt mission, a village event) are found in the world and need nothing here.
+     */
+    public static final Map<String, FieldStarter> FIELD_STARTERS = new ConcurrentHashMap<>();
+
     private static Apprenticeship.Step current(MasterDefinition.Lesson lesson, State s) {
         return s.step >= 0 && s.step < lesson.trial().size() ? lesson.trial().get(s.step) : null;
     }
@@ -179,6 +193,12 @@ public final class LessonTrials {
                 }
             }
             case Apprenticeship.Step.WAIT -> checkWait(player, data, master, def, lesson, s);
+            case Apprenticeship.Step.FIELD -> {
+                FieldStarter starter = FIELD_STARTERS.get(step.event());
+                if (starter != null && player instanceof ServerPlayer server) {
+                    starter.start(server, master);
+                }
+            }
             default -> { }
         }
     }

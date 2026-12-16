@@ -193,7 +193,8 @@ public final class HumanoidAnimator {
             if (releasedWeight >= 0f) {
                 return Math.max(0f, releasedWeight * (1f - (clock - releasedAt) / ACTION_FADE_OUT));
             }
-            float in = Math.min(1f, Math.max(0f, elapsed) / ACTION_FADE_IN);
+            float fadeIn = animation.blendIn > 0f ? animation.blendIn : ACTION_FADE_IN;
+            float in = Math.min(1f, Math.max(0f, elapsed) / fadeIn);
             float out = elapsed > duration ? 1f - (elapsed - duration) / ACTION_FADE_OUT : 1f;
             return Math.max(0f, in * out);
         }

@@ -13,6 +13,8 @@ import com.noirm.combat.CombatStates;
 import com.noirm.combat.CombatSystem;
 import com.noirm.combat.FlowStyle;
 import com.noirm.combat.FlowSystem;
+import com.noirm.combat.GarouMimic;
+import com.noirm.combat.GarouMonster;
 import com.noirm.combat.GarouStyle;
 import com.noirm.combat.HeroHunt;
 import com.noirm.player.ShinobiData;
@@ -38,7 +40,7 @@ import java.util.List;
  *   <li>{@code /noirm flow hunger <0-100>} — set Garou's Hunger (cheats)</li>
  *   <li>{@code /noirm flow mastery <hits> <move>} — set how often you've landed a move (cheats)</li>
  *   <li>{@code /noirm flow learn <move>} — learn a move the Garou way (cheats)</li>
- *   <li>{@code /noirm flow hunt [stop|skip]} — start the Hero Hunt gauntlet, call it off, or clear a wave (cheats)</li>
+ *   <li>{@code /noirm flow hunt [stop|skip]} — start the Hero Hunt gauntlet (Garou fighters and his graduates; anyone with cheats), call it off, or clear a wave (skip: cheats)</li>
  *   <li>{@code /noirm flow book} — Garou's style book: learned moves, what sits on Mimic's buttons, fragments</li>
  *   <li>{@code /noirm flow mimic <slot> <move|auto>} — pin a learned move to one of Mimic's buttons</li>
  *   <li>{@code /noirm flow fragment <style|none>} — put a style's fragment on Mimic's last button</li>
@@ -171,7 +173,7 @@ public final class FlowCommand {
         if (!GarouStyle.isGarou(player)) {
             return Cmd.fail(source, "command.noirm.flow.not_garou");
         }
-        GarouStyle.setHunger(player, value);
+        GarouMonster.setHunger(player, value);
         return Cmd.ok(source, "command.noirm.flow.hunger", Math.round(value));
     }
 
@@ -195,7 +197,7 @@ public final class FlowCommand {
         if (id == null || CombatData.move(id) == null) {
             return Cmd.fail(source, "command.noirm.flow.no_move", moveText);
         }
-        GarouStyle.learn(player, CombatStates.get(player), id);
+        GarouMimic.learn(player, CombatStates.get(player), id);
         Cmd.data(source).markDirty();
         return 1;
     }
@@ -220,7 +222,7 @@ public final class FlowCommand {
                     .append(Component.literal(" " + Math.min(practice, GarouStyle.PRACTICE_MASTERED) + "/" + GarouStyle.PRACTICE_MASTERED)
                             .withStyle(ChatFormatting.DARK_GRAY));
         }
-        List<ResourceLocation> slots = GarouStyle.mimicMoves(player, CombatStates.getIfPresent(player));
+        List<ResourceLocation> slots = GarouMimic.mimicMoves(player, CombatStates.getIfPresent(player));
         text.append("\n").append(Component.translatable("command.noirm.flow.book_mimic").withStyle(ChatFormatting.GRAY));
         for (int i = 0; i < SLOTS.size(); i++) {
             ResourceLocation id = i < slots.size() ? slots.get(i) : null;
@@ -301,6 +303,11 @@ public final class FlowCommand {
         ServerPlayer player = Cmd.player(source);
         if (HeroHunt.hunt(player) != null) {
             return Cmd.fail(source, "command.noirm.flow.hunt_running");
+        }
+        // the heroes hunt the Garou way only: a Garou fighter, or someone who has beaten Garou (cheats: anyone)
+        boolean garou = GarouStyle.isGarou(player) || Cmd.data(source).masters().passed(HeroHunt.MASTER.toString());
+        if (!garou && !source.hasPermission(Cmd.CHEATS)) {
+            return Cmd.fail(source, "command.noirm.flow.hunt_not_garou");
         }
         long wait = HeroHunt.cooldownLeft(player);
         if (wait > 0 && !source.hasPermission(Cmd.CHEATS)) {

@@ -4,6 +4,10 @@ import com.noirm.Noirm;
 import com.noirm.config.NoirmConfig;
 import com.noirm.economy.Ryo;
 import com.noirm.entity.SparringNinja;
+import com.noirm.gear.Drapes;
+import com.noirm.gear.NoirmGear;
+import com.noirm.master.Apprentices;
+import com.noirm.master.LessonTrials;
 import com.noirm.player.ShinobiCapability;
 import com.noirm.player.ShinobiData;
 import com.noirm.training.KillXp;
@@ -11,21 +15,27 @@ import com.noirm.training.TrainingSystem;
 import com.noirm.training.TrainingSystem.Stat;
 import com.noirm.vfx.Vfx;
 import com.noirm.world.wild.Encounters;
+import com.noirm.world.wild.WildNinjas;
 import com.noirm.world.wild.WildSpawner;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundSetSubtitleTextPacket;
 import net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket;
 import net.minecraft.network.protocol.game.ClientboundSetTitlesAnimationPacket;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.DyeableLeatherItem;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.event.TickEvent;
@@ -37,6 +47,7 @@ import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.event.server.ServerStoppedEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -87,8 +98,17 @@ public final class HeroHunt {
     /** A new hunt can't be called (without cheats) until this long after the last one started: 5 minutes. */
     public static final long START_COOLDOWN = 6000L;
     static final String LAST_START = "NoirmHeroHuntStart";
-    /** The hero ranks per wave (lang {@code hero.noirm.rank.<rank>}). */
+    /** The hero ranks per wave (lang {@code hero.noirm.rank.<rank>}, and each wave's opening line {@code hero.noirm.line.<rank>}). */
     public static final String[] WAVE_RANK = {"c", "b", "a"};
+    /**
+     * Each rank's cape (a travel cloak with a cape sewn on, the Hero Association's colours as we picture them): C-Class
+     * white, B-Class blue, A-Class gold. Heroes wear no mask: they want to be seen.
+     */
+    public static final int[] RANK_CAPE = {0xD8D8D8, 0x2A5BD7, 0xD4A017};
+    /** The trial step Garou's lesson waits on; talking to him starts it. */
+    public static final String EVENT = "hero_hunt";
+    /** Garou the master (data/noirm/masters/garou.json): beating his lesson lets you call the heroes yourself. */
+    public static final ResourceLocation MASTER = Noirm.id("garou");
 
     /** One hunt: whose, which wave, its live heroes, and when things happened. */
     public static final class Hunt {
@@ -191,6 +211,7 @@ public final class HeroHunt {
                 hero.setCustomName(Component.translatable("hero.noirm.rank." + WAVE_RANK[Math.min(hunt.wave, WAVES - 1)])
                         .withStyle(ChatFormatting.GOLD));
                 hero.setCustomNameVisible(true);
+                dress(hero, hunt.wave);
                 hero.getPersistentData().putUUID(TAG, hunt.player);
                 // the hunt pays once a day (ryo); its heroes give no kill XP, or a restart loop would farm it
                 hero.getPersistentData().putBoolean(KillXp.REWARDED_TAG, true);
@@ -204,18 +225,24 @@ public final class HeroHunt {
         // One group: everyone takes the first hero's group, so the wave fights together.
         UUID group = null;
         for (SparringNinja hero : wave) {
-            com.noirm.world.wild.WildNinjas.Member m = com.noirm.world.wild.WildNinjas.member(hero);
+            WildNinjas.Member m = WildNinjas.member(hero);
             if (m == null) {
                 continue;
             }
             if (group == null) {
                 group = m.group;
             } else {
-                com.noirm.world.wild.WildNinjas.forget(hero);
-                com.noirm.world.wild.WildNinjas.mark(hero, new com.noirm.world.wild.WildNinjas.Member(group, m.type, false, true, false, false, wave.indexOf(hero)));
+                WildNinjas.forget(hero);
+                WildNinjas.mark(hero, new WildNinjas.Member(group, m.type, false, true, false, false, wave.indexOf(hero)));
             }
         }
         hunt.nextWaveAt = 0;
+        if (!wave.isEmpty()) {
+            // the wave's first hero announces it, the way heroes do
+            String rank = WAVE_RANK[Math.min(hunt.wave, WAVES - 1)];
+            player.sendSystemMessage(Component.translatable("apprentice.noirm.says", wave.get(0).getDisplayName(),
+                    Component.translatable("hero.noirm.line." + rank)).withStyle(ChatFormatting.WHITE));
+        }
         player.displayClientMessage(Component.translatable("message.noirm.hero_hunt.wave", hunt.wave + 1, WAVES, wave.size())
                 .withStyle(ChatFormatting.RED), true);
         level.playSound(null, player.blockPosition(), SoundEvents.RAID_HORN.value(), SoundSource.HOSTILE, 0.6f, 1.4f);
@@ -243,10 +270,50 @@ public final class HeroHunt {
         return centre;
     }
 
+    /**
+     * A hero's look: no mask, and a travel cloak with a cape in the rank's colour sewn on (so a wave reads as heroes,
+     * not rogues). Nothing of it drops.
+     */
+    static void dress(SparringNinja hero, int wave) {
+        ItemStack cloak = new ItemStack(NoirmGear.TRAVEL_CLOAK.get());
+        ItemStack cape = new ItemStack(NoirmGear.CAPE.get());
+        if (cape.getItem() instanceof DyeableLeatherItem dye) {
+            dye.setColor(cape, RANK_CAPE[Math.min(wave, RANK_CAPE.length - 1)]);
+        }
+        cloak.getOrCreateTag().put(Drapes.SEWN_CAPE, cape.save(new CompoundTag()));
+        hero.setItemSlot(EquipmentSlot.HEAD, ItemStack.EMPTY);
+        hero.setItemSlot(EquipmentSlot.CHEST, cloak);
+        hero.setDropChance(EquipmentSlot.HEAD, 0f);
+        hero.setDropChance(EquipmentSlot.CHEST, 0f);
+    }
+
+    /**
+     * Talking to Garou while his lesson waits on the Hero Hunt: he sends the heroes (a line, then the hunt), or says
+     * why not yet (one is on, or the last one started too recently).
+     */
+    static void startFromMaster(ServerPlayer player, ResourceLocation master) {
+        if (hunt(player) != null) {
+            Apprentices.say(player, master, Component.translatable("hero.noirm.garou.running"));
+            return;
+        }
+        long wait = cooldownLeft(player);
+        if (wait > 0) {
+            Apprentices.say(player, master, Component.translatable("hero.noirm.garou.wait", (wait + 1199) / 1200));
+            return;
+        }
+        Apprentices.say(player, master, Component.translatable("hero.noirm.garou.go"));
+        start(player);
+    }
+
+    /** Common setup (from {@code Noirm}): Garou's lesson step starts the hunt when you talk to him. */
+    public static void setup(FMLCommonSetupEvent event) {
+        LessonTrials.FIELD_STARTERS.put(EVENT, HeroHunt::startFromMaster);
+    }
+
     /** Clears the hunt: ryo (once a day), the {@code hero_hunt} event for master lessons. */
     static void win(ServerLevel level, ServerPlayer player, Hunt hunt) {
         end(level, hunt);
-        com.noirm.master.Apprentices.progress(player, "hero_hunt", 1f);
+        Apprentices.progress(player, EVENT, 1f);
         title(player, "title.noirm.hero_hunt.won", "title.noirm.hero_hunt.won.sub", ChatFormatting.GOLD);
         long now = level.getGameTime();
         var saved = player.getPersistentData();

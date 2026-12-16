@@ -16,7 +16,7 @@
       "switch": 2
     }
   },
-  "counter": "noirm:garou/throat_counter",
+  "counter": "noirm:garou/stream_redirect",
   "identity": {
     "footwork": "low",
     "rhythm": "fast",
@@ -122,7 +122,7 @@
       "color": "#9A0A0A",
       "kind": "claw"
     },
-    "beats": "noirm:water_stream",
+    "beats": "noirm:void_fist",
     "resource": "hunger"
   }
 }

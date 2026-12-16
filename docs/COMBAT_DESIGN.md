@@ -645,7 +645,8 @@ Killing and Strong Fist, built in that order (T3). The old styles stay playable 
 - Running throws the style's **dash opener** (C16). Holding attack does nothing (C15).
 - **Mastery** grows with use (B22): 8, 25, 60, 120 and 250 landed hits give levels 1–5, each +4% damage and +5%
   posture, and a tick off the recovery every two levels. The Untrained style has nothing to master.
-- **The circle** (T21): each style beats the next one (`beats`), for 5% extra posture damage.
+- **The circle** (T21): each style beats the next one (`beats`), for 5% extra posture damage. Garou beats Void Fist
+  (Suiryu fell to him in canon); the rest of the order is a proposal waiting on the owner (see the progress map).
 - Each style has its own swing trail (C6): Garou's are dark red claws (GA25). Trails follow the hand and foot
   themselves, look the same at any frame rate, and dark colours are painted rather than glowed so they stay visible.
 - Every flow move ends in the stance of the position it leaves you in, so nothing pops when the stance takes over.
@@ -660,11 +661,17 @@ Squared and Scrappy, strings of 4, nothing to learn. Bandits and most ninjas kee
 - **Remnant** (he fights better hurt): the first time he falls under half health in a fight, between moves, he drops
   into Remnant; moves thrown from Remnant hit 15% harder while he stays under half health, and a hit taken there keeps him
   in Remnant (anywhere else a hit sends him back to Prowl).
-- Monster Mode has its own stance (lower, arms wide, panting faster), the same in every position.
+- Positions read as martial technique, not an animal: Feral is a low crouch whose moves are the Crouching Hook,
+  Leaping Knee, Ground Sweep and Leg Reap (the dark red claw trails stay, GA25). His counter is the **Water Stream
+  Redirect** (deflect, palm snap, knockdown), the style he learned from Bang.
+- Monster Mode has its own stance (lower, arms wide, panting faster), the same in every position, and its deck
+  wins in every position, Mimic included (a full Hunger plays monster moves, not copies). Its moves that don't
+  travel leave him where he stood. Awakened has a stance of its own (upright, open, eerie calm) and a dark haze
+  with pale star specks around him.
 - **Hunger** (0–100) fills as he lands hits (+5), takes them (+10), is knocked down (+20) or eats one (+15).
   Full Hunger starts **Monster Mode** (B16: full canon): bigger, wilder moves (GA3), 25% more damage and posture,
   15% less damage taken, faster. It burns Hunger for 15 s; hits in the mode feed back only 2 each and 40 in all, so
-  it lasts 15 to about 22 s however hard the trade. Then he is exhausted for 5 s. Drawing a weapon mid-mode
+  it lasts 15 to about 22 s however hard the trade. Then he is exhausted for 5 s (slow, and his hits do 20% less). Drawing a weapon mid-mode
   ends it the same way (exhausted, Hunger frozen), so a swap isn't a free way out.
 - **Awakened**: in Monster Mode, dropping under 35% health wakes the second stage once a
   fight (45% more damage, 30% less taken, a 20% heal). The cosmic hint (GA17) is a line of text, nothing more.
@@ -679,17 +686,20 @@ Squared and Scrappy, strings of 4, nothing to learn. Bandits and most ninjas kee
   buttons and the fragments. `/noirm flow mimic <button> <move>` pins a learned move to a button (`auto` lets the
   newest learned move take it again); `/noirm flow fragment <style>` puts a fragment on the last button. A forgotten
   move loses its pin. A screen for the book comes later; the commands come first.
-- **Eat It** (GA29): guard and sneak as a hit lands to take half of it, heal 40% of that back and throw the same
-  move straight back. An eaten hit feeds Hunger once (+15) and counts as a clean hit for learning; against an
+- **Eat It** (GA29): guard and sneak as a hit lands to take half of it, heal 25% of that back and throw the same
+  move straight back. It costs 1.5× the posture of a guarded hit, and his reflex guard rests for 3 s after it. A
+  just-frame guard is still a parry: the parry wins outright and Eat It isn't spent. An eaten hit feeds Hunger once (+15) and counts as a clean hit for learning; against an
   armed blow he throws his own counter instead of copying it. It is the same blow, only halved (weapon, chakra,
   backstab and momentum all count), it costs posture like a guarded hit, a guard break beats it, and his answer
   is fast but can be guarded (it isn't a counter).
 - **Mimic strings**: a learned move on one of Mimic's buttons plays as a Mimic-to-Mimic jab, so copied moves chain
-  into a string like his own.
+  into a string like his own. A copied finisher weighs as a jab too (copying a move doesn't copy its weight), and
+  copied moves blend in over 3 ticks, since Mimic's stance copies whoever he fights.
 - **The mentor** (T15): `masters/garou.json`. Beat Garou in a spar, then clear a **Hero Hunt** (his lesson's
-  trial) to earn the style. Nobody else teaches it, and no scroll does.
-- **The Hero Hunt** (GA12, `combat/HeroHunt`, `/noirm flow hunt`): three waves of 1, 2 and 3 ninjas at 85%, 90%
-  and 100% of your own stats, who go for you alone. The heroes are C-, B- and A-Class, wave by wave. Clearing it pays ryo
+  trial) to earn the style. Talking to Garou while the lesson waits sends the heroes (or says why not yet). Nobody else teaches it, and no scroll does.
+- **The Hero Hunt** (GA12, `combat/HeroHunt`, `/noirm flow hunt` for Garou fighters and his graduates): three waves
+  of 1, 2 and 3 heroes at 85%, 90% and 100% of your own stats, who go for you alone. The heroes are C-, B- and A-Class,
+  wave by wave: no masks, a travel cloak with a white, blue or gold cape, and each wave's first hero calls out to you. Clearing it pays ryo
   once a Minecraft day (later wins still count for the lesson). A wave falls only to heroes that die: one out of reach
   (an unloaded chunk, another dimension) still stands. Dying,
   running 64 blocks for 30 s, logging out or six minutes ends it. A hero whose chunk unloads still counts as near

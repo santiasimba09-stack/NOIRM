@@ -71,8 +71,13 @@ public final class FlowSystem {
     }
 
     /** Whether {@code target} guards a clean hit with {@code moveId} by reflex (CombatSystem's hit). */
-    public static boolean autoGuard(LivingEntity target, CombatState state, ResourceLocation moveId) {
-        return hooks(target).autoGuard(target, state, moveId);
+    public static boolean autoGuard(LivingEntity target, CombatState state, LivingEntity attacker, ResourceLocation moveId) {
+        return hooks(target).autoGuard(target, state, attacker, moveId);
+    }
+
+    /** How much more an eaten blow rocks {@code target}'s balance than a guarded one would (Garou's Eat It). */
+    public static float eatItPosture(LivingEntity target) {
+        return hooks(target).eatItPosture();
     }
 
     /** Whether {@code target} takes the hit on purpose (Eat It), and how much of it then gets through. */
@@ -154,6 +159,15 @@ public final class FlowSystem {
     }
 
     /**
+     * How heavy {@code move} is as {@code entity} throws it: the weight of the flow it plays with ({@link #flowFor}), so a
+     * copied finisher on one of Mimic's buttons weighs a jab. Null for a move with no flow (the old styles).
+     */
+    public static MoveFlow.Weight weight(LivingEntity entity, CombatState state, ResourceLocation id, CombatMove move) {
+        MoveFlow flow = flowFor(entity, state, id, move);
+        return flow == null ? null : flow.weight();
+    }
+
+    /**
      * True if {@code from} (the move just thrown) continues into a string: it was a flow move (or a borrowed one), and
      * not a finisher (a finisher closes its string, so the next press opens a fresh one and may be a dash opener).
      */
@@ -178,20 +192,22 @@ public final class FlowSystem {
         }
         boolean mid = midString(entity, state, from);
         FlowStyle.Position position = position(entity, state, flow);
-        FlowStyle.Loadout loadout = position.loadout(modeOn(entity, state));
+        boolean mode = modeOn(entity, state);
+        FlowStyle.Loadout loadout = position.loadout(mode);
         if (mid && state != null && state.flowString >= flow.stringLength() - 1 && loadout.finisher().isPresent()
                 && CombatData.move(loadout.finisher().get()) != null) {
             return loadout.finisher().get();
         }
-        if (!mid && (input == AttackInput.FORWARD_LIGHT || input == AttackInput.FORWARD_HEAVY)) {
+        // in the mode the mode's own moves are thrown: no dash opener, no picked deck, no Mimic copy
+        if (!mid && !mode && (input == AttackInput.FORWARD_LIGHT || input == AttackInput.FORWARD_HEAVY)) {
             CombatStyle style = CombatData.style(CombatSystem.styleFor(entity));
             ResourceLocation dash = style == null ? null : style.openers().get(input);
             if (dash != null && CombatData.move(dash) != null) {
                 return dash;
             }
         }
-        ResourceLocation id = hooks(entity).deckOverride(entity, state, position, slot);
-        if (id == null) {
+        ResourceLocation id = mode ? null : hooks(entity).deckOverride(entity, state, position, slot);
+        if (id == null && !mode) {
             id = playerDeck(entity, position.id(), slot);
         }
         if (id == null) {
@@ -273,7 +289,10 @@ public final class FlowSystem {
         // it); a finisher isn't "mid string", so the press after it opens a fresh string at 1.
         state.flowString = midString(entity, state, from) ? state.flowString + 1 : 1;
         state.comboDepth = Math.max(0, state.flowString - 1);
-        state.flowPosition = flow.end();
+        // A mode deck (Monster Mode) plays from any position, so its moves that don't travel ("to" unset) leave you
+        // where you stood instead of snapping you to the position the move file names.
+        boolean stays = flow.to().isEmpty() && modeOn(entity, state) && state.flowPosition != null;
+        state.flowPosition = stays ? state.flowPosition : flow.end();
         state.flowStyle = CombatSystem.styleFor(entity);
         strikeFx(entity, state, id, move, own);
     }
@@ -389,7 +408,11 @@ public final class FlowSystem {
 
     /** What a guard lets through of {@code move}: breaks and finishers at least {@link #BREAK_GUARD_KEEP}. */
     public static float guardKeep(CombatMove move, float kept) {
-        MoveFlow.Weight weight = move.weight();
+        return guardKeep(move.weight(), kept);
+    }
+
+    /** What a guard lets through of a blow of this weight (null: a move with no flow). */
+    public static float guardKeep(MoveFlow.Weight weight, float kept) {
         return weight == MoveFlow.Weight.BREAK || weight == MoveFlow.Weight.FINISHER ? Math.max(kept, BREAK_GUARD_KEEP) : kept;
     }
 
@@ -405,15 +428,17 @@ public final class FlowSystem {
                             ResourceLocation moveId, CombatMove move, boolean guarded) {
         long now = attacker.level().getGameTime();
         FlowStyle own = flowOf(attacker);
-        if (!guarded && move.flow().isPresent() && own != null && ownMove(attacker, attackerState, moveId, move.flow().get(), own)
-                && worthMastering(target) && attacker instanceof Player player) {
+        // flow mastery is for the style's own moves; a borrowed move (Garou's Mimic) trains by its own practice count
+        if (!guarded && styleMove(attacker, moveId) && move.flow().isPresent() && own != null
+                && ownMove(attacker, attackerState, moveId, move.flow().get(), own) && worthMastering(target)
+                && attacker instanceof Player player) {
             ShinobiCapability.get(player).ifPresent(d -> d.flow().addHit(moveId.toString()));
         }
         exchangeHit(attacker, attackerState, target, now);
         exchangeHit(target, targetState, attacker, now);
         hooks(attacker).onHitLanded(attacker, attackerState, target, moveId, guarded);
         hooks(target).onHitTaken(target, targetState, attacker, attackerState, moveId, move, guarded);
-        if (move.weight() == MoveFlow.Weight.FINISHER && !guarded) {
+        if (weight(attacker, attackerState, moveId, move) == MoveFlow.Weight.FINISHER && !guarded) {
             closeExchange(attackerState);
             closeExchange(targetState);
             Vec3 back = Vec3.directionFromRotation(0, attacker.getYHeadRot()).scale(-FINISHER_SLIDE);

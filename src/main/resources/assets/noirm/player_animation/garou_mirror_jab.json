@@ -529,7 +529,8 @@
     }
    },
    "strike": 0.15,
-   "strike_hold": 0.1
+   "strike_hold": 0.1,
+   "blend_in": 0.15
   }
  }
 }

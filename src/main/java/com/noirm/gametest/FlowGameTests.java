@@ -19,6 +19,8 @@ import com.noirm.combat.FlowFight;
 import com.noirm.combat.FlowStyle;
 import com.noirm.combat.FlowSystem;
 import com.noirm.combat.GarouFight;
+import com.noirm.combat.GarouMimic;
+import com.noirm.combat.GarouMonster;
 import com.noirm.combat.GarouStyle;
 import com.noirm.combat.HeroHunt;
 import com.noirm.combat.MoveFlow;
@@ -61,7 +63,7 @@ public final class FlowGameTests {
         helper.assertTrue(garou.positions().stream().map(FlowStyle.Position::id).toList()
                 .equals(List.of("prowl", "mimic", "feral", "remnant")), "Garou's four positions: " + garou.positions());
         helper.assertTrue("hunger".equals(garou.resource()) && "claw".equals(garou.trail().kind()), "a Hunger bar and claw trails");
-        helper.assertTrue("noirm:water_stream".equals(garou.beats()), "Garou beats Water Stream in the circle");
+        helper.assertTrue("noirm:void_fist".equals(garou.beats()), "Garou beats Void Fist in the circle (Suiryu fell to him)");
         helper.assertTrue(garou.positions().stream().allMatch(p -> p.mode().isPresent()), "every position has a Monster Mode deck");
         FlowStyle untrained = flow(helper, UNTRAINED);
         helper.assertTrue(untrained.untrained() && untrained.positions().size() == 2 && untrained.stringLength() == 4,
@@ -199,19 +201,19 @@ public final class FlowGameTests {
         helper.succeed();
     }
 
-    /** The circle (T21): Garou beats Water Stream for 5% more posture damage, and not the other way round. */
+    /** The circle (T21): Garou beats Void Fist for 5% more posture damage, and not the other way round. */
     @GameTest(template = "empty")
     public static void theCircleIsFivePercent(GameTestHelper helper) {
         SparringNinja garou = ninja(helper, "garou", 0.5f, 0.5f);
-        SparringNinja water = ninja(helper, "water_stream", 2.5f, 0.5f);
+        SparringNinja voidFist = ninja(helper, "void_fist", 2.5f, 0.5f);
         SparringNinja academy = ninja(helper, "basic", 1.5f, 2.5f);
-        helper.assertTrue(FlowSystem.beats(garou, water) && !FlowSystem.beats(water, garou), "Garou beats Water Stream");
+        helper.assertTrue(FlowSystem.beats(garou, voidFist) && !FlowSystem.beats(voidFist, garou), "Garou beats Void Fist");
         helper.assertFalse(FlowSystem.beats(garou, academy), "but not the Academy");
         CombatMove jab = CombatData.move(Noirm.id("garou/fang_rake"));
         CombatState state = CombatStates.get(garou);
-        float vsWater = FlowSystem.postureMultiplier(garou, state, Noirm.id("garou/fang_rake"), jab, water);
+        float vsVoid = FlowSystem.postureMultiplier(garou, state, Noirm.id("garou/fang_rake"), jab, voidFist);
         float vsAcademy = FlowSystem.postureMultiplier(garou, state, Noirm.id("garou/fang_rake"), jab, academy);
-        near(helper, 1f + FlowSystem.CIRCLE_POSTURE, vsWater / vsAcademy, "+5% posture");
+        near(helper, 1f + FlowSystem.CIRCLE_POSTURE, vsVoid / vsAcademy, "+5% posture");
         helper.succeed();
     }
 
@@ -267,19 +269,19 @@ public final class FlowGameTests {
     public static void monsterModeCantBeFedForever(GameTestHelper helper) {
         SparringNinja garou = ninja(helper, "garou", 1.5f, 1.5f);
         CombatState state = CombatStates.get(garou);
-        GarouStyle.setHunger(garou, GarouStyle.HUNGER_MAX);
+        GarouMonster.setHunger(garou, GarouStyle.HUNGER_MAX);
         helper.runAfterDelay(2, () -> {
             GarouFight fight = GarouStyle.garou(state);
             helper.assertTrue(fight.monsterStage() == 1, "full Hunger: Monster Mode");
-            GarouStyle.setHunger(garou, 20f);
-            GarouStyle.feed(garou, GarouStyle.HUNGER_HIT_TAKEN + GarouStyle.HUNGER_KNOCKDOWN);
+            GarouMonster.setHunger(garou, 20f);
+            GarouMonster.feed(garou, GarouStyle.HUNGER_HIT_TAKEN + GarouStyle.HUNGER_KNOCKDOWN);
             near(helper, 20f + GarouStyle.MONSTER_FEED, fight.hunger(), "a hit in the mode feeds only a little");
             for (int n = 0; n < 40; n++) {
-                GarouStyle.feed(garou, GarouStyle.HUNGER_HIT_TAKEN);
+                GarouMonster.feed(garou, GarouStyle.HUNGER_HIT_TAKEN);
             }
             near(helper, 20f + GarouStyle.MONSTER_FEED_MAX, fight.hunger(), "and the mode's feeding stops at its cap");
             helper.assertTrue(fight.monsterStage() == 1 && !fight.awakenedUsed(), "full health: no Awakening, however hard the trade");
-            GarouStyle.calm(garou);
+            GarouMonster.calm(garou);
             helper.succeed();
         });
     }
@@ -359,14 +361,14 @@ public final class FlowGameTests {
         helper.assertFalse(book.pinMimic(0, "noirm:basic/axe_kick", GarouStyle.MIMIC_SLOTS), "only a learned move can be pinned");
         helper.assertFalse(book.pinMimic(3, "noirm:basic/jab", GarouStyle.MIMIC_SLOTS), "there are three buttons");
         helper.assertTrue(book.pinMimic(1, "noirm:basic/jab", GarouStyle.MIMIC_SLOTS), "the oldest pinned to heavy");
-        List<ResourceLocation> slots = GarouStyle.mimicMoves(player, null);
+        List<ResourceLocation> slots = GarouMimic.mimicMoves(player, null);
         same(helper, "basic/body_shot", slots.get(0), "light takes the second newest");
         same(helper, "basic/jab", slots.get(1), "heavy keeps its pin");
         same(helper, "basic/heavy_kick", slots.get(2), "third takes the newest");
 
         book.keepFragment("noirm:strong_fist", "noirm:basic/hook");
         helper.assertTrue(book.equipFragment("noirm:strong_fist"), "the fragment equips");
-        slots = GarouStyle.mimicMoves(player, null);
+        slots = GarouMimic.mimicMoves(player, null);
         same(helper, "basic/hook", slots.get(2), "the fragment takes the last button");
         same(helper, "basic/jab", slots.get(1), "the pin stays");
         same(helper, "basic/heavy_kick", slots.get(0), "light takes the newest left");
@@ -413,7 +415,7 @@ public final class FlowGameTests {
         SparringNinja garou = ninja(helper, "garou", 1.5f, 1.5f);
         CombatState state = CombatStates.get(garou);
         state.setFlowPosition("prowl");
-        GarouStyle.setHunger(garou, GarouStyle.HUNGER_MAX);
+        GarouMonster.setHunger(garou, GarouStyle.HUNGER_MAX);
         helper.runAfterDelay(2, () -> {
             GarouFight fight = GarouStyle.garou(state);
             helper.assertTrue(fight.monsterStage() == 1, "full Hunger: Monster Mode");
@@ -425,17 +427,19 @@ public final class FlowGameTests {
             GarouFight fight = GarouStyle.garou(state);
             helper.assertTrue(fight.monsterStage() == 2 && fight.awakenedUsed(), "hurt badly: Awakened");
             helper.assertTrue(garou.getHealth() > garou.getMaxHealth() * 0.45f, "and it heals: " + garou.getHealth());
-            GarouStyle.setHunger(garou, 0.5f); // let it burn out
+            same(helper, "stance_garou_awakened", GarouStyle.HOOKS.stanceOverride(garou, state, null), "Awakened has its own stance");
+            GarouMonster.setHunger(garou, 0.5f); // let it burn out
         });
         helper.runAfterDelay(9, () -> {
             GarouFight fight = GarouStyle.garou(state);
             helper.assertTrue(fight.monsterStage() == 0 && fight.hunger() == 0f, "burned out");
-            helper.assertTrue(garou.hasEffect(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN), "and exhausted");
-            GarouStyle.setHunger(garou, GarouStyle.HUNGER_MAX);
+            helper.assertTrue(garou.hasEffect(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN)
+                    && fight.exhausted(garou.level().getGameTime()), "and exhausted (slow, hits softer)");
+            GarouMonster.setHunger(garou, GarouStyle.HUNGER_MAX);
         });
         helper.runAfterDelay(12, () -> {
             helper.assertTrue(GarouStyle.garou(state).monsterStage() == 1, "setHunger unfreezes it (the freeze is for fights)");
-            GarouStyle.calm(garou);
+            GarouMonster.calm(garou);
             helper.assertTrue(GarouStyle.garou(state).monsterStage() == 0, "calm ends it with no exhaustion");
             helper.succeed();
         });
@@ -447,18 +451,18 @@ public final class FlowGameTests {
         SparringNinja garou = ninja(helper, "garou", 1.5f, 1.5f);
         CombatState state = CombatStates.get(garou);
         ResourceLocation jab = Noirm.id("basic/jab");
-        helper.assertFalse(GarouStyle.autoGuard(garou, state, jab), "nothing learned: no auto-guard");
-        GarouStyle.learn(garou, state, jab);
-        helper.assertTrue(GarouStyle.knows(garou, state, jab), "learned");
+        helper.assertFalse(GarouMimic.autoGuard(garou, state, null, jab), "nothing learned: no auto-guard");
+        GarouMimic.learn(garou, state, jab);
+        helper.assertTrue(GarouMimic.knows(garou, state, jab), "learned");
         GarouStyle.garou(state).reseed(5L);
         int guarded = 0;
         for (int n = 0; n < 200; n++) {
-            if (GarouStyle.autoGuard(garou, state, jab)) {
+            if (GarouMimic.autoGuard(garou, state, null, jab)) {
                 guarded++;
             }
         }
         helper.assertTrue(guarded >= 28 && guarded <= 52, "auto-guarded " + guarded + " of 200 (about 20%)");
-        helper.assertFalse(GarouStyle.autoGuard(garou, state, Noirm.id("basic/hook")), "only the learned move");
+        helper.assertFalse(GarouMimic.autoGuard(garou, state, null, Noirm.id("basic/hook")), "only the learned move");
         helper.succeed();
     }
 
@@ -474,7 +478,7 @@ public final class FlowGameTests {
         CombatState state = CombatStates.get(garou);
         helper.runAfterDelay(2, () -> helper.assertTrue(CombatSystem.requestAttack(academy, AttackInput.LIGHT), "the first jab"));
         helper.runAfterDelay(30, () -> {
-            helper.assertFalse(GarouStyle.knows(garou, state, jab), "one hit isn't enough");
+            helper.assertFalse(GarouMimic.knows(garou, state, jab), "one hit isn't enough");
             net.minecraft.world.phys.Vec3 back = helper.absoluteVec(new net.minecraft.world.phys.Vec3(1.5, 1, 1.9));
             garou.moveTo(back.x, back.y, back.z, garou.getYRot(), 0f); // the first jab pushed him back a little
             garou.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
@@ -483,7 +487,7 @@ public final class FlowGameTests {
             helper.assertTrue(CombatSystem.requestAttack(academy, AttackInput.LIGHT), "the second jab");
         });
         helper.succeedWhen(() -> {
-            helper.assertTrue(GarouStyle.knows(garou, state, jab), "two hits: he's seen this one");
+            helper.assertTrue(GarouMimic.knows(garou, state, jab), "two hits: he's seen this one");
             clearAround(helper);
         });
     }
@@ -500,13 +504,13 @@ public final class FlowGameTests {
         CombatSystem.setGuard(garou, true);
         garou.setShiftKeyDown(true);
         helper.runAfterDelay(CombatSystem.PARRY_WINDOW + 3, () -> {
-            helper.assertTrue(GarouStyle.canEatIt(garou, state), "guarding and crouched: ready to eat it");
+            helper.assertTrue(GarouMimic.canEatIt(garou, state), "guarding and crouched: ready to eat it");
             face(academy, garou);
             helper.assertTrue(CombatSystem.requestAttack(academy, AttackInput.LIGHT), "the jab comes");
         });
         float jab = CombatData.move(Noirm.id("basic/jab")).hit().damage();
         helper.succeedWhen(() -> {
-            helper.assertTrue(state.fightIfPresent() != null && !GarouStyle.canEatIt(garou, state), "eaten (now on cooldown)");
+            helper.assertTrue(state.fightIfPresent() != null && !GarouMimic.canEatIt(garou, state), "eaten (now on cooldown)");
             float lost = garou.getMaxHealth() - garou.getHealth();
             helper.assertTrue(lost > 0f && lost < jab * GarouStyle.EAT_IT_TAKEN, "took less than half the jab: " + lost);
             helper.assertTrue(GarouStyle.garou(state).hunger() >= GarouStyle.HUNGER_EAT_IT, "and fed his Hunger: " + GarouStyle.garou(state).hunger());
@@ -531,25 +535,25 @@ public final class FlowGameTests {
             GarouStyle.HOOKS.onHitTaken(player, state, academy, theirs, jab, CombatData.move(jab), true);
         }
         near(helper, GarouStyle.HUNGER_EAT_IT * GarouStyle.LEARN_HITS, GarouStyle.garou(state).hunger(), "each Eat It feeds once");
-        helper.assertTrue(GarouStyle.knows(player, state, jab), "two eaten jabs: he's seen this one");
+        helper.assertTrue(GarouMimic.knows(player, state, jab), "two eaten jabs: he's seen this one");
         ResourceLocation hook = Noirm.id("basic/hook");
         for (int n = 0; n < GarouStyle.LEARN_HITS; n++) {
             GarouStyle.HOOKS.onHitTaken(player, state, academy, theirs, hook, CombatData.move(hook), true);
         }
-        helper.assertFalse(GarouStyle.knows(player, state, hook), "a plain guard teaches nothing");
+        helper.assertFalse(GarouMimic.knows(player, state, hook), "a plain guard teaches nothing");
         academy.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,
                 new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_SWORD));
         helper.assertFalse(FlowSystem.bareHanded(academy), "a sword in hand");
         for (int n = 0; n < GarouStyle.LEARN_HITS; n++) {
             GarouStyle.HOOKS.onHitTaken(player, state, academy, theirs, hook, CombatData.move(hook), false);
         }
-        helper.assertFalse(GarouStyle.knows(player, state, hook), "an armed blow teaches nothing");
+        helper.assertFalse(GarouMimic.knows(player, state, hook), "an armed blow teaches nothing");
         academy.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.ItemStack.EMPTY);
         ResourceLocation counter = com.noirm.combat.CombatStyle.DEFAULT_COUNTER;
         for (int n = 0; n < GarouStyle.LEARN_HITS; n++) {
             GarouStyle.HOOKS.onHitTaken(player, state, academy, theirs, counter, CombatData.move(counter), false);
         }
-        helper.assertFalse(GarouStyle.knows(player, state, counter), "a counter teaches nothing (it isn't a move you string)");
+        helper.assertFalse(GarouMimic.knows(player, state, counter), "a counter teaches nothing (it isn't a move you string)");
         clearAround(helper);
         helper.succeed();
     }
@@ -577,12 +581,114 @@ public final class FlowGameTests {
         helper.succeed();
     }
 
+    /** A just-frame guard is a parry even crouched: the parry wins outright, so Eat It doesn't fire (and stays ready). */
+    @GameTest(template = "empty", batch = "noirm_flow_parry_eat", timeoutTicks = 100)
+    public static void aParryBeatsEatIt(GameTestHelper helper) {
+        SparringNinja garou = steady(ninja(helper, "garou", 1.5f, 1.9f));
+        SparringNinja academy = steady(ninja(helper, "basic", 1.5f, 0.5f));
+        garou.setInvulnerable(false);
+        face(academy, garou);
+        face(garou, academy);
+        CombatState state = CombatStates.get(garou);
+        CombatState theirs = CombatStates.get(academy);
+        helper.runAfterDelay(2, () -> {
+            garou.setShiftKeyDown(true);
+            CombatSystem.setGuard(garou, true); // raised as the jab starts: it lands inside the parry window
+            face(academy, garou);
+            helper.assertTrue(CombatSystem.requestAttack(academy, AttackInput.LIGHT), "the jab comes");
+        });
+        helper.succeedWhen(() -> {
+            helper.assertTrue(theirs.phase() == CombatPhase.STAGGER, "parried: the attacker reels");
+            helper.assertTrue(garou.getHealth() == garou.getMaxHealth(), "a parry takes nothing");
+            helper.assertTrue(GarouMimic.canEatIt(garou, state), "and Eat It wasn't spent");
+            garou.setShiftKeyDown(false);
+            clearAround(helper);
+        });
+    }
+
+    /** Auto-guard is a reflex for an idle Garou: not mid-swing, and not for a few seconds after an Eat It. */
+    @GameTest(template = "empty")
+    public static void autoGuardRestsAfterEatIt(GameTestHelper helper) {
+        SparringNinja garou = ninja(helper, "garou", 1.5f, 1.5f);
+        CombatState state = CombatStates.get(garou);
+        ResourceLocation jab = Noirm.id("basic/jab");
+        GarouMimic.learn(garou, state, jab);
+        GarouStyle.garou(state).reseed(5L);
+        state.setFlowPosition("prowl");
+        GarouStyle.HOOKS.ateIt(garou, state, 0f);
+        for (int n = 0; n < 100; n++) {
+            helper.assertFalse(GarouMimic.autoGuard(garou, state, null, jab), "no reflex guard right after an Eat It");
+        }
+        helper.assertTrue(CombatSystem.requestAttack(garou, AttackInput.LIGHT), "he swings");
+        helper.assertTrue(state.phase() != CombatPhase.IDLE, "mid-swing");
+        for (int n = 0; n < 100; n++) {
+            helper.assertFalse(GarouMimic.autoGuard(garou, state, null, jab), "no reflex guard mid-swing");
+        }
+        helper.succeed();
+    }
+
+    /** Monster Mode's deck wins in every position, Mimic included: a full Hunger plays the monster moves, not copies. */
+    @GameTest(template = "empty", batch = "noirm_flow_monster_mimic", timeoutTicks = 100)
+    public static void monsterModeOverridesMimic(GameTestHelper helper) {
+        SparringNinja garou = ninja(helper, "garou", 1.5f, 1.5f);
+        CombatState state = CombatStates.get(garou);
+        GarouMimic.learn(garou, state, Noirm.id("basic/jab"));
+        state.setFlowPosition(GarouStyle.MIMIC);
+        GarouMonster.setHunger(garou, GarouStyle.HUNGER_MAX);
+        helper.runAfterDelay(2, () -> {
+            helper.assertTrue(GarouStyle.garou(state).monsterStage() == 1, "full Hunger: Monster Mode");
+            same(helper, "garou/monster_rake", CombatSystem.resolveMove(garou, null, AttackInput.LIGHT), "the monster deck, even in Mimic");
+            GarouMonster.calm(garou);
+            helper.succeed();
+        });
+    }
+
+    /** A copied finisher on a Mimic button is thrown as a jab: copying a move doesn't copy its weight. */
+    @GameTest(template = "empty")
+    public static void copiedFinishersWeighAsJabs(GameTestHelper helper) {
+        Player player = garouPlayer(helper);
+        CombatState state = CombatStates.get(player);
+        ResourceLocation haymaker = Noirm.id("untrained/haymaker");
+        data(player).flow().learn(haymaker.toString());
+        state.setFlowPosition(GarouStyle.MIMIC);
+        helper.assertTrue(FlowSystem.weight(player, state, haymaker, CombatData.move(haymaker)) == MoveFlow.Weight.JAB,
+                "Untrained's finisher from Mimic weighs as a jab");
+        helper.succeed();
+    }
+
+    /** Talking to Garou while his lesson waits on the Hero Hunt sends the heroes (once: talking again starts no second). */
+    @GameTest(template = "empty", batch = "noirm_hero_hunt_talk", timeoutTicks = 100)
+    public static void garouSendsTheHeroes(GameTestHelper helper) {
+        floor(helper);
+        net.minecraft.server.level.ServerPlayer player = ProgressGameTests.player(helper);
+        ShinobiData data = ProgressGameTests.data(player);
+        var garou = com.noirm.master.MasterData.get(HeroHunt.MASTER);
+        helper.assertTrue(garou != null, "Garou the master");
+        data.masters().startTrial(HeroHunt.MASTER.toString(), "way_of_the_monster");
+        try {
+            com.noirm.master.LessonTrials.talk(player, HeroHunt.MASTER, garou);
+            HeroHunt.Hunt hunt = HeroHunt.hunt(player);
+            helper.assertTrue(hunt != null && !hunt.heroes.isEmpty(), "talking to him starts the hunt");
+            SparringNinja hero = (SparringNinja) helper.getLevel().getEntity(hunt.heroes.iterator().next());
+            net.minecraft.world.item.ItemStack chest = hero.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.CHEST);
+            helper.assertTrue(chest.hasTag() && chest.getTag().contains(com.noirm.gear.Drapes.SEWN_CAPE)
+                    && hero.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.HEAD).isEmpty(), "heroes wear a cape, no mask");
+            com.noirm.master.LessonTrials.talk(player, HeroHunt.MASTER, garou);
+            helper.assertTrue(HeroHunt.hunt(player) == hunt, "talking again starts no second hunt");
+        } finally {
+            HeroHunt.stop(player);
+            HeroHunt.resetReward(player);
+            ProgressGameTests.leave(helper, player);
+        }
+        helper.succeed();
+    }
+
     /** Drawing a weapon in Monster Mode ends it the hard way (exhausted), not for free. */
     @GameTest(template = "empty", batch = "noirm_flow_weapon_swap", timeoutTicks = 100)
     public static void aWeaponEndsMonsterModeTired(GameTestHelper helper) {
         SparringNinja garou = ninja(helper, "garou", 1.5f, 1.5f);
         CombatState state = CombatStates.get(garou);
-        GarouStyle.setHunger(garou, GarouStyle.HUNGER_MAX);
+        GarouMonster.setHunger(garou, GarouStyle.HUNGER_MAX);
         helper.runAfterDelay(2, () -> {
             helper.assertTrue(GarouStyle.garou(state).monsterStage() == 1, "full Hunger: Monster Mode");
             garou.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,
@@ -590,7 +696,8 @@ public final class FlowGameTests {
         });
         helper.succeedWhen(() -> {
             helper.assertTrue(GarouStyle.garou(state).monsterStage() == 0, "the sword ends the mode");
-            helper.assertTrue(garou.hasEffect(net.minecraft.world.effect.MobEffects.WEAKNESS), "and he's spent, as if it burned out");
+            helper.assertTrue(GarouStyle.garou(state).exhausted(garou.level().getGameTime())
+                    && garou.hasEffect(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN), "and he's spent, as if it burned out");
             clearAround(helper);
         });
     }

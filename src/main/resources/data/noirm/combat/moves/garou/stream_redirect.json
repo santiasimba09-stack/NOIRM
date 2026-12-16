@@ -1,0 +1,21 @@
+{
+  "animation": "noirm:garou_stream_redirect",
+  "timing": {
+    "windup": 1,
+    "active": 3,
+    "recovery": 6,
+    "cancel_after": 2
+  },
+  "hit": {
+    "damage": 4.5,
+    "posture": 20,
+    "range": 2.4,
+    "arc": 120,
+    "knockback": 0.9,
+    "hitstun": 14,
+    "hitstop": 4,
+    "shake": 0.7,
+    "knockdown": true,
+    "ender": "knockdown"
+  }
+}

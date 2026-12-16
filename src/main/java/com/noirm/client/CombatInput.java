@@ -1,6 +1,7 @@
 package com.noirm.client;
 
 import com.noirm.Noirm;
+import com.noirm.client.flow.FlowHud;
 import com.noirm.combat.AttackInput;
 import com.noirm.network.CombatInputPackets;
 import com.noirm.network.NoirmNetwork;
@@ -81,6 +82,12 @@ public final class CombatInput {
         useWasDown = minecraft.options.keyUse.isDown();
     }
 
+    /** Whether the server says we fight in a flow style (one with a deck), so sneak + left click means the third slot. */
+    private static boolean inFlowStyle() {
+        var flow = FlowHud.state();
+        return flow != null && !flow.style().isEmpty();
+    }
+
     /** In combat mode, mouse buttons become attacks instead of vanilla actions. */
     @SubscribeEvent
     public static void interaction(InputEvent.InteractionKeyMappingTriggered event) {
@@ -91,8 +98,8 @@ public final class CombatInput {
         if (event.isAttack()) {
             event.setCanceled(true);
             event.setSwingHand(false);
-            // Sneak + left click: the third deck slot (the old styles answer it as a light attack).
-            NoirmNetwork.sendToServer(new CombatInputPackets.Attack(player.isShiftKeyDown() && !player.isSprinting()
+            // Sneak + left click: the third deck slot, in a flow style only (the old styles keep their back attack).
+            NoirmNetwork.sendToServer(new CombatInputPackets.Attack(player.isShiftKeyDown() && !player.isSprinting() && inFlowStyle()
                     ? AttackInput.THIRD : directional(player, AttackInput.LIGHT)));
         } else if (event.isUseItem() && event.getHand() == InteractionHand.MAIN_HAND && isCombatHand(player.getMainHandItem())
                 && !throwsInstead(player)) {

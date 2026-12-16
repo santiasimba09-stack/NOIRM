@@ -68,6 +68,7 @@ public final class Noirm {
         com.noirm.creator.CharacterCreator.registerGameRules();
         com.noirm.config.NoirmConfig.register(); // survival tuning (config/noirm-common.toml)
         modBus.addListener(com.noirm.progress.NoirmTriggers::setup); // the advancement triggers
+        modBus.addListener(com.noirm.combat.HeroHunt::setup); // talking to Garou starts the Hero Hunt
         NoirmNetwork.register();
     }
 

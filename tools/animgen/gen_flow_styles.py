@@ -27,11 +27,13 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(__file__))
-from motion import P, full, stance_set  # noqa: E402
+from motion import P, full, mix, stance_set  # noqa: E402
 from stylekit import (H, N, Style, ROOT, punch, hook, uppercut, elbow, shoulder, knee,  # noqa: E402
                       front_kick, roundhouse, low_sweep, spin_strike, leap_strike)
 
 ANTIC_HOLD = 2.0     # N28: ticks a break or finisher holds its wind-up pose
+OVERSHOOT = 1.12     # a break or finisher carries through 12% past the strike pose the tick after its hold
+MIMIC_BLEND_IN = 3.0  # ticks Mimic's moves blend in over (its stance copies whoever he fights, so the start pose varies)
 WEIGHT_DAMAGE = {"jab": 1.0, "break": 1.5, "finisher": 2.0}
 
 
@@ -62,9 +64,16 @@ class FlowStyle(Style):
         if to and to != frm:
             flow["to"] = to
         hold = ANTIC_HOLD if weight != "jab" else 0.0
-        if anim is not None and hold:
+        custom = anim is not None
+        if custom and hold:
             anim = held(anim, hold)
-        return self.move(name, timing, hit, poses=poses, anim=anim, start=start, antic_hold=hold, flow=flow, weight=sink, **kw)
+        path = self.move(name, timing, hit, poses=poses, anim=anim, start=start, antic_hold=hold, flow=flow, weight=sink, **kw)
+        made = self.anims[-1]
+        if not custom and weight != "jab":
+            overshoot(made)
+        if frm == "mimic" and not mode:
+            made.blend_in = MIMIC_BLEND_IN
+        return path
 
     def position(self, pid, pose, deck, finisher, mode_deck=None, mode_finisher=None, period=None, breathe=None):
         self.positions.append((pid, pose, period or self.period, breathe or self.breathe, deck, finisher, mode_deck, mode_finisher))
@@ -130,6 +139,21 @@ def held(build, hold):
     return wrapped
 
 
+def overshoot(anim):
+    """Follow-through (N28): a key the tick after the strike's hold that carries the blow on past its strike pose
+    (OVERSHOOT of the way from the wind-up to the strike), so a heavy blow doesn't stop dead on contact. Only where
+    the recovery leaves room for it."""
+    keys = sorted(anim.keys, key=lambda k: k[0])
+    hit = next((n for n, k in enumerate(keys) if k[0] == anim.strike), None)
+    if hit is None or hit == 0:
+        return
+    wind, strike = keys[hit - 1][1], keys[hit][1]
+    t = anim.strike + anim.strike_hold + 1.0
+    nxt = keys[hit + 1][0] if hit + 1 < len(keys) else anim.ticks
+    if t < nxt - 0.5:
+        anim.key(t, full(mix(wind, strike, OVERSHOOT), strike), "easeOutQuad")
+
+
 STYLES = []
 
 
@@ -183,19 +207,50 @@ u.position("scrappy", SCRAPPY, {"light": "wild_hook", "heavy": "scrappy_kick", "
 # The Hero Hunter's style: no form, all instinct. Hunched, claws out, always reading. Four positions:
 #   Prowl    the start: circling low, quick rakes and dirty footwork
 #   Mimic    upright, copying: its moves are the ones it learned from you (GarouStyle, 3 slots)
-#   Feral    almost on all fours: pounces and rolling bites
+#   Feral    a coiled, low crouch (a brawler's, not a beast's): hooks from the floor, a leaping knee, sweeps
 #   Remnant  beaten, swaying, one arm hanging: Garou fights *better* hurt (the break moves land heavier)
-# Monster Mode (Hunger 100) swaps every position's deck for bigger, slower, uglier moves (GA3).
+# Monster Mode (Hunger 100) swaps every position's deck for bigger, slower, uglier moves (GA3); in the mode a move
+# that ends where it starts leaves him in whatever position he is in (FlowSystem.onStart). Awakened has its own stance.
 PROWL = P(torso=(22, 12, 0, 10), head=(-16, 0, 0), left_arm=(-62, 22, -20, 70), right_arm=(-38, -22, 18, 92),
           body=dict(pos=(0, -2.6, 0)), **legs((-18, 20, 40), (16, 18, 38)))
 MIMIC = P(torso=(6, 14, 0, 4), head=(0, 0, 0), left_arm=(-90, 18, -10, 112), right_arm=(-84, -22, 10, 120),
           body=dict(pos=(0, -1.2, 0)), **legs((-12, 14, 24), (12, 14, 24)))
-FERAL = P(torso=(44, 0, 0, 16), head=(-34, 0, 0), left_arm=(-34, 14, -24, 36), right_arm=(-28, -14, 24, 40),
-          body=dict(pos=(0, -5.2, -0.6)), **legs((-34, 22, 70), (6, 22, 64)))
+FERAL = P(torso=(32, 8, 0, 12), head=(-26, 0, 0), left_arm=(-64, 16, -18, 84), right_arm=(-46, -16, 20, 96),
+          body=dict(pos=(0, -4.6, -0.4)), **legs((-30, 22, 66), (8, 22, 60)))
 REMNANT = P(torso=(14, -16, 14, 6), head=(6, 0, -12), left_arm=(-12, 0, -10, 14), right_arm=(-82, -24, 12, 108),
             body=dict(pos=(0.6, -1.8, 0)), **legs((-10, 14, 26), (14, 12, 22)))
 MONSTER = P(torso=(30, 0, 0, 14), head=(-24, 0, 0), left_arm=(-70, 40, -34, 60), right_arm=(-70, -40, 34, 60),
             body=dict(pos=(0, -3.6, 0)), **legs((-22, 26, 50), (18, 26, 48)))
+
+
+# Awakened (the mode's second stage): upright out of the hunch, head low, one open hand held out, the other loose.
+AWAKENED = P(torso=(14, 10, 0, 6), head=(10, 0, 0), left_arm=(-96, 12, -6, 18), right_arm=(-24, -18, 16, 40),
+             body=dict(pos=(0, -2.2, 0)), **legs((-16, 20, 36), (16, 18, 34)))
+AWAKENED_BREATHE = dict(torso=(3, 0, 0, 2), head=(2, 0, 0), left_arm=(-2, 0, 0, 2), body=dict(pos=(0, -0.4, 0)))
+
+
+def stream_redirect(stance):
+    """Water Stream Rock Smashing Fist's redirect: the lead hand sweeps the blow aside in a flowing arc, then the rear
+    palm drives through on the hit tick, and he flows back into stance."""
+    from motion import Anim, hold_for
+
+    def build(name, t):
+        w, a, r = t
+        total = w + a + r
+        h = hold_for(a)
+        anim = Anim(name, total, timing=t)
+        deflect = full(stance(torso=(8, 30, 0, 4), left_arm=(-110, -40, -20, 30), right_arm=(-50, -20, 20, 110)), stance)
+        palm = full(stance(torso=(26, -34, 0, 10), left_arm=(-60, 30, -20, 40), right_arm=(-94, 8, 6, 4)).add(
+            body=dict(pos=(0, -2.2, -2.5))), stance)
+        anim.key(0, full(stance, palm))
+        anim.key(max(0.6, w * 0.5), deflect, "easeOutCubic")
+        anim.snapkey(w, palm, hold=h)
+        anim.key(w + h + 1.0, full(mix(deflect, palm, OVERSHOOT), palm), "easeOutQuad")
+        anim.key(w + h + 1.0 + max(1.0, (total - w - h - 1.0) * 0.5),
+                 full(stance(torso=(16, 10, 0, 6), left_arm=(-80, 30, -10, 60)), palm), "easeOutQuad")
+        anim.key(total, full(stance, palm), "easeInOutSine")
+        return anim
+    return build
 
 
 # Monster Mode's own stance: lower, arms wide, panting fast (shared by every position while the mode is on).
@@ -226,13 +281,13 @@ g.fmove("mirror_slip", "jab", "mimic", "remnant", (4, 2, 4, 2), H(0, 9, 2.4, 110
         elbow(MIMIC.add(torso=(0, 0, -16, 0)), "right", twist=40, lean=16), start=MIMIC)
 g.fmove("mirror_break", "finisher", "mimic", "prowl", (11, 3, 8, 5), H(0, 25, 2.6, 100, 0.6, 16, 4, 0.9, lift=0.6, ender="launch"),
         uppercut(MIMIC, "right", twist=30), start=MIMIC)
-# --- Feral
+# --- Feral (martial, not animal: Crouching Hook, Leaping Knee, Ground Sweep, Leg Reap; the ids are older than the names)
 g.fmove("rolling_fang", "jab", "feral", "feral", (5, 2, 4, 2), H(0, 10, 2.5, 140, 0.3, 9, 2, 0.35, lunge=0.3),
         hook(FERAL, "right", twist=40, lean=10, height=-60), start=FERAL)
 g.fmove("pounce", "break", "feral", "prowl", (9, 3, 7, 4), H(0, 20, 3.2, 100, 0.8, 12, 3, 0.7, lunge=2.6),
-        anim=leap_strike(FERAL, FERAL(torso=(56, 0, 0, 20)), FERAL(torso=(10, 0, 0, 4), left_arm=(-120, 20, -20, 20),
-                                                                     right_arm=(-120, -20, 20, 20), left_leg=(20, 0, -10, 20),
-                                                                     right_leg=(30, 0, 10, 20)), rise=5.0, drive=-12.0))
+        anim=leap_strike(FERAL, FERAL(torso=(46, 0, 0, 18)),
+                         FERAL(torso=(-8, 0, 0, 2), head=(-6, 0, 0), left_arm=(-30, 20, -30, 70), right_arm=(-40, -24, 30, 90),
+                               right_leg=(-104, 0, 6, 110), left_leg=(16, 0, -8, 30)), rise=5.0, drive=-12.0))
 g.fmove("low_claw", "jab", "feral", "remnant", (4, 2, 4, 2), H(0, 9, 2.3, 140, 0.2, 9, 2, 0.3),
         low_sweep(FERAL, "left", depth=3.0), start=FERAL, sink=False)
 g.fmove("ankle_bite", "finisher", "feral", "prowl", (10, 3, 8, 5), H(0, 25, 2.5, 150, 0.3, 18, 4, 0.9, knockdown=True, ender="knockdown"),
@@ -254,8 +309,11 @@ g.fmove("monster_crash", "break", "prowl", "feral", (10, 3, 7, 4), H(0, 30, 2.8,
         (MONSTER(torso=(-20, 0, 0, -8), left_arm=(-160, 30, -20, 40), right_arm=(-160, -30, 20, 40)).add(body=dict(pos=(0, 1, 2))),
          MONSTER(torso=(50, 0, 0, 16), left_arm=(-50, -20, -10, 10), right_arm=(-50, 20, 10, 10)).add(body=dict(pos=(0, -4, -5)))),
         start=MONSTER, mode=True)
+# a wide two-arm sweep across the body, not a spin: it has to read in 5 ticks
 g.fmove("monster_shred", "jab", "prowl", "", (5, 3, 4, 2), H(0, 14, 2.8, 180, 0.4, 11, 3, 0.6, dmg=1.3),
-        anim=spin_strike(MONSTER, MONSTER(left_arm=(-90, -60, 0, 20), right_arm=(-90, 60, 0, 20)), MONSTER(torso=(10, -40, 0, 4)), turn=-360), mode=True)
+        (MONSTER(torso=(16, 46, 0, 8), left_arm=(-80, 70, -10, 30), right_arm=(-60, 80, 20, 40)),
+         MONSTER(torso=(34, -44, 0, 12), left_arm=(-92, -60, 0, 14), right_arm=(-96, -40, 0, 20)).add(body=dict(pos=(0, -1, -2)))),
+        start=MONSTER, mode=True)
 g.fmove("monster_pounce", "break", "feral", "prowl", (10, 3, 7, 4), H(0, 30, 3.4, 120, 1.4, 14, 5, 1.0, dmg=1.3, lunge=3.0),
         anim=leap_strike(MONSTER, FERAL(torso=(60, 0, 0, 22)), MONSTER(torso=(16, 0, 0, 6), left_arm=(-130, 30, -20, 10),
                                                                        right_arm=(-130, -30, 20, 10)), rise=7.0, drive=-14.0), mode=True)
@@ -268,8 +326,10 @@ g.fmove("hunting_lunge", "jab", "prowl", "prowl", (5, 2, 5, 2), H(0, 10, 3.0, 10
         punch(PROWL, "left", twist=36, lean=30, drive=-7))
 g.fmove("running_fang", "break", "prowl", "feral", (9, 3, 7, 4), H(0, 20, 3.0, 110, 0.9, 12, 3, 0.7, lunge=1.4),
         hook(PROWL, "right", twist=60, lean=32))
-g.move("throat_counter", (1, 2, 6, 2), H(4.5, 20, 2.6, 120, 0.6, 12, 3, 0.6),
-       punch(PROWL, "right", twist=40, lean=22, height=-104, drive=-4))
+# The counter is Water Stream Rock Smashing Fist, the art Bang taught him (canon): his open lead hand turns the blow
+# aside like water round a rock, and the rear palm drives through the opening and floors them.
+g.move("stream_redirect", (1, 3, 6, 2), H(4.5, 20, 2.4, 120, 0.9, 14, 4, 0.7, knockdown=True, ender="knockdown"),
+       anim=stream_redirect(PROWL))
 
 MODE = {"light": "monster_rake", "heavy": "monster_crash", "third": "monster_shred"}
 g.position("prowl", PROWL, {"light": "fang_rake", "heavy": "dirty_step", "third": "throat_feint"}, "prowl_rend",
@@ -290,12 +350,12 @@ def write_all():
             {"required": False}, npc_weight=0,
             extra=u.flow_block(4, "", {"color": "#FFFFFF", "kind": "none"}, untrained=True))
     g.write({"light": "fang_rake", "heavy": "dirty_step", "forward_light": "hunting_lunge", "forward_heavy": "running_fang"},
-            "throat_counter",
+            "stream_redirect",
             {"footwork": "low", "rhythm": "fast", "move_speed": 1.08,
              "guard": {"type": "standard", "keep": 0.3},
              "dodge": {"kind": "slide", "speed": 1.15, "ticks": 9, "iframes": 6, "lift": 0.0}},
             {"required": True, "watch": 0.0, "scroll": 0}, npc_weight=0, taijutsu=0,
-            extra=g.flow_block(5, "water_stream", {"color": "#9A0A0A", "kind": "claw"}, resource="hunger"))
+            extra=g.flow_block(5, "void_fist", {"color": "#9A0A0A", "kind": "claw"}, resource="hunger"))
 
 
 if __name__ == "__main__":
@@ -303,6 +363,9 @@ if __name__ == "__main__":
     for st in STYLES:
         for a in st.stance_anims(stance_set):
             a.write()
+        if st is g:
+            for a in stance_set("garou_awakened", AWAKENED, 24, AWAKENED_BREATHE, (), g.lead):
+                a.write()
         for a in st.anims:
             a.write()
         print("wrote %s: %d moves, %d positions" % (st.key, len(st.moves), len(st.positions)))

@@ -119,6 +119,8 @@ class Anim:
 
         self.strike = None
         self.strike_hold = 0.0
+        # ticks the game takes to blend into this animation from whatever was playing (None: its usual fade)
+        self.blend_in = None
 
     def key(self, tick, pose, ease="easeInOutSine", hold=0.0):
         """A key at `tick`. ease="snap": reached almost at once (see KeyframeAnimation.snap);
@@ -174,6 +176,8 @@ class Anim:
         if self.strike is not None:
             anim["strike"] = round(self.strike / 20.0, 4)
             anim["strike_hold"] = round(self.strike_hold / 20.0, 4)
+        if self.blend_in:
+            anim["blend_in"] = round(self.blend_in / 20.0, 4)
         return {"format_version": "1.8.0", "animations": {self.name: anim}}
 
     def write(self, out=OUT):

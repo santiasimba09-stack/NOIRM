@@ -1268,7 +1268,7 @@ public final class CombatSystem {
             onDodged(target, targetState, attacker);
             return;
         }
-        if (outcome == Outcome.HIT && FlowSystem.autoGuard(target, targetState, attackerState.moveId)) {
+        if (outcome == Outcome.HIT && FlowSystem.autoGuard(target, targetState, attacker, attackerState.moveId)) {
             outcome = Outcome.GUARDED; // Garou has seen this one: he blocks it by himself
             CombatEffects.guarded(target);
         }
@@ -1278,7 +1278,8 @@ public final class CombatSystem {
         if ((counter || attackerState.unblockable) && (outcome == Outcome.GUARDED || outcome == Outcome.PARRIED)) {
             outcome = Outcome.HIT;
         }
-        if ((outcome == Outcome.GUARDED || outcome == Outcome.PARRIED) && move.hit().clinch() == CombatMove.Hit.Clinch.NONE
+        // Eat It takes a guarded blow on purpose; a perfect parry is still a parry (it wins outright)
+        if (outcome == Outcome.GUARDED && move.hit().clinch() == CombatMove.Hit.Clinch.NONE
                 && !move.hit().guardBreak() && FlowSystem.canEatIt(target, targetState)) {
             eatIt(attacker, attackerState, target, targetState, move);
             return;
@@ -1342,7 +1343,8 @@ public final class CombatSystem {
             float sturdy = guardKept(target); // the guard perk (Hyūga): a sturdier guard
             absorbGuardedHit(target, targetState, posture * (shield ? SHIELD_POSTURE_MULTIPLIER : defence.posture()) * sturdy, damage);
             float kept = Math.max(gentleFist ? Byakugan.GENTLE_FIST_GUARD : (shield ? SHIELD_DAMAGE_MULTIPLIER : defence.keep()) * sturdy, pierce);
-            damage *= FlowSystem.guardKeep(move, kept); // a blocked break still lets half through
+            // a blocked break still lets half through (weighed as it is thrown: a copied finisher on a Mimic button is a jab)
+            damage *= FlowSystem.guardKeep(FlowSystem.weight(attacker, attackerState, attackerState.moveId, move), kept);
         } else {
             if (!guardBroken) {
                 addPosture(target, targetState, posture * UNGUARDED_POSTURE_RATIO);
@@ -1479,8 +1481,9 @@ public final class CombatSystem {
     }
 
     /**
-     * Garou's Eat It: guard + sneak as a hit lands. He takes it at half damage on purpose (a little comes back as
-     * health, Hunger rises) and throws the very same move straight back (GarouStyle).
+     * Garou's Eat It: guard + sneak as a guarded hit lands. He takes it at half damage on purpose (a quarter of that comes
+     * back as health, Hunger rises, his balance takes more than a guard would) and throws the very same move straight
+     * back (GarouMimic).
      */
     private static void eatIt(LivingEntity attacker, CombatState attackerState, LivingEntity target, CombatState targetState, CombatMove move) {
         long now = attacker.level().getGameTime();
@@ -1488,7 +1491,8 @@ public final class CombatSystem {
         float damage = strike.damage() * FlowSystem.eatItShare(target);
         targetState.lastHitTaken = now;
         // eating it is still taking it: the blow rocks him like a guarded one (and can break him)
-        addPosture(target, targetState, strike.posture() * StyleSystem.identityOf(target).guard().posture());
+        // (harder than a guard: eating a blow costs balance, so it is a gamble, not a better block)
+        addPosture(target, targetState, strike.posture() * StyleSystem.identityOf(target).guard().posture() * FlowSystem.eatItPosture(target));
         boolean hurt;
         applyingHit = true;
         try {
