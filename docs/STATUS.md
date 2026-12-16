@@ -25,7 +25,7 @@ Inuzuka hound) on top of NOIRM APX 0.1 (= v0.18.0, the baseline). Details: [`CHA
   styles: Prowl, Mimic, Feral and Remnant; Hunger, Monster Mode (Cross Fang Dragon Slayer Fist) and Awakened; Eat It;
   learning moves from you onto Mimic's buttons (`/noirm flow book`); taught by Garou after a **Hero Hunt**. Reviewed
   by a fresh reviewer each round; the owner's bar is above 7.9 in every area. Design: `COMBAT_DESIGN.md` "Flow
-  styles". Next: the other four styles (one more from One Punch Man, three from Naruto). Merging waits on the owner.
+  styles". Next, in the owner's order: Water Stream, Void Fist (One Punch Man), Silent Killing, Strong Fist (Naruto). Merging waits on the owner.
 - **Eyes wave 1, Kamui and two separate eyes** (2026-12-16, released as v0.49.0, PR 48; protocol 65): strain and
   blindness per eye, covers for an implanted eye, the canon Kamui split (left eye's vortex, right eye's intangibility
   and warp), the Kamui space with stepping stones and a road out. As built: [`WAVE_EYES.md`](WAVE_EYES.md). Waves 2
@@ -60,7 +60,8 @@ Root-caused on 2026-12-15 (beast-system branch; fix-flaky skill causes 13-15), o
 `tonfaCrushesClawsBleedNodachiShoves` failed once on main right after the 0.48.0 merge (bled 2.0 of 3): steady ninjas
 and a fuller message; watch it.
 
-Still not root-caused (1-2 failures each in 123 past CI runs): `woodCloneFanOutTrapAndStandIn` (timeout),
+Still not root-caused (1-2 failures each in 123 past CI runs): `aShortChargeTearsAPieceInstead` (Kamui, once on PR 49:
+"too small a vortex: they stay"), `woodCloneFanOutTrapAndStandIn` (timeout),
 `expandingCubeErasesAndHurts`, `shieldsBlockWhileGuarding`, `anOutpostsChestsHoldSupplies`, `ninjaLandsAndStandsOnWater`
 (lost 0.075 health), `woodlockingwallclosesthensplinters`, `outpostisbuilt`, `despawnrules`, `groupmatesjointhefight`,
 `wavesRollOverAndCarry`, `ninjasCastFromTheirOwnSet`, `heavyHitsSplatAgainstWalls`, `badlyHurtLeaveATrail`,
