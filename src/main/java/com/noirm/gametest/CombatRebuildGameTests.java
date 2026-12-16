@@ -93,6 +93,16 @@ public final class CombatRebuildGameTests {
     private static void collect(CombatStyle style, java.util.Set<ResourceLocation> out) {
         java.util.ArrayDeque<ResourceLocation> todo = new java.util.ArrayDeque<>(style.openers().values());
         todo.add(style.counterMove());
+        // The redesign's flow styles: every position's deck and finisher, normal and in its mode.
+        style.flow().ifPresent(flow -> flow.positions().forEach(position -> {
+            java.util.List<com.noirm.combat.FlowStyle.Loadout> loadouts = new java.util.ArrayList<>();
+            loadouts.add(position.base());
+            position.mode().ifPresent(loadouts::add);
+            for (com.noirm.combat.FlowStyle.Loadout loadout : loadouts) {
+                todo.addAll(loadout.deck().values());
+                loadout.finisher().ifPresent(todo::add);
+            }
+        }));
         while (!todo.isEmpty()) {
             ResourceLocation id = todo.poll();
             CombatMove move = CombatData.move(id);
@@ -147,7 +157,9 @@ public final class CombatRebuildGameTests {
         helper.assertTrue(heavy.totalTicks() == 17 && heavy.hit().isHeavy(), "the heavy kick: 17 ticks (was 24), still heavy");
         CombatData.styles().forEach((sid, style) -> {
             CombatMove light = CombatData.move(style.opener(AttackInput.LIGHT));
-            if (style.playable() || sid.getPath().startsWith("weapon_")) {
+            // The redesign's flow styles keep their own pace (N3: jabs wind up in 3-5 ticks, breaks and finishers hold a
+            // readable key pose): FlowGameTests.flowMovesFollowTheirWeight checks it.
+            if (style.flow().isEmpty() && (style.playable() || sid.getPath().startsWith("weapon_"))) {
                 // Fists: a 2-tick wind-up, 8 ticks in all. Weapons: even the nodachi's sweep is under a second.
                 boolean fists = style.playable() && !style.isWeaponStyle(); // weapon styles (the styles wave) count as weapons
                 helper.assertTrue(fists ? light.timing().windup() <= 2 && light.totalTicks() <= 8 : light.totalTicks() <= 17,

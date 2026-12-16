@@ -1,0 +1,67 @@
+{
+  "openers": {
+    "light": "noirm:untrained/jab",
+    "heavy": "noirm:untrained/cross",
+    "forward_light": "noirm:untrained/lunge_jab",
+    "forward_heavy": "noirm:untrained/running_swing"
+  },
+  "npc_weight": 0,
+  "stances": {
+    "neutral": {
+      "animation": "noirm:stance_untrained",
+      "switch": 2
+    },
+    "air": {
+      "animation": "noirm:stance_untrained_air",
+      "switch": 2
+    }
+  },
+  "counter": "noirm:untrained/push_off",
+  "identity": {
+    "footwork": "upright",
+    "rhythm": "steady",
+    "move_speed": 1.0,
+    "guard": {
+      "type": "standard",
+      "keep": 0.25
+    },
+    "dodge": {
+      "kind": "step",
+      "speed": 0.9,
+      "iframes": 5
+    }
+  },
+  "learn": {
+    "required": false
+  },
+  "flow": {
+    "positions": [
+      {
+        "id": "squared",
+        "stance": "noirm:stance_untrained_squared",
+        "deck": {
+          "light": "noirm:untrained/jab",
+          "heavy": "noirm:untrained/cross",
+          "third": "noirm:untrained/shove"
+        },
+        "finisher": "noirm:untrained/haymaker"
+      },
+      {
+        "id": "scrappy",
+        "stance": "noirm:stance_untrained_scrappy",
+        "deck": {
+          "light": "noirm:untrained/wild_hook",
+          "heavy": "noirm:untrained/scrappy_kick",
+          "third": "noirm:untrained/headbutt"
+        },
+        "finisher": "noirm:untrained/tackle"
+      }
+    ],
+    "string_length": 4,
+    "trail": {
+      "color": "#FFFFFF",
+      "kind": "none"
+    },
+    "untrained": true
+  }
+}

@@ -24,14 +24,15 @@ import net.minecraft.world.phys.Vec3;
 final class CombatEffects {
     private CombatEffects() {}
 
-    static void attackStarted(LivingEntity entity, CombatMove move, int totalTicks) {
+    /** {@code blendTicks} > 0: the move fades in over that many ticks (a copied move from a stance it wasn't made for). */
+    static void attackStarted(LivingEntity entity, CombatMove move, int totalTicks, int blendTicks) {
         if (entity instanceof Player) {
             move.animation().ifPresent(animation ->
-                    NoirmNetwork.sendToTrackingAndSelf(entity, new PlayAnimation(entity.getId(), animation, totalTicks)));
+                    NoirmNetwork.sendToTrackingAndSelf(entity, new PlayAnimation(entity.getId(), animation, totalTicks, blendTicks)));
         } else {
             if (entity instanceof CombatAnimated animated) {
                 // NPCs play the very same animation (synced as entity data, see SparringNinja).
-                move.animation().ifPresent(animation -> animated.playCombatAnimation(animation, totalTicks));
+                move.animation().ifPresent(animation -> animated.playCombatAnimation(animation, totalTicks, blendTicks));
             }
             // Telegraph so the player can read what's coming: a cloth rustle, and a glint on heavies.
             boolean heavy = move.hit().isHeavy();

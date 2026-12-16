@@ -20,8 +20,14 @@ moves = {}
 for f in glob.glob(os.path.join(MOVES, "*", "*.json")):
     moves["noirm:" + os.path.relpath(f, MOVES)[:-5]] = json.load(open(f))
 
+# CombatSystem.MAX_HITSTOP: the engine clamps longer freezes anyway, and
+# CombatRebuildGameTests.fasterTimings fails on them, so catch them here, before the game runs.
+MAX_HITSTOP = 5
+
 bad = []
 for mid, m in sorted(moves.items()):
+    if m.get("hit", {}).get("hitstop", 0) > MAX_HITSTOP:
+        bad.append("%s: hit-stop %d is over the cap of %d (CombatSystem.MAX_HITSTOP)" % (mid, m["hit"]["hitstop"], MAX_HITSTOP))
     t = m["timing"]
     total = t["windup"] + t["active"] + t["recovery"]
     for k, target in list(m.get("next", {}).items()) + list(m.get("variants", {}).items()):
@@ -52,5 +58,52 @@ for f in glob.glob(os.path.join(STYLES, "*.json")):
     for kind, st in s.get("stances", {}).items():
         if st["animation"].split(":")[1] not in anims:
             bad.append("%s: missing stance %s" % (sid, st["animation"]))
+# The redesign's flow styles: every deck move, finisher and position exists, every move's "from" / "to" is one
+# of its style's positions, and breaks and finishers hold their wind-up pose (N28, gen_flow_styles.ANTIC_HOLD).
+ANTIC_HOLD = 2.0
+
+
+def antic_hold(a, strike):
+    """The longest hold on any key before the strike (the wind-up pose), in ticks."""
+    best = 0.0
+    for bone in a["bones"].values():
+        for stamp, frame in bone.get("rotation", {}).items():
+            if float(stamp) * 20 < strike - 0.01:
+                best = max(best, frame.get("hold", 0.0) * 20)
+    return best
+
+
+for f in glob.glob(os.path.join(STYLES, "*.json")):
+    s = json.load(open(f))
+    flow = s.get("flow")
+    if not flow:
+        continue
+    sid = os.path.basename(f)[:-5]
+    ids = [p["id"] for p in flow["positions"]]
+    if not ids:
+        bad.append("%s: a flow style with no positions" % sid)
+    for p in flow["positions"]:
+        for load in [p] + ([p["mode"]] if "mode" in p else []):
+            if load["stance"].split(":")[1] not in anims:
+                bad.append("%s/%s: missing stance %s" % (sid, p["id"], load["stance"]))
+            for slot, mid in list(load["deck"].items()) + [("finisher", load.get("finisher"))]:
+                if mid is None:
+                    continue
+                if mid not in moves:
+                    bad.append("%s/%s: %s is a missing move %s" % (sid, p["id"], slot, mid))
+                elif "flow" not in moves[mid]:
+                    bad.append("%s/%s: %s %s has no flow block" % (sid, p["id"], slot, mid))
+    prefix = "noirm:%s/" % sid
+    for mid, m in moves.items():
+        if not mid.startswith(prefix) or "flow" not in m:
+            continue
+        fl = m["flow"]
+        for k in ("from", "to"):
+            if k in fl and fl[k] not in ids:
+                bad.append("%s: flow %s %s is not a position of %s" % (mid, k, fl[k], sid))
+        if fl.get("weight", "jab") != "jab":
+            a = anims.get(m["animation"].split(":")[1])
+            if a is not None and antic_hold(a, m["timing"]["windup"]) < ANTIC_HOLD - 0.01:
+                bad.append("%s: a %s must hold its wind-up %d ticks (N28)" % (mid, fl["weight"], ANTIC_HOLD))
 print("\n".join(bad) if bad else "all %d moves line up with their animations" % len(moves))
 sys.exit(1 if bad else 0)

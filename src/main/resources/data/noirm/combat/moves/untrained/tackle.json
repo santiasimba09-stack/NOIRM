@@ -1,0 +1,27 @@
+{
+  "animation": "noirm:untrained_tackle",
+  "timing": {
+    "windup": 12,
+    "active": 3,
+    "recovery": 8,
+    "cancel_after": 5
+  },
+  "hit": {
+    "damage": 5.0,
+    "posture": 22,
+    "range": 2.6,
+    "arc": 100,
+    "knockback": 1.2,
+    "hitstun": 14,
+    "hitstop": 4,
+    "shake": 0.8,
+    "lunge": 0.9,
+    "knockdown": true,
+    "ender": "knockdown"
+  },
+  "flow": {
+    "from": "scrappy",
+    "weight": "finisher",
+    "to": "squared"
+  }
+}

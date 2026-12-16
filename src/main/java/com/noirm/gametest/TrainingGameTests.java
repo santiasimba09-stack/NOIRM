@@ -111,19 +111,20 @@ public final class TrainingGameTests {
         SparringNinja ninja = helper.spawnWithNoFreeWill(NoirmEntities.SPARRING_NINJA.get(), 1.5f, 1f, 0.5f);
         ninja.setCombatStyle(com.noirm.combat.CombatData.DEFAULT_STYLE); // tests expect the basic moves
         ninja.joinClan(TestClans.PLAIN);
+        Vec3[] start = new Vec3[1]; // both steps are scheduled from here: nesting them can crash the test server
         helper.runAfterDelay(5, () -> {
-            Vec3 start = dummy.position();
+            start[0] = dummy.position();
             for (int i = 0; i < 5; i++) {
                 dummy.invulnerableTime = 0;
                 dummy.hurt(dummy.damageSources().mobAttack(ninja), 60f);
                 dummy.knockback(2.0, 1, 0);
             }
-            helper.runAfterDelay(10, () -> {
-                helper.assertTrue(dummy.isAlive(), "the dummy should never die from hits");
-                helper.assertTrue(dummy.getHealth() > 0, "health stays above zero");
-                helper.assertTrue(dummy.position().distanceTo(start) < 0.05, "the dummy should stay planted, moved " + dummy.position().distanceTo(start));
-                helper.succeed();
-            });
+        });
+        helper.runAfterDelay(15, () -> {
+            helper.assertTrue(dummy.isAlive(), "the dummy should never die from hits");
+            helper.assertTrue(dummy.getHealth() > 0, "health stays above zero");
+            helper.assertTrue(dummy.position().distanceTo(start[0]) < 0.05, "the dummy should stay planted, moved " + dummy.position().distanceTo(start[0]));
+            helper.succeed();
         });
     }
 

@@ -30,6 +30,7 @@ public class SparringNinjaRenderer extends HumanoidMobRenderer<SparringNinja, Pl
         super(context, new BendyModel<>(), 0.5f);
         addLayer(new SharinganEyesLayer<>(this));
         addLayer(new WeaponTrails.Layer<>(this)); // blade arcs through the air
+        addLayer(new com.noirm.client.flow.StyleTrails.Layer<>(this)); // the flow styles' limb trails
         addLayer(new GoreMarksLayer<>(this)); // bruises, dirt, soot and cuts
         // What their leader dresses them in.
         addLayer(new net.minecraft.client.renderer.entity.layers.HumanoidArmorLayer<>(this,
@@ -70,6 +71,16 @@ public class SparringNinjaRenderer extends HumanoidMobRenderer<SparringNinja, Pl
         }
         String look = ninja.outfit();
         return look.isEmpty() ? TEXTURE : NinjaSkins.texture(look); // built from their look key
+    }
+
+    /** Garou's Monster Mode draws him bigger (client/flow/MonsterSize). */
+    @Override
+    protected void scale(SparringNinja ninja, PoseStack poseStack, float partialTick) {
+        super.scale(ninja, poseStack, partialTick);
+        float size = com.noirm.client.flow.MonsterSize.scale(ninja, partialTick);
+        if (size != 1f) {
+            poseStack.scale(size, size, size);
+        }
     }
 
     /**

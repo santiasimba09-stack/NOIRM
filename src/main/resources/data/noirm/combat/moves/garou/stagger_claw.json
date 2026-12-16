@@ -1,0 +1,23 @@
+{
+  "animation": "noirm:garou_stagger_claw",
+  "timing": {
+    "windup": 3,
+    "active": 2,
+    "recovery": 4,
+    "cancel_after": 2
+  },
+  "hit": {
+    "damage": 3.0,
+    "posture": 9,
+    "range": 2.5,
+    "arc": 120,
+    "knockback": 0.3,
+    "hitstun": 8,
+    "hitstop": 2,
+    "shake": 0.3
+  },
+  "flow": {
+    "from": "remnant",
+    "weight": "jab"
+  }
+}

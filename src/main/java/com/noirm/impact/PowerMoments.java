@@ -33,7 +33,7 @@ public final class PowerMoments {
     public enum Form {
         GATES(0, false), SAGE(0xE0B030, true), CLOAK(0xA01010, true), CURSE_MARK(0x6A0A1E, true), JUGO(0, true),
         KAMA(0, true), LAST_STAND(0, true), LIGHTNING_ARMOR(0, true), LAVA_ARMOR(0, true), AKIMICHI(0, true),
-        SURGE(0, true);
+        SURGE(0, true), MONSTER(0x2A0006, true);
 
         private final int sky;
         private final boolean shake;
@@ -50,7 +50,7 @@ public final class PowerMoments {
         /** The sky's tint at {@code stage} (0 = none): the cloak and the mark only turn it red from stage 2. */
         public int skyAt(int stage) {
             return switch (this) {
-                case CLOAK, CURSE_MARK -> stage >= 2 ? sky : 0;
+                case CLOAK, CURSE_MARK, MONSTER -> stage >= 2 ? sky : 0;
                 default -> sky;
             };
         }
@@ -190,6 +190,7 @@ public final class PowerMoments {
             case LIGHTNING_ARMOR -> Vfx.palette(com.noirm.clan.Nature.LIGHTNING);
             case LAVA_ARMOR -> Vfx.palette(com.noirm.clan.Nature.LAVA);
             case AKIMICHI -> new Vfx.Palette(0xFFE0D0, 0xE03020, 0x5A1008, 0xFF8060);
+            case MONSTER -> com.noirm.combat.GarouStyle.PALETTE;
         };
     }
 

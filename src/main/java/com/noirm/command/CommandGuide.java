@@ -65,7 +65,17 @@ public final class CommandGuide {
                 .add("style_set", "/noirm style set <style>", "/noirm style set strong_fist", true)
                 .add("style_learn", "/noirm style learn <style|all>", "/noirm style learn viper", true)
                 .add("moves", "/noirm style moves [style]", "/noirm style moves brawler", false)
-                .add("anim", "/noirm anim <animation> [ticks] [targets]", "/noirm anim noirm:quick_jab 30", true);
+                .add("anim", "/noirm anim <animation> [ticks] [targets]", "/noirm anim noirm:quick_jab 30", true)
+                .add("flow", "/noirm flow", "/noirm flow", false)
+                .add("flow_deck", "/noirm flow deck <position> <light|heavy|third> <move>", "/noirm flow deck prowl third garou/throat_feint", false)
+                .add("flow_hunger", "/noirm flow hunger <0-100>", "/noirm flow hunger 100", true)
+                .add("flow_mastery", "/noirm flow mastery <hits> <move>", "/noirm flow mastery 60 garou/fang_rake", true)
+                .add("flow_learn", "/noirm flow learn <move>", "/noirm flow learn strong_fist/back_kick", true)
+                .add("flow_hunt", "/noirm flow hunt [stop]", "/noirm flow hunt", false)
+                .add("flow_hunt_skip", "/noirm flow hunt skip", "/noirm flow hunt skip", true)
+                .add("flow_book", "/noirm flow book", "/noirm flow book", false)
+                .add("flow_mimic", "/noirm flow mimic <light|heavy|third> <move|auto>", "/noirm flow mimic heavy basic/jab", false)
+                .add("flow_fragment", "/noirm flow fragment <style|none>", "/noirm flow fragment none", false);
         section("clan")
                 .add("show", "/noirm clan", "/noirm clan", false)
                 .add("list", "/noirm clan list", "/noirm clan list", false)

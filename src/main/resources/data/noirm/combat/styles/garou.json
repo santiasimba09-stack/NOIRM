@@ -1,0 +1,128 @@
+{
+  "openers": {
+    "light": "noirm:garou/fang_rake",
+    "heavy": "noirm:garou/dirty_step",
+    "forward_light": "noirm:garou/hunting_lunge",
+    "forward_heavy": "noirm:garou/running_fang"
+  },
+  "npc_weight": 0,
+  "stances": {
+    "neutral": {
+      "animation": "noirm:stance_garou",
+      "switch": 2
+    },
+    "air": {
+      "animation": "noirm:stance_garou_air",
+      "switch": 2
+    }
+  },
+  "counter": "noirm:garou/stream_redirect",
+  "identity": {
+    "footwork": "low",
+    "rhythm": "fast",
+    "move_speed": 1.08,
+    "guard": {
+      "type": "standard",
+      "keep": 0.3
+    },
+    "dodge": {
+      "kind": "slide",
+      "speed": 1.15,
+      "ticks": 9,
+      "iframes": 6,
+      "lift": 0.0
+    }
+  },
+  "learn": {
+    "required": true,
+    "watch": 0.0,
+    "scroll": 0
+  },
+  "flow": {
+    "positions": [
+      {
+        "id": "prowl",
+        "stance": "noirm:stance_garou_prowl",
+        "deck": {
+          "light": "noirm:garou/fang_rake",
+          "heavy": "noirm:garou/dirty_step",
+          "third": "noirm:garou/throat_feint"
+        },
+        "finisher": "noirm:garou/prowl_rend",
+        "mode": {
+          "stance": "noirm:stance_garou_monster",
+          "deck": {
+            "light": "noirm:garou/monster_rake",
+            "heavy": "noirm:garou/monster_crash",
+            "third": "noirm:garou/monster_shred"
+          },
+          "finisher": "noirm:garou/cross_fang"
+        }
+      },
+      {
+        "id": "mimic",
+        "stance": "noirm:stance_garou_mimic",
+        "deck": {
+          "light": "noirm:garou/mirror_jab",
+          "heavy": "noirm:garou/mirror_step",
+          "third": "noirm:garou/mirror_slip"
+        },
+        "finisher": "noirm:garou/mirror_break",
+        "mode": {
+          "stance": "noirm:stance_garou_monster",
+          "deck": {
+            "light": "noirm:garou/monster_rake",
+            "heavy": "noirm:garou/monster_crash",
+            "third": "noirm:garou/monster_shred"
+          },
+          "finisher": "noirm:garou/cross_fang"
+        }
+      },
+      {
+        "id": "feral",
+        "stance": "noirm:stance_garou_feral",
+        "deck": {
+          "light": "noirm:garou/rolling_fang",
+          "heavy": "noirm:garou/pounce",
+          "third": "noirm:garou/low_claw"
+        },
+        "finisher": "noirm:garou/ankle_bite",
+        "mode": {
+          "stance": "noirm:stance_garou_monster",
+          "deck": {
+            "light": "noirm:garou/monster_rake",
+            "heavy": "noirm:garou/monster_pounce",
+            "third": "noirm:garou/monster_shred"
+          },
+          "finisher": "noirm:garou/cross_fang"
+        }
+      },
+      {
+        "id": "remnant",
+        "stance": "noirm:stance_garou_remnant",
+        "deck": {
+          "light": "noirm:garou/stagger_claw",
+          "heavy": "noirm:garou/skull_crack",
+          "third": "noirm:garou/dragging_hook"
+        },
+        "finisher": "noirm:garou/last_bite",
+        "mode": {
+          "stance": "noirm:stance_garou_monster",
+          "deck": {
+            "light": "noirm:garou/monster_rake",
+            "heavy": "noirm:garou/monster_crash",
+            "third": "noirm:garou/monster_shred"
+          },
+          "finisher": "noirm:garou/cross_fang"
+        }
+      }
+    ],
+    "string_length": 5,
+    "trail": {
+      "color": "#9A0A0A",
+      "kind": "claw"
+    },
+    "beats": "noirm:void_fist",
+    "resource": "hunger"
+  }
+}

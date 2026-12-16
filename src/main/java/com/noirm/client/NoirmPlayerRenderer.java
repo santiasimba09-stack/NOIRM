@@ -33,6 +33,7 @@ public class NoirmPlayerRenderer extends PlayerRenderer {
                 new BendyArmorModel<>(0.5f), new BendyArmorModel<>(1.0f), context.getModelManager()));
         addLayer(new SharinganEyesLayer<>(this));
         addLayer(new WeaponTrails.Layer<>(this)); // blade arcs through the air
+        addLayer(new com.noirm.client.flow.StyleTrails.Layer<>(this)); // the flow styles' limb trails
         addLayer(new GoreMarksLayer<>(this)); // bruises, dirt, soot, cuts and blood
         addLayer(new GoreArmorLayer<>(this)); // and on worn clothes
         addLayer(new DrapeLayer<>(this)); // capes, robe skirts, collars, hoods, hats in 3D (gear/Drapes)
@@ -49,7 +50,7 @@ public class NoirmPlayerRenderer extends PlayerRenderer {
     @Override
     protected void scale(AbstractClientPlayer player, PoseStack poseStack, float partialTick) {
         super.scale(player, poseStack, partialTick);
-        float height = PlayerSkins.renderHeight(player);
+        float height = PlayerSkins.renderHeight(player) * com.noirm.client.flow.MonsterSize.scale(player, partialTick);
         if (height != 1f) {
             poseStack.scale(height, height, height);
         }

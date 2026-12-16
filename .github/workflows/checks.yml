@@ -40,3 +40,7 @@ jobs:
           print("lang files in sync" if ok else "")
           sys.exit(0 if ok else 1)
           PY
+      - name: Game tests schedule nothing inside a scheduled callback
+        run: python3 tools/dev/check_gametests.py
+      - name: Combat moves line up with their animations (and stay under the hit-stop cap)
+        run: python3 tools/animgen/check_moves.py

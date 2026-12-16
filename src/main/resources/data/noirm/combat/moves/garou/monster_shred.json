@@ -1,0 +1,23 @@
+{
+  "animation": "noirm:garou_monster_shred",
+  "timing": {
+    "windup": 4,
+    "active": 3,
+    "recovery": 4,
+    "cancel_after": 2
+  },
+  "hit": {
+    "damage": 3.9,
+    "posture": 14,
+    "range": 2.8,
+    "arc": 180,
+    "knockback": 0.4,
+    "hitstun": 11,
+    "hitstop": 3,
+    "shake": 0.6
+  },
+  "flow": {
+    "from": "prowl",
+    "weight": "jab"
+  }
+}

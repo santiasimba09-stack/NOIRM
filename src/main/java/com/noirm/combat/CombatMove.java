@@ -20,9 +20,11 @@ import java.util.Optional;
  * @param effects   the move's own extra hooks (stamina drain, backstab, aerial, armour, recoil; see {@link Effects})
  * @param tell      the tell strong NPCs show before it (see {@link Tell}, {@link CombatTells}); heavy moves without one
  *                  get {@link CombatTells#DEFAULT_TICKS} as parryable
+ * @param flow      the combat redesign's data (the position it starts and ends in, its weight); only the new styles'
+ *                  moves have it (see {@link MoveFlow}, {@link FlowSystem})
  */
 public record CombatMove(Optional<ResourceLocation> animation, Timing timing, Hit hit, Map<AttackInput, ResourceLocation> next,
-                         Map<SubStance, ResourceLocation> variants, Effects effects, Optional<Tell> tell) {
+                         Map<SubStance, ResourceLocation> variants, Effects effects, Optional<Tell> tell, Optional<MoveFlow> flow) {
 
     public static final Codec<CombatMove> CODEC = RecordCodecBuilder.create(i -> i.group(
             ResourceLocation.CODEC.optionalFieldOf("animation").forGetter(CombatMove::animation),
@@ -31,8 +33,14 @@ public record CombatMove(Optional<ResourceLocation> animation, Timing timing, Hi
             Codec.unboundedMap(AttackInput.CODEC, ResourceLocation.CODEC).optionalFieldOf("next", Map.of()).forGetter(CombatMove::next),
             Codec.unboundedMap(SubStance.CODEC, ResourceLocation.CODEC).optionalFieldOf("variants", Map.of()).forGetter(CombatMove::variants),
             Effects.CODEC.optionalFieldOf("effects", Effects.NONE).forGetter(CombatMove::effects),
-            Tell.CODEC.optionalFieldOf("tell").forGetter(CombatMove::tell)
+            Tell.CODEC.optionalFieldOf("tell").forGetter(CombatMove::tell),
+            MoveFlow.CODEC.optionalFieldOf("flow").forGetter(CombatMove::flow)
     ).apply(i, CombatMove::new));
+
+    /** The move's weight in the redesign (jab, break, finisher), or null for an old move without a {@code flow}. */
+    public MoveFlow.Weight weight() {
+        return flow.map(MoveFlow::weight).orElse(null);
+    }
 
     /**
      * A tell (the evasion wave): strong NPCs (class B and up, legends, tailed beasts) flash it before the blow.

@@ -90,7 +90,7 @@ public final class HumanoidAnimator {
 
     private HumanoidAnimator() {}
 
-    record PlayerAction(int seq, String id, int ticks, long startedAt) {}
+    record PlayerAction(int seq, String id, int ticks, long startedAt, int blendTicks) {}
 
     /** What an entity is doing, as far as animation cares. {@code stanceSwitch}: ticks a stance change snaps over. */
     public record Inputs(int seq, String action, int actionTicks, ResourceLocation stance, boolean fighting,
@@ -108,8 +108,14 @@ public final class HumanoidAnimator {
 
     /** The server started {@code animation} on a player (packet). */
     public static void playOnPlayer(int entityId, ResourceLocation animation, int ticks, long gameTime) {
+        playOnPlayer(entityId, animation, ticks, gameTime, 0);
+    }
+
+    /** As above; {@code blendTicks} > 0 fades the move in over that many ticks instead of its own blend. */
+    public static void playOnPlayer(int entityId, ResourceLocation animation, int ticks, long gameTime, int blendTicks) {
         PlayerAction old = PLAYER_ACTIONS.get(entityId);
-        PLAYER_ACTIONS.put(entityId, new PlayerAction(old == null ? 1 : old.seq + 1, animation.toString(), Math.max(1, ticks), gameTime));
+        PLAYER_ACTIONS.put(entityId, new PlayerAction(old == null ? 1 : old.seq + 1, animation.toString(), Math.max(1, ticks), gameTime,
+                Math.max(0, blendTicks)));
     }
 
     /** A hit landed: the animation of {@code entity} holds still for {@code ticks} (hit-stop). */
@@ -178,6 +184,7 @@ public final class HumanoidAnimator {
         final float start;
         final float duration;
         final float speed;
+        float blendIn = -1f; // > 0: this play fades in over that many ticks (a copied move), over the animation's own
         float releasedWeight = -1f;
         float releasedAt;
 
@@ -193,7 +200,8 @@ public final class HumanoidAnimator {
             if (releasedWeight >= 0f) {
                 return Math.max(0f, releasedWeight * (1f - (clock - releasedAt) / ACTION_FADE_OUT));
             }
-            float in = Math.min(1f, Math.max(0f, elapsed) / ACTION_FADE_IN);
+            float fadeIn = blendIn > 0f ? blendIn : animation.blendIn > 0f ? animation.blendIn : ACTION_FADE_IN;
+            float in = Math.min(1f, Math.max(0f, elapsed) / fadeIn);
             float out = elapsed > duration ? 1f - (elapsed - duration) / ACTION_FADE_OUT : 1f;
             return Math.max(0f, in * out);
         }
@@ -460,6 +468,16 @@ public final class HumanoidAnimator {
                     state.previous = state.current;
                 }
                 state.current = new Playing(animation, clock, in.actionTicks());
+                int blend = 0;
+                if (entity instanceof SparringNinja ninja) {
+                    blend = ninja.animationBlend();
+                } else if (entity instanceof Player player) {
+                    PlayerAction action = PLAYER_ACTIONS.get(player.getId());
+                    blend = action != null && action.seq() == in.seq() ? action.blendTicks() : 0;
+                }
+                if (blend > 0) {
+                    state.current.blendIn = blend;
+                }
             }
         }
         state.currentWeight = state.current == null ? 0f : state.current.weight(clock);

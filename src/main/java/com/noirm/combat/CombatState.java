@@ -140,6 +140,19 @@ public final class CombatState {
     /** Evasions made (tests and the masters' spars can count them). */
     int evasions;
 
+    // Flow (the combat redesign's positions and strings, FlowSystem)
+    /** The position the fighter stands in (null = the style's first), and the style it belongs to (a switch resets it). */
+    String flowPosition;
+    ResourceLocation flowStyle;
+    /** Hits thrown in the current flow string: 0 = none yet, the opener is 1, the finisher the string's last. */
+    int flowString;
+    /** The move an Eat It counter throws back (a copy of the one that hit), or null for the style's counter. */
+    ResourceLocation riposteMove;
+    /** The fight in progress (exchanges, Garou's Hunger and learning); made on first use, dropped when the fight ends. */
+    FlowFight fight;
+    /** What the flow HUD was last sent (a hash), so it only syncs on change. */
+    int flowSyncHash;
+
     // Sync
     private boolean dirty = true;
     int lastSyncedPosture = -1;
@@ -304,6 +317,39 @@ public final class CombatState {
     /** Game time {@code id} is ready again (0 if it never was used). */
     public long evasionReadyAt(ResourceLocation id) {
         return evasionReadyAt.getOrDefault(id, 0L);
+    }
+
+    /** Puts the fighter in a flow style's position (commands, tests); null = the style's first. */
+    public void setFlowPosition(String position) {
+        flowPosition = position;
+    }
+
+    /** Sets how far into a string the fighter is (commands, tests). */
+    public void setFlowString(int hits) {
+        flowString = hits;
+    }
+
+    /** The flow position the fighter stands in (null = the style's first). */
+    public String flowPosition() {
+        return flowPosition;
+    }
+
+    /** Hits so far in the current flow string. */
+    public int flowString() {
+        return flowString;
+    }
+
+    /** The fight in progress, made if there is none. */
+    public FlowFight fight() {
+        if (fight == null) {
+            fight = new FlowFight();
+        }
+        return fight;
+    }
+
+    /** The fight in progress, or null outside one. */
+    public FlowFight fightIfPresent() {
+        return fight;
     }
 
     static boolean open(long now, long from, long to) {

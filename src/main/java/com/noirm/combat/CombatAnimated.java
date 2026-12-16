@@ -10,6 +10,11 @@ import net.minecraft.resources.ResourceLocation;
 public interface CombatAnimated {
     void playCombatAnimation(ResourceLocation animation, int durationTicks);
 
+    /** As above, fading in over {@code blendTicks} (> 0) instead of the animation's own blend (Garou's copied moves). */
+    default void playCombatAnimation(ResourceLocation animation, int durationTicks, int blendTicks) {
+        playCombatAnimation(animation, durationTicks);
+    }
+
     /**
      * The fighter's sub-stance changed (or its style did): sync the stance it shows. {@code stance}
      * is null when the style lists none (the client then picks the style's own).

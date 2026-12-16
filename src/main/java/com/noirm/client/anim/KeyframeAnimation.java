@@ -55,6 +55,11 @@ public final class KeyframeAnimation {
     public float strikeTick = -1f;
     /** How many ticks the strike pose is held after {@link #strikeTick}. */
     public float strikeHold;
+    /**
+     * Ticks this animation takes to blend in when it starts (-1 = the animator's default). Copied moves set it longer,
+     * so a stolen move eases out of the Garou crouch instead of popping into another style's stance.
+     */
+    public float blendIn = -1f;
     private final Track[][] tracks = new Track[Bone.values().length][3];
     /** Animation-time windows (start, end pairs, in ticks) where a snap key or its hold plays. */
     private float[] snapWindows = new float[0];
@@ -304,6 +309,9 @@ public final class KeyframeAnimation {
         if (json.has("strike")) {
             out.strikeTick = json.get("strike").getAsFloat() * 20f;
             out.strikeHold = json.has("strike_hold") ? json.get("strike_hold").getAsFloat() * 20f : 0f;
+        }
+        if (json.has("blend_in")) {
+            out.blendIn = json.get("blend_in").getAsFloat() * 20f;
         }
         out.snapWindows = snapWindows(out.tracks);
         return out;

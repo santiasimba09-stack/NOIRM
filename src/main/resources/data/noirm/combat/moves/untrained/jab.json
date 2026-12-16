@@ -1,0 +1,23 @@
+{
+  "animation": "noirm:untrained_jab",
+  "timing": {
+    "windup": 3,
+    "active": 2,
+    "recovery": 4,
+    "cancel_after": 2
+  },
+  "hit": {
+    "damage": 2.5,
+    "posture": 8,
+    "range": 2.4,
+    "arc": 90,
+    "knockback": 0.2,
+    "hitstun": 8,
+    "hitstop": 1,
+    "shake": 0.25
+  },
+  "flow": {
+    "from": "squared",
+    "weight": "jab"
+  }
+}

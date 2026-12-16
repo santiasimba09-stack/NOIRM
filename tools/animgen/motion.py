@@ -119,6 +119,8 @@ class Anim:
 
         self.strike = None
         self.strike_hold = 0.0
+        # ticks the game takes to blend into this animation from whatever was playing (None: its usual fade)
+        self.blend_in = None
 
     def key(self, tick, pose, ease="easeInOutSine", hold=0.0):
         """A key at `tick`. ease="snap": reached almost at once (see KeyframeAnimation.snap);
@@ -174,6 +176,8 @@ class Anim:
         if self.strike is not None:
             anim["strike"] = round(self.strike / 20.0, 4)
             anim["strike_hold"] = round(self.strike_hold / 20.0, 4)
+        if self.blend_in:
+            anim["blend_in"] = round(self.blend_in / 20.0, 4)
         return {"format_version": "1.8.0", "animations": {self.name: anim}}
 
     def write(self, out=OUT):
@@ -295,11 +299,13 @@ def hold_for(active):
 
 
 def snap(name, start, windup, contact, follow=None, timing=(2, 2, 4), end=None, antic_at=0.5, settle=None,
-         ease_in=None, hold=None, weight=True, amp=1.0, recover=0.4, **_):
+         ease_in=None, hold=None, weight=True, amp=1.0, recover=0.4, antic_hold=0.0, **_):
     """The rebuild's attack shape, 3-5 strong poses timed to the move (windup, active, recovery):
     stance -> a quick wind-up -> SNAP to the exaggerated strike pose on the hit tick, held through
     the active frames -> a short recovery -> back to the stance (or `end`).
-    `follow` / `settle` (from the old strike()) shape the recovery pose. Takes strike()'s arguments."""
+    `follow` / `settle` (from the old strike()) shape the recovery pose. Takes strike()'s arguments.
+    `antic_hold` (ticks): the wind-up pose is held that long before the snap (the redesign's N28: breaks and
+    finishers show a readable key pose); the wind-up key moves earlier so the hold ends a tick before the hit."""
     if weight:
         windup = _weighted(windup, SINK_WINDUP)
         contact = _weighted(contact, DRIVE_CONTACT)
@@ -313,7 +319,10 @@ def snap(name, start, windup, contact, follow=None, timing=(2, 2, 4), end=None, 
     anim = Anim(name, total, timing=timing)
     anim.key(0, full(start, hit))
     if w >= 1.5:
-        anim.key(max(0.6, w * antic_at), wind, "easeOutCubic")
+        t_wind = max(0.6, w * antic_at)
+        if antic_hold > 0:
+            t_wind = max(0.6, min(t_wind, w - antic_hold - 1.0))
+        anim.key(t_wind, wind, "easeOutCubic", hold=antic_hold)
     anim.snapkey(w, hit, hold=h)
     t_rec = w + h + max(1.0, (total - w - h) * recover)
     if t_rec < total - 0.5:

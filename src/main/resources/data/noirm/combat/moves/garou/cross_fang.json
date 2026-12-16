@@ -1,0 +1,25 @@
+{
+  "animation": "noirm:garou_cross_fang",
+  "timing": {
+    "windup": 14,
+    "active": 3,
+    "recovery": 8,
+    "cancel_after": 5
+  },
+  "hit": {
+    "damage": 8.4,
+    "posture": 40,
+    "range": 3.0,
+    "arc": 170,
+    "knockback": 1.6,
+    "hitstun": 18,
+    "hitstop": 5,
+    "shake": 1.3,
+    "lunge": 0.8,
+    "ender": "splat"
+  },
+  "flow": {
+    "from": "prowl",
+    "weight": "finisher"
+  }
+}
