@@ -335,9 +335,7 @@ public final class Kamui {
         if (entity.level() instanceof ServerLevel level) {
             Vfx.spiral(level, entity.position(), WARP, entity.getBbWidth() + 0.2f, entity.getBbHeight(), 1.5f);
             KamuiSpace.warpSound(level, entity.position(), 1.0f);
-            if (entity instanceof LivingEntity living) {
-                KamuiVortex.flash(level, living); // and back out, solid
-            }
+            KamuiVortex.flash(level, entity); // and back out, solid
             if (inWall(entity)) {
                 // Solid inside a wall: pushed out the nearest way rather than suffocating.
                 popOut(entity);
