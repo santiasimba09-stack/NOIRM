@@ -7376,5 +7376,20 @@
   "style.noirm.untrained": "Sin entrenar",
   "style.noirm.untrained.desc": "Como pelea cualquiera antes de tener maestro: de frente, suelto, todo con los brazos. Dos posiciones y cadenas cortas. Querrás dejarlo.",
   "style.noirm.garou": "Garou",
-  "style.noirm.garou.desc": "El estilo del Cazador de Héroes: sin forma, puro instinto. Aprende los golpes que recibe, alimenta el Hambre en cada intercambio y se vuelve un monstruo cuando se llena."
+  "style.noirm.garou.desc": "El estilo del Cazador de Héroes: sin forma, puro instinto. Aprende los golpes que recibe, alimenta el Hambre en cada intercambio y se vuelve un monstruo cuando se llena.",
+  "help.noirm.combat.flow": "tu estilo de flujo: tu posición, los golpes de cada posición y cuánto los dominas",
+  "help.noirm.combat.flow_deck": "pon un golpe de tu estilo de esa posición en un botón",
+  "help.noirm.combat.flow_hunger": "fija el Hambre de Garou (100 activa el Modo Monstruo)",
+  "help.noirm.combat.flow_mastery": "fija cuántas veces has conectado un golpe",
+  "help.noirm.combat.flow_learn": "aprende un golpe al estilo Garou, como si te hubiera golpeado dos veces",
+  "command.noirm.flow.none": "Tu estilo no es de flujo. Prueba /noirm style set garou.",
+  "command.noirm.flow.here": "Estás en %s, golpe %s de %s.",
+  "command.noirm.flow.resource": "%s: %s",
+  "command.noirm.flow.bad_slot": "No hay posición %s o botón %s (botones: light, heavy, third).",
+  "command.noirm.flow.bad_move": "%s no es un golpe de tu estilo desde %s.",
+  "command.noirm.flow.deck": "%s ahora está en %s, %s.",
+  "command.noirm.flow.not_garou": "Solo quien pelea como Garou tiene Hambre y aprende al recibir golpes. Prueba /noirm style set garou.",
+  "command.noirm.flow.hunger": "Hambre fijada en %s.",
+  "command.noirm.flow.no_move": "No hay un golpe llamado %s.",
+  "command.noirm.flow.mastery": "%s: %s golpes, dominio %s."
 }

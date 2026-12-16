@@ -194,6 +194,23 @@ public final class FlowGameTests {
         helper.succeed();
     }
 
+    /** {@code /noirm flow deck}: a move the player puts on a button wins, but only from the position it starts in. */
+    @GameTest(template = "empty")
+    public static void yourDeckWinsInItsPosition(GameTestHelper helper) {
+        Player player = garouPlayer(helper);
+        FlowStyle flow = FlowSystem.flowOf(player);
+        FlowStyle.Position prowl = flow.position("prowl");
+        ResourceLocation step = Noirm.id("garou/dirty_step");
+        helper.assertTrue(!step.equals(FlowSystem.deckMove(player, flow, prowl, "light")), "the deck's own jab first");
+        data(player).flow().setDeckMove("noirm:garou", "prowl", "light", step.toString());
+        helper.assertTrue(step.equals(FlowSystem.deckMove(player, flow, prowl, "light")), "the pick shows");
+        helper.assertTrue(step.equals(FlowSystem.resolve(player, CombatStates.get(player), null, AttackInput.LIGHT)), "and throws");
+        data(player).flow().setDeckMove("noirm:garou", "prowl", "light", "noirm:garou/mirror_jab");
+        helper.assertTrue(!Noirm.id("garou/mirror_jab").equals(FlowSystem.deckMove(player, flow, prowl, "light")),
+                "a mimic move doesn't start from prowl");
+        helper.succeed();
+    }
+
     /** The flow book (decks, hits, learned moves, fragments) survives a save and a load. */
     @GameTest(template = "empty")
     public static void flowBookRoundTrip(GameTestHelper helper) {

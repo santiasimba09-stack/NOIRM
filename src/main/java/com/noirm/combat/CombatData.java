@@ -35,6 +35,11 @@ public final class CombatData {
         return styles;
     }
 
+    /** Every loaded move id (command suggestions). */
+    public static java.util.Set<ResourceLocation> moveIds() {
+        return moves.keySet();
+    }
+
     public static int moveCount() {
         return moves.size();
     }

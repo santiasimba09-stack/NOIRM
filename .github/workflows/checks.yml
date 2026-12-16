@@ -40,3 +40,5 @@ jobs:
           print("lang files in sync" if ok else "")
           sys.exit(0 if ok else 1)
           PY
+      - name: Game tests schedule nothing inside a scheduled callback
+        run: python3 tools/dev/check_gametests.py

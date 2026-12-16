@@ -28,6 +28,8 @@ import net.minecraft.world.phys.Vec3;
 public final class FlowSystem {
     /** The share of a blocked break's (and finisher's) damage that goes through the guard (jabs keep the style's own, 0.25). */
     public static final float BREAK_GUARD_KEEP = 0.5f;
+    /** The starter style (W1). */
+    public static final ResourceLocation UNTRAINED = com.noirm.Noirm.id("untrained");
     /** Extra posture damage against the style yours beats in the circle (T21: 5%). */
     public static final float CIRCLE_POSTURE = 0.05f;
     /** Quiet ticks (no hit between the two) that close an exchange. */
@@ -113,6 +115,22 @@ public final class FlowSystem {
             id = playerDeck(entity, position.id(), slot);
         }
         if (id == null) {
+            id = loadout.deck().get(slot);
+            if (id == null && "third".equals(slot)) {
+                id = loadout.deck().get("light");
+            }
+        }
+        return id != null && CombatData.move(id) != null ? id : null;
+    }
+
+    /**
+     * What {@code slot} of {@code position} throws for {@code entity} outside Monster Mode: the player's own pick, else
+     * the style's deck (the third slot falls back to the light one). For {@code /noirm flow}.
+     */
+    public static ResourceLocation deckMove(LivingEntity entity, FlowStyle flow, FlowStyle.Position position, String slot) {
+        ResourceLocation id = playerDeck(entity, position.id(), slot);
+        if (id == null) {
+            FlowStyle.Loadout loadout = position.loadout(false);
             id = loadout.deck().get(slot);
             if (id == null && "third".equals(slot)) {
                 id = loadout.deck().get("light");
@@ -212,6 +230,16 @@ public final class FlowSystem {
         }
         ShinobiData data = ShinobiCapability.get(player).orElse(null);
         return data == null ? 0 : masteryLevel(data.flow().hits(move.toString()));
+    }
+
+    /**
+     * A brand-new character starts in the Untrained style (W1): no style picked yet, not a Hyūga (they grow up with the
+     * Gentle Fist), and the style exists. The Academy and everything else stay a press of H away.
+     */
+    public static void startUntrained(ShinobiData data) {
+        if (data.getCombatStyle().isEmpty() && !data.identity().hasByakugan() && CombatData.style(UNTRAINED) != null) {
+            data.setCombatStyle(UNTRAINED.toString());
+        }
     }
 
     public static int masteryLevel(int hits) {

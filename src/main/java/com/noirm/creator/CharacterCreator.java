@@ -308,6 +308,7 @@ public final class CharacterCreator {
             com.noirm.living.history.LastOfClan.tellStory(player);
             int tails = BijuSystem.maybeBornJinchuriki(player, data, player.getRandom().nextFloat(), player.getRandom());
             com.noirm.run.RunCards.record(player, data, creator, tails); // the run card (docs/WAVE_UNIQUE_RUNS.md)
+            com.noirm.combat.FlowSystem.startUntrained(data); // a new character fights like anyone untaught (the redesign, W1)
             player.sendSystemMessage(Component.translatable("message.noirm.clan.hint"));
             player.sendSystemMessage(Component.translatable("message.noirm.creator.done").withStyle(ChatFormatting.GRAY));
         }
