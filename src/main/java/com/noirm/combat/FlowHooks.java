@@ -70,4 +70,44 @@ public interface FlowHooks {
 
     /** An Eat It happened: {@code damageTaken} is what got through. */
     default void ateIt(LivingEntity target, CombatState state, float damageTaken) {}
+
+    // ---------------------------------------------------------------- the mode and the resource
+
+    /** True while the style's mode is on (Garou's Monster Mode): the positions' {@code mode} loadouts apply. */
+    default boolean modeOn(CombatState state) {
+        return false;
+    }
+
+    /** The mode's stage for the HUD (Garou: 1 Monster Mode, 2 Awakened), 0 when off. */
+    default int modeStage(CombatState state) {
+        return 0;
+    }
+
+    /** The style's resource for the HUD bar, 0-100 (Garou's Hunger). */
+    default float resource(CombatState state) {
+        return 0f;
+    }
+
+    /** True while the fight must not end yet even though nobody is hitting (a mode still running). */
+    default boolean keepFightAlive(CombatState state) {
+        return false;
+    }
+
+    /** The fighter switched to another style (a weapon, the style menu) while this one's fight was on. */
+    default void onStyleLeft(LivingEntity entity, CombatState state, FlowFight fight) {}
+
+    // ---------------------------------------------------------------- positions
+
+    /**
+     * The flow a move without one plays with when this fighter throws it (Garou's learned moves thrown from Mimic chain
+     * like Mimic's own jabs), or null.
+     */
+    default MoveFlow borrowedFlow(LivingEntity entity, CombatState state, ResourceLocation moveId) {
+        return null;
+    }
+
+    /** The position a clean hit puts this fighter in, or null for the style's first (Garou stays in Remnant while hurt). */
+    default String positionAfterHit(LivingEntity entity, CombatState state) {
+        return null;
+    }
 }

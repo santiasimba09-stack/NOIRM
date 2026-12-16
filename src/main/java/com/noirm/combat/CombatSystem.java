@@ -1466,7 +1466,8 @@ public final class CombatSystem {
     private static void eatIt(LivingEntity attacker, CombatState attackerState, LivingEntity target, CombatState targetState, CombatMove move) {
         long now = attacker.level().getGameTime();
         float damage = move.hit().damage() * Perception.damageMultiplier(attacker)
-                * FlowSystem.damageMultiplier(attacker, attackerState, attackerState.moveId, move) * FlowSystem.eatItShare(target);
+                * FlowSystem.damageMultiplier(attacker, attackerState, attackerState.moveId, move) * FlowSystem.eatItShare(target)
+                * FlowSystem.damageTaken(target, targetState);
         targetState.lastHitTaken = now;
         boolean hurt;
         applyingHit = true;
@@ -1486,7 +1487,9 @@ public final class CombatSystem {
         CombatMove copied = copy == null ? null : CombatData.move(copy);
         stopGuard(target, targetState); // the guard comes back up after (the button is still held)
         targetState.riposte = true;
-        targetState.riposteMove = copied != null && copied.hit().clinch() == CombatMove.Hit.Clinch.NONE ? copy : null;
+        // he copies a fist, not a sword: an armed blow gets his own counter back instead
+        targetState.riposteMove = copied != null && copied.hit().clinch() == CombatMove.Hit.Clinch.NONE
+                && FlowSystem.bareHanded(attacker) ? copy : null;
         if (!startAttack(target, targetState, AttackInput.LIGHT)) {
             targetState.riposte = false;
             targetState.riposteMove = null;
@@ -1685,7 +1688,7 @@ public final class CombatSystem {
         }
         clearBuffer(state);
         state.comboFrom = null;
-        FlowSystem.reset(state); // hit: back to the first position
+        FlowSystem.resetAfterHit(entity, state); // hit: back to the first position (or where the style keeps you)
         if (state.clinchTarget != null) {
             releaseClinch(entity, state); // hit while grappling: you let go
         }

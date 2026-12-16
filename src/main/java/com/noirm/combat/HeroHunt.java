@@ -6,6 +6,7 @@ import com.noirm.economy.Ryo;
 import com.noirm.entity.SparringNinja;
 import com.noirm.player.ShinobiCapability;
 import com.noirm.player.ShinobiData;
+import com.noirm.training.KillXp;
 import com.noirm.training.TrainingSystem;
 import com.noirm.training.TrainingSystem.Stat;
 import com.noirm.vfx.Vfx;
@@ -26,6 +27,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.EntityJoinLevelEvent;
 import net.minecraftforge.event.entity.EntityLeaveLevelEvent;
@@ -82,6 +84,9 @@ public final class HeroHunt {
     public static final long REWARD_COOLDOWN = 24000L;
     /** Player persistent data: the game time of the last paid win. */
     static final String LAST_PAID = "NoirmHeroHuntPaid";
+    /** A new hunt can't be called (without cheats) until this long after the last one started: 5 minutes. */
+    public static final long START_COOLDOWN = 6000L;
+    static final String LAST_START = "NoirmHeroHuntStart";
     /** The hero ranks per wave (lang {@code hero.noirm.rank.<rank>}). */
     public static final String[] WAVE_RANK = {"c", "b", "a"};
 
@@ -94,6 +99,8 @@ public final class HeroHunt {
         /** When the next wave comes (0 = a wave is on the field). */
         public long nextWaveAt;
         long lastNear;
+        /** Where each hero was last seen loaded: one in an unloaded chunk still counts as near if the player is near it. */
+        final Map<UUID, Vec3> lastSeen = new HashMap<>();
 
         Hunt(UUID player) {
             this.player = player;
@@ -137,12 +144,23 @@ public final class HeroHunt {
     // ------------------------------------------------------------ start, waves, end
 
     /** Starts {@code player}'s hunt (its first wave comes at once). Null if one is already running. */
+    /** Ticks until {@code player} may call another hunt without cheats (0 = now). */
+    public static long cooldownLeft(Player player) {
+        var saved = player.getPersistentData();
+        if (!saved.contains(LAST_START)) {
+            return 0;
+        }
+        long since = player.level().getGameTime() - saved.getLong(LAST_START);
+        return since < 0 || since >= START_COOLDOWN ? 0 : START_COOLDOWN - since;
+    }
+
     public static Hunt start(ServerPlayer player) {
         if (!(player.level() instanceof ServerLevel level) || HUNTS.containsKey(player.getUUID())) {
             return null;
         }
         Hunt hunt = new Hunt(player.getUUID());
         hunt.started = level.getGameTime();
+        player.getPersistentData().putLong(LAST_START, hunt.started);
         hunt.lastNear = hunt.started;
         HUNTS.put(player.getUUID(), hunt);
         title(player, "title.noirm.hero_hunt", "title.noirm.hero_hunt.sub", ChatFormatting.DARK_RED);
@@ -171,6 +189,8 @@ public final class HeroHunt {
                         .withStyle(ChatFormatting.GOLD));
                 hero.setCustomNameVisible(true);
                 hero.getPersistentData().putUUID(TAG, hunt.player);
+                // the hunt pays once a day (ryo); its heroes give no kill XP, or a restart loop would farm it
+                hero.getPersistentData().putBoolean(KillXp.REWARDED_TAG, true);
                 MEMBERS.put(hero.getUUID(), hunt.player);
                 hunt.heroes.add(hero.getUUID());
                 hero.setTarget(player);
@@ -283,10 +303,14 @@ public final class HeroHunt {
         boolean near = false;
         for (UUID id : hunt.heroes) {
             if (level.getEntity(id) instanceof SparringNinja hero) {
+                hunt.lastSeen.put(id, hero.position());
                 near |= hero.distanceTo(player) <= ESCAPE_RANGE;
                 if (hero.getTarget() == null) {
                     hero.setTarget(player);
                 }
+            } else {
+                Vec3 seen = hunt.lastSeen.get(id); // its chunk unloaded: near if the player stayed near where it was
+                near |= seen != null && seen.distanceTo(player.position()) <= ESCAPE_RANGE;
             }
         }
         if (near || hunt.heroes.isEmpty()) {

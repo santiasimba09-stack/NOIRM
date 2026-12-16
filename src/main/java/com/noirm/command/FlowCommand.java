@@ -139,7 +139,7 @@ public final class FlowCommand {
         }
         if (!flow.resource().isEmpty() && state.fightIfPresent() != null) {
             text.append("\n").append(Component.translatable("command.noirm.flow.resource",
-                    Component.translatable("flow.noirm.resource." + flow.resource()), Math.round(state.fight().hunger())));
+                    Component.translatable("flow.noirm.resource." + flow.resource()), Math.round(FlowSystem.hooks(player).resource(state))));
         }
         source.sendSuccess(() -> text, false);
         return 1;
@@ -301,6 +301,10 @@ public final class FlowCommand {
         ServerPlayer player = Cmd.player(source);
         if (HeroHunt.hunt(player) != null) {
             return Cmd.fail(source, "command.noirm.flow.hunt_running");
+        }
+        long wait = HeroHunt.cooldownLeft(player);
+        if (wait > 0 && !source.hasPermission(Cmd.CHEATS)) {
+            return Cmd.fail(source, "command.noirm.flow.hunt_cooldown", (wait + 19) / 20);
         }
         return HeroHunt.start(player) == null ? Cmd.fail(source, "command.noirm.flow.hunt_running")
                 : Cmd.ok(source, "command.noirm.flow.hunt", HeroHunt.WAVES);

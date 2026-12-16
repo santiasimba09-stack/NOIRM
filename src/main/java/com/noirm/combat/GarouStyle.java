@@ -111,12 +111,52 @@ public final class GarouStyle {
 
         @Override
         public int trailColour(LivingEntity entity, CombatState state, ResourceLocation moveId, int base) {
-            return mastered(entity, moveId) ? MASTERED_COLOUR : FlowSystem.modeOn(state) ? PALETTE.accent() : base;
+            return mastered(entity, moveId) ? MASTERED_COLOUR : stage(state) > 0 ? PALETTE.accent() : base;
         }
 
         @Override
         public void tick(LivingEntity entity, CombatState state, FlowFight fight, long now) {
-            GarouStyle.tick(entity, state, fight, now);
+            GarouStyle.tick(entity, state, garou(state), now);
+        }
+
+        @Override
+        public boolean modeOn(CombatState state) {
+            return stage(state) > 0;
+        }
+
+        @Override
+        public int modeStage(CombatState state) {
+            return stage(state);
+        }
+
+        @Override
+        public float resource(CombatState state) {
+            GarouFight g = garouIfPresent(state);
+            return g == null ? 0f : g.hunger;
+        }
+
+        @Override
+        public boolean keepFightAlive(CombatState state) {
+            return stage(state) > 0; // the mode runs its course even if nobody is hitting
+        }
+
+        @Override
+        public void onStyleLeft(LivingEntity entity, CombatState state, FlowFight fight) {
+            GarouFight g = fight.styleStateIfPresent(GarouFight.class);
+            if (g != null && g.monsterStage > 0) {
+                // drawing a weapon mid-mode ends the mode the hard way: exhausted, Hunger frozen
+                endMonster(entity, state, g, entity.level().getGameTime(), true);
+            }
+        }
+
+        @Override
+        public MoveFlow borrowedFlow(LivingEntity entity, CombatState state, ResourceLocation moveId) {
+            return GarouStyle.borrowedFlow(entity, state, moveId);
+        }
+
+        @Override
+        public String positionAfterHit(LivingEntity entity, CombatState state) {
+            return hurt(entity) && REMNANT.equals(state.flowPosition) ? REMNANT : null;
         }
 
         @Override
@@ -164,6 +204,22 @@ public final class GarouStyle {
         return STYLE.equals(CombatSystem.styleFor(entity));
     }
 
+    /** Garou's part of this fight, made on first use. */
+    public static GarouFight garou(CombatState state) {
+        return state.fight().styleState(GarouFight.class, GarouFight::new);
+    }
+
+    /** Garou's part of this fight, or null (no fight, or nothing Garou happened in it yet). */
+    public static GarouFight garouIfPresent(CombatState state) {
+        return state == null || state.fight == null ? null : state.fight.styleStateIfPresent(GarouFight.class);
+    }
+
+    /** The mode's stage: 0 off, 1 Monster Mode, 2 Awakened. */
+    static int stage(CombatState state) {
+        GarouFight g = garouIfPresent(state);
+        return g == null ? 0 : g.monsterStage;
+    }
+
     private static FlowBook book(LivingEntity entity) {
         if (entity instanceof Player player) {
             ShinobiData data = ShinobiCapability.get(player).orElse(null);
@@ -181,7 +237,7 @@ public final class GarouStyle {
         FlowFight fight = state.fight;
         int exchanges = fight == null ? 0 : fight.exchanges;
         float m = exchanges < EARLY_EXCHANGES ? EARLY_DAMAGE : 1f + Math.min(EXCHANGE_BONUS_MAX, EXCHANGE_BONUS * exchanges);
-        int stage = fight == null ? 0 : fight.monsterStage;
+        int stage = stage(state);
         m *= stage >= 2 ? AWAKENED_DAMAGE : stage == 1 ? MONSTER_DAMAGE : 1f;
         if (mastered(attacker, moveId)) {
             m *= MASTERED_DAMAGE;
@@ -193,13 +249,13 @@ public final class GarouStyle {
     }
 
     public static float postureMultiplier(CombatState state) {
-        int stage = state.fight == null ? 0 : state.fight.monsterStage;
+        int stage = stage(state);
         return stage >= 2 ? AWAKENED_POSTURE : stage == 1 ? MONSTER_POSTURE : 1f;
     }
 
     /** What a hit on a fighter in Monster Mode still does (1 outside it). */
     public static float damageTaken(CombatState state) {
-        int stage = state == null || state.fight == null ? 0 : state.fight.monsterStage;
+        int stage = stage(state);
         return stage >= 2 ? AWAKENED_TAKEN : stage == 1 ? MONSTER_TAKEN : 1f;
     }
 
@@ -216,7 +272,7 @@ public final class GarouStyle {
      * mode's feeding stops at {@link #MONSTER_FEED_MAX}: trading blows slows the drain, it can't hold the mode up forever.
      */
     static void addHunger(CombatState state, float amount, long now) {
-        FlowFight fight = state.fight();
+        GarouFight fight = garou(state);
         if (fight.monsterStage == 0 && now < fight.hungerFrozenUntil) {
             return;
         }
@@ -234,10 +290,11 @@ public final class GarouStyle {
 
     /** Sets Hunger (commands, tests). */
     public static void setHunger(LivingEntity entity, float value) {
-        FlowFight fight = CombatStates.get(entity).fight();
+        CombatState state = CombatStates.get(entity);
+        GarouFight fight = garou(state);
         fight.hunger = Math.max(0f, Math.min(HUNGER_MAX, value));
         fight.hungerFrozenUntil = 0;
-        fight.touched = entity.level().getGameTime();
+        state.fight().touched = entity.level().getGameTime();
     }
 
     static void onHitLanded(LivingEntity attacker, CombatState state, LivingEntity target, ResourceLocation moveId, boolean guarded) {
@@ -245,7 +302,7 @@ public final class GarouStyle {
             return;
         }
         long now = attacker.level().getGameTime();
-        addHunger(state, state.fight().monsterStage > 0 ? MONSTER_FEED : HUNGER_HIT_LANDED, now);
+        addHunger(state, garou(state).monsterStage > 0 ? MONSTER_FEED : HUNGER_HIT_LANDED, now);
         FlowBook book = book(attacker);
         if (!guarded && book != null && moveId != null && book.hasLearned(moveId.toString())) {
             int before = book.practice(moveId.toString());
@@ -263,12 +320,16 @@ public final class GarouStyle {
             return;
         }
         long now = target.level().getGameTime();
-        boolean floored = !guarded && (move.hit().knockdown() || move.hit().ender() == CombatMove.Hit.Ender.KNOCKDOWN);
-        addHunger(state, HUNGER_HIT_TAKEN + (floored ? HUNGER_KNOCKDOWN : 0f), now);
-        if (guarded || moveId == null || move.hit().clinch() != CombatMove.Hit.Clinch.NONE || isGarou(attacker)) {
-            return; // only clean hits teach, and a Garou has nothing to learn from another
+        GarouFight fight = garou(state);
+        boolean ate = fight.eating; // an Eat It: already fed (ateIt), and it teaches like a clean hit
+        fight.eating = false;
+        if (!ate) {
+            boolean floored = !guarded && (move.hit().knockdown() || move.hit().ender() == CombatMove.Hit.Ender.KNOCKDOWN);
+            addHunger(state, HUNGER_HIT_TAKEN + (floored ? HUNGER_KNOCKDOWN : 0f), now);
         }
-        FlowFight fight = state.fight();
+        if (guarded && !ate || !teaches(attacker, attackerState, moveId, move)) {
+            return; // only clean, bare-handed hits teach, and a Garou has nothing to learn from another
+        }
         int seen = fight.seen.merge(moveId, 1, Integer::sum);
         if (seen >= LEARN_HITS && !knows(target, state, moveId) && fight.learnedHere.size() < LEARN_PER_FIGHT) {
             learn(target, state, moveId);
@@ -283,9 +344,33 @@ public final class GarouStyle {
         }
     }
 
+    /**
+     * Whether a hit with {@code moveId} can teach Garou: a plain strike (not a grab, not a counter) thrown bare-handed by
+     * someone who isn't Garou. A sword cut can't be learned by a man with no sword.
+     */
+    static boolean teaches(LivingEntity attacker, CombatState attackerState, ResourceLocation moveId, CombatMove move) {
+        if (moveId == null || move == null || move.hit().clinch() != CombatMove.Hit.Clinch.NONE || isGarou(attacker)
+                || attackerState != null && attackerState.hasCounter() || !FlowSystem.bareHanded(attacker)) {
+            return false;
+        }
+        CombatStyle style = CombatData.style(CombatSystem.styleFor(attacker));
+        return style == null || style.counter().map(c -> !c.equals(moveId)).orElse(true);
+    }
+
+    /**
+     * The flow a learned move plays with while it sits on one of Mimic's buttons: Mimic to Mimic, a jab, so a string
+     * of copied moves chains like any other. A learned move that isn't on a button has no flow (it doesn't chain).
+     */
+    static MoveFlow borrowedFlow(LivingEntity entity, CombatState state, ResourceLocation moveId) {
+        if (!isGarou(entity) || !MIMIC.equals(state.flowPosition) || !mimicMoves(entity, state).contains(moveId)) {
+            return null;
+        }
+        return new MoveFlow(MIMIC, MIMIC, MoveFlow.Weight.JAB);
+    }
+
     /** "I've seen this one": the move is learned (kept by a player), the eyes flash, time slows for a beat. */
     public static void learn(LivingEntity entity, CombatState state, ResourceLocation moveId) {
-        state.fight().learnedHere.add(moveId);
+        garou(state).learnedHere.add(moveId);
         FlowBook book = book(entity);
         if (book != null) {
             book.learn(moveId.toString());
@@ -313,7 +398,8 @@ public final class GarouStyle {
 
     /** Whether {@code entity} knows {@code moveId} (learned in this fight, or kept from an earlier one). */
     public static boolean knows(LivingEntity entity, CombatState state, ResourceLocation moveId) {
-        if (state != null && state.fight != null && state.fight.learnedHere.contains(moveId)) {
+        GarouFight g = garouIfPresent(state);
+        if (g != null && g.learnedHere.contains(moveId)) {
             return true;
         }
         FlowBook book = book(entity);
@@ -321,7 +407,7 @@ public final class GarouStyle {
     }
 
     /**
-     * A learned move coming at a Garou fighter who isn't swinging: 40% of the time he guards it by himself. Rolled on
+     * A learned move coming at a Garou fighter who isn't swinging: 20% of the time ({@link #AUTO_GUARD}) he guards it by himself. Rolled on
      * the fight's own seeded generator, so a test is repeatable.
      */
     public static boolean autoGuard(LivingEntity target, CombatState state, ResourceLocation moveId) {
@@ -331,7 +417,7 @@ public final class GarouStyle {
         if (state.phase != CombatPhase.IDLE && state.phase != CombatPhase.RECOVERY) {
             return false;
         }
-        return state.fight().rolls.nextFloat() < AUTO_GUARD;
+        return garou(state).rolls.nextFloat() < AUTO_GUARD;
     }
 
     // ---------------------------------------------------------------- Mimic
@@ -352,8 +438,9 @@ public final class GarouStyle {
                 }
             }
         }
-        if (state != null && state.fight != null) {
-            for (ResourceLocation id : state.fight.learnedHere) {
+        GarouFight here = garouIfPresent(state);
+        if (here != null) {
+            for (ResourceLocation id : here.learnedHere) {
                 if (!all.contains(id) && CombatData.move(id) != null) {
                     all.add(id);
                 }
@@ -427,7 +514,7 @@ public final class GarouStyle {
     }
 
     /** The first time he's badly hurt in a fight, between moves: into Remnant, swaying, and hitting harder for it. */
-    static void dropIntoRemnant(LivingEntity entity, CombatState state, FlowFight fight) {
+    static void dropIntoRemnant(LivingEntity entity, CombatState state, GarouFight fight) {
         if (fight.remnantDropped || !hurt(entity) || state.phase != CombatPhase.IDLE || REMNANT.equals(state.flowPosition)) {
             return;
         }
@@ -447,7 +534,7 @@ public final class GarouStyle {
             return false;
         }
         long now = target.level().getGameTime();
-        if (now < state.fight().eatItReadyAt) {
+        if (now < garou(state).eatItReadyAt) {
             return false;
         }
         if (target instanceof Player player && !player.getAbilities().instabuild) {
@@ -460,7 +547,9 @@ public final class GarouStyle {
     /** Pays for an Eat It (stamina, the cooldown) and feeds Hunger; the damage and the riposte are CombatSystem's. */
     static void ateIt(LivingEntity target, CombatState state, float damageTaken) {
         long now = target.level().getGameTime();
-        state.fight().eatItReadyAt = now + EAT_IT_COOLDOWN;
+        GarouFight g = garou(state);
+        g.eatItReadyAt = now + EAT_IT_COOLDOWN;
+        g.eating = true; // the hit's own onHitTaken comes next: no second Hunger, and it may teach
         if (target instanceof Player player && !player.getAbilities().instabuild) {
             ShinobiCapability.get(player).ifPresent(d -> d.tryConsumeStamina(EAT_IT_STAMINA));
         }
@@ -478,7 +567,7 @@ public final class GarouStyle {
 
     // ---------------------------------------------------------------- Monster Mode
 
-    static void tick(LivingEntity entity, CombatState state, FlowFight fight, long now) {
+    static void tick(LivingEntity entity, CombatState state, GarouFight fight, long now) {
         tearClothes(entity, fight);
         dropIntoRemnant(entity, state, fight);
         if (fight.monsterStage == 0) {
@@ -505,7 +594,7 @@ public final class GarouStyle {
     }
 
     /** Hunger hit 100: Monster Mode. */
-    public static void enterMonster(LivingEntity entity, FlowFight fight) {
+    public static void enterMonster(LivingEntity entity, GarouFight fight) {
         fight.monsterStage = 1;
         fight.monsterTicks = 0;
         fight.monsterFed = 0f;
@@ -519,7 +608,7 @@ public final class GarouStyle {
     }
 
     /** The Awakening: once per fight. A heal, the sky darkens, the clothes shred, and a hint of something far bigger. */
-    public static void awaken(LivingEntity entity, FlowFight fight) {
+    public static void awaken(LivingEntity entity, GarouFight fight) {
         fight.monsterStage = 2;
         fight.awakenedUsed = true;
         fight.monsterFed = 0f; // a second wind: a fresh bar and a fresh feeding budget
@@ -537,7 +626,7 @@ public final class GarouStyle {
     }
 
     /** The mode burns out: exhausted for a moment, Hunger empty and frozen for a while. */
-    static void endMonster(LivingEntity entity, CombatState state, FlowFight fight, long now, boolean exhausted) {
+    static void endMonster(LivingEntity entity, CombatState state, GarouFight fight, long now, boolean exhausted) {
         fight.monsterStage = 0;
         fight.monsterTicks = 0;
         fight.hunger = 0f;
@@ -555,9 +644,10 @@ public final class GarouStyle {
     /** Ends Monster Mode at once with no exhaustion (death, a reset, commands). */
     public static void calm(LivingEntity entity) {
         CombatState state = CombatStates.getIfPresent(entity);
-        if (state != null && state.fight != null && state.fight.monsterStage > 0) {
-            endMonster(entity, state, state.fight, entity.level().getGameTime(), false);
-            state.fight.hungerFrozenUntil = 0;
+        GarouFight g = garouIfPresent(state);
+        if (g != null && g.monsterStage > 0) {
+            endMonster(entity, state, g, entity.level().getGameTime(), false);
+            g.hungerFrozenUntil = 0;
         }
     }
 
@@ -573,7 +663,7 @@ public final class GarouStyle {
     }
 
     /** GA19: the clothes tear as Hunger rises (at 50, 75 and 100), until there's art: shreds of cloth fly off. */
-    private static void tearClothes(LivingEntity entity, FlowFight fight) {
+    private static void tearClothes(LivingEntity entity, GarouFight fight) {
         int step = fight.hunger >= 100f ? 3 : fight.hunger >= 75f ? 2 : fight.hunger >= 50f ? 1 : 0;
         if (step > fight.tearShown) {
             fight.tearShown = step;

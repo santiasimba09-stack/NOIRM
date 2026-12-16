@@ -238,14 +238,14 @@ g.fmove("low_claw", "jab", "feral", "remnant", (4, 2, 4, 2), H(0, 9, 2.3, 140, 0
 g.fmove("ankle_bite", "finisher", "feral", "prowl", (10, 3, 8, 5), H(0, 25, 2.5, 150, 0.3, 18, 4, 0.9, knockdown=True, ender="knockdown"),
         low_sweep(FERAL, "right", depth=5.0), start=FERAL, sink=False)
 # --- Remnant
-g.fmove("stagger_claw", "jab", "remnant", "remnant", (4, 2, 4, 2), H(0, 9, 2.5, 120, 0.3, 8, 2, 0.3, dmg=1.1),
+g.fmove("stagger_claw", "jab", "remnant", "remnant", (4, 2, 4, 2), H(0, 9, 2.5, 120, 0.3, 8, 2, 0.3),
         hook(REMNANT, "right", twist=44, lean=14), start=REMNANT)
-g.fmove("skull_crack", "break", "remnant", "prowl", (10, 2, 7, 4), H(0, 22, 2.0, 80, 0.5, 14, 3, 0.7, dmg=1.15),
+g.fmove("skull_crack", "break", "remnant", "prowl", (10, 2, 7, 4), H(0, 22, 2.0, 80, 0.5, 14, 3, 0.7),
         (REMNANT(torso=(-20, 0, 0, -6), head=(-24, 0, 0)), REMNANT(torso=(36, 0, 0, 10), head=(28, 0, 0)).add(body=dict(pos=(0, -1.5, -3)))),
         start=REMNANT)
 g.fmove("dragging_hook", "jab", "remnant", "feral", (5, 2, 4, 2), H(0, 10, 2.5, 140, 0.4, 9, 2, 0.35),
         hook(REMNANT, "left", twist=50, lean=20, height=-70), start=REMNANT)
-g.fmove("last_bite", "finisher", "remnant", "prowl", (13, 3, 8, 5), H(0, 26, 2.4, 100, 1.1, 16, 5, 1.0, dmg=1.1, lunge=0.6, ender="splat"),
+g.fmove("last_bite", "finisher", "remnant", "prowl", (13, 3, 8, 5), H(0, 26, 2.4, 100, 1.1, 16, 5, 1.0, lunge=0.6, ender="splat"),
         knee(REMNANT, "right", height=-118), start=REMNANT)
 # --- Monster Mode (GA3: different and bigger; slower wind-ups, more posture, wider arcs)
 g.fmove("monster_rake", "jab", "prowl", "", (5, 2, 4, 2), H(0, 14, 3.0, 160, 0.6, 10, 3, 0.6, dmg=1.3, lunge=0.5),

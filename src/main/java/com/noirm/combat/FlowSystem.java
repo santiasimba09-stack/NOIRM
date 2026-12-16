@@ -4,6 +4,7 @@ import com.noirm.network.FlowPackets;
 import com.noirm.network.NoirmNetwork;
 import com.noirm.player.ShinobiCapability;
 import com.noirm.player.ShinobiData;
+import com.noirm.weapon.WeaponMoves;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
@@ -108,17 +109,48 @@ public final class FlowSystem {
     }
 
     /** True while the fighter's mode is on (Garou's Monster Mode): the positions' {@code mode} loadouts apply. */
-    public static boolean modeOn(CombatState state) {
-        return state != null && state.fight != null && state.fight.monsterStage > 0;
+    public static boolean modeOn(LivingEntity entity, CombatState state) {
+        return state != null && hooks(entity).modeOn(state);
+    }
+
+    /** True if {@code entity} fights with empty hands: no weapon moveset in the main hand, and not a weapon style. */
+    public static boolean bareHanded(LivingEntity entity) {
+        if (entity == null || WeaponMoves.styleFor(entity.getMainHandItem()) != null) {
+            return false;
+        }
+        CombatStyle style = CombatData.style(CombatSystem.styleFor(entity));
+        return style == null || !style.isWeaponStyle();
     }
 
     /**
-     * True if {@code from} (the move just thrown) continues into a string: it was a flow move, and not a finisher (a
-     * finisher closes its string, so the next press opens a fresh one and may be a dash opener).
+     * Whether {@code id} belongs to {@code entity}'s own style's flow: it starts from one of the style's positions and is
+     * the style's own move or one its hooks lend (an Eat It riposte with another style's move doesn't count).
      */
-    private static boolean midString(ResourceLocation from) {
-        CombatMove previous = from == null ? null : CombatData.move(from);
-        return previous != null && previous.flow().map(f -> f.weight() != MoveFlow.Weight.FINISHER).orElse(false);
+    static boolean ownMove(LivingEntity entity, ResourceLocation id, MoveFlow flow, FlowStyle own) {
+        ResourceLocation style = CombatSystem.styleFor(entity);
+        boolean ownId = id != null && id.getNamespace().equals(style.getNamespace()) && id.getPath().startsWith(style.getPath() + "/");
+        boolean borrowed = id != null && CombatData.move(id) != null && CombatData.move(id).flow().isEmpty();
+        return (ownId || borrowed) && own.positions().stream().anyMatch(p -> p.id().equals(flow.from()));
+    }
+
+    /** The flow {@code move} plays with for {@code entity}: its own, or one its style lends it (Garou's Mimic), or null. */
+    static MoveFlow flowFor(LivingEntity entity, CombatState state, ResourceLocation id, CombatMove move) {
+        if (move == null) {
+            return null;
+        }
+        if (move.flow().isPresent()) {
+            return move.flow().get();
+        }
+        return id == null || state == null ? null : hooks(entity).borrowedFlow(entity, state, id);
+    }
+
+    /**
+     * True if {@code from} (the move just thrown) continues into a string: it was a flow move (or a borrowed one), and
+     * not a finisher (a finisher closes its string, so the next press opens a fresh one and may be a dash opener).
+     */
+    private static boolean midString(LivingEntity entity, CombatState state, ResourceLocation from) {
+        MoveFlow flow = from == null ? null : flowFor(entity, state, from, CombatData.move(from));
+        return flow != null && flow.weight() != MoveFlow.Weight.FINISHER;
     }
 
     // ---------------------------------------------------------------- routing
@@ -135,9 +167,9 @@ public final class FlowSystem {
         if (flow == null || slot == null) {
             return null;
         }
-        boolean mid = midString(from);
+        boolean mid = midString(entity, state, from);
         FlowStyle.Position position = position(entity, state, flow);
-        FlowStyle.Loadout loadout = position.loadout(modeOn(state));
+        FlowStyle.Loadout loadout = position.loadout(modeOn(entity, state));
         if (mid && state != null && state.flowString >= flow.stringLength() - 1 && loadout.finisher().isPresent()
                 && CombatData.move(loadout.finisher().get()) != null) {
             return loadout.finisher().get();
@@ -181,7 +213,8 @@ public final class FlowSystem {
     /**
      * Whether a player may put {@code id} in a deck slot of {@code styleId}: one of the style's own flow moves, not a
      * finisher (the string's last press is the position's), not a mode-only move (Monster Mode's come with the mode),
-     * and not an opener or the counter (they come from running and parrying).
+     * and not a dash opener or the counter (they come from running and parrying). The plain light and heavy openers are
+     * ordinary deck moves (they are also the first position's defaults), so they may be picked.
      */
     public static boolean deckable(ResourceLocation styleId, ResourceLocation id) {
         CombatStyle style = CombatData.style(styleId);
@@ -189,7 +222,8 @@ public final class FlowSystem {
         if (style == null || style.flow().isEmpty() || move == null || move.flow().isEmpty()
                 || !id.getNamespace().equals(styleId.getNamespace()) || !id.getPath().startsWith(styleId.getPath() + "/")
                 || move.flow().get().weight() == MoveFlow.Weight.FINISHER
-                || style.openers().containsValue(id) || style.counter().map(id::equals).orElse(false)) {
+                || id.equals(style.openers().get(AttackInput.FORWARD_LIGHT)) || id.equals(style.openers().get(AttackInput.FORWARD_HEAVY))
+                || style.counter().map(id::equals).orElse(false)) {
             return false;
         }
         boolean inMode = false, inBase = false;
@@ -218,22 +252,21 @@ public final class FlowSystem {
 
     /** An attack started ({@code CombatSystem.startAttack}): the string count and the position move on. */
     static void onStart(LivingEntity entity, CombatState state, ResourceLocation id, CombatMove move, ResourceLocation from) {
-        if (move.flow().isEmpty()) {
-            if (flowOf(entity) != null) {
-                state.flowString = 0; // a grab or a counter breaks the string
+        FlowStyle own = flowOf(entity);
+        MoveFlow flow = flowFor(entity, state, id, move);
+        if (flow == null || own == null || !ownMove(entity, id, flow, own)) {
+            if (own != null) {
+                state.flowString = 0; // a grab, a counter or another style's move breaks the string
             }
             return;
         }
-        MoveFlow flow = move.flow().get();
-        // flowString = hits thrown in this string: the opener is hit 1.
-        state.flowString = midString(from) ? state.flowString + 1 : 1;
+        // flowString = hits thrown in this string: the opener is hit 1, the finisher the string's last (the HUD shows
+        // it); a finisher isn't "mid string", so the press after it opens a fresh string at 1.
+        state.flowString = midString(entity, state, from) ? state.flowString + 1 : 1;
         state.comboDepth = Math.max(0, state.flowString - 1);
-        if (flow.weight() == MoveFlow.Weight.FINISHER) {
-            state.flowString = 0; // the finisher closes the string: what follows is a fresh one
-        }
         state.flowPosition = flow.end();
         state.flowStyle = CombatSystem.styleFor(entity);
-        strikeFx(entity, state, id, move, flowOf(entity));
+        strikeFx(entity, state, id, move, own);
     }
 
     /**
@@ -254,7 +287,7 @@ public final class FlowSystem {
         if (copied != null) {
             return copied;
         }
-        return position.loadout(modeOn(state)).stance();
+        return position.loadout(modeOn(entity, state)).stance();
     }
 
     /** The trail a flow strike leaves: the style's colour (dark red for Garou's mastered moves), brighter with mastery. */
@@ -264,17 +297,23 @@ public final class FlowSystem {
         }
         int colour = hooks(entity).trailColour(entity, state, moveId, flow.trail().color());
         float intensity = 0.35f + 0.65f * Math.min(1f, mastery(entity, moveId) / 3f);
-        if (modeOn(state)) {
+        if (modeOn(entity, state)) {
             intensity = 1f;
         }
         int ticks = Math.round(move.timing().windup() + move.timing().active()) + 3;
         NoirmNetwork.sendToTrackingAndSelf(entity, new FlowPackets.StrikeFx(entity.getId(), colour, flow.trail().kind(), intensity, ticks));
     }
 
-    /** Hit, or out of combat: back to the first position, the string gone. */
+    /** Out of combat: back to the first position, the string gone. */
     static void reset(CombatState state) {
         state.flowString = 0;
         state.flowPosition = null;
+    }
+
+    /** Hit: the string is gone and you're back in the first position, unless your style keeps you somewhere (Remnant). */
+    static void resetAfterHit(LivingEntity entity, CombatState state) {
+        state.flowString = 0;
+        state.flowPosition = flowOf(entity) == null ? null : hooks(entity).positionAfterHit(entity, state);
     }
 
     // ---------------------------------------------------------------- numbers
@@ -356,7 +395,9 @@ public final class FlowSystem {
     static void onHitLanded(LivingEntity attacker, CombatState attackerState, LivingEntity target, CombatState targetState,
                             ResourceLocation moveId, CombatMove move, boolean guarded) {
         long now = attacker.level().getGameTime();
-        if (!guarded && move.flow().isPresent() && attacker instanceof Player player) {
+        FlowStyle own = flowOf(attacker);
+        if (!guarded && move.flow().isPresent() && own != null && ownMove(attacker, moveId, move.flow().get(), own)
+                && worthMastering(target) && attacker instanceof Player player) {
             ShinobiCapability.get(player).ifPresent(d -> d.flow().addHit(moveId.toString()));
         }
         exchangeHit(attacker, attackerState, target, now);
@@ -370,6 +411,12 @@ public final class FlowSystem {
             attacker.setDeltaMovement(back.x, Math.max(attacker.getDeltaMovement().y, 0.05), back.z);
             attacker.hurtMarked = true;
         }
+    }
+
+    /** Mastery grows only on someone who fights back (players, ninjas, monsters), not on a cow or a training dummy. */
+    static boolean worthMastering(LivingEntity target) {
+        return target instanceof Player || target instanceof net.minecraft.world.entity.monster.Enemy
+                || target instanceof CombatListener;
     }
 
     private static void exchangeHit(LivingEntity self, CombatState state, LivingEntity other, long now) {
@@ -403,7 +450,7 @@ public final class FlowSystem {
         return e instanceof LivingEntity living && living.isAlive() ? living : null;
     }
 
-    /** Every tick ({@code CombatSystem.tick}): exchanges close, fights end, Garou's mode runs, the HUD syncs. */
+    /** Every tick ({@code CombatSystem.tick}): exchanges close, fights end, the style's own tick runs, the HUD syncs. */
     static void tick(LivingEntity entity, CombatState state) {
         FlowFight fight = state.fight;
         if (fight != null) {
@@ -414,14 +461,17 @@ public final class FlowSystem {
             if (fight.touched == 0) {
                 fight.touched = now;
             }
+            ResourceLocation style = CombatSystem.styleFor(entity);
+            if (fight.hooksStyle != null && !fight.hooksStyle.equals(style)) {
+                // switched style mid-fight (a weapon, the style menu): the old style winds down by its own rules
+                HOOKS.getOrDefault(fight.hooksStyle, FlowHooks.NONE).onStyleLeft(entity, state, fight);
+            }
+            fight.hooksStyle = style;
+            FlowHooks hooks = hooks(entity);
             long quiet = now - Math.max(fight.touched, Math.max(state.lastHitDealt, state.lastHitTaken));
-            if (quiet > FIGHT_END_TICKS && fight.monsterStage == 0) {
+            if (quiet > FIGHT_END_TICKS && !hooks.keepFightAlive(state)) {
                 state.fight = null; // the fight is over
             } else {
-                FlowHooks hooks = hooks(entity);
-                if (hooks == FlowHooks.NONE && fight.monsterStage > 0) {
-                    GarouStyle.calm(entity); // switched style mid-mode: the mode ends, no exhaustion
-                }
                 hooks.tick(entity, state, fight, now);
             }
         }
@@ -436,8 +486,9 @@ public final class FlowSystem {
         String style = flow == null ? "" : CombatSystem.styleFor(player).toString();
         String position = flow == null ? "" : position(player, state, flow).id();
         int hits = flow == null ? 0 : liveHits(state);
-        float resource = flow == null || state.fight == null ? 0f : state.fight.hunger;
-        int stage = state.fight == null ? 0 : state.fight.monsterStage;
+        FlowHooks hooks = hooks(player);
+        float resource = flow == null ? 0f : hooks.resource(state);
+        int stage = flow == null ? 0 : hooks.modeStage(state);
         int hash = java.util.Objects.hash(style, position, hits, Math.round(resource), stage, state.combatMode);
         if (hash == state.flowSyncHash) {
             return;
