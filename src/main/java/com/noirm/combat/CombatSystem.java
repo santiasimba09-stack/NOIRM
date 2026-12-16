@@ -1279,7 +1279,7 @@ public final class CombatSystem {
             outcome = Outcome.HIT;
         }
         if ((outcome == Outcome.GUARDED || outcome == Outcome.PARRIED) && move.hit().clinch() == CombatMove.Hit.Clinch.NONE
-                && FlowSystem.canEatIt(target, targetState)) {
+                && !move.hit().guardBreak() && FlowSystem.canEatIt(target, targetState)) {
             eatIt(attacker, attackerState, target, targetState, move);
             return;
         }
@@ -1305,14 +1305,11 @@ public final class CombatSystem {
         targetState.lastHitTaken = now;
         // Gentle Fist (Byakugan open): more posture damage, and a guard keeps out less.
         boolean gentleFist = Byakugan.isActive(attacker);
-        float posture = hit.posture() * (gentleFist ? Byakugan.GENTLE_FIST_POSTURE : 1f);
-        float damage = hit.damage() * Perception.damageMultiplier(attacker) + weaponDamage(attacker, target, hit.damage());
-        // Chakra reinforcement: Reserves and CTL harden the fist (or the blade's edge); costs a little chakra.
-        damage *= ChakraReinforcement.strike(attacker, target, target.position().add(0, target.getBbHeight() * 0.6, 0));
-        if (attackerState.dashStrike) {
-            damage *= DASH_STRIKE_DAMAGE;
-            posture *= DASH_STRIKE_POSTURE;
-        }
+        Strike strike = strike(attacker, attackerState, target, targetState, move, gentleFist);
+        float damage = strike.damage();
+        float posture = strike.posture();
+        StyleIdentity style = StyleSystem.identityOf(attacker);
+        CombatMove.Effects effects = move.effects();
         if (guardBroken) {
             damage *= GUARD_BREAK_DAMAGE;
         }
@@ -1322,25 +1319,6 @@ public final class CombatSystem {
             attackerState.counterTicks = 0;
             CombatEffects.counterHit(attacker, target);
         }
-        // The attacker's style and the move's own hooks: backstab, aerial, momentum.
-        StyleIdentity style = StyleSystem.identityOf(attacker);
-        CombatMove.Effects effects = move.effects();
-        float backstab = style.strike().backstab() * effects.backstab();
-        if (backstab > 1f && isBehind(attacker, target)) {
-            damage *= backstab;
-            CombatEffects.backstab(attacker, target);
-        }
-        float aerial = style.strike().aerial() * effects.aerial();
-        if (aerial != 1f && !attacker.onGround() && !attacker.isInWater()) {
-            damage *= aerial;
-            posture *= aerial;
-        }
-        if (style.strike().momentum() > 0f && attackerState.comboDepth > 0) {
-            damage *= 1f + Math.min(style.strike().momentumMax(), style.strike().momentum() * attackerState.comboDepth);
-        }
-        // The redesign: move mastery, the style circle, Garou's exchanges and Monster Mode (both sides).
-        damage *= FlowSystem.damageMultiplier(attacker, attackerState, attackerState.moveId, move) * FlowSystem.damageTaken(target, targetState);
-        posture *= FlowSystem.postureMultiplier(attacker, attackerState, attackerState.moveId, move, target);
         // The defender's style: an armoured strike in progress shrugs off part of the hit and doesn't flinch.
         StyleIdentity.Guard defence = StyleSystem.identityOf(target).guard();
         float armour = armourOf(targetState);
@@ -1459,16 +1437,58 @@ public final class CombatSystem {
         }
     }
 
+    /** The attacker's side of a blow's numbers: what it would do before guard, counter, armour and juggling. */
+    record Strike(float damage, float posture) {}
+
+    /**
+     * A blow's damage and posture from the attacker's side: the move, Perception, the weapon, chakra reinforcement, a
+     * dash, a backstab, the air, momentum and the flow styles (mastery, the circle, Garou's modes, both sides). Shared
+     * by a normal hit and Eat It, so an eaten blow is the same blow, only halved.
+     */
+    private static Strike strike(LivingEntity attacker, CombatState attackerState, LivingEntity target, CombatState targetState,
+                                 CombatMove move, boolean gentleFist) {
+        CombatMove.Hit hit = move.hit();
+        float posture = hit.posture() * (gentleFist ? Byakugan.GENTLE_FIST_POSTURE : 1f);
+        float damage = hit.damage() * Perception.damageMultiplier(attacker) + weaponDamage(attacker, target, hit.damage());
+        // Chakra reinforcement: Reserves and CTL harden the fist (or the blade's edge); costs a little chakra.
+        damage *= ChakraReinforcement.strike(attacker, target, target.position().add(0, target.getBbHeight() * 0.6, 0));
+        if (attackerState.dashStrike) {
+            damage *= DASH_STRIKE_DAMAGE;
+            posture *= DASH_STRIKE_POSTURE;
+        }
+        // The attacker's style and the move's own hooks: backstab, aerial, momentum.
+        StyleIdentity style = StyleSystem.identityOf(attacker);
+        CombatMove.Effects effects = move.effects();
+        float backstab = style.strike().backstab() * effects.backstab();
+        if (backstab > 1f && isBehind(attacker, target)) {
+            damage *= backstab;
+            CombatEffects.backstab(attacker, target);
+        }
+        float aerial = style.strike().aerial() * effects.aerial();
+        if (aerial != 1f && !attacker.onGround() && !attacker.isInWater()) {
+            damage *= aerial;
+            posture *= aerial;
+        }
+        if (style.strike().momentum() > 0f && attackerState.comboDepth > 0) {
+            damage *= 1f + Math.min(style.strike().momentumMax(), style.strike().momentum() * attackerState.comboDepth);
+        }
+        // The redesign: move mastery, the style circle, Garou's exchanges and Monster Mode (both sides).
+        damage *= FlowSystem.damageMultiplier(attacker, attackerState, attackerState.moveId, move) * FlowSystem.damageTaken(target, targetState);
+        posture *= FlowSystem.postureMultiplier(attacker, attackerState, attackerState.moveId, move, target);
+        return new Strike(damage, posture);
+    }
+
     /**
      * Garou's Eat It: guard + sneak as a hit lands. He takes it at half damage on purpose (a little comes back as
      * health, Hunger rises) and throws the very same move straight back (GarouStyle).
      */
     private static void eatIt(LivingEntity attacker, CombatState attackerState, LivingEntity target, CombatState targetState, CombatMove move) {
         long now = attacker.level().getGameTime();
-        float damage = move.hit().damage() * Perception.damageMultiplier(attacker)
-                * FlowSystem.damageMultiplier(attacker, attackerState, attackerState.moveId, move) * FlowSystem.eatItShare(target)
-                * FlowSystem.damageTaken(target, targetState);
+        Strike strike = strike(attacker, attackerState, target, targetState, move, Byakugan.isActive(attacker));
+        float damage = strike.damage() * FlowSystem.eatItShare(target);
         targetState.lastHitTaken = now;
+        // eating it is still taking it: the blow rocks him like a guarded one (and can break him)
+        addPosture(target, targetState, strike.posture() * StyleSystem.identityOf(target).guard().posture());
         boolean hurt;
         applyingHit = true;
         try {
@@ -1493,6 +1513,8 @@ public final class CombatSystem {
         if (!startAttack(target, targetState, AttackInput.LIGHT)) {
             targetState.riposte = false;
             targetState.riposteMove = null;
+        } else {
+            targetState.counterArmed = false; // a fast answer, not a counter: it can be guarded
         }
     }
 

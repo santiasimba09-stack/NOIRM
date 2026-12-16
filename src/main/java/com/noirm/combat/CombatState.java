@@ -144,7 +144,7 @@ public final class CombatState {
     /** The position the fighter stands in (null = the style's first), and the style it belongs to (a switch resets it). */
     String flowPosition;
     ResourceLocation flowStyle;
-    /** Hits so far in the current flow string (0 = the opener; -1 right after a finisher closed one). */
+    /** Hits thrown in the current flow string: 0 = none yet, the opener is 1, the finisher the string's last. */
     int flowString;
     /** The move an Eat It counter throws back (a copy of the one that hit), or null for the style's counter. */
     ResourceLocation riposteMove;

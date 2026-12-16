@@ -126,22 +126,31 @@ public final class FlowSystem {
      * Whether {@code id} belongs to {@code entity}'s own style's flow: it starts from one of the style's positions and is
      * the style's own move or one its hooks lend (an Eat It riposte with another style's move doesn't count).
      */
-    static boolean ownMove(LivingEntity entity, ResourceLocation id, MoveFlow flow, FlowStyle own) {
+    static boolean ownMove(LivingEntity entity, CombatState state, ResourceLocation id, MoveFlow flow, FlowStyle own) {
+        boolean borrowed = id != null && state != null && !styleMove(entity, id) && hooks(entity).borrowedFlow(entity, state, id) != null;
+        return (styleMove(entity, id) || borrowed) && own.positions().stream().anyMatch(p -> p.id().equals(flow.from()));
+    }
+
+    /** True if {@code id} is one of {@code entity}'s current style's own moves ({@code noirm:garou/...} for Garou). */
+    static boolean styleMove(LivingEntity entity, ResourceLocation id) {
         ResourceLocation style = CombatSystem.styleFor(entity);
-        boolean ownId = id != null && id.getNamespace().equals(style.getNamespace()) && id.getPath().startsWith(style.getPath() + "/");
-        boolean borrowed = id != null && CombatData.move(id) != null && CombatData.move(id).flow().isEmpty();
-        return (ownId || borrowed) && own.positions().stream().anyMatch(p -> p.id().equals(flow.from()));
+        return id != null && id.getNamespace().equals(style.getNamespace()) && id.getPath().startsWith(style.getPath() + "/");
     }
 
     /** The flow {@code move} plays with for {@code entity}: its own, or one its style lends it (Garou's Mimic), or null. */
-    static MoveFlow flowFor(LivingEntity entity, CombatState state, ResourceLocation id, CombatMove move) {
+    public static MoveFlow flowFor(LivingEntity entity, CombatState state, ResourceLocation id, CombatMove move) {
         if (move == null) {
             return null;
         }
-        if (move.flow().isPresent()) {
-            return move.flow().get();
+        if (id != null && state != null && !styleMove(entity, id)) {
+            // another style's move (Garou's copied ones, Untrained moves and fragments included): the style may lend
+            // it a flow of its own, so it chains like the style's own moves
+            MoveFlow lent = hooks(entity).borrowedFlow(entity, state, id);
+            if (lent != null) {
+                return lent;
+            }
         }
-        return id == null || state == null ? null : hooks(entity).borrowedFlow(entity, state, id);
+        return move.flow().orElse(null);
     }
 
     /**
@@ -254,7 +263,7 @@ public final class FlowSystem {
     static void onStart(LivingEntity entity, CombatState state, ResourceLocation id, CombatMove move, ResourceLocation from) {
         FlowStyle own = flowOf(entity);
         MoveFlow flow = flowFor(entity, state, id, move);
-        if (flow == null || own == null || !ownMove(entity, id, flow, own)) {
+        if (flow == null || own == null || !ownMove(entity, state, id, flow, own)) {
             if (own != null) {
                 state.flowString = 0; // a grab, a counter or another style's move breaks the string
             }
@@ -396,7 +405,7 @@ public final class FlowSystem {
                             ResourceLocation moveId, CombatMove move, boolean guarded) {
         long now = attacker.level().getGameTime();
         FlowStyle own = flowOf(attacker);
-        if (!guarded && move.flow().isPresent() && own != null && ownMove(attacker, moveId, move.flow().get(), own)
+        if (!guarded && move.flow().isPresent() && own != null && ownMove(attacker, attackerState, moveId, move.flow().get(), own)
                 && worthMastering(target) && attacker instanceof Player player) {
             ShinobiCapability.get(player).ifPresent(d -> d.flow().addHit(moveId.toString()));
         }
@@ -469,7 +478,7 @@ public final class FlowSystem {
             fight.hooksStyle = style;
             FlowHooks hooks = hooks(entity);
             long quiet = now - Math.max(fight.touched, Math.max(state.lastHitDealt, state.lastHitTaken));
-            if (quiet > FIGHT_END_TICKS && !hooks.keepFightAlive(state)) {
+            if (quiet > FIGHT_END_TICKS && !hooks.keepFightAlive(state, quiet, now)) {
                 state.fight = null; // the fight is over
             } else {
                 hooks.tick(entity, state, fight, now);

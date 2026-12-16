@@ -64,6 +64,10 @@ public final class GarouStyle {
     public static final int EXHAUST_TICKS = 100, HUNGER_FROZEN_TICKS = 400;
     public static final float EAT_IT_STAMINA = 15f, EAT_IT_TAKEN = 0.5f, EAT_IT_HEAL = 0.4f;
     public static final int EAT_IT_COOLDOWN = 40;
+    /** A Garou NPC turns this share of its guards into Eat It. */
+    public static final float NPC_EAT_IT_CHANCE = 0.4f;
+    /** After a once-a-fight limit is used, the fight lasts at least this long after the last blow: 1 minute. */
+    public static final long FIGHT_MEMORY_TICKS = 1200L;
     public static final int LEARN_HITS = 2, LEARN_PER_FIGHT = 3, MIMIC_SLOTS = 3;
     public static final float AUTO_GUARD = 0.2f;
     public static final int EARLY_EXCHANGES = 2;
@@ -136,8 +140,15 @@ public final class GarouStyle {
         }
 
         @Override
-        public boolean keepFightAlive(CombatState state) {
-            return stage(state) > 0; // the mode runs its course even if nobody is hitting
+        public boolean keepFightAlive(CombatState state, long quiet, long now) {
+            GarouFight g = garouIfPresent(state);
+            if (g == null) {
+                return false;
+            }
+            // the mode runs its course even if nobody is hitting; the burn-out freeze lasts its time; and the
+            // once-a-fight limits (three moves learned, one Awakening, one drop into Remnant) outlast a short pause
+            boolean usedOnce = g.awakenedUsed || g.remnantDropped || !g.learnedHere.isEmpty();
+            return g.monsterStage > 0 || now < g.hungerFrozenUntil || usedOnce && quiet <= FIGHT_MEMORY_TICKS;
         }
 
         @Override
@@ -147,6 +158,11 @@ public final class GarouStyle {
                 // drawing a weapon mid-mode ends the mode the hard way: exhausted, Hunger frozen
                 endMonster(entity, state, g, entity.level().getGameTime(), true);
             }
+        }
+
+        @Override
+        public float npcSneakGuardChance() {
+            return NPC_EAT_IT_CHANCE;
         }
 
         @Override
@@ -242,10 +258,20 @@ public final class GarouStyle {
         if (mastered(attacker, moveId)) {
             m *= MASTERED_DAMAGE;
         }
-        if (REMNANT.equals(state.flowPosition) && hurt(attacker)) {
+        if (hurt(attacker) && fromRemnant(attacker, state, moveId)) {
             m *= REMNANT_DAMAGE;
         }
         return m;
+    }
+
+    /**
+     * True if {@code moveId} is thrown from Remnant. Asked of the move, not of where he stands: by the time the blow
+     * lands the move has already carried him to its end position.
+     */
+    static boolean fromRemnant(LivingEntity attacker, CombatState state, ResourceLocation moveId) {
+        CombatMove move = moveId == null ? null : CombatData.move(moveId);
+        MoveFlow flow = move == null ? null : FlowSystem.flowFor(attacker, state, moveId, move);
+        return flow != null && REMNANT.equals(flow.from());
     }
 
     public static float postureMultiplier(CombatState state) {
@@ -298,8 +324,8 @@ public final class GarouStyle {
     }
 
     static void onHitLanded(LivingEntity attacker, CombatState state, LivingEntity target, ResourceLocation moveId, boolean guarded) {
-        if (!isGarou(attacker)) {
-            return;
+        if (!isGarou(attacker) || !FlowSystem.worthMastering(target)) {
+            return; // a cow or a training dummy feeds no Hunger and trains no copied move
         }
         long now = attacker.level().getGameTime();
         addHunger(state, garou(state).monsterStage > 0 ? MONSTER_FEED : HUNGER_HIT_LANDED, now);
@@ -353,8 +379,10 @@ public final class GarouStyle {
                 || attackerState != null && attackerState.hasCounter() || !FlowSystem.bareHanded(attacker)) {
             return false;
         }
+        // a counter is a counter whatever style throws it: the style's own, or the shared one styles without fall back on
+        // (the hit clears the counter flag before the hooks run, so the move itself is what tells)
         CombatStyle style = CombatData.style(CombatSystem.styleFor(attacker));
-        return style == null || style.counter().map(c -> !c.equals(moveId)).orElse(true);
+        return !moveId.equals(CombatStyle.DEFAULT_COUNTER) && (style == null || !moveId.equals(style.counterMove()));
     }
 
     /**
@@ -641,7 +669,7 @@ public final class GarouStyle {
         state.markDirty();
     }
 
-    /** Ends Monster Mode at once with no exhaustion (death, a reset, commands). */
+    /** Ends Monster Mode at once with no exhaustion (the flow commands and game tests). */
     public static void calm(LivingEntity entity) {
         CombatState state = CombatStates.getIfPresent(entity);
         GarouFight g = garouIfPresent(state);

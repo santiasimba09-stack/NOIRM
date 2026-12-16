@@ -335,7 +335,12 @@ public final class FlowGameTests {
         state.setFlowPosition("prowl");
         GarouStyle.HOOKS.tick(player, state, fight, 2L);
         helper.assertTrue("prowl".equals(state.flowPosition()), "only once a fight");
-        near(helper, healthy, GarouStyle.damageMultiplier(player, state, claw), "no bonus outside Remnant");
+        // the bonus follows where the move starts, not where he stands when it lands (it has carried him on by then)
+        near(helper, healthy * GarouStyle.REMNANT_DAMAGE, GarouStyle.damageMultiplier(player, state, claw),
+                "a Remnant move keeps its bonus wherever it ends");
+        ResourceLocation rake = Noirm.id("garou/fang_rake");
+        state.setFlowPosition(GarouStyle.REMNANT);
+        near(helper, healthy, GarouStyle.damageMultiplier(player, state, rake), "a Prowl move gets none, even standing in Remnant");
         helper.succeed();
     }
 
@@ -539,6 +544,12 @@ public final class FlowGameTests {
             GarouStyle.HOOKS.onHitTaken(player, state, academy, theirs, hook, CombatData.move(hook), false);
         }
         helper.assertFalse(GarouStyle.knows(player, state, hook), "an armed blow teaches nothing");
+        academy.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.ItemStack.EMPTY);
+        ResourceLocation counter = com.noirm.combat.CombatStyle.DEFAULT_COUNTER;
+        for (int n = 0; n < GarouStyle.LEARN_HITS; n++) {
+            GarouStyle.HOOKS.onHitTaken(player, state, academy, theirs, counter, CombatData.move(counter), false);
+        }
+        helper.assertFalse(GarouStyle.knows(player, state, counter), "a counter teaches nothing (it isn't a move you string)");
         clearAround(helper);
         helper.succeed();
     }
@@ -557,6 +568,12 @@ public final class FlowGameTests {
         helper.assertTrue(flow != null && GarouStyle.MIMIC.equals(flow.from()) && GarouStyle.MIMIC.equals(flow.end())
                 && flow.weight() == MoveFlow.Weight.JAB, "on a button in Mimic: a Mimic jab, " + flow);
         helper.assertTrue(GarouStyle.HOOKS.borrowedFlow(player, state, Noirm.id("basic/hook")) == null, "a move he never learned: none");
+        // a copied move that has a flow of its own (Untrained's, a fragment) still plays as Mimic's while it's on a button
+        ResourceLocation untrained = Noirm.id("untrained/jab");
+        data(player).flow().learn(untrained.toString());
+        MoveFlow lent = FlowSystem.flowFor(player, state, untrained, CombatData.move(untrained));
+        helper.assertTrue(lent != null && GarouStyle.MIMIC.equals(lent.from()) && GarouStyle.MIMIC.equals(lent.end()),
+                "Untrained's jab from Mimic chains as Mimic's: " + lent);
         helper.succeed();
     }
 

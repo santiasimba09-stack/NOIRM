@@ -658,7 +658,7 @@ Squared and Scrappy, strings of 4, nothing to learn. Bandits and most ninjas kee
 **Garou** (the Human Monster, One Punch Man):
 - Positions: Prowl, Mimic, Feral, Remnant. Mimic's buttons throw the moves he has learned from others.
 - **Remnant** (he fights better hurt): the first time he falls under half health in a fight, between moves, he drops
-  into Remnant; Remnant's moves hit 15% harder while he stays under half health, and a hit taken there keeps him
+  into Remnant; moves thrown from Remnant hit 15% harder while he stays under half health, and a hit taken there keeps him
   in Remnant (anywhere else a hit sends him back to Prowl).
 - Monster Mode has its own stance (lower, arms wide, panting faster), the same in every position.
 - **Hunger** (0–100) fills as he lands hits (+5), takes them (+10), is knocked down (+20) or eats one (+15).
@@ -669,7 +669,9 @@ Squared and Scrappy, strings of 4, nothing to learn. Bandits and most ninjas kee
 - **Awakened**: in Monster Mode, dropping under 35% health wakes the second stage once a
   fight (45% more damage, 30% less taken, a 20% heal). The cosmic hint (GA17) is a line of text, nothing more.
 - **Learning** (GA6): two clean hits from the same move teach it (three moves a fight). Only bare-handed strikes
-  teach: no sword cuts, no grabs, no counters. A player keeps them in the
+  teach: no sword cuts, no grabs, no counters. Cows and training dummies feed no
+  Hunger and train nothing. The once-a-fight limits (three moves, one Awakening, one Remnant drop) last until a
+  minute after the last blow. A player keeps them in the
   style book; he then guards a learned move by himself 20% of the time when he isn't swinging (he keeps
   at most 12 learned moves; the oldest unmastered one goes first), and 20 landings master it (+10% damage).
   Moves seen from the other four new styles are kept as **fragments** (GA27). PvP works the same way (GA8).
@@ -679,7 +681,9 @@ Squared and Scrappy, strings of 4, nothing to learn. Bandits and most ninjas kee
   move loses its pin. A screen for the book comes later; the commands come first.
 - **Eat It** (GA29): guard and sneak as a hit lands to take half of it, heal 40% of that back and throw the same
   move straight back. An eaten hit feeds Hunger once (+15) and counts as a clean hit for learning; against an
-  armed blow he throws his own counter instead of copying it.
+  armed blow he throws his own counter instead of copying it. It is the same blow, only halved (weapon, chakra,
+  backstab and momentum all count), it costs posture like a guarded hit, a guard break beats it, and his answer
+  is fast but can be guarded (it isn't a counter).
 - **Mimic strings**: a learned move on one of Mimic's buttons plays as a Mimic-to-Mimic jab, so copied moves chain
   into a string like his own.
 - **The mentor** (T15): `masters/garou.json`. Beat Garou in a spar, then clear a **Hero Hunt** (his lesson's

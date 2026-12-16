@@ -142,8 +142,6 @@ public class NinjaFightGoal extends Goal {
     static final float FLOW_FULL_STRING = 0.5f;
     /** Odds of each flow press after the first: heavy (a break that moves position) and third (the third deck slot). */
     static final float FLOW_HEAVY = 0.25f, FLOW_THIRD = 0.25f;
-    /** A Garou ninja who raises his guard eats the hit on purpose this often (Eat It, GA29). */
-    static final float EAT_IT_CHANCE = 0.4f;
 
     private static final ResourceLocation SUBSTITUTION = com.noirm.Noirm.id("universal/substitution");
     /** The ninja evasions (data/noirm/combat/evasions) and how often a ninja who has them reaches for them. */
@@ -685,8 +683,8 @@ public class NinjaFightGoal extends Goal {
             ninja.stopUsingItem();
             drawTicks = 0;
             CombatSystem.setGuard(ninja, true);
-            if (com.noirm.combat.GarouStyle.isGarou(ninja) && ninja.getRandom().nextFloat() < EAT_IT_CHANCE) {
-                ninja.setShiftKeyDown(true); // guard + sneak: Eat It, half the hit and the move thrown straight back
+            if (ninja.getRandom().nextFloat() < com.noirm.combat.FlowSystem.hooks(ninja).npcSneakGuardChance()) {
+                ninja.setShiftKeyDown(true); // guard + sneak: Garou's Eat It, half the hit and the move thrown straight back
             }
             guardTicks = shield ? 25 : guard.counter() ? COUNTER_GUARD_TICKS : 15;
         } else {

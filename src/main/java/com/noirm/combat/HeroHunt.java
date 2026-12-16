@@ -100,12 +100,15 @@ public final class HeroHunt {
         public long nextWaveAt;
         long lastNear;
         /** Where each hero was last seen loaded: one in an unloaded chunk still counts as near if the player is near it. */
-        final Map<UUID, Vec3> lastSeen = new HashMap<>();
+        final Map<UUID, Seen> lastSeen = new HashMap<>();
 
         Hunt(UUID player) {
             this.player = player;
         }
     }
+
+    /** Where a hero was last seen: its dimension and position. */
+    record Seen(net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> dimension, Vec3 pos) {}
 
     private static final Map<UUID, Hunt> HUNTS = new HashMap<>();
     /** Hero UUID → the hunted player's UUID. */
@@ -143,7 +146,6 @@ public final class HeroHunt {
 
     // ------------------------------------------------------------ start, waves, end
 
-    /** Starts {@code player}'s hunt (its first wave comes at once). Null if one is already running. */
     /** Ticks until {@code player} may call another hunt without cheats (0 = now). */
     public static long cooldownLeft(Player player) {
         var saved = player.getPersistentData();
@@ -154,6 +156,7 @@ public final class HeroHunt {
         return since < 0 || since >= START_COOLDOWN ? 0 : START_COOLDOWN - since;
     }
 
+    /** Starts {@code player}'s hunt (its first wave comes at once). Null if one is already running. */
     public static Hunt start(ServerPlayer player) {
         if (!(player.level() instanceof ServerLevel level) || HUNTS.containsKey(player.getUUID())) {
             return null;
@@ -303,14 +306,15 @@ public final class HeroHunt {
         boolean near = false;
         for (UUID id : hunt.heroes) {
             if (level.getEntity(id) instanceof SparringNinja hero) {
-                hunt.lastSeen.put(id, hero.position());
+                hunt.lastSeen.put(id, new Seen(level.dimension(), hero.position()));
                 near |= hero.distanceTo(player) <= ESCAPE_RANGE;
                 if (hero.getTarget() == null) {
                     hero.setTarget(player);
                 }
             } else {
-                Vec3 seen = hunt.lastSeen.get(id); // its chunk unloaded: near if the player stayed near where it was
-                near |= seen != null && seen.distanceTo(player.position()) <= ESCAPE_RANGE;
+                Seen seen = hunt.lastSeen.get(id); // its chunk unloaded: near if the player stayed near where it was
+                near |= seen != null && seen.dimension().equals(player.level().dimension())
+                        && seen.pos().distanceTo(player.position()) <= ESCAPE_RANGE;
             }
         }
         if (near || hunt.heroes.isEmpty()) {

@@ -88,13 +88,21 @@ public interface FlowHooks {
         return 0f;
     }
 
-    /** True while the fight must not end yet even though nobody is hitting (a mode still running). */
-    default boolean keepFightAlive(CombatState state) {
+    /**
+     * True while the fight must not end yet even though nobody has hit anyone for {@code quiet} ticks (a mode still
+     * running, or once-a-fight limits that a short pause mustn't reset).
+     */
+    default boolean keepFightAlive(CombatState state, long quiet, long now) {
         return false;
     }
 
     /** The fighter switched to another style (a weapon, the style menu) while this one's fight was on. */
     default void onStyleLeft(LivingEntity entity, CombatState state, FlowFight fight) {}
+
+    /** How often an NPC of this style adds sneak to a guard (Garou's Eat It), 0-1. */
+    default float npcSneakGuardChance() {
+        return 0f;
+    }
 
     // ---------------------------------------------------------------- positions
 

@@ -60,6 +60,12 @@ public final class StyleTrails {
     private static final Map<LivingEntity, Deque<Sample>[]> TRAILS = new WeakHashMap<>();
     private static final Map<LivingEntity, Fx> DRAWING = new WeakHashMap<>();
 
+    /**
+     * True while the level's entities are drawn (sky done, entities not yet): the only time a sample is a real world
+     * position. The inventory screen draws the player too, at a made-up spot, and must not leave samples there.
+     */
+    private static boolean inWorld;
+
     private StyleTrails() {}
 
     public static void strike(FlowPackets.StrikeFx fx) {
@@ -81,7 +87,7 @@ public final class StyleTrails {
         public void render(PoseStack poseStack, MultiBufferSource buffers, int light, T entity, float limbSwing, float limbSwingAmount,
                            float partialTick, float ageInTicks, float netHeadYaw, float headPitch) {
             Fx fx = ACTIVE.get(entity.getId());
-            if (fx == null || entity.isInvisible()) {
+            if (fx == null || entity.isInvisible() || !inWorld) {
                 return;
             }
             if (entity.level().getGameTime() > fx.until) {
@@ -128,6 +134,11 @@ public final class StyleTrails {
 
     @SubscribeEvent
     public static void draw(RenderLevelStageEvent event) {
+        if (event.getStage() == RenderLevelStageEvent.Stage.AFTER_SKY) {
+            inWorld = true;
+        } else if (event.getStage() == RenderLevelStageEvent.Stage.AFTER_ENTITIES) {
+            inWorld = false;
+        }
         if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_PARTICLES || TRAILS.isEmpty()) {
             return;
         }
