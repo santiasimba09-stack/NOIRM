@@ -97,7 +97,7 @@ and the four `data/noirm/jutsu/mangekyo/kamui*.json`).
 taking a ninja whole and letting it out, a short charge tearing, swallowing and firing back a kunai, same-origin
 users, a transplanted eye opening its first owner's space, the phase and its gap (no blows, jutsu or items while
 phased, the veil, solidifying for free), walking through a wall, the store saved and read back, dying inside, the exit point, the stepping stones,
-the void catch, coming out on ground and never on lava or under fire.
+the void catch, coming out on ground and never on lava or in a berry bush.
 
 ### Not yet
 Playing it in the real client: the HUD, the vortex, the sky and the twist were written but have only been looked

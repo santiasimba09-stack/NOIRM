@@ -405,13 +405,13 @@ public final class KamuiGameTests {
             helper.assertTrue(level.getFluidState(feet.below()).isEmpty() && level.getFluidState(feet).isEmpty(),
                     "not on or in lava: " + overLava);
         }
-        // And a fire at head height is no place to stand either.
-        helper.setBlock(new BlockPos(1, 0, 1), Blocks.STONE);
-        helper.setBlock(new BlockPos(1, 2, 1), Blocks.FIRE);
-        Vec3 underFire = KamuiSpace.safeSpot(level, helper.absoluteVec(new Vec3(1.5, 1, 1.5)));
-        helper.assertTrue(underFire == null || Math.abs(underFire.y - helper.absoluteVec(new Vec3(0, 1, 0)).y) > 0.01,
-                "not under a fire: " + underFire);
-        helper.setBlock(new BlockPos(1, 2, 1), Blocks.AIR);
+        // And a berry bush is no place to stand either (it scratches).
+        helper.setBlock(new BlockPos(1, 0, 1), Blocks.GRASS_BLOCK);
+        helper.setBlock(new BlockPos(1, 1, 1), Blocks.SWEET_BERRY_BUSH);
+        Vec3 inBush = KamuiSpace.safeSpot(level, helper.absoluteVec(new Vec3(1.5, 1, 1.5)));
+        helper.assertTrue(inBush == null || Math.abs(inBush.y - helper.absoluteVec(new Vec3(0, 1, 0)).y) > 0.01,
+                "not in a berry bush: " + inBush);
+        helper.setBlock(new BlockPos(1, 1, 1), Blocks.AIR);
         helper.succeed();
     }
 
