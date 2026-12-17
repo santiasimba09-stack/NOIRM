@@ -357,6 +357,7 @@ public final class WaterStreamGameTests {
         SparringNinja foe = steady(ninja(helper, "water_stream", 1.5f, 1.9f));
         SparringNinja alone = steady(ninja(helper, "water_stream", 0.5f, 2.6f)); // behind the foe, out of the jab
         ws.setInvulnerable(false);
+        ws.setNoAi(true); // it takes the blow and stands its ground: no chase, no strafe, so the calm is real stillness
         face(ws, foe);
         face(foe, ws);
         CombatState state = CombatStates.get(ws);
@@ -366,7 +367,7 @@ public final class WaterStreamGameTests {
         helper.assertTrue(CombatSystem.requestAttack(foe, AttackInput.LIGHT), "a jab comes: the blow that starts the fight");
         helper.succeedWhen(() -> {
             helper.assertTrue(FlowSystem.partner(ws, state) == foe, "the jab made them partners");
-            helper.assertTrue(WaterStreamStyle.flow(state) >= WaterStreamStyle.FLOW_STILL, "a calm second after the blow: " + WaterStreamStyle.flow(state));
+            helper.assertTrue(WaterStreamStyle.flow(state) >= WaterStreamStyle.FLOW_STILL, "a calm second after the blow: " + WaterStreamStyle.flow(state) + " (" + state.phase + ")");
             helper.assertTrue(WaterStreamStyle.flow(lone) == 0f, "calm alone fills nothing: " + WaterStreamStyle.flow(lone));
             clearAround(helper);
         });
