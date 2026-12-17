@@ -346,15 +346,27 @@ public final class WaterStreamGameTests {
         helper.succeed();
     }
 
-    /** Standing calm in Still Water fills the bar a little each second (only in a fight). */
+    /**
+     * Standing calm in Still Water fills the bar a little each second, but only between blows traded with a real
+     * opponent: a lone fighter whose bar was set (a fight with nobody in it) gains nothing.
+     */
     @GameTest(template = "empty", batch = "noirm_ws_still", timeoutTicks = 100)
     public static void stillWaterFillsTheBar(GameTestHelper helper) {
-        SparringNinja ws = steady(ninja(helper, "water_stream", 1.5f, 1.5f));
+        SparringNinja ws = steady(ninja(helper, "water_stream", 1.5f, 0.5f));
+        SparringNinja foe = steady(ninja(helper, "water_stream", 1.5f, 1.9f));
+        SparringNinja alone = steady(ninja(helper, "water_stream", 0.5f, 2.6f)); // behind the foe, out of the jab
+        ws.setInvulnerable(false);
+        face(ws, foe);
+        face(foe, ws);
         CombatState state = CombatStates.get(ws);
+        CombatState lone = CombatStates.get(alone);
         helper.assertTrue(WaterStreamStyle.flow(state) == 0f, "no fight, no bar");
-        WaterStreamStyle.setFlow(ws, 0f); // starts a fight
+        WaterStreamStyle.setFlow(alone, 0f); // a fight with nobody in it
+        helper.assertTrue(CombatSystem.requestAttack(foe, AttackInput.LIGHT), "a jab comes: the blow that starts the fight");
         helper.succeedWhen(() -> {
+            helper.assertTrue(FlowSystem.partner(ws, state) == foe, "the jab made them partners");
             helper.assertTrue(WaterStreamStyle.flow(state) >= 2 * WaterStreamStyle.FLOW_STILL, "two calm seconds: " + WaterStreamStyle.flow(state));
+            helper.assertTrue(WaterStreamStyle.flow(lone) == 0f, "calm alone fills nothing: " + WaterStreamStyle.flow(lone));
             clearAround(helper);
         });
     }
