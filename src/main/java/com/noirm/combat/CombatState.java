@@ -160,6 +160,8 @@ public final class CombatState {
      * wear, training, mastery and Garou's Hunger count a target's first contact only, whichever palm it was.
      */
     final Set<Integer> struckThisMove = new HashSet<>();
+    /** Counts the moves this fighter has started: tells one throw of a move from the next throw of the same move. */
+    int moveSerial;
     /**
      * Game time this player last pressed sneak, and whether sneak was down last tick. Garou's Eat It wants sneak pressed
      * after the guard went up, so sneak held for a third-slot move doesn't turn the next guard into an Eat It.
@@ -217,16 +219,17 @@ public final class CombatState {
         return guarding;
     }
 
-    /** Game time the guard was last raised (the parry window counts from here). */
     /** Whether a blow has turned this fighter away and it is still held facing {@link #turnedYaw()} at {@code now}. */
     public boolean turnedAway(long now) {
         return now < turnedUntil;
     }
 
+    /** The facing a turned fighter is held to while {@link #turnedAway} lasts. */
     public float turnedYaw() {
         return turnedYaw;
     }
 
+    /** Game time the guard was last raised (the parry window counts from here). */
     public long guardStartTick() {
         return guardStartTick;
     }

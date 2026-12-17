@@ -90,4 +90,17 @@ final class TestKit {
         AABB area = new AABB(helper.absolutePos(new BlockPos(1, 1, 1))).inflate(reach);
         helper.getLevel().getEntitiesOfClass(LivingEntity.class, area, e -> !(e instanceof Player)).forEach(LivingEntity::discard);
     }
+
+    /**
+     * Adds {@code listener} to the Forge bus for one test and takes it off again at the test's timeout, so a failing
+     * test can't leave it hearing every later test. Unregister it yourself too when the test succeeds (a second
+     * unregister is harmless). Call it from the test body (it schedules). Filter what it hears to your own test: the
+     * bus carries every test running beside it (check_gametests.py).
+     */
+    static <T extends net.minecraftforge.eventbus.api.Event> java.util.function.Consumer<T> listen(GameTestHelper helper, Class<T> type,
+            int timeoutTicks, java.util.function.Consumer<T> listener) {
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(net.minecraftforge.eventbus.api.EventPriority.LOWEST, true, type, listener);
+        helper.runAfterDelay(Math.max(1, timeoutTicks - 1), () -> net.minecraftforge.common.MinecraftForge.EVENT_BUS.unregister(listener));
+        return listener;
+    }
 }

@@ -5,6 +5,7 @@ import com.noirm.combat.CombatPhase;
 import com.noirm.combat.CombatState;
 import com.noirm.combat.CombatStates;
 import com.noirm.combat.CombatSystem;
+import com.noirm.combat.WaterStreamStyle;
 import com.noirm.combat.Perception;
 import com.noirm.dojutsu.Byakugan;
 import com.noirm.jutsu.CastType;
@@ -236,10 +237,17 @@ public class NinjaFightGoal extends Goal {
             return;
         }
         CombatState self = CombatStates.get(ninja);
+        // the timers run on whatever happens below (a turned ninja's rest isn't frozen while it's turned)
+        if (attackCooldown > 0) {
+            attackCooldown--;
+        }
+        if (jutsuRest > 0) {
+            jutsuRest--;
+        }
         if (self.turnedAway(ninja.level().getGameTime())) {
             // turned by a blow (a perfect Redirect, River Turn): hold that facing for its beat, back to the fight
             float yaw = self.turnedYaw();
-            com.noirm.combat.CombatSystem.holdTurn(ninja, yaw);
+            CombatSystem.holdTurn(ninja, yaw);
             Vec3 ahead = ninja.getEyePosition().add(Vec3.directionFromRotation(0f, yaw).scale(4.0));
             ninja.getLookControl().setLookAt(ahead.x, ahead.y, ahead.z, 60f, 60f);
             ninja.getNavigation().stop();
@@ -247,12 +255,6 @@ public class NinjaFightGoal extends Goal {
         }
         ninja.getLookControl().setLookAt(target, 60f, 60f);
         double distance = ninja.distanceTo(target);
-        if (attackCooldown > 0) {
-            attackCooldown--;
-        }
-        if (jutsuRest > 0) {
-            jutsuRest--;
-        }
         payForMode();
 
         if (self.phase() == CombatPhase.STAGGER) {
@@ -299,7 +301,7 @@ public class NinjaFightGoal extends Goal {
             ninja.stopUsingItem();
         }
         boolean busy = self.phase() != CombatPhase.IDLE || self.isGuarding();
-        if (!busy && com.noirm.combat.WaterStreamStyle.npcHoldsStill(ninja, self, ninja.level().getGameTime())) {
+        if (!busy && combo.isEmpty() && WaterStreamStyle.npcHoldsStill(ninja, self, ninja.level().getGameTime())) {
             ninja.getNavigation().stop(); // Water Stream: still water between blows (it still guards and parries, above)
             return;
         }

@@ -54,7 +54,15 @@ The second of the five new styles, in the owner's order (design: `COMBAT_DESIGN.
   hands; water spray on palms and turns. `check_gametests.py` follows parentheses (catches two schedules on one line)
   and fails a bus listener left registered or a sound listener that doesn't check where the sound was;
   `gtsummary.py` prints javac errors when a run never compiled.
-- Tests: `WaterStreamGameTests` (31: palms counted by hurt events with one cry, the turn held against a real fight
+- **Review round 5 fixes** (scores 7.6 / 8.0 / 8.0 / 7.8): later palms are muted by where the cry plays (players too,
+  `CombatSystem.quietly`), and your own client cries at most every 8 ticks (`client/HurtCryThrottle`); a slid flood is
+  that throw only (`CombatState.moveSerial`), and a flood first reaching you on a later palm meets the Stone; Water
+  Stream NPCs hold for the calm only after a blow taken, between strings, for at most 2.5 s; the turned force is the
+  whole blow (`CombatSystem.blowForce`) and lasts the whole Redirect Palm; the glance's Flow comes once per blow; a
+  turned NPC's timers keep running; quick palms close their circle in the follow-through and Waterfall is a falling
+  double palm. Tests: a player victim's quiet palm, the next flood after a slip, a real perfect parry, a heavier blow
+  sent back heavier; test listeners go through `TestKit.listen` (off at the timeout), which `check_gametests.py` enforces.
+- Tests: `WaterStreamGameTests` (35: palms counted by hurt events with one cry, the turn held against a real fight
   goal, turned force, the Stone against any jab and a whole flood, a parried flood's cost, the glance, an NPC's calm;
   the ultimate from real presses, the Stone against a real jab, the last palm
   through a guard and into a wall, one Hunger per flurry) and a hero-leader team check in the Hero Hunt test.

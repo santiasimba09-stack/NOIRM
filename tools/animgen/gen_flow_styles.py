@@ -430,13 +430,15 @@ def circling_hands(pitch, yaw, bend=6.0, sway=3.0):
     return build
 
 
-def circle_palm(stance, side, height=-92, twist=30, lean=14, drive=-2.5, low=0.0, sweep=False, wide=False):
+def circle_palm(stance, side, height=-92, twist=30, lean=14, drive=-2.5, low=0.0, sweep=False, wide=False, follow=None):
     """Water Stream's own palm (Bang's hands never punch, hook or kick): the striking hand circles in under the line
     and up its outside, as water turns round a stone, and lands open with the wrist turned and the body's weight
     behind it, while the other hand stays out guarding the line and draws in as the palm lands.
     `low`: the body sinks this many pixels (a palm to the knee); `sweep`: the palm comes across flat at knee height
     (Undertow, Riverbed: the legs are taken by the current, not a kick); `wide`: a big round palm that turns them
-    (River Turn, Silver Hook, Backflow), the hand landing across the line instead of along it."""
+    (River Turn, Silver Hook, Backflow), the hand landing across the line instead of along it. `follow`: the hand
+    rounds on out and back to the guard after the hit, closing the circle in the recovery (default: for a wind-up
+    under 6 ticks, where the circle before the hit is too quick to read on its own)."""
     from motion import Anim, hold_for
     from stylekit import bone
     s = 1 if side == "left" else -1
@@ -471,6 +473,39 @@ def circle_palm(stance, side, height=-92, twist=30, lean=14, drive=-2.5, low=0.0
         anim.key(max(1.5, w * 0.8), outside, "easeInOutSine")
         anim.snapkey(w, strike, hold=h)
         anim.key(w + h + 1.0, full(mix(outside, strike, OVERSHOOT), strike), "easeOutQuad")
+        rest = w + h + 1.0 + max(1.0, (total - w - h - 1.0) * 0.5)
+        if follow if follow is not None else w < 6:
+            # the circle closes after the hit: the hand rounds on down and out, then back up to the guard
+            round_off = full(stance(**{"torso": (t0 + 3, -s * twist * 0.35, 0, 5), arm: (-44, s * 44, s * 24, 80),
+                                      guard: (-90, s * 14, s * 6, 36)}).add(body=dict(pos=(0, -low * 0.6, 0.2))), stance)
+            anim.key(rest, round_off, "easeInOutSine")
+        else:
+            anim.key(rest, full(mix(stance, strike, 0.35), strike), "easeOutQuad")
+        anim.key(total, full(stance, strike), "easeInOutSine")
+        return anim
+    return build
+
+
+def cascade_palms(stance, low=4.0, drive=-4.0):
+    """Waterfall: both open hands rise round the outside of the body, high over the head, and come down together on
+    the line like falling water (Water Stream's circle, made vertical), the body sinking under the drop."""
+    from motion import Anim, hold_for
+
+    def build(name, t):
+        w, a, r = t
+        total = w + a + r
+        h = hold_for(a)
+        anim = Anim(name, total, timing=t)
+        gather = full(stance(torso=(6, 0, 0, 2), left_arm=(-30, 52, -30, 40), right_arm=(-30, -52, 30, 40)), stance)
+        rise = full(stance(torso=(-16, 0, 0, -6), left_arm=(-165, 38, -12, 30), right_arm=(-165, -38, 12, 30)).add(
+            body=dict(pos=(0, 1.0, 1.0))), stance)
+        strike = full(stance(torso=(44, 0, 0, 14), left_arm=(-50, -6, -6, 6), right_arm=(-50, 6, 6, 6)).add(
+            body=dict(pos=(0, -low, drive))), stance)
+        anim.key(0, full(stance, strike))
+        anim.key(max(1.0, w * 0.35), gather, "easeOutCubic")
+        anim.key(max(1.5, w * 0.75), rise, "easeInOutSine")
+        anim.snapkey(w, strike, hold=h)
+        anim.key(w + h + 1.0, full(mix(rise, strike, OVERSHOOT), strike), "easeOutQuad")
         anim.key(w + h + 1.0 + max(1.0, (total - w - h - 1.0) * 0.5), full(mix(stance, strike, 0.35), strike), "easeOutQuad")
         anim.key(total, full(stance, strike), "easeInOutSine")
         return anim
@@ -598,9 +633,7 @@ ws.fmove("current_pin", "finisher", "stream", "still", (12, 3, 8, 5), H(0, 25, 2
 ws.fmove("torrent_palm", "jab", "torrent", "torrent", (3, 2, 4, 2), H(0, 9, 2.4, 90, 0.2, 8, 1, 0.25),
          anim=circle_palm(TORRENT, "left", twist=30, lean=16, height=-80, low=1.0), start=TORRENT)
 ws.fmove("waterfall", "break", "torrent", "stream", (10, 2, 7, 4), H(0, 20, 2.5, 90, 0.6, 12, 3, 0.7, knockdown=True, ender="knockdown"),
-         (TORRENT(torso=(-16, 0, 0, -6), left_arm=(-160, 10, -10, 30), right_arm=(-160, -10, 10, 30)).add(body=dict(pos=(0, 1.0, 1.0))),
-          TORRENT(torso=(44, 0, 0, 14), left_arm=(-50, -6, -6, 6), right_arm=(-50, 6, 6, 6)).add(body=dict(pos=(0, -4.0, -4.0)))),
-         start=TORRENT)
+         anim=cascade_palms(TORRENT), start=TORRENT)
 # Rock Smash (WS4): twelve palms in a flood, a string extender (it doesn't use up a hit of the string); 50 Flow and
 # Silver Fang's second lesson, else the slot throws Torrent Palm (WaterStreamStyle.deckOverride)
 ws.fmove("rock_smash", "break", "torrent", "torrent", (10, 21, 6, 4), H(0, 4, 2.6, 110, 0.04, 8, 0, 0.15, dmg=0.14),

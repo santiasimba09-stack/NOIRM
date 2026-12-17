@@ -23,7 +23,7 @@ Inuzuka hound) on top of NOIRM APX 0.1 (= v0.18.0, the baseline). Details: [`CHA
   ultimate, taught as three lessons by Silver Fang (`/noirm master spawn noirm:silver_fang`, no home yet). Also the
   last review's Garou leftovers. First review 6.5 / 7.2 / 7.8 / 6.9; round 1 fixes done (palms count once, the
   ultimate through guards and into walls, the Stone as a slip, Flow only in live fights, `/noirm flow water`). Round 2
-  (6.6 / 7.3 / 8.2 / 7.4), 3 (7.2 / 7.5 / 8.1 / 7.3) and 4 (7.2 / 7.4 / 7.6 / 7.5) fixes: the ultimate's flight and slam,
+  (6.6 / 7.3 / 8.2 / 7.4), 3 (7.2 / 7.5 / 8.1 / 7.3), 4 (7.2 / 7.4 / 7.6 / 7.5) and 5 (7.6 / 8.0 / 8.0 / 7.8) fixes: the ultimate's flight and slam,
   palm gathers, first-contact counting, refunds, quiet later palms, the Stone against any jab and whole floods, held
   turns, the glance, turned force, NPC calm, open-hand circling palms. Waits on
   a fresh review above 7.9 and the owner's yes to merge. Next: Void Fist.

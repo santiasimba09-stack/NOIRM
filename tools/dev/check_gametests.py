@@ -7,10 +7,10 @@
    ("this.wrapped is null" in GameTestInfo.tickInternal), depending on hash order, so it fails at random.
    Schedule every step from the test body instead (runAfterDelay(5, ...), runAfterDelay(15, ...)).
 
-2. Event listeners a test adds to the Forge bus hear the whole server, and tests run side by side: each one is
-   unregistered (as many unregister calls as addListener calls in the file), and a sound listener reads where the
-   sound was (getPosition) or whose it was (getEntity), or a neighbour's ninja crying out counts as yours (the round 4
-   "one cry: 3" failure).
+2. Event listeners a test adds to the Forge bus hear the whole server, and tests run side by side: they go on the bus
+   only through TestKit.listen (which takes them off at the test's timeout, so a failing test can't leave one hearing
+   every later test) or for a synchronous moment, taken off in a finally; and a sound listener reads where the sound was (getPosition) or whose it was (getEntity), or a
+   neighbour's ninja crying out counts as yours (the round 4 "one cry: 3" failure).
 
 Usage: python3 tools/dev/check_gametests.py   (exit 1 and the file:line of each problem)
 """
@@ -50,9 +50,12 @@ def loose_listeners(path):
     lines = path.read_text(encoding="utf-8").split("\n")
     text = "\n".join(lines)
     problems = []
-    added, removed = text.count("EVENT_BUS.addListener("), text.count("EVENT_BUS.unregister(")
-    if added > removed:
-        problems.append(f"{path.name}: {added} listeners added to the event bus, {removed} unregistered")
+    for number, line in enumerate(lines, 1):
+        if path.name != "TestKit.java" and "EVENT_BUS.addListener(" in line:
+            after = "\n".join(lines[number:number + 15])
+            if not re.search(r"finally\s*\{[^}]*EVENT_BUS\.unregister", after):
+                problems.append(f"{path.name}:{number}: a listener added to the event bus directly: use TestKit.listen"
+                                " (or take it off in a finally right after)")
     for number, line in enumerate(lines, 1):
         if re.search(r"Consumer<\s*PlayLevelSoundEvent", line):
             body = "\n".join(lines[number - 1:number + 8])

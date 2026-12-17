@@ -43,7 +43,6 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.PlayLevelSoundEvent;
 import net.minecraftforge.event.entity.living.LivingHurtEvent;
-import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
 
@@ -116,8 +115,8 @@ public final class WaterStreamGameTests {
                 cries[0]++;
             }
         };
-        MinecraftForge.EVENT_BUS.addListener(EventPriority.LOWEST, true, LivingHurtEvent.class, hurt);
-        MinecraftForge.EVENT_BUS.addListener(EventPriority.LOWEST, true, PlayLevelSoundEvent.AtPosition.class, sound);
+        listen(helper, LivingHurtEvent.class, 100, hurt);
+        listen(helper, PlayLevelSoundEvent.AtPosition.class, 100, sound);
         helper.succeedWhen(() -> {
             helper.assertTrue(state.phase() != CombatPhase.WINDUP && state.phase() != CombatPhase.ACTIVE, "the flurry is over");
             MinecraftForge.EVENT_BUS.unregister(hurt);
@@ -386,7 +385,8 @@ public final class WaterStreamGameTests {
         CombatState state = CombatStates.get(ws);
         CombatState theirs = CombatStates.get(academy);
         helper.assertTrue(CombatSystem.requestAttack(academy, AttackInput.HEAVY), "a heavy blow comes");
-        float blow = CombatData.move(theirs.moveId()).hit().damage();
+        float blow = CombatSystem.blowForce(academy, theirs, ws); // the whole blow, from their side
+        helper.assertTrue(blow >= CombatData.move(theirs.moveId()).hit().damage(), "at least the move's own damage: " + blow);
         float expected = Mth.clamp(blow / WaterStreamStyle.TURNED_FORCE_REF, WaterStreamStyle.TURNED_FORCE_MIN, WaterStreamStyle.TURNED_FORCE_MAX);
         WaterStreamStyle.redirect(ws, state, academy, theirs, false);
         near(helper, expected, WaterStreamStyle.turnedForce(state), "their blow of " + blow + ", turned");
@@ -971,10 +971,150 @@ public final class WaterStreamGameTests {
         ws.setTarget(foe); // its fight goal runs: it would press in, if the calm didn't hold it
         CombatState state = CombatStates.get(ws);
         helper.assertTrue(CombatSystem.requestAttack(foe, AttackInput.LIGHT), "the blow that starts the fight");
+        for (int delay : new int[] {35, 70}) {
+            helper.runAfterDelay(delay, () -> {
+                face(foe, ws);
+                CombatSystem.requestAttack(foe, AttackInput.LIGHT); // and more blows, as a fight has (it may be busy: fine)
+            });
+        }
         helper.succeedWhen(() -> {
             helper.assertTrue(ws.getTarget() == foe, "it is still fighting");
             helper.assertTrue(WaterStreamStyle.flow(state) >= WaterStreamStyle.FLOW_STILL,
                     "it took a calm second: " + WaterStreamStyle.flow(state) + " (" + state.phase() + ", " + state.flowPosition() + ")");
+            clearAround(helper);
+        });
+    }
+
+    /**
+     * A player hit by a flood's later palm doesn't cry out for anyone to hear (a player's cry ignores setSilent, so
+     * the sound is muted by where it plays, not by the victim's silence); the cry of an ordinary hit still plays.
+     */
+    @GameTest(template = "empty", batch = "noirm_ws_quiet_player", timeoutTicks = 40)
+    public static void aLaterPalmOnAPlayerIsQuiet(GameTestHelper helper) {
+        Player player = helper.makeMockPlayer();
+        player.moveTo(helper.absoluteVec(new Vec3(1.5, 2, 1.5)));
+        int[] cries = {0};
+        java.util.function.Consumer<PlayLevelSoundEvent.AtPosition> sound = e -> {
+            if (e.getLevel() == helper.getLevel() && e.getSound() != null && e.getSound().value() == SoundEvents.PLAYER_HURT
+                    && e.getPosition().distanceToSqr(player.position()) < 1.0e-2) {
+                cries[0]++;
+            }
+        };
+        listen(helper, PlayLevelSoundEvent.AtPosition.class, 40, sound);
+        float full = player.getHealth();
+        helper.assertTrue(player.hurt(player.damageSources().generic(), 1f), "an ordinary blow lands");
+        helper.assertTrue(cries[0] == 1, "and is heard: " + cries[0]);
+        player.invulnerableTime = 0;
+        helper.assertTrue(CombatSystem.quietly(player, () -> player.hurt(player.damageSources().generic(), 1f)), "a later palm lands");
+        MinecraftForge.EVENT_BUS.unregister(sound);
+        helper.assertTrue(player.getHealth() < full - 1.5f, "both took health: " + player.getHealth());
+        helper.assertTrue(cries[0] == 1, "the later palm is quiet: " + cries[0]);
+        helper.assertFalse(CombatSystem.muted(helper.getLevel(), player.position()), "and nothing stays muted after it");
+        helper.succeed();
+    }
+
+    /**
+     * A flood that slid off the Stone is that one flood: the attacker's next flood, whose opening palm misses and whose
+     * later palms reach you, lands (it isn't taken for the old one), with no Stone laid.
+     */
+    @GameTest(template = "empty", batch = "noirm_ws_next_flood", timeoutTicks = 100)
+    public static void theNextFloodIsNotTheOneThatSlid(GameTestHelper helper) {
+        SparringNinja ws = steady(ninja(helper, "water_stream", 1.5f, 0.5f));
+        SparringNinja flood = steady(ninja(helper, "water_stream", 1.5f, 1.9f));
+        ws.setInvulnerable(false);
+        face(ws, flood);
+        face(flood, ws);
+        WaterStreamStyle.onMoveStart(ws, CombatStates.get(ws), WaterStreamStyle.STONE);
+        CombatState theirs = CombatStates.get(flood);
+        theirs.setFlowPosition(WaterStreamStyle.STREAM);
+        helper.assertTrue(CombatSystem.requestAttack(flood, AttackInput.LIGHT), "the first flood");
+        helper.runAfterDelay(30, () -> {
+            helper.assertTrue(ws.getHealth() == ws.getMaxHealth(), "the first flood slid off whole");
+            face(flood, ws);
+            flood.setYRot(flood.getYRot() + 180f); // its opening palm goes wide
+            flood.setYHeadRot(flood.getYRot());
+            theirs.setFlowPosition(WaterStreamStyle.STREAM);
+            helper.assertTrue(CombatSystem.requestAttack(flood, AttackInput.LIGHT)
+                    && Noirm.id("water_stream/flowing_palms").equals(theirs.moveId()), "the next flood");
+        });
+        helper.runAfterDelay(36, () -> face(flood, ws)); // past its first palm: the rest pour onto you
+        helper.succeedWhen(() -> {
+            helper.assertTrue(helper.getTick() > 50 && theirs.phase() == CombatPhase.IDLE, "the next flood is over");
+            helper.assertTrue(ws.getHealth() < ws.getMaxHealth(), "its later palms landed: no Stone was laid for them");
+            clearAround(helper);
+        });
+    }
+
+    /**
+     * A real perfect Redirect, from a guard raised in the last tick before the blow: the bar fills with the perfect
+     * share, the attacker is turned away and held, and the Redirect Palm lands on their back.
+     */
+    @GameTest(template = "empty", batch = "noirm_ws_real_perfect", timeoutTicks = 80)
+    public static void aRealPerfectRedirect(GameTestHelper helper) {
+        SparringNinja ws = steady(ninja(helper, "water_stream", 1.5f, 1.9f));
+        SparringNinja academy = steady(ninja(helper, "basic", 1.5f, 0.5f));
+        ws.setInvulnerable(false);
+        academy.setInvulnerable(false);
+        face(academy, ws);
+        face(ws, academy);
+        CombatState state = CombatStates.get(ws);
+        CombatState theirs = CombatStates.get(academy);
+        float health = academy.getHealth();
+        helper.assertTrue(CombatSystem.requestAttack(academy, AttackInput.LIGHT), "the jab comes");
+        boolean[] raised = {false}, turned = {false};
+        helper.succeedWhen(() -> {
+            if (!raised[0] && theirs.phase() == CombatPhase.WINDUP && theirs.phaseLength() - theirs.phaseTime() <= 1.01f) {
+                raised[0] = true;
+                CombatSystem.setGuard(ws, true); // the last tick before it lands: perfect
+            }
+            turned[0] |= theirs.turnedAway(helper.getLevel().getGameTime());
+            float perfect = WaterStreamStyle.FLOW_REDIRECT + WaterStreamStyle.FLOW_ARMED + WaterStreamStyle.FLOW_PERFECT;
+            helper.assertTrue(WaterStreamStyle.flow(state) >= perfect, "a perfect Redirect fills " + perfect + ": " + WaterStreamStyle.flow(state));
+            helper.assertTrue(turned[0], "and turns them away, held");
+            helper.assertTrue(academy.getHealth() < health, "the Redirect Palm landed");
+            helper.assertTrue(ws.getHealth() == ws.getMaxHealth(), "the jab took nothing");
+            CombatSystem.setGuard(ws, false);
+            clearAround(helper);
+        });
+    }
+
+    /**
+     * The Redirect Palm sends their force back, for real: two lanes, the same Redirect, one turning a jab and one a
+     * heavy blow. The heavy one's answer takes more out of its thrower.
+     */
+    @GameTest(template = "empty", batch = "noirm_ws_force_back", timeoutTicks = 100)
+    public static void aHeavierBlowComesBackHeavier(GameTestHelper helper) {
+        clearStrays(helper);
+        openFloor(helper, 0, 0, 4, 3, 3);
+        SparringNinja[] stream = {steady(ninja(helper, "water_stream", 0.5f, 1.9f)), steady(ninja(helper, "water_stream", 3.5f, 1.9f))};
+        SparringNinja[] academy = {steady(ninja(helper, "basic", 0.5f, 0.5f)), steady(ninja(helper, "basic", 3.5f, 0.5f))};
+        AttackInput[] blows = {AttackInput.LIGHT, AttackInput.HEAVY};
+        float[] health = new float[2];
+        boolean[] raised = new boolean[2];
+        for (int i = 0; i < 2; i++) {
+            academy[i].setInvulnerable(false);
+            face(academy[i], stream[i]);
+            face(stream[i], academy[i]);
+            health[i] = academy[i].getHealth();
+            helper.assertTrue(CombatSystem.requestAttack(academy[i], blows[i]), "blow " + i);
+        }
+        helper.succeedWhen(() -> {
+            for (int i = 0; i < 2; i++) {
+                CombatState theirs = CombatStates.get(academy[i]);
+                if (!raised[i] && theirs.phase() == CombatPhase.WINDUP && theirs.phaseLength() - theirs.phaseTime() <= 1.01f) {
+                    raised[i] = true;
+                    CombatSystem.setGuard(stream[i], true); // both turned the same way, on the last tick
+                }
+            }
+            float lostJab = health[0] - academy[0].getHealth(), lostHeavy = health[1] - academy[1].getHealth();
+            for (int i = 0; i < 2; i++) {
+                helper.assertTrue(CombatStates.get(stream[i]).phase() == CombatPhase.IDLE && health[i] > academy[i].getHealth(),
+                        "Redirect Palm " + i + " landed and is over");
+            }
+            helper.assertTrue(lostHeavy > lostJab + 0.1f, "the heavy blow came back heavier: " + lostHeavy + " vs " + lostJab);
+            for (SparringNinja s : stream) {
+                CombatSystem.setGuard(s, false);
+            }
             clearAround(helper);
         });
     }
