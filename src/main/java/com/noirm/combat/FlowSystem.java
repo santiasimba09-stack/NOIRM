@@ -133,6 +133,16 @@ public final class FlowSystem {
     }
 
     /** {@code attacker}'s blow was parried by {@code defender} (CombatSystem's parry, after its stagger). */
+    /** {@code defender} parried a shot (no blow, no one in reach): its style's small share of it. */
+    static void shotParried(LivingEntity defender, CombatState state) {
+        hooks(defender).onShotParried(defender, state);
+    }
+
+    /** A many-palm move throws its next palm ({@code state.palmBeat}), whether or not it reaches anyone. */
+    static void palm(LivingEntity attacker, CombatState state) {
+        hooks(attacker).onPalm(attacker, state, state.moveId, state.palmBeat);
+    }
+
     static void blowParried(LivingEntity attacker, CombatState attackerState, LivingEntity defender) {
         hooks(attacker).onBlowParried(attacker, attackerState, defender);
     }

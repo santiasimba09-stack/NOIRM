@@ -169,6 +169,12 @@ public interface FlowHooks {
         return false;
     }
 
+    /** This fighter parried a shot (a projectile its guard didn't turn back): nobody is in reach to answer. */
+    default void onShotParried(LivingEntity defender, CombatState state) {}
+
+    /** A many-palm move throws palm {@code beat} (0 first), landing or not: for what every palm shows. */
+    default void onPalm(LivingEntity attacker, CombatState state, ResourceLocation moveId, int beat) {}
+
     /** This fighter's own blow was just parried (after the parry's stagger): a style's cost, kept or lost. */
     default void onBlowParried(LivingEntity attacker, CombatState state, LivingEntity defender) {}
 

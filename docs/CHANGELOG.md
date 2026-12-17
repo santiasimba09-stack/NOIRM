@@ -73,7 +73,16 @@ The second of the five new styles, in the owner's order (design: `COMBAT_DESIGN.
   `listen` result. Tests: a flood sent back heavier than a jab in wide lanes, the glance from a whole flood, a killing
   palm still heard and the blow's own sound kept, a flood reaching the Stone on a later palm, the turned force's
   window and one answer.
-- Tests: `WaterStreamGameTests` (36: palms counted by hurt events with one cry, the turn held against a real fight
+- **Review round 7 fixes** (scores 7.6 / 7.6 / 8.1 / 7.8): a parried shot (snowball, fireball, jutsu) is no longer a
+  Redirect for any style: its shooter isn't staggered, posture-hit, turned or answered from out of reach, and Water
+  Stream takes a shot's +10 Flow (`CombatSystem.onShotParried`, `FlowHooks.onShotParried`; the static shot flag is
+  gone); a turned blow never makes the Redirect Palm weaker than nothing turned (`TURNED_FORCE_MIN` 1), and a second
+  Redirect during an answer doesn't leak into it; every flood palm leaves fading ghost hands (`FlowHooks.onPalm`);
+  your own cry plays at most once per 8 ticks from the last one heard, with no world kept in memory; arrows and
+  thrown weapons move to `combat/WaterStreamProjectiles`; a ninja lays the Stone only against a jab already winding
+  up, and throws the plain palm otherwise (`WaterStreamStyle.ninjaPress`). Tests: a parried snowball is no Redirect;
+  a ninja's Stone waits for a jab.
+- Tests: `WaterStreamGameTests` (38: palms counted by hurt events with one cry, the turn held against a real fight
   goal, turned force, the Stone against any jab and a whole flood, a parried flood's cost, the glance, an NPC's calm;
   the ultimate from real presses, the Stone against a real jab, the last palm
   through a guard and into a wall, one Hunger per flurry) and a hero-leader team check in the Hero Hunt test.

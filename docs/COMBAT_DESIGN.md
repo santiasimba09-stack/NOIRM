@@ -749,10 +749,12 @@ Bang's art: calm, upright, a flow of palms that turns an attack aside and pours 
   +10 more if perfect). A **perfect** Redirect (the blow lands within 2 ticks of the guard going up, 3 against a
   slower fighter) also costs them 20 posture and turns an NPC half round, and the turn holds for 12 ticks (its fight
 goal can't face you again until then). The Redirect Palm sends back the force it turned: its damage is the whole
-turned blow (every palm of a flood, their Perception and weapon) over 4, between 0.75× and 1.75× (a jab turned is a
+turned blow (every palm of a flood, their Perception and weapon) over 4, between 1× and 1.75× (a jab turned is a
 light answer, a heavy blow or a flood a heavy one), for every target its arc catches. It goes to the one Redirect
 Palm thrown within 30 ticks of the turn; another move first, a later palm or a second Redirect Palm carries nothing
-turned. A vanilla mob's swing turns its attack damage; a parried arrow turns nothing. A guard
+turned. A vanilla mob's swing turns its attack damage. A parried shot (a snowball, a fireball, a jutsu: arrows and
+thrown weapons are turned back instead, `combat/WaterStreamProjectiles`) is no Redirect for any style: its shooter is
+out of reach, so nobody is staggered or answered, and Water Stream takes only a shot's +10 Flow. A guard
 up in Still Water but past the window still meets a turning palm: 70% of the blow reaches the guard and it adds +3
 Flow once per blow, not per palm (no Redirect, no counter). Guarding from Still Water widens the parry window
   by 2 ticks, and perception adds up to 3 against a slower attacker.
@@ -765,7 +767,7 @@ Flow once per blow, not per palm (no Redirect, no counter). Guarding from Still 
 - **Stone in the Stream** (lesson 1): for a second, the next light blow you face (a flow style's jab, or anyone's
   blow that isn't heavy) slides off the laid palm and misses; if it's a flood, every palm of that flood pours past
   (that throw only: their next flood is a new blow). It isn't
-  a parry: no stagger, no counter, no Redirect drill, just +10 Flow and a stumble. Laying the palm lands no hit at all, and after a slip it rests 3 s before it can be laid again (the slot throws the Ripple Palm meanwhile).
+  a parry: no stagger, no counter, no Redirect drill, just +10 Flow and a stumble. Laying the palm lands no hit at all, and after a slip it rests 3 s before it can be laid again (the slot throws the Ripple Palm meanwhile). A ninja lays it only when your jab is already winding up; otherwise its third press is the Ripple Palm.
 - **Projectiles:** a guard raised in the parry window turns an arrow, a trident or a thrown weapon back at its thrower
   (now yours, except a trident, which stays its thrower's so Loyalty still calls it home; +10 Flow when someone threw it); a later guard still facing it sends it glancing aside, slower. Jutsu
   and other projectiles aren't turned.
@@ -788,7 +790,9 @@ Flow once per blow, not per palm (no Redirect, no counter). Guarding from Still 
   the outside and fall together; every position idles with circling hands; palms, Redirects and turns throw a little
   water spray. A flood's later palms land quiet (`combat/QuietPalms`): the victim's own hurt cry is cancelled during
   that one hurt (a player's too), while the blow's own sounds and a death still play; a player's own client plays
-  its cry from the damage event, and `client/HurtCryThrottle` lets one through per 8 ticks. A flood that slid off the
+  its cry from the damage event, and `client/HurtCryThrottle` plays it at most once per 8 ticks, counted from the
+  last cry that played. Every palm of a flood leaves fading ghost hands beside the real one, fanned high and low and
+  left and right in turn (the Rock Smashing Fist a denser fan), so a flood reads as many hands (`FlowHooks.onPalm`). A flood that slid off the
   Stone is remembered by its thrower, per target, so its later palms slide too whoever else is hitting you.
 
 **Still to build:** Void Fist, Silent Killing, Strong Fist; weapon decks (B20); Garou and Silver Fang turning up in

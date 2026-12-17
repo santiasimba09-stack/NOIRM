@@ -516,11 +516,10 @@ public final class CombatSystem {
                 yield true;
             }
             case PARRIED -> {
-                parryingShot = source.getDirectEntity() != attacker;
-                try {
+                if (source.getDirectEntity() != attacker) {
+                    onShotParried(target, state, attacker); // a shot, not a blow: the shooter isn't in reach
+                } else {
                     onParried(target, state, attacker);
-                } finally {
-                    parryingShot = false;
                 }
                 yield true;
             }
@@ -623,19 +622,13 @@ public final class CombatSystem {
         }
     }
 
-    /** True while a parried blow came from a projectile (its shooter's swing isn't what was turned). */
-    private static boolean parryingShot;
-
     /**
      * The whole force of the blow {@code attacker} is throwing at {@code target}, from its side and with no cost to
      * anyone: the move's damage over all its palms, with Perception, the weapon and the attacker's flow multipliers
      * (mastery, its style, a spent fighter's weakness). An attacker with no NOIRM move swings its vanilla attack
-     * damage; a projectile carries none of its shooter's. What a Redirect turns (and the Redirect Palm sends back).
+     * damage. What a Redirect turns (and the Redirect Palm sends back); a parried shot is never one (onShotParried).
      */
     public static float blowForce(LivingEntity attacker, CombatState state, LivingEntity target) {
-        if (parryingShot) {
-            return 0f;
-        }
         if (state == null || state.move == null) {
             AttributeInstance attack = attacker.getAttribute(Attributes.ATTACK_DAMAGE);
             return attack == null ? 0f : (float) attack.getValue();
@@ -1296,6 +1289,10 @@ public final class CombatSystem {
             entity.hurtMarked = true;
         }
         CombatEffects.swing(entity, state.move);
+        MoveFlow flow = FlowSystem.flowFor(entity, state, state.moveId, state.move);
+        if (flow != null && flow.palms() > 1) {
+            FlowSystem.palm(entity, state); // a flood's first palm (the later ones come from sweep)
+        }
     }
 
     private static void sweep(LivingEntity attacker, CombatState state) {
@@ -1313,6 +1310,7 @@ public final class CombatSystem {
         while (state.palmBeat < beat && state.phase == CombatPhase.ACTIVE && moveId.equals(state.moveId)) {
             state.palmBeat++;
             state.hitThisSwing.clear();
+            FlowSystem.palm(attacker, state);
             sweepOnce(attacker, state);
         }
     }
@@ -1722,6 +1720,17 @@ public final class CombatSystem {
         } else {
             TrainingSystem.onAttackDodged(target, attacker, false); // APX 0.1: dodging real attacks trains speed
         }
+    }
+
+    /**
+     * A projectile parried: a snowball, a fireball, a jutsu (one a style turns back itself, like an arrow at a Water
+     * Stream guard, never gets here). The shot misses and the defender's style may take a little from it, but its
+     * shooter is out of reach: no stagger, no posture, no Redirect, no riposte.
+     */
+    private static void onShotParried(LivingEntity defender, CombatState defenderState, Entity shooter) {
+        CombatEffects.parry(defender);
+        TrainingSystem.onParry(defender, shooter);
+        FlowSystem.shotParried(defender, defenderState);
     }
 
     private static void onParried(LivingEntity defender, CombatState defenderState, Entity attacker) {

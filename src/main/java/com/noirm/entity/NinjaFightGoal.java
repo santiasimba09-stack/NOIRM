@@ -352,7 +352,7 @@ public class NinjaFightGoal extends Goal {
             boolean dashing = combo.peek() == AttackInput.FORWARD_HEAVY || combo.peek() == AttackInput.FORWARD_LIGHT;
             if (distance > (dashing ? DASH_STRIKE_MAX : ATTACK_RANGE + 1)) {
                 combo.clear(); // target escaped: stop swinging at air
-            } else if (CombatSystem.requestAttack(ninja, combo.peek())) {
+            } else if (CombatSystem.requestAttack(ninja, WaterStreamStyle.ninjaPress(ninja, target, combo.peek()))) {
                 combo.poll();
                 if (combo.isEmpty()) {
                     attackCooldown = 20 + ninja.getRandom().nextInt(25);

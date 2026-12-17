@@ -18,6 +18,7 @@ import com.noirm.combat.GarouStyle;
 import com.noirm.combat.MoveFlow;
 import com.noirm.combat.QuietPalms;
 import com.noirm.combat.StyleSystem;
+import com.noirm.combat.WaterStreamProjectiles;
 import com.noirm.combat.WaterStreamStyle;
 import com.noirm.entity.SparringNinja;
 import com.noirm.master.MasterPerks;
@@ -391,6 +392,7 @@ public final class WaterStreamGameTests {
         float expected = Mth.clamp(blow / WaterStreamStyle.TURNED_FORCE_REF, WaterStreamStyle.TURNED_FORCE_MIN, WaterStreamStyle.TURNED_FORCE_MAX);
         WaterStreamStyle.redirect(ws, state, academy, theirs, false);
         near(helper, expected, WaterStreamStyle.turnedForce(ws, state), "their blow of " + blow + ", turned");
+        helper.assertTrue(expected >= 1f, "never weaker than a Redirect Palm with nothing turned: " + expected);
         near(helper, WaterStreamStyle.EDDY_DAMAGE * expected, WaterStreamStyle.damageMultiplier(ws, state, WaterStreamStyle.COUNTER),
                 "the Redirect Palm carries it");
         WaterStreamStyle.onMoveStart(ws, state, WaterStreamStyle.RIPPLE_PALM);
@@ -479,6 +481,29 @@ public final class WaterStreamGameTests {
     }
 
     /**
+     * A ninja lays the Stone only to meet a jab already winding up: with nothing coming, its third press in Still Water
+     * is the plain palm; against a wound-up jab, the Stone. Other presses and other styles pass through untouched.
+     */
+    @GameTest(template = "empty", batch = "noirm_ws_stone_npc", timeoutTicks = 40)
+    public static void aNinjaLaysTheStoneOnlyForAJab(GameTestHelper helper) {
+        SparringNinja ws = steady(ninja(helper, "water_stream", 1.5f, 0.5f));
+        SparringNinja jabber = steady(ninja(helper, "water_stream", 1.5f, 1.9f));
+        face(ws, jabber);
+        face(jabber, ws);
+        CombatStates.get(ws).setFlowPosition(WaterStreamStyle.STILL);
+        helper.assertTrue(WaterStreamStyle.STONE.equals(CombatSystem.resolveMove(ws, null, AttackInput.THIRD)),
+                "Still Water's third slot is the Stone");
+        helper.assertTrue(WaterStreamStyle.ninjaPress(ws, jabber, AttackInput.THIRD) == AttackInput.LIGHT, "nothing coming: the plain palm");
+        helper.assertTrue(WaterStreamStyle.ninjaPress(ws, jabber, AttackInput.HEAVY) == AttackInput.HEAVY, "other presses pass through");
+        helper.assertTrue(CombatSystem.requestAttack(jabber, AttackInput.LIGHT), "a Ripple Palm winds up");
+        helper.assertTrue(WaterStreamStyle.jabComing(jabber), "a jab is coming");
+        helper.assertTrue(WaterStreamStyle.ninjaPress(ws, jabber, AttackInput.THIRD) == AttackInput.THIRD, "against a jab: the Stone");
+        ws.discard();
+        jabber.discard();
+        clearAround(helper);
+    }
+
+    /**
      * The Stone through a real jab: it misses. Not a parry: the jabber isn't staggered, no Redirect Palm answers, no
      * Redirect drill counts; only the slip's Flow.
      */
@@ -515,8 +540,8 @@ public final class WaterStreamGameTests {
         CombatSystem.setGuard(ws, true);
         CombatState state = CombatStates.get(ws);
         Arrow arrow = arrow(helper, ws, archer);
-        helper.assertTrue(WaterStreamStyle.turnsBack(ws, arrow), "raised just now: it goes back");
-        WaterStreamStyle.turnBack(ws, arrow);
+        helper.assertTrue(WaterStreamProjectiles.turnsBack(ws, arrow), "raised just now: it goes back");
+        WaterStreamProjectiles.turnBack(ws, arrow);
         helper.assertTrue(arrow.getDeltaMovement().z > 0, "it flies back toward the archer: " + arrow.getDeltaMovement());
         helper.assertTrue(arrow.getOwner() == ws, "and is now the Water Stream fighter's");
         near(helper, WaterStreamStyle.FLOW_PROJECTILE, WaterStreamStyle.flow(state), "half a Redirect's Flow");
@@ -524,7 +549,7 @@ public final class WaterStreamGameTests {
         SparringNinja plain = steady(ninja(helper, "basic", 0.5f, 1.5f));
         CombatSystem.setGuard(plain, true);
         Arrow other = arrow(helper, plain, archer);
-        helper.assertFalse(WaterStreamStyle.turnsBack(plain, other) || WaterStreamStyle.glancesOff(plain, other), "another style doesn't");
+        helper.assertFalse(WaterStreamProjectiles.turnsBack(plain, other) || WaterStreamProjectiles.glancesOff(plain, other), "another style doesn't");
         other.discard();
         plain.discard();
         // only arrows, tridents and thrown weapons turn: a snowball (or a jutsu) doesn't
@@ -532,7 +557,7 @@ public final class WaterStreamGameTests {
         snowball.setOwner(archer);
         snowball.setPos(ws.getX(), ws.getY() + 1.2, ws.getZ() + 0.8);
         snowball.setDeltaMovement(0, 0, -1.5);
-        helper.assertFalse(WaterStreamStyle.turnsBack(ws, snowball) || WaterStreamStyle.glancesOff(ws, snowball), "a snowball isn't turned");
+        helper.assertFalse(WaterStreamProjectiles.turnsBack(ws, snowball) || WaterStreamProjectiles.glancesOff(ws, snowball), "a snowball isn't turned");
         snowball.discard();
         // nobody threw it (a dispenser): it goes back, but there's no Flow in it
         // (Projectile.setOwner(null) keeps the old owner in 1.20.1, so the stray is built without one)
@@ -540,15 +565,15 @@ public final class WaterStreamGameTests {
         stray.setPos(ws.getX(), ws.getY() + 1.2, ws.getZ() + 0.8);
         stray.setDeltaMovement(0, 0, -1.5);
         helper.assertTrue(stray.getOwner() == null, "the stray has no thrower");
-        WaterStreamStyle.turnBack(ws, stray);
+        WaterStreamProjectiles.turnBack(ws, stray);
         near(helper, WaterStreamStyle.FLOW_PROJECTILE, WaterStreamStyle.flow(state), "an ownerless arrow adds no Flow");
         stray.discard();
         helper.runAfterDelay(CombatSystem.parryWindow(ws) + WaterStreamStyle.ARMED_PARRY_BONUS + WaterStreamStyle.PERCEPTION_PARRY_MAX + 2, () -> {
             Arrow late = arrow(helper, ws, archer);
             Vec3 before = late.getDeltaMovement();
-            helper.assertFalse(WaterStreamStyle.turnsBack(ws, late), "too late to turn it back");
-            helper.assertTrue(WaterStreamStyle.glancesOff(ws, late), "but the guard still turns it aside");
-            WaterStreamStyle.glance(ws, late);
+            helper.assertFalse(WaterStreamProjectiles.turnsBack(ws, late), "too late to turn it back");
+            helper.assertTrue(WaterStreamProjectiles.glancesOff(ws, late), "but the guard still turns it aside");
+            WaterStreamProjectiles.glance(ws, late);
             Vec3 after = late.getDeltaMovement();
             helper.assertTrue(after.length() < before.length() && Math.abs(after.normalize().dot(before.normalize())) < 0.2,
                     "aside and slower: " + before + " -> " + after);
@@ -1119,19 +1144,21 @@ public final class WaterStreamGameTests {
         CombatState theirs = CombatStates.get(academy);
         float health = academy.getHealth();
         helper.assertTrue(CombatSystem.requestAttack(academy, AttackInput.LIGHT), "the jab comes");
-        boolean[] raised = {false}, turned = {false}, carried = {false};
+        boolean[] raised = {false}, turned = {false}, carried = {true};
         helper.succeedWhen(() -> {
             if (!raised[0] && theirs.phase() == CombatPhase.WINDUP && theirs.phaseLength() - theirs.phaseTime() <= 1.01f) {
                 raised[0] = true;
                 CombatSystem.setGuard(ws, true); // the last tick before it lands: perfect
             }
             turned[0] |= theirs.turnedAway(helper.getLevel().getGameTime());
-            carried[0] |= WaterStreamStyle.COUNTER.equals(state.moveId()) && Math.abs(WaterStreamStyle.turnedForce(ws, state) - 1f) > 1.0e-3f;
+            if (WaterStreamStyle.COUNTER.equals(state.moveId()) && state.phase() != CombatPhase.IDLE) {
+                carried[0] &= WaterStreamStyle.turnedForce(ws, state) >= 1f; // a turned jab never comes back weaker than nothing turned
+            }
             float perfect = WaterStreamStyle.FLOW_REDIRECT + WaterStreamStyle.FLOW_ARMED + WaterStreamStyle.FLOW_PERFECT;
             helper.assertTrue(WaterStreamStyle.flow(state) >= perfect, "a perfect Redirect fills " + perfect + ": " + WaterStreamStyle.flow(state));
             helper.assertTrue(turned[0], "and turns them away, held");
             helper.assertTrue(academy.getHealth() < health, "the Redirect Palm landed");
-            helper.assertTrue(carried[0], "carrying the turned jab's force");
+            helper.assertTrue(carried[0], "the turned jab came back no weaker than nothing turned");
             helper.assertTrue(ws.getHealth() == ws.getMaxHealth(), "the jab took nothing");
             helper.assertTrue(state.phase() == CombatPhase.IDLE, "the Redirect Palm is over");
             WaterStreamStyle.onMoveStart(ws, state, WaterStreamStyle.COUNTER); // a second Redirect Palm
@@ -1183,6 +1210,35 @@ public final class WaterStreamGameTests {
                 stream[i].discard();
                 thrower[i].discard();
             }
+            clearAround(helper);
+        });
+    }
+
+    /**
+     * A shot parried (a snowball: a Water Stream guard turns back only arrows and thrown weapons) is no Redirect: a
+     * little Flow, and its thrower, out of reach, isn't staggered, turned or answered.
+     */
+    @GameTest(template = "empty", batch = "noirm_ws_shot_parry", timeoutTicks = 40)
+    public static void aParriedShotIsNoRedirect(GameTestHelper helper) {
+        SparringNinja ws = steady(ninja(helper, "water_stream", 1.5f, 1.9f));
+        SparringNinja shooter = steady(ninja(helper, "basic", 1.5f, 0.5f));
+        ws.setInvulnerable(false);
+        face(ws, shooter);
+        face(shooter, ws);
+        CombatState state = CombatStates.get(ws);
+        CombatSystem.setGuard(ws, true); // raised just now: inside the parry window
+        Snowball snowball = new Snowball(helper.getLevel(), shooter);
+        snowball.setPos(ws.getX(), ws.getEyeY(), ws.getZ() - 0.5);
+        ws.hurt(ws.damageSources().thrown(snowball, shooter), 1f);
+        helper.runAfterDelay(2, () -> {
+            near(helper, WaterStreamStyle.FLOW_PROJECTILE, WaterStreamStyle.flow(state), "a shot's Flow, not a Redirect's");
+            CombatState theirs = CombatStates.get(shooter);
+            helper.assertTrue(theirs.phase() != CombatPhase.STAGGER, "the thrower isn't staggered from out of reach");
+            helper.assertFalse(theirs.turnedAway(helper.getLevel().getGameTime()), "nor turned");
+            helper.assertFalse(WaterStreamStyle.COUNTER.equals(state.moveId()), "and no Redirect Palm answers it");
+            helper.assertTrue(state.flowPosition() == null || !WaterStreamStyle.EDDY.equals(state.flowPosition()), "nor into Eddy");
+            CombatSystem.setGuard(ws, false);
+            snowball.discard();
             clearAround(helper);
         });
     }

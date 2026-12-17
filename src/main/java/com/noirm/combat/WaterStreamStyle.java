@@ -17,14 +17,8 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.entity.projectile.Projectile;
-import net.minecraft.world.entity.projectile.ThrownTrident;
-import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.event.entity.ProjectileImpactEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
 
 import java.util.ArrayList;
 import java.util.Iterator;
@@ -55,7 +49,6 @@ import java.util.List;
  *       thrower; a later guard sends it glancing aside. Other projectiles (jutsu, fireballs) are not turned.</li>
  * </ul>
  */
-@Mod.EventBusSubscriber(modid = Noirm.MOD_ID)
 public final class WaterStreamStyle {
     public static final ResourceLocation STYLE = Noirm.id("water_stream");
     /** Silver-blue: the trail, the Redirect, the full bar. */
@@ -97,7 +90,7 @@ public final class WaterStreamStyle {
      * The Redirect Palm turns their own force back: its damage scales with the blow it turned, that blow's damage over
      * {@link #TURNED_FORCE_REF}, kept between {@link #TURNED_FORCE_MIN} and {@link #TURNED_FORCE_MAX}.
      */
-    public static final float TURNED_FORCE_REF = 4f, TURNED_FORCE_MIN = 0.75f, TURNED_FORCE_MAX = 1.75f;
+    public static final float TURNED_FORCE_REF = 4f, TURNED_FORCE_MIN = 1f, TURNED_FORCE_MAX = 1.75f;
     /** Ticks after a Redirect in which a Redirect Palm still carries the turned force back. */
     public static final int TURNED_TICKS = 30;
     /**
@@ -253,6 +246,18 @@ public final class WaterStreamStyle {
         }
 
         @Override
+        public void onShotParried(LivingEntity defender, CombatState state) {
+            if (isWaterStream(defender)) {
+                addFlow(defender, fight(state), FLOW_PROJECTILE); // a shot turned aside: a little Flow, nobody to answer
+            }
+        }
+
+        @Override
+        public void onPalm(LivingEntity attacker, CombatState state, ResourceLocation moveId, int beat) {
+            WaterStreamStyle.palmGhosts(attacker, moveId, beat);
+        }
+
+        @Override
         public boolean slipsOff(LivingEntity target, CombatState state, LivingEntity attacker, CombatState attackerState) {
             return WaterStreamStyle.slipsOff(target, state, attacker, attackerState);
         }
@@ -391,7 +396,8 @@ public final class WaterStreamStyle {
         if (f == null || f.turnedForce <= 0f) {
             return 1f;
         }
-        boolean waiting = f.turnedFor < 0 && fighter.level().getGameTime() - f.turnedAt <= TURNED_TICKS;
+        boolean inCounter = COUNTER.equals(state.moveId) && state.phase != CombatPhase.IDLE;
+        boolean waiting = !inCounter && f.turnedFor < 0 && fighter.level().getGameTime() - f.turnedAt <= TURNED_TICKS;
         boolean answering = f.turnedFor >= 0 && f.turnedFor == state.moveSerial && COUNTER.equals(state.moveId);
         if (!waiting && !answering) {
             return 1f;
@@ -450,6 +456,28 @@ public final class WaterStreamStyle {
             return RIPPLE_PALM; // no lesson, or the palm is resting after a slip: the plain palm, not a press that does nothing
         }
         return null;
+    }
+
+    /**
+     * What a ninja really presses: a Stone in the Stream is laid only against a jab already winding up (a Stone laid at
+     * random rests uselessly for {@link #STONE_REST_TICKS}); otherwise the third press becomes the plain palm.
+     */
+    public static AttackInput ninjaPress(LivingEntity ninja, LivingEntity target, AttackInput press) {
+        if (press != AttackInput.THIRD || !isWaterStream(ninja)) {
+            return press;
+        }
+        CombatState state = CombatStates.getIfPresent(ninja);
+        if (state == null) {
+            return press;
+        }
+        ResourceLocation from = state.phase == CombatPhase.RECOVERY ? state.moveId : state.comboFrom;
+        return STONE.equals(CombatSystem.resolveMove(ninja, from, press)) && !jabComing(target) ? AttackInput.LIGHT : press;
+    }
+
+    /** Whether {@code target} is winding up a light blow: the moment a ninja lays the Stone for. */
+    public static boolean jabComing(LivingEntity target) {
+        CombatState other = target == null ? null : CombatStates.getIfPresent(target);
+        return other != null && other.phase() == CombatPhase.WINDUP && other.move != null && lightBlow(target, other);
     }
 
     /**
@@ -594,6 +622,33 @@ public final class WaterStreamStyle {
     }
 
     /** Water thrown off a palm along {@code dir}: a fan of splash droplets and a faint silver cone. */
+    /**
+     * The many hands of a flood: every palm leaves a fading ghost of the forearm where it struck, beside the real one
+     * (left and right in turn, high and low round the line), so a flood reads as a wall of open hands rather than one
+     * arm pumping. The Rock Smashing Fist leaves a denser fan, a ribbon of palms.
+     */
+    static void palmGhosts(LivingEntity attacker, ResourceLocation moveId, int beat) {
+        if (!(attacker.level() instanceof ServerLevel level) || !isWaterStream(attacker)) {
+            return;
+        }
+        boolean ultimate = ULTIMATE.equals(moveId);
+        Vec3 facing = Vec3.directionFromRotation(0, attacker.getYHeadRot());
+        Vec3 side = new Vec3(-facing.z, 0, facing.x);
+        double hand = (beat % 2 == 0 ? 1 : -1) * 0.22; // right, then left
+        Vec3 chest = attacker.position().add(0, attacker.getBbHeight() * 0.72, 0);
+        int ghosts = ultimate ? 4 : 2;
+        for (int g = 0; g <= ghosts; g++) {
+            // the real palm's line first, then ghosts fanned round it: up and down, out and in
+            double lift = g == 0 ? 0 : ((g % 2 == 0 ? 1 : -1) * 0.18 * ((g + 1) / 2)) + 0.06 * ((beat % 3) - 1);
+            double spread = g == 0 ? 0 : (g % 2 == 0 ? -0.14 : 0.14) * ((g + 1) / 2);
+            Vec3 palm = chest.add(facing.scale(1.05 - 0.08 * g)).add(side.scale(hand + spread)).add(0, lift, 0);
+            Vec3 elbow = palm.subtract(facing.scale(0.45)).add(side.scale(hand * 0.4));
+            int core = g == 0 ? PALETTE.core() : PALETTE.mid();
+            Vfx.burst(level, Vfx.glow(core, PALETTE.edge(), g == 0 ? 0.22f : 0.16f, 0.04f, 4 + g), palm, 1, 0, 0);
+            Vfx.burst(level, Vfx.glow(PALETTE.mid(), PALETTE.edge(), 0.1f, 0.02f, 3 + g), elbow.add(palm).scale(0.5), 1, 0, 0);
+        }
+    }
+
     static void spray(ServerLevel level, Vec3 at, Vec3 dir, int count) {
         Vec3 d = dir.normalize();
         for (int i = 0; i < count; i++) {
@@ -874,88 +929,5 @@ public final class WaterStreamStyle {
         LivingEntity partner = FlowSystem.partner(entity, state);
         return quiet <= STILL_WINDOW_TICKS && partner != null && FlowSystem.worthMastering(partner)
                 && partner.distanceToSqr(entity) <= 16 * 16;
-    }
-
-    // ---------------------------------------------------------------- projectiles
-
-    /** What a guard can turn: arrows, tridents and thrown weapons (AbstractArrow), not jutsu or fireballs. */
-    public static boolean turnable(Projectile projectile) {
-        return projectile instanceof AbstractArrow;
-    }
-
-    /** Whether {@code defender}'s guard is up, facing it, inside the parry window: the projectile goes back. */
-    public static boolean turnsBack(LivingEntity defender, Projectile projectile) {
-        CombatState state = CombatStates.getIfPresent(defender);
-        if (!isWaterStream(defender) || !turnable(projectile) || state == null || !state.guarding
-                || !CombatSystem.isFacing(defender, projectile)) {
-            return false;
-        }
-        long since = defender.level().getGameTime() - state.guardStartTick;
-        return since <= CombatSystem.parryWindow(defender) + parryBonus(defender, projectile);
-    }
-
-    /** Whether a later guard, still facing it, sends the projectile glancing aside. */
-    public static boolean glancesOff(LivingEntity defender, Projectile projectile) {
-        CombatState state = CombatStates.getIfPresent(defender);
-        return isWaterStream(defender) && turnable(projectile) && state != null && state.guarding
-                && CombatSystem.isFacing(defender, projectile);
-    }
-
-    @SubscribeEvent
-    public static void projectile(ProjectileImpactEvent event) {
-        Projectile projectile = event.getProjectile();
-        if (projectile.level().isClientSide() || event.getImpactResult() != ProjectileImpactEvent.ImpactResult.DEFAULT
-                || !(event.getRayTraceResult() instanceof EntityHitResult hit)
-                || !(hit.getEntity() instanceof LivingEntity defender) || projectile.getOwner() == defender) {
-            return;
-        }
-        if (turnsBack(defender, projectile)) {
-            turnBack(defender, projectile);
-        } else if (glancesOff(defender, projectile)) {
-            glance(defender, projectile);
-        } else {
-            return;
-        }
-        event.setImpactResult(ProjectileImpactEvent.ImpactResult.SKIP_ENTITY);
-    }
-
-    /**
-     * Sends {@code projectile} back at whoever threw it, now the defender's; half a Redirect's Flow and a drill count
-     * when someone threw it (a dispenser's arrow is only turned).
-     */
-    public static void turnBack(LivingEntity defender, Projectile projectile) {
-        Vec3 motion = projectile.getDeltaMovement();
-        Entity thrower = projectile.getOwner();
-        Vec3 back = thrower != null ? thrower.getEyePosition().subtract(projectile.position()).normalize() : motion.normalize().scale(-1);
-        projectile.setDeltaMovement(back.scale(Math.max(0.6, motion.length())));
-        if (!(projectile instanceof ThrownTrident)) {
-            projectile.setOwner(defender); // now yours: it can hit its archer (a trident keeps its owner, or its Loyalty would bring it home to you)
-        }
-        projectile.hurtMarked = true;
-        boolean thrown = thrower instanceof LivingEntity;
-        if (thrown) {
-            addFlow(defender, fight(CombatStates.get(defender)), FLOW_PROJECTILE);
-        }
-        defender.level().playSound(null, defender.getX(), defender.getY(), defender.getZ(), SoundEvents.PLAYER_ATTACK_SWEEP,
-                SoundSource.PLAYERS, 0.8f, 1.8f);
-        if (defender.level() instanceof ServerLevel level) {
-            Vfx.burst(level, Vfx.glow(PALETTE.mid(), PALETTE.edge(), 0.4f, 0.1f, 6), projectile.position(), 8, 0.2, 0.05);
-        }
-        if (defender instanceof Player player) {
-            if (thrown) {
-                Apprentices.progress(player, EVENT_REDIRECT, 1f);
-            }
-            player.displayClientMessage(Component.translatable("message.noirm.water_stream.turned_back").withStyle(ChatFormatting.AQUA), true);
-        }
-    }
-
-    /** Turns {@code projectile} a quarter aside, slower: it misses, and nothing comes back. */
-    public static void glance(LivingEntity defender, Projectile projectile) {
-        Vec3 motion = projectile.getDeltaMovement();
-        Vec3 aside = new Vec3(-motion.z, motion.y * 0.5, motion.x).normalize().scale(motion.length() * PROJECTILE_GLANCE);
-        projectile.setDeltaMovement(aside);
-        projectile.hurtMarked = true;
-        defender.level().playSound(null, defender.getX(), defender.getY(), defender.getZ(), SoundEvents.PLAYER_ATTACK_NODAMAGE,
-                SoundSource.PLAYERS, 0.7f, 1.4f);
     }
 }
