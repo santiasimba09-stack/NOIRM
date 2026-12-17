@@ -81,6 +81,15 @@ public final class CombatState {
     /** Turned away by a blow (a perfect Redirect, River Turn): an NPC holds this facing, not its target, until then. */
     long turnedUntil = NEVER;
     float turnedYaw;
+    /** Whether a turned mob's moving and looking goals are resting for the turn (see CombatSystem.holdTurned). */
+    boolean turnHeld;
+    /**
+     * The parried blow as it was thrown, read before the parry staggers and drains its thrower (so a Redirect turns the
+     * blow they threw, not what is left of them after the parry): its whole force and the
+     * weapon's part of it ({@link CombatSystem#blowForce}, {@link CombatSystem#weaponForce}). -1 outside a parry.
+     */
+    float parriedBlow = -1f;
+    float parriedEdge;
     /** Hits of the current string so far (0 = an opener). */
     int comboDepth;
     /** Ticks in the air (the air stance waits for a real jump, not a step). */
@@ -382,6 +391,11 @@ public final class CombatState {
     /** Sets it (tests). */
     public void setPalmBeat(int beat) {
         palmBeat = beat;
+    }
+
+    /** How many moves this fighter has started (each throw its own number, for telling throws apart). */
+    public int moveSerial() {
+        return moveSerial;
     }
 
     /** Whether this move hasn't touched {@code target} yet: the blow landing now is its first contact with them. */

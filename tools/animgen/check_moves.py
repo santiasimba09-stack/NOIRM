@@ -23,6 +23,8 @@ for f in glob.glob(os.path.join(MOVES, "*", "*.json")):
 # CombatSystem.MAX_HITSTOP: the engine clamps longer freezes anyway, and
 # CombatRebuildGameTests.fasterTimings fails on them, so catch them here, before the game runs.
 MAX_HITSTOP = 5
+# the styles built from scratch in the redesign (gen_flow_styles.py); the older styles go away with it
+FLOW_STYLES = {"untrained", "garou", "water_stream"}
 
 bad = []
 for mid, m in sorted(moves.items()):
@@ -50,6 +52,14 @@ for mid, m in sorted(moves.items()):
     elif a.get("strike_hold", 0) * 20 < 1 - 0.01:
         # the game test strikePosesLandOnTheHitTick wants every strike pose held a full tick
         bad.append("%s: %s holds its strike pose %.2f ticks, under 1" % (mid, name, a.get("strike_hold", 0) * 20))
+    if mid.split(":")[1].split("/")[0] in FLOW_STYLES and 0 < t["cancel_after"] < t["recovery"]:
+        # the redesign's styles: the follow-through (the palm's circle closing) is posed before a chained move cuts
+        # in, cancel_after ticks into the recovery, or nobody sees it in a string (gen_flow_styles.follow_by_cancel)
+        stamps = sorted({float(k) * 20 for b in a["bones"].values() for ch in b.values() if isinstance(ch, dict) for k in ch})
+        cut = t["windup"] + t["active"] + t["cancel_after"]
+        if len(stamps) > 1 and stamps[-2] > cut + 0.01:
+            bad.append("%s: %s poses its follow-through at %.2f ticks, after a chain cuts in at %d"
+                       % (mid, name, stamps[-2], cut))
     palms = m.get("flow", {}).get("palms", 1)
     if palms > 1:
         # a many-palm move: the animation snaps a palm out on every beat the game lands one (combat.MoveFlow.beatAt:

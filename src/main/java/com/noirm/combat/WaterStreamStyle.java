@@ -68,6 +68,10 @@ public final class WaterStreamStyle {
     public static final float FLOW_MAX = 100f, FLOW_REDIRECT = 20f, FLOW_ARMED = 10f, FLOW_PERFECT = 10f, FLOW_STILL = 3f;
     /** A projectile turned back is half a Redirect; a jab slid off the Stone the same. */
     public static final float FLOW_PROJECTILE = 10f, FLOW_SLIP = 10f;
+    /** A mob's own melee (no NOIRM move) up to this attack damage is a light blow the Stone can take (a zombie: 3). */
+    public static final float OWN_MELEE_LIGHT = 6f;
+    /** A parried shot gives Flow at most once this often (ticks): a hail of snowballs isn't a lesson each. */
+    public static final int SHOT_FLOW_TICKS = 20;
     public static final float ROCK_SMASH_COST = 50f;
     /** A blow that lands within this many ticks of the guard going up is a perfect Redirect (one more against a slowed attacker). */
     public static final int PERFECT_TICKS = 2;
@@ -160,6 +164,8 @@ public final class WaterStreamStyle {
         float turnedForce;
         long turnedAt;
         int turnedFor = -1;
+        /** When a parried shot last gave Flow (no more than one per {@link WaterStreamStyle#SHOT_FLOW_TICKS}). */
+        long shotFlowAt = Long.MIN_VALUE / 2;
         /** The exchange (its last blow's tick) whose calm second an NPC has already taken: it holds still once each. */
         long calmTaken = Long.MIN_VALUE;
 
@@ -247,9 +253,15 @@ public final class WaterStreamStyle {
         }
 
         @Override
-        public void onShotParried(LivingEntity defender, CombatState state) {
-            if (isWaterStream(defender)) {
-                addFlow(defender, fight(state), FLOW_PROJECTILE); // a shot turned aside: a little Flow, nobody to answer
+        public void onShotParried(LivingEntity defender, CombatState state, Entity shooter) {
+            if (!isWaterStream(defender) || !(shooter instanceof LivingEntity living) || !FlowSystem.worthMastering(living)) {
+                return; // a friend's snowballs, a dummy: nothing to learn from
+            }
+            Fight f = fight(state);
+            long now = defender.level().getGameTime();
+            if (now - f.shotFlowAt >= SHOT_FLOW_TICKS) {
+                f.shotFlowAt = now;
+                addFlow(defender, f, FLOW_PROJECTILE); // a shot turned aside: a little Flow, nobody to answer
             }
         }
 
@@ -388,6 +400,18 @@ public final class WaterStreamStyle {
     }
 
     /**
+     * What a Redirect keeps of the blow it turned, before {@link #TURNED_FORCE_REF}: the whole blow, with the weapon's
+     * edge on both sides of the ratio, so a sword's jab still comes back as a jab and only the blow's shape (a heavy, a
+     * flood) makes it heavier. Without a weapon it is the blow's force as it is.
+     */
+    public static float turnedForceOf(LivingEntity attacker, CombatState attackerState, LivingEntity defender) {
+        boolean parried = attackerState != null && attackerState.parriedBlow >= 0f; // as thrown, not as staggered
+        float edge = parried ? attackerState.parriedEdge : CombatSystem.weaponForce(attacker, attackerState, defender);
+        float blow = parried ? attackerState.parriedBlow : CombatSystem.blowForce(attacker, attackerState, defender);
+        return blow * TURNED_FORCE_REF / (TURNED_FORCE_REF + edge);
+    }
+
+    /**
      * What the Redirect Palm makes of the blow it turned (1 with nothing turned): their own force, sent back. It holds
      * for the Redirect Palm thrown within {@link #TURNED_TICKS} of the turn (and, before one is thrown, for the one
      * that would be), and that palm only.
@@ -505,8 +529,8 @@ public final class WaterStreamStyle {
         Fight f = fight(state);
         boolean armed = armed(state);
         addFlow(defender, f, FLOW_REDIRECT + (armed ? FLOW_ARMED : 0f) + (perfect ? FLOW_PERFECT : 0f));
-        // the force of the blow you turned (all of it: every palm of a flood, their weapon): the Redirect Palm gives it back
-        f.turnedForce = CombatSystem.blowForce(attacker, attackerState, defender);
+        // the force of the blow you turned (every palm of a flood, its weight): the Redirect Palm gives it back
+        f.turnedForce = turnedForceOf(attacker, attackerState, defender);
         f.turnedAt = defender.level().getGameTime();
         f.turnedFor = -1;
         // the blow's own momentum carries them on along their line, a little to the side, out past you
@@ -550,10 +574,11 @@ public final class WaterStreamStyle {
         }
         Fight f = state.fight.styleStateIfPresent(Fight.class);
         long now = target.level().getGameTime();
-        if (f == null || attackerState == null || attackerState.move == null) {
+        if (f == null || attackerState == null) {
             return false;
         }
-        if (attackerState.palmBeat > 0) {
+        boolean ownMelee = attackerState.move == null; // a mob's own blow (a zombie's swing, a wolf's bite): one touch
+        if (!ownMelee && attackerState.palmBeat > 0) {
             if (attackerState.slidOff(target)) {
                 return true; // the flood whose first touch slid off: the rest of it pours past the laid palm too
             }
@@ -566,7 +591,9 @@ public final class WaterStreamStyle {
             return false;
         }
         f.stoneUntil = 0;
-        attackerState.markSlid(target);
+        if (!ownMelee) {
+            attackerState.markSlid(target);
+        }
         f.stoneRestUntil = now + STONE_REST_TICKS;
         addFlow(target, f, FLOW_SLIP);
         // the jab's own weight carries its thrower on a step, off balance for a beat
@@ -590,6 +617,10 @@ public final class WaterStreamStyle {
      * heavy. Breaks, finishers and heavy blows go through.
      */
     static boolean lightBlow(LivingEntity attacker, CombatState attackerState) {
+        if (attackerState.move == null) {
+            // a mob's own melee: light unless it hits like a heavy (a vindicator's axe, a ravager, an iron golem)
+            return CombatSystem.blowForce(attacker, attackerState, null) <= OWN_MELEE_LIGHT;
+        }
         MoveFlow.Weight weight = FlowSystem.weight(attacker, attackerState, attackerState.moveId, attackerState.move);
         return weight != null ? weight == MoveFlow.Weight.JAB : !attackerState.move.hit().isHeavy();
     }
@@ -622,7 +653,6 @@ public final class WaterStreamStyle {
         }
     }
 
-    /** Water thrown off a palm along {@code dir}: a fan of splash droplets and a faint silver cone. */
     /**
      * The many hands of a flood: every palm leaves a fading ghost of the forearm where it struck, beside the real one
      * (left and right in turn, high and low round the line), so a flood reads as a wall of open hands rather than one
@@ -643,13 +673,39 @@ public final class WaterStreamStyle {
             double lift = g == 0 ? 0 : ((g % 2 == 0 ? 1 : -1) * 0.18 * ((g + 1) / 2)) + 0.06 * ((beat % 3) - 1);
             double spread = g == 0 ? 0 : (g % 2 == 0 ? -0.14 : 0.14) * ((g + 1) / 2);
             Vec3 palm = chest.add(facing.scale(1.05 - 0.08 * g)).add(side.scale(hand + spread)).add(0, lift, 0);
-            Vec3 elbow = palm.subtract(facing.scale(0.45)).add(side.scale(hand * 0.4));
-            int core = g == 0 ? PALETTE.core() : PALETTE.mid();
-            Vfx.burst(level, Vfx.glow(core, PALETTE.edge(), g == 0 ? 0.22f : 0.16f, 0.04f, 4 + g), palm, 1, 0, 0);
-            Vfx.burst(level, Vfx.glow(PALETTE.mid(), PALETTE.edge(), 0.1f, 0.02f, 3 + g), elbow.add(palm).scale(0.5), 1, 0, 0);
+            Vec3 elbow = palm.subtract(facing.scale(0.5)).add(side.scale(hand * 0.4)).add(0, -0.08, 0);
+            ghostHand(level, elbow, palm, side, g, g == 0 ? PALETTE.core() : PALETTE.mid());
         }
     }
 
+    /** Particles in one ghost hand: {@value #GHOST_ARM} along the forearm, a palm, {@value #GHOST_FINGERS} fingers. */
+    static final int GHOST_ARM = 5;
+    static final int GHOST_FINGERS = 4;
+
+    /**
+     * One ghost hand, drawn so it reads as an arm and an open palm rather than a dot: a streak of glows from the
+     * elbow to the wrist that thickens toward the hand, a flat palm, and four fingers fanned upward (a palm strike
+     * is thrown fingers up). Ghosts after the first ({@code g} &gt; 0) are smaller and fade sooner.
+     */
+    static void ghostHand(ServerLevel level, Vec3 elbow, Vec3 palm, Vec3 side, int g, int core) {
+        float fade = g == 0 ? 1f : 0.75f;
+        int life = 4 + g;
+        Vec3 wrist = elbow.add(palm.subtract(elbow).scale(0.85));
+        for (int i = 0; i < GHOST_ARM; i++) {
+            double t = i / (double) (GHOST_ARM - 1);
+            float size = (0.07f + 0.07f * (float) t) * fade;
+            Vfx.burst(level, Vfx.glow(PALETTE.mid(), PALETTE.edge(), size, 0.02f, life - 1), elbow.add(wrist.subtract(elbow).scale(t)), 1, 0, 0);
+        }
+        Vfx.burst(level, Vfx.glow(core, PALETTE.edge(), 0.2f * fade, 0.05f, life), palm, 1, 0, 0);
+        for (int f = 0; f < GHOST_FINGERS; f++) {
+            double across = (f - (GHOST_FINGERS - 1) / 2.0) * 0.055;
+            double up = 0.13 - Math.abs(across) * 0.6; // the middle fingers stand tallest
+            Vec3 tip = palm.add(side.scale(across)).add(0, up, 0);
+            Vfx.burst(level, Vfx.glow(core, PALETTE.edge(), 0.07f * fade, 0.02f, life), tip, 1, 0, 0);
+        }
+    }
+
+    /** Water thrown off a palm along {@code dir}: a fan of splash droplets and a faint silver cone. */
     static void spray(ServerLevel level, Vec3 at, Vec3 dir, int count) {
         Vec3 d = dir.normalize();
         for (int i = 0; i < count; i++) {

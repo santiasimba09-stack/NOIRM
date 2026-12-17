@@ -399,6 +399,32 @@ public final class CombatSystem {
         holdTurn(entity, yaw);
     }
 
+    /**
+     * A turned mob that no ninja fight goal steers (a zombie, a wolf, a pillager) keeps the facing for its beat: its
+     * moving and looking goals rest (vanilla's own control flags), it stops, and it looks the way it was turned. The goals
+     * come back when the beat ends. Ninjas hold the turn in their own fight goal, which keeps guarding meanwhile.
+     */
+    static void holdTurned(LivingEntity entity, CombatState state) {
+        if (!(entity instanceof Mob mob) || entity instanceof com.noirm.entity.SparringNinja) {
+            return;
+        }
+        if (state.turnedAway(state.clock) && mob.isAlive()) {
+            if (!state.turnHeld) {
+                mob.goalSelector.disableControlFlag(net.minecraft.world.entity.ai.goal.Goal.Flag.MOVE);
+                mob.goalSelector.disableControlFlag(net.minecraft.world.entity.ai.goal.Goal.Flag.LOOK);
+                state.turnHeld = true;
+            }
+            holdTurn(mob, state.turnedYaw);
+            mob.getNavigation().stop();
+            Vec3 ahead = mob.getEyePosition().add(Vec3.directionFromRotation(0f, state.turnedYaw).scale(4.0));
+            mob.getLookControl().setLookAt(ahead.x, ahead.y, ahead.z, 60f, 60f);
+        } else if (state.turnHeld) {
+            mob.goalSelector.enableControlFlag(net.minecraft.world.entity.ai.goal.Goal.Flag.MOVE);
+            mob.goalSelector.enableControlFlag(net.minecraft.world.entity.ai.goal.Goal.Flag.LOOK);
+            state.turnHeld = false;
+        }
+    }
+
     /** Sets every facing an entity has (body, head, look) to {@code yaw}. */
     public static void holdTurn(LivingEntity entity, float yaw) {
         entity.setYRot(yaw);
@@ -429,6 +455,7 @@ public final class CombatSystem {
             return;
         }
         state.clock = entity.level().getGameTime();
+        holdTurned(entity, state);
         FlowSystem.tick(entity, state);
         if (state.timeScaleTicks > 0 && --state.timeScaleTicks == 0) {
             state.timeScale = 1f;
@@ -510,14 +537,20 @@ public final class CombatSystem {
         if (state == null) {
             return false;
         }
-        return switch (classify(target, state, attacker)) {
+        Outcome outcome = classify(target, state, attacker);
+        // a mob's own melee meets Water Stream's laid palm too (NOIRM's moves meet it in applyHit)
+        if (outcome == Outcome.HIT && attacker instanceof LivingEntity living && blowInReach(source, attacker, target)
+                && FlowSystem.slipsOff(target, state, living, CombatStates.get(living))) {
+            return true;
+        }
+        return switch (outcome) {
             case DODGED -> {
                 onDodged(target, state, attacker);
                 yield true;
             }
             case PARRIED -> {
-                if (source.getDirectEntity() != attacker) {
-                    onShotParried(target, state, attacker); // a shot, not a blow: the shooter isn't in reach
+                if (!blowInReach(source, attacker, target)) {
+                    onShotParried(target, state, attacker); // a shot or a jutsu, not a blow: its thrower isn't in reach
                 } else {
                     onParried(target, state, attacker);
                 }
@@ -526,6 +559,22 @@ public final class CombatSystem {
             default -> false;
         };
     }
+
+    /**
+     * Whether a hit parried outside NOIRM's own moves is a blow its thrower could be answered for: a mob's or a player's
+     * own melee (a fist, a bite, a blade, not a jutsu that names its caster as the source), from within
+     * {@link #BLOW_REACH} blocks of the target's edge. Anything else is a shot ({@link #onShotParried}).
+     */
+    public static boolean blowInReach(DamageSource source, Entity attacker, LivingEntity target) {
+        boolean melee = source.is(net.minecraft.world.damagesource.DamageTypes.MOB_ATTACK)
+                || source.is(net.minecraft.world.damagesource.DamageTypes.MOB_ATTACK_NO_AGGRO)
+                || source.is(net.minecraft.world.damagesource.DamageTypes.PLAYER_ATTACK);
+        return melee && attacker != null && source.getDirectEntity() == attacker
+                && attacker.distanceTo(target) <= BLOW_REACH + (attacker.getBbWidth() + target.getBbWidth()) / 2f;
+    }
+
+    /** How far past both bodies' edges a parried hit still counts as a blow in reach (a long sword, a ravager's head). */
+    public static final float BLOW_REACH = 3.5f;
 
     /** Called when damage is about to be applied. Returns the (possibly reduced) amount. */
     public static float onIncomingDamage(LivingEntity target, DamageSource source, float amount) {
@@ -544,8 +593,11 @@ public final class CombatSystem {
             boolean shield = blocksWithShield(target, amount);
             StyleIdentity.Guard guard = StyleSystem.identityOf(target).guard();
             float sturdy = guardKept(target);
-            absorbGuardedHit(target, state, amount * VANILLA_POSTURE_PER_DAMAGE * (shield ? SHIELD_POSTURE_MULTIPLIER : guard.posture()) * sturdy, amount);
-            return amount * (shield ? SHIELD_DAMAGE_MULTIPLIER : guard.keep()) * sturdy;
+            // Still Water turns part of a mob's own blow aside as it does a NOIRM move's (not a shot: that has no reach)
+            float glance = attacker instanceof LivingEntity living && blowInReach(source, attacker, target)
+                    ? FlowSystem.guardGlance(target, state, living) : 1f;
+            absorbGuardedHit(target, state, amount * glance * VANILLA_POSTURE_PER_DAMAGE * (shield ? SHIELD_POSTURE_MULTIPLIER : guard.posture()) * sturdy, amount * glance);
+            return amount * glance * (shield ? SHIELD_DAMAGE_MULTIPLIER : guard.keep()) * sturdy;
         }
         if (attacker != null) {
             addPosture(target, state, amount * VANILLA_POSTURE_PER_DAMAGE * UNGUARDED_POSTURE_RATIO);
@@ -638,6 +690,19 @@ public final class CombatSystem {
         int palms = played == null ? 1 : Math.max(1, played.palms());
         float flow = FlowSystem.damageMultiplier(attacker, state, state.moveId, state.move, target);
         return (hit.damage() * palms * Perception.damageMultiplier(attacker) + weaponDamage(attacker, target, hit.damage())) * flow;
+    }
+
+    /**
+     * The part of {@link #blowForce} a held weapon adds (its edge, not the blow's shape): a NOIRM move's weapon bonus,
+     * or a mob's attack damage above its bare-handed base. 0 with nothing in hand.
+     */
+    public static float weaponForce(LivingEntity attacker, CombatState state, LivingEntity target) {
+        if (state == null || state.move == null) {
+            AttributeInstance attack = attacker.getAttribute(Attributes.ATTACK_DAMAGE);
+            return attack == null ? 0f : (float) Math.max(0.0, attack.getValue() - attack.getBaseValue());
+        }
+        float flow = FlowSystem.damageMultiplier(attacker, state, state.moveId, state.move, target);
+        return weaponDamage(attacker, target, state.move.hit().damage()) * flow;
     }
 
     /** True while a NOIRM move's hit is being applied (rather than a vanilla attack). */
@@ -1730,7 +1795,7 @@ public final class CombatSystem {
     private static void onShotParried(LivingEntity defender, CombatState defenderState, Entity shooter) {
         CombatEffects.parry(defender);
         TrainingSystem.onParry(defender, shooter);
-        FlowSystem.shotParried(defender, defenderState);
+        FlowSystem.shotParried(defender, defenderState, shooter);
     }
 
     private static void onParried(LivingEntity defender, CombatState defenderState, Entity attacker) {
@@ -1743,15 +1808,23 @@ public final class CombatSystem {
         AwakeningSystem.onClutch(defender);
         if (attacker instanceof LivingEntity livingAttacker) {
             CombatState attackerState = CombatStates.get(livingAttacker);
+            recordParriedBlow(livingAttacker, attackerState, defender);
             addPosture(livingAttacker, attackerState, PARRY_POSTURE_DAMAGE);
             if (attackerState.phase != CombatPhase.STAGGER) {
                 stagger(livingAttacker, attackerState, PARRY_STUN);
             }
             FlowSystem.parried(defender, defenderState, livingAttacker, attackerState, false); // Water Stream's Redirect
             FlowSystem.blowParried(livingAttacker, attackerState, defender);
+            attackerState.parriedBlow = -1f;
             riposteIfCounterStance(defender, defenderState);
         }
         focus(defender);
+    }
+
+    /** Keeps the parried blow's force before the parry staggers its thrower (see {@link CombatState#parriedBlow}). */
+    static void recordParriedBlow(LivingEntity attacker, CombatState attackerState, LivingEntity defender) {
+        attackerState.parriedBlow = blowForce(attacker, attackerState, defender);
+        attackerState.parriedEdge = weaponForce(attacker, attackerState, defender);
     }
 
     /** A counter stance ({@code identity.guard.type: counter}) answers a parry at once with the style's counter move. */
@@ -1784,6 +1857,7 @@ public final class CombatSystem {
         if (defender instanceof net.minecraft.world.entity.player.Player player) {
             com.noirm.progress.CombatFeatTrigger.justFrameParry(player); // "Path of the Shinobi"
         }
+        recordParriedBlow(attacker, attackerState, defender);
         attackerState.perceivedBy = -1;
         attackerState.counterArmed = false;
         attackerState.counterTicks = 0;
@@ -1792,6 +1866,7 @@ public final class CombatSystem {
         defenderState.counterArmed = false;
         FlowSystem.parried(defender, defenderState, attacker, attackerState, true);
         FlowSystem.blowParried(attacker, attackerState, defender);
+        attackerState.parriedBlow = -1f;
         riposteIfCounterStance(defender, defenderState);
         focus(defender);
     }

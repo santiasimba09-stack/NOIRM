@@ -51,6 +51,14 @@ class FlowStyle(Style):
         self.poses = poses or {}
         self.mode = mode
 
+    def move(self, name, timing, hit, *args, **kw):
+        """A move, as Style.move, with its follow-through pulled inside the chain window (see follow_by_cancel)."""
+        result = super().move(name, timing, hit, *args, **kw)
+        w, a, r, c = timing
+        if self.anims:
+            follow_by_cancel(self.anims[-1], w, a, c)
+        return result
+
     def fmove(self, name, weight, frm, to, timing, hit, poses=None, anim=None, start=None, sink=True, mode=False,
               palms=1, pull=0.0, last_gather=0, **kw):
         """A flow move. `hit` is H(...) without the damage: the damage comes from the weight (N3). It ends in the
@@ -124,6 +132,22 @@ class FlowStyle(Style):
         if untrained:
             f["untrained"] = True
         return {"flow": f}
+
+
+def follow_by_cancel(anim, w, a, c):
+    """A chained move cuts this one `c` ticks into its recovery (timing cancel_after), so a follow-through posed later
+    than that (the palm's circle closing, the redirect flowing back) is never seen in a string. When the last pose
+    before the final key falls past the cut, every recovery key is squeezed toward the start of the recovery so it
+    lands by the cut; the move's own length and its last key (the stance) stay where they were.
+    check_moves.py fails any flow-style move whose follow-through lands after its cut."""
+    start = float(w + a)
+    cut = start + c
+    inner = [k for k in anim.keys if start < k[0] < anim.ticks - 1e-6]
+    if c <= 0 or not inner or max(k[0] for k in inner) <= cut + 1e-6:
+        return
+    scale = (cut - start) / (anim.ticks - start)
+    anim.keys = [(round(start + (k[0] - start) * scale, 3), k[1], k[2], k[3]) if start < k[0] < anim.ticks - 1e-6 else k
+                 for k in anim.keys]
 
 
 def ending(build, end):

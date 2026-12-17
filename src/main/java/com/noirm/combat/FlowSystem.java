@@ -132,10 +132,9 @@ public final class FlowSystem {
         return hooks(target).slipsOff(target, state, attacker, attackerState);
     }
 
-    /** {@code attacker}'s blow was parried by {@code defender} (CombatSystem's parry, after its stagger). */
-    /** {@code defender} parried a shot (no blow, no one in reach): its style's small share of it. */
-    static void shotParried(LivingEntity defender, CombatState state) {
-        hooks(defender).onShotParried(defender, state);
+    /** {@code defender} parried a shot from {@code shooter} (no blow, no one in reach): its style's small share of it. */
+    static void shotParried(LivingEntity defender, CombatState state, Entity shooter) {
+        hooks(defender).onShotParried(defender, state, shooter);
     }
 
     /** A many-palm move throws its next palm ({@code state.palmBeat}), whether or not it reaches anyone. */
@@ -143,6 +142,7 @@ public final class FlowSystem {
         hooks(attacker).onPalm(attacker, state, state.moveId, state.palmBeat);
     }
 
+    /** {@code attacker}'s blow was parried by {@code defender} (CombatSystem's parry, after its stagger). */
     static void blowParried(LivingEntity attacker, CombatState attackerState, LivingEntity defender) {
         hooks(attacker).onBlowParried(attacker, attackerState, defender);
     }
@@ -344,6 +344,7 @@ public final class FlowSystem {
         if (flow == null || own == null || !ownMove(entity, state, id, flow, own)) {
             if (own != null) {
                 state.flowString = 0; // a grab, a counter or another style's move breaks the string
+                hooks(entity).onMoveStart(entity, state, id, flow); // the style still sees it start (flow may be null)
             }
             return;
         }

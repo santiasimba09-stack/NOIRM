@@ -170,7 +170,7 @@ public interface FlowHooks {
     }
 
     /** This fighter parried a shot (a projectile its guard didn't turn back): nobody is in reach to answer. */
-    default void onShotParried(LivingEntity defender, CombatState state) {}
+    default void onShotParried(LivingEntity defender, CombatState state, net.minecraft.world.entity.Entity shooter) {}
 
     /** A many-palm move throws palm {@code beat} (0 first), landing or not: for what every palm shows. */
     default void onPalm(LivingEntity attacker, CombatState state, ResourceLocation moveId, int beat) {}
@@ -188,7 +188,10 @@ public interface FlowHooks {
 
     // ---------------------------------------------------------------- positions
 
-    /** A move of this style started ({@code flow}: the flow it plays with): a cost, a set-up, a string extender. */
+    /**
+     * Any move started by a fighter of this style ({@code flow}: the flow it plays with, null for a move with none, such
+     * as the counter a parry answers with or a grab): a cost, a set-up, a string extender.
+     */
     default void onMoveStart(LivingEntity entity, CombatState state, ResourceLocation id, MoveFlow flow) {}
 
     /** A finisher that replaces {@code position}'s own right now (Water Stream's ultimate at full Flow), or null. */

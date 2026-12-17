@@ -12,6 +12,9 @@
    every later test) or for a synchronous moment, taken off in a finally; and a sound listener reads where the sound was (getPosition) or whose it was (getEntity), or a
    neighbour's ninja crying out counts as yours (the round 4 "one cry: 3" failure).
 
+3. No game-test file over MAX_LINES lines: a style's tests split by what they cover (WaterStreamGameTests reached
+   1,300 lines before the round 8 review asked for the split), with shared helpers in a kit class.
+
 Usage: python3 tools/dev/check_gametests.py   (exit 1 and the file:line of each problem)
 """
 import pathlib
@@ -67,16 +70,26 @@ def loose_listeners(path):
     return problems
 
 
+MAX_LINES = 1000
+
+
+def too_long(path):
+    lines = path.read_text(encoding="utf-8").count("\n")
+    return [f"{path.name}: {lines} lines (over {MAX_LINES}): split it by what the tests cover"] if lines > MAX_LINES else []
+
+
 def main():
     files = sorted(ROOT.glob("*.java"))
-    problems = [p for f in files for p in nested_schedules(f)] + [p for f in files for p in loose_listeners(f)]
+    problems = ([p for f in files for p in nested_schedules(f)] + [p for f in files for p in loose_listeners(f)]
+                + [p for f in files for p in too_long(f)])
     for p in problems:
         print(p)
     if problems:
         print("Schedule each step from the test body (nested scheduling can crash the test server at random); unregister"
               " every listener and filter what it hears to your own test.")
         return 1
-    print("game tests OK: no nested scheduling, every listener unregistered and filtered")
+    print("game tests OK: no nested scheduling, every listener unregistered and filtered, no file over"
+          f" {MAX_LINES} lines")
     return 0
 
 
