@@ -163,6 +163,13 @@ public final class CombatState {
     /** Counts the moves this fighter has started: tells one throw of a move from the next throw of the same move. */
     int moveSerial;
     /**
+     * Who this move slid off (a Water Stream Stone took its first touch: entity ids), and which throw that was
+     * ({@link #moveSerial}): the rest of that flood pours past them too. Kept with the attacker, so a second attacker's
+     * blow can't undo it.
+     */
+    private final Set<Integer> slidOff = new HashSet<>();
+    private int slidSerial = -1;
+    /**
      * Game time this player last pressed sneak, and whether sneak was down last tick. Garou's Eat It wants sneak pressed
      * after the guard went up, so sneak held for a third-slot move doesn't turn the next guard into an Eat It.
      */
@@ -380,6 +387,20 @@ public final class CombatState {
     /** Whether this move hasn't touched {@code target} yet: the blow landing now is its first contact with them. */
     public boolean firstContact(Entity target) {
         return !struckThisMove.contains(target.getId());
+    }
+
+    /** This throw slid off {@code target}: its later palms slide off them too ({@link #slidOff(Entity)}). */
+    public void markSlid(Entity target) {
+        if (slidSerial != moveSerial) {
+            slidOff.clear();
+            slidSerial = moveSerial;
+        }
+        slidOff.add(target.getId());
+    }
+
+    /** Whether this throw already slid off {@code target}. */
+    public boolean slidOff(Entity target) {
+        return slidSerial == moveSerial && slidOff.contains(target.getId());
     }
 
     /** Whether the palm landing now is the move's last (always, for a one-palm move). */

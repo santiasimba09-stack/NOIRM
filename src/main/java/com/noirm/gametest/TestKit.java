@@ -92,15 +92,27 @@ final class TestKit {
     }
 
     /**
-     * Adds {@code listener} to the Forge bus for one test and takes it off again at the test's timeout, so a failing
-     * test can't leave it hearing every later test. Unregister it yourself too when the test succeeds (a second
-     * unregister is harmless). Call it from the test body (it schedules). Filter what it hears to your own test: the
-     * bus carries every test running beside it (check_gametests.py).
+     * Adds {@code listener} to the Forge bus for one test and takes it off again after {@code timeoutTicks}, so a
+     * failing test can't leave it hearing every later test: the listener takes itself off the first time it hears
+     * anything past its time (that needs no scheduling, so it also holds when the test fails before its first tick),
+     * and a scheduled unregister covers a quiet bus. It hears only events that are still going ahead: a sound
+     * another handler cancelled was never played. Unregister it yourself too when the test succeeds (a second
+     * unregister is harmless). Filter what it hears to your own test: the bus carries every test running beside it
+     * (check_gametests.py). Returns the registered listener, which is what {@code unregister} needs.
      */
     static <T extends net.minecraftforge.eventbus.api.Event> java.util.function.Consumer<T> listen(GameTestHelper helper, Class<T> type,
             int timeoutTicks, java.util.function.Consumer<T> listener) {
-        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(net.minecraftforge.eventbus.api.EventPriority.LOWEST, true, type, listener);
-        helper.runAfterDelay(Math.max(1, timeoutTicks - 1), () -> net.minecraftforge.common.MinecraftForge.EVENT_BUS.unregister(listener));
-        return listener;
+        long until = helper.getLevel().getGameTime() + Math.max(1, timeoutTicks);
+        java.util.function.Consumer<T>[] self = new java.util.function.Consumer[1];
+        self[0] = event -> {
+            if (helper.getLevel().getGameTime() > until) {
+                net.minecraftforge.common.MinecraftForge.EVENT_BUS.unregister(self[0]);
+                return;
+            }
+            listener.accept(event);
+        };
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(net.minecraftforge.eventbus.api.EventPriority.LOWEST, false, type, self[0]);
+        helper.runAfterDelay(Math.max(1, timeoutTicks - 1), () -> net.minecraftforge.common.MinecraftForge.EVENT_BUS.unregister(self[0]));
+        return self[0];
     }
 }

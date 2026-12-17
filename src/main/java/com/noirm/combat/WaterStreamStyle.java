@@ -98,6 +98,8 @@ public final class WaterStreamStyle {
      * {@link #TURNED_FORCE_REF}, kept between {@link #TURNED_FORCE_MIN} and {@link #TURNED_FORCE_MAX}.
      */
     public static final float TURNED_FORCE_REF = 4f, TURNED_FORCE_MIN = 0.75f, TURNED_FORCE_MAX = 1.75f;
+    /** Ticks after a Redirect in which a Redirect Palm still carries the turned force back. */
+    public static final int TURNED_TICKS = 30;
     /**
      * A guard raised in Still Water but outside the parry window still turns part of the blow aside: only this share
      * of the guarded damage and posture reaches it, and the turn is a little Flow ({@link #FLOW_GLANCE}).
@@ -157,12 +159,13 @@ public final class WaterStreamStyle {
         /** Where the fighter last stood, and since when (stillness, read from position, not the stale motion). */
         double stillX, stillZ;
         long stillSince;
-        /** The flood whose first palm slid off the Stone: who threw it and which move, so its later palms slide too. */
-        int slipFrom = -1;
-        /** Which throw of the attacker's move slid off (CombatState.moveSerial): that flood, not a later one. */
-        int slipSerial;
-        /** The damage of the blow the last Redirect turned: the Redirect Palm sends it back (0: nothing turned). */
+        /**
+         * The force of the blow the last Redirect turned (0: nothing turned), and when: the next Redirect Palm thrown
+         * within {@link WaterStreamStyle#TURNED_TICKS} sends it back, once ({@code turnedFor}: that palm's throw, -1 until it's thrown).
+         */
         float turnedForce;
+        long turnedAt;
+        int turnedFor = -1;
         /** The exchange (its last blow's tick) whose calm second an NPC has already taken: it holds still once each. */
         long calmTaken = Long.MIN_VALUE;
 
@@ -371,17 +374,26 @@ public final class WaterStreamStyle {
             return 1f;
         }
         if (COUNTER.equals(moveId)) {
-            return EDDY_DAMAGE * turnedForce(state);
+            return EDDY_DAMAGE * turnedForce(attacker, state);
         }
         CombatMove move = CombatData.move(moveId);
         MoveFlow flow = move == null ? null : FlowSystem.flowFor(attacker, state, moveId, move);
         return flow != null && EDDY.equals(flow.from()) ? EDDY_DAMAGE : 1f;
     }
 
-    /** What the Redirect Palm makes of the blow it turned (1 with nothing turned): their own force, sent back. */
-    public static float turnedForce(CombatState state) {
+    /**
+     * What the Redirect Palm makes of the blow it turned (1 with nothing turned): their own force, sent back. It holds
+     * for the Redirect Palm thrown within {@link #TURNED_TICKS} of the turn (and, before one is thrown, for the one
+     * that would be), and that palm only.
+     */
+    public static float turnedForce(LivingEntity fighter, CombatState state) {
         Fight f = state == null || state.fight == null ? null : state.fight.styleStateIfPresent(Fight.class);
         if (f == null || f.turnedForce <= 0f) {
+            return 1f;
+        }
+        boolean waiting = f.turnedFor < 0 && fighter.level().getGameTime() - f.turnedAt <= TURNED_TICKS;
+        boolean answering = f.turnedFor >= 0 && f.turnedFor == state.moveSerial && COUNTER.equals(state.moveId);
+        if (!waiting && !answering) {
             return 1f;
         }
         return Mth.clamp(f.turnedForce / TURNED_FORCE_REF, TURNED_FORCE_MIN, TURNED_FORCE_MAX);
@@ -466,6 +478,8 @@ public final class WaterStreamStyle {
         addFlow(defender, f, FLOW_REDIRECT + (armed ? FLOW_ARMED : 0f) + (perfect ? FLOW_PERFECT : 0f));
         // the force of the blow you turned (all of it: every palm of a flood, their weapon): the Redirect Palm gives it back
         f.turnedForce = CombatSystem.blowForce(attacker, attackerState, defender);
+        f.turnedAt = defender.level().getGameTime();
+        f.turnedFor = -1;
         // the blow's own momentum carries them on along their line, a little to the side, out past you
         Vec3 line = Vec3.directionFromRotation(0, attacker.getYHeadRot());
         Vec3 side = new Vec3(-line.z, 0, line.x);
@@ -511,7 +525,7 @@ public final class WaterStreamStyle {
             return false;
         }
         if (attackerState.palmBeat > 0) {
-            if (f.slipFrom == attacker.getId() && f.slipSerial == attackerState.moveSerial) {
+            if (attackerState.slidOff(target)) {
                 return true; // the flood whose first touch slid off: the rest of it pours past the laid palm too
             }
             if (!attackerState.firstContact(target)) {
@@ -519,13 +533,11 @@ public final class WaterStreamStyle {
             }
             // else a flood that first reaches you on a later palm: the Stone takes it like a first palm
         }
-        f.slipFrom = -1;
         if (now >= f.stoneUntil || !CombatSystem.isFacing(target, attacker) || !lightBlow(attacker, attackerState)) {
             return false;
         }
         f.stoneUntil = 0;
-        f.slipFrom = attacker.getId();
-        f.slipSerial = attackerState.moveSerial;
+        attackerState.markSlid(target);
         f.stoneRestUntil = now + STONE_REST_TICKS;
         addFlow(target, f, FLOW_SLIP);
         // the jab's own weight carries its thrower on a step, off balance for a beat
@@ -600,8 +612,11 @@ public final class WaterStreamStyle {
         }
         Fight f = fight(state);
         long now = entity.level().getGameTime();
-        if (!COUNTER.equals(id)) {
-            f.turnedForce = 0f; // the turned force is for the Redirect Palm that answers it, not a later blow
+        if (COUNTER.equals(id) && f.turnedForce > 0f && f.turnedFor < 0 && now - f.turnedAt <= TURNED_TICKS) {
+            f.turnedFor = state.moveSerial; // this Redirect Palm answers the turned blow
+        } else {
+            f.turnedForce = 0f; // the turned force is for the one Redirect Palm that answers it, not a later blow
+            f.turnedFor = -1;
         }
         if (STONE.equals(id)) {
             if (now >= f.stoneRestUntil) {

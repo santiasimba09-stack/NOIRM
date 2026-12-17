@@ -62,7 +62,18 @@ The second of the five new styles, in the owner's order (design: `COMBAT_DESIGN.
   turned NPC's timers keep running; quick palms close their circle in the follow-through and Waterfall is a falling
   double palm. Tests: a player victim's quiet palm, the next flood after a slip, a real perfect parry, a heavier blow
   sent back heavier; test listeners go through `TestKit.listen` (off at the timeout), which `check_gametests.py` enforces.
-- Tests: `WaterStreamGameTests` (35: palms counted by hurt events with one cry, the turn held against a real fight
+- **Review round 6 fixes** (scores 7.8 / 8.1 / 8.2 / 7.6): a quiet palm mutes only the victim's hurt cry
+  (`combat/QuietPalms`, reading the victim's own hurt sound), so the blow's sound and a death still play; your own cry
+  is throttled in the client's sound engine (`PlaySoundEvent`, reset on a new world, and a dropped cry counts as the
+  last one); a slid flood is kept with its thrower (`CombatState.markSlid`), so a second attacker can't undo it; the
+  turned force goes to the one Redirect Palm thrown within 1.5 s of the turn (`TURNED_TICKS` 30); the turned blow's
+  force counts its thrower's flow multipliers, a vanilla mob's swing counts its attack damage, and a parried
+  projectile counts none; a move's serial is counted before the style hooks run. `TestKit.listen` hears only events
+  still going ahead and takes itself off even after an instant failure; `check_gametests.py` fails a dropped
+  `listen` result. Tests: a flood sent back heavier than a jab in wide lanes, the glance from a whole flood, a killing
+  palm still heard and the blow's own sound kept, a flood reaching the Stone on a later palm, the turned force's
+  window and one answer.
+- Tests: `WaterStreamGameTests` (36: palms counted by hurt events with one cry, the turn held against a real fight
   goal, turned force, the Stone against any jab and a whole flood, a parried flood's cost, the glance, an NPC's calm;
   the ultimate from real presses, the Stone against a real jab, the last palm
   through a guard and into a wall, one Hunger per flurry) and a hero-leader team check in the Hero Hunt test.

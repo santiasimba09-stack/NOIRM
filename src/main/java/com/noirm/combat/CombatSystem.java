@@ -1,7 +1,5 @@
 package com.noirm.combat;
 
-import net.minecraft.world.level.Level;
-import java.util.function.BooleanSupplier;
 import com.noirm.awakening.AwakeningSystem;
 import com.noirm.biju.BijuSystem;
 import com.noirm.dojutsu.Byakugan;
@@ -33,6 +31,7 @@ import net.minecraft.world.phys.Vec3;
 import java.util.Comparator;
 import java.util.List;
 import java.util.UUID;
+import java.util.function.BooleanSupplier;
 
 /**
  * The combat rules. Everything here runs on the server; clients only send button presses and
@@ -517,7 +516,12 @@ public final class CombatSystem {
                 yield true;
             }
             case PARRIED -> {
-                onParried(target, state, attacker);
+                parryingShot = source.getDirectEntity() != attacker;
+                try {
+                    onParried(target, state, attacker);
+                } finally {
+                    parryingShot = false;
+                }
                 yield true;
             }
             default -> false;
@@ -619,43 +623,28 @@ public final class CombatSystem {
         }
     }
 
-    /** Who is being hurt by a flood's later palm right now (only inside {@link #quietly}), or null. */
-    private static LivingEntity quietVictim;
+    /** True while a parried blow came from a projectile (its shooter's swing isn't what was turned). */
+    private static boolean parryingShot;
 
     /**
-     * Runs {@code hurt} (a later palm landing on {@code victim}) with the victim's own voice muted: every sound played at
-     * the victim's spot while it runs is cancelled ({@link #muted}, CombatEvents), for players as well as mobs (a
-     * player's cry ignores {@code setSilent}). Its death isn't muted: a palm that kills is heard. The victim's own client
-     * plays its cry from the damage event too; client.HurtCryThrottle keeps that to vanilla's pace.
-     */
-    public static boolean quietly(LivingEntity victim, BooleanSupplier hurt) {
-        LivingEntity was = quietVictim;
-        quietVictim = victim;
-        try {
-            return hurt.getAsBoolean();
-        } finally {
-            quietVictim = was;
-        }
-    }
-
-    /** Whether a sound played at {@code at} in {@code level} is a quiet palm's victim crying out (see {@link #quietly}). */
-    public static boolean muted(Level level, Vec3 at) {
-        LivingEntity victim = quietVictim;
-        return victim != null && victim.level() == level && !victim.isDeadOrDying() && victim.position().distanceToSqr(at) < 1.0e-6;
-    }
-
-    /**
-     * The whole force of the blow {@code attacker} is throwing, from its side and with no cost to anyone: the move's
-     * damage over all its palms, with Perception and the weapon. What a Redirect turns (and the Redirect Palm sends back).
+     * The whole force of the blow {@code attacker} is throwing at {@code target}, from its side and with no cost to
+     * anyone: the move's damage over all its palms, with Perception, the weapon and the attacker's flow multipliers
+     * (mastery, its style, a spent fighter's weakness). An attacker with no NOIRM move swings its vanilla attack
+     * damage; a projectile carries none of its shooter's. What a Redirect turns (and the Redirect Palm sends back).
      */
     public static float blowForce(LivingEntity attacker, CombatState state, LivingEntity target) {
-        if (state == null || state.move == null) {
+        if (parryingShot) {
             return 0f;
+        }
+        if (state == null || state.move == null) {
+            AttributeInstance attack = attacker.getAttribute(Attributes.ATTACK_DAMAGE);
+            return attack == null ? 0f : (float) attack.getValue();
         }
         CombatMove.Hit hit = state.move.hit();
         MoveFlow played = FlowSystem.flowFor(attacker, state, state.moveId, state.move);
         int palms = played == null ? 1 : Math.max(1, played.palms());
-        return hit.damage() * palms * Perception.damageMultiplier(attacker) + weaponDamage(attacker, target, hit.damage());
+        float flow = FlowSystem.damageMultiplier(attacker, state, state.moveId, state.move, target);
+        return (hit.damage() * palms * Perception.damageMultiplier(attacker) + weaponDamage(attacker, target, hit.damage())) * flow;
     }
 
     /** True while a NOIRM move's hit is being applied (rather than a vanilla attack). */
@@ -867,6 +856,7 @@ public final class CombatSystem {
         CombatMove previous = from == null ? null : CombatData.move(from);
         state.comboDepth = !dodgeCounter && !riposte && previous != null && route(previous, input) != null ? state.comboDepth + 1 : 0;
         int blend = GarouMimic.copiedBlend(entity, state, id, thrownBack); // before onStart moves him out of Mimic
+        state.moveSerial++; // counted before the hooks, so a style's onMoveStart sees this throw's own serial
         FlowSystem.onStart(entity, state, id, move, dodgeCounter || riposte ? null : from); // positions, strings (and the depth)
         state.patternFrom = state.comboDepth > 0 ? from : null;
         PatternMemory.onAttack(entity, id, state.patternFrom); // ninjas fighting you remember your strings
@@ -882,7 +872,6 @@ public final class CombatSystem {
         state.hitThisSwing.clear();
         state.palmBeat = 0;
         state.struckThisMove.clear();
-        state.moveSerial++;
         if (windup > 0) {
             enterPhase(entity, state, CombatPhase.WINDUP, windup);
         } else {
@@ -1474,7 +1463,7 @@ public final class CombatSystem {
         }
 
         // a many-palm move is one blow for everything outside the fight: the weapon wears, enchantments fire, training
-        // counts and the victim cries out on its first contact only: a later palm lands quiet (see quietly)
+        // counts and the victim cries out on its first contact only: a later palm lands quiet (QuietPalms)
         boolean firstPalm = attackerState.firstContact(target);
         boolean hurt;
         applyingHit = true;
@@ -1482,14 +1471,14 @@ public final class CombatSystem {
         try {
             target.invulnerableTime = 0;
             float dealt = damage;
-            BooleanSupplier landing = () -> ChakraReinforcement.hurt(target, damageSource(attacker), dealt, ChakraReinforcement.Kind.MELEE);
-            hurt = firstPalm ? landing.getAsBoolean() : quietly(target, landing);
+            DamageSource source = damageSource(attacker);
+            BooleanSupplier landing = () -> ChakraReinforcement.hurt(target, source, dealt, ChakraReinforcement.Kind.MELEE);
+            hurt = firstPalm ? landing.getAsBoolean() : QuietPalms.quietly(target, source, landing);
         } finally {
             applyingHit = false;
             applyingHeavy = false;
         }
         if (!hurt) {
-            attackerState.struckThisMove.add(target.getId()); // it touched them, even for nothing: later palms are later
             return;
         }
         attacker.setLastHurtMob(target); // like a vanilla attack: crew mates fight what their leader fights

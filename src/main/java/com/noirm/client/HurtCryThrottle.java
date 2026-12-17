@@ -2,10 +2,13 @@ package com.noirm.client;
 
 import com.noirm.Noirm;
 import net.minecraft.client.Minecraft;
-import net.minecraft.sounds.SoundEvent;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.resources.sounds.SoundInstance;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.event.PlayLevelSoundEvent;
+import net.minecraftforge.client.event.sound.PlaySoundEvent;
+import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
@@ -14,8 +17,9 @@ import java.util.Set;
 /**
  * Your own cry when you're hit, at vanilla's pace. Vanilla can't hurt you twice within 10 ticks, so you never cry out
  * faster than that; NOIRM's floods land a palm every couple of ticks, and your client plays your cry from each palm's
- * damage event (the server mutes it for everyone else: CombatSystem.quietly). This lets one cry through per
- * {@link #MIN_GAP} ticks, so a flood is one cry, as it is for anyone watching.
+ * damage event straight into its sound engine (the server mutes it for everyone else: combat.QuietPalms). This lets
+ * one cry through and drops every cry of yours that follows within {@link #MIN_GAP} ticks of the last one, played or
+ * dropped, so a flood is one cry, as it is for anyone watching.
  */
 @Mod.EventBusSubscriber(modid = Noirm.MOD_ID, bus = Mod.EventBusSubscriber.Bus.FORGE, value = Dist.CLIENT)
 public final class HurtCryThrottle {
@@ -23,26 +27,35 @@ public final class HurtCryThrottle {
     public static final int MIN_GAP = 8;
 
     /** Every sound a player cries out with when hurt (Player.getHurtSound). */
-    private static final Set<SoundEvent> CRIES = Set.of(SoundEvents.PLAYER_HURT, SoundEvents.PLAYER_HURT_DROWN,
-            SoundEvents.PLAYER_HURT_ON_FIRE, SoundEvents.PLAYER_HURT_FREEZE, SoundEvents.PLAYER_HURT_SWEET_BERRY_BUSH);
+    private static final Set<ResourceLocation> CRIES = Set.of(SoundEvents.PLAYER_HURT.getLocation(),
+            SoundEvents.PLAYER_HURT_DROWN.getLocation(), SoundEvents.PLAYER_HURT_ON_FIRE.getLocation(),
+            SoundEvents.PLAYER_HURT_FREEZE.getLocation(), SoundEvents.PLAYER_HURT_SWEET_BERRY_BUSH.getLocation());
 
-    private static long lastCry = Long.MIN_VALUE / 2;
+    /** The level the last cry was in (a new world or dimension starts fresh) and when it was. */
+    private static ClientLevel level;
+    private static long lastCry;
 
     private HurtCryThrottle() {
     }
 
-    @SubscribeEvent
-    public static void onSound(PlayLevelSoundEvent.AtPosition event) {
+    /** Whether a cry of yours at {@code now} plays (true) or comes too soon after the last one (false). */
+    static boolean allow(ClientLevel in, long now) {
+        boolean fresh = in != level || now - lastCry >= MIN_GAP || now < lastCry;
+        level = in;
+        lastCry = now;
+        return fresh;
+    }
+
+    @SubscribeEvent(priority = EventPriority.HIGHEST)
+    public static void onSound(PlaySoundEvent event) {
+        SoundInstance sound = event.getOriginalSound();
         Minecraft mc = Minecraft.getInstance();
-        if (mc.player == null || mc.level == null || event.getLevel() != mc.level || event.getSound() == null
-                || !CRIES.contains(event.getSound().value()) || event.getPosition().distanceToSqr(mc.player.position()) > 1.0e-4) {
-            return;
+        if (sound == null || event.getSound() == null || mc.player == null || mc.level == null || !CRIES.contains(sound.getLocation())
+                || mc.player.distanceToSqr(sound.getX(), sound.getY(), sound.getZ()) > 1.0) {
+            return; // not your own cry
         }
-        long now = mc.level.getGameTime();
-        if (now - lastCry < MIN_GAP) {
-            event.setCanceled(true);
-        } else {
-            lastCry = now;
+        if (!allow(mc.level, mc.level.getGameTime())) {
+            event.setSound(null);
         }
     }
 }

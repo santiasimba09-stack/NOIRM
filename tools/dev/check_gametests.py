@@ -57,10 +57,13 @@ def loose_listeners(path):
                 problems.append(f"{path.name}:{number}: a listener added to the event bus directly: use TestKit.listen"
                                 " (or take it off in a finally right after)")
     for number, line in enumerate(lines, 1):
-        if re.search(r"Consumer<\s*PlayLevelSoundEvent", line):
+        if re.search(r"Consumer<\s*PlayLevelSoundEvent", line) and "listen(" not in line:
             body = "\n".join(lines[number - 1:number + 8])
             if "getPosition()" not in body and "getEntity()" not in body:
                 problems.append(f"{path.name}:{number}: a sound listener that doesn't check where the sound was")
+    for number, line in enumerate(lines, 1):
+        if re.match(r"\s*(TestKit\.)?listen\(", line):
+            problems.append(f"{path.name}:{number}: TestKit.listen's result thrown away: keep it, it's the listener to unregister")
     return problems
 
 

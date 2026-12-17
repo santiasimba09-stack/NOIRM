@@ -5,7 +5,6 @@ import com.noirm.network.CombatClientPackets;
 import com.noirm.network.NoirmNetwork;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraftforge.event.PlayLevelSoundEvent;
 import net.minecraftforge.event.entity.living.LivingAttackEvent;
 import net.minecraftforge.event.entity.living.LivingEvent;
 import net.minecraftforge.event.entity.living.LivingHurtEvent;
@@ -81,22 +80,6 @@ public final class CombatEvents {
     @SubscribeEvent
     public static void knockback(LivingKnockBackEvent event) {
         if (CombatSystem.shouldCancelVanillaKnockback()) {
-            event.setCanceled(true);
-        }
-    }
-
-    /** A flood's later palm: the victim's cry is cancelled (CombatSystem.quietly), by where it is played, not by name. */
-    @SubscribeEvent
-    public static void quietPalm(PlayLevelSoundEvent.AtPosition event) {
-        if (CombatSystem.muted(event.getLevel(), event.getPosition())) {
-            event.setCanceled(true);
-        }
-    }
-
-    /** The same, for a sound played from the victim itself. */
-    @SubscribeEvent
-    public static void quietPalmFrom(PlayLevelSoundEvent.AtEntity event) {
-        if (event.getEntity() != null && CombatSystem.muted(event.getLevel(), event.getEntity().position())) {
             event.setCanceled(true);
         }
     }
