@@ -277,9 +277,12 @@ public final class GarouStyle {
 
     // ---------------------------------------------------------------- numbers
 
-    /** A fighter who trades exchanges (a player or a ninja), not a mob: only a duel has Garou's slow start. */
+    /**
+     * A fighter who trades exchanges (a player or a ninja), not a mob or a tailed beast (which listens for blows too, but
+     * doesn't duel): only a duel has Garou's slow start.
+     */
     public static boolean isDuelist(LivingEntity foe) {
-        return foe instanceof Player || foe instanceof CombatListener;
+        return foe instanceof Player || foe instanceof com.noirm.entity.SparringNinja;
     }
 
     public static float damageMultiplier(LivingEntity attacker, CombatState state, ResourceLocation moveId) {
@@ -351,12 +354,17 @@ public final class GarouStyle {
             return;
         }
         GarouFight fight = garou(state);
-        boolean ate = fight.eating; // an Eat It: already fed (ateIt), and it teaches like a clean hit
+        boolean ate = fight.eating; // an Eat It: already fed (ateIt), and it teaches like a clean hit...
+        boolean broke = fight.eatBroke; // ...unless it broke his posture (he lost the gamble: nothing learned)
         fight.eating = false;
+        fight.eatBroke = false;
         if (!ate) {
             GarouMonster.onHitTaken(state, move, guarded, target.level().getGameTime());
         }
-        GarouMimic.watch(target, state, attacker, attackerState, moveId, move, ate || !guarded);
+        // a many-palm move (Water Stream's Flowing Palms) is one move: only its first palm counts toward learning it
+        if (attackerState == null || attackerState.palmBeat == 0) {
+            GarouMimic.watch(target, state, attacker, attackerState, moveId, move, ate ? !broke : !guarded);
+        }
     }
 
     static void tick(LivingEntity entity, CombatState state, GarouFight fight, long now) {

@@ -147,9 +147,11 @@ public final class GarouMimic {
             return workOutMimic(book, null);
         }
         long now = entity.level().getGameTime();
-        int key = book == null ? here.learnedHere.hashCode() : Objects.hash(book.learnedMoves(), book.mimicPin(0), book.mimicPin(1),
-                book.mimicPin(2), book.equippedFragment(), here.learnedHere);
-        if (here.mimicAt != now || here.mimicKey != key || here.mimicCache == null) {
+        // a value key (copies of every input, compared with equals): a hash can collide and serve a stale list
+        List<Object> key = book == null ? java.util.Arrays.asList(new java.util.ArrayList<>(here.learnedHere))
+                : java.util.Arrays.asList(new java.util.ArrayList<>(book.learnedMoves()), book.mimicPin(0), book.mimicPin(1),
+                book.mimicPin(2), book.equippedFragment(), new java.util.ArrayList<>(here.learnedHere));
+        if (here.mimicAt != now || !Objects.equals(here.mimicKey, key) || here.mimicCache == null) {
             here.mimicCache = workOutMimic(book, here);
             here.mimicAt = now;
             here.mimicKey = key;
@@ -231,7 +233,7 @@ public final class GarouMimic {
     }
 
     /** The stance the Mimic position copies: the opponent's own, or null (the position's). */
-    static ResourceLocation mimicStance(LivingEntity entity, CombatState state) {
+    public static ResourceLocation mimicStance(LivingEntity entity, CombatState state) {
         LivingEntity partner = FlowSystem.partner(entity, state);
         if (partner == null || !FlowSystem.bareHanded(partner)) {
             return null; // a sword stance on empty hands reads wrong: he only mirrors a fist fighter's stance
@@ -281,6 +283,10 @@ public final class GarouMimic {
         if (!isGarou(target) || !state.guarding || !target.isShiftKeyDown() && !target.isCrouching()) {
             return false;
         }
+        // a player presses sneak after raising the guard: sneak still held from a third-slot move isn't an Eat It
+        if (target instanceof Player && state.sneakPressedAt < state.guardStartTick) {
+            return false;
+        }
         long now = target.level().getGameTime();
         if (now < garou(state).eatItReadyAt) {
             return false;
@@ -302,6 +308,7 @@ public final class GarouMimic {
         g.eatItReadyAt = now + EAT_IT_COOLDOWN;
         g.autoGuardOffUntil = now + EAT_IT_AUTO_GUARD_OFF;
         g.eating = true; // the hit's own onHitTaken comes next: no second Hunger, and it may teach
+        g.eatBroke = broke; // ...unless it broke him
         if (target instanceof Player player && !player.getAbilities().instabuild) {
             ShinobiCapability.get(player).ifPresent(d -> d.tryConsumeStamina(EAT_IT_STAMINA));
         }

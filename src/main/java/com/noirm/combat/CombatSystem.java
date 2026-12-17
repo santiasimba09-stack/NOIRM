@@ -415,6 +415,13 @@ public final class CombatSystem {
             state.feintTicks--;
         }
         updateStyleSpeed(entity, state);
+        if (entity instanceof Player) {
+            boolean sneaking = entity.isShiftKeyDown();
+            if (sneaking && !state.wasSneaking) {
+                state.sneakPressedAt = entity.level().getGameTime();
+            }
+            state.wasSneaking = sneaking;
+        }
         state.airTicks = entity.onGround() || entity.isInWater() ? 0 : state.airTicks + 1;
         if (state.airTicks == 0) {
             state.airEvasionUsed = false;
@@ -521,7 +528,7 @@ public final class CombatSystem {
         }
         if (state.guarding && attacker != null && (isFacing(target, attacker) || Byakugan.sees(target, attacker))) {
             long sinceRaised = target.level().getGameTime() - state.guardStartTick;
-            return sinceRaised <= parryWindow(target) ? Outcome.PARRIED : Outcome.GUARDED;
+            return sinceRaised <= parryWindow(target) + FlowSystem.parryBonus(target, attacker) ? Outcome.PARRIED : Outcome.GUARDED;
         }
         return Outcome.HIT;
     }
@@ -805,6 +812,7 @@ public final class CombatSystem {
         state.move = move;
         state.comboFrom = null;
         state.hitThisSwing.clear();
+        state.palmBeat = 0;
         if (windup > 0) {
             enterPhase(entity, state, CombatPhase.WINDUP, windup);
         } else {
@@ -1233,6 +1241,7 @@ public final class CombatSystem {
 
     private static void sweep(LivingEntity attacker, CombatState state) {
         CombatMove.Hit hit = state.move.hit();
+        palmBeat(attacker, state);
         float range = hit.range() + com.noirm.senjutsu.SageMode.reachBonus(attacker); // Sage Mode's aura reaches a little further
         AABB area = attacker.getBoundingBox().inflate(range + 1);
         int sweeping = sweepingLevel(attacker);
@@ -1254,6 +1263,23 @@ public final class CombatSystem {
             level.sendParticles(net.minecraft.core.particles.ParticleTypes.SWEEP_ATTACK, front.x, front.y, front.z, 1, 0, 0, 0, 0);
             level.playSound(null, attacker.getX(), attacker.getY(), attacker.getZ(), com.noirm.sound.NoirmSounds.SWING_HEAVY.get(),
                     attacker.getSoundSource(), 1f, 1f);
+        }
+    }
+
+    /**
+     * A many-palm move ({@link MoveFlow#palms}: Water Stream's Flowing Palms) splits its active frames into beats; each new
+     * beat may hit the same targets again, so one swing lands every palm on whoever stays in front of it.
+     */
+    private static void palmBeat(LivingEntity attacker, CombatState state) {
+        MoveFlow flow = FlowSystem.flowFor(attacker, state, state.moveId, state.move);
+        int palms = flow == null ? 1 : flow.palms();
+        if (palms <= 1) {
+            return;
+        }
+        int beat = Math.min(palms - 1, (int) Math.floor(Math.max(0f, state.phaseTime - 0.001f) * palms / Math.max(1f, state.phaseLength)));
+        if (beat != state.palmBeat) {
+            state.palmBeat = beat;
+            state.hitThisSwing.clear();
         }
     }
 
@@ -1279,6 +1305,11 @@ public final class CombatSystem {
         // ...and neither can a blow whose red tell said so (a strong NPC's unblockable move): only a dodge works.
         if ((counter || attackerState.unblockable) && (outcome == Outcome.GUARDED || outcome == Outcome.PARRIED)) {
             outcome = Outcome.HIT;
+        }
+        // Water Stream's Stone in the Stream: the next jab slips off as if parried (a counter or a red tell still lands)
+        if (outcome == Outcome.HIT && !counter && !attackerState.unblockable && move.hit().clinch() == CombatMove.Hit.Clinch.NONE
+                && FlowSystem.slipsOff(target, targetState, attacker, attackerState)) {
+            outcome = Outcome.PARRIED;
         }
         // Eat It takes a guarded blow on purpose; a perfect parry is still a parry (it wins outright)
         if (outcome == Outcome.GUARDED && move.hit().clinch() == CombatMove.Hit.Clinch.NONE
@@ -1613,6 +1644,7 @@ public final class CombatSystem {
             if (attackerState.phase != CombatPhase.STAGGER) {
                 stagger(livingAttacker, attackerState, PARRY_STUN);
             }
+            FlowSystem.parried(defender, defenderState, livingAttacker, attackerState, false); // Water Stream's Redirect
             riposteIfCounterStance(defender, defenderState);
         }
         focus(defender);
@@ -1654,6 +1686,7 @@ public final class CombatSystem {
         postureBreak(attacker, attackerState);
         defenderState.counterTicks = COUNTER_TICKS;
         defenderState.counterArmed = false;
+        FlowSystem.parried(defender, defenderState, attacker, attackerState, true);
         riposteIfCounterStance(defender, defenderState);
         focus(defender);
     }

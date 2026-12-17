@@ -122,7 +122,44 @@ public interface FlowHooks {
         return 0f;
     }
 
+    // ---------------------------------------------------------------- the guard (Water Stream's Redirect)
+
+    /** Extra parry-window ticks against {@code attacker} (Water Stream: weapons, and a slower eye). */
+    default int parryBonus(LivingEntity defender, net.minecraft.world.entity.Entity attacker) {
+        return 0;
+    }
+
+    /** A parry this many ticks after the guard went up counts as perfect for {@link #onParried}, or -1 for none. */
+    default int perfectWindow(LivingEntity defender, LivingEntity attacker) {
+        return -1;
+    }
+
+    /**
+     * This fighter parried {@code attacker}'s blow ({@code perfect}: a just-frame parry, or inside
+     * {@link #perfectWindow}). Runs after the parry's own stagger and before a counter stance's riposte.
+     */
+    default void onParried(LivingEntity defender, CombatState state, LivingEntity attacker, CombatState attackerState, boolean perfect) {}
+
+    /**
+     * A clean hit from {@code attacker} is coming: whether it slips off this fighter as if parried (Water Stream's Stone
+     * in the Stream turns the next jab aside).
+     */
+    default boolean slipsOff(LivingEntity target, CombatState state, LivingEntity attacker, CombatState attackerState) {
+        return false;
+    }
+
     // ---------------------------------------------------------------- positions
+
+    /** A move of this style started ({@code flow}: the flow it plays with): a cost, a set-up, a string extender. */
+    default void onMoveStart(LivingEntity entity, CombatState state, ResourceLocation id, MoveFlow flow) {}
+
+    /** A finisher that replaces {@code position}'s own right now (Water Stream's ultimate at full Flow), or null. */
+    default ResourceLocation finisherOverride(LivingEntity entity, CombatState state, FlowStyle.Position position) {
+        return null;
+    }
+
+    /** Every tick for the style in hand, fight or not (Water Stream counts quiet seconds in Still Water). */
+    default void everyTick(LivingEntity entity, CombatState state, long now) {}
 
     /**
      * The flow a move without one plays with when this fighter throws it (Garou's learned moves thrown from Mimic chain

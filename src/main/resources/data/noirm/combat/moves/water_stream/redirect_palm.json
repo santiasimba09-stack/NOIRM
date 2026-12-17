@@ -1,0 +1,19 @@
+{
+  "animation": "noirm:water_stream_redirect_palm",
+  "timing": {
+    "windup": 3,
+    "active": 2,
+    "recovery": 5,
+    "cancel_after": 2
+  },
+  "hit": {
+    "damage": 4.0,
+    "posture": 18,
+    "range": 2.4,
+    "arc": 120,
+    "knockback": 0.9,
+    "hitstun": 12,
+    "hitstop": 3,
+    "shake": 0.6
+  }
+}

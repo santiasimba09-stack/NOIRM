@@ -146,6 +146,17 @@ public final class CombatState {
     ResourceLocation flowStyle;
     /** Hits thrown in the current flow string: 0 = none yet, the opener is 1, the finisher the string's last. */
     int flowString;
+    /**
+     * Which palm of a many-palm move ({@link MoveFlow#palms}) the active frames are on: each new palm may hit the
+     * same target again ({@code CombatSystem.sweep}). 0 for the first palm, and for every one-hit move.
+     */
+    int palmBeat;
+    /**
+     * Game time this player last pressed sneak, and whether sneak was down last tick. Garou's Eat It wants sneak pressed
+     * after the guard went up, so sneak held for a third-slot move doesn't turn the next guard into an Eat It.
+     */
+    long sneakPressedAt = NEVER;
+    boolean wasSneaking;
     /** The move an Eat It counter throws back (a copy of the one that hit), or null for the style's counter. */
     ResourceLocation riposteMove;
     /** The fight in progress (exchanges, Garou's Hunger and learning); made on first use, dropped when the fight ends. */

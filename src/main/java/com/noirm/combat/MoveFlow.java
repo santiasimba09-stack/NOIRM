@@ -12,13 +12,24 @@ import net.minecraft.util.StringRepresentable;
  * @param to     the position it leaves you in (the next press picks from that position's deck); defaults to {@code from}
  * @param weight jab (fast, chains, safe on block), break (slower, cracks a guard: a blocked break lets
  *               {@link FlowSystem#BREAK_GUARD_KEEP} through) or finisher (the string's last hit)
+ * @param palms  how many times the move hits in its active frames (Water Stream's Flowing Palms: 5; Rock Smash and the ultimate: 12).
+ *               Each palm is a full hit of the move's {@code hit} block, so its damage is per palm. 1 for most moves.
+ * @param pull   blocks a clean hit drags the target toward the attacker (Silver Hook), 0 for none. Lives here and not
+ *               in the move's {@code hit} block, which is at the codec's sixteen-field limit.
  */
-public record MoveFlow(String from, String to, Weight weight) {
+public record MoveFlow(String from, String to, Weight weight, int palms, float pull) {
     public static final Codec<MoveFlow> CODEC = RecordCodecBuilder.create(i -> i.group(
             Codec.STRING.fieldOf("from").forGetter(MoveFlow::from),
             Codec.STRING.optionalFieldOf("to", "").forGetter(MoveFlow::to),
-            Weight.CODEC.optionalFieldOf("weight", Weight.JAB).forGetter(MoveFlow::weight)
+            Weight.CODEC.optionalFieldOf("weight", Weight.JAB).forGetter(MoveFlow::weight),
+            Codec.intRange(1, 20).optionalFieldOf("palms", 1).forGetter(MoveFlow::palms),
+            Codec.floatRange(0f, 4f).optionalFieldOf("pull", 0f).forGetter(MoveFlow::pull)
     ).apply(i, MoveFlow::new));
+
+    /** A one-hit move with no pull. */
+    public MoveFlow(String from, String to, Weight weight) {
+        this(from, to, weight, 1, 0f);
+    }
 
     /** Where the move leaves you: {@code to}, or {@code from} when it names none. */
     public String end() {

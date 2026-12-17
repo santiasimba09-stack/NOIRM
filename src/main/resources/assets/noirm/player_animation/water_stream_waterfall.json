@@ -1,0 +1,642 @@
+{
+ "format_version": "1.8.0",
+ "animations": {
+  "water_stream_waterfall": {
+   "animation_length": 0.95,
+   "bones": {
+    "body": {
+     "rotation": {
+      "0.0": {
+       "vector": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "easing": "easeInOutSine"
+      },
+      "0.25": {
+       "vector": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "easing": "easeOutCubic",
+       "hold": 0.1
+      },
+      "0.5": {
+       "vector": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "easing": "snap",
+       "hold": 0.1
+      },
+      "0.65": {
+       "vector": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "easing": "easeOutQuad"
+      },
+      "0.74": {
+       "vector": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "easing": "easeOutQuad"
+      },
+      "0.95": {
+       "vector": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "easing": "easeInOutSine"
+      }
+     },
+     "position": {
+      "0.0": {
+       "vector": [
+        0.0,
+        -3.4,
+        -0.4
+       ],
+       "easing": "easeInOutSine"
+      },
+      "0.25": {
+       "vector": [
+        0.0,
+        -4.36,
+        1.36
+       ],
+       "easing": "easeOutCubic",
+       "hold": 0.1
+      },
+      "0.5": {
+       "vector": [
+        0.0,
+        -10.0,
+        -7.67
+       ],
+       "easing": "snap",
+       "hold": 0.1
+      },
+      "0.65": {
+       "vector": [
+        0.0,
+        -10.68,
+        -8.75
+       ],
+       "easing": "easeOutQuad"
+      },
+      "0.74": {
+       "vector": [
+        0.0,
+        -7.38,
+        -4.67
+       ],
+       "easing": "easeOutQuad"
+      },
+      "0.95": {
+       "vector": [
+        0.0,
+        -1.4,
+        0.0
+       ],
+       "easing": "easeInOutSine"
+      }
+     }
+    },
+    "torso": {
+     "rotation": {
+      "0.0": {
+       "vector": [
+        26.0,
+        6.0,
+        0.0
+       ],
+       "easing": "easeInOutSine"
+      },
+      "0.25": {
+       "vector": [
+        -18.56,
+        0.0,
+        0.0
+       ],
+       "easing": "easeOutCubic",
+       "hold": 0.1
+      },
+      "0.5": {
+       "vector": [
+        52.8,
+        0.0,
+        0.0
+       ],
+       "easing": "snap",
+       "hold": 0.1
+      },
+      "0.65": {
+       "vector": [
+        61.36,
+        0.0,
+        0.0
+       ],
+       "easing": "easeOutQuad"
+      },
+      "0.74": {
+       "vector": [
+        41.13,
+        2.1,
+        0.0
+       ],
+       "easing": "easeOutQuad"
+      },
+      "0.95": {
+       "vector": [
+        10.0,
+        8.0,
+        0.0
+       ],
+       "easing": "easeInOutSine"
+      }
+     },
+     "bend": {
+      "0.0": {
+       "vector": [
+        10.0
+       ],
+       "easing": "easeInOutSine"
+      },
+      "0.25": {
+       "vector": [
+        -6.0
+       ],
+       "easing": "easeOutCubic",
+       "hold": 0.1
+      },
+      "0.5": {
+       "vector": [
+        14.0
+       ],
+       "easing": "snap",
+       "hold": 0.1
+      },
+      "0.65": {
+       "vector": [
+        16.4
+       ],
+       "easing": "easeOutQuad"
+      },
+      "0.74": {
+       "vector": [
+        12.6
+       ],
+       "easing": "easeOutQuad"
+      },
+      "0.95": {
+       "vector": [
+        4.0
+       ],
+       "easing": "easeInOutSine"
+      }
+     }
+    },
+    "head": {
+     "rotation": {
+      "0.0": {
+       "vector": [
+        -18.0,
+        0.0,
+        0.0
+       ],
+       "easing": "easeInOutSine"
+      },
+      "0.25": {
+       "vector": [
+        -18.0,
+        0.0,
+        0.0
+       ],
+       "easing": "easeOutCubic",
+       "hold": 0.1
+      },
+      "0.5": {
+       "vector": [
+        -18.0,
+        0.0,
+        0.0
+       ],
+       "easing": "snap",
+       "hold": 0.1
+      },
+      "0.65": {
+       "vector": [
+        -18.0,
+        0.0,
+        0.0
+       ],
+       "easing": "easeOutQuad"
+      },
+      "0.74": {
+       "vector": [
+        -18.0,
+        0.0,
+        0.0
+       ],
+       "easing": "easeOutQuad"
+      },
+      "0.95": {
+       "vector": [
+        -18.0,
+        0.0,
+        0.0
+       ],
+       "easing": "easeInOutSine"
+      }
+     }
+    },
+    "right_arm": {
+     "rotation": {
+      "0.0": {
+       "vector": [
+        -74.0,
+        -14.0,
+        12.0
+       ],
+       "easing": "easeInOutSine"
+      },
+      "0.25": {
+       "vector": [
+        -160.0,
+        -10.0,
+        10.0
+       ],
+       "easing": "easeOutCubic",
+       "hold": 0.1
+      },
+      "0.5": {
+       "vector": [
+        -50.0,
+        6.0,
+        6.0
+       ],
+       "easing": "snap",
+       "hold": 0.1
+      },
+      "0.65": {
+       "vector": [
+        -36.8,
+        7.92,
+        5.52
+       ],
+       "easing": "easeOutQuad"
+      },
+      "0.74": {
+       "vector": [
+        -58.4,
+        -1.0,
+        8.1
+       ],
+       "easing": "easeOutQuad"
+      },
+      "0.95": {
+       "vector": [
+        -72.0,
+        -36.0,
+        24.0
+       ],
+       "easing": "easeInOutSine"
+      }
+     },
+     "bend": {
+      "0.0": {
+       "vector": [
+        52.0
+       ],
+       "easing": "easeInOutSine"
+      },
+      "0.25": {
+       "vector": [
+        30.0
+       ],
+       "easing": "easeOutCubic",
+       "hold": 0.1
+      },
+      "0.5": {
+       "vector": [
+        0.0
+       ],
+       "easing": "snap",
+       "hold": 0.1
+      },
+      "0.65": {
+       "vector": [
+        -3.6
+       ],
+       "easing": "easeOutQuad"
+      },
+      "0.74": {
+       "vector": [
+        22.1
+       ],
+       "easing": "easeOutQuad"
+      },
+      "0.95": {
+       "vector": [
+        82.0
+       ],
+       "easing": "easeInOutSine"
+      }
+     }
+    },
+    "left_arm": {
+     "rotation": {
+      "0.0": {
+       "vector": [
+        -80.0,
+        14.0,
+        -12.0
+       ],
+       "easing": "easeInOutSine"
+      },
+      "0.25": {
+       "vector": [
+        -160.0,
+        10.0,
+        -10.0
+       ],
+       "easing": "easeOutCubic",
+       "hold": 0.1
+      },
+      "0.5": {
+       "vector": [
+        -50.0,
+        -6.0,
+        -6.0
+       ],
+       "easing": "snap",
+       "hold": 0.1
+      },
+      "0.65": {
+       "vector": [
+        -36.8,
+        -7.92,
+        -5.52
+       ],
+       "easing": "easeOutQuad"
+      },
+      "0.74": {
+       "vector": [
+        -60.5,
+        1.0,
+        -8.1
+       ],
+       "easing": "easeOutQuad"
+      },
+      "0.95": {
+       "vector": [
+        -108.0,
+        30.0,
+        -24.0
+       ],
+       "easing": "easeInOutSine"
+      }
+     },
+     "bend": {
+      "0.0": {
+       "vector": [
+        40.0
+       ],
+       "easing": "easeInOutSine"
+      },
+      "0.25": {
+       "vector": [
+        30.0
+       ],
+       "easing": "easeOutCubic",
+       "hold": 0.1
+      },
+      "0.5": {
+       "vector": [
+        0.0
+       ],
+       "easing": "snap",
+       "hold": 0.1
+      },
+      "0.65": {
+       "vector": [
+        -3.6
+       ],
+       "easing": "easeOutQuad"
+      },
+      "0.74": {
+       "vector": [
+        17.9
+       ],
+       "easing": "easeOutQuad"
+      },
+      "0.95": {
+       "vector": [
+        68.0
+       ],
+       "easing": "easeInOutSine"
+      }
+     }
+    },
+    "right_leg": {
+     "rotation": {
+      "0.0": {
+       "vector": [
+        10.0,
+        0.0,
+        18.0
+       ],
+       "easing": "easeInOutSine"
+      },
+      "0.25": {
+       "vector": [
+        12.0,
+        0.0,
+        26.08
+       ],
+       "easing": "easeOutCubic",
+       "hold": 0.1
+      },
+      "0.5": {
+       "vector": [
+        12.5,
+        0.0,
+        28.1
+       ],
+       "easing": "snap",
+       "hold": 0.1
+      },
+      "0.65": {
+       "vector": [
+        12.56,
+        0.0,
+        28.34
+       ],
+       "easing": "easeOutQuad"
+      },
+      "0.74": {
+       "vector": [
+        10.97,
+        0.0,
+        21.94
+       ],
+       "easing": "easeOutQuad"
+      },
+      "0.95": {
+       "vector": [
+        12.0,
+        0.0,
+        12.0
+       ],
+       "easing": "easeInOutSine"
+      }
+     },
+     "bend": {
+      "0.0": {
+       "vector": [
+        46.0
+       ],
+       "easing": "easeInOutSine"
+      },
+      "0.25": {
+       "vector": [
+        52.4
+       ],
+       "easing": "easeOutCubic",
+       "hold": 0.1
+      },
+      "0.5": {
+       "vector": [
+        54.0
+       ],
+       "easing": "snap",
+       "hold": 0.1
+      },
+      "0.65": {
+       "vector": [
+        54.19
+       ],
+       "easing": "easeOutQuad"
+      },
+      "0.74": {
+       "vector": [
+        49.12
+       ],
+       "easing": "easeOutQuad"
+      },
+      "0.95": {
+       "vector": [
+        20.0
+       ],
+       "easing": "easeInOutSine"
+      }
+     }
+    },
+    "left_leg": {
+     "rotation": {
+      "0.0": {
+       "vector": [
+        -24.0,
+        0.0,
+        -20.0
+       ],
+       "easing": "easeInOutSine"
+      },
+      "0.25": {
+       "vector": [
+        -28.8,
+        0.0,
+        -28.8
+       ],
+       "easing": "easeOutCubic",
+       "hold": 0.1
+      },
+      "0.5": {
+       "vector": [
+        -30.0,
+        0.0,
+        -31.0
+       ],
+       "easing": "snap",
+       "hold": 0.1
+      },
+      "0.65": {
+       "vector": [
+        -30.14,
+        0.0,
+        -31.26
+       ],
+       "easing": "easeOutQuad"
+      },
+      "0.74": {
+       "vector": [
+        -26.34,
+        0.0,
+        -24.29
+       ],
+       "easing": "easeOutQuad"
+      },
+      "0.95": {
+       "vector": [
+        -14.0,
+        0.0,
+        -14.0
+       ],
+       "easing": "easeInOutSine"
+      }
+     },
+     "bend": {
+      "0.0": {
+       "vector": [
+        52.0
+       ],
+       "easing": "easeInOutSine"
+      },
+      "0.25": {
+       "vector": [
+        58.4
+       ],
+       "easing": "easeOutCubic",
+       "hold": 0.1
+      },
+      "0.5": {
+       "vector": [
+        60.0
+       ],
+       "easing": "snap",
+       "hold": 0.1
+      },
+      "0.65": {
+       "vector": [
+        60.19
+       ],
+       "easing": "easeOutQuad"
+      },
+      "0.74": {
+       "vector": [
+        55.12
+       ],
+       "easing": "easeOutQuad"
+      },
+      "0.95": {
+       "vector": [
+        22.0
+       ],
+       "easing": "easeInOutSine"
+      }
+     }
+    }
+   },
+   "strike": 0.5,
+   "strike_hold": 0.1
+  }
+ }
+}

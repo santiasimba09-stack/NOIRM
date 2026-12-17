@@ -1,0 +1,24 @@
+{
+  "animation": "noirm:water_stream_river_turn",
+  "timing": {
+    "windup": 8,
+    "active": 2,
+    "recovery": 6,
+    "cancel_after": 3
+  },
+  "hit": {
+    "damage": 4.2,
+    "posture": 15,
+    "range": 2.5,
+    "arc": 120,
+    "knockback": 0.4,
+    "hitstun": 12,
+    "hitstop": 3,
+    "shake": 0.5
+  },
+  "flow": {
+    "from": "still",
+    "weight": "break",
+    "to": "eddy"
+  }
+}

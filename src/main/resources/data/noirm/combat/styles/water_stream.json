@@ -1,0 +1,91 @@
+{
+  "openers": {
+    "light": "noirm:water_stream/ripple_palm",
+    "heavy": "noirm:water_stream/river_turn",
+    "forward_light": "noirm:water_stream/gliding_palm",
+    "forward_heavy": "noirm:water_stream/surging_palms"
+  },
+  "npc_weight": 0,
+  "stances": {
+    "neutral": {
+      "animation": "noirm:stance_water_stream",
+      "switch": 2
+    },
+    "air": {
+      "animation": "noirm:stance_water_stream_air",
+      "switch": 2
+    }
+  },
+  "counter": "noirm:water_stream/redirect_palm",
+  "identity": {
+    "footwork": "upright",
+    "rhythm": "steady",
+    "move_speed": 1.0,
+    "guard": {
+      "type": "counter",
+      "parry_window": 1.4,
+      "keep": 0.3
+    },
+    "dodge": {
+      "kind": "sway",
+      "speed": 0.9,
+      "iframes": 6
+    }
+  },
+  "learn": {
+    "required": true,
+    "watch": 0.0,
+    "scroll": 0
+  },
+  "flow": {
+    "positions": [
+      {
+        "id": "still",
+        "stance": "noirm:stance_water_stream_still",
+        "deck": {
+          "light": "noirm:water_stream/ripple_palm",
+          "heavy": "noirm:water_stream/river_turn",
+          "third": "noirm:water_stream/stone_in_stream"
+        },
+        "finisher": "noirm:water_stream/riverstone"
+      },
+      {
+        "id": "stream",
+        "stance": "noirm:stance_water_stream_stream",
+        "deck": {
+          "light": "noirm:water_stream/flowing_palms",
+          "heavy": "noirm:water_stream/undertow",
+          "third": "noirm:water_stream/silver_hook"
+        },
+        "finisher": "noirm:water_stream/current_pin"
+      },
+      {
+        "id": "torrent",
+        "stance": "noirm:stance_water_stream_torrent",
+        "deck": {
+          "light": "noirm:water_stream/torrent_palm",
+          "heavy": "noirm:water_stream/waterfall",
+          "third": "noirm:water_stream/rock_smash"
+        },
+        "finisher": "noirm:water_stream/riverbed"
+      },
+      {
+        "id": "eddy",
+        "stance": "noirm:stance_water_stream_eddy",
+        "deck": {
+          "light": "noirm:water_stream/side_palm",
+          "heavy": "noirm:water_stream/backflow",
+          "third": "noirm:water_stream/slip_stream"
+        },
+        "finisher": "noirm:water_stream/whirlpool_palm"
+      }
+    ],
+    "string_length": 5,
+    "trail": {
+      "color": "#9FC8E8",
+      "kind": "palm"
+    },
+    "beats": "noirm:strong_fist",
+    "resource": "flow"
+  }
+}

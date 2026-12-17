@@ -1,0 +1,23 @@
+{
+  "animation": "noirm:water_stream_stone_in_stream",
+  "timing": {
+    "windup": 2,
+    "active": 2,
+    "recovery": 6,
+    "cancel_after": 2
+  },
+  "hit": {
+    "damage": 0.56,
+    "posture": 0,
+    "range": 2.2,
+    "arc": 100,
+    "knockback": 0.0,
+    "hitstun": 4,
+    "hitstop": 0,
+    "shake": 0.1
+  },
+  "flow": {
+    "from": "still",
+    "weight": "jab"
+  }
+}
