@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Static checks on the game tests (run by the "Data checks" CI job).
 
-1. No runAfterDelay / runAtTickTime inside another one's callback. Vanilla 1.20.1 runs those callbacks while it walks
+1. No runAfterDelay / runAtTickTime / onEachTick inside another one's callback (onEachTick's callbacks are scheduled
+   ones too: NatureGameTests once hid a runAfterDelay inside one, which this check missed). Vanilla 1.20.1 runs those callbacks while it walks
    its own schedule map; adding to the map from inside a callback can crash the whole test server
    ("this.wrapped is null" in GameTestInfo.tickInternal), depending on hash order, so it fails at random.
    Schedule every step from the test body instead (runAfterDelay(5, ...), runAfterDelay(15, ...)).
@@ -13,7 +14,7 @@ import re
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[2] / "src/main/java/com/noirm/gametest"
-SCHEDULE = re.compile(r"\.(runAfterDelay|runAtTickTime)\(")
+SCHEDULE = re.compile(r"\.(runAfterDelay|runAtTickTime|onEachTick)\(")
 
 
 def nested_schedules(path):
