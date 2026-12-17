@@ -169,6 +169,17 @@ public interface FlowHooks {
         return false;
     }
 
+    /** This fighter's own blow was just parried (after the parry's stagger): a style's cost, kept or lost. */
+    default void onBlowParried(LivingEntity attacker, CombatState state, LivingEntity defender) {}
+
+    /**
+     * A guarded blow is landing on this fighter (a guard up, outside the parry window): what share of the guarded
+     * damage and posture still reaches it (1 = all of it). Water Stream's Still Water turns some of it aside.
+     */
+    default float guardGlance(LivingEntity defender, CombatState state, LivingEntity attacker) {
+        return 1f;
+    }
+
     // ---------------------------------------------------------------- positions
 
     /** A move of this style started ({@code flow}: the flow it plays with): a cost, a set-up, a string extender. */

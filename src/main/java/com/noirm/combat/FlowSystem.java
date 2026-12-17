@@ -132,6 +132,16 @@ public final class FlowSystem {
         return hooks(target).slipsOff(target, state, attacker, attackerState);
     }
 
+    /** {@code attacker}'s blow was parried by {@code defender} (CombatSystem's parry, after its stagger). */
+    static void blowParried(LivingEntity attacker, CombatState attackerState, LivingEntity defender) {
+        hooks(attacker).onBlowParried(attacker, attackerState, defender);
+    }
+
+    /** The share of a guarded blow that still reaches {@code defender}'s guard (1 = all of it). */
+    static float guardGlance(LivingEntity defender, CombatState state, LivingEntity attacker) {
+        return hooks(defender).guardGlance(defender, state, attacker);
+    }
+
     /** The deck slot an input fills: light, heavy or third; null for the grab (which keeps the old routing). */
     public static String slotOf(AttackInput input) {
         return switch (input) {

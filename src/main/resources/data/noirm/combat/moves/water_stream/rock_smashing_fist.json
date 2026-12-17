@@ -1,7 +1,7 @@
 {
   "animation": "noirm:water_stream_rock_smashing_fist",
   "timing": {
-    "windup": 12,
+    "windup": 20,
     "active": 24,
     "recovery": 8,
     "cancel_after": 5

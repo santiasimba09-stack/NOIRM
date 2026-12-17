@@ -78,6 +78,9 @@ public final class CombatState {
     /** Game time this fighter last took / landed a hit (sub-stances). */
     long lastHitTaken = NEVER;
     long lastHitDealt = NEVER;
+    /** Turned away by a blow (a perfect Redirect, River Turn): an NPC holds this facing, not its target, until then. */
+    long turnedUntil = NEVER;
+    float turnedYaw;
     /** Hits of the current string so far (0 = an opener). */
     int comboDepth;
     /** Ticks in the air (the air stance waits for a real jump, not a step). */
@@ -215,6 +218,15 @@ public final class CombatState {
     }
 
     /** Game time the guard was last raised (the parry window counts from here). */
+    /** Whether a blow has turned this fighter away and it is still held facing {@link #turnedYaw()} at {@code now}. */
+    public boolean turnedAway(long now) {
+        return now < turnedUntil;
+    }
+
+    public float turnedYaw() {
+        return turnedYaw;
+    }
+
     public long guardStartTick() {
         return guardStartTick;
     }

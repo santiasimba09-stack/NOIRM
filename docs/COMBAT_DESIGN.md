@@ -747,7 +747,11 @@ Bang's art: calm, upright, a flow of palms that turns an attack aside and pours 
   aside, still in reach of the counter), you turn
   into Eddy with a fresh string, the Redirect Palm answers at once, and Flow fills (+20; +10 more from Still Water,
   +10 more if perfect). A **perfect** Redirect (the blow lands within 2 ticks of the guard going up, 3 against a
-  slower fighter) also costs them 20 posture and turns an NPC half round. Guarding from Still Water widens the parry window
+  slower fighter) also costs them 20 posture and turns an NPC half round, and the turn holds for 12 ticks (its fight
+goal can't face you again until then). The Redirect Palm sends back the force it turned: its damage is the turned
+blow's damage over 4, between 0.75× and 1.75× (a jab turned is a light answer, a heavy blow a heavy one), spent by
+the next blow. A guard up in Still Water but past the window still meets a turning palm: 70% of the blow reaches the
+guard and it adds +3 Flow (no Redirect, no counter). Guarding from Still Water widens the parry window
   by 2 ticks, and perception adds up to 3 against a slower attacker.
 - **Flow** (the bar, 0–100): Redirects, turned projectiles (+10), a jab slid off the Stone (+10) and standing still
   and calm in Still Water (+3 a second, only within 3 s of the last blow, against a real opponent within 16 blocks, after half a second
@@ -755,22 +759,28 @@ Bang's art: calm, upright, a flow of palms that turns an attack aside and pours 
   (white trails, mist off the hands). A bar at least half full keeps the fight, and so the bar, alive for 30 s after
   the last blow (even with a weapon drawn, like Garou's limits), but it only fills in a live fight.
   `/noirm flow water <0-100>` sets it (cheats).
-- **Stone in the Stream** (lesson 1): for a second, the next jab you face slides off the laid palm and misses. It isn't
-  a parry: no stagger, no counter, no Redirect drill, just +10 Flow and a stumble. Laying the palm lands no hit at all, and after a slip it rests 3 s before it can be laid again.
+- **Stone in the Stream** (lesson 1): for a second, the next light blow you face (a flow style's jab, or anyone's
+  blow that isn't heavy) slides off the laid palm and misses; if it's a flood, every palm of it pours past. It isn't
+  a parry: no stagger, no counter, no Redirect drill, just +10 Flow and a stumble. Laying the palm lands no hit at all, and after a slip it rests 3 s before it can be laid again (the slot throws the Ripple Palm meanwhile).
 - **Projectiles:** a guard raised in the parry window turns an arrow, a trident or a thrown weapon back at its thrower
   (now yours, except a trident, which stays its thrower's so Loyalty still calls it home; +10 Flow when someone threw it); a later guard still facing it sends it glancing aside, slower. Jutsu
   and other projectiles aren't turned.
 - **Rock Smash** (lesson 2): Torrent's third slot, a twelve-palm flood for 50 Flow that doesn't use up a hit of the
-  string. Without the lesson or the Flow it's a Torrent Palm, and so is it while the ultimate is ready (the full bar is kept for the finisher). Torrent's finisher
+  string. A flood that touches no one gives its Flow back; one that touches anyone, a parry included, keeps the cost.
+  Without the lesson or the Flow it's a Torrent Palm, and so is it while the ultimate is ready (the full bar is kept for the finisher). Torrent's finisher
   is Crashing Current until it's taught.
 - **Rock Smashing Fist** (lesson 3, the ultimate): with a full bar, the next finisher from any position is twelve
-  palms, opened by Bang's slow circle of the hands and a held breath; the last one breaks any guard and their posture
+  palms, opened by Bang's slow circle of the hands (a full second) and a held breath; the last one breaks any guard and their posture
   outright, on everyone its arc catches. They hang in the hitstop, then fly about 14 blocks
   (less by their knockback resistance) and slam into any wall they meet on the way. Garou can't copy or eat it, Rock
   Smash or the Stone. It empties the bar.
 - **The master:** Silver Fang (`masters/silver_fang.json`, `/noirm master spawn noirm:silver_fang`; no home in the world
   yet). Beat him in a spar for the style; his lessons are drills (20 Redirects, 60 calm seconds, 15 perfect
-  Redirects) plus a spar each. NPCs of the style know all three lessons.
+  Redirects) plus a spar each. NPCs of the style know all three lessons, and take the calm between blows: once struck,
+  one stands its ground in Still Water until it has taken a calm second's Flow.
+- **Look and sound:** every strike is an open palm that circles out and snaps in (no punches, hooks, elbows or leg
+  sweeps: Bang's art is the hands); every position idles with circling hands; palms, Redirects and turns throw a
+  little water spray. A flood's later palms land quiet: the target is silent for that one hurt, so it cries out once.
 
 **Still to build:** Void Fist, Silent Killing, Strong Fist; weapon decks (B20); Garou and Silver Fang turning up in
 the world by themselves (for now `/noirm master spawn`). Open for the owner: whether Water Stream should be the Hero

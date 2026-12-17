@@ -44,7 +44,18 @@ The second of the five new styles, in the owner's order (design: `COMBAT_DESIGN.
   no one gives its Flow back; the Stone rests 3 s after a slip; later palms don't make the victim cry out (their hurt
   sound) or stack juggles; the last palm of a flood deals 2.5 palms; the Rock Smashing Fist opens with Bang's circle of
   the hands and a held breath; leftover inline class names cleaned.
-- Tests: `WaterStreamGameTests` (25: the ultimate from real presses, the Stone against a real jab, the last palm
+- **Review round 4 fixes** (scores 7.2 / 7.4 / 7.6 / 7.5): the Stone takes any light blow (another style's jab, a
+  weapon's) and, once a flood's first palm slides off, the whole flood pours past; a parried flood keeps its cost; a
+  perfect Redirect's turn holds 12 ticks against an NPC's fight goal (`CombatSystem.turnAway`); a late guard in Still
+  Water glances a blow (70% reaches the guard, +3 Flow); the Redirect Palm sends back the force it turned (0.75–1.75×);
+  Water Stream NPCs take the calm between blows too (a struck fighter now gets its fight state); later palms land
+  quiet by silencing the target for that one hurt (no more matching sound names); open-hand circling palms replace the
+  punches, hooks, elbows and leg sweeps; the ultimate's circle runs 20 ticks; Torrent and Eddy idle with circling
+  hands; water spray on palms and turns. `check_gametests.py` follows parentheses (catches two schedules on one line);
+  `gtsummary.py` prints javac errors when a run never compiled.
+- Tests: `WaterStreamGameTests` (31: palms counted by hurt events with one cry, the turn held against a real fight
+  goal, turned force, the Stone against any jab and a whole flood, a parried flood's cost, the glance, an NPC's calm;
+  the ultimate from real presses, the Stone against a real jab, the last palm
   through a guard and into a wall, one Hunger per flurry) and a hero-leader team check in the Hero Hunt test.
 
 ## 2026-12-16 — Fix: dying in combat mode no longer breaks your animations (= v0.50.1) (branch `claude/project-thread-c2oyl7`; protocol unchanged, 66)

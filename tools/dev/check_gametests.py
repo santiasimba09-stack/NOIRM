@@ -17,19 +17,27 @@ ROOT = pathlib.Path(__file__).resolve().parents[2] / "src/main/java/com/noirm/ga
 SCHEDULE = re.compile(r"\.(runAfterDelay|runAtTickTime|onEachTick)\(")
 
 
+STRING = re.compile(r'"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\'')
+
+
 def nested_schedules(path):
-    problems, open_at, depth = [], [], 0
+    """Every callback sits inside its scheduling call's parentheses, so follow the parentheses (not braces): that
+    also catches two calls on one line and a brace-less lambda that runs over several lines."""
+    problems, frames, depth = [], [], 0
     for number, line in enumerate(path.read_text(encoding="utf-8").split("\n"), 1):
-        code = line.split("//")[0]
-        scheduled = SCHEDULE.search(code)
-        if scheduled and open_at:
-            problems.append(f"{path.name}:{number}: {scheduled.group(1)} inside another scheduled callback")
-        opens, closes = code.count("{"), code.count("}")
-        if scheduled and opens > closes:
-            open_at.append(depth + 1)
-        depth += opens - closes
-        while open_at and depth < open_at[-1]:
-            open_at.pop()
+        code = STRING.sub('""', line.split("//")[0])
+        calls = {m.end() - 1: m.group(1) for m in SCHEDULE.finditer(code)}  # index of each call's "("
+        for i, ch in enumerate(code):
+            if ch == "(":
+                if i in calls:
+                    if frames:
+                        problems.append(f"{path.name}:{number}: {calls[i]} inside another scheduled callback")
+                    frames.append(depth)
+                depth += 1
+            elif ch == ")":
+                depth -= 1
+                while frames and depth <= frames[-1]:
+                    frames.pop()
     return problems
 
 

@@ -199,8 +199,6 @@ public final class CombatSystem {
     private static boolean applyingHit;
     /** True while that hit is a heavy one (hit-stop 4+ or a knockdown): gore uses it to sever limbs. */
     private static boolean applyingHeavy;
-    /** A flood's later palm is landing on this one: its hurt sound stays quiet (CombatEvents.quietPalm). */
-    private static LivingEntity quietTarget;
 
     /** What happens to an incoming attack. */
     public enum Outcome { HIT, GUARDED, PARRIED, DODGED }
@@ -382,6 +380,32 @@ public final class CombatSystem {
     /** Posture damage from a jutsu (may break the guard). */
     public static void addPostureDamage(LivingEntity entity, float amount) {
         addPosture(entity, CombatStates.get(entity), amount);
+    }
+
+    /**
+     * Turns {@code entity} by {@code degrees} and holds it there for {@code ticks}: its body and head both, and an NPC's
+     * fight goal keeps that facing instead of snapping back to its target ({@code NinjaFightGoal}). A player's view is
+     * theirs: only NPCs and mobs are turned.
+     */
+    public static void turnAway(LivingEntity entity, float degrees, int ticks) {
+        if (entity instanceof net.minecraft.world.entity.player.Player) {
+            return;
+        }
+        float yaw = Mth.wrapDegrees(entity.getYRot() + degrees);
+        CombatState state = CombatStates.get(entity);
+        state.turnedYaw = yaw;
+        state.turnedUntil = entity.level().getGameTime() + ticks;
+        holdTurn(entity, yaw);
+    }
+
+    /** Sets every facing an entity has (body, head, look) to {@code yaw}. */
+    public static void holdTurn(LivingEntity entity, float yaw) {
+        entity.setYRot(yaw);
+        entity.setYHeadRot(yaw);
+        entity.yBodyRot = yaw;
+        entity.yRotO = yaw;
+        entity.yHeadRotO = yaw;
+        entity.yBodyRotO = yaw;
     }
 
     /** Is the fighter staggered right now? */
@@ -601,16 +625,6 @@ public final class CombatSystem {
     /** True while a heavy NOIRM hit (hit-stop 4+ or a knockdown) is being applied. */
     public static boolean isApplyingHeavyHit() {
         return applyingHit && applyingHeavy;
-    }
-
-    /** Whether a flood's later palm is landing on {@code entity} right now (its cry was heard on the first). */
-    static boolean quietPalm(Entity entity) {
-        return quietTarget != null && quietTarget == entity;
-    }
-
-    /** Whether a flood's later palm is landing on anyone right now (a sound played at a position names no entity). */
-    static boolean quietPalmLanding() {
-        return quietTarget != null;
     }
 
     // ---------------------------------------------------------------- focus
@@ -1396,6 +1410,9 @@ public final class CombatSystem {
                 CombatEffects.feintLanded(attacker, target);
             }
             float sturdy = guardKept(target); // the guard perk (Hyūga): a sturdier guard
+            float glance = FlowSystem.guardGlance(target, targetState, attacker); // Still Water turns part of it aside
+            posture *= glance;
+            damage *= glance;
             absorbGuardedHit(target, targetState, posture * (shield ? SHIELD_POSTURE_MULTIPLIER : defence.posture()) * sturdy, damage);
             float kept = Math.max(gentleFist ? Byakugan.GENTLE_FIST_GUARD : (shield ? SHIELD_DAMAGE_MULTIPLIER : defence.keep()) * sturdy, pierce);
             // a blocked break still lets half through (weighed as it is thrown: a copied finisher on a Mimic button is a jab)
@@ -1415,19 +1432,25 @@ public final class CombatSystem {
         }
 
         // a many-palm move is one blow for everything outside the fight: the weapon wears, enchantments fire, training
-        // counts and the victim cries out on its first contact only (later palms land quiet: CombatEvents.quietPalm)
+        // counts and the victim cries out on its first contact only: a later palm lands with the target silenced for
+        // that one hurt (its cry, not its death: a palm that kills is heard)
         boolean firstPalm = attackerState.firstContact(target);
+        boolean quiet = !firstPalm && !target.isSilent() && damage < target.getHealth();
         boolean hurt;
         applyingHit = true;
         applyingHeavy = hit.isHeavy() || hit.knockdown();
-        quietTarget = firstPalm ? null : target;
+        if (quiet) {
+            target.setSilent(true);
+        }
         try {
             target.invulnerableTime = 0;
             hurt = ChakraReinforcement.hurt(target, damageSource(attacker), damage, ChakraReinforcement.Kind.MELEE);
         } finally {
             applyingHit = false;
             applyingHeavy = false;
-            quietTarget = null;
+            if (quiet) {
+                target.setSilent(false);
+            }
         }
         if (!hurt) {
             return;
@@ -1690,6 +1713,7 @@ public final class CombatSystem {
                 stagger(livingAttacker, attackerState, PARRY_STUN);
             }
             FlowSystem.parried(defender, defenderState, livingAttacker, attackerState, false); // Water Stream's Redirect
+            FlowSystem.blowParried(livingAttacker, attackerState, defender);
             riposteIfCounterStance(defender, defenderState);
         }
         focus(defender);
@@ -1732,6 +1756,7 @@ public final class CombatSystem {
         defenderState.counterTicks = COUNTER_TICKS;
         defenderState.counterArmed = false;
         FlowSystem.parried(defender, defenderState, attacker, attackerState, true);
+        FlowSystem.blowParried(attacker, attackerState, defender);
         riposteIfCounterStance(defender, defenderState);
         focus(defender);
     }

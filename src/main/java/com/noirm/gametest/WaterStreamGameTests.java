@@ -39,6 +39,11 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.event.PlayLevelSoundEvent;
+import net.minecraftforge.event.entity.living.LivingHurtEvent;
+import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
 
@@ -82,7 +87,11 @@ public final class WaterStreamGameTests {
 
     // ------------------------------------------------------------ palms
 
-    /** Flowing Palms is five blows, not one: each palm hits again (the swing forgets who it hit on each beat). */
+    /**
+     * Flowing Palms is five blows, not one: each palm hits again (the swing forgets who it hit on each beat). Counted
+     * as the game counts them, by the hurt events the target takes, and the target cries out on the first palm only
+     * (its hurt sound, heard by the server's sound event, once).
+     */
     @GameTest(template = "empty", batch = "noirm_ws_palms", timeoutTicks = 100)
     public static void flowingPalmsLandFiveTimes(GameTestHelper helper) {
         SparringNinja ws = steady(ninja(helper, "water_stream", 1.5f, 0.5f));
@@ -94,15 +103,26 @@ public final class WaterStreamGameTests {
         state.setFlowPosition(WaterStreamStyle.STREAM);
         helper.assertTrue(CombatSystem.requestAttack(ws, AttackInput.LIGHT), "the flurry starts");
         helper.assertTrue(Noirm.id("water_stream/flowing_palms").equals(state.moveId()), "Stream's jab is Flowing Palms: " + state.moveId());
-        float[] last = {target.getHealth()};
-        int[] hits = {0};
-        helper.succeedWhen(() -> {
-            if (target.getHealth() < last[0] - 1.0e-3f) {
+        int[] hits = {0}, cries = {0};
+        java.util.function.Consumer<LivingHurtEvent> hurt = e -> {
+            if (e.getEntity() == target) {
                 hits[0]++;
             }
-            last[0] = target.getHealth();
+        };
+        java.util.function.Consumer<PlayLevelSoundEvent.AtPosition> sound = e -> {
+            if (e.getLevel() == helper.getLevel() && e.getSound() != null && e.getSound().value() == SoundEvents.PLAYER_HURT) {
+                cries[0]++;
+            }
+        };
+        MinecraftForge.EVENT_BUS.addListener(EventPriority.LOWEST, true, LivingHurtEvent.class, hurt);
+        MinecraftForge.EVENT_BUS.addListener(EventPriority.LOWEST, true, PlayLevelSoundEvent.AtPosition.class, sound);
+        helper.succeedWhen(() -> {
             helper.assertTrue(state.phase() != CombatPhase.WINDUP && state.phase() != CombatPhase.ACTIVE, "the flurry is over");
+            MinecraftForge.EVENT_BUS.unregister(hurt);
+            MinecraftForge.EVENT_BUS.unregister(sound);
             helper.assertTrue(hits[0] == 5, "five palms landed: " + hits[0]);
+            helper.assertTrue(cries[0] == 1, "one cry, on the first palm; the rest land quiet: " + cries[0]);
+            helper.assertFalse(target.isSilent(), "and the target isn't left silenced");
             clearAround(helper);
         });
     }
@@ -326,6 +346,57 @@ public final class WaterStreamGameTests {
         clearAround(helper);
     }
 
+    /**
+     * A perfect Redirect's turn holds against an NPC that is fighting you: its fight goal (which faces its target every
+     * tick) keeps the turned facing for the turn's beat, instead of snapping back in a few ticks.
+     */
+    @GameTest(template = "empty", batch = "noirm_ws_turn_holds", timeoutTicks = 60)
+    public static void aPerfectTurnHoldsItsBeat(GameTestHelper helper) {
+        SparringNinja ws = steady(ninja(helper, "water_stream", 1.5f, 1.9f));
+        SparringNinja academy = steady(fighter(helper, "basic", 1.5f, 0.5f)); // free will: its fight goal runs
+        face(academy, ws);
+        face(ws, academy);
+        academy.setTarget(ws);
+        float turned = Mth.wrapDegrees(academy.getYRot() + WaterStreamStyle.PERFECT_TURN);
+        WaterStreamStyle.redirect(ws, CombatStates.get(ws), academy, CombatStates.get(academy), true);
+        helper.runAfterDelay(5, () -> {
+            helper.assertTrue(Math.abs(Mth.wrapDegrees(academy.getYRot() - turned)) < 20f,
+                    "still turned away five ticks on: " + academy.getYRot() + " vs " + turned);
+            helper.assertTrue(Math.abs(Mth.wrapDegrees(academy.getYHeadRot() - turned)) < 20f,
+                    "its head too: " + academy.getYHeadRot() + " vs " + turned);
+            helper.assertTrue(academy.getTarget() == ws, "and it still means to fight you");
+        });
+        helper.runAfterDelay(WaterStreamStyle.TURN_HOLD_TICKS + 2, () -> {
+            helper.assertFalse(CombatStates.get(academy).turnedAway(helper.getLevel().getGameTime()), "the beat is over");
+            academy.discard();
+            ws.discard();
+            clearAround(helper);
+        });
+    }
+
+    /** The Redirect Palm sends their own force back: its damage scales with the blow it turned, once. */
+    @GameTest(template = "empty", batch = "noirm_ws_turned_force")
+    public static void theRedirectPalmSendsTheirForceBack(GameTestHelper helper) {
+        SparringNinja ws = steady(ninja(helper, "water_stream", 1.5f, 1.9f));
+        SparringNinja academy = steady(ninja(helper, "basic", 1.5f, 0.5f));
+        face(academy, ws);
+        face(ws, academy);
+        CombatState state = CombatStates.get(ws);
+        CombatState theirs = CombatStates.get(academy);
+        helper.assertTrue(CombatSystem.requestAttack(academy, AttackInput.HEAVY), "a heavy blow comes");
+        float blow = CombatData.move(theirs.moveId()).hit().damage();
+        float expected = Mth.clamp(blow / WaterStreamStyle.TURNED_FORCE_REF, WaterStreamStyle.TURNED_FORCE_MIN, WaterStreamStyle.TURNED_FORCE_MAX);
+        WaterStreamStyle.redirect(ws, state, academy, theirs, false);
+        near(helper, expected, WaterStreamStyle.turnedForce(state), "their blow of " + blow + ", turned");
+        near(helper, WaterStreamStyle.EDDY_DAMAGE * expected, WaterStreamStyle.damageMultiplier(ws, state, WaterStreamStyle.COUNTER),
+                "the Redirect Palm carries it");
+        WaterStreamStyle.onMoveStart(ws, state, WaterStreamStyle.RIPPLE_PALM);
+        near(helper, 1f, WaterStreamStyle.turnedForce(state), "another blow first: the turned force is gone");
+        academy.discard();
+        ws.discard();
+        clearAround(helper);
+    }
+
     /** Still Water widens the parry window; Eddy's moves and the counter hit harder. */
     @GameTest(template = "empty")
     public static void stillWaterAndEddyNumbers(GameTestHelper helper) {
@@ -357,7 +428,6 @@ public final class WaterStreamGameTests {
         SparringNinja foe = steady(ninja(helper, "water_stream", 1.5f, 1.9f));
         SparringNinja alone = steady(ninja(helper, "water_stream", 0.5f, 2.6f)); // behind the foe, out of the jab
         ws.setInvulnerable(false);
-        ws.setNoAi(true); // it takes the blow and stands its ground: no chase, no strafe, so the calm is real stillness
         face(ws, foe);
         face(foe, ws);
         CombatState state = CombatStates.get(ws);
@@ -367,7 +437,7 @@ public final class WaterStreamGameTests {
         helper.assertTrue(CombatSystem.requestAttack(foe, AttackInput.LIGHT), "a jab comes: the blow that starts the fight");
         helper.succeedWhen(() -> {
             helper.assertTrue(FlowSystem.partner(ws, state) == foe, "the jab made them partners");
-            helper.assertTrue(WaterStreamStyle.flow(state) >= WaterStreamStyle.FLOW_STILL, "a calm second after the blow: " + WaterStreamStyle.flow(state) + " (" + state.phase + ")");
+            helper.assertTrue(WaterStreamStyle.flow(state) >= WaterStreamStyle.FLOW_STILL, "a calm second after the blow: " + WaterStreamStyle.flow(state) + " (" + state.phase() + ")");
             helper.assertTrue(WaterStreamStyle.flow(lone) == 0f, "calm alone fills nothing: " + WaterStreamStyle.flow(lone));
             clearAround(helper);
         });
@@ -392,6 +462,9 @@ public final class WaterStreamGameTests {
         helper.assertFalse(WaterStreamStyle.slipsOff(ws, state, jabber, theirs), "one jab, then it's spent");
         WaterStreamStyle.onMoveStart(ws, state, WaterStreamStyle.STONE);
         helper.assertFalse(WaterStreamStyle.slipsOff(ws, state, jabber, theirs), "and the Stone rests a while after a slip");
+        FlowStyle flow = FlowSystem.flowOf(ws);
+        same(helper, WaterStreamStyle.RIPPLE_PALM, WaterStreamStyle.deckOverride(ws, state, flow.position(WaterStreamStyle.STILL), "third"),
+                "while it rests, the slot throws the plain palm (not a laid palm that does nothing)");
         ws.discard();
         jabber.discard();
         clearAround(helper);
@@ -782,6 +855,135 @@ public final class WaterStreamGameTests {
         arrow.setPos(at.getX() + dx * 0.8, at.getY() + 1.2, at.getZ() + dz * 0.8);
         arrow.setDeltaMovement(new Vec3(-dx * 1.5, 0, -dz * 1.5));
         return arrow;
+    }
+
+    /**
+     * The Stone takes any light blow, not only a flow style's jab (another style's jab, a weapon's), and a flood whose
+     * first palm slides off it pours past entirely: every palm misses, for one slip's Flow.
+     */
+    @GameTest(template = "empty", batch = "noirm_ws_stone_any", timeoutTicks = 80)
+    public static void theStoneTakesAnyJabAndAWholeFlood(GameTestHelper helper) {
+        clearStrays(helper);
+        openFloor(helper, 0, 0, 4, 3, 3);
+        SparringNinja wsA = steady(ninja(helper, "water_stream", 0.5f, 0.5f));
+        SparringNinja plain = steady(ninja(helper, "basic", 0.5f, 1.9f)); // no flow data: a plain jab
+        SparringNinja wsB = steady(ninja(helper, "water_stream", 3.5f, 0.5f));
+        SparringNinja flood = steady(ninja(helper, "water_stream", 3.5f, 1.9f)); // Flowing Palms, five palms
+        SparringNinja[] stones = {wsA, wsB}, attackers = {plain, flood};
+        for (int i = 0; i < 2; i++) {
+            stones[i].setInvulnerable(false);
+            face(stones[i], attackers[i]);
+            face(attackers[i], stones[i]);
+            WaterStreamStyle.onMoveStart(stones[i], CombatStates.get(stones[i]), WaterStreamStyle.STONE);
+        }
+        CombatStates.get(flood).setFlowPosition(WaterStreamStyle.STREAM);
+        helper.assertTrue(CombatSystem.requestAttack(plain, AttackInput.LIGHT), "a plain jab comes");
+        helper.assertTrue(CombatSystem.requestAttack(flood, AttackInput.LIGHT)
+                && Noirm.id("water_stream/flowing_palms").equals(CombatStates.get(flood).moveId()), "a flood of palms comes");
+        helper.succeedWhen(() -> {
+            for (int i = 0; i < 2; i++) {
+                CombatState theirs = CombatStates.get(attackers[i]);
+                helper.assertTrue(theirs.phase() == CombatPhase.IDLE, "blow " + i + " is over");
+                helper.assertTrue(stones[i].getHealth() == stones[i].getMaxHealth(), "it all slid off " + i + ": " + stones[i].getHealth());
+                near(helper, WaterStreamStyle.FLOW_SLIP, WaterStreamStyle.flow(CombatStates.get(stones[i])), "one slip's Flow " + i);
+            }
+            clearAround(helper);
+        });
+    }
+
+    /**
+     * A flood's Flow is spent once it touches someone, a parry included (no free retry of a 50-Flow flood), and given
+     * back only when it touches nobody: one lane throws Rock Smash at air, the other into a parry.
+     */
+    @GameTest(template = "empty", batch = "noirm_ws_flood_cost", timeoutTicks = 100)
+    public static void aParriedFloodKeepsItsCost(GameTestHelper helper) {
+        clearStrays(helper);
+        openFloor(helper, 0, 0, 4, 3, 3);
+        SparringNinja air = steady(ninja(helper, "water_stream", 0.5f, 0.5f));
+        SparringNinja parried = steady(ninja(helper, "water_stream", 3.5f, 0.5f));
+        SparringNinja guard = steady(ninja(helper, "basic", 3.5f, 1.9f));
+        face(parried, guard);
+        face(guard, parried);
+        air.setYRot(0f);
+        air.setYHeadRot(0f);
+        SparringNinja[] fighters = {air, parried};
+        for (SparringNinja f : fighters) {
+            CombatStates.get(f).setFlowPosition(WaterStreamStyle.TORRENT);
+            WaterStreamStyle.setFlow(f, 60f);
+            helper.assertTrue(CombatSystem.requestAttack(f, AttackInput.THIRD)
+                    && WaterStreamStyle.ROCK_SMASH.equals(CombatStates.get(f).moveId()), "Rock Smash");
+            near(helper, 10f, WaterStreamStyle.flow(CombatStates.get(f)), "paid as it starts");
+        }
+        boolean[] staggered = {false};
+        helper.runAfterDelay(6, () -> CombatSystem.setGuard(guard, true)); // raised just before the first palm: a parry
+        helper.succeedWhen(() -> {
+            staggered[0] |= CombatStates.get(parried).phase() == CombatPhase.STAGGER;
+            helper.assertTrue(CombatStates.get(air).phase() == CombatPhase.IDLE && CombatStates.get(parried).phase() == CombatPhase.IDLE,
+                    "both floods are over");
+            helper.assertTrue(staggered[0], "the parried one was staggered by the parry");
+            near(helper, 60f, WaterStreamStyle.flow(CombatStates.get(air)), "a flood into air gives its Flow back");
+            near(helper, 10f, WaterStreamStyle.flow(CombatStates.get(parried)), "a parried flood keeps its cost");
+            clearAround(helper);
+        });
+    }
+
+    /**
+     * A guard up in Still Water but past the parry window still turns part of the blow: a little Flow, no Redirect,
+     * no counter.
+     */
+    @GameTest(template = "empty", batch = "noirm_ws_glance", timeoutTicks = 80)
+    public static void aLateGuardInStillWaterGlances(GameTestHelper helper) {
+        SparringNinja ws = steady(ninja(helper, "water_stream", 1.5f, 1.9f));
+        SparringNinja academy = steady(ninja(helper, "basic", 1.5f, 0.5f));
+        ws.setInvulnerable(false);
+        face(academy, ws);
+        face(ws, academy);
+        CombatState state = CombatStates.get(ws);
+        CombatSystem.setGuard(ws, true); // up long before the blow: a guard, not a parry
+        boolean[] answered = {false};
+        helper.runAfterDelay(14, () -> {
+            face(academy, ws);
+            helper.assertTrue(CombatSystem.requestAttack(academy, AttackInput.LIGHT), "the jab comes into the guard");
+        });
+        helper.succeedWhen(() -> {
+            answered[0] |= WaterStreamStyle.COUNTER.equals(state.moveId());
+            helper.assertTrue(CombatStates.get(academy).phase() == CombatPhase.IDLE && helper.getTick() > 20, "the jab is over");
+            near(helper, WaterStreamStyle.FLOW_GLANCE, WaterStreamStyle.flow(state), "the glance's Flow, not a Redirect's");
+            helper.assertFalse(answered[0], "no counter: it was a guard");
+            CombatSystem.setGuard(ws, false);
+            clearAround(helper);
+        });
+    }
+
+    /**
+     * A Water Stream NPC fighting for real (its own fight goal) takes the calm between blows: struck once, it stands
+     * its ground in Still Water until it has taken a calm second's Flow, instead of pressing straight back in.
+     */
+    @GameTest(template = "empty", batch = "noirm_ws_npc_calm", timeoutTicks = 120)
+    public static void aWaterStreamNinjaTakesTheCalm(GameTestHelper helper) {
+        SparringNinja ws = steady(fighter(helper, "water_stream", 1.5f, 0.5f));
+        SparringNinja foe = steady(ninja(helper, "water_stream", 1.5f, 1.9f));
+        ws.setInvulnerable(false);
+        face(ws, foe);
+        face(foe, ws);
+        ws.setTarget(foe); // its fight goal runs: it would press in, if the calm didn't hold it
+        CombatState state = CombatStates.get(ws);
+        helper.assertTrue(CombatSystem.requestAttack(foe, AttackInput.LIGHT), "the blow that starts the fight");
+        helper.succeedWhen(() -> {
+            helper.assertTrue(ws.getTarget() == foe, "it is still fighting");
+            helper.assertTrue(WaterStreamStyle.flow(state) >= WaterStreamStyle.FLOW_STILL,
+                    "it took a calm second: " + WaterStreamStyle.flow(state) + " (" + state.phase() + ", " + state.flowPosition() + ")");
+            clearAround(helper);
+        });
+    }
+
+    /** A ninja with its own will (goals running): for the tests of how an NPC fights, not only what a blow does. */
+    private static SparringNinja fighter(GameTestHelper helper, String style, float x, float z) {
+        floor(helper);
+        SparringNinja ninja = helper.spawn(NoirmEntities.SPARRING_NINJA.get(), x, 1f, z);
+        ninja.setCombatStyle(Noirm.id(style));
+        ninja.joinClan(TestClans.PLAIN);
+        return ninja;
     }
 
     private static SparringNinja ninja(GameTestHelper helper, String style, float x, float z) {

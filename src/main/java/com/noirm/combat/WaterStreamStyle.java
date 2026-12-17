@@ -89,6 +89,20 @@ public final class WaterStreamStyle {
     public static final double SLIP_STUMBLE = 0.3;
     /** A perfect Redirect rocks the attacker's balance this much and turns an NPC this far (degrees). */
     public static final float PERFECT_POSTURE = 20f, PERFECT_TURN = 150f;
+    /** A blow that turns them (a perfect Redirect, River Turn) holds an NPC facing away this long (not one tick). */
+    public static final int TURN_HOLD_TICKS = 12;
+    /** River Turn spins an NPC it lands on this far (degrees), held for {@link #TURN_HOLD_TICKS}. */
+    public static final float RIVER_TURN_DEGREES = 120f;
+    /**
+     * The Redirect Palm turns their own force back: its damage scales with the blow it turned, that blow's damage over
+     * {@link #TURNED_FORCE_REF}, kept between {@link #TURNED_FORCE_MIN} and {@link #TURNED_FORCE_MAX}.
+     */
+    public static final float TURNED_FORCE_REF = 4f, TURNED_FORCE_MIN = 0.75f, TURNED_FORCE_MAX = 1.75f;
+    /**
+     * A guard raised in Still Water but outside the parry window still turns part of the blow aside: only this share
+     * of the guarded damage and posture reaches it, and the turn is a little Flow ({@link #FLOW_GLANCE}).
+     */
+    public static final float GUARD_GLANCE = 0.7f, FLOW_GLANCE = 3f;
     public static final int STONE_TICKS = 20;
     /** After a jab slips off the Stone, the palm can't be laid again for this long (no wall of Stones against jabs). */
     public static final int STONE_REST_TICKS = 60;
@@ -141,6 +155,13 @@ public final class WaterStreamStyle {
         /** Where the fighter last stood, and since when (stillness, read from position, not the stale motion). */
         double stillX, stillZ;
         long stillSince;
+        /** The flood whose first palm slid off the Stone: who threw it and which move, so its later palms slide too. */
+        int slipFrom = -1;
+        ResourceLocation slipMove;
+        /** The damage of the blow the last Redirect turned: the Redirect Palm sends it back (0: nothing turned). */
+        float turnedForce;
+        /** The exchange (its last blow's tick) whose calm second an NPC has already taken: it holds still once each. */
+        long calmTaken = Long.MIN_VALUE;
 
         public float flow() {
             return flow;
@@ -231,6 +252,16 @@ public final class WaterStreamStyle {
         }
 
         @Override
+        public void onBlowParried(LivingEntity attacker, CombatState state, LivingEntity defender) {
+            WaterStreamStyle.floodParried(attacker, state);
+        }
+
+        @Override
+        public float guardGlance(LivingEntity defender, CombatState state, LivingEntity attacker) {
+            return WaterStreamStyle.guardGlance(defender, state, attacker);
+        }
+
+        @Override
         public void onMoveStart(LivingEntity entity, CombatState state, ResourceLocation id, MoveFlow flow) {
             WaterStreamStyle.onMoveStart(entity, state, id);
         }
@@ -252,24 +283,27 @@ public final class WaterStreamStyle {
 
         @Override
         public boolean breaksGuard(LivingEntity attacker, CombatState state, ResourceLocation moveId) {
-            return isWaterStream(attacker) && ULTIMATE.equals(moveId) && lastPalm(state, moveId);
+            return isWaterStream(attacker) && ULTIMATE.equals(moveId) && lastPalm(attacker, state, moveId);
         }
 
         @Override
         public void afterHit(LivingEntity attacker, CombatState state, LivingEntity target, CombatState targetState,
                              ResourceLocation moveId, boolean guarded, float damage) {
-            if (isWaterStream(attacker) && ULTIMATE.equals(moveId) && lastPalm(state, moveId)) {
+            if (isWaterStream(attacker) && ULTIMATE.equals(moveId) && lastPalm(attacker, state, moveId)) {
                 ultimateLastPalm(attacker, state, target, targetState, damage);
-            } else if (isWaterStream(attacker) && ROCK_SMASH.equals(moveId) && lastPalm(state, moveId) && !guarded) {
+            } else if (isWaterStream(attacker) && ROCK_SMASH.equals(moveId) && lastPalm(attacker, state, moveId) && !guarded) {
                 lastPalmWeight(attacker, state, target, targetState, 3, false);
             }
         }
     };
 
-    /** Whether the move {@code state} is throwing is on its last palm (true for a one-palm move). */
-    static boolean lastPalm(CombatState state, ResourceLocation moveId) {
-        CombatMove move = CombatData.move(moveId);
-        return state.onLastPalm(move == null ? null : move.flow().orElse(null));
+    /**
+     * Whether the move {@code state} is throwing is on its last palm (true for a one-palm move). Read through the same
+     * flow the engine plays ({@link FlowSystem#flowFor}), as {@link #lastPalmDamage} does, so the two always agree.
+     */
+    static boolean lastPalm(LivingEntity attacker, CombatState state, ResourceLocation moveId) {
+        CombatMove move = state.move != null && moveId.equals(state.moveId) ? state.move : CombatData.move(moveId);
+        return state.onLastPalm(move == null ? null : FlowSystem.flowFor(attacker, state, moveId, move));
     }
 
     /**
@@ -334,11 +368,20 @@ public final class WaterStreamStyle {
             return 1f;
         }
         if (COUNTER.equals(moveId)) {
-            return EDDY_DAMAGE;
+            return EDDY_DAMAGE * turnedForce(state);
         }
         CombatMove move = CombatData.move(moveId);
         MoveFlow flow = move == null ? null : FlowSystem.flowFor(attacker, state, moveId, move);
         return flow != null && EDDY.equals(flow.from()) ? EDDY_DAMAGE : 1f;
+    }
+
+    /** What the Redirect Palm makes of the blow it turned (1 with nothing turned): their own force, sent back. */
+    public static float turnedForce(CombatState state) {
+        Fight f = state == null || state.fight == null ? null : state.fight.styleStateIfPresent(Fight.class);
+        if (f == null || f.turnedForce <= 0f) {
+            return 1f;
+        }
+        return Mth.clamp(f.turnedForce / TURNED_FORCE_REF, TURNED_FORCE_MIN, TURNED_FORCE_MAX);
     }
 
     /** A flood's last palm lands {@link #LAST_PALM_DAMAGE} palms' damage; every other blow 1. */
@@ -365,6 +408,12 @@ public final class WaterStreamStyle {
         return bonus;
     }
 
+    /** Whether the Stone is resting after a slip ({@link #STONE_REST_TICKS}): it can't be laid again yet. */
+    public static boolean stoneResting(LivingEntity entity, CombatState state) {
+        Fight f = state == null || state.fight == null ? null : state.fight.styleStateIfPresent(Fight.class);
+        return f != null && entity.level().getGameTime() < f.stoneRestUntil;
+    }
+
     /** Standing in Still Water (or no position yet: the style starts there). */
     static boolean armed(CombatState state) {
         return state.flowPosition == null || STILL.equals(state.flowPosition);
@@ -382,8 +431,8 @@ public final class WaterStreamStyle {
         if (ROCK_SMASH.equals(id) && (!(knows(entity, PERK_ROCK_SMASH) && flow(state) >= ROCK_SMASH_COST) || ultimateReady(entity, state))) {
             return TORRENT_PALM;
         }
-        if (STONE.equals(id) && !knows(entity, PERK_STONE)) {
-            return RIPPLE_PALM;
+        if (STONE.equals(id) && (!knows(entity, PERK_STONE) || stoneResting(entity, state))) {
+            return RIPPLE_PALM; // no lesson, or the palm is resting after a slip: the plain palm, not a press that does nothing
         }
         return null;
     }
@@ -412,6 +461,8 @@ public final class WaterStreamStyle {
         Fight f = fight(state);
         boolean armed = armed(state);
         addFlow(defender, f, FLOW_REDIRECT + (armed ? FLOW_ARMED : 0f) + (perfect ? FLOW_PERFECT : 0f));
+        // the force of the blow you turned: the Redirect Palm gives it back
+        f.turnedForce = attackerState != null && attackerState.move != null ? attackerState.move.hit().damage() : 0f;
         // the blow's own momentum carries them on along their line, a little to the side, out past you
         Vec3 line = Vec3.directionFromRotation(0, attacker.getYHeadRot());
         Vec3 side = new Vec3(-line.z, 0, line.x);
@@ -420,12 +471,7 @@ public final class WaterStreamStyle {
         attacker.hurtMarked = true;
         if (perfect) {
             CombatSystem.addPostureDamage(attacker, PERFECT_POSTURE);
-            if (!(attacker instanceof Player)) {
-                float yaw = attacker.getYRot() + PERFECT_TURN;
-                attacker.setYRot(yaw);
-                attacker.setYHeadRot(yaw);
-                attacker.yBodyRot = yaw;
-            }
+            CombatSystem.turnAway(attacker, PERFECT_TURN, TURN_HOLD_TICKS); // an NPC: spun round, and held there a beat
             state.counterTicks = CombatSystem.COUNTER_TICKS;
         }
         state.flowPosition = EDDY;
@@ -433,6 +479,9 @@ public final class WaterStreamStyle {
         if (defender.level() instanceof ServerLevel level) {
             Vec3 at = defender.position().add(0, 1.1, 0).add(Vec3.directionFromRotation(0, defender.getYHeadRot()).scale(0.6));
             Vfx.burst(level, Vfx.glow(PALETTE.mid(), PALETTE.edge(), 0.35f, 0.1f, 8), at, perfect ? 14 : 8, 0.3, 0.04);
+            // the turn itself: water wound once round the hands, and spray thrown off along their line
+            Vfx.spiral(level, defender.position().add(0, 0.6, 0), PALETTE, 0.7f, 0.9f, perfect ? 1.5f : 1f);
+            spray(level, at, Vec3.directionFromRotation(0, attacker.getYHeadRot()), perfect ? 10 : 6);
             if (perfect) {
                 Vfx.burst(level, Vfx.ring(PALETTE.accent(), 1.2f, 8), defender.position().add(0, 0.1, 0), 1, 0, 0);
             }
@@ -455,12 +504,20 @@ public final class WaterStreamStyle {
         }
         Fight f = state.fight.styleStateIfPresent(Fight.class);
         long now = target.level().getGameTime();
-        if (f == null || now >= f.stoneUntil || !CombatSystem.isFacing(target, attacker) || attackerState == null
-                || attackerState.move == null
-                || FlowSystem.weight(attacker, attackerState, attackerState.moveId, attackerState.move) != MoveFlow.Weight.JAB) {
+        if (f == null || attackerState == null || attackerState.move == null) {
+            return false;
+        }
+        if (attackerState.palmBeat > 0) {
+            // a flood whose first palm slid off: the rest of it pours past the laid palm too, quietly
+            return f.slipFrom == attacker.getId() && attackerState.moveId != null && attackerState.moveId.equals(f.slipMove);
+        }
+        f.slipFrom = -1;
+        if (now >= f.stoneUntil || !CombatSystem.isFacing(target, attacker) || !lightBlow(attacker, attackerState)) {
             return false;
         }
         f.stoneUntil = 0;
+        f.slipFrom = attacker.getId();
+        f.slipMove = attackerState.moveId;
         f.stoneRestUntil = now + STONE_REST_TICKS;
         addFlow(target, f, FLOW_SLIP);
         // the jab's own weight carries its thrower on a step, off balance for a beat
@@ -479,6 +536,51 @@ public final class WaterStreamStyle {
         return true;
     }
 
+    /**
+     * A blow light enough for the Stone: a jab of a flow style, or (any other style, a weapon, a mob) any blow that isn't
+     * heavy. Breaks, finishers and heavy blows go through.
+     */
+    static boolean lightBlow(LivingEntity attacker, CombatState attackerState) {
+        MoveFlow.Weight weight = FlowSystem.weight(attacker, attackerState, attackerState.moveId, attackerState.move);
+        return weight != null ? weight == MoveFlow.Weight.JAB : !attackerState.move.hit().isHeavy();
+    }
+
+    /**
+     * A guard up in Still Water, past the parry window: the blow still meets a turning palm, not a wall. Part of it is
+     * turned aside ({@link #GUARD_GLANCE} reaches the guard) and the turn adds a little Flow.
+     */
+    static float guardGlance(LivingEntity defender, CombatState state, LivingEntity attacker) {
+        if (!isWaterStream(defender) || !armed(state) || !CombatSystem.isFacing(defender, attacker)) {
+            return 1f;
+        }
+        addFlow(defender, fight(state), FLOW_GLANCE);
+        if (defender.level() instanceof ServerLevel level) {
+            Vec3 at = defender.position().add(0, 1.1, 0).add(Vec3.directionFromRotation(0, defender.getYHeadRot()).scale(0.5));
+            spray(level, at, Vec3.directionFromRotation(0, defender.getYHeadRot() + 70f), 4);
+        }
+        return GUARD_GLANCE;
+    }
+
+    /** A flood's first palm was parried: it touched them, so the Flow it took stays spent (no free retry). */
+    static void floodParried(LivingEntity attacker, CombatState state) {
+        Fight f = state.fight == null ? null : state.fight.styleStateIfPresent(Fight.class);
+        if (f != null && f.paidFor != null && f.paidFor.equals(state.moveId)) {
+            f.paid = 0f;
+            f.paidFor = null;
+        }
+    }
+
+    /** Water thrown off a palm along {@code dir}: a fan of splash droplets and a faint silver cone. */
+    static void spray(ServerLevel level, Vec3 at, Vec3 dir, int count) {
+        Vec3 d = dir.normalize();
+        for (int i = 0; i < count; i++) {
+            double t = 0.15 + 0.12 * i;
+            Vec3 p = at.add(d.scale(t));
+            level.sendParticles(net.minecraft.core.particles.ParticleTypes.SPLASH, p.x, p.y, p.z, 2, 0.08, 0.08, 0.08, 0.05);
+        }
+        Vfx.cone(level, at, d, 1.2, PALETTE, 0.5f);
+    }
+
     // ---------------------------------------------------------------- moves
 
     public static void onMoveStart(LivingEntity entity, CombatState state, ResourceLocation id) {
@@ -487,6 +589,9 @@ public final class WaterStreamStyle {
         }
         Fight f = fight(state);
         long now = entity.level().getGameTime();
+        if (!COUNTER.equals(id)) {
+            f.turnedForce = 0f; // the turned force is for the Redirect Palm that answers it, not a later blow
+        }
         if (STONE.equals(id)) {
             if (now >= f.stoneRestUntil) {
                 f.stoneUntil = now + STONE_TICKS;
@@ -544,15 +649,20 @@ public final class WaterStreamStyle {
             paid.paid = 0f; // it touched someone (even a guard): the Flow is spent
             paid.paidFor = null;
         }
+        if (COUNTER.equals(moveId) && paid != null) {
+            paid.turnedForce = 0f; // sent back: spent
+        }
+        if (attacker.level() instanceof ServerLevel level) {
+            // every open-hand palm throws water off along its line
+            Vec3 dir = target.position().subtract(attacker.position()).multiply(1, 0, 1);
+            Vec3 at = target.position().add(0, target.getBbHeight() * 0.6, 0).subtract(dir.normalize().scale(target.getBbWidth() * 0.5));
+            spray(level, at, dir.lengthSqr() < 1.0e-6 ? Vec3.directionFromRotation(0, attacker.getYHeadRot()) : dir, guarded ? 2 : 4);
+        }
         if (guarded) {
             return;
         }
-        if (RIVER_TURN.equals(moveId) && !(target instanceof Player)) {
-            // the river turns them: an NPC is spun half round, its back to you
-            float yaw = target.getYRot() + 120f;
-            target.setYRot(yaw);
-            target.setYHeadRot(yaw);
-            target.yBodyRot = yaw;
+        if (RIVER_TURN.equals(moveId)) {
+            CombatSystem.turnAway(target, RIVER_TURN_DEGREES, TURN_HOLD_TICKS); // the river turns them half round
         }
     }
 
@@ -671,14 +781,16 @@ public final class WaterStreamStyle {
         if (!isWaterStream(entity)) {
             return;
         }
-        Fight held = state.fight == null ? null : state.fight.styleStateIfPresent(Fight.class);
+        // made on first need: a fighter who has only been struck so far still has the calm to take
+        Fight held = state.fight == null ? null : fight(state);
         if (held != null) {
             refundUntouched(entity, state, held);
         }
         boolean ready = state.phase == CombatPhase.IDLE && !state.guarding && armed(state);
         boolean still = held != null && standingStill(entity, held, now);
         if (now % 20 == 0 && ready && still && calmBetweenBlows(entity, state, now)) {
-            addFlow(entity, fight(state), FLOW_STILL); // the calm between blows fills the bar
+            addFlow(entity, held, FLOW_STILL); // the calm between blows fills the bar
+            held.calmTaken = lastBlow(state);
             if (entity instanceof Player player && state.combatMode) {
                 Apprentices.progress(player, EVENT_STILL, 1f); // Silver Fang's drill: a second of calm, mid-fight
             }
@@ -687,6 +799,25 @@ public final class WaterStreamStyle {
             // the full bar: a faint silver mist rising off the hands
             Vfx.burst(level, Vfx.glow(PALETTE.accent(), PALETTE.mid(), 0.18f, 0.05f, 10), entity.position().add(0, 1.0, 0), 2, 0.35, 0.02);
         }
+    }
+
+    /** The tick of this fight's last blow, given, taken or turned. */
+    static long lastBlow(CombatState state) {
+        return Math.max(state.fight == null ? Long.MIN_VALUE : state.fight.touched, Math.max(state.lastHitDealt, state.lastHitTaken));
+    }
+
+    /**
+     * An NPC of the style takes the calm too: in Still Water, between blows, with room in the bar, it stands its ground
+     * (no new string, no stepping in) until it has taken one calm second from this exchange. It still guards and
+     * parries while it waits; a player chooses their own stillness.
+     */
+    public static boolean npcHoldsStill(LivingEntity npc, CombatState state, long now) {
+        if (npc instanceof Player || !isWaterStream(npc) || state.fight == null || state.phase != CombatPhase.IDLE
+                || !armed(state) || flow(state) >= FLOW_MAX) {
+            return false;
+        }
+        Fight f = state.fight.styleStateIfPresent(Fight.class);
+        return (f == null || f.calmTaken != lastBlow(state)) && calmBetweenBlows(npc, state, now);
     }
 
     /**

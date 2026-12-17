@@ -3,15 +3,12 @@ package com.noirm.combat;
 import com.noirm.Noirm;
 import com.noirm.network.CombatClientPackets;
 import com.noirm.network.NoirmNetwork;
-import net.minecraft.core.Holder;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraftforge.event.entity.living.LivingAttackEvent;
 import net.minecraftforge.event.entity.living.LivingEvent;
 import net.minecraftforge.event.entity.living.LivingHurtEvent;
 import net.minecraftforge.event.entity.living.LivingKnockBackEvent;
-import net.minecraftforge.event.PlayLevelSoundEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
@@ -95,28 +92,6 @@ public final class CombatEvents {
                     * com.noirm.biju.BijuSystem.defenseMultiplier(event.getEntity())
                     / Perception.durability(event.getEntity());
             event.setAmount(CombatSystem.onIncomingDamage(event.getEntity(), event.getSource(), amount));
-        }
-    }
-
-    /**
-     * A flood's later palms land quiet: the victim's cry (its hurt sound) is heard on the first palm only, so twelve
-     * palms are a patter of light hits (CombatEffects.hitLanded) and not twelve shouts.
-     */
-    @SubscribeEvent
-    public static void quietPalmAtPosition(PlayLevelSoundEvent.AtPosition event) {
-        Holder<SoundEvent> sound = event.getSound();
-        if (CombatSystem.isApplyingHit() && sound != null && sound.value().getLocation().getPath().contains("hurt")
-                && CombatSystem.quietPalmLanding()) {
-            event.setCanceled(true);
-        }
-    }
-
-    @SubscribeEvent
-    public static void quietPalmAtEntity(PlayLevelSoundEvent.AtEntity event) {
-        Holder<SoundEvent> sound = event.getSound();
-        if (CombatSystem.isApplyingHit() && sound != null && sound.value().getLocation().getPath().contains("hurt")
-                && CombatSystem.quietPalm(event.getEntity())) {
-            event.setCanceled(true);
         }
     }
 }
