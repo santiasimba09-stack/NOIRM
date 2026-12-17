@@ -51,7 +51,8 @@ The second of the five new styles, in the owner's order (design: `COMBAT_DESIGN.
   Water Stream NPCs take the calm between blows too (a struck fighter now gets its fight state); later palms land
   quiet by silencing the target for that one hurt (no more matching sound names); open-hand circling palms replace the
   punches, hooks, elbows and leg sweeps; the ultimate's circle runs 20 ticks; Torrent and Eddy idle with circling
-  hands; water spray on palms and turns. `check_gametests.py` follows parentheses (catches two schedules on one line);
+  hands; water spray on palms and turns. `check_gametests.py` follows parentheses (catches two schedules on one line)
+  and fails a bus listener left registered or a sound listener that doesn't check where the sound was;
   `gtsummary.py` prints javac errors when a run never compiled.
 - Tests: `WaterStreamGameTests` (31: palms counted by hurt events with one cry, the turn held against a real fight
   goal, turned force, the Stone against any jab and a whole flood, a parried flood's cost, the glance, an NPC's calm;

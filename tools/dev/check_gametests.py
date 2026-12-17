@@ -7,6 +7,11 @@
    ("this.wrapped is null" in GameTestInfo.tickInternal), depending on hash order, so it fails at random.
    Schedule every step from the test body instead (runAfterDelay(5, ...), runAfterDelay(15, ...)).
 
+2. Event listeners a test adds to the Forge bus hear the whole server, and tests run side by side: each one is
+   unregistered (as many unregister calls as addListener calls in the file), and a sound listener reads where the
+   sound was (getPosition) or whose it was (getEntity), or a neighbour's ninja crying out counts as yours (the round 4
+   "one cry: 3" failure).
+
 Usage: python3 tools/dev/check_gametests.py   (exit 1 and the file:line of each problem)
 """
 import pathlib
@@ -41,14 +46,31 @@ def nested_schedules(path):
     return problems
 
 
+def loose_listeners(path):
+    lines = path.read_text(encoding="utf-8").split("\n")
+    text = "\n".join(lines)
+    problems = []
+    added, removed = text.count("EVENT_BUS.addListener("), text.count("EVENT_BUS.unregister(")
+    if added > removed:
+        problems.append(f"{path.name}: {added} listeners added to the event bus, {removed} unregistered")
+    for number, line in enumerate(lines, 1):
+        if re.search(r"Consumer<\s*PlayLevelSoundEvent", line):
+            body = "\n".join(lines[number - 1:number + 8])
+            if "getPosition()" not in body and "getEntity()" not in body:
+                problems.append(f"{path.name}:{number}: a sound listener that doesn't check where the sound was")
+    return problems
+
+
 def main():
-    problems = [p for f in sorted(ROOT.glob("*.java")) for p in nested_schedules(f)]
+    files = sorted(ROOT.glob("*.java"))
+    problems = [p for f in files for p in nested_schedules(f)] + [p for f in files for p in loose_listeners(f)]
     for p in problems:
         print(p)
     if problems:
-        print("Schedule each step from the test body: nested scheduling can crash the test server at random.")
+        print("Schedule each step from the test body (nested scheduling can crash the test server at random); unregister"
+              " every listener and filter what it hears to your own test.")
         return 1
-    print("game tests OK: no nested scheduling")
+    print("game tests OK: no nested scheduling, every listener unregistered and filtered")
     return 0
 
 

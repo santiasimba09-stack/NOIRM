@@ -110,7 +110,9 @@ public final class WaterStreamGameTests {
             }
         };
         java.util.function.Consumer<PlayLevelSoundEvent.AtPosition> sound = e -> {
-            if (e.getLevel() == helper.getLevel() && e.getSound() != null && e.getSound().value() == SoundEvents.PLAYER_HURT) {
+            // its own cry only: other tests run side by side in this level, and their ninjas cry out too
+            if (e.getLevel() == helper.getLevel() && e.getSound() != null && e.getSound().value() == SoundEvents.PLAYER_HURT
+                    && e.getPosition().distanceToSqr(target.position()) < 1.0e-2) {
                 cries[0]++;
             }
         };
