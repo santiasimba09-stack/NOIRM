@@ -70,7 +70,10 @@ public final class WaterStreamStyle {
     public static final float FLOW_PROJECTILE = 10f, FLOW_SLIP = 10f;
     /** A mob's own melee (no NOIRM move) up to this attack damage is a light blow the Stone can take (a zombie: 3). */
     public static final float OWN_MELEE_LIGHT = 6f;
-    /** A parried shot gives Flow at most once this often (ticks): a hail of snowballs isn't a lesson each. */
+    /**
+     * A lesser turn (a parried shot, an arrow sent back, a late guard's glance) pays Flow, and a drill count, at most once
+     * this often (ticks): a hail of snowballs or a multishot volley isn't a lesson each.
+     */
     public static final int SHOT_FLOW_TICKS = 20;
     public static final float ROCK_SMASH_COST = 50f;
     /** A blow that lands within this many ticks of the guard going up is a perfect Redirect (one more against a slowed attacker). */
@@ -92,10 +95,12 @@ public final class WaterStreamStyle {
     public static final float RIVER_TURN_DEGREES = 120f;
     /**
      * The Redirect Palm turns their own force back: its damage scales with the blow it turned, that blow's damage over
-     * {@link #TURNED_FORCE_REF} (a plain jab's 3: a jab comes back as it was, a flood about 1.3x, a heavy kick the full
+     * {@link #TURNED_FORCE_REF} (a plain jab's 3: a jab comes back as it was, Flowing Palms about 1.4x, a heavy kick the full
      * {@link #TURNED_FORCE_MAX}), kept between {@link #TURNED_FORCE_MIN} and {@link #TURNED_FORCE_MAX}.
      */
     public static final float TURNED_FORCE_REF = 3f, TURNED_FORCE_MIN = 1f, TURNED_FORCE_MAX = 1.75f;
+    /** The share of a weapon's edge a Redirect turns back with the blow (the rest stays in the blade). */
+    public static final float TURNED_EDGE_SHARE = 0.15f;
     /** Ticks after a Redirect in which a Redirect Palm still carries the turned force back. */
     public static final int TURNED_TICKS = 30;
     /**
@@ -106,6 +111,9 @@ public final class WaterStreamStyle {
     /** How long after a blow it took a Water Stream NPC stands its ground for the calm (then it fights on regardless). */
     public static final int NPC_CALM_TICKS = 50;
     public static final int STONE_TICKS = 20;
+    /** While the Stone is laid, a faint ripple at his feet this often (ticks), this wide (blocks): the tell. */
+    static final int STONE_RIPPLE_TICKS = 5;
+    static final float STONE_RIPPLE_RADIUS = 0.9f;
     /** After a jab slips off the Stone, the palm can't be laid again for this long (no wall of Stones against jabs). */
     public static final int STONE_REST_TICKS = 60;
     /** Standing still means not having moved a hundredth of a block for this many ticks (players and NPCs alike). */
@@ -146,6 +154,8 @@ public final class WaterStreamStyle {
     public static final class Fight {
         float flow;
         long stoneUntil;
+        /** Third presses a ninja held back from the Stone because no jab was coming (see {@link #ninjaPress}). */
+        int stonesWithheld;
         boolean fullAnnounced;
         /** The ultimate's last palm in flight, one per target it struck (its arc can catch two). */
         final List<Launch> launches = new ArrayList<>();
@@ -164,7 +174,7 @@ public final class WaterStreamStyle {
         float turnedForce;
         long turnedAt;
         int turnedFor = -1;
-        /** When a parried shot last gave Flow (no more than one per {@link WaterStreamStyle#SHOT_FLOW_TICKS}). */
+        /** When a lesser turn (a shot, an arrow sent back, a glance) last paid (see {@link WaterStreamStyle#lesserTurnPays}). */
         long shotFlowAt = Long.MIN_VALUE / 2;
         /** The exchange (its last blow's tick) whose calm second an NPC has already taken: it holds still once each. */
         long calmTaken = Long.MIN_VALUE;
@@ -254,13 +264,11 @@ public final class WaterStreamStyle {
 
         @Override
         public void onShotParried(LivingEntity defender, CombatState state, Entity shooter) {
-            if (!isWaterStream(defender) || !(shooter instanceof LivingEntity living) || !FlowSystem.worthMastering(living)) {
-                return; // a friend's snowballs, a dummy: nothing to learn from
+            if (!isWaterStream(defender)) {
+                return;
             }
             Fight f = fight(state);
-            long now = defender.level().getGameTime();
-            if (now - f.shotFlowAt >= SHOT_FLOW_TICKS) {
-                f.shotFlowAt = now;
+            if (lesserTurnPays(defender, f, shooter)) {
                 addFlow(defender, f, FLOW_PROJECTILE); // a shot turned aside: a little Flow, nobody to answer
             }
         }
@@ -348,6 +356,12 @@ public final class WaterStreamStyle {
     }
 
     /** The Flow in the bar (0 with no fight). */
+    /** How many times a ninja's third press was turned into the plain palm because no jab was coming. */
+    public static int stonesWithheld(CombatState state) {
+        Fight f = state == null || state.fight == null ? null : state.fight.styleStateIfPresent(Fight.class);
+        return f == null ? 0 : f.stonesWithheld;
+    }
+
     public static float flow(CombatState state) {
         Fight f = state == null || state.fight == null ? null : state.fight.styleStateIfPresent(Fight.class);
         return f == null ? 0f : f.flow;
@@ -400,15 +414,15 @@ public final class WaterStreamStyle {
     }
 
     /**
-     * What a Redirect keeps of the blow it turned, before {@link #TURNED_FORCE_REF}: the whole blow, with the weapon's
-     * edge on both sides of the ratio, so a sword's jab still comes back as a jab and only the blow's shape (a heavy, a
-     * flood) makes it heavier. Without a weapon it is the blow's force as it is.
+     * What a Redirect keeps of the blow it turned, before {@link #TURNED_FORCE_REF}: the blow's own shape (its damage,
+     * every palm of a flood, Perception) whole, and only {@link #TURNED_EDGE_SHARE} of the weapon's edge on top, so a
+     * blade adds a little to what comes back but never makes a jab into the full answer, and never makes it weaker.
      */
     public static float turnedForceOf(LivingEntity attacker, CombatState attackerState, LivingEntity defender) {
         boolean parried = attackerState != null && attackerState.parriedBlow >= 0f; // as thrown, not as staggered
         float edge = parried ? attackerState.parriedEdge : CombatSystem.weaponForce(attacker, attackerState, defender);
         float blow = parried ? attackerState.parriedBlow : CombatSystem.blowForce(attacker, attackerState, defender);
-        return blow * TURNED_FORCE_REF / (TURNED_FORCE_REF + edge);
+        return Math.max(0f, blow - edge) + edge * TURNED_EDGE_SHARE;
     }
 
     /**
@@ -496,7 +510,11 @@ public final class WaterStreamStyle {
             return press;
         }
         ResourceLocation from = state.phase == CombatPhase.RECOVERY ? state.moveId : state.comboFrom;
-        return STONE.equals(CombatSystem.resolveMove(ninja, from, press)) && !jabComing(target) ? AttackInput.LIGHT : press;
+        if (STONE.equals(CombatSystem.resolveMove(ninja, from, press)) && !jabComing(target)) {
+            fight(state).stonesWithheld++;
+            return AttackInput.LIGHT;
+        }
+        return press;
     }
 
     /** Whether {@code target} is winding up a light blow: the moment a ninja lays the Stone for. */
@@ -618,25 +636,48 @@ public final class WaterStreamStyle {
      */
     static boolean lightBlow(LivingEntity attacker, CombatState attackerState) {
         if (attackerState.move == null) {
-            // a mob's own melee: light unless it hits like a heavy (a vindicator's axe, a ravager, an iron golem)
-            return CombatSystem.blowForce(attacker, attackerState, null) <= OWN_MELEE_LIGHT;
+            // a mob's own melee: light unless its own arm hits like a heavy (a ravager, an iron golem, a warden); what
+            // it holds doesn't make a jab a haymaker (a zombie with an iron sword still slips off the Stone)
+            return CombatSystem.blowForce(attacker, attackerState, null) - CombatSystem.weaponForce(attacker, attackerState, null)
+                    <= OWN_MELEE_LIGHT;
         }
         MoveFlow.Weight weight = FlowSystem.weight(attacker, attackerState, attackerState.moveId, attackerState.move);
         return weight != null ? weight == MoveFlow.Weight.JAB : !attackerState.move.hit().isHeavy();
     }
 
     /**
+     * Whether a lesser turn pays now (Flow, and for arrows a drill count): only one from someone worth mastering (a player
+     * or a monster, not a snowman or a friend's dummy), and at most once per {@link #SHOT_FLOW_TICKS}. A pay is taken.
+     */
+    static boolean lesserTurnPays(LivingEntity defender, Fight f, Entity from) {
+        if (!(from instanceof LivingEntity living) || !FlowSystem.worthMastering(living)) {
+            return false;
+        }
+        long now = defender.level().getGameTime();
+        if (now - f.shotFlowAt < SHOT_FLOW_TICKS) {
+            return false;
+        }
+        f.shotFlowAt = now;
+        return true;
+    }
+
+    /**
      * A guard up in Still Water, past the parry window: the blow still meets a turning palm, not a wall. Part of it is
-     * turned aside ({@link #GUARD_GLANCE} reaches the guard) and the turn adds a little Flow.
+     * turned aside ({@link #GUARD_GLANCE} reaches the guard) and the turn adds a little Flow (a lesser turn: once a beat,
+     * {@link #lesserTurnPays}). Any blow, light or heavy.
      */
     static float guardGlance(LivingEntity defender, CombatState state, LivingEntity attacker) {
         if (!isWaterStream(defender) || !armed(state) || !CombatSystem.isFacing(defender, attacker)) {
             return 1f;
         }
-        if (!CombatStates.get(attacker).firstContact(defender)) {
+        CombatState theirs = CombatStates.getIfPresent(attacker); // none: a mob's own swing, a first touch each time
+        if (theirs != null && !theirs.firstContact(defender)) {
             return GUARD_GLANCE; // a flood's later palms are turned too, but the Flow is for the blow, once
         }
-        addFlow(defender, fight(state), FLOW_GLANCE);
+        Fight f = fight(state);
+        if (lesserTurnPays(defender, f, attacker)) {
+            addFlow(defender, f, FLOW_GLANCE);
+        }
         if (defender.level() instanceof ServerLevel level) {
             Vec3 at = defender.position().add(0, 1.1, 0).add(Vec3.directionFromRotation(0, defender.getYHeadRot()).scale(0.5));
             spray(level, at, Vec3.directionFromRotation(0, defender.getYHeadRot() + 70f), 4);
@@ -681,6 +722,8 @@ public final class WaterStreamStyle {
     /** Particles in one ghost hand: {@value #GHOST_ARM} along the forearm, a palm, {@value #GHOST_FINGERS} fingers. */
     static final int GHOST_ARM = 5;
     static final int GHOST_FINGERS = 4;
+    /** Blocks between the ghost fingers (wider than a 0.07 glow, so four fingers read as a hand, not a smear). */
+    static final double GHOST_FINGER_GAP = 0.09;
 
     /**
      * One ghost hand, drawn so it reads as an arm and an open palm rather than a dot: a streak of glows from the
@@ -696,10 +739,10 @@ public final class WaterStreamStyle {
             float size = (0.07f + 0.07f * (float) t) * fade;
             Vfx.burst(level, Vfx.glow(PALETTE.mid(), PALETTE.edge(), size, 0.02f, life - 1), elbow.add(wrist.subtract(elbow).scale(t)), 1, 0, 0);
         }
-        Vfx.burst(level, Vfx.glow(core, PALETTE.edge(), 0.2f * fade, 0.05f, life), palm, 1, 0, 0);
+        Vfx.burst(level, Vfx.glow(core, PALETTE.edge(), 0.12f * fade, 0.05f, life), palm, 1, 0, 0);
         for (int f = 0; f < GHOST_FINGERS; f++) {
-            double across = (f - (GHOST_FINGERS - 1) / 2.0) * 0.055;
-            double up = 0.13 - Math.abs(across) * 0.6; // the middle fingers stand tallest
+            double across = (f - (GHOST_FINGERS - 1) / 2.0) * GHOST_FINGER_GAP; // spread wider than a glow, so they read
+            double up = 0.24 - Math.abs(across) * 0.4; // 0.24 for the middle fingers, about 0.18 for the outer two
             Vec3 tip = palm.add(side.scale(across)).add(0, up, 0);
             Vfx.burst(level, Vfx.glow(core, PALETTE.edge(), 0.07f * fade, 0.02f, life), tip, 1, 0, 0);
         }
@@ -921,6 +964,12 @@ public final class WaterStreamStyle {
         Fight held = state.fight == null ? null : fight(state);
         if (held != null) {
             refundUntouched(entity, state, held);
+            if (now < held.stoneUntil && (held.stoneUntil - now) % STONE_RIPPLE_TICKS == 0
+                    && entity.level() instanceof ServerLevel level) {
+                // the tell: while the Stone is laid, a faint ripple parts around his feet, a stone standing in the water
+                Vfx.burst(level, Vfx.ring(PALETTE.edge(), STONE_RIPPLE_RADIUS, STONE_RIPPLE_TICKS + 2),
+                        entity.position().add(0, 0.05, 0), 1, 0, 0);
+            }
         }
         boolean ready = state.phase == CombatPhase.IDLE && !state.guarding && armed(state);
         boolean still = held != null && standingStill(entity, held, now);

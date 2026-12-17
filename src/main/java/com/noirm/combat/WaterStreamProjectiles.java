@@ -73,7 +73,8 @@ public final class WaterStreamProjectiles {
 
     /**
      * Sends {@code projectile} back at whoever threw it, now the defender's; half a Redirect's Flow and a drill count
-     * when someone threw it (a dispenser's arrow is only turned).
+     * when someone worth mastering threw it, once per {@link WaterStreamStyle#SHOT_FLOW_TICKS} (a dispenser's arrow, a
+     * snowman's or the rest of a multishot volley is only turned).
      */
     public static void turnBack(LivingEntity defender, Projectile projectile) {
         Vec3 motion = projectile.getDeltaMovement();
@@ -84,9 +85,11 @@ public final class WaterStreamProjectiles {
             projectile.setOwner(defender); // now yours: it can hit its archer (a trident keeps its owner, or its Loyalty would bring it home to you)
         }
         projectile.hurtMarked = true;
-        boolean thrown = thrower instanceof LivingEntity;
-        if (thrown) {
-            WaterStreamStyle.addFlow(defender, WaterStreamStyle.fight(CombatStates.get(defender)), WaterStreamStyle.FLOW_PROJECTILE);
+        // half a Redirect's Flow and a drill count, from an archer worth mastering, once per volley (lesserTurnPays)
+        WaterStreamStyle.Fight fight = WaterStreamStyle.fight(CombatStates.get(defender));
+        boolean pays = WaterStreamStyle.lesserTurnPays(defender, fight, thrower);
+        if (pays) {
+            WaterStreamStyle.addFlow(defender, fight, WaterStreamStyle.FLOW_PROJECTILE);
         }
         defender.level().playSound(null, defender.getX(), defender.getY(), defender.getZ(), SoundEvents.PLAYER_ATTACK_SWEEP,
                 SoundSource.PLAYERS, 0.8f, 1.8f);
@@ -94,7 +97,7 @@ public final class WaterStreamProjectiles {
             Vfx.burst(level, Vfx.glow(WaterStreamStyle.PALETTE.mid(), WaterStreamStyle.PALETTE.edge(), 0.4f, 0.1f, 6), projectile.position(), 8, 0.2, 0.05);
         }
         if (defender instanceof Player player) {
-            if (thrown) {
+            if (pays) {
                 Apprentices.progress(player, WaterStreamStyle.EVENT_REDIRECT, 1f);
             }
             player.displayClientMessage(Component.translatable("message.noirm.water_stream.turned_back").withStyle(ChatFormatting.AQUA), true);

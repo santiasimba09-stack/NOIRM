@@ -18,6 +18,7 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -40,6 +41,11 @@ import java.util.function.BooleanSupplier;
 public final class CombatSystem {
     /** How long an early button press is remembered (paused during hit-stop). */
     public static final int BUFFER_TICKS = 10;
+    /**
+     * How far past both bodies' edges a parried hit still counts as a blow in reach (a long sword, a ravager's head);
+     * from further off it is a shot ({@link #blowInReach}).
+     */
+    public static final float BLOW_REACH = 3.5f;
     /** After a move ends, how long the next press still continues the combo route. */
     public static final int COMBO_RESET_TICKS = 10;
 
@@ -400,29 +406,23 @@ public final class CombatSystem {
     }
 
     /**
-     * A turned mob that no ninja fight goal steers (a zombie, a wolf, a pillager) keeps the facing for its beat: its
-     * moving and looking goals rest (vanilla's own control flags), it stops, and it looks the way it was turned. The goals
-     * come back when the beat ends. Ninjas hold the turn in their own fight goal, which keeps guarding meanwhile.
+     * Holds a turned vanilla mob facing away for the whole turn. Its moving and looking goals are switched off every
+     * tick of the turn (vanilla turns them back on every 5 ticks, in Mob.updateControlFlags, after the goals have run),
+     * and its path and gaze are held along the turned line. When the turn ends nothing is switched back by hand:
+     * vanilla's own update turns the goals on again within 5 ticks, as it would for a mob with a rider.
+     * NOIRM's ninjas hold their own turn in their fight goal.
      */
     static void holdTurned(LivingEntity entity, CombatState state) {
-        if (!(entity instanceof Mob mob) || entity instanceof com.noirm.entity.SparringNinja) {
+        if (!(entity instanceof Mob mob) || entity instanceof com.noirm.entity.SparringNinja
+                || !state.turnedAway(state.clock) || !mob.isAlive()) {
             return;
         }
-        if (state.turnedAway(state.clock) && mob.isAlive()) {
-            if (!state.turnHeld) {
-                mob.goalSelector.disableControlFlag(net.minecraft.world.entity.ai.goal.Goal.Flag.MOVE);
-                mob.goalSelector.disableControlFlag(net.minecraft.world.entity.ai.goal.Goal.Flag.LOOK);
-                state.turnHeld = true;
-            }
-            holdTurn(mob, state.turnedYaw);
-            mob.getNavigation().stop();
-            Vec3 ahead = mob.getEyePosition().add(Vec3.directionFromRotation(0f, state.turnedYaw).scale(4.0));
-            mob.getLookControl().setLookAt(ahead.x, ahead.y, ahead.z, 60f, 60f);
-        } else if (state.turnHeld) {
-            mob.goalSelector.enableControlFlag(net.minecraft.world.entity.ai.goal.Goal.Flag.MOVE);
-            mob.goalSelector.enableControlFlag(net.minecraft.world.entity.ai.goal.Goal.Flag.LOOK);
-            state.turnHeld = false;
-        }
+        mob.goalSelector.disableControlFlag(Goal.Flag.MOVE);
+        mob.goalSelector.disableControlFlag(Goal.Flag.LOOK);
+        holdTurn(mob, state.turnedYaw);
+        mob.getNavigation().stop();
+        Vec3 ahead = mob.getEyePosition().add(Vec3.directionFromRotation(0f, state.turnedYaw).scale(4.0));
+        mob.getLookControl().setLookAt(ahead.x, ahead.y, ahead.z, 60f, 60f);
     }
 
     /** Sets every facing an entity has (body, head, look) to {@code yaw}. */
@@ -539,8 +539,10 @@ public final class CombatSystem {
         }
         Outcome outcome = classify(target, state, attacker);
         // a mob's own melee meets Water Stream's laid palm too (NOIRM's moves meet it in applyHit)
-        if (outcome == Outcome.HIT && attacker instanceof LivingEntity living && blowInReach(source, attacker, target)
-                && FlowSystem.slipsOff(target, state, living, CombatStates.get(living))) {
+        // (the attacker's state is only looked up for a target whose style can slip a blow: a zombie hitting anyone else
+        // gets no combat state of its own from this)
+        if (outcome == Outcome.HIT && attacker instanceof LivingEntity living && FlowSystem.hooks(target) != FlowHooks.NONE
+                && blowInReach(source, attacker, target) && FlowSystem.slipsOff(target, state, living, CombatStates.get(living))) {
             return true;
         }
         return switch (outcome) {
@@ -562,19 +564,44 @@ public final class CombatSystem {
 
     /**
      * Whether a hit parried outside NOIRM's own moves is a blow its thrower could be answered for: a mob's or a player's
-     * own melee (a fist, a bite, a blade, not a jutsu that names its caster as the source), from within
+     * own melee (a fist, a bite, a blade; not a jutsu that names its caster as the source, nor a technique hurting
+     * through {@link #techniqueHurt} or {@link #asTechnique} with a melee source: a tail lash, a stomp), from within
      * {@link #BLOW_REACH} blocks of the target's edge. Anything else is a shot ({@link #onShotParried}).
      */
     public static boolean blowInReach(DamageSource source, Entity attacker, LivingEntity target) {
         boolean melee = source.is(net.minecraft.world.damagesource.DamageTypes.MOB_ATTACK)
                 || source.is(net.minecraft.world.damagesource.DamageTypes.MOB_ATTACK_NO_AGGRO)
                 || source.is(net.minecraft.world.damagesource.DamageTypes.PLAYER_ATTACK);
-        return melee && attacker != null && source.getDirectEntity() == attacker
+        return techniqueDepth == 0 && melee && attacker != null && source.getDirectEntity() == attacker
                 && attacker.distanceTo(target) <= BLOW_REACH + (attacker.getBbWidth() + target.getBbWidth()) / 2f;
     }
 
-    /** How far past both bodies' edges a parried hit still counts as a blow in reach (a long sword, a ravager's head). */
-    public static final float BLOW_REACH = 3.5f;
+    /** How many NOIRM techniques are hurting right now with a melee damage source (see {@link #techniqueHurt}). */
+    private static int techniqueDepth;
+
+    /**
+     * Hurts {@code target} for a NOIRM technique that uses its caster's melee damage source (so armour, thorns and
+     * kill credit work as for a blow) but isn't a blow: a tail lash, a giant's stomp, a sword wave. A guard turns it as
+     * a shot, so its caster isn't staggered or answered from out of reach. Returns what {@code hurt} returns.
+     */
+    public static boolean techniqueHurt(LivingEntity target, DamageSource source, float amount) {
+        techniqueDepth++;
+        try {
+            return target.hurt(source, amount);
+        } finally {
+            techniqueDepth--;
+        }
+    }
+
+    /** Runs {@code hurt} as a technique (as {@link #techniqueHurt}), for one that hurts through a helper of its own. */
+    public static void asTechnique(Runnable hurt) {
+        techniqueDepth++;
+        try {
+            hurt.run();
+        } finally {
+            techniqueDepth--;
+        }
+    }
 
     /** Called when damage is about to be applied. Returns the (possibly reduced) amount. */
     public static float onIncomingDamage(LivingEntity target, DamageSource source, float amount) {
@@ -2256,6 +2283,7 @@ public final class CombatSystem {
 
     private static DamageSource damageSource(LivingEntity attacker) {
         return attacker instanceof Player player
+                // blow: a NOIRM move landing (its parries are handled in applyHit, not by damage type)
                 ? attacker.damageSources().playerAttack(player)
                 : attacker.damageSources().mobAttack(attacker);
     }

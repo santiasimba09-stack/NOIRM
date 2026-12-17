@@ -748,19 +748,26 @@ Bang's art: calm, upright, a flow of palms that turns an attack aside and pours 
   into Eddy with a fresh string, the Redirect Palm answers at once, and Flow fills (+20; +10 more from Still Water,
   +10 more if perfect). A **perfect** Redirect (the blow lands within 2 ticks of the guard going up, 3 against a
   slower fighter) also costs them 20 posture and turns an NPC half round, and the turn holds for 12 ticks (its fight
-goal can't face you again until then; a vanilla mob's own walking and looking are paused for the same 12 ticks). The Redirect Palm sends back the force it turned: its damage is the whole
+goal can't face you again until then; a vanilla mob's own move and look goals are held off every tick for the same 12 ticks, then given back). The Redirect Palm sends back the force it turned: its damage is the whole
 turned blow (every palm of a flood and their Perception) over 3, between 1× and 1.75× (a jab turned is a
 light answer, a heavy blow or a flood a heavy one), for every target its arc catches. A weapon's edge counts less: the
-force is scaled by 3 / (3 + the weapon's own damage), so a sword's cut turns into a firmer palm, never the full 1.75×. It goes to the one Redirect
+blow's own shape is kept whole and only 15% of the weapon's edge on top (`TURNED_EDGE_SHARE`), so a sword's jab comes
+back a little stronger than a bare jab but still as a jab, and never weaker. It goes to the one Redirect
 Palm thrown within 30 ticks of the turn; another move first, a later palm or a second Redirect Palm carries nothing
-turned. A vanilla mob's swing turns its attack damage, and the Stone and the glance (below) meet it as they meet a fighter's
-light blow (a swing of 6 or less is light). Only a blow in reach counts: melee damage straight from the attacker,
-within 3.5 blocks plus both bodies' half widths. A parried shot (a snowball, a fireball, a jutsu: arrows and
+turned. A vanilla mob's swing turns its attack damage. The Stone (below) takes a mob's own swing as it takes a
+fighter's jab when the mob's bare arm hits for 6 or less (what it holds doesn't count: a zombie with a sword still
+slips off); the glance takes any blow. Only a blow in reach counts: melee damage straight from the attacker,
+within 3.5 blocks plus both bodies' half widths, and not a technique that only borrows its caster's melee damage
+(a tail's lash, a summon's strike: those are shots; `CombatSystem.techniqueHurt`, checked by
+`tools/dev/check_melee_sources.py`). A parried shot (a snowball, a fireball, a jutsu: arrows and
 thrown weapons are turned back instead, `combat/WaterStreamProjectiles`) is no Redirect for any style: its shooter is
-out of reach, so nobody is staggered or answered, and Water Stream takes only a shot's +10 Flow, once a second at most, and only from a shooter worth mastering
-(a player or a monster, not a snowman). A guard
+out of reach, so nobody is staggered or answered, and Water Stream takes only a shot's +10 Flow. All the lesser
+turns (a parried shot, an arrow sent back and its drill count, the glance's Flow) pay once a second at most between
+them, and only from someone worth mastering (a player or a monster, not a snowman): the rest of a multishot volley is
+turned for nothing. A guard
 up in Still Water but past the window still meets a turning palm: 70% of the blow reaches the guard and it adds +3
-Flow once per blow, not per palm (no Redirect, no counter). Guarding from Still Water widens the parry window
+Flow once per blow, not per palm, within the lesser turns' once-a-second limit (no Redirect, no counter). It takes
+any blow, light or heavy. Guarding from Still Water widens the parry window
   by 2 ticks, and perception adds up to 3 against a slower attacker.
 - **Flow** (the bar, 0–100): Redirects, turned projectiles (+10), a jab slid off the Stone (+10) and standing still
   and calm in Still Water (+3 a second, only within 3 s of the last blow, against a real opponent within 16 blocks, after half a second

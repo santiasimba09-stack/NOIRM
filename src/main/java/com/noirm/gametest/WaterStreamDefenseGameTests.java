@@ -169,31 +169,43 @@ public final class WaterStreamDefenseGameTests {
     }
 
     /**
-     * A sword doesn't max out the turn: its edge sits on both sides of the ratio, so a sword's jab comes back as a jab and
-     * a sword's heavy kick heavier than that.
+     * A sword doesn't max out the turn: a Redirect keeps only a little of the blade's edge, so a sword's jab comes back as
+     * a jab (never weaker than a bare one) and a heavy kick heavier than either.
      */
     @GameTest(template = "empty", batch = "noirm_ws_turned_sword")
     public static void aSwordDoesNotMaxTheTurn(GameTestHelper helper) {
         SparringNinja ws = steady(ninja(helper, "water_stream", 1.5f, 1.9f));
-        SparringNinja jabber = steady(ninja(helper, "basic", 0.5f, 0.5f));
-        SparringNinja kicker = steady(ninja(helper, "basic", 2.5f, 0.5f));
-        jabber.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.DIAMOND_SWORD));
-        kicker.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.DIAMOND_SWORD));
-        face(jabber, ws);
-        face(kicker, ws);
-        helper.assertTrue(CombatSystem.requestAttack(jabber, AttackInput.LIGHT), "a sword's jab");
-        helper.assertTrue(CombatSystem.requestAttack(kicker, AttackInput.HEAVY), "a sword's heavy");
-        CombatState jab = CombatStates.get(jabber), heavy = CombatStates.get(kicker);
-        float edge = CombatSystem.weaponForce(jabber, jab, ws);
-        float jabTurn = WaterStreamStyle.turnedForceOf(jabber, jab, ws) / WaterStreamStyle.TURNED_FORCE_REF;
-        float heavyTurn = WaterStreamStyle.turnedForceOf(kicker, heavy, ws) / WaterStreamStyle.TURNED_FORCE_REF;
-        helper.assertTrue(jabTurn < WaterStreamStyle.TURNED_FORCE_MAX - 0.2f,
-                "the sword (+" + edge + ") doesn't max out a jab's turn: " + jabTurn);
-        helper.assertTrue(heavyTurn > jabTurn + 0.2f, "a heavy still comes back heavier: " + heavyTurn + " vs " + jabTurn);
-        jabber.discard();
-        kicker.discard();
-        ws.discard();
-        clearAround(helper);
+        SparringNinja[] fighters = new SparringNinja[4]; // a jab and a heavy, each bare-handed and with a sword
+        for (int i = 0; i < 4; i++) {
+            fighters[i] = steady(ninja(helper, "basic", 0.3f + i * 0.8f, 0.5f));
+            if (i % 2 == 1) {
+                fighters[i].setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND,
+                        new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.DIAMOND_SWORD));
+            }
+            face(fighters[i], ws);
+        }
+        // a tick for the sword's attack damage to reach the attribute (vanilla reads held items in the entity's tick)
+        helper.runAfterDelay(2, () -> {
+            for (int i = 0; i < 4; i++) {
+                helper.assertTrue(CombatSystem.requestAttack(fighters[i], i < 2 ? AttackInput.LIGHT : AttackInput.HEAVY), "blow " + i);
+            }
+            float[] turn = new float[4];
+            for (int i = 0; i < 4; i++) {
+                turn[i] = Mth.clamp(WaterStreamStyle.turnedForceOf(fighters[i], CombatStates.get(fighters[i]), ws)
+                        / WaterStreamStyle.TURNED_FORCE_REF, WaterStreamStyle.TURNED_FORCE_MIN, WaterStreamStyle.TURNED_FORCE_MAX);
+            }
+            float edge = CombatSystem.weaponForce(fighters[1], CombatStates.get(fighters[1]), ws);
+            helper.assertTrue(edge > 1f, "the sword has an edge: " + edge);
+            helper.assertTrue(turn[1] >= turn[0], "a sword's jab comes back no weaker than a bare jab: " + turn[1] + " vs " + turn[0]);
+            helper.assertTrue(turn[1] < 1.3f, "the sword (+" + edge + ") doesn't make a jab a heavy answer: " + turn[1]);
+            helper.assertTrue(turn[3] >= turn[2], "a sword's heavy comes back no weaker than a bare heavy: " + turn[3] + " vs " + turn[2]);
+            helper.assertTrue(turn[2] > turn[0] + 0.2f, "a heavy comes back heavier than a jab: " + turn[2] + " vs " + turn[0]);
+            for (SparringNinja f : fighters) {
+                f.discard();
+            }
+            ws.discard();
+            clearAround(helper);
+        });
     }
 
     /** The Redirect Palm sends their own force back: its damage scales with the blow it turned, once. */
@@ -278,7 +290,7 @@ public final class WaterStreamDefenseGameTests {
      * The same through a ninja's own fight: one that fights a foe who never swings throws its strings, and never lays
      * the Stone at the air.
      */
-    @GameTest(template = "empty", batch = "noirm_ws_stone_npc_fight", timeoutTicks = 200)
+    @GameTest(template = "empty", batch = "noirm_ws_stone_npc_fight", timeoutTicks = 600)
     public static void aFightingNinjaNeverLaysTheStoneAtAir(GameTestHelper helper) {
         SparringNinja ws = steady(fighter(helper, "water_stream", 1.5f, 0.5f));
         SparringNinja foe = steady(ninja(helper, "basic", 1.5f, 1.9f)); // stands there, never swings
@@ -296,12 +308,14 @@ public final class WaterStreamDefenseGameTests {
                 }
             }
         });
-        helper.runAfterDelay(180, () -> {
+        // until it has fought a while and pressed the third button at a foe who never swings (held back as a palm)
+        helper.succeedWhen(() -> {
+            helper.assertTrue(stones[0] == 0, "it laid no Stone at a foe who never swung: " + stones[0]);
             helper.assertTrue(presses[0] >= 6, "it fought: " + presses[0] + " moves");
-            helper.assertTrue(stones[0] == 0, "and laid no Stone at a foe who never swung: " + stones[0]);
+            helper.assertTrue(WaterStreamStyle.stonesWithheld(state) >= 1, "and pressed for the Stone at least once, held back");
             ws.discard();
             foe.discard();
-            clearAround(helper);
+            clearStrays(helper);
         });
     }
 
@@ -693,6 +707,48 @@ public final class WaterStreamDefenseGameTests {
     }
 
     /**
+     * The lesser turns (a shot parried, an arrow sent back, a late guard's glance) pay once a beat, and only from someone
+     * worth mastering: a snow golem's snowball gives nothing, the rest of a multishot volley nothing, and the next
+     * arrow a beat later pays again.
+     */
+    @GameTest(template = "empty", batch = "noirm_ws_turn_pay", timeoutTicks = 60)
+    public static void theLesserTurnsPayOnceABeat(GameTestHelper helper) {
+        SparringNinja ws = steady(ninja(helper, "water_stream", 1.5f, 0.5f));
+        SparringNinja archer = steady(ninja(helper, "basic", 1.5f, 2.5f));
+        net.minecraft.world.entity.animal.SnowGolem golem = helper.spawnWithNoFreeWill(EntityType.SNOW_GOLEM, 0.5f, 1f, 2.5f);
+        ws.setInvulnerable(false);
+        face(ws, archer);
+        CombatState state = CombatStates.get(ws);
+        CombatSystem.setGuard(ws, true); // raised just now: inside the parry window
+        Snowball snowball = new Snowball(helper.getLevel(), golem);
+        snowball.setPos(ws.getX(), ws.getEyeY(), ws.getZ() + 0.5);
+        ws.hurt(ws.damageSources().thrown(snowball, golem), 1f);
+        snowball.discard();
+        near(helper, 0f, WaterStreamStyle.flow(state), "a snow golem's snowball is nothing to learn from");
+        Arrow first = arrow(helper, ws, archer);
+        WaterStreamProjectiles.turnBack(ws, first);
+        near(helper, WaterStreamStyle.FLOW_PROJECTILE, WaterStreamStyle.flow(state), "the first arrow of the volley pays");
+        Arrow second = arrow(helper, ws, archer);
+        WaterStreamProjectiles.turnBack(ws, second);
+        helper.assertTrue(second.getOwner() == ws, "the rest of the volley is turned all the same");
+        near(helper, WaterStreamStyle.FLOW_PROJECTILE, WaterStreamStyle.flow(state), "but pays nothing more");
+        first.discard();
+        second.discard();
+        helper.runAfterDelay(WaterStreamStyle.SHOT_FLOW_TICKS + 1, () -> {
+            float before = WaterStreamStyle.flow(state);
+            Arrow later = arrow(helper, ws, archer);
+            WaterStreamProjectiles.turnBack(ws, later);
+            near(helper, before + WaterStreamStyle.FLOW_PROJECTILE, WaterStreamStyle.flow(state), "a beat later the next one pays");
+            later.discard();
+            CombatSystem.setGuard(ws, false);
+            golem.discard();
+            archer.discard();
+            ws.discard();
+            clearAround(helper);
+        });
+    }
+
+    /**
      * A mob's own blow (a zombie's swing, no NOIRM move) meets the laid palm like a ninja's jab: it slides off for the
      * slip's Flow, once; and a late guard in Still Water turns part of the next one aside, as it does a move's.
      */
@@ -742,6 +798,11 @@ public final class WaterStreamDefenseGameTests {
         CombatState state = CombatStates.get(ws);
         helper.assertFalse(CombatSystem.blowInReach(ws.damageSources().indirectMagic(caster, caster), caster, ws), "a jutsu is no blow");
         helper.assertFalse(CombatSystem.blowInReach(ws.damageSources().mobAttack(caster), caster, ws), "nor a swing from 7 blocks");
+        SparringNinja close = steady(ninja(helper, "basic", 1.5f, 1.9f));
+        helper.assertTrue(CombatSystem.blowInReach(ws.damageSources().mobAttack(close), close, ws), "a swing in reach is a blow");
+        CombatSystem.asTechnique(() -> helper.assertFalse(CombatSystem.blowInReach(ws.damageSources().mobAttack(close), close, ws),
+                "but a technique dealt through the same source, in reach, is a shot (a tail's lash, a summon's strike)"));
+        close.discard();
         CombatSystem.setGuard(ws, true);
         ws.hurt(ws.damageSources().indirectMagic(caster, caster), 1f);
         helper.runAfterDelay(2, () -> {
@@ -758,20 +819,26 @@ public final class WaterStreamDefenseGameTests {
     }
 
     /**
-     * A mob with its own AI (a husk hunting a ninja) stays turned for the beat a perfect Redirect gives it, instead of
-     * its look goal snapping it straight back; then it hunts again.
+     * A mob with its own AI (a husk that has been hunting a ninja for a while, so its attack goal is running) stays
+     * turned for the whole beat a perfect Redirect gives it, past vanilla's 5-tick control-flag refresh, instead of
+     * snapping straight back; then it hunts again.
      */
-    @GameTest(template = "empty", batch = "noirm_ws_turned_mob", timeoutTicks = 80)
+    @GameTest(template = "empty", batch = "noirm_ws_turned_mob", timeoutTicks = 130)
     public static void aTurnedMobStaysTurned(GameTestHelper helper) {
         SparringNinja ws = steady(ninja(helper, "water_stream", 1.5f, 0.5f));
         net.minecraft.world.entity.monster.Husk husk = helper.spawn(EntityType.HUSK, 1.5f, 1f, 2.2f);
         face(husk, ws);
         husk.setTarget(ws);
-        CombatSystem.turnAway(husk, 180f, 20);
-        float turned = CombatStates.get(husk).turnedYaw();
-        helper.runAfterDelay(12, () -> helper.assertTrue(Math.abs(Mth.wrapDegrees(husk.getYHeadRot() - turned)) < 15f,
-                "still turned, 12 ticks on: " + husk.getYHeadRot() + " vs " + turned));
-        helper.runAfterDelay(60, () -> {
+        float[] turned = new float[1];
+        helper.runAfterDelay(30, () -> { // hunting for 30 ticks: its goals are running, not waiting to start
+            CombatSystem.turnAway(husk, 180f, 20);
+            turned[0] = CombatStates.get(husk).turnedYaw();
+        });
+        for (int at : new int[] {36, 41, 47}) { // across two vanilla flag refreshes
+            helper.runAfterDelay(at, () -> helper.assertTrue(Math.abs(Mth.wrapDegrees(husk.getYHeadRot() - turned[0])) < 15f,
+                    "still turned, " + (at - 30) + " ticks on: " + husk.getYHeadRot() + " vs " + turned[0]));
+        }
+        helper.runAfterDelay(110, () -> {
             double dx = ws.getX() - husk.getX(), dz = ws.getZ() - husk.getZ();
             float toward = (float) (Mth.atan2(dz, dx) * Mth.RAD_TO_DEG) - 90f;
             helper.assertTrue(Math.abs(Mth.wrapDegrees(husk.getYHeadRot() - toward)) < 45f, "and back on the hunt after the beat");

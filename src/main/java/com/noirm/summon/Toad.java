@@ -399,6 +399,7 @@ public class Toad extends TamableAnimal implements Summoned {
             case ACT_TONGUE -> {
                 if (target != null && target.isAlive() && distanceToSqr(target) <= reachSqr(target) * 1.4) {
                     float damage = (float) getAttributeValue(Attributes.ATTACK_DAMAGE);
+                    // blow: the tongue, within its reach
                     if (target.hurt(damageSources().mobAttack(this), damage)) {
                         Vec3 pull = position().subtract(target.position()).normalize().scale(0.35);
                         target.push(pull.x, 0.15, pull.z);
@@ -425,7 +426,7 @@ public class Toad extends TamableAnimal implements Summoned {
         List<LivingEntity> hit = server.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(radius, 2, radius),
                 e -> e != this && e.isAlive() && !isAlly(e));
         for (LivingEntity e : hit) {
-            e.hurt(damageSources().mobAttack(this), (float) getAttributeValue(Attributes.ATTACK_DAMAGE) * 0.6f);
+            com.noirm.combat.CombatSystem.techniqueHurt(e, damageSources().mobAttack(this), (float) getAttributeValue(Attributes.ATTACK_DAMAGE) * 0.6f);
             Vec3 away = e.position().subtract(position()).normalize().scale(1.4);
             e.push(away.x, 0.6, away.z);
         }

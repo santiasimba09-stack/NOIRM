@@ -188,7 +188,7 @@ public final class SnakeArts {
                 if (!hit.contains(e)) {
                     hit.add(e);
                     e.invulnerableTime = 0;
-                    e.hurt(caster instanceof Player p ? caster.damageSources().playerAttack(p) : caster.damageSources().mobAttack(caster),
+                    com.noirm.combat.CombatSystem.techniqueHurt(e, caster instanceof Player p ? caster.damageSources().playerAttack(p) : caster.damageSources().mobAttack(caster),
                             ctx.params().damage() * ctx.power());
                 }
             }

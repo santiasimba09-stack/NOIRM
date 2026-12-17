@@ -407,6 +407,7 @@ public final class Downed {
         player.sendSystemMessage(Component.translatable(message, killer == null ? Component.empty() : killer.getDisplayName()).withStyle(ChatFormatting.DARK_RED));
         ALLOW.add(player.getUUID());
         player.invulnerableTime = 0;
+        // blow: the finishing blow on a downed player, credited to its killer
         DamageSource source = killer != null ? player.damageSources().mobAttack(killer) : player.damageSources().generic();
         player.hurt(source, Float.MAX_VALUE);
         if (player.isAlive()) {

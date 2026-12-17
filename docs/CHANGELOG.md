@@ -100,6 +100,21 @@ The second of the five new styles, in the owner's order (design: `COMBAT_DESIGN.
   `WaterStreamKit`; `check_gametests.py` now fails a game-test file over 1,000 lines. New tests: a sword doesn't max the
   turn, a fighting ninja never lays the Stone at air, a mob's blow meets the Stone and the glance, a distant jutsu is
   no Redirect, a turned mob stays turned; the real perfect Redirect now checks the force it carries.
+- **Review round 9 fixes** (scores 7.6 / 7.5 / 8.0 / 7.6): a weapon's edge sends back only 15% of itself
+  (`TURNED_EDGE_SHARE`), the blow's own shape whole, so a sword's jab comes back as a jab and never weaker; the sword
+  test waits a tick for the held sword to reach its attack damage (CI read it bare). A turned mob's move and look
+  goals are held off every tick of the turn (vanilla gives them back every 5 ticks). Techniques that borrow their
+  caster's melee damage (tail lash, summons' strikes, the Toad's and Snake's area blows, blade pierces) are shots, not
+  blows (`CombatSystem.techniqueHurt` / `asTechnique`), and the new `tools/dev/check_melee_sources.py` (CI) makes every
+  melee damage source say which it is. One pay rule for the lesser turns (`WaterStreamStyle.lesserTurnPays`): a
+  parried shot, an arrow sent back (and its drill count) and the glance pay once a second between them, only from
+  someone worth mastering, so a multishot volley or a snowman's snowballs farm nothing. A bystander's swing no longer
+  makes combat state unless the target can slip it; the Stone reads a mob's bare arm, not its sword. Animation: a
+  squeezed follow-through now lands on the chain cut (two ticks for a quick jab, `check_moves.py` fails under 1.5),
+  the Stone's laid palm is held through its recovery with a faint ripple at the feet while it holds, the redirect
+  deflects in an arc (catch wide, sweep across, palm through), the flood's palms draw back round the outside, and the
+  ghost fingers are spread so they read as a hand. New tests: the lesser turns pay once a beat, a technique in reach
+  is a shot, and the fighting ninja really pressed for the Stone (`WaterStreamStyle.stonesWithheld`).
 - Tests: `WaterStreamGameTests` and `WaterStreamDefenseGameTests` (44: palms counted by hurt events with one cry, the turn held against a real fight
   goal, turned force, the Stone against any jab and a whole flood, a parried flood's cost, the glance, an NPC's calm;
   the ultimate from real presses, the Stone against a real jab, the last palm

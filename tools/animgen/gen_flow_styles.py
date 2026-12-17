@@ -55,7 +55,7 @@ class FlowStyle(Style):
         """A move, as Style.move, with its follow-through pulled inside the chain window (see follow_by_cancel)."""
         result = super().move(name, timing, hit, *args, **kw)
         w, a, r, c = timing
-        if self.anims:
+        if self.anims and name not in HELD_POSES:
             follow_by_cancel(self.anims[-1], w, a, c)
         return result
 
@@ -90,6 +90,8 @@ class FlowStyle(Style):
         made = self.anims[-1]
         if not custom and weight != "jab":
             overshoot(made)
+            if name not in HELD_POSES:
+                follow_by_cancel(made, timing[0], timing[1], timing[3])  # the overshoot's key too
         if frm == "mimic" and not mode:
             made.blend_in = MIMIC_BLEND_IN
         return path
@@ -134,18 +136,27 @@ class FlowStyle(Style):
         return {"flow": f}
 
 
+# Moves whose recovery is a held pose rather than a follow-through (Stone in the Stream's laid palm stays in the line
+# of attack), so they keep their own timing past the chain cut. check_moves.py exempts the same names (HELD_POSES).
+HELD_POSES = {"stone_in_stream"}
+
+
 def follow_by_cancel(anim, w, a, c):
     """A chained move cuts this one `c` ticks into its recovery (timing cancel_after), so a follow-through posed later
     than that (the palm's circle closing, the redirect flowing back) is never seen in a string. When the last pose
-    before the final key falls past the cut, every recovery key is squeezed toward the start of the recovery so it
-    lands by the cut; the move's own length and its last key (the stance) stay where they were.
-    check_moves.py fails any flow-style move whose follow-through lands after its cut."""
+    before the final key falls past the cut, the recovery keys are spread over the whole window up to the cut: the
+    follow-through lands exactly on the cut (two ticks after the release for a quick jab, never squeezed to one) and
+    the keys before it keep their spacing; the move's own length and its last key (the stance) stay where they were.
+    Idempotent, so it is safe to run again after `overshoot` adds its key.
+    check_moves.py fails any flow-style move whose follow-through lands after its cut, or less than two ticks after
+    the strike is released."""
     start = float(w + a)
     cut = start + c
     inner = [k for k in anim.keys if start < k[0] < anim.ticks - 1e-6]
     if c <= 0 or not inner or max(k[0] for k in inner) <= cut + 1e-6:
         return
-    scale = (cut - start) / (anim.ticks - start)
+    last = max(k[0] for k in inner)
+    scale = (cut - start) / (last - start)
     anim.keys = [(round(start + (k[0] - start) * scale, 3), k[1], k[2], k[3]) if start < k[0] < anim.ticks - 1e-6 else k
                  for k in anim.keys]
 
@@ -280,12 +291,17 @@ def stream_redirect(stance):
         total = w + a + r
         h = hold_for(a)
         anim = Anim(name, total, timing=t)
+        # the lead hand meets the blow out wide and high (catch), sweeps it across the line (deflect), and the palm
+        # pose carries the same hand on round: three keys of one arc, not a jump to a block
+        catch = full(stance(torso=(2, -8, 0, 2), left_arm=(-124, 34, -26, 34), right_arm=(-50, -20, 20, 110)), stance)
         deflect = full(stance(torso=(8, 30, 0, 4), left_arm=(-110, -40, -20, 30), right_arm=(-50, -20, 20, 110)), stance)
         palm = full(stance(torso=(26, -34, 0, 10), left_arm=(-60, 30, -20, 40), right_arm=(-94, 8, 6, 4)).add(
             body=dict(pos=(0, -2.2, -2.5))), stance)
         anim.key(0, full(stance, palm))
-        # the deflect reads: reached in a tick, held two, then the palm snaps through the opening
-        anim.key(1.0, deflect, "easeOutCubic", hold=max(0.0, w - 2.0))
+        # the deflect reads as an arc: the catch out wide, the sweep across over the rest of the wind-up (held when
+        # there is time), then the palm snaps through the opening while the lead hand carries on round
+        anim.key(min(1.0, w * 0.34), catch, "easeOutCubic")
+        anim.key(max(min(1.0, w * 0.34) + 0.8, min(2.0, w - 1.0)), deflect, "easeInOutSine", hold=max(0.0, w - 3.0))
         anim.snapkey(w, palm, hold=h)
         anim.key(w + h + 1.0, full(mix(deflect, palm, OVERSHOOT), palm), "easeOutQuad")
         anim.key(w + h + 1.0 + max(1.0, (total - w - h - 1.0) * 0.5),
@@ -316,7 +332,7 @@ def cross_fang(stance):
         anim.key(max(1.0, w * 0.3), sweep, "easeOutCubic")
         anim.key(max(2.0, w - 3.0), crossed, "easeInOutSine")
         anim.snapkey(w, cut, hold=h)
-        anim.key(w + h + 1.0, full(mix(crossed, cut, OVERSHOOT), cut), "easeOutQuad")
+        anim.key(w + h + 1.5, full(mix(crossed, cut, OVERSHOOT), cut), "easeOutQuad")  # 1.5: check_moves MIN_FOLLOW_TICKS
         anim.key(total, full(stance, cut), "easeInOutSine")
         return anim
     return build
@@ -546,6 +562,10 @@ def palm_beats(active, palms, gather):
     return times, beat
 
 
+# The flood's chamber swings round the outside (degrees added to the arm that struck): out, up, a little rolled.
+CHAMBER_ARC_YAW, CHAMBER_ARC_LIFT, CHAMBER_ARC_ROLL = 24, 14, 10
+
+
 def palm_flurry(stance, palms, ribbon=False, last_double=False, gather=0, circle=False):
     """Many palms in one move (MoveFlow.palms): both hands drawn back, then a palm a beat, left and right in turn,
     each one snapped out on its beat of the active frames and drawn half back (chambered) before the next, so the arms
@@ -621,9 +641,14 @@ def palm_flurry(stance, palms, ribbon=False, last_double=False, gather=0, circle
                 anim.key(at, drive, "snap", hold=min(1.0, beat * 0.5))
                 anim.key(at + max(1.0, beat), carry, "easeOutQuad")  # and carry through past the pose
                 continue
-            # chamber: half back before the next (the second palm only once the first pose is released)
+            # chamber: half back before the next (the second palm only once the first pose is released), and round the
+            # outside rather than straight back: the hand that struck swings out and up as it draws in, so every palm
+            # travels a circle (Water Stream never pulls a hand back the way it came)
             chamber = max(at - beat * 0.45, w + strike_hold + 0.05) if i == 1 else at - beat * 0.45
-            anim.key(chamber, mix(prev, wind, 0.45), "easeOutQuad")
+            struck = "left_arm" if (i - 1) % 2 == 0 else "right_arm"
+            out = 1 if struck == "left_arm" else -1
+            arc = {struck: (-CHAMBER_ARC_LIFT, out * CHAMBER_ARC_YAW, -out * CHAMBER_ARC_ROLL, 0)}
+            anim.key(chamber, mix(prev, wind, 0.45).add(**arc), "easeInOutSine")
             anim.key(at, palm(i), "snap")
         anim.key(w + a + max(1.0, r * 0.4), full(stance(torso=(8, 0, 0, 3)), left), "easeOutQuad")
         anim.key(total, full(stance, left), "easeInOutSine")
@@ -640,8 +665,10 @@ ws.fmove("ripple_palm", "jab", "still", "still", (4, 2, 4, 2), H(0, 12, 2.5, 90,
 ws.fmove("river_turn", "break", "still", "eddy", (8, 2, 6, 3), H(0, 15, 2.5, 120, 0.4, 12, 3, 0.5),
          anim=circle_palm(STILL, "right", twist=50, lean=14, wide=True))
 # Stone in the Stream (WS9): no blow at all, the lead palm laid flat in the line of attack; the next jab slips off it
+# (a held pose, HELD_POSES: the laid palm stays out through the recovery, settle, while the Stone holds)
 ws.fmove("stone_in_stream", "jab", "still", "still", (2, 2, 6, 2), H(0, 0, 2.2, 100, 0.0, 0, 0, 0.1, dmg=0.0),
-         (STILL(left_arm=(-124, 0, -6, 30)), STILL(torso=(2, 30, 0, 2), left_arm=(-100, -30, -10, 10))))
+         (STILL(left_arm=(-124, 0, -6, 30)), STILL(torso=(2, 30, 0, 2), left_arm=(-100, -30, -10, 10))),
+         settle=STILL(torso=(2, 30, 0, 2), left_arm=(-100, -30, -10, 10)))
 ws.fmove("riverstone", "finisher", "still", "still", (12, 3, 8, 5),
          H(0, 25, 2.6, 110, 1.0, 16, 4, 0.9, lunge=0.4, knockdown=True, ender="knockdown"), double_palm(STILL))
 # --- Stream
