@@ -9,6 +9,7 @@ import com.noirm.jutsu.Substitution;
 import com.noirm.player.ShinobiCapability;
 import com.noirm.player.ShinobiData;
 import com.noirm.training.TrainingSystem;
+import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
@@ -198,6 +199,8 @@ public final class CombatSystem {
     private static boolean applyingHit;
     /** True while that hit is a heavy one (hit-stop 4+ or a knockdown): gore uses it to sever limbs. */
     private static boolean applyingHeavy;
+    /** A flood's later palm is landing on this one: its hurt sound stays quiet (CombatEvents.quietPalm). */
+    private static LivingEntity quietTarget;
 
     /** What happens to an incoming attack. */
     public enum Outcome { HIT, GUARDED, PARRIED, DODGED }
@@ -598,6 +601,16 @@ public final class CombatSystem {
     /** True while a heavy NOIRM hit (hit-stop 4+ or a knockdown) is being applied. */
     public static boolean isApplyingHeavyHit() {
         return applyingHit && applyingHeavy;
+    }
+
+    /** Whether a flood's later palm is landing on {@code entity} right now (its cry was heard on the first). */
+    static boolean quietPalm(Entity entity) {
+        return quietTarget != null && quietTarget == entity;
+    }
+
+    /** Whether a flood's later palm is landing on anyone right now (a sound played at a position names no entity). */
+    static boolean quietPalmLanding() {
+        return quietTarget != null;
     }
 
     // ---------------------------------------------------------------- focus
@@ -1401,15 +1414,20 @@ public final class CombatSystem {
             releaseClinch(attacker, attackerState);
         }
 
+        // a many-palm move is one blow for everything outside the fight: the weapon wears, enchantments fire, training
+        // counts and the victim cries out on its first contact only (later palms land quiet: CombatEvents.quietPalm)
+        boolean firstPalm = attackerState.firstContact(target);
         boolean hurt;
         applyingHit = true;
         applyingHeavy = hit.isHeavy() || hit.knockdown();
+        quietTarget = firstPalm ? null : target;
         try {
             target.invulnerableTime = 0;
             hurt = ChakraReinforcement.hurt(target, damageSource(attacker), damage, ChakraReinforcement.Kind.MELEE);
         } finally {
             applyingHit = false;
             applyingHeavy = false;
+            quietTarget = null;
         }
         if (!hurt) {
             return;
@@ -1418,9 +1436,6 @@ public final class CombatSystem {
         attackerState.lastHitDealt = now;
         FlowSystem.onHitLanded(attacker, attackerState, target, targetState, attackerState.moveId, move, guarded);
         CombatMove.Hit.Ender ender = guarded ? CombatMove.Hit.Ender.NONE : hit.ender();
-        // a many-palm move is one blow for everything outside the fight: the weapon wears, enchantments fire and
-        // training counts on its first palm only
-        boolean firstPalm = attackerState.firstContact(target);
         applyWeaponEffects(attacker, target, guarded, firstOfSwing && firstPalm);
 
         float yaw = attacker.getYHeadRot() * Mth.DEG_TO_RAD;
@@ -1437,13 +1452,13 @@ public final class CombatSystem {
         if (!guarded && !splatted && lift > 0) {
             Vec3 motion = target.getDeltaMovement();
             target.setDeltaMovement(motion.x, Math.max(motion.y, lift), motion.z);
-        } else if (airborne && !splatted && targetState.juggleHits < MAX_JUGGLE) {
+        } else if (airborne && firstPalm && !splatted && targetState.juggleHits < MAX_JUGGLE) {
             // Juggle: hits in the air keep them up, a little less each time.
             Vec3 motion = target.getDeltaMovement();
             target.setDeltaMovement(motion.x * 0.5, Math.max(motion.y, JUGGLE_FLOAT), motion.z * 0.5);
         }
-        if (airborne) {
-            targetState.juggleHits++;
+        if (airborne && firstPalm) {
+            targetState.juggleHits++; // a flood's later palms don't stack the juggle (one blow, one float)
         }
         if (!guarded && (hit.knockdown() || ender == CombatMove.Hit.Ender.KNOCKDOWN) && !splatted) {
             Vec3 motion = target.getDeltaMovement();
@@ -1891,7 +1906,7 @@ public final class CombatSystem {
 
     /** The same, looking for the wall along {@code dir} (horizontal) up to {@code reach} blocks behind the target. */
     static boolean wallSplat(LivingEntity attacker, LivingEntity target, CombatState targetState, float damage, Vec3 dir, double reach) {
-        net.minecraft.core.BlockPos wall = wallBehind(target, dir, reach);
+        BlockPos wall = wallBehind(target, dir, reach);
         if (wall == null) {
             return false;
         }
@@ -1900,10 +1915,10 @@ public final class CombatSystem {
     }
 
     /** The first solid block within {@code reach} of {@code target} along {@code dir}, at chest height (null: none). */
-    static net.minecraft.core.BlockPos wallBehind(LivingEntity target, Vec3 dir, double reach) {
+    static BlockPos wallBehind(LivingEntity target, Vec3 dir, double reach) {
         for (double d = 0.4; d <= reach; d += 0.3) {
             Vec3 at = target.position().add(dir.x * (d + target.getBbWidth() / 2), 0.9, dir.z * (d + target.getBbWidth() / 2));
-            net.minecraft.core.BlockPos pos = net.minecraft.core.BlockPos.containing(at);
+            BlockPos pos = BlockPos.containing(at);
             if (target.level().getBlockState(pos).blocksMotion()) {
                 return pos;
             }
@@ -1913,7 +1928,7 @@ public final class CombatSystem {
 
     /** Slams {@code target} into {@code wall}: more damage, a long stun, and the wall cracks (or breaks). */
     static void splatInto(LivingEntity attacker, LivingEntity target, CombatState targetState, float damage,
-                          net.minecraft.core.BlockPos wall) {
+                          BlockPos wall) {
         target.setDeltaMovement(Vec3.ZERO);
         applyingHit = true;
         try {

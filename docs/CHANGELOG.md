@@ -38,7 +38,13 @@ The second of the five new styles, in the owner's order (design: `COMBAT_DESIGN.
   Stone lands no hit; Still Water's calm only fills within 3 s of a blow against a real opponent nearby; a turned
   trident keeps its thrower; Rock Smash stays a Torrent Palm while the ultimate is ready; Silver Fang's last drill is
   15 perfect Redirects. `check_moves.py` now fails a strike pose held under a tick and a palm with no snap key.
-- Tests: `WaterStreamGameTests` (22: the ultimate from real presses, the Stone against a real jab, the last palm
+- **Review round 3 fixes** (scores 7.2 / 7.5 / 8.1 / 7.3): the ultimate carries everyone its last palm strikes; a
+  flood's mastery, last palm and Hunger all go through first contact (`CombatState.firstContact`, `onLastPalm`); Still
+  Water's stillness is read from position (a walking player's motion looks still on the server); a flood that touches
+  no one gives its Flow back; the Stone rests 3 s after a slip; later palms don't make the victim cry out (their hurt
+  sound) or stack juggles; the last palm of a flood deals 2.5 palms; the Rock Smashing Fist opens with Bang's circle of
+  the hands and a held breath; leftover inline class names cleaned.
+- Tests: `WaterStreamGameTests` (25: the ultimate from real presses, the Stone against a real jab, the last palm
   through a guard and into a wall, one Hunger per flurry) and a hero-leader team check in the Hero Hunt test.
 
 ## 2026-12-16 — Fix: dying in combat mode no longer breaks your animations (= v0.50.1) (branch `claude/project-thread-c2oyl7`; protocol unchanged, 66)

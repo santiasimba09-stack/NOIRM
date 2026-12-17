@@ -150,9 +150,9 @@ public final class GarouMimic {
         }
         long now = entity.level().getGameTime();
         // a value key (copies of every input, compared with equals): a hash can collide and serve a stale list
-        List<Object> key = book == null ? java.util.Arrays.asList(new java.util.ArrayList<>(here.learnedHere))
-                : java.util.Arrays.asList(new java.util.ArrayList<>(book.learnedMoves()), book.mimicPin(0), book.mimicPin(1),
-                book.mimicPin(2), book.equippedFragment(), new java.util.ArrayList<>(here.learnedHere));
+        List<Object> key = book == null ? Arrays.asList(new ArrayList<>(here.learnedHere))
+                : Arrays.asList(new ArrayList<>(book.learnedMoves()), book.mimicPin(0), book.mimicPin(1),
+                book.mimicPin(2), book.equippedFragment(), new ArrayList<>(here.learnedHere));
         if (here.mimicAt != now || !Objects.equals(here.mimicKey, key) || here.mimicCache == null) {
             here.mimicCache = workOutMimic(book, here);
             here.mimicAt = now;

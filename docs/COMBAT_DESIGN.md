@@ -737,7 +737,10 @@ Bang's art: calm, upright, a flow of palms that turns an attack aside and pours 
   so a missed opener doesn't lose it. The finisher's slide comes on the last. The last palm of a flood lands heavier
   and waits a short gather first (`"last_gather"` ticks: the hands draw back together, then drive). Palms after the
   first can't be parried (a parry against them is only a guard), and a fighter whose swing runs fast still lands every
-  palm (the sweep catches up on beats it skipped). Later palms sound lighter and rise in pitch, so the flood builds. A move can also **pull**
+  palm (the sweep catches up on beats it skipped). Later palms sound lighter and rise in pitch, so the flood builds; the victim cries out (its hurt sound)
+  on the first contact only, and an airborne target's juggle counts the flood once. The last palm of Rock Smash and the
+  ultimate deals 2.5 palms' damage (`LAST_PALM_DAMAGE`). A flood takes its Flow as it starts and gives it back if it
+  ends having touched no one (a jab broke the wind-up, the first palm was parried or dodged). A move can also **pull**
   (`"pull"`): the Silver Hook draws them in.
 - **The Redirect:** the guard is a counter stance (`guard.type "counter"`, parry window ×1.4). Every parry is a
   Redirect: the blow's own momentum carries the attacker on beside you (a little along their line, about a block
@@ -747,12 +750,13 @@ Bang's art: calm, upright, a flow of palms that turns an attack aside and pours 
   slower fighter) also costs them 20 posture and turns an NPC half round. Guarding from Still Water widens the parry window
   by 2 ticks, and perception adds up to 3 against a slower attacker.
 - **Flow** (the bar, 0–100): Redirects, turned projectiles (+10), a jab slid off the Stone (+10) and standing still
-  and calm in Still Water (+3 a second, only within 3 s of the last blow, against a real opponent within 16 blocks) fill it. A full bar glows silver
+  and calm in Still Water (+3 a second, only within 3 s of the last blow, against a real opponent within 16 blocks, after half a second
+  without moving, read from where you stand) fill it. A full bar glows silver
   (white trails, mist off the hands). A bar at least half full keeps the fight, and so the bar, alive for 30 s after
   the last blow (even with a weapon drawn, like Garou's limits), but it only fills in a live fight.
   `/noirm flow water <0-100>` sets it (cheats).
 - **Stone in the Stream** (lesson 1): for a second, the next jab you face slides off the laid palm and misses. It isn't
-  a parry: no stagger, no counter, no Redirect drill, just +10 Flow and a stumble. Laying the palm lands no hit at all.
+  a parry: no stagger, no counter, no Redirect drill, just +10 Flow and a stumble. Laying the palm lands no hit at all, and after a slip it rests 3 s before it can be laid again.
 - **Projectiles:** a guard raised in the parry window turns an arrow, a trident or a thrown weapon back at its thrower
   (now yours, except a trident, which stays its thrower's so Loyalty still calls it home; +10 Flow when someone threw it); a later guard still facing it sends it glancing aside, slower. Jutsu
   and other projectiles aren't turned.
@@ -760,7 +764,8 @@ Bang's art: calm, upright, a flow of palms that turns an attack aside and pours 
   string. Without the lesson or the Flow it's a Torrent Palm, and so is it while the ultimate is ready (the full bar is kept for the finisher). Torrent's finisher
   is Crashing Current until it's taught.
 - **Rock Smashing Fist** (lesson 3, the ultimate): with a full bar, the next finisher from any position is twelve
-  palms; the last one breaks any guard and their posture outright. They hang in the hitstop, then fly about 14 blocks
+  palms, opened by Bang's slow circle of the hands and a held breath; the last one breaks any guard and their posture
+  outright, on everyone its arc catches. They hang in the hitstop, then fly about 14 blocks
   (less by their knockback resistance) and slam into any wall they meet on the way. Garou can't copy or eat it, Rock
   Smash or the Stone. It empties the bar.
 - **The master:** Silver Fang (`masters/silver_fang.json`, `/noirm master spawn noirm:silver_fang`; no home in the world

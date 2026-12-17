@@ -440,7 +440,7 @@ def palm_beats(active, palms, gather):
     return times, beat
 
 
-def palm_flurry(stance, palms, ribbon=False, last_double=False, gather=0):
+def palm_flurry(stance, palms, ribbon=False, last_double=False, gather=0, circle=False):
     """Many palms in one move (MoveFlow.palms): both hands drawn back, then a palm a beat, left and right in turn,
     each one snapped out on its beat of the active frames and drawn half back (chambered) before the next, so the arms
     pump like pistons instead of sliding between poses. The first palm is the strike marker (the first hit), held a
@@ -448,7 +448,9 @@ def palm_flurry(stance, palms, ribbon=False, last_double=False, gather=0):
     `ribbon`: the Rock Smashing Fist's flood, the palms fanning high, level and low so the hands trace a ribbon of light.
     `last_double`: the last beat is the one that matters (WaterStreamStyle's last palm: the hitstop, the push): the
     hands gather at the hip in the `gather` ticks it waits (MoveFlow.lastGather), then drive out together and carry
-    through past the pose."""
+    through past the pose.
+    `circle`: the Rock Smashing Fist's own opening, Bang's: both hands rise high, sweep out wide and round low in one
+    slow circle, then settle open at the chest for a held breath (the calm before the flood) before the draw back."""
     from motion import Anim
 
     def build(name, t):
@@ -487,6 +489,19 @@ def palm_flurry(stance, palms, ribbon=False, last_double=False, gather=0):
         last = palms - 1 if last_double else palms
         strike_hold = 1.0  # every strike pose is held a full tick (CombatRebuildGameTests.strikePosesLandOnTheHitTick)
         anim.key(0, full(stance, left))
+        if circle and w >= 8:
+            # the circle: up, out wide, round low; then the held breath, palms open at the chest
+            high = full(stance(torso=(-6, 0, 0, -3), left_arm=(-150, 18, -10, 24), right_arm=(-150, -18, 10, 24)), stance)
+            wide = full(stance(torso=(-4, 0, 0, -2), left_arm=(-96, 62, -34, 30), right_arm=(-96, -62, 34, 30)), stance)
+            low = full(stance(torso=(2, 0, 0, 1), left_arm=(-34, 30, -22, 58), right_arm=(-34, -30, 22, 58)).add(
+                body=dict(pos=(0, -0.4, 0))), stance)
+            calm = full(stance(torso=(-2, 0, 0, -1), left_arm=(-78, 22, -8, 72), right_arm=(-78, -22, 8, 72)).add(
+                body=dict(pos=(0, -0.3, 0.3))), stance)
+            anim.key(w * 0.22, high, "easeOutSine")
+            anim.key(w * 0.42, wide, "easeInOutSine")
+            anim.key(w * 0.6, low, "easeInOutSine")
+            anim.key(w * 0.74, calm, "easeOutCubic")
+            anim.key(w - 1.6, calm, "linear")  # the held breath
         anim.key(max(1.0, w - 1.0), wind, "easeOutCubic")
         anim.snapkey(w, left, hold=strike_hold)
         for i in range(1, palms):
@@ -568,7 +583,7 @@ ws.fmove("surging_palms", "break", "still", "torrent", (9, 3, 7, 4), H(0, 20, 3.
 # of twelve palms; the last breaks any guard and their posture outright and carries them about 14 blocks, or slams
 # them into the wall in the way (WaterStreamStyle.ultimateLastPalm).
 ws.fmove("rock_smashing_fist", "finisher", "still", "still", (12, 24, 8, 5), H(0, 6, 2.8, 120, 0, 10, 0, 0.3, dmg=0.2),
-         anim=palm_flurry(STILL, 12, ribbon=True, last_double=True, gather=4), palms=12, last_gather=4)
+         anim=palm_flurry(STILL, 12, ribbon=True, last_double=True, gather=4, circle=True), palms=12, last_gather=4)
 # --- The counter (every parry is a Redirect, and the counter stance answers it at once from Eddy)
 ws.move("redirect_palm", (3, 2, 5, 2), H(4.0, 18, 2.4, 120, 0.9, 12, 3, 0.6), anim=stream_redirect(EDDY))
 

@@ -482,7 +482,7 @@ public final class FlowSystem {
         long now = attacker.level().getGameTime();
         FlowStyle own = flowOf(attacker);
         // flow mastery is for the style's own moves; a borrowed move (Garou's Mimic) trains by its own practice count
-        boolean firstPalm = attackerState.palmBeat == 0; // a many-palm move counts once, on its first palm
+        boolean firstPalm = attackerState.firstContact(target); // a many-palm move counts once, on its first contact
         if (!guarded && firstPalm && styleMove(attacker, moveId) && move.flow().isPresent() && own != null
                 && ownMove(attacker, attackerState, moveId, move.flow().get(), own) && worthMastering(target)
                 && attacker instanceof Player player) {
@@ -496,7 +496,7 @@ public final class FlowSystem {
         }
         hooks(attacker).onHitLanded(attacker, attackerState, target, moveId, guarded);
         hooks(target).onHitTaken(target, targetState, attacker, attackerState, moveId, move, guarded);
-        boolean lastPalm = played == null || attackerState.palmBeat >= played.palms() - 1;
+        boolean lastPalm = attackerState.onLastPalm(played);
         if (weight(attacker, attackerState, moveId, move) == MoveFlow.Weight.FINISHER && !guarded && lastPalm) {
             closeExchange(attackerState);
             closeExchange(targetState);

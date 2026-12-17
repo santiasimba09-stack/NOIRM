@@ -11,12 +11,14 @@ import com.noirm.combat.CombatMove;
 import com.noirm.combat.CombatState;
 import com.noirm.combat.CombatStates;
 import com.noirm.combat.CombatSystem;
+import com.noirm.combat.FlowBook;
 import com.noirm.combat.FlowStyle;
 import com.noirm.combat.FlowSystem;
 import com.noirm.combat.GarouMimic;
 import com.noirm.combat.GarouMonster;
 import com.noirm.combat.GarouStyle;
 import com.noirm.combat.HeroHunt;
+import com.noirm.combat.WaterStreamStyle;
 import com.noirm.player.ShinobiData;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
@@ -95,7 +97,7 @@ public final class FlowCommand {
                                 .then(Commands.argument("value", FloatArgumentType.floatArg(0f, GarouStyle.HUNGER_MAX))
                                         .executes(ctx -> hunger(ctx.getSource(), FloatArgumentType.getFloat(ctx, "value")))))
                         .then(Commands.literal("water").requires(s -> s.hasPermission(Cmd.CHEATS))
-                                .then(Commands.argument("value", FloatArgumentType.floatArg(0f, com.noirm.combat.WaterStreamStyle.FLOW_MAX))
+                                .then(Commands.argument("value", FloatArgumentType.floatArg(0f, WaterStreamStyle.FLOW_MAX))
                                         .executes(ctx -> water(ctx.getSource(), FloatArgumentType.getFloat(ctx, "value")))))
                         .then(Commands.literal("mastery").requires(s -> s.hasPermission(Cmd.CHEATS))
                                 .then(Commands.argument("hits", IntegerArgumentType.integer(0, 100_000))
@@ -183,10 +185,10 @@ public final class FlowCommand {
     /** Fills Water Stream's Flow bar (100 readies the Rock Smashing Fist for someone who knows it). */
     static int water(CommandSourceStack source, float value) throws CommandSyntaxException {
         ServerPlayer player = Cmd.player(source);
-        if (!com.noirm.combat.WaterStreamStyle.isWaterStream(player)) {
+        if (!WaterStreamStyle.isWaterStream(player)) {
             return Cmd.fail(source, "command.noirm.flow.not_water_stream");
         }
-        com.noirm.combat.WaterStreamStyle.setFlow(player, value);
+        WaterStreamStyle.setFlow(player, value);
         return Cmd.ok(source, "command.noirm.flow.water", Math.round(value));
     }
 
@@ -221,9 +223,9 @@ public final class FlowCommand {
         if (!GarouStyle.isGarou(player)) {
             return Cmd.fail(source, "command.noirm.flow.not_garou");
         }
-        com.noirm.combat.FlowBook book = Cmd.data(source).flow();
+        FlowBook book = Cmd.data(source).flow();
         MutableComponent text = Component.translatable("command.noirm.flow.book", book.learnedMoves().size(),
-                com.noirm.combat.FlowBook.MAX_LEARNED).withStyle(ChatFormatting.DARK_RED);
+                FlowBook.MAX_LEARNED).withStyle(ChatFormatting.DARK_RED);
         for (String m : book.learnedMoves()) {
             ResourceLocation id = ResourceLocation.tryParse(m);
             if (id == null) {

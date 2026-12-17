@@ -27,6 +27,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.projectile.ThrownTrident;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EntityType;
@@ -365,7 +366,7 @@ public final class WaterStreamGameTests {
         helper.assertTrue(CombatSystem.requestAttack(foe, AttackInput.LIGHT), "a jab comes: the blow that starts the fight");
         helper.succeedWhen(() -> {
             helper.assertTrue(FlowSystem.partner(ws, state) == foe, "the jab made them partners");
-            helper.assertTrue(WaterStreamStyle.flow(state) >= 2 * WaterStreamStyle.FLOW_STILL, "two calm seconds: " + WaterStreamStyle.flow(state));
+            helper.assertTrue(WaterStreamStyle.flow(state) >= WaterStreamStyle.FLOW_STILL, "a calm second after the blow: " + WaterStreamStyle.flow(state));
             helper.assertTrue(WaterStreamStyle.flow(lone) == 0f, "calm alone fills nothing: " + WaterStreamStyle.flow(lone));
             clearAround(helper);
         });
@@ -388,6 +389,8 @@ public final class WaterStreamGameTests {
         helper.assertTrue(WaterStreamStyle.slipsOff(ws, state, jabber, theirs), "the stone: it slips off");
         near(helper, WaterStreamStyle.FLOW_SLIP, WaterStreamStyle.flow(state), "a slip is a little Flow");
         helper.assertFalse(WaterStreamStyle.slipsOff(ws, state, jabber, theirs), "one jab, then it's spent");
+        WaterStreamStyle.onMoveStart(ws, state, WaterStreamStyle.STONE);
+        helper.assertFalse(WaterStreamStyle.slipsOff(ws, state, jabber, theirs), "and the Stone rests a while after a slip");
         ws.discard();
         jabber.discard();
         clearAround(helper);
@@ -506,8 +509,12 @@ public final class WaterStreamGameTests {
         data.masters().learn(SILVER_FANG, "rock_smashing_fist");
         same(helper, WaterStreamStyle.ULTIMATE, WaterStreamStyle.finisherOverride(player, state, still), "the third lesson and a full bar");
         same(helper, WaterStreamStyle.ULTIMATE, WaterStreamStyle.finisherOverride(player, state, torrent), "from any position");
+        same(helper, WaterStreamStyle.TORRENT_PALM, WaterStreamStyle.deckOverride(player, state, torrent, "third"),
+                "a full bar is kept for the ultimate: Rock Smash waits");
         WaterStreamStyle.onMoveStart(player, state, WaterStreamStyle.ULTIMATE);
         helper.assertTrue(WaterStreamStyle.flow(state) == 0f, "the ultimate empties the bar");
+        WaterStreamStyle.HOOKS.everyTick(player, state, player.level().getGameTime());
+        near(helper, WaterStreamStyle.FLOW_MAX, WaterStreamStyle.flow(state), "a flood that never touched anyone gives its Flow back");
         helper.assertTrue(MasterPerks.has(player, WaterStreamStyle.PERK_ULTIMATE), "Silver Fang's lessons are perks");
         helper.succeed();
     }
@@ -560,6 +567,93 @@ public final class WaterStreamGameTests {
                 target[i].discard();
                 ws[i].discard();
             }
+            clearAround(helper);
+        });
+    }
+
+    /** The last palm's arc can catch two: each one it strikes is held, then carried off (not only the last one). */
+    @GameTest(template = "empty", batch = "noirm_ws_ultimate_two", timeoutTicks = 100)
+    public static void theLastPalmCarriesEveryoneItStrikes(GameTestHelper helper) {
+        clearStrays(helper);
+        openFloor(helper, 0, 0, 7, 20, 3);
+        SparringNinja ws = steady(ninja(helper, "water_stream", 3.5f, 0.5f));
+        SparringNinja left = steady(ninja(helper, "basic", 3.3f, 1.9f));
+        SparringNinja right = steady(ninja(helper, "basic", 3.7f, 1.9f));
+        double[] startZ = {left.getZ(), right.getZ()};
+        for (SparringNinja target : new SparringNinja[]{left, right}) {
+            target.setInvulnerable(false);
+            WaterStreamStyle.ultimateLastPalm(ws, CombatStates.get(ws), target, CombatStates.get(target), 2f);
+        }
+        helper.assertTrue(WaterStreamStyle.launchCount(ws) == 2, "both in the flood's hands: " + WaterStreamStyle.launchCount(ws));
+        helper.runAfterDelay(WaterStreamStyle.ULTIMATE_HITSTOP + WaterStreamStyle.LAUNCH_TICKS, () -> {
+            double a = left.getZ() - startZ[0], b = right.getZ() - startZ[1];
+            helper.assertTrue(a > 8.0 && b > 8.0, "both carried far: " + a + " and " + b);
+            left.discard();
+            right.discard();
+            ws.discard();
+            clearAround(helper);
+        });
+    }
+
+    /**
+     * A flood counts once on the first palm that touches each target, not on its first palm: a target that steps in
+     * after the opener missed still feeds Garou's Hunger once.
+     */
+    @GameTest(template = "empty", batch = "noirm_ws_missed_opener", timeoutTicks = 100)
+    public static void aMissedOpenerStillCountsOnce(GameTestHelper helper) {
+        clearStrays(helper);
+        SparringNinja ws = steady(ninja(helper, "water_stream", 1.5f, 0.5f));
+        SparringNinja garou = steady(ninja(helper, "garou", 2.6f, 0.5f)); // beside, out of the palms' reach
+        garou.setInvulnerable(false);
+        ws.setYRot(0f);
+        ws.setYHeadRot(0f);
+        ws.setYBodyRot(0f);
+        CombatState state = CombatStates.get(ws);
+        CombatState his = CombatStates.get(garou);
+        state.setFlowPosition(WaterStreamStyle.STREAM);
+        helper.assertTrue(CombatSystem.requestAttack(ws, AttackInput.LIGHT), "Flowing Palms");
+        boolean[] stepped = {false};
+        float[] health = {garou.getHealth()};
+        helper.onEachTick(() -> {
+            if (!stepped[0] && state.phase() == CombatPhase.ACTIVE && state.palmBeat() >= 2) {
+                stepped[0] = true;
+                BlockPos front = helper.absolutePos(new BlockPos(1, 1, 1));
+                garou.teleportTo(front.getX() + 0.5, garou.getY(), front.getZ() + 0.7);
+                face(garou, ws);
+            }
+        });
+        helper.succeedWhen(() -> {
+            helper.assertTrue(stepped[0] && state.phase() != CombatPhase.ACTIVE, "the flood ran on past the opener");
+            helper.assertTrue(garou.getHealth() < health[0], "the later palms landed");
+            float hunger = FlowSystem.hooks(garou).resource(his);
+            helper.assertTrue(hunger > 0f && hunger <= GarouStyle.HUNGER_HIT_TAKEN + 0.01f,
+                    "one blow's Hunger, though the opener missed him: " + hunger);
+            garou.discard();
+            clearAround(helper);
+        });
+    }
+
+    /** A real trident through the impact event: turned back by a fresh guard, it stays its thrower's (Loyalty still works). */
+    @GameTest(template = "empty", batch = "noirm_ws_trident", timeoutTicks = 60)
+    public static void aTridentTurnsBackAndStaysTheirs(GameTestHelper helper) {
+        SparringNinja ws = steady(ninja(helper, "water_stream", 1.5f, 0.5f));
+        SparringNinja thrower = steady(ninja(helper, "basic", 1.5f, 2.5f));
+        face(ws, thrower);
+        CombatState state = CombatStates.get(ws);
+        CombatSystem.setGuard(ws, true);
+        ThrownTrident trident = new ThrownTrident(helper.getLevel(), thrower, new ItemStack(Items.TRIDENT));
+        trident.setPos(ws.getX(), ws.getY() + 1.2, ws.getZ() + 1.3);
+        trident.setDeltaMovement(0, 0, -1.2);
+        helper.getLevel().addFreshEntity(trident);
+        boolean[] turned = {false};
+        helper.onEachTick(() -> turned[0] |= trident.getDeltaMovement().z > 0.3);
+        helper.succeedWhen(() -> {
+            helper.assertTrue(turned[0], "the trident went back toward its thrower");
+            helper.assertTrue(trident.getOwner() == thrower, "and is still its thrower's");
+            near(helper, WaterStreamStyle.FLOW_PROJECTILE, WaterStreamStyle.flow(state), "a turned projectile's Flow");
+            helper.assertTrue(ws.getHealth() == ws.getMaxHealth(), "it never struck the Water Stream fighter");
+            trident.discard();
+            CombatSystem.setGuard(ws, false);
             clearAround(helper);
         });
     }

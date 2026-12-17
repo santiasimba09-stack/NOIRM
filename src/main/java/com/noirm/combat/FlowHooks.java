@@ -1,6 +1,7 @@
 package com.noirm.combat;
 
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 
 /**
@@ -145,7 +146,7 @@ public interface FlowHooks {
     // ---------------------------------------------------------------- the guard (Water Stream's Redirect)
 
     /** Extra parry-window ticks against {@code attacker} (Water Stream: a guard raised in Still Water, and a slower eye). */
-    default int parryBonus(LivingEntity defender, net.minecraft.world.entity.Entity attacker) {
+    default int parryBonus(LivingEntity defender, Entity attacker) {
         return 0;
     }
 
