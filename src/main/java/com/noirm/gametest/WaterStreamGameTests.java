@@ -1179,13 +1179,12 @@ public final class WaterStreamGameTests {
         openFloor(helper, 0, 0, 6, 3, 3);
         SparringNinja[] stream = {steady(ninja(helper, "water_stream", 0.5f, 1.9f)), steady(ninja(helper, "water_stream", 5.5f, 1.9f))};
         SparringNinja[] thrower = {steady(ninja(helper, "basic", 0.5f, 0.5f)), steady(ninja(helper, "water_stream", 5.5f, 0.5f))};
-        float[] health = new float[2];
         boolean[] raised = new boolean[2];
+        float[] carried = new float[2];
         for (int i = 0; i < 2; i++) {
             thrower[i].setInvulnerable(false);
             face(thrower[i], stream[i]);
             face(stream[i], thrower[i]);
-            health[i] = thrower[i].getHealth();
         }
         CombatStates.get(thrower[1]).setFlowPosition(WaterStreamStyle.STREAM);
         helper.assertTrue(CombatSystem.requestAttack(thrower[0], AttackInput.LIGHT), "a jab");
@@ -1198,13 +1197,17 @@ public final class WaterStreamGameTests {
                     raised[i] = true;
                     CombatSystem.setGuard(stream[i], true); // both turned the same way, on the last tick
                 }
+                CombatState mine = CombatStates.get(stream[i]);
+                if (WaterStreamStyle.COUNTER.equals(mine.moveId()) && mine.phase() != CombatPhase.IDLE) {
+                    carried[i] = Math.max(carried[i], WaterStreamStyle.turnedForce(stream[i], mine)); // what this answer sends back
+                }
             }
             for (int i = 0; i < 2; i++) {
-                helper.assertTrue(CombatStates.get(stream[i]).phase() == CombatPhase.IDLE && health[i] > thrower[i].getHealth(),
-                        "Redirect Palm " + i + " landed and is over");
+                helper.assertTrue(carried[i] > 0f && CombatStates.get(stream[i]).phase() == CombatPhase.IDLE,
+                        "Redirect Palm " + i + " answered and is over");
             }
-            float lostJab = health[0] - thrower[0].getHealth(), lostFlood = health[1] - thrower[1].getHealth();
-            helper.assertTrue(lostFlood > lostJab + 0.1f, "the flood came back heavier: " + lostFlood + " vs " + lostJab);
+            helper.assertTrue(carried[0] >= WaterStreamStyle.TURNED_FORCE_MIN, "a turned jab comes back no weaker: " + carried[0]);
+            helper.assertTrue(carried[1] > carried[0] + 0.1f, "the flood came back heavier: " + carried[1] + " vs " + carried[0]);
             for (int i = 0; i < 2; i++) {
                 CombatSystem.setGuard(stream[i], false);
                 stream[i].discard();
@@ -1213,6 +1216,7 @@ public final class WaterStreamGameTests {
             clearAround(helper);
         });
     }
+
 
     /**
      * A shot parried (a snowball: a Water Stream guard turns back only arrows and thrown weapons) is no Redirect: a

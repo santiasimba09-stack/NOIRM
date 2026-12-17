@@ -88,9 +88,10 @@ public final class WaterStreamStyle {
     public static final float RIVER_TURN_DEGREES = 120f;
     /**
      * The Redirect Palm turns their own force back: its damage scales with the blow it turned, that blow's damage over
-     * {@link #TURNED_FORCE_REF}, kept between {@link #TURNED_FORCE_MIN} and {@link #TURNED_FORCE_MAX}.
+     * {@link #TURNED_FORCE_REF} (a plain jab's 3: a jab comes back as it was, a flood about 1.3x, a heavy kick the full
+     * {@link #TURNED_FORCE_MAX}), kept between {@link #TURNED_FORCE_MIN} and {@link #TURNED_FORCE_MAX}.
      */
-    public static final float TURNED_FORCE_REF = 4f, TURNED_FORCE_MIN = 1f, TURNED_FORCE_MAX = 1.75f;
+    public static final float TURNED_FORCE_REF = 3f, TURNED_FORCE_MIN = 1f, TURNED_FORCE_MAX = 1.75f;
     /** Ticks after a Redirect in which a Redirect Palm still carries the turned force back. */
     public static final int TURNED_TICKS = 30;
     /**

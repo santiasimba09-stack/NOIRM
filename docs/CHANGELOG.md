@@ -81,7 +81,9 @@ The second of the five new styles, in the owner's order (design: `COMBAT_DESIGN.
   your own cry plays at most once per 8 ticks from the last one heard, with no world kept in memory; arrows and
   thrown weapons move to `combat/WaterStreamProjectiles`; a ninja lays the Stone only against a jab already winding
   up, and throws the plain palm otherwise (`WaterStreamStyle.ninjaPress`). Tests: a parried snowball is no Redirect;
-  a ninja's Stone waits for a jab.
+  a ninja's Stone waits for a jab. `TURNED_FORCE_REF` is now a plain jab's 3 (it was 4, so a jab and a flood both came
+  back at exactly 1x); the heavier-blow test reads the force each Redirect Palm carries, not health lost. The outpost
+  loot test counts only the containers the outpost built (a wide scan had counted a neighbour's dungeon chest).
 - Tests: `WaterStreamGameTests` (38: palms counted by hurt events with one cry, the turn held against a real fight
   goal, turned force, the Stone against any jab and a whole flood, a parried flood's cost, the glance, an NPC's calm;
   the ultimate from real presses, the Stone against a real jab, the last palm
