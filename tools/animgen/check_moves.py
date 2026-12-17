@@ -47,6 +47,9 @@ for mid, m in sorted(moves.items()):
         bad.append("%s: %s has no strike marker" % (mid, name))
     elif abs(a["strike"] * 20 - t["windup"]) > 0.01:
         bad.append("%s: %s strikes at %.1f, the hit lands at %d" % (mid, name, a["strike"] * 20, t["windup"]))
+    elif a.get("strike_hold", 0) * 20 < 1 - 0.01:
+        # the game test strikePosesLandOnTheHitTick wants every strike pose held a full tick
+        bad.append("%s: %s holds its strike pose %.2f ticks, under 1" % (mid, name, a.get("strike_hold", 0) * 20))
 for f in glob.glob(os.path.join(STYLES, "*.json")):
     s = json.load(open(f))
     sid = os.path.basename(f)[:-5]

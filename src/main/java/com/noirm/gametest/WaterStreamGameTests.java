@@ -319,8 +319,11 @@ public final class WaterStreamGameTests {
         helper.assertFalse(WaterStreamStyle.turnsBack(ws, snowball) || WaterStreamStyle.glancesOff(ws, snowball), "a snowball isn't turned");
         snowball.discard();
         // nobody threw it (a dispenser): it goes back, but there's no Flow in it
-        Arrow stray = arrow(helper, ws, archer);
-        stray.setOwner(null);
+        // (Projectile.setOwner(null) keeps the old owner in 1.20.1, so the stray is built without one)
+        Arrow stray = new Arrow(EntityType.ARROW, helper.getLevel());
+        stray.setPos(ws.getX(), ws.getY() + 1.2, ws.getZ() + 0.8);
+        stray.setDeltaMovement(0, 0, -1.5);
+        helper.assertTrue(stray.getOwner() == null, "the stray has no thrower");
         WaterStreamStyle.turnBack(ws, stray);
         near(helper, WaterStreamStyle.FLOW_PROJECTILE, WaterStreamStyle.flow(state), "an ownerless arrow adds no Flow");
         stray.discard();

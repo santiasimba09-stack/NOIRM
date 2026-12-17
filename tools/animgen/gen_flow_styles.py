@@ -459,16 +459,19 @@ def palm_flurry(stance, palms, ribbon=False, last_double=False):
         last = palms - 1 if last_double else palms
         anim.key(0, full(stance, left))
         anim.key(max(1.0, w - 1.0), wind, "easeOutCubic")
-        anim.snapkey(w, left, hold=min(1.0, beat * 0.5))
+        strike_hold = 1.0  # every strike pose is held a full tick (CombatRebuildGameTests.strikePosesLandOnTheHitTick)
+        anim.snapkey(w, left, hold=strike_hold)
         for i in range(1, palms):
             t = w + i * beat
             prev = beats[(i - 1) % len(beats)]
+            # fast flurries (Rock Smash: 1.5 ticks a palm) chamber the second palm only once the first pose is released
+            chamber = max(t - beat * 0.45, w + strike_hold + 0.05) if i == 1 else t - beat * 0.45
             if i == last:
                 anim.key(t - beat * 0.5, gather, "easeOutCubic")   # the hands gather: the last palm is coming
                 anim.key(t, drive, "snap", hold=min(1.0, beat * 0.5))
                 anim.key(t + max(1.0, beat), carry, "easeOutQuad")  # and carry through past the pose
                 continue
-            anim.key(t - beat * 0.45, mix(prev, wind, 0.45), "easeOutQuad")  # chamber: half back before the next
+            anim.key(chamber, mix(prev, wind, 0.45), "easeOutQuad")  # chamber: half back before the next
             anim.key(t, beats[i % len(beats)], "snap")
         anim.key(w + a + max(1.0, r * 0.4), full(stance(torso=(8, 0, 0, 3)), left), "easeOutQuad")
         anim.key(total, full(stance, left), "easeInOutSine")
