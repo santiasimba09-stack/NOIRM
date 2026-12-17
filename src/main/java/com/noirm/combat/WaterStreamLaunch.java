@@ -11,6 +11,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.phys.Vec3;
 
+import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 
@@ -21,6 +22,11 @@ import java.util.List;
  */
 public final class WaterStreamLaunch {
     private WaterStreamLaunch() {
+    }
+
+    /** The ultimate's last palms in flight in this fight, one per target struck (its arc can catch two). */
+    static final class Flight {
+        final List<Launch> launches = new ArrayList<>();
     }
 
     /**
@@ -66,14 +72,14 @@ public final class WaterStreamLaunch {
         Vec3 velocity = new Vec3(dir.x * WaterStreamStyle.ULTIMATE_PUSH * keep, WaterStreamStyle.ULTIMATE_LIFT * keep, dir.z * WaterStreamStyle.ULTIMATE_PUSH * keep);
         target.setDeltaMovement(0, Math.min(0, target.getDeltaMovement().y), 0);
         target.hurtMarked = true;
-        List<Launch> launches = WaterStreamStyle.fight(state).launches;
+        List<Launch> launches = state.fight().styleState(Flight.class, Flight::new).launches;
         launches.removeIf(l -> l.target == target);
         launches.add(new Launch(target, velocity, attacker.level().getGameTime() + WaterStreamStyle.ULTIMATE_HITSTOP, slam));
     }
 
     /** The last palm's targets, every tick of the attacker: held through the hitstop, thrown, slammed into a wall met. */
     static void tickLaunch(LivingEntity attacker, CombatState state, long now) {
-        WaterStreamStyle.Fight f = state.fight == null ? null : state.fight.styleStateIfPresent(WaterStreamStyle.Fight.class);
+        Flight f = state.fight == null ? null : state.fight.styleStateIfPresent(Flight.class);
         if (f == null || f.launches.isEmpty()) {
             return;
         }
@@ -121,17 +127,10 @@ public final class WaterStreamLaunch {
         return true;
     }
 
-    /** Whether the ultimate's last palm is carrying someone right now (tests). */
-    public static boolean launching(LivingEntity attacker) {
-        CombatState state = CombatStates.getIfPresent(attacker);
-        WaterStreamStyle.Fight f = state == null || state.fight == null ? null : state.fight.styleStateIfPresent(WaterStreamStyle.Fight.class);
-        return f != null && !f.launches.isEmpty();
-    }
-
-    /** How many the ultimate's last palm is carrying right now (tests). */
+    /** How many the ultimate's last palm is carrying right now (0 outside a fight). */
     public static int launchCount(LivingEntity attacker) {
         CombatState state = CombatStates.getIfPresent(attacker);
-        WaterStreamStyle.Fight f = state == null || state.fight == null ? null : state.fight.styleStateIfPresent(WaterStreamStyle.Fight.class);
+        Flight f = state == null || state.fight == null ? null : state.fight.styleStateIfPresent(Flight.class);
         return f == null ? 0 : f.launches.size();
     }
 

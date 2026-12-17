@@ -6,13 +6,16 @@ import static com.noirm.gametest.WaterStreamKit.*;
 import com.noirm.Noirm;
 import com.noirm.combat.CombatState;
 import com.noirm.combat.CombatStates;
+import com.noirm.combat.AttackInput;
 import com.noirm.combat.CombatSystem;
+import com.noirm.combat.WaterStreamProjectiles;
 import com.noirm.combat.WaterStreamStyle;
 import com.noirm.entity.SparringNinja;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.projectile.Arrow;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraftforge.gametest.GameTestHolder;
@@ -222,5 +225,74 @@ public final class WaterStreamGuardGameTests {
         helper.assertTrue(state.flowString() == 0, "and the string count is where it was: " + state.flowString());
         ws.discard();
         clearAround(helper);
+    }
+
+    /**
+     * The tap lock is for a flutter, not for fighting: a guard dropped for a dodge or a blow can come straight back up
+     * with its parry window (the dodge and the wind-up clear the drop), and a guard pressed again while it is up keeps
+     * the window it had (an NPC re-reading a wind-up gets no fresh one).
+     */
+    @GameTest(template = "empty", batch = "noirm_ws_tap_honest", timeoutTicks = 80)
+    public static void aDodgeOrABlowBetweenGuardsIsNoTap(GameTestHelper helper) {
+        SparringNinja ws = steady(ninja(helper, "water_stream", 1.5f, 0.5f));
+        net.minecraft.world.entity.monster.Zombie zombie = helper.spawnWithNoFreeWill(EntityType.ZOMBIE, 1.5f, 1f, 1.9f);
+        face(ws, zombie);
+        face(zombie, ws);
+        CombatState state = CombatStates.get(ws);
+        state.setFlowPosition(WaterStreamStyle.STILL);
+        CombatSystem.setGuard(ws, true);
+        helper.runAfterDelay(20, () -> {
+            CombatSystem.setGuard(ws, true); // pressed again while up: the same guard
+            helper.assertTrue(CombatSystem.classify(ws, state, zombie) == CombatSystem.Outcome.GUARDED,
+                    "a guard pressed again while up keeps its old window: " + (helper.getTick() - state.guardStartTick()));
+        });
+        helper.runAfterDelay(22, () -> {
+            CombatSystem.setGuard(ws, false); // met nothing
+            helper.assertTrue(CombatSystem.requestDodge(ws, -1f, 0f), "it sways back");
+            helper.assertTrue(state.guardDownTick() < 0, "a dodge is no flutter: the drop is forgotten");
+        });
+        helper.runAfterDelay(22 + CombatSystem.DODGE_TICKS + 2, () -> {
+            CombatSystem.setGuard(ws, true); // back up straight after the sway, well inside the lock's reach
+            helper.assertTrue(state.isGuarding(), "the guard is up after the sway");
+            helper.assertFalse(WaterStreamStyle.tapLocked(ws, state), "guard, sway, guard: not locked");
+            CombatSystem.setGuard(ws, false);
+            helper.assertTrue(CombatSystem.requestAttack(ws, AttackInput.LIGHT), "a palm thrown");
+            helper.assertTrue(state.guardDownTick() < 0, "a blow is no flutter either");
+        });
+        helper.succeedWhen(() -> {
+            helper.assertTrue(helper.getTick() > 22 + CombatSystem.DODGE_TICKS + 3, "the palm has been thrown");
+            helper.assertTrue(state.phase() == com.noirm.combat.CombatPhase.RECOVERY, "the palm is recovering");
+            CombatSystem.setGuard(ws, true); // up in the palm's recovery, a few ticks after the guard came down
+            helper.assertTrue(state.isGuarding(), "the guard comes back up after the palm");
+            helper.assertFalse(WaterStreamStyle.tapLocked(ws, state), "guard, palm, guard: not locked");
+            CombatSystem.setGuard(ws, false);
+            zombie.discard();
+            ws.discard();
+            clearStrays(helper);
+        });
+    }
+
+    /** A fluttered guard only glances an arrow aside: the tap lock holds for shots too, and pays no Flow. */
+    @GameTest(template = "empty", batch = "noirm_ws_tap_arrow", timeoutTicks = 40)
+    public static void aTappedGuardDoesNotTurnAnArrowBack(GameTestHelper helper) {
+        SparringNinja ws = steady(ninja(helper, "water_stream", 1.5f, 0.5f));
+        CombatState state = CombatStates.get(ws);
+        Arrow arrow = new Arrow(EntityType.ARROW, helper.getLevel());
+        net.minecraft.world.phys.Vec3 at = helper.absoluteVec(new net.minecraft.world.phys.Vec3(1.5, 1.5, 2.0));
+        arrow.moveTo(at.x, at.y, at.z, 0f, 0f);
+        CombatSystem.holdTurn(ws, 0f); // facing south (+z), at the arrow
+        CombatSystem.setGuard(ws, true);
+        helper.assertTrue(WaterStreamProjectiles.turnsBack(ws, arrow), "a first guard turns it back");
+        helper.runAfterDelay(13, () -> CombatSystem.setGuard(ws, false)); // met nothing
+        helper.runAfterDelay(14, () -> {
+            CombatSystem.setGuard(ws, true);
+            helper.assertTrue(WaterStreamStyle.tapLocked(ws, state), "fluttered: locked");
+            helper.assertFalse(WaterStreamProjectiles.turnsBack(ws, arrow), "a locked guard doesn't send it back");
+            helper.assertTrue(WaterStreamProjectiles.glancesOff(ws, arrow), "it only glances off");
+            CombatSystem.setGuard(ws, false);
+            arrow.discard();
+            ws.discard();
+            clearAround(helper);
+        });
     }
 }

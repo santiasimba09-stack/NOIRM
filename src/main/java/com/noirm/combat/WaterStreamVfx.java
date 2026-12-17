@@ -4,6 +4,9 @@ import com.noirm.vfx.Vfx;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 
@@ -21,6 +24,20 @@ final class WaterStreamVfx {
     /** While the Stone is laid, a faint ripple at his feet this often (ticks), this wide (blocks): the tell. */
     static final int STONE_RIPPLE_TICKS = 5;
     static final float STONE_RIPPLE_RADIUS = 0.9f;
+
+    /**
+     * The tell of the tap lock: a blow inside the window met a guard fluttered up and down, so it only guards. A dull
+     * knock and a puff of grey spray off the hands instead of the Redirect's silver, so the player sees why.
+     */
+    static void lockedGuard(LivingEntity defender, Entity attacker) {
+        if (!(defender.level() instanceof ServerLevel level)) {
+            return;
+        }
+        Vec3 at = defender.position().add(0, defender.getBbHeight() * 0.62, 0)
+                .add(Vec3.directionFromRotation(0, defender.getYHeadRot()).scale(0.45));
+        level.sendParticles(ParticleTypes.SMOKE, at.x, at.y, at.z, 6, 0.12, 0.1, 0.12, 0.01);
+        level.playSound(null, at.x, at.y, at.z, SoundEvents.SHIELD_BLOCK, SoundSource.PLAYERS, 0.6f, 0.55f);
+    }
 
     /** The tell while the Stone is laid ({@code left} ticks to go): a faint ripple parting round his feet. */
     static void stoneRipple(LivingEntity entity, long left) {

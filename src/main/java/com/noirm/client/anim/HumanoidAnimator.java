@@ -534,7 +534,9 @@ public final class HumanoidAnimator {
                 state.stanceSwitchTicks = Math.max(0.5f, in.stanceSwitch());
             }
             state.stance = stance;
-            state.guard = NpcAnimations.guardFor(in.stance());
+            state.guard = in.stance() == null ? null : NpcAnimations.guardFor(in.stance());
+        } else {
+            state.guard = null; // out of a style: the generic guard, never the last style's own
         }
         state.stanceWeight = approach(state.stanceWeight, in.fighting() && stance != null ? 1f : 0f, dt / STANCE_FADE);
         float switching = state.stanceBefore == null ? 1f : Mth.clamp((time - state.stanceSwitchStart) / state.stanceSwitchTicks, 0f, 1f);

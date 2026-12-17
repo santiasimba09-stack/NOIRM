@@ -383,7 +383,7 @@ public final class WaterStreamGameTests {
         CombatState theirs = CombatStates.get(target[0]);
         helper.assertTrue(theirs.phase() == CombatPhase.STAGGER, "their balance broken");
         helper.assertTrue(CombatStates.get(ws[0]).hitstop() >= WaterStreamStyle.ULTIMATE_HITSTOP, "the world holds on the last palm");
-        helper.assertTrue(WaterStreamLaunch.launching(ws[0]) && !WaterStreamLaunch.launching(ws[3]), "the free one is in the flood's hands");
+        helper.assertTrue(WaterStreamLaunch.launchCount(ws[0]) > 0 && WaterStreamLaunch.launchCount(ws[3]) == 0, "the free one is in the flood's hands");
         helper.assertTrue(target[3].getHealth() < health[3], "a wall right behind: slammed into it at once");
         helper.runAfterDelay(WaterStreamStyle.ULTIMATE_HITSTOP - 1, () -> helper.assertTrue(
                 Math.abs(target[0].getZ() - startZ[0]) < 0.3, "held still through the hitstop: " + (target[0].getZ() - startZ[0])));

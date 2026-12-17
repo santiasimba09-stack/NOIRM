@@ -202,7 +202,7 @@ public final class WaterStreamDefenseGameTests {
             helper.assertTrue(turn[1] <= WaterStreamStyle.TURNED_LIGHT_MAX + 0.001f, "the sword (+" + edge
                     + ") jab comes back as a jab: " + turn[0] + " -> " + turn[1] + " (at most " + WaterStreamStyle.TURNED_LIGHT_MAX + ")");
             helper.assertTrue(turn[3] >= turn[2], "a sword's heavy comes back no weaker than a bare heavy: " + turn[3] + " vs " + turn[2]);
-            helper.assertTrue(turn[2] > turn[0], "a heavy comes back heavier than a jab: " + turn[2] + " vs " + turn[0]);
+            helper.assertTrue(turn[2] >= turn[0] + 0.2f, "a heavy comes back clearly heavier than a jab: " + turn[2] + " vs " + turn[0]);
             for (SparringNinja f : fighters) {
                 f.discard();
             }
@@ -849,9 +849,13 @@ public final class WaterStreamDefenseGameTests {
             double dx = ws.getX() - husk.getX(), dz = ws.getZ() - husk.getZ();
             float toward = (float) (Mth.atan2(dz, dx) * Mth.RAD_TO_DEG) - 90f;
             float off = Math.abs(Mth.wrapDegrees(husk.getYHeadRot() - toward));
-            // pressed up against the ninja the bearing is noise: being on top of it is being back on the hunt
-            boolean onTop = dx * dx + dz * dz < 0.8 * 0.8;
+            // the turn is over: its own goals have the legs and eyes again (its melee attack goal, chasing the ninja)
+            boolean moving = husk.goalSelector.getRunningGoals()
+                    .anyMatch(g -> g.getFlags().contains(net.minecraft.world.entity.ai.goal.Goal.Flag.MOVE));
+            helper.assertTrue(moving, "its own move goal runs again after the beat");
             helper.assertTrue(husk.getTarget() == ws, "it still hunts the ninja after the beat");
+            // pressed up against the ninja the bearing is undefined, so the facing is read only from a step away
+            boolean onTop = dx * dx + dz * dz < 0.8 * 0.8;
             helper.assertTrue(onTop || off < 45f, "and back on the hunt after the beat: " + off + " degrees off, "
                     + String.format("%.2f", Math.sqrt(dx * dx + dz * dz)) + " blocks away");
             husk.discard();

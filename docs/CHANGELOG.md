@@ -138,6 +138,16 @@ The second of the five new styles, in the owner's order (design: `COMBAT_DESIGN.
   `WaterStreamStyle` (now under 900 lines). New tests: the tap lock across rhythms, a blocked blow counts as met, the
   Stone is no hit of the string; the fighting-ninja test watches its held-back press directly (the test-only
   `stonesWithheld` count is gone).
+- **Review round 12 fixes** (scores 7.6 / 7.6 / 8.0 / 7.7): the tap lock is fair and longer (16 ticks): a dodge, a
+  wind-up or a stagger between guards forgets the drop, a guard pressed again while up keeps its window, a locked guard
+  inside its old window gives a tell (a dull knock, a grey puff), and arrows obey it too. A flood of palms turns as
+  heavy; only a single light blow is held to 1.25× (`FlowHooks.turnsLight`, asked at the parry, so the engine no longer
+  calls Water Stream directly). Visuals: no backward elbows anywhere (`motion.py` clamps arm bends and `check_moves.py`
+  now fails on one), a guard turned further side-on and lower with both hands circling, Whirlpool Palm a real circle,
+  the Redirect Palm's sweep given its own key, Still Water's idle the widest of all. Code: the launch list lives in its
+  own fight state (`WaterStreamLaunch.Flight`), one public `launchCount`, the animator clears a stale guard, the
+  heavy-margin and husk tests tightened, and new tests for a dodge or a blow between guards and a locked guard against
+  an arrow.
 - Tests: `WaterStreamGameTests` and `WaterStreamDefenseGameTests` (44: palms counted by hurt events with one cry, the turn held against a real fight
   goal, turned force, the Stone against any jab and a whole flood, a parried flood's cost, the glance, an NPC's calm;
   the ultimate from real presses, the Stone against a real jab, the last palm

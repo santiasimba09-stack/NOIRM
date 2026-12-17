@@ -1308,9 +1308,10 @@ public final class CombatSystem {
         if (!state.guarding) {
             state.lastGuardMet = state.guardMet; // the guard's history (a style may judge its rhythm: FlowHooks.parryAllowed)
             state.guardMet = false;
+            // a guard already up isn't raised again: pressing it again (an NPC re-reading a wind-up) keeps its window
+            state.guardStartTick = entity.level().getGameTime();
         }
         state.guarding = true;
-        state.guardStartTick = entity.level().getGameTime();
         state.comboFrom = null;
         clearBuffer(state);
         AttributeInstance speed = entity.getAttribute(Attributes.MOVEMENT_SPEED);
@@ -1356,6 +1357,10 @@ public final class CombatSystem {
     }
 
     private static void enterPhase(LivingEntity entity, CombatState state, CombatPhase phase, float length) {
+        if (phase == CombatPhase.WINDUP || phase == CombatPhase.DODGE || phase == CombatPhase.STAGGER) {
+            // the guard came down for a blow, a dodge or a stun, not a flutter: no tap lock after it
+            state.guardDownTick = -1;
+        }
         state.phase = phase;
         state.phaseTime = 0;
         state.phaseLength = length;
@@ -1860,7 +1865,7 @@ public final class CombatSystem {
     static void recordParriedBlow(LivingEntity attacker, CombatState attackerState, LivingEntity defender) {
         attackerState.parriedBlow = blowForce(attacker, attackerState, defender);
         attackerState.parriedEdge = weaponForce(attacker, attackerState, defender);
-        attackerState.parriedLight = WaterStreamStyle.lightBlow(attacker, attackerState);
+        attackerState.parriedLight = FlowSystem.hooks(defender).turnsLight(attacker, attackerState);
     }
 
     /** A counter stance ({@code identity.guard.type: counter}) answers a parry at once with the style's counter move. */

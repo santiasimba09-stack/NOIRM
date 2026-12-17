@@ -17,8 +17,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.phys.Vec3;
 
-import java.util.ArrayList;
-import java.util.List;
 
 /**
  * Silver Fang's Water Stream Rock Smashing Fist (docs/COMBAT_DESIGN.md "Water Stream"), the second of the five flow
@@ -113,7 +111,7 @@ public final class WaterStreamStyle {
      * The tap lock: a guard raised within {@link #TAP_LOCK_TICKS} of dropping one that met no blow has no parry window
      * ({@link #tapLocked}), however long that guard was up.
      */
-    public static final int TAP_LOCK_TICKS = 10;
+    public static final int TAP_LOCK_TICKS = 16;
     /** After a jab slips off the Stone, the palm can't be laid again for this long (no wall of Stones against jabs). */
     public static final int STONE_REST_TICKS = 60;
     /** Standing still means not having moved a hundredth of a block for this many ticks (players and NPCs alike). */
@@ -155,8 +153,6 @@ public final class WaterStreamStyle {
         float flow;
         long stoneUntil;
         boolean fullAnnounced;
-        /** The ultimate's last palm in flight, one per target it struck (its arc can catch two). */
-        final List<WaterStreamLaunch.Launch> launches = new ArrayList<>();
         /** Flow a flood paid when it started, given back if it ends having touched no one; and which flood. */
         float paid;
         ResourceLocation paidFor;
@@ -259,6 +255,11 @@ public final class WaterStreamStyle {
         @Override
         public boolean parryAllowed(LivingEntity defender, CombatState state) {
             return !tapLocked(defender, state);
+        }
+
+        @Override
+        public boolean turnsLight(LivingEntity attacker, CombatState attackerState) {
+            return WaterStreamStyle.turnsLight(attacker, attackerState);
         }
 
         @Override
@@ -406,7 +407,7 @@ public final class WaterStreamStyle {
         float blow = parried ? attackerState.parriedBlow : CombatSystem.blowForce(attacker, attackerState, defender);
         float force = Math.max(0f, blow - edge) + edge * TURNED_EDGE_SHARE;
         // a jab comes back as a jab, bare or bladed: a sword's own moveset swings harder, but its light is still light
-        boolean light = parried ? attackerState.parriedLight : attackerState != null && lightBlow(attacker, attackerState);
+        boolean light = parried ? attackerState.parriedLight : turnsLight(attacker, attackerState);
         return light ? Math.min(force, TURNED_FORCE_REF * TURNED_LIGHT_MAX) : force;
     }
 
@@ -451,6 +452,12 @@ public final class WaterStreamStyle {
             bonus += Math.min(PERCEPTION_PARRY_MAX, Math.round(3f * (Perception.slowFactor(defender, living) - 1f)));
         }
         return bonus;
+    }
+
+    /** Whether a blow from {@code attacker} lands inside {@code defender}'s parry window (as if no tap lock shut it). */
+    static boolean inParryWindow(LivingEntity defender, CombatState state, Entity attacker) {
+        long since = defender.level().getGameTime() - state.guardStartTick();
+        return state.guarding && since <= CombatSystem.parryWindow(defender) + parryBonus(defender, attacker);
     }
 
     /**
@@ -630,6 +637,21 @@ public final class WaterStreamStyle {
     }
 
     /**
+     * Whether a blow turns as a light one: a single light blow (a jab, bare or bladed, or a mob's light swing). A flood
+     * of palms is never light here, whatever its weight: the whole flood comes back as a heavy answer.
+     */
+    static boolean turnsLight(LivingEntity attacker, CombatState attackerState) {
+        if (attackerState == null || !lightBlow(attacker, attackerState)) {
+            return false;
+        }
+        if (attackerState.move == null) {
+            return true;
+        }
+        MoveFlow played = FlowSystem.flowFor(attacker, attackerState, attackerState.moveId, attackerState.move);
+        return played == null || played.palms() <= 1;
+    }
+
+    /**
      * A blow light enough for the Stone: a jab of a flow style, or (any other style, a weapon, a mob) any blow that isn't
      * heavy. Breaks, finishers and heavy blows go through.
      */
@@ -666,6 +688,9 @@ public final class WaterStreamStyle {
      * {@link #lesserTurnPays}). Any blow, light or heavy.
      */
     static float guardGlance(LivingEntity defender, CombatState state, LivingEntity attacker) {
+        if (isWaterStream(defender) && tapLocked(defender, state) && inParryWindow(defender, state, attacker)) {
+            WaterStreamVfx.lockedGuard(defender, attacker); // the tell: a blow in the window met a fluttered guard
+        }
         if (!isWaterStream(defender) || !armed(state) || !CombatSystem.isFacing(defender, attacker)) {
             return 1f;
         }

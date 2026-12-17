@@ -41,8 +41,8 @@ public final class WaterStreamProjectiles {
                 || !CombatSystem.isFacing(defender, projectile)) {
             return false;
         }
-        long since = defender.level().getGameTime() - state.guardStartTick;
-        return since <= CombatSystem.parryWindow(defender) + WaterStreamStyle.parryBonus(defender, projectile);
+        // a fluttered guard (the tap lock) only guards against an arrow too: it glances, it doesn't go back
+        return WaterStreamStyle.inParryWindow(defender, state, projectile) && !WaterStreamStyle.tapLocked(defender, state);
     }
 
     /** Whether a later guard, still facing it, sends the projectile glancing aside. */

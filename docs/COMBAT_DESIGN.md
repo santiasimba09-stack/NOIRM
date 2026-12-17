@@ -754,8 +754,8 @@ goal can't face you again until then; a vanilla mob's own move and look goals ar
 turned blow (every palm of a flood and their Perception) over 3, between 1× and 1.75× (a jab turned is a
 light answer, a heavy blow or a flood a heavy one), for every target its arc catches. A weapon's edge counts less: the
 blow's own shape is kept whole and only 15% of the weapon's edge on top (`TURNED_EDGE_SHARE`), so a sword's jab comes
-back a little stronger than a bare jab but still as a jab (a light blow, bare or bladed, comes back at most 1.25×,
-`TURNED_LIGHT_MAX`), and never weaker. It goes to the one Redirect
+back a little stronger than a bare jab but still as a jab (a single light blow, bare or bladed, comes back at most 1.25×,
+`TURNED_LIGHT_MAX`; a flood of palms turns as heavy, `FlowHooks.turnsLight` decides at the parry), and never weaker. It goes to the one Redirect
 Palm thrown within 30 ticks of the turn; another move first, a later palm or a second Redirect Palm carries nothing
 turned. A vanilla mob's swing turns its attack damage. The Stone (below) takes a mob's own swing as it takes a
 fighter's jab when the mob's bare arm hits for 6 or less (what it holds doesn't count: a zombie with a sword still
@@ -771,10 +771,13 @@ them, and only from someone worth mastering (a player or a monster, not a snowma
 turned for nothing. A guard
 up in Still Water but past the window still meets a turning palm: 70% of the blow reaches the guard and it adds +3
 Flow once per blow, not per palm, within the lesser turns' once-a-second limit (no Redirect, no counter). A guard
-raised within 10 ticks of dropping one that met no blow (a blow parried, blocked or turned, an arrow sent back) has no
+raised within 16 ticks of dropping one that met no blow (a blow parried, blocked or turned, an arrow sent back) has no
 parry window, only this guard, however long the dropped one was up: the calm answer is a guard raised and held for
 the blow, not a flutter (`WaterStreamStyle.tapLocked`, through `FlowHooks.parryAllowed`). It takes
-any blow, light or heavy. Guarding from Still Water widens the parry window
+any blow, light or heavy, and arrows too (a locked guard only glances a shot aside). A dodge, a wind-up or a stagger
+between the two guards forgets the drop, so fighting is never a flutter; pressing guard again while it's up keeps the
+window it had. A blow that meets a locked guard inside the window it would have had gives a tell: a dull knock and a
+grey puff, so the player learns why it didn't turn. Guarding from Still Water widens the parry window
   by 2 ticks, and perception adds up to 3 against a slower attacker.
 - **Flow** (the bar, 0–100): Redirects, turned projectiles (+10), a jab slid off the Stone (+10) and standing still
   and calm in Still Water (+3 a second, only within 3 s of the last blow, against a real opponent within 16 blocks, after half a second
@@ -808,10 +811,11 @@ any blow, light or heavy. Guarding from Still Water widens the parry window
   at most 2.5 s.
 - **Look and sound:** every strike is an open palm that circles out and snaps in (no punches, hooks, elbows or leg
   sweeps: Bang's art is the hands); a quick palm closes its circle in the follow-through; Waterfall's hands rise round
-  the outside and fall together; every position idles with circling hands (Still Water's wide and slow); his guard is his own, not a boxer's: the
-  lead hand open and high, the rear palm low across the body, the body turned side-on and sunk; the Redirect Palm
+  the outside and fall together; every position idles with circling hands (Still Water's the widest and slowest of all); his guard is his own, not a boxer's: the
+  lead hand open and high, the rear palm low across the body, the body turned well side-on and sunk, both hands
+  circling slowly even in guard; no Water Stream pose ever bends an elbow backwards (`check_moves.py` fails the build on it); the Redirect Palm
   catches the blow, carries it round in a wide arc and only then sends it back (a 5-tick wind-up); Whirlpool Palm
-  gathers both hands low and sweeps them round flat, a whirlpool, rather than spinning the body; palms, Redirects and turns throw a little
+  gathers both hands low and sweeps them round a full flat circle (five keys round it), a whirlpool, rather than spinning the body; palms, Redirects and turns throw a little
   water spray. A flood's later palms land quiet (`combat/QuietPalms`): the victim's own hurt cry is cancelled during
   that one hurt (a player's too), while the blow's own sounds and a death still play; a player's own client plays
   its cry from the damage event, and `client/HurtCryThrottle` plays it at most once per 8 ticks, counted from the

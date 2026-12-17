@@ -162,6 +162,15 @@ public interface FlowHooks {
     default void onParried(LivingEntity defender, CombatState state, LivingEntity attacker, CombatState attackerState, boolean perfect) {}
 
     /**
+     * The blow {@code attacker} is throwing is about to be parried by a fighter of this style: whether it turns as a light
+     * one (read as thrown, before the parry staggers them; kept as {@code CombatState.parriedLight}). Water Stream sends a
+     * single light blow back as a light answer, bare or bladed.
+     */
+    default boolean turnsLight(LivingEntity attacker, CombatState attackerState) {
+        return false;
+    }
+
+    /**
      * Whether {@code defender}'s guard may parry at all right now (false: inside the window it only guards). Water Stream
      * shuts it for a tapped guard ({@link WaterStreamStyle#tapLocked}).
      */

@@ -301,8 +301,13 @@ def stream_redirect(stance):
         # the deflect reads as an arc: the catch out wide, the sweep across over the rest of the wind-up (held when
         # there is time), then the palm snaps through the opening while the lead hand carries on round
         # (the catch comes early so the sweep across takes a tick and a half or more, and holds when there is time)
-        anim.key(min(1.0, w * 0.25), catch, "easeOutCubic")
-        at = max(2.0, w - 2.0)
+        # the arc's middle: the hand rides up and over the line between the catch and the sweep, so the turn reads as
+        # a circle (the blow carried round), not two poses
+        over = full(mix(catch, deflect, 0.5).add(torso=(0, 0, 0, 1), left_arm=(-12, 0, -8, -6)), stance)
+        catch_at = min(0.5, w * 0.15)
+        at = max(2.5, w - 1.5)
+        anim.key(catch_at, catch, "easeOutCubic")
+        anim.key((catch_at + at) / 2, over, "easeInOutSine")
         anim.key(at, deflect, "easeInOutSine", hold=max(0.0, w - 1.0 - at))
         anim.snapkey(w, palm, hold=h)
         anim.key(w + h + 1.0, full(mix(deflect, palm, OVERSHOOT), palm), "easeOutQuad")
@@ -473,16 +478,20 @@ def circling_hands(pitch, yaw, bend=6.0, sway=3.0):
 
 
 # Water Stream's own guard (the generic one is two forearms up like a boxer's shell): the lead palm open and raised in
-# the line, ready to meet the blow and turn it, the rear hand open at the chest, the waist turned and the knees soft.
-# Its hands keep circling, small (HumanoidAnimator uses guard_<style> when the style has one).
-WS_GUARD = STILL(torso=(6, 22, 0, 3), head=(2, -16, 0), left_arm=(-114, 14, -18, 36), right_arm=(-78, -12, 16, 98)).add(
-    body=dict(pos=(0, -0.6, 0)))
+# the line, ready to meet the blow and turn it, the rear palm open low across the body, the waist turned side-on and
+# the knees soft. Its hands keep circling, as Bang's never stop (HumanoidAnimator uses guard_<style> when the style has one).
+WS_GUARD = STILL(torso=(6, 34, 0, 3), head=(2, -28, 0), left_arm=(-114, 14, -18, 36), right_arm=(-55, 26, 18, 84)).add(
+    body=dict(pos=(0, -0.9, 0)))
+
+
+WHIRLPOOL_STEPS = 5  # keys round the Whirlpool Palm's circle (6+ with the gather, so it reads as round)
 
 
 def whirlpool_sweep(stance):
     """The Whirlpool Palm (Eddy's finisher): both open hands gather low on one side and sweep round in one wide level
     circle, carrying the stumbling attacker round like a whirlpool, then drive out together at the end of the turn. A
     circle of the arms and the waist, not a spin: the feet stay planted (Bang's art is the hands)."""
+    import math
     from motion import Anim, hold_for
 
     def build(name, t):
@@ -492,15 +501,23 @@ def whirlpool_sweep(stance):
         anim = Anim(name, total, timing=t)
         gather = full(stance(torso=(12, -36, 0, 5), head=(0, 10, 0), left_arm=(-64, -52, -10, 72),
                              right_arm=(-56, -62, 22, 84)).add(body=dict(pos=(0, -1.8, 0.4))), stance)
-        sweep = full(stance(torso=(8, 4, 0, 3), head=(0, -6, 0), left_arm=(-96, 6, -16, 34),
-                            right_arm=(-94, -26, 14, 44)).add(body=dict(pos=(0, -1.9, 0))), stance)
         drive = full(stance(torso=(18, 30, 0, 7), head=(0, -24, 0), left_arm=(-92, 0, -4, 6),
                             right_arm=(-94, -12, 4, 8)).add(body=dict(pos=(0, -2.1, -2.6))), stance)
         carry = full(stance(torso=(12, 50, 0, 4), head=(0, -36, 0), left_arm=(-82, 30, -10, 30),
-                            right_arm=(-86, 26, 0, 36)).add(body=dict(pos=(0, -1.4, -1.0))), stance)
+                            right_arm=(-86, 26, 0, 36)).add(body=dict(pos=(0, -1.9, -1.0))), stance)
         anim.key(0, full(stance, drive))
-        anim.key(w * 0.35, gather, "easeOutCubic")
-        anim.key(w * 0.8, sweep, "easeInOutSine")
+        anim.key(w * 0.2, gather, "easeOutCubic")
+        # the circle itself: both hands ride one level loop round the front of the body, pitch and yaw a quarter turn
+        # apart (low on the left, out front and high, round to the right), the waist turning with them
+        steps = WHIRLPOOL_STEPS
+        for i in range(1, steps + 1):
+            f = i / (steps + 1.0)
+            th = math.pi + 1.6 * math.pi * f
+            pitch, yaw = -80 + 20 * math.sin(th), -6 + 50 * math.cos(th)
+            key = stance(torso=(12 - 4 * f, -36 + 60 * f, 0, 5 - 2 * f), head=(0, 10 - 26 * f, 0),
+                         left_arm=(pitch - 6, yaw + 8, -12, 60 - 30 * f),
+                         right_arm=(pitch, yaw - 8, 16, 72 - 36 * f)).add(body=dict(pos=(0, -1.8 - 0.2 * f, 0.4 - 1.2 * f)))
+            anim.key(w * (0.2 + 0.75 * f), full(key, stance), "catmullrom")
         anim.snapkey(w, drive, hold=h)
         anim.key(w + h + 1.5, carry, "easeOutQuad")
         anim.key(total, full(stance, drive), "easeInOutSine")
@@ -755,9 +772,9 @@ ws.fmove("rock_smashing_fist", "finisher", "still", "still", (20, 24, 8, 5), H(0
 # --- The counter (every parry is a Redirect, and the counter stance answers it at once from Eddy)
 ws.move("redirect_palm", (5, 2, 5, 2), H(4.0, 18, 2.4, 120, 0.9, 12, 3, 0.6), anim=stream_redirect(EDDY))
 
-# Still Water's hands circle slowly and small (calm, waiting); Stream's faster and wide (the palms already moving)
+# Still Water's hands circle widest and slowest (calm, the whole stream turning); Stream's quicker (the palms moving)
 ws.position("still", STILL, {"light": "ripple_palm", "heavy": "river_turn", "third": "stone_in_stream"}, "riverstone",
-            breathe=circling_hands(11, 14, bend=7, sway=3))
+            period=72, breathe=circling_hands(15, 20, bend=9, sway=4))
 ws.position("stream", STREAM, {"light": "flowing_palms", "heavy": "undertow", "third": "silver_hook"}, "current_pin", period=40,
             breathe=circling_hands(12, 16, bend=10, sway=4))
 ws.position("torrent", TORRENT, {"light": "torrent_palm", "heavy": "waterfall", "third": "rock_smash"}, "riverbed", period=32,
@@ -798,7 +815,7 @@ if __name__ == "__main__":
             for a in stance_set("garou_awakened", AWAKENED, 56, AWAKENED_BREATHE, (), g.lead):
                 a.write()
         if st is ws:
-            circling_hands(4, 6, bend=4, sway=1)("guard_water_stream", WS_GUARD, 40).write()
+            circling_hands(8, 12, bend=8, sway=2)("guard_water_stream", WS_GUARD, 40).write()
         for a in st.anims:
             a.write()
         print("wrote %s: %d moves, %d positions" % (st.key, len(st.moves), len(st.positions)))

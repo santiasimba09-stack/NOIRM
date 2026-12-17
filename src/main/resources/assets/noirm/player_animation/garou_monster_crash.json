@@ -334,7 +334,7 @@
       },
       "0.7": {
        "vector": [
-        -4.8
+        0.0
        ],
        "easing": "easeOutQuad"
       },
@@ -428,7 +428,7 @@
       },
       "0.7": {
        "vector": [
-        -4.8
+        0.0
        ],
        "easing": "easeOutQuad"
       },
