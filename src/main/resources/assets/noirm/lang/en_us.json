@@ -7523,5 +7523,8 @@
   "perk.noirm.water_stream_ultimate.got": "With a full Flow bar, your next finisher is the Rock Smashing Fist: twelve palms, and the last breaks any guard and carries them away.",
   "apprentice.noirm.event.redirect": "redirect blows or projectiles with a well-timed guard",
   "apprentice.noirm.event.redirect_perfect": "make perfect Redirects (guard just as the blow lands)",
-  "apprentice.noirm.event.still_water": "stand still in Still Water, in combat mode (seconds)"
+  "apprentice.noirm.event.still_water": "stand still in Still Water, in combat mode (seconds)",
+  "help.noirm.combat.flow_water": "fill Water Stream's Flow bar (100 readies the Rock Smashing Fist once Silver Fang taught it)",
+  "command.noirm.flow.water": "Flow set to %s.",
+  "command.noirm.flow.not_water_stream": "Only a Water Stream fighter has a Flow bar. Try /noirm style set water_stream."
 }

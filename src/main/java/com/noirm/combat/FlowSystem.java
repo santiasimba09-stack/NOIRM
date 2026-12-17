@@ -111,7 +111,18 @@ public final class FlowSystem {
         hooks.onParried(defender, state, attacker, attackerState, justFrame || (perfect >= 0 && state.guarding && since <= perfect));
     }
 
-    /** Whether a clean hit on {@code target} slips off as if parried (Water Stream's Stone in the Stream). */
+    /** Whether {@code attacker}'s blow, landing now, breaks a guard by its style's word (CombatSystem's hit). */
+    static boolean breaksGuard(LivingEntity attacker, CombatState state, ResourceLocation moveId) {
+        return moveId != null && hooks(attacker).breaksGuard(attacker, state, moveId);
+    }
+
+    /** The last word on a finished hit, after the engine's knockback (CombatSystem's hit). */
+    static void afterHit(LivingEntity attacker, CombatState state, LivingEntity target, CombatState targetState,
+                         ResourceLocation moveId, boolean guarded, float damage) {
+        hooks(attacker).afterHit(attacker, state, target, targetState, moveId, guarded, damage);
+    }
+
+    /** Whether a clean hit on {@code target} slides off and misses (Water Stream's Stone in the Stream). */
     static boolean slipsOff(LivingEntity target, CombatState state, LivingEntity attacker, CombatState attackerState) {
         return hooks(target).slipsOff(target, state, attacker, attackerState);
     }

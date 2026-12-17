@@ -54,6 +54,18 @@ public interface FlowHooks {
     /** This fighter landed {@code moveId} on {@code target} ({@code guarded}: on a guard). */
     default void onHitLanded(LivingEntity attacker, CombatState state, LivingEntity target, ResourceLocation moveId, boolean guarded) {}
 
+    /**
+     * The whole hit is done (damage, knockback, juggle, stagger): a last word on where {@code target} ends up, after the
+     * engine's own push (the Rock Smashing Fist's last palm carries them away). {@code damage}: what the blow dealt.
+     */
+    default void afterHit(LivingEntity attacker, CombatState state, LivingEntity target, CombatState targetState,
+                          ResourceLocation moveId, boolean guarded, float damage) {}
+
+    /** Whether this fighter's blow with {@code moveId}, landing now, breaks a guard (the ultimate's last palm). */
+    default boolean breaksGuard(LivingEntity attacker, CombatState state, ResourceLocation moveId) {
+        return false;
+    }
+
     /** This fighter was hit by {@code attacker}'s {@code moveId}. */
     default void onHitTaken(LivingEntity target, CombatState state, LivingEntity attacker, CombatState attackerState,
                             ResourceLocation moveId, CombatMove move, boolean guarded) {}
@@ -124,7 +136,7 @@ public interface FlowHooks {
 
     // ---------------------------------------------------------------- the guard (Water Stream's Redirect)
 
-    /** Extra parry-window ticks against {@code attacker} (Water Stream: weapons, and a slower eye). */
+    /** Extra parry-window ticks against {@code attacker} (Water Stream: a guard raised in Still Water, and a slower eye). */
     default int parryBonus(LivingEntity defender, net.minecraft.world.entity.Entity attacker) {
         return 0;
     }
@@ -141,8 +153,8 @@ public interface FlowHooks {
     default void onParried(LivingEntity defender, CombatState state, LivingEntity attacker, CombatState attackerState, boolean perfect) {}
 
     /**
-     * A clean hit from {@code attacker} is coming: whether it slips off this fighter as if parried (Water Stream's Stone
-     * in the Stream turns the next jab aside).
+     * A clean hit from {@code attacker} is coming: whether it slides off this fighter and misses (Water Stream's Stone in
+     * the Stream turns the next jab aside). Not a parry: the style pays out whatever it gives, nobody is staggered.
      */
     default boolean slipsOff(LivingEntity target, CombatState state, LivingEntity attacker, CombatState attackerState) {
         return false;

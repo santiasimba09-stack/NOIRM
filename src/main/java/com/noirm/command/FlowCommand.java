@@ -94,6 +94,9 @@ public final class FlowCommand {
                         .then(Commands.literal("hunger").requires(s -> s.hasPermission(Cmd.CHEATS))
                                 .then(Commands.argument("value", FloatArgumentType.floatArg(0f, GarouStyle.HUNGER_MAX))
                                         .executes(ctx -> hunger(ctx.getSource(), FloatArgumentType.getFloat(ctx, "value")))))
+                        .then(Commands.literal("water").requires(s -> s.hasPermission(Cmd.CHEATS))
+                                .then(Commands.argument("value", FloatArgumentType.floatArg(0f, com.noirm.combat.WaterStreamStyle.FLOW_MAX))
+                                        .executes(ctx -> water(ctx.getSource(), FloatArgumentType.getFloat(ctx, "value")))))
                         .then(Commands.literal("mastery").requires(s -> s.hasPermission(Cmd.CHEATS))
                                 .then(Commands.argument("hits", IntegerArgumentType.integer(0, 100_000))
                                         .then(Commands.argument("move", StringArgumentType.greedyString()).suggests(MOVES)
@@ -175,6 +178,16 @@ public final class FlowCommand {
         }
         GarouMonster.setHunger(player, value);
         return Cmd.ok(source, "command.noirm.flow.hunger", Math.round(value));
+    }
+
+    /** Fills Water Stream's Flow bar (100 readies the Rock Smashing Fist for someone who knows it). */
+    static int water(CommandSourceStack source, float value) throws CommandSyntaxException {
+        ServerPlayer player = Cmd.player(source);
+        if (!com.noirm.combat.WaterStreamStyle.isWaterStream(player)) {
+            return Cmd.fail(source, "command.noirm.flow.not_water_stream");
+        }
+        com.noirm.combat.WaterStreamStyle.setFlow(player, value);
+        return Cmd.ok(source, "command.noirm.flow.water", Math.round(value));
     }
 
     static int mastery(CommandSourceStack source, int hits, String moveText) throws CommandSyntaxException {

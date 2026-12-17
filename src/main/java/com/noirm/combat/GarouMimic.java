@@ -71,12 +71,14 @@ public final class GarouMimic {
     }
 
     /**
-     * Whether a hit with {@code moveId} can teach Garou: a plain strike (not a grab, not a counter) thrown bare-handed by
-     * someone who isn't Garou. A sword cut can't be learned by a man with no sword.
+     * Whether a hit with {@code moveId} can teach Garou: a plain strike (not a grab, not a counter, not a move only a
+     * style's own resource pays for) thrown bare-handed by someone who isn't Garou. A sword cut can't be learned by a man
+     * with no sword.
      */
     static boolean teaches(LivingEntity attacker, CombatState attackerState, ResourceLocation moveId, CombatMove move) {
         if (moveId == null || move == null || move.hit().clinch() != CombatMove.Hit.Clinch.NONE || isGarou(attacker)
-                || attackerState != null && attackerState.hasCounter() || !FlowSystem.bareHanded(attacker)) {
+                || attackerState != null && attackerState.hasCounter() || !FlowSystem.bareHanded(attacker)
+                || WaterStreamStyle.flowOnly(moveId)) { // a flood paid for with Flow: nothing a Mimic button can throw
             return false;
         }
         // a counter is a counter whatever style throws it: the style's own, or the shared one styles without fall back on

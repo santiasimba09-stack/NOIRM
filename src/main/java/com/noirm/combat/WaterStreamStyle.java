@@ -13,7 +13,9 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
@@ -28,19 +30,21 @@ import net.minecraftforge.fml.common.Mod;
  *   <li><b>Redirect</b>: every parry. The attacker stumbles on past, you turn side-on into <b>Eddy</b>, and the counter
  *       stance answers at once with the Redirect Palm (identity {@code guard.type: counter}). Guarding in Still Water
  *       widens the window {@value #ARMED_PARRY_BONUS} ticks; perception widens it more (up to
- *       {@value #PERCEPTION_PARRY_MAX}). A <b>perfect</b> Redirect (guard raised in the last {@value #PERFECT_TICKS}
- *       ticks, or a just-frame parry) also turns an NPC's back to you and rocks its balance.</li>
+ *       {@value #PERCEPTION_PARRY_MAX}). A <b>perfect</b> Redirect (the blow lands within {@value #PERFECT_TICKS}
+ *       ticks of the guard going up, or a just-frame parry) also turns an NPC's back to you and rocks its balance.</li>
  *   <li><b>Flow</b> (0-100): +{@value #FLOW_REDIRECT} per Redirect (+{@value #FLOW_ARMED} from Still Water,
- *       +{@value #FLOW_PERFECT} if perfect), +{@value #FLOW_STILL} a second standing ready in Still Water during a
- *       fight. Rock Smash costs {@value #ROCK_SMASH_COST}. At 100, with Silver Fang's third lesson, the next finisher
- *       is the Rock Smashing Fist itself: twelve palms, and the last breaks their balance outright and carries them
- *       about 15 blocks. The bar empties.</li>
+ *       +{@value #FLOW_PERFECT} if perfect), +{@value #FLOW_SLIP} when a jab slides off the Stone, +{@value #FLOW_STILL}
+ *       a second standing still and ready in Still Water while the fight is live. Rock Smash costs
+ *       {@value #ROCK_SMASH_COST}. At 100, with Silver Fang's third lesson, the next finisher is the Rock Smashing Fist
+ *       itself: twelve palms, and the last breaks any guard, breaks their balance outright and carries them about 14
+ *       blocks (or slams them into the wall in the way). The bar empties.</li>
  *   <li><b>Many palms</b>: Flowing Palms (5), Rock Smash (12) and the ultimate (12) hit once per beat of their active
- *       frames ({@link MoveFlow#palms()}, CombatSystem.palmBeat).</li>
+ *       frames ({@link MoveFlow#palms()}, CombatSystem.palmBeat). Outside the fight they are one blow: a weapon's bonus
+ *       is shared over the palms, and wear, enchantments, training and Garou's Hunger count the first palm only.</li>
  *   <li><b>Stone in the Stream</b> (Silver Fang's first lesson): for {@value #STONE_TICKS} ticks the next jab you face
- *       slips off you as if parried (a Redirect, without the counter).</li>
- *   <li><b>Projectiles</b>: a guard raised in the window turns a kunai or an arrow back at its thrower; a later guard
- *       sends it glancing aside.</li>
+ *       slides off the laid palm and misses: no parry, no counter, a little Flow.</li>
+ *   <li><b>Projectiles</b>: a guard raised in the window turns an arrow, a trident or a thrown weapon back at its
+ *       thrower; a later guard sends it glancing aside. Other projectiles (jutsu, fireballs) are not turned.</li>
  * </ul>
  */
 @Mod.EventBusSubscriber(modid = Noirm.MOD_ID)
@@ -61,15 +65,20 @@ public final class WaterStreamStyle {
     public static final String EVENT_REDIRECT = "redirect", EVENT_PERFECT = "redirect_perfect", EVENT_STILL = "still_water";
 
     public static final float FLOW_MAX = 100f, FLOW_REDIRECT = 20f, FLOW_ARMED = 10f, FLOW_PERFECT = 10f, FLOW_STILL = 3f;
-    /** A projectile turned back is half a Redirect. */
-    public static final float FLOW_PROJECTILE = 10f;
+    /** A projectile turned back is half a Redirect; a jab slid off the Stone the same. */
+    public static final float FLOW_PROJECTILE = 10f, FLOW_SLIP = 10f;
     public static final float ROCK_SMASH_COST = 50f;
-    /** A guard raised this many ticks before the blow lands is a perfect Redirect (one more against a slowed attacker). */
+    /** A blow that lands within this many ticks of the guard going up is a perfect Redirect (one more against a slowed attacker). */
     public static final int PERFECT_TICKS = 2;
     /** Extra parry window when the guard goes up in Still Water, and the most perception adds. */
     public static final int ARMED_PARRY_BONUS = 2, PERCEPTION_PARRY_MAX = 3;
-    /** The Redirect: the attacker stumbles on along their own line this fast, and this much to the side. */
-    public static final double STUMBLE = 0.55, STUMBLE_SIDE = 0.3;
+    /**
+     * The Redirect: the attacker stumbles on along their own line this fast, and this much to the side, so they end up
+     * beside you (about a block), still inside the Redirect Palm's reach.
+     */
+    public static final double STUMBLE = 0.15, STUMBLE_SIDE = 0.4;
+    /** A jab that slides off the Stone carries its thrower on a step this fast, off balance. */
+    public static final double SLIP_STUMBLE = 0.3;
     /** A perfect Redirect rocks the attacker's balance this much and turns an NPC this far (degrees). */
     public static final float PERFECT_POSTURE = 20f, PERFECT_TURN = 150f;
     public static final int STONE_TICKS = 20;
@@ -77,9 +86,15 @@ public final class WaterStreamStyle {
     public static final float EDDY_DAMAGE = 1.10f;
     /** A projectile that glances off a late guard keeps this share of its speed. */
     public static final double PROJECTILE_GLANCE = 0.45;
-    /** The ultimate's last palm: horizontal speed and lift (about 15 blocks) and the posture it deals (a sure break). */
+    /**
+     * The ultimate's last palm: horizontal speed and lift (about 14 blocks through the air, less by the target's
+     * knockback resistance) and the posture it deals (a sure break).
+     */
     public static final double ULTIMATE_PUSH = 1.8, ULTIMATE_LIFT = 0.4;
     public static final float ULTIMATE_POSTURE = 1000f;
+    /** The last palm holds the world this long, and slams a target that meets a wall for this many palms' damage. */
+    public static final int ULTIMATE_HITSTOP = 5;
+    public static final float ULTIMATE_SPLAT_PALMS = 6f;
     /** A fight with this much Flow in the bar lasts this long after the last blow (the bar isn't lost to a short pause). */
     public static final float FLOW_KEEP = 50f;
     public static final long FLOW_KEEP_TICKS = 600L;
@@ -140,6 +155,7 @@ public final class WaterStreamStyle {
 
         @Override
         public boolean keepFightAlive(CombatState state, long quiet, long now) {
+            // like Garou's limits, the bar outlasts a sword drawn mid-fight: any style's hooks may keep the fight
             return flow(state) >= FLOW_KEEP && quiet <= FLOW_KEEP_TICKS;
         }
 
@@ -177,7 +193,37 @@ public final class WaterStreamStyle {
         public void everyTick(LivingEntity entity, CombatState state, long now) {
             WaterStreamStyle.everyTick(entity, state, now);
         }
+
+        @Override
+        public boolean breaksGuard(LivingEntity attacker, CombatState state, ResourceLocation moveId) {
+            return isWaterStream(attacker) && ULTIMATE.equals(moveId) && lastPalm(state, moveId);
+        }
+
+        @Override
+        public void afterHit(LivingEntity attacker, CombatState state, LivingEntity target, CombatState targetState,
+                             ResourceLocation moveId, boolean guarded, float damage) {
+            if (isWaterStream(attacker) && ULTIMATE.equals(moveId) && lastPalm(state, moveId)) {
+                ultimateLastPalm(attacker, state, target, targetState, damage);
+            } else if (isWaterStream(attacker) && ROCK_SMASH.equals(moveId) && lastPalm(state, moveId) && !guarded) {
+                lastPalmWeight(attacker, state, target, targetState, 3, false);
+            }
+        }
     };
+
+    /** Whether the move {@code state} is throwing is on its last palm (true for a one-palm move). */
+    static boolean lastPalm(CombatState state, ResourceLocation moveId) {
+        CombatMove move = CombatData.move(moveId);
+        MoveFlow flow = move == null ? null : move.flow().orElse(null);
+        return flow == null || state.palmBeat >= flow.palms() - 1;
+    }
+
+    /**
+     * Moves only Water Stream throws: Rock Smash and the Rock Smashing Fist need the Flow bar, so another style (Garou's
+     * Mimic) can't learn or copy them.
+     */
+    public static boolean flowOnly(ResourceLocation id) {
+        return ROCK_SMASH.equals(id) || ULTIMATE.equals(id);
+    }
 
     public static boolean isWaterStream(LivingEntity entity) {
         return STYLE.equals(CombatSystem.styleFor(entity));
@@ -194,7 +240,7 @@ public final class WaterStreamStyle {
         return f == null ? 0f : f.flow;
     }
 
-    /** Sets the bar (tests, {@code /noirm flow}). */
+    /** Sets the bar (tests, {@code /noirm flow water}). */
     public static void setFlow(LivingEntity entity, float flow) {
         fight(CombatStates.get(entity)).flow = Mth.clamp(flow, 0f, FLOW_MAX);
     }
@@ -348,6 +394,17 @@ public final class WaterStreamStyle {
             return false;
         }
         f.stoneUntil = 0;
+        addFlow(target, f, FLOW_SLIP);
+        // the jab's own weight carries its thrower on a step, off balance for a beat
+        Vec3 line = Vec3.directionFromRotation(0, attacker.getYHeadRot());
+        attacker.setDeltaMovement(line.x * SLIP_STUMBLE, Math.max(attacker.getDeltaMovement().y, 0.02), line.z * SLIP_STUMBLE);
+        attacker.hurtMarked = true;
+        if (target.level() instanceof ServerLevel level) {
+            Vec3 at = target.position().add(0, 1.2, 0).add(Vec3.directionFromRotation(0, target.getYHeadRot()).scale(0.5));
+            Vfx.burst(level, Vfx.glow(PALETTE.mid(), PALETTE.edge(), 0.3f, 0.08f, 6), at, 6, 0.2, 0.03);
+            level.playSound(null, target.getX(), target.getY(), target.getZ(), SoundEvents.PLAYER_ATTACK_NODAMAGE,
+                    SoundSource.PLAYERS, 0.8f, 1.6f);
+        }
         if (target instanceof Player player) {
             player.displayClientMessage(Component.translatable("message.noirm.water_stream.stone").withStyle(ChatFormatting.AQUA), true);
         }
@@ -394,24 +451,44 @@ public final class WaterStreamStyle {
             target.setYRot(yaw);
             target.setYHeadRot(yaw);
             target.yBodyRot = yaw;
-        } else if (ULTIMATE.equals(moveId)) {
-            CombatMove move = CombatData.move(moveId);
-            MoveFlow flow = move == null ? null : move.flow().orElse(null);
-            if (flow != null && state.palmBeat >= flow.palms() - 1) {
-                ultimateLastPalm(attacker, target);
-            }
         }
     }
 
-    /** The Rock Smashing Fist's last palm: their balance breaks outright and the flood carries them away. */
-    public static void ultimateLastPalm(LivingEntity attacker, LivingEntity target) {
+    /**
+     * The Rock Smashing Fist's last palm (after the engine's own knockback, through any guard): their balance breaks
+     * outright and the flood carries them about 14 blocks, or slams them into the wall in the way.
+     * {@code palmDamage}: what this palm dealt.
+     */
+    public static void ultimateLastPalm(LivingEntity attacker, CombatState state, LivingEntity target, CombatState targetState,
+                                        float palmDamage) {
         CombatSystem.addPostureDamage(target, ULTIMATE_POSTURE);
         Vec3 away = target.position().subtract(attacker.position()).multiply(1, 0, 1);
         Vec3 dir = away.lengthSqr() < 1.0e-4 ? Vec3.directionFromRotation(0, attacker.getYHeadRot()) : away.normalize();
-        target.setDeltaMovement(dir.x * ULTIMATE_PUSH, ULTIMATE_LIFT, dir.z * ULTIMATE_PUSH);
-        target.hurtMarked = true;
+        if (!CombatSystem.wallSplat(attacker, target, targetState, palmDamage * ULTIMATE_SPLAT_PALMS, (float) ULTIMATE_PUSH)) {
+            double resist = target.getAttribute(Attributes.KNOCKBACK_RESISTANCE) == null ? 0.0
+                    : Mth.clamp(target.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE), 0.0, 1.0);
+            double keep = 1.0 - resist;
+            target.setDeltaMovement(dir.x * ULTIMATE_PUSH * keep, ULTIMATE_LIFT * keep, dir.z * ULTIMATE_PUSH * keep);
+            target.hurtMarked = true;
+        }
+        lastPalmWeight(attacker, state, target, targetState, ULTIMATE_HITSTOP, true);
+    }
+
+    /** The last palm of a flood lands heavier than the rest: the world holds, the water bursts, the sound drops. */
+    static void lastPalmWeight(LivingEntity attacker, CombatState state, LivingEntity target, CombatState targetState,
+                               int hitstop, boolean ultimate) {
+        CombatSystem.holdHitstop(attacker, state, target, targetState, Math.min(CombatSystem.MAX_HITSTOP, hitstop));
         if (attacker.level() instanceof ServerLevel level) {
-            Vfx.burst(level, Vfx.glow(PALETTE.core(), PALETTE.mid(), 0.6f, 0.2f, 14), target.position().add(0, 1, 0), 24, 0.5, 0.12);
+            Vec3 at = target.position().add(0, target.getBbHeight() * 0.55, 0);
+            Vfx.burst(level, Vfx.glow(PALETTE.core(), PALETTE.mid(), ultimate ? 0.6f : 0.4f, 0.2f, 14), at, ultimate ? 32 : 14,
+                    ultimate ? 0.6 : 0.35, ultimate ? 0.14 : 0.08);
+            if (ultimate) {
+                Vfx.burst(level, Vfx.ring(PALETTE.accent(), 2.4f, 10), at, 1, 0, 0);
+            }
+            level.playSound(null, target.getX(), target.getY(), target.getZ(), SoundEvents.GENERIC_SPLASH, SoundSource.PLAYERS,
+                    ultimate ? 1.2f : 0.8f, ultimate ? 0.6f : 0.9f);
+            level.playSound(null, target.getX(), target.getY(), target.getZ(), com.noirm.sound.NoirmSounds.SWING_HEAVY.get(),
+                    SoundSource.PLAYERS, 1.0f, ultimate ? 0.7f : 0.9f);
         }
     }
 
@@ -421,12 +498,10 @@ public final class WaterStreamStyle {
         }
         boolean ready = state.phase == CombatPhase.IDLE && !state.guarding && armed(state);
         boolean still = entity.getDeltaMovement().horizontalDistanceSqr() < 1.0e-3;
-        if (now % 20 == 0 && ready) {
-            if (state.fight != null) {
-                addFlow(entity, fight(state), FLOW_STILL); // the calm between blows fills the bar
-            }
-            if (entity instanceof Player player && state.combatMode && still) {
-                Apprentices.progress(player, EVENT_STILL, 1f); // Silver Fang's drill: a second of standing still
+        if (now % 20 == 0 && ready && still && liveFight(state, now)) {
+            addFlow(entity, fight(state), FLOW_STILL); // the calm between blows fills the bar
+            if (entity instanceof Player player && state.combatMode) {
+                Apprentices.progress(player, EVENT_STILL, 1f); // Silver Fang's drill: a second of calm, mid-fight
             }
         }
         if (flow(state) >= FLOW_MAX && now % 4 == 0 && entity.level() instanceof ServerLevel level) {
@@ -435,12 +510,31 @@ public final class WaterStreamStyle {
         }
     }
 
+    /**
+     * A fight someone is still fighting: blows traded within {@link FlowSystem#FIGHT_END_TICKS}. A bar kept alive by
+     * {@link #FLOW_KEEP} is only kept, it doesn't fill.
+     */
+    static boolean liveFight(CombatState state, long now) {
+        FlowFight fight = state.fight;
+        if (fight == null) {
+            return false;
+        }
+        long quiet = now - Math.max(fight.touched, Math.max(state.lastHitDealt, state.lastHitTaken));
+        return quiet <= FlowSystem.FIGHT_END_TICKS;
+    }
+
     // ---------------------------------------------------------------- projectiles
+
+    /** What a guard can turn: arrows, tridents and thrown weapons (AbstractArrow), not jutsu or fireballs. */
+    public static boolean turnable(Projectile projectile) {
+        return projectile instanceof AbstractArrow;
+    }
 
     /** Whether {@code defender}'s guard is up, facing it, inside the parry window: the projectile goes back. */
     public static boolean turnsBack(LivingEntity defender, Projectile projectile) {
         CombatState state = CombatStates.getIfPresent(defender);
-        if (!isWaterStream(defender) || state == null || !state.guarding || !CombatSystem.isFacing(defender, projectile)) {
+        if (!isWaterStream(defender) || !turnable(projectile) || state == null || !state.guarding
+                || !CombatSystem.isFacing(defender, projectile)) {
             return false;
         }
         long since = defender.level().getGameTime() - state.guardStartTick;
@@ -450,7 +544,8 @@ public final class WaterStreamStyle {
     /** Whether a later guard, still facing it, sends the projectile glancing aside. */
     public static boolean glancesOff(LivingEntity defender, Projectile projectile) {
         CombatState state = CombatStates.getIfPresent(defender);
-        return isWaterStream(defender) && state != null && state.guarding && CombatSystem.isFacing(defender, projectile);
+        return isWaterStream(defender) && turnable(projectile) && state != null && state.guarding
+                && CombatSystem.isFacing(defender, projectile);
     }
 
     @SubscribeEvent
@@ -471,7 +566,10 @@ public final class WaterStreamStyle {
         event.setImpactResult(ProjectileImpactEvent.ImpactResult.SKIP_ENTITY);
     }
 
-    /** Sends {@code projectile} back at whoever threw it, now the defender's; half a Redirect's Flow. */
+    /**
+     * Sends {@code projectile} back at whoever threw it, now the defender's; half a Redirect's Flow and a drill count
+     * when someone threw it (a dispenser's arrow is only turned).
+     */
     public static void turnBack(LivingEntity defender, Projectile projectile) {
         Vec3 motion = projectile.getDeltaMovement();
         Entity thrower = projectile.getOwner();
@@ -479,15 +577,19 @@ public final class WaterStreamStyle {
         projectile.setDeltaMovement(back.scale(Math.max(0.6, motion.length())));
         projectile.setOwner(defender);
         projectile.hurtMarked = true;
-        CombatState state = CombatStates.get(defender);
-        addFlow(defender, fight(state), FLOW_PROJECTILE);
+        boolean thrown = thrower instanceof LivingEntity;
+        if (thrown) {
+            addFlow(defender, fight(CombatStates.get(defender)), FLOW_PROJECTILE);
+        }
         defender.level().playSound(null, defender.getX(), defender.getY(), defender.getZ(), SoundEvents.PLAYER_ATTACK_SWEEP,
                 SoundSource.PLAYERS, 0.8f, 1.8f);
         if (defender.level() instanceof ServerLevel level) {
             Vfx.burst(level, Vfx.glow(PALETTE.mid(), PALETTE.edge(), 0.4f, 0.1f, 6), projectile.position(), 8, 0.2, 0.05);
         }
         if (defender instanceof Player player) {
-            Apprentices.progress(player, EVENT_REDIRECT, 1f);
+            if (thrown) {
+                Apprentices.progress(player, EVENT_REDIRECT, 1f);
+            }
             player.displayClientMessage(Component.translatable("message.noirm.water_stream.turned_back").withStyle(ChatFormatting.AQUA), true);
         }
     }

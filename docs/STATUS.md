@@ -21,7 +21,9 @@ Inuzuka hound) on top of NOIRM APX 0.1 (= v0.18.0, the baseline). Details: [`CHA
   draft; protocol unchanged, 66): Silver Fang's style. Every parry is a Redirect into Eddy that fills a Flow bar;
   many-palm moves (Flowing Palms, Rock Smash), Stone in the Stream, arrows turned back, and the Rock Smashing Fist
   ultimate, taught as three lessons by Silver Fang (`/noirm master spawn noirm:silver_fang`, no home yet). Also the
-  last review's Garou leftovers. Waits on a fresh review above 7.9 and the owner's yes to merge. Next: Void Fist.
+  last review's Garou leftovers. First review 6.5 / 7.2 / 7.8 / 6.9; round 1 fixes done (palms count once, the
+  ultimate through guards and into walls, the Stone as a slip, Flow only in live fights, `/noirm flow water`). Waits on
+  a fresh review above 7.9 and the owner's yes to merge. Next: Void Fist.
 - **Combat redesign, part 1: the flow engine, Untrained and Garou** (2026-12-16, released as v0.50.0, branch `claude/project-thread-c2oyl7`,
   PR 49, merged; protocol 66, reserved by the coordinator): built from the owner's answers on the combat redesign doc.
   Styles become **positions and strings** (each move says where it leaves you; the Nth press is the position's

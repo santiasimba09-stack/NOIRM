@@ -87,9 +87,15 @@ class FlowStyle(Style):
         self.positions.append((pid, pose, period or self.period, breathe or self.breathe, deck, finisher, mode_deck, mode_finisher))
 
     def stance_anims(self, stance_set_fn):
+        """A position's `breathe` is a dict (a two-key sway, motion._loop) or a function (name, pose, period) -> Anim
+        that builds its own idle loop (Water Stream's circling hands)."""
         out = stance_set_fn(self.key, self.base, self.period, self.breathe, self.kinds, self.lead)
         for pid, pose, period, breathe, *_ in self.positions:
-            out += stance_set_fn("%s_%s" % (self.key, pid), pose, period, breathe, (), self.lead)
+            name = "%s_%s" % (self.key, pid)
+            if callable(breathe):
+                out.append(breathe("stance_" + name, pose, period))
+            else:
+                out += stance_set_fn(name, pose, period, breathe, (), self.lead)
         if self.mode:
             mname, mpose, mperiod, mbreathe = self.mode
             out += stance_set_fn("%s_%s" % (self.key, mname), mpose, mperiod, mbreathe, (), self.lead)
@@ -398,11 +404,36 @@ EDDY = P(torso=(6, 40, 0, 3), head=(0, -34, 0), left_arm=(-90, -20, -10, 30), ri
 WATER_BREATHE = dict(torso=(1, 0, 0, 1), left_arm=(-2, 0, 0, 2), right_arm=(-2, 0, 0, 2), body=dict(pos=(0, -0.3, 0)))
 
 
-def palm_flurry(stance, palms, ribbon=False):
+def circling_hands(pitch, yaw, bend=6.0, sway=3.0):
+    """Water Stream's idle (WS2, Silver Fang's hands never stop): each open hand traces a slow circle in front of the
+    chest, the two a half turn apart, like water turning round a stone, while the torso sways with the lead hand.
+    `pitch`/`yaw`: the circle's size in degrees; `bend`: the elbow opening and closing with it. Eight keys a loop, so the
+    circle reads as round, not as a back-and-forth."""
+    import math
+    from motion import Anim
+
+    def build(name, pose, period):
+        anim = Anim(name, period, loop=True)
+        steps = 8
+        for i in range(steps + 1):
+            a = 2 * math.pi * i / steps
+            lp, ly = pitch * math.sin(a), yaw * math.cos(a)
+            rp, ry = pitch * math.sin(a + math.pi), yaw * math.cos(a + math.pi)
+            key = pose.add(left_arm=(lp, ly, 0, bend * math.sin(a)), right_arm=(rp, -ry, 0, bend * math.sin(a + math.pi)),
+                           torso=(0.8 * math.sin(2 * a), sway * math.cos(a), 0, 0.6 * math.sin(2 * a)),
+                           body=dict(pos=(0, -0.25 * (1 - math.cos(2 * a)) / 2, 0)))
+            anim.key(period * i / steps, full(key, pose), "catmullrom")
+        return anim
+    return build
+
+
+def palm_flurry(stance, palms, ribbon=False, last_double=False):
     """Many palms in one move (MoveFlow.palms): both hands drawn back, then a palm a beat, left and right in turn,
-    each one snapped out on its beat of the active frames so the arms read as a blur of open hands. The first palm is
-    the strike marker (the first hit). `ribbon`: the Rock Smashing Fist's flood, the palms fanning high, level and low
-    so the hands trace a ribbon of light instead of one line."""
+    each one snapped out on its beat of the active frames and drawn half back (chambered) before the next, so the arms
+    pump like pistons instead of sliding between poses. The first palm is the strike marker (the first hit).
+    `ribbon`: the Rock Smashing Fist's flood, the palms fanning high, level and low so the hands trace a ribbon of light.
+    `last_double`: the last beat is the one that matters (WaterStreamStyle's last palm: the hitstop, the push): both
+    hands gather at the hip half a beat before it, then drive out together and carry through past the pose."""
     from motion import Anim
 
     def build(name, t):
@@ -419,11 +450,26 @@ def palm_flurry(stance, palms, ribbon=False):
         wind = full(stance(torso=(-4, 0, 0, -2), left_arm=(-58, 38, -24, 120), right_arm=(-58, -38, 24, 120)).add(
             body=dict(pos=(0, 0.2, 1.0))), stance)
         beat = float(a) / palms
+        gather = full(stance(torso=(-6, 0, 0, -3), left_arm=(-40, 24, -20, 110), right_arm=(-40, -24, 20, 110)).add(
+            body=dict(pos=(0, 0.3, 1.2))), stance)
+        drive = full(stance(torso=(22, 0, 0, 10), left_arm=(-90, 8, -4, 0), right_arm=(-90, -8, 4, 0)).add(
+            body=dict(pos=(0, -1.4, -2.6))), stance)
+        carry = full(stance(torso=(28, 0, 0, 12), left_arm=(-84, 4, -2, 0), right_arm=(-84, -4, 2, 0)).add(
+            body=dict(pos=(0, -1.8, -3.2))), stance)
+        last = palms - 1 if last_double else palms
         anim.key(0, full(stance, left))
         anim.key(max(1.0, w - 1.0), wind, "easeOutCubic")
         anim.snapkey(w, left, hold=min(1.0, beat * 0.5))
         for i in range(1, palms):
-            anim.key(w + i * beat, beats[i % len(beats)], "snap")
+            t = w + i * beat
+            prev = beats[(i - 1) % len(beats)]
+            if i == last:
+                anim.key(t - beat * 0.5, gather, "easeOutCubic")   # the hands gather: the last palm is coming
+                anim.key(t, drive, "snap", hold=min(1.0, beat * 0.5))
+                anim.key(t + max(1.0, beat), carry, "easeOutQuad")  # and carry through past the pose
+                continue
+            anim.key(t - beat * 0.45, mix(prev, wind, 0.45), "easeOutQuad")  # chamber: half back before the next
+            anim.key(t, beats[i % len(beats)], "snap")
         anim.key(w + a + max(1.0, r * 0.4), full(stance(torso=(8, 0, 0, 3)), left), "easeOutQuad")
         anim.key(total, full(stance, left), "easeInOutSine")
         return anim
@@ -439,7 +485,7 @@ ws.fmove("ripple_palm", "jab", "still", "still", (4, 2, 4, 2), H(0, 12, 2.5, 90,
 ws.fmove("river_turn", "break", "still", "eddy", (8, 2, 6, 3), H(0, 15, 2.5, 120, 0.4, 12, 3, 0.5),
          hook(STILL, "right", twist=50, lean=14))
 # Stone in the Stream (WS9): no blow at all, the lead palm laid flat in the line of attack; the next jab slips off it
-ws.fmove("stone_in_stream", "jab", "still", "still", (2, 2, 6, 2), H(0, 0, 2.2, 100, 0.0, 4, 0, 0.1, dmg=0.2),
+ws.fmove("stone_in_stream", "jab", "still", "still", (2, 2, 6, 2), H(0, 0, 2.2, 100, 0.0, 0, 0, 0.1, dmg=0.0),
          (STILL(left_arm=(-124, 0, -6, 30)), STILL(torso=(2, 30, 0, 2), left_arm=(-100, -30, -10, 10))))
 ws.fmove("riverstone", "finisher", "still", "still", (12, 3, 8, 5),
          H(0, 25, 2.6, 110, 1.0, 16, 4, 0.9, lunge=0.4, knockdown=True, ender="knockdown"), double_palm(STILL))
@@ -462,7 +508,7 @@ ws.fmove("waterfall", "break", "torrent", "stream", (10, 2, 7, 4), H(0, 20, 2.5,
 # Rock Smash (WS4): twelve palms in a flood, a string extender (it doesn't use up a hit of the string); 50 Flow and
 # Silver Fang's second lesson, else the slot throws Torrent Palm (WaterStreamStyle.deckOverride)
 ws.fmove("rock_smash", "break", "torrent", "torrent", (10, 18, 6, 4), H(0, 4, 2.6, 110, 0.04, 8, 0, 0.15, dmg=0.14),
-         anim=palm_flurry(TORRENT, 12), palms=12)
+         anim=palm_flurry(TORRENT, 12, last_double=True), palms=12)
 ws.fmove("riverbed", "finisher", "torrent", "still", (12, 3, 8, 5), H(0, 26, 2.4, 150, 0.4, 18, 4, 1.0, knockdown=True, ender="knockdown"),
          low_sweep(TORRENT, "right", depth=5.0), start=TORRENT, sink=False)
 # Torrent's finisher before the Rock Smash lesson (WaterStreamStyle.finisherOverride)
@@ -485,14 +531,18 @@ ws.fmove("gliding_palm", "jab", "still", "stream", (4, 2, 5, 2), H(0, 10, 3.0, 9
 ws.fmove("surging_palms", "break", "still", "torrent", (9, 3, 7, 4), H(0, 20, 3.0, 110, 0.8, 12, 3, 0.7, lunge=1.2),
          double_palm(STILL, lean=28, drive=-7))
 # --- The ultimate: Water Stream Rock Smashing Fist (WS6). 100 Flow and the third lesson: the next finisher is a flood
-# of twelve palms; the last breaks their posture outright and carries them about 10 blocks (WaterStreamStyle).
+# of twelve palms; the last breaks any guard and their posture outright and carries them about 14 blocks, or slams
+# them into the wall in the way (WaterStreamStyle.ultimateLastPalm).
 ws.fmove("rock_smashing_fist", "finisher", "still", "still", (12, 24, 8, 5), H(0, 6, 2.8, 120, 0, 10, 0, 0.3, dmg=0.2),
-         anim=palm_flurry(STILL, 12, ribbon=True), palms=12)
+         anim=palm_flurry(STILL, 12, ribbon=True, last_double=True), palms=12)
 # --- The counter (every parry is a Redirect, and the counter stance answers it at once from Eddy)
 ws.move("redirect_palm", (3, 2, 5, 2), H(4.0, 18, 2.4, 120, 0.9, 12, 3, 0.6), anim=stream_redirect(EDDY))
 
-ws.position("still", STILL, {"light": "ripple_palm", "heavy": "river_turn", "third": "stone_in_stream"}, "riverstone")
-ws.position("stream", STREAM, {"light": "flowing_palms", "heavy": "undertow", "third": "silver_hook"}, "current_pin", period=40)
+# Still Water's hands circle slowly and small (calm, waiting); Stream's faster and wide (the palms already moving)
+ws.position("still", STILL, {"light": "ripple_palm", "heavy": "river_turn", "third": "stone_in_stream"}, "riverstone",
+            breathe=circling_hands(6, 8, bend=5, sway=2))
+ws.position("stream", STREAM, {"light": "flowing_palms", "heavy": "undertow", "third": "silver_hook"}, "current_pin", period=40,
+            breathe=circling_hands(12, 16, bend=10, sway=4))
 ws.position("torrent", TORRENT, {"light": "torrent_palm", "heavy": "waterfall", "third": "rock_smash"}, "riverbed", period=32)
 ws.position("eddy", EDDY, {"light": "side_palm", "heavy": "backflow", "third": "slip_stream"}, "whirlpool_palm", period=48)
 

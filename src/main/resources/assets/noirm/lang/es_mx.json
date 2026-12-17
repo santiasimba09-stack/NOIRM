@@ -7523,5 +7523,8 @@
   "perk.noirm.water_stream_ultimate.got": "Con la barra de Flujo llena, tu próximo remate es el Puño que Rompe Rocas: doce palmas, y la última rompe cualquier guardia y se los lleva lejos.",
   "apprentice.noirm.event.redirect": "redirige golpes o proyectiles con una guardia a tiempo",
   "apprentice.noirm.event.redirect_perfect": "haz redirecciones perfectas (guardia justo cuando llega el golpe)",
-  "apprentice.noirm.event.still_water": "quédate quieto en Agua quieta, en modo de combate (segundos)"
+  "apprentice.noirm.event.still_water": "quédate quieto en Agua quieta, en modo de combate (segundos)",
+  "help.noirm.combat.flow_water": "llena la barra de Flujo del Torrente de Agua (100 prepara el Puño que Rompe Rocas si Silver Fang te lo enseñó)",
+  "command.noirm.flow.water": "Flujo fijado en %s.",
+  "command.noirm.flow.not_water_stream": "Solo quien pelea con el Torrente de Agua tiene barra de Flujo. Prueba /noirm style set water_stream."
 }

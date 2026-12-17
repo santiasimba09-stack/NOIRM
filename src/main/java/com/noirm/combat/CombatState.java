@@ -335,6 +335,21 @@ public final class CombatState {
         flowPosition = position;
     }
 
+    /** Ticks the fighter is held still by a blow landing (hitstop). */
+    public int hitstop() {
+        return hitstop;
+    }
+
+    /** Which palm of a many-palm move is landing now (0: the first, or a one-palm move). */
+    public int palmBeat() {
+        return palmBeat;
+    }
+
+    /** Sets it (tests). */
+    public void setPalmBeat(int beat) {
+        palmBeat = beat;
+    }
+
     /** Sets how far into a string the fighter is (commands, tests). */
     public void setFlowString(int hits) {
         flowString = hits;

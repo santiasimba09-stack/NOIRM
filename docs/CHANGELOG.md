@@ -21,7 +21,17 @@ The second of the five new styles, in the owner's order (design: `COMBAT_DESIGN.
   doesn't count), Monster Mode's size follows the real speed modifier, a flurry teaches him once, the Mimic cache is
   keyed by value, hero leaders glow gold (a scoreboard team, removed when they're gone), the Mirror moves' names, the
   claw trail's fallback direction.
-- Tests: `WaterStreamGameTests` (14) and a hero-leader team check in the Hero Hunt test.
+- **Review round 1 fixes** (first scores 6.5 / 7.2 / 7.8 / 6.9): a many-palm move is one blow outside the fight (weapon
+  bonus shared over the palms; wear, enchantments, training and Garou's Hunger on the first palm); the ultimate's last
+  palm now comes after the engine's knockback (a new `afterHit` hook), breaks any guard (`breaksGuard`), respects
+  knockback resistance, slams into walls, holds a 5-tick hitstop and lands as a two-handed drive; Rock Smash's last
+  palm lands heavier too; palm flurries chamber between palms; Still Water and Stream idle with circling hands; the
+  Redirect leaves the attacker beside you so the counter lands; Stone in the Stream is a slip (no parry, no counter,
+  +10 Flow), not a free parry; Flow only fills standing still in a live fight; only arrows, tridents and thrown
+  weapons turn back (no Flow from an ownerless one); Garou can't copy Rock Smash or the ultimate;
+  `/noirm flow water <0-100>` (cheats).
+- Tests: `WaterStreamGameTests` (18: the ultimate from real presses, the Stone against a real jab, the last palm
+  through a guard and into a wall, one Hunger per flurry) and a hero-leader team check in the Hero Hunt test.
 
 ## 2026-12-16 — Fix: dying in combat mode no longer breaks your animations (= v0.50.1) (branch `claude/project-thread-c2oyl7`; protocol unchanged, 66)
 

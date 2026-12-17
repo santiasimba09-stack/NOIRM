@@ -731,23 +731,33 @@ Bang's art: calm, upright, a flow of palms that turns an attack aside and pours 
   Riverbed) and **Eddy**, where a Redirect leaves you (Side Palm, Backflow, Slip Stream; Whirlpool Palm). Eddy's
   moves and the counter hit 10% harder (`EDDY_DAMAGE`).
 - **Many palms:** a move can land several palms (`"palms"` in its flow block): Flowing Palms 5, Rock Smash and the
-  ultimate 12. Each palm is a hit of its own (the swing forgets who it hit on each beat); mastery, Garou's learning
-  and the finisher's slide count the move once. A move can also **pull** (`"pull"`): the Silver Hook draws them in.
+  ultimate 12. Each palm is a hit of its own (the swing forgets who it hit on each beat). Everything outside the
+  fight counts the move once, on its first palm: mastery, Garou's learning and Hunger, weapon wear and enchantments,
+  training, and a weapon's damage bonus (shared over the palms); the finisher's slide comes on the last. The last palm
+  of a flood lands heavier (a hitstop, a burst, a hands-together drive in the animation). A move can also **pull**
+  (`"pull"`): the Silver Hook draws them in.
 - **The Redirect:** the guard is a counter stance (`guard.type "counter"`, parry window ×1.4). Every parry is a
-  Redirect: the blow's own momentum carries the attacker on past you (along their line, a little aside), you turn
+  Redirect: the blow's own momentum carries the attacker on beside you (a little along their line, about a block
+  aside, still in reach of the counter), you turn
   into Eddy with a fresh string, the Redirect Palm answers at once, and Flow fills (+20; +10 more from Still Water,
-  +10 more if perfect). A **perfect** Redirect (guard raised in the first 2 ticks of the window, 3 against a slower
-  fighter) also costs them 20 posture and turns an NPC half round. Guarding from Still Water widens the parry window
+  +10 more if perfect). A **perfect** Redirect (the blow lands within 2 ticks of the guard going up, 3 against a
+  slower fighter) also costs them 20 posture and turns an NPC half round. Guarding from Still Water widens the parry window
   by 2 ticks, and perception adds up to 3 against a slower attacker.
-- **Flow** (the bar, 0–100): Redirects, turned projectiles (+10) and standing calm in Still Water (+3 a second, only in
-  a fight) fill it. A full bar glows silver (white trails, mist off the hands); a bar at least half full keeps the fight alive for 30 s.
-- **Stone in the Stream** (lesson 1): for a second, the next jab you face slips off you.
-- **Projectiles:** a guard raised in the parry window turns an arrow or kunai back at its thrower (now yours, +10
-  Flow); a later guard still facing it sends it glancing aside, slower.
+- **Flow** (the bar, 0–100): Redirects, turned projectiles (+10), a jab slid off the Stone (+10) and standing still
+  and calm in Still Water (+3 a second, only while blows are still being traded) fill it. A full bar glows silver
+  (white trails, mist off the hands). A bar at least half full keeps the fight, and so the bar, alive for 30 s after
+  the last blow (even with a weapon drawn, like Garou's limits), but it only fills in a live fight.
+  `/noirm flow water <0-100>` sets it (cheats).
+- **Stone in the Stream** (lesson 1): for a second, the next jab you face slides off the laid palm and misses. It isn't
+  a parry: no stagger, no counter, no Redirect drill, just +10 Flow and a stumble.
+- **Projectiles:** a guard raised in the parry window turns an arrow, a trident or a thrown weapon back at its thrower
+  (now yours; +10 Flow when someone threw it); a later guard still facing it sends it glancing aside, slower. Jutsu
+  and other projectiles aren't turned.
 - **Rock Smash** (lesson 2): Torrent's third slot, a twelve-palm flood for 50 Flow that doesn't use up a hit of the
   string. Without the lesson or the Flow it's a Torrent Palm, and Torrent's finisher is Crashing Current until it's taught.
 - **Rock Smashing Fist** (lesson 3, the ultimate): with a full bar, the next finisher from any position is twelve
-  palms; the last one breaks their posture outright and carries them about 10 blocks. It empties the bar.
+  palms; the last one breaks any guard and their posture outright and carries them about 14 blocks (less by their
+  knockback resistance), or slams them into the wall in the way. Garou can't copy it or Rock Smash. It empties the bar.
 - **The master:** Silver Fang (`masters/silver_fang.json`, `/noirm master spawn noirm:silver_fang`; no home in the world
   yet). Beat him in a spar for the style; his lessons are drills (20 Redirects, 60 calm seconds, 5 perfect
   Redirects) plus a spar each. NPCs of the style know all three lessons.

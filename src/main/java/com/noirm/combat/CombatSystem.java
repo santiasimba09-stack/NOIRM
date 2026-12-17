@@ -1306,10 +1306,11 @@ public final class CombatSystem {
         if ((counter || attackerState.unblockable) && (outcome == Outcome.GUARDED || outcome == Outcome.PARRIED)) {
             outcome = Outcome.HIT;
         }
-        // Water Stream's Stone in the Stream: the next jab slips off as if parried (a counter or a red tell still lands)
+        // Water Stream's Stone in the Stream: the next jab slides off the laid palm. Not a parry: nobody is staggered and
+        // no counter comes, the blow only misses (a counter or a red tell still lands). The style pays it out itself.
         if (outcome == Outcome.HIT && !counter && !attackerState.unblockable && move.hit().clinch() == CombatMove.Hit.Clinch.NONE
                 && FlowSystem.slipsOff(target, targetState, attacker, attackerState)) {
-            outcome = Outcome.PARRIED;
+            return;
         }
         // Eat It takes a guarded blow on purpose; a perfect parry is still a parry (it wins outright)
         if (outcome == Outcome.GUARDED && move.hit().clinch() == CombatMove.Hit.Clinch.NONE
@@ -1329,7 +1330,8 @@ public final class CombatSystem {
         // A fighter held in your clinch can't guard.
         boolean guarded = outcome == Outcome.GUARDED && targetState.clinchedBy != attacker;
         // A guard break shatters the guard that blocks it (a parry still beats it, above).
-        boolean guardBroken = guarded && hit.guardBreak();
+        // (or a flow style says this blow does: the Rock Smashing Fist's last palm breaks any guard)
+        boolean guardBroken = guarded && (hit.guardBreak() || FlowSystem.breaksGuard(attacker, attackerState, attackerState.moveId));
         if (guardBroken) {
             postureBreak(target, targetState);
             CombatEffects.guardBreak(attacker, target);
@@ -1409,7 +1411,10 @@ public final class CombatSystem {
         attackerState.lastHitDealt = now;
         FlowSystem.onHitLanded(attacker, attackerState, target, targetState, attackerState.moveId, move, guarded);
         CombatMove.Hit.Ender ender = guarded ? CombatMove.Hit.Ender.NONE : hit.ender();
-        applyWeaponEffects(attacker, target, guarded, firstOfSwing);
+        // a many-palm move is one blow for everything outside the fight: the weapon wears, enchantments fire and
+        // training counts on its first palm only
+        boolean firstPalm = attackerState.palmBeat == 0;
+        applyWeaponEffects(attacker, target, guarded, firstOfSwing && firstPalm);
 
         float yaw = attacker.getYHeadRot() * Mth.DEG_TO_RAD;
         float knockback = (hit.knockback() + KNOCKBACK_PER_LEVEL * EnchantmentHelper.getKnockbackBonus(attacker)) * (guarded ? 0.4f : 1f)
@@ -1452,9 +1457,10 @@ public final class CombatSystem {
             attacker.hurtMarked = true;
         }
         target.hurtMarked = true;
-        StyleLearning.onStyleHit(attacker, target);
-
-        TrainingSystem.onHitLanded(attacker, target, hit.isHeavy(), guarded);
+        if (firstPalm) {
+            StyleLearning.onStyleHit(attacker, target);
+            TrainingSystem.onHitLanded(attacker, target, hit.isHeavy(), guarded);
+        }
         if (gentleFist) {
             Byakugan.gentleFist(attacker, target, hit.isHeavy(), damage); // internal damage, closed points, chakra shut off
         }
@@ -1470,6 +1476,18 @@ public final class CombatSystem {
         if (ender != CombatMove.Hit.Ender.NONE || splatted) {
             CombatEffects.ender(attacker, target, splatted ? CombatMove.Hit.Ender.SPLAT : ender, hit);
         }
+        // last of all, after the engine's own knockback and juggle: a flow style's word on where they end up
+        FlowSystem.afterHit(attacker, attackerState, target, targetState, attackerState.moveId, guarded, damage);
+    }
+
+    /**
+     * Holds both fighters still for {@code ticks} (at least what they already have): a blow that must land with
+     * weight, like the Rock Smashing Fist's last palm.
+     */
+    static void holdHitstop(LivingEntity attacker, CombatState attackerState, LivingEntity target, CombatState targetState, int ticks) {
+        attackerState.hitstop = Math.max(attackerState.hitstop, ticks);
+        targetState.hitstop = Math.max(targetState.hitstop, ticks);
+        CombatEffects.hitstop(attacker, target, ticks);
     }
 
     /** The attacker's side of a blow's numbers: what it would do before guard, counter, armour and juggling. */
@@ -1484,7 +1502,10 @@ public final class CombatSystem {
                                  CombatMove move, boolean gentleFist) {
         CombatMove.Hit hit = move.hit();
         float posture = hit.posture() * (gentleFist ? Byakugan.GENTLE_FIST_POSTURE : 1f);
-        float damage = hit.damage() * Perception.damageMultiplier(attacker) + weaponDamage(attacker, target, hit.damage());
+        // a weapon's bonus is for the whole blow: a many-palm move shares it out over its palms
+        MoveFlow played = FlowSystem.flowFor(attacker, attackerState, attackerState.moveId, move);
+        int palms = played == null ? 1 : Math.max(1, played.palms());
+        float damage = hit.damage() * Perception.damageMultiplier(attacker) + weaponDamage(attacker, target, hit.damage()) / palms;
         // Chakra reinforcement: Reserves and CTL harden the fist (or the blade's edge); costs a little chakra.
         damage *= ChakraReinforcement.strike(attacker, target, target.position().add(0, target.getBbHeight() * 0.6, 0));
         if (attackerState.dashStrike) {
@@ -1854,7 +1875,7 @@ public final class CombatSystem {
      * A strong hit with a wall right behind the target: they slam into it instead of flying. More
      * damage, a long stun, and the wall cracks (or breaks, for strong enough fighters).
      */
-    private static boolean wallSplat(LivingEntity attacker, LivingEntity target, CombatState targetState, float damage, float knockback) {
+    static boolean wallSplat(LivingEntity attacker, LivingEntity target, CombatState targetState, float damage, float knockback) {
         Vec3 dir = Vec3.directionFromRotation(0, attacker.getYHeadRot());
         double reach = 0.6 + knockback * 1.6;
         net.minecraft.core.BlockPos wall = null;

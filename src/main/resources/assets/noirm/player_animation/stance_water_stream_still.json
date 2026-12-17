@@ -14,7 +14,55 @@
        ],
        "easing": "catmullrom"
       },
+      "0.375": {
+       "vector": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "easing": "catmullrom"
+      },
+      "0.75": {
+       "vector": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "easing": "catmullrom"
+      },
+      "1.125": {
+       "vector": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "easing": "catmullrom"
+      },
       "1.5": {
+       "vector": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "easing": "catmullrom"
+      },
+      "1.875": {
+       "vector": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "easing": "catmullrom"
+      },
+      "2.25": {
+       "vector": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "easing": "catmullrom"
+      },
+      "2.625": {
        "vector": [
         0.0,
         0.0,
@@ -40,10 +88,58 @@
        ],
        "easing": "catmullrom"
       },
+      "0.375": {
+       "vector": [
+        0.0,
+        -0.93,
+        0.0
+       ],
+       "easing": "catmullrom"
+      },
+      "0.75": {
+       "vector": [
+        0.0,
+        -1.05,
+        0.0
+       ],
+       "easing": "catmullrom"
+      },
+      "1.125": {
+       "vector": [
+        0.0,
+        -0.93,
+        0.0
+       ],
+       "easing": "catmullrom"
+      },
       "1.5": {
        "vector": [
         0.0,
-        -1.1,
+        -0.8,
+        0.0
+       ],
+       "easing": "catmullrom"
+      },
+      "1.875": {
+       "vector": [
+        0.0,
+        -0.93,
+        0.0
+       ],
+       "easing": "catmullrom"
+      },
+      "2.25": {
+       "vector": [
+        0.0,
+        -1.05,
+        0.0
+       ],
+       "easing": "catmullrom"
+      },
+      "2.625": {
+       "vector": [
+        0.0,
+        -0.93,
         0.0
        ],
        "easing": "catmullrom"
@@ -63,15 +159,63 @@
       "0.0": {
        "vector": [
         4.0,
+        18.0,
+        0.0
+       ],
+       "easing": "catmullrom"
+      },
+      "0.375": {
+       "vector": [
+        4.8,
+        17.41,
+        0.0
+       ],
+       "easing": "catmullrom"
+      },
+      "0.75": {
+       "vector": [
+        4.0,
         16.0,
+        0.0
+       ],
+       "easing": "catmullrom"
+      },
+      "1.125": {
+       "vector": [
+        3.2,
+        14.59,
         0.0
        ],
        "easing": "catmullrom"
       },
       "1.5": {
        "vector": [
-        5.0,
+        4.0,
+        14.0,
+        0.0
+       ],
+       "easing": "catmullrom"
+      },
+      "1.875": {
+       "vector": [
+        4.8,
+        14.59,
+        0.0
+       ],
+       "easing": "catmullrom"
+      },
+      "2.25": {
+       "vector": [
+        4.0,
         16.0,
+        0.0
+       ],
+       "easing": "catmullrom"
+      },
+      "2.625": {
+       "vector": [
+        3.2,
+        17.41,
         0.0
        ],
        "easing": "catmullrom"
@@ -79,7 +223,7 @@
       "3.0": {
        "vector": [
         4.0,
-        16.0,
+        18.0,
         0.0
        ],
        "easing": "catmullrom"
@@ -92,9 +236,45 @@
        ],
        "easing": "catmullrom"
       },
+      "0.375": {
+       "vector": [
+        2.6
+       ],
+       "easing": "catmullrom"
+      },
+      "0.75": {
+       "vector": [
+        2.0
+       ],
+       "easing": "catmullrom"
+      },
+      "1.125": {
+       "vector": [
+        1.4
+       ],
+       "easing": "catmullrom"
+      },
       "1.5": {
        "vector": [
-        3.0
+        2.0
+       ],
+       "easing": "catmullrom"
+      },
+      "1.875": {
+       "vector": [
+        2.6
+       ],
+       "easing": "catmullrom"
+      },
+      "2.25": {
+       "vector": [
+        2.0
+       ],
+       "easing": "catmullrom"
+      },
+      "2.625": {
+       "vector": [
+        1.4
        ],
        "easing": "catmullrom"
       },
@@ -116,7 +296,55 @@
        ],
        "easing": "catmullrom"
       },
+      "0.375": {
+       "vector": [
+        0.0,
+        -8.0,
+        0.0
+       ],
+       "easing": "catmullrom"
+      },
+      "0.75": {
+       "vector": [
+        0.0,
+        -8.0,
+        0.0
+       ],
+       "easing": "catmullrom"
+      },
+      "1.125": {
+       "vector": [
+        0.0,
+        -8.0,
+        0.0
+       ],
+       "easing": "catmullrom"
+      },
       "1.5": {
+       "vector": [
+        0.0,
+        -8.0,
+        0.0
+       ],
+       "easing": "catmullrom"
+      },
+      "1.875": {
+       "vector": [
+        0.0,
+        -8.0,
+        0.0
+       ],
+       "easing": "catmullrom"
+      },
+      "2.25": {
+       "vector": [
+        0.0,
+        -8.0,
+        0.0
+       ],
+       "easing": "catmullrom"
+      },
+      "2.625": {
        "vector": [
         0.0,
         -8.0,
@@ -139,15 +367,63 @@
       "0.0": {
        "vector": [
         -58.0,
+        -14.0,
+        14.0
+       ],
+       "easing": "catmullrom"
+      },
+      "0.375": {
+       "vector": [
+        -62.24,
+        -16.34,
+        14.0
+       ],
+       "easing": "catmullrom"
+      },
+      "0.75": {
+       "vector": [
+        -64.0,
         -22.0,
+        14.0
+       ],
+       "easing": "catmullrom"
+      },
+      "1.125": {
+       "vector": [
+        -62.24,
+        -27.66,
         14.0
        ],
        "easing": "catmullrom"
       },
       "1.5": {
        "vector": [
-        -60.0,
+        -58.0,
+        -30.0,
+        14.0
+       ],
+       "easing": "catmullrom"
+      },
+      "1.875": {
+       "vector": [
+        -53.76,
+        -27.66,
+        14.0
+       ],
+       "easing": "catmullrom"
+      },
+      "2.25": {
+       "vector": [
+        -52.0,
         -22.0,
+        14.0
+       ],
+       "easing": "catmullrom"
+      },
+      "2.625": {
+       "vector": [
+        -53.76,
+        -16.34,
         14.0
        ],
        "easing": "catmullrom"
@@ -155,7 +431,7 @@
       "3.0": {
        "vector": [
         -58.0,
-        -22.0,
+        -14.0,
         14.0
        ],
        "easing": "catmullrom"
@@ -168,9 +444,45 @@
        ],
        "easing": "catmullrom"
       },
+      "0.375": {
+       "vector": [
+        100.46
+       ],
+       "easing": "catmullrom"
+      },
+      "0.75": {
+       "vector": [
+        99.0
+       ],
+       "easing": "catmullrom"
+      },
+      "1.125": {
+       "vector": [
+        100.46
+       ],
+       "easing": "catmullrom"
+      },
       "1.5": {
        "vector": [
-        106.0
+        104.0
+       ],
+       "easing": "catmullrom"
+      },
+      "1.875": {
+       "vector": [
+        107.54
+       ],
+       "easing": "catmullrom"
+      },
+      "2.25": {
+       "vector": [
+        109.0
+       ],
+       "easing": "catmullrom"
+      },
+      "2.625": {
+       "vector": [
+        107.54
        ],
        "easing": "catmullrom"
       },
@@ -187,15 +499,63 @@
       "0.0": {
        "vector": [
         -94.0,
+        16.0,
+        -6.0
+       ],
+       "easing": "catmullrom"
+      },
+      "0.375": {
+       "vector": [
+        -89.76,
+        13.66,
+        -6.0
+       ],
+       "easing": "catmullrom"
+      },
+      "0.75": {
+       "vector": [
+        -88.0,
         8.0,
+        -6.0
+       ],
+       "easing": "catmullrom"
+      },
+      "1.125": {
+       "vector": [
+        -89.76,
+        2.34,
         -6.0
        ],
        "easing": "catmullrom"
       },
       "1.5": {
        "vector": [
-        -96.0,
+        -94.0,
+        0.0,
+        -6.0
+       ],
+       "easing": "catmullrom"
+      },
+      "1.875": {
+       "vector": [
+        -98.24,
+        2.34,
+        -6.0
+       ],
+       "easing": "catmullrom"
+      },
+      "2.25": {
+       "vector": [
+        -100.0,
         8.0,
+        -6.0
+       ],
+       "easing": "catmullrom"
+      },
+      "2.625": {
+       "vector": [
+        -98.24,
+        13.66,
         -6.0
        ],
        "easing": "catmullrom"
@@ -203,7 +563,7 @@
       "3.0": {
        "vector": [
         -94.0,
-        8.0,
+        16.0,
         -6.0
        ],
        "easing": "catmullrom"
@@ -216,9 +576,45 @@
        ],
        "easing": "catmullrom"
       },
+      "0.375": {
+       "vector": [
+        21.54
+       ],
+       "easing": "catmullrom"
+      },
+      "0.75": {
+       "vector": [
+        23.0
+       ],
+       "easing": "catmullrom"
+      },
+      "1.125": {
+       "vector": [
+        21.54
+       ],
+       "easing": "catmullrom"
+      },
       "1.5": {
        "vector": [
-        20.0
+        18.0
+       ],
+       "easing": "catmullrom"
+      },
+      "1.875": {
+       "vector": [
+        14.46
+       ],
+       "easing": "catmullrom"
+      },
+      "2.25": {
+       "vector": [
+        13.0
+       ],
+       "easing": "catmullrom"
+      },
+      "2.625": {
+       "vector": [
+        14.46
        ],
        "easing": "catmullrom"
       },
@@ -240,7 +636,55 @@
        ],
        "easing": "catmullrom"
       },
+      "0.375": {
+       "vector": [
+        10.0,
+        0.0,
+        10.0
+       ],
+       "easing": "catmullrom"
+      },
+      "0.75": {
+       "vector": [
+        10.0,
+        0.0,
+        10.0
+       ],
+       "easing": "catmullrom"
+      },
+      "1.125": {
+       "vector": [
+        10.0,
+        0.0,
+        10.0
+       ],
+       "easing": "catmullrom"
+      },
       "1.5": {
+       "vector": [
+        10.0,
+        0.0,
+        10.0
+       ],
+       "easing": "catmullrom"
+      },
+      "1.875": {
+       "vector": [
+        10.0,
+        0.0,
+        10.0
+       ],
+       "easing": "catmullrom"
+      },
+      "2.25": {
+       "vector": [
+        10.0,
+        0.0,
+        10.0
+       ],
+       "easing": "catmullrom"
+      },
+      "2.625": {
        "vector": [
         10.0,
         0.0,
@@ -264,7 +708,43 @@
        ],
        "easing": "catmullrom"
       },
+      "0.375": {
+       "vector": [
+        14.0
+       ],
+       "easing": "catmullrom"
+      },
+      "0.75": {
+       "vector": [
+        14.0
+       ],
+       "easing": "catmullrom"
+      },
+      "1.125": {
+       "vector": [
+        14.0
+       ],
+       "easing": "catmullrom"
+      },
       "1.5": {
+       "vector": [
+        14.0
+       ],
+       "easing": "catmullrom"
+      },
+      "1.875": {
+       "vector": [
+        14.0
+       ],
+       "easing": "catmullrom"
+      },
+      "2.25": {
+       "vector": [
+        14.0
+       ],
+       "easing": "catmullrom"
+      },
+      "2.625": {
        "vector": [
         14.0
        ],
@@ -288,7 +768,55 @@
        ],
        "easing": "catmullrom"
       },
+      "0.375": {
+       "vector": [
+        -10.0,
+        0.0,
+        -12.0
+       ],
+       "easing": "catmullrom"
+      },
+      "0.75": {
+       "vector": [
+        -10.0,
+        0.0,
+        -12.0
+       ],
+       "easing": "catmullrom"
+      },
+      "1.125": {
+       "vector": [
+        -10.0,
+        0.0,
+        -12.0
+       ],
+       "easing": "catmullrom"
+      },
       "1.5": {
+       "vector": [
+        -10.0,
+        0.0,
+        -12.0
+       ],
+       "easing": "catmullrom"
+      },
+      "1.875": {
+       "vector": [
+        -10.0,
+        0.0,
+        -12.0
+       ],
+       "easing": "catmullrom"
+      },
+      "2.25": {
+       "vector": [
+        -10.0,
+        0.0,
+        -12.0
+       ],
+       "easing": "catmullrom"
+      },
+      "2.625": {
        "vector": [
         -10.0,
         0.0,
@@ -312,7 +840,43 @@
        ],
        "easing": "catmullrom"
       },
+      "0.375": {
+       "vector": [
+        16.0
+       ],
+       "easing": "catmullrom"
+      },
+      "0.75": {
+       "vector": [
+        16.0
+       ],
+       "easing": "catmullrom"
+      },
+      "1.125": {
+       "vector": [
+        16.0
+       ],
+       "easing": "catmullrom"
+      },
       "1.5": {
+       "vector": [
+        16.0
+       ],
+       "easing": "catmullrom"
+      },
+      "1.875": {
+       "vector": [
+        16.0
+       ],
+       "easing": "catmullrom"
+      },
+      "2.25": {
+       "vector": [
+        16.0
+       ],
+       "easing": "catmullrom"
+      },
+      "2.625": {
        "vector": [
         16.0
        ],

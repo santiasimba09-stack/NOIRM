@@ -114,6 +114,9 @@ public final class WaterStreamGameTests {
         helper.assertTrue(CombatSystem.requestAttack(ws, AttackInput.LIGHT), "the first flurry");
         helper.runAfterDelay(40, () -> {
             helper.assertFalse(GarouMimic.knows(garou, his, palms), "five palms of one flurry are one blow to learn from");
+            float hunger = FlowSystem.hooks(garou).resource(his);
+            helper.assertTrue(hunger > 0f && hunger <= com.noirm.combat.GarouStyle.HUNGER_HIT_TAKEN + 0.01f,
+                    "and one blow's Hunger, not five: " + hunger);
             garou.setHealth(garou.getMaxHealth());
             face(ws, garou);
             state.setFlowPosition(WaterStreamStyle.STREAM);
@@ -152,9 +155,11 @@ public final class WaterStreamGameTests {
         SparringNinja ws = steady(ninja(helper, "water_stream", 1.5f, 1.9f));
         SparringNinja academy = steady(ninja(helper, "basic", 1.5f, 0.5f));
         ws.setInvulnerable(false);
+        academy.setInvulnerable(false);
         face(academy, ws);
         face(ws, academy);
         CombatState state = CombatStates.get(ws);
+        float theirs = academy.getHealth();
         boolean[] answered = {false};
         helper.runAfterDelay(2, () -> {
             CombatSystem.setGuard(ws, true); // raised as the jab starts: inside the parry window
@@ -167,6 +172,7 @@ public final class WaterStreamGameTests {
             helper.assertTrue(WaterStreamStyle.flow(state) >= armed, "a Redirect from Still Water fills " + armed + ": " + WaterStreamStyle.flow(state));
             helper.assertTrue(ws.getHealth() == ws.getMaxHealth(), "the jab took nothing");
             helper.assertTrue(answered[0], "the Redirect Palm answered");
+            helper.assertTrue(academy.getHealth() < theirs, "and landed: they stumbled beside you, not out of reach");
             clearAround(helper);
         });
     }
@@ -249,10 +255,39 @@ public final class WaterStreamGameTests {
         helper.assertFalse(WaterStreamStyle.slipsOff(ws, state, jabber, theirs), "no stone, no slip");
         WaterStreamStyle.onMoveStart(ws, state, WaterStreamStyle.STONE);
         helper.assertTrue(WaterStreamStyle.slipsOff(ws, state, jabber, theirs), "the stone: it slips off");
+        near(helper, WaterStreamStyle.FLOW_SLIP, WaterStreamStyle.flow(state), "a slip is a little Flow");
         helper.assertFalse(WaterStreamStyle.slipsOff(ws, state, jabber, theirs), "one jab, then it's spent");
         ws.discard();
         jabber.discard();
         clearAround(helper);
+    }
+
+    /**
+     * The Stone through a real jab: it misses. Not a parry: the jabber isn't staggered, no Redirect Palm answers, no
+     * Redirect drill counts; only the slip's Flow.
+     */
+    @GameTest(template = "empty", batch = "noirm_ws_stone_real", timeoutTicks = 60)
+    public static void theStoneTurnsARealJab(GameTestHelper helper) {
+        SparringNinja ws = steady(ninja(helper, "water_stream", 1.5f, 0.5f));
+        SparringNinja jabber = steady(ninja(helper, "water_stream", 1.5f, 1.9f)); // a flow jab: Ripple Palm
+        ws.setInvulnerable(false);
+        face(ws, jabber);
+        face(jabber, ws);
+        CombatState state = CombatStates.get(ws);
+        CombatState theirs = CombatStates.get(jabber);
+        WaterStreamStyle.onMoveStart(ws, state, WaterStreamStyle.STONE);
+        helper.assertTrue(CombatSystem.requestAttack(jabber, AttackInput.LIGHT), "the jab comes");
+        boolean[] staggered = {false}, answered = {false};
+        helper.succeedWhen(() -> {
+            staggered[0] |= theirs.phase() == CombatPhase.STAGGER;
+            answered[0] |= WaterStreamStyle.COUNTER.equals(state.moveId());
+            helper.assertTrue(theirs.phase() == CombatPhase.IDLE, "the jab is over");
+            helper.assertTrue(ws.getHealth() == ws.getMaxHealth(), "it slipped off: no damage");
+            near(helper, WaterStreamStyle.FLOW_SLIP, WaterStreamStyle.flow(state), "the slip's Flow, not a Redirect's");
+            helper.assertFalse(staggered[0], "not a parry: the jabber isn't staggered");
+            helper.assertFalse(answered[0], "and no counter answers it");
+            clearAround(helper);
+        });
     }
 
     /** A guard raised in time turns an arrow back at its archer (now yours, +Flow); a later guard sends it glancing. */
@@ -276,6 +311,19 @@ public final class WaterStreamGameTests {
         helper.assertFalse(WaterStreamStyle.turnsBack(plain, other) || WaterStreamStyle.glancesOff(plain, other), "another style doesn't");
         other.discard();
         plain.discard();
+        // only arrows, tridents and thrown weapons turn: a snowball (or a jutsu) doesn't
+        net.minecraft.world.entity.projectile.Snowball snowball = new net.minecraft.world.entity.projectile.Snowball(EntityType.SNOWBALL, helper.getLevel());
+        snowball.setOwner(archer);
+        snowball.setPos(ws.getX(), ws.getY() + 1.2, ws.getZ() + 0.8);
+        snowball.setDeltaMovement(0, 0, -1.5);
+        helper.assertFalse(WaterStreamStyle.turnsBack(ws, snowball) || WaterStreamStyle.glancesOff(ws, snowball), "a snowball isn't turned");
+        snowball.discard();
+        // nobody threw it (a dispenser): it goes back, but there's no Flow in it
+        Arrow stray = arrow(helper, ws, archer);
+        stray.setOwner(null);
+        WaterStreamStyle.turnBack(ws, stray);
+        near(helper, WaterStreamStyle.FLOW_PROJECTILE, WaterStreamStyle.flow(state), "an ownerless arrow adds no Flow");
+        stray.discard();
         helper.runAfterDelay(CombatSystem.parryWindow(ws) + WaterStreamStyle.ARMED_PARRY_BONUS + WaterStreamStyle.PERCEPTION_PARRY_MAX + 2, () -> {
             Arrow late = arrow(helper, ws, archer);
             Vec3 before = late.getDeltaMovement();
@@ -330,20 +378,106 @@ public final class WaterStreamGameTests {
         helper.succeed();
     }
 
-    /** The ultimate's last palm breaks their posture outright and the flood carries them off. */
+    /**
+     * The ultimate's last palm breaks their posture outright and the flood carries them off, less by their knockback
+     * resistance; with a wall in the way they slam into it instead.
+     */
     @GameTest(template = "empty", batch = "noirm_ws_ultimate")
     public static void theLastPalmCarriesThemAway(GameTestHelper helper) {
         SparringNinja ws = steady(ninja(helper, "water_stream", 1.5f, 0.5f));
         SparringNinja target = steady(ninja(helper, "basic", 1.5f, 1.7f));
+        target.setInvulnerable(false);
         face(ws, target);
-        WaterStreamStyle.ultimateLastPalm(ws, target);
+        CombatState state = CombatStates.get(ws);
+        CombatState theirs = CombatStates.get(target);
+        WaterStreamStyle.ultimateLastPalm(ws, state, target, theirs, 2f);
         Vec3 push = target.getDeltaMovement();
         helper.assertTrue(Math.abs(push.horizontalDistance() - WaterStreamStyle.ULTIMATE_PUSH) < 0.01 && push.z > 0
                 && Math.abs(push.y - WaterStreamStyle.ULTIMATE_LIFT) < 0.01, "carried away from you: " + push);
-        helper.assertTrue(CombatStates.get(target).phase() == CombatPhase.STAGGER, "their balance broken");
+        helper.assertTrue(theirs.phase() == CombatPhase.STAGGER, "their balance broken");
+        helper.assertTrue(state.hitstop() >= WaterStreamStyle.ULTIMATE_HITSTOP, "the world holds on the last palm");
+        // knockback resistance takes its share
+        target.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.KNOCKBACK_RESISTANCE).setBaseValue(0.5);
+        target.setDeltaMovement(Vec3.ZERO);
+        WaterStreamStyle.ultimateLastPalm(ws, state, target, theirs, 2f);
+        helper.assertTrue(Math.abs(target.getDeltaMovement().horizontalDistance() - WaterStreamStyle.ULTIMATE_PUSH * 0.5) < 0.01,
+                "half the push at half resistance: " + target.getDeltaMovement());
+        target.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.KNOCKBACK_RESISTANCE).setBaseValue(0.0);
+        // a wall right behind them: the flood slams them into it
+        for (int y = 1; y <= 3; y++) {
+            helper.setBlock(new net.minecraft.core.BlockPos(1, y, 2), net.minecraft.world.level.block.Blocks.STONE);
+        }
+        target.setDeltaMovement(Vec3.ZERO);
+        float health = target.getHealth();
+        WaterStreamStyle.ultimateLastPalm(ws, state, target, theirs, 2f);
+        helper.assertTrue(target.getDeltaMovement().horizontalDistance() < 0.01, "stopped by the wall: " + target.getDeltaMovement());
+        helper.assertTrue(target.getHealth() < health, "and slammed into it");
         target.discard();
         ws.discard();
         clearAround(helper);
+    }
+
+    /** Only the ultimate's last palm breaks a guard; the eleven before it don't. */
+    @GameTest(template = "empty")
+    public static void theLastPalmBreaksAGuard(GameTestHelper helper) {
+        SparringNinja ws = ninja(helper, "water_stream", 1.5f, 1.5f);
+        CombatState state = CombatStates.get(ws);
+        state.setPalmBeat(10);
+        helper.assertFalse(WaterStreamStyle.HOOKS.breaksGuard(ws, state, WaterStreamStyle.ULTIMATE), "the eleventh palm doesn't");
+        state.setPalmBeat(11);
+        helper.assertTrue(WaterStreamStyle.HOOKS.breaksGuard(ws, state, WaterStreamStyle.ULTIMATE), "the twelfth breaks any guard");
+        helper.assertFalse(WaterStreamStyle.HOOKS.breaksGuard(ws, state, WaterStreamStyle.ROCK_SMASH), "Rock Smash's doesn't");
+        state.setPalmBeat(0);
+        helper.assertTrue(WaterStreamStyle.flowOnly(WaterStreamStyle.ULTIMATE) && WaterStreamStyle.flowOnly(WaterStreamStyle.ROCK_SMASH)
+                && !WaterStreamStyle.flowOnly(WaterStreamStyle.RIPPLE_PALM), "the floods are Water Stream's alone (Mimic can't copy them)");
+        ws.discard();
+        helper.succeed();
+    }
+
+    /**
+     * The ultimate through real presses: a full bar, a string of palms, and the finisher press is the Rock Smashing
+     * Fist. The bar empties, twelve palms land, the last carries them off.
+     */
+    @GameTest(template = "empty", batch = "noirm_ws_ultimate_real", timeoutTicks = 300)
+    public static void theUltimateFromRealPresses(GameTestHelper helper) {
+        SparringNinja ws = steady(ninja(helper, "water_stream", 0.5f, 0.5f));
+        // beside the swing (out of its arc) while the string builds, so the jabs don't knock it away
+        SparringNinja target = steady(ninja(helper, "basic", 2.5f, 0.5f));
+        target.setInvulnerable(false);
+        ws.setYRot(0f);
+        ws.setYHeadRot(0f);
+        ws.setYBodyRot(0f);
+        CombatState state = CombatStates.get(ws);
+        WaterStreamStyle.setFlow(ws, WaterStreamStyle.FLOW_MAX);
+        boolean[] started = {false};
+        int[] hits = {0};
+        float[] last = {target.getHealth()};
+        double[] startZ = {0};
+        helper.onEachTick(() -> {
+            if (!started[0]) {
+                CombatSystem.requestAttack(ws, AttackInput.LIGHT);
+                if (WaterStreamStyle.ULTIMATE.equals(state.moveId()) && state.phase() == CombatPhase.WINDUP) {
+                    started[0] = true;
+                    target.teleportTo(helper.absolutePos(new net.minecraft.core.BlockPos(0, 1, 1)).getX() + 0.5,
+                            target.getY(), helper.absolutePos(new net.minecraft.core.BlockPos(0, 1, 1)).getZ() + 0.6);
+                    face(target, ws);
+                    startZ[0] = target.getZ();
+                }
+            } else {
+                if (target.getHealth() < last[0] - 1.0e-3f) {
+                    hits[0]++;
+                }
+                last[0] = target.getHealth();
+            }
+        });
+        helper.succeedWhen(() -> {
+            helper.assertTrue(started[0], "the string's last press threw the Rock Smashing Fist");
+            helper.assertTrue(WaterStreamStyle.flow(state) < WaterStreamStyle.FLOW_MAX, "the bar emptied");
+            helper.assertTrue(hits[0] >= 12, "twelve palms landed: " + hits[0]);
+            helper.assertTrue(target.getZ() - startZ[0] > 3.0, "the last carried them off: " + (target.getZ() - startZ[0]));
+            target.discard();
+            clearAround(helper);
+        });
     }
 
     // ------------------------------------------------------------ Garou's Mimic (the last review's leftovers)

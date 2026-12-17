@@ -344,6 +344,9 @@ public final class GarouStyle {
         if (!isGarou(attacker) || !FlowSystem.worthMastering(target)) {
             return; // a cow or a training dummy feeds no Hunger and trains no copied move
         }
+        if (state.palmBeat != 0) {
+            return; // a many-palm move is one blow: Hunger and practice count its first palm
+        }
         GarouMonster.onHitLanded(state, guarded, attacker.level().getGameTime());
         GarouMimic.practise(attacker, moveId, guarded);
     }
@@ -358,13 +361,14 @@ public final class GarouStyle {
         boolean broke = fight.eatBroke; // ...unless it broke his posture (he lost the gamble: nothing learned)
         fight.eating = false;
         fight.eatBroke = false;
+        // a many-palm move (Water Stream's Flowing Palms) is one blow: only its first palm feeds Hunger or teaches it
+        if (attackerState != null && attackerState.palmBeat != 0) {
+            return;
+        }
         if (!ate) {
             GarouMonster.onHitTaken(state, move, guarded, target.level().getGameTime());
         }
-        // a many-palm move (Water Stream's Flowing Palms) is one move: only its first palm counts toward learning it
-        if (attackerState == null || attackerState.palmBeat == 0) {
-            GarouMimic.watch(target, state, attacker, attackerState, moveId, move, ate ? !broke : !guarded);
-        }
+        GarouMimic.watch(target, state, attacker, attackerState, moveId, move, ate ? !broke : !guarded);
     }
 
     static void tick(LivingEntity entity, CombatState state, GarouFight fight, long now) {
