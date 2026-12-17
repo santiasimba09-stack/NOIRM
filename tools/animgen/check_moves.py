@@ -50,6 +50,22 @@ for mid, m in sorted(moves.items()):
     elif a.get("strike_hold", 0) * 20 < 1 - 0.01:
         # the game test strikePosesLandOnTheHitTick wants every strike pose held a full tick
         bad.append("%s: %s holds its strike pose %.2f ticks, under 1" % (mid, name, a.get("strike_hold", 0) * 20))
+    palms = m.get("flow", {}).get("palms", 1)
+    if palms > 1:
+        # a many-palm move: the animation snaps a palm out on every beat the game lands one (combat.MoveFlow.beatAt:
+        # an even beat apart, the last "last_gather" ticks later), so what you see is what hits
+        active = t["active"]
+        gather = min(m["flow"].get("last_gather", 0), max(0, active - palms))
+        beat = (active - gather) / float(palms)
+        snaps = set()
+        for bone in a["bones"].values():
+            for stamp, frame in bone.get("rotation", {}).items():
+                if frame.get("easing") == "snap":
+                    snaps.add(round(float(stamp) * 20, 2))
+        for i in range(palms):
+            at = t["windup"] + i * beat + (gather if i == palms - 1 else 0)
+            if not any(abs(at - s) < 0.06 for s in snaps):
+                bad.append("%s: %s snaps no palm at %.2f ticks, where the game lands palm %d" % (mid, name, at, i + 1))
 for f in glob.glob(os.path.join(STYLES, "*.json")):
     s = json.load(open(f))
     sid = os.path.basename(f)[:-5]

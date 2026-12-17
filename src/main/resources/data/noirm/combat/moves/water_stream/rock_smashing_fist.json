@@ -19,6 +19,7 @@
   "flow": {
     "from": "still",
     "weight": "finisher",
-    "palms": 12
+    "palms": 12,
+    "last_gather": 4
   }
 }

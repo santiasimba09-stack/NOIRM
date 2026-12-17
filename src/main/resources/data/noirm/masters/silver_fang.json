@@ -58,7 +58,7 @@
         {
           "type": "drill",
           "event": "redirect_perfect",
-          "amount": 5
+          "amount": 15
         },
         {
           "type": "spar"

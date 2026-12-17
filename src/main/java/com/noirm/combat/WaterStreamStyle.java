@@ -3,8 +3,10 @@ package com.noirm.combat;
 import com.noirm.Noirm;
 import com.noirm.master.Apprentices;
 import com.noirm.master.MasterPerks;
+import com.noirm.sound.NoirmSounds;
 import com.noirm.vfx.Vfx;
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
@@ -17,6 +19,7 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.entity.projectile.Projectile;
+import net.minecraft.world.entity.projectile.ThrownTrident;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.event.entity.ProjectileImpactEvent;
@@ -34,7 +37,7 @@ import net.minecraftforge.fml.common.Mod;
  *       ticks of the guard going up, or a just-frame parry) also turns an NPC's back to you and rocks its balance.</li>
  *   <li><b>Flow</b> (0-100): +{@value #FLOW_REDIRECT} per Redirect (+{@value #FLOW_ARMED} from Still Water,
  *       +{@value #FLOW_PERFECT} if perfect), +{@value #FLOW_SLIP} when a jab slides off the Stone, +{@value #FLOW_STILL}
- *       a second standing still and ready in Still Water while the fight is live. Rock Smash costs
+ *       a second standing still and ready in Still Water within {@value #STILL_WINDOW_TICKS} ticks of a blow traded with a real opponent. Rock Smash costs
  *       {@value #ROCK_SMASH_COST}. At 100, with Silver Fang's third lesson, the next finisher is the Rock Smashing Fist
  *       itself: twelve palms, and the last breaks any guard, breaks their balance outright and carries them about 14
  *       blocks (or slams them into the wall in the way). The bar empties.</li>
@@ -95,6 +98,13 @@ public final class WaterStreamStyle {
     /** The last palm holds the world this long, and slams a target that meets a wall for this many palms' damage. */
     public static final int ULTIMATE_HITSTOP = 5;
     public static final float ULTIMATE_SPLAT_PALMS = 6f;
+    /**
+     * After the last palm's hitstop the flood carries them this many ticks: a wall they meet on the way is a slam (the
+     * palm's damage times {@link #ULTIMATE_SPLAT_PALMS}), not a soft stop.
+     */
+    public static final int LAUNCH_TICKS = 24;
+    /** Still Water fills the bar only this soon after a blow traded with someone who fights back (not a dummy). */
+    public static final long STILL_WINDOW_TICKS = 60L;
     /** A fight with this much Flow in the bar lasts this long after the last blow (the bar isn't lost to a short pause). */
     public static final float FLOW_KEEP = 50f;
     public static final long FLOW_KEEP_TICKS = 600L;
@@ -110,9 +120,31 @@ public final class WaterStreamStyle {
         float flow;
         long stoneUntil;
         boolean fullAnnounced;
+        /** The ultimate's last palm, carrying its target (null when none is in flight). */
+        Launch launch;
 
         public float flow() {
             return flow;
+        }
+    }
+
+    /**
+     * The ultimate's last palm in flight: {@code target} is held still until {@code release} (the hitstop), then thrown
+     * at {@code velocity}; until {@code until} a wall it runs into slams it.
+     */
+    static final class Launch {
+        final LivingEntity target;
+        final Vec3 velocity;
+        final long release, until;
+        final float slamDamage;
+        boolean thrown;
+
+        Launch(LivingEntity target, Vec3 velocity, long release, float slamDamage) {
+            this.target = target;
+            this.velocity = velocity;
+            this.release = release;
+            this.until = release + LAUNCH_TICKS;
+            this.slamDamage = slamDamage;
         }
     }
 
@@ -195,6 +227,11 @@ public final class WaterStreamStyle {
         }
 
         @Override
+        public boolean copyable(ResourceLocation moveId) {
+            return !flowOnly(moveId);
+        }
+
+        @Override
         public boolean breaksGuard(LivingEntity attacker, CombatState state, ResourceLocation moveId) {
             return isWaterStream(attacker) && ULTIMATE.equals(moveId) && lastPalm(state, moveId);
         }
@@ -213,16 +250,15 @@ public final class WaterStreamStyle {
     /** Whether the move {@code state} is throwing is on its last palm (true for a one-palm move). */
     static boolean lastPalm(CombatState state, ResourceLocation moveId) {
         CombatMove move = CombatData.move(moveId);
-        MoveFlow flow = move == null ? null : move.flow().orElse(null);
-        return flow == null || state.palmBeat >= flow.palms() - 1;
+        return state.onLastPalm(move == null ? null : move.flow().orElse(null));
     }
 
     /**
-     * Moves only Water Stream throws: Rock Smash and the Rock Smashing Fist need the Flow bar, so another style (Garou's
-     * Mimic) can't learn or copy them.
+     * Moves only Water Stream throws: Rock Smash and the Rock Smashing Fist need the Flow bar, and the Stone is a lesson,
+     * not a blow, so another style (Garou's Mimic, his Eat It riposte) can't learn or copy them.
      */
     public static boolean flowOnly(ResourceLocation id) {
-        return ROCK_SMASH.equals(id) || ULTIMATE.equals(id);
+        return ROCK_SMASH.equals(id) || ULTIMATE.equals(id) || STONE.equals(id);
     }
 
     public static boolean isWaterStream(LivingEntity entity) {
@@ -308,11 +344,14 @@ public final class WaterStreamStyle {
 
     // ---------------------------------------------------------------- routing
 
-    /** Rock Smash needs the second lesson and 50 Flow; Stone in the Stream the first. Without them: the plain jab. */
+    /**
+     * Rock Smash needs the second lesson and 50 Flow, and isn't thrown while the ultimate is ready (it would spend the
+     * full bar); Stone in the Stream needs the first lesson. Without them: the plain palm.
+     */
     public static ResourceLocation deckOverride(LivingEntity entity, CombatState state, FlowStyle.Position position, String slot) {
         FlowStyle flow = FlowSystem.flowOf(entity);
         ResourceLocation id = flow == null ? null : FlowSystem.deckMove(entity, flow, position, slot);
-        if (ROCK_SMASH.equals(id) && !(knows(entity, PERK_ROCK_SMASH) && flow(state) >= ROCK_SMASH_COST)) {
+        if (ROCK_SMASH.equals(id) && (!(knows(entity, PERK_ROCK_SMASH) && flow(state) >= ROCK_SMASH_COST) || ultimateReady(entity, state))) {
             return TORRENT_PALM;
         }
         if (STONE.equals(id) && !knows(entity, PERK_STONE)) {
@@ -464,14 +503,68 @@ public final class WaterStreamStyle {
         CombatSystem.addPostureDamage(target, ULTIMATE_POSTURE);
         Vec3 away = target.position().subtract(attacker.position()).multiply(1, 0, 1);
         Vec3 dir = away.lengthSqr() < 1.0e-4 ? Vec3.directionFromRotation(0, attacker.getYHeadRot()) : away.normalize();
-        if (!CombatSystem.wallSplat(attacker, target, targetState, palmDamage * ULTIMATE_SPLAT_PALMS, (float) ULTIMATE_PUSH)) {
-            double resist = target.getAttribute(Attributes.KNOCKBACK_RESISTANCE) == null ? 0.0
-                    : Mth.clamp(target.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE), 0.0, 1.0);
-            double keep = 1.0 - resist;
-            target.setDeltaMovement(dir.x * ULTIMATE_PUSH * keep, ULTIMATE_LIFT * keep, dir.z * ULTIMATE_PUSH * keep);
-            target.hurtMarked = true;
-        }
+        float slam = palmDamage * ULTIMATE_SPLAT_PALMS;
         lastPalmWeight(attacker, state, target, targetState, ULTIMATE_HITSTOP, true);
+        // a wall right behind them: the palm drives them into it now
+        if (CombatSystem.wallSplat(attacker, target, targetState, slam, dir, 1.2)) {
+            return;
+        }
+        // otherwise the world holds for the hitstop, then the flood carries them (tickLaunch); a wall met in flight slams
+        double resist = target.getAttribute(Attributes.KNOCKBACK_RESISTANCE) == null ? 0.0
+                : Mth.clamp(target.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE), 0.0, 1.0);
+        double keep = 1.0 - resist;
+        Vec3 velocity = new Vec3(dir.x * ULTIMATE_PUSH * keep, ULTIMATE_LIFT * keep, dir.z * ULTIMATE_PUSH * keep);
+        target.setDeltaMovement(0, Math.min(0, target.getDeltaMovement().y), 0);
+        target.hurtMarked = true;
+        fight(state).launch = new Launch(target, velocity, attacker.level().getGameTime() + ULTIMATE_HITSTOP, slam);
+    }
+
+    /** The last palm's target, every tick of the attacker: held through the hitstop, thrown, slammed into a wall it meets. */
+    static void tickLaunch(LivingEntity attacker, CombatState state, long now) {
+        Fight f = state.fight == null ? null : state.fight.styleStateIfPresent(Fight.class);
+        Launch launch = f == null ? null : f.launch;
+        if (launch == null) {
+            return;
+        }
+        LivingEntity target = launch.target;
+        if (!target.isAlive() || target.level() != attacker.level() || now > launch.until) {
+            f.launch = null;
+            return;
+        }
+        if (now < launch.release) {
+            target.setDeltaMovement(0, Math.min(0, target.getDeltaMovement().y), 0); // the world holds
+            target.hurtMarked = true;
+            return;
+        }
+        if (!launch.thrown) {
+            launch.thrown = true;
+            target.setDeltaMovement(launch.velocity);
+            target.hurtMarked = true;
+            if (attacker.level() instanceof ServerLevel level) {
+                Vfx.burst(level, Vfx.glow(PALETTE.accent(), PALETTE.mid(), 0.5f, 0.15f, 12),
+                        target.position().add(0, target.getBbHeight() * 0.5, 0), 16, 0.4, 0.2);
+            }
+            return;
+        }
+        if (target.horizontalCollision) {
+            Vec3 dir = launch.velocity.multiply(1, 0, 1).normalize();
+            BlockPos wall = CombatSystem.wallBehind(target, dir, 1.0);
+            if (wall != null) {
+                CombatSystem.splatInto(attacker, target, CombatStates.get(target), launch.slamDamage, wall);
+            }
+            f.launch = null;
+        } else if (now % 2 == 0 && attacker.level() instanceof ServerLevel level) {
+            // the wake of the flood behind them
+            Vfx.burst(level, Vfx.glow(PALETTE.mid(), PALETTE.edge(), 0.3f, 0.1f, 8),
+                    target.position().add(0, target.getBbHeight() * 0.5, 0), 3, 0.2, 0.02);
+        }
+    }
+
+    /** Whether the ultimate's last palm is carrying someone right now (tests). */
+    public static boolean launching(LivingEntity attacker) {
+        CombatState state = CombatStates.getIfPresent(attacker);
+        Fight f = state == null || state.fight == null ? null : state.fight.styleStateIfPresent(Fight.class);
+        return f != null && f.launch != null;
     }
 
     /** The last palm of a flood lands heavier than the rest: the world holds, the water bursts, the sound drops. */
@@ -487,18 +580,19 @@ public final class WaterStreamStyle {
             }
             level.playSound(null, target.getX(), target.getY(), target.getZ(), SoundEvents.GENERIC_SPLASH, SoundSource.PLAYERS,
                     ultimate ? 1.2f : 0.8f, ultimate ? 0.6f : 0.9f);
-            level.playSound(null, target.getX(), target.getY(), target.getZ(), com.noirm.sound.NoirmSounds.SWING_HEAVY.get(),
+            level.playSound(null, target.getX(), target.getY(), target.getZ(), NoirmSounds.SWING_HEAVY.get(),
                     SoundSource.PLAYERS, 1.0f, ultimate ? 0.7f : 0.9f);
         }
     }
 
     static void everyTick(LivingEntity entity, CombatState state, long now) {
+        tickLaunch(entity, state, now);
         if (!isWaterStream(entity)) {
             return;
         }
         boolean ready = state.phase == CombatPhase.IDLE && !state.guarding && armed(state);
         boolean still = entity.getDeltaMovement().horizontalDistanceSqr() < 1.0e-3;
-        if (now % 20 == 0 && ready && still && liveFight(state, now)) {
+        if (now % 20 == 0 && ready && still && calmBetweenBlows(entity, state, now)) {
             addFlow(entity, fight(state), FLOW_STILL); // the calm between blows fills the bar
             if (entity instanceof Player player && state.combatMode) {
                 Apprentices.progress(player, EVENT_STILL, 1f); // Silver Fang's drill: a second of calm, mid-fight
@@ -511,16 +605,19 @@ public final class WaterStreamStyle {
     }
 
     /**
-     * A fight someone is still fighting: blows traded within {@link FlowSystem#FIGHT_END_TICKS}. A bar kept alive by
-     * {@link #FLOW_KEEP} is only kept, it doesn't fill.
+     * The calm between blows that fills the bar: a blow traded (or turned) within {@link #STILL_WINDOW_TICKS}, with
+     * someone who fights back and is still there (a player, a ninja, a monster: not a training dummy). Standing still
+     * on its own, or a bar kept alive by {@link #FLOW_KEEP}, fills nothing.
      */
-    static boolean liveFight(CombatState state, long now) {
+    static boolean calmBetweenBlows(LivingEntity entity, CombatState state, long now) {
         FlowFight fight = state.fight;
         if (fight == null) {
             return false;
         }
         long quiet = now - Math.max(fight.touched, Math.max(state.lastHitDealt, state.lastHitTaken));
-        return quiet <= FlowSystem.FIGHT_END_TICKS;
+        LivingEntity partner = FlowSystem.partner(entity, state);
+        return quiet <= STILL_WINDOW_TICKS && partner != null && FlowSystem.worthMastering(partner)
+                && partner.distanceToSqr(entity) <= 16 * 16;
     }
 
     // ---------------------------------------------------------------- projectiles
@@ -575,7 +672,9 @@ public final class WaterStreamStyle {
         Entity thrower = projectile.getOwner();
         Vec3 back = thrower != null ? thrower.getEyePosition().subtract(projectile.position()).normalize() : motion.normalize().scale(-1);
         projectile.setDeltaMovement(back.scale(Math.max(0.6, motion.length())));
-        projectile.setOwner(defender);
+        if (!(projectile instanceof ThrownTrident)) {
+            projectile.setOwner(defender); // now yours: it can hit its archer (a trident keeps its owner, or its Loyalty would bring it home to you)
+        }
         projectile.hurtMarked = true;
         boolean thrown = thrower instanceof LivingEntity;
         if (thrown) {

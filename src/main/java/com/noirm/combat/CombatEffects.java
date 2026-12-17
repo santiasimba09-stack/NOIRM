@@ -139,10 +139,18 @@ final class CombatEffects {
         }
     }
 
-    static void hitLanded(LivingEntity attacker, LivingEntity target, CombatMove move, boolean guarded, CombatState targetState) {
+    static void hitLanded(LivingEntity attacker, LivingEntity target, CombatMove move, boolean guarded, CombatState targetState,
+                          int palm) {
         CombatMove.Hit hit = move.hit();
         net.minecraft.world.phys.Vec3 chest = target.position().add(0, target.getBbHeight() * 0.6, 0);
-        if (!guarded) {
+        if (!guarded && palm > 0) {
+            // a flood's later palms (Water Stream): a quick patter rising in pitch, not twelve full impacts; the style
+            // lands its last palm with its own weight (WaterStreamStyle.lastPalmWeight)
+            sound(target, NoirmSounds.HIT_LIGHT.get(), 0.45f, Math.min(1.6f, 1f + 0.05f * palm));
+            if (palm % 2 == 0) {
+                com.noirm.vfx.Vfx.hit(target.level(), chest, com.noirm.vfx.Vfx.HIT, false);
+            }
+        } else if (!guarded) {
             sound(target, hit.isHeavy() ? NoirmSounds.HIT_HEAVY.get() : NoirmSounds.HIT_LIGHT.get(), 1f, 1f);
             com.noirm.vfx.Vfx.hit(target.level(), chest, com.noirm.vfx.Vfx.HIT, hit.isHeavy());
             styleImpact(attacker, target, chest, hit.isHeavy());
@@ -153,7 +161,7 @@ final class CombatEffects {
         } else {
             com.noirm.vfx.Vfx.burst(target.level(), com.noirm.vfx.Vfx.spark(0x9AC8FF, 0.15f, 6), chest, 5, 0.1, 0.25);
         }
-        float shake = guarded ? hit.shake() * 0.4f : hit.shake();
+        float shake = (guarded ? hit.shake() * 0.4f : hit.shake()) * (palm > 0 ? 0.5f : 1f);
         if (attacker instanceof ServerPlayer player) {
             NoirmNetwork.sendToPlayer(player, new Feedback(Feedback.Kind.HIT_DEALT, shake * 0.6f,
                     target.getId(), targetState.posture(), targetState.maxPosture()));

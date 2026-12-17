@@ -78,7 +78,7 @@ public final class GarouMimic {
     static boolean teaches(LivingEntity attacker, CombatState attackerState, ResourceLocation moveId, CombatMove move) {
         if (moveId == null || move == null || move.hit().clinch() != CombatMove.Hit.Clinch.NONE || isGarou(attacker)
                 || attackerState != null && attackerState.hasCounter() || !FlowSystem.bareHanded(attacker)
-                || WaterStreamStyle.flowOnly(moveId)) { // a flood paid for with Flow: nothing a Mimic button can throw
+                || !FlowSystem.copyable(attacker, moveId)) { // a flood paid for with Flow: nothing a Mimic button can throw
             return false;
         }
         // a counter is a counter whatever style throws it: the style's own, or the shared one styles without fall back on

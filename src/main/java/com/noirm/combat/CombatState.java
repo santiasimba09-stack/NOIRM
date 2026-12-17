@@ -1,6 +1,7 @@
 package com.noirm.combat;
 
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.Entity;
 
 import java.util.HashSet;
 import java.util.Set;
@@ -152,6 +153,11 @@ public final class CombatState {
      */
     int palmBeat;
     /**
+     * Who this move has touched so far (entity ids): a many-palm move is one blow for everything outside the fight, so
+     * wear, training, mastery and Garou's Hunger count a target's first contact only, whichever palm it was.
+     */
+    final Set<Integer> struckThisMove = new HashSet<>();
+    /**
      * Game time this player last pressed sneak, and whether sneak was down last tick. Garou's Eat It wants sneak pressed
      * after the guard went up, so sneak held for a third-slot move doesn't turn the next guard into an Eat It.
      */
@@ -230,6 +236,12 @@ public final class CombatState {
 
     public float timeScale() {
         return timeScale;
+    }
+
+    /** Runs this fighter's moves at {@code scale} for {@code ticks} ticks (tests: a fast fighter). */
+    public void setTimeScale(float scale, int ticks) {
+        timeScale = scale;
+        timeScaleTicks = ticks;
     }
 
     /** Entity id of the defender who sees this fighter's attack slowed (perception focus), or -1. */
@@ -348,6 +360,16 @@ public final class CombatState {
     /** Sets it (tests). */
     public void setPalmBeat(int beat) {
         palmBeat = beat;
+    }
+
+    /** Whether this move hasn't touched {@code target} yet: the blow landing now is its first contact with them. */
+    public boolean firstContact(Entity target) {
+        return !struckThisMove.contains(target.getId());
+    }
+
+    /** Whether the palm landing now is the move's last (always, for a one-palm move). */
+    public boolean onLastPalm(MoveFlow flow) {
+        return flow == null || flow.lastBeat(palmBeat);
     }
 
     /** Sets how far into a string the fighter is (commands, tests). */

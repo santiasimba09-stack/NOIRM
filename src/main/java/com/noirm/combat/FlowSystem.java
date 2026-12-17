@@ -116,6 +116,11 @@ public final class FlowSystem {
         return moveId != null && hooks(attacker).breaksGuard(attacker, state, moveId);
     }
 
+    /** Whether {@code attacker}'s {@code moveId} may be learned or thrown back by another fighter (Garou's Mimic, Eat It). */
+    static boolean copyable(LivingEntity attacker, ResourceLocation moveId) {
+        return moveId == null || hooks(attacker).copyable(moveId);
+    }
+
     /** The last word on a finished hit, after the engine's knockback (CombatSystem's hit). */
     static void afterHit(LivingEntity attacker, CombatState state, LivingEntity target, CombatState targetState,
                          ResourceLocation moveId, boolean guarded, float damage) {

@@ -52,11 +52,12 @@ class FlowStyle(Style):
         self.mode = mode
 
     def fmove(self, name, weight, frm, to, timing, hit, poses=None, anim=None, start=None, sink=True, mode=False,
-              palms=1, pull=0.0, **kw):
+              palms=1, pull=0.0, last_gather=0, **kw):
         """A flow move. `hit` is H(...) without the damage: the damage comes from the weight (N3). It ends in the
         stance of its `to` position (or its own, or the mode's stance for a `mode` move). `palms`: how many times it
         hits in its active frames (each palm is a full hit, so `dmg` is per palm); `pull`: blocks a clean hit drags
-        the target in (both go in the move's flow block, combat.MoveFlow)."""
+        the target in; `last_gather`: ticks the last palm waits past its even beat (all go in the move's flow block,
+        combat.MoveFlow; palm_flurry must be given the same gather so its keys land on the game's beats)."""
         end = self.mode[1] if mode and self.mode else self.poses.get(to or frm)
         if anim is not None and end is not None:
             anim = ending(anim, end)
@@ -71,6 +72,8 @@ class FlowStyle(Style):
             flow["palms"] = palms
         if pull:
             flow["pull"] = pull
+        if last_gather:
+            flow["last_gather"] = last_gather
         hold = ANTIC_HOLD if weight != "jab" else 0.0
         custom = anim is not None
         if custom and hold:
@@ -427,52 +430,80 @@ def circling_hands(pitch, yaw, bend=6.0, sway=3.0):
     return build
 
 
-def palm_flurry(stance, palms, ribbon=False, last_double=False):
+def palm_beats(active, palms, gather):
+    """When each palm lands, in ticks from the start of the active frames: an even beat apart, the last `gather` ticks
+    later (combat.MoveFlow.beatAt is the same rule, in the game)."""
+    gather = min(gather, max(0.0, active - palms))
+    beat = (active - gather) / float(palms)
+    times = [i * beat for i in range(palms)]
+    times[-1] += gather
+    return times, beat
+
+
+def palm_flurry(stance, palms, ribbon=False, last_double=False, gather=0):
     """Many palms in one move (MoveFlow.palms): both hands drawn back, then a palm a beat, left and right in turn,
     each one snapped out on its beat of the active frames and drawn half back (chambered) before the next, so the arms
-    pump like pistons instead of sliding between poses. The first palm is the strike marker (the first hit).
+    pump like pistons instead of sliding between poses. The first palm is the strike marker (the first hit), held a
+    full tick. The flood builds: each palm reaches a little further and leans a little deeper than the one before.
     `ribbon`: the Rock Smashing Fist's flood, the palms fanning high, level and low so the hands trace a ribbon of light.
-    `last_double`: the last beat is the one that matters (WaterStreamStyle's last palm: the hitstop, the push): both
-    hands gather at the hip half a beat before it, then drive out together and carry through past the pose."""
+    `last_double`: the last beat is the one that matters (WaterStreamStyle's last palm: the hitstop, the push): the
+    hands gather at the hip in the `gather` ticks it waits (MoveFlow.lastGather), then drive out together and carry
+    through past the pose."""
     from motion import Anim
 
     def build(name, t):
         w, a, r = t
         total = w + a + r
         anim = Anim(name, total, timing=t)
-        lunge = dict(pos=(0, -0.8, -1.5))
-        left = full(stance(torso=(14, -20, 0, 6), left_arm=(-92, 12, -6, 4), right_arm=(-62, -26, 16, 106)).add(body=lunge), stance)
-        right = full(stance(torso=(14, 20, 0, 6), right_arm=(-92, -12, 6, 4), left_arm=(-62, 26, -16, 106)).add(body=lunge), stance)
-        beats = [left, right]
+        times, beat = palm_beats(a, palms, gather if last_double else 0)
+
+        def lunge(p):
+            # the flood builds: from a short step to a deep drive over the palms
+            return dict(pos=(0, -0.8 - 0.6 * p, -1.5 - 1.1 * p))
+
+        def deeper(torso, p):
+            return (torso[0] + 8 * p,) + tuple(torso[1:])
+
+        shapes = [((14, -20, 0, 6), dict(left_arm=(-92, 12, -6, 4), right_arm=(-62, -26, 16, 106))),
+                  ((14, 20, 0, 6), dict(right_arm=(-92, -12, 6, 4), left_arm=(-62, 26, -16, 106)))]
         if ribbon:
-            beats += [full(stance(torso=(8, -26, 0, 4), left_arm=(-122, 24, -10, 6), right_arm=(-60, -30, 18, 106)).add(body=lunge), stance),
-                      full(stance(torso=(22, 26, 0, 8), right_arm=(-64, -18, 6, 6), left_arm=(-58, 30, -16, 108)).add(body=lunge), stance)]
+            shapes += [((8, -26, 0, 4), dict(left_arm=(-122, 24, -10, 6), right_arm=(-60, -30, 18, 106))),
+                       ((22, 26, 0, 8), dict(right_arm=(-64, -18, 6, 6), left_arm=(-58, 30, -16, 108)))]
+
+        def palm(i):
+            p = i / float(max(1, palms - 1))
+            torso, arms = shapes[i % len(shapes)]
+            return full(stance(torso=deeper(torso, p), **arms).add(body=lunge(p)), stance)
+
+        left = palm(0)
         wind = full(stance(torso=(-4, 0, 0, -2), left_arm=(-58, 38, -24, 120), right_arm=(-58, -38, 24, 120)).add(
             body=dict(pos=(0, 0.2, 1.0))), stance)
-        beat = float(a) / palms
-        gather = full(stance(torso=(-6, 0, 0, -3), left_arm=(-40, 24, -20, 110), right_arm=(-40, -24, 20, 110)).add(
-            body=dict(pos=(0, 0.3, 1.2))), stance)
-        drive = full(stance(torso=(22, 0, 0, 10), left_arm=(-90, 8, -4, 0), right_arm=(-90, -8, 4, 0)).add(
-            body=dict(pos=(0, -1.4, -2.6))), stance)
-        carry = full(stance(torso=(28, 0, 0, 12), left_arm=(-84, 4, -2, 0), right_arm=(-84, -4, 2, 0)).add(
-            body=dict(pos=(0, -1.8, -3.2))), stance)
+        gather_pose = full(stance(torso=(-8, 0, 0, -4), left_arm=(-36, 26, -22, 114), right_arm=(-36, -26, 22, 114)).add(
+            body=dict(pos=(0, 0.1, 0.8))), stance)
+        drive = full(stance(torso=(26, 0, 0, 12), left_arm=(-90, 8, -4, 0), right_arm=(-90, -8, 4, 0)).add(
+            body=dict(pos=(0, -1.8, -3.0))), stance)
+        carry = full(stance(torso=(32, 0, 0, 14), left_arm=(-84, 4, -2, 0), right_arm=(-84, -4, 2, 0)).add(
+            body=dict(pos=(0, -2.2, -3.6))), stance)
         last = palms - 1 if last_double else palms
+        strike_hold = 1.0  # every strike pose is held a full tick (CombatRebuildGameTests.strikePosesLandOnTheHitTick)
         anim.key(0, full(stance, left))
         anim.key(max(1.0, w - 1.0), wind, "easeOutCubic")
-        strike_hold = 1.0  # every strike pose is held a full tick (CombatRebuildGameTests.strikePosesLandOnTheHitTick)
         anim.snapkey(w, left, hold=strike_hold)
         for i in range(1, palms):
-            t = w + i * beat
-            prev = beats[(i - 1) % len(beats)]
-            # fast flurries (Rock Smash: 1.5 ticks a palm) chamber the second palm only once the first pose is released
-            chamber = max(t - beat * 0.45, w + strike_hold + 0.05) if i == 1 else t - beat * 0.45
+            at = w + times[i]
+            prev_at = w + times[i - 1]
+            prev = palm(i - 1)
             if i == last:
-                anim.key(t - beat * 0.5, gather, "easeOutCubic")   # the hands gather: the last palm is coming
-                anim.key(t, drive, "snap", hold=min(1.0, beat * 0.5))
-                anim.key(t + max(1.0, beat), carry, "easeOutQuad")  # and carry through past the pose
+                # the hands gather through the wait (pulled back past the chamber, the body sinking), then drive
+                anim.key(prev_at + max(0.6, beat * 0.5), gather_pose, "easeOutCubic")
+                anim.key(at - 0.5, mix(gather_pose, wind, 0.4), "easeInOutSine")
+                anim.key(at, drive, "snap", hold=min(1.0, beat * 0.5))
+                anim.key(at + max(1.0, beat), carry, "easeOutQuad")  # and carry through past the pose
                 continue
-            anim.key(chamber, mix(prev, wind, 0.45), "easeOutQuad")  # chamber: half back before the next
-            anim.key(t, beats[i % len(beats)], "snap")
+            # chamber: half back before the next (the second palm only once the first pose is released)
+            chamber = max(at - beat * 0.45, w + strike_hold + 0.05) if i == 1 else at - beat * 0.45
+            anim.key(chamber, mix(prev, wind, 0.45), "easeOutQuad")
+            anim.key(at, palm(i), "snap")
         anim.key(w + a + max(1.0, r * 0.4), full(stance(torso=(8, 0, 0, 3)), left), "easeOutQuad")
         anim.key(total, full(stance, left), "easeInOutSine")
         return anim
@@ -510,8 +541,8 @@ ws.fmove("waterfall", "break", "torrent", "stream", (10, 2, 7, 4), H(0, 20, 2.5,
          start=TORRENT)
 # Rock Smash (WS4): twelve palms in a flood, a string extender (it doesn't use up a hit of the string); 50 Flow and
 # Silver Fang's second lesson, else the slot throws Torrent Palm (WaterStreamStyle.deckOverride)
-ws.fmove("rock_smash", "break", "torrent", "torrent", (10, 18, 6, 4), H(0, 4, 2.6, 110, 0.04, 8, 0, 0.15, dmg=0.14),
-         anim=palm_flurry(TORRENT, 12, last_double=True), palms=12)
+ws.fmove("rock_smash", "break", "torrent", "torrent", (10, 21, 6, 4), H(0, 4, 2.6, 110, 0.04, 8, 0, 0.15, dmg=0.14),
+         anim=palm_flurry(TORRENT, 12, last_double=True, gather=3), palms=12, last_gather=3)
 ws.fmove("riverbed", "finisher", "torrent", "still", (12, 3, 8, 5), H(0, 26, 2.4, 150, 0.4, 18, 4, 1.0, knockdown=True, ender="knockdown"),
          low_sweep(TORRENT, "right", depth=5.0), start=TORRENT, sink=False)
 # Torrent's finisher before the Rock Smash lesson (WaterStreamStyle.finisherOverride)
@@ -537,7 +568,7 @@ ws.fmove("surging_palms", "break", "still", "torrent", (9, 3, 7, 4), H(0, 20, 3.
 # of twelve palms; the last breaks any guard and their posture outright and carries them about 14 blocks, or slams
 # them into the wall in the way (WaterStreamStyle.ultimateLastPalm).
 ws.fmove("rock_smashing_fist", "finisher", "still", "still", (12, 24, 8, 5), H(0, 6, 2.8, 120, 0, 10, 0, 0.3, dmg=0.2),
-         anim=palm_flurry(STILL, 12, ribbon=True, last_double=True), palms=12)
+         anim=palm_flurry(STILL, 12, ribbon=True, last_double=True, gather=4), palms=12, last_gather=4)
 # --- The counter (every parry is a Redirect, and the counter stance answers it at once from Eddy)
 ws.move("redirect_palm", (3, 2, 5, 2), H(4.0, 18, 2.4, 120, 0.9, 12, 3, 0.6), anim=stream_redirect(EDDY))
 

@@ -61,6 +61,14 @@ public interface FlowHooks {
     default void afterHit(LivingEntity attacker, CombatState state, LivingEntity target, CombatState targetState,
                           ResourceLocation moveId, boolean guarded, float damage) {}
 
+    /**
+     * Whether another fighter may learn or throw back this fighter's {@code moveId} (Garou's Mimic and his Eat It
+     * riposte). False for a move its style pays for with a resource no one else has (Water Stream's Flow floods).
+     */
+    default boolean copyable(ResourceLocation moveId) {
+        return true;
+    }
+
     /** Whether this fighter's blow with {@code moveId}, landing now, breaks a guard (the ultimate's last palm). */
     default boolean breaksGuard(LivingEntity attacker, CombatState state, ResourceLocation moveId) {
         return false;

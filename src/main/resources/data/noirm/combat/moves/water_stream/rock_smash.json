@@ -2,7 +2,7 @@
   "animation": "noirm:water_stream_rock_smash",
   "timing": {
     "windup": 10,
-    "active": 18,
+    "active": 21,
     "recovery": 6,
     "cancel_after": 4
   },
@@ -19,6 +19,7 @@
   "flow": {
     "from": "torrent",
     "weight": "break",
-    "palms": 12
+    "palms": 12,
+    "last_gather": 3
   }
 }

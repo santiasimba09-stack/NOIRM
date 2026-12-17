@@ -30,7 +30,15 @@ The second of the five new styles, in the owner's order (design: `COMBAT_DESIGN.
   +10 Flow), not a free parry; Flow only fills standing still in a live fight; only arrows, tridents and thrown
   weapons turn back (no Flow from an ownerless one); Garou can't copy Rock Smash or the ultimate;
   `/noirm flow water <0-100>` (cheats).
-- Tests: `WaterStreamGameTests` (18: the ultimate from real presses, the Stone against a real jab, the last palm
+- **Review round 2 fixes** (scores 6.6 / 7.3 / 8.2 / 7.4): the ultimate's target hangs through the hitstop, then
+  flies and slams into any wall it meets in flight (not only one right behind); its last palm waits a gather
+  (`last_gather`); the flood builds (deeper lunge, rising pitch, quieter later palms); palms after the first can't be
+  parried; a fast swing no longer skips palms (the sweep catches up); a flood counts on the first palm that touches
+  each target; Eat It respects a guard breaker and Garou can't copy or eat the Stone, Rock Smash or the ultimate; the
+  Stone lands no hit; Still Water's calm only fills within 3 s of a blow against a real opponent nearby; a turned
+  trident keeps its thrower; Rock Smash stays a Torrent Palm while the ultimate is ready; Silver Fang's last drill is
+  15 perfect Redirects. `check_moves.py` now fails a strike pose held under a tick and a palm with no snap key.
+- Tests: `WaterStreamGameTests` (22: the ultimate from real presses, the Stone against a real jab, the last palm
   through a guard and into a wall, one Hunger per flurry) and a hero-leader team check in the Hero Hunt test.
 
 ## 2026-12-16 — Fix: dying in combat mode no longer breaks your animations (= v0.50.1) (branch `claude/project-thread-c2oyl7`; protocol unchanged, 66)

@@ -14,22 +14,29 @@ import com.noirm.combat.CombatSystem;
 import com.noirm.combat.FlowStyle;
 import com.noirm.combat.FlowSystem;
 import com.noirm.combat.GarouMimic;
+import com.noirm.combat.GarouStyle;
 import com.noirm.combat.MoveFlow;
 import com.noirm.combat.StyleSystem;
 import com.noirm.combat.WaterStreamStyle;
 import com.noirm.entity.SparringNinja;
+import com.noirm.master.MasterPerks;
 import com.noirm.player.ShinobiCapability;
 import com.noirm.player.ShinobiData;
 import com.noirm.registry.NoirmEntities;
+import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Arrow;
+import net.minecraft.world.entity.projectile.Snowball;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
@@ -115,7 +122,7 @@ public final class WaterStreamGameTests {
         helper.runAfterDelay(40, () -> {
             helper.assertFalse(GarouMimic.knows(garou, his, palms), "five palms of one flurry are one blow to learn from");
             float hunger = FlowSystem.hooks(garou).resource(his);
-            helper.assertTrue(hunger > 0f && hunger <= com.noirm.combat.GarouStyle.HUNGER_HIT_TAKEN + 0.01f,
+            helper.assertTrue(hunger > 0f && hunger <= GarouStyle.HUNGER_HIT_TAKEN + 0.01f,
                     "and one blow's Hunger, not five: " + hunger);
             garou.setHealth(garou.getMaxHealth());
             face(ws, garou);
@@ -124,9 +131,121 @@ public final class WaterStreamGameTests {
             helper.assertTrue(CombatSystem.requestAttack(ws, AttackInput.LIGHT), "the second flurry");
         });
         helper.runAfterDelay(80, () -> {
-            helper.assertTrue(GarouMimic.knows(garou, his, palms), "the second flurry teaches it (" + com.noirm.combat.GarouStyle.LEARN_HITS + " hits)");
+            helper.assertTrue(GarouMimic.knows(garou, his, palms), "the second flurry teaches it (" + GarouStyle.LEARN_HITS + " hits)");
             clearAround(helper);
         });
+    }
+
+    /**
+     * Garou eats a flood's first palm (it's guardable), but answers with his own blow: Rock Smash is paid for with Flow,
+     * so his Eat It can't throw it back (CombatSystem's riposte asks FlowSystem.copyable).
+     */
+    @GameTest(template = "empty", batch = "noirm_ws_garou_eat", timeoutTicks = 120)
+    public static void garouCantThrowAFloodBack(GameTestHelper helper) {
+        SparringNinja garou = steady(ninja(helper, "garou", 1.5f, 1.7f));
+        SparringNinja ws = steady(ninja(helper, "water_stream", 1.5f, 0.5f));
+        garou.setInvulnerable(false);
+        face(ws, garou);
+        face(garou, ws);
+        CombatState his = CombatStates.get(garou);
+        CombatState state = CombatStates.get(ws);
+        CombatSystem.setGuard(garou, true);
+        garou.setShiftKeyDown(true);
+        helper.runAfterDelay(CombatSystem.PARRY_WINDOW + 3, () -> {
+            helper.assertTrue(GarouMimic.canEatIt(garou, his), "ready to eat it");
+            state.setFlowPosition(WaterStreamStyle.TORRENT);
+            WaterStreamStyle.setFlow(ws, 60f);
+            face(ws, garou);
+            helper.assertTrue(CombatSystem.requestAttack(ws, AttackInput.THIRD), "the flood comes");
+            helper.assertTrue(WaterStreamStyle.ROCK_SMASH.equals(state.moveId()), "Rock Smash: " + state.moveId());
+        });
+        helper.succeedWhen(() -> {
+            helper.assertFalse(GarouMimic.canEatIt(garou, his), "he ate a palm");
+            helper.assertTrue(his.moveId() != null && !WaterStreamStyle.ROCK_SMASH.equals(his.moveId()),
+                    "and answered with his own blow, not the flood: " + his.moveId());
+            garou.setShiftKeyDown(false);
+            clearAround(helper);
+        });
+    }
+
+    /** The Stone in the Stream lands no hit of its own: no damage, nothing for Garou's Hunger, nothing to parry. */
+    @GameTest(template = "empty", batch = "noirm_ws_stone_touch", timeoutTicks = 60)
+    public static void theStoneLandsNoHit(GameTestHelper helper) {
+        SparringNinja ws = steady(ninja(helper, "water_stream", 1.5f, 0.5f));
+        SparringNinja garou = steady(ninja(helper, "garou", 1.5f, 1.7f));
+        garou.setInvulnerable(false);
+        face(ws, garou);
+        CombatState state = CombatStates.get(ws);
+        CombatState his = CombatStates.get(garou);
+        float health = garou.getHealth();
+        helper.assertTrue(CombatData.move(WaterStreamStyle.STONE).hit().touchesNothing(), "the Stone's hit block touches nothing");
+        state.setFlowPosition(WaterStreamStyle.STILL);
+        helper.assertTrue(CombatSystem.requestAttack(ws, AttackInput.THIRD), "the Stone");
+        helper.assertTrue(WaterStreamStyle.STONE.equals(state.moveId()), "Still Water's third slot: " + state.moveId());
+        helper.runAfterDelay(20, () -> {
+            helper.assertTrue(garou.getHealth() >= health, "no damage");
+            helper.assertTrue(FlowSystem.hooks(garou).resource(his) == 0f, "no Hunger for Garou");
+            helper.assertTrue(state.phase() != CombatPhase.STAGGER, "nothing landed that could be parried");
+            clearAround(helper);
+        });
+    }
+
+    /**
+     * A fast fighter loses no palms: at double speed a flood crosses two beats some ticks, and both land. Two lanes,
+     * normal and double speed, deal the same damage.
+     */
+    @GameTest(template = "empty", batch = "noirm_ws_fast_palms", timeoutTicks = 120)
+    public static void aFastFloodLosesNoPalms(GameTestHelper helper) {
+        clearStrays(helper);
+        openFloor(helper, 0, 0, 4, 3, 3);
+        SparringNinja slow = steady(ninja(helper, "water_stream", 0.5f, 0.5f));
+        SparringNinja fast = steady(ninja(helper, "water_stream", 3.5f, 0.5f));
+        SparringNinja a = steady(ninja(helper, "basic", 0.5f, 1.7f));
+        SparringNinja b = steady(ninja(helper, "basic", 3.5f, 1.7f));
+        SparringNinja[] fighters = {slow, fast}, targets = {a, b};
+        float[] start = new float[2];
+        for (int i = 0; i < 2; i++) {
+            targets[i].setInvulnerable(false);
+            face(fighters[i], targets[i]);
+            start[i] = targets[i].getHealth();
+            CombatState state = CombatStates.get(fighters[i]);
+            state.setFlowPosition(WaterStreamStyle.TORRENT);
+            WaterStreamStyle.setFlow(fighters[i], 60f);
+        }
+        CombatStates.get(fast).setTimeScale(2f, 100);
+        for (int i = 0; i < 2; i++) {
+            helper.assertTrue(CombatSystem.requestAttack(fighters[i], AttackInput.THIRD)
+                    && WaterStreamStyle.ROCK_SMASH.equals(CombatStates.get(fighters[i]).moveId()), "Rock Smash " + i);
+        }
+        helper.runAfterDelay(60, () -> {
+            float normal = start[0] - a.getHealth(), quick = start[1] - b.getHealth();
+            helper.assertTrue(normal > 0f, "the normal flood landed: " + normal);
+            helper.assertTrue(Math.abs(quick - normal) < normal * 0.1f, "double speed, the same palms: " + quick + " vs " + normal);
+            clearAround(helper);
+        });
+    }
+
+    /** The palms are an even beat apart, and the last waits its gather: Rock Smash's beats, from its data. */
+    @GameTest(template = "empty")
+    public static void theLastPalmWaitsItsGather(GameTestHelper helper) {
+        CombatMove move = CombatData.move(WaterStreamStyle.ROCK_SMASH);
+        MoveFlow flow = move.flow().orElseThrow();
+        int active = move.timing().active(), palms = flow.palms(), gather = flow.lastGather();
+        helper.assertTrue(palms == 12 && gather >= 3, "twelve palms and a gather: " + palms + ", " + gather);
+        float beat = (active - gather) / (float) palms;
+        int last = -1;
+        for (float t = 0.1f; t <= active; t += 0.1f) {
+            int b = flow.beatAt(t, active);
+            helper.assertTrue(b >= last && b <= palms - 1, "beats only go forward: " + b + " at " + t);
+            last = b;
+        }
+        helper.assertTrue(last == palms - 1, "the last palm lands");
+        float lastAt = (palms - 1) * beat + gather;
+        helper.assertTrue(flow.beatAt(lastAt - 0.2f, active) == palms - 2, "the gather: still the eleventh palm just before");
+        helper.assertTrue(flow.beatAt(lastAt + 0.2f, active) == palms - 1, "then the last");
+        helper.assertTrue(flow.beatAt(beat * 3 + 0.1f, active) == 3, "an even beat before it");
+        // the animation agrees: its strike marker is the first palm (CombatRebuildGameTests checks the timing)
+        helper.succeed();
     }
 
     /** The Silver Hook draws them in: the target ends closer than it stood. */
@@ -312,7 +431,7 @@ public final class WaterStreamGameTests {
         other.discard();
         plain.discard();
         // only arrows, tridents and thrown weapons turn: a snowball (or a jutsu) doesn't
-        net.minecraft.world.entity.projectile.Snowball snowball = new net.minecraft.world.entity.projectile.Snowball(EntityType.SNOWBALL, helper.getLevel());
+        Snowball snowball = new Snowball(EntityType.SNOWBALL, helper.getLevel());
         snowball.setOwner(archer);
         snowball.setPos(ws.getX(), ws.getY() + 1.2, ws.getZ() + 0.8);
         snowball.setDeltaMovement(0, 0, -1.5);
@@ -377,47 +496,60 @@ public final class WaterStreamGameTests {
         same(helper, WaterStreamStyle.ULTIMATE, WaterStreamStyle.finisherOverride(player, state, torrent), "from any position");
         WaterStreamStyle.onMoveStart(player, state, WaterStreamStyle.ULTIMATE);
         helper.assertTrue(WaterStreamStyle.flow(state) == 0f, "the ultimate empties the bar");
-        helper.assertTrue(com.noirm.master.MasterPerks.has(player, WaterStreamStyle.PERK_ULTIMATE), "Silver Fang's lessons are perks");
+        helper.assertTrue(MasterPerks.has(player, WaterStreamStyle.PERK_ULTIMATE), "Silver Fang's lessons are perks");
         helper.succeed();
     }
 
     /**
-     * The ultimate's last palm breaks their posture outright and the flood carries them off, less by their knockback
-     * resistance; with a wall in the way they slam into it instead.
+     * The ultimate's last palm breaks their posture outright and holds the world for its hitstop; then the flood
+     * carries them off (about 14 blocks), less by their knockback resistance. A wall right behind them is a slam at
+     * once; a wall met in flight is a slam too. Four lanes side by side down an open floor (the arena is underground).
      */
-    @GameTest(template = "empty", batch = "noirm_ws_ultimate")
+    @GameTest(template = "empty", batch = "noirm_ws_ultimate", timeoutTicks = 100)
     public static void theLastPalmCarriesThemAway(GameTestHelper helper) {
-        SparringNinja ws = steady(ninja(helper, "water_stream", 1.5f, 0.5f));
-        SparringNinja target = steady(ninja(helper, "basic", 1.5f, 1.7f));
-        target.setInvulnerable(false);
-        face(ws, target);
-        CombatState state = CombatStates.get(ws);
-        CombatState theirs = CombatStates.get(target);
-        WaterStreamStyle.ultimateLastPalm(ws, state, target, theirs, 2f);
-        Vec3 push = target.getDeltaMovement();
-        helper.assertTrue(Math.abs(push.horizontalDistance() - WaterStreamStyle.ULTIMATE_PUSH) < 0.01 && push.z > 0
-                && Math.abs(push.y - WaterStreamStyle.ULTIMATE_LIFT) < 0.01, "carried away from you: " + push);
-        helper.assertTrue(theirs.phase() == CombatPhase.STAGGER, "their balance broken");
-        helper.assertTrue(state.hitstop() >= WaterStreamStyle.ULTIMATE_HITSTOP, "the world holds on the last palm");
-        // knockback resistance takes its share
-        target.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.KNOCKBACK_RESISTANCE).setBaseValue(0.5);
-        target.setDeltaMovement(Vec3.ZERO);
-        WaterStreamStyle.ultimateLastPalm(ws, state, target, theirs, 2f);
-        helper.assertTrue(Math.abs(target.getDeltaMovement().horizontalDistance() - WaterStreamStyle.ULTIMATE_PUSH * 0.5) < 0.01,
-                "half the push at half resistance: " + target.getDeltaMovement());
-        target.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.KNOCKBACK_RESISTANCE).setBaseValue(0.0);
-        // a wall right behind them: the flood slams them into it
-        for (int y = 1; y <= 3; y++) {
-            helper.setBlock(new net.minecraft.core.BlockPos(1, y, 2), net.minecraft.world.level.block.Blocks.STONE);
+        clearStrays(helper);
+        openFloor(helper, 0, 0, 7, 20, 3);
+        // lanes along +z: free (x 0.5), half resistance (x 2.5), a wall in flight at z 7 (x 4.5), a wall right behind (x 6.5)
+        float[] lanes = {0.5f, 2.5f, 4.5f, 6.5f};
+        SparringNinja[] ws = new SparringNinja[4], target = new SparringNinja[4];
+        for (int i = 0; i < 4; i++) {
+            ws[i] = steady(ninja(helper, "water_stream", lanes[i], 0.5f));
+            target[i] = steady(ninja(helper, "basic", lanes[i], 1.7f));
+            target[i].setInvulnerable(false);
+            face(ws[i], target[i]);
         }
-        target.setDeltaMovement(Vec3.ZERO);
-        float health = target.getHealth();
-        WaterStreamStyle.ultimateLastPalm(ws, state, target, theirs, 2f);
-        helper.assertTrue(target.getDeltaMovement().horizontalDistance() < 0.01, "stopped by the wall: " + target.getDeltaMovement());
-        helper.assertTrue(target.getHealth() < health, "and slammed into it");
-        target.discard();
-        ws.discard();
-        clearAround(helper);
+        target[1].getAttribute(Attributes.KNOCKBACK_RESISTANCE).setBaseValue(0.5);
+        for (int y = 1; y <= 3; y++) {
+            helper.setBlock(new BlockPos(4, y, 7), Blocks.STONE);
+            helper.setBlock(new BlockPos(6, y, 2), Blocks.STONE);
+        }
+        double[] startZ = new double[4];
+        float[] health = new float[4];
+        for (int i = 0; i < 4; i++) {
+            startZ[i] = target[i].getZ();
+            health[i] = target[i].getHealth();
+            WaterStreamStyle.ultimateLastPalm(ws[i], CombatStates.get(ws[i]), target[i], CombatStates.get(target[i]), 2f);
+        }
+        CombatState theirs = CombatStates.get(target[0]);
+        helper.assertTrue(theirs.phase() == CombatPhase.STAGGER, "their balance broken");
+        helper.assertTrue(CombatStates.get(ws[0]).hitstop() >= WaterStreamStyle.ULTIMATE_HITSTOP, "the world holds on the last palm");
+        helper.assertTrue(WaterStreamStyle.launching(ws[0]) && !WaterStreamStyle.launching(ws[3]), "the free one is in the flood's hands");
+        helper.assertTrue(target[3].getHealth() < health[3], "a wall right behind: slammed into it at once");
+        helper.runAfterDelay(WaterStreamStyle.ULTIMATE_HITSTOP - 1, () -> helper.assertTrue(
+                Math.abs(target[0].getZ() - startZ[0]) < 0.3, "held still through the hitstop: " + (target[0].getZ() - startZ[0])));
+        helper.runAfterDelay(WaterStreamStyle.ULTIMATE_HITSTOP + WaterStreamStyle.LAUNCH_TICKS, () -> {
+            double free = target[0].getZ() - startZ[0], resisted = target[1].getZ() - startZ[1];
+            helper.assertTrue(free > 9.0, "the flood carried them far (about 14 blocks): " + free);
+            helper.assertTrue(resisted < free * 0.7 && resisted > 2.0, "half the push at half resistance: " + resisted + " vs " + free);
+            helper.assertTrue(target[2].getZ() < helper.absolutePos(new BlockPos(4, 1, 7)).getZ() + 0.01,
+                    "the wall in flight stopped them: " + target[2].getZ());
+            helper.assertTrue(target[2].getHealth() < health[2], "and they were slammed into it");
+            for (int i = 0; i < 4; i++) {
+                target[i].discard();
+                ws[i].discard();
+            }
+            clearAround(helper);
+        });
     }
 
     /** Only the ultimate's last palm breaks a guard; the eleven before it don't. */
@@ -431,8 +563,9 @@ public final class WaterStreamGameTests {
         helper.assertTrue(WaterStreamStyle.HOOKS.breaksGuard(ws, state, WaterStreamStyle.ULTIMATE), "the twelfth breaks any guard");
         helper.assertFalse(WaterStreamStyle.HOOKS.breaksGuard(ws, state, WaterStreamStyle.ROCK_SMASH), "Rock Smash's doesn't");
         state.setPalmBeat(0);
-        helper.assertTrue(WaterStreamStyle.flowOnly(WaterStreamStyle.ULTIMATE) && WaterStreamStyle.flowOnly(WaterStreamStyle.ROCK_SMASH)
-                && !WaterStreamStyle.flowOnly(WaterStreamStyle.RIPPLE_PALM), "the floods are Water Stream's alone (Mimic can't copy them)");
+        helper.assertTrue(!WaterStreamStyle.HOOKS.copyable(WaterStreamStyle.ULTIMATE) && !WaterStreamStyle.HOOKS.copyable(WaterStreamStyle.ROCK_SMASH)
+                && !WaterStreamStyle.HOOKS.copyable(WaterStreamStyle.STONE) && WaterStreamStyle.HOOKS.copyable(WaterStreamStyle.RIPPLE_PALM),
+                "the floods and the Stone are Water Stream's alone (Mimic and Eat It can't copy them)");
         ws.discard();
         helper.succeed();
     }
@@ -443,6 +576,8 @@ public final class WaterStreamGameTests {
      */
     @GameTest(template = "empty", batch = "noirm_ws_ultimate_real", timeoutTicks = 300)
     public static void theUltimateFromRealPresses(GameTestHelper helper) {
+        clearStrays(helper);
+        openFloor(helper, 0, 0, 2, 20, 3); // the flood carries them far down +z (the arena is underground)
         SparringNinja ws = steady(ninja(helper, "water_stream", 0.5f, 0.5f));
         // beside the swing (out of its arc) while the string builds, so the jabs don't knock it away
         SparringNinja target = steady(ninja(helper, "basic", 2.5f, 0.5f));
@@ -461,8 +596,8 @@ public final class WaterStreamGameTests {
                 CombatSystem.requestAttack(ws, AttackInput.LIGHT);
                 if (WaterStreamStyle.ULTIMATE.equals(state.moveId()) && state.phase() == CombatPhase.WINDUP) {
                     started[0] = true;
-                    target.teleportTo(helper.absolutePos(new net.minecraft.core.BlockPos(0, 1, 1)).getX() + 0.5,
-                            target.getY(), helper.absolutePos(new net.minecraft.core.BlockPos(0, 1, 1)).getZ() + 0.6);
+                    target.teleportTo(helper.absolutePos(new BlockPos(0, 1, 1)).getX() + 0.5,
+                            target.getY(), helper.absolutePos(new BlockPos(0, 1, 1)).getZ() + 0.6);
                     face(target, ws);
                     startZ[0] = target.getZ();
                 }
@@ -477,7 +612,7 @@ public final class WaterStreamGameTests {
             helper.assertTrue(started[0], "the string's last press threw the Rock Smashing Fist");
             helper.assertTrue(WaterStreamStyle.flow(state) < WaterStreamStyle.FLOW_MAX, "the bar emptied");
             helper.assertTrue(hits[0] >= 12, "twelve palms landed: " + hits[0]);
-            helper.assertTrue(target.getZ() - startZ[0] > 3.0, "the last carried them off: " + (target.getZ() - startZ[0]));
+            helper.assertTrue(target.getZ() - startZ[0] > 9.0, "the last carried them far: " + (target.getZ() - startZ[0]));
             target.discard();
             clearAround(helper);
         });
@@ -516,7 +651,7 @@ public final class WaterStreamGameTests {
             if (!armed[0]) {
                 ResourceLocation copied = GarouMimic.mimicStance(garou, state);
                 helper.assertTrue(copied != null && copied.equals(theirs.stanceAnimation()), "a bare-handed stance is copied: " + copied);
-                academy.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new ItemStack(Items.IRON_SWORD));
+                academy.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.IRON_SWORD));
                 armed[0] = true;
             }
             helper.assertTrue(GarouMimic.mimicStance(garou, state) == null, "a sword stance isn't");

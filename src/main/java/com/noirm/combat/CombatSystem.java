@@ -457,8 +457,8 @@ public final class CombatSystem {
             }
         } else {
             state.phaseTime += state.timeScale * com.noirm.jutsu.ModeSystem.actionSpeed(entity);
-            if (state.phase == CombatPhase.ACTIVE) {
-                sweep(entity, state);
+            if (state.phase == CombatPhase.ACTIVE && !state.move.hit().touchesNothing()) {
+                sweep(entity, state); // a move that touches nothing (Stone in the Stream: a laid palm) lands no hit at all
             }
             if (state.phaseTime >= state.phaseLength) {
                 advance(entity, state);
@@ -813,6 +813,7 @@ public final class CombatSystem {
         state.comboFrom = null;
         state.hitThisSwing.clear();
         state.palmBeat = 0;
+        state.struckThisMove.clear();
         if (windup > 0) {
             enterPhase(entity, state, CombatPhase.WINDUP, windup);
         } else {
@@ -1240,8 +1241,26 @@ public final class CombatSystem {
     }
 
     private static void sweep(LivingEntity attacker, CombatState state) {
+        MoveFlow flow = FlowSystem.flowFor(attacker, state, state.moveId, state.move);
+        if (flow == null || flow.palms() <= 1) {
+            sweepOnce(attacker, state);
+            return;
+        }
+        // A many-palm move (MoveFlow#palms: Water Stream's floods) splits its active frames into beats; each new beat may
+        // hit the same targets again. A fast fighter (action speed) can cross more than one beat in a tick: every beat
+        // crossed still lands, in order, so no palm of the flood is lost.
+        int beat = flow.beatAt(state.phaseTime, state.phaseLength);
+        ResourceLocation moveId = state.moveId;
+        sweepOnce(attacker, state);
+        while (state.palmBeat < beat && state.phase == CombatPhase.ACTIVE && moveId.equals(state.moveId)) {
+            state.palmBeat++;
+            state.hitThisSwing.clear();
+            sweepOnce(attacker, state);
+        }
+    }
+
+    private static void sweepOnce(LivingEntity attacker, CombatState state) {
         CombatMove.Hit hit = state.move.hit();
-        palmBeat(attacker, state);
         float range = hit.range() + com.noirm.senjutsu.SageMode.reachBonus(attacker); // Sage Mode's aura reaches a little further
         AABB area = attacker.getBoundingBox().inflate(range + 1);
         int sweeping = sweepingLevel(attacker);
@@ -1263,23 +1282,6 @@ public final class CombatSystem {
             level.sendParticles(net.minecraft.core.particles.ParticleTypes.SWEEP_ATTACK, front.x, front.y, front.z, 1, 0, 0, 0, 0);
             level.playSound(null, attacker.getX(), attacker.getY(), attacker.getZ(), com.noirm.sound.NoirmSounds.SWING_HEAVY.get(),
                     attacker.getSoundSource(), 1f, 1f);
-        }
-    }
-
-    /**
-     * A many-palm move ({@link MoveFlow#palms}: Water Stream's Flowing Palms) splits its active frames into beats; each new
-     * beat may hit the same targets again, so one swing lands every palm on whoever stays in front of it.
-     */
-    private static void palmBeat(LivingEntity attacker, CombatState state) {
-        MoveFlow flow = FlowSystem.flowFor(attacker, state, state.moveId, state.move);
-        int palms = flow == null ? 1 : flow.palms();
-        if (palms <= 1) {
-            return;
-        }
-        int beat = Math.min(palms - 1, (int) Math.floor(Math.max(0f, state.phaseTime - 0.001f) * palms / Math.max(1f, state.phaseLength)));
-        if (beat != state.palmBeat) {
-            state.palmBeat = beat;
-            state.hitThisSwing.clear();
         }
     }
 
@@ -1306,6 +1308,11 @@ public final class CombatSystem {
         if ((counter || attackerState.unblockable) && (outcome == Outcome.GUARDED || outcome == Outcome.PARRIED)) {
             outcome = Outcome.HIT;
         }
+        // A flood's later palms come too close together to time: only its first palm can be parried, the rest are
+        // guarded (or dodged), so a flood that has started keeps pouring through a parry.
+        if (outcome == Outcome.PARRIED && attackerState.palmBeat > 0) {
+            outcome = Outcome.GUARDED;
+        }
         // Water Stream's Stone in the Stream: the next jab slides off the laid palm. Not a parry: nobody is staggered and
         // no counter comes, the blow only misses (a counter or a red tell still lands). The style pays it out itself.
         if (outcome == Outcome.HIT && !counter && !attackerState.unblockable && move.hit().clinch() == CombatMove.Hit.Clinch.NONE
@@ -1313,8 +1320,8 @@ public final class CombatSystem {
             return;
         }
         // Eat It takes a guarded blow on purpose; a perfect parry is still a parry (it wins outright)
-        if (outcome == Outcome.GUARDED && move.hit().clinch() == CombatMove.Hit.Clinch.NONE
-                && !move.hit().guardBreak() && FlowSystem.canEatIt(target, targetState)) {
+        if (outcome == Outcome.GUARDED && move.hit().clinch() == CombatMove.Hit.Clinch.NONE && !move.hit().guardBreak()
+                && !FlowSystem.breaksGuard(attacker, attackerState, attackerState.moveId) && FlowSystem.canEatIt(target, targetState)) {
             eatIt(attacker, attackerState, target, targetState, move);
             return;
         }
@@ -1413,7 +1420,7 @@ public final class CombatSystem {
         CombatMove.Hit.Ender ender = guarded ? CombatMove.Hit.Ender.NONE : hit.ender();
         // a many-palm move is one blow for everything outside the fight: the weapon wears, enchantments fire and
         // training counts on its first palm only
-        boolean firstPalm = attackerState.palmBeat == 0;
+        boolean firstPalm = attackerState.firstContact(target);
         applyWeaponEffects(attacker, target, guarded, firstOfSwing && firstPalm);
 
         float yaw = attacker.getYHeadRot() * Mth.DEG_TO_RAD;
@@ -1472,12 +1479,13 @@ public final class CombatSystem {
         attackerState.hitstop = Math.max(attackerState.hitstop, hitstop);
         targetState.hitstop = Math.max(targetState.hitstop, hitstop);
         CombatEffects.hitstop(attacker, target, hitstop);
-        CombatEffects.hitLanded(attacker, target, move, guarded, targetState);
+        CombatEffects.hitLanded(attacker, target, move, guarded, targetState, attackerState.palmBeat);
         if (ender != CombatMove.Hit.Ender.NONE || splatted) {
             CombatEffects.ender(attacker, target, splatted ? CombatMove.Hit.Ender.SPLAT : ender, hit);
         }
         // last of all, after the engine's own knockback and juggle: a flow style's word on where they end up
         FlowSystem.afterHit(attacker, attackerState, target, targetState, attackerState.moveId, guarded, damage);
+        attackerState.struckThisMove.add(target.getId());
     }
 
     /**
@@ -1559,6 +1567,7 @@ public final class CombatSystem {
         attackerState.lastHitDealt = now;
         FlowSystem.ateIt(target, targetState, hurt ? damage : 0f, broke);
         FlowSystem.onHitLanded(attacker, attackerState, target, targetState, attackerState.moveId, move, true);
+        attackerState.struckThisMove.add(target.getId()); // an eaten palm is the flood's first contact too
         attackerState.hitstop = Math.max(attackerState.hitstop, 3);
         targetState.hitstop = Math.max(targetState.hitstop, 3);
         CombatEffects.hitstop(attacker, target, 3);
@@ -1571,7 +1580,7 @@ public final class CombatSystem {
         targetState.riposte = true;
         // he copies a fist, not a sword: an armed blow gets his own counter back instead
         targetState.riposteMove = copied != null && copied.hit().clinch() == CombatMove.Hit.Clinch.NONE
-                && FlowSystem.bareHanded(attacker) ? copy : null;
+                && FlowSystem.bareHanded(attacker) && FlowSystem.copyable(attacker, copy) ? copy : null;
         if (!startAttack(target, targetState, AttackInput.LIGHT)) {
             targetState.riposte = false;
             targetState.riposteMove = null;
@@ -1876,20 +1885,35 @@ public final class CombatSystem {
      * damage, a long stun, and the wall cracks (or breaks, for strong enough fighters).
      */
     static boolean wallSplat(LivingEntity attacker, LivingEntity target, CombatState targetState, float damage, float knockback) {
-        Vec3 dir = Vec3.directionFromRotation(0, attacker.getYHeadRot());
-        double reach = 0.6 + knockback * 1.6;
-        net.minecraft.core.BlockPos wall = null;
+        return wallSplat(attacker, target, targetState, damage, Vec3.directionFromRotation(0, attacker.getYHeadRot()),
+                0.6 + knockback * 1.6);
+    }
+
+    /** The same, looking for the wall along {@code dir} (horizontal) up to {@code reach} blocks behind the target. */
+    static boolean wallSplat(LivingEntity attacker, LivingEntity target, CombatState targetState, float damage, Vec3 dir, double reach) {
+        net.minecraft.core.BlockPos wall = wallBehind(target, dir, reach);
+        if (wall == null) {
+            return false;
+        }
+        splatInto(attacker, target, targetState, damage, wall);
+        return true;
+    }
+
+    /** The first solid block within {@code reach} of {@code target} along {@code dir}, at chest height (null: none). */
+    static net.minecraft.core.BlockPos wallBehind(LivingEntity target, Vec3 dir, double reach) {
         for (double d = 0.4; d <= reach; d += 0.3) {
             Vec3 at = target.position().add(dir.x * (d + target.getBbWidth() / 2), 0.9, dir.z * (d + target.getBbWidth() / 2));
             net.minecraft.core.BlockPos pos = net.minecraft.core.BlockPos.containing(at);
             if (target.level().getBlockState(pos).blocksMotion()) {
-                wall = pos;
-                break;
+                return pos;
             }
         }
-        if (wall == null) {
-            return false;
-        }
+        return null;
+    }
+
+    /** Slams {@code target} into {@code wall}: more damage, a long stun, and the wall cracks (or breaks). */
+    static void splatInto(LivingEntity attacker, LivingEntity target, CombatState targetState, float damage,
+                          net.minecraft.core.BlockPos wall) {
         target.setDeltaMovement(Vec3.ZERO);
         applyingHit = true;
         try {
@@ -1906,7 +1930,6 @@ public final class CombatSystem {
             com.noirm.world.Destruction.smashWall(level, wall, damage / 6f * (taijutsu / 10f));
         }
         CombatEffects.wallSplat(target, Vec3.atCenterOf(wall));
-        return true;
     }
 
     /** Gentle Fist: chakra knocked out of the target's network. NPCs lose posture instead. */
