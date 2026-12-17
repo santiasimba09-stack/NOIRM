@@ -321,6 +321,7 @@ public class Snake extends TamableAnimal implements Summoned {
                 coiled.setDeltaMovement(0, Math.min(0, coiled.getDeltaMovement().y), 0);
                 coiled.hurtMarked = true;
                 if ((now - coilUntil) % 10 == 0) {
+                    // blow: the squeeze of a coil wrapped round its target
                     coiled.hurt(damageSources().mobAttack(this), (float) getAttributeValue(Attributes.ATTACK_DAMAGE) * 0.25f);
                 }
             }
@@ -367,7 +368,7 @@ public class Snake extends TamableAnimal implements Summoned {
             Vec3 push = e.position().subtract(position()).multiply(1, 0, 1).normalize().scale(1.4);
             e.push(push.x, 0.5, push.z);
             e.hurtMarked = true;
-            e.hurt(damageSources().mobAttack(this), (float) getAttributeValue(Attributes.ATTACK_DAMAGE) * 0.6f);
+            com.noirm.combat.CombatSystem.techniqueHurt(e, damageSources().mobAttack(this), (float) getAttributeValue(Attributes.ATTACK_DAMAGE) * 0.6f);
         }
     }
 

@@ -1,6 +1,7 @@
 package com.noirm.combat;
 
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 
 /**
@@ -53,6 +54,26 @@ public interface FlowHooks {
 
     /** This fighter landed {@code moveId} on {@code target} ({@code guarded}: on a guard). */
     default void onHitLanded(LivingEntity attacker, CombatState state, LivingEntity target, ResourceLocation moveId, boolean guarded) {}
+
+    /**
+     * The whole hit is done (damage, knockback, juggle, stagger): a last word on where {@code target} ends up, after the
+     * engine's own push (the Rock Smashing Fist's last palm carries them away). {@code damage}: what the blow dealt.
+     */
+    default void afterHit(LivingEntity attacker, CombatState state, LivingEntity target, CombatState targetState,
+                          ResourceLocation moveId, boolean guarded, float damage) {}
+
+    /**
+     * Whether another fighter may learn or throw back this fighter's {@code moveId} (Garou's Mimic and his Eat It
+     * riposte). False for a move its style pays for with a resource no one else has (Water Stream's Flow floods).
+     */
+    default boolean copyable(ResourceLocation moveId) {
+        return true;
+    }
+
+    /** Whether this fighter's blow with {@code moveId}, landing now, breaks a guard (the ultimate's last palm). */
+    default boolean breaksGuard(LivingEntity attacker, CombatState state, ResourceLocation moveId) {
+        return false;
+    }
 
     /** This fighter was hit by {@code attacker}'s {@code moveId}. */
     default void onHitTaken(LivingEntity target, CombatState state, LivingEntity attacker, CombatState attackerState,
@@ -122,7 +143,86 @@ public interface FlowHooks {
         return 0f;
     }
 
+    // ---------------------------------------------------------------- the guard (Water Stream's Redirect)
+
+    /** Extra parry-window ticks against {@code attacker} (Water Stream: a guard raised in Still Water, and a slower eye). */
+    default int parryBonus(LivingEntity defender, Entity attacker) {
+        return 0;
+    }
+
+    /** A parry this many ticks after the guard went up counts as perfect for {@link #onParried}, or -1 for none. */
+    default int perfectWindow(LivingEntity defender, LivingEntity attacker) {
+        return -1;
+    }
+
+    /**
+     * This fighter parried {@code attacker}'s blow ({@code perfect}: a just-frame parry, or inside
+     * {@link #perfectWindow}). Runs after the parry's own stagger and before a counter stance's riposte.
+     */
+    default void onParried(LivingEntity defender, CombatState state, LivingEntity attacker, CombatState attackerState, boolean perfect) {}
+
+    /**
+     * The blow {@code attacker} is throwing is about to be parried by a fighter of this style: whether it turns as a light
+     * one (read as thrown, before the parry staggers them; kept as {@code CombatState.parriedLight}). Water Stream sends a
+     * single light blow back as a light answer, bare or bladed.
+     */
+    default boolean turnsLight(LivingEntity attacker, CombatState attackerState) {
+        return false;
+    }
+
+    /**
+     * Whether {@code defender}'s guard may parry at all right now (false: inside the window it only guards). Water Stream
+     * shuts it for a tapped guard ({@link WaterStreamStyle#tapLocked}).
+     */
+    default boolean parryAllowed(LivingEntity defender, CombatState state) {
+        return true;
+    }
+
+    /** Whether anything could slide off this fighter right now (the Stone is laid): checked before any blow is weighed. */
+    default boolean slipReady(LivingEntity target, CombatState state) {
+        return false;
+    }
+
+    /**
+     * A clean hit from {@code attacker} is coming: whether it slides off this fighter and misses (Water Stream's Stone in
+     * the Stream turns the next jab aside). Not a parry: the style pays out whatever it gives, nobody is staggered.
+     */
+    default boolean slipsOff(LivingEntity target, CombatState state, LivingEntity attacker, CombatState attackerState) {
+        return false;
+    }
+
+    /** This fighter parried a shot (a projectile its guard didn't turn back): nobody is in reach to answer. */
+    default void onShotParried(LivingEntity defender, CombatState state, net.minecraft.world.entity.Entity shooter) {}
+
+    /** A many-palm move throws palm {@code beat} (0 first), landing or not: for what every palm shows. */
+    default void onPalm(LivingEntity attacker, CombatState state, ResourceLocation moveId, int beat) {}
+
+    /** This fighter's own blow was just parried (after the parry's stagger): a style's cost, kept or lost. */
+    default void onBlowParried(LivingEntity attacker, CombatState state, LivingEntity defender) {}
+
+    /**
+     * A guarded blow is landing on this fighter (a guard up, outside the parry window): what share of the guarded
+     * damage and posture still reaches it (1 = all of it). Water Stream's Still Water turns some of it aside.
+     */
+    default float guardGlance(LivingEntity defender, CombatState state, LivingEntity attacker) {
+        return 1f;
+    }
+
     // ---------------------------------------------------------------- positions
+
+    /**
+     * Any move started by a fighter of this style ({@code flow}: the flow it plays with, null for a move with none, such
+     * as the counter a parry answers with or a grab): a cost, a set-up, a string extender.
+     */
+    default void onMoveStart(LivingEntity entity, CombatState state, ResourceLocation id, MoveFlow flow) {}
+
+    /** A finisher that replaces {@code position}'s own right now (Water Stream's ultimate at full Flow), or null. */
+    default ResourceLocation finisherOverride(LivingEntity entity, CombatState state, FlowStyle.Position position) {
+        return null;
+    }
+
+    /** Every tick for the style in hand, fight or not (Water Stream counts quiet seconds in Still Water). */
+    default void everyTick(LivingEntity entity, CombatState state, long now) {}
 
     /**
      * The flow a move without one plays with when this fighter throws it (Garou's learned moves thrown from Mimic chain

@@ -1,6 +1,6 @@
 # Project status
 
-_Last updated: 2026-12-16 · main at 0.50.1 (combat redesign part 1, plus the fix for animations breaking after a death in combat mode) · protocol 66 (59 held for wave 6) · a short dashboard: history lives in
+_Last updated: 2026-12-17 · main at 0.50.1 (combat redesign part 1, plus the fix for animations breaking after a death in combat mode) · protocol 66 (59 held for wave 6) · a short dashboard: history lives in
 
 [`status/history.md`](status/history.md) and [`CHANGELOG.md`](CHANGELOG.md)._
 
@@ -17,6 +17,16 @@ Inuzuka hound) on top of NOIRM APX 0.1 (= v0.18.0, the baseline). Details: [`CHA
 
 ## In progress
 
+- **Combat redesign, part 2: Water Stream Rock Smashing Fist** (2026-12-17, branch `claude/project-thread-c2oyl7`, PR 51,
+  draft; protocol unchanged, 66): Silver Fang's style. Every parry is a Redirect into Eddy that fills a Flow bar;
+  many-palm moves (Flowing Palms, Rock Smash), Stone in the Stream, arrows turned back, and the Rock Smashing Fist
+  ultimate, taught as three lessons by Silver Fang (`/noirm master spawn noirm:silver_fang`, no home yet). Also the
+  last review's Garou leftovers. First review 6.5 / 7.2 / 7.8 / 6.9; round 1 fixes done (palms count once, the
+  ultimate through guards and into walls, the Stone as a slip, Flow only in live fights, `/noirm flow water`). Round 2
+  (6.6 / 7.3 / 8.2 / 7.4), 3 (7.2 / 7.5 / 8.1 / 7.3), 4 (7.2 / 7.4 / 7.6 / 7.5), 5 (7.6 / 8.0 / 8.0 / 7.8), 6 (7.8 / 8.1 / 8.2 / 7.6) 7 (7.6 / 7.6 / 8.1 / 7.8), 8 (7.6 / 7.5 / 8.0 / 7.5), 9 (7.6 / 7.5 / 8.0 / 7.6) 10 (7.6 / 7.6 / 8.0 / 7.7) 11 (7.4 / 7.3 / 7.8 / 7.5) and 12 (7.6 / 7.6 / 8.0 / 7.7) fixes: the ultimate's flight and slam,
+  palm gathers, first-contact counting, refunds, quiet later palms, the Stone against any jab and whole floods, held
+  turns, the glance, turned force, NPC calm, open-hand circling palms, cry-only muting, slips kept per thrower, shot parries, ghost hands drawn as hands, blows in reach, mobs' own swings and held turns, the weapon edge, follow-throughs before the chain cut, techniques as shots, one pay rule for lesser turns, arcs, the tap lock, a Stone as long as its pose, Bang's own guard pose, a whirlpool sweep, bigger ghost hands, the style split into Vfx and Launch classes. Waits on
+  a fresh review above 7.9 and the owner's yes to merge. Next: Void Fist.
 - **Combat redesign, part 1: the flow engine, Untrained and Garou** (2026-12-16, released as v0.50.0, branch `claude/project-thread-c2oyl7`,
   PR 49, merged; protocol 66, reserved by the coordinator): built from the owner's answers on the combat redesign doc.
   Styles become **positions and strings** (each move says where it leaves you; the Nth press is the position's

@@ -163,7 +163,9 @@ class Anim:
                 if has_pos:
                     pos[stamp] = frame([round(v, 2) for v in b.get("pos", Z3)])
                 if has_bend:
-                    bend[stamp] = frame([round(b.get("bend", 0.0), 2)])
+                    # an elbow never bends backwards: an overshoot or an idle sway past straight stays straight
+                    value = b.get("bend", 0.0)
+                    bend[stamp] = frame([round(max(0.0, value) if "arm" in bone else value, 2)])
             entry = {"rotation": rot}
             if has_pos:
                 entry["position"] = pos

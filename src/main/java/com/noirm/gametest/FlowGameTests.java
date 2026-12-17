@@ -848,9 +848,14 @@ public final class FlowGameTests {
                     instanceof net.minecraft.network.chat.contents.TranslatableContents t
                     && t.getKey().equals(HeroHunt.isLeader(hero) ? "hero.noirm.leader.c" : "hero.noirm.rank.c"),
                     "wave 1 are C-Class heroes (its leader titled so): " + hero.getCustomName());
+            var board = helper.getLevel().getScoreboard();
+            helper.assertTrue(HeroHunt.isLeader(hero) && board.getPlayersTeam(hero.getScoreboardName()) != null
+                    && HeroHunt.LEADER_TEAM.equals(board.getPlayersTeam(hero.getScoreboardName()).getName()),
+                    "the wave's leader is in the gold team (it colours the glowing outline)");
             HeroHunt.tick(helper.getLevel(), player, hunt);
             helper.assertTrue(hunt.heroes.contains(hero.getUUID()), "a hero still standing keeps the wave up");
             helper.assertTrue(HeroHunt.skipWave(player) == 1 && hunt.heroes.size() == HeroHunt.WAVE_SIZE[1], "wave 2: two heroes");
+            helper.assertTrue(board.getPlayersTeam(hero.getScoreboardName()) == null, "a leader gone for good leaves the gold team");
             helper.assertTrue(HeroHunt.skipWave(player) == 2 && hunt.heroes.size() == HeroHunt.WAVE_SIZE[2], "wave 3: three heroes");
             int ryo = com.noirm.economy.Ryo.balance(player);
             helper.assertTrue(HeroHunt.skipWave(player) == -1 && HeroHunt.hunt(player) == null, "the last wave down: the hunt is won");

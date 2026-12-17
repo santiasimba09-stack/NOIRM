@@ -225,6 +225,7 @@ public final class Swarms {
             if (flat.lengthSqr() > 1 && facing.dot(flat.normalize()) < 0.2) {
                 continue;
             }
+            // blow: a strike on the swarm itself, which has no guard
             swarm.hurt(attacker instanceof Player p ? level.damageSources().playerAttack(p) : level.damageSources().mobAttack(attacker),
                     Math.max(1f, damage));
         }

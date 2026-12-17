@@ -5,6 +5,7 @@ import com.noirm.combat.CombatPhase;
 import com.noirm.combat.CombatState;
 import com.noirm.combat.CombatStates;
 import com.noirm.combat.CombatSystem;
+import com.noirm.combat.WaterStreamStyle;
 import com.noirm.combat.Perception;
 import com.noirm.dojutsu.Byakugan;
 import com.noirm.jutsu.CastType;
@@ -235,15 +236,25 @@ public class NinjaFightGoal extends Goal {
         if (target == null) {
             return;
         }
-        ninja.getLookControl().setLookAt(target, 60f, 60f);
         CombatState self = CombatStates.get(ninja);
-        double distance = ninja.distanceTo(target);
+        // the timers run on whatever happens below (a turned ninja's rest isn't frozen while it's turned)
         if (attackCooldown > 0) {
             attackCooldown--;
         }
         if (jutsuRest > 0) {
             jutsuRest--;
         }
+        if (self.turnedAway(ninja.level().getGameTime())) {
+            // turned by a blow (a perfect Redirect, River Turn): hold that facing for its beat, back to the fight
+            float yaw = self.turnedYaw();
+            CombatSystem.holdTurn(ninja, yaw);
+            Vec3 ahead = ninja.getEyePosition().add(Vec3.directionFromRotation(0f, yaw).scale(4.0));
+            ninja.getLookControl().setLookAt(ahead.x, ahead.y, ahead.z, 60f, 60f);
+            ninja.getNavigation().stop();
+            return;
+        }
+        ninja.getLookControl().setLookAt(target, 60f, 60f);
+        double distance = ninja.distanceTo(target);
         payForMode();
 
         if (self.phase() == CombatPhase.STAGGER) {
@@ -290,6 +301,10 @@ public class NinjaFightGoal extends Goal {
             ninja.stopUsingItem();
         }
         boolean busy = self.phase() != CombatPhase.IDLE || self.isGuarding();
+        if (!busy && combo.isEmpty() && WaterStreamStyle.npcHoldsStill(ninja, self, ninja.level().getGameTime())) {
+            ninja.getNavigation().stop(); // Water Stream: still water between blows (it still guards and parries, above)
+            return;
+        }
         com.noirm.ally.Tactics.Range range = com.noirm.ally.Tactics.range(ninja);
         if (busy) {
             ninja.getNavigation().stop();
@@ -335,9 +350,10 @@ public class NinjaFightGoal extends Goal {
         }
         if (!combo.isEmpty() && CombatSystem.canAttackNow(ninja)) {
             boolean dashing = combo.peek() == AttackInput.FORWARD_HEAVY || combo.peek() == AttackInput.FORWARD_LIGHT;
+            AttackInput press = WaterStreamStyle.ninjaPress(ninja, target, combo.peek());
             if (distance > (dashing ? DASH_STRIKE_MAX : ATTACK_RANGE + 1)) {
                 combo.clear(); // target escaped: stop swinging at air
-            } else if (CombatSystem.requestAttack(ninja, combo.peek())) {
+            } else if (CombatSystem.requestAttack(ninja, press)) {
                 combo.poll();
                 if (combo.isEmpty()) {
                     attackCooldown = 20 + ninja.getRandom().nextInt(25);

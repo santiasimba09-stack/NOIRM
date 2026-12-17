@@ -1,0 +1,69 @@
+{
+  "_comment": "Silver Fang (Bang), master of the Water Stream Rock Smashing Fist (combat redesign, WS14): beat him in a spar to learn the style, then three lessons in order. No home yet (the mountain dojo comes with the village work): /noirm master spawn noirm:silver_fang.",
+  "name": "master.noirm.silver_fang",
+  "greeting": "master.noirm.silver_fang.greeting",
+  "style": "noirm:water_stream",
+  "look": "generic:51f6",
+  "stats": {
+    "speed": 70,
+    "taijutsu": 85,
+    "vitality": 50
+  },
+  "test": {
+    "hits": 6,
+    "posture_breaks": 1,
+    "seconds": 120,
+    "end_health": 0.2
+  },
+  "grants_style": true,
+  "lessons": [
+    {
+      "id": "stone_in_the_stream",
+      "perk": "water_stream_stone",
+      "trial": [
+        {
+          "type": "drill",
+          "event": "redirect",
+          "amount": 20
+        },
+        {
+          "type": "spar"
+        }
+      ]
+    },
+    {
+      "id": "rock_smash",
+      "perk": "water_stream_rock_smash",
+      "after": [
+        "stone_in_the_stream"
+      ],
+      "trial": [
+        {
+          "type": "drill",
+          "event": "still_water",
+          "amount": 60
+        },
+        {
+          "type": "spar"
+        }
+      ]
+    },
+    {
+      "id": "rock_smashing_fist",
+      "perk": "water_stream_ultimate",
+      "after": [
+        "rock_smash"
+      ],
+      "trial": [
+        {
+          "type": "drill",
+          "event": "redirect_perfect",
+          "amount": 15
+        },
+        {
+          "type": "spar"
+        }
+      ]
+    }
+  ]
+}

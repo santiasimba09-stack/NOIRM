@@ -1,0 +1,26 @@
+{
+  "animation": "noirm:water_stream_whirlpool_palm",
+  "timing": {
+    "windup": 12,
+    "active": 3,
+    "recovery": 8,
+    "cancel_after": 5
+  },
+  "hit": {
+    "damage": 5.6,
+    "posture": 26,
+    "range": 2.8,
+    "arc": 200,
+    "knockback": 1.2,
+    "hitstun": 16,
+    "hitstop": 4,
+    "shake": 1.0,
+    "knockdown": true,
+    "ender": "knockdown"
+  },
+  "flow": {
+    "from": "eddy",
+    "weight": "finisher",
+    "to": "still"
+  }
+}

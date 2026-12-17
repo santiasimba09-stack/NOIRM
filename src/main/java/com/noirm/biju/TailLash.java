@@ -300,7 +300,7 @@ public final class TailLash {
     private static void hit(LivingEntity owner, LivingEntity target, Strike strike) {
         DamageSource source = owner instanceof Player player ? owner.damageSources().playerAttack(player) : owner.damageSources().mobAttack(owner);
         int beast = CloakLooks.natural(owner).beast();
-        target.hurt(source, damage(strike.tails()) * strike.kind().hit * BeastPowers.damage(beast));
+        com.noirm.combat.CombatSystem.techniqueHurt(target, source, damage(strike.tails()) * strike.kind().hit * BeastPowers.damage(beast));
         Vec3 away = target.position().subtract(owner.position()).multiply(1, 0, 1);
         if (away.lengthSqr() > 1.0E-4) {
             away = away.normalize();

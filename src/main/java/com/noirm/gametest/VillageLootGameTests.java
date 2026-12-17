@@ -122,8 +122,11 @@ public final class VillageLootGameTests {
         VillageBuilder.build(level, area, VillageKind.OUTPOST, VillagePalette.LEAF, origin, Rotation.NONE, 42L);
         try {
             int containers = 0;
+            int at = 0;
             for (BlockPos pos : BlockPos.betweenClosed(area.minX(), area.minY(), area.minZ(), area.maxX(), area.maxY(), area.maxZ())) {
-                if (VillageLoot.holdsLoot(level.getBlockState(pos).getBlock())) {
+                BlockState was = saved[at++];
+                // only what the outpost built: a scan this wide can reach a neighbouring test's chest
+                if (level.getBlockState(pos) != was && VillageLoot.holdsLoot(level.getBlockState(pos).getBlock())) {
                     containers++;
                     String table = lootTable(level.getBlockEntity(pos));
                     helper.assertTrue(table.equals(VillageLoot.OUTPOST.toString()), "a container at " + pos.subtract(origin) + " holds " + table);

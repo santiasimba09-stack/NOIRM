@@ -721,6 +721,109 @@ Squared and Scrappy, strings of 4, nothing to learn. Bandits and most ninjas kee
   while you stay near where it was last seen. Heroes give no kill XP, and a new hunt waits 5 minutes after the
   last one started (cheats skip the wait).
 
-**Still to build:** Water Stream (Garou's master in canon: it will be the Hero Hunt's prerequisite once it exists),
-Void Fist, Silent Killing, Strong Fist; weapon decks (B20); Garou turning up
-in the world by himself (for now `/noirm master spawn garou`).
+### Water Stream Rock Smashing Fist (style 2, `combat/WaterStreamStyle`)
+
+Bang's art: calm, upright, a flow of palms that turns an attack aside and pours back. Moves and animations come from
+`tools/animgen/gen_flow_styles.py` (21 moves, 4 positions, strings of 5); the rules are `WaterStreamStyle`'s hooks.
+
+- **Positions:** **Still Water** (the calm start: Ripple Palm, River Turn, Stone in the Stream; finisher Riverstone),
+  **Stream** (Flowing Palms, Undertow, Silver Hook; Current Pin), **Torrent** (Torrent Palm, Waterfall, Rock Smash;
+  Riverbed) and **Eddy**, where a Redirect leaves you (Side Palm, Backflow, Slip Stream; Whirlpool Palm). Eddy's
+  moves and the counter hit 10% harder (`EDDY_DAMAGE`).
+- **Many palms:** a move can land several palms (`"palms"` in its flow block): Flowing Palms 5, Rock Smash and the
+  ultimate 12. Each palm is a hit of its own (the swing forgets who it hit on each beat). Everything outside the
+  fight counts the move once, on its first palm: mastery, Garou's learning and Hunger, weapon wear and enchantments,
+  training, and a weapon's damage bonus (shared over the palms); it counts on the first palm that touches each target,
+  so a missed opener doesn't lose it. The finisher's slide comes on the last. The last palm of a flood lands heavier
+  and waits a short gather first (`"last_gather"` ticks: the hands draw back together, then drive). Palms after the
+  first can't be parried (a parry against them is only a guard), and a fighter whose swing runs fast still lands every
+  palm (the sweep catches up on beats it skipped). Later palms sound lighter and rise in pitch, so the flood builds; the victim cries out (its hurt sound)
+  on the first contact only, and an airborne target's juggle counts the flood once. The last palm of Rock Smash and the
+  ultimate deals 2.5 palms' damage (`LAST_PALM_DAMAGE`). A flood takes its Flow as it starts and gives it back if it
+  ends having touched no one (a jab broke the wind-up, the first palm was parried or dodged). A move can also **pull**
+  (`"pull"`): the Silver Hook draws them in.
+- **The Redirect:** the guard is a counter stance (`guard.type "counter"`, parry window ×1.4). Every parry is a
+  Redirect: the blow's own momentum carries the attacker on beside you (a little along their line, about a block
+  aside, still in reach of the counter), you turn
+  into Eddy with a fresh string, the Redirect Palm answers at once, and Flow fills (+20; +10 more from Still Water,
+  +10 more if perfect). A **perfect** Redirect (the blow lands within 2 ticks of the guard going up, 3 against a
+  slower fighter) also costs them 20 posture and turns an NPC half round, and the turn holds for 12 ticks (its fight
+goal can't face you again until then; a vanilla mob's own move and look goals are held off every tick for the same 12 ticks, and given back within a goal
+  update, 5 ticks at most, after that. Mobs whose AI is a brain rather than goals (piglins, hoglins, the warden) and
+  the bosses aren't held: they only stumble, for now). The Redirect Palm sends back the force it turned: its damage is the whole
+turned blow (every palm of a flood and their Perception) over 3, between 1× and 1.75× (a jab turned is a
+light answer, a heavy blow or a flood a heavy one), for every target its arc catches. A weapon's edge counts less: the
+blow's own shape is kept whole and only 15% of the weapon's edge on top (`TURNED_EDGE_SHARE`), so a sword's jab comes
+back a little stronger than a bare jab but still as a jab (a single light blow, bare or bladed, comes back at most 1.25×,
+`TURNED_LIGHT_MAX`; a flood of palms turns as heavy, `FlowHooks.turnsLight` decides at the parry), and never weaker. It goes to the one Redirect
+Palm thrown within 30 ticks of the turn; another move first, a later palm or a second Redirect Palm carries nothing
+turned. A vanilla mob's swing turns its attack damage. The Stone (below) takes a mob's own swing as it takes a
+fighter's jab when the mob's bare arm hits for 6 or less (what it holds doesn't count: a zombie with a sword still
+slips off); the glance takes any blow. Only a blow in reach counts: melee damage straight from the attacker,
+within 3.5 blocks plus both bodies' half widths, and not a technique that only borrows its caster's melee damage
+(a tail's lash, a summon's strike: those are shots; `CombatSystem.techniqueHurt`, checked by
+`tools/dev/check_melee_sources.py`). A parried shot (a snowball, a fireball, a jutsu: arrows and
+thrown weapons are turned back instead, `combat/WaterStreamProjectiles`) is no Redirect for any style: its shooter is
+out of reach, so nobody is staggered or answered, and Water Stream takes only a shot's +10 Flow (no Redirect drill
+either: Silver Fang counts blows turned in reach). All the lesser
+turns (a parried shot, an arrow sent back, the glance's Flow) pay once a second at most between
+them, and only from someone worth mastering (a player or a monster, not a snowman): the rest of a multishot volley is
+turned for nothing. A guard
+up in Still Water but past the window still meets a turning palm: 70% of the blow reaches the guard and it adds +3
+Flow once per blow, not per palm, within the lesser turns' once-a-second limit (no Redirect, no counter). A guard
+raised within 16 ticks of dropping one that met no blow (a blow parried, blocked or turned, an arrow sent back) has no
+parry window, only this guard, however long the dropped one was up: the calm answer is a guard raised and held for
+the blow, not a flutter (`WaterStreamStyle.tapLocked`, through `FlowHooks.parryAllowed`). It takes
+any blow, light or heavy, and arrows too (a locked guard only glances a shot aside). A dodge, a wind-up or a stagger
+between the two guards forgets the drop, so fighting is never a flutter; pressing guard again while it's up keeps the
+window it had. A blow that meets a locked guard inside the window it would have had gives a tell: a dull knock and a
+grey puff, so the player learns why it didn't turn. Guarding from Still Water widens the parry window
+  by 2 ticks, and perception adds up to 3 against a slower attacker.
+- **Flow** (the bar, 0–100): Redirects, turned projectiles (+10), a jab slid off the Stone (+10) and standing still
+  and calm in Still Water (+3 a second, only within 3 s of the last blow, against a real opponent within 16 blocks, after half a second
+  without moving, read from where you stand) fill it. A full bar glows silver
+  (white trails, mist off the hands). A bar at least half full keeps the fight, and so the bar, alive for 30 s after
+  the last blow (even with a weapon drawn, like Garou's limits), but it only fills in a live fight.
+  `/noirm flow water <0-100>` sets it (cheats).
+- **Stone in the Stream** (lesson 1): for half a second (as long as the laid-palm pose; a ripple at your feet shows it), the next light blow you face (a flow style's jab, or anyone's
+  blow that isn't heavy) slides off the laid palm and misses (a mob's swing is light unless its own arm hits like a heavy: a zombie with a
+  sword slips, an iron golem goes through); if it's a flood, every palm of that flood pours past
+  (that throw only: their next flood is a new blow). It isn't
+  a parry: no stagger, no counter, no Redirect drill, just +10 Flow and a stumble. Laying the palm lands no hit at all
+  and is no hit of the string (it doesn't bring the finisher closer), and after a slip it rests 3 s before it can be laid again (the slot throws the Ripple Palm meanwhile). Any other move, a guard raised or a dodge lifts it
+  (it's a held answer, not a shield to attack behind). A ninja lays it only when your jab is already winding up; otherwise its third press is the Ripple Palm.
+- **Projectiles:** a guard raised in the parry window turns an arrow, a trident or a thrown weapon back at its thrower
+  (now yours, except a trident, which stays its thrower's so Loyalty still calls it home; +10 Flow when someone threw it); a later guard still facing it sends it glancing aside, slower. Jutsu
+  and other projectiles aren't turned.
+- **Rock Smash** (lesson 2): Torrent's third slot, a twelve-palm flood for 50 Flow that doesn't use up a hit of the
+  string. A flood that touches no one gives its Flow back; one that touches anyone, a parry included, keeps the cost.
+  Without the lesson or the Flow it's a Torrent Palm, and so is it while the ultimate is ready (the full bar is kept for the finisher). Torrent's finisher
+  is Crashing Current until it's taught.
+- **Rock Smashing Fist** (lesson 3, the ultimate): with a full bar, the next finisher from any position is twelve
+  palms, opened by Bang's slow circle of the hands (a full second) and a held breath; the last one breaks any guard and their posture
+  outright, on everyone its arc catches. They hang in the hitstop, then fly about 14 blocks
+  (less by their knockback resistance) and slam into any wall they meet on the way. Garou can't copy or eat it, Rock
+  Smash or the Stone. It empties the bar.
+- **The master:** Silver Fang (`masters/silver_fang.json`, `/noirm master spawn noirm:silver_fang`; no home in the world
+  yet). Beat him in a spar for the style; his lessons are drills (20 Redirects, 60 calm seconds, 15 perfect
+  Redirects) plus a spar each. NPCs of the style know all three lessons, and take the calm between blows: struck, one
+  stands its ground in Still Water (between its strings, never in one) until it has taken a calm second's Flow, for
+  at most 2.5 s.
+- **Look and sound:** every strike is an open palm that circles out and snaps in (no punches, hooks, elbows or leg
+  sweeps: Bang's art is the hands); a quick palm closes its circle in the follow-through; Waterfall's hands rise round
+  the outside and fall together; every position idles with circling hands (Still Water's the widest and slowest of all); his guard is his own, not a boxer's: the
+  lead hand open and high, the rear palm low across the body, the body turned well side-on and sunk, both hands
+  circling slowly even in guard; no Water Stream pose ever bends an elbow backwards (`check_moves.py` fails the build on it); the Redirect Palm
+  catches the blow, carries it round in a wide arc and only then sends it back (a 5-tick wind-up); Whirlpool Palm
+  gathers both hands low and sweeps them round a full flat circle (five keys round it), a whirlpool, rather than spinning the body; palms, Redirects and turns throw a little
+  water spray. A flood's later palms land quiet (`combat/QuietPalms`): the victim's own hurt cry is cancelled during
+  that one hurt (a player's too), while the blow's own sounds and a death still play; a player's own client plays
+  its cry from the damage event, and `client/HurtCryThrottle` plays it at most once per 8 ticks, counted from the
+  last cry that played. Every palm of a flood leaves fading ghost hands beside the real one, fanned high and low and
+  spaced evenly half a block round it and turned a little each palm (the Rock Smashing Fist four, not two), each an
+  arm, a palm and four separate fingers big enough to read (`combat/WaterStreamVfx`), so a flood reads as many hands (`FlowHooks.onPalm`). A flood that slid off the
+  Stone is remembered by its thrower, per target, so its later palms slide too whoever else is hitting you.
+
+**Still to build:** Void Fist, Silent Killing, Strong Fist; weapon decks (B20); Garou and Silver Fang turning up in
+the world by themselves (for now `/noirm master spawn`). Open for the owner: whether Water Stream should be the Hero
+Hunt's prerequisite (Bang taught Garou in canon).

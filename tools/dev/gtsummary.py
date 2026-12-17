@@ -47,6 +47,14 @@ def main(path):
     if selected:
         print(selected)
     if total is None:
+        # a compile error stops the run before any test: name it first (javac's "file:line: error:" lines, not the
+        # hundreds of deprecation warnings that come after it)
+        compile_errors = [l for l in lines if '.java:' in l and ': error:' in l]
+        if compile_errors:
+            print('COMPILE FAILED:')
+            for l in compile_errors[:15]:
+                print('  ' + l[l.find('/src/') + 1 if '/src/' in l else 0:][:300])
+            return 2
         print('RUN DID NOT FINISH (no "GAME TESTS COMPLETE" line). Last error lines:')
         errs = [l for l in lines if ERR.search(l)]
         for l in (errs or lines)[-15:]:

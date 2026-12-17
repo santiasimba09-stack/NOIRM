@@ -137,7 +137,16 @@ public final class NatureGameTests {
         face(caster, target);
         List<String> failed = new ArrayList<>();
         int[] index = {0};
+        long[] doneAt = {-1};
         helper.onEachTick(() -> {
+            if (doneAt[0] >= 0) {
+                // the last jutsu's effects settle, then the strays are cleared (scheduled from here, not from inside
+                // this callback: adding to the test's schedule while vanilla walks it can crash the test server)
+                if (helper.getTick() == doneAt[0] + 40) {
+                    clearAround(helper);
+                }
+                return;
+            }
             if (index[0] >= ids.size()) {
                 return;
             }
@@ -155,7 +164,7 @@ public final class NatureGameTests {
             }
             if (index[0] == ids.size()) {
                 helper.assertTrue(failed.isEmpty(), "jutsu threw errors: " + failed);
-                helper.runAfterDelay(40, () -> clearAround(helper));
+                doneAt[0] = helper.getTick();
             }
         });
     }

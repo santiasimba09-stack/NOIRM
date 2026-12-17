@@ -349,7 +349,7 @@ public final class BeastGiant {
             if (dist > radius) {
                 continue;
             }
-            if (e.hurt(beast.damageSources().mobAttack(beast), damage)) {
+            if (com.noirm.combat.CombatSystem.techniqueHurt(e, beast.damageSources().mobAttack(beast), damage)) {
                 Vec3 push = (dist < 0.01 ? forward() : away.scale(1 / dist)).scale(knock);
                 e.push(push.x, 0.5 + knock * 0.15, push.z);
                 e.hurtMarked = true;
