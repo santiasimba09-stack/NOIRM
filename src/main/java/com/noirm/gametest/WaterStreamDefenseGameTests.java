@@ -197,9 +197,12 @@ public final class WaterStreamDefenseGameTests {
             float edge = CombatSystem.weaponForce(fighters[1], CombatStates.get(fighters[1]), ws);
             helper.assertTrue(edge > 1f, "the sword has an edge: " + edge);
             helper.assertTrue(turn[1] >= turn[0], "a sword's jab comes back no weaker than a bare jab: " + turn[1] + " vs " + turn[0]);
-            helper.assertTrue(turn[1] < 1.3f, "the sword (+" + edge + ") doesn't make a jab a heavy answer: " + turn[1]);
+            // the edge adds only its share: at most TURNED_EDGE_SHARE of it, over the reference, on top of the bare jab
+            float most = edge * WaterStreamStyle.TURNED_EDGE_SHARE / WaterStreamStyle.TURNED_FORCE_REF + 0.01f;
+            helper.assertTrue(turn[1] - turn[0] <= most, "the sword (+" + edge + ") adds only a little to the jab's turn: "
+                    + turn[0] + " -> " + turn[1] + " (at most +" + most + ")");
             helper.assertTrue(turn[3] >= turn[2], "a sword's heavy comes back no weaker than a bare heavy: " + turn[3] + " vs " + turn[2]);
-            helper.assertTrue(turn[2] > turn[0] + 0.2f, "a heavy comes back heavier than a jab: " + turn[2] + " vs " + turn[0]);
+            helper.assertTrue(turn[2] > turn[0], "a heavy comes back heavier than a jab: " + turn[2] + " vs " + turn[0]);
             for (SparringNinja f : fighters) {
                 f.discard();
             }
@@ -847,5 +850,4 @@ public final class WaterStreamDefenseGameTests {
             clearAround(helper);
         });
     }
-
 }

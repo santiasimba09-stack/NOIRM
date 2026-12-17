@@ -115,6 +115,16 @@ The second of the five new styles, in the owner's order (design: `COMBAT_DESIGN.
   deflects in an arc (catch wide, sweep across, palm through), the flood's palms draw back round the outside, and the
   ghost fingers are spread so they read as a hand. New tests: the lesser turns pay once a beat, a technique in reach
   is a shot, and the fighting ninja really pressed for the Stone (`WaterStreamStyle.stonesWithheld`).
+- **Review round 10 fixes** (scores 7.6 / 7.6 / 8.0 / 7.7): the tap lock, a guard tapped and raised again straight
+  after has no parry window, only Still Water's glance (`WaterStreamStyle.tapLocked`), so flickering the guard no
+  longer turns every blow; the Stone lasts half a second, as long as its pose, and any other move, a guard or a dodge
+  lifts it; a mob's swing only makes combat state while a Stone is actually laid (`FlowHooks.slipReady`); a ninja's
+  withheld Stone is counted once per press, not per tick; a sword's added edge is tested against the bare jab, not a
+  fixed number. Visuals: the ghost hands sit evenly round the real palm and turn each beat, with smaller, separate
+  fingers, and the redirect's sweep across takes a tick and a half. `check_melee_sources.py` also reads no-aggro mob
+  attacks and every place a melee damage type is built. New `WaterStreamGuardGameTests`: the tap lock, the glance pays
+  once a beat, the Stone lifted by a move, a guard or time, a golem's arm goes through the Stone while a sword zombie
+  slips, and a mob hitting anyone else gets no fight state.
 - Tests: `WaterStreamGameTests` and `WaterStreamDefenseGameTests` (44: palms counted by hurt events with one cry, the turn held against a real fight
   goal, turned force, the Stone against any jab and a whole flood, a parried flood's cost, the glance, an NPC's calm;
   the ultimate from real presses, the Stone against a real jab, the last palm

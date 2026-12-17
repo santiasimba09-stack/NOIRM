@@ -128,6 +128,11 @@ public final class FlowSystem {
     }
 
     /** Whether a clean hit on {@code target} slides off and misses (Water Stream's Stone in the Stream). */
+    /** Whether anything could slide off {@code target} right now (its style's {@link FlowHooks#slipReady}). */
+    static boolean slipReady(LivingEntity target, CombatState state) {
+        return hooks(target).slipReady(target, state);
+    }
+
     static boolean slipsOff(LivingEntity target, CombatState state, LivingEntity attacker, CombatState attackerState) {
         return hooks(target).slipsOff(target, state, attacker, attackerState);
     }

@@ -87,6 +87,8 @@ public final class WaterStreamProjectiles {
         projectile.hurtMarked = true;
         // half a Redirect's Flow and a drill count, from an archer worth mastering, once per volley (lesserTurnPays)
         WaterStreamStyle.Fight fight = WaterStreamStyle.fight(CombatStates.get(defender));
+        WaterStreamStyle.seeGuard(defender, CombatStates.get(defender), fight);
+        fight.guardParried = true; // a guard that sent a shot back is no tap (the tap lock)
         boolean pays = WaterStreamStyle.lesserTurnPays(defender, fight, thrower);
         if (pays) {
             WaterStreamStyle.addFlow(defender, fight, WaterStreamStyle.FLOW_PROJECTILE);

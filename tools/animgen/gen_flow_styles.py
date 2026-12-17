@@ -145,11 +145,11 @@ def follow_by_cancel(anim, w, a, c):
     """A chained move cuts this one `c` ticks into its recovery (timing cancel_after), so a follow-through posed later
     than that (the palm's circle closing, the redirect flowing back) is never seen in a string. When the last pose
     before the final key falls past the cut, the recovery keys are spread over the whole window up to the cut: the
-    follow-through lands exactly on the cut (two ticks after the release for a quick jab, never squeezed to one) and
+    follow-through lands exactly on the cut (cancel_after ticks after the release, so two for a quick jab) and
     the keys before it keep their spacing; the move's own length and its last key (the stance) stay where they were.
     Idempotent, so it is safe to run again after `overshoot` adds its key.
-    check_moves.py fails any flow-style move whose follow-through lands after its cut, or less than two ticks after
-    the strike is released."""
+    check_moves.py fails any flow-style move whose follow-through lands after its cut, or less than
+    MIN_FOLLOW_TICKS (a tick and a half) after the strike is released."""
     start = float(w + a)
     cut = start + c
     inner = [k for k in anim.keys if start < k[0] < anim.ticks - 1e-6]
@@ -300,8 +300,10 @@ def stream_redirect(stance):
         anim.key(0, full(stance, palm))
         # the deflect reads as an arc: the catch out wide, the sweep across over the rest of the wind-up (held when
         # there is time), then the palm snaps through the opening while the lead hand carries on round
-        anim.key(min(1.0, w * 0.34), catch, "easeOutCubic")
-        anim.key(max(min(1.0, w * 0.34) + 0.8, min(2.0, w - 1.0)), deflect, "easeInOutSine", hold=max(0.0, w - 3.0))
+        # (the catch comes early so the sweep across takes a tick and a half or more, and holds when there is time)
+        anim.key(0.5, catch, "easeOutCubic")
+        at = max(2.0, w - 2.0)
+        anim.key(at, deflect, "easeInOutSine", hold=max(0.0, w - 1.0 - at))
         anim.snapkey(w, palm, hold=h)
         anim.key(w + h + 1.0, full(mix(deflect, palm, OVERSHOOT), palm), "easeOutQuad")
         anim.key(w + h + 1.0 + max(1.0, (total - w - h - 1.0) * 0.5),

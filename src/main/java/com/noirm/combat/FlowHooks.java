@@ -161,6 +161,11 @@ public interface FlowHooks {
      */
     default void onParried(LivingEntity defender, CombatState state, LivingEntity attacker, CombatState attackerState, boolean perfect) {}
 
+    /** Whether anything could slide off this fighter right now (the Stone is laid): checked before any blow is weighed. */
+    default boolean slipReady(LivingEntity target, CombatState state) {
+        return false;
+    }
+
     /**
      * A clean hit from {@code attacker} is coming: whether it slides off this fighter and misses (Water Stream's Stone in
      * the Stream turns the next jab aside). Not a parry: the style pays out whatever it gives, nobody is staggered.

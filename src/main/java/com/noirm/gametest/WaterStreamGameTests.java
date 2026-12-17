@@ -55,7 +55,7 @@ import static com.noirm.gametest.WaterStreamKit.*;
  * Water Stream Rock Smashing Fist (docs/COMBAT_DESIGN.md "Water Stream"), on the attack: Flow, many-palm moves and
  * quiet palms, the calm between blows, Silver Fang's three lessons and the ultimate; also Garou's Mimic leftovers that
  * need a second style. The defence (the Redirect, the Stone, turned shots, the glance) is in
- * {@link WaterStreamDefenseGameTests}; shared helpers in {@link WaterStreamKit}.
+ * {@link WaterStreamDefenseGameTests} and {@link WaterStreamGuardGameTests}; shared helpers in {@link WaterStreamKit}.
  */
 @GameTestHolder(Noirm.MOD_ID)
 @PrefixGameTestTemplate(false)

@@ -539,9 +539,9 @@ public final class CombatSystem {
         }
         Outcome outcome = classify(target, state, attacker);
         // a mob's own melee meets Water Stream's laid palm too (NOIRM's moves meet it in applyHit)
-        // (the attacker's state is only looked up for a target whose style can slip a blow: a zombie hitting anyone else
-        // gets no combat state of its own from this)
-        if (outcome == Outcome.HIT && attacker instanceof LivingEntity living && FlowSystem.hooks(target) != FlowHooks.NONE
+        // (the attacker's state is only looked up while something could slip off the target, a laid Stone: a zombie
+        // hitting anyone else gets no combat state of its own from this)
+        if (outcome == Outcome.HIT && attacker instanceof LivingEntity living && FlowSystem.slipReady(target, state)
                 && blowInReach(source, attacker, target) && FlowSystem.slipsOff(target, state, living, CombatStates.get(living))) {
             return true;
         }

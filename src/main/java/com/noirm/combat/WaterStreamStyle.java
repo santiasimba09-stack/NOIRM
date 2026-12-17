@@ -42,9 +42,9 @@ import java.util.List;
  *   <li><b>Many palms</b>: Flowing Palms (5), Rock Smash (12) and the ultimate (12) hit once per beat of their active
  *       frames ({@link MoveFlow#palms()}, CombatSystem.palmBeat). Outside the fight they are one blow: a weapon's bonus
  *       is shared over the palms, and wear, enchantments, training and Garou's Hunger count the first palm only.</li>
- *   <li><b>Stone in the Stream</b> (Silver Fang's first lesson): for {@value #STONE_TICKS} ticks the next jab you face
- *       slides off the laid palm and misses: no parry, no counter, a little Flow; then it rests
- *       {@value #STONE_REST_TICKS} ticks. A flood that touches no one gives its Flow back.</li>
+ *   <li><b>Stone in the Stream</b> (Silver Fang's first lesson): while the palm is laid ({@value #STONE_TICKS} ticks,
+ *       the move's length; another move, a guard or a dodge lifts it) the next jab you face slides off it and misses:
+ *       no parry, no counter, a little Flow; then it rests {@value #STONE_REST_TICKS} ticks. A flood that touches no one gives its Flow back.</li>
  *   <li><b>Projectiles</b>: a guard raised in the window turns an arrow, a trident or a thrown weapon back at its
  *       thrower; a later guard sends it glancing aside. Other projectiles (jutsu, fireballs) are not turned.</li>
  * </ul>
@@ -110,7 +110,14 @@ public final class WaterStreamStyle {
     public static final float GUARD_GLANCE = 0.7f, FLOW_GLANCE = 3f;
     /** How long after a blow it took a Water Stream NPC stands its ground for the calm (then it fights on regardless). */
     public static final int NPC_CALM_TICKS = 50;
-    public static final int STONE_TICKS = 20;
+    public static final int STONE_TICKS = 10;
+    /**
+     * The tap lock: a guard up for no more than {@link #TAP_GUARD_TICKS} that parried nothing, dropped and raised again
+     * within {@link #TAP_LOCK_TICKS}, has no parry window ({@link #tapLocked}).
+     */
+    public static final int TAP_GUARD_TICKS = 12, TAP_LOCK_TICKS = 15;
+    /** What a shut window takes off the parry window: more than any window there is. */
+    static final int TAP_LOCK_SHUT = 1000;
     /** While the Stone is laid, a faint ripple at his feet this often (ticks), this wide (blocks): the tell. */
     static final int STONE_RIPPLE_TICKS = 5;
     static final float STONE_RIPPLE_RADIUS = 0.9f;
@@ -156,6 +163,11 @@ public final class WaterStreamStyle {
         long stoneUntil;
         /** Third presses a ninja held back from the Stone because no jab was coming (see {@link #ninjaPress}). */
         int stonesWithheld;
+        /** The guard as last seen (for the tap lock): up?, when it came up and went down, whether it parried. */
+        boolean guardSeen, guardParried, lastGuardTap;
+        long guardSeenStart = -1, guardDownAt = -1;
+        /** This guard's parry window is shut: it was raised straight after a quick guard that parried nothing. */
+        boolean tapLocked;
         boolean fullAnnounced;
         /** The ultimate's last palm in flight, one per target it struck (its arc can catch two). */
         final List<Launch> launches = new ArrayList<>();
@@ -268,6 +280,8 @@ public final class WaterStreamStyle {
                 return;
             }
             Fight f = fight(state);
+            seeGuard(defender, state, f);
+            f.guardParried = true;
             if (lesserTurnPays(defender, f, shooter)) {
                 addFlow(defender, f, FLOW_PROJECTILE); // a shot turned aside: a little Flow, nobody to answer
             }
@@ -276,6 +290,11 @@ public final class WaterStreamStyle {
         @Override
         public void onPalm(LivingEntity attacker, CombatState state, ResourceLocation moveId, int beat) {
             WaterStreamStyle.palmGhosts(attacker, moveId, beat);
+        }
+
+        @Override
+        public boolean slipReady(LivingEntity target, CombatState state) {
+            return WaterStreamStyle.stoneLaid(target, state);
         }
 
         @Override
@@ -355,13 +374,21 @@ public final class WaterStreamStyle {
         return state.fight().styleState(Fight.class, Fight::new);
     }
 
-    /** The Flow in the bar (0 with no fight). */
-    /** How many times a ninja's third press was turned into the plain palm because no jab was coming. */
+    /** A ninja's third press, held back from the Stone by {@link #ninjaPress}, went through as the plain palm. */
+    public static void stoneWithheld(LivingEntity ninja) {
+        CombatState state = CombatStates.getIfPresent(ninja);
+        if (state != null && isWaterStream(ninja)) {
+            fight(state).stonesWithheld++;
+        }
+    }
+
+    /** How many times a ninja's third press went through as the plain palm because no jab was coming. */
     public static int stonesWithheld(CombatState state) {
         Fight f = state == null || state.fight == null ? null : state.fight.styleStateIfPresent(Fight.class);
         return f == null ? 0 : f.stonesWithheld;
     }
 
+    /** The Flow in the bar (0 with no fight). */
     public static float flow(CombatState state) {
         Fight f = state == null || state.fight == null ? null : state.fight.styleStateIfPresent(Fight.class);
         return f == null ? 0f : f.flow;
@@ -459,6 +486,9 @@ public final class WaterStreamStyle {
             return 0;
         }
         CombatState state = CombatStates.getIfPresent(defender);
+        if (state != null && state.guarding && tapLocked(defender, state)) {
+            return -TAP_LOCK_SHUT; // a tapped guard: plain guard only, no parry and no Redirect (the glance still turns)
+        }
         int bonus = state != null && armed(state) ? ARMED_PARRY_BONUS : 0;
         LivingEntity living = attacker instanceof LivingEntity l ? l
                 : attacker instanceof Projectile p && p.getOwner() instanceof LivingEntity o ? o : null;
@@ -466,6 +496,42 @@ public final class WaterStreamStyle {
             bonus += Math.min(PERCEPTION_PARRY_MAX, Math.round(3f * (Perception.slowFactor(defender, living) - 1f)));
         }
         return bonus;
+    }
+
+    /**
+     * Whether this guard's parry window is shut by the tap lock: a guard raised within {@link #TAP_LOCK_TICKS} of
+     * dropping one that was up no more than {@link #TAP_GUARD_TICKS} and parried nothing. Water Stream's window is the
+     * widest there is, so tapping the guard twice a second would otherwise turn every blow and fill the bar; the calm
+     * answer is a guard raised and held for the blow, not a flutter. Decided once per raise.
+     */
+    public static boolean tapLocked(LivingEntity defender, CombatState state) {
+        Fight f = fight(state);
+        seeGuard(defender, state, f);
+        return state.guarding && f.tapLocked;
+    }
+
+    /** Follows the guard up and down (every tick, and whenever a parry asks): decides the tap lock as it rises. */
+    static void seeGuard(LivingEntity entity, CombatState state, Fight f) {
+        long now = entity.level().getGameTime();
+        if (f.guardSeen && (!state.guarding || state.guardStartTick != f.guardSeenStart)) {
+            // the guard we knew went down (or went down and up again between two looks)
+            f.lastGuardTap = (state.guarding ? state.guardStartTick : now) - f.guardSeenStart <= TAP_GUARD_TICKS && !f.guardParried;
+            f.guardDownAt = state.guarding ? state.guardStartTick : now;
+            f.guardSeen = false;
+        }
+        if (state.guarding && !f.guardSeen) {
+            f.guardSeen = true;
+            f.guardSeenStart = state.guardStartTick;
+            f.guardParried = false;
+            f.tapLocked = f.lastGuardTap && f.guardDownAt >= 0 && state.guardStartTick - f.guardDownAt <= TAP_LOCK_TICKS;
+            f.stoneUntil = 0; // a guard raised lifts the laid palm
+        }
+    }
+
+    /** Whether the Stone is laid right now: the next jab {@code target} faces would slide off. */
+    public static boolean stoneLaid(LivingEntity target, CombatState state) {
+        Fight f = state == null || state.fight == null ? null : state.fight.styleStateIfPresent(Fight.class);
+        return f != null && isWaterStream(target) && target.level().getGameTime() < f.stoneUntil;
     }
 
     /** Whether the Stone is resting after a slip ({@link #STONE_REST_TICKS}): it can't be laid again yet. */
@@ -510,11 +576,7 @@ public final class WaterStreamStyle {
             return press;
         }
         ResourceLocation from = state.phase == CombatPhase.RECOVERY ? state.moveId : state.comboFrom;
-        if (STONE.equals(CombatSystem.resolveMove(ninja, from, press)) && !jabComing(target)) {
-            fight(state).stonesWithheld++;
-            return AttackInput.LIGHT;
-        }
-        return press;
+        return STONE.equals(CombatSystem.resolveMove(ninja, from, press)) && !jabComing(target) ? AttackInput.LIGHT : press;
     }
 
     /** Whether {@code target} is winding up a light blow: the moment a ninja lays the Stone for. */
@@ -545,6 +607,8 @@ public final class WaterStreamStyle {
             return;
         }
         Fight f = fight(state);
+        seeGuard(defender, state, f);
+        f.guardParried = true; // a guard that turned a blow is no tap (the tap lock)
         boolean armed = armed(state);
         addFlow(defender, f, FLOW_REDIRECT + (armed ? FLOW_ARMED : 0f) + (perfect ? FLOW_PERFECT : 0f));
         // the force of the blow you turned (every palm of a flood, its weight): the Redirect Palm gives it back
@@ -710,9 +774,11 @@ public final class WaterStreamStyle {
         Vec3 chest = attacker.position().add(0, attacker.getBbHeight() * 0.72, 0);
         int ghosts = ultimate ? 4 : 2;
         for (int g = 0; g <= ghosts; g++) {
-            // the real palm's line first, then ghosts fanned round it: up and down, out and in
-            double lift = g == 0 ? 0 : ((g % 2 == 0 ? 1 : -1) * 0.18 * ((g + 1) / 2)) + 0.06 * ((beat % 3) - 1);
-            double spread = g == 0 ? 0 : (g % 2 == 0 ? -0.14 : 0.14) * ((g + 1) / 2);
+            // the real palm's line first, then the ghosts fanned evenly round it (a ring of open hands, turned a little
+            // further each beat so the flood's palms never stack in one place)
+            double angle = Math.toRadians(360.0 * (g - 1) / ghosts + 37.0 * beat);
+            double lift = g == 0 ? 0 : Math.sin(angle) * GHOST_RING;
+            double spread = g == 0 ? 0 : Math.cos(angle) * GHOST_RING;
             Vec3 palm = chest.add(facing.scale(1.05 - 0.08 * g)).add(side.scale(hand + spread)).add(0, lift, 0);
             Vec3 elbow = palm.subtract(facing.scale(0.5)).add(side.scale(hand * 0.4)).add(0, -0.08, 0);
             ghostHand(level, elbow, palm, side, g, g == 0 ? PALETTE.core() : PALETTE.mid());
@@ -721,9 +787,15 @@ public final class WaterStreamStyle {
 
     /** Particles in one ghost hand: {@value #GHOST_ARM} along the forearm, a palm, {@value #GHOST_FINGERS} fingers. */
     static final int GHOST_ARM = 5;
+    /** How far (blocks) the ghost hands sit round the real palm. */
+    static final double GHOST_RING = 0.22;
     static final int GHOST_FINGERS = 4;
-    /** Blocks between the ghost fingers (wider than a 0.07 glow, so four fingers read as a hand, not a smear). */
+    /**
+     * Blocks between the ghost fingers, and each finger's glow size. A glow's size is its half width, so a finger is
+     * 0.07 across: the gap leaves a dark line between two fingers and four read as a hand, not a bar.
+     */
     static final double GHOST_FINGER_GAP = 0.09;
+    static final float GHOST_FINGER_SIZE = 0.035f;
 
     /**
      * One ghost hand, drawn so it reads as an arm and an open palm rather than a dot: a streak of glows from the
@@ -744,7 +816,7 @@ public final class WaterStreamStyle {
             double across = (f - (GHOST_FINGERS - 1) / 2.0) * GHOST_FINGER_GAP; // spread wider than a glow, so they read
             double up = 0.24 - Math.abs(across) * 0.4; // 0.24 for the middle fingers, about 0.18 for the outer two
             Vec3 tip = palm.add(side.scale(across)).add(0, up, 0);
-            Vfx.burst(level, Vfx.glow(core, PALETTE.edge(), 0.07f * fade, 0.02f, life), tip, 1, 0, 0);
+            Vfx.burst(level, Vfx.glow(core, PALETTE.edge(), GHOST_FINGER_SIZE * fade, 0.02f, life), tip, 1, 0, 0);
         }
     }
 
@@ -772,6 +844,9 @@ public final class WaterStreamStyle {
         } else {
             f.turnedForce = 0f; // the turned force is for the one Redirect Palm that answers it, not a later blow
             f.turnedFor = -1;
+        }
+        if (!STONE.equals(id)) {
+            f.stoneUntil = 0; // any other move lifts the laid palm: the Stone is a held answer, not a shield to attack behind
         }
         if (STONE.equals(id)) {
             if (now >= f.stoneRestUntil) {
@@ -964,6 +1039,10 @@ public final class WaterStreamStyle {
         Fight held = state.fight == null ? null : fight(state);
         if (held != null) {
             refundUntouched(entity, state, held);
+            seeGuard(entity, state, held); // the tap lock, and a raised guard lifts the laid palm
+            if (state.phase == CombatPhase.DODGE) {
+                held.stoneUntil = 0; // and so does a dodge: the Stone is laid standing, not on the move
+            }
             if (now < held.stoneUntil && (held.stoneUntil - now) % STONE_RIPPLE_TICKS == 0
                     && entity.level() instanceof ServerLevel level) {
                 // the tell: while the Stone is laid, a faint ripple parts around his feet, a stone standing in the water
