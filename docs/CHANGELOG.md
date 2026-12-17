@@ -84,7 +84,23 @@ The second of the five new styles, in the owner's order (design: `COMBAT_DESIGN.
   a ninja's Stone waits for a jab. `TURNED_FORCE_REF` is now a plain jab's 3 (it was 4, so a jab and a flood both came
   back at exactly 1x); the heavier-blow test reads the force each Redirect Palm carries, not health lost. The outpost
   loot test counts only the containers the outpost built (a wide scan had counted a neighbour's dungeon chest).
-- Tests: `WaterStreamGameTests` (38: palms counted by hurt events with one cry, the turn held against a real fight
+- **Review round 8 fixes** (scores 7.6 / 7.5 / 8.0 / 7.5): the turned force now really reaches the Redirect Palm (the
+  counter has no flow block, so the style never saw it start and every answer came back at 1x; the move-start hook now
+  runs for every move, `FlowSystem.onStart`, and a parried blow's force is kept before the parry staggers its thrower,
+  `CombatState.parriedBlow`); only a blow in reach is a Redirect (melee damage straight from the attacker within
+  `BLOW_REACH` 3.5 blocks plus both half widths, `CombatSystem.blowInReach`), so a direct jutsu from afar is a shot:
+  +10 Flow, no stagger or answer; a shot gives Flow at most once a second (`SHOT_FLOW_TICKS` 20) and only from a
+  shooter worth mastering; a vanilla mob's own swing meets the Stone and the late-guard glance (a swing of
+  `OWN_MELEE_LIGHT` 6 or less is light); a weapon's edge counts less in the turned force (scaled by
+  3 / (3 + the weapon's damage), `WaterStreamStyle.turnedForceOf`), so a sword no longer maxes the answer; a turned
+  vanilla mob's own walking and looking pause for the turn (`CombatSystem.holdTurned`); the flood's ghost hands are
+  drawn as a forearm streak, a palm and four fingers instead of two dots; the quick palms' follow-through (the circle
+  closing, the redirect flowing back) is posed before a chained move cuts in (`gen_flow_styles.follow_by_cancel`,
+  checked by `check_moves.py`). Tests split into `WaterStreamGameTests`, `WaterStreamDefenseGameTests` and the shared
+  `WaterStreamKit`; `check_gametests.py` now fails a game-test file over 1,000 lines. New tests: a sword doesn't max the
+  turn, a fighting ninja never lays the Stone at air, a mob's blow meets the Stone and the glance, a distant jutsu is
+  no Redirect, a turned mob stays turned; the real perfect Redirect now checks the force it carries.
+- Tests: `WaterStreamGameTests` and `WaterStreamDefenseGameTests` (44: palms counted by hurt events with one cry, the turn held against a real fight
   goal, turned force, the Stone against any jab and a whole flood, a parried flood's cost, the glance, an NPC's calm;
   the ultimate from real presses, the Stone against a real jab, the last palm
   through a guard and into a wall, one Hunger per flurry) and a hero-leader team check in the Hero Hunt test.
