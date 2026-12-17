@@ -1,7 +1,6 @@
 package com.noirm.combat;
 
 import com.noirm.Noirm;
-import com.noirm.master.Apprentices;
 import com.noirm.vfx.Vfx;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -72,7 +71,7 @@ public final class WaterStreamProjectiles {
     }
 
     /**
-     * Sends {@code projectile} back at whoever threw it, now the defender's; half a Redirect's Flow and a drill count
+     * Sends {@code projectile} back at whoever threw it, now the defender's; half a Redirect's Flow
      * when someone worth mastering threw it, once per {@link WaterStreamStyle#SHOT_FLOW_TICKS} (a dispenser's arrow, a
      * snowman's or the rest of a multishot volley is only turned).
      */
@@ -85,10 +84,11 @@ public final class WaterStreamProjectiles {
             projectile.setOwner(defender); // now yours: it can hit its archer (a trident keeps its owner, or its Loyalty would bring it home to you)
         }
         projectile.hurtMarked = true;
-        // half a Redirect's Flow and a drill count, from an archer worth mastering, once per volley (lesserTurnPays)
-        WaterStreamStyle.Fight fight = WaterStreamStyle.fight(CombatStates.get(defender));
-        WaterStreamStyle.seeGuard(defender, CombatStates.get(defender), fight);
-        fight.guardParried = true; // a guard that sent a shot back is no tap (the tap lock)
+        // half a Redirect's Flow, from an archer worth mastering, once per volley (lesserTurnPays); no drill count: Silver
+        // Fang's lesson is turning a fighter's own force, not an archer's arrows
+        CombatState state = CombatStates.get(defender);
+        state.markGuardMet(); // a guard that sent a shot back met it (no tap)
+        WaterStreamStyle.Fight fight = WaterStreamStyle.fight(state);
         boolean pays = WaterStreamStyle.lesserTurnPays(defender, fight, thrower);
         if (pays) {
             WaterStreamStyle.addFlow(defender, fight, WaterStreamStyle.FLOW_PROJECTILE);
@@ -99,9 +99,6 @@ public final class WaterStreamProjectiles {
             Vfx.burst(level, Vfx.glow(WaterStreamStyle.PALETTE.mid(), WaterStreamStyle.PALETTE.edge(), 0.4f, 0.1f, 6), projectile.position(), 8, 0.2, 0.05);
         }
         if (defender instanceof Player player) {
-            if (pays) {
-                Apprentices.progress(player, WaterStreamStyle.EVENT_REDIRECT, 1f);
-            }
             player.displayClientMessage(Component.translatable("message.noirm.water_stream.turned_back").withStyle(ChatFormatting.AQUA), true);
         }
     }

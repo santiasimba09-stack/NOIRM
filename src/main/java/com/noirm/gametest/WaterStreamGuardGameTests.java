@@ -133,8 +133,9 @@ public final class WaterStreamGuardGameTests {
     }
 
     /**
-     * The tap lock: a guard tapped (up a moment, nothing parried) and raised again straight after has no parry window,
-     * only a guard; a guard raised after a real pause parries as always.
+     * The tap lock: a guard raised again straight after one that met no blow has no parry window, only a guard, however
+     * long that guard was up (a 13-tick rhythm is no way round it); a guard that blocked a blow can be dropped and raised
+     * at once and parries; and so does a guard raised after a real pause.
      */
     @GameTest(template = "empty", batch = "noirm_ws_tap_lock", timeoutTicks = 60)
     public static void aTappedGuardDoesNotParry(GameTestHelper helper) {
@@ -147,21 +148,24 @@ public final class WaterStreamGuardGameTests {
         CombatSystem.setGuard(ws, true);
         helper.assertFalse(WaterStreamStyle.tapLocked(ws, state), "a first guard is never locked");
         helper.assertTrue(CombatSystem.classify(ws, state, zombie) == CombatSystem.Outcome.PARRIED, "and parries as it rises");
-        helper.runAfterDelay(5, () -> {
-            CombatSystem.setGuard(ws, false); // up five ticks, parried nothing: a tap
-            WaterStreamStyle.tapLocked(ws, state);
+        helper.runAfterDelay(13, () -> CombatSystem.setGuard(ws, false)); // up 13 ticks, met nothing
+        helper.runAfterDelay(14, () -> {
+            CombatSystem.setGuard(ws, true); // one tick down, then back up
+            helper.assertTrue(WaterStreamStyle.tapLocked(ws, state), "raised a tick after a guard that met nothing: locked");
+            helper.assertTrue(CombatSystem.classify(ws, state, zombie) == CombatSystem.Outcome.GUARDED, "no parry window, only a guard");
         });
-        helper.runAfterDelay(8, () -> {
-            CombatSystem.setGuard(ws, true); // straight back up
-            helper.assertTrue(WaterStreamStyle.tapLocked(ws, state), "raised three ticks after a tap: locked");
-            helper.assertTrue(CombatSystem.classify(ws, state, zombie) == CombatSystem.Outcome.GUARDED,
-                    "no parry window, only a guard");
+        helper.runAfterDelay(15, () -> {
+            float kept = CombatSystem.onIncomingDamage(ws, ws.damageSources().mobAttack(zombie), 2f);
+            helper.assertTrue(kept > 0f, "the blow is blocked, not parried: " + kept);
         });
-        helper.runAfterDelay(9, () -> {
-            CombatSystem.setGuard(ws, false);
-            WaterStreamStyle.tapLocked(ws, state);
+        helper.runAfterDelay(16, () -> CombatSystem.setGuard(ws, false)); // this guard met a blow
+        helper.runAfterDelay(17, () -> {
+            CombatSystem.setGuard(ws, true);
+            helper.assertFalse(WaterStreamStyle.tapLocked(ws, state), "a guard that blocked a blow can be raised again at once");
+            helper.assertTrue(CombatSystem.classify(ws, state, zombie) == CombatSystem.Outcome.PARRIED, "and it parries");
         });
-        helper.runAfterDelay(9 + WaterStreamStyle.TAP_LOCK_TICKS + 4, () -> {
+        helper.runAfterDelay(18, () -> CombatSystem.setGuard(ws, false));
+        helper.runAfterDelay(18 + WaterStreamStyle.TAP_LOCK_TICKS + 2, () -> {
             CombatSystem.setGuard(ws, true); // a real pause first
             helper.assertFalse(WaterStreamStyle.tapLocked(ws, state), "a guard raised after a pause isn't locked");
             helper.assertTrue(CombatSystem.classify(ws, state, zombie) == CombatSystem.Outcome.PARRIED, "it parries again");
@@ -174,7 +178,7 @@ public final class WaterStreamGuardGameTests {
 
     /**
      * The Stone is laid for the blow it was laid against: another move, a guard raised or its {@value
-     * WaterStreamStyle#STONE_TICKS} ticks running out all lift it.
+     * WaterStreamStyle#STONE_TICKS} ticks running out all lift it (a guard lowered again doesn't put it back).
      */
     @GameTest(template = "empty", batch = "noirm_ws_stone_lift", timeoutTicks = 40)
     public static void theStoneLiftsForAMoveAGuardOrTime(GameTestHelper helper) {
@@ -188,15 +192,35 @@ public final class WaterStreamGuardGameTests {
         WaterStreamStyle.onMoveStart(ws, state, WaterStreamStyle.STONE);
         helper.assertTrue(WaterStreamStyle.stoneLaid(ws, state), "laid again");
         CombatSystem.setGuard(ws, true);
-        WaterStreamStyle.tapLocked(ws, state); // the style's look at the guard (it also looks every tick)
         helper.assertFalse(WaterStreamStyle.stoneLaid(ws, state), "a guard raised lifts it");
-        CombatSystem.setGuard(ws, false);
-        WaterStreamStyle.onMoveStart(ws, state, WaterStreamStyle.STONE);
-        helper.assertTrue(WaterStreamStyle.stoneLaid(ws, state), "laid once more");
-        helper.runAfterDelay(WaterStreamStyle.STONE_TICKS + 1, () -> {
+        helper.runAfterDelay(2, () -> {
+            CombatSystem.setGuard(ws, false);
+            helper.assertFalse(WaterStreamStyle.stoneLaid(ws, state), "and lowering the guard doesn't put it back");
+            WaterStreamStyle.onMoveStart(ws, state, WaterStreamStyle.STONE);
+            helper.assertTrue(WaterStreamStyle.stoneLaid(ws, state), "laid once more");
+        });
+        helper.runAfterDelay(2 + WaterStreamStyle.STONE_TICKS + 1, () -> {
             helper.assertFalse(WaterStreamStyle.stoneLaid(ws, state), "and it lasts no longer than its pose");
             ws.discard();
             clearAround(helper);
         });
+    }
+
+    /**
+     * Laid through the real press (Still Water's third slot), the Stone is no hit of the string: the string count stays
+     * where it was, so laying it again and again never builds a string toward the finisher.
+     */
+    @GameTest(template = "empty", batch = "noirm_ws_stone_string", timeoutTicks = 20)
+    public static void theStoneIsNoHitOfTheString(GameTestHelper helper) {
+        SparringNinja ws = steady(ninja(helper, "water_stream", 1.5f, 0.5f));
+        CombatState state = CombatStates.get(ws);
+        state.setFlowPosition(WaterStreamStyle.STILL);
+        helper.assertTrue(state.flowString() == 0, "no string yet");
+        helper.assertTrue(CombatSystem.requestAttack(ws, com.noirm.combat.AttackInput.THIRD), "the third press");
+        helper.assertTrue(WaterStreamStyle.STONE.equals(state.moveId()), "lays the Stone");
+        helper.assertTrue(WaterStreamStyle.stoneLaid(ws, state), "laid through the real press");
+        helper.assertTrue(state.flowString() == 0, "and the string count is where it was: " + state.flowString());
+        ws.discard();
+        clearAround(helper);
     }
 }

@@ -125,6 +125,19 @@ The second of the five new styles, in the owner's order (design: `COMBAT_DESIGN.
   attacks and every place a melee damage type is built. New `WaterStreamGuardGameTests`: the tap lock, the glance pays
   once a beat, the Stone lifted by a move, a guard or time, a golem's arm goes through the Stone while a sword zombie
   slips, and a mob hitting anyone else gets no fight state.
+- **Review round 11 fixes** (scores 7.4 / 7.3 / 7.8 / 7.5): the tap lock rebuilt on the guard itself
+  (`CombatState.guardDownTick`, `lastGuardMet`): a guard raised within 10 ticks of dropping one that met no blow
+  (parried, blocked or turned) has no parry window, however long it was up, so a slow up-down rhythm doesn't get past
+  it and nothing is forgotten between fights; the engine asks `FlowHooks.parryAllowed` instead of a -1000 parry bonus.
+  The Stone is no hit of the string, can't be laid behind a guard, and arrows no longer count for Silver Fang's
+  Redirect drill. A turned jab comes back as a jab, bare or bladed (`TURNED_LIGHT_MAX` 1.25: a sword's own moveset
+  swings harder, but its light is still light). Visuals: Bang's own guard (`guard_water_stream`, played by `HumanoidAnimator` for any stance with a
+  `guard_<style>` file), Whirlpool Palm as a flat two-handed sweep, a slower Redirect Palm (5-tick wind-up, the catch,
+  the carry, then the throw), Still Water's wide, slow idle circles, ghost hands half a block round the palm with
+  fingers you can see, and fewer particles each. Code: `WaterStreamVfx` and `WaterStreamLaunch` split out of
+  `WaterStreamStyle` (now under 900 lines). New tests: the tap lock across rhythms, a blocked blow counts as met, the
+  Stone is no hit of the string; the fighting-ninja test watches its held-back press directly (the test-only
+  `stonesWithheld` count is gone).
 - Tests: `WaterStreamGameTests` and `WaterStreamDefenseGameTests` (44: palms counted by hurt events with one cry, the turn held against a real fight
   goal, turned force, the Stone against any jab and a whole flood, a parried flood's cost, the glance, an NPC's calm;
   the ultimate from real presses, the Stone against a real jab, the last palm

@@ -354,9 +354,6 @@ public class NinjaFightGoal extends Goal {
             if (distance > (dashing ? DASH_STRIKE_MAX : ATTACK_RANGE + 1)) {
                 combo.clear(); // target escaped: stop swinging at air
             } else if (CombatSystem.requestAttack(ninja, press)) {
-                if (press != combo.peek()) {
-                    WaterStreamStyle.stoneWithheld(ninja); // counted once, when the palm really goes
-                }
                 combo.poll();
                 if (combo.isEmpty()) {
                     attackCooldown = 20 + ninja.getRandom().nextInt(25);

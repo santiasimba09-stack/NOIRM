@@ -639,7 +639,8 @@ public final class CombatSystem {
         }
         if (state.guarding && attacker != null && (isFacing(target, attacker) || Byakugan.sees(target, attacker))) {
             long sinceRaised = target.level().getGameTime() - state.guardStartTick;
-            return sinceRaised <= parryWindow(target) + FlowSystem.parryBonus(target, attacker) ? Outcome.PARRIED : Outcome.GUARDED;
+            return sinceRaised <= parryWindow(target) + FlowSystem.parryBonus(target, attacker) && FlowSystem.parryAllowed(target, state)
+                    ? Outcome.PARRIED : Outcome.GUARDED;
         }
         return Outcome.HIT;
     }
@@ -1304,6 +1305,10 @@ public final class CombatSystem {
         if (state.phase == CombatPhase.RECOVERY) {
             enterPhase(entity, state, CombatPhase.IDLE, 0);
         }
+        if (!state.guarding) {
+            state.lastGuardMet = state.guardMet; // the guard's history (a style may judge its rhythm: FlowHooks.parryAllowed)
+            state.guardMet = false;
+        }
         state.guarding = true;
         state.guardStartTick = entity.level().getGameTime();
         state.comboFrom = null;
@@ -1323,6 +1328,7 @@ public final class CombatSystem {
             return;
         }
         state.guarding = false;
+        state.guardDownTick = entity.level().getGameTime();
         AttributeInstance speed = entity.getAttribute(Attributes.MOVEMENT_SPEED);
         if (speed != null) {
             speed.removeModifier(GUARD_SLOW_ID);
@@ -1820,12 +1826,14 @@ public final class CombatSystem {
      * shooter is out of reach: no stagger, no posture, no Redirect, no riposte.
      */
     private static void onShotParried(LivingEntity defender, CombatState defenderState, Entity shooter) {
+        defenderState.guardMet = true;
         CombatEffects.parry(defender);
         TrainingSystem.onParry(defender, shooter);
         FlowSystem.shotParried(defender, defenderState, shooter);
     }
 
     private static void onParried(LivingEntity defender, CombatState defenderState, Entity attacker) {
+        defenderState.guardMet = true;
         if (attacker instanceof LivingEntity livingAttacker && isJustFrame(defender, CombatStates.get(livingAttacker))) {
             onJustFrameParry(defender, defenderState, livingAttacker, CombatStates.get(livingAttacker));
             return;
@@ -1852,6 +1860,7 @@ public final class CombatSystem {
     static void recordParriedBlow(LivingEntity attacker, CombatState attackerState, LivingEntity defender) {
         attackerState.parriedBlow = blowForce(attacker, attackerState, defender);
         attackerState.parriedEdge = weaponForce(attacker, attackerState, defender);
+        attackerState.parriedLight = WaterStreamStyle.lightBlow(attacker, attackerState);
     }
 
     /** A counter stance ({@code identity.guard.type: counter}) answers a parry at once with the style's counter move. */
@@ -1914,6 +1923,7 @@ public final class CombatSystem {
 
     /** Applies posture (and stamina, for players) from a blocked hit. May break the guard. */
     private static void absorbGuardedHit(LivingEntity target, CombatState state, float posture, float damage) {
+        state.guardMet = true;
         CombatEffects.guarded(target);
         TrainingSystem.onGuarded(target); // counts toward kill XP
         if (target instanceof Player player && !player.getAbilities().instabuild) {

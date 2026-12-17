@@ -161,6 +161,14 @@ public interface FlowHooks {
      */
     default void onParried(LivingEntity defender, CombatState state, LivingEntity attacker, CombatState attackerState, boolean perfect) {}
 
+    /**
+     * Whether {@code defender}'s guard may parry at all right now (false: inside the window it only guards). Water Stream
+     * shuts it for a tapped guard ({@link WaterStreamStyle#tapLocked}).
+     */
+    default boolean parryAllowed(LivingEntity defender, CombatState state) {
+        return true;
+    }
+
     /** Whether anything could slide off this fighter right now (the Stone is laid): checked before any blow is weighed. */
     default boolean slipReady(LivingEntity target, CombatState state) {
         return false;

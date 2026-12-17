@@ -754,7 +754,8 @@ goal can't face you again until then; a vanilla mob's own move and look goals ar
 turned blow (every palm of a flood and their Perception) over 3, between 1× and 1.75× (a jab turned is a
 light answer, a heavy blow or a flood a heavy one), for every target its arc catches. A weapon's edge counts less: the
 blow's own shape is kept whole and only 15% of the weapon's edge on top (`TURNED_EDGE_SHARE`), so a sword's jab comes
-back a little stronger than a bare jab but still as a jab, and never weaker. It goes to the one Redirect
+back a little stronger than a bare jab but still as a jab (a light blow, bare or bladed, comes back at most 1.25×,
+`TURNED_LIGHT_MAX`), and never weaker. It goes to the one Redirect
 Palm thrown within 30 ticks of the turn; another move first, a later palm or a second Redirect Palm carries nothing
 turned. A vanilla mob's swing turns its attack damage. The Stone (below) takes a mob's own swing as it takes a
 fighter's jab when the mob's bare arm hits for 6 or less (what it holds doesn't count: a zombie with a sword still
@@ -763,14 +764,16 @@ within 3.5 blocks plus both bodies' half widths, and not a technique that only b
 (a tail's lash, a summon's strike: those are shots; `CombatSystem.techniqueHurt`, checked by
 `tools/dev/check_melee_sources.py`). A parried shot (a snowball, a fireball, a jutsu: arrows and
 thrown weapons are turned back instead, `combat/WaterStreamProjectiles`) is no Redirect for any style: its shooter is
-out of reach, so nobody is staggered or answered, and Water Stream takes only a shot's +10 Flow. All the lesser
-turns (a parried shot, an arrow sent back and its drill count, the glance's Flow) pay once a second at most between
+out of reach, so nobody is staggered or answered, and Water Stream takes only a shot's +10 Flow (no Redirect drill
+either: Silver Fang counts blows turned in reach). All the lesser
+turns (a parried shot, an arrow sent back, the glance's Flow) pay once a second at most between
 them, and only from someone worth mastering (a player or a monster, not a snowman): the rest of a multishot volley is
 turned for nothing. A guard
 up in Still Water but past the window still meets a turning palm: 70% of the blow reaches the guard and it adds +3
 Flow once per blow, not per palm, within the lesser turns' once-a-second limit (no Redirect, no counter). A guard
-tapped (up 12 ticks or less, nothing parried) and raised again within 15 ticks has no parry window, only this guard:
-the calm answer is a guard raised and held for the blow, not a flutter (`WaterStreamStyle.tapLocked`). It takes
+raised within 10 ticks of dropping one that met no blow (a blow parried, blocked or turned, an arrow sent back) has no
+parry window, only this guard, however long the dropped one was up: the calm answer is a guard raised and held for
+the blow, not a flutter (`WaterStreamStyle.tapLocked`, through `FlowHooks.parryAllowed`). It takes
 any blow, light or heavy. Guarding from Still Water widens the parry window
   by 2 ticks, and perception adds up to 3 against a slower attacker.
 - **Flow** (the bar, 0–100): Redirects, turned projectiles (+10), a jab slid off the Stone (+10) and standing still
@@ -783,7 +786,8 @@ any blow, light or heavy. Guarding from Still Water widens the parry window
   blow that isn't heavy) slides off the laid palm and misses (a mob's swing is light unless its own arm hits like a heavy: a zombie with a
   sword slips, an iron golem goes through); if it's a flood, every palm of that flood pours past
   (that throw only: their next flood is a new blow). It isn't
-  a parry: no stagger, no counter, no Redirect drill, just +10 Flow and a stumble. Laying the palm lands no hit at all, and after a slip it rests 3 s before it can be laid again (the slot throws the Ripple Palm meanwhile). Any other move, a guard raised or a dodge lifts it
+  a parry: no stagger, no counter, no Redirect drill, just +10 Flow and a stumble. Laying the palm lands no hit at all
+  and is no hit of the string (it doesn't bring the finisher closer), and after a slip it rests 3 s before it can be laid again (the slot throws the Ripple Palm meanwhile). Any other move, a guard raised or a dodge lifts it
   (it's a held answer, not a shield to attack behind). A ninja lays it only when your jab is already winding up; otherwise its third press is the Ripple Palm.
 - **Projectiles:** a guard raised in the parry window turns an arrow, a trident or a thrown weapon back at its thrower
   (now yours, except a trident, which stays its thrower's so Loyalty still calls it home; +10 Flow when someone threw it); a later guard still facing it sends it glancing aside, slower. Jutsu
@@ -804,13 +808,16 @@ any blow, light or heavy. Guarding from Still Water widens the parry window
   at most 2.5 s.
 - **Look and sound:** every strike is an open palm that circles out and snaps in (no punches, hooks, elbows or leg
   sweeps: Bang's art is the hands); a quick palm closes its circle in the follow-through; Waterfall's hands rise round
-  the outside and fall together; every position idles with circling hands; palms, Redirects and turns throw a little
+  the outside and fall together; every position idles with circling hands (Still Water's wide and slow); his guard is his own, not a boxer's: the
+  lead hand open and high, the rear palm low across the body, the body turned side-on and sunk; the Redirect Palm
+  catches the blow, carries it round in a wide arc and only then sends it back (a 5-tick wind-up); Whirlpool Palm
+  gathers both hands low and sweeps them round flat, a whirlpool, rather than spinning the body; palms, Redirects and turns throw a little
   water spray. A flood's later palms land quiet (`combat/QuietPalms`): the victim's own hurt cry is cancelled during
   that one hurt (a player's too), while the blow's own sounds and a death still play; a player's own client plays
   its cry from the damage event, and `client/HurtCryThrottle` plays it at most once per 8 ticks, counted from the
   last cry that played. Every palm of a flood leaves fading ghost hands beside the real one, fanned high and low and
-  spaced evenly round it and turned a little each palm (the Rock Smashing Fist four, not two), each an arm, a palm
-  and four separate fingers, so a flood reads as many hands (`FlowHooks.onPalm`). A flood that slid off the
+  spaced evenly half a block round it and turned a little each palm (the Rock Smashing Fist four, not two), each an
+  arm, a palm and four separate fingers big enough to read (`combat/WaterStreamVfx`), so a flood reads as many hands (`FlowHooks.onPalm`). A flood that slid off the
   Stone is remembered by its thrower, per target, so its later palms slide too whoever else is hitting you.
 
 **Still to build:** Void Fist, Silent Killing, Strong Fist; weapon decks (B20); Garou and Silver Fang turning up in

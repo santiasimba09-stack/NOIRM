@@ -1,7 +1,7 @@
 {
   "animation": "noirm:water_stream_redirect_palm",
   "timing": {
-    "windup": 3,
+    "windup": 5,
     "active": 2,
     "recovery": 5,
     "cancel_after": 2

@@ -127,12 +127,17 @@ public final class FlowSystem {
         hooks(attacker).afterHit(attacker, state, target, targetState, moveId, guarded, damage);
     }
 
-    /** Whether a clean hit on {@code target} slides off and misses (Water Stream's Stone in the Stream). */
+    /** Whether {@code defender}'s guard may parry at all right now (its style's {@link FlowHooks#parryAllowed}). */
+    static boolean parryAllowed(LivingEntity defender, CombatState state) {
+        return hooks(defender).parryAllowed(defender, state);
+    }
+
     /** Whether anything could slide off {@code target} right now (its style's {@link FlowHooks#slipReady}). */
     static boolean slipReady(LivingEntity target, CombatState state) {
         return hooks(target).slipReady(target, state);
     }
 
+    /** Whether a clean hit on {@code target} slides off and misses (Water Stream's Stone in the Stream). */
     static boolean slipsOff(LivingEntity target, CombatState state, LivingEntity attacker, CombatState attackerState) {
         return hooks(target).slipsOff(target, state, attacker, attackerState);
     }

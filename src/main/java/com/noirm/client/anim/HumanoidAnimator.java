@@ -242,6 +242,9 @@ public final class HumanoidAnimator {
         float currentWeight;
         float previousWeight;
         KeyframeAnimation stance;
+        /** The style's own guard pose ({@link NpcAnimations#guardFor}), or null for the shared {@link #GUARD}. */
+        KeyframeAnimation guard;
+        final SkeletonPose guardPose = new SkeletonPose();
         float stanceWeight;
         /** The stance before the last switch, and when / how fast the switch snaps. */
         KeyframeAnimation stanceBefore;
@@ -531,11 +534,16 @@ public final class HumanoidAnimator {
                 state.stanceSwitchTicks = Math.max(0.5f, in.stanceSwitch());
             }
             state.stance = stance;
+            state.guard = NpcAnimations.guardFor(in.stance());
         }
         state.stanceWeight = approach(state.stanceWeight, in.fighting() && stance != null ? 1f : 0f, dt / STANCE_FADE);
         float switching = state.stanceBefore == null ? 1f : Mth.clamp((time - state.stanceSwitchStart) / state.stanceSwitchTicks, 0f, 1f);
         if (switching >= 1f) {
             state.stanceBefore = null;
+        }
+        if (state.guard != null && (in.guarding() || state.guardWeight > 0f)) {
+            state.guardPose.clear();
+            state.guard.sample(time, state.guardPose);
         }
         if (state.stance != null) {
             state.stancePose.clear();
@@ -784,7 +792,7 @@ public final class HumanoidAnimator {
         if (state.current != null) {
             pose.blend(state.currentPose, state.currentWeight);
         }
-        pose.blend(GUARD, state.guardWeight);
+        pose.blend(state.guard != null ? state.guardPose : GUARD, state.guardWeight);
         pose.blend(state.legacy, state.legacyWeight);
         pose.blend(STAGGER, state.staggerWeight);
     }

@@ -38,6 +38,13 @@ public final class CombatState {
     boolean wantsGuard;
     boolean guarding;
     long guardStartTick;
+    /**
+     * The guard's history, for styles that judge its rhythm (Water Stream's tap lock): when the last guard went down
+     * (-1: never), whether the guard now up has met a blow (parried, blocked, or turned a shot), and whether the last
+     * one did.
+     */
+    long guardDownTick = -1;
+    boolean guardMet, lastGuardMet;
     boolean perfectDodgeUsed;
     float posture;
     float maxPosture = DEFAULT_MAX_POSTURE;
@@ -88,6 +95,8 @@ public final class CombatState {
      */
     float parriedBlow = -1f;
     float parriedEdge;
+    /** Whether the parried blow was a light one as thrown (a jab, bare or bladed), kept with {@link #parriedBlow}. */
+    boolean parriedLight;
     /** Hits of the current string so far (0 = an opener). */
     int comboDepth;
     /** Ticks in the air (the air stance waits for a real jump, not a step). */
@@ -241,6 +250,21 @@ public final class CombatState {
     /** The facing a turned fighter is held to while {@link #turnedAway} lasts. */
     public float turnedYaw() {
         return turnedYaw;
+    }
+
+    /** Game time the last guard was dropped, or -1 if none has been. */
+    public long guardDownTick() {
+        return guardDownTick;
+    }
+
+    /** The guard now up met something (a shot turned back outside the parry path). */
+    void markGuardMet() {
+        guardMet = true;
+    }
+
+    /** Whether the last guard (the one before this) met a blow before it was dropped. */
+    public boolean lastGuardMet() {
+        return lastGuardMet;
     }
 
     /** Game time the guard was last raised (the parry window counts from here). */

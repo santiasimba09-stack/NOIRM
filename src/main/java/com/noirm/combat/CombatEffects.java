@@ -145,7 +145,7 @@ final class CombatEffects {
         net.minecraft.world.phys.Vec3 chest = target.position().add(0, target.getBbHeight() * 0.6, 0);
         if (!guarded && palm > 0) {
             // a flood's later palms (Water Stream): a quick patter rising in pitch, not twelve full impacts; the style
-            // lands its last palm with its own weight (WaterStreamStyle.lastPalmWeight)
+            // lands its last palm with its own weight (WaterStreamLaunch.lastPalmWeight)
             sound(target, NoirmSounds.HIT_LIGHT.get(), 0.45f, Math.min(1.6f, 1f + 0.05f * palm));
             if (palm % 2 == 0) {
                 com.noirm.vfx.Vfx.hit(target.level(), chest, com.noirm.vfx.Vfx.HIT, false);

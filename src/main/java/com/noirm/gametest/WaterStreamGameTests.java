@@ -19,6 +19,7 @@ import com.noirm.combat.MoveFlow;
 import com.noirm.combat.QuietPalms;
 import com.noirm.combat.StyleSystem;
 import com.noirm.combat.WaterStreamProjectiles;
+import com.noirm.combat.WaterStreamLaunch;
 import com.noirm.combat.WaterStreamStyle;
 import com.noirm.entity.SparringNinja;
 import com.noirm.master.MasterPerks;
@@ -377,12 +378,12 @@ public final class WaterStreamGameTests {
         for (int i = 0; i < 4; i++) {
             startZ[i] = target[i].getZ();
             health[i] = target[i].getHealth();
-            WaterStreamStyle.ultimateLastPalm(ws[i], CombatStates.get(ws[i]), target[i], CombatStates.get(target[i]), 2f);
+            WaterStreamLaunch.ultimateLastPalm(ws[i], CombatStates.get(ws[i]), target[i], CombatStates.get(target[i]), 2f);
         }
         CombatState theirs = CombatStates.get(target[0]);
         helper.assertTrue(theirs.phase() == CombatPhase.STAGGER, "their balance broken");
         helper.assertTrue(CombatStates.get(ws[0]).hitstop() >= WaterStreamStyle.ULTIMATE_HITSTOP, "the world holds on the last palm");
-        helper.assertTrue(WaterStreamStyle.launching(ws[0]) && !WaterStreamStyle.launching(ws[3]), "the free one is in the flood's hands");
+        helper.assertTrue(WaterStreamLaunch.launching(ws[0]) && !WaterStreamLaunch.launching(ws[3]), "the free one is in the flood's hands");
         helper.assertTrue(target[3].getHealth() < health[3], "a wall right behind: slammed into it at once");
         helper.runAfterDelay(WaterStreamStyle.ULTIMATE_HITSTOP - 1, () -> helper.assertTrue(
                 Math.abs(target[0].getZ() - startZ[0]) < 0.3, "held still through the hitstop: " + (target[0].getZ() - startZ[0])));
@@ -412,9 +413,9 @@ public final class WaterStreamGameTests {
         double[] startZ = {left.getZ(), right.getZ()};
         for (SparringNinja target : new SparringNinja[]{left, right}) {
             target.setInvulnerable(false);
-            WaterStreamStyle.ultimateLastPalm(ws, CombatStates.get(ws), target, CombatStates.get(target), 2f);
+            WaterStreamLaunch.ultimateLastPalm(ws, CombatStates.get(ws), target, CombatStates.get(target), 2f);
         }
-        helper.assertTrue(WaterStreamStyle.launchCount(ws) == 2, "both in the flood's hands: " + WaterStreamStyle.launchCount(ws));
+        helper.assertTrue(WaterStreamLaunch.launchCount(ws) == 2, "both in the flood's hands: " + WaterStreamLaunch.launchCount(ws));
         helper.runAfterDelay(WaterStreamStyle.ULTIMATE_HITSTOP + WaterStreamStyle.LAUNCH_TICKS, () -> {
             double a = left.getZ() - startZ[0], b = right.getZ() - startZ[1];
             helper.assertTrue(a > 8.0 && b > 8.0, "both carried far: " + a + " and " + b);
