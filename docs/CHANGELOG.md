@@ -2,6 +2,27 @@
 
 Newest first. One entry per working session or PR.
 
+## 2026-12-17 — Combat redesign part 2: Water Stream Rock Smashing Fist (PR 51, branch `claude/project-thread-c2oyl7`; protocol unchanged, 66)
+
+The second of the five new styles, in the owner's order (design: `COMBAT_DESIGN.md` "Water Stream").
+
+- **The style:** four positions (Still Water, Stream, Torrent, Eddy), 21 moves and their animations from
+  `gen_flow_styles.py`: palm flurries that alternate hands, a calm upright stance, palm trails in pale blue.
+- **The Redirect:** a counter-stance guard; every parry carries the attacker on past you, turns you into Eddy and
+  answers with the Redirect Palm. A perfect one costs them posture and turns them. Still Water widens the window.
+- **Flow:** a bar filled by Redirects, turned projectiles and standing calm; full, it glows silver.
+- **Many palms and pull:** moves can land several palms (each a hit) and draw the target in (`palms`, `pull` in a
+  move's flow block; new engine hooks for any style: parry bonus, perfect window, on-parried, slips-off, finisher
+  override, on-move-start, every-tick). The HUD bar's colours and labels now come from the style's resource.
+- **Silver Fang** (`masters/silver_fang.json`): grants the style after a spar, then teaches Stone in the Stream,
+  Rock Smash and the Rock Smashing Fist (perks) through drills and spars.
+- **Projectiles:** a guard raised in time turns arrows and kunai back; a later one glances them aside.
+- **Garou leftovers from the last review:** Eat It needs a fresh press of sneak (held sneak from a third-slot move
+  doesn't count), Monster Mode's size follows the real speed modifier, a flurry teaches him once, the Mimic cache is
+  keyed by value, hero leaders glow gold (a scoreboard team, removed when they're gone), the Mirror moves' names, the
+  claw trail's fallback direction.
+- Tests: `WaterStreamGameTests` (14) and a hero-leader team check in the Hero Hunt test.
+
 ## 2026-12-16 — Fix: dying in combat mode no longer breaks your animations (= v0.50.1) (branch `claude/project-thread-c2oyl7`; protocol unchanged, 66)
 
 The owner played v0.50.0 and found that after dying in combat mode, animations broke: meditation didn't show, and

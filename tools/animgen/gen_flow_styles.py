@@ -485,7 +485,7 @@ ws.fmove("gliding_palm", "jab", "still", "stream", (4, 2, 5, 2), H(0, 10, 3.0, 9
 ws.fmove("surging_palms", "break", "still", "torrent", (9, 3, 7, 4), H(0, 20, 3.0, 110, 0.8, 12, 3, 0.7, lunge=1.2),
          double_palm(STILL, lean=28, drive=-7))
 # --- The ultimate: Water Stream Rock Smashing Fist (WS6). 100 Flow and the third lesson: the next finisher is a flood
-# of twelve palms; the last breaks their posture outright and carries them about 15 blocks (WaterStreamStyle).
+# of twelve palms; the last breaks their posture outright and carries them about 10 blocks (WaterStreamStyle).
 ws.fmove("rock_smashing_fist", "finisher", "still", "still", (12, 24, 8, 5), H(0, 6, 2.8, 120, 0, 10, 0, 0.3, dmg=0.2),
          anim=palm_flurry(STILL, 12, ribbon=True), palms=12)
 # --- The counter (every parry is a Redirect, and the counter stance answers it at once from Eddy)

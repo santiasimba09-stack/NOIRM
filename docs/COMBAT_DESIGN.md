@@ -721,6 +721,37 @@ Squared and Scrappy, strings of 4, nothing to learn. Bandits and most ninjas kee
   while you stay near where it was last seen. Heroes give no kill XP, and a new hunt waits 5 minutes after the
   last one started (cheats skip the wait).
 
-**Still to build:** Water Stream (Garou's master in canon: it will be the Hero Hunt's prerequisite once it exists),
-Void Fist, Silent Killing, Strong Fist; weapon decks (B20); Garou turning up
-in the world by himself (for now `/noirm master spawn garou`).
+### Water Stream Rock Smashing Fist (style 2, `combat/WaterStreamStyle`)
+
+Bang's art: calm, upright, a flow of palms that turns an attack aside and pours back. Moves and animations come from
+`tools/animgen/gen_flow_styles.py` (21 moves, 4 positions, strings of 5); the rules are `WaterStreamStyle`'s hooks.
+
+- **Positions:** **Still Water** (the calm start: Ripple Palm, River Turn, Stone in the Stream; finisher Riverstone),
+  **Stream** (Flowing Palms, Undertow, Silver Hook; Current Pin), **Torrent** (Torrent Palm, Waterfall, Rock Smash;
+  Riverbed) and **Eddy**, where a Redirect leaves you (Side Palm, Backflow, Slip Stream; Whirlpool Palm). Eddy's
+  moves and the counter hit 10% harder (`EDDY_DAMAGE`).
+- **Many palms:** a move can land several palms (`"palms"` in its flow block): Flowing Palms 5, Rock Smash and the
+  ultimate 12. Each palm is a hit of its own (the swing forgets who it hit on each beat); mastery, Garou's learning
+  and the finisher's slide count the move once. A move can also **pull** (`"pull"`): the Silver Hook draws them in.
+- **The Redirect:** the guard is a counter stance (`guard.type "counter"`, parry window ×1.4). Every parry is a
+  Redirect: the blow's own momentum carries the attacker on past you (along their line, a little aside), you turn
+  into Eddy with a fresh string, the Redirect Palm answers at once, and Flow fills (+20; +10 more from Still Water,
+  +10 more if perfect). A **perfect** Redirect (guard raised in the first 2 ticks of the window, 3 against a slower
+  fighter) also costs them 20 posture and turns an NPC half round. Guarding from Still Water widens the parry window
+  by 2 ticks, and perception adds up to 3 against a slower attacker.
+- **Flow** (the bar, 0–100): Redirects, turned projectiles (+10) and standing calm in Still Water (+3 a second, only in
+  a fight) fill it. A full bar glows silver (white trails, mist off the hands); a bar at least half full keeps the fight alive for 30 s.
+- **Stone in the Stream** (lesson 1): for a second, the next jab you face slips off you.
+- **Projectiles:** a guard raised in the parry window turns an arrow or kunai back at its thrower (now yours, +10
+  Flow); a later guard still facing it sends it glancing aside, slower.
+- **Rock Smash** (lesson 2): Torrent's third slot, a twelve-palm flood for 50 Flow that doesn't use up a hit of the
+  string. Without the lesson or the Flow it's a Torrent Palm, and Torrent's finisher is Crashing Current until it's taught.
+- **Rock Smashing Fist** (lesson 3, the ultimate): with a full bar, the next finisher from any position is twelve
+  palms; the last one breaks their posture outright and carries them about 10 blocks. It empties the bar.
+- **The master:** Silver Fang (`masters/silver_fang.json`, `/noirm master spawn noirm:silver_fang`; no home in the world
+  yet). Beat him in a spar for the style; his lessons are drills (20 Redirects, 60 calm seconds, 5 perfect
+  Redirects) plus a spar each. NPCs of the style know all three lessons.
+
+**Still to build:** Void Fist, Silent Killing, Strong Fist; weapon decks (B20); Garou and Silver Fang turning up in
+the world by themselves (for now `/noirm master spawn`). Open for the owner: whether Water Stream should be the Hero
+Hunt's prerequisite (Bang taught Garou in canon).
