@@ -105,6 +105,13 @@ public final class WaterStreamProjectiles {
 
     /** Turns {@code projectile} a quarter aside, slower: it misses, and nothing comes back. */
     public static void glance(LivingEntity defender, Projectile projectile) {
+        CombatState state = CombatStates.getIfPresent(defender);
+        if (state != null) {
+            if (WaterStreamStyle.tapLocked(defender, state) && WaterStreamStyle.inParryWindow(defender, state, projectile)) {
+                WaterStreamVfx.lockedGuard(defender, projectile); // the tell: a shot in the window met a fluttered guard
+            }
+            state.markGuardMet(); // a guard that glanced a shot met it (no tap)
+        }
         Vec3 motion = projectile.getDeltaMovement();
         Vec3 aside = new Vec3(-motion.z, motion.y * 0.5, motion.x).normalize().scale(motion.length() * WaterStreamStyle.PROJECTILE_GLANCE);
         projectile.setDeltaMovement(aside);

@@ -320,14 +320,14 @@
       },
       "0.225": {
        "vector": [
-        115.0
+        119.69
        ],
        "easing": "easeOutCubic",
        "hold": 0.1
       },
       "0.45": {
        "vector": [
-        0.0
+        4.69
        ],
        "easing": "snap",
        "hold": 0.15
@@ -414,14 +414,14 @@
       },
       "0.225": {
        "vector": [
-        115.0
+        119.69
        ],
        "easing": "easeOutCubic",
        "hold": 0.1
       },
       "0.45": {
        "vector": [
-        0.0
+        4.69
        ],
        "easing": "snap",
        "hold": 0.15

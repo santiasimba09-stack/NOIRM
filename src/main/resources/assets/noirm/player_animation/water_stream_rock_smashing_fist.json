@@ -1658,13 +1658,13 @@
       },
       "1.0525": {
        "vector": [
-        112.3
+        112.73
        ],
        "easing": "easeInOutSine"
       },
       "1.0833": {
        "vector": [
-        4.0
+        4.43
        ],
        "easing": "snap"
       },
@@ -1706,13 +1706,13 @@
       },
       "1.3792": {
        "vector": [
-        112.3
+        112.73
        ],
        "easing": "easeInOutSine"
       },
       "1.4167": {
        "vector": [
-        4.0
+        4.43
        ],
        "easing": "snap"
       },
@@ -1754,13 +1754,13 @@
       },
       "1.7125": {
        "vector": [
-        112.3
+        112.73
        ],
        "easing": "easeInOutSine"
       },
       "1.75": {
        "vector": [
-        4.0
+        4.43
        ],
        "easing": "snap"
       },
@@ -1784,13 +1784,13 @@
       },
       "2.0917": {
        "vector": [
-        116.4
+        121.14
        ],
        "easing": "easeInOutSine"
       },
       "2.1167": {
        "vector": [
-        0.0
+        4.74
        ],
        "easing": "snap",
        "hold": 0.0417
@@ -2133,13 +2133,13 @@
       },
       "0.92": {
        "vector": [
-        72.0
+        72.73
        ],
        "easing": "linear"
       },
       "1.0": {
        "vector": [
-        4.0
+        4.73
        ],
        "easing": "snap",
        "hold": 0.05
@@ -2182,13 +2182,13 @@
       },
       "1.2958": {
        "vector": [
-        113.4
+        113.87
        ],
        "easing": "easeInOutSine"
       },
       "1.3333": {
        "vector": [
-        4.0
+        4.47
        ],
        "easing": "snap"
       },
@@ -2230,13 +2230,13 @@
       },
       "1.6292": {
        "vector": [
-        113.4
+        113.87
        ],
        "easing": "easeInOutSine"
       },
       "1.6667": {
        "vector": [
-        4.0
+        4.47
        ],
        "easing": "snap"
       },
@@ -2272,13 +2272,13 @@
       },
       "2.0917": {
        "vector": [
-        116.4
+        121.14
        ],
        "easing": "easeInOutSine"
       },
       "2.1167": {
        "vector": [
-        0.0
+        4.74
        ],
        "easing": "snap",
        "hold": 0.0417

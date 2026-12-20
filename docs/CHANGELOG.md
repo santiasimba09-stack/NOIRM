@@ -148,6 +148,14 @@ The second of the five new styles, in the owner's order (design: `COMBAT_DESIGN.
   own fight state (`WaterStreamLaunch.Flight`), one public `launchCount`, the animator clears a stale guard, the
   heavy-margin and husk tests tightened, and new tests for a dodge or a blow between guards and a locked guard against
   an arrow.
+- **Review round 13 fixes** (scores 7.6 / 7.7 / 8.3 / 8.0): only a dodge, a stagger or a blow that reaches someone
+  forgets a dropped guard (a whiffed palm or the Stone no longer buys a fresh parry window); a glanced arrow counts as
+  met; Water Stream NPCs raise the guard half a window before the blow lands and sway when it would come up locked; the
+  locked-guard tell once per blow, and for shots. Visuals: `check_moves.py` samples the curve the client plays and
+  fails on any backward elbow between keys (it found them in Garou and Untrained too), `motion.py` lifts the keys until
+  none dips; a slower Redirect catch with the rear hand circling; the Whirlpool a level ring; Rock Smash and the
+  ultimate throw a wider ring of ghost hands. New test: a palm at air between guards keeps the lock; the husk test
+  watches its attack goal over a window (it pauses by itself every time its path is done).
 - Tests: `WaterStreamGameTests` and `WaterStreamDefenseGameTests` (44: palms counted by hurt events with one cry, the turn held against a real fight
   goal, turned force, the Stone against any jab and a whole flood, a parried flood's cost, the glance, an NPC's calm;
   the ultimate from real presses, the Stone against a real jab, the last palm

@@ -228,9 +228,9 @@ public final class WaterStreamGuardGameTests {
     }
 
     /**
-     * The tap lock is for a flutter, not for fighting: a guard dropped for a dodge or a blow can come straight back up
-     * with its parry window (the dodge and the wind-up clear the drop), and a guard pressed again while it is up keeps
-     * the window it had (an NPC re-reading a wind-up gets no fresh one).
+     * The tap lock is for a flutter, not for fighting: a guard dropped for a dodge or for a blow that reaches someone can
+     * come straight back up with its parry window (the dodge and the landed blow clear the drop), and a guard pressed
+     * again while it is up keeps the window it had (an NPC re-reading a wind-up gets no fresh one).
      */
     @GameTest(template = "empty", batch = "noirm_ws_tap_honest", timeoutTicks = 80)
     public static void aDodgeOrABlowBetweenGuardsIsNoTap(GameTestHelper helper) {
@@ -256,17 +256,42 @@ public final class WaterStreamGuardGameTests {
             helper.assertTrue(state.isGuarding(), "the guard is up after the sway");
             helper.assertFalse(WaterStreamStyle.tapLocked(ws, state), "guard, sway, guard: not locked");
             CombatSystem.setGuard(ws, false);
-            helper.assertTrue(CombatSystem.requestAttack(ws, AttackInput.LIGHT), "a palm thrown");
-            helper.assertTrue(state.guardDownTick() < 0, "a blow is no flutter either");
+            helper.assertTrue(CombatSystem.requestAttack(ws, AttackInput.LIGHT), "a palm thrown at the zombie");
         });
         helper.succeedWhen(() -> {
             helper.assertTrue(helper.getTick() > 22 + CombatSystem.DODGE_TICKS + 3, "the palm has been thrown");
             helper.assertTrue(state.phase() == com.noirm.combat.CombatPhase.RECOVERY, "the palm is recovering");
+            helper.assertTrue(state.guardDownTick() < 0, "the palm reached the zombie: a blow is no flutter either");
             CombatSystem.setGuard(ws, true); // up in the palm's recovery, a few ticks after the guard came down
             helper.assertTrue(state.isGuarding(), "the guard comes back up after the palm");
             helper.assertFalse(WaterStreamStyle.tapLocked(ws, state), "guard, palm, guard: not locked");
             CombatSystem.setGuard(ws, false);
             zombie.discard();
+            ws.discard();
+            clearStrays(helper);
+        });
+    }
+
+    /**
+     * A move thrown at air between two guards is still a flutter: only a blow that reaches someone clears the drop, so a
+     * free move (a whiffed palm, the Stone) can't buy a fresh parry window every few ticks.
+     */
+    @GameTest(template = "empty", batch = "noirm_ws_tap_whiff", timeoutTicks = 40)
+    public static void aPalmAtAirBetweenGuardsKeepsTheLock(GameTestHelper helper) {
+        SparringNinja ws = steady(ninja(helper, "water_stream", 1.5f, 0.5f));
+        CombatState state = CombatStates.get(ws);
+        CombatSystem.setGuard(ws, true);
+        helper.runAfterDelay(13, () -> {
+            CombatSystem.setGuard(ws, false); // met nothing
+            helper.assertTrue(CombatSystem.requestAttack(ws, AttackInput.LIGHT), "a palm thrown at nobody");
+        });
+        helper.succeedWhen(() -> {
+            helper.assertTrue(helper.getTick() > 14 && state.phase() == com.noirm.combat.CombatPhase.RECOVERY, "the palm is recovering");
+            helper.assertTrue(state.guardDownTick() >= 0, "a palm at air forgets nothing");
+            CombatSystem.setGuard(ws, true);
+            helper.assertTrue(state.isGuarding(), "the guard is up again");
+            helper.assertTrue(WaterStreamStyle.tapLocked(ws, state), "guard, whiff, guard: still a flutter, locked");
+            CombatSystem.setGuard(ws, false);
             ws.discard();
             clearStrays(helper);
         });
@@ -289,6 +314,13 @@ public final class WaterStreamGuardGameTests {
             helper.assertTrue(WaterStreamStyle.tapLocked(ws, state), "fluttered: locked");
             helper.assertFalse(WaterStreamProjectiles.turnsBack(ws, arrow), "a locked guard doesn't send it back");
             helper.assertTrue(WaterStreamProjectiles.glancesOff(ws, arrow), "it only glances off");
+            float flow = WaterStreamStyle.flow(state);
+            WaterStreamProjectiles.glance(ws, arrow);
+            helper.assertTrue(WaterStreamStyle.flow(state) == flow, "a glance pays no Flow: " + flow + " then " + WaterStreamStyle.flow(state));
+            CombatSystem.setGuard(ws, false);
+            CombatSystem.setGuard(ws, true);
+            helper.assertTrue(state.lastGuardMet(), "but the guard met it: the next guard is no flutter");
+            helper.assertFalse(WaterStreamStyle.tapLocked(ws, state), "so it isn't locked");
             CombatSystem.setGuard(ws, false);
             arrow.discard();
             ws.discard();

@@ -472,13 +472,13 @@
       },
       "0.12": {
        "vector": [
-        66.0
+        68.82
        ],
        "easing": "easeInOutSine"
       },
       "0.15": {
        "vector": [
-        0.0
+        2.82
        ],
        "easing": "snap",
        "hold": 0.1

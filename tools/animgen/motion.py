@@ -107,6 +107,88 @@ def P(**kw):
     return Pose()(**kw)
 
 
+
+# How the client plays a one-number channel (KeyframeAnimation.Track.sample), to keep arm bends off backwards.
+SNAP_REACH, SNAP_OVERSHOOT = 0.35, 0.06  # KeyframeAnimation.SNAP_REACH / SNAP_OVERSHOOT
+
+
+def _snap(x, reach):
+    if x >= reach:
+        return 1.0
+    u = max(0.0, x / reach)
+    c1 = 1.70158 * SNAP_OVERSHOOT / 0.1
+    v = u - 1.0
+    return 1.0 + (c1 + 1.0) * v ** 3 + c1 * v ** 2
+
+
+def _ease(name, x):  # only the easings that leave [0, 1] matter here (KeyframeAnimation.ease)
+    n = (name or "").lower()
+    if n == "easeinback":
+        return 2.70158 * x ** 3 - 1.70158 * x ** 2
+    if n == "easeoutback":
+        return 1 + 2.70158 * (x - 1) ** 3 + 1.70158 * (x - 1) ** 2
+    if n == "easeinoutback":
+        c = 2.5949095
+        return ((2 * x) ** 2 * ((c + 1) * 2 * x - c)) / 2 if x < 0.5 else ((2 * x - 2) ** 2 * ((c + 1) * (x * 2 - 2) + c) + 2) / 2
+    return x
+
+
+def min_between_keys(channel):
+    """The lowest value a one-number channel reaches as KeyframeAnimation.Track.sample plays it, and when (seconds)."""
+    keys = []
+    for stamp, k in channel.items():
+        try:
+            t = float(stamp) * 20
+        except ValueError:
+            continue
+        ease, snap, hold, v = None, 0.0, 0.0, k
+        if isinstance(k, dict):
+            ease = k.get("easing") or ("catmullrom" if k.get("lerp_mode") == "catmullrom" else None)
+            if (ease or "").lower() == "snap":
+                snap = SNAP_REACH
+            if "snap" in k:
+                snap = (SNAP_REACH if k["snap"] else 0.0) if isinstance(k["snap"], bool) else max(0.01, min(1.0, k["snap"]))
+            hold = k.get("hold", 0) * 20
+            v = k.get("vector", k.get("post", k.get("pre", k.get("value"))))
+        v = v[0] if isinstance(v, list) else v
+        keys.append((t, v, ease, snap))
+        if hold > 0:
+            keys.append((t + hold, v, "linear", 0.0))
+    if not keys:
+        return None
+    keys.sort(key=lambda q: q[0])
+    low = min((q[1], q[0] / 20) for q in keys)
+    for i in range(len(keys) - 1):
+        (t0, p1, _, _), (t1, p2, ease, snap) = keys[i], keys[i + 1]
+        p0, p3 = keys[max(0, i - 1)][1], keys[min(len(keys) - 1, i + 2)][1]
+        for n in range(1, 40):
+            f = n / 40
+            if snap > 0:
+                v = p1 + (p2 - p1) * _snap(f, snap)
+            elif (ease or "").lower() == "catmullrom":
+                v = 0.5 * (2 * p1 + (-p0 + p2) * f + (2 * p0 - 5 * p1 + 4 * p2 - p3) * f * f + (-p0 + 3 * p1 - 3 * p2 + p3) * f ** 3)
+            else:
+                v = p1 + (p2 - p1) * _ease(ease, f)
+            low = min(low, (v, (t0 + (t1 - t0) * f) / 20))
+    return low
+
+
+def lift_arm_bend(channel):
+    """Raises arm bend keys until nothing the client plays between them bends backwards (a snap's overshoot,
+    a catmull-rom curve or a back ease can dip below a key at 0). Changes the channel in place."""
+    for _ in range(12):
+        low = min_between_keys(channel)
+        if low is None or low[0] >= 0.0:
+            return
+        stamps = sorted(channel, key=float)
+        at = low[1]
+        # the key the dip leads into, and the one before it for a curve's dip
+        after = next((st for st in stamps if float(st) >= at - 1e-6), stamps[-1])
+        before = [st for st in stamps if float(st) < at - 1e-6]
+        for st in [after] + before[-1:]:
+            f = channel[st]
+            f["vector"] = [round(f["vector"][0] - low[0] + 0.3, 2)]
+
 class Anim:
     """An animation built from keys at tick times; every key is a full pose of the bones used."""
 
@@ -170,6 +252,8 @@ class Anim:
             if has_pos:
                 entry["position"] = pos
             if has_bend:
+                if "arm" in bone:
+                    lift_arm_bend(bend)
                 entry["bend"] = bend
             bones[bone] = entry
         anim = {"animation_length": round(self.ticks / 20.0, 4), "bones": bones}

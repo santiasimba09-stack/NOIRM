@@ -845,14 +845,19 @@ public final class WaterStreamDefenseGameTests {
             helper.runAfterDelay(at, () -> helper.assertTrue(Math.abs(Mth.wrapDegrees(husk.getYHeadRot() - turned[0])) < 15f,
                     "still turned, " + (at - 30) + " ticks on: " + husk.getYHeadRot() + " vs " + turned[0]));
         }
+        // after the beat its own attack goal runs again at some point (a zombie's attack goal stops whenever its path is
+        // done, pressed up against the ninja, and is tried again every 20 ticks, so it is watched over a window)
+        boolean[] moved = new boolean[1];
+        for (int at = 60; at <= 108; at++) {
+            helper.runAfterDelay(at, () -> moved[0] |= husk.goalSelector.getRunningGoals()
+                    .anyMatch(g -> g.getFlags().contains(net.minecraft.world.entity.ai.goal.Goal.Flag.MOVE)));
+        }
         helper.runAfterDelay(110, () -> {
             double dx = ws.getX() - husk.getX(), dz = ws.getZ() - husk.getZ();
             float toward = (float) (Mth.atan2(dz, dx) * Mth.RAD_TO_DEG) - 90f;
             float off = Math.abs(Mth.wrapDegrees(husk.getYHeadRot() - toward));
             // the turn is over: its own goals have the legs and eyes again (its melee attack goal, chasing the ninja)
-            boolean moving = husk.goalSelector.getRunningGoals()
-                    .anyMatch(g -> g.getFlags().contains(net.minecraft.world.entity.ai.goal.Goal.Flag.MOVE));
-            helper.assertTrue(moving, "its own move goal runs again after the beat");
+            helper.assertTrue(moved[0], "its own move goal ran again after the beat");
             helper.assertTrue(husk.getTarget() == ws, "it still hunts the ninja after the beat");
             // pressed up against the ninja the bearing is undefined, so the facing is read only from a step away
             boolean onTop = dx * dx + dz * dz < 0.8 * 0.8;

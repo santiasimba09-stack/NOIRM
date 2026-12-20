@@ -50,7 +50,8 @@ final class WaterStreamVfx {
     /**
      * The many hands of a flood: every palm leaves a fading ghost of the forearm where it struck, beside the real one
      * (left and right in turn, high and low round the line), so a flood reads as a wall of open hands rather than one
-     * arm pumping. The Rock Smashing Fist leaves a denser fan, a ribbon of palms.
+     * arm pumping. Rock Smash and the Rock Smashing Fist throw a wider, denser ring (3 and 4 ghosts, {@value
+     * #GHOST_RING_WIDE} blocks out) on every palm, so the barrage reads as many hands at once from every angle.
      */
     static void palmGhosts(LivingEntity attacker, ResourceLocation moveId, int beat) {
         if (!(attacker.level() instanceof ServerLevel level) || !WaterStreamStyle.isWaterStream(attacker)) {
@@ -61,13 +62,15 @@ final class WaterStreamVfx {
         Vec3 side = new Vec3(-facing.z, 0, facing.x);
         double hand = (beat % 2 == 0 ? 1 : -1) * 0.22; // right, then left
         Vec3 chest = attacker.position().add(0, attacker.getBbHeight() * 0.72, 0);
-        int ghosts = ultimate ? 4 : 2;
+        boolean barrage = ultimate || WaterStreamStyle.ROCK_SMASH.equals(moveId);
+        int ghosts = ultimate ? 4 : barrage ? 3 : 2;
+        double ring = barrage ? GHOST_RING_WIDE : GHOST_RING;
         for (int g = 0; g <= ghosts; g++) {
             // the real palm's line first, then the ghosts fanned evenly round it (a ring of open hands, turned a little
             // further each beat so the flood's palms never stack in one place)
             double angle = Math.toRadians(360.0 * (g - 1) / ghosts + 37.0 * beat);
-            double lift = g == 0 ? 0 : Math.sin(angle) * GHOST_RING;
-            double spread = g == 0 ? 0 : Math.cos(angle) * GHOST_RING;
+            double lift = g == 0 ? 0 : Math.sin(angle) * ring;
+            double spread = g == 0 ? 0 : Math.cos(angle) * ring;
             Vec3 palm = chest.add(facing.scale(1.05 - 0.08 * g)).add(side.scale(hand + spread)).add(0, lift, 0);
             Vec3 elbow = palm.subtract(facing.scale(0.5)).add(side.scale(hand * 0.4)).add(0, -0.08, 0);
             ghostHand(level, elbow, palm, side, g, g == 0 ? PALETTE.core() : PALETTE.mid());
@@ -78,6 +81,8 @@ final class WaterStreamVfx {
     static final int GHOST_ARM = 3;
     /** How far (blocks) the ghost hands sit round the real palm. */
     static final double GHOST_RING = 0.48;
+    /** …and round a barrage's palms (Rock Smash, the Rock Smashing Fist). */
+    static final double GHOST_RING_WIDE = 0.66;
     static final int GHOST_FINGERS = 4;
     /**
      * Blocks between the ghost fingers, and each finger's glow size. A glow's size is its half width, so a finger is

@@ -466,7 +466,14 @@ public final class WaterStreamStyle {
      * is, so flickering the guard (up, down, up, in any rhythm) would otherwise turn every blow and fill the bar; the calm
      * answer is a guard raised and held for the blow. A guard that met a blow can be dropped and raised again at once.
      * A pure question of the guard's history ({@link CombatState#guardDownTick()}, {@link CombatState#lastGuardMet()}).
+     * This asks it ahead, for a guard not up yet: would one raised at {@code raiseTick} be locked? (An NPC sways instead.)
      */
+    public static boolean wouldTapLock(LivingEntity defender, CombatState state, long raiseTick) {
+        return isWaterStream(defender) && !state.guarding && !state.guardMet && state.guardDownTick() >= 0
+                && raiseTick - state.guardDownTick() <= TAP_LOCK_TICKS;
+    }
+
+    /** Whether the guard up now is tap locked: the rule above, judged when it went up. */
     public static boolean tapLocked(LivingEntity defender, CombatState state) {
         return isWaterStream(defender) && state.guarding && !state.lastGuardMet() && state.guardDownTick() >= 0
                 && state.guardStartTick() - state.guardDownTick() <= TAP_LOCK_TICKS;
@@ -689,7 +696,10 @@ public final class WaterStreamStyle {
      */
     static float guardGlance(LivingEntity defender, CombatState state, LivingEntity attacker) {
         if (isWaterStream(defender) && tapLocked(defender, state) && inParryWindow(defender, state, attacker)) {
-            WaterStreamVfx.lockedGuard(defender, attacker); // the tell: a blow in the window met a fluttered guard
+            CombatState blow = CombatStates.getIfPresent(attacker);
+            if (blow == null || blow.firstContact(defender)) {
+                WaterStreamVfx.lockedGuard(defender, attacker); // the tell, once a blow: it met a fluttered guard in the window
+            }
         }
         if (!isWaterStream(defender) || !armed(state) || !CombatSystem.isFacing(defender, attacker)) {
             return 1f;

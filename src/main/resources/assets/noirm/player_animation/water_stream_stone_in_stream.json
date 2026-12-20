@@ -346,13 +346,13 @@
       },
       "0.05": {
        "vector": [
-        30.0
+        31.44
        ],
        "easing": "easeOutCubic"
       },
       "0.1": {
        "vector": [
-        0.0
+        1.44
        ],
        "easing": "snap",
        "hold": 0.1

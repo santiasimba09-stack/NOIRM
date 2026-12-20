@@ -1357,8 +1357,9 @@ public final class CombatSystem {
     }
 
     private static void enterPhase(LivingEntity entity, CombatState state, CombatPhase phase, float length) {
-        if (phase == CombatPhase.WINDUP || phase == CombatPhase.DODGE || phase == CombatPhase.STAGGER) {
-            // the guard came down for a blow, a dodge or a stun, not a flutter: no tap lock after it
+        if (phase == CombatPhase.DODGE || phase == CombatPhase.STAGGER) {
+            // the guard came down for a dodge or a stun, not a flutter: no tap lock after it (a blow that touches
+            // someone clears it too, in applyHit; a move thrown at air doesn't, or a Stone between guards would reset it)
             state.guardDownTick = -1;
         }
         state.phase = phase;
@@ -1445,6 +1446,9 @@ public final class CombatSystem {
     }
 
     private static void applyHit(LivingEntity attacker, CombatState attackerState, LivingEntity target, CombatMove move, boolean firstOfSwing) {
+        if (move.hit().damage() > 0) {
+            attackerState.guardDownTick = -1; // the guard came down for a blow that reached someone: no flutter
+        }
         if (substituted(target, attacker) || HyugaTechniques.deflect(target, attacker)) {
             return;
         }

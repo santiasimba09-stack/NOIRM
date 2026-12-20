@@ -294,7 +294,9 @@ def stream_redirect(stance):
         # the lead hand meets the blow out wide and high (catch), sweeps it across the line (deflect), and the palm
         # pose carries the same hand on round: three keys of one arc, not a jump to a block
         catch = full(stance(torso=(2, -8, 0, 2), left_arm=(-124, 34, -26, 34), right_arm=(-50, -20, 20, 110)), stance)
-        deflect = full(stance(torso=(8, 30, 0, 4), left_arm=(-110, -40, -20, 30), right_arm=(-50, -20, 20, 110)), stance)
+        # the rear hand never waits: it draws its own small circle the other way while the lead hand carries the blow
+        # round (down and in at the catch, up and across at the top of the arc, back to the chamber with the sweep)
+        deflect = full(stance(torso=(8, 30, 0, 4), left_arm=(-110, -40, -20, 30), right_arm=(-58, 16, 14, 102)), stance)
         palm = full(stance(torso=(26, -34, 0, 10), left_arm=(-60, 30, -20, 40), right_arm=(-94, 8, 6, 4)).add(
             body=dict(pos=(0, -2.2, -2.5))), stance)
         anim.key(0, full(stance, palm))
@@ -303,9 +305,11 @@ def stream_redirect(stance):
         # (the catch comes early so the sweep across takes a tick and a half or more, and holds when there is time)
         # the arc's middle: the hand rides up and over the line between the catch and the sweep, so the turn reads as
         # a circle (the blow carried round), not two poses
-        over = full(mix(catch, deflect, 0.5).add(torso=(0, 0, 0, 1), left_arm=(-12, 0, -8, -6)), stance)
-        catch_at = min(0.5, w * 0.15)
-        at = max(2.5, w - 1.5)
+        over = full(mix(catch, deflect, 0.5).add(torso=(0, 0, 0, 1), left_arm=(-12, 0, -8, -6),
+                                                 right_arm=(-14, 4, 8, -10)), stance)
+        # the catch takes a tick and a half (no pop into it), the sweep across at least as long again
+        catch_at = min(1.5, w * 0.3)
+        at = max(catch_at + 1.5, w - 1.5)
         anim.key(catch_at, catch, "easeOutCubic")
         anim.key((catch_at + at) / 2, over, "easeInOutSine")
         anim.key(at, deflect, "easeInOutSine", hold=max(0.0, w - 1.0 - at))
@@ -484,7 +488,7 @@ WS_GUARD = STILL(torso=(6, 34, 0, 3), head=(2, -28, 0), left_arm=(-114, 14, -18,
     body=dict(pos=(0, -0.9, 0)))
 
 
-WHIRLPOOL_STEPS = 5  # keys round the Whirlpool Palm's circle (6+ with the gather, so it reads as round)
+WHIRLPOOL_STEPS = 6  # keys round the Whirlpool Palm's circle (7+ with the gather, so it reads as round)
 
 
 def whirlpool_sweep(stance):
@@ -507,16 +511,19 @@ def whirlpool_sweep(stance):
                             right_arm=(-86, 26, 0, 36)).add(body=dict(pos=(0, -1.9, -1.0))), stance)
         anim.key(0, full(stance, drive))
         anim.key(w * 0.2, gather, "easeOutCubic")
-        # the circle itself: both hands ride one level loop round the front of the body, pitch and yaw a quarter turn
-        # apart (low on the left, out front and high, round to the right), the waist turning with them
+        # the circle itself: both hands ride one level loop round the front of the body at waist height. The raise
+        # hardly changes (a flat circle, not a loop in front of the face); the yaw swings the hands side to side and the
+        # elbows open and close a quarter turn apart, so the hands go out far in front and come back in close at the
+        # sides: a ring traced on a table. The waist turns with them; the drive closes the last sixth of it.
         steps = WHIRLPOOL_STEPS
         for i in range(1, steps + 1):
             f = i / (steps + 1.0)
-            th = math.pi + 1.6 * math.pi * f
-            pitch, yaw = -80 + 20 * math.sin(th), -6 + 50 * math.cos(th)
+            th = math.pi + 2.0 * math.pi * f
+            pitch, yaw = -76 + 5 * math.sin(th), -6 + 50 * math.cos(th)
+            reach = 46 + 30 * math.sin(th)  # elbow bend: small out in front (the far side), large at the sides
             key = stance(torso=(12 - 4 * f, -36 + 60 * f, 0, 5 - 2 * f), head=(0, 10 - 26 * f, 0),
-                         left_arm=(pitch - 6, yaw + 8, -12, 60 - 30 * f),
-                         right_arm=(pitch, yaw - 8, 16, 72 - 36 * f)).add(body=dict(pos=(0, -1.8 - 0.2 * f, 0.4 - 1.2 * f)))
+                         left_arm=(pitch - 6, yaw + 8, -12, reach),
+                         right_arm=(pitch, yaw - 8, 16, reach + 8)).add(body=dict(pos=(0, -1.8 - 0.2 * f, 0.4 - 1.2 * f)))
             anim.key(w * (0.2 + 0.75 * f), full(key, stance), "catmullrom")
         anim.snapkey(w, drive, hold=h)
         anim.key(w + h + 1.5, carry, "easeOutQuad")

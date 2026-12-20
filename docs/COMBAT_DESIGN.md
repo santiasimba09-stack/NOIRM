@@ -774,9 +774,11 @@ Flow once per blow, not per palm, within the lesser turns' once-a-second limit (
 raised within 16 ticks of dropping one that met no blow (a blow parried, blocked or turned, an arrow sent back) has no
 parry window, only this guard, however long the dropped one was up: the calm answer is a guard raised and held for
 the blow, not a flutter (`WaterStreamStyle.tapLocked`, through `FlowHooks.parryAllowed`). It takes
-any blow, light or heavy, and arrows too (a locked guard only glances a shot aside). A dodge, a wind-up or a stagger
-between the two guards forgets the drop, so fighting is never a flutter; pressing guard again while it's up keeps the
-window it had. A blow that meets a locked guard inside the window it would have had gives a tell: a dull knock and a
+any blow, light or heavy, and arrows too (a locked guard only glances a shot aside). A dodge, a stagger or a blow that
+reaches someone between the two guards forgets the drop, so fighting is never a flutter; a move thrown at air (a whiffed
+palm, the Stone) forgets nothing, or a free move would buy a fresh window every few ticks. A glanced arrow counts as
+met. Pressing guard again while it's up keeps the window it had, so a Water Stream NPC raises its guard half a window
+before the blow lands rather than at the wind-up, and sways instead when its guard would come up locked. A blow (its first palm) or a shot that meets a locked guard inside the window it would have had gives a tell: a dull knock and a
 grey puff, so the player learns why it didn't turn. Guarding from Still Water widens the parry window
   by 2 ticks, and perception adds up to 3 against a slower attacker.
 - **Flow** (the bar, 0–100): Redirects, turned projectiles (+10), a jab slid off the Stone (+10) and standing still
@@ -813,14 +815,18 @@ grey puff, so the player learns why it didn't turn. Guarding from Still Water wi
   sweeps: Bang's art is the hands); a quick palm closes its circle in the follow-through; Waterfall's hands rise round
   the outside and fall together; every position idles with circling hands (Still Water's the widest and slowest of all); his guard is his own, not a boxer's: the
   lead hand open and high, the rear palm low across the body, the body turned well side-on and sunk, both hands
-  circling slowly even in guard; no Water Stream pose ever bends an elbow backwards (`check_moves.py` fails the build on it); the Redirect Palm
+  circling slowly even in guard; no pose of the new styles ever bends an elbow backwards, at a key or anywhere the client plays between keys (a snap's
+  overshoot, a curve: `motion.py` lifts the keys and `check_moves.py` samples the played curve and fails on a dip);
+  the Redirect Palm's catch takes a tick and a half and the rear hand draws its own small circle while the lead hand
+  carries the blow round; the Redirect Palm
   catches the blow, carries it round in a wide arc and only then sends it back (a 5-tick wind-up); Whirlpool Palm
-  gathers both hands low and sweeps them round a full flat circle (five keys round it), a whirlpool, rather than spinning the body; palms, Redirects and turns throw a little
+  gathers both hands low and sweeps them round a level ring at waist height (six keys round it: the raise
+  steady, the hands swinging side to side as the elbows open far in front and close in at the sides), a whirlpool, rather than spinning the body; palms, Redirects and turns throw a little
   water spray. A flood's later palms land quiet (`combat/QuietPalms`): the victim's own hurt cry is cancelled during
   that one hurt (a player's too), while the blow's own sounds and a death still play; a player's own client plays
   its cry from the damage event, and `client/HurtCryThrottle` plays it at most once per 8 ticks, counted from the
   last cry that played. Every palm of a flood leaves fading ghost hands beside the real one, fanned high and low and
-  spaced evenly half a block round it and turned a little each palm (the Rock Smashing Fist four, not two), each an
+  spaced evenly half a block round it and turned a little each palm (Rock Smash three and the Rock Smashing Fist four, in a wider ring, on every palm), each an
   arm, a palm and four separate fingers big enough to read (`combat/WaterStreamVfx`), so a flood reads as many hands (`FlowHooks.onPalm`). A flood that slid off the
   Stone is remembered by its thrower, per target, so its later palms slide too whoever else is hitting you.
 

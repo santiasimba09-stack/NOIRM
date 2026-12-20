@@ -1398,13 +1398,13 @@
       },
       "0.5525": {
        "vector": [
-        112.3
+        112.73
        ],
        "easing": "easeInOutSine"
       },
       "0.575": {
        "vector": [
-        4.0
+        4.43
        ],
        "easing": "snap"
       },
@@ -1422,13 +1422,13 @@
       },
       "0.6912": {
        "vector": [
-        112.3
+        112.73
        ],
        "easing": "easeInOutSine"
       },
       "0.725": {
        "vector": [
-        4.0
+        4.43
        ],
        "easing": "snap"
       },
@@ -1446,13 +1446,13 @@
       },
       "0.8412": {
        "vector": [
-        112.3
+        112.73
        ],
        "easing": "easeInOutSine"
       },
       "0.875": {
        "vector": [
-        4.0
+        4.43
        ],
        "easing": "snap"
       },
@@ -1470,13 +1470,13 @@
       },
       "0.9912": {
        "vector": [
-        112.3
+        112.73
        ],
        "easing": "easeInOutSine"
       },
       "1.025": {
        "vector": [
-        4.0
+        4.43
        ],
        "easing": "snap"
       },
@@ -1494,13 +1494,13 @@
       },
       "1.1412": {
        "vector": [
-        112.3
+        112.73
        ],
        "easing": "easeInOutSine"
       },
       "1.175": {
        "vector": [
-        4.0
+        4.43
        ],
        "easing": "snap"
       },
@@ -1524,13 +1524,13 @@
       },
       "1.45": {
        "vector": [
-        116.4
+        121.14
        ],
        "easing": "easeInOutSine"
       },
       "1.475": {
        "vector": [
-        0.0
+        4.74
        ],
        "easing": "snap",
        "hold": 0.0375
@@ -1802,14 +1802,14 @@
       },
       "0.35": {
        "vector": [
-        120.0
+        120.73
        ],
        "easing": "easeOutCubic",
        "hold": 0.1
       },
       "0.5": {
        "vector": [
-        4.0
+        4.73
        ],
        "easing": "snap",
        "hold": 0.05
@@ -1828,13 +1828,13 @@
       },
       "0.6162": {
        "vector": [
-        112.3
+        112.73
        ],
        "easing": "easeInOutSine"
       },
       "0.65": {
        "vector": [
-        4.0
+        4.43
        ],
        "easing": "snap"
       },
@@ -1852,13 +1852,13 @@
       },
       "0.7662": {
        "vector": [
-        112.3
+        112.73
        ],
        "easing": "easeInOutSine"
       },
       "0.8": {
        "vector": [
-        4.0
+        4.43
        ],
        "easing": "snap"
       },
@@ -1876,13 +1876,13 @@
       },
       "0.9163": {
        "vector": [
-        112.3
+        112.73
        ],
        "easing": "easeInOutSine"
       },
       "0.95": {
        "vector": [
-        4.0
+        4.43
        ],
        "easing": "snap"
       },
@@ -1900,13 +1900,13 @@
       },
       "1.0662": {
        "vector": [
-        112.3
+        112.73
        ],
        "easing": "easeInOutSine"
       },
       "1.1": {
        "vector": [
-        4.0
+        4.43
        ],
        "easing": "snap"
       },
@@ -1924,13 +1924,13 @@
       },
       "1.2163": {
        "vector": [
-        112.3
+        112.73
        ],
        "easing": "easeInOutSine"
       },
       "1.25": {
        "vector": [
-        4.0
+        4.43
        ],
        "easing": "snap"
       },
@@ -1942,13 +1942,13 @@
       },
       "1.45": {
        "vector": [
-        116.4
+        121.14
        ],
        "easing": "easeInOutSine"
       },
       "1.475": {
        "vector": [
-        0.0
+        4.74
        ],
        "easing": "snap",
        "hold": 0.0375

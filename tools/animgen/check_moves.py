@@ -143,7 +143,12 @@ for f in glob.glob(os.path.join(STYLES, "*.json")):
             a = anims.get(m["animation"].split(":")[1])
             if a is not None and antic_hold(a, m["timing"]["windup"]) < ANTIC_HOLD - 0.01:
                 bad.append("%s: a %s must hold its wind-up %d ticks (N28)" % (mid, fl["weight"], ANTIC_HOLD))
-# no elbow bends backwards in the redesigned styles' animations (motion.py clamps it; this keeps it that way)
+# no elbow bends backwards in the redesigned styles' animations, keys or anything the client plays between them
+# (motion.py clamps the keys; the snap's overshoot and a catmull-rom curve can still dip between them)
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from motion import min_between_keys  # noqa: E402  (the same sampler the generator fixes keys with)
+
+
 FLOW_ANIM_PREFIXES = tuple(FLOW_STYLES) + tuple("stance_" + s for s in FLOW_STYLES) + tuple("guard_" + s for s in FLOW_STYLES)
 for name, a in sorted(anims.items()):
     if not name.startswith(FLOW_ANIM_PREFIXES):
@@ -151,11 +156,8 @@ for name, a in sorted(anims.items()):
     for bone, b in a.get("bones", {}).items():
         if "arm" not in bone:
             continue
-        for stamp, k in b.get("bend", {}).items():
-            v = k["vector"] if isinstance(k, dict) else k
-            v = v[0] if isinstance(v, list) else v
-            if v < 0:
-                bad.append("%s: %s bends backwards (%.1f) at %ss" % (name, bone, v, stamp))
-                break
+        low = min_between_keys(b.get("bend", {}))
+        if low is not None and low[0] < -0.05:
+            bad.append("%s: %s bends backwards (%.1f) at %.2fs, as the client plays it" % (name, bone, low[0], low[1]))
 print("\n".join(bad) if bad else "all %d moves line up with their animations" % len(moves))
 sys.exit(1 if bad else 0)
