@@ -745,7 +745,8 @@ public class NinjaFightGoal extends Goal {
         LATER,
         /** The guard would come up tap locked (no window): sway out of the way instead. */
         SWAY,
-        /** Keep the guard that is up: its window still meets the blow, or dropping it would be a flutter (it blocks). */
+        /** Keep the guard that is up: its window still meets the blow, or dropping it would be a flutter (it blocks). A
+         *  guard up but tap locked sways instead ({@link #SWAY}): it could never parry. */
         HOLD
     }
 
@@ -762,11 +763,14 @@ public class NinjaFightGoal extends Goal {
         if (opponent == null || opponent.phase() != CombatPhase.WINDUP) {
             return CounterPlan.HOLD;
         }
-        int windupLeft = Math.max(0, Math.round(opponent.phaseLength() - opponent.phaseTime()));
-        int window = CombatSystem.parryWindow(ninja);
+        int windupLeft = Math.round(CombatSystem.phaseTicksLeft(target, opponent)); // ticks, at the attacker's own speed
+        int window = CombatSystem.parryWindow(ninja) + com.noirm.combat.FlowSystem.parryBonus(ninja, target);
         int lead = Math.max(1, window / 2);
         long now = ninja.level().getGameTime();
         if (self.isGuarding()) {
+            if (WaterStreamStyle.tapLocked(ninja, self)) {
+                return CounterPlan.SWAY; // a locked guard can't parry this: get out of the way (the sway clears the lock)
+            }
             boolean meetsIt = now - self.guardStartTick() + windupLeft <= window;
             if (meetsIt || !self.guardMet()) {
                 guardTicks = Math.max(guardTicks, windupLeft + 6); // held through the blow: a parry, or a plain block
@@ -814,7 +818,7 @@ public class NinjaFightGoal extends Goal {
             guardFrom = null; // the blow was called off: no guard, so nothing dropped for a flutter
             return;
         }
-        if (opponent.phase() == CombatPhase.WINDUP && opponent.phaseLength() - opponent.phaseTime() > guardLead) {
+        if (opponent.phase() == CombatPhase.WINDUP && CombatSystem.phaseTicksLeft(enemy, opponent) > guardLead) {
             return;
         }
         guardFrom = null;

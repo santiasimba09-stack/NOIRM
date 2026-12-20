@@ -28,7 +28,7 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(__file__))
-from motion import P, full, hand_offset, mix, stance_set  # noqa: E402
+from motion import P, full, hands_at, mix, reach_for, stance_set  # noqa: E402
 from stylekit import (H, N, Style, ROOT, punch, double_palm, hook, uppercut, elbow, shoulder, knee,  # noqa: E402
                       front_kick, roundhouse, low_sweep, spin_strike, leap_strike)
 
@@ -281,6 +281,14 @@ AWAKENED = P(torso=(6, 10, 0, 3), head=(12, 0, 0), left_arm=(-96, 12, -6, 18), r
 AWAKENED_BREATHE = dict(torso=(3, 0, 0, 2), head=(2, 0, 0), left_arm=(-2, 0, 0, 2), body=dict(pos=(0, -0.4, 0)))
 
 
+# The Redirect's hand paths in model pixels (x to his left, y down from the neck, z forward is negative), by key: the
+# lead (left) hand out wide and high, up over the line, then right across it; the rear (right) hand's loop the other
+# way. And the torso (pitch, yaw, roll, waist bend) at each, turning after the lead hand.
+REDIRECT_LEAD = {"catch": (7.0, -2.0, -7.0), "over": (2.0, -3.0, -9.5), "deflect": (-5.0, 1.0, -8.0)}
+REDIRECT_REAR = {"catch": (-5.0, 7.0, -7.0), "over": (1.0, 1.0, -6.0), "deflect": (-10.0, 4.0, -3.0)}
+REDIRECT_TORSO = {"catch": (2, -8, 0, 2), "over": (5, 11, 0, 3), "deflect": (8, 30, 0, 4)}
+
+
 def stream_redirect(stance):
     """Water Stream Rock Smashing Fist's redirect: the lead hand sweeps the blow aside in a flowing arc, then the rear
     palm drives through on the hit tick, and he flows back into stance."""
@@ -291,23 +299,26 @@ def stream_redirect(stance):
         total = w + a + r
         h = hold_for(a)
         anim = Anim(name, total, timing=t)
-        # the lead hand meets the blow out wide and high (catch), sweeps it across the line (deflect), and the palm
-        # pose carries the same hand on round: three keys of one arc, not a jump to a block
-        catch = full(stance(torso=(2, -8, 0, 2), left_arm=(-124, 34, -26, 34), right_arm=(-50, -20, 20, 110)), stance)
-        # the rear hand never waits: it draws its own closed circle the other way while the lead hand carries the blow
-        # round (low in the chamber at the catch, up and in across the chest at the top of the arc, back down and out
-        # to the chamber with the sweep, ready to drive)
-        deflect = full(stance(torso=(8, 30, 0, 4), left_arm=(-110, -40, -20, 30), right_arm=(-46, -6, 12, 112)), stance)
+        # the lead hand meets the blow out wide and high to his left (catch), rides up and over the line (over) and
+        # carries it right across to his right (deflect), about ten pixels across the centre line, and the palm pose
+        # carries the same hand on round: one arc, not a jump to a block. The rear hand never waits: it draws its own
+        # closed loop the other way (low in the chamber, up and in across the chest, back down and out, ready to
+        # drive). Each key's arms reach for those places with the whole rig (motion.reach_for), so the path is real.
+        keys = {}
+        for which, torso in REDIRECT_TORSO.items():
+            arms = {}
+            for side, places, roll in (("left_arm", REDIRECT_LEAD, -24.0), ("right_arm", REDIRECT_REAR, 16.0)):
+                pitch, yaw, bend, miss = reach_for(torso[:3], torso[3], side, places[which], roll=roll)
+                assert miss < 1.0, "the Redirect's %s can't reach %s at the %s: %.2f px" % (side, places[which], which, miss)
+                arms[side] = (pitch, yaw, roll, bend)
+            keys[which] = full(stance(torso=torso, **arms), stance)
+        catch, over, deflect = keys["catch"], keys["over"], keys["deflect"]
         palm = full(stance(torso=(26, -34, 0, 10), left_arm=(-60, 30, -20, 40), right_arm=(-94, 8, 6, 4)).add(
             body=dict(pos=(0, -2.2, -2.5))), stance)
         anim.key(0, full(stance, palm))
         # the deflect reads as an arc: the catch out wide, the sweep across over the rest of the wind-up (held when
         # there is time), then the palm snaps through the opening while the lead hand carries on round
         # (the catch comes early so the sweep across takes a tick and a half or more, and holds when there is time)
-        # the arc's middle: the hand rides up and over the line between the catch and the sweep, so the turn reads as
-        # a circle (the blow carried round), not two poses
-        over = full(mix(catch, deflect, 0.5).add(torso=(0, 0, 0, 1), left_arm=(-12, 0, -8, -6),
-                                                 right_arm=(-22, 13, 12, -15)), stance)
         # the catch takes a tick and a half (no pop into it), the sweep across at least as long again
         catch_at = min(1.5, w * 0.3)
         at = max(catch_at + 1.5, w - 1.5)
@@ -491,9 +502,11 @@ WS_GUARD = STILL(torso=(6, 34, 0, 3), head=(2, -28, 0), left_arm=(-114, 14, -18,
 
 
 WHIRLPOOL_STEPS = 6  # keys round the Whirlpool Palm's circle (7+ with the gather, so it reads as round)
-# The ring's arms: the raise (pitch, -90 is level ahead) and elbow bend, and how much each swings round the ring. A
-# bend lifts a forward hand, so the raise swings with it to keep the hands level (found with motion.hand_offset).
-WHIRLPOOL_RAISE, WHIRLPOOL_RAISE_SWAY, WHIRLPOOL_BEND, WHIRLPOOL_BEND_SWAY = -41, 16, 35, 24
+# The Whirlpool's ring in model pixels (x to his left, y down from the neck, z forward is negative): its centre and
+# its half width and half depth (depth two thirds of the width: a ring, not a wipe), and how far apart the two hands
+# ride on it. Found to be within both arms' reach with the waist turning after them (motion.reach_for).
+WHIRLPOOL_RING = (0.0, 7.0, -7.0, 4.0, 3.0)
+WHIRLPOOL_HANDS_APART = 3.0
 
 
 def whirlpool_sweep(stance):
@@ -516,27 +529,38 @@ def whirlpool_sweep(stance):
                             right_arm=(-86, 26, 0, 36)).add(body=dict(pos=(0, -1.9, -1.0))), stance)
         anim.key(0, full(stance, drive))
         anim.key(w * 0.2, gather, "easeOutCubic")
-        # the circle itself: both hands ride one level ring round the front of the body at waist height, a ring traced
-        # on a table. The yaw swings the hands side to side while the elbows open (far out in front) and close (in at
-        # the sides) a quarter turn apart, and the raise follows the bend just enough to cancel the lift a bend gives a
-        # forward arm, so the hands stay at one height (motion.hand_offset checks it below). The waist turns with
-        # them; the drive closes the last sixth. The keys are spread evenly up to the wind-up's held pose (N28), so
-        # none is squeezed against it.
+        # the circle itself: both open hands ride one ring round the front of the body at belly height, side by side,
+        # as if stirring a great pot: out to his left, far out in front, round to his right and back in close, a ring
+        # as deep as it is wide (about two thirds). The waist turns after the hands. Each key's arms are found by
+        # reaching for the ring with the whole rig (motion.reach_for), so the hands really trace it; the keys are
+        # spread evenly up to the wind-up's held pose (N28), so none is squeezed against it.
         steps = WHIRLPOOL_STEPS
         start, end = w * 0.2, w - ANTIC_HOLD - 1.0
-        heights = []
+        cx, cy, cz, rx, rz = WHIRLPOOL_RING
         for i in range(1, steps + 1):
             f = i / (steps + 1.0)
-            th = math.pi + 2.0 * math.pi * f
-            pitch, yaw = WHIRLPOOL_RAISE + WHIRLPOOL_RAISE_SWAY * math.sin(th), -6 + 50 * math.cos(th)
-            reach = WHIRLPOOL_BEND + WHIRLPOOL_BEND_SWAY * math.sin(th)
-            key = stance(torso=(12 - 4 * f, -36 + 60 * f, 0, 5 - 2 * f), head=(0, 10 - 26 * f, 0),
-                         left_arm=(pitch, yaw + 8, -2, reach),
-                         right_arm=(pitch, yaw - 8, 2, reach)).add(body=dict(pos=(0, -1.8 - 0.2 * f, 0.4 - 1.2 * f)))
-            heights.append(hand_offset((pitch, yaw - 8, 2), reach)[1])
+            th = 2.0 * math.pi * f
+            torso = (12 - 4 * f, -30 * math.cos(th), 0)
+            waist = 5 - 2 * f
+            arms = {}
+            for side, off in (("right_arm", -WHIRLPOOL_HANDS_APART / 2), ("left_arm", WHIRLPOOL_HANDS_APART / 2)):
+                target = [cx + off + rx * math.cos(th), cy, cz + rz * math.sin(th)]
+                pitch, yaw, bend, miss = reach_for(torso, waist, side, target)
+                assert miss < 0.9, "the Whirlpool's ring is out of reach at %s: %.2f px" % (target, miss)
+                arms[side] = (pitch, yaw, 0, bend)
+            key = stance(torso=torso + (waist,), head=(0, 10 - 26 * f, 0), **arms).add(
+                body=dict(pos=(0, -1.8 - 0.2 * f, 0.4 - 1.2 * f)))
             anim.key(start + (end - start) * i / steps, full(key, stance), "catmullrom")
-        assert max(heights) - min(heights) <= 1.5 and min(heights) >= 3.0, \
-            "the Whirlpool's ring must stay level at the waist: hand heights %s" % [round(h, 1) for h in heights]
+        # the played ring, both hands, read back through the whole rig: level, and at least 0.6 as deep as it is wide
+        bones = next(iter(anim.to_json()["animations"].values()))["bones"]
+        for side in ("right_arm", "left_arm"):
+            first = start + (end - start) / steps  # from the first key on the ring (the gather leads into it)
+            path = [hands_at(bones, first + (end - first) * k / 40.0)[side] for k in range(41)]
+            wide = max(p[0] for p in path) - min(p[0] for p in path)
+            deep = max(p[2] for p in path) - min(p[2] for p in path)
+            high = max(p[1] for p in path) - min(p[1] for p in path)
+            assert deep >= 0.6 * wide and high <= 1.5, \
+                "the Whirlpool's %s ring: %.1f wide, %.1f deep, %.1f high" % (side, wide, deep, high)
         anim.snapkey(w, drive, hold=h)
         anim.key(w + h + 1.5, carry, "easeOutQuad")
         anim.key(total, full(stance, drive), "easeInOutSine")
@@ -710,7 +734,7 @@ def palm_flurry(stance, palms, ribbon=False, last_double=False, gather=0, circle
             prev = palm(i - 1)
             if i == last:
                 # the hands gather through the wait (pulled back past the chamber, the body sinking), then drive
-                anim.key(prev_at + max(0.6, beat * 0.5), gather_pose, "easeOutCubic")
+                anim.key(prev_at + max(1.0, beat * 0.7), gather_pose, "easeOutCubic")
                 anim.key(at - 0.5, mix(gather_pose, wind, 0.4), "easeInOutSine")
                 anim.key(at, drive, "snap", hold=min(1.0, beat * 0.5))
                 anim.key(at + max(1.0, beat), carry, "easeOutQuad")  # and carry through past the pose

@@ -164,6 +164,13 @@ The second of the five new styles, in the owner's order (design: `COMBAT_DESIGN.
   and Garou's Stream Redirect; Rock Smash's palms fan high, level and low; the Redirect's rear hand draws a closed loop
   and its catch eases in. Code: `WaterStreamStyle.showsLockTell` is the tell's one rule; new tests for the timed NPC
   guard (a parry against an 18-tick slam), the locked sway, and the tell.
+- **Review round 15 fixes** (scores 8.1 / 7.7 / 8.2 / 8.0): the animation tools gained a whole-rig hand model
+  (`motion.hands_at`, `hand_world`, `reach_for`): the Whirlpool and the Redirect Palm are built by reaching for real
+  hand paths, and the generator fails unless the Whirlpool's played ring is level and deep (a stirring ring, not a
+  wipe) and the Redirect's lead hand crosses the line; `check_moves.py` also fails eased arm keys faster than 100
+  degrees a tick. Systems: a raised guard that is tap locked sways; the NPC times wind-ups in real ticks at the
+  attacker's own speed (`CombatSystem.phaseTicksLeft`) with its bonus window. Tests: the timed guard's real slam is
+  Redirected (Flow paid), and a guard that met a blow is raised again for the next one.
 - Tests: `WaterStreamGameTests` and `WaterStreamDefenseGameTests` (44: palms counted by hurt events with one cry, the turn held against a real fight
   goal, turned force, the Stone against any jab and a whole flood, a parried flood's cost, the glance, an NPC's calm;
   the ultimate from real presses, the Stone against a real jab, the last palm

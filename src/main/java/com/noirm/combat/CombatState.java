@@ -262,12 +262,12 @@ public final class CombatState {
         guardMet = true;
     }
 
-    /** Whether the last guard (the one before this) met a blow before it was dropped. */
     /** Whether the guard up now (or the last one, once down) has met a blow: parried, blocked or turned something. */
     public boolean guardMet() {
         return guardMet;
     }
 
+    /** Whether the last guard (the one before this) met a blow before it was dropped. */
     public boolean lastGuardMet() {
         return lastGuardMet;
     }

@@ -654,6 +654,16 @@ public final class CombatSystem {
         return Math.max(com.noirm.traits.Perks.MIN_MULTIPLIER, 1f - bonus);
     }
 
+    /**
+     * Game ticks until {@code entity}'s current phase ends: its phase clock runs at its time scale times its action
+     * speed (a slowed fighter's wind-up lasts longer in ticks than its length says), so an NPC timing an answer to it
+     * counts in ticks.
+     */
+    public static float phaseTicksLeft(LivingEntity entity, CombatState state) {
+        float rate = Math.max(0.05f, state.timeScale * com.noirm.jutsu.ModeSystem.actionSpeed(entity));
+        return Math.max(0f, state.phaseLength - state.phaseTime) / rate;
+    }
+
     /** {@code entity}'s parry window in ticks: {@link #PARRY_WINDOW} × its style's ({@code identity.guard.parry_window}). */
     public static int parryWindow(LivingEntity entity) {
         return Math.round(PARRY_WINDOW * StyleSystem.identityOf(entity).guard().parryWindow()

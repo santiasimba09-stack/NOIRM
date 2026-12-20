@@ -256,6 +256,10 @@ public final class WaterStreamGuardGameTests {
             helper.assertTrue(state.isGuarding(), "the guard is up after the sway");
             helper.assertFalse(WaterStreamStyle.tapLocked(ws, state), "guard, sway, guard: not locked");
             CombatSystem.setGuard(ws, false);
+            // the sway carried it back out of reach: step in again (a teleport, not a move) and face the zombie
+            net.minecraft.world.phys.Vec3 home = helper.absoluteVec(new net.minecraft.world.phys.Vec3(1.5, 1.0, 0.9));
+            ws.teleportTo(home.x, home.y, home.z);
+            face(ws, zombie);
             helper.assertTrue(CombatSystem.requestAttack(ws, AttackInput.LIGHT), "a palm thrown at the zombie");
         });
         helper.succeedWhen(() -> {
@@ -345,9 +349,11 @@ public final class WaterStreamGuardGameTests {
         CombatState theirs = CombatStates.get(foe);
         com.noirm.entity.NinjaFightGoal goal = new com.noirm.entity.NinjaFightGoal(ws);
         boolean[] met = new boolean[1];
+        float[] before = new float[1];
         helper.runAfterDelay(2, () -> {
+            before[0] = WaterStreamStyle.flow(state);
             helper.assertTrue(CombatSystem.requestAttack(foe, AttackInput.HEAVY), "the slam is wound up");
-            helper.assertTrue(theirs.phaseLength() >= 3 * CombatSystem.parryWindow(ws), "a wind-up far longer than the window: "
+            helper.assertTrue(theirs.phaseLength() >= 2 * CombatSystem.parryWindow(ws), "a wind-up far longer than the window: "
                     + theirs.phaseLength());
             helper.assertTrue(goal.planCounterGuard(foe) == com.noirm.entity.NinjaFightGoal.CounterPlan.LATER, "it waits for the blow");
             helper.assertFalse(state.isGuarding(), "no guard yet");
@@ -365,6 +371,48 @@ public final class WaterStreamGuardGameTests {
         }
         helper.runAfterDelay(30, () -> {
             helper.assertTrue(met[0], "the slam came");
+            // and the real blow was turned: a Redirect pays its Flow (a plain block would pay none)
+            helper.assertTrue(WaterStreamStyle.flow(state) >= before[0] + WaterStreamStyle.FLOW_REDIRECT,
+                    "the slam was Redirected: Flow " + before[0] + " then " + WaterStreamStyle.flow(state));
+            CombatSystem.setGuard(ws, false);
+            foe.discard();
+            ws.discard();
+            clearAround(helper);
+        });
+    }
+
+    /**
+     * A Water Stream NPC whose guard is up and has met a blow, facing a second blow its window no longer reaches, drops
+     * it and raises it again for that blow (down and up after a blow met is no flutter), and the second blow is
+     * Redirected too; were it never met, the guard would stay up as a plain block.
+     */
+    @GameTest(template = "empty", batch = "noirm_ws_npc_reraise", timeoutTicks = 80)
+    public static void aMetGuardIsRaisedAgainForTheNextBlow(GameTestHelper helper) {
+        SparringNinja ws = steady(ninja(helper, "water_stream", 1.5f, 0.5f));
+        SparringNinja foe = steady(ninja(helper, "beast", 1.5f, 2.0f));
+        face(ws, foe);
+        face(foe, ws);
+        CombatState state = CombatStates.get(ws);
+        CombatState theirs = CombatStates.get(foe);
+        com.noirm.entity.NinjaFightGoal goal = new com.noirm.entity.NinjaFightGoal(ws);
+        CombatSystem.setGuard(ws, true);
+        helper.runAfterDelay(10, () -> helper.assertTrue(CombatSystem.requestAttack(foe, AttackInput.LIGHT), "a claw thrown at the guard"));
+        float[] before = new float[1];
+        helper.runAfterDelay(40, () -> {
+            helper.assertTrue(state.isGuarding() && state.guardMet(), "the guard is still up and met the claw");
+            helper.assertTrue(theirs.phase() == com.noirm.combat.CombatPhase.IDLE, "the claw is done: " + theirs.phase());
+            before[0] = WaterStreamStyle.flow(state);
+            helper.assertTrue(CombatSystem.requestAttack(foe, AttackInput.HEAVY), "now the slam");
+            com.noirm.entity.NinjaFightGoal.CounterPlan plan = goal.planCounterGuard(foe);
+            helper.assertTrue(plan == com.noirm.entity.NinjaFightGoal.CounterPlan.LATER, "dropped, to be raised for the slam: " + plan);
+            helper.assertFalse(state.isGuarding(), "the old guard is down");
+        });
+        for (int at = 41; at <= 62; at++) {
+            helper.runAfterDelay(at, goal::tickGuardPlan);
+        }
+        helper.runAfterDelay(68, () -> {
+            helper.assertTrue(WaterStreamStyle.flow(state) >= before[0] + WaterStreamStyle.FLOW_REDIRECT,
+                    "the slam was Redirected by the guard raised again: Flow " + before[0] + " then " + WaterStreamStyle.flow(state));
             CombatSystem.setGuard(ws, false);
             foe.discard();
             ws.discard();

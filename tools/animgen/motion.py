@@ -137,6 +137,117 @@ def hand_offset(rot, bend):
     elbow, fore = app(r, [0, 4, 0]), app(mul(r, rx(-bend * d)), [0, 6, 0])
     return [elbow[i] + fore[i] for i in range(3)]
 
+
+def hands_at(bones, tick):
+    """Both hands' places (model pixels: x right, y down, z forward is negative) at `tick` of an animation's JSON
+    bones, the whole rig as the client builds it: the torso turns about the hips and bends at the waist, and each arm
+    hangs from its shoulder (motion.hand_offset). Keys are read linearly (holds kept): enough to check a shape."""
+    import math as m
+    d = m.pi / 180
+
+    def rot(r):
+        cx, sx, cy, sy, cz, sz = (m.cos(r[0] * d), m.sin(r[0] * d), m.cos(r[1] * d), m.sin(r[1] * d),
+                                  m.cos(r[2] * d), m.sin(r[2] * d))
+        rx = [[1, 0, 0], [0, cx, -sx], [0, sx, cx]]
+        ry = [[cy, 0, sy], [0, 1, 0], [-sy, 0, cy]]
+        rz = [[cz, -sz, 0], [sz, cz, 0], [0, 0, 1]]
+        return _mul(rz, _mul(ry, rx))
+
+    def sample(bone, kind, n):
+        ch = bones.get(bone, {}).get(kind)
+        if not ch:
+            return [0.0] * n
+        keys = sorted((float(t) * 20, k["vector"], k.get("hold", 0) * 20) for t, k in ch.items()
+                      if t.replace(".", "", 1).isdigit())
+        if tick <= keys[0][0]:
+            return list(keys[0][1])
+        for (t0, v0, h0), (t1, v1, _) in zip(keys, keys[1:]):
+            if t0 <= tick <= t0 + h0:
+                return list(v0)
+            if t0 + h0 < tick < t1:
+                u = (tick - t0 - h0) / (t1 - t0 - h0)
+                return [a + (b - a) * u for a, b in zip(v0, v1)]
+        return list(keys[-1][1])
+    torso = rot(sample("torso", "rotation", 3))
+    waist = rot((sample("torso", "bend", 1)[0], 0, 0))
+    lift = _app(torso, [0, 12, 0])
+    out = {}
+    for side, rest in (("right_arm", [-5, 2, 0]), ("left_arm", [5, 2, 0])):
+        p = sample(side, "position", 3)
+        v = _app(waist, [rest[0] + p[0], rest[1] - p[1] - 6, rest[2] + p[2]])
+        v[1] += 6
+        v = _app(torso, v)
+        shoulder = [v[0] - lift[0], v[1] + 12 - lift[1], v[2] - lift[2]]
+        arm = _mul(torso, _mul(waist, rot(sample(side, "rotation", 3))))
+        bend = sample(side, "bend", 1)[0]
+        elbow = _app(arm, [0, 4, 0])
+        fore = _app(_mul(arm, rot((-bend, 0, 0))), [0, 6, 0])
+        out[side] = [shoulder[i] + elbow[i] + fore[i] for i in range(3)]
+    return out
+
+
+
+def hand_world(torso_rot, waist_bend, side, arm_rot, bend, arm_pos=(0, 0, 0)):
+    """One hand's place in model pixels for a pose (see hands_at): the torso's rotation (pitch, yaw, roll), the waist
+    bend, which arm, its rotation and elbow bend."""
+    import math as m
+    d = m.pi / 180
+
+    def rot(r):
+        cx, sx, cy, sy, cz, sz = (m.cos(r[0] * d), m.sin(r[0] * d), m.cos(r[1] * d), m.sin(r[1] * d),
+                                  m.cos(r[2] * d), m.sin(r[2] * d))
+        return _mul([[cz, -sz, 0], [sz, cz, 0], [0, 0, 1]], _mul([[cy, 0, sy], [0, 1, 0], [-sy, 0, cy]],
+                                                                [[1, 0, 0], [0, cx, -sx], [0, sx, cx]]))
+    torso, waist = rot(torso_rot), rot((waist_bend, 0, 0))
+    rest = [-5, 2, 0] if side == "right_arm" else [5, 2, 0]
+    lift = _app(torso, [0, 12, 0])
+    v = _app(waist, [rest[0] + arm_pos[0], rest[1] - arm_pos[1] - 6, rest[2] + arm_pos[2]])
+    v[1] += 6
+    v = _app(torso, v)
+    arm = _mul(torso, _mul(waist, rot(arm_rot)))
+    elbow = _app(arm, [0, 4, 0])
+    fore = _app(_mul(arm, rot((-bend, 0, 0))), [0, 6, 0])
+    return [v[0] - lift[0] + elbow[0] + fore[0], v[1] + 12 - lift[1] + elbow[1] + fore[1], v[2] - lift[2] + elbow[2] + fore[2]]
+
+
+def reach_for(torso_rot, waist_bend, side, target, roll=0.0):
+    """The arm rotation (pitch, yaw) and elbow bend that put `side`'s hand nearest `target` (model pixels) for this
+    torso: a small search from a few starting poses (it can settle in a dead end from one), for shapes drawn by the
+    hands (a ring, a sweep across). Returns (pitch, yaw, bend, miss)."""
+    found = [_reach_from(torso_rot, waist_bend, side, target, roll, s)
+             for s in ((-80.0, 0.0, 30.0), (-40.0, 0.0, 90.0), (-120.0, 0.0, 60.0), (-30.0, 30.0, 110.0), (-60.0, -30.0, 80.0))]
+    return min(found, key=lambda r: (round(r[3], 2), abs(r[2])))
+
+
+def _reach_from(torso_rot, waist_bend, side, target, roll, start):
+    best = list(start)
+
+    def miss(p):
+        h = hand_world(torso_rot, waist_bend, side, (p[0], p[1], roll), p[2])
+        return sum((h[i] - target[i]) ** 2 for i in range(3)) ** 0.5
+    err = miss(best)
+    for step in (16.0, 8.0, 4.0, 2.0, 1.0, 0.5):
+        moved = True
+        while moved:
+            moved = False
+            for i in range(3):
+                for sgn in (1, -1):
+                    trial = list(best)
+                    trial[i] += sgn * step
+                    trial[0] = max(-170.0, min(10.0, trial[0]))
+                    trial[2] = max(0.0, min(130.0, trial[2]))
+                    e = miss(trial)
+                    if e < err - 1e-6:
+                        best, err, moved = trial, e, True
+    return round(best[0], 1), round(best[1], 1), round(best[2], 1), err
+
+def _mul(a, b):
+    return [[sum(a[i][k] * b[k][j] for k in range(3)) for j in range(3)] for i in range(3)]
+
+
+def _app(a, v):
+    return [sum(a[i][k] * v[k] for k in range(3)) for i in range(3)]
+
 # How the client plays a one-number channel (KeyframeAnimation.Track.sample), to keep arm bends off backwards.
 SNAP_REACH, SNAP_OVERSHOOT = 0.35, 0.06  # KeyframeAnimation.SNAP_REACH / SNAP_OVERSHOOT
 

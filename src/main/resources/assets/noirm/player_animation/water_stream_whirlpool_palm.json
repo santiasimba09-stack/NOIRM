@@ -211,7 +211,7 @@
       "0.175": {
        "vector": [
         11.43,
-        -27.43,
+        -18.7,
         0.0
        ],
        "easing": "catmullrom"
@@ -219,7 +219,7 @@
       "0.23": {
        "vector": [
         10.86,
-        -18.86,
+        6.68,
         0.0
        ],
        "easing": "catmullrom"
@@ -227,7 +227,7 @@
       "0.285": {
        "vector": [
         10.29,
-        -10.29,
+        27.03,
         0.0
        ],
        "easing": "catmullrom"
@@ -235,7 +235,7 @@
       "0.34": {
        "vector": [
         9.71,
-        -1.71,
+        27.03,
         0.0
        ],
        "easing": "catmullrom"
@@ -243,7 +243,7 @@
       "0.395": {
        "vector": [
         9.14,
-        6.86,
+        6.68,
         0.0
        ],
        "easing": "catmullrom"
@@ -251,7 +251,7 @@
       "0.45": {
        "vector": [
         8.57,
-        15.43,
+        -18.7,
         0.0
        ],
        "easing": "catmullrom",
@@ -468,49 +468,49 @@
       },
       "0.175": {
        "vector": [
-        -53.51,
-        -45.17,
-        2.0
+        3.5,
+        -50.5,
+        0.0
        ],
        "easing": "catmullrom"
       },
       "0.23": {
        "vector": [
-        -56.6,
-        -2.87,
-        2.0
+        10.0,
+        -43.0,
+        0.0
        ],
        "easing": "catmullrom"
       },
       "0.285": {
        "vector": [
-        -47.94,
-        31.05,
-        2.0
+        -15.5,
+        -25.5,
+        0.0
        ],
        "easing": "catmullrom"
       },
       "0.34": {
        "vector": [
-        -34.06,
-        31.05,
-        2.0
+        -72.0,
+        -26.0,
+        0.0
        ],
        "easing": "catmullrom"
       },
       "0.395": {
        "vector": [
-        -25.4,
-        -2.87,
-        2.0
+        -73.0,
+        -22.5,
+        0.0
        ],
        "easing": "catmullrom"
       },
       "0.45": {
        "vector": [
-        -28.49,
-        -45.17,
-        2.0
+        -42.0,
+        -19.5,
+        0.0
        ],
        "easing": "catmullrom",
        "hold": 0.1
@@ -556,37 +556,37 @@
       },
       "0.175": {
        "vector": [
-        16.24
+        94.5
        ],
        "easing": "catmullrom"
       },
       "0.23": {
        "vector": [
-        11.6
+        99.0
        ],
        "easing": "catmullrom"
       },
       "0.285": {
        "vector": [
-        24.59
+        80.0
        ],
        "easing": "catmullrom"
       },
       "0.34": {
        "vector": [
-        45.41
+        8.49
        ],
        "easing": "catmullrom"
       },
       "0.395": {
        "vector": [
-        58.4
+        7.49
        ],
        "easing": "catmullrom"
       },
       "0.45": {
        "vector": [
-        53.76
+        46.0
        ],
        "easing": "catmullrom",
        "hold": 0.1
@@ -632,49 +632,49 @@
       },
       "0.175": {
        "vector": [
-        -53.51,
-        -29.17,
-        -2.0
+        9.5,
+        30.5,
+        0.0
        ],
        "easing": "catmullrom"
       },
       "0.23": {
        "vector": [
-        -56.6,
-        13.13,
-        -2.0
+        10.0,
+        53.0,
+        0.0
        ],
        "easing": "catmullrom"
       },
       "0.285": {
        "vector": [
-        -47.94,
-        47.05,
-        -2.0
+        -8.5,
+        40.5,
+        0.0
        ],
        "easing": "catmullrom"
       },
       "0.34": {
        "vector": [
-        -34.06,
-        47.05,
-        -2.0
+        -30.0,
+        23.0,
+        0.0
        ],
        "easing": "catmullrom"
       },
       "0.395": {
        "vector": [
-        -25.4,
-        13.13,
-        -2.0
+        -64.0,
+        20.0,
+        0.0
        ],
        "easing": "catmullrom"
       },
       "0.45": {
        "vector": [
-        -28.49,
-        -29.17,
-        -2.0
+        -72.5,
+        24.5,
+        0.0
        ],
        "easing": "catmullrom",
        "hold": 0.1
@@ -720,37 +720,37 @@
       },
       "0.175": {
        "vector": [
-        16.24
+        103.0
        ],
        "easing": "catmullrom"
       },
       "0.23": {
        "vector": [
-        11.6
+        98.5
        ],
        "easing": "catmullrom"
       },
       "0.285": {
        "vector": [
-        24.59
+        84.5
        ],
        "easing": "catmullrom"
       },
       "0.34": {
        "vector": [
-        45.41
+        63.0
        ],
        "easing": "catmullrom"
       },
       "0.395": {
        "vector": [
-        58.4
+        14.5
        ],
        "easing": "catmullrom"
       },
       "0.45": {
        "vector": [
-        53.76
+        1.5
        ],
        "easing": "catmullrom",
        "hold": 0.1

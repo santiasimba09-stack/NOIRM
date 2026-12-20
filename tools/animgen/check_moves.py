@@ -149,6 +149,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from motion import min_between_keys  # noqa: E402  (the same sampler the generator fixes keys with)
 
 
+MAX_EASED_TURN = 100  # degrees a tick an eased (not snapped) arm key may turn
 FLOW_ANIM_PREFIXES = tuple(FLOW_STYLES) + tuple("stance_" + s for s in FLOW_STYLES) + tuple("guard_" + s for s in FLOW_STYLES)
 for name, a in sorted(anims.items()):
     if not name.startswith(FLOW_ANIM_PREFIXES):
@@ -165,6 +166,16 @@ for name, a in sorted(anims.items()):
         if tight:
             bad.append("%s: %s has keys %.2f ticks apart at %.2fs (a pop: spread them at least half a tick)"
                        % (name, bone, tight[0][0] * 20, tight[0][1]))
+        # an eased move (not a snap) turns no faster than this: faster is a pop that only looks eased
+        for (t0, k0), (t1, k1) in zip(sorted(rot.items(), key=lambda q: float(q[0])), sorted(rot.items(), key=lambda q: float(q[0]))[1:]):
+            if not isinstance(k1, dict) or not isinstance(k0, dict) or (k1.get("easing") or "").lower() == "snap" or k1.get("snap"):
+                continue
+            span = (float(t1) - float(t0) - k0.get("hold", 0)) * 20
+            turn = max(abs(x - y) for x, y in zip(k0["vector"], k1["vector"]))
+            if span > 0 and turn / span > MAX_EASED_TURN:
+                bad.append("%s: %s turns %.0f degrees in %.2f ticks at %ss (over %d a tick: a pop; snap it or give it time)"
+                           % (name, bone, turn, span, t0, MAX_EASED_TURN))
+                break
         low = min_between_keys(b.get("bend", {}))
         if low is not None and low[0] < -0.05:
             bad.append("%s: %s bends backwards (%.1f) at %.2fs, as the client plays it" % (name, bone, low[0], low[1]))
