@@ -304,8 +304,8 @@ public class NinjaFightGoal extends Goal {
             drawTicks = 0;
             ninja.stopUsingItem();
         }
-        if (guardFrom != null) {
-            ninja.getNavigation().stop(); // waiting to raise the guard for a blow: no string of its own meanwhile
+        if (guardFrom != null || evadeFrom != null && WaterStreamStyle.isWaterStream(ninja)) {
+            ninja.getNavigation().stop(); // waiting to raise the guard for a blow, or to sway: no string of its own meanwhile
             return;
         }
         boolean busy = self.phase() != CombatPhase.IDLE || self.isGuarding();
@@ -681,7 +681,7 @@ public class NinjaFightGoal extends Goal {
         boolean readIt = readBonus >= com.noirm.combat.PatternMemory.READ_REACT_BONUS * 0.99f;
         combo.clear();
         // Ninja evasions (the evasion system): the Substitution waits for the hit, the Rotation turns it away.
-        int hitIn = Math.round(opponent.phaseLength() - opponent.phaseTime()) + (opponent.currentMove() == null ? 0 : opponent.currentMove().timing().active());
+        int hitIn = Math.round(CombatSystem.phaseTicksLeft(target, opponent)) + (opponent.currentMove() == null ? 0 : opponent.currentMove().timing().active());
         com.noirm.combat.EvasionContext context = com.noirm.combat.Evasions.context(ninja, -1f, 0f, false).withIncoming(target, hitIn);
         if (ninja.getRandom().nextFloat() < SUBSTITUTION_CHANCE
                 && CombatSystem.requestEvasion(ninja, EVADE_SUBSTITUTION, context.withFlags(false, true, false))) {
@@ -704,13 +704,8 @@ public class NinjaFightGoal extends Goal {
         }
         boolean guards = guard.evasive() || ninja.getRandom().nextFloat() < guardChance;
         if (guards && !guard.evasive() && !shield && guard.counter() && WaterStreamStyle.isWaterStream(ninja)) {
-            switch (planCounterGuard(target)) {
-                case LATER, HOLD -> {
-                    return;
-                }
-                case SWAY -> guards = false;
-                case NOW -> { }
-            }
+            answerWindup(target, readIt);
+            return;
         }
         if (guards) {
             raiseGuard(shield, guard);
@@ -791,9 +786,28 @@ public class NinjaFightGoal extends Goal {
         return CounterPlan.NOW;
     }
 
-    /** Runs a planned counter guard (see {@link #planCounterGuard}); public for the game tests. */
+    /**
+     * Acts on {@link #planCounterGuard}: raises the guard now, leaves it to {@link #guardWhenItLands} (later, or the
+     * guard already up), or plans a timed sway ({@link #evadeWhenItLands}). Public for the game tests, which drive it
+     * as the goal does (then {@link #tickGuardPlan} each tick).
+     */
+    public CounterPlan answerWindup(LivingEntity target, boolean readIt) {
+        CounterPlan plan = planCounterGuard(target);
+        switch (plan) {
+            case NOW -> raiseGuard(false, com.noirm.combat.StyleSystem.identityOf(ninja).guard());
+            case SWAY -> {
+                evadeLead = readIt ? EVADE_LEAD_MIN : EVADE_LEAD_MIN + ninja.getRandom().nextInt(EVADE_LEAD_SPREAD + 1);
+                evadeFrom = target;
+            }
+            case LATER, HOLD -> { }
+        }
+        return plan;
+    }
+
+    /** Runs a planned counter guard or sway (see {@link #answerWindup}) for this tick; public for the game tests. */
     public void tickGuardPlan() {
         guardWhenItLands();
+        evadeWhenItLands();
     }
 
     private void raiseGuard(boolean shield, com.noirm.combat.StyleIdentity.Guard guard) {
@@ -818,6 +832,8 @@ public class NinjaFightGoal extends Goal {
             guardFrom = null; // the blow was called off: no guard, so nothing dropped for a flutter
             return;
         }
+        // the lead is read again each tick: the window's bonus (Still Water, perception) is the one the blow will meet
+        guardLead = Math.max(1, (CombatSystem.parryWindow(ninja) + com.noirm.combat.FlowSystem.parryBonus(ninja, enemy)) / 2);
         if (opponent.phase() == CombatPhase.WINDUP && CombatSystem.phaseTicksLeft(enemy, opponent) > guardLead) {
             return;
         }
@@ -839,7 +855,7 @@ public class NinjaFightGoal extends Goal {
             evadeFrom = null;
             return;
         }
-        if (opponent.phase() == CombatPhase.WINDUP && opponent.phaseLength() - opponent.phaseTime() > evadeLead) {
+        if (opponent.phase() == CombatPhase.WINDUP && CombatSystem.phaseTicksLeft(enemy, opponent) > evadeLead) {
             return;
         }
         evadeFrom = null;

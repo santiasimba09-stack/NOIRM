@@ -480,4 +480,76 @@ public final class WaterStreamGuardGameTests {
             clearAround(helper);
         });
     }
+    /**
+     * A raised guard that is tap locked can never parry, so the NPC sways out of a blow rather than holding it: the
+     * claw finds no guard, only air (a real evasion, through the goal's own timed sway).
+     */
+    @GameTest(template = "empty", batch = "noirm_ws_npc_locked_up_sway", timeoutTicks = 60)
+    public static void aRaisedLockedGuardSwaysOutOfTheBlow(GameTestHelper helper) {
+        SparringNinja ws = steady(ninja(helper, "water_stream", 1.5f, 0.5f));
+        SparringNinja foe = steady(ninja(helper, "beast", 1.5f, 2.0f));
+        face(ws, foe);
+        face(foe, ws);
+        CombatState state = CombatStates.get(ws);
+        com.noirm.entity.NinjaFightGoal goal = new com.noirm.entity.NinjaFightGoal(ws);
+        CombatSystem.setGuard(ws, true);
+        helper.runAfterDelay(13, () -> CombatSystem.setGuard(ws, false)); // met nothing
+        boolean[] swayed = new boolean[1];
+        helper.runAfterDelay(14, () -> {
+            CombatSystem.setGuard(ws, true);
+            helper.assertTrue(WaterStreamStyle.tapLocked(ws, state), "fluttered: the raised guard is locked");
+            helper.assertTrue(CombatSystem.requestAttack(foe, AttackInput.LIGHT), "a claw wound up");
+            helper.assertTrue(goal.answerWindup(foe, false) == com.noirm.entity.NinjaFightGoal.CounterPlan.SWAY,
+                    "a locked guard can't parry: it sways");
+        });
+        for (int at = 15; at <= 34; at++) {
+            helper.runAfterDelay(at, () -> {
+                goal.tickGuardPlan();
+                swayed[0] |= state.phase() == com.noirm.combat.CombatPhase.DODGE;
+            });
+        }
+        helper.runAfterDelay(40, () -> {
+            helper.assertTrue(swayed[0] || ws.getHealth() >= ws.getMaxHealth(), "it got out of the way of the claw");
+            helper.assertFalse(state.guardMet(), "and no locked guard took it");
+            CombatSystem.setGuard(ws, false);
+            foe.discard();
+            ws.discard();
+            clearAround(helper);
+        });
+    }
+
+    /**
+     * The timed guard counts the wind-up in real ticks: against a slowed attacker (its moves at 0.6 speed, an 18-unit
+     * wind-up that lasts 30 ticks) the guard still goes up half a window before the slam lands, and it is Redirected.
+     */
+    @GameTest(template = "empty", batch = "noirm_ws_npc_slowed_foe", timeoutTicks = 80)
+    public static void theTimedGuardMeetsASlowedBlow(GameTestHelper helper) {
+        SparringNinja ws = steady(ninja(helper, "water_stream", 1.5f, 0.5f));
+        SparringNinja foe = steady(ninja(helper, "beast", 1.5f, 2.0f));
+        face(ws, foe);
+        face(foe, ws);
+        CombatState state = CombatStates.get(ws);
+        CombatState theirs = CombatStates.get(foe);
+        com.noirm.entity.NinjaFightGoal goal = new com.noirm.entity.NinjaFightGoal(ws);
+        float[] before = new float[1];
+        helper.runAfterDelay(2, () -> {
+            theirs.setTimeScale(0.6f, 200);
+            before[0] = WaterStreamStyle.flow(state);
+            helper.assertTrue(CombatSystem.requestAttack(foe, AttackInput.HEAVY), "the slam is wound up, slowed");
+            helper.assertTrue(CombatSystem.phaseTicksLeft(foe, theirs) > theirs.phaseLength() + 5f,
+                    "a slowed wind-up lasts longer in ticks: " + CombatSystem.phaseTicksLeft(foe, theirs));
+            helper.assertTrue(goal.answerWindup(foe, false) == com.noirm.entity.NinjaFightGoal.CounterPlan.LATER, "it waits for the blow");
+        });
+        for (int at = 3; at <= 50; at++) {
+            helper.runAfterDelay(at, goal::tickGuardPlan);
+        }
+        helper.runAfterDelay(60, () -> {
+            helper.assertTrue(WaterStreamStyle.flow(state) >= before[0] + WaterStreamStyle.FLOW_REDIRECT,
+                    "the slowed slam was Redirected: Flow " + before[0] + " then " + WaterStreamStyle.flow(state));
+            CombatSystem.setGuard(ws, false);
+            foe.discard();
+            ws.discard();
+            clearAround(helper);
+        });
+    }
 }

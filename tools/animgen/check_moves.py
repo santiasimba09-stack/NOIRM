@@ -146,10 +146,10 @@ for f in glob.glob(os.path.join(STYLES, "*.json")):
 # no elbow bends backwards in the redesigned styles' animations, keys or anything the client plays between them
 # (motion.py clamps the keys; the snap's overshoot and a catmull-rom curve can still dip between them)
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from motion import min_between_keys  # noqa: E402  (the same sampler the generator fixes keys with)
+from motion import channel_keys, min_between_keys, sample_keys  # noqa: E402  (the client's own sampling)
 
 
-MAX_EASED_TURN = 100  # degrees a tick an eased (not snapped) arm key may turn
+MAX_EASED_TURN = 180  # degrees a tick an eased (not snapped) arm move may turn at its peak
 FLOW_ANIM_PREFIXES = tuple(FLOW_STYLES) + tuple("stance_" + s for s in FLOW_STYLES) + tuple("guard_" + s for s in FLOW_STYLES)
 for name, a in sorted(anims.items()):
     if not name.startswith(FLOW_ANIM_PREFIXES):
@@ -166,16 +166,23 @@ for name, a in sorted(anims.items()):
         if tight:
             bad.append("%s: %s has keys %.2f ticks apart at %.2fs (a pop: spread them at least half a tick)"
                        % (name, bone, tight[0][0] * 20, tight[0][1]))
-        # an eased move (not a snap) turns no faster than this: faster is a pop that only looks eased
-        for (t0, k0), (t1, k1) in zip(sorted(rot.items(), key=lambda q: float(q[0])), sorted(rot.items(), key=lambda q: float(q[0]))[1:]):
-            if not isinstance(k1, dict) or not isinstance(k0, dict) or (k1.get("easing") or "").lower() == "snap" or k1.get("snap"):
-                continue
-            span = (float(t1) - float(t0) - k0.get("hold", 0)) * 20
-            turn = max(abs(x - y) for x, y in zip(k0["vector"], k1["vector"]))
-            if span > 0 and turn / span > MAX_EASED_TURN:
-                bad.append("%s: %s turns %.0f degrees in %.2f ticks at %ss (over %d a tick: a pop; snap it or give it time)"
-                           % (name, bone, turn, span, t0, MAX_EASED_TURN))
-                break
+        # an eased move (not a snap) turns no faster than this at its peak, rotation or bend, as the client plays it
+        # (an easeOutCubic starts three times faster than its average). A move's first segment is left out: the
+        # client fades a move in over its first ticks (HumanoidAnimator.ACTION_FADE_IN), so it never plays at speed.
+        for kind in ("rotation", "bend"):
+            keys = channel_keys(b.get(kind) or {})
+            for (t0, _, _, _), (t1, _, ease, snap) in zip(keys, keys[1:]):
+                if t0 <= 0 or snap > 0 or (ease or "").lower() == "snap" or t1 <= t0:
+                    continue
+                step, prev, peak = (t1 - t0) / 40, sample_keys(keys, t0), 0.0
+                for n in range(1, 41):
+                    cur = sample_keys(keys, t0 + step * n)
+                    peak = max(peak, max(abs(x - y) for x, y in zip(cur, prev)) / step)
+                    prev = cur
+                if peak > MAX_EASED_TURN:
+                    bad.append("%s: %s %s turns %.0f degrees a tick at its peak at %.2fs (over %d: a pop; snap it,"
+                               " ease it gentler or give it time)" % (name, bone, kind, peak, t0 / 20, MAX_EASED_TURN))
+                    break
         low = min_between_keys(b.get("bend", {}))
         if low is not None and low[0] < -0.05:
             bad.append("%s: %s bends backwards (%.1f) at %.2fs, as the client plays it" % (name, bone, low[0], low[1]))

@@ -254,6 +254,8 @@ public final class HumanoidAnimator {
         /** How hard the springs are pinned to the target this frame (0 = free springs, 1 = exact pose). */
         float pin;
         float guardWeight;
+        /** The guard is up (not fading out): it draws over a move; a guard coming down draws under one. */
+        boolean guardUp;
         float staggerWeight;
         float downedWeight;
         float carriedWeight;
@@ -583,6 +585,7 @@ public final class HumanoidAnimator {
         state.pin = Math.max(snap, stanceSnap) * SNAP_PIN;
 
         state.guardWeight = approach(state.guardWeight, in.guarding() ? 1f : 0f, dt / GUARD_FADE);
+        state.guardUp = in.guarding();
         state.staggerWeight = approach(state.staggerWeight, in.staggered() ? 1f : 0f, dt / (in.staggered() ? STAGGER_FADE_IN : STAGGER_FADE_OUT));
         SparringNinja.Pose pose = in.legacy();
         boolean legacy = (pose == SparringNinja.Pose.WINDUP_LIGHT || pose == SparringNinja.Pose.WINDUP_HEAVY
@@ -791,10 +794,17 @@ public final class HumanoidAnimator {
         if (state.previous != null) {
             pose.blend(state.previousPose, state.previousWeight);
         }
+        // A guard coming down for a move fades out under it, so the move (a Redirect out of the guard) plays as written
+        // as soon as it has faded in; a guard going up (in a move's recovery) draws over the move.
+        if (!state.guardUp) {
+            pose.blend(state.guard != null ? state.guardPose : GUARD, state.guardWeight);
+        }
         if (state.current != null) {
             pose.blend(state.currentPose, state.currentWeight);
         }
-        pose.blend(state.guard != null ? state.guardPose : GUARD, state.guardWeight);
+        if (state.guardUp) {
+            pose.blend(state.guard != null ? state.guardPose : GUARD, state.guardWeight);
+        }
         pose.blend(state.legacy, state.legacyWeight);
         pose.blend(STAGGER, state.staggerWeight);
     }

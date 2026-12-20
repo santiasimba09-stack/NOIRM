@@ -171,6 +171,14 @@ The second of the five new styles, in the owner's order (design: `COMBAT_DESIGN.
   degrees a tick. Systems: a raised guard that is tap locked sways; the NPC times wind-ups in real ticks at the
   attacker's own speed (`CombatSystem.phaseTicksLeft`) with its bonus window. Tests: the timed guard's real slam is
   Redirected (Flow paid), and a guard that met a blow is raised again for the next one.
+- **Review round 16 fixes** (scores 8.0 / 7.4 / 8.1 / 7.8): a guard coming down now fades out under a move instead of
+  over it (`HumanoidAnimator`), and the Water Stream Redirect starts from Bang's guard with a half-tick blend, so its
+  catch and sweep play as written; the Whirlpool's ring sits well out in front with a deep lean (no forearms in the
+  belly) and its gather is reach-solved low by the hip; the animation tools now play keys exactly as the client does
+  (`motion.sample_keys`, the elbow's offset), and `check_moves.py` fails a pop by its eased peak speed, rotation or
+  bend; the flood's gather eases in. Systems: the sway is timed in real ticks too and the guard's lead is reread each
+  tick; one public `answerWindup` drives the plan. Tests: a raised locked guard sways out of a claw, and the timed
+  guard Redirects a slowed attacker's slam.
 - Tests: `WaterStreamGameTests` and `WaterStreamDefenseGameTests` (44: palms counted by hurt events with one cry, the turn held against a real fight
   goal, turned force, the Stone against any jab and a whole flood, a parried flood's cost, the glance, an NPC's calm;
   the ultimate from real presses, the Stone against a real jab, the last palm

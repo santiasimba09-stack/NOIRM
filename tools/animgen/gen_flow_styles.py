@@ -289,9 +289,11 @@ REDIRECT_REAR = {"catch": (-5.0, 7.0, -7.0), "over": (1.0, 1.0, -6.0), "deflect"
 REDIRECT_TORSO = {"catch": (2, -8, 0, 2), "over": (5, 11, 0, 3), "deflect": (8, 30, 0, 4)}
 
 
-def stream_redirect(stance):
+def stream_redirect(stance, guard=None):
     """Water Stream Rock Smashing Fist's redirect: the lead hand sweeps the blow aside in a flowing arc, then the rear
-    palm drives through on the hit tick, and he flows back into stance."""
+    palm drives through on the hit tick, and he flows back into stance. `guard`: the guard it always starts from (every
+    Redirect is a parry): the move begins in that pose and takes over from it in half a tick, so the catch and the
+    sweep across play as written rather than under the guard's fade."""
     from motion import Anim, hold_for
 
     def build(name, t):
@@ -315,7 +317,9 @@ def stream_redirect(stance):
         catch, over, deflect = keys["catch"], keys["over"], keys["deflect"]
         palm = full(stance(torso=(26, -34, 0, 10), left_arm=(-60, 30, -20, 40), right_arm=(-94, 8, 6, 4)).add(
             body=dict(pos=(0, -2.2, -2.5))), stance)
-        anim.key(0, full(stance, palm))
+        anim.key(0, full(guard if guard is not None else stance, palm))
+        if guard is not None:
+            anim.blend_in = 0.5
         # the deflect reads as an arc: the catch out wide, the sweep across over the rest of the wind-up (held when
         # there is time), then the palm snaps through the opening while the lead hand carries on round
         # (the catch comes early so the sweep across takes a tick and a half or more, and holds when there is time)
@@ -505,8 +509,9 @@ WHIRLPOOL_STEPS = 6  # keys round the Whirlpool Palm's circle (7+ with the gathe
 # The Whirlpool's ring in model pixels (x to his left, y down from the neck, z forward is negative): its centre and
 # its half width and half depth (depth two thirds of the width: a ring, not a wipe), and how far apart the two hands
 # ride on it. Found to be within both arms' reach with the waist turning after them (motion.reach_for).
-WHIRLPOOL_RING = (0.0, 7.0, -7.0, 4.0, 3.0)
+WHIRLPOOL_RING = (0.0, 6.0, -11.5, 4.0, 2.6)
 WHIRLPOOL_HANDS_APART = 3.0
+WHIRLPOOL_GATHER = {"left_arm": (6.5, 9.0, -4.5), "right_arm": (3.5, 9.0, -5.5)}  # low beside his left hip
 
 
 def whirlpool_sweep(stance):
@@ -521,8 +526,13 @@ def whirlpool_sweep(stance):
         total = w + a + r
         h = hold_for(a)
         anim = Anim(name, total, timing=t)
-        gather = full(stance(torso=(12, -36, 0, 5), head=(0, 10, 0), left_arm=(-64, -52, -10, 72),
-                             right_arm=(-56, -62, 22, 84)).add(body=dict(pos=(0, -1.8, 0.4))), stance)
+        # the gather: both open hands drawn low beside his left hip, the waist turned to them (reached for, like the ring)
+        gathered = {}
+        for side, place in WHIRLPOOL_GATHER.items():
+            pitch, yaw, bend, miss = reach_for((12, -36, 0), 5, side, place)
+            assert miss < 0.6, "the Whirlpool's gather can't reach %s: %.2f px" % (place, miss)
+            gathered[side] = (pitch, yaw, 0, bend)
+        gather = full(stance(torso=(12, -36, 0, 5), head=(0, 10, 0), **gathered).add(body=dict(pos=(0, -1.8, 0.4))), stance)
         drive = full(stance(torso=(18, 30, 0, 7), head=(0, -24, 0), left_arm=(-92, 0, -4, 6),
                             right_arm=(-94, -12, 4, 8)).add(body=dict(pos=(0, -2.1, -2.6))), stance)
         carry = full(stance(torso=(12, 50, 0, 4), head=(0, -36, 0), left_arm=(-82, 30, -10, 30),
@@ -540,7 +550,7 @@ def whirlpool_sweep(stance):
         for i in range(1, steps + 1):
             f = i / (steps + 1.0)
             th = 2.0 * math.pi * f
-            torso = (12 - 4 * f, -30 * math.cos(th), 0)
+            torso = (30 - 4 * f, -20 * math.cos(th), 0)  # leaning well in over the ring, the waist turning after the hands
             waist = 5 - 2 * f
             arms = {}
             for side, off in (("right_arm", -WHIRLPOOL_HANDS_APART / 2), ("left_arm", WHIRLPOOL_HANDS_APART / 2)):
@@ -734,7 +744,7 @@ def palm_flurry(stance, palms, ribbon=False, last_double=False, gather=0, circle
             prev = palm(i - 1)
             if i == last:
                 # the hands gather through the wait (pulled back past the chamber, the body sinking), then drive
-                anim.key(prev_at + max(1.0, beat * 0.7), gather_pose, "easeOutCubic")
+                anim.key(prev_at + max(1.0, beat * 0.7), gather_pose, "easeInOutSine")  # (no flung start: a gather)
                 anim.key(at - 0.5, mix(gather_pose, wind, 0.4), "easeInOutSine")
                 anim.key(at, drive, "snap", hold=min(1.0, beat * 0.5))
                 anim.key(at + max(1.0, beat), carry, "easeOutQuad")  # and carry through past the pose
@@ -815,7 +825,7 @@ ws.fmove("surging_palms", "break", "still", "torrent", (9, 3, 7, 4), H(0, 20, 3.
 ws.fmove("rock_smashing_fist", "finisher", "still", "still", (20, 24, 8, 5), H(0, 6, 2.8, 120, 0, 10, 0, 0.3, dmg=0.2),
          anim=palm_flurry(STILL, 12, ribbon=True, last_double=True, gather=4, circle=True), palms=12, last_gather=4)
 # --- The counter (every parry is a Redirect, and the counter stance answers it at once from Eddy)
-ws.move("redirect_palm", (5, 2, 5, 2), H(4.0, 18, 2.4, 120, 0.9, 12, 3, 0.6), anim=stream_redirect(EDDY))
+ws.move("redirect_palm", (5, 2, 5, 2), H(4.0, 18, 2.4, 120, 0.9, 12, 3, 0.6), anim=stream_redirect(EDDY, guard=WS_GUARD))
 
 # Still Water's hands circle widest and slowest (calm, the whole stream turning); Stream's quicker (the palms moving)
 ws.position("still", STILL, {"light": "ripple_palm", "heavy": "river_turn", "third": "stone_in_stream"}, "riverstone",

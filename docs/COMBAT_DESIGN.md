@@ -781,8 +781,8 @@ palm, the Stone) forgets nothing, or a free move would buy a fresh window every 
 met. Pressing guard again while it's up keeps the window it had, so a Water Stream NPC raises its guard half a window
 before the blow lands rather than at the wind-up (and starts no string of its own while it waits), sways instead when
 its guard would come up locked, keeps a guard that is up and met nothing as a plain block, drops and raises again
-one that met a blow, sways from a raised guard that is locked, and counts the wind-up in real ticks at the attacker's
-own speed with its whole window, bonuses included (`NinjaFightGoal.planCounterGuard`, `CombatSystem.phaseTicksLeft`). A blow (its first palm) or a shot that meets a locked guard inside the window it would have had gives a tell: a dull knock and a
+one that met a blow, sways from a raised guard that is locked, and counts the wind-up (and a sway's timing) in real ticks at the attacker's
+own speed with its whole window, bonuses included and read again each tick (`NinjaFightGoal.planCounterGuard`, `CombatSystem.phaseTicksLeft`). A blow (its first palm) or a shot that meets a locked guard inside the window it would have had gives a tell: a dull knock and a
 grey puff, so the player learns why it didn't turn. Guarding from Still Water widens the parry window
   by 2 ticks, and perception adds up to 3 against a slower attacker.
 - **Flow** (the bar, 0–100): Redirects, turned projectiles (+10), a jab slid off the Stone (+10) and standing still
@@ -822,14 +822,17 @@ grey puff, so the player learns why it didn't turn. Guarding from Still Water wi
   circling slowly even in guard; no pose of the new styles ever bends an elbow backwards, at a key or anywhere the client plays between keys (a snap's
   overshoot, a curve: `motion.py` lifts the keys and `check_moves.py` samples the played curve and fails on a dip);
   no two keys of an arm sit under half a tick apart (a pop; `check_moves.py` counts a held key's end too);
-  the Redirect Palm's lead hand meets the blow out wide and high to his left, rides up over the line and carries it
+  the Redirect Palm starts from Bang's guard (every Redirect is a parry) and takes over from it in half a tick, and a
+  guard coming down fades out under a move rather than over it (`HumanoidAnimator.composeLayers`), so the catch plays
+  as written; its lead hand meets the blow out wide and high to his left, rides up over the line and carries it
   about twelve pixels across to his right, while the rear hand draws its own closed loop the other way (low in front,
   up and in across the chest, back down and out); both reach for those places with the whole rig, and the catch eases
-  in over a tick and a half; no eased arm key turns faster than 100 degrees a tick (`check_moves.py`); Rock Smash's palms fan high, level and low like the ultimate's; the Redirect Palm
+  in over a tick and a half; no eased arm move turns faster than 180 degrees a tick at its peak, rotation or bend, played as the client plays
+  it (`check_moves.py`, through `motion.sample_keys`); Rock Smash's palms fan high, level and low like the ultimate's; the Redirect Palm
   catches the blow, carries it round in a wide arc and only then sends it back (a 5-tick wind-up); Whirlpool Palm
-  gathers both hands low and stirs them round one ring at belly height, side by side as if round a great pot
-  (out to his left, far out in front, round to his right and back in close, the waist turning after them; six keys
-  spread evenly up to the held wind-up). Each key's arms reach for the ring with the whole rig (`motion.reach_for`)
+  gathers both hands low beside his left hip and stirs them round one ring at belly height well out in front,
+  side by side as if round a great pot, leaning in over it (from his left, in close, round to his right, far out in
+  front and back, the waist turning after them; six keys spread evenly up to the held wind-up). Each key's arms reach for the ring with the whole rig (`motion.reach_for`)
   and the generator reads the played path back (`motion.hands_at`) and fails unless it is level and at least 0.6 as
   deep as it is wide: a whirlpool, rather than spinning the body; palms, Redirects and turns throw a little
   water spray. A flood's later palms land quiet (`combat/QuietPalms`): the victim's own hurt cry is cancelled during
