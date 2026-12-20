@@ -1,6 +1,6 @@
 # Project status
 
-_Last updated: 2026-12-17 · main at 0.50.1 (combat redesign part 1, plus the fix for animations breaking after a death in combat mode) · protocol 66 (59 held for wave 6) · a short dashboard: history lives in
+_Last updated: 2026-12-20 · main at 0.50.1 (combat redesign part 1, plus the fix for animations breaking after a death in combat mode) · protocol 66 (59 held for wave 6) · a short dashboard: history lives in
 
 [`status/history.md`](status/history.md) and [`CHANGELOG.md`](CHANGELOG.md)._
 
@@ -17,6 +17,9 @@ Inuzuka hound) on top of NOIRM APX 0.1 (= v0.18.0, the baseline). Details: [`CHA
 
 ## In progress
 
+- **Combat redesign, part 3: Suiryu's Void Fist** (2026-12-20, same branch and PR 51): four positions, 24 moves,
+  a Torque bar a finisher releases, and Suiryu teaching Hard Point, Legs Only and Earth Splitter. Waits on a fresh
+  review above 7.9 and the owner's yes to merge. Water Stream was accepted by the owner at round 19.
 - **Combat redesign, part 2: Water Stream Rock Smashing Fist** (2026-12-17, branch `claude/project-thread-c2oyl7`, PR 51,
   draft; protocol unchanged, 66): Silver Fang's style. Every parry is a Redirect into Eddy that fills a Flow bar;
   many-palm moves (Flowing Palms, Rock Smash), Stone in the Stream, arrows turned back, and the Rock Smashing Fist

@@ -853,6 +853,34 @@ grey puff, so the player learns why it didn't turn. Guarding from Still Water wi
   arm, a palm and four separate fingers big enough to read (`combat/WaterStreamVfx`), so a flood reads as many hands (`FlowHooks.onPalm`). A flood that slid off the
   Stone is remembered by its thrower, per target, so its later palms slide too whoever else is hitting you.
 
-**Still to build:** Void Fist, Silent Killing, Strong Fist; weapon decks (B20); Garou and Silver Fang turning up in
+### Suiryu's Void Fist (style 3, `combat/VoidFistStyle`)
+
+Suiryu's art (canon): maximum damage through a constant flow, built on twisting the whole body; a spinning air barrage,
+a stomp that plants the foot and a twisting rising punch after it; one body part hardened to block; and against a weak
+opponent, the legs alone. The owner swapped Chakra Enhanced Strength for it (T1) and left the rest to canon, so the
+design below is canon plus defaults, open to his changes. Moves and animations come from `gen_flow_styles.py` (24
+moves, 4 positions, strings of 5); the rules are `VoidFistStyle`'s hooks. Void Fist beats Silent Killing in the circle.
+
+- **Positions:** **Loose** (the start: hands low, bouncing; Flick Jab, Twisting Cross, Lazy Kick; finisher Void
+  Spiral, the whole body wound one way and unwound through the fist), **Coil** (the torso wound on the rear hip; Coil
+  Hook, Corkscrew, Coil Knee; Dragon Twist launches), **Root** (the stomp stance, low and wide; Root Palm, Stomp, then
+  the Rising Dragon, the twisting rising punch that follows the stomp; Root Breaker knocks down) and **Spin** (up on
+  the toes; Spin Kick, the Air Barrage, Heel Drop; Void Tempest). Openers: Darting Kick and Flying Knee; counter Hard
+  Return.
+- **The air barrage:** four kicks (`palms` 4), one a beat, the body turning a further step on each and the legs
+  tucked between (`kick_barrage` in the generator snaps every kick on the beat the game lands it). Void Tempest is
+  three kicks over a full three turns, the last one waiting a tick.
+- **Torque** (0–100, the bar): a clean hit +8, a break +14, a blow into a guard +3; a clean hit taken −30; two
+  seconds without landing anything and it bleeds 2 a tick. A many-kick move winds once. A finisher takes the whole bar
+  with it as it starts: its hits do 1 + 0.6 × Torque/100 (1.6x at full), and the bar is empty. A release from 80 or
+  more throws a gold ring and spiral at his feet.
+- **Suiryu** (`masters/suiryu.json`, `/noirm master spawn noirm:suiryu`): grants the style after a spar, then three
+  lessons: **Hard Point** (drill: 15 parries; every parry is a hardened forearm, 8 posture to the attacker, 18 on a
+  perfect one, and Torque), **Legs Only** (drill: fill the bar 5 times; against a foe slower to read, slow factor
+  1.25 or more, Loose's and Coil's light and heavy become kicks and every blow hits 10% harder, told once a fight) and
+  **Earth Splitter** (drill: 10 big releases; Root's finisher becomes the stomp and the rising twist as one blow,
+  through any guard, launching).
+
+**Still to build:** Silent Killing, Strong Fist; weapon decks (B20); Garou and Silver Fang turning up in
 the world by themselves (for now `/noirm master spawn`). Open for the owner: whether Water Stream should be the Hero
 Hunt's prerequisite (Bang taught Garou in canon).

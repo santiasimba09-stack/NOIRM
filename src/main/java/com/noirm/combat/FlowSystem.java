@@ -59,7 +59,7 @@ public final class FlowSystem {
      * alone. The next four styles each add one line.
      */
     public static final java.util.Map<ResourceLocation, FlowHooks> HOOKS = java.util.Map.of(GarouStyle.STYLE, GarouStyle.HOOKS,
-            WaterStreamStyle.STYLE, WaterStreamStyle.HOOKS);
+            WaterStreamStyle.STYLE, WaterStreamStyle.HOOKS, VoidFistStyle.STYLE, VoidFistStyle.HOOKS);
 
     /** The hooks of the style {@code entity} fights with ({@link FlowHooks#NONE} for none). */
     public static FlowHooks hooks(LivingEntity entity) {

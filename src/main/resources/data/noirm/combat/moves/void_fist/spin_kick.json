@@ -1,0 +1,23 @@
+{
+  "animation": "noirm:void_fist_spin_kick",
+  "timing": {
+    "windup": 4,
+    "active": 2,
+    "recovery": 4,
+    "cancel_after": 2
+  },
+  "hit": {
+    "damage": 2.9,
+    "posture": 10,
+    "range": 2.8,
+    "arc": 140,
+    "knockback": 0.4,
+    "hitstun": 9,
+    "hitstop": 2,
+    "shake": 0.35
+  },
+  "flow": {
+    "from": "spin",
+    "weight": "jab"
+  }
+}

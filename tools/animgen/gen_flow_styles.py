@@ -862,6 +862,154 @@ ws.position("eddy", EDDY, {"light": "side_palm", "heavy": "backflow", "third": "
             breathe=circling_hands(10, 14, bend=8, sway=3))  # side-on: wide circles, the lead hand turning them past
 
 
+
+# ------------------------------------------------------------------ Void Fist (Suiryu, One Punch Man)
+# Suiryu's art (canon): maximum damage through a constant flow, built on twisting the whole body; a spinning air
+# barrage, a stomp that plants the foot, and a twisting rising punch after the stomp; he hardens one part of the body
+# to block, and against a weaker opponent he fights with his legs alone. Four positions:
+#   Loose: his lazy, hands-low, bouncing stance (the start), where he flicks jabs and snap kicks;
+#   Coil: the torso wound back on the rear hip, every move a twist unwinding (corkscrews, the rising twist);
+#   Root: the stomp stance, low and wide, the foot planted (the stomp, the twisting rising punch that follows it);
+#   Spin: up on his toes, turned, every move a spinning kick (the air barrage).
+# Torque (VoidFistStyle): landed hits wind it, the finisher lets it go.
+LOOSE = P(torso=(2, 6, 0, 1), head=(0, -2, 0), left_arm=(-34, 12, -8, 34), right_arm=(-26, -14, 10, 40),
+          body=dict(pos=(0, -0.4, 0)), **legs((-6, 10, 8), (8, 8, 8)))
+COIL = P(torso=(10, -34, 0, 4), head=(0, 10, 0), left_arm=(-96, 18, -10, 60), right_arm=(-70, -30, 20, 100),
+         body=dict(pos=(0, -1.2, 0.2)), **legs((-12, 14, 20), (12, 12, 18)))
+ROOT = P(torso=(14, 10, 0, 6), head=(-10, -4, 0), left_arm=(-84, 14, -14, 48), right_arm=(-66, -20, 16, 90),
+         body=dict(pos=(0, -3.0, 0)), **legs((-26, 22, 40), (14, 20, 36)))
+SPIN = P(torso=(4, 24, 0, 2), head=(0, -10, 0), left_arm=(-70, 40, -30, 50), right_arm=(-60, -40, 30, 60),
+         body=dict(pos=(0, -0.2, 0)), **legs((-8, 6, 10), (6, 6, 8)))
+LOOSE_BOUNCE = dict(torso=(1, 0, 0, 0), left_arm=(4, 0, 0, -4), right_arm=(4, 0, 0, -4), body=dict(pos=(0, -0.6, 0)))
+
+def kick_barrage(stance, kicks, turn=-720, lift=4.0, gather=0, wind=None):
+    """Suiryu's spinning air barrage (MoveFlow.palms, one kick a beat): a crouch, then up off the ground, the body
+    turning a further step on every beat while the legs snap out in turn, left and right, each kick snapped on the beat
+    the game lands it and chambered (knee tucked) between. The last `gather` ticks later, if any: the legs tuck through
+    the wait and the last kick drives out with the whole turn behind it. Lands back in stance after the full turn."""
+    from motion import Anim
+    shapes = [dict(torso=(-10, 0, -20, 0), right_leg=(-92, 0, 30, 8), left_leg=(12, 0, -10, 40),
+                   left_arm=(-50, 50, -30, 50), right_arm=(-40, -40, 30, 60)),
+              dict(torso=(-10, 0, 20, 0), left_leg=(-92, 0, -30, 8), right_leg=(12, 0, 10, 40),
+                   left_arm=(-40, 40, -30, 60), right_arm=(-50, -50, 30, 50))]
+    tuck = dict(torso=(6, 0, 0, 2), right_leg=(-60, 0, 10, 110), left_leg=(-50, 0, -10, 100),
+                left_arm=(-60, 30, -20, 80), right_arm=(-60, -30, 20, 80))
+
+    def build(name, t):
+        w, a, r = t
+        total = w + a + r
+        anim = Anim(name, total, timing=t)
+        times, beat = palm_beats(a, kicks, gather)
+
+        def kick(i):
+            step = turn * (i + 1) / float(kicks + 1)
+            return full(stance(**shapes[i % 2]).add(body=dict(rot=(0, step, 0), pos=(0, lift, -1))), stance)
+
+        def tucked(i):
+            step = turn * (i + 1.5) / float(kicks + 1)
+            return full(stance(**tuck).add(body=dict(rot=(0, step, 0), pos=(0, lift * 1.1, -0.5))), stance)
+
+        crouch = full((wind or stance(torso=(24, 0, 0, 10))).add(body=dict(rot=(0, turn * 0.05, 0), pos=(0, -1.5, 0))), stance)
+        anim.key(0, full(stance, kick(0)))
+        if w >= 1.5:
+            anim.key(max(0.6, w - 1.2), crouch, "easeOutCubic")
+        anim.snapkey(w, kick(0), hold=1.0)
+        for i in range(1, kicks):
+            at, prev_at = w + times[i], w + times[i - 1]
+            chamber = at - min(beat * 0.45, (at - prev_at) * 0.45)
+            if chamber - (prev_at + (1.0 if i == 1 else 0.0)) >= 0.5 and at - chamber >= 0.5:
+                anim.key(chamber, tucked(i - 1), "easeInOutSine")
+            anim.key(at, kick(i), "snap")
+        land = full(stance(torso=(16, 0, 0, 6)).add(body=dict(rot=(0, turn, 0), pos=(0, -1.0, 0))), stance)
+        anim.key(w + a + max(1.0, r * 0.45), land, "easeInQuad")
+        anim.key(total, full(stance.add(body=dict(rot=(0, turn, 0))), land), "easeInOutSine")
+        return anim
+    return build
+
+
+vf = FlowStyle("void_fist", LOOSE, 16, LOOSE_BOUNCE, base_damage=2.9,
+               poses={"loose": LOOSE, "coil": COIL, "root": ROOT, "spin": SPIN})
+STYLES.append(vf)
+# --- Loose
+vf.fmove("flick_jab", "jab", "loose", "loose", (3, 2, 4, 2), H(0, 8, 2.6, 90, 0.2, 8, 1, 0.25),
+         punch(LOOSE, "left", twist=24, lean=8, height=-88, drive=-1.5))
+vf.fmove("twisting_cross", "break", "loose", "coil", (8, 2, 6, 3), H(0, 17, 2.6, 100, 0.5, 12, 3, 0.6, lunge=0.3),
+         punch(LOOSE, "right", twist=60, lean=20, drive=-3.5))
+vf.fmove("lazy_kick", "jab", "loose", "spin", (4, 2, 4, 2), H(0, 9, 2.8, 90, 0.4, 8, 1, 0.3),
+         front_kick(LOOSE, "right", height=80, lean=-12), sink=False)
+# the whole body wound the other way first, then unwound through the fist: the twist is the blow
+vf.fmove("void_spiral", "finisher", "loose", "loose", (12, 3, 8, 5), H(0, 25, 2.8, 110, 1.2, 16, 4, 0.9, lunge=0.5, ender="splat"),
+         (LOOSE(torso=(-4, -70, 0, -2), right_arm=(-40, -40, 30, 120), left_arm=(-90, 40, -20, 40)).add(body=dict(pos=(0, -1, 1.5))),
+          LOOSE(torso=(30, 50, 0, 10), right_arm=(-92, 6, 6, 2), left_arm=(-40, -20, -10, 60)).add(body=dict(pos=(0, -2.4, -4)))))
+# --- Coil
+vf.fmove("coil_hook", "jab", "coil", "coil", (3, 2, 4, 2), H(0, 9, 2.5, 130, 0.3, 8, 2, 0.3),
+         hook(COIL, "left", twist=44, lean=12), start=COIL)
+vf.fmove("corkscrew", "break", "coil", "root", (8, 2, 6, 3), H(0, 19, 2.7, 100, 0.6, 12, 3, 0.7, lunge=0.4),
+         punch(COIL, "right", twist=70, lean=22, drive=-4), start=COIL)
+vf.fmove("coil_knee", "jab", "coil", "loose", (4, 2, 4, 2), H(0, 10, 2.2, 110, 0.4, 9, 2, 0.35),
+         knee(COIL, "right"), start=COIL, sink=False)
+vf.fmove("dragon_twist", "finisher", "coil", "loose", (12, 3, 8, 5), H(0, 26, 2.6, 100, 0.8, 16, 4, 1.0, lift=0.7, ender="launch"),
+         uppercut(COIL, "right", twist=40), start=COIL)
+# --- Root
+vf.fmove("root_palm", "jab", "root", "root", (3, 2, 4, 2), H(0, 9, 2.4, 100, 0.3, 8, 1, 0.3),
+         punch(ROOT, "left", twist=20, lean=16, height=-80), start=ROOT)
+# the stomp: the foot raised high and driven into the ground, the whole body sinking behind it (a shock round him)
+vf.fmove("stomp", "break", "root", "root", (9, 2, 7, 4), H(0, 22, 2.4, 160, 0.2, 14, 4, 0.9),
+         (ROOT(torso=(-4, 0, 0, -2), right_leg=(-84, 0, 6, 96), left_arm=(-60, 30, -20, 60), right_arm=(-60, -30, 20, 60)).add(
+             body=dict(pos=(0, 0.6, 0))),
+          ROOT(torso=(24, 0, 0, 10), right_leg=(-12, 0, 6, 24), left_arm=(-40, 20, -20, 40), right_arm=(-40, -20, 20, 40)).add(
+             body=dict(pos=(0, -3.8, 0)))), start=ROOT, sink=False)
+# the twisting rising punch that follows the stomp (canon): up from the planted foot, the body turning with it
+vf.fmove("rising_dragon", "jab", "root", "spin", (4, 2, 5, 2), H(0, 12, 2.4, 100, 0.6, 10, 2, 0.4, lift=0.5),
+         uppercut(ROOT, "left", twist=30), start=ROOT)
+vf.fmove("root_breaker", "finisher", "root", "loose", (12, 3, 8, 5), H(0, 25, 2.5, 140, 0.6, 18, 4, 1.0, knockdown=True, ender="knockdown"),
+         low_sweep(ROOT, "right", depth=5.0), start=ROOT, sink=False)
+# Suiryu's third lesson: the stomp and the twisting rising punch as one blow, through any guard
+vf.fmove("earth_splitter", "finisher", "root", "loose", (14, 3, 8, 5),
+         H(0, 32, 2.6, 140, 1.4, 18, 5, 1.2, dmg=1.2, lift=0.8, guard_break=True, ender="launch"),
+         (ROOT(torso=(26, 0, 0, 12), right_leg=(-20, 0, 6, 30), right_arm=(-20, -10, 10, 120), left_arm=(-50, 20, -10, 70)).add(
+             body=dict(pos=(0, -4.0, 0))),
+          ROOT(torso=(-12, -30, 0, -4), right_arm=(-170, 10, 10, 10), left_arm=(-50, 20, -10, 60)).add(body=dict(pos=(0, -0.5, -2)))),
+         start=ROOT)
+# --- Spin (spinning kicks; the air barrage leaves the ground)
+vf.fmove("spin_kick", "jab", "spin", "spin", (4, 2, 4, 2), H(0, 10, 2.8, 140, 0.4, 9, 2, 0.35),
+         roundhouse(SPIN, "right", height=84, turn=80), start=SPIN, sink=False)
+vf.fmove("air_barrage", "break", "spin", "loose", (8, 8, 6, 3), H(0, 8, 2.8, 150, 0.2, 8, 1, 0.3, dmg=0.4, lift=0.2),
+         anim=kick_barrage(SPIN, 4, turn=-720, lift=4.0), palms=4)
+vf.fmove("heel_drop", "jab", "spin", "root", (5, 2, 5, 2), H(0, 12, 2.4, 90, 0.2, 10, 2, 0.4),
+         (SPIN(torso=(-14, 0, 0, -4), right_leg=(-150, 0, 4, 0)), SPIN(torso=(24, 0, 0, 8), right_leg=(-30, 0, 4, 10)).add(
+             body=dict(pos=(0, -2.2, -1)))), start=SPIN, sink=False)
+vf.fmove("void_tempest", "finisher", "spin", "loose", (13, 7, 8, 5), H(0, 12, 2.8, 180, 0.9, 14, 4, 1.0, dmg=0.6, ender="launch"),
+         anim=kick_barrage(SPIN, 3, turn=-1080, lift=6.0, gather=1), palms=3, last_gather=1)
+# --- Legs only (canon: against a weaker opponent he fights with his legs alone): the kicks that take Loose's and Coil's
+# light and heavy (VoidFistStyle.deckOverride, with Suiryu's second lesson)
+vf.fmove("snap_kick", "jab", "loose", "loose", (3, 2, 4, 2), H(0, 8, 2.7, 90, 0.3, 8, 1, 0.25),
+         front_kick(LOOSE, "left", height=70, lean=-8), sink=False)
+vf.fmove("switch_kick", "break", "loose", "coil", (8, 2, 6, 3), H(0, 17, 2.8, 120, 0.5, 12, 3, 0.6),
+         roundhouse(LOOSE, "left", height=88, turn=90), sink=False)
+vf.fmove("coil_roundhouse", "jab", "coil", "coil", (4, 2, 4, 2), H(0, 9, 2.7, 130, 0.3, 8, 2, 0.3),
+         roundhouse(COIL, "right", height=60, turn=70), start=COIL, sink=False)
+vf.fmove("corkscrew_kick", "break", "coil", "root", (8, 2, 6, 3), H(0, 19, 2.8, 100, 0.6, 12, 3, 0.7, lunge=0.4),
+         front_kick(COIL, "right", height=96, lean=-24), start=COIL, sink=False)
+# --- Openers outside a string (running: a darting kick, a flying knee) and the counter after a Hard Point
+vf.fmove("darting_kick", "jab", "loose", "loose", (4, 2, 5, 2), H(0, 10, 3.0, 100, 0.4, 9, 2, 0.4, lunge=1.0),
+         front_kick(LOOSE, "right", height=86, lean=-20), sink=False)
+vf.fmove("flying_knee", "break", "loose", "root", (9, 3, 7, 4), H(0, 20, 3.0, 110, 0.9, 12, 3, 0.7, lunge=1.4),
+         anim=leap_strike(LOOSE, LOOSE(torso=(30, 0, 0, 12)),
+                          LOOSE(torso=(-6, 0, 0, 2), right_leg=(-110, 0, 6, 120), left_leg=(20, 0, -8, 30),
+                                left_arm=(-60, 20, -20, 70), right_arm=(-60, -20, 20, 70)), rise=5.0, drive=-12.0))
+vf.move("hard_return", (4, 2, 6, 2), H(4.0, 18, 2.4, 100, 0.7, 12, 3, 0.6),
+        punch(LOOSE, "right", twist=50, lean=18, drive=-3), end=LOOSE)
+
+vf.position("loose", LOOSE, {"light": "flick_jab", "heavy": "twisting_cross", "third": "lazy_kick"}, "void_spiral",
+            period=16, breathe=LOOSE_BOUNCE)
+vf.position("coil", COIL, {"light": "coil_hook", "heavy": "corkscrew", "third": "coil_knee"}, "dragon_twist", period=40,
+            breathe=dict(torso=(0, -4, 0, 1), right_arm=(-4, 0, 0, 4), body=dict(pos=(0, -0.3, 0))))
+vf.position("root", ROOT, {"light": "root_palm", "heavy": "stomp", "third": "rising_dragon"}, "root_breaker", period=48,
+            breathe=dict(torso=(2, 0, 0, 1), body=dict(pos=(0, -0.4, 0))))
+vf.position("spin", SPIN, {"light": "spin_kick", "heavy": "air_barrage", "third": "heel_drop"}, "void_tempest", period=20,
+            breathe=dict(torso=(0, 6, 0, 0), body=dict(pos=(0, -0.5, 0))))
+
 def write_all():
     u.write({"light": "untrained/jab", "heavy": "untrained/cross", "forward_light": "lunge_jab", "forward_heavy": "running_swing"},
             "push_off",
@@ -883,6 +1031,13 @@ def write_all():
               "dodge": {"kind": "sway", "speed": 0.9, "iframes": 6}},
              {"required": True, "watch": 0.0, "scroll": 0}, npc_weight=0, taijutsu=0,
              extra=ws.flow_block(5, "strong_fist", {"color": "#9FC8E8", "kind": "palm"}, resource="flow"))
+    vf.write({"light": "flick_jab", "heavy": "twisting_cross", "forward_light": "darting_kick", "forward_heavy": "flying_knee"},
+             "hard_return",
+             {"footwork": "upright", "rhythm": "fast", "move_speed": 1.05,
+              "guard": {"type": "parry", "parry_window": 0.8, "keep": 0.3},
+              "dodge": {"kind": "step", "speed": 1.05, "iframes": 5}},
+             {"required": True, "watch": 0.0, "scroll": 0}, npc_weight=0, taijutsu=0,
+             extra=vf.flow_block(5, "silent_killing", {"color": "#E6D7A8", "kind": "fist"}, resource="torque"))
 
 
 if __name__ == "__main__":

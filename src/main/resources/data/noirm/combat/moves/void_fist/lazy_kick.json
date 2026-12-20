@@ -1,0 +1,24 @@
+{
+  "animation": "noirm:void_fist_lazy_kick",
+  "timing": {
+    "windup": 4,
+    "active": 2,
+    "recovery": 4,
+    "cancel_after": 2
+  },
+  "hit": {
+    "damage": 2.9,
+    "posture": 9,
+    "range": 2.8,
+    "arc": 90,
+    "knockback": 0.4,
+    "hitstun": 8,
+    "hitstop": 1,
+    "shake": 0.3
+  },
+  "flow": {
+    "from": "loose",
+    "weight": "jab",
+    "to": "spin"
+  }
+}

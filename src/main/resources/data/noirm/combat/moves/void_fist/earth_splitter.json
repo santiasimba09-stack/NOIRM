@@ -1,0 +1,27 @@
+{
+  "animation": "noirm:void_fist_earth_splitter",
+  "timing": {
+    "windup": 14,
+    "active": 3,
+    "recovery": 8,
+    "cancel_after": 5
+  },
+  "hit": {
+    "damage": 6.96,
+    "posture": 32,
+    "range": 2.6,
+    "arc": 140,
+    "knockback": 1.4,
+    "hitstun": 18,
+    "hitstop": 5,
+    "shake": 1.2,
+    "lift": 0.8,
+    "guard_break": true,
+    "ender": "launch"
+  },
+  "flow": {
+    "from": "root",
+    "weight": "finisher",
+    "to": "loose"
+  }
+}

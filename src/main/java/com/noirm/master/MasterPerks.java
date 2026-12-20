@@ -41,6 +41,8 @@ import java.util.Set;
  *   <tr><td>{@code drug_lore}</td><td>Amado</td><td>the training drugs' recipes ({@code science.Drugs})</td></tr>
  *   <tr><td>{@code water_stream_stone}, {@code water_stream_rock_smash}, {@code water_stream_ultimate}</td><td>Silver
  *       Fang</td><td>Stone in the Stream, Rock Smash and the Rock Smashing Fist ({@code combat.WaterStreamStyle})</td></tr>
+ *   <tr><td>{@code void_fist_hard_point}, {@code void_fist_legs_only}, {@code void_fist_earth_splitter}</td><td>Suiryu</td>
+ *       <td>Hard Point, Legs Only and Earth Splitter ({@code combat.VoidFistStyle})</td></tr>
  * </table>
  */
 public final class MasterPerks {

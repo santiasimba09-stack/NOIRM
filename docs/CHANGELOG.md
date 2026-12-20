@@ -2,6 +2,18 @@
 
 Newest first. One entry per working session or PR.
 
+## 2026-12-20 — Combat redesign part 3: Suiryu's Void Fist (PR 51, branch `claude/project-thread-c2oyl7`; protocol unchanged, 66)
+
+The third of the five new styles (the owner moved on from Water Stream at review round 19; design: `COMBAT_DESIGN.md`
+"Suiryu's Void Fist").
+
+- **The style:** four positions (Loose, Coil, Root, Spin), 24 moves and their animations: twisting crosses and
+  corkscrews, the stomp and the twisting rising punch after it, spinning kicks, a four-kick air barrage
+  (`kick_barrage` in the generator), Legs Only kicks, a darting kick and a flying knee.
+- **Torque:** a bar wound by landed blows and lost to blows taken; a finisher lets it all go, up to 1.6x.
+- **Suiryu** (`masters/suiryu.json`): grants the style, then teaches Hard Point, Legs Only and Earth Splitter.
+- Tests: `VoidFistGameTests` (the data, Torque, its release and bleed, Hard Point, the lessons, a real air barrage).
+
 ## 2026-12-17 — Combat redesign part 2: Water Stream Rock Smashing Fist (PR 51, branch `claude/project-thread-c2oyl7`; protocol unchanged, 66)
 
 The second of the five new styles, in the owner's order (design: `COMBAT_DESIGN.md` "Water Stream").

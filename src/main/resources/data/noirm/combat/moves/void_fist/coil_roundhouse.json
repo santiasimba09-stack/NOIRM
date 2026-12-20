@@ -1,0 +1,23 @@
+{
+  "animation": "noirm:void_fist_coil_roundhouse",
+  "timing": {
+    "windup": 4,
+    "active": 2,
+    "recovery": 4,
+    "cancel_after": 2
+  },
+  "hit": {
+    "damage": 2.9,
+    "posture": 9,
+    "range": 2.7,
+    "arc": 130,
+    "knockback": 0.3,
+    "hitstun": 8,
+    "hitstop": 2,
+    "shake": 0.3
+  },
+  "flow": {
+    "from": "coil",
+    "weight": "jab"
+  }
+}
