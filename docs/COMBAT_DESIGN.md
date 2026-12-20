@@ -782,7 +782,8 @@ met. Pressing guard again while it's up keeps the window it had, so a Water Stre
 before the blow lands rather than at the wind-up (and starts no string of its own while it waits), sways instead when
 its guard would come up locked, keeps a guard that is up and met nothing as a plain block, drops and raises again
 one that met a blow, sways from a raised guard that is locked (and asks the lock again when the guard is due to go
-up: a plan from before a stagger or a turn is dropped, and one that would now come up locked becomes a sway), and counts the wind-up (and a sway's timing) in real ticks at the attacker's
+up: a plan from before a stagger or a turn, or from a fight that ended, is dropped; one that can't go up because the
+NPC is caught in a move becomes a sway too, and one that would now come up locked becomes a sway), and counts the wind-up (and a sway's timing) in real ticks at the attacker's
 own speed with its whole window, bonuses included and read again each tick (`NinjaFightGoal.planCounterGuard`, `CombatSystem.phaseTicksLeft`). A blow (its first palm) or a shot that meets a locked guard inside the window it would have had gives a tell: a dull knock and a
 grey puff, so the player learns why it didn't turn. Guarding from Still Water widens the parry window
   by 2 ticks, and perception adds up to 3 against a slower attacker.
@@ -827,7 +828,9 @@ grey puff, so the player learns why it didn't turn. Guarding from Still Water wi
   guard coming down for a move fades out under it rather than over it (`HumanoidAnimator.composeLayers`; a guard let go
   while an older move still plays fades where it was, on top, so nothing jumps), so the catch plays as written; its lead hand meets the blow out wide and high to his left, rides up over the line and carries it
   about twelve pixels across to his right, while the rear hand draws back from the guard to the chamber low beside
-  him and waits there, calm, for the drive (five ticks hold one circle, the lead hand's, not two); the attacker then
+  him and waits there, calm, for the drive, which goes out at his right where the attacker was carried (the lead hand
+  closing its circle low in front, the waist unwinding in one turn from the guard's side-on stance, the head holding
+  the line; the generator fails if the sweep or the drive ever points the other way) (five ticks hold one circle, the lead hand's, not two); the attacker then
   stumbles out to his right (their left), the way his hand swept them, and a perfect one spins them to their left
   (`PERFECT_TURN` -150); both reach for those places with the whole rig, and the catch eases
   in over a tick and a half; no eased arm move turns faster than 180 degrees a tick at its peak, rotation or bend, played as the client plays

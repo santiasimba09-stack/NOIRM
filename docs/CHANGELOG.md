@@ -187,6 +187,12 @@ The second of the five new styles, in the owner's order (design: `COMBAT_DESIGN.
   the tap lock again when it goes up (a sway if locked), stale plans clear on a stagger or a turn, and the goal and the
   tests run one tick order. Code: the planner is private behind `answerWindup`, the sway test asserts the sway itself,
   `check_moves.py` checks a looping or quick-blending animation's first segment too, and the hand paths have a TUNING row.
+- **Review round 18 fixes** (scores 8.1 / 7.7 / 8.2 / 8.0): the Redirect Palm drives out at his right, where the
+  attacker was carried, with the lead hand closing its circle low in front, the waist unwinding in one turn from the
+  guard and the head holding the line (all reached for with the whole rig; the generator fails if the sweep or drive
+  ever points away from the stumble side). Systems: planned guards and sways clear when the fight goal starts or
+  stops, and a planned guard that can't go up becomes a sway. Tests: a perfect Redirect's palm finds the spun,
+  stumbled attacker; the locked-guard sway test checks the claw missed.
 - Tests: `WaterStreamGameTests` and `WaterStreamDefenseGameTests` (44: palms counted by hurt events with one cry, the turn held against a real fight
   goal, turned force, the Stone against any jab and a whole flood, a parried flood's cost, the glance, an NPC's calm;
   the ultimate from real presses, the Stone against a real jab, the last palm

@@ -487,6 +487,7 @@ public final class WaterStreamGuardGameTests {
     @GameTest(template = "empty", batch = "noirm_ws_npc_locked_up_sway", timeoutTicks = 60)
     public static void aRaisedLockedGuardSwaysOutOfTheBlow(GameTestHelper helper) {
         SparringNinja ws = steady(ninja(helper, "water_stream", 1.5f, 0.5f));
+        ws.setInvulnerable(false); // so a claw that found it would show
         SparringNinja foe = steady(ninja(helper, "beast", 1.5f, 2.0f));
         face(ws, foe);
         face(foe, ws);
@@ -510,6 +511,7 @@ public final class WaterStreamGuardGameTests {
         }
         helper.runAfterDelay(40, () -> {
             helper.assertTrue(swayed[0], "it swayed out of the way of the claw");
+            helper.assertTrue(ws.getHealth() >= ws.getMaxHealth(), "and the claw missed it");
             helper.assertFalse(state.guardMet(), "and no locked guard took it");
             CombatSystem.setGuard(ws, false);
             foe.discard();

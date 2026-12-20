@@ -83,6 +83,34 @@ public final class WaterStreamDefenseGameTests {
         });
     }
 
+    /**
+     * A perfect Redirect (the guard up just before the blow lands) spins the attacker and carries them out to your
+     * right, the way your hand swept them, and the Redirect Palm, driven out at your right, still finds them there.
+     */
+    @GameTest(template = "empty", batch = "noirm_ws_perfect_counter", timeoutTicks = 100)
+    public static void aPerfectRedirectsPalmFindsTheSpunAttacker(GameTestHelper helper) {
+        SparringNinja ws = steady(ninja(helper, "water_stream", 1.5f, 1.9f));
+        SparringNinja academy = steady(ninja(helper, "basic", 1.5f, 0.5f));
+        ws.setInvulnerable(false);
+        academy.setInvulnerable(false);
+        face(academy, ws);
+        face(ws, academy);
+        CombatState state = CombatStates.get(ws);
+        CombatState theirs = CombatStates.get(academy);
+        float health = academy.getHealth();
+        float posture = theirs.posture();
+        boolean[] answered = {false};
+        helper.runAfterDelay(2, () -> helper.assertTrue(CombatSystem.requestAttack(academy, AttackInput.LIGHT), "the jab comes"));
+        helper.runAfterDelay(3, () -> CombatSystem.setGuard(ws, true)); // late, just before it lands: perfect
+        helper.succeedWhen(() -> {
+            answered[0] |= WaterStreamStyle.COUNTER.equals(state.moveId());
+            helper.assertTrue(theirs.posture() - posture >= WaterStreamStyle.PERFECT_POSTURE - 0.01f, "a perfect Redirect: " + (theirs.posture() - posture));
+            helper.assertTrue(answered[0], "the Redirect Palm answered");
+            helper.assertTrue(academy.getHealth() < health, "and landed on the spun, stumbled attacker");
+            clearAround(helper);
+        });
+    }
+
     /** A parry is a Redirect: the bar fills, and the counter stance answers at once with the Redirect Palm. */
     @GameTest(template = "empty", batch = "noirm_ws_redirect", timeoutTicks = 100)
     public static void aParryIsARedirect(GameTestHelper helper) {

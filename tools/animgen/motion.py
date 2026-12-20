@@ -114,7 +114,8 @@ def hands_at(bones, tick):
     JSON bones, the rig as Rig.bake builds it: the torso turns about the hips and bends at the waist, each arm hangs
     from its shoulder with its elbow on the limb's centre line (JOINT_X), and every channel is played as the client
     plays it (sample_keys: easings, snaps, catmull-rom). Not modelled: the arm springs and the layer fades (a move
-    fading in over a guard); the client draws a fading guard under a move (HumanoidAnimator.composeLayers)."""
+    fading in over a guard); the client draws a guard that came down for a move under that move, and one let go
+    while an older move plays on top (HumanoidAnimator.composeLayers)."""
     import math as m
     d = m.pi / 180
 

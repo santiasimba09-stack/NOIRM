@@ -287,7 +287,15 @@ AWAKENED_BREATHE = dict(torso=(3, 0, 0, 2), head=(2, 0, 0), left_arm=(-2, 0, 0, 
 # the hands' circles are the lead hand's and the follow-through's). And the torso (pitch, yaw, roll, waist bend) at each, turning after the lead hand.
 REDIRECT_LEAD = {"catch": (7.0, -2.0, -7.0), "over": (2.0, -3.0, -9.5), "deflect": (-5.0, 1.0, -8.0)}
 REDIRECT_REAR = {"catch": (-7.0, 7.0, -6.0), "over": (-7.5, 6.5, -6.0), "deflect": (-8.0, 6.0, -6.0)}
-REDIRECT_TORSO = {"catch": (2, -8, 0, 2), "over": (5, 11, 0, 3), "deflect": (8, 30, 0, 4)}
+REDIRECT_TORSO = {"catch": (3, 30, 0, 2), "over": (5, 26, 0, 3), "deflect": (8, 22, 0, 4)}
+# The drive: the rear palm out at his right, where the Redirect carried the attacker (WaterStreamStyle.redirect: their
+# left, his right), the hips turned into it, and the lead hand closing its circle low in front.
+REDIRECT_DRIVE_TORSO = (24, -15, 0, 9)
+REDIRECT_PALM = (-3.0, 6.0, -15.0)
+REDIRECT_LEAD_CLOSE = (-1.0, 8.0, -9.0)
+# the server carries the attacker out to his right (model -x): the sweep and the drive must go that way too
+assert REDIRECT_LEAD["deflect"][0] < 0 < REDIRECT_LEAD["catch"][0] and REDIRECT_PALM[0] < 0, \
+    "the Redirect's sweep and drive must carry the blow to his right, where WaterStreamStyle.redirect stumbles them"
 
 
 def stream_redirect(stance, guard=None):
@@ -303,10 +311,12 @@ def stream_redirect(stance, guard=None):
         h = hold_for(a)
         anim = Anim(name, total, timing=t)
         # the lead hand meets the blow out wide and high to his left (catch), rides up and over the line (over) and
-        # carries it right across to his right (deflect), about ten pixels across the centre line, and the palm pose
-        # carries the same hand on round: one arc, not a jump to a block. The rear hand never waits: it draws its own
-        # closed loop the other way (low in the chamber, up and in across the chest, back down and out, ready to
-        # drive). Each key's arms reach for those places with the whole rig (motion.reach_for), so the path is real.
+        # carries it right across to his right (deflect), twelve pixels across the centre line, then closes its circle
+        # low in front as the palm drives (one arc, not a jump to a block). The rear hand draws back from the guard to
+        # the chamber and waits there for the drive, which goes out at his right where the attacker was carried. The
+        # waist unwinds in one turn (the guard's side-on 34 down to -15 at the drive), and the head holds the line
+        # against it (HumanoidAnimator steadies 0.7 of a torso turn; the key gives the rest back). Each key's arms reach
+        # for those places with the whole rig (motion.reach_for), so the path is real.
         keys = {}
         for which, torso in REDIRECT_TORSO.items():
             arms = {}
@@ -314,10 +324,15 @@ def stream_redirect(stance, guard=None):
                 pitch, yaw, bend, miss = reach_for(torso[:3], torso[3], side, places[which], roll=roll)
                 assert miss < 1.0, "the Redirect's %s can't reach %s at the %s: %.2f px" % (side, places[which], which, miss)
                 arms[side] = (pitch, yaw, roll, bend)
-            keys[which] = full(stance(torso=torso, **arms), stance)
+            keys[which] = full(stance(torso=torso, head=(0, -0.3 * torso[1], 0), **arms), stance)
         catch, over, deflect = keys["catch"], keys["over"], keys["deflect"]
-        palm = full(stance(torso=(26, -34, 0, 10), left_arm=(-60, 30, -20, 40), right_arm=(-94, 8, 6, 4)).add(
-            body=dict(pos=(0, -2.2, -2.5))), stance)
+        drive = REDIRECT_DRIVE_TORSO
+        arms = {}
+        for side, place, roll in (("right_arm", REDIRECT_PALM, 6.0), ("left_arm", REDIRECT_LEAD_CLOSE, -20.0)):
+            pitch, yaw, bend, miss = reach_for(drive[:3], drive[3], side, place, roll=roll)
+            assert miss < 1.0, "the Redirect Palm's %s can't reach %s: %.2f px" % (side, place, miss)
+            arms[side] = (pitch, yaw, roll, bend)
+        palm = full(stance(torso=drive, head=(0, -0.3 * drive[1] - 6, 0), **arms).add(body=dict(pos=(0, -2.2, -2.5))), stance)
         anim.key(0, full(guard if guard is not None else stance, palm))
         if guard is not None:
             anim.blend_in = 0.5

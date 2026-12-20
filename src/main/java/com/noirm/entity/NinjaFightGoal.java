@@ -219,11 +219,13 @@ public class NinjaFightGoal extends Goal {
         openerDone = false;
         jutsuRest = JUTSU_FIRST_REST;
         drawTicks = 0;
+        guardFrom = evadeFrom = null; // a plan from an earlier fight is no plan for this one
     }
 
     @Override
     public void stop() {
         combo.clear();
+        guardFrom = evadeFrom = null; // the fight is over: no planned guard or sway fires later
         CombatSystem.setGuard(ninja, false);
         ninja.setShiftKeyDown(false);
         ninja.getNavigation().stop();
@@ -844,16 +846,15 @@ public class NinjaFightGoal extends Goal {
         }
         guardFrom = null;
         CombatState self = CombatStates.get(ninja);
-        if (WaterStreamStyle.wouldTapLock(ninja, self, ninja.level().getGameTime())) {
-            // the plan was made against an older raise time (or a stagger, a turn came between): a guard now would come
-            // up locked, so sway instead, at once (the blow is about to land)
+        boolean free = self.phase() == CombatPhase.IDLE || self.phase() == CombatPhase.RECOVERY;
+        if (!free || WaterStreamStyle.wouldTapLock(ninja, self, ninja.level().getGameTime())) {
+            // a guard now would come up locked (the plan was made against an older raise time), or can't go up at all
+            // (caught in a move): sway instead, on the usual sway's timing, a tick or two before the blow
             evadeLead = EVADE_LEAD_MIN;
             evadeFrom = enemy;
             return;
         }
-        if (self.phase() == CombatPhase.IDLE || self.phase() == CombatPhase.RECOVERY) {
-            raiseGuard(false, com.noirm.combat.StyleSystem.identityOf(ninja).guard());
-        }
+        raiseGuard(false, com.noirm.combat.StyleSystem.identityOf(ninja).guard());
     }
 
     /** A planned evasion goes off once the opponent's hit is {@link #evadeLead} ticks away (or already out). */
