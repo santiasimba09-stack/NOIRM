@@ -366,72 +366,72 @@
      "rotation": {
       "0.0": {
        "vector": [
-        -55.0,
-        38.0,
+        -45.0,
+        -36.0,
         18.0
        ],
        "easing": "catmullrom"
       },
       "0.25": {
        "vector": [
-        -60.66,
-        34.49,
+        -50.66,
+        -39.51,
         18.0
        ],
        "easing": "catmullrom"
       },
       "0.5": {
        "vector": [
-        -63.0,
-        26.0,
+        -53.0,
+        -48.0,
         18.0
        ],
        "easing": "catmullrom"
       },
       "0.75": {
        "vector": [
-        -60.66,
-        17.51,
+        -50.66,
+        -56.49,
         18.0
        ],
        "easing": "catmullrom"
       },
       "1.0": {
        "vector": [
-        -55.0,
-        14.0,
+        -45.0,
+        -60.0,
         18.0
        ],
        "easing": "catmullrom"
       },
       "1.25": {
        "vector": [
-        -49.34,
-        17.51,
+        -39.34,
+        -56.49,
         18.0
        ],
        "easing": "catmullrom"
       },
       "1.5": {
        "vector": [
-        -47.0,
-        26.0,
+        -37.0,
+        -48.0,
         18.0
        ],
        "easing": "catmullrom"
       },
       "1.75": {
        "vector": [
-        -49.34,
-        34.49,
+        -39.34,
+        -39.51,
         18.0
        ],
        "easing": "catmullrom"
       },
       "2.0": {
        "vector": [
-        -55.0,
-        38.0,
+        -45.0,
+        -36.0,
         18.0
        ],
        "easing": "catmullrom"
@@ -440,55 +440,55 @@
      "bend": {
       "0.0": {
        "vector": [
-        84.0
+        60.5
        ],
        "easing": "catmullrom"
       },
       "0.25": {
        "vector": [
-        78.34
+        54.84
        ],
        "easing": "catmullrom"
       },
       "0.5": {
        "vector": [
-        76.0
+        52.5
        ],
        "easing": "catmullrom"
       },
       "0.75": {
        "vector": [
-        78.34
+        54.84
        ],
        "easing": "catmullrom"
       },
       "1.0": {
        "vector": [
-        84.0
+        60.5
        ],
        "easing": "catmullrom"
       },
       "1.25": {
        "vector": [
-        89.66
+        66.16
        ],
        "easing": "catmullrom"
       },
       "1.5": {
        "vector": [
-        92.0
+        68.5
        ],
        "easing": "catmullrom"
       },
       "1.75": {
        "vector": [
-        89.66
+        66.16
        ],
        "easing": "catmullrom"
       },
       "2.0": {
        "vector": [
-        84.0
+        60.5
        ],
        "easing": "catmullrom"
       }

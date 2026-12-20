@@ -52,6 +52,8 @@ public final class HumanoidAnimator {
      */
     static final float RESTART_TICKS = 20f;
     static final float GUARD_FADE = 2.5f;
+    /** Ticks a move may start before the guard's drop and still count as the move the guard came down for. */
+    static final float GUARD_DROP_SLACK = 2f;
     static final float STAGGER_FADE_IN = 1.5f;
     static final float STAGGER_FADE_OUT = 4f;
     static final float LEGACY_FADE = 2f;
@@ -256,6 +258,8 @@ public final class HumanoidAnimator {
         float guardWeight;
         /** The guard is up (not fading out): it draws over a move; a guard coming down draws under one. */
         boolean guardUp;
+        /** The animation clock when the guard last came down: only a move started at or after it draws over it. */
+        float guardDownAt = Float.NEGATIVE_INFINITY;
         float staggerWeight;
         float downedWeight;
         float carriedWeight;
@@ -585,6 +589,9 @@ public final class HumanoidAnimator {
         state.pin = Math.max(snap, stanceSnap) * SNAP_PIN;
 
         state.guardWeight = approach(state.guardWeight, in.guarding() ? 1f : 0f, dt / GUARD_FADE);
+        if (state.guardUp && !in.guarding()) {
+            state.guardDownAt = clock;
+        }
         state.guardUp = in.guarding();
         state.staggerWeight = approach(state.staggerWeight, in.staggered() ? 1f : 0f, dt / (in.staggered() ? STAGGER_FADE_IN : STAGGER_FADE_OUT));
         SparringNinja.Pose pose = in.legacy();
@@ -794,15 +801,19 @@ public final class HumanoidAnimator {
         if (state.previous != null) {
             pose.blend(state.previousPose, state.previousWeight);
         }
-        // A guard coming down for a move fades out under it, so the move (a Redirect out of the guard) plays as written
-        // as soon as it has faded in; a guard going up (in a move's recovery) draws over the move.
-        if (!state.guardUp) {
+        // A guard coming down for a move (the move started as it came down, or after) fades out under the move, so the
+        // move (a Redirect out of the guard) plays as written as soon as it has faded in. Any other guard draws over
+        // the move: one going up in a move's recovery, or one let go while a move started before it is still playing
+        // (it fades out where it was drawn, on top, so its share never jumps from one layer to the other).
+        // (a move may reach the client a tick or two before the guard's drop: that still counts as started with it)
+        boolean under = !state.guardUp && state.current != null && state.current.start >= state.guardDownAt - GUARD_DROP_SLACK;
+        if (under) {
             pose.blend(state.guard != null ? state.guardPose : GUARD, state.guardWeight);
         }
         if (state.current != null) {
             pose.blend(state.currentPose, state.currentWeight);
         }
-        if (state.guardUp) {
+        if (!under) {
             pose.blend(state.guard != null ? state.guardPose : GUARD, state.guardWeight);
         }
         pose.blend(state.legacy, state.legacyWeight);

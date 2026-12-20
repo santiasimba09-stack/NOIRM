@@ -282,10 +282,11 @@ AWAKENED_BREATHE = dict(torso=(3, 0, 0, 2), head=(2, 0, 0), left_arm=(-2, 0, 0, 
 
 
 # The Redirect's hand paths in model pixels (x to his left, y down from the neck, z forward is negative), by key: the
-# lead (left) hand out wide and high, up over the line, then right across it; the rear (right) hand's loop the other
-# way. And the torso (pitch, yaw, roll, waist bend) at each, turning after the lead hand.
+# lead (left) hand out wide and high, up over the line, then right across it; the rear (right) hand drawn back from
+# the guard to the chamber low beside him and held there, calm, for the drive (five ticks are too few for two loops:
+# the hands' circles are the lead hand's and the follow-through's). And the torso (pitch, yaw, roll, waist bend) at each, turning after the lead hand.
 REDIRECT_LEAD = {"catch": (7.0, -2.0, -7.0), "over": (2.0, -3.0, -9.5), "deflect": (-5.0, 1.0, -8.0)}
-REDIRECT_REAR = {"catch": (-5.0, 7.0, -7.0), "over": (1.0, 1.0, -6.0), "deflect": (-10.0, 4.0, -3.0)}
+REDIRECT_REAR = {"catch": (-7.0, 7.0, -6.0), "over": (-7.5, 6.5, -6.0), "deflect": (-8.0, 6.0, -6.0)}
 REDIRECT_TORSO = {"catch": (2, -8, 0, 2), "over": (5, 11, 0, 3), "deflect": (8, 30, 0, 4)}
 
 
@@ -499,10 +500,13 @@ def circling_hands(pitch, yaw, bend=6.0, sway=3.0):
 
 
 # Water Stream's own guard (the generic one is two forearms up like a boxer's shell): the lead palm open and raised in
-# the line, ready to meet the blow and turn it, the rear palm open low across the body, the waist turned side-on and
+# the line, ready to meet the blow and turn it, the rear palm open low in front across the body (compact, not a wing out to the side), the waist turned side-on and
 # the knees soft. Its hands keep circling, as Bang's never stop (HumanoidAnimator uses guard_<style> when the style has one).
-WS_GUARD = STILL(torso=(6, 34, 0, 3), head=(2, -28, 0), left_arm=(-114, 14, -18, 36), right_arm=(-55, 26, 18, 84)).add(
-    body=dict(pos=(0, -0.9, 0)))
+WS_GUARD_REAR = (-4.0, 6.0, -6.0)  # the rear palm, open, low in front of him and a little across (model px; reached for)
+_rear = reach_for((6, 34, 0), 3, "right_arm", WS_GUARD_REAR, roll=18)
+assert _rear[3] < 0.5, "Water Stream's guard can't reach its rear palm: %.2f px" % _rear[3]
+WS_GUARD = STILL(torso=(6, 34, 0, 3), head=(2, -28, 0), left_arm=(-114, 14, -18, 36),
+                 right_arm=(_rear[0], _rear[1], 18, _rear[2])).add(body=dict(pos=(0, -0.9, 0)))
 
 
 WHIRLPOOL_STEPS = 6  # keys round the Whirlpool Palm's circle (7+ with the gather, so it reads as round)

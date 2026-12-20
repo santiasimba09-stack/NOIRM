@@ -130,6 +130,10 @@ public final class WaterStreamDefenseGameTests {
         Vec3 push = academy.getDeltaMovement();
         double along = Math.sqrt(WaterStreamStyle.STUMBLE * WaterStreamStyle.STUMBLE + WaterStreamStyle.STUMBLE_SIDE * WaterStreamStyle.STUMBLE_SIDE);
         helper.assertTrue(Math.abs(push.horizontalDistance() - along) < 0.02, "they stumble on past: " + push);
+        // to the side the lead hand sweeps the blow: the Redirect Palm carries it from your left across to your right
+        Vec3 facing = Vec3.directionFromRotation(0, ws.getYHeadRot());
+        Vec3 yourRight = new Vec3(-facing.z, 0, facing.x);
+        helper.assertTrue(push.dot(yourRight) > 0.1, "they stumble out to your right, where your hand swept them: " + push);
         helper.assertTrue(theirs.posture() - posture >= WaterStreamStyle.PERFECT_POSTURE - 0.01f, "a perfect one costs them balance");
         near(helper, WaterStreamStyle.PERFECT_TURN, Mth.wrapDegrees(academy.getYRot() - yaw), "and turns them, back to you");
         // a second Redirect from Eddy isn't armed: just the Redirect's own Flow

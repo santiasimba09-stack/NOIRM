@@ -254,6 +254,7 @@ public class NinjaFightGoal extends Goal {
             Vec3 ahead = ninja.getEyePosition().add(Vec3.directionFromRotation(0f, yaw).scale(4.0));
             ninja.getLookControl().setLookAt(ahead.x, ahead.y, ahead.z, 60f, 60f);
             ninja.getNavigation().stop();
+            guardFrom = evadeFrom = null; // a planned guard or sway was for a blow it no longer faces
             return;
         }
         ninja.getLookControl().setLookAt(target, 60f, 60f);
@@ -262,6 +263,7 @@ public class NinjaFightGoal extends Goal {
 
         if (self.phase() == CombatPhase.STAGGER) {
             combo.clear();
+            guardFrom = evadeFrom = null; // staggered: the plan for the blow is gone with the stagger
             ninja.stopUsingItem();
             drawTicks = 0;
             // Held in a clinch: struggle free now and then.
@@ -275,8 +277,7 @@ public class NinjaFightGoal extends Goal {
             ninja.setShiftKeyDown(false); // an Eat It guard drops with the guard
         }
         reactToOpponent(target, distance);
-        evadeWhenItLands();
-        guardWhenItLands();
+        tickGuardPlan();
         if (com.noirm.aburame.AburameFightGoal.tick(ninja, target, distance)) {
             return; // an Aburame fights at range, with insects (docs/ABURAME.md, 2.11)
         }
@@ -750,9 +751,10 @@ public class NinjaFightGoal extends Goal {
      * keeps the window it had, and a guard dropped without meeting a blow locks the next one (the tap lock), so the
      * guard is raised for the blow, not the wind-up: half a window before it lands. A guard already up is kept while
      * its window still meets the blow; past that it is dropped and raised again only if it met a blow (no flutter),
-     * else kept as a plain block. Public for the game tests; the random choice to guard at all stays in the goal.
+     * else kept as a plain block. It decides and readies the plan (a guard dropped to be raised again, the planned
+     * guard's target); {@link #answerWindup} acts on it.
      */
-    public CounterPlan planCounterGuard(LivingEntity target) {
+    private CounterPlan planCounterGuard(LivingEntity target) {
         CombatState self = CombatStates.get(ninja);
         CombatState opponent = CombatStates.getIfPresent(target);
         if (opponent == null || opponent.phase() != CombatPhase.WINDUP) {
@@ -804,7 +806,10 @@ public class NinjaFightGoal extends Goal {
         return plan;
     }
 
-    /** Runs a planned counter guard or sway (see {@link #answerWindup}) for this tick; public for the game tests. */
+    /**
+     * Runs this tick's planned counter guard, then a planned sway ({@link #answerWindup}, and any style's timed
+     * evasion): the goal's own tick runs exactly this, and so do the game tests.
+     */
     public void tickGuardPlan() {
         guardWhenItLands();
         evadeWhenItLands();
@@ -839,6 +844,13 @@ public class NinjaFightGoal extends Goal {
         }
         guardFrom = null;
         CombatState self = CombatStates.get(ninja);
+        if (WaterStreamStyle.wouldTapLock(ninja, self, ninja.level().getGameTime())) {
+            // the plan was made against an older raise time (or a stagger, a turn came between): a guard now would come
+            // up locked, so sway instead, at once (the blow is about to land)
+            evadeLead = EVADE_LEAD_MIN;
+            evadeFrom = enemy;
+            return;
+        }
         if (self.phase() == CombatPhase.IDLE || self.phase() == CombatPhase.RECOVERY) {
             raiseGuard(false, com.noirm.combat.StyleSystem.identityOf(ninja).guard());
         }

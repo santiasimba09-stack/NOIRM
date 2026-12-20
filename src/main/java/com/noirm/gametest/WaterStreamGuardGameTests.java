@@ -355,7 +355,7 @@ public final class WaterStreamGuardGameTests {
             helper.assertTrue(CombatSystem.requestAttack(foe, AttackInput.HEAVY), "the slam is wound up");
             helper.assertTrue(theirs.phaseLength() >= 2 * CombatSystem.parryWindow(ws), "a wind-up far longer than the window: "
                     + theirs.phaseLength());
-            helper.assertTrue(goal.planCounterGuard(foe) == com.noirm.entity.NinjaFightGoal.CounterPlan.LATER, "it waits for the blow");
+            helper.assertTrue(goal.answerWindup(foe, false) == com.noirm.entity.NinjaFightGoal.CounterPlan.LATER, "it waits for the blow");
             helper.assertFalse(state.isGuarding(), "no guard yet");
         });
         for (int at = 3; at <= 24; at++) {
@@ -403,7 +403,7 @@ public final class WaterStreamGuardGameTests {
             helper.assertTrue(theirs.phase() == com.noirm.combat.CombatPhase.IDLE, "the claw is done: " + theirs.phase());
             before[0] = WaterStreamStyle.flow(state);
             helper.assertTrue(CombatSystem.requestAttack(foe, AttackInput.HEAVY), "now the slam");
-            com.noirm.entity.NinjaFightGoal.CounterPlan plan = goal.planCounterGuard(foe);
+            com.noirm.entity.NinjaFightGoal.CounterPlan plan = goal.answerWindup(foe, false);
             helper.assertTrue(plan == com.noirm.entity.NinjaFightGoal.CounterPlan.LATER, "dropped, to be raised for the slam: " + plan);
             helper.assertFalse(state.isGuarding(), "the old guard is down");
         });
@@ -435,13 +435,13 @@ public final class WaterStreamGuardGameTests {
         CombatSystem.setGuard(ws, true);
         helper.runAfterDelay(10, () -> {
             helper.assertTrue(CombatSystem.requestAttack(foe, AttackInput.LIGHT), "a claw wound up");
-            helper.assertTrue(goal.planCounterGuard(foe) == com.noirm.entity.NinjaFightGoal.CounterPlan.HOLD,
+            helper.assertTrue(goal.answerWindup(foe, false) == com.noirm.entity.NinjaFightGoal.CounterPlan.HOLD,
                     "a guard up that met nothing is kept: a block, not a flutter");
             CombatSystem.setGuard(ws, false); // met nothing
         });
         helper.runAfterDelay(12, () -> {
             helper.assertTrue(theirs.phase() == com.noirm.combat.CombatPhase.WINDUP, "the claw is still coming");
-            helper.assertTrue(goal.planCounterGuard(foe) == com.noirm.entity.NinjaFightGoal.CounterPlan.SWAY,
+            helper.assertTrue(goal.answerWindup(foe, false) == com.noirm.entity.NinjaFightGoal.CounterPlan.SWAY,
                     "a guard raised now would be locked: it sways instead");
             foe.discard();
             ws.discard();
@@ -509,7 +509,7 @@ public final class WaterStreamGuardGameTests {
             });
         }
         helper.runAfterDelay(40, () -> {
-            helper.assertTrue(swayed[0] || ws.getHealth() >= ws.getMaxHealth(), "it got out of the way of the claw");
+            helper.assertTrue(swayed[0], "it swayed out of the way of the claw");
             helper.assertFalse(state.guardMet(), "and no locked guard took it");
             CombatSystem.setGuard(ws, false);
             foe.discard();

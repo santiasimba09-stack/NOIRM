@@ -168,11 +168,14 @@ for name, a in sorted(anims.items()):
                        % (name, bone, tight[0][0] * 20, tight[0][1]))
         # an eased move (not a snap) turns no faster than this at its peak, rotation or bend, as the client plays it
         # (an easeOutCubic starts three times faster than its average). A move's first segment is left out: the
-        # client fades a move in over its first ticks (HumanoidAnimator.ACTION_FADE_IN), so it never plays at speed.
+        # client fades a move in over its first ticks (HumanoidAnimator.ACTION_FADE_IN), so it never plays at speed
+        # (only a move that fades in at the client's full fade-in: never a looping stance or guard, nor a move with a
+        # short blend_in of its own)
+        faded = not a.get("loop") and float(a.get("blend_in", 1.0)) * 20 >= 1.0
         for kind in ("rotation", "bend"):
             keys = channel_keys(b.get(kind) or {})
             for (t0, _, _, _), (t1, _, ease, snap) in zip(keys, keys[1:]):
-                if t0 <= 0 or snap > 0 or (ease or "").lower() == "snap" or t1 <= t0:
+                if (t0 <= 0 and faded) or snap > 0 or (ease or "").lower() == "snap" or t1 <= t0:
                     continue
                 step, prev, peak = (t1 - t0) / 40, sample_keys(keys, t0), 0.0
                 for n in range(1, 41):

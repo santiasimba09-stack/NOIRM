@@ -82,7 +82,7 @@ public final class WaterStreamStyle {
     /** A jab that slides off the Stone carries its thrower on a step this fast, off balance. */
     public static final double SLIP_STUMBLE = 0.3;
     /** A perfect Redirect rocks the attacker's balance this much and turns an NPC this far (degrees). */
-    public static final float PERFECT_POSTURE = 20f, PERFECT_TURN = 150f;
+    public static final float PERFECT_POSTURE = 20f, PERFECT_TURN = -150f; // negative: spun to their left, the sweep's way
     /** A blow that turns them (a perfect Redirect, River Turn) holds an NPC facing away this long (not one tick). */
     public static final int TURN_HOLD_TICKS = 12;
     /** River Turn spins an NPC it lands on this far (degrees), held for {@link #TURN_HOLD_TICKS}. */
@@ -581,9 +581,11 @@ public final class WaterStreamStyle {
         f.turnedForce = turnedForceOf(attacker, attackerState, defender);
         f.turnedAt = defender.level().getGameTime();
         f.turnedFor = -1;
-        // the blow's own momentum carries them on along their line, a little to the side, out past you
+        // the blow's own momentum carries them on along their line, a little to the side, out past you: to your right,
+        // their left, the way the lead hand sweeps the blow (out on your left, across to your right: the Redirect Palm's
+        // animation), and a perfect one spins them the same way (PERFECT_TURN is negative: to their left)
         Vec3 line = Vec3.directionFromRotation(0, attacker.getYHeadRot());
-        Vec3 side = new Vec3(-line.z, 0, line.x);
+        Vec3 side = new Vec3(line.z, 0, -line.x); // the attacker's left (Minecraft: their right is (-z, 0, x))
         Vec3 push = line.scale(STUMBLE).add(side.scale(STUMBLE_SIDE));
         attacker.setDeltaMovement(push.x, Math.max(attacker.getDeltaMovement().y, 0.05), push.z);
         attacker.hurtMarked = true;

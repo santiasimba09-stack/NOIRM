@@ -781,7 +781,8 @@ palm, the Stone) forgets nothing, or a free move would buy a fresh window every 
 met. Pressing guard again while it's up keeps the window it had, so a Water Stream NPC raises its guard half a window
 before the blow lands rather than at the wind-up (and starts no string of its own while it waits), sways instead when
 its guard would come up locked, keeps a guard that is up and met nothing as a plain block, drops and raises again
-one that met a blow, sways from a raised guard that is locked, and counts the wind-up (and a sway's timing) in real ticks at the attacker's
+one that met a blow, sways from a raised guard that is locked (and asks the lock again when the guard is due to go
+up: a plan from before a stagger or a turn is dropped, and one that would now come up locked becomes a sway), and counts the wind-up (and a sway's timing) in real ticks at the attacker's
 own speed with its whole window, bonuses included and read again each tick (`NinjaFightGoal.planCounterGuard`, `CombatSystem.phaseTicksLeft`). A blow (its first palm) or a shot that meets a locked guard inside the window it would have had gives a tell: a dull knock and a
 grey puff, so the player learns why it didn't turn. Guarding from Still Water widens the parry window
   by 2 ticks, and perception adds up to 3 against a slower attacker.
@@ -818,15 +819,17 @@ grey puff, so the player learns why it didn't turn. Guarding from Still Water wi
 - **Look and sound:** every strike is an open palm that circles out and snaps in (no punches, hooks, elbows or leg
   sweeps: Bang's art is the hands); a quick palm closes its circle in the follow-through; Waterfall's hands rise round
   the outside and fall together; every position idles with circling hands (Still Water's the widest and slowest of all); his guard is his own, not a boxer's: the
-  lead hand open and high, the rear palm low across the body, the body turned well side-on and sunk, both hands
+  lead hand open and high, the rear palm open low in front of him and a little across (compact, reached for), the body turned well side-on and sunk, both hands
   circling slowly even in guard; no pose of the new styles ever bends an elbow backwards, at a key or anywhere the client plays between keys (a snap's
   overshoot, a curve: `motion.py` lifts the keys and `check_moves.py` samples the played curve and fails on a dip);
   no two keys of an arm sit under half a tick apart (a pop; `check_moves.py` counts a held key's end too);
   the Redirect Palm starts from Bang's guard (every Redirect is a parry) and takes over from it in half a tick, and a
-  guard coming down fades out under a move rather than over it (`HumanoidAnimator.composeLayers`), so the catch plays
-  as written; its lead hand meets the blow out wide and high to his left, rides up over the line and carries it
-  about twelve pixels across to his right, while the rear hand draws its own closed loop the other way (low in front,
-  up and in across the chest, back down and out); both reach for those places with the whole rig, and the catch eases
+  guard coming down for a move fades out under it rather than over it (`HumanoidAnimator.composeLayers`; a guard let go
+  while an older move still plays fades where it was, on top, so nothing jumps), so the catch plays as written; its lead hand meets the blow out wide and high to his left, rides up over the line and carries it
+  about twelve pixels across to his right, while the rear hand draws back from the guard to the chamber low beside
+  him and waits there, calm, for the drive (five ticks hold one circle, the lead hand's, not two); the attacker then
+  stumbles out to his right (their left), the way his hand swept them, and a perfect one spins them to their left
+  (`PERFECT_TURN` -150); both reach for those places with the whole rig, and the catch eases
   in over a tick and a half; no eased arm move turns faster than 180 degrees a tick at its peak, rotation or bend, played as the client plays
   it (`check_moves.py`, through `motion.sample_keys`); Rock Smash's palms fan high, level and low like the ultimate's; the Redirect Palm
   catches the blow, carries it round in a wide arc and only then sends it back (a 5-tick wind-up); Whirlpool Palm

@@ -179,6 +179,14 @@ The second of the five new styles, in the owner's order (design: `COMBAT_DESIGN.
   bend; the flood's gather eases in. Systems: the sway is timed in real ticks too and the guard's lead is reread each
   tick; one public `answerWindup` drives the plan. Tests: a raised locked guard sways out of a claw, and the timed
   guard Redirects a slowed attacker's slam.
+- **Review round 17 fixes** (scores 8.1 / 7.7 / 8.2 / 7.8): the guard's layer is latched (a guard coming down for a
+  move fades under it; one let go while an older move plays fades on top, so nothing jumps, in every style); the
+  Redirect carries the attacker out to the side the hand sweeps them (his right, their left) and a perfect one spins
+  them that way (`PERFECT_TURN` -150), tested; the Redirect's rear hand draws back to the chamber and waits instead of a
+  crammed second loop; Bang's guard is compact, the rear palm low in front (reached for). Systems: a planned guard asks
+  the tap lock again when it goes up (a sway if locked), stale plans clear on a stagger or a turn, and the goal and the
+  tests run one tick order. Code: the planner is private behind `answerWindup`, the sway test asserts the sway itself,
+  `check_moves.py` checks a looping or quick-blending animation's first segment too, and the hand paths have a TUNING row.
 - Tests: `WaterStreamGameTests` and `WaterStreamDefenseGameTests` (44: palms counted by hurt events with one cry, the turn held against a real fight
   goal, turned force, the Stone against any jab and a whole flood, a parried flood's cost, the glance, an NPC's calm;
   the ultimate from real presses, the Stone against a real jab, the last palm
