@@ -500,7 +500,8 @@ public final class WaterStreamGuardGameTests {
             CombatSystem.setGuard(ws, true);
             helper.assertTrue(WaterStreamStyle.tapLocked(ws, state), "fluttered: the raised guard is locked");
             helper.assertTrue(CombatSystem.requestAttack(foe, AttackInput.LIGHT), "a claw wound up");
-            helper.assertTrue(goal.answerWindup(foe, false) == com.noirm.entity.NinjaFightGoal.CounterPlan.SWAY,
+            // (read: the sway goes off on its earliest lead, no random spread, so the claw meets its i-frames)
+            helper.assertTrue(goal.answerWindup(foe, true) == com.noirm.entity.NinjaFightGoal.CounterPlan.SWAY,
                     "a locked guard can't parry: it sways");
         });
         for (int at = 15; at <= 34; at++) {
@@ -578,7 +579,11 @@ public final class WaterStreamGuardGameTests {
             stopped.stop(); // the fight ended for this one: its plan goes with it
         });
         // caught in its own palm when the guard falls due (the slam's last few ticks)
-        helper.runAfterDelay(12, () -> helper.assertTrue(CombatSystem.requestAttack(ws, AttackInput.LIGHT), "its own palm"));
+        helper.runAfterDelay(12, () -> {
+            // turned away, so its palm lands on no one (a palm that hit the beast would stagger it out of the slam)
+            CombatSystem.holdTurn(ws, ws.getYRot() + 180f);
+            helper.assertTrue(CombatSystem.requestAttack(ws, AttackInput.LIGHT), "its own palm, thrown at nobody");
+        });
         for (int at = 3; at <= 30; at++) {
             helper.runAfterDelay(at, () -> {
                 goal.tickGuardPlan();
