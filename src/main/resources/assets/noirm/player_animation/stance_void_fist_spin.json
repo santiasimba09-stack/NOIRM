@@ -35,7 +35,7 @@
       "0.0": {
        "vector": [
         0.0,
-        -0.2,
+        0.8,
         0.0
        ],
        "easing": "catmullrom"
@@ -43,7 +43,7 @@
       "0.5": {
        "vector": [
         0.0,
-        -0.7,
+        0.3,
         0.0
        ],
        "easing": "catmullrom"
@@ -51,7 +51,7 @@
       "1.0": {
        "vector": [
         0.0,
-        -0.2,
+        0.8,
         0.0
        ],
        "easing": "catmullrom"
@@ -62,7 +62,7 @@
      "rotation": {
       "0.0": {
        "vector": [
-        4.0,
+        0.0,
         24.0,
         0.0
        ],
@@ -70,7 +70,7 @@
       },
       "0.5": {
        "vector": [
-        4.0,
+        0.0,
         30.0,
         0.0
        ],
@@ -78,7 +78,7 @@
       },
       "1.0": {
        "vector": [
-        4.0,
+        0.0,
         24.0,
         0.0
        ],
@@ -88,19 +88,19 @@
      "bend": {
       "0.0": {
        "vector": [
-        2.0
+        0.0
        ],
        "easing": "catmullrom"
       },
       "0.5": {
        "vector": [
-        2.0
+        0.0
        ],
        "easing": "catmullrom"
       },
       "1.0": {
        "vector": [
-        2.0
+        0.0
        ],
        "easing": "catmullrom"
       }
@@ -111,7 +111,7 @@
       "0.0": {
        "vector": [
         0.0,
-        -10.0,
+        -14.0,
         0.0
        ],
        "easing": "catmullrom"
@@ -119,7 +119,7 @@
       "0.5": {
        "vector": [
         0.0,
-        -10.0,
+        -14.0,
         0.0
        ],
        "easing": "catmullrom"
@@ -127,7 +127,7 @@
       "1.0": {
        "vector": [
         0.0,
-        -10.0,
+        -14.0,
         0.0
        ],
        "easing": "catmullrom"
@@ -138,25 +138,25 @@
      "rotation": {
       "0.0": {
        "vector": [
-        -60.0,
         -40.0,
-        30.0
+        -70.0,
+        60.0
        ],
        "easing": "catmullrom"
       },
       "0.5": {
        "vector": [
-        -60.0,
         -40.0,
-        30.0
+        -70.0,
+        60.0
        ],
        "easing": "catmullrom"
       },
       "1.0": {
        "vector": [
-        -60.0,
         -40.0,
-        30.0
+        -70.0,
+        60.0
        ],
        "easing": "catmullrom"
       }
@@ -164,19 +164,19 @@
      "bend": {
       "0.0": {
        "vector": [
-        60.0
+        20.0
        ],
        "easing": "catmullrom"
       },
       "0.5": {
        "vector": [
-        60.0
+        20.0
        ],
        "easing": "catmullrom"
       },
       "1.0": {
        "vector": [
-        60.0
+        20.0
        ],
        "easing": "catmullrom"
       }
@@ -186,25 +186,25 @@
      "rotation": {
       "0.0": {
        "vector": [
-        -70.0,
-        40.0,
-        -30.0
+        -40.0,
+        70.0,
+        -60.0
        ],
        "easing": "catmullrom"
       },
       "0.5": {
        "vector": [
-        -70.0,
-        40.0,
-        -30.0
+        -40.0,
+        70.0,
+        -60.0
        ],
        "easing": "catmullrom"
       },
       "1.0": {
        "vector": [
-        -70.0,
-        40.0,
-        -30.0
+        -40.0,
+        70.0,
+        -60.0
        ],
        "easing": "catmullrom"
       }
@@ -212,19 +212,19 @@
      "bend": {
       "0.0": {
        "vector": [
-        50.0
+        20.0
        ],
        "easing": "catmullrom"
       },
       "0.5": {
        "vector": [
-        50.0
+        20.0
        ],
        "easing": "catmullrom"
       },
       "1.0": {
        "vector": [
-        50.0
+        20.0
        ],
        "easing": "catmullrom"
       }
@@ -234,25 +234,25 @@
      "rotation": {
       "0.0": {
        "vector": [
-        6.0,
+        4.0,
         0.0,
-        6.0
+        4.0
        ],
        "easing": "catmullrom"
       },
       "0.5": {
        "vector": [
-        6.0,
+        4.0,
         0.0,
-        6.0
+        4.0
        ],
        "easing": "catmullrom"
       },
       "1.0": {
        "vector": [
-        6.0,
+        4.0,
         0.0,
-        6.0
+        4.0
        ],
        "easing": "catmullrom"
       }
@@ -260,19 +260,19 @@
      "bend": {
       "0.0": {
        "vector": [
-        8.0
+        2.0
        ],
        "easing": "catmullrom"
       },
       "0.5": {
        "vector": [
-        8.0
+        2.0
        ],
        "easing": "catmullrom"
       },
       "1.0": {
        "vector": [
-        8.0
+        2.0
        ],
        "easing": "catmullrom"
       }
@@ -282,25 +282,25 @@
      "rotation": {
       "0.0": {
        "vector": [
-        -8.0,
+        -4.0,
         0.0,
-        -6.0
+        -4.0
        ],
        "easing": "catmullrom"
       },
       "0.5": {
        "vector": [
-        -8.0,
+        -4.0,
         0.0,
-        -6.0
+        -4.0
        ],
        "easing": "catmullrom"
       },
       "1.0": {
        "vector": [
-        -8.0,
+        -4.0,
         0.0,
-        -6.0
+        -4.0
        ],
        "easing": "catmullrom"
       }
@@ -308,19 +308,19 @@
      "bend": {
       "0.0": {
        "vector": [
-        10.0
+        2.0
        ],
        "easing": "catmullrom"
       },
       "0.5": {
        "vector": [
-        10.0
+        2.0
        ],
        "easing": "catmullrom"
       },
       "1.0": {
        "vector": [
-        10.0
+        2.0
        ],
        "easing": "catmullrom"
       }

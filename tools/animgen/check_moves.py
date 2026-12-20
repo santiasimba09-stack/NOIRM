@@ -102,6 +102,41 @@ for mid, m in sorted(moves.items()):
             off = [x for x in v if abs(((x + 180.0) % 360.0) - 180.0) > 0.5]
             if off:
                 bad.append("%s: its animation %s turned %s off square to the target" % (mid, where, v))
+# Feet stay planted only while the body turns under 20 degrees (HumanoidAnimator.plantFeet drops the planting past 0.35
+# rad): a flow-style key that crouches (body down) while turned further sinks both feet through the floor (the second
+# Void Fist review: Earth Splitter's coil). Spins and leaps are off the ground (body up) and exempt.
+FOOT_PLANT_YAW = 20.5
+FOOT_SINK_PX = 1.5  # a pixel or so of sink under a pivoting kick doesn't show
+
+
+def _lerp_channel(ch, t):
+    ks = sorted((float(k) * 20, (v["vector"] if isinstance(v, dict) else v)) for k, v in ch.items())
+    if not ks:
+        return None
+    if t <= ks[0][0]:
+        return ks[0][1]
+    for (t0, v0), (t1, v1) in zip(ks, ks[1:]):
+        if t0 <= t <= t1:
+            f = 0.0 if t1 == t0 else (t - t0) / (t1 - t0)
+            return [a + (b - a) * f for a, b in zip(v0, v1)]
+    return ks[-1][1]
+
+
+for mid, m in sorted(moves.items()):
+    if mid.split(":")[1].split("/")[0] not in FLOW_STYLES:
+        continue
+    a = anims.get(m.get("animation", "").split(":")[-1])
+    body = a and a["bones"].get("body", {})
+    if not body or "rotation" not in body or "position" not in body:
+        continue
+    for stamp, frame in body["rotation"].items():
+        t = float(stamp) * 20
+        yaw = (frame["vector"] if isinstance(frame, dict) else frame)[1]
+        off = abs(((yaw + 180.0) % 360.0) - 180.0)
+        pos = _lerp_channel(body["position"], t)
+        if off > FOOT_PLANT_YAW and pos is not None and pos[1] < -FOOT_SINK_PX:
+            bad.append("%s: at %.1f ticks the body is down %.1f px and turned %.0f degrees: the feet sink (keep it within %d)"
+                       % (mid, t, -pos[1], off, int(FOOT_PLANT_YAW)))
 for f in glob.glob(os.path.join(STYLES, "*.json")):
     s = json.load(open(f))
     sid = os.path.basename(f)[:-5]

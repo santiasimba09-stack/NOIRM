@@ -22,23 +22,29 @@ import net.minecraft.world.phys.Vec3;
  * <ul>
  *   <li><b>Torque</b> (0-100), the constant flow: each move that lands clean winds it once (+{@value #TORQUE_HIT}, a
  *       break or a plain finisher +{@value #TORQUE_BREAK}, into a guard +{@value #TORQUE_GUARDED}), however many kicks
- *       or targets it touches; each move that lands on him clean shakes {@value #TORQUE_HIT_TAKEN} loose (once per move,
- *       not per palm); {@value #TORQUE_IDLE_TICKS} ticks without landing anything and it bleeds {@value #TORQUE_BLEED}
- *       a tick. It carries through strings: a finisher is plain until the bar is full. With a full bar the next
- *       finisher <b>releases</b> it: the bar empties as it starts, and its hits do {@code 1 + }{@value #TORQUE_RELEASE_MAX}x.
- *       The release pays (the gold ring, the word, Suiryu's drill) on its first clean contact; a whiffed or guarded one
- *       is wasted. Leaving the style empties the bar.</li>
- *   <li><b>Hard Point</b> (Suiryu's first lesson): a parry is a hardened forearm: {@value #HARD_POINT_POSTURE} posture
- *       to the attacker ({@value #HARD_POINT_PERFECT_POSTURE} on a perfect one), the stone sound, and Torque; a held
- *       guard lets only {@value #HARD_POINT_GLANCE} of a blow through. The drill counts every parry he makes in the style.</li>
- *   <li><b>Legs Only</b> (the second lesson): against a foe this much slower to read
- *       ({@link Perception#slowFactor} of at least {@value #LEGS_ONLY_SLOW}), Loose's and Coil's light and heavy become
- *       kicks: not harder, but he is toying with them, so they wind {@value #LEGS_ONLY_TORQUE}x the Torque. Suiryu says
- *       so, once a fight. The drill counts kicks landed.</li>
+ *       or targets it touches, and never on a dummy or an animal; each blow that lands on him clean shakes
+ *       {@value #TORQUE_HIT_TAKEN} loose, once per blow (a flood's palms count once); {@value #TORQUE_IDLE_TICKS} ticks
+ *       without landing anything and it bleeds {@value #TORQUE_BLEED} a tick. It carries through strings: a finisher stays
+ *       plain until the bar is full. With a full bar the next finisher <b>releases</b> it: the bar empties as it starts and
+ *       its hits do {@value #RELEASE_DAMAGE}x (a guard takes them too). The payoff (the gold ring, the word, Suiryu's drill)
+ *       comes on its first clean contact: a whiffed or guarded release pays nothing. Leaving the style empties the bar.</li>
+ *   <li><b>The stomp</b>: the Stomp and Earth Splitter crack the ground as the foot plants ({@link #shock}): dust, a stone
+ *       ring, and {@value #SHOCK_POSTURE} posture to anyone else standing within {@value #SHOCK_RADIUS} blocks. The Rising
+ *       Dragon thrown within {@value #LINK_TICKS} ticks of a Stomp that landed hits {@value #LINK_DAMAGE}x (the canon
+ *       pair: the stomp, then the twisting rising punch).</li>
+ *   <li><b>Hard Point</b> (Suiryu's first lesson): a parry is a hardened forearm: {@value #HARD_POINT_POSTURE} posture to
+ *       the attacker ({@value #HARD_POINT_PERFECT_POSTURE} on a perfect one), the stone sound and Torque; for
+ *       {@value #HARD_POINT_HOLD} ticks after it the arm stays hard, and a held guard lets only {@value #HARD_POINT_GLANCE}
+ *       of a blow through. Only a real opponent counts (a player, a ninja, a monster), for the lesson's drill too.</li>
+ *   <li><b>Legs Only</b> (the second lesson): against a foe this much slower to read ({@link Perception#slowFactor} of at
+ *       least {@value #LEGS_ONLY_SLOW}), Loose's and Coil's light and heavy become kicks, unless a player put their own
+ *       move in that slot. He holds back: the kicks hit {@value #LEGS_ONLY_DAMAGE}x, but they wear the guard down
+ *       ({@value #LEGS_ONLY_POSTURE}x posture). He says so once a fight (a Void Fist NPC tells a weaker player). The drill
+ *       counts kicks landed.</li>
  *   <li><b>Earth Splitter</b> (the third lesson): Root's finisher becomes the stomp and the rising twist as one blow,
  *       through any guard.</li>
- *   <li>The Stomp and Earth Splitter crack the ground round him as the foot plants ({@link #shock}); the air barrage
- *       and Void Tempest leave the ground ({@value #HOP} up); gold specks gather at his hands as the bar fills.</li>
+ *   <li>The air barrage and Void Tempest leave the ground: he hops {@value #HOP_LEAD} ticks before the first kick. Gold
+ *       specks gather at his hands past half a bar.</li>
  * </ul>
  */
 public final class VoidFistStyle {
@@ -62,15 +68,24 @@ public final class VoidFistStyle {
     public static final float TORQUE_HARD_POINT = 20f;
     public static final int TORQUE_IDLE_TICKS = 40;
     public static final float TORQUE_BLEED = 2f;
-    /** A released finisher hits this much harder on top (1.6x). */
-    public static final float TORQUE_RELEASE_MAX = 0.6f;
+    /** A released finisher (a full bar) hits this many times as hard. */
+    public static final float RELEASE_DAMAGE = 1.6f;
     public static final float HARD_POINT_POSTURE = 8f, HARD_POINT_PERFECT_POSTURE = 18f;
-    /** With Hard Point, a held guard (not a parry) lets this share of a guarded blow through. */
+    /** After a Hard Point parry the arm stays hard this long; a held guard then lets this share of a blow through. */
+    public static final int HARD_POINT_HOLD = 20;
     public static final float HARD_POINT_GLANCE = 0.75f;
-    public static final float LEGS_ONLY_SLOW = 1.25f, LEGS_ONLY_TORQUE = 1.5f;
-    /** The barrage's hop (blocks a tick, up), and how far into the wind-up Earth Splitter's foot plants (its animation). */
+    public static final float LEGS_ONLY_SLOW = 1.25f, LEGS_ONLY_DAMAGE = 0.85f, LEGS_ONLY_POSTURE = 1.5f;
+    /** The barrage's hop (blocks a tick, up), given this many ticks before the first kick. */
     public static final double HOP = 0.32;
+    public static final int HOP_LEAD = 2;
+    /** How far into Earth Splitter's wind-up the foot plants (its animation, gen_flow_styles.stomp_rise's plant). */
     public static final float STOMP_PLANT = 0.62f;
+    /** The stomp's quake: posture to everyone else standing within this many blocks (more from Earth Splitter). */
+    public static final float SHOCK_POSTURE = 6f, SHOCK_POSTURE_BIG = 10f;
+    public static final double SHOCK_RADIUS = 2.0;
+    /** The Rising Dragon straight after a Stomp that landed (within this many ticks) hits this much harder. */
+    public static final int LINK_TICKS = 30;
+    public static final float LINK_DAMAGE = 1.25f;
 
     /** The kicks Legs Only swaps in; with every other kick they count for Suiryu's second drill. */
     public static final java.util.Set<ResourceLocation> LEGS_KICKS = java.util.Set.of(move("snap_kick"), move("switch_kick"),
@@ -78,7 +93,7 @@ public final class VoidFistStyle {
     public static final java.util.Set<ResourceLocation> KICKS = java.util.Set.of(move("snap_kick"), move("switch_kick"),
             move("coil_roundhouse"), move("corkscrew_kick"), move("lazy_kick"), move("spin_kick"), move("air_barrage"),
             move("heel_drop"), move("void_tempest"), move("darting_kick"), move("root_breaker"));
-    public static final ResourceLocation VOID_TEMPEST = move("void_tempest");
+    public static final ResourceLocation VOID_TEMPEST = move("void_tempest"), RISING_DRAGON = move("rising_dragon");
 
     private VoidFistStyle() {}
 
@@ -91,11 +106,11 @@ public final class VoidFistStyle {
         float torque;
         long lastLanded = Long.MIN_VALUE;
         /** The Torque a finisher took with it as it started, and which finisher (its hits use it, then it's gone). */
-        float released;
         ResourceLocation releasing;
-        boolean releasePaid, fullShown, legsShown;
+        boolean releasePaid, fullShown, legsShown, linked;
+        long hardUntil = Long.MIN_VALUE, stompLanded = Long.MIN_VALUE;
         /** The move (its serial) that last wound the bar, and the blow (attacker and serial) that last shook it. */
-        int woundSerial = -1, shakenBy = -1, shakenSerial = -1, shockSerial = -1, legsSerial = -1;
+        int woundSerial = -1, shakenBy = -1, shakenSerial = -1, shockSerial = -1, hopSerial = -1;
     }
 
     static Fight fight(CombatState state) {
@@ -127,12 +142,19 @@ public final class VoidFistStyle {
         Fight f = fight(state);
         f.woundSerial = -1;
         f.shakenBy = -1;
+        f.shakenSerial = -1;
     }
 
-    /** What the finisher now under way carries (0 if none). */
-    public static float releasing(CombatState state) {
+    /** Whether the finisher now under way is a release (a full bar let go). */
+    public static boolean releasing(CombatState state) {
         Fight f = state == null || state.fight == null ? null : state.fight.styleStateIfPresent(Fight.class);
-        return f == null || f.releasing == null ? 0f : f.released;
+        return f != null && f.releasing != null;
+    }
+
+    /** Whether the release under way has paid out (landed clean). */
+    public static boolean releasePaid(CombatState state) {
+        Fight f = state == null || state.fight == null ? null : state.fight.styleStateIfPresent(Fight.class);
+        return f != null && f.releasing != null && f.releasePaid;
     }
 
     /** Whether {@code entity} fights {@code foe} with the legs alone (the second lesson, a slower foe). */
@@ -162,7 +184,22 @@ public final class VoidFistStyle {
         @Override
         public float damageMultiplier(LivingEntity attacker, CombatState state, ResourceLocation moveId) {
             Fight f = state.fight == null ? null : state.fight.styleStateIfPresent(Fight.class);
-            return f != null && f.releasing != null && f.releasing.equals(moveId) ? 1f + TORQUE_RELEASE_MAX * f.released / TORQUE_MAX : 1f;
+            if (f == null) {
+                return LEGS_KICKS.contains(moveId) ? LEGS_ONLY_DAMAGE : 1f;
+            }
+            float m = f.releasing != null && f.releasing.equals(moveId) ? RELEASE_DAMAGE : 1f;
+            if (RISING_DRAGON.equals(moveId) && f.linked) {
+                m *= LINK_DAMAGE;
+            }
+            if (LEGS_KICKS.contains(moveId)) {
+                m *= LEGS_ONLY_DAMAGE; // holding back
+            }
+            return m;
+        }
+
+        @Override
+        public float postureMultiplier(CombatState state) {
+            return state != null && LEGS_KICKS.contains(state.moveId()) ? LEGS_ONLY_POSTURE : 1f; // but wearing the guard down
         }
 
         @Override
@@ -213,7 +250,9 @@ public final class VoidFistStyle {
 
         @Override
         public float guardGlance(LivingEntity defender, CombatState state, LivingEntity attacker) {
-            return isVoidFist(defender) && knows(defender, PERK_HARD_POINT) ? HARD_POINT_GLANCE : 1f;
+            Fight f = state.fight == null ? null : state.fight.styleStateIfPresent(Fight.class);
+            return f != null && isVoidFist(defender) && knows(defender, PERK_HARD_POINT)
+                    && defender.level().getGameTime() < f.hardUntil ? HARD_POINT_GLANCE : 1f;
         }
 
         @Override
@@ -222,11 +261,18 @@ public final class VoidFistStyle {
             if (f.torque > 0f && f.lastLanded != Long.MIN_VALUE && now - f.lastLanded > TORQUE_IDLE_TICKS) {
                 f.torque = Math.max(0f, f.torque - TORQUE_BLEED);
             }
+            if (f.torque < TORQUE_MAX * 0.9f) {
+                f.fullShown = false; // a bar that bled and fills again says so again
+            }
             if (f.torque >= TORQUE_MAX * 0.5f && now % (f.torque >= TORQUE_MAX ? 4 : 8) == 0
                     && entity.level() instanceof ServerLevel level) {
-                // the coil, seen: gold specks gathering at the hands (faster with a full bar)
-                Vec3 at = entity.position().add(0, 1.0, 0).add(Vec3.directionFromRotation(0, entity.getYHeadRot()).scale(0.35));
-                Vfx.burst(level, Vfx.glow(PALETTE.accent(), PALETTE.mid(), 0.12f, 0.04f, 8), at, f.torque >= TORQUE_MAX ? 3 : 1, 0.25, 0.01);
+                // the coil, seen: gold specks gathering at both hands (faster with a full bar)
+                Vec3 fwd = Vec3.directionFromRotation(0, entity.getYRot()).scale(0.3);
+                Vec3 side = new Vec3(-fwd.z, 0, fwd.x);
+                Vec3 chest = entity.position().add(0, 1.05, 0).add(fwd);
+                int n = f.torque >= TORQUE_MAX ? 2 : 1;
+                Vfx.burst(level, Vfx.glow(PALETTE.accent(), PALETTE.mid(), 0.12f, 0.04f, 8), chest.add(side), n, 0.08, 0.01);
+                Vfx.burst(level, Vfx.glow(PALETTE.accent(), PALETTE.mid(), 0.12f, 0.04f, 8), chest.subtract(side), n, 0.08, 0.01);
             }
         }
 
@@ -236,7 +282,20 @@ public final class VoidFistStyle {
                 return;
             }
             Fight f = state.fight.styleStateIfPresent(Fight.class);
-            if (f == null || f.shockSerial == state.moveSerial()) {
+            if (f == null) {
+                return;
+            }
+            if ((AIR_BARRAGE.equals(state.moveId()) || VOID_TEMPEST.equals(state.moveId())) && f.hopSerial != state.moveSerial()
+                    && state.phase() == CombatPhase.WINDUP && CombatSystem.phaseTicksLeft(entity, state) <= HOP_LEAD) {
+                // up off the ground just before the first kick, so the kicks are thrown in the air
+                f.hopSerial = state.moveSerial();
+                if (entity.onGround()) {
+                    Vec3 v = entity.getDeltaMovement();
+                    entity.setDeltaMovement(v.x, Math.max(v.y, HOP), v.z);
+                    entity.hurtMarked = true;
+                }
+            }
+            if (f.shockSerial == state.moveSerial()) {
                 return;
             }
             boolean stomp = STOMP.equals(state.moveId()) && state.phase() == CombatPhase.ACTIVE;
@@ -254,7 +313,9 @@ public final class VoidFistStyle {
             if (f != null) {
                 f.torque = 0f; // no banking a full bar behind a weapon
                 f.releasing = null;
-                f.released = 0f;
+                f.releasePaid = false;
+                f.fullShown = false;
+                f.linked = false;
             }
         }
 
@@ -265,7 +326,7 @@ public final class VoidFistStyle {
 
         @Override
         public int trailColour(LivingEntity entity, CombatState state, ResourceLocation moveId, int base) {
-            return releasing(state) > 0f ? PALETTE.accent() : base;
+            return releasing(state) ? PALETTE.accent() : base;
         }
 
         @Override
@@ -279,8 +340,8 @@ public final class VoidFistStyle {
         if (!(LOOSE.equals(position.id()) || COIL.equals(position.id())) || !("light".equals(slot) || "heavy".equals(slot))) {
             return null;
         }
-        if (!legsOnly(entity, FlowSystem.partner(entity, state))) {
-            return null;
+        if (!legsOnly(entity, FlowSystem.partner(entity, state)) || FlowSystem.playerDeck(entity, position.id(), slot) != null) {
+            return null; // a player's own pick for the slot wins
         }
         boolean loose = LOOSE.equals(position.id());
         return move("light".equals(slot) ? (loose ? "snap_kick" : "coil_roundhouse") : (loose ? "switch_kick" : "corkscrew_kick"));
@@ -289,21 +350,17 @@ public final class VoidFistStyle {
     static void onMoveStart(LivingEntity entity, CombatState state, ResourceLocation id, MoveFlow flow) {
         Fight f = fight(state);
         f.releasing = null;
-        f.released = 0f;
+        f.releasePaid = false;
+        f.linked = RISING_DRAGON.equals(id) && entity.level().getGameTime() - f.stompLanded <= LINK_TICKS;
+        if (f.linked && entity.level() instanceof ServerLevel level) {
+            Vfx.spiral(level, entity.position().add(0, 0.2, 0), PALETTE, 0.6f, 1.6f, 1.2f); // the twist rising off the stomp
+        }
         if (flow != null && flow.weight() == MoveFlow.Weight.FINISHER && id != null && id.getPath().startsWith("void_fist/")
                 && f.torque >= TORQUE_MAX) {
             // a full bar: this finisher lets it all go (the bar empties now; the payoff comes on its first clean contact)
-            f.released = f.torque;
             f.releasing = id;
-            f.releasePaid = false;
             f.torque = 0f;
             f.fullShown = false;
-        }
-        if ((AIR_BARRAGE.equals(id) || VOID_TEMPEST.equals(id)) && entity.onGround()) {
-            // he really leaves the ground for the spinning kicks
-            Vec3 v = entity.getDeltaMovement();
-            entity.setDeltaMovement(v.x, Math.max(v.y, HOP), v.z);
-            entity.hurtMarked = true;
         }
         if (id != null && LEGS_KICKS.contains(id) && !f.legsShown) {
             f.legsShown = true;
@@ -323,7 +380,7 @@ public final class VoidFistStyle {
         if (f.releasing != null && f.releasing.equals(moveId)) {
             if (!guarded && !f.releasePaid) {
                 f.releasePaid = true;
-                release(attacker, target, f.released);
+                release(attacker, target);
             }
             return; // a release winds nothing
         }
@@ -335,10 +392,10 @@ public final class VoidFistStyle {
         CombatMove move = CombatData.move(moveId);
         MoveFlow.Weight weight = move == null ? null : move.flow().map(MoveFlow::weight).orElse(null);
         float gain = guarded ? TORQUE_GUARDED : weight == MoveFlow.Weight.BREAK || weight == MoveFlow.Weight.FINISHER ? TORQUE_BREAK : TORQUE_HIT;
-        if (LEGS_KICKS.contains(moveId)) {
-            gain *= LEGS_ONLY_TORQUE; // toying with them winds the coil faster
-        }
         addTorque(attacker, f, gain);
+        if (STOMP.equals(moveId) && !guarded) {
+            f.stompLanded = attacker.level().getGameTime();
+        }
         if (!guarded && KICKS.contains(moveId) && attacker instanceof Player player) {
             Apprentices.progress(player, EVENT_KICK, 1f);
         }
@@ -346,8 +403,8 @@ public final class VoidFistStyle {
 
     /** Hard Point: a parry meets a hardened forearm; the blow's arm jars on it. The drill counts every parry in the style. */
     static void hardPoint(LivingEntity defender, CombatState state, LivingEntity attacker, boolean perfect) {
-        if (!isVoidFist(defender)) {
-            return;
+        if (!isVoidFist(defender) || attacker == null || !FlowSystem.worthMastering(attacker)) {
+            return; // only a real opponent: no farming the drill on a chicken
         }
         if (defender instanceof Player player) {
             Apprentices.progress(player, EVENT_HARD_POINT, 1f);
@@ -356,11 +413,10 @@ public final class VoidFistStyle {
             return;
         }
         Fight f = fight(state);
+        f.hardUntil = defender.level().getGameTime() + HARD_POINT_HOLD;
         f.lastLanded = defender.level().getGameTime(); // a held block is part of the flow: the bar doesn't bleed
         addTorque(defender, f, TORQUE_HARD_POINT * (perfect ? 1f : 0.5f));
-        if (attacker != null) {
-            CombatSystem.addPostureDamage(attacker, perfect ? HARD_POINT_PERFECT_POSTURE : HARD_POINT_POSTURE);
-        }
+        CombatSystem.addPostureDamage(attacker, perfect ? HARD_POINT_PERFECT_POSTURE : HARD_POINT_POSTURE);
         if (defender.level() instanceof ServerLevel level) {
             Vec3 at = defender.position().add(0, 1.2, 0).add(Vec3.directionFromRotation(0, defender.getYHeadRot()).scale(0.5));
             Vfx.burst(level, Vfx.glow(STONE, 0x3A3A38, 0.3f, 0.08f, 6), at, perfect ? 10 : 6, 0.15, 0.02);
@@ -372,10 +428,10 @@ public final class VoidFistStyle {
         }
     }
 
-    /** The foot plants: the ground cracks round him (dust, a stone ring, the block's own break sound). */
+    /** The foot plants: the ground cracks round him (dust, a stone ring, the block's sound) and shakes those standing near. */
     static void shock(LivingEntity entity, boolean big) {
-        if (!(entity.level() instanceof ServerLevel level)) {
-            return;
+        if (!(entity.level() instanceof ServerLevel level) || !entity.onGround()) {
+            return; // a stomp in the air plants nothing
         }
         Vec3 feet = entity.position().add(0, 0.05, 0);
         net.minecraft.world.level.block.state.BlockState ground = level.getBlockState(entity.blockPosition().below());
@@ -386,14 +442,18 @@ public final class VoidFistStyle {
         Vfx.burst(level, Vfx.ring(STONE, big ? 2.2f : 1.4f, 10), feet, 1, 0, 0);
         level.playSound(null, entity.getX(), entity.getY(), entity.getZ(), SoundEvents.STONE_BREAK, SoundSource.PLAYERS,
                 big ? 1.2f : 0.9f, big ? 0.6f : 0.75f);
+        for (LivingEntity near : level.getEntitiesOfClass(LivingEntity.class, entity.getBoundingBox().inflate(SHOCK_RADIUS, 0.5, SHOCK_RADIUS),
+                e -> e != entity && e.isAlive() && e.onGround() && e.distanceToSqr(entity) <= SHOCK_RADIUS * SHOCK_RADIUS)) {
+            CombatSystem.addPostureDamage(near, big ? SHOCK_POSTURE_BIG : SHOCK_POSTURE); // the ground jumps under them
+        }
     }
 
     /** A release lands: the coil let go in one blow (a gold ring and spiral at the impact, the word, Suiryu's drill). */
-    static void release(LivingEntity entity, LivingEntity target, float torque) {
+    static void release(LivingEntity entity, LivingEntity target) {
         if (entity.level() instanceof ServerLevel level) {
             Vec3 at = target == null ? entity.position() : target.position();
             Vfx.burst(level, Vfx.ring(PALETTE.accent(), 1.6f, 10), at.add(0, 0.1, 0), 1, 0, 0);
-            Vfx.spiral(level, at.add(0, 0.4, 0), PALETTE, 0.8f, 1.2f, torque / TORQUE_MAX * 1.5f);
+            Vfx.spiral(level, at.add(0, 0.4, 0), PALETTE, 0.8f, 1.2f, 1.5f);
             level.playSound(null, entity.getX(), entity.getY(), entity.getZ(), SoundEvents.PLAYER_ATTACK_STRONG,
                     SoundSource.PLAYERS, 0.9f, 0.7f);
         }

@@ -867,27 +867,36 @@ moves, 4 positions, strings of 5); the rules are `VoidFistStyle`'s hooks. Void F
   the Rising Dragon, the twisting rising punch that follows the stomp; Root Breaker knocks down) and **Spin** (up on
   the toes; Spin Kick, the Air Barrage, Heel Drop; Void Tempest). Openers: Darting Kick and Flying Knee; counter Hard
   Return.
-- **The air barrage:** four kicks (`palms` 4), one a beat: he hops off the ground (`HOP`), turns a full turn between
-  kicks through a tucked chamber, and every kick snaps out facing the target on the beat the game lands it
-  (`kick_barrage` in the generator). Void Tempest is three kicks, the last waiting a tick. Per kick they are light
-  (the barrage about a heavy break in all, Void Tempest about a finisher).
-- **The whole-body twist:** Twisting Cross, Corkscrew, Dragon Twist and Void Spiral wind the body itself back and
-  turn it through the blow, the rear foot pivoting (`whole_body`); every flow-style stance holds a square body turn,
-  and `check_moves.py` fails a move that starts or ends turned off square.
-- **The stomp:** the knee raised, the foot driven down, the ground cracking round him (block dust, a stone ring and
-  the block's sound, `VoidFistStyle.shock`) on the Stomp's hit and as Earth Splitter's foot plants.
+- **The air barrage:** four kicks (`palms` 4), one a beat: he hops off the ground just before the first kick
+  (`HOP`, `HOP_LEAD`), turns half a turn a beat, and the kicks take turns: a front kick facing the target, then a
+  spinning back kick with his back to it, the heel driven out behind him, every kick snapped on the beat the game lands
+  it (`kick_barrage`; its yaw keys a quarter turn apart, so the client's body spring can't spin the wrong way). Void
+  Tempest is three kicks, the last waiting a tick. Per kick they are light (the barrage about a heavy break in all,
+  Void Tempest about a finisher).
+- **The whole-body twist:** Twisting Cross, Corkscrew, Dragon Twist, Rising Dragon and Void Spiral wind the body itself
+  back with the shoulders and turn it through with them, the rear foot pivoting, the punching arm's yaw taking the extra
+  turn back out so the fist meets the target (`whole_body`). Every flow-style stance holds a square body turn, and
+  `check_moves.py` fails a move that starts or ends turned off square, or a crouched key turned past 20 degrees (where
+  the client stops planting the feet and they sink).
+- **The stomp:** the knee raised, the foot driven down, the ground cracking round him (block dust, a stone ring, the
+  block's sound, and 6 posture, 10 from Earth Splitter, to anyone else standing within 2 blocks: `VoidFistStyle.shock`)
+  on the Stomp's hit and as Earth Splitter's foot plants. The Rising Dragon, the twisting rising punch, thrown within
+  30 ticks of a Stomp that landed hits 1.25x with a gold spiral (the canon pair).
 - **Torque** (0–100, the constant flow): each move that lands clean winds it once, however many kicks or targets it
   touches (+8, a break or a plain finisher +14, into a guard +3; never on a dummy or an animal); each blow that lands
-  on him clean takes 30, once per move; two seconds without landing anything and it bleeds 2 a tick. It carries
+  on him clean takes 30, once per blow; two seconds without landing anything and it bleeds 2 a tick. It carries
   through strings: a finisher stays plain until the bar is full. With a full bar the next finisher releases it: the
-  bar empties as it starts and its hits do 1.6x; the gold ring, the word and Suiryu's drill come on its first clean
-  contact, so a whiffed or guarded release is wasted. Gold specks gather at his hands past half a bar. Leaving the
-  style empties it.
+  bar empties as it starts and its hits do 1.6x (a guard takes them too); the gold ring, the word and Suiryu's drill
+  come on its first clean contact, so a whiffed or guarded release pays nothing. Gold specks gather at both hands past
+  half a bar. Leaving the style empties it.
+- **Positions:** Loose stands tall and loose, hands low; Coil is wound on the rear hip (the punching shoulder back,
+  the head turned to the target); Root is low and wide; Spin is up and narrow, arms out like a top.
 - **Suiryu** (`masters/suiryu.json`, `/noirm master spawn noirm:suiryu`): grants the style after a spar, then three
-  lessons: **Hard Point** (drill: 15 parries in the style; every parry is a hardened forearm, 8 posture to the
-  attacker, 18 on a perfect one, and Torque; a held guard lets only 75% through), **Legs Only** (drill: land 40
-  kicks; against a foe slower to read, slow factor 1.25 or more, Loose's and Coil's light and heavy become kicks: no
-  harder, but toying with them winds Torque 1.5x, and he says so once a fight; a Void Fist NPC tells a weaker player
+  lessons: **Hard Point** (drill: 15 parries in the style against real opponents; every parry is a hardened forearm,
+  8 posture to the attacker, 18 on a perfect one, and Torque, and for a second after it a held guard lets only 75%
+  through), **Legs Only** (drill: land 40 kicks; against a foe slower to read, slow factor 1.25 or more, Loose's and
+  Coil's light and heavy become kicks unless a player put their own move in the slot: he holds back, 0.85x damage, but
+  the kicks wear the guard down, 1.5x posture; he says so once a fight, and a Void Fist NPC tells a weaker player
   they aren't worth his fists) and **Earth Splitter** (drill: 5 released finishers that land; Root's finisher becomes
   the stomp and the rising twist as one blow, the fist up through the chin, through any guard, launching). The Legs
   Only kicks can't be picked into a deck (`FlowHooks.pickable`).

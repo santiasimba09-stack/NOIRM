@@ -20,6 +20,13 @@ The third of the five new styles (the owner moved on from Water Stream at review
   and pays on contact, empties when you leave the style; Legs Only winds Torque instead of adding damage, and its
   kicks can't be picked into a deck; the barrage and Void Tempest toned down. `check_moves.py` now reads the flow
   styles from the data and fails a move that starts or ends turned off square (it fixed Garou's Mirror Step too).
+- Review round 2 (5.4 / 4.3 / 6.3 / 5.6) fixes: the twists turn the right way (body with the shoulders, the arm
+  countering so the fist meets the target) in Void Spiral, Earth Splitter and every `whole_body` move; the hop comes
+  just before the first kick; the barrage alternates front kicks and spinning back kicks, half a turn a beat, keys a
+  quarter turn apart; Rising Dragon rises and twists, and hits harder straight after a landed Stomp; the stomp's quake
+  rocks those standing near; Legs Only holds back (softer kicks that wear the guard down) and a player's own deck
+  picks win; Hard Point hardens the guard only for a second after a parry, and only real opponents count; Coil and
+  Spin stances with their own shape; `check_moves.py` fails a crouched key turned past where the feet stay planted.
 
 ## 2026-12-17 — Combat redesign part 2: Water Stream Rock Smashing Fist (PR 51, branch `claude/project-thread-c2oyl7`; protocol unchanged, 66)
 

@@ -333,7 +333,7 @@ public final class FlowSystem {
     }
 
     /** The move the player put in {@code slot} of this position, if it starts from this position. */
-    private static ResourceLocation playerDeck(LivingEntity entity, String position, String slot) {
+    static ResourceLocation playerDeck(LivingEntity entity, String position, String slot) {
         if (!(entity instanceof Player player)) {
             return null;
         }
