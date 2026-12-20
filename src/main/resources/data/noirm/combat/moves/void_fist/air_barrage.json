@@ -7,15 +7,14 @@
     "cancel_after": 3
   },
   "hit": {
-    "damage": 1.74,
-    "posture": 8,
+    "damage": 1.22,
+    "posture": 5,
     "range": 2.8,
     "arc": 150,
-    "knockback": 0.2,
+    "knockback": 0.1,
     "hitstun": 8,
     "hitstop": 1,
-    "shake": 0.3,
-    "lift": 0.2
+    "shake": 0.3
   },
   "flow": {
     "from": "spin",

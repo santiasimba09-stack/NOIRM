@@ -7528,7 +7528,7 @@
   "command.noirm.flow.water": "Flujo fijado en %s.",
   "command.noirm.flow.not_water_stream": "Solo quien pelea con el Torrente de Agua tiene barra de Flujo. Prueba /noirm style set water_stream.",
   "style.noirm.void_fist": "Puño del Vacío",
-  "style.noirm.void_fist.desc": "El Puño del Vacío de Suiryu: el máximo daño con un flujo constante, todo el cuerpo girando detrás de cada golpe. Los golpes que aciertas cargan Torsión; un remate la suelta toda de una vez.",
+  "style.noirm.void_fist.desc": "El Puño del Vacío de Suiryu: el máximo daño con un flujo constante, todo el cuerpo girando detrás de cada golpe. Cada movimiento que acierta carga Torsión a lo largo de las cadenas; con la barra llena, tu próximo remate la suelta toda.",
   "flow.noirm.position.loose": "Suelto",
   "flow.noirm.position.coil": "Enrosque",
   "flow.noirm.position.root": "Raíz",
@@ -7565,12 +7565,13 @@
   "master.noirm.suiryu": "Suiryu",
   "master.noirm.suiryu.greeting": "¿Artes marciales? La verdad, se trata de ganar sin sudar. ...Bueno. Entrena conmigo, y si logras que me esfuerce, te enseño el Puño del Vacío.",
   "perk.noirm.void_fist_hard_point": "Punto Duro",
-  "perk.noirm.void_fist_hard_point.got": "Cada parada es un antebrazo endurecido: el brazo del atacante choca contra él (pierde postura) y tú cargas Torsión.",
+  "perk.noirm.void_fist_hard_point.got": "Cada parada es un antebrazo endurecido: el brazo del atacante choca contra él (pierde postura) y tú cargas Torsión; una guardia sostenida deja pasar menos.",
   "perk.noirm.void_fist_legs_only": "Solo Piernas",
-  "perk.noirm.void_fist_legs_only.got": "Contra un rival más lento, el ligero y el pesado de Suelto y Enrosque se vuelven patadas, y cada golpe pega un 10% más.",
+  "perk.noirm.void_fist_legs_only.got": "Contra un rival más lento, el ligero y el pesado de Suelto y Enrosque se vuelven patadas, y jugar con él carga la Torsión la mitad más rápido.",
   "perk.noirm.void_fist_earth_splitter": "Parte Tierra",
   "perk.noirm.void_fist_earth_splitter.got": "El remate de Raíz ahora es Parte Tierra: el pisotón y el giro ascendente en un solo golpe, a través de cualquier guardia.",
-  "apprentice.noirm.event.hard_point": "bloquea golpes con Punto Duro (parada)",
-  "apprentice.noirm.event.torque_full": "llena la barra de Torsión en un combate",
-  "apprentice.noirm.event.torque_release": "suelta 80 o más de Torsión con un remate"
+  "apprentice.noirm.event.hard_point": "para golpes con el Puño del Vacío",
+  "apprentice.noirm.event.torque_release": "acierta un remate con la barra de Torsión llena",
+  "message.noirm.void_fist.legs_taunt": "%s: No vales mis puños.",
+  "apprentice.noirm.event.void_kick": "acierta patadas con el Puño del Vacío"
 }

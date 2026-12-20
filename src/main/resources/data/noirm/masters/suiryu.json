@@ -40,8 +40,8 @@
       "trial": [
         {
           "type": "drill",
-          "event": "torque_full",
-          "amount": 5
+          "event": "void_kick",
+          "amount": 40
         },
         {
           "type": "spar"
@@ -58,7 +58,7 @@
         {
           "type": "drill",
           "event": "torque_release",
-          "amount": 10
+          "amount": 5
         },
         {
           "type": "spar"

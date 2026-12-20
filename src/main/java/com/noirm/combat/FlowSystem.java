@@ -320,7 +320,8 @@ public final class FlowSystem {
                 || !id.getNamespace().equals(styleId.getNamespace()) || !id.getPath().startsWith(styleId.getPath() + "/")
                 || move.flow().get().weight() == MoveFlow.Weight.FINISHER
                 || id.equals(style.openers().get(AttackInput.FORWARD_LIGHT)) || id.equals(style.openers().get(AttackInput.FORWARD_HEAVY))
-                || style.counter().map(id::equals).orElse(false)) {
+                || style.counter().map(id::equals).orElse(false)
+                || !HOOKS.getOrDefault(styleId, FlowHooks.NONE).pickable(id)) {
             return false;
         }
         boolean inMode = false, inBase = false;

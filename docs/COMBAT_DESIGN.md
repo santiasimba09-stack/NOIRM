@@ -867,19 +867,30 @@ moves, 4 positions, strings of 5); the rules are `VoidFistStyle`'s hooks. Void F
   the Rising Dragon, the twisting rising punch that follows the stomp; Root Breaker knocks down) and **Spin** (up on
   the toes; Spin Kick, the Air Barrage, Heel Drop; Void Tempest). Openers: Darting Kick and Flying Knee; counter Hard
   Return.
-- **The air barrage:** four kicks (`palms` 4), one a beat, the body turning a further step on each and the legs
-  tucked between (`kick_barrage` in the generator snaps every kick on the beat the game lands it). Void Tempest is
-  three kicks over a full three turns, the last one waiting a tick.
-- **Torque** (0–100, the bar): a clean hit +8, a break +14, a blow into a guard +3; a clean hit taken −30; two
-  seconds without landing anything and it bleeds 2 a tick. A many-kick move winds once. A finisher takes the whole bar
-  with it as it starts: its hits do 1 + 0.6 × Torque/100 (1.6x at full), and the bar is empty. A release from 80 or
-  more throws a gold ring and spiral at his feet.
+- **The air barrage:** four kicks (`palms` 4), one a beat: he hops off the ground (`HOP`), turns a full turn between
+  kicks through a tucked chamber, and every kick snaps out facing the target on the beat the game lands it
+  (`kick_barrage` in the generator). Void Tempest is three kicks, the last waiting a tick. Per kick they are light
+  (the barrage about a heavy break in all, Void Tempest about a finisher).
+- **The whole-body twist:** Twisting Cross, Corkscrew, Dragon Twist and Void Spiral wind the body itself back and
+  turn it through the blow, the rear foot pivoting (`whole_body`); every flow-style stance holds a square body turn,
+  and `check_moves.py` fails a move that starts or ends turned off square.
+- **The stomp:** the knee raised, the foot driven down, the ground cracking round him (block dust, a stone ring and
+  the block's sound, `VoidFistStyle.shock`) on the Stomp's hit and as Earth Splitter's foot plants.
+- **Torque** (0–100, the constant flow): each move that lands clean winds it once, however many kicks or targets it
+  touches (+8, a break or a plain finisher +14, into a guard +3; never on a dummy or an animal); each blow that lands
+  on him clean takes 30, once per move; two seconds without landing anything and it bleeds 2 a tick. It carries
+  through strings: a finisher stays plain until the bar is full. With a full bar the next finisher releases it: the
+  bar empties as it starts and its hits do 1.6x; the gold ring, the word and Suiryu's drill come on its first clean
+  contact, so a whiffed or guarded release is wasted. Gold specks gather at his hands past half a bar. Leaving the
+  style empties it.
 - **Suiryu** (`masters/suiryu.json`, `/noirm master spawn noirm:suiryu`): grants the style after a spar, then three
-  lessons: **Hard Point** (drill: 15 parries; every parry is a hardened forearm, 8 posture to the attacker, 18 on a
-  perfect one, and Torque), **Legs Only** (drill: fill the bar 5 times; against a foe slower to read, slow factor
-  1.25 or more, Loose's and Coil's light and heavy become kicks and every blow hits 10% harder, told once a fight) and
-  **Earth Splitter** (drill: 10 big releases; Root's finisher becomes the stomp and the rising twist as one blow,
-  through any guard, launching).
+  lessons: **Hard Point** (drill: 15 parries in the style; every parry is a hardened forearm, 8 posture to the
+  attacker, 18 on a perfect one, and Torque; a held guard lets only 75% through), **Legs Only** (drill: land 40
+  kicks; against a foe slower to read, slow factor 1.25 or more, Loose's and Coil's light and heavy become kicks: no
+  harder, but toying with them winds Torque 1.5x, and he says so once a fight; a Void Fist NPC tells a weaker player
+  they aren't worth his fists) and **Earth Splitter** (drill: 5 released finishers that land; Root's finisher becomes
+  the stomp and the rising twist as one blow, the fist up through the chin, through any guard, launching). The Legs
+  Only kicks can't be picked into a deck (`FlowHooks.pickable`).
 
 **Still to build:** Silent Killing, Strong Fist; weapon decks (B20); Garou and Silver Fang turning up in
 the world by themselves (for now `/noirm master spawn`). Open for the owner: whether Water Stream should be the Hero

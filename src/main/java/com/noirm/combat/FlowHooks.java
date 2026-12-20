@@ -70,6 +70,14 @@ public interface FlowHooks {
         return true;
     }
 
+    /**
+     * Whether a player may put this style's {@code moveId} in a deck slot of their own (the deck picker,
+     * {@link FlowSystem#deckable}). False for a move a lesson swaps in by itself (Void Fist's Legs Only kicks).
+     */
+    default boolean pickable(ResourceLocation moveId) {
+        return true;
+    }
+
     /** Whether this fighter's blow with {@code moveId}, landing now, breaks a guard (the ultimate's last palm). */
     default boolean breaksGuard(LivingEntity attacker, CombatState state, ResourceLocation moveId) {
         return false;

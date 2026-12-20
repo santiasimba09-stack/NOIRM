@@ -67,62 +67,99 @@ public final class VoidFistGameTests {
         helper.succeed();
     }
 
-    /** Clean hits wind Torque (a break more, a guarded blow a little); a clean hit taken shakes it loose. */
+    /** Every lesson of Suiryu's teaches something the game knows (a perk missing from MasterPerks can't be learned). */
+    @GameTest(template = "empty")
+    public static void suiryusLessonsAreReal(GameTestHelper helper) {
+        com.noirm.master.MasterDefinition suiryu = com.noirm.master.MasterData.get(ResourceLocation.tryParse(SUIRYU));
+        helper.assertTrue(suiryu != null && suiryu.lessons().size() == 3, "Suiryu teaches three lessons");
+        for (com.noirm.master.MasterDefinition.Lesson lesson : suiryu.lessons()) {
+            helper.assertTrue(MasterPerks.known(lesson), "a real perk: " + lesson.id());
+        }
+        // and every master's perk or service lesson, so the next style's can't slip through the same way
+        com.noirm.master.MasterData.all().forEach((id, def) -> def.lessons().forEach(lesson -> {
+            if (!lesson.teachesJutsu() && !lesson.teachesStyle()) {
+                helper.assertTrue(MasterPerks.known(lesson), id + "'s lesson " + lesson.id() + " teaches a perk or service the game knows");
+            }
+        }));
+        helper.assertTrue(CombatData.move(VoidFistStyle.EARTH_SPLITTER).hit().guardBreak(), "Earth Splitter goes through any guard");
+        helper.assertFalse(FlowSystem.deckable(VoidFistStyle.STYLE, Noirm.id("void_fist/snap_kick")),
+                "the Legs Only kicks are the lesson's, not a deck pick");
+        helper.assertTrue(FlowSystem.deckable(VoidFistStyle.STYLE, Noirm.id("void_fist/heel_drop")), "Spin's own kicks are");
+        helper.succeed();
+    }
+
+    /** Each landed move winds Torque once (a break more, a guarded blow a little); a clean blow taken shakes it loose. */
     @GameTest(template = "empty")
     public static void torqueWindsAndShakesLoose(GameTestHelper helper) {
         SparringNinja vf = ninja(helper, "void_fist", 1.5f, 0.5f);
         SparringNinja foe = ninja(helper, "basic", 1.5f, 1.7f);
+        SparringNinja other = ninja(helper, "basic", 0.5f, 1.7f);
         CombatState state = CombatStates.get(vf);
-        VoidFistStyle.HOOKS.onHitLanded(vf, state, foe, Noirm.id("void_fist/flick_jab"), false);
+        ResourceLocation jab = Noirm.id("void_fist/flick_jab");
+        VoidFistStyle.HOOKS.onHitLanded(vf, state, foe, jab, false);
         near(helper, VoidFistStyle.TORQUE_HIT, VoidFistStyle.torque(state), "a jab winds it");
+        VoidFistStyle.HOOKS.onHitLanded(vf, state, other, jab, false);
+        near(helper, VoidFistStyle.TORQUE_HIT, VoidFistStyle.torque(state), "the same move on a second foe winds nothing more");
+        VoidFistStyle.newMove(state);
         VoidFistStyle.HOOKS.onHitLanded(vf, state, foe, Noirm.id("void_fist/corkscrew"), false);
         near(helper, VoidFistStyle.TORQUE_HIT + VoidFistStyle.TORQUE_BREAK, VoidFistStyle.torque(state), "a break winds more");
-        VoidFistStyle.HOOKS.onHitLanded(vf, state, foe, Noirm.id("void_fist/flick_jab"), true);
-        near(helper, VoidFistStyle.TORQUE_HIT + VoidFistStyle.TORQUE_BREAK + VoidFistStyle.TORQUE_GUARDED, VoidFistStyle.torque(state),
-                "into a guard: a little");
-        VoidFistStyle.HOOKS.onHitTaken(vf, state, foe, CombatStates.get(foe), Noirm.id("basic/jab"),
-                CombatData.move(Noirm.id("basic/jab")), true);
+        VoidFistStyle.newMove(state);
+        VoidFistStyle.HOOKS.onHitLanded(vf, state, foe, jab, true);
+        near(helper, 25f, VoidFistStyle.torque(state), "into a guard: a little");
+        CombatState foeState = CombatStates.get(foe);
+        CombatMove basicJab = CombatData.move(Noirm.id("basic/jab"));
+        VoidFistStyle.HOOKS.onHitTaken(vf, state, foe, foeState, Noirm.id("basic/jab"), basicJab, true);
         near(helper, 25f, VoidFistStyle.torque(state), "a blow he guards costs nothing");
-        VoidFistStyle.HOOKS.onHitTaken(vf, state, foe, CombatStates.get(foe), Noirm.id("basic/jab"),
-                CombatData.move(Noirm.id("basic/jab")), false);
-        near(helper, 0f, VoidFistStyle.torque(state), "a clean hit taken shakes it loose (never below 0)");
+        VoidFistStyle.setTorque(vf, 70f);
+        VoidFistStyle.HOOKS.onHitTaken(vf, state, foe, foeState, Noirm.id("basic/jab"), basicJab, false);
+        VoidFistStyle.HOOKS.onHitTaken(vf, state, foe, foeState, Noirm.id("basic/jab"), basicJab, false);
+        near(helper, 70f - VoidFistStyle.TORQUE_HIT_TAKEN, VoidFistStyle.torque(state), "one blow (a flood's palms) shakes it once");
+        VoidFistStyle.newMove(state);
+        VoidFistStyle.HOOKS.onHitTaken(vf, state, foe, foeState, Noirm.id("basic/jab"), basicJab, false);
+        VoidFistStyle.HOOKS.onHitTaken(vf, state, foe, foeState, Noirm.id("basic/jab"), basicJab, false);
+        near(helper, 0f, VoidFistStyle.torque(state), "a new blow shakes it again, never below 0");
         VoidFistStyle.setTorque(vf, 99f);
-        VoidFistStyle.HOOKS.onHitLanded(vf, state, foe, Noirm.id("void_fist/flick_jab"), false);
+        VoidFistStyle.newMove(state);
+        VoidFistStyle.HOOKS.onHitLanded(vf, state, foe, jab, false);
         near(helper, VoidFistStyle.TORQUE_MAX, VoidFistStyle.torque(state), "the bar stops at 100");
         vf.discard();
         foe.discard();
+        other.discard();
         helper.succeed();
     }
 
-    /** A finisher takes the whole bar with it: its hits are 1.6x at a full bar, the bar empties, and the next move is plain. */
+    /**
+     * The constant flow: a finisher is plain and keeps the bar until it's full. With a full bar the finisher releases
+     * it: the bar empties as it starts, its hits are 1.6x, and the payoff comes on its first clean contact only.
+     */
     @GameTest(template = "empty")
-    public static void aFinisherReleasesTheBar(GameTestHelper helper) {
+    public static void aFullBarReleases(GameTestHelper helper) {
         SparringNinja vf = ninja(helper, "void_fist", 1.5f, 0.5f);
         SparringNinja foe = ninja(helper, "void_fist", 1.5f, 1.7f);
         CombatState state = CombatStates.get(vf);
         ResourceLocation spiral = Noirm.id("void_fist/void_spiral");
-        VoidFistStyle.setTorque(vf, VoidFistStyle.TORQUE_MAX);
-        near(helper, 1f, VoidFistStyle.HOOKS.damageMultiplier(vf, state, spiral, foe), "a full bar does nothing until it's let go");
+        VoidFistStyle.setTorque(vf, 60f);
         VoidFistStyle.HOOKS.onMoveStart(vf, state, spiral, flow("void_spiral"));
-        near(helper, 0f, VoidFistStyle.torque(state), "the finisher empties the bar");
+        near(helper, 60f, VoidFistStyle.torque(state), "under a full bar the finisher keeps it");
+        near(helper, 1f, VoidFistStyle.HOOKS.damageMultiplier(vf, state, spiral, foe), "and hits plain");
+        VoidFistStyle.HOOKS.onHitLanded(vf, state, foe, spiral, false);
+        near(helper, 60f + VoidFistStyle.TORQUE_BREAK, VoidFistStyle.torque(state), "a plain finisher winds like a break");
+        VoidFistStyle.setTorque(vf, VoidFistStyle.TORQUE_MAX);
+        VoidFistStyle.HOOKS.onMoveStart(vf, state, spiral, flow("void_spiral"));
+        near(helper, 0f, VoidFistStyle.torque(state), "a full bar: the finisher empties it");
         near(helper, 1f + VoidFistStyle.TORQUE_RELEASE_MAX, VoidFistStyle.HOOKS.damageMultiplier(vf, state, spiral, foe),
                 "and its hits carry all of it");
-        VoidFistStyle.HOOKS.onHitLanded(vf, state, foe, spiral, false);
+        VoidFistStyle.HOOKS.onHitLanded(vf, state, foe, spiral, true);
         near(helper, 0f, VoidFistStyle.torque(state), "a release winds nothing");
         ResourceLocation jab = Noirm.id("void_fist/flick_jab");
         VoidFistStyle.HOOKS.onMoveStart(vf, state, jab, flow("flick_jab"));
-        near(helper, 1f, VoidFistStyle.HOOKS.damageMultiplier(vf, state, jab, foe), "the next move is plain");
-        near(helper, 1f, VoidFistStyle.HOOKS.damageMultiplier(vf, state, spiral, foe), "and the release is spent");
-        VoidFistStyle.setTorque(vf, 50f);
-        VoidFistStyle.HOOKS.onMoveStart(vf, state, spiral, flow("void_spiral"));
-        near(helper, 1f + VoidFistStyle.TORQUE_RELEASE_MAX * 0.5f, VoidFistStyle.HOOKS.damageMultiplier(vf, state, spiral, foe),
-                "half a bar, half the bonus");
+        near(helper, 1f, VoidFistStyle.HOOKS.damageMultiplier(vf, state, spiral, foe), "the next move spends the release");
         vf.discard();
         foe.discard();
         helper.succeed();
     }
 
-    /** Torque holds while he keeps landing; two seconds without a blow and it bleeds away. */
+    /** Torque holds while he keeps landing; two seconds without a blow and it bleeds away. Leaving the style empties it. */
     @GameTest(template = "empty")
     public static void torqueBleedsWhenIdle(GameTestHelper helper) {
         SparringNinja vf = ninja(helper, "void_fist", 1.5f, 0.5f);
@@ -135,12 +172,17 @@ public final class VoidFistGameTests {
         near(helper, 50f + VoidFistStyle.TORQUE_HIT, VoidFistStyle.torque(state), "kept while the blows keep coming");
         VoidFistStyle.HOOKS.tick(vf, state, state.fight(), now + VoidFistStyle.TORQUE_IDLE_TICKS + 1);
         near(helper, 50f + VoidFistStyle.TORQUE_HIT - VoidFistStyle.TORQUE_BLEED, VoidFistStyle.torque(state), "then it bleeds");
+        VoidFistStyle.HOOKS.onStyleLeft(vf, state, state.fight());
+        near(helper, 0f, VoidFistStyle.torque(state), "drawing a weapon empties the bar (no banking it)");
         vf.discard();
         foe.discard();
         helper.succeed();
     }
 
-    /** Hard Point: a parry jars the attacker's balance and winds Torque; a perfect one more. A player needs the lesson. */
+    /**
+     * Hard Point: a parry jars the attacker's balance and winds Torque, a perfect one more, and a held guard lets less
+     * through. A player needs the lesson, but the drill counts every parry in the style, before it too.
+     */
     @GameTest(template = "empty")
     public static void hardPointJarsTheAttacker(GameTestHelper helper) {
         SparringNinja vf = ninja(helper, "void_fist", 1.5f, 0.5f);
@@ -155,15 +197,22 @@ public final class VoidFistGameTests {
         near(helper, before + VoidFistStyle.HARD_POINT_POSTURE + VoidFistStyle.HARD_POINT_PERFECT_POSTURE, foeState.posture(),
                 "a perfect one jars it more");
         near(helper, VoidFistStyle.TORQUE_HARD_POINT * 1.5f, VoidFistStyle.torque(state), "and winds the full amount");
+        near(helper, VoidFistStyle.HARD_POINT_GLANCE, VoidFistStyle.HOOKS.guardGlance(vf, state, foe), "a held guard is hardened too");
 
         Player player = helper.makeMockPlayer();
         StyleSystem.grant(player, VoidFistStyle.STYLE);
         helper.assertTrue(StyleSystem.choose(player, VoidFistStyle.STYLE), "Void Fist chosen");
+        ShinobiData data = ShinobiCapability.get(player).orElseThrow(IllegalStateException::new);
+        com.noirm.master.MasterDefinition suiryu = com.noirm.master.MasterData.get(ResourceLocation.tryParse(SUIRYU));
+        com.noirm.master.LessonTrials.start(player, data, ResourceLocation.tryParse(SUIRYU), suiryu, suiryu.lesson("hard_point").orElseThrow());
         CombatState ps = CombatStates.get(player);
         float foeBefore = foeState.posture();
         VoidFistStyle.HOOKS.onParried(player, ps, foe, foeState, true);
         near(helper, foeBefore, foeState.posture(), "no lesson, no Hard Point");
-        ShinobiCapability.get(player).orElseThrow(IllegalStateException::new).masters().learn(SUIRYU, "hard_point");
+        near(helper, 1f, VoidFistStyle.HOOKS.guardGlance(player, ps, foe), "nor a hardened guard");
+        com.noirm.master.LessonTrials.State trial = data.masters().trial(SUIRYU, "hard_point");
+        helper.assertTrue(trial != null && trial.progress > 0f, "but the drill counts the parry: " + (trial == null ? "no trial" : trial.progress));
+        data.masters().learn(SUIRYU, "hard_point");
         VoidFistStyle.HOOKS.onParried(player, ps, foe, foeState, true);
         near(helper, foeBefore + VoidFistStyle.HARD_POINT_PERFECT_POSTURE, foeState.posture(), "the first lesson: Hard Point");
         vf.discard();
@@ -172,8 +221,9 @@ public final class VoidFistGameTests {
     }
 
     /**
-     * Legs Only (the second lesson): against a foe slower to read, Loose's and Coil's light and heavy are kicks and every
-     * blow hits 10% harder; against an equal, the fists stay. Earth Splitter (the third): Root's finisher, through a guard.
+     * Legs Only (the second lesson): against a foe slower to read, Loose's and Coil's light and heavy are kicks (the real
+     * deck resolve), not harder, but winding Torque faster; against an equal, the fists stay. Earth Splitter (the third):
+     * Root's finisher, through a guard.
      */
     @GameTest(template = "empty")
     public static void lessonsOpenTheMoves(GameTestHelper helper) {
@@ -195,15 +245,22 @@ public final class VoidFistGameTests {
         data.masters().learn(SUIRYU, "hard_point");
         data.masters().learn(SUIRYU, "legs_only");
         helper.assertTrue(VoidFistStyle.legsOnly(player, weak), "the second lesson: legs only against the slower foe");
-        near(helper, VoidFistStyle.LEGS_ONLY_DAMAGE,
-                VoidFistStyle.HOOKS.damageMultiplier(player, state, Noirm.id("void_fist/snap_kick"), weak), "and 10% harder");
+        near(helper, 1f, VoidFistStyle.HOOKS.damageMultiplier(player, state, Noirm.id("void_fist/snap_kick"), weak),
+                "no harder: he's holding back");
+        // the real deck: the fight's partner is the weak ninja once they trade a blow
+        state.fight().setPartner(weak);
+        state.setFlowPosition(VoidFistStyle.LOOSE);
+        same(helper, Noirm.id("void_fist/snap_kick"), FlowSystem.resolve(player, state, null, AttackInput.LIGHT), "Loose's light is a kick");
+        same(helper, Noirm.id("void_fist/switch_kick"), FlowSystem.resolve(player, state, null, AttackInput.HEAVY), "Loose's heavy too");
+        VoidFistStyle.HOOKS.onHitLanded(player, state, weak, Noirm.id("void_fist/snap_kick"), false);
+        near(helper, VoidFistStyle.TORQUE_HIT * VoidFistStyle.LEGS_ONLY_TORQUE, VoidFistStyle.torque(state), "toying winds it faster");
         data.setSpeed(ShinobiData.DEFAULT_STAT);
         data.setTaijutsu(ShinobiData.DEFAULT_STAT);
         helper.assertFalse(VoidFistStyle.legsOnly(player, weak), "against an equal (both 10/10): fists");
+        same(helper, Noirm.id("void_fist/flick_jab"), FlowSystem.resolve(player, state, null, AttackInput.LIGHT), "the fists are back");
         data.masters().learn(SUIRYU, "earth_splitter");
         same(helper, VoidFistStyle.EARTH_SPLITTER, VoidFistStyle.HOOKS.finisherOverride(player, state, root), "the third lesson");
         same(helper, null, VoidFistStyle.HOOKS.finisherOverride(player, state, flow.position(VoidFistStyle.LOOSE)), "Root's alone");
-        helper.assertTrue(VoidFistStyle.HOOKS.breaksGuard(player, state, VoidFistStyle.EARTH_SPLITTER), "through any guard");
         helper.assertFalse(VoidFistStyle.HOOKS.copyable(VoidFistStyle.EARTH_SPLITTER), "Garou can't steal a lesson by watching it");
         helper.assertTrue(MasterPerks.has(player, VoidFistStyle.PERK_EARTH_SPLITTER), "Suiryu's lessons are perks");
         weak.discard();

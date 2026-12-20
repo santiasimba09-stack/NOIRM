@@ -24,7 +24,9 @@ for f in glob.glob(os.path.join(MOVES, "*", "*.json")):
 # CombatRebuildGameTests.fasterTimings fails on them, so catch them here, before the game runs.
 MAX_HITSTOP = 5
 # the styles built from scratch in the redesign (gen_flow_styles.py); the older styles go away with it
-FLOW_STYLES = {"untrained", "garou", "water_stream"}
+# (read from the data: every style with a flow block, so a new style is checked the day it lands; a fixed list here
+# missed Void Fist's first commit)
+FLOW_STYLES = {os.path.basename(f)[:-5] for f in glob.glob(os.path.join(STYLES, "*.json")) if "flow" in json.load(open(f))}
 # held poses, not follow-throughs (gen_flow_styles.HELD_POSES): Stone in the Stream's laid palm outlasts the chain cut
 HELD_POSES = {"noirm:water_stream/stone_in_stream"}
 # the least a flow-style follow-through gets after the strike is released (ticks), so it reads as a motion, not a
@@ -85,6 +87,21 @@ for mid, m in sorted(moves.items()):
             at = t["windup"] + i * beat + (gather if i == palms - 1 else 0)
             if not any(abs(at - s) < 0.06 for s in snaps):
                 bad.append("%s: %s snaps no palm at %.2f ticks, where the game lands palm %d" % (mid, name, at, i + 1))
+# A flow-style move starts and ends square to the target: its body turn at the first and last keys is a whole number of
+# turns. A stance pose with no body turn of its own picked up the strike's turn (full(stance, hit)) and every roundhouse
+# began and ended facing 70-90 degrees away (the first Void Fist review).
+for mid, m in sorted(moves.items()):
+    if mid.split(":")[1].split("/")[0] not in FLOW_STYLES:
+        continue
+    a = anims.get(m.get("animation", "").split(":")[-1])
+    rot = a and a["bones"].get("body", {}).get("rotation", {})
+    if rot:
+        keys = sorted(rot.items(), key=lambda kv: float(kv[0]))
+        for where, (stamp, frame) in (("starts", keys[0]), ("ends", keys[-1])):
+            v = frame["vector"] if isinstance(frame, dict) else frame
+            off = [x for x in v if abs(((x + 180.0) % 360.0) - 180.0) > 0.5]
+            if off:
+                bad.append("%s: its animation %s turned %s off square to the target" % (mid, where, v))
 for f in glob.glob(os.path.join(STYLES, "*.json")):
     s = json.load(open(f))
     sid = os.path.basename(f)[:-5]

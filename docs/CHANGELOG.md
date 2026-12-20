@@ -13,6 +13,13 @@ The third of the five new styles (the owner moved on from Water Stream at review
 - **Torque:** a bar wound by landed blows and lost to blows taken; a finisher lets it all go, up to 1.6x.
 - **Suiryu** (`masters/suiryu.json`): grants the style, then teaches Hard Point, Legs Only and Earth Splitter.
 - Tests: `VoidFistGameTests` (the data, Torque, its release and bleed, Hard Point, the lessons, a real air barrage).
+- Review round 1 (4.6 / 4.9 / 6.2 / 5.6) fixes: Suiryu's perks registered so the lessons can be learned (and a test
+  that every master's perk lessons are real); the Hard Point drill counts before the lesson; spinning kicks land
+  facing the target with a real hop; Earth Splitter rebuilt as knee, stomp, rising twist; the whole-body twist; the
+  ground cracks on the stomps; Torque winds once per move and is shaken once per blow, releases only from a full bar
+  and pays on contact, empties when you leave the style; Legs Only winds Torque instead of adding damage, and its
+  kicks can't be picked into a deck; the barrage and Void Tempest toned down. `check_moves.py` now reads the flow
+  styles from the data and fails a move that starts or ends turned off square (it fixed Garou's Mirror Step too).
 
 ## 2026-12-17 — Combat redesign part 2: Water Stream Rock Smashing Fist (PR 51, branch `claude/project-thread-c2oyl7`; protocol unchanged, 66)
 

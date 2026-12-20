@@ -67,7 +67,9 @@ public final class MasterPerks {
     private static final Set<String> PERKS = Set.of(SWIFT_SEALS, CHAKRA_EFFICIENCY, NATURE_INSIGHT, POISON_LORE, PILL_LORE, HIGH_GRADE_PILLS,
             COPY_MASTERY, TEAM_TACTICS, DRUG_LORE, com.noirm.mind.MindWays.MIND_WAY, com.noirm.mind.MindWays.MIND_OVER_ILLUSION,
             com.noirm.mind.MindWays.BEAST_RHYTHM, com.noirm.combat.WaterStreamStyle.PERK_STONE,
-            com.noirm.combat.WaterStreamStyle.PERK_ROCK_SMASH, com.noirm.combat.WaterStreamStyle.PERK_ULTIMATE);
+            com.noirm.combat.WaterStreamStyle.PERK_ROCK_SMASH, com.noirm.combat.WaterStreamStyle.PERK_ULTIMATE,
+            com.noirm.combat.VoidFistStyle.PERK_HARD_POINT, com.noirm.combat.VoidFistStyle.PERK_LEGS_ONLY,
+            com.noirm.combat.VoidFistStyle.PERK_EARTH_SPLITTER);
     /** Amado (docs/WAVE_GENETICS.md G2): the engineered body, and taking a maker's kill switch out. */
     public static final String ENGINEERED_SURGERY = "engineered_surgery", REMOVE_KILL_SWITCH = "remove_kill_switch";
     /** Prosthetic arms (G2 part 2): fitting one of each kind, and a full repair. */

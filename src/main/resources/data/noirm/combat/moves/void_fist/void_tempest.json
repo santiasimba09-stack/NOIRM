@@ -7,8 +7,8 @@
     "cancel_after": 5
   },
   "hit": {
-    "damage": 3.48,
-    "posture": 12,
+    "damage": 2.15,
+    "posture": 9,
     "range": 2.8,
     "arc": 180,
     "knockback": 0.9,
