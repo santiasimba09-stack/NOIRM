@@ -28,7 +28,7 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(__file__))
-from motion import P, full, mix, stance_set  # noqa: E402
+from motion import P, full, hand_offset, mix, stance_set  # noqa: E402
 from stylekit import (H, N, Style, ROOT, punch, double_palm, hook, uppercut, elbow, shoulder, knee,  # noqa: E402
                       front_kick, roundhouse, low_sweep, spin_strike, leap_strike)
 
@@ -294,9 +294,10 @@ def stream_redirect(stance):
         # the lead hand meets the blow out wide and high (catch), sweeps it across the line (deflect), and the palm
         # pose carries the same hand on round: three keys of one arc, not a jump to a block
         catch = full(stance(torso=(2, -8, 0, 2), left_arm=(-124, 34, -26, 34), right_arm=(-50, -20, 20, 110)), stance)
-        # the rear hand never waits: it draws its own small circle the other way while the lead hand carries the blow
-        # round (down and in at the catch, up and across at the top of the arc, back to the chamber with the sweep)
-        deflect = full(stance(torso=(8, 30, 0, 4), left_arm=(-110, -40, -20, 30), right_arm=(-58, 16, 14, 102)), stance)
+        # the rear hand never waits: it draws its own closed circle the other way while the lead hand carries the blow
+        # round (low in the chamber at the catch, up and in across the chest at the top of the arc, back down and out
+        # to the chamber with the sweep, ready to drive)
+        deflect = full(stance(torso=(8, 30, 0, 4), left_arm=(-110, -40, -20, 30), right_arm=(-46, -6, 12, 112)), stance)
         palm = full(stance(torso=(26, -34, 0, 10), left_arm=(-60, 30, -20, 40), right_arm=(-94, 8, 6, 4)).add(
             body=dict(pos=(0, -2.2, -2.5))), stance)
         anim.key(0, full(stance, palm))
@@ -306,13 +307,14 @@ def stream_redirect(stance):
         # the arc's middle: the hand rides up and over the line between the catch and the sweep, so the turn reads as
         # a circle (the blow carried round), not two poses
         over = full(mix(catch, deflect, 0.5).add(torso=(0, 0, 0, 1), left_arm=(-12, 0, -8, -6),
-                                                 right_arm=(-14, 4, 8, -10)), stance)
+                                                 right_arm=(-22, 13, 12, -15)), stance)
         # the catch takes a tick and a half (no pop into it), the sweep across at least as long again
         catch_at = min(1.5, w * 0.3)
         at = max(catch_at + 1.5, w - 1.5)
-        anim.key(catch_at, catch, "easeOutCubic")
+        anim.key(catch_at, catch, "easeInOutSine")
         anim.key((catch_at + at) / 2, over, "easeInOutSine")
-        anim.key(at, deflect, "easeInOutSine", hold=max(0.0, w - 1.0 - at))
+        rest = w - 1.0 - at
+        anim.key(at, deflect, "easeInOutSine", hold=rest if rest >= 0.5 else 0.0)  # (a shorter hold would only pop)
         anim.snapkey(w, palm, hold=h)
         anim.key(w + h + 1.0, full(mix(deflect, palm, OVERSHOOT), palm), "easeOutQuad")
         anim.key(w + h + 1.0 + max(1.0, (total - w - h - 1.0) * 0.5),
@@ -489,6 +491,9 @@ WS_GUARD = STILL(torso=(6, 34, 0, 3), head=(2, -28, 0), left_arm=(-114, 14, -18,
 
 
 WHIRLPOOL_STEPS = 6  # keys round the Whirlpool Palm's circle (7+ with the gather, so it reads as round)
+# The ring's arms: the raise (pitch, -90 is level ahead) and elbow bend, and how much each swings round the ring. A
+# bend lifts a forward hand, so the raise swings with it to keep the hands level (found with motion.hand_offset).
+WHIRLPOOL_RAISE, WHIRLPOOL_RAISE_SWAY, WHIRLPOOL_BEND, WHIRLPOOL_BEND_SWAY = -41, 16, 35, 24
 
 
 def whirlpool_sweep(stance):
@@ -511,20 +516,27 @@ def whirlpool_sweep(stance):
                             right_arm=(-86, 26, 0, 36)).add(body=dict(pos=(0, -1.9, -1.0))), stance)
         anim.key(0, full(stance, drive))
         anim.key(w * 0.2, gather, "easeOutCubic")
-        # the circle itself: both hands ride one level loop round the front of the body at waist height. The raise
-        # hardly changes (a flat circle, not a loop in front of the face); the yaw swings the hands side to side and the
-        # elbows open and close a quarter turn apart, so the hands go out far in front and come back in close at the
-        # sides: a ring traced on a table. The waist turns with them; the drive closes the last sixth of it.
+        # the circle itself: both hands ride one level ring round the front of the body at waist height, a ring traced
+        # on a table. The yaw swings the hands side to side while the elbows open (far out in front) and close (in at
+        # the sides) a quarter turn apart, and the raise follows the bend just enough to cancel the lift a bend gives a
+        # forward arm, so the hands stay at one height (motion.hand_offset checks it below). The waist turns with
+        # them; the drive closes the last sixth. The keys are spread evenly up to the wind-up's held pose (N28), so
+        # none is squeezed against it.
         steps = WHIRLPOOL_STEPS
+        start, end = w * 0.2, w - ANTIC_HOLD - 1.0
+        heights = []
         for i in range(1, steps + 1):
             f = i / (steps + 1.0)
             th = math.pi + 2.0 * math.pi * f
-            pitch, yaw = -76 + 5 * math.sin(th), -6 + 50 * math.cos(th)
-            reach = 46 + 30 * math.sin(th)  # elbow bend: small out in front (the far side), large at the sides
+            pitch, yaw = WHIRLPOOL_RAISE + WHIRLPOOL_RAISE_SWAY * math.sin(th), -6 + 50 * math.cos(th)
+            reach = WHIRLPOOL_BEND + WHIRLPOOL_BEND_SWAY * math.sin(th)
             key = stance(torso=(12 - 4 * f, -36 + 60 * f, 0, 5 - 2 * f), head=(0, 10 - 26 * f, 0),
-                         left_arm=(pitch - 6, yaw + 8, -12, reach),
-                         right_arm=(pitch, yaw - 8, 16, reach + 8)).add(body=dict(pos=(0, -1.8 - 0.2 * f, 0.4 - 1.2 * f)))
-            anim.key(w * (0.2 + 0.75 * f), full(key, stance), "catmullrom")
+                         left_arm=(pitch, yaw + 8, -2, reach),
+                         right_arm=(pitch, yaw - 8, 2, reach)).add(body=dict(pos=(0, -1.8 - 0.2 * f, 0.4 - 1.2 * f)))
+            heights.append(hand_offset((pitch, yaw - 8, 2), reach)[1])
+            anim.key(start + (end - start) * i / steps, full(key, stance), "catmullrom")
+        assert max(heights) - min(heights) <= 1.5 and min(heights) >= 3.0, \
+            "the Whirlpool's ring must stay level at the waist: hand heights %s" % [round(h, 1) for h in heights]
         anim.snapkey(w, drive, hold=h)
         anim.key(w + h + 1.5, carry, "easeOutQuad")
         anim.key(total, full(stance, drive), "easeInOutSine")
@@ -710,7 +722,9 @@ def palm_flurry(stance, palms, ribbon=False, last_double=False, gather=0, circle
             struck = "left_arm" if (i - 1) % 2 == 0 else "right_arm"
             out = 1 if struck == "left_arm" else -1
             arc = {struck: (-CHAMBER_ARC_LIFT, out * CHAMBER_ARC_YAW, -out * CHAMBER_ARC_ROLL, 0)}
-            anim.key(chamber, mix(prev, wind, 0.45).add(**arc), "easeInOutSine")
+            if chamber - (prev_at + (strike_hold if i == 1 else 0.0)) >= 0.5 and at - chamber >= 0.5:
+                anim.key(chamber, mix(prev, wind, 0.45).add(**arc), "easeInOutSine")
+            # (no room for a chamber after the first palm's held tick: the hand goes straight on to the next palm)
             anim.key(at, palm(i), "snap")
         anim.key(w + a + max(1.0, r * 0.4), full(stance(torso=(8, 0, 0, 3)), left), "easeOutQuad")
         anim.key(total, full(stance, left), "easeInOutSine")
@@ -750,7 +764,7 @@ ws.fmove("waterfall", "break", "torrent", "stream", (10, 2, 7, 4), H(0, 20, 2.5,
 # Rock Smash (WS4): twelve palms in a flood, a string extender (it doesn't use up a hit of the string); 50 Flow and
 # Silver Fang's second lesson, else the slot throws Torrent Palm (WaterStreamStyle.deckOverride)
 ws.fmove("rock_smash", "break", "torrent", "torrent", (10, 21, 6, 4), H(0, 4, 2.6, 110, 0.04, 8, 0, 0.15, dmg=0.14),
-         anim=palm_flurry(TORRENT, 12, last_double=True, gather=3), palms=12, last_gather=3)
+         anim=palm_flurry(TORRENT, 12, ribbon=True, last_double=True, gather=3), palms=12, last_gather=3)
 ws.fmove("riverbed", "finisher", "torrent", "still", (12, 3, 8, 5), H(0, 26, 2.4, 150, 0.4, 18, 4, 1.0, knockdown=True, ender="knockdown"),
          anim=circle_palm(TORRENT, "right", twist=40, lean=14, low=5.0, sweep=True), start=TORRENT, sink=False)
 # Torrent's finisher before the Rock Smash lesson (WaterStreamStyle.finisherOverride)

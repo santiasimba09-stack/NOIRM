@@ -191,7 +191,6 @@ public class NinjaFightGoal extends Goal {
     /** A counter guard waiting for a long wind-up: raised {@link #guardLead} ticks before the blow, so its window meets it. */
     private LivingEntity guardFrom;
     private int guardLead;
-    private boolean guardShield;
     /** Whether this wind-up was already considered for a feint. */
     private boolean feintConsidered;
     /** Which way it circles (1 or -1); flips now and then. */
@@ -304,6 +303,10 @@ public class NinjaFightGoal extends Goal {
         if (drawTicks > 0) {
             drawTicks = 0;
             ninja.stopUsingItem();
+        }
+        if (guardFrom != null) {
+            ninja.getNavigation().stop(); // waiting to raise the guard for a blow: no string of its own meanwhile
+            return;
         }
         boolean busy = self.phase() != CombatPhase.IDLE || self.isGuarding();
         if (!busy && combo.isEmpty() && WaterStreamStyle.npcHoldsStill(ninja, self, ninja.level().getGameTime())) {
@@ -701,18 +704,12 @@ public class NinjaFightGoal extends Goal {
         }
         boolean guards = guard.evasive() || ninja.getRandom().nextFloat() < guardChance;
         if (guards && !guard.evasive() && !shield && guard.counter() && WaterStreamStyle.isWaterStream(ninja)) {
-            // A counter guard is raised for the blow, not the wind-up: its parry window is short and a guard pressed
-            // again keeps the window it had, so it goes up half a window before the hit lands.
-            int windupLeft = Math.round(opponent.phaseLength() - opponent.phaseTime());
-            int lead = Math.max(1, CombatSystem.parryWindow(ninja) / 2);
-            long raiseAt = ninja.level().getGameTime() + Math.max(0, windupLeft - lead);
-            if (WaterStreamStyle.wouldTapLock(ninja, self, raiseAt)) {
-                guards = false; // the guard would come up fluttered (no window): a timed sway instead
-            } else if (windupLeft > lead) {
-                guardFrom = target;
-                guardLead = lead;
-                guardShield = false;
-                return;
+            switch (planCounterGuard(target)) {
+                case LATER, HOLD -> {
+                    return;
+                }
+                case SWAY -> guards = false;
+                case NOW -> { }
             }
         }
         if (guards) {
@@ -738,6 +735,61 @@ public class NinjaFightGoal extends Goal {
             out.add(roll < FLOW_HEAVY ? AttackInput.HEAVY : roll < FLOW_HEAVY + FLOW_THIRD ? AttackInput.THIRD : AttackInput.LIGHT);
         }
         return out;
+    }
+
+    /** How a Water Stream NPC answers a wind-up it has chosen to guard ({@link #planCounterGuard}). */
+    public enum CounterPlan {
+        /** Raise the guard now: the blow lands within half a window. */
+        NOW,
+        /** Raise it half a window before the blow lands ({@link #guardWhenItLands}). */
+        LATER,
+        /** The guard would come up tap locked (no window): sway out of the way instead. */
+        SWAY,
+        /** Keep the guard that is up: its window still meets the blow, or dropping it would be a flutter (it blocks). */
+        HOLD
+    }
+
+    /**
+     * Water Stream's counter guard against {@code target}'s wind-up. Its parry window is short, a guard pressed again
+     * keeps the window it had, and a guard dropped without meeting a blow locks the next one (the tap lock), so the
+     * guard is raised for the blow, not the wind-up: half a window before it lands. A guard already up is kept while
+     * its window still meets the blow; past that it is dropped and raised again only if it met a blow (no flutter),
+     * else kept as a plain block. Public for the game tests; the random choice to guard at all stays in the goal.
+     */
+    public CounterPlan planCounterGuard(LivingEntity target) {
+        CombatState self = CombatStates.get(ninja);
+        CombatState opponent = CombatStates.getIfPresent(target);
+        if (opponent == null || opponent.phase() != CombatPhase.WINDUP) {
+            return CounterPlan.HOLD;
+        }
+        int windupLeft = Math.max(0, Math.round(opponent.phaseLength() - opponent.phaseTime()));
+        int window = CombatSystem.parryWindow(ninja);
+        int lead = Math.max(1, window / 2);
+        long now = ninja.level().getGameTime();
+        if (self.isGuarding()) {
+            boolean meetsIt = now - self.guardStartTick() + windupLeft <= window;
+            if (meetsIt || !self.guardMet()) {
+                guardTicks = Math.max(guardTicks, windupLeft + 6); // held through the blow: a parry, or a plain block
+                return CounterPlan.HOLD;
+            }
+            CombatSystem.setGuard(ninja, false); // it met a blow: down and up again is no flutter
+            guardTicks = 0;
+        }
+        long raiseAt = now + Math.max(0, windupLeft - lead);
+        if (WaterStreamStyle.wouldTapLock(ninja, self, raiseAt)) {
+            return CounterPlan.SWAY;
+        }
+        if (windupLeft > lead) {
+            guardFrom = target;
+            guardLead = lead;
+            return CounterPlan.LATER;
+        }
+        return CounterPlan.NOW;
+    }
+
+    /** Runs a planned counter guard (see {@link #planCounterGuard}); public for the game tests. */
+    public void tickGuardPlan() {
+        guardWhenItLands();
     }
 
     private void raiseGuard(boolean shield, com.noirm.combat.StyleIdentity.Guard guard) {
@@ -768,7 +820,7 @@ public class NinjaFightGoal extends Goal {
         guardFrom = null;
         CombatState self = CombatStates.get(ninja);
         if (self.phase() == CombatPhase.IDLE || self.phase() == CombatPhase.RECOVERY) {
-            raiseGuard(guardShield, com.noirm.combat.StyleSystem.identityOf(ninja).guard());
+            raiseGuard(false, com.noirm.combat.StyleSystem.identityOf(ninja).guard());
         }
     }
 

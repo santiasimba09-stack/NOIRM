@@ -156,6 +156,14 @@ The second of the five new styles, in the owner's order (design: `COMBAT_DESIGN.
   none dips; a slower Redirect catch with the rear hand circling; the Whirlpool a level ring; Rock Smash and the
   ultimate throw a wider ring of ghost hands. New test: a palm at air between guards keeps the lock; the husk test
   watches its attack goal over a window (it pauses by itself every time its path is done).
+- **Review round 14 fixes** (scores 7.7 / 7.5 / 8.2 / 7.8): a Water Stream NPC's counter guard is one plan
+  (`NinjaFightGoal.planCounterGuard`): raised half a window before the blow, a sway when it would come up locked, a guard
+  already up kept as a block or (if it met a blow) dropped and raised again; it starts no string while it waits.
+  Visuals: the Whirlpool is a level ring at the waist (checked with a small arm model in the generator) with its keys
+  spread evenly; `check_moves.py` fails arm keys under half a tick apart (held ends included), which found Rock Smash
+  and Garou's Stream Redirect; Rock Smash's palms fan high, level and low; the Redirect's rear hand draws a closed loop
+  and its catch eases in. Code: `WaterStreamStyle.showsLockTell` is the tell's one rule; new tests for the timed NPC
+  guard (a parry against an 18-tick slam), the locked sway, and the tell.
 - Tests: `WaterStreamGameTests` and `WaterStreamDefenseGameTests` (44: palms counted by hurt events with one cry, the turn held against a real fight
   goal, turned force, the Stone against any jab and a whole flood, a parried flood's cost, the glance, an NPC's calm;
   the ultimate from real presses, the Stone against a real jab, the last palm

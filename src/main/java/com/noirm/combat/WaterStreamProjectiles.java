@@ -107,7 +107,7 @@ public final class WaterStreamProjectiles {
     public static void glance(LivingEntity defender, Projectile projectile) {
         CombatState state = CombatStates.getIfPresent(defender);
         if (state != null) {
-            if (WaterStreamStyle.tapLocked(defender, state) && WaterStreamStyle.inParryWindow(defender, state, projectile)) {
+            if (WaterStreamStyle.showsLockTell(defender, state, projectile)) {
                 WaterStreamVfx.lockedGuard(defender, projectile); // the tell: a shot in the window met a fluttered guard
             }
             state.markGuardMet(); // a guard that glanced a shot met it (no tap)

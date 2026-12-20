@@ -775,10 +775,13 @@ raised within 16 ticks of dropping one that met no blow (a blow parried, blocked
 parry window, only this guard, however long the dropped one was up: the calm answer is a guard raised and held for
 the blow, not a flutter (`WaterStreamStyle.tapLocked`, through `FlowHooks.parryAllowed`). It takes
 any blow, light or heavy, and arrows too (a locked guard only glances a shot aside). A dodge, a stagger or a blow that
-reaches someone between the two guards forgets the drop, so fighting is never a flutter; a move thrown at air (a whiffed
+reaches someone (anyone: a substitution log or a passing mob counts, it was still a blow thrown in a fight) between the
+two guards forgets the drop, so fighting is never a flutter; a move thrown at air (a whiffed
 palm, the Stone) forgets nothing, or a free move would buy a fresh window every few ticks. A glanced arrow counts as
 met. Pressing guard again while it's up keeps the window it had, so a Water Stream NPC raises its guard half a window
-before the blow lands rather than at the wind-up, and sways instead when its guard would come up locked. A blow (its first palm) or a shot that meets a locked guard inside the window it would have had gives a tell: a dull knock and a
+before the blow lands rather than at the wind-up (and starts no string of its own while it waits), sways instead when
+its guard would come up locked, keeps a guard that is up and met nothing as a plain block, and drops and raises again
+one that met a blow (`NinjaFightGoal.planCounterGuard`). A blow (its first palm) or a shot that meets a locked guard inside the window it would have had gives a tell: a dull knock and a
 grey puff, so the player learns why it didn't turn. Guarding from Still Water widens the parry window
   by 2 ticks, and perception adds up to 3 against a slower attacker.
 - **Flow** (the bar, 0–100): Redirects, turned projectiles (+10), a jab slid off the Stone (+10) and standing still
@@ -817,11 +820,14 @@ grey puff, so the player learns why it didn't turn. Guarding from Still Water wi
   lead hand open and high, the rear palm low across the body, the body turned well side-on and sunk, both hands
   circling slowly even in guard; no pose of the new styles ever bends an elbow backwards, at a key or anywhere the client plays between keys (a snap's
   overshoot, a curve: `motion.py` lifts the keys and `check_moves.py` samples the played curve and fails on a dip);
-  the Redirect Palm's catch takes a tick and a half and the rear hand draws its own small circle while the lead hand
-  carries the blow round; the Redirect Palm
+  no two keys of an arm sit under half a tick apart (a pop; `check_moves.py` counts a held key's end too);
+  the Redirect Palm's catch eases in over a tick and a half and the rear hand draws its own closed circle while the
+  lead hand carries the blow round; Rock Smash's palms fan high, level and low like the ultimate's; the Redirect Palm
   catches the blow, carries it round in a wide arc and only then sends it back (a 5-tick wind-up); Whirlpool Palm
-  gathers both hands low and sweeps them round a level ring at waist height (six keys round it: the raise
-  steady, the hands swinging side to side as the elbows open far in front and close in at the sides), a whirlpool, rather than spinning the body; palms, Redirects and turns throw a little
+  gathers both hands low and sweeps them round a level ring at waist height (six keys spread evenly round it
+  up to the held wind-up: the hands swing side to side as the elbows open far in front and close in at the sides,
+  and the raise follows the bend so the hands stay at one height, which the generator checks with a small arm model,
+  `motion.hand_offset`), a whirlpool, rather than spinning the body; palms, Redirects and turns throw a little
   water spray. A flood's later palms land quiet (`combat/QuietPalms`): the victim's own hurt cry is cancelled during
   that one hurt (a player's too), while the blow's own sounds and a death still play; a player's own client plays
   its cry from the damage event, and `client/HurtCryThrottle` plays it at most once per 8 ticks, counted from the

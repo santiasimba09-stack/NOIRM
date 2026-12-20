@@ -156,6 +156,15 @@ for name, a in sorted(anims.items()):
     for bone, b in a.get("bones", {}).items():
         if "arm" not in bone:
             continue
+        rot = {t: k for t, k in b.get("rotation", {}).items() if t.replace(".", "", 1).isdigit()}
+        # a held key ends where the move to the next begins: that end counts as a key too
+        stamps = sorted(set([float(t) for t in rot]
+                            + [float(t) + k.get("hold", 0) for t, k in rot.items() if isinstance(k, dict) and k.get("hold", 0) > 0]))
+        gaps = [(b2 - a2, a2) for a2, b2 in zip(stamps, stamps[1:])]
+        tight = [g for g in gaps if 0 < g[0] < 0.5 / 20 - 1e-6]
+        if tight:
+            bad.append("%s: %s has keys %.2f ticks apart at %.2fs (a pop: spread them at least half a tick)"
+                       % (name, bone, tight[0][0] * 20, tight[0][1]))
         low = min_between_keys(b.get("bend", {}))
         if low is not None and low[0] < -0.05:
             bad.append("%s: %s bends backwards (%.1f) at %.2fs, as the client plays it" % (name, bone, low[0], low[1]))

@@ -461,19 +461,36 @@ public final class WaterStreamStyle {
     }
 
     /**
-     * Whether this guard's parry window is shut by the tap lock: it was raised within {@link #TAP_LOCK_TICKS} of
-     * dropping a guard that met no blow (parried, blocked or turned nothing). Water Stream's window is the widest there
-     * is, so flickering the guard (up, down, up, in any rhythm) would otherwise turn every blow and fill the bar; the calm
-     * answer is a guard raised and held for the blow. A guard that met a blow can be dropped and raised again at once.
-     * A pure question of the guard's history ({@link CombatState#guardDownTick()}, {@link CombatState#lastGuardMet()}).
-     * This asks it ahead, for a guard not up yet: would one raised at {@code raiseTick} be locked? (An NPC sways instead.)
+     * The tap lock asked ahead, for a guard not up yet: would one raised at {@code raiseTick} be locked ({@link
+     * #tapLocked})? A Water Stream NPC sways instead when it would.
      */
     public static boolean wouldTapLock(LivingEntity defender, CombatState state, long raiseTick) {
         return isWaterStream(defender) && !state.guarding && !state.guardMet && state.guardDownTick() >= 0
                 && raiseTick - state.guardDownTick() <= TAP_LOCK_TICKS;
     }
 
-    /** Whether the guard up now is tap locked: the rule above, judged when it went up. */
+    /**
+     * Whether a blow or shot from {@code from} meeting {@code defender}'s guard now gets the locked-guard tell (a dull
+     * knock, a grey puff): the guard is tap locked and the blow came inside the window it would have had, so the player
+     * learns why it didn't turn. Once a blow: a flood's later palms (not its first contact) give none.
+     */
+    public static boolean showsLockTell(LivingEntity defender, CombatState state, Entity from) {
+        if (!isWaterStream(defender) || !tapLocked(defender, state) || !inParryWindow(defender, state, from)) {
+            return false;
+        }
+        CombatState blow = from instanceof LivingEntity living ? CombatStates.getIfPresent(living) : null;
+        return blow == null || blow.firstContact(defender);
+    }
+
+    /**
+     * Whether this guard's parry window is shut by the tap lock: it was raised within {@link #TAP_LOCK_TICKS} of
+     * dropping a guard that met no blow (parried, blocked or turned nothing). Water Stream's window is the widest there
+     * is, so flickering the guard (up, down, up, in any rhythm) would otherwise turn every blow and fill the bar; the calm
+     * answer is a guard raised and held for the blow. A guard that met a blow can be dropped and raised again at once.
+     * A pure question of the guard's history ({@link CombatState#guardDownTick()}, {@link CombatState#lastGuardMet()}).
+     * The drop is forgotten after a dodge, a stagger or a blow that reaches someone (CombatSystem), never after a move
+     * thrown at air. A guard pressed again while up keeps the window it had.
+     */
     public static boolean tapLocked(LivingEntity defender, CombatState state) {
         return isWaterStream(defender) && state.guarding && !state.lastGuardMet() && state.guardDownTick() >= 0
                 && state.guardStartTick() - state.guardDownTick() <= TAP_LOCK_TICKS;
@@ -695,11 +712,8 @@ public final class WaterStreamStyle {
      * {@link #lesserTurnPays}). Any blow, light or heavy.
      */
     static float guardGlance(LivingEntity defender, CombatState state, LivingEntity attacker) {
-        if (isWaterStream(defender) && tapLocked(defender, state) && inParryWindow(defender, state, attacker)) {
-            CombatState blow = CombatStates.getIfPresent(attacker);
-            if (blow == null || blow.firstContact(defender)) {
-                WaterStreamVfx.lockedGuard(defender, attacker); // the tell, once a blow: it met a fluttered guard in the window
-            }
+        if (showsLockTell(defender, state, attacker)) {
+            WaterStreamVfx.lockedGuard(defender, attacker); // the tell: a blow met a fluttered guard in the window
         }
         if (!isWaterStream(defender) || !armed(state) || !CombatSystem.isFacing(defender, attacker)) {
             return 1f;

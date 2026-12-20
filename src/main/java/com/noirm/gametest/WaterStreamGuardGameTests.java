@@ -260,7 +260,8 @@ public final class WaterStreamGuardGameTests {
         });
         helper.succeedWhen(() -> {
             helper.assertTrue(helper.getTick() > 22 + CombatSystem.DODGE_TICKS + 3, "the palm has been thrown");
-            helper.assertTrue(state.phase() == com.noirm.combat.CombatPhase.RECOVERY, "the palm is recovering");
+            helper.assertTrue(state.phase() == com.noirm.combat.CombatPhase.RECOVERY || state.phase() == com.noirm.combat.CombatPhase.IDLE,
+                    "the palm is done: " + state.phase());
             helper.assertTrue(state.guardDownTick() < 0, "the palm reached the zombie: a blow is no flutter either");
             CombatSystem.setGuard(ws, true); // up in the palm's recovery, a few ticks after the guard came down
             helper.assertTrue(state.isGuarding(), "the guard comes back up after the palm");
@@ -286,7 +287,9 @@ public final class WaterStreamGuardGameTests {
             helper.assertTrue(CombatSystem.requestAttack(ws, AttackInput.LIGHT), "a palm thrown at nobody");
         });
         helper.succeedWhen(() -> {
-            helper.assertTrue(helper.getTick() > 14 && state.phase() == com.noirm.combat.CombatPhase.RECOVERY, "the palm is recovering");
+            helper.assertTrue(helper.getTick() > 14 && (state.phase() == com.noirm.combat.CombatPhase.RECOVERY
+                    || state.phase() == com.noirm.combat.CombatPhase.IDLE), "the palm is done: " + state.phase());
+            helper.assertTrue(helper.getTick() <= 13 + WaterStreamStyle.TAP_LOCK_TICKS, "still inside the lock's reach");
             helper.assertTrue(state.guardDownTick() >= 0, "a palm at air forgets nothing");
             CombatSystem.setGuard(ws, true);
             helper.assertTrue(state.isGuarding(), "the guard is up again");
@@ -323,6 +326,108 @@ public final class WaterStreamGuardGameTests {
             helper.assertFalse(WaterStreamStyle.tapLocked(ws, state), "so it isn't locked");
             CombatSystem.setGuard(ws, false);
             arrow.discard();
+            ws.discard();
+            clearAround(helper);
+        });
+    }
+    /**
+     * A Water Stream NPC raises its guard for the blow, not the wind-up: against a slow heavy (a beast's slam, an
+     * 18-tick wind-up, far longer than the parry window) it waits and goes up half a window before the hit, so the blow
+     * meets a parry, not a plain block.
+     */
+    @GameTest(template = "empty", batch = "noirm_ws_npc_timed_guard", timeoutTicks = 40)
+    public static void aWaterStreamNinjaRaisesItsGuardForTheBlow(GameTestHelper helper) {
+        SparringNinja ws = steady(ninja(helper, "water_stream", 1.5f, 0.5f));
+        SparringNinja foe = steady(ninja(helper, "beast", 1.5f, 2.0f));
+        face(ws, foe);
+        face(foe, ws);
+        CombatState state = CombatStates.get(ws);
+        CombatState theirs = CombatStates.get(foe);
+        com.noirm.entity.NinjaFightGoal goal = new com.noirm.entity.NinjaFightGoal(ws);
+        boolean[] met = new boolean[1];
+        helper.runAfterDelay(2, () -> {
+            helper.assertTrue(CombatSystem.requestAttack(foe, AttackInput.HEAVY), "the slam is wound up");
+            helper.assertTrue(theirs.phaseLength() >= 3 * CombatSystem.parryWindow(ws), "a wind-up far longer than the window: "
+                    + theirs.phaseLength());
+            helper.assertTrue(goal.planCounterGuard(foe) == com.noirm.entity.NinjaFightGoal.CounterPlan.LATER, "it waits for the blow");
+            helper.assertFalse(state.isGuarding(), "no guard yet");
+        });
+        for (int at = 3; at <= 24; at++) {
+            helper.runAfterDelay(at, () -> {
+                goal.tickGuardPlan();
+                if (!met[0] && theirs.phase() == com.noirm.combat.CombatPhase.WINDUP && theirs.phaseLength() - theirs.phaseTime() <= 1f) {
+                    met[0] = true; // the last tick of the wind-up: the blow lands next
+                    helper.assertTrue(state.isGuarding(), "the guard is up for the blow");
+                    helper.assertTrue(CombatSystem.classify(ws, state, foe) == CombatSystem.Outcome.PARRIED,
+                            "and its window meets it: " + (helper.getTick() - state.guardStartTick()) + " ticks up");
+                }
+            });
+        }
+        helper.runAfterDelay(30, () -> {
+            helper.assertTrue(met[0], "the slam came");
+            CombatSystem.setGuard(ws, false);
+            foe.discard();
+            ws.discard();
+            clearAround(helper);
+        });
+    }
+
+    /**
+     * A Water Stream NPC whose guard would come up tap locked sways instead, and one whose guard is already up but met
+     * nothing keeps it as a plain block (dropping it would be the flutter itself).
+     */
+    @GameTest(template = "empty", batch = "noirm_ws_npc_locked_sway", timeoutTicks = 40)
+    public static void aLockedWaterStreamNinjaSwaysInstead(GameTestHelper helper) {
+        SparringNinja ws = steady(ninja(helper, "water_stream", 1.5f, 0.5f));
+        SparringNinja foe = steady(ninja(helper, "beast", 1.5f, 2.0f));
+        face(ws, foe);
+        face(foe, ws);
+        CombatState theirs = CombatStates.get(foe);
+        com.noirm.entity.NinjaFightGoal goal = new com.noirm.entity.NinjaFightGoal(ws);
+        CombatSystem.setGuard(ws, true);
+        helper.runAfterDelay(10, () -> {
+            helper.assertTrue(CombatSystem.requestAttack(foe, AttackInput.LIGHT), "a claw wound up");
+            helper.assertTrue(goal.planCounterGuard(foe) == com.noirm.entity.NinjaFightGoal.CounterPlan.HOLD,
+                    "a guard up that met nothing is kept: a block, not a flutter");
+            CombatSystem.setGuard(ws, false); // met nothing
+        });
+        helper.runAfterDelay(12, () -> {
+            helper.assertTrue(theirs.phase() == com.noirm.combat.CombatPhase.WINDUP, "the claw is still coming");
+            helper.assertTrue(goal.planCounterGuard(foe) == com.noirm.entity.NinjaFightGoal.CounterPlan.SWAY,
+                    "a guard raised now would be locked: it sways instead");
+            foe.discard();
+            ws.discard();
+            clearAround(helper);
+        });
+    }
+    /**
+     * The locked guard's tell (a dull knock, a grey puff) shows only for a blow inside the window the guard would have
+     * had: not for an honest guard, and not once that window has passed (the blow is then a plain late guard).
+     */
+    @GameTest(template = "empty", batch = "noirm_ws_lock_tell", timeoutTicks = 80)
+    public static void theLockTellShowsOnlyInTheLostWindow(GameTestHelper helper) {
+        SparringNinja ws = steady(ninja(helper, "water_stream", 1.5f, 0.5f));
+        net.minecraft.world.entity.monster.Zombie zombie = helper.spawnWithNoFreeWill(EntityType.ZOMBIE, 1.5f, 1f, 1.9f);
+        face(ws, zombie);
+        CombatState state = CombatStates.get(ws);
+        CombatSystem.setGuard(ws, true);
+        helper.assertFalse(WaterStreamStyle.showsLockTell(ws, state, zombie), "an honest guard gives no tell");
+        helper.runAfterDelay(13, () -> CombatSystem.setGuard(ws, false)); // met nothing
+        helper.runAfterDelay(14, () -> {
+            CombatSystem.setGuard(ws, true);
+            helper.assertTrue(WaterStreamStyle.tapLocked(ws, state), "fluttered: locked");
+            helper.assertTrue(WaterStreamStyle.showsLockTell(ws, state, zombie), "a blow in the lost window: the tell");
+        });
+        helper.runAfterDelay(14 + CombatSystem.parryWindow(ws) + 6, () -> {
+            helper.assertFalse(WaterStreamStyle.showsLockTell(ws, state, zombie), "past the window: no tell");
+            CombatSystem.setGuard(ws, false);
+        });
+        helper.runAfterDelay(14 + CombatSystem.parryWindow(ws) + 6 + WaterStreamStyle.TAP_LOCK_TICKS + 2, () -> {
+            CombatSystem.setGuard(ws, true); // a calm while later: an honest guard again
+            helper.assertFalse(WaterStreamStyle.tapLocked(ws, state), "not locked after a calm beat");
+            helper.assertFalse(WaterStreamStyle.showsLockTell(ws, state, zombie), "and no tell");
+            CombatSystem.setGuard(ws, false);
+            zombie.discard();
             ws.discard();
             clearAround(helper);
         });

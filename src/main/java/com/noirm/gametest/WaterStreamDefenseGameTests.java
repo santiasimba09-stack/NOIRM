@@ -847,10 +847,18 @@ public final class WaterStreamDefenseGameTests {
         }
         // after the beat its own attack goal runs again at some point (a zombie's attack goal stops whenever its path is
         // done, pressed up against the ninja, and is tried again every 20 ticks, so it is watched over a window)
+        // and it faces the ninja again (or presses up against it, where the bearing is undefined) at some point in it
         boolean[] moved = new boolean[1];
+        boolean[] faced = new boolean[1];
         for (int at = 60; at <= 108; at++) {
-            helper.runAfterDelay(at, () -> moved[0] |= husk.goalSelector.getRunningGoals()
-                    .anyMatch(g -> g.getFlags().contains(net.minecraft.world.entity.ai.goal.Goal.Flag.MOVE)));
+            helper.runAfterDelay(at, () -> {
+                moved[0] |= husk.goalSelector.getRunningGoals()
+                        .anyMatch(g -> g.getFlags().contains(net.minecraft.world.entity.ai.goal.Goal.Flag.MOVE));
+                double dx = ws.getX() - husk.getX(), dz = ws.getZ() - husk.getZ();
+                float toward = (float) (Mth.atan2(dz, dx) * Mth.RAD_TO_DEG) - 90f;
+                float off = Math.abs(Mth.wrapDegrees(husk.getYHeadRot() - toward));
+                faced[0] |= dx * dx + dz * dz < 0.8 * 0.8 || off < 45f;
+            });
         }
         helper.runAfterDelay(110, () -> {
             double dx = ws.getX() - husk.getX(), dz = ws.getZ() - husk.getZ();
@@ -859,10 +867,8 @@ public final class WaterStreamDefenseGameTests {
             // the turn is over: its own goals have the legs and eyes again (its melee attack goal, chasing the ninja)
             helper.assertTrue(moved[0], "its own move goal ran again after the beat");
             helper.assertTrue(husk.getTarget() == ws, "it still hunts the ninja after the beat");
-            // pressed up against the ninja the bearing is undefined, so the facing is read only from a step away
-            boolean onTop = dx * dx + dz * dz < 0.8 * 0.8;
-            helper.assertTrue(onTop || off < 45f, "and back on the hunt after the beat: " + off + " degrees off, "
-                    + String.format("%.2f", Math.sqrt(dx * dx + dz * dz)) + " blocks away");
+            helper.assertTrue(faced[0], "and faces it again after the beat (never within 45 degrees; now " + off + " off, "
+                    + String.format("%.2f", Math.sqrt(dx * dx + dz * dz)) + " blocks away)");
             husk.discard();
             ws.discard();
             clearAround(helper);

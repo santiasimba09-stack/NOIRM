@@ -108,6 +108,35 @@ def P(**kw):
 
 
 
+
+def hand_offset(rot, bend):
+    """Where an arm's hand sits from its shoulder pivot, in model pixels (x right, y DOWN, z forward is negative), for
+    an arm rotation (pitch, yaw, roll in degrees, applied roll after yaw after pitch, as the rig does) and an elbow
+    bend: a 4-pixel upper arm and a 6-pixel forearm curled by the bend (BendyModel). For checks such as a level ring."""
+    import math as m
+    d = m.pi / 180
+
+    def rx(a):
+        c, s = m.cos(a), m.sin(a)
+        return [[1, 0, 0], [0, c, -s], [0, s, c]]
+
+    def ry(a):
+        c, s = m.cos(a), m.sin(a)
+        return [[c, 0, s], [0, 1, 0], [-s, 0, c]]
+
+    def rz(a):
+        c, s = m.cos(a), m.sin(a)
+        return [[c, -s, 0], [s, c, 0], [0, 0, 1]]
+
+    def mul(a, b):
+        return [[sum(a[i][k] * b[k][j] for k in range(3)) for j in range(3)] for i in range(3)]
+
+    def app(a, v):
+        return [sum(a[i][k] * v[k] for k in range(3)) for i in range(3)]
+    r = mul(rz(rot[2] * d), mul(ry(rot[1] * d), rx(rot[0] * d)))
+    elbow, fore = app(r, [0, 4, 0]), app(mul(r, rx(-bend * d)), [0, 6, 0])
+    return [elbow[i] + fore[i] for i in range(3)]
+
 # How the client plays a one-number channel (KeyframeAnimation.Track.sample), to keep arm bends off backwards.
 SNAP_REACH, SNAP_OVERSHOOT = 0.35, 0.06  # KeyframeAnimation.SNAP_REACH / SNAP_OVERSHOOT
 
