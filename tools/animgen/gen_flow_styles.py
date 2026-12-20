@@ -24,6 +24,7 @@ check_moves.py checks the holds and that every deck, finisher and position exist
 All numbers are here (and so in the JSON): tune them here and re-run. Poses are our own (motion.py).
 """
 import json
+import math
 import os
 import sys
 
@@ -286,16 +287,20 @@ AWAKENED_BREATHE = dict(torso=(3, 0, 0, 2), head=(2, 0, 0), left_arm=(-2, 0, 0, 
 # the guard to the chamber low beside him and held there, calm, for the drive (five ticks are too few for two loops:
 # the hands' circles are the lead hand's and the follow-through's). And the torso (pitch, yaw, roll, waist bend) at each, turning after the lead hand.
 REDIRECT_LEAD = {"catch": (7.0, -2.0, -7.0), "over": (2.0, -3.0, -9.5), "deflect": (-5.0, 1.0, -8.0)}
-REDIRECT_REAR = {"catch": (-7.0, 7.0, -6.0), "over": (-7.5, 6.5, -6.0), "deflect": (-8.0, 6.0, -6.0)}
+REDIRECT_REAR = {"catch": (-5.0, 7.0, -5.0), "over": (-5.5, 7.0, -5.0), "deflect": (-5.0, 7.0, -6.0)}
 REDIRECT_TORSO = {"catch": (3, 30, 0, 2), "over": (5, 26, 0, 3), "deflect": (8, 22, 0, 4)}
 # The drive: the rear palm out at his right, where the Redirect carried the attacker (WaterStreamStyle.redirect: their
 # left, his right), the hips turned into it, and the lead hand closing its circle low in front.
-REDIRECT_DRIVE_TORSO = (24, -15, 0, 9)
-REDIRECT_PALM = (-3.0, 6.0, -15.0)
+REDIRECT_DRIVE_TORSO = (22, 0, 0, 9)
+REDIRECT_PALM = (-10.0, 6.0, -12.0)
 REDIRECT_LEAD_CLOSE = (-1.0, 8.0, -9.0)
-# the server carries the attacker out to his right (model -x): the sweep and the drive must go that way too
-assert REDIRECT_LEAD["deflect"][0] < 0 < REDIRECT_LEAD["catch"][0] and REDIRECT_PALM[0] < 0, \
-    "the Redirect's sweep and drive must carry the blow to his right, where WaterStreamStyle.redirect stumbles them"
+# the server carries the attacker out to his right (model -x): the sweep must go that way, and the drive (the palm's
+# travel from the chamber, not just where it ends) must head out to his right, at least 25 degrees off straight ahead
+_drive = [REDIRECT_PALM[i] - REDIRECT_REAR["deflect"][i] for i in range(3)]
+assert REDIRECT_LEAD["deflect"][0] < 0 < REDIRECT_LEAD["catch"][0], \
+    "the Redirect's sweep must carry the blow to his right, where WaterStreamStyle.redirect stumbles them"
+assert _drive[0] < 0 and _drive[2] < 0 and math.degrees(math.atan2(-_drive[0], -_drive[2])) >= 25, \
+    "the Redirect Palm's drive must head out to his right, where the attacker was carried: travel %s" % _drive
 
 
 def stream_redirect(stance, guard=None):
@@ -332,10 +337,10 @@ def stream_redirect(stance, guard=None):
             pitch, yaw, bend, miss = reach_for(drive[:3], drive[3], side, place, roll=roll)
             assert miss < 1.0, "the Redirect Palm's %s can't reach %s: %.2f px" % (side, place, miss)
             arms[side] = (pitch, yaw, roll, bend)
-        palm = full(stance(torso=drive, head=(0, -0.3 * drive[1] - 6, 0), **arms).add(body=dict(pos=(0, -2.2, -2.5))), stance)
+        palm = full(stance(torso=drive, head=(0, -0.3 * drive[1], 0), **arms).add(body=dict(pos=(0, -2.2, -2.5))), stance)
         anim.key(0, full(guard if guard is not None else stance, palm))
         if guard is not None:
-            anim.blend_in = 0.5
+            anim.blend_in = 1.0  # a tick: enough to cover the guard loop's own circling, never a pop
         # the deflect reads as an arc: the catch out wide, the sweep across over the rest of the wind-up (held when
         # there is time), then the palm snaps through the opening while the lead hand carries on round
         # (the catch comes early so the sweep across takes a tick and a half or more, and holds when there is time)
@@ -349,7 +354,7 @@ def stream_redirect(stance, guard=None):
         anim.snapkey(w, palm, hold=h)
         anim.key(w + h + 1.0, full(mix(deflect, palm, OVERSHOOT), palm), "easeOutQuad")
         anim.key(w + h + 1.0 + max(1.0, (total - w - h - 1.0) * 0.5),
-                 full(stance(torso=(16, 10, 0, 6), left_arm=(-80, 30, -10, 60)), palm), "easeOutQuad")
+                 full(stance(torso=(16, 10, 0, 6), head=(0, -3, 0), left_arm=(-80, 30, -10, 60)), palm), "easeOutQuad")
         anim.key(total, full(stance, palm), "easeInOutSine")
         return anim
     return build
@@ -486,7 +491,7 @@ STREAM = P(torso=(10, 8, 0, 4), left_arm=(-108, 30, -24, 68), right_arm=(-72, -3
            body=dict(pos=(0, -1.4, 0)), **legs((-14, 14, 22), (12, 12, 20)))
 TORRENT = P(torso=(26, 6, 0, 10), head=(-18, 0, 0), left_arm=(-80, 14, -12, 40), right_arm=(-74, -14, 12, 52),
             body=dict(pos=(0, -3.4, -0.4)), **legs((-24, 20, 52), (10, 18, 46)))
-EDDY = P(torso=(6, 40, 0, 3), head=(0, -34, 0), left_arm=(-90, -20, -10, 30), right_arm=(-50, -30, 20, 110),
+EDDY = P(torso=(6, 40, 0, 3), head=(0, -12, 0), left_arm=(-90, -20, -10, 30), right_arm=(-50, -30, 20, 110),
          body=dict(pos=(0, -1.2, 0)), **legs((-10, 16, 20), (14, 14, 22)))
 WATER_BREATHE = dict(torso=(1, 0, 0, 1), left_arm=(-2, 0, 0, 2), right_arm=(-2, 0, 0, 2), body=dict(pos=(0, -0.3, 0)))
 
@@ -520,7 +525,7 @@ def circling_hands(pitch, yaw, bend=6.0, sway=3.0):
 WS_GUARD_REAR = (-4.0, 6.0, -6.0)  # the rear palm, open, low in front of him and a little across (model px; reached for)
 _rear = reach_for((6, 34, 0), 3, "right_arm", WS_GUARD_REAR, roll=18)
 assert _rear[3] < 0.5, "Water Stream's guard can't reach its rear palm: %.2f px" % _rear[3]
-WS_GUARD = STILL(torso=(6, 34, 0, 3), head=(2, -28, 0), left_arm=(-114, 14, -18, 36),
+WS_GUARD = STILL(torso=(6, 34, 0, 3), head=(2, -10, 0), left_arm=(-114, 14, -18, 36),
                  right_arm=(_rear[0], _rear[1], 18, _rear[2])).add(body=dict(pos=(0, -0.9, 0)))
 
 

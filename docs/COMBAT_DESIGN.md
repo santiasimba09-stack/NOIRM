@@ -824,15 +824,19 @@ grey puff, so the player learns why it didn't turn. Guarding from Still Water wi
   circling slowly even in guard; no pose of the new styles ever bends an elbow backwards, at a key or anywhere the client plays between keys (a snap's
   overshoot, a curve: `motion.py` lifts the keys and `check_moves.py` samples the played curve and fails on a dip);
   no two keys of an arm sit under half a tick apart (a pop; `check_moves.py` counts a held key's end too);
-  the Redirect Palm starts from Bang's guard (every Redirect is a parry) and takes over from it in half a tick, and a
+  the Redirect Palm starts from Bang's guard (every Redirect is a parry), and a
   guard coming down for a move fades out under it rather than over it (`HumanoidAnimator.composeLayers`; a guard let go
   while an older move still plays fades where it was, on top, so nothing jumps), so the catch plays as written; its lead hand meets the blow out wide and high to his left, rides up over the line and carries it
   about twelve pixels across to his right, while the rear hand draws back from the guard to the chamber low beside
-  him and waits there, calm, for the drive, which goes out at his right where the attacker was carried (the lead hand
-  closing its circle low in front, the waist unwinding in one turn from the guard's side-on stance, the head holding
-  the line; the generator fails if the sweep or the drive ever points the other way) (five ticks hold one circle, the lead hand's, not two); the attacker then
-  stumbles out to his right (their left), the way his hand swept them, and a perfect one spins them to their left
-  (`PERFECT_TURN` -150); both reach for those places with the whole rig, and the catch eases
+  him and waits there, calm, for the drive, which heads out to his right where the attacker was carried (the lead hand
+  closing its circle low in front, the waist unwinding in one turn from the guard's side-on stance; the generator
+  fails unless the sweep crosses to his right and the palm's travel heads at least 25 degrees that way). His gaze
+  holds the line through the guard, the Redirect and Eddy (`check_moves.py` fails a key whose shown gaze, the head's
+  yaw plus the 0.3 of the torso's that the animator leaves, is over 8 degrees off), and the Redirect takes over from
+  the guard over a tick, covering the guard's own circling (five ticks hold one circle, the lead hand's, not two); the attacker is then
+  carried out to his right (their left), the way his hand swept them, and a perfect one spun to their left
+  (`PERFECT_TURN` -150), as the hand sweeps across (`REDIRECT_CARRY_TICKS` 3 after the parry, not before the hand
+  moves); both reach for those places with the whole rig, and the catch eases
   in over a tick and a half; no eased arm move turns faster than 180 degrees a tick at its peak, rotation or bend, played as the client plays
   it (`check_moves.py`, through `motion.sample_keys`); Rock Smash's palms fan high, level and low like the ultimate's; the Redirect Palm
   catches the blow, carries it round in a wide arc and only then sends it back (a 5-tick wind-up); Whirlpool Palm

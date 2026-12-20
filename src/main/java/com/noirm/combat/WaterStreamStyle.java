@@ -83,6 +83,11 @@ public final class WaterStreamStyle {
     public static final double SLIP_STUMBLE = 0.3;
     /** A perfect Redirect rocks the attacker's balance this much and turns an NPC this far (degrees). */
     public static final float PERFECT_POSTURE = 20f, PERFECT_TURN = -150f; // negative: spun to their left, the sweep's way
+    /**
+     * Ticks after a Redirect before its carry (the stumble on past, a perfect one's spin) is given: as the Redirect
+     * Palm's hand sweeps across (its deflect key, a tick and a half before the drive), so the hand is seen to carry them.
+     */
+    public static final int REDIRECT_CARRY_TICKS = 3;
     /** A blow that turns them (a perfect Redirect, River Turn) holds an NPC facing away this long (not one tick). */
     public static final int TURN_HOLD_TICKS = 12;
     /** River Turn spins an NPC it lands on this far (degrees), held for {@link #TURN_HOLD_TICKS}. */
@@ -172,6 +177,14 @@ public final class WaterStreamStyle {
         long shotFlowAt = Long.MIN_VALUE / 2;
         /** The exchange (its last blow's tick) whose calm second an NPC has already taken: it holds still once each. */
         long calmTaken = Long.MIN_VALUE;
+        /**
+         * A Redirect's carry, waiting for the hand that gives it ({@link #REDIRECT_CARRY_TICKS} after the parry): who is
+         * carried, the push and whether a perfect one spins them. Cleared once given.
+         */
+        LivingEntity carried;
+        Vec3 carryPush;
+        boolean carrySpin;
+        long carryAt;
 
         public float flow() {
             return flow;
@@ -583,15 +596,16 @@ public final class WaterStreamStyle {
         f.turnedFor = -1;
         // the blow's own momentum carries them on along their line, a little to the side, out past you: to your right,
         // their left, the way the lead hand sweeps the blow (out on your left, across to your right: the Redirect Palm's
-        // animation), and a perfect one spins them the same way (PERFECT_TURN is negative: to their left)
+        // animation), and a perfect one spins them the same way (PERFECT_TURN is negative: to their left). The carry
+        // waits for the hand: it is given as the sweep goes across (REDIRECT_CARRY_TICKS), not before the hand moves.
         Vec3 line = Vec3.directionFromRotation(0, attacker.getYHeadRot());
         Vec3 side = new Vec3(line.z, 0, -line.x); // the attacker's left (Minecraft: their right is (-z, 0, x))
-        Vec3 push = line.scale(STUMBLE).add(side.scale(STUMBLE_SIDE));
-        attacker.setDeltaMovement(push.x, Math.max(attacker.getDeltaMovement().y, 0.05), push.z);
-        attacker.hurtMarked = true;
+        f.carried = attacker;
+        f.carryPush = line.scale(STUMBLE).add(side.scale(STUMBLE_SIDE));
+        f.carrySpin = perfect;
+        f.carryAt = defender.level().getGameTime() + REDIRECT_CARRY_TICKS;
         if (perfect) {
             CombatSystem.addPostureDamage(attacker, PERFECT_POSTURE);
-            CombatSystem.turnAway(attacker, PERFECT_TURN, TURN_HOLD_TICKS); // an NPC: spun round, and held there a beat
             state.counterTicks = CombatSystem.COUNTER_TICKS;
         }
         state.flowPosition = EDDY;
@@ -844,6 +858,7 @@ public final class WaterStreamStyle {
         // made on first need: a fighter who has only been struck so far still has the calm to take
         Fight held = state.fight == null ? null : fight(state);
         if (held != null) {
+            carry(entity, held, now);
             refundUntouched(entity, state, held);
             if (state.guarding || state.phase == CombatPhase.DODGE) {
                 held.stoneUntil = 0; // a guard raised or a dodge lifts the laid palm: it's laid standing, open-handed
@@ -864,6 +879,26 @@ public final class WaterStreamStyle {
         if (flow(state) >= FLOW_MAX && now % 4 == 0 && entity.level() instanceof ServerLevel level) {
             // the full bar: a faint silver mist rising off the hands
             Vfx.burst(level, Vfx.glow(PALETTE.accent(), PALETTE.mid(), 0.18f, 0.05f, 10), entity.position().add(0, 1.0, 0), 2, 0.35, 0.02);
+        }
+    }
+
+    /**
+     * Gives a Redirect's carry when its tick comes ({@link Fight#carried}): the push on past, out to your right, and for
+     * a perfect one the spin, held a beat ({@link #TURN_HOLD_TICKS}). Nothing if they are gone or far off by then.
+     */
+    static void carry(LivingEntity defender, Fight f, long now) {
+        LivingEntity attacker = f.carried;
+        if (attacker == null || now < f.carryAt) {
+            return;
+        }
+        f.carried = null;
+        if (!attacker.isAlive() || attacker.level() != defender.level() || attacker.distanceToSqr(defender) > 36) {
+            return;
+        }
+        attacker.setDeltaMovement(f.carryPush.x, Math.max(attacker.getDeltaMovement().y, 0.05), f.carryPush.z);
+        attacker.hurtMarked = true;
+        if (f.carrySpin) {
+            CombatSystem.turnAway(attacker, PERFECT_TURN, TURN_HOLD_TICKS); // an NPC: spun round, and held there a beat
         }
     }
 

@@ -193,6 +193,12 @@ The second of the five new styles, in the owner's order (design: `COMBAT_DESIGN.
   ever points away from the stumble side). Systems: planned guards and sways clear when the fight goal starts or
   stops, and a planned guard that can't go up becomes a sway. Tests: a perfect Redirect's palm finds the spun,
   stumbled attacker; the locked-guard sway test checks the claw missed.
+- **Review round 19 fixes** (scores 8.1 / 7.5 / 8.2 / 7.7): the Redirect's stumble and spin wait for the hand
+  (`REDIRECT_CARRY_TICKS` 3: given as the sweep crosses, through `Fight.carried`), tested before and after; the drive
+  really heads out to his right (the generator checks the palm's travel, not its end), the guard and Eddy hold the line
+  with their eyes (a new `check_moves.py` gaze rule), and the Redirect takes over from the guard over a tick. Tests: a
+  guard due while caught in a move sways, a stopped goal's plan never fires, and the perfect counter checks the spin
+  and the carry side.
 - Tests: `WaterStreamGameTests` and `WaterStreamDefenseGameTests` (44: palms counted by hurt events with one cry, the turn held against a real fight
   goal, turned force, the Stone against any jab and a whole flood, a parried flood's cost, the glance, an NPC's calm;
   the ultimate from real presses, the Stone against a real jab, the last palm

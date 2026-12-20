@@ -102,9 +102,17 @@ public final class WaterStreamDefenseGameTests {
         boolean[] answered = {false};
         helper.runAfterDelay(2, () -> helper.assertTrue(CombatSystem.requestAttack(academy, AttackInput.LIGHT), "the jab comes"));
         helper.runAfterDelay(3, () -> CombatSystem.setGuard(ws, true)); // late, just before it lands: perfect
+        Vec3 facing = Vec3.directionFromRotation(0, ws.getYHeadRot());
+        Vec3 yourRight = new Vec3(-facing.z, 0, facing.x);
+        boolean[] spun = {false};
+        boolean[] carried = {false};
         helper.succeedWhen(() -> {
             answered[0] |= WaterStreamStyle.COUNTER.equals(state.moveId());
+            spun[0] |= theirs.turnedAway(helper.getLevel().getGameTime());
+            carried[0] |= academy.getDeltaMovement().dot(yourRight) > 0.05;
             helper.assertTrue(theirs.posture() - posture >= WaterStreamStyle.PERFECT_POSTURE - 0.01f, "a perfect Redirect: " + (theirs.posture() - posture));
+            helper.assertTrue(spun[0], "it spun them");
+            helper.assertTrue(carried[0], "and carried them out to your right");
             helper.assertTrue(answered[0], "the Redirect Palm answered");
             helper.assertTrue(academy.getHealth() < health, "and landed on the spun, stumbled attacker");
             clearAround(helper);
@@ -140,7 +148,7 @@ public final class WaterStreamDefenseGameTests {
     }
 
     /** The Redirect's numbers: Flow, Eddy, the stumble along their own line, and a perfect one's posture and turn. */
-    @GameTest(template = "empty", batch = "noirm_ws_redirect_numbers")
+    @GameTest(template = "empty", batch = "noirm_ws_redirect_numbers", timeoutTicks = 40)
     public static void aPerfectRedirectTurnsThem(GameTestHelper helper) {
         SparringNinja ws = steady(ninja(helper, "water_stream", 1.5f, 1.9f));
         SparringNinja academy = steady(ninja(helper, "basic", 1.5f, 0.5f));
@@ -155,21 +163,24 @@ public final class WaterStreamDefenseGameTests {
         float expected = WaterStreamStyle.FLOW_REDIRECT + WaterStreamStyle.FLOW_ARMED + WaterStreamStyle.FLOW_PERFECT;
         near(helper, expected, WaterStreamStyle.flow(state), "Flow from a perfect Redirect out of Still Water");
         helper.assertTrue(WaterStreamStyle.EDDY.equals(state.flowPosition()) && state.flowString() == 0, "you turn into Eddy, a fresh string");
-        Vec3 push = academy.getDeltaMovement();
-        double along = Math.sqrt(WaterStreamStyle.STUMBLE * WaterStreamStyle.STUMBLE + WaterStreamStyle.STUMBLE_SIDE * WaterStreamStyle.STUMBLE_SIDE);
-        helper.assertTrue(Math.abs(push.horizontalDistance() - along) < 0.02, "they stumble on past: " + push);
-        // to the side the lead hand sweeps the blow: the Redirect Palm carries it from your left across to your right
+        helper.assertTrue(theirs.posture() - posture >= WaterStreamStyle.PERFECT_POSTURE - 0.01f, "a perfect one costs them balance");
+        // the carry waits for the hand: nothing moves them before the sweep goes across
+        helper.assertTrue(academy.getDeltaMovement().horizontalDistance() < 0.05, "not carried before the hand sweeps: " + academy.getDeltaMovement());
+        helper.assertTrue(Math.abs(Mth.wrapDegrees(academy.getYRot() - yaw)) < 1f, "nor spun yet");
         Vec3 facing = Vec3.directionFromRotation(0, ws.getYHeadRot());
         Vec3 yourRight = new Vec3(-facing.z, 0, facing.x);
-        helper.assertTrue(push.dot(yourRight) > 0.1, "they stumble out to your right, where your hand swept them: " + push);
-        helper.assertTrue(theirs.posture() - posture >= WaterStreamStyle.PERFECT_POSTURE - 0.01f, "a perfect one costs them balance");
-        near(helper, WaterStreamStyle.PERFECT_TURN, Mth.wrapDegrees(academy.getYRot() - yaw), "and turns them, back to you");
-        // a second Redirect from Eddy isn't armed: just the Redirect's own Flow
-        WaterStreamStyle.redirect(ws, state, academy, theirs, false);
-        near(helper, expected + WaterStreamStyle.FLOW_REDIRECT, WaterStreamStyle.flow(state), "an Eddy Redirect adds only its own");
-        academy.discard();
-        ws.discard();
-        clearAround(helper);
+        helper.runAfterDelay(WaterStreamStyle.REDIRECT_CARRY_TICKS + 1, () -> {
+            // to the side the lead hand sweeps the blow: the Redirect Palm carries it from your left across to your right
+            Vec3 push = academy.getDeltaMovement();
+            helper.assertTrue(push.dot(yourRight) > 0.05, "carried out to your right, where your hand swept them: " + push);
+            near(helper, WaterStreamStyle.PERFECT_TURN, Mth.wrapDegrees(academy.getYRot() - yaw), "and spun round, back to you");
+            // a second Redirect from Eddy isn't armed: just the Redirect's own Flow
+            WaterStreamStyle.redirect(ws, state, academy, theirs, false);
+            near(helper, expected + WaterStreamStyle.FLOW_REDIRECT, WaterStreamStyle.flow(state), "an Eddy Redirect adds only its own");
+            academy.discard();
+            ws.discard();
+            clearAround(helper);
+        });
     }
 
     /**
@@ -185,14 +196,14 @@ public final class WaterStreamDefenseGameTests {
         academy.setTarget(ws);
         float turned = Mth.wrapDegrees(academy.getYRot() + WaterStreamStyle.PERFECT_TURN);
         WaterStreamStyle.redirect(ws, CombatStates.get(ws), academy, CombatStates.get(academy), true);
-        helper.runAfterDelay(5, () -> {
+        helper.runAfterDelay(WaterStreamStyle.REDIRECT_CARRY_TICKS + 5, () -> {
             helper.assertTrue(Math.abs(Mth.wrapDegrees(academy.getYRot() - turned)) < 20f,
                     "still turned away five ticks on: " + academy.getYRot() + " vs " + turned);
             helper.assertTrue(Math.abs(Mth.wrapDegrees(academy.getYHeadRot() - turned)) < 20f,
                     "its head too: " + academy.getYHeadRot() + " vs " + turned);
             helper.assertTrue(academy.getTarget() == ws, "and it still means to fight you");
         });
-        helper.runAfterDelay(WaterStreamStyle.TURN_HOLD_TICKS + 2, () -> {
+        helper.runAfterDelay(WaterStreamStyle.REDIRECT_CARRY_TICKS + WaterStreamStyle.TURN_HOLD_TICKS + 2, () -> {
             helper.assertFalse(CombatStates.get(academy).turnedAway(helper.getLevel().getGameTime()), "the beat is over");
             academy.discard();
             ws.discard();

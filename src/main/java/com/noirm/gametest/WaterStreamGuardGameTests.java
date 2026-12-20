@@ -554,4 +554,46 @@ public final class WaterStreamGuardGameTests {
             clearAround(helper);
         });
     }
+    /**
+     * A planned guard that falls due while the NPC is caught in a move of its own can't go up: it sways instead. And a
+     * plan dropped with the fight (the goal stopped) never fires later.
+     */
+    @GameTest(template = "empty", batch = "noirm_ws_npc_plan_edges", timeoutTicks = 60)
+    public static void aPlanCaughtInAMoveSwaysAndAStoppedOneNeverFires(GameTestHelper helper) {
+        SparringNinja ws = steady(ninja(helper, "water_stream", 1.5f, 0.5f));
+        SparringNinja foe = steady(ninja(helper, "beast", 1.5f, 2.0f));
+        SparringNinja calm = steady(ninja(helper, "water_stream", 4.5f, 0.5f));
+        face(ws, foe);
+        face(foe, ws);
+        CombatState state = CombatStates.get(ws);
+        CombatState calmState = CombatStates.get(calm);
+        com.noirm.entity.NinjaFightGoal goal = new com.noirm.entity.NinjaFightGoal(ws);
+        com.noirm.entity.NinjaFightGoal stopped = new com.noirm.entity.NinjaFightGoal(calm);
+        boolean[] swayed = new boolean[1];
+        boolean[] calmGuarded = new boolean[1];
+        helper.runAfterDelay(2, () -> {
+            helper.assertTrue(CombatSystem.requestAttack(foe, AttackInput.HEAVY), "the slam is wound up");
+            helper.assertTrue(goal.answerWindup(foe, false) == com.noirm.entity.NinjaFightGoal.CounterPlan.LATER, "a guard planned");
+            helper.assertTrue(stopped.answerWindup(foe, false) == com.noirm.entity.NinjaFightGoal.CounterPlan.LATER, "another planned");
+            stopped.stop(); // the fight ended for this one: its plan goes with it
+        });
+        // caught in its own palm when the guard falls due (the slam's last few ticks)
+        helper.runAfterDelay(12, () -> helper.assertTrue(CombatSystem.requestAttack(ws, AttackInput.LIGHT), "its own palm"));
+        for (int at = 3; at <= 30; at++) {
+            helper.runAfterDelay(at, () -> {
+                goal.tickGuardPlan();
+                stopped.tickGuardPlan();
+                swayed[0] |= state.phase() == com.noirm.combat.CombatPhase.DODGE;
+                calmGuarded[0] |= calmState.isGuarding();
+            });
+        }
+        helper.runAfterDelay(36, () -> {
+            helper.assertTrue(swayed[0], "caught in a move when its guard was due, it swayed instead");
+            helper.assertFalse(calmGuarded[0], "the stopped goal's plan never fired");
+            foe.discard();
+            ws.discard();
+            calm.discard();
+            clearAround(helper);
+        });
+    }
 }

@@ -189,5 +189,18 @@ for name, a in sorted(anims.items()):
         low = min_between_keys(b.get("bend", {}))
         if low is not None and low[0] < -0.05:
             bad.append("%s: %s bends backwards (%.1f) at %.2fs, as the client plays it" % (name, bone, low[0], low[1]))
+# Water Stream holds the line with his eyes through the guard, the Redirect and Eddy: the gaze the client shows (the
+# head's own yaw plus what HumanoidAnimator leaves of the torso's, HEAD_STABILISE 0.7) stays within 8 degrees of ahead
+for name in ("guard_water_stream", "stance_water_stream_eddy", "water_stream_redirect_palm"):
+    a = anims.get(name)
+    if a is None:
+        bad.append("%s: missing (the gaze check)" % name)
+        continue
+    head, torso = channel_keys(a["bones"].get("head", {}).get("rotation") or {}), channel_keys(a["bones"].get("torso", {}).get("rotation") or {})
+    for t in sorted({k[0] for k in head + torso}):
+        gaze = (sample_keys(head, t) or [0, 0, 0])[1] + 0.3 * (sample_keys(torso, t) or [0, 0, 0])[1]
+        if abs(gaze) > 8:
+            bad.append("%s: the gaze is %.0f degrees off the line at %.2fs" % (name, gaze, t / 20))
+            break
 print("\n".join(bad) if bad else "all %d moves line up with their animations" % len(moves))
 sys.exit(1 if bad else 0)
