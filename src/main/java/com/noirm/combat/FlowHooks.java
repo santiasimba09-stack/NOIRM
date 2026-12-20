@@ -70,6 +70,11 @@ public interface FlowHooks {
         return true;
     }
 
+    /** A move that replaces the style's own counter (the answer after a dodge or parry), or null (Void Fist's Legs Only kick). */
+    default ResourceLocation counterOverride(LivingEntity entity, CombatState state) {
+        return null;
+    }
+
     /**
      * Whether a player may put this style's {@code moveId} in a deck slot of their own (the deck picker,
      * {@link FlowSystem#deckable}). False for a move a lesson swaps in by itself (Void Fist's Legs Only kicks).

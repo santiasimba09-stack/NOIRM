@@ -7567,11 +7567,16 @@
   "perk.noirm.void_fist_hard_point": "Hard Point",
   "perk.noirm.void_fist_hard_point.got": "Every parry is a hardened forearm: the attacker's arm jars on it (posture lost) and you wind Torque; a held guard lets less through.",
   "perk.noirm.void_fist_legs_only": "Legs Only",
-  "perk.noirm.void_fist_legs_only.got": "Against a slower foe, Loose's and Coil's light and heavy become kicks, and toying with them winds Torque half again as fast.",
+  "perk.noirm.void_fist_legs_only.got": "Against a slower foe every punch becomes a kick (unless you put your own move in the slot). You hold back, 15% softer: you don't need your hands.",
   "perk.noirm.void_fist_earth_splitter": "Earth Splitter",
   "perk.noirm.void_fist_earth_splitter.got": "Root's finisher is now Earth Splitter: the stomp and the rising twist as one blow, through any guard.",
   "apprentice.noirm.event.hard_point": "parry blows in the Void Fist",
   "apprentice.noirm.event.torque_release": "land a finisher with a full Torque bar",
   "message.noirm.void_fist.legs_taunt": "%s: You're not worth my fists.",
-  "apprentice.noirm.event.void_kick": "land kicks in the Void Fist"
+  "apprentice.noirm.event.void_kick": "land kicks in the Void Fist",
+  "move.noirm.void_fist.root_kick": "Root Kick",
+  "move.noirm.void_fist.rising_heel": "Rising Heel",
+  "move.noirm.void_fist.crescent_kick": "Crescent Kick",
+  "move.noirm.void_fist.dragon_kick": "Dragon Kick",
+  "move.noirm.void_fist.return_kick": "Return Kick"
 }

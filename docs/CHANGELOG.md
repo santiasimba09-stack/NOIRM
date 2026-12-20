@@ -27,6 +27,12 @@ The third of the five new styles (the owner moved on from Water Stream at review
   rocks those standing near; Legs Only holds back (softer kicks that wear the guard down) and a player's own deck
   picks win; Hard Point hardens the guard only for a second after a parry, and only real opponents count; Coil and
   Spin stances with their own shape; `check_moves.py` fails a crouched key turned past where the feet stay planted.
+- Review round 3 (5.9 / 6.2 / 6.6 / 5.6) fixes: the Stomp link no longer always on (a timer that started at the
+  minimum); Legs Only turns every punch into a kick (five new kicks, the counter through a new
+  `FlowHooks.counterOverride`) and only holds back; the twisting punches aimed on the target (`aim`); the barrage held
+  on each kick, hopping off a push-off with only a little animation height and landing when he does; the Rising Dragon
+  and Dragon Twist rise off the planted right foot with the fist at the chin; the quake spares the target, allies and
+  dodgers; Corkscrew's forearm roll, Corkscrew Kick's hips, Void Spiral's bigger wind-up, Hard Return's raised forearm.
 
 ## 2026-12-17 — Combat redesign part 2: Water Stream Rock Smashing Fist (PR 51, branch `claude/project-thread-c2oyl7`; protocol unchanged, 66)
 

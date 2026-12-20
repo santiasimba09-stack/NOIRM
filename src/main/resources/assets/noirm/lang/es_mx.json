@@ -7567,11 +7567,16 @@
   "perk.noirm.void_fist_hard_point": "Punto Duro",
   "perk.noirm.void_fist_hard_point.got": "Cada parada es un antebrazo endurecido: el brazo del atacante choca contra él (pierde postura) y tú cargas Torsión; una guardia sostenida deja pasar menos.",
   "perk.noirm.void_fist_legs_only": "Solo Piernas",
-  "perk.noirm.void_fist_legs_only.got": "Contra un rival más lento, el ligero y el pesado de Suelto y Enrosque se vuelven patadas, y jugar con él carga la Torsión la mitad más rápido.",
+  "perk.noirm.void_fist_legs_only.got": "Contra un rival más lento cada puñetazo se vuelve patada (salvo que pongas tu propio movimiento en la ranura). Te contienes, un 15% más suave: no necesitas las manos.",
   "perk.noirm.void_fist_earth_splitter": "Parte Tierra",
   "perk.noirm.void_fist_earth_splitter.got": "El remate de Raíz ahora es Parte Tierra: el pisotón y el giro ascendente en un solo golpe, a través de cualquier guardia.",
   "apprentice.noirm.event.hard_point": "para golpes con el Puño del Vacío",
   "apprentice.noirm.event.torque_release": "acierta un remate con la barra de Torsión llena",
   "message.noirm.void_fist.legs_taunt": "%s: No vales mis puños.",
-  "apprentice.noirm.event.void_kick": "acierta patadas con el Puño del Vacío"
+  "apprentice.noirm.event.void_kick": "acierta patadas con el Puño del Vacío",
+  "move.noirm.void_fist.root_kick": "Patada de raíz",
+  "move.noirm.void_fist.rising_heel": "Talón ascendente",
+  "move.noirm.void_fist.crescent_kick": "Patada creciente",
+  "move.noirm.void_fist.dragon_kick": "Patada del Dragón",
+  "move.noirm.void_fist.return_kick": "Patada de vuelta"
 }

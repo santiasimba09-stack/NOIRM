@@ -867,21 +867,25 @@ moves, 4 positions, strings of 5); the rules are `VoidFistStyle`'s hooks. Void F
   the Rising Dragon, the twisting rising punch that follows the stomp; Root Breaker knocks down) and **Spin** (up on
   the toes; Spin Kick, the Air Barrage, Heel Drop; Void Tempest). Openers: Darting Kick and Flying Knee; counter Hard
   Return.
-- **The air barrage:** four kicks (`palms` 4), one a beat: he hops off the ground just before the first kick
-  (`HOP`, `HOP_LEAD`), turns half a turn a beat, and the kicks take turns: a front kick facing the target, then a
+- **The air barrage:** four kicks (`palms` 4), one a beat: a crouch, a push-off, and he hops off the ground just
+  before the first kick (`HOP`, `HOP_LEAD`; the animation adds only a little height on top and lands when he does), turns half a turn a beat, and the kicks take turns: a front kick facing the target, then a
   spinning back kick with his back to it, the heel driven out behind him, every kick snapped on the beat the game lands
-  it (`kick_barrage`; its yaw keys a quarter turn apart, so the client's body spring can't spin the wrong way). Void
+  it and held three quarters of a tick so it reads (`kick_barrage`; its yaw keys a quarter turn apart, so the client's body spring can't spin the wrong way). Void
   Tempest is three kicks, the last waiting a tick. Per kick they are light (the barrage about a heavy break in all,
   Void Tempest about a finisher).
 - **The whole-body twist:** Twisting Cross, Corkscrew, Dragon Twist, Rising Dragon and Void Spiral wind the body itself
   back with the shoulders and turn it through with them, the rear foot pivoting, the punching arm's yaw taking the extra
-  turn back out so the fist meets the target (`whole_body`). Every flow-style stance holds a square body turn, and
+  turn back out so the fist meets the target (`whole_body`, then `aim`, which sets the arm's yaw on the strike key so
+  the fist lands within 4 degrees of the target however far the builder turned the torso). Corkscrew rolls the forearm
+  over; Void Spiral winds the shoulders 95 degrees back on a step back before it unwinds. Every flow-style stance holds a square body turn, and
   `check_moves.py` fails a move that starts or ends turned off square, or a crouched key turned past 20 degrees (where
   the client stops planting the feet and they sink).
 - **The stomp:** the knee raised, the foot driven down, the ground cracking round him (block dust, a stone ring, the
   block's sound, and 6 posture, 10 from Earth Splitter, to anyone else standing within 2 blocks: `VoidFistStyle.shock`)
-  on the Stomp's hit and as Earth Splitter's foot plants. The Rising Dragon, the twisting rising punch, thrown within
-  30 ticks of a Stomp that landed hits 1.25x with a gold spiral (the canon pair).
+  on the Stomp's hit and as Earth Splitter's foot plants (never on the stomp's own target, an ally, a dodger or a
+  non-opponent). The Rising Dragon, the twisting rising punch off the planted right foot (a break, the fist up through
+  the chin at about -130, the body rising out of the crouch), thrown within 30 ticks of a Stomp that landed hits 1.25x
+  with a gold spiral (the canon pair).
 - **Torque** (0–100, the constant flow): each move that lands clean winds it once, however many kicks or targets it
   touches (+8, a break or a plain finisher +14, into a guard +3; never on a dummy or an animal); each blow that lands
   on him clean takes 30, once per blow; two seconds without landing anything and it bleeds 2 a tick. It carries
@@ -895,9 +899,11 @@ moves, 4 positions, strings of 5); the rules are `VoidFistStyle`'s hooks. Void F
   lessons: **Hard Point** (drill: 15 parries in the style against real opponents; every parry is a hardened forearm,
   8 posture to the attacker, 18 on a perfect one, and Torque, and for a second after it a held guard lets only 75%
   through), **Legs Only** (drill: land 40 kicks; against a foe slower to read, slow factor 1.25 or more, Loose's and
-  Coil's light and heavy become kicks unless a player put their own move in the slot: he holds back, 0.85x damage, but
-  the kicks wear the guard down, 1.5x posture; he says so once a fight, and a Void Fist NPC tells a weaker player
-  they aren't worth his fists) and **Earth Splitter** (drill: 5 released finishers that land; Root's finisher becomes
+  every punch becomes a kick (`VoidFistStyle.LEGS`: Loose's and Coil's light and heavy, Root's palm and rising punch,
+  the Loose and Coil finishers as Crescent Kick and Dragon Kick, and the counter as Return Kick; a counter uses the new
+  `FlowHooks.counterOverride`) unless a player put their own move in the slot: he holds back, 0.85x damage, and
+  that's the whole trade; he says so once a fight, and a Void Fist NPC tells a weaker player they aren't worth his
+  fists) and **Earth Splitter** (drill: 5 released finishers that land; Root's finisher becomes
   the stomp and the rising twist as one blow, the fist up through the chin, through any guard, launching). The Legs
   Only kicks can't be picked into a deck (`FlowHooks.pickable`).
 

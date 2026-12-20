@@ -983,6 +983,10 @@ public final class CombatSystem {
 
     /** The style's dodge counter. */
     private static ResourceLocation dodgeCounterMove(LivingEntity entity) {
+        ResourceLocation own = FlowSystem.hooks(entity).counterOverride(entity, CombatStates.get(entity));
+        if (own != null && CombatData.move(own) != null) {
+            return own;
+        }
         CombatStyle style = CombatData.style(styleFor(entity));
         ResourceLocation id = style == null ? CombatStyle.DEFAULT_COUNTER : style.counterMove();
         return CombatData.move(id) != null ? id : CombatStyle.DEFAULT_COUNTER;

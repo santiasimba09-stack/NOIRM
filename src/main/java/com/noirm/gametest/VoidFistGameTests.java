@@ -239,8 +239,8 @@ public final class VoidFistGameTests {
     }
 
     /**
-     * Legs Only (the second lesson): against a foe slower to read, Loose's and Coil's light and heavy are kicks (the real
-     * deck resolve), not harder, but winding Torque faster; against an equal, the fists stay. Earth Splitter (the third):
+     * Legs Only (the second lesson): against a foe slower to read every punch is a kick (the real deck resolve, the
+     * finishers, the counter), and he holds back (softer); against an equal, the fists stay. Earth Splitter (the third):
      * Root's finisher, through a guard.
      */
     @GameTest(template = "empty")
@@ -270,12 +270,22 @@ public final class VoidFistGameTests {
         state.setFlowPosition(VoidFistStyle.LOOSE);
         same(helper, Noirm.id("void_fist/snap_kick"), FlowSystem.resolve(player, state, null, AttackInput.LIGHT), "Loose's light is a kick");
         same(helper, Noirm.id("void_fist/switch_kick"), FlowSystem.resolve(player, state, null, AttackInput.HEAVY), "Loose's heavy too");
+        state.setFlowPosition(VoidFistStyle.ROOT);
+        same(helper, Noirm.id("void_fist/root_kick"), FlowSystem.resolve(player, state, null, AttackInput.LIGHT), "Root's palm is a kick");
+        same(helper, Noirm.id("void_fist/rising_heel"), VoidFistStyle.HOOKS.deckOverride(player, state, root, "third"),
+                "and the rising punch a rising heel");
+        same(helper, null, VoidFistStyle.HOOKS.deckOverride(player, state, root, "heavy"), "the Stomp is a leg already");
+        same(helper, Noirm.id("void_fist/crescent_kick"), VoidFistStyle.HOOKS.finisherOverride(player, state, flow.position(VoidFistStyle.LOOSE)),
+                "Loose's finisher is a kick");
+        same(helper, VoidFistStyle.RETURN_KICK, VoidFistStyle.HOOKS.counterOverride(player, state), "and the counter");
         VoidFistStyle.HOOKS.onHitLanded(player, state, weak, Noirm.id("void_fist/snap_kick"), false);
         near(helper, VoidFistStyle.TORQUE_HIT, VoidFistStyle.torque(state), "a kick winds like any jab");
         data.setSpeed(ShinobiData.DEFAULT_STAT);
         data.setTaijutsu(ShinobiData.DEFAULT_STAT);
         helper.assertFalse(VoidFistStyle.legsOnly(player, weak), "against an equal (both 10/10): fists");
+        state.setFlowPosition(VoidFistStyle.LOOSE);
         same(helper, Noirm.id("void_fist/flick_jab"), FlowSystem.resolve(player, state, null, AttackInput.LIGHT), "the fists are back");
+        same(helper, null, VoidFistStyle.HOOKS.counterOverride(player, state), "and the Hard Return");
         data.masters().learn(SUIRYU, "earth_splitter");
         same(helper, VoidFistStyle.EARTH_SPLITTER, VoidFistStyle.HOOKS.finisherOverride(player, state, root), "the third lesson");
         same(helper, null, VoidFistStyle.HOOKS.finisherOverride(player, state, flow.position(VoidFistStyle.LOOSE)), "Root's alone");
