@@ -2,6 +2,25 @@
 
 Newest first. One entry per working session or PR.
 
+## 2026-12-22 — Combat redesign, parts 2 and 3: Water Stream, and Void Fist as an early version (= v0.51.0) (PR 51, branch `claude/project-thread-c2oyl7`; protocol unchanged, 66)
+
+Two more of the five new styles, released on the owner's word. **Nobody has played them in game yet:** they were checked
+by 1068 game tests on CI and fresh reviewers, not in the client, so expect tuning after the first playtest. The details
+of each are in the two entries below.
+
+- **Water Stream Rock Smashing Fist** (Silver Fang's style, `/noirm master spawn noirm:silver_fang`): every parry is a
+  Redirect that carries the attacker past you into Eddy and fills a Flow bar; palm flurries (Flowing Palms, Rock
+  Smash), Stone in the Stream, arrows turned back, and the Rock Smashing Fist ultimate, taught as three lessons. The
+  owner accepted it at review round 19 (systems 8.0, visuals 7.6, canon 8.2, code 7.8).
+- **Suiryu's Void Fist, early** (`/noirm master spawn noirm:suiryu`): four positions (Loose, Coil, Root, Spin), 29
+  moves, Torque wound by every landed move and let go by a finisher with a full bar, the stomp and the twisting rising
+  punch, the spinning air barrage, and three lessons: Hard Point, Legs Only and Earth Splitter. **Early version:** the
+  owner chose to ship it before it passed his 7.9 bar (last review 5.9 / 6.2 / 6.6 / 5.6; the round 3 fixes are not
+  reviewed yet), and its description says so in game.
+- New engine hooks for any style (counter override, deck pick filter, guard glance and more) and stricter animation
+  checks (`check_moves.py`: flow styles read from the data, moves that start or end turned, crouched keys that sink the
+  feet).
+
 ## 2026-12-20 — Combat redesign part 3: Suiryu's Void Fist (PR 51, branch `claude/project-thread-c2oyl7`; protocol unchanged, 66)
 
 The third of the five new styles (the owner moved on from Water Stream at review round 19; design: `COMBAT_DESIGN.md`

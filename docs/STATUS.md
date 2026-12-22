@@ -1,6 +1,6 @@
 # Project status
 
-_Last updated: 2026-12-20 · main at 0.50.1 (combat redesign part 1, plus the fix for animations breaking after a death in combat mode) · protocol 66 (59 held for wave 6) · a short dashboard: history lives in
+_Last updated: 2026-12-22 · main at 0.51.0 (combat redesign parts 2 and 3: Water Stream, and Void Fist as an early version) · protocol 66 (59 held for wave 6) · a short dashboard: history lives in
 
 [`status/history.md`](status/history.md) and [`CHANGELOG.md`](CHANGELOG.md)._
 
@@ -17,10 +17,10 @@ Inuzuka hound) on top of NOIRM APX 0.1 (= v0.18.0, the baseline). Details: [`CHA
 
 ## In progress
 
-- **Combat redesign, part 3: Suiryu's Void Fist** (2026-12-20, same branch and PR 51): four positions, 24 moves,
-  a Torque bar a finisher releases, and Suiryu teaching Hard Point, Legs Only and Earth Splitter. First review 4.6 / 4.9 / 6.2 / 5.6, round 1 5.4 / 4.3 / 6.3 / 5.6, round 2 5.9 / 6.2 / 6.6 / 5.6; round 3 fixes done. Waits on a fresh
-  review above 7.9 and the owner's yes to merge. Water Stream was accepted by the owner at round 19.
-- **Combat redesign, part 2: Water Stream Rock Smashing Fist** (2026-12-17, branch `claude/project-thread-c2oyl7`, PR 51,
+- **Combat redesign, part 3: Suiryu's Void Fist** (2026-12-20, released early in v0.51.0 on the owner's word, PR 51): four positions, 24 moves,
+  a Torque bar a finisher releases, and Suiryu teaching Hard Point, Legs Only and Earth Splitter. First review 4.6 / 4.9 / 6.2 / 5.6, round 1 5.4 / 4.3 / 6.3 / 5.6, round 2 5.9 / 6.2 / 6.6 / 5.6; round 3 fixes done. Still owes a fresh
+  review above 7.9 (round 3's fixes unreviewed). Water Stream was accepted by the owner at round 19.
+- **Combat redesign, part 2: Water Stream Rock Smashing Fist** (2026-12-17, released as v0.51.0, branch `claude/project-thread-c2oyl7`, PR 51,
   draft; protocol unchanged, 66): Silver Fang's style. Every parry is a Redirect into Eddy that fills a Flow bar;
   many-palm moves (Flowing Palms, Rock Smash), Stone in the Stream, arrows turned back, and the Rock Smashing Fist
   ultimate, taught as three lessons by Silver Fang (`/noirm master spawn noirm:silver_fang`, no home yet). Also the

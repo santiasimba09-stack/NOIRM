@@ -7528,7 +7528,7 @@
   "command.noirm.flow.water": "Flow set to %s.",
   "command.noirm.flow.not_water_stream": "Only a Water Stream fighter has a Flow bar. Try /noirm style set water_stream.",
   "style.noirm.void_fist": "Void Fist",
-  "style.noirm.void_fist.desc": "Suiryu's Void Fist: maximum damage through a constant flow, the whole body twisting behind every blow. Landed moves wind Torque through every string; with a full bar, your next finisher lets it all go.",
+  "style.noirm.void_fist.desc": "Suiryu's Void Fist: maximum damage through a constant flow, the whole body twisting behind every blow. Landed moves wind Torque through every string; with a full bar, your next finisher lets it all go. Early version: still being tuned.",
   "flow.noirm.position.loose": "Loose",
   "flow.noirm.position.coil": "Coil",
   "flow.noirm.position.root": "Root",

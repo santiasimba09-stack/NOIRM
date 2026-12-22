@@ -7528,7 +7528,7 @@
   "command.noirm.flow.water": "Flujo fijado en %s.",
   "command.noirm.flow.not_water_stream": "Solo quien pelea con el Torrente de Agua tiene barra de Flujo. Prueba /noirm style set water_stream.",
   "style.noirm.void_fist": "Puño del Vacío",
-  "style.noirm.void_fist.desc": "El Puño del Vacío de Suiryu: el máximo daño con un flujo constante, todo el cuerpo girando detrás de cada golpe. Cada movimiento que acierta carga Torsión a lo largo de las cadenas; con la barra llena, tu próximo remate la suelta toda.",
+  "style.noirm.void_fist.desc": "El Puño del Vacío de Suiryu: el máximo daño con un flujo constante, todo el cuerpo girando detrás de cada golpe. Cada movimiento que acierta carga Torsión a lo largo de las cadenas; con la barra llena, tu próximo remate la suelta toda. Versión temprana: aún se está ajustando.",
   "flow.noirm.position.loose": "Suelto",
   "flow.noirm.position.coil": "Enrosque",
   "flow.noirm.position.root": "Raíz",
