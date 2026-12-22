@@ -458,16 +458,16 @@
       },
       "0.3": {
        "vector": [
-        14.4,
+        12.0,
         0.0,
-        17.92
+        15.2
        ],
        "easing": "easeOutCubic",
        "hold": 0.1
       },
       "0.6": {
        "vector": [
-        15.0,
+        45.0,
         0.0,
         19.4
        ],
@@ -476,15 +476,15 @@
       },
       "0.8": {
        "vector": [
-        15.07,
+        48.96,
         0.0,
-        19.58
+        19.9
        ],
        "easing": "easeOutQuad"
       },
       "0.91": {
        "vector": [
-        13.17,
+        31.11,
         0.0,
         14.89
        ],
@@ -508,27 +508,27 @@
       },
       "0.3": {
        "vector": [
-        26.4
+        36.4
        ],
        "easing": "easeOutCubic",
        "hold": 0.1
       },
       "0.6": {
        "vector": [
-        28.0
+        14.0
        ],
        "easing": "snap",
        "hold": 0.15
       },
       "0.8": {
        "vector": [
-        28.19
+        11.31
        ],
        "easing": "easeOutQuad"
       },
       "0.91": {
        "vector": [
-        23.12
+        14.02
        ],
        "easing": "easeOutQuad"
       },
@@ -552,35 +552,35 @@
       },
       "0.3": {
        "vector": [
-        -16.8,
+        -55.2,
         0.0,
-        -20.64
+        -12.48
        ],
        "easing": "easeOutCubic",
        "hold": 0.1
       },
       "0.6": {
        "vector": [
-        -17.5,
+        -52.5,
         0.0,
-        -22.3
+        -13.6
        ],
        "easing": "snap",
        "hold": 0.15
       },
       "0.8": {
        "vector": [
-        -17.58,
+        -52.18,
         0.0,
-        -22.5
+        -13.73
        ],
        "easing": "easeOutQuad"
       },
       "0.91": {
        "vector": [
-        -15.36,
+        -36.3,
         0.0,
-        -17.24
+        -12.28
        ],
        "easing": "easeOutQuad"
       },
@@ -602,27 +602,27 @@
       },
       "0.3": {
        "vector": [
-        28.4
+        84.4
        ],
        "easing": "easeOutCubic",
        "hold": 0.1
       },
       "0.6": {
        "vector": [
-        30.0
+        46.0
        ],
        "easing": "snap",
        "hold": 0.15
       },
       "0.8": {
        "vector": [
-        30.19
+        41.39
        ],
        "easing": "easeOutQuad"
       },
       "0.91": {
        "vector": [
-        25.12
+        35.52
        ],
        "easing": "easeOutQuad"
       },
