@@ -1,0 +1,19 @@
+{
+  "animation": "noirm:void_fist_hard_return",
+  "timing": {
+    "windup": 4,
+    "active": 2,
+    "recovery": 6,
+    "cancel_after": 2
+  },
+  "hit": {
+    "damage": 4.0,
+    "posture": 18,
+    "range": 2.4,
+    "arc": 100,
+    "knockback": 0.7,
+    "hitstun": 12,
+    "hitstop": 3,
+    "shake": 0.6
+  }
+}

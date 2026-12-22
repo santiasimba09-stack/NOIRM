@@ -619,6 +619,7 @@ public class NinjaHound extends TamableAnimal implements PlayerRideableJumping {
             damage *= HoundTechniques.MARK_BONUS;
         }
         level().broadcastEntityEvent(this, EVENT_LUNGE);
+        // blow: a bite in reach
         boolean hit = target.hurt(damageSources().mobAttack(this), damage);
         if (hit) {
             doEnchantDamageEffects(this, target);

@@ -1,0 +1,23 @@
+{
+  "animation": "noirm:water_stream_torrent_palm",
+  "timing": {
+    "windup": 3,
+    "active": 2,
+    "recovery": 4,
+    "cancel_after": 2
+  },
+  "hit": {
+    "damage": 2.8,
+    "posture": 9,
+    "range": 2.4,
+    "arc": 90,
+    "knockback": 0.2,
+    "hitstun": 8,
+    "hitstop": 1,
+    "shake": 0.25
+  },
+  "flow": {
+    "from": "torrent",
+    "weight": "jab"
+  }
+}

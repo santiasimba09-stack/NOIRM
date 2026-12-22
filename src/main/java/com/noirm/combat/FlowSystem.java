@@ -58,7 +58,8 @@ public final class FlowSystem {
      * Each flow style's own rules ({@link FlowHooks}), by style id. A style missing here plays with positions and decks
      * alone. The next four styles each add one line.
      */
-    public static final java.util.Map<ResourceLocation, FlowHooks> HOOKS = java.util.Map.of(GarouStyle.STYLE, GarouStyle.HOOKS);
+    public static final java.util.Map<ResourceLocation, FlowHooks> HOOKS = java.util.Map.of(GarouStyle.STYLE, GarouStyle.HOOKS,
+            WaterStreamStyle.STYLE, WaterStreamStyle.HOOKS, VoidFistStyle.STYLE, VoidFistStyle.HOOKS);
 
     /** The hooks of the style {@code entity} fights with ({@link FlowHooks#NONE} for none). */
     public static FlowHooks hooks(LivingEntity entity) {
@@ -92,6 +93,73 @@ public final class FlowSystem {
     /** An Eat It happened ({@code damageTaken} got through): the style pays for it. */
     public static void ateIt(LivingEntity target, CombatState state, float damageTaken, boolean broke) {
         hooks(target).ateIt(target, state, damageTaken, broke);
+    }
+
+    /** Extra parry-window ticks {@code defender}'s style gives against {@code attacker} (CombatSystem.classify). */
+    public static int parryBonus(LivingEntity defender, Entity attacker) {
+        return attacker == null ? 0 : hooks(defender).parryBonus(defender, attacker);
+    }
+
+    /** A parry happened ({@code justFrame}: the perception just-frame one): the defender's style answers it. */
+    static void parried(LivingEntity defender, CombatState state, LivingEntity attacker, CombatState attackerState, boolean justFrame) {
+        FlowHooks hooks = hooks(defender);
+        if (hooks == FlowHooks.NONE) {
+            return;
+        }
+        int perfect = hooks.perfectWindow(defender, attacker);
+        long since = defender.level().getGameTime() - state.guardStartTick;
+        hooks.onParried(defender, state, attacker, attackerState, justFrame || (perfect >= 0 && state.guarding && since <= perfect));
+    }
+
+    /** Whether {@code attacker}'s blow, landing now, breaks a guard by its style's word (CombatSystem's hit). */
+    static boolean breaksGuard(LivingEntity attacker, CombatState state, ResourceLocation moveId) {
+        return moveId != null && hooks(attacker).breaksGuard(attacker, state, moveId);
+    }
+
+    /** Whether {@code attacker}'s {@code moveId} may be learned or thrown back by another fighter (Garou's Mimic, Eat It). */
+    static boolean copyable(LivingEntity attacker, ResourceLocation moveId) {
+        return moveId == null || hooks(attacker).copyable(moveId);
+    }
+
+    /** The last word on a finished hit, after the engine's knockback (CombatSystem's hit). */
+    static void afterHit(LivingEntity attacker, CombatState state, LivingEntity target, CombatState targetState,
+                         ResourceLocation moveId, boolean guarded, float damage) {
+        hooks(attacker).afterHit(attacker, state, target, targetState, moveId, guarded, damage);
+    }
+
+    /** Whether {@code defender}'s guard may parry at all right now (its style's {@link FlowHooks#parryAllowed}). */
+    static boolean parryAllowed(LivingEntity defender, CombatState state) {
+        return hooks(defender).parryAllowed(defender, state);
+    }
+
+    /** Whether anything could slide off {@code target} right now (its style's {@link FlowHooks#slipReady}). */
+    static boolean slipReady(LivingEntity target, CombatState state) {
+        return hooks(target).slipReady(target, state);
+    }
+
+    /** Whether a clean hit on {@code target} slides off and misses (Water Stream's Stone in the Stream). */
+    static boolean slipsOff(LivingEntity target, CombatState state, LivingEntity attacker, CombatState attackerState) {
+        return hooks(target).slipsOff(target, state, attacker, attackerState);
+    }
+
+    /** {@code defender} parried a shot from {@code shooter} (no blow, no one in reach): its style's small share of it. */
+    static void shotParried(LivingEntity defender, CombatState state, Entity shooter) {
+        hooks(defender).onShotParried(defender, state, shooter);
+    }
+
+    /** A many-palm move throws its next palm ({@code state.palmBeat}), whether or not it reaches anyone. */
+    static void palm(LivingEntity attacker, CombatState state) {
+        hooks(attacker).onPalm(attacker, state, state.moveId, state.palmBeat);
+    }
+
+    /** {@code attacker}'s blow was parried by {@code defender} (CombatSystem's parry, after its stagger). */
+    static void blowParried(LivingEntity attacker, CombatState attackerState, LivingEntity defender) {
+        hooks(attacker).onBlowParried(attacker, attackerState, defender);
+    }
+
+    /** The share of a guarded blow that still reaches {@code defender}'s guard (1 = all of it). */
+    static float guardGlance(LivingEntity defender, CombatState state, LivingEntity attacker) {
+        return hooks(defender).guardGlance(defender, state, attacker);
     }
 
     /** The deck slot an input fills: light, heavy or third; null for the grab (which keeps the old routing). */
@@ -194,9 +262,13 @@ public final class FlowSystem {
         FlowStyle.Position position = position(entity, state, flow);
         boolean mode = modeOn(entity, state);
         FlowStyle.Loadout loadout = position.loadout(mode);
-        if (mid && state != null && state.flowString >= flow.stringLength() - 1 && loadout.finisher().isPresent()
-                && CombatData.move(loadout.finisher().get()) != null) {
-            return loadout.finisher().get();
+        ResourceLocation finisher = state == null ? null : hooks(entity).finisherOverride(entity, state, position);
+        if (finisher == null) {
+            finisher = loadout.finisher().orElse(null);
+        }
+        if (mid && state != null && state.flowString >= flow.stringLength() - 1 && finisher != null
+                && CombatData.move(finisher) != null) {
+            return finisher;
         }
         // in the mode the mode's own moves are thrown: no dash opener, no picked deck, no Mimic copy
         if (!mid && !mode && (input == AttackInput.FORWARD_LIGHT || input == AttackInput.FORWARD_HEAVY)) {
@@ -248,7 +320,8 @@ public final class FlowSystem {
                 || !id.getNamespace().equals(styleId.getNamespace()) || !id.getPath().startsWith(styleId.getPath() + "/")
                 || move.flow().get().weight() == MoveFlow.Weight.FINISHER
                 || id.equals(style.openers().get(AttackInput.FORWARD_LIGHT)) || id.equals(style.openers().get(AttackInput.FORWARD_HEAVY))
-                || style.counter().map(id::equals).orElse(false)) {
+                || style.counter().map(id::equals).orElse(false)
+                || !HOOKS.getOrDefault(styleId, FlowHooks.NONE).pickable(id)) {
             return false;
         }
         boolean inMode = false, inBase = false;
@@ -260,7 +333,7 @@ public final class FlowSystem {
     }
 
     /** The move the player put in {@code slot} of this position, if it starts from this position. */
-    private static ResourceLocation playerDeck(LivingEntity entity, String position, String slot) {
+    static ResourceLocation playerDeck(LivingEntity entity, String position, String slot) {
         if (!(entity instanceof Player player)) {
             return null;
         }
@@ -282,6 +355,7 @@ public final class FlowSystem {
         if (flow == null || own == null || !ownMove(entity, state, id, flow, own)) {
             if (own != null) {
                 state.flowString = 0; // a grab, a counter or another style's move breaks the string
+                hooks(entity).onMoveStart(entity, state, id, flow); // the style still sees it start (flow may be null)
             }
             return;
         }
@@ -294,6 +368,7 @@ public final class FlowSystem {
         boolean stays = flow.to().isEmpty() && modeOn(entity, state) && state.flowPosition != null;
         state.flowPosition = stays ? state.flowPosition : flow.end();
         state.flowStyle = CombatSystem.styleFor(entity);
+        hooks(entity).onMoveStart(entity, state, id, flow);
         strikeFx(entity, state, id, move, own);
     }
 
@@ -439,22 +514,45 @@ public final class FlowSystem {
         long now = attacker.level().getGameTime();
         FlowStyle own = flowOf(attacker);
         // flow mastery is for the style's own moves; a borrowed move (Garou's Mimic) trains by its own practice count
-        if (!guarded && styleMove(attacker, moveId) && move.flow().isPresent() && own != null
+        boolean firstPalm = attackerState.firstContact(target); // a many-palm move counts once, on its first contact
+        if (!guarded && firstPalm && styleMove(attacker, moveId) && move.flow().isPresent() && own != null
                 && ownMove(attacker, attackerState, moveId, move.flow().get(), own) && worthMastering(target)
                 && attacker instanceof Player player) {
             ShinobiCapability.get(player).ifPresent(d -> d.flow().addHit(moveId.toString()));
         }
         exchangeHit(attacker, attackerState, target, now);
         exchangeHit(target, targetState, attacker, now);
+        MoveFlow played = flowFor(attacker, attackerState, moveId, move);
+        if (!guarded && played != null && played.pull() > 0f) {
+            pull(attacker, target, played.pull());
+        }
         hooks(attacker).onHitLanded(attacker, attackerState, target, moveId, guarded);
         hooks(target).onHitTaken(target, targetState, attacker, attackerState, moveId, move, guarded);
-        if (weight(attacker, attackerState, moveId, move) == MoveFlow.Weight.FINISHER && !guarded) {
+        boolean lastPalm = attackerState.onLastPalm(played);
+        if (weight(attacker, attackerState, moveId, move) == MoveFlow.Weight.FINISHER && !guarded && lastPalm) {
             closeExchange(attackerState);
             closeExchange(targetState);
             Vec3 back = Vec3.directionFromRotation(0, attacker.getYHeadRot()).scale(-FINISHER_SLIDE);
             attacker.setDeltaMovement(back.x, Math.max(attacker.getDeltaMovement().y, 0.05), back.z);
             attacker.hurtMarked = true;
         }
+    }
+
+    /**
+     * Drags {@code target} about {@code blocks} toward {@code attacker} (Silver Hook), stopping short of walking into
+     * them: a horizontal shove the ground's friction spends over a few ticks.
+     */
+    static void pull(LivingEntity attacker, LivingEntity target, float blocks) {
+        Vec3 to = attacker.position().subtract(target.position()).multiply(1, 0, 1);
+        double room = Math.max(0, to.length() - 1.2);
+        double dist = Math.min(blocks, room);
+        if (dist <= 0.05) {
+            return;
+        }
+        // ground friction keeps ~0.55 of the speed each tick, so a shove of v covers about v / 0.45 blocks
+        Vec3 shove = to.normalize().scale(dist * 0.45);
+        target.setDeltaMovement(shove.x, Math.max(target.getDeltaMovement().y, 0.08), shove.z);
+        target.hurtMarked = true;
     }
 
     /** Mastery grows only on someone who fights back (players, ninjas, monsters), not on a cow or a training dummy. */
@@ -509,6 +607,7 @@ public final class FlowSystem {
 
     /** Every tick ({@code CombatSystem.tick}): exchanges close, fights end, the style's own tick runs, the HUD syncs. */
     static void tick(LivingEntity entity, CombatState state) {
+        hooks(entity).everyTick(entity, state, entity.level().getGameTime());
         FlowFight fight = state.fight;
         if (fight != null) {
             long now = entity.level().getGameTime();

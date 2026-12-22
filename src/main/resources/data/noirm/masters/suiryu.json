@@ -1,0 +1,69 @@
+{
+  "_comment": "Suiryu, master of the Void Fist (combat redesign, style 3): beat him in a spar to learn the style, then three lessons in order. No home yet (the tournament hall comes with the village work): /noirm master spawn noirm:suiryu.",
+  "name": "master.noirm.suiryu",
+  "greeting": "master.noirm.suiryu.greeting",
+  "style": "noirm:void_fist",
+  "look": "generic:5a17",
+  "stats": {
+    "speed": 75,
+    "taijutsu": 90,
+    "vitality": 55
+  },
+  "test": {
+    "hits": 6,
+    "posture_breaks": 1,
+    "seconds": 120,
+    "end_health": 0.2
+  },
+  "grants_style": true,
+  "lessons": [
+    {
+      "id": "hard_point",
+      "perk": "void_fist_hard_point",
+      "trial": [
+        {
+          "type": "drill",
+          "event": "hard_point",
+          "amount": 15
+        },
+        {
+          "type": "spar"
+        }
+      ]
+    },
+    {
+      "id": "legs_only",
+      "perk": "void_fist_legs_only",
+      "after": [
+        "hard_point"
+      ],
+      "trial": [
+        {
+          "type": "drill",
+          "event": "void_kick",
+          "amount": 40
+        },
+        {
+          "type": "spar"
+        }
+      ]
+    },
+    {
+      "id": "earth_splitter",
+      "perk": "void_fist_earth_splitter",
+      "after": [
+        "legs_only"
+      ],
+      "trial": [
+        {
+          "type": "drill",
+          "event": "torque_release",
+          "amount": 5
+        },
+        {
+          "type": "spar"
+        }
+      ]
+    }
+  ]
+}

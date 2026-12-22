@@ -1,0 +1,25 @@
+{
+  "animation": "noirm:void_fist_rising_dragon",
+  "timing": {
+    "windup": 6,
+    "active": 2,
+    "recovery": 6,
+    "cancel_after": 3
+  },
+  "hit": {
+    "damage": 4.35,
+    "posture": 20,
+    "range": 2.4,
+    "arc": 100,
+    "knockback": 0.7,
+    "hitstun": 12,
+    "hitstop": 3,
+    "shake": 0.6,
+    "lift": 0.6
+  },
+  "flow": {
+    "from": "root",
+    "weight": "break",
+    "to": "spin"
+  }
+}

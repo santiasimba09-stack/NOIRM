@@ -1,0 +1,25 @@
+{
+  "animation": "noirm:void_fist_void_spiral",
+  "timing": {
+    "windup": 12,
+    "active": 3,
+    "recovery": 8,
+    "cancel_after": 5
+  },
+  "hit": {
+    "damage": 5.8,
+    "posture": 25,
+    "range": 2.8,
+    "arc": 110,
+    "knockback": 1.2,
+    "hitstun": 16,
+    "hitstop": 4,
+    "shake": 0.9,
+    "lunge": 0.5,
+    "ender": "splat"
+  },
+  "flow": {
+    "from": "loose",
+    "weight": "finisher"
+  }
+}

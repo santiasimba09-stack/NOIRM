@@ -16,7 +16,7 @@ import net.minecraftforge.fml.common.Mod;
 
 /**
  * The flow styles' HUD (combat.FlowSystem), drawn in combat mode under the posture bar: the style's one resource bar
- * (Garou's Hunger, in red, darker in Monster Mode) and a line with the position you stand in, the live string as pips
+ * (Garou's Hunger, in red, darker in Monster Mode; Water Stream's Flow, silver-blue, white when full) and a line with the position you stand in, the live string as pips
  * ("◆ Feral  ●●○○ ✧", the star lighting up with "FINISHER" when the next press throws it) and the mode, when it's on. Nothing at all with an old style.
  */
 public final class FlowHud {
@@ -40,7 +40,7 @@ public final class FlowHud {
         if (!combat || s == null || s.style().isEmpty()) {
             return y;
         }
-        int colour = 0xFF000000 | (s.stage() >= 2 ? 0x5A0010 : s.stage() == 1 ? 0xC0101A : s.colour());
+        int colour = 0xFF000000 | barColour(s.resourceName(), s.stage(), s.colour());
         if (!s.resourceName().isEmpty()) {
             RESOURCE.update(Math.max(0f, Math.min(1f, s.resource() / 100f)));
             String label = Component.translatable("flow.noirm.resource." + s.resourceName()).getString();
@@ -63,11 +63,36 @@ public final class FlowHud {
             HudKit.text(g, font, star, px + 2, y, ready ? 0xFFFFC040 : Theme.TEXT_DIM, ready ? 1f : 0.9f);
             px += font.width(star) + 2;
         }
-        if (s.stage() > 0) {
-            Component mode = Component.translatable(s.stage() >= 2 ? "flow.noirm.mode.awakened" : "flow.noirm.mode.monster");
-            HudKit.text(g, font, mode, px + Theme.S4, y, 0xFFE03030, 1f);
+        String mode = modeKey(s.resourceName(), s.stage());
+        if (mode != null) {
+            HudKit.text(g, font, Component.translatable(mode), px + Theme.S4, y, 0xFF000000 | modeColour(s.resourceName()), 1f);
         }
         return y + Theme.LINE + 2;
+    }
+
+    /** The bar's colour: the style's own, changed by the mode (Garou's Hunger darkens; Water Stream's Flow turns white). */
+    static int barColour(String resource, int stage, int base) {
+        return switch (resource) {
+            case "hunger" -> stage >= 2 ? 0x5A0010 : stage == 1 ? 0xC0101A : base;
+            case "flow" -> stage >= 1 ? 0xE8F6FF : base;
+            default -> base;
+        };
+    }
+
+    /** The mode's label after the string (null when off): MONSTER / AWAKENED for Hunger, FULL FLOW for Flow. */
+    static String modeKey(String resource, int stage) {
+        if (stage <= 0) {
+            return null;
+        }
+        return switch (resource) {
+            case "hunger" -> stage >= 2 ? "flow.noirm.mode.awakened" : "flow.noirm.mode.monster";
+            case "flow" -> "flow.noirm.mode.full_flow";
+            default -> null;
+        };
+    }
+
+    static int modeColour(String resource) {
+        return "flow".equals(resource) ? 0xBFE8FF : 0xE03030;
     }
 
     /** Clears the state when leaving a world. */

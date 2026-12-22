@@ -1,0 +1,26 @@
+{
+  "animation": "noirm:water_stream_current_pin",
+  "timing": {
+    "windup": 12,
+    "active": 3,
+    "recovery": 8,
+    "cancel_after": 5
+  },
+  "hit": {
+    "damage": 5.6,
+    "posture": 25,
+    "range": 2.6,
+    "arc": 90,
+    "knockback": 1.8,
+    "hitstun": 16,
+    "hitstop": 4,
+    "shake": 1.0,
+    "lunge": 0.5,
+    "ender": "splat"
+  },
+  "flow": {
+    "from": "stream",
+    "weight": "finisher",
+    "to": "still"
+  }
+}

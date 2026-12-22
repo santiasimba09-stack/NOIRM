@@ -2,6 +2,259 @@
 
 Newest first. One entry per working session or PR.
 
+## 2026-12-22 — Combat redesign, parts 2 and 3: Water Stream, and Void Fist as an early version (= v0.51.0) (PR 51, branch `claude/project-thread-c2oyl7`; protocol unchanged, 66)
+
+Two more of the five new styles, released on the owner's word. **Nobody has played them in game yet:** they were checked
+by 1068 game tests on CI and fresh reviewers, not in the client, so expect tuning after the first playtest. The details
+of each are in the two entries below.
+
+- **Water Stream Rock Smashing Fist** (Silver Fang's style, `/noirm master spawn noirm:silver_fang`): every parry is a
+  Redirect that carries the attacker past you into Eddy and fills a Flow bar; palm flurries (Flowing Palms, Rock
+  Smash), Stone in the Stream, arrows turned back, and the Rock Smashing Fist ultimate, taught as three lessons. The
+  owner accepted it at review round 19 (systems 8.0, visuals 7.6, canon 8.2, code 7.8).
+- **Suiryu's Void Fist, early** (`/noirm master spawn noirm:suiryu`): four positions (Loose, Coil, Root, Spin), 29
+  moves, Torque wound by every landed move and let go by a finisher with a full bar, the stomp and the twisting rising
+  punch, the spinning air barrage, and three lessons: Hard Point, Legs Only and Earth Splitter. **Early version:** the
+  owner chose to ship it before it passed his 7.9 bar (last review 5.9 / 6.2 / 6.6 / 5.6; the round 3 fixes are not
+  reviewed yet), and its description says so in game.
+- New engine hooks for any style (counter override, deck pick filter, guard glance and more) and stricter animation
+  checks (`check_moves.py`: flow styles read from the data, moves that start or end turned, crouched keys that sink the
+  feet).
+
+## 2026-12-20 — Combat redesign part 3: Suiryu's Void Fist (PR 51, branch `claude/project-thread-c2oyl7`; protocol unchanged, 66)
+
+The third of the five new styles (the owner moved on from Water Stream at review round 19; design: `COMBAT_DESIGN.md`
+"Suiryu's Void Fist").
+
+- **The style:** four positions (Loose, Coil, Root, Spin), 24 moves and their animations: twisting crosses and
+  corkscrews, the stomp and the twisting rising punch after it, spinning kicks, a four-kick air barrage
+  (`kick_barrage` in the generator), Legs Only kicks, a darting kick and a flying knee.
+- **Torque:** a bar wound by landed blows and lost to blows taken; a finisher lets it all go, up to 1.6x.
+- **Suiryu** (`masters/suiryu.json`): grants the style, then teaches Hard Point, Legs Only and Earth Splitter.
+- Tests: `VoidFistGameTests` (the data, Torque, its release and bleed, Hard Point, the lessons, a real air barrage).
+- Review round 1 (4.6 / 4.9 / 6.2 / 5.6) fixes: Suiryu's perks registered so the lessons can be learned (and a test
+  that every master's perk lessons are real); the Hard Point drill counts before the lesson; spinning kicks land
+  facing the target with a real hop; Earth Splitter rebuilt as knee, stomp, rising twist; the whole-body twist; the
+  ground cracks on the stomps; Torque winds once per move and is shaken once per blow, releases only from a full bar
+  and pays on contact, empties when you leave the style; Legs Only winds Torque instead of adding damage, and its
+  kicks can't be picked into a deck; the barrage and Void Tempest toned down. `check_moves.py` now reads the flow
+  styles from the data and fails a move that starts or ends turned off square (it fixed Garou's Mirror Step too).
+- Review round 2 (5.4 / 4.3 / 6.3 / 5.6) fixes: the twists turn the right way (body with the shoulders, the arm
+  countering so the fist meets the target) in Void Spiral, Earth Splitter and every `whole_body` move; the hop comes
+  just before the first kick; the barrage alternates front kicks and spinning back kicks, half a turn a beat, keys a
+  quarter turn apart; Rising Dragon rises and twists, and hits harder straight after a landed Stomp; the stomp's quake
+  rocks those standing near; Legs Only holds back (softer kicks that wear the guard down) and a player's own deck
+  picks win; Hard Point hardens the guard only for a second after a parry, and only real opponents count; Coil and
+  Spin stances with their own shape; `check_moves.py` fails a crouched key turned past where the feet stay planted.
+- Review round 3 (5.9 / 6.2 / 6.6 / 5.6) fixes: the Stomp link no longer always on (a timer that started at the
+  minimum); Legs Only turns every punch into a kick (five new kicks, the counter through a new
+  `FlowHooks.counterOverride`) and only holds back; the twisting punches aimed on the target (`aim`); the barrage held
+  on each kick, hopping off a push-off with only a little animation height and landing when he does; the Rising Dragon
+  and Dragon Twist rise off the planted right foot with the fist at the chin; the quake spares the target, allies and
+  dodgers; Corkscrew's forearm roll, Corkscrew Kick's hips, Void Spiral's bigger wind-up, Hard Return's raised forearm.
+
+## 2026-12-17 — Combat redesign part 2: Water Stream Rock Smashing Fist (PR 51, branch `claude/project-thread-c2oyl7`; protocol unchanged, 66)
+
+The second of the five new styles, in the owner's order (design: `COMBAT_DESIGN.md` "Water Stream").
+
+- **The style:** four positions (Still Water, Stream, Torrent, Eddy), 21 moves and their animations from
+  `gen_flow_styles.py`: palm flurries that alternate hands, a calm upright stance, palm trails in pale blue.
+- **The Redirect:** a counter-stance guard; every parry carries the attacker on past you, turns you into Eddy and
+  answers with the Redirect Palm. A perfect one costs them posture and turns them. Still Water widens the window.
+- **Flow:** a bar filled by Redirects, turned projectiles and standing calm; full, it glows silver.
+- **Many palms and pull:** moves can land several palms (each a hit) and draw the target in (`palms`, `pull` in a
+  move's flow block; new engine hooks for any style: parry bonus, perfect window, on-parried, slips-off, finisher
+  override, on-move-start, every-tick). The HUD bar's colours and labels now come from the style's resource.
+- **Silver Fang** (`masters/silver_fang.json`): grants the style after a spar, then teaches Stone in the Stream,
+  Rock Smash and the Rock Smashing Fist (perks) through drills and spars.
+- **Projectiles:** a guard raised in time turns arrows and kunai back; a later one glances them aside.
+- **Garou leftovers from the last review:** Eat It needs a fresh press of sneak (held sneak from a third-slot move
+  doesn't count), Monster Mode's size follows the real speed modifier, a flurry teaches him once, the Mimic cache is
+  keyed by value, hero leaders glow gold (a scoreboard team, removed when they're gone), the Mirror moves' names, the
+  claw trail's fallback direction.
+- **Review round 1 fixes** (first scores 6.5 / 7.2 / 7.8 / 6.9): a many-palm move is one blow outside the fight (weapon
+  bonus shared over the palms; wear, enchantments, training and Garou's Hunger on the first palm); the ultimate's last
+  palm now comes after the engine's knockback (a new `afterHit` hook), breaks any guard (`breaksGuard`), respects
+  knockback resistance, slams into walls, holds a 5-tick hitstop and lands as a two-handed drive; Rock Smash's last
+  palm lands heavier too; palm flurries chamber between palms; Still Water and Stream idle with circling hands; the
+  Redirect leaves the attacker beside you so the counter lands; Stone in the Stream is a slip (no parry, no counter,
+  +10 Flow), not a free parry; Flow only fills standing still in a live fight; only arrows, tridents and thrown
+  weapons turn back (no Flow from an ownerless one); Garou can't copy Rock Smash or the ultimate;
+  `/noirm flow water <0-100>` (cheats).
+- **Review round 2 fixes** (scores 6.6 / 7.3 / 8.2 / 7.4): the ultimate's target hangs through the hitstop, then
+  flies and slams into any wall it meets in flight (not only one right behind); its last palm waits a gather
+  (`last_gather`); the flood builds (deeper lunge, rising pitch, quieter later palms); palms after the first can't be
+  parried; a fast swing no longer skips palms (the sweep catches up); a flood counts on the first palm that touches
+  each target; Eat It respects a guard breaker and Garou can't copy or eat the Stone, Rock Smash or the ultimate; the
+  Stone lands no hit; Still Water's calm only fills within 3 s of a blow against a real opponent nearby; a turned
+  trident keeps its thrower; Rock Smash stays a Torrent Palm while the ultimate is ready; Silver Fang's last drill is
+  15 perfect Redirects. `check_moves.py` now fails a strike pose held under a tick and a palm with no snap key.
+- **Review round 3 fixes** (scores 7.2 / 7.5 / 8.1 / 7.3): the ultimate carries everyone its last palm strikes; a
+  flood's mastery, last palm and Hunger all go through first contact (`CombatState.firstContact`, `onLastPalm`); Still
+  Water's stillness is read from position (a walking player's motion looks still on the server); a flood that touches
+  no one gives its Flow back; the Stone rests 3 s after a slip; later palms don't make the victim cry out (their hurt
+  sound) or stack juggles; the last palm of a flood deals 2.5 palms; the Rock Smashing Fist opens with Bang's circle of
+  the hands and a held breath; leftover inline class names cleaned.
+- **Review round 4 fixes** (scores 7.2 / 7.4 / 7.6 / 7.5): the Stone takes any light blow (another style's jab, a
+  weapon's) and, once a flood's first palm slides off, the whole flood pours past; a parried flood keeps its cost; a
+  perfect Redirect's turn holds 12 ticks against an NPC's fight goal (`CombatSystem.turnAway`); a late guard in Still
+  Water glances a blow (70% reaches the guard, +3 Flow); the Redirect Palm sends back the force it turned (0.75–1.75×);
+  Water Stream NPCs take the calm between blows too (a struck fighter now gets its fight state); later palms land
+  quiet by silencing the target for that one hurt (no more matching sound names); open-hand circling palms replace the
+  punches, hooks, elbows and leg sweeps; the ultimate's circle runs 20 ticks; Torrent and Eddy idle with circling
+  hands; water spray on palms and turns. `check_gametests.py` follows parentheses (catches two schedules on one line)
+  and fails a bus listener left registered or a sound listener that doesn't check where the sound was;
+  `gtsummary.py` prints javac errors when a run never compiled.
+- **Review round 5 fixes** (scores 7.6 / 8.0 / 8.0 / 7.8): later palms are muted by where the cry plays (players too,
+  `CombatSystem.quietly`), and your own client cries at most every 8 ticks (`client/HurtCryThrottle`); a slid flood is
+  that throw only (`CombatState.moveSerial`), and a flood first reaching you on a later palm meets the Stone; Water
+  Stream NPCs hold for the calm only after a blow taken, between strings, for at most 2.5 s; the turned force is the
+  whole blow (`CombatSystem.blowForce`) and lasts the whole Redirect Palm; the glance's Flow comes once per blow; a
+  turned NPC's timers keep running; quick palms close their circle in the follow-through and Waterfall is a falling
+  double palm. Tests: a player victim's quiet palm, the next flood after a slip, a real perfect parry, a heavier blow
+  sent back heavier; test listeners go through `TestKit.listen` (off at the timeout), which `check_gametests.py` enforces.
+- **Review round 6 fixes** (scores 7.8 / 8.1 / 8.2 / 7.6): a quiet palm mutes only the victim's hurt cry
+  (`combat/QuietPalms`, reading the victim's own hurt sound), so the blow's sound and a death still play; your own cry
+  is throttled in the client's sound engine (`PlaySoundEvent`, reset on a new world, and a dropped cry counts as the
+  last one); a slid flood is kept with its thrower (`CombatState.markSlid`), so a second attacker can't undo it; the
+  turned force goes to the one Redirect Palm thrown within 1.5 s of the turn (`TURNED_TICKS` 30); the turned blow's
+  force counts its thrower's flow multipliers, a vanilla mob's swing counts its attack damage, and a parried
+  projectile counts none; a move's serial is counted before the style hooks run. `TestKit.listen` hears only events
+  still going ahead and takes itself off even after an instant failure; `check_gametests.py` fails a dropped
+  `listen` result. Tests: a flood sent back heavier than a jab in wide lanes, the glance from a whole flood, a killing
+  palm still heard and the blow's own sound kept, a flood reaching the Stone on a later palm, the turned force's
+  window and one answer.
+- **Review round 7 fixes** (scores 7.6 / 7.6 / 8.1 / 7.8): a parried shot (snowball, fireball, jutsu) is no longer a
+  Redirect for any style: its shooter isn't staggered, posture-hit, turned or answered from out of reach, and Water
+  Stream takes a shot's +10 Flow (`CombatSystem.onShotParried`, `FlowHooks.onShotParried`; the static shot flag is
+  gone); a turned blow never makes the Redirect Palm weaker than nothing turned (`TURNED_FORCE_MIN` 1), and a second
+  Redirect during an answer doesn't leak into it; every flood palm leaves fading ghost hands (`FlowHooks.onPalm`);
+  your own cry plays at most once per 8 ticks from the last one heard, with no world kept in memory; arrows and
+  thrown weapons move to `combat/WaterStreamProjectiles`; a ninja lays the Stone only against a jab already winding
+  up, and throws the plain palm otherwise (`WaterStreamStyle.ninjaPress`). Tests: a parried snowball is no Redirect;
+  a ninja's Stone waits for a jab. `TURNED_FORCE_REF` is now a plain jab's 3 (it was 4, so a jab and a flood both came
+  back at exactly 1x); the heavier-blow test reads the force each Redirect Palm carries, not health lost. The outpost
+  loot test counts only the containers the outpost built (a wide scan had counted a neighbour's dungeon chest).
+- **Review round 8 fixes** (scores 7.6 / 7.5 / 8.0 / 7.5): the turned force now really reaches the Redirect Palm (the
+  counter has no flow block, so the style never saw it start and every answer came back at 1x; the move-start hook now
+  runs for every move, `FlowSystem.onStart`, and a parried blow's force is kept before the parry staggers its thrower,
+  `CombatState.parriedBlow`); only a blow in reach is a Redirect (melee damage straight from the attacker within
+  `BLOW_REACH` 3.5 blocks plus both half widths, `CombatSystem.blowInReach`), so a direct jutsu from afar is a shot:
+  +10 Flow, no stagger or answer; a shot gives Flow at most once a second (`SHOT_FLOW_TICKS` 20) and only from a
+  shooter worth mastering; a vanilla mob's own swing meets the Stone and the late-guard glance (a swing of
+  `OWN_MELEE_LIGHT` 6 or less is light); a weapon's edge counts less in the turned force (scaled by
+  3 / (3 + the weapon's damage), `WaterStreamStyle.turnedForceOf`), so a sword no longer maxes the answer; a turned
+  vanilla mob's own walking and looking pause for the turn (`CombatSystem.holdTurned`); the flood's ghost hands are
+  drawn as a forearm streak, a palm and four fingers instead of two dots; the quick palms' follow-through (the circle
+  closing, the redirect flowing back) is posed before a chained move cuts in (`gen_flow_styles.follow_by_cancel`,
+  checked by `check_moves.py`). Tests split into `WaterStreamGameTests`, `WaterStreamDefenseGameTests` and the shared
+  `WaterStreamKit`; `check_gametests.py` now fails a game-test file over 1,000 lines. New tests: a sword doesn't max the
+  turn, a fighting ninja never lays the Stone at air, a mob's blow meets the Stone and the glance, a distant jutsu is
+  no Redirect, a turned mob stays turned; the real perfect Redirect now checks the force it carries.
+- **Review round 9 fixes** (scores 7.6 / 7.5 / 8.0 / 7.6): a weapon's edge sends back only 15% of itself
+  (`TURNED_EDGE_SHARE`), the blow's own shape whole, so a sword's jab comes back as a jab and never weaker; the sword
+  test waits a tick for the held sword to reach its attack damage (CI read it bare). A turned mob's move and look
+  goals are held off every tick of the turn (vanilla gives them back every 5 ticks). Techniques that borrow their
+  caster's melee damage (tail lash, summons' strikes, the Toad's and Snake's area blows, blade pierces) are shots, not
+  blows (`CombatSystem.techniqueHurt` / `asTechnique`), and the new `tools/dev/check_melee_sources.py` (CI) makes every
+  melee damage source say which it is. One pay rule for the lesser turns (`WaterStreamStyle.lesserTurnPays`): a
+  parried shot, an arrow sent back (and its drill count) and the glance pay once a second between them, only from
+  someone worth mastering, so a multishot volley or a snowman's snowballs farm nothing. A bystander's swing no longer
+  makes combat state unless the target can slip it; the Stone reads a mob's bare arm, not its sword. Animation: a
+  squeezed follow-through now lands on the chain cut (two ticks for a quick jab, `check_moves.py` fails under 1.5),
+  the Stone's laid palm is held through its recovery with a faint ripple at the feet while it holds, the redirect
+  deflects in an arc (catch wide, sweep across, palm through), the flood's palms draw back round the outside, and the
+  ghost fingers are spread so they read as a hand. New tests: the lesser turns pay once a beat, a technique in reach
+  is a shot, and the fighting ninja really pressed for the Stone (`WaterStreamStyle.stonesWithheld`).
+- **Review round 10 fixes** (scores 7.6 / 7.6 / 8.0 / 7.7): the tap lock, a guard tapped and raised again straight
+  after has no parry window, only Still Water's glance (`WaterStreamStyle.tapLocked`), so flickering the guard no
+  longer turns every blow; the Stone lasts half a second, as long as its pose, and any other move, a guard or a dodge
+  lifts it; a mob's swing only makes combat state while a Stone is actually laid (`FlowHooks.slipReady`); a ninja's
+  withheld Stone is counted once per press, not per tick; a sword's added edge is tested against the bare jab, not a
+  fixed number. Visuals: the ghost hands sit evenly round the real palm and turn each beat, with smaller, separate
+  fingers, and the redirect's sweep across takes a tick and a half. `check_melee_sources.py` also reads no-aggro mob
+  attacks and every place a melee damage type is built. New `WaterStreamGuardGameTests`: the tap lock, the glance pays
+  once a beat, the Stone lifted by a move, a guard or time, a golem's arm goes through the Stone while a sword zombie
+  slips, and a mob hitting anyone else gets no fight state.
+- **Review round 11 fixes** (scores 7.4 / 7.3 / 7.8 / 7.5): the tap lock rebuilt on the guard itself
+  (`CombatState.guardDownTick`, `lastGuardMet`): a guard raised within 10 ticks of dropping one that met no blow
+  (parried, blocked or turned) has no parry window, however long it was up, so a slow up-down rhythm doesn't get past
+  it and nothing is forgotten between fights; the engine asks `FlowHooks.parryAllowed` instead of a -1000 parry bonus.
+  The Stone is no hit of the string, can't be laid behind a guard, and arrows no longer count for Silver Fang's
+  Redirect drill. A turned jab comes back as a jab, bare or bladed (`TURNED_LIGHT_MAX` 1.25: a sword's own moveset
+  swings harder, but its light is still light). Visuals: Bang's own guard (`guard_water_stream`, played by `HumanoidAnimator` for any stance with a
+  `guard_<style>` file), Whirlpool Palm as a flat two-handed sweep, a slower Redirect Palm (5-tick wind-up, the catch,
+  the carry, then the throw), Still Water's wide, slow idle circles, ghost hands half a block round the palm with
+  fingers you can see, and fewer particles each. Code: `WaterStreamVfx` and `WaterStreamLaunch` split out of
+  `WaterStreamStyle` (now under 900 lines). New tests: the tap lock across rhythms, a blocked blow counts as met, the
+  Stone is no hit of the string; the fighting-ninja test watches its held-back press directly (the test-only
+  `stonesWithheld` count is gone).
+- **Review round 12 fixes** (scores 7.6 / 7.6 / 8.0 / 7.7): the tap lock is fair and longer (16 ticks): a dodge, a
+  wind-up or a stagger between guards forgets the drop, a guard pressed again while up keeps its window, a locked guard
+  inside its old window gives a tell (a dull knock, a grey puff), and arrows obey it too. A flood of palms turns as
+  heavy; only a single light blow is held to 1.25× (`FlowHooks.turnsLight`, asked at the parry, so the engine no longer
+  calls Water Stream directly). Visuals: no backward elbows anywhere (`motion.py` clamps arm bends and `check_moves.py`
+  now fails on one), a guard turned further side-on and lower with both hands circling, Whirlpool Palm a real circle,
+  the Redirect Palm's sweep given its own key, Still Water's idle the widest of all. Code: the launch list lives in its
+  own fight state (`WaterStreamLaunch.Flight`), one public `launchCount`, the animator clears a stale guard, the
+  heavy-margin and husk tests tightened, and new tests for a dodge or a blow between guards and a locked guard against
+  an arrow.
+- **Review round 13 fixes** (scores 7.6 / 7.7 / 8.3 / 8.0): only a dodge, a stagger or a blow that reaches someone
+  forgets a dropped guard (a whiffed palm or the Stone no longer buys a fresh parry window); a glanced arrow counts as
+  met; Water Stream NPCs raise the guard half a window before the blow lands and sway when it would come up locked; the
+  locked-guard tell once per blow, and for shots. Visuals: `check_moves.py` samples the curve the client plays and
+  fails on any backward elbow between keys (it found them in Garou and Untrained too), `motion.py` lifts the keys until
+  none dips; a slower Redirect catch with the rear hand circling; the Whirlpool a level ring; Rock Smash and the
+  ultimate throw a wider ring of ghost hands. New test: a palm at air between guards keeps the lock; the husk test
+  watches its attack goal over a window (it pauses by itself every time its path is done).
+- **Review round 14 fixes** (scores 7.7 / 7.5 / 8.2 / 7.8): a Water Stream NPC's counter guard is one plan
+  (`NinjaFightGoal.planCounterGuard`): raised half a window before the blow, a sway when it would come up locked, a guard
+  already up kept as a block or (if it met a blow) dropped and raised again; it starts no string while it waits.
+  Visuals: the Whirlpool is a level ring at the waist (checked with a small arm model in the generator) with its keys
+  spread evenly; `check_moves.py` fails arm keys under half a tick apart (held ends included), which found Rock Smash
+  and Garou's Stream Redirect; Rock Smash's palms fan high, level and low; the Redirect's rear hand draws a closed loop
+  and its catch eases in. Code: `WaterStreamStyle.showsLockTell` is the tell's one rule; new tests for the timed NPC
+  guard (a parry against an 18-tick slam), the locked sway, and the tell.
+- **Review round 15 fixes** (scores 8.1 / 7.7 / 8.2 / 8.0): the animation tools gained a whole-rig hand model
+  (`motion.hands_at`, `hand_world`, `reach_for`): the Whirlpool and the Redirect Palm are built by reaching for real
+  hand paths, and the generator fails unless the Whirlpool's played ring is level and deep (a stirring ring, not a
+  wipe) and the Redirect's lead hand crosses the line; `check_moves.py` also fails eased arm keys faster than 100
+  degrees a tick. Systems: a raised guard that is tap locked sways; the NPC times wind-ups in real ticks at the
+  attacker's own speed (`CombatSystem.phaseTicksLeft`) with its bonus window. Tests: the timed guard's real slam is
+  Redirected (Flow paid), and a guard that met a blow is raised again for the next one.
+- **Review round 16 fixes** (scores 8.0 / 7.4 / 8.1 / 7.8): a guard coming down now fades out under a move instead of
+  over it (`HumanoidAnimator`), and the Water Stream Redirect starts from Bang's guard with a half-tick blend, so its
+  catch and sweep play as written; the Whirlpool's ring sits well out in front with a deep lean (no forearms in the
+  belly) and its gather is reach-solved low by the hip; the animation tools now play keys exactly as the client does
+  (`motion.sample_keys`, the elbow's offset), and `check_moves.py` fails a pop by its eased peak speed, rotation or
+  bend; the flood's gather eases in. Systems: the sway is timed in real ticks too and the guard's lead is reread each
+  tick; one public `answerWindup` drives the plan. Tests: a raised locked guard sways out of a claw, and the timed
+  guard Redirects a slowed attacker's slam.
+- **Review round 17 fixes** (scores 8.1 / 7.7 / 8.2 / 7.8): the guard's layer is latched (a guard coming down for a
+  move fades under it; one let go while an older move plays fades on top, so nothing jumps, in every style); the
+  Redirect carries the attacker out to the side the hand sweeps them (his right, their left) and a perfect one spins
+  them that way (`PERFECT_TURN` -150), tested; the Redirect's rear hand draws back to the chamber and waits instead of a
+  crammed second loop; Bang's guard is compact, the rear palm low in front (reached for). Systems: a planned guard asks
+  the tap lock again when it goes up (a sway if locked), stale plans clear on a stagger or a turn, and the goal and the
+  tests run one tick order. Code: the planner is private behind `answerWindup`, the sway test asserts the sway itself,
+  `check_moves.py` checks a looping or quick-blending animation's first segment too, and the hand paths have a TUNING row.
+- **Review round 18 fixes** (scores 8.1 / 7.7 / 8.2 / 8.0): the Redirect Palm drives out at his right, where the
+  attacker was carried, with the lead hand closing its circle low in front, the waist unwinding in one turn from the
+  guard and the head holding the line (all reached for with the whole rig; the generator fails if the sweep or drive
+  ever points away from the stumble side). Systems: planned guards and sways clear when the fight goal starts or
+  stops, and a planned guard that can't go up becomes a sway. Tests: a perfect Redirect's palm finds the spun,
+  stumbled attacker; the locked-guard sway test checks the claw missed.
+- **Review round 19 fixes** (scores 8.1 / 7.5 / 8.2 / 7.7): the Redirect's stumble and spin wait for the hand
+  (`REDIRECT_CARRY_TICKS` 3: given as the sweep crosses, through `Fight.carried`), tested before and after; the drive
+  really heads out to his right (the generator checks the palm's travel, not its end), the guard and Eddy hold the line
+  with their eyes (a new `check_moves.py` gaze rule), and the Redirect takes over from the guard over a tick. Tests: a
+  guard due while caught in a move sways, a stopped goal's plan never fires, and the perfect counter checks the spin
+  and the carry side.
+- Tests: `WaterStreamGameTests` and `WaterStreamDefenseGameTests` (44: palms counted by hurt events with one cry, the turn held against a real fight
+  goal, turned force, the Stone against any jab and a whole flood, a parried flood's cost, the glance, an NPC's calm;
+  the ultimate from real presses, the Stone against a real jab, the last palm
+  through a guard and into a wall, one Hunger per flurry) and a hero-leader team check in the Hero Hunt test.
+
 ## 2026-12-16 — Fix: dying in combat mode no longer breaks your animations (= v0.50.1) (branch `claude/project-thread-c2oyl7`; protocol unchanged, 66)
 
 The owner played v0.50.0 and found that after dying in combat mode, animations broke: meditation didn't show, and

@@ -36,6 +36,11 @@ public final class FlowFight {
 
     /** The style whose hooks ran this fight's last tick, so leaving it mid-fight can be noticed. */
     ResourceLocation hooksStyle;
+    /** Sets who this fight is with, as a first traded blow would (tests). */
+    public void setPartner(net.minecraft.world.entity.LivingEntity other) {
+        partner = other == null ? -1 : other.getId();
+    }
+
     /** Each style's own part of the fight (Garou's {@link GarouFight}), keyed by its class. */
     private final Map<Class<?>, Object> styleState = new HashMap<>();
 

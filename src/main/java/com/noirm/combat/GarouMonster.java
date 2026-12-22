@@ -34,7 +34,8 @@ import static com.noirm.combat.GarouStyle.*;
 public final class GarouMonster {
     /** Monster Mode's stance is the positions' own {@code mode} stance; the Awakened stage has this one. */
     public static final ResourceLocation AWAKENED_STANCE = Noirm.id("stance_garou_awakened");
-    private static final UUID SPEED_ID = UUID.fromString("6b1f3c2e-8a51-4d0e-9a7c-3f2b9e6d4a10");
+    /** Monster Mode's speed modifier: it syncs to every client, which reads the mode's stage from it (MonsterSize). */
+    public static final UUID SPEED_ID = UUID.fromString("6b1f3c2e-8a51-4d0e-9a7c-3f2b9e6d4a10");
 
     private GarouMonster() {}
 

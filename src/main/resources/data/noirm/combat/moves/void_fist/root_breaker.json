@@ -1,0 +1,26 @@
+{
+  "animation": "noirm:void_fist_root_breaker",
+  "timing": {
+    "windup": 12,
+    "active": 3,
+    "recovery": 8,
+    "cancel_after": 5
+  },
+  "hit": {
+    "damage": 5.8,
+    "posture": 25,
+    "range": 2.5,
+    "arc": 140,
+    "knockback": 0.6,
+    "hitstun": 18,
+    "hitstop": 4,
+    "shake": 1.0,
+    "knockdown": true,
+    "ender": "knockdown"
+  },
+  "flow": {
+    "from": "root",
+    "weight": "finisher",
+    "to": "loose"
+  }
+}

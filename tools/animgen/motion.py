@@ -107,6 +107,235 @@ def P(**kw):
     return Pose()(**kw)
 
 
+
+
+def hands_at(bones, tick):
+    """Both hands' places (model pixels: x to HIS LEFT, y down, z forward is negative) at `tick` of an animation's
+    JSON bones, the rig as Rig.bake builds it: the torso turns about the hips and bends at the waist, each arm hangs
+    from its shoulder with its elbow on the limb's centre line (JOINT_X), and every channel is played as the client
+    plays it (sample_keys: easings, snaps, catmull-rom). Not modelled: the arm springs and the layer fades (a move
+    fading in over a guard); the client draws a guard that came down for a move under that move, and one let go
+    while an older move plays on top (HumanoidAnimator.composeLayers)."""
+    import math as m
+    d = m.pi / 180
+
+    def rot(r):
+        cx, sx, cy, sy, cz, sz = (m.cos(r[0] * d), m.sin(r[0] * d), m.cos(r[1] * d), m.sin(r[1] * d),
+                                  m.cos(r[2] * d), m.sin(r[2] * d))
+        rx = [[1, 0, 0], [0, cx, -sx], [0, sx, cx]]
+        ry = [[cy, 0, sy], [0, 1, 0], [-sy, 0, cy]]
+        rz = [[cz, -sz, 0], [sz, cz, 0], [0, 0, 1]]
+        return _mul(rz, _mul(ry, rx))
+
+    def sample(bone, kind, n):
+        keys = channel_keys(bones.get(bone, {}).get(kind) or {})
+        return sample_keys(keys, tick) if keys else [0.0] * n
+    torso = rot(sample("torso", "rotation", 3))
+    waist = rot((sample("torso", "bend", 1)[0], 0, 0))
+    lift = _app(torso, [0, 12, 0])
+    out = {}
+    for side, rest in (("right_arm", [-5, 2, 0]), ("left_arm", [5, 2, 0])):
+        p = sample(side, "position", 3)
+        v = _app(waist, [rest[0] + p[0], rest[1] - p[1] - 6, rest[2] + p[2]])
+        v[1] += 6
+        v = _app(torso, v)
+        shoulder = [v[0] - lift[0], v[1] + 12 - lift[1], v[2] - lift[2]]
+        arm = _mul(torso, _mul(waist, rot(sample(side, "rotation", 3))))
+        bend = sample(side, "bend", 1)[0]
+        elbow = _app(arm, [JOINT_X[side], 4, 0])
+        fore = _app(_mul(arm, rot((-bend, 0, 0))), [0, 6, 0])
+        out[side] = [shoulder[i] + elbow[i] + fore[i] for i in range(3)]
+    return out
+
+
+
+# The elbow sits on the arm's centre line, a pixel in from the shoulder pivot (BendyModel: jointX, the box's centre).
+JOINT_X = {"right_arm": -1.0, "left_arm": 1.0}
+
+
+def hand_world(torso_rot, waist_bend, side, arm_rot, bend, arm_pos=(0, 0, 0)):
+    """One hand's place in model pixels for a pose (see hands_at): the torso's rotation (pitch, yaw, roll), the waist
+    bend, which arm, its rotation and elbow bend."""
+    import math as m
+    d = m.pi / 180
+
+    def rot(r):
+        cx, sx, cy, sy, cz, sz = (m.cos(r[0] * d), m.sin(r[0] * d), m.cos(r[1] * d), m.sin(r[1] * d),
+                                  m.cos(r[2] * d), m.sin(r[2] * d))
+        return _mul([[cz, -sz, 0], [sz, cz, 0], [0, 0, 1]], _mul([[cy, 0, sy], [0, 1, 0], [-sy, 0, cy]],
+                                                                [[1, 0, 0], [0, cx, -sx], [0, sx, cx]]))
+    torso, waist = rot(torso_rot), rot((waist_bend, 0, 0))
+    rest = [-5, 2, 0] if side == "right_arm" else [5, 2, 0]
+    lift = _app(torso, [0, 12, 0])
+    v = _app(waist, [rest[0] + arm_pos[0], rest[1] - arm_pos[1] - 6, rest[2] + arm_pos[2]])
+    v[1] += 6
+    v = _app(torso, v)
+    arm = _mul(torso, _mul(waist, rot(arm_rot)))
+    elbow = _app(arm, [JOINT_X[side], 4, 0])
+    fore = _app(_mul(arm, rot((-bend, 0, 0))), [0, 6, 0])
+    return [v[0] - lift[0] + elbow[0] + fore[0], v[1] + 12 - lift[1] + elbow[1] + fore[1], v[2] - lift[2] + elbow[2] + fore[2]]
+
+
+def reach_for(torso_rot, waist_bend, side, target, roll=0.0):
+    """The arm rotation (pitch, yaw) and elbow bend that put `side`'s hand nearest `target` (model pixels) for this
+    torso: a small search from a few starting poses (it can settle in a dead end from one), for shapes drawn by the
+    hands (a ring, a sweep across). Returns (pitch, yaw, bend, miss)."""
+    found = [_reach_from(torso_rot, waist_bend, side, target, roll, s)
+             for s in ((-80.0, 0.0, 30.0), (-40.0, 0.0, 90.0), (-120.0, 0.0, 60.0), (-30.0, 30.0, 110.0), (-60.0, -30.0, 80.0))]
+    return min(found, key=lambda r: (round(r[3], 2), abs(r[2])))
+
+
+def _reach_from(torso_rot, waist_bend, side, target, roll, start):
+    best = list(start)
+
+    def miss(p):
+        h = hand_world(torso_rot, waist_bend, side, (p[0], p[1], roll), p[2])
+        return sum((h[i] - target[i]) ** 2 for i in range(3)) ** 0.5
+    err = miss(best)
+    for step in (16.0, 8.0, 4.0, 2.0, 1.0, 0.5):
+        moved = True
+        while moved:
+            moved = False
+            for i in range(3):
+                for sgn in (1, -1):
+                    trial = list(best)
+                    trial[i] += sgn * step
+                    trial[0] = max(-170.0, min(10.0, trial[0]))
+                    trial[2] = max(0.0, min(130.0, trial[2]))
+                    e = miss(trial)
+                    if e < err - 1e-6:
+                        best, err, moved = trial, e, True
+    return round(best[0], 1), round(best[1], 1), round(best[2], 1), err
+
+def _mul(a, b):
+    return [[sum(a[i][k] * b[k][j] for k in range(3)) for j in range(3)] for i in range(3)]
+
+
+def _app(a, v):
+    return [sum(a[i][k] * v[k] for k in range(3)) for i in range(3)]
+
+# How the client plays a one-number channel (KeyframeAnimation.Track.sample), to keep arm bends off backwards.
+SNAP_REACH, SNAP_OVERSHOOT = 0.35, 0.06  # KeyframeAnimation.SNAP_REACH / SNAP_OVERSHOOT
+
+
+def _snap(x, reach):
+    if x >= reach:
+        return 1.0
+    u = max(0.0, x / reach)
+    c1 = 1.70158 * SNAP_OVERSHOOT / 0.1
+    v = u - 1.0
+    return 1.0 + (c1 + 1.0) * v ** 3 + c1 * v ** 2
+
+
+def _ease(name, x):
+    """KeyframeAnimation.ease: the way into a key."""
+    import math as m
+    n = (name or "").lower()
+    pi = m.pi
+    table = {
+        "step": lambda: 0.0, "constant": lambda: 0.0,
+        "snap": lambda: _snap(x, SNAP_REACH),
+        "easeinsine": lambda: 1 - m.cos(x * pi / 2),
+        "easeoutsine": lambda: m.sin(x * pi / 2),
+        "easeinoutsine": lambda: -(m.cos(pi * x) - 1) / 2, "catmullrom": lambda: -(m.cos(pi * x) - 1) / 2,
+        "easeinquad": lambda: x * x,
+        "easeoutquad": lambda: 1 - (1 - x) * (1 - x),
+        "easeinoutquad": lambda: 2 * x * x if x < 0.5 else 1 - (-2 * x + 2) ** 2 / 2,
+        "easeincubic": lambda: x ** 3,
+        "easeoutcubic": lambda: 1 - (1 - x) ** 3,
+        "easeinoutcubic": lambda: 4 * x ** 3 if x < 0.5 else 1 - (-2 * x + 2) ** 3 / 2,
+        "easeinquart": lambda: x ** 4,
+        "easeoutquart": lambda: 1 - (1 - x) ** 4,
+        "easeinoutquart": lambda: 8 * x ** 4 if x < 0.5 else 1 - (-2 * x + 2) ** 4 / 2,
+        "easeinexpo": lambda: 0.0 if x <= 0 else 2 ** (10 * x - 10),
+        "easeoutexpo": lambda: 1.0 if x >= 1 else 1 - 2 ** (-10 * x),
+        "easeinback": lambda: 2.70158 * x ** 3 - 1.70158 * x ** 2,
+        "easeoutback": lambda: 1 + 2.70158 * (x - 1) ** 3 + 1.70158 * (x - 1) ** 2,
+        "easeinoutback": lambda: ((2 * x) ** 2 * ((2.5949095 + 1) * 2 * x - 2.5949095)) / 2 if x < 0.5
+        else ((2 * x - 2) ** 2 * ((2.5949095 + 1) * (x * 2 - 2) + 2.5949095) + 2) / 2,
+    }
+    return table[n]() if n in table else x
+
+
+def channel_keys(channel):
+    """A channel's keys as KeyframeAnimation reads them: (tick, vector, easing into it, snap reach), a held key
+    followed by its held copy (linear), sorted by time."""
+    keys = []
+    for stamp, k in channel.items():
+        try:
+            t = float(stamp) * 20
+        except ValueError:
+            continue
+        ease, snap, hold, v = None, 0.0, 0.0, k
+        if isinstance(k, dict):
+            ease = k.get("easing") or ("catmullrom" if k.get("lerp_mode") == "catmullrom" else None)
+            if (ease or "").lower() == "snap":
+                snap = SNAP_REACH
+            if "snap" in k:
+                snap = (SNAP_REACH if k["snap"] else 0.0) if isinstance(k["snap"], bool) else max(0.01, min(1.0, k["snap"]))
+            hold = k.get("hold", 0) * 20
+            v = k.get("vector", k.get("post", k.get("pre", k.get("value"))))
+        v = list(v) if isinstance(v, list) else [v]
+        keys.append((t, v, ease, snap))
+        if hold > 0:
+            keys.append((t + hold, list(v), "linear", 0.0))
+    keys.sort(key=lambda q: q[0])
+    return keys
+
+
+def sample_keys(keys, t):
+    """KeyframeAnimation.Track.sample: the channel's value at tick `t` (snap, catmull-rom and every easing)."""
+    if not keys:
+        return None
+    if t <= keys[0][0]:
+        return list(keys[0][1])
+    if t >= keys[-1][0]:
+        return list(keys[-1][1])
+    i = 0
+    while i < len(keys) - 2 and t >= keys[i + 1][0]:
+        i += 1
+    (t0, p1, _, _), (t1, p2, ease, snap) = keys[i], keys[i + 1]
+    f = 1.0 if t1 <= t0 else (t - t0) / (t1 - t0)
+    if snap > 0:
+        g = _snap(f, snap)
+        return [a + (b - a) * g for a, b in zip(p1, p2)]
+    if (ease or "").lower() == "catmullrom":
+        p0, p3 = keys[max(0, i - 1)][1], keys[min(len(keys) - 1, i + 2)][1]
+        return [0.5 * (2 * b + (-a + c) * f + (2 * a - 5 * b + 4 * c - d) * f * f + (-a + 3 * b - 3 * c + d) * f ** 3)
+                for a, b, c, d in zip(p0, p1, p2, p3)]
+    g = _ease(ease, f)
+    return [a + (b - a) * g for a, b in zip(p1, p2)]
+
+
+def min_between_keys(channel):
+    """The lowest value a one-number channel reaches as the client plays it (sample_keys), and when (seconds)."""
+    keys = channel_keys(channel)
+    if not keys:
+        return None
+    low = min((q[1][0], q[0] / 20) for q in keys)
+    for (t0, _, _, _), (t1, _, _, _) in zip(keys, keys[1:]):
+        for n in range(1, 40):
+            t = t0 + (t1 - t0) * n / 40
+            low = min(low, (sample_keys(keys, t)[0], t / 20))
+    return low
+
+
+def lift_arm_bend(channel):
+    """Raises arm bend keys until nothing the client plays between them bends backwards (a snap's overshoot,
+    a catmull-rom curve or a back ease can dip below a key at 0). Changes the channel in place."""
+    for _ in range(12):
+        low = min_between_keys(channel)
+        if low is None or low[0] >= 0.0:
+            return
+        stamps = sorted(channel, key=float)
+        at = low[1]
+        # the key the dip leads into, and the one before it for a curve's dip
+        after = next((st for st in stamps if float(st) >= at - 1e-6), stamps[-1])
+        before = [st for st in stamps if float(st) < at - 1e-6]
+        for st in [after] + before[-1:]:
+            f = channel[st]
+            f["vector"] = [round(f["vector"][0] - low[0] + 0.3, 2)]
+
 class Anim:
     """An animation built from keys at tick times; every key is a full pose of the bones used."""
 
@@ -163,11 +392,15 @@ class Anim:
                 if has_pos:
                     pos[stamp] = frame([round(v, 2) for v in b.get("pos", Z3)])
                 if has_bend:
-                    bend[stamp] = frame([round(b.get("bend", 0.0), 2)])
+                    # an elbow never bends backwards: an overshoot or an idle sway past straight stays straight
+                    value = b.get("bend", 0.0)
+                    bend[stamp] = frame([round(max(0.0, value) if "arm" in bone else value, 2)])
             entry = {"rotation": rot}
             if has_pos:
                 entry["position"] = pos
             if has_bend:
+                if "arm" in bone:
+                    lift_arm_bend(bend)
                 entry["bend"] = bend
             bones[bone] = entry
         anim = {"animation_length": round(self.ticks / 20.0, 4), "bones": bones}

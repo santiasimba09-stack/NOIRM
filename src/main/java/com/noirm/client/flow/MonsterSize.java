@@ -1,16 +1,18 @@
 package com.noirm.client.flow;
 
-import com.noirm.client.ClientPlayerState;
-import com.noirm.entity.SparringNinja;
+import com.noirm.combat.GarouMonster;
+import com.noirm.combat.GarouStyle;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 
 import java.util.Map;
 
 /**
  * Garou's Monster Mode reads bigger (canon: the monster swells): the model grows a little in the mode and a little more
- * Awakened, easing in and out over about half a second. Only the drawing grows; the hitbox stays the same. Ninjas show
- * it from their synced stance; a player shows it on their own screen (the HUD knows their mode).
+ * Awakened, easing in and out over about half a second. Only the drawing grows; the hitbox stays the same. Every client
+ * reads the stage from the mode's speed modifier, which syncs to everyone watching (ninjas, players, yourself).
  */
 public final class MonsterSize {
     /** How much bigger he draws in Monster Mode, and Awakened. */
@@ -22,17 +24,17 @@ public final class MonsterSize {
 
     private MonsterSize() {}
 
-    /** 0 calm, 1 Monster Mode, 2 Awakened, as this client can tell. */
+    /**
+     * 0 calm, 1 Monster Mode, 2 Awakened, read from Monster Mode's speed modifier, which the server syncs to every client
+     * that sees him: so a ninja mid-leap, another player and your own Garou all grow alike.
+     */
     static int stage(LivingEntity entity) {
-        if (entity instanceof SparringNinja ninja) {
-            String stance = ninja.syncedStance();
-            return stance.endsWith("stance_garou_awakened") ? 2 : stance.endsWith("stance_garou_monster") ? 1 : 0;
+        AttributeInstance speed = entity.getAttribute(Attributes.MOVEMENT_SPEED);
+        AttributeModifier mode = speed == null ? null : speed.getModifier(GarouMonster.SPEED_ID);
+        if (mode == null || mode.getAmount() <= 0) {
+            return 0;
         }
-        if (entity instanceof Player player && ClientPlayerState.isLocal(player)) {
-            var state = FlowHud.state();
-            return state == null || !state.style().endsWith("garou") ? 0 : state.stage();
-        }
-        return 0;
+        return mode.getAmount() >= (GarouStyle.MONSTER_SPEED + GarouStyle.AWAKENED_SPEED) / 2f ? 2 : 1;
     }
 
     /** The scale to draw {@code entity} at this frame (1 for nearly everyone). */

@@ -129,6 +129,7 @@ public final class OrochimaruBoss {
             master.hurtMarked = true;
             level.playSound(null, master.blockPosition(), SoundEvents.TRIDENT_THROW, SoundSource.HOSTILE, 1f, 1.3f);
             if (master.distanceTo(player) < 4.5) {
+                // blow: a lunge that reaches its target
                 player.hurt(master.damageSources().mobAttack(master), LUNGE_DAMAGE);
             }
         }

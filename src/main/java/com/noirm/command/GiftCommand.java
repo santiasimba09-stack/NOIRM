@@ -360,6 +360,7 @@ public final class GiftCommand {
                 float old = GiftRules.forceHemoRoll;
                 GiftRules.forceHemoRoll = 0f;
                 try {
+                    // blow: only a sample source for a rule check, nobody is hurt
                     boolean froze = Perks.has(player, Perk.HEMOPHOBIA) && GiftRules.hemophobia(player, player.damageSources().playerAttack(player),
                             GiftRules.HEMO_MIN_DAMAGE);
                     if (!froze) {

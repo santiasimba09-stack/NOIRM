@@ -5,6 +5,7 @@ import com.noirm.combat.CombatPhase;
 import com.noirm.combat.CombatState;
 import com.noirm.combat.CombatStates;
 import com.noirm.combat.CombatSystem;
+import com.noirm.combat.WaterStreamStyle;
 import com.noirm.combat.Perception;
 import com.noirm.dojutsu.Byakugan;
 import com.noirm.jutsu.CastType;
@@ -187,6 +188,9 @@ public class NinjaFightGoal extends Goal {
     /** A planned evasion: from whom, and how many ticks before their hit lands. */
     private LivingEntity evadeFrom;
     private int evadeLead;
+    /** A counter guard waiting for a long wind-up: raised {@link #guardLead} ticks before the blow, so its window meets it. */
+    private LivingEntity guardFrom;
+    private int guardLead;
     /** Whether this wind-up was already considered for a feint. */
     private boolean feintConsidered;
     /** Which way it circles (1 or -1); flips now and then. */
@@ -215,11 +219,13 @@ public class NinjaFightGoal extends Goal {
         openerDone = false;
         jutsuRest = JUTSU_FIRST_REST;
         drawTicks = 0;
+        guardFrom = evadeFrom = null; // a plan from an earlier fight is no plan for this one
     }
 
     @Override
     public void stop() {
         combo.clear();
+        guardFrom = evadeFrom = null; // the fight is over: no planned guard or sway fires later
         CombatSystem.setGuard(ninja, false);
         ninja.setShiftKeyDown(false);
         ninja.getNavigation().stop();
@@ -235,19 +241,31 @@ public class NinjaFightGoal extends Goal {
         if (target == null) {
             return;
         }
-        ninja.getLookControl().setLookAt(target, 60f, 60f);
         CombatState self = CombatStates.get(ninja);
-        double distance = ninja.distanceTo(target);
+        // the timers run on whatever happens below (a turned ninja's rest isn't frozen while it's turned)
         if (attackCooldown > 0) {
             attackCooldown--;
         }
         if (jutsuRest > 0) {
             jutsuRest--;
         }
+        if (self.turnedAway(ninja.level().getGameTime())) {
+            // turned by a blow (a perfect Redirect, River Turn): hold that facing for its beat, back to the fight
+            float yaw = self.turnedYaw();
+            CombatSystem.holdTurn(ninja, yaw);
+            Vec3 ahead = ninja.getEyePosition().add(Vec3.directionFromRotation(0f, yaw).scale(4.0));
+            ninja.getLookControl().setLookAt(ahead.x, ahead.y, ahead.z, 60f, 60f);
+            ninja.getNavigation().stop();
+            guardFrom = evadeFrom = null; // a planned guard or sway was for a blow it no longer faces
+            return;
+        }
+        ninja.getLookControl().setLookAt(target, 60f, 60f);
+        double distance = ninja.distanceTo(target);
         payForMode();
 
         if (self.phase() == CombatPhase.STAGGER) {
             combo.clear();
+            guardFrom = evadeFrom = null; // staggered: the plan for the blow is gone with the stagger
             ninja.stopUsingItem();
             drawTicks = 0;
             // Held in a clinch: struggle free now and then.
@@ -261,7 +279,7 @@ public class NinjaFightGoal extends Goal {
             ninja.setShiftKeyDown(false); // an Eat It guard drops with the guard
         }
         reactToOpponent(target, distance);
-        evadeWhenItLands();
+        tickGuardPlan();
         if (com.noirm.aburame.AburameFightGoal.tick(ninja, target, distance)) {
             return; // an Aburame fights at range, with insects (docs/ABURAME.md, 2.11)
         }
@@ -289,7 +307,15 @@ public class NinjaFightGoal extends Goal {
             drawTicks = 0;
             ninja.stopUsingItem();
         }
+        if (guardFrom != null || evadeFrom != null && WaterStreamStyle.isWaterStream(ninja)) {
+            ninja.getNavigation().stop(); // waiting to raise the guard for a blow, or to sway: no string of its own meanwhile
+            return;
+        }
         boolean busy = self.phase() != CombatPhase.IDLE || self.isGuarding();
+        if (!busy && combo.isEmpty() && WaterStreamStyle.npcHoldsStill(ninja, self, ninja.level().getGameTime())) {
+            ninja.getNavigation().stop(); // Water Stream: still water between blows (it still guards and parries, above)
+            return;
+        }
         com.noirm.ally.Tactics.Range range = com.noirm.ally.Tactics.range(ninja);
         if (busy) {
             ninja.getNavigation().stop();
@@ -335,9 +361,10 @@ public class NinjaFightGoal extends Goal {
         }
         if (!combo.isEmpty() && CombatSystem.canAttackNow(ninja)) {
             boolean dashing = combo.peek() == AttackInput.FORWARD_HEAVY || combo.peek() == AttackInput.FORWARD_LIGHT;
+            AttackInput press = WaterStreamStyle.ninjaPress(ninja, target, combo.peek());
             if (distance > (dashing ? DASH_STRIKE_MAX : ATTACK_RANGE + 1)) {
                 combo.clear(); // target escaped: stop swinging at air
-            } else if (CombatSystem.requestAttack(ninja, combo.peek())) {
+            } else if (CombatSystem.requestAttack(ninja, press)) {
                 combo.poll();
                 if (combo.isEmpty()) {
                     attackCooldown = 20 + ninja.getRandom().nextInt(25);
@@ -657,7 +684,7 @@ public class NinjaFightGoal extends Goal {
         boolean readIt = readBonus >= com.noirm.combat.PatternMemory.READ_REACT_BONUS * 0.99f;
         combo.clear();
         // Ninja evasions (the evasion system): the Substitution waits for the hit, the Rotation turns it away.
-        int hitIn = Math.round(opponent.phaseLength() - opponent.phaseTime()) + (opponent.currentMove() == null ? 0 : opponent.currentMove().timing().active());
+        int hitIn = Math.round(CombatSystem.phaseTicksLeft(target, opponent)) + (opponent.currentMove() == null ? 0 : opponent.currentMove().timing().active());
         com.noirm.combat.EvasionContext context = com.noirm.combat.Evasions.context(ninja, -1f, 0f, false).withIncoming(target, hitIn);
         if (ninja.getRandom().nextFloat() < SUBSTITUTION_CHANCE
                 && CombatSystem.requestEvasion(ninja, EVADE_SUBSTITUTION, context.withFlags(false, true, false))) {
@@ -678,15 +705,13 @@ public class NinjaFightGoal extends Goal {
         if (readIt) {
             guardChance = ninja.getRandom().nextBoolean() ? 1f : 0f; // read: switch answers, a parry or a timed slip
         }
-        if (guard.evasive() || ninja.getRandom().nextFloat() < guardChance) {
-            // (An evasive style's "guard" is a sway out of the way: setGuard does that.)
-            ninja.stopUsingItem();
-            drawTicks = 0;
-            CombatSystem.setGuard(ninja, true);
-            if (ninja.getRandom().nextFloat() < com.noirm.combat.FlowSystem.hooks(ninja).npcSneakGuardChance()) {
-                ninja.setShiftKeyDown(true); // guard + sneak: Garou's Eat It, half the hit and the move thrown straight back
-            }
-            guardTicks = shield ? 25 : guard.counter() ? COUNTER_GUARD_TICKS : 15;
+        boolean guards = guard.evasive() || ninja.getRandom().nextFloat() < guardChance;
+        if (guards && !guard.evasive() && !shield && guard.counter() && WaterStreamStyle.isWaterStream(ninja)) {
+            answerWindup(target, readIt);
+            return;
+        }
+        if (guards) {
+            raiseGuard(shield, guard);
         } else {
             // Evade when the hit is about to land (a slip, a circle step, a backflip, the roll: the evasion system picks).
             evadeLead = readIt ? EVADE_LEAD_MIN : EVADE_LEAD_MIN + ninja.getRandom().nextInt(EVADE_LEAD_SPREAD + 1);
@@ -710,6 +735,128 @@ public class NinjaFightGoal extends Goal {
         return out;
     }
 
+    /** How a Water Stream NPC answers a wind-up it has chosen to guard ({@link #planCounterGuard}). */
+    public enum CounterPlan {
+        /** Raise the guard now: the blow lands within half a window. */
+        NOW,
+        /** Raise it half a window before the blow lands ({@link #guardWhenItLands}). */
+        LATER,
+        /** The guard would come up tap locked (no window): sway out of the way instead. */
+        SWAY,
+        /** Keep the guard that is up: its window still meets the blow, or dropping it would be a flutter (it blocks). A
+         *  guard up but tap locked sways instead ({@link #SWAY}): it could never parry. */
+        HOLD
+    }
+
+    /**
+     * Water Stream's counter guard against {@code target}'s wind-up. Its parry window is short, a guard pressed again
+     * keeps the window it had, and a guard dropped without meeting a blow locks the next one (the tap lock), so the
+     * guard is raised for the blow, not the wind-up: half a window before it lands. A guard already up is kept while
+     * its window still meets the blow; past that it is dropped and raised again only if it met a blow (no flutter),
+     * else kept as a plain block. It decides and readies the plan (a guard dropped to be raised again, the planned
+     * guard's target); {@link #answerWindup} acts on it.
+     */
+    private CounterPlan planCounterGuard(LivingEntity target) {
+        CombatState self = CombatStates.get(ninja);
+        CombatState opponent = CombatStates.getIfPresent(target);
+        if (opponent == null || opponent.phase() != CombatPhase.WINDUP) {
+            return CounterPlan.HOLD;
+        }
+        int windupLeft = Math.round(CombatSystem.phaseTicksLeft(target, opponent)); // ticks, at the attacker's own speed
+        int window = CombatSystem.parryWindow(ninja) + com.noirm.combat.FlowSystem.parryBonus(ninja, target);
+        int lead = Math.max(1, window / 2);
+        long now = ninja.level().getGameTime();
+        if (self.isGuarding()) {
+            if (WaterStreamStyle.tapLocked(ninja, self)) {
+                return CounterPlan.SWAY; // a locked guard can't parry this: get out of the way (the sway clears the lock)
+            }
+            boolean meetsIt = now - self.guardStartTick() + windupLeft <= window;
+            if (meetsIt || !self.guardMet()) {
+                guardTicks = Math.max(guardTicks, windupLeft + 6); // held through the blow: a parry, or a plain block
+                return CounterPlan.HOLD;
+            }
+            CombatSystem.setGuard(ninja, false); // it met a blow: down and up again is no flutter
+            guardTicks = 0;
+        }
+        long raiseAt = now + Math.max(0, windupLeft - lead);
+        if (WaterStreamStyle.wouldTapLock(ninja, self, raiseAt)) {
+            return CounterPlan.SWAY;
+        }
+        if (windupLeft > lead) {
+            guardFrom = target;
+            guardLead = lead;
+            return CounterPlan.LATER;
+        }
+        return CounterPlan.NOW;
+    }
+
+    /**
+     * Acts on {@link #planCounterGuard}: raises the guard now, leaves it to {@link #guardWhenItLands} (later, or the
+     * guard already up), or plans a timed sway ({@link #evadeWhenItLands}). Public for the game tests, which drive it
+     * as the goal does (then {@link #tickGuardPlan} each tick).
+     */
+    public CounterPlan answerWindup(LivingEntity target, boolean readIt) {
+        CounterPlan plan = planCounterGuard(target);
+        switch (plan) {
+            case NOW -> raiseGuard(false, com.noirm.combat.StyleSystem.identityOf(ninja).guard());
+            case SWAY -> {
+                evadeLead = readIt ? EVADE_LEAD_MIN : EVADE_LEAD_MIN + ninja.getRandom().nextInt(EVADE_LEAD_SPREAD + 1);
+                evadeFrom = target;
+            }
+            case LATER, HOLD -> { }
+        }
+        return plan;
+    }
+
+    /**
+     * Runs this tick's planned counter guard, then a planned sway ({@link #answerWindup}, and any style's timed
+     * evasion): the goal's own tick runs exactly this, and so do the game tests.
+     */
+    public void tickGuardPlan() {
+        guardWhenItLands();
+        evadeWhenItLands();
+    }
+
+    private void raiseGuard(boolean shield, com.noirm.combat.StyleIdentity.Guard guard) {
+        // (An evasive style's "guard" is a sway out of the way: setGuard does that.)
+        ninja.stopUsingItem();
+        drawTicks = 0;
+        CombatSystem.setGuard(ninja, true);
+        if (ninja.getRandom().nextFloat() < com.noirm.combat.FlowSystem.hooks(ninja).npcSneakGuardChance()) {
+            ninja.setShiftKeyDown(true); // guard + sneak: Garou's Eat It, half the hit and the move thrown straight back
+        }
+        guardTicks = shield ? 25 : guard.counter() ? COUNTER_GUARD_TICKS : 15;
+    }
+
+    /** A planned counter guard goes up once the opponent's hit is {@link #guardLead} ticks away (or already out). */
+    private void guardWhenItLands() {
+        LivingEntity enemy = guardFrom;
+        if (enemy == null) {
+            return;
+        }
+        CombatState opponent = CombatStates.getIfPresent(enemy);
+        if (opponent == null || !enemy.isAlive() || opponent.phase() != CombatPhase.WINDUP && opponent.phase() != CombatPhase.ACTIVE) {
+            guardFrom = null; // the blow was called off: no guard, so nothing dropped for a flutter
+            return;
+        }
+        // the lead is read again each tick: the window's bonus (Still Water, perception) is the one the blow will meet
+        guardLead = Math.max(1, (CombatSystem.parryWindow(ninja) + com.noirm.combat.FlowSystem.parryBonus(ninja, enemy)) / 2);
+        if (opponent.phase() == CombatPhase.WINDUP && CombatSystem.phaseTicksLeft(enemy, opponent) > guardLead) {
+            return;
+        }
+        guardFrom = null;
+        CombatState self = CombatStates.get(ninja);
+        boolean free = self.phase() == CombatPhase.IDLE || self.phase() == CombatPhase.RECOVERY;
+        if (!free || WaterStreamStyle.wouldTapLock(ninja, self, ninja.level().getGameTime())) {
+            // a guard now would come up locked (the plan was made against an older raise time), or can't go up at all
+            // (caught in a move): sway instead, on the usual sway's timing, a tick or two before the blow
+            evadeLead = EVADE_LEAD_MIN;
+            evadeFrom = enemy;
+            return;
+        }
+        raiseGuard(false, com.noirm.combat.StyleSystem.identityOf(ninja).guard());
+    }
+
     /** A planned evasion goes off once the opponent's hit is {@link #evadeLead} ticks away (or already out). */
     private void evadeWhenItLands() {
         LivingEntity enemy = evadeFrom;
@@ -721,7 +868,7 @@ public class NinjaFightGoal extends Goal {
             evadeFrom = null;
             return;
         }
-        if (opponent.phase() == CombatPhase.WINDUP && opponent.phaseLength() - opponent.phaseTime() > evadeLead) {
+        if (opponent.phase() == CombatPhase.WINDUP && CombatSystem.phaseTicksLeft(enemy, opponent) > evadeLead) {
             return;
         }
         evadeFrom = null;

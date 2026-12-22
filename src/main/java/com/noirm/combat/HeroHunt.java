@@ -40,6 +40,8 @@ import net.minecraft.world.item.DyeableLeatherItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.scores.PlayerTeam;
+import net.minecraft.world.scores.Scoreboard;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.EntityJoinLevelEvent;
 import net.minecraftforge.event.entity.EntityLeaveLevelEvent;
@@ -254,12 +256,36 @@ public final class HeroHunt {
         level.playSound(null, player.blockPosition(), SoundEvents.RAID_HORN.value(), SoundSource.HOSTILE, 0.6f, 1.4f);
     }
 
-    /** Marks a wave's leader: glowing (no particles) for the whole hunt and a leader title. */
+    /**
+     * Marks a wave's leader: glowing (no particles) for the whole hunt, its outline gold (the {@value #LEADER_TEAM}
+     * scoreboard team, which only colours the glow), and a leader title.
+     */
     static void markLeader(SparringNinja hero, String rank) {
         hero.addEffect(new MobEffectInstance(MobEffects.GLOWING, MobEffectInstance.INFINITE_DURATION, 0, false, false));
         hero.setCustomName(Component.translatable("hero.noirm.leader." + rank).withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
         hero.getPersistentData().putBoolean(LEADER_TAG, true);
+        Scoreboard board = hero.level().getScoreboard();
+        PlayerTeam team = board.getPlayerTeam(LEADER_TEAM);
+        if (team == null) {
+            team = board.addPlayerTeam(LEADER_TEAM);
+            team.setColor(ChatFormatting.GOLD);
+        }
+        if (board.getPlayersTeam(hero.getScoreboardName()) == null) {
+            board.addPlayerToTeam(hero.getScoreboardName(), team); // never takes it out of a team it was already in
+        }
     }
+
+    /** Takes a leader out of the gold team when it's gone for good (the team would otherwise keep its name forever). */
+    static void unmarkLeader(Entity hero) {
+        Scoreboard board = hero.level().getScoreboard();
+        PlayerTeam team = board.getPlayersTeam(hero.getScoreboardName());
+        if (team != null && LEADER_TEAM.equals(team.getName())) {
+            board.removePlayerFromTeam(hero.getScoreboardName(), team);
+        }
+    }
+
+    /** The scoreboard team that colours the leaders' glow gold. */
+    public static final String LEADER_TEAM = "noirm_hero_leader";
 
     /** True if this hero leads its wave. */
     public static boolean isLeader(Entity hero) {
@@ -495,6 +521,9 @@ public final class HeroHunt {
     @SubscribeEvent
     public static void onLeave(EntityLeaveLevelEvent event) {
         Entity.RemovalReason reason = event.getEntity().getRemovalReason();
+        if (!event.getLevel().isClientSide() && reason != null && reason.shouldDestroy() && isLeader(event.getEntity())) {
+            unmarkLeader(event.getEntity());
+        }
         if (!event.getLevel().isClientSide() && reason != null && reason.shouldDestroy() && MEMBERS.containsKey(event.getEntity().getUUID())) {
             fallen(event.getEntity()); // killed or discarded; unloaded or changing dimension doesn't count
         }
@@ -537,6 +566,9 @@ public final class HeroHunt {
     public static void onJoin(EntityJoinLevelEvent event) {
         if (!event.getLevel().isClientSide() && event.getEntity() instanceof SparringNinja ninja
                 && ninja.getPersistentData().hasUUID(TAG) && !MEMBERS.containsKey(ninja.getUUID())) {
+            if (isLeader(ninja)) {
+                unmarkLeader(ninja);
+            }
             event.setCanceled(true); // a hero from a hunt that's over (a restart): gone
         }
     }

@@ -1,0 +1,25 @@
+{
+  "animation": "noirm:void_fist_twisting_cross",
+  "timing": {
+    "windup": 8,
+    "active": 2,
+    "recovery": 6,
+    "cancel_after": 3
+  },
+  "hit": {
+    "damage": 4.35,
+    "posture": 17,
+    "range": 2.6,
+    "arc": 100,
+    "knockback": 0.5,
+    "hitstun": 12,
+    "hitstop": 3,
+    "shake": 0.6,
+    "lunge": 0.3
+  },
+  "flow": {
+    "from": "loose",
+    "weight": "break",
+    "to": "coil"
+  }
+}

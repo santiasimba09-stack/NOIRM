@@ -1,0 +1,24 @@
+{
+  "animation": "noirm:void_fist_switch_kick",
+  "timing": {
+    "windup": 8,
+    "active": 2,
+    "recovery": 6,
+    "cancel_after": 3
+  },
+  "hit": {
+    "damage": 4.35,
+    "posture": 17,
+    "range": 2.8,
+    "arc": 120,
+    "knockback": 0.5,
+    "hitstun": 12,
+    "hitstop": 3,
+    "shake": 0.6
+  },
+  "flow": {
+    "from": "loose",
+    "weight": "break",
+    "to": "coil"
+  }
+}

@@ -143,7 +143,7 @@ public final class MistBladeEvents {
     private static void extraHit(LivingEntity attacker, LivingEntity target, float damage, net.minecraft.world.damagesource.DamageSource source) {
         inside = true;
         try {
-            target.hurt(source, damage);
+            com.noirm.combat.CombatSystem.techniqueHurt(target, source, damage);
         } finally {
             inside = false;
         }
@@ -172,6 +172,7 @@ public final class MistBladeEvents {
                 e -> e != user && e.isAlive() && !e.isAlliedTo(user))) {
             Vec3 to = e.position().add(0, e.getBbHeight() / 2, 0).subtract(eye);
             if (to.length() <= 7 && to.normalize().dot(look) > 0.7) {
+                // technique: extraHit hurts through CombatSystem.techniqueHurt
                 extraHit(user, e, damage, user instanceof Player p ? level.damageSources().playerAttack(p) : level.damageSources().mobAttack(user));
                 hits++;
             }

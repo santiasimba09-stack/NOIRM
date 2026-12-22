@@ -1,6 +1,7 @@
 package com.noirm.combat;
 
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.Entity;
 
 import java.util.HashSet;
 import java.util.Set;
@@ -37,6 +38,13 @@ public final class CombatState {
     boolean wantsGuard;
     boolean guarding;
     long guardStartTick;
+    /**
+     * The guard's history, for styles that judge its rhythm (Water Stream's tap lock): when the last guard went down
+     * (-1: never), whether the guard now up has met a blow (parried, blocked, or turned a shot), and whether the last
+     * one did.
+     */
+    long guardDownTick = -1;
+    boolean guardMet, lastGuardMet;
     boolean perfectDodgeUsed;
     float posture;
     float maxPosture = DEFAULT_MAX_POSTURE;
@@ -77,6 +85,18 @@ public final class CombatState {
     /** Game time this fighter last took / landed a hit (sub-stances). */
     long lastHitTaken = NEVER;
     long lastHitDealt = NEVER;
+    /** Turned away by a blow (a perfect Redirect, River Turn): an NPC holds this facing, not its target, until then. */
+    long turnedUntil = NEVER;
+    float turnedYaw;
+    /**
+     * The parried blow as it was thrown, read before the parry staggers and drains its thrower (so a Redirect turns the
+     * blow they threw, not what is left of them after the parry): its whole force and the
+     * weapon's part of it ({@link CombatSystem#blowForce}, {@link CombatSystem#weaponForce}). -1 outside a parry.
+     */
+    float parriedBlow = -1f;
+    float parriedEdge;
+    /** Whether the parried blow was a light one as thrown (a jab, bare or bladed), kept with {@link #parriedBlow}. */
+    boolean parriedLight;
     /** Hits of the current string so far (0 = an opener). */
     int comboDepth;
     /** Ticks in the air (the air stance waits for a real jump, not a step). */
@@ -146,6 +166,31 @@ public final class CombatState {
     ResourceLocation flowStyle;
     /** Hits thrown in the current flow string: 0 = none yet, the opener is 1, the finisher the string's last. */
     int flowString;
+    /**
+     * Which palm of a many-palm move ({@link MoveFlow#palms}) the active frames are on: each new palm may hit the
+     * same target again ({@code CombatSystem.sweep}). 0 for the first palm, and for every one-hit move.
+     */
+    int palmBeat;
+    /**
+     * Who this move has touched so far (entity ids): a many-palm move is one blow for everything outside the fight, so
+     * wear, training, mastery and Garou's Hunger count a target's first contact only, whichever palm it was.
+     */
+    final Set<Integer> struckThisMove = new HashSet<>();
+    /** Counts the moves this fighter has started: tells one throw of a move from the next throw of the same move. */
+    int moveSerial;
+    /**
+     * Who this move slid off (a Water Stream Stone took its first touch: entity ids), and which throw that was
+     * ({@link #moveSerial}): the rest of that flood pours past them too. Kept with the attacker, so a second attacker's
+     * blow can't undo it.
+     */
+    private final Set<Integer> slidOff = new HashSet<>();
+    private int slidSerial = -1;
+    /**
+     * Game time this player last pressed sneak, and whether sneak was down last tick. Garou's Eat It wants sneak pressed
+     * after the guard went up, so sneak held for a third-slot move doesn't turn the next guard into an Eat It.
+     */
+    long sneakPressedAt = NEVER;
+    boolean wasSneaking;
     /** The move an Eat It counter throws back (a copy of the one that hit), or null for the style's counter. */
     ResourceLocation riposteMove;
     /** The fight in progress (exchanges, Garou's Hunger and learning); made on first use, dropped when the fight ends. */
@@ -197,6 +242,36 @@ public final class CombatState {
         return guarding;
     }
 
+    /** Whether a blow has turned this fighter away and it is still held facing {@link #turnedYaw()} at {@code now}. */
+    public boolean turnedAway(long now) {
+        return now < turnedUntil;
+    }
+
+    /** The facing a turned fighter is held to while {@link #turnedAway} lasts. */
+    public float turnedYaw() {
+        return turnedYaw;
+    }
+
+    /** Game time the last guard was dropped, or -1 if none has been. */
+    public long guardDownTick() {
+        return guardDownTick;
+    }
+
+    /** The guard now up met something (a shot turned back outside the parry path). */
+    void markGuardMet() {
+        guardMet = true;
+    }
+
+    /** Whether the guard up now (or the last one, once down) has met a blow: parried, blocked or turned something. */
+    public boolean guardMet() {
+        return guardMet;
+    }
+
+    /** Whether the last guard (the one before this) met a blow before it was dropped. */
+    public boolean lastGuardMet() {
+        return lastGuardMet;
+    }
+
     /** Game time the guard was last raised (the parry window counts from here). */
     public long guardStartTick() {
         return guardStartTick;
@@ -219,6 +294,12 @@ public final class CombatState {
 
     public float timeScale() {
         return timeScale;
+    }
+
+    /** Runs this fighter's moves at {@code scale} for {@code ticks} ticks (tests: a fast fighter). */
+    public void setTimeScale(float scale, int ticks) {
+        timeScale = scale;
+        timeScaleTicks = ticks;
     }
 
     /** Entity id of the defender who sees this fighter's attack slowed (perception focus), or -1. */
@@ -322,6 +403,50 @@ public final class CombatState {
     /** Puts the fighter in a flow style's position (commands, tests); null = the style's first. */
     public void setFlowPosition(String position) {
         flowPosition = position;
+    }
+
+    /** Ticks the fighter is held still by a blow landing (hitstop). */
+    public int hitstop() {
+        return hitstop;
+    }
+
+    /** Which palm of a many-palm move is landing now (0: the first, or a one-palm move). */
+    public int palmBeat() {
+        return palmBeat;
+    }
+
+    /** Sets it (tests). */
+    public void setPalmBeat(int beat) {
+        palmBeat = beat;
+    }
+
+    /** How many moves this fighter has started (each throw its own number, for telling throws apart). */
+    public int moveSerial() {
+        return moveSerial;
+    }
+
+    /** Whether this move hasn't touched {@code target} yet: the blow landing now is its first contact with them. */
+    public boolean firstContact(Entity target) {
+        return !struckThisMove.contains(target.getId());
+    }
+
+    /** This throw slid off {@code target}: its later palms slide off them too ({@link #slidOff(Entity)}). */
+    public void markSlid(Entity target) {
+        if (slidSerial != moveSerial) {
+            slidOff.clear();
+            slidSerial = moveSerial;
+        }
+        slidOff.add(target.getId());
+    }
+
+    /** Whether this throw already slid off {@code target}. */
+    public boolean slidOff(Entity target) {
+        return slidSerial == moveSerial && slidOff.contains(target.getId());
+    }
+
+    /** Whether the palm landing now is the move's last (always, for a one-palm move). */
+    public boolean onLastPalm(MoveFlow flow) {
+        return flow == null || flow.lastBeat(palmBeat);
     }
 
     /** Sets how far into a string the fighter is (commands, tests). */

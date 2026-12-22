@@ -277,9 +277,12 @@ public final class GarouStyle {
 
     // ---------------------------------------------------------------- numbers
 
-    /** A fighter who trades exchanges (a player or a ninja), not a mob: only a duel has Garou's slow start. */
+    /**
+     * A fighter who trades exchanges (a player or a ninja), not a mob or a tailed beast (which listens for blows too, but
+     * doesn't duel): only a duel has Garou's slow start.
+     */
     public static boolean isDuelist(LivingEntity foe) {
-        return foe instanceof Player || foe instanceof CombatListener;
+        return foe instanceof Player || foe instanceof com.noirm.entity.SparringNinja;
     }
 
     public static float damageMultiplier(LivingEntity attacker, CombatState state, ResourceLocation moveId) {
@@ -341,6 +344,9 @@ public final class GarouStyle {
         if (!isGarou(attacker) || !FlowSystem.worthMastering(target)) {
             return; // a cow or a training dummy feeds no Hunger and trains no copied move
         }
+        if (!state.firstContact(target)) {
+            return; // a many-palm move is one blow: Hunger and practice count its first contact
+        }
         GarouMonster.onHitLanded(state, guarded, attacker.level().getGameTime());
         GarouMimic.practise(attacker, moveId, guarded);
     }
@@ -351,12 +357,18 @@ public final class GarouStyle {
             return;
         }
         GarouFight fight = garou(state);
-        boolean ate = fight.eating; // an Eat It: already fed (ateIt), and it teaches like a clean hit
+        boolean ate = fight.eating; // an Eat It: already fed (ateIt), and it teaches like a clean hit...
+        boolean broke = fight.eatBroke; // ...unless it broke his posture (he lost the gamble: nothing learned)
         fight.eating = false;
+        fight.eatBroke = false;
+        // a many-palm move (Water Stream's floods) is one blow: only its first contact feeds Hunger or teaches it
+        if (attackerState != null && !attackerState.firstContact(target)) {
+            return;
+        }
         if (!ate) {
             GarouMonster.onHitTaken(state, move, guarded, target.level().getGameTime());
         }
-        GarouMimic.watch(target, state, attacker, attackerState, moveId, move, ate || !guarded);
+        GarouMimic.watch(target, state, attacker, attackerState, moveId, move, ate ? !broke : !guarded);
     }
 
     static void tick(LivingEntity entity, CombatState state, GarouFight fight, long now) {

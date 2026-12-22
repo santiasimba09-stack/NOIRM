@@ -36,6 +36,8 @@ public final class GarouFight {
     int tearShown;
     /** An Eat It is being paid for: the hit's own onHitTaken that follows adds no Hunger and teaches like a clean hit. */
     boolean eating;
+    /** The Eat It under way broke his posture: he lost the gamble, so the eaten blow teaches nothing. */
+    boolean eatBroke;
     /** He dropped into Remnant once this fight, the first time he fell under half health. */
     boolean remnantDropped;
     /** Attacker's move id -> times it has hit him in this fight. */
@@ -47,7 +49,7 @@ public final class GarouFight {
      * moves, pins and fragment, and this fight's learned moves): a hit asks for them several times in one tick.
      */
     long mimicAt = Long.MIN_VALUE;
-    int mimicKey;
+    List<Object> mimicKey;
     List<ResourceLocation> mimicCache;
     /** The learned moves' auto-guard rolls; seeded so a test can make them repeatable. */
     Random rolls = new Random();

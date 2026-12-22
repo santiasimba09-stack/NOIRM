@@ -9,7 +9,7 @@
       "0.0": {
        "vector": [
         0.0,
-        -80.0,
+        0.0,
         0.0
        ],
        "easing": "easeInOutSine"
@@ -51,7 +51,7 @@
       "0.8": {
        "vector": [
         0.0,
-        -80.0,
+        0.0,
         0.0
        ],
        "easing": "easeInOutSine"

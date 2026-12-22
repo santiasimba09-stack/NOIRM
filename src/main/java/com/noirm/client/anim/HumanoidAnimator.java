@@ -52,6 +52,8 @@ public final class HumanoidAnimator {
      */
     static final float RESTART_TICKS = 20f;
     static final float GUARD_FADE = 2.5f;
+    /** Ticks a move may start before the guard's drop and still count as the move the guard came down for. */
+    static final float GUARD_DROP_SLACK = 2f;
     static final float STAGGER_FADE_IN = 1.5f;
     static final float STAGGER_FADE_OUT = 4f;
     static final float LEGACY_FADE = 2f;
@@ -242,6 +244,9 @@ public final class HumanoidAnimator {
         float currentWeight;
         float previousWeight;
         KeyframeAnimation stance;
+        /** The style's own guard pose ({@link NpcAnimations#guardFor}), or null for the shared {@link #GUARD}. */
+        KeyframeAnimation guard;
+        final SkeletonPose guardPose = new SkeletonPose();
         float stanceWeight;
         /** The stance before the last switch, and when / how fast the switch snaps. */
         KeyframeAnimation stanceBefore;
@@ -251,6 +256,10 @@ public final class HumanoidAnimator {
         /** How hard the springs are pinned to the target this frame (0 = free springs, 1 = exact pose). */
         float pin;
         float guardWeight;
+        /** The guard is up (not fading out): it draws over a move; a guard coming down draws under one. */
+        boolean guardUp;
+        /** The animation clock when the guard last came down: only a move started at or after it draws over it. */
+        float guardDownAt = Float.NEGATIVE_INFINITY;
         float staggerWeight;
         float downedWeight;
         float carriedWeight;
@@ -531,11 +540,18 @@ public final class HumanoidAnimator {
                 state.stanceSwitchTicks = Math.max(0.5f, in.stanceSwitch());
             }
             state.stance = stance;
-        }
+            state.guard = in.stance() == null ? null : NpcAnimations.guardFor(in.stance());
+        } else if (in.guarding() || state.guardWeight <= 0f) {
+            state.guard = null; // out of a style: the generic guard, never the last style's own
+        } // (a style's guard still fading out keeps its own pose until it has gone, rather than swapping mid-fade)
         state.stanceWeight = approach(state.stanceWeight, in.fighting() && stance != null ? 1f : 0f, dt / STANCE_FADE);
         float switching = state.stanceBefore == null ? 1f : Mth.clamp((time - state.stanceSwitchStart) / state.stanceSwitchTicks, 0f, 1f);
         if (switching >= 1f) {
             state.stanceBefore = null;
+        }
+        if (state.guard != null && (in.guarding() || state.guardWeight > 0f)) {
+            state.guardPose.clear();
+            state.guard.sample(time, state.guardPose);
         }
         if (state.stance != null) {
             state.stancePose.clear();
@@ -573,6 +589,10 @@ public final class HumanoidAnimator {
         state.pin = Math.max(snap, stanceSnap) * SNAP_PIN;
 
         state.guardWeight = approach(state.guardWeight, in.guarding() ? 1f : 0f, dt / GUARD_FADE);
+        if (state.guardUp && !in.guarding()) {
+            state.guardDownAt = clock;
+        }
+        state.guardUp = in.guarding();
         state.staggerWeight = approach(state.staggerWeight, in.staggered() ? 1f : 0f, dt / (in.staggered() ? STAGGER_FADE_IN : STAGGER_FADE_OUT));
         SparringNinja.Pose pose = in.legacy();
         boolean legacy = (pose == SparringNinja.Pose.WINDUP_LIGHT || pose == SparringNinja.Pose.WINDUP_HEAVY
@@ -781,10 +801,21 @@ public final class HumanoidAnimator {
         if (state.previous != null) {
             pose.blend(state.previousPose, state.previousWeight);
         }
+        // A guard coming down for a move (the move started as it came down, or after) fades out under the move, so the
+        // move (a Redirect out of the guard) plays as written as soon as it has faded in. Any other guard draws over
+        // the move: one going up in a move's recovery, or one let go while a move started before it is still playing
+        // (it fades out where it was drawn, on top, so its share never jumps from one layer to the other).
+        // (a move may reach the client a tick or two before the guard's drop: that still counts as started with it)
+        boolean under = !state.guardUp && state.current != null && state.current.start >= state.guardDownAt - GUARD_DROP_SLACK;
+        if (under) {
+            pose.blend(state.guard != null ? state.guardPose : GUARD, state.guardWeight);
+        }
         if (state.current != null) {
             pose.blend(state.currentPose, state.currentWeight);
         }
-        pose.blend(GUARD, state.guardWeight);
+        if (!under) {
+            pose.blend(state.guard != null ? state.guardPose : GUARD, state.guardWeight);
+        }
         pose.blend(state.legacy, state.legacyWeight);
         pose.blend(STAGGER, state.staggerWeight);
     }

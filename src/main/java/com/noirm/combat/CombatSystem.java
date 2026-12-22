@@ -9,6 +9,7 @@ import com.noirm.jutsu.Substitution;
 import com.noirm.player.ShinobiCapability;
 import com.noirm.player.ShinobiData;
 import com.noirm.training.TrainingSystem;
+import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
@@ -17,6 +18,7 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -30,6 +32,7 @@ import net.minecraft.world.phys.Vec3;
 import java.util.Comparator;
 import java.util.List;
 import java.util.UUID;
+import java.util.function.BooleanSupplier;
 
 /**
  * The combat rules. Everything here runs on the server; clients only send button presses and
@@ -38,6 +41,11 @@ import java.util.UUID;
 public final class CombatSystem {
     /** How long an early button press is remembered (paused during hit-stop). */
     public static final int BUFFER_TICKS = 10;
+    /**
+     * How far past both bodies' edges a parried hit still counts as a blow in reach (a long sword, a ravager's head);
+     * from further off it is a shot ({@link #blowInReach}).
+     */
+    public static final float BLOW_REACH = 3.5f;
     /** After a move ends, how long the next press still continues the combo route. */
     public static final int COMBO_RESET_TICKS = 10;
 
@@ -381,6 +389,52 @@ public final class CombatSystem {
         addPosture(entity, CombatStates.get(entity), amount);
     }
 
+    /**
+     * Turns {@code entity} by {@code degrees} and holds it there for {@code ticks}: its body and head both, and an NPC's
+     * fight goal keeps that facing instead of snapping back to its target ({@code NinjaFightGoal}). A player's view is
+     * theirs: only NPCs and mobs are turned.
+     */
+    public static void turnAway(LivingEntity entity, float degrees, int ticks) {
+        if (entity instanceof net.minecraft.world.entity.player.Player) {
+            return;
+        }
+        float yaw = Mth.wrapDegrees(entity.getYRot() + degrees);
+        CombatState state = CombatStates.get(entity);
+        state.turnedYaw = yaw;
+        state.turnedUntil = entity.level().getGameTime() + ticks;
+        holdTurn(entity, yaw);
+    }
+
+    /**
+     * Holds a turned vanilla mob facing away for the whole turn. Its moving and looking goals are switched off every
+     * tick of the turn (vanilla turns them back on every 5 ticks, in Mob.updateControlFlags, after the goals have run),
+     * and its path and gaze are held along the turned line. When the turn ends nothing is switched back by hand:
+     * vanilla's own update turns the goals on again within 5 ticks, as it would for a mob with a rider.
+     * NOIRM's ninjas hold their own turn in their fight goal.
+     */
+    static void holdTurned(LivingEntity entity, CombatState state) {
+        if (!(entity instanceof Mob mob) || entity instanceof com.noirm.entity.SparringNinja
+                || !state.turnedAway(state.clock) || !mob.isAlive()) {
+            return;
+        }
+        mob.goalSelector.disableControlFlag(Goal.Flag.MOVE);
+        mob.goalSelector.disableControlFlag(Goal.Flag.LOOK);
+        holdTurn(mob, state.turnedYaw);
+        mob.getNavigation().stop();
+        Vec3 ahead = mob.getEyePosition().add(Vec3.directionFromRotation(0f, state.turnedYaw).scale(4.0));
+        mob.getLookControl().setLookAt(ahead.x, ahead.y, ahead.z, 60f, 60f);
+    }
+
+    /** Sets every facing an entity has (body, head, look) to {@code yaw}. */
+    public static void holdTurn(LivingEntity entity, float yaw) {
+        entity.setYRot(yaw);
+        entity.setYHeadRot(yaw);
+        entity.yBodyRot = yaw;
+        entity.yRotO = yaw;
+        entity.yHeadRotO = yaw;
+        entity.yBodyRotO = yaw;
+    }
+
     /** Is the fighter staggered right now? */
     public static boolean isStaggered(LivingEntity entity) {
         CombatState state = CombatStates.getIfPresent(entity);
@@ -401,6 +455,7 @@ public final class CombatSystem {
             return;
         }
         state.clock = entity.level().getGameTime();
+        holdTurned(entity, state);
         FlowSystem.tick(entity, state);
         if (state.timeScaleTicks > 0 && --state.timeScaleTicks == 0) {
             state.timeScale = 1f;
@@ -415,6 +470,13 @@ public final class CombatSystem {
             state.feintTicks--;
         }
         updateStyleSpeed(entity, state);
+        if (entity instanceof Player) {
+            boolean sneaking = entity.isShiftKeyDown();
+            if (sneaking && !state.wasSneaking) {
+                state.sneakPressedAt = entity.level().getGameTime();
+            }
+            state.wasSneaking = sneaking;
+        }
         state.airTicks = entity.onGround() || entity.isInWater() ? 0 : state.airTicks + 1;
         if (state.airTicks == 0) {
             state.airEvasionUsed = false;
@@ -450,8 +512,8 @@ public final class CombatSystem {
             }
         } else {
             state.phaseTime += state.timeScale * com.noirm.jutsu.ModeSystem.actionSpeed(entity);
-            if (state.phase == CombatPhase.ACTIVE) {
-                sweep(entity, state);
+            if (state.phase == CombatPhase.ACTIVE && !state.move.hit().touchesNothing()) {
+                sweep(entity, state); // a move that touches nothing (Stone in the Stream: a laid palm) lands no hit at all
             }
             if (state.phaseTime >= state.phaseLength) {
                 advance(entity, state);
@@ -475,17 +537,70 @@ public final class CombatSystem {
         if (state == null) {
             return false;
         }
-        return switch (classify(target, state, attacker)) {
+        Outcome outcome = classify(target, state, attacker);
+        // a mob's own melee meets Water Stream's laid palm too (NOIRM's moves meet it in applyHit)
+        // (the attacker's state is only looked up while something could slip off the target, a laid Stone: a zombie
+        // hitting anyone else gets no combat state of its own from this)
+        if (outcome == Outcome.HIT && attacker instanceof LivingEntity living && FlowSystem.slipReady(target, state)
+                && blowInReach(source, attacker, target) && FlowSystem.slipsOff(target, state, living, CombatStates.get(living))) {
+            return true;
+        }
+        return switch (outcome) {
             case DODGED -> {
                 onDodged(target, state, attacker);
                 yield true;
             }
             case PARRIED -> {
-                onParried(target, state, attacker);
+                if (!blowInReach(source, attacker, target)) {
+                    onShotParried(target, state, attacker); // a shot or a jutsu, not a blow: its thrower isn't in reach
+                } else {
+                    onParried(target, state, attacker);
+                }
                 yield true;
             }
             default -> false;
         };
+    }
+
+    /**
+     * Whether a hit parried outside NOIRM's own moves is a blow its thrower could be answered for: a mob's or a player's
+     * own melee (a fist, a bite, a blade; not a jutsu that names its caster as the source, nor a technique hurting
+     * through {@link #techniqueHurt} or {@link #asTechnique} with a melee source: a tail lash, a stomp), from within
+     * {@link #BLOW_REACH} blocks of the target's edge. Anything else is a shot ({@link #onShotParried}).
+     */
+    public static boolean blowInReach(DamageSource source, Entity attacker, LivingEntity target) {
+        boolean melee = source.is(net.minecraft.world.damagesource.DamageTypes.MOB_ATTACK)
+                || source.is(net.minecraft.world.damagesource.DamageTypes.MOB_ATTACK_NO_AGGRO)
+                || source.is(net.minecraft.world.damagesource.DamageTypes.PLAYER_ATTACK);
+        return techniqueDepth == 0 && melee && attacker != null && source.getDirectEntity() == attacker
+                && attacker.distanceTo(target) <= BLOW_REACH + (attacker.getBbWidth() + target.getBbWidth()) / 2f;
+    }
+
+    /** How many NOIRM techniques are hurting right now with a melee damage source (see {@link #techniqueHurt}). */
+    private static int techniqueDepth;
+
+    /**
+     * Hurts {@code target} for a NOIRM technique that uses its caster's melee damage source (so armour, thorns and
+     * kill credit work as for a blow) but isn't a blow: a tail lash, a giant's stomp, a sword wave. A guard turns it as
+     * a shot, so its caster isn't staggered or answered from out of reach. Returns what {@code hurt} returns.
+     */
+    public static boolean techniqueHurt(LivingEntity target, DamageSource source, float amount) {
+        techniqueDepth++;
+        try {
+            return target.hurt(source, amount);
+        } finally {
+            techniqueDepth--;
+        }
+    }
+
+    /** Runs {@code hurt} as a technique (as {@link #techniqueHurt}), for one that hurts through a helper of its own. */
+    public static void asTechnique(Runnable hurt) {
+        techniqueDepth++;
+        try {
+            hurt.run();
+        } finally {
+            techniqueDepth--;
+        }
     }
 
     /** Called when damage is about to be applied. Returns the (possibly reduced) amount. */
@@ -505,8 +620,11 @@ public final class CombatSystem {
             boolean shield = blocksWithShield(target, amount);
             StyleIdentity.Guard guard = StyleSystem.identityOf(target).guard();
             float sturdy = guardKept(target);
-            absorbGuardedHit(target, state, amount * VANILLA_POSTURE_PER_DAMAGE * (shield ? SHIELD_POSTURE_MULTIPLIER : guard.posture()) * sturdy, amount);
-            return amount * (shield ? SHIELD_DAMAGE_MULTIPLIER : guard.keep()) * sturdy;
+            // Still Water turns part of a mob's own blow aside as it does a NOIRM move's (not a shot: that has no reach)
+            float glance = attacker instanceof LivingEntity living && blowInReach(source, attacker, target)
+                    ? FlowSystem.guardGlance(target, state, living) : 1f;
+            absorbGuardedHit(target, state, amount * glance * VANILLA_POSTURE_PER_DAMAGE * (shield ? SHIELD_POSTURE_MULTIPLIER : guard.posture()) * sturdy, amount * glance);
+            return amount * glance * (shield ? SHIELD_DAMAGE_MULTIPLIER : guard.keep()) * sturdy;
         }
         if (attacker != null) {
             addPosture(target, state, amount * VANILLA_POSTURE_PER_DAMAGE * UNGUARDED_POSTURE_RATIO);
@@ -521,7 +639,8 @@ public final class CombatSystem {
         }
         if (state.guarding && attacker != null && (isFacing(target, attacker) || Byakugan.sees(target, attacker))) {
             long sinceRaised = target.level().getGameTime() - state.guardStartTick;
-            return sinceRaised <= parryWindow(target) ? Outcome.PARRIED : Outcome.GUARDED;
+            return sinceRaised <= parryWindow(target) + FlowSystem.parryBonus(target, attacker) && FlowSystem.parryAllowed(target, state)
+                    ? Outcome.PARRIED : Outcome.GUARDED;
         }
         return Outcome.HIT;
     }
@@ -533,6 +652,16 @@ public final class CombatSystem {
     public static float guardKept(LivingEntity entity) {
         float bonus = com.noirm.traits.Perks.get(entity, com.noirm.traits.Perk.GUARD);
         return Math.max(com.noirm.traits.Perks.MIN_MULTIPLIER, 1f - bonus);
+    }
+
+    /**
+     * Game ticks until {@code entity}'s current phase ends: its phase clock runs at its time scale times its action
+     * speed (a slowed fighter's wind-up lasts longer in ticks than its length says), so an NPC timing an answer to it
+     * counts in ticks.
+     */
+    public static float phaseTicksLeft(LivingEntity entity, CombatState state) {
+        float rate = Math.max(0.05f, state.timeScale * com.noirm.jutsu.ModeSystem.actionSpeed(entity));
+        return Math.max(0f, state.phaseLength - state.phaseTime) / rate;
     }
 
     /** {@code entity}'s parry window in ticks: {@link #PARRY_WINDOW} × its style's ({@code identity.guard.parry_window}). */
@@ -581,6 +710,37 @@ public final class CombatSystem {
             applyingHit = was;
             quietKnockback = quiet;
         }
+    }
+
+    /**
+     * The whole force of the blow {@code attacker} is throwing at {@code target}, from its side and with no cost to
+     * anyone: the move's damage over all its palms, with Perception, the weapon and the attacker's flow multipliers
+     * (mastery, its style, a spent fighter's weakness). An attacker with no NOIRM move swings its vanilla attack
+     * damage. What a Redirect turns (and the Redirect Palm sends back); a parried shot is never one (onShotParried).
+     */
+    public static float blowForce(LivingEntity attacker, CombatState state, LivingEntity target) {
+        if (state == null || state.move == null) {
+            AttributeInstance attack = attacker.getAttribute(Attributes.ATTACK_DAMAGE);
+            return attack == null ? 0f : (float) attack.getValue();
+        }
+        CombatMove.Hit hit = state.move.hit();
+        MoveFlow played = FlowSystem.flowFor(attacker, state, state.moveId, state.move);
+        int palms = played == null ? 1 : Math.max(1, played.palms());
+        float flow = FlowSystem.damageMultiplier(attacker, state, state.moveId, state.move, target);
+        return (hit.damage() * palms * Perception.damageMultiplier(attacker) + weaponDamage(attacker, target, hit.damage())) * flow;
+    }
+
+    /**
+     * The part of {@link #blowForce} a held weapon adds (its edge, not the blow's shape): a NOIRM move's weapon bonus,
+     * or a mob's attack damage above its bare-handed base. 0 with nothing in hand.
+     */
+    public static float weaponForce(LivingEntity attacker, CombatState state, LivingEntity target) {
+        if (state == null || state.move == null) {
+            AttributeInstance attack = attacker.getAttribute(Attributes.ATTACK_DAMAGE);
+            return attack == null ? 0f : (float) Math.max(0.0, attack.getValue() - attack.getBaseValue());
+        }
+        float flow = FlowSystem.damageMultiplier(attacker, state, state.moveId, state.move, target);
+        return weaponDamage(attacker, target, state.move.hit().damage()) * flow;
     }
 
     /** True while a NOIRM move's hit is being applied (rather than a vanilla attack). */
@@ -792,6 +952,7 @@ public final class CombatSystem {
         CombatMove previous = from == null ? null : CombatData.move(from);
         state.comboDepth = !dodgeCounter && !riposte && previous != null && route(previous, input) != null ? state.comboDepth + 1 : 0;
         int blend = GarouMimic.copiedBlend(entity, state, id, thrownBack); // before onStart moves him out of Mimic
+        state.moveSerial++; // counted before the hooks, so a style's onMoveStart sees this throw's own serial
         FlowSystem.onStart(entity, state, id, move, dodgeCounter || riposte ? null : from); // positions, strings (and the depth)
         state.patternFrom = state.comboDepth > 0 ? from : null;
         PatternMemory.onAttack(entity, id, state.patternFrom); // ninjas fighting you remember your strings
@@ -805,6 +966,8 @@ public final class CombatSystem {
         state.move = move;
         state.comboFrom = null;
         state.hitThisSwing.clear();
+        state.palmBeat = 0;
+        state.struckThisMove.clear();
         if (windup > 0) {
             enterPhase(entity, state, CombatPhase.WINDUP, windup);
         } else {
@@ -820,6 +983,10 @@ public final class CombatSystem {
 
     /** The style's dodge counter. */
     private static ResourceLocation dodgeCounterMove(LivingEntity entity) {
+        ResourceLocation own = FlowSystem.hooks(entity).counterOverride(entity, CombatStates.get(entity));
+        if (own != null && CombatData.move(own) != null) {
+            return own;
+        }
         CombatStyle style = CombatData.style(styleFor(entity));
         ResourceLocation id = style == null ? CombatStyle.DEFAULT_COUNTER : style.counterMove();
         return CombatData.move(id) != null ? id : CombatStyle.DEFAULT_COUNTER;
@@ -1152,8 +1319,13 @@ public final class CombatSystem {
         if (state.phase == CombatPhase.RECOVERY) {
             enterPhase(entity, state, CombatPhase.IDLE, 0);
         }
+        if (!state.guarding) {
+            state.lastGuardMet = state.guardMet; // the guard's history (a style may judge its rhythm: FlowHooks.parryAllowed)
+            state.guardMet = false;
+            // a guard already up isn't raised again: pressing it again (an NPC re-reading a wind-up) keeps its window
+            state.guardStartTick = entity.level().getGameTime();
+        }
         state.guarding = true;
-        state.guardStartTick = entity.level().getGameTime();
         state.comboFrom = null;
         clearBuffer(state);
         AttributeInstance speed = entity.getAttribute(Attributes.MOVEMENT_SPEED);
@@ -1171,6 +1343,7 @@ public final class CombatSystem {
             return;
         }
         state.guarding = false;
+        state.guardDownTick = entity.level().getGameTime();
         AttributeInstance speed = entity.getAttribute(Attributes.MOVEMENT_SPEED);
         if (speed != null) {
             speed.removeModifier(GUARD_SLOW_ID);
@@ -1198,6 +1371,11 @@ public final class CombatSystem {
     }
 
     private static void enterPhase(LivingEntity entity, CombatState state, CombatPhase phase, float length) {
+        if (phase == CombatPhase.DODGE || phase == CombatPhase.STAGGER) {
+            // the guard came down for a dodge or a stun, not a flutter: no tap lock after it (a blow that touches
+            // someone clears it too, in applyHit; a move thrown at air doesn't, or a Stone between guards would reset it)
+            state.guardDownTick = -1;
+        }
         state.phase = phase;
         state.phaseTime = 0;
         state.phaseLength = length;
@@ -1229,9 +1407,33 @@ public final class CombatSystem {
             entity.hurtMarked = true;
         }
         CombatEffects.swing(entity, state.move);
+        MoveFlow flow = FlowSystem.flowFor(entity, state, state.moveId, state.move);
+        if (flow != null && flow.palms() > 1) {
+            FlowSystem.palm(entity, state); // a flood's first palm (the later ones come from sweep)
+        }
     }
 
     private static void sweep(LivingEntity attacker, CombatState state) {
+        MoveFlow flow = FlowSystem.flowFor(attacker, state, state.moveId, state.move);
+        if (flow == null || flow.palms() <= 1) {
+            sweepOnce(attacker, state);
+            return;
+        }
+        // A many-palm move (MoveFlow#palms: Water Stream's floods) splits its active frames into beats; each new beat may
+        // hit the same targets again. A fast fighter (action speed) can cross more than one beat in a tick: every beat
+        // crossed still lands, in order, so no palm of the flood is lost.
+        int beat = flow.beatAt(state.phaseTime, state.phaseLength);
+        ResourceLocation moveId = state.moveId;
+        sweepOnce(attacker, state);
+        while (state.palmBeat < beat && state.phase == CombatPhase.ACTIVE && moveId.equals(state.moveId)) {
+            state.palmBeat++;
+            state.hitThisSwing.clear();
+            FlowSystem.palm(attacker, state);
+            sweepOnce(attacker, state);
+        }
+    }
+
+    private static void sweepOnce(LivingEntity attacker, CombatState state) {
         CombatMove.Hit hit = state.move.hit();
         float range = hit.range() + com.noirm.senjutsu.SageMode.reachBonus(attacker); // Sage Mode's aura reaches a little further
         AABB area = attacker.getBoundingBox().inflate(range + 1);
@@ -1258,6 +1460,9 @@ public final class CombatSystem {
     }
 
     private static void applyHit(LivingEntity attacker, CombatState attackerState, LivingEntity target, CombatMove move, boolean firstOfSwing) {
+        if (move.hit().damage() > 0) {
+            attackerState.guardDownTick = -1; // the guard came down for a blow that reached someone: no flutter
+        }
         if (substituted(target, attacker) || HyugaTechniques.deflect(target, attacker)) {
             return;
         }
@@ -1280,9 +1485,20 @@ public final class CombatSystem {
         if ((counter || attackerState.unblockable) && (outcome == Outcome.GUARDED || outcome == Outcome.PARRIED)) {
             outcome = Outcome.HIT;
         }
+        // A flood's later palms come too close together to time: only its first palm can be parried, the rest are
+        // guarded (or dodged), so a flood that has started keeps pouring through a parry.
+        if (outcome == Outcome.PARRIED && attackerState.palmBeat > 0) {
+            outcome = Outcome.GUARDED;
+        }
+        // Water Stream's Stone in the Stream: the next jab slides off the laid palm. Not a parry: nobody is staggered and
+        // no counter comes, the blow only misses (a counter or a red tell still lands). The style pays it out itself.
+        if (outcome == Outcome.HIT && !counter && !attackerState.unblockable && move.hit().clinch() == CombatMove.Hit.Clinch.NONE
+                && FlowSystem.slipsOff(target, targetState, attacker, attackerState)) {
+            return;
+        }
         // Eat It takes a guarded blow on purpose; a perfect parry is still a parry (it wins outright)
-        if (outcome == Outcome.GUARDED && move.hit().clinch() == CombatMove.Hit.Clinch.NONE
-                && !move.hit().guardBreak() && FlowSystem.canEatIt(target, targetState)) {
+        if (outcome == Outcome.GUARDED && move.hit().clinch() == CombatMove.Hit.Clinch.NONE && !move.hit().guardBreak()
+                && !FlowSystem.breaksGuard(attacker, attackerState, attackerState.moveId) && FlowSystem.canEatIt(target, targetState)) {
             eatIt(attacker, attackerState, target, targetState, move);
             return;
         }
@@ -1298,7 +1514,8 @@ public final class CombatSystem {
         // A fighter held in your clinch can't guard.
         boolean guarded = outcome == Outcome.GUARDED && targetState.clinchedBy != attacker;
         // A guard break shatters the guard that blocks it (a parry still beats it, above).
-        boolean guardBroken = guarded && hit.guardBreak();
+        // (or a flow style says this blow does: the Rock Smashing Fist's last palm breaks any guard)
+        boolean guardBroken = guarded && (hit.guardBreak() || FlowSystem.breaksGuard(attacker, attackerState, attackerState.moveId));
         if (guardBroken) {
             postureBreak(target, targetState);
             CombatEffects.guardBreak(attacker, target);
@@ -1343,6 +1560,9 @@ public final class CombatSystem {
                 CombatEffects.feintLanded(attacker, target);
             }
             float sturdy = guardKept(target); // the guard perk (Hyūga): a sturdier guard
+            float glance = FlowSystem.guardGlance(target, targetState, attacker); // Still Water turns part of it aside
+            posture *= glance;
+            damage *= glance;
             absorbGuardedHit(target, targetState, posture * (shield ? SHIELD_POSTURE_MULTIPLIER : defence.posture()) * sturdy, damage);
             float kept = Math.max(gentleFist ? Byakugan.GENTLE_FIST_GUARD : (shield ? SHIELD_DAMAGE_MULTIPLIER : defence.keep()) * sturdy, pierce);
             // a blocked break still lets half through (weighed as it is thrown: a copied finisher on a Mimic button is a jab)
@@ -1361,12 +1581,18 @@ public final class CombatSystem {
             releaseClinch(attacker, attackerState);
         }
 
+        // a many-palm move is one blow for everything outside the fight: the weapon wears, enchantments fire, training
+        // counts and the victim cries out on its first contact only: a later palm lands quiet (QuietPalms)
+        boolean firstPalm = attackerState.firstContact(target);
         boolean hurt;
         applyingHit = true;
         applyingHeavy = hit.isHeavy() || hit.knockdown();
         try {
             target.invulnerableTime = 0;
-            hurt = ChakraReinforcement.hurt(target, damageSource(attacker), damage, ChakraReinforcement.Kind.MELEE);
+            float dealt = damage;
+            DamageSource source = damageSource(attacker);
+            BooleanSupplier landing = () -> ChakraReinforcement.hurt(target, source, dealt, ChakraReinforcement.Kind.MELEE);
+            hurt = firstPalm ? landing.getAsBoolean() : QuietPalms.quietly(target, source, landing);
         } finally {
             applyingHit = false;
             applyingHeavy = false;
@@ -1378,7 +1604,7 @@ public final class CombatSystem {
         attackerState.lastHitDealt = now;
         FlowSystem.onHitLanded(attacker, attackerState, target, targetState, attackerState.moveId, move, guarded);
         CombatMove.Hit.Ender ender = guarded ? CombatMove.Hit.Ender.NONE : hit.ender();
-        applyWeaponEffects(attacker, target, guarded, firstOfSwing);
+        applyWeaponEffects(attacker, target, guarded, firstOfSwing && firstPalm);
 
         float yaw = attacker.getYHeadRot() * Mth.DEG_TO_RAD;
         float knockback = (hit.knockback() + KNOCKBACK_PER_LEVEL * EnchantmentHelper.getKnockbackBonus(attacker)) * (guarded ? 0.4f : 1f)
@@ -1394,13 +1620,13 @@ public final class CombatSystem {
         if (!guarded && !splatted && lift > 0) {
             Vec3 motion = target.getDeltaMovement();
             target.setDeltaMovement(motion.x, Math.max(motion.y, lift), motion.z);
-        } else if (airborne && !splatted && targetState.juggleHits < MAX_JUGGLE) {
+        } else if (airborne && firstPalm && !splatted && targetState.juggleHits < MAX_JUGGLE) {
             // Juggle: hits in the air keep them up, a little less each time.
             Vec3 motion = target.getDeltaMovement();
             target.setDeltaMovement(motion.x * 0.5, Math.max(motion.y, JUGGLE_FLOAT), motion.z * 0.5);
         }
-        if (airborne) {
-            targetState.juggleHits++;
+        if (airborne && firstPalm) {
+            targetState.juggleHits++; // a flood's later palms don't stack the juggle (one blow, one float)
         }
         if (!guarded && (hit.knockdown() || ender == CombatMove.Hit.Ender.KNOCKDOWN) && !splatted) {
             Vec3 motion = target.getDeltaMovement();
@@ -1421,9 +1647,10 @@ public final class CombatSystem {
             attacker.hurtMarked = true;
         }
         target.hurtMarked = true;
-        StyleLearning.onStyleHit(attacker, target);
-
-        TrainingSystem.onHitLanded(attacker, target, hit.isHeavy(), guarded);
+        if (firstPalm) {
+            StyleLearning.onStyleHit(attacker, target);
+            TrainingSystem.onHitLanded(attacker, target, hit.isHeavy(), guarded);
+        }
         if (gentleFist) {
             Byakugan.gentleFist(attacker, target, hit.isHeavy(), damage); // internal damage, closed points, chakra shut off
         }
@@ -1435,10 +1662,23 @@ public final class CombatSystem {
         attackerState.hitstop = Math.max(attackerState.hitstop, hitstop);
         targetState.hitstop = Math.max(targetState.hitstop, hitstop);
         CombatEffects.hitstop(attacker, target, hitstop);
-        CombatEffects.hitLanded(attacker, target, move, guarded, targetState);
+        CombatEffects.hitLanded(attacker, target, move, guarded, targetState, attackerState.palmBeat);
         if (ender != CombatMove.Hit.Ender.NONE || splatted) {
             CombatEffects.ender(attacker, target, splatted ? CombatMove.Hit.Ender.SPLAT : ender, hit);
         }
+        // last of all, after the engine's own knockback and juggle: a flow style's word on where they end up
+        FlowSystem.afterHit(attacker, attackerState, target, targetState, attackerState.moveId, guarded, damage);
+        attackerState.struckThisMove.add(target.getId());
+    }
+
+    /**
+     * Holds both fighters still for {@code ticks} (at least what they already have): a blow that must land with
+     * weight, like the Rock Smashing Fist's last palm.
+     */
+    static void holdHitstop(LivingEntity attacker, CombatState attackerState, LivingEntity target, CombatState targetState, int ticks) {
+        attackerState.hitstop = Math.max(attackerState.hitstop, ticks);
+        targetState.hitstop = Math.max(targetState.hitstop, ticks);
+        CombatEffects.hitstop(attacker, target, ticks);
     }
 
     /** The attacker's side of a blow's numbers: what it would do before guard, counter, armour and juggling. */
@@ -1453,7 +1693,10 @@ public final class CombatSystem {
                                  CombatMove move, boolean gentleFist) {
         CombatMove.Hit hit = move.hit();
         float posture = hit.posture() * (gentleFist ? Byakugan.GENTLE_FIST_POSTURE : 1f);
-        float damage = hit.damage() * Perception.damageMultiplier(attacker) + weaponDamage(attacker, target, hit.damage());
+        // a weapon's bonus is for the whole blow: a many-palm move shares it out over its palms
+        MoveFlow played = FlowSystem.flowFor(attacker, attackerState, attackerState.moveId, move);
+        int palms = played == null ? 1 : Math.max(1, played.palms());
+        float damage = hit.damage() * Perception.damageMultiplier(attacker) + weaponDamage(attacker, target, hit.damage()) / palms;
         // Chakra reinforcement: Reserves and CTL harden the fist (or the blade's edge); costs a little chakra.
         damage *= ChakraReinforcement.strike(attacker, target, target.position().add(0, target.getBbHeight() * 0.6, 0));
         if (attackerState.dashStrike) {
@@ -1507,6 +1750,7 @@ public final class CombatSystem {
         attackerState.lastHitDealt = now;
         FlowSystem.ateIt(target, targetState, hurt ? damage : 0f, broke);
         FlowSystem.onHitLanded(attacker, attackerState, target, targetState, attackerState.moveId, move, true);
+        attackerState.struckThisMove.add(target.getId()); // an eaten palm is the flood's first contact too
         attackerState.hitstop = Math.max(attackerState.hitstop, 3);
         targetState.hitstop = Math.max(targetState.hitstop, 3);
         CombatEffects.hitstop(attacker, target, 3);
@@ -1519,7 +1763,7 @@ public final class CombatSystem {
         targetState.riposte = true;
         // he copies a fist, not a sword: an armed blow gets his own counter back instead
         targetState.riposteMove = copied != null && copied.hit().clinch() == CombatMove.Hit.Clinch.NONE
-                && FlowSystem.bareHanded(attacker) ? copy : null;
+                && FlowSystem.bareHanded(attacker) && FlowSystem.copyable(attacker, copy) ? copy : null;
         if (!startAttack(target, targetState, AttackInput.LIGHT)) {
             targetState.riposte = false;
             targetState.riposteMove = null;
@@ -1599,7 +1843,20 @@ public final class CombatSystem {
         }
     }
 
+    /**
+     * A projectile parried: a snowball, a fireball, a jutsu (one a style turns back itself, like an arrow at a Water
+     * Stream guard, never gets here). The shot misses and the defender's style may take a little from it, but its
+     * shooter is out of reach: no stagger, no posture, no Redirect, no riposte.
+     */
+    private static void onShotParried(LivingEntity defender, CombatState defenderState, Entity shooter) {
+        defenderState.guardMet = true;
+        CombatEffects.parry(defender);
+        TrainingSystem.onParry(defender, shooter);
+        FlowSystem.shotParried(defender, defenderState, shooter);
+    }
+
     private static void onParried(LivingEntity defender, CombatState defenderState, Entity attacker) {
+        defenderState.guardMet = true;
         if (attacker instanceof LivingEntity livingAttacker && isJustFrame(defender, CombatStates.get(livingAttacker))) {
             onJustFrameParry(defender, defenderState, livingAttacker, CombatStates.get(livingAttacker));
             return;
@@ -1609,13 +1866,24 @@ public final class CombatSystem {
         AwakeningSystem.onClutch(defender);
         if (attacker instanceof LivingEntity livingAttacker) {
             CombatState attackerState = CombatStates.get(livingAttacker);
+            recordParriedBlow(livingAttacker, attackerState, defender);
             addPosture(livingAttacker, attackerState, PARRY_POSTURE_DAMAGE);
             if (attackerState.phase != CombatPhase.STAGGER) {
                 stagger(livingAttacker, attackerState, PARRY_STUN);
             }
+            FlowSystem.parried(defender, defenderState, livingAttacker, attackerState, false); // Water Stream's Redirect
+            FlowSystem.blowParried(livingAttacker, attackerState, defender);
+            attackerState.parriedBlow = -1f;
             riposteIfCounterStance(defender, defenderState);
         }
         focus(defender);
+    }
+
+    /** Keeps the parried blow's force before the parry staggers its thrower (see {@link CombatState#parriedBlow}). */
+    static void recordParriedBlow(LivingEntity attacker, CombatState attackerState, LivingEntity defender) {
+        attackerState.parriedBlow = blowForce(attacker, attackerState, defender);
+        attackerState.parriedEdge = weaponForce(attacker, attackerState, defender);
+        attackerState.parriedLight = FlowSystem.hooks(defender).turnsLight(attacker, attackerState);
     }
 
     /** A counter stance ({@code identity.guard.type: counter}) answers a parry at once with the style's counter move. */
@@ -1648,12 +1916,16 @@ public final class CombatSystem {
         if (defender instanceof net.minecraft.world.entity.player.Player player) {
             com.noirm.progress.CombatFeatTrigger.justFrameParry(player); // "Path of the Shinobi"
         }
+        recordParriedBlow(attacker, attackerState, defender);
         attackerState.perceivedBy = -1;
         attackerState.counterArmed = false;
         attackerState.counterTicks = 0;
         postureBreak(attacker, attackerState);
         defenderState.counterTicks = COUNTER_TICKS;
         defenderState.counterArmed = false;
+        FlowSystem.parried(defender, defenderState, attacker, attackerState, true);
+        FlowSystem.blowParried(attacker, attackerState, defender);
+        attackerState.parriedBlow = -1f;
         riposteIfCounterStance(defender, defenderState);
         focus(defender);
     }
@@ -1674,6 +1946,7 @@ public final class CombatSystem {
 
     /** Applies posture (and stamina, for players) from a blocked hit. May break the guard. */
     private static void absorbGuardedHit(LivingEntity target, CombatState state, float posture, float damage) {
+        state.guardMet = true;
         CombatEffects.guarded(target);
         TrainingSystem.onGuarded(target); // counts toward kill XP
         if (target instanceof Player player && !player.getAbilities().instabuild) {
@@ -1821,21 +2094,36 @@ public final class CombatSystem {
      * A strong hit with a wall right behind the target: they slam into it instead of flying. More
      * damage, a long stun, and the wall cracks (or breaks, for strong enough fighters).
      */
-    private static boolean wallSplat(LivingEntity attacker, LivingEntity target, CombatState targetState, float damage, float knockback) {
-        Vec3 dir = Vec3.directionFromRotation(0, attacker.getYHeadRot());
-        double reach = 0.6 + knockback * 1.6;
-        net.minecraft.core.BlockPos wall = null;
-        for (double d = 0.4; d <= reach; d += 0.3) {
-            Vec3 at = target.position().add(dir.x * (d + target.getBbWidth() / 2), 0.9, dir.z * (d + target.getBbWidth() / 2));
-            net.minecraft.core.BlockPos pos = net.minecraft.core.BlockPos.containing(at);
-            if (target.level().getBlockState(pos).blocksMotion()) {
-                wall = pos;
-                break;
-            }
-        }
+    static boolean wallSplat(LivingEntity attacker, LivingEntity target, CombatState targetState, float damage, float knockback) {
+        return wallSplat(attacker, target, targetState, damage, Vec3.directionFromRotation(0, attacker.getYHeadRot()),
+                0.6 + knockback * 1.6);
+    }
+
+    /** The same, looking for the wall along {@code dir} (horizontal) up to {@code reach} blocks behind the target. */
+    static boolean wallSplat(LivingEntity attacker, LivingEntity target, CombatState targetState, float damage, Vec3 dir, double reach) {
+        BlockPos wall = wallBehind(target, dir, reach);
         if (wall == null) {
             return false;
         }
+        splatInto(attacker, target, targetState, damage, wall);
+        return true;
+    }
+
+    /** The first solid block within {@code reach} of {@code target} along {@code dir}, at chest height (null: none). */
+    static BlockPos wallBehind(LivingEntity target, Vec3 dir, double reach) {
+        for (double d = 0.4; d <= reach; d += 0.3) {
+            Vec3 at = target.position().add(dir.x * (d + target.getBbWidth() / 2), 0.9, dir.z * (d + target.getBbWidth() / 2));
+            BlockPos pos = BlockPos.containing(at);
+            if (target.level().getBlockState(pos).blocksMotion()) {
+                return pos;
+            }
+        }
+        return null;
+    }
+
+    /** Slams {@code target} into {@code wall}: more damage, a long stun, and the wall cracks (or breaks). */
+    static void splatInto(LivingEntity attacker, LivingEntity target, CombatState targetState, float damage,
+                          BlockPos wall) {
         target.setDeltaMovement(Vec3.ZERO);
         applyingHit = true;
         try {
@@ -1852,7 +2140,6 @@ public final class CombatSystem {
             com.noirm.world.Destruction.smashWall(level, wall, damage / 6f * (taijutsu / 10f));
         }
         CombatEffects.wallSplat(target, Vec3.atCenterOf(wall));
-        return true;
     }
 
     /** Gentle Fist: chakra knocked out of the target's network. NPCs lose posture instead. */
@@ -2029,6 +2316,7 @@ public final class CombatSystem {
 
     private static DamageSource damageSource(LivingEntity attacker) {
         return attacker instanceof Player player
+                // blow: a NOIRM move landing (its parries are handled in applyHit, not by damage type)
                 ? attacker.damageSources().playerAttack(player)
                 : attacker.damageSources().mobAttack(attacker);
     }

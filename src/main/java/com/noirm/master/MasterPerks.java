@@ -39,6 +39,10 @@ import java.util.Set;
  *   <tr><td>{@code fit_combat_arm}, {@code fit_scientific_arm}, {@code repair_prosthetic} (services)</td><td>Amado</td><td>the
  *       stronger arms, and a full repair</td></tr>
  *   <tr><td>{@code drug_lore}</td><td>Amado</td><td>the training drugs' recipes ({@code science.Drugs})</td></tr>
+ *   <tr><td>{@code water_stream_stone}, {@code water_stream_rock_smash}, {@code water_stream_ultimate}</td><td>Silver
+ *       Fang</td><td>Stone in the Stream, Rock Smash and the Rock Smashing Fist ({@code combat.WaterStreamStyle})</td></tr>
+ *   <tr><td>{@code void_fist_hard_point}, {@code void_fist_legs_only}, {@code void_fist_earth_splitter}</td><td>Suiryu</td>
+ *       <td>Hard Point, Legs Only and Earth Splitter ({@code combat.VoidFistStyle})</td></tr>
  * </table>
  */
 public final class MasterPerks {
@@ -62,7 +66,10 @@ public final class MasterPerks {
     public static final String DRUG_LORE = com.noirm.science.Drugs.DRUG_LORE;
     private static final Set<String> PERKS = Set.of(SWIFT_SEALS, CHAKRA_EFFICIENCY, NATURE_INSIGHT, POISON_LORE, PILL_LORE, HIGH_GRADE_PILLS,
             COPY_MASTERY, TEAM_TACTICS, DRUG_LORE, com.noirm.mind.MindWays.MIND_WAY, com.noirm.mind.MindWays.MIND_OVER_ILLUSION,
-            com.noirm.mind.MindWays.BEAST_RHYTHM);
+            com.noirm.mind.MindWays.BEAST_RHYTHM, com.noirm.combat.WaterStreamStyle.PERK_STONE,
+            com.noirm.combat.WaterStreamStyle.PERK_ROCK_SMASH, com.noirm.combat.WaterStreamStyle.PERK_ULTIMATE,
+            com.noirm.combat.VoidFistStyle.PERK_HARD_POINT, com.noirm.combat.VoidFistStyle.PERK_LEGS_ONLY,
+            com.noirm.combat.VoidFistStyle.PERK_EARTH_SPLITTER);
     /** Amado (docs/WAVE_GENETICS.md G2): the engineered body, and taking a maker's kill switch out. */
     public static final String ENGINEERED_SURGERY = "engineered_surgery", REMOVE_KILL_SWITCH = "remove_kill_switch";
     /** Prosthetic arms (G2 part 2): fitting one of each kind, and a full repair. */

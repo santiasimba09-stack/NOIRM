@@ -1,0 +1,27 @@
+{
+  "animation": "noirm:void_fist_void_tempest",
+  "timing": {
+    "windup": 13,
+    "active": 7,
+    "recovery": 8,
+    "cancel_after": 5
+  },
+  "hit": {
+    "damage": 2.15,
+    "posture": 9,
+    "range": 2.8,
+    "arc": 180,
+    "knockback": 0.9,
+    "hitstun": 14,
+    "hitstop": 4,
+    "shake": 1.0,
+    "ender": "launch"
+  },
+  "flow": {
+    "from": "spin",
+    "weight": "finisher",
+    "to": "loose",
+    "palms": 3,
+    "last_gather": 1
+  }
+}

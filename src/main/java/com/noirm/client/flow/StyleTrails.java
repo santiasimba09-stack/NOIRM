@@ -256,7 +256,8 @@ public final class StyleTrails {
             return flat.normalize();
         }
         double yaw = Math.toRadians(bodyYaw);
-        return new Vec3(Math.cos(yaw), 0, Math.sin(yaw)); // the body's right side
+        // the body's right side: facing (-sin, 0, cos), so right is (-cos, 0, -sin) (facing south, the right is west)
+        return new Vec3(-Math.cos(yaw), 0, -Math.sin(yaw));
     }
 
     private static void quad(VertexConsumer out, Matrix4f m, Vec3 cam, Vec3 aBase, Vec3 aTip, Vec3 bBase, Vec3 bTip, float a0, float a1,

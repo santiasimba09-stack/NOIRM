@@ -1,0 +1,91 @@
+{
+  "openers": {
+    "light": "noirm:void_fist/flick_jab",
+    "heavy": "noirm:void_fist/twisting_cross",
+    "forward_light": "noirm:void_fist/darting_kick",
+    "forward_heavy": "noirm:void_fist/flying_knee"
+  },
+  "npc_weight": 0,
+  "stances": {
+    "neutral": {
+      "animation": "noirm:stance_void_fist",
+      "switch": 2
+    },
+    "air": {
+      "animation": "noirm:stance_void_fist_air",
+      "switch": 2
+    }
+  },
+  "counter": "noirm:void_fist/hard_return",
+  "identity": {
+    "footwork": "upright",
+    "rhythm": "fast",
+    "move_speed": 1.05,
+    "guard": {
+      "type": "parry",
+      "parry_window": 0.8,
+      "keep": 0.3
+    },
+    "dodge": {
+      "kind": "step",
+      "speed": 1.05,
+      "iframes": 5
+    }
+  },
+  "learn": {
+    "required": true,
+    "watch": 0.0,
+    "scroll": 0
+  },
+  "flow": {
+    "positions": [
+      {
+        "id": "loose",
+        "stance": "noirm:stance_void_fist_loose",
+        "deck": {
+          "light": "noirm:void_fist/flick_jab",
+          "heavy": "noirm:void_fist/twisting_cross",
+          "third": "noirm:void_fist/lazy_kick"
+        },
+        "finisher": "noirm:void_fist/void_spiral"
+      },
+      {
+        "id": "coil",
+        "stance": "noirm:stance_void_fist_coil",
+        "deck": {
+          "light": "noirm:void_fist/coil_hook",
+          "heavy": "noirm:void_fist/corkscrew",
+          "third": "noirm:void_fist/coil_knee"
+        },
+        "finisher": "noirm:void_fist/dragon_twist"
+      },
+      {
+        "id": "root",
+        "stance": "noirm:stance_void_fist_root",
+        "deck": {
+          "light": "noirm:void_fist/root_palm",
+          "heavy": "noirm:void_fist/stomp",
+          "third": "noirm:void_fist/rising_dragon"
+        },
+        "finisher": "noirm:void_fist/root_breaker"
+      },
+      {
+        "id": "spin",
+        "stance": "noirm:stance_void_fist_spin",
+        "deck": {
+          "light": "noirm:void_fist/spin_kick",
+          "heavy": "noirm:void_fist/air_barrage",
+          "third": "noirm:void_fist/heel_drop"
+        },
+        "finisher": "noirm:void_fist/void_tempest"
+      }
+    ],
+    "string_length": 5,
+    "trail": {
+      "color": "#E6D7A8",
+      "kind": "fist"
+    },
+    "beats": "noirm:silent_killing",
+    "resource": "torque"
+  }
+}

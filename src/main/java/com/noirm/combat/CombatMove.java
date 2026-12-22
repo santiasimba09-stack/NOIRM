@@ -191,6 +191,16 @@ public record CombatMove(Optional<ResourceLocation> animation, Timing timing, Hi
         /** This much hit-stop (or more) makes a hit heavy. Was 4 before the 2026-11 rebuild shortened hit-stops by a tick. */
         public static final int HEAVY_HITSTOP = 3;
 
+        /**
+         * A "blow" that does nothing to whoever it touches (Water Stream's Stone in the Stream: a palm laid in the line of
+         * attack): no damage, posture, push, lift, chakra, stun, clinch or ender. Its active frames sweep nobody, so it
+         * lands no hit (a zero-damage hit would still count for training, Garou's Hunger and parries).
+         */
+        public boolean touchesNothing() {
+            return damage <= 0f && posture <= 0f && knockback <= 0f && lift <= 0f && chakra <= 0f && hitstun == 0
+                    && !knockdown && !guardBreak && clinch == Clinch.NONE && ender == Ender.NONE;
+        }
+
         /** Heavy hits get weightier sounds and particles (and perception focus, gore). Enders always count. */
         public boolean isHeavy() {
             return hitstop >= HEAVY_HITSTOP || ender != Ender.NONE;

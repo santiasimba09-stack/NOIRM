@@ -174,11 +174,13 @@ public final class BladeEvents {
             if (along <= 0.2 || along > length || side > PIERCE_WIDTH || Math.abs(rel.y) > 1.5) {
                 continue;
             }
+            // technique: the pierce hurts through CombatSystem.asTechnique below
             DamageSource source = attacker instanceof Player player ? attacker.damageSources().playerAttack(player) : attacker.damageSources().mobAttack(attacker);
             piercing = true;
             try {
                 e.invulnerableTime = 0;
-                com.noirm.combat.ChakraReinforcement.hurt(e, source, damage, com.noirm.combat.ChakraReinforcement.Kind.WEAPON);
+                com.noirm.combat.CombatSystem.asTechnique(() -> com.noirm.combat.ChakraReinforcement.hurt(e, source, damage,
+                        com.noirm.combat.ChakraReinforcement.Kind.WEAPON));
             } finally {
                 piercing = false;
             }
