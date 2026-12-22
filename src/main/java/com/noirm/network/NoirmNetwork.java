@@ -11,7 +11,7 @@ import net.minecraftforge.network.simple.SimpleChannel;
 /** NOIRM's network channel: every packet between server and client is registered here. */
 public final class NoirmNetwork {
     /** Bump this when packets change, so mismatched client/server versions refuse to connect. */
-    private static final String PROTOCOL_VERSION = "66";
+    private static final String PROTOCOL_VERSION = "67";
 
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             Noirm.id("main"),
@@ -176,6 +176,7 @@ public final class NoirmNetwork {
 
         // The combat redesign: the flow HUD and the style trails (protocol 66)
         id = FlowPackets.register(CHANNEL, id);
+        id = DuelPackets.register(CHANNEL, id); // the shared fight core (protocol 67)
     }
 
     /** Sends to every player within {@code radius} blocks of {@code at}. */

@@ -1,0 +1,7 @@
+{
+  "tempo": 120,
+  "colour": "#9FD0FF",
+  "vanish": "water",
+  "finisher": "noirm:water_stream_finisher",
+  "ultimate": "noirm:water_stream_ultimate"
+}

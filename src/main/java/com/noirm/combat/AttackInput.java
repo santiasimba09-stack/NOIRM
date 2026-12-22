@@ -42,6 +42,11 @@ public enum AttackInput implements StringRepresentable {
         return this == LIGHT || this == HEAVY || this == LAUNCHER;
     }
 
+    /** Any heavy press (plain, running, backing off or crouched): the finisher's button. */
+    public boolean isHeavy() {
+        return this == HEAVY || this == FORWARD_HEAVY || this == BACK_HEAVY || this == LAUNCHER;
+    }
+
     @Override
     public String getSerializedName() {
         return name;

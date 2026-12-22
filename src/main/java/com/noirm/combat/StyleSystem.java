@@ -51,7 +51,7 @@ public final class StyleSystem {
     /** A player's style: their choice if it still exists and they may use it, else the Gentle Fist for the Hyūga, else the basic one. */
     public static ResourceLocation styleOf(ShinobiData data) {
         String chosen = data.getCombatStyle();
-        ResourceLocation id = chosen.isEmpty() ? null : ResourceLocation.tryParse(chosen);
+        ResourceLocation id = chosen.isEmpty() ? null : RetiredStyles.current(ResourceLocation.tryParse(chosen));
         CombatStyle style = id == null ? null : CombatData.style(id);
         if (style != null && !style.isWeaponStyle() && (!style.learn().required() || knows(data, id))) {
             return id;
@@ -64,12 +64,20 @@ public final class StyleSystem {
 
     /** Whether {@code data}'s owner learned {@code style} (in play, or a master granted it by their test). */
     public static boolean knows(ShinobiData data, ResourceLocation style) {
-        return data.styles().knows(style.toString()) || data.masters().hasStyle(style.toString());
+        if (data.styles().knows(style.toString()) || data.masters().hasStyle(style.toString())) {
+            return true;
+        }
+        for (String known : data.styles().known()) {
+            if (RetiredStyles.became(known, style)) {
+                return true; // learned before the redesign, as the style this one replaced (A1)
+            }
+        }
+        return false;
     }
 
     /** Whether {@code data} may fight with {@code style} now (learned if it must be, and the requirements met). */
     public static boolean canUse(ShinobiData data, ResourceLocation id, CombatStyle style) {
-        if (style == null || !style.playable()) {
+        if (style == null || !style.playable() || RetiredStyles.isRetired(id)) {
             return false;
         }
         boolean known = knows(data, id);
@@ -170,7 +178,8 @@ public final class StyleSystem {
      * {@link #CLAN} or {@link #COMMAND}. Returns true if it was new. Clans grant their styles with
      * this ({@code StyleSystem.grant(player, id, StyleSystem.CLAN)}).
      */
-    public static boolean grant(Player player, ResourceLocation style, String how) {
+    public static boolean grant(Player player, ResourceLocation taught, String how) {
+        ResourceLocation style = RetiredStyles.current(taught);
         ShinobiData data = ShinobiCapability.get(player).orElse(null);
         if (data == null || CombatData.style(style) == null || !data.styles().learn(style.toString(), how)) {
             return false;
@@ -292,6 +301,9 @@ public final class StyleSystem {
         for (Map.Entry<ResourceLocation, CombatStyle> entry : CombatData.styles().entrySet()) {
             CombatStyle style = entry.getValue();
             int weight = npcWeight(style, clan, ninjaClass);
+            if (weight > 0) {
+                weight += inheritedClanWeight(entry.getKey(), clan);
+            }
             if (weight > 0 && !style.isWeaponStyle() && style.playable() && style.missingRequirement(taijutsu, false).isEmpty()) {
                 options.add(entry);
                 weights.add(weight);
@@ -317,6 +329,18 @@ public final class StyleSystem {
             }
         }
         return CombatData.DEFAULT_STYLE;
+    }
+
+    /** What {@code clan} favoured among the styles this one replaced: an Akimichi still leans the way sumo did. */
+    private static int inheritedClanWeight(ResourceLocation style, String clan) {
+        int weight = 0;
+        if (clan != null && !clan.isEmpty()) {
+            for (Map.Entry<ResourceLocation, ResourceLocation> old : RetiredStyles.all().entrySet()) {
+                CombatStyle archived = old.getValue().equals(style) ? CombatData.style(old.getKey()) : null;
+                weight += archived == null ? 0 : archived.npc().clans().getOrDefault(clan, 0);
+            }
+        }
+        return weight;
     }
 
     /** A style's weight for a ninja of {@code clan} and {@code ninjaClass}: 0 if it's out of their reach. */

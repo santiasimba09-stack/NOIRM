@@ -1213,21 +1213,21 @@ def write_all():
             {"footwork": "low", "rhythm": "fast", "move_speed": 1.08,
              "guard": {"type": "standard", "keep": 0.3},
              "dodge": {"kind": "slide", "speed": 1.15, "ticks": 9, "iframes": 6, "lift": 0.0}},
-            {"required": True, "watch": 0.0, "scroll": 0}, npc_weight=0, taijutsu=0,
+            {"required": True, "watch": 0.0, "scroll": 0}, npc_weight=1, npc=dict(min_class="C"), taijutsu=0,
             extra=g.flow_block(5, "void_fist", {"color": "#9A0A0A", "kind": "claw"}, resource="hunger"))
     ws.write({"light": "ripple_palm", "heavy": "river_turn", "forward_light": "gliding_palm", "forward_heavy": "surging_palms"},
              "redirect_palm",
              {"footwork": "upright", "rhythm": "steady", "move_speed": 1.0,
               "guard": {"type": "counter", "parry_window": 1.4, "keep": 0.3},
               "dodge": {"kind": "sway", "speed": 0.9, "iframes": 6}},
-             {"required": True, "watch": 0.0, "scroll": 0}, npc_weight=0, taijutsu=0,
+             {"required": True, "watch": 0.0, "scroll": 0}, npc_weight=2, npc=dict(min_class="C"), taijutsu=0,
              extra=ws.flow_block(5, "strong_fist", {"color": "#4FA8FF", "kind": "palm"}, resource="flow"))
     vf.write({"light": "flick_jab", "heavy": "twisting_cross", "forward_light": "darting_kick", "forward_heavy": "flying_knee"},
              "hard_return",
              {"footwork": "upright", "rhythm": "fast", "move_speed": 1.05,
               "guard": {"type": "parry", "parry_window": 0.8, "keep": 0.3},
               "dodge": {"kind": "step", "speed": 1.05, "iframes": 5}},
-             {"required": True, "watch": 0.0, "scroll": 0}, npc_weight=0, taijutsu=0,
+             {"required": True, "watch": 0.0, "scroll": 0}, npc_weight=1, npc=dict(min_class="C"), taijutsu=0,
              extra=vf.flow_block(5, "silent_killing", {"color": "#E6D7A8", "kind": "fist"}, resource="torque"))
 
 

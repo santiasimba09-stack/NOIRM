@@ -108,7 +108,8 @@ public final class FlowSystem {
         }
         int perfect = hooks.perfectWindow(defender, attacker);
         long since = defender.level().getGameTime() - state.guardStartTick;
-        hooks.onParried(defender, state, attacker, attackerState, justFrame || (perfect >= 0 && state.guarding && since <= perfect));
+        boolean isPerfect = justFrame || (perfect >= 0 && state.guarding && since <= perfect);
+        hooks.onParried(defender, state, attacker, attackerState, isPerfect);
     }
 
     /** Whether {@code attacker}'s blow, landing now, breaks a guard by its style's word (CombatSystem's hit). */
@@ -520,8 +521,12 @@ public final class FlowSystem {
                 && attacker instanceof Player player) {
             ShinobiCapability.get(player).ifPresent(d -> d.flow().addHit(moveId.toString()));
         }
+        boolean opens = attackerState.fight == null || !attackerState.fight.exchangeOpen || attackerState.fight.partner != target.getId();
         exchangeHit(attacker, attackerState, target, now);
         exchangeHit(target, targetState, attacker, now);
+        if (opens) {
+            FightCore.exchangeOpened(attacker, attackerState, targetState, now);
+        }
         MoveFlow played = flowFor(attacker, attackerState, moveId, move);
         if (!guarded && played != null && played.pull() > 0f) {
             pull(attacker, target, played.pull());
@@ -532,6 +537,7 @@ public final class FlowSystem {
         if (weight(attacker, attackerState, moveId, move) == MoveFlow.Weight.FINISHER && !guarded && lastPalm) {
             closeExchange(attackerState);
             closeExchange(targetState);
+            attackerState.duel.crowded = targetState.duel.crowded = 0; // a finisher draws them apart by itself
             Vec3 back = Vec3.directionFromRotation(0, attacker.getYHeadRot()).scale(-FINISHER_SLIDE);
             attacker.setDeltaMovement(back.x, Math.max(attacker.getDeltaMovement().y, 0.05), back.z);
             attacker.hurtMarked = true;
@@ -575,11 +581,27 @@ public final class FlowSystem {
         fight.lastExchangeHit = now;
     }
 
+    /** Both are in this fight now, though no blow landed (a clash, a paired scene). */
+    static void touch(LivingEntity a, CombatState as, LivingEntity b, CombatState bs) {
+        long now = a.level().getGameTime();
+        as.fight().touched = bs.fight().touched = now;
+        if (as.fight.partner < 0 || bs.fight.partner < 0) {
+            exchangeHit(a, as, b, now);
+            exchangeHit(b, bs, a, now);
+        }
+    }
+
+    /** The exchange is over for this fighter (a clash, a separation, a paired scene). */
+    static void endExchange(CombatState state) {
+        closeExchange(state);
+    }
+
     private static void closeExchange(CombatState state) {
         FlowFight fight = state.fight;
         if (fight != null && fight.exchangeOpen) {
             fight.exchangeOpen = false;
             fight.exchanges++;
+            FightCore.exchangeClosed(state);
         }
     }
 

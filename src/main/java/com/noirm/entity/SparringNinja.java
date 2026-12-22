@@ -1293,7 +1293,7 @@ public class SparringNinja extends PathfinderMob implements CombatStats, CombatL
             });
         }
         String savedClan = tag.getString("Clan");
-        ResourceLocation savedStyle = ResourceLocation.tryParse(tag.getString("Style"));
+        ResourceLocation savedStyle = com.noirm.combat.RetiredStyles.current(ResourceLocation.tryParse(tag.getString("Style")));
         loadJutsuSet(tag);
         if (!savedClan.isEmpty() && level().getServer() != null) {
             WorldClans.get(level().getServer()).find(savedClan).ifPresent(clan -> {

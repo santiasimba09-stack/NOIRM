@@ -156,12 +156,14 @@ public final class FlowGameTests {
      */
     @GameTest(template = "empty", batch = "noirm_flow_chain", timeoutTicks = 400)
     public static void theFifthPressIsTheFinisher(GameTestHelper helper) {
-        SparringNinja garou = ninja(helper, "garou", 1.5f, 1.5f);
+        SparringNinja garou = ninja(helper, "garou", 1.5f, 0.8f);
+        SparringNinja post = steady(ninja(helper, "basic", 1.5f, 2.2f)); // a string needs someone to land on (C8)
         CombatState state = CombatStates.get(garou);
         java.util.List<ResourceLocation> thrown = new java.util.ArrayList<>();
         int[] hitsSeen = new int[8];
         CombatPhase[] last = {CombatPhase.IDLE};
         helper.onEachTick(() -> {
+            face(garou, post);
             CombatSystem.requestAttack(garou, AttackInput.LIGHT);
             CombatPhase phase = state.phase();
             if (phase == CombatPhase.WINDUP && last[0] != CombatPhase.WINDUP && thrown.size() < hitsSeen.length) {
@@ -182,6 +184,7 @@ public final class FlowGameTests {
                 helper.assertTrue(hitsSeen[i] == i + 1, "the HUD counts press " + (i + 1) + " as hit " + hitsSeen[i]);
             }
             helper.assertTrue(hitsSeen[5] == 1, "the press after the finisher opens a fresh string: " + hitsSeen[5]);
+            post.discard();
             garou.discard(); // the lunges may have carried him out of the test's area
         });
     }

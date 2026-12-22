@@ -1,0 +1,39 @@
+{
+  "ticks": 25,
+  "distance": 1.2,
+  "damage": 0.25,
+  "camera": {
+    "side": 1,
+    "distance": 3.6,
+    "height": 1.5,
+    "orbit": 40
+  },
+  "beats": [
+    {
+      "at": 0,
+      "animation": "noirm:water_stream_ripple_palm",
+      "ticks": 9
+    },
+    {
+      "at": 4,
+      "hit": "light",
+      "fx": "water",
+      "victim": "noirm:hit_crumple",
+      "victim_ticks": 9
+    },
+    {
+      "at": 6,
+      "animation": "noirm:water_stream_waterfall",
+      "ticks": 18
+    },
+    {
+      "at": 15,
+      "hit": "heavy",
+      "fx": "water",
+      "victim": "noirm:hit_fly",
+      "victim_ticks": 14,
+      "push": 5,
+      "lift": 0.2
+    }
+  ]
+}

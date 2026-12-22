@@ -130,37 +130,6 @@
       ]
     },
     {
-      "id": "iron_body_style",
-      "style": "noirm:iron_body",
-      "trial": [
-        {
-          "type": "field",
-          "event": "kill",
-          "amount": 8
-        },
-        {
-          "type": "spar"
-        }
-      ]
-    },
-    {
-      "id": "leaf_hurricane_style",
-      "style": "noirm:leaf_hurricane",
-      "after": [
-        "iron_body_style"
-      ],
-      "trial": [
-        {
-          "type": "drill",
-          "event": "sprint",
-          "amount": 180
-        },
-        {
-          "type": "spar"
-        }
-      ]
-    },
-    {
       "id": "raise_gift",
       "service": "raise_gift",
       "ryo": 600

@@ -66,6 +66,9 @@ public final class ImpactClient {
     }
 
     public static void frame(ImpactPackets.Frame p) {
+        if (FeelSettings.director() == FeelSettings.DirectorLevel.OFF) {
+            return;
+        }
         ImpactFrame.trigger(new Vec3(p.x(), p.y(), p.z()), p.colour());
     }
 
@@ -81,6 +84,9 @@ public final class ImpactClient {
                         Math.round(FeelSettings.shake() * 100), onOff(FeelSettings.flashes()),
                         Component.translatable("message.noirm.feel.moments." + FeelSettings.moments().name().toLowerCase(java.util.Locale.ROOT)),
                         onOff(FeelSettings.speedLines())).withStyle(ChatFormatting.GOLD), false);
+                mc.player.displayClientMessage(Component.translatable("message.noirm.feel.show_fight",
+                        Component.translatable("message.noirm.feel.director." + FeelSettings.director().name().toLowerCase(java.util.Locale.ROOT)),
+                        Math.round(FeelSettings.drum() * 100), onOff(FeelSettings.sceneCamera())).withStyle(ChatFormatting.GOLD), false);
                 return;
             }
             case "test_frame" -> {

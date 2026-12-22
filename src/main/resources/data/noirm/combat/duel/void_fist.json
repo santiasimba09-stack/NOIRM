@@ -1,0 +1,7 @@
+{
+  "tempo": 150,
+  "colour": "#E8D090",
+  "vanish": "dust",
+  "finisher": "noirm:void_fist_finisher",
+  "ultimate": "noirm:void_fist_ultimate"
+}

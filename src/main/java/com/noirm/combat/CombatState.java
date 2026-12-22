@@ -195,6 +195,8 @@ public final class CombatState {
     ResourceLocation riposteMove;
     /** The fight in progress (exchanges, Garou's Hunger and learning); made on first use, dropped when the fight ends. */
     FlowFight fight;
+    /** The shared fight core's part: pips, chase, beat, heat, the finisher window. */
+    final Duel duel = new Duel();
     /** What the flow HUD was last sent (a hash), so it only syncs on change. */
     int flowSyncHash;
 
@@ -462,6 +464,11 @@ public final class CombatState {
     /** Hits so far in the current flow string. */
     public int flowString() {
         return flowString;
+    }
+
+    /** The shared fight core's state (vanish pips, beat, heat, the finisher window). */
+    public Duel duel() {
+        return duel;
     }
 
     /** The fight in progress, made if there is none. */

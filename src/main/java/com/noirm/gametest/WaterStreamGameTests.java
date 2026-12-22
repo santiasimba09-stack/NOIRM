@@ -491,6 +491,7 @@ public final class WaterStreamGameTests {
         clearStrays(helper);
         openFloor(helper, 0, 0, 2, 20, 3); // the flood carries them far down +z (the arena is underground)
         SparringNinja ws = steady(ninja(helper, "water_stream", 0.5f, 0.5f));
+        SparringNinja post = steady(ninja(helper, "basic", 0.5f, 1.8f)); // what the jabs land on: a miss ends the string (C8)
         // beside the swing (out of its arc) while the string builds, so the jabs don't knock it away
         SparringNinja target = steady(ninja(helper, "basic", 2.5f, 0.5f));
         target.setInvulnerable(false);
@@ -505,9 +506,12 @@ public final class WaterStreamGameTests {
         double[] startZ = {0};
         helper.onEachTick(() -> {
             if (!started[0]) {
+                post.setHealth(post.getMaxHealth());
+                post.teleportTo(ws.getX(), ws.getY(), ws.getZ() + 1.3);
                 CombatSystem.requestAttack(ws, AttackInput.LIGHT);
                 if (WaterStreamStyle.ULTIMATE.equals(state.moveId()) && state.phase() == CombatPhase.WINDUP) {
                     started[0] = true;
+                    post.discard();
                     target.teleportTo(helper.absolutePos(new BlockPos(0, 1, 1)).getX() + 0.5,
                             target.getY(), helper.absolutePos(new BlockPos(0, 1, 1)).getZ() + 0.6);
                     face(target, ws);

@@ -10,22 +10,39 @@ import net.minecraftforge.common.ForgeConfigSpec;
  *   <li>{@code flashes}: impact frames, sky tints and white flashes.</li>
  *   <li>{@code powerMoments}: FULL, SHORT (no title card, no slow frames, quicker) or OFF.</li>
  *   <li>{@code speedLines}: anime lines while you move fast.</li>
+ *   <li>{@code director}: glints, afterimages, slide marks and clash rings in fights ({@link DirectorLevel}).</li>
+ *   <li>{@code fightDrum} 0–100 (%): the soft drum on a fight's beat.</li>
+ *   <li>{@code finisherCamera}: finishers and ultimates cut to a side camera.</li>
  * </ul>
  * Changed in game with {@code /noirm feel ...} (the client saves the file) or by editing the file.
  */
 public final class FeelSettings {
     public enum Moments { FULL, SHORT, OFF }
 
+    /**
+     * How much the anime director adds to a fight (K23): OFF nothing drawn; LIGHT only hit-stop, shake and impact frames;
+     * FULL also glints, afterimages, slide marks and the clash's ring; CINEMATIC more of them.
+     */
+    public enum DirectorLevel { OFF, LIGHT, FULL, CINEMATIC }
+
     private static ForgeConfigSpec.IntValue SHAKE;
     private static ForgeConfigSpec.BooleanValue FLASHES;
     private static ForgeConfigSpec.EnumValue<Moments> MOMENTS;
     private static ForgeConfigSpec.BooleanValue LINES;
+
+    private static ForgeConfigSpec.EnumValue<DirectorLevel> DIRECTOR;
+    private static ForgeConfigSpec.IntValue DRUM;
+    private static ForgeConfigSpec.BooleanValue SCENES;
 
     /** Plain copies, so drawing code reads them for free. */
     private static volatile float shake = 1f;
     private static volatile boolean flashes = true;
     private static volatile Moments moments = Moments.FULL;
     private static volatile boolean lines = true;
+
+    private static volatile DirectorLevel director = DirectorLevel.FULL;
+    private static volatile float drum = 0.35f;
+    private static volatile boolean sceneCamera = true;
 
     private FeelSettings() {}
 
@@ -37,6 +54,10 @@ public final class FeelSettings {
         MOMENTS = builder.comment("Power moments when a form switches on: FULL, SHORT (no title card or slow frames) or OFF.")
                 .defineEnum("powerMoments", Moments.FULL);
         LINES = builder.comment("Anime speed lines while you move fast (dashes, dodges, the Body Flicker).").define("speedLines", true);
+        DIRECTOR = builder.comment("The anime director in fights: OFF, LIGHT (shake and impact frames only), FULL or CINEMATIC (more afterimages).")
+                .defineEnum("director", DirectorLevel.FULL);
+        DRUM = builder.comment("Volume of the soft drum on the fight's beat, in % (0 = silent).").defineInRange("fightDrum", 35, 0, 100);
+        SCENES = builder.comment("Finishers and ultimates cut to a side camera. false = stay in your own view.").define("finisherCamera", true);
         builder.pop();
     }
 
@@ -49,6 +70,9 @@ public final class FeelSettings {
         flashes = FLASHES.get();
         moments = MOMENTS.get();
         lines = LINES.get();
+        director = DIRECTOR.get();
+        drum = DRUM.get() / 100f;
+        sceneCamera = SCENES.get();
     }
 
     public static float shake() {
@@ -65,6 +89,20 @@ public final class FeelSettings {
 
     public static boolean speedLines() {
         return lines;
+    }
+
+    public static DirectorLevel director() {
+        return director;
+    }
+
+    /** The fight drum's volume, 0-1. */
+    public static float drum() {
+        return drum;
+    }
+
+    /** Whether finishers and ultimates cut to a side camera. */
+    public static boolean sceneCamera() {
+        return sceneCamera;
     }
 
     /** A config write that may fail when the file isn't loaded (tests, early start): the session keeps the value. */
@@ -96,6 +134,19 @@ public final class FeelSettings {
                 case "lines" -> {
                     lines = Boolean.parseBoolean(value);
                     quietly(() -> LINES.set(lines));
+                }
+                case "director" -> {
+                    director = DirectorLevel.valueOf(value.toUpperCase(java.util.Locale.ROOT));
+                    quietly(() -> DIRECTOR.set(director));
+                }
+                case "drum" -> {
+                    int pct = Math.max(0, Math.min(100, Integer.parseInt(value)));
+                    drum = pct / 100f;
+                    quietly(() -> DRUM.set(pct));
+                }
+                case "camera" -> {
+                    sceneCamera = Boolean.parseBoolean(value);
+                    quietly(() -> SCENES.set(sceneCamera));
                 }
                 default -> {
                     return false;

@@ -67,6 +67,8 @@ public final class CombatSystem {
     public static final float GUARD_STAMINA_COST = 4f;
     public static final int POSTURE_BREAK_STUN = 30;
     public static final int PARRY_STUN = 16;
+    /** A guard raised this few ticks before the blow is a perfect parry (it gives a vanish pip back). */
+    public static final int PERFECT_PARRY = 2;
     public static final float PARRY_POSTURE_DAMAGE = 25f;
     /** Posture damage from vanilla attacks (zombies, arrows…), per point of damage. */
     public static final float VANILLA_POSTURE_PER_DAMAGE = 3f;
@@ -234,10 +236,17 @@ public final class CombatSystem {
         if (Struggle.press(entity)) {
             return false; // locked in a struggle: every press pushes
         }
+        if (Scenes.inScene(entity)) {
+            return false; // the scene plays itself
+        }
         if (SealLock.blocksMelee(entity)) {
             return false; // hands busy forming seals: refused, not buffered
         }
         CombatState state = CombatStates.get(entity);
+        if (input.isHeavy() && Scenes.tryFinisher(entity, state)) {
+            return true; // their posture is broken: this press is the finisher
+        }
+        state.duel.pressedAt = entity.level().getGameTime();
         if (canAttack(state)) {
             return startAttack(entity, state, input);
         }
@@ -344,7 +353,7 @@ public final class CombatSystem {
         state.wantsGuard = raised && BijuSystem.canGuard(entity);
         if (!state.wantsGuard) {
             stopGuard(entity, state);
-        } else if (canGuard(state)) {
+        } else if (mayGuard(entity, state)) {
             startGuard(entity, state);
         }
     }
@@ -457,6 +466,7 @@ public final class CombatSystem {
         state.clock = entity.level().getGameTime();
         holdTurned(entity, state);
         FlowSystem.tick(entity, state);
+        FightCore.tick(entity, state);
         if (state.timeScaleTicks > 0 && --state.timeScaleTicks == 0) {
             state.timeScale = 1f;
         }
@@ -490,7 +500,7 @@ public final class CombatSystem {
         } else if (state.posture > 0) {
             state.posture = Math.max(0f, state.posture - (state.guarding ? 0.6f : 0.4f));
         }
-        if (state.wantsGuard && !state.guarding && canGuard(state)) {
+        if (state.wantsGuard && !state.guarding && mayGuard(entity, state)) {
             startGuard(entity, state);
         }
         if (state.clinchTarget != null) {
@@ -528,6 +538,9 @@ public final class CombatSystem {
     public static boolean onIncomingAttack(LivingEntity target, DamageSource source) {
         if (applyingHit) {
             return false;
+        }
+        if (Scenes.shields(target) && !source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)) {
+            return true; // in a paired scene: nobody else can touch either of them
         }
         Entity attacker = source.getEntity();
         if (substituted(target, attacker) || HyugaTechniques.deflect(target, attacker)) {
@@ -634,7 +647,8 @@ public final class CombatSystem {
 
     /** How an attack from {@code attacker} would resolve against {@code target} right now. */
     public static Outcome classify(LivingEntity target, CombatState state, Entity attacker) {
-        if (state.phase == CombatPhase.DODGE && state.phaseTime < state.dodgeIframes) {
+        if (state.phase == CombatPhase.DODGE && state.phaseTime < state.dodgeIframes
+                || target.level().getGameTime() <= state.duel.safeUntil) { // the end of a vanish
             return Outcome.DODGED;
         }
         if (state.guarding && attacker != null && (isFacing(target, attacker) || Byakugan.sees(target, attacker))) {
@@ -866,12 +880,25 @@ public final class CombatSystem {
         return state.phase == CombatPhase.IDLE || state.phase == CombatPhase.RECOVERY;
     }
 
+    /** C14: a flow style's jab can be cancelled into a guard; a break or a finisher is a commitment. */
+    private static boolean mayGuard(LivingEntity entity, CombatState state) {
+        if (!canGuard(state) || state.phase == CombatPhase.IDLE) {
+            return canGuard(state);
+        }
+        MoveFlow.Weight weight = FlowSystem.weight(entity, state, state.moveId, state.move);
+        return weight == null || weight == MoveFlow.Weight.JAB;
+    }
+
     private static boolean startAttack(LivingEntity entity, CombatState state, AttackInput input) {
         if (SealLock.blocksMelee(entity)) {
             clearBuffer(state); // an attack buffered before the seals doesn't fire through them
             return false;
         }
         ResourceLocation from = state.phase == CombatPhase.RECOVERY ? state.moveId : state.comboFrom;
+        if (from != null && state.struckThisMove.isEmpty() && state.hitThisSwing.isEmpty() && from.equals(state.moveId)
+                && FlowSystem.weight(entity, state, from, state.move) == MoveFlow.Weight.JAB) {
+            from = null; // C8: a jab that met nobody ends the string
+        }
         updateSubStance(entity, state);
         // A perfect dodge just opened a window: this attack is the style's counter, from behind or beside.
         LivingEntity dodged = state.dodgeCounterTicks > 0 ? state.dodgeCounterFrom : null;
@@ -919,6 +946,15 @@ public final class CombatSystem {
                 windup = Math.min(windup, FAST_ATTACK_WINDUP);
             }
         }
+        // The fight core: the initiative is a tick faster, and a strike in an exchange falls on its beat.
+        if (!dodgeCounter && !riposte) {
+            if (state.duel.initiative && windup > 1f) {
+                windup = Math.max(1f, windup - FightCore.INITIATIVE_WINDUP);
+            }
+            windup = FightBeat.nudge(state.duel, now, windup, state.timeScale * com.noirm.jutsu.ModeSystem.actionSpeed(entity));
+        }
+        state.duel.initiative = false;
+        state.duel.onBeat = FightBeat.onBeat(state.duel, state.duel.pressedAt);
         // Just feinted: the real attack comes out fast, and slips through the guard the feint drew.
         boolean feintFollow = !dodgeCounter && !riposte && state.feintTicks > 0 && identity.feint().isPresent();
         if (feintFollow) {
@@ -1447,6 +1483,10 @@ public final class CombatSystem {
             boolean first = state.hitThisSwing.isEmpty();
             state.hitThisSwing.add(target.getId());
             applyHit(attacker, state, target, state.move, first);
+            checkBroken(target, attacker);
+            if (state.move == null || state.phase == CombatPhase.STAGGER) {
+                return; // a clash or a parry stopped the swing here
+            }
             hits++;
         }
         com.noirm.aburame.Swarms.meleeSweep(attacker, range, hit.damage()); // a swing thins any enemy swarm in its path
@@ -1466,9 +1506,15 @@ public final class CombatSystem {
         if (substituted(target, attacker) || HyugaTechniques.deflect(target, attacker)) {
             return;
         }
+        if (Scenes.inScene(target)) {
+            return; // in a paired scene: out of reach
+        }
         CombatState targetState = CombatStates.get(target);
         if (strongMeet(attacker, attackerState, target, targetState)) {
             return; // two strong attacks met: a struggle instead of a hit
+        }
+        if (FightCore.clash(attacker, attackerState, target, targetState)) {
+            return; // two strikes met: a clash, and neither lands
         }
         Outcome outcome = classify(target, targetState, attacker);
         if (outcome == Outcome.DODGED) {
@@ -1603,6 +1649,10 @@ public final class CombatSystem {
         attacker.setLastHurtMob(target); // like a vanilla attack: crew mates fight what their leader fights
         attackerState.lastHitDealt = now;
         FlowSystem.onHitLanded(attacker, attackerState, target, targetState, attackerState.moveId, move, guarded);
+        if (firstPalm) {
+            FightCore.hitLanded(attacker, attackerState, target, targetState, attackerState.moveId,
+                    FlowSystem.weight(attacker, attackerState, attackerState.moveId, move), guarded);
+        }
         CombatMove.Hit.Ender ender = guarded ? CombatMove.Hit.Ender.NONE : hit.ender();
         applyWeaponEffects(attacker, target, guarded, firstOfSwing && firstPalm);
 
@@ -1655,9 +1705,17 @@ public final class CombatSystem {
             Byakugan.gentleFist(attacker, target, hit.isHeavy(), damage); // internal damage, closed points, chakra shut off
         }
         int hitstop = Math.min(MAX_HITSTOP, guarded ? hit.hitstop() / 2 : splatted ? hit.hitstop() + WALL_SPLAT_HITSTOP : hit.hitstop());
+        MoveFlow.Weight heft = guarded || attackerState.palmBeat > 0 ? null
+                : FlowSystem.weight(attacker, attackerState, attackerState.moveId, move);
+        if (heft != null) {
+            hitstop = Math.max(hitstop, FightCore.hitstop(heft)); // K14: a jab ticks, a break bites, a finisher holds
+        }
         if (!guarded) {
             // Hits that land (wave 2): the heavier the blow against their health, the longer the world holds.
             hitstop += com.noirm.impact.Impact.hitstopBonus(target);
+        }
+        if (heft != null) {
+            hitstop = Math.min(FightCore.MAX_HITSTOP, hitstop);
         }
         attackerState.hitstop = Math.max(attackerState.hitstop, hitstop);
         targetState.hitstop = Math.max(targetState.hitstop, hitstop);
@@ -1665,6 +1723,10 @@ public final class CombatSystem {
         CombatEffects.hitLanded(attacker, target, move, guarded, targetState, attackerState.palmBeat);
         if (ender != CombatMove.Hit.Ender.NONE || splatted) {
             CombatEffects.ender(attacker, target, splatted ? CombatMove.Hit.Ender.SPLAT : ender, hit);
+        }
+        if (!guarded && (splatted || ender == CombatMove.Hit.Ender.LAUNCH || ender == CombatMove.Hit.Ender.SPLAT
+                || lift >= FightCore.LAUNCH_LIFT || knockback >= WALL_SPLAT_KNOCKBACK)) {
+            FightCore.launched(attacker, target); // the chase is on
         }
         // last of all, after the engine's own knockback and juggle: a flow style's word on where they end up
         FlowSystem.afterHit(attacker, attackerState, target, targetState, attackerState.moveId, guarded, damage);
@@ -1722,7 +1784,7 @@ public final class CombatSystem {
         // The redesign: move mastery, the style circle, Garou's exchanges and Monster Mode (both sides).
         damage *= FlowSystem.damageMultiplier(attacker, attackerState, attackerState.moveId, move, target) * FlowSystem.damageTaken(target, targetState);
         posture *= FlowSystem.postureMultiplier(attacker, attackerState, attackerState.moveId, move, target);
-        return new Strike(damage, posture);
+        return new Strike(damage * FightCore.damage(attackerState), posture * FightCore.posture(attackerState));
     }
 
     /**
@@ -1799,7 +1861,11 @@ public final class CombatSystem {
         } else {
             return false;
         }
-        return Struggle.start(attacker, target, kind, 1f, 1f, null) != null;
+        return Struggle.start(attacker, target, kind, 1f, 1f, outcome -> {
+            if (outcome != Struggle.Outcome.TIE) {
+                FightCore.struggleWon(outcome == Struggle.Outcome.A_WINS ? attacker : target);
+            }
+        }) != null;
     }
 
     /**
@@ -1826,7 +1892,7 @@ public final class CombatSystem {
     }
 
     private static void onDodged(LivingEntity target, CombatState state, Entity attacker) {
-        if (!state.perfectDodgeUsed && state.phaseTime < state.dodgePerfect) {
+        if (state.phase == CombatPhase.DODGE && !state.perfectDodgeUsed && state.phaseTime < state.dodgePerfect) {
             state.perfectDodgeUsed = true;
             int window = state.evasion == null ? DODGE_COUNTER_WINDOW
                     : state.evasion.followUp(Evasion.FollowUp.Kind.COUNTER).map(Evasion.FollowUp::window).orElse(0);
@@ -1835,6 +1901,9 @@ public final class CombatSystem {
                 state.dodgeCounterFrom = enemy;
             }
             CombatEffects.perfectDodge(target);
+            if (attacker instanceof LivingEntity enemy && FightCore.rank(target) >= 0) {
+                FightCore.slipped(target, state, enemy);
+            }
             TrainingSystem.onAttackDodged(target, attacker, true);
             AwakeningSystem.onClutch(target);
             focus(target);
@@ -1871,7 +1940,10 @@ public final class CombatSystem {
             if (attackerState.phase != CombatPhase.STAGGER) {
                 stagger(livingAttacker, attackerState, PARRY_STUN);
             }
+            FightCore.parried(defender, defenderState, livingAttacker, attackerState,
+                    defender.level().getGameTime() - defenderState.guardStartTick <= PERFECT_PARRY);
             FlowSystem.parried(defender, defenderState, livingAttacker, attackerState, false); // Water Stream's Redirect
+            checkBroken(livingAttacker, defender);
             FlowSystem.blowParried(livingAttacker, attackerState, defender);
             attackerState.parriedBlow = -1f;
             riposteIfCounterStance(defender, defenderState);
@@ -1923,7 +1995,9 @@ public final class CombatSystem {
         postureBreak(attacker, attackerState);
         defenderState.counterTicks = COUNTER_TICKS;
         defenderState.counterArmed = false;
+        FightCore.parried(defender, defenderState, attacker, attackerState, true);
         FlowSystem.parried(defender, defenderState, attacker, attackerState, true);
+        checkBroken(attacker, defender);
         FlowSystem.blowParried(attacker, attackerState, defender);
         attackerState.parriedBlow = -1f;
         riposteIfCounterStance(defender, defenderState);
@@ -1982,6 +2056,34 @@ public final class CombatSystem {
         enterPhase(entity, state, CombatPhase.STAGGER, POSTURE_BREAK_STUN);
         state.markDirty();
         CombatEffects.postureBreak(entity);
+    }
+
+    /** Breaks {@code target}'s posture outright, as {@code attacker}'s doing: the finisher's window opens (commands, tests). */
+    public static void breakPosture(LivingEntity target, LivingEntity attacker) {
+        postureBreak(target, CombatStates.get(target));
+        checkBroken(target, attacker);
+    }
+
+    /** Did {@code target}'s posture break this very tick, by {@code attacker}'s doing? Then the finisher is on. */
+    static void checkBroken(LivingEntity target, LivingEntity attacker) {
+        CombatState state = CombatStates.getIfPresent(target);
+        if (state != null && target.isAlive() && state.phase == CombatPhase.STAGGER && state.duel.finisherFor != state.lastPostureBreak
+                && state.lastPostureBreak == target.level().getGameTime()) {
+            state.duel.finisherFor = state.lastPostureBreak;
+            Scenes.broken(attacker, target);
+        }
+    }
+
+    /** Lets go of whatever {@code entity} was doing (a string, a stagger, a guard): free to act this tick. */
+    static void breakFree(LivingEntity entity, CombatState state) {
+        stopGuard(entity, state);
+        clearBuffer(state);
+        if (state.clinchTarget != null) {
+            releaseClinch(entity, state);
+        }
+        state.hitstop = 0;
+        state.comboFrom = null;
+        enterPhase(entity, state, CombatPhase.IDLE, 0);
     }
 
     private static void stagger(LivingEntity entity, CombatState state, int ticks) {
@@ -2304,7 +2406,7 @@ public final class CombatSystem {
     }
 
     /** Who an attack is aimed at, for perception: a mob's target, or whoever is in front. */
-    private static LivingEntity findTarget(LivingEntity attacker, double range) {
+    static LivingEntity findTarget(LivingEntity attacker, double range) {
         if (attacker instanceof Mob mob && mob.getTarget() != null && mob.distanceTo(mob.getTarget()) <= range + 1) {
             return mob.getTarget();
         }
@@ -2314,7 +2416,7 @@ public final class CombatSystem {
                 .stream().min(Comparator.comparingDouble(attacker::distanceToSqr)).orElse(null);
     }
 
-    private static DamageSource damageSource(LivingEntity attacker) {
+    static DamageSource damageSource(LivingEntity attacker) {
         return attacker instanceof Player player
                 // blow: a NOIRM move landing (its parries are handled in applyHit, not by damage type)
                 ? attacker.damageSources().playerAttack(player)

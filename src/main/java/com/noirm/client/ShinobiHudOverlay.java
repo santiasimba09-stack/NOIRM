@@ -89,6 +89,7 @@ public final class ShinobiHudOverlay {
             y = HudKit.barRow(graphics, font, X, y, BAR_WIDTH, HudLabels.get("hud.noirm.ui.posture"),
                     numbers(POSTURE, ClientCombat.posture(), ClientCombat.maxPosture(), true), valueAlpha(POSTURE, true), POSTURE, Theme.AMBER);
             y = com.noirm.client.flow.FlowHud.draw(graphics, font, X, y, BAR_WIDTH, true); // the flow style's resource and position
+            y = com.noirm.client.flow.DuelHud.draw(graphics, font, X, y, BAR_WIDTH); // heat, vanish pips, the finisher's prompt
             Component state = Component.translatable(ClientCombat.isGuarding() ? "hud.noirm.guarding" : "hud.noirm.combat_mode");
             HudKit.text(graphics, font, state, X, y, ClientCombat.isGuarding() ? Theme.TEXT : Theme.GOLD, 1f);
             drawStance(graphics, font, X + font.width(state) + Theme.S4, y);

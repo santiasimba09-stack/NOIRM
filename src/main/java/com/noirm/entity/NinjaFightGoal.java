@@ -249,6 +249,18 @@ public class NinjaFightGoal extends Goal {
         if (jutsuRest > 0) {
             jutsuRest--;
         }
+        if (com.noirm.combat.FightCore.npcTick(ninja, target)) {
+            combo.clear(); // a vanish, a chase, a finisher, a step out of reach (or it is in a paired scene)
+            attackCooldown = Math.max(attackCooldown, 4);
+            guardFrom = evadeFrom = null;
+            return;
+        }
+        if (com.noirm.combat.Scenes.inScene(target)) {
+            combo.clear(); // someone else's finisher: wait for it to end (G4)
+            ninja.getNavigation().stop();
+            ninja.getLookControl().setLookAt(target, 30f, 30f);
+            return;
+        }
         if (self.turnedAway(ninja.level().getGameTime())) {
             // turned by a blow (a perfect Redirect, River Turn): hold that facing for its beat, back to the fight
             float yaw = self.turnedYaw();
@@ -279,7 +291,23 @@ public class NinjaFightGoal extends Goal {
             ninja.setShiftKeyDown(false); // an Eat It guard drops with the guard
         }
         reactToOpponent(target, distance);
+        if (com.noirm.combat.FightCore.npcClashTick(ninja)) {
+            ninja.getNavigation().stop();
+            return; // meeting the blow with one of its own
+        }
         tickGuardPlan();
+        int owed = com.noirm.combat.FightCore.npcAnswer(ninja, target);
+        if (owed > 0 && distance <= ATTACK_RANGE + 0.5) {
+            // call and response (K1): it blocked your string, now it's its turn, as long as yours was
+            CombatSystem.setGuard(ninja, false);
+            guardTicks = 0;
+            attackCooldown = 0;
+            combo.clear();
+            combo.add(AttackInput.LIGHT);
+            while (combo.size() < owed) {
+                combo.add(combo.size() == owed - 1 && ninja.getRandom().nextBoolean() ? AttackInput.HEAVY : AttackInput.LIGHT);
+            }
+        }
         if (com.noirm.aburame.AburameFightGoal.tick(ninja, target, distance)) {
             return; // an Aburame fights at range, with insects (docs/ABURAME.md, 2.11)
         }
@@ -670,6 +698,10 @@ public class NinjaFightGoal extends Goal {
         reactedToCurrentWindup = true;
         CombatState self = CombatStates.get(ninja);
         if (self.phase() != CombatPhase.IDLE && self.phase() != CombatPhase.RECOVERY) {
+            return;
+        }
+        if (com.noirm.combat.FightCore.npcPlansClash(ninja, target)) {
+            combo.clear();
             return;
         }
         // Some styles are harder to read (the Drunken Fist's irregular timing).

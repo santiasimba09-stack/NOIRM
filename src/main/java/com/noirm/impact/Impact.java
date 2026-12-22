@@ -116,6 +116,9 @@ public final class Impact {
         LAST.put(target, new Last(w, level.getGameTime()));
         boolean lethal = event.getAmount() >= target.getHealth();
         land(level, attacker, target, w, jutsu(source), lethal);
+        if (jutsu(source)) {
+            com.noirm.combat.FightCore.jutsuHit(attacker, target); // sent flying by a jutsu: the chase may follow (F4)
+        }
     }
 
     /** Is this a jutsu's damage (rather than a fist or a blade)? */
@@ -199,6 +202,26 @@ public final class Impact {
         level.playSound(null, chest.x, chest.y, chest.z, NoirmSounds.IMPACT_FRAME.get(), SoundSource.PLAYERS, 1.1f, 1f);
         NoirmNetwork.sendNear(level, chest, FRAME_RADIUS, new ImpactPackets.Frame(target.getId(), attacker == null ? -1 : attacker.getId(),
                 chest.x, chest.y, chest.z, sparkColour(attacker)));
+    }
+
+    /**
+     * An impact frame for a duel's big moment (a melee clash, a broken posture, a paired scene's last blow), at
+     * {@code at}. The weakest ninjas (class D) and mobs only get one with a player in it; frail things never.
+     */
+    public static void frameAt(LivingEntity attacker, LivingEntity target, Vec3 at) {
+        if (!(target.level() instanceof ServerLevel level) || target.getMaxHealth() < FRAME_MIN_HEALTH
+                || !(attacker instanceof Player) && !(target instanceof Player)) {
+            return;
+        }
+        long now = level.getGameTime();
+        Long last = FRAMED.get(target);
+        if (last != null && now - last < 10) {
+            return;
+        }
+        FRAMED.put(target, now);
+        frames++;
+        level.playSound(null, at.x, at.y, at.z, NoirmSounds.IMPACT_FRAME.get(), SoundSource.PLAYERS, 0.8f, 1.1f);
+        NoirmNetwork.sendNear(level, at, FRAME_RADIUS, new ImpactPackets.Frame(target.getId(), attacker.getId(), at.x, at.y, at.z, sparkColour(attacker)));
     }
 
     /**

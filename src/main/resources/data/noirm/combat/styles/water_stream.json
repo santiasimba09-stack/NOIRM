@@ -5,7 +5,7 @@
     "forward_light": "noirm:water_stream/gliding_palm",
     "forward_heavy": "noirm:water_stream/surging_palms"
   },
-  "npc_weight": 0,
+  "npc_weight": 2,
   "stances": {
     "neutral": {
       "animation": "noirm:stance_water_stream",
@@ -36,6 +36,9 @@
     "required": true,
     "watch": 0.0,
     "scroll": 0
+  },
+  "npc": {
+    "min_class": "C"
   },
   "flow": {
     "positions": [
