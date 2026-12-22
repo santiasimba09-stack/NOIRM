@@ -37,14 +37,12 @@ public final class StyleGameTests {
         assertMove(helper, player, AttackInput.BACK_LIGHT, "basic/low_sweep", "holding back sweeps low");
         assertMove(helper, player, AttackInput.GRAB, "clinch/grab", "everyone can grab");
         var data = ShinobiCapability.get(player).orElseThrow(IllegalStateException::new);
-        data.setCombatStyle(Noirm.id("brawler").toString());
-        assertMove(helper, player, AttackInput.LIGHT, "brawler/elbow", "Brawlers open with an elbow");
-        assertMove(helper, player, AttackInput.FORWARD_HEAVY, "brawler/flying_knee", "and dash in with a flying knee");
-        assertMove(helper, player, AttackInput.BACK_LIGHT, "brawler/body_hook", "and dig a hook to the body");
         helper.assertFalse(StyleSystem.available(data).contains(Noirm.id("strong_fist")), "Strong Fist needs taijutsu");
         helper.assertFalse(StyleSystem.available(data).contains(StyleSystem.GENTLE_FIST), "the Gentle Fist needs the Byakugan");
         data.setTaijutsu(20);
         helper.assertTrue(StyleSystem.available(data).contains(Noirm.id("strong_fist")), "Strong Fist opens at taijutsu 18");
+        data.setCombatStyle(Noirm.id("strong_fist").toString());
+        assertMove(helper, player, AttackInput.LIGHT, "strong_fist/jab", "the Strong Fist opens with its own jab");
         helper.succeed();
     }
 
