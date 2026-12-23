@@ -79,6 +79,8 @@ Root-caused on 2026-12-15 (beast-system branch; fix-flaky skill causes 13-15), o
 `dodgeIntoCounterLandsBehind` got steady ninjas and a fuller failure message; watch it.
 `tonfaCrushesClawsBleedNodachiShoves` failed once on main right after the 0.48.0 merge (bled 2.0 of 3): steady ninjas
 and a fuller message; watch it.
+`anAllyTouchingYouComesAlong` failed once on CI (PR 53, green on the same commit's other run): it now waits for its
+chunks to tick (the likely cause, not reproduced) and says whether the jump happened; watch it.
 
 Still not root-caused (1-2 failures each in 123 past CI runs): `aShortChargeTearsAPieceInstead` (Kamui, once on PR 49:
 "too small a vortex: they stay"), `woodCloneFanOutTrapAndStandIn` (timeout),

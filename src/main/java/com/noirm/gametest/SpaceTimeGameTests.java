@@ -327,6 +327,15 @@ public final class SpaceTimeGameTests {
 
     @GameTest(template = "empty", batch = "noirm_st_carry")
     public static void anAllyTouchingYouComesAlong(GameTestHelper helper) {
+        // On a fresh world the arena may cross into a chunk whose entities can't be found yet: the ally would be missed.
+        helper.startSequence().thenWaitUntil(() -> {
+            for (BlockPos at : List.of(new BlockPos(1, 1, 1), new BlockPos(2, 1, 1), new BlockPos(1, 1, 12))) {
+                helper.assertTrue(helper.getLevel().isPositionEntityTicking(helper.absolutePos(at)), "the arena's chunks are awake");
+            }
+        }).thenExecute(() -> carryAnAlly(helper)).thenSucceed();
+    }
+
+    private static void carryAnAlly(GameTestHelper helper) {
         openFloor(helper, -2, 0, 4, 14, 4);
         clearStrays(helper, 18);
         SparringNinja jumper = legend(helper, 1.5f, 1.5f);
@@ -338,10 +347,10 @@ public final class SpaceTimeGameTests {
         marks.clear(jumper.getUUID());
         Vec3 far = helper.absoluteVec(new Vec3(1.5, 1, 12.5));
         HiraishinJump.Result result = HiraishinJump.jumpTo(jumper, HiraishinMarking.markBlock(jumper, far, Direction.UP));
-        helper.assertTrue(result.carried().contains(ally), "the ally came along");
+        helper.assertTrue(result.carried().contains(ally), "the ally came along: jumped " + result.ok() + ", ally " + ally.position().distanceTo(result.from()) + " away");
         helper.assertTrue(ally.position().distanceTo(far) < 2.5, "and stands beside you at the mark");
         marks.clear(jumper.getUUID());
-        clearAround(helper);
+        clearStrays(helper, 18);
     }
 
     @GameTest(template = "empty", batch = "noirm_st_redirect")
