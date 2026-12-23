@@ -89,7 +89,7 @@ final class Director {
                 for (int i = -1; i <= 1; i++) {
                     Vfx.line(level, mid.add(i * 0.22 - 0.3, 0.7, 0), mid.add(i * 0.22 + 0.3, -0.7, 0), Vfx.HIT, 0.12f);
                 }
-                Vfx.burst(level, Vfx.smoke(0x5A0A10, 0.6f, 16), mid, 9, 0.3, 0.03);
+                Vfx.burst(level, Vfx.smoke(0x5A0A10, 0.4f, 12), mid, 4, 0.3, 0.03);
                 sound = NoirmSounds.SWING_HEAVY.get();
             }
             case "dust" -> {

@@ -1,6 +1,6 @@
 # Project status
 
-_Last updated: 2026-12-22 · main at 0.51.0 (combat redesign parts 2 and 3: Water Stream, and Void Fist as an early version) · protocol 66 (59 held for wave 6) · a short dashboard: history lives in
+_Last updated: 2026-12-23 · 0.52.0 (the shared fight core; 14 old styles retired) · protocol 67 (59 held for wave 6) · a short dashboard: history lives in
 
 [`status/history.md`](status/history.md) and [`CHANGELOG.md`](CHANGELOG.md)._
 
@@ -17,6 +17,10 @@ Inuzuka hound) on top of NOIRM APX 0.1 (= v0.18.0, the baseline). Details: [`CHA
 
 ## In progress
 
+- **The shared fight core** (2026-12-23, v0.52.0, branch `claude/project-thread-5to2jb`): clashes, vanishes, chases,
+  extensions, separations, the beat, heat, finishers, ultimates and the anime director, for every style; 14 old styles
+  retired. Brief: [`WAVE_FIGHT_CORE.md`](WAVE_FIGHT_CORE.md). **Waits for the owner's playtest**, then Silent Killing,
+  Strong Fist, and the Sharingan waves (awakening, Mangekyō and genjutsu, Susanoo).
 - **Combat redesign, part 3: Suiryu's Void Fist** (2026-12-20, released early in v0.51.0 on the owner's word, PR 51): four positions, 24 moves,
   a Torque bar a finisher releases, and Suiryu teaching Hard Point, Legs Only and Earth Splitter. First review 4.6 / 4.9 / 6.2 / 5.6, round 1 5.4 / 4.3 / 6.3 / 5.6, round 2 5.9 / 6.2 / 6.6 / 5.6; round 3 fixes done. Still owes a fresh
   review above 7.9 (round 3's fixes unreviewed). Water Stream was accepted by the owner at round 19.

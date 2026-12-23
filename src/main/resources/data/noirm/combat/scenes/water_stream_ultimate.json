@@ -19,7 +19,7 @@
       "hit": "light",
       "fx": "water",
       "victim": "noirm:hit_crumple",
-      "victim_ticks": 8
+      "victim_ticks": 72
     },
     {
       "at": 24,
@@ -34,9 +34,7 @@
     {
       "at": 29,
       "hit": "light",
-      "fx": "water",
-      "victim": "noirm:hit_crumple",
-      "victim_ticks": 8
+      "fx": "water"
     },
     {
       "at": 31,
@@ -51,9 +49,7 @@
     {
       "at": 35,
       "hit": "light",
-      "fx": "water",
-      "victim": "noirm:hit_crumple",
-      "victim_ticks": 8
+      "fx": "water"
     },
     {
       "at": 37,
@@ -68,9 +64,7 @@
     {
       "at": 42,
       "hit": "light",
-      "fx": "water",
-      "victim": "noirm:hit_crumple",
-      "victim_ticks": 8
+      "fx": "water"
     },
     {
       "at": 44,

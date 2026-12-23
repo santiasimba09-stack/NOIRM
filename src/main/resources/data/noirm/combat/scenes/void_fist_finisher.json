@@ -19,7 +19,7 @@
       "hit": "light",
       "fx": "quake",
       "victim": "noirm:hit_launch",
-      "victim_ticks": 9
+      "victim_ticks": 14
     },
     {
       "at": 7,

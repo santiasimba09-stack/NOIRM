@@ -19,7 +19,7 @@
       "hit": "light",
       "fx": "water",
       "victim": "noirm:hit_crumple",
-      "victim_ticks": 9
+      "victim_ticks": 40
     },
     {
       "at": 6,

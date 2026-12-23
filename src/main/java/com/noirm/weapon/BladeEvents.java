@@ -253,7 +253,7 @@ public final class BladeEvents {
             entity.hurt(entity.damageSources().generic(), BLEED_DAMAGE);
             entity.invulnerableTime = before;
         }
-        if (left % 4 == 0) {
+        if (com.noirm.gore.Gore.BLOOD_SHOWN && left % 4 == 0) {
             ((ServerLevel) entity.level()).sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.REDSTONE_BLOCK.defaultBlockState()),
                     entity.getX(), entity.getY() + entity.getBbHeight() * 0.55, entity.getZ(), 3, 0.18, 0.25, 0.18, 0.05);
         }

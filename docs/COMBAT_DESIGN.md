@@ -631,7 +631,8 @@ unblockable slam, pattern memory rising and fading).
 
 The owner's answers to the redesign questions (the Claude Doc "NOIRM: Combat redesign, five styles and anime
 choreography") replace the old styles with **five new ones**: Garou, Water Stream, Suiryu's Void Fist, Silent
-Killing and Strong Fist, built in that order (T3). The old styles stay playable until all five exist. Branch
+Killing and Strong Fist, built in that order (T3). Fourteen old styles were
+retired in 0.52.0 (`WAVE_FIGHT_CORE.md`; the owner's A12), which also added the core every style shares. Branch
 `claude/project-thread-c2oyl7` (PR #49) has the shared core, Garou and the Untrained starter style.
 
 **How a flow style fights** (`combat/FlowSystem`, `FlowStyle`, `MoveFlow`; a `flow` block in the style JSON):

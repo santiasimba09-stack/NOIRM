@@ -3,9 +3,12 @@ package com.noirm.client.impact;
 import com.noirm.Noirm;
 import com.noirm.impact.FeelSettings;
 import com.noirm.network.DuelPackets;
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityDimensions;
@@ -18,10 +21,11 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
+import net.minecraftforge.client.event.RenderGuiEvent;
 import net.minecraftforge.client.event.RenderGuiOverlayEvent;
 import net.minecraftforge.client.event.RenderHandEvent;
-import net.minecraftforge.client.gui.overlay.VanillaGuiOverlay;
 import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
@@ -33,6 +37,8 @@ import net.minecraftforge.fml.common.Mod;
 @Mod.EventBusSubscriber(modid = Noirm.MOD_ID, value = Dist.CLIENT)
 public final class SceneCamera {
     private static final float EYE = 1.62f;
+    /** Height of the black bars, as a share of the screen. */
+    private static final float BARS = 0.11f;
     private static final double MARGIN = 0.25, NEAREST = 0.8;
 
     private static DuelPackets.Scene scene;
@@ -158,16 +164,41 @@ public final class SceneCamera {
         }
     }
 
-    /** The HUD steps aside; the scene's name and the chat stay. */
+    /** The HUD steps aside for the length of it. */
     @SubscribeEvent
     public static void sceneHud(RenderGuiOverlayEvent.Pre event) {
-        if (scene != null && event.getOverlay() != VanillaGuiOverlay.TITLE_TEXT.type() && event.getOverlay() != VanillaGuiOverlay.CHAT_PANEL.type()
-                && !event.getOverlay().id().getPath().contains("impact")) {
+        if (scene != null && !event.getOverlay().id().getPath().contains("impact")) {
             event.setCanceled(true);
         }
     }
 
+    /** Black bars above and below while the camera is out, and the scene's name on the lower one. */
     @SubscribeEvent
+    public static void sceneBars(RenderGuiEvent.Post event) {
+        if (scene == null) {
+            return;
+        }
+        Minecraft mc = Minecraft.getInstance();
+        GuiGraphics g = event.getGuiGraphics();
+        int w = g.guiWidth(), h = g.guiHeight();
+        float t = age + event.getPartialTick();
+        float open = Mth.clamp(Math.min(t / 3f, (scene.ticks() - t) / 3f), 0f, 1f);
+        int bar = Math.round(h * BARS * open);
+        if (lens != null) {
+            g.fill(0, 0, w, bar, 0xFF000000);
+            g.fill(0, h - bar, w, h, 0xFF000000);
+        }
+        if (!scene.title().isEmpty() && open >= 1f) {
+            Component name = Component.translatable(scene.title()).withStyle(ChatFormatting.BOLD);
+            g.pose().pushPose();
+            g.pose().translate(w / 2f, h - h * BARS / 2f, 0);
+            g.pose().scale(1.5f, 1.5f, 1f);
+            g.drawString(mc.font, name, -mc.font.width(name) / 2, -4, 0xFFF0E0B0, true);
+            g.pose().popPose();
+        }
+    }
+
+    @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void sceneHand(RenderHandEvent event) {
         if (lens != null) {
             event.setCanceled(true);

@@ -313,7 +313,8 @@ public final class CommandGuide {
                 .add("mercy", "/noirm duel mercy [true|false]", "/noirm duel mercy true", false)
                 .add("heat", "/noirm duel heat <0-5>", "/noirm duel heat 5", true)
                 .add("pips", "/noirm duel pips <0-3>", "/noirm duel pips 3", true)
-                .add("break", "/noirm duel break", "/noirm duel break", true);
+                .add("break", "/noirm duel break", "/noirm duel break", true)
+                .add("try", "/noirm duel try <clash|vanish|slide|chase|extension|glint|decoy>", "/noirm duel try clash", true);
         section("feel")
                 .add("show", "/noirm feel", "/noirm feel", false)
                 .add("shake", "/noirm feel shake <0-100>", "/noirm feel shake 50", false)

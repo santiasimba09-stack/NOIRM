@@ -7618,5 +7618,8 @@
   "scene.noirm.shadow_finisher": "Siega Silenciosa",
   "scene.noirm.water_stream_ultimate": "Puño de la Corriente que Rompe la Roca",
   "scene.noirm.garou_ultimate": "Espejo del Monstruo",
-  "scene.noirm.void_fist_ultimate": "Tempestad del Vacío"
+  "scene.noirm.void_fist_ultimate": "Tempestad del Vacío",
+  "help.noirm.duel.try": "Muestra un momento del combate con quien miras: un choque, una desaparición, una persecución...",
+  "command.noirm.duel.try": "Mostrado: %s",
+  "command.noirm.duel.try_failed": "No se puede mostrar %s aquí."
 }

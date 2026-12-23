@@ -14,11 +14,7 @@ import com.noirm.player.ShinobiData;
 import com.noirm.sound.NoirmSounds;
 import com.noirm.training.TrainingSystem;
 import com.noirm.vfx.Vfx;
-import net.minecraft.ChatFormatting;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.network.chat.Component;
-import net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket;
-import net.minecraft.network.protocol.game.ClientboundSetTitlesAnimationPacket;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -264,8 +260,7 @@ public final class Scenes {
         mine.hitstop = theirs.hitstop = 0;
         Shot shot = scene.camera();
         NoirmNetwork.sendNear(level, attacker.position(), Director.RADIUS, new DuelPackets.Scene(attacker.getId(), victim.getId(), scene.ticks(),
-                shot.side(), shot.distance(), shot.height(), shot.orbit()));
-        title(attacker, id);
+                shot.side(), shot.distance(), shot.height(), shot.orbit(), title(attacker, id)));
         for (Beat beat : scene.beats()) {
             if (beat.at() == 0) {
                 play(run, beat);
@@ -285,17 +280,11 @@ public final class Scenes {
         return !ShinobiCapability.get(player).map(d -> d.flow().mercy()).orElse(false);
     }
 
-    /** The scene's name, across the screen, the first time you ever throw it (G12). */
-    private static void title(LivingEntity attacker, ResourceLocation id) {
-        if (!(attacker instanceof ServerPlayer player) || player.connection == null) {
-            return;
-        }
-        boolean first = ShinobiCapability.get(player).map(d -> d.flow().seeScene(id.toString())).orElse(false);
-        if (first) {
-            player.connection.send(new ClientboundSetTitlesAnimationPacket(2, 24, 8));
-            player.connection.send(new ClientboundSetTitleTextPacket(
-                    Component.translatable("scene." + id.getNamespace() + "." + id.getPath()).withStyle(ChatFormatting.BOLD)));
-        }
+    /** The scene's name, under the picture, the first time you ever throw it (G12); "" after that. */
+    private static String title(LivingEntity attacker, ResourceLocation id) {
+        boolean first = attacker instanceof ServerPlayer player
+                && ShinobiCapability.get(player).map(d -> d.flow().seeScene(id.toString())).orElse(false);
+        return first ? "scene." + id.getNamespace() + "." + id.getPath() : "";
     }
 
     @SubscribeEvent
@@ -399,8 +388,12 @@ public final class Scenes {
         }
         a.level().playSound(null, v.getX(), v.getY(), v.getZ(), heavy ? NoirmSounds.HIT_HEAVY.get() : NoirmSounds.HIT_LIGHT.get(),
                 a.getSoundSource(), 1f, heavy ? 0.85f : 1.05f);
-        Vfx.hit(level, chest, Vfx.HIT, heavy);
         int colour = DuelStyle.of(a).colour();
+        if (heavy) {
+            Vfx.hit(level, chest, Vfx.HIT, true);
+        } else { // many of these land one after the other: sparks in the style's colour, no smoke to pile up
+            Vfx.radial(level, Vfx.spark(colour, 0.16f, 8), chest, 8, 0.35);
+        }
         switch (fx) {
             case "water" -> {
                 Vfx.burst(level, Vfx.ring(colour, heavy ? 3.2f : 1.6f, 10), chest, 1, 0, 0);
@@ -438,7 +431,7 @@ public final class Scenes {
         mine.duel.crowded = theirs.duel.crowded = 0;
         if (run.age < run.scene.ticks() && run.attacker.level() instanceof ServerLevel level) {
             NoirmNetwork.sendNear(level, run.attacker.position(), Director.RADIUS,
-                    new DuelPackets.Scene(run.attacker.getId(), run.victim.getId(), 0, 0, 0, 0, 0));
+                    new DuelPackets.Scene(run.attacker.getId(), run.victim.getId(), 0, 0, 0, 0, 0, ""));
         }
     }
 

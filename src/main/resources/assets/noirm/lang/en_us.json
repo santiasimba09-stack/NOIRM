@@ -7618,5 +7618,8 @@
   "scene.noirm.shadow_finisher": "Silent Reaping",
   "scene.noirm.water_stream_ultimate": "Water Stream Rock Smashing Fist",
   "scene.noirm.garou_ultimate": "Monster's Mirror",
-  "scene.noirm.void_fist_ultimate": "Void Tempest"
+  "scene.noirm.void_fist_ultimate": "Void Tempest",
+  "help.noirm.duel.try": "Plays one of the fight's moments with whoever you look at: a clash, a vanish, a chase...",
+  "command.noirm.duel.try": "Shown: %s",
+  "command.noirm.duel.try_failed": "Can't show %s here."
 }

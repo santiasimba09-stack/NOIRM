@@ -83,8 +83,8 @@ public final class DuelPackets {
         }
     }
 
-    /** A paired scene (a finisher, an ultimate) begins between two fighters, or ends early ({@code ticks} 0). */
-    public record Scene(int attacker, int victim, int ticks, float side, float distance, float height, float orbit) {
+    /** A paired scene (a finisher, an ultimate) begins between two fighters, or ends early ({@code ticks} 0). {@code title}: its name's lang key the first time you throw it, else "". */
+    public record Scene(int attacker, int victim, int ticks, float side, float distance, float height, float orbit, String title) {
         void encode(FriendlyByteBuf buf) {
             buf.writeVarInt(attacker);
             buf.writeVarInt(victim);
@@ -93,10 +93,12 @@ public final class DuelPackets {
             buf.writeFloat(distance);
             buf.writeFloat(height);
             buf.writeFloat(orbit);
+            buf.writeUtf(title, 128);
         }
 
         static Scene decode(FriendlyByteBuf buf) {
-            return new Scene(buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readFloat(), buf.readFloat(), buf.readFloat(), buf.readFloat());
+            return new Scene(buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readFloat(), buf.readFloat(), buf.readFloat(), buf.readFloat(),
+                    buf.readUtf(128));
         }
 
         void handle(Supplier<NetworkEvent.Context> context) {

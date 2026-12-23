@@ -19,7 +19,7 @@
       "hit": "light",
       "fx": "quake",
       "victim": "noirm:hit_crumple",
-      "victim_ticks": 9
+      "victim_ticks": 40
     },
     {
       "at": 5,
@@ -32,7 +32,7 @@
       "hit": "light",
       "fx": "quake",
       "victim": "noirm:hit_crumple",
-      "victim_ticks": 9
+      "victim_ticks": 40
     },
     {
       "at": 13,
@@ -45,7 +45,7 @@
       "hit": "light",
       "fx": "quake",
       "victim": "noirm:hit_crumple",
-      "victim_ticks": 9
+      "victim_ticks": 40
     },
     {
       "at": 25,
@@ -57,7 +57,7 @@
       "hit": "light",
       "fx": "quake",
       "victim": "noirm:hit_launch",
-      "victim_ticks": 9
+      "victim_ticks": 14
     },
     {
       "at": 32,

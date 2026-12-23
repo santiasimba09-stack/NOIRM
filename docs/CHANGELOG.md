@@ -2,6 +2,22 @@
 
 Newest first. One entry per working session or PR.
 
+## 2026-12-23 — The shared fight core, and the old styles retired (= v0.52.0) (branch `claude/project-thread-5to2jb`; protocol 67)
+
+The part of the combat redesign every style shares, which parts 1 to 3 had left out. Brief and rules: `WAVE_FIGHT_CORE.md`.
+
+- **Duels:** strikes that meet clash and throw you both back; sneak + dodge vanishes behind the attacker (3 dots by the
+  heat bar); dodge after a launch chases; dodge after a landed blow spends chakra to go on; fighters are pushed apart
+  instead of trading blows forever; whoever wins an exchange starts the next one faster.
+- **Rhythm:** each style has a beat, with a soft drum. **Heat** (0 to 5) fills as you fight well.
+- **Finishers:** break someone's posture and press heavy for your style's paired scene, seen from the side.
+  **Ultimates** at full heat (hold the middle mouse button): Water Stream, Garou and Void Fist.
+- **The anime director:** glints, afterimages, slide marks, clash rings, hit-stop by weight. `/noirm feel director`, `drum`
+  and `camera` change it; `/noirm duel` shows your state, and with cheats sets up each moment to look at.
+- **Fourteen old styles retired** into the new ones; saves carry over. Strong Fist and Shadow stand in for the last two.
+  Ninjas of class C and up now use Water Stream, Garou and Void Fist.
+- **Fixed:** Water Stream's still legs and faint palm trail; the last blood left (bleeding cuts sprayed red); the strip missing from the Kamui vortex.
+
 ## 2026-12-22 — Combat redesign, parts 2 and 3: Water Stream, and Void Fist as an early version (= v0.51.0) (PR 51, branch `claude/project-thread-c2oyl7`; protocol unchanged, 66)
 
 Two more of the five new styles, released on the owner's word. **Nobody has played them in game yet:** they were checked

@@ -14,7 +14,7 @@ public final class StyleHeat {
     public static final int MEMORY = 6;
     public static final float ON_BEAT = 0.12f, CLASH = 0.6f, VANISH = 0.3f, CHASE = 0.4f, EXTENSION = 0.2f, FINISHER = 1f, PERFECT = 0.3f;
     /** Lost when a blow lands on you, and each tick once {@link #IDLE_TICKS} pass without a hit either way. */
-    public static final float HURT = 0.2f, IDLE = 0.02f;
+    public static final float HURT = 0.2f, IDLE = 0.015f;
     public static final int IDLE_TICKS = 80;
 
     private StyleHeat() {}
@@ -29,7 +29,7 @@ public final class StyleHeat {
             if (DuelStyle.of(entity).ultimate().isPresent()) {
                 Director.ready(entity);
             }
-        } else if (duel.heat < MAX - 0.5f) {
+        } else if (duel.heat < MAX - 1.5f) {
             duel.hot = false; // a graze doesn't take the ultimate away; a real beating does
         }
     }

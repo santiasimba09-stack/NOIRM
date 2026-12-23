@@ -642,6 +642,36 @@ public final class FightCore {
         }
     }
 
+    // ---------------------------------------------------------------- on demand
+
+    /** What {@code /noirm duel try} can show. */
+    public static final java.util.List<String> TRIES = java.util.List.of("clash", "vanish", "slide", "chase", "extension", "glint", "decoy");
+
+    /** Plays one of the core's moments between the two, at once (to look at and tune it). False if there is no such one. */
+    public static boolean tryOut(LivingEntity entity, LivingEntity target, String what) {
+        CombatState mine = CombatStates.get(entity), theirs = CombatStates.get(target);
+        switch (what) {
+            case "clash" -> clashNow(entity, mine, target, theirs);
+            case "vanish" -> {
+                mine.duel.pips = Math.max(1, mine.duel.pips);
+                return vanish(entity, mine, target);
+            }
+            case "slide" -> separate(entity, target, SEPARATION);
+            case "chase" -> {
+                launched(entity, target);
+                mine.duel.chaseReadyAt = CombatState.NEVER;
+                return tryChase(entity, mine);
+            }
+            case "extension" -> Director.extension(entity);
+            case "glint" -> Director.glint(target, true);
+            case "decoy" -> Director.decoy(target);
+            default -> {
+                return false;
+            }
+        }
+        return true;
+    }
+
     // ---------------------------------------------------------------- NPC ninjas
 
     /** By class (D, C, B, A, S): how often they meet a strike with their own (P7), vanish back, vanish out of a blow, chase, finish. */
