@@ -67,7 +67,7 @@ public final class Mangekyo {
     // ---- strain (blindness)
     public static final float MAX_STRAIN = 100f;
     /** Strain hints (a message, and the client's vignette steps up). */
-    public static final float[] STRAIN_TIERS = {25f, 50f, 70f, 85f, 100f};
+    public static final float[] STRAIN_TIERS = {30f, 60f, 80f, 90f, 100f};
     public static final float WEAKEN_STRAIN = 70f;
     public static final float FAILING_STRAIN = 85f;
     public static final float WEAKENED_POWER = 0.75f;
@@ -99,11 +99,14 @@ public final class Mangekyo {
         if (entity instanceof Player player) {
             return ShinobiCapability.get(player).map(d -> d.eyes().isMangekyoActive() && d.eyes().isEternal()).orElse(false);
         }
-        return false;
+        return entity instanceof SparringNinja ninja && isActive(ninja) && MangekyoNpcs.isEternal(ninja);
     }
 
     /** Can {@code entity} use {@code ability} right now (eyes open, the ability in one of them, not blind)? */
     public static boolean canUse(LivingEntity entity, MangekyoAbility ability) {
+        if (entity instanceof SparringNinja ninja && MangekyoNpcs.spares(ninja)) {
+            return false;
+        }
         if (entity instanceof Player player) {
             // Susanoo (ability null) needs both eyes born to it and both still seeing.
             return ShinobiCapability.get(player).map(d -> d.eyes().isMangekyoActive()
@@ -155,7 +158,7 @@ public final class Mangekyo {
     /** How strong the abilities come out: strain weakens them, the Eternal Mangekyō strengthens them. */
     public static float powerScale(LivingEntity entity) {
         if (!(entity instanceof Player player)) {
-            return 1f;
+            return !(entity instanceof SparringNinja ninja) ? 1f : isEternal(ninja) ? ETERNAL_POWER : strainPower(ninja.eyeStrain());
         }
         EyeData eyes = ShinobiCapability.get(player).map(ShinobiData::eyes).orElse(null);
         if (eyes == null) {
@@ -185,6 +188,10 @@ public final class Mangekyo {
      * single left eye bled after each Kamui (ch. 598), so a one-eyed technique only blinds its own eye.
      */
     public static void addStrain(LivingEntity entity, float amount, EyeSide side) {
+        if (entity instanceof SparringNinja ninja && ninja.leaderId() != null) {
+            com.noirm.ally.CrewMangekyo.strain(ninja, amount); // a crew mate's eyes wear like yours
+            return;
+        }
         if (!(entity instanceof Player player) || amount <= 0) {
             return;
         }
@@ -214,6 +221,9 @@ public final class Mangekyo {
             }
         }
         data.markPowersDirty();
+        if ((int) (before / 5) != (int) (eyes.strain() / 5) && player instanceof ServerPlayer serverPlayer) {
+            PowerVisuals.broadcast(serverPlayer); // it shows on the skin round the eyes
+        }
         int tierBefore = strainTier(before);
         int tierAfter = strainTier(eyes.strain());
         if (tierAfter > tierBefore) {
@@ -226,7 +236,7 @@ public final class Mangekyo {
         }
     }
 
-    /** 0 below 25 strain, then 1–5 (5 = blind). */
+    /** 0 below the first of {@link #STRAIN_TIERS}, then 1–5 (5 = blind). */
     public static int strainTier(float strain) {
         int tier = 0;
         for (float threshold : STRAIN_TIERS) {

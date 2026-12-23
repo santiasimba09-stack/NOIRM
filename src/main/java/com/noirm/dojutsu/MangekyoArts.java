@@ -154,8 +154,8 @@ public final class MangekyoArts {
     public static void kagutsuchi(JutsuContext ctx) {
         LivingEntity caster = ctx.caster();
         JutsuDefinition.Params p = ctx.params();
-        MangekyoAbilities.bleed(caster);
-        if (caster instanceof Player && caster.isShiftKeyDown()) {
+        MangekyoAbilities.glint(caster);
+        if (caster instanceof Player && EyeWheel.second(caster)) {
             int out = BlackFire.putOut(ctx.level(), caster.position(), BlackFire.PUT_OUT_RANGE, null);
             MangekyoAbilities.message(caster, Component.translatable(out > 0 ? "message.noirm.mangekyo.flames_out" : "message.noirm.mangekyo.no_flames"));
             return;
@@ -238,7 +238,7 @@ public final class MangekyoArts {
     public static void ohirume(JutsuContext ctx) {
         LivingEntity caster = ctx.caster();
         JutsuDefinition.Params p = ctx.params();
-        if (caster instanceof Player && caster.isShiftKeyDown()) {
+        if (caster instanceof Player && EyeWheel.second(caster)) {
             Sphere ridden = ridden(caster);
             if (ridden != null) {
                 ridden.life = 0;
@@ -258,7 +258,7 @@ public final class MangekyoArts {
             float radius = Mth.lerp(Mth.clamp(ctx.charge(), 0f, 1f), SPHERE_MIN, SPHERE_MAX);
             openSphere(ctx.level(), caster, at, radius, p.damage() * power(ctx), p.duration());
         }
-        MangekyoAbilities.bleed(caster);
+        MangekyoAbilities.glint(caster);
         Mangekyo.addStrain(caster, MangekyoAbility.OHIRUME.strain());
     }
 
@@ -375,7 +375,7 @@ public final class MangekyoArts {
         JutsuDefinition.Params p = ctx.params();
         List<Entity> marks = MARKS.computeIfAbsent(caster, k -> new ArrayList<>());
         marks.removeIf(e -> !e.isAlive() || e.level() != caster.level() || e.distanceTo(caster) > MARK_REACH);
-        if (caster instanceof Player && caster.isShiftKeyDown()) {
+        if (caster instanceof Player && EyeWheel.second(caster)) {
             marks.forEach(e -> mark(e, 0));
             marks.clear();
             MangekyoAbilities.message(caster, Component.translatable("message.noirm.mangekyo.marks_gone"));
@@ -407,7 +407,7 @@ public final class MangekyoArts {
             hurl(body, caster, to, p.damage() * power(ctx));
         }
         MangekyoAbilities.sound(caster, SoundEvents.TRIDENT_RIPTIDE_1, 1f, 0.7f);
-        MangekyoAbilities.bleed(caster);
+        MangekyoAbilities.glint(caster);
         Mangekyo.addStrain(caster, MangekyoAbility.TELEKINESIS.strain() * Math.min(3, flying.size()));
     }
 
@@ -527,7 +527,7 @@ public final class MangekyoArts {
     public static void tokoyo(JutsuContext ctx) {
         LivingEntity caster = ctx.caster();
         JutsuDefinition.Params p = ctx.params();
-        LivingEntity target = caster.isShiftKeyDown() ? null : MangekyoAbilities.lookTarget(caster, p.range(), 7);
+        LivingEntity target = EyeWheel.second(caster) ? null : MangekyoAbilities.lookTarget(caster, p.range(), 7);
         int ticks = Math.round(p.duration() * Mth.clamp(power(ctx), 0.5f, 1.5f));
         if (target != null) {
             hold(target, Mangekyo.isActive(target) ? ticks / 2 : ticks);
@@ -541,7 +541,7 @@ public final class MangekyoArts {
         }
         MangekyoAbilities.sound(caster, SoundEvents.BELL_RESONATE, 1.2f, 0.5f);
         MangekyoAbilities.sound(caster, SoundEvents.AMETHYST_BLOCK_CHIME, 1.2f, 0.5f);
-        MangekyoAbilities.bleed(caster);
+        MangekyoAbilities.glint(caster);
         Mangekyo.addStrain(caster, MangekyoAbility.TOKOYO.strain());
     }
 
@@ -621,7 +621,7 @@ public final class MangekyoArts {
             return;
         }
         tie(caster, target, Math.round(ctx.params().duration() * Mth.clamp(power(ctx), 0.6f, 1.5f)));
-        MangekyoAbilities.bleed(caster);
+        MangekyoAbilities.glint(caster);
         MangekyoAbilities.sound(target, NoirmSounds.GENJUTSU.get(), 1f, 0.6f);
         Mangekyo.addStrain(caster, MangekyoAbility.YASAKANI.strain());
     }

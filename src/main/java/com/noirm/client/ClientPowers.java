@@ -56,6 +56,12 @@ public final class ClientPowers {
         return visuals == null ? 0 : visuals.mangekyoLook();
     }
 
+    /** How worn a player's Mangekyō is (0–100), as far as their face shows it. */
+    public static int eyeStrain(int entityId) {
+        PowerPackets.Visuals visuals = VISUALS.get(entityId);
+        return visuals == null ? 0 : visuals.strain();
+    }
+
     public static boolean byakugan(int entityId) {
         PowerPackets.Visuals visuals = VISUALS.get(entityId);
         return visuals != null && visuals.byakugan();

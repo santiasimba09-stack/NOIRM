@@ -125,7 +125,7 @@ public final class ClientEyeArts {
             Vec3 speed = new Vec3(RANDOM.nextGaussian(), RANDOM.nextFloat() * 1.3 + 0.1, RANDOM.nextGaussian()).normalize().scale(0.25 + RANDOM.nextFloat() * 0.3);
             Vec3 at = (returns ? packet.to().add(speed.scale(9)) : packet.from()).add(RANDOM.nextGaussian() * 0.25, RANDOM.nextGaussian() * 0.5, RANDOM.nextGaussian() * 0.25);
             CROWS.add(new Crow(at, returns ? speed.scale(-1) : speed, returns ? packet.to() : null, RANDOM.nextFloat() * 6f, 0.55f + RANDOM.nextFloat() * 0.4f,
-                    returns ? 9 : 26 + RANDOM.nextInt(16)));
+                    returns ? 9 : 34 + RANDOM.nextInt(24)));
         }
     }
 

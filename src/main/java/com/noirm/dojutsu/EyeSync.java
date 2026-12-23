@@ -53,13 +53,14 @@ public final class EyeSync {
     /**
      * Everything the eye HUD shows. {@code stage}: tomoe 0–3; {@code pattern}: the Mangekyō pattern; {@code stored}:
      * items in the Kamui; {@code captives}: creatures held there; {@code phaseTicks}: ticks of intangibility left
-     * (0 = solid); {@code inside}: in the Kamui dimension; {@code safety}: seconds until a held player is let out.
+     * (0 = solid); {@code inside}: in the Kamui dimension; {@code safety}: seconds until a held player is let out;
+     * {@code shut}: the Mangekyō is held back, so the eyes show plain tomoe.
      */
     public record EyeState(Eye left, Eye right, int stage, int pattern, boolean mangekyo, boolean eternal, boolean active,
                            boolean covered, boolean transplanted, int stored, int captives, int phaseTicks, boolean inside,
-                           int safety) {
+                           int safety, boolean shut) {
         public static final EyeState NONE = new EyeState(new Eye(false, false, 0, -1), new Eye(false, false, 0, -1),
-                0, 0, false, false, false, false, false, 0, 0, 0, false, -1);
+                0, 0, false, false, false, false, false, 0, 0, 0, false, -1, false);
 
         public Eye eye(EyeSide side) {
             return side == EyeSide.LEFT ? left : right;
@@ -71,7 +72,7 @@ public final class EyeSync {
             buf.writeByte(stage);
             buf.writeVarInt(pattern);
             int flags = (mangekyo ? 1 : 0) | (eternal ? 2 : 0) | (active ? 4 : 0) | (covered ? 8 : 0) | (transplanted ? 16 : 0)
-                    | (inside ? 32 : 0);
+                    | (inside ? 32 : 0) | (shut ? 64 : 0);
             buf.writeByte(flags);
             buf.writeVarInt(stored);
             buf.writeVarInt(captives);
@@ -87,7 +88,7 @@ public final class EyeSync {
             int flags = buf.readByte();
             return new EyeState(left, right, stage, pattern, (flags & 1) != 0, (flags & 2) != 0, (flags & 4) != 0,
                     (flags & 8) != 0, (flags & 16) != 0, buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), (flags & 32) != 0,
-                    buf.readVarInt() - 1);
+                    buf.readVarInt() - 1, (flags & 64) != 0);
         }
 
         public void handle(Supplier<NetworkEvent.Context> context) {
@@ -102,7 +103,7 @@ public final class EyeSync {
         if (eyes == null || !eyes.hasEyes() && !eyes.hasMangekyo()) {
             // No Sharingan, but someone else's Kamui may hold them: they still see the time left.
             return KamuiSpace.inside(player) ? new EyeState(EyeState.NONE.left(), EyeState.NONE.right(), 0, 0, false, false,
-                    false, false, false, 0, 0, 0, true, KamuiSpace.safetyLeft(player)) : EyeState.NONE;
+                    false, false, false, 0, 0, 0, true, KamuiSpace.safetyLeft(player), false) : EyeState.NONE;
         }
         Eye[] each = new Eye[2];
         for (EyeSide side : EyeSide.values()) {
@@ -122,7 +123,7 @@ public final class EyeSync {
         }
         return new EyeState(each[0], each[1], eyes.sharinganStage(), eyes.pattern(), eyes.hasMangekyo(), eyes.isEternal(),
                 eyes.isActive(), eyes.isCovered(), eyes.isTransplanted(), stored, captives, wholeSeconds(Kamui.phaseTicksLeft(player)),
-                KamuiSpace.inside(player), KamuiSpace.safetyLeft(player));
+                KamuiSpace.inside(player), KamuiSpace.safetyLeft(player), eyes.arts().isShut());
     }
 
     /** Phase time rounded up to whole seconds, so a phased player's state changes once a second, not every check. */

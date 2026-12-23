@@ -9,13 +9,20 @@ import com.noirm.combat.CombatSystem;
 import com.noirm.dojutsu.BlackFire;
 import com.noirm.dojutsu.MangekyoAbility;
 import com.noirm.dojutsu.MangekyoAbilities;
+import com.noirm.dojutsu.EyeWheel;
+import com.noirm.dojutsu.Mangekyo;
 import com.noirm.dojutsu.MangekyoArts;
+import com.noirm.dojutsu.MangekyoPattern;
 import com.noirm.entity.SparringNinja;
+import com.noirm.jutsu.JutsuBook;
+import com.noirm.jutsu.JutsuCaster;
+import com.noirm.player.ShinobiData;
 import com.noirm.registry.NoirmBlocks;
 import com.noirm.registry.NoirmEntities;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
@@ -34,9 +41,14 @@ public final class MangekyoArtsGameTests {
         return foe;
     }
 
+    private static int glow(SparringNinja foe) {
+        var glow = foe.getEffect(net.minecraft.world.effect.MobEffects.GLOWING);
+        return glow == null ? 0 : glow.getDuration();
+    }
+
     private static int flames(GameTestHelper helper) {
         int[] count = {0};
-        helper.forEveryBlockInStructure(pos -> count[0] += helper.getBlockState(pos).is(NoirmBlocks.BLACK_FLAMES.get()) ? 1 : 0);
+        BlockPos.betweenClosed(0, 0, 0, 2, 3, 2).forEach(pos -> count[0] += helper.getBlockState(pos).is(NoirmBlocks.BLACK_FLAMES.get()) ? 1 : 0);
         return count[0];
     }
 
@@ -163,13 +175,14 @@ public final class MangekyoArtsGameTests {
         helper.getLevel().addFreshEntity(arrow);
         MangekyoArts.hold(foe, 20);
         MangekyoArts.hold(arrow, 20);
-        int[] age = {foe.tickCount};
+        // an effect counts down only while its body lives through time
+        foe.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.GLOWING, 200));
         helper.runAfterDelay(12, () -> {
-            helper.assertTrue(MangekyoArts.isHeld(foe) && foe.tickCount <= age[0] + 1, "no time passes for them");
+            helper.assertTrue(MangekyoArts.isHeld(foe) && glow(foe) == 200, "no time passes for them");
             helper.assertTrue(arrow.position().distanceTo(from) < 0.05, "an arrow hangs in the air");
         });
         helper.runAfterDelay(30, () -> {
-            helper.assertTrue(!MangekyoArts.isHeld(foe) && foe.tickCount > age[0] + 4, "then it goes on");
+            helper.assertTrue(!MangekyoArts.isHeld(foe) && glow(foe) < 197, "then it goes on");
             helper.assertTrue(arrow.position().distanceTo(from) > 0.1, "and the arrow flies on");
             arrow.discard();
             foe.discard();
@@ -190,6 +203,50 @@ public final class MangekyoArtsGameTests {
         helper.assertTrue(foe.getHealth() < health, "what you suffer, they suffer");
         MangekyoArts.reset(player);
         foe.discard();
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "noirm_arts_wheel", timeoutTicks = 100)
+    public static void theWheelUsesTheEyesWithoutASlot(GameTestHelper helper) {
+        floor(helper);
+        ServerPlayer player = MangekyoTestKit.open(helper, ProgressGameTests.player(helper), MangekyoPattern.LATTICE);
+        ShinobiData data = MangekyoTestKit.data(player);
+        data.eyes().setAbilities(MangekyoAbility.AMATERASU, MangekyoAbility.OHIRUME);
+        Mangekyo.syncJutsu(data);
+        for (int slot = 0; slot < JutsuBook.SLOTS; slot++) {
+            data.jutsu().equip(slot, null);
+        }
+        var slices = EyeWheel.slices(player, data);
+        helper.assertTrue(slices.size() == 3 && slices.get(0).eye() == 0 && slices.get(1).eye() == 1 && slices.get(2).eye() == 2,
+                "one power in each eye, and Susanoo: " + slices);
+
+        EyeWheel.tap(player);
+        helper.assertTrue(data.eyes().isActive() && !data.eyes().isMangekyoActive(), "a tap hides the pattern, not the tomoe");
+        EyeWheel.tap(player);
+        helper.assertTrue(data.eyes().isMangekyoActive(), "another shows it");
+        data.eyes().setActive(false);
+
+        MangekyoTestKit.fill(data);
+        player.setXRot(60);
+        helper.assertTrue(EyeWheel.pick(player, MangekyoAbility.AMATERASU.jutsu(), false) == JutsuCaster.Result.OK && data.eyes().isMangekyoActive(),
+                "picking a power opens the eyes for it");
+        JutsuCaster.cancel(player);
+        BlackFire.light(helper.getLevel(), helper.absoluteVec(new Vec3(1.5, 1.1, 1.5)), 0.4f, player);
+        helper.assertTrue(flames(helper) > 0, "it burns");
+        float chakra = data.getChakra();
+        helper.assertTrue(EyeWheel.pick(player, MangekyoAbility.AMATERASU.jutsu(), true) == JutsuCaster.Result.OK, "its second use ignores the rest");
+        helper.assertTrue(flames(helper) == 0 && data.getChakra() == chakra, "the flames go out, for nothing");
+
+        MangekyoTestKit.fill(data);
+        helper.assertTrue(EyeWheel.pick(player, MangekyoAbility.OHIRUME.jutsu(), false) == JutsuCaster.Result.OK, "a charge starts");
+        helper.assertTrue(JutsuCaster.casting(player) != null, "and holds itself");
+        for (int i = 0; i < 80 && JutsuCaster.casting(player) != null; i++) {
+            MangekyoTestKit.fill(data);
+            JutsuCaster.tick(player);
+        }
+        helper.assertTrue(JutsuCaster.casting(player) == null && MangekyoArts.spheres(player) == 1, "until it's full, then it goes by itself");
+        MangekyoArts.reset(player);
+        TestKit.clearStrays(helper);
         helper.succeed();
     }
 }

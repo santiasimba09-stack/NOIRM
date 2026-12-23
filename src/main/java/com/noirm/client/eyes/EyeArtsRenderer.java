@@ -132,20 +132,22 @@ public final class EyeArtsRenderer {
         for (ClientEyeArts.Orb orb : ClientEyeArts.ORBS.values()) {
             sphere(stack, solid, orb, eye, time);
         }
+        each(Hold.STILL, mc, (entity, held) -> clock(stack, solid, entity, held, camera, partial, time));
+        each(Hold.CORD, mc, (entity, held) -> {
+            Entity other = mc.level.getEntity(held.other());
+            if (other != null) {
+                cord(stack, solid, entity.getPosition(partial).add(0, entity.getBbHeight() * 0.6, 0), other.getPosition(partial).add(0, other.getBbHeight() * 0.6, 0),
+                        camera, time, Mth.clamp((held.until() - time) / 10f, 0f, 1f));
+            }
+        });
         buffers.endBatch(RenderType.debugQuads());
         VertexConsumer glow = buffers.getBuffer(RenderType.lightning());
         for (ClientEyeArts.Orb orb : ClientEyeArts.ORBS.values()) {
             halo(stack, glow, orb, camera, time);
         }
-        each(Hold.STILL, mc, (entity, held) -> clock(stack, glow, entity, held, partial, time));
+        each(Hold.STILL, mc, (entity, held) -> stillRing(stack, glow, entity, held, partial, time));
         each(Hold.MARK, mc, (entity, held) -> mark(stack, glow, entity, camera, partial, time));
-        each(Hold.CORD, mc, (entity, held) -> {
-            Entity other = mc.level.getEntity(held.other());
-            if (other != null) {
-                cord(stack, glow, entity.getPosition(partial).add(0, entity.getBbHeight() * 0.6, 0), other.getPosition(partial).add(0, other.getBbHeight() * 0.6, 0),
-                        eye, time, Mth.clamp((held.until() - time) / 10f, 0f, 1f));
-            }
-        });
+        each(Hold.THORNS, mc, (entity, held) -> embers(stack, glow, entity.getPosition(partial), held, time));
         buffers.endBatch(RenderType.lightning());
         stack.popPose();
     }
@@ -208,6 +210,25 @@ public final class EyeArtsRenderer {
             float w = 0.2f;
             spike(out, m, w, tall, 0xF2050007, 0xE05A1080);
             stack.popPose();
+        }
+    }
+
+    /** What burns between the thorns: violet tongues that lick up from the ground. */
+    private static void embers(PoseStack stack, VertexConsumer out, Vec3 at, ClientEyeArts.Held held, float time) {
+        float up = Mth.clamp((time - held.since()) / 6f, 0f, 1f) * Mth.clamp((held.until() - time) / 8f, 0f, 1f);
+        Matrix4f m = stack.last().pose();
+        for (int i = 0; i < 30; i++) {
+            float turn = i * Mth.TWO_PI / 30f + 0.1f, ring = 1.55f + (i * 7 % 5) * 0.3f;
+            float cycle = Mth.positiveModulo(time * 0.09f + i * 0.37f, 1f), tall = (0.5f + 0.9f * cycle) * up, w = 0.16f * (1f - cycle * 0.6f);
+            float x = (float) at.x + Mth.cos(turn) * ring, z = (float) at.z + Mth.sin(turn) * ring, y = (float) at.y + 0.02f;
+            float tx = -Mth.sin(turn) * w, tz = Mth.cos(turn) * w, lean = 0.25f * Mth.sin(time * 0.4f + i);
+            int low = tone(0x8A28D0, 0.75f * (1f - cycle) * up), high = 0x5A1080;
+            for (int side = -1; side <= 1; side += 2) {
+                vertex(out, m, x - tx * side, y, z - tz * side, low);
+                vertex(out, m, x + tx * side, y, z + tz * side, low);
+                vertex(out, m, x + tx * lean * 2, y + tall, z + tz * lean * 2, high);
+                vertex(out, m, x + tx * lean * 2, y + tall, z + tz * lean * 2, high);
+            }
         }
     }
 
@@ -320,27 +341,79 @@ public final class EyeArtsRenderer {
 
     // ---------------------------------------------------------------- Tokoyo, the mark, the cord
 
-    /** A clock's face round its feet whose hand has stopped, and a second ring that still turns above it. */
-    private static void clock(PoseStack stack, VertexConsumer out, Entity entity, ClientEyeArts.Held held, float partial, float time) {
+    /**
+     * The clock Tokoyo stops: a great dark face standing behind the body, its hands caught mid-tick and trembling, a
+     * crack running through it from the moment it stopped. It always faces whoever looks.
+     */
+    private static void clock(PoseStack stack, VertexConsumer out, Entity entity, ClientEyeArts.Held held, Camera camera, float partial, float time) {
+        float age = time - held.since(), left = held.until() - time;
+        float in = Mth.clamp(age / 5f, 0f, 1f) * Mth.clamp(left / 6f, 0f, 1f);
+        float r = Math.max(1.35f, entity.getBbHeight() * 0.85f) * (0.7f + 0.3f * in);
+        Vec3 middle = entity.getPosition(partial).add(0, entity.getBbHeight() * 0.62, 0);
+        Vec3 away = middle.subtract(camera.getPosition()).multiply(1, 0, 1);
+        away = away.lengthSqr() < 1.0E-4 ? new Vec3(0, 0, 1) : away.normalize();
+        Vec3 at = middle.add(away.scale(entity.getBbWidth() * 0.5 + 0.45));
+        stack.pushPose();
+        stack.translate(at.x, at.y, at.z);
+        stack.mulPose(Axis.YP.rotation((float) Math.atan2(-away.x, -away.z)));
+        Matrix4f m = stack.last().pose();
+        for (int i = 0; i < 48; i++) { // the face
+            float t0 = Mth.TWO_PI * i / 48, t1 = Mth.TWO_PI * (i + 1) / 48;
+            plane(out, m, t0, t1, 0, r * 0.9f, 0f, tone(0x0B0718, 0.72f * in), tone(0x2A1236, 0.72f * in));
+            plane(out, m, t0, t1, r * 0.9f, r * 0.965f, 0.004f, tone(0xC9A25A, in), tone(0xF2DCA0, in));
+            plane(out, m, t0, t1, r * 0.965f, r, 0.004f, tone(0x6A4A22, in), tone(0x2A1A0C, in));
+        }
+        for (int i = 0; i < 60; i++) { // the marks
+            boolean hour = i % 5 == 0;
+            float t = i * Mth.TWO_PI / 60f, w = hour ? 0.035f : 0.009f;
+            plane(out, m, t - w, t + w, r * (hour ? i % 15 == 0 ? 0.62f : 0.70f : 0.82f), r * 0.87f, 0.006f,
+                    tone(hour ? 0xE8CF92 : 0x8A7A66, in), tone(hour ? 0xFFF0C8 : 0x8A7A66, in));
+        }
+        float tremble = Mth.sin(time * 2.7f) * 0.02f + Mth.sin(time * 7.1f) * 0.008f; // they strain to go on
+        hand(out, m, 1.95f, r * 0.46f, r * 0.055f, 0.012f, tone(0xF6E6C0, in));
+        hand(out, m, 0.62f, r * 0.70f, r * 0.04f, 0.014f, tone(0xF6E6C0, in));
+        hand(out, m, -0.75f + tremble, r * 0.80f, r * 0.02f, 0.018f, tone(0xE01828, in));
+        for (int i = 0; i < 12; i++) {
+            plane(out, m, Mth.TWO_PI * i / 12, Mth.TWO_PI * (i + 1) / 12, 0, r * 0.06f, 0.02f, tone(0xE01828, in), tone(0x700810, in));
+        }
+        float broke = Mth.clamp((age - 3f) / 4f, 0f, 1f); // the crack runs out from the middle
+        for (int arm = 0; arm < 5; arm++) {
+            float t = arm * 1.31f + 0.3f, x = 0, y = 0;
+            for (int j = 1; j <= 5 && j <= broke * 5 + 0.01f; j++) {
+                float bend = t + Mth.sin(arm * 7.3f + j * 4.1f) * 0.42f, far = r * 0.17f * j;
+                float nx = Mth.cos(bend) * far, ny = Mth.sin(bend) * far, thin = r * 0.012f * (1.2f - j * 0.16f);
+                quad(out, m, x - thin, y + thin, 0.022f, x + thin, y - thin, 0.022f, nx + thin * 0.7f, ny - thin * 0.7f, 0.022f, nx - thin * 0.7f, ny + thin * 0.7f, 0.022f,
+                        tone(0xE8F0FF, 0.85f * in));
+                x = nx;
+                y = ny;
+            }
+        }
+        stack.popPose();
+    }
+
+    /** A clock's hand: a long lozenge from just behind the middle, at {@code turn}. */
+    private static void hand(VertexConsumer out, Matrix4f m, float turn, float far, float wide, float z, int color) {
+        float c = Mth.cos(turn), s = Mth.sin(turn), mid = far * 0.72f, back = -far * 0.18f;
+        quad(out, m, c * back, s * back, z, c * mid - s * wide, s * mid + c * wide, z, c * far, s * far, z, c * mid + s * wide, s * mid - c * wide, z, color);
+    }
+
+    private static void plane(VertexConsumer out, Matrix4f m, float t0, float t1, float in, float ex, float z, int inner, int outer) {
+        float x0 = Mth.cos(t0), y0 = Mth.sin(t0), x1 = Mth.cos(t1), y1 = Mth.sin(t1);
+        vertex(out, m, x0 * in, y0 * in, z, inner);
+        vertex(out, m, x1 * in, y1 * in, z, inner);
+        vertex(out, m, x1 * ex, y1 * ex, z, outer);
+        vertex(out, m, x0 * ex, y0 * ex, z, outer);
+    }
+
+    /** Where its time stopped: a pale ring on the ground that shut in on it. */
+    private static void stillRing(PoseStack stack, VertexConsumer out, Entity entity, ClientEyeArts.Held held, float partial, float time) {
         float in = Mth.clamp((time - held.since()) / 5f, 0f, 1f) * Mth.clamp((held.until() - time) / 6f, 0f, 1f);
-        float r = (entity.getBbWidth() * 0.5f + 0.75f) * (1.6f - 0.6f * in);
+        float r = (entity.getBbWidth() * 0.5f + 0.75f) * (2.2f - 1.2f * in);
         Vec3 at = entity.getPosition(partial);
         stack.pushPose();
         stack.translate(at.x, at.y + 0.04, at.z);
         stack.mulPose(Axis.XP.rotation(Mth.HALF_PI));
-        Matrix4f m = stack.last().pose();
-        ring(out, m, r * 0.93f, r * 0.97f, r * 1.08f, 0xD8E4FF, 0.8f * in, 40, 0f, 0f);
-        for (int i = 0; i < 12; i++) {
-            float t = i * Mth.TWO_PI / 12f, w = i % 3 == 0 ? 0.05f : 0.025f;
-            band(out, m, t - w, t + w, r * (i % 3 == 0 ? 0.68f : 0.78f), r * 0.9f, tone(0xFFFFFF, 0.7f * in), tone(0xFFFFFF, 0.7f * in), tone(0xFFFFFF, 0.7f * in), tone(0xFFFFFF, 0.7f * in));
-        }
-        float shake = Mth.sin(time * 2.4f) * 0.015f, hand = -Mth.HALF_PI + shake; // it strains to go on
-        band(out, m, hand - 0.03f, hand + 0.03f, 0.04f, r * 0.66f, tone(0xFF4050, in), tone(0xFF4050, in), tone(0xFF4050, in), tone(0xFF4050, in));
-        stack.popPose();
-        stack.pushPose();
-        stack.translate(at.x, at.y + entity.getBbHeight() * (0.5 + 0.5 * (1 - in)), at.z);
-        stack.mulPose(Axis.XP.rotation(Mth.HALF_PI + 0.2f));
-        ring(out, stack.last().pose(), r * 0.96f, r, r * 1.05f, 0xC0D0FF, 0.5f * in, 36, time * 0.01f, 0.8f);
+        ring(out, stack.last().pose(), r * 0.9f, r * 0.97f, r * 1.12f, 0xF0D8A0, 0.8f * in, 40, 0f, 0f);
         stack.popPose();
     }
 
@@ -359,33 +432,69 @@ public final class EyeArtsRenderer {
         stack.popPose();
     }
 
-    /** A red cord that hangs and shivers between two chests, with a bead sliding along it. */
-    private static void cord(PoseStack stack, VertexConsumer out, Vec3 a, Vec3 b, Vec3 eye, float time, float alpha) {
+    /** Yasakani's cord: two dark red strands wound round each other between the chests, strung with magatama. */
+    private static void cord(PoseStack stack, VertexConsumer out, Vec3 a, Vec3 b, Camera camera, float time, float alpha) {
         Matrix4f m = stack.last().pose();
-        int parts = 28;
-        Vec3 way = b.subtract(a);
-        float sag = (float) Math.min(1.2, way.length() * 0.08);
+        Vec3 way = b.subtract(a), eye = camera.getPosition();
+        int parts = Mth.clamp((int) (way.length() * 7), 24, 90);
+        float sag = (float) Math.min(1.2, way.length() * 0.08), pull = 1f + 0.35f * Math.max(0f, Mth.sin(time * 0.7f));
         for (int strand = 0; strand < 2; strand++) {
             Vec3 last = null;
             Vec3 side = null;
             for (int i = 0; i <= parts; i++) {
                 float t = i / (float) parts, env = Mth.sin(t * Mth.PI);
-                float wind = t * 16f - time * 0.35f + strand * Mth.PI;
-                Vec3 p = a.add(way.scale(t)).add(Mth.cos(wind) * 0.07 * env, -sag * env + Mth.sin(wind) * 0.07 * env, Mth.sin(wind) * 0.07 * env);
-                Vec3 wide = way.cross(eye.subtract(p)).normalize().scale(0.045 + 0.05 * bead(t, time));
+                float wind = t * (float) way.length() * 3.2f - time * 0.12f + strand * Mth.PI;
+                Vec3 p = hang(a, way, t, sag / pull).add(Mth.cos(wind) * 0.05, Mth.sin(wind) * 0.05, -Mth.cos(wind) * 0.05 * env);
+                Vec3 wide = way.cross(eye.subtract(p)).normalize().scale(0.034);
                 if (last != null) {
-                    int c = tone(bead(t, time) > 0.5f ? 0xFFD0D0 : 0xFF2848, (0.8f + 0.2f * Mth.sin(time * 0.5f)) * alpha);
+                    int c = tone(Mth.cos(wind) > 0 ? 0xB00A1C : 0x5C0410, alpha);
                     ribbon(out, m, last.add(side), last.subtract(side), p.subtract(wide), p.add(wide), c);
                 }
                 last = p;
                 side = wide;
             }
         }
+        int beads = Mth.clamp((int) (way.length() / 0.8), 3, 14);
+        for (int i = 0; i < beads; i++) { // they slide toward the one who holds the cord
+            float t = Mth.positiveModulo((i + 0.5f) / beads - time * 0.012f, 1f);
+            magatama(stack, out, hang(a, way, t, sag / pull).add(0, -0.1, 0), camera, 0.15f * Mth.clamp(Math.min(t, 1f - t) * 12f, 0f, 1f),
+                    Mth.sin(time * 0.16f + i * 1.7f) * 0.35f, alpha);
+        }
     }
 
-    private static float bead(float t, float time) {
-        float at = Mth.positiveModulo(time * 0.03f, 1f);
-        return Mth.clamp(1f - Math.abs(t - at) * 14f, 0f, 1f);
+    private static Vec3 hang(Vec3 a, Vec3 way, float t, float sag) {
+        return a.add(way.scale(t)).add(0, -sag * Mth.sin(t * Mth.PI), 0);
+    }
+
+    /** A curved bead, jade gone red, with a light on its shoulder. */
+    private static void magatama(PoseStack stack, VertexConsumer out, Vec3 at, Camera camera, float r, float swing, float alpha) {
+        if (r < 0.01f) {
+            return;
+        }
+        stack.pushPose();
+        stack.translate(at.x, at.y, at.z);
+        stack.mulPose(camera.rotation());
+        stack.mulPose(Axis.ZP.rotation(swing));
+        Matrix4f m = stack.last().pose();
+        int dark = tone(0x3A0008, alpha), red = tone(0xD81028, alpha);
+        for (int i = 0; i < 14; i++) {
+            float t0 = Mth.TWO_PI * i / 14, t1 = Mth.TWO_PI * (i + 1) / 14;
+            plane(out, m, t0, t1, 0, r, 0f, red, dark);
+            plane(out, m, t0, t1, 0, r * 0.24f, 0.012f, tone(0x140003, alpha), tone(0x140003, alpha));
+        }
+        float px = r * 0.98f, py = 0, w0 = r * 0.62f;
+        for (int j = 1; j <= 7; j++) { // the tail curls under the head
+            float t = j / 7f, turn = -t * 2.1f, far = r * (1.0f + 0.35f * t);
+            float x = Mth.cos(turn) * far - r * 0.25f * t, y = Mth.sin(turn) * far, w1 = r * 0.62f * (1f - t * 0.92f);
+            float nx = Mth.cos(turn), ny = Mth.sin(turn);
+            float ox = Mth.cos(-(j - 1) / 7f * 2.1f), oy = Mth.sin(-(j - 1) / 7f * 2.1f);
+            quad(out, m, px - ox * w0, py - oy * w0, 0.004f, px, py, 0.004f, x, y, 0.004f, x - nx * w1, y - ny * w1, 0.004f, j < 4 ? red : dark);
+            px = x;
+            py = y;
+            w0 = w1;
+        }
+        plane(out, m, 1.7f, 2.9f, r * 0.55f, r * 0.75f, 0.014f, tone(0xFFB0B8, alpha), tone(0xFFB0B8, alpha * 0.4f));
+        stack.popPose();
     }
 
     private static void ribbon(VertexConsumer out, Matrix4f m, Vec3 a, Vec3 b, Vec3 c, Vec3 d, int color) {

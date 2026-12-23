@@ -224,7 +224,7 @@ public final class Susanoo {
         State state = ACTIVE.get(caster);
         if (state == null) {
             summon(caster, ctx.power());
-        } else if (caster.isShiftKeyDown()) {
+        } else if (EyeWheel.second(caster)) {
             if (state.stage >= MAX_STAGE && !state.worn) {
                 wear(caster, true);
             } else {

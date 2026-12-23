@@ -58,10 +58,10 @@ public final class CrewPowersGameTests {
         helper.assertTrue(ally.allyState().eyeImplanted(), "marked as transplanted");
         helper.assertTrue(JutsuData.get(Sharingan.GENJUTSU) == null || ally.knownJutsu().contains(Sharingan.GENJUTSU), "2 tomoe brings the genjutsu");
         helper.assertTrue(ally.allyState().eyeXp() >= Sharingan.STAGE_XP[2], "growth starts at its stage");
-        // A weaker or equal eye is refused; a Mangekyō is too much.
+        // A weaker or equal eye is refused; a Mangekyō takes (CrewMangekyo).
         helper.assertTrue(CrewEyes.outcome(ally, EyeInfo.sharingan(2, "x")) == CrewEyes.Outcome.REJECTED_WEAKER, "no weaker eye");
         helper.assertTrue(CrewEyes.outcome(ally, new EyeInfo(3, true, 0, MangekyoAbility.values()[0], null, 0, 0f, "x"))
-                == CrewEyes.Outcome.REJECTED_MANGEKYO, "no Mangekyō");
+                == CrewEyes.Outcome.MANGEKYO, "a Mangekyō would take");
         // Rejoining their clan (as on load) keeps the implanted eye.
         ally.joinClan(ClanData.canon("senju").orElseThrow());
         helper.assertTrue(ally.activeSharinganStage() == 2, "rejoining the clan keeps the eye");

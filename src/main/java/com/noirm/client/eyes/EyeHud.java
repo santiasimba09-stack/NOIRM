@@ -3,7 +3,6 @@ package com.noirm.client.eyes;
 import com.noirm.Noirm;
 import com.noirm.client.ui.HudLayout;
 import com.noirm.dojutsu.EyeSide;
-import com.noirm.dojutsu.MangekyoAbility;
 import com.noirm.dojutsu.EyeSync;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -51,6 +50,8 @@ public final class EyeHud {
                 drawEye(g, x, y, s, EyeSide.RIGHT, t);
                 drawEye(g, x + W + GAP, y, s, EyeSide.LEFT, t);
             });
+            pattern(g, x, y, s, EyeSide.RIGHT, t);
+            pattern(g, x + W + GAP, y, s, EyeSide.LEFT, t);
         }
         int textX = eyes ? x + 2 * W + GAP + 5 : x;
         int line = y + 1;
@@ -162,6 +163,15 @@ public final class EyeHud {
         }
     }
 
+    /** An open Mangekyō: its own pattern over the iris, turning slowly. */
+    private static void pattern(GuiGraphics g, int x, int y, EyeSync.EyeState s, EyeSide side, float t) {
+        EyeSync.Eye eye = s.eye(side);
+        if (!s.mangekyo() || s.shut() || !s.active() || !eye.present() || eye.blind() || s.covered() && s.transplanted()) {
+            return;
+        }
+        com.noirm.client.MangekyoEffects.drawPattern(g, x + W / 2f, y + H / 2f, H - 1, s.pattern(), t * 1.2f, 1f);
+    }
+
     /** Your own eye beside an implanted one (Kakashi's right): plain, dark, no strain bar. */
     private static void naturalEye(GuiGraphics g, int x, int y) {
         almond(g, x, y, W, H, 0xFFF2EEE6);
@@ -188,19 +198,6 @@ public final class EyeHud {
         }
         if (d > 4.6f) {
             return 0xFF120606; // the iris rim
-        }
-        double angle = Math.atan2(dy, dx);
-        if (s.mangekyo()) {
-            MangekyoAbility ability = eye.mangekyo();
-            int red = ability == MangekyoAbility.KAMUI ? 0xFFC0101A : 0xFFD0101A;
-            if (d < 1.4f) {
-                return 0xFF050000;
-            }
-            // A three-armed pinwheel turning slowly (the pattern number shifts the arms' curl).
-            double curl = 0.35 + (s.pattern() % 4) * 0.12;
-            double a = angle + d * curl - t * 0.02;
-            double arm = Math.cos(3 * a);
-            return arm > 0.45 ? 0xFF050000 : red;
         }
         if (d < 1.4f) {
             return 0xFF050000;

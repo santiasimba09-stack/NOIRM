@@ -25,7 +25,11 @@ final class MangekyoTestKit {
     /** An Uchiha at the west edge of the floor with {@code pattern}'s eyes open and chakra to spare. */
     static Player user(GameTestHelper helper, MangekyoPattern pattern) {
         floor(helper);
-        Player player = helper.makeMockPlayer();
+        return open(helper, helper.makeMockPlayer(), pattern);
+    }
+
+    /** {@code player} at the west edge of the floor, their Mangekyō open. */
+    static <P extends Player> P open(GameTestHelper helper, P player, MangekyoPattern pattern) {
         Vec3 pos = helper.absoluteVec(new Vec3(0.5, 1, 1.5));
         player.moveTo(pos.x, pos.y, pos.z, 0, 0);
         ShinobiData data = data(player);

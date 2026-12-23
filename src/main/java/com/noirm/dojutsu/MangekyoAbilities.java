@@ -95,7 +95,7 @@ public final class MangekyoAbilities {
     public static void amaterasu(JutsuContext ctx) {
         LivingEntity caster = ctx.caster();
         JutsuDefinition.Params p = ctx.params();
-        if (caster instanceof Player && caster.isShiftKeyDown()) {
+        if (caster instanceof Player && EyeWheel.second(caster)) {
             int out = BlackFire.putOut(ctx.level(), caster.position(), BlackFire.PUT_OUT_RANGE, caster);
             message(caster, Component.translatable(out > 0 ? "message.noirm.mangekyo.flames_out" : "message.noirm.mangekyo.no_flames"));
             return;
@@ -117,7 +117,7 @@ public final class MangekyoAbilities {
         Vfx.line(ctx.level(), eye, at, BlackFire.PALETTE, 0.12f);
         Vfx.burst(ctx.level(), Vfx.smoke(0x050008, 0.9f, 30), at, 16, 0.5, 0.03);
         Vfx.burst(ctx.level(), Vfx.glow(0x5A0A6A, 0x000000, 0.8f, 0.2f, 14), at, 6, 0.4, 0.02);
-        bleed(caster);
+        glint(caster);
         sound(caster, com.noirm.sound.NoirmSounds.FIRE_ROAR.get(), 1f, 0.63f);
         sound(caster, SoundEvents.SOUL_ESCAPE, 1.2f, 0.5f);
         Mangekyo.addStrain(caster, MangekyoAbility.AMATERASU.strain());
@@ -189,7 +189,7 @@ public final class MangekyoAbilities {
             Vfx.burst(level, Vfx.ring(0x100000, 4.5f, 26), target.position().add(0, 0.1, 0), 1, 0, 0);
             Vfx.line(level, caster.getEyePosition(), target.getEyePosition(), ILLUSION, 0.06f);
         }
-        bleed(caster);
+        glint(caster);
         sound(target, com.noirm.sound.NoirmSounds.GENJUTSU.get(), 1f, 0.71f);
         sound(target, SoundEvents.WARDEN_HEARTBEAT, 1.5f, 0.5f);
         message(caster, Component.translatable("message.noirm.genjutsu.caught", target.getDisplayName()));
@@ -494,11 +494,19 @@ public final class MangekyoAbilities {
 
     // ---------------------------------------------------------------- helpers
 
-    /** Blood from the eye: the Mangekyō's price, visible to everyone. */
-    public static void bleed(LivingEntity caster) {
+    /**
+     * The eye that gives the art catches the light: a small red glint, for everyone but the caster (it would hang in their
+     * own view). The price shows on the skin instead: {@code client/eyes/EyeMarks}.
+     */
+    public static void glint(LivingEntity caster) {
         if (caster.level() instanceof ServerLevel level) {
-            Vfx.burst(level, new net.minecraft.core.particles.DustParticleOptions(new org.joml.Vector3f(0.6f, 0f, 0f), 0.6f),
-                    caster.getEyePosition().add(0, -0.1, 0), 4, 0.08, 0);
+            Vec3 at = caster.getEyePosition().add(caster.getViewVector(1f).scale(0.32));
+            for (net.minecraft.server.level.ServerPlayer seer : level.players()) {
+                if (seer != caster && seer.distanceToSqr(at) < 48 * 48) {
+                    level.sendParticles(seer, Vfx.glow(0xFFE0E0, 0xE00018, 0.22f, 0.02f, 7), false, at.x, at.y, at.z, 1, 0, 0, 0, 0);
+                    level.sendParticles(seer, Vfx.spark(0xFF3040, 0.07f, 7), false, at.x, at.y, at.z, 3, 0.03, 0.02, 0.03, 0.05);
+                }
+            }
         }
     }
 

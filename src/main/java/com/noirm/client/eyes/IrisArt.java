@@ -6,6 +6,7 @@ import com.mojang.blaze3d.vertex.BufferUploader;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexFormat;
+import com.noirm.client.ui.Theme;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.util.Mth;
@@ -73,6 +74,34 @@ final class IrisArt {
         ring(b, g.pose().last().pose(), cx, cy, r0, r1, inner, outer, alpha);
         BufferUploader.drawWithShader(b.end());
         end();
+    }
+
+    /** A slice of a ring from angle {@code a0} to {@code a1} (radians), shaded from the inside out, its edges a hair soft. */
+    static void wedge(GuiGraphics g, float cx, float cy, float r0, float r1, float a0, float a1, int inner, int outer, float alpha) {
+        begin(g);
+        BufferBuilder b = Tesselator.getInstance().getBuilder();
+        Matrix4f m = g.pose().last().pose();
+        b.begin(VertexFormat.Mode.TRIANGLES, DefaultVertexFormat.POSITION_COLOR);
+        int n = Math.max(2, Mth.ceil(Math.abs(a1 - a0) * 14));
+        float soft = 0.6f;
+        for (int i = 0; i < n; i++) {
+            float f = a0 + (a1 - a0) * i / n, t = a0 + (a1 - a0) * (i + 1) / n;
+            arc(b, m, cx, cy, r0, r1, f, t, inner, outer, alpha);
+            arc(b, m, cx, cy, r1, r1 + soft, f, t, outer, outer & 0xFFFFFF, alpha);
+            arc(b, m, cx, cy, r0 - soft, r0, f, t, inner & 0xFFFFFF, inner, alpha);
+        }
+        BufferUploader.drawWithShader(b.end());
+        end();
+    }
+
+    private static void arc(BufferBuilder b, Matrix4f m, float cx, float cy, float r0, float r1, float a0, float a1, int inner, int outer, float alpha) {
+        float c0 = Mth.cos(a0), s0 = Mth.sin(a0), c1 = Mth.cos(a1), s1 = Mth.sin(a1);
+        point(b, m, cx + c0 * r0, cy + s0 * r0, inner, alpha);
+        point(b, m, cx + c0 * r1, cy + s0 * r1, outer, alpha);
+        point(b, m, cx + c1 * r1, cy + s1 * r1, outer, alpha);
+        point(b, m, cx + c0 * r0, cy + s0 * r0, inner, alpha);
+        point(b, m, cx + c1 * r1, cy + s1 * r1, outer, alpha);
+        point(b, m, cx + c1 * r0, cy + s1 * r0, inner, alpha);
     }
 
     /** The white of an eye with lids: an almond {@code 2 w} wide, open by {@code open} (0–1). */
@@ -163,5 +192,15 @@ final class IrisArt {
 
     private static void point(BufferBuilder b, Matrix4f m, float x, float y, int c, float alpha) {
         b.vertex(m, x, y, 0).color(c >> 16 & 0xFF, c >> 8 & 0xFF, c & 0xFF, (int) ((c >>> 24) * Mth.clamp(alpha, 0f, 1f))).endVertex();
+    }
+
+    /** A dark plate behind text, a thin line of {@code edge} above and below it. */
+    static void plate(GuiGraphics g, int x, int y, int w, int h, int edge, float alpha) {
+        int dark = Theme.alpha(0xFF08040A, 0.86f * alpha), line = Theme.alpha(edge, 0.8f * alpha);
+        g.fill(x + 1, y, x + w - 1, y + h, dark);
+        g.fill(x, y + 1, x + 1, y + h - 1, dark);
+        g.fill(x + w - 1, y + 1, x + w, y + h - 1, dark);
+        g.fill(x + 4, y, x + w - 4, y + 1, line);
+        g.fill(x + 4, y + h - 1, x + w - 4, y + h, line);
     }
 }
