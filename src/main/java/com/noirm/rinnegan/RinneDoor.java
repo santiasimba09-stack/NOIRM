@@ -140,6 +140,11 @@ public class RinneDoor extends Entity {
         return since == 0 ? 0f : Mth.clamp((level().getGameTime() + partial - since) / 22f, 0f, 1f);
     }
 
+    /** How many blocks round this door are shown in the other one, or -1 while they are still being looked at. */
+    public int shows() {
+        return sight != null && sight.done() ? sight.count() : -1;
+    }
+
     /** Ticks until it is gone. */
     public int left() {
         return (int) Math.max(0, entityData.get(UNTIL) - level().getGameTime());
@@ -210,6 +215,7 @@ public class RinneDoor extends Entity {
 
     static void hold(ServerLevel level, ChunkPos chunk, int far) {
         level.getChunkSource().addRegionTicket(TICKET, chunk, far, chunk);
+        level.resetEmptyTime(); // a world with nobody in it stops after a while: then the door on that side would stay black
     }
 
     /** The other side: once its land is there, a free place on it is found, and the second door opens. */

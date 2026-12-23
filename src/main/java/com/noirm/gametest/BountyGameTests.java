@@ -178,7 +178,10 @@ public final class BountyGameTests {
             helper.assertTrue(BingoEvents.body(e) == null, "nobody near: nobody comes");
             BingoEvents.checkNear(level, book, area.offset(30, 0, 20));
             SparringNinja n = BingoEvents.body(e);
-            helper.assertTrue(n != null && n.isAlive(), "a player near: they turn up");
+            net.minecraft.world.entity.Entity came = e.entity == null ? null : level.getEntity(e.entity);
+            helper.assertTrue(n != null && n.isAlive(), "a player near: they turn up; the page " + (e.active() ? "is at large, its body " + e.entity : "is closed")
+                    + (came instanceof SparringNinja body ? ": " + body.getHealth() + " of " + body.getMaxHealth() + " health, removed " + body.getRemovalReason() : ": " + came)
+                    + ", last seen " + e.area.toShortString() + " (here " + area.toShortString() + ")");
             helper.assertTrue(n.distanceToSqr(area.getX() + 0.5, n.getY(), area.getZ() + 0.5) <= 13 * 13, "near the area");
             helper.assertTrue(n.getDisplayName().getString().equals(e.name().getString()), "with their name: " + n.getDisplayName().getString());
             helper.assertTrue(BingoEvents.entryId(n) == e.id && e.entity.equals(n.getUUID()), "tied to the page");

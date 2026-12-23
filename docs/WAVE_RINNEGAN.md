@@ -5,7 +5,8 @@ not go short on the research". Earlier: "give me a rinnegan NOONE will ever forg
 
 - **Research and plan:** https://claude.ai/artifact/Gf4TENCszgiWuZL2fixqkv
 - **The owner's question round** (71 questions, the "Your answer" column; empty = the default in the same row):
-  https://claude.ai/artifact/DfAvKzSwYuutQ3kxAbtUjt . **Nothing under "Waits for the answers" is built before it is answered.**
+  https://claude.ai/artifact/DfAvKzSwYuutQ3kxAbtUjt . Trading places, the Hungry and the doors were built on those defaults while
+  the answers were on their way: read questions 42-43 and 54-57 again before calling them finished.
 
 **The idea.** The wheel of life: the eye is a wheel and you turn it. Rings are everywhere: the wheel on screen, the ripples in the air,
 the crater a great push leaves. Models, scenes and words are NOIRM's own; the names and roles the owner picked stay.
@@ -27,11 +28,23 @@ the crater a great push leaves. Models, scenes and words are NOIRM's own; the na
   (`world/Uprooted`) and comes back with it, also after a crash.
 - **Seen by others:** `Mangekyo.look` carries the rings and the path; `RippleView` bends the air (shader `rinne_ripple`), turns the
   world grey before a great push and leaves only the eyes in colour; `RinneSky` draws the rings over the sky.
-- **Try it:** `/noirm rinnegan give both`, `path`, `stir`, `dream 1-5`, `open`, `rested`, `push 0-1`, `moon`.
+- **Trading places** (one eye; `RinneTrade`, `client/rinnegan/TradeView`; crouch + X): what you look at up to 48 blocks off, a ring half a
+  heartbeat before, then you stand there and it stands here. The speed belongs to the place: trade with a kunai and you fly on. Three
+  in a row, then ten seconds.
+- **Doors** (one eye; `RinneDoor`, `RinneDoors`, `DoorPlaces`, `DoorSight`; crouch + Y tap: the last one, hold: the ring of six):
+  - *Places:* the other world (`world`: Nether or Overworld), the End (both once you have been there), home, three you keep.
+  - *The water:* black until the other side is known. `DoorSight` walks outwards from the other door through everything open (32 blocks)
+    and tells the client those blocks once; `DoorScene` builds them into meshes with the light of that world, `DoorRenderer` draws them
+    behind the shader `rinne_door`. So it is the real land, but a still picture: nothing moves in it.
+  - *Going through:* everybody and everything may (bosses can't), with their speed and their look turned. `DoorCrossing` (client) draws the
+    picture round the player until the real land is there: no loading screen, nobody falls.
+  - *Ground:* `RinneDoors.before` keeps off a brink; `DoorPlaces.spot` wants five steps of ground before the other door.
+- **The Hungry** (`RinneHunger`): X drinks jutsu (and people, hand on them), Y gives it back; too full and it breaks out.
+- **Try it:** `door world|end|home|1|2|3`, `keep 1-3`; `/noirm rinnegan give both`, `path`, `stir`, `dream 1-5`, `open`, `rested`, `push 0-1`, `moon`.
 
 ## Waits for the answers
 
-The other six paths, trading places and doors (one eye), the unseen shadows and stars (both), the worn body (grey hair, thin face),
+The other five paths, the unseen shadows and stars (both), the worn body (grey hair, thin face),
 who else has these eyes, how the world treats you, the Eyes screen's page, the handbook chapter, the size and price of a mastered push.
 
 ## Rules learned
@@ -41,4 +54,8 @@ who else has these eyes, how the world treats you, the Eyes screen's page, the h
 - Post shaders are rebuilt on a resource reload (`RippleView.rippleClock`), or a change can't be seen.
 - `tools/animgen/gen_anims.py` rewrites 41 files that were tuned by hand later: keep only the new `rinne_*` ones.
 - The full suite keeps about 25,000 chunks loaded: `gameTestServer` runs with 7 GB.
+- A world with nobody in it stops ticking after 300 ticks, tickets or not: call `ServerLevel.resetEmptyTime()` (`RinneDoor.hold`).
+- `RenderLevelStageEvent.AFTER_LEVEL` hands over the lens, not the camera's turn: draw things in the world at `AFTER_WEATHER` or before.
+- On the client `hasChunk` always says yes: ask `getChunkSource().getChunk(x, z, FULL, false) != null`.
+- Several ticks can pass between two pictures: what must happen before the first step in a new place goes in the tick, not the frame.
 - Tests: `RinneganGameTests` (`tools/dev/test.sh rinne`).

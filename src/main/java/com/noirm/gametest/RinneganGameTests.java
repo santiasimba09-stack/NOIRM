@@ -15,9 +15,12 @@ import com.noirm.jutsu.JutsuProjectile;
 import com.noirm.player.ShinobiCapability;
 import com.noirm.player.ShinobiData;
 import com.noirm.registry.NoirmEntities;
+import com.noirm.rinnegan.DoorPlaces;
 import com.noirm.rinnegan.LittleMoon;
 import com.noirm.rinnegan.RinneArts;
 import com.noirm.rinnegan.RinneData;
+import com.noirm.rinnegan.RinneDoor;
+import com.noirm.rinnegan.RinneDoors;
 import com.noirm.rinnegan.RinneHunger;
 import com.noirm.rinnegan.RinnePath;
 import com.noirm.rinnegan.RinneTrade;
@@ -27,10 +30,14 @@ import com.noirm.world.Destruction;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.projectile.Arrow;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.phys.Vec3;
@@ -283,6 +290,193 @@ public final class RinneganGameTests {
         RinneData.load(copy, RinneData.save(rinne));
         helper.assertTrue(copy.usedOwn() == 9, "what the eye has learned is kept");
         helper.succeed();
+    }
+
+    // ---------------------------------------------------------------- one eye: doors
+
+    @GameTest(template = "empty", batch = "noirm_rinne_door", timeoutTicks = 200)
+    public static void aDoorTakesWalkersAndArrowsWithTheWayTheyHad(GameTestHelper helper) {
+        TestKit.openHall(helper, -4, -4, 7, 24, 6);
+        ServerPlayer player = ringed(helper, RinneData.Eyes.ONE, "senju");
+        // its front looks to +z, and so do whoever goes in walk to -z
+        RinneDoor door = RinneDoor.open(player, helper.absoluteVec(new Vec3(1.5, 1, 3.5)), 0f, to(helper, 1.5, 1, 17.5), 160);
+        SparringNinja early = ninja(helper, 1.5f, 4.5f);
+        for (int i = 0; i < 6; i++) {
+            helper.runAfterDelay(1 + i, () -> early.setPos(early.position().add(0, 0, -0.4)));
+        }
+        helper.runAfterDelay(9, () -> {
+            helper.assertTrue(door.clearness(1f) > 0f || local(helper, early).z < 3, "black water is no door: " + local(helper, early));
+            early.discard();
+        });
+        SparringNinja[] walker = new SparringNinja[1];
+        Arrow[] arrow = new Arrow[1];
+        int[] open = {-1};
+        boolean[] flown = {false};
+        helper.onEachTick(() -> {
+            if (open[0] < 0 && door.clearness(0f) > 0f && door.openness(0f) > 0.9f) {
+                open[0] = (int) helper.getTick();
+                arrow[0] = new Arrow(helper.getLevel(), door.getX(), door.getY() + 2, door.getZ() + 6);
+                arrow[0].setNoGravity(true);
+                arrow[0].setDeltaMovement(0, 0, -0.9);
+                helper.getLevel().addFreshEntity(arrow[0]);
+            }
+            int t = open[0] < 0 ? -1 : (int) helper.getTick() - open[0];
+            if (t == 12) { // (only now, or the arrow would find them first)
+                helper.assertTrue(flown[0], "the arrow went in: " + local(helper, arrow[0]));
+                walker[0] = ninja(helper, 1.2f, 5.5f);
+            }
+            if (t > 12 && walker[0].position().distanceTo(door.position()) < 5) {
+                walker[0].setYRot(180f);
+                walker[0].setPos(walker[0].position().add(0, 0, -0.25));
+            }
+            RinneDoor other = door.other();
+            if (t > 0 && !flown[0] && arrow[0].position().distanceTo(door.position()) > arrow[0].position().distanceTo(other.position())) {
+                flown[0] = true;
+                Vec3 speed = arrow[0].getDeltaMovement(), front = Vec3.directionFromRotation(0, other.facing());
+                helper.assertTrue(local(helper, arrow[0]).z > 12, "the arrow flies on over there: " + local(helper, arrow[0]));
+                helper.assertTrue(speed.normalize().dot(front) > 0.98 && speed.length() > 0.7, "out of its front, as fast as before: " + speed + " by " + front);
+                arrow[0].discard();
+            }
+            if (t == 32) {
+                Vec3 out = walker[0].position().subtract(other.position()), front = Vec3.directionFromRotation(0, other.facing());
+                helper.assertTrue(out.length() < 3 && out.dot(front) > 0, "whoever walks in comes out before the other door: " + local(helper, walker[0]));
+                helper.assertTrue(Math.abs(Mth.wrapDegrees(walker[0].getYRot() - other.facing())) < 1, "and looks the way they went: " + walker[0].getYRot() + ", " + other.facing());
+                walker[0].discard();
+                door.shut();
+            }
+            if (t == 32 + RinneDoor.SHUTS + 6) {
+                helper.assertTrue(door.isRemoved() && other.isRemoved(), "both sides shut together");
+                TestKit.clearAround(helper);
+                helper.succeed();
+            }
+        });
+    }
+
+    @GameTest(template = "empty", batch = "noirm_rinne_door_player", timeoutTicks = 160)
+    public static void aPlayerStepsOutWhereTheirStepWasGoing(GameTestHelper helper) {
+        TestKit.openHall(helper, -4, -4, 7, 24, 6);
+        ServerPlayer player = ringed(helper, RinneData.Eyes.ONE, "senju");
+        RinneDoor door = RinneDoor.open(player, helper.absoluteVec(new Vec3(1.5, 1, 3.5)), 0f, to(helper, 1.5, 1, 17.5), 160);
+        boolean[] done = {false};
+        helper.onEachTick(() -> {
+            if (done[0] || door.clearness(0f) <= 0f) {
+                return;
+            }
+            done[0] = true;
+            RinneDoor other = door.other();
+            player.moveTo(door.getX() + 0.5, door.getY(), door.getZ() - 0.3, 170f, 12f); // a third of a block past the water, a little to one side
+            player.fallDistance = 7f;
+            door.through(player, true);
+            Vec3 out = player.position().subtract(other.position()), front = Vec3.directionFromRotation(0, other.facing());
+            helper.assertTrue(Math.abs(out.dot(front) - 0.3) < 0.02 && Math.abs(out.length() - Math.hypot(0.3, 0.5)) < 0.02, "the same step goes on: " + out + " before " + front);
+            helper.assertTrue(Math.abs(Mth.wrapDegrees(player.getYRot() - other.facing() + 10f)) < 0.5f && player.getXRot() == 12f, "and the same look: " + player.getYRot() + ", " + other.facing());
+            helper.assertTrue(player.fallDistance == 0f, "nobody lands hard behind a door");
+            door.shut();
+            TestKit.clearAround(helper);
+            helper.succeed();
+        });
+    }
+
+    /** What the water shows is what stands there: of a closed room its walls, and nothing behind them. */
+    @GameTest(template = "empty", batch = "noirm_rinne_door_sight", timeoutTicks = 200)
+    public static void theWaterShowsTheRoomBehindAndNoMore(GameTestHelper helper) {
+        TestKit.openHall(helper, -4, -4, 7, 24, 8);
+        for (BlockPos at : BlockPos.betweenClosed(new BlockPos(-2, 0, 14), new BlockPos(5, 7, 21))) { // two thick, five by five by four inside
+            boolean in = at.getX() >= -1 && at.getX() <= 3 && at.getZ() >= 16 && at.getZ() <= 20 && at.getY() >= 1 && at.getY() <= 4;
+            helper.setBlock(at, in ? Blocks.AIR : Blocks.STONE);
+        }
+        ServerPlayer player = ringed(helper, RinneData.Eyes.ONE, "senju");
+        RinneDoor door = RinneDoor.open(player, helper.absoluteVec(new Vec3(1.5, 1, 3.5)), 0f, to(helper, 1.5, 1, 18.5), 160);
+        boolean[] done = {false};
+        helper.onEachTick(() -> {
+            if (!done[0] && door.clearness(0f) > 0f) {
+                done[0] = true;
+                helper.assertTrue(door.other().shows() == 2 * 25 + 4 * 20, "floor, roof and four walls: " + door.other().shows());
+                door.shut();
+                for (BlockPos at : BlockPos.betweenClosed(new BlockPos(-2, 1, 14), new BlockPos(5, 7, 21))) {
+                    helper.setBlock(at, Blocks.AIR);
+                }
+                TestKit.clearAround(helper);
+                helper.succeed();
+            }
+        });
+    }
+
+    /** A world with nobody in it stands still after a quarter of a minute; a door wakes it all the same. */
+    @GameTest(template = "empty", batch = "noirm_rinne_door_end", timeoutTicks = 1200)
+    public static void aDoorOpensToAWorldWithNobodyInIt(GameTestHelper helper) {
+        TestKit.openHall(helper, -4, -4, 7, 7, 6);
+        ServerPlayer player = ringed(helper, RinneData.Eyes.ONE, "senju");
+        ServerLevel end = helper.getLevel().getServer().getLevel(Level.END);
+        RinneDoor[] door = new RinneDoor[1];
+        boolean[] done = {false};
+        helper.runAfterDelay(320, () -> {
+            for (int x = 1; x <= 5; x++) { // ticks run faster than the clock here: the land is made before
+                for (int z = -2; z <= 2; z++) {
+                    end.getChunk(x, z);
+                }
+            }
+            door[0] = RinneDoor.open(player, helper.absoluteVec(new Vec3(1.5, 1, 4.5)), 180f, new DoorPlaces.Goal(Level.END, new Vec3(62.5, 62, 0.5), false), 600);
+        });
+        helper.onEachTick(() -> {
+            if (!done[0] && door[0] != null && door[0].clearness(0f) > 0f) {
+                done[0] = true;
+                helper.assertTrue(door[0].other().level() == end && door[0].other().shows() > 200, "the island is seen: " + door[0].other().shows());
+                door[0].shut();
+                TestKit.clearAround(helper);
+                helper.succeed();
+            }
+        });
+    }
+
+    @GameTest(template = "empty", batch = "noirm_rinne_door_rules", timeoutTicks = 60)
+    public static void theEyeKeepsThreePlacesAndRestsAfterADoor(GameTestHelper helper) {
+        TestKit.openHall(helper, -4, -4, 7, 12, 6);
+        ServerPlayer player = ringed(helper, RinneData.Eyes.ONE, "senju");
+        ShinobiData data = data(player);
+        RinneData rinne = data.eyes().rinne();
+        ServerLevel level = helper.getLevel();
+        player.setYRot(0f);
+        player.setOnGround(true);
+        RinneDoors.ask(player, data, 4); // the second of the kept ones is empty
+        DoorPlaces.Place kept = DoorPlaces.of(player, rinne).get(4);
+        helper.assertTrue(kept.known() && kept.at().equals(player.blockPosition()) && RinneDoor.of(level, player.getUUID()) == null, "an empty window keeps the place, and opens nothing: " + kept);
+        RinneData copy = new RinneData();
+        RinneData.load(copy, RinneData.save(rinne));
+        helper.assertTrue(DoorPlaces.of(player, copy).get(4).equals(kept), "it is remembered");
+        float chakra = data.getChakra();
+        RinneDoors.ask(player, data, 4);
+        RinneDoor door = RinneDoor.of(level, player.getUUID());
+        helper.assertTrue(door != null && data.getChakra() < chakra && rinne.doorRest(level.getGameTime()) > 0, "now it opens, and the eye rests after it");
+        helper.assertTrue(door.position().distanceTo(player.position()) > 2.5, "three steps before you: " + door.position().distanceTo(player.position()));
+        RinneDoors.ask(player, data, 4);
+        helper.assertTrue(RinneDoor.of(level, player.getUUID()) == door, "no second one while it rests");
+        RinneDoors.forget(player, data, 4);
+        helper.assertFalse(DoorPlaces.of(player, rinne).get(4).known(), "a kept place can be let go");
+        door.discard();
+        // at a brink the door stands where there is still ground
+        for (BlockPos at : BlockPos.betweenClosed(new BlockPos(-4, -5, 3), new BlockPos(7, 0, 12))) {
+            helper.setBlock(at, Blocks.AIR);
+        }
+        player.moveTo(helper.absoluteVec(new Vec3(1.5, 1, 1.2)));
+        player.setYRot(0f);
+        player.setOnGround(true);
+        RinneDoor near = RinneDoors.open(player, kept, 40);
+        helper.assertTrue(near != null && local(helper, near).z < 3 && local(helper, near).y > 0.9, "on the last of the ground: " + (near == null ? null : local(helper, near)));
+        near.discard();
+        for (BlockPos at : BlockPos.betweenClosed(new BlockPos(-4, 0, 3), new BlockPos(7, 0, 12))) {
+            helper.setBlock(at, Blocks.STONE);
+        }
+        TestKit.clearAround(helper);
+        helper.succeed();
+    }
+
+    private static DoorPlaces.Goal to(GameTestHelper helper, double x, double y, double z) {
+        return new DoorPlaces.Goal(helper.getLevel().dimension(), helper.absoluteVec(new Vec3(x, y, z)), true);
+    }
+
+    private static Vec3 local(GameTestHelper helper, net.minecraft.world.entity.Entity e) {
+        return e.position().subtract(helper.absoluteVec(Vec3.ZERO));
     }
 
     // ---------------------------------------------------------------- the hungry

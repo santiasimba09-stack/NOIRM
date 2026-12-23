@@ -119,19 +119,38 @@ public final class RinneDoors {
         }
     }
 
-    /** Where a door can stand before {@code player}: on the ground there, or in the air where there is none. Null: no room. */
+    /** Where a door can stand before {@code player}: where they can walk to it, or else in the air where there is no ground. Null: no room. */
     static Vec3 before(ServerPlayer player) {
         ServerLevel level = player.serverLevel();
-        Vec3 way = Vec3.directionFromRotation(0, player.getYRot());
-        for (double far : new double[] {2.9, 2.3, 1.7}) {
-            Vec3 at = player.position().add(way.scale(far));
-            double y = floor(level, at);
-            Vec3 stands = new Vec3(at.x, Double.isNaN(y) ? player.getY() : y, at.z);
-            if (level.noCollision(player, new AABB(stands.x - 0.45, stands.y + 0.05, stands.z - 0.45, stands.x + 0.45, stands.y + 2.4, stands.z + 0.45))) {
-                return stands;
+        Vec3 way = Vec3.directionFromRotation(0, player.getYRot()), foot = player.position();
+        for (int i = player.onGround() ? 0 : 1; i < 2; i++) {
+            for (double far : new double[] {2.9, 2.3, 1.7, 1.2}) {
+                if (i == 0 && !leads(level, foot, way, far)) {
+                    continue; // a brink on the way: nearer, then
+                }
+                Vec3 at = foot.add(way.scale(far));
+                double y = floor(level, at);
+                Vec3 stands = new Vec3(at.x, Double.isNaN(y) ? foot.y : y, at.z);
+                if (level.noCollision(player, new AABB(stands.x - 0.45, stands.y + 0.05, stands.z - 0.45, stands.x + 0.45, stands.y + 2.4, stands.z + 0.45))) {
+                    return stands;
+                }
             }
         }
         return null;
+    }
+
+    /** Does the ground lead {@code far} blocks on, with no step deeper than one block? */
+    private static boolean leads(ServerLevel level, Vec3 foot, Vec3 way, double far) {
+        double y = foot.y;
+        for (double d = 0.4; d <= far + 0.2; d += 0.4) {
+            Vec3 at = foot.add(way.scale(d));
+            double next = floor(level, new Vec3(at.x, y, at.z));
+            if (Double.isNaN(next) || y - next > 1.05) {
+                return false;
+            }
+            y = next;
+        }
+        return true;
     }
 
     private static double floor(ServerLevel level, Vec3 at) {

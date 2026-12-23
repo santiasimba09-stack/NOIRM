@@ -59,6 +59,9 @@ public final class DoorPlaces {
     /** And what it found: the ground, and the way the door looks there. */
     public record Spot(Vec3 at, float facing) {}
 
+    /** So many steps of ground are looked for before the other door. */
+    private static final int WALK = 5;
+
     private DoorPlaces() {}
 
     // ---------------------------------------------------------------- the ring
@@ -138,7 +141,7 @@ public final class DoorPlaces {
         }
         int low = Math.max(level.getMinBuildHeight() + 1, roof ? 32 : want.getY() - 24), high = roof ? 112 : Math.min(level.getMaxBuildHeight() - 6, want.getY() + 24);
         BlockPos best = null;
-        double least = Double.MAX_VALUE;
+        double least = Double.MAX_VALUE, brink = goal.exact() ? 4 : 64;
         BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos();
         for (int dx = -14; dx <= 14; dx++) {
             for (int dz = -14; dz <= 14; dz++) {
@@ -151,8 +154,16 @@ public final class DoorPlaces {
                     if (!ground(level, at)) {
                         continue;
                     }
-                    if (room(level, at, Direction.SOUTH) || room(level, at, Direction.WEST)) {
-                        least = far;
+                    boolean south = room(level, at, Direction.SOUTH), west = room(level, at, Direction.WEST);
+                    if (!south && !west) {
+                        continue;
+                    }
+                    // somebody comes out of it walking: a brink right before it is worth looking eight blocks further for
+                    // (two at a place that was chosen, or the door to one's own bedroom would stand in the street)
+                    boolean walks = south && (walk(level, at, Direction.SOUTH) >= WALK || walk(level, at, Direction.NORTH) >= WALK)
+                            || west && (walk(level, at, Direction.WEST) >= WALK || walk(level, at, Direction.EAST) >= WALK);
+                    if (walks || far + brink < least) {
+                        least = walks ? far : far + brink;
                         best = at.immutable();
                     }
                 }
@@ -165,7 +176,7 @@ public final class DoorPlaces {
         Direction faces = Direction.SOUTH;
         double most = -1;
         for (Direction side : Direction.Plane.HORIZONTAL) { // it looks the way there is most to see
-            double much = room(level, best, side) ? view(level, eye, side) : 0;
+            double much = room(level, best, side) ? view(level, eye, side) * (walk(level, best, side) >= WALK ? 1 : 0.2) : 0;
             if (much > most) {
                 most = much;
                 faces = side;
@@ -203,6 +214,20 @@ public final class DoorPlaces {
             }
         }
         return true;
+    }
+
+    /** How many steps one can go on from there towards {@code side}, up or down no more than a block at each. */
+    private static int walk(ServerLevel level, BlockPos at, Direction side) {
+        BlockPos foot = at;
+        for (int i = 1; i <= WALK; i++) {
+            BlockPos next = foot.relative(side);
+            next = ground(level, next) ? next : ground(level, next.below()) ? next.below() : ground(level, next.above()) ? next.above() : null;
+            if (next == null || !free(level, next.above())) {
+                return i - 1;
+            }
+            foot = next;
+        }
+        return WALK;
     }
 
     /** How good the view is: land some way off counts for more than a wall at one's nose, and more than nothing at all. */

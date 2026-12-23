@@ -290,7 +290,17 @@ public final class WoodReleaseGameTests {
         Vec3 swing = colossus.strikeHand(0, WoodColossus.strikeStart(0) + WoodColossus.STRIKE_LAND + 1);
         helper.assertTrue(swing != null && swing.distanceTo(colossus.fistTarget(0)) < 2, "the drawn fist lands where it hits");
         int lands = WoodColossus.strikeStart(0) + WoodColossus.STRIKE_LAND;
-        helper.runAfterDelay(lands - 2, () -> helper.assertTrue(enemy.getHealth() == enemy.getMaxHealth(), "nothing before the fist lands"));
+        StringBuilder early = new StringBuilder(); // whatever hurts the enemy, and when
+        java.util.function.Consumer<net.minecraftforge.event.entity.living.LivingDamageEvent> hurt = e -> {
+            if (e.getEntity() == enemy) {
+                early.append(String.format(java.util.Locale.ROOT, " %.1f at %d by %s;", e.getAmount(), helper.getTick(), e.getSource()));
+            }
+        };
+        var hurtListener = TestKit.listen(helper, net.minecraftforge.event.entity.living.LivingDamageEvent.class, lands - 1, hurt);
+        helper.runAfterDelay(lands - 2, () -> {
+            net.minecraftforge.common.MinecraftForge.EVENT_BUS.unregister(hurtListener);
+            helper.assertTrue(early.isEmpty(), "nothing before the fist lands (at " + lands + "), but" + early);
+        });
         helper.runAfterDelay(lands + 2, () -> {
             helper.assertTrue(enemy.getHealth() < enemy.getMaxHealth() || !enemy.isAlive(), "the fist crushes the enemy");
             helper.assertTrue(caster.getHealth() == caster.getMaxHealth(), "the caster is never hit");
