@@ -119,6 +119,10 @@ public final class RinneArts {
     private static void own(ServerPlayer player, ShinobiData data, int which, boolean down) {
         if (data.eyes().rinne().eyes() == RinneData.Eyes.ONE && which == 2) {
             RinneTrade.press(player, data, down);
+        } else if (data.eyes().rinne().eyes() == RinneData.Eyes.ONE) {
+            if (down) { // the ring of places is the client's; a bare press opens the last door again
+                RinneDoors.ask(player, data, -1);
+            }
         } else if (down) {
             Rinnegan.tell(player, data.eyes().rinne().eyes() == RinneData.Eyes.BORROWED ? "message.noirm.rinnegan.no_own" : "message.noirm.rinnegan.not_yet");
         }

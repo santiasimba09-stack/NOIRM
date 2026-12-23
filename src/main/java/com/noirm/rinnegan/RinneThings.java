@@ -16,6 +16,10 @@ public final class RinneThings {
             () -> EntityType.Builder.<LittleMoon>of(LittleMoon::new, MobCategory.MISC).sized(1f, 1f).clientTrackingRange(20).updateInterval(20).fireImmune()
                     .build(Noirm.id("little_moon").toString()));
 
+    public static final RegistryObject<EntityType<RinneDoor>> DOOR = ENTITIES.register("rinne_door",
+            () -> EntityType.Builder.<RinneDoor>of(RinneDoor::new, MobCategory.MISC).sized(2.7f, 3.8f).clientTrackingRange(8).updateInterval(20).fireImmune()
+                    .build(Noirm.id("rinne_door").toString()));
+
     private RinneThings() {}
 
     public static void register(IEventBus bus) {

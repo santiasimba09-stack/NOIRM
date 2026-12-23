@@ -113,6 +113,8 @@ public final class PathWheel extends Screen implements NoirmStyled {
             if (ClientRinne.state().which() == RinneData.Eyes.ONE) {
                 Component own = Component.translatable("screen.noirm.path_wheel.own.one", FIRST.getTranslatedKeyMessage(), ClientRinne.trades());
                 g.drawString(font, own, Math.round(cx - font.width(own) / 2f), Math.round(cy + outer() * 1.29f + 17), Theme.alpha(0xFFCDBEFF, alpha), true);
+                Component door = Component.translatable("screen.noirm.path_wheel.own.door", SECOND.getTranslatedKeyMessage());
+                g.drawString(font, door, Math.round(cx - font.width(door) / 2f), Math.round(cy + outer() * 1.29f + 29), Theme.alpha(0xFFCDBEFF, alpha), true);
             }
         }
         Component other = Component.translatable("screen.noirm.path_wheel.other");
@@ -246,6 +248,10 @@ public final class PathWheel extends Screen implements NoirmStyled {
         private static final boolean[] DOWN = new boolean[2];
         /** Which power each key began: crouched, they are the eyes' own. */
         private static final int[] BEGAN = new int[2];
+        /** The second key held for this long, crouched, turns the ring of places; a shorter press opens the last door again. */
+        private static final int RING = 5;
+        /** Ticks it has been held for that, -1 not. */
+        private static int ring = -1;
 
         private PathKeys() {}
 
@@ -273,7 +279,26 @@ public final class PathWheel extends Screen implements NoirmStyled {
             if (BEGAN[which] == 2) {
                 TradeView.hold(down);
             }
+            if (BEGAN[which] == 3 && ClientRinne.state().which() == RinneData.Eyes.ONE) {
+                if (down) {
+                    ring = 0;
+                } else if (ring >= 0) {
+                    ring = -1;
+                    if (mc.screen == null) {
+                        again(mc);
+                    }
+                }
+                return;
+            }
             NoirmNetwork.sendToServer(new RinnePackets.Press(BEGAN[which], down));
+        }
+
+        private static void again(Minecraft mc) {
+            if (DoorWheel.again()) {
+                NoirmNetwork.sendToServer(new RinnePackets.Say(RinnePackets.Say.DOOR, -1));
+            } else {
+                mc.setScreen(new DoorWheel()); // none has been opened yet: which one?
+            }
         }
 
         @SubscribeEvent
@@ -288,6 +313,10 @@ public final class PathWheel extends Screen implements NoirmStyled {
             boolean second = may && (clicked(SECOND) | SECOND.isDown()) && (DOWN[1] || ours(SECOND));
             key(mc, 0, first);
             key(mc, 1, second);
+            if (ring >= 0 && ++ring > RING) {
+                ring = -1;
+                mc.setScreen(new DoorWheel());
+            }
         }
     }
 

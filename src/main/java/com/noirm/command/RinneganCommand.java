@@ -3,13 +3,16 @@ package com.noirm.command;
 import com.mojang.brigadier.arguments.FloatArgumentType;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
+import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.noirm.Noirm;
 import com.noirm.clan.Nature;
 import com.noirm.player.ShinobiData;
+import com.noirm.rinnegan.DoorPlaces;
 import com.noirm.rinnegan.LittleMoon;
 import com.noirm.rinnegan.RinneArts;
 import com.noirm.rinnegan.RinneData;
+import com.noirm.rinnegan.RinneDoors;
 import com.noirm.rinnegan.RinneHunger;
 import com.noirm.rinnegan.RinnePath;
 import com.noirm.rinnegan.RinneTrade;
@@ -63,8 +66,33 @@ public final class RinneganCommand {
                                 .then(Commands.argument("nature", StringArgumentType.word()).suggests((ctx, b) -> SharedSuggestionProvider.suggest(
                                         Arrays.stream(Nature.values()).map(n -> n.name().toLowerCase(Locale.ROOT)), b)).executes(ctx ->
                                         feed(ctx.getSource(), FloatArgumentType.getFloat(ctx, "chakra"), nature(StringArgumentType.getString(ctx, "nature")))))))
+                .then(doors()).then(Commands.literal("keep").requires(s -> s.hasPermission(Cmd.CHEATS))
+                        .then(Commands.argument("number", IntegerArgumentType.integer(1, DoorPlaces.KEEPS)).executes(ctx ->
+                                keep(ctx.getSource(), IntegerArgumentType.getInteger(ctx, "number")))))
                 .then(Commands.literal("moon").requires(s -> s.hasPermission(Cmd.CHEATS)).executes(ctx -> moon(ctx.getSource(), null))
                         .then(Commands.argument("over", Vec3Argument.vec3()).executes(ctx -> moon(ctx.getSource(), Vec3Argument.getVec3(ctx, "over")))))));
+    }
+
+    private static LiteralArgumentBuilder<CommandSourceStack> doors() {
+        String[] names = {"world", "end", "home", "1", "2", "3"};
+        var door = Commands.literal("door").requires(s -> s.hasPermission(Cmd.CHEATS));
+        for (int i = 0; i < names.length; i++) {
+            int which = i;
+            door.then(Commands.literal(names[i]).executes(ctx -> door(ctx.getSource(), which)));
+        }
+        return door;
+    }
+
+    private static int door(CommandSourceStack source, int which) throws CommandSyntaxException {
+        ServerPlayer player = Cmd.player(source);
+        DoorPlaces.Place place = DoorPlaces.of(player, Cmd.data(source).eyes().rinne()).get(which);
+        return place.known() && RinneDoors.open(player, place, RinneDoors.STAYS_LONG) != null ? Cmd.ok(source, "command.noirm.rinnegan.door", RinneDoors.name(place))
+                : Cmd.fail(source, "command.noirm.rinnegan.no_door");
+    }
+
+    private static int keep(CommandSourceStack source, int number) throws CommandSyntaxException {
+        RinneDoors.keep(Cmd.player(source), Cmd.data(source), 2 + number);
+        return 1;
     }
 
     private static int show(CommandSourceStack source) throws CommandSyntaxException {

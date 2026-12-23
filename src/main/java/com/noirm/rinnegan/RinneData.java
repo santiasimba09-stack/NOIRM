@@ -51,6 +51,10 @@ public final class RinneData {
     /** Trades made since the eye last rested, and when it will have rested (game time). */
     private int trades, tradeFor = RinneTrade.REST;
     private long tradesBack;
+    /** The places the eye keeps for its doors, where the last one led (a number on the ring), and when the next may open. */
+    private final DoorPlaces.Place[] kept = new DoorPlaces.Place[DoorPlaces.KEEPS];
+    private int lastDoor, doorFor = RinneDoors.REST;
+    private long doorBack;
 
     public Eyes eyes() {
         return eyes;
@@ -150,6 +154,7 @@ public final class RinneData {
         }
         trades = 0;
         tradesBack = 0;
+        doorBack = 0;
     }
 
     public int usedOwn() {
@@ -186,6 +191,34 @@ public final class RinneData {
         tradeFor = Math.max(1, rest);
     }
 
+    /** One of the {@link DoorPlaces#KEEPS} places the eye keeps, or null. */
+    public DoorPlaces.Place kept(int i) {
+        return kept[i];
+    }
+
+    public void keep(int i, DoorPlaces.Place place) {
+        kept[i] = place;
+    }
+
+    public int lastDoor() {
+        return lastDoor;
+    }
+
+    /** A door to number {@code which} of the ring was opened; the next one may in {@code rest} ticks. */
+    public void opened(int which, long now, int rest) {
+        lastDoor = which;
+        doorBack = now + rest;
+        doorFor = Math.max(1, rest);
+    }
+
+    public int doorRest(long now) {
+        return (int) Mth.clamp(doorBack - now, 0, Integer.MAX_VALUE);
+    }
+
+    public int doorFor() {
+        return doorFor;
+    }
+
     CompoundTag save() {
         CompoundTag tag = new CompoundTag();
         tag.putString("Eyes", eyes.key());
@@ -198,6 +231,8 @@ public final class RinneData {
         tag.putLong("LastMend", lastMend);
         tag.putIntArray("Used", used);
         tag.putInt("Own", own);
+        tag.put("Kept", DoorPlaces.save(kept));
+        tag.putInt("LastDoor", lastDoor);
         return tag;
     }
 
@@ -211,6 +246,8 @@ public final class RinneData {
         paid = Math.max(0f, tag.getFloat("Paid"));
         lastMend = tag.contains("LastMend") ? tag.getLong("LastMend") : -1;
         own = tag.getInt("Own");
+        DoorPlaces.load(kept, tag.getList("Kept", net.minecraft.nbt.Tag.TAG_COMPOUND));
+        lastDoor = Mth.clamp(tag.getInt("LastDoor"), 0, 2 + DoorPlaces.KEEPS);
         int[] saved = tag.getIntArray("Used");
         System.arraycopy(saved, 0, used, 0, Math.min(saved.length, used.length));
     }

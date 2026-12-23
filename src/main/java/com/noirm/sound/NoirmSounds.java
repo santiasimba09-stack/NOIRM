@@ -101,6 +101,10 @@ public final class NoirmSounds {
     public static final RegistryObject<SoundEvent> RINNE_TRADE = register("rinne.trade");
     public static final RegistryObject<SoundEvent> RINNE_SWALLOW = register("rinne.swallow");
     public static final RegistryObject<SoundEvent> RINNE_GIVE = register("rinne.give");
+    public static final RegistryObject<SoundEvent> RINNE_DOOR = register("rinne.door");
+    public static final RegistryObject<SoundEvent> RINNE_DOOR_LOOP = register("rinne.door_loop");
+    public static final RegistryObject<SoundEvent> RINNE_DOOR_THROUGH = register("rinne.door_through");
+    public static final RegistryObject<SoundEvent> RINNE_DOOR_SHUT = register("rinne.door_shut");
     public static final RegistryObject<SoundEvent> SUSANOO_RAISE = register("susanoo.raise");
     public static final RegistryObject<SoundEvent> SUSANOO_GROW = register("susanoo.grow");
     public static final RegistryObject<SoundEvent> SUSANOO_SWING = register("susanoo.swing");

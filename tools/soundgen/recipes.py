@@ -1701,6 +1701,67 @@ def rinne_give(rng, v):
     return reverb(saturate(x, 1.6), rng, 1.6, 0.45, wet=0.22, brightness=2600)
 
 
+def rinne_door(rng, v):
+    """A hole is turned open in the air: stone dragged round in a circle, water that rises to fill it and comes to rest."""
+    p = vary(rng, 0.03)
+    dur = 2.9
+    x = np.zeros(samples(dur))
+    d = 0.95
+    t = t_axis(d)
+    drag = bandpass(brown(d, rng), 90, 900) * (0.55 + 0.45 * np.abs(np.sin(2 * np.pi * (5 + 7 * t) * t))) * env_points(d, [(0, 0), (0.06, 0.8), (0.7, 1), (d, 0)])
+    place(x, saturate(drag * 1.6, 2.2), 0, 0.85)
+    place(x, sine(glide(38 * p, 82 * p, d)) * env_swell(d, 0.86, 1.8), 0, 0.9)
+    water = sweep_filter(pink(1.2, rng), np.geomspace(260, 1900, samples(1.2)), q=2.2) * env_points(1.2, [(0, 0), (0.55, 1), (0.8, 0.5), (1.2, 0)])
+    place(x, water, samples(0.35), 0.75)
+    place(x, grains(1.5, rng, 26, lambda r: bubble(r.uniform(240, 900) * p, 0.10, r.uniform(1.4, 2.4), r.uniform(0.02, 0.05)) * r.uniform(0.2, 0.8),
+                    density_env=lambda u: np.exp(-((u - 0.35) / 0.3) ** 2)), samples(0.5), 0.42)
+    place(x, thump(118 * p, 44 * p, 0.5, 0.12), samples(0.84), 1.0)
+    place(x, _bowl(165 * p, 2.0, rng, 0.02, 0.8), samples(0.84), 0.55)
+    place(x, _bowl(247 * p, 1.8, rng, 0.02, 0.7), samples(0.94), 0.32)
+    return reverb(x, rng, 2.0, 0.6, wet=0.26, brightness=3000)
+
+
+def rinne_door_loop(rng, v):
+    """It stands open (a seamless loop): still, deep water, a bowl's rim rubbed very slowly, air that comes from somewhere else."""
+    dur = 6.0
+    t = t_axis(dur)
+    x = np.zeros_like(t)
+    for f, a, beats in ((82.5, 0.5, 2), (123.5, 0.34, 3), (165, 0.20, 5), (247.5, 0.10, 4)):
+        whole = round(f * dur) / dur
+        x += a * np.sin(2 * np.pi * whole * t) * (0.62 + 0.38 * np.sin(2 * np.pi * (beats / dur) * t + beats))
+    air = bandpass(pink(dur, rng, circular=True), 260, 1500, circular=True) * (0.5 + 0.5 * np.sin(2 * np.pi * (1 / dur) * t))
+    deep = lowpass(brown(dur, rng, circular=True), 190, circular=True) * (0.7 + 0.3 * np.sin(2 * np.pi * (2 / dur) * t + 1))
+    drops = grains(dur, rng, 1.1, lambda r: bubble(r.uniform(420, 980), 0.14, r.uniform(1.5, 2.2), 0.035) * r.uniform(0.2, 0.7), wrap=True)
+    return loopify(x * 0.42 + air * 0.16 + deep * 0.55 + drops * 0.20)
+
+
+def rinne_door_through(rng, v):
+    """Somebody goes through the water: it closes over them, all sound is gone for a blink, and they are out."""
+    p = vary(rng, 0.05)
+    x = np.zeros(samples(1.1))
+    place(x, sweep_filter(pink(0.26, rng) + 0.3 * white(0.26, rng), np.geomspace(2600, 280, samples(0.26)), q=1.7) * env_points(0.26, [(0, 0), (0.02, 1), (0.2, 0.7), (0.26, 0)]), 0, 0.95)
+    place(x, thump(130 * p, 46 * p, 0.3, 0.07), samples(0.03), 1.0)
+    place(x, sweep_filter(pink(0.45, rng) + 0.3 * white(0.45, rng), np.geomspace(320, 3300, samples(0.45)), q=1.5) * env_points(0.45, [(0, 0), (0.03, 0.9), (0.14, 0.5), (0.45, 0)]), samples(0.31), 0.7)
+    for i in range(7):
+        place(x, bubble(rng.uniform(380, 1300) * p, 0.09, rng.uniform(1.5, 2.6), rng.uniform(0.015, 0.035)), samples(0.33 + rng.uniform(0, 0.30)), rng.uniform(0.12, 0.3))
+    place(x, _bowl(330 * p, 0.8, rng, 0.0, 0.24), samples(0.31), 0.18)
+    return reverb(x, rng, 1.0, 0.35, wet=0.2, brightness=3600)
+
+
+def rinne_door_shut(rng, v):
+    """The iris turns shut: the water runs out of the round and one stone sits on another."""
+    p = vary(rng, 0.03)
+    dur = 1.9
+    x = np.zeros(samples(dur))
+    place(x, sweep_filter(pink(0.72, rng), np.geomspace(1700, 210, samples(0.72)), q=2.6) * env_points(0.72, [(0, 0), (0.05, 0.8), (0.6, 1), (0.72, 0)]), 0, 0.8)
+    place(x, sine(glide(96 * p, 40 * p, 0.7)) * env_swell(0.7, 0.66, 1.6), 0, 0.8)
+    at = 0.69
+    place(x, modal([92 * p, 171 * p, 263 * p, 410 * p], [0.14, 0.09, 0.05, 0.03], [1, 0.7, 0.4, 0.25], 0.5, rng), samples(at), 1.1)
+    place(x, crack(rng, 0.08, 160, 2200, 0.012), samples(at), 0.6)
+    place(x, _bowl(110 * p, 1.2, rng, 0.0, 0.45), samples(at), 0.35)
+    return reverb(x, rng, 1.6, 0.5, wet=0.24, brightness=2400)
+
+
 SOUNDS = {
     "seal.clap": (seal_clap, 4, -4.0, False),
     "seal.complete": (seal_complete, 3, -3.0, False),
@@ -1785,6 +1846,10 @@ SOUNDS = {
     "rinne.trade": (rinne_trade, 3, -2.0, False),
     "rinne.swallow": (rinne_swallow, 4, -3.5, False),
     "rinne.give": (rinne_give, 2, -1.2, False),
+    "rinne.door": (rinne_door, 2, -2.0, False),
+    "rinne.door_loop": (rinne_door_loop, 1, -9.0, True),
+    "rinne.door_through": (rinne_door_through, 3, -3.0, False),
+    "rinne.door_shut": (rinne_door_shut, 2, -2.5, False),
     "susanoo.raise": (susanoo_raise, 2, -0.8, False),
     "susanoo.grow": (susanoo_grow, 2, -1.0, False),
     "susanoo.swing": (susanoo_swing, 4, -1.5, False),

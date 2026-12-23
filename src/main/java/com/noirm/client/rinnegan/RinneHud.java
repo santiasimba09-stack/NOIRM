@@ -56,6 +56,9 @@ public final class RinneHud {
                 IrisArt.halo(g, px, py, 0, 1.9f, 0xC0100B1E, 0xC0100B1E, 1f);
                 IrisArt.halo(g, px, py, 0, 1.3f, i < left ? 0xFFF1EBFF : 0xFF4A4266, i < left ? 0xFFCDBEFF : 0xFF4A4266, 1f);
             }
+            float dx = x + w + gap + w / 2f + 15, dy = y + h + 4f, door = DoorWheel.rest(); // and the next door
+            IrisArt.halo(g, dx, dy, 0, 3.4f, 0xC0100B1E, 0xC0100B1E, 1f);
+            IrisArt.wedge(g, dx, dy, 1.7f, 2.7f, -Mth.HALF_PI, -Mth.HALF_PI + Mth.TWO_PI * (1 - door), door > 0 ? 0xFF7A7096 : 0xFFF1EBFF, door > 0 ? 0xFF7A7096 : 0xFFCDBEFF, 1f);
             if (left < RinneTrade.THREE) {
                 IrisArt.wedge(g, x + w + gap + w / 2f, y + h + 4f, 8.2f, 9.2f, 0.25f, 0.25f + (Mth.PI - 0.5f) * (1 - rests), 0xFF9A8CC8, 0xFF9A8CC8, 1f);
             }

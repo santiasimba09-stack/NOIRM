@@ -397,7 +397,10 @@ public final class Rinnegan {
     // ---------------------------------------------------------------- telling the client
 
     public static void send(ServerPlayer player) {
-        ShinobiCapability.get(player).ifPresent(data -> NoirmNetwork.sendToPlayer(player, RinnePackets.State.of(player, data)));
+        ShinobiCapability.get(player).ifPresent(data -> {
+            NoirmNetwork.sendToPlayer(player, RinnePackets.State.of(player, data));
+            RinneDoors.send(player, data.eyes().rinne());
+        });
     }
 
     @SubscribeEvent

@@ -4,7 +4,9 @@ import com.noirm.client.rinnegan.ClientRinne;
 import com.noirm.player.ShinobiCapability;
 import com.noirm.player.ShinobiData;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
@@ -46,6 +48,12 @@ public final class RinnePackets {
                 .encoder(Given::encode).decoder(Given::decode).consumerMainThread(Given::handle).add();
         channel.messageBuilder(Hoard.class, id++, NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(Hoard::encode).decoder(Hoard::decode).consumerMainThread(Hoard::handle).add();
+        channel.messageBuilder(Doors.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(Doors::encode).decoder(Doors::decode).consumerMainThread(Doors::handle).add();
+        channel.messageBuilder(DoorView.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(DoorView::encode).decoder(DoorView::decode).consumerMainThread(DoorView::handle).add();
+        channel.messageBuilder(DoorPass.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(DoorPass::encode).decoder(DoorPass::decode).consumerMainThread(DoorPass::handle).add();
         return id;
     }
 
@@ -303,6 +311,78 @@ public final class RinnePackets {
         }
     }
 
+    /** The ring of places a door can lead to, which one the last door led to, and how long the eye rests before the next. */
+    public record Doors(List<DoorPlaces.Place> places, int last, int rest, int restFor) {
+        void encode(FriendlyByteBuf buf) {
+            buf.writeCollection(places, (b, place) -> {
+                b.writeEnum(place.kind());
+                b.writeResourceLocation(place.level().location());
+                b.writeBoolean(place.known());
+                if (place.known()) {
+                    b.writeBlockPos(place.at());
+                }
+                b.writeUtf(place.biome());
+            });
+            buf.writeVarInt(last);
+            buf.writeVarInt(rest);
+            buf.writeVarInt(restFor);
+        }
+
+        static Doors decode(FriendlyByteBuf buf) {
+            return new Doors(buf.readList(b -> new DoorPlaces.Place(b.readEnum(DoorPlaces.Kind.class), ResourceKey.create(Registries.DIMENSION, b.readResourceLocation()),
+                    b.readBoolean() ? b.readBlockPos() : null, b.readUtf())), buf.readVarInt(), buf.readVarInt(), buf.readVarInt());
+        }
+
+        void handle(Supplier<NetworkEvent.Context> context) {
+            client(context, () -> () -> com.noirm.client.rinnegan.DoorWheel.accept(this));
+        }
+    }
+
+    /**
+     * What is seen in the water of door {@code entity}: the blocks round the other one ({@link DoorSight}), which stands at {@code at}
+     * and looks to {@code there}, while this one looks to {@code here}. {@code where}: places packed from {@code middle}.
+     */
+    public record DoorView(int entity, String level, String biome, float here, float there, Vec3 at, BlockPos middle, List<BlockState> states, int[] where, int[] what, byte[] light) {
+        void encode(FriendlyByteBuf buf) {
+            buf.writeVarInt(entity);
+            buf.writeUtf(level);
+            buf.writeUtf(biome);
+            buf.writeFloat(here);
+            buf.writeFloat(there);
+            writeVec(buf, at);
+            buf.writeBlockPos(middle);
+            buf.writeCollection(states, (b, state) -> b.writeVarInt(Block.getId(state)));
+            buf.writeVarIntArray(where);
+            buf.writeVarIntArray(what);
+            buf.writeByteArray(light);
+        }
+
+        static DoorView decode(FriendlyByteBuf buf) {
+            return new DoorView(buf.readVarInt(), buf.readUtf(), buf.readUtf(), buf.readFloat(), buf.readFloat(), readVec(buf), buf.readBlockPos(),
+                    buf.readList(b -> Block.stateById(b.readVarInt())), buf.readVarIntArray(20000), buf.readVarIntArray(20000), buf.readByteArray(20000));
+        }
+
+        void handle(Supplier<NetworkEvent.Context> context) {
+            client(context, () -> () -> com.noirm.client.rinnegan.DoorRenderer.view(this));
+        }
+    }
+
+    /** You are going through a door now, to {@code level}: the last picture stays until the land there is drawn. */
+    public record DoorPass(String level, boolean far) {
+        void encode(FriendlyByteBuf buf) {
+            buf.writeUtf(level);
+            buf.writeBoolean(far);
+        }
+
+        static DoorPass decode(FriendlyByteBuf buf) {
+            return new DoorPass(buf.readUtf(), buf.readBoolean());
+        }
+
+        void handle(Supplier<NetworkEvent.Context> context) {
+            client(context, () -> () -> com.noirm.client.rinnegan.DoorCrossing.start(this));
+        }
+    }
+
     /** One of the two keys goes down or up (0, 1: the path's two powers; 2, 3: the eyes' own, crouched). */
     public record Press(int which, boolean down) {
         void encode(FriendlyByteBuf buf) {
@@ -319,9 +399,9 @@ public final class RinnePackets {
         }
     }
 
-    /** What you decide: another path, or how many eyes. */
+    /** What you decide: another path, how many eyes, which door is opened (-1: the last one), which kept place is let go. */
     public record Say(int what, int number) {
-        public static final int TURN = 0, CHOOSE = 1, ASK = 2;
+        public static final int TURN = 0, CHOOSE = 1, ASK = 2, DOOR = 3, FORGET = 4;
 
         void encode(FriendlyByteBuf buf) {
             buf.writeByte(what);
@@ -337,6 +417,8 @@ public final class RinnePackets {
                 switch (what) {
                     case TURN -> Rinnegan.turn(player, data, RinnePath.byId(number));
                     case CHOOSE -> Rinnegan.choose(player, data, number == 1);
+                    case DOOR -> RinneDoors.ask(player, data, number);
+                    case FORGET -> RinneDoors.forget(player, data, number);
                     default -> Rinnegan.send(player);
                 }
             });

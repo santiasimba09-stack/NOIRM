@@ -827,6 +827,18 @@ give.snapkey(4, NEUTRAL(torso=(-16, 0, 0, -10), head=(-14, 0, 0), right_arm=(-74
                         right_leg=(22, 0, 13, 24), left_leg=(-26, 0, -11, 40), body=dict(pos=(0, -1.0, 0))), hold=10, strike=False)
 give.key(26, NEUTRAL, "easeInOutSine")
 add(give)
+# rinne_door: a palm laid on the air, and the air turned like a wheel. Then the arm swings wide: after you.
+TURNS = NEUTRAL(torso=(4, -20, 0, 0), head=(2, 14, 0), right_arm=(-94, 16, 0, 6), left_arm=(12, 0, -14, 26),
+                right_leg=(16, 0, 8, 18), left_leg=(-18, 0, -8, 28), body=dict(pos=(0, -0.9, -0.6)))
+door = Anim("rinne_door", 26)
+door.key(0, NEUTRAL)
+door.snapkey(3, TURNS, hold=1, strike=False)
+for i, (dx, dy) in enumerate(((-16, 12), (-4, 26), (14, 14), (6, -6))): # once round the rim
+    door.key(6 + i * 2.5, TURNS.add(right_arm=(dx, dy, 0, 8), torso=(0, dy * 0.3, 0, 0)), "linear")
+door.key(18, NEUTRAL(torso=(2, 12, 0, 0), head=(0, -6, 0), right_arm=(-70, 58, 10, 10), left_arm=(8, 0, -10, 18),
+                     right_leg=(6, 0, 7, 10), left_leg=(-10, 0, -6, 16), body=dict(pos=(0, -0.4, 0))), "easeOutQuad")
+door.key(26, NEUTRAL, "easeInOutSine")
+add(door)
 # rinne_rest: what was gathered is let go of, unspent.
 rest = Anim("rinne_rest", 8)
 rest.key(0, NEUTRAL)

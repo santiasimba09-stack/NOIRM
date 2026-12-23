@@ -185,6 +185,82 @@ public final class TradeView {
         RenderSystem.restoreProjectionMatrix();
     }
 
+    /** Flat on the screen, whatever is drawn there: from -1 to 1 both ways. */
+    private static void flat(Runnable draws) {
+        RenderSystem.backupProjectionMatrix();
+        RenderSystem.setProjectionMatrix(new Matrix4f(), VertexSorting.ORTHOGRAPHIC_Z);
+        PoseStack stack = RenderSystem.getModelViewStack();
+        stack.pushPose();
+        stack.setIdentity();
+        RenderSystem.applyModelViewMatrix();
+        RenderSystem.disableDepthTest();
+        RenderSystem.depthMask(false);
+        RenderSystem.disableCull();
+        RenderSystem.enableBlend();
+        RenderSystem.setShaderColor(1f, 1f, 1f, 1f);
+        draws.run();
+        RenderSystem.defaultBlendFunc();
+        RenderSystem.enableCull();
+        RenderSystem.depthMask(true);
+        RenderSystem.enableDepthTest();
+        stack.popPose();
+        RenderSystem.applyModelViewMatrix();
+        RenderSystem.restoreProjectionMatrix();
+    }
+
+    /** Three rings of light round the middle of the screen, {@code r} half screens out. */
+    static void rings(float r, float light) {
+        RenderTarget main = Minecraft.getInstance().getMainRenderTarget();
+        float wide = main.width / (float) main.height;
+        flat(() -> {
+            RenderSystem.setShader(GameRenderer::getPositionColorShader);
+            RenderSystem.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE);
+            BufferBuilder b = Tesselator.getInstance().getBuilder();
+            b.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
+            for (int k = 0; k < 3; k++) {
+                float at = r * (1f - 0.2f * k), thin = 0.03f - 0.007f * k, much = light * (1f - 0.28f * k);
+                edge(b, at - thin * 3, at, VIOLET, 0f, much, wide);
+                edge(b, at, at + thin, k == 0 ? 0xFFFFFF : VIOLET, much, 0f, wide);
+            }
+            BufferUploader.drawWithShader(b.end());
+        });
+    }
+
+    /** {@code picture} over what is there, and {@code gone} of it is gone (0-1), from the middle outwards and softly. */
+    static void through(RenderTarget picture, float gone) {
+        float wide = picture.width / (float) picture.height, soft = 0.9f, r = gone * (Mth.sqrt(1 + wide * wide) + soft) - soft;
+        flat(() -> {
+            RenderSystem.defaultBlendFunc();
+            RenderSystem.setShader(GameRenderer::getPositionTexColorShader);
+            RenderSystem.setShaderTexture(0, picture.getColorTextureId());
+            BufferBuilder b = Tesselator.getInstance().getBuilder();
+            b.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
+            for (int k = 0; k <= 8; k++) {
+                float in = Math.max(0f, r + soft * k / 8f), out = k == 8 ? 4f : Math.max(0f, r + soft * (k + 1) / 8f), a0 = fades(k / 8f), a1 = k == 8 ? 1f : fades((k + 1) / 8f);
+                if (out <= 0f) {
+                    continue;
+                }
+                for (int i = 0; i < SEGMENTS; i++) {
+                    float from = i * Mth.TWO_PI / SEGMENTS, to = (i + 1) * Mth.TWO_PI / SEGMENTS;
+                    kept(b, from, in, a0, wide);
+                    kept(b, to, in, a0, wide);
+                    kept(b, to, out, a1, wide);
+                    kept(b, from, out, a1, wide);
+                }
+            }
+            BufferUploader.drawWithShader(b.end());
+        });
+    }
+
+    private static float fades(float t) {
+        return t * t * (3 - 2 * t);
+    }
+
+    private static void kept(BufferBuilder b, float a, float d, float alpha, float wide) {
+        float x = d * Mth.cos(a) / wide, y = d * Mth.sin(a);
+        b.vertex(x, y, 0).uv(0.5f + 0.5f * x, 0.5f + 0.5f * y).color(1f, 1f, 1f, alpha).endVertex();
+    }
+
     /** A point of the old picture, {@code out} from the iris' edge: near it, it is turned like a wheel and pushed aside. */
     private static void before(BufferBuilder b, float a, float out, float r, float twist, float wide) {
         float d = r + out, near = (float) Math.exp(-out / 0.16f), from = Math.max(0f, d - 0.13f * near), at = a + twist * near;
