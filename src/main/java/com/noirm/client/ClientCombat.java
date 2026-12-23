@@ -145,6 +145,7 @@ public final class ClientCombat {
                 com.noirm.client.anim.HumanoidAnimator.hitstop(living, packet.durationTicks());
             }
         } else if (entity instanceof AbstractClientPlayer player) {
+            com.noirm.client.rinnegan.HandSeed.moves(player.getId(), packet.animation());
             com.noirm.client.anim.HumanoidAnimator.playOnPlayer(player.getId(), packet.animation(), packet.durationTicks(), minecraft.level.getGameTime(),
                     packet.blendTicks());
         }

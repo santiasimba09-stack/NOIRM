@@ -97,7 +97,7 @@ public class LittleMoonRenderer extends EntityRenderer<LittleMoon> {
     }
 
     /** Black, with a thin rim of light, and rings round it that open like the eye's. */
-    private static void seed(PoseStack pose, MultiBufferSource buffers, Vec3 eye, float size, float time, float gathers, float radius) {
+    static void seed(PoseStack pose, MultiBufferSource buffers, Vec3 eye, float size, float time, float gathers, float radius) {
         Matrix4f m = pose.last().pose();
         ball(buffers.getBuffer(RenderType.debugQuads()), m, size, 0xFF050308);
         VertexConsumer glow = buffers.getBuffer(RenderType.lightning());
@@ -119,7 +119,7 @@ public class LittleMoonRenderer extends EntityRenderer<LittleMoon> {
             ring(glow, pose.last().pose(), r, r + size * 0.045f, 0xFFFFFF, 0.8f, 0xB9A4FF, 0.35f);
             pose.popPose();
         }
-        if (gathers > 0f) { // threads down to the land
+        if (gathers > 0f && radius > 0f) { // threads down to the land
             RandomSource random = RandomSource.create(7);
             for (int i = 0; i < 26; i++) {
                 float a = random.nextFloat() * Mth.TWO_PI, far = radius * (0.5f + 2f * random.nextFloat()), phase = random.nextFloat();
