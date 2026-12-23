@@ -26,8 +26,9 @@ out vec3 viewNormal;
 out vec3 viewPos;
 out vec3 localPos;
 flat out int flags;
-// Its user's chest, from the camera: they always show through.
+// The middle of its user's body, from the camera, and which way is up: they always show through, head to feet.
 flat out vec3 user;
+flat out vec3 userUp;
 
 float wave(vec3 p) {
     return 0.5 + 0.25 * (sin(p.x * 2.3 + p.z * 1.7) + sin(p.y * 1.9 + p.x * 1.1 + 2.0));
@@ -50,6 +51,7 @@ void main() {
     viewNormal = Normal;
     viewPos = at.xyz;
     localPos = IViewRotMat * viewPos - feet;
-    user = transpose(IViewRotMat) * (feet + vec3(0.0, 1.0, 0.0));
+    user = transpose(IViewRotMat) * (feet + vec3(0.0, 0.95, 0.0));
+    userUp = transpose(IViewRotMat) * vec3(0.0, 1.0, 0.0);
     flags = UV1.x & 0xFFFF;
 }

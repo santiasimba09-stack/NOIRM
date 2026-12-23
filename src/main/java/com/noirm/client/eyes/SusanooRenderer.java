@@ -130,7 +130,7 @@ public final class SusanooRenderer {
         float scale = SCALE[Math.min(3, s.stage - 1)];
         scale = Mth.lerp(smooth(formed[s.stage]), scale, SCALE[s.stage]);
         scale = Mth.lerp(smooth(s.wornAmount), scale, WORN_SCALE);
-        float body = entity.getBbHeight() / 1.8f;
+        float body = entity.getDimensions(net.minecraft.world.entity.Pose.STANDING).height / 1.8f; // crouching doesn't shrink it
         scale *= body;
         if (s.stage > 0 && s.wornAmount < 0.5f) {
             if (time - s.roomAt > 4) { // a low roof: it stands smaller

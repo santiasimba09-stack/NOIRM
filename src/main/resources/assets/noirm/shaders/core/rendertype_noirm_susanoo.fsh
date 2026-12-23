@@ -21,6 +21,7 @@ in vec3 viewPos;
 in vec3 localPos;
 flat in int flags;
 flat in vec3 user;
+flat in vec3 userUp;
 
 out vec4 fragColor;
 
@@ -95,14 +96,15 @@ void main() {
         c = mix(c, core * 1.2, open * (0.55 + 0.45 * amount));
         a = mix(a, amount > 0.75 && open > 0.9 ? 0.25 : 1.0, open);
     }
-    // whoever stands in it shows: thinner along the line of sight to them
+    // whoever stands in it shows, head to feet: nearly clear along every line of sight that passes their body
     vec3 look = normalize(viewPos);
-    float along = dot(user, look);
-    float aside = length(user - look * along);
+    float aside = 100.0;
+    for (int i = -2; i <= 2; i++) {
+        vec3 at = user + userUp * (float(i) * 0.42);
+        aside = min(aside, length(at - look * dot(at, look)));
+    }
     if (length(viewPos) < length(user) + 0.3) {
-        float clear = 1.0 - smoothstep(0.55, 1.5, aside);
-        a *= 1.0 - 0.74 * clear;
-        c = mix(c, core, clear * 0.8); // and what's left of it glows instead of darkening them
+        a *= 1.0 - 0.95 * (1.0 - smoothstep(0.45, 1.05, aside));
     }
     vec4 color = vec4(c, clamp(a, 0.0, 1.0) * vertexColor.a * min(1.0, paint.a * 1.4));
     fragColor = linear_fog(color, vertexDistance, FogStart, FogEnd, FogColor) * ColorModulator;
