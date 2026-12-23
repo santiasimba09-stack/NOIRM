@@ -2,6 +2,28 @@
 
 Newest first. One entry per working session or PR.
 
+## 2026-12-23 — Both eyes: everything except the Rinnegan (= v0.56.0) (branch `claude/project-thread-5to2jb`; protocol 71)
+
+The owner's 107 answers, in one release. Brief, numbers and rules: `WAVE_BOTH_EYES.md`.
+
+- **The giant has a new body of its own, Kagemori:** ink and flame, it grows bone by bone and plate by plate, breathes, sways and walks, and you are
+  seen whole inside it. Two new forms: the whole body with legs, and the winged colossus that flies. Crouching no longer shrinks it.
+- **A great boss:** Kuon, the Ash Regent, with a field of ash, a war fan, falling stars and a pale colossus. He can walk with you afterwards.
+- **The gaze:** hold the eye key on somebody's face for suggestions, held minds, stepping into another body; at three tomoe you see seconds ahead. A
+  duel of eyes, dreams you can break, a new skill tree drawn as one iris.
+- **Mangekyō:** a scene when it opens, one black fire that never goes out and learns shapes, the three powers of our own redone, slowed time with the wheel.
+- **Izanagi and Izanami,** learned at the stone in the hall under the Naka shrine, which changes as your eyes evolve.
+- **Uchiha life:** a clan quarter, police and a jail, the war fan, love and hate with a candle, and a night that may come from day 60. Itachi, Shisui, Obito
+  and Kakashi teach in their own ways.
+- **Byakugan rebuilt:** bodies with chakra inside, the dark focused view, leaving your body, a strip for what is behind you.
+- **Gentle Fist rebuilt:** 24 points in four gates, Rotation, 64 Palms in rhythm, Protective Palms, Twin Lions, five Gentle Gates.
+- **Hyūga life:** two houses, the seal, orders, a dojo, a stolen child, hunters who want your eyes.
+- **Blood of two clans:** the Sun's Eye (Uzumaki and Hyūga) and the White Wheel (Uchiha and Hyūga).
+- **Beasts:** hold one, climb on its head and fight with it. Once per world a masked man does the same to a village.
+- **Handbook:** four chapters on the eyes and the two clans. **Settings:** `eyes.uchihaMassacre`, `eyes.kotoamatsukamiOnPlayers`; `eyes.susanooBreaks` is
+  now `whole` (the giants with legs break what they walk through; it grows back).
+- **Fixed on the way:** a collapse no longer happens before Izanagi can undo the death; 24 news lines without a title; dark red text nobody could read.
+
 ## 2026-12-23 — The Mangekyō and Susanoo (= v0.55.0) (branch `claude/project-thread-5to2jb`; protocol 70)
 
 The first of three releases that finish the owner's eyes. Brief and rules: `WAVE_MANGEKYO.md`.

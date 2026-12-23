@@ -5,6 +5,8 @@ the word on it all: "cannon like, dont hold back the power or abilities becouse 
 releases: this one is the Mangekyō and Susanoo; **E3b (0.56.0)** is genjutsu, Izanagi and Izanami, the Naka shrine and
 Uchiha life (`WAVE_UCHIHA.md`). E4 (0.57.0) is the Byakugan and the Hyūga.
 
+> **The giant below was replaced in 0.56.0** by Kagemori (five stages, a mesh from `tools/giantgen`): see `WAVE_BOTH_EYES.md` section 3.
+
 ## Susanoo, rebuilt as a model (129-150: "go crazy… stunning")
 The first three stages; the complete body and the Perfect one come later. One generated Blockbench model
 (`tools/susanoogen/gen_susanoo.py`), one shader (`rendertype_noirm_susanoo`: the user's colour, a bright rim, chakra

@@ -47,8 +47,10 @@ Paths are under `src/main/resources/` unless they start with `docs/`.
 | The skin round the eyes (strain, veins, tear), the eye glow, the tomoe discs | `tools/eyegen/gen_eye_marks.py` | Rerun. |
 | Black flames (block textures, models, particle) | `tools/eyegen/gen_black_fire.py` | Rerun. |
 | The colour seal's icon and model | `tools/eyegen/gen_colour_seal.py` | Rerun. |
-| `models/bb/susanoo.bbmodel` and its textures | `tools/susanoogen/gen_susanoo.py` | Rerun. Edited in Blockbench: the owner's file wins; stop running the generator. |
+| `models/giant/kagemori.bin` (the giant's mesh, bones and stages) | `tools/giantgen/gen_giant.py` | Rerun; the shape is code, not a Blockbench file. |
 | `models/bb/crow.bbmodel`, `textures/entity/crow/*.png` | `tools/beastgen/gen_crow.py` | Rerun. Edited in Blockbench: the owner's file wins; stop running the generator. |
+| The feather of a planted thought | `tools/eyegen/gen_feather.py` | Rerun. |
+| Clan quarter blocks and signs | `tools/landgen/gen_clan_art.py` | Rerun. |
 | Gore decals | `tools/goregen/gen_gore.py` | Rerun. |
 | `textures/particle/`, `assets/noirm/particles/*.json` | `tools/vfxgen/gen_particles.py`, `gen_particles_kekkei_a.py`, `gen_spacetime.py` | Rerun. |
 | `textures/block/mokuton_*` | `tools/woodgen/gen_wood.py` | Rerun. |

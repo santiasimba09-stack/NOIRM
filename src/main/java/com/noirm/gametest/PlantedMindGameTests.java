@@ -134,7 +134,7 @@ public final class PlantedMindGameTests {
         helper.getLevel().addFreshEntity(beast);
         helper.assertFalse(BeastRide.mount(player, beast), "a free beast carries nobody");
         MindControl.take(player, beast, 24000, 5f, MindControl.Order.FIGHT);
-        helper.assertTrue(com.noirm.genjutsu.Gaze.choose(player, beast, "ride") && BeastRide.rider(beast) == player && MindControl.order(beast) == MindControl.Order.FOLLOW, "one you hold does");
+        helper.assertTrue(BeastRide.mount(player, beast) && BeastRide.rider(beast) == player && MindControl.order(beast) == MindControl.Order.FOLLOW, "one you hold does");
         helper.assertTrue(BeastRide.crown(beast).y > beast.getY() + beast.getBbHeight() * 0.7, "you stand on its head");
         float full = player.getHealth();
         player.hurt(beast.damageSources().mobAttack(beast), 5f);

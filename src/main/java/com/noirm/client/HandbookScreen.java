@@ -115,6 +115,12 @@ public class HandbookScreen extends Screen implements NoirmStyled {
         motion.close(super::onClose);
     }
 
+    /** Every chapter fits in the list: on a low window the rows draw closer together. */
+    private int rowH() {
+        int bottom = top + h - PAD;
+        return Mth.clamp((bottom - contentTop()) / Handbook.CHAPTERS.size(), 10, ROW_H);
+    }
+
     private Handbook.Chapter current() {
         return Handbook.CHAPTERS.get(chapter);
     }
@@ -204,17 +210,18 @@ public class HandbookScreen extends Screen implements NoirmStyled {
     }
 
     private void drawChapters(GuiGraphics g, int x, int y, int bottom, int mouseX, int mouseY) {
+        int row = rowH();
         for (int i = 0; i < Handbook.CHAPTERS.size(); i++) {
-            int ry = y + i * ROW_H;
-            if (ry + ROW_H - 1 > bottom) {
+            int ry = y + i * row;
+            if (ry + row - 1 > bottom) {
                 break;
             }
             boolean open = i == chapter;
-            boolean over = !motion.closing() && Ui.in(mouseX, mouseY, x, ry, LIST_W, ROW_H - 1);
+            boolean over = !motion.closing() && Ui.in(mouseX, mouseY, x, ry, LIST_W, row - 1);
             float hv = hover.get(HoverTracker.key(1, i), over);
-            Ui.row(g, x, ry, LIST_W, ROW_H - 1, hv, open, Theme.SEAL);
+            Ui.row(g, x, ry, LIST_W, row - 1, hv, open, Theme.SEAL);
             String full = Component.translatable(Handbook.CHAPTERS.get(i).titleKey()).getString();
-            boolean cut = Ui.text(g, font, Component.literal(full), x + Theme.S3, ry + 4, LIST_W - Theme.S3 - 3,
+            boolean cut = Ui.text(g, font, Component.literal(full), x + Theme.S3, ry + (row - 8) / 2, LIST_W - Theme.S3 - 3,
                     open ? Theme.TEXT : Theme.mix(Theme.TEXT_DIM, Theme.TEXT, hv * 0.6f));
             if (over && cut) {
                 tipText = full;
@@ -288,7 +295,7 @@ public class HandbookScreen extends Screen implements NoirmStyled {
             int x = listX();
             int y = contentTop();
             if (mouseX >= x && mouseX < x + LIST_W && mouseY >= y) {
-                int i = (int) ((mouseY - y) / ROW_H);
+                int i = (int) ((mouseY - y) / rowH());
                 if (i >= 0 && i < Handbook.CHAPTERS.size()) {
                     if (i != chapter) {
                         Minecraft.getInstance().getSoundManager().play(net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(

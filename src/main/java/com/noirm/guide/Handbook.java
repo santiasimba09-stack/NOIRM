@@ -36,7 +36,10 @@ public final class Handbook {
             chapter("sage", "minecraft:mossy_cobblestone", "minecraft:lily_pad", "minecraft:stone"),
             chapter("bingo", "noirm:bingo_book", "noirm:ryo_pouch", "minecraft:skeleton_skull"),
             chapter("beasts", "noirm:sealing_scroll", "noirm:ryo_pouch", "minecraft:ender_eye"),
-            chapter("eyes", "noirm:sharingan_eye", "noirm:mangekyo_eyes", "noirm:colour_seal"));
+            chapter("gaze", "noirm:sharingan_eye", "minecraft:black_dye", "minecraft:feather"),
+            chapter("eyes", "noirm:mangekyo_eyes", "noirm:colour_seal", "minecraft:wither_rose"),
+            chapter("clan_life", "noirm:war_fan", "minecraft:lantern", "noirm:arrest_rope"),
+            chapter("white_eyes", "minecraft:ender_pearl", "minecraft:light_blue_dye", "minecraft:sunflower"));
 
     private Handbook() {}
 

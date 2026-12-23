@@ -273,3 +273,12 @@ check); the popups first overlapped the HUD bars (seen in the smoke test).
 | Client smoke | one run: V1, V2 and full-mode coats on three ninjas with flames and the aura, no errors (the world copy opened on the experimental settings screen again, and the run card had to be closed) |
 | Rework | none beyond the two tests |
 | Helped | flags (`BLOOD_SHOWN`, `CUTS_SHOWN`, `HEADS_SEVER`, `SEAL_SHOWN`, `SCARS_SHOWN`) instead of deleting code, so any of it can come back with one line |
+
+## Both eyes (= v0.56.0), 2026-12-23, branch `claude/project-thread-5to2jb`
+
+| | |
+|---|---|
+| Test runs | quick runs per system; full suites on CI (1194 tests). One rare miss, `aRaisedLockedGuardSwaysOutOfTheBlow`, then 160 of 160 locally |
+| Client smoke | many: every new scene, screen and power was looked at in a running client |
+| Rework | the Naka stone read data the client doesn't have; a collapse came before Izanagi; lions covered the first-person view; giants' eyes were out of reach |
+| Helped | `tools/dev/Swap.java`: changed classes swapped into the running client in seconds instead of a restart of minutes |
