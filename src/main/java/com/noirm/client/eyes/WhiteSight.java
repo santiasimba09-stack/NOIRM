@@ -214,19 +214,23 @@ public final class WhiteSight {
         sinceWheel++;
         boolean open = ClientPowers.localByakuganActive() && player.isAlive();
         boolean down = open && FOCUS.isDown() && (wasDown || mine(player));
-        while (FOCUS.consumeClick()) { // counted by hand below
-            continue;
+        int presses = 0; // (a quick tap can come and go between two ticks; a held key repeats its click, which isn't one)
+        while (FOCUS.consumeClick()) {
+            presses++;
         }
+        presses = !open || wasDown || !mine(player) ? 0 : down ? Math.max(1, presses) : presses;
         if (sinceTap >= 0 && ++sinceTap > TWICE) {
             sinceTap = -1;
         }
-        if (down && !wasDown) {
+        if (presses > 0) {
             if (away == Away.OUT || away == Away.CLOSING) {
                 back(false);
                 sinceTap = -1;
-            } else if (sinceTap >= 0 && away == Away.NO) {
+            } else if (away == Away.NO && (sinceTap >= 0 || presses > 1)) {
                 sinceTap = -1;
                 leave(player);
+            } else if (!down && away == Away.NO) {
+                sinceTap = 0;
             }
         } else if (!down && wasDown && heldFor <= TWICE && away == Away.NO) {
             sinceTap = 0;

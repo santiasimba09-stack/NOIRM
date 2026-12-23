@@ -8628,5 +8628,6 @@
   "hud.noirm.sight.eyes": "El chakra se junta en los ojos",
   "screen.noirm.eyes.dark": "Visión oscura",
   "help.noirm.vfx.dark_view": "Cuánto se oscurece el mundo mientras mantienes el enfoque del Byakugan (porcentaje). La rueda del ratón hace lo mismo mientras lo mantienes.",
-  "message.noirm.byakugan.blind_spot_found": "%s ha notado dónde no ven tus ojos: detrás del cuello"
+  "message.noirm.byakugan.blind_spot_found": "%s ha notado dónde no ven tus ojos: detrás del cuello",
+  "hud.noirm.sight.you": "Tu cuerpo"
 }

@@ -150,6 +150,12 @@ public final class WhiteSightView {
             SightReport.Body body = WhiteSight.body(entity.getId());
             // a body right against the eye would fill the view with light
             float near = (float) Mth.clamp((distance - 0.6) / 1.4, 0.25, 1);
+            if (entity == mc.player) { // your own, left behind: not while the view is still stepping out of it
+                near = (float) Mth.clamp((distance - 2.2) / 2.5, 0, 1);
+                if (near <= 0.02f) {
+                    continue;
+                }
+            }
             at.set((float) off.x, (float) (off.y + entity.getBbHeight() * 0.62), (float) off.z);
             stack.last().pose().transformPosition(at);
             double big = Math.max(entity.getBbHeight(), entity.getBbWidth());
@@ -175,6 +181,12 @@ public final class WhiteSightView {
         mc.renderBuffers().bufferSource().endBatch();
     }
 
+    /** Your own arms, drawn after everything else: as dark as the rest ({@code mixin/GameRendererMixin}). */
+    public static void arms(boolean before) {
+        float dark = before ? WhiteSight.dark(Minecraft.getInstance().getFrameTime()) * VfxSettings.darkView() / 100f : 0f;
+        RenderSystem.setShaderColor(1f - 0.78f * dark, 1f - 0.68f * dark, 1f - 0.45f * dark, 1f);
+    }
+
     /** The colour of a body's chakra: a beast's is its own, and that of whoever lets it out. */
     static Tones tones(LivingEntity entity, SightReport.Body body) {
         return body != null && body.tails() > 0 && body.is(SightReport.CLOAKED) ? VfxDefs.cloak(body.tails()).tones(1, false) : PALE;
@@ -192,7 +204,9 @@ public final class WhiteSightView {
                 near * faint * (0.72f + 0.28f * dark), distance < 9 * size ? 2 : distance < 26 * size ? 1 : 0, time * (body != null && body.is(SightReport.GENJUTSU) ? 2.2f : 1f),
                 entity.getId() & 1023, 0f, belly, sick, casting);
         int hidden = entity instanceof Enemy ? 0xFF8A6C : 0x86B4FF;
-        Sight sight = new Sight(look, SHAPES.getBuffer(Types.HIDDEN), hidden, Math.round((38 + 46 * dark) * near));
+        // compared with what's in front as if it stood a body's depth nearer, so it never counts as hidden behind its own clothes
+        float pull = (float) Math.max(0.4, 1 - (0.5 + entity.getBbWidth()) / Math.max(1, distance));
+        Sight sight = new Sight(look, new Pulled(SHAPES.getBuffer(Types.HIDDEN), pull), hidden, Math.round((38 + 46 * dark) * near));
         EntityRenderer<? super LivingEntity> renderer = mc.getEntityRenderDispatcher().getRenderer(entity);
         stack.pushPose();
         stack.translate(off.x, off.y, off.z);
@@ -253,6 +267,21 @@ public final class WhiteSightView {
                 first = type;
             }
             return type == first ? both : shape;
+        }
+    }
+
+    /** Every vertex nearer to the eye along its own line of sight: the picture stays, only the depth changes. */
+    private static final class Pulled extends net.minecraftforge.client.model.pipeline.VertexConsumerWrapper {
+        private final float by;
+
+        Pulled(VertexConsumer into, float by) {
+            super(into);
+            this.by = by;
+        }
+
+        @Override
+        public VertexConsumer vertex(double x, double y, double z) {
+            return super.vertex(x * by, y * by, z * by);
         }
     }
 

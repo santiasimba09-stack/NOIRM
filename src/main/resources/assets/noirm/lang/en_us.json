@@ -8628,5 +8628,6 @@
   "hud.noirm.sight.eyes": "Chakra gathers in the eyes",
   "screen.noirm.eyes.dark": "Dark view",
   "help.noirm.vfx.dark_view": "How dark the world goes while you hold the Byakugan's focus (percent). The mouse wheel does the same while you hold it.",
-  "message.noirm.byakugan.blind_spot_found": "%s has noticed where your eyes are blind: behind your neck"
+  "message.noirm.byakugan.blind_spot_found": "%s has noticed where your eyes are blind: behind your neck",
+  "hud.noirm.sight.you": "Your body"
 }

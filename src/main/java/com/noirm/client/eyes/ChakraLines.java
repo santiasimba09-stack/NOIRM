@@ -213,6 +213,11 @@ public final class ChakraLines {
         int steps = look.detail == 2 ? 26 : look.detail == 1 ? 18 : 10;
         float beat = 1f + 0.12f * (float) Math.pow(Math.max(0, Math.sin(look.time * 6.6f)), 6); // the heart
         int count = look.detail == 0 ? 1 : loops, row = id == 71 || id == 97 ? spine(look) : look.row;
+        boolean beast = look.belly >= 0 && id == 97; // what sleeps in the belly is far bigger than its host
+        if (beast) {
+            radius *= 1.7f;
+            count += look.detail;
+        }
         for (int l = 0; l < count; l++) {
             float lean = 1.1f * l + look.time * 0.35f * (l % 2 == 0 ? 1 : -1);
             STRIP.clear();
@@ -228,7 +233,7 @@ public final class ChakraLines {
                 lift(look, B);
                 STRIP.add(B.x, B.y, B.z);
             }
-            strand(look, dead, 0.3f, runs(look, gate), id + l, l == 0 && look.sick >= 0 ? look.sick : row);
+            strand(look, dead, beast ? 0.5f : 0.3f, runs(look, gate), id + l, l == 0 && look.sick >= 0 ? look.sick : row);
         }
         if (!dead) {
             A.set(x / 16f, y / 16f, z / 16f);

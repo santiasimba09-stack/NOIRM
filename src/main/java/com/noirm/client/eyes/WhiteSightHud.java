@@ -262,7 +262,7 @@ public final class WhiteSightHud {
         int tall = 24 + (body != null && body.chakra() >= 0 ? 5 : 0) + (body != null && body.giant() > 0 ? 5 : 0) + lines.size() * 9;
         g.fill(x - 6, y - 3, x - 5, y - 3 + Math.round((tall + 4) * a), Theme.alpha(0xFFB8D8FF, 0.85f * a));
         fade(g, x - 5, y - 3, x + w + 22, y + tall + 1, Math.round(0x90 * a) << 24 | 0x080E1C, 0x080E1C);
-        Component name = Ui.fit(font, read.getDisplayName(), w + 14);
+        Component name = read == mc.player ? Component.translatable("hud.noirm.sight.you") : Ui.fit(font, read.getDisplayName(), w + 14);
         g.drawString(font, name, x, y, Theme.alpha(0xFFFFFFFF, a), false);
         Ui.small(g, font, Component.literal(Math.round(read.position().distanceTo(WhiteSight.eye())) + " m"), x, y + 10, small, Theme.alpha(0xFF9AB4D8, a));
         y += 19;
@@ -339,14 +339,17 @@ public final class WhiteSightHud {
     static void lids(GuiGraphics g, int width, int height, float shut) {
         float s = shut * shut * (3 - 2 * shut);
         int soft = Math.round(26 * (1 - s) + 2);
-        for (int x = 0; x < width; x += 3) {
+        g.pose().pushPose();
+        g.pose().translate(0, 0, 500); // over the items in the hotbar too
+        for (int x = 0; x < width; x += 2) {
             float u = x / (float) width * 2 - 1, bow = u * u * height * 0.34f * (1 - s); // the corners close first
             int top = Math.round(height * 0.62f * s + bow * Math.min(1, s * 4)), bottom = height - Math.round(height * 0.40f * s + bow * 0.7f * Math.min(1, s * 4));
-            g.fill(x, 0, x + 3, top, 0xFF000000);
-            g.fillGradient(x, top, x + 3, top + soft, 0xFF000000, 0x00000000);
-            g.fill(x, bottom, x + 3, height, 0xFF000000);
-            g.fillGradient(x, bottom - soft, x + 3, bottom, 0x00000000, 0xFF000000);
+            g.fill(x, 0, x + 2, top, 0xFF000000);
+            g.fillGradient(x, top, x + 2, top + soft, 0xFF000000, 0x00000000);
+            g.fill(x, bottom, x + 2, height, 0xFF000000);
+            g.fillGradient(x, bottom - soft, x + 2, bottom, 0x00000000, 0xFF000000);
         }
+        g.pose().popPose();
     }
 
     @Mod.EventBusSubscriber(modid = Noirm.MOD_ID, bus = Mod.EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)

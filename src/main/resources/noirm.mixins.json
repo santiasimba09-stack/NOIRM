@@ -15,6 +15,7 @@
   "client": [
     "AbstractClientPlayerMixin",
     "CameraMixin",
+    "GameRendererMixin",
     "TimerMixin"
   ],
   "injectors": {
