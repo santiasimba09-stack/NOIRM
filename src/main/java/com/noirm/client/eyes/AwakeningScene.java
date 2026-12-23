@@ -1,5 +1,6 @@
 package com.noirm.client.eyes;
 
+import com.noirm.client.ClientPowers;
 import com.noirm.Noirm;
 import com.noirm.client.ui.Theme;
 import com.noirm.dojutsu.EyePackets;
@@ -325,8 +326,8 @@ public final class AwakeningScene {
             float spin = 9.5f * (1 - (1 - u) * (1 - u) * (1 - u));
             float tomoe = scene.stage() - 1 + Mth.clamp((t - bloom - 60) / 240f, 0f, 1f);
             float alpha = in * (1 - out);
-            IrisArt.halo(g, w / 2f, h / 2f, r * 0.9f, r * 1.9f, 0x90E01018, 0x00E01018, alpha);
-            IrisArt.sharingan(g, w / 2f, h / 2f, r, Math.max(0.01f, tomoe), spin, alpha * 0.93f);
+            IrisArt.halo(g, w / 2f, h / 2f, r * 0.9f, r * 1.9f, ClientPowers.localFused() ? 0x90FFDCE8 : 0x90E01018, ClientPowers.localFused() ? 0x00FFDCE8 : 0x00E01018, alpha);
+            IrisArt.mine(g, w / 2f, h / 2f, r, Math.max(0.01f, tomoe), spin, alpha * 0.93f);
         }
         long flash = t - (cut == Cut.PATTERN ? SET : cut.open);
         if (FeelSettings.flashes() && cut != Cut.TOMOE && flash >= 0 && flash < 150) {
@@ -360,7 +361,7 @@ public final class AwakeningScene {
         float cx = w / 2f, cy = h / 2f, spin = turned() * Mth.DEG_TO_RAD * 0.5f;
         IrisArt.halo(g, cx, cy, r * 0.9f, r * (1.9f + 0.5f * melt), Theme.alpha(0xFFE01018, 0.55f), 0x00E01018, alpha);
         if (stands < 1f) {
-            IrisArt.sharingan(g, cx, cy, r, 3, spin, alpha * 0.95f);
+            IrisArt.mine(g, cx, cy, r, 3, spin, alpha * 0.95f);
             for (int i = 0; i < 9 && melt > 0; i++) { // the ribbons the tomoe leave, longer and wider as they melt
                 float at = -spin + i * Mth.TWO_PI / 9 + (i % 3) * 0.12f, ring = 0.30f + 0.17f * (i % 3 + 0.5f), wide = 0.03f + 0.14f * melt;
                 float tail = melt * (1.2f + 1.7f * (i % 2));

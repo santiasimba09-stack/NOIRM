@@ -36,6 +36,8 @@ public final class Sharingan {
     public static final ResourceLocation GENJUTSU = com.noirm.Noirm.id("sharingan/genjutsu");
     /** Chakra drained per tick per tomoe: 0.8/s at 1 tomoe, 2.4/s at 3 (regen is 1/s). */
     public static final float DRAIN_PER_TICK_PER_STAGE = 0.04f;
+    /** A child of both clans opens both eyes at once, and pays for both. */
+    public static final float FUSED_DRAIN = 2f;
     /** Mastery XP to reach 2 and 3 tomoe through use (awakenings also advance it). */
     public static final int[] STAGE_XP = {0, 0, 300, 1200};
     // How the eyes grow (only while open, and only in real fights; see the javadoc of addXp):
@@ -200,7 +202,7 @@ public final class Sharingan {
                 player.causeFoodExhaustion(0.05f);
             }
         }
-        float drain = DRAIN_PER_TICK_PER_STAGE * eyes.sharinganStage() * (eyes.isEternal() ? 0.5f : 1f);
+        float drain = DRAIN_PER_TICK_PER_STAGE * eyes.sharinganStage() * (eyes.isEternal() ? 0.5f : 1f) * (eyes.isFused() ? FUSED_DRAIN : 1f);
         if (!eyes.isTransplanted() && !free && !player.getAbilities().instabuild && !data.tryConsumeChakra(drain)) {
             setActive(player, data, false);
             player.displayClientMessage(Component.translatable("message.noirm.sharingan.exhausted"), true);

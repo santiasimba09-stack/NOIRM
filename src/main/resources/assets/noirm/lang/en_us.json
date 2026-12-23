@@ -8629,5 +8629,8 @@
   "screen.noirm.eyes.dark": "Dark view",
   "help.noirm.vfx.dark_view": "How dark the world goes while you hold the Byakugan's focus (percent). The mouse wheel does the same while you hold it.",
   "message.noirm.byakugan.blind_spot_found": "%s has noticed where your eyes are blind: behind your neck",
-  "hud.noirm.sight.you": "Your body"
+  "hud.noirm.sight.you": "Your body",
+  "hud.noirm.fused.on": "◉ White Wheel %s",
+  "hud.noirm.fused.off": "◎ White Wheel %s (G)",
+  "message.noirm.eyes.fused": "Two bloods meet in one eye: the White Wheel. It sees like the Byakugan and foresees like the Sharingan, and it costs as much as both."
 }

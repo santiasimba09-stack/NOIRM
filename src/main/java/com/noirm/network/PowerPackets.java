@@ -181,6 +181,11 @@ public final class PowerPackets {
             return (mangekyoFlags & MS_TRANSPLANTED) != 0;
         }
 
+        /** White eyes with the tomoe in them: a child of the Uchiha and the Hyūga. */
+        public boolean fused() {
+            return byakugan && sharinganStage > 0 && !transplanted();
+        }
+
         public boolean blind() {
             return (mangekyoFlags & MS_BLIND) != 0;
         }

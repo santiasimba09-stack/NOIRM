@@ -3,10 +3,10 @@
     python3 tools/eyegen/gen_eye_marks.py
 
 Writes:
-  textures/entity/eye_marks.png   (4 cells of 64x128: half a face front, 16 px per skin pixel, the eye left clear)
-      0 the skin darkening with strain, 1 veins, 2 the tear, 3 the hollows of a nearly blind eye
+  textures/entity/eye_marks.png   (5 cells of 64x128: half a face front, 16 px per skin pixel, the eye left clear)
+      0 the skin darkening with strain, 1 veins, 2 the tear, 3 the hollows of a nearly blind eye, 4 the Byakugan's veins
   textures/entity/eye_glow.png    (32x32, a soft round light, white: tinted in game)
-  textures/entity/tomoe_discs.png (3 cells of 128x128: the Sharingan with 1, 2 and 3 tomoe, for the spin as it opens)
+  textures/entity/tomoe_discs.png (6 cells of 128x128: the Sharingan with 1, 2 and 3 tomoe, for the spin as it opens, then the same on white: both clans' child)
 """
 import math
 import os
@@ -77,6 +77,48 @@ def veins():
     return cell((70, 12, 30), clear_eye(a))
 
 
+def bulge():
+    """The Byakugan: veins standing out under the skin from the eye to the temple and the cheek, lit from above. Not dark lines:
+    a ridge, a light side and a shadow under it."""
+    rng = random.Random(23)
+    ridge = Image.new("L", (W * 4, H * 4), 0)
+    d = ImageDraw.Draw(ridge)
+
+    def grow(x, y, angle, home, length, width, deep):
+        n = max(2, int(length / 5))
+        for i in range(n):
+            angle += rng.uniform(-0.38, 0.38) + (home - angle) * 0.16
+            x2, y2 = x + math.cos(angle) * 5, y + math.sin(angle) * 5
+            w = max(2, width * (1 - 0.62 * i / n))
+            d.line([x, y, x2, y2], fill=255, width=round(w))
+            d.ellipse([x2 - w / 2, y2 - w / 2, x2 + w / 2, y2 + w / 2], fill=255)
+            x, y = x2, y2
+            if deep and i > 1 and rng.random() < 0.2:
+                side = rng.choice((-1, 1))
+                grow(x, y, angle + side * 0.8, home + side * 0.45, length * 0.42, width * 0.62, deep - 1)
+
+    # (half a face: its outer edge, the temple, is at x = 0)
+    for a, l, w in ((math.pi - 0.62, 118, 9), (math.pi - 0.12, 116, 11), (math.pi + 0.38, 104, 10), (math.pi + 0.86, 92, 8),
+                    (math.pi - 1.15, 84, 7), (-1.05, 48, 6), (1.2, 52, 6)):
+        sx, sy = EX + math.cos(a) * 1.42 * K, EY + math.sin(a) * 0.72 * K
+        grow(sx * 4, sy * 4, a, a, l, w, 2)
+    ridge = ridge.resize((W, H), Image.LANCZOS)
+    soft_ridge = ridge.filter(ImageFilter.GaussianBlur(0.7))
+    shadow = ImageChops.subtract(ImageChops.offset(soft_ridge, 1, 1), soft_ridge)
+    shadow = ImageChops.lighter(shadow, ridge.filter(ImageFilter.GaussianBlur(1.5)).point(lambda v: int(v * 0.42)))
+    light = ImageChops.subtract(soft_ridge, ImageChops.offset(soft_ridge, 1, 1)).point(lambda v: min(255, int(v * 1.5)))
+    out = Image.new("RGBA", (W, H))
+    px, sh, li = out.load(), clear_eye(shadow).load(), clear_eye(light).load()
+    for y in range(H):
+        for x in range(W):
+            a, b = sh[x, y] / 255 * 0.85, li[x, y] / 255 * 0.55
+            t = a + b - a * b
+            if t > 0:
+                k = b / t
+                px[x, y] = tuple(int(c0 * (1 - k) + c1 * k) for c0, c1 in zip((64, 30, 44), (255, 232, 224))) + (int(255 * t),)
+    return out
+
+
 def tear():
     big = Image.new("L", (W * 4, H * 4), 0)
     d = ImageDraw.Draw(big)
@@ -101,16 +143,27 @@ def glow():
     return im
 
 
-def tomoe_disc(count):
+def tomoe_disc(count, white=False):
+    """The Sharingan; {white}: the eye of a child of both clans, a white iris with the tomoe on a thin red track."""
     s = 512
     im = Image.new("RGBA", (s, s), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
     c = s / 2
     black, red = (12, 6, 8, 255), (205, 18, 26, 255)
-    d.ellipse([4, 4, s - 5, s - 5], fill=black)
-    d.ellipse([22, 22, s - 23, s - 23], fill=red)
-    d.ellipse([c - 130, c - 130, c + 130, c + 130], outline=(120, 6, 12, 255), width=10)
-    d.ellipse([c - 44, c - 44, c + 44, c + 44], fill=black)
+    if white:
+        d.ellipse([4, 4, s - 5, s - 5], fill=(58, 52, 92, 255))
+        rim, middle, n = (170, 162, 214), (252, 250, 255), 40
+        for i in range(n):  # lavender at the edge, white within
+            f = i / (n - 1)
+            e, t = 20 + 150 * f, min(1.0, f * 1.5)
+            d.ellipse([e, e, s - 1 - e, s - 1 - e], fill=tuple(int(rim[k] + (middle[k] - rim[k]) * t) for k in range(3)) + (255,))
+        d.ellipse([c - 134, c - 134, c + 134, c + 134], outline=(196, 24, 40, 255), width=14)
+        d.ellipse([c - 46, c - 46, c + 46, c + 46], fill=(226, 220, 246, 255), outline=(120, 110, 170, 255), width=8)
+    else:
+        d.ellipse([4, 4, s - 5, s - 5], fill=black)
+        d.ellipse([22, 22, s - 23, s - 23], fill=red)
+        d.ellipse([c - 130, c - 130, c + 130, c + 130], outline=(120, 6, 12, 255), width=10)
+        d.ellipse([c - 44, c - 44, c + 44, c + 44], fill=black)
     for i in range(count):
         at = -math.pi / 2 + i * 2 * math.pi / count
         for j in range(40):  # the head, then a tail that thins along the ring
@@ -123,14 +176,14 @@ def tomoe_disc(count):
 
 
 def main():
-    marks = Image.new("RGBA", (W * 4, H))
-    for i, im in enumerate((shade(), veins(), tear(), hollow())):
+    marks = Image.new("RGBA", (W * 5, H))
+    for i, im in enumerate((shade(), veins(), tear(), hollow(), bulge())):
         marks.paste(im, (i * W, 0))
     marks.save(os.path.join(ROOT, "eye_marks.png"))
     glow().save(os.path.join(ROOT, "eye_glow.png"))
-    discs = Image.new("RGBA", (128 * 3, 128))
-    for i in range(3):
-        discs.paste(tomoe_disc(i + 1), (i * 128, 0))
+    discs = Image.new("RGBA", (128 * 6, 128))
+    for i in range(6):
+        discs.paste(tomoe_disc(i % 3 + 1, i >= 3), (i * 128, 0))
     discs.save(os.path.join(ROOT, "tomoe_discs.png"))
 
 

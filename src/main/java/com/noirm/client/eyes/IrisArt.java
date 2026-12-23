@@ -18,22 +18,41 @@ final class IrisArt {
 
     private IrisArt() {}
 
+    /** The colours of an iris, from the middle out: the light, the body, the rim, the edge, the fibres, the track, the pupil. */
+    private record Hue(int light, int body, int rim, int edge, int fibre, int track, int pupil, int shade) {}
+
+    private static final Hue RED = new Hue(0xFFF02A26, 0xFFC4101A, 0xFF7A060E, 0xFF160306, 0x50FF7A5A, 0xB0300408, 0xFF080103, 0xFF0C0204);
+    /** A child of both clans: white, the tomoe on a red track. */
+    private static final Hue WHITE = new Hue(0xFFFFFFFF, 0xFFEFEAFB, 0xFFA8A0D2, 0xFF3A345C, 0x509088C0, 0xFFC01828, 0xFFDDD6F2, 0xFF1A1630);
+
     /** An iris of radius {@code r} with {@code tomoe} tomoe, turned by {@code spin} radians. */
     static void sharingan(GuiGraphics g, float cx, float cy, float r, float tomoe, float spin, float alpha) {
+        iris(g, cx, cy, r, tomoe, spin, alpha, RED);
+    }
+
+    /** The local player's own: white for a child of both clans. */
+    static void mine(GuiGraphics g, float cx, float cy, float r, float tomoe, float spin, float alpha) {
+        iris(g, cx, cy, r, tomoe, spin, alpha, com.noirm.client.ClientPowers.localFused() ? WHITE : RED);
+    }
+
+    private static void iris(GuiGraphics g, float cx, float cy, float r, float tomoe, float spin, float alpha, Hue hue) {
         begin(g);
         BufferBuilder b = Tesselator.getInstance().getBuilder();
         Matrix4f m = g.pose().last().pose();
         b.begin(VertexFormat.Mode.TRIANGLES, DefaultVertexFormat.POSITION_COLOR);
-        disc(b, m, cx, cy, 0, r * 1.10f, 0xFF0C0204, 0x000C0204, alpha, r * 0.97f); // the limbal shadow
-        ring(b, m, cx, cy, 0, r * 0.62f, 0xFFF02A26, 0xFFC4101A, alpha);
-        ring(b, m, cx, cy, r * 0.62f, r * 0.93f, 0xFFC4101A, 0xFF7A060E, alpha);
-        ring(b, m, cx, cy, r * 0.93f, r, 0xFF160306, 0xFF160306, alpha);
+        disc(b, m, cx, cy, 0, r * 1.10f, hue.shade, hue.shade & 0xFFFFFF, alpha, r * 0.97f); // the limbal shadow
+        ring(b, m, cx, cy, 0, r * 0.62f, hue.light, hue.body, alpha);
+        ring(b, m, cx, cy, r * 0.62f, r * 0.93f, hue.body, hue.rim, alpha);
+        ring(b, m, cx, cy, r * 0.93f, r, hue.edge, hue.edge, alpha);
         for (int i = 0; i < 40; i++) { // fibres
             float a = i * Mth.TWO_PI / 40 + 0.05f * Mth.sin(i * 12.9f);
-            blade(b, m, cx, cy, a, r * 0.24f, r * (0.70f + 0.18f * Mth.sin(i * 7.7f)), r * 0.014f, 0x50FF7A5A, alpha);
+            blade(b, m, cx, cy, a, r * 0.24f, r * (0.70f + 0.18f * Mth.sin(i * 7.7f)), r * 0.014f, hue.fibre, alpha);
         }
-        ring(b, m, cx, cy, r * 0.565f, r * 0.60f, 0xB0300408, 0xB0300408, alpha); // the track the tomoe run on
-        ring(b, m, cx, cy, 0, r * 0.19f, 0xFF080103, 0xFF080103, alpha);
+        ring(b, m, cx, cy, r * 0.565f, r * 0.60f, hue.track, hue.track, alpha); // the track the tomoe run on
+        if (hue != RED) {
+            ring(b, m, cx, cy, r * 0.18f, r * 0.215f, hue.rim, hue.rim, alpha);
+        }
+        ring(b, m, cx, cy, 0, r * 0.19f, hue.pupil, hue.pupil, alpha);
         int whole = Mth.ceil(tomoe);
         for (int i = 0; i < whole; i++) {
             float grown = Mth.clamp(tomoe - i, 0f, 1f);

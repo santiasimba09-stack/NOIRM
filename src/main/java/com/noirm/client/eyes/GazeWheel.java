@@ -91,7 +91,7 @@ public final class GazeWheel extends Screen implements NoirmStyled {
             slice(g, cx, cy, r, i, n, choices.get(i), alpha);
         }
         spin += (picked >= 0 ? 0.14f : 0.03f) * Minecraft.getInstance().getDeltaFrameTime();
-        IrisArt.sharingan(g, cx, cy, r * 0.30f, Math.max(1, ClientGrowth.now().stage()), spin, alpha);
+        IrisArt.mine(g, cx, cy, r * 0.30f, Math.max(1, ClientGrowth.now().stage()), spin, alpha);
         Entity who = target < 0 || minecraft == null || minecraft.level == null ? null : minecraft.level.getEntity(target);
         Component title = who == null ? Component.translatable("screen.noirm.gaze_wheel.nobody") : who.getDisplayName();
         g.drawString(font, title, Math.round(cx - font.width(title) / 2f), Math.round(cy - outer() - 22), Theme.alpha(0xFFFFFFFF, alpha), true);

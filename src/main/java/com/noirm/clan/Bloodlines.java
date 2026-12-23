@@ -437,6 +437,9 @@ public final class Bloodlines {
         player.sendSystemMessage(Component.translatable("message.noirm.bloodline.awakened", kekkeiName(kekkei),
                 clanName(player.getServer(), identity.lineage().second())).withStyle(ChatFormatting.LIGHT_PURPLE));
         player.level().playSound(null, player.blockPosition(), SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, 1f, 0.7f);
+        if (data.eyes().isFused()) { // both bloods in one eye
+            player.sendSystemMessage(Component.translatable("message.noirm.eyes.fused").withStyle(ChatFormatting.WHITE));
+        }
         data.markDirty();
         data.markPowersDirty();
         return true;

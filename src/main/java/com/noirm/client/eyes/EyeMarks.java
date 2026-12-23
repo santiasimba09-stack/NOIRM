@@ -22,7 +22,9 @@ public final class EyeMarks {
     private static final RenderType MARKS = RenderType.entityTranslucent(Noirm.id("textures/entity/eye_marks.png"));
     private static final RenderType GLOW = RenderType.eyes(Noirm.id("textures/entity/eye_glow.png"));
     public static final RenderType TOMOE = RenderType.entityCutoutNoCull(Noirm.id("textures/entity/tomoe_discs.png"));
-    private static final int SHADE = 0, VEINS = 1, TEAR = 2, HOLLOW = 3;
+    /** One to three tomoe on red, then the same on white (a child of both clans). */
+    public static final int TOMOE_CELLS = 6;
+    private static final int SHADE = 0, VEINS = 1, TEAR = 2, HOLLOW = 3, BULGE = 4, CELLS = 5;
     /** From this strain the skin darkens; veins, the tear (the owner's 85). */
     private static final float DARKENS = 25f, VEINED = 55f, WEEPS = 85f;
     private static final float Z = -4.052f;
@@ -75,11 +77,17 @@ public final class EyeMarks {
         }
     }
 
+    /** An open Byakugan's veins, standing out as it opens and beating faintly with the heart. */
+    public static void bulge(PoseStack stack, MultiBufferSource buffers, float opening, float time, int light) {
+        float beat = 0.9f + 0.1f * Mth.sin(time * 0.32f);
+        half(stack, buffers.getBuffer(MARKS), BULGE, Mth.clamp(opening * 2.2f - 0.25f, 0f, 1f) * beat, light);
+    }
+
     /** One mark, on both halves of the face. */
     private static void half(PoseStack stack, VertexConsumer out, int cell, float alpha, int light) {
         Matrix4f pose = stack.last().pose();
         Matrix3f normal = stack.last().normal();
-        float u0 = cell / 4f, u1 = (cell + 1) / 4f, z = (Z - cell * 0.002f) / 16f;
+        float u0 = cell / (float) CELLS, u1 = (cell + 1) / (float) CELLS, z = (Z - cell * 0.002f) / 16f;
         for (int side = -1; side <= 1; side += 2) {
             float outer = side * 4f / 16f;
             int a = (int) (255 * alpha);

@@ -67,9 +67,14 @@ public final class ClientPowers {
         return visuals != null && visuals.byakugan();
     }
 
+    /** Do the local player's eyes hold both bloods? */
+    public static boolean localFused() {
+        return latest != null && latest.fused();
+    }
+
     /** Is the local player's Byakugan open? */
     public static boolean localByakuganActive() {
-        return latest != null && latest.byakugan() && latest.eyesActive() && latest.sharinganStage() == 0;
+        return latest != null && latest.byakugan() && latest.eyesActive() && (latest.sharinganStage() == 0 || latest.fused());
     }
 
     static void tick() {

@@ -153,7 +153,7 @@ public final class EyesScreen extends Screen implements NoirmStyled {
             if (mangekyo) {
                 MangekyoEffects.drawPattern(g, cx + lookX, cy + lookY, 48, powers.mangekyoPattern(), time * 25f, 1f);
             } else {
-                IrisArt.sharingan(g, cx + lookX, cy + lookY, 24, now.stage(), time * 0.7f, 1f);
+                IrisArt.mine(g, cx + lookX, cy + lookY, 24, now.stage(), time * 0.7f, 1f);
             }
         } else {
             IrisArt.halo(g, cx, cy, 0, 24, 0xFF1A1010, 0xFF2E2220, 1f);

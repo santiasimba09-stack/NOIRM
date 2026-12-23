@@ -189,7 +189,7 @@ public final class EyeEffects {
         PowerPackets.SyncPowers powers = ClientPowers.get();
         boolean sharingan = powers != null && powers.sharinganStage() > 0;
         int tint = sharingan ? 0xC00000 : 0xB8B0FF;
-        if (powers != null && powers.eyesActive() && sharingan) {
+        if (powers != null && powers.eyesActive() && sharingan && !powers.fused()) {
             int edge = Math.max(30, height / 6);
             graphics.fillGradient(0, 0, width, edge, 0x28000000 | tint, 0);
             graphics.fillGradient(0, height - edge, width, height, 0, 0x28000000 | tint);

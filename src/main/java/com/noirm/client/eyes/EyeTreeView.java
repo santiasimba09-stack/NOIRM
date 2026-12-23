@@ -198,7 +198,7 @@ final class EyeTreeView {
         if (powers != null && powers.mangekyo()) {
             MangekyoEffects.drawPattern(g, cx, cy, Math.round(size * 2), powers.mangekyoPattern(), spin * 50, open);
         } else {
-            IrisArt.sharingan(g, cx, cy, size, Math.max(1, now.stage()), spin, open);
+            IrisArt.mine(g, cx, cy, size, Math.max(1, now.stage()), spin, open);
         }
     }
 
