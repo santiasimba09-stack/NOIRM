@@ -1,0 +1,90 @@
+{
+  "_comment": "Zabuza Momochi, master of Silent Killing (combat redesign, style 4; docs/WAVE_SILENT_KILLING.md). His test: last three exchanges with him in his mist. He camps in the Mist isles or a swamp (master.MistCamp); /noirm master camp pitches it here.",
+  "name": "master.noirm.zabuza",
+  "greeting": "master.noirm.zabuza.greeting",
+  "style": "noirm:silent_killing",
+  "look": "zabuza:1",
+  "gear": {
+    "head": "noirm:forehead_protector_mist"
+  },
+  "stats": {
+    "speed": 85,
+    "taijutsu": 90,
+    "vitality": 65
+  },
+  "trial": "mist",
+  "test": {
+    "hits": 0,
+    "posture_breaks": 0,
+    "seconds": 180,
+    "end_health": 0.2
+  },
+  "grants_style": true,
+  "lessons": [
+    {
+      "id": "smoke_palm",
+      "perk": "silent_killing_smoke_palm",
+      "trial": [
+        {
+          "type": "drill",
+          "event": "unseen_hit",
+          "amount": 15
+        },
+        {
+          "type": "spar"
+        }
+      ]
+    },
+    {
+      "id": "wire_trip",
+      "perk": "silent_killing_wire_trip",
+      "after": [
+        "smoke_palm"
+      ],
+      "trial": [
+        {
+          "type": "drill",
+          "event": "substitution_strike",
+          "amount": 8
+        },
+        {
+          "type": "spar"
+        }
+      ]
+    },
+    {
+      "id": "collar_throw",
+      "perk": "silent_killing_collar_throw",
+      "after": [
+        "wire_trip"
+      ],
+      "trial": [
+        {
+          "type": "drill",
+          "event": "unseen_hit",
+          "amount": 30
+        },
+        {
+          "type": "spar"
+        }
+      ]
+    },
+    {
+      "id": "eight_points",
+      "perk": "silent_killing_eight_points",
+      "after": [
+        "collar_throw"
+      ],
+      "trial": [
+        {
+          "type": "drill",
+          "event": "quiet_end",
+          "amount": 5
+        },
+        {
+          "type": "spar"
+        }
+      ]
+    }
+  ]
+}

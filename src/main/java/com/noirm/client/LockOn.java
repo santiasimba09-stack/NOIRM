@@ -36,7 +36,7 @@ public final class LockOn {
             return null;
         }
         Entity entity = minecraft.level.getEntity(targetId);
-        return entity instanceof LivingEntity living && living.isAlive() ? living : null;
+        return entity instanceof LivingEntity living && living.isAlive() && !com.noirm.client.flow.MistClient.hides(living) ? living : null;
     }
 
     static void clear() {
@@ -56,7 +56,8 @@ public final class LockOn {
         Vec3 eyes = player.getEyePosition();
         Vec3 look = player.getViewVector(1f);
         minecraft.level.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(RANGE),
-                        e -> e != player && e.isAlive() && !(e instanceof ArmorStand) && !e.isSpectator() && player.hasLineOfSight(e))
+                        e -> e != player && e.isAlive() && !(e instanceof ArmorStand) && !e.isSpectator() && player.hasLineOfSight(e)
+                                && !com.noirm.client.flow.MistClient.hides(e))
                 .stream()
                 .filter(e -> angleTo(eyes, look, e) <= MAX_ANGLE)
                 .min(Comparator.comparingDouble(e -> angleTo(eyes, look, e) + player.distanceTo(e)))

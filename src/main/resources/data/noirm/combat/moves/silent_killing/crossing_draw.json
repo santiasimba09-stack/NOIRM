@@ -1,0 +1,25 @@
+{
+  "animation": "noirm:silent_killing_crossing_draw",
+  "timing": {
+    "windup": 12,
+    "active": 3,
+    "recovery": 8,
+    "cancel_after": 5
+  },
+  "hit": {
+    "damage": 5.8,
+    "posture": 24,
+    "range": 2.8,
+    "arc": 150,
+    "knockback": 1.0,
+    "hitstun": 16,
+    "hitstop": 4,
+    "shake": 0.8,
+    "lunge": 0.5,
+    "ender": "splat"
+  },
+  "flow": {
+    "from": "veil",
+    "weight": "finisher"
+  }
+}

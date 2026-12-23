@@ -405,6 +405,9 @@ public final class Destruction {
             Change change = it.next();
             ServerLevel level = server.getLevel(change.dimension());
             if (level == null || level.getGameTime() >= change.restoreAt()) {
+                if (level != null && occupied(level, change)) {
+                    continue; // it waits until they step out: closing over someone would bury them in the block
+                }
                 if (level != null) {
                     restore(level, change);
                 }
@@ -413,6 +416,12 @@ public final class Destruction {
                 restored++;
             }
         }
+    }
+
+    private static boolean occupied(ServerLevel level, Change change) {
+        return level.isLoaded(change.pos()) && change.original().isSuffocating(level, change.pos())
+                && !level.getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class,
+                        new net.minecraft.world.phys.AABB(change.pos()).deflate(0.05), net.minecraft.world.entity.LivingEntity::isAlive).isEmpty();
     }
 
     /** Puts the original block back, unless someone has built something else there since. */

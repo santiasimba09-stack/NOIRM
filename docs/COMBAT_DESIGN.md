@@ -515,7 +515,7 @@ aggressive/air; Monkey aggressive/low/air. Each swaps some moves (`variants`).
 The new styles are learned in play (`"learn": {"required": true}`); the old four stay free.
 - **Masters:** a lesson can teach a style (`"style": "noirm:<id>"` in the master's JSON). Might Guy teaches Iron Body
   (taijutsu 16) and then the Leaf Hurricane (taijutsu 22); Tsubaki teaches Viper (genin, 300 ryo: pressure points);
-  Rensai teaches Shadow (genin, 300 ryo).
+  Rensai taught Shadow until 0.53.0; Zabuza and the Mist swordsmen teach Silent Killing now.
 - **Style scrolls** (`noirm:style_scroll`): 8% of dungeon, mineshaft, temple, outpost, stronghold, mansion, ancient
   city, igloo, portal and treasure chests (`loot_modifiers/style_loot.json`). Reading one teaches a style you don't
   know, picked by each style's `learn.scroll` weight (Leaf Hurricane: never; Mountain and Iai: rare).
@@ -908,6 +908,17 @@ moves, 4 positions, strings of 5); the rules are `VoidFistStyle`'s hooks. Void F
   the stomp and the rising twist as one blow, the fist up through the chin, through any guard, launching). The Legs
   Only kicks can't be picked into a deck (`FlowHooks.pickable`).
 
-**Still to build:** Silent Killing, Strong Fist; weapon decks (B20); Garou and Silver Fang turning up in
+### Silent Killing (style 4, `combat/SilentKillingStyle`, `combat/HiddenMist`)
+Rules and row codes: [`WAVE_SILENT_KILLING.md`](WAVE_SILENT_KILLING.md). What isn't obvious from the code:
+- **Behind is a fact, not a move's end** (`follow`, every tick): any way of getting there counts, and it ends when they turn.
+- **The vanish** goes through two hooks any style may use: `FlowHooks.payVanish` (what it costs) and `onVanish` (what you
+  come out doing). The water clone is a client prop (`DirectorFx`, "clone"); `turnAway` keeps weaker foes busy with it.
+- **The mist is server state:** `HiddenMist.hidden(viewer, target)` answers for lock-on, name tags, mob targets and NPC
+  senses alike; `heard` gives where somebody last made a sound. Clients get the mist and its ripples (`MistPackets`) and draw
+  the fog by `View`: SIDE (thin), BLIND, THROUGH (the Byakugan).
+- **Quiet End** starts from `FlowHooks.heavyPress`; a finisher on broken posture still comes first.
+- **NPCs** of class B and up raise the mist and strike out of it, always after a tell: a ripple behind you, 14 ticks ahead.
+
+**Still to build:** Strong Fist; weapon decks (B20); Garou and Silver Fang turning up in
 the world by themselves (for now `/noirm master spawn`). Open for the owner: whether Water Stream should be the Hero
 Hunt's prerequisite (Bang taught Garou in canon).

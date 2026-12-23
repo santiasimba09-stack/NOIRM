@@ -29,6 +29,8 @@ public final class MasterWorld extends SavedData {
     private final List<BlockPos> stones = new ArrayList<>();
     /** Hot springs found so far (Jiraiya's haunts; wave "Jiraiya"). */
     private final List<BlockPos> springs = new ArrayList<>();
+    /** The Mist camps ({@link MistCamp}): the fire's place, and whose it is. */
+    private final Map<BlockPos, ResourceLocation> camps = new java.util.LinkedHashMap<>();
     /** Masters away on a story errand (not roaming), with the reason ("" = not away). */
     private final Map<String, String> away = new HashMap<>();
 
@@ -154,6 +156,44 @@ public final class MasterWorld extends SavedData {
         return best;
     }
 
+    // ---------------------------------------------------------------- the Mist camps
+
+    /** Remembers a camp. A master with one camp to their name (Zabuza) moves to the new one. */
+    public void addCamp(BlockPos fire, ResourceLocation master) {
+        if (MistCamp.ZABUZA.equals(master)) {
+            camps.values().removeIf(master::equals);
+        }
+        camps.put(fire.immutable(), master);
+        setDirty();
+    }
+
+    public void removeCamp(BlockPos fire) {
+        camps.remove(fire);
+        setDirty();
+    }
+
+    public ResourceLocation campMaster(BlockPos fire) {
+        return camps.get(fire);
+    }
+
+    /** {@code master}'s camp, or null. */
+    public BlockPos campOf(ResourceLocation master) {
+        return camps.entrySet().stream().filter(e -> e.getValue().equals(master)).map(Map.Entry::getKey).findFirst().orElse(null);
+    }
+
+    public BlockPos nearestCamp(BlockPos from, int range) {
+        BlockPos best = null;
+        double bestSq = (double) range * range;
+        for (BlockPos camp : camps.keySet()) {
+            double sq = camp.distSqr(from);
+            if (sq <= bestSq) {
+                best = camp;
+                bestSq = sq;
+            }
+        }
+        return best;
+    }
+
     // ---------------------------------------------------------------- away on a story errand
 
     public boolean isAway(ResourceLocation master) {
@@ -197,6 +237,12 @@ public final class MasterWorld extends SavedData {
         for (Tag t : tag.getList("Springs", Tag.TAG_COMPOUND)) {
             world.springs.add(NbtUtils.readBlockPos((CompoundTag) t));
         }
+        for (Tag t : tag.getList("Camps", Tag.TAG_COMPOUND)) {
+            ResourceLocation master = ResourceLocation.tryParse(((CompoundTag) t).getString("Master"));
+            if (master != null) {
+                world.camps.put(NbtUtils.readBlockPos((CompoundTag) t), master);
+            }
+        }
         CompoundTag aw = tag.getCompound("Away");
         for (String key : aw.getAllKeys()) {
             world.away.put(key, aw.getString(key));
@@ -221,6 +267,13 @@ public final class MasterWorld extends SavedData {
         ListTag sp = new ListTag();
         springs.forEach(s -> sp.add(NbtUtils.writeBlockPos(s)));
         tag.put("Springs", sp);
+        ListTag ca = new ListTag();
+        camps.forEach((fire, master) -> {
+            CompoundTag c = NbtUtils.writeBlockPos(fire);
+            c.putString("Master", master.toString());
+            ca.add(c);
+        });
+        tag.put("Camps", ca);
         CompoundTag aw = new CompoundTag();
         away.forEach(aw::putString);
         tag.put("Away", aw);

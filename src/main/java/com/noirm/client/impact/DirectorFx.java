@@ -15,7 +15,10 @@ import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.texture.OverlayTexture;
+import com.noirm.sound.NoirmSounds;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.block.Blocks;
@@ -60,7 +63,11 @@ public final class DirectorFx {
     }
 
     /** A thing a vanish leaves: a falling log, or a figure (water, dust) in the fighter's shape. */
-    private record Prop(String kind, int entity, Vec3 at, int colour, long born, int life) {}
+    private record Prop(String kind, int entity, Vec3 at, int colour, long born, int life, Vec3 drift) {
+        Prop(String kind, int entity, Vec3 at, int colour, long born, int life) {
+            this(kind, entity, at, colour, born, life, new Vec3(0, -0.03, 0));
+        }
+    }
 
     /** The clash's ring: opens across the line between the two. */
     private record Ring(Vec3 at, Vec3 u, Vec3 v, int colour, long born) {}
@@ -108,6 +115,12 @@ public final class DirectorFx {
             case VANISH -> {
                 switch (fx.object()) {
                     case "log" -> prop(new Prop("log", fx.entity(), from, 0, clock, 26));
+                    case "clone" -> {
+                        // the Water Clone backs away from them for a second, then falls apart
+                        Vec3 away = from.subtract(to).multiply(1, 0, 1);
+                        away = away.lengthSqr() < 1e-4 ? Vec3.ZERO : away.normalize().scale(0.07);
+                        prop(new Prop("clone", fx.entity(), from, 0x8FA8D8, clock, 20, away));
+                    }
                     case "water", "dust", "mist" -> prop(new Prop("figure", fx.entity(), from, fx.colour(), clock, 9));
                     default -> SpaceTimeFx.ghost(fx.entity(), from, 10, fx.colour(), 0.8f);
                 }
@@ -158,7 +171,18 @@ public final class DirectorFx {
         fresh(mc.level);
         clock++;
         MARKS.removeIf(m -> clock - m.born > MARK_LIFE);
-        PROPS.removeIf(p -> clock - p.born >= p.life);
+        PROPS.removeIf(p -> {
+            boolean over = clock - p.born >= p.life;
+            if (over && p.kind.equals("clone")) {
+                Vec3 at = p.at.add(p.drift.scale(p.life));
+                for (int i = 0; i < 40; i++) {
+                    mc.level.addParticle(ParticleTypes.SPLASH, at.x + (mc.level.random.nextDouble() - 0.5) * 0.6, at.y + mc.level.random.nextDouble() * 1.7,
+                            at.z + (mc.level.random.nextDouble() - 0.5) * 0.6, 0, 0.1, 0);
+                }
+                mc.level.playLocalSound(at.x, at.y, at.z, NoirmSounds.WATER_SPLASH.get(), SoundSource.PLAYERS, 0.6f, 1.3f, false);
+            }
+            return over;
+        });
         RINGS.removeIf(r -> clock - r.born >= RING_LIFE);
         SLIDERS.removeIf(s -> {
             Entity e = mc.level.getEntity(s.entity);
@@ -228,8 +252,8 @@ public final class DirectorFx {
                 pose.popPose();
             } else {
                 float fade = Mth.clamp(1f - age / prop.life, 0f, 1f);
-                SpaceTimeDraw.silhouette(mc.level.getEntity(prop.entity), prop.at.add(0, -0.03 * age, 0), cam, pose, buffers, partial,
-                        prop.colour, 0.75f * fade, false);
+                SpaceTimeDraw.silhouette(mc.level.getEntity(prop.entity), prop.at.add(prop.drift.scale(age)), cam, pose, buffers, partial,
+                        prop.colour, prop.kind.equals("clone") ? 0.85f : 0.75f * fade, false);
             }
         }
         buffers.endBatch();

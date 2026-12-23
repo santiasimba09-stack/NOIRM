@@ -195,6 +195,8 @@ public class NinjaFightGoal extends Goal {
     private boolean feintConsidered;
     /** Which way it circles (1 or -1); flips now and then. */
     private float circleSide = 1f;
+    /** Which way it listens, lost in a mist. */
+    private float listenYaw;
     /** Bow drawn (or crossbow loading) for this many ticks. */
     private int drawTicks;
 
@@ -269,6 +271,10 @@ public class NinjaFightGoal extends Goal {
             ninja.getLookControl().setLookAt(ahead.x, ahead.y, ahead.z, 60f, 60f);
             ninja.getNavigation().stop();
             guardFrom = evadeFrom = null; // a planned guard or sway was for a blow it no longer faces
+            return;
+        }
+        if (com.noirm.combat.HiddenMist.hidden(ninja, target)) {
+            listenFor(target, self);
             return;
         }
         ninja.getLookControl().setLookAt(target, 60f, 60f);
@@ -399,6 +405,38 @@ public class NinjaFightGoal extends Goal {
                 }
             }
         }
+    }
+
+    // ---------------------------------------------------------------- lost in the mist
+
+    /** Blind in a hidden mist: no strings at the empty air. It goes where it last heard them, and there stands and listens. */
+    private void listenFor(LivingEntity target, CombatState self) {
+        combo.clear();
+        guardFrom = evadeFrom = null;
+        ninja.stopUsingItem();
+        drawTicks = 0;
+        if (guardTicks > 0 && --guardTicks == 0) {
+            CombatSystem.setGuard(ninja, false);
+        }
+        if (self.phase() == CombatPhase.STAGGER) {
+            return;
+        }
+        Vec3 heard = com.noirm.combat.HiddenMist.heard(ninja, target);
+        if (heard != null && ninja.position().distanceToSqr(heard) > 2.0) {
+            ninja.getLookControl().setLookAt(heard.x, heard.y + 1.2, heard.z, 60f, 60f);
+            ninja.getNavigation().moveTo(heard.x, heard.y, heard.z, 0.8);
+            return;
+        }
+        ninja.getNavigation().stop();
+        if (ninja.tickCount % 30 == 0) { // turning on the spot, guard up now and then
+            listenYaw = ninja.getYRot() + 60 + ninja.getRandom().nextInt(180);
+            if (guardTicks <= 0 && ninja.getRandom().nextFloat() < 0.35f) {
+                CombatSystem.setGuard(ninja, true);
+                guardTicks = 16;
+            }
+        }
+        Vec3 ahead = ninja.getEyePosition().add(Vec3.directionFromRotation(0f, listenYaw).scale(4.0));
+        ninja.getLookControl().setLookAt(ahead.x, ahead.y, ahead.z, 12f, 30f);
     }
 
     // ---------------------------------------------------------------- style tactics

@@ -1,0 +1,25 @@
+{
+  "animation": "noirm:silent_killing_needle_step",
+  "timing": {
+    "windup": 8,
+    "active": 2,
+    "recovery": 6,
+    "cancel_after": 3
+  },
+  "hit": {
+    "damage": 4.35,
+    "posture": 15,
+    "range": 3.0,
+    "arc": 90,
+    "knockback": 0.1,
+    "hitstun": 12,
+    "hitstop": 3,
+    "shake": 0.5,
+    "lunge": 0.8
+  },
+  "flow": {
+    "from": "veil",
+    "weight": "break",
+    "to": "behind"
+  }
+}

@@ -26,7 +26,7 @@ public final class StyleHeat {
         }
         if (!duel.hot && duel.heat >= MAX) {
             duel.hot = true;
-            if (DuelStyle.of(entity).ultimate().isPresent()) {
+            if (Scenes.hasUltimate(entity)) {
                 Director.ready(entity);
             }
         } else if (duel.heat < MAX - 1.5f) {

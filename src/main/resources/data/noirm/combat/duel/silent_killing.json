@@ -1,0 +1,7 @@
+{
+  "tempo": 170,
+  "colour": "#6058B0",
+  "vanish": "clone",
+  "finisher": "noirm:silent_killing_finisher",
+  "ultimate": "noirm:silent_killing_ultimate"
+}

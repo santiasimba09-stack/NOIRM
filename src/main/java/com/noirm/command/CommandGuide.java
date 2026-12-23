@@ -314,7 +314,8 @@ public final class CommandGuide {
                 .add("heat", "/noirm duel heat <0-5>", "/noirm duel heat 5", true)
                 .add("pips", "/noirm duel pips <0-3>", "/noirm duel pips 3", true)
                 .add("break", "/noirm duel break", "/noirm duel break", true)
-                .add("try", "/noirm duel try <clash|vanish|slide|chase|extension|glint|decoy>", "/noirm duel try clash", true);
+                .add("shadow", "/noirm duel shadow <0-100>", "/noirm duel shadow 100", true)
+                .add("try", "/noirm duel try <clash|vanish|slide|chase|extension|glint|decoy|mist|ultimate>", "/noirm duel try clash", true);
         section("feel")
                 .add("show", "/noirm feel", "/noirm feel", false)
                 .add("shake", "/noirm feel shake <0-100>", "/noirm feel shake 50", false)
@@ -364,6 +365,7 @@ public final class CommandGuide {
                 .add("step", "/noirm master step <master>", "/noirm master step kakashi", true)
                 .add("memorial", "/noirm master memorial", "/noirm master memorial", true)
                 .add("hotspring", "/noirm master hotspring", "/noirm master hotspring", true)
+                .add("camp", "/noirm master camp", "/noirm master camp", true)
                 .add("choose", "/noirm master choose <master> <answer>", "/noirm master choose noirm:jiraiya impress_frog_king", false);
         section("summon")
                 .add("contract", "/noirm summon contract [contract]", "/noirm summon contract noirm:toads", true)

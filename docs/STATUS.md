@@ -1,6 +1,6 @@
 # Project status
 
-_Last updated: 2026-12-23 · 0.52.0 (the shared fight core; 14 old styles retired) · protocol 67 (59 held for wave 6) · a short dashboard: history lives in
+_Last updated: 2026-12-23 · 0.53.0 (Silent Killing, Zabuza's style) · protocol 68 (59 held for wave 6) · a short dashboard: history lives in
 
 [`status/history.md`](status/history.md) and [`CHANGELOG.md`](CHANGELOG.md)._
 
@@ -17,10 +17,13 @@ Inuzuka hound) on top of NOIRM APX 0.1 (= v0.18.0, the baseline). Details: [`CHA
 
 ## In progress
 
+- **Silent Killing** (2026-12-23, v0.53.0, branch `claude/project-thread-5to2jb`): positions, Shadow, the Hidden Mist with
+  sound ripples, the water-clone vanish, Quiet End, the Eight Points, Zabuza with his camp and test. Brief:
+  [`WAVE_SILENT_KILLING.md`](WAVE_SILENT_KILLING.md). **Waits for the owner's playtest** (with 0.52.0); then a short question
+  round and Strong Fist, the last of the five.
 - **The shared fight core** (2026-12-23, v0.52.0, branch `claude/project-thread-5to2jb`): clashes, vanishes, chases,
   extensions, separations, the beat, heat, finishers, ultimates and the anime director, for every style; 14 old styles
-  retired. Brief: [`WAVE_FIGHT_CORE.md`](WAVE_FIGHT_CORE.md). **Waits for the owner's playtest**, then Silent Killing,
-  Strong Fist, and the Sharingan waves (awakening, Mangekyō and genjutsu, Susanoo).
+  retired. Brief: [`WAVE_FIGHT_CORE.md`](WAVE_FIGHT_CORE.md). **Waits for the owner's playtest**, then Strong Fist and the Sharingan waves (awakening, Mangekyō and genjutsu, Susanoo).
 - **Combat redesign, part 3: Suiryu's Void Fist** (2026-12-20, released early in v0.51.0 on the owner's word, PR 51): four positions, 24 moves,
   a Torque bar a finisher releases, and Suiryu teaching Hard Point, Legs Only and Earth Splitter. First review 4.6 / 4.9 / 6.2 / 5.6, round 1 5.4 / 4.3 / 6.3 / 5.6, round 2 5.9 / 6.2 / 6.6 / 5.6; round 3 fixes done. Still owes a fresh
   review above 7.9 (round 3's fixes unreviewed). Water Stream was accepted by the owner at round 19.
@@ -76,6 +79,8 @@ Root-caused on 2026-12-15 (beast-system branch; fix-flaky skill causes 13-15), o
 `dodgeIntoCounterLandsBehind` got steady ninjas and a fuller failure message; watch it.
 `tonfaCrushesClawsBleedNodachiShoves` failed once on main right after the 0.48.0 merge (bled 2.0 of 3): steady ninjas
 and a fuller message; watch it.
+`anAllyTouchingYouComesAlong` failed once on CI (PR 53, green on the same commit's other run): it now waits for its
+chunks to tick (the likely cause, not reproduced) and says whether the jump happened; watch it.
 
 Still not root-caused (1-2 failures each in 123 past CI runs): `aShortChargeTearsAPieceInstead` (Kamui, once on PR 49:
 "too small a vortex: they stay"), `woodCloneFanOutTrapAndStandIn` (timeout),

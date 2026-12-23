@@ -1,0 +1,23 @@
+{
+  "animation": "noirm:silent_killing_neck_chop",
+  "timing": {
+    "windup": 6,
+    "active": 2,
+    "recovery": 6,
+    "cancel_after": 3
+  },
+  "hit": {
+    "damage": 4.35,
+    "posture": 25,
+    "range": 2.4,
+    "arc": 100,
+    "knockback": 0.2,
+    "hitstun": 14,
+    "hitstop": 3,
+    "shake": 0.6
+  },
+  "flow": {
+    "from": "behind",
+    "weight": "break"
+  }
+}

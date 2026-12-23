@@ -31,7 +31,7 @@ import sys
 sys.path.insert(0, os.path.dirname(__file__))
 from motion import P, full, hands_at, mix, reach_for, stance_set  # noqa: E402
 from stylekit import (H, N, Style, ROOT, punch, sgn, other, double_palm, hook, uppercut, elbow, shoulder, knee,  # noqa: E402
-                      front_kick, roundhouse, low_sweep, spin_strike, leap_strike)
+                      front_kick, roundhouse, low_sweep, spin_strike, leap_strike, grab)
 
 ANTIC_HOLD = 2.0     # N28: ticks a break or finisher holds its wind-up pose
 OVERSHOOT = 1.12     # a break or finisher carries through 12% past the strike pose the tick after its hold
@@ -1201,6 +1201,74 @@ vf.position("root", ROOTED, {"light": "root_palm", "heavy": "stomp", "third": "r
 vf.position("spin", SPIN, {"light": "spin_kick", "heavy": "air_barrage", "third": "heel_drop"}, "void_tempest", period=20,
             breathe=dict(torso=(0, 6, 0, 0), body=dict(pos=(0, -0.5, 0))))
 
+# ---------------------------------------------------------------------------------------------- Silent Killing
+# Zabuza's art (docs/WAVE_SILENT_KILLING.md): Veil stands upright with the hands hidden in the sleeves, Fade is low and
+# half gone, Behind stands at your back with the hands at neck height. Nothing is wound up big: the blade hand leaves the
+# sleeve and is back in it. The server moves him behind on a Needle Step that lands (SilentKillingStyle).
+VEIL = P(torso=(2, 4, 0, 1), head=(6, -4, 0), left_arm=(-46, 40, 0, 96), right_arm=(-50, -40, 0, 98),
+         body=dict(pos=(0, -0.3, 0), rot=(0, 0, 0)), **legs((-4, 6, 6), (6, 6, 6)))
+FADE = P(torso=(30, 24, 0, 12), head=(-22, -14, 0), left_arm=(-70, 34, -12, 86), right_arm=(24, -6, 18, 30),
+         body=dict(pos=(0, -4.0, 0), rot=(0, 0, 0)), **legs((-32, 18, 62), (14, 18, 50)))
+AT_BACK = P(torso=(10, 4, 0, 5), head=(4, -2, 0), left_arm=(-92, 22, -10, 72), right_arm=(-66, -18, 14, 104),
+            body=dict(pos=(0, -1.0, 0), rot=(0, 0, 0)), **legs((-10, 10, 18), (12, 10, 18)))
+STILL_AIR = dict(torso=(1, 0, 0, 0), body=dict(pos=(0, -0.2, 0)))
+
+sk = FlowStyle("silent_killing", VEIL, 64, STILL_AIR, base_damage=2.9,
+               poses={"veil": VEIL, "fade": FADE, "behind": AT_BACK})
+STYLES.append(sk)
+
+
+def draw_cut(stance, side="right", height=-88, twist=30, lean=8, drive=-2.0):
+    """A cut with the edge of the hand drawn out of the opposite sleeve: from across the body to wide open."""
+    s = sgn(side)
+    arm = side + "_arm"
+    wind = stance(**{"torso": (6, s * twist, 0, 3), arm: (-62, s * 62, 0, 104)})
+    hit = stance(**{"torso": (lean, -s * twist, 0, 5), arm: (height, -s * 34, 0, 6)}).add(body=dict(pos=(0, -0.8, drive)))
+    return wind, hit
+
+
+# --- Veil
+sk.fmove("sleeve_draw", "jab", "veil", "fade", (3, 2, 4, 2), H(0, 6, 2.6, 120, 0.2, 8, 1, 0.2), draw_cut(VEIL))
+sk.fmove("needle_step", "break", "veil", "behind", (8, 2, 6, 3), H(0, 15, 3.0, 90, 0.1, 12, 3, 0.5, lunge=0.8),
+         punch(VEIL, "right", twist=46, lean=24, height=-94, drive=-5.0))
+sk.fmove("smoke_palm", "jab", "veil", "fade", (5, 2, 5, 3), H(0, 0, 2.6, 120, 0.2, 9, 1, 0.3, dmg=0.7),
+         double_palm(VEIL, height=-70, lean=14, drive=-2.0, spread=16))
+sk.fmove("crossing_draw", "finisher", "veil", "veil", (12, 3, 8, 5), H(0, 24, 2.8, 150, 1.0, 16, 4, 0.8, lunge=0.5, ender="splat"),
+         (VEIL(torso=(14, 0, 0, 8), right_arm=(-60, 60, 0, 110), left_arm=(-60, -60, 0, 110)).add(body=dict(pos=(0, -2.0, 1.6))),
+          VEIL(torso=(10, 0, 0, 4), right_arm=(-84, -48, 0, 4), left_arm=(-84, 48, 0, 4)).add(body=dict(pos=(0, -1.6, -4.4)))))
+# --- Fade
+sk.fmove("ghost_cut", "jab", "fade", "veil", (4, 2, 4, 2), H(0, 8, 2.8, 130, 0.2, 9, 2, 0.35),
+         draw_cut(FADE, "right", height=-100, twist=40, lean=16, drive=-3.0), start=FADE)
+sk.fmove("mist_sweep", "break", "fade", "fade", (9, 2, 7, 4), H(0, 20, 2.6, 150, 0.3, 14, 3, 0.6),
+         low_sweep(FADE, "right", depth=5.0), start=FADE, sink=False)
+sk.fmove("wire_trip", "jab", "fade", "veil", (6, 2, 6, 3), H(0, 15, 4.0, 80, 0.0, 14, 2, 0.4, knockdown=True),
+         grab(FADE), start=FADE)
+sk.fmove("undertow", "finisher", "fade", "veil", (12, 3, 8, 5), H(0, 25, 2.7, 140, 0.4, 18, 4, 0.9, knockdown=True, ender="knockdown"),
+         low_sweep(FADE, "left", depth=6.0), start=FADE, sink=False)
+# --- Behind
+sk.fmove("hollow_rib", "jab", "behind", "behind", (4, 2, 4, 2), H(0, 9, 2.4, 100, 0.1, 9, 2, 0.3),
+         punch(AT_BACK, "left", twist=22, lean=14, height=-72, drive=-1.5), start=AT_BACK)
+sk.fmove("neck_chop", "break", "behind", "behind", (6, 2, 6, 3), H(0, 25, 2.4, 100, 0.2, 14, 3, 0.6),
+         (AT_BACK(torso=(-4, -24, 0, -2), right_arm=(-150, -10, 20, 70)),
+          AT_BACK(torso=(16, 22, 0, 8), right_arm=(-96, 24, 0, 12)).add(body=dict(pos=(0, -1.0, -1.6)))), start=AT_BACK)
+sk.fmove("collar_throw", "break", "behind", "veil", (11, 3, 8, 5), H(0, 20, 2.2, 100, 1.4, 18, 4, 0.9, lift=0.5, knockdown=True),
+         (AT_BACK(torso=(16, 0, 0, 8), right_arm=(-112, -16, 0, 20), left_arm=(-112, 16, 0, 20)),
+          AT_BACK(torso=(34, 40, 0, 14), right_arm=(-40, -30, 0, 30), left_arm=(-40, 40, 0, 30)).add(body=dict(pos=(0, -2.4, 0)))),
+         start=AT_BACK)
+sk.fmove("spine_strike", "finisher", "behind", "veil", (10, 3, 8, 5), H(0, 25, 2.4, 100, 0.6, 18, 5, 1.0, dmg=1.1, ender="splat"),
+         punch(AT_BACK, "right", twist=50, lean=22, height=-78, drive=-3.5), start=AT_BACK)
+# --- the answer after a parry or a dodge: the hand that turned the blow goes on into the ribs
+sk.move("return_needle", (4, 2, 6, 2), H(3.4, 16, 2.5, 100, 0.4, 12, 3, 0.5),
+        punch(VEIL, "right", twist=36, lean=16, height=-84, drive=-3.0), end=VEIL)
+
+sk.position("veil", VEIL, {"light": "sleeve_draw", "heavy": "needle_step", "third": "smoke_palm"}, "crossing_draw", period=64,
+            breathe=STILL_AIR)
+sk.position("fade", FADE, {"light": "ghost_cut", "heavy": "mist_sweep", "third": "wire_trip"}, "undertow", period=52,
+            breathe=dict(torso=(2, 0, 0, 1), body=dict(pos=(0, -0.3, 0))))
+sk.position("behind", AT_BACK, {"light": "hollow_rib", "heavy": "neck_chop", "third": "collar_throw"}, "spine_strike", period=44,
+            breathe=dict(torso=(1, 0, 0, 1), right_arm=(-3, 0, 0, 3), body=dict(pos=(0, -0.2, 0))))
+
+
 def write_all():
     u.write({"light": "untrained/jab", "heavy": "untrained/cross", "forward_light": "lunge_jab", "forward_heavy": "running_swing"},
             "push_off",
@@ -1229,6 +1297,13 @@ def write_all():
               "dodge": {"kind": "step", "speed": 1.05, "iframes": 5}},
              {"required": True, "watch": 0.0, "scroll": 0}, npc_weight=1, npc=dict(min_class="C"), taijutsu=0,
              extra=vf.flow_block(5, "silent_killing", {"color": "#E6D7A8", "kind": "fist"}, resource="torque"))
+    sk.write({"light": "sleeve_draw", "heavy": "needle_step", "forward_light": "sleeve_draw", "forward_heavy": "needle_step"},
+             "return_needle",
+             {"footwork": "low", "rhythm": "steady", "move_speed": 1.05, "strike": {"backstab": 1.5},
+              "guard": {"type": "standard", "keep": 0.3},
+              "dodge": {"kind": "slide", "speed": 1.1, "iframes": 6}},
+             {"required": True, "watch": 0.015, "scroll": 3}, npc_weight=1, npc=dict(min_class="C"), taijutsu=0,
+             extra=sk.flow_block(5, "water_stream", {"color": "#6058B0", "kind": "palm"}, resource="shadow"))
 
 
 if __name__ == "__main__":

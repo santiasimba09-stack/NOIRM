@@ -8,9 +8,10 @@
   "spear_dance": "noirm:water_stream",
   "staff_wall": "noirm:water_stream",
   "brawler": "noirm:garou",
-  "blade_iai": "noirm:shadow",
-  "viper": "noirm:shadow",
+  "blade_iai": "noirm:silent_killing",
+  "viper": "noirm:silent_killing",
   "iron_body": "noirm:void_fist",
   "mountain": "noirm:void_fist",
-  "sumo": "noirm:void_fist"
+  "sumo": "noirm:void_fist",
+  "shadow": "noirm:silent_killing"
 }

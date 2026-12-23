@@ -47,6 +47,10 @@ public final class SceneCamera {
     private static Lens lens;
     private static CameraType before;
     private static Vec3 focus;
+    /** The line being spoken (a lang key), and the scene tick it began. */
+    private static String line = "";
+    private static int lineAt;
+    private static final int LINE_TICKS = 24;
 
     /** A marker with a player's eye height, so the camera doesn't sink when the view changes hands. */
     private static final class Lens extends Marker {
@@ -86,6 +90,12 @@ public final class SceneCamera {
         }
     }
 
+    /** A line spoken in the scene you are in: a subtitle over the lower bar. */
+    public static void line(String key) {
+        line = key;
+        lineAt = age;
+    }
+
     /** Whether a scene you are in is playing. */
     public static boolean playing() {
         return scene != null;
@@ -104,6 +114,7 @@ public final class SceneCamera {
         lens = null;
         before = null;
         scene = null;
+        line = "";
     }
 
     private static Vec3 middle(Entity a, Entity v, float partial) {
@@ -187,6 +198,15 @@ public final class SceneCamera {
         if (lens != null) {
             g.fill(0, 0, w, bar, 0xFF000000);
             g.fill(0, h - bar, w, h, 0xFF000000);
+        }
+        if (!line.isEmpty() && t - lineAt < LINE_TICKS) {
+            Component said = Component.translatable(line).withStyle(ChatFormatting.ITALIC);
+            float fade = Mth.clamp((LINE_TICKS - (t - lineAt)) / 6f, 0.05f, 1f);
+            g.pose().pushPose();
+            g.pose().translate(w / 2f, h - h * BARS - 22, 0);
+            g.pose().scale(1.6f, 1.6f, 1f);
+            g.drawString(mc.font, said, -mc.font.width(said) / 2, 0, (int) (fade * 255) << 24 | 0xD8D4F4, true);
+            g.pose().popPose();
         }
         if (!scene.title().isEmpty() && open >= 1f) {
             Component name = Component.translatable(scene.title()).withStyle(ChatFormatting.BOLD);

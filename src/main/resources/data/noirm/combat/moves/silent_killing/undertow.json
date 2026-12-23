@@ -1,0 +1,26 @@
+{
+  "animation": "noirm:silent_killing_undertow",
+  "timing": {
+    "windup": 12,
+    "active": 3,
+    "recovery": 8,
+    "cancel_after": 5
+  },
+  "hit": {
+    "damage": 5.8,
+    "posture": 25,
+    "range": 2.7,
+    "arc": 140,
+    "knockback": 0.4,
+    "hitstun": 18,
+    "hitstop": 4,
+    "shake": 0.9,
+    "knockdown": true,
+    "ender": "knockdown"
+  },
+  "flow": {
+    "from": "fade",
+    "weight": "finisher",
+    "to": "veil"
+  }
+}

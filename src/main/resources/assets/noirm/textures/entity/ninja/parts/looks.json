@@ -2157,6 +2157,104 @@
     ]
    ]
   },
+  "zabuza": {
+   "skin": [
+    [
+     "#b98f74",
+     1
+    ]
+   ],
+   "hair_style": [
+    [
+     "spiky",
+     1
+    ]
+   ],
+   "hair_color": [
+    [
+     "#1b1a1c",
+     1
+    ]
+   ],
+   "eyes": [
+    [
+     "narrow",
+     1
+    ]
+   ],
+   "eye_color": [
+    [
+     "#4a3020",
+     1
+    ]
+   ],
+   "brows": [
+    [
+     "none",
+     1
+    ]
+   ],
+   "shirt": [
+    [
+     "strap",
+     1
+    ]
+   ],
+   "shirt_color": [
+    [
+     "#3a2f28",
+     1
+    ]
+   ],
+   "pants": [
+    [
+     "long",
+     1
+    ]
+   ],
+   "pants_color": [
+    [
+     "#4a4c54",
+     1
+    ]
+   ],
+   "wraps": [
+    [
+     3,
+     1
+    ]
+   ],
+   "mark": [
+    [
+     "none",
+     1
+    ]
+   ],
+   "accessory": [
+    [
+     "mouth_wraps",
+     1
+    ]
+   ],
+   "accessory_color": [
+    [
+     "#1f2638",
+     3
+    ],
+    [
+     "#22252b",
+     3
+    ],
+    [
+     "#3a3f48",
+     2
+    ],
+    [
+     "#2c2330",
+     1
+    ]
+   ]
+  },
   "medic_spy": {
    "skin": [
     [

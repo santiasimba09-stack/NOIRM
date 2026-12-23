@@ -1,0 +1,19 @@
+{
+  "animation": "noirm:silent_killing_return_needle",
+  "timing": {
+    "windup": 4,
+    "active": 2,
+    "recovery": 6,
+    "cancel_after": 2
+  },
+  "hit": {
+    "damage": 3.4,
+    "posture": 16,
+    "range": 2.5,
+    "arc": 100,
+    "knockback": 0.4,
+    "hitstun": 12,
+    "hitstop": 3,
+    "shake": 0.5
+  }
+}

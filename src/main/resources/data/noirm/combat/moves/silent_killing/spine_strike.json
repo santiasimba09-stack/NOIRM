@@ -1,0 +1,25 @@
+{
+  "animation": "noirm:silent_killing_spine_strike",
+  "timing": {
+    "windup": 10,
+    "active": 3,
+    "recovery": 8,
+    "cancel_after": 5
+  },
+  "hit": {
+    "damage": 6.38,
+    "posture": 25,
+    "range": 2.4,
+    "arc": 100,
+    "knockback": 0.6,
+    "hitstun": 18,
+    "hitstop": 5,
+    "shake": 1.0,
+    "ender": "splat"
+  },
+  "flow": {
+    "from": "behind",
+    "weight": "finisher",
+    "to": "veil"
+  }
+}

@@ -1181,6 +1181,44 @@ def part_face_bandage():
     return p
 
 
+def part_mouth_wraps():
+    """Zabuza's bandages: wound over the mouth, jaw and nape, all the way round."""
+    p = Part(tint=False)
+
+    def fn(f):
+        if f.name == "top":
+            return None
+        if f.name == "bottom":
+            return wrap_rgb(f, 0.0, 8.0, 141)
+        top = 5.1 if f.name == "front" else 4.3 if f.side else 4.0
+        rgb, a = wrap_rgb(f, top, 8.0, 131)
+        return rgb, a
+    hat_paint(p, fn)
+    return p
+
+
+def part_chest_strap():
+    """Bare-chested, a sword belt across it from the right shoulder (tinted like a shirt)."""
+    p = Part()
+
+    def body(f):
+        if f.name == "bottom":
+            return None
+        if f.name == "top":
+            return weave(f, 11, 0.1), box_cov(f, 0.6, 0.0, 2.4, 4.0)
+        k = weave(f, 11) + 0.1
+        if f.name in ("front", "back"):
+            x0, x1 = (1.5, 7.6) if f.name == "front" else (6.5, 0.4)
+            alpha = stroke(f, [(x0, -0.4), (x1, 9.8)], 1.25)
+            k = k - 0.35 * (1 - stroke(f, [(x0, -0.4), (x1, 9.8)], 0.85))   # a stitched edge
+        else:
+            alpha = box_cov(f, 0.0, 9.0, 4.0, 10.0) if f.name == "left" else f.zeros()
+        return k, alpha
+
+    paint(p, "body", inked(body, 201))
+    return p
+
+
 COPY_MASK = hx("#17181d")
 COPY_SCAR = hx("#b5786c")
 
@@ -1582,6 +1620,24 @@ CLANS = {
         "accessory": [["none", 1]],
         "accessory_color": ACC_COLORS,
     },
+    # Zabuza Momochi, the Demon of the Hidden Mist: greyish tan skin, short spiky black hair, no eyebrows, small brown
+    # eyes, bandages over mouth and jaw, bare-chested under a sword belt, dark trousers, wrapped forearms and shins.
+    "zabuza": {
+        "skin": [["#b98f74", 1]],
+        "hair_style": [["spiky", 1]],
+        "hair_color": [["#1b1a1c", 1]],
+        "eyes": [["narrow", 1]],
+        "eye_color": [["#4a3020", 1]],
+        "brows": [["none", 1]],
+        "shirt": [["strap", 1]],
+        "shirt_color": [["#3a2f28", 1]],
+        "pants": [["long", 1]],
+        "pants_color": [["#4a4c54", 1]],
+        "wraps": [[3, 1]],
+        "mark": [["none", 1]],
+        "accessory": [["mouth_wraps", 1]],
+        "accessory_color": ACC_COLORS,
+    },
     # The medic-spy at the hatch (Kabuto-like): fair skin, silver-grey hair in a low ponytail, round glasses,
     # dark eyes, a deep purple long-sleeved shirt and trousers, wrapped forearms.
     "medic_spy": {
@@ -1801,6 +1857,8 @@ def main():
     parts["acc_eyepatch"] = part_eyepatch()
     parts["acc_face_bandage"] = part_face_bandage()
     parts["acc_copy_face"] = part_copy_face()
+    parts["acc_mouth_wraps"] = part_mouth_wraps()
+    parts["shirt_strap"] = part_chest_strap()
     for name, part in parts.items():
         part.save(os.path.join(OUT_DIR, name + ".png"))
     write_dojutsu()

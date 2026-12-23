@@ -1,0 +1,33 @@
+{
+  "ticks": 30,
+  "distance": 0.8,
+  "damage": 0.35,
+  "camera": {
+    "side": -1,
+    "distance": 2.9,
+    "height": 1.6,
+    "orbit": -30
+  },
+  "beats": [
+    {
+      "at": 0,
+      "place": "behind",
+      "animation": "noirm:silent_killing_collar_throw",
+      "ticks": 26,
+      "victim": "noirm:hit_crumple",
+      "victim_ticks": 60
+    },
+    {
+      "at": 12,
+      "animation": "noirm:silent_killing_spine_strike",
+      "ticks": 18
+    },
+    {
+      "at": 19,
+      "hit": "heavy",
+      "fx": "mist",
+      "victim": "noirm:hit_crumple",
+      "victim_ticks": 30
+    }
+  ]
+}

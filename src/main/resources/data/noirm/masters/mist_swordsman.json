@@ -1,0 +1,74 @@
+{
+  "_comment": "A swordsman of the Mist, in the camps that aren't Zabuza's: the same lessons, all but the Eight Points.",
+  "name": "master.noirm.mist_swordsman",
+  "greeting": "master.noirm.mist_swordsman.greeting",
+  "style": "noirm:silent_killing",
+  "look": "generic:31c7",
+  "gear": {
+    "head": "noirm:forehead_protector_mist",
+    "chest": "noirm:vest_mist"
+  },
+  "stats": {
+    "speed": 60,
+    "taijutsu": 60,
+    "vitality": 50
+  },
+  "trial": "mist",
+  "test": {
+    "hits": 0,
+    "posture_breaks": 0,
+    "seconds": 180,
+    "end_health": 0.2
+  },
+  "grants_style": true,
+  "lessons": [
+    {
+      "id": "smoke_palm",
+      "perk": "silent_killing_smoke_palm",
+      "trial": [
+        {
+          "type": "drill",
+          "event": "unseen_hit",
+          "amount": 15
+        },
+        {
+          "type": "spar"
+        }
+      ]
+    },
+    {
+      "id": "wire_trip",
+      "perk": "silent_killing_wire_trip",
+      "after": [
+        "smoke_palm"
+      ],
+      "trial": [
+        {
+          "type": "drill",
+          "event": "substitution_strike",
+          "amount": 8
+        },
+        {
+          "type": "spar"
+        }
+      ]
+    },
+    {
+      "id": "collar_throw",
+      "perk": "silent_killing_collar_throw",
+      "after": [
+        "wire_trip"
+      ],
+      "trial": [
+        {
+          "type": "drill",
+          "event": "unseen_hit",
+          "amount": 30
+        },
+        {
+          "type": "spar"
+        }
+      ]
+    }
+  ]
+}

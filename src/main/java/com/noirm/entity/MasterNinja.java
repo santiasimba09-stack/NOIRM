@@ -454,6 +454,9 @@ public class MasterNinja extends SparringNinja {
         applyStrength(def, MasterSystem.sparEdge(student, masterId(), def), student);
         setHealth(getMaxHealth());
         setTarget(student);
+        mistExchanges = 0;
+        mistAnswered = false;
+        mistSeen = Math.max(0, CombatStates.get(student).exchangesWith(this)); // (a second try starts from nothing)
     }
 
     private void tickSpar() {
@@ -476,9 +479,45 @@ public class MasterNinja extends SparringNinja {
             return;
         }
         setTarget(partner);
+        if (MasterSystem.MIST_TRIAL.equals(def.trial())) {
+            tickMist();
+            return;
+        }
         if (tickCount % 10 == 0) {
             partner.displayClientMessage(Component.translatable("message.noirm.master.progress",
                     cleanHits, def.test().hits(), postureBreaks, def.test().postureBreaks(), sparTicksLeft() / 20), true);
+        }
+    }
+
+    /** Exchanges lasted in the mist so far, and the count last seen in the student's fight. */
+    private int mistExchanges, mistSeen;
+    /** The student struck, guarded or dodged in the exchange going on: standing there to be hit isn't surviving it. */
+    private boolean mistAnswered;
+
+    public int mistExchanges() {
+        return mistExchanges;
+    }
+
+    /** Zabuza's test: his mist is always up, and every exchange you answer in it and come out of standing counts. */
+    private void tickMist() {
+        com.noirm.combat.HiddenMist.raise(this, true); // (does nothing while he stands in one)
+        CombatState student = CombatStates.get(partner);
+        mistAnswered |= student.isGuarding() || student.phase() != com.noirm.combat.CombatPhase.IDLE && student.phase() != com.noirm.combat.CombatPhase.STAGGER;
+        int now = Math.max(0, student.exchangesWith(this));
+        if (now > mistSeen && com.noirm.combat.HiddenMist.own(this) != null) {
+            if (mistAnswered) {
+                mistExchanges++;
+            } else {
+                partner.sendSystemMessage(Component.translatable("message.noirm.master.mist_idle", getDisplayName()).withStyle(net.minecraft.ChatFormatting.GRAY));
+            }
+            mistAnswered = false;
+        }
+        mistSeen = now;
+        if (mistExchanges >= MasterSystem.MIST_EXCHANGES) {
+            endSpar(true, "message.noirm.master.passed_mist");
+        } else if (tickCount % 10 == 0) {
+            partner.displayClientMessage(Component.translatable("message.noirm.master.mist_progress",
+                    mistExchanges, MasterSystem.MIST_EXCHANGES, sparTicksLeft() / 20), true);
         }
     }
 
@@ -492,6 +531,7 @@ public class MasterNinja extends SparringNinja {
         restorePending = true;
         setTarget(null);
         CombatSystem.setGuard(this, false);
+        com.noirm.combat.HiddenMist.clear(this);
         if (student != null) {
             MasterSystem.onSparEnded(student, this, passed, messageKey);
         }

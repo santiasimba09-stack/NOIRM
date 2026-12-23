@@ -291,6 +291,7 @@ public final class WaterStreamGameTests {
      */
     @GameTest(template = "empty", batch = "noirm_ws_still", timeoutTicks = 100)
     public static void stillWaterFillsTheBar(GameTestHelper helper) {
+        ring(helper, net.minecraft.world.level.block.Blocks.STONE); // the jab knocked them off the 3x3 floor, now and then into water
         SparringNinja ws = steady(ninja(helper, "water_stream", 1.5f, 0.5f));
         SparringNinja foe = steady(ninja(helper, "water_stream", 1.5f, 1.9f));
         SparringNinja alone = steady(ninja(helper, "water_stream", 0.5f, 2.6f)); // behind the foe, out of the jab
@@ -306,8 +307,20 @@ public final class WaterStreamGameTests {
             helper.assertTrue(FlowSystem.partner(ws, state) == foe, "the jab made them partners");
             helper.assertTrue(WaterStreamStyle.flow(state) >= WaterStreamStyle.FLOW_STILL, "a calm second after the blow: " + WaterStreamStyle.flow(state) + " (" + state.phase() + ")");
             helper.assertTrue(WaterStreamStyle.flow(lone) == 0f, "calm alone fills nothing: " + WaterStreamStyle.flow(lone));
+            ring(helper, net.minecraft.world.level.block.Blocks.AIR);
             clearAround(helper);
         });
+    }
+
+    /** A wall two high round the 3x3 floor. */
+    private static void ring(GameTestHelper helper, net.minecraft.world.level.block.Block block) {
+        for (int i = -1; i <= 3; i++) {
+            for (int y = 1; y <= 2; y++) {
+                for (int[] at : new int[][]{{i, -1}, {i, 3}, {-1, i}, {3, i}}) {
+                    helper.setBlock(new net.minecraft.core.BlockPos(at[0], y, at[1]), block);
+                }
+            }
+        }
     }
 
     /** Without the lessons a player throws the plain palms; each lesson opens its move, the ultimate needs a full bar. */
