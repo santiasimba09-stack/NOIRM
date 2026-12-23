@@ -86,7 +86,7 @@ public class EyeDecalLayer<T extends LivingEntity, M extends HumanoidModel<T>> e
         boolean byakugan;
         int mangekyo;
         if (entity instanceof SparringNinja ninja) {
-            stage = ninja.activeSharinganStage();
+            stage = com.noirm.client.eyes.EyeMarks.awake(ninja) ? ninja.activeSharinganStage() : 0;
             byakugan = ninja.byakuganActive();
             mangekyo = ninja.mangekyoLook();
         } else {

@@ -84,6 +84,11 @@ public final class ClanPeople {
     static {
         TALKS.put(Part.CAPTAIN.key(), Arrests::captain);
         TALKS.put(Part.HEAD_UCHIHA.key(), WarFanStory::head);
+        TALKS.put(Part.HEAD_HYUGA.key(), HyugaPeople::head);
+        TALKS.put(Part.DOJO.key(), HyugaPeople::dojo);
+        TALKS.put(Part.BRANCH.key(), HyugaPeople::branch);
+        TALKS.put(Part.HEIR.key(), HyugaPeople::heir);
+        TALKS.put(Part.ELDER.key(), HyugaPeople::elder);
     }
 
     private ClanPeople() {}
@@ -128,6 +133,7 @@ public final class ClanPeople {
     public static void clanPeopleTick(TickEvent.PlayerTickEvent event) {
         if (event.phase == TickEvent.Phase.END && event.player instanceof ServerPlayer player && player.tickCount % 40 == 13 && player.tickCount > 100) {
             around(player.serverLevel(), player.blockPosition());
+            CagedSeal.remembers(player);
         }
     }
 
@@ -158,7 +164,7 @@ public final class ClanPeople {
     }
 
     static SparringNinja spawn(ServerLevel level, ClanGrounds.Grounds g, Part part, BlockPos spot) {
-        SparringNinja n = make(level, g.clan, spot, part.strength);
+        SparringNinja n = make(level, g.clan, spot, part.strength, true);
         if (n == null) {
             return null;
         }
@@ -166,13 +172,20 @@ public final class ClanPeople {
         n.setChild(part.child());
         n.setCustomName(Component.translatable("clan.noirm.name." + part.key(), nameOf(g, part)));
         n.setCustomNameVisible(!part.child());
+        if (part != Part.CAPTAIN) { // at home nobody wears a forehead protector, and a child carries no sword
+            n.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD, net.minecraft.world.item.ItemStack.EMPTY);
+        }
+        if (part.child() || part.clan.equals(ClanGrounds.HYUGA)) {
+            n.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, net.minecraft.world.item.ItemStack.EMPTY);
+            n.setItemSlot(net.minecraft.world.entity.EquipmentSlot.OFFHAND, net.minecraft.world.item.ItemStack.EMPTY);
+        }
         CompoundTag tag = new CompoundTag();
         tag.putString("Part", part.key());
         tag.putString("Clan", g.clan);
         tag.putLong("Centre", g.centre.asLong());
         n.getPersistentData().put(TAG, tag);
         if (part == Part.BRANCH || part == Part.ELDER) {
-            n.getPersistentData().putBoolean("NoirmSealed", part == Part.BRANCH);
+            n.getPersistentData().putBoolean("NoirmSealed", part == Part.BRANCH && !g.has(CagedBird.OPENED));
         }
         BODIES.put(key(g.centre, part.key()), n);
         if (!level.addFreshEntity(n)) {
@@ -184,12 +197,20 @@ public final class ClanPeople {
 
     /** A ninja of {@code clan} standing at {@code spot}, not in the world yet. */
     static SparringNinja make(ServerLevel level, String clan, BlockPos spot, float strength) {
+        return make(level, clan, spot, strength, false);
+    }
+
+    /** …{@code home}: one who lives there, dressed as their clan dresses and not as a wanderer. */
+    private static SparringNinja make(ServerLevel level, String clan, BlockPos spot, float strength, boolean home) {
         SparringNinja n = NoirmEntities.SPARRING_NINJA.get().create(level);
         if (n == null) {
             return null;
         }
         n.moveTo(spot.getX() + 0.5, spot.getY(), spot.getZ() + 0.5, level.getRandom().nextFloat() * 360f, 0f);
         n.setCombatStats(strength, strength);
+        if (home) {
+            n.makeResident(spot, 6);
+        }
         n.finalizeSpawn(level, level.getCurrentDifficultyAt(spot), MobSpawnType.EVENT, null, null);
         if (clan != null) {
             Lineage.clan(level.getServer(), clan).ifPresent(n::joinClan);
@@ -261,6 +282,21 @@ public final class ClanPeople {
         } else {
             say(player, n, "clan.noirm.talk." + part.key() + "." + player.getRandom().nextInt(3));
         }
+    }
+
+    /** For the command: goes to {@code part} of {@code g} and speaks to them. False when they aren't there. */
+    public static boolean talkTo(ServerPlayer player, ClanGrounds.Grounds g, Part part) {
+        SparringNinja n = body(g, part);
+        if (n == null || !TALKS.containsKey(part.key())) {
+            return false;
+        }
+        net.minecraft.world.phys.Vec3 before = n.position().add(net.minecraft.world.phys.Vec3.directionFromRotation(0, n.yBodyRot).scale(1.6));
+        if (player.distanceTo(n) > 5) {
+            player.teleportTo(player.serverLevel(), before.x, n.getY(), before.z, n.yBodyRot + 180, 0);
+        }
+        n.getLookControl().setLookAt(player);
+        TALKS.get(part.key()).talk(player, n, g);
+        return true;
     }
 
     /** One line, said by {@code who} to {@code player}. */

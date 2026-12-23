@@ -51,8 +51,9 @@ public final class ByakuganGameTests {
         helper.assertFalse(Byakugan.isActive(player), "the eyes start closed");
         for (ResourceLocation id : Byakugan.JUTSU) {
             helper.assertTrue(JutsuData.get(id) != null, "missing jutsu data " + id);
-            helper.assertTrue(data.jutsu().knows(id), "Hyūga know " + id);
+            helper.assertFalse(data.jutsu().knows(id), "nobody is born knowing " + id);
         }
+        helper.assertTrue(data.jutsu().knows(Byakugan.AIR_PALM), "the palm that reaches farther than the arm comes by itself");
         data.eyes().setActive(true);
         helper.assertTrue(Byakugan.isActive(player), "G opens it");
         helper.assertTrue(data.eyes().activeStage() == 0, "it is not a Sharingan");

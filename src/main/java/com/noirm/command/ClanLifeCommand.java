@@ -6,9 +6,17 @@ import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.noirm.Noirm;
 import com.noirm.clanlife.Arrests;
+import com.noirm.clanlife.CagedBird;
+import com.noirm.clanlife.CagedSeal;
 import com.noirm.clanlife.ClanDeeds;
 import com.noirm.clanlife.ClanGrounds;
+import com.noirm.clanlife.ClanPeople;
+import com.noirm.clanlife.ClanRivalry;
+import com.noirm.clanlife.EyeHunters;
+import com.noirm.clanlife.HouseOrders;
+import com.noirm.clanlife.HouseRespect;
 import com.noirm.clanlife.Massacre;
+import com.noirm.clanlife.StolenNight;
 import com.noirm.clanlife.WarFanStory;
 import com.noirm.world.village.ClanCompounds;
 import net.minecraft.commands.CommandSourceStack;
@@ -74,7 +82,88 @@ public final class ClanLifeCommand {
                 return Cmd.ok(ctx.getSource(), "command.noirm.clanlife.massacre." + what);
             })));
         }
+        hyuga(root);
         event.getDispatcher().register(Commands.literal("noirm").then(root));
+    }
+
+    /** The Hyūga's side of it: the mark, the house and its orders, the stolen night, the hunters, the two clans in the street. */
+    private static void hyuga(LiteralArgumentBuilder<CommandSourceStack> root) {
+        for (String what : new String[] {"use", "brand", "free"}) {
+            root.then(Commands.literal("seal").requires(s -> s.hasPermission(Cmd.CHEATS)).then(Commands.literal(what).executes(ctx -> {
+                ServerPlayer player = Cmd.player(ctx.getSource());
+                switch (what) {
+                    case "use" -> {
+                        ClanGrounds.Grounds g = near(ctx.getSource(), ClanGrounds.HYUGA);
+                        var head = g == null ? null : ClanPeople.body(g, ClanPeople.Part.HEAD_HYUGA);
+                        if (head == null || head.distanceTo(player) > 60) {
+                            head = player.level().getEntitiesOfClass(com.noirm.entity.SparringNinja.class, player.getBoundingBox().inflate(12), CagedSeal::hyuga).stream().findFirst().orElse(null);
+                        }
+                        if (!CagedSeal.close(head, player, true, 1f, Component.translatable("clan.noirm.seal.test.1"), Component.translatable("clan.noirm.seal.test.2"))) {
+                            return Cmd.fail(ctx.getSource(), "command.noirm.clanlife.no_mark");
+                        }
+                    }
+                    case "brand" -> CagedSeal.give(player, true);
+                    default -> CagedSeal.free(player);
+                }
+                return Cmd.ok(ctx.getSource(), "command.noirm.clanlife.seal." + what);
+            })));
+        }
+        for (String house : new String[] {"main", "branch"}) {
+            root.then(Commands.literal("house").requires(s -> s.hasPermission(Cmd.CHEATS)).then(Commands.literal(house).executes(ctx -> {
+                CagedSeal.setHouse(Cmd.player(ctx.getSource()), house);
+                return Cmd.ok(ctx.getSource(), "command.noirm.clanlife.house", house);
+            })));
+        }
+        root.then(Commands.literal("respect").requires(s -> s.hasPermission(Cmd.CHEATS)).then(Commands.argument("value", IntegerArgumentType.integer(-HouseRespect.MAX, HouseRespect.MAX)).executes(ctx -> {
+            ServerPlayer player = Cmd.player(ctx.getSource());
+            HouseRespect.set(player, IntegerArgumentType.getInteger(ctx, "value"));
+            return Cmd.ok(ctx.getSource(), "command.noirm.clanlife.respect", HouseRespect.word(HouseRespect.get(player)));
+        })));
+        root.then(Commands.literal("order").requires(s -> s.hasPermission(Cmd.CHEATS)).executes(ctx -> {
+            ClanGrounds.Grounds g = near(ctx.getSource(), ClanGrounds.HYUGA);
+            if (g == null) {
+                return Cmd.fail(ctx.getSource(), "command.noirm.clanlife.none");
+            }
+            HouseOrders.bird(Cmd.player(ctx.getSource()), g);
+            return Cmd.ok(ctx.getSource(), "command.noirm.clanlife.order");
+        }));
+        root.then(Commands.literal("bird").requires(s -> s.hasPermission(Cmd.CHEATS)).then(Commands.argument("step", IntegerArgumentType.integer(0, 3)).executes(ctx -> {
+            ServerPlayer player = Cmd.player(ctx.getSource());
+            int step = IntegerArgumentType.getInteger(ctx, "step");
+            CagedBird.setStage(player, step);
+            ClanGrounds.Grounds g = near(ctx.getSource(), ClanGrounds.HYUGA);
+            if (g != null) {
+                ClanGrounds.of(ctx.getSource().getLevel()).unmark(g, CagedBird.OPENED);
+            }
+            return Cmd.ok(ctx.getSource(), "command.noirm.clanlife.bird", step);
+        })));
+        for (ClanPeople.Part part : ClanPeople.Part.values()) {
+            if (part != ClanPeople.Part.CHILD_UCHIHA) {
+                root.then(Commands.literal("talk").requires(s -> s.hasPermission(Cmd.CHEATS)).then(Commands.literal(part.key()).executes(ctx -> {
+                    ClanGrounds.Grounds g = near(ctx.getSource(), part.clan);
+                    if (g == null) {
+                        return Cmd.fail(ctx.getSource(), "command.noirm.clanlife.none");
+                    }
+                    return ClanPeople.talkTo(Cmd.player(ctx.getSource()), g, part) ? 1 : Cmd.fail(ctx.getSource(), "command.noirm.clanlife.not_home");
+                })));
+            }
+        }
+        for (String what : new String[] {"tonight", "letter", "dawn", "undo"}) {
+            root.then(Commands.literal("stolen").requires(s -> s.hasPermission(Cmd.CHEATS)).then(Commands.literal(what).executes(ctx -> {
+                ClanGrounds.Grounds g = near(ctx.getSource(), ClanGrounds.HYUGA);
+                if (g == null) {
+                    return Cmd.fail(ctx.getSource(), "command.noirm.clanlife.none");
+                }
+                StolenNight.force(ctx.getSource().getLevel(), g, what);
+                return Cmd.ok(ctx.getSource(), "command.noirm.clanlife.stolen." + what);
+            })));
+        }
+        for (String who : new String[] {"cloud", "mist", "hyuga"}) {
+            root.then(Commands.literal("hunters").requires(s -> s.hasPermission(Cmd.CHEATS)).then(Commands.literal(who).executes(ctx ->
+                    Cmd.ok(ctx.getSource(), "command.noirm.clanlife.hunters", EyeHunters.come(Cmd.player(ctx.getSource()), who)))));
+        }
+        root.then(Commands.literal("rivals").requires(s -> s.hasPermission(Cmd.CHEATS)).executes(ctx -> ClanRivalry.now(Cmd.player(ctx.getSource()))
+                ? Cmd.ok(ctx.getSource(), "command.noirm.clanlife.rivals") : Cmd.fail(ctx.getSource(), "command.noirm.clanlife.no_pair")));
     }
 
     private static ClanGrounds.Grounds near(CommandSourceStack source, String clan) {

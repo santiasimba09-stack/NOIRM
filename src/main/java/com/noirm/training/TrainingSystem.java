@@ -168,6 +168,7 @@ public final class TrainingSystem {
                     * com.noirm.science.TrainingGear.blindMultiplier(player)); // a blindfold: you sense instead of see
             com.noirm.dojutsu.BlindFight.onEvaded(player);
             ShinobiCapability.get(player).ifPresent(d -> d.training().fight().parried(player));
+            com.noirm.clanlife.HouseLessons.turned(player, attacker instanceof LivingEntity by ? by : null);
         }
     }
 
@@ -207,6 +208,7 @@ public final class TrainingSystem {
         if (known) {
             com.noirm.dojutsu.BlindFight.onEvaded(player);
             ShinobiCapability.get(player).ifPresent(d -> d.training().fight().dodged(player, perfect));
+            com.noirm.clanlife.HouseLessons.turned(player, attacker instanceof LivingEntity by ? by : null);
         }
     }
 
@@ -214,6 +216,7 @@ public final class TrainingSystem {
     public static void onGuarded(LivingEntity entity) {
         if (entity instanceof Player player && !player.level().isClientSide()) {
             ShinobiCapability.get(player).ifPresent(d -> d.training().fight().guarded(player));
+            com.noirm.clanlife.HouseLessons.turned(player, null);
         }
     }
 

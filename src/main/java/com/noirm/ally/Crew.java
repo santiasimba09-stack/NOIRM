@@ -112,6 +112,7 @@ public final class Crew {
                 ninja.getDisplayName()).withStyle(asks ? ChatFormatting.AQUA : ChatFormatting.GRAY));
         com.noirm.training.KillXp.onDefeated(victor, ninja); // a yield is a win: kill XP (APX 0.1)
         com.noirm.clanlife.WarFanStory.thiefBeaten(ninja); // the scroll they stole
+        com.noirm.clanlife.HouseOrders.beaten(ninja); // an errand of the Hyūga
         com.noirm.bounty.BingoEvents.onYield(ninja, victor); // and a listed rogue's bounty
     }
 

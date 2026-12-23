@@ -520,7 +520,7 @@ public final class HunterSquads {
     }
 
     /** Spot {@code i} of {@code n} on a ring around {@code centre}, or (no open ground there) next to it. */
-    static BlockPos ring(ServerLevel level, BlockPos centre, int i, int n, RandomSource random) {
+    public static BlockPos ring(ServerLevel level, BlockPos centre, int i, int n, RandomSource random) {
         double angle = Math.PI * 2 * i / Math.max(1, n) + random.nextDouble() * 0.4;
         double r = RING_MIN + random.nextDouble() * (RING_MAX - RING_MIN);
         int x = centre.getX() + (int) Math.round(Math.cos(angle) * r), z = centre.getZ() + (int) Math.round(Math.sin(angle) * r);

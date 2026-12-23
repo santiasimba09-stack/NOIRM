@@ -53,6 +53,27 @@ public final class EyeMarks {
         return Mth.clamp((now - before.since()) / (float) WHIRL_MS, 0f, 1f);
     }
 
+    private static final it.unimi.dsi.fastutil.ints.Int2LongOpenHashMap FOUGHT = new it.unimi.dsi.fastutil.ints.Int2LongOpenHashMap();
+
+    /**
+     * Are {@code ninja}'s eyes at work? Nobody walks to the market with them open: they open when a fight begins and close
+     * some seconds after it. A Mangekyō, a copy in the simulation and a figure in someone's mind always show theirs.
+     */
+    public static boolean awake(com.noirm.entity.SparringNinja ninja) {
+        if (ninja.mangekyoLook() != 0 || ninja.isSimCopy()) {
+            return true;
+        }
+        long now = System.currentTimeMillis();
+        if (ninja.isFighting() || ninja.isAggressive() || ninja.hurtTime > 0) {
+            if (FOUGHT.size() > 512) {
+                FOUGHT.clear();
+            }
+            FOUGHT.put(ninja.getId(), now);
+            return true;
+        }
+        return now - FOUGHT.get(ninja.getId()) < 6000;
+    }
+
     /** Degrees the pattern is ahead by while it opens: fast, then settling. */
     public static float whirl(float opening) {
         float left = 1f - opening;

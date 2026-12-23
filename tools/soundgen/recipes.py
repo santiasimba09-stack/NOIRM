@@ -1512,6 +1512,41 @@ def sun_wakes(rng, v):
     return reverb(x, rng, 1.0, 0.25, wet=0.22, brightness=3200)
 
 
+def seal_closes(rng, v):
+    """The caged bird closes: a scratch like a nail over slate, a blow deep in the skull, then one thin note that won't stop."""
+    p = vary(rng, 0.03)
+    dur = 3.6
+    n = samples(dur)
+    x = np.zeros(n)
+    scratch = bandpass(pink(0.42, rng), 2300, 5200) * env_points(0.42, [(0, 0), (0.05, 1), (0.16, 0.25), (0.22, 0.9), (0.42, 0)]) * (0.4 + 0.6 * np.abs(smooth_random(0.42, rng, 60)))
+    place(x, scratch, 0, 0.5)
+    place(x, sine(glide(96, 30, 0.6), 0.6) * env_ad(0.6, 0.002, 0.16), samples(0.42), 1.0)
+    place(x, lowpass(pink(0.5, rng), 500) * env_ad(0.5, 0.002, 0.1), samples(0.42), 0.7)
+    d = 3.1
+    ring = sum(sine(np.full(samples(d), f * p), d) * g for f, g in ((3140, 0.5), (3171, 0.4), (4710, 0.1)))
+    ring = ring * env_points(d, [(0, 0), (0.06, 1), (1.6, 0.55), (d, 0)])
+    place(x, ring, samples(0.45), 0.22)
+    grind = bandpass(pink(2.4, rng), 90, 340) * env_points(2.4, [(0, 0), (0.3, 1), (1.7, 0.6), (2.4, 0)]) * (0.45 + 0.55 * np.abs(smooth_random(2.4, rng, 17)))
+    place(x, grind, samples(0.5), 0.75)
+    for i in range(3):
+        place(x, _pulse(rng, 58 - 4 * i, 0.32), samples(0.95 + 0.72 * i), 0.75)
+    return x
+
+
+def seal_opens(rng, v):
+    """The mark comes off: it crackles away like paper in a fire, and something light beats its wings and is gone."""
+    dur = 2.8
+    x = np.zeros(samples(dur))
+    fire = bandpass(pink(1.5, rng), 900, 5200) * env_points(1.5, [(0, 0), (0.12, 0.8), (0.9, 0.5), (1.5, 0)])
+    place(x, fire * (0.25 + 0.75 * np.abs(smooth_random(1.5, rng, 45))), 0, 0.4)
+    for i in range(9):
+        at = 1.15 + i * 0.105 + rng.uniform(0, 0.02)
+        place(x, bandpass(pink(0.11, rng), 420, 1900) * env_ad(0.11, 0.012, 0.035), samples(at), 0.7 * (1 - i / 11))
+    for k, (f, at) in enumerate(((587, 1.0), (784, 1.14), (1175, 1.3))):
+        place(x, sine(np.full(samples(1.3), f), 1.3) * env_ad(1.3, 0.01, 0.4), samples(at), 0.16)
+    return reverb(x, rng, 0.9, 0.2, wet=0.22, brightness=3600)
+
+
 SOUNDS = {
     "seal.clap": (seal_clap, 4, -4.0, False),
     "seal.complete": (seal_complete, 3, -3.0, False),
@@ -1545,6 +1580,8 @@ SOUNDS = {
     "fist.lion_bite": (fist_bite, 3, -1.5, False),
     "fist.gentle_gate": (fist_gentle_gate, 3, -3.0, False),
     "eye.sun_wakes": (sun_wakes, 2, -1.0, False),
+    "eye.seal_closes": (seal_closes, 2, -1.5, False),
+    "eye.seal_opens": (seal_opens, 2, -2.5, False),
     "weapon.throw": (weapon_throw, 4, -4.0, False),
     "weapon.impact": (weapon_impact, 4, -2.0, False),
     "weapon.clash": (weapon_clash, 3, -1.5, False),

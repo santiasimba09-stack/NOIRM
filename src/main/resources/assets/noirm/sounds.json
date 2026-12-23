@@ -369,6 +369,32 @@
       }
     ]
   },
+  "eye.seal_closes": {
+    "subtitle": "subtitles.noirm.eye.seal_closes",
+    "sounds": [
+      {
+        "name": "noirm:eye/seal_closes_1",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "noirm:eye/seal_closes_2",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "eye.seal_opens": {
+    "subtitle": "subtitles.noirm.eye.seal_opens",
+    "sounds": [
+      {
+        "name": "noirm:eye/seal_opens_1",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "noirm:eye/seal_opens_2",
+        "attenuation_distance": 24
+      }
+    ]
+  },
   "weapon.throw": {
     "subtitle": "subtitles.noirm.weapon.throw",
     "sounds": [

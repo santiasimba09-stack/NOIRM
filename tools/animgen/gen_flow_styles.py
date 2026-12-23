@@ -1419,6 +1419,28 @@ def lids(name, up):
     return anim
 
 
+def seal_hand(name, ticks):
+    """The main house's hand: a half sign before the chest, then the palm goes down on a forehead and stays there. Nothing
+    hurried in it, and the face doesn't change."""
+    from motion import Anim
+    legs_ = legs((-6, 3, 6), (8, 4, 6))
+    rest = P(torso=(2, 0, 0, 1), head=(4, 0, 0), left_arm=(-10, 0, -4, 12), right_arm=(-8, 0, 4, 10), **legs_)
+    sign = P(torso=(3, 6, 0, 1), head=(10, 0, 0), left_arm=(-62, 34, 0, 96), right_arm=(-40, -10, 4, 60), **legs_)
+    reach = P(torso=(12, -14, 0, 5), head=(20, 0, 0), left_arm=(-64, 36, 0, 98), right_arm=(-84, -6, 0, 6), **legs_).add(body=dict(pos=(0, 0, -1.0)))
+    press = reach.add(torso=(3, 0, 0, 2), right_arm=(6, 0, 0, 2), head=(4, 0, 0))
+    anim = Anim(name, ticks)
+    anim.key(0, full(rest, rest))
+    anim.key(8, full(sign, rest), "easeInOutSine")
+    anim.key(16, full(sign.add(torso=(1, 0, 0, 0)), rest), "easeInOutSine")
+    anim.key(26, full(reach, rest), "easeInOutSine")
+    anim.key(32, full(press, rest), "easeOutCubic")
+    for i in range(int((ticks - 50) / 6)):
+        anim.key(38 + i * 6, full(press.add(right_arm=(1.2 if i % 2 else -1.2, 0, 0, 0)), rest), "easeInOutSine")
+    anim.key(ticks - 10, full(reach, rest), "easeInOutSine")
+    anim.key(ticks, full(rest, rest), "easeInOutSine")
+    return anim
+
+
 # --- Field
 gf.fmove("first_palm", "jab", "field", "field", (3, 2, 4, 2), H(0, 9, 3.0, 90, 0.12, 8, 1, 0.22, pierce=0.5),
          gate_palm(FIELD, "left", twist=26, lean=16, height=-88), sink=False)
@@ -1527,6 +1549,7 @@ if __name__ == "__main__":
         if st is gf:
             palm_wheel("gentle_fist_rotation", 6).write()
             lids("gentle_fist_far_view", 60).write()
+            seal_hand("caged_bird_hand", 100).write()
             for a in hyuga_arts():
                 a.write()
         for a in st.anims:

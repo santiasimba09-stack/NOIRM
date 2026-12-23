@@ -85,7 +85,8 @@ public class SharinganEyesLayer<T extends LivingEntity, M extends HumanoidModel<
             drawTurning(poseStack, buffers, entity, IRIS[eyeStyle(entity)], light);
             return;
         }
-        int stage = entity instanceof SparringNinja ninja ? ninja.activeSharinganStage() : ClientPowers.eyeStage(entity.getId());
+        boolean calm = entity instanceof SparringNinja one && !EyeMarks.awake(one);
+        int stage = calm ? 0 : entity instanceof SparringNinja ninja ? ninja.activeSharinganStage() : ClientPowers.eyeStage(entity.getId());
         int held = com.noirm.client.eyes.ClientGaze.heldStage(entity.getId());
         stage = held > 0 ? held : stage; // a held mind shows its holder's eyes
         boolean byakugan = held == 0 && entity instanceof SparringNinja n ? n.byakuganActive() : ClientPowers.byakugan(entity.getId());
@@ -94,7 +95,7 @@ public class SharinganEyesLayer<T extends LivingEntity, M extends HumanoidModel<
         int mangekyo = !eyes || held > 0 ? 0 : entity instanceof SparringNinja ninja ? ninja.mangekyoLook() : ClientPowers.mangekyoLook(entity.getId());
         int style = eyeStyle(entity);
         boolean fused = held == 0 && stage > 0 && byakugan; // a child of both clans: white eyes, the tomoe in them
-        float opening = EyeMarks.opening(entity, !eyes ? 0 : mangekyo != 0 ? 16 + mangekyo : byakugan ? 8 : stage);
+        float opening = EyeMarks.opening(entity, !eyes || calm ? 0 : mangekyo != 0 ? 16 + mangekyo : byakugan ? 8 : stage);
         poseStack.pushPose();
         if (eyes && stage > 0 && mangekyo != 0) {
             getParentModel().head.translateAndRotate(poseStack);
@@ -116,12 +117,13 @@ public class SharinganEyesLayer<T extends LivingEntity, M extends HumanoidModel<
             }
         }
         EyeMarks.strain(poseStack, buffers, strain, light);
-        if (byakugan) {
+        if (byakugan && !calm) {
             EyeMarks.bulge(poseStack, buffers, opening, ageInTicks, light);
         }
-        if (eyes) {
+        if (eyes && !calm) {
             EyeMarks.glow(poseStack, buffers, IRIS[style][0], IRIS[style][1], fused ? 0xFFB4C8 : stage > 0 ? 0xFF1A14 : 0xB8C0FF, light, opening);
         }
+        com.noirm.client.clan.CagedBirdView.forehead(poseStack, buffers, entity);
         poseStack.popPose();
     }
 

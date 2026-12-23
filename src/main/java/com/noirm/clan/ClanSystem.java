@@ -66,7 +66,7 @@ public final class ClanSystem {
                 .forEach(e -> starters.addAll(JutsuData.startersFor(e.getKey())));
         starters.addAll(JutsuData.startersFor(null));
         if (identity.hasByakugan()) {
-            starters.addAll(Byakugan.JUTSU);
+            starters.addAll(Byakugan.BORN_WITH);
         }
         starters.addAll(identity.clanJutsu()); // the clan's secret techniques (a second clan's too, docs/WAVE_UNIQUE.md)
         // The clan's own fighting style (Hyuga: Gentle Fist, Akimichi: Sumo, Might: Leaf Hurricane).

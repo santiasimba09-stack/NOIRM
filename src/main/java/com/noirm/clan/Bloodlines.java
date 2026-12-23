@@ -428,7 +428,7 @@ public final class Bloodlines {
             }
         } else if ("byakugan".equals(kekkei)) {
             data.eyes().setByakugan(true);
-            for (ResourceLocation id : com.noirm.dojutsu.Byakugan.JUTSU) {
+            for (ResourceLocation id : com.noirm.dojutsu.Byakugan.BORN_WITH) {
                 if (data.jutsu().learn(id, false)) {
                     data.jutsu().equipIfRoom(id);
                 }

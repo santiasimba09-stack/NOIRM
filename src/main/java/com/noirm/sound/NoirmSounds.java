@@ -136,6 +136,9 @@ public final class NoirmSounds {
     public static final RegistryObject<SoundEvent> PALM = register("fist.palm");
     public static final RegistryObject<SoundEvent> PALM_HEAVY = register("fist.palm_heavy");
     public static final RegistryObject<SoundEvent> GATE_SHUT = register("fist.gate_shut");
+    /** The caged bird: the seal on a branch forehead closes, and (once, for good) comes off. */
+    public static final RegistryObject<SoundEvent> SEAL_CLOSES = register("eye.seal_closes");
+    public static final RegistryObject<SoundEvent> SEAL_OPENS = register("eye.seal_opens");
     public static final RegistryObject<SoundEvent> LAST_POINT = register("fist.last_point");
     public static final RegistryObject<SoundEvent> TRIGRAM_FULL = register("fist.trigram_full");
     public static final RegistryObject<SoundEvent> FIELD = register("fist.field");

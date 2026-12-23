@@ -81,6 +81,7 @@ public final class JutsuBehaviors {
             Map.entry("protective_palms", HyugaTechniques::protectivePalms),
             Map.entry("gentle_gates", GentleGates::cast),
             Map.entry("high_sun", com.noirm.dojutsu.SunsEye::cast),
+            Map.entry("caged_bird", com.noirm.clanlife.CagedSeal::cast),
             Map.entry("bind", ElementalBehaviors::bind),
             Map.entry("pillar", ElementalBehaviors::pillar),
             Map.entry("cloud", ElementalBehaviors::cloud),

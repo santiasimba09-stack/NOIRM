@@ -87,7 +87,7 @@ public final class HumanoidAnimator {
     private static final SkeletonPose STAGGER = staggerPose();
     /** Downed, carried and carrying (docs/WAVE_DOWNED_POLISH.md): the whole body, and the parts. */
     private static final SkeletonPose DOWNED_BODY = downedBody();
-    private static final SkeletonPose ARMS_HANG = armsHang(), KNEELING = kneeling();
+    private static final SkeletonPose ARMS_HANG = armsHang(), KNEELING = kneeling(), HOLDS_HEAD = holdsHead();
     private static final SkeletonPose CARRIED_ON_SHOULDERS = carriedBody(true);
     private static final SkeletonPose CARRIED_ON_BACK = carriedBody(false);
     private static final SkeletonPose CARRIED_PARTS = carriedParts();
@@ -264,7 +264,7 @@ public final class HumanoidAnimator {
         float staggerWeight;
         float downedWeight;
         /** Closed points (dojutsu/Tenketsu): the arms hang, and the last one brings the body to its knees. */
-        float hangWeight, kneelWeight;
+        float hangWeight, kneelWeight, clutchWeight;
         float carriedWeight;
         float carryingWeight;
         boolean carriedOnShoulders = true;
@@ -609,7 +609,8 @@ public final class HumanoidAnimator {
         // Closed points: arms that hang, and the last one (0.56.0, dojutsu/Tenketsu).
         float[] points = com.noirm.client.ClientPowers.points(entity.getId());
         state.hangWeight = approach(state.hangWeight, points != null && points[6] > 0 ? 1f : 0f, dt / 6f);
-        state.kneelWeight = approach(state.kneelWeight, points != null && points[8] > 0 ? 1f : 0f, dt / 9f);
+        state.kneelWeight = approach(state.kneelWeight, points != null && points[8] > 0 || com.noirm.client.clan.CagedBirdView.kneels(entity.getId()) ? 1f : 0f, dt / 9f);
+        state.clutchWeight = approach(state.clutchWeight, com.noirm.client.clan.CagedBirdView.holdsHead(entity.getId()) ? 1f : 0f, dt / 5f);
 
         // Down, carried, or carrying a body (docs/WAVE_DOWNED_POLISH.md).
         com.noirm.client.DownedClient.Posture posture = com.noirm.client.DownedClient.posture(entity);
@@ -828,6 +829,7 @@ public final class HumanoidAnimator {
         pose.blend(STAGGER, state.staggerWeight);
         pose.blend(ARMS_HANG, state.hangWeight);
         pose.blend(KNEELING, state.kneelWeight);
+        pose.blend(HOLDS_HEAD, state.clutchWeight);
     }
 
     // ------------------------------------------------------------ procedural layers
@@ -1134,6 +1136,17 @@ public final class HumanoidAnimator {
         arm(p, Bone.RIGHT_ARM, 0.06f, 0f, 0.05f, 0.1f);
         arm(p, Bone.LEFT_ARM, 0.06f, 0f, -0.05f, 0.1f);
         p.set(Bone.TORSO, SkeletonPose.BEND, 0.2f);
+        return p;
+    }
+
+    /** Both hands pressed to the forehead, bent over them (the caged bird). */
+    private static SkeletonPose holdsHead() {
+        SkeletonPose p = new SkeletonPose();
+        p.set(Bone.TORSO, SkeletonPose.RX, 0.42f);
+        p.set(Bone.TORSO, SkeletonPose.BEND, 0.5f);
+        p.set(Bone.HEAD, SkeletonPose.RX, 0.95f);
+        arm(p, Bone.RIGHT_ARM, -1.75f, -0.5f, 0.1f, 2.15f);
+        arm(p, Bone.LEFT_ARM, -1.75f, 0.5f, -0.1f, 2.15f);
         return p;
     }
 

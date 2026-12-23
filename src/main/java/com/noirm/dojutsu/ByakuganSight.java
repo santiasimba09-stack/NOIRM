@@ -85,6 +85,7 @@ public final class ByakuganSight {
             eye.setXp(eye.xp() + amount * (guided ? GUIDED : 1));
             if (eye.level() > before) {
                 player.displayClientMessage(Component.translatable("message.noirm.byakugan.level." + eye.level()).withStyle(ChatFormatting.AQUA), false);
+                com.noirm.clanlife.HouseLessons.eyeGrew(player, eye.level());
                 data.markPowersDirty();
             }
         });

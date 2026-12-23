@@ -34,10 +34,15 @@ public final class Spar {
 
     private static final Map<UUID, Match> MATCHES = new HashMap<>();
 
+    /** Two of the village against each other, in front of everybody. */
+    private record Bout(SparringNinja a, SparringNinja b, Consumer<SparringNinja> end, long until) {}
+
+    private static final List<Bout> BOUTS = new ArrayList<>();
+
     private Spar() {}
 
     public static boolean sparring(LivingEntity one) {
-        return one instanceof ServerPlayer p ? MATCHES.containsKey(p.getUUID()) : MATCHES.values().stream().anyMatch(m -> m.ninja == one);
+        return one instanceof ServerPlayer p ? MATCHES.containsKey(p.getUUID()) : MATCHES.values().stream().anyMatch(m -> m.ninja == one) || BOUTS.stream().anyMatch(x -> x.a == one || x.b == one);
     }
 
     /** Are these two in a friendly fight with each other? */
@@ -47,7 +52,38 @@ public final class Spar {
                 return true;
             }
         }
+        for (Bout x : BOUTS) {
+            if (x.a == a && x.b == b || x.a == b && x.b == a) {
+                return true;
+            }
+        }
         return false;
+    }
+
+    /** A friendly fight between two ninjas, to half of someone's strength; {@code end} hears who won (null: neither). */
+    public static boolean bout(SparringNinja a, SparringNinja b, Consumer<SparringNinja> end) {
+        if (a == b || sparring(a) || sparring(b)) {
+            return false;
+        }
+        BOUTS.add(new Bout(a, b, end, a.level().getGameTime() + 20 * 40));
+        for (SparringNinja n : new SparringNinja[] {a, b}) {
+            n.setTarget(n == a ? b : a);
+            CombatSystem.setCombatMode(n, true);
+        }
+        a.level().playSound(null, a.blockPosition(), SoundEvents.BELL_BLOCK, SoundSource.NEUTRAL, 0.8f, 1.3f);
+        return true;
+    }
+
+    private static void over(Bout x, SparringNinja winner) {
+        if (!BOUTS.remove(x)) {
+            return;
+        }
+        for (SparringNinja n : new SparringNinja[] {x.a, x.b}) {
+            n.stopFighting();
+            n.setLastHurtByMob(null);
+            n.setHealth(Math.max(n.getHealth(), n.getMaxHealth() * 0.7f));
+        }
+        x.end.accept(winner);
     }
 
     /** Starts one; {@code end} hears whether the player won. False when one of them is fighting already. */
@@ -82,7 +118,18 @@ public final class Spar {
 
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void sparBlow(LivingDamageEvent event) {
-        if (MATCHES.isEmpty() || event.getEntity().level().isClientSide()) {
+        if (event.getEntity().level().isClientSide()) {
+            return;
+        }
+        for (Bout x : List.copyOf(BOUTS)) {
+            if ((x.a == event.getEntity() || x.b == event.getEntity()) && event.getEntity().getHealth() - event.getAmount() < event.getEntity().getMaxHealth() * 0.5f) {
+                event.setAmount(0);
+                // next tick: the rest of this blow still writes down who hit whom, and they'd go on for real
+                event.getEntity().getServer().tell(new net.minecraft.server.TickTask(event.getEntity().getServer().getTickCount(), () -> over(x, x.a == event.getEntity() ? x.b : x.a)));
+                return;
+            }
+        }
+        if (MATCHES.isEmpty()) {
             return;
         }
         Entity by = event.getSource().getEntity() instanceof Projectile p ? p.getOwner() : event.getSource().getEntity();
@@ -107,8 +154,16 @@ public final class Spar {
 
     @SubscribeEvent
     public static void sparTick(TickEvent.ServerTickEvent event) {
-        if (event.phase != TickEvent.Phase.END || MATCHES.isEmpty() || event.getServer().getTickCount() % 10 != 0) {
+        if (event.phase != TickEvent.Phase.END || MATCHES.isEmpty() && BOUTS.isEmpty() || event.getServer().getTickCount() % 10 != 0) {
             return;
+        }
+        for (Bout x : List.copyOf(BOUTS)) {
+            if (!x.a.isAlive() || !x.b.isAlive() || x.a.isRemoved() || x.b.isRemoved() || x.a.level().getGameTime() > x.until) {
+                over(x, null);
+            } else {
+                x.a.setTarget(x.b);
+                x.b.setTarget(x.a);
+            }
         }
         for (Match m : new ArrayList<>(MATCHES.values())) {
             ServerPlayer player = event.getServer().getPlayerList().getPlayer(m.player);
@@ -129,5 +184,6 @@ public final class Spar {
     @SubscribeEvent
     public static void sparsStopped(ServerStoppedEvent event) {
         MATCHES.clear();
+        BOUTS.clear();
     }
 }
