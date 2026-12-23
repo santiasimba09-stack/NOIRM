@@ -193,6 +193,14 @@ final class VillagePlanner {
         }
         if (compound != null) {
             plan.compoundClan = compound.style() == 0 ? "uchiha" : "hyuga";
+            if (plan.palette == VillagePalette.LEAF) {
+                // the Leaf is where both great clans live
+                Lot second = placeNear(LotType.CLAN_COMPOUND, 61, 51, null, 1, 1 - compound.style(), 40,
+                        polar(-112, 140), polar(112, 140), polar(-67, 150), polar(67, 150), polar(157, 150), polar(-157, 150), polar(-22, 170), polar(22, 170), polar(180, 170));
+                if (second != null) {
+                    plan.secondClan = second.style() == 0 ? "uchiha" : "hyuga";
+                }
+            }
         }
         // ---- the lantern street (restaurants and the hot spring) and the gate's guard post
         Line lanternStreet = lanternStreet(fan);
@@ -1925,10 +1933,12 @@ final class VillagePlanner {
         if (dojo != null && plan.palette == VillagePalette.LEAF) {
             add(Spawn.at(Role.MASTER, dojo.cx() + 4, 0, dojo.cz() - 2, 10));
         }
-        Lot compound = plan.first(LotType.CLAN_COMPOUND);
-        if (compound != null) {
+        boolean first = true;
+        for (Lot compound : lots(LotType.CLAN_COMPOUND)) {
+            Role who = first ? Role.CLAN_NINJA : Role.SECOND_CLAN_NINJA;
+            first = false;
             for (int i = 0; i < 5; i++) {
-                add(Spawn.at(Role.CLAN_NINJA, compound.x1() + 6 + rnd.nextInt(compound.width() - 12), 0,
+                add(Spawn.at(who, compound.x1() + 6 + rnd.nextInt(compound.width() - 12), 0,
                         compound.z1() + 6 + rnd.nextInt(compound.depth() - 12), 14));
             }
         }
@@ -2142,10 +2152,9 @@ final class VillagePlanner {
             }
         }
         int koi = 0;
-        Lot compound = plan.first(LotType.CLAN_COMPOUND);
-        if (compound != null && maxKoi > 0) {
-            // The compound's pond: frame (w/2, d/2 + 1).
-            int[] pond = framePoint(compound, (frameW(compound) - 1) / 2, frameD(compound) / 2 + 1);
+        for (Lot compound : maxKoi > 0 ? lots(LotType.CLAN_COMPOUND) : List.<Lot>of()) {
+            int[] at = ClanCompounds.pond(palette, compound.style(), frameW(compound), frameD(compound));
+            int[] pond = framePoint(compound, at[0], at[1]);
             for (int k = 0; k < 2 && koi < maxKoi && plan.spawns.size() < budget; k++, koi++) {
                 add(Spawn.at(Role.KOI, pond[0] + k, -1, pond[1], 3));
             }

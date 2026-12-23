@@ -3,6 +3,9 @@ package com.noirm.command;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import com.noirm.genjutsu.PlantedThought;
+import com.noirm.dojutsu.MangekyoTransplant;
+import com.noirm.dojutsu.MangekyoAbility;
 import com.noirm.dojutsu.EyeGrowth;
 import com.noirm.dojutsu.EyeSkill;
 import com.noirm.dojutsu.Sharingan;
@@ -48,7 +51,9 @@ public final class EyesCommand {
                         .then(Commands.argument("seconds", IntegerArgumentType.integer(0, 600)).executes(ctx ->
                                 shock(ctx.getSource(), IntegerArgumentType.getInteger(ctx, "seconds")))))
                 .then(heart())
-                .then(moment())));
+                .then(moment())
+                .then(thought())
+                .then(crow())));
     }
 
     private static LiteralArgumentBuilder<CommandSourceStack> tree() {
@@ -109,6 +114,43 @@ public final class EyesCommand {
         Heart.show(Cmd.player(source));
         source.sendSuccess(() -> Component.translatable("command.noirm.eyes.heart", Math.round(heart.hate()), Math.round(heart.love()), heart.path().name().toLowerCase(java.util.Locale.ROOT)), false);
         return 1;
+    }
+
+    /** One of Kotoamatsukami's hidden thoughts, planted by yourself in yourself; {@code lift} shows the truth. */
+    private static LiteralArgumentBuilder<CommandSourceStack> thought() {
+        LiteralArgumentBuilder<CommandSourceStack> node = Commands.literal("thought").requires(s -> s.hasPermission(Cmd.CHEATS));
+        for (PlantedThought.Rule rule : PlantedThought.Rule.values()) {
+            node.then(Commands.literal(rule.key()).executes(ctx -> {
+                ServerPlayer player = Cmd.player(ctx.getSource());
+                java.util.List<net.minecraft.resources.ResourceLocation> ids = PlantedThought.forgettable(player);
+                PlantedThought.plant(player, player, rule, rule == PlantedThought.Rule.FORGET && !ids.isEmpty() ? ids.get(0) : null);
+                return 1; // nothing is said: that's the point
+            }));
+        }
+        return node.then(Commands.literal("lift").executes(ctx -> {
+            ServerPlayer player = Cmd.player(ctx.getSource());
+            if (PlantedThought.rule(player) == null) {
+                return Cmd.fail(ctx.getSource(), "command.noirm.eyes.thought.none");
+            }
+            PlantedThought.lift(player, true);
+            return 1;
+        }));
+    }
+
+    private static LiteralArgumentBuilder<CommandSourceStack> crow() {
+        LiteralArgumentBuilder<CommandSourceStack> node = Commands.literal("crow").requires(s -> s.hasPermission(Cmd.CHEATS))
+                .then(Commands.literal("sharingan").executes(ctx -> crow(ctx.getSource(), null)));
+        for (MangekyoAbility ability : MangekyoAbility.values()) {
+            node.then(Commands.literal(ability.name().toLowerCase(java.util.Locale.ROOT)).executes(ctx -> crow(ctx.getSource(), ability)));
+        }
+        return node;
+    }
+
+    private static int crow(CommandSourceStack source, MangekyoAbility ability) throws CommandSyntaxException {
+        ServerPlayer player = Cmd.player(source);
+        MangekyoTransplant.EyeInfo eye = ability == null ? MangekyoTransplant.EyeInfo.sharingan(3, player.getGameProfile().getName())
+                : new MangekyoTransplant.EyeInfo(3, true, 2, ability, null, 0, 0f, player.getGameProfile().getName());
+        return com.noirm.entity.EyeCrow.has(player) || com.noirm.entity.EyeCrow.fly(player, eye, null) == null ? Cmd.fail(source, "command.noirm.eyes.crow.none") : 1;
     }
 
     private static LiteralArgumentBuilder<CommandSourceStack> moment() {

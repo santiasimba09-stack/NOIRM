@@ -1,0 +1,18 @@
+{
+  "structures": [
+    {
+      "structure": "noirm:lonely_shrine",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 72,
+    "separation": 36,
+    "salt": 771204713,
+    "exclusion_zone": {
+      "other_set": "noirm:hidden_villages",
+      "chunk_count": 12
+    }
+  }
+}

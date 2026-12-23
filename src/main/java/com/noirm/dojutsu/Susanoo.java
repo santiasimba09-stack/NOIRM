@@ -920,7 +920,7 @@ public final class Susanoo {
         }
         ShinobiCapability.get(player).ifPresent(data -> {
             int before = earned(data.eyes());
-            data.eyes().arts().addSusanooXp(xp);
+            data.eyes().arts().addSusanooXp(data.eyes().growth().hasRead(com.noirm.clanlife.NakaLore.GUARDIAN) ? Math.round(xp * com.noirm.clanlife.NakaLore.GUARDIAN_GROWTH) : xp);
             int after = earned(data.eyes());
             State state = ACTIVE.get(entity);
             if (after > before) {

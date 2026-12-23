@@ -27,6 +27,8 @@ import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityDimensions;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.PathfinderMob;
@@ -486,6 +488,14 @@ public class TailedBeast extends PathfinderMob implements Enemy, CombatStats, Co
         }
     }
 
+    /** Eyes that hold its mind make it stand, beaten or not. */
+    public void standUp() {
+        if (isSubdued()) {
+            entityData.set(SUBDUED, false);
+            setHealth(Math.max(getHealth(), getMaxHealth() * 0.35f));
+        }
+    }
+
     private void recover() {
         entityData.set(SUBDUED, false);
         setHealth(getMaxHealth() * RECOVER_FRACTION);
@@ -497,6 +507,61 @@ public class TailedBeast extends PathfinderMob implements Enemy, CombatStats, Co
         for (Player player : level().getEntitiesOfClass(Player.class, getBoundingBox().inflate(48))) {
             player.sendSystemMessage(message);
         }
+    }
+
+    // ---------------------------------------------------------------- carrying whoever holds its mind (biju/BeastRide)
+
+    private int ballIn = -1, strikeRest, ballRest;
+    private Vec3 ridersAim = Vec3.ZERO;
+
+    /** Its rider orders a claw at {@code aim}, or its ball. */
+    public void rideStrike(Vec3 aim, boolean ball) {
+        if (ballIn >= 0 || !com.noirm.combat.CombatSystem.canAct(this)) {
+            return;
+        }
+        ridersAim = aim;
+        lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, aim);
+        if (ball && ballRest <= 0) {
+            ballIn = BeastFightGoal.BALL_CHARGE;
+            ballRest = 120;
+            playSound(SoundEvents.RAVAGER_ROAR, 3f, getVoicePitch());
+        } else if (!ball && strikeRest <= 0 && com.noirm.combat.CombatSystem.canAttackNow(this)) {
+            strikeRest = 8;
+            com.noirm.combat.CombatSystem.requestAttack(this, getRandom().nextInt(3) == 0 ? com.noirm.combat.AttackInput.HEAVY : com.noirm.combat.AttackInput.LIGHT);
+        }
+    }
+
+    private void riddenTick() {
+        strikeRest--;
+        ballRest--;
+        if (!com.noirm.biju.BeastRide.steer(this)) {
+            ballIn = -1;
+            return;
+        }
+        if (ballIn >= 0 && level() instanceof ServerLevel level) {
+            Vec3 mouth = getEyePosition().add(getViewVector(1f).scale(getBbWidth() * 0.6));
+            BeastFightGoal.gather(level, mouth, BeastFightGoal.BALL_CHARGE - ballIn);
+            if (--ballIn < 0) {
+                lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, ridersAim);
+                com.noirm.jutsu.JutsuCaster.npcCast(this, com.noirm.biju.BijuSystem.BEAST_BALL, 1f);
+            }
+        }
+    }
+
+    @Override
+    protected boolean canAddPassenger(Entity passenger) {
+        return getPassengers().isEmpty();
+    }
+
+    @Override
+    protected void positionRider(Entity passenger, MoveFunction move) {
+        Vec3 at = com.noirm.biju.BeastRide.crown(this);
+        move.accept(passenger, at.x, at.y + passenger.getMyRidingOffset() * 0.4, at.z);
+    }
+
+    @Override
+    public Vec3 getDismountLocationForPassenger(LivingEntity passenger) {
+        return com.noirm.biju.BeastRide.down(this);
     }
 
     @Override
@@ -518,6 +583,7 @@ public class TailedBeast extends PathfinderMob implements Enemy, CombatStats, Co
             summonPoof();
         }
         updateMood();
+        riddenTick();
         boolean giantNow = isGiant();
         setNoGravity(giantNow);
         if (giantNow && level() instanceof ServerLevel level) {

@@ -87,7 +87,7 @@ public final class GazePower {
 
     private static float chance(LivingEntity caster, LivingEntity target, float base) {
         if (fortress(target)) {
-            return 0f;
+            return caster != null && beastWhy(caster, target).isEmpty() && base > 0 ? Mth.clamp(0.10f + 0.22f * ratio(caster, target), 0.05f, 0.9f) : 0f;
         }
         return Mth.clamp(base * com.noirm.traits.Perks.genjutsuTakeMultiplier(target) * HunterSquads.gazeMultiplier(caster, target), 0.03f, 0.97f);
     }
@@ -97,6 +97,26 @@ public final class GazePower {
         return NinjaClass.code(target) == NinjaClass.LEGENDARY_CODE || target instanceof com.noirm.entity.MasterNinja
                 || target instanceof com.noirm.entity.TailedBeast || target instanceof net.minecraft.world.entity.boss.enderdragon.EnderDragon
                 || target instanceof net.minecraft.world.entity.boss.wither.WitherBoss;
+    }
+
+    /**
+     * Why {@code caster}'s eyes can't take a tailed beast now ("" = they can try). Only a Mangekyō can, and only one that has
+     * been fought down to half its strength; an Eternal one needs no such help.
+     */
+    public static String beastWhy(LivingEntity caster, LivingEntity target) {
+        if (!(target instanceof com.noirm.entity.TailedBeast beast)) {
+            return "gaze.noirm.why.fortress";
+        }
+        if (!com.noirm.dojutsu.Mangekyo.isActive(caster)) {
+            return "gaze.noirm.why.beast_eyes";
+        }
+        boolean eternal = caster instanceof Player player && ShinobiCapability.get(player).map(d -> d.eyes().isEternal()).orElse(false);
+        return eternal || beast.isSubdued() || beast.getHealth() < beast.getMaxHealth() * 0.5f ? "" : "gaze.noirm.why.beast_strong";
+    }
+
+    /** How long a beast stays held: a day by a Mangekyō, a week by an Eternal one. */
+    public static long beastTicks(LivingEntity caster) {
+        return caster instanceof Player player && ShinobiCapability.get(player).map(d -> d.eyes().isEternal()).orElse(false) ? 7 * 24000L : 24000L;
     }
 
     /** How long a mind stays held at this {@link #ratio}: seconds for an equal, days for a weak one, years at the top. */
@@ -110,6 +130,9 @@ public final class GazePower {
     public static Contact contact(LivingEntity caster, LivingEntity target) {
         if (GiftRules.blindTo(target) || target instanceof Player p && TrainingGear.blindfolded(p) || GiftRules.blindTo(caster)) {
             return Contact.BLIND;
+        }
+        if (target instanceof com.noirm.entity.TailedBeast) {
+            return Contact.MET; // eyes the size of a door
         }
         Vec3 to = caster.getEyePosition().subtract(target.getEyePosition());
         Vec3 look = target.getViewVector(1f);

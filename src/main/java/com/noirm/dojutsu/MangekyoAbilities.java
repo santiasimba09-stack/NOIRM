@@ -302,8 +302,9 @@ public final class MangekyoAbilities {
 
     /**
      * Rewrites a will, for good: a ninja joins your crew, any other creature is yours. Once a Minecraft year (Shisui's own
-     * eye needed ten, ch. 550; config {@code eyes.kotoamatsukamiRestDays}). A player's will stays theirs: for a while their
-     * friends look like enemies to them. An NPC's holds for {@code duration} ticks.
+     * eye needed ten, ch. 550; config {@code eyes.kotoamatsukamiRestDays}). In another player it plants one thought for a week
+     * ({@link com.noirm.genjutsu.PlantedThought}); with that switched off their friends look like enemies to them for a while.
+     * An NPC's holds for {@code duration} ticks, or plants a thought too.
      */
     public static void kotoamatsukami(JutsuContext ctx) {
         LivingEntity caster = ctx.caster();
@@ -313,6 +314,17 @@ public final class MangekyoAbilities {
         if (rests > 0) {
             message(caster, Component.translatable("message.noirm.mangekyo.koto.rests", rests));
             return;
+        }
+        if (target instanceof net.minecraft.server.level.ServerPlayer victim && com.noirm.config.NoirmConfig.KOTO_PLAYERS.get()) {
+            if (caster instanceof net.minecraft.server.level.ServerPlayer player) { // nothing to see, nothing to resist: one thought
+                com.noirm.genjutsu.PlantedThought.choose(player, victim, () -> spentKoto(caster, data));
+                return;
+            }
+            if (com.noirm.genjutsu.PlantedThought.open(victim) && caster.getRandom().nextFloat() < 0.5f) {
+                com.noirm.genjutsu.PlantedThought.plantedBy(caster, victim);
+                spentKoto(caster, data);
+                return;
+            }
         }
         if (target instanceof Player player && facing(player, caster) && !Mangekyo.isActive(player)) {
             int ticks = Math.round(ctx.params().duration() * 0.25f * Mth.clamp(Mangekyo.powerScale(caster), 0.5f, 1.5f));

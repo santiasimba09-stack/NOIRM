@@ -43,7 +43,14 @@ public class SpecialWeaponItem extends SwordItem implements WeaponMoves.Armed {
         /** Gale Gunbai: hits blow enemies back; guarding blocks like a shield and turns projectiles back. */
         GALE,
         /** Kusarigama: the chain reaches far and drags the target in. */
-        CHAIN
+        CHAIN,
+        /** The Uchiha's war fan (clanlife/WarFanItem): slow, wide, pushes everything back; a held one ends in a storm; it turns jutsu around. */
+        WAR;
+
+        /** Raised like a shield, turning what flies at it. */
+        public boolean fan() {
+            return this == GALE || this == WAR;
+        }
     }
 
     private static final UUID REACH_ID = UUID.fromString("9b2d4f6a-7c1e-4d3b-8a5f-1e2c3d4b5a69");
@@ -82,24 +89,24 @@ public class SpecialWeaponItem extends SwordItem implements WeaponMoves.Armed {
 
     @Override
     public boolean canPerformAction(ItemStack stack, ToolAction action) {
-        return (power == Power.GALE && action == ToolActions.SHIELD_BLOCK) || super.canPerformAction(stack, action);
+        return (power.fan() && action == ToolActions.SHIELD_BLOCK) || super.canPerformAction(stack, action);
     }
 
     // The gunbai is raised like a shield (hold right click outside combat mode).
 
     @Override
     public UseAnim getUseAnimation(ItemStack stack) {
-        return power == Power.GALE ? UseAnim.BLOCK : super.getUseAnimation(stack);
+        return power.fan() ? UseAnim.BLOCK : super.getUseAnimation(stack);
     }
 
     @Override
     public int getUseDuration(ItemStack stack) {
-        return power == Power.GALE ? 72000 : super.getUseDuration(stack);
+        return power.fan() ? 72000 : super.getUseDuration(stack);
     }
 
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
-        if (power == Power.GALE) {
+        if (power.fan()) {
             player.startUsingItem(hand);
             return InteractionResultHolder.consume(player.getItemInHand(hand));
         }
@@ -108,7 +115,7 @@ public class SpecialWeaponItem extends SwordItem implements WeaponMoves.Armed {
 
     /** Is {@code entity} guarding with a gunbai (raised with right click, or the combat guard)? */
     public static boolean guardsWithFan(LivingEntity entity) {
-        if (entity.isUsingItem() && entity.getUseItem().getItem() instanceof SpecialWeaponItem fan && fan.power == Power.GALE) {
+        if (entity.isUsingItem() && entity.getUseItem().getItem() instanceof SpecialWeaponItem fan && fan.power.fan()) {
             return true;
         }
         var state = com.noirm.combat.CombatStates.getIfPresent(entity);
@@ -116,7 +123,7 @@ public class SpecialWeaponItem extends SwordItem implements WeaponMoves.Armed {
             return false;
         }
         for (ItemStack held : new ItemStack[] {entity.getMainHandItem(), entity.getOffhandItem()}) {
-            if (held.getItem() instanceof SpecialWeaponItem fan && fan.power == Power.GALE) {
+            if (held.getItem() instanceof SpecialWeaponItem fan && fan.power.fan()) {
                 return true;
             }
         }

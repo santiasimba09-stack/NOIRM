@@ -47,6 +47,14 @@ public final class NoirmEntities {
                     .clientTrackingRange(12)
                     .build(Noirm.id("tailed_beast").toString()));
 
+    /** The crow that carries somebody's eye. */
+    public static final RegistryObject<EntityType<com.noirm.entity.EyeCrow>> EYE_CROW = ENTITY_TYPES.register("eye_crow",
+            () -> EntityType.Builder.<com.noirm.entity.EyeCrow>of(com.noirm.entity.EyeCrow::new, MobCategory.MISC)
+                    .sized(0.5f, 0.55f)
+                    .clientTrackingRange(10)
+                    .updateInterval(1)
+                    .build(Noirm.id("eye_crow").toString()));
+
     public static final RegistryObject<EntityType<ShadowClone>> SHADOW_CLONE = ENTITY_TYPES.register("shadow_clone",
             () -> EntityType.Builder.<ShadowClone>of(ShadowClone::new, MobCategory.MISC)
                     .sized(0.6f, 1.8f)
@@ -146,6 +154,7 @@ public final class NoirmEntities {
     @SubscribeEvent
     public static void attributes(EntityAttributeCreationEvent event) {
         event.put(SPARRING_NINJA.get(), SparringNinja.createAttributes().build());
+        event.put(EYE_CROW.get(), com.noirm.entity.EyeCrow.createAttributes().build());
         event.put(SHADOW_CLONE.get(), SparringNinja.createAttributes().build());
         event.put(WOOD_CLONE.get(), SparringNinja.createAttributes().build());
         event.put(MASTER.get(), SparringNinja.createAttributes().build());

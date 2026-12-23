@@ -188,6 +188,8 @@ public final class NoirmConfig {
     public static final Value<Boolean> SUSANOO_BREAKS_BLOCKS = value("eyes.susanooBreaksBlocks", false);
     public static final Value<String> AMATERASU_SPREADS = value("eyes.amaterasuSpreads", "singleplayer");
     public static final Value<Integer> KOTO_REST_DAYS = value("eyes.kotoamatsukamiRestDays", 365);
+    public static final Value<Boolean> MASSACRE = value("eyes.uchihaMassacre", true);
+    public static final Value<Boolean> KOTO_PLAYERS = value("eyes.kotoamatsukamiOnPlayers", true);
 
     public static final ForgeConfigSpec SPEC;
 
@@ -391,6 +393,10 @@ public final class NoirmConfig {
                 .define("amaterasuSpreads", "singleplayer");
         KOTO_REST_DAYS.spec = b.comment("Days before Kotoamatsukami can be used again (365 = a Minecraft year).")
                 .defineInRange("kotoamatsukamiRestDays", 365, 0, 100000);
+        MASSACRE.spec = b.comment("Can the night the Uchiha end happen in this world? (from day 60 on, five days of signs first; clanlife/Massacre)")
+                .define("uchihaMassacre", true);
+        KOTO_PLAYERS.spec = b.comment("Can Kotoamatsukami plant a thought in other players? Off: they only see its feather.")
+                .define("kotoamatsukamiOnPlayers", true);
         b.pop();
         SPEC = b.build();
     }

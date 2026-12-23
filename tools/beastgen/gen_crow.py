@@ -159,6 +159,10 @@ for side in ('east', 'west'):
 
 img.save(TEX)
 eye.save(EYE)
+one = eye.copy()  # the crow that carries somebody's eye: only its left one is lit
+a, b, c, d = head['west']
+one.paste((0, 0, 0, 0), (a, b, c, d))
+one.save(EYE.replace('crow_eye', 'crow_one_eye'))
 bb.add_texture(doc, TEX, relative_path='../../textures/entity/crow/crow.png')
 made = {}
 for name, (origin, parent, rotation) in groups.items():

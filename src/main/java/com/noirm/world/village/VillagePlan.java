@@ -186,7 +186,7 @@ public final class VillagePlan {
     public record SkyBridge(int x1, int z1, int x2, int z2, int y, boolean door) {}
 
     /** Who lives here. */
-    public enum Role { KAGE, GUARD, PATROL, RUNNER, TRAINEE, CLAN_NINJA, NINJA, MERCHANT, CIVILIAN, CHILD, TEACHER, DUMMY, CHIEF,
+    public enum Role { KAGE, GUARD, PATROL, RUNNER, TRAINEE, CLAN_NINJA, SECOND_CLAN_NINJA, NINJA, MERCHANT, CIVILIAN, CHILD, TEACHER, DUMMY, CHIEF,
         /** Village animals: a cat on a porch, chickens in a yard, koi in a pond. */
         CAT, CHICKEN, KOI,
         /** A master who tests and teaches (Might Guy, in the Leaf). */
@@ -227,6 +227,8 @@ public final class VillagePlan {
     public final List<SkyBridge> skyBridges = new ArrayList<>();
     /** The canon clan living in the clan compound (capital only), or "" for none. */
     public String compoundClan = "";
+    /** The other clan, in the big Leaf village, where both always live (docs/WAVE_BOTH_EYES.md); "" elsewhere. */
+    public String secondClan = "";
     /** Where the capital's landmarks are (local coordinates), set by the planner. */
     public int towerX = 0, towerZ = VillagePlanner.TOWER_Z;
     /** The Kage Rock: the cliff face is at z = {@code rockZ}, and it spans |x| ≤ {@code rockHalf}. */

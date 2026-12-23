@@ -185,6 +185,7 @@ public final class NoirmNetwork {
         id = com.noirm.genjutsu.GazePackets.register(CHANNEL, id); // the gaze wheel, held minds, duels, looking ahead (protocol 71)
         id = com.noirm.heart.HeartPackets.register(CHANNEL, id); // questions, and the candle of a heart (protocol 71)
         id = com.noirm.dojutsu.ForbiddenPackets.register(CHANNEL, id); // Izanagi and Izanami (protocol 71)
+        id = com.noirm.clanlife.ClanPackets.register(CHANNEL, id); // the Naka tablet, the great clans' life (protocol 71)
     }
 
     /** Sends to every player within {@code radius} blocks of {@code at}. */

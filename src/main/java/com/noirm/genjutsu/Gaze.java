@@ -67,6 +67,10 @@ public final class Gaze {
             return out;
         }
         String why = why(player, target);
+        if (target instanceof com.noirm.entity.TailedBeast) {
+            out.add(new Choice("take", Math.round(100 * GazePower.holdChance(player, target)), why));
+            return out;
+        }
         for (Suggestion suggestion : Suggestion.values()) {
             if (suggestion.fits(target)) {
                 out.add(new Choice(suggestion.key(), Math.round(100 * GazePower.suggestChance(player, target)),
@@ -78,8 +82,8 @@ public final class Gaze {
     }
 
     private static String why(ServerPlayer player, Mob target) {
-        if (GazePower.fortress(target)) {
-            return "gaze.noirm.why.fortress";
+        if (GazePower.fortress(target) && !GazePower.beastWhy(player, target).isEmpty()) {
+            return GazePower.beastWhy(player, target);
         }
         if (JutsuEffects.isFriendly(player, target)) {
             return "gaze.noirm.why.friend";
@@ -150,7 +154,12 @@ public final class Gaze {
             return false;
         }
         if (take) {
-            long ticks = GazePower.holdTicks(ratio);
+            boolean beast = target instanceof com.noirm.entity.TailedBeast;
+            long ticks = beast ? GazePower.beastTicks(player) : GazePower.holdTicks(ratio);
+            if (target instanceof com.noirm.entity.TailedBeast one) {
+                one.standUp();
+                ratio = 2f; // it doesn't slip: it waits
+            }
             MindControl.take(player, target, ticks, ratio, MindControl.Order.FIGHT);
             player.displayClientMessage(Component.translatable("message.noirm.gaze.taken", target.getDisplayName(), howLong(ticks)), true);
             if (target instanceof SparringNinja) {

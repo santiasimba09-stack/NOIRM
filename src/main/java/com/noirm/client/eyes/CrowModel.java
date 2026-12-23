@@ -16,12 +16,18 @@ import net.minecraft.util.Mth;
  * stack stands at its feet, facing -z.
  */
 public final class CrowModel {
-    private static final ResourceLocation MODEL = Noirm.id("crow"), EYES = Noirm.id("textures/entity/crow/crow_eye.png");
+    private static final ResourceLocation MODEL = Noirm.id("crow"), EYES = Noirm.id("textures/entity/crow/crow_eye.png"), ONE_EYE = Noirm.id("textures/entity/crow/crow_one_eye.png");
+    /** Which of its eyes burn red. */
+    static final int BOTH = 2, ONE = 1;
 
     private CrowModel() {}
 
     /** In the air: {@code beat} turns the wings' stroke, {@code glide} (0-1) holds them out still. False if the model is missing. */
     public static boolean fly(PoseStack stack, MultiBufferSource buffers, int light, float beat, float glide, boolean red) {
+        return fly(stack, buffers, light, beat, glide, red ? BOTH : 0);
+    }
+
+    static boolean fly(PoseStack stack, MultiBufferSource buffers, int light, float beat, float glide, int red) {
         BakedBbModel model = BbModels.get(MODEL);
         if (model == null) {
             return false;
@@ -45,7 +51,7 @@ public final class CrowModel {
     }
 
     /** On the ground, wings folded: {@code look} and {@code tilt} turn its head (radians), {@code caw} (0-1) opens the beak, {@code hop} its step. */
-    public static boolean perch(PoseStack stack, MultiBufferSource buffers, int light, float look, float tilt, float caw, float hop, float time, boolean red) {
+    public static boolean perch(PoseStack stack, MultiBufferSource buffers, int light, float look, float tilt, float caw, float hop, float time, int red) {
         BakedBbModel model = BbModels.get(MODEL);
         if (model == null) {
             return false;
@@ -72,10 +78,10 @@ public final class CrowModel {
         return true;
     }
 
-    private static void draw(PoseStack stack, MultiBufferSource buffers, int light, BakedBbModel model, boolean red) {
+    private static void draw(PoseStack stack, MultiBufferSource buffers, int light, BakedBbModel model, int red) {
         model.render(stack, buffers.getBuffer(RenderType.entityCutoutNoCull(model.texture)), light, OverlayTexture.NO_OVERLAY, 1, 1, 1, 1);
-        if (red) {
-            model.render(stack, buffers.getBuffer(RenderType.eyes(EYES)), LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, 1, 1, 1, 1);
+        if (red > 0) {
+            model.render(stack, buffers.getBuffer(RenderType.eyes(red == ONE ? ONE_EYE : EYES)), LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, 1, 1, 1, 1);
         }
     }
 }

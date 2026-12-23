@@ -44,6 +44,14 @@ public final class GazePackets {
                 .encoder(DuelOver::encode).decoder(DuelOver::decode).consumerMainThread(DuelOver::handle).add();
         channel.messageBuilder(Vision.class, id++, NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(Vision::encode).decoder(Vision::decode).consumerMainThread(Vision::handle).add();
+        channel.messageBuilder(Feather.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(Feather::encode).decoder(Feather::decode).consumerMainThread(Feather::handle).add();
+        channel.messageBuilder(Thought.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(Thought::encode).decoder(Thought::decode).consumerMainThread(Thought::handle).add();
+        channel.messageBuilder(Truth.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(Truth::encode).decoder(Truth::decode).consumerMainThread(Truth::handle).add();
+        channel.messageBuilder(BeastOrder.class, id++, NetworkDirection.PLAY_TO_SERVER)
+                .encoder(BeastOrder::encode).decoder(BeastOrder::decode).consumerMainThread(BeastOrder::handle).add();
         return id;
     }
 
@@ -58,6 +66,21 @@ public final class GazePackets {
             work.accept(player);
         }
         context.get().setPacketHandled(true);
+    }
+
+    /** On the head of a beast you hold: strike ({@link com.noirm.biju.BeastRide#CLAW}) or fire ({@code BALL}). */
+    public record BeastOrder(byte what) {
+        public void encode(FriendlyByteBuf buf) {
+            buf.writeByte(what);
+        }
+
+        static BeastOrder decode(FriendlyByteBuf buf) {
+            return new BeastOrder(buf.readByte());
+        }
+
+        void handle(Supplier<NetworkEvent.Context> context) {
+            server(context, player -> com.noirm.biju.BeastRide.order(player, what));
+        }
     }
 
     /** {@code entity}'s mind is held by a Sharingan of {@code stage}: its eyes show it (0: free again). */
@@ -239,6 +262,59 @@ public final class GazePackets {
 
         void handle(Supplier<NetworkEvent.Context> context) {
             client(context, () -> FutureSight.vision(this));
+        }
+    }
+
+    /** One black feather falls across the screen ({@code late}: ticks until it does). */
+    public record Feather(int late) {
+        void encode(FriendlyByteBuf buf) {
+            buf.writeVarInt(late);
+        }
+
+        static Feather decode(FriendlyByteBuf buf) {
+            return new Feather(buf.readVarInt());
+        }
+
+        void handle(Supplier<NetworkEvent.Context> context) {
+            client(context, () -> com.noirm.client.eyes.FeatherView.fall(late));
+        }
+    }
+
+    /** The thought planted in you, for your own client to act out; {@code rule} -1: none. */
+    public record Thought(int rule, java.util.UUID by, net.minecraft.core.BlockPos place, int seed, String friend) {
+        public static final Thought NONE = new Thought(-1, new java.util.UUID(0, 0), net.minecraft.core.BlockPos.ZERO, 0, "");
+
+        void encode(FriendlyByteBuf buf) {
+            buf.writeByte(rule);
+            buf.writeUUID(by);
+            buf.writeBlockPos(place);
+            buf.writeInt(seed);
+            buf.writeUtf(friend);
+        }
+
+        static Thought decode(FriendlyByteBuf buf) {
+            return new Thought(buf.readByte(), buf.readUUID(), buf.readBlockPos(), buf.readInt(), buf.readUtf());
+        }
+
+        void handle(Supplier<NetworkEvent.Context> context) {
+            client(context, () -> com.noirm.client.eyes.StrangeThoughts.accept(this));
+        }
+    }
+
+    /** The week is over: which thought it was, whose, and how often it moved you (or the jutsu, or the friend's name). */
+    public record Truth(int rule, String name, String what) {
+        void encode(FriendlyByteBuf buf) {
+            buf.writeByte(rule);
+            buf.writeUtf(name);
+            buf.writeUtf(what);
+        }
+
+        static Truth decode(FriendlyByteBuf buf) {
+            return new Truth(buf.readByte(), buf.readUtf(), buf.readUtf());
+        }
+
+        void handle(Supplier<NetworkEvent.Context> context) {
+            client(context, () -> com.noirm.client.eyes.FeatherView.truth(this));
         }
     }
 }

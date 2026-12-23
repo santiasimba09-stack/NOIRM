@@ -70,7 +70,8 @@ public final class VillageResidents {
             case GUARD -> resident(level, pos, home, s.radius(), 20 + r.nextFloat() * 15, 20 + r.nextFloat() * 15, "GUARD", null, null, plan.palette);
             case TRAINEE -> resident(level, pos, home, s.radius(), 12 + r.nextFloat() * 15, 12 + r.nextFloat() * 15, "TRAINEE", null, null);
             case NINJA -> resident(level, pos, home, 24, 15 + r.nextFloat() * 15, 15 + r.nextFloat() * 15, "", null, null);
-            case CLAN_NINJA -> resident(level, pos, home, s.radius(), 20 + r.nextFloat() * 20, 20 + r.nextFloat() * 20, "", plan.compoundClan, null);
+            case CLAN_NINJA, SECOND_CLAN_NINJA -> resident(level, pos, home, s.radius(), 20 + r.nextFloat() * 20, 20 + r.nextFloat() * 20, "",
+                    s.role() == VillagePlan.Role.CLAN_NINJA ? plan.compoundClan : plan.secondClan, null);
             case TEACHER -> {
                 SparringNinja teacher = create(level, pos, home, s.radius(), 25 + r.nextFloat() * 10, 25 + r.nextFloat() * 10);
                 if (teacher != null) {

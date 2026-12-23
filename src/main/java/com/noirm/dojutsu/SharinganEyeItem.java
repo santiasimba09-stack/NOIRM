@@ -32,6 +32,9 @@ public class SharinganEyeItem extends Item {
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
         MangekyoTransplant.EyeInfo eye = MangekyoTransplant.EyeInfo.of(stack);
+        if (player.isShiftKeyDown() && eye != null) { // held out: a crow may take it
+            return player instanceof net.minecraft.server.level.ServerPlayer sp && !com.noirm.entity.EyeCrow.call(sp, stack) ? InteractionResultHolder.fail(stack) : InteractionResultHolder.sidedSuccess(stack, level.isClientSide());
+        }
         if (!level.isClientSide()) {
             ShinobiData data = ShinobiCapability.get(player).orElse(null);
             MangekyoTransplant.Outcome outcome = data == null ? MangekyoTransplant.Outcome.EMPTY : MangekyoTransplant.outcome(data, eye);
@@ -97,5 +100,6 @@ public class SharinganEyeItem extends Item {
             tooltip.add(Component.translatable("item.noirm.sharingan_eye.tomoe", eye.stage()).withStyle(ChatFormatting.RED));
         }
         tooltip.add(Component.translatable("item.noirm.sharingan_eye.hint").withStyle(ChatFormatting.DARK_GRAY));
+        tooltip.add(Component.translatable("item.noirm.sharingan_eye.crow").withStyle(ChatFormatting.DARK_GRAY));
     }
 }

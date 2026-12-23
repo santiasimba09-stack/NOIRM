@@ -44,6 +44,13 @@ public final class EventCommand {
                         .then(Commands.argument("kind", StringArgumentType.word())
                                 .suggests((ctx, b) -> SharedSuggestionProvider.suggest(new String[] {"war", "skirmish", "uprising", "rampage"}, b))
                                 .executes(ctx -> start(ctx.getSource(), StringArgumentType.getString(ctx, "kind")))))
+                .then(Commands.literal("masked").requires(s -> s.hasPermission(Cmd.CHEATS))
+                        .then(Commands.literal("now").executes(ctx -> masked(ctx.getSource(), 0)))
+                        .then(Commands.literal("signs").executes(ctx -> masked(ctx.getSource(), com.noirm.clanlife.MaskedMan.SIGNS)))
+                        .then(Commands.literal("undo").executes(ctx -> {
+                            com.noirm.clanlife.MaskedMan.of(ctx.getSource().getLevel()).undo();
+                            return Cmd.ok(ctx.getSource(), "command.noirm.event.masked.undo");
+                        })))
                 .then(Commands.literal("stop").requires(s -> s.hasPermission(Cmd.CHEATS)).executes(ctx -> stop(ctx.getSource())))));
         event.getDispatcher().register(Commands.literal("noirm").then(Commands.literal("hunt")
                 .executes(ctx -> heat(ctx.getSource()))
@@ -108,6 +115,22 @@ public final class EventCommand {
             return Cmd.fail(source, "command.noirm.event.cant");
         }
         return Cmd.ok(source, "command.noirm.event.started", Component.translatable("event.noirm.kind." + word.toLowerCase(Locale.ROOT)));
+    }
+
+    /** The masked man comes to the nearest village (or to where you stand): now, or in some days. */
+    private static int masked(CommandSourceStack source, int days) throws CommandSyntaxException {
+        ServerPlayer player = Cmd.player(source);
+        ServerLevel level = source.getServer().overworld();
+        com.noirm.world.village.BuiltVillages.Entry village = com.noirm.world.village.BuiltVillages.of(level).nearest(player.blockPosition(), days == 0 ? 120 : 1500);
+        net.minecraft.core.BlockPos at = village == null ? player.blockPosition() : village.centre();
+        if (player.level() != level || com.noirm.clanlife.MaskedMan.attack() != null) {
+            return Cmd.fail(source, "command.noirm.event.cant");
+        }
+        if (days > 0) {
+            com.noirm.clanlife.MaskedMan.of(level).decide(level, at, days);
+            return Cmd.ok(source, "command.noirm.event.masked.signs", days, at.toShortString());
+        }
+        return com.noirm.clanlife.MaskedMan.begin(level, at, player) == null ? Cmd.fail(source, "command.noirm.event.cant") : 1;
     }
 
     static int stop(CommandSourceStack source) {

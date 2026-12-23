@@ -147,7 +147,7 @@ public final class Standing extends SavedData {
 
     /** A guard who came for you first is no crime (an outcast has no such right). */
     private static boolean fairFight(ServerPlayer player, LivingEntity dead) {
-        return dead instanceof SparringNinja && player.getLastHurtByMob() == dead && here(player) > HOSTILE
+        return com.noirm.clanlife.Spar.between(player, dead) || dead instanceof SparringNinja && player.getLastHurtByMob() == dead && here(player) > HOSTILE
                 && player.tickCount - player.getLastHurtByMobTimestamp() < 400 && of(player.serverLevel()).crimes(player.getUUID(),
                 BuiltVillages.of(player.serverLevel()).at(dead.blockPosition())) == 0;
     }

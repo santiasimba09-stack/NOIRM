@@ -72,6 +72,9 @@ public final class EyeGrowth {
     long lastKindTick = Long.MIN_VALUE / 2;
     boolean askedForMoment;
 
+    private int chapters;
+    private long fireDay = Long.MIN_VALUE / 2;
+
     public EyeGrowth() {
         java.util.Arrays.fill(earlyDay, -1);
     }
@@ -204,10 +207,33 @@ public final class EyeGrowth {
         shockTicks = 0;
         resetUsed = false;
         look = 0;
+        chapters = 0;
+        fireDay = Long.MIN_VALUE / 2;
         nemesis = "";
         nemesisName = "";
         streak = 0;
         wasLow = false;
+    }
+
+    /** The chapters of the Naka tablet these eyes have read (bit per chapter, clanlife/NakaLore), and the day it last taught a jutsu. */
+    public int chapters() {
+        return chapters;
+    }
+
+    public boolean hasRead(int chapter) {
+        return (chapters & 1 << chapter) != 0;
+    }
+
+    public void read(int chapter) {
+        chapters |= 1 << chapter;
+    }
+
+    public long fireDay() {
+        return fireDay;
+    }
+
+    public void setFireDay(long day) {
+        fireDay = day;
     }
 
     public CompoundTag save() {
@@ -222,6 +248,8 @@ public final class EyeGrowth {
         tag.putInt("Shock", shockTicks);
         tag.putBoolean("ResetUsed", resetUsed);
         tag.putInt("Look", look);
+        tag.putInt("Chapters", chapters);
+        tag.putLong("FireDay", fireDay);
         tag.putString("Nemesis", nemesis);
         tag.putString("NemesisName", nemesisName);
         tag.putLongArray("Early", earlyDay.clone());
@@ -264,6 +292,8 @@ public final class EyeGrowth {
         shockTicks = Math.max(0, tag.getInt("Shock"));
         resetUsed = tag.getBoolean("ResetUsed");
         look = tag.getInt("Look");
+        chapters = tag.getInt("Chapters");
+        fireDay = tag.contains("FireDay") ? tag.getLong("FireDay") : Long.MIN_VALUE / 2;
         nemesis = tag.getString("Nemesis");
         nemesisName = tag.getString("NemesisName");
         long[] early = tag.getLongArray("Early");

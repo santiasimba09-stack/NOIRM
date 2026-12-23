@@ -140,6 +140,9 @@ public final class Downed {
         if (source.getEntity() instanceof net.minecraft.world.entity.LivingEntity victor && victor != player) {
             com.noirm.dojutsu.TomoeMoments.lost(player, victor);
         }
+        if (com.noirm.clanlife.Arrests.seized(player)) {
+            return; // the cell, not the grave
+        }
         goDown(player);
     }
 

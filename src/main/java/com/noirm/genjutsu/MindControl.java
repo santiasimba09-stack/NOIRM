@@ -241,7 +241,7 @@ public final class MindControl {
             return;
         }
         LivingEntity holder = holderOf(mob, held);
-        if (holder == null || BorrowedBody.isBorrowed(mob)) {
+        if (holder == null || BorrowedBody.isBorrowed(mob) || com.noirm.biju.BeastRide.rider(mob) != null) {
             return;
         }
         if (now % CHECK < 5 && held.until - now < 24000 && slips(mob, held, holder)) {
@@ -263,6 +263,12 @@ public final class MindControl {
         double away = mob.distanceTo(holder);
         if (held.order == Order.STAY) {
             mob.getNavigation().stop();
+        } else if (mob instanceof com.noirm.entity.TailedBeast beast && beast.isGiant()) {
+            if (away > beast.getBbWidth() * 1.2) { // sixty blocks of it follow at their own pace
+                beast.giant().walkTo(holder.position(), beast.giant().stride(away > 80));
+            } else {
+                beast.giant().stop();
+            }
         } else if (away > STAYS_BY + mob.getBbWidth() && away < FAR) {
             mob.getNavigation().moveTo(holder, away > 12 ? 1.35 : 1.05);
         } else {
