@@ -48,6 +48,15 @@ final class CombatEffects {
         }
     }
 
+    /** Plays {@code animation} on a player or a ninja (anything else has no such pose). */
+    static void play(LivingEntity entity, ResourceLocation animation, int ticks) {
+        if (entity instanceof Player) {
+            NoirmNetwork.sendToTrackingAndSelf(entity, new PlayAnimation(entity.getId(), animation, ticks));
+        } else if (entity instanceof CombatAnimated animated) {
+            animated.playCombatAnimation(animation, ticks);
+        }
+    }
+
     /** Sprinting into an attack: a streak of dust behind the fighter and a rush of air. */
     static void dashStrike(LivingEntity entity) {
         sound(entity, NoirmSounds.SWING_HEAVY.get(), 0.5f, 1.35f);

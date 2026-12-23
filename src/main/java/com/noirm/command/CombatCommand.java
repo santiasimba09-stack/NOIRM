@@ -100,7 +100,7 @@ public final class CombatCommand {
     }
 
     static int set(CommandSourceStack source, String name) throws CommandSyntaxException {
-        ResourceLocation id = Cmd.id(name);
+        ResourceLocation id = com.noirm.combat.RetiredStyles.current(Cmd.id(name));
         if (id == null || CombatData.style(id) == null) {
             return Cmd.fail(source, "command.noirm.style.unknown", name);
         }

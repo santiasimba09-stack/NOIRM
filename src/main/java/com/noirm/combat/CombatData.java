@@ -21,6 +21,11 @@ public final class CombatData {
     private static Map<ResourceLocation, CombatMove> moves = Map.of();
     private static Map<ResourceLocation, CombatStyle> styles = Map.of();
 
+    /** The styles in use, worked out once per reload of either file. */
+    private record Live(Map<ResourceLocation, CombatStyle> styles, Map<ResourceLocation, ResourceLocation> retired, Map<ResourceLocation, CombatStyle> left) {}
+
+    private static volatile Live live = new Live(null, null, Map.of());
+
     private CombatData() {}
 
     public static CombatMove move(ResourceLocation id) {
@@ -31,7 +36,19 @@ public final class CombatData {
         return styles.get(id);
     }
 
+    /** Every style in use: what can be picked, learned and rolled (the retired ones are left out, {@link RetiredStyles}). */
     public static Map<ResourceLocation, CombatStyle> styles() {
+        Live now = live;
+        if (now.styles != styles || now.retired != RetiredStyles.all()) {
+            Map<ResourceLocation, CombatStyle> left = new java.util.HashMap<>(styles);
+            left.keySet().removeIf(RetiredStyles::isRetired);
+            live = now = new Live(styles, RetiredStyles.all(), Map.copyOf(left));
+        }
+        return now.left;
+    }
+
+    /** Every loaded style, the archived ones too. */
+    public static Map<ResourceLocation, CombatStyle> allStyles() {
         return styles;
     }
 

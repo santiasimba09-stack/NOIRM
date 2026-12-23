@@ -602,6 +602,27 @@ def whirlpool_sweep(stance):
     return build
 
 
+def water_step(side, phase, reach=1.0):
+    """Water Stream's feet (0.52.0: the owner's playtest build had the legs standing still under the palms). Bang walks
+    into every palm: the foot on the palm's side lifts as the hand circles (`lift`), then plants a stride ahead on the hit
+    while the rear leg drives straight behind it (`plant`), and the weight rocks back over the rear knee as the circle
+    closes (`rock`). The game's foot planting (HumanoidAnimator.plantFeet) leaves a foot alone only when it is clearly off
+    the ground, so the lift is a real one. `reach` scales the stride. Returns the two leg entries of a pose."""
+    s = 1 if side == "left" else -1
+    lead, rear = side + "_leg", ("right" if side == "left" else "left") + "_leg"
+    if phase == "lift":
+        return {lead: (-46 * reach, 0, -s * 8, 78), rear: (10, 0, s * 10, 30)}
+    if phase == "plant":
+        return {lead: (-42 * reach, 0, -s * 8, 38), rear: (36 * reach, 0, s * 12, 6)}
+    return {lead: (-26 * reach, 0, -s * 10, 14), rear: (12, 0, s * 12, 40)}  # rock
+
+
+def stepping(poses, side="left"):
+    """A (wind-up, strike) pair with Water Stream's step under it: the foot lifts with the gather and plants on the hit."""
+    wind, hit = poses
+    return wind(**water_step(side, "lift")), hit(**water_step(side, "plant"))
+
+
 def circle_palm(stance, side, height=-92, twist=30, lean=14, drive=-2.5, low=0.0, sweep=False, wide=False, follow=None):
     """Water Stream's own palm (Bang's hands never punch, hook or kick): the striking hand circles in under the line
     and up its outside, as water turns round a stone, and lands open with the wrist turned and the body's weight
@@ -624,11 +645,13 @@ def circle_palm(stance, side, height=-92, twist=30, lean=14, drive=-2.5, low=0.0
         anim = Anim(name, total, timing=t)
         t0 = bone(stance, "torso")[0]
         sink = dict(pos=(0, -low * 0.5, 0.4))
+        stride = 0.8 if sweep else 1.0
+        lift, plant, rock = (water_step(side, k, stride) for k in ("lift", "plant", "rock"))
         coil = full(stance(**{"torso": (t0 + 4, -s * twist * 0.7, 0, 6), arm: (-34, -s * 34, -s * 22, 118),
-                              guard: (-98, s * 18, s * 6, 28)}).add(body=sink), stance)
+                              guard: (-98, s * 18, s * 6, 28)}, **lift).add(body=sink), stance)
         outside = full(stance(**{"torso": (t0 + 2, -s * twist * 0.3, 0, 4),
                                  arm: ((-26 if sweep else -74), s * (52 if wide else 40), s * 22, 66),
-                                 guard: (-92, s * 14, s * 6, 40)}).add(body=dict(pos=(0, -low * 0.8, 0.2))), stance)
+                                 guard: (-92, s * 14, s * 6, 40)}, **lift).add(body=dict(pos=(0, -low * 0.8, 0.2))), stance)
         if sweep:
             strike = stance(**{"torso": (lean + 16, s * twist, 0, 10), arm: (-36, -s * 52, 0, 6),
                                guard: (-62, s * 26, s * 14, 108)})
@@ -638,7 +661,7 @@ def circle_palm(stance, side, height=-92, twist=30, lean=14, drive=-2.5, low=0.0
         else:
             strike = stance(**{"torso": (lean, s * twist, 0, 6), arm: (height, -s * twist * 0.45, s * 10, 0),
                                guard: (-62, s * 26, s * 14, 108)})
-        strike = full(strike.add(body=dict(pos=(0, -low, drive))), stance)
+        strike = full(strike(**plant).add(body=dict(pos=(0, -low, drive))), stance)
         anim.key(0, full(stance, strike))
         # in under the line, round its outside, then the open palm snaps in on the hit tick
         anim.key(max(1.0, w * 0.4), coil, "easeOutCubic")
@@ -649,7 +672,7 @@ def circle_palm(stance, side, height=-92, twist=30, lean=14, drive=-2.5, low=0.0
         if follow if follow is not None else w < 6:
             # the circle closes after the hit: the hand rounds on down and out, then back up to the guard
             round_off = full(stance(**{"torso": (t0 + 3, -s * twist * 0.35, 0, 5), arm: (-44, s * 44, s * 24, 80),
-                                      guard: (-90, s * 14, s * 6, 36)}).add(body=dict(pos=(0, -low * 0.6, 0.2))), stance)
+                                      guard: (-90, s * 14, s * 6, 36)}, **rock).add(body=dict(pos=(0, -low * 0.6, 0.2))), stance)
             anim.key(rest, round_off, "easeInOutSine")
         else:
             anim.key(rest, full(mix(stance, strike, 0.35), strike), "easeOutQuad")
@@ -669,9 +692,11 @@ def cascade_palms(stance, low=4.0, drive=-4.0):
         h = hold_for(a)
         anim = Anim(name, total, timing=t)
         gather = full(stance(torso=(6, 0, 0, 2), left_arm=(-30, 52, -30, 40), right_arm=(-30, -52, 30, 40)), stance)
-        rise = full(stance(torso=(-16, 0, 0, -6), left_arm=(-165, 38, -12, 30), right_arm=(-165, -38, 12, 30)).add(
+        rise = full(stance(torso=(-16, 0, 0, -6), left_arm=(-165, 38, -12, 30), right_arm=(-165, -38, 12, 30),
+                           **water_step("left", "lift")).add(
             body=dict(pos=(0, 1.0, 1.0))), stance)
-        strike = full(stance(torso=(44, 0, 0, 14), left_arm=(-50, -6, -6, 6), right_arm=(-50, 6, 6, 6)).add(
+        strike = full(stance(torso=(44, 0, 0, 14), left_arm=(-50, -6, -6, 6), right_arm=(-50, 6, 6, 6),
+                             **water_step("left", "plant")).add(
             body=dict(pos=(0, -low, drive))), stance)
         anim.key(0, full(stance, strike))
         anim.key(max(1.0, w * 0.35), gather, "easeOutCubic")
@@ -730,19 +755,28 @@ def palm_flurry(stance, palms, ribbon=False, last_double=False, gather=0, circle
             shapes += [((8, -26, 0, 4), dict(left_arm=(-122, 24, -10, 6), right_arm=(-60, -30, 18, 106))),
                        ((22, 26, 0, 8), dict(right_arm=(-64, -18, 6, 6), left_arm=(-58, 30, -16, 108)))]
 
+        # he walks through the flood: a stride a palm (every second palm in a long one, or the legs would blur)
+        stride_every = 1 if palms <= 6 else 2
+
+        def feet(i, phase):
+            return water_step("left" if (i // stride_every) % 2 == 0 else "right", phase, 0.85)
+
         def palm(i):
             p = i / float(max(1, palms - 1))
             torso, arms = shapes[i % len(shapes)]
-            return full(stance(torso=deeper(torso, p), **arms).add(body=lunge(p)), stance)
+            return full(stance(torso=deeper(torso, p), **arms, **feet(i, "plant")).add(body=lunge(p)), stance)
 
         left = palm(0)
         wind = full(stance(torso=(-4, 0, 0, -2), left_arm=(-58, 38, -24, 120), right_arm=(-58, -38, 24, 120)).add(
             body=dict(pos=(0, 0.2, 1.0))), stance)
-        gather_pose = full(stance(torso=(-8, 0, 0, -4), left_arm=(-36, 26, -22, 114), right_arm=(-36, -26, 22, 114)).add(
+        gather_pose = full(stance(torso=(-8, 0, 0, -4), left_arm=(-36, 26, -22, 114), right_arm=(-36, -26, 22, 114),
+                                  **water_step("left", "lift")).add(
             body=dict(pos=(0, 0.1, 0.8))), stance)
-        drive = full(stance(torso=(26, 0, 0, 12), left_arm=(-90, 8, -4, 0), right_arm=(-90, -8, 4, 0)).add(
+        drive = full(stance(torso=(26, 0, 0, 12), left_arm=(-90, 8, -4, 0), right_arm=(-90, -8, 4, 0),
+                            **water_step("left", "plant")).add(
             body=dict(pos=(0, -1.8, -3.0))), stance)
-        carry = full(stance(torso=(32, 0, 0, 14), left_arm=(-84, 4, -2, 0), right_arm=(-84, -4, 2, 0)).add(
+        carry = full(stance(torso=(32, 0, 0, 14), left_arm=(-84, 4, -2, 0), right_arm=(-84, -4, 2, 0),
+                            **water_step("left", "plant")).add(
             body=dict(pos=(0, -2.2, -3.6))), stance)
         last = palms - 1 if last_double else palms
         strike_hold = 1.0  # every strike pose is held a full tick (CombatRebuildGameTests.strikePosesLandOnTheHitTick)
@@ -781,7 +815,10 @@ def palm_flurry(stance, palms, ribbon=False, last_double=False, gather=0, circle
             out = 1 if struck == "left_arm" else -1
             arc = {struck: (-CHAMBER_ARC_LIFT, out * CHAMBER_ARC_YAW, -out * CHAMBER_ARC_ROLL, 0)}
             if chamber - (prev_at + (strike_hold if i == 1 else 0.0)) >= 0.5 and at - chamber >= 0.5:
-                anim.key(chamber, mix(prev, wind, 0.45).add(**arc), "easeInOutSine")
+                passing = mix(prev, wind, 0.45).add(**arc)
+                if i % stride_every == 0:
+                    passing = passing(**feet(i, "lift"))  # the next foot comes through as the hand draws in
+                anim.key(chamber, passing, "easeInOutSine")
             # (no room for a chamber after the first palm's held tick: the hand goes straight on to the next palm)
             anim.key(at, palm(i), "snap")
         anim.key(w + a + max(1.0, r * 0.4), full(stance(torso=(8, 0, 0, 3)), left), "easeOutQuad")
@@ -804,7 +841,7 @@ ws.fmove("stone_in_stream", "jab", "still", "still", (2, 2, 6, 2), H(0, 0, 2.2, 
          (STILL(left_arm=(-124, 0, -6, 30)), STILL(torso=(2, 30, 0, 2), left_arm=(-100, -30, -10, 10))),
          settle=STILL(torso=(2, 30, 0, 2), left_arm=(-100, -30, -10, 10)))
 ws.fmove("riverstone", "finisher", "still", "still", (12, 3, 8, 5),
-         H(0, 25, 2.6, 110, 1.0, 16, 4, 0.9, lunge=0.4, knockdown=True, ender="knockdown"), double_palm(STILL))
+         H(0, 25, 2.6, 110, 1.0, 16, 4, 0.9, lunge=0.4, knockdown=True, ender="knockdown"), stepping(double_palm(STILL)))
 # --- Stream
 ws.fmove("flowing_palms", "jab", "stream", "stream", (4, 10, 4, 2), H(0, 8, 2.6, 100, 0.05, 8, 1, 0.2, dmg=0.3),
          anim=palm_flurry(STREAM, 5), palms=5)
@@ -813,7 +850,7 @@ ws.fmove("undertow", "break", "stream", "torrent", (9, 2, 7, 4), H(0, 18, 2.4, 1
 ws.fmove("silver_hook", "break", "stream", "still", (7, 2, 6, 3), H(0, 16, 2.8, 110, 0.0, 12, 3, 0.5),
          anim=circle_palm(STREAM, "left", twist=46, lean=16, wide=True), start=STREAM, pull=1.5)
 ws.fmove("current_pin", "finisher", "stream", "still", (12, 3, 8, 5), H(0, 25, 2.6, 90, 1.8, 16, 4, 1.0, lunge=0.5, ender="splat"),
-         double_palm(STREAM, drive=-6), start=STREAM)
+         stepping(double_palm(STREAM, drive=-6)), start=STREAM)
 # --- Torrent
 ws.fmove("torrent_palm", "jab", "torrent", "torrent", (3, 2, 4, 2), H(0, 9, 2.4, 90, 0.2, 8, 1, 0.25),
          anim=circle_palm(TORRENT, "left", twist=30, lean=16, height=-80, low=1.0), start=TORRENT)
@@ -827,7 +864,7 @@ ws.fmove("riverbed", "finisher", "torrent", "still", (12, 3, 8, 5), H(0, 26, 2.4
          anim=circle_palm(TORRENT, "right", twist=40, lean=14, low=5.0, sweep=True), start=TORRENT, sink=False)
 # Torrent's finisher before the Rock Smash lesson (WaterStreamStyle.finisherOverride)
 ws.fmove("crashing_current", "finisher", "torrent", "still", (12, 3, 8, 5), H(0, 24, 2.6, 90, 1.6, 16, 4, 0.9, lunge=0.4, ender="splat"),
-         double_palm(TORRENT, height=-80), start=TORRENT)
+         stepping(double_palm(TORRENT, height=-80)), start=TORRENT)
 # --- Eddy (after a Redirect: side-on, the attacker stumbling past)
 ws.fmove("side_palm", "jab", "eddy", "eddy", (3, 2, 4, 2), H(0, 9, 2.4, 100, 0.3, 8, 1, 0.25),
          anim=circle_palm(EDDY, "right", twist=40, lean=10), start=EDDY)
@@ -842,7 +879,7 @@ ws.fmove("whirlpool_palm", "finisher", "eddy", "still", (12, 3, 8, 5),
 ws.fmove("gliding_palm", "jab", "still", "stream", (4, 2, 5, 2), H(0, 10, 3.0, 90, 0.4, 9, 2, 0.4, lunge=0.8),
          anim=circle_palm(STILL, "left", twist=30, lean=24, drive=-6.0))
 ws.fmove("surging_palms", "break", "still", "torrent", (9, 3, 7, 4), H(0, 20, 3.0, 110, 0.8, 12, 3, 0.7, lunge=1.2),
-         double_palm(STILL, lean=28, drive=-7))
+         stepping(double_palm(STILL, lean=28, drive=-7)))
 # --- The ultimate: Water Stream Rock Smashing Fist (WS6). 100 Flow and the third lesson: the next finisher is a flood
 # of twelve palms; the last breaks any guard and their posture outright and carries them about 14 blocks, or slams
 # them into the wall in the way (WaterStreamLaunch.ultimateLastPalm).
@@ -1176,21 +1213,21 @@ def write_all():
             {"footwork": "low", "rhythm": "fast", "move_speed": 1.08,
              "guard": {"type": "standard", "keep": 0.3},
              "dodge": {"kind": "slide", "speed": 1.15, "ticks": 9, "iframes": 6, "lift": 0.0}},
-            {"required": True, "watch": 0.0, "scroll": 0}, npc_weight=0, taijutsu=0,
+            {"required": True, "watch": 0.0, "scroll": 0}, npc_weight=1, npc=dict(min_class="C"), taijutsu=0,
             extra=g.flow_block(5, "void_fist", {"color": "#9A0A0A", "kind": "claw"}, resource="hunger"))
     ws.write({"light": "ripple_palm", "heavy": "river_turn", "forward_light": "gliding_palm", "forward_heavy": "surging_palms"},
              "redirect_palm",
              {"footwork": "upright", "rhythm": "steady", "move_speed": 1.0,
               "guard": {"type": "counter", "parry_window": 1.4, "keep": 0.3},
               "dodge": {"kind": "sway", "speed": 0.9, "iframes": 6}},
-             {"required": True, "watch": 0.0, "scroll": 0}, npc_weight=0, taijutsu=0,
-             extra=ws.flow_block(5, "strong_fist", {"color": "#9FC8E8", "kind": "palm"}, resource="flow"))
+             {"required": True, "watch": 0.0, "scroll": 0}, npc_weight=2, npc=dict(min_class="C"), taijutsu=0,
+             extra=ws.flow_block(5, "strong_fist", {"color": "#4FA8FF", "kind": "palm"}, resource="flow"))
     vf.write({"light": "flick_jab", "heavy": "twisting_cross", "forward_light": "darting_kick", "forward_heavy": "flying_knee"},
              "hard_return",
              {"footwork": "upright", "rhythm": "fast", "move_speed": 1.05,
               "guard": {"type": "parry", "parry_window": 0.8, "keep": 0.3},
               "dodge": {"kind": "step", "speed": 1.05, "iframes": 5}},
-             {"required": True, "watch": 0.0, "scroll": 0}, npc_weight=0, taijutsu=0,
+             {"required": True, "watch": 0.0, "scroll": 0}, npc_weight=1, npc=dict(min_class="C"), taijutsu=0,
              extra=vf.flow_block(5, "silent_killing", {"color": "#E6D7A8", "kind": "fist"}, resource="torque"))
 
 

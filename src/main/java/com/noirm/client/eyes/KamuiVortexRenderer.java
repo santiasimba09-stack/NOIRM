@@ -73,15 +73,20 @@ public class KamuiVortexRenderer extends EntityRenderer<KamuiVortex> {
         pose.mulPose(Axis.YP.rotationDegrees(180f));
         // The rim: a thin dark ripple just outside the arms, breathing slowly (space bending at the edge).
         float breathe = 1f + 0.04f * Mth.sin(t * 0.35f);
+        // each layer a hair nearer the camera than the last, so the depth they write (VortexType) never fights
         layer(pose, buffers, RING, size * 1.5f * breathe, t * 1.5f, 0x30, 0x30, 0x3C, 0xD0);
+        pose.translate(0, 0, LAYER_STEP);
         // The outer arms: cool grey, slow, turning clockwise.
         layer(pose, buffers, ARMS, size * 1.25f, -t * 4f * spin, 0xA8, 0xAC, 0xBC, 0xD8);
+        pose.translate(0, 0, LAYER_STEP);
         // The middle arms: darker, faster, the other way.
         layer(pose, buffers, ARMS, size * 0.9f, t * 7f * spin + 40f, 0x40, 0x3A, 0x48, 0xFF);
+        pose.translate(0, 0, LAYER_STEP);
         // The core: near black, turning fast; it eats the light.
         layer(pose, buffers, CORE, size * 0.6f, -t * 11f * spin, 0x08, 0x06, 0x10, 0xFF);
         if (ready) {
             // A pale halo when it's big enough: let go now and it takes them.
+            pose.translate(0, 0, LAYER_STEP);
             layer(pose, buffers, ARMS, size * 1.4f, t * 2f, 0xE8, 0xE8, 0xFF, (int) (90 + 50 * Mth.sin(t * 0.6f)));
         }
         pose.popPose();
@@ -105,6 +110,7 @@ public class KamuiVortexRenderer extends EntityRenderer<KamuiVortex> {
         pose.mulPose(entityRenderDispatcher.cameraOrientation());
         pose.mulPose(Axis.YP.rotationDegrees(180f));
         layer(pose, buffers, RING, size * 1.1f, t * 0.8f, 0x2C, 0x2A, 0x38, (int) (110 * fadeIn));
+        pose.translate(0, 0, LAYER_STEP);
         layer(pose, buffers, ARMS, size, -t * 1.2f, 0x9A, 0x9E, 0xB4, (int) ((38 + 14 * Mth.sin(t * 0.4f)) * fadeIn));
         pose.popPose();
     }
@@ -113,7 +119,7 @@ public class KamuiVortexRenderer extends EntityRenderer<KamuiVortex> {
                               int r, int g, int b, int a) {
         pose.pushPose();
         pose.mulPose(Axis.ZP.rotationDegrees(degrees));
-        VertexConsumer v = buffers.getBuffer(RenderType.entityTranslucentEmissive(texture));
+        VertexConsumer v = buffers.getBuffer(VortexType.of(texture));
         Matrix4f m = pose.last().pose();
         Matrix3f n = pose.last().normal();
         float s = size * 0.5f;
@@ -122,6 +128,37 @@ public class KamuiVortexRenderer extends EntityRenderer<KamuiVortex> {
         vertex(v, m, n, s, s, 1, 0, r, g, b, a);
         vertex(v, m, n, -s, s, 0, 0, r, g, b, a);
         pose.popPose();
+    }
+
+    /** Blocks between two layers. */
+    private static final float LAYER_STEP = 0.01f;
+
+    /**
+     * The emissive translucent type, but writing depth. The game draws its clouds after the entities, so a vortex that
+     * leaves no depth behind has them painted straight over it: a strip of it went missing just above the horizon. The
+     * shader drops nearly clear texels, so only the arms and the core block what comes after.
+     */
+    private static final class VortexType extends RenderType {
+        private static final java.util.function.Function<ResourceLocation, RenderType> TYPES = net.minecraft.Util.memoize(texture ->
+                create("noirm_kamui_vortex", com.mojang.blaze3d.vertex.DefaultVertexFormat.NEW_ENTITY,
+                        com.mojang.blaze3d.vertex.VertexFormat.Mode.QUADS, 256, false, true,
+                        CompositeState.builder()
+                                .setShaderState(RENDERTYPE_ENTITY_TRANSLUCENT_EMISSIVE_SHADER)
+                                .setTextureState(new TextureStateShard(texture, false, false))
+                                .setTransparencyState(TRANSLUCENT_TRANSPARENCY)
+                                .setCullState(NO_CULL)
+                                .setWriteMaskState(COLOR_DEPTH_WRITE)
+                                .setOverlayState(OVERLAY)
+                                .createCompositeState(false)));
+
+        static RenderType of(ResourceLocation texture) {
+            return TYPES.apply(texture);
+        }
+
+        private VortexType(String name, com.mojang.blaze3d.vertex.VertexFormat format, com.mojang.blaze3d.vertex.VertexFormat.Mode mode,
+                           int size, boolean crumbling, boolean sort, Runnable setup, Runnable clear) {
+            super(name, format, mode, size, crumbling, sort, setup, clear);
+        }
     }
 
     private static void vertex(VertexConsumer v, Matrix4f m, Matrix3f n, float x, float y, float u, float vv, int r, int g, int b, int a) {

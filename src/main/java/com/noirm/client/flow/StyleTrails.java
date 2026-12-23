@@ -39,7 +39,8 @@ import java.util.Map;
  *
  * <p>The samples come from the hand and foot themselves (the bent forearm and shin of {@link BendyModel}), and "fast"
  * is measured per tick, not per frame, so a trail looks the same at 30 and 144 frames a second. Bright colours glow
- * (added light); dark ones (Garou's dark red) are painted over the scene, because added dark red is invisible.
+ * (added light); water and dark ones (Garou's dark red) are painted over the scene, because added dark red is invisible, and
+ * so is added pale blue against daylight stone.
  */
 @Mod.EventBusSubscriber(modid = Noirm.MOD_ID, value = Dist.CLIENT)
 public final class StyleTrails {
@@ -47,10 +48,22 @@ public final class StyleTrails {
     static final float LIFE = 4f;
     /** A hand moving this fast (blocks per tick) or faster draws at full strength; slower ones fade out. */
     static final double FAST = 0.6;
+    /**
+     * Water Stream's palms (the owner: "a small blue trail, dig into that aspect"): the water hangs in the air longer and
+     * shows at a slower hand than a fist's streak, in a wide blue sheet with a white-blue thread down the heel of the hand,
+     * and never fainter than this, however little the move is mastered.
+     */
+    static final float PALM_LIFE = 8f;
+    static final double PALM_FAST = 0.3;
+    static final float PALM_MIN = 0.75f;
     /** Colours darker than this (0-1 brightness) are painted, not glowed. */
     static final float DARK = 0.35f;
 
     private record Fx(int colour, String kind, float intensity, long until) {}
+
+    private static float life(Fx fx) {
+        return fx != null && "palm".equals(fx.kind) ? PALM_LIFE : LIFE;
+    }
 
     private record Sample(float time, Vec3 a, Vec3 b) {}
 
@@ -152,21 +165,21 @@ public final class StyleTrails {
             Deque<Sample>[] limbTrails = entry.getValue();
             for (int limb = 0; limb < limbTrails.length; limb++) {
                 Deque<Sample> trail = limbTrails[limb];
-                while (!trail.isEmpty() && (now - trail.peekFirst().time > LIFE || trail.peekFirst().time > now + 1f)) {
+                while (!trail.isEmpty() && (now - trail.peekFirst().time > life(fx) || trail.peekFirst().time > now + 1f)) {
                     trail.removeFirst();
                 }
                 if (trail.isEmpty() || fx == null) {
                     continue;
                 }
                 any = true;
-                VertexConsumer out = buffers.getBuffer(typeFor(fx.colour));
+                VertexConsumer out = buffers.getBuffer("palm".equals(fx.kind) ? TrailType.PAINTED : typeFor(fx.colour));
                 // one direction for the whole swing, so the streaks never zigzag segment to segment
                 Vec3 across = clawSpread(trail.peekFirst(), trail.peekLast(), entry.getKey().yBodyRot);
                 Sample prev = null;
                 for (Sample s : trail) {
                     if (prev != null) {
                         float dt = Math.max(0.05f, s.time - prev.time);
-                        double speed = Math.min(1.0, prev.b.distanceTo(s.b) / dt / FAST);
+                        double speed = Math.min(1.0, prev.b.distanceTo(s.b) / dt / ("palm".equals(fx.kind) ? PALM_FAST : FAST));
                         float a0 = alpha(now - prev.time, fx) * (float) speed, a1 = alpha(now - s.time, fx) * (float) speed;
                         if (a0 > 0.01f || a1 > 0.01f) {
                             band(out, m, cam, prev, s, a0, a1, fx, limb < 2, across);
@@ -210,7 +223,8 @@ public final class StyleTrails {
     }
 
     private static float alpha(float age, Fx fx) {
-        return Math.max(0f, 1f - age / LIFE) * 0.6f * fx.intensity;
+        boolean palm = "palm".equals(fx.kind);
+        return Math.max(0f, 1f - age / life(fx)) * (palm ? 0.85f * Math.max(PALM_MIN, fx.intensity) : 0.6f * fx.intensity);
     }
 
     /**
@@ -229,8 +243,14 @@ public final class StyleTrails {
                             b.b.add(off).add(b.b.subtract(b.a).scale(0.5)), a0, a1, fx.colour);
                 }
             }
-            case "palm" -> quad(out, m, cam, a.a, a.b.add(a.b.subtract(a.a).scale(0.4)), b.a, b.b.add(b.b.subtract(b.a).scale(0.4)),
-                    a0 * 0.8f, a1 * 0.8f, fx.colour);
+            case "palm" -> {
+                Vec3 la = a.b.subtract(a.a), lb = b.b.subtract(b.a);
+                // the sheet of water, wrist to past the fingertips, then the bright thread at the heel of the hand
+                quad(out, m, cam, a.a.subtract(la.scale(0.2)), a.b.add(la.scale(0.6)), b.a.subtract(lb.scale(0.2)), b.b.add(lb.scale(0.6)),
+                        a0, a1, fx.colour);
+                quad(out, m, cam, a.b.subtract(la.scale(0.12)), a.b.add(la.scale(0.18)), b.b.subtract(lb.scale(0.12)), b.b.add(lb.scale(0.18)),
+                        a0 * 0.9f, a1 * 0.9f, 0xD8F0FF);
+            }
             default -> quad(out, m, cam, a.a.add(a.b).scale(0.5), a.b, b.a.add(b.b).scale(0.5), b.b, a0, a1, fx.colour);
         }
     }

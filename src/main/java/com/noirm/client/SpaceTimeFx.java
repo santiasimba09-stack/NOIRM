@@ -132,19 +132,19 @@ public final class SpaceTimeFx {
         }
     }
 
-    private static void ghost(int id, Vec3 at, int life, int color, float alpha) {
+    public static void ghost(int id, Vec3 at, int life, int color, float alpha) {
         if (GHOSTS.size() < MAX) {
             GHOSTS.add(new Ghost(id, at, clock, life, color, alpha));
         }
     }
 
-    private static void streak(Vec3 a, Vec3 b, int life, int color, float width) {
+    public static void streak(Vec3 a, Vec3 b, int life, int color, float width) {
         if (STREAKS.size() < MAX) {
             STREAKS.add(new Streak(a, b, clock, life, color, width));
         }
     }
 
-    static void flash(Vec3 at, int life, float size, int color, boolean glyph, boolean flat) {
+    public static void flash(Vec3 at, int life, float size, int color, boolean glyph, boolean flat) {
         if (FLASHES.size() < MAX) {
             FLASHES.add(new Flash(at, clock, life, size, color, glyph, flat));
         }

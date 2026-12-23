@@ -77,7 +77,7 @@ public final class CombatInputPackets {
         }
 
         public void handle(Supplier<NetworkEvent.Context> context) {
-            withPlayer(context, player -> CombatSystem.requestDodge(player, forward, strafe, backHeld), true);
+            withPlayer(context, player -> com.noirm.combat.FightCore.dodgeKey(player, forward, strafe, backHeld), true);
         }
 
         private static float sanitize(float value) {

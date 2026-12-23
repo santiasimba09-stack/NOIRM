@@ -5,7 +5,7 @@
     "forward_light": "noirm:void_fist/darting_kick",
     "forward_heavy": "noirm:void_fist/flying_knee"
   },
-  "npc_weight": 0,
+  "npc_weight": 1,
   "stances": {
     "neutral": {
       "animation": "noirm:stance_void_fist",
@@ -36,6 +36,9 @@
     "required": true,
     "watch": 0.0,
     "scroll": 0
+  },
+  "npc": {
+    "min_class": "C"
   },
   "flow": {
     "positions": [

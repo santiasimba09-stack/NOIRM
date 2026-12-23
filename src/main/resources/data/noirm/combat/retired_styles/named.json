@@ -1,0 +1,16 @@
+{
+  "crane": "noirm:strong_fist",
+  "drunken_fist": "noirm:strong_fist",
+  "leaf_hurricane": "noirm:strong_fist",
+  "monkey": "noirm:strong_fist",
+  "wind_step": "noirm:strong_fist",
+  "blade_dance": "noirm:water_stream",
+  "spear_dance": "noirm:water_stream",
+  "staff_wall": "noirm:water_stream",
+  "brawler": "noirm:garou",
+  "blade_iai": "noirm:shadow",
+  "viper": "noirm:shadow",
+  "iron_body": "noirm:void_fist",
+  "mountain": "noirm:void_fist",
+  "sumo": "noirm:void_fist"
+}

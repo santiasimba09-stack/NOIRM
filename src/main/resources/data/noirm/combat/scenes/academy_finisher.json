@@ -1,0 +1,39 @@
+{
+  "ticks": 18,
+  "distance": 1.2,
+  "damage": 0.25,
+  "camera": {
+    "side": 1,
+    "distance": 3.4,
+    "height": 1.4,
+    "orbit": 20
+  },
+  "beats": [
+    {
+      "at": 0,
+      "animation": "noirm:strong_fist_jab",
+      "ticks": 9
+    },
+    {
+      "at": 3,
+      "hit": "light",
+      "fx": "",
+      "victim": "noirm:hit_crumple",
+      "victim_ticks": 40
+    },
+    {
+      "at": 5,
+      "animation": "noirm:strong_fist_straight",
+      "ticks": 14
+    },
+    {
+      "at": 8,
+      "hit": "heavy",
+      "fx": "quake",
+      "victim": "noirm:hit_fly",
+      "victim_ticks": 14,
+      "push": 4,
+      "lift": 0.25
+    }
+  ]
+}

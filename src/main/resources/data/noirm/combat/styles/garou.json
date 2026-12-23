@@ -5,7 +5,7 @@
     "forward_light": "noirm:garou/hunting_lunge",
     "forward_heavy": "noirm:garou/running_fang"
   },
-  "npc_weight": 0,
+  "npc_weight": 1,
   "stances": {
     "neutral": {
       "animation": "noirm:stance_garou",
@@ -37,6 +37,9 @@
     "required": true,
     "watch": 0.0,
     "scroll": 0
+  },
+  "npc": {
+    "min_class": "C"
   },
   "flow": {
     "positions": [

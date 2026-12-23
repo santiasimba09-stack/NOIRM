@@ -1,0 +1,39 @@
+{
+  "ticks": 21,
+  "distance": 1.3,
+  "damage": 0.25,
+  "camera": {
+    "side": 1,
+    "distance": 3.8,
+    "height": 1.3,
+    "orbit": 30
+  },
+  "beats": [
+    {
+      "at": 0,
+      "animation": "noirm:leaf_rising_wind",
+      "ticks": 14
+    },
+    {
+      "at": 4,
+      "hit": "light",
+      "fx": "leaf",
+      "victim": "noirm:hit_launch",
+      "victim_ticks": 14
+    },
+    {
+      "at": 6,
+      "animation": "noirm:leaf_whirlwind",
+      "ticks": 18
+    },
+    {
+      "at": 11,
+      "hit": "heavy",
+      "fx": "leaf",
+      "victim": "noirm:hit_fly",
+      "victim_ticks": 14,
+      "push": 6,
+      "lift": 0.3
+    }
+  ]
+}

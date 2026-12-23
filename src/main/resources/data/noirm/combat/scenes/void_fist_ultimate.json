@@ -1,0 +1,77 @@
+{
+  "ticks": 59,
+  "distance": 1.4,
+  "damage": 0.35,
+  "camera": {
+    "side": 1,
+    "distance": 4.6,
+    "height": 1.5,
+    "orbit": 100
+  },
+  "beats": [
+    {
+      "at": 0,
+      "animation": "noirm:void_fist_snap_kick",
+      "ticks": 9
+    },
+    {
+      "at": 3,
+      "hit": "light",
+      "fx": "quake",
+      "victim": "noirm:hit_crumple",
+      "victim_ticks": 40
+    },
+    {
+      "at": 5,
+      "animation": "noirm:void_fist_switch_kick",
+      "ticks": 12,
+      "place": "behind"
+    },
+    {
+      "at": 11,
+      "hit": "light",
+      "fx": "quake",
+      "victim": "noirm:hit_crumple",
+      "victim_ticks": 40
+    },
+    {
+      "at": 13,
+      "animation": "noirm:void_fist_void_tempest",
+      "ticks": 22,
+      "place": "front"
+    },
+    {
+      "at": 23,
+      "hit": "light",
+      "fx": "quake",
+      "victim": "noirm:hit_crumple",
+      "victim_ticks": 40
+    },
+    {
+      "at": 25,
+      "animation": "noirm:void_fist_rising_dragon",
+      "ticks": 12
+    },
+    {
+      "at": 30,
+      "hit": "light",
+      "fx": "quake",
+      "victim": "noirm:hit_launch",
+      "victim_ticks": 14
+    },
+    {
+      "at": 32,
+      "animation": "noirm:void_fist_dragon_kick",
+      "ticks": 24
+    },
+    {
+      "at": 45,
+      "hit": "heavy",
+      "fx": "quake",
+      "victim": "noirm:hit_fly",
+      "victim_ticks": 14,
+      "push": 10,
+      "lift": 0.35
+    }
+  ]
+}

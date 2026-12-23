@@ -1,0 +1,39 @@
+{
+  "ticks": 27,
+  "distance": 1.3,
+  "damage": 0.25,
+  "camera": {
+    "side": 1,
+    "distance": 3.8,
+    "height": 1.3,
+    "orbit": 35
+  },
+  "beats": [
+    {
+      "at": 0,
+      "animation": "noirm:void_fist_rising_dragon",
+      "ticks": 12
+    },
+    {
+      "at": 5,
+      "hit": "light",
+      "fx": "quake",
+      "victim": "noirm:hit_launch",
+      "victim_ticks": 14
+    },
+    {
+      "at": 7,
+      "animation": "noirm:void_fist_dragon_kick",
+      "ticks": 20
+    },
+    {
+      "at": 17,
+      "hit": "heavy",
+      "fx": "quake",
+      "victim": "noirm:hit_fly",
+      "victim_ticks": 14,
+      "push": 6,
+      "lift": 0.25
+    }
+  ]
+}

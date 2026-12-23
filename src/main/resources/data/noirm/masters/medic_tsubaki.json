@@ -182,21 +182,6 @@
       ]
     },
     {
-      "id": "viper_style",
-      "style": "noirm:viper",
-      "ryo": 300,
-      "trial": [
-        {
-          "type": "field",
-          "event": "kill",
-          "amount": 6
-        },
-        {
-          "type": "spar"
-        }
-      ]
-    },
-    {
       "id": "raise_gift",
       "service": "raise_gift",
       "ryo": 700

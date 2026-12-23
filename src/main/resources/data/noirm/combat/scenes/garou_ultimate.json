@@ -1,0 +1,79 @@
+{
+  "ticks": 54,
+  "distance": 1.2,
+  "damage": 0.35,
+  "camera": {
+    "side": -1,
+    "distance": 4.0,
+    "height": 1.3,
+    "orbit": -120
+  },
+  "beats": [
+    {
+      "at": 0,
+      "animation": "noirm:garou_mirror_jab",
+      "ticks": 8
+    },
+    {
+      "at": 3,
+      "hit": "light",
+      "fx": "claw",
+      "victim": "noirm:hit_crumple",
+      "victim_ticks": 40
+    },
+    {
+      "at": 5,
+      "animation": "noirm:garou_fang_rake",
+      "ticks": 9,
+      "place": "behind"
+    },
+    {
+      "at": 8,
+      "hit": "light",
+      "fx": "claw",
+      "victim": "noirm:hit_crumple",
+      "victim_ticks": 40
+    },
+    {
+      "at": 10,
+      "animation": "noirm:garou_mirror_break",
+      "ticks": 12,
+      "place": "front"
+    },
+    {
+      "at": 16,
+      "hit": "light",
+      "fx": "claw",
+      "victim": "noirm:hit_crumple",
+      "victim_ticks": 40
+    },
+    {
+      "at": 18,
+      "animation": "noirm:garou_monster_shred",
+      "ticks": 16,
+      "place": "behind"
+    },
+    {
+      "at": 24,
+      "hit": "light",
+      "fx": "claw",
+      "victim": "noirm:hit_crumple",
+      "victim_ticks": 40
+    },
+    {
+      "at": 26,
+      "animation": "noirm:garou_last_bite",
+      "ticks": 26,
+      "place": "front"
+    },
+    {
+      "at": 40,
+      "hit": "heavy",
+      "fx": "claw",
+      "victim": "noirm:hit_fly",
+      "victim_ticks": 14,
+      "push": 6,
+      "lift": 0.2
+    }
+  ]
+}

@@ -292,19 +292,19 @@ public final class StyleWaveGameTests {
     public static void scrollTeachesAStyle(GameTestHelper helper) {
         Player player = helper.makeMockPlayer();
         ShinobiData data = data(player);
-        ResourceLocation viper = Noirm.id("viper");
-        helper.assertFalse(StyleSystem.available(data).contains(viper), "Viper must be learned first");
-        helper.assertTrue(StyleItems.StyleScrollItem.read(player, StyleItems.named(viper)), "the scroll is read");
-        helper.assertTrue(StyleSystem.knows(data, viper) && StyleSystem.available(data).contains(viper), "Viper is learned and usable");
-        helper.assertTrue(StyleSystem.SCROLL.equals(data.styles().howLearned(viper.toString())), "from a scroll");
-        helper.assertFalse(StyleItems.StyleScrollItem.read(player, StyleItems.named(viper)), "nothing new the second time");
-        helper.assertTrue(StyleItems.StyleScrollItem.read(player, new ItemStack(StyleItems.STYLE_SCROLL.get())), "a blank scroll teaches some style");
-        helper.assertTrue(data.styles().known().size() == 2, "two styles now: " + data.styles().known());
+        ResourceLocation shadow = Noirm.id("shadow");
+        helper.assertFalse(StyleSystem.available(data).contains(shadow), "Shadow must be learned first");
+        helper.assertTrue(StyleItems.StyleScrollItem.read(player, StyleItems.named(shadow)), "the scroll is read");
+        helper.assertTrue(StyleSystem.knows(data, shadow) && StyleSystem.available(data).contains(shadow), "Shadow is learned and usable");
+        helper.assertTrue(StyleSystem.SCROLL.equals(data.styles().howLearned(shadow.toString())), "from a scroll");
+        helper.assertFalse(StyleItems.StyleScrollItem.read(player, StyleItems.named(shadow)), "nothing new the second time");
+        Player other = helper.makeMockPlayer();
+        helper.assertTrue(StyleItems.StyleScrollItem.read(other, new ItemStack(StyleItems.STYLE_SCROLL.get())), "a blank scroll teaches some style");
         StyleBook copy = new StyleBook();
         copy.load(data.styles().save());
-        helper.assertTrue(copy.knows(viper.toString()) && copy.known().size() == 2, "saved and loaded");
-        helper.assertTrue(StyleSystem.choose(player, viper), "chosen");
-        helper.assertTrue(viper.equals(StyleSystem.styleOf(data)), "it's the player's style");
+        helper.assertTrue(copy.knows(shadow.toString()) && copy.known().size() == 1, "saved and loaded");
+        helper.assertTrue(StyleSystem.choose(player, shadow), "chosen");
+        helper.assertTrue(shadow.equals(StyleSystem.styleOf(data)), "it's the player's style");
         helper.succeed();
     }
 
@@ -313,15 +313,11 @@ public final class StyleWaveGameTests {
     public static void masterTeachesAStyle(GameTestHelper helper) {
         Player player = helper.makeMockPlayer();
         ShinobiData data = data(player);
-        data.setTaijutsu(23f);
-        helper.assertFalse(MasterSystem.learn(player, MasterData.MIGHT_GUY, "iron_body_style"), "not before his test");
         MasterSystem.passTest(player, MasterData.MIGHT_GUY);
-        com.noirm.master.LessonTrials.passAll(player, MasterData.MIGHT_GUY); // skip the trials here (LessonTrialGameTests plays them)
-        helper.assertTrue(MasterSystem.learn(player, MasterData.MIGHT_GUY, "iron_body_style"), "the Iron Body lesson");
-        helper.assertTrue(StyleSystem.knows(data, Noirm.id("iron_body")), "Iron Body learned");
-        helper.assertTrue(MasterSystem.learn(player, MasterData.MIGHT_GUY, "leaf_hurricane_style"), "then the Leaf Hurricane");
-        helper.assertTrue(StyleSystem.MASTER.equals(data.styles().howLearned("noirm:leaf_hurricane")), "taught by a master");
-        helper.assertTrue(StyleSystem.available(data).contains(Noirm.id("leaf_hurricane")), "and usable");
+        helper.assertTrue(StyleSystem.knows(data, Noirm.id("strong_fist")), "passing Might Guy's test teaches the Strong Fist");
+        helper.assertTrue(StyleSystem.available(data).contains(Noirm.id("strong_fist")), "and it's usable, whatever your taijutsu");
+        helper.assertTrue(StyleSystem.grant(player, Noirm.id("viper"), StyleSystem.MASTER), "a lesson in a retired style");
+        helper.assertTrue(StyleSystem.MASTER.equals(data.styles().howLearned("noirm:shadow")), "teaches what it became");
         helper.succeed();
     }
 
@@ -330,14 +326,16 @@ public final class StyleWaveGameTests {
     public static void watchingCanTeach(GameTestHelper helper) {
         Player player = helper.makeMockPlayer();
         ShinobiData data = data(player);
-        ResourceLocation sumo = Noirm.id("sumo");
-        float chance = CombatData.style(sumo).learn().watch();
-        helper.assertFalse(StyleLearning.witness(player, sumo, false, chance + 0.001f), "an unlucky roll teaches nothing");
-        helper.assertTrue(StyleLearning.witness(player, sumo, true, chance * 1.5f), "sparring doubles the chance");
-        helper.assertTrue(StyleSystem.WATCH.equals(data.styles().howLearned(sumo.toString())), "picked up by watching");
-        helper.assertFalse(StyleLearning.witness(player, Noirm.id("leaf_hurricane"), true, 0f), "the Leaf Hurricane can't be copied by eye");
-        helper.assertTrue(StyleSystem.grant(player, Noirm.id("monkey")), "the clan hook grants a style");
-        helper.assertTrue(StyleSystem.CLAN.equals(data.styles().howLearned("noirm:monkey")), "as the clan's");
+        ResourceLocation shadow = Noirm.id("shadow");
+        float chance = CombatData.style(shadow).learn().watch();
+        data.setTaijutsu(60f);
+        helper.assertFalse(StyleLearning.witness(player, shadow, false, chance + 0.001f), "an unlucky roll teaches nothing");
+        helper.assertTrue(StyleLearning.witness(player, shadow, true, chance * 1.5f), "sparring doubles the chance");
+        helper.assertTrue(StyleSystem.WATCH.equals(data.styles().howLearned(shadow.toString())), "picked up by watching");
+        helper.assertFalse(StyleLearning.witness(player, Noirm.id("water_stream"), true, 0f), "Water Stream can't be copied by eye");
+        helper.assertFalse(StyleLearning.witness(player, Noirm.id("sumo"), true, 0f), "nor a retired style");
+        helper.assertTrue(StyleSystem.grant(player, Noirm.id("blade_dance")), "the clan hook grants a style");
+        helper.assertTrue(StyleSystem.CLAN.equals(data.styles().howLearned("noirm:water_stream")), "as the clan's, and as what it became");
         helper.succeed();
     }
 
@@ -346,14 +344,12 @@ public final class StyleWaveGameTests {
     public static void weaponStyleReplacesTheMoveset(GameTestHelper helper) {
         Player player = helper.makeMockPlayer();
         player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(com.noirm.weapon.NinjaBlades.KATANA.get()));
-        helper.assertTrue(Noirm.id("weapon_katana").equals(CombatSystem.styleFor(player)), "the katana's own moves first");
-        helper.assertFalse(StyleSystem.choose(player, Noirm.id("blade_iai")), "Iai must be learned");
-        StyleSystem.grant(player, Noirm.id("blade_iai"), StyleSystem.SCROLL);
-        helper.assertTrue(StyleSystem.choose(player, Noirm.id("blade_iai")), "chosen");
-        helper.assertTrue(Noirm.id("blade_iai").equals(CombatSystem.styleFor(player)), "the katana now fights in Iai");
-        helper.assertTrue(Noirm.id("blade_iai/draw_cut").equals(CombatSystem.resolveMove(player, null, AttackInput.LIGHT)), "a draw cut");
-        StyleSystem.clearWeaponPick(player, "katana");
-        helper.assertTrue(Noirm.id("weapon_katana").equals(CombatSystem.styleFor(player)), "back to its own moves");
+        helper.assertTrue(Noirm.id("weapon_katana").equals(CombatSystem.styleFor(player)), "the katana's own moves");
+        ShinobiData data = data(player);
+        data.styles().learn("noirm:blade_iai", StyleSystem.SCROLL); // an old save that had picked the retired Iai
+        data.styles().setWeaponPick("katana", "noirm:blade_iai");
+        helper.assertFalse(StyleSystem.choose(player, Noirm.id("blade_iai")), "Iai is retired until Silent Killing brings its weapon form");
+        helper.assertTrue(Noirm.id("weapon_katana").equals(CombatSystem.styleFor(player)), "the old pick falls back to the katana's own moves");
         helper.succeed();
     }
 
@@ -363,15 +359,39 @@ public final class StyleWaveGameTests {
     @GameTest(template = "empty")
     public static void npcStylesByClanAndClass(GameTestHelper helper) {
         RandomSource random = RandomSource.create(7);
-        int plain = 0, akimichi = 0, mountainD = 0;
+        ResourceLocation voidFist = Noirm.id("void_fist"), shadow = Noirm.id("shadow");
+        int plain = 0, akimichi = 0, shadowD = 0;
         for (int i = 0; i < 600; i++) {
-            if (Noirm.id("sumo").equals(StyleSystem.pickForNpc(random, 30f, false, "", com.noirm.bounty.NinjaClass.C))) plain++;
-            if (Noirm.id("sumo").equals(StyleSystem.pickForNpc(random, 30f, false, "akimichi", com.noirm.bounty.NinjaClass.C))) akimichi++;
-            if (Noirm.id("mountain").equals(StyleSystem.pickForNpc(random, 30f, false, "", com.noirm.bounty.NinjaClass.D))) mountainD++;
+            if (voidFist.equals(StyleSystem.pickForNpc(random, 30f, false, "", com.noirm.bounty.NinjaClass.C))) plain++;
+            if (voidFist.equals(StyleSystem.pickForNpc(random, 30f, false, "akimichi", com.noirm.bounty.NinjaClass.C))) akimichi++;
+            if (shadow.equals(StyleSystem.pickForNpc(random, 30f, false, "", com.noirm.bounty.NinjaClass.D))) shadowD++;
+            helper.assertFalse(com.noirm.combat.RetiredStyles.isRetired(StyleSystem.pickForNpc(random, 90f, false, "senju", com.noirm.bounty.NinjaClass.S)),
+                    "nobody rolls a retired style");
         }
-        helper.assertTrue(akimichi > plain * 2, "Akimichi pick sumo far more often: " + akimichi + " vs " + plain);
-        helper.assertTrue(mountainD == 0, "a class D ninja never fights Mountain: " + mountainD);
-        helper.assertTrue(StyleSystem.npcWeight(CombatData.style(Noirm.id("mountain")), "", com.noirm.bounty.NinjaClass.B) > 0, "a class B one may");
+        helper.assertTrue(plain > 0 && akimichi > plain * 2, "Akimichi pick what sumo became far more often: " + akimichi + " vs " + plain);
+        helper.assertTrue(shadowD == 0, "a class D ninja never fights Shadow: " + shadowD);
+        helper.assertTrue(StyleSystem.npcWeight(CombatData.style(shadow), "", com.noirm.bounty.NinjaClass.B) > 0, "a class B one may");
+        helper.succeed();
+    }
+
+    /** The retired styles: a save that knew one knows its successor, and nobody can pick or see them any more (A1, A12). */
+    @GameTest(template = "empty")
+    public static void retiredStylesBecomeTheNewOnes(GameTestHelper helper) {
+        Player player = helper.makeMockPlayer();
+        ShinobiData data = data(player);
+        ResourceLocation staff = Noirm.id("staff_wall"), water = Noirm.id("water_stream");
+        helper.assertTrue(com.noirm.combat.RetiredStyles.all().size() == 14, "fourteen went: " + com.noirm.combat.RetiredStyles.all().size());
+        com.noirm.combat.RetiredStyles.all().forEach((old, now) -> {
+            helper.assertTrue(CombatData.style(old) != null && !CombatData.styles().containsKey(old), old + " is in the archive only");
+            helper.assertTrue(CombatData.styles().containsKey(now), old + " became a style in use: " + now);
+        });
+        helper.assertFalse(StyleSystem.knows(data, water), "Water Stream isn't known yet");
+        data.styles().learn(staff.toString(), StyleSystem.SCROLL); // an old save
+        helper.assertTrue(StyleSystem.knows(data, water) && StyleSystem.choose(player, water), "Staff Wall is Water Stream now");
+        helper.assertFalse(StyleSystem.choose(player, staff), "the old one can't be picked");
+        data.styles().learn("noirm:brawler", StyleSystem.WATCH);
+        data.setCombatStyle("noirm:brawler");
+        helper.assertTrue(Noirm.id("garou").equals(StyleSystem.styleOf(data)), "an old Brawler wakes up fighting as Garou");
         helper.succeed();
     }
 

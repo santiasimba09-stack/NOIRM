@@ -181,7 +181,38 @@ public final class FlowBook {
         return true;
     }
 
+    // ---- paired scenes (Scenes): spare them, the prompt's countdown, the ones already seen
+
+    private boolean mercy;
+    private int finisherPrompts;
+    private final java.util.Set<String> seenScenes = new java.util.LinkedHashSet<>();
+
+    /** Finishers never kill (G2): {@code /noirm duel mercy}. */
+    public boolean mercy() {
+        return mercy;
+    }
+
+    public void setMercy(boolean on) {
+        mercy = on;
+    }
+
+    public int finisherPrompts() {
+        return finisherPrompts;
+    }
+
+    public void addFinisherPrompt() {
+        finisherPrompts++;
+    }
+
+    /** Marks a scene as thrown; true the first time. */
+    public boolean seeScene(String id) {
+        return seenScenes.add(id);
+    }
+
     public void clear() {
+        mercy = false;
+        finisherPrompts = 0;
+        seenScenes.clear();
         deck.clear();
         hits.clear();
         learned.clear();
@@ -213,11 +244,19 @@ public final class FlowBook {
         CompoundTag pins = new CompoundTag();
         mimicPins.forEach((slot, move) -> pins.putString(Integer.toString(slot), move));
         tag.put("Pins", pins);
+        tag.putBoolean("Mercy", mercy);
+        tag.putInt("Prompts", finisherPrompts);
+        ListTag seen = new ListTag();
+        seenScenes.forEach(id -> seen.add(net.minecraft.nbt.StringTag.valueOf(id)));
+        tag.put("Seen", seen);
         return tag;
     }
 
     public void load(CompoundTag tag) {
         clear();
+        mercy = tag.getBoolean("Mercy");
+        finisherPrompts = tag.getInt("Prompts");
+        tag.getList("Seen", Tag.TAG_STRING).forEach(id -> seenScenes.add(id.getAsString()));
         CompoundTag d = tag.getCompound("Deck");
         for (String k : d.getAllKeys()) {
             deck.put(k, d.getString(k));

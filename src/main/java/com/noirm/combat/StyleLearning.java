@@ -51,7 +51,7 @@ public final class StyleLearning {
     public static boolean witness(Player player, ResourceLocation id, boolean sparring, float roll) {
         CombatStyle style = CombatData.style(id);
         ShinobiData data = ShinobiCapability.get(player).orElse(null);
-        if (style == null || data == null || StyleSystem.knows(data, id) || !style.learn().required()) {
+        if (style == null || data == null || RetiredStyles.isRetired(id) || StyleSystem.knows(data, id) || !style.learn().required()) {
             return false;
         }
         if (style.missingRequirement(data.getTaijutsu(), data.identity().hasByakugan()).isPresent()) {
