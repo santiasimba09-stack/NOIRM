@@ -21,8 +21,8 @@ public final class ClientSusanoo {
         int health = 100;
         boolean worn;
         boolean guard;
-        /** Game time each stage began to form (index 1–3). */
-        final long[] since = new long[4];
+        /** Game time each stage began to form (index 1–5). */
+        final long[] since = new long[com.noirm.dojutsu.Susanoo.MAX_STAGE + 1];
         SusanooMove move = SusanooMove.NONE;
         long moveSince;
         boolean holding;
@@ -35,6 +35,11 @@ public final class ClientSusanoo {
         float room = 1f, roomShown = 1f;
         long roomAt = Long.MIN_VALUE;
         long lastFrame;
+        /** Its body from frame to frame, and where its bones are. */
+        final com.noirm.client.giant.GiantPose.Body body = new com.noirm.client.giant.GiantPose.Body();
+        com.noirm.client.giant.Rig rig;
+        /** How high in it its user stands now, in blocks over the ground. */
+        float heart;
     }
 
     record Flying(SusanooPackets.Shot shot, long since) {}
@@ -73,7 +78,7 @@ public final class ClientSusanoo {
             state = new State();
             STATES.put(packet.entity(), state);
         }
-        for (int s = 1; s <= 3; s++) {
+        for (int s = 1; s < state.since.length; s++) {
             if (s > state.stage && s <= packet.stage()) {
                 state.since[s] = now();
             }
@@ -125,14 +130,14 @@ public final class ClientSusanoo {
     }
 
     /** How much further the third-person camera stands for each stage. */
-    private static final double[] STEP_BACK = {0, 1.5, 6, 10};
+    private static final double[] STEP_BACK = {0, 1.5, 6, 10, 20, 32};
     private static double stepBack;
     private static long stepFrame;
 
     /** Eased each frame; asked for by {@link com.noirm.mixin.CameraMixin}. */
     public static double stepBack() {
         net.minecraft.world.entity.Entity seen = Minecraft.getInstance().getCameraEntity();
-        double want = seen == null || worn(seen.getId()) ? 0 : STEP_BACK[Math.min(3, stage(seen.getId()))];
+        double want = seen == null || worn(seen.getId()) ? 0 : STEP_BACK[Math.min(STEP_BACK.length - 1, stage(seen.getId()))];
         long millis = net.minecraft.Util.getMillis();
         double dt = Math.min(200, millis - stepFrame) / 1000.0;
         stepFrame = millis;
@@ -141,6 +146,12 @@ public final class ClientSusanoo {
             stepBack = want;
         }
         return stepBack;
+    }
+
+    /** How high in its giant {@code entity} is carried (0: on the ground). */
+    public static float heart(int entity) {
+        State state = STATES.get(entity);
+        return state == null ? 0f : state.heart;
     }
 
     static Vec3 at(Flying flying, float partial) {
