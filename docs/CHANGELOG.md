@@ -2,6 +2,24 @@
 
 Newest first. One entry per working session or PR.
 
+## 2026-12-23 — The Sharingan awakens: moments, the tomoe tree, copying and insight (= v0.54.0) (branch `claude/project-thread-5to2jb`; protocol 69)
+
+The first of the owner's Sharingan answers after Kamui. Brief and rules: `WAVE_SHARINGAN.md`.
+
+- **The awakening:** as the pressure builds, the world slips out of focus with your heartbeat. When the eyes open, the
+  view cuts to your face: everything grey, eyes shut, then red. A card shows the eye key until you press it.
+- **A fifth way to awaken,** the kind one: taking blows for a crew mate in trouble. Implanted Uchiha blood can awaken too.
+- **Tomoe 2 and 3 need a moment,** not only XP: a loss, a payback, a last stand, five answers untouched, a shield, or
+  beating open eyes. Each new tomoe throws your timing off for two minutes.
+- **The tomoe tree:** Insight, Hypnosis and Body, with points from tomoe and from fights.
+- **What open eyes read:** the jutsu in a caster's hand seals, everyone's chakra as flames in their own colour (through
+  walls up close), who is hidden, disguised or in a genjutsu, and words from far lips.
+- **Copying by the canon:** without the nature a jutsu is only seen, and becomes yours when you gain it. Clan secrets take
+  5 watches, kekkei genkai 12. A **ledger** keeps everything your eyes have seen, with titles.
+- **Mirror strike:** after a perfect parry with 2 tomoe, your next attack is their own move.
+- **The Eyes screen:** sneak + the eye key. `/noirm eyes tree`, `ledger`, `moment`, `awaken`, `shock`; `/noirm vfx eyes`.
+- **Fixed:** the lines of an impact frame always burst from the middle of the screen; now from where the blow landed.
+
 ## 2026-12-23 — Silent Killing, Zabuza's style (= v0.53.0) (branch `claude/project-thread-5to2jb`; protocol 68)
 
 The fourth of the five new styles, in place of the old Shadow. Brief and rules: `WAVE_SILENT_KILLING.md`.

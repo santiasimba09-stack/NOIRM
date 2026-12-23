@@ -1,6 +1,6 @@
 # Project status
 
-_Last updated: 2026-12-23 · 0.53.0 (Silent Killing, Zabuza's style) · protocol 68 (59 held for wave 6) · a short dashboard: history lives in
+_Last updated: 2026-12-23 · 0.54.0 (the Sharingan awakens) · protocol 69 (59 held for wave 6) · a short dashboard: history lives in
 
 [`status/history.md`](status/history.md) and [`CHANGELOG.md`](CHANGELOG.md)._
 
@@ -17,6 +17,10 @@ Inuzuka hound) on top of NOIRM APX 0.1 (= v0.18.0, the baseline). Details: [`CHA
 
 ## In progress
 
+- **The Sharingan wave** (2026-12-23, v0.54.0, branch `claude/project-thread-5to2jb`): the awakening scene, the kind route,
+  moments for tomoe 2 and 3, the timing shock, the tomoe tree, the insight kit, copying with a ledger, Mirror Strike, the
+  Eyes screen. Brief: [`WAVE_SHARINGAN.md`](WAVE_SHARINGAN.md). **Waits for the owner's playtest** (with 0.52.0 and
+  0.53.0). Asked for next by the owner: a look at the character creator, questions, then its rebuild.
 - **Silent Killing** (2026-12-23, v0.53.0, branch `claude/project-thread-5to2jb`): positions, Shadow, the Hidden Mist with
   sound ripples, the water-clone vanish, Quiet End, the Eight Points, Zabuza with his camp and test. Brief:
   [`WAVE_SILENT_KILLING.md`](WAVE_SILENT_KILLING.md). **Waits for the owner's playtest** (with 0.52.0); then a short question

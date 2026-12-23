@@ -55,11 +55,11 @@ public final class EyeHud {
         int textX = eyes ? x + 2 * W + GAP + 5 : x;
         int line = y + 1;
         if (growth.shockSeconds() > 0) { // the timing shock, with the time it still lasts
-            g.drawString(mc.font, Component.translatable("hud.noirm.eyes.shock", EyesScreen.clock(growth.shockSeconds())), textX, y - 10, 0xE8A050, true);
+            g.drawString(mc.font, Component.translatable("hud.noirm.eyes.shock", EyesScreen.clock(growth.shockSeconds())), x, y - 12, 0xE8A050, true);
         } else if (System.currentTimeMillis() - ClientGrowth.changedAt() < NOTE_MS && (growth.free() > 0 || growth.waiting())) {
             g.drawString(mc.font, growth.waiting() ? Component.translatable("hud.noirm.eyes.waiting")
                     : Component.translatable("hud.noirm.eyes.points", growth.free(), com.noirm.client.PowerKeys.SHARINGAN.getTranslatedKeyMessage()),
-                    textX, y - 10, growth.waiting() ? 0xF06050 : 0xE8C060, true);
+                    x, y - 12, growth.waiting() ? 0xF06050 : 0xE8C060, true);
         }
         if (s.phaseTicks() > 0) {
             g.drawString(mc.font, Component.translatable("hud.noirm.eyes.intangible", s.phaseTicks() / 20), textX, line, 0xB8B8F0, true);
@@ -81,7 +81,8 @@ public final class EyeHud {
 
     /** Your eyes have opened and you have never pressed the eye key: the card that shows it (question 30). */
     private static void keyCard(GuiGraphics g, Minecraft mc, int width, int height) {
-        boolean show = ClientGrowth.now().card() && (ClientEyes.state().active() || com.noirm.client.ClientCombat.isCombatMode()) && mc.screen == null;
+        boolean show = ClientGrowth.now().card() && (ClientEyes.state().active() || com.noirm.client.ClientCombat.isCombatMode()) && mc.screen == null
+                && !AwakeningScene.titled();
         long now = System.currentTimeMillis();
         if (!show) {
             cardSince = 0;
@@ -95,7 +96,7 @@ public final class EyeHud {
         String key = com.noirm.client.PowerKeys.SHARINGAN.getTranslatedKeyMessage().getString().toUpperCase(java.util.Locale.ROOT);
         int keyW = Math.max(18, mc.font.width(key) + 10);
         int w = keyW + mc.font.width(text) + 26, h = 30;
-        int x = (width - w) / 2, y = Math.round(height * 0.62f + (1 - in) * 30);
+        int x = (width - w) / 2, y = Math.round(height * 0.27f - (1 - in) * 24);
         com.noirm.client.ui.Ui.panel(g, x, y, w, h);
         float press = 0.5f + 0.5f * Mth.sin(now % 100000 / 180f);
         int down = press > 0.8f ? 1 : 0; // the key bobs, as if tapped

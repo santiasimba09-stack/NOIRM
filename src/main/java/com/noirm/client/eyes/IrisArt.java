@@ -53,7 +53,7 @@ final class IrisArt {
             float f = i / (float) n;
             float a = at - f * 0.78f * size; // trailing behind the turn
             float out = track + head * (0.35f + 1.15f * f * f);
-            float x = cx + Mth.cos(a) * out, y = cy + Mth.sin(a) * out, w = head * 0.68f * (1 - f);
+            float x = cx + Mth.cos(a) * out, y = cy + Mth.sin(a) * out, w = head * 0.86f * (1 - f * f);
             if (i > 0) {
                 float a0 = at - (i - 1f) / n * 0.78f * size;
                 quad(b, m, px - Mth.cos(a0) * pw, py - Mth.sin(a0) * pw, px + Mth.cos(a0) * pw, py + Mth.sin(a0) * pw,

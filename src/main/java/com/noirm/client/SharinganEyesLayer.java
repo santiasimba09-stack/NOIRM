@@ -69,7 +69,14 @@ public class SharinganEyesLayer<T extends LivingEntity, M extends HumanoidModel<
         if (entity.isInvisible() || (GoreClient.severed(entity.getId()) & 1) != 0) { // invisible, or the head is gone
             return;
         }
-        if (entity == net.minecraft.client.Minecraft.getInstance().player && com.noirm.client.eyes.AwakeningScene.eyesShut()) {
+        boolean me = entity == net.minecraft.client.Minecraft.getInstance().player;
+        if (me && com.noirm.client.eyes.AwakeningScene.closeUp()) {
+            poseStack.pushPose();
+            getParentModel().head.translateAndRotate(poseStack);
+            com.noirm.client.eyes.AwakeningScene.face(poseStack.last().pose());
+            poseStack.popPose();
+        }
+        if (me && com.noirm.client.eyes.AwakeningScene.eyesShut()) {
             drawLids(poseStack, buffers, light, entity, IRIS[eyeStyle(entity)]);
             return;
         }

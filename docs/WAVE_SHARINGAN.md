@@ -49,8 +49,9 @@ Naka Shrine (46), which comes with the Mangekyō wave, so until then only `/noir
 ## The insight kit (57-68), eyes open
 - **Seals** (57-59): a caster's jutsu shows over their head as they weave, in its nature's colour. 16 blocks.
 - **Chakra** (62): every ninja burns with a flame of their own chakra colour, seen through walls at 12 blocks or less.
-- **What is off** (63-66): a clone that isn't a shadow clone, someone held in a genjutsu, a disguise, someone hidden:
-  a mark over them (2 tomoe).
+- **What is off** (63-66): someone held in a genjutsu, a disguise, someone hidden:
+  a mark over them (2 tomoe). Shadow and wood clones fool the eyes, as in the manga; a Mangekyō sees a wood clone. Hidden
+  Mist blinds them.
 - **Lips** (60, 61): what ninjas out of earshot say shows as text over them (16-40 blocks, in sight); a squad hunting
   you gives away how many they are and who they want.
 - No enemy health (68); the name precognition stays (67).
@@ -65,15 +66,26 @@ Naka Shrine (46), which comes with the Mangekyō wave, so until then only `/noir
 - **Taijutsu** (74, 75): with the eyes open, watching a style learns it ×5 faster, and a move that is thrown at you is
   kept in the ledger; a Garou fighter learns it at the first sight.
 - **From players** (84): `eyes.copyPlayers` in the config, on. **1,000 jutsu** (81): titles in the ledger at 10, 25, 50
-  and 100, the last is "Copy Ninja of a Thousand Jutsu". **Your own version** (82): a mastered copy can be the start of a workshop design.
+  and 100, the last is "Copy Ninja of a Thousand Jutsu".
 
 ## Mirror strike (86)
 2 tomoe: after a perfect parry or a just-frame one, your next attack within 1.5 s is **their** last move, thrown before
 they recover. 15 chakra, every 10 s. A ghost of them in red moves a beat ahead of you.
 
-## The Eyes screen (K)
+## The Eyes screen (sneak + the eye key, or its own key, which starts unbound)
 Your eye drawn big and turning, with its strain; the tree; the ledger; the moments you have had and still can. 371: an
 option hides the eye icons.
 
 ## Not in this wave
-Mangekyō patterns and the shrine (E3), genjutsu duels (E3), Byakugan growth (E4).
+Your own version of a mastered copy (82: the workshop can't start from an existing jutsu yet), Mangekyō patterns and the shrine (E3), genjutsu duels (E3), Byakugan growth (E4).
+
+## As built
+- Code: `dojutsu/EyeGrowth` (saved state), `TomoeMoments`, `TomoeTree`, `CopyLedger`, `Insight`, `EyePackets`;
+  `combat/MirrorStrike`; client `client/eyes/` (`SharinganBlur`, `AwakeningScene`, `InsightView`, `EyesScreen`,
+  `IrisArt`, `ClientGrowth`) and the shader `shaders/program/sharingan_blur.fsh`. Tests: `TomoeGameTests`.
+- **The resolve awakening** (near death) opens the first tomoe as before; with open eyes it is a Last Stand if the XP is
+  full, and +150 XP if not. It no longer hands out a tomoe by itself.
+- A death in front of you is a Loss when the eyes wait for a moment, and the old +150 XP when they don't.
+- Old saves: jutsu copied before this wave stay, with the imitation affinity; eyes that were open skip the key card.
+- The close-up measures where the head is drawn, because a fighting stance bends the body.
+- To see it: `/noirm sharingan pressure 100`, `/noirm eyes awaken`, `/noirm eyes moment last_stand`, `/noirm eyes shock 0`.

@@ -92,8 +92,7 @@ public final class InsightView {
         PoseStack pose = event.getPoseStack();
         List<EyePackets.Reading> near = new ArrayList<>();
         RenderSystem.enableBlend();
-        RenderSystem.blendFunc(com.mojang.blaze3d.platform.GlStateManager.SourceFactor.SRC_ALPHA,
-                com.mojang.blaze3d.platform.GlStateManager.DestFactor.ONE); // light, not paint
+        RenderSystem.defaultBlendFunc(); // (added light would vanish against a bright sky)
         RenderSystem.disableCull();
         RenderSystem.depthMask(false);
         RenderSystem.setShader(GameRenderer::getPositionColorShader);
@@ -168,8 +167,13 @@ public final class InsightView {
         Matrix4f m = pose.last().pose();
         MultiBufferSource.BufferSource buffers = mc.renderBuffers().bufferSource();
         float x = -mc.font.width(text) / 2f;
-        mc.font.drawInBatch(text, x, 0, a << 24 | color & 0xFFFFFF, false, m, buffers, Font.DisplayMode.SEE_THROUGH, (int) (a * 0.55f) << 24 | 0x100204, 0xF000F0);
+        // the see-through text type needs the depth test off already; the panel first, then the words over it
+        RenderSystem.disableDepthTest();
+        mc.font.drawInBatch(text, x, 0, 0x08000000 | color & 0xFFFFFF, false, m, buffers, Font.DisplayMode.SEE_THROUGH, (int) (a * 0.62f) << 24 | 0x100204, 0xF000F0);
         buffers.endBatch();
+        mc.font.drawInBatch(text, x, 0, a << 24 | color & 0xFFFFFF, false, m, buffers, Font.DisplayMode.SEE_THROUGH, 0, 0xF000F0);
+        buffers.endBatch();
+        RenderSystem.enableDepthTest();
         pose.popPose();
     }
 
@@ -196,13 +200,13 @@ public final class InsightView {
             for (int i = 0; i < TONGUES; i++) {
                 float f = i / (TONGUES - 1f) * 2 - 1; // across, -1 to 1
                 float wave = Mth.sin(time * (5.1f + i % 3) + i * 2.3f + e.getId());
-                float side = f * w * 1.15f;
+                float side = f * w * 1.95f;
                 float root = h * (0.05f + 0.55f * (1 - Math.abs(f)) * (0.4f + 0.6f * ((i * 7 % 5) / 4f)));
-                float tall = h * (0.55f + 0.30f * (1 - f * f) + 0.13f * wave);
+                float tall = h * (0.92f + 0.26f * (1 - f * f) + 0.17f * wave);
                 float sway = 0.10f * h * Mth.sin(time * 3.3f + i * 1.7f);
-                float half = w * (0.30f + 0.05f * wave);
-                tongue(b, m, left, bx, by, bz, side, root, tall, half, sway, r.colour(), 0.42f * fade);
-                tongue(b, m, left, bx, by, bz, side, root, tall * 0.6f, half * 0.5f, sway * 0.6f, core, 0.40f * fade);
+                float half = w * (0.42f + 0.07f * wave);
+                tongue(b, m, left, bx, by, bz, side, root, tall, half, sway, r.colour(), 0.78f * fade);
+                tongue(b, m, left, bx, by, bz, side, root, tall * 0.6f, half * 0.5f, sway * 0.6f, core, 0.55f * fade);
             }
         }
         BufferUploader.drawWithShader(b.end());
@@ -210,7 +214,7 @@ public final class InsightView {
 
     private static void tongue(BufferBuilder b, Matrix4f m, Vector3f left, float bx, float by, float bz, float side, float root, float tall, float half,
                                float sway, int colour, float alpha) {
-        int n = 5;
+        int n = 7;
         for (int i = 0; i < n; i++) {
             float f0 = i / (float) n, f1 = (i + 1f) / n;
             float w0 = half * width(f0), w1 = half * width(f1);
@@ -233,7 +237,7 @@ public final class InsightView {
     }
 
     private static float shine(float f) {
-        return Math.min(1f, f * 4f) * (1 - f);
+        return Math.min(1f, f * 4f) * (1 - f * f);
     }
 
     private static void point(BufferBuilder b, Matrix4f m, Vector3f left, float bx, float by, float bz, float side, float y, int c, float alpha) {

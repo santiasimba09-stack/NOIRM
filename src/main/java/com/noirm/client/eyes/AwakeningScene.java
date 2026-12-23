@@ -4,6 +4,7 @@ import com.noirm.Noirm;
 import com.noirm.dojutsu.EyePackets;
 import com.noirm.impact.FeelSettings;
 import net.minecraft.ChatFormatting;
+import net.minecraft.client.Camera;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -28,6 +29,8 @@ import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
+import org.joml.Matrix4f;
+import org.joml.Vector3f;
 
 /**
  * The moment your Sharingan opens (questions 38 and 39): a second and a half. The view cuts to your face, eyes shut,
@@ -38,9 +41,9 @@ import net.minecraftforge.fml.common.Mod;
 @Mod.EventBusSubscriber(modid = Noirm.MOD_ID, value = Dist.CLIENT)
 public final class AwakeningScene {
     /** The awakening, in ms: the eyes open at {@link #OPEN}, the view comes back at {@link #BACK}. */
-    static final int OPEN = 560, BACK = 1120, LENGTH = 1500;
+    static final int OPEN = 480, BACK = 1130, LENGTH = 1500;
     /** A new tomoe starts here: no shut eyes. */
-    static final int SHORT_FROM = 620;
+    static final int SHORT_FROM = 480;
     /** The title stays a little longer than the scene. */
     static final int TITLE_UNTIL = 3800;
     private static final float EYE = 1.62f;
@@ -50,6 +53,8 @@ public final class AwakeningScene {
     private static Lens lens;
     private static CameraType before;
     private static boolean struck;
+    /** Where the face was last drawn (between the eyes) and which way it looked: a stance bends the body, so it is measured. */
+    private static Vec3 faceAt, faceLook;
 
     private static final class Lens extends Marker {
         Lens(ClientLevel level) {
@@ -74,6 +79,7 @@ public final class AwakeningScene {
         boolean first = packet.stage() <= 1;
         startedAt = System.currentTimeMillis() - (first ? 0 : SHORT_FROM);
         struck = false;
+        faceAt = faceLook = null;
         if (first && FeelSettings.sceneCamera() && mc.getCameraEntity() == mc.player && !mc.player.isSleeping()) {
             lens = new Lens(mc.level);
             before = mc.options.getCameraType();
@@ -98,9 +104,33 @@ public final class AwakeningScene {
         return age() < OPEN && scene.stage() <= 1;
     }
 
+    /** Whether the view is on the local player's face. */
+    public static boolean closeUp() {
+        return lens != null;
+    }
+
+    /** The head's own space, as it is being drawn: keeps the shot on the eyes. */
+    public static void face(Matrix4f head) {
+        Camera camera = Minecraft.getInstance().gameRenderer.getMainCamera();
+        Vec3 eyes = world(camera, head, 0, -3.5f / 16, -4f / 16), ahead = world(camera, head, 0, -3.5f / 16, -20f / 16);
+        faceAt = faceAt == null ? eyes : faceAt.lerp(eyes, 0.5);
+        faceLook = ahead.subtract(eyes).normalize();
+    }
+
+    private static Vec3 world(Camera camera, Matrix4f m, float x, float y, float z) {
+        Vector3f v = m.transformPosition(x, y, z, new Vector3f()); // view space: right, up, towards you
+        v.set(-v.x, v.y, -v.z).rotate(camera.rotation());
+        return camera.getPosition().add(v.x, v.y, v.z);
+    }
+
+    /** Whether the title is still up (the key card waits for it). */
+    static boolean titled() {
+        return age() < TITLE_UNTIL;
+    }
+
     static float blur() {
         long t = age();
-        return t < OPEN ? 0.5f : t < BACK ? 0.5f * (1 - (t - OPEN) / (float) (BACK - OPEN)) : 0.85f;
+        return t < OPEN ? 0.5f : t < BACK ? 0.5f * Math.max(0f, 1 - (t - OPEN) / 90f) : 0.85f;
     }
 
     static float grey() {
@@ -137,11 +167,11 @@ public final class AwakeningScene {
         LocalPlayer me = mc.player;
         float t = Mth.clamp(age() / (float) BACK, 0f, 1f);
         float ease = 1 - (1 - t) * (1 - t);
-        Vec3 face = me.getPosition(partial).add(0, me.getEyeHeight() + 0.02, 0);
+        Vec3 face = faceAt != null ? faceAt : me.getPosition(partial).add(0, me.getEyeHeight() + 0.02, 0);
         float yaw = Mth.rotLerp(partial, me.yHeadRotO, me.getYHeadRot());
         float pitch = Mth.lerp(partial, me.xRotO, me.getXRot());
-        Vec3 look = Vec3.directionFromRotation(pitch, yaw + 14f * (1 - ease));
-        double far = 1.15 - 0.42 * ease;
+        Vec3 look = (faceLook != null ? faceLook : Vec3.directionFromRotation(pitch, yaw)).yRot(0.24f * (1 - ease));
+        double far = 1.05 - 0.55 * ease;
         var wall = mc.level.clip(new ClipContext(face, face.add(look.scale(far + 0.1)), ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, me));
         if (wall.getType() != HitResult.Type.MISS) {
             far = Math.max(0.45, wall.getLocation().distanceTo(face) - 0.12);
@@ -216,20 +246,21 @@ public final class AwakeningScene {
             g.fill(0, 0, w, bar, 0xFF000000);
             g.fill(0, h - bar, w, h, 0xFF000000);
         }
-        if (t >= OPEN && t < LENGTH) {
-            float in = Mth.clamp((t - OPEN) / 170f, 0f, 1f);
-            float u = (t - OPEN) / (float) (LENGTH - OPEN);
+        int bloom = OPEN + (scene.stage() <= 1 ? 230 : 0); // first the eyes themselves, then the great iris
+        if (t >= bloom && t < LENGTH) {
+            float in = Mth.clamp((t - bloom) / 170f, 0f, 1f);
+            float u = (t - bloom) / (float) (LENGTH - bloom);
             float out = t < BACK ? 0f : (t - BACK) / (float) (LENGTH - BACK);
             float r = h * (0.13f + 0.12f * (1 - (1 - in) * (1 - in)) + 0.9f * out * out);
             // the tomoe turn fast, then slow into place; the newest one grows in as they do
             float spin = 9.5f * (1 - (1 - u) * (1 - u) * (1 - u));
-            float tomoe = scene.stage() - 1 + Mth.clamp((t - OPEN - 120) / 260f, 0f, 1f);
+            float tomoe = scene.stage() - 1 + Mth.clamp((t - bloom - 60) / 240f, 0f, 1f);
             float alpha = in * (1 - out);
             IrisArt.halo(g, w / 2f, h / 2f, r * 0.9f, r * 1.9f, 0x90E01018, 0x00E01018, alpha);
             IrisArt.sharingan(g, w / 2f, h / 2f, r, Math.max(0.01f, tomoe), spin, alpha * 0.93f);
-            if (FeelSettings.flashes() && t < OPEN + 130) {
-                g.fill(0, 0, w, h, (int) (150 * (1 - (t - OPEN) / 130f)) << 24 | 0xFF4040);
-            }
+        }
+        if (FeelSettings.flashes() && t >= OPEN && t < OPEN + 150) {
+            g.fill(0, 0, w, h, (int) (170 * (1 - (t - OPEN) / 150f)) << 24 | 0xFF3030);
         }
         if (t >= BACK && t < TITLE_UNTIL) {
             float a = Mth.clamp(Math.min((t - BACK) / 250f, (TITLE_UNTIL - t) / 700f), 0f, 1f);
