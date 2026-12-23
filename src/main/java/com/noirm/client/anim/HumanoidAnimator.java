@@ -628,7 +628,7 @@ public final class HumanoidAnimator {
         state.procedural = !lying && !entity.isPassenger() && !entity.isFallFlying() && !entity.isSwimming() && !entity.isSleeping()
                 && !entity.isAutoSpinAttack() && entity.getPose() != Pose.DYING && !entity.isInWater()
                 && !(entity instanceof Player p && p.getAbilities().flying);
-        boolean onGround = entity.onGround();
+        boolean onGround = grounded(entity);
         boolean running = state.procedural && onGround && (entity.isSprinting() || state.speed > RUN_SPEED)
                 && state.currentWeight < 0.5f && state.guardWeight < 0.5f;
         state.runWeight = approach(state.runWeight, running ? 1f : 0f, dt / RUN_FADE);
@@ -992,6 +992,12 @@ public final class HumanoidAnimator {
     /** Thigh and shin length (pixels). */
     static final float SEGMENT = 6f;
 
+    /** On the ground? A body somebody switched off (someone waiting for you to answer) never finds out by itself: see what is under it. */
+    private static boolean grounded(LivingEntity entity) {
+        return entity.onGround() || entity instanceof net.minecraft.world.entity.Mob mob && mob.isNoAi()
+                && !entity.level().noCollision(entity, entity.getBoundingBox().move(0, -0.1, 0));
+    }
+
     /**
      * Keeps standing feet on the ground (two-bone IK). The animation decides where each foot goes
      * across the ground; this only makes sure a foot that should be down really is: when the body
@@ -1000,7 +1006,7 @@ public final class HumanoidAnimator {
      * are left alone. Off while airborne, swimming, riding or flipping.
      */
     static void plantFeet(LivingEntity entity, State state, SkeletonPose pose, float limbAmount) {
-        if (!state.procedural || !entity.onGround() || state.airWeight > 0.5f) {
+        if (!state.procedural || !grounded(entity) || state.airWeight > 0.5f) {
             state.anchored[0] = state.anchored[1] = false;
             return;
         }

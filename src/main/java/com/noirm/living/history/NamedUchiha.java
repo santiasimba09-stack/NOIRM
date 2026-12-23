@@ -93,8 +93,18 @@ public final class NamedUchiha {
             ninja.setCombatStats(strength, strength);
             ninja.setHealth(ninja.getMaxHealth());
             ninja.changeOutfit(LivingData.str(m, "look", ""));
+            ownClothes(ninja);
             ninja.setCustomName(Component.literal(LivingData.str(m, "given", "")));
         });
+    }
+
+    /** Off with whatever a ninja of their class happened to wear over it: everybody knows these people by their clothes. */
+    public static void ownClothes(com.noirm.entity.SparringNinja ninja) {
+        for (net.minecraft.world.entity.EquipmentSlot slot : net.minecraft.world.entity.EquipmentSlot.values()) {
+            if (slot.isArmor()) {
+                ninja.setItemSlot(slot, net.minecraft.world.item.ItemStack.EMPTY);
+            }
+        }
     }
 
     /** The eyes page {@code e} was drawn with, or null when it isn't one of them. */

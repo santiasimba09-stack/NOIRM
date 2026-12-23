@@ -33,6 +33,9 @@ public final class HistoryRoles {
         if (com.noirm.living.origin.Parents.ROLE.equals(e.role)) {
             com.noirm.living.origin.Parents.onRogueSpawn(ninja, e);
         }
+        if (NamedUchiha.ROLE.equals(e.role)) {
+            NamedUchiha.ownClothes(ninja);
+        }
     }
 
     /**
