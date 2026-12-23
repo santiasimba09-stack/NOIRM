@@ -44,6 +44,7 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.living.LivingAttackEvent;
 import net.minecraftforge.event.entity.living.LivingDamageEvent;
+import net.minecraftforge.event.entity.living.LivingHurtEvent;
 import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
 
@@ -78,7 +79,7 @@ public final class RinneganGameTests {
     }
 
     @GameTest(template = "empty", batch = "noirm_rinne_wakes")
-    public static void theDawnCuresBlindEyesAndAsksOnce(GameTestHelper helper) {
+    public static void theDawnCuresBlindEyesAndTakesNothing(GameTestHelper helper) {
         ServerPlayer player = uchiha(helper, "senju");
         ShinobiData data = data(player);
         for (EyeSide side : EyeSide.values()) {
@@ -86,14 +87,18 @@ public final class RinneganGameTests {
             data.eyes().setGone(side, true);
         }
         helper.assertTrue(data.eyes().isBlind(), "blind before the dawn");
-        helper.assertFalse(Rinnegan.choose(player, data, true), "nobody has asked yet");
+        helper.assertFalse(Rinnegan.woken(player, data), "nothing opens without the dawn");
         Rinnegan.open(player, data);
         helper.assertFalse(data.eyes().isBlind(), "the dawn gives the sight back");
-        helper.assertTrue(data.eyes().rinne().choosing() && !data.eyes().rinne().has(), "and asks: one eye or both");
-        helper.assertTrue(Rinnegan.choose(player, data, false), "one");
-        helper.assertTrue(data.eyes().rinne().eyes() == RinneData.Eyes.ONE && Rinnegan.isOpen(player), "the rings are open in one eye");
-        helper.assertFalse(Rinnegan.choose(player, data, true), "it is asked only once");
-        helper.assertTrue(Rinnegan.rings(Mangekyo.look(data.eyes())) == 1, "others see one ringed eye");
+        helper.assertTrue(data.eyes().rinne().choosing() && !data.eyes().rinne().has(), "the rings are given when the scene is over");
+        float health = player.getHealth();
+        LivingHurtEvent blow = new LivingHurtEvent(player, player.damageSources().generic(), 8f);
+        com.noirm.rinnegan.RinneBody.ringedHurt(blow);
+        helper.assertTrue(blow.isCanceled() && player.getHealth() == health, "nothing touches who is waking");
+        helper.assertTrue(Rinnegan.woken(player, data), "it is over");
+        helper.assertTrue(data.eyes().rinne().eyes() == RinneData.Eyes.BOTH && Rinnegan.isOpen(player), "both eyes are rings");
+        helper.assertFalse(Rinnegan.woken(player, data), "it happens once");
+        helper.assertTrue(Rinnegan.rings(Mangekyo.look(data.eyes())) == 2, "others see two ringed eyes");
         helper.succeed();
     }
 

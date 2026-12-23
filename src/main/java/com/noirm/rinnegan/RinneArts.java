@@ -258,6 +258,26 @@ public final class RinneArts {
         }
     }
 
+    /** The rings have opened in the middle of a fight: off the ground, the arms fly apart, and nobody stands near any more. */
+    static void wake(ServerPlayer player) {
+        ServerLevel level = player.serverLevel();
+        double free = level.clip(new ClipContext(player.position().add(0, player.getBbHeight(), 0), player.position().add(0, player.getBbHeight() + 2.9, 0),
+                ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player)).getLocation().y - player.getY() - player.getBbHeight() - 0.3;
+        Vec3 ground = player.position(), heart = ground.add(0, Math.max(0, free) + 1.1, 0);
+        if (free > 0.3) {
+            player.teleportTo(ground.x, ground.y + Math.min(2.6, free), ground.z);
+        }
+        player.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 80, 0, false, false, false));
+        player.fallDistance = 0;
+        pose(player, "great", 40);
+        GroundWave.wake(level, player, ground);
+        int color = RinnePath.DEVA.color();
+        Rinnegan.ripple(level, heart, 0.5f, 44f, 26, 1.5f, 3f, color, 0);
+        Rinnegan.ripple(level, ground, 1f, 34f, 30, 1.1f, 1.8f, color, RinnePackets.Ripple.FLAT | RinnePackets.Ripple.DUST);
+        sound(level, ground, NoirmSounds.RINNE_GREAT_PUSH.get(), 5f, 1.1f);
+        Vfx.quake(level, ground, 1f, 60);
+    }
+
     // ---------------------------------------------------------------- the gods: pull
 
     /** Whoever {@code caster} looks at comes to their hand. Returns them, or null. */

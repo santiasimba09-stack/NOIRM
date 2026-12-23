@@ -59,6 +59,8 @@ public final class Rinnegan {
     /** Health points that come back each day, and the least the great powers leave you. */
     public static final float MEND = 2f, LEAST = 6f;
     private static final UUID PAID = UUID.fromString("5d3c0b5e-7a4e-4f1e-9f0e-2f6f0a3b7c11");
+    /** Ticks after which the rings are given even if the player's game never said the scene was over. */
+    private static final int SCENE = 600;
     /** Chakra per second borrowed eyes take while they're open. */
     private static final float BORROWED_DRAIN = 1.5f;
 
@@ -185,11 +187,16 @@ public final class Rinnegan {
                 .stream().findFirst().map(n -> n.getDisplayName().getString()).orElse("");
     }
 
-    /** The dawn: every sound stops, the colour leaves, and a ring runs out from {@code player} that brings it back. */
+    /** The dawn: everything stops, the colour leaves, and what ends it is a ring that brings it back ({@code client/rinnegan/RinneOpening}). */
     public static void open(ServerPlayer player, ShinobiData data) {
+        open(player, data, Sharingan.inFight(data.eyes(), player.level().getGameTime()));
+    }
+
+    /** {@code fight}: it ends with everybody round them pushed away, not with a slow fall. */
+    public static void open(ServerPlayer player, ShinobiData data, boolean fight) {
         EyeData eyes = data.eyes();
         RinneData rinne = eyes.rinne();
-        rinne.setChoosing(true);
+        rinne.opens(player.level().getGameTime(), fight);
         for (EyeSide side : EyeSide.values()) { // blind eyes see again
             eyes.setGone(side, false);
             eyes.setStrain(side, 0f);
@@ -199,7 +206,7 @@ public final class Rinnegan {
         player.removeEffect(net.minecraft.world.effect.MobEffects.DARKNESS);
         player.setHealth(player.getMaxHealth());
         data.setChakra(data.getMaxChakra());
-        NoirmNetwork.sendToPlayer(player, new RinnePackets.Omen(RinnePackets.Omen.OPEN, 0, ""));
+        NoirmNetwork.sendToPlayer(player, new RinnePackets.Omen(RinnePackets.Omen.OPEN, fight ? 1 : 0, ""));
         for (ServerPlayer other : player.serverLevel().players()) {
             if (other != player && other.distanceToSqr(player) < 200 * 200) {
                 NoirmNetwork.sendToPlayer(other, new RinnePackets.Ripple(player.getEyePosition(), 0.5f, 220f, 90, 1f, 3f, 0xB9A4FF, RinnePackets.Ripple.COLOUR));
@@ -210,13 +217,21 @@ public final class Rinnegan {
         send(player);
     }
 
-    /** One eye or both: asked once. */
-    public static boolean choose(ServerPlayer player, ShinobiData data, boolean both) {
-        if (!data.eyes().rinne().choosing()) {
+    /**
+     * The scene is over: both eyes are rings now, and nothing they could do before is lost (the owner: "madara could use normal sharingan,
+     * mangekyo and the rinnegan"). Who woke in the middle of a fight is in the air, and everybody round them is not where they were.
+     */
+    public static boolean woken(ServerPlayer player, ShinobiData data) {
+        RinneData rinne = data.eyes().rinne();
+        if (!rinne.choosing()) {
             return false;
         }
-        give(player, data, both ? RinneData.Eyes.BOTH : RinneData.Eyes.ONE);
+        boolean fight = rinne.openedInFight();
+        give(player, data, RinneData.Eyes.BOTH);
         WorldNews.post(player.server, NewsTier.WORLD, "news.noirm.rinnegan", player.getDisplayName());
+        if (fight) {
+            RinneArts.wake(player);
+        }
         return true;
     }
 
@@ -370,7 +385,11 @@ public final class Rinnegan {
             return;
         }
         long day = day(player.level());
-        if (rinne.stirred() >= 0 && !rinne.has() && !rinne.choosing()) {
+        if (rinne.choosing()) { // whoever left in the middle of it, or whose game never told
+            if (rinne.opening() < 0 || player.level().getGameTime() - rinne.opening() > SCENE) {
+                woken(player, data);
+            }
+        } else if (rinne.stirred() >= 0 && !rinne.has()) {
             waking(player, data, rinne, day);
         }
         if (rinne.paid() > 0f) {
@@ -390,8 +409,9 @@ public final class Rinnegan {
     /** The five days: pictures at night, and a dawn. */
     private static void waking(ServerPlayer player, ShinobiData data, RinneData rinne, long day) {
         int time = (int) (player.server.overworld().getDayTime() % 24000);
-        if (day >= rinne.stirred() + DAYS) {
-            if (time < 11000 && !player.isSleeping() && player.onGround() && player.hurtTime == 0 && !Sharingan.inFight(data.eyes(), player.level().getGameTime())) {
+        boolean fight = Sharingan.inFight(data.eyes(), player.level().getGameTime()), dying = player.getHealth() < player.getMaxHealth() * 0.35f;
+        if (day >= rinne.stirred() + DAYS || day == rinne.stirred() + DAYS - 1 && time > 13000 && fight && dying) { // the last night, when they are needed most
+            if (!player.isSleeping() && player.onGround() && (fight || time < 11000 && player.hurtTime == 0)) {
                 open(player, data);
             }
             return;

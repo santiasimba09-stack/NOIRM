@@ -65,7 +65,7 @@ public final class NewsPopups {
         long now = System.currentTimeMillis();
         if (current == null || now - startedAt > current.millis()) {
             current = null;
-            Popup next = QUEUE.poll();
+            Popup next = com.noirm.client.rinnegan.RinneOpening.running() ? null : QUEUE.poll(); // one title at a time
             if (next == null) {
                 return;
             }

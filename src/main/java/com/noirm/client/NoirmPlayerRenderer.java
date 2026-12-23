@@ -68,6 +68,12 @@ public class NoirmPlayerRenderer extends PlayerRenderer {
         }
     }
 
+    /** The clock of the body: while the world stands still for somebody, their own goes on ({@code rinnegan/RinneOpening}). */
+    @Override
+    protected float getBob(AbstractClientPlayer player, float partialTick) {
+        return com.noirm.client.rinnegan.RinneOpening.clock(player, super.getBob(player, partialTick));
+    }
+
     /** The animation's {@code body} bone moves the whole character (lunges, spins, bob, lean). */
     @Override
     protected void setupRotations(AbstractClientPlayer player, PoseStack poseStack, float ageInTicks, float rotationYaw, float partialTicks) {
@@ -113,11 +119,14 @@ public class NoirmPlayerRenderer extends PlayerRenderer {
             NoirmPlayerRenderer renderer = "slim".equals(player.getModelName()) ? slim : wide;
             event.setCanceled(true);
             drawing = true;
+            event.getPoseStack().pushPose();
             try {
                 float partial = event.getPartialTick();
+                event.getPoseStack().translate(0, com.noirm.client.rinnegan.RinneOpening.lift(player, partial), 0);
                 renderer.render(player, Mth.lerp(partial, player.yRotO, player.getYRot()), partial,
                         event.getPoseStack(), event.getMultiBufferSource(), event.getPackedLight());
             } finally {
+                event.getPoseStack().popPose();
                 drawing = false;
             }
         }

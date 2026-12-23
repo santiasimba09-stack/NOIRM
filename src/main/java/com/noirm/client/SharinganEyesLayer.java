@@ -71,10 +71,14 @@ public class SharinganEyesLayer<T extends LivingEntity, M extends HumanoidModel<
             return;
         }
         boolean me = entity == net.minecraft.client.Minecraft.getInstance().player;
-        if (me && com.noirm.client.eyes.AwakeningScene.closeUp()) {
+        if (me && (com.noirm.client.eyes.AwakeningScene.closeUp() || com.noirm.client.rinnegan.RinneOpening.filming())) {
             poseStack.pushPose();
             getParentModel().head.translateAndRotate(poseStack);
-            com.noirm.client.eyes.AwakeningScene.face(poseStack.last().pose());
+            if (com.noirm.client.rinnegan.RinneOpening.filming()) {
+                com.noirm.client.rinnegan.RinneOpening.face(poseStack.last().pose());
+            } else {
+                com.noirm.client.eyes.AwakeningScene.face(poseStack.last().pose());
+            }
             poseStack.popPose();
         }
         if (me && com.noirm.client.eyes.AwakeningScene.eyesShut()) {
@@ -125,6 +129,9 @@ public class SharinganEyesLayer<T extends LivingEntity, M extends HumanoidModel<
                 EyeDecalLayer.rings(poseStack, buffers, rings);
             }
             com.noirm.client.rinnegan.RinneFace.over(poseStack, buffers, entity, mangekyo, rings, IRIS[style], opening, ageInTicks, light);
+        }
+        if (me && com.noirm.client.rinnegan.RinneOpening.forming() >= 0f) {
+            com.noirm.client.rinnegan.RinneFace.forming(poseStack, buffers, IRIS[style], com.noirm.client.rinnegan.RinneOpening.forming());
         }
         EyeMarks.strain(poseStack, buffers, strain, light);
         if (byakugan && !calm) {

@@ -839,6 +839,32 @@ door.key(18, NEUTRAL(torso=(2, 12, 0, 0), head=(0, -6, 0), right_arm=(-70, 58, 1
                      right_leg=(6, 0, 7, 10), left_leg=(-10, 0, -6, 16), body=dict(pos=(0, -0.4, 0))), "easeOutQuad")
 door.key(26, NEUTRAL, "easeInOutSine")
 add(door)
+# rinne_wake: the rings open (client/rinnegan/RinneOpening lifts the body, 20 ticks a second of its own clock). The breath stops, the
+# body leaves the ground and hangs; the head comes level while the rings form; the hands go to the face; down, on one knee, and up.
+FLOATS = NEUTRAL(torso=(-12, 0, 0, -6), head=(-24, 0, 0), right_arm=(10, 0, 34, 14), left_arm=(10, 0, -34, 14), **HANG)
+LEVEL = FLOATS(torso=(-4, 0, 0, -2), head=(0, 0, 0))
+COVERS = NEUTRAL(torso=(20, 0, 0, 20), head=(34, 0, 0), right_arm=(-104, -30, 4, 122), left_arm=(-104, 30, -4, 122),
+                 right_leg=(-26, 0, 4, 52), left_leg=(-34, 0, -4, 64))
+SINKS = NEUTRAL(torso=(12, 0, 0, 10), head=(26, 0, 0), right_arm=(-30, -4, 14, 40), left_arm=(-30, 4, -14, 40),
+                right_leg=(-6, 0, 4, 30), left_leg=(-22, 0, -4, 48))
+wake = Anim("rinne_wake", 360)
+wake.key(0, NEUTRAL)
+wake.key(12, NEUTRAL(torso=(-4, 0, 0, -4), head=(-10, 0, 0), right_arm=(4, 0, 14, 10), left_arm=(4, 0, -14, 10)), "easeInOutSine")
+wake.key(66, FLOATS, "easeInOutSine")
+wake.key(86, LEVEL, "easeInOutSine")
+wake.key(140, LEVEL.add(right_arm=(0, 0, 4, 0), left_arm=(0, 0, -4, 0)), "easeInOutSine")
+wake.key(205, LEVEL, "easeInOutSine")
+wake.key(212, LEVEL.add(torso=(-6, 0, 0, -4), head=(-12, 0, 0), right_arm=(0, 0, 10, 0), left_arm=(0, 0, -10, 0)), "easeOutQuad")
+wake.key(224, COVERS, "easeInOutCubic")
+for i, t in enumerate((230, 236, 242, 248, 254)): # it is too much to look at
+    wake.key(t, COVERS.add(torso=(3 if i % 2 else 0, 0, 0, 2 if i % 2 else 0), head=(3 if i % 2 else 0, 0, 0)), "easeInOutSine")
+wake.key(272, COVERS.add(right_leg=(12, 0, 0, -14), left_leg=(8, 0, 0, -8)), "easeInOutSine")
+wake.key(300, SINKS, "easeInOutSine")
+wake.key(320, SINKS.add(right_leg=(2, 0, 0, -10), left_leg=(6, 0, 0, -16)), "easeInOutSine")
+wake.key(328, KNEEL, "easeOutQuad")
+wake.key(340, KNEEL.add(head=(-14, 0, 0)), "easeInOutSine")
+wake.key(360, NEUTRAL, "easeInOutSine")
+add(wake)
 # rinne_rest: what was gathered is let go of, unspent.
 rest = Anim("rinne_rest", 8)
 rest.key(0, NEUTRAL)

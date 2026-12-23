@@ -54,7 +54,8 @@ public final class RinneganCommand {
                 .then(Commands.literal("dream").requires(s -> s.hasPermission(Cmd.CHEATS))
                         .then(Commands.argument("night", IntegerArgumentType.integer(1, Rinnegan.NIGHTS.length)).executes(ctx ->
                                 dream(ctx.getSource(), IntegerArgumentType.getInteger(ctx, "night")))))
-                .then(Commands.literal("open").requires(s -> s.hasPermission(Cmd.CHEATS)).executes(ctx -> open(ctx.getSource())))
+                .then(Commands.literal("open").requires(s -> s.hasPermission(Cmd.CHEATS)).executes(ctx -> open(ctx.getSource(), false))
+                        .then(Commands.literal("fight").executes(ctx -> open(ctx.getSource(), true))))
                 .then(Commands.literal("rested").requires(s -> s.hasPermission(Cmd.CHEATS)).executes(ctx -> rested(ctx.getSource())))
                 .then(Commands.literal("push").requires(s -> s.hasPermission(Cmd.CHEATS))
                         .then(Commands.argument("strength", FloatArgumentType.floatArg(0f, 2f)).executes(ctx ->
@@ -131,8 +132,8 @@ public final class RinneganCommand {
         return 1;
     }
 
-    private static int open(CommandSourceStack source) throws CommandSyntaxException {
-        Rinnegan.open(Cmd.player(source), Cmd.data(source));
+    private static int open(CommandSourceStack source, boolean fight) throws CommandSyntaxException {
+        Rinnegan.open(Cmd.player(source), Cmd.data(source), fight);
         return 1;
     }
 

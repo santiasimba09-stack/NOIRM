@@ -35,6 +35,35 @@ public final class RinneFace {
         }
     }
 
+    /** The rings on their way out of both pupils ({@code grown} 0-1): what the eye was goes under, ring by ring. */
+    public static void forming(PoseStack stack, MultiBufferSource buffers, float[] iris, float grown) {
+        VertexConsumer out = buffers.getBuffer(RenderType.debugQuads());
+        Matrix4f pose = stack.last().pose();
+        float whole = 1.0f, far = whole * 1.42f * grown;
+        int bands = 26;
+        for (int side = -1; side <= 1; side += 2) {
+            for (int b = 0; b < bands; b++) {
+                float r0 = far * b / bands, r1 = far * (b + 1) / bands, mid = (r0 + r1) / 2f;
+                boolean line = Mth.frac(mid / (whole * 1.42f) * 5f + 0.12f) < 0.24f;
+                int color = b < 2 ? 0x120A24 : b == bands - 1 && grown < 1f ? 0xF4EEFF : line ? 0x2A1C50 : 0xA998DC;
+                band(out, pose, side * iris[0], iris[1], r0, r1, whole, iris[3], iris[4], color);
+            }
+        }
+    }
+
+    /** A piece of the eye between two circles, cut off at its edges. */
+    private static void band(VertexConsumer out, Matrix4f pose, float x, float y, float r0, float r1, float half, float top, float bottom, int color) {
+        int n = 32, cr = color >> 16 & 255, cg = color >> 8 & 255, cb = color & 255;
+        float z = -4.045f / 16f;
+        for (int i = 0; i < n; i++) {
+            float a0 = i * Mth.TWO_PI / n, a1 = (i + 1) * Mth.TWO_PI / n;
+            float[][] corners = {{a0, r0}, {a1, r0}, {a1, r1}, {a0, r1}};
+            for (float[] c : corners) {
+                out.vertex(pose, (x + Mth.clamp(Mth.cos(c[0]) * c[1], -half, half)) / 16f, Mth.clamp(y + Mth.sin(c[0]) * c[1], top, bottom) / 16f, z).color(cr, cg, cb, 255).endVertex();
+            }
+        }
+    }
+
     private static void glow(PoseStack stack, MultiBufferSource buffers, int rings, float[] iris, int color, int light, float opening) {
         if (rings == 2) {
             EyeMarks.glow(stack, buffers, iris[0], iris[1], color, light, opening);

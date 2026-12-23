@@ -57,6 +57,9 @@ public final class RippleView {
 
     private RippleView() {}
 
+    /** The view's own turn (roll and all), as the world was drawn with; at {@code AFTER_LEVEL} the event carries the projection instead. */
+    private static final Matrix4f VIEW = new Matrix4f();
+
     public static void add(RinnePackets.Ripple ripple) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level != null) {
@@ -96,6 +99,9 @@ public final class RippleView {
 
     @SubscribeEvent(priority = EventPriority.LOW)
     public static void ripples(RenderLevelStageEvent event) {
+        if (event.getStage() == RenderLevelStageEvent.Stage.AFTER_WEATHER) {
+            VIEW.set(event.getPoseStack().last().pose());
+        }
         if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_LEVEL) {
             return;
         }
@@ -125,8 +131,6 @@ public final class RippleView {
         EffectInstance effect = pass.getEffect();
         Matrix4f projection = event.getProjectionMatrix();
         Vec3 eye = event.getCamera().getPosition();
-        // the view's own turn (roll and all), as the world was drawn with
-        Matrix4f view = new Matrix4f(event.getPoseStack().last().pose());
         float grey = 0f, soft = 1f;
         for (int i = 0; i < AT_ONCE; i++) {
             if (i >= shown.size()) {
@@ -137,7 +141,7 @@ public final class RippleView {
             RinnePackets.Ripple r = wave.said;
             float t = Mth.clamp(wave.at(partial), 0f, 1f), s = strength(r, t), size = radius(r, t);
             Vec3 rel = r.at().subtract(eye);
-            Vector3f c = view.transformPosition((float) rel.x, (float) rel.y, (float) rel.z, new Vector3f());
+            Vector3f c = VIEW.transformPosition((float) rel.x, (float) rel.y, (float) rel.z, new Vector3f());
             float wide = r.width() * (r.to() >= r.from() ? 0.7f + 0.6f * t : 1.15f - 0.4f * t);
             effect.safeGetUniform("Ring" + i).set(c.x, c.y, c.z, size);
             effect.safeGetUniform("Kind" + i).set(wide, s, (r.flags() & RinnePackets.Ripple.FLAT) != 0 ? 1f : 0f, 1f);
@@ -153,6 +157,9 @@ public final class RippleView {
             grey = held.much();
         }
         effect.safeGetUniform("Grey").set(grey, soft);
+        Vec3 kept = RinneOpening.eyes(); // in a world without colour the eyes keep theirs
+        Vector3f face = kept == null ? new Vector3f() : VIEW.transformPosition(kept.subtract(eye).toVector3f());
+        effect.safeGetUniform("Eyes").set(face.x, face.y, face.z, kept == null ? 0f : 0.34f);
         int tint = ClientRinne.path().color();
         effect.safeGetUniform("Hush").set(hush, (tint >> 16 & 255) / 255f, (tint >> 8 & 255) / 255f, (tint & 255) / 255f);
         effect.safeGetUniform("Depth").set(projection.m22(), projection.m32());

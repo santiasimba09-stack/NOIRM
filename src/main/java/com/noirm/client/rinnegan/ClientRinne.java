@@ -95,7 +95,7 @@ public final class ClientRinne {
         switch (omen.what()) {
             case RinnePackets.Omen.STIR -> stirring = STIR;
             case RinnePackets.Omen.DREAM -> WheelDream.start(omen.number(), omen.name());
-            case RinnePackets.Omen.OPEN -> RinneOpening.start();
+            case RinnePackets.Omen.OPEN -> RinneOpening.start(omen.number() == 1);
             case RinnePackets.Omen.HOLD -> {
                 holding = omen.number();
                 held = 0;

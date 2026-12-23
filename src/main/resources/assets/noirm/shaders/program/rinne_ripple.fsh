@@ -12,6 +12,7 @@ uniform vec2 Depth; // the projection's third column: how a depth becomes a dist
 uniform vec2 Focal; // its first two scales: how a pixel becomes a direction
 uniform float Clock;
 uniform vec4 Hush;  // how much, and its tint
+uniform vec4 Eyes;  // where the eyes are that keep their colour in a world without any, and how far that reaches (0: nowhere)
 uniform vec2 Grey;  // how much colour is missing outside the first ring, and how soft that edge is
 
 uniform vec4 Ring0; uniform vec4 Kind0; uniform vec3 Tint0; // centre and radius; width, strength, flat, how much of the shell shows
@@ -94,7 +95,14 @@ void main() {
     if (Grey.x > 0.0) {
         float beyond = smoothstep(-Grey.y, Grey.y, length(point - Ring0.xyz) - Ring0.w);
         vec3 ash = vec3(lum) * vec3(0.80, 0.80, 0.86) * 0.82;
-        col = mix(col, ash, Grey.x * beyond);
+        float keeps = 0.0;
+        if (Eyes.w > 0.0) {
+            float violet = smoothstep(0.02, 0.09, min(col.r + 0.04, col.b) - col.g) * smoothstep(0.0, 0.05, col.b - col.r);
+            float red = smoothstep(0.30, 0.45, col.r - max(col.g, col.b));
+            vec3 from = (point - Eyes.xyz) * vec3(1.0, 3.2, 1.0); // a narrow band across the face: not the hair
+            keeps = max(violet, red) * (1.0 - smoothstep(Eyes.w * 0.75, Eyes.w, length(from)));
+        }
+        col = mix(col, mix(ash, col * 1.15, keeps), Grey.x * beyond);
     }
     col *= 1.0 - clamp(ink, 0.0, 0.8);
     col += light;

@@ -418,11 +418,10 @@ public final class MangekyoWheel extends Screen implements NoirmStyled {
                 return;
             }
             if (KEY.isDown()) {
-                boolean rings = com.noirm.client.rinnegan.ClientRinne.has() || com.noirm.client.rinnegan.ClientRinne.state().choosing();
+                boolean rings = com.noirm.client.rinnegan.ClientRinne.has();
                 if (++held == HOLD && (rings || ClientEyes.state().mangekyo()) && charging(0) < 0) {
                     opened = true;
-                    mc.setScreen(com.noirm.client.rinnegan.ClientRinne.has() ? new com.noirm.client.rinnegan.PathWheel()
-                            : rings ? new com.noirm.client.rinnegan.RinneChoice() : new MangekyoWheel());
+                    mc.setScreen(rings ? new com.noirm.client.rinnegan.PathWheel() : new MangekyoWheel());
                 }
                 return;
             }

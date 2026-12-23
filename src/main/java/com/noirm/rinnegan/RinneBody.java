@@ -80,6 +80,10 @@ public final class RinneBody {
 
     @SubscribeEvent
     public static void ringedHurt(LivingHurtEvent event) {
+        if (event.getEntity() instanceof Player player && ShinobiCapability.get(player).map(d -> d.eyes().rinne().choosing()).orElse(false)) {
+            event.setCanceled(true); // the world has stopped for them
+            return;
+        }
         if (!event.getEntity().level().isClientSide() && !event.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY) && event.getSource().getEntity() != null) {
             event.setAmount(event.getAmount() * takes(event.getEntity()));
         }

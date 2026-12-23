@@ -92,7 +92,7 @@ public final class FirstPersonArms {
         float height = PlayerSkins.renderHeight(player); // character creation height: the body is scaled too
         poseStack.scale(height, height, height);
         // (The camera's yaw and the body's yaw cancel out: the body faces where the camera faces.)
-        NoirmPlayerRenderer.applyBody(HumanoidAnimator.bodyTransform(player, player.tickCount + partial,
+        NoirmPlayerRenderer.applyBody(HumanoidAnimator.bodyTransform(player, com.noirm.client.rinnegan.RinneOpening.clock(player, player.tickCount + partial),
                 player.walkAnimation.position(partial), player.walkAnimation.speed(partial)), poseStack);
         poseStack.scale(-1f, -1f, 1f);
         poseStack.scale(0.9375f, 0.9375f, 0.9375f);

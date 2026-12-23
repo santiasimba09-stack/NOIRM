@@ -93,6 +93,11 @@ public final class GroundWave {
                 (big ? 12f + 34f * great + 14f * more : 6f) * power, big ? 1.7f + 1.5f * great + 0.6f * more : 1.35f, big ? 16 + Math.round(14 * great + 16 * more) : 7, big));
     }
 
+    /** Somebody's rings open in a fight: far, but the land gets off with a scratch that heals. */
+    static void wake(ServerLevel level, LivingEntity caster, Vec3 at) {
+        RUNNING.add(new GroundWave(level, caster, at, 30f, 8f, 1.6f, 26f, 2.8f, 14, false));
+    }
+
     /** Something as heavy as a hill strikes at {@code at}. */
     static void strike(ServerLevel level, LivingEntity caster, Vec3 at, float ground, float power) {
         RUNNING.add(new GroundWave(level, caster, at, ground * 2.1f, ground, ground * 0.42f, 60f * power, 2.4f, 26, true));

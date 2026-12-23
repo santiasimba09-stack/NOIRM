@@ -34,8 +34,11 @@ public final class RinneData {
     /** How many nights of the wheel have been dreamt, and the day of the last one. */
     private int dreams;
     private long lastDream = -1;
-    /** The rings have opened and wait to be told whether they are one or two. */
+    /** The rings are opening: the scene runs, and they are given when it ends. */
     private boolean choosing;
+    /** Not saved: since when (game time, -1 unknown), and whether it began in a fight. */
+    private long opening = -1;
+    private boolean fight;
     private RinnePath path = RinnePath.DEVA;
     /** The rings show when the eyes are open; put away, the eyes are what they were before. */
     private boolean shown = true;
@@ -117,6 +120,20 @@ public final class RinneData {
 
     public void setChoosing(boolean choosing) {
         this.choosing = choosing;
+    }
+
+    void opens(long now, boolean inFight) {
+        choosing = true;
+        opening = now;
+        fight = inFight;
+    }
+
+    long opening() {
+        return opening;
+    }
+
+    boolean openedInFight() {
+        return opening >= 0 && fight;
     }
 
     public RinnePath path() {
