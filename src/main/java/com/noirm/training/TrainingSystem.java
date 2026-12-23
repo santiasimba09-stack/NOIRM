@@ -166,6 +166,7 @@ public final class TrainingSystem {
         if (defender instanceof Player player && !player.level().isClientSide()) {
             grant(player, Stat.TAIJUTSU, PARRY_XP * opponentFactor(player, attacker, Stat.TAIJUTSU)
                     * com.noirm.science.TrainingGear.blindMultiplier(player)); // a blindfold: you sense instead of see
+            com.noirm.dojutsu.BlindFight.onEvaded(player);
             ShinobiCapability.get(player).ifPresent(d -> d.training().fight().parried(player));
         }
     }
@@ -204,6 +205,7 @@ public final class TrainingSystem {
             grant(player, Stat.SPEED, DODGE_REAL_XP * opponentFactor(player, attacker, Stat.SPEED) * blind);
         }
         if (known) {
+            com.noirm.dojutsu.BlindFight.onEvaded(player);
             ShinobiCapability.get(player).ifPresent(d -> d.training().fight().dodged(player, perfect));
         }
     }

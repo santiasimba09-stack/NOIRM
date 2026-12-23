@@ -31,6 +31,9 @@ public final class ClientSusanoo {
         boolean broken;
         // eased each frame
         float guardAmount, wornAmount, yaw = Float.NaN;
+        /** How tall it can stand under the roof here (1 = its full height), and what it's drawn at. */
+        float room = 1f, roomShown = 1f;
+        long roomAt = Long.MIN_VALUE;
         long lastFrame;
     }
 
@@ -108,6 +111,11 @@ public final class ClientSusanoo {
     public static boolean worn(int entity) {
         State state = STATES.get(entity);
         return state != null && state.worn;
+    }
+
+    static State of(int entity) {
+        State state = STATES.get(entity);
+        return state == null || state.gone >= 0 ? null : state;
     }
 
     /** Its strength left, 0–100. */

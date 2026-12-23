@@ -93,6 +93,11 @@ public final class Susanoo {
     /** The Totsuka Sword seals whoever is left under this share of their health (not the very great: over this much health). */
     public static final float SEAL_SHARE = 0.4f;
     public static final float SEAL_MAX_HEALTH = 400f;
+    /** Weapons locked with another's ({@link SusanooClash}): what giving way costs the loser's giant, and being thrown apart costs both. */
+    public static final float CLASH_LOSS = 95f, CLASH_TIE = 30f;
+    public static final int CLASH_XP = 20;
+    /** A ninja with nobody left to fight keeps it up this long. */
+    public static final int NPC_IDLE_TICKS = 100;
     /** NPC Susanoo colour. */
     public static final int NPC_COLOR = 0x8A3CFF;
 
@@ -115,7 +120,10 @@ public final class Susanoo {
         LivingEntity held;
         int heldTicks;
         float power = 1f;
-        int sentHealth = -1;
+        /** Ticks it has had no room to stand in, and whether its user was told it can't grow here. */
+        int cramped;
+        int idle;
+        boolean told;
 
         State(int color, SusanooArms arms, int limit) {
             this.color = color;
@@ -177,6 +185,25 @@ public final class Susanoo {
     public static float strength(LivingEntity entity) {
         State state = ACTIVE.get(entity);
         return state == null ? 0f : state.strength;
+    }
+
+    /** Ticks until its blow lands (-1: none on its way), and whether it is still drawing back from one. */
+    public static int landsIn(LivingEntity entity) {
+        State state = ACTIVE.get(entity);
+        return state == null || state.move == SusanooMove.NONE || state.moveTick >= state.move.hit ? -1 : state.move.hit - state.moveTick;
+    }
+
+    public static boolean isSpent(LivingEntity entity) {
+        State state = ACTIVE.get(entity);
+        return state != null && state.move != SusanooMove.NONE && state.moveTick > state.move.hit;
+    }
+
+    /** Is {@code target} where the blow on its way will land? */
+    public static boolean threatens(LivingEntity entity, LivingEntity target) {
+        State state = ACTIVE.get(entity);
+        return state != null && landsIn(entity) >= 0 && state.move.arc > 0
+                && target.distanceTo(entity) <= state.move.reach + 1.5 && flat(entity).dot(target.position().subtract(entity.position()).multiply(1, 0, 1).normalize())
+                >= Math.cos(Math.toRadians(state.move.arc + 12));
     }
 
     /** Who its hand holds, or null. */
@@ -309,7 +336,7 @@ public final class Susanoo {
             return false;
         }
         if (state.move != SusanooMove.NONE && state.moveTick < state.move.ticks - 3) {
-            return true; // still swinging
+            return true; // still swinging (or its weapon is locked)
         }
         SusanooMove move;
         if (state.held != null) {
@@ -401,6 +428,13 @@ public final class Susanoo {
         Vec3 look = entity.getViewVector(1f);
         Vec3 flat = flat(entity);
         float damage = move.damage * power(entity, state);
+        if (move.meets()) {
+            for (LivingEntity target : inFront(entity, move)) {
+                if (SusanooClash.meet(entity, target)) {
+                    return 0; // neither lands: the weapons lock
+                }
+            }
+        }
         switch (move) {
             case GRAB -> {
                 LivingEntity target = inFront(entity, move).stream().filter(e -> e.getBbWidth() < 3.2f)
@@ -473,6 +507,46 @@ public final class Susanoo {
                 return hits;
             }
         }
+    }
+
+    /** Could its weapon lock with another's now: standing whole (skeleton or warrior), swinging a blow that can meet, facing them? */
+    static boolean swingsAt(LivingEntity entity, LivingEntity other) {
+        State state = ACTIVE.get(entity);
+        return state != null && state.stage >= 2 && !state.worn && state.held == null && state.move.meets()
+                && state.moveTick >= 1 && state.moveTick <= state.move.hit + 4
+                && flat(entity).dot(other.position().subtract(entity.position()).multiply(1, 0, 1).normalize()) > 0.3;
+    }
+
+    static void lock(LivingEntity entity) {
+        State state = ACTIVE.get(entity);
+        if (state != null) {
+            state.move = SusanooMove.LOCK;
+            state.moveTick = 0;
+            NoirmNetwork.sendToTrackingAndSelf(entity, new SusanooPackets.Blow(entity.getId(), SusanooMove.LOCK.ordinal()));
+        }
+    }
+
+    /** The lock is over; giving way costs {@code entity}'s giant {@code loss} of its strength. */
+    static void unlock(LivingEntity entity, float loss) {
+        State state = ACTIVE.get(entity);
+        if (state == null) {
+            return;
+        }
+        if (state.move == SusanooMove.LOCK) {
+            state.move = SusanooMove.NONE;
+            NoirmNetwork.sendToTrackingAndSelf(entity, new SusanooPackets.Blow(entity.getId(), SusanooMove.NONE.ordinal()));
+        }
+        state.strength -= loss;
+        if (state.strength <= 0) {
+            crack(entity, state);
+        } else if (loss > 0) {
+            send(entity, state);
+        }
+    }
+
+    static int colorOf(LivingEntity entity) {
+        State state = ACTIVE.get(entity);
+        return state == null ? NPC_COLOR : state.color;
     }
 
     private static List<LivingEntity> inFront(LivingEntity entity, SusanooMove move) {
@@ -667,11 +741,25 @@ public final class Susanoo {
             dismiss(entity);
             return;
         }
+        if (entity instanceof SparringNinja ninja) { // nobody left to fight: it lets go
+            state.idle = ninja.getTarget() == null || !ninja.getTarget().isAlive() ? state.idle + 1 : 0;
+            if (state.idle > NPC_IDLE_TICKS) {
+                dismiss(entity);
+                return;
+            }
+        }
         boolean eternal = Mangekyo.isEternal(entity);
         state.ticks++;
         int grow = eternal ? GROW_TICKS / 2 : GROW_TICKS;
-        if (state.stage < state.limit && state.ticks >= grow) {
+        if (state.stage < state.limit && state.ticks >= grow && !SusanooRoom.fits(entity, state.stage + 1)) {
+            state.ticks = grow - 10; // it waits for the sky
+            if (!state.told) {
+                state.told = true;
+                MangekyoAbilities.message(entity, Component.translatable("message.noirm.susanoo.no_room"));
+            }
+        } else if (state.stage < state.limit && state.ticks >= grow) {
             state.ticks = 0;
+            state.told = false;
             state.stage++;
             state.strength = STRENGTH[state.stage];
             dirty(entity);
@@ -694,6 +782,21 @@ public final class Susanoo {
             Mangekyo.addStrain(entity, STRAIN_PER_SECOND_PER_STAGE * state.stage * (state.worn ? WORN_DRAIN : 1f));
             if (CombatStates.get(entity).isCombatMode()) {
                 addXp(entity, XP_SECOND);
+            }
+        }
+        if (entity.tickCount % 5 == 0 && state.stage > 1 && !state.worn) {
+            state.cramped = SusanooRoom.cramped(entity, state.stage) ? state.cramped + 5 : 0;
+            if (state.cramped >= 30) { // under a low roof it draws in, and grows again outside
+                float share = state.strength / STRENGTH[state.stage];
+                state.stage--;
+                state.strength = Math.max(1f, share * STRENGTH[state.stage]);
+                state.cramped = state.ticks = 0;
+                state.held = null;
+                state.move = SusanooMove.NONE;
+                dirty(entity);
+                send(entity, state);
+                MangekyoAbilities.message(entity, Component.translatable("message.noirm.susanoo.no_room"));
+                MangekyoAbilities.sound(entity, NoirmSounds.CLOAK.get(), 1f, 1.2f);
             }
         }
         boolean guard = state.stage >= 2 && !state.worn && CombatStates.get(entity).isGuardHeld();

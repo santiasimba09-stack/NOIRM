@@ -833,7 +833,7 @@
   "message.noirm.mangekyo.strain.2": "La niebla ya no se va. Te duelen los ojos.",
   "message.noirm.mangekyo.strain.3": "El mundo se oscurece. Tus técnicas oculares se debilitan.",
   "message.noirm.mangekyo.strain.4": "Apenas ves. Tus técnicas oculares fallan.",
-  "message.noirm.mangekyo.strain.5": "Oscuridad. Estás ciego. Solo los ojos de otro Mangekyō pueden devolverte la vista.",
+  "message.noirm.mangekyo.strain.5": "Oscuridad. Estás ciego. Escucha: los pasos resuenan donde caen. Solo los ojos de otro Mangekyō pueden devolverte la vista.",
   "message.noirm.mangekyo.blind": "Tus ojos están ciegos; no se abren",
   "message.noirm.mangekyo.tsukuyomi.looked_away": "%s no te mira a los ojos",
   "message.noirm.mangekyo.tsukuyomi.caught": "Tsukuyomi: en este mundo, tres días pasan en un instante...",
@@ -7916,5 +7916,12 @@
   "message.noirm.crew_eye.mangekyo_opens.edge": "Al borde de la muerte, el Mangekyō de %1$s se abre.",
   "message.noirm.crew_eye.strain.1": "%1$s parpadea mucho. Se le empieza a nublar la vista.",
   "message.noirm.crew_eye.strain.2": "%1$s apenas ve. Solo usará su Mangekyō para seguir con vida.",
-  "message.noirm.crew_eye.strain.3": "Los ojos de %1$s se han apagado. Otro Mangekyō podría devolverles la luz."
+  "message.noirm.crew_eye.strain.3": "Los ojos de %1$s se han apagado. Otro Mangekyō podría devolverles la luz.",
+  "message.noirm.susanoo.no_room": "Aquí no tiene espacio para ponerse en pie.",
+  "hud.noirm.susanoo.1": "Susanoo · costillas",
+  "hud.noirm.susanoo.2": "Susanoo · esqueleto",
+  "hud.noirm.susanoo.3": "Susanoo · guerrero",
+  "hud.noirm.susanoo.worn": "Susanoo · ceñido",
+  "message.noirm.blind_fight.2": "Tus oídos han aprendido: oyes más lejos, y cuando preparan un golpe contra ti.",
+  "message.noirm.blind_fight.3": "Ya no necesitas ojos para pelear. Hasta a quien no se mueve lo oyes respirar."
 }

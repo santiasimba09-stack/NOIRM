@@ -15,7 +15,8 @@ public enum MangekyoAbility {
     TSUKUYOMI("tsukuyomi", 3, 8f),
     KAMUI("kamui", 2, 4f),
     KOTOAMATSUKAMI("kotoamatsukami", 1, 12f),
-    IZANAGI("izanagi", 1, 3f),
+    /** A forbidden art, not a gift: no eyes open with it any more (it is learned at the Naka shrine); old eyes keep it. */
+    IZANAGI("izanagi", 0, 3f),
     // the Mangekyō wave (docs/WAVE_MANGEKYO.md); new ones only at the end: the order is sent to clients
     /** Sasuke's right eye: gives the black flames a shape, or puts them out. */
     KAGUTSUCHI("kagutsuchi", 2, 4f),

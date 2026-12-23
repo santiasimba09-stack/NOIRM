@@ -447,7 +447,7 @@ public final class EyeArtsRenderer {
                 Vec3 p = hang(a, way, t, sag / pull).add(Mth.cos(wind) * 0.05, Mth.sin(wind) * 0.05, -Mth.cos(wind) * 0.05 * env);
                 Vec3 wide = way.cross(eye.subtract(p)).normalize().scale(0.034);
                 if (last != null) {
-                    int c = tone(Mth.cos(wind) > 0 ? 0xB00A1C : 0x5C0410, alpha);
+                    int c = tone(Mth.cos(wind) > 0 ? 0xB00A1C : 0x5C0410, alpha * clear(p, eye));
                     ribbon(out, m, last.add(side), last.subtract(side), p.subtract(wide), p.add(wide), c);
                 }
                 last = p;
@@ -457,9 +457,15 @@ public final class EyeArtsRenderer {
         int beads = Mth.clamp((int) (way.length() / 0.8), 3, 14);
         for (int i = 0; i < beads; i++) { // they slide toward the one who holds the cord
             float t = Mth.positiveModulo((i + 0.5f) / beads - time * 0.012f, 1f);
-            magatama(stack, out, hang(a, way, t, sag / pull).add(0, -0.1, 0), camera, 0.15f * Mth.clamp(Math.min(t, 1f - t) * 12f, 0f, 1f),
+            Vec3 at = hang(a, way, t, sag / pull).add(0, -0.14, 0);
+            magatama(stack, out, at, camera, 0.16f * Mth.clamp(Math.min(t, 1f - t) * 12f, 0f, 1f) * clear(at, eye),
                     Mth.sin(time * 0.16f + i * 1.7f) * 0.35f, alpha);
         }
+    }
+
+    /** 0 right at the viewer's eyes (their own cord mustn't fill their view), 1 from two blocks on. */
+    private static float clear(Vec3 at, Vec3 eye) {
+        return Mth.clamp((float) at.distanceTo(eye) - 1f, 0f, 1f);
     }
 
     private static Vec3 hang(Vec3 a, Vec3 way, float t, float sag) {
@@ -476,25 +482,38 @@ public final class EyeArtsRenderer {
         stack.mulPose(camera.rotation());
         stack.mulPose(Axis.ZP.rotation(swing));
         Matrix4f m = stack.last().pose();
-        int dark = tone(0x3A0008, alpha), red = tone(0xD81028, alpha);
-        for (int i = 0; i < 14; i++) {
+        int dark = tone(0x4A0610, alpha), red = tone(0xD81028, alpha), hole = tone(0x140003, alpha);
+        float h = r * 0.55f;
+        for (int i = 0; i < 14; i++) { // the head, pierced for the string
             float t0 = Mth.TWO_PI * i / 14, t1 = Mth.TWO_PI * (i + 1) / 14;
-            plane(out, m, t0, t1, 0, r, 0f, red, dark);
-            plane(out, m, t0, t1, 0, r * 0.24f, 0.012f, tone(0x140003, alpha), tone(0x140003, alpha));
+            wheel(out, m, h, t0, t1, h * 0.36f, h, 0f, red, dark);
+            wheel(out, m, h, t0, t1, 0, h * 0.36f, 0f, hole, hole);
         }
-        float px = r * 0.98f, py = 0, w0 = r * 0.62f;
-        for (int j = 1; j <= 7; j++) { // the tail curls under the head
-            float t = j / 7f, turn = -t * 2.1f, far = r * (1.0f + 0.35f * t);
-            float x = Mth.cos(turn) * far - r * 0.25f * t, y = Mth.sin(turn) * far, w1 = r * 0.62f * (1f - t * 0.92f);
-            float nx = Mth.cos(turn), ny = Mth.sin(turn);
-            float ox = Mth.cos(-(j - 1) / 7f * 2.1f), oy = Mth.sin(-(j - 1) / 7f * 2.1f);
-            quad(out, m, px - ox * w0, py - oy * w0, 0.004f, px, py, 0.004f, x, y, 0.004f, x - nx * w1, y - ny * w1, 0.004f, j < 4 ? red : dark);
-            px = x;
-            py = y;
-            w0 = w1;
+        float lastY = 0, lastIn = 0, lastOut = 0;
+        for (int j = 0; j <= 12; j++) { // the curl: the right half of a great circle with a lesser one bitten out of it
+            float turn = Mth.HALF_PI - Mth.PI * j / 12, y = 2 * h * Mth.sin(turn), ex = 2 * h * Mth.cos(turn);
+            float in = y >= 0 ? 0 : Mth.sqrt(Math.max(0, h * h - (y + h) * (y + h)));
+            if (j > 0) {
+                float z = j <= 6 ? -0.004f : 0f;
+                vertex(out, m, lastIn, lastY, z, red);
+                vertex(out, m, lastOut, lastY, z, dark);
+                vertex(out, m, ex, y, z, dark);
+                vertex(out, m, in, y, z, red);
+            }
+            lastY = y;
+            lastIn = in;
+            lastOut = ex;
         }
-        plane(out, m, 1.7f, 2.9f, r * 0.55f, r * 0.75f, 0.014f, tone(0xFFB0B8, alpha), tone(0xFFB0B8, alpha * 0.4f));
+        wheel(out, m, h, 1.9f, 2.9f, h * 0.6f, h * 0.78f, 0.006f, tone(0xFFC0C8, alpha), tone(0xFFC0C8, alpha * 0.5f));
         stack.popPose();
+    }
+
+    /** {@link #plane} round a middle {@code up} the y axis. */
+    private static void wheel(VertexConsumer out, Matrix4f m, float up, float t0, float t1, float in, float ex, float z, int inner, int outer) {
+        vertex(out, m, Mth.cos(t0) * in, up + Mth.sin(t0) * in, z, inner);
+        vertex(out, m, Mth.cos(t1) * in, up + Mth.sin(t1) * in, z, inner);
+        vertex(out, m, Mth.cos(t1) * ex, up + Mth.sin(t1) * ex, z, outer);
+        vertex(out, m, Mth.cos(t0) * ex, up + Mth.sin(t0) * ex, z, outer);
     }
 
     private static void ribbon(VertexConsumer out, Matrix4f m, Vec3 a, Vec3 b, Vec3 c, Vec3 d, int color) {

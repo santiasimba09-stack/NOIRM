@@ -5,6 +5,9 @@ import com.noirm.Noirm;
 import com.noirm.ally.AllyPackets;
 import com.noirm.ally.CrewEyes;
 import com.noirm.ally.CrewFusion;
+import com.noirm.ally.CrewMangekyo;
+import com.noirm.dojutsu.Mangekyo;
+import com.noirm.dojutsu.MangekyoNpcs;
 import com.noirm.ally.Order;
 import com.noirm.clan.Clan;
 import com.noirm.clan.ClanData;
@@ -120,6 +123,56 @@ public final class CrewPowersGameTests {
         helper.assertTrue(CrewEyes.comradeInDanger(leader) == 1, "later, open eyes deepen");
         helper.assertTrue(ally.allyState().eyeXp() >= before + CrewEyes.DANGER_XP - 1e-3, "by " + CrewEyes.DANGER_XP);
         stranger.discard();
+        clear(helper);
+    }
+
+    /** Devoted to you and born Uchiha, a crew mate who sees a friend fall opens the Mangekyō; its eyes wear out, and another's give them light again. */
+    @GameTest(template = "empty", batch = EYES)
+    public static void aCrewMateOpensTheMangekyoWearsItOutAndMakesItEternal(GameTestHelper helper) {
+        Player leader = leader(helper);
+        SparringNinja ally = ally(helper, leader, "uchiha", 0.5f);
+        SparringNinja mate = ally(helper, leader, "senju", 2.5f);
+        ally.setSharinganStage(3);
+        ally.setRespect(Mangekyo.BOND_RESPECT - 1);
+        helper.assertTrue(CrewMangekyo.saw(mate, null) == 0, "not without real devotion");
+        ally.setRespect(Mangekyo.BOND_RESPECT);
+        helper.assertTrue(CrewMangekyo.saw(mate, ally) == 0, "not for one they killed themselves");
+        helper.assertTrue(CrewMangekyo.saw(mate, null) == 1, "the loss opens it");
+        helper.assertTrue(MangekyoNpcs.hasMangekyo(ally) && ally.mangekyoLook() > 0, "a Mangekyō, and it shows");
+        helper.assertTrue(ally.knownJutsu().contains(Mangekyo.SUSANOO), "born Uchiha: Susanoo comes with it");
+        helper.assertTrue(CrewMangekyo.saw(leader, null) == 0, "only once");
+
+        CrewMangekyo.strain(ally, 40f);
+        near(helper, 40f, MangekyoNpcs.strain(ally), "each use costs sight");
+        helper.assertTrue(ally.eyeStrain() == 40, "and it shows round their eyes");
+        CrewMangekyo.strain(ally, 45f);
+        helper.assertTrue(MangekyoNpcs.spares(ally), "nearly blind and unhurt, they spare them");
+        ally.setHealth(ally.getMaxHealth() * 0.2f);
+        helper.assertFalse(MangekyoNpcs.spares(ally), "not when it's life or death");
+        CrewMangekyo.strain(ally, 40f);
+        helper.assertTrue(MangekyoNpcs.isBlind(ally) && ally.mangekyoLook() == 0 && ally.activeSharinganStage() == 0, "the eyes go dark");
+        helper.assertTrue(ally.knownJutsu().stream().noneMatch(Mangekyo::isMangekyoJutsu), "with everything they could do");
+
+        ItemStack eye = new EyeInfo(3, true, 1, MangekyoAbility.AMATERASU, MangekyoAbility.TSUKUYOMI, 0x3060FF, 70f, "Itachi").toStack();
+        helper.assertTrue(CrewEyes.giveEye(leader, ally, eye) == CrewEyes.Outcome.ETERNAL && eye.isEmpty(), "another's Mangekyō takes");
+        helper.assertTrue(MangekyoNpcs.isEternal(ally) && ally.activeSharinganStage() == 3 && ally.eyeStrain() == 0, "Eternal: the light is back");
+        helper.assertTrue(ally.knownJutsu().contains(MangekyoAbility.AMATERASU.jutsu()), "with the donor's arts");
+        CrewMangekyo.strain(ally, 50f);
+        helper.assertTrue(ally.eyeStrain() == 0, "and it never wears again");
+        clear(helper);
+    }
+
+    /** A crew mate of another clan can carry a Mangekyō: it wears half again as fast and raises no Susanoo. */
+    @GameTest(template = "empty", batch = EYES)
+    public static void aSenjuCrewMateCarriesAMangekyoAtAPrice(GameTestHelper helper) {
+        Player leader = leader(helper);
+        SparringNinja ally = ally(helper, leader, "senju", 1.5f);
+        ItemStack eye = new EyeInfo(3, true, 0, MangekyoAbility.AMATERASU, MangekyoAbility.TSUKUYOMI, 0x3060FF, 10f, "Shisui").toStack();
+        helper.assertTrue(CrewEyes.giveEye(leader, ally, eye) == CrewEyes.Outcome.MANGEKYO, "it takes");
+        helper.assertTrue(ally.knownJutsu().contains(MangekyoAbility.AMATERASU.jutsu()) && !ally.knownJutsu().contains(Mangekyo.SUSANOO), "its arts, but no Susanoo");
+        near(helper, 10f, MangekyoNpcs.strain(ally), "as worn as it was");
+        CrewMangekyo.strain(ally, 10f);
+        near(helper, 10f + 10f * Mangekyo.TRANSPLANT_STRAIN, MangekyoNpcs.strain(ally), "and it wears faster");
         clear(helper);
     }
 

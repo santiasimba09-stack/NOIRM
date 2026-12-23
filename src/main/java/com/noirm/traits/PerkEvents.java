@@ -245,8 +245,22 @@ public final class PerkEvents {
     private static void regen(LivingEntity entity, float perSecond, boolean fed) {
         if (perSecond > 0f && fed && entity.isAlive() && entity.getHealth() < entity.getMaxHealth()) {
             entity.heal(perSecond);
-        } else if (perSecond < 0f && entity.isAlive() && entity.getHealth() > 2f) {
-            entity.setHealth(Math.max(2f, entity.getHealth() + perSecond)); // a sickly body loses a little, never below a heart
+        } else if (perSecond < 0f && entity.isAlive()) {
+            ILL.merge(entity, -perSecond, (was, more) -> Math.min(MAX_ILLNESS, was + more));
+        }
+    }
+
+    /** What a sickly body owes: taken out of its next healing (taken as health it would jolt the screen like a blow, every second). */
+    private static final Map<LivingEntity, Float> ILL = com.noirm.data.BodyMaps.weak();
+    private static final float MAX_ILLNESS = 3f;
+
+    @SubscribeEvent
+    public static void illHeals(net.minecraftforge.event.entity.living.LivingHealEvent event) {
+        Float owed = ILL.get(event.getEntity());
+        if (owed != null && owed > 0f && !event.getEntity().level().isClientSide()) {
+            float taken = Math.min(owed, event.getAmount() * 0.5f); // it always heals a little
+            ILL.put(event.getEntity(), owed - taken);
+            event.setAmount(event.getAmount() - taken);
         }
     }
 

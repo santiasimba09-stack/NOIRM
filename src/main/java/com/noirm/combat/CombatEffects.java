@@ -398,6 +398,10 @@ final class CombatEffects {
             return;
         }
         Vec3 at = s.contact;
+        if (s.kind == Struggle.Kind.GIANT) {
+            com.noirm.dojutsu.SusanooClash.effects(level, s.a, s.b, at, 0, s.meter());
+            return;
+        }
         level.sendParticles(ParticleTypes.FLASH, at.x, at.y, at.z, 1, 0, 0, 0, 0);
         level.sendParticles(ParticleTypes.CRIT, at.x, at.y, at.z, 24, 0.2, 0.2, 0.2, 0.6);
         level.playSound(null, at.x, at.y, at.z, s.kind == Struggle.Kind.WEAPON ? SoundEvents.ANVIL_LAND : NoirmSounds.SWING_HEAVY.get(),
@@ -412,6 +416,10 @@ final class CombatEffects {
             return;
         }
         Vec3 at = s.contact;
+        if (s.kind == Struggle.Kind.GIANT) {
+            com.noirm.dojutsu.SusanooClash.effects(level, s.a, s.b, at, s.age, s.meter());
+            return;
+        }
         level.sendParticles(s.kind == Struggle.Kind.JUTSU ? ParticleTypes.ELECTRIC_SPARK : ParticleTypes.CRIT,
                 at.x, at.y, at.z, 6, 0.15, 0.15, 0.15, 0.35);
         if (s.age % 9 == 0) {

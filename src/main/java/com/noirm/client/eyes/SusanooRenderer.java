@@ -11,6 +11,7 @@ import com.noirm.client.model.BbModels;
 import com.noirm.dojutsu.Susanoo;
 import com.noirm.dojutsu.SusanooArms;
 import com.noirm.dojutsu.SusanooMove;
+import com.noirm.dojutsu.SusanooRoom;
 import com.noirm.dojutsu.SusanooPackets;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -46,6 +47,9 @@ public final class SusanooRenderer {
     /** How big the model is drawn at each stage (the warrior's helmet tops 7.5 blocks), and worn close. */
     private static final float[] SCALE = {0.5f, 0.6f, 0.8f, 1f};
     private static final float WORN_SCALE = 0.3f;
+    /** Not drawn further off than this; from this far without its outline (it would only shimmer). */
+    private static final double MAX_DISTANCE = 176, DETAIL_DISTANCE = 56;
+    private static boolean distant;
     /** Ticks a stage takes to form, and to come apart. */
     private static final float FORM = 26f, FADE = 14f;
     /** In your own first person: what's round your eyes is faint, and what would sit on them isn't drawn. */
@@ -92,6 +96,13 @@ public final class SusanooRenderer {
             }
             Entity entity = mc.level.getEntity(entry.getKey());
             if (entity instanceof LivingEntity living) {
+                Vec3 at = entity.getPosition(partial);
+                double far = at.distanceToSqr(eye);
+                if (far > MAX_DISTANCE * MAX_DISTANCE || !event.getFrustum().isVisible(new net.minecraft.world.phys.AABB(
+                        at.x - 5, at.y - 0.5, at.z - 5, at.x + 5, at.y + 9, at.z + 5))) {
+                    continue; // out of sight: nothing to draw
+                }
+                distant = far > DETAIL_DISTANCE * DETAIL_DISTANCE;
                 boolean own = entity == mc.getCameraEntity() && !event.getCamera().isDetached();
                 giant(model, stack, buffers, living, state, eye, partial, own);
             } else if (state.gone >= 0) {
@@ -121,6 +132,14 @@ public final class SusanooRenderer {
         scale = Mth.lerp(smooth(s.wornAmount), scale, WORN_SCALE);
         float body = entity.getBbHeight() / 1.8f;
         scale *= body;
+        if (s.stage > 0 && s.wornAmount < 0.5f) {
+            if (time - s.roomAt > 4) { // a low roof: it stands smaller
+                s.roomAt = now;
+                float want = SusanooRoom.HEIGHT[s.stage];
+                s.room = Mth.clamp(SusanooRoom.above(entity, want) / want, 0.45f, 1f);
+            }
+            scale *= s.roomShown;
+        }
 
         model.resetPose();
         show(model, formed, s, own);
@@ -143,7 +162,7 @@ public final class SusanooRenderer {
         setAll(model, ARMOUR, false);
         setAll(model, WEAPONS, false);
         if (s.wornAmount <= 0.5f) {
-            draw(model, stack, buffers, s.color, alpha, cracks, WHOLE, at.subtract(eye), !own);
+            draw(model, stack, buffers, s.color, alpha, cracks, WHOLE, at.subtract(eye), !own && !distant);
         }
         if (s.stage >= 2 && s.wornAmount < 0.5f) {
             bare = true;
@@ -165,7 +184,7 @@ public final class SusanooRenderer {
                 }
                 setAll(model, WEAPONS, false);
             }
-            draw(model, stack, buffers, s.color, alpha, cracks, grown(formed[3], tall), at.subtract(eye), !own);
+            draw(model, stack, buffers, s.color, alpha, cracks, grown(formed[3], tall), at.subtract(eye), !own && !distant);
         }
         stack.popPose();
         model.resetPose();
@@ -177,6 +196,7 @@ public final class SusanooRenderer {
         s.lastFrame = millis;
         s.guardAmount = Mth.clamp(s.guardAmount + (s.guard ? 0.28f : -0.2f) * dt, 0f, 1f);
         s.wornAmount = Mth.clamp(s.wornAmount + (s.worn ? 0.12f : -0.12f) * dt, 0f, 1f);
+        s.roomShown += (s.room - s.roomShown) * (1f - (float) Math.pow(0.86, dt));
         float want = s.worn ? Mth.rotLerp(partial, entity.yBodyRotO, entity.yBodyRot) : entity.getViewYRot(partial);
         // so large a body turns a moment after the eyes do
         s.yaw = Float.isNaN(s.yaw) || s.worn ? want : s.yaw + Mth.wrapDegrees(want - s.yaw) * (1f - (float) Math.pow(0.55, dt));

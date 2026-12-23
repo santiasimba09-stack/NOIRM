@@ -53,6 +53,10 @@ public final class EyeHud {
             pattern(g, x, y, s, EyeSide.RIGHT, t);
             pattern(g, x + W + GAP, y, s, EyeSide.LEFT, t);
         }
+        ClientSusanoo.State giant = ClientSusanoo.of(mc.player.getId());
+        if (giant != null) {
+            susanoo(g, mc, giant, x, y - (growth.shockSeconds() > 0 ? 36 : 25), t);
+        }
         int textX = eyes ? x + 2 * W + GAP + 5 : x;
         int line = y + 1;
         if (growth.shockSeconds() > 0) { // the timing shock, with the time it still lasts
@@ -73,6 +77,32 @@ public final class EyeHud {
         }
         if ((s.stored() > 0 || s.captives() > 0) && line < y + H + 4) {
             g.drawString(mc.font, Component.translatable("hud.noirm.eyes.holding", s.captives(), s.stored()), textX, line, 0x8A8AA8, true);
+        }
+    }
+
+    /** Your Susanoo: its stage and what strength it has left, in its own colour, cracking as it goes. */
+    private static void susanoo(GuiGraphics g, Minecraft mc, ClientSusanoo.State s, int x, int y, float t) {
+        int w = 92, color = 0xFF000000 | s.color;
+        float left = Mth.clamp(s.health / 100f, 0f, 1f);
+        Component name = Component.translatable(s.worn ? "hud.noirm.susanoo.worn" : "hud.noirm.susanoo." + s.stage);
+        g.drawString(mc.font, name, x, y, com.noirm.client.ui.Theme.mix(color, 0xFFFFFFFF, 0.55f), true);
+        int by = y + 11;
+        g.fill(x - 1, by - 1, x + w + 1, by + 6, 0xB0000000);
+        int end = x + Math.round(w * left);
+        boolean low = left < 0.3f;
+        float beat = low ? 0.5f + 0.5f * Mth.sin(t * 0.5f) : 1f;
+        g.fillGradient(x, by, end, by + 5, com.noirm.client.ui.Theme.mix(color, 0xFFFFFFFF, 0.45f * beat), com.noirm.client.ui.Theme.mix(color, 0xFF000000, 0.35f));
+        for (int i = 0; i < 7; i++) { // it cracks as it weakens
+            int cx = x + 8 + i * 12 + (i * 5) % 4;
+            if (cx < end && left < 0.95f - i * 0.11f) {
+                g.fill(cx, by, cx + 1, by + 2, 0xD0000000);
+                g.fill(cx + 1, by + 2, cx + 2, by + 4, 0xD0000000);
+                g.fill(cx, by + 4, cx + 1, by + 5, 0xD0000000);
+            }
+        }
+        if (s.guard) {
+            g.fill(x - 1, by - 1, x + w + 1, by, 0xFFFFFFFF);
+            g.fill(x - 1, by + 5, x + w + 1, by + 6, 0xFFFFFFFF);
         }
     }
 

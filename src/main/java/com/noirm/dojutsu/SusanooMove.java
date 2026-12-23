@@ -21,7 +21,9 @@ public enum SusanooMove {
     CLEAVE(22, 11, 0, 0, 28f, 1.6f, 50f),
     SHOOT(26, 17, 0, 0, 38f, 1.2f, 50f),
     THROW(20, 10, 0, 0, 24f, 1.2f, 40f),
-    VOLLEY(22, 8, 0, 0, 9f, 0.4f, 14f);
+    VOLLEY(22, 8, 0, 0, 9f, 0.4f, 14f),
+    /** Weapons locked with another Susanoo ({@link SusanooClash}): held until one gives way. */
+    LOCK(46, 4, 0, 0, 0, 0, 0);
 
     public final int ticks, hit;
     public final float reach, arc, damage, knockback, posture;
@@ -34,6 +36,11 @@ public enum SusanooMove {
         this.damage = damage;
         this.knockback = knockback;
         this.posture = posture;
+    }
+
+    /** A blow of the arm or the blade: two of them can meet. */
+    public boolean meets() {
+        return arc > 0 && this != GRAB && this != SEAL;
     }
 
     public static SusanooMove byIndex(int index) {

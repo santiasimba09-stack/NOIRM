@@ -8,6 +8,8 @@ import net.minecraft.nbt.CompoundTag;
  */
 public final class EyeArts {
     private int susanooXp;
+    /** What fighting without sight has taught the ears ({@link BlindFight}). */
+    private int hearingXp;
     /** The world day Kotoamatsukami was last used; -1: never. */
     private long kotoDay = -1;
     /** The donor's abilities, living on in Eternal eyes. */
@@ -26,6 +28,14 @@ public final class EyeArts {
 
     public void addSusanooXp(int xp) {
         setSusanooXp(susanooXp + xp);
+    }
+
+    public int hearingXp() {
+        return hearingXp;
+    }
+
+    public void addHearingXp(int xp) {
+        hearingXp = Math.max(0, hearingXp + xp);
     }
 
     public long kotoDay() {
@@ -56,6 +66,7 @@ public final class EyeArts {
     public CompoundTag save() {
         CompoundTag tag = new CompoundTag();
         tag.putInt("SusanooXp", susanooXp);
+        tag.putInt("HearingXp", hearingXp);
         tag.putLong("KotoDay", kotoDay);
         tag.putString("DonorLeft", donorLeft == null ? "" : donorLeft.key());
         tag.putString("DonorRight", donorRight == null ? "" : donorRight.key());
@@ -64,6 +75,7 @@ public final class EyeArts {
 
     public void load(CompoundTag tag) {
         susanooXp = Math.max(0, tag.getInt("SusanooXp"));
+        hearingXp = Math.max(0, tag.getInt("HearingXp"));
         kotoDay = tag.contains("KotoDay") ? tag.getLong("KotoDay") : -1;
         donorLeft = MangekyoAbility.byKey(tag.getString("DonorLeft"));
         donorRight = MangekyoAbility.byKey(tag.getString("DonorRight"));

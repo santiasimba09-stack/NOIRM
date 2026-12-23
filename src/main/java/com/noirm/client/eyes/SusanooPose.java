@@ -46,6 +46,9 @@ final class SusanooPose {
                     : new float[] {118, 62, 40, 82, 0, 60, 48, -10, 12, 36, 0, 40, -46, -4, 0};
             case VOLLEY -> strike ? new float[] {86, -4, 10, 6, 40, -4, 86, -4, 10, 6, 40, -4, 0, 8, 6}
                     : new float[] {40, 20, 50, 70, 0, 20, 40, 20, 50, 70, 0, 20, 0, -8, -6};
+            // both hands on the weapon, leaning into the other's
+            case LOCK -> strike ? new float[] {104, -30, 4, 44, -20, 92, 98, -34, 4, 50, -14, 92, 0, 20, 10}
+                    : new float[] {150, -14, 8, 50, 10, 92, 140, -14, 8, 56, 8, 92, 0, -8, -8};
             case NONE -> IDLE;
         };
     }
@@ -76,6 +79,12 @@ final class SusanooPose {
                 float back = (tick - move.hit - 3f) / Math.max(1f, move.ticks - move.hit - 3f);
                 blend(out, key(move, true), 1f - ease(Mth.clamp(back, 0f, 1f)));
             }
+        }
+        if (move == SusanooMove.LOCK && tick > move.hit && tick < move.ticks) { // it strains against the other
+            float strain = Mth.sin(tick * 1.9f) * 2.2f + Mth.sin(tick * 3.7f) * 1.2f;
+            out[0] += strain;
+            out[6] += strain;
+            out[13] += Mth.sin(tick * 0.35f) * 3.5f;
         }
         float calm = move == SusanooMove.NONE ? 1f : 0.3f; // it breathes
         float b = Mth.sin(time * 1.5f) * calm;

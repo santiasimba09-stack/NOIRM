@@ -24,7 +24,26 @@ public final class EyeArtPackets {
                 .encoder(Orb::encode).decoder(Orb::decode).consumerMainThread(Orb::handle).add();
         channel.messageBuilder(Crows.class, id++, NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(Crows::encode).decoder(Crows::decode).consumerMainThread(Crows::handle).add();
+        channel.messageBuilder(Hearing.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(Hearing::encode).decoder(Hearing::decode).consumerMainThread(Hearing::handle).add();
         return id;
+    }
+
+    /** You are without sight; how well you hear ({@link BlindFight}), and whether it is your eyes that are gone. Sent every second of it. */
+    public record Hearing(int level, boolean eyesGone) {
+        void encode(FriendlyByteBuf buf) {
+            buf.writeByte(level);
+            buf.writeBoolean(eyesGone);
+        }
+
+        static Hearing decode(FriendlyByteBuf buf) {
+            return new Hearing(buf.readByte(), buf.readBoolean());
+        }
+
+        void handle(Supplier<NetworkEvent.Context> context) {
+            DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> ClientEyeArts.hearing(this));
+            context.get().setPacketHandled(true);
+        }
     }
 
     /** Black flames cling to {@code entity} for {@code ticks} more (0: they are out). */

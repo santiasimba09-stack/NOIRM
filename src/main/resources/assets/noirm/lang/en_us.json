@@ -833,7 +833,7 @@
   "message.noirm.mangekyo.strain.2": "The blur doesn't go away anymore. Your eyes ache.",
   "message.noirm.mangekyo.strain.3": "The world is dimming. Your eye techniques are weakening.",
   "message.noirm.mangekyo.strain.4": "You can barely see. Your eye techniques are failing.",
-  "message.noirm.mangekyo.strain.5": "Darkness. You are blind. Only another Mangekyō's eyes can give you sight again.",
+  "message.noirm.mangekyo.strain.5": "Darkness. You are blind. Listen: steps ring where they fall. Only another Mangekyō's eyes can give you sight again.",
   "message.noirm.mangekyo.blind": "Your eyes are blind; they won't open",
   "message.noirm.mangekyo.tsukuyomi.looked_away": "%s isn't meeting your eyes",
   "message.noirm.mangekyo.tsukuyomi.caught": "Tsukuyomi: in this world, three days pass in a moment...",
@@ -7916,5 +7916,12 @@
   "message.noirm.crew_eye.mangekyo_opens.edge": "At the edge of death, %1$s's Mangekyō opens.",
   "message.noirm.crew_eye.strain.1": "%1$s blinks a lot. Their sight has begun to blur.",
   "message.noirm.crew_eye.strain.2": "%1$s can hardly see. They will only use their Mangekyō to stay alive.",
-  "message.noirm.crew_eye.strain.3": "%1$s's eyes have gone dark. Another Mangekyō could give them light again."
+  "message.noirm.crew_eye.strain.3": "%1$s's eyes have gone dark. Another Mangekyō could give them light again.",
+  "message.noirm.susanoo.no_room": "There is no room here for it to stand.",
+  "hud.noirm.susanoo.1": "Susanoo · ribs",
+  "hud.noirm.susanoo.2": "Susanoo · skeleton",
+  "hud.noirm.susanoo.3": "Susanoo · warrior",
+  "hud.noirm.susanoo.worn": "Susanoo · worn close",
+  "message.noirm.blind_fight.2": "Your ears have learned: you hear further, and a blow drawn back against you.",
+  "message.noirm.blind_fight.3": "You no longer need eyes to fight. Even whoever stands still, you hear them breathe."
 }

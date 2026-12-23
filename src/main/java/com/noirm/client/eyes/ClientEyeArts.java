@@ -72,6 +72,20 @@ public final class ClientEyeArts {
         }
     }
 
+    private static EyeArtPackets.Hearing hearing;
+    private static long heardAt;
+
+    public static void hearing(EyeArtPackets.Hearing packet) {
+        checkWorld();
+        hearing = packet;
+        heardAt = now();
+    }
+
+    /** How well you hear, blind because your eyes have gone dark (1–3); 0 if they haven't. */
+    public static int blindLevel() {
+        return hearing == null || !hearing.eyesGone() || now() - heardAt > 50 ? 0 : hearing.level();
+    }
+
     public static void flames(int entity, int ticks) {
         checkWorld();
         put(FLAMES, entity, 0, ticks);

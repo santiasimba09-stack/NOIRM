@@ -317,6 +317,14 @@ public class NinjaFightGoal extends Goal {
         if (com.noirm.aburame.AburameFightGoal.tick(ninja, target, distance)) {
             return; // an Aburame fights at range, with insects (docs/ABURAME.md, 2.11)
         }
+        var giants = com.noirm.dojutsu.SusanooTactics.tick(ninja, target, distance);
+        if (giants != com.noirm.dojutsu.SusanooTactics.Answer.NONE) { // a Susanoo on the field changes the fight
+            combo.clear();
+            if (giants == com.noirm.dojutsu.SusanooTactics.Answer.JUTSU) {
+                thinkJutsu(target, distance, false);
+            }
+            return;
+        }
 
         // Badly hurt crew mates back off to recover, guard up, and only throw jutsu from range.
         if (com.noirm.ally.AllyMind.shouldRetreat(ninja)) {
