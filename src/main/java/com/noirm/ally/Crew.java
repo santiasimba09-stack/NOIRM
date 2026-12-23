@@ -103,6 +103,9 @@ public final class Crew {
 
     /** A player brought {@code ninja} low: they stop fighting and wait to be invited. */
     public static void yieldTo(SparringNinja ninja, Player victor) {
+        if (com.noirm.regent.Regent.isHe(ninja)) {
+            return; // a pressure point doesn't end that fight
+        }
         if (com.noirm.clanlife.NightVisits.onlyCrows(ninja, victor)) {
             return; // it was never him
         }

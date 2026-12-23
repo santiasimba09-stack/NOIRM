@@ -49,6 +49,8 @@ import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -61,6 +63,7 @@ import net.minecraftforge.event.entity.EntityJoinLevelEvent;
 import net.minecraftforge.event.entity.living.LivingAttackEvent;
 import net.minecraftforge.event.entity.living.LivingDamageEvent;
 import net.minecraftforge.event.entity.living.LivingDeathEvent;
+import net.minecraftforge.event.entity.living.MobSpawnEvent;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import net.minecraftforge.event.server.ServerStoppedEvent;
 import net.minecraftforge.eventbus.api.EventPriority;
@@ -93,14 +96,14 @@ public final class Regent {
     public static final float STRENGTH = 285f;
     /** Of {@link NinjaClass} power: from here the letter comes; so does it to whoever's own giant has reached the warrior. */
     public static final float WORTHY = 45f;
-    public static final int REWARD = 15000, NEAR = 110, FIELD = 62;
+    public static final int REWARD = 15000, NEAR = 110, FIELD = 62, GREETS = 6;
     /** What a broken seal takes from a giant beside it, of its whole strength, and how long he stands dazed. */
     public static final float SEAL_BITES = 0.3f;
     public static final int DAZED = 60;
     /** The burning ring that runs out from the fan: how fast, how far, what it does to whoever doesn't jump. */
     public static final double RING_SPEED = 0.55, RING_FAR = 27;
     public static final float RING_DAMAGE = 9f;
-    public static final int COLOR = 0xB9C4D6;
+    public static final int COLOR = 0x7E90BC;
     private static final int LAID_A_TICK = 70;
     private static final ResourceLocation RAISE = Noirm.id("cast_release");
 
@@ -122,6 +125,7 @@ public final class Regent {
         public long since;
         final ServerBossEvent bar = new ServerBossEvent(Component.translatable("regent.noirm.name"), BossEvent.BossBarColor.WHITE, BossEvent.BossBarOverlay.NOTCHED_10);
         final List<Ring> rings = new ArrayList<>();
+        final Set<UUID> greeted = new HashSet<>();
         final boolean[] broken = new boolean[AshArena.STONES.length];
         long nextArt, plants = -1, nextStars, raises, alone;
         boolean storm, dreamt, joins;
@@ -187,12 +191,19 @@ public final class Regent {
 
     /** Lays so many columns now ({@link Integer#MAX_VALUE}: all of it, for the command and the tests). */
     public static void lay(ServerLevel level, AshField field, int columns) {
+        if (field.built()) {
+            return;
+        }
         if (!field.hasFloor()) {
             field.setFloor(AshArena.floor(level, field.centre(level)));
         }
         int laid = AshArena.lay(level, field.centre(level), field.laid(), Math.min(columns, AshArena.size()));
         if (laid >= AshArena.size()) {
             AshArena.blades(level, field.centre(level));
+            // whoever the land came with has moved on: nobody lives in the ash
+            BlockPos c = field.centre(level);
+            level.getEntitiesOfClass(Mob.class, new AABB(c).inflate(AshArena.EDGE + 12, 50, AshArena.EDGE + 12), e -> !e.isPersistenceRequired()
+                    && (e.getSpawnType() == MobSpawnType.CHUNK_GENERATION || e.getSpawnType() == MobSpawnType.NATURAL)).forEach(Entity::discard);
             laid = AshField.BUILT;
         }
         field.setLaid(laid);
@@ -466,7 +477,12 @@ public final class Regent {
             } else if (!he.isPassenger() && in > 10) {
                 rest(field, he); // (the seat lets go of everybody after a while)
             } else if (in % 5 == 0) {
-                near.stream().filter(p -> p.distanceToSqr(he) < 400).min(Comparator.comparingDouble(p -> p.distanceToSqr(he))).ifPresent(p -> look(he, p.getEyePosition()));
+                near.stream().filter(p -> p.distanceToSqr(he) < 400).min(Comparator.comparingDouble(p -> p.distanceToSqr(he))).ifPresent(p -> {
+                    look(he, p.getEyePosition());
+                    if (p.distanceToSqr(he) < GREETS * GREETS && !p.isCreative() && m.greeted.add(p.getUUID())) {
+                        spoken(p, false); // he speaks first to whoever comes that close
+                    }
+                });
             }
             return;
         }
@@ -903,6 +919,7 @@ public final class Regent {
         ServerPlayer first = null;
         for (ServerPlayer p : near) {
             first = first == null || p.getUUID().equals(m.by) ? p : first;
+            com.noirm.training.KillXp.onDefeated(p, m.he);
             int pay = NoirmConfig.ryoReward(REWARD);
             Ryo.give(p, pay);
             p.sendSystemMessage(Component.translatable("regent.noirm.paid", Ryo.text(pay)).withStyle(ChatFormatting.GOLD));
@@ -923,6 +940,8 @@ public final class Regent {
                 level.getChunk((c.getX() >> 4) + x, (c.getZ() >> 4) + z);
             }
         }
+        AshArena.clearBlades(level, c);
+        field.setLaid(0); // (whole again, whatever fell on it the last time)
         lay(level, field, Integer.MAX_VALUE);
         c = field.centre(level);
         player.teleportTo(level, c.getX() + 0.5, c.getY(), c.getZ() + 31.5, 180f, 0f);
@@ -1007,6 +1026,16 @@ public final class Regent {
                 now.he.discard();
             }
             now = null;
+        }
+    }
+
+    /** Nothing is born in the ash: no monsters, no beasts, no patrols. */
+    @SubscribeEvent
+    public static void regentAlone(MobSpawnEvent.FinalizeSpawn event) {
+        MobSpawnType how = event.getSpawnType();
+        if ((how == MobSpawnType.NATURAL || how == MobSpawnType.PATROL || how == MobSpawnType.REINFORCEMENT)
+                && AshField.quiet(event.getLevel().getLevel(), event.getEntity().blockPosition())) {
+            event.setSpawnCancelled(true);
         }
     }
 

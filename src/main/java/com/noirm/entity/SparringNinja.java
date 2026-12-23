@@ -697,7 +697,8 @@ public class SparringNinja extends PathfinderMob implements CombatStats, CombatL
 
     /** Whether this ninja can be beaten into joining (not clones, not cloaked jinchūriki, not crew). */
     protected boolean canYield() {
-        return leader == null && !isCloaked() && !isSimCopy(); // copies fight until they break apart
+        return leader == null && !isCloaked() && !isSimCopy() // copies fight until they break apart
+                && !com.noirm.regent.Regent.isHe(this); // (his fight ends in his own way)
     }
 
     @Override

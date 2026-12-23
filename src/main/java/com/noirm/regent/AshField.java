@@ -57,7 +57,7 @@ public final class AshField extends SavedData {
     }
 
     /** Its floor's height is known from now on. */
-    void setFloor(int y) {
+    public void setFloor(int y) {
         centre = new BlockPos(centre.getX(), y, centre.getZ());
         level = true;
         setDirty();
@@ -107,6 +107,15 @@ public final class AshField extends SavedData {
 
     public boolean holds(Vec3 at, double wide) {
         return centre != null && Math.abs(at.y - centre.getY()) < 60 && at.subtract(Vec3.atCenterOf(centre)).multiply(1, 0, 1).lengthSqr() < wide * wide;
+    }
+
+    /** Is {@code at} on the laid field or its rim? Nobody else wanders in there. */
+    public static boolean quiet(ServerLevel level, BlockPos at) {
+        if (level.dimension() != net.minecraft.world.level.Level.OVERWORLD) {
+            return false;
+        }
+        AshField field = of(level);
+        return field.built() && field.holds(Vec3.atCenterOf(at), AshArena.EDGE + 40);
     }
 
     // ---------------------------------------------------------------- where

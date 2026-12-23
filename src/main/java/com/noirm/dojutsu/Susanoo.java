@@ -322,9 +322,9 @@ public final class Susanoo {
             art(caster);
         } else if (state.stage == 2) {
             begin(caster, state, state.held == null ? SusanooMove.GRAB : SusanooMove.HURL);
-        } else {
+        } else if (caster instanceof Player p) {
             MangekyoAbilities.message(caster, Component.translatable("message.noirm.susanoo.not_ready",
-                    ShinobiCapability.get(caster instanceof Player p ? p : null).map(d -> d.eyes().arts().susanooXp()).orElse(0), STAGE_XP[2]));
+                    ShinobiCapability.get(p).map(d -> d.eyes().arts().susanooXp()).orElse(0), STAGE_XP[2]));
         }
     }
 

@@ -26,7 +26,7 @@ public final class ShinobiCapability {
     private ShinobiCapability() {}
 
     public static Optional<ShinobiData> get(Player player) {
-        return player.getCapability(SHINOBI).resolve();
+        return player == null ? Optional.empty() : player.getCapability(SHINOBI).resolve();
     }
 
     /** Holds one player's data and saves it inside the player's save file. */

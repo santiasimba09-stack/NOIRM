@@ -18,10 +18,12 @@ import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Pose;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Explosion;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3f;
 
@@ -60,8 +62,7 @@ public class FallingStar extends Entity {
         if (star == null) {
             return null;
         }
-        int top = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Mth.floor(at.x), Mth.floor(at.z));
-        Vec3 down = new Vec3(at.x, Math.abs(top - at.y) > 24 ? at.y : top, at.z);
+        Vec3 down = roof(level, owner, at);
         double turn = level.random.nextDouble() * Math.PI * 2, aside = great ? 34 : 14 + level.random.nextInt(14);
         Vec3 from = down.add(Math.cos(turn) * aside, great ? 96 : 60, Math.sin(turn) * aside);
         star.entityData.set(TARGET, down.toVector3f());
@@ -73,6 +74,23 @@ public class FallingStar extends Entity {
         star.setPos(from);
         level.addFreshEntity(star);
         return star;
+    }
+
+    /** What it will strike over {@code at}: the first thing under the sky there. Deep under the ground, the roof over that cave. */
+    private static Vec3 roof(ServerLevel level, LivingEntity owner, Vec3 at) {
+        double from = 46;
+        if (level.getHeight(Heightmap.Types.MOTION_BLOCKING, Mth.floor(at.x), Mth.floor(at.z)) - at.y > from) {
+            BlockPos foot = BlockPos.containing(at);
+            int rock = 0;
+            for (int up = 1; up < 12 && rock < 4; up++) {
+                boolean solid = !level.getBlockState(foot.above(up)).getCollisionShape(level, foot.above(up)).isEmpty();
+                rock = solid ? rock + 1 : 0;
+                from = solid ? from : up;
+            }
+        }
+        Entity asks = owner != null ? owner : new net.minecraft.world.entity.Marker(EntityType.MARKER, level);
+        var hit = level.clip(new ClipContext(at.add(0, from, 0), at.add(0, -40, 0), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, asks));
+        return hit.getType() == HitResult.Type.MISS ? at : hit.getLocation();
     }
 
     @Override

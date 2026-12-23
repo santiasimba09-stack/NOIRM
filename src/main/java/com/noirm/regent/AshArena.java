@@ -93,7 +93,10 @@ public final class AshArena {
 
     /** Lays {@code count} columns more; returns how many are laid. */
     static int lay(ServerLevel level, BlockPos centre, int from, int count) {
-        int to = Math.min(COLUMNS.length, from + count);
+        if (from >= COLUMNS.length) {
+            return COLUMNS.length;
+        }
+        int to = from + Math.min(COLUMNS.length - from, count);
         for (int i = from; i < to; i++) {
             column(level, centre, COLUMNS[i][0], COLUMNS[i][1]);
         }
@@ -169,7 +172,7 @@ public final class AshArena {
     // ---------------------------------------------------------------- what stands there
 
     /** The block of the ruin at that place from the middle, or null. */
-    static BlockState built(int x, int y, int z) {
+    public static BlockState built(int x, int y, int z) {
         BlockState s = seat(x, y, z);
         if (s != null) {
             return s.isAir() ? null : s;
