@@ -1,0 +1,15 @@
+{
+  "cast": "tap",
+  "behavior": "yasakani",
+  "rank": "S",
+  "requires": {
+    "dojutsu": "mangekyo",
+    "stage": 1
+  },
+  "chakra_cost": 35,
+  "cooldown": 300,
+  "params": {
+    "range": 20,
+    "duration": 300
+  }
+}

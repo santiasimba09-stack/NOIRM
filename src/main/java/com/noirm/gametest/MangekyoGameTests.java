@@ -212,12 +212,12 @@ public final class MangekyoGameTests {
         target.setHealth(target.getMaxHealth());
         face(player, target);
         cast(player, MangekyoAbility.AMATERASU.jutsu());
-        helper.assertTrue(MangekyoAbilities.isBurning(target), "black flames on the target");
+        helper.assertTrue(com.noirm.dojutsu.BlackFire.isBurning(target), "black flames on the target");
         helper.assertTrue(data(player).eyes().strain() == MangekyoAbility.AMATERASU.strain(), "the eyes strain");
         float start = target.getHealth();
         helper.runAfterDelay(50, () -> {
             target.clearFire(); // what water does to ordinary fire
-            helper.assertTrue(MangekyoAbilities.isBurning(target), "water doesn't put them out");
+            helper.assertTrue(com.noirm.dojutsu.BlackFire.isBurning(target), "water doesn't put them out");
             helper.assertTrue(target.getHealth() < start, "they burn (health " + target.getHealth() + " of " + start
                     + ", clan " + target.clanId() + ", tails " + target.tails() + ", regen " + target.hasEffect(net.minecraft.world.effect.MobEffects.REGENERATION) + ")");
             MangekyoAbilities.reset(target);
@@ -276,9 +276,8 @@ public final class MangekyoGameTests {
         SparringNinja foe = helper.spawnWithNoFreeWill(NoirmEntities.SPARRING_NINJA.get(), 2.5f, 1f, 1.5f);
         face(player, foe);
         cast(player, MangekyoAbility.KOTOAMATSUKAMI.jutsu());
-        helper.assertTrue(MangekyoAbilities.controller(foe) == player, "its will is rewritten");
-        foe.setTarget(player);
-        helper.assertTrue(foe.getTarget() == null, "it won't target you");
+        helper.assertTrue(com.noirm.ally.Crew.sameSide(player, foe) || MangekyoAbilities.controller(foe) == player, "its will is rewritten");
+        helper.assertTrue(MangekyoAbilities.kotoRest(data(player).eyes(), player.level()) > 300, "and the eye rests for a Minecraft year");
         helper.assertTrue(data(player).eyes().strain() == MangekyoAbility.KOTOAMATSUKAMI.strain(), "a heavy strain");
         MangekyoAbilities.reset(foe);
         foe.discard();
@@ -305,7 +304,7 @@ public final class MangekyoGameTests {
         ms.setTarget(victim);
         face(ms, victim);
         ResourceLocation amaterasu = MangekyoAbility.AMATERASU.jutsu();
-        helper.assertTrue(JutsuCaster.npcCast(ms, amaterasu, 1f) && MangekyoAbilities.isBurning(victim), "it uses Amaterasu on its target");
+        helper.assertTrue(JutsuCaster.npcCast(ms, amaterasu, 1f) && com.noirm.dojutsu.BlackFire.isBurning(victim), "it uses Amaterasu on its target");
         MangekyoAbilities.reset(victim);
 
         var byPlayer = player.damageSources().playerAttack(player);

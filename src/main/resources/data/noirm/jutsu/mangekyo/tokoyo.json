@@ -1,0 +1,15 @@
+{
+  "cast": "tap",
+  "behavior": "tokoyo",
+  "rank": "S",
+  "requires": {
+    "dojutsu": "mangekyo",
+    "stage": 1
+  },
+  "chakra_cost": 45,
+  "cooldown": 400,
+  "params": {
+    "range": 24,
+    "duration": 60
+  }
+}

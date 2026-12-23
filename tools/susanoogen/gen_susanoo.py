@@ -217,9 +217,6 @@ box(g, (-6.6, 119.4, -6), (6.6, 122, 7), 'plate')
 box(g, (-13.6, 107.6, -15.6), (13.6, 110, -10.6), 'plate', rot=(12, 0, 0), origin=(0, 109, -11))    # the peak
 box(g, (-1.6, 110, -14.4), (1.6, 124.6, -9), 'plate')                                   # the ridge
 for s in (-1, 1):
-    # sweeping horns
-    chain(g, [(s * 6, 113, -13), (s * 14, 120, -14.4), (s * 20, 130, -13), (s * 22, 142, -9), (s * 20, 152, -4)],
-          [5.4, 4.8, 3.8, 2.6, 1.2], 'horn')
     # neck guards, three lames each side
     for n in range(3):
         box(g, (s * (12 + n * 1.8), 101 - n * 5, -7), (s * (14.6 + n * 1.8), 108 - n * 5, 13.4), 'plate', rot=(0, 0, s * (10 + n * 5)),
@@ -235,6 +232,23 @@ box(g, (-7, 93.6, -12.8), (7, 98.8, -10), 'mask')
 for n in range(3):
     box(g, (-12 - n * 1.4, 102 - n * 5.4, 11 + n * 1.6), (12 + n * 1.4, 109 - n * 5.4, 14 + n * 1.6), 'plate',
         rot=(-10 - n * 5, 0, 0), origin=(0, 107 - n * 5, 12))
+# what crowns the helmet tells the warriors apart (SusanooRenderer.CRESTS): sweeping horns, blades swept back, a moon, a flame
+g = group('crest_horns', (0, 112, -8), 'armour_head')
+for s in (-1, 1):
+    chain(g, [(s * 6, 113, -13), (s * 14, 120, -14.4), (s * 20, 130, -13), (s * 22, 142, -9), (s * 20, 152, -4)],
+          [5.4, 4.8, 3.8, 2.6, 1.2], 'horn')
+g = group('crest_blades', (0, 112, -8), 'armour_head')
+for s in (-1, 1):
+    for n, (dx, dy, dz) in enumerate(((30, 26, 22), (24, 14, 24), (15, 5, 24))):
+        chain(g, [(s * 9, 114 - n * 5, -6), (s * (9 + dx * .55), 114 - n * 5 + dy * .45, dz * .3), (s * (9 + dx), 114 - n * 5 + dy, dz)],
+              [5, 3.6, 1.2], 'horn')
+g = group('crest_moon', (0, 112, -8), 'armour_head')
+chain(g, [(math.sin(t) * 19, 131 - math.cos(t) * 15, -13) for t in np.linspace(-2.5, 2.5, 13)],
+      [1.4, 2.8, 4, 5, 6, 6.6, 7, 6.6, 6, 5, 4, 2.8, 1.4], 'horn')
+g = group('crest_flame', (0, 112, -8), 'armour_head')
+chain(g, [(0, 114, -13), (0, 128, -12), (0, 141, -5), (0, 151, 6)], [8, 7, 4.4, 1.4], 'horn')
+for s in (-1, 1):
+    chain(g, [(s * 7, 112, -13), (s * 13, 121, -11), (s * 14, 131, -5)], [5, 3.8, 1.2], 'horn')
 g = group('armour_jaw', (0, 97, -1), 'jaw')
 box(g, (-8, 85, -13.6), (8, 91.4, -6), 'mask')
 box(g, (-3, 79, -13), (3, 86, -10), 'mask', rot=(10, 0, 0), origin=(0, 86, -12))

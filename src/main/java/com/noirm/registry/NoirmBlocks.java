@@ -32,6 +32,11 @@ public final class NoirmBlocks {
     public static final RegistryObject<Block> MYOBOKU_LEAF = BLOCKS.register("myoboku_leaf",
             () -> new Block(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_CYAN).strength(0.6f).sound(SoundType.AZALEA_LEAVES)));
 
+    /** Amaterasu on the ground ({@code dojutsu/BlackFlameBlock}): burns through water, creeps, and only an eye or a seal ends it. */
+    public static final RegistryObject<Block> BLACK_FLAMES = BLOCKS.register("black_flames",
+            () -> new com.noirm.dojutsu.BlackFlameBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLACK).noCollission().strength(-1f, 3600000f)
+                    .lightLevel(s -> 5).sound(SoundType.WOOL).noLootTable().pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY)));
+
     private NoirmBlocks() {}
 
     public static void register(IEventBus modBus) {

@@ -155,7 +155,7 @@ public class NinjaFightGoal extends Goal {
     static final int EVADE_LEAD_SPREAD = 3;
     /** Jutsu behaviors by when they're used. */
     private static final Set<String> RANGED = union(Set.of("projectile", "genjutsu", "beam", "bind", "pillar", "rain", "cloud", "strike", "wave", "ash_cloud", "chain",
-            "amaterasu", "tsukuyomi", "kotoamatsukami",
+            "amaterasu", "tsukuyomi", "kotoamatsukami", "kagutsuchi", "telekinesis", "ohirume", "tokoyo", "yasakani",
             "mirage", "tree_bind", "shadow_stitch", "attraction", "equilibrium", "poison_mist",
             "wood_roots", "wood_dragon", "deep_forest", "wood_colossus", "maelstrom"),
             com.noirm.jutsu.KekkeiTechniquesA.NPC_RANGED, com.noirm.jutsu.KekkeiTechniquesB.NPC_RANGED);
@@ -165,7 +165,7 @@ public class NinjaFightGoal extends Goal {
     private static final Set<String> DASH = Set.of("dash_strike");
     private static final Set<String> FLICKER = Set.of("flicker");
     private static final Set<String> OPENERS = Set.of("mode", "shadow_clone", "wood_clone", "buff", "susanoo", "hawks", "hundred_healings");
-    private static final Set<String> DEFENSIVE = union(Set.of("dome", "wall", "wood_dome", "susanoo", "izanagi", "regen_burst", "renewal", "healing_field"),
+    private static final Set<String> DEFENSIVE = union(Set.of("dome", "wall", "wood_dome", "susanoo", "izanagi", "yatagarasu", "regen_burst", "renewal", "healing_field"),
             com.noirm.jutsu.KekkeiTechniquesB.NPC_DEFENSIVE);
 
     /** Two behaviour sets as one (each nature family lists its own, see e.g. KekkeiTechniquesA). */

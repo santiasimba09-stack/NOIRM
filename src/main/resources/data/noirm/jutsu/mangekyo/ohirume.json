@@ -1,0 +1,18 @@
+{
+  "cast": "charge",
+  "behavior": "ohirume",
+  "rank": "S",
+  "requires": {
+    "dojutsu": "mangekyo",
+    "stage": 1
+  },
+  "chakra_cost": 45,
+  "cooldown": 160,
+  "min_charge": 1,
+  "max_charge": 40,
+  "params": {
+    "range": 24,
+    "damage": 6,
+    "duration": 90
+  }
+}

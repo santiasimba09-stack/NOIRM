@@ -100,7 +100,9 @@ void main() {
     float along = dot(user, look);
     float aside = length(user - look * along);
     if (length(viewPos) < length(user) + 0.3) {
-        a *= mix(0.3, 1.0, smoothstep(0.55, 1.5, aside));
+        float clear = 1.0 - smoothstep(0.55, 1.5, aside);
+        a *= 1.0 - 0.74 * clear;
+        c = mix(c, core, clear * 0.8); // and what's left of it glows instead of darkening them
     }
     vec4 color = vec4(c, clamp(a, 0.0, 1.0) * vertexColor.a * min(1.0, paint.a * 1.4));
     fragColor = linear_fog(color, vertexDistance, FogStart, FogEnd, FogColor) * ColorModulator;

@@ -604,7 +604,7 @@ public final class Susanoo {
             JutsuEffects.hit(shot.owner, target, shot.damage, shot.move.knockback, shot.move.posture, 0, shot.step);
             Vfx.hit(shot.level, target.getBoundingBox().getCenter(), palette(shot.color), true);
             if (black) {
-                MangekyoAbilities.ignite(target, shot.owner, 3f, 160); // Sasuke's arrows are of the same black fire
+                BlackFire.ignite(target, shot.owner, 3f, 160); // Sasuke's arrows are of the same black fire
             }
             if (shot.kind == ShotKind.SHURIKEN && target.isAlive() && !(target instanceof Player)) {
                 target.setDeltaMovement(target.getDeltaMovement().add(0, 0.5, 0)); // torn off its feet by what turns inside it

@@ -57,6 +57,8 @@ public final class SusanooRenderer {
     private static final String[] SKELETON = {"neck", "collar_l", "collar_r", "skull", "arm_l", "arm_r"};
     private static final String[] WEAPONS = {"w_totsuka", "w_yata", "w_sword", "w_blade_r", "w_blade_l", "w_spear", "w_bow", "w_arrow",
             "w_shuriken", "w_floating", "w_magatama"};
+    /** What crowns the helmet, one of these shows ({@link #crest}). */
+    private static final String[] CRESTS = {"crest_horns", "crest_blades", "crest_moon", "crest_flame"};
     private static final int SPINES = 12, RIBS = 7;
     private static final int WHOLE = 255;
 
@@ -153,6 +155,8 @@ public final class SusanooRenderer {
         if (s.stage >= 3) {
             bare = true;
             setAll(model, ARMOUR, true);
+            setAll(model, CRESTS, false);
+            model.part(crest(s.arms)).visible = true;
             weaponsShown(model, s, armed, tick);
             hideOwn(model, own);
             if (s.wornAmount > 0.5f) { // on the user's own body: no arms of its own, no mask over the face
@@ -264,6 +268,16 @@ public final class SusanooRenderer {
         }
     }
 
+    /** The weapon and the helmet go together, so a warrior is known from afar. */
+    private static String crest(SusanooArms arms) {
+        return switch (arms) {
+            case TOTSUKA, SWORD -> "crest_horns";
+            case BOW, FLOATING -> "crest_blades";
+            case TWIN_BLADES -> "crest_moon";
+            case KAMUI_SHURIKEN, SPEAR -> "crest_flame";
+        };
+    }
+
     private static void robe(BakedBbModel model, float time) {
         BakedBbModel.Part robe = model.part("robe");
         robe.scaleX *= 1f + 0.03f * Mth.sin(time * 0.11f);
@@ -369,7 +383,7 @@ public final class SusanooRenderer {
 
     /** Is this one of the parts that cover the bones, or a weapon? */
     private static boolean covers(BakedBbModel.Part part) {
-        return part.name.startsWith("flesh_") || part.name.startsWith("armour_") || part.name.startsWith("w_") || part.name.equals("robe");
+        return part.name.startsWith("flesh_") || part.name.startsWith("armour_") || part.name.startsWith("crest_") || part.name.startsWith("w_") || part.name.equals("robe");
     }
 
     /** A distance from the camera as the shader reads it: signed, 1/128 block. */
@@ -411,7 +425,7 @@ public final class SusanooRenderer {
     /** Names the renderer looks up; a test checks the model still has them. */
     public static Set<String> partsUsed() {
         Set<String> all = new java.util.LinkedHashSet<>();
-        for (String[] group : new String[][] {FLESH, ARMOUR, SKELETON, WEAPONS}) {
+        for (String[] group : new String[][] {FLESH, ARMOUR, SKELETON, WEAPONS, CRESTS}) {
             all.addAll(java.util.Arrays.asList(group));
         }
         return all;
