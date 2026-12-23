@@ -238,9 +238,13 @@ public final class HyugaLifeGameTests {
         SparringNinja[] won = new SparringNinja[1];
         helper.assertTrue(Spar.bout(red, white, w -> won[0] = w), "a friendly fight begins");
         helper.assertTrue(Spar.between(red, white) && !Spar.bout(red, white, w -> {}), "between those two only");
-        helper.runAfterDelay(5, () -> white.hurt(helper.getLevel().damageSources().mobAttack(red), white.getMaxHealth() * 5));
+        helper.onEachTick(() -> { // one blow may be dodged
+            if (won[0] == null && helper.getTick() % 5 == 0) {
+                white.hurt(helper.getLevel().damageSources().mobAttack(red), white.getMaxHealth() * 5);
+            }
+        });
         helper.succeedWhen(() -> {
-            helper.assertTrue(won[0] == red, "the red one won");
+            helper.assertTrue(won[0] == red, "the red one won, not " + won[0]);
             helper.assertTrue(white.isAlive() && red.getTarget() == null, "and nobody is dead");
             red.discard();
             white.discard();

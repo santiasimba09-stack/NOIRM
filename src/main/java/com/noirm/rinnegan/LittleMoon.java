@@ -11,6 +11,7 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -51,6 +52,8 @@ public class LittleMoon extends Entity {
     private static final int HIGH = 34;
     public static final float HOLLOW = 2.3f;
     private static final int STAYS = 20 * 60 * 10;
+    /** Water deeper than this is left alone. */
+    private static final int SHALLOW = 5;
     /** Minutes of regrowth its blocks get, as a share of the usual: longer than it stays. */
     private static final float KEEPS = 11f;
 
@@ -235,8 +238,13 @@ public class LittleMoon extends Entity {
                 int x = middle.getX() + dx, z = middle.getZ() + dz;
                 int top = Math.min(level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z), middle.getY() + 20);
                 int bottom = Mth.floor(middle.getY() - deep * (1 - d * d / (wide * wide)));
-                for (int y = top; y >= bottom; y--) {
-                    int under = middle.getY() - y; // over the land: negative
+                int bed = level.getHeight(Heightmap.Types.OCEAN_FLOOR, x, z);
+                boolean sea = top - bed > SHALLOW && level.getFluidState(new BlockPos(x, bed, z)).is(FluidTags.WATER); // the water stays where it is and the bed comes up through it
+                if (sea) {
+                    bottom -= top - bed;
+                }
+                for (int y = sea ? bed : top; y >= bottom; y--) {
+                    int under = sea ? bed - y : middle.getY() - y; // over the land: negative
                     loose.add(new Loose(new BlockPos(x, y, z), (under < 0 ? under * 0.25f : under * 1.7f) + Math.max(0f, d) * 0.55f + level.random.nextFloat() * 5f));
                 }
             }
@@ -271,8 +279,8 @@ public class LittleMoon extends Entity {
             while (gone.size() < want && looseAt < loose.size() && !slots.isEmpty()) {
                 BlockPos pos = loose.get(looseAt++).pos();
                 BlockState state = level.getBlockState(pos);
-                if (state.isAir()) {
-                    continue;
+                if (state.isAir() || !state.getFluidState().isEmpty() && level.getFluidState(pos.above(SHALLOW)).is(FluidTags.WATER)) {
+                    continue; // (what grows on the bed of a deep sea is full of water: it stays)
                 }
                 boolean whole = GroundWave.whole(level, pos, state);
                 if (Destruction.uproot(level, pos, 3.5f)) {

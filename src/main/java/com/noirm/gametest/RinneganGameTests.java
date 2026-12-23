@@ -200,14 +200,16 @@ public final class RinneganGameTests {
             if (called[0] == 0 && moon.phase() == LittleMoon.Phase.WHOLE) {
                 called[0] = 1;
                 BlockPos heart = BlockPos.containing(moon.to());
-                helper.assertFalse(helper.getLevel().getBlockState(heart.above(5)).isAir(), "it is made of real ground");
+                long solid = BlockPos.betweenClosedStream(heart.offset(-9, -9, -9), heart.offset(9, 9, 9)).filter(p -> !helper.getLevel().getBlockState(p).isAir()).count();
+                helper.assertTrue(solid > 1200, "it is made of real ground: " + solid + " blocks over " + helper.getLevel().getBiome(heart).unwrapKey());
                 helper.assertTrue(helper.getLevel().getBlockState(heart).isAir(), "round a hollow heart");
                 // the next one still rests, but the one that hangs there comes when it is called
                 data.eyes().rinne().rest(RinnePath.DEVA, 1, helper.getLevel().getGameTime(), 2000);
                 player.setXRot(60);
                 RinneArts.press(player, data, 1, true);
                 helper.assertTrue(moon.phase() == LittleMoon.Phase.FALL, "it falls");
-                helper.assertTrue(helper.getLevel().getBlockState(heart.above(5)).isAir(), "and leaves nothing hanging");
+                helper.assertTrue(BlockPos.betweenClosedStream(heart.offset(-9, -9, -9), heart.offset(9, 9, 9)).allMatch(p -> helper.getLevel().getBlockState(p).isAir()),
+                        "and leaves nothing hanging");
             }
         });
         helper.succeedWhen(() -> {
