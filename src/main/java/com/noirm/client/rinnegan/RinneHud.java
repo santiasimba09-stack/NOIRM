@@ -39,7 +39,7 @@ public final class RinneHud {
         }
         // the path, and a small arc for each key
         Font font = mc.font;
-        float gx = x + 2 * w + gap + 13, gy = y + h / 2f, r = 9.5f;
+        float gx = x + 2 * w + gap + 16, gy = y + h / 2f, r = 9.5f;
         int tint = 0xFF000000 | path.color();
         IrisArt.halo(g, gx, gy, 0, r, 0xD0100B1E, 0xD0100B1E, 1f);
         MangekyoWheel.glyph(g, font, path.glyph(), gx, gy, 1f, Theme.mix(tint, 0xFFFFFFFF, 0.5f), 1f);
@@ -71,7 +71,7 @@ public final class RinneHud {
             return;
         }
         float full = shown.full(partial) * RinneHunger.RINGS, breaks = shown.breaks(partial);
-        int[] colors = shown.hoard.rings();
+        int[] colors = shown.rings;
         for (int i = 0; i < RinneHunger.RINGS && i < colors.length; i++) {
             float step = Mth.TWO_PI / RinneHunger.RINGS, a0 = -Mth.HALF_PI + i * step + 0.06f, there = Mth.clamp(full - i, 0f, 1f);
             float jump = breaks > 0 ? 1.3f * Mth.sin((mc.player.tickCount + partial) * 1.9f + i * 2) : 0f;

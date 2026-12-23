@@ -55,7 +55,7 @@ public final class HoardLayer<T extends LivingEntity, M extends HumanoidModel<T>
     }
 
     private static void rings(PoseStack stack, MultiBufferSource buffers, HungerView.Shown shown, float partial, float wrist, float time, int side, float breaks) {
-        int[] colors = shown.hoard.rings();
+        int[] colors = shown.rings;
         float full = shown.full(partial) * RinneHunger.RINGS, worse = breaks > 0 ? 1f - Math.min(1f, breaks / RinneHunger.BREAKS) : 0f;
         for (int pass = 0; pass < 2; pass++) { // the bands themselves, then their light
             VertexConsumer out = buffers.getBuffer(pass == 0 ? RenderType.debugQuads() : RenderType.lightning());

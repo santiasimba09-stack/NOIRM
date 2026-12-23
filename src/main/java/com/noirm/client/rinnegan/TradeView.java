@@ -42,14 +42,14 @@ import org.lwjgl.opengl.GL30;
 @Mod.EventBusSubscriber(modid = Noirm.MOD_ID, value = Dist.CLIENT)
 public final class TradeView {
     /** How long the old picture takes to open (ms). */
-    private static final long OPENS = 300;
+    private static final long OPENS = 380;
     private static final int SEGMENTS = 96;
     /** How far outside the iris the old picture is twisted, ring by ring (halves of the screen's height). */
     private static final float[] OUT = {0f, 0.025f, 0.06f, 0.11f, 0.18f, 0.28f, 0.42f, 0.62f, 3f};
     private static final int VIOLET = 0xCDBEFF;
 
     private static TextureTarget old;
-    private static long since = -OPENS * 2;
+    private static long since = -OPENS * 2, taken;
     /** What the eye would trade with now, and what it holds while it looks for the other one (entity ids, -1 none). */
     private static int marked = -1, kept = -1;
     private static float shown, shownBefore;
@@ -65,7 +65,10 @@ public final class TradeView {
         }
         Entity a = mc.level.getEntity(trade.a()), b = mc.level.getEntity(trade.b()), me = mc.getCameraEntity();
         if (me != null && (a == me || b == me)) {
-            keep(mc);
+            if (System.currentTimeMillis() - taken > 400) { // nobody saw it coming: the picture as it is, HUD and all
+                keep(mc);
+            }
+            since = System.currentTimeMillis();
         }
         there(mc, a, trade.toA());
         there(mc, b, trade.toB());
@@ -97,19 +100,28 @@ public final class TradeView {
         GlStateManager._glBindFramebuffer(GL30.GL_DRAW_FRAMEBUFFER, old.frameBufferId);
         GlStateManager._glBlitFrameBuffer(0, 0, main.width, main.height, 0, 0, main.width, main.height, GL11.GL_COLOR_BUFFER_BIT, GL11.GL_NEAREST);
         main.bindWrite(true);
-        since = System.currentTimeMillis();
     }
 
     /** Under the HUD, which is the same in both pictures; without a HUD, right after the world. */
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void overWorld(RenderGuiEvent.Pre event) {
         iris();
+        ready();
+    }
+
+    /** While the eye rests on somebody, every picture may be the last one from here: it is kept without the HUD. */
+    private static void ready() {
+        if ((marked >= 0 || kept >= 0) && System.currentTimeMillis() - since > OPENS) {
+            keep(Minecraft.getInstance());
+            taken = System.currentTimeMillis();
+        }
     }
 
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void afterWorld(RenderLevelStageEvent event) {
         if (event.getStage() == RenderLevelStageEvent.Stage.AFTER_LEVEL && Minecraft.getInstance().options.hideGui) {
             iris();
+            ready();
         }
     }
 

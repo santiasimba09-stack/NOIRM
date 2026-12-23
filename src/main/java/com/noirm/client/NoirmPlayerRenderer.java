@@ -31,6 +31,16 @@ public class NoirmPlayerRenderer extends PlayerRenderer {
         this.layers.removeIf(layer -> layer instanceof net.minecraft.client.renderer.entity.layers.HumanoidArmorLayer<?, ?, ?>);
         addLayer(new net.minecraft.client.renderer.entity.layers.HumanoidArmorLayer<>(this,
                 new BendyArmorModel<>(0.5f), new BendyArmorModel<>(1.0f), context.getModelManager()));
+        this.layers.removeIf(layer -> layer instanceof net.minecraft.client.renderer.entity.layers.PlayerItemInHandLayer<?, ?>);
+        addLayer(new net.minecraft.client.renderer.entity.layers.PlayerItemInHandLayer<>(this, context.getItemInHandRenderer()) {
+            @Override
+            public void render(com.mojang.blaze3d.vertex.PoseStack stack, net.minecraft.client.renderer.MultiBufferSource buffers, int light,
+                               net.minecraft.client.player.AbstractClientPlayer player, float swing, float amount, float partial, float age, float yaw, float pitch) {
+                if (!com.noirm.client.anim.HumanoidAnimator.inRinneGesture(player)) { // the Rinnegan's gestures are made with bare hands
+                    super.render(stack, buffers, light, player, swing, amount, partial, age, yaw, pitch);
+                }
+            }
+        });
         addLayer(new SharinganEyesLayer<>(this));
         addLayer(new WeaponTrails.Layer<>(this)); // blade arcs through the air
         addLayer(new com.noirm.client.flow.StyleTrails.Layer<>(this)); // the flow styles' limb trails

@@ -6,6 +6,7 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import com.noirm.Noirm;
 import com.noirm.client.vfx.Chakra;
+import com.noirm.client.anim.HumanoidAnimator;
 import com.noirm.rinnegan.RinneHunger;
 import com.noirm.rinnegan.RinnePackets;
 import com.noirm.rinnegan.RinnePath;
@@ -41,6 +42,7 @@ public final class HungerView {
     /** What is wound round somebody. */
     static final class Shown {
         RinnePackets.Hoard hoard;
+        int[] rings = {};
         long told;
         float full, fullBefore, mouth, mouthBefore;
 
@@ -90,6 +92,9 @@ public final class HungerView {
 
     public static void hoard(RinnePackets.Hoard hoard) {
         Shown shown = SHOWN.computeIfAbsent(hoard.eater(), id -> new Shown());
+        if (hoard.full() > 0f) { // given away, the rings go in the colours they had
+            shown.rings = hoard.rings();
+        }
         shown.hoard = hoard;
         shown.told = time();
     }
@@ -124,6 +129,7 @@ public final class HungerView {
             OUT.clear();
             return;
         }
+        HumanoidAnimator.turnToGestures(mc.level);
         for (Iterator<Map.Entry<Integer, Shown>> it = SHOWN.entrySet().iterator(); it.hasNext(); ) {
             Map.Entry<Integer, Shown> one = it.next();
             Shown shown = one.getValue();
@@ -237,7 +243,7 @@ public final class HungerView {
         }
         float alpha = Mth.clamp(t * 7f, 0f, 1f);
         STRIP.draw(over, pose, thread.wide, thread.row, Chakra.STROKE, 0.35f, alpha, thread.seed);
-        STRIP.draw(light, pose, thread.wide * 2.6f, thread.row, Chakra.STROKE, 0.8f, alpha * 0.55f, thread.seed);
+        STRIP.draw(light, pose, thread.wide * 2.4f, thread.row, Chakra.STROKE, 0.8f, alpha * 0.32f, thread.seed);
     }
 
     /** A hole with rings that fall into it. */
@@ -287,7 +293,7 @@ public final class HungerView {
             int row = Chakra.row(tones(colors[band]));
             float alpha = Mth.clamp((1 - t) * 2.2f, 0f, 1f);
             STRIP.draw(over, pose, thick, row, Chakra.STROKE, 0.4f, alpha, seed);
-            STRIP.draw(light, pose, thick * 2.4f, row, Chakra.STROKE, 0.9f, alpha * 0.6f, seed);
+            STRIP.draw(light, pose, thick * 2.2f, row, Chakra.STROKE, 0.9f, alpha * 0.26f * Mth.clamp(r / 5f, 0.25f, 1f), seed); // little, or the colours drown in white
         }
     }
 }

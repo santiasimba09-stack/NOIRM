@@ -239,6 +239,8 @@ public final class RinneganGameTests {
         RinneArts.press(player, data(player), 2, true);
         RinneArts.press(player, data(player), 2, false);
         helper.assertTrue(player.position().equals(here), "the ring is seen first");
+        ThrownWeapon kunai = new ThrownWeapon(com.noirm.weapon.NinjaWeapons.THROWN_WEAPON.get(), helper.getLevel());
+        Vec3 at = helper.absoluteVec(new Vec3(1.5, 3, 5.5));
         helper.runAfterDelay(RinneTrade.WARNING + 1, () -> {
             helper.assertTrue(player.position().distanceTo(there) < 0.6 && ninja.position().distanceTo(here) < 0.6,
                     "they changed places: " + player.position().distanceTo(there) + ", " + ninja.position().distanceTo(here));
@@ -249,20 +251,18 @@ public final class RinneganGameTests {
             helper.assertTrue(data(player).eyes().rinne().trades(helper.getLevel().getGameTime()) == RinneTrade.THREE - 1, "two are left");
             // a kunai in the air: you fly on the way it flew
             ninja.discard();
-            ThrownWeapon kunai = new ThrownWeapon(com.noirm.weapon.NinjaWeapons.THROWN_WEAPON.get(), helper.getLevel());
-            Vec3 at = helper.absoluteVec(new Vec3(1.5, 3, 5.5));
             kunai.setPos(at);
             kunai.setNoGravity(true);
             kunai.setDeltaMovement(helper.absoluteVec(new Vec3(1, 0, 0)).subtract(helper.absoluteVec(Vec3.ZERO)).scale(0.5));
             helper.getLevel().addFreshEntity(kunai);
             helper.assertTrue(RinneTrade.start(player, player, kunai), "a kunai can be traded with");
-            helper.runAfterDelay(RinneTrade.WARNING + 1, () -> {
-                helper.assertTrue(player.position().distanceTo(at) < 3.5, "you are where the kunai was: " + player.position().distanceTo(at));
-                helper.assertTrue(player.getDeltaMovement().horizontalDistance() > 0.2, "and fly on like it: " + player.getDeltaMovement());
-                kunai.discard();
-                TestKit.clearAround(helper);
-                helper.succeed();
-            });
+        });
+        helper.runAfterDelay(2 * (RinneTrade.WARNING + 1), () -> {
+            helper.assertTrue(player.position().distanceTo(at) < 3.5, "you are where the kunai was: " + player.position().distanceTo(at));
+            helper.assertTrue(player.getDeltaMovement().horizontalDistance() > 0.2, "and fly on like it: " + player.getDeltaMovement());
+            kunai.discard();
+            TestKit.clearAround(helper);
+            helper.succeed();
         });
     }
 
@@ -305,6 +305,7 @@ public final class RinneganGameTests {
         fire.setPos(ninja.getEyePosition());
         fire.setDeltaMovement(player.getEyePosition().subtract(ninja.getEyePosition()).normalize().scale(0.9));
         helper.getLevel().addFreshEntity(fire);
+        float[] theirs = {0f};
         helper.runAfterDelay(12, () -> {
             helper.assertTrue(fire.isRemoved() && player.getHealth() == health, "the fire was eaten: " + player.getHealth() + " of " + health);
             float hoard = RinneHunger.hoard(player);
@@ -318,17 +319,17 @@ public final class RinneganGameTests {
             helper.assertFalse(blade.isCanceled(), "iron is not food");
             RinneArts.press(player, data, 0, false);
             helper.assertFalse(RinneHunger.isOpen(player), "the mouth shuts");
-            float theirs = ninja.getHealth();
+            theirs[0] = ninja.getHealth();
             RinneArts.press(player, data, 1, true);
             RinneArts.press(player, data, 1, false);
             helper.assertTrue(RinneHunger.hoard(player) == 0f, "nothing is kept back");
-            helper.runAfterDelay(12, () -> {
-                helper.assertTrue(ninja.getHealth() < theirs, "and it lands on whoever stands there: " + ninja.getHealth() + " of " + theirs);
-                ninja.discard();
-                heal(helper, 20);
-            });
-            helper.runAfterDelay(30, helper::succeed); // the wave has run out by then
         });
+        helper.runAfterDelay(24, () -> {
+            helper.assertTrue(ninja.getHealth() < theirs[0], "and it lands on whoever stands there: " + ninja.getHealth() + " of " + theirs[0]);
+            ninja.discard();
+            heal(helper, 20);
+        });
+        helper.runAfterDelay(42, helper::succeed); // the wave has run out by then
     }
 
     @GameTest(template = "empty", batch = "noirm_rinne_too_full", timeoutTicks = 120)

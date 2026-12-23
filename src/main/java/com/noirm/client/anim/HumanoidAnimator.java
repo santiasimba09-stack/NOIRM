@@ -185,6 +185,21 @@ public final class HumanoidAnimator {
         return action != null && player.level().getGameTime() - action.startedAt <= action.ticks + 3;
     }
 
+    /** The Rinnegan's gestures (rinne_*) are made with bare hands, straight at what is looked at. */
+    public static boolean inRinneGesture(Player player) {
+        PlayerAction action = PLAYER_ACTIONS.get(player.getId());
+        return action != null && action.id.contains("rinne_") && player.level().getGameTime() - action.startedAt <= action.ticks;
+    }
+
+    /** During one, the body turns to where the head looks (standing still, the game lets it stay up to 50 degrees behind). Once a tick. */
+    public static void turnToGestures(net.minecraft.world.level.Level level) {
+        for (Integer id : PLAYER_ACTIONS.keySet()) {
+            if (level.getEntity(id) instanceof Player player && inRinneGesture(player)) {
+                player.yBodyRot = net.minecraft.util.Mth.rotLerp(0.45f, player.yBodyRot, player.yHeadRot);
+            }
+        }
+    }
+
     /** How strongly the stance is held (0 = not fighting). */
     public static float stanceWeight(LivingEntity entity) {
         State state = STATES.get(entity);
