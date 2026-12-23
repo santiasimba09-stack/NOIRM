@@ -2,6 +2,7 @@ package com.noirm.client.eyes;
 
 import com.noirm.client.ClientPowers;
 import com.noirm.client.MangekyoEffects;
+import com.noirm.client.heart.HeartCandle;
 import com.noirm.client.ui.HoverTracker;
 import com.noirm.client.ui.NoirmStyled;
 import com.noirm.client.ui.ScreenMotion;
@@ -32,7 +33,7 @@ import java.util.List;
  * turning, with its tomoe, its strain and the look of its genjutsu; the moments that bring a tomoe; and the ledger of everything the eyes have seen.
  */
 public final class EyesScreen extends Screen implements NoirmStyled {
-    private enum Tab { TREE, MOMENTS, LEDGER }
+    private enum Tab { TREE, HEART, MOMENTS, LEDGER }
 
     private record Hit(int x, int y, int w, int h, Runnable act, Component tip) {}
 
@@ -90,7 +91,7 @@ public final class EyesScreen extends Screen implements NoirmStyled {
                 : copies(now.copies());
         Ui.header(g, font, x, y, inner, "眼", Theme.SEAL, title, note, now.free() > 0 ? Theme.GOLD : Theme.TEXT_DIM);
         y += 24;
-        boolean whole = tab == Tab.TREE && now.stage() > 0; // the tree is an eye of its own and takes the whole panel
+        boolean whole = tab == Tab.TREE && now.stage() > 0 || tab == Tab.HEART; // the tree is an eye of its own and takes the whole panel, so does the candle
         if (!whole) {
             side(g, x, y, SIDE, top + h - Theme.S4 - y, now, mx, my);
         }
@@ -114,6 +115,7 @@ public final class EyesScreen extends Screen implements NoirmStyled {
                     tree.render(g, font, cx, cy, cw, ch, mx, my, now);
                 }
             }
+            case HEART -> HeartCandle.render(g, font, cx, cy, cw, ch);
             case MOMENTS -> moments(g, cx, cy, cw, ch, now);
             case LEDGER -> ledger(g, cx, cy, cw, ch, mx, my);
         }

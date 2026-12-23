@@ -133,6 +133,7 @@ public final class Crew {
                 .withStyle(ChatFormatting.GREEN));
         player.level().playSound(null, ninja.blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.7f, 1.6f);
         com.noirm.chakra.ChakraEvents.shift(player, com.noirm.chakra.ChakraEvents.RECRUIT); // a foe made a friend (wave 5)
+        com.noirm.heart.Heart.love(player, com.noirm.heart.Heart.FRIEND_MADE, "friend");
         return true;
     }
 

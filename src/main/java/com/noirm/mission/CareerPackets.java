@@ -294,6 +294,11 @@ public final class CareerPackets {
     }
 
     public static void openShop(ServerPlayer player, VillageMerchant merchant) {
+        if (com.noirm.heart.Standing.shopsShut(player)) {
+            player.sendSystemMessage(Component.translatable("standing.noirm.no_trade", merchant.getDisplayName()).withStyle(net.minecraft.ChatFormatting.RED));
+            merchant.setUnhappyCounter(40);
+            return;
+        }
         NoirmNetwork.sendToPlayer(player, ShopInfo.of(player, merchant));
     }
 

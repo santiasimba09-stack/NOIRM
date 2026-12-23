@@ -188,7 +188,7 @@ public final class ChakraEvents {
         if (knows(ninja, player)) {
             line = Component.translatable("chakra.noirm.recognise.known", ninja.getDisplayName(), chakra);
         } else if (Perks.get(ninja, Perk.SENSOR) > 0f) {
-            line = Component.translatable("chakra.noirm.recognise.stranger", ninja.getDisplayName(), chakra);
+            line = Component.translatable(com.noirm.heart.Heart.cold(player) ? "chakra.noirm.recognise.cold" : "chakra.noirm.recognise.stranger", ninja.getDisplayName(), chakra);
         } else {
             return null;
         }

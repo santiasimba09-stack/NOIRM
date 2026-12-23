@@ -31,6 +31,8 @@ import net.minecraft.world.item.ItemStack;
 public final class MangekyoTransplant {
     public enum Outcome {
         ETERNAL(true), BORROWED(true), UPGRADED(true), IMPLANTED(true),
+        /** A new eye where one had closed for good (Izanagi, Izanami). */
+        MENDED(true),
         REJECTED_BYAKUGAN(false), REJECTED_WEAKER(false), REJECTED_ETERNAL(false), REJECTED_HAS_MANGEKYO(false), EMPTY(false);
 
         private final boolean success;
@@ -147,6 +149,9 @@ public final class MangekyoTransplant {
         if (!data.identity().hasSharingan()) {
             return Outcome.IMPLANTED;
         }
+        if ((eyes.isGone(EyeSide.LEFT) || eyes.isGone(EyeSide.RIGHT)) && !(eye.mangekyo() && !eyes.isEternal())) {
+            return Outcome.MENDED;
+        }
         if (eye.mangekyo()) {
             if (eyes.isEternal()) {
                 return Outcome.REJECTED_ETERNAL;
@@ -181,6 +186,11 @@ public final class MangekyoTransplant {
                 takeMangekyo(eyes, eye, eye.left(), eye.right());
             }
             case UPGRADED -> setStage(eyes, eye.stage());
+            case MENDED -> {
+                EyeSide side = eyes.isGone(EyeSide.RIGHT) ? EyeSide.RIGHT : EyeSide.LEFT;
+                eyes.setGone(side, false);
+                eyes.setStrain(side, 0f);
+            }
             case IMPLANTED -> {
                 setStage(eyes, eye.mangekyo() ? EyeData.MAX_STAGE : eye.stage());
                 eyes.setTransplanted(true);
@@ -193,6 +203,10 @@ public final class MangekyoTransplant {
             }
             default -> {
             }
+        }
+        if (outcome != Outcome.MENDED) { // whole new eyes
+            eyes.setGone(EyeSide.LEFT, false);
+            eyes.setGone(EyeSide.RIGHT, false);
         }
         if (eyes.sharinganStage() >= Sharingan.PRECOGNITION_STAGE && com.noirm.jutsu.JutsuData.get(Sharingan.GENJUTSU) != null
                 && data.jutsu().learn(Sharingan.GENJUTSU, false)) {

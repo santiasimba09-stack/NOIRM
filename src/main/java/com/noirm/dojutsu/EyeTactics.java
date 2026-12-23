@@ -107,7 +107,7 @@ public final class EyeTactics {
             case TOKOYO -> !sees || distance > 20 || MangekyoArts.isHeld(target) ? 0 : health < 0.5f || swinging(target, ninja) ? 0.85f : 0.35f;
             case YATAGARASU -> MangekyoArts.isCrows(ninja) ? 0 : incoming(ninja) || swinging(target, ninja) ? 0.85f : distance < 6 && health < 0.6f ? 0.6f : 0;
             case YASAKANI -> !sees || distance > 18 || MangekyoArts.tied(ninja) != null ? 0 : health < 0.7f ? 0.7f : 0.3f;
-            case IZANAGI -> health < 0.35f && !MangekyoAbilities.isArmed(ninja) ? 0.9f : 0;
+            case IZANAGI -> health < 0.35f && !Izanagi.isDreaming(ninja) ? 0.9f : 0;
         };
     }
 

@@ -139,6 +139,7 @@ public final class EyeArtsRenderer {
                 SoulCord.draw(stack, solid, entity, other, held, camera, partial, time);
             }
         });
+        InkCircle.draw(stack, solid, time);
         buffers.endBatch(RenderType.debugQuads());
         VertexConsumer glow = buffers.getBuffer(RenderType.lightning());
         for (ClientEyeArts.Orb orb : ClientEyeArts.ORBS.values()) {

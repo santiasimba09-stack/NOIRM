@@ -207,6 +207,9 @@ public final class BlackFire {
         level.setBlock(pos, clinging, Block.UPDATE_ALL);
         if (owner != null) {
             FlameLedger.get(level).lit(pos, owner, lasts);
+            if (lasts) {
+                com.noirm.heart.Standing.burned(level, owner, pos);
+            }
         }
         return true;
     }

@@ -157,6 +157,10 @@ public final class Mangekyo {
 
     /** How strong the abilities come out: strain weakens them, the Eternal Mangekyō strengthens them. */
     public static float powerScale(LivingEntity entity) {
+        return eyePower(entity) * com.noirm.heart.Heart.power(entity);
+    }
+
+    private static float eyePower(LivingEntity entity) {
         if (!(entity instanceof Player player)) {
             return !(entity instanceof SparringNinja ninja) ? 1f : isEternal(ninja) ? ETERNAL_POWER : strainPower(ninja.eyeStrain());
         }

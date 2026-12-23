@@ -13,6 +13,8 @@ import com.noirm.Noirm;
 import com.noirm.dojutsu.Byakugan;
 import com.noirm.dojutsu.EyeData;
 import com.noirm.dojutsu.Mangekyo;
+import com.noirm.heart.Heart;
+import com.noirm.heart.HeartData;
 import com.noirm.player.PowerVisuals;
 import com.noirm.player.ShinobiData;
 import net.minecraft.ChatFormatting;
@@ -45,6 +47,7 @@ public final class EyesCommand {
                 .then(Commands.literal("shock").requires(s -> s.hasPermission(Cmd.CHEATS))
                         .then(Commands.argument("seconds", IntegerArgumentType.integer(0, 600)).executes(ctx ->
                                 shock(ctx.getSource(), IntegerArgumentType.getInteger(ctx, "seconds")))))
+                .then(heart())
                 .then(moment())));
     }
 
@@ -67,6 +70,45 @@ public final class EyesCommand {
             return tree(ctx.getSource());
         }));
         return tree;
+    }
+
+    /** What the heart carries: set hatred or love, or send it down a path (docs/WAVE_BOTH_EYES.md). */
+    private static LiteralArgumentBuilder<CommandSourceStack> heart() {
+        LiteralArgumentBuilder<CommandSourceStack> node = Commands.literal("heart").requires(s -> s.hasPermission(Cmd.CHEATS));
+        for (boolean hate : new boolean[] {true, false}) {
+            node.then(Commands.literal(hate ? "hate" : "love").then(Commands.argument("amount", IntegerArgumentType.integer(0, 100)).executes(ctx -> {
+                ShinobiData data = Cmd.data(ctx.getSource());
+                int amount = IntegerArgumentType.getInteger(ctx, "amount");
+                if (hate) {
+                    data.eyes().heart().setHate(amount);
+                } else {
+                    data.eyes().heart().setLove(amount);
+                }
+                return heart(ctx.getSource(), data);
+            })));
+        }
+        for (HeartData.Path path : HeartData.Path.values()) {
+            node.then(Commands.literal(path.name().toLowerCase(java.util.Locale.ROOT)).executes(ctx -> {
+                ShinobiData data = Cmd.data(ctx.getSource());
+                if (path == HeartData.Path.DARK) {
+                    Heart.fall(Cmd.player(ctx.getSource()));
+                } else {
+                    data.eyes().heart().setPath(path);
+                    com.noirm.heart.Standing.of(ctx.getSource().getLevel()).setOutcast(Cmd.player(ctx.getSource()).getUUID(), false);
+                }
+                return heart(ctx.getSource(), data);
+            }));
+        }
+        return node;
+    }
+
+    private static int heart(CommandSourceStack source, ShinobiData data) throws CommandSyntaxException {
+        HeartData heart = data.eyes().heart();
+        com.noirm.training.TrainingSystem.applyReserves(data);
+        data.markPowersDirty();
+        Heart.show(Cmd.player(source));
+        source.sendSuccess(() -> Component.translatable("command.noirm.eyes.heart", Math.round(heart.hate()), Math.round(heart.love()), heart.path().name().toLowerCase(java.util.Locale.ROOT)), false);
+        return 1;
     }
 
     private static LiteralArgumentBuilder<CommandSourceStack> moment() {

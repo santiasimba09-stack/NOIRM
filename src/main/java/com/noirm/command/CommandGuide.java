@@ -145,6 +145,7 @@ public final class CommandGuide {
                 .add("tree_reset", "/noirm eyes tree reset", "/noirm eyes tree reset", true)
                 .add("awaken", "/noirm eyes awaken", "/noirm eyes awaken", true)
                 .add("moment", "/noirm eyes moment <loss|payback|last_stand|untouched|shield|eye_to_eye>", "/noirm eyes moment last_stand", true)
+                .add("heart", "/noirm eyes heart <hate|love <0-100>|open|dark|back|returned>", "/noirm eyes heart love 40", true)
                 .add("shock", "/noirm eyes shock <seconds>", "/noirm eyes shock 0", true)
                 .add("sharingan", "/noirm sharingan <0-3>", "/noirm sharingan 3", true)
                 .add("sharingan_xp", "/noirm sharingan xp <amount>", "/noirm sharingan xp 300", true)

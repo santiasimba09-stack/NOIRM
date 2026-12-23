@@ -80,6 +80,7 @@ public final class AllyFood {
             }
         }
         AllyMind.respect(ally, hurt ? RESPECT_WHEN_HURT : RESPECT_OTHERWISE, null);
+        com.noirm.heart.Heart.warm(feeder, hurt ? com.noirm.heart.Heart.WOUND_TENDED : com.noirm.heart.Heart.MEAL, "meal");
         feeder.displayClientMessage(Component.translatable("message.noirm.ally.fed", ally.getDisplayName(), name), true);
     }
 

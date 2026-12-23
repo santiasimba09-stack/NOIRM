@@ -40,6 +40,8 @@ public final class Heat {
     public static final int BOUNTY_PER_KILL = 150;
     public static final float LOUD_CHAKRA = 10f;
     public static final float BEAST = 15f;
+    /** Someone who gave in to their hatred is hunted. */
+    public static final float DARK = 25f;
     public static final float SHARINGAN = 8f;
     public static final float BYAKUGAN = 6f;
     /** Each hunter killed: +this, fading by 1 per {@link #KILL_FADE_TICKS}. */
@@ -173,6 +175,7 @@ public final class Heat {
         parts.put("blood", com.noirm.living.history.LastOfClan.heat(player)); // the last of a clan, a purged bloodline (docs/WAVE_UNIQUE.md)
         parts.put("origin", com.noirm.living.origin.Origins.heat(player)); // a missing-nin's child, a Root recruit
         parts.put("envy", d == null ? 0f : com.noirm.gifts.Gifts.envyHeat(d)); // a strong start draws envy (wave 3)
+        parts.put("dark", d != null && d.eyes().heart().isDark() ? DARK : 0f); // gave in to the hatred (docs/WAVE_BOTH_EYES.md)
         long since = played(player) - lastHunt(player);
         parts.put("time", Math.min(TIME_MAX, Math.max(0L, since) / (float) TIME_TICKS));
         return parts;

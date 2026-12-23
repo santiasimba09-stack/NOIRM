@@ -375,6 +375,7 @@ public final class JutsuCaster {
             int sealTicks = seals == null ? 0 : com.noirm.master.MasterPerks.sealTicks(player, seals.ticks());
             Casting casting = new Casting(id, def, slot, paid, false, 1f, sealTicks);
             CASTING.put(player, casting);
+            com.noirm.dojutsu.Izanagi.warn(player, def.behavior());
             if (seals != null) {
                 startSeals(player, id, casting, sealTicks); // this jutsu's own seals
             } else {

@@ -34,7 +34,6 @@ import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.ProjectileImpactEvent;
 import net.minecraftforge.event.entity.living.LivingAttackEvent;
 import net.minecraftforge.event.entity.living.LivingChangeTargetEvent;
-import net.minecraftforge.event.entity.living.LivingDeathEvent;
 import net.minecraftforge.event.entity.living.LivingEvent;
 import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -70,21 +69,15 @@ public final class MangekyoAbilities {
     public static final float KAMUI_NPC_POSTURE = 30f;
     /** Giving flames a shape wears the eye this much of what lighting them does. */
     public static final float SHAPE_STRAIN = 0.5f;
-    /** Izanagi: extra strain when it actually rewrites a death (the eye pays for it). */
-    public static final float IZANAGI_TRIGGER_STRAIN = 20f;
-    /** Izanagi restores at least this share of max health. */
-    public static final float IZANAGI_MIN_HEALTH = 0.3f;
 
     private static final Vfx.Palette ILLUSION = new Vfx.Palette(0xFFE0E0, 0xD00010, 0x050000, 0x200000);
     private static final Vfx.Palette WARP = new Vfx.Palette(0xF0F0FF, 0x2A2A40, 0x050510, 0x9090C0);
 
     private record Control(LivingEntity owner, long until) {}
 
-    private record Armed(long until, float health, Vec3 pos) {}
 
     private static final Map<LivingEntity, Long> PHASED = com.noirm.data.BodyMaps.weak();
     private static final Map<Mob, Control> CONTROLLED = com.noirm.data.BodyMaps.weak();
-    private static final Map<LivingEntity, Armed> IZANAGI = com.noirm.data.BodyMaps.weak();
 
     private MangekyoAbilities() {}
 
@@ -429,56 +422,6 @@ public final class MangekyoAbilities {
         }
     }
 
-    // ---------------------------------------------------------------- Izanagi
-
-    /**
-     * Rewrites reality for {@code duration} ticks: a death in that window doesn't happen. You're
-     * back where you cast it, with the health you had then (at least 30%). The eye pays dearly.
-     */
-    public static void izanagi(JutsuContext ctx) {
-        LivingEntity caster = ctx.caster();
-        arm(caster, ctx.params().duration());
-        Mangekyo.addStrain(caster, MangekyoAbility.IZANAGI.strain());
-        sound(caster, SoundEvents.BEACON_POWER_SELECT, 1f, 0.5f);
-    }
-
-    public static void arm(LivingEntity entity, int ticks) {
-        IZANAGI.put(entity, new Armed(entity.level().getGameTime() + ticks, entity.getHealth(), entity.position()));
-        if (entity.level() instanceof ServerLevel level) {
-            Vfx.burst(level, Vfx.ring(0xFFFFFF, 1.6f, 20), entity.getEyePosition(), 1, 0, 0);
-            Vfx.burst(level, Vfx.ring(0xD00010, 2.4f, 24), entity.position().add(0, 0.05, 0), 1, 0, 0);
-        }
-    }
-
-    public static boolean isArmed(LivingEntity entity) {
-        Armed armed = IZANAGI.get(entity);
-        return armed != null && armed.until() >= entity.level().getGameTime();
-    }
-
-    @SubscribeEvent(priority = EventPriority.HIGHEST)
-    public static void death(LivingDeathEvent event) {
-        LivingEntity entity = event.getEntity();
-        if (entity.level().isClientSide() || !isArmed(entity)) {
-            return;
-        }
-        Armed armed = IZANAGI.remove(entity);
-        event.setCanceled(true);
-        Vec3 from = entity.position();
-        entity.setHealth(Math.max(armed.health(), entity.getMaxHealth() * IZANAGI_MIN_HEALTH));
-        entity.clearFire();
-        BlackFire.douse(entity);
-        entity.teleportTo(armed.pos().x, armed.pos().y, armed.pos().z);
-        entity.setDeltaMovement(Vec3.ZERO);
-        if (entity.level() instanceof ServerLevel level) {
-            Vfx.flash(level, from.add(0, 1, 0), ILLUSION, 1.5f);
-            Vfx.burst(level, Vfx.smoke(0xF0F0F0, 0.8f, 24), from.add(0, 1, 0), 12, 0.4, 0.03);
-            Vfx.burst(level, Vfx.ring(0xFFFFFF, 3f, 20), armed.pos().add(0, 0.05, 0), 1, 0, 0);
-        }
-        sound(entity, SoundEvents.TOTEM_USE, 0.8f, 0.5f);
-        message(entity, Component.translatable("message.noirm.mangekyo.izanagi.rewritten"));
-        Mangekyo.addStrain(entity, IZANAGI_TRIGGER_STRAIN * com.noirm.dna.HashiramaCells.izanagiMultiplier(entity)); // the cells feed the eye
-    }
-
     // ---------------------------------------------------------------- ticking
 
     @SubscribeEvent
@@ -502,9 +445,6 @@ public final class MangekyoAbilities {
             if (isPhased(entity)) {
                 Vfx.burst(level, Vfx.glow(0xB0B0E0, 0x202040, 0.3f, 0.05f, 8), entity.position().add(0, entity.getBbHeight() / 2, 0), 3,
                         entity.getBbWidth() * 0.5, 0.01);
-            }
-            if (isArmed(entity)) {
-                Vfx.burst(level, Vfx.glow(0xFFFFFF, 0xD00010, 0.2f, 0.05f, 10), entity.getEyePosition(), 1, 0.2, 0);
             }
         }
     }
@@ -571,7 +511,7 @@ public final class MangekyoAbilities {
         BlackFire.douse(entity);
         MangekyoArts.reset(entity);
         PHASED.remove(entity);
-        IZANAGI.remove(entity);
+        Izanagi.forget(entity);
         if (entity instanceof Mob mob) {
             CONTROLLED.remove(mob);
         }

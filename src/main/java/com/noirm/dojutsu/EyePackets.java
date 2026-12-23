@@ -209,6 +209,7 @@ public final class EyePackets {
                 }
             } else {
                 NoirmNetwork.sendToPlayer(player, Insight.ledger(player, data));
+                com.noirm.heart.Heart.show(player);
             }
         }
     }

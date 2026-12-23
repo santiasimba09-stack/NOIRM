@@ -505,6 +505,7 @@ public final class Downed {
         }
         player.displayClientMessage(Component.translatable("downed.noirm.spared", ninja.getDisplayName()).withStyle(ChatFormatting.GRAY), true);
         com.noirm.chakra.ChakraEvents.shift(player, com.noirm.chakra.ChakraEvents.SPARE); // mercy brightens your chakra (wave 5)
+        com.noirm.heart.Heart.spared(player);
         com.noirm.world.wild.WildNinjas.forget(ninja);
         ninja.discard();
     }

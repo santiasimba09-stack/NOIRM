@@ -263,13 +263,13 @@ public final class MangekyoGameTests {
         MangekyoAbilities.reset(ninja);
 
         Vec3 start = ninja.position();
-        MangekyoAbilities.arm(ninja, 100);
+        com.noirm.dojutsu.Izanagi.begin(ninja, 100);
         ninja.moveTo(start.x + 0.5, start.y, start.z);
         ninja.invulnerableTime = 0;
         ninja.hurt(ninja.damageSources().generic(), 1000f);
-        helper.assertTrue(ninja.isAlive() && ninja.getHealth() >= ninja.getMaxHealth() * MangekyoAbilities.IZANAGI_MIN_HEALTH,
+        helper.assertTrue(ninja.isAlive() && ninja.getHealth() >= ninja.getMaxHealth() * com.noirm.dojutsu.Izanagi.MIN_HEALTH,
                 "Izanagi: the death doesn't happen");
-        helper.assertTrue(ninja.position().distanceTo(start) < 0.1 && !MangekyoAbilities.isArmed(ninja), "back where it was cast, spent");
+        helper.assertTrue(ninja.position().distanceTo(start) < 0.1 && !com.noirm.dojutsu.Izanagi.isDreaming(ninja), "back where it was cast, spent");
         ninja.discard();
         helper.succeed();
     }

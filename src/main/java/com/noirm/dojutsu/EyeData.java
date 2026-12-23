@@ -83,6 +83,31 @@ public final class EyeData {
         return arts;
     }
 
+    /** What the heart behind them carries: love and hatred (docs/WAVE_BOTH_EYES.md). */
+    private final com.noirm.heart.HeartData heart = new com.noirm.heart.HeartData();
+
+    public com.noirm.heart.HeartData heart() {
+        return heart;
+    }
+
+    /** Eyes closed for good (the price of Izanagi and Izanami): no strain heals them, only a new eye. */
+    private boolean leftGone, rightGone;
+
+    public boolean isGone(EyeSide side) {
+        return side == EyeSide.LEFT ? leftGone : rightGone;
+    }
+
+    public void setGone(EyeSide side, boolean gone) {
+        if (side == EyeSide.LEFT) {
+            leftGone = gone;
+        } else {
+            rightGone = gone;
+        }
+        if (isBlind()) {
+            active = false;
+        }
+    }
+
     public int sharinganStage() {
         return sharinganStage;
     }
@@ -92,6 +117,8 @@ public final class EyeData {
         if (sharinganStage == 0) {
             setMangekyo(false); // no Sharingan, no Mangekyō (and no implanted eye)
             transplanted = false;
+            leftGone = false;
+            rightGone = false;
         }
         if (!hasEyes()) {
             active = false;
@@ -387,9 +414,9 @@ public final class EyeData {
         }
     }
 
-    /** One eye's sight is gone (only a Mangekyō's strain blinds; the Eternal Mangekyō cures it). */
+    /** One eye's sight is gone: a Mangekyō's strain (the Eternal Mangekyō cures that), or the price of a forbidden jutsu. */
     public boolean isBlind(EyeSide side) {
-        return mangekyo && !eternal && hasEye(side) && strain(side) >= Mangekyo.MAX_STRAIN;
+        return hasEye(side) && (isGone(side) || mangekyo && !eternal && strain(side) >= Mangekyo.MAX_STRAIN);
     }
 
     /** Sharingan eyes that can still see (0–2). */
@@ -457,6 +484,9 @@ public final class EyeData {
         }
         tag.put("Growth", growth.save());
         tag.put("Arts", arts.save());
+        tag.put("Heart", heart.save());
+        tag.putBoolean("LeftGone", leftGone);
+        tag.putBoolean("RightGone", rightGone);
         return tag;
     }
 
@@ -488,6 +518,9 @@ public final class EyeData {
         }
         growth.load(tag.getCompound("Growth"));
         arts.load(tag.getCompound("Arts"));
+        heart.load(tag.getCompound("Heart"));
+        leftGone = tag.getBoolean("LeftGone");
+        rightGone = tag.getBoolean("RightGone");
         if (left == MangekyoAbility.KAGUTSUCHI || right == MangekyoAbility.KAGUTSUCHI) {
             // Kagutsuchi is a part of Amaterasu now: its eye takes the fire, or, beside an eye that has it, sees the red moon
             arts.setFire(Math.max(arts.fire(), FlameShape.CALL.needs()));

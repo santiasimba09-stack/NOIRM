@@ -63,6 +63,7 @@ public final class GazePower {
                     power += skill.path() == EyeSkill.Path.HYPNOSIS && eyes.growth().has(skill) ? PER_SKILL : 0f;
                 }
                 power += PER_STAR * data.jutsu().masteryLevel(Sharingan.GENJUTSU);
+                power *= com.noirm.heart.Heart.power(caster);
             }
         }
         return power;
