@@ -29,8 +29,42 @@ final class TestKit {
         return ninja;
     }
 
+    /** How long {@link #settle} may hold the server for chunks (ms): a minute's worth of ticks would run past in that time. */
+    private static final long SETTLE_MS = 10_000;
+
+    /**
+     * Waits, at once and in real time, until every chunk over {@code x0..x1} × {@code z0..z1} (test coordinates) ticks
+     * its entities. The test server runs its ticks as fast as it can while chunks load on other threads, so on a busy
+     * machine a test could start (and give up) before the ground round it was awake: what it spawns there is saved but
+     * found by no search and never moves. A wait counted in ticks doesn't help, since 60 of them pass in an instant.
+     */
+    static void settle(GameTestHelper helper, int x0, int z0, int x1, int z1) {
+        net.minecraft.server.level.ServerLevel level = helper.getLevel();
+        AABB area = new AABB(helper.absolutePos(new BlockPos(x0, 1, z0)), helper.absolutePos(new BlockPos(x1, 1, z1)));
+        java.util.List<net.minecraft.world.level.ChunkPos> chunks = net.minecraft.world.level.ChunkPos.rangeClosed(
+                new net.minecraft.world.level.ChunkPos(BlockPos.containing(area.minX, area.minY, area.minZ)),
+                new net.minecraft.world.level.ChunkPos(BlockPos.containing(area.maxX, area.maxY, area.maxZ))).toList();
+        java.util.function.BooleanSupplier awake = () -> chunks.stream()
+                .allMatch(c -> level.isPositionEntityTicking(c.getMiddleBlockPosition((int) area.minY)));
+        if (awake.getAsBoolean()) {
+            return;
+        }
+        long start = net.minecraft.Util.getMillis();
+        for (net.minecraft.world.level.ChunkPos chunk : chunks) {
+            level.getChunkSource().addRegionTicket(net.minecraft.server.level.TicketType.PORTAL, chunk, 3, chunk.getWorldPosition());
+        }
+        while (!awake.getAsBoolean() && net.minecraft.Util.getMillis() - start < SETTLE_MS) {
+            if (!level.getChunkSource().pollTask()) {
+                java.util.concurrent.locks.LockSupport.parkNanos(200_000);
+            }
+        }
+        com.noirm.Noirm.LOGGER.info("Game test ground at {} was asleep: waited {} ms, awake {}", helper.absolutePos(BlockPos.ZERO).toShortString(),
+                net.minecraft.Util.getMillis() - start, awake.getAsBoolean());
+    }
+
     /** Lays a 3×3 stone floor so fighters don't fall into the void. */
     static void floor(GameTestHelper helper) {
+        settle(helper, -6, -6, 8, 8);
         for (int x = 0; x < 3; x++) {
             for (int z = 0; z < 3; z++) {
                 helper.setBlock(new BlockPos(x, 0, z), Blocks.STONE);
@@ -46,6 +80,7 @@ final class TestKit {
      * earlier test left there). A mob put down there is buried and can't walk out.
      */
     static void openFloor(GameTestHelper helper, int x0, int z0, int x1, int z1, int height) {
+        settle(helper, x0 - 2, z0 - 2, x1 + 2, z1 + 2);
         for (int x = x0; x <= x1; x++) {
             for (int z = z0; z <= z1; z++) {
                 helper.setBlock(new BlockPos(x, 0, z), Blocks.STONE);

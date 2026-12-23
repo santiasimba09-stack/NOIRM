@@ -20,8 +20,8 @@ Inuzuka hound) on top of NOIRM APX 0.1 (= v0.18.0, the baseline). Details: [`CHA
 - **The Sharingan wave** (2026-12-23, v0.54.0, branch `claude/project-thread-5to2jb`): the awakening scene, the kind route,
   moments for tomoe 2 and 3, the timing shock, the tomoe tree, the insight kit, copying with a ledger, Mirror Strike, the
   Eyes screen. Brief: [`WAVE_SHARINGAN.md`](WAVE_SHARINGAN.md). With it, a walk through the whole mod fixing what looked
-  wrong (2026-12-23). **The release waits for the character creator's rebuild** (owner): they ship together. The review and
-  110 questions are with the owner; nothing is built before the answers.
+  wrong (2026-12-23). Next: the character creator's rebuild (110 questions answered 2026-12-22),
+  the character first, its screen in the wave after; then a clothing and weapons review.
 - **Needs a decision:** eight of the nine tailed beasts (all but Shukaku) still use the vanilla zoglin's body.
 - **Silent Killing** (2026-12-23, v0.53.0, branch `claude/project-thread-5to2jb`): positions, Shadow, the Hidden Mist with
   sound ripples, the water-clone vanish, Quiet End, the Eight Points, Zabuza with his camp and test. Brief:

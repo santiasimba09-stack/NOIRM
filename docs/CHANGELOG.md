@@ -29,7 +29,8 @@ The first of the owner's Sharingan answers after Kamui. Brief and rules: `WAVE_S
   - **Items and blocks:** the hound pill and the ninken contract were plain white; four lab machines dropped nothing when mined.
   - **Rules:** a crew mate you dismiss no longer turns on you; speech bubbles no longer fill the server log with errors.
 - **Tests:** a test server crash that came and went (two helpers scheduled a step from inside a step; the checker now
-  catches that), a closing crater under the Deep Forest test, and gravel falling into the Water Stream ultimate's.
+  catches that), a closing crater under the Deep Forest test, gravel falling into the Water Stream ultimate's,
+  and tests that started before the ground round them was awake.
 
 ## 2026-12-23 — Silent Killing, Zabuza's style (= v0.53.0) (branch `claude/project-thread-5to2jb`; protocol 68)
 
