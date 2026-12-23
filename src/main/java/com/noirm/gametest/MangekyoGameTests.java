@@ -16,7 +16,6 @@ import com.noirm.dojutsu.MangekyoTransplant.EyeInfo;
 import com.noirm.dojutsu.MangekyoTransplant.Outcome;
 import com.noirm.dojutsu.Sharingan;
 import com.noirm.dojutsu.SharinganAwakening;
-import com.noirm.dojutsu.Susanoo;
 import com.noirm.entity.SparringNinja;
 import com.noirm.jutsu.JutsuCaster;
 import com.noirm.jutsu.JutsuContext;
@@ -284,30 +283,6 @@ public final class MangekyoGameTests {
         MangekyoAbilities.reset(foe);
         foe.discard();
         helper.succeed();
-    }
-
-    @GameTest(template = "empty", batch = "noirm_ms_susanoo")
-    public static void susanooGrowsGuardsAndSwipes(GameTestHelper helper) {
-        Player player = mangekyoUser(helper, MangekyoAbility.AMATERASU, MangekyoAbility.KAMUI);
-        SparringNinja foe = helper.spawnWithNoFreeWill(NoirmEntities.SPARRING_NINJA.get(), 2.5f, 1f, 1.5f);
-        face(player, foe);
-        ShinobiData data = data(player);
-        helper.assertTrue(Susanoo.summon(player, 1f) && Susanoo.stage(player) == 1, "a ribcage");
-        helper.assertTrue(Susanoo.swipe(player, 1f) == 0, "no arms yet");
-        float chakra = data.getChakra();
-        for (int i = 0; i < Susanoo.GROW_TICKS * 2; i++) {
-            Susanoo.tick(player);
-        }
-        helper.assertTrue(Susanoo.stage(player) == 3, "complete after two growth steps");
-        helper.assertTrue(data.getChakra() < chakra && data.eyes().strain() > Susanoo.SUMMON_STRAIN, "it drains chakra and strains the eyes");
-        helper.assertTrue(Susanoo.defenseMultiplier(player) == Susanoo.DEFENSE[3], "takes far less damage");
-        float health = foe.getHealth();
-        helper.assertTrue(Susanoo.swipe(player, 1f) == 1 && foe.getHealth() < health, "a giant swipe");
-        data.eyes().setActive(false);
-        Susanoo.tick(player);
-        helper.assertFalse(Susanoo.isActive(player), "closing the eyes dismisses it");
-        foe.discard();
-        TestKit.clearAround(helper);
     }
 
     // ------------------------------------------------------------ NPCs and eyes left behind

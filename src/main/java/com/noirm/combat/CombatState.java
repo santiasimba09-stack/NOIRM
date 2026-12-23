@@ -118,6 +118,11 @@ public final class CombatState {
     // Fighting styles (the styles wave): what the style's identity changed for this fighter
     /** The guard button as last sent (raised or not), to see a fresh press (feints and sways happen on the press). */
     boolean guardHeld;
+
+    /** The guard key is down (whatever the body is doing about it). */
+    public boolean isGuardHeld() {
+        return guardHeld;
+    }
     /** The current dodge's invulnerable start and perfect-dodge ticks (the style's dodge sets them). */
     int dodgeIframes = CombatSystem.DODGE_IFRAMES;
     int dodgePerfect = CombatSystem.PERFECT_DODGE_TICKS;

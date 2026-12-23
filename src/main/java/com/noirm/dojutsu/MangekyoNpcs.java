@@ -46,13 +46,17 @@ public final class MangekyoNpcs {
 
     /** Gives {@code ninja} a Mangekyō (3 tomoe, a pattern, two abilities, Susanoo). */
     public static void makeMangekyo(SparringNinja ninja, RandomSource random) {
-        MangekyoAbility left = MangekyoAbility.roll(random, null);
-        MangekyoAbility right = MangekyoAbility.roll(random, left);
+        makeMangekyo(ninja, random, MangekyoPattern.roll(random));
+    }
+
+    /** As {@link #makeMangekyo(SparringNinja, RandomSource)}, with one pattern's eyes (the named Uchiha). */
+    public static void makeMangekyo(SparringNinja ninja, RandomSource random, MangekyoPattern pattern) {
+        MangekyoPattern.Pair pair = pattern.rollAbilities(random, Mangekyo.Route.COMMAND);
         CompoundTag tag = new CompoundTag();
-        tag.putInt("Pattern", random.nextInt(Mangekyo.PATTERNS));
-        tag.putString("Left", left.key());
-        tag.putString("Right", right.key());
-        tag.putInt("Color", Mangekyo.SUSANOO_COLORS[random.nextInt(Mangekyo.SUSANOO_COLORS.length)]);
+        tag.putInt("Pattern", pattern.ordinal());
+        tag.putString("Left", pair.left().key());
+        tag.putString("Right", pair.right().key());
+        tag.putInt("Color", pattern.rollColor(random));
         ninja.getPersistentData().put(TAG, tag);
         ninja.getPersistentData().putBoolean(ROLLED, true);
         apply(ninja);

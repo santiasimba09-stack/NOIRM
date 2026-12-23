@@ -1,79 +1,163 @@
 package com.noirm.dojutsu;
 
 import com.noirm.Noirm;
+import com.noirm.combat.AttackInput;
+import com.noirm.combat.CombatStates;
+import com.noirm.combat.CombatSystem;
+import com.noirm.config.NoirmConfig;
+import com.noirm.data.BodyMaps;
 import com.noirm.entity.SparringNinja;
 import com.noirm.jutsu.JutsuContext;
 import com.noirm.jutsu.JutsuEffects;
+import com.noirm.network.NoirmNetwork;
 import com.noirm.player.ShinobiCapability;
 import com.noirm.player.ShinobiData;
+import com.noirm.sound.NoirmSounds;
 import com.noirm.vfx.Vfx;
+import com.noirm.world.Destruction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.living.LivingEvent;
 import net.minecraftforge.event.entity.living.LivingHurtEvent;
+import net.minecraftforge.event.entity.living.LivingDeathEvent;
+import net.minecraftforge.event.entity.player.PlayerEvent;
+import net.minecraftforge.event.server.ServerStoppingEvent;
 import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.Iterator;
+import java.util.List;
 import java.util.Map;
-import java.util.WeakHashMap;
+import java.util.Set;
 
 /**
- * Susanoo: a giant of chakra built around the user, in their own colour. Summoned with the
- * {@code mangekyo/susanoo} jutsu; it grows a stage every {@link #GROW_TICKS} while kept up:
+ * Susanoo: a giant of chakra built around the user, in their own colour (docs/WAVE_MANGEKYO.md). Raised with the
+ * {@code mangekyo/susanoo} jutsu, it grows a stage every {@link #GROW_TICKS} up to what the user has {@link #earned}:
  * <ol>
- *   <li>a ribcage (damage taken × {@link #DEFENSE}[1])</li>
- *   <li>a torso with arms: less damage, and the jutsu key now <b>swipes</b> with a giant arm</li>
- *   <li>the full warrior: least damage, the widest, hardest swipe (and you're slower)</li>
+ *   <li><b>ribs</b>: a shield; the user still fights with their own hands</li>
+ *   <li><b>skeleton</b>: skull and arms; the user's blows are its fists, their grab its hand</li>
+ *   <li><b>warrior</b>: armour and the pattern's weapon ({@link SusanooArms}); the jutsu key is the weapon's art</li>
  * </ol>
- * It drains chakra fast ({@link #DRAIN_PER_SECOND} by stage) and strains the eyes while up; out
- * of chakra it collapses. Crouch + the key dismisses it. The Eternal Mangekyō drains less and
- * grows faster. Drawn as a shell of particles (no model needed).
+ * It stops most of every blow and has a strength of its own that those blows wear down: broken, it falls a stage.
+ * Crew mates standing in it are covered too. What reaches the mind or the ears isn't stopped ({@link #through}).
+ * Crouching, the key wears it close as armour (stage 3) or lets it go. It drains chakra and strains the eyes.
  */
 @Mod.EventBusSubscriber(modid = Noirm.MOD_ID)
 public final class Susanoo {
     public static final int MAX_STAGE = 3;
     /** Ticks per stage of growth (Eternal: half). */
-    public static final int GROW_TICKS = 60;
+    public static final int GROW_TICKS = 30;
     /** Damage taken multiplier by stage (index 0 = none). */
-    public static final float[] DEFENSE = {1f, 0.6f, 0.45f, 0.3f};
+    public static final float[] DEFENSE = {1f, 0.45f, 0.3f, 0.15f};
+    /** How much stopped damage each stage can take before it breaks. */
+    public static final float[] STRENGTH = {0f, 60f, 140f, 260f};
+    /** Guarding with it: the damage that gets through is multiplied by this; the Yata Mirror lets none through. */
+    public static final float GUARD = 0.5f;
     /** Chakra per second by stage. */
     public static final float[] DRAIN_PER_SECOND = {0f, 3f, 5f, 7f};
     public static final float ETERNAL_DRAIN = 0.6f;
-    /** Chakra to summon it, and per swipe (players). */
+    /** Worn close: half the drain, the second stage's defence. */
+    public static final float WORN_DRAIN = 0.5f;
+    /** Chakra to raise it, for a blow, and for the weapon's art (players). */
     public static final float SUMMON_COST = 25f;
-    public static final float SWIPE_COST = 10f;
-    /** The swipe: damage (× power) and reach by stage. */
-    public static final float[] SWIPE_DAMAGE = {0f, 0f, 12f, 18f};
-    public static final float[] SWIPE_RANGE = {0f, 0f, 4.5f, 6.5f};
-    public static final float SWIPE_KNOCKBACK = 2.2f;
-    public static final float SWIPE_POSTURE = 40f;
-    /** Eye strain: summoning, and per second while it stands (× stage). */
+    public static final float BLOW_COST = 3f;
+    public static final float ART_COST = 18f;
+    public static final int ART_COOLDOWN = 70;
+    /** Eye strain: raising it, and per second while it stands (× stage). */
     public static final float SUMMON_STRAIN = 4f;
     public static final float STRAIN_PER_SECOND_PER_STAGE = 0.1f;
+    /** Susanoo XP for the skeleton and the warrior; a foe beaten with it, and a second of fighting in it. */
+    public static final int[] STAGE_XP = {0, 0, 150, 600};
+    public static final int XP_KILL = 10;
+    public static final int XP_SECOND = 1;
+    /** Crew mates this close to the user stand inside it (stage 2 and up). */
+    public static final double INSIDE = 2.5;
+    /** The hand holds someone this long at most, and squeezes this hard every half second. */
+    public static final int HOLD_TICKS = 60;
+    public static final float SQUEEZE = 3f;
+    /** The Totsuka Sword seals whoever is left under this share of their health (not the very great: over this much health). */
+    public static final float SEAL_SHARE = 0.4f;
+    public static final float SEAL_MAX_HEALTH = 400f;
     /** NPC Susanoo colour. */
     public static final int NPC_COLOR = 0x8A3CFF;
 
+    /** What flies from it; the client draws each ({@code client/eyes/SusanooRenderer}). */
+    public enum ShotKind { ARROW, SHURIKEN, BEADS, WAVE, BLADE }
+
     private static final class State {
         final int color;
+        final SusanooArms arms;
         int ticks;
         int stage = 1;
+        int limit;
+        float strength = STRENGTH[1];
+        boolean worn;
+        boolean guard;
+        boolean left;
+        SusanooMove move = SusanooMove.NONE;
+        int moveTick;
+        int artCooldown;
+        LivingEntity held;
+        int heldTicks;
+        float power = 1f;
+        int sentHealth = -1;
 
-        State(int color) {
+        State(int color, SusanooArms arms, int limit) {
+            this.color = color;
+            this.arms = arms;
+            this.limit = limit;
+        }
+    }
+
+    private static final class Shot {
+        final LivingEntity owner;
+        final ServerLevel level;
+        final ShotKind kind;
+        final Vec3 step;
+        final float damage, radius;
+        final SusanooMove move;
+        final int color;
+        final Set<Integer> struck = new HashSet<>();
+        Vec3 at;
+        int life;
+
+        Shot(LivingEntity owner, ServerLevel level, ShotKind kind, SusanooMove move, Vec3 at, Vec3 step, int life, float damage, float radius, int color) {
+            this.owner = owner;
+            this.level = level;
+            this.kind = kind;
+            this.move = move;
+            this.at = at;
+            this.step = step;
+            this.life = life;
+            this.damage = damage;
+            this.radius = radius;
             this.color = color;
         }
     }
 
-    private static final Map<LivingEntity, State> ACTIVE = new WeakHashMap<>();
+    private static final Map<LivingEntity, State> ACTIVE = BodyMaps.weak();
+    private static final List<Shot> SHOTS = new ArrayList<>();
+    /** Set while something reaches past the giant (a genjutsu's wound, a sound). */
+    private static boolean through;
 
     private Susanoo() {}
+
+    // ---------------------------------------------------------------- asking about it
 
     public static int stage(LivingEntity entity) {
         State state = ACTIVE.get(entity);
@@ -84,96 +168,483 @@ public final class Susanoo {
         return ACTIVE.containsKey(entity);
     }
 
-    /** The jutsu: summon it; while up, swipe (stage 2+); crouching, dismiss it. */
+    public static boolean isWorn(LivingEntity entity) {
+        State state = ACTIVE.get(entity);
+        return state != null && state.worn;
+    }
+
+    /** Its own strength left (0 without one). */
+    public static float strength(LivingEntity entity) {
+        State state = ACTIVE.get(entity);
+        return state == null ? 0f : state.strength;
+    }
+
+    /** Who its hand holds, or null. */
+    public static LivingEntity held(LivingEntity entity) {
+        State state = ACTIVE.get(entity);
+        return state == null ? null : state.held;
+    }
+
+    /** The highest stage {@code entity} can raise: training and eyes (an NPC's Mangekyō has had both). */
+    public static int earned(LivingEntity entity) {
+        if (!(entity instanceof Player player)) {
+            return MAX_STAGE;
+        }
+        return ShinobiCapability.get(player).map(d -> earned(d.eyes())).orElse(1);
+    }
+
+    public static int earned(EyeData eyes) {
+        int xp = eyes.arts().susanooXp();
+        int stage = xp >= STAGE_XP[3] ? 3 : xp >= STAGE_XP[2] ? 2 : 1;
+        return Math.min(MAX_STAGE, stage + (eyes.isEternal() ? 1 : 0)); // eyes that can't go blind hold more
+    }
+
+    /** The share of a blow that reaches {@code entity} through its own Susanoo (1 without one). */
+    public static float defenseMultiplier(LivingEntity entity) {
+        State state = ACTIVE.get(entity);
+        return state == null ? 1f : DEFENSE[state.worn ? 2 : state.stage];
+    }
+
+    /** Runs {@code harm} as something no Susanoo stops: what enters by the eyes or the ears. */
+    public static void through(Runnable harm) {
+        boolean before = through;
+        through = true;
+        try {
+            harm.run();
+        } finally {
+            through = before;
+        }
+    }
+
+    // ---------------------------------------------------------------- raising and lowering it
+
+    /** The jutsu: raise it; while it stands, the hand (stage 2) or the weapon's art (3); crouching, wear it close or let it go. */
     public static void cast(JutsuContext ctx) {
         LivingEntity caster = ctx.caster();
         State state = ACTIVE.get(caster);
         if (state == null) {
             summon(caster, ctx.power());
         } else if (caster.isShiftKeyDown()) {
-            dismiss(caster);
-        } else if (state.stage >= 2) {
-            swipe(caster, ctx.power() * Mangekyo.powerScale(caster));
+            if (state.stage >= MAX_STAGE && !state.worn) {
+                wear(caster, true);
+            } else {
+                dismiss(caster);
+            }
+        } else if (state.worn) {
+            wear(caster, false);
+        } else if (state.stage >= MAX_STAGE) {
+            art(caster);
+        } else if (state.stage == 2) {
+            begin(caster, state, state.held == null ? SusanooMove.GRAB : SusanooMove.HURL);
         } else {
-            MangekyoAbilities.message(caster, Component.translatable("message.noirm.susanoo.not_ready"));
+            MangekyoAbilities.message(caster, Component.translatable("message.noirm.susanoo.not_ready",
+                    ShinobiCapability.get(caster instanceof Player p ? p : null).map(d -> d.eyes().arts().susanooXp()).orElse(0), STAGE_XP[2]));
         }
     }
 
     public static boolean summon(LivingEntity caster, float power) {
-        if (caster instanceof Player player && !player.getAbilities().instabuild) {
-            ShinobiData data = ShinobiCapability.get(player).orElse(null);
-            if (data == null || !data.tryConsumeChakra(SUMMON_COST)) {
-                MangekyoAbilities.message(caster, Component.translatable("message.noirm.jutsu.no_chakra"));
-                return false;
-            }
+        if (ACTIVE.containsKey(caster) || !pay(caster, SUMMON_COST)) {
+            return false;
         }
-        State state = new State(color(caster));
+        State state = new State(color(caster), arms(caster), earned(caster));
+        state.power = power;
         ACTIVE.put(caster, state);
         dirty(caster);
         Mangekyo.addStrain(caster, SUMMON_STRAIN);
+        send(caster, state);
         if (caster.level() instanceof ServerLevel level) {
             Vfx.Palette palette = palette(state.color);
-            Vfx.flash(level, caster.position().add(0, 1.2, 0), palette, 2.5f);
+            Vfx.flash(level, caster.position().add(0, 1.2, 0), palette, 2.2f);
             Vfx.shockwave(level, caster.position(), palette, 4f);
             Vfx.quake(level, caster.position(), 0.4f, 14);
         }
-        MangekyoAbilities.sound(caster, com.noirm.sound.NoirmSounds.CLOAK.get(), 1.4f, 0.71f);
+        MangekyoAbilities.sound(caster, NoirmSounds.CLOAK.get(), 1.4f, 0.71f);
         MangekyoAbilities.sound(caster, SoundEvents.WITHER_SPAWN, 0.4f, 1.6f);
         return true;
     }
 
     public static void dismiss(LivingEntity entity) {
-        if (ACTIVE.remove(entity) == null) {
+        end(entity, false);
+    }
+
+    private static void end(LivingEntity entity, boolean broken) {
+        State state = ACTIVE.remove(entity);
+        if (state == null) {
             return;
         }
         dirty(entity);
         entity.removeEffect(MobEffects.MOVEMENT_SLOWDOWN);
+        NoirmNetwork.sendToTrackingAndSelf(entity, new SusanooPackets.State(entity.getId(), 0, state.color, state.arms.ordinal(),
+                broken ? 0 : 100, state.worn, false));
         if (entity.level() instanceof ServerLevel level) {
-            Vfx.burst(level, Vfx.smoke(0x404050, 0.8f, 20), entity.position().add(0, 1.5, 0), 14, 0.8, 0.03);
+            Vfx.radial(level, Vfx.shard(state.color, 0.35f, 24), entity.position().add(0, 1.8, 0), broken ? 40 : 12, broken ? 0.45 : 0.12);
+            Vfx.burst(level, Vfx.glow(state.color, 0x000000, 0.5f, 0.1f, 18), entity.position().add(0, 1.5, 0), 14, 0.9, 0.04);
         }
-        MangekyoAbilities.sound(entity, SoundEvents.BEACON_DEACTIVATE, 1.2f, 0.6f);
+        MangekyoAbilities.sound(entity, broken ? SoundEvents.GLASS_BREAK : SoundEvents.BEACON_DEACTIVATE, 1.4f, broken ? 0.5f : 0.6f);
     }
 
-    /** A giant arm sweeps the arc in front: everything in reach is hit hard and thrown. Returns how many were hit. */
-    public static int swipe(LivingEntity caster, float power) {
-        State state = ACTIVE.get(caster);
-        if (state == null || state.stage < 2) {
+    /** Pulled in close, it is armour on the user's own body (Madara wore his so): their own blows again, half the drain. */
+    public static void wear(LivingEntity entity, boolean close) {
+        State state = ACTIVE.get(entity);
+        if (state == null || state.stage < MAX_STAGE || state.worn == close) {
+            return;
+        }
+        state.worn = close;
+        state.held = null;
+        state.move = SusanooMove.NONE;
+        send(entity, state);
+        MangekyoAbilities.sound(entity, NoirmSounds.CLOAK.get(), 1.2f, close ? 1.2f : 0.8f);
+        MangekyoAbilities.message(entity, Component.translatable(close ? "message.noirm.susanoo.worn" : "message.noirm.susanoo.stage.3"));
+    }
+
+    // ---------------------------------------------------------------- its blows
+
+    /**
+     * An attack press while it stands: from the second stage the giant strikes instead of the user. Returns true if the
+     * press was the giant's (the user's own body does nothing).
+     */
+    public static boolean strike(LivingEntity entity, AttackInput input) {
+        State state = ACTIVE.get(entity);
+        if (state == null || state.stage < 2 || state.worn) {
+            return false;
+        }
+        if (state.move != SusanooMove.NONE && state.moveTick < state.move.ticks - 3) {
+            return true; // still swinging
+        }
+        SusanooMove move;
+        if (state.held != null) {
+            move = SusanooMove.HURL;
+        } else if (input == AttackInput.GRAB) {
+            move = SusanooMove.GRAB;
+        } else if (input.isHeavy()) {
+            move = state.stage >= MAX_STAGE ? SusanooMove.SLAM : SusanooMove.BACKHAND;
+        } else {
+            state.left = !state.left;
+            boolean blade = state.stage >= MAX_STAGE && state.arms != SusanooArms.BOW;
+            move = blade ? (state.left ? SusanooMove.SLASH_R : SusanooMove.SLASH_L) : (state.left ? SusanooMove.PUNCH_R : SusanooMove.PUNCH_L);
+        }
+        begin(entity, state, move);
+        return true;
+    }
+
+    /** The weapon's own art (stage 3). */
+    public static boolean art(LivingEntity entity) {
+        State state = ACTIVE.get(entity);
+        if (state == null || state.stage < MAX_STAGE || state.worn) {
+            return false;
+        }
+        if (state.artCooldown > 0) {
+            return false;
+        }
+        SusanooMove move = switch (state.arms.art()) {
+            case SEAL -> SusanooMove.SEAL;
+            case ARROW -> SusanooMove.SHOOT;
+            case MAGATAMA, SHURIKEN -> SusanooMove.THROW;
+            case DRILL -> SusanooMove.DRILL;
+            case CLEAVE -> SusanooMove.CLEAVE;
+            case VOLLEY -> SusanooMove.VOLLEY;
+        };
+        if (!pay(entity, ART_COST)) {
+            return false;
+        }
+        state.artCooldown = ART_COOLDOWN;
+        state.move = move;
+        state.moveTick = 0;
+        NoirmNetwork.sendToTrackingAndSelf(entity, new SusanooPackets.Blow(entity.getId(), move.ordinal()));
+        MangekyoAbilities.sound(entity, NoirmSounds.CLOAK.get(), 1f, 1.3f);
+        return true;
+    }
+
+    private static void begin(LivingEntity entity, State state, SusanooMove move) {
+        if (!pay(entity, BLOW_COST)) {
+            return;
+        }
+        state.move = move;
+        state.moveTick = 0;
+        NoirmNetwork.sendToTrackingAndSelf(entity, new SusanooPackets.Blow(entity.getId(), move.ordinal()));
+        MangekyoAbilities.sound(entity, NoirmSounds.SWING_HEAVY.get(), 1.3f, 0.6f);
+    }
+
+    private static void tickMove(LivingEntity entity, State state) {
+        if (state.artCooldown > 0) {
+            state.artCooldown--;
+        }
+        if (state.held != null) {
+            hold(entity, state);
+        }
+        SusanooMove move = state.move;
+        if (move == SusanooMove.NONE) {
+            return;
+        }
+        state.moveTick++;
+        if (move == SusanooMove.DRILL && state.moveTick >= move.hit && state.moveTick < move.hit + 10 && state.moveTick % 2 == 0) {
+            sweep(entity, state, move); // the spear turns: five bites
+        } else if (state.moveTick == move.hit) {
+            land(entity, state, move);
+        }
+        if (state.moveTick >= move.ticks) {
+            state.move = SusanooMove.NONE;
+        }
+    }
+
+    /** Lands {@code move} now. Returns how many were hit (public for tests). */
+    public static int land(LivingEntity entity, SusanooMove move) {
+        State state = ACTIVE.get(entity);
+        return state == null ? 0 : land(entity, state, move);
+    }
+
+    private static int land(LivingEntity entity, State state, SusanooMove move) {
+        if (!(entity.level() instanceof ServerLevel level)) {
             return 0;
         }
-        if (caster instanceof Player player && !player.getAbilities().instabuild) {
-            ShinobiData data = ShinobiCapability.get(player).orElse(null);
-            if (data == null || !data.tryConsumeChakra(SWIPE_COST)) {
-                MangekyoAbilities.message(caster, Component.translatable("message.noirm.jutsu.no_chakra"));
-                return 0;
+        Vfx.Palette palette = palette(state.color);
+        Vec3 look = entity.getViewVector(1f);
+        Vec3 flat = flat(entity);
+        float damage = move.damage * power(entity, state);
+        switch (move) {
+            case GRAB -> {
+                LivingEntity target = inFront(entity, move).stream().filter(e -> e.getBbWidth() < 3.2f)
+                        .min(java.util.Comparator.comparingDouble(entity::distanceToSqr)).orElse(null);
+                if (target == null) {
+                    return 0;
+                }
+                strikeOne(entity, target, state, move, damage, flat);
+                state.held = target;
+                state.heldTicks = 0;
+                MangekyoAbilities.sound(entity, SoundEvents.PLAYER_ATTACK_KNOCKBACK, 1.2f, 0.5f);
+                return 1;
+            }
+            case HURL -> {
+                LivingEntity target = state.held;
+                state.held = null;
+                if (target == null || !target.isAlive()) {
+                    return 0;
+                }
+                strikeOne(entity, target, state, move, damage, look);
+                target.setDeltaMovement(look.scale(2.1).add(0, 0.25, 0));
+                target.hurtMarked = true;
+                target.fallDistance = 0;
+                Vfx.quake(level, entity.position(), 0.3f, 12);
+                return 1;
+            }
+            case SHOOT -> {
+                shoot(entity, state, level, ShotKind.ARROW, move, look, 3.6f, 64, damage, 1.3f, 0);
+                return 1;
+            }
+            case THROW -> {
+                if (state.arms.art() == SusanooArms.Art.MAGATAMA) {
+                    for (int i = -1; i <= 1; i++) {
+                        shoot(entity, state, level, ShotKind.BEADS, move, look.yRot(i * 0.12f), 1.9f, 40, damage * 0.62f, 1.4f, i * 1.6f);
+                    }
+                    return 3;
+                }
+                shoot(entity, state, level, ShotKind.SHURIKEN, move, look, 1.7f, 44, damage, 2.2f, 0);
+                return 1;
+            }
+            case CLEAVE -> {
+                shoot(entity, state, level, ShotKind.WAVE, move, new Vec3(flat.x, Mth.clamp(look.y, -0.3, 0.3), flat.z).normalize(), 1.5f, 26, damage, 3f, 0);
+                return sweep(entity, state, SusanooMove.SLASH_R) + 1;
+            }
+            case VOLLEY -> {
+                List<LivingEntity> targets = level.getEntitiesOfClass(LivingEntity.class, entity.getBoundingBox().inflate(28, 10, 28),
+                        e -> JutsuEffects.isTarget(entity, e) && e.isAlive() && entity.hasLineOfSight(e)
+                                && look.dot(e.getEyePosition().subtract(entity.getEyePosition()).normalize()) > 0.45);
+                targets.sort(java.util.Comparator.comparingDouble(entity::distanceToSqr));
+                for (int i = 0; i < 5; i++) {
+                    Vec3 to = targets.isEmpty() ? look.yRot((i - 2) * 0.09f)
+                            : targets.get(i % targets.size()).getBoundingBox().getCenter().subtract(muzzle(entity, (i - 2) * 1.6f)).normalize();
+                    shoot(entity, state, level, ShotKind.BLADE, move, to, 2.6f, 34, damage, 0.9f, (i - 2) * 1.6f);
+                }
+                return 5;
+            }
+            default -> {
+                int hits = sweep(entity, state, move);
+                if (move == SusanooMove.SLAM) {
+                    Vec3 at = entity.position().add(flat.scale(move.reach * 0.62));
+                    Vfx.shockwave(level, at, palette, 5f);
+                    Vfx.quake(level, at, 0.8f, 22);
+                    Vfx.burst(level, Vfx.smoke(0x5A5048, 0.9f, 26), at, 22, 1.6, 0.06);
+                    MangekyoAbilities.sound(entity, SoundEvents.GENERIC_EXPLODE, 0.9f, 0.6f);
+                    breakGround(level, at, 2.6f, 22f);
+                } else {
+                    Vfx.cone(level, entity.position().add(0, 1.8, 0), flat, move.reach, palette, 1.2f);
+                    Vfx.quake(level, entity.position(), 0.25f, 12);
+                }
+                return hits;
             }
         }
-        float range = SWIPE_RANGE[state.stage];
-        Vec3 look = caster.getViewVector(1f);
-        Vec3 flat = new Vec3(look.x, 0, look.z).normalize();
-        int hits = 0;
-        for (LivingEntity target : caster.level().getEntitiesOfClass(LivingEntity.class, caster.getBoundingBox().inflate(range, 3, range),
-                e -> JutsuEffects.isTarget(caster, e) && e.isAlive() && e.distanceTo(caster) <= range + e.getBbWidth())) {
-            Vec3 to = target.position().subtract(caster.position());
-            Vec3 toFlat = new Vec3(to.x, 0, to.z);
-            if (toFlat.lengthSqr() > 1 && flat.dot(toFlat.normalize()) < Math.cos(Math.toRadians(65))) {
-                continue;
+    }
+
+    private static List<LivingEntity> inFront(LivingEntity entity, SusanooMove move) {
+        Vec3 flat = flat(entity);
+        double cos = Math.cos(Math.toRadians(move.arc));
+        return entity.level().getEntitiesOfClass(LivingEntity.class, entity.getBoundingBox().inflate(move.reach, 5, move.reach), e -> {
+            if (!JutsuEffects.isTarget(entity, e) || !e.isAlive() || e.distanceTo(entity) > move.reach + e.getBbWidth() / 2) {
+                return false;
             }
-            JutsuEffects.hit(caster, target, SWIPE_DAMAGE[state.stage] * power, SWIPE_KNOCKBACK, SWIPE_POSTURE, 0, to);
+            Vec3 to = new Vec3(e.getX() - entity.getX(), 0, e.getZ() - entity.getZ());
+            return to.lengthSqr() < 2.2 || flat.dot(to.normalize()) >= cos;
+        });
+    }
+
+    private static int sweep(LivingEntity entity, State state, SusanooMove move) {
+        int hits = 0;
+        float damage = move.damage * power(entity, state);
+        for (LivingEntity target : inFront(entity, move)) {
+            strikeOne(entity, target, state, move, damage, target.position().subtract(entity.position()));
             hits++;
         }
-        if (caster.level() instanceof ServerLevel level) {
-            Vfx.Palette palette = palette(state.color);
-            Vec3 center = caster.position().add(0, 1.6, 0);
-            for (int i = -6; i <= 6; i++) {
-                Vec3 dir = flat.yRot(i * 10 * Mth.DEG_TO_RAD);
-                Vfx.burst(level, Vfx.glow(palette.core(), palette.mid(), 0.7f, 0.1f, 8), center.add(dir.scale(range * 0.85)), 2, 0.15, 0.02);
-            }
-            Vfx.cone(level, center, flat, range, palette, 1.5f);
-            Vfx.quake(level, caster.position(), 0.35f, 12);
+        if (hits > 0) {
+            MangekyoAbilities.sound(entity, SoundEvents.PLAYER_ATTACK_CRIT, 1.2f, 0.5f);
         }
-        MangekyoAbilities.sound(caster, com.noirm.sound.NoirmSounds.SWING_HEAVY.get(), 1.6f, 0.63f);
-        MangekyoAbilities.sound(caster, com.noirm.sound.NoirmSounds.SWING_HEAVY.get(), 1.2f, 0.77f);
         return hits;
+    }
+
+    private static void strikeOne(LivingEntity entity, LivingEntity target, State state, SusanooMove move, float damage, Vec3 direction) {
+        JutsuEffects.hit(entity, target, damage, move.knockback, move.posture, 0, direction);
+        if (entity.level() instanceof ServerLevel level) {
+            Vfx.hit(level, target.getBoundingBox().getCenter(), palette(state.color), true);
+        }
+        if (move == SusanooMove.SEAL) {
+            seal(entity, target, state);
+        }
+        if (!target.isAlive()) {
+            addXp(entity, XP_KILL);
+        }
+    }
+
+    /** The Totsuka Sword (Itachi's): whoever it runs through and can't resist is drawn into its gourd for good. */
+    private static void seal(LivingEntity entity, LivingEntity target, State state) {
+        if (!target.isAlive() || target.getMaxHealth() > SEAL_MAX_HEALTH || target.getHealth() > target.getMaxHealth() * SEAL_SHARE) {
+            return;
+        }
+        if (target instanceof Player) {
+            CombatSystem.stun(target, 60); // a player is only held in the sword's dream
+            com.noirm.genjutsu.GenjutsuMinds.enter(entity, target, Noirm.id("mangekyo/tsukuyomi"), 120, null);
+            return;
+        }
+        if (entity.level() instanceof ServerLevel level) {
+            Vec3 at = target.getBoundingBox().getCenter();
+            Vfx.spiral(level, target.position(), palette(state.color), target.getBbWidth() + 0.8f, target.getBbHeight() + 0.6f, 5f);
+            Vfx.streak(level, at, entity.position().add(0, 2.5, 0), palette(state.color));
+        }
+        MangekyoAbilities.message(entity, Component.translatable("message.noirm.susanoo.sealed", target.getDisplayName()));
+        MangekyoAbilities.sound(target, SoundEvents.SOUL_ESCAPE, 2f, 0.5f);
+        target.invulnerableTime = 0;
+        target.hurt(entity.damageSources().indirectMagic(entity, entity), target.getMaxHealth() * 20f);
+    }
+
+    /** Someone in its fist: held out in front, squeezed, thrown on the next press. */
+    private static void hold(LivingEntity entity, State state) {
+        LivingEntity target = state.held;
+        if (!target.isAlive() || target.level() != entity.level() || ++state.heldTicks > HOLD_TICKS || target.distanceTo(entity) > 14) {
+            state.held = null;
+            return;
+        }
+        Vec3 at = entity.position().add(flat(entity).scale(state.stage >= MAX_STAGE ? 4.6 : 3.6)).add(0, state.stage >= MAX_STAGE ? 3 : 2, 0);
+        target.teleportTo(at.x, at.y, at.z);
+        target.setDeltaMovement(Vec3.ZERO);
+        target.fallDistance = 0;
+        if (state.heldTicks % 10 == 0) {
+            CombatSystem.stun(target, 14);
+            JutsuEffects.hit(entity, target, SQUEEZE * power(entity, state), 0, 6, 0, Vec3.ZERO);
+        }
+    }
+
+    // ---------------------------------------------------------------- what flies
+
+    private static Vec3 muzzle(LivingEntity entity, float side) {
+        Vec3 flat = flat(entity);
+        return entity.position().add(0, 3.4, 0).add(flat.scale(1.8)).add(new Vec3(-flat.z, 0, flat.x).scale(side));
+    }
+
+    private static void shoot(LivingEntity entity, State state, ServerLevel level, ShotKind kind, SusanooMove move, Vec3 dir, float speed,
+                              double range, float damage, float radius, float side) {
+        Vec3 from = muzzle(entity, side);
+        if (kind != ShotKind.BLADE) { // aimed at what the user looks at, not parallel to it
+            Vec3 eye = entity.getEyePosition();
+            HitResult seen = level.clip(new ClipContext(eye, eye.add(dir.scale(range)), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, entity));
+            LivingEntity foe = side == 0 ? MangekyoAbilities.lookTarget(entity, range, 6) : null;
+            Vec3 aim = foe != null ? foe.getBoundingBox().getCenter() : seen.getLocation();
+            if (aim.distanceTo(from) > 3) {
+                dir = aim.subtract(from).normalize();
+            }
+        }
+        HitResult wall = level.clip(new ClipContext(from, from.add(dir.scale(range)), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, entity));
+        double distance = wall.getType() == HitResult.Type.MISS ? range : wall.getLocation().distanceTo(from);
+        int life = Math.max(1, Mth.ceil(distance / speed));
+        Vec3 step = dir.scale(speed);
+        SHOTS.add(new Shot(entity, level, kind, move, from, step, life, damage, radius, state.color));
+        NoirmNetwork.sendToTrackingAndSelf(entity, new SusanooPackets.Shot(kind.ordinal(), state.color, from, step, life, radius));
+        MangekyoAbilities.sound(entity, kind == ShotKind.ARROW ? SoundEvents.CROSSBOW_SHOOT : NoirmSounds.SWING_HEAVY.get(), 1.8f, 0.6f);
+    }
+
+    @SubscribeEvent
+    public static void serverTick(TickEvent.ServerTickEvent event) {
+        if (event.phase != TickEvent.Phase.END || SHOTS.isEmpty()) {
+            return;
+        }
+        for (Iterator<Shot> it = SHOTS.iterator(); it.hasNext(); ) {
+            Shot shot = it.next();
+            if (tickShot(shot)) {
+                it.remove();
+            }
+        }
+    }
+
+    private static boolean tickShot(Shot shot) {
+        if (!shot.owner.isAlive() || shot.owner.level() != shot.level) {
+            return true;
+        }
+        Vec3 next = shot.at.add(shot.step);
+        boolean black = shot.kind == ShotKind.ARROW && hasFlames(shot.owner);
+        for (LivingEntity target : shot.level.getEntitiesOfClass(LivingEntity.class, new AABB(shot.at, next).inflate(shot.radius),
+                e -> JutsuEffects.isTarget(shot.owner, e) && e.isAlive() && !shot.struck.contains(e.getId()))) {
+            shot.struck.add(target.getId());
+            JutsuEffects.hit(shot.owner, target, shot.damage, shot.move.knockback, shot.move.posture, 0, shot.step);
+            Vfx.hit(shot.level, target.getBoundingBox().getCenter(), palette(shot.color), true);
+            if (black) {
+                MangekyoAbilities.ignite(target, shot.owner, 3f, 160); // Sasuke's arrows are of the same black fire
+            }
+            if (shot.kind == ShotKind.SHURIKEN && target.isAlive() && !(target instanceof Player)) {
+                target.setDeltaMovement(target.getDeltaMovement().add(0, 0.5, 0)); // torn off its feet by what turns inside it
+            }
+            if (!target.isAlive()) {
+                addXp(shot.owner, XP_KILL);
+            }
+        }
+        shot.at = next;
+        if (--shot.life > 0) {
+            return false;
+        }
+        Vfx.Palette palette = palette(shot.color);
+        if (shot.kind == ShotKind.ARROW || shot.kind == ShotKind.BEADS) {
+            Vfx.explosion(shot.level, shot.at, palette, shot.kind == ShotKind.ARROW ? 3.5f : 2.4f);
+            Vfx.quake(shot.level, shot.at, 0.6f, 24);
+            shot.level.playSound(null, shot.at.x, shot.at.y, shot.at.z, SoundEvents.GENERIC_EXPLODE, net.minecraft.sounds.SoundSource.PLAYERS, 1.4f, 0.8f);
+            for (LivingEntity target : shot.level.getEntitiesOfClass(LivingEntity.class, new AABB(shot.at, shot.at).inflate(3),
+                    e -> JutsuEffects.isTarget(shot.owner, e) && e.isAlive() && !shot.struck.contains(e.getId()))) {
+                JutsuEffects.hit(shot.owner, target, shot.damage * 0.5f, 1.2f, 20, 0, target.position().subtract(shot.at));
+            }
+            breakGround(shot.level, shot.at, shot.kind == ShotKind.ARROW ? 2.6f : 1.8f, 20f);
+        } else {
+            Vfx.radial(shot.level, Vfx.shard(shot.color, 0.3f, 14), shot.at, 10, 0.2);
+        }
+        return true;
+    }
+
+    /** An arrow burns black when the archer's eyes hold the black flames. */
+    private static boolean hasFlames(LivingEntity owner) {
+        if (owner instanceof Player player) {
+            return ShinobiCapability.get(player).map(d -> d.eyes().hasAbility(MangekyoAbility.AMATERASU) || d.eyes().hasAbility(MangekyoAbility.KAGUTSUCHI)).orElse(false);
+        }
+        return owner instanceof SparringNinja ninja && java.util.Arrays.asList(MangekyoNpcs.abilities(ninja)).contains(MangekyoAbility.AMATERASU);
+    }
+
+    private static void breakGround(ServerLevel level, Vec3 at, float radius, float power) {
+        if (NoirmConfig.SUSANOO_BREAKS_BLOCKS.get() && Destruction.enabled(level)) {
+            Destruction.crater(level, at, radius, power);
+        }
     }
 
     // ---------------------------------------------------------------- ticking
@@ -186,7 +657,7 @@ public final class Susanoo {
         }
     }
 
-    /** One tick: grow, pay (chakra and strain), collapse if the eyes closed or chakra ran out, draw it. */
+    /** One tick: grow, pay (chakra and strain), swing, collapse if the eyes closed or chakra ran out. */
     public static void tick(LivingEntity entity) {
         State state = ACTIVE.get(entity);
         if (state == null) {
@@ -199,111 +670,216 @@ public final class Susanoo {
         boolean eternal = Mangekyo.isEternal(entity);
         state.ticks++;
         int grow = eternal ? GROW_TICKS / 2 : GROW_TICKS;
-        int stage = Math.min(MAX_STAGE, 1 + state.ticks / grow);
-        if (stage > state.stage) {
-            state.stage = stage;
+        if (state.stage < state.limit && state.ticks >= grow) {
+            state.ticks = 0;
+            state.stage++;
+            state.strength = STRENGTH[state.stage];
             dirty(entity);
-            MangekyoAbilities.sound(entity, SoundEvents.RESPAWN_ANCHOR_CHARGE, 1.2f, 0.5f);
-            MangekyoAbilities.message(entity, Component.translatable("message.noirm.susanoo.stage." + stage));
+            send(entity, state);
+            MangekyoAbilities.sound(entity, SoundEvents.RESPAWN_ANCHOR_CHARGE, 1.4f, 0.5f);
+            MangekyoAbilities.sound(entity, NoirmSounds.CLOAK.get(), 1.2f, 0.6f);
+            MangekyoAbilities.message(entity, Component.translatable("message.noirm.susanoo.stage." + state.stage));
+            if (entity.level() instanceof ServerLevel level) {
+                Vfx.shockwave(level, entity.position(), palette(state.color), 3f + state.stage * 1.5f);
+                Vfx.quake(level, entity.position(), 0.25f * state.stage, 18);
+            }
         }
-        float drain = DRAIN_PER_SECOND[state.stage] * (eternal ? ETERNAL_DRAIN : 1f) / 20f;
-        boolean paid = true;
-        if (entity instanceof Player player) {
-            paid = player.getAbilities().instabuild || ShinobiCapability.get(player).map(d -> d.tryConsumeChakra(drain)).orElse(false);
-        } else if (entity instanceof SparringNinja ninja) {
-            paid = ninja.tryUseChakra(drain);
-        }
-        if (!paid) {
+        float drain = DRAIN_PER_SECOND[state.stage] * (eternal ? ETERNAL_DRAIN : 1f) * (state.worn ? WORN_DRAIN : 1f) / 20f;
+        if (!pay(entity, drain)) {
             MangekyoAbilities.message(entity, Component.translatable("message.noirm.susanoo.collapses"));
             dismiss(entity);
             return;
         }
-        if (state.ticks % 20 == 0) {
-            Mangekyo.addStrain(entity, STRAIN_PER_SECOND_PER_STAGE * state.stage);
+        if (entity.tickCount % 20 == 0) {
+            Mangekyo.addStrain(entity, STRAIN_PER_SECOND_PER_STAGE * state.stage * (state.worn ? WORN_DRAIN : 1f));
+            if (CombatStates.get(entity).isCombatMode()) {
+                addXp(entity, XP_SECOND);
+            }
         }
-        if (state.stage >= MAX_STAGE && state.ticks % 20 == 0) {
+        boolean guard = state.stage >= 2 && !state.worn && CombatStates.get(entity).isGuardHeld();
+        if (guard != state.guard) {
+            state.guard = guard;
+            send(entity, state);
+        }
+        if (state.stage >= MAX_STAGE && !state.worn && entity.tickCount % 20 == 0) {
             entity.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 30, 0, false, false));
         }
-        if (entity.tickCount % 2 == 0 && entity.level() instanceof ServerLevel level) {
-            draw(level, entity, state);
+        tickMove(entity, state);
+        if (entity.tickCount % 3 == 0 && entity.level() instanceof ServerLevel level) {
+            // the chakra it burns off, climbing from its foot
+            float wide = state.worn ? 0.7f : 0.9f + state.stage * 0.55f;
+            Vfx.aura(level, entity.position(), wide, state.worn ? 1.6f : 1.2f + state.stage, palette(state.color), 2);
         }
     }
 
-    /** Damage taken while it stands (runs after armour, before the guard). */
+    /** Whose Susanoo {@code entity} stands in: its own, or a friend's close by (stage 2 and up). Null if none. */
+    public static LivingEntity shelter(LivingEntity entity) {
+        if (ACTIVE.containsKey(entity)) {
+            return entity;
+        }
+        if (ACTIVE.isEmpty()) {
+            return null;
+        }
+        for (Map.Entry<LivingEntity, State> entry : ACTIVE.entrySet()) {
+            LivingEntity owner = entry.getKey();
+            if (owner != null && entry.getValue().stage >= 2 && !entry.getValue().worn && owner.level() == entity.level()
+                    && owner.distanceTo(entity) <= INSIDE && JutsuEffects.isFriendly(owner, entity)) {
+                return owner;
+            }
+        }
+        return null;
+    }
+
+    /** What it stops (after armour, before the user's own guard), and what that costs it. */
     @SubscribeEvent(priority = EventPriority.HIGH)
     public static void hurt(LivingHurtEvent event) {
-        int stage = stage(event.getEntity());
-        if (stage > 0 && !event.getEntity().level().isClientSide()) {
-            event.setAmount(event.getAmount() * DEFENSE[stage]);
-            if (event.getEntity().level() instanceof ServerLevel level) {
-                Vfx.burst(level, Vfx.spark(ACTIVE.get(event.getEntity()).color, 0.3f, 8), event.getEntity().position().add(0, 1.2, 0), 6, 0.6, 0.1);
-            }
+        LivingEntity entity = event.getEntity();
+        if (entity.level().isClientSide() || through || ACTIVE.isEmpty()
+                || event.getSource().is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)
+                || event.getSource().is(net.minecraft.world.damagesource.DamageTypes.STARVE)) {
+            return;
+        }
+        LivingEntity owner = shelter(entity);
+        State state = owner == null ? null : ACTIVE.get(owner);
+        if (state == null) {
+            return;
+        }
+        float in = event.getAmount();
+        float share = DEFENSE[state.worn ? 2 : state.stage];
+        if (state.guard) {
+            share *= state.arms.mirror() && state.stage >= MAX_STAGE ? 0f : GUARD;
+        }
+        event.setAmount(in * share);
+        float stopped = in * (1f - share) * (state.guard && state.arms.mirror() ? 0.35f : 1f);
+        state.strength -= stopped;
+        addXp(owner, Math.round(stopped / 4f));
+        if (entity.level() instanceof ServerLevel level) {
+            Vec3 from = event.getSource().getSourcePosition();
+            Vec3 at = entity.position().add(0, 1.4, 0);
+            Vec3 side = from == null ? Vec3.ZERO : from.subtract(at).normalize().scale(state.worn ? 0.5 : 0.8 + state.stage * 0.4);
+            Vfx.burst(level, Vfx.spark(state.color, 0.35f, 9), at.add(side), 8, 0.4, 0.14);
+            Vfx.burst(level, Vfx.ring(state.color, 0.7f, 8), at.add(side), 1, 0, 0);
+        }
+        MangekyoAbilities.sound(owner, SoundEvents.AMETHYST_BLOCK_HIT, 1.2f, 0.6f);
+        if (state.strength <= 0) {
+            crack(owner, state);
+        } else {
+            send(owner, state);
         }
     }
 
-    /** The defense multiplier for {@code entity} (1 without a Susanoo). */
-    public static float defenseMultiplier(LivingEntity entity) {
-        return DEFENSE[stage(entity)];
+    /** Broken: the outer stage shatters and the one inside is left standing; the ribs broken, nothing is. */
+    private static void crack(LivingEntity owner, State state) {
+        if (state.stage <= 1 || state.worn) {
+            MangekyoAbilities.message(owner, Component.translatable("message.noirm.susanoo.broken"));
+            end(owner, true);
+            return;
+        }
+        state.stage--;
+        state.limit = state.stage; // it has to be raised again to come back whole
+        state.strength = STRENGTH[state.stage];
+        state.held = null;
+        state.move = SusanooMove.NONE;
+        dirty(owner);
+        send(owner, state);
+        MangekyoAbilities.message(owner, Component.translatable("message.noirm.susanoo.cracked"));
+        MangekyoAbilities.sound(owner, SoundEvents.GLASS_BREAK, 1.6f, 0.5f);
+        if (owner.level() instanceof ServerLevel level) {
+            Vfx.radial(level, Vfx.shard(state.color, 0.4f, 26), owner.position().add(0, 3, 0), 40, 0.4);
+        }
     }
 
-    // ---------------------------------------------------------------- the look: a shell of light
+    // ---------------------------------------------------------------- helpers
 
-    private static void draw(ServerLevel level, LivingEntity entity, State state) {
-        int color = state.color;
-        var glow = Vfx.glow(color, color, 0.26f, 0.1f, 5); // pure colour: overlapping glows add up
-        float yaw = entity.getYRot() * Mth.DEG_TO_RAD;
-        Vec3 base = entity.position();
-        float scale = state.stage == 1 ? 1f : state.stage == 2 ? 1.5f : 2.2f;
-        // Ribs: arcs around the chest, open at the front.
-        for (int rib = 0; rib < 4; rib++) {
-            double y = (0.7 + rib * 0.3) * scale;
-            double radius = (0.75 - Math.abs(rib - 1.5) * 0.08) * scale;
-            for (int a = 30; a <= 330; a += 30) {
-                point(level, glow, base, yaw, Math.sin(Math.toRadians(a)) * radius, y, -Math.cos(Math.toRadians(a)) * radius * 0.7);
+    private static float power(LivingEntity entity, State state) {
+        return state.power * Mangekyo.powerScale(entity);
+    }
+
+    private static Vec3 flat(LivingEntity entity) {
+        Vec3 look = entity.getViewVector(1f);
+        Vec3 flat = new Vec3(look.x, 0, look.z);
+        return flat.lengthSqr() < 1e-4 ? Vec3.directionFromRotation(0, entity.getYRot()) : flat.normalize();
+    }
+
+    private static boolean pay(LivingEntity entity, float chakra) {
+        if (entity instanceof Player player) {
+            boolean paid = player.getAbilities().instabuild || ShinobiCapability.get(player).map(d -> d.tryConsumeChakra(chakra)).orElse(false);
+            if (!paid && chakra >= 1f) {
+                MangekyoAbilities.message(entity, Component.translatable("message.noirm.jutsu.no_chakra"));
             }
+            return paid;
         }
-        // Spine.
-        for (double y = 0.4; y <= 1.9; y += 0.25) {
-            point(level, glow, base, yaw, 0, y * scale, 0.55 * scale);
+        return !(entity instanceof SparringNinja ninja) || chakra >= 1f || ninja.tryUseChakra(chakra);
+    }
+
+    static void addXp(LivingEntity entity, int xp) {
+        if (xp <= 0 || !(entity instanceof Player player)) {
+            return;
         }
-        if (state.stage >= 2) {
-            // Shoulders and two great arms hanging forward.
-            for (int side = -1; side <= 1; side += 2) {
-                for (double t = 0; t <= 1; t += 0.12) {
-                    point(level, glow, base, yaw, side * (0.9 + 0.5 * t) * scale, (2.0 - 1.1 * t) * scale, (-0.2 - 0.6 * t) * scale);
+        ShinobiCapability.get(player).ifPresent(data -> {
+            int before = earned(data.eyes());
+            data.eyes().arts().addSusanooXp(xp);
+            int after = earned(data.eyes());
+            State state = ACTIVE.get(entity);
+            if (after > before) {
+                player.displayClientMessage(Component.translatable("message.noirm.susanoo.earned." + after).withStyle(net.minecraft.ChatFormatting.LIGHT_PURPLE), false);
+                if (state != null) {
+                    state.limit = Math.max(state.limit, after); // it grows there and then
+                    state.ticks = 0;
                 }
             }
-            // Head: a ring above the shoulders.
-            for (int a = 0; a < 360; a += 40) {
-                point(level, glow, base, yaw, Math.sin(Math.toRadians(a)) * 0.35 * scale, 2.35 * scale + Math.cos(Math.toRadians(a)) * 0.3 * scale, 0);
+            data.markPowersDirty();
+        });
+    }
+
+    private static void send(LivingEntity entity, State state) {
+        NoirmNetwork.sendToTrackingAndSelf(entity, packet(entity, state));
+    }
+
+    private static SusanooPackets.State packet(LivingEntity entity, State state) {
+        int health = Mth.clamp(Math.round(state.strength / STRENGTH[state.stage] * 100f), 1, 100);
+        return new SusanooPackets.State(entity.getId(), state.stage, state.color, state.arms.ordinal(), health, state.worn, state.guard);
+    }
+
+    @SubscribeEvent
+    public static void startTracking(PlayerEvent.StartTracking event) {
+        if (event.getEntity() instanceof ServerPlayer viewer && event.getTarget() instanceof LivingEntity target) {
+            State state = ACTIVE.get(target);
+            if (state != null) {
+                NoirmNetwork.sendToPlayer(viewer, packet(target, state));
             }
-        }
-        if (state.stage >= 3) {
-            // The full warrior: a mantle down to the ground and a blade in the right hand.
-            for (int a = 0; a < 360; a += 24) {
-                point(level, glow, base, yaw, Math.sin(Math.toRadians(a)) * 1.2 * scale * 0.6, 0.15, Math.cos(Math.toRadians(a)) * 0.9 * scale * 0.6);
-            }
-            for (double t = 0; t <= 1; t += 0.1) {
-                point(level, glow, base, yaw, -(1.4 + 0.3 * t) * scale, (0.9 + 1.6 * t) * scale, (-0.8 - 0.8 * t) * scale);
-            }
-            Vfx.aura(level, base, entity.getBbWidth() * scale * 1.4f, entity.getBbHeight() * scale, palette(color), 3);
         }
     }
 
-    /** A point of the shell in the entity's own frame (x right, z back), turned to its facing. */
-    private static void point(ServerLevel level, net.minecraft.core.particles.ParticleOptions particle, Vec3 base, float yaw, double x, double y, double z) {
-        double cos = Math.cos(yaw);
-        double sin = Math.sin(yaw);
-        // Forward is (-sin, cos), the right hand is (-cos, -sin); local z points backward.
-        double wx = -cos * x + sin * z;
-        double wz = -sin * x - cos * z;
-        Vfx.one(level, particle, base.add(wx, y, wz), Vec3.ZERO);
+    @SubscribeEvent
+    public static void death(LivingDeathEvent event) {
+        if (!event.getEntity().level().isClientSide()) {
+            dismiss(event.getEntity());
+        }
+    }
+
+    @SubscribeEvent
+    public static void loggedOut(PlayerEvent.PlayerLoggedOutEvent event) {
+        ACTIVE.remove(event.getEntity());
+    }
+
+    @SubscribeEvent
+    public static void serverStopping(ServerStoppingEvent event) {
+        ACTIVE.clear();
+        SHOTS.clear();
     }
 
     private static void dirty(LivingEntity entity) {
         if (entity instanceof Player player) {
             ShinobiCapability.get(player).ifPresent(ShinobiData::markPowersDirty);
         }
+    }
+
+    private static SusanooArms arms(LivingEntity entity) {
+        if (entity instanceof Player player) {
+            return ShinobiCapability.get(player).map(d -> MangekyoPattern.of(d.eyes().pattern()).arms()).orElse(SusanooArms.SWORD);
+        }
+        return entity instanceof SparringNinja ninja ? MangekyoPattern.of(Mangekyo.lookPattern(ninja.mangekyoLook())).arms() : SusanooArms.SWORD;
     }
 
     private static int color(LivingEntity entity) {

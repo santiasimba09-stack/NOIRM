@@ -248,8 +248,8 @@ public final class MangekyoAbilities {
             com.noirm.genjutsu.GenjutsuMinds.enter(caster, target, com.noirm.Noirm.id("mangekyo/tsukuyomi"), stun, null); // frozen in terror
         }
         target.invulnerableTime = 0;
-        com.noirm.combat.ChakraReinforcement.hurt(target, caster.damageSources().indirectMagic(caster, caster), damage,
-                com.noirm.combat.ChakraReinforcement.Kind.JUTSU);
+        Susanoo.through(() -> com.noirm.combat.ChakraReinforcement.hurt(target, caster.damageSources().indirectMagic(caster, caster), damage,
+                com.noirm.combat.ChakraReinforcement.Kind.JUTSU)); // by the eyes: no Susanoo stops it
         if (target instanceof ServerPlayer player) {
             // The red-and-black world (data/noirm/genjutsu/tsukuyomi.json); the old red wash if it's missing.
             if (!com.noirm.genjutsu.GenjutsuMinds.enter(caster, target, com.noirm.Noirm.id("mangekyo/tsukuyomi"), stun + 40, null)) {

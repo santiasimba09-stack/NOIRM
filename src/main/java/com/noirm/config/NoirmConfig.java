@@ -185,6 +185,9 @@ public final class NoirmConfig {
 
     // the Sharingan (docs/WAVE_SHARINGAN.md)
     public static final Value<Boolean> EYES_COPY_PLAYERS = value("eyes.copyPlayers", true);
+    public static final Value<Boolean> SUSANOO_BREAKS_BLOCKS = value("eyes.susanooBreaksBlocks", false);
+    public static final Value<String> AMATERASU_SPREADS = value("eyes.amaterasuSpreads", "singleplayer");
+    public static final Value<Integer> KOTO_REST_DAYS = value("eyes.kotoamatsukamiRestDays", 365);
 
     public static final ForgeConfigSpec SPEC;
 
@@ -382,6 +385,12 @@ public final class NoirmConfig {
         b.comment("The Sharingan (docs/WAVE_SHARINGAN.md).").push("eyes");
         EYES_COPY_PLAYERS.spec = b.comment("Can a Sharingan copy jutsu from other players? Off: only from ninjas.")
                 .define("copyPlayers", true);
+        SUSANOO_BREAKS_BLOCKS.spec = b.comment("Do a Susanoo's overhead blow and its arrows break the ground? (It grows back like any broken terrain.)")
+                .define("susanooBreaksBlocks", false);
+        AMATERASU_SPREADS.spec = b.comment("Do Amaterasu's black flames spread over blocks that burn: \"singleplayer\", \"always\" or \"never\".")
+                .define("amaterasuSpreads", "singleplayer");
+        KOTO_REST_DAYS.spec = b.comment("Days before Kotoamatsukami can be used again (365 = a Minecraft year).")
+                .defineInRange("kotoamatsukamiRestDays", 365, 0, 100000);
         b.pop();
         SPEC = b.build();
     }

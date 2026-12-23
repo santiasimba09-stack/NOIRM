@@ -53,7 +53,7 @@ public final class Mangekyo {
     }
 
     /** How many original patterns exist (drawn in {@code textures/entity/mangekyo_patterns.png}). */
-    public static final int PATTERNS = 8;
+    public static final int PATTERNS = MangekyoPattern.values().length;
     public static final ResourceLocation SUSANOO = com.noirm.Noirm.id("mangekyo/susanoo");
     // ---- awakening
     /** A crew mate this devoted (respect 0–100) dying in front of you can awaken it. */
@@ -80,7 +80,7 @@ public final class Mangekyo {
     public static final float PERCEPTION_BONUS = 0.25f;
     public static final float ETERNAL_PERCEPTION_BONUS = 0.5f;
     /** Susanoo colours to roll from: violet, indigo, crimson, cobalt, emerald, gold, ash, orange. */
-    public static final int[] SUSANOO_COLORS = {0x8A3CFF, 0x4A3CFF, 0xE0203A, 0x2A7CFF, 0x22C878, 0xFFC020, 0xC0C8D8, 0xFF7A20};
+    public static final int[] SUSANOO_COLORS = {0x8A3CFF, 0x4A3CFF, 0xE0203A, 0x2A7CFF, 0x22C878, 0xFFB010, 0xFF4FA8, 0xFF7A20, 0x2FC4E0};
 
     private Mangekyo() {}
 
@@ -135,9 +135,10 @@ public final class Mangekyo {
                 return false;
             }
             for (EyeSide side : EyeSide.values()) {
-                MangekyoAbility ability = d.eyes().ability(side);
-                if (ability != null && d.eyes().hasAbility(ability, side) && ability.jutsu(side).contains(id)) {
-                    return true;
+                for (MangekyoAbility ability : new MangekyoAbility[] {d.eyes().ability(side), d.eyes().arts().donor(side)}) {
+                    if (ability != null && d.eyes().hasAbility(ability, side) && ability.jutsu(side).contains(id)) {
+                        return true;
+                    }
                 }
             }
             return false;
@@ -273,22 +274,21 @@ public final class Mangekyo {
         }
         RandomSource random = player.getRandom();
         EyeData eyes = data.eyes();
-        MangekyoAbility left = MangekyoAbility.roll(random, null);
-        MangekyoAbility right = MangekyoAbility.roll(random, left);
-        if (left == MangekyoAbility.KAMUI || right == MangekyoAbility.KAMUI) {
-            // Kamui lives in both eyes and works differently in each: the right warps you, the left warps what
-            // you look at (Obito and Kakashi, ch. 597). It takes the place of a second ability.
-            left = MangekyoAbility.KAMUI;
-            right = MangekyoAbility.KAMUI;
-        }
+        // The pattern first (now and then one the manga knows, with its own eyes), then what each eye does. Kamui lives in
+        // both eyes and works differently in each (Obito and Kakashi, ch. 597).
+        MangekyoPattern pattern = MangekyoPattern.roll(random);
+        MangekyoPattern.Pair pair = pattern.rollAbilities(random, route);
+        MangekyoAbility left = pair.left(), right = pair.right();
         eyes.setMangekyo(true);
-        eyes.setPattern(random.nextInt(PATTERNS));
+        eyes.setPattern(pattern.ordinal());
+        eyes.arts().setShut(false);
         eyes.setDonorPattern(-1);
         eyes.setAbilities(left, right);
         eyes.setKamuiOrigin(left == MangekyoAbility.KAMUI ? player.getUUID() : null);
-        eyes.setSusanooColor(SUSANOO_COLORS[random.nextInt(SUSANOO_COLORS.length)]);
+        eyes.setSusanooColor(pattern.rollColor(random));
         eyes.setStrain(0f);
         eyes.setActive(true);
+        eyes.growth().setKnowsKey(true); // or they would close by themselves a second later, and a Susanoo with them
         eyes.setFreeTicks(FREE_TICKS);
         syncJutsu(data);
         data.markPowersDirty();
@@ -312,9 +312,10 @@ public final class Mangekyo {
         java.util.Set<ResourceLocation> wanted = new java.util.LinkedHashSet<>();
         if (eyes.hasMangekyo()) {
             for (EyeSide side : EyeSide.values()) {
-                MangekyoAbility ability = eyes.ability(side);
-                if (ability != null && eyes.hasEye(side)) {
-                    wanted.addAll(ability.jutsu(side));
+                for (MangekyoAbility ability : new MangekyoAbility[] {eyes.ability(side), eyes.arts().donor(side)}) {
+                    if (ability != null && eyes.hasEye(side) && eyes.carries(ability, side)) {
+                        wanted.addAll(ability.jutsu(side));
+                    }
                 }
             }
             if (!eyes.isTransplanted()) {

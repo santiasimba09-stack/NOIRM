@@ -151,10 +151,11 @@ public final class CommandGuide {
                 .add("byakugan", "/noirm byakugan [remove]", "/noirm byakugan", true)
                 .add("mangekyo", "/noirm mangekyo <info|awaken|clear|eternal>", "/noirm mangekyo info", true)
                 .add("mangekyo_strain", "/noirm mangekyo strain <0-100>", "/noirm mangekyo strain 0", true)
-                .add("mangekyo_pattern", "/noirm mangekyo pattern <0-7>", "/noirm mangekyo pattern 2", true)
+                .add("mangekyo_pattern", "/noirm mangekyo pattern <0-23>", "/noirm mangekyo pattern 2", true)
                 .add("mangekyo_ability", "/noirm mangekyo ability <left|right> <ability>", "/noirm mangekyo ability left amaterasu", true)
                 .add("mangekyo_items", "/noirm mangekyo <eye <1-3>|eyes>", "/noirm mangekyo eyes", true)
-                .add("mangekyo_npc", "/noirm mangekyo npc", "/noirm mangekyo npc", true);
+                .add("mangekyo_susanoo", "/noirm mangekyo susanoo <raise|xp|color>", "/noirm mangekyo susanoo 600", true)
+                .add("mangekyo_npc", "/noirm mangekyo npc [who]", "/noirm mangekyo npc itachi", true);
         section("spacetime")
                 .add("hiraishin", "/noirm hiraishin", "/noirm hiraishin", false)
                 .add("marks", "/noirm hiraishin marks", "/noirm hiraishin marks", false)

@@ -263,6 +263,74 @@ public final class BakedBbModel {
             pose.popPose();
         }
 
+        /**
+         * Like {@link #render}, but only the boxes of parts {@code only} accepts are drawn (null: all); the rest still
+         * place their children. For models that hold several bodies in one skeleton (the Susanoo's bones and armour).
+         */
+        public void renderSome(PoseStack pose, VertexConsumer out, int light, int overlay, float r, float g, float b, float a,
+                               java.util.function.Predicate<Part> only) {
+            if (!visible) {
+                return;
+            }
+            pose.pushPose();
+            place(pose);
+            if (only == null || only.test(this)) {
+                Matrix4f m = pose.last().pose();
+                Matrix3f nm = pose.last().normal();
+                for (BakedQuad q : quads) {
+                    nm.transform(NRM.set(q.nx, q.ny, q.nz)).normalize();
+                    float[] d = q.data;
+                    for (int n = 0; n < 4; n++) {
+                        int i = n * 5;
+                        m.transform(POS.set(d[i], d[i + 1], d[i + 2], 1f));
+                        out.vertex(POS.x(), POS.y(), POS.z(), r, g, b, a, d[i + 3], d[i + 4], overlay, light, NRM.x(), NRM.y(), NRM.z());
+                    }
+                }
+            }
+            for (Part c : children) {
+                c.renderSome(pose, out, light, overlay, r, g, b, a, only);
+            }
+            pose.popPose();
+        }
+
+        /** The ink line round {@link #renderSome}'s parts: their far side, {@code px} model pixels larger. */
+        public void renderShell(PoseStack pose, VertexConsumer out, int light, int overlay, float px, float r, float g, float b, float a,
+                                java.util.function.Predicate<Part> only) {
+            if (!visible) {
+                return;
+            }
+            pose.pushPose();
+            place(pose);
+            if (only == null || only.test(this)) {
+                Matrix4f m = pose.last().pose();
+                Matrix3f nm = pose.last().normal();
+                float t = px / 16f;
+                for (BakedQuad q : quads) {
+                    nm.transform(NRM.set(-q.nx, -q.ny, -q.nz)).normalize();
+                    float[] d = q.data;
+                    for (int n = 3; n >= 0; n--) {
+                        int i = n * 5;
+                        m.transform(POS.set(d[i] + q.nx * t, d[i + 1] + q.ny * t, d[i + 2] + q.nz * t, 1f));
+                        out.vertex(POS.x(), POS.y(), POS.z(), r, g, b, a, d[i + 3], d[i + 4], overlay, light, NRM.x(), NRM.y(), NRM.z());
+                    }
+                }
+            }
+            for (Part c : children) {
+                c.renderShell(pose, out, light, overlay, px, r, g, b, a, only);
+            }
+            pose.popPose();
+        }
+
+        private void place(PoseStack pose) {
+            pose.translate(x / 16f, y / 16f, z / 16f);
+            if (xRot != 0f || yRot != 0f || zRot != 0f) {
+                pose.mulPose(ROT.rotationZYX(zRot, yRot, xRot));
+            }
+            if (scaleX != 1f || scaleY != 1f || scaleZ != 1f) {
+                pose.scale(scaleX, scaleY, scaleZ);
+            }
+        }
+
         void renderOutline(PoseStack pose, VertexConsumer out, int light, float t, float r, float g, float b, java.util.Set<String> skip) {
             if (!visible || skip.contains(name)) {
                 return;

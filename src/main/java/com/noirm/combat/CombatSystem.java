@@ -242,6 +242,9 @@ public final class CombatSystem {
         if (SealLock.blocksMelee(entity)) {
             return false; // hands busy forming seals: refused, not buffered
         }
+        if (com.noirm.dojutsu.Susanoo.strike(entity, input)) {
+            return true; // the giant swings instead (docs/WAVE_MANGEKYO.md)
+        }
         CombatState state = CombatStates.get(entity);
         if (input.isHeavy() && Scenes.tryFinisher(entity, state)) {
             return true; // their posture is broken: this press is the finisher

@@ -76,6 +76,13 @@ public final class EyeData {
         return growth;
     }
 
+    /** What the Mangekyō has grown into (docs/WAVE_MANGEKYO.md). */
+    private final EyeArts arts = new EyeArts();
+
+    public EyeArts arts() {
+        return arts;
+    }
+
     public int sharinganStage() {
         return sharinganStage;
     }
@@ -229,12 +236,13 @@ public final class EyeData {
             leftStrain = 0f;
             rightStrain = 0f;
             kamuiOrigin = null;
+            arts.setDonor(null, null);
         }
     }
 
     /** The Mangekyō is open right now. */
     public boolean isMangekyoActive() {
-        return isActive() && hasMangekyo();
+        return isActive() && hasMangekyo() && !arts.isShut();
     }
 
     public boolean isEternal() {
@@ -319,14 +327,21 @@ public final class EyeData {
         if (ability == null || !hasMangekyo()) {
             return null;
         }
-        if (left == ability && hasEye(EyeSide.LEFT)) {
-            return EyeSide.LEFT;
+        for (EyeSide side : EyeSide.values()) {
+            if (carries(ability, side)) {
+                return side;
+            }
         }
-        return right == ability && hasEye(EyeSide.RIGHT) ? EyeSide.RIGHT : null;
+        return null;
     }
 
     public boolean hasAbility(MangekyoAbility ability, EyeSide side) {
-        return hasMangekyo() && ability != null && hasEye(side) && ability(side) == ability && !isBlind(side);
+        return carries(ability, side) && !isBlind(side);
+    }
+
+    /** Is {@code ability} in that eye, seeing or not (an Eternal Mangekyō's eyes hold the donor's as well)? */
+    public boolean carries(MangekyoAbility ability, EyeSide side) {
+        return hasMangekyo() && ability != null && hasEye(side) && (ability(side) == ability || eternal && arts.donor(side) == ability);
     }
 
     public EyeSide implantSide() {
@@ -441,6 +456,7 @@ public final class EyeData {
             tag.putUUID("KamuiOrigin", kamuiOrigin);
         }
         tag.put("Growth", growth.save());
+        tag.put("Arts", arts.save());
         return tag;
     }
 
@@ -471,6 +487,7 @@ public final class EyeData {
             right = MangekyoAbility.KAMUI;
         }
         growth.load(tag.getCompound("Growth"));
+        arts.load(tag.getCompound("Arts"));
         if (!tag.contains("Growth") && sharinganStage > 0) {
             growth.setKnowsKey(true); // eyes from before the Sharingan wave: their owner has long known the key
         }
