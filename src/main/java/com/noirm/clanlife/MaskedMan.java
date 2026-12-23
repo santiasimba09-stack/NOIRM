@@ -224,7 +224,7 @@ public final class MaskedMan extends SavedData {
         level.playSound(null, spot, SoundEvents.ENDER_DRAGON_GROWL, SoundSource.HOSTILE, 6f, 0.5f);
         for (ServerPlayer p : level.players()) {
             if (within(p.blockPosition(), village, NEAR + 60)) {
-                p.sendSystemMessage(Component.translatable("masked.noirm.comes", beast.getName()).withStyle(ChatFormatting.DARK_RED, ChatFormatting.BOLD));
+                p.sendSystemMessage(Component.translatable("masked.noirm.comes", beast.getName()).withStyle(ChatFormatting.RED, ChatFormatting.BOLD));
             }
         }
         WorldNews.post(level.getServer(), NewsTier.WORLD, "masked.noirm.news.comes", beast.getName(), village.getX(), village.getZ());

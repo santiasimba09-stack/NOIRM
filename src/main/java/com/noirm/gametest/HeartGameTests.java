@@ -144,6 +144,13 @@ public final class HeartGameTests {
             helper.assertTrue(ForgeHooks.onLivingDeath(player, player.damageSources().generic()), "the death doesn't happen");
             helper.assertTrue(player.getHealth() >= player.getMaxHealth() * Izanagi.MIN_HEALTH && Izanagi.undone(player) == i, "whole again, as often as it takes");
         }
+        com.noirm.downed.Downed.testing = true; // as in a real game, where the dying collapse first
+        try {
+            helper.assertTrue(ForgeHooks.onLivingDeath(player, player.damageSources().magic()) && !com.noirm.downed.Downed.isDowned(player) && Izanagi.undone(player) == 3,
+                    "a dreamer doesn't collapse either");
+        } finally {
+            com.noirm.downed.Downed.testing = false;
+        }
         helper.assertTrue(!ForgeHooks.onLivingDeath(player, player.damageSources().genericKill()), "/kill still kills");
         player.setHealth(20);
         Izanagi.end(player);

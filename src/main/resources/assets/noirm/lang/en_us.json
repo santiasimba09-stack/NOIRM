@@ -2112,7 +2112,7 @@
   "hud.noirm.ui.chakra": "Chakra",
   "hud.noirm.ui.stamina": "Stamina",
   "hud.noirm.ui.posture": "Posture",
-  "hud.noirm.ui.nature": "Nature energy",
+  "hud.noirm.ui.nature": "Nature",
   "hud.noirm.ui.jutsu_hint": "1–4 cast · J edit",
   "subtitles.noirm.seal.clap": "Hands form a seal",
   "subtitles.noirm.seal.complete": "Seals complete",
@@ -8072,7 +8072,7 @@
   "gaze.noirm.follow.tip": "They stay by your side and don't fight.",
   "gaze.noirm.stay": "Stay",
   "gaze.noirm.stay.tip": "They stand where they are.",
-  "gaze.noirm.borrow": "Step into the body",
+  "gaze.noirm.borrow": "Step inside",
   "gaze.noirm.borrow.tip": "You see through their eyes and move them yourself. Your own body stands still and unprotected.",
   "gaze.noirm.free": "Let go",
   "gaze.noirm.free.tip": "They wake, and remember nothing.",
@@ -9254,5 +9254,11 @@
   "masked.noirm.news.lost.title": "A village in ruins",
   "clan.noirm.news.opened.pardon.title": "The cage is open",
   "clan.noirm.news.opened.scroll.title": "The cage is open",
-  "clan.noirm.news.opened.craft.title": "The cage is open"
+  "clan.noirm.news.opened.craft.title": "The cage is open",
+  "hud.noirm.palms.hint": "Strike when the rings meet",
+  "help.noirm.eyes.duel": "Lock eyes with the nearest ninja who has two tomoe or more open.",
+  "command.noirm.eyes.duel.none": "No open Sharingan of two tomoe or more within 16 blocks (yours needs two as well).",
+  "gaze.noirm.ride": "Climb up",
+  "gaze.noirm.ride.tip": "You stand on its head. It walks where you push it, and strikes when you do. Sneak to get down.",
+  "gaze.noirm.why.no_ride": "It can't carry you now"
 }

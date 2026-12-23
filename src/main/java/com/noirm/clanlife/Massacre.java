@@ -197,7 +197,7 @@ public final class Massacre {
                 List.of(Component.translatable("clan.noirm.order.do"), Component.translatable("clan.noirm.order.warn"), Component.translatable("clan.noirm.order.refuse")), answer -> {
                     if (answer == 0) {
                         all.mark(g, "hand:" + player.getUUID());
-                        player.sendSystemMessage(Component.translatable("clan.noirm.order.done").withStyle(ChatFormatting.DARK_RED));
+                        player.sendSystemMessage(Component.translatable("clan.noirm.order.done").withStyle(ChatFormatting.RED));
                     } else if (answer == 1) {
                         all.mark(g, "warned");
                         Heart.love(player, 8f, "warned_clan");
@@ -247,7 +247,7 @@ public final class Massacre {
         n.mask = one(level, gate.offset(2, 0, 1), "obito", "clan.noirm.name.mask");
         n.next = level.getGameTime() + 160;
         for (ServerPlayer p : near) {
-            p.sendSystemMessage(Component.translatable("clan.noirm.night.begins").withStyle(ChatFormatting.DARK_RED, ChatFormatting.ITALIC));
+            p.sendSystemMessage(Component.translatable("clan.noirm.night.begins").withStyle(ChatFormatting.RED, ChatFormatting.ITALIC));
             p.playNotifySound(SoundEvents.WARDEN_NEARBY_CLOSE, SoundSource.AMBIENT, 1f, 0.6f);
         }
         if (g.has("warned")) { // they were told: they come out armed
@@ -391,7 +391,7 @@ public final class Massacre {
                     player.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 200, 0, false, false));
                     player.addEffect(new MobEffectInstance(MobEffects.DARKNESS, 260, 0, false, false));
                     player.playNotifySound(NoirmSounds.SHARINGAN.get(), SoundSource.PLAYERS, 1f, 0.5f);
-                    player.sendSystemMessage(Component.translatable("clan.noirm.hand.3").withStyle(ChatFormatting.DARK_RED, ChatFormatting.ITALIC));
+                    player.sendSystemMessage(Component.translatable("clan.noirm.hand.3").withStyle(ChatFormatting.RED, ChatFormatting.ITALIC));
                     clan(level, g).forEach(SparringNinja::discard);
                     end(level, g, player);
                     level.setDayTime((level.getDayTime() / 24000L) * 24000L + 23000L);

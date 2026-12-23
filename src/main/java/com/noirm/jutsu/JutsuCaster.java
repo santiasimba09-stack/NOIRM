@@ -283,7 +283,6 @@ public final class JutsuCaster {
 
     // ------------------------------------------------------------ players
 
-    /** A jutsu key went down or up. */
     /** The jutsu whose key a player is holding down right now (a tap jutsu that stays while held: the Rotation). */
     private static final Map<LivingEntity, ResourceLocation> HELD = com.noirm.data.BodyMaps.weak();
 

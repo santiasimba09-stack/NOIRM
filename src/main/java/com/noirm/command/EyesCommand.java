@@ -53,7 +53,21 @@ public final class EyesCommand {
                 .then(heart())
                 .then(moment())
                 .then(thought())
-                .then(crow())));
+                .then(crow())
+                .then(Commands.literal("duel").requires(s -> s.hasPermission(Cmd.CHEATS)).executes(ctx -> duel(ctx.getSource())))));
+    }
+
+    /** Locks eyes with the nearest ninja whose Sharingan can hold yours. */
+    private static int duel(CommandSourceStack source) throws CommandSyntaxException {
+        ServerPlayer player = Cmd.player(source);
+        Cmd.data(source).eyes().setActive(true);
+        com.noirm.entity.SparringNinja foe = player.level().getEntitiesOfClass(com.noirm.entity.SparringNinja.class, player.getBoundingBox().inflate(16),
+                n -> n.isAlive() && com.noirm.genjutsu.EyeDuel.would(n, player)).stream().min(java.util.Comparator.comparingDouble(player::distanceToSqr)).orElse(null);
+        if (foe == null) {
+            return Cmd.fail(source, "command.noirm.eyes.duel.none");
+        }
+        com.noirm.genjutsu.EyeDuel.begin(foe, player, com.noirm.dojutsu.Sharingan.GENJUTSU);
+        return 1;
     }
 
     private static LiteralArgumentBuilder<CommandSourceStack> tree() {

@@ -504,15 +504,18 @@ public final class WaterStreamGuardGameTests {
             helper.assertTrue(goal.answerWindup(foe, true) == com.noirm.entity.NinjaFightGoal.CounterPlan.SWAY,
                     "a locked guard can't parry: it sways");
         });
+        StringBuilder log = new StringBuilder();
         for (int at = 15; at <= 34; at++) {
+            int t = at;
             helper.runAfterDelay(at, () -> {
                 goal.tickGuardPlan();
                 swayed[0] |= state.phase() == com.noirm.combat.CombatPhase.DODGE;
+                log.append(" ").append(t).append(":").append(state.phase()).append("/").append(CombatStates.get(foe).phase()).append("/").append(Math.round(ws.getHealth() * 10) / 10f).append("/").append(Math.round(ws.distanceTo(foe) * 10) / 10f);
             });
         }
         helper.runAfterDelay(40, () -> {
             helper.assertTrue(swayed[0], "it swayed out of the way of the claw");
-            helper.assertTrue(ws.getHealth() >= ws.getMaxHealth(), "and the claw missed it");
+            helper.assertTrue(ws.getHealth() >= ws.getMaxHealth(), "and the claw missed it" + log);
             helper.assertFalse(state.guardMet(), "and no locked guard took it");
             CombatSystem.setGuard(ws, false);
             foe.discard();

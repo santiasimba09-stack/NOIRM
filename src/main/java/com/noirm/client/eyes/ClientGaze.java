@@ -138,11 +138,14 @@ public final class ClientGaze {
         Vec3 eye = mc.player.getEyePosition(), look = mc.player.getViewVector(1f);
         Mob best = null;
         double most = 0.965;
-        for (Mob mob : mc.level.getEntitiesOfClass(Mob.class, mc.player.getBoundingBox().inflate(reach))) {
+        for (Mob mob : mc.level.getEntitiesOfClass(Mob.class, mc.player.getBoundingBox().inflate(reach + 40))) {
             Vec3 to = mob.getEyePosition().subtract(eye);
             Vec3 middle = mob.getBoundingBox().getCenter().subtract(eye);
             double dot = Math.max(look.dot(to.normalize()), look.dot(middle.normalize()));
-            if (dot > most && to.length() <= reach + mob.getBbWidth() && mob.isAlive() && mc.player.hasLineOfSight(mob)) {
+            // (a giant's eyes are far up, and seen over any tree)
+            boolean giant = mob.getBbHeight() > 8;
+            if (dot > most && (giant ? middle.length() <= reach + mob.getBbHeight() : to.length() <= reach + mob.getBbWidth()) && mob.isAlive()
+                    && (giant || mc.player.hasLineOfSight(mob))) {
                 best = mob;
                 most = dot;
             }

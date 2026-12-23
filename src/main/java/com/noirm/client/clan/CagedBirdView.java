@@ -224,7 +224,7 @@ public final class CagedBirdView {
                 me.setYHeadRot(yaw);
             }
             Vec3 way = Vec3.directionFromRotation(Mth.lerp(up, Mth.lerp(turn, fromPitch, low), pitch), Mth.rotLerp(turn, fromYaw, yaw));
-            at = feet.add(0, high, 0).add(Vec3.directionFromRotation(0, yaw).scale(0.12));
+            at = feet.add(0, high, 0).add(Vec3.directionFromRotation(0, yaw).scale(0.12 - 0.17 * down)); // back a little: the hand comes close
             look = way;
         }
         lens.setPos(at.x, at.y - EYE, at.z);

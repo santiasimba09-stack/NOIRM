@@ -219,7 +219,11 @@ public final class MangekyoWheel extends Screen implements NoirmStyled {
         glyph(g, font, GLYPHS.getOrDefault(key(s.id()), "眼"), mx, my - 5, scale * (1 + 0.12f * hv), ink, alpha);
         Component name = Sharingan.jutsuName(s.id());
         float small = Ui.smallScale();
-        float room = Math.min(r * 0.62f, (p.to() - p.from()) * r * 0.6f + 8);
+        float room = Math.min(r * 0.56f, (p.to() - p.from()) * r * 0.6f + 6);
+        int colon = name.getString().indexOf(": ");
+        if (colon > 0 && font.width(name) * small > room) {
+            name = Component.literal(name.getString().substring(colon + 2)); // "Kamui: Release" is "Release" in a narrow slice
+        }
         name = Ui.fit(font, name, Math.round(room / small));
         Ui.small(g, font, name, Math.round(mx - font.width(name) * small / 2), Math.round(my + 4 * scale - 1), small, Theme.alpha(ink, alpha));
         float[] band = band(p, s.rims().size());

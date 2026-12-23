@@ -62,6 +62,9 @@ public final class Gaze {
             for (MindControl.Order order : MindControl.Order.values()) {
                 out.add(new Choice(order.key(), -1, MindControl.order(target) == order ? "gaze.noirm.why.now" : ""));
             }
+            if (target instanceof com.noirm.entity.TailedBeast beast) {
+                out.add(new Choice("ride", -1, beast.isSubdued() || !beast.getPassengers().isEmpty() ? "gaze.noirm.why.no_ride" : ""));
+            }
             out.add(new Choice("borrow", -1, GazePower.ratio(player, target) >= BORROWS ? "" : "gaze.noirm.why.weak"));
             out.add(new Choice("free", -1, ""));
             return out;
@@ -97,7 +100,7 @@ public final class Gaze {
 
     /** A slice was picked. Returns whether it happened (public for tests). */
     public static boolean choose(ServerPlayer player, Entity looked, String key) {
-        Mob target = looked instanceof Mob mob && mob.isAlive() && mob.distanceTo(player) <= reach(player) + mob.getBbWidth() + 1 ? mob : null;
+        Mob target = looked instanceof Mob mob && mob.isAlive() && mob.distanceTo(player) <= reach(player) + Math.max(mob.getBbWidth(), mob.getBbHeight()) + 1 ? mob : null;
         Choice choice = choices(player, target).stream().filter(c -> c.key().equals(key)).findFirst().orElse(null);
         if (choice == null) {
             return false;
@@ -121,6 +124,9 @@ public final class Gaze {
         switch (key) {
             case "all_free" -> MindControl.heldBy(player).forEach(m -> MindControl.free(m, false));
             case "free" -> MindControl.free(target, false);
+            case "ride" -> {
+                return target instanceof com.noirm.entity.TailedBeast beast && com.noirm.biju.BeastRide.mount(player, beast);
+            }
             case "borrow" -> BorrowedBody.enter(player, target);
             case "glimpse" -> Glimpse.look(player);
             default -> {

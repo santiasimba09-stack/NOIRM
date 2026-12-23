@@ -56,8 +56,8 @@ public final class HyugaLayer<T extends LivingEntity, M extends HumanoidModel<T>
         }
         HyugaView.Shown lions = HyugaView.shown(entity.getId(), Kind.LIONS);
         if (lions != null) {
-            lion(getParentModel(), HumanoidArm.RIGHT, stack, buffers, entity, lions, time, partialTick);
-            lion(getParentModel(), HumanoidArm.LEFT, stack, buffers, entity, lions, time, partialTick);
+            lion(getParentModel(), HumanoidArm.RIGHT, stack, buffers, entity, lions, time, partialTick, false);
+            lion(getParentModel(), HumanoidArm.LEFT, stack, buffers, entity, lions, time, partialTick, false);
         }
     }
 
@@ -66,8 +66,8 @@ public final class HyugaLayer<T extends LivingEntity, M extends HumanoidModel<T>
         HyugaView.Shown lions = HyugaView.shown(player.getId(), Kind.LIONS);
         if (lions != null) {
             float time = (player.tickCount + partial) / 20f;
-            lion(model, HumanoidArm.RIGHT, stack, buffers, player, lions, time, partial);
-            lion(model, HumanoidArm.LEFT, stack, buffers, player, lions, time, partial);
+            lion(model, HumanoidArm.RIGHT, stack, buffers, player, lions, time, partial, true);
+            lion(model, HumanoidArm.LEFT, stack, buffers, player, lions, time, partial, true);
         }
     }
 
@@ -83,7 +83,7 @@ public final class HyugaLayer<T extends LivingEntity, M extends HumanoidModel<T>
             new Tones(0xFFFFFF, 0xCDEEFF, 0x66B0FF), new Tones(0xFFFFFF, 0xEAF8FF, 0x8CCBFF)};
 
     /** One lion over one fist, three times its size, forming out of it and looking where it strikes. */
-    static void lion(HumanoidModel<?> model, HumanoidArm arm, PoseStack stack, MultiBufferSource buffers, LivingEntity entity, HyugaView.Shown lions, float time, float partial) {
+    static void lion(HumanoidModel<?> model, HumanoidArm arm, PoseStack stack, MultiBufferSource buffers, LivingEntity entity, HyugaView.Shown lions, float time, float partial, boolean own) {
         int side = arm == HumanoidArm.RIGHT ? 1 : 0;
         float bite = HyugaView.bite(entity.getId(), side, partial);
         float grow = Mth.clamp(lions.age() / 14f, 0f, 1f) * lions.fade();
@@ -100,11 +100,14 @@ public final class HyugaLayer<T extends LivingEntity, M extends HumanoidModel<T>
         stack.popPose();
         // it sits on the fist, but mostly looks where the body looks: a hanging arm doesn't leave it staring at the ground
         Vector3f at = fist.getTranslation(new Vector3f());
+        if (own) { // a guard held at the chin would put them on your nose: further out, lower and smaller, so you see past them
+            at.add((side == 1 ? -1f : 1f) * OWN_ASIDE, OWN_DOWN, -OWN_AHEAD);
+        }
         stack.translate(at.x, at.y, at.z);
         stack.mulPose(fist.getUnnormalizedRotation(new Quaternionf()).slerp(new Quaternionf().rotationX((float) Math.PI), FACES_FRONT));
         float breath = 1f + 0.025f * (float) Math.sin(time * 3.1f + side * 2f);
         float swell = (0.45f + 0.55f * ease(grow)) * breath * (1f + (bite < 0 ? 0.12f : 0.4f * bite));
-        float s = SIZE * swell;
+        float s = SIZE * swell * (own ? OWN_SIZE : 1f);
         stack.scale(s, s, s);
         stack.translate(0, 0, bite < 0 ? 0.12f : -0.22f + 0.1f * bite); // it throws itself forward to bite
         // the jaws: they breathe, open wide, then close
@@ -120,6 +123,8 @@ public final class HyugaLayer<T extends LivingEntity, M extends HumanoidModel<T>
     private static final float FACES_FRONT = 0.84f;
     /** Blocks from nape to nose: three fists. */
     static final float SIZE = 0.78f;
+    /** Your own, seen by you: how much smaller, and how far from where the fists are (blocks). */
+    private static final float OWN_SIZE = 0.5f, OWN_ASIDE = 0.12f, OWN_DOWN = 0.1f, OWN_AHEAD = 0.32f;
     /** With the Sun's Eye open the fire is gold at its heart. */
     private static final Tones GOLDEN = new Tones(0xFFF6D0, 0x8FC4FF, 0x2A4CA8);
 

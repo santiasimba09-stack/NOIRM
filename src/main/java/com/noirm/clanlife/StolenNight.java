@@ -134,7 +134,7 @@ public final class StolenNight {
             }
             p.playNotifySound(SoundEvents.BELL_BLOCK, SoundSource.AMBIENT, 2f, 0.6f);
             p.playNotifySound(SoundEvents.WARDEN_NEARBY_CLOSE, SoundSource.AMBIENT, 0.8f, 0.7f);
-            p.sendSystemMessage(Component.translatable("clan.noirm.stolen.scream").withStyle(ChatFormatting.DARK_RED, ChatFormatting.ITALIC));
+            p.sendSystemMessage(Component.translatable("clan.noirm.stolen.scream").withStyle(ChatFormatting.RED, ChatFormatting.ITALIC));
             if (CagedSeal.mainHouse(p)) {
                 hire(p, g, "main");
             }
@@ -158,7 +158,7 @@ public final class StolenNight {
         you.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 120, 0, false, false));
         you.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 200, 5, false, false));
         you.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 200, 1, false, false));
-        you.sendSystemMessage(Component.translatable("clan.noirm.stolen.you.1").withStyle(ChatFormatting.DARK_RED, ChatFormatting.ITALIC));
+        you.sendSystemMessage(Component.translatable("clan.noirm.stolen.you.1").withStyle(ChatFormatting.RED, ChatFormatting.ITALIC));
         you.sendSystemMessage(Component.translatable("clan.noirm.stolen.you.2").withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
         ClanDeeds.set(you, HIRED, true);
     }
@@ -181,7 +181,7 @@ public final class StolenNight {
         if (time >= LETTER && !g.has("letter")) {
             ClanGrounds.of(level).mark(g, "letter");
             for (ServerPlayer p : near(level, g, 220)) {
-                p.sendSystemMessage(Component.translatable("clan.noirm.stolen.letter").withStyle(ChatFormatting.DARK_RED));
+                p.sendSystemMessage(Component.translatable("clan.noirm.stolen.letter").withStyle(ChatFormatting.RED));
                 if (CagedSeal.sealed(p) && !ClanDeeds.of(p).contains(CHOSE) && p != camp.you) {
                     council(p, g, true);
                 } else if (!CagedSeal.hyuga(p) && g.near(p.blockPosition(), 90) && !ClanDeeds.has(p, HIRED)) {

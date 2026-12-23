@@ -86,7 +86,7 @@ public final class Standing extends SavedData {
             player.sendSystemMessage(Component.translatable(why).withStyle(amount < 0 ? ChatFormatting.RED : ChatFormatting.GREEN));
         }
         if (before > HOSTILE && now <= HOSTILE) {
-            player.sendSystemMessage(Component.translatable("standing.noirm.hostile").withStyle(ChatFormatting.DARK_RED));
+            player.sendSystemMessage(Component.translatable("standing.noirm.hostile").withStyle(ChatFormatting.RED));
         } else if (before > SHUT && now <= SHUT) {
             player.sendSystemMessage(Component.translatable("standing.noirm.shut").withStyle(ChatFormatting.RED));
         }

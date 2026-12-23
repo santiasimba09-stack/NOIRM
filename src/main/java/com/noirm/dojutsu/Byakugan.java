@@ -51,7 +51,6 @@ public final class Byakugan {
     public static final ResourceLocation HUNDRED_TWENTY_EIGHT_PALMS = Noirm.id("byakugan/hundred_twenty_eight_palms");
     public static final ResourceLocation AIR_PALM = Noirm.id("byakugan/air_palm");
     public static final ResourceLocation TWIN_LION_FISTS = Noirm.id("byakugan/twin_lion_fists");
-    /** What a Hyūga starts with (the rest unlock through mastery, see their JSON). */
     /** What everyone with the eyes can do from the first day; the rest is taught, or found alone (clanlife/HouseLessons). */
     public static final List<ResourceLocation> BORN_WITH = List.of(AIR_PALM);
     public static final List<ResourceLocation> JUTSU = List.of(ROTATION, SIXTY_FOUR_PALMS);

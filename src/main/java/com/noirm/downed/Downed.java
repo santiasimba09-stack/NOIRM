@@ -132,6 +132,9 @@ public final class Downed {
             }
             return;
         }
+        if (com.noirm.dojutsu.Izanagi.isDreaming(player) || com.noirm.dojutsu.Glimpse.isSeeing(player)) {
+            return; // nobody collapses in a dream: this death is undone where it is dreamt
+        }
         DamageSource source = event.getSource();
         if (!active(player) || source.is(DamageTypeTags.BYPASSES_INVULNERABILITY) || isWounded(player)) {
             return; // /kill, the void, or down twice: a normal death

@@ -37,7 +37,7 @@ public final class GazeWheel extends Screen implements NoirmStyled {
     private static final int RED = 0xFFD0202A;
     private static final Map<String, String> GLYPHS = Map.ofEntries(Map.entry("pass", "通"), Map.entry("forget", "忘"), Map.entry("answer", "白"),
             Map.entry("give", "渡"), Map.entry("sleep", "眠"), Map.entry("come", "来"), Map.entry("take", "操"), Map.entry("fight", "戦"),
-            Map.entry("follow", "従"), Map.entry("stay", "止"), Map.entry("borrow", "憑"), Map.entry("free", "放"), Map.entry("all_fight", "戦"),
+            Map.entry("follow", "従"), Map.entry("stay", "止"), Map.entry("borrow", "憑"), Map.entry("ride", "乗"), Map.entry("free", "放"), Map.entry("all_fight", "戦"),
             Map.entry("all_follow", "従"), Map.entry("all_stay", "止"), Map.entry("all_free", "放"), Map.entry("glimpse", "未"));
 
     private static int held;

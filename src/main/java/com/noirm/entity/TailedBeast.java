@@ -217,6 +217,12 @@ public class TailedBeast extends PathfinderMob implements Enemy, CombatStats, Co
         return isShukaku() ? shukakuScale() : scaleFor(tails());
     }
 
+    /** Whoever rides it stands on its head. */
+    @Override
+    public boolean shouldRiderSit() {
+        return false;
+    }
+
     /** The One-Tail has its own model and shape: an upright tanuki, narrower and taller than the placeholder. */
     public boolean isShukaku() {
         return tails() == 1;

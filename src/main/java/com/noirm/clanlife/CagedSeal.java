@@ -161,7 +161,7 @@ public final class CagedSeal {
         Vec3 way = n.position().subtract(victim.position()).multiply(1, 0, 1);
         way = way.lengthSqr() < 0.01 ? Vec3.directionFromRotation(0, victim.getYRot()) : way.normalize();
         for (int i = 0; i < 8; i++) {
-            Vec3 at = victim.position().add(way.yRot(i * Mth.PI / 4).scale(1.15));
+            Vec3 at = victim.position().add(way.yRot(i * Mth.PI / 4).scale(1.38));
             if (n.level().noCollision(n, n.getDimensions(net.minecraft.world.entity.Pose.STANDING).makeBoundingBox(at))
                     && !n.level().getBlockState(BlockPos.containing(at).below()).isAir()) {
                 n.getNavigation().stop();

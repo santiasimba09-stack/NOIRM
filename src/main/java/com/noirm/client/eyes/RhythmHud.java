@@ -86,6 +86,10 @@ public final class RhythmHud {
         Font font = Minecraft.getInstance().font;
         String count = Component.translatable("hud.noirm.palms", beat.palms()).getString();
         g.drawString(font, count, Math.round(cx - font.width(count) / 2f), Math.round(cy + CIRCLE + 9), near ? 0xFFFFE9A8 : 0xFFE4F2FF, true);
+        if (beat.wave() == 0) {
+            Component hint = Component.translatable("hud.noirm.palms.hint");
+            g.drawString(font, hint, Math.round(cx - font.width(hint) / 2f), Math.round(cy + CIRCLE + 28), 0xFFBFE0FF, true);
+        }
         int w = beat.waves() * 7 - 3, x = Math.round(cx - w / 2f), y = Math.round(cy + CIRCLE + 21);
         for (int i = 0; i < beat.waves(); i++) {
             g.fill(x + i * 7, y, x + i * 7 + 4, y + 2, i < beat.wave() ? 0xFFFFD97A : i == beat.wave() ? 0xFFFFFFFF : Theme.alpha(0xFF8FC4FF, 0.35f));

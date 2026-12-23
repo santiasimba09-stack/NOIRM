@@ -150,6 +150,7 @@ public final class CommandGuide {
                 .add("shock", "/noirm eyes shock <seconds>", "/noirm eyes shock 0", true)
                 .add("thought", "/noirm eyes thought <mercy|kinship|forget|longing|companion|lift>", "/noirm eyes thought longing", true)
                 .add("crow", "/noirm eyes crow <sharingan|ability>", "/noirm eyes crow sharingan", true)
+                .add("duel", "/noirm eyes duel", "/noirm eyes duel", true)
                 .add("clanlife", "/noirm clanlife", "/noirm clanlife", false)
                 .add("clanlife_visit", "/noirm clanlife visit <uchiha|hyuga|shrine> [spot]", "/noirm clanlife visit uchiha shrine", true)
                 .add("clanlife_build", "/noirm clanlife build <uchiha|hyuga|shrine>", "/noirm clanlife build shrine", true)

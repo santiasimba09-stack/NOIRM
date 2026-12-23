@@ -2112,7 +2112,7 @@
   "hud.noirm.ui.chakra": "Chakra",
   "hud.noirm.ui.stamina": "Resistencia",
   "hud.noirm.ui.posture": "Postura",
-  "hud.noirm.ui.nature": "Energía natural",
+  "hud.noirm.ui.nature": "Natural",
   "hud.noirm.ui.jutsu_hint": "1–4 lanzar · J editar",
   "subtitles.noirm.seal.clap": "Las manos forman un sello",
   "subtitles.noirm.seal.complete": "Sellos completos",
@@ -8072,7 +8072,7 @@
   "gaze.noirm.follow.tip": "Se quedan a tu lado y no luchan.",
   "gaze.noirm.stay": "Quieto",
   "gaze.noirm.stay.tip": "Se quedan donde están.",
-  "gaze.noirm.borrow": "Entra en su cuerpo",
+  "gaze.noirm.borrow": "Entrar en él",
   "gaze.noirm.borrow.tip": "Ves por sus ojos y los mueves tú. Tu propio cuerpo queda quieto y sin protección.",
   "gaze.noirm.free": "Suéltalo",
   "gaze.noirm.free.tip": "Despiertan y no recuerdan nada.",
@@ -9254,5 +9254,11 @@
   "masked.noirm.news.lost.title": "Una aldea en ruinas",
   "clan.noirm.news.opened.pardon.title": "La jaula se abre",
   "clan.noirm.news.opened.scroll.title": "La jaula se abre",
-  "clan.noirm.news.opened.craft.title": "La jaula se abre"
+  "clan.noirm.news.opened.craft.title": "La jaula se abre",
+  "hud.noirm.palms.hint": "Golpea cuando los anillos se junten",
+  "help.noirm.eyes.duel": "Cruza la mirada con el ninja más cercano que tenga abiertos dos tomoe o más.",
+  "command.noirm.eyes.duel.none": "No hay ningún Sharingan abierto de dos tomoe o más a 16 bloques (el tuyo también necesita dos).",
+  "gaze.noirm.ride": "Subirte",
+  "gaze.noirm.ride.tip": "Te pones de pie en su cabeza. Camina hacia donde la empujas y golpea cuando tú golpeas. Agáchate para bajar.",
+  "gaze.noirm.why.no_ride": "Ahora no puede llevarte"
 }
