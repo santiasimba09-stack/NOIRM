@@ -70,7 +70,9 @@ public final class BlindfoldSight {
             double d = e.distanceTo(mc.player);
             float clear = (float) Mth.clamp(1 - d / range, 0.15, 1);
             float flicker = 0.85f + 0.15f * Mth.sin(t * 0.3f + e.getId());
-            int a = (int) (0x70 * clear * flicker);
+            // right against you a shape would only fill the view: it thins out, and the ripples say the rest
+            float room = (float) Mth.clamp((e.getBoundingBox().getCenter().distanceTo(cam) - 0.9) / 1.6, 0.1, 1);
+            int a = (int) (0x70 * clear * flicker * room);
             int rgb = e instanceof Enemy ? 0xFFA070 : 0x8FD8FF;
             ByakuganVision.silhouette(e, event.getPartialTick(), cam, pose, buffers, (a << 24) | rgb);
         }

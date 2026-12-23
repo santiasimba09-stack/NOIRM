@@ -224,6 +224,7 @@ public final class MangekyoCommand {
         }
         var at = player.position().add(player.getLookAngle().multiply(4, 0, 4));
         ninja.moveTo(at.x, player.getY(), at.z, player.getYRot() + 180, 0);
+        ninja.setYHeadRot(ninja.getYRot());
         ninja.joinClan(clan);
         ninja.setSharinganStage(EyeData.MAX_STAGE);
         MangekyoNpcs.makeMangekyo(ninja, player.getRandom(), pattern == null ? MangekyoPattern.roll(player.getRandom()) : pattern);

@@ -27,7 +27,7 @@ rising through it), drawn round the user in the world, so you stand inside it in
   gaze and sound still pass; no pain in the cells (owner); it breaks blocks only if `eyes.susanooBreaksBlocks` (off).
 - **Lowering it**: crouch + its key goes down a stage; at the ribs it lets go. **Worn close** (149, Madara): hold guard
   while raising it (or crouch at stage 3): armour on your own body, stage-2 defence, half the drain, no giant blows.
-- **Colour** (147): one per user; the **colour seal** (item, 4 dyes round an ink sac) changes it. A transplanted pair of eyes brings
+- **Colour** (147): one per user; the **colour seal** (an ink sac and four dyes, anywhere in the grid) changes it. A transplanted pair of eyes brings
   its Susanoo with it (150).
 
 ## Patterns (107-112, 118)
@@ -80,6 +80,29 @@ everyone to see. The Eternal Mangekyō takes any Mangekyō donor, never rejects,
 - **Named ones** can appear once a world each: Itachi, Shisui, Obito, Madara, Fugaku, Izuna, with their own eyes.
 - **Your crew** awaken a Mangekyō by the same losses you do, take strain, and can go blind.
 
+## As built, beyond the brief
+- **Room** (`SusanooRoom`): it shrinks to 70% to fit a room, won't grow past what fits, and draws in a stage after 30
+  cramped ticks. Leaves don't count.
+- **Clash** (`SusanooClash`, `Struggle.Kind.GIANT`): two Susanoo whose blows land on each other in the same moment lock
+  weapons; press attack in rhythm; whoever gives way loses 95 strength and is thrown back.
+- **Ninjas against one** (`SusanooTactics`): one raises its own, or keeps 10 to 14 blocks away, throws jutsu, steps out of a
+  blow it sees coming and runs in while the giant draws back from a miss.
+- **Which power, when** (`EyeTactics`): each of a ninja's Mangekyō powers has a moment (`wish`): Kamui and the crows for a
+  blow or arrow on its way, thorns up close, black fire at a distance, the cord when it is losing. A crew mate keeps its
+  eyes for a foe worth the strain.
+- **Named Uchiha** (`living/history/NamedUchiha`, `data/noirm/living/named/uchiha.json`): bingo-book legends with their own
+  eyes and faces. One from the first day (older worlds too), then 8% a day, two at most at once, each once a world.
+- **Blind fighting** (`BlindFight`): with no sight, what moves makes ripples; three levels from time listening and blows
+  turned aside.
+- **Crew** (`ally/CrewMangekyo`): the same losses open theirs, eyes can be put into them, strain and blindness are theirs too.
+- **Black fire** also goes into an empty sealing scroll (8 blocks), which is spent.
+- **Sounds**: 13 of our own (`eye.*`, `susanoo.*`), with an eye volume.
+- **Fixed on the way**: the sickly trait took health each second and jolted the whole screen red; it now eats into healing.
+
+## Left for later
+The complete and the Perfect Susanoo, eye trade and Danzō, Itachi and Kakashi teaching eye arts (0.56.0).
+
 ## Tests
 `SusanooGameTests` (stages, health, close armour, blows, crew inside, colour seal), `MangekyoArtsGameTests` (each new
-ability, black fire and who puts it out, the year, the wheel's rules), `MangekyoGameTests` updated.
+ability, black fire and who puts it out, the year, the wheel's rules), `NamedUchihaGameTests` (the named six, a ninja's
+choice of power, the colour seal), `CrewPowersGameTests`, `MangekyoGameTests` updated.

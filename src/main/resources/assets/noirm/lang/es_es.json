@@ -828,7 +828,7 @@
   "message.noirm.mangekyo.awakened.player": "Verlo caer se graba en tus ojos: el Mangekyō Sharingan.",
   "message.noirm.mangekyo.awakened.resolve": "Al borde de la muerte tus ojos cambian de forma: el Mangekyō Sharingan.",
   "message.noirm.mangekyo.awakened.command": "Tus ojos se vuelven un Mangekyō Sharingan.",
-  "message.noirm.mangekyo.abilities": "Patrón: %s. Ojo izquierdo: %s. Ojo derecho: %s. Y Susanoo. (Están en tu lista de jutsu; cada uso desgasta tus ojos.)",
+  "message.noirm.mangekyo.abilities": "Patrón: %s. Ojo izquierdo: %s. Ojo derecho: %s. Y Susanoo. (Mantén la tecla del Mangekyō para usarlos; cada uso desgasta tus ojos.)",
   "message.noirm.mangekyo.strain.1": "Tu vista se nubla por los bordes tras usar el Mangekyō.",
   "message.noirm.mangekyo.strain.2": "La niebla ya no se va. Te duelen los ojos.",
   "message.noirm.mangekyo.strain.3": "El mundo se oscurece. Tus técnicas oculares se debilitan.",

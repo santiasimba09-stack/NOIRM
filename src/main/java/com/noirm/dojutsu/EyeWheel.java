@@ -101,9 +101,12 @@ public final class EyeWheel {
         if (eyes.isCovered()) {
             Sharingan.cover(player, data, false);
         }
+        if (eyes.isActive()) { // (opened from shut, setActive makes the sound)
+            player.level().playSound(null, player.getX(), player.getY(), player.getZ(), com.noirm.sound.NoirmSounds.EYE_MANGEKYO.get(),
+                    SoundSource.PLAYERS, 1f, 1f);
+            MangekyoAbilities.glint(player);
+        }
         Sharingan.setActive(player, data, true);
-        player.level().playSound(null, player.getX(), player.getY(), player.getZ(), com.noirm.sound.NoirmSounds.EYE_MANGEKYO.get(),
-                SoundSource.PLAYERS, 1f, 1f);
         changed(player, data);
     }
 

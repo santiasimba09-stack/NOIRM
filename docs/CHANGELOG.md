@@ -2,6 +2,27 @@
 
 Newest first. One entry per working session or PR.
 
+## 2026-12-23 — The Mangekyō and Susanoo (= v0.55.0) (branch `claude/project-thread-5to2jb`; protocol 70)
+
+The first of three releases that finish the owner's eyes. Brief and rules: `WAVE_MANGEKYO.md`.
+
+- **Susanoo is a real giant now:** it grows bone by bone from ribs to skeleton to armoured warrior, in your colour, round you.
+  In the fight stance your attacks are its fists and its weapon; seven weapons by eye pattern (Totsuka and Yata Mirror, the bow, Kamui
+  shuriken…). It fits the room it stands in, has a strength bar, and can be worn close as armour.
+- **Two Susanoo that strike each other lock weapons:** press attack in rhythm to win.
+- **The Mangekyō key** (left of the 1): tap to open or shut, hold for a wheel with every power. No jutsu slots needed.
+- **24 patterns** (ten from canon, with their own powers) and **six new powers:** Kagutsuchi, Ōhirume, Shin's telekinesis, and
+  three of our own: Yatagarasu, Tokoyo and Yasakani. Amaterasu is a real black fire on bodies and ground.
+- **Strain shows:** the skin darkens round the eyes, veins, a dark tear, then blindness. The Eternal Mangekyō takes any donor
+  and keeps the donor's powers.
+- **Blind is not beaten:** hold still and what moves makes ripples in the dark; it gets better with practice.
+- **Your crew** open a Mangekyō by the same losses you do, wear it out, and can be given eyes.
+- **Itachi, Shisui, Obito, Madara, Izuna and Fugaku** walk the world, once each, as legends of the bingo book with their own
+  eyes and faces. Ninjas pick the right eye power for the moment, raise Susanoo, and know how to fight one.
+- **The colour seal** (an ink sac and four dyes) recolours a Susanoo; an empty sealing scroll swallows black fire.
+- **13 new sounds,** an eye volume (Eyes screen, `/noirm vfx eye_volume`), and a Handbook page for all of it.
+- **Fixed:** a sickly body lost health every second, which jolted the whole screen red; it now eats into healing instead.
+
 ## 2026-12-23 — The Sharingan awakens: moments, the tomoe tree, copying and insight (= v0.54.0) (branch `claude/project-thread-5to2jb`; protocol 69)
 
 The first of the owner's Sharingan answers after Kamui. Brief and rules: `WAVE_SHARINGAN.md`.

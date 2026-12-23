@@ -828,7 +828,7 @@
   "message.noirm.mangekyo.awakened.player": "Watching them fall carves itself into your eyes: the Mangekyō Sharingan.",
   "message.noirm.mangekyo.awakened.resolve": "At the edge of death your eyes change shape: the Mangekyō Sharingan.",
   "message.noirm.mangekyo.awakened.command": "Your eyes become a Mangekyō Sharingan.",
-  "message.noirm.mangekyo.abilities": "Pattern: %s. Left eye: %s. Right eye: %s. And Susanoo. (They're in your jutsu list; every use strains your eyes.)",
+  "message.noirm.mangekyo.abilities": "Pattern: %s. Left eye: %s. Right eye: %s. And Susanoo. (Hold the Mangekyō key for them; every use strains your eyes.)",
   "message.noirm.mangekyo.strain.1": "Your vision blurs at the edges after using the Mangekyō.",
   "message.noirm.mangekyo.strain.2": "The blur doesn't go away anymore. Your eyes ache.",
   "message.noirm.mangekyo.strain.3": "The world is dimming. Your eye techniques are weakening.",
