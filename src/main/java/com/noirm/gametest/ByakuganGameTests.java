@@ -231,10 +231,8 @@ public final class ByakuganGameTests {
         SparringNinja hyuga = ninja(helper, 1.5f, 0.5f, TestClans.BYAKUGAN);
         SparringNinja target = ninja(helper, 1.5f, 2.0f, TestClans.PLAIN);
         face(hyuga, target);
-        for (SparringNinja n : new SparringNinja[]{hyuga, target}) { // two of the best: a genin loses the beat now and then, they don't
-            n.setStat(Stat.SPEED, 100f);
-            n.setStat(Stat.VITALITY, 100f);
-            n.setStat(Stat.DURABILITY, 100f);
+        for (Stat stat : new Stat[]{Stat.SPEED, Stat.VITALITY, Stat.DURABILITY}) { // one of the best: a genin loses the beat now and then
+            hyuga.setStat(stat, 100f);
         }
         float health = target.getHealth();
         helper.assertTrue(JutsuCaster.npcCast(hyuga, Byakugan.SIXTY_FOUR_PALMS, 1f), "64 Palms should find the target in front");
