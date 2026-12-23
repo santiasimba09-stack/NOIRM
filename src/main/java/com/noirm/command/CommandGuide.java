@@ -178,6 +178,8 @@ public final class CommandGuide {
                 .add("rinnegan_rested", "/noirm rinnegan rested", "/noirm rinnegan rested", true)
                 .add("rinnegan_push", "/noirm rinnegan push <0.0-1.0>", "/noirm rinnegan push 0.5", true)
                 .add("rinnegan_moon", "/noirm rinnegan moon [x y z]", "/noirm rinnegan moon", true)
+                .add("rinnegan_trade", "/noirm rinnegan trade", "/noirm rinnegan trade", true)
+                .add("rinnegan_feed", "/noirm rinnegan feed <chakra> [nature]", "/noirm rinnegan feed 40 fire", true)
                 .add("sharingan", "/noirm sharingan <0-3>", "/noirm sharingan 3", true)
                 .add("sharingan_xp", "/noirm sharingan xp <amount>", "/noirm sharingan xp 300", true)
                 .add("pressure", "/noirm sharingan pressure <0-100>", "/noirm sharingan pressure 50", true)

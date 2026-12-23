@@ -110,6 +110,10 @@ public final class PathWheel extends Screen implements NoirmStyled {
         } else {
             Component hint = Component.translatable("screen.noirm.path_wheel.hint", MangekyoWheel.KEY.getTranslatedKeyMessage());
             g.drawString(font, hint, Math.round(cx - font.width(hint) / 2f), Math.round(cy + outer() * 1.29f + 5), Theme.alpha(Theme.TEXT_DIM, alpha), true);
+            if (ClientRinne.state().which() == RinneData.Eyes.ONE) {
+                Component own = Component.translatable("screen.noirm.path_wheel.own.one", FIRST.getTranslatedKeyMessage(), ClientRinne.trades());
+                g.drawString(font, own, Math.round(cx - font.width(own) / 2f), Math.round(cy + outer() * 1.29f + 17), Theme.alpha(0xFFCDBEFF, alpha), true);
+            }
         }
         Component other = Component.translatable("screen.noirm.path_wheel.other");
         g.drawString(font, other, width - font.width(other) - 8, 24, Theme.alpha(Theme.TEXT_FAINT, alpha), true);
@@ -240,8 +244,8 @@ public final class PathWheel extends Screen implements NoirmStyled {
     @Mod.EventBusSubscriber(modid = Noirm.MOD_ID, value = Dist.CLIENT)
     public static final class PathKeys {
         private static final boolean[] DOWN = new boolean[2];
-        /** Which power the first key began: crouching, it is the second's. */
-        private static int began;
+        /** Which power each key began: crouched, they are the eyes' own. */
+        private static final int[] BEGAN = new int[2];
 
         private PathKeys() {}
 
@@ -258,6 +262,20 @@ public final class PathWheel extends Screen implements NoirmStyled {
             return ClientRinne.open() || !com.noirm.client.HiraishinClient.uses(key);
         }
 
+        private static void key(Minecraft mc, int which, boolean down) {
+            if (down == DOWN[which]) {
+                return;
+            }
+            DOWN[which] = down;
+            if (down) {
+                BEGAN[which] = which + (mc.player.isShiftKeyDown() ? 2 : 0);
+            }
+            if (BEGAN[which] == 2) {
+                TradeView.hold(down);
+            }
+            NoirmNetwork.sendToServer(new RinnePackets.Press(BEGAN[which], down));
+        }
+
         @SubscribeEvent
         public static void pathKeys(TickEvent.ClientTickEvent event) {
             Minecraft mc = Minecraft.getInstance();
@@ -268,17 +286,8 @@ public final class PathWheel extends Screen implements NoirmStyled {
             // a tap shorter than a tick still counts as one
             boolean first = may && (clicked(FIRST) | FIRST.isDown()) && (DOWN[0] || ours(FIRST));
             boolean second = may && (clicked(SECOND) | SECOND.isDown()) && (DOWN[1] || ours(SECOND));
-            if (first != DOWN[0]) {
-                DOWN[0] = first;
-                if (first) {
-                    began = mc.player.isShiftKeyDown() ? 1 : 0;
-                }
-                NoirmNetwork.sendToServer(new RinnePackets.Press(began, first));
-            }
-            if (second != DOWN[1]) {
-                DOWN[1] = second;
-                NoirmNetwork.sendToServer(new RinnePackets.Press(1, second));
-            }
+            key(mc, 0, first);
+            key(mc, 1, second);
         }
     }
 

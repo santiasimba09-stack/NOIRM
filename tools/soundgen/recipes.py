@@ -1649,6 +1649,58 @@ def rinne_moon(rng, v):
     return reverb(saturate(x, 1.6), rng, 2.4, 0.7, wet=0.25, brightness=1900)
 
 
+def rinne_trade(rng, v):
+    """Two places turned over like a coin: a breath in, a coin's short ring that speeds up, and the air of the one shut into the other."""
+    p = vary(rng, 0.03)
+    x = np.zeros(samples(0.8))
+    place(x, sweep_filter(pink(0.13, rng) + 0.5 * white(0.13, rng), np.geomspace(500, 5200, samples(0.13)), q=1.5) * env_swell(0.13, 0.115, 2.6), 0, 0.75)
+    at = 0.0
+    for i in range(6):  # the coin on its edge, faster and faster
+        place(x, modal([2350 * p, 3870 * p, 6120 * p], [0.05, 0.03, 0.02], [1, 0.6, 0.35], 0.09, rng), samples(at), 0.10 + 0.045 * i)
+        at += 0.034 * 0.76 ** i
+    shut = 0.118
+    place(x, thump(210 * p, 58 * p, 0.22, 0.045), samples(shut), 1.25)
+    place(x, saturate(bandpass(white(0.05, rng), 700, 6500) * env_ad(0.05, 0.0008, 0.011), 2.5), samples(shut), 0.85)
+    place(x, saturate(bandpass(white(0.05, rng), 500, 4200) * env_ad(0.05, 0.0008, 0.010), 2.5), samples(shut + 0.021), 0.6)
+    place(x, _bowl(523 * p, 0.6, rng, 0, 0.16), samples(shut), 0.30)
+    return reverb(x, rng, 0.7, 0.22, wet=0.16, brightness=4600)
+
+
+def rinne_swallow(rng, v):
+    """Something is drunk: a wet rush that narrows to nothing, and a stomach far below that takes it."""
+    p = vary(rng, 0.05)
+    x = np.zeros(samples(0.75))
+    d = 0.34
+    t = t_axis(d)
+    gulp = sweep_filter(pink(d, rng), np.geomspace(2600, 260, samples(d)), q=3.4) * env_points(d, [(0, 0), (0.03, 0.9), (0.22, 1), (d, 0)])
+    place(x, gulp * (0.7 + 0.3 * np.sin(2 * np.pi * (17 + 30 * t) * t)), 0, 1.0)
+    place(x, sine(glide(310 * p, 92 * p, 0.30)) * env_points(0.30, [(0, 0), (0.05, 0.7), (0.24, 0.8), (0.30, 0)]), samples(0.02), 0.45)
+    place(x, sine(glide(74 * p, 38 * p, 0.34)) * env_ad(0.34, 0.012, 0.10), samples(0.29), 1.1)
+    for k in range(3):  # three small bubbles
+        f = rng.uniform(380, 720) * p
+        place(x, sine(glide(f, f * 1.8, 0.035)) * env_ad(0.035, 0.004, 0.012), samples(0.26 + 0.045 * k + rng.uniform(0, 0.02)), 0.22)
+    return reverb(x, rng, 1.0, 0.35, wet=0.20, brightness=2600)
+
+
+def rinne_give(rng, v):
+    """All of it again, the other way: the throat opens, and every voice it had swallowed comes out at once."""
+    p = vary(rng, 0.03)
+    dur = 2.6
+    x = np.zeros(samples(dur))
+    place(x, sweep_filter(pink(0.16, rng), np.geomspace(240, 1500, samples(0.16)), q=2.2) * env_swell(0.16, 0.15, 2.0), 0, 0.8)
+    at = 0.15
+    place(x, thump(140 * p, 31 * p, 0.7, 0.20), samples(at), 1.6)
+    place(x, saturate(lowpass(white(0.2, rng), 6000) * env_ad(0.2, 0.001, 0.045), 2.6), samples(at), 0.8)
+    for i, f in enumerate((139, 185, 233, 311)):  # the colours, one behind the other, rising
+        n = 1.5 - i * 0.12
+        w = t_axis(n)
+        voice = np.sin(2 * np.pi * np.cumsum(f * p * (1 + 0.35 * np.exp(-w / 0.12)) + 5 * np.sin(2 * np.pi * (5.2 + i) * w)) / SR)
+        place(x, saturate(voice, 1.6) * env_points(n, [(0, 0), (0.02, 1), (0.35, 0.45), (n, 0)]), samples(at + 0.05 * i), 0.26)
+    rush = sweep_filter(pink(1.7, rng) + 0.4 * white(1.7, rng), np.geomspace(3000, 210, samples(1.7)), q=1.0) * env_points(1.7, [(0, 1), (0.2, 0.7), (1.7, 0)])
+    place(x, rush, samples(at), 0.85)
+    return reverb(saturate(x, 1.6), rng, 1.6, 0.45, wet=0.22, brightness=2600)
+
+
 SOUNDS = {
     "seal.clap": (seal_clap, 4, -4.0, False),
     "seal.complete": (seal_complete, 3, -3.0, False),
@@ -1730,6 +1782,9 @@ SOUNDS = {
     "rinne.great_push": (rinne_great_push, 2, -0.8, False),
     "rinne.pull": (rinne_pull, 3, -2.5, False),
     "rinne.moon": (rinne_moon, 2, -1.5, False),
+    "rinne.trade": (rinne_trade, 3, -2.0, False),
+    "rinne.swallow": (rinne_swallow, 4, -3.5, False),
+    "rinne.give": (rinne_give, 2, -1.2, False),
     "susanoo.raise": (susanoo_raise, 2, -0.8, False),
     "susanoo.grow": (susanoo_grow, 2, -1.0, False),
     "susanoo.swing": (susanoo_swing, 4, -1.5, False),

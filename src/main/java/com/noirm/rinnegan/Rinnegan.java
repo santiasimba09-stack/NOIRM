@@ -106,6 +106,11 @@ public final class Rinnegan {
         return used / (used + 40f);
     }
 
+    /** How far the eyes' own power has grown by use, 0-1 (half of it after 40 uses). */
+    public static float grownOwn(RinneData rinne) {
+        return rinne.usedOwn() / (rinne.usedOwn() + 40f);
+    }
+
     /** How much longer the powers of these eyes rest. */
     static float restScale(RinneData rinne) {
         return switch (rinne.eyes()) {
@@ -407,6 +412,13 @@ public final class Rinnegan {
         if (event.getEntity() instanceof ServerPlayer player) {
             ShinobiCapability.get(player).ifPresent(data -> applyPaid(player, data.eyes().rinne()));
             send(player);
+        }
+    }
+
+    @SubscribeEvent
+    public static void logout(PlayerEvent.PlayerLoggedOutEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player) {
+            RinneArts.forget(player);
         }
     }
 

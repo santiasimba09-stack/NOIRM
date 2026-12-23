@@ -372,7 +372,7 @@ public class JutsuProjectile extends Projectile {
     }
 
     /** This projectile's colours (the Tailed Beast Ball is dark and red). */
-    com.noirm.vfx.Vfx.Palette palette() {
+    public com.noirm.vfx.Vfx.Palette palette() {
         return isBeastChakra() ? new com.noirm.vfx.Vfx.Palette(0xFF6060, 0x3A0A40, 0x0A0008) : com.noirm.vfx.Vfx.palette(nature());
     }
 

@@ -31,7 +31,7 @@ public final class ClientRinne {
     private static int holding = -1;
     private static int held;
     private static float hush, hushBefore;
-    private static float loudness = 1f;
+    private static float loudness = 1f, muffled;
 
     private ClientRinne() {}
 
@@ -72,6 +72,21 @@ public final class ClientRinne {
 
     public static int restTicks(RinnePath path, int which) {
         return (int) Math.max(0, state.rests()[path.ordinal() * 4 + which * 2] - (now() - saidAt));
+    }
+
+    /** Places the ringed left eye can still trade before it rests. */
+    public static int trades() {
+        return tradeRest() <= 0 ? com.noirm.rinnegan.RinneTrade.THREE : state.own()[1];
+    }
+
+    /** Ticks until all of them are back. */
+    public static int tradeRest() {
+        return (int) Math.max(0, state.own()[2] - (now() - saidAt));
+    }
+
+    /** What is left of that rest, 1 just used to 0 ready. */
+    public static float tradeRests() {
+        return Mth.clamp(tradeRest() / (float) Math.max(1, state.own()[3]), 0f, 1f);
     }
 
     // ---------------------------------------------------------------- what the server tells
@@ -151,7 +166,8 @@ public final class ClientRinne {
         float want = push ? Mth.clamp((held - 12) / 75f, 0f, 1f) : 0f;
         hushBefore = hush;
         hush += Mth.clamp(want - hush, -0.22f, 0.03f);
-        quiet(mc, 1f - 0.88f * hush);
+        muffled += Mth.clamp((mc.player != null && HungerView.isOpen(mc.player.getId()) ? 0.55f : 0f) - muffled, -0.12f, 0.08f); // a mouth held open swallows sound too
+        quiet(mc, (1f - 0.88f * hush) * (1f - muffled));
     }
 
     /** How loud the whole world is; the player's own setting stays what it is. */

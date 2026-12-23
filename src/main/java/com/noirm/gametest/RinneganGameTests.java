@@ -4,19 +4,25 @@ import com.noirm.Noirm;
 import com.noirm.clan.Bloodlines;
 import com.noirm.clan.ClanData;
 import com.noirm.clan.ClanSystem;
+import com.noirm.clan.Nature;
+import com.noirm.combat.CombatSystem;
 import com.noirm.dojutsu.EyeSide;
 import com.noirm.dojutsu.Mangekyo;
 import com.noirm.dojutsu.MangekyoAbility;
 import com.noirm.dojutsu.Sharingan;
 import com.noirm.entity.SparringNinja;
+import com.noirm.jutsu.JutsuProjectile;
 import com.noirm.player.ShinobiCapability;
 import com.noirm.player.ShinobiData;
 import com.noirm.registry.NoirmEntities;
 import com.noirm.rinnegan.LittleMoon;
 import com.noirm.rinnegan.RinneArts;
 import com.noirm.rinnegan.RinneData;
+import com.noirm.rinnegan.RinneHunger;
 import com.noirm.rinnegan.RinnePath;
+import com.noirm.rinnegan.RinneTrade;
 import com.noirm.rinnegan.Rinnegan;
+import com.noirm.weapon.ThrownWeapon;
 import com.noirm.world.Destruction;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
@@ -29,6 +35,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.event.entity.living.LivingAttackEvent;
 import net.minecraftforge.event.entity.living.LivingDamageEvent;
 import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
@@ -216,6 +223,150 @@ public final class RinneganGameTests {
             helper.assertTrue(called[0] == 1 && moon.isRemoved(), "still " + moon.phase());
             heal(helper, 120);
         });
+    }
+
+    // ---------------------------------------------------------------- one eye: trading places
+
+    @GameTest(template = "empty", batch = "noirm_rinne_trade", timeoutTicks = 60)
+    public static void twoPlacesAreTradedAndTheSpeedStaysWithThePlace(GameTestHelper helper) {
+        TestKit.openHall(helper, -5, -5, 7, 11, 6);
+        ServerPlayer player = ringed(helper, RinneData.Eyes.ONE, "senju");
+        SparringNinja ninja = ninja(helper, 1.5f, 8.5f);
+        TestKit.face(player, ninja);
+        helper.assertTrue(RinneTrade.seen(player, RinneTrade.RANGE) == ninja, "the eye takes what it looks at");
+        Vec3 here = player.position(), there = ninja.position();
+        player.fallDistance = 9f; // in the middle of a fall
+        RinneArts.press(player, data(player), 2, true);
+        RinneArts.press(player, data(player), 2, false);
+        helper.assertTrue(player.position().equals(here), "the ring is seen first");
+        helper.runAfterDelay(RinneTrade.WARNING + 1, () -> {
+            helper.assertTrue(player.position().distanceTo(there) < 0.6 && ninja.position().distanceTo(here) < 0.6,
+                    "they changed places: " + player.position().distanceTo(there) + ", " + ninja.position().distanceTo(here));
+            helper.assertTrue(player.fallDistance < 1f, "the fall is no longer yours: " + player.fallDistance);
+            helper.assertTrue(CombatSystem.isStaggered(ninja), "and they stand lost for a moment");
+            Vec3 look = player.getLookAngle(), way = ninja.position().subtract(player.position()).normalize();
+            helper.assertTrue(look.dot(way) > 0.9, "you face the one you traded with: " + look.dot(way));
+            helper.assertTrue(data(player).eyes().rinne().trades(helper.getLevel().getGameTime()) == RinneTrade.THREE - 1, "two are left");
+            // a kunai in the air: you fly on the way it flew
+            ninja.discard();
+            ThrownWeapon kunai = new ThrownWeapon(com.noirm.weapon.NinjaWeapons.THROWN_WEAPON.get(), helper.getLevel());
+            Vec3 at = helper.absoluteVec(new Vec3(1.5, 3, 5.5));
+            kunai.setPos(at);
+            kunai.setNoGravity(true);
+            kunai.setDeltaMovement(helper.absoluteVec(new Vec3(1, 0, 0)).subtract(helper.absoluteVec(Vec3.ZERO)).scale(0.5));
+            helper.getLevel().addFreshEntity(kunai);
+            helper.assertTrue(RinneTrade.start(player, player, kunai), "a kunai can be traded with");
+            helper.runAfterDelay(RinneTrade.WARNING + 1, () -> {
+                helper.assertTrue(player.position().distanceTo(at) < 3.5, "you are where the kunai was: " + player.position().distanceTo(at));
+                helper.assertTrue(player.getDeltaMovement().horizontalDistance() > 0.2, "and fly on like it: " + player.getDeltaMovement());
+                kunai.discard();
+                TestKit.clearAround(helper);
+                helper.succeed();
+            });
+        });
+    }
+
+    @GameTest(template = "empty", batch = "noirm_rinne_trade_rules")
+    public static void threeInARowThenTheEyeRests(GameTestHelper helper) {
+        ServerPlayer player = ringed(helper, RinneData.Eyes.ONE, "senju");
+        RinneData rinne = data(player).eyes().rinne();
+        for (int i = 0; i < RinneTrade.THREE; i++) {
+            helper.assertTrue(rinne.tradeRest(1000 + i * 40) == 0, "trade " + (i + 1) + " is ready");
+            rinne.traded(1000 + i * 40, RinneTrade.REST);
+        }
+        helper.assertTrue(rinne.trades(1090) == 0 && rinne.tradeRest(1090) == 1080 + RinneTrade.REST - 1090, "then it rests: " + rinne.tradeRest(1090));
+        helper.assertTrue(rinne.trades(1080 + RinneTrade.REST) == RinneTrade.THREE, "and all three are back at once");
+        rinne.traded(5000, RinneTrade.REST);
+        helper.assertTrue(rinne.trades(5001) == 2 && rinne.trades(5000 + RinneTrade.REST) == RinneTrade.THREE, "one alone comes back too");
+        rinne.useOwn(9);
+        RinneData copy = new RinneData();
+        RinneData.load(copy, RinneData.save(rinne));
+        helper.assertTrue(copy.usedOwn() == 9, "what the eye has learned is kept");
+        helper.succeed();
+    }
+
+    // ---------------------------------------------------------------- the hungry
+
+    @GameTest(template = "empty", batch = "noirm_rinne_hungry", timeoutTicks = 80)
+    public static void theHungryEatJutsuAndGiveItBack(GameTestHelper helper) {
+        TestKit.openHall(helper, -5, -5, 7, 11, 6);
+        ServerPlayer player = ringed(helper, RinneData.Eyes.BOTH, "senju");
+        ShinobiData data = data(player);
+        Rinnegan.turn(player, data, RinnePath.PRETA);
+        SparringNinja ninja = ninja(helper, 1.5f, 7.5f);
+        ninja.setHealth(ninja.getMaxHealth());
+        data.setChakra(data.getMaxChakra());
+        RinneArts.press(player, data, 0, true);
+        helper.assertTrue(RinneHunger.isOpen(player), "the mouth is open");
+        float health = player.getHealth(), before = data.getChakra();
+        JutsuProjectile fire = new JutsuProjectile(NoirmEntities.JUTSU_PROJECTILE.get(), helper.getLevel());
+        fire.configure(Nature.FIRE, 0.6f, 12f, 1f, 5f, 0f, 2);
+        fire.setOwner(ninja);
+        fire.setPos(ninja.getEyePosition());
+        fire.setDeltaMovement(player.getEyePosition().subtract(ninja.getEyePosition()).normalize().scale(0.9));
+        helper.getLevel().addFreshEntity(fire);
+        helper.runAfterDelay(12, () -> {
+            helper.assertTrue(fire.isRemoved() && player.getHealth() == health, "the fire was eaten: " + player.getHealth() + " of " + health);
+            float hoard = RinneHunger.hoard(player);
+            helper.assertTrue(hoard > 20f, "and is wound round the arms: " + hoard + " (chakra " + before + " to " + data.getChakra() + ")");
+            // a jutsu that is simply there is eaten too, a blade is not (a test player can't be hurt, so the blow is only announced)
+            LivingAttackEvent stream = new LivingAttackEvent(player, helper.getLevel().damageSources().indirectMagic(ninja, ninja), 5f);
+            RinneHunger.chakraStrikes(stream);
+            helper.assertTrue(stream.isCanceled() && RinneHunger.hoard(player) > hoard, "the air itself: " + RinneHunger.hoard(player));
+            LivingAttackEvent blade = new LivingAttackEvent(player, helper.getLevel().damageSources().mobAttack(ninja), 5f);
+            RinneHunger.chakraStrikes(blade);
+            helper.assertFalse(blade.isCanceled(), "iron is not food");
+            RinneArts.press(player, data, 0, false);
+            helper.assertFalse(RinneHunger.isOpen(player), "the mouth shuts");
+            float theirs = ninja.getHealth();
+            RinneArts.press(player, data, 1, true);
+            RinneArts.press(player, data, 1, false);
+            helper.assertTrue(RinneHunger.hoard(player) == 0f, "nothing is kept back");
+            helper.runAfterDelay(12, () -> {
+                helper.assertTrue(ninja.getHealth() < theirs, "and it lands on whoever stands there: " + ninja.getHealth() + " of " + theirs);
+                ninja.discard();
+                heal(helper, 20);
+            });
+            helper.runAfterDelay(30, helper::succeed); // the wave has run out by then
+        });
+    }
+
+    @GameTest(template = "empty", batch = "noirm_rinne_too_full", timeoutTicks = 120)
+    public static void tooMuchBreaksOutByItself(GameTestHelper helper) {
+        TestKit.openHall(helper, -5, -5, 7, 7, 6);
+        ServerPlayer player = ringed(helper, RinneData.Eyes.BOTH, "senju");
+        ShinobiData data = data(player);
+        Rinnegan.turn(player, data, RinnePath.PRETA);
+        data.setChakra(data.getMaxChakra());
+        RinneHunger.feed(player, data.getMaxChakra() * RinneHunger.BEYOND * 0.9f, 0xFF8030);
+        helper.assertFalse(RinneHunger.isBreaking(player), "almost full holds");
+        RinneHunger.feed(player, data.getMaxChakra() * 0.2f, 0x3080FF);
+        helper.assertTrue(RinneHunger.isBreaking(player), "past it doesn't");
+        helper.runAfterDelay(RinneHunger.BREAKS - 10, () -> helper.assertTrue(!CombatSystem.isStaggered(player) && RinneHunger.hoard(player) > 0, "three seconds to throw it"));
+        helper.runAfterDelay(RinneHunger.BREAKS + 5, () -> {
+            helper.assertTrue(CombatSystem.isStaggered(player) && RinneHunger.hoard(player) == 0f && !RinneHunger.isBreaking(player), "then it finds its own way, and throws you down");
+        });
+        helper.runAfterDelay(RinneHunger.BREAKS + 30, () -> { // the wave has run out: nothing of it reaches the next test
+            heal(helper, 20);
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = "empty", batch = "noirm_rinne_drink")
+    public static void aHandOnSomebodyDrinksThemDry(GameTestHelper helper) {
+        ServerPlayer player = ringed(helper, RinneData.Eyes.BOTH, "senju");
+        ShinobiData data = data(player);
+        SparringNinja ninja = ninja(helper, 1.5f, 2.5f);
+        ninja.setChakra(20f);
+        data.setChakra(10f);
+        helper.assertTrue(RinneHunger.drink(player, ninja), "there is something to drink");
+        helper.assertTrue(ninja.chakra() < 20f && data.getChakra() > 10f, "it comes over: " + ninja.chakra() + ", " + data.getChakra());
+        for (int i = 0; i < 40 && RinneHunger.drink(player, ninja); i++) {
+            helper.assertTrue(i < 39, "it ends");
+        }
+        helper.assertTrue(ninja.chakra() < 0.2f && CombatSystem.isStaggered(ninja), "and then their legs go: " + ninja.chakra());
+        ninja.discard();
+        helper.succeed();
     }
 
     // ---------------------------------------------------------------- helpers

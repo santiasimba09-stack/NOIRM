@@ -38,6 +38,14 @@ public final class RinnePackets {
                 .encoder(Blocks::encode).decoder(Blocks::decode).consumerMainThread(Blocks::handle).add();
         channel.messageBuilder(Mass.class, id++, NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(Mass::encode).decoder(Mass::decode).consumerMainThread(Mass::handle).add();
+        channel.messageBuilder(Traded.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(Traded::encode).decoder(Traded::decode).consumerMainThread(Traded::handle).add();
+        channel.messageBuilder(Swallow.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(Swallow::encode).decoder(Swallow::decode).consumerMainThread(Swallow::handle).add();
+        channel.messageBuilder(Given.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(Given::encode).decoder(Given::decode).consumerMainThread(Given::handle).add();
+        channel.messageBuilder(Hoard.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(Hoard::encode).decoder(Hoard::decode).consumerMainThread(Hoard::handle).add();
         return id;
     }
 
@@ -66,10 +74,11 @@ public final class RinnePackets {
 
     /**
      * Your own rings. {@code eyes}: {@link RinneData.Eyes}; {@code needs}: the three things it takes, as bits; {@code days}: how many
-     * mornings are left (-1: nothing stirs); {@code rests}: for each path its two powers, ticks left and the whole rest.
+     * mornings are left (-1: nothing stirs); {@code rests}: for each path its two powers, ticks left and the whole rest; {@code own}:
+     * the eyes' own power: how far it has grown (0-100), trades left, ticks until they are all back, and the whole of that rest.
      */
-    public record State(int eyes, int path, boolean choosing, int needs, int days, float paid, int[] rests, int[] used) {
-        public static final State NONE = new State(0, 0, false, 0, -1, 0f, new int[RinnePath.values().length * 4], new int[RinnePath.values().length]);
+    public record State(int eyes, int path, boolean choosing, int needs, int days, float paid, int[] rests, int[] used, int[] own) {
+        public static final State NONE = new State(0, 0, false, 0, -1, 0f, new int[RinnePath.values().length * 4], new int[RinnePath.values().length], new int[4]);
 
         static State of(ServerPlayer player, ShinobiData data) {
             RinneData rinne = data.eyes().rinne();
@@ -86,7 +95,8 @@ public final class RinnePackets {
             boolean[] needs = Rinnegan.needs(data);
             int days = rinne.stirred() < 0 || rinne.has() ? -1 : (int) Math.max(0, rinne.stirred() + Rinnegan.DAYS - Rinnegan.day(player.level()));
             return new State(rinne.eyes().ordinal(), rinne.path().ordinal(), rinne.choosing(), (needs[0] ? 1 : 0) | (needs[1] ? 2 : 0) | (needs[2] ? 4 : 0),
-                    days, rinne.paid(), rests, used);
+                    days, rinne.paid(), rests, used, new int[] {Math.round(Rinnegan.grownOwn(rinne) * 100), rinne.trades(now),
+                    rinne.trades(now) == RinneTrade.THREE ? 0 : rinne.tradesBack(now), rinne.tradeFor()});
         }
 
         public RinneData.Eyes which() {
@@ -102,10 +112,11 @@ public final class RinnePackets {
             buf.writeFloat(paid);
             buf.writeVarIntArray(rests);
             buf.writeVarIntArray(used);
+            buf.writeVarIntArray(own);
         }
 
         static State decode(FriendlyByteBuf buf) {
-            return new State(buf.readByte(), buf.readByte(), buf.readBoolean(), buf.readByte(), buf.readByte(), buf.readFloat(), buf.readVarIntArray(64), buf.readVarIntArray(16));
+            return new State(buf.readByte(), buf.readByte(), buf.readBoolean(), buf.readByte(), buf.readByte(), buf.readFloat(), buf.readVarIntArray(64), buf.readVarIntArray(16), buf.readVarIntArray(8));
         }
 
         void handle(Supplier<NetworkEvent.Context> context) {
@@ -215,7 +226,84 @@ public final class RinnePackets {
         }
     }
 
-    /** One of the two keys goes down or up. */
+    /** Two bodies have changed places: everybody sees them there at once, not on their way. */
+    public record Traded(int a, Vec3 toA, int b, Vec3 toB) {
+        void encode(FriendlyByteBuf buf) {
+            buf.writeVarInt(a);
+            writeVec(buf, toA);
+            buf.writeVarInt(b);
+            writeVec(buf, toB);
+        }
+
+        static Traded decode(FriendlyByteBuf buf) {
+            return new Traded(buf.readVarInt(), readVec(buf), buf.readVarInt(), readVec(buf));
+        }
+
+        void handle(Supplier<NetworkEvent.Context> context) {
+            client(context, () -> () -> com.noirm.client.rinnegan.TradeView.traded(this));
+        }
+    }
+
+    /** Something made of chakra comes apart into threads at {@code at} and {@code eater} takes them in ({@code much}: 0-1). */
+    public record Swallow(int eater, Vec3 at, int color, float much) {
+        void encode(FriendlyByteBuf buf) {
+            buf.writeVarInt(eater);
+            writeVec(buf, at);
+            buf.writeInt(color);
+            buf.writeFloat(much);
+        }
+
+        static Swallow decode(FriendlyByteBuf buf) {
+            return new Swallow(buf.readVarInt(), readVec(buf), buf.readInt(), buf.readFloat());
+        }
+
+        void handle(Supplier<NetworkEvent.Context> context) {
+            client(context, () -> () -> com.noirm.client.rinnegan.HungerView.swallow(this));
+        }
+    }
+
+    /** And everything goes out again, in the colours it came in. */
+    public record Given(Vec3 at, float reach, int ticks, int[] colors, float much) {
+        void encode(FriendlyByteBuf buf) {
+            writeVec(buf, at);
+            buf.writeFloat(reach);
+            buf.writeVarInt(ticks);
+            buf.writeVarIntArray(colors);
+            buf.writeFloat(much);
+        }
+
+        static Given decode(FriendlyByteBuf buf) {
+            return new Given(readVec(buf), buf.readFloat(), buf.readVarInt(), buf.readVarIntArray(16), buf.readFloat());
+        }
+
+        void handle(Supplier<NetworkEvent.Context> context) {
+            client(context, () -> () -> com.noirm.client.rinnegan.HungerView.given(this));
+        }
+    }
+
+    /**
+     * What is wound round somebody's arms: how full (0-1), the colour of each ring, whether the mouth is open, and the ticks left
+     * before it breaks (0: it holds).
+     */
+    public record Hoard(int eater, boolean open, float full, int[] rings, int breaks) {
+        void encode(FriendlyByteBuf buf) {
+            buf.writeVarInt(eater);
+            buf.writeBoolean(open);
+            buf.writeFloat(full);
+            buf.writeVarIntArray(rings);
+            buf.writeVarInt(breaks);
+        }
+
+        static Hoard decode(FriendlyByteBuf buf) {
+            return new Hoard(buf.readVarInt(), buf.readBoolean(), buf.readFloat(), buf.readVarIntArray(16), buf.readVarInt());
+        }
+
+        void handle(Supplier<NetworkEvent.Context> context) {
+            client(context, () -> () -> com.noirm.client.rinnegan.HungerView.hoard(this));
+        }
+    }
+
+    /** One of the two keys goes down or up (0, 1: the path's two powers; 2, 3: the eyes' own, crouched). */
     public record Press(int which, boolean down) {
         void encode(FriendlyByteBuf buf) {
             buf.writeByte(which);
@@ -227,7 +315,7 @@ public final class RinnePackets {
         }
 
         void handle(Supplier<NetworkEvent.Context> context) {
-            server(context, (player, data) -> RinneArts.press(player, data, which & 1, down));
+            server(context, (player, data) -> RinneArts.press(player, data, which & 3, down));
         }
     }
 

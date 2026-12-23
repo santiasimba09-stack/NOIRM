@@ -98,6 +98,9 @@ public final class NoirmSounds {
     public static final RegistryObject<SoundEvent> RINNE_GREAT_PUSH = register("rinne.great_push");
     public static final RegistryObject<SoundEvent> RINNE_PULL = register("rinne.pull");
     public static final RegistryObject<SoundEvent> RINNE_MOON = register("rinne.moon");
+    public static final RegistryObject<SoundEvent> RINNE_TRADE = register("rinne.trade");
+    public static final RegistryObject<SoundEvent> RINNE_SWALLOW = register("rinne.swallow");
+    public static final RegistryObject<SoundEvent> RINNE_GIVE = register("rinne.give");
     public static final RegistryObject<SoundEvent> SUSANOO_RAISE = register("susanoo.raise");
     public static final RegistryObject<SoundEvent> SUSANOO_GROW = register("susanoo.grow");
     public static final RegistryObject<SoundEvent> SUSANOO_SWING = register("susanoo.swing");

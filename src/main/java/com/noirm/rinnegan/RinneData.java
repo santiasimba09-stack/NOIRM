@@ -42,10 +42,15 @@ public final class RinneData {
     private long lastMend = -1;
     /** Uses of each path: what they grow with. */
     private final int[] used = new int[RinnePath.values().length];
+    /** Uses of the eyes' own power (trading places, or the shadows and the stars). */
+    private int own;
 
     // Not saved: how long each path's two powers still rest (game time), and how long they rest in all.
     private final long[][] restUntil = new long[RinnePath.values().length][2];
     private final int[][] restFor = new int[RinnePath.values().length][2];
+    /** Trades made since the eye last rested, and when it will have rested (game time). */
+    private int trades, tradeFor = RinneTrade.REST;
+    private long tradesBack;
 
     public Eyes eyes() {
         return eyes;
@@ -143,6 +148,42 @@ public final class RinneData {
         for (long[] two : restUntil) {
             two[0] = two[1] = 0;
         }
+        trades = 0;
+        tradesBack = 0;
+    }
+
+    public int usedOwn() {
+        return own;
+    }
+
+    public void useOwn(int points) {
+        own = Mth.clamp(own + points, 0, 1_000_000);
+    }
+
+    /** How many places can still be traded before the eye has to rest. */
+    public int trades(long now) {
+        return now >= tradesBack ? RinneTrade.THREE : RinneTrade.THREE - trades;
+    }
+
+    /** Ticks until it can trade again (0: it can). */
+    public int tradeRest(long now) {
+        return trades(now) > 0 ? 0 : (int) Mth.clamp(tradesBack - now, 0, Integer.MAX_VALUE);
+    }
+
+    /** Ticks until all of them are back. */
+    public int tradesBack(long now) {
+        return (int) Mth.clamp(tradesBack - now, 0, Integer.MAX_VALUE);
+    }
+
+    public int tradeFor() {
+        return tradeFor;
+    }
+
+    /** One more trade: {@code rest} ticks after the last one all of them are back. */
+    public void traded(long now, int rest) {
+        trades = now >= tradesBack ? 1 : trades + 1;
+        tradesBack = now + rest;
+        tradeFor = Math.max(1, rest);
     }
 
     CompoundTag save() {
@@ -156,6 +197,7 @@ public final class RinneData {
         tag.putFloat("Paid", paid);
         tag.putLong("LastMend", lastMend);
         tag.putIntArray("Used", used);
+        tag.putInt("Own", own);
         return tag;
     }
 
@@ -168,6 +210,7 @@ public final class RinneData {
         path = RinnePath.byKey(tag.getString("Path"));
         paid = Math.max(0f, tag.getFloat("Paid"));
         lastMend = tag.contains("LastMend") ? tag.getLong("LastMend") : -1;
+        own = tag.getInt("Own");
         int[] saved = tag.getIntArray("Used");
         System.arraycopy(saved, 0, used, 0, Math.min(saved.length, used.length));
     }

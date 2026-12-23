@@ -68,7 +68,11 @@ public final class RinneArts {
     public static void press(ServerPlayer player, ShinobiData data, int which, boolean down) {
         RinneData rinne = data.eyes().rinne();
         if (!down) {
-            release(player, data, which);
+            if (which > 1) {
+                own(player, data, which, false);
+            } else {
+                release(player, data, which);
+            }
             return;
         }
         if (!rinne.has() || data.eyes().isBlind(EyeSide.LEFT) && data.eyes().isBlind(EyeSide.RIGHT) || HELD.containsKey(player.getUUID()) || CombatSystem.isStaggered(player)) {
@@ -77,12 +81,16 @@ public final class RinneArts {
         if (!data.eyes().isRinneOpen()) { // reaching for a power opens the eyes
             Rinnegan.turn(player, data, rinne.path());
         }
+        if (which > 1) {
+            own(player, data, which, true);
+            return;
+        }
         RinnePath path = rinne.path();
-        if (path != RinnePath.DEVA) {
+        if (path != RinnePath.DEVA && path != RinnePath.PRETA) {
             Rinnegan.tell(player, "message.noirm.rinnegan.not_yet");
             return;
         }
-        if (which == 1) { // a moon that hangs there already comes down, however long the next one rests
+        if (path == RinnePath.DEVA && which == 1) { // a moon that hangs there already comes down, however long the next one rests
             LittleMoon moon = LittleMoon.of(player);
             if (moon != null && moon.phase() == LittleMoon.Phase.WHOLE) {
                 pose(player, "fall", 44);
@@ -95,7 +103,11 @@ public final class RinneArts {
             Rinnegan.tell(player, "message.noirm.rinnegan.rests", Mth.ceil(rest / 20f));
             return;
         }
-        if (!data.tryConsumeChakra(TAP_COST)) {
+        if (path == RinnePath.PRETA) {
+            if (!RinneHunger.press(player, data, which)) {
+                return;
+            }
+        } else if (!data.tryConsumeChakra(TAP_COST)) {
             Rinnegan.tell(player, "message.noirm.no_chakra");
             return;
         }
@@ -103,9 +115,22 @@ public final class RinneArts {
         NoirmNetwork.sendToPlayer(player, new RinnePackets.Omen(RinnePackets.Omen.HOLD, path.ordinal() * 2 + which, ""));
     }
 
+    /** What the eyes themselves can do, whatever path they are turned to: crouched, the same two keys. */
+    private static void own(ServerPlayer player, ShinobiData data, int which, boolean down) {
+        if (data.eyes().rinne().eyes() == RinneData.Eyes.ONE && which == 2) {
+            RinneTrade.press(player, data, down);
+        } else if (down) {
+            Rinnegan.tell(player, data.eyes().rinne().eyes() == RinneData.Eyes.BORROWED ? "message.noirm.rinnegan.no_own" : "message.noirm.rinnegan.not_yet");
+        }
+    }
+
     /** Whatever is being held is dropped, unspent. */
     static void letGo(ServerPlayer player) {
-        if (HELD.remove(player.getUUID()) != null) {
+        Held held = HELD.remove(player.getUUID());
+        if (held != null) {
+            if (held.path == RinnePath.PRETA) {
+                RinneHunger.open(player, false);
+            }
             player.removeEffect(MobEffects.LEVITATION);
             NoirmNetwork.sendToPlayer(player, new RinnePackets.Omen(RinnePackets.Omen.LET, 0, ""));
             pose(player, "rest", 8);
@@ -121,7 +146,10 @@ public final class RinneArts {
         RinneData rinne = data.eyes().rinne();
         long now = player.level().getGameTime();
         float power = Rinnegan.power(player), rests = Rinnegan.restScale(rinne);
-        if (which == 0) {
+        if (held.path == RinnePath.PRETA) {
+            rinne.rest(held.path, which, now, Math.round(RinneHunger.release(player, data, which) * rests));
+            rinne.use(held.path, 1);
+        } else if (which == 0) {
             float great = Mth.clamp((held.ticks - TAP) / (float) (GREAT - TAP), 0f, 1f);
             if (great > 0.5f && !Rinnegan.canPay(player, GREAT_PRICE * great)) {
                 Rinnegan.tell(player, "message.noirm.rinnegan.spent");
@@ -159,6 +187,12 @@ public final class RinneArts {
         held.ticks++;
         if (CombatSystem.isStaggered(player) || !data.eyes().isRinneOpen()) {
             letGo(player);
+            return;
+        }
+        if (held.path == RinnePath.PRETA) {
+            if (!RinneHunger.hold(player, data, held.which, held.ticks)) {
+                release(player, data, held.which);
+            }
             return;
         }
         ServerLevel level = player.serverLevel();
@@ -291,6 +325,7 @@ public final class RinneArts {
     /** What a body owes for having been lifted out of its own time: nothing (used when somebody leaves). */
     public static void forget(ServerPlayer player) {
         HELD.remove(player.getUUID());
+        RinneTrade.forget(player);
     }
 
     static boolean holding(ServerPlayer player) {

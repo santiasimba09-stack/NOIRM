@@ -5,7 +5,9 @@ import com.noirm.client.eyes.MangekyoWheel;
 import com.noirm.client.ui.Theme;
 import com.noirm.rinnegan.RinneArts;
 import com.noirm.rinnegan.RinneData;
+import com.noirm.rinnegan.RinneHunger;
 import com.noirm.rinnegan.RinnePath;
+import com.noirm.rinnegan.RinneTrade;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
@@ -46,14 +48,50 @@ public final class RinneHud {
             IrisArt.wedge(g, gx, gy, r, r + 2.2f, a0, a0 + whole, 0x90000000, 0x90000000, 1f);
             IrisArt.wedge(g, gx, gy, r, r + 2.2f, a0, a0 + whole * (1 - rest), rest > 0 ? 0xFF7A7096 : tint, rest > 0 ? 0xFF7A7096 : tint, 1f);
         }
+        if (one) { // the places the eye can still trade
+            int left = ClientRinne.trades();
+            float rests = ClientRinne.tradeRests();
+            for (int i = 0; i < RinneTrade.THREE; i++) {
+                float px = x + w + gap + w / 2f + (i - 1) * 5f, py = y + h + 4f;
+                IrisArt.halo(g, px, py, 0, 1.9f, 0xC0100B1E, 0xC0100B1E, 1f);
+                IrisArt.halo(g, px, py, 0, 1.3f, i < left ? 0xFFF1EBFF : 0xFF4A4266, i < left ? 0xFFCDBEFF : 0xFF4A4266, 1f);
+            }
+            if (left < RinneTrade.THREE) {
+                IrisArt.wedge(g, x + w + gap + w / 2f, y + h + 4f, 8.2f, 9.2f, 0.25f, 0.25f + (Mth.PI - 0.5f) * (1 - rests), 0xFF9A8CC8, 0xFF9A8CC8, 1f);
+            }
+        }
+        hoard(g, mc, gx, gy, r + 3.4f, partial);
         holding(g, mc, partial);
+    }
+
+    /** What the Hungry have eaten beyond their fill: six pieces of a ring, in its colours. */
+    private static void hoard(GuiGraphics g, Minecraft mc, float gx, float gy, float r, float partial) {
+        HungerView.Shown shown = HungerView.shown(mc.player.getId());
+        if (shown == null || shown.full(partial) <= 0.004f) {
+            return;
+        }
+        float full = shown.full(partial) * RinneHunger.RINGS, breaks = shown.breaks(partial);
+        int[] colors = shown.hoard.rings();
+        for (int i = 0; i < RinneHunger.RINGS && i < colors.length; i++) {
+            float step = Mth.TWO_PI / RinneHunger.RINGS, a0 = -Mth.HALF_PI + i * step + 0.06f, there = Mth.clamp(full - i, 0f, 1f);
+            float jump = breaks > 0 ? 1.3f * Mth.sin((mc.player.tickCount + partial) * 1.9f + i * 2) : 0f;
+            IrisArt.wedge(g, gx, gy, r, r + 2.6f, a0, a0 + step - 0.12f, 0x80100B1E, 0x80100B1E, 1f);
+            if (there > 0f) {
+                int color = 0xFF000000 | (colors[i] == 0 ? RinnePath.PRETA.color() : colors[i]);
+                IrisArt.wedge(g, gx, gy, r + jump, r + 2.6f + jump, a0, a0 + (step - 0.12f) * there, Theme.mix(color, 0xFFFFFFFF, 0.45f), color, 1f);
+            }
+        }
+        if (breaks > 0) { // how long it still holds
+            String left = String.format(java.util.Locale.ROOT, "%.1f", breaks / 20f);
+            g.drawString(mc.font, left, Math.round(gx + r + 6), Math.round(gy - 4), 0xFFFF6A5A, true);
+        }
     }
 
     /** What is being held back, as rings that close round the crosshair. */
     private static void holding(GuiGraphics g, Minecraft mc, float partial) {
         int what = ClientRinne.holding();
         float held = ClientRinne.held(partial);
-        if (what < 0 || held < RinneArts.TAP || mc.screen != null) {
+        if (what < 0 || what > 1 || held < RinneArts.TAP || mc.screen != null) {
             return;
         }
         float whole = what == 0 ? RinneArts.GREAT : RinneArts.MOON, t = Mth.clamp((held - RinneArts.TAP) / (whole - RinneArts.TAP), 0f, 1f);

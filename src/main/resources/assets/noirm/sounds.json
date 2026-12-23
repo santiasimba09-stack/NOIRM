@@ -1076,6 +1076,57 @@
       }
     ]
   },
+  "rinne.trade": {
+    "subtitle": "subtitles.noirm.rinne.trade",
+    "sounds": [
+      {
+        "name": "noirm:rinne/trade_1",
+        "attenuation_distance": 32
+      },
+      {
+        "name": "noirm:rinne/trade_2",
+        "attenuation_distance": 32
+      },
+      {
+        "name": "noirm:rinne/trade_3",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "rinne.swallow": {
+    "subtitle": "subtitles.noirm.rinne.swallow",
+    "sounds": [
+      {
+        "name": "noirm:rinne/swallow_1",
+        "attenuation_distance": 32
+      },
+      {
+        "name": "noirm:rinne/swallow_2",
+        "attenuation_distance": 32
+      },
+      {
+        "name": "noirm:rinne/swallow_3",
+        "attenuation_distance": 32
+      },
+      {
+        "name": "noirm:rinne/swallow_4",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "rinne.give": {
+    "subtitle": "subtitles.noirm.rinne.give",
+    "sounds": [
+      {
+        "name": "noirm:rinne/give_1",
+        "attenuation_distance": 32
+      },
+      {
+        "name": "noirm:rinne/give_2",
+        "attenuation_distance": 32
+      }
+    ]
+  },
   "susanoo.raise": {
     "subtitle": "subtitles.noirm.susanoo.raise",
     "sounds": [

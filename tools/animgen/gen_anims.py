@@ -796,6 +796,37 @@ fall.key(30, NEUTRAL(torso=(16, -22, 0, 8), head=(6, 0, 0), right_arm=(-48, 22, 
                      right_leg=(16, 0, 8, 20), left_leg=(-22, 0, -8, 34), body=dict(pos=(0, -1.4, 0))), "easeInCubic")
 fall.key(44, NEUTRAL, "easeInOutSine")
 add(fall)
+# rinne_hungry: the mouth is held open between two palms, and the whole body stands behind it so as not to be drawn in.
+MOUTH = NEUTRAL(torso=(16, 0, 0, 10), head=(4, 0, 0), right_arm=(-88, -13, -8, 14), left_arm=(-88, 13, 8, 14),
+                right_leg=(26, 0, 11, 26), left_leg=(-34, 0, -9, 46), body=dict(pos=(0, -2.2, 0)))
+hungry = Anim("rinne_hungry", 220)
+hungry.key(0, NEUTRAL)
+hungry.key(3, NEUTRAL(torso=(-6, 0, 0, -4), right_arm=(-50, 24, 0, 96), left_arm=(-50, -24, 0, 96), body=dict(pos=(0, -0.8, 1))), "easeOutQuad")
+hungry.snapkey(6, MOUTH, hold=6, strike=False)
+for i in range(1, 11): # it swallows: a pull through the shoulders, over and over
+    pull_in = MOUTH.add(torso=(3, 0, 0, 2), right_arm=(-2, 2, 0, 5), left_arm=(-2, -2, 0, 5), body=dict(pos=(0, -0.4, 0)))
+    hungry.key(i * 20 + 4, pull_in if i % 2 else MOUTH, "easeInOutSine")
+hungry.key(220, MOUTH)
+add(hungry)
+# rinne_drink: one hand on them, the other shut on what comes over.
+DRINKS = NEUTRAL(torso=(12, -28, 0, 6), head=(6, 22, 0), right_arm=(-90, 22, 0, 4), left_arm=(-36, 10, -14, 92),
+                 right_leg=(20, 0, 9, 22), left_leg=(-28, 0, -8, 38), body=dict(pos=(0, -1.6, -0.6)))
+drink = Anim("rinne_drink", 200)
+drink.key(0, NEUTRAL)
+drink.snapkey(4, DRINKS, hold=6, strike=False)
+for i in range(1, 10):
+    drink.key(i * 20 + 6, DRINKS.add(right_arm=(2 if i % 2 else -2, 0, 0, 5 if i % 2 else 0), left_arm=(-5 if i % 2 else 0, 0, 0, 0)), "easeInOutSine")
+drink.key(200, DRINKS)
+add(drink)
+# rinne_give: everything goes out again. The body folds over it once, and opens from the middle.
+give = Anim("rinne_give", 26)
+give.key(0, NEUTRAL)
+give.key(2, NEUTRAL(torso=(30, 0, 0, 26), head=(26, 0, 0), right_arm=(-52, -30, 0, 112), left_arm=(-52, 30, 0, 112),
+                    right_leg=(-30, 0, 6, 52), left_leg=(-30, 0, -6, 52), body=dict(pos=(0, -3.0, 0))), "easeOutQuad")
+give.snapkey(4, NEUTRAL(torso=(-16, 0, 0, -10), head=(-14, 0, 0), right_arm=(-74, 48, 12, 0), left_arm=(-74, -48, -12, 0),
+                        right_leg=(22, 0, 13, 24), left_leg=(-26, 0, -11, 40), body=dict(pos=(0, -1.0, 0))), hold=10, strike=False)
+give.key(26, NEUTRAL, "easeInOutSine")
+add(give)
 # rinne_rest: what was gathered is let go of, unspent.
 rest = Anim("rinne_rest", 8)
 rest.key(0, NEUTRAL)

@@ -131,9 +131,14 @@ public class LittleMoonRenderer extends EntityRenderer<LittleMoon> {
         }
     }
 
-    private static org.joml.Quaternionf entityFacing(Vec3 eye) {
+    static org.joml.Quaternionf entityFacing(Vec3 eye) {
         float yaw = (float) Mth.atan2(eye.x, eye.z), pitch = (float) -Mth.atan2(eye.y, Math.sqrt(eye.x * eye.x + eye.z * eye.z));
         return new org.joml.Quaternionf().rotateY(yaw).rotateX(pitch);
+    }
+
+    /** A ball of nothing. */
+    static void hole(MultiBufferSource buffers, Matrix4f m, float r) {
+        ball(buffers.getBuffer(RenderType.debugQuads()), m, r, 0xFF050308);
     }
 
     private static void ball(VertexConsumer out, Matrix4f m, float r, int argb) {
@@ -153,7 +158,7 @@ public class LittleMoonRenderer extends EntityRenderer<LittleMoon> {
         out.vertex(m, Mth.sin(v) * Mth.cos(a) * r, Mth.cos(v) * r, Mth.sin(v) * Mth.sin(a) * r).color(argb).endVertex();
     }
 
-    private static void ring(VertexConsumer out, Matrix4f m, float r0, float r1, int in, float inA, int edge, float edgeA) {
+    static void ring(VertexConsumer out, Matrix4f m, float r0, float r1, int in, float inA, int edge, float edgeA) {
         int n = 48;
         for (int i = 0; i < n; i++) {
             float a0 = i * Mth.TWO_PI / n, a1 = (i + 1) * Mth.TWO_PI / n;
