@@ -51,25 +51,31 @@ import java.util.Set;
  * <ol>
  *   <li><b>ribs</b>: a shield; the user still fights with their own hands</li>
  *   <li><b>skeleton</b>: skull and arms; the user's blows are its fists, their grab its hand</li>
- *   <li><b>warrior</b>: armour and the pattern's weapon ({@link SusanooArms}); the jutsu key is the weapon's art</li>
+ *   <li><b>warrior</b>: armour and the pattern's weapon ({@link SusanooArms}); the jutsu key is the weapon's art, and it
+ *       lands from every jump with a shock</li>
+ *   <li><b>whole body</b>: it stands on legs, its user in its breast ({@link SusanooBody}); it steps over walls and tramples trees</li>
+ *   <li><b>colossus</b>: only for eyes that never fade; it has wings, and its blade cuts the land</li>
  * </ol>
  * It stops most of every blow and has a strength of its own that those blows wear down: broken, it falls a stage.
  * Crew mates standing in it are covered too. What reaches the mind or the ears isn't stopped ({@link #through}).
- * Crouching, the key wears it close as armour (stage 3) or lets it go. It drains chakra and strains the eyes.
+ * Crouching, the key wears it close as armour (stage 3 and up) or lets it go, and the user strikes with their own hands
+ * (until it stands on legs). It drains chakra and strains the eyes; a blind user who once reached the warrior can still
+ * raise it, for twice the chakra.
  */
 @Mod.EventBusSubscriber(modid = Noirm.MOD_ID)
 public final class Susanoo {
-    public static final int MAX_STAGE = 3;
-    /** Ticks per stage of growth (Eternal: half). */
-    public static final int GROW_TICKS = 30;
+    public static final int WARRIOR = 3, WHOLE = 4, COLOSSUS = 5, MAX_STAGE = COLOSSUS;
     /** Damage taken multiplier by stage (index 0 = none). */
-    public static final float[] DEFENSE = {1f, 0.45f, 0.3f, 0.15f};
+    public static final float[] DEFENSE = {1f, 0.45f, 0.3f, 0.15f, 0.1f, 0.06f};
     /** How much stopped damage each stage can take before it breaks. */
-    public static final float[] STRENGTH = {0f, 60f, 140f, 260f};
+    public static final float[] STRENGTH = {0f, 60f, 140f, 260f, 420f, 700f};
     /** Guarding with it: the damage that gets through is multiplied by this; the Yata Mirror lets none through. */
     public static final float GUARD = 0.5f;
     /** Chakra per second by stage. */
-    public static final float[] DRAIN_PER_SECOND = {0f, 3f, 5f, 7f};
+    public static final float[] DRAIN_PER_SECOND = {0f, 3f, 5f, 7f, 9f, 12f};
+    /** On the wing, on top of that. Raised blind, all of it costs this many times as much. */
+    public static final float FLIGHT_DRAIN = 4f;
+    public static final float BLIND_COST = 2f;
     public static final float ETERNAL_DRAIN = 0.6f;
     /** Worn close: half the drain, the second stage's defence. */
     public static final float WORN_DRAIN = 0.5f;
@@ -79,12 +85,19 @@ public final class Susanoo {
     public static final float ART_COST = 18f;
     public static final int ART_COOLDOWN = 70;
     /** Eye strain: raising it, and per second while it stands (× stage). */
-    public static final float SUMMON_STRAIN = 4f;
-    public static final float STRAIN_PER_SECOND_PER_STAGE = 0.1f;
-    /** Susanoo XP for the skeleton and the warrior; a foe beaten with it, and a second of fighting in it. */
-    public static final int[] STAGE_XP = {0, 0, 150, 600};
+    public static final float SUMMON_STRAIN = 2f;
+    public static final float STRAIN_PER_SECOND_PER_STAGE = 0.05f;
+    /** Susanoo XP for the skeleton, the warrior and the whole body (Eternal eyes are a stage ahead, and only they go on to the
+     * colossus); a foe beaten with it, and a second of fighting in it. */
+    public static final int[] STAGE_XP = {0, 0, 150, 600, 1500, 1500};
     public static final int XP_KILL = 10;
     public static final int XP_SECOND = 1;
+    /** Coming down from a jump or a fall, from the warrior on: how wide the shock runs and what it does, by stage. */
+    public static final float[] SHOCK_RADIUS = {0, 0, 0, 3.4f, 6.5f, 11f};
+    public static final float[] SHOCK_DAMAGE = {0, 0, 0, 5f, 8f, 11f};
+    /** From how high up (blocks): a jump of its own, not a step down. */
+    public static final float[] SHOCK_FROM = {0, 0, 0, 0.8f, 3f, 4.6f};
+    public static final int SHOCK_REST = 14;
     /** Crew mates this close to the user stand inside it (stage 2 and up). */
     public static final double INSIDE = 2.5;
     /** The hand holds someone this long at most, and squeezes this hard every half second. */
@@ -98,6 +111,8 @@ public final class Susanoo {
     public static final int CLASH_XP = 20;
     /** A ninja with nobody left to fight keeps it up this long. */
     public static final int NPC_IDLE_TICKS = 100;
+    /** A ninja this strong (an S-rank's {@code NinjaClass.power}) can stand in the whole body. */
+    public static final int NPC_WHOLE = 80;
     /** NPC Susanoo colour. */
     public static final int NPC_COLOR = 0x8A3CFF;
 
@@ -106,7 +121,11 @@ public final class Susanoo {
 
     private static final class State {
         final int color;
-        final SusanooArms arms;
+        SusanooArms arms;
+        /** The weapon of the eyes taken into Eternal ones; null without. */
+        SusanooArms other;
+        /** How much of it stands (3.4: the warrior, and 0.4 of its legs). */
+        float built;
         int ticks;
         int stage = 1;
         int limit;
@@ -124,6 +143,9 @@ public final class Susanoo {
         int cramped;
         int idle;
         boolean told;
+        long shockAt;
+        double walked;
+        Vec3 last;
 
         State(int color, SusanooArms arms, int limit) {
             this.color = color;
@@ -140,6 +162,9 @@ public final class Susanoo {
         final float damage, radius;
         final SusanooMove move;
         final int color;
+        /** Digs this wide a furrow as it goes, through hills too (0: it stops at them). */
+        float digs;
+        int stage;
         final Set<Integer> struck = new HashSet<>();
         Vec3 at;
         int life;
@@ -176,6 +201,23 @@ public final class Susanoo {
         return ACTIVE.containsKey(entity);
     }
 
+    /** What it fights with now (null without one), and what it could change to (null: it has only the one). */
+    public static SusanooArms armsOf(LivingEntity entity) {
+        State state = ACTIVE.get(entity);
+        return state == null ? null : state.arms;
+    }
+
+    public static SusanooArms otherArms(LivingEntity entity) {
+        State state = ACTIVE.get(entity);
+        return state == null || state.stage < WARRIOR ? null : state.other;
+    }
+
+    /** How far its arms reach at {@code stage}, in blocks: the fists', then the blade's. */
+    public static double reach(LivingEntity entity) {
+        int stage = stage(entity);
+        return (stage >= WARRIOR ? 8 : 5.5) * SusanooShape.REACH[stage];
+    }
+
     public static boolean isWorn(LivingEntity entity) {
         State state = ACTIVE.get(entity);
         return state != null && state.worn;
@@ -202,7 +244,7 @@ public final class Susanoo {
     public static boolean threatens(LivingEntity entity, LivingEntity target) {
         State state = ACTIVE.get(entity);
         return state != null && landsIn(entity) >= 0 && state.move.arc > 0
-                && target.distanceTo(entity) <= state.move.reach + 1.5 && flat(entity).dot(target.position().subtract(entity.position()).multiply(1, 0, 1).normalize())
+                && target.distanceTo(entity) <= reach(state, state.move) + 1.5 && flat(entity).dot(target.position().subtract(entity.position()).multiply(1, 0, 1).normalize())
                 >= Math.cos(Math.toRadians(state.move.arc + 12));
     }
 
@@ -215,15 +257,25 @@ public final class Susanoo {
     /** The highest stage {@code entity} can raise: training and eyes (an NPC's Mangekyō has had both). */
     public static int earned(LivingEntity entity) {
         if (!(entity instanceof Player player)) {
-            return MAX_STAGE;
+            return !(entity instanceof SparringNinja ninja) ? WARRIOR : Mangekyo.isEternal(ninja) ? COLOSSUS
+                    : com.noirm.bounty.NinjaClass.power(ninja) >= NPC_WHOLE ? WHOLE : WARRIOR;
         }
         return ShinobiCapability.get(player).map(d -> earned(d.eyes())).orElse(1);
     }
 
     public static int earned(EyeData eyes) {
         int xp = eyes.arts().susanooXp();
-        int stage = xp >= STAGE_XP[3] ? 3 : xp >= STAGE_XP[2] ? 2 : 1;
-        return Math.min(MAX_STAGE, stage + (eyes.isEternal() ? 1 : 0)); // eyes that can't go blind hold more
+        int stage = xp >= STAGE_XP[WHOLE] ? WHOLE : xp >= STAGE_XP[WARRIOR] ? WARRIOR : xp >= STAGE_XP[2] ? 2 : 1;
+        return stage + (eyes.isEternal() ? 1 : 0); // eyes that can't go blind hold more
+    }
+
+    /** Without sight (one eye dark, or both) it still answers whoever once stood in the warrior, for {@link #BLIND_COST}. */
+    public static boolean blindly(EyeData eyes) {
+        return eyes.hasMangekyo() && !eyes.isTransplanted() && eyes.workingEyes() < 2 && eyes.arts().susanooXp() >= STAGE_XP[WARRIOR];
+    }
+
+    private static boolean blindly(LivingEntity entity) {
+        return entity instanceof Player player && ShinobiCapability.get(player).map(d -> blindly(d.eyes())).orElse(false);
     }
 
     /** The share of a blow that reaches {@code entity} through its own Susanoo (1 without one). */
@@ -251,15 +303,17 @@ public final class Susanoo {
         State state = ACTIVE.get(caster);
         if (state == null) {
             summon(caster, ctx.power());
+        } else if (EyeWheel.use(caster).equals(CHANGE)) {
+            change(caster);
         } else if (EyeWheel.second(caster)) {
-            if (state.stage >= MAX_STAGE && !state.worn) {
+            if (state.stage >= WARRIOR && !state.worn) {
                 wear(caster, true);
             } else {
                 dismiss(caster);
             }
         } else if (state.worn) {
             wear(caster, false);
-        } else if (state.stage >= MAX_STAGE) {
+        } else if (state.stage >= WARRIOR) {
             art(caster);
         } else if (state.stage == 2) {
             begin(caster, state, state.held == null ? SusanooMove.GRAB : SusanooMove.HURL);
@@ -274,6 +328,7 @@ public final class Susanoo {
             return false;
         }
         State state = new State(color(caster), arms(caster), earned(caster));
+        state.other = otherArmsOf(caster);
         state.power = power;
         ACTIVE.put(caster, state);
         dirty(caster);
@@ -299,10 +354,14 @@ public final class Susanoo {
             return;
         }
         dirty(entity);
+        body(entity, null);
         entity.removeEffect(MobEffects.MOVEMENT_SLOWDOWN);
         NoirmNetwork.sendToTrackingAndSelf(entity, new SusanooPackets.State(entity.getId(), 0, state.color, state.arms.ordinal(),
                 broken ? 0 : 100, state.worn, false));
         if (entity.level() instanceof ServerLevel level) {
+            for (int i = 1; i < state.stage && state.stage >= WHOLE; i++) { // so much of it comes down from high up
+                Vfx.radial(level, Vfx.shard(state.color, 0.6f, 34), entity.position().add(0, i * SusanooShape.HEIGHT[state.stage] / 5, 0), broken ? 26 : 10, broken ? 0.7 : 0.25);
+            }
             Vfx.radial(level, Vfx.shard(state.color, 0.35f, 24), entity.position().add(0, 1.8, 0), broken ? 40 : 12, broken ? 0.45 : 0.12);
             Vfx.burst(level, Vfx.glow(state.color, 0x000000, 0.5f, 0.1f, 18), entity.position().add(0, 1.5, 0), 14, 0.9, 0.04);
         }
@@ -312,15 +371,47 @@ public final class Susanoo {
     /** Pulled in close, it is armour on the user's own body (Madara wore his so): their own blows again, half the drain. */
     public static void wear(LivingEntity entity, boolean close) {
         State state = ACTIVE.get(entity);
-        if (state == null || state.stage < MAX_STAGE || state.worn == close) {
+        if (state == null || state.stage < WARRIOR || state.worn == close) {
             return;
         }
         state.worn = close;
+        state.built = Math.min(state.built, WARRIOR); // its legs form anew when it is let out
         state.held = null;
         state.move = SusanooMove.NONE;
+        body(entity, state);
         send(entity, state);
         MangekyoAbilities.sound(entity, NoirmSounds.SUSANOO_GROW.get(), 1.2f, close ? 1.3f : 1f);
-        MangekyoAbilities.message(entity, Component.translatable(close ? "message.noirm.susanoo.worn" : "message.noirm.susanoo.stage.3"));
+        MangekyoAbilities.message(entity, Component.translatable(close ? "message.noirm.susanoo.worn" : "message.noirm.susanoo.stage." + state.stage));
+    }
+
+    /** The rim of the wheel that changes its weapon ({@code wheel.noirm.second.arms}). */
+    public static final String CHANGE = "arms";
+
+    /** Eternal eyes hold two patterns: the giant lays one's weapon down and draws the other's. */
+    public static boolean change(LivingEntity entity) {
+        State state = ACTIVE.get(entity);
+        if (state == null || state.other == null || state.stage < WARRIOR || state.move == SusanooMove.LOCK) {
+            return false;
+        }
+        SusanooArms drawn = state.other;
+        state.other = state.arms;
+        state.arms = drawn;
+        state.move = SusanooMove.NONE;
+        send(entity, state);
+        MangekyoAbilities.sound(entity, NoirmSounds.SUSANOO_GROW.get(), 1.2f, 1.4f);
+        MangekyoAbilities.message(entity, Component.translatable("message.noirm.susanoo.arms", Component.translatable("susanoo.noirm.arms." + drawn.key())));
+        return true;
+    }
+
+    /** What it makes of its user's body now: how high they hang, how they walk, whether they fly ({@code null}: nothing any more). */
+    private static void body(LivingEntity entity, State state) {
+        boolean whole = state != null && !state.worn && state.stage >= WHOLE;
+        SusanooBody.lift(entity, whole ? SusanooShape.heart(state.built) : 0f);
+        SusanooBody.stride(entity, whole && state.built >= state.stage - 0.5f ? state.stage : 0);
+        SusanooBody.wings(entity, whole && state.built >= COLOSSUS - 0.1f);
+        if (whole && entity.isPassenger()) {
+            entity.stopRiding();
+        }
     }
 
     // ---------------------------------------------------------------- its blows
@@ -334,6 +425,9 @@ public final class Susanoo {
         if (state == null || state.stage < 2 || state.worn) {
             return false;
         }
+        if (entity.isShiftKeyDown() && entity instanceof Player && state.stage < WHOLE && state.held == null && state.move == SusanooMove.NONE) {
+            return false; // crouched inside it, their own hands
+        }
         if (state.move != SusanooMove.NONE && state.moveTick < state.move.ticks - 3) {
             return true; // still swinging (or its weapon is locked)
         }
@@ -343,20 +437,20 @@ public final class Susanoo {
         } else if (input == AttackInput.GRAB) {
             move = SusanooMove.GRAB;
         } else if (input.isHeavy()) {
-            move = state.stage >= MAX_STAGE ? SusanooMove.SLAM : SusanooMove.BACKHAND;
+            move = state.stage >= WARRIOR ? SusanooMove.SLAM : SusanooMove.BACKHAND;
         } else {
             state.left = !state.left;
-            boolean blade = state.stage >= MAX_STAGE && state.arms != SusanooArms.BOW;
+            boolean blade = state.stage >= WARRIOR && state.arms != SusanooArms.BOW;
             move = blade ? (state.left ? SusanooMove.SLASH_R : SusanooMove.SLASH_L) : (state.left ? SusanooMove.PUNCH_R : SusanooMove.PUNCH_L);
         }
         begin(entity, state, move);
         return true;
     }
 
-    /** The weapon's own art (stage 3). */
+    /** The weapon's own art (stage 3 and up). */
     public static boolean art(LivingEntity entity) {
         State state = ACTIVE.get(entity);
-        if (state == null || state.stage < MAX_STAGE || state.worn) {
+        if (state == null || state.stage < WARRIOR || state.worn) {
             return false;
         }
         if (state.artCooldown > 0) {
@@ -454,7 +548,7 @@ public final class Susanoo {
                     return 0;
                 }
                 strikeOne(entity, target, state, move, damage, look);
-                target.setDeltaMovement(look.scale(2.1).add(0, 0.25, 0));
+                target.setDeltaMovement(look.scale(2.1 * SusanooShape.FORCE[state.stage]).add(0, 0.25, 0));
                 target.hurtMarked = true;
                 target.fallDistance = 0;
                 Vfx.quake(level, entity.position(), 0.3f, 12);
@@ -475,11 +569,13 @@ public final class Susanoo {
                 return 1;
             }
             case CLEAVE -> {
-                shoot(entity, state, level, ShotKind.WAVE, move, new Vec3(flat.x, Mth.clamp(look.y, -0.3, 0.3), flat.z).normalize(), 1.5f, 26, damage, 3f, 0);
+                shoot(entity, state, level, ShotKind.WAVE, move, new Vec3(flat.x, Mth.clamp(look.y, -0.3, 0.3), flat.z).normalize(),
+                        state.stage >= COLOSSUS ? 2.4f : 1.5f, 26, damage, 3f, 0);
                 return sweep(entity, state, SusanooMove.SLASH_R) + 1;
             }
             case VOLLEY -> {
-                List<LivingEntity> targets = level.getEntitiesOfClass(LivingEntity.class, entity.getBoundingBox().inflate(28, 10, 28),
+                double far = 28 * Math.sqrt(SusanooShape.REACH[state.stage]);
+                List<LivingEntity> targets = level.getEntitiesOfClass(LivingEntity.class, entity.getBoundingBox().inflate(far, 10, far),
                         e -> JutsuEffects.isTarget(entity, e) && e.isAlive() && entity.hasLineOfSight(e)
                                 && look.dot(e.getEyePosition().subtract(entity.getEyePosition()).normalize()) > 0.45);
                 targets.sort(java.util.Comparator.comparingDouble(entity::distanceToSqr));
@@ -493,19 +589,55 @@ public final class Susanoo {
             default -> {
                 int hits = sweep(entity, state, move);
                 if (move == SusanooMove.SLAM) {
-                    Vec3 at = entity.position().add(flat.scale(move.reach * 0.62));
-                    Vfx.shockwave(level, at, palette, 5f);
+                    float big = SusanooShape.SCALE[state.stage] / SusanooShape.SCALE[WARRIOR];
+                    Vec3 at = ground(level, entity.position().add(flat.scale(reach(state, move) * 0.62)), entity.getY());
+                    Vfx.shockwave(level, at, palette, 5f * big);
                     Vfx.quake(level, at, 0.8f, 22);
                     Vfx.burst(level, Vfx.smoke(0x5A5048, 0.9f, 26), at, 22, 1.6, 0.06);
                     MangekyoAbilities.sound(entity, SoundEvents.GENERIC_EXPLODE, 0.9f, 0.6f);
-                    breakGround(level, at, 2.6f, 22f);
+                    breakGround(level, state.stage, at, 2.6f * big, state.stage >= WHOLE ? 30f : 22f);
                 } else {
-                    Vfx.cone(level, entity.position().add(0, 1.8, 0), flat, move.reach, palette, 1.2f);
+                    if (move == SusanooMove.SLASH_R || move == SusanooMove.SLASH_L) {
+                        cutLand(entity, state, level, move);
+                    }
+                    Vfx.cone(level, entity.position().add(0, 1.8, 0), flat, reach(state, move), palette, 1.2f);
                     Vfx.quake(level, entity.position(), 0.25f, 12);
                 }
                 return hits;
             }
         }
+    }
+
+    /** From the whole body on, the blade doesn't stop at whoever it hits: it leaves its arc in the ground. */
+    private static void cutLand(LivingEntity entity, State state, ServerLevel level, SusanooMove move) {
+        if (state.stage < WHOLE || !breaks(state.stage)) {
+            return;
+        }
+        boolean colossus = state.stage >= COLOSSUS;
+        double far = reach(state, move) * 0.82;
+        int cuts = colossus ? 9 : 5;
+        for (int i = 0; i < cuts; i++) {
+            Vec3 dir = flat(entity).yRot((float) Math.toRadians((i / (cuts - 1f) - 0.5f) * move.arc * 1.5f));
+            Vec3 at = ground(level, entity.position().add(dir.scale(far)), entity.getY());
+            if (Math.abs(at.y - entity.getY()) > (colossus ? 9 : 5)) {
+                continue; // over a cliff's edge or high in a wall: the blade isn't there
+            }
+            breakGround(level, state.stage, at, (colossus ? 2.5f : 1.5f) * (1f - 0.4f * Math.abs(i / (cuts - 1f) - 0.5f) * 2f), 30f);
+            Destruction.trample(level, at, colossus ? 4f : 2.5f, colossus ? 12f : 7f);
+            if (i % 2 == 0) {
+                Vfx.burst(level, Vfx.smoke(0x5A5048, 1.1f, 24), at.add(0, 0.6, 0), 6, 1.2, 0.08);
+            }
+        }
+    }
+
+    /** The ground under {@code at}, looked for from a little over {@code y} down. */
+    private static Vec3 ground(ServerLevel level, Vec3 at, double y) {
+        HitResult down = level.clip(new ClipContext(new Vec3(at.x, y + 6, at.z), new Vec3(at.x, y - 12, at.z), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, null));
+        return down.getType() == HitResult.Type.MISS ? new Vec3(at.x, y, at.z) : down.getLocation();
+    }
+
+    private static double reach(State state, SusanooMove move) {
+        return move.reach * SusanooShape.REACH[state.stage];
     }
 
     /** Could its weapon lock with another's now: standing whole (skeleton or warrior), swinging a blow that can meet, facing them? */
@@ -551,12 +683,14 @@ public final class Susanoo {
     private static List<LivingEntity> inFront(LivingEntity entity, SusanooMove move) {
         Vec3 flat = flat(entity);
         double cos = Math.cos(Math.toRadians(move.arc));
-        return entity.level().getEntitiesOfClass(LivingEntity.class, entity.getBoundingBox().inflate(move.reach, 5, move.reach), e -> {
-            if (!JutsuEffects.isTarget(entity, e) || !e.isAlive() || e.distanceTo(entity) > move.reach + e.getBbWidth() / 2) {
+        State state = ACTIVE.get(entity);
+        double reach = state == null ? move.reach : reach(state, move), near = 2.2 * (state == null ? 1 : SusanooShape.REACH[state.stage]);
+        return entity.level().getEntitiesOfClass(LivingEntity.class, entity.getBoundingBox().inflate(reach, 5, reach), e -> {
+            if (!JutsuEffects.isTarget(entity, e) || !e.isAlive() || e.distanceTo(entity) > reach + e.getBbWidth() / 2) {
                 return false;
             }
             Vec3 to = new Vec3(e.getX() - entity.getX(), 0, e.getZ() - entity.getZ());
-            return to.lengthSqr() < 2.2 || flat.dot(to.normalize()) >= cos;
+            return to.lengthSqr() < near || flat.dot(to.normalize()) >= cos;
         });
     }
 
@@ -607,14 +741,17 @@ public final class Susanoo {
         target.hurt(entity.damageSources().indirectMagic(entity, entity), target.getMaxHealth() * 20f);
     }
 
+    /** Where its fist is, from its foot, by stage. */
+    private static final double[] HOLD_FAR = {0, 0, 3.6, 4.6, 6.6, 10.5}, HOLD_HIGH = {0, 0, 2, 3, 10, 17};
+
     /** Someone in its fist: held out in front, squeezed, thrown on the next press. */
     private static void hold(LivingEntity entity, State state) {
         LivingEntity target = state.held;
-        if (!target.isAlive() || target.level() != entity.level() || ++state.heldTicks > HOLD_TICKS || target.distanceTo(entity) > 14) {
+        if (!target.isAlive() || target.level() != entity.level() || ++state.heldTicks > HOLD_TICKS || target.distanceTo(entity) > 14 * SusanooShape.REACH[state.stage]) {
             state.held = null;
             return;
         }
-        Vec3 at = entity.position().add(flat(entity).scale(state.stage >= MAX_STAGE ? 4.6 : 3.6)).add(0, state.stage >= MAX_STAGE ? 3 : 2, 0);
+        Vec3 at = entity.position().add(flat(entity).scale(HOLD_FAR[state.stage])).add(0, HOLD_HIGH[state.stage], 0);
         target.teleportTo(at.x, at.y, at.z);
         target.setDeltaMovement(Vec3.ZERO);
         target.fallDistance = 0;
@@ -628,11 +765,17 @@ public final class Susanoo {
 
     private static Vec3 muzzle(LivingEntity entity, float side) {
         Vec3 flat = flat(entity);
-        return entity.position().add(0, 3.4, 0).add(flat.scale(1.8)).add(new Vec3(-flat.z, 0, flat.x).scale(side));
+        State state = ACTIVE.get(entity);
+        int stage = state == null ? WARRIOR : state.stage;
+        float big = SusanooShape.SCALE[stage] / SusanooShape.SCALE[WARRIOR];
+        return entity.position().add(0, stage >= WHOLE ? SusanooShape.HEART[stage] + 1.5 : 3.4, 0).add(flat.scale(1.8 * big)).add(new Vec3(-flat.z, 0, flat.x).scale(side * big));
     }
 
     private static void shoot(LivingEntity entity, State state, ServerLevel level, ShotKind kind, SusanooMove move, Vec3 dir, float speed,
                               double range, float damage, float radius, float side) {
+        float big = SusanooShape.SCALE[state.stage] / SusanooShape.SCALE[WARRIOR];
+        radius *= big;
+        range *= Math.sqrt(big);
         Vec3 from = muzzle(entity, side);
         if (kind != ShotKind.BLADE) { // aimed at what the user looks at, not parallel to it
             Vec3 eye = entity.getEyePosition();
@@ -644,10 +787,14 @@ public final class Susanoo {
             }
         }
         HitResult wall = level.clip(new ClipContext(from, from.add(dir.scale(range)), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, entity));
-        double distance = wall.getType() == HitResult.Type.MISS ? range : wall.getLocation().distanceTo(from);
+        boolean digs = kind == ShotKind.WAVE && state.stage >= WHOLE && breaks(state.stage); // a wave this big goes through the hill
+        double distance = digs || wall.getType() == HitResult.Type.MISS ? range : wall.getLocation().distanceTo(from);
         int life = Math.max(1, Mth.ceil(distance / speed));
         Vec3 step = dir.scale(speed);
-        SHOTS.add(new Shot(entity, level, kind, move, from, step, life, damage, radius, state.color));
+        Shot shot = new Shot(entity, level, kind, move, from, step, life, damage, radius, state.color);
+        shot.stage = state.stage;
+        shot.digs = digs ? 1.5f * big : 0;
+        SHOTS.add(shot);
         NoirmNetwork.sendToTrackingAndSelf(entity, new SusanooPackets.Shot(kind.ordinal(), state.color, from, step, life, radius));
         MangekyoAbilities.sound(entity, kind == ShotKind.ARROW ? SoundEvents.CROSSBOW_SHOOT : NoirmSounds.SUSANOO_SWING.get(), 1.8f, kind == ShotKind.ARROW ? 0.6f : 1.25f);
     }
@@ -687,19 +834,27 @@ public final class Susanoo {
             }
         }
         shot.at = next;
+        if (shot.digs > 0) { // its furrow in the ground, and a way through whatever stands there
+            Vec3 at = ground(shot.level, next, next.y - 4);
+            if (next.y - at.y < 5 + shot.radius) {
+                breakGround(shot.level, shot.stage, at, shot.digs, 30f);
+            }
+            breakGround(shot.level, shot.stage, next, shot.digs, 30f);
+            Destruction.trample(shot.level, next.add(0, -shot.radius, 0), shot.radius, shot.radius * 2);
+        }
         if (--shot.life > 0) {
             return false;
         }
         Vfx.Palette palette = palette(shot.color);
         if (shot.kind == ShotKind.ARROW || shot.kind == ShotKind.BEADS) {
-            Vfx.explosion(shot.level, shot.at, palette, shot.kind == ShotKind.ARROW ? 3.5f : 2.4f);
+            Vfx.explosion(shot.level, shot.at, palette, 2.6f * shot.radius / (shot.kind == ShotKind.ARROW ? 1f : 1.5f));
             Vfx.quake(shot.level, shot.at, 0.6f, 24);
             shot.level.playSound(null, shot.at.x, shot.at.y, shot.at.z, SoundEvents.GENERIC_EXPLODE, net.minecraft.sounds.SoundSource.PLAYERS, 1.4f, 0.8f);
-            for (LivingEntity target : shot.level.getEntitiesOfClass(LivingEntity.class, new AABB(shot.at, shot.at).inflate(3),
+            for (LivingEntity target : shot.level.getEntitiesOfClass(LivingEntity.class, new AABB(shot.at, shot.at).inflate(1.7 + shot.radius),
                     e -> JutsuEffects.isTarget(shot.owner, e) && e.isAlive() && !shot.struck.contains(e.getId()))) {
                 JutsuEffects.hit(shot.owner, target, shot.damage * 0.5f, 1.2f, 20, 0, target.position().subtract(shot.at));
             }
-            breakGround(shot.level, shot.at, shot.kind == ShotKind.ARROW ? 2.6f : 1.8f, 20f);
+            breakGround(shot.level, shot.stage, shot.at, shot.radius * (shot.kind == ShotKind.ARROW ? 2f : 1.3f), 20f);
         } else {
             Vfx.radial(shot.level, Vfx.shard(shot.color, 0.3f, 14), shot.at, 10, 0.2);
         }
@@ -714,8 +869,17 @@ public final class Susanoo {
         return owner instanceof SparringNinja ninja && java.util.Arrays.asList(MangekyoNpcs.abilities(ninja)).contains(MangekyoAbility.AMATERASU);
     }
 
-    private static void breakGround(ServerLevel level, Vec3 at, float radius, float power) {
-        if (NoirmConfig.SUSANOO_BREAKS_BLOCKS.get() && Destruction.enabled(level)) {
+    /** Does a giant of {@code stage} leave marks on the world ({@code eyes.susanooBreaks})? */
+    private static boolean breaks(int stage) {
+        return switch (NoirmConfig.SUSANOO_BREAKS.get()) {
+            case "never" -> false;
+            case "always" -> true;
+            default -> stage >= WHOLE;
+        };
+    }
+
+    private static void breakGround(ServerLevel level, int stage, Vec3 at, float radius, float power) {
+        if (breaks(stage) && Destruction.enabled(level)) {
             Destruction.crater(level, at, radius, power);
         }
     }
@@ -750,17 +914,24 @@ public final class Susanoo {
         boolean eternal = Mangekyo.isEternal(entity);
         state.ticks++;
         boolean bond = TomoeTree.has(entity, EyeSkill.GUARDIAN_BOND);
-        int grow = eternal || bond ? GROW_TICKS / 2 : GROW_TICKS;
-        if (state.stage < state.limit && state.ticks >= grow && !SusanooRoom.fits(entity, state.stage + 1)) {
+        int grow = SusanooShape.FORM[state.stage] / (eternal || bond ? 2 : 1);
+        state.built = SusanooShape.build(state.built, state.worn ? WARRIOR : state.stage, eternal || bond ? 1.4f : 1f);
+        if (state.stage >= WARRIOR && state.stage < state.limit && !state.worn && state.ticks >= grow) {
+            burstOut(entity, state.stage + 1);
+        }
+        if (state.stage < state.limit && !state.worn && state.ticks >= grow && !SusanooRoom.fits(entity, state.stage + 1)) {
             state.ticks = grow - 10; // it waits for the sky
             if (!state.told) {
                 state.told = true;
                 MangekyoAbilities.message(entity, Component.translatable("message.noirm.susanoo.no_room"));
             }
-        } else if (state.stage < state.limit && state.ticks >= grow) {
+        } else if (state.stage < state.limit && !state.worn && state.ticks >= grow) {
             state.ticks = 0;
             state.told = false;
             state.stage++;
+            if (state.stage == WHOLE) {
+                entity.removeEffect(MobEffects.MOVEMENT_SLOWDOWN);
+            }
             state.strength = STRENGTH[state.stage];
             dirty(entity);
             send(entity, state);
@@ -771,7 +942,8 @@ public final class Susanoo {
                 Vfx.quake(level, entity.position(), 0.25f * state.stage, 18);
             }
         }
-        float drain = DRAIN_PER_SECOND[state.stage] * (eternal ? ETERNAL_DRAIN : 1f) * (state.worn ? WORN_DRAIN : 1f) * (bond ? TomoeTree.BOND_DRAIN : 1f) / 20f;
+        body(entity, state);
+        float drain = (DRAIN_PER_SECOND[state.stage] + (state.stage >= COLOSSUS && SusanooBody.isFlying(entity) ? FLIGHT_DRAIN : 0)) * (eternal ? ETERNAL_DRAIN : 1f) * (state.worn ? WORN_DRAIN : 1f) * (bond ? TomoeTree.BOND_DRAIN : 1f) / 20f;
         if (!pay(entity, drain)) {
             MangekyoAbilities.message(entity, Component.translatable("message.noirm.susanoo.collapses"));
             dismiss(entity);
@@ -788,6 +960,7 @@ public final class Susanoo {
             if (state.cramped >= 30) { // under a low roof it draws in, and grows again outside
                 float share = state.strength / STRENGTH[state.stage];
                 state.stage--;
+                state.built = Math.min(state.built, state.stage);
                 state.strength = Math.max(1f, share * STRENGTH[state.stage]);
                 state.cramped = state.ticks = 0;
                 state.held = null;
@@ -803,15 +976,115 @@ public final class Susanoo {
             state.guard = guard;
             send(entity, state);
         }
-        if (state.stage >= MAX_STAGE && !state.worn && entity.tickCount % 20 == 0) {
+        if (state.stage == WARRIOR && !state.worn && entity.tickCount % 20 == 0) { // on legs of its own it strides instead
             entity.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 30, 0, false, false));
         }
         tickMove(entity, state);
+        tread(entity, state);
         if (entity.tickCount % 3 == 0 && entity.level() instanceof ServerLevel level) {
             // the chakra it burns off, climbing from its foot
             float wide = state.worn ? 0.7f : 0.9f + state.stage * 0.55f;
             Vfx.aura(level, entity.position(), wide, state.worn ? 1.6f : 1.2f + state.stage, palette(state.color), 2);
         }
+    }
+
+    /** What grows legs doesn't wait for a roof: it stands up through it (a house's, not a mountain's). */
+    private static void burstOut(LivingEntity entity, int stage) {
+        if (!(entity.level() instanceof ServerLevel level) || !breaks(stage) || SusanooRoom.fits(entity, stage)) {
+            return;
+        }
+        int sky = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Mth.floor(entity.getX()), Mth.floor(entity.getZ()));
+        if (sky - entity.getY() < 14) {
+            Destruction.crush(level, entity.position(), stage >= COLOSSUS ? 4f : 3f, 2.2f, (float) (sky - entity.getY()) + 1, 30f);
+        }
+    }
+
+    /** The weight of it on the land: trees go down before the whole body, and every step is felt. */
+    private static void tread(LivingEntity entity, State state) {
+        if (state.stage < WHOLE || state.worn || !(entity.level() instanceof ServerLevel level)) {
+            state.last = null;
+            return;
+        }
+        Vec3 now = entity.position();
+        double moved = state.last == null ? 1 : now.subtract(state.last).multiply(1, 0, 1).length();
+        boolean still = state.last != null && moved < 0.05;
+        if (still && entity.tickCount % 8 != 0) {
+            return;
+        }
+        if (still || entity.tickCount % 3 == 0 || state.last == null) {
+            Vec3 ahead = (still ? flat(entity) : state.last == null ? Vec3.ZERO : now.subtract(state.last).multiply(1, 0, 1).normalize()).scale(1.5);
+            if (breaks(state.stage)) {
+                boolean colossus = state.stage >= COLOSSUS;
+                Destruction.trample(level, now.add(ahead).add(0, 0.5, 0), colossus ? 5f : 3.2f, SusanooShape.HEIGHT[state.stage] * 0.9f);
+                if (!entity.isShiftKeyDown()) { // it wades through houses, unless it treads with care
+                    Destruction.crush(level, now.add(ahead), colossus ? 3.4f : 2.1f, SusanooBody.STEP[state.stage], SusanooShape.HEIGHT[state.stage] * 0.8f, 30f);
+                }
+            }
+        }
+        state.last = now;
+        state.walked += entity.onGround() ? moved : 0;
+        float step = 3.5f * SusanooShape.SCALE[state.stage]; // half the client's stride (client/giant/GiantPose)
+        if (state.walked >= step) {
+            state.walked = 0;
+            Vec3 foot = now.add(flat(entity).yRot(entity.tickCount % 2 == 0 ? 1.2f : -1.2f).scale(SusanooShape.SCALE[state.stage]));
+            Vfx.quake(level, foot, state.stage >= COLOSSUS ? 0.34f : 0.2f, 9);
+            Vfx.burst(level, Vfx.smoke(0x5A5048, 0.9f, 22), foot, 5, 0.9, 0.05);
+            level.playSound(null, foot.x, foot.y, foot.z, SoundEvents.RAVAGER_STEP, net.minecraft.sounds.SoundSource.PLAYERS, 1.6f, state.stage >= COLOSSUS ? 0.45f : 0.6f);
+        }
+    }
+
+    // ---------------------------------------------------------------- coming down
+
+    @SubscribeEvent
+    public static void fall(net.minecraftforge.event.entity.living.LivingFallEvent event) {
+        if (!event.getEntity().level().isClientSide() && shock(event.getEntity(), event.getDistance()) >= 0) {
+            event.setCanceled(true); // the giant takes it
+        }
+    }
+
+    /** Whoever may fly falls by another road ({@code Player.causeFallDamage}). */
+    @SubscribeEvent
+    public static void flyerFell(net.minecraftforge.event.entity.player.PlayerFlyableFallEvent event) {
+        if (!event.getEntity().level().isClientSide()) {
+            shock(event.getEntity(), event.getDistance());
+        }
+    }
+
+    /** From the warrior on, {@code entity} comes down like what it is. Returns how many it threw over; -1 without such a giant. */
+    public static int shock(LivingEntity entity, float fallen) {
+        State state = ACTIVE.get(entity);
+        if (state == null || state.stage < WARRIOR || state.worn || !(entity.level() instanceof ServerLevel level)) {
+            return -1;
+        }
+        long now = level.getGameTime();
+        if (fallen < SHOCK_FROM[state.stage] || now < state.shockAt) {
+            return 0;
+        }
+        state.shockAt = now + SHOCK_REST;
+        float far = Math.min(fallen, 24f), radius = SHOCK_RADIUS[state.stage] + far * 0.2f;
+        float damage = (SHOCK_DAMAGE[state.stage] + far * 0.6f) * power(entity, state);
+        int hit = 0;
+        for (LivingEntity target : level.getEntitiesOfClass(LivingEntity.class, new AABB(entity.position(), entity.position()).inflate(radius, 3.5, radius),
+                e -> JutsuEffects.isTarget(entity, e) && e.isAlive() && e.distanceTo(entity) <= radius)) {
+            float share = 1f - 0.6f * target.distanceTo(entity) / radius;
+            JutsuEffects.hit(entity, target, damage * share, 1.1f * share, 34f * share, 0, target.position().subtract(entity.position()));
+            target.setDeltaMovement(target.getDeltaMovement().add(0, 0.34 + 0.3 * share, 0));
+            target.hurtMarked = true;
+            hit++;
+            if (!target.isAlive()) {
+                addXp(entity, XP_KILL);
+            }
+        }
+        Vfx.Palette palette = palette(state.color);
+        Vec3 at = entity.position();
+        Vfx.shockwave(level, at, palette, radius);
+        Vfx.quake(level, at, Math.min(1.2f, 0.25f * (state.stage - 1) + far * 0.03f), 16 + state.stage * 2);
+        Vfx.radial(level, Vfx.smoke(0x5A5048, 0.7f + 0.2f * state.stage, 26), at.add(0, 0.3, 0), 14 + state.stage * 5, 0.16 + 0.05 * state.stage);
+        MangekyoAbilities.sound(entity, SoundEvents.GENERIC_EXPLODE, 0.7f, 0.75f - 0.08f * state.stage);
+        if (state.stage >= WHOLE || far > 6) {
+            breakGround(level, state.stage, at, state.stage >= COLOSSUS ? 4.2f : state.stage >= WHOLE ? 2.6f : 1.8f, 22f);
+        }
+        return hit;
     }
 
     /** Whose Susanoo {@code entity} stands in: its own, or a friend's close by (stage 2 and up). Null if none. */
@@ -849,7 +1122,7 @@ public final class Susanoo {
         float in = event.getAmount();
         float share = DEFENSE[state.worn ? 2 : state.stage];
         if (state.guard) {
-            share *= state.arms.mirror() && state.stage >= MAX_STAGE ? 0f : GUARD;
+            share *= state.arms.mirror() && state.stage >= WARRIOR ? 0f : GUARD;
         }
         event.setAmount(in * share);
         float stopped = in * (1f - share) * (state.guard && state.arms.mirror() ? 0.35f : 1f);
@@ -878,6 +1151,7 @@ public final class Susanoo {
             return;
         }
         state.stage--;
+        state.built = Math.min(state.built, state.stage);
         state.limit = state.stage; // it has to be raised again to come back whole
         state.strength = STRENGTH[state.stage];
         state.held = null;
@@ -894,7 +1168,8 @@ public final class Susanoo {
     // ---------------------------------------------------------------- helpers
 
     private static float power(LivingEntity entity, State state) {
-        return state.power * Mangekyo.powerScale(entity);
+        // raised without sight it pays in chakra, not in strength
+        return state.power * (blindly(entity) ? com.noirm.heart.Heart.power(entity) : Mangekyo.powerScale(entity)) * SusanooShape.FORCE[state.stage];
     }
 
     private static Vec3 flat(LivingEntity entity) {
@@ -905,7 +1180,8 @@ public final class Susanoo {
 
     private static boolean pay(LivingEntity entity, float chakra) {
         if (entity instanceof Player player) {
-            boolean paid = player.getAbilities().instabuild || ShinobiCapability.get(player).map(d -> d.tryConsumeChakra(chakra)).orElse(false);
+            boolean paid = player.getAbilities().instabuild || ShinobiCapability.get(player).map(d ->
+                    d.tryConsumeChakra(blindly(d.eyes()) ? chakra * BLIND_COST : chakra)).orElse(false);
             if (!paid && chakra >= 1f) {
                 MangekyoAbilities.message(entity, Component.translatable("message.noirm.jutsu.no_chakra"));
             }
@@ -962,6 +1238,7 @@ public final class Susanoo {
 
     @SubscribeEvent
     public static void loggedOut(PlayerEvent.PlayerLoggedOutEvent event) {
+        body(event.getEntity(), null);
         ACTIVE.remove(event.getEntity());
     }
 
@@ -982,6 +1259,14 @@ public final class Susanoo {
             return ShinobiCapability.get(player).map(d -> MangekyoPattern.of(d.eyes().pattern()).arms()).orElse(SusanooArms.SWORD);
         }
         return entity instanceof SparringNinja ninja ? MangekyoPattern.of(Mangekyo.lookPattern(ninja.mangekyoLook())).arms() : SusanooArms.SWORD;
+    }
+
+    /** Eternal eyes keep the weapon of the eyes they took in (null: they never took any, or it is the same one). */
+    private static SusanooArms otherArmsOf(LivingEntity entity) {
+        int donor = entity instanceof Player player ? ShinobiCapability.get(player).map(d -> d.eyes().isEternal() ? d.eyes().donorPattern() : -1).orElse(-1)
+                : entity instanceof SparringNinja ninja && Mangekyo.isEternal(ninja) ? Mangekyo.lookDonor(ninja.mangekyoLook()) : -1;
+        SusanooArms arms = donor < 0 ? null : MangekyoPattern.of(donor).arms();
+        return arms == arms(entity) ? null : arms;
     }
 
     private static int color(LivingEntity entity) {

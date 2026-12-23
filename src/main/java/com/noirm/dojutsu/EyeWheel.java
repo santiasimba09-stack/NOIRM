@@ -57,6 +57,9 @@ public final class EyeWheel {
     private static LivingEntity seconding;
     private static String using = "";
 
+    /** The giant's own: worn close or let go, and (Eternal) its other weapon. Both free. */
+    private static final List<Use> GIANT = List.of(new Use("", true), new Use(Susanoo.CHANGE, true));
+
     private EyeWheel() {}
 
     /** Does {@code caster} want a jutsu's second use: crouching, or picked on the wheel's rim? */
@@ -198,7 +201,7 @@ public final class EyeWheel {
         EyeData eyes = data.eyes();
         String why = "";
         int rest = 0;
-        if (eye < 2 && eyes.isBlind(EyeSide.values()[eye]) || eye == 2 && eyes.workingEyes() < 2) {
+        if (eye < 2 && eyes.isBlind(EyeSide.values()[eye]) || eye == 2 && eyes.workingEyes() < 2 && !Susanoo.blindly(eyes)) {
             why = "wheel.noirm.why.blind";
         } else if (key.equals("kotoamatsukami") && !player.getAbilities().instabuild && (rest = (int) MangekyoAbilities.kotoRest(eyes, player.level())) > 0) {
             why = "wheel.noirm.why.rests";
@@ -210,7 +213,10 @@ public final class EyeWheel {
             rims.add(new Slice.Rim(use.name(), why.endsWith("blind") ? why : lacks(player, data, use)));
         }
         if (id.equals(Mangekyo.SUSANOO) && Susanoo.isActive(player)) {
-            rims.add(new Slice.Rim(Susanoo.stage(player) >= Susanoo.MAX_STAGE && !Susanoo.isWorn(player) ? "wear" : "let_go", ""));
+            rims.add(new Slice.Rim(Susanoo.stage(player) >= Susanoo.WARRIOR && !Susanoo.isWorn(player) ? "wear" : "let_go", ""));
+            if (Susanoo.otherArms(player) != null) {
+                rims.add(new Slice.Rim(Susanoo.CHANGE, ""));
+            }
         }
         out.add(new Slice(id, eye, data.jutsu().cooldown(id), Math.max(1, JutsuCaster.cooldown(player, id, def)),
                 Math.round(JutsuCaster.cost(player, id, def)), eyes.isEternal() ? 0 : strain, def.cast() == com.noirm.jutsu.CastType.CHARGE, why, rest, rims));
@@ -237,17 +243,20 @@ public final class EyeWheel {
      */
     public static JutsuCaster.Result pick(ServerPlayer player, ResourceLocation id, int use) {
         ShinobiData data = ShinobiCapability.get(player).orElse(null);
-        if (data == null || !Mangekyo.isMangekyoJutsu(id) || !data.jutsu().knows(id) || !usable(player, data.eyes())) {
+        boolean giant = id.equals(Mangekyo.SUSANOO);
+        if (data == null || !Mangekyo.isMangekyoJutsu(id) || !data.jutsu().knows(id) || !(giant && Susanoo.blindly(data.eyes())) && !usable(player, data.eyes())) {
             return JutsuCaster.Result.UNKNOWN;
         }
-        open(player, data);
+        if (!data.eyes().isBlind()) {
+            open(player, data);
+        }
         JutsuCaster.Result result = JutsuCaster.Result.OK;
         if (use >= 0) {
-            List<Use> uses = USES.getOrDefault(key(id), List.of());
+            List<Use> uses = giant ? GIANT : USES.getOrDefault(key(id), List.of());
             if (use >= Math.max(1, uses.size())) {
                 return JutsuCaster.Result.UNKNOWN;
             }
-            Use known = uses.isEmpty() ? new Use("", true) : uses.get(use); // Susanoo's is free too
+            Use known = uses.isEmpty() ? new Use("", true) : uses.get(use);
             String lacks = lacks(player, data, known);
             if (!lacks.isEmpty()) {
                 player.displayClientMessage(Component.translatable(lacks), true);

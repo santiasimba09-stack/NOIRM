@@ -456,7 +456,7 @@ editing the JSON is fine for trying a number.
 
 | Wish | Where | What it does | Default | How |
 |---|---|---|---|---|
-| Does Susanoo break blocks | `config/noirm-common.toml` → `eyes.susanooBreaksBlocks` | Its heaviest blows crater the ground | false | config file |
+| When a Susanoo breaks blocks | `config/noirm-common.toml` → `eyes.susanooBreaks` | `never`; `whole` (once it stands on legs it walks through trees and houses, and its blade cuts the ground); `always` (its heaviest blows from the start). It all grows back | whole | config file |
 | Does black fire spread | `config/noirm-common.toml` → `eyes.amaterasuSpreads` | `always`, `singleplayer` or `never` | singleplayer | config file |
 | How long Kotoamatsukami rests | `config/noirm-common.toml` → `eyes.kotoamatsukamiRestDays` | Minecraft days between two uses | 365 | config file |
 | How loud the eyes are | `config/noirm-client.toml` → `eyeVolume`, or `/noirm vfx eye_volume <0-100>`, or the Eyes screen | Opening, closing, the eye arts and the heartbeat, next to other sounds | 100 | in game |

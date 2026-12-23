@@ -9169,5 +9169,20 @@
   "command.noirm.clanlife.no_room": "There's nowhere near you for them to stand.",
   "help.noirm.eyes.clanlife_itachi": "Itachi's nights: he comes to test or teach you now, is ill, or forgets you.",
   "help.noirm.eyes.clanlife_shisui": "Shisui by the river: the rescue, the race, and joining you.",
-  "help.noirm.eyes.clanlife_obito": "Obito without the mask: the talk, the raid, and joining you."
+  "help.noirm.eyes.clanlife_obito": "Obito without the mask: the talk, the raid, and joining you.",
+  "message.noirm.susanoo.stage.4": "Susanoo: the whole body. It stands on its own legs, and you in its breast",
+  "message.noirm.susanoo.stage.5": "Susanoo: the colossus. Jump twice to fly",
+  "message.noirm.susanoo.earned.4": "Your Susanoo has grown: it can stand on legs of its own now",
+  "message.noirm.susanoo.earned.5": "Your Susanoo has grown: the colossus answers you now, wings and all",
+  "message.noirm.susanoo.arms": "Your Susanoo draws its other weapon: %s",
+  "hud.noirm.susanoo.4": "Susanoo: whole body",
+  "hud.noirm.susanoo.5": "Susanoo: colossus",
+  "wheel.noirm.second.arms": "Draw its other weapon",
+  "susanoo.noirm.arms.totsuka": "the sealing sword and the mirror",
+  "susanoo.noirm.arms.bow": "the bow",
+  "susanoo.noirm.arms.twin_blades": "the twin blades and the beads",
+  "susanoo.noirm.arms.kamui_shuriken": "the turning shuriken",
+  "susanoo.noirm.arms.spear": "the twisting spear",
+  "susanoo.noirm.arms.sword": "the long sword",
+  "susanoo.noirm.arms.floating": "the hanging blades"
 }

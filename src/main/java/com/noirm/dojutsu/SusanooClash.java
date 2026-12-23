@@ -41,7 +41,7 @@ public final class SusanooClash {
     /** A warrior outweighs a skeleton; whole outweighs cracked; eyes that never fade outweigh both. */
     private static float bias(LivingEntity entity) {
         int stage = Susanoo.stage(entity);
-        return (stage >= Susanoo.MAX_STAGE ? 1.5f : 1f) * (0.6f + 0.4f * Susanoo.strength(entity) / Susanoo.STRENGTH[Math.max(1, stage)])
+        return (stage >= Susanoo.COLOSSUS ? 2.6f : stage >= Susanoo.WHOLE ? 2f : stage >= Susanoo.WARRIOR ? 1.5f : 1f) * (0.6f + 0.4f * Susanoo.strength(entity) / Susanoo.STRENGTH[Math.max(1, stage)])
                 * (Mangekyo.isEternal(entity) ? Mangekyo.ETERNAL_POWER : 1f);
     }
 

@@ -171,8 +171,9 @@ public final class GiantPass {
         s.safeGetUniform("Lens").set(1f / proj.m00(), 1f / proj.m11());
         s.setSampler("Giant", picture.getColorTextureId());
         s.setSampler("GiantDepth", picture.getDepthTextureId());
-        RenderSystem.disableDepthTest();
-        RenderSystem.depthMask(false);
+        RenderSystem.enableDepthTest(); // it leaves its depth, or the clouds behind it would be drawn over it
+        RenderSystem.depthFunc(519);
+        RenderSystem.depthMask(first.solid > 0.75f);
         RenderSystem.disableCull();
         RenderSystem.enableBlend();
         RenderSystem.blendFuncSeparate(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA, GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA);
@@ -185,6 +186,7 @@ public final class GiantPass {
         out.vertex(box[2], box[3], 0).endVertex();
         out.vertex(box[0], box[3], 0).endVertex();
         BufferUploader.drawWithShader(out.end());
+        RenderSystem.depthFunc(515);
     }
 
     /** The part of the screen they can cover: left, bottom, right, top, -1..1. */

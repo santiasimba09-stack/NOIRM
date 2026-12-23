@@ -9169,5 +9169,20 @@
   "command.noirm.clanlife.no_room": "No hay sitio cerca de ti donde puedan estar.",
   "help.noirm.eyes.clanlife_itachi": "Las noches de Itachi: viene a probarte o enseñarte ahora, está enfermo, o te olvida.",
   "help.noirm.eyes.clanlife_shisui": "Shisui junto al río: el rescate, la carrera y unirse a ti.",
-  "help.noirm.eyes.clanlife_obito": "Obito sin la máscara: la charla, el asalto y unirse a ti."
+  "help.noirm.eyes.clanlife_obito": "Obito sin la máscara: la charla, el asalto y unirse a ti.",
+  "message.noirm.susanoo.stage.4": "Susanoo: el cuerpo entero. Se alza sobre sus propias piernas, y tú en su pecho",
+  "message.noirm.susanoo.stage.5": "Susanoo: el coloso. Salta dos veces para volar",
+  "message.noirm.susanoo.earned.4": "Tu Susanoo ha crecido: ya puede alzarse sobre sus propias piernas",
+  "message.noirm.susanoo.earned.5": "Tu Susanoo ha crecido: el coloso ya te responde, con alas y todo",
+  "message.noirm.susanoo.arms": "Tu Susanoo empuña su otra arma: %s",
+  "hud.noirm.susanoo.4": "Susanoo: cuerpo entero",
+  "hud.noirm.susanoo.5": "Susanoo: coloso",
+  "wheel.noirm.second.arms": "Empuñar su otra arma",
+  "susanoo.noirm.arms.totsuka": "la espada selladora y el espejo",
+  "susanoo.noirm.arms.bow": "el arco",
+  "susanoo.noirm.arms.twin_blades": "las hojas gemelas y las cuentas",
+  "susanoo.noirm.arms.kamui_shuriken": "el shuriken giratorio",
+  "susanoo.noirm.arms.spear": "la lanza retorcida",
+  "susanoo.noirm.arms.sword": "la espada larga",
+  "susanoo.noirm.arms.floating": "las hojas suspendidas"
 }

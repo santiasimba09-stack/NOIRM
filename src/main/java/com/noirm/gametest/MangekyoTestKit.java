@@ -59,7 +59,7 @@ final class MangekyoTestKit {
     static void raise(Player player) {
         fill(data(player));
         Susanoo.summon(player, 1f);
-        for (int i = 0; i < Susanoo.GROW_TICKS * 3 + 5; i++) {
+        for (int i = 0; i < 175; i++) {
             fill(data(player));
             Susanoo.tick(player);
         }

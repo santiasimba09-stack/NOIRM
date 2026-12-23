@@ -55,6 +55,7 @@ void main() {
     float d = far(at);
 
     vec4 body = here;
+    float mark = texture(GiantDepth, at).r;
     if (here.a > 0.0 && Ink > 0.0) {
         float w = clamp(Block * 0.03 * Size, 0.75, 2.6);
         float jump = 0.0, open = 0.0;
@@ -76,6 +77,7 @@ void main() {
         float up = length(Lift);
         float sway = (noise(place * vec2(1.6, 1.1) + vec2(3.0, -Time * 1.7)) - 0.5) * 0.9 + (noise(place * vec2(4.3, 2.6) + vec2(9.0, -Time * 3.1)) - 0.5) * 0.45;
         float most = 0.0;
+        float root = 1.0;
         const int STEPS = 18;
         float reach = 1.15 * Size;                               // blocks a tongue can climb
         vec2 drop = -Lift * reach * Block * Pixel;               // straight down to the root of the longest
@@ -93,6 +95,7 @@ void main() {
                     }
                 }
                 most = 1.0 - h;
+                root = texture(GiantDepth, at + (drop + lean) * min(1.0, h + 0.03)).r;
                 break;
             }
         }
@@ -118,8 +121,12 @@ void main() {
                 on *= smoothstep(0.45, 0.8, aside / Window);
             }
             fire = vec4(c, on * mix(0.62, 0.92, smoothstep(0.0, 0.3, v)));
+            if (on > 0.4) {
+                mark = min(mark, root);
+            }
         }
     }
+    gl_FragDepth = mark;
     float a = body.a + fire.a * (1.0 - body.a);
     if (here.a > 0.0) {
         body.rgb = mix(body.rgb, fire.rgb, fire.a);

@@ -108,9 +108,10 @@ public final class Mangekyo {
             return false;
         }
         if (entity instanceof Player player) {
-            // Susanoo (ability null) needs both eyes born to it and both still seeing.
+            // Susanoo (ability null) needs both eyes born to it and both still seeing, or a user who knows the warrior by heart.
             return ShinobiCapability.get(player).map(d -> d.eyes().isMangekyoActive()
-                    && (ability == null ? !d.eyes().isTransplanted() && d.eyes().workingEyes() == 2 : d.eyes().hasAbility(ability))).orElse(false);
+                    && (ability == null ? !d.eyes().isTransplanted() && d.eyes().workingEyes() == 2 : d.eyes().hasAbility(ability))
+                    || ability == null && Susanoo.blindly(d.eyes())).orElse(false);
         }
         return isActive(entity);
     }
@@ -218,7 +219,7 @@ public final class Mangekyo {
         com.noirm.training.Supplementary.onStrain(player, data, before, taken);
         boolean oneEyeWent = !eyes.isBlind() && (eyes.isBlind(EyeSide.LEFT) && !wasBlindLeft || eyes.isBlind(EyeSide.RIGHT) && !wasBlindRight);
         if (oneEyeWent) {
-            // One eye has gone dark but the other still sees: half the sight, no Susanoo.
+            // One eye has gone dark but the other still sees: half the sight, and Susanoo only for whoever knows the warrior ({@link Susanoo#blindly}).
             EyeSide gone = eyes.isBlind(EyeSide.LEFT) && !wasBlindLeft ? EyeSide.LEFT : EyeSide.RIGHT;
             player.displayClientMessage(Component.translatable("message.noirm.eyes.one_blind." + gone.key()).withStyle(ChatFormatting.DARK_RED), false);
             if (player instanceof ServerPlayer serverPlayer) {

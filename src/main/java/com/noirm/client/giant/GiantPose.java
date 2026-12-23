@@ -67,15 +67,16 @@ public final class GiantPose {
                 air += dt;
                 fell = Math.max(fell, -rise);
             } else {
-                if (!grounded && fell > 4f) {
-                    dropV += Math.min(2.4f, fell * 0.11f); // it sinks into its landing
+                float hard = legs ? 11f : 4f; // on legs a kerb is nothing to it
+                if (!grounded && fell > hard) {
+                    dropV += Math.min(legs ? 1.8f : 2.4f, (fell - hard * 0.6f) * 0.12f); // it sinks into its landing
                 }
                 air = 0;
                 fell = 0;
             }
             grounded = onGround;
             dropV += (-drop * 60f - dropV * 9f) * dt;
-            drop = Mth.clamp(drop + dropV * dt, -0.12f, 0.34f);
+            drop = Mth.clamp(drop + dropV * dt, -0.12f, legs ? 0.24f : 0.34f);
             float ease = 1f - (float) Math.exp(-dt * 4);
             drag.lerp(new org.joml.Vector3f((float) Mth.clamp(-v.x * 0.075, -1, 1), Mth.clamp(-rise * 0.05f, -0.5f, 1.1f), (float) Mth.clamp(-v.z * 0.075, -1, 1)), ease);
         }

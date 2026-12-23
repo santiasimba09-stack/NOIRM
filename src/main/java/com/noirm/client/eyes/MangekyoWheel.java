@@ -64,7 +64,7 @@ public final class MangekyoWheel extends Screen implements NoirmStyled {
             Map.entry("ohirume", "日"), Map.entry("yatagarasu", "烏"), Map.entry("tokoyo", "常"), Map.entry("yasakani", "珠"),
             Map.entry("susanoo", "須"), Map.entry("own_flames_out", "消"), Map.entry("flames_out", "消"), Map.entry("clear_marks", "解"),
             Map.entry("ride", "乗"), Map.entry("still_all", "皆"), Map.entry("warp_self", "己"), Map.entry("open_store", "蔵"),
-            Map.entry("wear", "纏"), Map.entry("let_go", "解"), Map.entry("spear", "槍"), Map.entry("thorns", "棘"), Map.entry("call", "召"), Map.entry("scatter", "散"));
+            Map.entry("wear", "纏"), Map.entry("arms", "替"), Map.entry("let_go", "解"), Map.entry("spear", "槍"), Map.entry("thorns", "棘"), Map.entry("call", "召"), Map.entry("scatter", "散"));
 
     private record Place(EyeWheel.Slice slice, float from, float to) {}
 

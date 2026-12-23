@@ -354,6 +354,25 @@ public final class Destruction {
         return broken;
     }
 
+    /** A giant walks into what stands there: everything softer than {@code power} breaks between {@code low} and {@code high} over {@code center}. */
+    public static int crush(ServerLevel level, Vec3 center, float radius, float low, float high, float power) {
+        if (!enabled(level) || !level.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING)) {
+            return 0;
+        }
+        int r = (int) Math.ceil(radius), broken = 0;
+        BlockPos origin = BlockPos.containing(center);
+        float hardness = maxHardness(power);
+        for (BlockPos pos : BlockPos.betweenClosed(origin.offset(-r, Math.round(low), -r), origin.offset(r, (int) Math.ceil(high), r))) {
+            if (pos.distToCenterSqr(center.x, pos.getY() + 0.5, center.z) <= radius * radius && breakBlock(level, pos.immutable(), hardness)) {
+                broken++;
+            }
+        }
+        if (broken > 6) {
+            level.playSound(null, center.x, center.y + low, center.z, SoundEvents.GENERIC_EXPLODE, SoundSource.BLOCKS, 0.5f, 0.7f);
+        }
+        return broken;
+    }
+
     private static boolean breakBlock(ServerLevel level, BlockPos pos, float maxHardness) {
         BlockState state = level.getBlockState(pos);
         if (state.isAir() || !state.getFluidState().isEmpty() || state.hasBlockEntity()) {

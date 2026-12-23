@@ -24,7 +24,7 @@ rising through it), drawn round the user in the world, so you stand inside it in
 - **Weapons by pattern** (137-141): see the table of patterns. The Susanoo key is the weapon's own art.
 - **Rules** (142-146): jutsu are cast from inside; crew mates within 2.5 blocks are inside too (stage 2+); a blow past
   its strength cracks it: it has its own health (60 / 140 / 260), the armour rebuilds only when raised again; genjutsu,
-  gaze and sound still pass; no pain in the cells (owner); it breaks blocks only if `eyes.susanooBreaksBlocks` (off).
+  gaze and sound still pass; no pain in the cells (owner); the first three stages break blocks only if `eyes.susanooBreaks` is `always` (since 0.56.0; the default `whole` lets the giants with legs do it).
 - **Lowering it**: crouch + its key goes down a stage; at the ribs it lets go. **Worn close** (149, Madara): hold guard
   while raising it (or crouch at stage 3): armour on your own body, stage-2 defence, half the drain, no giant blows.
 - **Colour** (147): one per user; the **colour seal** (an ink sac and four dyes, anywhere in the grid) changes it. A transplanted pair of eyes brings

@@ -21,6 +21,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.RenderLevelStageEvent;
+import net.minecraftforge.client.event.RenderLivingEvent;
 import net.minecraftforge.client.event.RenderPlayerEvent;
 import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -43,8 +44,7 @@ import java.util.Set;
 public final class SusanooRenderer {
     /** Not drawn further off than this, by stage. */
     private static final double[] SIGHT = {0, 120, 150, 180, 260, 400};
-    /** Ticks a stage takes to form (index = stage), and any takes to come apart. */
-    private static final float[] FORM = {1, 30, 34, 44, 60, 80};
+    /** Ticks any takes to come apart. */
     private static final float FADE = 22f;
     /** In your own first person: what's round your eyes is faint, and what would sit on them isn't drawn. */
     private static final float OWN_SOLID = 0.5f;
@@ -81,7 +81,7 @@ public final class SusanooRenderer {
             }
             Entity entity = mc.level.getEntity(entry.getKey());
             if (entity instanceof LivingEntity living) {
-                Vec3 at = entity.getPosition(partial);
+                Vec3 at = entity.getPosition(partial).add(0, ClientSusanoo.step(entry.getKey(), partial), 0);
                 float size = settle(mesh, state, living, at, eye, partial, now);
                 double most = SIGHT[state.stage], wide = 6 * size + (state.stage >= 5 ? 14 : 3), tall = SusanooShape.HEIGHT[state.stage] * 1.35 + 2;
                 if (at.distanceToSqr(eye) > most * most || !event.getFrustum().isVisible(new AABB(at.x - wide, at.y - 1, at.z - wide, at.x + wide, at.y + tall, at.z + wide))) {
@@ -104,6 +104,7 @@ public final class SusanooRenderer {
     /** Eases what changes from frame to frame; returns how big it is drawn now. */
     private static float settle(GiantMesh mesh, ClientSusanoo.State s, LivingEntity entity, Vec3 at, Vec3 eye, float partial, long now) {
         float time = now + partial;
+        s.shown = SusanooShape.build(s.built, s.worn ? Math.min(s.stage, Susanoo.WARRIOR) : s.stage, partial);
         long millis = net.minecraft.Util.getMillis();
         float dt = s.lastFrame == 0 ? 1f : Math.min(5f, (millis - s.lastFrame) / 50f); // in ticks
         s.lastFrame = millis;
@@ -114,7 +115,7 @@ public final class SusanooRenderer {
         // so large a body turns a moment after the eyes do
         s.yaw = Float.isNaN(s.yaw) || s.worn ? want : s.yaw + Mth.wrapDegrees(want - s.yaw) * (1f - (float) Math.pow(s.stage >= 4 ? 0.74 : 0.6, dt));
 
-        float scale = Mth.lerp(smooth(formed(s, s.stage, time)), SusanooShape.SCALE[s.stage - 1], SusanooShape.SCALE[s.stage]);
+        float scale = Mth.lerp(smooth(s.shown - Mth.floor(s.shown)), SusanooShape.SCALE[Mth.floor(s.shown)], SusanooShape.SCALE[Math.min(SusanooShape.SCALE.length - 1, Mth.floor(s.shown) + 1)]);
         scale = Mth.lerp(smooth(s.wornAmount), scale, SusanooShape.WORN);
         scale *= entity.getDimensions(Pose.STANDING).height / 1.8f; // crouching doesn't shrink it
         if (s.wornAmount < 0.5f) {
@@ -126,7 +127,7 @@ public final class SusanooRenderer {
             scale *= s.roomShown;
         }
         s.body.step(at, s.yaw, entity.onGround() || !(entity instanceof net.minecraft.world.entity.player.Player) && Math.abs(entity.getDeltaMovement().y) < 0.1, dt / 20f, Math.max(0.5f, scale), s.stage >= 4);
-        s.heart = s.stage >= 4 && !s.worn ? SusanooShape.HEART[s.stage - 1] + (SusanooShape.HEART[s.stage] - SusanooShape.HEART[s.stage - 1]) * smooth(formed(s, s.stage, time)) : 0f;
+        s.heart = s.worn ? 0f : SusanooShape.heart(s.shown);
         s.heart *= s.gone < 0 ? 1f : 1f - smooth(Mth.clamp((time - s.gone) / 10f, 0f, 1f));
         if (s.rig == null) {
             s.rig = new Rig(mesh);
@@ -134,14 +135,14 @@ public final class SusanooRenderer {
         return scale;
     }
 
-    private static float formed(ClientSusanoo.State s, int stage, float time) {
-        return stage <= 0 ? 1f : s.stage >= stage ? Mth.clamp((time - s.since[stage]) / FORM[stage], 0f, 1f) : 0f;
+    private static float formed(ClientSusanoo.State s, int stage) {
+        return Mth.clamp(s.shown - (stage - 1), 0f, 1f);
     }
 
     private static GiantPass.Figure giant(GiantMesh mesh, Matrix4f view, LivingEntity entity, ClientSusanoo.State s, Vec3 off, float scale, float partial, boolean own) {
         float time = ClientSusanoo.now() + partial;
         float going = s.gone < 0 ? 0f : Mth.clamp((time - s.gone) / FADE, 0f, 1f);
-        float legs = smooth(formed(s, 4, time)), tick = time - s.moveSince;
+        float legs = smooth(formed(s, 4)), tick = time - s.moveSince;
         boolean worn = s.wornAmount > 0.5f;
 
         GiantPose.Now pose = new GiantPose.Now();
@@ -149,12 +150,12 @@ public final class SusanooRenderer {
         pose.tick = tick;
         pose.seconds = time / 20f;
         pose.guard = s.guardAmount;
-        pose.armed = s.stage >= 3 && formed(s, 3, time) > 0.6f;
+        pose.armed = s.stage >= 3 && formed(s, 3) > 0.6f;
         pose.holding = s.holding && s.move != SusanooMove.HURL && tick < Susanoo.HOLD_TICKS + s.move.ticks;
         pose.arms = s.arms;
         pose.headPitch = worn ? 0f : entity.getViewXRot(partial) * Mth.DEG_TO_RAD;
         pose.legs = legs;
-        pose.wings = smooth(Mth.clamp(formed(s, 5, time) * 1.6f - 0.3f, 0f, 1f));
+        pose.wings = smooth(Mth.clamp(formed(s, 5) * 1.6f - 0.3f, 0f, 1f));
         pose.flying = s.stage >= 5 && s.body.sinceGround() > 0.4f;
         Rig rig = s.rig;
         rig.rest();
@@ -176,7 +177,7 @@ public final class SusanooRenderer {
         f.fall = going;
         f.cracks = s.broken && going > 0 ? 1f : Mth.clamp((88 - s.health) / 88f, 0f, 1f);
         f.solid = (own ? OWN_SOLID : 1f) * (1f - going * going * going);
-        f.flames = own ? 0.45f : 1f;
+        f.flames = !own ? 1f : s.stage >= 4 ? 0.3f : 0.45f;
         view.transformDirection(s.body.drag, f.wind);
         view.transformPosition((float) off.x, (float) off.y, (float) off.z, f.feet);
         view.transformDirection(0, 1, 0, f.up);
@@ -188,14 +189,14 @@ public final class SusanooRenderer {
             if (worn && layer != 3) {
                 continue;
             }
-            float grow = formed(s, layer, time);
+            float grow = formed(s, layer);
             for (int bone = 0; bone < mesh.names.length; bone++) {
                 VertexBuffer part = mesh.part(layer, bone);
                 String name = mesh.names[bone];
-                if (part == null || worn && !WORN.contains(name) || own && OWN_HIDDEN.contains(name) || name.startsWith("w_") && !shown.contains(name)) {
+                if (part == null || worn && !WORN.contains(name) || own && (OWN_HIDDEN.contains(name) || s.stage >= 4 && name.startsWith("rib")) || name.startsWith("w_") && !shown.contains(name)) {
                     continue;
                 }
-                f.add(part, rig.place(bone), grow);
+                f.add(part, rig.place(bone), name.startsWith("w_") ? Math.min(grow, Mth.clamp((time - s.armedAt) / 14f, 0f, 1f)) : grow);
             }
         }
         return f;
@@ -297,7 +298,7 @@ public final class SusanooRenderer {
         float heart = event.isCanceled() ? 0f : ClientSusanoo.heart(event.getEntity().getId());
         if (heart > 0f) {
             event.getPoseStack().pushPose();
-            event.getPoseStack().translate(0, heart, 0);
+            event.getPoseStack().translate(0, heart + ClientSusanoo.step(event.getEntity().getId(), event.getPartialTick()), 0);
             LIFTED.add(event.getEntity().getId());
         }
     }
@@ -305,6 +306,24 @@ public final class SusanooRenderer {
     @SubscribeEvent
     public static void lowerUser(RenderPlayerEvent.Post event) {
         if (LIFTED.remove((Integer) event.getEntity().getId())) {
+            event.getPoseStack().popPose();
+        }
+    }
+
+    /** The same for a ninja in its own. */
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    public static void liftNinja(RenderLivingEvent.Pre<?, ?> event) {
+        float heart = event.isCanceled() || event.getEntity() instanceof net.minecraft.world.entity.player.Player ? 0f : ClientSusanoo.heart(event.getEntity().getId());
+        if (heart > 0f) {
+            event.getPoseStack().pushPose();
+            event.getPoseStack().translate(0, heart + ClientSusanoo.step(event.getEntity().getId(), event.getPartialTick()), 0);
+            LIFTED.add(event.getEntity().getId());
+        }
+    }
+
+    @SubscribeEvent
+    public static void lowerNinja(RenderLivingEvent.Post<?, ?> event) {
+        if (!(event.getEntity() instanceof net.minecraft.world.entity.player.Player) && LIFTED.remove((Integer) event.getEntity().getId())) {
             event.getPoseStack().popPose();
         }
     }
