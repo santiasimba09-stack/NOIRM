@@ -82,10 +82,12 @@ public class SharinganEyesLayer<T extends LivingEntity, M extends HumanoidModel<
             return;
         }
         int stage = entity instanceof SparringNinja ninja ? ninja.activeSharinganStage() : ClientPowers.eyeStage(entity.getId());
-        boolean byakugan = entity instanceof SparringNinja ninja ? ninja.byakuganActive() : ClientPowers.byakugan(entity.getId());
+        int held = com.noirm.client.eyes.ClientGaze.heldStage(entity.getId());
+        stage = held > 0 ? held : stage; // a held mind shows its holder's eyes
+        boolean byakugan = held == 0 && entity instanceof SparringNinja n ? n.byakuganActive() : ClientPowers.byakugan(entity.getId());
         float strain = entity instanceof SparringNinja ninja ? ninja.eyeStrain() : ClientPowers.eyeStrain(entity.getId());
         boolean eyes = stage > 0 || byakugan;
-        int mangekyo = !eyes ? 0 : entity instanceof SparringNinja ninja ? ninja.mangekyoLook() : ClientPowers.mangekyoLook(entity.getId());
+        int mangekyo = !eyes || held > 0 ? 0 : entity instanceof SparringNinja ninja ? ninja.mangekyoLook() : ClientPowers.mangekyoLook(entity.getId());
         int style = eyeStyle(entity);
         float opening = EyeMarks.opening(entity, !eyes ? 0 : mangekyo != 0 ? 16 + mangekyo : byakugan ? 8 : stage);
         poseStack.pushPose();

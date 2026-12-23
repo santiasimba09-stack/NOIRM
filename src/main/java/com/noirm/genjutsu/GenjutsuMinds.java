@@ -59,6 +59,10 @@ public final class GenjutsuMinds {
         final Vec3 decoy;
         Vec3 phantom;
         long nextMove;
+        /** The one thing in a player's scene that is wrong, how long they have looked at it, and how many dreams lie under this one. */
+        Vec3 wrong;
+        int stared;
+        int under;
         /** Where a wandering victim is drifting (radians); NaN until its first step. */
         double heading = Double.NaN;
 
@@ -82,7 +86,7 @@ public final class GenjutsuMinds {
      * has no scene (the caller falls back to its old look).
      */
     public static boolean enter(LivingEntity caster, LivingEntity victim, ResourceLocation jutsu, int ticks, Vec3 decoy) {
-        ResourceLocation sceneId = GenjutsuScenes.sceneFor(jutsu);
+        ResourceLocation sceneId = GenjutsuLook.sceneOf(caster, jutsu, GenjutsuScenes.sceneFor(jutsu));
         return sceneId != null && enterScene(caster, victim, sceneId, ticks, decoy);
     }
 
@@ -95,11 +99,14 @@ public final class GenjutsuMinds {
         long now = level.getGameTime();
         Caught caught = new Caught(caster, sceneId, scene, now, now + Math.max(1, ticks), decoy);
         MINDS.put(victim, caught);
+        caught.under = depth(caster);
         if (victim instanceof ServerPlayer player) {
+            caught.wrong = ticks < FINDABLE_TICKS || scene.timeScale() < 1f ? null : somewhereWrong(player);
+            Vec3 w = caught.wrong == null ? new Vec3(Double.NaN, 0, 0) : caught.wrong;
             int[] allies = scene.swapAllies() ? allies(player) : new int[0];
             Vec3 d = decoy == null ? new Vec3(Double.NaN, Double.NaN, Double.NaN) : decoy;
             NoirmNetwork.sendToPlayer(player, new GenjutsuPackets.Scene(sceneId.toString(), GenjutsuScenes.toJson(scene), ticks,
-                    caster == null ? -1 : caster.getId(), victim.getX(), victim.getY(), victim.getZ(), d.x, d.y, d.z, allies));
+                    caster == null ? -1 : caster.getId(), victim.getX(), victim.getY(), victim.getZ(), d.x, d.y, d.z, allies, w.x, w.y, w.z));
         } else if (victim instanceof Mob mob) {
             CombatSystem.stun(mob, MOB_STUN_TICKS);
             if (scene.reaction() != GenjutsuScene.Reaction.ATTACK_PHANTOMS || mob.getTarget() == caster) {
@@ -109,6 +116,61 @@ public final class GenjutsuMinds {
         }
         swirl(level, victim, 1.4f);
         return true;
+    }
+
+    /** A scene shorter than this has nothing to find; looked at this long, the wrong thing gives (a strike breaks it at once). */
+    public static final int FINDABLE_TICKS = 50, STARE_TICKS = 30;
+    static final double STARE = 0.975;
+
+    /** How many dreams {@code caster} hides under the first: a master's (Dream within a dream), an elite ninja's. */
+    private static int depth(LivingEntity caster) {
+        if (caster instanceof net.minecraft.world.entity.player.Player) {
+            return com.noirm.dojutsu.TomoeTree.has(caster, com.noirm.dojutsu.EyeSkill.DREAM_IN_DREAM) ? 1 : 0;
+        }
+        return caster != null && com.noirm.dojutsu.Sharingan.activeStage(caster) >= 3 && EyeDuel.elite(caster) ? 1 : 0;
+    }
+
+    /** Off to one side of where they look now, a little above or below their eyes. */
+    private static Vec3 somewhereWrong(ServerPlayer player) {
+        var random = player.getRandom();
+        double yaw = Math.toRadians(player.getYRot() + (random.nextBoolean() ? 1 : -1) * (70 + random.nextInt(100)));
+        double far = 6 + random.nextDouble() * 3;
+        return player.getEyePosition().add(-Math.sin(yaw) * far, random.nextDouble() * 2.6 - 0.6, Math.cos(yaw) * far);
+    }
+
+    /** Whose Sharingan holds {@code victim} in a scene, or null (no scene, or another kind of genjutsu). */
+    public static LivingEntity eyesBehind(LivingEntity victim) {
+        Caught caught = MINDS.get(victim);
+        return caught != null && caught.caster != null && com.noirm.dojutsu.Sharingan.activeStage(caught.caster) > 0 ? caught.caster : null;
+    }
+
+    public static boolean isTsukuyomi(LivingEntity victim) {
+        Caught caught = MINDS.get(victim);
+        return caught != null && caught.scene.timeScale() < 1f;
+    }
+
+    /** What is wrong in {@code victim}'s scene, or null. */
+    public static Vec3 wrongIn(LivingEntity victim) {
+        Caught caught = MINDS.get(victim);
+        return caught == null ? null : caught.wrong;
+    }
+
+    /** They found it: the scene breaks, unless there is another dream under it. */
+    private static void found(ServerPlayer player, Caught caught) {
+        release(player, true);
+        long left = caught.until - player.level().getGameTime();
+        if (caught.under > 0 && caught.caster != null && caught.caster.isAlive() && left > 20) {
+            ResourceLocation next = GenjutsuLook.another(caught.sceneId, player.getRandom());
+            if (enterScene(caught.caster, player, next, (int) Math.max(FINDABLE_TICKS + 20, left), null)) {
+                MINDS.get(player).under = caught.under - 1; // you only woke into the next one
+                return;
+            }
+        }
+        SpiritTechniques.releaseFrom(player);
+        message(player, Component.translatable("message.noirm.genjutsu.found"));
+        if (caught.caster != null) {
+            message(caught.caster, Component.translatable("message.noirm.genjutsu.woken", player.getDisplayName()));
+        }
     }
 
     /** The ids of {@code player}'s allies within 32 blocks (their crew, other players on their side). */
@@ -195,6 +257,14 @@ public final class GenjutsuMinds {
                 if (caught.caster != null) {
                     message(caught.caster, Component.translatable("message.noirm.genjutsu.woken", victim.getDisplayName()));
                 }
+                return;
+            }
+        }
+        if (victim instanceof ServerPlayer player && caught.wrong != null && age > 15) {
+            boolean on = player.getLookAngle().dot(caught.wrong.subtract(player.getEyePosition()).normalize()) > STARE;
+            caught.stared = on ? caught.stared + 1 : Math.max(0, caught.stared - 1);
+            if (on && (player.swinging || caught.stared >= STARE_TICKS)) {
+                found(player, caught);
                 return;
             }
         }

@@ -359,7 +359,7 @@ public final class JutsuCaster {
         }
         float paid = player.getAbilities().instabuild ? 0f : cost;
         if (def.cast() == CastType.TAP) {
-            int seals = com.noirm.run.RunRules.sealless(player) ? 0 // the Sealless gift: no seals at all
+            int seals = com.noirm.run.RunRules.sealless(player) || com.noirm.dojutsu.EyeFight.sameSeals(player, id) ? 0 // the Sealless gift: no seals at all
                     : com.noirm.master.MasterPerks.sealTicks(player, sealPhaseTicks(id, def)); // Swift Seals: faster hands
             if (seals == 0) {
                 execute(player, id, def, 1f); // no seals, or a reflex jutsu: at once
@@ -697,6 +697,7 @@ public final class JutsuCaster {
             return;
         }
         runBehavior(caster, id, def, charge, true, 0);
+        com.noirm.dojutsu.EyeFight.eyeJutsuUsed(caster, id);
         afterCast(caster, id, def);
         if (com.noirm.workshop.JutsuDesign.isCreation(id)) {
             com.noirm.workshop.Workshop.backlash(caster, id); // a strong creation tears at its user
@@ -969,13 +970,20 @@ public final class JutsuCaster {
         if (com.noirm.dojutsu.MangekyoAbility.KAMUI_PHASE.equals(id) && com.noirm.dojutsu.kamui.Kamui.isKamuiPhased(caster)) {
             return 0f; // turning solid again is free: only going intangible costs (docs/WAVE_EYES.md)
         }
-        float gaze = Sharingan.GENJUTSU.equals(id) && com.noirm.dojutsu.TomoeTree.rank(caster, com.noirm.dojutsu.EyeGrowth.Branch.HYPNOSIS) >= 2
+        float gaze = Sharingan.GENJUTSU.equals(id) && com.noirm.dojutsu.TomoeTree.has(caster, com.noirm.dojutsu.EyeSkill.DEEP_GAZE)
                 ? com.noirm.dojutsu.TomoeTree.GENJUTSU_COST : 1f;
+        gaze *= com.noirm.dojutsu.EyeFight.twinCost(caster, id);
         float cost = gaze * def.chakraCost() * (1.5f - 0.5f * affinity(caster, id, def)) * com.noirm.training.Supplementary.costMultiplier(caster);
         if (caster instanceof Player player) {
             ShinobiData data = ShinobiCapability.get(player).orElse(null);
             if (data != null) {
                 cost *= masterySaving(data.jutsu().masteryLevel(id));
+                if (data.jutsu().isCopied(id) && com.noirm.dojutsu.TomoeTree.has(player, com.noirm.dojutsu.EyeSkill.STEADY_HANDS)) {
+                    cost *= com.noirm.dojutsu.TomoeTree.COPIED_COST;
+                }
+                if (com.noirm.dojutsu.Mangekyo.isMangekyoJutsu(id) && com.noirm.dojutsu.TomoeTree.has(player, com.noirm.dojutsu.EyeSkill.DRY_EYES)) {
+                    cost *= com.noirm.dojutsu.TomoeTree.DRY_COST;
+                }
                 if (!com.noirm.workshop.JutsuDesign.isCreation(id)) {
                     cost *= com.noirm.arts.ShapeTraining.canonCost(data, def); // a shape you've trained
                 }
@@ -1004,7 +1012,9 @@ public final class JutsuCaster {
         }
         int mastery = caster instanceof Player player
                 ? ShinobiCapability.get(player).map(d -> d.jutsu().masteryLevel(id)).orElse(0) : 0;
-        return Math.round(def.cooldown() * masterySaving(mastery));
+        float rest = com.noirm.dojutsu.Mangekyo.isMangekyoJutsu(id) && com.noirm.dojutsu.TomoeTree.has(caster, com.noirm.dojutsu.EyeSkill.SECOND_LIGHT)
+                ? com.noirm.dojutsu.TomoeTree.SECOND_LIGHT : 1f;
+        return Math.round(def.cooldown() * masterySaving(mastery) * rest);
     }
 
     private static boolean isClanNature(ShinobiData data, JutsuDefinition def) {

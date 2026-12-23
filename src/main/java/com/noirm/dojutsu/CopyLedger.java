@@ -60,7 +60,7 @@ public final class CopyLedger {
         return switch (kind) {
             case ORDINARY -> WATCHES;
             case SECRET -> WATCHES_SECRET;
-            case KEKKEI -> TomoeTree.rank(player, EyeGrowth.Branch.INSIGHT) >= 4 ? WATCHES_KEKKEI / 2 : WATCHES_KEKKEI;
+            case KEKKEI -> TomoeTree.has(player, EyeSkill.BLOOD_SECRETS) ? WATCHES_KEKKEI / 2 : WATCHES_KEKKEI;
             case NEVER -> Integer.MAX_VALUE;
         };
     }
@@ -108,7 +108,7 @@ public final class CopyLedger {
             return false;
         }
         boolean first = line.watches == 0;
-        line.watches += TomoeTree.rank(watcher, EyeGrowth.Branch.INSIGHT) >= 3 ? 2 : 1;
+        line.watches += TomoeTree.has(watcher, EyeSkill.QUICK_STUDY) ? 2 : 1;
         data.markDirty();
         if (first) {
             com.noirm.master.Apprentices.progress(watcher, "copy", 1f); // Kakashi's copying lessons: seeing through it counts

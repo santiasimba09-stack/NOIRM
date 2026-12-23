@@ -164,7 +164,7 @@ public final class Mangekyo {
         if (eyes == null) {
             return 1f;
         }
-        return eyes.isEternal() ? ETERNAL_POWER : strainPower(eyes.strain());
+        return eyes.isEternal() ? ETERNAL_POWER * (TomoeTree.has(entity, EyeSkill.BOUNDLESS) ? TomoeTree.BOUNDLESS : 1f) : strainPower(eyes.strain());
     }
 
     public static float strainPower(float strain) {
@@ -203,6 +203,7 @@ public final class Mangekyo {
         float before = eyes.strain();
         boolean wasBlindLeft = eyes.isBlind(EyeSide.LEFT), wasBlindRight = eyes.isBlind(EyeSide.RIGHT);
         float taken = amount * (eyes.isTransplanted() ? TRANSPLANT_STRAIN : 1f) * com.noirm.training.Supplementary.strainMultiplier(data)
+                * (TomoeTree.has(player, EyeSkill.DRY_EYES) ? TomoeTree.DRY_EYES : 1f)
                 * com.noirm.traits.Perks.mult(data, com.noirm.traits.Perk.STRAIN); // the Uchiha curse; Uzumaki longevity
         for (EyeSide each : EyeSide.values()) {
             if ((side == null || side == each) && eyes.hasEye(each)) {

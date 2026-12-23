@@ -1,7 +1,7 @@
 package com.noirm.combat;
 
 import com.noirm.data.BodyMaps;
-import com.noirm.dojutsu.EyeGrowth;
+import com.noirm.dojutsu.EyeSkill;
 import com.noirm.dojutsu.Sharingan;
 import com.noirm.dojutsu.TomoeTree;
 import com.noirm.player.ShinobiCapability;
@@ -22,7 +22,7 @@ import java.util.Map;
 public final class MirrorStrike {
     public static final int WINDOW = 30, COOLDOWN = 200;
     public static final float CHAKRA = 15f;
-    /** The Body branch's third rank: this much harder, and half the wait. */
+    /** True mirror (the skill tree): this much harder, and half the wait. */
     public static final float BODY_DAMAGE = 1.3f;
     static final int RED = 0xE01018;
 
@@ -71,7 +71,7 @@ public final class MirrorStrike {
         if (move == null || state.riposte || !pay(entity)) {
             return;
         }
-        boolean body = TomoeTree.rank(entity, EyeGrowth.Branch.BODY) >= 3;
+        boolean body = TomoeTree.has(entity, EyeSkill.TRUE_MIRROR);
         READY_AT.put(entity, entity.level().getGameTime() + (body ? COOLDOWN / 2 : COOLDOWN));
         state.riposte = true;
         state.riposteMove = move;

@@ -416,28 +416,43 @@ public final class JutsuBehaviors {
     private static void genjutsu(JutsuContext ctx) {
         JutsuDefinition.Params p = ctx.params();
         LivingEntity caster = ctx.caster();
-        int hypnosis = com.noirm.dojutsu.Sharingan.GENJUTSU.equals(ctx.id())
-                ? com.noirm.dojutsu.TomoeTree.rank(caster, com.noirm.dojutsu.EyeGrowth.Branch.HYPNOSIS) : 0;
-        LivingEntity target = lookTarget(caster, p.range() + (hypnosis >= 1 ? com.noirm.dojutsu.TomoeTree.GENJUTSU_RANGE : 0f), 12);
+        boolean eyes = com.noirm.dojutsu.Sharingan.GENJUTSU.equals(ctx.id());
+        LivingEntity target = lookTarget(caster, p.range() + (eyes && tomoe(caster, com.noirm.dojutsu.EyeSkill.LONG_GAZE) ? com.noirm.dojutsu.TomoeTree.GENJUTSU_RANGE : 0f), 12);
         if (target == null) {
             message(caster, Component.translatable("message.noirm.genjutsu.no_target"));
             return;
         }
-        catchGaze(ctx, target, hypnosis);
-        if (hypnosis >= 3) { // the third rank holds a second mind beside the first
+        if (eyes) { // the Sharingan's own needs their eyes on yours; two open ones lock (docs/WAVE_BOTH_EYES.md)
+            com.noirm.genjutsu.GazePower.Contact contact = com.noirm.genjutsu.GazePower.contact(caster, target);
+            if (contact != com.noirm.genjutsu.GazePower.Contact.MET) {
+                message(caster, com.noirm.genjutsu.GazePower.told(contact, target));
+                return;
+            }
+            if (com.noirm.genjutsu.EyeDuel.would(caster, target)) {
+                com.noirm.genjutsu.EyeDuel.begin(caster, target, ctx.id());
+                return;
+            }
+        }
+        catchGaze(ctx, target, eyes);
+        if (eyes && tomoe(caster, com.noirm.dojutsu.EyeSkill.SECOND_MIND)) { // a second mind beside the first
             caster.level().getEntitiesOfClass(LivingEntity.class, target.getBoundingBox().inflate(com.noirm.dojutsu.TomoeTree.SECOND_MIND),
                             e -> e != target && e != caster && e.isAlive() && !com.noirm.ally.Crew.sameSide(caster, e)
                                     && (e instanceof net.minecraft.world.entity.monster.Enemy || e instanceof Player || e instanceof Mob m && m.getTarget() == caster)
-                                    && caster.hasLineOfSight(e))
-                    .stream().min(java.util.Comparator.comparingDouble(e -> e.distanceToSqr(target))).ifPresent(second -> catchGaze(ctx, second, hypnosis));
+                                    && caster.hasLineOfSight(e) && com.noirm.genjutsu.GazePower.contact(caster, e) == com.noirm.genjutsu.GazePower.Contact.MET)
+                    .stream().min(java.util.Comparator.comparingDouble(e -> e.distanceToSqr(target))).ifPresent(second -> catchGaze(ctx, second, true));
         }
     }
 
-    /** One mind caught, or not ({@code hypnosis}: the caster's rank in that branch of the tomoe tree). */
-    private static void catchGaze(JutsuContext ctx, LivingEntity target, int hypnosis) {
+    private static boolean tomoe(LivingEntity caster, com.noirm.dojutsu.EyeSkill skill) {
+        return com.noirm.dojutsu.TomoeTree.has(caster, skill);
+    }
+
+    /** One mind caught, or not ({@code eyes}: by the Sharingan's own genjutsu, which its skill tree sharpens). */
+    private static void catchGaze(JutsuContext ctx, LivingEntity target, boolean eyes) {
         JutsuDefinition.Params p = ctx.params();
         LivingEntity caster = ctx.caster();
-        float longer = hypnosis >= 2 ? com.noirm.dojutsu.TomoeTree.GENJUTSU_TIME : 1f;
+        boolean master = eyes && com.noirm.genjutsu.EyeDuel.elite(caster); // an elite ninja has practised far longer than you
+        float longer = eyes && tomoe(caster, com.noirm.dojutsu.EyeSkill.DEEP_GAZE) || master ? com.noirm.dojutsu.TomoeTree.GENJUTSU_TIME : 1f;
         int duration = Math.round(p.duration() * longer), stun = Math.round(p.stun() * longer);
         // A strong mind (perception, and willpower for players) may resist; an open Sharingan sees through
         // (except the Sharingan's own genjutsu: eye against eye, it comes down to the mind).
@@ -451,8 +466,9 @@ public final class JutsuBehaviors {
             message(caster, Component.translatable("message.noirm.genjutsu.seen_through", target.getDisplayName()));
             return;
         }
-        float chance = hypnosis >= 4 && SpiritTechniques.mind(target) < SpiritTechniques.mind(caster) ? 1f
+        float chance = eyes && tomoe(caster, com.noirm.dojutsu.EyeSkill.NO_ESCAPE) && SpiritTechniques.mind(target) < SpiritTechniques.mind(caster) ? 1f
                 : SpiritTechniques.genjutsuChance(caster, target, ctx.power());
+        chance = master ? Math.max(chance, 0.65f) : chance;
         DustParticleOptions red = new DustParticleOptions(new Vector3f(0.85f, 0.05f, 0.05f), 1.5f);
         if (caster.getRandom().nextFloat() >= chance) {
             JutsuEffects.particles(target, ParticleTypes.SMOKE, 15, 0.4, 0.02);

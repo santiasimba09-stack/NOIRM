@@ -749,7 +749,8 @@ public final class Susanoo {
         }
         boolean eternal = Mangekyo.isEternal(entity);
         state.ticks++;
-        int grow = eternal ? GROW_TICKS / 2 : GROW_TICKS;
+        boolean bond = TomoeTree.has(entity, EyeSkill.GUARDIAN_BOND);
+        int grow = eternal || bond ? GROW_TICKS / 2 : GROW_TICKS;
         if (state.stage < state.limit && state.ticks >= grow && !SusanooRoom.fits(entity, state.stage + 1)) {
             state.ticks = grow - 10; // it waits for the sky
             if (!state.told) {
@@ -770,7 +771,7 @@ public final class Susanoo {
                 Vfx.quake(level, entity.position(), 0.25f * state.stage, 18);
             }
         }
-        float drain = DRAIN_PER_SECOND[state.stage] * (eternal ? ETERNAL_DRAIN : 1f) * (state.worn ? WORN_DRAIN : 1f) / 20f;
+        float drain = DRAIN_PER_SECOND[state.stage] * (eternal ? ETERNAL_DRAIN : 1f) * (state.worn ? WORN_DRAIN : 1f) * (bond ? TomoeTree.BOND_DRAIN : 1f) / 20f;
         if (!pay(entity, drain)) {
             MangekyoAbilities.message(entity, Component.translatable("message.noirm.susanoo.collapses"));
             dismiss(entity);

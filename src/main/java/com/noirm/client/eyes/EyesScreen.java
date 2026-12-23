@@ -10,13 +10,13 @@ import com.noirm.client.ui.Ui;
 import com.noirm.client.ui.UiSounds;
 import com.noirm.combat.GarouStyle;
 import com.noirm.dojutsu.CopyLedger;
-import com.noirm.dojutsu.EyeGrowth.Branch;
 import com.noirm.dojutsu.EyeGrowth.Moment;
 import com.noirm.dojutsu.EyePackets;
 import com.noirm.dojutsu.EyeSync;
 import com.noirm.dojutsu.Sharingan;
 import com.noirm.dojutsu.SharinganAwakening;
 import com.noirm.dojutsu.TomoeTree;
+import com.noirm.genjutsu.GenjutsuLook;
 import com.noirm.vfx.VfxSettings;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
@@ -28,15 +28,15 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * The Eyes screen (sneak + the eye key): your eye, big and turning, with its tomoe and its strain; the tomoe tree; the
- * moments that bring a tomoe; and the ledger of everything the eyes have seen.
+ * The Eyes screen (sneak + the eye key): the skill tree, drawn as the eye itself ({@link EyeTreeView}); your eye, big and
+ * turning, with its tomoe, its strain and the look of its genjutsu; the moments that bring a tomoe; and the ledger of everything the eyes have seen.
  */
 public final class EyesScreen extends Screen implements NoirmStyled {
     private enum Tab { TREE, MOMENTS, LEDGER }
 
     private record Hit(int x, int y, int w, int h, Runnable act, Component tip) {}
 
-    private static final int MAX_W = 420, MAX_H = 236, SIDE = 128, ROW = 22;
+    private static final int MAX_W = 470, MAX_H = 316, SIDE = 128, ROW = 22;
     private static final int RED = 0xFFD02028;
     private static Tab tab = Tab.TREE;
 
@@ -45,6 +45,7 @@ public final class EyesScreen extends Screen implements NoirmStyled {
     private final List<Hit> hits = new ArrayList<>();
     private int left, top, w, h, scroll;
     private long openedAt = System.currentTimeMillis();
+    private final EyeTreeView tree = new EyeTreeView();
 
     public EyesScreen() {
         super(Component.translatable("screen.noirm.eyes"));
@@ -89,8 +90,11 @@ public final class EyesScreen extends Screen implements NoirmStyled {
                 : copies(now.copies());
         Ui.header(g, font, x, y, inner, "眼", Theme.SEAL, title, note, now.free() > 0 ? Theme.GOLD : Theme.TEXT_DIM);
         y += 24;
-        side(g, x, y, SIDE, top + h - Theme.S4 - y, now, mx, my);
-        int cx = x + SIDE + Theme.S4, cw = inner - SIDE - Theme.S4;
+        boolean whole = tab == Tab.TREE && now.stage() > 0; // the tree is an eye of its own and takes the whole panel
+        if (!whole) {
+            side(g, x, y, SIDE, top + h - Theme.S4 - y, now, mx, my);
+        }
+        int cx = whole ? x : x + SIDE + Theme.S4, cw = whole ? inner : inner - SIDE - Theme.S4;
         Tab[] tabs = Tab.values();
         for (int i = 0; i < tabs.length; i++) {
             Tab t = tabs[i];
@@ -105,7 +109,11 @@ public final class EyesScreen extends Screen implements NoirmStyled {
         }
         int cy = y + 21, ch = top + h - Theme.S4 - cy;
         switch (tab) {
-            case TREE -> tree(g, cx, cy, cw, ch, now, mx, my);
+            case TREE -> {
+                if (whole) {
+                    tree.render(g, font, cx, cy, cw, ch, mx, my, now);
+                }
+            }
             case MOMENTS -> moments(g, cx, cy, cw, ch, now);
             case LEDGER -> ledger(g, cx, cy, cw, ch, mx, my);
         }
@@ -178,6 +186,9 @@ public final class EyesScreen extends Screen implements NoirmStyled {
                 strain(g, tx, ty + 2, tw, eyes);
             }
         }
+        if (now.stage() > 0 && ty < y + sh - 66) {
+            looks(g, tx, y + sh - 64, tw, now, mx, my);
+        }
         boolean shown = VfxSettings.eyeIcons();
         int volume = VfxSettings.eyeVolume(), vy = y + sh - 32;
         Component loud = Component.translatable("screen.noirm.eyes.volume");
@@ -211,40 +222,27 @@ public final class EyesScreen extends Screen implements NoirmStyled {
 
     // ---------------------------------------------------------------- the tree
 
-    private void tree(GuiGraphics g, int x, int y, int tw, int th, EyePackets.Growth now, int mx, int my) {
-        int cols = Branch.values().length, gap = 4, cw = (tw - gap * (cols - 1)) / cols;
-        int rh = Math.min(38, (th - 14) / TomoeTree.MAX_RANK);
-        for (Branch branch : Branch.values()) {
-            int bx = x + branch.ordinal() * (cw + gap);
-            String key = "eyetree.noirm." + branch.key();
-            Ui.textCentered(g, font, Ui.fit(font, Component.translatable(key), cw).getString(), bx + cw / 2, y, Theme.TEXT);
-            int rank = ClientGrowth.rank(branch);
-            for (int i = 1; i <= TomoeTree.MAX_RANK; i++) {
-                int ry = y + 12 + (i - 1) * rh;
-                boolean has = rank >= i, next = rank == i - 1 && i <= now.ceiling() && now.free() > 0;
-                float hv = next ? hover.get(HoverTracker.key(3, branch.ordinal() * 8 + i), mx, my, bx, ry, cw, rh - 3) : 0f;
-                float pulse = next ? 0.5f + 0.5f * Mth.sin(System.currentTimeMillis() % 100000 / 260f) : 0f;
-                if (i > 1) { // the vein between two ranks
-                    g.fill(bx + cw / 2 - 1, ry - 3, bx + cw / 2 + 1, ry, has ? RED : Theme.HAIRLINE);
-                }
-                Ui.roundRect(g, bx, ry, cw, rh - 3, has ? Theme.mix(Theme.RAISED, RED, 0.34f) : Theme.mix(Theme.RAISED, Theme.RAISED_HOVER, hv));
-                if (next) {
-                    Ui.outline(g, bx, ry, cw, rh - 3, Theme.mix(Theme.HAIRLINE, Theme.GOLD, 0.35f + 0.65f * Math.max(hv, pulse)));
-                }
-                IrisArt.sharingan(g, bx + 11, ry + (rh - 3) / 2f, 7, Math.min(i, 3), i, has ? 1f : next ? 0.7f : 0.25f);
-                int color = has ? Theme.TEXT : next ? Theme.TEXT : Theme.TEXT_FAINT;
-                var lines = font.split(Component.translatable(key + "." + i), cw - 24);
-                int shown = Math.min(lines.size(), (rh - 4) / 9);
-                for (int l = 0; l < shown; l++) {
-                    g.drawString(font, lines.get(l), bx + 21, ry + (rh - 3 - shown * 9) / 2 + 1 + l * 9, color, false);
-                }
-                Component tip = Component.translatable(key + "." + i + ".tip");
-                if (!has && i > now.ceiling()) {
-                    tip = tip.copy().append("\n").append(Component.translatable(i > 3 ? "screen.noirm.eyes.needs_mangekyo" : "screen.noirm.eyes.needs_tomoe", i));
-                }
-                hits.add(new Hit(bx, ry, cw, rh - 3, next ? () -> ClientGrowth.take(branch) : null, tip));
+    /** Which of the four looks your genjutsu has: a row of four, the closed ones dark (docs/WAVE_BOTH_EYES.md). */
+    private int looks(GuiGraphics g, int x, int y, int tw, EyePackets.Growth now, int mx, int my) {
+        GenjutsuLook[] looks = GenjutsuLook.values();
+        g.drawString(font, Ui.fit(font, Component.translatable("screen.noirm.eyes.looks"), tw), x, y, Theme.TEXT_DIM, false);
+        y += 11;
+        int cw = (tw - 6) / looks.length;
+        String[] glyphs = {"鴉", "花", "水", "月"};
+        int[] tints = {0xFFD02028, 0xFFF08AB0, 0xFF5A80B0, 0xFFE05030};
+        for (GenjutsuLook look : looks) {
+            int i = look.ordinal(), bx = x + i * (cw + 2);
+            boolean open = look.stage() <= (now.mangekyo() ? 4 : now.stage()), on = now.look() == i;
+            float hv = hover.get(HoverTracker.key(5, i), mx, my, bx, y, cw, 18);
+            Ui.roundRect(g, bx, y, cw, 18, on ? Theme.mix(Theme.RAISED, tints[i], 0.5f) : Theme.mix(Theme.RAISED, Theme.RAISED_HOVER, open ? hv : 0));
+            Ui.textCentered(g, font, glyphs[i], bx + cw / 2, y + 5, open ? on ? Theme.TEXT : tints[i] : Theme.alpha(Theme.TEXT_FAINT, 0.5f));
+            Component tip = Component.translatable("genjutsu.noirm.look." + look.key());
+            if (!open) {
+                tip = tip.copy().append("\n").append(Component.translatable(look.stage() == 4 ? "screen.noirm.eyes.needs_mangekyo" : "screen.noirm.eyes.needs_tomoe", look.stage()));
             }
+            hits.add(new Hit(bx, y, cw, 18, open ? () -> ClientGrowth.look(look) : null, tip));
         }
+        return y + 20;
     }
 
     // ---------------------------------------------------------------- the moments
@@ -310,7 +308,16 @@ public final class EyesScreen extends Screen implements NoirmStyled {
                 return true;
             }
         }
+        if (tab == Tab.TREE && button == 0 && tree.press(mx, my)) {
+            return true;
+        }
         return super.mouseClicked(mx, my, button);
+    }
+
+    @Override
+    public boolean mouseReleased(double mx, double my, int button) {
+        tree.release();
+        return super.mouseReleased(mx, my, button);
     }
 
     @Override

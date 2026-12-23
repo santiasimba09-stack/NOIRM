@@ -1794,6 +1794,10 @@ public final class CombatSystem {
         // The redesign: move mastery, the style circle, Garou's exchanges and Monster Mode (both sides).
         damage *= FlowSystem.damageMultiplier(attacker, attackerState, attackerState.moveId, move, target) * FlowSystem.damageTaken(target, targetState);
         posture *= FlowSystem.postureMultiplier(attacker, attackerState, attackerState.moveId, move, target);
+        if (com.noirm.dojutsu.EyeFight.takeOpening(attacker, target)) { // the eyes found where the guard fails
+            damage *= com.noirm.dojutsu.TomoeTree.OPENING_DAMAGE;
+            posture *= com.noirm.dojutsu.TomoeTree.OPENING_POSTURE;
+        }
         return new Strike(damage * FightCore.damage(attackerState), posture * FightCore.posture(attackerState));
     }
 
@@ -1911,6 +1915,7 @@ public final class CombatSystem {
                 state.dodgeCounterFrom = enemy;
             }
             CombatEffects.perfectDodge(target);
+            com.noirm.dojutsu.EyeFight.perfect(target, attacker, true);
             if (attacker instanceof LivingEntity enemy && FightCore.rank(target) >= 0) {
                 FightCore.slipped(target, state, enemy);
             }
@@ -1948,6 +1953,7 @@ public final class CombatSystem {
             recordParriedBlow(livingAttacker, attackerState, defender);
             if (defender.level().getGameTime() - defenderState.guardStartTick <= PERFECT_PARRY) {
                 MirrorStrike.read(defender, livingAttacker, attackerState);
+                com.noirm.dojutsu.EyeFight.perfect(defender, livingAttacker, false);
             }
             addPosture(livingAttacker, attackerState, PARRY_POSTURE_DAMAGE);
             if (attackerState.phase != CombatPhase.STAGGER) {
@@ -2003,6 +2009,7 @@ public final class CombatSystem {
         }
         recordParriedBlow(attacker, attackerState, defender);
         MirrorStrike.read(defender, attacker, attackerState);
+        com.noirm.dojutsu.EyeFight.perfect(defender, attacker, false);
         attackerState.perceivedBy = -1;
         attackerState.counterArmed = false;
         attackerState.counterTicks = 0;

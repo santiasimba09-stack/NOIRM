@@ -1,0 +1,50 @@
+{
+  "duration": 140,
+  "sky": {
+    "top": "#F6D8E2",
+    "horizon": "#E58AA8",
+    "fog": "#F0BCCB",
+    "fog_start": 4,
+    "fog_end": 20
+  },
+  "ground": {
+    "kind": "water",
+    "color": "#F3D9E2",
+    "rim": "#FFFFFF",
+    "radius": 26
+  },
+  "tint": "#FFC8D8",
+  "tint_alpha": 0.08,
+  "figures": [
+    {
+      "type": "petal",
+      "count": 26,
+      "radius": 11,
+      "height": 7.5,
+      "color": "#F07FA6"
+    },
+    {
+      "type": "caster",
+      "count": 2,
+      "radius": 7,
+      "motion": "circle"
+    },
+    {
+      "type": "tree",
+      "count": 1,
+      "radius": 3,
+      "height": 9,
+      "color": "#3A2028"
+    }
+  ],
+  "sounds": {
+    "drone": true,
+    "heartbeat": 44,
+    "whispers": 70,
+    "muffle": 0.2,
+    "pitch": 0.8
+  },
+  "hud_flicker": 0.1,
+  "mob": "wander",
+  "shatter": "#FFE4EE"
+}

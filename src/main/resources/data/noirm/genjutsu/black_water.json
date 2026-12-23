@@ -1,0 +1,46 @@
+{
+  "duration": 160,
+  "sky": {
+    "top": "#010205",
+    "horizon": "#0C1624",
+    "fog": "#04070D",
+    "fog_start": 2,
+    "fog_end": 13
+  },
+  "ground": {
+    "kind": "none"
+  },
+  "tint": "#04101E",
+  "tint_alpha": 0.18,
+  "figures": [
+    {
+      "type": "sinking",
+      "radius": 22,
+      "height": 2.3,
+      "color": "#02040A"
+    },
+    {
+      "type": "tendril",
+      "count": 7,
+      "radius": 3.2,
+      "color": "#05070E"
+    },
+    {
+      "type": "phantom",
+      "count": 4,
+      "radius": 8,
+      "motion": "close_in",
+      "color": "#05080F"
+    }
+  ],
+  "sounds": {
+    "drone": true,
+    "heartbeat": 22,
+    "whispers": 50,
+    "muffle": 0.12,
+    "pitch": 0.6
+  },
+  "hud_flicker": 0.25,
+  "mob": "freeze",
+  "shatter": "#C8DCFF"
+}

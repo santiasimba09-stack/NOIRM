@@ -278,6 +278,7 @@ public final class PowersGameTests {
         caster.setCombatStats(60, 60);
         caster.setSharinganStage(3);
         lookAt(caster, target);
+        lookAt(target, caster); // the eyes have to meet (docs/WAVE_BOTH_EYES.md)
         helper.assertTrue(JutsuCaster.npcCast(caster, Sharingan.GENJUTSU, 1f), "an Uchiha with 2+ tomoe can cast it");
         // A genjutsu takes hold at most 95% of the time (SpiritTechniques.GENJUTSU_MAX_CHANCE): cast again
         // straight through its behaviour (no cooldown) until it does, as a weaker mind always ends up caught.

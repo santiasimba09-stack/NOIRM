@@ -4,6 +4,7 @@ import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.noirm.dojutsu.EyeGrowth;
+import com.noirm.dojutsu.EyeSkill;
 import com.noirm.dojutsu.Sharingan;
 import com.noirm.dojutsu.SharinganAwakening;
 import com.noirm.dojutsu.TomoeMoments;
@@ -53,10 +54,18 @@ public final class EyesCommand {
                     TomoeTree.reset(Cmd.data(ctx.getSource()));
                     return tree(ctx.getSource());
                 }));
-        for (EyeGrowth.Branch branch : EyeGrowth.Branch.values()) {
-            tree.then(Commands.literal(branch.key()).executes(ctx -> TomoeTree.take(Cmd.data(ctx.getSource()), branch) ? tree(ctx.getSource())
+        for (EyeSkill skill : EyeSkill.values()) {
+            tree.then(Commands.literal(skill.key()).executes(ctx -> TomoeTree.take(Cmd.data(ctx.getSource()), skill) ? tree(ctx.getSource())
                     : Cmd.fail(ctx.getSource(), "command.noirm.eyes.tree.no")));
         }
+        tree.then(Commands.literal("all").requires(s -> s.hasPermission(Cmd.CHEATS)).executes(ctx -> {
+            ShinobiData data = Cmd.data(ctx.getSource());
+            for (EyeSkill skill : EyeSkill.values()) {
+                data.eyes().growth().learn(skill);
+            }
+            data.markPowersDirty();
+            return tree(ctx.getSource());
+        }));
         return tree;
     }
 
@@ -76,8 +85,9 @@ public final class EyesCommand {
     private static int tree(CommandSourceStack source) throws CommandSyntaxException {
         EyeData eyes = Cmd.data(source).eyes();
         MutableComponent text = Component.translatable("command.noirm.eyes.tree", TomoeTree.free(eyes));
-        for (EyeGrowth.Branch branch : EyeGrowth.Branch.values()) {
-            text.append(" · ").append(Component.translatable("eyetree.noirm." + branch.key())).append(" " + eyes.growth().rank(branch));
+        for (EyeSkill.Path path : EyeSkill.Path.values()) {
+            long learned = java.util.Arrays.stream(EyeSkill.values()).filter(s -> s.path() == path && eyes.growth().has(s)).count();
+            text.append(" · ").append(Component.translatable("eyetree.noirm.path." + path.key())).append(" " + learned);
         }
         source.sendSuccess(() -> text, false);
         return 1;

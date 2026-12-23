@@ -92,6 +92,8 @@ public final class SpiritTechniques {
     public static final float NPC_KAI_CHANCE_PER_TIER = 0.12f;
     /** Kai helps a crew mate within this many blocks. */
     public static final double KAI_REACH = 5;
+    /** Kai against a Sharingan's genjutsu, at an even match; crouching, pain (this much health) does it for sure. */
+    public static final float KAI_AGAINST_EYES = 0.45f, PAIN = 2f;
     /** An NPC crew mate this close (blocks) to a caught friend for a second shakes them awake. */
     public static final double FRIEND_WAKE_REACH = 2.5;
     /** Every pull and push here stays under this speed (no one is thrown out of the fight). */
@@ -219,6 +221,20 @@ public final class SpiritTechniques {
         Vfx.burst(level, Vfx.ring(0xFFFFFF, 2f, 7), chest, 1, 0, 0);
         Vfx.burst(level, Vfx.glow(0xFFFFFF, SpiritVfx.YIN.core(), 0.6f, 0.1f, 4), chest, 1, 0, 0);
         level.playSound(null, caster.getX(), caster.getY(), caster.getZ(), SoundEvents.AMETHYST_CLUSTER_BREAK, SoundSource.PLAYERS, 1f, 1.4f);
+        LivingEntity eyes = com.noirm.genjutsu.GenjutsuMinds.eyesBehind(caster);
+        if (eyes != null && !caster.isShiftKeyDown()) { // the Sharingan's hold: only a clear mind shakes it off
+            float chance = Mth.clamp(KAI_AGAINST_EYES * mind(caster) / Math.max(1f, mind(eyes)), 0.1f, 0.9f);
+            if (com.noirm.genjutsu.GenjutsuMinds.isTsukuyomi(caster) || caster.getRandom().nextFloat() >= chance) {
+                JutsuBehaviors.message(caster, Component.translatable("message.noirm.genjutsu.kai_failed"));
+                return;
+            }
+        } else if (eyes != null && !com.noirm.genjutsu.GenjutsuMinds.isTsukuyomi(caster)) { // crouching: a bitten lip, and pain is real
+            caster.setHealth(Math.max(1f, caster.getHealth() - PAIN));
+            level.playSound(null, caster.getX(), caster.getY(), caster.getZ(), SoundEvents.PLAYER_HURT, SoundSource.PLAYERS, 0.8f, 1f);
+        } else if (eyes != null) {
+            JutsuBehaviors.message(caster, Component.translatable("message.noirm.genjutsu.kai_failed"));
+            return;
+        }
         if (releaseFrom(caster)) {
             JutsuBehaviors.message(caster, Component.translatable("message.noirm.genjutsu.released"));
             return;

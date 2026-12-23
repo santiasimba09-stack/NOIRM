@@ -1,0 +1,61 @@
+{
+  "duration": 180,
+  "sky": {
+    "top": "#0A0002",
+    "horizon": "#4A0408",
+    "fog": "#2A0306",
+    "fog_start": 8,
+    "fog_end": 38,
+    "moon": "#E01818",
+    "moon_size": 13
+  },
+  "ground": {
+    "kind": "ink",
+    "color": "#0B0305",
+    "rim": "#3A060A",
+    "radius": 36
+  },
+  "tint": "#500008",
+  "tint_alpha": 0.1,
+  "figures": [
+    {
+      "type": "house",
+      "count": 15,
+      "radius": 13,
+      "color": "#0C0507"
+    },
+    {
+      "type": "lantern",
+      "count": 12,
+      "radius": 9,
+      "height": 2.6,
+      "color": "#FF5A20"
+    },
+    {
+      "type": "phantom",
+      "count": 5,
+      "radius": 9,
+      "motion": "close_in",
+      "color": "#080204"
+    },
+    {
+      "type": "crow",
+      "count": 8,
+      "radius": 9,
+      "height": 4,
+      "motion": "circle",
+      "color": "#FFFFFF"
+    }
+  ],
+  "sounds": {
+    "drone": true,
+    "heartbeat": 26,
+    "whispers": 40,
+    "crows": 70,
+    "muffle": 0.2,
+    "pitch": 0.7
+  },
+  "hud_flicker": 0.25,
+  "mob": "attack_phantoms",
+  "shatter": "#FFC8C0"
+}

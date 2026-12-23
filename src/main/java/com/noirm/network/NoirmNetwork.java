@@ -11,7 +11,7 @@ import net.minecraftforge.network.simple.SimpleChannel;
 /** NOIRM's network channel: every packet between server and client is registered here. */
 public final class NoirmNetwork {
     /** Bump this when packets change, so mismatched client/server versions refuse to connect. */
-    private static final String PROTOCOL_VERSION = "70";
+    private static final String PROTOCOL_VERSION = "71";
 
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             Noirm.id("main"),
@@ -182,6 +182,7 @@ public final class NoirmNetwork {
         id = DuelPackets.register(CHANNEL, id); // the shared fight core (protocol 67)
         id = MistPackets.register(CHANNEL, id); // Silent Killing: the Hidden Mist, its ripples, spoken lines (protocol 68)
         id = com.noirm.dojutsu.EyePackets.register(CHANNEL, id); // the Sharingan wave (protocol 69)
+        id = com.noirm.genjutsu.GazePackets.register(CHANNEL, id); // the gaze wheel, held minds, duels, looking ahead (protocol 71)
     }
 
     /** Sends to every player within {@code radius} blocks of {@code at}. */

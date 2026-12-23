@@ -194,6 +194,44 @@ final class IrisArt {
         b.vertex(m, x, y, 0).color(c >> 16 & 0xFF, c >> 8 & 0xFF, c & 0xFF, (int) ((c >>> 24) * Mth.clamp(alpha, 0f, 1f))).endVertex();
     }
 
+    /** One strand of a living iris between two points given by angle and radius, thick in the middle, bending a little on its way. */
+    record Strand(float a0, float r0, float a1, float r1, float width, int from, int to) {}
+
+    /** Many strands at once (each is a curve of {@code steps} pieces). */
+    static void strands(GuiGraphics g, float cx, float cy, Iterable<Strand> all, float alpha) {
+        begin(g);
+        BufferBuilder b = Tesselator.getInstance().getBuilder();
+        Matrix4f m = g.pose().last().pose();
+        b.begin(VertexFormat.Mode.TRIANGLES, DefaultVertexFormat.POSITION_COLOR);
+        int steps = 8;
+        for (Strand s : all) {
+            float px = 0, py = 0, pw = 0;
+            int pc = s.from();
+            for (int i = 0; i <= steps; i++) {
+                float f = i / (float) steps, ease = f * f * (3 - 2 * f);
+                float a = Mth.lerp(ease, s.a0(), s.a1()), r = Mth.lerp(f, s.r0(), s.r1());
+                float x = cx + Mth.cos(a) * r, y = cy + Mth.sin(a) * r, w = s.width() * (0.45f + 0.55f * Mth.sin(f * Mth.PI));
+                int c = Theme.mix(s.from(), s.to(), f);
+                if (i > 0) {
+                    float dx = x - px, dy = y - py, len = Math.max(0.001f, Mth.sqrt(dx * dx + dy * dy));
+                    float nx = -dy / len, ny = dx / len;
+                    point(b, m, px + nx * pw, py + ny * pw, pc, alpha);
+                    point(b, m, px - nx * pw, py - ny * pw, pc, alpha);
+                    point(b, m, x - nx * w, y - ny * w, c, alpha);
+                    point(b, m, px + nx * pw, py + ny * pw, pc, alpha);
+                    point(b, m, x - nx * w, y - ny * w, c, alpha);
+                    point(b, m, x + nx * w, y + ny * w, c, alpha);
+                }
+                px = x;
+                py = y;
+                pw = w;
+                pc = c;
+            }
+        }
+        BufferUploader.drawWithShader(b.end());
+        end();
+    }
+
     /** A dark plate behind text, a thin line of {@code edge} above and below it. */
     static void plate(GuiGraphics g, int x, int y, int w, int h, int edge, float alpha) {
         int dark = Theme.alpha(0xFF08040A, 0.86f * alpha), line = Theme.alpha(edge, 0.8f * alpha);

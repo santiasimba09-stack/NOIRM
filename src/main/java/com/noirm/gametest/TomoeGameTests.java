@@ -12,9 +12,9 @@ import com.noirm.combat.MirrorStrike;
 import com.noirm.dojutsu.CopyLedger;
 import com.noirm.dojutsu.EyeData;
 import com.noirm.dojutsu.EyeGrowth;
-import com.noirm.dojutsu.EyeGrowth.Branch;
 import com.noirm.dojutsu.EyeGrowth.Moment;
 import com.noirm.dojutsu.EyePackets;
+import com.noirm.dojutsu.EyeSkill;
 import com.noirm.dojutsu.Insight;
 import com.noirm.dojutsu.Sharingan;
 import com.noirm.dojutsu.SharinganAwakening;
@@ -186,27 +186,33 @@ public final class TomoeGameTests {
         ShinobiData data = data(player);
         EyeData eyes = data.eyes();
         eyes.growth().setShockTicks(0);
-        helper.assertTrue(TomoeTree.free(eyes) == 1, "one point at the first tomoe");
-        helper.assertTrue(TomoeTree.take(data, Branch.BODY) && !TomoeTree.take(data, Branch.BODY), "one rank, then no point left");
+        helper.assertTrue(TomoeTree.free(eyes) == 2, "two points at the first tomoe, got " + TomoeTree.free(eyes));
+        helper.assertFalse(TomoeTree.take(data, EyeSkill.SHARP_TIMING), "the second ring waits for the second tomoe");
+        helper.assertTrue(TomoeTree.take(data, EyeSkill.LIGHT_FEET) && !TomoeTree.take(data, EyeSkill.LIGHT_FEET), "learned, once");
         Sharingan.advance(player, data, "x");
         Sharingan.advance(player, data, "x");
         eyes.growth().setShockTicks(0);
-        helper.assertTrue(TomoeTree.free(eyes) == 5, "six at the third, one spent: " + TomoeTree.free(eyes));
-        TomoeTree.take(data, Branch.BODY);
-        TomoeTree.take(data, Branch.BODY);
-        helper.assertFalse(TomoeTree.take(data, Branch.BODY), "the fourth rank needs a Mangekyō");
+        helper.assertTrue(TomoeTree.free(eyes) == 8, "nine at the third, one spent: " + TomoeTree.free(eyes));
+        helper.assertFalse(TomoeTree.take(data, EyeSkill.SPARE_BREATH), "a skill needs one that leads to it");
+        helper.assertTrue(TomoeTree.take(data, EyeSkill.SHARP_TIMING) && TomoeTree.take(data, EyeSkill.SPARE_BREATH), "either of the two before it will do");
+        helper.assertFalse(TomoeTree.take(data, EyeSkill.SLOW_WORLD), "the fourth ring needs a Mangekyō");
         eyes.setActive(false);
         helper.assertTrue(TomoeTree.window(player, 5) == 5, "closed eyes give nothing");
         eyes.setActive(true);
-        helper.assertTrue(TomoeTree.window(player, 5) == 5 + TomoeTree.WINDOW_TICKS, "the Body branch widens the windows");
+        helper.assertTrue(TomoeTree.window(player, 5) == 5 + TomoeTree.WINDOW_TICKS, "Sharp timing widens the windows");
         eyes.setSharinganXp(Sharingan.STAGE_XP[3] + TomoeTree.XP_PER_POINT);
-        helper.assertTrue(TomoeTree.free(eyes) == 4, "fights bring more points: " + TomoeTree.free(eyes));
+        helper.assertTrue(TomoeTree.free(eyes) == 7, "fights bring more points: " + TomoeTree.free(eyes));
 
         ShinobiData copy = new ShinobiData();
         copy.load(data.save());
-        helper.assertTrue(copy.eyes().growth().rank(Branch.BODY) == 3, "the tree is saved");
+        helper.assertTrue(copy.eyes().growth().has(EyeSkill.SPARE_BREATH) && copy.eyes().growth().spent() == 3, "the tree is saved");
+        net.minecraft.nbt.CompoundTag old = new net.minecraft.nbt.CompoundTag();
+        old.putIntArray("Ranks", new int[] {2, 0, 3});
+        EyeGrowth from = new EyeGrowth();
+        from.load(old);
+        helper.assertTrue(from.has(EyeSkill.EARLY_WARNING) && from.has(EyeSkill.TRUE_MIRROR) && !from.has(EyeSkill.LONG_GAZE), "the old tree's ranks become skills");
         TomoeTree.reset(data);
-        helper.assertTrue(TomoeTree.free(eyes) == 7, "a reset gives every point back");
+        helper.assertTrue(TomoeTree.free(eyes) == 10, "a reset gives every point back: " + TomoeTree.free(eyes));
         helper.succeed();
     }
 
@@ -298,12 +304,12 @@ public final class TomoeGameTests {
     public static void thePacketsSurviveTheWire(GameTestHelper helper) {
         Player player = uchiha(helper, 2);
         ShinobiData data = data(player);
-        TomoeTree.take(data, Branch.INSIGHT);
+        TomoeTree.take(data, EyeSkill.FAR_HANDS);
         EyePackets.Growth growth = EyePackets.Growth.of(data);
         FriendlyByteBuf buf = new FriendlyByteBuf(io.netty.buffer.Unpooled.buffer());
         growth.encode(buf);
-        helper.assertTrue(growth.same(EyePackets.Growth.decode(buf)) && buf.readableBytes() == 0, "the growth packet reads back whole");
-        helper.assertFalse(growth.same(EyePackets.Growth.of(new ShinobiData())), "and differs from a stranger's");
+        helper.assertTrue(growth.equals(EyePackets.Growth.decode(buf)) && buf.readableBytes() == 0, "the growth packet reads back whole");
+        helper.assertFalse(growth.equals(EyePackets.Growth.of(new ShinobiData())), "and differs from a stranger's");
         helper.succeed();
     }
 

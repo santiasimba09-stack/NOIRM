@@ -138,9 +138,10 @@ public final class CommandGuide {
                 .add("workshop_scroll", "/noirm workshop scroll <number>", "/noirm workshop scroll 1", false);
         section("eyes")
                 .add("show", "/noirm eyes", "/noirm eyes", false)
-                .add("tree", "/noirm eyes tree [insight|hypnosis|body]", "/noirm eyes tree insight", false)
+                .add("tree", "/noirm eyes tree [skill]", "/noirm eyes tree far_hands", false)
                 .add("ledger", "/noirm eyes ledger", "/noirm eyes ledger", false)
                 .add("clear", "/noirm eyes clear", "/noirm eyes clear", true)
+                .add("tree_all", "/noirm eyes tree all", "/noirm eyes tree all", true)
                 .add("tree_reset", "/noirm eyes tree reset", "/noirm eyes tree reset", true)
                 .add("awaken", "/noirm eyes awaken", "/noirm eyes awaken", true)
                 .add("moment", "/noirm eyes moment <loss|payback|last_stand|untouched|shield|eye_to_eye>", "/noirm eyes moment last_stand", true)

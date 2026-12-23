@@ -81,7 +81,7 @@ public final class Sharingan {
     /** Perception multiplier from the active Sharingan. */
     public static float perceptionMultiplier(LivingEntity entity) {
         return 1f + (0.25f * activeStage(entity)) * eyeShare(entity) + Mangekyo.perceptionBonus(entity)
-                + (TomoeTree.rank(entity, EyeGrowth.Branch.BODY) >= 4 ? TomoeTree.PERCEPTION : 0f);
+                + (TomoeTree.has(entity, EyeSkill.SLOW_WORLD) ? TomoeTree.PERCEPTION : 0f);
     }
 
     /** The eye toggle key (G): opens or closes whichever dōjutsu the player has. */

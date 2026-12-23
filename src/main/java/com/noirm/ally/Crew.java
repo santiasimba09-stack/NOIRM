@@ -74,6 +74,10 @@ public final class Crew {
      * leader's; a shadow clone is on its owner's side.
      */
     public static UUID sideOf(LivingEntity entity) {
+        UUID held = com.noirm.genjutsu.MindControl.holder(entity);
+        if (held != null) {
+            return held; // a mind held by a Sharingan fights for whoever holds it
+        }
         if (entity instanceof ShadowClone clone) {
             UUID owner = clone.ownerId().orElse(null);
             if (owner == null) {
