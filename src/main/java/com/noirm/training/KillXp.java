@@ -117,6 +117,7 @@ public final class KillXp {
         enemy.getPersistentData().putBoolean(REWARDED_TAG, true);
         boolean sim = com.noirm.science.Simulator.isCopy(enemy); // a simulator copy: a share of the XP, only below the sim cap
         if (!sim) {
+            com.noirm.dojutsu.TomoeMoments.won(player, enemy);
             com.noirm.progress.DefeatTrigger.defeated(player, com.noirm.bounty.NinjaClass.code(enemy)); // "Path of the Shinobi"
         }
         FightLog log = data.training().fight();

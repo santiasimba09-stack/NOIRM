@@ -34,9 +34,11 @@ public final class EyeHud {
         if (mc.options.hideGui || mc.player == null || mc.screen instanceof ChatScreen) {
             return; // out of the way of the chat box, which opens over the same corner
         }
+        keyCard(g, mc, width, height);
         EyeSync.EyeState s = ClientEyes.state();
-        boolean eyes = s.left().present() || s.right().present();
-        if (!eyes && !s.inside()) {
+        boolean eyes = (s.left().present() || s.right().present()) && com.noirm.vfx.VfxSettings.eyeIcons();
+        com.noirm.dojutsu.EyePackets.Growth growth = ClientGrowth.now();
+        if (!eyes && !s.inside() && growth.shockSeconds() == 0) {
             return; // no Sharingan: only someone held in a Kamui gets a line (the time until they're let out)
         }
         float t = mc.player.tickCount + partialTick;
@@ -52,6 +54,13 @@ public final class EyeHud {
         }
         int textX = eyes ? x + 2 * W + GAP + 5 : x;
         int line = y + 1;
+        if (growth.shockSeconds() > 0) { // the timing shock, with the time it still lasts
+            g.drawString(mc.font, Component.translatable("hud.noirm.eyes.shock", EyesScreen.clock(growth.shockSeconds())), textX, y - 10, 0xE8A050, true);
+        } else if (System.currentTimeMillis() - ClientGrowth.changedAt() < NOTE_MS && (growth.free() > 0 || growth.waiting())) {
+            g.drawString(mc.font, growth.waiting() ? Component.translatable("hud.noirm.eyes.waiting")
+                    : Component.translatable("hud.noirm.eyes.points", growth.free(), com.noirm.client.PowerKeys.SHARINGAN.getTranslatedKeyMessage()),
+                    textX, y - 10, growth.waiting() ? 0xF06050 : 0xE8C060, true);
+        }
         if (s.phaseTicks() > 0) {
             g.drawString(mc.font, Component.translatable("hud.noirm.eyes.intangible", s.phaseTicks() / 20), textX, line, 0xB8B8F0, true);
             line += 10;
@@ -64,6 +73,36 @@ public final class EyeHud {
         if ((s.stored() > 0 || s.captives() > 0) && line < y + H + 4) {
             g.drawString(mc.font, Component.translatable("hud.noirm.eyes.holding", s.captives(), s.stored()), textX, line, 0x8A8AA8, true);
         }
+    }
+
+    /** How long a note about free points or a missing moment stays by the icons. */
+    private static final int NOTE_MS = 9000;
+    private static long cardSince;
+
+    /** Your eyes have opened and you have never pressed the eye key: the card that shows it (question 30). */
+    private static void keyCard(GuiGraphics g, Minecraft mc, int width, int height) {
+        boolean show = ClientGrowth.now().card() && (ClientEyes.state().active() || com.noirm.client.ClientCombat.isCombatMode()) && mc.screen == null;
+        long now = System.currentTimeMillis();
+        if (!show) {
+            cardSince = 0;
+            return;
+        }
+        if (cardSince == 0) {
+            cardSince = now;
+        }
+        float in = com.noirm.client.ui.Anim.easeOutBack(Mth.clamp((now - cardSince) / 260f, 0f, 1f));
+        Component text = Component.translatable("hud.noirm.eyes.card");
+        String key = com.noirm.client.PowerKeys.SHARINGAN.getTranslatedKeyMessage().getString().toUpperCase(java.util.Locale.ROOT);
+        int keyW = Math.max(18, mc.font.width(key) + 10);
+        int w = keyW + mc.font.width(text) + 26, h = 30;
+        int x = (width - w) / 2, y = Math.round(height * 0.62f + (1 - in) * 30);
+        com.noirm.client.ui.Ui.panel(g, x, y, w, h);
+        float press = 0.5f + 0.5f * Mth.sin(now % 100000 / 180f);
+        int down = press > 0.8f ? 1 : 0; // the key bobs, as if tapped
+        com.noirm.client.ui.Ui.roundRect(g, x + 8, y + 7 + 2, keyW, 16, 0xFF4A0A0E);
+        com.noirm.client.ui.Ui.roundRect(g, x + 8, y + 6 + down, keyW, 16, com.noirm.client.ui.Theme.mix(0xFF8E1820, 0xFFD8262E, press));
+        g.drawString(mc.font, key, x + 8 + (keyW - mc.font.width(key)) / 2, y + 10 + down, 0xFFFFF0E8, false);
+        g.drawString(mc.font, text, x + keyW + 16, y + 11, com.noirm.client.ui.Theme.TEXT, false);
     }
 
     private static void drawEye(GuiGraphics g, int x, int y, EyeSync.EyeState s, EyeSide side, float t) {

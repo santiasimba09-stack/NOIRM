@@ -472,7 +472,7 @@ public final class FlowSystem {
     /** As above, against {@code target} (null: the fight's partner). */
     public static float damageMultiplier(LivingEntity attacker, CombatState state, ResourceLocation moveId, CombatMove move,
                                          LivingEntity target) {
-        float spent = state.fight == null ? 1f : state.fight.spent(attacker.level().getGameTime());
+        float spent = (state.fight == null ? 1f : state.fight.spent(attacker.level().getGameTime())) * state.mirrorPower;
         if (move.flow().isEmpty() && hooks(attacker) == FlowHooks.NONE) {
             return spent;
         }

@@ -46,7 +46,8 @@ public final class ClanJutsu {
         }
         if (caster instanceof Player player) {
             return ShinobiCapability.get(player).map(d -> d.identity().clanJutsu().contains(id)
-                    || allowedFor(d.identity().clanId(), id) || com.noirm.dna.Genome.allowsJutsu(d, id)).orElse(false);
+                    || allowedFor(d.identity().clanId(), id) || com.noirm.dna.Genome.allowsJutsu(d, id)
+                    || d.jutsu().isCopied(id) && d.eyes().sharinganStage() > 0).orElse(false); // read by a Sharingan (F73)
         }
         if (caster instanceof SparringNinja ninja) {
             return allowedFor(ninja.clanId(), id) || !ninja.secondClanId().isEmpty()

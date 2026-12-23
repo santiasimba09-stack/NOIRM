@@ -69,6 +69,10 @@ public class SharinganEyesLayer<T extends LivingEntity, M extends HumanoidModel<
         if (entity.isInvisible() || (GoreClient.severed(entity.getId()) & 1) != 0) { // invisible, or the head is gone
             return;
         }
+        if (entity == net.minecraft.client.Minecraft.getInstance().player && com.noirm.client.eyes.AwakeningScene.eyesShut()) {
+            drawLids(poseStack, buffers, light, entity, IRIS[eyeStyle(entity)]);
+            return;
+        }
         int stage = entity instanceof SparringNinja ninja ? ninja.activeSharinganStage() : ClientPowers.eyeStage(entity.getId());
         boolean byakugan = entity instanceof SparringNinja ninja ? ninja.byakuganActive() : ClientPowers.byakugan(entity.getId());
         if (stage <= 0 && !byakugan) {
@@ -145,6 +149,33 @@ public class SharinganEyesLayer<T extends LivingEntity, M extends HumanoidModel<
             if (donor >= 0) {
                 disc(poseStack, consumer, side * iris[0], iris, -4.03f, donor, 45f - spin);
             }
+        }
+    }
+
+    /** Eyes held shut (the moment before a Sharingan first opens): lids in the face's own skin, a dark lash line under them. */
+    private void drawLids(PoseStack poseStack, MultiBufferSource buffers, int light, T entity, float[] iris) {
+        PlayerLook look = entity instanceof Player player ? PlayerSkins.lookFor(player) : null;
+        int skin = look == null ? 0xD8A482 : look.color(PlayerLook.Tone.SKIN);
+        poseStack.pushPose();
+        getParentModel().head.translateAndRotate(poseStack);
+        VertexConsumer out = buffers.getBuffer(LIDS);
+        for (int side = -1; side <= 1; side += 2) {
+            patch(poseStack, out, side * iris[0], -4.25f, -2.75f, 1.15f, -4.04f, skin, 0.92f, light);
+            patch(poseStack, out, side * iris[0], -3.12f, -2.84f, 1.05f, -4.05f, skin, 0.18f, light);
+        }
+        poseStack.popPose();
+    }
+
+    private static final RenderType LIDS = RenderType.entityCutoutNoCull(new net.minecraft.resources.ResourceLocation("textures/misc/white.png"));
+
+    private static void patch(PoseStack poseStack, VertexConsumer out, float x, float top, float bottom, float half, float z, int color, float shade, int light) {
+        Matrix4f pose = poseStack.last().pose();
+        Matrix3f normal = poseStack.last().normal();
+        int r = (int) ((color >> 16 & 0xFF) * shade), g = (int) ((color >> 8 & 0xFF) * shade), b = (int) ((color & 0xFF) * shade);
+        float[][] at = {{x - half, top}, {x - half, bottom}, {x + half, bottom}, {x + half, top}};
+        for (float[] p : at) {
+            out.vertex(pose, p[0] / 16f, p[1] / 16f, z / 16f).color(r, g, b, 255).uv(0.5f, 0.5f).overlayCoords(OverlayTexture.NO_OVERLAY)
+                    .uv2(light).normal(normal, 0, 0, -1).endVertex();
         }
     }
 

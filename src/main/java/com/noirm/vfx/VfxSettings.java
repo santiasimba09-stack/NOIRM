@@ -58,9 +58,11 @@ public final class VfxSettings {
 
     private static ForgeConfigSpec.EnumValue<Intensity> INTENSITY;
     private static ForgeConfigSpec.IntValue DISTANCE;
+    private static ForgeConfigSpec.BooleanValue EYE_ICONS;
 
     private static volatile Intensity intensity = Intensity.HIGH;
     private static volatile int distance = DEFAULT_DISTANCE;
+    private static volatile boolean eyeIcons = true;
 
     private VfxSettings() {}
 
@@ -70,6 +72,7 @@ public final class VfxSettings {
                 .defineEnum("vfxIntensity", Intensity.HIGH);
         DISTANCE = builder.comment("Effects on other players and NPCs this close (blocks) are drawn at your intensity; farther ones at LOW.")
                 .defineInRange("vfxFullDistance", DEFAULT_DISTANCE, 8, 256);
+        EYE_ICONS = builder.comment("Show the two eye icons in the bottom left corner (Sharingan, Mangekyō).").define("eyeIcons", true);
     }
 
     public static void read() {
@@ -78,6 +81,7 @@ public final class VfxSettings {
         }
         intensity = INTENSITY.get();
         distance = DISTANCE.get();
+        eyeIcons = EYE_ICONS.get();
     }
 
     public static Intensity intensity() {
@@ -91,6 +95,11 @@ public final class VfxSettings {
 
     public static int distance() {
         return distance;
+    }
+
+    /** Whether the eye icons are drawn. */
+    public static boolean eyeIcons() {
+        return eyeIcons;
     }
 
     private static void quietly(Runnable write) {
@@ -112,6 +121,10 @@ public final class VfxSettings {
                 case "distance" -> {
                     distance = Math.max(8, Math.min(256, Integer.parseInt(value)));
                     quietly(() -> DISTANCE.set(distance));
+                }
+                case "eyes" -> {
+                    eyeIcons = Boolean.parseBoolean(value);
+                    quietly(() -> EYE_ICONS.set(eyeIcons));
                 }
                 default -> {
                     return false;

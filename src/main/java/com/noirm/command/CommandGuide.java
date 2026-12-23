@@ -138,7 +138,13 @@ public final class CommandGuide {
                 .add("workshop_scroll", "/noirm workshop scroll <number>", "/noirm workshop scroll 1", false);
         section("eyes")
                 .add("show", "/noirm eyes", "/noirm eyes", false)
+                .add("tree", "/noirm eyes tree [insight|hypnosis|body]", "/noirm eyes tree insight", false)
+                .add("ledger", "/noirm eyes ledger", "/noirm eyes ledger", false)
                 .add("clear", "/noirm eyes clear", "/noirm eyes clear", true)
+                .add("tree_reset", "/noirm eyes tree reset", "/noirm eyes tree reset", true)
+                .add("awaken", "/noirm eyes awaken", "/noirm eyes awaken", true)
+                .add("moment", "/noirm eyes moment <loss|payback|last_stand|untouched|shield|eye_to_eye>", "/noirm eyes moment last_stand", true)
+                .add("shock", "/noirm eyes shock <seconds>", "/noirm eyes shock 0", true)
                 .add("sharingan", "/noirm sharingan <0-3>", "/noirm sharingan 3", true)
                 .add("sharingan_xp", "/noirm sharingan xp <amount>", "/noirm sharingan xp 300", true)
                 .add("pressure", "/noirm sharingan pressure <0-100>", "/noirm sharingan pressure 50", true)
@@ -336,6 +342,7 @@ public final class CommandGuide {
                 .add("list", "/noirm vfx list", "/noirm vfx list", false)
                 .add("intensity", "/noirm vfx intensity <low|high|insane>", "/noirm vfx intensity insane", false)
                 .add("distance", "/noirm vfx distance <8-256>", "/noirm vfx distance 64", false)
+                .add("eyes", "/noirm vfx eyes <true|false>", "/noirm vfx eyes false", false)
                 .add("play", "/noirm vfx play <effect> [target]", "/noirm vfx play cloak_burst", true);
         section("cloak")
                 .add("preview", "/noirm cloak preview <beast 1-9> <v1|v2|full> [tails]", "/noirm cloak preview 9 v2 4", true)

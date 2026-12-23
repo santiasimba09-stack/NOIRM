@@ -61,6 +61,9 @@ public final class VfxCommand {
                         .executes(ctx -> client(ctx.getSource(), "intensity", StringArgumentType.getString(ctx, "level")))))
                 .then(Commands.literal("distance").then(Commands.argument("blocks", IntegerArgumentType.integer(8, 256))
                         .executes(ctx -> client(ctx.getSource(), "distance", String.valueOf(IntegerArgumentType.getInteger(ctx, "blocks"))))))
+                .then(Commands.literal("eyes").then(Commands.argument("shown", com.mojang.brigadier.arguments.BoolArgumentType.bool())
+                        .executes(ctx -> client(ctx.getSource(), "eyes",
+                                String.valueOf(com.mojang.brigadier.arguments.BoolArgumentType.getBool(ctx, "shown"))))))
                 .then(cheat("play").then(Commands.argument("effect", StringArgumentType.word())
                         .suggests((ctx, b) -> SharedSuggestionProvider.suggest(effectIds(), b))
                         .executes(ctx -> play(ctx.getSource(), StringArgumentType.getString(ctx, "effect"), null))

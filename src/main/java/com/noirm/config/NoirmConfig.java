@@ -183,6 +183,9 @@ public final class NoirmConfig {
     public static final Value<Double> KAMUI_PHASE_DRAIN = value("kamui.phaseDrainPerSecond", 0.6);
     public static final Value<Double> KAMUI_INSIDE_DRAIN = value("kamui.insideDrainPerSecond", 0.5);
 
+    // the Sharingan (docs/WAVE_SHARINGAN.md)
+    public static final Value<Boolean> EYES_COPY_PLAYERS = value("eyes.copyPlayers", true);
+
     public static final ForgeConfigSpec SPEC;
 
     static {
@@ -375,6 +378,10 @@ public final class NoirmConfig {
                 .defineInRange("phaseDrainPerSecond", 0.6, 0.0, 100.0);
         KAMUI_INSIDE_DRAIN.spec = b.comment("Chakra per second a Kamui user pays to stay inside the dimension; at none left, they're pushed out.")
                 .defineInRange("insideDrainPerSecond", 0.5, 0.0, 100.0);
+        b.pop();
+        b.comment("The Sharingan (docs/WAVE_SHARINGAN.md).").push("eyes");
+        EYES_COPY_PLAYERS.spec = b.comment("Can a Sharingan copy jutsu from other players? Off: only from ninjas.")
+                .define("copyPlayers", true);
         b.pop();
         SPEC = b.build();
     }
