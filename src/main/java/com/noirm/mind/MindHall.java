@@ -235,6 +235,7 @@ public final class MindHall {
         tag.putString("id", "minecraft:text_display");
         tag.putString("text", Component.Serializer.toJson(text));
         tag.putString("billboard", "center");
+        tag.putString("alignment", "center"); // vanilla logs an error for a text display without one
         tag.putString("alignment", "center"); // read even when absent (1.20.1 logs "Not a string" without it)
         tag.putInt("background", 0x70000000);
         Entity e = EntityType.loadEntityRecursive(tag, level, ent -> {

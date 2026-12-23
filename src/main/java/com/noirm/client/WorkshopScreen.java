@@ -223,6 +223,13 @@ public class WorkshopScreen extends Screen implements NoirmStyled {
         y = Ui.section(g, font, leftX, y, leftW, Component.translatable("screen.noirm.workshop.shape"), Theme.TEXT_DIM);
         int cols = 4;
         int bw = (leftW - 3 * (cols - 1)) / cols;
+        // Every button shows its kanji and its name, or (when the smaller letters don't fit either) none shows a kanji.
+        int widest = 0;
+        for (ChakraShape shape : ChakraShape.values()) {
+            widest = Math.max(widest, font.width(shape.kanji() + " " + Component.translatable(shape.translationKey()).getString()));
+        }
+        boolean kanji = widest * Ui.smallScale() <= bw - 7;
+        boolean smaller = kanji && widest > bw - 7; // one size for all eight
         for (ChakraShape shape : ChakraShape.values()) {
             int i = shape.ordinal();
             int bx = leftX + (i % cols) * (bw + 3);
@@ -236,14 +243,14 @@ public class WorkshopScreen extends Screen implements NoirmStyled {
             if (on) {
                 g.fill(bx, by + 12, bx + bw, by + 13, color);
             }
-            // Kanji and name if they fit, else the name alone, else the kanji alone (the tooltip names it).
             String name = Component.translatable(shape.translationKey()).getString();
-            String label = shape.kanji() + " " + name;
-            if (font.width(label) > bw - 8) {
-                label = font.width(name) <= bw - 8 ? name : shape.kanji();
-            }
+            String label = kanji ? shape.kanji() + " " + name : name;
             int textColor = stage == 0 ? Theme.TEXT_FAINT : on ? Theme.TEXT : Theme.mix(Theme.TEXT_DIM, Theme.TEXT, hv);
-            g.drawString(font, Ui.fit(font, label, bw - 8), bx + 3, by + 3, textColor, false);
+            if (smaller) {
+                Ui.small(g, font, Component.literal(label), bx + 3, by + 3, Ui.smallScale(), textColor);
+            } else {
+                Ui.text(g, font, Component.literal(label), bx + 3, by + 3, bw - 7, textColor);
+            }
             for (int s = 0; s < stage; s++) { // stage pips
                 g.fill(bx + bw - 3, by + 2 + s * 3, bx + bw - 1, by + 4 + s * 3, Theme.GOLD);
             }

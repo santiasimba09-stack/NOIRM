@@ -116,7 +116,7 @@ public class HairLayer<T extends LivingEntity, M extends HumanoidModel<T>> exten
             ay = -head.yRot * 0.85f;
         }
         poseStack.pushPose();
-        head.translateAndRotate(poseStack);
+        toHead(poseStack, getParentModel());
         if (cover == Cover.SQUASH) {
             // a band around the forehead: the hair pressed in towards the middle of the head
             poseStack.translate(0, -5f / 16f, 0);
@@ -126,6 +126,19 @@ public class HairLayer<T extends LivingEntity, M extends HumanoidModel<T>> exten
         VertexConsumer consumer = buffers.getBuffer(RenderType.entityCutoutNoCull(texture));
         draw(poseStack, consumer, mesh, light, LivingEntityRenderer.getOverlayCoords(entity, 0f), ax, ay, cover == Cover.CROWN);
         poseStack.popPose();
+    }
+
+    /**
+     * Moves {@code poseStack} onto the model's head. A child's head is drawn smaller and lower than the head part says
+     * (vanilla's baby scaling, {@code AgeableListModel}), so what sits on it (hair, eyes) takes the same step first;
+     * without it the hair of a village child floats above them at an adult's size.
+     */
+    static void toHead(PoseStack poseStack, HumanoidModel<?> model) {
+        if (model.young) {
+            poseStack.scale(0.75f, 0.75f, 0.75f);
+            poseStack.translate(0f, 1f, 0f);
+        }
+        model.head.translateAndRotate(poseStack);
     }
 
     private static void draw(PoseStack poseStack, VertexConsumer consumer, Mesh mesh, int light, int overlay, float ax, float ay,

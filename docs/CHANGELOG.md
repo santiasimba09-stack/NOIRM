@@ -19,6 +19,15 @@ The first of the owner's Sharingan answers after Kamui. Brief and rules: `WAVE_S
 - **Mirror strike:** after a perfect parry with 2 tomoe, your next attack is their own move.
 - **The Eyes screen:** sneak + the eye key. `/noirm eyes tree`, `ledger`, `moment`, `awaken`, `shock`; `/noirm vfx eyes`.
 - **Fixed:** the lines of an impact frame always burst from the middle of the screen; now from where the blow landed.
+- **A walk through the whole mod, fixing what looked wrong** (owner, 2026-12-23):
+  - **People:** children's hair and eyes no longer float over their heads; village merchants wear villagers' clothes, not
+    the generic set; Garou, Silver Fang, Suiryu and Shibi look like themselves.
+  - **Screens:** the fight display's text is solid with a dark edge; long names shrink before they are cut; jutsu slots show
+    the jutsu's own name; the four jutsu tabs are one size; the hound faces you; parchment has no seams.
+  - **Lab machines:** the press's band, the radar's dots and the DNA helix were invisible (drawn facing away); the press's dial
+    sits over the crosshair, where the chat can't hide it.
+  - **Items and blocks:** the hound pill and the ninken contract were plain white; four lab machines dropped nothing when mined.
+  - **Rules:** a crew mate you dismiss no longer turns on you; speech bubbles no longer fill the server log with errors.
 - **Tests:** a test server crash that came and went (two helpers scheduled a step from inside a step; the checker now
   catches that), a closing crater under the Deep Forest test, and gravel falling into the Water Stream ultimate's.
 

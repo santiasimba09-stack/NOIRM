@@ -155,6 +155,7 @@ public final class HoloUi {
     private static BufferBuilder begin(VertexFormat.Mode mode) {
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
+        RenderSystem.disableCull(); // arcs and fans run clockwise: with culling on they'd be invisible
         RenderSystem.setShader(GameRenderer::getPositionColorShader);
         BufferBuilder b = Tesselator.getInstance().getBuilder();
         b.begin(mode, DefaultVertexFormat.POSITION_COLOR);
@@ -163,6 +164,7 @@ public final class HoloUi {
 
     private static void end(BufferBuilder b) {
         BufferUploader.drawWithShader(b.end());
+        RenderSystem.enableCull();
         RenderSystem.disableBlend();
     }
 

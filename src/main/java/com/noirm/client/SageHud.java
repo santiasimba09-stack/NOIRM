@@ -49,10 +49,10 @@ public final class SageHud {
             return y;
         }
         if (self.statue()) {
-            g.drawString(font, Component.translatable("hud.noirm.sage.statue"), x, y, OVER, true);
+            HudKit.text(g, font, Component.translatable("hud.noirm.sage.statue"), x, y, OVER, 1f);
             y += 11;
         } else if (self.petrification() > 0f) {
-            g.drawString(font, Component.translatable("hud.noirm.sage.stone", Math.round(self.petrification())), x, y, STONE, true);
+            HudKit.text(g, font, Component.translatable("hud.noirm.sage.stone", Math.round(self.petrification())), x, y, STONE, 1f);
             int barY = y + font.lineHeight + 1;
             boolean blink = self.petrification() >= 75f && (tick / 6) % 2 == 0;
             float stone = Math.min(1f, self.petrification() / 100f);
@@ -60,10 +60,10 @@ public final class SageHud {
             y += HudKit.BAR_ROW;
         }
         if (self.sage()) {
-            g.drawString(font, Component.translatable("hud.noirm.sage.mode"), x, y, 0xFF8FBF5A, true);
+            HudKit.text(g, font, Component.translatable("hud.noirm.sage.mode"), x, y, 0xFF8FBF5A, 1f);
             y += 11;
         } else if ((self.flags() & SagePackets.EXHAUSTED) != 0) {
-            g.drawString(font, Component.translatable("hud.noirm.sage.exhausted"), x, y, 0xFF9A968C, true);
+            HudKit.text(g, font, Component.translatable("hud.noirm.sage.exhausted"), x, y, 0xFF9A968C, 1f);
             y += 11;
         }
         return y;

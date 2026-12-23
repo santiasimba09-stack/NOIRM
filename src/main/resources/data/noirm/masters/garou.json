@@ -3,7 +3,7 @@
   "name": "master.noirm.garou",
   "greeting": "master.noirm.garou.greeting",
   "style": "noirm:garou",
-  "look": "generic:9a0a",
+  "look": "human_monster:1",
   "stats": {
     "speed": 70,
     "taijutsu": 80,

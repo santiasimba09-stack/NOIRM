@@ -25,7 +25,7 @@ import java.util.List;
  * tooltip.
  */
 public class MasterScreen extends Screen implements NoirmStyled {
-    private static final int MAX_W = 340;
+    private static final int MAX_W = 380;
     private static final int MAX_H = 206;
     private static final int PAD = Theme.S5;
     private static final int ROW_H = 24;
@@ -144,7 +144,7 @@ public class MasterScreen extends Screen implements NoirmStyled {
         int right = x + w - standingW - Theme.S4;
         if (!info.styleKey().isEmpty()) {
             Component styleName = Component.translatable(info.styleKey());
-            String style = Ui.fit(font, styleName.getString(), 90);
+            String style = Ui.fit(font, styleName.getString(), 150);
             int chipW = font.width(style) + 6;
             Ui.chip(g, font, right - chipW, y + 1, style, LEAF_LIGHT);
             if (!style.equals(styleName.getString())) {
@@ -259,9 +259,8 @@ public class MasterScreen extends Screen implements NoirmStyled {
             rightW = font.width(done) + 8;
             g.drawString(font, done, x + w - rightW, y + (h - 8) / 2, Theme.GREEN, false);
         } else {
-            rightW = Math.min(130, w / 2 - 10);
-            String why = Ui.fit(font, row.blocker().getString(), rightW - 4);
-            g.drawString(font, why, x + w - 6 - font.width(why), y + (h - 8) / 2, Theme.mix(Theme.RED, Theme.TEXT_DIM, 0.25f), false);
+            rightW = Math.min(w * 45 / 100, Ui.textWidth(font, row.blocker(), w * 45 / 100 - 4) + 4);
+            Ui.textRight(g, font, row.blocker(), x + w - 6, y + (h - 8) / 2, rightW - 4, Theme.mix(Theme.RED, Theme.TEXT_DIM, 0.25f));
             tip.add(row.blocker().copy().withStyle(s -> s.withColor(Theme.RED)));
             rightW += 4;
         }
@@ -269,10 +268,9 @@ public class MasterScreen extends Screen implements NoirmStyled {
         String rank = row.rank().isEmpty() ? (row.service() ? "+" : "*") : row.rank();
         int rankW = font.width(rank) + 6;
         int nameW = w - rightW - rankW - 16;
-        String shown = Ui.fit(font, name.getString(), nameW);
-        g.drawString(font, shown, x + Theme.S4, y + 3, Theme.mix(Theme.TEXT_DIM, Theme.TEXT, 0.7f + 0.3f * hv), false);
-        Ui.chip(g, font, x + Theme.S4 + font.width(shown) + 4, y + 2, rank, Theme.GOLD);
-        g.drawString(font, Ui.fit(font, row.needs().getString(), w - rightW - 12), x + Theme.S4, y + 13, Theme.TEXT_DIM, false);
+        Ui.text(g, font, name, x + Theme.S4, y + 3, nameW, Theme.mix(Theme.TEXT_DIM, Theme.TEXT, 0.7f + 0.3f * hv));
+        Ui.chip(g, font, x + Theme.S4 + Ui.textWidth(font, name, nameW) + 4, y + 2, rank, Theme.GOLD);
+        Ui.text(g, font, row.needs(), x + Theme.S4, y + 13, w - rightW - 12, Theme.TEXT_DIM);
         hits.add(new Hit(x, y, w - rightW, h, null, tip));
     }
 

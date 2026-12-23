@@ -898,7 +898,7 @@
   "screen.noirm.master.passed": "Prueba superada",
   "screen.noirm.master.untested": "Sin prueba aún",
   "screen.noirm.master.test": "La prueba: un combate",
-  "screen.noirm.master.test.rules": "Acierta %s golpes limpios o rompe su guardia %s vez/veces en %ss",
+  "screen.noirm.master.test.rules": "Acierta %s golpes limpios, o rompe la guardia del maestro ×%s, en %ss",
   "screen.noirm.master.test.safe": "Se contiene y nadie sale malherido: el combate se detiene cuando cualquiera de los dos está agotado.",
   "screen.noirm.master.spar": "¡A pelear!",
   "screen.noirm.master.spar.tip": "Empieza el combate ahora (se activa el modo de combate)",
@@ -7807,5 +7807,15 @@
   "help.noirm.vfx.eyes": "mostrar u ocultar los dos iconos de ojos",
   "moment.noirm.last_stand": "EL CUERPO SE NIEGA",
   "subtitle.noirm.sharingan.edge": "al borde de la muerte",
-  "message.noirm.sharingan.edge_xp": "Al borde de la muerte, tus ojos vieron más lejos."
+  "message.noirm.sharingan.edge_xp": "Al borde de la muerte, tus ojos vieron más lejos.",
+  "creator.noirm.tab.birth": "Nacimiento",
+  "screen.noirm.styles.no_weapon_styles": "Cada arma pelea con sus propios movimientos: sostén una, pulsa R y ataca. Las versiones con arma de los cinco estilos principales llegarán cuando los cinco estén en el juego.",
+  "screen.noirm.styles.none": "Todavía no conoces ningún estilo. Un maestro puede enseñarte uno.",
+  "kekkei.noirm.sharingan": "Sharingan",
+  "kekkei.noirm.byakugan": "Byakugan",
+  "kekkei.noirm.ice_release": "Elemento Hielo",
+  "kekkei.noirm.shikotsumyaku": "Shikotsumyaku (Pulso del Hueso Muerto)",
+  "kekkei.noirm.ketsuryugan": "Ketsuryūgan",
+  "kekkei.noirm.smoke_body": "Cuerpo de Humo",
+  "kekkei.noirm.hydrification": "Hidratación corporal"
 }

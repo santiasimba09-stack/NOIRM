@@ -37,11 +37,11 @@ public final class PressHud {
         Minecraft mc = Minecraft.getInstance();
         float age = ScienceClient.pressAge() + partialTick;
         float t = ScienceClient.now() + partialTick;
-        int cx = width / 2, cy = height - 62;
+        int cx = width / 2, cy = height / 2 - 14; // over the crosshair: the chat would hide it lower down
         float r = 34;
         // Track.
-        g.fill(cx - 46, cy - 42, cx + 46, cy + 14, 0x90051424);
-        HoloUi.brackets(g, cx - 46, cy - 42, 92, 56, HoloUi.CYAN_DIM, 4);
+        g.fill(cx - 46, cy - 44, cx + 46, cy + 14, 0xC0051424);
+        HoloUi.brackets(g, cx - 46, cy - 44, 92, 58, HoloUi.CYAN_DIM, 4);
         HoloUi.arc(g, cx, cy, r, Mth.PI, Mth.TWO_PI, 3f, 0x801F84B0);
         for (int i = 0; i <= 10; i++) {
             float a = Mth.PI + i * Mth.PI / 10;
@@ -65,17 +65,17 @@ public final class PressHud {
         HoloUi.dot(g, cx + Mth.cos(a) * r, cy + Mth.sin(a) * r, 4, HoloUi.alpha(needleColor, 0.8f));
         HoloUi.dot(g, cx, cy, 3, HoloUi.WHITE);
         if (flashKind < 0 && flash > 0) {
-            g.fill(cx - 46, cy - 42, cx + 46, cy + 14, HoloUi.alpha(HoloUi.PINK, flash * 0.35f));
+            g.fill(cx - 46, cy - 44, cx + 46, cy + 14, HoloUi.alpha(HoloUi.PINK, flash * 0.35f));
         }
         Component streak = Component.translatable("hud.noirm.press.streak", s.streak(), s.best());
-        g.drawString(mc.font, streak, cx - mc.font.width(streak) / 2, cy + 3, s.streak() > 0 ? HoloUi.GOLD : HoloUi.CYAN_DIM, false);
+        g.drawString(mc.font, streak, cx - mc.font.width(streak) / 2, cy + 3, s.streak() > 0 ? HoloUi.GOLD : HoloUi.CYAN, false);
         Component misses = Component.translatable("hud.noirm.press.misses", s.misses(), com.noirm.science.Machines.PRESS_MAX_MISSES);
         g.pose().pushPose();
-        g.pose().translate(cx, cy - 52, 0);
+        g.pose().translate(cx, cy - 61, 0);
         g.pose().scale(0.75f, 0.75f, 1f);
         g.drawString(mc.font, Component.translatable("hud.noirm.press.hint"), -mc.font.width(Component.translatable("hud.noirm.press.hint")) / 2, 0,
-                HoloUi.CYAN_DIM, false);
-        g.drawString(mc.font, misses, -mc.font.width(misses) / 2, 10, s.misses() > 6 ? HoloUi.PINK : HoloUi.CYAN_DIM, false);
+                HoloUi.WHITE, true);
+        g.drawString(mc.font, misses, -mc.font.width(misses) / 2, 10, s.misses() > 6 ? HoloUi.PINK : HoloUi.CYAN, true);
         g.pose().popPose();
     }
 }

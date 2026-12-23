@@ -172,7 +172,7 @@ public class ColonyScreen extends AburameScreen {
 
     private void cell(GuiGraphics g, int x, int y, int w, String key, String value, int colour) {
         g.fill(x, y, x + 2, y + 18, colour);
-        g.drawString(font, Ui.fit(font, Component.translatable(key).getString(), w - 6), x + 5, y, Theme.TEXT_DIM, false);
-        g.drawString(font, Ui.fit(font, value, w - 6), x + 5, y + 10, Theme.TEXT, false);
+        Ui.text(g, font, Component.translatable(key), x + 5, y, w - 6, Theme.TEXT_DIM);
+        Ui.text(g, font, Component.literal(value), x + 5, y + 10, w - 6, Theme.TEXT);
     }
 }

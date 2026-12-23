@@ -117,7 +117,7 @@ abstract class AburameScreen extends Screen implements NoirmStyled {
         Lighting.setupForEntityInInventory();
         BeetleMesh mesh = new BeetleMesh(g.pose(), g.bufferSource().getBuffer(RenderType.entityCutoutNoCull(BeetleMesh.texture(species))),
                 LightTexture.FULL_BRIGHT);
-        mesh.beetle(0, 0, 0, 0, 0, 1, 1f, ((int) t / 3) % 5 == 0);
+        mesh.beetle(0, 0, 0, 0, 0, 1, 1f, false); // wings folded: they're a blur for tiny flying ones, four grey squares this big
         g.flush();
         Lighting.setupFor3DItems();
         g.pose().popPose();

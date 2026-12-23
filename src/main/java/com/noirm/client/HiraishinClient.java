@@ -9,6 +9,7 @@ import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexFormat;
+import com.noirm.client.ui.HudKit;
 import com.noirm.Noirm;
 import com.noirm.hiraishin.HiraishinPackets;
 import com.noirm.network.NoirmNetwork;
@@ -231,7 +232,7 @@ public final class HiraishinClient {
         RenderSystem.setShaderColor(1f, 0.85f, 0.35f, 0.95f);
         graphics.blit(SpaceTimeDraw.GLYPH, x, y - 1, 0, 0, 12, 12, 12, 12);
         RenderSystem.setShaderColor(1f, 1f, 1f, 1f);
-        graphics.drawString(font, Component.translatable("hud.noirm.hiraishin.marks", marks.size(), cap), x + 15, y + 1, 0xFFE8C060, true);
+        HudKit.text(graphics, font, Component.translatable("hud.noirm.hiraishin.marks", marks.size(), cap), x + 15, y + 1, 0xFFE8C060, 1f);
         Vec3 me = minecraft.player.position();
         List<HiraishinPackets.MarkInfo> nearest = new ArrayList<>(marks);
         nearest.sort(Comparator.comparingDouble(m -> where(minecraft, m, partial).distanceTo(me)));
@@ -249,7 +250,7 @@ public final class HiraishinClient {
             };
             Component text = Component.translatable("hud.noirm.hiraishin.line", Component.translatable("hud.noirm.hiraishin.kind." + kind),
                     Math.round(where(minecraft, mark, partial).distanceTo(me)));
-            graphics.drawString(font, (target ? "▶ " : "  ") + text.getString(), x, y + 13 + line * 10, target ? 0xFFFFF0A0 : 0xC0D8C8A0, true);
+            HudKit.text(graphics, font, (target ? "▶ " : "  ") + text.getString(), x, y + 13 + line * 10, target ? 0xFFFFF0A0 : 0xC0D8C8A0, 1f);
             line++;
         }
     }

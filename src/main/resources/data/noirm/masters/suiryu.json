@@ -3,7 +3,7 @@
   "name": "master.noirm.suiryu",
   "greeting": "master.noirm.suiryu.greeting",
   "style": "noirm:void_fist",
-  "look": "generic:5a17",
+  "look": "void_master:1",
   "stats": {
     "speed": 75,
     "taijutsu": 90,

@@ -3,7 +3,7 @@
   "name": "master.noirm.silver_fang",
   "greeting": "master.noirm.silver_fang.greeting",
   "style": "noirm:water_stream",
-  "look": "generic:51f6",
+  "look": "silver_fang:1",
   "stats": {
     "speed": 70,
     "taijutsu": 85,

@@ -90,6 +90,8 @@ public class SparringNinja extends PathfinderMob implements CombatStats, CombatL
     private boolean beastReleased;
     /** The player whose crew this ninja is in, or null. */
     private java.util.UUID leader;
+    /** The leader who last dismissed them: they part as friends (null if they never had one). */
+    private java.util.UUID partedFrom;
     /** Beaten: waiting for {@code yieldedTo} to invite them, until {@code yieldedUntil}. */
     private java.util.UUID yieldedTo;
     private long yieldedUntil;
@@ -331,6 +333,7 @@ public class SparringNinja extends PathfinderMob implements CombatStats, CombatL
 
     /** Leaves their leader's crew (dismissed): back to being their own ninja, no hard feelings. */
     public void leaveCrew() {
+        partedFrom = leader == null ? partedFrom : leader;
         leader = null;
         order = com.noirm.ally.Order.FOLLOW;
         entityData.set(IN_CREW, false);
@@ -957,6 +960,7 @@ public class SparringNinja extends PathfinderMob implements CombatStats, CombatL
     public boolean wouldChallenge(LivingEntity target) {
         CombatState state = CombatStates.getIfPresent(target);
         return leader == null && !resident && !isYielded() && state != null && state.isCombatMode()
+                && !target.getUUID().equals(partedFrom) // they don't turn on the leader who let them go
                 && com.noirm.world.wild.WildNinjas.mayChallenge(this); // most wild groups leave you be
     }
 
@@ -1174,6 +1178,9 @@ public class SparringNinja extends PathfinderMob implements CombatStats, CombatL
             tag.putBoolean("SimCopy", true);
         }
         saveJutsuSet(tag);
+        if (partedFrom != null) {
+            tag.putUUID("PartedFrom", partedFrom);
+        }
         if (leader != null) {
             tag.putUUID("Leader", leader);
             tag.putString("Order", order.name());
@@ -1237,6 +1244,7 @@ public class SparringNinja extends PathfinderMob implements CombatStats, CombatL
                 restrictTo(net.minecraft.core.BlockPos.of(tag.getLong("Home")), Math.max(2, tag.getInt("HomeRadius")));
             }
         }
+        partedFrom = tag.hasUUID("PartedFrom") ? tag.getUUID("PartedFrom") : null;
         if (tag.hasUUID("Leader")) {
             joinCrew(tag.getUUID("Leader"));
             if (tag.contains("Order")) {

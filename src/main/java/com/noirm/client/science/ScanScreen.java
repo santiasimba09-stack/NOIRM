@@ -48,7 +48,7 @@ public class ScanScreen extends Screen {
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
         float t = age + partialTick;
-        g.fill(0, 0, width, height, HoloUi.alpha(0xA0010408, HoloUi.ease(t, 0, 6)));
+        g.fill(0, 0, width, height, HoloUi.alpha(0xE0010408, HoloUi.ease(t, 0, 6)));
         int pw = Math.min(440, width - 20), ph = Math.min(260, height - 20);
         int px = (width - pw) / 2, py = (height - ph) / 2;
         float open = HoloUi.ease(t, 0, 10);

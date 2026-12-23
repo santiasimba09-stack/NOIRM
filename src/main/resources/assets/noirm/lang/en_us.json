@@ -898,7 +898,7 @@
   "screen.noirm.master.passed": "Test passed",
   "screen.noirm.master.untested": "Not tested yet",
   "screen.noirm.master.test": "The test: a spar",
-  "screen.noirm.master.test.rules": "Land %s clean hits or break his guard %s time(s) in %ss",
+  "screen.noirm.master.test.rules": "Land %s clean hits, or break the master's guard ×%s, in %ss",
   "screen.noirm.master.test.safe": "He holds back, and nobody gets badly hurt: the spar stops when either of you is worn down.",
   "screen.noirm.master.spar": "Spar!",
   "screen.noirm.master.spar.tip": "Start the spar now (combat mode turns on)",
@@ -7807,5 +7807,15 @@
   "help.noirm.vfx.eyes": "show or hide the two eye icons",
   "moment.noirm.last_stand": "THE BODY REFUSES",
   "subtitle.noirm.sharingan.edge": "at the edge of death",
-  "message.noirm.sharingan.edge_xp": "At the edge of death your eyes saw further."
+  "message.noirm.sharingan.edge_xp": "At the edge of death your eyes saw further.",
+  "creator.noirm.tab.birth": "Birth",
+  "screen.noirm.styles.no_weapon_styles": "Every weapon fights with its own moves: hold one, press R and strike. Weapon versions of the five main styles come once all five are in the game.",
+  "screen.noirm.styles.none": "You know no styles yet. A master can teach you one.",
+  "kekkei.noirm.sharingan": "Sharingan",
+  "kekkei.noirm.byakugan": "Byakugan",
+  "kekkei.noirm.ice_release": "Ice Release",
+  "kekkei.noirm.shikotsumyaku": "Shikotsumyaku (Dead Bone Pulse)",
+  "kekkei.noirm.ketsuryugan": "Ketsuryūgan",
+  "kekkei.noirm.smoke_body": "Smoke Body",
+  "kekkei.noirm.hydrification": "Hydrification"
 }

@@ -173,11 +173,15 @@ def map_art():
 
 def parchment(a):
     w = h = 96
-    n = periodic_noise(w, h, 4, 41)
-    g = grain(w, h, 42)
-    rgb = shade(fill(w, h, PARCH), (n - 0.5) * 0.22 + ((g > 0.95) * 0.35 - (g < 0.04) * 0.3) * 0.08)
+    # The middle 64x64 (and the edges' middle 64) repeat across a big sheet: noise that repeats every 64 px leaves no
+    # seams there, which noise made for the whole 96 did (hard square tiles all over the paper).
+    def tiled(img):
+        return np.tile(img, (2, 2))[:h, :w]
+    n = tiled(periodic_noise(64, 64, 4, 41))
+    g = tiled(grain(64, 64, 42))
+    rgb = shade(fill(w, h, PARCH), (n - 0.5) * 0.1 + ((g > 0.95) * 0.35 - (g < 0.04) * 0.3) * 0.08)
     d = edge_dist(w, h).astype(np.float32)
-    rough = periodic_noise(w, h, 24, 43) * 5 + grain(w, h, 44) * 2
+    rough = tiled(periodic_noise(64, 64, 16, 43)) * 5 + tiled(grain(64, 64, 44)) * 2
     # burnt, darker edges and a torn outline
     rgb = shade(rgb, -np.clip((10 - d) / 10, 0, 1) ** 1.6 * 0.55)
     cov = (d + 1 > rough * 0.9).astype(np.float32)

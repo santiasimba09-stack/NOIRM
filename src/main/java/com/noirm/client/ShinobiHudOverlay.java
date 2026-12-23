@@ -152,10 +152,10 @@ public final class ShinobiHudOverlay {
         return max > 0 ? Math.min(1f, Math.max(0f, value / max)) : 0f;
     }
 
-    /** The number shows while it changes (and always in combat mode, dimmer). */
+    /** The number shows while it changes (and always in combat mode). */
     private static float valueAlpha(Smooth smooth, boolean combat) {
         float recent = smooth.recency();
-        return combat ? Math.max(0.55f, recent) : recent;
+        return combat ? 1f : recent;
     }
 
     private static String numbers(Smooth smooth, float value, float max, boolean combat) {
@@ -192,7 +192,7 @@ public final class ShinobiHudOverlay {
         name = Ui.fit(font, name, TARGET_BAR_WIDTH + 40);
         int x = (screenWidth - TARGET_BAR_WIDTH) / 2;
         int y = HudLayout.topCenter();
-        graphics.drawString(font, name, screenWidth / 2 - font.width(name) / 2, y, locked ? Theme.TEXT : Theme.TEXT_DIM, true);
+        HudKit.text(graphics, font, name, screenWidth / 2 - font.width(name) / 2, y, locked ? Theme.TEXT : Theme.TEXT_DIM, 1f);
         int barY = y + font.lineHeight + 1;
         Ui.bar(graphics, x, barY, TARGET_BAR_WIDTH, 3, TARGET_HP.value(), TARGET_HP.ghost(), Theme.HEALTH, HudKit.TRACK);
         if (target.getId() == ClientCombat.lastTargetId() && ClientCombat.lastTargetMaxPosture() > 0) {
