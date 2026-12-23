@@ -1,0 +1,25 @@
+{
+  "animation": "noirm:silent_killing_wire_trip",
+  "timing": {
+    "windup": 6,
+    "active": 2,
+    "recovery": 6,
+    "cancel_after": 3
+  },
+  "hit": {
+    "damage": 2.9,
+    "posture": 15,
+    "range": 4.0,
+    "arc": 80,
+    "knockback": 0.0,
+    "hitstun": 14,
+    "hitstop": 2,
+    "shake": 0.4,
+    "knockdown": true
+  },
+  "flow": {
+    "from": "fade",
+    "weight": "jab",
+    "to": "veil"
+  }
+}

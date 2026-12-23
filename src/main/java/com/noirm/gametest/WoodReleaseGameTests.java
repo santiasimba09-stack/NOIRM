@@ -267,6 +267,7 @@ public final class WoodReleaseGameTests {
     @GameTest(template = "empty", batch = "noirm_wood_colossus", timeoutTicks = 220)
     public static void colossusFistsCrashOnTheEnemy(GameTestHelper helper) {
         clearStrays(helper, 32); // (a stray further down the line would be picked: a level gaze favours the far one)
+        com.noirm.world.Destruction.healNear(helper.getLevel(), helper.absoluteVec(new Vec3(1.5, 1, 5)), 24); // (or a neighbour's crater closes mid-test)
         openFloor(helper, -2, -2, 4, 12, 6); // clear sight from caster to enemy (earlier tests leave things around)
         SparringNinja caster = ninja(helper, 1.5f, 0.5f);
         SparringNinja enemy = ninja(helper, 1.5f, 10.5f);

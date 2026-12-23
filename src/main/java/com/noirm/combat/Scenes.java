@@ -46,6 +46,8 @@ public final class Scenes {
     /** Under this share of health a finisher kills; an NPC's never does, and hurts this much of the victim's health. */
     public static final float KILL_BELOW = 0.30f, NPC_DAMAGE = 0.15f;
     public static final int PROMPTS = 5, POSTURE_BREAK_HITSTOP = 8, AFTER_STUN = 20;
+    /** How long a knocked-out one stays down (mercy, a takedown). */
+    public static final int OUT_COLD = 160;
     /** Heat an ultimate costs when its target slips it. */
     public static final float WHIFF_HEAT = 2f;
 
@@ -69,10 +71,12 @@ public final class Scenes {
      * @param place     where the attacker moves to: {@code front}, {@code behind} or "" (stays)
      * @param hit       a blow lands: "" (none), {@code light} or {@code heavy}
      * @param fx        its look: {@code water}, {@code claw}, {@code leaf}, {@code quake}, {@code mist} or ""
+     * @param say       a line spoken as it plays (a lang key), a subtitle for the two in it
+     * @param mark      a light that stays on the victim's body at this share of its height (negative: on the back); 0 for none
      * @param push      throws the victim back this many blocks (and lets go of them), {@code lift} up
      */
     public record Beat(int at, Optional<ResourceLocation> animation, int ticks, Optional<ResourceLocation> victim, int victimTicks,
-                       String place, String hit, String fx, float push, float lift) {
+                       String place, String hit, String fx, float push, float lift, String say, float mark) {
         static final Codec<Beat> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.intRange(0, 200).fieldOf("at").forGetter(Beat::at),
                 ResourceLocation.CODEC.optionalFieldOf("animation").forGetter(Beat::animation),
@@ -83,7 +87,9 @@ public final class Scenes {
                 Codec.STRING.optionalFieldOf("hit", "").forGetter(Beat::hit),
                 Codec.STRING.optionalFieldOf("fx", "").forGetter(Beat::fx),
                 Codec.floatRange(0f, 20f).optionalFieldOf("push", 0f).forGetter(Beat::push),
-                Codec.floatRange(0f, 2f).optionalFieldOf("lift", 0f).forGetter(Beat::lift)
+                Codec.floatRange(0f, 2f).optionalFieldOf("lift", 0f).forGetter(Beat::lift),
+                Codec.STRING.optionalFieldOf("say", "").forGetter(Beat::say),
+                Codec.floatRange(-1f, 1f).optionalFieldOf("mark", 0f).forGetter(Beat::mark)
         ).apply(i, Beat::new));
     }
 
@@ -106,16 +112,17 @@ public final class Scenes {
     private static final class Run {
         final LivingEntity attacker, victim;
         final Scene scene;
-        final boolean ultimate, kills;
+        final boolean ultimate, kills, sleeps;
         int age;
         boolean loose;
 
-        Run(LivingEntity attacker, LivingEntity victim, Scene scene, boolean ultimate, boolean kills) {
+        Run(LivingEntity attacker, LivingEntity victim, Scene scene, boolean ultimate, boolean kills, boolean sleeps) {
             this.attacker = attacker;
             this.victim = victim;
             this.scene = scene;
             this.ultimate = ultimate;
             this.kills = kills;
+            this.sleeps = sleeps;
         }
     }
 
@@ -215,6 +222,11 @@ public final class Scenes {
             Director.prompt(entity, "message.noirm.duel.no_ultimate");
             return false;
         }
+        String locked = FlowSystem.hooks(entity).ultimateLocked(entity);
+        if (locked != null) {
+            Director.prompt(entity, locked);
+            return false;
+        }
         if (!StyleHeat.ready(state.duel)) {
             Director.prompt(entity, "message.noirm.duel.not_hot", Math.round(state.duel.heat * 10) / 10f, Math.round(StyleHeat.MAX));
             return false;
@@ -236,25 +248,43 @@ public final class Scenes {
             return false;
         }
         StyleHeat.spend(state.duel);
+        FlowSystem.hooks(entity).onUltimate(entity, victim);
         return true;
+    }
+
+    /** Whether {@code entity}'s style has an ultimate, and they have learned it. */
+    static boolean hasUltimate(LivingEntity entity) {
+        return DuelStyle.of(entity).ultimate().isPresent() && FlowSystem.hooks(entity).ultimateLocked(entity) == null;
     }
 
     // ---------------------------------------------------------------- running
 
     /** Starts scene {@code id} between the two, at once. */
     public static boolean start(LivingEntity attacker, LivingEntity victim, ResourceLocation id, boolean ultimate) {
+        return start(attacker, victim, id, ultimate, false);
+    }
+
+    /** A finisher on someone who never saw it coming. {@code common}: it takes them in one, or puts them out with mercy on. */
+    static boolean takedown(LivingEntity attacker, LivingEntity victim, ResourceLocation id, boolean common) {
+        return start(attacker, victim, id, false, common);
+    }
+
+    private static boolean start(LivingEntity attacker, LivingEntity victim, ResourceLocation id, boolean ultimate, boolean inOne) {
         Scene scene = scenes.get(id);
         if (scene == null || !(attacker.level() instanceof ServerLevel level) || inScene(attacker) || inScene(victim)
                 || Struggle.isStruggling(attacker) || Struggle.isStruggling(victim)) {
             return false;
         }
-        Run run = new Run(attacker, victim, scene, ultimate, mayKill(attacker, victim));
+        boolean kills = mayKill(attacker, victim, inOne);
+        Run run = new Run(attacker, victim, scene, ultimate, kills, inOne && !kills && mercy(attacker) && mayEnd(victim));
         CombatState mine = CombatStates.get(attacker), theirs = CombatStates.get(victim);
         CombatSystem.breakFree(attacker, mine);
         CombatSystem.breakFree(victim, theirs);
         FlowSystem.touch(attacker, mine, victim, theirs);
         ACTIVE.add(run);
-        FightCore.moveBeside(attacker, victim, scene.distance());
+        // a scene that starts at their back leaves them looking the other way
+        boolean atBack = CombatSystem.isBehind(attacker, victim) && scene.beats().stream().anyMatch(b -> b.at() == 0 && "behind".equals(b.place()));
+        FightCore.moveBeside(attacker, victim, scene.distance(), !atBack);
         CombatSystem.stun(attacker, scene.ticks() + 2);
         CombatSystem.stun(victim, scene.ticks() + 4);
         mine.hitstop = theirs.hitstop = 0;
@@ -270,14 +300,20 @@ public final class Scenes {
     }
 
     /** Does the last blow kill? Under 30% health, by a player who hasn't asked for mercy, and never a player, a master or a named fighter. */
-    private static boolean mayKill(LivingEntity attacker, LivingEntity victim) {
-        if (!(attacker instanceof Player player) || victim instanceof Player || victim instanceof TrainingDummy
+    private static boolean mayKill(LivingEntity attacker, LivingEntity victim, boolean inOne) {
+        return attacker instanceof Player && mayEnd(victim) && !mercy(attacker)
+                && (inOne || victim.getHealth() <= victim.getMaxHealth() * KILL_BELOW);
+    }
+
+    /** Someone a scene may end: not a player, a dummy, a master, a crew mate or a named fighter. */
+    private static boolean mayEnd(LivingEntity victim) {
+        return !(victim instanceof Player || victim instanceof TrainingDummy
                 || victim instanceof com.noirm.entity.MasterNinja || victim.hasCustomName()
-                || victim instanceof SparringNinja ninja && ninja.leaderId() != null
-                || victim.getHealth() > victim.getMaxHealth() * KILL_BELOW) {
-            return false;
-        }
-        return !ShinobiCapability.get(player).map(d -> d.flow().mercy()).orElse(false);
+                || victim instanceof SparringNinja ninja && ninja.leaderId() != null);
+    }
+
+    private static boolean mercy(LivingEntity attacker) {
+        return attacker instanceof Player player && ShinobiCapability.get(player).map(d -> d.flow().mercy()).orElse(false);
     }
 
     /** The scene's name, under the picture, the first time you ever throw it (G12); "" after that. */
@@ -328,9 +364,21 @@ public final class Scenes {
         LivingEntity a = run.attacker, v = run.victim;
         if (!beat.place().isEmpty()) {
             Vec3 from = a.position();
-            if (FightCore.moveAround(a, v, "behind".equals(beat.place()), run.scene.distance())) {
+            if (FightCore.moveAround(a, v, "behind".equals(beat.place()), run.scene.distance()) && from.distanceToSqr(a.position()) > 1) {
                 Director.vanish(a, from, a.position());
             }
+        }
+        if (!beat.say().isEmpty()) {
+            for (LivingEntity one : new LivingEntity[]{a, v}) {
+                if (one instanceof ServerPlayer player) {
+                    NoirmNetwork.sendToPlayer(player, new com.noirm.network.MistPackets.Line(beat.say()));
+                }
+            }
+        }
+        if (beat.mark() != 0 && a.level() instanceof ServerLevel level) {
+            Vec3 out = Vec3.directionFromRotation(0, v.getYRot()).scale((beat.mark() < 0 ? -1 : 1) * (v.getBbWidth() / 2 + 0.05));
+            Vec3 at = v.position().add(out).add(0, v.getBbHeight() * Math.abs(beat.mark()), 0);
+            Vfx.one(level, Vfx.glow(0xF4F0FF, DuelStyle.of(a).colour(), 0.16f, 0.1f, Math.max(6, run.scene.ticks() - beat.at())), at, Vec3.ZERO);
         }
         beat.animation().ifPresent(id -> CombatEffects.play(a, id, beat.ticks()));
         beat.victim().ifPresent(id -> CombatEffects.play(v, id, beat.victimTicks()));
@@ -423,7 +471,10 @@ public final class Scenes {
         CombatSystem.clearStun(run.attacker);
         if (run.victim.isAlive()) {
             CombatSystem.clearStun(run.victim);
-            CombatSystem.stun(run.victim, AFTER_STUN);
+            CombatSystem.stun(run.victim, run.sleeps ? OUT_COLD : AFTER_STUN);
+            if (run.sleeps && run.victim instanceof SparringNinja ninja && run.attacker instanceof Player player) {
+                com.noirm.ally.Crew.yieldTo(ninja, player); // a pressure point, not a blade: out of the fight
+            }
         }
         CombatState mine = CombatStates.get(run.attacker), theirs = CombatStates.get(run.victim);
         FlowSystem.endExchange(mine);

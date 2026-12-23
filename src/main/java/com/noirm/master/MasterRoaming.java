@@ -373,6 +373,11 @@ public final class MasterRoaming {
                 canon.add(id);
             }
         });
+        if (MasterData.get(MistCamp.ZABUZA) != null && player.getRandom().nextInt(canon.size() + 1) == 0) {
+            BlockPos camp = MasterWorld.of(player.getServer()).campOf(MistCamp.ZABUZA);
+            return camp == null ? Component.translatable("master.noirm.zabuza.rumour") : Component.translatable("master.noirm.zabuza.rumour_near",
+                    (int) Math.sqrt(camp.distSqr(player.blockPosition())), compass(player.blockPosition(), camp));
+        }
         if (canon.isEmpty()) {
             return null;
         }

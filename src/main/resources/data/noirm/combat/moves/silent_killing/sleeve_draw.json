@@ -1,0 +1,24 @@
+{
+  "animation": "noirm:silent_killing_sleeve_draw",
+  "timing": {
+    "windup": 3,
+    "active": 2,
+    "recovery": 4,
+    "cancel_after": 2
+  },
+  "hit": {
+    "damage": 2.9,
+    "posture": 6,
+    "range": 2.6,
+    "arc": 120,
+    "knockback": 0.2,
+    "hitstun": 8,
+    "hitstop": 1,
+    "shake": 0.2
+  },
+  "flow": {
+    "from": "veil",
+    "weight": "jab",
+    "to": "fade"
+  }
+}

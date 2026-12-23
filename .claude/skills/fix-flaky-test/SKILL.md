@@ -55,9 +55,15 @@ Goal: after the fix a red test is always a real failure. Don't "fix" by adding r
    rest (give each item its own `RandomSource` drawn first); a ward that takes the *first* potential village anchor
    misses the real village beside an empty site (try them all). Both were real bugs, not test bugs
    (`theWorldRollIsTheSameForTheSameSeed`, `wardsBuildTheSameVillageAsTheCore`, 2026-12-15).
-16. **Machine load / timeouts:** only after 1-15 are ruled out, raise `timeoutTicks`, never the assertion.
+16. **What lies outside the arena.** A blow knocks a fighter off the 3x3 floor, now and then into water or a hole; a
+   neighbour test's crater closes under yours (`Destruction` heals by the clock). Wall the floor in (`ring` in
+   `WaterStreamGameTests`) or `Destruction.healNear` first (`stillWaterFillsTheBar`, `colossusFistsCrashOnTheEnemy`, 2026-12-23).
+17. **Machine load / timeouts:** only after 1-16 are ruled out, raise `timeoutTicks`, never the assertion.
 
 ## 3. Fix and prove
+- **To catch a rare one,** loop it: a throwaway class with a `@GameTestGenerator` that returns a few hundred `TestFunction`s
+  (own batch and name each, `template "noirm:empty"`) calling the same method; 240 runs take about two minutes. Put what you
+  need to know in the assertion's message. (`attempts` on `@GameTest` doesn't do it: reruns overlap other tests.)
 - Change the test (or a real bug it found). Run it alone x3, its batch, then one full run.
 - Remove the test from the flaky list in `docs/STATUS.md` once it has passed 3 full runs (CI counts); add the cause to
   this list if it's new, and a line in the CHANGELOG.

@@ -121,7 +121,7 @@ public final class FightCore {
     /** Vanishes behind whoever is about to land a blow on {@code entity} (or just did). False if there is nothing to vanish from. */
     public static boolean tryVanish(LivingEntity entity, CombatState state) {
         Duel duel = state.duel;
-        if (duel.pips <= 0 || state.clinchTarget != null) {
+        if (state.clinchTarget != null || !FlowSystem.hooks(entity).payVanish(entity, state, false)) {
             return false;
         }
         LivingEntity enemy = threat(entity, state);
@@ -172,7 +172,9 @@ public final class FightCore {
         Duel duel = state.duel;
         CombatState theirs = CombatStates.get(enemy);
         boolean answer = duel.vanishedBy == enemy && now - duel.vanishedByAt <= VANISH_ANSWER;
-        duel.pips--;
+        FlowHooks hooks = FlowSystem.hooks(entity);
+        boolean clean = state.phase != CombatPhase.STAGGER;
+        hooks.payVanish(entity, state, true);
         CombatSystem.breakFree(entity, state);
         place(entity, spot, enemy.position());
         entity.fallDistance = 0;
@@ -189,6 +191,19 @@ public final class FightCore {
         StyleHeat.add(entity, duel, StyleHeat.VANISH);
         CombatSystem.turnAway(enemy, 0f, VANISH_ANSWER); // an NPC needs a moment to see where you went
         Director.vanish(entity, from, spot);
+        hooks.onVanish(entity, state, enemy, clean);
+        return true;
+    }
+
+    /** Out of sight and straight to {@code spot}, facing {@code enemy} (an ambush out of the mist). False with no room there. */
+    static boolean step(LivingEntity entity, Vec3 spot, LivingEntity enemy) {
+        if (!room(entity, spot)) {
+            return false;
+        }
+        Vec3 from = entity.position();
+        place(entity, spot, enemy.position());
+        entity.fallDistance = 0;
+        Director.step(entity, from, spot);
         return true;
     }
 
@@ -208,7 +223,7 @@ public final class FightCore {
     }
 
     /** A free spot right behind {@code enemy}, or at a side of them; null if there is none. */
-    private static Vec3 roomBehind(LivingEntity entity, LivingEntity enemy) {
+    static Vec3 roomBehind(LivingEntity entity, LivingEntity enemy) {
         Vec3 facing = Vec3.directionFromRotation(0, enemy.getYRot());
         Vec3 side = new Vec3(-facing.z, 0, facing.x);
         double reach = VANISH_GAP + enemy.getBbWidth() / 2 + entity.getBbWidth() / 2;
@@ -252,14 +267,14 @@ public final class FightCore {
         entity.hurtMarked = true;
     }
 
-    /** Brings {@code victim} to {@code distance} in front of {@code attacker} (or leaves them where they are), face to face. */
-    static void moveBeside(LivingEntity attacker, LivingEntity victim, float distance) {
+    /** Brings {@code victim} to {@code distance} in front of {@code attacker} (or leaves them where they are); {@code faceOff}: face to face. */
+    static void moveBeside(LivingEntity attacker, LivingEntity victim, float distance, boolean faceOff) {
         Vec3 line = victim.position().subtract(attacker.position()).multiply(1, 0, 1);
         line = line.lengthSqr() < 1e-4 ? Vec3.directionFromRotation(0, attacker.getYRot()) : line.normalize();
         // the attacker steps in; the one who can't move stays put
         Vec3 spot = victim.position().subtract(line.scale(distance));
         place(attacker, room(attacker, spot) && ground(attacker, spot) ? spot : attacker.position(), victim.position());
-        if (!(victim instanceof Player)) {
+        if (faceOff && !(victim instanceof Player)) {
             CombatSystem.holdTurn(victim, yawTo(victim.position(), attacker.position(), victim.getYRot()));
         }
     }
@@ -645,7 +660,7 @@ public final class FightCore {
     // ---------------------------------------------------------------- on demand
 
     /** What {@code /noirm duel try} can show. */
-    public static final java.util.List<String> TRIES = java.util.List.of("clash", "vanish", "slide", "chase", "extension", "glint", "decoy");
+    public static final java.util.List<String> TRIES = java.util.List.of("clash", "vanish", "slide", "chase", "extension", "glint", "decoy", "mist", "ultimate");
 
     /** Plays one of the core's moments between the two, at once (to look at and tune it). False if there is no such one. */
     public static boolean tryOut(LivingEntity entity, LivingEntity target, String what) {
@@ -665,6 +680,17 @@ public final class FightCore {
             case "extension" -> Director.extension(entity);
             case "glint" -> Director.glint(target, true);
             case "decoy" -> Director.decoy(target);
+            case "mist" -> {
+                return HiddenMist.raise(entity, true);
+            }
+            case "ultimate" -> {
+                net.minecraft.resources.ResourceLocation id = DuelStyle.of(entity).ultimate().orElse(null);
+                if (id == null || !Scenes.fits(target)) {
+                    return false;
+                }
+                FlowSystem.hooks(entity).onUltimate(entity, target);
+                return Scenes.start(entity, target, id, true);
+            }
             default -> {
                 return false;
             }

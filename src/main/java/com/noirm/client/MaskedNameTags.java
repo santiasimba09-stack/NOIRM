@@ -15,7 +15,7 @@ public final class MaskedNameTags {
 
     @SubscribeEvent
     public static void nameTag(RenderNameTagEvent event) {
-        if (GearPerks.hidesName(event.getEntity())) {
+        if (GearPerks.hidesName(event.getEntity()) || com.noirm.client.flow.MistClient.hides(event.getEntity())) { // a mask, or lost in the mist
             event.setResult(Event.Result.DENY);
         }
     }

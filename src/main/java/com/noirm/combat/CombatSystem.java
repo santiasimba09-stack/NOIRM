@@ -246,6 +246,9 @@ public final class CombatSystem {
         if (input.isHeavy() && Scenes.tryFinisher(entity, state)) {
             return true; // their posture is broken: this press is the finisher
         }
+        if (input.isHeavy() && FlowSystem.hooks(entity).heavyPress(entity, state)) {
+            return true; // the style made something else of it (Silent Killing's Quiet End)
+        }
         state.duel.pressedAt = entity.level().getGameTime();
         if (canAttack(state)) {
             return startAttack(entity, state, input);

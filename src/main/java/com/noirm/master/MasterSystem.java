@@ -138,7 +138,9 @@ public final class MasterSystem {
         }
         CombatSystem.setCombatMode(player, true); // a spar is a fight: hands up
         master.beginSpar(player);
-        player.sendSystemMessage(Component.translatable("message.noirm.master.spar_start", master.getDisplayName(),
+        player.sendSystemMessage(MIST_TRIAL.equals(def.trial())
+                ? Component.translatable("message.noirm.master.mist_start", master.getDisplayName(), MIST_EXCHANGES).withStyle(ChatFormatting.GOLD)
+                : Component.translatable("message.noirm.master.spar_start", master.getDisplayName(),
                 def.test().hits(), def.test().postureBreaks(), def.test().seconds()).withStyle(ChatFormatting.GOLD));
         player.level().playSound(null, master.blockPosition(), SoundEvents.RAID_HORN.value(), SoundSource.NEUTRAL, 0.4f, 1.6f);
         return true;
@@ -217,6 +219,10 @@ public final class MasterSystem {
             }
         }
     }
+
+    /** Silent Killing's trial kind: last {@link #MIST_EXCHANGES} exchanges with the master inside his mist. */
+    public static final String MIST_TRIAL = "mist";
+    public static final int MIST_EXCHANGES = 3;
 
     /** The jutsu duel's trial kind. */
     public static final String JUTSU_TRIAL = "jutsu";

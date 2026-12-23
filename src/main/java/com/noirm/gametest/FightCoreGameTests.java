@@ -32,7 +32,7 @@ import java.util.List;
 @GameTestHolder(Noirm.MOD_ID)
 @PrefixGameTestTemplate(false)
 public class FightCoreGameTests {
-    private static final String[] STYLES = {"basic", "untrained", "gentle_fist", "water_stream", "garou", "void_fist", "strong_fist", "shadow"};
+    private static final String[] STYLES = {"basic", "untrained", "gentle_fist", "water_stream", "garou", "void_fist", "strong_fist", "silent_killing"};
 
     /** A chūnin-or-better duellist that only does what the test tells it. */
     private static SparringNinja duellist(GameTestHelper helper, String style, float x, float z) {
@@ -282,9 +282,9 @@ public class FightCoreGameTests {
     }
 
     /** Full heat, and each ultimate plays to the end, throws its target back and spends the heat. */
-    @GameTest(template = "empty", batch = "noirm_core_ultimate", timeoutTicks = 300)
+    @GameTest(template = "empty", batch = "noirm_core_ultimate", timeoutTicks = 400)
     public static void ultimatesSpendTheHeat(GameTestHelper helper) {
-        List<String> styles = List.of("water_stream", "garou", "void_fist");
+        List<String> styles = List.of("water_stream", "garou", "void_fist", "silent_killing");
         SparringNinja[][] pairs = new SparringNinja[styles.size()][];
         float[] full = new float[1];
         for (int i = 0; i < styles.size(); i++) {

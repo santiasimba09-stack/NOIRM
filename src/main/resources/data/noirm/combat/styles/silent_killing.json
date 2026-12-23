@@ -1,0 +1,86 @@
+{
+  "openers": {
+    "light": "noirm:silent_killing/sleeve_draw",
+    "heavy": "noirm:silent_killing/needle_step",
+    "forward_light": "noirm:silent_killing/sleeve_draw",
+    "forward_heavy": "noirm:silent_killing/needle_step"
+  },
+  "npc_weight": 1,
+  "stances": {
+    "neutral": {
+      "animation": "noirm:stance_silent_killing",
+      "switch": 2
+    },
+    "air": {
+      "animation": "noirm:stance_silent_killing_air",
+      "switch": 2
+    }
+  },
+  "counter": "noirm:silent_killing/return_needle",
+  "identity": {
+    "footwork": "low",
+    "rhythm": "steady",
+    "move_speed": 1.05,
+    "strike": {
+      "backstab": 1.5
+    },
+    "guard": {
+      "type": "standard",
+      "keep": 0.3
+    },
+    "dodge": {
+      "kind": "slide",
+      "speed": 1.1,
+      "iframes": 6
+    }
+  },
+  "learn": {
+    "required": true,
+    "watch": 0.015,
+    "scroll": 3
+  },
+  "npc": {
+    "min_class": "C"
+  },
+  "flow": {
+    "positions": [
+      {
+        "id": "veil",
+        "stance": "noirm:stance_silent_killing_veil",
+        "deck": {
+          "light": "noirm:silent_killing/sleeve_draw",
+          "heavy": "noirm:silent_killing/needle_step",
+          "third": "noirm:silent_killing/smoke_palm"
+        },
+        "finisher": "noirm:silent_killing/crossing_draw"
+      },
+      {
+        "id": "fade",
+        "stance": "noirm:stance_silent_killing_fade",
+        "deck": {
+          "light": "noirm:silent_killing/ghost_cut",
+          "heavy": "noirm:silent_killing/mist_sweep",
+          "third": "noirm:silent_killing/wire_trip"
+        },
+        "finisher": "noirm:silent_killing/undertow"
+      },
+      {
+        "id": "behind",
+        "stance": "noirm:stance_silent_killing_behind",
+        "deck": {
+          "light": "noirm:silent_killing/hollow_rib",
+          "heavy": "noirm:silent_killing/neck_chop",
+          "third": "noirm:silent_killing/collar_throw"
+        },
+        "finisher": "noirm:silent_killing/spine_strike"
+      }
+    ],
+    "string_length": 5,
+    "trail": {
+      "color": "#6058B0",
+      "kind": "palm"
+    },
+    "beats": "noirm:water_stream",
+    "resource": "shadow"
+  }
+}

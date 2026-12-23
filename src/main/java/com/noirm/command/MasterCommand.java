@@ -68,6 +68,8 @@ public final class MasterCommand {
                         .executes(ctx -> memorial(ctx.getSource())))
                 .then(Commands.literal("hotspring").requires(s -> s.hasPermission(CHEATS))
                         .executes(ctx -> hotSpring(ctx.getSource())))
+                .then(Commands.literal("camp").requires(s -> s.hasPermission(CHEATS))
+                        .executes(ctx -> camp(ctx.getSource())))
                 // the clickable answers in chat (choice steps, the impress test, the novel...)
                 .then(Commands.literal("choose")
                         .then(Commands.argument("master", net.minecraft.commands.arguments.ResourceLocationArgument.id()).suggests(MASTERS)
@@ -156,6 +158,15 @@ public final class MasterCommand {
         }
         com.noirm.master.Apprentices.completeStep(player, data, id, def, rec);
         return 1;
+    }
+
+    /** Zabuza's camp, pitched a few steps in front of you, with him at the fire. */
+    private static int camp(CommandSourceStack source) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+        ServerPlayer player = source.getPlayerOrException();
+        net.minecraft.core.BlockPos fire = player.blockPosition().relative(player.getDirection(), 5);
+        com.noirm.master.MistCamp.pitch(player.serverLevel(), fire, player.getDirection().getClockWise(), com.noirm.master.MistCamp.ZABUZA);
+        com.noirm.master.MistCamp.attend(player.serverLevel(), fire);
+        return Cmd.ok(source, "command.noirm.master.camp");
     }
 
     private static int memorial(CommandSourceStack source) throws com.mojang.brigadier.exceptions.CommandSyntaxException {

@@ -202,21 +202,6 @@
       ]
     },
     {
-      "id": "shadow_style",
-      "style": "noirm:shadow",
-      "ryo": 300,
-      "trial": [
-        {
-          "type": "field",
-          "event": "kill",
-          "amount": 6
-        },
-        {
-          "type": "spar"
-        }
-      ]
-    },
-    {
       "id": "raise_gift",
       "service": "raise_gift",
       "ryo": 600

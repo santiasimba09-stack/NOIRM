@@ -1,0 +1,139 @@
+{
+  "ticks": 84,
+  "distance": 1.2,
+  "damage": 0.35,
+  "camera": {
+    "side": 1,
+    "distance": 3.8,
+    "height": 1.6,
+    "orbit": 120
+  },
+  "beats": [
+    {
+      "at": 0,
+      "say": "scene.noirm.eight_points.open",
+      "animation": "noirm:stance_silent_killing_veil",
+      "ticks": 11
+    },
+    {
+      "at": 9,
+      "place": "front",
+      "animation": "noirm:silent_killing_sleeve_draw",
+      "ticks": 9,
+      "say": "scene.noirm.eight_points.larynx"
+    },
+    {
+      "at": 12,
+      "hit": "light",
+      "fx": "mist",
+      "mark": 0.84,
+      "victim": "noirm:hit_crumple",
+      "victim_ticks": 60
+    },
+    {
+      "at": 17,
+      "place": "behind",
+      "animation": "noirm:silent_killing_hollow_rib",
+      "ticks": 9,
+      "say": "scene.noirm.eight_points.spine"
+    },
+    {
+      "at": 20,
+      "hit": "light",
+      "fx": "mist",
+      "mark": -0.6,
+      "victim": "noirm:hit_crumple",
+      "victim_ticks": 60
+    },
+    {
+      "at": 25,
+      "place": "front",
+      "animation": "noirm:silent_killing_needle_step",
+      "ticks": 9,
+      "say": "scene.noirm.eight_points.lungs"
+    },
+    {
+      "at": 28,
+      "hit": "light",
+      "fx": "mist",
+      "mark": 0.7,
+      "victim": "noirm:hit_crumple",
+      "victim_ticks": 60
+    },
+    {
+      "at": 33,
+      "place": "front",
+      "animation": "noirm:silent_killing_ghost_cut",
+      "ticks": 9,
+      "say": "scene.noirm.eight_points.liver"
+    },
+    {
+      "at": 36,
+      "hit": "light",
+      "fx": "mist",
+      "mark": 0.52,
+      "victim": "noirm:hit_crumple",
+      "victim_ticks": 60
+    },
+    {
+      "at": 41,
+      "place": "behind",
+      "animation": "noirm:silent_killing_neck_chop",
+      "ticks": 9,
+      "say": "scene.noirm.eight_points.jugular"
+    },
+    {
+      "at": 44,
+      "hit": "light",
+      "fx": "mist",
+      "mark": 0.88,
+      "victim": "noirm:hit_crumple",
+      "victim_ticks": 60
+    },
+    {
+      "at": 49,
+      "place": "front",
+      "animation": "noirm:silent_killing_crossing_draw",
+      "ticks": 9,
+      "say": "scene.noirm.eight_points.subclavian"
+    },
+    {
+      "at": 52,
+      "hit": "light",
+      "fx": "mist",
+      "mark": 0.78,
+      "victim": "noirm:hit_crumple",
+      "victim_ticks": 60
+    },
+    {
+      "at": 57,
+      "place": "behind",
+      "animation": "noirm:silent_killing_hollow_rib",
+      "ticks": 9,
+      "say": "scene.noirm.eight_points.kidneys"
+    },
+    {
+      "at": 60,
+      "hit": "light",
+      "fx": "mist",
+      "mark": -0.5,
+      "victim": "noirm:hit_crumple",
+      "victim_ticks": 60
+    },
+    {
+      "at": 65,
+      "place": "front",
+      "animation": "noirm:silent_killing_needle_step",
+      "ticks": 18,
+      "say": "scene.noirm.eight_points.heart"
+    },
+    {
+      "at": 72,
+      "hit": "heavy",
+      "fx": "mist",
+      "mark": 0.68,
+      "victim": "noirm:hit_crumple",
+      "victim_ticks": 18
+    }
+  ]
+}

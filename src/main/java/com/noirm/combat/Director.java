@@ -101,6 +101,11 @@ final class Director {
                 }
                 sound = NoirmSounds.WIND_GUST.get();
             }
+            case "clone" -> {
+                // the Water Clone: it walks on a second in your place (each client draws it), then it is only water
+                Vfx.burst(level, Vfx.smoke(0xC8D0DC, 0.6f, 16), from.add(0, 0.2, 0), 5, 0.4, 0.02);
+                sound = NoirmSounds.WATER_SPLASH.get();
+            }
             case "mist" -> Vfx.burst(level, Vfx.smoke(0xC8D0DC, 0.9f, 28), mid, 14, 0.4, 0.02);
             default -> {
                 level.sendParticles(ParticleTypes.POOF, mid.x, mid.y, mid.z, 16, 0.3, 0.5, 0.3, 0.02);
@@ -111,6 +116,15 @@ final class Director {
         }
         level.playSound(null, from.x, from.y, from.z, sound, SoundSource.PLAYERS, 0.8f, 1.1f);
         level.playSound(null, to.x, to.y, to.z, NoirmSounds.FLICKER.get(), SoundSource.PLAYERS, 0.8f, 1.25f);
+    }
+
+    /** A step nobody sees (Needle Step, an ambush out of the mist): a blur from one place to the other. */
+    static void step(LivingEntity entity, Vec3 from, Vec3 to) {
+        fx(entity, Fx.Kind.CHASE, from, to, DuelStyle.of(entity).colour(), "");
+        if (entity.level() instanceof ServerLevel level) {
+            Vfx.burst(level, Vfx.smoke(0xC8D0DC, 0.5f, 14), from.add(0, 0.8, 0), 4, 0.3, 0.02);
+            level.playSound(null, to.x, to.y, to.z, NoirmSounds.FLICKER.get(), SoundSource.PLAYERS, 0.5f, 1.5f);
+        }
     }
 
     static void chase(LivingEntity entity, Vec3 from, Vec3 to) {
@@ -192,7 +206,7 @@ final class Director {
     /** The HUD's share, when something changed. */
     static void sync(ServerPlayer player, CombatState state, long now) {
         Duel duel = state.duel;
-        boolean ultimate = StyleHeat.ready(duel) && DuelStyle.of(player).ultimate().isPresent();
+        boolean ultimate = StyleHeat.ready(duel) && Scenes.hasUltimate(player);
         boolean finish = duel.broken != null && now <= duel.finisherUntil;
         int hash = java.util.Objects.hash(duel.pips, Math.round(duel.heat * 10), ultimate, duel.initiative, finish, duel.beat, Math.round(duel.beatFrom),
                 state.combatMode);

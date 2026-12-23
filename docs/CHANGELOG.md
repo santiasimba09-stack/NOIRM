@@ -2,6 +2,22 @@
 
 Newest first. One entry per working session or PR.
 
+## 2026-12-23 — Silent Killing, Zabuza's style (= v0.53.0) (branch `claude/project-thread-5to2jb`; protocol 68)
+
+The fourth of the five new styles, in place of the old Shadow. Brief and rules: `WAVE_SILENT_KILLING.md`.
+
+- **Never where they swing:** three positions (Veil, Fade, and Behind, which is simply standing behind someone), 13 moves,
+  x1.5 damage from behind, and a **Shadow** bar that fills with blows they didn't see coming.
+- **Substitution Strike:** the style's vanish leaves a water clone, and you come out behind them already striking.
+- **Hidden Mist:** hold sneak + guard for a second. Enemies inside lose you, lock-on, names and all; ninjas hunt by sound,
+  mobs forget you. Steps, blows and guards make ripples; standing still doesn't. The Byakugan sees through it.
+- **Quiet End:** heavy from behind on someone who hasn't noticed you, or a drop from above. **The Eight Points** at full heat.
+- **Zabuza** teaches it, by a fire in the Mist isles or a swamp (`/noirm master camp` pitches it in front of you). His test:
+  last three exchanges with him in his mist. A Mist swordsman teaches all but the Eight Points.
+- Old Shadow, Viper and Iai became Silent Killing; saves carry over. Style scrolls teach it now.
+- **Fixed:** a crater closing back up could bury whoever stood in it; it waits until they step out. Two tests that failed now and
+  then (480 repeats clean).
+
 ## 2026-12-23 — The shared fight core, and the old styles retired (= v0.52.0) (branch `claude/project-thread-5to2jb`; protocol 67)
 
 The part of the combat redesign every style shares, which parts 1 to 3 had left out. Brief and rules: `WAVE_FIGHT_CORE.md`.

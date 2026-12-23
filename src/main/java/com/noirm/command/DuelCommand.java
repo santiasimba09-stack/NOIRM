@@ -27,7 +27,7 @@ import net.minecraftforge.fml.common.Mod;
  * <ul>
  *   <li>{@code /noirm duel}: your vanish pips, heat and your style's rhythm, finisher and ultimate</li>
  *   <li>{@code /noirm duel mercy [true|false]}: finishers never kill</li>
- *   <li>{@code /noirm duel heat <0-5>}, {@code pips <0-3>}, {@code break}, {@code try <moment>}: to try things out (cheats)</li>
+ *   <li>{@code /noirm duel heat <0-5>}, {@code pips <0-3>}, {@code shadow <0-100>}, {@code break}, {@code try <moment>}: to try things out (cheats)</li>
  * </ul>
  */
 @Mod.EventBusSubscriber(modid = Noirm.MOD_ID)
@@ -48,6 +48,9 @@ public final class DuelCommand {
                 .then(Commands.literal("pips").requires(s -> s.hasPermission(Cmd.CHEATS))
                         .then(Commands.argument("pips", IntegerArgumentType.integer(0, FightCore.MAX_PIPS))
                                 .executes(ctx -> pips(ctx.getSource(), IntegerArgumentType.getInteger(ctx, "pips")))))
+                .then(Commands.literal("shadow").requires(s -> s.hasPermission(Cmd.CHEATS))
+                        .then(Commands.argument("shadow", IntegerArgumentType.integer(0, 100))
+                                .executes(ctx -> shadow(ctx.getSource(), IntegerArgumentType.getInteger(ctx, "shadow")))))
                 .then(Commands.literal("try").requires(s -> s.hasPermission(Cmd.CHEATS))
                         .then(Commands.argument("moment", StringArgumentType.word())
                                 .suggests((ctx, b) -> SharedSuggestionProvider.suggest(FightCore.TRIES, b))
@@ -83,6 +86,11 @@ public final class DuelCommand {
     private static int pips(CommandSourceStack source, int pips) throws CommandSyntaxException {
         CombatStates.get(Cmd.player(source)).duel().setPips(pips);
         return Cmd.ok(source, "command.noirm.duel.pips", pips);
+    }
+
+    private static int shadow(CommandSourceStack source, int shadow) throws CommandSyntaxException {
+        com.noirm.combat.SilentKillingStyle.setShadow(Cmd.player(source), shadow);
+        return Cmd.ok(source, "command.noirm.duel.shadow", shadow);
     }
 
     /** Plays a clash, a vanish, a chase... with whoever you look at. */

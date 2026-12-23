@@ -245,6 +245,33 @@ public interface FlowHooks {
         return null;
     }
 
+    // ---- the shared vanish and the paired scenes (Silent Killing)
+
+    /** Whether this fighter can afford a vanish now; with {@code pay} it is paid. Everyone's price is a dot. */
+    default boolean payVanish(LivingEntity entity, CombatState state, boolean pay) {
+        if (state.duel.pips <= 0) {
+            return false;
+        }
+        state.duel.pips -= pay ? 1 : 0;
+        return true;
+    }
+
+    /** This fighter just vanished behind {@code enemy}. {@code clean}: before the blow landed, not out of a stagger. */
+    default void onVanish(LivingEntity entity, CombatState state, LivingEntity enemy, boolean clean) {}
+
+    /** A heavy press that isn't a posture finisher: true if the style made something else of it (Quiet End). */
+    default boolean heavyPress(LivingEntity entity, CombatState state) {
+        return false;
+    }
+
+    /** Why this fighter can't throw the style's ultimate at all (a lang key: a lesson missing), or null. */
+    default String ultimateLocked(LivingEntity entity) {
+        return null;
+    }
+
+    /** The style's ultimate begins on {@code victim}. */
+    default void onUltimate(LivingEntity entity, LivingEntity victim) {}
+
     /** The position a clean hit puts this fighter in, or null for the style's first (Garou stays in Remnant while hurt). */
     default String positionAfterHit(LivingEntity entity, CombatState state) {
         return null;

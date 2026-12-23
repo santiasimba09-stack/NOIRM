@@ -472,6 +472,11 @@ public final class CombatState {
     }
 
     /** The fight in progress, made if there is none. */
+    /** Exchanges closed with {@code other} in the fight going on, or -1 if there is none with them. */
+    public int exchangesWith(net.minecraft.world.entity.Entity other) {
+        return fight == null || fight.partner != other.getId() ? -1 : fight.exchanges;
+    }
+
     public FlowFight fight() {
         if (fight == null) {
             fight = new FlowFight();
