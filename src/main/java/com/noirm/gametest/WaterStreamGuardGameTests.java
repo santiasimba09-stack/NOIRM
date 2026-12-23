@@ -496,8 +496,10 @@ public final class WaterStreamGuardGameTests {
         CombatSystem.setGuard(ws, true);
         helper.runAfterDelay(13, () -> CombatSystem.setGuard(ws, false)); // met nothing
         boolean[] swayed = new boolean[1];
+        float[] whole = new float[1]; // its health as the claw winds up (its most can grow mid-fight, so that is no measure)
         helper.runAfterDelay(14, () -> {
             CombatSystem.setGuard(ws, true);
+            whole[0] = ws.getHealth();
             helper.assertTrue(WaterStreamStyle.tapLocked(ws, state), "fluttered: the raised guard is locked");
             helper.assertTrue(CombatSystem.requestAttack(foe, AttackInput.LIGHT), "a claw wound up");
             // (read: the sway goes off on its earliest lead, no random spread, so the claw meets its i-frames)
@@ -515,7 +517,7 @@ public final class WaterStreamGuardGameTests {
         }
         helper.runAfterDelay(40, () -> {
             helper.assertTrue(swayed[0], "it swayed out of the way of the claw");
-            helper.assertTrue(ws.getHealth() >= ws.getMaxHealth(), "and the claw missed it" + log);
+            helper.assertTrue(ws.getHealth() > whole[0] - 1f, "and the claw (3 damage) missed it, from " + whole[0] + " of " + ws.getMaxHealth() + ":" + log);
             helper.assertFalse(state.guardMet(), "and no locked guard took it");
             CombatSystem.setGuard(ws, false);
             foe.discard();

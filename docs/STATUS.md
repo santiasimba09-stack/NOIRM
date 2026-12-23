@@ -93,7 +93,8 @@ and a fuller message; watch it.
 `anAllyTouchingYouComesAlong` failed once on CI (PR 53, green on the same commit's other run): it now waits for its
 chunks to tick (the likely cause, not reproduced) and says whether the jump happened; watch it.
 
-`aRaisedLockedGuardSwaysOutOfTheBlow` failed once on CI (PR 56, "the claw missed it"; 160 of 160 local runs pass): the message now carries the ticks; watch it.
+`aRaisedLockedGuardSwaysOutOfTheBlow` failed twice on CI (PR 56): the claw did miss, but the test compared the ninja's health with its most, which
+can grow during a fight. It now compares with the health it had as the claw wound up.
 `burningAshIgnitesTheCloud` failed once before 0.55.0: fuller message; watch it.
 
 Still not root-caused (1-2 failures each in 123 past CI runs): `aShortChargeTearsAPieceInstead` (Kamui, once on PR 49:
