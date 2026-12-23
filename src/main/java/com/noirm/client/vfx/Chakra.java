@@ -191,6 +191,11 @@ public final class Chakra {
             draw(vc, pose, half, row, mode, param, alpha, seed, 1f);
         }
 
+        /** How far from the eye it starts (its points in view space). */
+        public float off() {
+            return count == 0 ? 0 : (float) Math.sqrt(at[0] * at[0] + at[1] * at[1] + at[2] * at[2]);
+        }
+
         /** Its length in the units of its points. */
         public float length() {
             float all = 0;

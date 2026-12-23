@@ -383,6 +383,15 @@ public final class MangekyoWheel extends Screen implements NoirmStyled {
                 return;
             }
             boolean pressed = false;
+            if (WhiteSight.takesKey()) { // sneaking with an open Byakugan too: the key is its focus
+                while (KEY.consumeClick()) {
+                    continue;
+                }
+                held = 0;
+                sinceTap = -1;
+                opened = false;
+                return;
+            }
             while (KEY.consumeClick()) {
                 pressed = true;
             }

@@ -468,7 +468,16 @@ public class NinjaFightGoal extends Goal {
                 return;
             }
         }
-        if (!busy && attackCooldown > 0 && combo.isEmpty() && identity.moveSpeed() >= CIRCLE_SPEED && distance < 4.5) {
+        boolean blindSide = com.noirm.dojutsu.BlindSpot.study(ninja, target); // the best find out where a Byakugan doesn't look
+        if (blindSide && !busy && combo.isEmpty() && distance < 5.5) {
+            float round = com.noirm.dojutsu.BlindSpot.wayRound(ninja, target);
+            if (round != 0f) {
+                ninja.getNavigation().stop();
+                ninja.getMoveControl().strafe(distance < 2.0 ? -0.3f : distance > 3 ? 0.4f : 0f, round * CIRCLE_STRAFE * 1.6f);
+            } else {
+                attackCooldown = Math.min(attackCooldown, 2);
+            }
+        } else if (!busy && attackCooldown > 0 && combo.isEmpty() && identity.moveSpeed() >= CIRCLE_SPEED && distance < 4.5) {
             if (ninja.getRandom().nextFloat() < 0.02f) {
                 circleSide = -circleSide;
             }

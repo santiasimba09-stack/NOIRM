@@ -26,6 +26,8 @@ public final class HyugaPackets {
                 .encoder(Rhythm::encode).decoder(Rhythm::decode).consumerMainThread(Rhythm::handle).add();
         channel.messageBuilder(FarSight.class, id++, NetworkDirection.PLAY_TO_SERVER)
                 .encoder(FarSight::encode).decoder(FarSight::decode).consumerMainThread(FarSight::handle).add();
+        channel.messageBuilder(SightReport.Seen.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(SightReport.Seen::encode).decoder(SightReport.Seen::decode).consumerMainThread(SightReport.Seen::handle).add();
         return id;
     }
 

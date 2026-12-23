@@ -27,8 +27,16 @@ public final class HyugaLayer<T extends LivingEntity, M extends HumanoidModel<T>
         ChakraLines.Look look();
     }
 
+    /** The renderers that have it. */
+    private static final java.util.Set<RenderLayerParent<?, ?>> ON = java.util.Collections.newSetFromMap(new java.util.WeakHashMap<>());
+
     public HyugaLayer(RenderLayerParent<T, M> parent) {
         super(parent);
+        ON.add(parent);
+    }
+
+    static boolean on(RenderLayerParent<?, ?> renderer) {
+        return ON.contains(renderer);
     }
 
     @Override

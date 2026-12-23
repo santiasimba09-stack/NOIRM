@@ -90,13 +90,21 @@ public final class ChakraLines {
      * @param lift   blocks everything is moved towards the eye (it stays where it is on the screen), so that what lies inside
      *               the body shines out of the skin; 0 when it's drawn through everything anyway
      * @param detail 0 far away (one thread, no fingers), 1 near, 2 right in front of you
+     * @param belly  the ramp of what runs in the belly and up the spine (a sealed beast's chakra), or -1: as the rest
+     * @param sick   the ramp of the threads that have gone bad (poison, illness), or -1: none
+     * @param hands  chakra gathers in the hands (a jutsu is on its way)
      */
-    public record Look(VertexConsumer over, VertexConsumer light, int row, float[] closed, float power, float alpha, int detail, float time, int seed, float lift) {}
+    public record Look(VertexConsumer over, VertexConsumer light, int row, float[] closed, float power, float alpha, int detail, float time, int seed, float lift,
+                       int belly, int sick, boolean hands) {
+        public Look(VertexConsumer over, VertexConsumer light, int row, float[] closed, float power, float alpha, int detail, float time, int seed, float lift) {
+            this(over, light, row, closed, power, alpha, detail, time, seed, lift, -1, -1, false);
+        }
+    }
 
     private ChakraLines() {}
 
     private static final Vector3f A = new Vector3f(), B = new Vector3f();
-    private static final Chakra.Strip STRIP = new Chakra.Strip();
+    static final Chakra.Strip STRIP = new Chakra.Strip();
 
     /** All of them, on {@code model} as it is posed now; {@code stack} stands where its root is drawn. */
     public static void draw(HumanoidModel<?> model, PoseStack stack, Look look) {
@@ -116,6 +124,8 @@ public final class ChakraLines {
                 coil(m, 0f, 9f, 0f, 1.5f, 0.7f, CHEST, 4, 2, look, 97);
             } else if (frame == Frame.HEAD && look.detail > 0) {
                 coil(m, 0f, -4.6f, 0f, 1.7f, 0.6f, HEAD, 1, 2, look, 113);
+            } else if (look.hands && (frame == Frame.RIGHT_FOREARM || frame == Frame.LEFT_FOREARM)) {
+                coil(m, 0f, 6f, 0f, 2.6f, 1.6f, ARMS, frame == Frame.RIGHT_FOREARM ? 4 : 5, 3, look, frame == Frame.RIGHT_FOREARM ? 131 : 151);
             }
             if (look.detail > 0) {
                 for (Point point : POINTS) {
@@ -189,7 +199,11 @@ public final class ChakraLines {
                 lift(look, B);
                 STRIP.add(B.x, B.y, B.z);
             }
-            strand(look, dead, line.width * (s == 0 ? 1f : 0.72f), runs(look, line.gate), index * 13 + s);
+            int row = line.frame == Frame.WAIST || index == 1 || index == 2 ? spine(look) : look.row;
+            if (look.sick >= 0 && (strands > 1 ? s == strands - 1 : index % 2 == 0)) {
+                row = look.sick; // every braid carries one thread of it
+            }
+            strand(look, dead, line.width * (s == 0 ? 1f : 0.72f), runs(look, line.gate), index * 13 + s, row);
         }
     }
 
@@ -198,7 +212,7 @@ public final class ChakraLines {
         boolean dead = dead(look, gate, point);
         int steps = look.detail == 2 ? 26 : look.detail == 1 ? 18 : 10;
         float beat = 1f + 0.12f * (float) Math.pow(Math.max(0, Math.sin(look.time * 6.6f)), 6); // the heart
-        int count = look.detail == 0 ? 1 : loops;
+        int count = look.detail == 0 ? 1 : loops, row = id == 71 || id == 97 ? spine(look) : look.row;
         for (int l = 0; l < count; l++) {
             float lean = 1.1f * l + look.time * 0.35f * (l % 2 == 0 ? 1 : -1);
             STRIP.clear();
@@ -214,13 +228,13 @@ public final class ChakraLines {
                 lift(look, B);
                 STRIP.add(B.x, B.y, B.z);
             }
-            strand(look, dead, 0.3f, runs(look, gate), id + l);
+            strand(look, dead, 0.3f, runs(look, gate), id + l, l == 0 && look.sick >= 0 ? look.sick : row);
         }
         if (!dead) {
             A.set(x / 16f, y / 16f, z / 16f);
             m.transformPosition(A);
             lift(look, A);
-            dot(look.light, A, radius * 2.4f / 16f * beat, look.row, Chakra.HALO, look.alpha * (0.35f + 0.35f * look.power) * runs(look, gate), id);
+            dot(look.light, A, radius * 2.4f / 16f * beat, row, Chakra.HALO, look.alpha * (0.35f + 0.35f * look.power) * runs(look, gate), id);
         }
     }
 
@@ -230,17 +244,23 @@ public final class ChakraLines {
         }
     }
 
+    /** The ramp of the belly, the spine and the heart: a sealed beast's own colour. */
+    private static int spine(Look look) {
+        return look.belly >= 0 ? look.belly : look.row;
+    }
+
     /** What {@link #STRIP} holds, as one thread. */
-    private static void strand(Look look, boolean dead, float width, float runs, int seed) {
-        float w = width / 16f * (1.2f + 0.6f * look.power), far = STRIP.length() * 4;
+    static void strand(Look look, boolean dead, float width, float runs, int seed, int row) {
+        // (far away a thread would be thinner than a pixel: it never gets thinner than one)
+        float w = Math.max(width / 16f * (1.2f + 0.6f * look.power), 0.0011f * STRIP.off()), far = STRIP.length() * 4;
         if (dead) {
-            STRIP.draw(look.over, null, w * 1.15f, look.row, Chakra.DEAD_LINE, 0f, look.alpha, seed, far);
+            STRIP.draw(look.over, null, w * 1.15f, row, Chakra.DEAD_LINE, 0f, look.alpha, seed, far);
             return;
         }
         float a = look.alpha * runs;
-        STRIP.draw(look.over, null, w, look.row, Chakra.LINE, 0.8f, a, seed, far);
+        STRIP.draw(look.over, null, w, row, Chakra.LINE, 0.8f, a, seed, far);
         if (look.detail > 0) {
-            STRIP.draw(look.light, null, w * 2.8f, look.row, Chakra.LINE, 1f, a * 0.35f, seed, far);
+            STRIP.draw(look.light, null, w * 2.8f, row, Chakra.LINE, 1f, a * 0.35f, seed, far);
         }
     }
 
@@ -260,7 +280,7 @@ public final class ChakraLines {
     }
 
     /** A square facing the eye round {@code at} (view space). */
-    private static void dot(VertexConsumer vc, Vector3f at, float size, int row, int mode, float alpha, int seed) {
+    static void dot(VertexConsumer vc, Vector3f at, float size, int row, int mode, float alpha, int seed) {
         float h = size / 2;
         if (mode == Chakra.DEAD_LINE) { // no gaps in a dot: a short fat dead line, its middle
             Chakra.vertex(vc, null, null, at.x - h, at.y - h, at.z, 0, 0.02f, 0, 0, 1, row, mode, 0, alpha, 0, seed);

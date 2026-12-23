@@ -107,6 +107,7 @@ public final class Byakugan {
         SunsEye.tick(player);
         if (data.eyes().isByakuganActive()) {
             ByakuganSight.tick(player, data);
+            SightReport.tick(player, data);
         }
         if (DRAIN_PER_TICK <= 0f || !data.eyes().isByakuganActive() || data.awakening().isLockedIn() || player.getAbilities().instabuild) {
             return;

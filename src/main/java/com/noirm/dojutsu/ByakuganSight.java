@@ -1,10 +1,14 @@
 package com.noirm.dojutsu;
 
+import com.noirm.Noirm;
 import com.noirm.data.BodyMaps;
+import com.noirm.network.CombatClientPackets;
+import com.noirm.network.NoirmNetwork;
 import com.noirm.player.ShinobiCapability;
 import com.noirm.player.ShinobiData;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -32,6 +36,10 @@ public final class ByakuganSight {
     public static final int GUIDED = 3;
     /** What a client says about how it looks counts for this long. */
     private static final int STALE = 30;
+
+    /** How the body stands while the view is elsewhere, played again every so many ticks. */
+    private static final ResourceLocation AWAY_ANIMATION = Noirm.id("gentle_fist_far_view");
+    private static final int AWAY_POSE = 20;
 
     private static final Map<LivingEntity, long[]> LOOKS = BodyMaps.weak();
 
@@ -110,6 +118,9 @@ public final class ByakuganSight {
         int look = look(player);
         if (look == 0) {
             return;
+        }
+        if (look == 2 && player.tickCount % AWAY_POSE == 0) { // the body waits, a hand raised before closed eyes
+            NoirmNetwork.sendToTrackingAndSelf(player, new CombatClientPackets.PlayAnimation(player.getId(), AWAY_ANIMATION, AWAY_POSE + 4));
         }
         if (player.tickCount % 20 == 0) {
             train(player, XP_LOOK);
