@@ -36,6 +36,7 @@ the part you need: `python3 tools/dev/docsec.py docs/X.md` prints the outline, `
 | `WAVE_SILENT_KILLING.md` | 4 | Silent Killing (0.53.0): Shadow, the Hidden Mist and its ripples, the water clone, Quiet End, the Eight Points, Zabuza. |
 | `WAVE_EYES.md` | 6 | The eyes waves (E1 Kamui and two separate eyes, then awakening, Mangekyō, Hyūga, eye trade, Rinnegan, Tenseigan): what each does, the canon behind it, where to tune. Eye or Kamui work. |
 | `WAVE_SHARINGAN.md` | 6 | The Sharingan wave (0.54.0): awakening moments, the tomoe tree, reading seals and lips, copy rules, mirror strike, the Eyes screen. |
+| `WAVE_MANGEKYO.md` | The Mangekyō and Susanoo wave (0.55.0): patterns, new eye abilities, the Susanoo model and its rules, strain, the wheel. Read before touching `dojutsu/Mangekyo*` or `dojutsu/susanoo`. |
 | `WAVE_CLAN_REVISION.md` | 5 | The clan revision (v0.35.2): power types, homes, family-level names made notable families, canon fixes with mechanics, 7 new clans, clan relations, per-clan table. Clan work, the Bloodlines wave. |
 | `WAVE_V03.md`, `WAVE_STYLES_CLANS.md`, `WAVE_CREATOR_UI.md`, `WAVE_JUTSU_VISUALS.md`, `CHAKRA_WAVE.md`, `WAVE_HYUGA.md` | 2-24 | One owner brief per wave (what was asked, in the owner's words). When working on that wave. |
 | `BLUEPRINT.md` | 7 | The owner's master blueprint ("guides, doesn't erase"). Before rebuilding a system. |
