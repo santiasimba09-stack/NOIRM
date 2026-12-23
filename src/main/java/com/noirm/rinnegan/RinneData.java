@@ -39,6 +39,9 @@ public final class RinneData {
     /** Not saved: since when (game time, -1 unknown), and whether it began in a fight. */
     private long opening = -1;
     private boolean fight;
+    /** Standing at the water in front of the Sage, and what his eye was asked for (0: they have never met). See {@link SageGift}. */
+    private boolean meeting;
+    private int gift;
     private RinnePath path = RinnePath.DEVA;
     /** The rings show when the eyes are open; put away, the eyes are what they were before. */
     private boolean shown = true;
@@ -132,6 +135,24 @@ public final class RinneData {
         return opening;
     }
 
+    public boolean meeting() {
+        return meeting;
+    }
+
+    void meets(long now) {
+        meeting = true;
+        opening = now;
+    }
+
+    public int gift() {
+        return gift;
+    }
+
+    void given(int answer) {
+        meeting = false;
+        gift = answer;
+    }
+
     boolean openedInFight() {
         return opening >= 0 && fight;
     }
@@ -201,7 +222,12 @@ public final class RinneData {
 
     /** How many places can still be traded before the eye has to rest. */
     public int trades(long now) {
-        return now >= tradesBack ? RinneTrade.THREE : RinneTrade.THREE - trades;
+        return now >= tradesBack ? mostTrades() : mostTrades() - trades;
+    }
+
+    /** How many places the eye trades before it rests. */
+    public int mostTrades() {
+        return RinneTrade.THREE + (gift == SageGift.END ? SageGift.END_TRADES : 0);
     }
 
     /** Ticks until it can trade again (0: it can). */
@@ -268,6 +294,8 @@ public final class RinneData {
         tag.putInt("Own", own);
         tag.put("Kept", DoorPlaces.save(kept));
         tag.putInt("LastDoor", lastDoor);
+        tag.putBoolean("Meeting", meeting);
+        tag.putInt("Gift", gift);
         return tag;
     }
 
@@ -284,6 +312,8 @@ public final class RinneData {
         own = tag.getInt("Own");
         DoorPlaces.load(kept, tag.getList("Kept", net.minecraft.nbt.Tag.TAG_COMPOUND));
         lastDoor = Mth.clamp(tag.getInt("LastDoor"), 0, 2 + DoorPlaces.KEEPS);
+        meeting = tag.getBoolean("Meeting");
+        gift = tag.getInt("Gift");
         int[] saved = tag.getIntArray("Used");
         System.arraycopy(saved, 0, used, 0, Math.min(saved.length, used.length));
     }

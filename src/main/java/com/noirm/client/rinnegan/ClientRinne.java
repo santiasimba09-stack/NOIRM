@@ -76,7 +76,12 @@ public final class ClientRinne {
 
     /** Places the ringed left eye can still trade before it rests. */
     public static int trades() {
-        return tradeRest() <= 0 ? com.noirm.rinnegan.RinneTrade.THREE : state.own()[1];
+        return tradeRest() <= 0 ? state.own()[4] : state.own()[1];
+    }
+
+    /** How many there are when it is rested. */
+    public static int mostTrades() {
+        return Math.max(1, state.own()[4]);
     }
 
     /** Ticks until all of them are back. */
@@ -101,6 +106,7 @@ public final class ClientRinne {
                 held = 0;
             }
             case RinnePackets.Omen.LET -> holding = -1;
+            case RinnePackets.Omen.SAGE -> SageScene.open();
             default -> { }
         }
     }

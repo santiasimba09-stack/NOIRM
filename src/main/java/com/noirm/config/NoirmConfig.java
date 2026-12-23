@@ -191,6 +191,7 @@ public final class NoirmConfig {
     public static final Value<Integer> KOTO_REST_DAYS = value("eyes.kotoamatsukamiRestDays", 365);
     public static final Value<Boolean> MASSACRE = value("eyes.uchihaMassacre", true);
     public static final Value<Boolean> KOTO_PLAYERS = value("eyes.kotoamatsukamiOnPlayers", true);
+    public static final Value<Boolean> EYE_FEAR = value("eyes.fear", true);
 
     public static final ForgeConfigSpec SPEC;
 
@@ -398,6 +399,8 @@ public final class NoirmConfig {
                 .defineInRange("kotoamatsukamiRestDays", 365, 0, 100000);
         MASSACRE.spec = b.comment("Can the night the Uchiha end happen in this world? (from day 60 on, five days of signs first; clanlife/Massacre)")
                 .define("uchihaMassacre", true);
+        EYE_FEAR.spec = b.comment("Do ninja who see open rings, a Mangekyō or three tomoe run, freeze or speak of it (by how good they are)?")
+                .define("fear", true);
         KOTO_PLAYERS.spec = b.comment("Can Kotoamatsukami plant a thought in other players? Off: they only see its feather.")
                 .define("kotoamatsukamiOnPlayers", true);
         b.pop();

@@ -283,7 +283,7 @@ public final class RinneOpening {
 
     // ---------------------------------------------------------------- every frame
 
-    private static boolean canStop(Minecraft mc) {
+    static boolean canStop(Minecraft mc) {
         return mc.hasSingleplayerServer() && mc.getSingleplayerServer() != null && !mc.getSingleplayerServer().isPublished();
     }
 

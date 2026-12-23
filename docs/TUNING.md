@@ -475,6 +475,7 @@ editing the JSON is fine for trying a number.
 
 | Wish | Where | What it does | Default | How |
 |---|---|---|---|---|
+| Ninja who fear your eyes | `config/noirm-common.toml` → `eyes.fear` | Whether ninja who see an open Rinnegan, Mangekyō or three tomoe run, freeze or speak | true | config file |
 | No massacre | `config/noirm-common.toml` → `eyes.uchihaMassacre` | Whether the Uchiha night can come | true | config file |
 | Kotoamatsukami on players | `config/noirm-common.toml` → `eyes.kotoamatsukamiOnPlayers` | Whether a thought can be planted in a player | true | config file |
 | How dark the focused Byakugan is | `/noirm vfx dark_view <0-100>` or the Eyes screen | Dark view of the held focus key | 100 | in game |

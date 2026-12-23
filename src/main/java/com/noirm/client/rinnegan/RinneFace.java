@@ -65,11 +65,8 @@ public final class RinneFace {
     }
 
     private static void glow(PoseStack stack, MultiBufferSource buffers, int rings, float[] iris, int color, int light, float opening) {
-        if (rings == 2) {
-            EyeMarks.glow(stack, buffers, iris[0], iris[1], color, light, opening);
-        } else {
-            EyeMarks.glowOne(stack, buffers, iris[0], iris[1], color, light, opening);
-        }
+        EyeMarks.shine(stack, buffers, iris[0], iris[1], color, light, opening, rings == 2, 0.42f, 0.55f);
+        EyeMarks.shine(stack, buffers, iris[0], iris[1], mix(color, 0xFFFFFF, 0.5f), light, opening, rings == 2, 0.25f, -0.45f); // and a bright heart
     }
 
     /** A thin ring cut off at the lids. */

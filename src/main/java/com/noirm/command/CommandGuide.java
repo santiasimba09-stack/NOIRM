@@ -175,6 +175,7 @@ public final class CommandGuide {
                 .add("rinnegan_stir", "/noirm rinnegan stir", "/noirm rinnegan stir", true)
                 .add("rinnegan_dream", "/noirm rinnegan dream <1-5>", "/noirm rinnegan dream 1", true)
                 .add("rinnegan_open", "/noirm rinnegan open [fight]", "/noirm rinnegan open fight", true)
+                .add("rinnegan_sage", "/noirm rinnegan sage", "/noirm rinnegan sage", true)
                 .add("rinnegan_rested", "/noirm rinnegan rested", "/noirm rinnegan rested", true)
                 .add("rinnegan_push", "/noirm rinnegan push <0.0-2.0>", "/noirm rinnegan push 0.5", true)
                 .add("rinnegan_moon", "/noirm rinnegan moon [x y z]", "/noirm rinnegan moon", true)

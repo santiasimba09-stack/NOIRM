@@ -79,7 +79,7 @@ public final class EyeWheel {
 
     // ---------------------------------------------------------------- the key
 
-    /** A tap: lets go of what the wheel started, or else turns the rings into the Mangekyō and back; without rings, shows or hides the Mangekyō. */
+    /** A tap: lets go of what the wheel started, or else goes on from the rings to the Mangekyō, the plain Sharingan and back to the rings; without rings, shows or hides the Mangekyō. */
     public static void tap(ServerPlayer player) {
         ShinobiCapability.get(player).ifPresent(data -> {
             if (JutsuCaster.letGo(player)) {

@@ -115,7 +115,8 @@ public final class RinneganGameTests {
         Rinnegan.makeWay(player, data, MangekyoAbility.AMATERASU.jutsu());
         helper.assertTrue(!data.eyes().isRinneOpen() && data.eyes().isMangekyoActive(), "the left eye's own power takes the rings' place");
         com.noirm.dojutsu.EyeWheel.tap(player);
-        helper.assertTrue(data.eyes().isRinneOpen(), "a tap brings them back");
+        com.noirm.dojutsu.EyeWheel.tap(player);
+        helper.assertTrue(data.eyes().isRinneOpen(), "past the plain Sharingan, the key brings them back");
         float one = Rinnegan.power(player);
 
         Rinnegan.give(player, data, RinneData.Eyes.BOTH);
@@ -643,12 +644,12 @@ public final class RinneganGameTests {
 
     // ---------------------------------------------------------------- helpers
 
-    private static ShinobiData data(ServerPlayer player) {
+    static ShinobiData data(ServerPlayer player) {
         return ShinobiCapability.get(player).orElseThrow(IllegalStateException::new);
     }
 
     /** An Uchiha with a Mangekyō, and a second blood ("" for none), in the middle of the floor. */
-    private static ServerPlayer uchiha(GameTestHelper helper, String second) {
+    static ServerPlayer uchiha(GameTestHelper helper, String second) {
         TestKit.settle(helper, -6, -6, 8, 8);
         ServerPlayer player = ProgressGameTests.player(helper);
         ShinobiData data = data(player);

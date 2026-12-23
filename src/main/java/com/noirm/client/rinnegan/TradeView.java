@@ -356,8 +356,8 @@ public final class TradeView {
             LittleMoonRenderer.ring(out, m, size * 0.82f, size * 0.82f + thin, VIOLET, 0.8f, VIOLET, 0.6f);
         }
         int left = ClientRinne.trades();
-        for (int i = 0; i < RinneTrade.THREE; i++) { // the trades that are left ride on the ring
-            float a = Mth.HALF_PI + (i - 1) * 0.42f + (held ? time * 0.05f : 0f);
+        for (int i = 0; i < ClientRinne.mostTrades(); i++) { // the trades that are left ride on the ring
+            float a = Mth.HALF_PI + (i - (ClientRinne.mostTrades() - 1) / 2f) * 0.42f + (held ? time * 0.05f : 0f);
             stack.pushPose();
             stack.translate(Mth.cos(a) * (size + thin * 0.5f), Mth.sin(a) * (size + thin * 0.5f), -0.002f);
             LittleMoonRenderer.ring(out, stack.last().pose(), i < left ? 0f : thin * 1.6f, thin * 2.6f, 0xFFFFFF, i < left ? much : 0.4f * much, VIOLET, i < left ? 0.9f * much : 0.3f * much);

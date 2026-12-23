@@ -138,7 +138,8 @@ public class SharinganEyesLayer<T extends LivingEntity, M extends HumanoidModel<
             EyeMarks.bulge(poseStack, buffers, opening, ageInTicks, light);
         }
         if (eyes && !calm && rings < 2) {
-            EyeMarks.glow(poseStack, buffers, IRIS[style][0], IRIS[style][1], fused ? 0xFFB4C8 : stage > 0 ? 0xFF1A14 : 0xB8C0FF, light, opening);
+            EyeMarks.shine(poseStack, buffers, IRIS[style][0], IRIS[style][1], fused ? 0xFFB4C8 : stage > 0 ? 0xFF1A14 : 0xB8C0FF, light, opening, true,
+                    mangekyo != 0 ? 0.34f : 0.20f, mangekyo != 0 ? 0.25f : 0f);
         }
         com.noirm.client.clan.CagedBirdView.forehead(poseStack, buffers, entity);
         poseStack.popPose();

@@ -80,7 +80,7 @@ public final class RinneBody {
 
     @SubscribeEvent
     public static void ringedHurt(LivingHurtEvent event) {
-        if (event.getEntity() instanceof Player player && ShinobiCapability.get(player).map(d -> d.eyes().rinne().choosing()).orElse(false)) {
+        if (event.getEntity() instanceof Player player && ShinobiCapability.get(player).map(d -> d.eyes().rinne().choosing() || d.eyes().rinne().meeting()).orElse(false)) {
             event.setCanceled(true); // the world has stopped for them
             return;
         }

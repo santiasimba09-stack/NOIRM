@@ -134,7 +134,7 @@ public final class Rinnegan {
     public static boolean ready(ShinobiData data) {
         RinneData rinne = data.eyes().rinne();
         boolean[] needs = needs(data);
-        return !rinne.has() && !rinne.choosing() && rinne.stirred() < 0 && needs[0] && needs[1] && needs[2];
+        return rinne.eyes() != RinneData.Eyes.BOTH && !rinne.choosing() && !rinne.meeting() && rinne.stirred() < 0 && needs[0] && needs[1] && needs[2];
     }
 
     public static long day(Level level) {
@@ -270,8 +270,9 @@ public final class Rinnegan {
     }
 
     /**
-     * From the rings to the eyes they grew out of, and back (the owner: "you should be able to turn it off and on"). False if there are
-     * no rings to turn, or they are somebody else's and stay.
+     * One tap further: the rings, the Mangekyō, the plain Sharingan, the rings again (the owner: "madara could use normal sharingan,
+     * mangekyo and the rinnegan, you can make kind of a switch between it"). False if this step isn't the rings' ({@code EyeWheel.tap}
+     * takes it), there are no rings to turn, or they are somebody else's and stay.
      */
     public static boolean flip(ServerPlayer player, ShinobiData data) {
         RinneData rinne = data.eyes().rinne();
@@ -280,6 +281,8 @@ public final class Rinnegan {
         }
         if (data.eyes().isRinneOpen()) {
             putAway(player, data);
+        } else if (data.eyes().isMangekyoActive()) {
+            return false; // next comes the plain Sharingan, and after that the rings again
         } else {
             turn(player, data, rinne.path());
         }
@@ -389,7 +392,7 @@ public final class Rinnegan {
             if (rinne.opening() < 0 || player.level().getGameTime() - rinne.opening() > SCENE) {
                 woken(player, data);
             }
-        } else if (rinne.stirred() >= 0 && !rinne.has()) {
+        } else if (rinne.stirred() >= 0 && rinne.eyes() != RinneData.Eyes.BOTH) { // (one of the Sage's may be there already)
             waking(player, data, rinne, day);
         }
         if (rinne.paid() > 0f) {

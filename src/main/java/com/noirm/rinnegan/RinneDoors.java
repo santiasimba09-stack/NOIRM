@@ -52,16 +52,21 @@ public final class RinneDoors {
             Vec3 at = before(player);
             if (at == null) {
                 Rinnegan.tell(player, "message.noirm.rinnegan.door.no_room");
-            } else if (!data.tryConsumeChakra(COST)) {
+            } else if (!data.tryConsumeChakra(COST * share(rinne))) {
                 Rinnegan.tell(player, "message.noirm.no_chakra");
             } else {
                 boolean mastered = Rinnegan.grownOwn(rinne) >= RinneTrade.MASTERED;
                 open(player, at, DoorPlaces.goal(place), mastered ? STAYS_LONG : STAYS);
-                rinne.opened(which, now, Math.round(REST * (mastered ? 0.7f : 1f)));
+                rinne.opened(which, now, Math.round(REST * (mastered ? 0.7f : 1f) * share(rinne)));
                 rinne.useOwn(3);
                 Rinnegan.changed(player, data);
             }
         }
+    }
+
+    /** The eye that was asked to see opens them for less. */
+    private static float share(RinneData rinne) {
+        return rinne.gift() == SageGift.SEE ? SageGift.SEE_DOORS : 1f;
     }
 
     /** The other side was never found: what the door took is given back. */
@@ -71,7 +76,7 @@ public final class RinneDoors {
             RinneData rinne = data.eyes().rinne();
             long now = player.level().getGameTime();
             if (rinne.doorRest(now) > 0) {
-                data.setChakra(data.getChakra() + COST);
+                data.setChakra(data.getChakra() + COST * share(rinne));
                 rinne.opened(rinne.lastDoor(), now, 0);
                 Rinnegan.changed(player, data);
             }

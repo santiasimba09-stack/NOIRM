@@ -54,6 +54,7 @@ public final class RinneganCommand {
                 .then(Commands.literal("dream").requires(s -> s.hasPermission(Cmd.CHEATS))
                         .then(Commands.argument("night", IntegerArgumentType.integer(1, Rinnegan.NIGHTS.length)).executes(ctx ->
                                 dream(ctx.getSource(), IntegerArgumentType.getInteger(ctx, "night")))))
+                .then(Commands.literal("sage").requires(s -> s.hasPermission(Cmd.CHEATS)).executes(ctx -> sage(ctx.getSource())))
                 .then(Commands.literal("open").requires(s -> s.hasPermission(Cmd.CHEATS)).executes(ctx -> open(ctx.getSource(), false))
                         .then(Commands.literal("fight").executes(ctx -> open(ctx.getSource(), true))))
                 .then(Commands.literal("rested").requires(s -> s.hasPermission(Cmd.CHEATS)).executes(ctx -> rested(ctx.getSource())))
@@ -129,6 +130,11 @@ public final class RinneganCommand {
 
     private static int dream(CommandSourceStack source, int night) throws CommandSyntaxException {
         Rinnegan.dream(Cmd.player(source), night - 1);
+        return 1;
+    }
+
+    private static int sage(CommandSourceStack source) throws CommandSyntaxException {
+        com.noirm.rinnegan.SageGift.meet(Cmd.player(source), Cmd.data(source));
         return 1;
     }
 

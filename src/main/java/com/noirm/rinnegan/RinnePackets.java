@@ -83,10 +83,10 @@ public final class RinnePackets {
     /**
      * Your own rings. {@code eyes}: {@link RinneData.Eyes}; {@code needs}: the three things it takes, as bits; {@code days}: how many
      * mornings are left (-1: nothing stirs); {@code rests}: for each path its two powers, ticks left and the whole rest; {@code own}:
-     * the eyes' own power: how far it has grown (0-100), trades left, ticks until they are all back, and the whole of that rest.
+     * the eyes' own power: how far it has grown (0-100), trades left, ticks until they are all back, the whole of that rest, and how many there are.
      */
     public record State(int eyes, int path, boolean choosing, int needs, int days, float paid, int[] rests, int[] used, int[] own) {
-        public static final State NONE = new State(0, 0, false, 0, -1, 0f, new int[RinnePath.values().length * 4], new int[RinnePath.values().length], new int[4]);
+        public static final State NONE = new State(0, 0, false, 0, -1, 0f, new int[RinnePath.values().length * 4], new int[RinnePath.values().length], new int[] {0, 3, 0, 1, 3});
 
         static State of(ServerPlayer player, ShinobiData data) {
             RinneData rinne = data.eyes().rinne();
@@ -101,10 +101,10 @@ public final class RinnePackets {
                 used[path.ordinal()] = Math.round(Rinnegan.grown(rinne, path) * 100);
             }
             boolean[] needs = Rinnegan.needs(data);
-            int days = rinne.stirred() < 0 || rinne.has() ? -1 : (int) Math.max(0, rinne.stirred() + Rinnegan.DAYS - Rinnegan.day(player.level()));
+            int days = rinne.stirred() < 0 || rinne.eyes() == RinneData.Eyes.BOTH ? -1 : (int) Math.max(0, rinne.stirred() + Rinnegan.DAYS - Rinnegan.day(player.level()));
             return new State(rinne.eyes().ordinal(), rinne.path().ordinal(), rinne.choosing(), (needs[0] ? 1 : 0) | (needs[1] ? 2 : 0) | (needs[2] ? 4 : 0),
                     days, rinne.paid(), rests, used, new int[] {Math.round(Rinnegan.grownOwn(rinne) * 100), rinne.trades(now),
-                    rinne.trades(now) == RinneTrade.THREE ? 0 : rinne.tradesBack(now), rinne.tradeFor()});
+                    rinne.trades(now) == rinne.mostTrades() ? 0 : rinne.tradesBack(now), rinne.tradeFor(), rinne.mostTrades()});
         }
 
         public RinneData.Eyes which() {
@@ -137,6 +137,8 @@ public final class RinnePackets {
         public static final int STIR = 0, DREAM = 1, OPEN = 2;
         /** A power is being held down ({@code number}: path * 2 + key), or let go. */
         public static final int HOLD = 3, LET = 4;
+        /** They would have died, and stand in front of the Sage ({@link SageGift}). */
+        public static final int SAGE = 5;
 
         void encode(FriendlyByteBuf buf) {
             buf.writeByte(what);
@@ -401,7 +403,7 @@ public final class RinnePackets {
 
     /** What you decide: another path, how many eyes, which door is opened (-1: the last one), which kept place is let go. */
     public record Say(int what, int number) {
-        public static final int TURN = 0, WOKEN = 1, ASK = 2, DOOR = 3, FORGET = 4;
+        public static final int TURN = 0, WOKEN = 1, ASK = 2, DOOR = 3, FORGET = 4, ANSWER = 5;
 
         void encode(FriendlyByteBuf buf) {
             buf.writeByte(what);
@@ -418,6 +420,7 @@ public final class RinnePackets {
                     case TURN -> Rinnegan.turn(player, data, RinnePath.byId(number));
                     case WOKEN -> Rinnegan.woken(player, data);
                     case DOOR -> RinneDoors.ask(player, data, number);
+                    case ANSWER -> SageGift.answer(player, data, number);
                     case FORGET -> RinneDoors.forget(player, data, number);
                     default -> Rinnegan.send(player);
                 }
