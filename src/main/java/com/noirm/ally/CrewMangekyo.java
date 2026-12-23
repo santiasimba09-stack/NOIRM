@@ -12,7 +12,6 @@ import com.noirm.vfx.Vfx;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -81,8 +80,7 @@ public final class CrewMangekyo {
     public static void awaken(SparringNinja ally, LivingEntity lost) {
         MangekyoNpcs.makeMangekyo(ally, ally.getRandom(), MangekyoPattern.roll(ally.getRandom()),
                 lost == ally ? Mangekyo.Route.RESOLVE : lost instanceof Player ? Mangekyo.Route.PLAYER : Mangekyo.Route.BOND);
-        ally.level().playSound(null, ally.getX(), ally.getY(), ally.getZ(), NoirmSounds.SHARINGAN.get(), SoundSource.NEUTRAL, 1f, 0.71f);
-        ally.level().playSound(null, ally.getX(), ally.getY(), ally.getZ(), SoundEvents.WARDEN_HEARTBEAT, SoundSource.NEUTRAL, 1.2f, 0.7f);
+        ally.level().playSound(null, ally.getX(), ally.getY(), ally.getZ(), NoirmSounds.EYE_MANGEKYO.get(), SoundSource.NEUTRAL, 1.4f, 0.94f);
         if (ally.level() instanceof ServerLevel level) {
             Vfx.flash(level, ally.getEyePosition(), new Vfx.Palette(0xFFD0D0, 0xC00010, 0x100000, 0x8A0010), 1.4f);
             Vfx.burst(level, Vfx.ring(0xB00010, 4f, 18), ally.position().add(0, 0.05, 0), 1, 0, 0);

@@ -344,6 +344,7 @@ public final class CommandGuide {
                 .add("intensity", "/noirm vfx intensity <low|high|insane>", "/noirm vfx intensity insane", false)
                 .add("distance", "/noirm vfx distance <8-256>", "/noirm vfx distance 64", false)
                 .add("eyes", "/noirm vfx eyes <true|false>", "/noirm vfx eyes false", false)
+                .add("eye_volume", "/noirm vfx eye_volume <0-100>", "/noirm vfx eye_volume 50", false)
                 .add("play", "/noirm vfx play <effect> [target]", "/noirm vfx play cloak_burst", true);
         section("cloak")
                 .add("preview", "/noirm cloak preview <beast 1-9> <v1|v2|full> [tails]", "/noirm cloak preview 9 v2 4", true)

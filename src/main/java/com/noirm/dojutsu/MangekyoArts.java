@@ -168,7 +168,7 @@ public final class MangekyoArts {
             Vec3 aim = foe != null ? foe.position().add(0, foe.getBbHeight() * 0.5, 0).subtract(from).normalize() : ctx.look();
             SPEARS.add(new Spear(ctx.level(), caster, from, aim.scale(SPEAR_SPEED), (int) Math.ceil(p.range() / SPEAR_SPEED),
                     p.damage() * power(ctx), p.chargeDamage() * power(ctx), p.duration()));
-            MangekyoAbilities.sound(caster, NoirmSounds.FIRE_ROAR.get(), 1f, 0.8f);
+            MangekyoAbilities.sound(caster, NoirmSounds.EYE_BLACK_FIRE.get(), 1.2f, 1.2f);
         }
         Mangekyo.addStrain(caster, MangekyoAbility.KAGUTSUCHI.strain());
     }
@@ -177,7 +177,7 @@ public final class MangekyoArts {
     public static void raiseThorns(LivingEntity entity, int ticks) {
         THORNS.put(entity, entity.level().getGameTime() + ticks);
         NoirmNetwork.sendToTrackingAndSelf(entity, new EyeArtPackets.Body(EyeArtPackets.Hold.THORNS, entity.getId(), 0, ticks));
-        MangekyoAbilities.sound(entity, NoirmSounds.FIRE_ROAR.get(), 1f, 0.55f);
+        MangekyoAbilities.sound(entity, NoirmSounds.EYE_BLACK_FIRE.get(), 1.3f, 0.85f);
         if (entity.level() instanceof ServerLevel level) {
             Vfx.shockwave(level, entity.position(), BlackFire.PALETTE, (float) THORNS_REACH);
         }
@@ -406,7 +406,7 @@ public final class MangekyoArts {
         for (Entity body : flying) {
             hurl(body, caster, to, p.damage() * power(ctx));
         }
-        MangekyoAbilities.sound(caster, SoundEvents.TRIDENT_RIPTIDE_1, 1f, 0.7f);
+        MangekyoAbilities.sound(caster, NoirmSounds.EYE_GRAVITY.get(), 1.4f, 1f);
         MangekyoAbilities.glint(caster);
         Mangekyo.addStrain(caster, MangekyoAbility.TELEKINESIS.strain() * Math.min(3, flying.size()));
     }
@@ -539,8 +539,7 @@ public final class MangekyoArts {
             }
             Vfx.shockwave(ctx.level(), caster.position(), STILL, (float) STILL_REACH);
         }
-        MangekyoAbilities.sound(caster, SoundEvents.BELL_RESONATE, 1.2f, 0.5f);
-        MangekyoAbilities.sound(caster, SoundEvents.AMETHYST_BLOCK_CHIME, 1.2f, 0.5f);
+        MangekyoAbilities.sound(caster, NoirmSounds.EYE_CLOCK.get(), 1.3f, 1f);
         MangekyoAbilities.glint(caster);
         Mangekyo.addStrain(caster, MangekyoAbility.TOKOYO.strain());
     }
@@ -622,7 +621,7 @@ public final class MangekyoArts {
         }
         tie(caster, target, Math.round(ctx.params().duration() * Mth.clamp(power(ctx), 0.6f, 1.5f)));
         MangekyoAbilities.glint(caster);
-        MangekyoAbilities.sound(target, NoirmSounds.GENJUTSU.get(), 1f, 0.6f);
+        MangekyoAbilities.sound(target, NoirmSounds.EYE_CORD.get(), 1.2f, 1f);
         Mangekyo.addStrain(caster, MangekyoAbility.YASAKANI.strain());
     }
 

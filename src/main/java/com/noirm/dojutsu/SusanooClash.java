@@ -54,8 +54,7 @@ public final class SusanooClash {
             Vfx.shockwave(level, a.position().add(b.position()).scale(0.5), pa, 9f);
             Vfx.radial(level, Vfx.spark(0xFFFFFF, 0.3f, 14), at, 26, 0.7);
             Vfx.quake(level, at, 1f, 26);
-            level.playSound(null, at.x, at.y, at.z, SoundEvents.ANVIL_LAND, SoundSource.PLAYERS, 1.6f, 0.5f);
-            level.playSound(null, at.x, at.y, at.z, SoundEvents.TRIDENT_THUNDER, SoundSource.PLAYERS, 0.7f, 1.3f);
+            level.playSound(null, at.x, at.y, at.z, NoirmSounds.SUSANOO_CLASH.get(), SoundSource.PLAYERS, 2f, 1f);
             return;
         }
         // the point where they grind slides toward whoever is giving way
@@ -76,7 +75,7 @@ public final class SusanooClash {
             Vec3 at = a.position().add(b.position()).scale(0.5);
             Vfx.shockwave(level, at, Susanoo.palette(Susanoo.colorOf(a)), 8f);
             Vfx.quake(level, at, 0.9f, 22);
-            level.playSound(null, at.x, at.y, at.z, NoirmSounds.SWING_HEAVY.get(), SoundSource.PLAYERS, 1.5f, 0.5f);
+            level.playSound(null, at.x, at.y, at.z, NoirmSounds.SUSANOO_CLASH.get(), SoundSource.PLAYERS, 1.6f, 0.75f);
         }
     }
 }

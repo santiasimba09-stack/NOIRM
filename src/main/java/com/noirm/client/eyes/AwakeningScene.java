@@ -87,7 +87,7 @@ public final class AwakeningScene {
             aim(mc, 1f);
             mc.setCameraEntity(lens);
         }
-        mc.player.playSound(SoundEvents.WARDEN_HEARTBEAT, 1f, 0.7f);
+        mc.player.playSound(SoundEvents.WARDEN_HEARTBEAT, (1f) * com.noirm.client.eyes.EyeVolume.scale(), 0.7f);
     }
 
     private static long age() {
@@ -202,7 +202,7 @@ public final class AwakeningScene {
         long t = age();
         if (t >= OPEN && !struck) {
             struck = true;
-            mc.player.playSound(SoundEvents.WARDEN_HEARTBEAT, 1f, 1.1f);
+            mc.player.playSound(SoundEvents.WARDEN_HEARTBEAT, (1f) * com.noirm.client.eyes.EyeVolume.scale(), 1.1f);
             mc.player.playSound(com.noirm.sound.NoirmSounds.SHARINGAN.get(), 1f, 1f);
         }
         if (lens != null) {

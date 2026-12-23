@@ -79,7 +79,7 @@ public final class SharinganBlur {
         Minecraft mc = Minecraft.getInstance();
         if (event.phase == TickEvent.Phase.END && mc.player != null && !mc.isPaused() && wanted(pressure()) > 0f && level > 0.2f
                 && System.currentTimeMillis() % BEAT_MS < 50) {
-            mc.player.playSound(SoundEvents.WARDEN_HEARTBEAT, 0.35f + 0.4f * level, 1.05f);
+            mc.player.playSound(SoundEvents.WARDEN_HEARTBEAT, (0.35f + 0.4f * level) * com.noirm.client.eyes.EyeVolume.scale(), 1.05f);
         }
     }
 

@@ -102,8 +102,8 @@ public final class EyeWheel {
             Sharingan.cover(player, data, false);
         }
         Sharingan.setActive(player, data, true);
-        player.level().playSound(null, player.getX(), player.getY(), player.getZ(), com.noirm.sound.NoirmSounds.SHARINGAN.get(),
-                SoundSource.PLAYERS, 1f, 0.6f);
+        player.level().playSound(null, player.getX(), player.getY(), player.getZ(), com.noirm.sound.NoirmSounds.EYE_MANGEKYO.get(),
+                SoundSource.PLAYERS, 1f, 1f);
         changed(player, data);
     }
 
@@ -111,6 +111,7 @@ public final class EyeWheel {
     public static void shut(ServerPlayer player, ShinobiData data) {
         data.eyes().arts().setShut(true);
         Susanoo.dismiss(player);
+        player.level().playSound(null, player.getX(), player.getY(), player.getZ(), com.noirm.sound.NoirmSounds.EYE_CLOSE.get(), SoundSource.PLAYERS, 0.8f, 0.9f);
         changed(player, data);
     }
 

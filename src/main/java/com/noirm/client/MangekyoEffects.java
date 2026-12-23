@@ -51,7 +51,7 @@ public final class MangekyoEffects {
         revealDonor = donor;
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.player != null) {
-            minecraft.player.playSound(SoundEvents.WARDEN_HEARTBEAT, 1f, 0.6f);
+            minecraft.player.playSound(SoundEvents.WARDEN_HEARTBEAT, (1f) * com.noirm.client.eyes.EyeVolume.scale(), 0.6f);
         }
     }
 
@@ -99,7 +99,7 @@ public final class MangekyoEffects {
         openPattern = pattern;
         Minecraft minecraft = Minecraft.getInstance();
         if (opened && minecraft.player != null) {
-            minecraft.player.playSound(SoundEvents.WARDEN_HEARTBEAT, 0.9f, 0.8f);
+            minecraft.player.playSound(SoundEvents.WARDEN_HEARTBEAT, (0.9f) * com.noirm.client.eyes.EyeVolume.scale(), 0.8f);
         }
     }
 

@@ -179,6 +179,14 @@ public final class EyesScreen extends Screen implements NoirmStyled {
             }
         }
         boolean shown = VfxSettings.eyeIcons();
+        int volume = VfxSettings.eyeVolume(), vy = y + sh - 32;
+        Component loud = Component.translatable("screen.noirm.eyes.volume");
+        g.drawString(font, Ui.fit(font, loud, tw - 34), tx + 2, vy + 3, hover.get(HoverTracker.key(2, 1), mx, my, tx, vy, tw, 13) > 0.5f ? Theme.TEXT : Theme.TEXT_DIM, false);
+        for (int i = 1; i <= 4; i++) {
+            Ui.surface(g, tx + tw - 34 + i * 7, vy + 11 - i * 2, 5, 1 + i * 2, volume >= i * 25 ? RED : Theme.alpha(Theme.TEXT_FAINT, 0.5f));
+        }
+        hits.add(new Hit(tx, vy, tw, 13, () -> VfxSettings.set("eye_volume", String.valueOf(volume >= 100 ? 0 : volume / 25 * 25 + 25)),
+                Component.translatable("screen.noirm.eyes.volume.tip", volume)));
         int by = y + sh - 17;
         Component label = Component.translatable("screen.noirm.eyes.icons");
         Ui.toggle(g, font, tx, by, tw, 13, label, shown, hover.get(HoverTracker.key(2, 0), mx, my, tx, by, tw, 13), RED);

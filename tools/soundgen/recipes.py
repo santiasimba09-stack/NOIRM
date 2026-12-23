@@ -694,6 +694,208 @@ def big_sharingan(rng, v):
                   rng, 1.2, 0.35, wet=0.25, brightness=9000)
 
 
+# ------------------------------------------------------------------ the eyes (docs/WAVE_MANGEKYO.md)
+
+def _heart(rng, p=1.0):
+    """One heartbeat, felt more than heard: lub, dub."""
+    x = np.zeros(samples(0.6))
+    place(x, thump(78 * p, 38 * p, 0.25, 0.06), 0, 1.0)
+    place(x, thump(66 * p, 34 * p, 0.25, 0.05), samples(0.19), 0.7)
+    return saturate(x, 1.6)
+
+
+def _choir(freqs, dur, rng, wobble=0.006):
+    """Voices far away: detuned saws through a vowel's formants."""
+    x = 0
+    for f in freqs:
+        for d in (-0.005, 0.0, 0.006):
+            bend = 1 + d + wobble * smooth_random(dur, rng, 4)
+            x = x + saw(np.full(samples(dur), f) * bend, harmonics=24)
+    return bandpass(x, 380, 900, order=1) + 0.4 * bandpass(x, 1000, 1500, order=1)
+
+
+def eye_open(rng, v):
+    """The Sharingan opening in a fight: the tomoe spin into place, tick by tick, and lock."""
+    p = vary(rng, 0.03)
+    dur = 0.75
+    x = np.zeros(samples(dur))
+    t, gap = 0.0, 0.012
+    while t < 0.3:
+        place(x, modal([1900 * p, 3150 * p], [0.02, 0.012], [1, 0.6], 0.06, rng) * 0.35, samples(t), 1.0)
+        t += gap
+        gap *= 1.22
+    lock = modal([1180 * p, 1790 * p, 2660 * p], [0.22, 0.14, 0.08], [1, 0.6, 0.35], 0.45, rng)
+    place(x, lock, samples(0.3), 0.6)
+    place(x, thump(95 * p, 46 * p, 0.3, 0.07), samples(0.3), 0.7)
+    air = whoosh(rng, 0.32, 900, 5200, peak_at=0.85, q=2.5)
+    place(x, air, 0, 0.55)
+    return reverb(x, rng, 0.9, 0.25, wet=0.22, brightness=6000)
+
+
+def eye_close(rng, v):
+    """The eyes going out: the lock undone, the ring falling."""
+    p = vary(rng, 0.03)
+    dur = 0.5
+    f = glide(1180 * p, 520 * p, dur)
+    x = sine(f) * env_ad(dur, 0.003, 0.09) * 0.4 + whoosh(rng, dur, 400, 2400, peak_at=0.2, q=2) * 0.5
+    return reverb(x, rng, 0.7, 0.2, wet=0.2, brightness=3500)
+
+
+def eye_mangekyo(rng, v):
+    """The Mangekyō: a heartbeat, the breath sucked out of the world, and a cracked bell."""
+    p = vary(rng, 0.02)
+    dur = 2.4
+    x = np.zeros(samples(dur))
+    place(x, _heart(rng, p), 0, 1.0)
+    suck = (bandpass(pink(0.6, rng), 300, 4000) + 0.5 * _choir([110 * p, 116.5 * p, 164.8 * p], 0.6, rng)) * env_points(0.6, [(0, 0), (0.55, 1), (0.6, 0)])
+    place(x, suck, samples(0.12), 0.55)
+    bell = modal([311 * p, 329 * p, 466 * p, 698 * p, 1109 * p], [1.1, 0.9, 0.6, 0.35, 0.2], [1, 0.8, 0.5, 0.35, 0.2], 1.7, rng)
+    place(x, bell, samples(0.7), 0.6)
+    place(x, thump(70 * p, 28 * p, 0.9, 0.25), samples(0.7), 1.0)
+    return reverb(saturate(x, 1.5), rng, 1.8, 0.6, wet=0.32, brightness=3000)
+
+
+def eye_black_fire(rng, v):
+    """Amaterasu catching: air dragged in, a dull whump, a flame with no crackle in it."""
+    p = vary(rng, 0.05)
+    dur = 1.9
+    x = np.zeros(samples(dur))
+    drag = bandpass(pink(0.35, rng), 150, 1800) * env_points(0.35, [(0, 0), (0.32, 1), (0.35, 0)])
+    place(x, drag, 0, 0.3)
+    place(x, thump(110 * p, 30 * p, 0.7, 0.16), samples(0.33), 1.0)
+    n = samples(1.5)
+    burn = lowpass(brown(1.5, rng), 700) * (0.6 + 0.4 * np.abs(smooth_random(1.5, rng, 14))) * env_ad(1.5, 0.03, 0.45)
+    hiss = sweep_filter(white(1.5, rng), np.geomspace(2600, 500, n), q=1.2) * env_ad(1.5, 0.01, 0.22)
+    place(x, burn * 2.6 + hiss * 0.4, samples(0.34), 1.0)
+    return reverb(saturate(x, 2.0), rng, 1.0, 0.3, wet=0.2, brightness=1800)
+
+
+def eye_clock(rng, v):
+    """Tokoyo: a great clock ticks, ticks, and stops."""
+    p = vary(rng, 0.02)
+    dur = 2.0
+    x = np.zeros(samples(dur))
+
+    def tick(r, f):
+        return modal([f, f * 2.3, f * 3.7], [0.05, 0.03, 0.015], [1, 0.6, 0.4], 0.2, r) + pad_to(click(r, 0.006, 1200, 7000), 0.2) * 0.8
+
+    place(x, tick(rng, 640 * p), 0, 0.7)
+    place(x, tick(rng, 520 * p), samples(0.24), 0.75)
+    place(x, tick(rng, 640 * p), samples(0.52), 0.85)
+    toll = modal([98 * p, 196.6 * p, 233 * p, 294 * p, 415 * p], [0.9, 0.7, 0.5, 0.35, 0.25], [1, 0.8, 0.5, 0.4, 0.3], 1.3, rng)
+    place(x, toll, samples(0.7), 0.9)
+    place(x, thump(80 * p, 36 * p, 0.5, 0.12), samples(0.7), 0.8)
+    return reverb(x, rng, 1.8, 0.55, wet=0.3, brightness=3500)
+
+
+def eye_cord(rng, v):
+    """Yasakani: a string drawn tight, beads knocking along it."""
+    p = vary(rng, 0.04)
+    dur = 1.3
+    f = glide(92 * p, 148 * p, 0.25)
+    pull = saw(np.concatenate([f, np.full(samples(dur) - len(f), 148 * p)]), harmonics=18) * env_ad(dur, 0.01, 0.35)
+    x = lowpass(pull, 2200) * 0.5
+    for i in range(7):
+        place(x, modal([1500 * p * rng.uniform(0.9, 1.15), 2700 * p], [0.03, 0.015], [1, 0.4], 0.1, rng), samples(0.12 + i * 0.07 + rng.uniform(0, 0.02)), 0.35 - i * 0.03)
+    return reverb(saturate(x, 1.6), rng, 1.0, 0.3, wet=0.25, brightness=3500)
+
+
+def eye_gravity(rng, v):
+    """Ōhirume: a weight with no bottom; the air bends round it."""
+    p = vary(rng, 0.04)
+    dur = 2.6
+    t = t_axis(dur)
+    sub = sine(glide(62 * p, 24 * p, dur)) * (0.8 + 0.2 * np.sin(2 * np.pi * 5 * t))
+    grind = lowpass(brown(dur, rng), 420) * (0.5 + 0.5 * np.abs(smooth_random(dur, rng, 9)))
+    pull = sweep_filter(pink(dur, rng), np.geomspace(3000, 180, samples(dur)), q=3)
+    shape = env_points(dur, [(0, 0), (0.35, 1), (1.6, 0.8), (dur, 0)])
+    return reverb(saturate(mix((sub, 1.0), (grind, 0.9), (pull, 0.4)) * shape, 2.0), rng, 1.6, 0.5, wet=0.25, brightness=1500)
+
+
+# ------------------------------------------------------------------ Susanoo
+
+def _bone(rng, p=1.0):
+    """A great bone set in its place: a dry knock with a hollow behind it."""
+    return modal([210 * p, 395 * p, 640 * p], [0.05, 0.035, 0.02], [1, 0.7, 0.4], 0.25, rng) + pad_to(crack(rng, 0.03, 200, 2600, 0.006), 0.25) * 0.9
+
+
+def susanoo_raise(rng, v):
+    """Susanoo rising: a roar of chakra, ribs closing one after another, voices under it all."""
+    p = vary(rng, 0.03)
+    dur = 3.0
+    x = np.zeros(samples(dur))
+    n = samples(dur)
+    roar = sweep_filter(pink(dur, rng) * 0.6 + brown(dur, rng), np.concatenate([np.geomspace(160, 1500, n // 3), np.geomspace(1500, 260, n - n // 3)]), q=0.9)
+    roar *= env_points(dur, [(0, 0), (0.7, 1), (1.4, 0.7), (dur, 0)])
+    place(x, saturate(roar * 2, 2), 0, 0.7)
+    for i in range(8):
+        place(x, _bone(rng, p * (0.8 + i * 0.05)), samples(0.25 + i * 0.13), 0.55 + 0.05 * i)
+    place(x, _choir([73.4 * p, 110 * p, 146.8 * p, 174.6 * p], 2.4, rng) * env_points(2.4, [(0, 0), (1.0, 1), (2.4, 0)]), samples(0.4), 0.4)
+    place(x, thump(64 * p, 26 * p, 1.2, 0.35), samples(1.25), 1.1)
+    return reverb(saturate(x, 1.7), rng, 2.0, 0.6, wet=0.28, brightness=2600)
+
+
+def susanoo_grow(rng, v):
+    """A stage closing over the last: muscle drawn tight, plates locking."""
+    p = vary(rng, 0.04)
+    dur = 1.8
+    x = np.zeros(samples(dur))
+    stretch = lowpass(saw(glide(48 * p, 96 * p, 0.8), harmonics=26) * (0.6 + 0.4 * np.abs(smooth_random(0.8, rng, 30))), 1100) * env_points(0.8, [(0, 0), (0.7, 1), (0.8, 0)])
+    place(x, stretch, 0, 0.5)
+    for i in range(5):
+        plate = modal([330 * p * (1 + 0.1 * i), 905 * p, 1480 * p], [0.16, 0.09, 0.05], [1, 0.6, 0.35], 0.4, rng)
+        place(x, plate, samples(0.6 + i * 0.09), 0.35)
+    place(x, thump(72 * p, 28 * p, 0.9, 0.25), samples(0.8), 1.0)
+    return reverb(saturate(x, 1.8), rng, 1.5, 0.45, wet=0.25, brightness=3200)
+
+
+def susanoo_swing(rng, v):
+    """An arm as long as a house going past."""
+    p = vary(rng, 0.08)
+    dur = 0.85
+    x = whoosh(rng, dur, 70 * p, 620 * p, peak_at=0.5, q=1.1, body=2.2) * 1.3
+    x = x + whoosh(rng, dur, 600 * p, 2600 * p, peak_at=0.55, q=2.2) * 0.35
+    return reverb(saturate(x * 1.5, 2.0), rng, 0.8, 0.25, wet=0.18, brightness=2500)
+
+
+def susanoo_hit(rng, v):
+    """A blow stopped by it: a deep glassy knock, the chakra ringing."""
+    p = vary(rng, 0.07)
+    dur = 0.9
+    ring = modal([262 * p, 415 * p, 783 * p, 1244 * p], [0.28, 0.18, 0.1, 0.05], [1, 0.7, 0.5, 0.25], dur, rng)
+    x = mix((ring, 0.6), (thump(130 * p, 48 * p, 0.4, 0.07), 0.9), (click(rng, 0.008, 700, 6000), 0.5))
+    return reverb(saturate(x, 1.5), rng, 0.9, 0.3, wet=0.2, brightness=4500)
+
+
+def susanoo_break(rng, v):
+    """It shatters: a crack that runs, then sheets of chakra falling like glass."""
+    p = vary(rng, 0.05)
+    dur = 2.2
+    x = np.zeros(samples(dur))
+    for i in range(6):
+        place(x, crack(rng, 0.05, 250, 5200, 0.009), samples(0.03 * i + rng.uniform(0, 0.012)), 0.9)
+    place(x, thump(120 * p, 32 * p, 0.8, 0.18), samples(0.17), 1.0)
+
+    def shard(r):
+        f = r.uniform(900, 3600)
+        return modal([f, f * 1.53, f * 2.41], [0.09, 0.05, 0.03], [1, 0.5, 0.3], 0.25, r) * r.uniform(0.15, 0.6)
+
+    fall = grains(1.7, rng, 42, shard, density_env=lambda u: np.exp(-u * 2.6))
+    place(x, fall, samples(0.18), 0.5)
+    place(x, sweep_filter(white(0.8, rng), np.geomspace(6000, 500, samples(0.8)), q=0.8) * env_ad(0.8, 0.002, 0.14), samples(0.17), 0.5)
+    return reverb(saturate(x, 1.6), rng, 1.6, 0.5, wet=0.28, brightness=5000)
+
+
+def susanoo_clash(rng, v):
+    """Two of them, weapon on weapon: a bell the size of a gate, and the ground under it."""
+    p = vary(rng, 0.04)
+    dur = 2.6
+    bell = modal([147 * p, 233 * p, 349 * p, 622 * p, 987 * p, 1661 * p], [1.0, 0.8, 0.5, 0.3, 0.18, 0.09], [1, 0.9, 0.7, 0.5, 0.35, 0.25], dur, rng)
+    edge = sweep_filter(white(0.5, rng), np.geomspace(7000, 1800, samples(0.5)), q=2) * env_ad(0.5, 0.001, 0.09)
+    x = mix((bell, 0.6), (edge, 0.45), (thump(96 * p, 26 * p, 1.4, 0.3), 1.0), (click(rng, 0.01, 900, 9000), 0.7))
+    return reverb(saturate(x, 1.9), rng, 2.0, 0.6, wet=0.26, brightness=4200)
+
+
 # ------------------------------------------------------------------ UI (quiet, minimal, ink and paper)
 
 def ui_open(rng, v):
@@ -1177,6 +1379,19 @@ SOUNDS = {
     "big.genjutsu": (big_genjutsu, 2, -2.5, False),
     "big.cloak": (big_cloak, 2, -1.0, False),
     "big.sharingan": (big_sharingan, 2, -2.5, False),
+    "eye.open": (eye_open, 2, -5.0, False),
+    "eye.close": (eye_close, 2, -8.0, False),
+    "eye.mangekyo": (eye_mangekyo, 2, -2.0, False),
+    "eye.black_fire": (eye_black_fire, 2, -1.5, False),
+    "eye.clock": (eye_clock, 1, -2.5, False),
+    "eye.cord": (eye_cord, 2, -4.0, False),
+    "eye.gravity": (eye_gravity, 2, -1.5, False),
+    "susanoo.raise": (susanoo_raise, 2, -0.8, False),
+    "susanoo.grow": (susanoo_grow, 2, -1.0, False),
+    "susanoo.swing": (susanoo_swing, 4, -1.5, False),
+    "susanoo.hit": (susanoo_hit, 3, -2.0, False),
+    "susanoo.break": (susanoo_break, 2, -1.0, False),
+    "susanoo.clash": (susanoo_clash, 2, -0.8, False),
     "space.hiraishin": (hiraishin_flash, 3, -1.0, False),
     "space.mark": (hiraishin_mark, 3, -6.0, False),
     "space.flicker": (flicker_burst, 3, -2.5, False),

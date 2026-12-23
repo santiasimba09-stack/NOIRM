@@ -7923,5 +7923,21 @@
   "hud.noirm.susanoo.3": "Susanoo · guerrero",
   "hud.noirm.susanoo.worn": "Susanoo · ceñido",
   "message.noirm.blind_fight.2": "Tus oídos han aprendido: oyes más lejos, y cuando preparan un golpe contra ti.",
-  "message.noirm.blind_fight.3": "Ya no necesitas ojos para pelear. Hasta a quien no se mueve lo oyes respirar."
+  "message.noirm.blind_fight.3": "Ya no necesitas ojos para pelear. Hasta a quien no se mueve lo oyes respirar.",
+  "subtitles.noirm.eye.open": "Los tomoe giran y encajan",
+  "subtitles.noirm.eye.close": "Los ojos se apagan",
+  "subtitles.noirm.eye.mangekyo": "El Mangekyō se abre",
+  "subtitles.noirm.eye.black_fire": "Prenden llamas negras",
+  "subtitles.noirm.eye.clock": "Un reloj se detiene",
+  "subtitles.noirm.eye.cord": "Un cordón se tensa",
+  "subtitles.noirm.eye.gravity": "El aire se curva",
+  "subtitles.noirm.susanoo.raise": "Susanoo se alza",
+  "subtitles.noirm.susanoo.grow": "Susanoo crece",
+  "subtitles.noirm.susanoo.swing": "Susanoo golpea",
+  "subtitles.noirm.susanoo.hit": "Susanoo recibe un golpe",
+  "subtitles.noirm.susanoo.break": "Susanoo se rompe",
+  "subtitles.noirm.susanoo.clash": "Chocan dos Susanoo",
+  "screen.noirm.eyes.volume": "Sonido de los ojos",
+  "screen.noirm.eyes.volume.tip": "Volumen de los ojos frente a todo lo demás: %s%%. Clic para cambiarlo.",
+  "help.noirm.vfx.eye_volume": "Volumen de los ojos (porcentaje)."
 }

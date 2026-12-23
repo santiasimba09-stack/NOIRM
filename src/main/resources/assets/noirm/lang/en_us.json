@@ -7923,5 +7923,21 @@
   "hud.noirm.susanoo.3": "Susanoo · warrior",
   "hud.noirm.susanoo.worn": "Susanoo · worn close",
   "message.noirm.blind_fight.2": "Your ears have learned: you hear further, and a blow drawn back against you.",
-  "message.noirm.blind_fight.3": "You no longer need eyes to fight. Even whoever stands still, you hear them breathe."
+  "message.noirm.blind_fight.3": "You no longer need eyes to fight. Even whoever stands still, you hear them breathe.",
+  "subtitles.noirm.eye.open": "Tomoe spin into place",
+  "subtitles.noirm.eye.close": "Eyes go out",
+  "subtitles.noirm.eye.mangekyo": "Mangekyō opens",
+  "subtitles.noirm.eye.black_fire": "Black flames catch",
+  "subtitles.noirm.eye.clock": "A clock stops",
+  "subtitles.noirm.eye.cord": "A cord draws tight",
+  "subtitles.noirm.eye.gravity": "The air bends",
+  "subtitles.noirm.susanoo.raise": "Susanoo rises",
+  "subtitles.noirm.susanoo.grow": "Susanoo grows",
+  "subtitles.noirm.susanoo.swing": "Susanoo swings",
+  "subtitles.noirm.susanoo.hit": "Susanoo takes a blow",
+  "subtitles.noirm.susanoo.break": "Susanoo shatters",
+  "subtitles.noirm.susanoo.clash": "Two Susanoo clash",
+  "screen.noirm.eyes.volume": "Eye sounds",
+  "screen.noirm.eyes.volume.tip": "How loud the eyes are next to everything else: %s%%. Click to change.",
+  "help.noirm.vfx.eye_volume": "How loud the eyes are (percent)."
 }

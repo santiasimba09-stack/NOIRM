@@ -285,8 +285,7 @@ public final class Susanoo {
             Vfx.shockwave(level, caster.position(), palette, 4f);
             Vfx.quake(level, caster.position(), 0.4f, 14);
         }
-        MangekyoAbilities.sound(caster, NoirmSounds.CLOAK.get(), 1.4f, 0.71f);
-        MangekyoAbilities.sound(caster, SoundEvents.WITHER_SPAWN, 0.4f, 1.6f);
+        MangekyoAbilities.sound(caster, NoirmSounds.SUSANOO_RAISE.get(), 1.8f, 1f);
         return true;
     }
 
@@ -307,7 +306,7 @@ public final class Susanoo {
             Vfx.radial(level, Vfx.shard(state.color, 0.35f, 24), entity.position().add(0, 1.8, 0), broken ? 40 : 12, broken ? 0.45 : 0.12);
             Vfx.burst(level, Vfx.glow(state.color, 0x000000, 0.5f, 0.1f, 18), entity.position().add(0, 1.5, 0), 14, 0.9, 0.04);
         }
-        MangekyoAbilities.sound(entity, broken ? SoundEvents.GLASS_BREAK : SoundEvents.BEACON_DEACTIVATE, 1.4f, broken ? 0.5f : 0.6f);
+        MangekyoAbilities.sound(entity, broken ? NoirmSounds.SUSANOO_BREAK.get() : NoirmSounds.EYE_CLOSE.get(), 1.6f, broken ? 1f : 0.6f);
     }
 
     /** Pulled in close, it is armour on the user's own body (Madara wore his so): their own blows again, half the drain. */
@@ -320,7 +319,7 @@ public final class Susanoo {
         state.held = null;
         state.move = SusanooMove.NONE;
         send(entity, state);
-        MangekyoAbilities.sound(entity, NoirmSounds.CLOAK.get(), 1.2f, close ? 1.2f : 0.8f);
+        MangekyoAbilities.sound(entity, NoirmSounds.SUSANOO_GROW.get(), 1.2f, close ? 1.3f : 1f);
         MangekyoAbilities.message(entity, Component.translatable(close ? "message.noirm.susanoo.worn" : "message.noirm.susanoo.stage.3"));
     }
 
@@ -378,7 +377,7 @@ public final class Susanoo {
         state.move = move;
         state.moveTick = 0;
         NoirmNetwork.sendToTrackingAndSelf(entity, new SusanooPackets.Blow(entity.getId(), move.ordinal()));
-        MangekyoAbilities.sound(entity, NoirmSounds.CLOAK.get(), 1f, 1.3f);
+        MangekyoAbilities.sound(entity, NoirmSounds.SUSANOO_GROW.get(), 0.9f, 1.5f);
         return true;
     }
 
@@ -389,7 +388,7 @@ public final class Susanoo {
         state.move = move;
         state.moveTick = 0;
         NoirmNetwork.sendToTrackingAndSelf(entity, new SusanooPackets.Blow(entity.getId(), move.ordinal()));
-        MangekyoAbilities.sound(entity, NoirmSounds.SWING_HEAVY.get(), 1.3f, 0.6f);
+        MangekyoAbilities.sound(entity, NoirmSounds.SUSANOO_SWING.get(), 1.5f, 0.95f + entity.getRandom().nextFloat() * 0.12f);
     }
 
     private static void tickMove(LivingEntity entity, State state) {
@@ -569,7 +568,7 @@ public final class Susanoo {
             hits++;
         }
         if (hits > 0) {
-            MangekyoAbilities.sound(entity, SoundEvents.PLAYER_ATTACK_CRIT, 1.2f, 0.5f);
+            MangekyoAbilities.sound(entity, NoirmSounds.HIT_HEAVY.get(), 1.4f, 0.6f);
         }
         return hits;
     }
@@ -650,7 +649,7 @@ public final class Susanoo {
         Vec3 step = dir.scale(speed);
         SHOTS.add(new Shot(entity, level, kind, move, from, step, life, damage, radius, state.color));
         NoirmNetwork.sendToTrackingAndSelf(entity, new SusanooPackets.Shot(kind.ordinal(), state.color, from, step, life, radius));
-        MangekyoAbilities.sound(entity, kind == ShotKind.ARROW ? SoundEvents.CROSSBOW_SHOOT : NoirmSounds.SWING_HEAVY.get(), 1.8f, 0.6f);
+        MangekyoAbilities.sound(entity, kind == ShotKind.ARROW ? SoundEvents.CROSSBOW_SHOOT : NoirmSounds.SUSANOO_SWING.get(), 1.8f, kind == ShotKind.ARROW ? 0.6f : 1.25f);
     }
 
     @SubscribeEvent
@@ -764,8 +763,7 @@ public final class Susanoo {
             state.strength = STRENGTH[state.stage];
             dirty(entity);
             send(entity, state);
-            MangekyoAbilities.sound(entity, SoundEvents.RESPAWN_ANCHOR_CHARGE, 1.4f, 0.5f);
-            MangekyoAbilities.sound(entity, NoirmSounds.CLOAK.get(), 1.2f, 0.6f);
+            MangekyoAbilities.sound(entity, NoirmSounds.SUSANOO_GROW.get(), 1.8f, 1.1f - 0.08f * state.stage);
             MangekyoAbilities.message(entity, Component.translatable("message.noirm.susanoo.stage." + state.stage));
             if (entity.level() instanceof ServerLevel level) {
                 Vfx.shockwave(level, entity.position(), palette(state.color), 3f + state.stage * 1.5f);
@@ -796,7 +794,7 @@ public final class Susanoo {
                 dirty(entity);
                 send(entity, state);
                 MangekyoAbilities.message(entity, Component.translatable("message.noirm.susanoo.no_room"));
-                MangekyoAbilities.sound(entity, NoirmSounds.CLOAK.get(), 1f, 1.2f);
+                MangekyoAbilities.sound(entity, NoirmSounds.SUSANOO_GROW.get(), 1f, 1.3f);
             }
         }
         boolean guard = state.stage >= 2 && !state.worn && CombatStates.get(entity).isGuardHeld();
@@ -863,7 +861,7 @@ public final class Susanoo {
             Vfx.burst(level, Vfx.spark(state.color, 0.35f, 9), at.add(side), 8, 0.4, 0.14);
             Vfx.burst(level, Vfx.ring(state.color, 0.7f, 8), at.add(side), 1, 0, 0);
         }
-        MangekyoAbilities.sound(owner, SoundEvents.AMETHYST_BLOCK_HIT, 1.2f, 0.6f);
+        MangekyoAbilities.sound(owner, NoirmSounds.SUSANOO_HIT.get(), 1.2f, 0.92f + owner.getRandom().nextFloat() * 0.16f);
         if (state.strength <= 0) {
             crack(owner, state);
         } else {
@@ -886,7 +884,7 @@ public final class Susanoo {
         dirty(owner);
         send(owner, state);
         MangekyoAbilities.message(owner, Component.translatable("message.noirm.susanoo.cracked"));
-        MangekyoAbilities.sound(owner, SoundEvents.GLASS_BREAK, 1.6f, 0.5f);
+        MangekyoAbilities.sound(owner, NoirmSounds.SUSANOO_BREAK.get(), 1.8f, 0.9f);
         if (owner.level() instanceof ServerLevel level) {
             Vfx.radial(level, Vfx.shard(state.color, 0.4f, 26), owner.position().add(0, 3, 0), 40, 0.4);
         }

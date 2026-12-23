@@ -118,8 +118,7 @@ public final class MangekyoAbilities {
         Vfx.burst(ctx.level(), Vfx.smoke(0x050008, 0.9f, 30), at, 16, 0.5, 0.03);
         Vfx.burst(ctx.level(), Vfx.glow(0x5A0A6A, 0x000000, 0.8f, 0.2f, 14), at, 6, 0.4, 0.02);
         glint(caster);
-        sound(caster, com.noirm.sound.NoirmSounds.FIRE_ROAR.get(), 1f, 0.63f);
-        sound(caster, SoundEvents.SOUL_ESCAPE, 1.2f, 0.5f);
+        sound(caster, com.noirm.sound.NoirmSounds.EYE_BLACK_FIRE.get(), 1.3f, 1f);
         Mangekyo.addStrain(caster, MangekyoAbility.AMATERASU.strain());
     }
 
