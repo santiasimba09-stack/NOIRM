@@ -49,6 +49,8 @@ public final class GroundWave {
     private final float showOne;
     private final List<List<int[]>> columns = new ArrayList<>();
     private final Set<Integer> met = new HashSet<>();
+    /** What went at the edge of the hole, and beyond it: the land beside it has to notice (water, sand, a torch without its wall). */
+    private final List<BlockPos> rim = new ArrayList<>();
     private int age, ring;
 
     private GroundWave(ServerLevel level, LivingEntity caster, Vec3 at, float reach, float ground, float depth, float harm, float shove, int ticks, boolean great) {
@@ -143,7 +145,11 @@ public final class GroundWave {
         if (!gone.isEmpty()) {
             Rinnegan.near(level, at, 220, RinnePackets.Blocks.away(at, great ? shove : 0.8f, gone, what));
         }
-        return t >= 1f && ring >= columns.size();
+        if (t < 1f || ring < columns.size()) {
+            return false;
+        }
+        Destruction.settle(level, rim);
+        return true;
     }
 
     private void take(int x, int z, List<BlockPos> gone, List<BlockState> what) {
@@ -160,8 +166,13 @@ public final class GroundWave {
         for (int y = top; y >= from; y--) {
             BlockPos pos = new BlockPos(x, y, z);
             BlockState state = level.getBlockState(pos);
-            if (!state.isAir() && (great ? Destruction.uproot(level, pos, 3.5f) : Destruction.erase(level, pos, 0.7f)) && flies(state)
-                    && level.random.nextFloat() < showOne) {
+            if (!(great ? Destruction.uproot(level, pos, 3.5f) : Destruction.erase(level, pos, 0.7f))) {
+                continue;
+            }
+            if (great && d > ground * 0.8f) {
+                rim.add(pos);
+            }
+            if (flies(state) && level.random.nextFloat() < showOne) {
                 gone.add(pos);
                 what.add(state);
             }
@@ -182,9 +193,12 @@ public final class GroundWave {
                 continue;
             }
             boolean loose = Destruction.isFragile(state) && level.random.nextFloat() < 0.25f + left;
-            if ((loose || roof > 0 && y > floor + 2) && Destruction.uproot(level, pos, 2.4f) && flies(state) && level.random.nextFloat() < 0.5f) {
-                gone.add(pos);
-                what.add(state);
+            if ((loose || roof > 0 && y > floor + 2) && Destruction.uproot(level, pos, 2.4f)) {
+                rim.add(pos);
+                if (flies(state) && level.random.nextFloat() < 0.5f) {
+                    gone.add(pos);
+                    what.add(state);
+                }
             }
             roof--;
         }

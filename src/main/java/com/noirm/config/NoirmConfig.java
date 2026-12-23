@@ -133,6 +133,7 @@ public final class NoirmConfig {
     // ---------------------------------------------------------------- world
     public static final Value<Boolean> TERRAIN_DESTRUCTION = value("world.terrainDestruction", true);
     public static final Value<Double> TERRAIN_REGEN_SCALE = value("world.terrainRegenScale", 1.0);
+    public static final Value<Boolean> GREAT_SCARS_HEAL = value("world.greatScarsHeal", false);
     public static final Value<Boolean> NOIRM_WORLD_DEFAULT = value("world.noirmWorldDefault", true);
     public static final Value<Integer> ROAD_TRAVELLERS = value("world.roadTravellers", 50);
     // ---------------------------------------------------------------- gore
@@ -277,6 +278,8 @@ public final class NoirmConfig {
         b.comment("Terrain. The world's gamerules still apply: destruction needs both this and noirmTerrainDamage.").push("world");
         TERRAIN_DESTRUCTION.spec = b.comment("Whether jutsu and big hits break terrain at all.")
                 .define("terrainDestruction", true);
+        GREAT_SCARS_HEAL.spec = b.comment("Does the ground grow back after the greatest arts too (the Rinnegan's great push and little moon)? false = what they did to the land stays.")
+                .define("greatScarsHeal", false);
         TERRAIN_REGEN_SCALE.spec = b.comment("Regrowth time = the noirmTerrainRegen gamerule (seconds) × this. 0.5 = twice as fast.")
                 .defineInRange("terrainRegenScale", 1.0, 0.05, 100.0);
         NOIRM_WORLD_DEFAULT.spec = b.comment("Whether Create World picks the NOIRM world type (lands, hidden villages, roads) by default. Vanilla types stay selectable.")

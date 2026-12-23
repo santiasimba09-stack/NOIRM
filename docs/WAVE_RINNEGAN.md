@@ -24,8 +24,10 @@ the crater a great push leaves. Models, scenes and words are NOIRM's own; the na
   about 62 in the eye's rings, roofs and windows torn off beyond it). Y: tap to pull, hold for the little moon (24 wide, real blocks,
   hangs ten minutes, Y again brings it down where you look). No moon in a cave or under the Nether's roof.
 - **The price** (`Rinnegan.pay`): the great ones take two hearts; one comes back each day; three always stay; an Uzumaki gives half.
-- **The ground heals** (`world/Destruction.uproot`): plants, water and chests go too. What was in a chest is saved with the world
-  (`world/Uprooted`) and comes back with it, also after a crash.
+- **The ground stays broken** (the owner: "i dont want it to regenerate"; `world/Destruction.uproot`, config `world.greatScarsHeal`):
+  plants, water and chests go too, what was in a chest falls out of it, and an older small hole inside doesn't grow back either.
+  `Destruction.settle` then lets the land at the edge notice: water runs in, sand slides, torches fall. With `greatScarsHeal` on, all
+  of it grows back, chests with what was in them (`world/Uprooted`, also after a crash).
 - **Seen by others:** `Mangekyo.look` carries the rings and the path; `RippleView` bends the air (shader `rinne_ripple`), turns the
   world grey before a great push and leaves only the eyes in colour; `RinneSky` draws the rings over the sky.
 - **Trading places** (one eye; `RinneTrade`, `client/rinnegan/TradeView`; crouch + X): what you look at up to 48 blocks off, a ring half a

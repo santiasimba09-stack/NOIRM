@@ -186,8 +186,10 @@ public final class RinneganGameTests {
         BlockPos chest = new BlockPos(5, 1, 1), ground = new BlockPos(4, 0, 4);
         helper.setBlock(chest, Blocks.CHEST);
         ((ChestBlockEntity) helper.getBlockEntity(chest)).setItem(4, new ItemStack(Items.DIAMOND, 7));
+        com.noirm.config.NoirmConfig.GREAT_SCARS_HEAL.override(true);
         RinneArts.push(player, 0.2f, 1f);
         helper.runAfterDelay(40, () -> {
+            com.noirm.config.NoirmConfig.GREAT_SCARS_HEAL.reset();
             helper.assertBlockPresent(Blocks.AIR, chest);
             helper.assertBlockPresent(Blocks.AIR, ground);
             helper.assertTrue(Destruction.willRestore(helper.absolutePos(ground)), "the ground remembers");
@@ -197,7 +199,13 @@ public final class RinneganGameTests {
             helper.assertBlockPresent(Blocks.STONE, ground);
             ItemStack back = ((ChestBlockEntity) helper.getBlockEntity(chest)).getItem(4);
             helper.assertTrue(back.is(Items.DIAMOND) && back.getCount() == 7, "what was in the chest is in it again: " + back);
-            helper.setBlock(chest, Blocks.AIR);
+            // the way it is played: what a great art tears out stays gone, and what was in the chest lies there
+            helper.assertTrue(Destruction.erase(helper.getLevel(), helper.absolutePos(ground), 0.7f), "a small hole first");
+            helper.assertTrue(Destruction.uproot(helper.getLevel(), helper.absolutePos(chest), 3.5f), "the chest goes");
+            Destruction.uproot(helper.getLevel(), helper.absolutePos(ground), 3.5f);
+            helper.assertTrue(!Destruction.willRestore(helper.absolutePos(chest)) && !Destruction.willRestore(helper.absolutePos(ground)), "nothing of it comes back");
+            helper.assertItemEntityPresent(Items.DIAMOND, chest, 3);
+            helper.setBlock(ground, Blocks.STONE);
             TestKit.clearAround(helper);
         });
     }
@@ -207,6 +215,7 @@ public final class RinneganGameTests {
         TestKit.floor(helper);
         ServerPlayer player = ringed(helper, RinneData.Eyes.BOTH, "senju");
         ShinobiData data = data(player);
+        com.noirm.config.NoirmConfig.GREAT_SCARS_HEAL.override(true); // the tests after this one need the ground
         LittleMoon moon = LittleMoon.call(player, helper.absoluteVec(new Vec3(1.5, 1, 1.5)), 0.2f);
         helper.assertTrue(moon != null && moon.phase() == LittleMoon.Phase.SEED && LittleMoon.of(player) == moon, "a seed leaves the hands");
         int[] called = {0};
@@ -228,6 +237,7 @@ public final class RinneganGameTests {
         });
         helper.succeedWhen(() -> {
             helper.assertTrue(called[0] == 1 && moon.isRemoved(), "still " + moon.phase());
+            com.noirm.config.NoirmConfig.GREAT_SCARS_HEAL.reset();
             heal(helper, 120);
         });
     }

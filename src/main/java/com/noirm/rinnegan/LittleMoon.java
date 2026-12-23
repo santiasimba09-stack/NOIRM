@@ -68,6 +68,8 @@ public class LittleMoon extends Entity {
     private final ArrayDeque<BlockPos> slots = new ArrayDeque<>();
     private final ArrayDeque<Coming> coming = new ArrayDeque<>();
     private int taken;
+    /** Where the land is missing now. */
+    private final List<BlockPos> left = new ArrayList<>();
     private final List<LivingEntity> inside = new ArrayList<>();
     /** What fell: kept for the blast. */
     private List<BlockState> made = List.of();
@@ -284,6 +286,7 @@ public class LittleMoon extends Entity {
                 }
                 boolean whole = GroundWave.whole(level, pos, state);
                 if (Destruction.uproot(level, pos, 3.5f)) {
+                    left.add(pos);
                     if (!GroundWave.flies(state)) {
                         continue;
                     }
@@ -317,6 +320,8 @@ public class LittleMoon extends Entity {
         }
         if (age >= GATHERS && coming.isEmpty()) {
             begin(Phase.WHOLE);
+            Destruction.settle(level, left);
+            left.clear();
             loose.clear();
             slots.clear();
             Rinnegan.ripple(level, to(), radius(), 90f, 40, 1.3f, 3.5f, RinnePath.DEVA.color(), 0);
