@@ -1,0 +1,7 @@
+{
+  "cast": "tap", "behavior": "gentle_gates", "rank": "A", "quick": true,
+  "requires": { "dojutsu": "byakugan", "stage": 1 },
+  "chakra_cost": 0, "chakra_free": true, "max_mastery": 10, "cooldown": 20,
+  "unlock": { "after": "noirm:byakugan/sixty_four_palms", "mastery": 4 },
+  "params": { "duration": 800 }
+}

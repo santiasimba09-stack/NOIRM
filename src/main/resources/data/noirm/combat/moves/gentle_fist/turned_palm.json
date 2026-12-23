@@ -1,0 +1,20 @@
+{
+  "animation": "noirm:gentle_fist_turned_palm",
+  "timing": {
+    "windup": 4,
+    "active": 2,
+    "recovery": 6,
+    "cancel_after": 2
+  },
+  "hit": {
+    "damage": 3.4,
+    "posture": 18,
+    "range": 2.8,
+    "arc": 120,
+    "knockback": 0.5,
+    "hitstun": 13,
+    "hitstop": 3,
+    "shake": 0.55,
+    "pierce": 0.6
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "animation": "noirm:gentle_fist_turning_heaven",
+  "timing": {
+    "windup": 12,
+    "active": 4,
+    "recovery": 8,
+    "cancel_after": 5
+  },
+  "hit": {
+    "damage": 5.2,
+    "posture": 24,
+    "range": 3.0,
+    "arc": 360,
+    "knockback": 1.4,
+    "hitstun": 16,
+    "hitstop": 4,
+    "shake": 0.9,
+    "pierce": 0.7,
+    "ender": "knockdown",
+    "knockdown": true
+  },
+  "flow": {
+    "from": "circle",
+    "weight": "finisher",
+    "to": "field"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "animation": "noirm:gentle_fist_temple_gate",
+  "timing": {
+    "windup": 4,
+    "active": 2,
+    "recovery": 5,
+    "cancel_after": 2
+  },
+  "hit": {
+    "damage": 2.6,
+    "posture": 11,
+    "range": 2.6,
+    "arc": 90,
+    "knockback": 0.2,
+    "hitstun": 10,
+    "hitstop": 2,
+    "shake": 0.3,
+    "pierce": 0.5,
+    "lift": 0.1
+  },
+  "flow": {
+    "from": "heart",
+    "weight": "jab",
+    "to": "circle"
+  }
+}

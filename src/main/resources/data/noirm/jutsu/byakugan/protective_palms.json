@@ -1,0 +1,7 @@
+{
+  "cast": "tap", "behavior": "protective_palms", "rank": "A",
+  "requires": { "dojutsu": "byakugan", "stage": 1 },
+  "chakra_cost": 0, "chakra_free": true, "max_mastery": 10, "cooldown": 300,
+  "unlock": { "after": "noirm:byakugan/rotation", "mastery": 3 },
+  "params": { "radius": 3.6, "damage": 1.4, "duration": 30 }
+}

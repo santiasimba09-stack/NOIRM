@@ -142,7 +142,7 @@ public final class VfxWorld {
     }
 
     /** A camera-facing square of {@code size} blocks centred on {@code x/y/z} (camera-relative). */
-    static void billboard(VertexConsumer vc, Matrix4f pose, Camera camera, float x, float y, float z, float size, int row, int mode,
+    public static void billboard(VertexConsumer vc, Matrix4f pose, Camera camera, float x, float y, float z, float size, int row, int mode,
                           float param, float alpha, int seed) {
         Vector3f left = camera.getLeftVector(), up = camera.getUpVector();
         float h = size / 2;
@@ -155,7 +155,7 @@ public final class VfxWorld {
     }
 
     /** A flat ring lying on the ground, {@code radius} blocks out, the band {@code width} of the radius. */
-    static void ring(VertexConsumer vc, Matrix4f pose, float x, float y, float z, float radius, int row, float alpha, float width, int seed) {
+    public static void ring(VertexConsumer vc, Matrix4f pose, float x, float y, float z, float radius, int row, float alpha, float width, int seed) {
         Chakra.vertex(vc, pose, null, x - radius, y, z - radius, 0, 0, 0, 1, 0, row, Chakra.RING, width, alpha, 0, seed);
         Chakra.vertex(vc, pose, null, x - radius, y, z + radius, 0, 1, 0, 1, 0, row, Chakra.RING, width, alpha, 0, seed);
         Chakra.vertex(vc, pose, null, x + radius, y, z + radius, 1, 1, 0, 1, 0, row, Chakra.RING, width, alpha, 0, seed);

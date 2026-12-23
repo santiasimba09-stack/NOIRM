@@ -132,7 +132,7 @@ public class WarFanItem extends SpecialWeaponItem {
             }
             if (e instanceof LivingEntity target) {
                 CombatSystem.stun(target, 6 + Math.round(10 * charge));
-                target.hurt(user instanceof ServerPlayer pl ? level.damageSources().playerAttack(pl) : level.damageSources().mobAttack(user), Mth.lerp(charge, GUST_DAMAGE, STORM_DAMAGE) * (float) k);
+                CombatSystem.techniqueHurt(target, user instanceof ServerPlayer pl ? level.damageSources().playerAttack(pl) : level.damageSources().mobAttack(user), Mth.lerp(charge, GUST_DAMAGE, STORM_DAMAGE) * (float) k);
             }
             double weight = e instanceof LivingEntity l && l.getBbHeight() > 4 ? 0.35 : 1;
             e.setDeltaMovement(e.getDeltaMovement().scale(0.3).add(aim.x * push * k * weight, (0.35 + 0.35 * charge) * k * weight + Math.max(0, aim.y) * push * k * weight, aim.z * push * k * weight));
@@ -218,7 +218,7 @@ public class WarFanItem extends SpecialWeaponItem {
         }
         returning = true;
         try {
-            caster.hurt(defender instanceof ServerPlayer p ? level.damageSources().playerAttack(p) : level.damageSources().mobAttack(defender), event.getAmount() * RETURNED);
+            CombatSystem.techniqueHurt(caster, defender instanceof ServerPlayer p ? level.damageSources().playerAttack(p) : level.damageSources().mobAttack(defender), event.getAmount() * RETURNED);
         } finally {
             returning = false;
         }

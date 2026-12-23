@@ -13,9 +13,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.world.effect.MobEffect;
-import net.minecraft.world.effect.MobEffectInstance;
-import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -30,70 +27,57 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
 import java.util.Map;
-import java.util.WeakHashMap;
 
 /**
  * The Gentle Fist's own arts (wave "Hyūga", the owner's exception to "nothing new"). Numbers live in
  * {@code data/noirm/gentle_fist/tuning.json} ({@link Tuning}; {@code /reload} applies changes).
  * <ol>
- *   <li><b>Targeted tenketsu strikes.</b> With the Byakugan open, where your palm lands picks the points it closes:
- *       aim low for the <b>legs</b> (Slowness, stacking), high for the <b>arms</b> (Weakness: their blows hit softer),
- *       the middle for the <b>chest</b> (more points and chakra). Players aim with their view; NPCs pick a region.</li>
+ *   <li><b>Targeted tenketsu strikes.</b> Where your palm lands picks the gate whose points it closes ({@link Tenketsu}):
+ *       aim at the <b>legs</b>, the <b>chest</b>, the <b>arms</b> (the shoulders) or the <b>head</b>. Some moves of the
+ *       style go for one gate whatever you look at. NPCs work at the gate that is nearest to shutting.</li>
  *   <li><b>Organ strikes.</b> A heavy Gentle Fist hit leaves the organs bleeding inside: a share of the hit again as
  *       internal damage (ignores armour) every second for a few seconds.</li>
  *   <li><b>Chakra burst.</b> Pushing chakra into someone weaving hand seals bursts their flow: any Gentle Fist hit
  *       breaks a jutsu in its seal phase (it fizzles); a heavy one also cancels a charge or a channel.</li>
- *   <li><b>Reopening tenketsu.</b> A Byakugan user sees their own network and forces closed points back open
- *       (as Neji did): their closed points reopen every second and a seal on them wears off faster.</li>
+ *   <li><b>Reopening tenketsu.</b> A Byakugan user sees their own network and pushes closed points back open every
+ *       second, in the middle of the fight.</li>
  *   <li><b>Palm parry.</b> Raise your guard with the eye open and a projectile that reaches you in the (wider) parry
  *       window is turned back at its thrower by a chakra palm.</li>
  * </ol>
  */
 @Mod.EventBusSubscriber(modid = Noirm.MOD_ID)
 public final class GentleFistArts {
-    /** Where a palm landed. */
-    public enum Region { LEGS, CHEST, ARMS }
-
     /**
      * Every number of the arts.
      *
      * @param legsBelow         a hit below this share of the target's height strikes the legs…
-     * @param armsAbove         …above this one the arms (shoulders, upper arms); in between the chest
-     * @param regionTicks       how long the leg (Slowness) and arm (Weakness) effects last, ticks
-     * @param legsMaxLevel      highest Slowness level stacked by leg strikes (0 = I)
-     * @param armsMaxLevel      highest Weakness level stacked by arm strikes
-     * @param chestPoints       chest strikes close this many times the points and drain as much more chakra
+     * @param armsAbove         …above this one the arms (the shoulders); in between the chest
+     * @param headAbove         …and above this one the head
      * @param bleedShare        organ strike: this share of the heavy hit's damage again every second…
      * @param bleedSeconds      …for this many seconds
      * @param burstHeavyOnly    true = only heavy hits break seals (default false: any Gentle Fist hit does)
-     * @param reopenPerSecond   own closed points a Byakugan user reopens per second
-     * @param reopenSealSpeed   a seal on a Byakugan user wears off this many times as fast
+     * @param reopenPerSecond   own closed points a Byakugan bearer pushes open per second
      * @param palmParryWindow   the palm parry's window, in multiples of the usual parry window
      * @param palmParrySpeed    the turned-back projectile's speed, in multiples of its own
      */
-    public record Tuning(float legsBelow, float armsAbove, int regionTicks, int legsMaxLevel, int armsMaxLevel, float chestPoints,
-                         float bleedShare, int bleedSeconds, boolean burstHeavyOnly, int reopenPerSecond, float reopenSealSpeed,
-                         float palmParryWindow, float palmParrySpeed) {
-        public static final Tuning DEFAULT = new Tuning(0.42f, 0.72f, 100, 2, 1, 1.5f, 0.25f, 4, false, 2, 2f, 2f, 1.2f);
+    public record Tuning(float legsBelow, float armsAbove, float headAbove, float bleedShare, int bleedSeconds, boolean burstHeavyOnly,
+                         float reopenPerSecond, float palmParryWindow, float palmParrySpeed) {
+        public static final Tuning DEFAULT = new Tuning(0.42f, 0.72f, 0.86f, 0.25f, 4, false, 1.5f, 2f, 1.2f);
         public static final Codec<Tuning> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.floatRange(0, 1).optionalFieldOf("legs_below", DEFAULT.legsBelow).forGetter(Tuning::legsBelow),
                 Codec.floatRange(0, 1).optionalFieldOf("arms_above", DEFAULT.armsAbove).forGetter(Tuning::armsAbove),
-                Codec.intRange(0, 2400).optionalFieldOf("region_ticks", DEFAULT.regionTicks).forGetter(Tuning::regionTicks),
-                Codec.intRange(0, 4).optionalFieldOf("legs_max_level", DEFAULT.legsMaxLevel).forGetter(Tuning::legsMaxLevel),
-                Codec.intRange(0, 4).optionalFieldOf("arms_max_level", DEFAULT.armsMaxLevel).forGetter(Tuning::armsMaxLevel),
-                Codec.floatRange(0, 10).optionalFieldOf("chest_points", DEFAULT.chestPoints).forGetter(Tuning::chestPoints),
+                Codec.floatRange(0, 1).optionalFieldOf("head_above", DEFAULT.headAbove).forGetter(Tuning::headAbove),
                 Codec.floatRange(0, 5).optionalFieldOf("bleed_share", DEFAULT.bleedShare).forGetter(Tuning::bleedShare),
                 Codec.intRange(0, 60).optionalFieldOf("bleed_seconds", DEFAULT.bleedSeconds).forGetter(Tuning::bleedSeconds),
                 Codec.BOOL.optionalFieldOf("burst_heavy_only", DEFAULT.burstHeavyOnly).forGetter(Tuning::burstHeavyOnly),
-                Codec.intRange(0, 100).optionalFieldOf("reopen_per_second", DEFAULT.reopenPerSecond).forGetter(Tuning::reopenPerSecond),
-                Codec.floatRange(1, 20).optionalFieldOf("reopen_seal_speed", DEFAULT.reopenSealSpeed).forGetter(Tuning::reopenSealSpeed),
+                Codec.floatRange(0, 24).optionalFieldOf("reopen_per_second", DEFAULT.reopenPerSecond).forGetter(Tuning::reopenPerSecond),
                 Codec.floatRange(0, 10).optionalFieldOf("palm_parry_window", DEFAULT.palmParryWindow).forGetter(Tuning::palmParryWindow),
                 Codec.floatRange(0, 5).optionalFieldOf("palm_parry_speed", DEFAULT.palmParrySpeed).forGetter(Tuning::palmParrySpeed)
         ).apply(i, Tuning::new));
     }
 
     private static Tuning tuning = Tuning.DEFAULT;
-    private static final Map<LivingEntity, Bleed> BLEEDS = new WeakHashMap<>();
+    private static final Map<LivingEntity, Bleed> BLEEDS = com.noirm.data.BodyMaps.weak();
 
     private GentleFistArts() {}
 
@@ -109,57 +93,49 @@ public final class GentleFistArts {
 
     // ---------------------------------------------------------------- 1. targeted tenketsu strikes
 
-    /** Where {@code attacker}'s palm lands on {@code target}: players by where they look, NPCs by choice. */
-    public static Region regionOf(LivingEntity attacker, LivingEntity target) {
+    /** The gate {@code attacker}'s palm lands on: a player's by where they look, an NPC's the one nearest to shutting. */
+    public static Tenketsu.Gate gateOf(LivingEntity attacker, LivingEntity target) {
         if (!(attacker instanceof Player)) {
-            return Region.values()[attacker.getRandom().nextInt(Region.values().length)];
+            return attacker.getRandom().nextFloat() < 0.7f ? Tenketsu.nearest(target)
+                    : Tenketsu.Gate.values()[attacker.getRandom().nextInt(Tenketsu.Gate.values().length)];
         }
         AABB box = target.getBoundingBox().inflate(0.15);
         Vec3 eye = attacker.getEyePosition();
         Vec3 end = eye.add(attacker.getViewVector(1f).scale(6));
         double y = box.clip(eye, end).map(v -> v.y).orElse(eye.y);
-        return regionAt((float) ((y - target.getY()) / Math.max(0.1, target.getBbHeight())));
+        return gateAt((float) ((y - target.getY()) / Math.max(0.1, target.getBbHeight())));
     }
 
-    /** The region at this share of the body's height (0 = feet, 1 = top of the head). */
-    public static Region regionAt(float height) {
-        return height < tuning.legsBelow ? Region.LEGS : height > tuning.armsAbove ? Region.ARMS : Region.CHEST;
+    /** The gate at this share of the body's height (0 = feet, 1 = top of the head). */
+    public static Tenketsu.Gate gateAt(float height) {
+        return height < tuning.legsBelow ? Tenketsu.Gate.LEGS : height > tuning.headAbove ? Tenketsu.Gate.HEAD
+                : height > tuning.armsAbove ? Tenketsu.Gate.ARMS : Tenketsu.Gate.CHEST;
     }
 
-    /** Points multiplier for a region (the chest closes more). */
-    public static float pointsFor(Region region) {
-        return region == Region.CHEST ? tuning.chestPoints : 1f;
-    }
-
-    /** The region's lasting effect: Slowness on the legs, Weakness on the arms, stacking a level per strike. */
-    public static void strikeRegion(LivingEntity attacker, LivingEntity target, Region region) {
-        if (region == Region.CHEST) {
-            return; // the chest's gift is in the points (pointsFor)
-        }
-        MobEffect effect = region == Region.LEGS ? MobEffects.MOVEMENT_SLOWDOWN : MobEffects.WEAKNESS;
-        int max = region == Region.LEGS ? tuning.legsMaxLevel : tuning.armsMaxLevel;
-        MobEffectInstance now = target.getEffect(effect);
-        int level = now == null ? 0 : Math.min(max, now.getAmplifier() + 1);
-        target.addEffect(new MobEffectInstance(effect, tuning.regionTicks, level, false, true, true), attacker);
-        if (attacker instanceof Player player) {
-            player.displayClientMessage(Component.translatable("message.noirm.gentle_fist." + region.name().toLowerCase(java.util.Locale.ROOT)), true);
-        }
+    /** Where a gate sits on the body, as a share of its height. */
+    public static float heightOf(Tenketsu.Gate gate) {
+        return switch (gate) {
+            case LEGS -> 0.3f;
+            case CHEST -> 0.68f;
+            case ARMS -> 0.76f;
+            case HEAD -> 0.9f;
+        };
     }
 
     // ---------------------------------------------------------------- the hook from Byakugan.gentleFist
 
     /**
-     * A Gentle Fist hit landed (called by {@link Byakugan#gentleFist}). Returns the points multiplier for where it
-     * landed; applies the region, the organ strike and the chakra burst.
+     * A Gentle Fist hit landed (called by {@link Byakugan#gentleFist}): the organ strike and the chakra burst. Returns the
+     * gate it struck: the move's own, or the one that was aimed at.
      */
-    public static float onGentleFist(LivingEntity attacker, LivingEntity target, boolean heavy, float damage) {
-        Region region = regionOf(attacker, target);
-        strikeRegion(attacker, target, region);
+    public static Tenketsu.Gate onGentleFist(LivingEntity attacker, LivingEntity target, net.minecraft.resources.ResourceLocation move,
+                                             boolean heavy, float damage) {
+        Tenketsu.Gate fixed = com.noirm.combat.GentleFistStyle.gate(move);
         if (heavy && damage > 0f) {
             organStrike(attacker, target, damage);
         }
         chakraBurst(attacker, target, heavy);
-        return pointsFor(region);
+        return fixed != null ? fixed : gateOf(attacker, target);
     }
 
     // ---------------------------------------------------------------- 2. organ strikes
@@ -220,9 +196,10 @@ public final class GentleFistArts {
                 Byakugan.internalDamage(source, entity, bleed.perSecond);
             }
         }
-        if (canReopen(entity)) {
-            Byakugan.reopen(entity, entity.tickCount % 20 == 0 ? tuning.reopenPerSecond : 0, tuning.reopenSealSpeed);
+        if (entity.tickCount % 20 == 0 && Tenketsu.closed(entity) > 0f && canReopen(entity)) {
+            Tenketsu.reopen(entity, tuning.reopenPerSecond);
         }
+        Tenketsu.tick(entity);
     }
 
     // ---------------------------------------------------------------- 5. palm parry

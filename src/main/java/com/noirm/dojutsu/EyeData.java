@@ -8,7 +8,7 @@ import java.util.UUID;
 /**
  * A player's dōjutsu (eye techniques): the Sharingan (how many tomoe, 0 = not awakened, and
  * progress) and the Byakugan (Hyūga are born with it). One toggle opens whichever eye you have;
- * if you somehow have both, the Sharingan wins.
+ * a child born with both has them fused: white eyes with the tomoe in them ({@link #isFused}).
  *
  * <p>Eye wave 1 (docs/WAVE_EYES.md) tracks the two eyes apart: each has its own strain and goes blind on its
  * own, an implanted eye sits on one side and can be covered (Kakashi's headband), and a Kamui eye remembers
@@ -90,6 +90,13 @@ public final class EyeData {
         return heart;
     }
 
+    /** What the Byakugan has grown into: its training, the Sun's Eye. */
+    private final WhiteEye white = new WhiteEye();
+
+    public WhiteEye white() {
+        return white;
+    }
+
     /** Eyes closed for good (the price of Izanagi and Izanami): no strain heals them, only a new eye. */
     private boolean leftGone, rightGone;
 
@@ -162,9 +169,14 @@ public final class EyeData {
         return isActive() ? sharinganStage : 0;
     }
 
-    /** The Byakugan is open (and no Sharingan is taking its place). */
+    /** Born with both eyes (a child of the Uchiha and the Hyūga): white eyes with the tomoe turning in them. Both open at once. */
+    public boolean isFused() {
+        return byakugan && sharinganStage > 0 && !transplanted;
+    }
+
+    /** The Byakugan is open (an implanted Sharingan takes its place). */
     public boolean isByakuganActive() {
-        return isActive() && byakugan && sharinganStage == 0;
+        return isActive() && byakugan && (sharinganStage == 0 || isFused());
     }
 
     public int drillXp() {
@@ -485,6 +497,7 @@ public final class EyeData {
         tag.put("Growth", growth.save());
         tag.put("Arts", arts.save());
         tag.put("Heart", heart.save());
+        tag.put("White", white.save());
         tag.putBoolean("LeftGone", leftGone);
         tag.putBoolean("RightGone", rightGone);
         return tag;
@@ -518,6 +531,7 @@ public final class EyeData {
         }
         growth.load(tag.getCompound("Growth"));
         arts.load(tag.getCompound("Arts"));
+        white.load(tag.getCompound("White"));
         heart.load(tag.getCompound("Heart"));
         leftGone = tag.getBoolean("LeftGone");
         rightGone = tag.getBoolean("RightGone");

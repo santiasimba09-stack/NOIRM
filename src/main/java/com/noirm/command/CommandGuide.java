@@ -116,7 +116,8 @@ public final class CommandGuide {
                 .add("unequip", "/noirm jutsu unequip <slot|all>", "/noirm jutsu unequip 1", true)
                 .add("mastery", "/noirm jutsu mastery <jutsu> <0-5>", "/noirm jutsu mastery noirm:katon/great_fireball 3", true)
                 .add("mastery_all", "/noirm jutsu mastery all <0-5>", "/noirm jutsu mastery all 5", true)
-                .add("ready", "/noirm jutsu ready", "/noirm jutsu ready", true);
+                .add("ready", "/noirm jutsu ready", "/noirm jutsu ready", true)
+                .add("show", "/noirm jutsu show <jutsu>", "/noirm jutsu show noirm:byakugan/twin_lion_fists", true);
         section("arts")
                 .add("training", "/noirm training", "/noirm training", false)
                 .add("training_open", "/noirm training open", "/noirm training open", false)
@@ -159,6 +160,8 @@ public final class CommandGuide {
                 .add("sharingan_xp", "/noirm sharingan xp <amount>", "/noirm sharingan xp 300", true)
                 .add("pressure", "/noirm sharingan pressure <0-100>", "/noirm sharingan pressure 50", true)
                 .add("byakugan", "/noirm byakugan [remove]", "/noirm byakugan", true)
+                .add("byakugan_level", "/noirm byakugan level <0-5>", "/noirm byakugan level 3", true)
+                .add("byakugan_sun", "/noirm byakugan sun <0-4>", "/noirm byakugan sun 1", true)
                 .add("mangekyo", "/noirm mangekyo <info|awaken|clear|eternal>", "/noirm mangekyo info", true)
                 .add("mangekyo_strain", "/noirm mangekyo strain <0-100>", "/noirm mangekyo strain 0", true)
                 .add("mangekyo_pattern", "/noirm mangekyo pattern <0-23>", "/noirm mangekyo pattern 2", true)

@@ -1,0 +1,25 @@
+{
+  "animation": "noirm:gentle_fist_needle_palms",
+  "timing": {
+    "windup": 3,
+    "active": 6,
+    "recovery": 4,
+    "cancel_after": 2
+  },
+  "hit": {
+    "damage": 1.09,
+    "posture": 4,
+    "range": 2.6,
+    "arc": 90,
+    "knockback": 0.04,
+    "hitstun": 8,
+    "hitstop": 1,
+    "shake": 0.16,
+    "pierce": 0.5
+  },
+  "flow": {
+    "from": "heart",
+    "weight": "jab",
+    "palms": 3
+  }
+}

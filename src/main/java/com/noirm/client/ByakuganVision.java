@@ -205,7 +205,8 @@ public final class ByakuganVision {
         float[][] points = humanoid ? TENKETSU : new float[][]{{0, height / 1.8f * 1.1f, 0}};
         float scale = humanoid ? height / 1.8f : 1f;
         // Gentle Fist: the points the local player closed go dark red (all of them while sealed).
-        int closed = Math.round(ClientPowers.closedShare(entity.getId(), (long) time) * points.length);
+        float[] told = ClientPowers.points(entity.getId());
+        int closed = told == null ? 0 : Math.round((told[0] + told[1] + told[2] + told[3]) / 24f * points.length);
         for (int i = 0; i < points.length; i++) {
             float[] p = points[i];
             float x = p[0] * width * sideX + p[2] * width * frontX;

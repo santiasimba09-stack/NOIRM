@@ -55,7 +55,7 @@ public final class PowersCommand {
 
     private static final SuggestionProvider<CommandSourceStack> CLANS = (ctx, builder) ->
             SharedSuggestionProvider.suggest(WorldClans.get(ctx.getSource().getServer()).allClans().stream().map(Clan::id), builder);
-    private static final SuggestionProvider<CommandSourceStack> JUTSU = (ctx, builder) ->
+    static final SuggestionProvider<CommandSourceStack> JUTSU = (ctx, builder) ->
             SharedSuggestionProvider.suggestResource(JutsuData.all().keySet(), builder);
     private static final SuggestionProvider<CommandSourceStack> NATURES = (ctx, builder) ->
             SharedSuggestionProvider.suggest(Arrays.stream(Nature.values()).map(Nature::getSerializedName), builder);
@@ -221,7 +221,13 @@ public final class PowersCommand {
                                         .executes(ctx -> sharinganPressure(ctx.getSource(), FloatArgumentType.getFloat(ctx, "value"))))))
                 .then(Commands.literal("byakugan").requires(s -> s.hasPermission(CHEATS))
                         .executes(ctx -> setByakugan(ctx.getSource(), true))
-                        .then(Commands.literal("remove").executes(ctx -> setByakugan(ctx.getSource(), false))))
+                        .then(Commands.literal("remove").executes(ctx -> setByakugan(ctx.getSource(), false)))
+                        .then(Commands.literal("level")
+                                .then(Commands.argument("level", IntegerArgumentType.integer(0, com.noirm.dojutsu.WhiteEye.LEVELS.length - 1))
+                                        .executes(ctx -> whiteEye(ctx.getSource(), IntegerArgumentType.getInteger(ctx, "level"), -1))))
+                        .then(Commands.literal("sun")
+                                .then(Commands.argument("stage", IntegerArgumentType.integer(0, com.noirm.dojutsu.SunsEye.STAGES))
+                                        .executes(ctx -> whiteEye(ctx.getSource(), -1, IntegerArgumentType.getInteger(ctx, "stage"))))))
                 .then(Commands.literal("resolve").requires(s -> s.hasPermission(CHEATS))
                         .then(Commands.argument("value", FloatArgumentType.floatArg(0, 100))
                                 .executes(ctx -> setResolve(ctx.getSource(), FloatArgumentType.getFloat(ctx, "value")))))
@@ -409,6 +415,24 @@ public final class PowersCommand {
         data.markPowersDirty();
         PowerVisuals.broadcast(player);
         source.sendSuccess(() -> Component.translatable(give ? "command.noirm.byakugan.given" : "command.noirm.byakugan.removed"), false);
+        return 1;
+    }
+
+    /** How far the Byakugan has come: its level, or the Sun's Eye's stage (-1: leave it). */
+    private static int whiteEye(CommandSourceStack source, int level, int sun) throws CommandSyntaxException {
+        ServerPlayer player = source.getPlayerOrException();
+        ShinobiData data = data(source);
+        if (!data.eyes().hasByakugan()) {
+            setByakugan(source, true);
+        }
+        if (level >= 0) {
+            data.eyes().white().setXp(com.noirm.dojutsu.WhiteEye.LEVELS[level]);
+        }
+        if (sun >= 0) {
+            com.noirm.dojutsu.SunsEye.raise(player, data, sun);
+        }
+        data.markPowersDirty();
+        source.sendSuccess(() -> Component.translatable("command.noirm.byakugan.eye", data.eyes().white().level(), data.eyes().white().sun()), false);
         return 1;
     }
 

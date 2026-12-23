@@ -132,6 +132,20 @@ public final class NoirmSounds {
     public static final RegistryObject<SoundEvent> POWER_BURST = register("power.burst");
     public static final RegistryObject<SoundEvent> POWER_EXHALE = register("power.exhale");
 
+    /** The Gentle Fist (docs/WAVE_BOTH_EYES.md): dull thuds and low pulses, never metal. */
+    public static final RegistryObject<SoundEvent> PALM = register("fist.palm");
+    public static final RegistryObject<SoundEvent> PALM_HEAVY = register("fist.palm_heavy");
+    public static final RegistryObject<SoundEvent> GATE_SHUT = register("fist.gate_shut");
+    public static final RegistryObject<SoundEvent> LAST_POINT = register("fist.last_point");
+    public static final RegistryObject<SoundEvent> TRIGRAM_FULL = register("fist.trigram_full");
+    public static final RegistryObject<SoundEvent> FIELD = register("fist.field");
+    public static final RegistryObject<SoundEvent> ROTATION = register("fist.rotation");
+    public static final RegistryObject<SoundEvent> BLADES = register("fist.blades");
+    public static final RegistryObject<SoundEvent> LIONS = register("fist.lions");
+    public static final RegistryObject<SoundEvent> LION_BITE = register("fist.lion_bite");
+    public static final RegistryObject<SoundEvent> GENTLE_GATE = register("fist.gentle_gate");
+    public static final RegistryObject<SoundEvent> SUN_WAKES = register("eye.sun_wakes");
+
     /** What a jutsu of some nature is doing: being cast, landing, or held (a sustained sound). */
     public enum Kind { CAST, IMPACT, SUSTAIN }
 

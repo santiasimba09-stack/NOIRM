@@ -10,7 +10,9 @@ import com.noirm.clan.ClanSystem;
 import com.noirm.clan.Nature;
 import com.noirm.clan.NatureSystem;
 import com.noirm.dojutsu.Sharingan;
+import com.noirm.entity.SparringNinja;
 import com.noirm.jutsu.JutsuBook;
+import com.noirm.jutsu.JutsuCaster;
 import com.noirm.jutsu.JutsuData;
 import com.noirm.player.ShinobiData;
 import net.minecraft.ChatFormatting;
@@ -67,7 +69,10 @@ public final class JutsuExtraCommand {
                         .then(Commands.literal("mastery").requires(s -> s.hasPermission(Cmd.CHEATS))
                                 .then(Commands.literal("all").then(Commands.argument("level", IntegerArgumentType.integer(0, JutsuBook.ABSOLUTE_MAX_MASTERY))
                                         .executes(ctx -> masteryAll(ctx.getSource(), IntegerArgumentType.getInteger(ctx, "level"))))))
-                        .then(Commands.literal("ready").requires(s -> s.hasPermission(Cmd.CHEATS)).executes(ctx -> ready(ctx.getSource()))))
+                        .then(Commands.literal("ready").requires(s -> s.hasPermission(Cmd.CHEATS)).executes(ctx -> ready(ctx.getSource())))
+                        .then(Commands.literal("show").requires(s -> s.hasPermission(Cmd.CHEATS))
+                                .then(Commands.argument("jutsu", ResourceLocationArgument.id()).suggests(PowersCommand.JUTSU)
+                                        .executes(ctx -> show(ctx.getSource(), ResourceLocationArgument.getId(ctx, "jutsu"))))))
                 .then(Commands.literal("nature").requires(s -> s.hasPermission(Cmd.CHEATS))
                         .then(Commands.literal("list").executes(ctx -> listNatures(ctx.getSource())))
                         .then(Commands.literal("all").executes(ctx -> allNatures(ctx.getSource())))
@@ -163,6 +168,18 @@ public final class JutsuExtraCommand {
         List.copyOf(data.jutsu().known()).forEach(id -> data.jutsu().setCooldown(id, 0));
         data.markPowersDirty();
         return Cmd.ok(source, "command.noirm.jutsu.ready");
+    }
+
+    /** The ninja you look at does {@code id} once, on the spot: the way to see a technique from outside. */
+    static int show(CommandSourceStack source, ResourceLocation id) throws CommandSyntaxException {
+        SparringNinja ninja = Cmd.lookedAt(source.getPlayerOrException(), SparringNinja.class, 32);
+        if (ninja == null) {
+            return Cmd.fail(source, "command.noirm.jutsu.show.nobody");
+        }
+        if (!JutsuCaster.fireStored(ninja, id, 1f)) {
+            return Cmd.fail(source, "command.noirm.jutsu.show.cannot");
+        }
+        return 1;
     }
 
     // ------------------------------------------------------------ natures

@@ -34,6 +34,9 @@ VORBIS_QUALITY = "4"  # about 64-80 kbit/s mono: clean, and small
 
 # How far away each group can be heard, in blocks (vanilla's default is 16).
 ATTENUATION = {
+    "fist.lions": 32,
+    "fist.": 24,
+    "eye.sun_wakes": 48,
     "big.": 40,
     "susanoo.": 48,
     "eye.": 24,

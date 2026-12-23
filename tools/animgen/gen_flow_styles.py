@@ -1268,6 +1268,207 @@ sk.position("fade", FADE, {"light": "ghost_cut", "heavy": "mist_sweep", "third":
 sk.position("behind", AT_BACK, {"light": "hollow_rib", "heavy": "neck_chop", "third": "collar_throw"}, "spine_strike", period=44,
             breathe=dict(torso=(1, 0, 0, 1), right_arm=(-3, 0, 0, 3), body=dict(pos=(0, -0.2, 0))))
 
+# ---------------------------------------------------------------------------------------------- Gentle Fist
+# The Hyūga's palm art (docs/WAVE_BOTH_EYES.md): low, side-on, open hands, always turning round the other fighter and
+# never jumping away. A palm travels a short straight way out of a big round step. Three positions:
+#   Field: the long low stance at the edge of the circle, lead palm low in the line, rear palm high behind the head;
+#   Circle: side-on and walking round them, both hands turning like a wheel;
+#   Heart: inside their arms, upright, the two palms close to the chest.
+# Palms close chakra points; which ones a move goes for is GentleFistStyle's (Knee Gate: legs, Wrist Gate: arms,
+# Temple Gate: head, Heart Gate: chest; the others land where you look). The bar is the trigram under the feet.
+FIELD = P(torso=(12, 46, 0, 8), head=(-6, -30, 0), left_arm=(-66, -34, -6, 20), right_arm=(-138, -34, 22, 62),
+          left_leg=(-46, 0, -16, 58), right_leg=(38, 0, 18, 52), body=dict(pos=(0, -3.6, 0)))
+ROUND = P(torso=(10, 58, 0, 6), head=(-4, -42, 0), left_arm=(-92, -46, -8, 34), right_arm=(-70, 18, 10, 78),
+          left_leg=(-24, 0, -18, 46), right_leg=(22, 0, 20, 44), body=dict(pos=(0, -2.8, 0)))
+HEART = P(torso=(8, 8, 0, 6), head=(-2, -4, 0), left_arm=(-84, 10, -8, 62), right_arm=(-60, -10, 10, 96),
+          left_leg=(-26, 0, -8, 40), right_leg=(20, 0, 10, 36), body=dict(pos=(0, -2.0, 0)))
+# A whole turn has to be made standing up: a sunk body that turns would push its feet through the floor.
+TALL_ROUND = ROUND(left_leg=(-14, 0, -14, 20), right_leg=(12, 0, 16, 18)).add(body=dict(pos=(0, 2.8, 0)))
+
+gf = FlowStyle("gentle_fist", FIELD, 68, dict(torso=(1, 0, 0, 1), left_arm=(-2, 0, 0, 3), body=dict(pos=(0, -0.2, 0))), base_damage=2.6,
+               poses={"field": FIELD, "circle": ROUND, "heart": HEART})
+STYLES.append(gf)
+
+
+def gate_palm(stance, side, height=-90, twist=30, lean=14, drive=-3.0, low=0.0, turn=0.0, wrist=0.0, stride=1.0):
+    """A Gentle Fist palm: the hand is drawn back beside the ribs, palm up, while the foot on its side circles in, then goes
+    out in one short straight line with the heel of the hand first and the whole low body behind it. `turn`: the hips come
+    round as it lands (degrees), `wrist`: how far the hand rolls over."""
+    s = sgn(side)
+    arm, guard = side + "_arm", other(side) + "_arm"
+    wind = stance(**dict({"torso": (lean - 6, -s * twist * 0.9, 0, 9), arm: (-28, s * 24, -s * 20, 122), guard: (-96, -s * 12, s * 6, 22)},
+                         **water_step(side, "lift", stride))).add(body=dict(pos=(0, -0.6 - low * 0.4, 0.8)))
+    hit = stance(**dict({"torso": (lean, s * twist, 0, 6), arm: (height, -s * twist * 0.85, s * wrist, 0), guard: (-54, s * 20, s * 16, 104)},
+                        **water_step(side, "plant", stride))).add(body=dict(pos=(0, -low, drive), rot=(0, s * turn, 0)))
+    return wind, hit
+
+
+def rising_heel_palm(stance, side):
+    """Up under the chin with the heel of the hand: out of the crouch, the body rising with it."""
+    s = sgn(side)
+    arm, guard = side + "_arm", other(side) + "_arm"
+    wind = stance(**{"torso": (22, -s * 20, 0, 12), arm: (4, s * 8, -s * 10, 96), guard: (-90, s * 8, s * 6, 60)}).add(body=dict(pos=(0, -2.6, 0.4)))
+    hit = stance(**{"torso": (-10, s * 20, 0, -3), arm: (-150, -s * 8, 0, 6), guard: (-40, s * 20, s * 14, 100)}).add(body=dict(pos=(0, 1.6, -1.8)))
+    return wind, hit
+
+
+def palm_wheel(name, period):
+    """The Rotation (HyugaTechniques): up on the balls of the feet, both arms out with the palms open, the whole body turning.
+    A quarter turn a key (SPIN_KEY_STEP); loops as long as the dome stands."""
+    from motion import Anim
+    pose = P(torso=(4, 0, 0, 0), head=(-4, 0, 0), left_arm=(-20, 0, -74, 12), right_arm=(-20, 0, 74, 12), **legs((-10, 8, 14), (10, 8, 14)))
+    anim = Anim(name, period, loop=True)
+    for i in range(5):
+        anim.key(period * i / 4.0, full(pose.add(body=dict(rot=(0, -90.0 * i, 0), pos=(0, -0.6 + 0.3 * (i % 2), 0))), pose), "linear")
+    return anim
+
+
+def open_field(stance):
+    """64 Palms begins: both hands sweep one great circle, low and wide, and stop with one palm at the ground and one at the
+    sky. You are inside the field. The palm that opens it goes out along the way (OPEN_FIELD hits as the hands come round)."""
+    from motion import Anim, hold_for
+
+    def build(name, t):
+        w, a, r = t
+        anim = Anim(name, w + a + r, timing=t)
+        high = stance(torso=(-4, 0, 0, -2), left_arm=(-156, 24, -14, 14), right_arm=(-156, -24, 14, 14))
+        wide = stance(torso=(8, 20, 0, 5), left_arm=(-88, 66, -30, 10), right_arm=(-88, -66, 30, 10)).add(body=dict(pos=(0, -0.8, 0)))
+        out = stance(torso=(18, -10, 0, 8), left_arm=(-90, -8, -4, 0), right_arm=(-90, 8, 4, 0)).add(body=dict(pos=(0, -1.4, -3.4)))
+        set_ = stance(torso=(16, 62, 0, 10), head=(-8, -46, 0), left_arm=(-34, -30, -10, 8), right_arm=(-158, -30, 20, 26)).add(body=dict(pos=(0, -1.6, 0)))
+        anim.key(0, full(stance, set_))
+        anim.key(w * 0.36, high, "easeInOutSine")
+        anim.key(w * 0.72, wide, "easeInOutSine")
+        anim.snapkey(w, out, hold=hold_for(a))
+        anim.key(w + a + r * 0.6, set_, "easeOutCubic")
+        anim.key(w + a + r, full(stance, set_), "easeInOutSine")
+        return anim
+    return build
+
+
+def hyuga_arts():
+    """The techniques' own motions (HyugaTechniques, GentleGates): what the hands do while the chakra does the rest."""
+    from motion import Anim, hold_for
+    base = P(torso=(16, 0, 0, 8), head=(-10, 0, 0), left_arm=(-60, 10, -10, 40), right_arm=(-60, -10, 10, 40), **legs((-26, 10, 34), (20, 10, 26)))
+    low = dict(pos=(0, -1.8, 0))
+
+    def pose(**kw):
+        return base.add(body=low).add(**kw) if kw else base.add(body=low)
+
+    def arms(left, right, turn=0, lean=0, drop=0.0):
+        """The two arms as they are (not added), the trunk turned with them, the head left looking on."""
+        return P(torso=(16 + lean, turn, 0, 8), head=(-10 - lean, -turn, 0), left_arm=left, right_arm=right,
+                 **legs((-26, 10, 34), (20, 10, 26))).add(body=dict(pos=(0, -1.8 + drop, 0)))
+
+    out = []
+    # the net: one arm always cutting across while the other comes round behind it, high, low, high
+    net = Anim("gentle_fist_protective", 12, loop=True)
+    cuts = [arms((-150, 40, -20, 10), (-70, -50, 20, 20), 28), arms((-86, -44, 0, 6), (-34, 24, 40, 16), -26, 4, -0.4),
+            arms((-30, 30, -46, 14), (-152, -36, 16, 8), -34), arms((-74, 48, -20, 18), (-88, 44, 0, 6), 24, 4, -0.4)]
+    for i in range(5):
+        net.key(12 * i / 4.0, full(cuts[i % 4], cuts[0]), "easeInOutSine" if i else "linear")
+    out.append(net)
+    # a wave of the 64 Palms: four palms, left right left right, the shoulders throwing them
+    wave = Anim("gentle_fist_wave", 12)
+    left = arms((-92, -6, 0, 0), (-62, -22, 16, 96), -34, 4, -0.3)
+    right = arms((-62, 22, -16, 96), (-92, 6, 0, 0), 34, 4, -0.3)
+    wave.key(0, full(pose(), pose()))
+    for i, at in enumerate((2, 4.2, 6.4, 8.6)):
+        wave.key(at, full(left if i % 2 == 0 else right, pose()), "easeOutCubic")
+    wave.key(12, full(pose(), pose()), "easeInOutSine")
+    out.append(wave)
+    # the Air Palm: the hand drawn back to the hip, the whole line of the body behind it, held out while the air flies
+    air = Anim("gentle_fist_air_palm", 14)
+    air.key(0, full(pose(), pose()))
+    air.key(3, full(arms((-84, 14, -8, 14), (34, -18, 22, 112), 46, -6), pose()), "easeInOutSine")
+    air.snapkey(5, full(arms((26, 26, -34, 60), (-92, 4, 2, 0), -34, 6, -0.6), pose()), hold=5)
+    air.key(14, full(pose(), pose()), "easeInOutSine")
+    out.append(air)
+    # the Twin Lions: the fists cross at the heart, drop, and come up open as the heads form over them
+    lions = Anim("gentle_fist_lions", 22)
+    crossed = arms((-78, -36, 6, 92), (-78, 36, -6, 92), 0, -8, 0.6)
+    dropped = arms((-6, 20, -30, 26), (-6, -20, 30, 26), 0, 14, -1.0)
+    raised = arms((-58, 34, -34, 44), (-58, -34, 34, 44), 0, -4, -1.2)
+    lions.key(0, full(pose(), pose()))
+    lions.key(6, full(crossed, pose()), "easeInOutSine")
+    lions.key(11, full(dropped, pose()), "easeInCubic")
+    lions.key(15, full(raised, pose()), "easeOutCubic")
+    lions.key(18, full(raised.add(left_arm=(-3, 2, -2, 4), right_arm=(-3, -2, 2, 4)), pose()), "easeInOutSine")
+    lions.key(22, full(pose(), pose()), "easeInOutSine")
+    out.append(lions)
+    # a Gentle Gate: palms together at the heart, then pressed slowly down and apart with the breath
+    gate = Anim("gentle_fist_gate", 16)
+    together = P(torso=(2, 0, 0, 2), head=(8, 0, 0), left_arm=(-62, -30, 4, 78), right_arm=(-62, 30, -4, 78), **legs((-8, 8, 12), (6, 8, 10)))
+    pressed = P(torso=(-4, 0, 0, -4), head=(-12, 0, 0), left_arm=(-10, 6, -26, 10), right_arm=(-10, -6, 26, 10), **legs((-12, 8, 18), (10, 8, 16)))
+    gate.key(0, full(together, together))
+    gate.key(5, full(together.add(body=dict(pos=(0, 0.3, 0))), together), "easeInOutSine")
+    gate.key(11, full(pressed.add(body=dict(pos=(0, -0.9, 0))), together), "easeInOutSine")
+    gate.key(16, full(pressed.add(body=dict(pos=(0, -0.6, 0))), together), "easeInOutSine")
+    out.append(gate)
+    return out
+
+
+def lids(name, up):
+    """The far view: sitting back on the heels, two fingers at the brow, quite still."""
+    from motion import Anim
+    pose = P(torso=(6, 0, 0, 4), head=(4, 0, 0), left_arm=(-58, 30, -8, 96), right_arm=(-126, -22, 10, 112),
+             **legs((-24, 8, 40), (16, 8, 34))).add(body=dict(pos=(0, -1.8, 0)))
+    anim = Anim(name, up, loop=True)
+    anim.key(0, full(pose, pose))
+    anim.key(up / 2.0, full(pose.add(torso=(1.5, 0, 0, 1), body=dict(pos=(0, -0.2, 0))), pose), "easeInOutSine")
+    anim.key(up, full(pose, pose), "easeInOutSine")
+    return anim
+
+
+# --- Field
+gf.fmove("first_palm", "jab", "field", "field", (3, 2, 4, 2), H(0, 9, 3.0, 90, 0.12, 8, 1, 0.22, pierce=0.5),
+         gate_palm(FIELD, "left", twist=26, lean=16, height=-88), sink=False)
+gf.fmove("opening_palm", "break", "field", "heart", (8, 2, 6, 3), H(0, 17, 3.0, 100, 0.2, 12, 3, 0.5, pierce=0.6, lunge=0.4),
+         gate_palm(FIELD, "right", twist=48, lean=20, drive=-5.0, low=0.6), sink=False)
+gf.fmove("willow_step", "jab", "field", "circle", (4, 2, 4, 2), H(0, 8, 3.0, 130, 0.1, 9, 1, 0.22, pierce=0.5),
+         anim=circle_palm(FIELD, "right", twist=40, lean=14, wide=True))
+gf.fmove("falling_mountain", "finisher", "field", "field", (12, 3, 8, 5), H(0, 26, 3.0, 100, 1.9, 16, 4, 0.95, pierce=0.7, lunge=0.5, ender="splat"),
+         stepping(double_palm(FIELD, height=-90, lean=22, drive=-6)))
+# --- Circle
+gf.fmove("turning_palm", "jab", "circle", "circle", (3, 2, 4, 2), H(0, 9, 3.0, 110, 0.1, 8, 1, 0.22, pierce=0.5),
+         gate_palm(ROUND, "right", twist=40, lean=14), start=ROUND, sink=False)
+gf.fmove("knee_gate", "break", "circle", "field", (8, 2, 6, 3), H(0, 16, 2.8, 120, 0.1, 13, 3, 0.45, pierce=0.6),
+         anim=circle_palm(ROUND, "left", twist=34, lean=20, low=4.5, height=-46), start=ROUND, sink=False)
+gf.fmove("wrist_gate", "jab", "circle", "heart", (3, 2, 5, 2), H(0, 9, 2.8, 100, 0.1, 9, 2, 0.25, pierce=0.5),
+         (ROUND(torso=(4, 40, 0, 2), right_arm=(-148, -20, 14, 40)), ROUND(torso=(18, 18, 0, 10), right_arm=(-72, 16, 0, 10)).add(body=dict(pos=(0, -0.8, -2.0)))),
+         start=ROUND)
+gf.fmove("turning_heaven", "finisher", "circle", "field", (12, 4, 8, 5), H(0, 24, 3.0, 360, 1.4, 16, 4, 0.9, pierce=0.7, ender="knockdown", knockdown=True),
+         anim=spin_strike(TALL_ROUND, TALL_ROUND(torso=(6, 0, 0, 2), left_arm=(-24, 0, -78, 6), right_arm=(-24, 0, 78, 6)),
+                          TALL_ROUND(torso=(18, 60, 0, 10), left_arm=(-60, -50, 0, 60), right_arm=(-60, 40, 0, 80)), turn=-360, mid_turn=1.0), sink=False)
+# --- Heart
+gf.fmove("needle_palms", "jab", "heart", "heart", (3, 6, 4, 2), H(0, 4, 2.6, 90, 0.04, 8, 1, 0.16, dmg=0.42, pierce=0.5),
+         anim=palm_flurry(HEART, 3), palms=3)
+gf.fmove("heart_gate", "break", "heart", "field", (7, 2, 7, 3), H(0, 18, 2.6, 80, 0.3, 14, 4, 0.55, pierce=0.7),
+         gate_palm(HEART, "right", twist=36, lean=12, height=-84, drive=-2.6, wrist=40, stride=0.7), start=HEART, sink=False)
+gf.fmove("temple_gate", "jab", "heart", "circle", (4, 2, 5, 2), H(0, 11, 2.6, 90, 0.2, 10, 2, 0.3, pierce=0.5, lift=0.1),
+         rising_heel_palm(HEART, "left"), start=HEART, sink=False)
+gf.fmove("hollow_breath", "finisher", "heart", "field", (12, 3, 8, 5), H(0, 28, 2.8, 90, 2.2, 18, 5, 1.0, pierce=0.8, ender="splat"),
+         (HEART(torso=(-6, -26, 0, 0), left_arm=(-40, 4, -10, 116), right_arm=(-62, -14, 14, 118)).add(body=dict(pos=(0, -1.6, 1.4))),
+          HEART(torso=(18, 10, 0, 8), left_arm=(-104, -8, -4, 0), right_arm=(-72, -14, 4, 0), **water_step("left", "plant")).add(body=dict(pos=(0, -1.4, -4.6)))),
+         start=HEART)
+# --- Running in, a palm for somebody three to five blocks off (it is thrown when nobody is nearer), and the answer
+gf.fmove("gliding_gate", "jab", "field", "circle", (4, 2, 5, 2), H(0, 10, 3.2, 100, 0.2, 9, 2, 0.3, pierce=0.5, lunge=0.9),
+         gate_palm(FIELD, "left", twist=34, lean=24, drive=-7.0, low=0.8, stride=1.15), sink=False)
+gf.fmove("long_palm", "break", "field", "heart", (9, 3, 7, 4), H(0, 20, 3.2, 100, 0.4, 12, 3, 0.6, pierce=0.6, lunge=1.3),
+         stepping(double_palm(FIELD, lean=26, drive=-7)))
+gf.fmove("far_palm", "break", "field", "field", (12, 2, 7, 4), H(0, 14, 5.2, 60, 0.9, 11, 2, 0.4, pierce=0.5),
+         gate_palm(FIELD, "right", twist=52, lean=10, drive=-3.0, wrist=20), sink=False)
+gf.fmove("open_field", "finisher", "field", "field", (16, 3, 9, 5), H(0, 20, 3.4, 140, 0.0, 30, 5, 0.6, pierce=0.7, guard_break=True),
+         anim=open_field(FIELD), sink=False)
+gf.move("turned_palm", (4, 2, 6, 2), H(3.4, 18, 2.8, 120, 0.5, 13, 3, 0.55, pierce=0.6),
+        gate_palm(ROUND, "right", twist=52, lean=16, drive=-3.6), end=FIELD)
+
+gf.position("field", FIELD, {"light": "first_palm", "heavy": "opening_palm", "third": "willow_step"}, "falling_mountain", period=68,
+            breathe=circling_hands(5, 8, bend=5, sway=2))
+gf.position("circle", ROUND, {"light": "turning_palm", "heavy": "knee_gate", "third": "wrist_gate"}, "turning_heaven", period=44,
+            breathe=circling_hands(12, 16, bend=9, sway=5))
+gf.position("heart", HEART, {"light": "needle_palms", "heavy": "heart_gate", "third": "temple_gate"}, "hollow_breath", period=52,
+            breathe=circling_hands(6, 8, bend=6, sway=2))
+
 
 def write_all():
     u.write({"light": "untrained/jab", "heavy": "untrained/cross", "forward_light": "lunge_jab", "forward_heavy": "running_swing"},
@@ -1304,6 +1505,13 @@ def write_all():
               "dodge": {"kind": "slide", "speed": 1.1, "iframes": 6}},
              {"required": True, "watch": 0.015, "scroll": 3}, npc_weight=1, npc=dict(min_class="C"), taijutsu=0,
              extra=sk.flow_block(5, "water_stream", {"color": "#6058B0", "kind": "palm"}, resource="shadow"))
+    gf.write({"light": "first_palm", "heavy": "opening_palm", "forward_light": "gliding_gate", "forward_heavy": "long_palm"},
+             "turned_palm",
+             {"footwork": "low", "rhythm": "steady", "move_speed": 1.0,
+              "guard": {"type": "counter", "parry_window": 1.2, "keep": 0.25},
+              "dodge": {"kind": "slide", "speed": 0.95, "iframes": 6}},
+             {"required": False}, npc_weight=0, taijutsu=0,
+             extra=dict(gf.flow_block(5, "strong_fist", {"color": "#9CC8FF", "kind": "palm"}, resource="trigram"), byakugan=True))
 
 
 if __name__ == "__main__":
@@ -1316,6 +1524,11 @@ if __name__ == "__main__":
                 a.write()
         if st is ws:
             circling_hands(8, 12, bend=8, sway=2)("guard_water_stream", WS_GUARD, 40).write()
+        if st is gf:
+            palm_wheel("gentle_fist_rotation", 6).write()
+            lids("gentle_fist_far_view", 60).write()
+            for a in hyuga_arts():
+                a.write()
         for a in st.anims:
             a.write()
         print("wrote %s: %d moves, %d positions" % (st.key, len(st.moves), len(st.positions)))

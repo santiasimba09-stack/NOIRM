@@ -72,7 +72,8 @@ public final class NpcJutsuSets {
     public static final Map<String, List<ResourceLocation>> CLAN_SIGNATURES = Map.of(
             "uchiha", List.of(Noirm.id("katon/great_fireball"), Noirm.id("katon/phoenix_flower"), Noirm.id("katon/fire_dragon"),
                     Noirm.id("katon/dragon_flame_caterwaul"), Noirm.id("katon/great_fire_annihilation")),
-            "hyuga", List.of(Noirm.id("byakugan/rotation"), Noirm.id("byakugan/sixty_four_palms")),
+            "hyuga", List.of(Noirm.id("byakugan/rotation"), Noirm.id("byakugan/sixty_four_palms"), Noirm.id("byakugan/air_palm"),
+                    Noirm.id("byakugan/protective_palms"), Noirm.id("byakugan/twin_lion_fists"), Noirm.id("byakugan/gentle_gates")),
             "senju", List.of(Noirm.id("doton/earth_dragon"), Noirm.id("suiton/water_dragon"), Noirm.id("yang/mystical_palm")),
             "uzumaki", List.of(Noirm.id("futon/great_breakthrough"), Noirm.id("suiton/water_formation_wall")));
 

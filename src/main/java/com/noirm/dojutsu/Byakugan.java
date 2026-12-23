@@ -18,8 +18,6 @@ import net.minecraft.world.entity.player.Player;
 import org.joml.Vector3f;
 
 import java.util.List;
-import java.util.Map;
-import java.util.WeakHashMap;
 
 /**
  * The Byakugan, the Hyūga's eye. Hyūga are born with it; G opens it (it drains a little chakra).
@@ -29,9 +27,9 @@ import java.util.WeakHashMap;
  *       (tenketsu) lit up, and a 360° radar of chakra signatures (client side);</li>
  *   <li>no blind spot: attacks from behind show up like attacks from the front, and you can
  *       guard in any direction. It does <em>not</em> predict or copy: that's the Sharingan;</li>
- *   <li><b>Gentle Fist</b>: your taijutsu hits strike chakra points. Extra posture damage, a
- *       guard keeps out less, and each hit drains the target's chakra and closes chakra points.
- *       Close {@link #SEAL_POINTS} and their jutsu are sealed for a while.</li>
+ *   <li><b>Gentle Fist</b>: your taijutsu hits strike chakra points. Extra posture damage, no guard keeps
+ *       them out, and each hit closes points behind one of the body's four gates ({@link Tenketsu}): chest, head, arms,
+ *       legs. The style itself is {@code combat.GentleFistStyle}.</li>
  * </ul>
  * Hyūga learn Eight Trigrams Palm Rotation and 64 Palms (see {@code HyugaTechniques}), then 128 Palms, the Air Palm
  * and the Twin Lion Fists.
@@ -43,12 +41,8 @@ import java.util.WeakHashMap;
  *       cover. Attacks from there get no warning and slip past an any-direction guard. It narrows as CTL grows and is
  *       gone at {@link #BLIND_SPOT_CLOSED_AT}.</li>
  *   <li><b>X-ray</b> (client): ores and containers through walls, close by ({@code ByakuganVision}).</li>
- *   <li><b>Chakra-point sight</b>: the attacker sees which chakra points are closed (dark red) and when someone is
- *       sealed (all red), via {@code PowerPackets.Tenketsu}.</li>
- *   <li><b>Gentle Fist</b> is overpowered, as in the show: a guard barely helps ({@link #GENTLE_FIST_GUARD}), every
- *       hit also deals <b>internal damage</b> that ignores armour ({@link #INTERNAL_DAMAGE}), closes more points the
- *       better your CTL (tenketsu targeting), and closed points <b>shut off chakra</b>: regen falls with every point
- *       closed, and once sealed the target's chakra is emptied, its mode ends, its eyes close and it can't cast.</li>
+ *   <li><b>Gentle Fist</b> is overpowered, as in the show: a guard doesn't help ({@link #GENTLE_FIST_GUARD}) and every
+ *       hit also deals <b>internal damage</b> that ignores armour ({@link #INTERNAL_DAMAGE}).</li>
  * </ul>
  */
 public final class Byakugan {
@@ -80,21 +74,18 @@ public final class Byakugan {
     public static final float GENTLE_FIST_GUARD = 1.0f;
     /** Every Gentle Fist hit also deals this share of its damage again as internal damage that ignores armour. */
     public static final float INTERNAL_DAMAGE = 0.8f; // was 0.6
-    public static final float GENTLE_FIST_CHAKRA = 12f; // was 8
-    /** Chakra points closed per light hit (heavies close twice as many)… */
-    public static final int POINTS_PER_HIT = 4; // was 3
-    /** …plus one more per this many CTL points above 10 (tenketsu targeting: a trained eye strikes true). */
-    public static final float CONTROL_PER_EXTRA_POINT = 10f; // was 15
-    /** Closed points needed to seal someone's chakra, and for how long (ticks). */
-    public static final int SEAL_POINTS = 24;
-    public static final int SEAL_TICKS = 400; // was 300 (15 s → 20 s)
-    /** Closed points reopen if no Gentle Fist lands for this long. */
-    public static final int POINTS_RESET_TICKS = 400; // was 300
-    /** Twin Lion Fists: points closed and internal damage are multiplied by this while they burn. */
-    public static final float LION_FISTS_MULTIPLIER = 3f; // was 2.5
+    /** Chakra a palm pushes out of a player, per point it closes. */
+    public static final float GENTLE_FIST_CHAKRA = 6f;
+    /** Points a jab, a break and a finisher close behind the gate they land on, between equals ({@link Tenketsu#resistance}). */
+    public static final float JAB_POINTS = 1.1f, BREAK_POINTS = 2.2f, FINISHER_POINTS = 3.2f;
+    /** A trained eye strikes true: this much more per CTL point above 10. */
+    public static final float POINTS_PER_CONTROL = 1f / 60f;
+    /** Twin Lion Fists: internal damage and points closed are multiplied by these while they burn. */
+    public static final float LION_FISTS_MULTIPLIER = 3f, LION_FISTS_POINTS = 2f;
+    /** The colour of a chakra that was never chosen: the Hyūga's pale blue. */
+    public static final int PALE_BLUE = 0xBFE8FF;
 
     private static final DustParticleOptions CHAKRA = new DustParticleOptions(new Vector3f(0.55f, 0.75f, 1f), 0.9f);
-    private static final Map<LivingEntity, Points> POINTS = new WeakHashMap<>();
 
     private Byakugan() {}
 
@@ -113,6 +104,10 @@ public final class Byakugan {
 
     /** Every server tick for players: the open eye drains chakra. */
     public static void tick(ServerPlayer player, ShinobiData data) {
+        SunsEye.tick(player);
+        if (data.eyes().isByakuganActive()) {
+            ByakuganSight.tick(player, data);
+        }
         if (DRAIN_PER_TICK <= 0f || !data.eyes().isByakuganActive() || data.awakening().isLockedIn() || player.getAbilities().instabuild) {
             return;
         }
@@ -135,31 +130,58 @@ public final class Byakugan {
 
     // ---------------------------------------------------------------- Gentle Fist
 
-    /** A Gentle Fist hit landed: drain chakra and close chakra points (heavy hits close more). */
+    /** The colour {@code entity}'s chakra shows in: their own, or the pale blue of a chakra that was never chosen. */
+    public static int colour(LivingEntity entity) {
+        int own = com.noirm.chakra.ChakraIdentity.displayColor(entity);
+        return own == 0 ? PALE_BLUE : own;
+    }
+
+    /** A plain Gentle Fist hit landed (tests, arts without a move). */
     public static void gentleFist(LivingEntity attacker, LivingEntity target, boolean heavy) {
         gentleFist(attacker, target, heavy, 0f);
     }
 
-    /**
-     * A Gentle Fist hit of {@code damage} landed: internal damage that ignores armour, then chakra drained and points
-     * closed (more with CTL and while the Twin Lion Fists burn).
-     */
     public static void gentleFist(LivingEntity attacker, LivingEntity target, boolean heavy, float damage) {
-        float art = com.noirm.traits.Perks.mult(attacker, com.noirm.traits.Perk.GENTLE_FIST); // the Hyūga's own art
-        float lion = com.noirm.jutsu.HyugaTechniques.lionFistsActive(attacker) ? LION_FISTS_MULTIPLIER : 1f;
-        if (damage > 0f) {
-            internalDamage(attacker, target, damage * INTERNAL_DAMAGE * lion);
-        }
-        // Where the palm landed (legs, chest, arms), organ strikes, chakra burst: GentleFistArts (wave "Hyūga").
-        float region = GentleFistArts.onGentleFist(attacker, target, heavy, damage);
-        int perHit = POINTS_PER_HIT + extraPoints(controlOf(attacker));
-        int points = Math.round((heavy ? perHit * 2 : perHit) * art * lion * region);
-        closePoints(attacker, target, points, (heavy ? GENTLE_FIST_CHAKRA * 2 : GENTLE_FIST_CHAKRA) * art * lion * region);
+        gentleFist(attacker, target, null, heavy, damage);
     }
 
-    /** Extra points per hit from chakra control (tenketsu targeting). */
-    public static int extraPoints(float control) {
-        return Math.max(0, (int) ((control - ShinobiData.DEFAULT_STAT) / CONTROL_PER_EXTRA_POINT));
+    /**
+     * A Gentle Fist hit of {@code damage} landed with {@code move} (null: no move of the style): internal damage that
+     * ignores armour, then the points behind the gate it struck (more with CTL and while the Twin Lions burn).
+     */
+    public static void gentleFist(LivingEntity attacker, LivingEntity target, ResourceLocation move, boolean heavy, float damage) {
+        // the Hyūga's own art; its root, or two strings would close a whole body
+        float art = net.minecraft.util.Mth.sqrt(com.noirm.traits.Perks.mult(attacker, com.noirm.traits.Perk.GENTLE_FIST));
+        boolean lions = com.noirm.jutsu.HyugaTechniques.lionFistsActive(attacker);
+        if (damage > 0f) {
+            internalDamage(attacker, target, damage * INTERNAL_DAMAGE * (lions ? LION_FISTS_MULTIPLIER : 1f));
+        }
+        Tenketsu.Gate gate = GentleFistArts.onGentleFist(attacker, target, move, heavy, damage);
+        com.noirm.combat.GentleFistStyle.Blow blow = com.noirm.combat.GentleFistStyle.blow(move, heavy);
+        float points = blow.points() * art * controlFactor(attacker) * com.noirm.jutsu.GentleGates.points(attacker)
+                * (lions ? LION_FISTS_POINTS : 1f) * Tenketsu.resistance(attacker, target);
+        if (lions && heavy) {
+            com.noirm.jutsu.HyugaTechniques.bite(attacker, target);
+        }
+        NoirmNetwork.sendToTrackingAndSelf(target, new HyugaPackets.Palm(attacker.getId(), target.getId(),
+                GentleFistArts.heightOf(gate), blow.power(), colour(attacker)));
+        points *= SunsEye.spotFactor(attacker, target, gate);
+        strike(attacker, target, gate, points);
+        SunsEye.palm(attacker, target, gate);
+        ByakuganSight.train(attacker, ByakuganSight.XP_PALM);
+    }
+
+    /** Closes {@code points} behind {@code gate} and pushes that much chakra out of a player. */
+    public static void strike(LivingEntity attacker, LivingEntity target, Tenketsu.Gate gate, float points) {
+        if (target instanceof Player player) {
+            ShinobiCapability.get(player).ifPresent(d -> d.setChakra(d.getChakra() - points * GENTLE_FIST_CHAKRA));
+        }
+        Tenketsu.close(attacker, target, gate, points);
+    }
+
+    /** Chakra control guides the palm: 1 for a beginner, 2.5 at 100. */
+    public static float controlFactor(LivingEntity attacker) {
+        return 1f + Math.max(0f, controlOf(attacker) - ShinobiData.DEFAULT_STAT) * POINTS_PER_CONTROL;
     }
 
     /** Damage straight to the organs: ignores armour and guards (a magic-type hit from the attacker). */
@@ -208,6 +230,9 @@ public final class Byakugan {
 
     /** True if {@code threat} stands in {@code viewer}'s blind spot: right behind the neck. */
     public static boolean inBlindSpot(LivingEntity viewer, net.minecraft.world.entity.Entity threat) {
+        if (SunsEye.stage(viewer) >= 2) {
+            return false; // the Sun's Eye has none
+        }
         float degrees = blindSpotDegrees(controlOf(viewer));
         if (degrees <= 0f) {
             return false;
@@ -226,124 +251,31 @@ public final class Byakugan {
         return isActive(viewer) && !inBlindSpot(viewer, threat);
     }
 
-    /** How freely chakra flows: 1 with every point open, falling with each one closed, 0 while sealed. */
+    /** How freely chakra flows: 1 with every point open, falling with each one closed, 0 while the chest is shut. */
     public static float chakraFlow(LivingEntity entity) {
-        if (isSealed(entity)) {
-            return 0f;
-        }
-        int closed = closedPoints(entity);
-        return closed <= 0 ? 1f : Math.max(0f, 1f - closed / (float) SEAL_POINTS);
+        return isSealed(entity) ? 0f : Math.max(0f, 1f - closedPoints(entity) / Tenketsu.ALL);
     }
 
-    /** Closes {@code points} chakra points on {@code target} and drains {@code chakra} (players). */
-    public static void closePoints(LivingEntity attacker, LivingEntity target, int points, float chakra) {
+    /** Closes {@code points} points over the whole body and pushes {@code chakra} out of a player. */
+    public static void closePoints(LivingEntity attacker, LivingEntity target, float points, float chakra) {
         if (target instanceof Player player) {
             ShinobiCapability.get(player).ifPresent(d -> d.setChakra(d.getChakra() - chakra));
         }
-        long now = target.level().getGameTime();
-        Points state = POINTS.computeIfAbsent(target, t -> new Points());
-        if (now - state.lastHit > POINTS_RESET_TICKS) {
-            state.closed = 0;
-        }
-        state.lastHit = now;
-        if (now < state.sealedUntil) {
-            return;
-        }
-        try {
-            closeAndSync(attacker, target, points, state, now);
-        } finally {
-            sync(target, state);
-        }
+        Tenketsu.closeAll(attacker, target, points);
     }
 
-    private static void closeAndSync(LivingEntity attacker, LivingEntity target, int points, Points state, long now) {
-        state.closed += points;
-        if (target.level() instanceof ServerLevel level) {
-            level.sendParticles(CHAKRA, target.getX(), target.getY() + target.getBbHeight() * 0.6, target.getZ(),
-                    4 + points, 0.25, 0.4, 0.25, 0.01);
-        }
-        if (state.closed >= SEAL_POINTS) {
-            state.closed = 0;
-            state.sealedUntil = now + SEAL_TICKS;
-            shutOff(target);
-            target.level().playSound(null, target.getX(), target.getY(), target.getZ(), SoundEvents.BEACON_DEACTIVATE, SoundSource.PLAYERS, 1f, 1.4f);
-            if (target instanceof Player player) {
-                player.displayClientMessage(Component.translatable("message.noirm.byakugan.sealed_you"), true);
-            }
-            if (attacker instanceof Player player) {
-                player.displayClientMessage(Component.translatable("message.noirm.byakugan.sealed", target.getDisplayName()), true);
-            }
-        }
+    /** How many chakra points are closed right now (0-24). */
+    public static float closedPoints(LivingEntity entity) {
+        return Tenketsu.closed(entity);
     }
 
-    /** Sealed: chakra stops. Their chakra empties, their mode ends and their eyes close. */
-    private static void shutOff(LivingEntity target) {
-        if (target instanceof Player player) {
-            ShinobiCapability.get(player).ifPresent(d -> {
-                d.setChakra(0f);
-                if (d.eyes().isActive() && player instanceof ServerPlayer server) {
-                    Sharingan.setActive(server, d, false);
-                }
-            });
-        }
-        com.noirm.jutsu.ModeSystem.end(target);
-    }
-
-    /** Tells the attacker (and anyone watching) how many points are closed, for the eye's chakra-point sight. */
-    private static void sync(LivingEntity target, Points state) {
-        if (target.level().isClientSide()) {
-            return;
-        }
-        long now = target.level().getGameTime();
-        int sealed = (int) Math.max(0, state.sealedUntil - now);
-        NoirmNetwork.sendToTrackingAndSelf(target, new PowerPackets.Tenketsu(target.getId(), state.closed, sealed));
-    }
-
-    /**
-     * Reopening tenketsu (GentleFistArts): forces {@code points} of {@code entity}'s own closed points back open, and a
-     * seal on it wears off {@code sealSpeed} times as fast (called every tick; {@code points} is non-zero once a second).
-     */
-    public static void reopen(LivingEntity entity, int points, float sealSpeed) {
-        Points state = POINTS.get(entity);
-        if (state == null) {
-            return;
-        }
-        long now = entity.level().getGameTime();
-        boolean changed = false;
-        if (now < state.sealedUntil && sealSpeed > 1f) {
-            state.sealedUntil -= Math.round(sealSpeed - 1f); // one extra tick of the seal gone per tick (×2)
-            changed = true;
-        }
-        if (points > 0 && state.closed > 0 && now - state.lastHit <= POINTS_RESET_TICKS) {
-            state.closed = Math.max(0, state.closed - points);
-            changed = true;
-        }
-        if (changed && (entity.tickCount % 20 == 0 || now >= state.sealedUntil)) {
-            sync(entity, state);
-        }
-    }
-
-    /** Ticks left on {@code entity}'s seal (0 = not sealed). */
-    public static int sealTicksLeft(LivingEntity entity) {
-        Points state = POINTS.get(entity);
-        return state == null ? 0 : (int) Math.max(0, state.sealedUntil - entity.level().getGameTime());
-    }
-
-    /** How many chakra points are closed right now. */
-    public static int closedPoints(LivingEntity entity) {
-        Points state = POINTS.get(entity);
-        return state == null || entity.level().getGameTime() - state.lastHit > POINTS_RESET_TICKS ? 0 : state.closed;
-    }
-
-    /** True while the target's chakra points are sealed: they can't cast jutsu. */
+    /** True while the gate of the chest is shut: no chakra, no jutsu. */
     public static boolean isSealed(LivingEntity entity) {
-        Points state = POINTS.get(entity);
-        return state != null && entity.level().getGameTime() < state.sealedUntil;
+        return Tenketsu.shut(entity, Tenketsu.Gate.CHEST);
     }
 
-    private static final class Points {
-        int closed;
-        long lastHit = Long.MIN_VALUE / 2;
-        long sealedUntil;
+    /** True while {@code entity}'s arms hang: they can't make a hand seal. */
+    public static boolean armsHang(LivingEntity entity) {
+        return Tenketsu.shut(entity, Tenketsu.Gate.ARMS);
     }
 }

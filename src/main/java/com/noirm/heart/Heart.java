@@ -340,6 +340,9 @@ public final class Heart {
         Player player = mate.leaderId() != null ? mate.level().getPlayerByUUID(mate.leaderId()) : null;
         if (player != null && foe != player && player.isAlive() && player.distanceToSqr(mate) < 32 * 32) {
             surge(player, mate);
+            if (player instanceof ServerPlayer child) {
+                com.noirm.dojutsu.SunsEye.lovedHurt(child); // (0.56.0: a child of both bloods)
+            }
         }
     }
 

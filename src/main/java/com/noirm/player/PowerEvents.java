@@ -123,6 +123,15 @@ public final class PowerEvents {
         }
     }
 
+    /** Legs whose points are closed don't jump (both sides: the player's own client moves them). */
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    public static void limpLegs(LivingEvent.LivingJumpEvent event) {
+        LivingEntity entity = event.getEntity();
+        if (com.noirm.dojutsu.Tenketsu.shut(entity, com.noirm.dojutsu.Tenketsu.Gate.LEGS)) {
+            entity.setDeltaMovement(entity.getDeltaMovement().multiply(0.6, 0.12, 0.6));
+        }
+    }
+
     /** Resolve: builds from damage dealt and taken in a fight. */
     @SubscribeEvent
     public static void damage(LivingDamageEvent event) {
@@ -132,6 +141,9 @@ public final class PowerEvents {
         }
         if (victim instanceof Player downed && com.noirm.downed.Downed.isDowned(downed)) {
             return; // the finishing blow builds nothing (v0.35.1)
+        }
+        if (victim instanceof ServerPlayer player && event.getSource().getEntity() instanceof LivingEntity foe && foe != player) {
+            com.noirm.dojutsu.SunsEye.onHurt(player, victim.getHealth() - event.getAmount());
         }
         if (victim instanceof Player player && event.getSource().getEntity() != null) {
             AwakeningSystem.onDamageTaken(player, com.noirm.training.TrainingSystem.trainableDamage(player, event.getAmount()));

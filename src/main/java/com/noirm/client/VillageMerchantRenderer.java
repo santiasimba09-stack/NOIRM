@@ -19,6 +19,7 @@ public class VillageMerchantRenderer extends HumanoidMobRenderer<VillageMerchant
         addLayer(new GoreMarksLayer<>(this)); // bruises, dirt, soot and cuts
         addLayer(new EyeDecalLayer<>(this));
         addLayer(new HairLayer<>(this));
+        addLayer(new com.noirm.client.eyes.HyugaLayer<>(this)); // chakra lines for an open Byakugan
     }
 
     /** The merchant's look key (the same for the same merchant, every time). */

@@ -81,6 +81,7 @@ public final class ClientPowers {
     static void reset() {
         latest = null;
         VISUALS.clear();
+        TENKETSU.clear();
         EyeEffects.reset();
         MangekyoEffects.reset();
     }
@@ -113,28 +114,36 @@ public final class ClientPowers {
         VISUALS.put(packet.entityId(), packet);
     }
 
-    /** Closed chakra points per entity id: {closed, game time the info expires, game time the seal ends}. */
-    private static final java.util.Map<Integer, long[]> TENKETSU = new java.util.HashMap<>();
+    /** Chakra points per entity id: closed behind each gate (0-6), which gates are shut (0/1), dying (0/1), as last heard. */
+    private static final java.util.Map<Integer, float[]> TENKETSU = new java.util.HashMap<>();
+
+    static {
+        com.noirm.dojutsu.Tenketsu.told = ClientPowers::points;
+    }
 
     public static void tenketsu(PowerPackets.Tenketsu packet) {
-        var level = net.minecraft.client.Minecraft.getInstance().level;
-        long now = level == null ? 0 : level.getGameTime();
-        TENKETSU.put(packet.entityId(), new long[]{packet.closed(), now + com.noirm.dojutsu.Byakugan.POINTS_RESET_TICKS, now + packet.sealedTicks()});
+        float sum = 0f;
+        float[] body = new float[9];
+        for (int g = 0; g < 4; g++) {
+            body[g] = packet.closed()[g];
+            body[g + 4] = packet.shut()[g] ? 1f : 0f;
+            sum += body[g];
+        }
+        body[8] = packet.dying() ? 1f : 0f;
+        if (sum <= 0f) {
+            TENKETSU.remove(packet.entityId());
+        } else {
+            TENKETSU.put(packet.entityId(), body);
+        }
         if (TENKETSU.size() > 256) {
-            TENKETSU.entrySet().removeIf(e -> e.getValue()[1] < now && e.getValue()[2] < now);
+            var level = net.minecraft.client.Minecraft.getInstance().level;
+            TENKETSU.keySet().removeIf(id -> level == null || level.getEntity(id) == null);
         }
     }
 
-    /** Share of {@code entityId}'s chakra points closed, 0..1 (1 while sealed), as last heard. */
-    public static float closedShare(int entityId, long now) {
-        long[] info = TENKETSU.get(entityId);
-        if (info == null) {
-            return 0f;
-        }
-        if (now < info[2]) {
-            return 1f;
-        }
-        return now > info[1] ? 0f : Math.min(1f, info[0] / (float) com.noirm.dojutsu.Byakugan.SEAL_POINTS);
+    /** What this client knows of a body's points ({@link #TENKETSU}), or null when all are open. */
+    public static float[] points(int entityId) {
+        return TENKETSU.get(entityId);
     }
 
     public static void precognition(PowerPackets.Precognition packet) {

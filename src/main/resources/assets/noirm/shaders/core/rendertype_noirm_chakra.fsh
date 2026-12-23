@@ -3,6 +3,9 @@
 // NOIRM chakra: cel bands with a soft edge, a bright core and a dark rim from a palette ramp (Sampler0: one row per
 // palette, edge -> mid -> core), noise that boils and rises, and an ink line at the silhouette (manga style). Modes:
 // 0 shell (a liquid skin), 1 flame tongue, 2 tail tube, 3 soft glow, 4 shockwave ring, 5 flat sheet (wings, fins),
+// 10 a spinning dome (UV0.x around, UV0.y from foot to crown, b how fast), 11 a line of light (UV0.x across, UV0.y along in
+// blocks, b how much runs through it), 12 a dead line (black, broken), 13 a stroke that thins to both ends (b its softness), 14 a
+// carved figure (lit in flat tones, b how much fire runs over it),
 // 6-9 the beast cloak's flame shroud (6 flame, 7 boil, 8 smoke, 9 wisp; UV0.y is the height above the feet, b the energy).
 
 #moj_import <fog.glsl>
@@ -76,7 +79,7 @@ void main() {
         float x = (uv.x - 0.5) * 2.0;
         float n = noise(vec3(uv.x * 2.5 + seed, y * 3.5 - t * 3.2, seed * 0.37));
         x += (n - 0.5) * 0.9 * y;
-        float width = mix(0.95, 0.06, pow(y, 0.8)) * (0.85 + 0.15 * sin(y * 9.0 - t * 7.0 + seed));
+        float width = mix(0.95, 0.06, pow(y, 0.8 + 1.6 * param)) * (0.85 + 0.15 * sin(y * 9.0 - t * 7.0 + seed));
         float d = abs(x) / max(width, 0.02);
         if (d > 1.0 || y > 0.985) {
             discard;
@@ -153,6 +156,74 @@ void main() {
         float broken = noise(vec3(cos(ang) * 4.0, sin(ang) * 4.0, seed + t * 2.0));
         colour = ramp(row, cel(0.4 + 0.6 * band, 3.0));
         alpha = alphaIn * smoothstep(0.0, 0.5, band) * (0.55 + 0.45 * broken);
+    } else if (mode == 10) {
+        // the dome: a ball of chakra that turns so fast it is all streaks, bright where it curves away
+        vec3 n = normalize(viewNormal);
+        vec3 v = normalize(-viewPos);
+        float ndv = clamp(abs(dot(n, v)), 0.0, 1.0);
+        float rim = 1.0 - ndv;
+        float a = uv.x * TAU;
+        float h = uv.y;
+        float speed = 5.0 + 6.0 * param;
+        float lean = h + 0.045 * sin(a * 2.0 + t * speed * 0.5 + seed);             // the streaks climb a little
+        float a1 = a + t * speed * (1.15 - 0.3 * h);
+        float a2 = a + t * speed * 1.7;
+        // long along the turn, thin across it
+        float broad = noise(vec3(cos(a1) * 1.1, sin(a1) * 1.1, lean * 9.0 + seed));
+        float fine = noise(vec3(cos(a2) * 1.6 + 7.0, sin(a2) * 1.6, lean * 34.0 - seed));
+        float hair = noise(vec3(cos(a2) * 2.2 - 3.0, sin(a2) * 2.2, lean * 70.0)) * (1.0 - smoothstep(0.12, 0.45, fwidth(uv.y) * 70.0)); // no fine lines where they'd shimmer
+        float streak = smoothstep(0.56, 0.8, fine) + 0.6 * smoothstep(0.62, 0.85, hair);
+        float dark = smoothstep(0.62, 0.78, 1.0 - fine) * 0.8;
+        float k = 0.26 + 0.34 * broad + 0.5 * streak + 0.42 * pow(rim, 2.2);
+        colour = ramp(row, cel(clamp(k, 0.0, 1.0), 5.0));
+        colour = mix(colour, ramp(row, 0.0), dark * 0.5);
+        alpha = alphaIn * clamp(0.27 + 0.32 * broad + 0.45 * streak + 0.7 * pow(rim, 1.6), 0.0, 1.0);
+        float foot = 1.0 - smoothstep(0.0, 0.1, h);                                 // it foams where it meets the ground
+        alpha = max(alpha, alphaIn * foot * smoothstep(0.35, 0.7, fine + 0.3 * hair));
+        colour = mix(colour, ramp(row, 1.0), foot * 0.6);
+        if (inked) {
+            float w = fwidth(ndv) * 1.4 + 0.02;
+            float ink = 1.0 - smoothstep(w, w * 2.4, ndv);
+            colour = mix(colour, inkColour, ink * 0.8);
+        }
+    } else if (mode == 11) {
+        float d = abs(uv.x - 0.5) * 2.0;
+        float run = 0.62 + 0.38 * sin(uv.y * 5.0 - t * 7.0 + seed) * noise(vec3(uv.y * 3.0, t * 1.3, seed));
+        run = mix(1.0, run + 0.7 * smoothstep(0.82, 0.98, fract(uv.y * 0.55 - t * 0.9 + seed * 0.137)), param);
+        float core = 1.0 - smoothstep(0.16, 0.42, d);
+        float glow = (1.0 - d) * (1.0 - d);
+        colour = mix(ramp(row, 0.5), ramp(row, 1.0), core);
+        alpha = alphaIn * max(core * 0.95, glow * 0.55) * clamp(run, 0.0, 1.4);
+    } else if (mode == 12) {
+        float d = abs(uv.x - 0.5) * 2.0;
+        float gap = smoothstep(0.34, 0.4, noise(vec3(uv.y * 9.0, seed, 0.0)));
+        float core = 1.0 - smoothstep(0.35, 0.6, d);
+        colour = mix(vec3(0.16, 0.02, 0.05), vec3(0.01, 0.0, 0.02), core);
+        alpha = alphaIn * max(core, (1.0 - d) * 0.5) * gap;
+    } else if (mode == 13) {
+        float w = max(0.02, sin(clamp(uv.y, 0.0, 1.0) * 3.14159));
+        float d = abs(uv.x - 0.5) * 2.0 / w;
+        if (d > 1.0) {
+            discard;
+        }
+        float core = 1.0 - smoothstep(0.2, 0.75, d);
+        colour = ramp(row, 0.35 + 0.65 * core);
+        alpha = alphaIn * mix(smoothstep(1.0, 0.7, d), core * core, param);
+    } else if (mode == 14) {
+        // a figure carved out of chakra (the lions): lit from above in flat tones, flames running over it, inked round
+        vec3 n = normalize(viewNormal);
+        vec3 v = normalize(-viewPos);
+        float ndv = clamp(dot(n, v), 0.0, 1.0);
+        float light = clamp(dot(n, normalize(vec3(-0.35, 0.85, 0.5))) * 0.5 + 0.5, 0.0, 1.0);
+        float run = fbm(vec3(uv.x * 6.0 + seed, uv.y * 5.0 - t * 1.6, seed * 0.31));
+        float k = 0.04 + 0.86 * pow(light, 1.5) + (run - 0.5) * 0.45 * param + 0.2 * pow(1.0 - ndv, 3.0);
+        colour = ramp(row, cel(clamp(k, 0.0, 1.0), 5.0));
+        alpha = alphaIn * mix(0.96, 1.0, pow(1.0 - ndv, 2.0));
+        if (inked) {
+            float w = fwidth(ndv) * 1.5 + 0.05;
+            float ink = 1.0 - smoothstep(w, w * 2.0, ndv);
+            colour = mix(colour, inkColour, ink * 0.9);
+        }
     } else {
         // shell (0), tail tube (2), flat sheet (5): a liquid skin of chakra
         vec3 n = normalize(viewNormal);

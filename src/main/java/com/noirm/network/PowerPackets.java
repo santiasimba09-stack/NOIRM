@@ -156,6 +156,18 @@ public final class PowerPackets {
                              com.noirm.aburame.ColonyPackets.ColonySync colony) {
         /** {@link #mangekyoFlags} bits. */
         public static final int MS = 1, MS_ETERNAL = 2, MS_TRANSPLANTED = 4, MS_BLIND = 8;
+        /** The Byakugan's training (3 bits from here) and the Sun's Eye's stage (3 bits). */
+        private static final int WHITE_LEVEL = 4, SUN = 7;
+
+        /** How trained the Byakugan is, 0-5. */
+        public int whiteLevel() {
+            return mangekyoFlags >> WHITE_LEVEL & 7;
+        }
+
+        /** The Sun's Eye's stage, 0-4. */
+        public int sun() {
+            return mangekyoFlags >> SUN & 7;
+        }
 
         public boolean mangekyo() {
             return (mangekyoFlags & MS) != 0;
@@ -212,7 +224,7 @@ public final class PowerPackets {
                     data.biju().cloakTails(), data.biju().unlockedTails(), data.biju().bond(),
                     com.noirm.dojutsu.SharinganAwakening.isDormant(data) ? Math.round(eyes.pressure()) : -1, eyes.drillXp(),
                     (eyes.hasMangekyo() ? MS : 0) | (eyes.isEternal() ? MS_ETERNAL : 0) | (eyes.isTransplanted() ? MS_TRANSPLANTED : 0)
-                            | (eyes.isBlind() ? MS_BLIND : 0),
+                            | (eyes.isBlind() ? MS_BLIND : 0) | eyes.white().level() << WHITE_LEVEL | eyes.white().sun() << SUN,
                     eyes.pattern(), eyes.donorPattern(),
                     eyes.left() == null ? -1 : eyes.left().ordinal(), eyes.right() == null ? -1 : eyes.right().ordinal(),
                     eyes.strain(), com.noirm.dojutsu.Susanoo.stage(player),
@@ -314,17 +326,26 @@ public final class PowerPackets {
         }
     }
 
-    /** Sharingan precognition: {@code attackerId} will strike in about {@code ticks}. */
-    /** Gentle Fist: how many of {@code entityId}'s chakra points are closed, and ticks left sealed (the Byakugan's point sight). */
-    public record Tenketsu(int entityId, int closed, int sealedTicks) {
+    /** A body's chakra points ({@link com.noirm.dojutsu.Tenketsu}): closed behind each gate, which gates are shut, and the end. */
+    public record Tenketsu(int entityId, float[] closed, boolean[] shut, boolean dying) {
         public void encode(FriendlyByteBuf buf) {
             buf.writeVarInt(entityId);
-            buf.writeVarInt(closed);
-            buf.writeVarInt(sealedTicks);
+            int bits = dying ? 16 : 0;
+            for (int g = 0; g < 4; g++) {
+                buf.writeByte(Math.round(closed[g] * 20f));
+                bits |= shut[g] ? 1 << g : 0;
+            }
+            buf.writeByte(bits);
         }
 
         public static Tenketsu decode(FriendlyByteBuf buf) {
-            return new Tenketsu(buf.readVarInt(), buf.readVarInt(), buf.readVarInt());
+            int id = buf.readVarInt();
+            float[] closed = new float[4];
+            for (int g = 0; g < 4; g++) {
+                closed[g] = buf.readUnsignedByte() / 20f;
+            }
+            int bits = buf.readByte();
+            return new Tenketsu(id, closed, new boolean[]{(bits & 1) != 0, (bits & 2) != 0, (bits & 4) != 0, (bits & 8) != 0}, (bits & 16) != 0);
         }
 
         public void handle(Supplier<NetworkEvent.Context> context) {
@@ -333,6 +354,7 @@ public final class PowerPackets {
         }
     }
 
+    /** Sharingan precognition: {@code attackerId} will strike in about {@code ticks}. */
     public record Precognition(int attackerId, int ticks) {
         public void encode(FriendlyByteBuf buf) {
             buf.writeVarInt(attackerId);

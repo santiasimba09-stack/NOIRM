@@ -96,6 +96,13 @@ public final class GenjutsuMinds {
         if (scene == null || !(victim.level() instanceof ServerLevel level)) {
             return false;
         }
+        if (caster != null && caster != victim && com.noirm.dojutsu.SunsEye.clearSighted(victim)) {
+            message(victim, Component.translatable("message.noirm.suns_eye.clear"));
+            return true; // caught, and seen through at once (true: no old look instead)
+        }
+        if (com.noirm.dojutsu.Byakugan.isActive(victim)) {
+            ticks = Math.max(1, ticks / 2); // the white eye sees the chakra that lies to it: out twice as fast
+        }
         long now = level.getGameTime();
         Caught caught = new Caught(caster, sceneId, scene, now, now + Math.max(1, ticks), decoy);
         MINDS.put(victim, caught);

@@ -28,7 +28,7 @@ import java.util.WeakHashMap;
  */
 public final class JutsuCaster {
     /** What can stop a cast. Each has a message ({@code message.noirm.jutsu.<name>}). */
-    public enum Result { OK, EMPTY_SLOT, UNKNOWN, COOLDOWN, NO_CHAKRA, NO_NATURE, NEEDS_DOJUTSU, NEEDS_CLOAK, BUSY, SEALED, NEEDS_GATE, TOO_HURT, TOO_DEMANDING, NOT_CLAN, NEEDS_HOUND, NEEDS_COLONY, DRAINED, NEEDS_ARM, NO_SEALS, PHASED }
+    public enum Result { OK, EMPTY_SLOT, UNKNOWN, COOLDOWN, NO_CHAKRA, NO_NATURE, NEEDS_DOJUTSU, NEEDS_CLOAK, BUSY, SEALED, NEEDS_GATE, TOO_HURT, TOO_DEMANDING, NOT_CLAN, NEEDS_HOUND, NEEDS_COLONY, DRAINED, NEEDS_ARM, NO_SEALS, PHASED, ARMS_HANG, NO_TARGET }
 
     /**
      * A jutsu in progress: hand seals before a TAP jutsu (or an NPC's cast) fires, or a CHARGE or
@@ -284,8 +284,22 @@ public final class JutsuCaster {
     // ------------------------------------------------------------ players
 
     /** A jutsu key went down or up. */
+    /** The jutsu whose key a player is holding down right now (a tap jutsu that stays while held: the Rotation). */
+    private static final Map<LivingEntity, ResourceLocation> HELD = com.noirm.data.BodyMaps.weak();
+
+    /** Is {@code player} holding the key of {@code id}? */
+    static boolean keyHeld(Player player, ResourceLocation id) {
+        return id.equals(HELD.get(player));
+    }
+
+    /** As the caster would cast {@code id} right now. */
+    static JutsuContext context(LivingEntity caster, ResourceLocation id, JutsuDefinition def) {
+        return new JutsuContext(caster, id, def, power(caster, id, def), 1f);
+    }
+
     public static Result onKey(Player player, int slot, boolean pressed) {
         if (!pressed) {
+            HELD.remove(player);
             Casting casting = CASTING.get(player);
             if (casting != null && casting.slot == slot && !casting.firesAfterSeals) {
                 release(player, casting);
@@ -297,6 +311,9 @@ public final class JutsuCaster {
             return Result.UNKNOWN;
         }
         ResourceLocation id = data.jutsu().slot(slot);
+        if (id != null) {
+            HELD.put(player, id);
+        }
         Result result = tryStart(player, data, id, slot);
         if (result != Result.OK) {
             player.displayClientMessage(Component.translatable("message.noirm.jutsu." + result.name().toLowerCase(java.util.Locale.ROOT)), true);
@@ -663,7 +680,7 @@ public final class JutsuCaster {
     // ------------------------------------------------------------ shared
 
     /** The caster's hands: seals while charging or channelling, a push on release (players and ninjas alike). */
-    static void castAnimation(LivingEntity caster, String name, int ticks) {
+    public static void castAnimation(LivingEntity caster, String name, int ticks) {
         castAnimation(caster, com.noirm.Noirm.id(name), ticks);
     }
 
@@ -776,6 +793,9 @@ public final class JutsuCaster {
         if (com.noirm.dojutsu.kamui.Kamui.isKamuiPhased(caster) && !com.noirm.dojutsu.MangekyoAbility.KAMUI_PHASE.equals(id)) {
             return Result.PHASED; // half in the other dimension: only the phase itself answers (docs/WAVE_EYES.md)
         }
+        if (Byakugan.armsHang(caster) && !def.quick() && !com.noirm.run.RunRules.sealless(caster)) {
+            return Result.ARMS_HANG; // the arms' chakra points are closed: no hand seals
+        }
         if (Byakugan.isSealed(caster) || com.noirm.traits.PerkEffects.chakraSealed(caster)) {
             return Result.SEALED;
         }
@@ -823,6 +843,9 @@ public final class JutsuCaster {
         }
         if (com.noirm.workshop.Workshop.castBlocker(caster, id) != null) {
             return Result.TOO_DEMANDING; // a creation heavier than your Reserves, CTL and mastery can carry
+        }
+        if (caster instanceof Player && !HyugaTechniques.hasTarget(caster, def)) {
+            return Result.NO_TARGET; // nobody for the palms: nothing is spent
         }
         return Result.OK;
     }

@@ -87,6 +87,7 @@ public final class HumanoidAnimator {
     private static final SkeletonPose STAGGER = staggerPose();
     /** Downed, carried and carrying (docs/WAVE_DOWNED_POLISH.md): the whole body, and the parts. */
     private static final SkeletonPose DOWNED_BODY = downedBody();
+    private static final SkeletonPose ARMS_HANG = armsHang(), KNEELING = kneeling();
     private static final SkeletonPose CARRIED_ON_SHOULDERS = carriedBody(true);
     private static final SkeletonPose CARRIED_ON_BACK = carriedBody(false);
     private static final SkeletonPose CARRIED_PARTS = carriedParts();
@@ -262,6 +263,8 @@ public final class HumanoidAnimator {
         float guardDownAt = Float.NEGATIVE_INFINITY;
         float staggerWeight;
         float downedWeight;
+        /** Closed points (dojutsu/Tenketsu): the arms hang, and the last one brings the body to its knees. */
+        float hangWeight, kneelWeight;
         float carriedWeight;
         float carryingWeight;
         boolean carriedOnShoulders = true;
@@ -603,6 +606,11 @@ public final class HumanoidAnimator {
         }
         state.legacyWeight = approach(state.legacyWeight, legacy ? 1f : 0f, dt / LEGACY_FADE);
 
+        // Closed points: arms that hang, and the last one (0.56.0, dojutsu/Tenketsu).
+        float[] points = com.noirm.client.ClientPowers.points(entity.getId());
+        state.hangWeight = approach(state.hangWeight, points != null && points[6] > 0 ? 1f : 0f, dt / 6f);
+        state.kneelWeight = approach(state.kneelWeight, points != null && points[8] > 0 ? 1f : 0f, dt / 9f);
+
         // Down, carried, or carrying a body (docs/WAVE_DOWNED_POLISH.md).
         com.noirm.client.DownedClient.Posture posture = com.noirm.client.DownedClient.posture(entity);
         state.downedWeight = approach(state.downedWeight, posture == com.noirm.client.DownedClient.Posture.DOWNED ? 1f : 0f, dt / POSTURE_FADE);
@@ -818,6 +826,8 @@ public final class HumanoidAnimator {
         }
         pose.blend(state.legacy, state.legacyWeight);
         pose.blend(STAGGER, state.staggerWeight);
+        pose.blend(ARMS_HANG, state.hangWeight);
+        pose.blend(KNEELING, state.kneelWeight);
     }
 
     // ------------------------------------------------------------ procedural layers
@@ -1115,6 +1125,36 @@ public final class HumanoidAnimator {
         arm(p, Bone.LEFT_ARM, 0.35f, 0f, -0.2f, 0.5f);
         p.set(Bone.RIGHT_LEG, SkeletonPose.BEND, 0.55f);
         p.set(Bone.LEFT_LEG, SkeletonPose.BEND, 0.4f);
+        return p;
+    }
+
+    /** Arms that don't answer: straight down, a little forward of the body, the shoulders gone with them. */
+    private static SkeletonPose armsHang() {
+        SkeletonPose p = new SkeletonPose();
+        arm(p, Bone.RIGHT_ARM, 0.06f, 0f, 0.05f, 0.1f);
+        arm(p, Bone.LEFT_ARM, 0.06f, 0f, -0.05f, 0.1f);
+        p.set(Bone.TORSO, SkeletonPose.BEND, 0.2f);
+        return p;
+    }
+
+    /** On both knees, the head down, the arms hanging: the chakra is going out of them. */
+    private static SkeletonPose kneeling() {
+        SkeletonPose p = new SkeletonPose();
+        p.set(Bone.BODY, SkeletonPose.PY, -0.36f);
+        p.set(Bone.BODY, SkeletonPose.PZ, 0f);
+        p.set(Bone.TORSO, SkeletonPose.RX, 0.16f);
+        p.set(Bone.TORSO, SkeletonPose.RY, 0f);
+        p.set(Bone.TORSO, SkeletonPose.BEND, 0.34f);
+        p.set(Bone.HEAD, SkeletonPose.RX, 0.75f);
+        p.set(Bone.HEAD, SkeletonPose.RY, 0f);
+        arm(p, Bone.RIGHT_ARM, -0.42f, 0f, 0.06f, 0.12f);
+        arm(p, Bone.LEFT_ARM, -0.42f, 0f, -0.06f, 0.12f);
+        p.set(Bone.RIGHT_LEG, SkeletonPose.RX, -0.1f);
+        p.set(Bone.LEFT_LEG, SkeletonPose.RX, -0.1f);
+        p.set(Bone.RIGHT_LEG, SkeletonPose.RZ, 0.1f);
+        p.set(Bone.LEFT_LEG, SkeletonPose.RZ, -0.1f);
+        p.set(Bone.RIGHT_LEG, SkeletonPose.BEND, 1.62f);
+        p.set(Bone.LEFT_LEG, SkeletonPose.BEND, 1.62f);
         return p;
     }
 

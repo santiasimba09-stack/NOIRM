@@ -179,7 +179,7 @@ public final class BorrowedBody {
         } else if (mob.getAttributes().hasAttribute(Attributes.ATTACK_DAMAGE)) {
             mob.doHurtTarget(target);
         } else { // even a cow can be made to charge
-            target.hurt(mob.damageSources().mobAttack(mob), 1f + mob.getBbWidth() * 2f);
+            target.hurt(mob.damageSources().mobAttack(mob), 1f + mob.getBbWidth() * 2f); // blow: the borrowed body bites or kicks
         }
     }
 
