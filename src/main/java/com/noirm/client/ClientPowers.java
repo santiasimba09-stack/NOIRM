@@ -83,7 +83,9 @@ public final class ClientPowers {
         if (latest != null && (packet.mangekyo() && !latest.mangekyo() || packet.eternal() && !latest.eternal())) {
             MangekyoEffects.onAwakened(packet.mangekyoPattern(), packet.eternal() ? packet.mangekyoDonorPattern() : -1);
         } else if (latest != null && packet.sharinganStage() > latest.sharinganStage()) {
-            EyeEffects.onTomoe(packet.sharinganStage()); // awakened, or a new tomoe: spin that many
+            if (!com.noirm.client.eyes.AwakeningScene.playing()) { // the scene spins its own
+                EyeEffects.onTomoe(packet.sharinganStage()); // awakened, or a new tomoe: spin that many
+            }
         } else if (latest != null && !latest.eyesActive() && packet.eyesActive()) {
             EyeEffects.onActivated(packet.sharinganStage() > 0);
         }

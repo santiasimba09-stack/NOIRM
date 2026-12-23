@@ -5,6 +5,10 @@
     "noirm:gene_lab",
     "noirm:tool_bench",
     "noirm:kamui_stone",
-    "noirm:kamui_stone_dark"
+    "noirm:kamui_stone_dark",
+    "noirm:simulator_pod",
+    "noirm:body_scanner",
+    "noirm:reflex_trainer",
+    "noirm:chakra_press"
   ]
 }

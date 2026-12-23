@@ -257,13 +257,17 @@ public final class PowersGameTests {
         helper.assertFalse(data.jutsu().knows(WATER_BULLET), "the watcher starts without Water Bullet");
         // (Test players aren't placed in the world, so call the copy check the cast would make.)
         helper.assertTrue(JutsuCaster.npcCast(caster, WATER_BULLET, 1f), "the water ninja casts");
-        helper.assertTrue(Sharingan.tryCopy(watcher, caster, WATER_BULLET), "watching with 3 tomoe should copy");
+        helper.assertFalse(Sharingan.tryCopy(watcher, caster, WATER_BULLET), "a fire clan's eyes only see through a water jutsu");
+        helper.assertFalse(data.jutsu().knows(WATER_BULLET), "seen, not copied");
+        data.identity().addNature(Nature.WATER, Clan.TRAINED_AFFINITY);
+        helper.assertTrue(Sharingan.tryCopy(watcher, caster, WATER_BULLET), "watching with 3 tomoe and the nature should copy");
         helper.assertTrue(data.jutsu().knows(WATER_BULLET) && data.jutsu().isCopied(WATER_BULLET), "the copy is remembered as copied");
         data.eyes().setActive(false);
         helper.assertFalse(Sharingan.tryCopy(watcher, caster, FIREBALL), "no copying with the eyes off");
         helper.assertTrue(JutsuCaster.checkRequirements(watcher, WATER_BULLET, JutsuData.get(WATER_BULLET)) == JutsuCaster.Result.OK,
-                "a copied jutsu can be used without its nature (imitation)");
-        assertNear(helper, Clan.IMITATION_AFFINITY, JutsuCaster.affinity(watcher, WATER_BULLET, JutsuData.get(WATER_BULLET)), "imitation affinity");
+                "a copied jutsu can be used");
+        assertNear(helper, Clan.TRAINED_AFFINITY, JutsuCaster.affinity(watcher, WATER_BULLET, JutsuData.get(WATER_BULLET)), "with your own affinity");
+        data.jutsu().learn(FIREBALL, true);
         helper.succeed();
     }
 

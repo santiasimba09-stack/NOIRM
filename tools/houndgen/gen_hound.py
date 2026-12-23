@@ -126,10 +126,7 @@ def item_icons():
     for (x, y) in ((7, 8), (8, 7), (9, 8), (8, 9), (10, 10), (6, 10), (9, 11), (7, 11)):
         if a[y, x, 3] > 0:
             a[y, x, :3] = ink
-    for (x, y) in ((1, 14), (2, 13), (14, 1), (13, 2)):
-        a[y, x, :3] = ink
-        a[y, x, 3] = 1
-    save_png((a * 255).astype(np.uint8), os.path.join(ASSETS, "textures/item/ninken_contract.png"))
+    save_png(a, os.path.join(ASSETS, "textures/item/ninken_contract.png"))
     # The hound ration pill: a small blood-red pill on a scrap of paper.
     b = np.zeros((s, s, 4))
     for y in range(s):
@@ -145,7 +142,7 @@ def item_icons():
                     b[y, x, :3] = red * 0.45
     b[5, 6, :3] = [1, 0.85, 0.8]
     b[5, 7, :3] = [1, 0.75, 0.7]
-    save_png((b * 255).astype(np.uint8), os.path.join(ASSETS, "textures/item/hound_pill.png"))
+    save_png(b, os.path.join(ASSETS, "textures/item/hound_pill.png"))
 
 
 # ---------------------------------------------------------------------- the drill spin (player)

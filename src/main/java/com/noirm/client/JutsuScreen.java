@@ -94,7 +94,7 @@ public class JutsuScreen extends Screen implements NoirmStyled {
     @Override
     protected void init() {
         pw = Math.min(width - 16, 520);
-        ph = Math.min(height - 16, 300);
+        ph = Math.min(height - 8, 300); // the same frame as Training and Workshop: the tabs stay put
         px = (width - pw) / 2;
         py = (height - ph) / 2;
         tabLabels = ArtsScreens.tabLabels(); // Jutsu, Nature Tree, then Training and Workshop (their own screens)
@@ -280,7 +280,7 @@ public class JutsuScreen extends Screen implements NoirmStyled {
         }
         String name = com.noirm.dojutsu.Sharingan.jutsuName(info.id()).getString();
         String rank = info.rank();
-        g.drawString(font, Ui.fit(font, name, w - 14 - font.width(rank)), x + 6, y + 4, known ? Theme.mix(natureColor, Theme.TEXT, 0.25f) : LOCKED, false);
+        Ui.text(g, font, Component.literal(name), x + 6, y + 4, w - 14 - font.width(rank), known ? Theme.mix(natureColor, Theme.TEXT, 0.25f) : LOCKED);
         Ui.textRight(g, font, rank, x + w - 5, y + 4, known ? Theme.darken(GOLD, 0.85f) : Theme.darken(LOCKED, 0.8f));
         String line;
         if (known) {
@@ -289,7 +289,7 @@ public class JutsuScreen extends Screen implements NoirmStyled {
         } else {
             line = "🔒 " + unlockText(info);
         }
-        g.drawString(font, Ui.fit(font, line, w - 11), x + 6, y + 15, known ? DIM : Theme.darken(LOCKED, 0.9f), false);
+        Ui.text(g, font, Component.literal(line), x + 6, y + 15, w - 11, known ? DIM : Theme.darken(LOCKED, 0.9f));
         if (Ui.in(mouseX, mouseY, x, y, w, h)) {
             hovered = info.id().toString();
         }
@@ -315,9 +315,9 @@ public class JutsuScreen extends Screen implements NoirmStyled {
             }
             g.drawString(font, String.valueOf(slot + 1), x + 5, y + 4, Theme.TEXT_FAINT, false);
             Component text = entry == null ? Component.translatable("hud.noirm.jutsu.empty")
-                    : com.noirm.dojutsu.Sharingan.jutsuName(entry.id());
+                    : PowerHud.shortName(com.noirm.dojutsu.Sharingan.jutsuName(entry.id()));
             int color = entry == null ? Theme.TEXT_FAINT : entry.nature() >= 0 ? 0xFF000000 | Nature.values()[entry.nature()].color() : Theme.TEXT;
-            g.drawString(font, Ui.fit(font, text.getString(), SIDEBAR - 22), x + 15, y + 4, color, false);
+            Ui.text(g, font, text, x + 15, y + 4, SIDEBAR - 22, color);
             if (over && entry != null) {
                 hovered = entry.id().toString();
             }

@@ -502,7 +502,7 @@ public final class WaterStreamGameTests {
     @GameTest(template = "empty", batch = "noirm_ws_ultimate_real", timeoutTicks = 300)
     public static void theUltimateFromRealPresses(GameTestHelper helper) {
         clearStrays(helper);
-        openFloor(helper, 0, 0, 2, 20, 3); // the flood carries them far down +z (the arena is underground)
+        TestKit.openHall(helper, 0, 0, 2, 20, 4); // the flood carries them far down +z (the arena is underground: gravel fell into an open one)
         SparringNinja ws = steady(ninja(helper, "water_stream", 0.5f, 0.5f));
         SparringNinja post = steady(ninja(helper, "basic", 0.5f, 1.8f)); // what the jabs land on: a miss ends the string (C8)
         // beside the swing (out of its arc) while the string builds, so the jabs don't knock it away
@@ -541,7 +541,8 @@ public final class WaterStreamGameTests {
             helper.assertTrue(started[0], "the string's last press threw the Rock Smashing Fist");
             helper.assertTrue(WaterStreamStyle.flow(state) < WaterStreamStyle.FLOW_MAX, "the bar emptied");
             helper.assertTrue(hits[0] >= 12, "twelve palms landed: " + hits[0]);
-            helper.assertTrue(target.getZ() - startZ[0] > 9.0, "the last carried them far: " + (target.getZ() - startZ[0]));
+            helper.assertTrue(target.getZ() - startZ[0] > 9.0, "the last carried them far: " + (target.getZ() - startZ[0]) + " (at " + helper.relativeVec(target.position())
+                    + ", hits " + hits[0] + ", ahead " + helper.getLevel().getBlockState(target.blockPosition().offset(0, 0, 1)).getBlock() + ")");
             target.discard();
             clearAround(helper);
         });

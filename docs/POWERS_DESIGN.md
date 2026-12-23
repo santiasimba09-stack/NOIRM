@@ -81,14 +81,14 @@ change after playtesting. All numbers are tunable (where is noted per section)._
 
 ## 4. Sharingan (owner: all four abilities)
 
-- Uchiha only (the clan's `kekkei_genkai`). Born **dormant**; it awakens by one of four routes
-  (section 4b), then grows from 1 to 3 tomoe through use in real fights (300 / 1200 XP) or
-  further near-death awakenings. **G** toggles it; it drains 0.8 / 1.6 / 2.4 chakra per second
+- Uchiha blood only (the clan's `kekkei_genkai`, or an implanted lineage). Born **dormant**; it awakens by one of five
+  routes (section 4b), then grows from 1 to 3 tomoe through real fights (300 / 1200 XP) **and a moment** for each tomoe.
+  **Since 0.54.0 the rules live in `WAVE_SHARINGAN.md`** (moments, tomoe tree, copying, insight, mirror strike). **G** toggles it; it drains 0.8 / 1.6 / 2.4 chakra per second
   (regen is 1/s).
 - **1+ tomoe:** perception +25% per tomoe (enemy wind-ups look slower: the owner's perception idea).
 - **2+ tomoe:** **precognition** (an attacker glows, plus a red flash and chime before their hit
   lands) and the **Sharingan genjutsu** jutsu.
-- **3 tomoe:** **copy**: watch someone cast a jutsu (within 16 blocks, in view) and you learn it.
+- **3 tomoe:** **copy**: watch someone cast a jutsu (within 16 blocks, in view) and you learn it, if you have its nature.
 - Red glowing irises render on players (everyone sees them) and on Uchiha ninjas.
 - **Against everything (owner):** precognition (2+ tomoe, or the Byakugan) also reads vanilla
   mobs: a melee mob in reach, a skeleton drawing, a creeper swelling, a spider about to leap, and
@@ -107,6 +107,7 @@ change after playtesting. All numbers are tunable (where is noted per section)._
 | Near death | The Resolve awakening (section 5), as before: locked in + the Sharingan |
 | A comrade falls | Seeing a crew mate (or another player) die within 24 blocks, in sight, at someone else's hand |
 | A long, hard fight | 60 s of trading blows with an opponent of at least 1.5× your power (pauses up to 5 s keep it going; 15 s ends it) |
+| Kindness | A blow taken from a crew mate's attacker, or beside a crew mate under 40% health: +20 pressure (once per 3 s); at full pressure that blow opens the eyes |
 | Pressure | 0–100, built by every real fight: damage taken (0.6/pt) and dealt (0.3/pt) × opponent strength (0.5–2), perfect dodges/parries (+3), hard fights (+0.5/s). When full, the **next intense moment** (a perfect dodge or parry, a hit of 20%+ of your health, or dropping below 40%) opens the eyes |
 
 - **Hints** as the pressure crosses 25 / 50 / 75 / 100: an action-bar line, a red flicker at the
@@ -125,7 +126,7 @@ change after playtesting. All numbers are tunable (where is noted per section)._
 | Seeing a comrade fall (already awakened) | 150 |
 | The training dummy (hits, time) | 1 each, **at most 100 in total** |
 
-- Copying happens at 3 tomoe (the top), so it gives no XP for now (a future Mangekyō could use it).
+- With the XP full the eyes wait for a moment (`TomoeMoments`). Past the third tomoe XP brings tree points.
 - Each new tomoe: a title ("Sharingan: 2 tomoe"), the eyes flare open (free for 10 s), and the
   screen spins that many tomoe.
 - **Shown** in the jutsu screen (sidebar, when no jutsu is hovered or selected: tomoe and an XP

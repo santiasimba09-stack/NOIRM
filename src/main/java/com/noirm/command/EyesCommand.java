@@ -1,6 +1,13 @@
 package com.noirm.command;
 
+import com.mojang.brigadier.arguments.IntegerArgumentType;
+import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import com.noirm.dojutsu.EyeGrowth;
+import com.noirm.dojutsu.Sharingan;
+import com.noirm.dojutsu.SharinganAwakening;
+import com.noirm.dojutsu.TomoeMoments;
+import com.noirm.dojutsu.TomoeTree;
 import com.noirm.Noirm;
 import com.noirm.dojutsu.Byakugan;
 import com.noirm.dojutsu.EyeData;
@@ -30,7 +37,74 @@ public final class EyesCommand {
     public static void register(RegisterCommandsEvent event) {
         event.getDispatcher().register(Commands.literal("noirm").then(Commands.literal("eyes")
                 .executes(ctx -> show(ctx.getSource()))
-                .then(Commands.literal("clear").requires(s -> s.hasPermission(Cmd.CHEATS)).executes(ctx -> clear(ctx.getSource())))));
+                .then(Commands.literal("clear").requires(s -> s.hasPermission(Cmd.CHEATS)).executes(ctx -> clear(ctx.getSource())))
+                .then(tree())
+                .then(Commands.literal("ledger").executes(ctx -> ledger(ctx.getSource())))
+                .then(Commands.literal("awaken").requires(s -> s.hasPermission(Cmd.CHEATS)).executes(ctx -> awaken(ctx.getSource())))
+                .then(Commands.literal("shock").requires(s -> s.hasPermission(Cmd.CHEATS))
+                        .then(Commands.argument("seconds", IntegerArgumentType.integer(0, 600)).executes(ctx ->
+                                shock(ctx.getSource(), IntegerArgumentType.getInteger(ctx, "seconds")))))
+                .then(moment())));
+    }
+
+    private static LiteralArgumentBuilder<CommandSourceStack> tree() {
+        LiteralArgumentBuilder<CommandSourceStack> tree = Commands.literal("tree").executes(ctx -> tree(ctx.getSource()))
+                .then(Commands.literal("reset").requires(s -> s.hasPermission(Cmd.CHEATS)).executes(ctx -> {
+                    TomoeTree.reset(Cmd.data(ctx.getSource()));
+                    return tree(ctx.getSource());
+                }));
+        for (EyeGrowth.Branch branch : EyeGrowth.Branch.values()) {
+            tree.then(Commands.literal(branch.key()).executes(ctx -> TomoeTree.take(Cmd.data(ctx.getSource()), branch) ? tree(ctx.getSource())
+                    : Cmd.fail(ctx.getSource(), "command.noirm.eyes.tree.no")));
+        }
+        return tree;
+    }
+
+    private static LiteralArgumentBuilder<CommandSourceStack> moment() {
+        LiteralArgumentBuilder<CommandSourceStack> node = Commands.literal("moment").requires(s -> s.hasPermission(Cmd.CHEATS));
+        for (EyeGrowth.Moment moment : EyeGrowth.Moment.values()) {
+            node.then(Commands.literal(moment.key()).executes(ctx -> {
+                ShinobiData data = Cmd.data(ctx.getSource());
+                data.eyes().setActive(data.eyes().sharinganStage() > 0);
+                return TomoeMoments.happened(Cmd.player(ctx.getSource()), data, moment) ? 1
+                        : Cmd.fail(ctx.getSource(), "command.noirm.eyes.moment.no", data.eyes().sharinganXp());
+            }));
+        }
+        return node;
+    }
+
+    private static int tree(CommandSourceStack source) throws CommandSyntaxException {
+        EyeData eyes = Cmd.data(source).eyes();
+        MutableComponent text = Component.translatable("command.noirm.eyes.tree", TomoeTree.free(eyes));
+        for (EyeGrowth.Branch branch : EyeGrowth.Branch.values()) {
+            text.append(" · ").append(Component.translatable("eyetree.noirm." + branch.key())).append(" " + eyes.growth().rank(branch));
+        }
+        source.sendSuccess(() -> text, false);
+        return 1;
+    }
+
+    private static int ledger(CommandSourceStack source) throws CommandSyntaxException {
+        EyeGrowth growth = Cmd.data(source).eyes().growth();
+        source.sendSuccess(() -> Component.translatable("command.noirm.eyes.ledger", growth.ledger().size(), growth.copies()), false);
+        growth.ledger().stream().skip(Math.max(0, growth.ledger().size() - 10)).forEach(line -> {
+            ResourceLocation id = ResourceLocation.tryParse(line.id);
+            Component name = id == null ? Component.literal(line.id) : line.move ? com.noirm.combat.GarouStyle.moveName(id) : Sharingan.jutsuName(id);
+            source.sendSuccess(() -> Component.literal(line.copied ? "● " : "○ ").withStyle(ChatFormatting.RED).append(name.copy().withStyle(ChatFormatting.WHITE))
+                    .append(Component.literal(" — " + line.from + ", " + line.watches + "×").withStyle(ChatFormatting.GRAY)), false);
+        });
+        return 1;
+    }
+
+    private static int awaken(CommandSourceStack source) throws CommandSyntaxException {
+        return SharinganAwakening.awaken(Cmd.player(source), Cmd.data(source), SharinganAwakening.Route.PROTECT) ? 1
+                : Cmd.fail(source, "command.noirm.sharingan.not_dormant");
+    }
+
+    private static int shock(CommandSourceStack source, int seconds) throws CommandSyntaxException {
+        ShinobiData data = Cmd.data(source);
+        data.eyes().growth().setShockTicks(seconds * 20);
+        data.markDirty();
+        return Cmd.ok(source, "command.noirm.eyes.shock", seconds);
     }
 
     /** One line: Sharingan stage and XP, Byakugan, Mangekyō and its strain. */
@@ -78,6 +152,7 @@ public final class EyesCommand {
         eyes.setSharinganStage(0);
         eyes.setSharinganXp(0);
         eyes.setPressure(0f);
+        eyes.growth().clear();
         eyes.setByakugan(false);
         for (ResourceLocation id : Byakugan.JUTSU) {
             data.jutsu().forget(id);

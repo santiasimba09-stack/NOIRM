@@ -1,0 +1,167 @@
+package com.noirm.client.eyes;
+
+import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.vertex.BufferBuilder;
+import com.mojang.blaze3d.vertex.BufferUploader;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import com.mojang.blaze3d.vertex.Tesselator;
+import com.mojang.blaze3d.vertex.VertexFormat;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.renderer.GameRenderer;
+import net.minecraft.util.Mth;
+import org.joml.Matrix4f;
+
+/** A big Sharingan drawn with triangles (smooth at any size): the iris, the ring, the pupil and its turning tomoe. */
+final class IrisArt {
+    private static final int SEGMENTS = 56;
+
+    private IrisArt() {}
+
+    /** An iris of radius {@code r} with {@code tomoe} tomoe, turned by {@code spin} radians. */
+    static void sharingan(GuiGraphics g, float cx, float cy, float r, float tomoe, float spin, float alpha) {
+        begin(g);
+        BufferBuilder b = Tesselator.getInstance().getBuilder();
+        Matrix4f m = g.pose().last().pose();
+        b.begin(VertexFormat.Mode.TRIANGLES, DefaultVertexFormat.POSITION_COLOR);
+        disc(b, m, cx, cy, 0, r * 1.10f, 0xFF0C0204, 0x000C0204, alpha, r * 0.97f); // the limbal shadow
+        ring(b, m, cx, cy, 0, r * 0.62f, 0xFFF02A26, 0xFFC4101A, alpha);
+        ring(b, m, cx, cy, r * 0.62f, r * 0.93f, 0xFFC4101A, 0xFF7A060E, alpha);
+        ring(b, m, cx, cy, r * 0.93f, r, 0xFF160306, 0xFF160306, alpha);
+        for (int i = 0; i < 40; i++) { // fibres
+            float a = i * Mth.TWO_PI / 40 + 0.05f * Mth.sin(i * 12.9f);
+            blade(b, m, cx, cy, a, r * 0.24f, r * (0.70f + 0.18f * Mth.sin(i * 7.7f)), r * 0.014f, 0x50FF7A5A, alpha);
+        }
+        ring(b, m, cx, cy, r * 0.565f, r * 0.60f, 0xB0300408, 0xB0300408, alpha); // the track the tomoe run on
+        ring(b, m, cx, cy, 0, r * 0.19f, 0xFF080103, 0xFF080103, alpha);
+        int whole = Mth.ceil(tomoe);
+        for (int i = 0; i < whole; i++) {
+            float grown = Mth.clamp(tomoe - i, 0f, 1f);
+            tomoe(b, m, cx, cy, r, spin + i * Mth.TWO_PI / Math.max(1, whole), grown, alpha);
+        }
+        BufferUploader.drawWithShader(b.end());
+        end();
+    }
+
+    /** One comma: a round head on the track, and a tail that curls after it. */
+    private static void tomoe(BufferBuilder b, Matrix4f m, float cx, float cy, float r, float at, float size, float alpha) {
+        float track = r * 0.58f, head = r * 0.135f * size;
+        float hx = cx + Mth.cos(at) * track, hy = cy + Mth.sin(at) * track;
+        ring(b, m, hx, hy, 0, head, 0xFF080103, 0xFF080103, alpha);
+        int n = 14;
+        float px = 0, py = 0, pw = 0;
+        for (int i = 0; i <= n; i++) {
+            float f = i / (float) n;
+            float a = at - f * 0.78f * size; // trailing behind the turn
+            float out = track + head * (0.35f + 1.15f * f * f);
+            float x = cx + Mth.cos(a) * out, y = cy + Mth.sin(a) * out, w = head * 0.86f * (1 - f * f);
+            if (i > 0) {
+                float a0 = at - (i - 1f) / n * 0.78f * size;
+                quad(b, m, px - Mth.cos(a0) * pw, py - Mth.sin(a0) * pw, px + Mth.cos(a0) * pw, py + Mth.sin(a0) * pw,
+                        x + Mth.cos(a) * w, y + Mth.sin(a) * w, x - Mth.cos(a) * w, y - Mth.sin(a) * w, 0xFF080103, alpha);
+            }
+            px = x;
+            py = y;
+            pw = w;
+        }
+    }
+
+    /** A ring of light (or any flat ring) between two radii. */
+    static void halo(GuiGraphics g, float cx, float cy, float r0, float r1, int inner, int outer, float alpha) {
+        begin(g);
+        BufferBuilder b = Tesselator.getInstance().getBuilder();
+        b.begin(VertexFormat.Mode.TRIANGLES, DefaultVertexFormat.POSITION_COLOR);
+        ring(b, g.pose().last().pose(), cx, cy, r0, r1, inner, outer, alpha);
+        BufferUploader.drawWithShader(b.end());
+        end();
+    }
+
+    /** The white of an eye with lids: an almond {@code 2 w} wide, open by {@code open} (0–1). */
+    static void almond(GuiGraphics g, float cx, float cy, float w, float h, float open, int color, float alpha) {
+        begin(g);
+        BufferBuilder b = Tesselator.getInstance().getBuilder();
+        Matrix4f m = g.pose().last().pose();
+        b.begin(VertexFormat.Mode.TRIANGLES, DefaultVertexFormat.POSITION_COLOR);
+        for (int i = 0; i < SEGMENTS; i++) {
+            float x0 = -w + 2 * w * i / SEGMENTS, x1 = -w + 2 * w * (i + 1) / SEGMENTS;
+            float h0 = lid(x0 / w) * h * open, h1 = lid(x1 / w) * h * open;
+            quad(b, m, cx + x0, cy - h0, cx + x0, cy + h0 * 0.8f, cx + x1, cy + h1 * 0.8f, cx + x1, cy - h1, color, alpha);
+        }
+        BufferUploader.drawWithShader(b.end());
+        end();
+    }
+
+    /** Everything of the box {@code 2 w × 2 h} that is not the almond: the lids, over the iris. */
+    static void lids(GuiGraphics g, float cx, float cy, float w, float h, float open, int color, float alpha) {
+        begin(g);
+        BufferBuilder b = Tesselator.getInstance().getBuilder();
+        Matrix4f m = g.pose().last().pose();
+        b.begin(VertexFormat.Mode.TRIANGLES, DefaultVertexFormat.POSITION_COLOR);
+        for (int i = 0; i < SEGMENTS; i++) {
+            float x0 = -w + 2 * w * i / SEGMENTS, x1 = -w + 2 * w * (i + 1) / SEGMENTS;
+            float h0 = lid(x0 / w) * h * open, h1 = lid(x1 / w) * h * open;
+            quad(b, m, cx + x0, cy - h * 1.25f, cx + x0, cy - h0, cx + x1, cy - h1, cx + x1, cy - h * 1.25f, color, alpha);
+            quad(b, m, cx + x0, cy + h0 * 0.8f, cx + x0, cy + h * 1.25f, cx + x1, cy + h * 1.25f, cx + x1, cy + h1 * 0.8f, color, alpha);
+            float t = h * 0.07f; // the lash line
+            quad(b, m, cx + x0, cy - h0 - t, cx + x0, cy - h0 + t * 0.4f, cx + x1, cy - h1 + t * 0.4f, cx + x1, cy - h1 - t, 0xFF060203, alpha);
+        }
+        BufferUploader.drawWithShader(b.end());
+        end();
+    }
+
+    private static float lid(float x) {
+        return (float) Math.pow(Math.max(0, 1 - x * x), 0.75);
+    }
+
+    // ---------------------------------------------------------------- triangles
+
+    private static void begin(GuiGraphics g) {
+        g.flush();
+        RenderSystem.enableBlend();
+        RenderSystem.defaultBlendFunc();
+        RenderSystem.disableCull();
+        RenderSystem.setShader(GameRenderer::getPositionColorShader);
+        RenderSystem.setShaderColor(1f, 1f, 1f, 1f);
+    }
+
+    private static void end() {
+        RenderSystem.enableCull();
+    }
+
+    private static void disc(BufferBuilder b, Matrix4f m, float cx, float cy, float r0, float r1, int inner, int outer, float alpha, float from) {
+        ring(b, m, cx, cy, Math.max(r0, from), r1, inner, outer, alpha);
+    }
+
+    private static void ring(BufferBuilder b, Matrix4f m, float cx, float cy, float r0, float r1, int inner, int outer, float alpha) {
+        for (int i = 0; i < SEGMENTS; i++) {
+            float a0 = i * Mth.TWO_PI / SEGMENTS, a1 = (i + 1) * Mth.TWO_PI / SEGMENTS;
+            float c0 = Mth.cos(a0), s0 = Mth.sin(a0), c1 = Mth.cos(a1), s1 = Mth.sin(a1);
+            point(b, m, cx + c0 * r0, cy + s0 * r0, inner, alpha);
+            point(b, m, cx + c0 * r1, cy + s0 * r1, outer, alpha);
+            point(b, m, cx + c1 * r1, cy + s1 * r1, outer, alpha);
+            point(b, m, cx + c0 * r0, cy + s0 * r0, inner, alpha);
+            point(b, m, cx + c1 * r1, cy + s1 * r1, outer, alpha);
+            point(b, m, cx + c1 * r0, cy + s1 * r0, inner, alpha);
+        }
+    }
+
+    private static void blade(BufferBuilder b, Matrix4f m, float cx, float cy, float a, float r0, float r1, float w, int color, float alpha) {
+        float c = Mth.cos(a), s = Mth.sin(a);
+        point(b, m, cx + c * r0 - s * w, cy + s * r0 + c * w, color, alpha);
+        point(b, m, cx + c * r0 + s * w, cy + s * r0 - c * w, color, alpha);
+        point(b, m, cx + c * r1, cy + s * r1, color & 0xFFFFFF, alpha);
+    }
+
+    private static void quad(BufferBuilder b, Matrix4f m, float x0, float y0, float x1, float y1, float x2, float y2, float x3, float y3,
+                             int color, float alpha) {
+        point(b, m, x0, y0, color, alpha);
+        point(b, m, x1, y1, color, alpha);
+        point(b, m, x2, y2, color, alpha);
+        point(b, m, x0, y0, color, alpha);
+        point(b, m, x2, y2, color, alpha);
+        point(b, m, x3, y3, color, alpha);
+    }
+
+    private static void point(BufferBuilder b, Matrix4f m, float x, float y, int c, float alpha) {
+        b.vertex(m, x, y, 0).color(c >> 16 & 0xFF, c >> 8 & 0xFF, c & 0xFF, (int) ((c >>> 24) * Mth.clamp(alpha, 0f, 1f))).endVertex();
+    }
+}

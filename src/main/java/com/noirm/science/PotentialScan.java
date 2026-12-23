@@ -124,7 +124,8 @@ public final class PotentialScan {
             lines.add(new Line(BLOOD, Component.translatable(identity.isPure() ? "scan.noirm.blood_pure" : "scan.noirm.blood_two",
                     identity.clanName(), identity.secondClanName()), 0xE8C8FF));
             if (!identity.kekkeiGenkai().isEmpty()) {
-                lines.add(new Line(BLOOD, Component.translatable("scan.noirm.kekkei", identity.kekkeiGenkai()), 0xFFB070));
+                lines.add(new Line(BLOOD, Component.translatable("scan.noirm.kekkei",
+                        Component.translatable("kekkei.noirm." + identity.kekkeiGenkai())), 0xFFB070));
             }
             if (identity.hasDormant() && !identity.dormantAwakened()) {
                 lines.add(new Line(BLOOD, Component.translatable("scan.noirm.dormant", identity.lineage().dormantPerks().size()), 0xFF6AD5));

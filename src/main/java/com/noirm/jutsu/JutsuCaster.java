@@ -192,6 +192,7 @@ public final class JutsuCaster {
     /** Starts the hand seals: the sequence's animation fitted to {@code animationTicks}, and the weaving slow. */
     private static void startSeals(LivingEntity caster, ResourceLocation id, Casting casting, int animationTicks) {
         JutsuSeals.Sequence seals = JutsuSeals.get(id);
+        com.noirm.dojutsu.Insight.seals(caster, id, casting.sealTicks);
         if (seals != null) {
             castAnimation(caster, seals.animation(id), animationTicks);
         }
@@ -921,7 +922,9 @@ public final class JutsuCaster {
         if (com.noirm.dojutsu.MangekyoAbility.KAMUI_PHASE.equals(id) && com.noirm.dojutsu.kamui.Kamui.isKamuiPhased(caster)) {
             return 0f; // turning solid again is free: only going intangible costs (docs/WAVE_EYES.md)
         }
-        float cost = def.chakraCost() * (1.5f - 0.5f * affinity(caster, id, def)) * com.noirm.training.Supplementary.costMultiplier(caster);
+        float gaze = Sharingan.GENJUTSU.equals(id) && com.noirm.dojutsu.TomoeTree.rank(caster, com.noirm.dojutsu.EyeGrowth.Branch.HYPNOSIS) >= 2
+                ? com.noirm.dojutsu.TomoeTree.GENJUTSU_COST : 1f;
+        float cost = gaze * def.chakraCost() * (1.5f - 0.5f * affinity(caster, id, def)) * com.noirm.training.Supplementary.costMultiplier(caster);
         if (caster instanceof Player player) {
             ShinobiData data = ShinobiCapability.get(player).orElse(null);
             if (data != null) {

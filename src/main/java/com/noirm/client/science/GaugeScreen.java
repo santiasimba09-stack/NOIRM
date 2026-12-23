@@ -19,6 +19,9 @@ public class GaugeScreen extends Screen {
     private static final String[] SHORT = {"TAI", "SPD", "VIT", "RES", "DUR", "CTL", "WIL"};
     private static final int[] CAP_COLORS = {HoloUi.GREEN, HoloUi.CYAN, HoloUi.AMBER, HoloUi.PINK};
 
+    /** Where the bars start, after a stat's name and value. */
+    private static final int BAR_X = 110;
+
     private final ChakraGauge.Reading reading;
     private float age;
 
@@ -40,7 +43,7 @@ public class GaugeScreen extends Screen {
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
         float t = age + partialTick;
-        g.fill(0, 0, width, height, HoloUi.alpha(0xA0010408, HoloUi.ease(t, 0, 6)));
+        g.fill(0, 0, width, height, HoloUi.alpha(0xE0010408, HoloUi.ease(t, 0, 6)));
         int pw = Math.min(430, width - 20), ph = Math.min(250, height - 20);
         int px = (width - pw) / 2, py = (height - ph) / 2;
         float open = HoloUi.ease(t, 0, 10);
@@ -56,7 +59,7 @@ public class GaugeScreen extends Screen {
         g.drawString(font, era, px + pw - 8 - font.width(era), py + 6, HoloUi.CYAN_DIM, false);
         g.fill(px + 6, py + 17, px + pw - 6, py + 18, HoloUi.CYAN_FAINT);
 
-        int chartSize = Math.min(ph - 70, 150);
+        int chartSize = Math.min(ph - 92, 150);
         radar(g, px + 14 + chartSize / 2f + 10, py + 28 + chartSize / 2f + 6, chartSize / 2f, t);
 
         int rx = px + chartSize + 46, ry = py + 24, rw = pw - (rx - px) - 10;
@@ -78,12 +81,13 @@ public class GaugeScreen extends Screen {
             }
             int y = rowY + i * 18;
             String label = Component.translatable("stat.noirm." + row.key().toLowerCase(Locale.ROOT)).getString();
-            g.drawString(font, HoloUi.decode(label, rowReveal, i), rx, y, HoloUi.alpha(HoloUi.WHITE, rowReveal), false);
             String value = row.known() ? String.format(Locale.ROOT, "%.1f", row.value()) : "??";
-            g.drawString(font, value, rx + 86 - font.width(value), y, HoloUi.alpha(HoloUi.CYAN, rowReveal), false);
+            com.noirm.client.ui.Ui.text(g, font, Component.literal(HoloUi.decode(label, rowReveal, i)), rx, y, BAR_X - 10 - font.width(value),
+                    HoloUi.alpha(HoloUi.WHITE, rowReveal));
+            g.drawString(font, value, rx + BAR_X - 6 - font.width(value), y, HoloUi.alpha(HoloUi.CYAN, rowReveal), false);
             if (reading.self()) {
                 float frac = row.toNext() <= 0 ? 1f : row.xp() / row.toNext();
-                HoloUi.bar(g, rx + 92, y + 2, Math.max(30, rw - 92 - 60), 4, frac * rowReveal, CAP_COLORS[Mth.clamp(row.cap(), 0, 3)], t + i * 7);
+                HoloUi.bar(g, rx + BAR_X, y + 2, Math.max(30, rw - BAR_X - 60), 4, frac * rowReveal, CAP_COLORS[Mth.clamp(row.cap(), 0, 3)], t + i * 7);
                 String extra = String.format(Locale.ROOT, "×%.2f", row.growth() * row.boost());
                 g.drawString(font, extra, rx + rw - 56, y - 1, row.boost() > 1.001f ? HoloUi.GOLD : HoloUi.CYAN_DIM, false);
                 Component cap = Component.translatable("screen.noirm.gauge.cap." + row.cap());
@@ -94,13 +98,13 @@ public class GaugeScreen extends Screen {
                 g.pose().popPose();
                 String xp = Math.round(row.xp()) + "/" + Math.round(row.toNext());
                 g.pose().pushPose();
-                g.pose().translate(rx + 92, y + 8, 0);
+                g.pose().translate(rx + BAR_X, y + 8, 0);
                 g.pose().scale(0.6f, 0.6f, 1f);
                 g.drawString(font, xp, 0, 0, HoloUi.CYAN_DIM, false);
                 g.pose().popPose();
             } else {
                 float bar = row.known() ? row.value() / 100f : 0.15f + 0.1f * Mth.sin(t * 0.3f + i);
-                HoloUi.bar(g, rx + 92, y + 2, Math.max(30, rw - 92), 4, bar * rowReveal, row.known() ? HoloUi.CYAN : HoloUi.PINK, t + i * 7);
+                HoloUi.bar(g, rx + BAR_X, y + 2, Math.max(30, rw - BAR_X), 4, bar * rowReveal, row.known() ? HoloUi.CYAN : HoloUi.PINK, t + i * 7);
             }
         }
 

@@ -137,6 +137,9 @@ public final class Downed {
             return; // /kill, the void, or down twice: a normal death
         }
         event.setCanceled(true);
+        if (source.getEntity() instanceof net.minecraft.world.entity.LivingEntity victor && victor != player) {
+            com.noirm.dojutsu.TomoeMoments.lost(player, victor);
+        }
         goDown(player);
     }
 

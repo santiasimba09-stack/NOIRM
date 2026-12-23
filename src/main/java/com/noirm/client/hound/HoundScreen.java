@@ -383,7 +383,7 @@ public class HoundScreen extends Screen implements NoirmStyled {
         float xRot = hound.getXRot();
         float headRotO = hound.yHeadRotO;
         float headRot = hound.yHeadRot;
-        float yaw = 180f + 145f;
+        float yaw = 180f - 35f; // three quarters on, face to you
         Quaternionf pose = new Quaternionf().rotateZ((float) Math.PI);
         Quaternionf camera = new Quaternionf().rotateX(-10f * Mth.DEG_TO_RAD);
         pose.mul(camera);
@@ -398,6 +398,8 @@ public class HoundScreen extends Screen implements NoirmStyled {
         mc.crosshairPickEntity = null;
         boolean nameVisible = hound.isCustomNameVisible();
         hound.setCustomNameVisible(false);
+        // A lit wall behind it, or a black coat is lost in the dark box.
+        g.fillGradient(cx - boxW / 2 + 1, baseY - boxH * 3 / 4 + 1, cx + boxW / 2 - 1, baseY + boxH / 4 - 1, 0x305A5048, 0xA06A5E52);
         g.enableScissor(cx - boxW / 2 + 1, baseY - boxH, cx + boxW / 2 - 1, baseY + boxH / 4 - 18);
         HoundRenderer.inGui = true; // (drawn even while it sits on your own head)
         try {

@@ -17,6 +17,8 @@ public final class CombatState {
     boolean combatMode;
     CombatPhase phase = CombatPhase.IDLE;
     ResourceLocation moveId;
+    /** Mirror strike: how hard the move thrown back lands (1: any other move). */
+    float mirrorPower = 1f;
     CombatMove move;
     /** Ticks elapsed in the current phase (fractional while slowed). */
     float phaseTime;

@@ -131,7 +131,7 @@ public final class ImpactFrame {
     private static float[] screenPoint(Minecraft mc, Vec3 world) {
         Camera camera = mc.gameRenderer.getMainCamera();
         Vec3 rel = world.subtract(camera.getPosition());
-        Matrix4f view = new Matrix4f().rotation(camera.rotation().conjugate(new org.joml.Quaternionf()));
+        Matrix4f view = new Matrix4f().rotationY(Mth.PI).rotate(camera.rotation().conjugate(new org.joml.Quaternionf()));
         Matrix4f proj = mc.gameRenderer.getProjectionMatrix(mc.options.fov().get());
         Vector4f v = new Vector4f((float) rel.x, (float) rel.y, (float) rel.z, 1f);
         view.transform(v);

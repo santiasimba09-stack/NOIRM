@@ -34,9 +34,10 @@ public final class NinjaLook {
             // the other canon clans (docs/CLANS.md: each one's hair, eyes, marks)
             "nara", "akimichi", "yamanaka", "aburame", "inuzuka", "hatake", "sarutobi", "kaguya", "hozuki", "yuki",
             "chinoike", "kurama", "fuma", "iburi", "jugo", "kamizuru", "yotsuki", "kazekage", "kurogane", "shimura",
-            "hoshigaki", "might", "generic");
+            "hoshigaki", "might", "villager", "generic");
     /** Fixed looks (every seed decodes the same), for masters ({@code data/noirm/masters/}). */
-    public static final List<String> FIXED_FOLDERS = List.of("taijutsu_master", "sage_hermit", "ninjutsu_scholar", "medic", "copy_ninja", "toad_sage", "snake_sannin", "medic_spy", "zabuza");
+    public static final List<String> FIXED_FOLDERS = List.of("taijutsu_master", "sage_hermit", "ninjutsu_scholar", "medic", "copy_ninja", "toad_sage", "snake_sannin", "medic_spy", "zabuza",
+            "human_monster", "silver_fang", "void_master", "aburame_head");
     /** Decoding order: changing it changes every ninja's look. */
     public static final List<String> FIELDS = List.of("skin", "hair_style", "hair_color", "eyes", "eye_color", "brows",
             "shirt", "shirt_color", "pants", "pants_color", "wraps", "mark", "accessory", "accessory_color");

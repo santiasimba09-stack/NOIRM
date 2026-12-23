@@ -57,7 +57,7 @@ public final class GarouMimic {
         }
         GarouFight fight = garou(state);
         int seen = fight.seen.merge(moveId, 1, Integer::sum);
-        if (seen >= LEARN_HITS && !knows(target, state, moveId) && fight.learnedHere.size() < LEARN_PER_FIGHT) {
+        if (seen >= (com.noirm.dojutsu.Sharingan.activeStage(target) > 0 ? 1 : LEARN_HITS) && !knows(target, state, moveId) && fight.learnedHere.size() < LEARN_PER_FIGHT) {
             learn(target, state, moveId);
         }
         ResourceLocation attackerStyle = CombatSystem.styleFor(attacker);

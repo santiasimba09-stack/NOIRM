@@ -8,7 +8,7 @@ Every finished wave gets a fresh reviewer's score (1–10 on systems, visuals, c
 | Wave | What | State |
 |---|---|---|
 | E1 | Kamui and two separate eyes | this file, below |
-| E2 | Awakening and insight | planned |
+| E2 | Awakening and insight (Sharingan) | 0.54.0: `WAVE_SHARINGAN.md`; the Byakugan half moved to E4 |
 | E3 | Mangekyō, genjutsu, Susanoo stages 1–3 | planned |
 | E4 | Hyūga rework | planned |
 | E5 | Eye trade and Danzō | planned |

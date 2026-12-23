@@ -187,6 +187,7 @@ public final class ShukakuGameTests {
     }
 
     private static void floor(GameTestHelper helper) {
+        TestKit.settle(helper, -6, -6, 8, 8);
         for (int x = 0; x < 3; x++) {
             for (int z = 0; z < 3; z++) {
                 helper.setBlock(new BlockPos(x, 0, z), Blocks.STONE);

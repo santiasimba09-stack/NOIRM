@@ -7,8 +7,10 @@ import com.noirm.clan.Clan;
 import com.noirm.clan.ClanData;
 import com.noirm.clan.ClanSystem;
 import com.noirm.dojutsu.EyeData;
+import com.noirm.dojutsu.EyeGrowth;
 import com.noirm.dojutsu.Sharingan;
 import com.noirm.dojutsu.SharinganAwakening;
+import com.noirm.dojutsu.TomoeMoments;
 import com.noirm.entity.SparringNinja;
 import com.noirm.entity.TrainingDummy;
 import com.noirm.player.ShinobiCapability;
@@ -125,15 +127,17 @@ public final class SharinganGameTests {
         helper.assertTrue(eyes.sharinganXp() - before == Sharingan.DRILL_XP_CAP, "the dummy teaches only up to its cap");
         helper.assertTrue(eyes.sharinganStage() == 1, "the dummy alone can't reach 2 tomoe");
 
-        while (eyes.sharinganStage() == 1) {
+        for (int i = 0; i < 2000 && !TomoeMoments.waiting(eyes); i++) {
             Sharingan.onHitLanded(player, strong);
         }
-        helper.assertTrue(eyes.sharinganStage() == 2, "real fights bring the second tomoe");
+        helper.assertTrue(eyes.sharinganStage() == 1 && TomoeMoments.waiting(eyes), "real fights fill the eyes, and then they wait for a moment");
+        helper.assertTrue(TomoeMoments.happened(player, data, EyeGrowth.Moment.UNTOUCHED) && eyes.sharinganStage() == 2, "the moment brings the second tomoe");
         helper.assertTrue(eyes.isActive() && eyes.freeTicks() > 0, "a new tomoe flares the eyes open");
         helper.assertTrue(data.jutsu().knows(Sharingan.GENJUTSU), "and 2 tomoe teaches the genjutsu");
 
         Sharingan.addXp(player, data, Sharingan.STAGE_XP[3]);
-        helper.assertTrue(eyes.sharinganStage() == 3, "1200 XP: three tomoe");
+        helper.assertFalse(TomoeMoments.happened(player, data, EyeGrowth.Moment.UNTOUCHED), "the same moment doesn't bring the third");
+        helper.assertTrue(TomoeMoments.happened(player, data, EyeGrowth.Moment.LAST_STAND) && eyes.sharinganStage() == 3, "1200 XP and another moment: three tomoe");
         strong.discard();
         dummy.discard();
         helper.succeed();

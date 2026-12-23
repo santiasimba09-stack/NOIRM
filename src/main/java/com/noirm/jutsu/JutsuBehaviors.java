@@ -410,11 +410,29 @@ public final class JutsuBehaviors {
     private static void genjutsu(JutsuContext ctx) {
         JutsuDefinition.Params p = ctx.params();
         LivingEntity caster = ctx.caster();
-        LivingEntity target = lookTarget(caster, p.range(), 12);
+        int hypnosis = com.noirm.dojutsu.Sharingan.GENJUTSU.equals(ctx.id())
+                ? com.noirm.dojutsu.TomoeTree.rank(caster, com.noirm.dojutsu.EyeGrowth.Branch.HYPNOSIS) : 0;
+        LivingEntity target = lookTarget(caster, p.range() + (hypnosis >= 1 ? com.noirm.dojutsu.TomoeTree.GENJUTSU_RANGE : 0f), 12);
         if (target == null) {
             message(caster, Component.translatable("message.noirm.genjutsu.no_target"));
             return;
         }
+        catchGaze(ctx, target, hypnosis);
+        if (hypnosis >= 3) { // the third rank holds a second mind beside the first
+            caster.level().getEntitiesOfClass(LivingEntity.class, target.getBoundingBox().inflate(com.noirm.dojutsu.TomoeTree.SECOND_MIND),
+                            e -> e != target && e != caster && e.isAlive() && !com.noirm.ally.Crew.sameSide(caster, e)
+                                    && (e instanceof net.minecraft.world.entity.monster.Enemy || e instanceof Player || e instanceof Mob m && m.getTarget() == caster)
+                                    && caster.hasLineOfSight(e))
+                    .stream().min(java.util.Comparator.comparingDouble(e -> e.distanceToSqr(target))).ifPresent(second -> catchGaze(ctx, second, hypnosis));
+        }
+    }
+
+    /** One mind caught, or not ({@code hypnosis}: the caster's rank in that branch of the tomoe tree). */
+    private static void catchGaze(JutsuContext ctx, LivingEntity target, int hypnosis) {
+        JutsuDefinition.Params p = ctx.params();
+        LivingEntity caster = ctx.caster();
+        float longer = hypnosis >= 2 ? com.noirm.dojutsu.TomoeTree.GENJUTSU_TIME : 1f;
+        int duration = Math.round(p.duration() * longer), stun = Math.round(p.stun() * longer);
         // A strong mind (perception, and willpower for players) may resist; an open Sharingan sees through
         // (except the Sharingan's own genjutsu: eye against eye, it comes down to the mind).
         boolean eyeGenjutsu = ctx.def().requires().isPresent();
@@ -427,7 +445,8 @@ public final class JutsuBehaviors {
             message(caster, Component.translatable("message.noirm.genjutsu.seen_through", target.getDisplayName()));
             return;
         }
-        float chance = SpiritTechniques.genjutsuChance(caster, target, ctx.power());
+        float chance = hypnosis >= 4 && SpiritTechniques.mind(target) < SpiritTechniques.mind(caster) ? 1f
+                : SpiritTechniques.genjutsuChance(caster, target, ctx.power());
         DustParticleOptions red = new DustParticleOptions(new Vector3f(0.85f, 0.05f, 0.05f), 1.5f);
         if (caster.getRandom().nextFloat() >= chance) {
             JutsuEffects.particles(target, ParticleTypes.SMOKE, 15, 0.4, 0.02);
@@ -435,16 +454,16 @@ public final class JutsuBehaviors {
             return;
         }
         // The scene in the victim's mind (data/noirm/genjutsu): the world changes around them.
-        boolean scene = com.noirm.genjutsu.GenjutsuMinds.enter(caster, target, ctx.id(), p.duration(), null);
+        boolean scene = com.noirm.genjutsu.GenjutsuMinds.enter(caster, target, ctx.id(), duration, null);
         boolean mob = target instanceof Mob;
-        CombatSystem.stun(target, scene && mob ? com.noirm.genjutsu.GenjutsuMinds.MOB_STUN_TICKS : p.stun());
-        target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, p.duration(), 3, false, false));
+        CombatSystem.stun(target, scene && mob ? com.noirm.genjutsu.GenjutsuMinds.MOB_STUN_TICKS : stun);
+        target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, duration, 3, false, false));
         if (target instanceof Mob m && !scene) {
             m.setTarget(null);
         }
         if (target instanceof Player && !scene) {
-            target.addEffect(new MobEffectInstance(MobEffects.CONFUSION, p.duration(), 0, false, false));
-            target.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, p.stun(), 0, false, false));
+            target.addEffect(new MobEffectInstance(MobEffects.CONFUSION, duration, 0, false, false));
+            target.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, stun, 0, false, false));
         }
         JutsuEffects.particles(target, red, 40, 0.5, 0.05);
         // The illusion takes hold: crimson and black spirals closing in on the mind.

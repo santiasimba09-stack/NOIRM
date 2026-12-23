@@ -13,9 +13,6 @@ import com.noirm.player.ShinobiData;
 import com.noirm.vfx.Vfx;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.protocol.game.ClientboundSetSubtitleTextPacket;
-import net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket;
-import net.minecraft.network.protocol.game.ClientboundSetTitlesAnimationPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -51,6 +48,8 @@ import java.util.List;
  * As the pressure builds, the player gets hints: a line on the action bar, a flicker of red at
  * the edge of their vision and a heartbeat (drawn by the client when the hint level rises).
  *
+ * A fifth, kinder one feeds the pressure: a blow taken standing by a comrade in trouble ({@link Route#PROTECT}).
+ *
  * <p>This class also keeps track of fights (who you're trading blows with and how strong they
  * are), which the Sharingan's growth uses too. NPC Uchiha: some are born with the eyes dormant
  * and awaken when badly hurt in a fight or when a crew mate falls.
@@ -58,7 +57,7 @@ import java.util.List;
 @Mod.EventBusSubscriber(modid = Noirm.MOD_ID)
 public final class SharinganAwakening {
     public enum Route {
-        ALLY("ally"), HARD_FIGHT("hard_fight"), PRESSURE("pressure");
+        ALLY("ally"), HARD_FIGHT("hard_fight"), PRESSURE("pressure"), PROTECT("protect");
 
         private final String key;
 
@@ -79,6 +78,13 @@ public final class SharinganAwakening {
     public static final float PRESSURE_PER_CLUTCH = 3f;
     /** Pressure per second of a hard fight (against a much stronger opponent). */
     public static final float PRESSURE_PER_HARD_SECOND = 0.5f;
+    /** The kind route: a blow taken standing by a comrade in trouble, at most one every {@link #KIND_GAP_TICKS}. */
+    public static final float PRESSURE_PER_KINDNESS = 20f;
+    public static final int KIND_GAP_TICKS = 60;
+    public static final double KIND_RANGE = 4;
+    public static final float KIND_HEALTH = 0.4f;
+    /** Your own tamed animal dying in front of you: no comrade's death, but it goes deep. */
+    public static final float PRESSURE_PER_PET = 40f;
     /** Hints at 25, 50, 75 and 100 pressure. */
     public static final int HINT_TIERS = 4;
     /** "Much stronger": their power ÷ yours. */
@@ -107,7 +113,13 @@ public final class SharinganAwakening {
 
     /** An Uchiha (by blood) whose Sharingan hasn't awakened yet. */
     public static boolean isDormant(ShinobiData data) {
-        return data.identity().hasSharingan() && data.eyes().sharinganStage() == 0;
+        return hasBlood(data) && data.eyes().sharinganStage() == 0;
+    }
+
+    /** Uchiha blood: born with it, or carrying an implanted Uchiha lineage. */
+    public static boolean hasBlood(ShinobiData data) {
+        return data.identity().hasSharingan() || data.dna().implants().stream()
+                .anyMatch(i -> com.noirm.clan.ClanData.canon(i.clan()).map(Clan::hasSharingan).orElse(false));
     }
 
     /**
@@ -165,6 +177,9 @@ public final class SharinganAwakening {
         }
         eyes.setFoeRatio(Sharingan.inFight(eyes, now) ? Math.max(eyes.foeRatio(), ratio) : ratio);
         eyes.setLastFightTick(now);
+        if (taken) {
+            TomoeMoments.hurt(player, eyes, player.getHealth() - amount);
+        }
         if (ratio >= HARD_FOE_RATIO) {
             eyes.setLastHardTick(now);
         }
@@ -175,14 +190,33 @@ public final class SharinganAwakening {
         addPressure(player, data, amount * scale * (taken ? PRESSURE_PER_DAMAGE_TAKEN : PRESSURE_PER_DAMAGE_DEALT));
         boolean intense = taken && (amount >= player.getMaxHealth() * INTENSE_HIT_FRACTION
                 || player.getHealth() - amount <= player.getMaxHealth() * INTENSE_HEALTH_FRACTION);
+        if (taken && now - eyes.growth().lastKindTick >= KIND_GAP_TICKS && stoodFor(player, foe)) {
+            eyes.growth().lastKindTick = now;
+            addPressure(player, data, PRESSURE_PER_KINDNESS);
+            if (eyes.pressure() >= MAX_PRESSURE && awaken(player, data, Route.PROTECT)) {
+                return;
+            }
+        }
         if (intense) {
             intenseMoment(player, data);
         }
     }
 
+    /** Did that blow land on {@code player} because they stood by a comrade in trouble? */
+    private static boolean stoodFor(Player player, LivingEntity foe) {
+        for (SparringNinja mate : TomoeMoments.comrades(player, KIND_RANGE)) {
+            if (mate != foe && TomoeMoments.after(foe, mate)
+                    || mate != foe && mate.getHealth() < mate.getMaxHealth() * KIND_HEALTH) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     /** A perfect dodge or parry: growth for open eyes, pressure (or the awakening) for dormant ones. */
     public static void onClutch(Player player, ShinobiData data) {
         Sharingan.onClutch(player, data);
+        TomoeMoments.answered(player, data);
         if (isDormant(data)) {
             addPressure(player, data, PRESSURE_PER_CLUTCH);
             intenseMoment(player, data);
@@ -233,6 +267,9 @@ public final class SharinganAwakening {
     public static void tick(Player player, ShinobiData data) {
         EyeData eyes = data.eyes();
         long now = player.level().getGameTime();
+        if (eyes.lastFightTick() >= 0 && !Sharingan.inFight(eyes, now)) {
+            TomoeMoments.fightOver(eyes);
+        }
         if (eyes.lastHardTick() < 0) {
             return;
         }
@@ -266,6 +303,12 @@ public final class SharinganAwakening {
             return;
         }
         Entity killer = event.getSource().getEntity();
+        if (dead instanceof Player loser && killer instanceof LivingEntity victor && victor != loser) {
+            TomoeMoments.lost(loser, victor);
+        }
+        if (killer instanceof Player victor && victor != dead && !com.noirm.training.KillXp.isNinja(dead)) {
+            TomoeMoments.won(victor, dead); // (ninjas come through KillXp: a yield is a win too)
+        }
         for (Player witness : level.getEntitiesOfClass(Player.class, dead.getBoundingBox().inflate(ALLY_DEATH_RANGE))) {
             witnessDeath(witness, dead, killer);
         }
@@ -291,21 +334,37 @@ public final class SharinganAwakening {
         }
         boolean comrade = dead instanceof Player
                 || (dead instanceof SparringNinja ninja && witness.getUUID().equals(ninja.leaderId()));
-        if (!comrade || witness.distanceTo(dead) > ALLY_DEATH_RANGE || !witness.hasLineOfSight(dead)) {
+        boolean pet = dead instanceof net.minecraft.world.entity.OwnableEntity owned && witness.getUUID().equals(owned.getOwnerUUID());
+        if (!comrade && !pet || witness.distanceTo(dead) > ALLY_DEATH_RANGE || !witness.hasLineOfSight(dead)) {
             return false;
         }
         ShinobiData data = ShinobiCapability.get(witness).orElse(null);
-        if (data == null || !data.identity().hasSharingan()) {
+        if (data == null || !hasBlood(data)) {
             return false;
         }
         if (isDormant(data)) {
+            if (pet) {
+                addPressure(witness, data, PRESSURE_PER_PET);
+                return eyesOpen(data);
+            }
             return awaken(witness, data, Route.ALLY);
+        }
+        if (TomoeMoments.happened(witness, data, EyeGrowth.Moment.LOSS)) {
+            return true;
+        }
+        if (pet) {
+            Sharingan.addXp(witness, data, TomoeMoments.EARLY_XP);
+            return true;
         }
         if (Mangekyo.onLoss(witness, data, dead)) {
             return true; // a deep loss at 3 tomoe: the Mangekyō
         }
         Sharingan.addXp(witness, data, Sharingan.ALLY_LOSS_XP);
         return true;
+    }
+
+    private static boolean eyesOpen(ShinobiData data) {
+        return data.eyes().sharinganStage() > 0;
     }
 
     // ---------------------------------------------------------------- the moment
@@ -322,25 +381,32 @@ public final class SharinganAwakening {
         eyes.setActive(true);
         eyes.setFreeTicks(Sharingan.FREE_TICKS_AFTER_GROWTH);
         data.markPowersDirty();
-        moment(player, Component.translatable("title.noirm.awakening.sharingan"),
-                Component.translatable("subtitle.noirm.sharingan." + route.key()), 1f);
+        moment(player, "subtitle.noirm.sharingan." + route.key(), 1f);
         if (player instanceof ServerPlayer serverPlayer) {
             PowerVisuals.broadcast(serverPlayer);
         }
         return true;
     }
 
+    /** Awakened at the edge of death (the resolve awakening, which has its own rolls and rewards). */
+    public static void edge(Player player, ShinobiData data) {
+        Sharingan.advance(player, data, "message.noirm.sharingan.awakened");
+        data.eyes().setActive(true);
+        data.eyes().setFreeTicks(Sharingan.FREE_TICKS_AFTER_GROWTH);
+        moment(player, "subtitle.noirm.sharingan.edge", 1f);
+    }
+
     /** A new tomoe from use: a short title, the eyes flare and stay open for free for a while. */
-    static void growthMoment(Player player, ShinobiData data) {
+    static void growthMoment(Player player, ShinobiData data, EyeGrowth.Moment why) {
         EyeData eyes = data.eyes();
         eyes.setActive(true);
         eyes.setFreeTicks(Sharingan.FREE_TICKS_AFTER_GROWTH);
         data.markPowersDirty();
-        moment(player, Component.translatable("title.noirm.sharingan.tomoe", eyes.sharinganStage()),
-                Component.translatable("subtitle.noirm.sharingan.tomoe." + eyes.sharinganStage()), 0.7f);
+        moment(player, "subtitle.noirm.sharingan.moment." + why.key(), 0.7f);
     }
 
-    private static void moment(Player player, Component title, Component subtitle, float strength) {
+    /** What everyone sees and hears; the player's own screen plays the scene ({@code client/eyes/AwakeningScene}). */
+    private static void moment(Player player, String why, float strength) {
         player.level().playSound(null, player.getX(), player.getY(), player.getZ(), com.noirm.sound.NoirmSounds.SHARINGAN.get(), SoundSource.PLAYERS, strength, 1.4f);
         player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.WARDEN_HEARTBEAT, SoundSource.PLAYERS, strength, 0.9f);
         if (player.level() instanceof ServerLevel level) {
@@ -349,10 +415,9 @@ public final class SharinganAwakening {
             Vfx.burst(level, Vfx.ring(0xD01010, 1.8f * strength + 0.6f, 14), player.position().add(0, 0.05, 0), 1, 0, 0);
             level.sendParticles(RED, eyesAt.x, eyesAt.y, eyesAt.z, Math.round(24 * strength), 0.35, 0.25, 0.35, 0.02);
         }
-        if (player instanceof ServerPlayer serverPlayer && serverPlayer.connection != null) {
-            serverPlayer.connection.send(new ClientboundSetTitlesAnimationPacket(5, 40, 15));
-            serverPlayer.connection.send(new ClientboundSetTitleTextPacket(title));
-            serverPlayer.connection.send(new ClientboundSetSubtitleTextPacket(subtitle));
+        if (player instanceof ServerPlayer serverPlayer) {
+            int stage = ShinobiCapability.get(player).map(d -> d.eyes().sharinganStage()).orElse(1);
+            com.noirm.network.NoirmNetwork.sendToPlayer(serverPlayer, new EyePackets.Opened(stage, why));
         }
     }
 

@@ -229,6 +229,7 @@ public class VillageMerchant extends AbstractVillager {
         CompoundTag tag = new CompoundTag();
         tag.putString("text", Component.Serializer.toJson(text));
         tag.putString("billboard", "center");
+        tag.putString("alignment", "center"); // vanilla logs an error for a text display without one
         tag.putInt("line_width", 140);
         tag.putInt("background", 0xA0FFFFFF);
         CompoundTag transformation = new CompoundTag();

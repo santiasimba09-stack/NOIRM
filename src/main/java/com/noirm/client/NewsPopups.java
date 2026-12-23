@@ -113,7 +113,7 @@ public final class NewsPopups {
         g.fill(x + w, y - 3, x + w + 4, y + h + 3, Theme.fade(0xFF4A2E1C, fade));
         if (open >= 0.98f) {
             Component title = current.title;
-            HudKit.text(g, font, title, width / 2 - font.width(title) / 2, y + 5, 0xFF8A1E18, fade);
+            g.drawString(font, title, width / 2 - font.width(title) / 2, y + 5, Theme.fade(0xFF8A1E18, Math.max(fade, 0.02f)), false); // ink on paper: no dark edge
             g.fill(width / 2 - font.width(title) / 2, y + 15, width / 2 + font.width(title) / 2, y + 16, Theme.fade(0xFF8A1E18, fade * 0.7f));
             int ly = y + 20;
             for (int i = 0; i < Math.min(3, lines.size()); i++) {

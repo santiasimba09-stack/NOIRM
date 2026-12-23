@@ -95,7 +95,7 @@ public class EyeDecalLayer<T extends LivingEntity, M extends HumanoidModel<T>> e
             mangekyo = ClientPowers.mangekyoLook(entity.getId());
         }
         poseStack.pushPose();
-        head.translateAndRotate(poseStack);
+        HairLayer.toHead(poseStack, getParentModel());
         VertexConsumer consumer = buffers.getBuffer(TYPES[(int) (spec >>> 24)]);
         Matrix4f pose = poseStack.last().pose();
         Matrix3f normal = poseStack.last().normal();

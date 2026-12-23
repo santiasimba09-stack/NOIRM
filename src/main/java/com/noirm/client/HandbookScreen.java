@@ -29,10 +29,10 @@ import java.util.function.Supplier;
  * Chapters come from {@link Handbook#CHAPTERS}; the text from {@code handbook.noirm.<chapter>(.body)}.
  */
 public class HandbookScreen extends Screen implements NoirmStyled {
-    private static final int MAX_W = 372;
+    private static final int MAX_W = 392;
     private static final int MAX_H = 226;
     private static final int PAD = Theme.S5;
-    private static final int LIST_W = 104;
+    private static final int LIST_W = 124;
     private static final int ROW_H = 16;
 
     /** A control in the controls chapter: the key (as bound now) and what it does. */
@@ -214,9 +214,9 @@ public class HandbookScreen extends Screen implements NoirmStyled {
             float hv = hover.get(HoverTracker.key(1, i), over);
             Ui.row(g, x, ry, LIST_W, ROW_H - 1, hv, open, Theme.SEAL);
             String full = Component.translatable(Handbook.CHAPTERS.get(i).titleKey()).getString();
-            String name = Ui.fit(font, full, LIST_W - 12);
-            g.drawString(font, name, x + Theme.S3, ry + 4, open ? Theme.TEXT : Theme.mix(Theme.TEXT_DIM, Theme.TEXT, hv * 0.6f), false);
-            if (over && !name.equals(full)) {
+            boolean cut = Ui.text(g, font, Component.literal(full), x + Theme.S3, ry + 4, LIST_W - Theme.S3 - 3,
+                    open ? Theme.TEXT : Theme.mix(Theme.TEXT_DIM, Theme.TEXT, hv * 0.6f));
+            if (over && cut) {
                 tipText = full;
             }
         }

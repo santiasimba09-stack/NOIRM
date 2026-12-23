@@ -170,6 +170,10 @@ public class StylePickerScreen extends Screen implements NoirmStyled {
         int dx = x + listW + Theme.S5;
         int dw = x + iw - dx;
         Ui.vline(g, dx - Theme.S3, listTop, bottom - listTop);
+        if (rows.isEmpty()) { // the old weapon styles are retired: every weapon fights with its own moves
+            Ui.wrap(g, font, Component.translatable(weapons ? "screen.noirm.styles.no_weapon_styles" : "screen.noirm.styles.none"),
+                    dx, listTop + 2, dw, bottom, Theme.TEXT_DIM);
+        }
         if (focus != null) {
             drawDetail(g, focus, dx, listTop, dw, bottom, mouseX, mouseY);
         }

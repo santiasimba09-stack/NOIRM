@@ -43,6 +43,11 @@ final class Director {
         return entity.position().add(0, entity.getBbHeight() * 0.6, 0);
     }
 
+    /** Coloured ghosts of {@code entity} trailing its move (a mirror strike's red ones). */
+    static void afterimages(LivingEntity entity, int colour) {
+        fx(entity, Fx.Kind.AFTERIMAGES, entity.position(), entity.position(), colour, "");
+    }
+
     /** K18: a flare on the striking hand just before a break or a finisher lands, and afterimages behind it (K15). */
     static void glint(LivingEntity entity, boolean finisher) {
         int colour = DuelStyle.of(entity).colour();

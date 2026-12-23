@@ -89,11 +89,49 @@ public final class Ui {
         return font.width(text) > width;
     }
 
-    /** Draws {@code text} cut to {@code width}; returns true if it was cut. */
+    /**
+     * Draws {@code text} in {@code width}: whole if it fits, else one screen pixel smaller per letter pixel (still
+     * crisp), and only then cut with "…". Returns true if it was cut.
+     */
     public static boolean text(GuiGraphics g, Font font, Component text, int x, int y, int width, int color) {
-        boolean cut = font.width(text) > width;
-        g.drawString(font, cut ? fit(font, text, width) : text, x, y, color, false);
+        if (font.width(text) <= width) {
+            g.drawString(font, text, x, y, color, false);
+            return false;
+        }
+        float s = smallScale();
+        int room = (int) (width / s);
+        boolean cut = font.width(text) > room;
+        small(g, font, cut ? fit(font, text, room) : text, x, y, s, color);
         return cut;
+    }
+
+    /** {@link #text} ending at {@code right}. */
+    public static boolean textRight(GuiGraphics g, Font font, Component text, int right, int y, int width, int color) {
+        return text(g, font, text, right - Math.min(width, textWidth(font, text, width)), y, width, color);
+    }
+
+    /** How wide {@link #text} draws {@code text} when given {@code width}. */
+    public static int textWidth(Font font, Component text, int width) {
+        int w = font.width(text);
+        return w <= width ? w : Math.min(width, Math.round(w * smallScale()));
+    }
+
+    /**
+     * The next smaller text size that keeps whole screen pixels: 3 of 4 at GUI scale 4, 2 of 3 at scale 3. At scale 1
+     * and 2 there's no readable smaller size, so text stays as it is (and is cut).
+     */
+    public static float smallScale() {
+        int gui = (int) Math.round(net.minecraft.client.Minecraft.getInstance().getWindow().getGuiScale());
+        return gui >= 3 ? (gui - 1f) / gui : 1f;
+    }
+
+    /** {@code text} at {@code s} times its size, sitting in the middle of its line. */
+    public static void small(GuiGraphics g, Font font, Component text, int x, int y, float s, int color) {
+        g.pose().pushPose();
+        g.pose().translate(x, y + Math.round((8 - 8 * s) / 2), 0);
+        g.pose().scale(s, s, 1f);
+        g.drawString(font, text, 0, 0, color, false);
+        g.pose().popPose();
     }
 
     /** Right-aligned at {@code right}. */
@@ -153,7 +191,7 @@ public final class Ui {
         int right = x + w;
         if (note != null) {
             int nw = headerNoteWidth(font, w, title, note);
-            g.drawString(font, fit(font, note, nw), right - nw, y + 3, noteColor, false);
+            textRight(g, font, note, right, y + 3, nw, noteColor);
             right -= nw + Theme.S4;
         }
         text(g, font, title, x + 13 + Theme.S3, y + 3, right - (x + 13 + Theme.S3), Theme.TEXT);

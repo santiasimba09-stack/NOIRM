@@ -25,6 +25,21 @@ ROOT = pathlib.Path(__file__).resolve().parents[2] / "src/main/java/com/noirm/ga
 SCHEDULE = re.compile(r"\.(runAfterDelay|runAtTickTime|onEachTick)\(")
 
 
+# a helper method that schedules is the same trap one step away (whenTicking called itself from its own callback)
+HELPER = re.compile(r"\n    (?:public |private |protected )?static [^\n;=]*?(\w+)\(")
+
+
+def scheduling_helpers(text):
+    """Names of the static methods in a file, other than tests, whose bodies schedule something."""
+    names = set()
+    for m in HELPER.finditer(text):
+        annotated = "@GameTest" in text[text.rfind("\n\n", 0, m.end()) + 1:m.end()]
+        body = text[m.end():text.find("\n    }", m.end())]
+        if not annotated and SCHEDULE.search(body):
+            names.add(m.group(1))
+    return names
+
+
 STRING = re.compile(r'"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\'')
 
 
@@ -32,11 +47,18 @@ def nested_schedules(path):
     """Every callback sits inside its scheduling call's parentheses, so follow the parentheses (not braces): that
     also catches two calls on one line and a brace-less lambda that runs over several lines."""
     problems, frames, depth = [], [], 0
-    for number, line in enumerate(path.read_text(encoding="utf-8").split("\n"), 1):
+    text = path.read_text(encoding="utf-8")
+    kit = scheduling_helpers((ROOT / "TestKit.java").read_text(encoding="utf-8"))
+    names = [r"\bTestKit\." + n for n in kit] + [r"(?<![\w.])" + n for n in scheduling_helpers(text)]
+    helper = re.compile(r"(?:" + "|".join(names) + r")\(") if names else None
+    for number, line in enumerate(text.split("\n"), 1):
         code = STRING.sub('""', line.split("//")[0])
         calls = {m.end() - 1: m.group(1) for m in SCHEDULE.finditer(code)}  # index of each call's "("
+        through = {m.end() - 1: m.group(0)[:-1] for m in helper.finditer(code)} if helper else {}
         for i, ch in enumerate(code):
             if ch == "(":
+                if i in through and frames:
+                    problems.append(f"{path.name}:{number}: {through[i]} schedules, and is called inside a scheduled callback")
                 if i in calls:
                     if frames:
                         problems.append(f"{path.name}:{number}: {calls[i]} inside another scheduled callback")

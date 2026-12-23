@@ -1,7 +1,8 @@
 {
   "name": "master.noirm.shibi",
   "greeting": "master.noirm.shibi.greeting",
-  "look": "ninjutsu_scholar:1",
+  "look": "aburame_head:1",
+  "gear": { "chest": "noirm:aburame_coat" },
   "stats": {
     "speed": 40,
     "taijutsu": 30,

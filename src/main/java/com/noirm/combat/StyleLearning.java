@@ -29,6 +29,12 @@ public final class StyleLearning {
         }
         ResourceLocation id = CombatSystem.styleFor(attacker);
         CombatStyle style = CombatData.style(id);
+        CombatState thrower = CombatStates.getIfPresent(attacker);
+        if (thrower != null) {
+            for (Player player : attacker.level().getEntitiesOfClass(Player.class, attacker.getBoundingBox().inflate(WATCH_RADIUS))) {
+                com.noirm.dojutsu.CopyLedger.watchMove(player, attacker, thrower.moveId);
+            }
+        }
         if (style == null || !style.learn().required() || style.learn().watch() <= 0f) {
             return;
         }
@@ -39,7 +45,8 @@ public final class StyleLearning {
             if (!sparring && NEEDS_COMBAT_MODE && (state == null || !state.isCombatMode())) {
                 continue;
             }
-            witness(player, id, sparring, player.getRandom().nextFloat());
+            float eyes = com.noirm.dojutsu.Sharingan.activeStage(player) > 0 ? com.noirm.dojutsu.CopyLedger.STYLE_FACTOR : 1f;
+            witness(player, id, sparring, player.getRandom().nextFloat() / eyes);
         }
     }
 

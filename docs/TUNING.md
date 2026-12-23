@@ -440,6 +440,18 @@ editing the JSON is fine for trying a number.
 | When the quality turns | code `chakra/ChakraIdentity` → `TURN` (60), `RETURN` (30) | Shade past ±60 turns it dark or pure; back inside ±30 the born quality returns | | code |
 | Nature strengths | code `chakra/ChakraIdentity` → `WEAK` (0.85), `STRONG` (1.15), `WEAK_CHANCE`/`STRONG_CHANCE` (0.25/0.25) | Affinity multiplier; the odds per born nature | 0.5–1.5 | code |
 
+### The Sharingan (docs/WAVE_SHARINGAN.md, 0.54.0)
+
+| Wish | Where | What it does | Default | How |
+|---|---|---|---|---|
+| Copying other players on or off | `config/noirm-common.toml` → `eyes.copyPlayers` | Whether a Sharingan copies jutsu from players | true | config file |
+| The eye icons on or off | `config/noirm-client.toml` → `eyeIcons`, or `/noirm vfx eyes <true\|false>`, or the Eyes screen | The two eyes in the corner | true | in game |
+| What each branch gives | constants at the top of `dojutsu/TomoeTree.java` | Seal range, earlier warnings, genjutsu reach, time and cost, speed, windows, perception, XP per point | 16/24 blocks, 6 ticks, +4, ×1.4, ×0.75, +10%, +1 tick, +25%, 900 | code (ask Claude) |
+| The moments and the timing shock | constants at the top of `dojutsu/TomoeMoments.java` | How long and how strong the shock is, early XP, what counts as a last stand, untouched or a shield | 2 min, 20%, 60 XP, 20% health, 5 in a row, 30% health | code (ask Claude) |
+| Watches to copy, and titles | constants at the top of `dojutsu/CopyLedger.java` | 1 for a plain jutsu, 5 for a clan secret, 12 for a kekkei genkai; 3 for the second star | as said | code (ask Claude) |
+| Mirror strike | constants at the top of `combat/MirrorStrike.java` | How long the move is ready, its wait, chakra and damage | 1.5 s, 10 s, 15, ×1.3 with Body 3 | code (ask Claude) |
+| The awakening scene and the blur | `client/eyes/AwakeningScene.java` (`OPEN`, `BACK`, `LENGTH` in ms), `client/eyes/SharinganBlur.java` (`FROM`) | When the eyes open, when the view returns, from what pressure the world blurs | 480, 1130, 1500; 75 | code (ask Claude) |
+
 ## Telling Claude what you changed
 
 If a number you found feels right, tell Claude the file, the key and the new value so it goes into the mod for

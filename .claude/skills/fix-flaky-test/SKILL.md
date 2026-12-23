@@ -58,7 +58,13 @@ Goal: after the fix a red test is always a real failure. Don't "fix" by adding r
 16. **What lies outside the arena.** A blow knocks a fighter off the 3x3 floor, now and then into water or a hole; a
    neighbour test's crater closes under yours (`Destruction` heals by the clock). Wall the floor in (`ring` in
    `WaterStreamGameTests`) or `Destruction.healNear` first (`stillWaterFillsTheBar`, `colossusFistsCrashOnTheEnemy`, 2026-12-23).
-17. **Machine load / timeouts:** only after 1-16 are ruled out, raise `timeoutTicks`, never the assertion.
+   The arena lies underground, so gravel can fall in from an opened ceiling: use `TestKit.openHall` (walls and a roof)
+   for anything that flies far (`theUltimateFromRealPresses`, 2026-12-23).
+17. **The ground was still asleep.** The server runs test ticks as fast as it can while chunks load on other threads: on a
+   busy machine a test starts before its chunk ticks entities, and what it spawns is found by no search. Waiting N ticks
+   doesn't help. `TestKit.floor` / `openFloor` now call `settle`, which waits in real time (and logs "was asleep"); call it
+   yourself in a test with its own floor (`wallEatsChakraProjectile`, `vacuumWaveCutsAllAround`, 2026-12-23).
+18. **Machine load / timeouts:** only after 1-17 are ruled out, raise `timeoutTicks`, never the assertion.
 
 ## 3. Fix and prove
 - **To catch a rare one,** loop it: a throwaway class with a `@GameTestGenerator` that returns a few hundred `TestFunction`s

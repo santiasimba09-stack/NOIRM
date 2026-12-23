@@ -69,6 +69,13 @@ public final class EyeData {
     /** Whose Kamui dimension these eyes open (the awakener's id; a transplanted eye keeps its donor's). */
     private UUID kamuiOrigin;
 
+    /** The tomoe tree, the moments, the ledger, the timing shock (docs/WAVE_SHARINGAN.md). */
+    private final EyeGrowth growth = new EyeGrowth();
+
+    public EyeGrowth growth() {
+        return growth;
+    }
+
     public int sharinganStage() {
         return sharinganStage;
     }
@@ -433,6 +440,7 @@ public final class EyeData {
         if (kamuiOrigin != null) {
             tag.putUUID("KamuiOrigin", kamuiOrigin);
         }
+        tag.put("Growth", growth.save());
         return tag;
     }
 
@@ -461,6 +469,10 @@ public final class EyeData {
             // Saves from before eye wave 1 could roll Kamui in one eye only; Kamui is now both eyes' (each its half).
             left = MangekyoAbility.KAMUI;
             right = MangekyoAbility.KAMUI;
+        }
+        growth.load(tag.getCompound("Growth"));
+        if (!tag.contains("Growth") && sharinganStage > 0) {
+            growth.setKnowsKey(true); // eyes from before the Sharingan wave: their owner has long known the key
         }
         active = false;
         freeTicks = 0;

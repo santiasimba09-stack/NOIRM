@@ -18,13 +18,15 @@ import net.minecraftforge.fml.common.Mod;
 import org.lwjgl.glfw.GLFW;
 
 /**
- * Power keys: G = Sharingan, B = chakra cloak, J = jutsu screen, N = meditate. In combat mode, the hotbar
+ * Power keys: G = Sharingan (sneaking: the Eyes screen), B = chakra cloak, J = jutsu screen, N = meditate. In combat mode, the hotbar
  * keys 1–4 cast the jutsu in loadout slots 1–4 (holding them charges or channels) instead of
  * switching hotbar slots.
  */
 @Mod.EventBusSubscriber(modid = Noirm.MOD_ID, value = Dist.CLIENT)
 public final class PowerKeys {
     public static final KeyMapping SHARINGAN = key("sharingan", GLFW.GLFW_KEY_G);
+    /** The Eyes screen; sneaking + the eye key opens it too (every letter near the hand is taken). */
+    public static final KeyMapping EYES_SCREEN = key("eyes_screen", GLFW.GLFW_KEY_UNKNOWN);
     public static final KeyMapping CLOAK = key("cloak", GLFW.GLFW_KEY_B);
     public static final KeyMapping JUTSU_SCREEN = key("jutsu_screen", GLFW.GLFW_KEY_J);
     public static final KeyMapping MEDITATE = key("meditate", GLFW.GLFW_KEY_N);
@@ -74,7 +76,14 @@ public final class PowerKeys {
         }
         ClientPowers.tick();
         while (SHARINGAN.consumeClick()) {
-            NoirmNetwork.sendToServer(new PowerPackets.TogglePower(PowerPackets.Toggle.SHARINGAN));
+            if (minecraft.player.isShiftKeyDown() && com.noirm.client.eyes.ClientGrowth.hasScreen()) {
+                minecraft.setScreen(new com.noirm.client.eyes.EyesScreen());
+            } else {
+                NoirmNetwork.sendToServer(new PowerPackets.TogglePower(PowerPackets.Toggle.SHARINGAN));
+            }
+        }
+        while (EYES_SCREEN.consumeClick()) {
+            minecraft.setScreen(new com.noirm.client.eyes.EyesScreen());
         }
         while (CLOAK.consumeClick()) {
             NoirmNetwork.sendToServer(new PowerPackets.TogglePower(PowerPackets.Toggle.CLOAK));
@@ -100,6 +109,7 @@ public final class PowerKeys {
         @SubscribeEvent
         public static void register(RegisterKeyMappingsEvent event) {
             event.register(SHARINGAN);
+            event.register(EYES_SCREEN);
             event.register(CLOAK);
             event.register(JUTSU_SCREEN);
             event.register(MEDITATE);

@@ -1656,6 +1656,77 @@ CLANS = {
         "accessory": [["glasses", 1]],
         "accessory_color": ACC_COLORS,
     },
+    # Garou, the Human Monster: silver-white hair swept up in spikes, sharp golden eyes under fierce thin brows, a tight
+    # black long-sleeved shirt and loose black trousers.
+    "human_monster": {
+        "skin": [["#e8bc98", 1]],
+        "hair_style": [["spiky", 1]],
+        "hair_color": [["#dfe2e8", 1]],
+        "eyes": [["sharp", 1]],
+        "eye_color": [["#d8a820", 1]],
+        "brows": [["fierce", 1]],
+        "shirt": [["longsleeve", 1]],
+        "shirt_color": [["#1a1a1f", 1]],
+        "pants": [["long", 1]],
+        "pants_color": [["#26262c", 1]],
+        "wraps": [[0, 1]],
+        "mark": [["none", 1]],
+        "accessory": [["none", 1]],
+        "accessory_color": ACC_COLORS,
+    },
+    # Silver Fang (Bang), the old master of the Water Stream fist: white hair combed back, thick white brows, narrow
+    # eyes, a black long-sleeved training shirt and pale trousers.
+    "silver_fang": {
+        "skin": [["#dba67f", 1]],
+        "hair_style": [["swept", 1]],
+        "hair_color": [["#eceef0", 1]],
+        "eyes": [["narrow", 1]],
+        "eye_color": [["#4a5a68", 1]],
+        "brows": [["thick", 1]],
+        "shirt": [["longsleeve", 1]],
+        "shirt_color": [["#1e1f26", 1]],
+        "pants": [["long", 1]],
+        "pants_color": [["#b9b2a2", 1]],
+        "wraps": [[0, 1]],
+        "mark": [["none", 1]],
+        "accessory": [["none", 1]],
+        "accessory_color": ACC_COLORS,
+    },
+    # Suiryu, master of the Void Fist: long black hair tied high, sharp eyes, bare strong arms in a dark sleeveless
+    # top, white trousers.
+    "void_master": {
+        "skin": [["#e3b48f", 1]],
+        "hair_style": [["high_ponytail", 1]],
+        "hair_color": [["#16161a", 1]],
+        "eyes": [["sharp", 1]],
+        "eye_color": [["#3a2a1e", 1]],
+        "brows": [["fierce", 1]],
+        "shirt": [["sleeveless", 1]],
+        "shirt_color": [["#20222a", 1]],
+        "pants": [["long", 1]],
+        "pants_color": [["#e4ddcc", 1]],
+        "wraps": [[0, 1]],
+        "mark": [["none", 1]],
+        "accessory": [["none", 1]],
+        "accessory_color": ACC_COLORS,
+    },
+    # Shibi Aburame, head of the clan: short dark spiky hair, the clan's dark glasses, a high collar under his coat.
+    "aburame_head": {
+        "skin": [["#e0ac84", 1]],
+        "hair_style": [["spiky", 1]],
+        "hair_color": [["#241e1c", 1]],
+        "eyes": [["narrow", 1]],
+        "eye_color": [["#2a2a2e", 1]],
+        "brows": [["fierce", 1]],
+        "shirt": [["turtleneck", 1]],
+        "shirt_color": [["#3a4038", 1]],
+        "pants": [["long", 1]],
+        "pants_color": [["#2a2c30", 1]],
+        "wraps": [[1, 1]],
+        "mark": [["none", 1]],
+        "accessory": [["shades", 1]],
+        "accessory_color": ACC_COLORS,
+    },
 }
 
 # The other canon clans (docs/CLANS.md): the generic table with each clan's physical traits on top
@@ -1667,6 +1738,18 @@ def clan_table(**over):
 
 
 CLANS.update({
+    # The people of a village (merchants, neighbours, children, the chief): everyday clothes in warm colours, no masks,
+    # scars or bandages, so they don't pass for ninjas.
+    "villager": clan_table(
+        hair_style=[["short", 4], ["messy", 3], ["bowl", 2], ["bun", 3], ["ponytail", 2], ["long", 2], ["side_bangs", 2],
+                    ["braid", 2], ["topknot", 1], ["swept", 2], ["curly", 2]],
+        hair_color=[["#2a2522", 5], ["#4a3426", 5], ["#141414", 4], ["#6a4a2a", 3], ["#c7ccd2", 2], ["#8a3a22", 1], ["#7a7f88", 1]],
+        shirt=[["wrap", 6], ["longsleeve", 4], ["tee", 2]],
+        shirt_color=[["#a8743a", 3], ["#7a8a4a", 3], ["#a85a3c", 3], ["#3f5f86", 3], ["#d8ccb0", 3], ["#7a4a6a", 2], ["#3f7a72", 2], ["#c79a4a", 2]],
+        pants=[["long", 4], ["capri", 2]],
+        pants_color=[["#5a4632", 4], ["#4a4a44", 3], ["#3a4658", 3], ["#8a7a5c", 2]],
+        wraps=[[0, 1]],
+        mark=[["none", 8], ["freckles", 1]], accessory=[["none", 14], ["glasses", 1]]),
     "nara": clan_table(
         skin=w(SKIN, light=3, fair=4, medium=2),
         hair_style=[["high_ponytail", 6], ["ponytail", 2], ["topknot", 2]],

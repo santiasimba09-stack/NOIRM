@@ -2,6 +2,36 @@
 
 Newest first. One entry per working session or PR.
 
+## 2026-12-23 — The Sharingan awakens: moments, the tomoe tree, copying and insight (= v0.54.0) (branch `claude/project-thread-5to2jb`; protocol 69)
+
+The first of the owner's Sharingan answers after Kamui. Brief and rules: `WAVE_SHARINGAN.md`.
+
+- **The awakening:** as the pressure builds, the world slips out of focus with your heartbeat. When the eyes open, the
+  view cuts to your face: everything grey, eyes shut, then red. A card shows the eye key until you press it.
+- **A fifth way to awaken,** the kind one: taking blows for a crew mate in trouble. Implanted Uchiha blood can awaken too.
+- **Tomoe 2 and 3 need a moment,** not only XP: a loss, a payback, a last stand, five answers untouched, a shield, or
+  beating open eyes. Each new tomoe throws your timing off for two minutes.
+- **The tomoe tree:** Insight, Hypnosis and Body, with points from tomoe and from fights.
+- **What open eyes read:** the jutsu in a caster's hand seals, everyone's chakra as flames in their own colour (through
+  walls up close), who is hidden, disguised or in a genjutsu, and words from far lips.
+- **Copying by the canon:** without the nature a jutsu is only seen, and becomes yours when you gain it. Clan secrets take
+  5 watches, kekkei genkai 12. A **ledger** keeps everything your eyes have seen, with titles.
+- **Mirror strike:** after a perfect parry with 2 tomoe, your next attack is their own move.
+- **The Eyes screen:** sneak + the eye key. `/noirm eyes tree`, `ledger`, `moment`, `awaken`, `shock`; `/noirm vfx eyes`.
+- **Fixed:** the lines of an impact frame always burst from the middle of the screen; now from where the blow landed.
+- **A walk through the whole mod, fixing what looked wrong** (owner, 2026-12-23):
+  - **People:** children's hair and eyes no longer float over their heads; village merchants wear villagers' clothes, not
+    the generic set; Garou, Silver Fang, Suiryu and Shibi look like themselves.
+  - **Screens:** the fight display's text is solid with a dark edge; long names shrink before they are cut; jutsu slots show
+    the jutsu's own name; the four jutsu tabs are one size; the hound faces you; parchment has no seams.
+  - **Lab machines:** the press's band, the radar's dots and the DNA helix were invisible (drawn facing away); the press's dial
+    sits over the crosshair, where the chat can't hide it.
+  - **Items and blocks:** the hound pill and the ninken contract were plain white; four lab machines dropped nothing when mined.
+  - **Rules:** a crew mate you dismiss no longer turns on you; speech bubbles no longer fill the server log with errors.
+- **Tests:** a test server crash that came and went (two helpers scheduled a step from inside a step; the checker now
+  catches that), a closing crater under the Deep Forest test, gravel falling into the Water Stream ultimate's,
+  and tests that started before the ground round them was awake.
+
 ## 2026-12-23 — Silent Killing, Zabuza's style (= v0.53.0) (branch `claude/project-thread-5to2jb`; protocol 68)
 
 The fourth of the five new styles, in place of the old Shadow. Brief and rules: `WAVE_SILENT_KILLING.md`.

@@ -156,7 +156,7 @@ public final class MangekyoEffects {
     }
 
     /** One eye pattern, centred at (x, y), {@code size} pixels, turned by {@code degrees}. */
-    static void drawPattern(GuiGraphics graphics, float x, float y, int size, int pattern, float degrees, float alpha) {
+    public static void drawPattern(GuiGraphics graphics, float x, float y, int size, int pattern, float degrees, float alpha) {
         if (alpha <= 0.02f) {
             return;
         }

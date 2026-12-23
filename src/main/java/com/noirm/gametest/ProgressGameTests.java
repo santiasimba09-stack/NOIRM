@@ -239,6 +239,7 @@ public final class ProgressGameTests {
     }
 
     private static void floor(GameTestHelper helper) {
+        TestKit.settle(helper, -6, -6, 8, 8);
         TestKit.floor(helper);
     }
 }

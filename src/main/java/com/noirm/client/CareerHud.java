@@ -1,5 +1,6 @@
 package com.noirm.client;
 
+import com.noirm.client.ui.HudKit;
 import com.noirm.Noirm;
 import com.noirm.client.ui.Anim;
 import com.noirm.client.ui.HudLayout;
@@ -61,24 +62,24 @@ public final class CareerHud {
         if (ClientCombat.isCombatMode() && right - widest < width / 2 + 75) {
             y = Math.max(y, HudLayout.topCenter() + 20);
         }
-        g.drawString(font, head, right - font.width(head), y, Theme.mix(Theme.mix(DIM, GOLD, 0.35f), GOLD, lit), true);
+        HudKit.text(g, font, head, right - font.width(head), y, Theme.mix(Theme.mix(DIM, GOLD, 0.35f), GOLD, lit), 1f);
         // Your class (D–S) in front: how strong you are, next to your rank (your standing).
         int code = com.noirm.bounty.ClientClasses.get(mc.player.getId());
         if (code >= 0) {
             Component tag = com.noirm.bounty.NinjaClass.tag(code);
-            g.drawString(font, tag, right - font.width(head) - 4 - font.width(tag), y, 0xFFFFFFFF, true);
+            HudKit.text(g, font, tag, right - font.width(head) - 4 - font.width(tag), y, 0xFFFFFFFF, 1f);
         }
         y += LINE;
         if (data.examReady() && !data.onMission() && !data.examFight()) {
             Component ready = Component.translatable("hud.noirm.exam_ready", PlayerRank.byOrdinal(data.rank() + 1).title());
-            g.drawString(font, ready, right - font.width(ready), y, Theme.CHAKRA_LIGHT, true);
+            HudKit.text(g, font, ready, right - font.width(ready), y, Theme.CHAKRA_LIGHT, 1f);
             y += LINE;
         }
         long now = mc.level == null ? 0 : mc.level.getGameTime();
         if (data.examFight()) {
             Component line = Component.translatable("hud.noirm.exam_round", PlayerRank.byOrdinal(data.examTarget()).title(),
                     data.round() + 1, Math.max(1, data.rounds()));
-            g.drawString(font, line, right - font.width(line), y, GOLD, true);
+            HudKit.text(g, font, line, right - font.width(line), y, GOLD, 1f);
             y += LINE;
             y = drawClock(g, font, right, y, data.examDeadline() - now);
         }
@@ -92,12 +93,12 @@ public final class CareerHud {
         String name = fit(font, title.getString(), 160);
         String badge = letter.name();
         int w = font.width(badge) + 5 + font.width(name);
-        g.drawString(font, badge, right - w, y, letter.color(), true);
+        HudKit.text(g, font, badge, right - w, y, letter.color(), 1f);
         g.fill(right - w + font.width(badge) + 2, y + 1, right - w + font.width(badge) + 3, y + 8, Theme.fade(Theme.TEXT_DIM, 0.6f));
-        g.drawString(font, name, right - font.width(name), y, PAPER, true);
+        HudKit.text(g, font, name, right - font.width(name), y, PAPER, 1f);
         y += LINE;
         String objective = fit(font, data.objective().getString(), 180);
-        g.drawString(font, objective, right - font.width(objective), y, data.report() ? GREEN : DIM, true);
+        HudKit.text(g, font, objective, right - font.width(objective), y, data.report() ? GREEN : DIM, 1f);
         y += LINE;
         // The arrow: where the marked place is, from where you're looking.
         double dx = data.target().getX() + 0.5 - mc.player.getX();
@@ -113,9 +114,9 @@ public final class CareerHud {
         g.pose().pushPose();
         g.pose().translate(ax, y - 2, 0);
         g.pose().scale(2f, 2f, 1f);
-        g.drawString(font, arrow, 0, 0, data.report() ? GREEN : GOLD, true);
+        HudKit.text(g, font, arrow, 0, 0, data.report() ? GREEN : GOLD, 1f);
         g.pose().popPose();
-        g.drawString(font, where, right - font.width(where), y + 3, DIM, true);
+        HudKit.text(g, font, where, right - font.width(where), y + 3, DIM, 1f);
         y += 19;
         if (data.deadline() > 0) {
             drawClock(g, font, right, y, data.deadline() - now);
@@ -125,7 +126,7 @@ public final class CareerHud {
     private static int drawClock(GuiGraphics g, Font font, int right, int y, long ticksLeft) {
         long seconds = Math.max(0, ticksLeft / 20);
         Component clock = Component.translatable("hud.noirm.time_left", seconds / 60, String.format("%02d", seconds % 60));
-        g.drawString(font, clock, right - font.width(clock), y, seconds < 30 ? RED : DIM, true);
+        HudKit.text(g, font, clock, right - font.width(clock), y, seconds < 30 ? RED : DIM, 1f);
         return y + LINE;
     }
 
@@ -162,7 +163,7 @@ public final class CareerHud {
             Component text = Component.translatable("hud.noirm.wallet", Ryo.format(data.ryo()), PlayerRank.byOrdinal(data.rank()).title());
             int x = screen.getGuiLeft() + screen.getXSize() - font.width(text) - 2;
             int y = screen.getGuiTop() - 11;
-            event.getGuiGraphics().drawString(font, text, x, y, GOLD, true);
+            HudKit.text(event.getGuiGraphics(), font, text, x, y, GOLD, 1f);
         }
 
         @SubscribeEvent

@@ -683,8 +683,8 @@ public final class CombatSystem {
 
     /** {@code entity}'s parry window in ticks: {@link #PARRY_WINDOW} × its style's ({@code identity.guard.parry_window}). */
     public static int parryWindow(LivingEntity entity) {
-        return Math.round(PARRY_WINDOW * StyleSystem.identityOf(entity).guard().parryWindow()
-                * com.noirm.traits.Perks.mult(entity, com.noirm.traits.Perk.PARRY_WINDOW)); // clan blood (the Hyūga), talents
+        return com.noirm.dojutsu.TomoeTree.window(entity, Math.round(PARRY_WINDOW * StyleSystem.identityOf(entity).guard().parryWindow()
+                * com.noirm.traits.Perks.mult(entity, com.noirm.traits.Perk.PARRY_WINDOW))); // clan blood (the Hyūga), talents
     }
 
     /**
@@ -907,6 +907,9 @@ public final class CombatSystem {
         LivingEntity dodged = state.dodgeCounterTicks > 0 ? state.dodgeCounterFrom : null;
         boolean dodgeCounter = dodged != null && dodged.isAlive() && dodged.level() == entity.level()
                 && entity.distanceTo(dodged) <= DODGE_COUNTER_RANGE && state.clinchTarget == null && input != AttackInput.GRAB;
+        if (!dodgeCounter && input != AttackInput.GRAB) {
+            MirrorStrike.arm(entity, state); // two tomoe read their move: this attack is it
+        }
         // A counter stance just parried: this attack is the style's counter, thrown at once (no slip: rooted).
         boolean riposte = state.riposte && !dodgeCounter && input != AttackInput.GRAB;
         state.riposte = false;
@@ -956,6 +959,7 @@ public final class CombatSystem {
             }
             windup = FightBeat.nudge(state.duel, now, windup, state.timeScale * com.noirm.jutsu.ModeSystem.actionSpeed(entity));
         }
+        windup = com.noirm.dojutsu.TomoeTree.windup(target, windup); // the Insight branch reads it sooner
         state.duel.initiative = false;
         state.duel.onBeat = FightBeat.onBeat(state.duel, state.duel.pressedAt);
         // Just feinted: the real attack comes out fast, and slips through the guard the feint drew.
@@ -1268,7 +1272,7 @@ public final class CombatSystem {
         state.comboFrom = null;
         state.perfectDodgeUsed = false;
         state.dodgeIframes = iframes;
-        state.dodgePerfect = perfect;
+        state.dodgePerfect = com.noirm.dojutsu.TomoeTree.window(entity, perfect);
         state.evasion = evasion;
         state.evasionId = id;
         state.evasions++;
@@ -1939,6 +1943,9 @@ public final class CombatSystem {
         if (attacker instanceof LivingEntity livingAttacker) {
             CombatState attackerState = CombatStates.get(livingAttacker);
             recordParriedBlow(livingAttacker, attackerState, defender);
+            if (defender.level().getGameTime() - defenderState.guardStartTick <= PERFECT_PARRY) {
+                MirrorStrike.read(defender, livingAttacker, attackerState);
+            }
             addPosture(livingAttacker, attackerState, PARRY_POSTURE_DAMAGE);
             if (attackerState.phase != CombatPhase.STAGGER) {
                 stagger(livingAttacker, attackerState, PARRY_STUN);
@@ -1992,6 +1999,7 @@ public final class CombatSystem {
             com.noirm.progress.CombatFeatTrigger.justFrameParry(player); // "Path of the Shinobi"
         }
         recordParriedBlow(attacker, attackerState, defender);
+        MirrorStrike.read(defender, attacker, attackerState);
         attackerState.perceivedBy = -1;
         attackerState.counterArmed = false;
         attackerState.counterTicks = 0;

@@ -80,7 +80,8 @@ public final class Sharingan {
 
     /** Perception multiplier from the active Sharingan. */
     public static float perceptionMultiplier(LivingEntity entity) {
-        return 1f + (0.25f * activeStage(entity)) * eyeShare(entity) + Mangekyo.perceptionBonus(entity);
+        return 1f + (0.25f * activeStage(entity)) * eyeShare(entity) + Mangekyo.perceptionBonus(entity)
+                + (TomoeTree.rank(entity, EyeGrowth.Branch.BODY) >= 4 ? TomoeTree.PERCEPTION : 0f);
     }
 
     /** The eye toggle key (G): opens or closes whichever dōjutsu the player has. */
@@ -106,6 +107,7 @@ public final class Sharingan {
                 cover(player, data, !eyes.isCovered());
                 return;
             }
+            eyes.growth().setKnowsKey(true); // found it: the card is put away
             setActive(player, data, !eyes.isActive());
         });
     }
@@ -173,7 +175,18 @@ public final class Sharingan {
         if (eyes.isTransplanted() && !eyes.isActive() && !eyes.isBlind() && !eyes.isCovered()) {
             setActive(player, data, true); // an implanted eye is always open unless it's covered
         }
+        EyeGrowth growth = eyes.growth();
+        if (growth.shockTicks() > 0) { // the timing shock passes twice as fast with the eyes open
+            growth.setShockTicks(growth.shockTicks() - (eyes.isActive() ? 2 : 1));
+            if (growth.shockTicks() == 0) {
+                player.displayClientMessage(Component.translatable("message.noirm.sharingan.shock_over"), true);
+            }
+        }
         if (eyes.activeStage() == 0) {
+            return;
+        }
+        if (!growth.knowsKey() && eyes.freeTicks() == 0 && !eyes.isTransplanted()) {
+            setActive(player, data, false); // you have to notice it: until then it closes on its own
             return;
         }
         boolean free = data.awakening().isLockedIn() || eyes.freeTicks() > 0;
@@ -191,6 +204,7 @@ public final class Sharingan {
         }
         if (player.tickCount % 20 == 0) {
             long now = player.level().getGameTime();
+            TomoeMoments.ask(player, eyes);
             if (inFight(eyes, now)) {
                 addXp(player, data, ratioXp(FIGHT_XP_PER_SECOND, eyes.foeRatio()));
             } else if (eyes.lastDrillTick() >= 0 && now - eyes.lastDrillTick() <= FIGHT_MEMORY_TICKS) {
@@ -254,20 +268,18 @@ public final class Sharingan {
     /**
      * Sharingan growth. The eyes grow only while open: each second in a real fight (more against
      * stronger opponents), each hit landed, perfect dodges and parries (more if foreseen), and
-     * reading jutsu. The dummy teaches only up to {@link #DRILL_XP_CAP}. May reach the next tomoe.
+     * reading jutsu. The dummy teaches only up to {@link #DRILL_XP_CAP}. The next tomoe also needs a moment
+     * ({@link TomoeMoments}); past the third, XP brings points for the tomoe tree ({@link TomoeTree}).
      */
     public static void addXp(Player player, ShinobiData data, int amount) {
         EyeData eyes = data.eyes();
-        if (amount <= 0 || eyes.sharinganStage() == 0 || eyes.sharinganStage() >= EyeData.MAX_STAGE) {
+        if (amount <= 0 || eyes.sharinganStage() == 0) {
             return;
         }
         amount = Math.max(1, Math.round(amount * com.noirm.traits.Perks.mult(data, com.noirm.traits.Perk.SHARINGAN_XP))); // Uchiha eyes grow faster
         eyes.setSharinganXp(eyes.sharinganXp() + amount);
         data.markPowersDirty();
-        if (eyes.sharinganXp() >= STAGE_XP[eyes.sharinganStage() + 1]) {
-            advance(player, data, "message.noirm.sharingan.tomoe_growth");
-            SharinganAwakening.growthMoment(player, data);
-        }
+        TomoeMoments.ask(player, eyes);
     }
 
     /** Awakens the Sharingan or adds a tomoe. Returns false if already at 3 tomoe. */
@@ -278,6 +290,8 @@ public final class Sharingan {
         }
         eyes.setSharinganStage(eyes.sharinganStage() + 1);
         eyes.setSharinganXp(Math.max(eyes.sharinganXp(), STAGE_XP[eyes.sharinganStage()]));
+        eyes.growth().setShockTicks(TomoeMoments.SHOCK_TICKS); // everything moves differently now
+        eyes.growth().askedForMoment = false;
         if (eyes.sharinganStage() >= PRECOGNITION_STAGE && JutsuData.get(GENJUTSU) != null && data.jutsu().learn(GENJUTSU, false)) {
             data.jutsu().equipIfRoom(GENJUTSU);
         }
@@ -336,30 +350,15 @@ public final class Sharingan {
         return true;
     }
 
-    /** {@code watcher} saw {@code caster} use a jutsu: with 3 tomoe active, they learn it. */
+    /** {@code watcher} saw {@code caster} use a jutsu: the copying rules are {@link CopyLedger}'s. True if they learned it. */
     public static boolean tryCopy(Player watcher, LivingEntity caster, ResourceLocation id) {
-        int copyAt = com.noirm.master.MasterPerks.has(watcher, com.noirm.master.MasterPerks.COPY_MASTERY) ? COPY_STAGE - 1 : COPY_STAGE;
-        if (activeStage(watcher) < copyAt || Mangekyo.isMangekyoJutsu(id) || com.noirm.workshop.JutsuDesign.isCreation(id)
-                || !isWatching(watcher, caster)) { // a self-made jutsu is only shared by its scroll or a lesson
-            return false;
-        }
         com.noirm.jutsu.JutsuDefinition seen = com.noirm.jutsu.JutsuData.get(id);
-        if (seen != null && seen.isAburame()) {
+        if (seen != null && seen.isAburame() && activeStage(watcher) >= CopyLedger.tomoeFor(watcher, id) && isWatching(watcher, caster)) {
             // An insect technique has no seals to read: the eye sees the swarm, not a technique (docs/ABURAME.md, 2.4).
             watcher.displayClientMessage(Component.translatable("message.noirm.sharingan.needs_colony"), true);
             return false;
         }
-        ShinobiData data = ShinobiCapability.get(watcher).orElse(null);
-        if (data == null || !data.jutsu().learn(id, true)) {
-            return false;
-        }
-        data.jutsu().equipIfRoom(id);
-        data.markPowersDirty();
-        watcher.displayClientMessage(Component.translatable("message.noirm.sharingan.copied", Component.translatable(jutsuKey(id))), false);
-        com.noirm.master.Apprentices.progress(watcher, "copy", 1f); // Kakashi's copying lessons
-        watcher.level().playSound(null, watcher.getX(), watcher.getY(), watcher.getZ(),
-                SoundEvents.ENCHANTMENT_TABLE_USE, SoundSource.PLAYERS, 1f, 1.4f);
-        return true;
+        return CopyLedger.watch(watcher, caster, id);
     }
 
     /** Within ~40° of where the watcher is looking, in sight. */

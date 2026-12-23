@@ -23,8 +23,7 @@ import net.minecraftforge.fml.common.Mod;
 
 /**
  * Powers on the HUD, kept quiet: under the vitals ({@link ShinobiHudOverlay}) only what matters now
- * (meditation and nature energy, the eyes while active or in combat, Resolve and the trained stats
- * in combat mode, a stat for a moment when it grows, locked in / exhausted, the cloak). The clan
+ * (meditation and nature energy, the eyes while active or in combat, Resolve in combat mode, a stat for a moment when it grows, locked in / exhausted, the cloak). The clan
  * shows for a few seconds after joining. Bottom-right in combat mode: the four jutsu slots.
  * Eye warnings: {@link EyeEffects}.
  */
@@ -151,7 +150,7 @@ public final class PowerHud {
         } else {
             RESOLVE.snap(powers.resolve() / 100f);
         }
-        y = drawStats(graphics, font, y, combat);
+        y = drawStats(graphics, font, y);
 
         int sinceSync = ClientPowers.ticksSinceSync();
         int lockedIn = Math.max(0, powers.lockedInTicks() - sinceSync);
@@ -189,10 +188,10 @@ public final class PowerHud {
     }
 
     /**
-     * Trained stats. In combat mode: all seven in two columns, each with a hairline of progress
-     * toward its next point. Otherwise only a stat that just grew, for a moment.
+     * Trained stats: only one that just grew, for a moment, with a hairline of progress toward its next point (all of
+     * them are on the Training screen; in a fight they'd only push the lines that matter down into the chat).
      */
-    private static int drawStats(GuiGraphics graphics, Font font, int y, boolean combat) {
+    private static int drawStats(GuiGraphics graphics, Font font, int y) {
         SyncShinobiDataPacket stats = ClientShinobiData.get();
         if (stats == null) {
             return y;
@@ -211,31 +210,18 @@ public final class PowerHud {
         PROGRESS[5] = stats.willpowerProgress();
         STATS[6] = stats.durability();
         PROGRESS[6] = stats.durabilityProgress();
-        int column = 0;
         int startY = y;
         for (int i = 0; i < STATS.length; i++) {
             STAT_VALUE[i].update(Math.round(STATS[i]));
             STAT_PROGRESS[i].update(PROGRESS[i]);
-            float alpha = combat ? 1f : Math.max(STAT_VALUE[i].recency(), STAT_PROGRESS[i].recency() * 0.9f);
+            float alpha = Math.max(STAT_VALUE[i].recency(), STAT_PROGRESS[i].recency() * 0.9f);
             if (alpha < 0.03f) {
                 continue;
             }
-            int x = combat ? X + column * STAT_COLUMN : X;
             Component label = Component.translatable(STAT_KEYS[i], Math.round(STATS[i]));
-            HudKit.text(graphics, font, label, x, y, STAT_COLORS[i], alpha);
-            Ui.bar(graphics, x, y + 9, STAT_COLUMN - 8, 1, STAT_PROGRESS[i].value(), STAT_PROGRESS[i].value(),
+            HudKit.text(graphics, font, label, X, y, STAT_COLORS[i], alpha);
+            Ui.bar(graphics, X, y + 9, STAT_COLUMN - 8, 1, STAT_PROGRESS[i].value(), STAT_PROGRESS[i].value(),
                     Theme.fade(STAT_COLORS[i], alpha), Theme.fade(HudKit.TRACK, alpha));
-            if (combat) {
-                column++;
-                if (column == 2) {
-                    column = 0;
-                    y += 12;
-                }
-            } else {
-                y += 12;
-            }
-        }
-        if (combat && column != 0) {
             y += 12;
         }
         return y == startY ? y : y + 1;
@@ -339,8 +325,8 @@ public final class PowerHud {
             int nameX = x + 4 + font.width("4") + 5;
             Component name = entry == null ? Component.translatable("hud.noirm.jutsu.empty")
                     : com.noirm.dojutsu.Sharingan.jutsuName(entry.id());
-            String shown = Ui.fit(font, name.getString(), x + w - 4 - sideW - 4 - nameX);
-            graphics.drawString(font, shown, nameX, y + 2, entry == null ? Theme.TEXT_FAINT : cooling ? Theme.mix(color, 0xFF000000, 0.45f) : color, false);
+            Ui.text(graphics, font, shortName(name), nameX, y + 2, x + w - 4 - sideW - 4 - nameX,
+                    entry == null ? Theme.TEXT_FAINT : cooling ? Theme.mix(color, 0xFF000000, 0.45f) : color);
             graphics.drawString(font, side, x + w - 4 - sideW, y + 2, sideColor, false);
             if (cooling) {
                 float fraction = Math.min(1f, cooldown / (float) Math.max(1, entry.maxCooldown()));
@@ -368,6 +354,15 @@ public final class PowerHud {
             HudKit.text(graphics, font, text, right - font.width(text), top - 11, Theme.TEXT_DIM, hint);
         }
         graphics.pose().popPose();
+    }
+
+    /** A jutsu's own name without its release ("Fire Release: Great Fireball" is "Great Fireball"): the row's colour says the nature. */
+    static Component shortName(Component name) {
+        String full = name.getString();
+        int colon = full.indexOf(": ");
+        String own = colon < 0 ? full : full.substring(colon + 2);
+        String last = " Technique"; // half of them end in it: it tells you nothing and cuts what does
+        return Component.literal(own.endsWith(last) ? own.substring(0, own.length() - last.length()) : own);
     }
 
     @Mod.EventBusSubscriber(modid = Noirm.MOD_ID, bus = Mod.EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)

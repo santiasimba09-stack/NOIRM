@@ -5,6 +5,7 @@ import com.noirm.clan.AwakeningPath;
 import com.noirm.clan.ClanTrait;
 import com.noirm.combat.Perception;
 import com.noirm.dojutsu.Sharingan;
+import com.noirm.dojutsu.SharinganAwakening;
 import com.noirm.player.ShinobiCapability;
 import com.noirm.player.ShinobiData;
 import net.minecraft.core.particles.ParticleTypes;
@@ -140,10 +141,18 @@ public final class AwakeningSystem {
                     yield "title.noirm.awakening.mangekyo";
                 }
                 boolean first = data.eyes().sharinganStage() == 0;
-                Sharingan.advance(player, data, first ? "message.noirm.sharingan.awakened" : "message.noirm.sharingan.tomoe_awakening");
-                data.eyes().setActive(true);
                 data.eyes().setPressure(0f); // whatever was building has broken through
-                yield first ? "title.noirm.awakening.sharingan" : "title.noirm.awakening.tomoe";
+                if (first) {
+                    SharinganAwakening.edge(player, data);
+                    yield null; // the eyes have their own scene
+                }
+                data.eyes().setActive(true);
+                if (com.noirm.dojutsu.TomoeMoments.happened(player, data, com.noirm.dojutsu.EyeGrowth.Moment.LAST_STAND)) {
+                    yield null;
+                }
+                Sharingan.addXp(player, data, Sharingan.ALLY_LOSS_XP); // no tomoe yet, but it goes deep
+                player.displayClientMessage(Component.translatable("message.noirm.sharingan.edge_xp"), false);
+                yield "title.noirm.awakening.will";
             }
             case NATURE_SURGE -> {
                 awakening.setNatureSurge(true);
@@ -214,7 +223,7 @@ public final class AwakeningSystem {
         if (player.level() instanceof ServerLevel level) {
             level.sendParticles(ParticleTypes.TOTEM_OF_UNDYING, player.getX(), player.getY() + 1, player.getZ(), 60, 0.6, 1, 0.6, 0.4);
         }
-        if (player instanceof ServerPlayer serverPlayer) {
+        if (subtitleKey != null && player instanceof ServerPlayer serverPlayer) {
             serverPlayer.connection.send(new ClientboundSetTitlesAnimationPacket(5, 40, 15));
             serverPlayer.connection.send(new ClientboundSetTitleTextPacket(Component.translatable("title.noirm.awakening")));
             serverPlayer.connection.send(new ClientboundSetSubtitleTextPacket(Component.translatable(subtitleKey)));
