@@ -22,7 +22,7 @@ rows SK1 to SK27, all answered "default". It replaces the old **Shadow**, which 
   and common mobs, a finisher's damage on the rest. `/noirm duel mercy` knocks out instead. From a drop it is *Death From Above*.
 - **The Eight Points** (T17, SK11): the ultimate. The mist rises, a voice names each point, a mark shows where it lands.
 - **Learned from** Zabuza, or a Mist swordsman who teaches all but the Eight Points (SK14, SK16). Test: last 3 exchanges with
-  him in his mist (SK15). They camp in the Mist isles and in swamps.
+  him in his mist (SK15), each one answered with a blow, a guard or a dodge. They camp in the Mist isles and in swamps.
 
 ## Mine, not the doc's
 The mist's input (the doc has none); four extra moves so each position has a jab and a finisher (Hollow Rib, Crossing Draw,

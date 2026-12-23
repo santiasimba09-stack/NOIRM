@@ -7662,10 +7662,10 @@
   "master.noirm.mist_swordsman": "Swordsman of the Mist",
   "master.noirm.mist_swordsman.greeting": "Keep your voice down. Sound is all anyone has in the mist. Last three exchanges with me inside it and I'll show you how we kill quietly.",
   "master.noirm.zabuza.test": "The test: survive the mist",
-  "master.noirm.zabuza.test.rules": "Still be standing after 3 exchanges in the mist",
+  "master.noirm.zabuza.test.rules": "Last 3 exchanges in the mist, fighting back",
   "master.noirm.zabuza.test.safe": "You can't see far in it: watch the ripples, stand still to hide, guard when one opens behind you. Nobody dies in a spar.",
   "master.noirm.mist_swordsman.test": "The test: survive the mist",
-  "master.noirm.mist_swordsman.test.rules": "Still be standing after 3 exchanges in the mist",
+  "master.noirm.mist_swordsman.test.rules": "Last 3 exchanges in the mist, fighting back",
   "master.noirm.mist_swordsman.test.safe": "You can't see far in it: watch the ripples, stand still to hide, guard when one opens behind you. Nobody dies in a spar.",
   "master.noirm.zabuza.rumour": "They say the Demon of the Hidden Mist camps out in the Mist isles, or in some swamp.",
   "master.noirm.zabuza.rumour_near": "Somebody saw a fire in the fog, about %s blocks to the %s. A man with no eyebrows sat by it.",
@@ -7686,5 +7686,6 @@
   "help.noirm.duel.shadow": "Set your Shadow bar (Silent Killing).",
   "command.noirm.duel.shadow": "Shadow: %s",
   "help.noirm.master.camp": "Pitch Zabuza's camp in front of you, with Zabuza at the fire.",
-  "command.noirm.master.camp": "A fire burns in front of you, and Zabuza is sitting by it."
+  "command.noirm.master.camp": "A fire burns in front of you, and Zabuza is sitting by it.",
+  "message.noirm.master.mist_idle": "%s: \"Don't just stand there and take it. Guard, dodge or hit back.\""
 }

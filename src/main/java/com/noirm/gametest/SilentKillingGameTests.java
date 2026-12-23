@@ -309,7 +309,7 @@ public class SilentKillingGameTests {
 
     // ---------------------------------------------------------------- Zabuza
 
-    /** His test: three exchanges in his mist and you pass; the mist leaves with the test. */
+    /** His test: three exchanges in his mist, answered, and you pass; the mist leaves with the test. */
     @GameTest(template = "empty", batch = "noirm_sk_trial", timeoutTicks = 500)
     public static void survivingTheMistPasses(GameTestHelper helper) {
         openFloor(helper, -4, -4, 6, 6, 4);
@@ -337,6 +337,30 @@ public class SilentKillingGameTests {
             helper.assertTrue(misty[0], "it was in his mist");
             helper.assertTrue(HiddenMist.own(zabuza) == null, "which is gone");
             helper.assertTrue(StyleSystem.knows(data(player), SilentKillingStyle.STYLE), "and he teaches the style");
+            zabuza.discard();
+        });
+    }
+
+    /** Somebody who only stands there and is hit survives nothing: the exchange doesn't count. */
+    @GameTest(template = "empty", batch = "noirm_sk_trial_idle", timeoutTicks = 500)
+    public static void standingThereDoesNotPass(GameTestHelper helper) {
+        openFloor(helper, -4, -4, 6, 6, 4);
+        MasterNinja zabuza = MasterSystem.spawn(helper.getLevel(), MistCamp.ZABUZA, helper.absoluteVec(new Vec3(1.5, 1, 1.5)), 180f);
+        zabuza.removeFreeWill();
+        Player player = helper.makeMockPlayer();
+        helper.assertTrue(MasterSystem.startSpar(player, zabuza), "the test starts");
+        helper.onEachTick(() -> {
+            player.moveTo(zabuza.getX(), zabuza.getY(), zabuza.getZ() - 1.5, 0f, 0f);
+            if (helper.getTick() == 5) {
+                FightCore.tryOut(zabuza, player, "clash"); // (a test player can't be struck: this closes an exchange they had no part in)
+            }
+            CombatSystem.tick(player);
+        });
+        helper.succeedWhen(() -> {
+            helper.assertTrue(CombatStates.get(player).exchangesWith(zabuza) >= 1, "waiting for the exchange to close: "
+                    + CombatStates.get(player).exchangesWith(zabuza));
+            helper.assertTrue(zabuza.isSparring() && zabuza.mistExchanges() == 0, "it counts for nothing: " + zabuza.mistExchanges());
+            zabuza.endSpar(false, "message.noirm.master.time_up");
             zabuza.discard();
         });
     }

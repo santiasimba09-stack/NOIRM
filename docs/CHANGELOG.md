@@ -13,7 +13,7 @@ The fourth of the five new styles, in place of the old Shadow. Brief and rules: 
   mobs forget you. Steps, blows and guards make ripples; standing still doesn't. The Byakugan sees through it.
 - **Quiet End:** heavy from behind on someone who hasn't noticed you, or a drop from above. **The Eight Points** at full heat.
 - **Zabuza** teaches it, by a fire in the Mist isles or a swamp (`/noirm master camp` pitches it in front of you). His test:
-  last three exchanges with him in his mist. A Mist swordsman teaches all but the Eight Points.
+  last three exchanges with him in his mist, answering each one. A Mist swordsman teaches all but the Eight Points.
 - Old Shadow, Viper and Iai became Silent Killing; saves carry over. Style scrolls teach it now.
 - **Fixed:** a crater closing back up could bury whoever stood in it; it waits until they step out. Two tests that failed now and
   then (480 repeats clean).
