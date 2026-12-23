@@ -124,14 +124,14 @@ public class FightCoreGameTests {
             helper.assertTrue(CombatStates.get(b).duel().pips() == FightCore.MAX_PIPS - 1, "costs a pip");
             helper.assertTrue(b.getZ() < a.getZ(), "and comes out behind the attacker");
             a.setShiftKeyDown(true);
-            helper.runAfterDelay(2, () -> {
-                helper.assertTrue(FightCore.dodgeKey(a, 0f, 0f, false), "the one left behind answers");
-                helper.assertTrue(CombatStates.get(a).duel().vanishChain() == 2, "a back-and-forth: " + CombatStates.get(a).duel().vanishChain());
-                helper.runAfterDelay(12, () -> {
-                    helper.assertTrue(b.getHealth() == hb, "nobody was hit");
-                    end(helper, a, b);
-                });
-            });
+        });
+        helper.runAfterDelay(3, () -> {
+            helper.assertTrue(FightCore.dodgeKey(a, 0f, 0f, false), "the one left behind answers");
+            helper.assertTrue(CombatStates.get(a).duel().vanishChain() == 2, "a back-and-forth: " + CombatStates.get(a).duel().vanishChain());
+        });
+        helper.runAfterDelay(15, () -> {
+            helper.assertTrue(b.getHealth() == hb, "nobody was hit");
+            end(helper, a, b);
         });
     }
 
@@ -210,14 +210,15 @@ public class FightCoreGameTests {
     @GameTest(template = "empty", batch = "noirm_core_apart", timeoutTicks = 60)
     public static void crowdedFightersPart(GameTestHelper helper) {
         SparringNinja[] p = pair(helper, "void_fist");
+        double[] before = new double[1];
         helper.runAfterDelay(4, () -> { // once they stand on the floor
-            double before = p[0].distanceTo(p[1]);
+            before[0] = p[0].distanceTo(p[1]);
             FightCore.separate(p[0], p[1], FightCore.SEPARATION);
-            helper.runAfterDelay(14, () -> {
-                double moved = p[0].distanceTo(p[1]) - before;
-                helper.assertTrue(moved > 2.2 && moved < 4.5, "about three blocks apart: " + moved);
-                end(helper, p[0], p[1]);
-            });
+        });
+        helper.runAfterDelay(18, () -> {
+            double moved = p[0].distanceTo(p[1]) - before[0];
+            helper.assertTrue(moved > 2.2 && moved < 4.5, "about three blocks apart: " + moved);
+            end(helper, p[0], p[1]);
         });
     }
 
@@ -263,49 +264,51 @@ public class FightCoreGameTests {
         Player player = player(helper, foe);
         foe.setHealth(foe.getMaxHealth() * 0.2f);
         helper.assertTrue(Scenes.start(player, foe, DuelStyle.of(player).finisher(), false), "a finisher on a named ninja");
+        SparringNinja[] nobody = new SparringNinja[1];
         helper.runAfterDelay(40, () -> {
             helper.assertTrue(foe.isAlive() && foe.getHealth() >= 0.9f, "a name of their own: they live, at " + foe.getHealth());
-            SparringNinja plain = duellist(helper, "basic", 1.5f, 1.5f);
+            SparringNinja plain = nobody[0] = duellist(helper, "basic", 1.5f, 1.5f);
             foe.discard();
             plain.setHealth(plain.getMaxHealth() * 0.2f);
             player.moveTo(plain.getX(), plain.getY(), plain.getZ() - 1.6);
             helper.assertTrue(Scenes.start(player, plain, DuelStyle.of(player).finisher(), false), "and on a nobody");
-            helper.runAfterDelay(40, () -> {
-                helper.assertTrue(plain.isDeadOrDying() || plain.isYielded(), "dies: " + plain.getHealth());
-                plain.discard();
-                helper.succeed();
-            });
+        });
+        helper.runAfterDelay(80, () -> {
+            SparringNinja plain = nobody[0];
+            helper.assertTrue(plain.isDeadOrDying() || plain.isYielded(), "dies: " + plain.getHealth());
+            plain.discard();
+            helper.succeed();
         });
     }
 
     /** Full heat, and each ultimate plays to the end, throws its target back and spends the heat. */
     @GameTest(template = "empty", batch = "noirm_core_ultimate", timeoutTicks = 300)
     public static void ultimatesSpendTheHeat(GameTestHelper helper) {
-        ultimate(helper, new java.util.ArrayDeque<>(List.of("water_stream", "garou", "void_fist")));
-    }
-
-    private static void ultimate(GameTestHelper helper, java.util.Deque<String> left) {
-        String style = left.poll();
-        if (style == null) {
-            helper.succeed();
-            return;
+        List<String> styles = List.of("water_stream", "garou", "void_fist");
+        SparringNinja[][] pairs = new SparringNinja[styles.size()][];
+        float[] full = new float[1];
+        for (int i = 0; i < styles.size(); i++) {
+            int n = i;
+            String style = styles.get(i);
+            helper.runAfterDelay(1 + 90L * i, () -> {
+                SparringNinja a = (pairs[n] = pair(helper, style))[0];
+                helper.assertFalse(Scenes.ultimate(a), style + ": not without heat");
+                StyleHeat.set(a, StyleHeat.MAX);
+                helper.assertTrue(StyleHeat.ready(CombatStates.get(a).duel()), "hot");
+                helper.assertTrue(Scenes.ultimate(a), style + "'s ultimate");
+                helper.assertTrue(CombatStates.get(a).duel().heat() == 0f, "spends it");
+                full[0] = pairs[n][1].getHealth();
+            });
+            helper.runAfterDelay(87 + 90L * i, () -> {
+                SparringNinja a = pairs[n][0], b = pairs[n][1];
+                helper.assertFalse(Scenes.inScene(a), style + ": over");
+                helper.assertTrue(b.isAlive() && b.getHealth() < full[0], style + " hurt them: " + b.getHealth() + " of " + full[0]);
+                a.discard();
+                b.discard();
+                clearStrays(helper);
+            });
         }
-        SparringNinja[] p = pair(helper, style);
-        SparringNinja a = p[0], b = p[1];
-        helper.assertFalse(Scenes.ultimate(a), style + ": not without heat");
-        StyleHeat.set(a, StyleHeat.MAX);
-        helper.assertTrue(StyleHeat.ready(CombatStates.get(a).duel()), "hot");
-        helper.assertTrue(Scenes.ultimate(a), style + "'s ultimate");
-        helper.assertTrue(CombatStates.get(a).duel().heat() == 0f, "spends it");
-        float full = b.getHealth();
-        helper.runAfterDelay(85, () -> {
-            helper.assertFalse(Scenes.inScene(a), style + ": over");
-            helper.assertTrue(b.isAlive() && b.getHealth() < full, style + " hurt them: " + b.getHealth() + " of " + full);
-            a.discard();
-            b.discard();
-            clearStrays(helper);
-            ultimate(helper, left);
-        });
+        helper.runAfterDelay(90L * styles.size(), helper::succeed);
     }
 
     @GameTest(template = "empty")
