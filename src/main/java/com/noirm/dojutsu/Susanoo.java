@@ -13,6 +13,8 @@ import com.noirm.network.NoirmNetwork;
 import com.noirm.player.ShinobiCapability;
 import com.noirm.player.ShinobiData;
 import com.noirm.sound.NoirmSounds;
+import com.noirm.regent.FallingStar;
+import com.noirm.regent.Regent;
 import com.noirm.vfx.Vfx;
 import com.noirm.world.Destruction;
 import net.minecraft.network.chat.Component;
@@ -256,6 +258,9 @@ public final class Susanoo {
 
     /** The highest stage {@code entity} can raise: training and eyes (an NPC's Mangekyō has had both). */
     public static int earned(LivingEntity entity) {
+        if (entity instanceof SparringNinja ninja && ninja.getPersistentData().contains(LIMIT)) {
+            return ninja.getPersistentData().getInt(LIMIT); // told how far to go (com.noirm.regent.Regent)
+        }
         if (!(entity instanceof Player player)) {
             return !(entity instanceof SparringNinja ninja) ? WARRIOR : Mangekyo.isEternal(ninja) ? COLOSSUS
                     : com.noirm.bounty.NinjaClass.power(ninja) >= NPC_WHOLE ? WHOLE : WARRIOR;
@@ -324,7 +329,7 @@ public final class Susanoo {
     }
 
     public static boolean summon(LivingEntity caster, float power) {
-        if (ACTIVE.containsKey(caster) || !pay(caster, SUMMON_COST)) {
+        if (ACTIVE.containsKey(caster) || earned(caster) < 1 || !pay(caster, SUMMON_COST)) {
             return false;
         }
         State state = new State(color(caster), arms(caster), earned(caster));
@@ -346,6 +351,32 @@ public final class Susanoo {
 
     public static void dismiss(LivingEntity entity) {
         end(entity, false);
+    }
+
+    /** Persistent data of a ninja: the highest stage they raise, whatever their eyes could. */
+    public static final String LIMIT = "NoirmGiantLimit";
+
+    /** What stands already may grow to {@code stage} now. */
+    public static void allow(LivingEntity entity, int stage) {
+        State state = ACTIVE.get(entity);
+        if (state != null) {
+            state.limit = stage;
+            state.ticks = 0;
+        }
+    }
+
+    /** {@code share} of its whole strength is gone at once (a seal bit it): it may crack. */
+    public static void lose(LivingEntity entity, float share) {
+        State state = ACTIVE.get(entity);
+        if (state == null) {
+            return;
+        }
+        state.strength -= STRENGTH[state.stage] * share;
+        if (state.strength <= 0) {
+            crack(entity, state);
+        } else {
+            send(entity, state);
+        }
     }
 
     private static void end(LivingEntity entity, boolean broken) {
@@ -522,6 +553,7 @@ public final class Susanoo {
         Vec3 flat = flat(entity);
         float damage = move.damage * power(entity, state);
         if (move.meets()) {
+            FallingStar.meet(entity, look, reach(state, move) * 1.4, damage * 2f); // what falls out of the sky can be struck there
             for (LivingEntity target : inFront(entity, move)) {
                 if (SusanooClash.meet(entity, target)) {
                     return 0; // neither lands: the weapons lock
@@ -884,6 +916,7 @@ public final class Susanoo {
         if (breaks(stage) && Destruction.enabled(level)) {
             Destruction.crater(level, at, radius, power);
         }
+        Regent.landed(level, at, radius); // (it may have been one of the stones on the ash field)
     }
 
     // ---------------------------------------------------------------- ticking

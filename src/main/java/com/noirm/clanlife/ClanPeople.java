@@ -201,7 +201,7 @@ public final class ClanPeople {
     }
 
     /** A ninja of {@code clan} standing at {@code spot}, not in the world yet. */
-    static SparringNinja make(ServerLevel level, String clan, BlockPos spot, float strength) {
+    public static SparringNinja make(ServerLevel level, String clan, BlockPos spot, float strength) {
         return make(level, clan, spot, strength, false);
     }
 

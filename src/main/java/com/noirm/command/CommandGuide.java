@@ -531,6 +531,7 @@ public final class CommandGuide {
                 .add("join", "/noirm event join <side|neutral>", "/noirm event join neutral", false)
                 .add("start", "/noirm event start <war|skirmish|uprising|rampage>", "/noirm event start skirmish", true)
                 .add("masked", "/noirm event masked <now|signs|undo>", "/noirm event masked undo", true)
+                .add("regent", "/noirm event regent <letter|go|here|fight|guardian|sky|colossus|last|undo>", "/noirm event regent undo", true)
                 .add("stop", "/noirm event stop", "/noirm event stop", true)
                 .add("hunt", "/noirm hunt", "/noirm hunt", false)
                 .add("hunt_start", "/noirm hunt <start|next|stop>", "/noirm hunt next", true);

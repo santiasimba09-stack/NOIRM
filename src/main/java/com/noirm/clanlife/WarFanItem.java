@@ -138,6 +138,7 @@ public class WarFanItem extends SpecialWeaponItem {
             e.setDeltaMovement(e.getDeltaMovement().scale(0.3).add(aim.x * push * k * weight, (0.35 + 0.35 * charge) * k * weight + Math.max(0, aim.y) * push * k * weight, aim.z * push * k * weight));
             e.hurtMarked = true;
         }
+        com.noirm.regent.FallingStar.meet(user, aim, reach, 8f + 34f * charge);
         int waves = 3 + Math.round(5 * charge);
         for (int i = 0; i < waves; i++) {
             Vec3 at = from.add(aim.scale(1.4 + i * 1.3));

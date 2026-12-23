@@ -187,6 +187,10 @@ public final class Izanami {
             CombatSystem.clearStun(ninja);
             return;
         }
+        if (com.noirm.regent.Regent.isHe(ninja)) { // he gives up the fight, and may come with whoever showed him
+            com.noirm.regent.Regent.yields(player instanceof ServerPlayer p ? p : null, true);
+            return;
+        }
         ninja.getPersistentData().putUUID(PEACE, player.getUUID());
         com.noirm.heart.Heart.spared(player);
         boolean wanted = com.noirm.bounty.BingoEvents.onYield(ninja, player); // a wanted one gives themselves up: counts as captured

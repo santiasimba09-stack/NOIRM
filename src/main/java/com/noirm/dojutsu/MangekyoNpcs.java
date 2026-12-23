@@ -129,6 +129,12 @@ public final class MangekyoNpcs {
         return new MangekyoAbility[] {MangekyoAbility.now(MangekyoAbility.byKey(tag.getString("Left"))), MangekyoAbility.now(MangekyoAbility.byKey(tag.getString("Right")))};
     }
 
+    /** What colour {@code ninja}'s giant is from now on. */
+    public static void setGiant(SparringNinja ninja, int color) {
+        ninja.getPersistentData().getCompound(TAG).putInt("Color", color);
+        apply(ninja);
+    }
+
     static int susanooColor(SparringNinja ninja) {
         CompoundTag tag = ninja.getPersistentData().getCompound(TAG);
         return tag.contains("Color") ? tag.getInt("Color") : Susanoo.NPC_COLOR;

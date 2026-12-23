@@ -185,7 +185,7 @@ public final class SusanooTactics {
     /** Raises its own, if it has the eyes, the chakra and the nerve left for it. */
     static boolean raise(SparringNinja ninja) {
         JutsuDefinition def = JutsuData.get(Mangekyo.SUSANOO);
-        if (def == null || Susanoo.isActive(ninja) || !ninja.knownJutsu().contains(Mangekyo.SUSANOO) || !Mangekyo.canUse(ninja, null)
+        if (def == null || Susanoo.isActive(ninja) || Susanoo.earned(ninja) < 1 || !ninja.knownJutsu().contains(Mangekyo.SUSANOO) || !Mangekyo.canUse(ninja, null)
                 || !SusanooRoom.fits(ninja, 2) || !CombatSystem.canAct(ninja) || !JutsuCaster.npcReady(ninja, Mangekyo.SUSANOO)
                 || JutsuCaster.checkRequirements(ninja, Mangekyo.SUSANOO, def) != JutsuCaster.Result.OK) {
             return false;

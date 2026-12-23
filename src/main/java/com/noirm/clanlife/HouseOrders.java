@@ -70,7 +70,7 @@ public final class HouseOrders {
         return g == null || g.gone() || g.spot("head") == null ? null : g;
     }
 
-    static boolean calm(ServerPlayer player) {
+    public static boolean calm(ServerPlayer player) {
         return player.isAlive() && player.onGround() && !player.isSleeping() && !player.isPassenger() && player.tickCount - player.getLastHurtByMobTimestamp() > 200
                 && player.tickCount - player.getLastHurtMobTimestamp() > 200 && !Spar.sparring(player) && !Asks.waiting(player);
     }

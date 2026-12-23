@@ -1738,6 +1738,23 @@ CLANS = {
         "accessory": [["spiral_mask", 1]],
         "accessory_color": ACC_COLORS,
     },
+    # The Ash Regent (com.noirm.regent): nobody's but ours. Hair gone the grey of what he sits in, an old burn over one eye.
+    "ash_regent": {
+        "skin": [["#c6a78e", 1]],
+        "hair_style": [["long", 1]],
+        "hair_color": [["#b9b5b2", 1]],
+        "eyes": [["hawk", 1]],
+        "eye_color": [["#3a3236", 1]],
+        "brows": [["straight", 1]],
+        "shirt": [["wrap", 1]],
+        "shirt_color": [["#232026", 1]],
+        "pants": [["long", 1]],
+        "pants_color": [["#1b1a1f", 1]],
+        "wraps": [[3, 1]],
+        "mark": [["scar_eye", 1]],
+        "accessory": [["none", 1]],
+        "accessory_color": ACC_COLORS,
+    },
     # …and on the day the mask came off.
     "obito_bare": {
         "skin": [["#e0bd9c", 1]],

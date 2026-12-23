@@ -51,6 +51,10 @@ public final class EventCommand {
                             com.noirm.clanlife.MaskedMan.of(ctx.getSource().getLevel()).undo();
                             return Cmd.ok(ctx.getSource(), "command.noirm.event.masked.undo");
                         })))
+                .then(Commands.literal("regent").requires(s -> s.hasPermission(Cmd.CHEATS))
+                        .then(Commands.argument("what", StringArgumentType.word())
+                                .suggests((ctx, b) -> SharedSuggestionProvider.suggest(REGENT, b))
+                                .executes(ctx -> regent(ctx.getSource(), StringArgumentType.getString(ctx, "what")))))
                 .then(Commands.literal("stop").requires(s -> s.hasPermission(Cmd.CHEATS)).executes(ctx -> stop(ctx.getSource())))));
         event.getDispatcher().register(Commands.literal("noirm").then(Commands.literal("hunt")
                 .executes(ctx -> heat(ctx.getSource()))
@@ -115,6 +119,43 @@ public final class EventCommand {
             return Cmd.fail(source, "command.noirm.event.cant");
         }
         return Cmd.ok(source, "command.noirm.event.started", Component.translatable("event.noirm.kind." + word.toLowerCase(Locale.ROOT)));
+    }
+
+    private static final String[] REGENT = {"letter", "go", "here", "fight", "guardian", "sky", "colossus", "last", "undo"};
+
+    /** The Ash Regent: his letter, the way there, his field where you stand, the fight or a later part of it, or none of it yet. */
+    private static int regent(CommandSourceStack source, String what) throws CommandSyntaxException {
+        ServerPlayer player = Cmd.player(source);
+        ServerLevel level = source.getServer().overworld();
+        com.noirm.regent.AshField field = com.noirm.regent.AshField.of(level);
+        switch (what) {
+            case "letter" -> com.noirm.regent.Regent.call(player);
+            case "undo" -> com.noirm.regent.Regent.forget(level);
+            case "go", "here" -> {
+                if (player.level() != level) {
+                    return Cmd.fail(source, "command.noirm.event.cant");
+                }
+                com.noirm.regent.Regent.forget(level);
+                if (what.equals("here")) {
+                    field.place(player.blockPosition());
+                }
+                com.noirm.regent.Regent.open(player);
+            }
+            default -> {
+                com.noirm.regent.Regent.Part part = switch (what) {
+                    case "guardian" -> com.noirm.regent.Regent.Part.GUARDIAN;
+                    case "sky" -> com.noirm.regent.Regent.Part.SKY;
+                    case "colossus" -> com.noirm.regent.Regent.Part.COLOSSUS;
+                    case "last" -> com.noirm.regent.Regent.Part.LAST;
+                    default -> com.noirm.regent.Regent.Part.FAN;
+                };
+                if (!com.noirm.regent.Regent.skipTo(player, part)) {
+                    return Cmd.fail(source, "command.noirm.event.regent.none");
+                }
+            }
+        }
+        net.minecraft.core.BlockPos at = field.centre(level);
+        return Cmd.ok(source, "command.noirm.event.regent", at.getX(), at.getZ());
     }
 
     /** The masked man comes to the nearest village (or to where you stand): now, or in some days. */

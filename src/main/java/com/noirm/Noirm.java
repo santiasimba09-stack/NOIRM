@@ -30,6 +30,7 @@ public final class Noirm {
         com.noirm.summon.SummonRegistry.register(modBus); // contract scrolls and toad oil (docs/WAVE_JIRAIYA.md)
         com.noirm.jiraiya.JiraiyaItems.register(modBus); // Jiraiya's items (docs/WAVE_JIRAIYA.md)
         com.noirm.clanlife.ClanRegistry.register(modBus); // the great clans' life (docs/WAVE_BOTH_EYES.md)
+        com.noirm.regent.Ash.register(modBus); // the Ash Regent and what he pulls out of the sky (docs/WAVE_BOTH_EYES.md)
         com.noirm.aburame.AburameRegistry.register(modBus); // the Aburame: swarms, hives, jars, wild insects (docs/ABURAME.md)
         NoirmItems.register(modBus);
         com.noirm.gear.NoirmGear.register(modBus);
