@@ -40,11 +40,8 @@ import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
-import java.util.ArrayList;
 import java.util.Comparator;
-import java.util.List;
 import java.util.Map;
-import java.util.WeakHashMap;
 
 /**
  * What the Mangekyō's eye abilities do (the jutsu behaviors {@code amaterasu}, {@code tsukuyomi},
@@ -54,14 +51,11 @@ import java.util.WeakHashMap;
  */
 @Mod.EventBusSubscriber(modid = Noirm.MOD_ID)
 public final class MangekyoAbilities {
-    /** Black flames: damage per second (× power) comes from the JSON; they burn this long at least once lit. */
-    public static final int AMATERASU_MIN_TICKS = 60;
-    /** Black flames left on the ground last this long (and burn whoever walks in). */
-    public static final int FLAME_PATCH_TICKS = 160;
-    public static final int MAX_FLAME_PATCHES = 16;
     /** Tsukuyomi: share of the target's max health taken as mental damage (× power, at most 2×), capped. */
     public static final float TSUKUYOMI_HEALTH_SHARE = 0.25f;
     public static final float TSUKUYOMI_MAX_DAMAGE = 60f;
+    /** And this share of the chakra they have left. */
+    public static final float TSUKUYOMI_CHAKRA_SHARE = 0.5f;
     /** A player must be looking within this angle of the caster to be caught (eye contact). */
     public static final double EYE_CONTACT_DEGREES = 60;
     /** Kamui's warp sends a target this far away (blocks, random direction). */
@@ -79,128 +73,53 @@ public final class MangekyoAbilities {
     /** Izanagi restores at least this share of max health. */
     public static final float IZANAGI_MIN_HEALTH = 0.3f;
 
-    private static final Vfx.Palette BLACK_FLAME = new Vfx.Palette(0x40204A, 0x14001C, 0x000000, 0x5A0A6A);
     private static final Vfx.Palette ILLUSION = new Vfx.Palette(0xFFE0E0, 0xD00010, 0x050000, 0x200000);
     private static final Vfx.Palette WARP = new Vfx.Palette(0xF0F0FF, 0x2A2A40, 0x050510, 0x9090C0);
-
-    private record Burn(Entity owner, float dps, long until) {}
-
-    private record Patch(ServerLevel level, Vec3 center, float radius, long until, float dps, Entity owner) {}
 
     private record Control(LivingEntity owner, long until) {}
 
     private record Armed(long until, float health, Vec3 pos) {}
 
-    private static final Map<LivingEntity, Burn> BURNING = new WeakHashMap<>();
-    private static final List<Patch> PATCHES = new ArrayList<>();
-    private static final Map<LivingEntity, Long> PHASED = new WeakHashMap<>();
-    private static final Map<Mob, Control> CONTROLLED = new WeakHashMap<>();
-    private static final Map<LivingEntity, Armed> IZANAGI = new WeakHashMap<>();
+    private static final Map<LivingEntity, Long> PHASED = com.noirm.data.BodyMaps.weak();
+    private static final Map<Mob, Control> CONTROLLED = com.noirm.data.BodyMaps.weak();
+    private static final Map<LivingEntity, Armed> IZANAGI = com.noirm.data.BodyMaps.weak();
 
     private MangekyoAbilities() {}
 
     // ---------------------------------------------------------------- Amaterasu
 
-    /** Black flames where you look: on the creature you're looking at, or on the ground there. */
+    /**
+     * Black flames where you look: on the creature you're looking at, or on the ground there ({@link BlackFire}). Crouching,
+     * the eye that lit them puts its own out again.
+     */
     public static void amaterasu(JutsuContext ctx) {
         LivingEntity caster = ctx.caster();
         JutsuDefinition.Params p = ctx.params();
+        if (caster instanceof Player && EyeWheel.second(caster)) {
+            int out = BlackFire.putOut(ctx.level(), caster.position(), BlackFire.PUT_OUT_RANGE, caster);
+            message(caster, Component.translatable(out > 0 ? "message.noirm.mangekyo.flames_out" : "message.noirm.mangekyo.no_flames"));
+            return;
+        }
         float dps = p.damage() * ctx.power() * Mangekyo.powerScale(caster);
         LivingEntity target = lookTarget(caster, p.range(), 8);
         Vec3 eye = caster.getEyePosition();
         Vec3 at;
         if (target != null) {
-            ignite(target, caster, dps, p.duration());
+            BlackFire.ignite(target, caster, dps, p.duration());
             at = target.position().add(0, target.getBbHeight() * 0.5, 0);
         } else {
             HitResult hit = ctx.level().clip(new ClipContext(eye, eye.add(ctx.look().scale(p.range())),
                     ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, caster));
-            at = hit.getLocation();
-            addPatch(ctx.level(), at, p.radius(), dps, caster);
+            at = hit.getLocation().subtract(ctx.look().scale(0.2));
+            BlackFire.light(ctx.level(), at, p.radius(), caster);
         }
         // A black streak from the eye, then the flames bloom.
-        Vfx.line(ctx.level(), eye, at, BLACK_FLAME, 0.12f);
+        Vfx.line(ctx.level(), eye, at, BlackFire.PALETTE, 0.12f);
         Vfx.burst(ctx.level(), Vfx.smoke(0x050008, 0.9f, 30), at, 16, 0.5, 0.03);
         Vfx.burst(ctx.level(), Vfx.glow(0x5A0A6A, 0x000000, 0.8f, 0.2f, 14), at, 6, 0.4, 0.02);
-        bleed(caster);
-        sound(caster, com.noirm.sound.NoirmSounds.FIRE_ROAR.get(), 1f, 0.63f);
-        sound(caster, SoundEvents.SOUL_ESCAPE, 1.2f, 0.5f);
+        glint(caster);
+        sound(caster, com.noirm.sound.NoirmSounds.EYE_BLACK_FIRE.get(), 1.3f, 1f);
         Mangekyo.addStrain(caster, MangekyoAbility.AMATERASU.strain());
-    }
-
-    /** Sets {@code target} ablaze in black flames (water doesn't put them out). */
-    public static void ignite(LivingEntity target, Entity owner, float dps, int ticks) {
-        long until = target.level().getGameTime() + Math.max(AMATERASU_MIN_TICKS, ticks);
-        Burn old = BURNING.get(target);
-        if (old == null || old.until() < until || old.dps() < dps) {
-            BURNING.put(target, new Burn(owner, Math.max(dps, old == null ? 0 : old.dps()), Math.max(until, old == null ? 0 : old.until())));
-        }
-    }
-
-    public static boolean isBurning(LivingEntity entity) {
-        Burn burn = BURNING.get(entity);
-        return burn != null && burn.until() > entity.level().getGameTime();
-    }
-
-    private static void addPatch(ServerLevel level, Vec3 at, float radius, float dps, Entity owner) {
-        if (PATCHES.size() >= MAX_FLAME_PATCHES) {
-            PATCHES.remove(0);
-        }
-        PATCHES.add(new Patch(level, at, Math.max(1f, radius), level.getGameTime() + FLAME_PATCH_TICKS, dps, owner));
-    }
-
-    public static int flamePatches() {
-        return PATCHES.size();
-    }
-
-    private static void tickBurn(LivingEntity entity) {
-        Burn burn = BURNING.get(entity);
-        if (burn == null) {
-            return;
-        }
-        long now = entity.level().getGameTime();
-        if (now > burn.until() || !entity.isAlive()) {
-            BURNING.remove(entity);
-            return;
-        }
-        if (entity.level() instanceof ServerLevel level) {
-            if (entity.tickCount % 2 == 0) {
-                Vec3 at = entity.position().add(0, entity.getBbHeight() * 0.4, 0);
-                Vfx.burst(level, Vfx.smoke(0x030005, 0.55f, 18), at, 3, entity.getBbWidth() * 0.4, 0.04);
-                Vfx.burst(level, Vfx.glow(0x3A0A4A, 0x000000, 0.35f, 0.1f, 8), at, 1, entity.getBbWidth() * 0.3, 0.02);
-            }
-            if ((now - burn.until()) % 20 == 0) {
-                Entity owner = burn.owner();
-                DamageSource source = owner != null ? level.damageSources().indirectMagic(owner, owner) : level.damageSources().magic();
-                entity.invulnerableTime = 0;
-                entity.hurt(source, burn.dps());
-                if (entity.tickCount % 40 == 0) {
-                    level.playSound(null, entity.getX(), entity.getY(), entity.getZ(), SoundEvents.FIRE_AMBIENT, SoundSource.HOSTILE, 1f, 0.5f);
-                }
-            }
-        }
-    }
-
-    @SubscribeEvent
-    public static void serverTick(TickEvent.ServerTickEvent event) {
-        if (event.phase != TickEvent.Phase.END || PATCHES.isEmpty()) {
-            return;
-        }
-        PATCHES.removeIf(patch -> patch.level().getGameTime() > patch.until());
-        for (Patch patch : List.copyOf(PATCHES)) {
-            ServerLevel level = patch.level();
-            if (level.getGameTime() % 3 == 0) {
-                Vfx.burst(level, Vfx.smoke(0x030005, 0.7f, 22), patch.center().add(0, 0.3, 0), 4, patch.radius() * 0.5, 0.03);
-                Vfx.burst(level, Vfx.glow(0x3A0A4A, 0x000000, 0.4f, 0.1f, 10), patch.center().add(0, 0.2, 0), 2, patch.radius() * 0.4, 0.02);
-            }
-            if (level.getGameTime() % 10 == 0) {
-                for (LivingEntity entity : level.getEntitiesOfClass(LivingEntity.class,
-                        new net.minecraft.world.phys.AABB(patch.center(), patch.center()).inflate(patch.radius(), 1.5, patch.radius()),
-                        e -> e.isAlive() && !(patch.owner() instanceof LivingEntity o && JutsuEffects.isFriendly(o, e)))) {
-                    ignite(entity, patch.owner(), patch.dps(), AMATERASU_MIN_TICKS);
-                }
-            }
-        }
     }
 
     // ---------------------------------------------------------------- Tsukuyomi
@@ -247,9 +166,15 @@ public final class MangekyoAbilities {
             mob.setTarget(null);
             com.noirm.genjutsu.GenjutsuMinds.enter(caster, target, com.noirm.Noirm.id("mangekyo/tsukuyomi"), stun, null); // frozen in terror
         }
+        // Kakashi was three days in there and couldn't stand after it (ch. 142): the chakra goes with the will.
+        if (target instanceof Player player) {
+            com.noirm.player.ShinobiCapability.get(player).ifPresent(d -> d.tryConsumeChakra(d.getChakra() * TSUKUYOMI_CHAKRA_SHARE));
+        } else if (target instanceof com.noirm.entity.SparringNinja ninja) {
+            ninja.tryUseChakra(ninja.chakra() * TSUKUYOMI_CHAKRA_SHARE);
+        }
         target.invulnerableTime = 0;
-        com.noirm.combat.ChakraReinforcement.hurt(target, caster.damageSources().indirectMagic(caster, caster), damage,
-                com.noirm.combat.ChakraReinforcement.Kind.JUTSU);
+        Susanoo.through(() -> com.noirm.combat.ChakraReinforcement.hurt(target, caster.damageSources().indirectMagic(caster, caster), damage,
+                com.noirm.combat.ChakraReinforcement.Kind.JUTSU)); // by the eyes: no Susanoo stops it
         if (target instanceof ServerPlayer player) {
             // The red-and-black world (data/noirm/genjutsu/tsukuyomi.json); the old red wash if it's missing.
             if (!com.noirm.genjutsu.GenjutsuMinds.enter(caster, target, com.noirm.Noirm.id("mangekyo/tsukuyomi"), stun + 40, null)) {
@@ -263,7 +188,7 @@ public final class MangekyoAbilities {
             Vfx.burst(level, Vfx.ring(0x100000, 4.5f, 26), target.position().add(0, 0.1, 0), 1, 0, 0);
             Vfx.line(level, caster.getEyePosition(), target.getEyePosition(), ILLUSION, 0.06f);
         }
-        bleed(caster);
+        glint(caster);
         sound(target, com.noirm.sound.NoirmSounds.GENJUTSU.get(), 1f, 0.71f);
         sound(target, SoundEvents.WARDEN_HEARTBEAT, 1.5f, 0.5f);
         message(caster, Component.translatable("message.noirm.genjutsu.caught", target.getDisplayName()));
@@ -364,15 +289,24 @@ public final class MangekyoAbilities {
 
     // ---------------------------------------------------------------- Kotoamatsukami
 
-    /** Rewrites a creature's will: for {@code duration} ticks it fights on your side. Not players. */
+    /**
+     * Rewrites a will, for good: a ninja joins your crew, any other creature is yours. Once a Minecraft year (Shisui's own
+     * eye needed ten, ch. 550; config {@code eyes.kotoamatsukamiRestDays}). A player's will stays theirs: for a while their
+     * friends look like enemies to them. An NPC's holds for {@code duration} ticks.
+     */
     public static void kotoamatsukami(JutsuContext ctx) {
         LivingEntity caster = ctx.caster();
         LivingEntity target = lookTarget(caster, ctx.params().range(), 8);
+        com.noirm.player.ShinobiData data = caster instanceof Player p ? com.noirm.player.ShinobiCapability.get(p).orElse(null) : null;
+        long rests = data == null || ((Player) caster).getAbilities().instabuild ? 0 : kotoRest(data.eyes(), caster.level());
+        if (rests > 0) {
+            message(caster, Component.translatable("message.noirm.mangekyo.koto.rests", rests));
+            return;
+        }
         if (target instanceof Player player && facing(player, caster) && !Mangekyo.isActive(player)) {
-            // A player's will can't be rewritten, but their eyes can be: for a while, their friends look like enemies.
             int ticks = Math.round(ctx.params().duration() * 0.25f * Mth.clamp(Mangekyo.powerScale(caster), 0.5f, 1.5f));
             if (com.noirm.genjutsu.GenjutsuMinds.enter(caster, player, ctx.id(), ticks, null)) {
-                Mangekyo.addStrain(caster, MangekyoAbility.KOTOAMATSUKAMI.strain());
+                spentKoto(caster, data);
                 message(caster, Component.translatable("message.noirm.genjutsu.caught", player.getDisplayName()));
                 return;
             }
@@ -381,9 +315,40 @@ public final class MangekyoAbilities {
             message(caster, Component.translatable(target == null ? "message.noirm.genjutsu.no_target" : "message.noirm.mangekyo.koto.not_a_mind"));
             return;
         }
-        int ticks = Math.round(ctx.params().duration() * Mth.clamp(Mangekyo.powerScale(caster), 0.5f, 1.5f));
-        control(mob, caster, ticks);
+        if (caster instanceof Player player) {
+            rewrite(mob, player);
+        } else {
+            control(mob, caster, Math.round(ctx.params().duration() * Mth.clamp(Mangekyo.powerScale(caster), 0.5f, 1.5f)));
+        }
+        spentKoto(caster, data);
+    }
+
+    private static final String KOTO_TAG = "NoirmKoto";
+
+    /** Days until {@code eyes} can rewrite a will again (0: now). */
+    public static long kotoRest(EyeData eyes, net.minecraft.world.level.Level level) {
+        long day = eyes.arts().kotoDay();
+        return day < 0 ? 0 : Math.max(0, day + com.noirm.config.NoirmConfig.KOTO_REST_DAYS.get() - level.getDayTime() / 24000L);
+    }
+
+    private static void spentKoto(LivingEntity caster, com.noirm.player.ShinobiData data) {
+        if (data != null) {
+            data.eyes().arts().setKotoDay(caster.level().getDayTime() / 24000L);
+            data.markPowersDirty();
+        }
         Mangekyo.addStrain(caster, MangekyoAbility.KOTOAMATSUKAMI.strain());
+    }
+
+    /** {@code mob} is {@code owner}'s from now on: a ninja in the crew, anything else at their side (public for tests). */
+    public static void rewrite(Mob mob, Player owner) {
+        control(mob, owner, Integer.MAX_VALUE);
+        mob.setPersistenceRequired();
+        if (mob instanceof com.noirm.entity.SparringNinja ninja && ninja.recruitable() && Crew.recruit(owner, ninja)) {
+            CONTROLLED.remove(mob); // the crew's own loyalty does the rest
+            return;
+        }
+        mob.getPersistentData().putUUID(KOTO_TAG, owner.getUUID());
+        CONTROLLED.put(mob, new Control(owner, Long.MAX_VALUE));
     }
 
     /** {@code mob} serves {@code owner} for {@code ticks} (public for tests). */
@@ -420,6 +385,9 @@ public final class MangekyoAbilities {
             return;
         }
         LivingEntity owner = control.owner();
+        if (control.until() == Long.MAX_VALUE && mob.getTarget() == null && mob.distanceToSqr(owner) > 100) {
+            mob.getNavigation().moveTo(owner, 1.1); // at your side for good
+        }
         LivingEntity current = mob.getTarget();
         if (current == null || !current.isAlive() || Crew.sameSide(owner, current)) {
             LivingEntity foe = mob.level().getEntitiesOfClass(LivingEntity.class, mob.getBoundingBox().inflate(16),
@@ -480,7 +448,7 @@ public final class MangekyoAbilities {
         Vec3 from = entity.position();
         entity.setHealth(Math.max(armed.health(), entity.getMaxHealth() * IZANAGI_MIN_HEALTH));
         entity.clearFire();
-        BURNING.remove(entity);
+        BlackFire.douse(entity);
         entity.teleportTo(armed.pos().x, armed.pos().y, armed.pos().z);
         entity.setDeltaMovement(Vec3.ZERO);
         if (entity.level() instanceof ServerLevel level) {
@@ -501,11 +469,16 @@ public final class MangekyoAbilities {
         if (entity.level().isClientSide()) {
             return;
         }
-        if (!BURNING.isEmpty()) {
-            tickBurn(entity);
-        }
-        if (entity instanceof Mob mob && !CONTROLLED.isEmpty()) {
-            tickControl(mob);
+        if (entity instanceof Mob mob) {
+            if (mob.tickCount % 40 == 7 && !CONTROLLED.containsKey(mob) && mob.getPersistentData().hasUUID(KOTO_TAG)) {
+                Player owner = mob.level().getPlayerByUUID(mob.getPersistentData().getUUID(KOTO_TAG));
+                if (owner != null) {
+                    CONTROLLED.put(mob, new Control(owner, Long.MAX_VALUE)); // it came back into the world still rewritten
+                }
+            }
+            if (!CONTROLLED.isEmpty()) {
+                tickControl(mob);
+            }
         }
         if (entity.tickCount % 4 == 0 && entity.level() instanceof ServerLevel level) {
             if (isPhased(entity)) {
@@ -520,11 +493,19 @@ public final class MangekyoAbilities {
 
     // ---------------------------------------------------------------- helpers
 
-    /** Blood from the eye: the Mangekyō's price, visible to everyone. */
-    public static void bleed(LivingEntity caster) {
+    /**
+     * The eye that gives the art catches the light: a small red glint, for everyone but the caster (it would hang in their
+     * own view). The price shows on the skin instead: {@code client/eyes/EyeMarks}.
+     */
+    public static void glint(LivingEntity caster) {
         if (caster.level() instanceof ServerLevel level) {
-            Vfx.burst(level, new net.minecraft.core.particles.DustParticleOptions(new org.joml.Vector3f(0.6f, 0f, 0f), 0.6f),
-                    caster.getEyePosition().add(0, -0.1, 0), 4, 0.08, 0);
+            Vec3 at = caster.getEyePosition().add(caster.getViewVector(1f).scale(0.32));
+            for (net.minecraft.server.level.ServerPlayer seer : level.players()) {
+                if (seer != caster && seer.distanceToSqr(at) < 48 * 48) {
+                    level.sendParticles(seer, Vfx.glow(0xFFE0E0, 0xE00018, 0.22f, 0.02f, 7), false, at.x, at.y, at.z, 1, 0, 0, 0, 0);
+                    level.sendParticles(seer, Vfx.spark(0xFF3040, 0.07f, 7), false, at.x, at.y, at.z, 3, 0.03, 0.02, 0.03, 0.05);
+                }
+            }
         }
     }
 
@@ -569,7 +550,8 @@ public final class MangekyoAbilities {
 
     /** Clears every lingering effect (tests). */
     public static void reset(LivingEntity entity) {
-        BURNING.remove(entity);
+        BlackFire.douse(entity);
+        MangekyoArts.reset(entity);
         PHASED.remove(entity);
         IZANAGI.remove(entity);
         if (entity instanceof Mob mob) {

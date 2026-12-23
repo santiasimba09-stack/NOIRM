@@ -22,8 +22,8 @@ import net.minecraftforge.fml.common.Mod;
  * <ul>
  *   <li><b>Awakening:</b> a dark red flash and the eye's pattern revealed, huge and turning
  *       (the Eternal Mangekyō shows both patterns merging).</li>
- *   <li><b>Strain:</b> the vision darkens from the edges as the strain grows (from 10), heavier
- *       past each threshold; blind, only a dim hole in the middle remains.</li>
+ *   <li><b>Strain:</b> the edges of sight go dark from {@link #DARK_STRAIN}, on top of the blur that starts at 60
+ *       ({@code eyes/SharinganBlur}); blind, only a dim hole in the middle remains.</li>
  *   <li><b>Tsukuyomi:</b> caught in one, the world turns red and black for a while.</li>
  * </ul>
  */
@@ -35,6 +35,9 @@ public final class MangekyoEffects {
     private static final int REVEAL_TICKS = 80;
 
     private static int revealAge = -1;
+    private static final int OPEN_TICKS = 15;
+    private static int openAge = -1;
+    private static int openPattern;
     private static int revealPattern;
     private static int revealDonor = -1;
     private static int tsukuyomiLeft;
@@ -48,7 +51,7 @@ public final class MangekyoEffects {
         revealDonor = donor;
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.player != null) {
-            minecraft.player.playSound(SoundEvents.WARDEN_HEARTBEAT, 1f, 0.6f);
+            minecraft.player.playSound(SoundEvents.WARDEN_HEARTBEAT, (1f) * com.noirm.client.eyes.EyeVolume.scale(), 0.6f);
         }
     }
 
@@ -65,6 +68,9 @@ public final class MangekyoEffects {
         if (revealAge >= 0 && ++revealAge > REVEAL_TICKS) {
             revealAge = -1;
         }
+        if (openAge >= 0 && ++openAge > OPEN_TICKS) {
+            openAge = -1;
+        }
         if (tsukuyomiLeft > 0) {
             tsukuyomiLeft--;
         }
@@ -72,12 +78,29 @@ public final class MangekyoEffects {
 
     static void reset() {
         revealAge = -1;
+        openAge = -1;
         tsukuyomiLeft = 0;
     }
 
+    /** The edges of sight start to go dark at this strain (question 181). */
+    public static final float DARK_STRAIN = 80f;
+
     /** How dark the edges get for {@code strain} (0..1); 1 = blind. */
     public static float strainDarkness(float strain) {
-        return Mth.clamp((strain - 10f) / (Mangekyo.MAX_STRAIN - 10f), 0f, 1f);
+        return strain < DARK_STRAIN ? 0f : Mth.clamp(0.15f + 0.6f * (strain - DARK_STRAIN) / (Mangekyo.MAX_STRAIN - DARK_STRAIN), 0f, 1f);
+    }
+
+    /** The pattern spins open (its key, or the eyes opening with it): a dark flash, the whirl, a beat like a heart. */
+    public static void onOpened(int pattern, boolean opened) {
+        if (revealAge >= 0) {
+            return; // the awakening has its own
+        }
+        openAge = opened ? 0 : -1;
+        openPattern = pattern;
+        Minecraft minecraft = Minecraft.getInstance();
+        if (opened && minecraft.player != null) {
+            minecraft.player.playSound(SoundEvents.WARDEN_HEARTBEAT, (0.9f) * com.noirm.client.eyes.EyeVolume.scale(), 0.8f);
+        }
     }
 
     static void render(ForgeGui gui, GuiGraphics graphics, float partialTick, int width, int height) {
@@ -91,6 +114,9 @@ public final class MangekyoEffects {
         }
         if (tsukuyomiLeft > 0) {
             drawTsukuyomi(graphics, width, height, partialTick);
+        }
+        if (openAge >= 0) {
+            drawOpening(graphics, width, height, partialTick);
         }
         if (revealAge >= 0) {
             drawReveal(graphics, width, height, partialTick);
@@ -141,6 +167,15 @@ public final class MangekyoEffects {
         graphics.pose().scale(6f, 6f, 1f);
         graphics.drawCenteredString(Minecraft.getInstance().font, "●", 0, -4, (Math.round(200 * strength) << 24) | 0xFF1020);
         graphics.pose().popPose();
+    }
+
+    private static void drawOpening(GuiGraphics graphics, int width, int height, float partialTick) {
+        float t = (openAge + partialTick) / OPEN_TICKS, left = 1f - t;
+        if (com.noirm.impact.FeelSettings.flashes()) {
+            graphics.fill(0, 0, width, height, (Math.round(150 * left * left) << 24) | 0x140004);
+        }
+        int size = Math.round(Math.min(width, height) * (0.30f + 0.55f * t * t));
+        drawPattern(graphics, width / 2f, height / 2f, size, openPattern, 560f * (1f - left * left * left), 0.5f * Math.min(1f, left * 1.6f));
     }
 
     private static void drawReveal(GuiGraphics graphics, int width, int height, float partialTick) {

@@ -19,6 +19,10 @@ public final class ClientEyes {
                         : net.minecraft.client.Minecraft.getInstance().level.getGameTime();
             }
         }
+        boolean was = state.mangekyo() && state.active() && !state.shut(), is = next.mangekyo() && next.active() && !next.shut();
+        if (was != is) {
+            com.noirm.client.MangekyoEffects.onOpened(next.pattern(), is);
+        }
         state = next;
     }
 

@@ -12,7 +12,8 @@
     "RangedAttributeMixin"
   ],
   "client": [
-    "AbstractClientPlayerMixin"
+    "AbstractClientPlayerMixin",
+    "CameraMixin"
   ],
   "injectors": {
     "defaultRequire": 1

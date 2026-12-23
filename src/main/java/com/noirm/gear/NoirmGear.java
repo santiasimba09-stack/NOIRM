@@ -220,6 +220,8 @@ public final class NoirmGear {
             DeferredRegister.create(ForgeRegistries.RECIPE_SERIALIZERS, Noirm.MOD_ID);
     public static final RegistryObject<net.minecraft.world.item.crafting.RecipeSerializer<CapeSewingRecipe>> CAPE_SEWING =
             SERIALIZERS.register("cape_sewing", () -> new net.minecraft.world.item.crafting.SimpleCraftingRecipeSerializer<>(CapeSewingRecipe::new));
+    public static final RegistryObject<net.minecraft.world.item.crafting.RecipeSerializer<com.noirm.dojutsu.ColourSealRecipe>> COLOUR_SEALING =
+            SERIALIZERS.register("colour_sealing", () -> new net.minecraft.world.item.crafting.SimpleCraftingRecipeSerializer<>(com.noirm.dojutsu.ColourSealRecipe::new));
 
     /** The v0.3 clan wear, in creative-tab order. */
     public static List<RegistryObject<Item>> clanWear() {

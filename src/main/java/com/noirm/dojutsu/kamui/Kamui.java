@@ -184,14 +184,15 @@ public final class Kamui {
             MangekyoAbilities.kamui(ctx);
             return;
         }
-        LivingEntity target = lock != null ? lock.target : MangekyoAbilities.lookTarget(caster, ctx.params().range(), 10);
+        LivingEntity target = lock != null ? lock.target : com.noirm.dojutsu.EyeWheel.picked(caster) ? null // from the wheel: yourself
+                : MangekyoAbilities.lookTarget(caster, ctx.params().range(), 10);
         KamuiVortex vortex = lock == null ? null : lock.vortex;
         float charge = ctx.charge();
         if (target == null || !target.isAlive()) {
             if (vortex != null) {
                 vortex.collapse();
             }
-            if (player.isShiftKeyDown() && charge >= 0.999f) {
+            if (com.noirm.dojutsu.EyeWheel.second(player) && charge >= 0.999f) {
                 // Kakashi's own warp (ch. 608): slow, but it works.
                 boolean leaving = KamuiSpace.inside(player);
                 boolean moved = leaving ? KamuiSpace.leave(player) : KamuiSpace.enter(player);
@@ -238,7 +239,7 @@ public final class Kamui {
             }
         }
         Mangekyo.addStrain(caster, MangekyoAbility.KAMUI.strain() + 1f, EyeSide.LEFT);
-        MangekyoAbilities.bleed(caster);
+        MangekyoAbilities.glint(caster);
     }
 
     /** A partial warp: a piece of the target is gone (damage and posture grow with how close the charge came). */
@@ -426,7 +427,7 @@ public final class Kamui {
         if (!(ctx.caster() instanceof ServerPlayer player)) {
             return;
         }
-        if (player.isShiftKeyDown()) {
+        if (com.noirm.dojutsu.EyeWheel.second(player)) {
             openStore(player);
             return;
         }

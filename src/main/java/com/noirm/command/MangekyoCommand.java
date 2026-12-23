@@ -10,6 +10,7 @@ import com.noirm.dojutsu.EyeData;
 import com.noirm.dojutsu.Mangekyo;
 import com.noirm.dojutsu.MangekyoAbility;
 import com.noirm.dojutsu.MangekyoNpcs;
+import com.noirm.dojutsu.MangekyoPattern;
 import com.noirm.dojutsu.MangekyoTransplant;
 import com.noirm.dojutsu.Sharingan;
 import com.noirm.entity.SparringNinja;
@@ -64,7 +65,17 @@ public final class MangekyoCommand {
                         .then(Commands.literal("eye").then(Commands.argument("tomoe", IntegerArgumentType.integer(1, 3))
                                 .executes(ctx -> give(ctx.getSource(), MangekyoTransplant.EyeInfo.sharingan(IntegerArgumentType.getInteger(ctx, "tomoe"), "")))))
                         .then(Commands.literal("eyes").executes(ctx -> giveMangekyoEyes(ctx.getSource())))
-                        .then(Commands.literal("npc").executes(ctx -> npc(ctx.getSource())))));
+                        .then(Commands.literal("susanoo")
+                                .then(Commands.literal("raise").executes(ctx -> raise(ctx.getSource())))
+                                .then(Commands.literal("color").then(Commands.argument("hex", StringArgumentType.word())
+                                        .executes(ctx -> color(ctx.getSource(), StringArgumentType.getString(ctx, "hex")))))
+                                .then(Commands.argument("xp", IntegerArgumentType.integer(0, 100000))
+                                        .executes(ctx -> susanoo(ctx.getSource(), IntegerArgumentType.getInteger(ctx, "xp")))))
+                        .then(Commands.literal("npc").executes(ctx -> npc(ctx.getSource(), null))
+                                .then(Commands.argument("who", StringArgumentType.word())
+                                        .suggests((ctx, b) -> net.minecraft.commands.SharedSuggestionProvider.suggest(java.util.Arrays.stream(
+                                                MangekyoPattern.values()).map(MangekyoPattern::canon).filter(java.util.Objects::nonNull), b))
+                                        .executes(ctx -> npc(ctx.getSource(), StringArgumentType.getString(ctx, "who")))))));
     }
 
     private static ShinobiData data(CommandSourceStack source) throws CommandSyntaxException {
@@ -168,7 +179,43 @@ public final class MangekyoCommand {
                 MangekyoAbility.roll(random, left), Mangekyo.SUSANOO_COLORS[random.nextInt(Mangekyo.SUSANOO_COLORS.length)], 0f, "?"));
     }
 
-    private static int npc(CommandSourceStack source) throws CommandSyntaxException {
+    private static int susanoo(CommandSourceStack source, int xp) throws CommandSyntaxException {
+        ShinobiData data = data(source);
+        data.eyes().arts().setSusanooXp(xp);
+        data.markPowersDirty();
+        return 1;
+    }
+
+    private static int color(CommandSourceStack source, String hex) throws CommandSyntaxException {
+        ShinobiData data = data(source);
+        if (!hex.matches("[0-9a-fA-F]{6}") || !data.eyes().hasMangekyo()) {
+            source.sendFailure(Component.translatable("command.noirm.mangekyo.cannot"));
+            return 0;
+        }
+        data.eyes().setSusanooColor(Math.max(1, Integer.parseInt(hex, 16)));
+        data.markPowersDirty();
+        return 1;
+    }
+
+    /** Raises the Susanoo now, or lets it go. */
+    private static int raise(CommandSourceStack source) throws CommandSyntaxException {
+        ServerPlayer player = source.getPlayerOrException();
+        if (com.noirm.dojutsu.Susanoo.isActive(player)) {
+            com.noirm.dojutsu.Susanoo.dismiss(player);
+            return 1;
+        }
+        if (!data(source).eyes().hasMangekyo()) {
+            source.sendFailure(Component.translatable("command.noirm.mangekyo.none"));
+            return 0;
+        }
+        data(source).eyes().arts().setShut(false);
+        data(source).eyes().setActive(true);
+        PowerVisuals.broadcast(player);
+        return com.noirm.dojutsu.Susanoo.summon(player, 1f) ? 1 : 0;
+    }
+
+    private static int npc(CommandSourceStack source, String who) throws CommandSyntaxException {
+        MangekyoPattern pattern = who == null ? null : MangekyoPattern.byCanon(who);
         ServerPlayer player = source.getPlayerOrException();
         var clan = WorldClans.get(source.getServer()).find("uchiha").orElse(null);
         SparringNinja ninja = NoirmEntities.SPARRING_NINJA.get().create(source.getLevel());
@@ -177,9 +224,13 @@ public final class MangekyoCommand {
         }
         var at = player.position().add(player.getLookAngle().multiply(4, 0, 4));
         ninja.moveTo(at.x, player.getY(), at.z, player.getYRot() + 180, 0);
+        ninja.setYHeadRot(ninja.getYRot());
         ninja.joinClan(clan);
         ninja.setSharinganStage(EyeData.MAX_STAGE);
-        MangekyoNpcs.makeMangekyo(ninja, player.getRandom());
+        MangekyoNpcs.makeMangekyo(ninja, player.getRandom(), pattern == null ? MangekyoPattern.roll(player.getRandom()) : pattern);
+        if (who != null) {
+            com.noirm.living.history.NamedUchiha.dress(ninja, who);
+        }
         source.getLevel().addFreshEntity(ninja);
         return 1;
     }

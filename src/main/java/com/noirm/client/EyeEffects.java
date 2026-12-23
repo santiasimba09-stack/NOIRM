@@ -96,7 +96,7 @@ public final class EyeEffects {
         flickerTier = tier;
         Minecraft minecraft = Minecraft.getInstance();
         if (tier >= 3 && minecraft.player != null) {
-            minecraft.player.playSound(SoundEvents.WARDEN_HEARTBEAT, 0.5f, 1.2f);
+            minecraft.player.playSound(SoundEvents.WARDEN_HEARTBEAT, (0.5f) * com.noirm.client.eyes.EyeVolume.scale(), 1.2f);
         }
     }
 
@@ -137,7 +137,7 @@ public final class EyeEffects {
         beatAge = 0;
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.player != null) {
-            minecraft.player.playSound(SoundEvents.WARDEN_HEARTBEAT, 0.8f, 1.4f);
+            minecraft.player.playSound(SoundEvents.WARDEN_HEARTBEAT, (0.8f) * com.noirm.client.eyes.EyeVolume.scale(), 1.4f);
         }
     }
 

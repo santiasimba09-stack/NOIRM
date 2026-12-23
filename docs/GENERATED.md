@@ -44,6 +44,10 @@ Paths are under `src/main/resources/` unless they start with `docs/`.
 | `textures/entity/aburame/`, Aburame items, blocks, models | `tools/aburamegen/gen_art.py` | Rerun. |
 | `data/noirm/jutsu/aburame/`, `clans/aburame.json` perks, recipes, loot tables, Aburame lang keys | `tools/aburamegen/gen_jutsu.py`, `clan_perks.py`, `gen_data.py`, `lang.py` | Rerun the script that owns the file. |
 | Mangekyō patterns, eye icons | `tools/eyegen/gen_eyes.py` | Rerun. |
+| The skin round the eyes (strain, veins, tear), the eye glow, the tomoe discs | `tools/eyegen/gen_eye_marks.py` | Rerun. |
+| Black flames (block textures, models, particle) | `tools/eyegen/gen_black_fire.py` | Rerun. |
+| The colour seal's icon and model | `tools/eyegen/gen_colour_seal.py` | Rerun. |
+| `models/bb/susanoo.bbmodel` and its textures | `tools/susanoogen/gen_susanoo.py` | Rerun. Edited in Blockbench: the owner's file wins; stop running the generator. |
 | Gore decals | `tools/goregen/gen_gore.py` | Rerun. |
 | `textures/particle/`, `assets/noirm/particles/*.json` | `tools/vfxgen/gen_particles.py`, `gen_particles_kekkei_a.py`, `gen_spacetime.py` | Rerun. |
 | `textures/block/mokuton_*` | `tools/woodgen/gen_wood.py` | Rerun. |

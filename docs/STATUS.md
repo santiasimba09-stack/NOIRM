@@ -1,6 +1,6 @@
 # Project status
 
-_Last updated: 2026-12-23 · 0.54.0 (the Sharingan awakens) · protocol 69 (59 held for wave 6) · a short dashboard: history lives in
+_Last updated: 2026-12-23 · 0.55.0 (the Mangekyō and Susanoo) · protocol 70 (59 held for wave 6) · a short dashboard: history lives in
 
 [`status/history.md`](status/history.md) and [`CHANGELOG.md`](CHANGELOG.md)._
 
@@ -17,11 +17,15 @@ Inuzuka hound) on top of NOIRM APX 0.1 (= v0.18.0, the baseline). Details: [`CHA
 
 ## In progress
 
+- **The Mangekyō and Susanoo** (2026-12-23, v0.55.0, branch `claude/project-thread-5to2jb`): the first of three releases that
+  finish the eyes (owner, 2026-12-23: "finish the wave of the sharigan and byakugan, when done, come back to this"). Brief and
+  as built: [`WAVE_MANGEKYO.md`](WAVE_MANGEKYO.md). Next: 0.56.0 genjutsu, Izanagi and Izanami, the Naka shrine, Uchiha life;
+  0.57.0 the Byakugan and the Hyūga; then the character, close to vanilla with a bit of softness (the sculpted look was
+  turned down).
 - **The Sharingan wave** (2026-12-23, v0.54.0, branch `claude/project-thread-5to2jb`): the awakening scene, the kind route,
   moments for tomoe 2 and 3, the timing shock, the tomoe tree, the insight kit, copying with a ledger, Mirror Strike, the
   Eyes screen. Brief: [`WAVE_SHARINGAN.md`](WAVE_SHARINGAN.md). With it, a walk through the whole mod fixing what looked
-  wrong (2026-12-23). Next: the character creator's rebuild (110 questions answered 2026-12-22),
-  the character first, its screen in the wave after; then a clothing and weapons review.
+  wrong (2026-12-23).
 - **Needs a decision:** eight of the nine tailed beasts (all but Shukaku) still use the vanilla zoglin's body.
 - **Silent Killing** (2026-12-23, v0.53.0, branch `claude/project-thread-5to2jb`): positions, Shadow, the Hidden Mist with
   sound ripples, the water-clone vanish, Quiet End, the Eight Points, Zabuza with his camp and test. Brief:

@@ -4,6 +4,7 @@ import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.noirm.Noirm;
 import com.noirm.client.ClientPowers;
+import com.noirm.dojutsu.EyeSync;
 import com.noirm.dojutsu.SharinganAwakening;
 import com.noirm.impact.FeelSettings;
 import net.minecraft.client.Minecraft;
@@ -44,6 +45,24 @@ public final class SharinganBlur {
         return pressure < FROM ? 0f : 0.35f + 0.65f * Mth.clamp((pressure - FROM) / (SharinganAwakening.MAX_PRESSURE - FROM), 0f, 1f);
     }
 
+    /** An open Mangekyō takes this much of the world's colour (the owner: "a tiny bit"). */
+    private static final float MANGEKYO_GREY = 0.16f;
+    /** How far the Mangekyō's grey has come in. */
+    private static float open;
+
+    /** Worn eyes don't focus any more: from 60 strain, worse to the end; an Eternal Mangekyō never blurs. */
+    static float strained() {
+        var powers = ClientPowers.get();
+        if (powers == null || !powers.mangekyo() || powers.eternal() || powers.blind() || powers.mangekyoStrain() < BLUR_STRAIN) {
+            return 0f;
+        }
+        float worn = (powers.mangekyoStrain() - BLUR_STRAIN) / (100f - BLUR_STRAIN);
+        return (0.14f + 0.30f * worn) * (powers.eyesActive() ? 1f : 0.6f);
+    }
+
+    /** The strain at which sight begins to blur (question 181). */
+    static final float BLUR_STRAIN = 60f;
+
     private static float pressure() {
         var powers = ClientPowers.get();
         return powers == null || powers.sharinganStage() > 0 ? 0f : powers.sharinganPressure();
@@ -58,9 +77,9 @@ public final class SharinganBlur {
     @SubscribeEvent
     public static void heart(TickEvent.ClientTickEvent event) {
         Minecraft mc = Minecraft.getInstance();
-        if (event.phase == TickEvent.Phase.END && mc.player != null && !mc.isPaused() && level > 0.2f
+        if (event.phase == TickEvent.Phase.END && mc.player != null && !mc.isPaused() && wanted(pressure()) > 0f && level > 0.2f
                 && System.currentTimeMillis() % BEAT_MS < 50) {
-            mc.player.playSound(SoundEvents.WARDEN_HEARTBEAT, 0.35f + 0.4f * level, 1.05f);
+            mc.player.playSound(SoundEvents.WARDEN_HEARTBEAT, (0.35f + 0.4f * level) * com.noirm.client.eyes.EyeVolume.scale(), 1.05f);
         }
     }
 
@@ -73,13 +92,16 @@ public final class SharinganBlur {
         long now = System.currentTimeMillis();
         float dt = Math.min(200, now - lastFrame) / 1000f;
         lastFrame = now;
-        float target = wanted(pressure());
+        float target = Math.max(wanted(pressure()), strained());
         level += Mth.clamp(target - level, -dt * 0.5f, dt * 1.2f);
         // it comes and goes in slow waves until the pressure is full
         float wave = 0.55f + 0.45f * Mth.sin(now % 100000 / 1000f * 1.9f);
         float s = level * Mth.lerp(level, wave, 0.75f + 0.25f * wave);
-        float beat = beat(now) * (FeelSettings.flashes() ? 1f : 0.3f);
+        float beat = beat(now) * (FeelSettings.flashes() ? 1f : 0.3f) * (pressure() < FROM ? 0.25f : 1f);
         float grey = level * 0.35f, ring = -1f;
+        EyeSync.EyeState eyes = ClientEyes.state();
+        open += Mth.clamp((eyes.mangekyo() && eyes.active() && !eyes.shut() ? 1f : 0f) - open, -dt * 2f, dt * 3f);
+        grey = Math.max(grey, open * MANGEKYO_GREY);
         if (AwakeningScene.playing()) {
             s = Math.max(s, AwakeningScene.blur());
             grey = Math.max(grey, AwakeningScene.grey());

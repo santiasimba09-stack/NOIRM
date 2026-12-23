@@ -59,10 +59,12 @@ public final class VfxSettings {
     private static ForgeConfigSpec.EnumValue<Intensity> INTENSITY;
     private static ForgeConfigSpec.IntValue DISTANCE;
     private static ForgeConfigSpec.BooleanValue EYE_ICONS;
+    private static ForgeConfigSpec.IntValue EYE_VOLUME;
 
     private static volatile Intensity intensity = Intensity.HIGH;
     private static volatile int distance = DEFAULT_DISTANCE;
     private static volatile boolean eyeIcons = true;
+    private static volatile int eyeVolume = 100;
 
     private VfxSettings() {}
 
@@ -73,6 +75,8 @@ public final class VfxSettings {
         DISTANCE = builder.comment("Effects on other players and NPCs this close (blocks) are drawn at your intensity; farther ones at LOW.")
                 .defineInRange("vfxFullDistance", DEFAULT_DISTANCE, 8, 256);
         EYE_ICONS = builder.comment("Show the two eye icons in the bottom left corner (Sharingan, Mangekyō).").define("eyeIcons", true);
+        EYE_VOLUME = builder.comment("How loud the eyes are (opening, closing, their arts, the heartbeat), in percent of the other sounds.")
+                .defineInRange("eyeVolume", 100, 0, 100);
     }
 
     public static void read() {
@@ -82,6 +86,7 @@ public final class VfxSettings {
         intensity = INTENSITY.get();
         distance = DISTANCE.get();
         eyeIcons = EYE_ICONS.get();
+        eyeVolume = EYE_VOLUME.get();
     }
 
     public static Intensity intensity() {
@@ -100,6 +105,11 @@ public final class VfxSettings {
     /** Whether the eye icons are drawn. */
     public static boolean eyeIcons() {
         return eyeIcons;
+    }
+
+    /** How loud the eyes are, 0–100. */
+    public static int eyeVolume() {
+        return eyeVolume;
     }
 
     private static void quietly(Runnable write) {
@@ -125,6 +135,10 @@ public final class VfxSettings {
                 case "eyes" -> {
                     eyeIcons = Boolean.parseBoolean(value);
                     quietly(() -> EYE_ICONS.set(eyeIcons));
+                }
+                case "eye_volume" -> {
+                    eyeVolume = Math.max(0, Math.min(100, Integer.parseInt(value)));
+                    quietly(() -> EYE_VOLUME.set(eyeVolume));
                 }
                 default -> {
                     return false;

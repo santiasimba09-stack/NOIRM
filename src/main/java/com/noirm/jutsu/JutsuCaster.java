@@ -304,6 +304,24 @@ public final class JutsuCaster {
         return result;
     }
 
+    /** The "slot" of a jutsu started from the Mangekyō's wheel ({@code dojutsu/EyeWheel}): nobody holds its key, so it lets go by itself. */
+    public static final int WHEEL_SLOT = 40;
+
+    /** Starts {@code id} without a loadout slot (the Mangekyō's wheel). A charge fires when full, or at {@link #letGo}. */
+    public static Result fromWheel(Player player, ShinobiData data, ResourceLocation id) {
+        return tryStart(player, data, id, WHEEL_SLOT);
+    }
+
+    /** Lets go of what the wheel started. False if nothing of it is running. */
+    public static boolean letGo(Player player) {
+        Casting casting = CASTING.get(player);
+        if (casting == null || casting.slot != WHEEL_SLOT || casting.firesAfterSeals) {
+            return false;
+        }
+        release(player, casting);
+        return true;
+    }
+
     private static Result tryStart(Player player, ShinobiData data, ResourceLocation id, int slot) {
         if (id == null) {
             return Result.EMPTY_SLOT;
@@ -423,10 +441,17 @@ public final class JutsuCaster {
             float extra = cost(player, casting.id, casting.def) * CHARGE_EXTRA_COST / Math.max(1, casting.def.maxCharge());
             boolean paid = ShinobiCapability.get(player).map(d -> d.tryConsumeChakra(extra)).orElse(false);
             if (!paid) {
+                if (casting.slot == WHEEL_SLOT) {
+                    release(entity, casting);
+                }
                 return;
             }
         }
         casting.ticks++;
+        if (casting.slot == WHEEL_SLOT && casting.def.cast() == CastType.CHARGE && casting.ticks > casting.def.maxCharge()) {
+            release(entity, casting); // full, and no key to let go of
+            return;
+        }
         JutsuSounds.held(entity, casting.def, casting.ticks);
         if (casting.def.cast() == CastType.CHARGE) {
             if (casting.def.behavior().equals("kamui")) {
@@ -435,6 +460,10 @@ public final class JutsuCaster {
             } else if (casting.def.behavior().equals("rasengan")) {
                 CanonTechniques.rasenganOrb(entity, Math.min(1f, casting.ticks / (float) Math.max(1, casting.def.maxCharge())),
                         casting.def.nature().orElse(null)); // a creation's ball takes its nature's colours
+            } else if (com.noirm.dojutsu.Mangekyo.isMangekyoJutsu(casting.id)) {
+                if (casting.ticks % 6 == 0) {
+                    com.noirm.dojutsu.MangekyoAbilities.glint(entity); // it gathers in the eye, not in the hands
+                }
             } else if (casting.ticks <= casting.def.maxCharge() && casting.ticks % 2 == 0) {
                 // Anticipation: energy gathers in front of the caster, tighter and brighter as it fills.
                 float progress = Math.min(1f, casting.ticks / (float) Math.max(1, casting.def.maxCharge()));
@@ -554,7 +583,7 @@ public final class JutsuCaster {
         FriendlyZones.mark(caster);
         com.noirm.traits.HitNature.push(def.nature().orElse(null));
         try {
-            com.noirm.vfx.Vfx.castFlourish(caster.level(), caster, com.noirm.vfx.Vfx.palette(def.nature().orElse(null)), def.rank());
+            flourish(caster, id, def);
             behavior.cast(context);
             com.noirm.aburame.Swarms.onJutsuCast(caster, def, power);
             com.noirm.summon.ToadOil.onJutsuCast(caster, id, def);
@@ -646,6 +675,15 @@ public final class JutsuCaster {
         }
     }
 
+    /** Runs {@code id} at full charge at once, its seals and cost already settled; {@code counts}: it earns mastery and a cooldown. */
+    public static void executeNow(LivingEntity caster, ResourceLocation id, JutsuDefinition def, boolean counts) {
+        if (counts) {
+            execute(caster, id, def, 1f);
+        } else {
+            runBehavior(caster, id, def, 1f, true, 0);
+        }
+    }
+
     private static void execute(LivingEntity caster, ResourceLocation id, JutsuDefinition def, float charge) {
         castAnimation(caster, "cast_release", 10);
         if (com.noirm.workshop.Workshop.misfires(caster, id)) {
@@ -662,6 +700,15 @@ public final class JutsuCaster {
         afterCast(caster, id, def);
         if (com.noirm.workshop.JutsuDesign.isCreation(id)) {
             com.noirm.workshop.Workshop.backlash(caster, id); // a strong creation tears at its user
+        }
+    }
+
+    /** What shows as a jutsu leaves its caster: chakra at the hands, or for a Mangekyō's art only its eyes. */
+    private static void flourish(LivingEntity caster, ResourceLocation id, JutsuDefinition def) {
+        if (com.noirm.dojutsu.Mangekyo.isMangekyoJutsu(id)) {
+            com.noirm.dojutsu.MangekyoAbilities.glint(caster);
+        } else {
+            com.noirm.vfx.Vfx.castFlourish(caster.level(), caster, com.noirm.vfx.Vfx.palette(def.nature().orElse(null)), def.rank());
         }
     }
 
@@ -688,7 +735,7 @@ public final class JutsuCaster {
         ResourceLocation id = context.id();
         if (start) {
             if (!"mode".equals(def.behavior()) || !ModeSystem.isActive(caster, id)) {
-                com.noirm.vfx.Vfx.castFlourish(caster.level(), caster, com.noirm.vfx.Vfx.palette(def.nature().orElse(null)), def.rank());
+                flourish(caster, id, def);
             }
             behavior.cast(context);
             com.noirm.aburame.Swarms.onJutsuCast(caster, def, power); // fire burns swarms, wind scatters them

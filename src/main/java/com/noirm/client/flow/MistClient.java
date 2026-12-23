@@ -199,14 +199,15 @@ public final class MistClient {
         Matrix3f n = pose.last().normal();
         MultiBufferSource.BufferSource buffers = mc.renderBuffers().bufferSource();
         VertexConsumer out = buffers.getBuffer(LIGHT);
+        boolean blind = com.noirm.client.eyes.ClientEyeArts.blindLevel() > 0; // with nothing else to go by, they stand out more
         for (Ripple ripple : RIPPLES) {
             for (int ring = 0; ring < 2; ring++) {
                 float t = (clock - ripple.born + event.getPartialTick() - ring * 4) / (RIPPLE_LIFE - 4);
                 if (t <= 0f || t >= 1f) {
                     continue;
                 }
-                double r = 0.15 + (0.5 + 1.5 * ripple.loud) * (1 - (1 - t) * (1 - t)), w = 0.05 + 0.05 * ripple.loud;
-                int c = scaled(ripple.colour, (1 - t) * Math.min(1f, 0.15f + ripple.loud) * (ring == 0 ? 1f : 0.6f));
+                double r = 0.15 + (0.5 + 1.5 * ripple.loud) * (1 - (1 - t) * (1 - t)), w = (0.05 + 0.05 * ripple.loud) * (blind ? 1.7 : 1);
+                int c = scaled(ripple.colour, (1 - t) * Math.min(1f, (blind ? 0.45f : 0.15f) + ripple.loud) * (ring == 0 ? 1f : 0.6f));
                 Vec3 at = ripple.at.subtract(cam);
                 int steps = 28;
                 for (int i = 0; i < steps; i++) {

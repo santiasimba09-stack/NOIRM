@@ -2353,6 +2353,594 @@
     ]
    ]
   },
+  "itachi": {
+   "skin": [
+    [
+     "#e6c6a6",
+     1
+    ]
+   ],
+   "hair_style": [
+    [
+     "ponytail",
+     1
+    ]
+   ],
+   "hair_color": [
+    [
+     "#17161c",
+     1
+    ]
+   ],
+   "eyes": [
+    [
+     "hooded",
+     1
+    ]
+   ],
+   "eye_color": [
+    [
+     "#2a2226",
+     1
+    ]
+   ],
+   "brows": [
+    [
+     "thin",
+     1
+    ]
+   ],
+   "shirt": [
+    [
+     "longsleeve",
+     1
+    ]
+   ],
+   "shirt_color": [
+    [
+     "#1a1a20",
+     1
+    ]
+   ],
+   "pants": [
+    [
+     "long",
+     1
+    ]
+   ],
+   "pants_color": [
+    [
+     "#23242c",
+     1
+    ]
+   ],
+   "wraps": [
+    [
+     1,
+     1
+    ]
+   ],
+   "mark": [
+    [
+     "tear_lines",
+     1
+    ]
+   ],
+   "accessory": [
+    [
+     "none",
+     1
+    ]
+   ],
+   "accessory_color": [
+    [
+     "#1f2638",
+     3
+    ],
+    [
+     "#22252b",
+     3
+    ],
+    [
+     "#3a3f48",
+     2
+    ],
+    [
+     "#2c2330",
+     1
+    ]
+   ]
+  },
+  "shisui": {
+   "skin": [
+    [
+     "#ddb592",
+     1
+    ]
+   ],
+   "hair_style": [
+    [
+     "messy",
+     1
+    ]
+   ],
+   "hair_color": [
+    [
+     "#1d1a1c",
+     1
+    ]
+   ],
+   "eyes": [
+    [
+     "round",
+     1
+    ]
+   ],
+   "eye_color": [
+    [
+     "#2c2428",
+     1
+    ]
+   ],
+   "brows": [
+    [
+     "thick",
+     1
+    ]
+   ],
+   "shirt": [
+    [
+     "longsleeve",
+     1
+    ]
+   ],
+   "shirt_color": [
+    [
+     "#1c2233",
+     1
+    ]
+   ],
+   "pants": [
+    [
+     "long",
+     1
+    ]
+   ],
+   "pants_color": [
+    [
+     "#1a1a20",
+     1
+    ]
+   ],
+   "wraps": [
+    [
+     1,
+     1
+    ]
+   ],
+   "mark": [
+    [
+     "none",
+     1
+    ]
+   ],
+   "accessory": [
+    [
+     "none",
+     1
+    ]
+   ],
+   "accessory_color": [
+    [
+     "#1f2638",
+     3
+    ],
+    [
+     "#22252b",
+     3
+    ],
+    [
+     "#3a3f48",
+     2
+    ],
+    [
+     "#2c2330",
+     1
+    ]
+   ]
+  },
+  "obito": {
+   "skin": [
+    [
+     "#e0bd9c",
+     1
+    ]
+   ],
+   "hair_style": [
+    [
+     "short",
+     1
+    ]
+   ],
+   "hair_color": [
+    [
+     "#1b1a1e",
+     1
+    ]
+   ],
+   "eyes": [
+    [
+     "sharp",
+     1
+    ]
+   ],
+   "eye_color": [
+    [
+     "#2a2226",
+     1
+    ]
+   ],
+   "brows": [
+    [
+     "fierce",
+     1
+    ]
+   ],
+   "shirt": [
+    [
+     "longsleeve",
+     1
+    ]
+   ],
+   "shirt_color": [
+    [
+     "#16161a",
+     1
+    ]
+   ],
+   "pants": [
+    [
+     "long",
+     1
+    ]
+   ],
+   "pants_color": [
+    [
+     "#1c1c22",
+     1
+    ]
+   ],
+   "wraps": [
+    [
+     2,
+     1
+    ]
+   ],
+   "mark": [
+    [
+     "none",
+     1
+    ]
+   ],
+   "accessory": [
+    [
+     "spiral_mask",
+     1
+    ]
+   ],
+   "accessory_color": [
+    [
+     "#1f2638",
+     3
+    ],
+    [
+     "#22252b",
+     3
+    ],
+    [
+     "#3a3f48",
+     2
+    ],
+    [
+     "#2c2330",
+     1
+    ]
+   ]
+  },
+  "madara": {
+   "skin": [
+    [
+     "#e2c0a0",
+     1
+    ]
+   ],
+   "hair_style": [
+    [
+     "wild_mane",
+     1
+    ]
+   ],
+   "hair_color": [
+    [
+     "#15151b",
+     1
+    ]
+   ],
+   "eyes": [
+    [
+     "hooded",
+     1
+    ]
+   ],
+   "eye_color": [
+    [
+     "#241e22",
+     1
+    ]
+   ],
+   "brows": [
+    [
+     "fierce",
+     1
+    ]
+   ],
+   "shirt": [
+    [
+     "longsleeve",
+     1
+    ]
+   ],
+   "shirt_color": [
+    [
+     "#1a1b26",
+     1
+    ]
+   ],
+   "pants": [
+    [
+     "long",
+     1
+    ]
+   ],
+   "pants_color": [
+    [
+     "#1a1b22",
+     1
+    ]
+   ],
+   "wraps": [
+    [
+     0,
+     1
+    ]
+   ],
+   "mark": [
+    [
+     "none",
+     1
+    ]
+   ],
+   "accessory": [
+    [
+     "none",
+     1
+    ]
+   ],
+   "accessory_color": [
+    [
+     "#1f2638",
+     3
+    ],
+    [
+     "#22252b",
+     3
+    ],
+    [
+     "#3a3f48",
+     2
+    ],
+    [
+     "#2c2330",
+     1
+    ]
+   ]
+  },
+  "izuna": {
+   "skin": [
+    [
+     "#e6c8aa",
+     1
+    ]
+   ],
+   "hair_style": [
+    [
+     "high_ponytail",
+     1
+    ]
+   ],
+   "hair_color": [
+    [
+     "#17171d",
+     1
+    ]
+   ],
+   "eyes": [
+    [
+     "keen",
+     1
+    ]
+   ],
+   "eye_color": [
+    [
+     "#2a2226",
+     1
+    ]
+   ],
+   "brows": [
+    [
+     "thin",
+     1
+    ]
+   ],
+   "shirt": [
+    [
+     "longsleeve",
+     1
+    ]
+   ],
+   "shirt_color": [
+    [
+     "#20243a",
+     1
+    ]
+   ],
+   "pants": [
+    [
+     "long",
+     1
+    ]
+   ],
+   "pants_color": [
+    [
+     "#1c1d26",
+     1
+    ]
+   ],
+   "wraps": [
+    [
+     1,
+     1
+    ]
+   ],
+   "mark": [
+    [
+     "none",
+     1
+    ]
+   ],
+   "accessory": [
+    [
+     "none",
+     1
+    ]
+   ],
+   "accessory_color": [
+    [
+     "#1f2638",
+     3
+    ],
+    [
+     "#22252b",
+     3
+    ],
+    [
+     "#3a3f48",
+     2
+    ],
+    [
+     "#2c2330",
+     1
+    ]
+   ]
+  },
+  "fugaku": {
+   "skin": [
+    [
+     "#d8ae88",
+     1
+    ]
+   ],
+   "hair_style": [
+    [
+     "side_bangs",
+     1
+    ]
+   ],
+   "hair_color": [
+    [
+     "#2a211e",
+     1
+    ]
+   ],
+   "eyes": [
+    [
+     "narrow",
+     1
+    ]
+   ],
+   "eye_color": [
+    [
+     "#2c2428",
+     1
+    ]
+   ],
+   "brows": [
+    [
+     "straight",
+     1
+    ]
+   ],
+   "shirt": [
+    [
+     "longsleeve",
+     1
+    ]
+   ],
+   "shirt_color": [
+    [
+     "#2a2e3a",
+     1
+    ]
+   ],
+   "pants": [
+    [
+     "long",
+     1
+    ]
+   ],
+   "pants_color": [
+    [
+     "#20222a",
+     1
+    ]
+   ],
+   "wraps": [
+    [
+     0,
+     1
+    ]
+   ],
+   "mark": [
+    [
+     "none",
+     1
+    ]
+   ],
+   "accessory": [
+    [
+     "none",
+     1
+    ]
+   ],
+   "accessory_color": [
+    [
+     "#1f2638",
+     3
+    ],
+    [
+     "#22252b",
+     3
+    ],
+    [
+     "#3a3f48",
+     2
+    ],
+    [
+     "#2c2330",
+     1
+    ]
+   ]
+  },
   "human_monster": {
    "skin": [
     [

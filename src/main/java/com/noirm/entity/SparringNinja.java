@@ -72,6 +72,7 @@ public class SparringNinja extends PathfinderMob implements CombatStats, CombatL
     private static final EntityDataAccessor<Boolean> FIGHTING = SynchedEntityData.defineId(SparringNinja.class, EntityDataSerializers.BOOLEAN);
     /** The Mangekyō's look (0 = none; see dojutsu/Mangekyo#look). Set from saved data by dojutsu/MangekyoNpcs. */
     private static final EntityDataAccessor<Integer> MANGEKYO = SynchedEntityData.defineId(SparringNinja.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Integer> EYE_STRAIN = SynchedEntityData.defineId(SparringNinja.class, EntityDataSerializers.INT); // 0-100, as the face shows it
     /** The sub-stance's stance animation, and the sub-stance (low 3 bits) with its switch ticks (the rest). */
     private static final EntityDataAccessor<String> STANCE = SynchedEntityData.defineId(SparringNinja.class, EntityDataSerializers.STRING);
     private static final EntityDataAccessor<Byte> SUB_STANCE = SynchedEntityData.defineId(SparringNinja.class, EntityDataSerializers.BYTE);
@@ -167,6 +168,7 @@ public class SparringNinja extends PathfinderMob implements CombatStats, CombatL
         entityData.define(STYLE, "");
         entityData.define(FIGHTING, false);
         entityData.define(MANGEKYO, 0);
+        entityData.define(EYE_STRAIN, 0);
         entityData.define(STANCE, "");
         entityData.define(SUB_STANCE, (byte) (2 << 3));
         entityData.define(SIM_COPY, false);
@@ -894,6 +896,15 @@ public class SparringNinja extends PathfinderMob implements CombatStats, CombatL
     /** The Mangekyō's look (0 = none). */
     public int mangekyoLook() {
         return entityData.get(MANGEKYO);
+    }
+
+    /** How worn a crew mate's Mangekyō is (0–100; {@code dojutsu/MangekyoNpcs}). */
+    public int eyeStrain() {
+        return entityData.get(EYE_STRAIN);
+    }
+
+    public void setEyeStrain(int strain) {
+        entityData.set(EYE_STRAIN, strain);
     }
 
     public void setMangekyoLook(int look) {

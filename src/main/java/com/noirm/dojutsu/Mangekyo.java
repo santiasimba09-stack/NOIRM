@@ -53,7 +53,7 @@ public final class Mangekyo {
     }
 
     /** How many original patterns exist (drawn in {@code textures/entity/mangekyo_patterns.png}). */
-    public static final int PATTERNS = 8;
+    public static final int PATTERNS = MangekyoPattern.values().length;
     public static final ResourceLocation SUSANOO = com.noirm.Noirm.id("mangekyo/susanoo");
     // ---- awakening
     /** A crew mate this devoted (respect 0–100) dying in front of you can awaken it. */
@@ -67,7 +67,7 @@ public final class Mangekyo {
     // ---- strain (blindness)
     public static final float MAX_STRAIN = 100f;
     /** Strain hints (a message, and the client's vignette steps up). */
-    public static final float[] STRAIN_TIERS = {25f, 50f, 70f, 85f, 100f};
+    public static final float[] STRAIN_TIERS = {30f, 60f, 80f, 90f, 100f};
     public static final float WEAKEN_STRAIN = 70f;
     public static final float FAILING_STRAIN = 85f;
     public static final float WEAKENED_POWER = 0.75f;
@@ -80,7 +80,7 @@ public final class Mangekyo {
     public static final float PERCEPTION_BONUS = 0.25f;
     public static final float ETERNAL_PERCEPTION_BONUS = 0.5f;
     /** Susanoo colours to roll from: violet, indigo, crimson, cobalt, emerald, gold, ash, orange. */
-    public static final int[] SUSANOO_COLORS = {0x8A3CFF, 0x4A3CFF, 0xE0203A, 0x2A7CFF, 0x22C878, 0xFFC020, 0xC0C8D8, 0xFF7A20};
+    public static final int[] SUSANOO_COLORS = {0x8A3CFF, 0x4A3CFF, 0xE0203A, 0x2A7CFF, 0x22C878, 0xFFB010, 0xFF4FA8, 0xFF7A20, 0x2FC4E0};
 
     private Mangekyo() {}
 
@@ -99,11 +99,14 @@ public final class Mangekyo {
         if (entity instanceof Player player) {
             return ShinobiCapability.get(player).map(d -> d.eyes().isMangekyoActive() && d.eyes().isEternal()).orElse(false);
         }
-        return false;
+        return entity instanceof SparringNinja ninja && isActive(ninja) && MangekyoNpcs.isEternal(ninja);
     }
 
     /** Can {@code entity} use {@code ability} right now (eyes open, the ability in one of them, not blind)? */
     public static boolean canUse(LivingEntity entity, MangekyoAbility ability) {
+        if (entity instanceof SparringNinja ninja && MangekyoNpcs.spares(ninja)) {
+            return false;
+        }
         if (entity instanceof Player player) {
             // Susanoo (ability null) needs both eyes born to it and both still seeing.
             return ShinobiCapability.get(player).map(d -> d.eyes().isMangekyoActive()
@@ -135,9 +138,10 @@ public final class Mangekyo {
                 return false;
             }
             for (EyeSide side : EyeSide.values()) {
-                MangekyoAbility ability = d.eyes().ability(side);
-                if (ability != null && d.eyes().hasAbility(ability, side) && ability.jutsu(side).contains(id)) {
-                    return true;
+                for (MangekyoAbility ability : new MangekyoAbility[] {d.eyes().ability(side), d.eyes().arts().donor(side)}) {
+                    if (ability != null && d.eyes().hasAbility(ability, side) && ability.jutsu(side).contains(id)) {
+                        return true;
+                    }
                 }
             }
             return false;
@@ -154,7 +158,7 @@ public final class Mangekyo {
     /** How strong the abilities come out: strain weakens them, the Eternal Mangekyō strengthens them. */
     public static float powerScale(LivingEntity entity) {
         if (!(entity instanceof Player player)) {
-            return 1f;
+            return !(entity instanceof SparringNinja ninja) ? 1f : isEternal(ninja) ? ETERNAL_POWER : strainPower(ninja.eyeStrain());
         }
         EyeData eyes = ShinobiCapability.get(player).map(ShinobiData::eyes).orElse(null);
         if (eyes == null) {
@@ -184,6 +188,10 @@ public final class Mangekyo {
      * single left eye bled after each Kamui (ch. 598), so a one-eyed technique only blinds its own eye.
      */
     public static void addStrain(LivingEntity entity, float amount, EyeSide side) {
+        if (entity instanceof SparringNinja ninja && ninja.leaderId() != null) {
+            com.noirm.ally.CrewMangekyo.strain(ninja, amount); // a crew mate's eyes wear like yours
+            return;
+        }
         if (!(entity instanceof Player player) || amount <= 0) {
             return;
         }
@@ -213,6 +221,9 @@ public final class Mangekyo {
             }
         }
         data.markPowersDirty();
+        if ((int) (before / 5) != (int) (eyes.strain() / 5) && player instanceof ServerPlayer serverPlayer) {
+            PowerVisuals.broadcast(serverPlayer); // it shows on the skin round the eyes
+        }
         int tierBefore = strainTier(before);
         int tierAfter = strainTier(eyes.strain());
         if (tierAfter > tierBefore) {
@@ -225,7 +236,7 @@ public final class Mangekyo {
         }
     }
 
-    /** 0 below 25 strain, then 1–5 (5 = blind). */
+    /** 0 below the first of {@link #STRAIN_TIERS}, then 1–5 (5 = blind). */
     public static int strainTier(float strain) {
         int tier = 0;
         for (float threshold : STRAIN_TIERS) {
@@ -273,22 +284,21 @@ public final class Mangekyo {
         }
         RandomSource random = player.getRandom();
         EyeData eyes = data.eyes();
-        MangekyoAbility left = MangekyoAbility.roll(random, null);
-        MangekyoAbility right = MangekyoAbility.roll(random, left);
-        if (left == MangekyoAbility.KAMUI || right == MangekyoAbility.KAMUI) {
-            // Kamui lives in both eyes and works differently in each: the right warps you, the left warps what
-            // you look at (Obito and Kakashi, ch. 597). It takes the place of a second ability.
-            left = MangekyoAbility.KAMUI;
-            right = MangekyoAbility.KAMUI;
-        }
+        // The pattern first (now and then one the manga knows, with its own eyes), then what each eye does. Kamui lives in
+        // both eyes and works differently in each (Obito and Kakashi, ch. 597).
+        MangekyoPattern pattern = MangekyoPattern.roll(random);
+        MangekyoPattern.Pair pair = pattern.rollAbilities(random, route);
+        MangekyoAbility left = pair.left(), right = pair.right();
         eyes.setMangekyo(true);
-        eyes.setPattern(random.nextInt(PATTERNS));
+        eyes.setPattern(pattern.ordinal());
+        eyes.arts().setShut(false);
         eyes.setDonorPattern(-1);
         eyes.setAbilities(left, right);
         eyes.setKamuiOrigin(left == MangekyoAbility.KAMUI ? player.getUUID() : null);
-        eyes.setSusanooColor(SUSANOO_COLORS[random.nextInt(SUSANOO_COLORS.length)]);
+        eyes.setSusanooColor(pattern.rollColor(random));
         eyes.setStrain(0f);
         eyes.setActive(true);
+        eyes.growth().setKnowsKey(true); // or they would close by themselves a second later, and a Susanoo with them
         eyes.setFreeTicks(FREE_TICKS);
         syncJutsu(data);
         data.markPowersDirty();
@@ -312,9 +322,10 @@ public final class Mangekyo {
         java.util.Set<ResourceLocation> wanted = new java.util.LinkedHashSet<>();
         if (eyes.hasMangekyo()) {
             for (EyeSide side : EyeSide.values()) {
-                MangekyoAbility ability = eyes.ability(side);
-                if (ability != null && eyes.hasEye(side)) {
-                    wanted.addAll(ability.jutsu(side));
+                for (MangekyoAbility ability : new MangekyoAbility[] {eyes.ability(side), eyes.arts().donor(side)}) {
+                    if (ability != null && eyes.hasEye(side) && eyes.carries(ability, side)) {
+                        wanted.addAll(ability.jutsu(side));
+                    }
                 }
             }
             if (!eyes.isTransplanted()) {
@@ -345,7 +356,7 @@ public final class Mangekyo {
     /** The big moment: a title, deep sounds, a dark flash in the Susanoo colour and a black ring. */
     static void moment(Player player, Component title, Component subtitle, int color) {
         player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.ELDER_GUARDIAN_CURSE, SoundSource.PLAYERS, 0.9f, 0.6f);
-        player.level().playSound(null, player.getX(), player.getY(), player.getZ(), com.noirm.sound.NoirmSounds.SHARINGAN.get(), SoundSource.PLAYERS, 1f, 0.71f);
+        player.level().playSound(null, player.getX(), player.getY(), player.getZ(), com.noirm.sound.NoirmSounds.EYE_MANGEKYO.get(), SoundSource.PLAYERS, 1.6f, 0.94f);
         player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.WARDEN_HEARTBEAT, SoundSource.PLAYERS, 1.2f, 0.7f);
         if (player.level() instanceof ServerLevel level) {
             Vec3 eyesAt = player.getEyePosition();

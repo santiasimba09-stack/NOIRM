@@ -1,0 +1,311 @@
+package com.noirm.dojutsu;
+
+import com.noirm.client.eyes.MangekyoWheel;
+import com.noirm.jutsu.JutsuCaster;
+import com.noirm.jutsu.JutsuData;
+import com.noirm.jutsu.JutsuDefinition;
+import com.noirm.network.NoirmNetwork;
+import com.noirm.player.PowerVisuals;
+import com.noirm.player.ShinobiCapability;
+import com.noirm.player.ShinobiData;
+import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.fml.DistExecutor;
+import net.minecraftforge.network.NetworkDirection;
+import net.minecraftforge.network.NetworkEvent;
+import net.minecraftforge.network.simple.SimpleChannel;
+
+import java.util.ArrayList;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.function.Supplier;
+
+/**
+ * The Mangekyō's own key (docs/WAVE_MANGEKYO.md). A tap shows or hides the pattern (the tomoe stay). Held, it opens a
+ * wheel with everything these eyes can do, so none of it needs a loadout slot: the left eye's powers on the left, the
+ * right eye's on the right, Susanoo in the middle. Each slice may have a <b>second use</b> (what crouching does when the
+ * jutsu is cast from the loadout), on the wheel's outer rim.
+ */
+public final class EyeWheel {
+    /** What a jutsu's second use is called ({@code wheel.noirm.second.<name>}), and whether it is free. */
+    private record Second(String name, boolean free) {}
+
+    private static final Map<String, Second> SECONDS = Map.of(
+            "amaterasu", new Second("own_flames_out", true),
+            "kagutsuchi", new Second("flames_out", true),
+            "telekinesis", new Second("clear_marks", true),
+            "ohirume", new Second("ride", false),
+            "tokoyo", new Second("still_all", false),
+            "kamui", new Second("warp_self", false),
+            "kamui_release", new Second("open_store", true));
+
+    /** Whose second use is running right now (server thread only). */
+    private static LivingEntity seconding;
+
+    private EyeWheel() {}
+
+    /** Does {@code caster} want a jutsu's second use: crouching, or picked on the wheel's rim? */
+    public static boolean second(LivingEntity caster) {
+        return seconding == caster || caster.isShiftKeyDown();
+    }
+
+    /** Was the second use running now picked on the wheel (rather than by crouching)? */
+    public static boolean picked(LivingEntity caster) {
+        return seconding == caster;
+    }
+
+    // ---------------------------------------------------------------- the key
+
+    /** A tap: lets go of what the wheel started, or else shows or hides the Mangekyō. */
+    public static void tap(ServerPlayer player) {
+        ShinobiCapability.get(player).ifPresent(data -> {
+            if (JutsuCaster.letGo(player)) {
+                return;
+            }
+            EyeData eyes = data.eyes();
+            if (!usable(player, eyes)) {
+                return;
+            }
+            if (eyes.isMangekyoActive()) {
+                shut(player, data);
+            } else {
+                open(player, data);
+            }
+        });
+    }
+
+    private static boolean usable(ServerPlayer player, EyeData eyes) {
+        if (!eyes.hasMangekyo() || eyes.isBlind()) {
+            player.displayClientMessage(Component.translatable(eyes.hasMangekyo() ? "message.noirm.mangekyo.blind" : "message.noirm.mangekyo.none"), true);
+            return false;
+        }
+        return true;
+    }
+
+    /** Opens the eyes, if they're closed, and the Mangekyō in them. */
+    public static void open(ServerPlayer player, ShinobiData data) {
+        EyeData eyes = data.eyes();
+        if (eyes.isMangekyoActive()) {
+            return;
+        }
+        eyes.arts().setShut(false);
+        eyes.growth().setKnowsKey(true);
+        if (eyes.isCovered()) {
+            Sharingan.cover(player, data, false);
+        }
+        if (eyes.isActive()) { // (opened from shut, setActive makes the sound)
+            player.level().playSound(null, player.getX(), player.getY(), player.getZ(), com.noirm.sound.NoirmSounds.EYE_MANGEKYO.get(),
+                    SoundSource.PLAYERS, 1f, 1f);
+            MangekyoAbilities.glint(player);
+        }
+        Sharingan.setActive(player, data, true);
+        changed(player, data);
+    }
+
+    /** Back to plain tomoe; a Susanoo can't stand without the Mangekyō. */
+    public static void shut(ServerPlayer player, ShinobiData data) {
+        data.eyes().arts().setShut(true);
+        Susanoo.dismiss(player);
+        player.level().playSound(null, player.getX(), player.getY(), player.getZ(), com.noirm.sound.NoirmSounds.EYE_CLOSE.get(), SoundSource.PLAYERS, 0.8f, 0.9f);
+        changed(player, data);
+    }
+
+    private static void changed(ServerPlayer player, ShinobiData data) {
+        data.markPowersDirty();
+        PowerVisuals.broadcast(player);
+        EyeSync.send(player);
+    }
+
+    // ---------------------------------------------------------------- the wheel
+
+    /** What the wheel shows for one jutsu. {@code eye}: 0 left, 1 right, 2 both. {@code why}: a language key, empty when it's ready. */
+    public record Slice(ResourceLocation id, int eye, int cooldown, int maxCooldown, int cost, float strain, boolean charge, String why, int rest,
+                        String second) {
+        void encode(FriendlyByteBuf buf) {
+            buf.writeResourceLocation(id);
+            buf.writeByte(eye);
+            buf.writeVarInt(cooldown);
+            buf.writeVarInt(maxCooldown);
+            buf.writeVarInt(cost);
+            buf.writeFloat(strain);
+            buf.writeBoolean(charge);
+            buf.writeUtf(why);
+            buf.writeVarInt(rest);
+            buf.writeUtf(second);
+        }
+
+        static Slice decode(FriendlyByteBuf buf) {
+            return new Slice(buf.readResourceLocation(), buf.readByte(), buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readFloat(),
+                    buf.readBoolean(), buf.readUtf(), buf.readVarInt(), buf.readUtf());
+        }
+    }
+
+    /** Everything these eyes can do, left eye first. */
+    public static List<Slice> slices(Player player, ShinobiData data) {
+        EyeData eyes = data.eyes();
+        List<Slice> out = new ArrayList<>();
+        Set<ResourceLocation> seen = new LinkedHashSet<>();
+        for (EyeSide side : EyeSide.values()) {
+            for (MangekyoAbility ability : new MangekyoAbility[] {eyes.ability(side), eyes.arts().donor(side)}) {
+                if (ability == null || !eyes.carries(ability, side)) {
+                    continue;
+                }
+                for (ResourceLocation id : ability.jutsu(side)) {
+                    if (seen.add(id)) {
+                        add(out, player, data, id, side.ordinal(), ability.strain());
+                    }
+                }
+            }
+        }
+        if (!eyes.isTransplanted()) {
+            add(out, player, data, Mangekyo.SUSANOO, 2, Susanoo.SUMMON_STRAIN);
+        }
+        return out;
+    }
+
+    private static void add(List<Slice> out, Player player, ShinobiData data, ResourceLocation id, int eye, float strain) {
+        JutsuDefinition def = JutsuData.get(id);
+        if (def == null || !data.jutsu().knows(id)) {
+            return;
+        }
+        String key = key(id);
+        EyeData eyes = data.eyes();
+        String why = "";
+        int rest = 0;
+        if (eye < 2 && eyes.isBlind(EyeSide.values()[eye]) || eye == 2 && eyes.workingEyes() < 2) {
+            why = "wheel.noirm.why.blind";
+        } else if (key.equals("kotoamatsukami") && !player.getAbilities().instabuild && (rest = (int) MangekyoAbilities.kotoRest(eyes, player.level())) > 0) {
+            why = "wheel.noirm.why.rests";
+        } else if (!player.getAbilities().instabuild && data.getChakra() < JutsuCaster.cost(player, id, def)) {
+            why = "wheel.noirm.why.chakra";
+        }
+        String second = SECONDS.containsKey(key) ? SECONDS.get(key).name() : "";
+        if (id.equals(Mangekyo.SUSANOO) && Susanoo.isActive(player)) {
+            second = Susanoo.stage(player) >= Susanoo.MAX_STAGE && !Susanoo.isWorn(player) ? "wear" : "let_go";
+        }
+        out.add(new Slice(id, eye, data.jutsu().cooldown(id), Math.max(1, JutsuCaster.cooldown(player, id, def)),
+                Math.round(JutsuCaster.cost(player, id, def)), eyes.isEternal() ? 0 : strain, def.cast() == com.noirm.jutsu.CastType.CHARGE, why, rest, second));
+    }
+
+    private static String key(ResourceLocation id) {
+        return id.getPath().substring(id.getPath().lastIndexOf('/') + 1);
+    }
+
+    /** A slice was picked. Opens the eyes first if they're closed. Returns what came of it (public for tests). */
+    public static JutsuCaster.Result pick(ServerPlayer player, ResourceLocation id, boolean second) {
+        ShinobiData data = ShinobiCapability.get(player).orElse(null);
+        if (data == null || !Mangekyo.isMangekyoJutsu(id) || !data.jutsu().knows(id) || !usable(player, data.eyes())) {
+            return JutsuCaster.Result.UNKNOWN;
+        }
+        open(player, data);
+        JutsuCaster.Result result = JutsuCaster.Result.OK;
+        if (second) {
+            Second known = SECONDS.getOrDefault(key(id), new Second("", true)); // Susanoo's is free too
+            JutsuDefinition def = JutsuData.get(id);
+            float cost = known.free() || player.getAbilities().instabuild ? 0 : JutsuCaster.cost(player, id, def);
+            if (!known.free() && data.jutsu().cooldown(id) > 0) {
+                result = JutsuCaster.Result.COOLDOWN;
+            } else {
+                result = JutsuCaster.checkRequirements(player, id, def);
+                if (result == JutsuCaster.Result.OK && cost > 0 && !data.tryConsumeChakra(cost)) {
+                    result = JutsuCaster.Result.NO_CHAKRA;
+                }
+            }
+            if (result == JutsuCaster.Result.OK) {
+                seconding = player;
+                try {
+                    JutsuCaster.executeNow(player, id, def, !known.free());
+                } finally {
+                    seconding = null;
+                }
+            }
+        } else {
+            result = JutsuCaster.fromWheel(player, data, id);
+        }
+        if (result != JutsuCaster.Result.OK) {
+            player.displayClientMessage(Component.translatable("message.noirm.jutsu." + result.name().toLowerCase(java.util.Locale.ROOT)), true);
+        }
+        data.markPowersDirty();
+        return result;
+    }
+
+    // ---------------------------------------------------------------- packets
+
+    public static int register(SimpleChannel channel, int id) {
+        channel.messageBuilder(Press.class, id++, NetworkDirection.PLAY_TO_SERVER)
+                .encoder(Press::encode).decoder(Press::decode).consumerMainThread(Press::handle).add();
+        channel.messageBuilder(Pick.class, id++, NetworkDirection.PLAY_TO_SERVER)
+                .encoder(Pick::encode).decoder(Pick::decode).consumerMainThread(Pick::handle).add();
+        channel.messageBuilder(Shown.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(Shown::encode).decoder(Shown::decode).consumerMainThread(Shown::handle).add();
+        return id;
+    }
+
+    /** Client → server: the key was tapped, or ({@code held}) the wheel opened and wants to know what's on it. */
+    public record Press(boolean held) {
+        void encode(FriendlyByteBuf buf) {
+            buf.writeBoolean(held);
+        }
+
+        static Press decode(FriendlyByteBuf buf) {
+            return new Press(buf.readBoolean());
+        }
+
+        void handle(Supplier<NetworkEvent.Context> context) {
+            ServerPlayer player = context.get().getSender();
+            if (player != null && player.isAlive()) {
+                if (held) {
+                    ShinobiCapability.get(player).ifPresent(data -> NoirmNetwork.sendToPlayer(player,
+                            new Shown(data.eyes().hasMangekyo() ? slices(player, data) : List.of(), data.eyes().susanooColor())));
+                } else {
+                    tap(player);
+                }
+            }
+            context.get().setPacketHandled(true);
+        }
+    }
+
+    public record Pick(ResourceLocation id, boolean second) {
+        void encode(FriendlyByteBuf buf) {
+            buf.writeResourceLocation(id);
+            buf.writeBoolean(second);
+        }
+
+        static Pick decode(FriendlyByteBuf buf) {
+            return new Pick(buf.readResourceLocation(), buf.readBoolean());
+        }
+
+        void handle(Supplier<NetworkEvent.Context> context) {
+            ServerPlayer player = context.get().getSender();
+            if (player != null && player.isAlive()) {
+                pick(player, id, second);
+            }
+            context.get().setPacketHandled(true);
+        }
+    }
+
+    /** Server → client: what the wheel shows. */
+    public record Shown(List<Slice> slices, int color) {
+        void encode(FriendlyByteBuf buf) {
+            buf.writeCollection(slices, (b, s) -> s.encode(b));
+            buf.writeInt(color);
+        }
+
+        static Shown decode(FriendlyByteBuf buf) {
+            return new Shown(buf.readList(Slice::decode), buf.readInt());
+        }
+
+        void handle(Supplier<NetworkEvent.Context> context) {
+            DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> MangekyoWheel.receive(this));
+            context.get().setPacketHandled(true);
+        }
+    }
+}

@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/template_fire_side",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "fire": "noirm:block/black_flames_0",
+    "particle": "noirm:block/black_flames_0"
+  }
+}

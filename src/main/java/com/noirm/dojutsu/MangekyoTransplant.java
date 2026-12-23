@@ -171,6 +171,10 @@ public final class MangekyoTransplant {
             case ETERNAL -> {
                 eyes.setDonorPattern(eye.pattern());
                 eyes.setEternal(true);
+                eyes.arts().setDonor(eye.left(), eye.right()); // the donor's eyes keep what they could do
+                if (eye.hasKamui() && eyes.kamuiOrigin() == null) {
+                    eyes.setKamuiOrigin(eye.kamuiOrigin());
+                }
             }
             case BORROWED -> {
                 setStage(eyes, EyeData.MAX_STAGE);

@@ -3,6 +3,7 @@ package com.noirm.client;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.noirm.Noirm;
+import com.noirm.client.eyes.EyeMarks;
 import com.noirm.creator.PlayerLook;
 import com.noirm.entity.NinjaLook;
 import com.noirm.entity.SparringNinja;
@@ -82,18 +83,32 @@ public class SharinganEyesLayer<T extends LivingEntity, M extends HumanoidModel<
         }
         int stage = entity instanceof SparringNinja ninja ? ninja.activeSharinganStage() : ClientPowers.eyeStage(entity.getId());
         boolean byakugan = entity instanceof SparringNinja ninja ? ninja.byakuganActive() : ClientPowers.byakugan(entity.getId());
-        if (stage <= 0 && !byakugan) {
-            return;
-        }
-        int mangekyo = entity instanceof SparringNinja ninja ? ninja.mangekyoLook() : ClientPowers.mangekyoLook(entity.getId());
+        float strain = entity instanceof SparringNinja ninja ? ninja.eyeStrain() : ClientPowers.eyeStrain(entity.getId());
+        boolean eyes = stage > 0 || byakugan;
+        int mangekyo = !eyes ? 0 : entity instanceof SparringNinja ninja ? ninja.mangekyoLook() : ClientPowers.mangekyoLook(entity.getId());
         int style = eyeStyle(entity);
+        float opening = EyeMarks.opening(entity, !eyes ? 0 : mangekyo != 0 ? 16 + mangekyo : byakugan ? 8 : stage);
         poseStack.pushPose();
-        if (stage > 0 && mangekyo != 0) {
+        if (eyes && stage > 0 && mangekyo != 0) {
+            getParentModel().head.translateAndRotate(poseStack);
             drawMangekyo(poseStack, buffers, com.noirm.dojutsu.Mangekyo.lookPattern(mangekyo), com.noirm.dojutsu.Mangekyo.lookDonor(mangekyo),
-                    ageInTicks, IRIS[style]);
+                    ageInTicks * 1.5f + EyeMarks.whirl(opening), IRIS[style]);
         } else {
-            RenderType type = stage > 0 ? SHARINGAN[style] : BYAKUGAN[style];
-            getParentModel().head.render(poseStack, buffers.getBuffer(type), FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
+            if (eyes) {
+                RenderType type = stage > 0 ? SHARINGAN[style] : BYAKUGAN[style];
+                getParentModel().head.render(poseStack, buffers.getBuffer(type), FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
+            }
+            getParentModel().head.translateAndRotate(poseStack);
+            if (stage > 0 && opening < 1f) { // the tomoe whirl as they open, then the eye itself shows again
+                VertexConsumer discs = buffers.getBuffer(EyeMarks.TOMOE);
+                for (int side = -1; side <= 1; side += 2) {
+                    disc(poseStack, discs, side * IRIS[style][0], IRIS[style], -4.03f, Math.min(3, stage) - 1, 3, -EyeMarks.whirl(opening));
+                }
+            }
+        }
+        EyeMarks.strain(poseStack, buffers, strain, light);
+        if (eyes) {
+            EyeMarks.glow(poseStack, buffers, IRIS[style][0], IRIS[style][1], stage > 0 ? 0xFF1A14 : 0xB8C0FF, light, opening);
         }
         poseStack.popPose();
     }
@@ -147,14 +162,13 @@ public class SharinganEyesLayer<T extends LivingEntity, M extends HumanoidModel<
      * eye style's iris, cut flat where the lids cross it; the pattern turns slowly inside the cut
      * disc, so the lids stay put.
      */
-    private void drawMangekyo(PoseStack poseStack, MultiBufferSource buffers, int pattern, int donor, float ageInTicks, float[] iris) {
-        getParentModel().head.translateAndRotate(poseStack);
+    private static void drawMangekyo(PoseStack poseStack, MultiBufferSource buffers, int pattern, int donor, float spin, float[] iris) {
         VertexConsumer consumer = buffers.getBuffer(PATTERNS);
-        float spin = ageInTicks * 1.5f;
+        int cells = com.noirm.dojutsu.Mangekyo.PATTERNS;
         for (int side = -1; side <= 1; side += 2) {
-            disc(poseStack, consumer, side * iris[0], iris, -4.02f, pattern, spin);
+            disc(poseStack, consumer, side * iris[0], iris, -4.02f, pattern, cells, spin);
             if (donor >= 0) {
-                disc(poseStack, consumer, side * iris[0], iris, -4.03f, donor, 45f - spin);
+                disc(poseStack, consumer, side * iris[0], iris, -4.03f, donor, cells, 45f - spin);
             }
         }
     }
@@ -186,12 +200,11 @@ public class SharinganEyesLayer<T extends LivingEntity, M extends HumanoidModel<
         }
     }
 
-    private static void disc(PoseStack poseStack, VertexConsumer consumer, float x, float[] iris, float z, int pattern, float degrees) {
+    private static void disc(PoseStack poseStack, VertexConsumer consumer, float x, float[] iris, float z, int pattern, int cells, float degrees) {
         Matrix4f pose = poseStack.last().pose();
         Matrix3f normal = poseStack.last().normal();
         float cy = iris[1];
         float r = iris[2];
-        int cells = com.noirm.dojutsu.Mangekyo.PATTERNS;
         float u0 = Math.floorMod(pattern, cells) / (float) cells;
         float cw = 1f / cells;
         double turn = Math.toRadians(degrees);

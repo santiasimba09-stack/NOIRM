@@ -15,7 +15,21 @@ public enum MangekyoAbility {
     TSUKUYOMI("tsukuyomi", 3, 8f),
     KAMUI("kamui", 2, 4f),
     KOTOAMATSUKAMI("kotoamatsukami", 1, 12f),
-    IZANAGI("izanagi", 1, 3f);
+    /** A forbidden art, not a gift: no eyes open with it any more (it is learned at the Naka shrine); old eyes keep it. */
+    IZANAGI("izanagi", 0, 3f),
+    // the Mangekyō wave (docs/WAVE_MANGEKYO.md); new ones only at the end: the order is sent to clients
+    /** Sasuke's right eye: gives the black flames a shape, or puts them out. */
+    KAGUTSUCHI("kagutsuchi", 2, 4f),
+    /** Shin: moves what it has marked. */
+    TELEKINESIS("telekinesis", 1, 2f),
+    /** Sarada (Boruto: Two Blue Vortex): spheres whose weight pulls everything in. */
+    OHIRUME("ohirume", 1, 7f),
+    /** Ours: come apart into crows and together again behind the one who struck. */
+    YATAGARASU("yatagarasu", 2, 5f),
+    /** Ours: hold one moment still. */
+    TOKOYO("tokoyo", 1, 7f),
+    /** Ours: a cord between two lives; what one suffers, the other does. */
+    YASAKANI("yasakani", 2, 6f);
 
     private final String key;
     private final int weight;
@@ -67,18 +81,34 @@ public enum MangekyoAbility {
         return null;
     }
 
+    /** The loss that opened the eyes leans on what they become (the owner's question 113). */
+    private int weight(Mangekyo.Route route) {
+        boolean leans = switch (route) {
+            case BOND -> this == AMATERASU || this == TSUKUYOMI || this == KAGUTSUCHI;
+            case PLAYER -> this == KOTOAMATSUKAMI || this == YASAKANI || this == TOKOYO;
+            case RESOLVE -> this == KAMUI || this == YATAGARASU || this == OHIRUME;
+            case COMMAND -> false;
+        };
+        return leans ? weight * 3 : weight;
+    }
+
     /** A weighted roll, never {@code except}. */
     public static MangekyoAbility roll(RandomSource random, MangekyoAbility except) {
+        return roll(random, Mangekyo.Route.COMMAND, except);
+    }
+
+    /** A weighted roll steered by how the eyes opened, never {@code except}. */
+    public static MangekyoAbility roll(RandomSource random, Mangekyo.Route route, MangekyoAbility except) {
         int total = 0;
         for (MangekyoAbility ability : values()) {
-            total += ability == except ? 0 : ability.weight;
+            total += ability == except ? 0 : ability.weight(route);
         }
         int pick = random.nextInt(total);
         for (MangekyoAbility ability : values()) {
             if (ability == except) {
                 continue;
             }
-            pick -= ability.weight;
+            pick -= ability.weight(route);
             if (pick < 0) {
                 return ability;
             }

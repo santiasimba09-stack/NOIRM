@@ -452,6 +452,24 @@ editing the JSON is fine for trying a number.
 | Mirror strike | constants at the top of `combat/MirrorStrike.java` | How long the move is ready, its wait, chakra and damage | 1.5 s, 10 s, 15, ×1.3 with Body 3 | code (ask Claude) |
 | The awakening scene and the blur | `client/eyes/AwakeningScene.java` (`OPEN`, `BACK`, `LENGTH` in ms), `client/eyes/SharinganBlur.java` (`FROM`) | When the eyes open, when the view returns, from what pressure the world blurs | 480, 1130, 1500; 75 | code (ask Claude) |
 
+### The Mangekyō and Susanoo (docs/WAVE_MANGEKYO.md, 0.55.0)
+
+| Wish | Where | What it does | Default | How |
+|---|---|---|---|---|
+| Does Susanoo break blocks | `config/noirm-common.toml` → `eyes.susanooBreaksBlocks` | Its heaviest blows crater the ground | false | config file |
+| Does black fire spread | `config/noirm-common.toml` → `eyes.amaterasuSpreads` | `always`, `singleplayer` or `never` | singleplayer | config file |
+| How long Kotoamatsukami rests | `config/noirm-common.toml` → `eyes.kotoamatsukamiRestDays` | Minecraft days between two uses | 365 | config file |
+| How loud the eyes are | `config/noirm-client.toml` → `eyeVolume`, or `/noirm vfx eye_volume <0-100>`, or the Eyes screen | Opening, closing, the eye arts and the heartbeat, next to other sounds | 100 | in game |
+| Each eye power's numbers | `data/noirm/jutsu/mangekyo/<power>.json` | Chakra, cooldown, range, damage, how long it lasts | per file | tuning data pack, `/reload` |
+| What Susanoo stops, costs and holds | constants at the top of `dojutsu/Susanoo.java` | Damage taken by stage, its strength, chakra a second, XP per stage, clash losses | 45/30/15%; 60/140/260; 3/5/7; 150/600; 95 | code (ask Claude) |
+| How much room it needs | constants at the top of `dojutsu/SusanooRoom.java` | Height by stage and how far it shrinks to fit | 2.8/5.4/7.6 blocks; 70%, 52% | code (ask Claude) |
+| Strain | constants at the top of `dojutsu/Mangekyo.java`; per power in `dojutsu/MangekyoAbility.java` | Where the marks and the blindness come, what each use costs the eyes | 30/60/80/90/100; 2 to 12 | code (ask Claude) |
+| The rest of the eye arts | constants at the top of `dojutsu/MangekyoArts.java` and `dojutsu/BlackFire.java` | Thorns, spheres, marks, crows, still time, the cord, how far black fire creeps | as said there | code (ask Claude) |
+| How ninjas use their eyes | constants at the top of `dojutsu/EyeTactics.java` | Rest between two powers, when a crew mate thinks it worth the strain | 120 ticks less 10 a class; 60% of its own strength | code (ask Claude) |
+| Fighting blind | constants at the top of `dojutsu/BlindFight.java` | How far you hear by level, and the XP for the next | 12/18/26 blocks; 60/240 | code (ask Claude) |
+| The Uchiha canon names | `data/noirm/living/named/uchiha.json` | Who walks the world, how strong, their bounty; how often one more is seen | 8% a day, 2 at once | tuning data pack, `/reload` |
+| How often ninjas have a Mangekyō | `dojutsu/MangekyoNpcs.java` → `NPC_CHANCE`; crew: `ally/CrewMangekyo.java` → `EDGE_CHANCE` | Share of 3-tomoe Uchiha; a crew mate's chance when it nearly dies | 8%; 12% | code (ask Claude) |
+
 ## Telling Claude what you changed
 
 If a number you found feels right, tell Claude the file, the key and the new value so it goes into the mod for

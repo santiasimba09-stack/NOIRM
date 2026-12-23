@@ -1,0 +1,15 @@
+{
+  "cast": "tap",
+  "behavior": "telekinesis",
+  "rank": "S",
+  "requires": {
+    "dojutsu": "mangekyo",
+    "stage": 1
+  },
+  "chakra_cost": 12,
+  "cooldown": 15,
+  "params": {
+    "range": 28,
+    "damage": 7
+  }
+}

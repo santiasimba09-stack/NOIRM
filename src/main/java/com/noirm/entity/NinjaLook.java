@@ -37,7 +37,8 @@ public final class NinjaLook {
             "hoshigaki", "might", "villager", "generic");
     /** Fixed looks (every seed decodes the same), for masters ({@code data/noirm/masters/}). */
     public static final List<String> FIXED_FOLDERS = List.of("taijutsu_master", "sage_hermit", "ninjutsu_scholar", "medic", "copy_ninja", "toad_sage", "snake_sannin", "medic_spy", "zabuza",
-            "human_monster", "silver_fang", "void_master", "aburame_head");
+            "human_monster", "silver_fang", "void_master", "aburame_head",
+            "itachi", "shisui", "obito", "madara", "izuna", "fugaku");
     /** Decoding order: changing it changes every ninja's look. */
     public static final List<String> FIELDS = List.of("skin", "hair_style", "hair_color", "eyes", "eye_color", "brows",
             "shirt", "shirt_color", "pants", "pants_color", "wraps", "mark", "accessory", "accessory_color");

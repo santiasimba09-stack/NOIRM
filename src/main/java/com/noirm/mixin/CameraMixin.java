@@ -1,0 +1,19 @@
+package com.noirm.mixin;
+
+import com.noirm.client.eyes.ClientSusanoo;
+import net.minecraft.client.Camera;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.ModifyVariable;
+
+/**
+ * Third person steps back while a Susanoo stands round the player, or its ribs would fill the screen. Walls still stop
+ * the camera: this only changes how far it may go. (Both method names are listed: development and real game.)
+ */
+@Mixin(Camera.class)
+public abstract class CameraMixin {
+    @ModifyVariable(method = {"getMaxZoom(D)D", "m_90566_(D)D"}, at = @At("HEAD"), argsOnly = true, ordinal = 0, remap = false)
+    private double noirm$stepBack(double distance) {
+        return distance + ClientSusanoo.stepBack();
+    }
+}

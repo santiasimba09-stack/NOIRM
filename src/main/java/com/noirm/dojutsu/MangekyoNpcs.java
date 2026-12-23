@@ -46,13 +46,22 @@ public final class MangekyoNpcs {
 
     /** Gives {@code ninja} a Mangekyō (3 tomoe, a pattern, two abilities, Susanoo). */
     public static void makeMangekyo(SparringNinja ninja, RandomSource random) {
-        MangekyoAbility left = MangekyoAbility.roll(random, null);
-        MangekyoAbility right = MangekyoAbility.roll(random, left);
+        makeMangekyo(ninja, random, MangekyoPattern.roll(random));
+    }
+
+    /** As {@link #makeMangekyo(SparringNinja, RandomSource)}, with one pattern's eyes (the named Uchiha). */
+    public static void makeMangekyo(SparringNinja ninja, RandomSource random, MangekyoPattern pattern) {
+        makeMangekyo(ninja, random, pattern, Mangekyo.Route.COMMAND);
+    }
+
+    /** As above, opened by {@code route} (it steers what the eyes can do). */
+    public static void makeMangekyo(SparringNinja ninja, RandomSource random, MangekyoPattern pattern, Mangekyo.Route route) {
+        MangekyoPattern.Pair pair = pattern.rollAbilities(random, route);
         CompoundTag tag = new CompoundTag();
-        tag.putInt("Pattern", random.nextInt(Mangekyo.PATTERNS));
-        tag.putString("Left", left.key());
-        tag.putString("Right", right.key());
-        tag.putInt("Color", Mangekyo.SUSANOO_COLORS[random.nextInt(Mangekyo.SUSANOO_COLORS.length)]);
+        tag.putInt("Pattern", pattern.ordinal());
+        tag.putString("Left", pair.left().key());
+        tag.putString("Right", pair.right().key());
+        tag.putInt("Color", pattern.rollColor(random));
         ninja.getPersistentData().put(TAG, tag);
         ninja.getPersistentData().putBoolean(ROLLED, true);
         apply(ninja);
@@ -60,6 +69,59 @@ public final class MangekyoNpcs {
 
     public static boolean hasMangekyo(SparringNinja ninja) {
         return ninja.getPersistentData().contains(TAG);
+    }
+
+    /** Puts {@code eye}'s Mangekyō into {@code ninja}: as their first, or over their own, which makes it Eternal. */
+    public static void implant(SparringNinja ninja, MangekyoTransplant.EyeInfo eye) {
+        CompoundTag tag = ninja.getPersistentData().getCompound(TAG);
+        if (hasMangekyo(ninja)) {
+            tag.putInt("Donor", eye.pattern());
+            tag.putString("DonorLeft", eye.left() == null ? "" : eye.left().key());
+            tag.putString("DonorRight", eye.right() == null ? "" : eye.right().key());
+            tag.putFloat("Strain", 0f);
+        } else {
+            tag.putInt("Pattern", eye.pattern());
+            tag.putString("Left", eye.left() == null ? "" : eye.left().key());
+            tag.putString("Right", eye.right() == null ? "" : eye.right().key());
+            tag.putInt("Color", eye.color());
+            tag.putFloat("Strain", eye.strain());
+            tag.putBoolean("Implanted", true);
+        }
+        ninja.getPersistentData().put(TAG, tag);
+        ninja.getPersistentData().putBoolean(ROLLED, true);
+        apply(ninja);
+    }
+
+    public static boolean isEternal(SparringNinja ninja) {
+        return ninja.getPersistentData().getCompound(TAG).contains("Donor");
+    }
+
+    /** Not born with these eyes (they wear faster, and hold no Susanoo). */
+    public static boolean isImplanted(SparringNinja ninja) {
+        return ninja.getPersistentData().getCompound(TAG).getBoolean("Implanted");
+    }
+
+    public static float strain(SparringNinja ninja) {
+        return ninja.getPersistentData().getCompound(TAG).getFloat("Strain");
+    }
+
+    public static boolean isBlind(SparringNinja ninja) {
+        return hasMangekyo(ninja) && !isEternal(ninja) && strain(ninja) >= Mangekyo.MAX_STRAIN;
+    }
+
+    public static void setStrain(SparringNinja ninja, float strain) {
+        if (hasMangekyo(ninja)) {
+            ninja.getPersistentData().getCompound(TAG).putFloat("Strain", Mangekyo.clampStrain(strain));
+            apply(ninja);
+        }
+    }
+
+    /**
+     * Would {@code ninja} use its Mangekyō now? A crew mate's eyes wear out like yours, so with little left of them they
+     * keep them for when it's life or death.
+     */
+    public static boolean spares(SparringNinja ninja) {
+        return ninja.eyeStrain() >= 80 && ninja.getHealth() > ninja.getMaxHealth() * 0.35f;
     }
 
     public static MangekyoAbility[] abilities(SparringNinja ninja) {
@@ -75,19 +137,32 @@ public final class MangekyoNpcs {
     /** Makes the ninja match its saved Mangekyō: eyes at 3 tomoe, the look, the jutsu. */
     static void apply(SparringNinja ninja) {
         CompoundTag tag = ninja.getPersistentData().getCompound(TAG);
-        if (ninja.activeSharinganStage() < EyeData.MAX_STAGE) {
-            ninja.setSharinganStage(EyeData.MAX_STAGE);
+        boolean blind = isBlind(ninja);
+        int stage = blind ? 0 : EyeData.MAX_STAGE;
+        if (ninja.activeSharinganStage() != stage) {
+            ninja.setSharinganStage(stage);
         }
-        int look = Mangekyo.look(Math.floorMod(tag.getInt("Pattern"), Mangekyo.PATTERNS), -1);
+        int look = blind ? 0 : Mangekyo.look(Math.floorMod(tag.getInt("Pattern"), Mangekyo.PATTERNS), isEternal(ninja) ? tag.getInt("Donor") : -1);
         if (ninja.mangekyoLook() != look) {
             ninja.setMangekyoLook(look);
         }
-        for (MangekyoAbility ability : abilities(ninja)) {
+        int strain = isEternal(ninja) ? 0 : Math.round(strain(ninja));
+        if (ninja.eyeStrain() != strain) {
+            ninja.setEyeStrain(strain);
+        }
+        if (blind) {
+            ninja.knownJutsu().removeIf(Mangekyo::isMangekyoJutsu);
+            return;
+        }
+        for (String eye : new String[] {"Left", "Right", "DonorLeft", "DonorRight"}) {
+            MangekyoAbility ability = MangekyoAbility.byKey(tag.getString(eye));
             if (ability != null) {
                 addJutsu(ninja, ability.jutsu());
             }
         }
-        addJutsu(ninja, Mangekyo.SUSANOO);
+        if (!isImplanted(ninja)) {
+            addJutsu(ninja, Mangekyo.SUSANOO);
+        }
     }
 
     private static void addJutsu(SparringNinja ninja, ResourceLocation id) {
@@ -137,12 +212,12 @@ public final class MangekyoNpcs {
             return ItemStack.EMPTY;
         }
         String donor = ninja.getName().getString();
-        if (hasMangekyo(ninja)) {
+        if (hasMangekyo(ninja) && !isBlind(ninja)) {
             CompoundTag tag = ninja.getPersistentData().getCompound(TAG);
             MangekyoAbility[] abilities = abilities(ninja);
             boolean kamui = abilities[0] == MangekyoAbility.KAMUI || abilities[1] == MangekyoAbility.KAMUI;
             return new MangekyoTransplant.EyeInfo(3, true, Math.floorMod(tag.getInt("Pattern"), Mangekyo.PATTERNS),
-                    abilities[0], abilities[1], susanooColor(ninja), 0f, donor, kamui ? ninja.getUUID() : null).toStack();
+                    abilities[0], abilities[1], susanooColor(ninja), isEternal(ninja) ? 0f : strain(ninja), donor, kamui ? ninja.getUUID() : null).toStack();
         }
         boolean crew = ninja.leaderId() != null;
         Entity killer = source.getEntity();

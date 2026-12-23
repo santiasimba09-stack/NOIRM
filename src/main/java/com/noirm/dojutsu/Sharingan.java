@@ -158,7 +158,11 @@ public final class Sharingan {
         if (active && data.eyes().isByakuganActive()) {
             Byakugan.onOpened(player);
         } else if (active) {
-            player.level().playSound(null, player.getX(), player.getY(), player.getZ(), com.noirm.sound.NoirmSounds.SHARINGAN.get(), SoundSource.PLAYERS, 1f, 0.77f);
+            player.level().playSound(null, player.getX(), player.getY(), player.getZ(), data.eyes().isMangekyoActive() ? com.noirm.sound.NoirmSounds.EYE_MANGEKYO.get()
+                    : com.noirm.sound.NoirmSounds.EYE_OPEN.get(), SoundSource.PLAYERS, 1f, 1f);
+            MangekyoAbilities.glint(player);
+        } else if (data.eyes().hasEyes()) {
+            player.level().playSound(null, player.getX(), player.getY(), player.getZ(), com.noirm.sound.NoirmSounds.EYE_CLOSE.get(), SoundSource.PLAYERS, 0.7f, 1f);
         }
         PowerVisuals.broadcast(player);
     }

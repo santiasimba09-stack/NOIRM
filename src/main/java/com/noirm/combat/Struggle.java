@@ -34,7 +34,11 @@ import java.util.function.Consumer;
  */
 @Mod.EventBusSubscriber(modid = Noirm.MOD_ID)
 public final class Struggle {
-    public enum Kind { STRIKE, WEAPON, JUTSU }
+    public enum Kind {
+        STRIKE, WEAPON, JUTSU,
+        /** Two Susanoo with their weapons locked (dojutsu/Susanoo). */
+        GIANT
+    }
 
     public enum Outcome { A_WINS, B_WINS, TIE }
 
@@ -150,7 +154,7 @@ public final class Struggle {
         float pb = Math.max(5f, NinjaClass.power(b)) * Math.max(0.01f, biasB);
         float cap = rules.powerCap();
         float ratio = Mth.clamp((float) Math.sqrt(pa / pb), 1f / cap, cap);
-        Vec3 contact = a.position().add(b.position()).scale(0.5).add(0, Math.min(a.getBbHeight(), b.getBbHeight()) * 0.6, 0);
+        Vec3 contact = a.position().add(b.position()).scale(0.5).add(0, kind == Kind.GIANT ? 4.2 : Math.min(a.getBbHeight(), b.getBbHeight()) * 0.6, 0);
         Struggle s = new Struggle(a, b, kind, contact, ratio, 1f / ratio, onEnd);
         ACTIVE.add(s);
         BY_FIGHTER.put(a, s);
@@ -262,8 +266,8 @@ public final class Struggle {
         CombatSystem.clearStun(a);
         CombatSystem.clearStun(b);
         switch (result) {
-            case A_WINS -> beat(a, b);
-            case B_WINS -> beat(b, a);
+            case A_WINS -> beat(a, b, kind);
+            case B_WINS -> beat(b, a, kind);
             case TIE -> {
                 throwBack(a, b, rules.tieKnockback());
                 throwBack(b, a, rules.tieKnockback());
@@ -278,9 +282,9 @@ public final class Struggle {
         }
     }
 
-    private static void beat(LivingEntity winner, LivingEntity loser) {
+    private static void beat(LivingEntity winner, LivingEntity loser, Kind kind) {
         throwBack(loser, winner, rules.winKnockback());
-        CombatSystem.addPostureDamage(loser, rules.winPosture());
+        CombatSystem.addPostureDamage(loser, kind == Kind.GIANT ? 0 : rules.winPosture()); // a giant's clash costs the giant
         if (!CombatSystem.isStaggered(loser)) {
             CombatSystem.stun(loser, rules.winStun());
         }

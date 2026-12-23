@@ -34,7 +34,8 @@ import java.util.UUID;
  * <ul>
  *   <li><b>Transplant</b>: give them a {@code sharingan_eye} (sneak + right-click them with it, the eye
  *       chip on their screen, or {@code /noirm crew eye}). Anyone can take one, except the Hyūga
- *       (the Byakugan rejects it); a Mangekyō is too much for them. An eye with more tomoe than
+ *       (the Byakugan rejects it). A pair of Mangekyō eyes gives them a Mangekyō, or makes theirs Eternal
+ *       ({@link CrewMangekyo}). An eye with more tomoe than
  *       theirs upgrades an Uchiha's own. The surgery is safe but hurts and dazes them a moment.</li>
  *   <li><b>Awakening</b>: a dormant Uchiha crew mate wakes their eyes when they see you or another
  *       crew mate brought near death ({@link #DANGER_HEALTH} of max health) by an enemy, beside
@@ -72,7 +73,7 @@ public final class CrewEyes {
     // ---------------------------------------------------------------- transplant
 
     public enum Outcome {
-        GIVEN(true), UPGRADED(true), REJECTED_BYAKUGAN(false), REJECTED_WEAKER(false), REJECTED_MANGEKYO(false), EMPTY(false),
+        GIVEN(true), UPGRADED(true), REJECTED_BYAKUGAN(false), REJECTED_WEAKER(false), MANGEKYO(true), ETERNAL(true), EMPTY(false),
         DISTRUST(false);
 
         private final boolean success;
@@ -105,7 +106,8 @@ public final class CrewEyes {
             return Outcome.REJECTED_BYAKUGAN;
         }
         if (eye.mangekyo()) {
-            return Outcome.REJECTED_MANGEKYO;
+            return com.noirm.dojutsu.MangekyoNpcs.isEternal(ally) ? Outcome.REJECTED_WEAKER : ally.respect() < AllyMind.LOW_RESPECT ? Outcome.DISTRUST
+                    : com.noirm.dojutsu.MangekyoNpcs.hasMangekyo(ally) ? Outcome.ETERNAL : Outcome.MANGEKYO;
         }
         if (eye.stage() <= ally.activeSharinganStage()) {
             return Outcome.REJECTED_WEAKER;
@@ -145,10 +147,13 @@ public final class CrewEyes {
             leader.displayClientMessage(Component.translatable(outcome.key(), ally.getDisplayName()).withStyle(ChatFormatting.GRAY), true);
             return outcome;
         }
-        if (outcome == Outcome.GIVEN) {
+        if (outcome == Outcome.GIVEN || outcome == Outcome.MANGEKYO && !bornUchiha(ally)) {
             ally.allyState().setEyeImplanted(true);
         }
         setStage(ally, eye.stage());
+        if (eye.mangekyo()) {
+            com.noirm.dojutsu.MangekyoNpcs.implant(ally, eye);
+        }
         if (!leader.getAbilities().instabuild) {
             stack.shrink(1);
         }

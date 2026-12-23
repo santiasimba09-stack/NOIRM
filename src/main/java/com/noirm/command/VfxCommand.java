@@ -61,6 +61,8 @@ public final class VfxCommand {
                         .executes(ctx -> client(ctx.getSource(), "intensity", StringArgumentType.getString(ctx, "level")))))
                 .then(Commands.literal("distance").then(Commands.argument("blocks", IntegerArgumentType.integer(8, 256))
                         .executes(ctx -> client(ctx.getSource(), "distance", String.valueOf(IntegerArgumentType.getInteger(ctx, "blocks"))))))
+                .then(Commands.literal("eye_volume").then(Commands.argument("percent", IntegerArgumentType.integer(0, 100))
+                        .executes(ctx -> client(ctx.getSource(), "eye_volume", String.valueOf(IntegerArgumentType.getInteger(ctx, "percent"))))))
                 .then(Commands.literal("eyes").then(Commands.argument("shown", com.mojang.brigadier.arguments.BoolArgumentType.bool())
                         .executes(ctx -> client(ctx.getSource(), "eyes",
                                 String.valueOf(com.mojang.brigadier.arguments.BoolArgumentType.getBool(ctx, "shown"))))))

@@ -1,0 +1,19 @@
+{
+  "cast": "charge",
+  "behavior": "kagutsuchi",
+  "rank": "S",
+  "requires": {
+    "dojutsu": "mangekyo",
+    "stage": 1
+  },
+  "chakra_cost": 30,
+  "cooldown": 100,
+  "min_charge": 1,
+  "max_charge": 25,
+  "params": {
+    "range": 28,
+    "damage": 7,
+    "charge_damage": 3,
+    "duration": 160
+  }
+}

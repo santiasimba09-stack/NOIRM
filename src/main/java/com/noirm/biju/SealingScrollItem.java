@@ -32,6 +32,7 @@ import java.util.List;
  *   <li><b>Empty</b>, used on a <b>subdued</b> tailed beast: the beast is captured in the scroll.</li>
  *   <li><b>Holding a beast</b>, used on a player or a sparring ninja: the beast is sealed into
  *       them (they become a jinchūriki). Used in the air: sealed into yourself.</li>
+ *   <li><b>Empty</b>, used in the air: the black flames near you (Amaterasu) go into it.</li>
  *   <li><b>Holding a beast</b>, crouch + use on a block: the beast is released there, angry.</li>
  * </ul>
  */
@@ -45,6 +46,9 @@ public class SealingScrollItem extends Item {
     public static final float BOND_PER_SEALING = 30f;
     /** Chance per +100% sealing power that the scroll survives the sealing (it can be used again). */
     public static final float SCROLL_KEPT_PER_SEALING = 0.6f;
+
+    /** An empty scroll draws in every black flame this near (blocks). */
+    public static final int FLAMES_RANGE = 8;
 
     public SealingScrollItem(Properties properties) {
         super(properties);
@@ -85,12 +89,29 @@ public class SealingScrollItem extends Item {
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
         if (tails(stack) == 0) {
-            return InteractionResultHolder.pass(stack);
+            return sealFlames(level, player, stack) ? InteractionResultHolder.sidedSuccess(stack, level.isClientSide()) : InteractionResultHolder.pass(stack);
         }
         if (!level.isClientSide()) {
             sealInto(player, stack, player);
         }
         return InteractionResultHolder.sidedSuccess(stack, level.isClientSide());
+    }
+
+    /** Black flames answer to nothing but the eye that lit them, and to a seal (Jiraiya's, ch. 149): the scroll takes them in and is spent. */
+    public static boolean sealFlames(Level level, Player player, ItemStack scroll) {
+        if (!(level instanceof ServerLevel server)) {
+            return false;
+        }
+        int out = com.noirm.dojutsu.BlackFire.putOut(server, player.position(), FLAMES_RANGE, null);
+        if (out <= 0) {
+            return false;
+        }
+        effects(player, ParticleTypes.REVERSE_PORTAL, SoundEvents.END_PORTAL_FRAME_FILL);
+        player.displayClientMessage(Component.translatable("message.noirm.scroll.flames"), true);
+        if (!player.getAbilities().instabuild) {
+            scroll.shrink(1);
+        }
+        return true;
     }
 
     @Override

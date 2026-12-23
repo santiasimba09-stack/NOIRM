@@ -81,6 +81,20 @@ public final class NoirmSounds {
     public static final RegistryObject<SoundEvent> GENJUTSU = register("big.genjutsu");
     public static final RegistryObject<SoundEvent> CLOAK = register("big.cloak");
     public static final RegistryObject<SoundEvent> SHARINGAN = register("big.sharingan");
+    // The eyes and Susanoo (docs/WAVE_MANGEKYO.md)
+    public static final RegistryObject<SoundEvent> EYE_OPEN = register("eye.open");
+    public static final RegistryObject<SoundEvent> EYE_CLOSE = register("eye.close");
+    public static final RegistryObject<SoundEvent> EYE_MANGEKYO = register("eye.mangekyo");
+    public static final RegistryObject<SoundEvent> EYE_BLACK_FIRE = register("eye.black_fire");
+    public static final RegistryObject<SoundEvent> EYE_CLOCK = register("eye.clock");
+    public static final RegistryObject<SoundEvent> EYE_CORD = register("eye.cord");
+    public static final RegistryObject<SoundEvent> EYE_GRAVITY = register("eye.gravity");
+    public static final RegistryObject<SoundEvent> SUSANOO_RAISE = register("susanoo.raise");
+    public static final RegistryObject<SoundEvent> SUSANOO_GROW = register("susanoo.grow");
+    public static final RegistryObject<SoundEvent> SUSANOO_SWING = register("susanoo.swing");
+    public static final RegistryObject<SoundEvent> SUSANOO_HIT = register("susanoo.hit");
+    public static final RegistryObject<SoundEvent> SUSANOO_BREAK = register("susanoo.break");
+    public static final RegistryObject<SoundEvent> SUSANOO_CLASH = register("susanoo.clash");
     // Space-time (Flying Raijin, Body Flicker) and genjutsu scenes
     public static final RegistryObject<SoundEvent> HIRAISHIN = register("space.hiraishin");
     public static final RegistryObject<SoundEvent> HIRAISHIN_MARK = register("space.mark");

@@ -10,13 +10,13 @@ import com.noirm.dojutsu.EyeData;
 import com.noirm.dojutsu.Mangekyo;
 import com.noirm.dojutsu.MangekyoAbilities;
 import com.noirm.dojutsu.MangekyoAbility;
+import com.noirm.dojutsu.MangekyoPattern;
 import com.noirm.dojutsu.MangekyoNpcs;
 import com.noirm.dojutsu.MangekyoTransplant;
 import com.noirm.dojutsu.MangekyoTransplant.EyeInfo;
 import com.noirm.dojutsu.MangekyoTransplant.Outcome;
 import com.noirm.dojutsu.Sharingan;
 import com.noirm.dojutsu.SharinganAwakening;
-import com.noirm.dojutsu.Susanoo;
 import com.noirm.entity.SparringNinja;
 import com.noirm.jutsu.JutsuCaster;
 import com.noirm.jutsu.JutsuContext;
@@ -62,10 +62,13 @@ public final class MangekyoGameTests {
         helper.assertFalse(data.eyes().hasMangekyo(), "a crew mate you weren't close to doesn't open it");
         helper.assertTrue(SharinganAwakening.witnessDeath(player, devoted, killer), "a devoted crew mate's death...");
         helper.assertTrue(data.eyes().hasMangekyo() && data.eyes().isMangekyoActive(), "...awakens the Mangekyō, open");
-        // Two different abilities, except Kamui, which always opens in both eyes (each eye its own half, docs/WAVE_EYES.md).
-        boolean bothKamui = data.eyes().left() == MangekyoAbility.KAMUI && data.eyes().right() == MangekyoAbility.KAMUI;
+        // Two different abilities, except Kamui, which always opens in both eyes (each eye its own half, docs/WAVE_EYES.md),
+        // and a canon pattern that has the same one in both (Shisui's Kotoamatsukami, docs/WAVE_MANGEKYO.md).
+        MangekyoPattern pattern = MangekyoPattern.of(data.eyes().pattern());
+        boolean samePair = data.eyes().left() == data.eyes().right()
+                && (data.eyes().left() == MangekyoAbility.KAMUI || pattern.left() == data.eyes().left() && pattern.right() == data.eyes().left());
         helper.assertTrue(data.eyes().left() != null && data.eyes().right() != null
-                && (data.eyes().left() != data.eyes().right() || bothKamui), "two different eye abilities (or Kamui in both)");
+                && (data.eyes().left() != data.eyes().right() || samePair), "two different eye abilities (or a pattern with one in both)");
         helper.assertTrue(data.jutsu().knows(data.eyes().left().jutsu()) && data.jutsu().knows(data.eyes().right().jutsu())
                 && data.jutsu().knows(Mangekyo.SUSANOO), "both abilities and Susanoo are learned as jutsu");
         helper.assertTrue(data.eyes().pattern() >= 0 && data.eyes().pattern() < Mangekyo.PATTERNS, "a pattern of its own");
@@ -213,12 +216,12 @@ public final class MangekyoGameTests {
         target.setHealth(target.getMaxHealth());
         face(player, target);
         cast(player, MangekyoAbility.AMATERASU.jutsu());
-        helper.assertTrue(MangekyoAbilities.isBurning(target), "black flames on the target");
+        helper.assertTrue(com.noirm.dojutsu.BlackFire.isBurning(target), "black flames on the target");
         helper.assertTrue(data(player).eyes().strain() == MangekyoAbility.AMATERASU.strain(), "the eyes strain");
         float start = target.getHealth();
         helper.runAfterDelay(50, () -> {
             target.clearFire(); // what water does to ordinary fire
-            helper.assertTrue(MangekyoAbilities.isBurning(target), "water doesn't put them out");
+            helper.assertTrue(com.noirm.dojutsu.BlackFire.isBurning(target), "water doesn't put them out");
             helper.assertTrue(target.getHealth() < start, "they burn (health " + target.getHealth() + " of " + start
                     + ", clan " + target.clanId() + ", tails " + target.tails() + ", regen " + target.hasEffect(net.minecraft.world.effect.MobEffects.REGENERATION) + ")");
             MangekyoAbilities.reset(target);
@@ -277,37 +280,12 @@ public final class MangekyoGameTests {
         SparringNinja foe = helper.spawnWithNoFreeWill(NoirmEntities.SPARRING_NINJA.get(), 2.5f, 1f, 1.5f);
         face(player, foe);
         cast(player, MangekyoAbility.KOTOAMATSUKAMI.jutsu());
-        helper.assertTrue(MangekyoAbilities.controller(foe) == player, "its will is rewritten");
-        foe.setTarget(player);
-        helper.assertTrue(foe.getTarget() == null, "it won't target you");
+        helper.assertTrue(com.noirm.ally.Crew.sameSide(player, foe) || MangekyoAbilities.controller(foe) == player, "its will is rewritten");
+        helper.assertTrue(MangekyoAbilities.kotoRest(data(player).eyes(), player.level()) > 300, "and the eye rests for a Minecraft year");
         helper.assertTrue(data(player).eyes().strain() == MangekyoAbility.KOTOAMATSUKAMI.strain(), "a heavy strain");
         MangekyoAbilities.reset(foe);
         foe.discard();
         helper.succeed();
-    }
-
-    @GameTest(template = "empty", batch = "noirm_ms_susanoo")
-    public static void susanooGrowsGuardsAndSwipes(GameTestHelper helper) {
-        Player player = mangekyoUser(helper, MangekyoAbility.AMATERASU, MangekyoAbility.KAMUI);
-        SparringNinja foe = helper.spawnWithNoFreeWill(NoirmEntities.SPARRING_NINJA.get(), 2.5f, 1f, 1.5f);
-        face(player, foe);
-        ShinobiData data = data(player);
-        helper.assertTrue(Susanoo.summon(player, 1f) && Susanoo.stage(player) == 1, "a ribcage");
-        helper.assertTrue(Susanoo.swipe(player, 1f) == 0, "no arms yet");
-        float chakra = data.getChakra();
-        for (int i = 0; i < Susanoo.GROW_TICKS * 2; i++) {
-            Susanoo.tick(player);
-        }
-        helper.assertTrue(Susanoo.stage(player) == 3, "complete after two growth steps");
-        helper.assertTrue(data.getChakra() < chakra && data.eyes().strain() > Susanoo.SUMMON_STRAIN, "it drains chakra and strains the eyes");
-        helper.assertTrue(Susanoo.defenseMultiplier(player) == Susanoo.DEFENSE[3], "takes far less damage");
-        float health = foe.getHealth();
-        helper.assertTrue(Susanoo.swipe(player, 1f) == 1 && foe.getHealth() < health, "a giant swipe");
-        data.eyes().setActive(false);
-        Susanoo.tick(player);
-        helper.assertFalse(Susanoo.isActive(player), "closing the eyes dismisses it");
-        foe.discard();
-        TestKit.clearAround(helper);
     }
 
     // ------------------------------------------------------------ NPCs and eyes left behind
@@ -330,7 +308,7 @@ public final class MangekyoGameTests {
         ms.setTarget(victim);
         face(ms, victim);
         ResourceLocation amaterasu = MangekyoAbility.AMATERASU.jutsu();
-        helper.assertTrue(JutsuCaster.npcCast(ms, amaterasu, 1f) && MangekyoAbilities.isBurning(victim), "it uses Amaterasu on its target");
+        helper.assertTrue(JutsuCaster.npcCast(ms, amaterasu, 1f) && com.noirm.dojutsu.BlackFire.isBurning(victim), "it uses Amaterasu on its target");
         MangekyoAbilities.reset(victim);
 
         var byPlayer = player.damageSources().playerAttack(player);

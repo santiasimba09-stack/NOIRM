@@ -155,17 +155,16 @@ public class NinjaFightGoal extends Goal {
     static final int EVADE_LEAD_SPREAD = 3;
     /** Jutsu behaviors by when they're used. */
     private static final Set<String> RANGED = union(Set.of("projectile", "genjutsu", "beam", "bind", "pillar", "rain", "cloud", "strike", "wave", "ash_cloud", "chain",
-            "amaterasu", "tsukuyomi", "kotoamatsukami",
             "mirage", "tree_bind", "shadow_stitch", "attraction", "equilibrium", "poison_mist",
             "wood_roots", "wood_dragon", "deep_forest", "wood_colossus", "maelstrom"),
             com.noirm.jutsu.KekkeiTechniquesA.NPC_RANGED, com.noirm.jutsu.KekkeiTechniquesB.NPC_RANGED);
-    private static final Set<String> CLOSE = union(Set.of("burst", "nova", "rasengan", "palms", "susanoo", "kamui",
+    private static final Set<String> CLOSE = union(Set.of("burst", "nova", "rasengan", "palms", "susanoo",
             "giant_fist", "repulsion", "derangement", "scalpel_strike"),
             com.noirm.jutsu.KekkeiTechniquesA.NPC_CLOSE);
     private static final Set<String> DASH = Set.of("dash_strike");
     private static final Set<String> FLICKER = Set.of("flicker");
     private static final Set<String> OPENERS = Set.of("mode", "shadow_clone", "wood_clone", "buff", "susanoo", "hawks", "hundred_healings");
-    private static final Set<String> DEFENSIVE = union(Set.of("dome", "wall", "wood_dome", "susanoo", "izanagi", "regen_burst", "renewal", "healing_field"),
+    private static final Set<String> DEFENSIVE = union(Set.of("dome", "wall", "wood_dome", "susanoo", "regen_burst", "renewal", "healing_field"),
             com.noirm.jutsu.KekkeiTechniquesB.NPC_DEFENSIVE);
 
     /** Two behaviour sets as one (each nature family lists its own, see e.g. KekkeiTechniquesA). */
@@ -316,6 +315,18 @@ public class NinjaFightGoal extends Goal {
         }
         if (com.noirm.aburame.AburameFightGoal.tick(ninja, target, distance)) {
             return; // an Aburame fights at range, with insects (docs/ABURAME.md, 2.11)
+        }
+        if (com.noirm.dojutsu.EyeTactics.tick(ninja, target, distance)) {
+            combo.clear();
+            return; // the Mangekyō's powers, each in its moment
+        }
+        var giants = com.noirm.dojutsu.SusanooTactics.tick(ninja, target, distance);
+        if (giants != com.noirm.dojutsu.SusanooTactics.Answer.NONE) { // a Susanoo on the field changes the fight
+            combo.clear();
+            if (giants == com.noirm.dojutsu.SusanooTactics.Answer.JUTSU) {
+                thinkJutsu(target, distance, false);
+            }
+            return;
         }
 
         // Badly hurt crew mates back off to recover, guard up, and only throw jutsu from range.

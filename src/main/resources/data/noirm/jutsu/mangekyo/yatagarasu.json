@@ -1,0 +1,15 @@
+{
+  "cast": "tap",
+  "behavior": "yatagarasu",
+  "rank": "S",
+  "requires": {
+    "dojutsu": "mangekyo",
+    "stage": 1
+  },
+  "chakra_cost": 30,
+  "cooldown": 300,
+  "params": {
+    "range": 0,
+    "duration": 100
+  }
+}
