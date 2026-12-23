@@ -2,6 +2,7 @@ package com.noirm.client.eyes;
 
 import com.mojang.blaze3d.vertex.VertexBuffer;
 import com.noirm.Noirm;
+import com.noirm.client.giant.BlowTrail;
 import com.noirm.client.giant.GiantMesh;
 import com.noirm.client.giant.GiantPass;
 import com.noirm.client.giant.GiantPose;
@@ -72,6 +73,7 @@ public final class SusanooRenderer {
         Matrix4f view = event.getPoseStack().last().pose();
         long now = ClientSusanoo.now();
         Map<Integer, List<GiantPass.Figure>> byColour = new LinkedHashMap<>();
+        BlowTrail.begin();
         for (Iterator<Map.Entry<Integer, ClientSusanoo.State>> it = ClientSusanoo.STATES.entrySet().iterator(); it.hasNext(); ) {
             Map.Entry<Integer, ClientSusanoo.State> entry = it.next();
             ClientSusanoo.State state = entry.getValue();
@@ -184,6 +186,9 @@ public final class SusanooRenderer {
         view.transformPosition((float) off.x, (float) off.y + s.heart + 0.95f, (float) off.z, f.user);
         f.window = own || worn ? 0f : s.stage >= 5 ? 1.7f : s.stage == 4 ? 1.35f : 1f;
 
+        if (!worn && pose.move != SusanooMove.NONE) {
+            BlowTrail.add(f, POSE, pose, s.body, root, entity.getId() * 31);
+        }
         Set<String> shown = weaponsShown(s, pose.armed, tick);
         for (int layer = 1; layer <= Math.min(s.stage, GiantMesh.LAYERS); layer++) {
             if (worn && layer != 3) {
@@ -203,6 +208,12 @@ public final class SusanooRenderer {
     }
 
     private static void weapons(Rig rig, ClientSusanoo.State s, float tick, float time) {
+        float grown = 1f + 0.18f * formed(s, 4) + 0.2f * formed(s, 5);
+        for (String weapon : s.arms.bones()) {
+            if (!weapon.equals("w_floating") && !weapon.equals("w_arrow") && rig.has(weapon)) {
+                rig.size(rig.bone(weapon), grown);
+            }
+        }
         rig.turn(rig.bone("w_shuriken"), -time * (s.move == SusanooMove.THROW && tick < s.move.ticks ? 0.9f : 0.16f), 0, 0);
         for (int i = 0; i < 5; i++) {
             int blade = rig.bone("w_float" + i);

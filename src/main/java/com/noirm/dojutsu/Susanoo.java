@@ -600,7 +600,9 @@ public final class Susanoo {
                     if (move == SusanooMove.SLASH_R || move == SusanooMove.SLASH_L) {
                         cutLand(entity, state, level, move);
                     }
-                    Vfx.cone(level, entity.position().add(0, 1.8, 0), flat, reach(state, move), palette, 1.2f);
+                    if (state.stage < WHOLE) { // larger ones leave a burning arc of their own (client/giant/BlowTrail)
+                        Vfx.cone(level, entity.position().add(0, 1.8, 0), flat, reach(state, move), palette, 1.2f);
+                    }
                     Vfx.quake(level, entity.position(), 0.25f, 12);
                 }
                 return hits;

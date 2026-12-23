@@ -39,6 +39,8 @@ public final class GiantMesh {
     final float[] pivot;
     /** Buffers by layer (1-based), then bone; null where a bone has nothing in that layer. */
     final VertexBuffer[][] parts;
+    /** x y z of the place on each bone's weapon or limb farthest from its joint. */
+    final float[] tip;
     private final Map<String, Integer> index = new HashMap<>();
 
     private GiantMesh(String[] names, int[] parent, float[] pivot) {
@@ -46,6 +48,7 @@ public final class GiantMesh {
         this.parent = parent;
         this.pivot = pivot;
         this.parts = new VertexBuffer[LAYERS + 1][names.length];
+        this.tip = pivot.clone();
         for (int i = 0; i < names.length; i++) {
             index.put(names[i], i);
         }
@@ -104,6 +107,7 @@ public final class GiantMesh {
                 pieces.computeIfAbsent(layer * 4096 + bone, k -> new ArrayList<>()).add(new Piece(rows, cols, flip, in.readNBytes(rows * cols * Piece.VERTEX)));
             }
             pieces.forEach((key, list) -> mesh.parts[key / 4096][key % 4096] = buffer(list));
+            pieces.forEach((key, list) -> list.forEach(p -> p.farthest(mesh, key % 4096)));
             VertexBuffer.unbind();
             return mesh;
         }
@@ -154,6 +158,23 @@ public final class GiantMesh {
                     .color(raw[o + 12] & 0xFF, raw[o + 13] & 0xFF, raw[o + 14] & 0xFF, raw[o + 15] & 0xFF)
                     .normal(raw[o + 6] / 127f, raw[o + 7] / 127f, raw[o + 8] / 127f)
                     .endVertex();
+        }
+
+        void farthest(GiantMesh mesh, int bone) {
+            int b = bone * 3;
+            for (int i = 0; i < rows * cols; i++) {
+                int o = i * VERTEX;
+                float x = s16(o) / 1024f, y = s16(o + 2) / 1024f, z = s16(o + 4) / 1024f;
+                if (far(mesh.pivot, b, x, y, z) > far(mesh.pivot, b, mesh.tip[b], mesh.tip[b + 1], mesh.tip[b + 2])) {
+                    mesh.tip[b] = x;
+                    mesh.tip[b + 1] = y;
+                    mesh.tip[b + 2] = z;
+                }
+            }
+        }
+
+        private static float far(float[] from, int b, float x, float y, float z) {
+            return (x - from[b]) * (x - from[b]) + (y - from[b + 1]) * (y - from[b + 1]) + (z - from[b + 2]) * (z - from[b + 2]);
         }
 
         private short s16(int o) {

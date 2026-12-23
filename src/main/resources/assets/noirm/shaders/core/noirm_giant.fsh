@@ -27,7 +27,7 @@ flat in int material;
 
 out vec4 fragColor;
 
-const int BONE = 0, HORN = 1, SINEW = 2, PLATE = 3, CLOTH = 4, ROPE = 5, PAPER = 6, GLOW = 7, BLADE = 8, MASK = 9, MANE = 10, TRIM = 11, MIRROR = 12;
+const int BONE = 0, HORN = 1, SINEW = 2, PLATE = 3, CLOTH = 4, ROPE = 5, PAPER = 6, GLOW = 7, BLADE = 8, MASK = 9, MANE = 10, TRIM = 11, MIRROR = 12, TRAIL = 13;
 
 float hash(vec3 p) {
     p = fract(p * vec3(0.1031, 0.1030, 0.0973));
@@ -154,6 +154,18 @@ void main() {
     } else if (material == TRIM) {
         shade = mix(dark, mid, 0.5); base = light; high = core;
         a = 0.96;
+    } else if (material == TRAIL) { // what a blow leaves in the air: a hot edge, and streaks that burn out behind it
+        float streak = noise(vec3(uv.x * 11.0, uv.y * 0.22 - Time * 1.1, 5.0)) * 0.7 + noise(vec3(uv.x * 27.0, uv.y * 0.35, 9.0)) * 0.3;
+        float left = 1.0 - along;
+        if (streak < along * 1.15 - 0.18 + uv.x * uv.x * 0.3 * (0.35 + along)) {
+            discard;
+        }
+        shade = light; base = core; high = vec3(1.0);
+        k = 0.2 + left * 0.75 - uv.x * 0.5 + (streak - 0.5) * 0.7;
+        at = 0.42; up = 0.78;
+        glow = (1.0 - smoothstep(0.05, 0.16, uv.x)) * (0.35 + 0.65 * left);
+        a = 0.55 + 0.4 * left;
+        rim = 0.0;
     } else { // MIRROR: light slides over it
         shade = dark; base = mix(mid, light, 0.6); high = core;
         k = 0.3 + lit * 0.4 + 0.5 * smoothstep(0.75, 0.98, sin(n.x * 5.0 + viewPos.x * 0.5 + Time * 1.4) * 0.5 + 0.5);

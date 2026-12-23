@@ -37,6 +37,10 @@ public final class Rig {
         return mesh.bone(name);
     }
 
+    public boolean has(String name) {
+        return mesh.has(name);
+    }
+
     public void turn(int bone, float x, float y, float z) {
         turn[bone * 3] += x;
         turn[bone * 3 + 1] += y;

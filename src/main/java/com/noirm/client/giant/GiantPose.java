@@ -285,6 +285,13 @@ public final class GiantPose {
             float beat = now.flying ? Mth.sin(s * 3.1f) * 0.34f : Mth.sin(s * 0.8f) * 0.055f;
             float late = now.flying ? Mth.sin(s * 3.1f - 0.7f) * 0.3f : Mth.sin(s * 0.8f - 0.8f) * 0.06f;
             float shut = (1f - now.wings) * 0.9f;
+            if (!calm) { // it throws them up and back before a blow, and beats them down behind it
+                float blow = now.tick < now.move.hit - 2.6f ? ease(now.tick / (now.move.hit - 2.6f)) : 1f - ease((now.tick - now.move.hit + 2.6f) / (now.move.ticks + 6 - now.move.hit));
+                float down = Mth.sin(Mth.clamp((now.tick - now.move.hit + 2.6f) / 11f, 0f, 1f) * Mth.PI);
+                beat += blow * 0.42f - down * 0.36f;
+                late += blow * 0.2f - down * 0.5f;
+                shut += blow * 0.4f;
+            }
             for (int side = 1; side >= -1; side -= 2) {
                 String d = side > 0 ? "r" : "l";
                 rig.turn(rig.bone("wing_" + d + 0), 0, side * (0.06f * breath * still + shut), side * (beat - shut * 0.6f));
