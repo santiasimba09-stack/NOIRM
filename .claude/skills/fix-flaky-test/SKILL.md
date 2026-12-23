@@ -58,6 +58,8 @@ Goal: after the fix a red test is always a real failure. Don't "fix" by adding r
 16. **What lies outside the arena.** A blow knocks a fighter off the 3x3 floor, now and then into water or a hole; a
    neighbour test's crater closes under yours (`Destruction` heals by the clock). Wall the floor in (`ring` in
    `WaterStreamGameTests`) or `Destruction.healNear` first (`stillWaterFillsTheBar`, `colossusFistsCrashOnTheEnemy`, 2026-12-23).
+   The arena lies underground, so gravel can fall in from an opened ceiling: use `TestKit.openHall` (walls and a roof)
+   for anything that flies far (`theUltimateFromRealPresses`, 2026-12-23).
 17. **Machine load / timeouts:** only after 1-16 are ruled out, raise `timeoutTicks`, never the assertion.
 
 ## 3. Fix and prove

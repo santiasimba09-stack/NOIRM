@@ -56,6 +56,19 @@ final class TestKit {
         }
     }
 
+    /** {@link #openFloor} inside stone walls and a roof: gravel, water or lava around the arena can't come in. */
+    static void openHall(GameTestHelper helper, int x0, int z0, int x1, int z1, int height) {
+        for (int x = x0 - 1; x <= x1 + 1; x++) {
+            for (int z = z0 - 1; z <= z1 + 1; z++) {
+                boolean wall = x < x0 || x > x1 || z < z0 || z > z1;
+                for (int y = wall ? 0 : height + 1; y <= height + 1; y++) {
+                    helper.setBlock(new BlockPos(x, y, z), Blocks.STONE);
+                }
+            }
+        }
+        openFloor(helper, x0, z0, x1, z1, height);
+    }
+
     /** Turns {@code entity} to look straight at {@code other}. */
     static void face(LivingEntity entity, LivingEntity other) {
         float yaw = (float) (Mth.atan2(other.getZ() - entity.getZ(), other.getX() - entity.getX()) * Mth.RAD_TO_DEG) - 90f;
@@ -114,5 +127,25 @@ final class TestKit {
         net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(net.minecraftforge.eventbus.api.EventPriority.LOWEST, false, type, self[0]);
         helper.runAfterDelay(Math.max(1, timeoutTicks - 1), () -> net.minecraftforge.common.MinecraftForge.EVENT_BUS.unregister(self[0]));
         return self[0];
+    }
+
+    /**
+     * Runs {@code then} on the first tick {@code ready} holds (or after {@code maxWait} ticks), and {@code check}
+     * {@code after} ticks later. Call it from the test body: it is scheduled once there, because a callback that
+     * schedules another one can crash the whole test server (see tools/dev/check_gametests.py).
+     */
+    static void whenReady(GameTestHelper helper, java.util.function.BooleanSupplier ready, int maxWait, Runnable then, int after, Runnable check) {
+        long[] started = {-1};
+        int[] waited = {0};
+        helper.onEachTick(() -> {
+            if (started[0] < 0) {
+                if (ready.getAsBoolean() || waited[0]++ >= maxWait) {
+                    started[0] = helper.getTick();
+                    then.run();
+                }
+            } else if (helper.getTick() == started[0] + after) {
+                check.run();
+            }
+        });
     }
 }

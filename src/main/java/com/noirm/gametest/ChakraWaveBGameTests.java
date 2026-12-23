@@ -226,35 +226,26 @@ public final class ChakraWaveBGameTests {
         }
         // The blades fly out into the chunks round the arena: a blade that crosses into a chunk
         // that isn't entity-ticking yet freezes there, so cast only once every target's chunk ticks.
-        whenTicking(helper, List.of(ahead, behind, mate), 60, () -> {
-            face(caster, ahead);
-            // Watch every tick, not one snapshot: a light cut can heal back (regeneration, a pill)
-            // before a fixed check comes round, which made this test flaky.
-            boolean[] cut = new boolean[3];
-            helper.onEachTick(() -> {
-                cut[0] |= ahead.getHealth() < ahead.getMaxHealth();
-                cut[1] |= behind.getHealth() < behind.getMaxHealth();
-                cut[2] |= mate.getHealth() < mate.getMaxHealth();
-            });
-            run(caster, "futon/vacuum_wave", 1f);
-            helper.runAfterDelay(30, () -> {
-                helper.assertTrue(cut[0], "ahead is cut");
-                helper.assertTrue(cut[1], "behind is cut too (at " + behind.position().subtract(caster.position())
-                        + ", substitution armed " + com.noirm.jutsu.Substitution.isArmed(behind) + ")");
-                helper.assertFalse(cut[2], "the crew mate is spared");
-                finish(helper);
-            });
+        // Watch every tick, not one snapshot: a light cut can heal back (regeneration, a pill)
+        // before a fixed check comes round, which made this test flaky.
+        boolean[] cut = new boolean[3];
+        helper.onEachTick(() -> {
+            cut[0] |= ahead.getHealth() < ahead.getMaxHealth();
+            cut[1] |= behind.getHealth() < behind.getMaxHealth();
+            cut[2] |= mate.getHealth() < mate.getMaxHealth();
         });
-    }
-
-    /** Runs {@code then} as soon as every one of {@code who} stands in an entity-ticking chunk (or after {@code maxTicks}). */
-    private static void whenTicking(GameTestHelper helper, List<? extends LivingEntity> who, int maxTicks, Runnable then) {
-        boolean ready = who.stream().allMatch(e -> helper.getLevel().isPositionEntityTicking(e.blockPosition()));
-        if (ready || maxTicks <= 0) {
-            then.run();
-        } else {
-            helper.runAfterDelay(1, () -> whenTicking(helper, who, maxTicks - 1, then));
-        }
+        TestKit.whenReady(helper, () -> List.of(ahead, behind, mate).stream()
+                .allMatch(e -> helper.getLevel().isPositionEntityTicking(e.blockPosition())), 60, () -> {
+            face(caster, ahead);
+            java.util.Arrays.fill(cut, false);
+            run(caster, "futon/vacuum_wave", 1f);
+        }, 30, () -> {
+            helper.assertTrue(cut[0], "ahead is cut");
+            helper.assertTrue(cut[1], "behind is cut too (at " + behind.position().subtract(caster.position())
+                    + ", substitution armed " + com.noirm.jutsu.Substitution.isArmed(behind) + ")");
+            helper.assertFalse(cut[2], "the crew mate is spared");
+            finish(helper);
+        });
     }
 
     @GameTest(template = "empty", batch = "noirm_waveb_tornado", timeoutTicks = 140)

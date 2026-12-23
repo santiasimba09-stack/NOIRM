@@ -152,7 +152,8 @@ public final class WoodReleaseGameTests {
         // its entities are loaded and ticking (TestWorld forces it, the load itself takes a few ticks),
         // or a clone placed there exists but can't be found yet.
         BlockPos at = caster.blockPosition();
-        whenEntityTicking(helper, List.of(at.offset(-3, 0, -3), at.offset(0, 0, -3), at.offset(3, 0, -3)), () -> {
+        TestKit.whenReady(helper, () -> List.of(at.offset(-3, 0, -3), at.offset(0, 0, -3), at.offset(3, 0, -3)).stream()
+                .allMatch(p -> helper.getLevel().isPositionEntityTicking(p)), Integer.MAX_VALUE, () -> {
             facePoint(caster, caster.position().add(0, 0, 5)); // facing +z
             run(caster, "mokuton/wood_clone", 1f);
             List<WoodClone> clones = clones(helper, caster);
@@ -174,7 +175,7 @@ public final class WoodReleaseGameTests {
             helper.assertTrue(second.isRemoved() && second.position().distanceTo(from) < 0.6, "the clone took the caster's place, and the hit");
             cleanUp(helper);
             clearAround(helper);
-        });
+        }, 0, () -> { });
     }
 
     /** The dome closes over its caster from the ground up, then splinters away by itself. */
@@ -240,6 +241,7 @@ public final class WoodReleaseGameTests {
     @GameTest(template = "empty", batch = "noirm_deep_forest", timeoutTicks = 120)
     public static void deepForestEmergesUnderTheEnemy(GameTestHelper helper) {
         clearStrays(helper, 32);
+        com.noirm.world.Destruction.healNear(helper.getLevel(), helper.absoluteVec(new Vec3(1.5, 1, 5)), 24); // (or a neighbour's crater closes over the caster mid-test)
         openFloor(helper, -4, -2, 7, 14, 12);
         SparringNinja caster = ninja(helper, 1.5f, 0.5f);
         SparringNinja enemy = ninja(helper, 1.5f, 8.5f);
@@ -322,15 +324,6 @@ public final class WoodReleaseGameTests {
         ninja.setHealth(ninja.getMaxHealth());
         ninja.setInvulnerable(false);
         return ninja;
-    }
-
-    /** Runs {@code then} once every spot's chunk has its entities loaded and ticking. */
-    private static void whenEntityTicking(GameTestHelper helper, List<BlockPos> spots, Runnable then) {
-        if (spots.stream().allMatch(p -> helper.getLevel().isPositionEntityTicking(p))) {
-            then.run();
-        } else {
-            helper.runAfterDelay(1, () -> whenEntityTicking(helper, spots, then));
-        }
     }
 
     private static List<WoodClone> clones(GameTestHelper helper, LivingEntity owner) {

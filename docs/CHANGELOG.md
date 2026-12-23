@@ -19,6 +19,8 @@ The first of the owner's Sharingan answers after Kamui. Brief and rules: `WAVE_S
 - **Mirror strike:** after a perfect parry with 2 tomoe, your next attack is their own move.
 - **The Eyes screen:** sneak + the eye key. `/noirm eyes tree`, `ledger`, `moment`, `awaken`, `shock`; `/noirm vfx eyes`.
 - **Fixed:** the lines of an impact frame always burst from the middle of the screen; now from where the blow landed.
+- **Tests:** a test server crash that came and went (two helpers scheduled a step from inside a step; the checker now
+  catches that), a closing crater under the Deep Forest test, and gravel falling into the Water Stream ultimate's.
 
 ## 2026-12-23 — Silent Killing, Zabuza's style (= v0.53.0) (branch `claude/project-thread-5to2jb`; protocol 68)
 
