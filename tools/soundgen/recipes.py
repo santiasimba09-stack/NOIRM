@@ -1383,7 +1383,7 @@ SOUNDS = {
     "eye.close": (eye_close, 2, -8.0, False),
     "eye.mangekyo": (eye_mangekyo, 2, -2.0, False),
     "eye.black_fire": (eye_black_fire, 2, -1.5, False),
-    "eye.clock": (eye_clock, 1, -2.5, False),
+    "eye.clock": (eye_clock, 2, -2.5, False),
     "eye.cord": (eye_cord, 2, -4.0, False),
     "eye.gravity": (eye_gravity, 2, -1.5, False),
     "susanoo.raise": (susanoo_raise, 2, -0.8, False),

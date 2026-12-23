@@ -709,6 +709,10 @@
       {
         "name": "noirm:eye/clock_1",
         "attenuation_distance": 24
+      },
+      {
+        "name": "noirm:eye/clock_2",
+        "attenuation_distance": 24
       }
     ]
   },
