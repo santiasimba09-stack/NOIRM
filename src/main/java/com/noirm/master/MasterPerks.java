@@ -62,12 +62,15 @@ public final class MasterPerks {
     public static final String COPY_MASTERY = "copy_mastery";
     /** Kakashi: your crew and you hit harder on what the other just hit ({@link #TEAM_WINDOW} ticks). */
     public static final String TEAM_TACTICS = "team_tactics";
+    /** Kakashi's eye lessons: an open Sharingan drains less; and one eye that isn't yours obeys you (docs/WAVE_BOTH_EYES.md). */
+    public static final String STEADY_EYE = "steady_eye", BORROWED_LIGHT = "borrowed_light";
+    public static final float STEADY_DRAIN = 0.7f, BORROWED_DRAIN = 0.5f, BORROWED_STRAIN = 0.75f;
     public static final float TEAM_ALLY_BONUS = 1.25f, TEAM_OWN_BONUS = 1.15f;
     public static final int TEAM_WINDOW = 60;
     /** Amado (docs/WAVE_SCIENCE.md): the training drugs' recipes. */
     public static final String DRUG_LORE = com.noirm.science.Drugs.DRUG_LORE;
     private static final Set<String> PERKS = Set.of(SWIFT_SEALS, CHAKRA_EFFICIENCY, NATURE_INSIGHT, POISON_LORE, PILL_LORE, HIGH_GRADE_PILLS,
-            COPY_MASTERY, TEAM_TACTICS, DRUG_LORE, com.noirm.mind.MindWays.MIND_WAY, com.noirm.mind.MindWays.MIND_OVER_ILLUSION,
+            COPY_MASTERY, TEAM_TACTICS, STEADY_EYE, BORROWED_LIGHT, DRUG_LORE, com.noirm.mind.MindWays.MIND_WAY, com.noirm.mind.MindWays.MIND_OVER_ILLUSION,
             com.noirm.mind.MindWays.BEAST_RHYTHM, com.noirm.combat.WaterStreamStyle.PERK_STONE,
             com.noirm.combat.WaterStreamStyle.PERK_ROCK_SMASH, com.noirm.combat.WaterStreamStyle.PERK_ULTIMATE,
             com.noirm.combat.VoidFistStyle.PERK_HARD_POINT, com.noirm.combat.VoidFistStyle.PERK_LEGS_ONLY,

@@ -338,6 +338,7 @@ public final class Massacre {
                 }
                 each.discard();
             }
+            near.stream().filter(net.minecraft.world.entity.LivingEntity::isAlive).forEach(p -> NightVisits.mark(p, "night")); // he saw who was still standing
             end(level, g, null);
         }
     }
@@ -369,6 +370,7 @@ public final class Massacre {
         NIGHTS.remove(g.centre.asLong());
         for (ServerPlayer p : near) {
             Heart.love(p, 14f, "clan_saved");
+            NightVisits.mark(p, "night");
             Standing.of(level).add(p, g.centre, 25, null);
         }
         WorldNews.post(level.getServer(), NewsTier.WORLD, "clan.noirm.news.saved", near.isEmpty() ? Component.translatable("clan.noirm.somebody") : near.get(0).getDisplayName());

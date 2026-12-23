@@ -16,8 +16,11 @@ import com.noirm.clanlife.EyeHunters;
 import com.noirm.clanlife.HouseOrders;
 import com.noirm.clanlife.HouseRespect;
 import com.noirm.clanlife.Massacre;
+import com.noirm.clanlife.NightVisits;
+import com.noirm.clanlife.RiverMeeting;
 import com.noirm.clanlife.StolenNight;
 import com.noirm.clanlife.WarFanStory;
+import com.noirm.clanlife.WithoutTheMask;
 import com.noirm.world.village.ClanCompounds;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -162,12 +165,25 @@ public final class ClanLifeCommand {
             root.then(Commands.literal("hunters").requires(s -> s.hasPermission(Cmd.CHEATS)).then(Commands.literal(who).executes(ctx ->
                     Cmd.ok(ctx.getSource(), "command.noirm.clanlife.hunters", EyeHunters.come(Cmd.player(ctx.getSource()), who)))));
         }
+        for (String what : new String[] {"comes", "pupil", "ill", "forget"}) {
+            root.then(Commands.literal("itachi").requires(s -> s.hasPermission(Cmd.CHEATS)).then(Commands.literal(what).executes(ctx -> visitor(ctx.getSource(), NightVisits.force(Cmd.player(ctx.getSource()), what)))));
+        }
+        for (String what : new String[] {"meet", "saved", "caught", "forget"}) {
+            root.then(Commands.literal("shisui").requires(s -> s.hasPermission(Cmd.CHEATS)).then(Commands.literal(what).executes(ctx -> visitor(ctx.getSource(), RiverMeeting.force(Cmd.player(ctx.getSource()), what)))));
+        }
+        for (String what : new String[] {"meet", "fought", "stood", "forget"}) {
+            root.then(Commands.literal("obito").requires(s -> s.hasPermission(Cmd.CHEATS)).then(Commands.literal(what).executes(ctx -> visitor(ctx.getSource(), WithoutTheMask.force(Cmd.player(ctx.getSource()), what)))));
+        }
         root.then(Commands.literal("rivals").requires(s -> s.hasPermission(Cmd.CHEATS)).executes(ctx -> ClanRivalry.now(Cmd.player(ctx.getSource()))
                 ? Cmd.ok(ctx.getSource(), "command.noirm.clanlife.rivals") : Cmd.fail(ctx.getSource(), "command.noirm.clanlife.no_pair")));
     }
 
     private static ClanGrounds.Grounds near(CommandSourceStack source, String clan) {
         return ClanGrounds.of(source.getLevel()).nearest(clan, BlockPos.containing(source.getPosition()), RANGE);
+    }
+
+    private static int visitor(CommandSourceStack source, boolean done) {
+        return done ? Cmd.ok(source, "command.noirm.clanlife.visitor") : Cmd.fail(source, "command.noirm.clanlife.no_room");
     }
 
     private static int show(CommandSourceStack source) throws CommandSyntaxException {

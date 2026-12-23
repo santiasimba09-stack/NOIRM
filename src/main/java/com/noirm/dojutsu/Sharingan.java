@@ -101,7 +101,7 @@ public final class Sharingan {
             if (eyes.isTransplanted()) {
                 // An implanted eye can't be closed, only covered: Kakashi kept his under the slanted forehead
                 // protector and lifted it to fight. With a cover on, the key pulls it down or lifts it.
-                if (!coverWorn(player)) {
+                if (!coverWorn(player) && !obeys(data)) {
                     player.displayClientMessage(Component.translatable(eyes.isCovered() ? "message.noirm.eyes.cover_gone"
                             : "message.noirm.transplant.cant_close"), true);
                     return;
@@ -117,6 +117,11 @@ public final class Sharingan {
     /** Item tag of what can cover an implanted eye in the head slot (the slanted headband, the eyepatch). */
     public static final net.minecraft.tags.TagKey<net.minecraft.world.item.Item> EYE_COVERS =
             net.minecraft.tags.ItemTags.create(com.noirm.Noirm.id("eye_covers"));
+
+    /** An eye that isn't yours does as it's told: it shuts under its own lid and drinks half (Kakashi's lesson for a borrowed eye). */
+    public static boolean obeys(ShinobiData data) {
+        return data.eyes().isTransplanted() && com.noirm.master.MasterPerks.has(data, com.noirm.master.MasterPerks.BORROWED_LIGHT);
+    }
 
     /** Is something that can cover an eye worn on the head? */
     public static boolean coverWorn(LivingEntity entity) {
@@ -175,7 +180,7 @@ public final class Sharingan {
         if (eyes.freeTicks() > 0) {
             eyes.setFreeTicks(eyes.freeTicks() - 1);
         }
-        if (eyes.isCovered() && !coverWorn(player)) {
+        if (eyes.isCovered() && !coverWorn(player) && !obeys(data)) {
             cover(player, data, false); // the headband came off: the eye is bare again
         }
         if (eyes.isTransplanted() && !eyes.isActive() && !eyes.isBlind() && !eyes.isCovered()) {
@@ -198,11 +203,12 @@ public final class Sharingan {
         boolean free = data.awakening().isLockedIn() || eyes.freeTicks() > 0;
         if (eyes.isTransplanted()) {
             // A constant drain; with no chakra left it feeds on the body instead (it never closes).
-            if (!free && !player.getAbilities().instabuild && !data.tryConsumeChakra(TRANSPLANT_DRAIN_PER_TICK)) {
+            if (!free && !player.getAbilities().instabuild && !data.tryConsumeChakra(TRANSPLANT_DRAIN_PER_TICK * (obeys(data) ? com.noirm.master.MasterPerks.BORROWED_DRAIN : 1f))) {
                 player.causeFoodExhaustion(0.05f);
             }
         }
-        float drain = DRAIN_PER_TICK_PER_STAGE * eyes.sharinganStage() * (eyes.isEternal() ? 0.5f : 1f) * (eyes.isFused() ? FUSED_DRAIN : 1f);
+        float drain = DRAIN_PER_TICK_PER_STAGE * eyes.sharinganStage() * (eyes.isEternal() ? 0.5f : 1f) * (eyes.isFused() ? FUSED_DRAIN : 1f)
+                * (com.noirm.master.MasterPerks.has(data, com.noirm.master.MasterPerks.STEADY_EYE) ? com.noirm.master.MasterPerks.STEADY_DRAIN : 1f);
         if (!eyes.isTransplanted() && !free && !player.getAbilities().instabuild && !data.tryConsumeChakra(drain)) {
             setActive(player, data, false);
             player.displayClientMessage(Component.translatable("message.noirm.sharingan.exhausted"), true);
@@ -212,6 +218,7 @@ public final class Sharingan {
             long now = player.level().getGameTime();
             TomoeMoments.ask(player, eyes);
             if (inFight(eyes, now)) {
+                com.noirm.master.Apprentices.progress(player, "eye_open", 1f); // Kakashi's eye lessons
                 addXp(player, data, ratioXp(FIGHT_XP_PER_SECOND, eyes.foeRatio()));
             } else if (eyes.lastDrillTick() >= 0 && now - eyes.lastDrillTick() <= FIGHT_MEMORY_TICKS) {
                 addDrillXp(player, data, 1);

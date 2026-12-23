@@ -428,6 +428,13 @@ public final class JutsuBehaviors {
         }
         if (eyes) { // the Sharingan's own needs their eyes on yours; two open ones lock (docs/WAVE_BOTH_EYES.md)
             com.noirm.genjutsu.GazePower.Contact contact = com.noirm.genjutsu.GazePower.contact(caster, target);
+            if (com.noirm.clanlife.NightVisits.pointedAtHim(caster, target)) {
+                return; // his lesson
+            }
+            if (contact != com.noirm.genjutsu.GazePower.Contact.MET && contact != com.noirm.genjutsu.GazePower.Contact.BLIND
+                    && com.noirm.clanlife.NightVisits.pointed(caster, target, ctx.def().chakraCost())) {
+                contact = com.noirm.genjutsu.GazePower.Contact.MET; // a finger is enough
+            }
             if (contact != com.noirm.genjutsu.GazePower.Contact.MET) {
                 message(caster, com.noirm.genjutsu.GazePower.told(contact, target));
                 return;

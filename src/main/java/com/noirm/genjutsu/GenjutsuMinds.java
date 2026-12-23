@@ -270,7 +270,7 @@ public final class GenjutsuMinds {
         if (victim instanceof ServerPlayer player && caught.wrong != null && age > 15) {
             boolean on = player.getLookAngle().dot(caught.wrong.subtract(player.getEyePosition()).normalize()) > STARE;
             caught.stared = on ? caught.stared + 1 : Math.max(0, caught.stared - 1);
-            if (on && (player.swinging || caught.stared >= STARE_TICKS)) {
+            if (on && (player.swinging || caught.stared >= (com.noirm.clanlife.NightVisits.knows(player, com.noirm.clanlife.NightVisits.Lesson.STILL_MIND) ? com.noirm.clanlife.NightVisits.STILL_STARE : STARE_TICKS))) {
                 found(player, caught);
                 return;
             }

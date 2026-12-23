@@ -466,6 +466,9 @@ public final class Apprentices {
         if (arc.mangekyo() && !data.eyes().hasMangekyo()) {
             return Component.translatable("screen.noirm.master.why.mangekyo");
         }
+        if (arc.borrowedEye() && !data.eyes().isTransplanted()) {
+            return Component.translatable("screen.noirm.master.why.borrowed_eye");
+        }
         return null;
     }
 

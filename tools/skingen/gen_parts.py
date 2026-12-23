@@ -1738,6 +1738,23 @@ CLANS = {
         "accessory": [["spiral_mask", 1]],
         "accessory_color": ACC_COLORS,
     },
+    # …and on the day the mask came off.
+    "obito_bare": {
+        "skin": [["#e0bd9c", 1]],
+        "hair_style": [["short", 1]],
+        "hair_color": [["#1b1a1e", 1]],
+        "eyes": [["sharp", 1]],
+        "eye_color": [["#2a2226", 1]],
+        "brows": [["fierce", 1]],
+        "shirt": [["longsleeve", 1]],
+        "shirt_color": [["#16161a", 1]],
+        "pants": [["long", 1]],
+        "pants_color": [["#1c1c22", 1]],
+        "wraps": [[2, 1]],
+        "mark": [["none", 1]],
+        "accessory": [["none", 1]],
+        "accessory_color": ACC_COLORS,
+    },
     # Madara: a wild black mane down his back, heavy lids.
     "madara": {
         "skin": [["#e2c0a0", 1]],

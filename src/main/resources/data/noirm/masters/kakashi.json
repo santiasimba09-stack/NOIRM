@@ -74,6 +74,16 @@
       "arc": "copy"
     },
     {
+      "id": "steady_eye",
+      "perk": "steady_eye",
+      "arc": "open_eye"
+    },
+    {
+      "id": "borrowed_light",
+      "perk": "borrowed_light",
+      "arc": "borrowed_eye"
+    },
+    {
       "id": "kamui",
       "jutsu": "noirm:mangekyo/kamui",
       "arc": "kamui"
@@ -272,6 +282,70 @@
             "text": "master.noirm.kakashi.story.earth_trick.2"
           }
         ]
+      },
+      {
+        "id": "open_eye",
+        "bond": 2,
+        "sharingan": 1,
+        "steps": [
+          {
+            "type": "story",
+            "text": "master.noirm.kakashi.story.open_eye.1"
+          },
+          {
+            "type": "field",
+            "event": "eye_open",
+            "amount": 90
+          },
+          {
+            "type": "story",
+            "text": "master.noirm.kakashi.story.open_eye.2"
+          },
+          {
+            "type": "spar"
+          }
+        ]
+      },
+      {
+        "id": "borrowed_eye",
+        "bond": 3,
+        "sharingan": 1,
+        "borrowed_eye": true,
+        "steps": [
+          {
+            "type": "story",
+            "text": "master.noirm.kakashi.story.borrowed_eye.1"
+          },
+          {
+            "type": "wait",
+            "days": 1
+          },
+          {
+            "type": "story",
+            "text": "master.noirm.kakashi.story.borrowed_eye.2"
+          },
+          {
+            "type": "field",
+            "event": "kill_covered",
+            "amount": 5
+          },
+          {
+            "type": "story",
+            "text": "master.noirm.kakashi.story.borrowed_eye.3"
+          },
+          {
+            "type": "wait",
+            "days": 1
+          },
+          {
+            "type": "spar"
+          },
+          {
+            "type": "story",
+            "text": "master.noirm.kakashi.story.borrowed_eye.4"
+          }
+        ],
+        "bond_reward": 18
       },
       {
         "id": "copy",

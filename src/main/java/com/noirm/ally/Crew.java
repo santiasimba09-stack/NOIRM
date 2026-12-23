@@ -103,6 +103,9 @@ public final class Crew {
 
     /** A player brought {@code ninja} low: they stop fighting and wait to be invited. */
     public static void yieldTo(SparringNinja ninja, Player victor) {
+        if (com.noirm.clanlife.NightVisits.onlyCrows(ninja, victor)) {
+            return; // it was never him
+        }
         ninja.setYielded(victor.getUUID(), ninja.level().getGameTime() + YIELD_TICKS);
         ninja.setTarget(null);
         com.noirm.combat.CombatSystem.setGuard(ninja, false);

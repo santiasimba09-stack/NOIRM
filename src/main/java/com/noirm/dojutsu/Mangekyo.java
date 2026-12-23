@@ -206,8 +206,9 @@ public final class Mangekyo {
         EyeData eyes = data.eyes();
         float before = eyes.strain();
         boolean wasBlindLeft = eyes.isBlind(EyeSide.LEFT), wasBlindRight = eyes.isBlind(EyeSide.RIGHT);
-        float taken = amount * (eyes.isTransplanted() ? TRANSPLANT_STRAIN : 1f) * com.noirm.training.Supplementary.strainMultiplier(data)
+        float taken = amount * (eyes.isTransplanted() ? TRANSPLANT_STRAIN * (Sharingan.obeys(data) ? com.noirm.master.MasterPerks.BORROWED_STRAIN : 1f) : 1f) * com.noirm.training.Supplementary.strainMultiplier(data)
                 * (TomoeTree.has(player, EyeSkill.DRY_EYES) ? TomoeTree.DRY_EYES : 1f)
+                * (com.noirm.clanlife.NightVisits.knows(player, com.noirm.clanlife.NightVisits.Lesson.LASTING) ? com.noirm.clanlife.NightVisits.LASTING : 1f)
                 * com.noirm.traits.Perks.mult(data, com.noirm.traits.Perk.STRAIN); // the Uchiha curse; Uzumaki longevity
         for (EyeSide each : EyeSide.values()) {
             if ((side == null || side == each) && eyes.hasEye(each)) {

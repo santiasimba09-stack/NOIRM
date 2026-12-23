@@ -112,6 +112,9 @@ public final class ApprenticeEvents {
         if (hostile) {
             Apprentices.progress(player, "kill", 1f);
         }
+        if (hostile && ShinobiCapability.get(player).map(d -> d.eyes().isCovered()).orElse(false)) {
+            Apprentices.progress(player, "kill_covered", 1f); // without the borrowed eye
+        }
         if (victim instanceof SparringNinja) {
             Apprentices.progress(player, "kill_ninja", 1f);
         }
