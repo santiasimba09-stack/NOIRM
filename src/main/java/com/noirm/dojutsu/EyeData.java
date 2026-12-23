@@ -488,6 +488,13 @@ public final class EyeData {
         }
         growth.load(tag.getCompound("Growth"));
         arts.load(tag.getCompound("Arts"));
+        if (left == MangekyoAbility.KAGUTSUCHI || right == MangekyoAbility.KAGUTSUCHI) {
+            // Kagutsuchi is a part of Amaterasu now: its eye takes the fire, or, beside an eye that has it, sees the red moon
+            arts.setFire(Math.max(arts.fire(), FlameShape.CALL.needs()));
+            boolean both = left == MangekyoAbility.AMATERASU || right == MangekyoAbility.AMATERASU;
+            left = left == MangekyoAbility.KAGUTSUCHI ? both ? MangekyoAbility.TSUKUYOMI : MangekyoAbility.AMATERASU : left;
+            right = right == MangekyoAbility.KAGUTSUCHI ? both ? MangekyoAbility.TSUKUYOMI : MangekyoAbility.AMATERASU : right;
+        }
         if (!tag.contains("Growth") && sharinganStage > 0) {
             growth.setKnowsKey(true); // eyes from before the Sharingan wave: their owner has long known the key
         }

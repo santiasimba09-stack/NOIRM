@@ -31,30 +31,41 @@ import java.util.function.Supplier;
 /**
  * The Mangekyō's own key (docs/WAVE_MANGEKYO.md). A tap shows or hides the pattern (the tomoe stay). Held, it opens a
  * wheel with everything these eyes can do, so none of it needs a loadout slot: the left eye's powers on the left, the
- * right eye's on the right, Susanoo in the middle. Each slice may have a <b>second use</b> (what crouching does when the
- * jutsu is cast from the loadout), on the wheel's outer rim.
+ * right eye's on the right, Susanoo in the middle. Each slice may have more <b>uses</b> on the wheel's outer rim: the first
+ * of them is what crouching does when the jutsu is cast from the loadout; Amaterasu's others are the shapes its flames
+ * take. Tapped twice, the key repeats the last power used.
  */
 public final class EyeWheel {
-    /** What a jutsu's second use is called ({@code wheel.noirm.second.<name>}), and whether it is free. */
-    private record Second(String name, boolean free) {}
+    /** One more use of a power: what it is called ({@code wheel.noirm.second.<name>}), and whether it is free. */
+    private record Use(String name, boolean free) {}
 
-    private static final Map<String, Second> SECONDS = Map.of(
-            "amaterasu", new Second("own_flames_out", true),
-            "kagutsuchi", new Second("flames_out", true),
-            "telekinesis", new Second("clear_marks", true),
-            "ohirume", new Second("ride", false),
-            "tokoyo", new Second("still_all", false),
-            "kamui", new Second("warp_self", false),
-            "kamui_release", new Second("open_store", true));
+    private static final Map<String, List<Use>> USES = Map.of(
+            "amaterasu", List.of(new Use("own_flames_out", true), new Use("spear", false), new Use("thorns", false), new Use("call", false)),
+            "telekinesis", List.of(new Use("clear_marks", true)),
+            "ohirume", List.of(new Use("ride", false)),
+            "tokoyo", List.of(new Use("still_all", false)),
+            "kamui", List.of(new Use("warp_self", false)),
+            "kamui_release", List.of(new Use("open_store", true)));
 
-    /** Whose second use is running right now (server thread only). */
+    private record Last(ResourceLocation id, int use) {}
+
+    /** What each player's eyes did last (the key, tapped twice, does it again). */
+    private static final Map<LivingEntity, Last> LAST = com.noirm.data.BodyMaps.weak();
+
+    /** Whose use from the wheel's rim is running right now, and which (server thread only). */
     private static LivingEntity seconding;
+    private static String using = "";
 
     private EyeWheel() {}
 
     /** Does {@code caster} want a jutsu's second use: crouching, or picked on the wheel's rim? */
     public static boolean second(LivingEntity caster) {
         return seconding == caster || caster.isShiftKeyDown();
+    }
+
+    /** Which use was picked on the rim ({@code wheel.noirm.second.<name>}); empty when none was. */
+    public static String use(LivingEntity caster) {
+        return seconding == caster ? using : "";
     }
 
     /** Was the second use running now picked on the wheel (rather than by crouching)? */
@@ -128,7 +139,10 @@ public final class EyeWheel {
 
     /** What the wheel shows for one jutsu. {@code eye}: 0 left, 1 right, 2 both. {@code why}: a language key, empty when it's ready. */
     public record Slice(ResourceLocation id, int eye, int cooldown, int maxCooldown, int cost, float strain, boolean charge, String why, int rest,
-                        String second) {
+                        List<Rim> rims) {
+        /** One of the uses on the rim; {@code why}: a language key, empty when it can be used. */
+        public record Rim(String name, String why) {}
+
         void encode(FriendlyByteBuf buf) {
             buf.writeResourceLocation(id);
             buf.writeByte(eye);
@@ -139,12 +153,15 @@ public final class EyeWheel {
             buf.writeBoolean(charge);
             buf.writeUtf(why);
             buf.writeVarInt(rest);
-            buf.writeUtf(second);
+            buf.writeCollection(rims, (b, r) -> {
+                b.writeUtf(r.name());
+                b.writeUtf(r.why());
+            });
         }
 
         static Slice decode(FriendlyByteBuf buf) {
             return new Slice(buf.readResourceLocation(), buf.readByte(), buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readFloat(),
-                    buf.readBoolean(), buf.readUtf(), buf.readVarInt(), buf.readUtf());
+                    buf.readBoolean(), buf.readUtf(), buf.readVarInt(), buf.readList(b -> new Rim(b.readUtf(), b.readUtf())));
         }
     }
 
@@ -187,28 +204,54 @@ public final class EyeWheel {
         } else if (!player.getAbilities().instabuild && data.getChakra() < JutsuCaster.cost(player, id, def)) {
             why = "wheel.noirm.why.chakra";
         }
-        String second = SECONDS.containsKey(key) ? SECONDS.get(key).name() : "";
+        List<Slice.Rim> rims = new ArrayList<>();
+        for (Use use : USES.getOrDefault(key, List.of())) {
+            rims.add(new Slice.Rim(use.name(), why.endsWith("blind") ? why : lacks(player, data, use)));
+        }
         if (id.equals(Mangekyo.SUSANOO) && Susanoo.isActive(player)) {
-            second = Susanoo.stage(player) >= Susanoo.MAX_STAGE && !Susanoo.isWorn(player) ? "wear" : "let_go";
+            rims.add(new Slice.Rim(Susanoo.stage(player) >= Susanoo.MAX_STAGE && !Susanoo.isWorn(player) ? "wear" : "let_go", ""));
         }
         out.add(new Slice(id, eye, data.jutsu().cooldown(id), Math.max(1, JutsuCaster.cooldown(player, id, def)),
-                Math.round(JutsuCaster.cost(player, id, def)), eyes.isEternal() ? 0 : strain, def.cast() == com.noirm.jutsu.CastType.CHARGE, why, rest, second));
+                Math.round(JutsuCaster.cost(player, id, def)), eyes.isEternal() ? 0 : strain, def.cast() == com.noirm.jutsu.CastType.CHARGE, why, rest, rims));
+    }
+
+    /** What still keeps {@code player} from this use of the black fire: its shapes are learned by burning. */
+    private static String lacks(Player player, ShinobiData data, Use use) {
+        FlameShape shape = FlameShape.of(use.name());
+        return shape == null || shape.known(data) || player.getAbilities().instabuild ? "" : "wheel.noirm.why.flames_" + shape.name().toLowerCase(java.util.Locale.ROOT);
     }
 
     private static String key(ResourceLocation id) {
         return id.getPath().substring(id.getPath().lastIndexOf('/') + 1);
     }
 
-    /** A slice was picked. Opens the eyes first if they're closed. Returns what came of it (public for tests). */
+    /** The second use of {@code id} ({@link #pick(ServerPlayer, ResourceLocation, int)}). */
     public static JutsuCaster.Result pick(ServerPlayer player, ResourceLocation id, boolean second) {
+        return pick(player, id, second ? 0 : -1);
+    }
+
+    /**
+     * A slice was picked: {@code use} -1 is the power itself, 0 and up its uses along the rim. Opens the eyes first if
+     * they're closed. Returns what came of it (public for tests).
+     */
+    public static JutsuCaster.Result pick(ServerPlayer player, ResourceLocation id, int use) {
         ShinobiData data = ShinobiCapability.get(player).orElse(null);
         if (data == null || !Mangekyo.isMangekyoJutsu(id) || !data.jutsu().knows(id) || !usable(player, data.eyes())) {
             return JutsuCaster.Result.UNKNOWN;
         }
         open(player, data);
         JutsuCaster.Result result = JutsuCaster.Result.OK;
-        if (second) {
-            Second known = SECONDS.getOrDefault(key(id), new Second("", true)); // Susanoo's is free too
+        if (use >= 0) {
+            List<Use> uses = USES.getOrDefault(key(id), List.of());
+            if (use >= Math.max(1, uses.size())) {
+                return JutsuCaster.Result.UNKNOWN;
+            }
+            Use known = uses.isEmpty() ? new Use("", true) : uses.get(use); // Susanoo's is free too
+            String lacks = lacks(player, data, known);
+            if (!lacks.isEmpty()) {
+                player.displayClientMessage(Component.translatable(lacks), true);
+                return JutsuCaster.Result.UNKNOWN;
+            }
             JutsuDefinition def = JutsuData.get(id);
             float cost = known.free() || player.getAbilities().instabuild ? 0 : JutsuCaster.cost(player, id, def);
             if (!known.free() && data.jutsu().cooldown(id) > 0) {
@@ -221,10 +264,12 @@ public final class EyeWheel {
             }
             if (result == JutsuCaster.Result.OK) {
                 seconding = player;
+                using = known.name();
                 try {
                     JutsuCaster.executeNow(player, id, def, !known.free());
                 } finally {
                     seconding = null;
+                    using = "";
                 }
             }
         } else {
@@ -232,9 +277,23 @@ public final class EyeWheel {
         }
         if (result != JutsuCaster.Result.OK) {
             player.displayClientMessage(Component.translatable("message.noirm.jutsu." + result.name().toLowerCase(java.util.Locale.ROOT)), true);
+        } else {
+            LAST.put(player, new Last(id, use));
         }
         data.markPowersDirty();
         return result;
+    }
+
+    /** The key tapped twice: what these eyes did last, again. False if they did nothing yet. */
+    public static boolean repeat(ServerPlayer player) {
+        Last last = LAST.get(player);
+        ShinobiData data = ShinobiCapability.get(player).orElse(null);
+        if (last == null || data == null || !data.jutsu().knows(last.id())) {
+            player.displayClientMessage(Component.translatable("message.noirm.mangekyo.nothing_yet"), true);
+            return false;
+        }
+        pick(player, last.id(), last.use());
+        return true;
     }
 
     // ---------------------------------------------------------------- packets
@@ -249,20 +308,24 @@ public final class EyeWheel {
         return id;
     }
 
-    /** Client → server: the key was tapped, or ({@code held}) the wheel opened and wants to know what's on it. */
-    public record Press(boolean held) {
+    /** Client → server: the key was tapped, tapped twice, or held (the wheel opened and wants to know what's on it). */
+    public record Press(int how) {
+        public static final int TAP = 0, HELD = 1, TWICE = 2;
+
         void encode(FriendlyByteBuf buf) {
-            buf.writeBoolean(held);
+            buf.writeByte(how);
         }
 
         static Press decode(FriendlyByteBuf buf) {
-            return new Press(buf.readBoolean());
+            return new Press(buf.readByte());
         }
 
         void handle(Supplier<NetworkEvent.Context> context) {
             ServerPlayer player = context.get().getSender();
             if (player != null && player.isAlive()) {
-                if (held) {
+                if (how == TWICE) {
+                    repeat(player);
+                } else if (how == HELD) {
                     ShinobiCapability.get(player).ifPresent(data -> NoirmNetwork.sendToPlayer(player,
                             new Shown(data.eyes().hasMangekyo() ? slices(player, data) : List.of(), data.eyes().susanooColor())));
                 } else {
@@ -273,20 +336,20 @@ public final class EyeWheel {
         }
     }
 
-    public record Pick(ResourceLocation id, boolean second) {
+    public record Pick(ResourceLocation id, int use) {
         void encode(FriendlyByteBuf buf) {
             buf.writeResourceLocation(id);
-            buf.writeBoolean(second);
+            buf.writeByte(use);
         }
 
         static Pick decode(FriendlyByteBuf buf) {
-            return new Pick(buf.readResourceLocation(), buf.readBoolean());
+            return new Pick(buf.readResourceLocation(), buf.readByte());
         }
 
         void handle(Supplier<NetworkEvent.Context> context) {
             ServerPlayer player = context.get().getSender();
             if (player != null && player.isAlive()) {
-                pick(player, id, second);
+                pick(player, id, use);
             }
             context.get().setPacketHandled(true);
         }

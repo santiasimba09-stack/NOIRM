@@ -1,7 +1,10 @@
 package com.noirm.client.eyes;
 
 import com.noirm.Noirm;
+import com.noirm.client.ui.Theme;
 import com.noirm.dojutsu.EyePackets;
+import com.noirm.network.NoirmNetwork;
+import com.noirm.time.TimeFlow;
 import com.noirm.impact.FeelSettings;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Camera;
@@ -35,20 +38,38 @@ import org.joml.Vector3f;
 /**
  * The moment your Sharingan opens (questions 38 and 39): a second and a half. The view cuts to your face, eyes shut,
  * the world grey; on the heartbeat they open, the tomoe spin up, and you are back behind your own eyes with a red
- * ring running out from the middle, the world sharp behind it. A new tomoe later is the short version, from your own
- * eyes. {@code /noirm feel camera false} keeps your own view.
+ * ring running out from the middle, the world sharp behind it. A new tomoe is a shorter cut to your open eyes: the
+ * tomoe spin and the new one grows out of the pupil. When a Mangekyō opens for the first time everything stops: the
+ * tomoe spin, melt together and set as the new pattern; then the world comes slowly back to speed, and the eyes use their
+ * first power by themselves ({@link com.noirm.dojutsu.FirstLight}). {@code /noirm feel camera false} keeps your own view.
  */
 @Mod.EventBusSubscriber(modid = Noirm.MOD_ID, value = Dist.CLIENT)
 public final class AwakeningScene {
-    /** The awakening, in ms: the eyes open at {@link #OPEN}, the view comes back at {@link #BACK}. */
-    static final int OPEN = 480, BACK = 1130, LENGTH = 1500;
-    /** A new tomoe starts here: no shut eyes. */
-    static final int SHORT_FROM = 480;
-    /** The title stays a little longer than the scene. */
-    static final int TITLE_UNTIL = 3800;
+    /**
+     * How long each cut is, in ms: the eyes open (or start to turn) at {@code open}, the great iris covers the face from
+     * {@code bloom}, the view comes back at {@code back}, the scene ends at {@code length}, its title at {@code title}.
+     */
+    private enum Cut {
+        FIRST(480, 710, 1130, 1500, 3800), TOMOE(120, 420, 1350, 1750, 3900), PATTERN(700, 1500, 4300, 4900, 7600);
+
+        final int open, bloom, back, length, title;
+
+        Cut(int open, int bloom, int back, int length, int title) {
+            this.open = open;
+            this.bloom = bloom;
+            this.back = back;
+            this.length = length;
+            this.title = title;
+        }
+    }
+
+    /** A new pattern: the tomoe melt from {@link #MELT} and it stands at {@link #SET}; the power fires at {@link #FIRES}. */
+    private static final int MELT = 2100, SET = 3300, FIRES = 4900, FULL_SPEED = 6600;
     private static final float EYE = 1.62f;
 
     private static EyePackets.Opened scene;
+    private static Cut cut = Cut.FIRST;
+    private static boolean set, fired;
     private static long startedAt;
     private static Lens lens;
     private static CameraType before;
@@ -76,11 +97,11 @@ public final class AwakeningScene {
         }
         release();
         scene = packet;
-        boolean first = packet.stage() <= 1;
-        startedAt = System.currentTimeMillis() - (first ? 0 : SHORT_FROM);
-        struck = false;
+        cut = packet.pattern() >= 0 ? Cut.PATTERN : packet.stage() <= 1 ? Cut.FIRST : Cut.TOMOE;
+        startedAt = System.currentTimeMillis();
+        struck = set = fired = false;
         faceAt = faceLook = null;
-        if (first && FeelSettings.sceneCamera() && mc.getCameraEntity() == mc.player && !mc.player.isSleeping()) {
+        if (FeelSettings.sceneCamera() && mc.getCameraEntity() == mc.player && !mc.player.isSleeping()) {
             lens = new Lens(mc.level);
             before = mc.options.getCameraType();
             mc.options.setCameraType(CameraType.FIRST_PERSON);
@@ -96,12 +117,38 @@ public final class AwakeningScene {
 
     /** Whether the moment itself is running (not only its title). */
     public static boolean playing() {
-        return age() < LENGTH;
+        return age() < cut.length;
+    }
+
+    /** The pattern forming on the local player's own eyes: -1 none does, below 0.5 still tomoe, 1 it stands. */
+    public static float forming() {
+        return !playing() || cut != Cut.PATTERN ? -1f : Mth.clamp((age() - MELT) / (float) (SET - MELT), 0f, 1f);
+    }
+
+    /** How far the tomoe on the face have turned (degrees), faster and faster; and how many there are. */
+    public static float turned() {
+        float t = Mth.clamp((age() - cut.open) / (float) ((cut == Cut.PATTERN ? SET : cut.back) - cut.open), 0f, 1f);
+        return cut == Cut.PATTERN ? 2600f * t * t : 900f * (1 - (1 - t) * (1 - t));
+    }
+
+    /** A cut to open eyes whose tomoe turn (a new one is growing, or a pattern is forming). */
+    public static boolean turning() {
+        return lens != null && playing() && cut != Cut.FIRST;
+    }
+
+    /** The pattern that is forming. */
+    public static int formsInto() {
+        return scene == null ? 0 : Math.max(0, scene.pattern());
+    }
+
+    /** How many tomoe the turning eyes show: the newest appears when the iris has bloomed. */
+    public static int shows() {
+        return cut == Cut.PATTERN ? 3 : age() < cut.bloom ? scene.stage() - 1 : scene.stage();
     }
 
     /** The local player's own eyes, held shut for the first part. */
     public static boolean eyesShut() {
-        return age() < OPEN && scene.stage() <= 1;
+        return cut == Cut.FIRST && age() < cut.open;
     }
 
     /** Whether the view is on the local player's face. */
@@ -125,12 +172,12 @@ public final class AwakeningScene {
 
     /** Whether the title is still up (the key card waits for it). */
     static boolean titled() {
-        return age() < TITLE_UNTIL;
+        return age() < cut.title;
     }
 
     static float blur() {
         long t = age();
-        return t < OPEN ? 0.5f : t < BACK ? 0.5f * Math.max(0f, 1 - (t - OPEN) / 90f) : 0.85f;
+        return t < cut.open ? 0.5f : t < cut.back ? 0.5f * Math.max(0f, 1 - (t - cut.open) / 90f) : 0.85f;
     }
 
     static float grey() {
@@ -139,13 +186,16 @@ public final class AwakeningScene {
 
     static float beat() {
         long t = age();
-        return t < OPEN ? Mth.clamp(1 - Math.abs(t - 120) / 160f, 0f, 1f) : Mth.clamp(1 - (t - OPEN) / 260f, 0f, 1f);
+        if (cut == Cut.PATTERN && t >= SET) {
+            return Mth.clamp(1 - (t - SET) / 420f, 0f, 1f);
+        }
+        return t < cut.open ? Mth.clamp(1 - Math.abs(t - 120) / 160f, 0f, 1f) : Mth.clamp(1 - (t - cut.open) / 260f, 0f, 1f);
     }
 
     /** The red ring's radius in screen heights; below 0 before it starts. */
     static float ring() {
         long t = age();
-        return t < BACK ? -1f : (t - BACK) / (float) (LENGTH - BACK) * 1.35f;
+        return t < cut.back ? -1f : (t - cut.back) / (float) (cut.length - cut.back) * 1.35f;
     }
 
     private static void release() {
@@ -165,7 +215,7 @@ public final class AwakeningScene {
     /** In front of the face, coming closer. */
     private static void aim(Minecraft mc, float partial) {
         LocalPlayer me = mc.player;
-        float t = Mth.clamp(age() / (float) BACK, 0f, 1f);
+        float t = Mth.clamp(age() / (float) cut.back, 0f, 1f);
         float ease = 1 - (1 - t) * (1 - t);
         Vec3 face = faceAt != null ? faceAt : me.getPosition(partial).add(0, me.getEyeHeight() + 0.02, 0);
         float yaw = Mth.rotLerp(partial, me.yHeadRotO, me.getYHeadRot());
@@ -200,19 +250,36 @@ public final class AwakeningScene {
             return;
         }
         long t = age();
-        if (t >= OPEN && !struck) {
+        if (cut == Cut.PATTERN && canStop(mc)) { // everything stops, then slowly finds its speed again
+            float back = Mth.clamp((t - cut.back) / (float) (FULL_SPEED - cut.back), 0f, 1f);
+            if (t < cut.back) {
+                TimeFlow.set(0f);
+            } else if (back < 1f) {
+                TimeFlow.set(0.04f + 0.96f * back * back * back);
+            }
+        }
+        if (cut == Cut.PATTERN && t >= SET && !set) {
+            set = true;
+            mc.player.playSound(com.noirm.sound.NoirmSounds.EYE_MANGEKYO.get(), 1.4f, 0.9f);
+            mc.player.playSound(SoundEvents.WARDEN_HEARTBEAT, com.noirm.client.eyes.EyeVolume.scale(), 0.55f);
+        }
+        if (cut == Cut.PATTERN && t >= FIRES && !fired) {
+            fired = true;
+            NoirmNetwork.sendToServer(new EyePackets.Ask(EyePackets.Ask.FIRST_POWER));
+        }
+        if (t >= cut.open && !struck) {
             struck = true;
             mc.player.playSound(SoundEvents.WARDEN_HEARTBEAT, (1f) * com.noirm.client.eyes.EyeVolume.scale(), 1.1f);
             mc.player.playSound(com.noirm.sound.NoirmSounds.SHARINGAN.get(), 1f, 1f);
         }
         if (lens != null) {
-            if (t >= BACK) {
+            if (t >= cut.back) {
                 release();
             } else if (mc.getCameraEntity() == lens) {
                 aim(mc, event.renderTickTime);
             }
         }
-        if (t >= TITLE_UNTIL) {
+        if (t >= cut.title) {
             scene = null;
         }
     }
@@ -246,11 +313,13 @@ public final class AwakeningScene {
             g.fill(0, 0, w, bar, 0xFF000000);
             g.fill(0, h - bar, w, h, 0xFF000000);
         }
-        int bloom = OPEN + (scene.stage() <= 1 ? 230 : 0); // first the eyes themselves, then the great iris
-        if (t >= bloom && t < LENGTH) {
+        int bloom = cut.bloom; // first the eyes themselves, then the great iris
+        if (cut == Cut.PATTERN && t >= bloom && t < cut.length) {
+            pattern(g, w, h, t);
+        } else if (t >= bloom && t < cut.length) {
             float in = Mth.clamp((t - bloom) / 170f, 0f, 1f);
-            float u = (t - bloom) / (float) (LENGTH - bloom);
-            float out = t < BACK ? 0f : (t - BACK) / (float) (LENGTH - BACK);
+            float u = (t - bloom) / (float) (cut.length - bloom);
+            float out = t < cut.back ? 0f : (t - cut.back) / (float) (cut.length - cut.back);
             float r = h * (0.13f + 0.12f * (1 - (1 - in) * (1 - in)) + 0.9f * out * out);
             // the tomoe turn fast, then slow into place; the newest one grows in as they do
             float spin = 9.5f * (1 - (1 - u) * (1 - u) * (1 - u));
@@ -259,13 +328,14 @@ public final class AwakeningScene {
             IrisArt.halo(g, w / 2f, h / 2f, r * 0.9f, r * 1.9f, 0x90E01018, 0x00E01018, alpha);
             IrisArt.sharingan(g, w / 2f, h / 2f, r, Math.max(0.01f, tomoe), spin, alpha * 0.93f);
         }
-        if (FeelSettings.flashes() && t >= OPEN && t < OPEN + 150) {
-            g.fill(0, 0, w, h, (int) (170 * (1 - (t - OPEN) / 150f)) << 24 | 0xFF3030);
+        long flash = t - (cut == Cut.PATTERN ? SET : cut.open);
+        if (FeelSettings.flashes() && cut != Cut.TOMOE && flash >= 0 && flash < 150) {
+            g.fill(0, 0, w, h, (int) (170 * (1 - flash / 150f)) << 24 | 0xFF3030);
         }
-        if (t >= BACK && t < TITLE_UNTIL) {
-            float a = Mth.clamp(Math.min((t - BACK) / 250f, (TITLE_UNTIL - t) / 700f), 0f, 1f);
+        if (t >= cut.back && t < cut.title) {
+            float a = Mth.clamp(Math.min((t - cut.back) / 250f, (cut.title - t) / 700f), 0f, 1f);
             if (a > 0.05f) {
-                Component title = scene.stage() <= 1 ? Component.translatable("title.noirm.awakening.sharingan")
+                Component title = cut == Cut.PATTERN ? Component.translatable("title.noirm.mangekyo") : scene.stage() <= 1 ? Component.translatable("title.noirm.awakening.sharingan")
                         : Component.translatable("title.noirm.sharingan.tomoe", scene.stage());
                 g.pose().pushPose();
                 g.pose().translate(w / 2f, h * 0.24f, 0);
@@ -277,6 +347,37 @@ public final class AwakeningScene {
                 g.drawString(mc.font, why, (w - mc.font.width(why)) / 2, Math.round(h * 0.24f) + 26, (int) (a * 255) << 24 | 0xEADAD4, true);
             }
         }
+    }
+
+    /**
+     * The great iris over the face: three tomoe turning ever faster, drawn out into black ribbons that run together, until
+     * nothing but a black whirl is left; out of it the new pattern stamps itself, bigger than the eye, and settles.
+     */
+    private static void pattern(GuiGraphics g, int w, int h, long t) {
+        float in = Mth.clamp((t - cut.bloom) / 400f, 0f, 1f), out = t < cut.back ? 0f : (t - cut.back) / (float) (cut.length - cut.back);
+        float melt = Mth.clamp((t - MELT) / (float) (SET - MELT), 0f, 1f), stands = Mth.clamp((t - SET) / 260f, 0f, 1f);
+        float r = h * (0.16f + 0.12f * (1 - (1 - in) * (1 - in)) + 0.03f * melt + 1.1f * out * out), alpha = in * (1 - out);
+        float cx = w / 2f, cy = h / 2f, spin = turned() * Mth.DEG_TO_RAD * 0.5f;
+        IrisArt.halo(g, cx, cy, r * 0.9f, r * (1.9f + 0.5f * melt), Theme.alpha(0xFFE01018, 0.55f), 0x00E01018, alpha);
+        if (stands < 1f) {
+            IrisArt.sharingan(g, cx, cy, r, 3, spin, alpha * 0.95f);
+            for (int i = 0; i < 9 && melt > 0; i++) { // the ribbons the tomoe leave, longer and wider as they melt
+                float at = -spin + i * Mth.TWO_PI / 9 + (i % 3) * 0.12f, ring = 0.30f + 0.17f * (i % 3 + 0.5f), wide = 0.03f + 0.14f * melt;
+                float tail = melt * (1.2f + 1.7f * (i % 2));
+                IrisArt.wedge(g, cx, cy, r * (ring - wide * 0.5f), r * (ring + wide * 0.5f), at, at + tail, 0xFF050002, 0xFF050002, alpha * Math.min(1f, melt * 1.6f));
+            }
+            IrisArt.wedge(g, cx, cy, 0, r * 0.97f * melt * melt, 0, Mth.TWO_PI, 0xFF050002, 0xFF1A0004, alpha * melt);
+        }
+        if (stands > 0f) {
+            float settle = 1f + 0.55f * (1 - stands) * (1 - stands);
+            com.noirm.client.MangekyoEffects.drawPattern(g, cx, cy, Math.round(r * 2 * settle), scene.pattern(), 40f * (1 - stands) + (t - SET) * 0.02f, alpha * stands);
+            float ring = Mth.clamp((t - SET) / 700f, 0f, 1f);
+            IrisArt.wedge(g, cx, cy, r * (1 + 2.2f * ring), r * (1.05f + 2.3f * ring), 0, Mth.TWO_PI, 0xFFE02028, 0xFF600008, alpha * (1 - ring));
+        }
+    }
+
+    private static boolean canStop(Minecraft mc) {
+        return mc.hasSingleplayerServer() && mc.getSingleplayerServer() != null && !mc.getSingleplayerServer().isPublished();
     }
 
     @SubscribeEvent

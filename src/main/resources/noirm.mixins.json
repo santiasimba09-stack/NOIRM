@@ -9,11 +9,13 @@
     "LivingEntityClimbMixin",
     "ItemStackWearMixin",
     "GameTestRegistryMixin",
-    "RangedAttributeMixin"
+    "RangedAttributeMixin",
+    "MinecraftServerMixin"
   ],
   "client": [
     "AbstractClientPlayerMixin",
-    "CameraMixin"
+    "CameraMixin",
+    "TimerMixin"
   ],
   "injectors": {
     "defaultRequire": 1

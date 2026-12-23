@@ -87,7 +87,9 @@ public final class ClientPowers {
 
     public static void sync(PowerPackets.SyncPowers packet) {
         if (latest != null && (packet.mangekyo() && !latest.mangekyo() || packet.eternal() && !latest.eternal())) {
-            MangekyoEffects.onAwakened(packet.mangekyoPattern(), packet.eternal() ? packet.mangekyoDonorPattern() : -1);
+            if (com.noirm.client.eyes.AwakeningScene.forming() < 0) { // the first opening has its own scene
+                MangekyoEffects.onAwakened(packet.mangekyoPattern(), packet.eternal() ? packet.mangekyoDonorPattern() : -1);
+            }
         } else if (latest != null && packet.sharinganStage() > latest.sharinganStage()) {
             if (!com.noirm.client.eyes.AwakeningScene.playing()) { // the scene spins its own
                 EyeEffects.onTomoe(packet.sharinganStage()); // awakened, or a new tomoe: spin that many

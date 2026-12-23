@@ -15,6 +15,8 @@ public final class EyeArts {
     /** The donor's abilities, living on in Eternal eyes. */
     private MangekyoAbility donorLeft;
     private MangekyoAbility donorRight;
+    /** What burning with the black fire has taught ({@link FlameShape}). */
+    private int fire;
     /** Not saved: the eyes are open but the Mangekyō is held shut, so they show plain tomoe. */
     private boolean shut;
 
@@ -28,6 +30,14 @@ public final class EyeArts {
 
     public void addSusanooXp(int xp) {
         setSusanooXp(susanooXp + xp);
+    }
+
+    public int fire() {
+        return fire;
+    }
+
+    public void setFire(int fire) {
+        this.fire = Math.max(0, fire);
     }
 
     public int hearingXp() {
@@ -68,6 +78,7 @@ public final class EyeArts {
         tag.putInt("SusanooXp", susanooXp);
         tag.putInt("HearingXp", hearingXp);
         tag.putLong("KotoDay", kotoDay);
+        tag.putInt("Fire", fire);
         tag.putString("DonorLeft", donorLeft == null ? "" : donorLeft.key());
         tag.putString("DonorRight", donorRight == null ? "" : donorRight.key());
         return tag;
@@ -77,8 +88,9 @@ public final class EyeArts {
         susanooXp = Math.max(0, tag.getInt("SusanooXp"));
         hearingXp = Math.max(0, tag.getInt("HearingXp"));
         kotoDay = tag.contains("KotoDay") ? tag.getLong("KotoDay") : -1;
-        donorLeft = MangekyoAbility.byKey(tag.getString("DonorLeft"));
-        donorRight = MangekyoAbility.byKey(tag.getString("DonorRight"));
+        fire = Math.max(0, tag.getInt("Fire"));
+        donorLeft = MangekyoAbility.now(MangekyoAbility.byKey(tag.getString("DonorLeft")));
+        donorRight = MangekyoAbility.now(MangekyoAbility.byKey(tag.getString("DonorRight")));
         shut = false;
     }
 }

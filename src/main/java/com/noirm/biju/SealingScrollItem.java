@@ -102,7 +102,7 @@ public class SealingScrollItem extends Item {
         if (!(level instanceof ServerLevel server)) {
             return false;
         }
-        int out = com.noirm.dojutsu.BlackFire.putOut(server, player.position(), FLAMES_RANGE, null);
+        int out = com.noirm.dojutsu.BlackFire.putOut(server, player.position(), FLAMES_RANGE);
         if (out <= 0) {
             return false;
         }

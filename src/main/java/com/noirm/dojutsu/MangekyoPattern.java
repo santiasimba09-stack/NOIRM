@@ -19,7 +19,7 @@ public enum MangekyoPattern {
     BROKEN_HALO(SusanooArms.SWORD),
     // from the manga (and Boruto)
     ITACHI("itachi", 0xF0401A, SusanooArms.TOTSUKA, MangekyoAbility.TSUKUYOMI, MangekyoAbility.AMATERASU),
-    SASUKE("sasuke", 0x8A3CFF, SusanooArms.BOW, MangekyoAbility.AMATERASU, MangekyoAbility.KAGUTSUCHI),
+    SASUKE("sasuke", 0x8A3CFF, SusanooArms.BOW, MangekyoAbility.AMATERASU, MangekyoAbility.TSUKUYOMI),
     OBITO("obito", 0x2FC4E0, SusanooArms.KAMUI_SHURIKEN, MangekyoAbility.KAMUI, MangekyoAbility.KAMUI),
     SHISUI("shisui", 0x22C878, SusanooArms.SPEAR, MangekyoAbility.KOTOAMATSUKAMI, MangekyoAbility.KOTOAMATSUKAMI),
     MADARA("madara", 0x2A5CFF, SusanooArms.TWIN_BLADES, null, null),
@@ -106,7 +106,7 @@ public enum MangekyoPattern {
 
     /**
      * What this pattern's eyes do: canon's answer where there is one, a roll shaped by {@code route} where there isn't.
-     * Kamui and Kagutsuchi come as pairs (Kagutsuchi shapes the flames the other eye lights).
+     * Kamui comes as a pair.
      */
     public Pair rollAbilities(RandomSource random, Mangekyo.Route route) {
         MangekyoAbility l = left, r = right;
@@ -127,12 +127,6 @@ public enum MangekyoPattern {
         }
         if (r == MangekyoAbility.KAMUI) {
             r = MangekyoAbility.AMATERASU;
-        }
-        if (l == MangekyoAbility.KAGUTSUCHI) {
-            l = MangekyoAbility.AMATERASU;
-            r = right == null ? MangekyoAbility.KAGUTSUCHI : r;
-        } else if (r == MangekyoAbility.KAGUTSUCHI) {
-            l = MangekyoAbility.AMATERASU;
         }
         return new Pair(l, r);
     }

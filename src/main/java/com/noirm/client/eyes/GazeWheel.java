@@ -79,6 +79,7 @@ public final class GazeWheel extends Screen implements NoirmStyled {
 
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+        com.noirm.time.TimeFlow.set(0.5f);
         point(mouseX, mouseY);
         float t = Anim.clamp01((Anim.now() - born) / 180f), grow = 0.6f + 0.4f * Anim.easeOutBack(t), alpha = Anim.easeOutCubic(t);
         float cx = width / 2f, cy = height * 0.42f, r = outer() * grow;

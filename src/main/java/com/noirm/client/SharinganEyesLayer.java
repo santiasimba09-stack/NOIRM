@@ -81,6 +81,10 @@ public class SharinganEyesLayer<T extends LivingEntity, M extends HumanoidModel<
             drawLids(poseStack, buffers, light, entity, IRIS[eyeStyle(entity)]);
             return;
         }
+        if (me && com.noirm.client.eyes.AwakeningScene.turning()) {
+            drawTurning(poseStack, buffers, entity, IRIS[eyeStyle(entity)], light);
+            return;
+        }
         int stage = entity instanceof SparringNinja ninja ? ninja.activeSharinganStage() : ClientPowers.eyeStage(entity.getId());
         int held = com.noirm.client.eyes.ClientGaze.heldStage(entity.getId());
         stage = held > 0 ? held : stage; // a held mind shows its holder's eyes
@@ -173,6 +177,26 @@ public class SharinganEyesLayer<T extends LivingEntity, M extends HumanoidModel<
                 disc(poseStack, consumer, side * iris[0], iris, -4.03f, donor, cells, 45f - spin);
             }
         }
+    }
+
+    /** The close-up of a new tomoe or a new pattern: the tomoe turn, the new one grows; a pattern blooms out of the whirl. */
+    private void drawTurning(PoseStack poseStack, MultiBufferSource buffers, T entity, float[] iris, int light) {
+        float forming = com.noirm.client.eyes.AwakeningScene.forming(), turned = com.noirm.client.eyes.AwakeningScene.turned();
+        poseStack.pushPose();
+        getParentModel().head.render(poseStack, buffers.getBuffer(SHARINGAN[eyeStyle(entity)]), FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
+        getParentModel().head.translateAndRotate(poseStack);
+        int tomoe = Math.max(1, Math.min(3, com.noirm.client.eyes.AwakeningScene.shows()));
+        for (int side = -1; side <= 1; side += 2) {
+            if (forming > 0.5f) {
+                float[] grown = iris.clone();
+                grown[2] *= 0.25f + 0.75f * Math.min(1f, (forming - 0.5f) * 2f);
+                disc(poseStack, buffers.getBuffer(PATTERNS), side * iris[0], grown, -4.05f, com.noirm.client.eyes.AwakeningScene.formsInto(),
+                        com.noirm.dojutsu.Mangekyo.PATTERNS, turned);
+            }
+            disc(poseStack, buffers.getBuffer(EyeMarks.TOMOE), side * iris[0], iris, -4.03f, tomoe - 1, 3, -turned);
+        }
+        EyeMarks.glow(poseStack, buffers, iris[0], iris[1], 0xFF1A14, light, 1f);
+        poseStack.popPose();
     }
 
     /** Eyes held shut (the moment before a Sharingan first opens): lids in the face's own skin, a dark lash line under them. */

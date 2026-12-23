@@ -309,8 +309,8 @@ public final class Mangekyo {
                 Component.translatable("pattern.noirm.mangekyo." + eyes.pattern()),
                 com.noirm.dojutsu.Sharingan.jutsuName(left.jutsu()),
                 com.noirm.dojutsu.Sharingan.jutsuName(right.jutsu())).withStyle(ChatFormatting.RED));
-        moment(player, Component.translatable("title.noirm.mangekyo"), Component.translatable("subtitle.noirm.mangekyo." + route.key()),
-                eyes.susanooColor());
+        moment(player, null, null, eyes.susanooColor());
+        FirstLight.begin(player, data, route);
         return true;
     }
 
@@ -368,7 +368,7 @@ public final class Mangekyo {
             Vfx.quake(level, player.position(), 0.5f, 16);
         }
         if (player instanceof ServerPlayer serverPlayer) {
-            if (serverPlayer.connection != null) {
+            if (serverPlayer.connection != null && title != null) { // (none: the opening scene has its own)
                 serverPlayer.connection.send(new ClientboundSetTitlesAnimationPacket(10, 60, 20));
                 serverPlayer.connection.send(new ClientboundSetTitleTextPacket(title.copy().withStyle(ChatFormatting.DARK_RED)));
                 serverPlayer.connection.send(new ClientboundSetSubtitleTextPacket(subtitle));

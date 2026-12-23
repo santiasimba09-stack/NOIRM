@@ -126,7 +126,7 @@ public final class MangekyoNpcs {
 
     public static MangekyoAbility[] abilities(SparringNinja ninja) {
         CompoundTag tag = ninja.getPersistentData().getCompound(TAG);
-        return new MangekyoAbility[] {MangekyoAbility.byKey(tag.getString("Left")), MangekyoAbility.byKey(tag.getString("Right"))};
+        return new MangekyoAbility[] {MangekyoAbility.now(MangekyoAbility.byKey(tag.getString("Left"))), MangekyoAbility.now(MangekyoAbility.byKey(tag.getString("Right")))};
     }
 
     static int susanooColor(SparringNinja ninja) {
@@ -155,7 +155,7 @@ public final class MangekyoNpcs {
             return;
         }
         for (String eye : new String[] {"Left", "Right", "DonorLeft", "DonorRight"}) {
-            MangekyoAbility ability = MangekyoAbility.byKey(tag.getString(eye));
+            MangekyoAbility ability = MangekyoAbility.now(MangekyoAbility.byKey(tag.getString(eye)));
             if (ability != null) {
                 addJutsu(ninja, ability.jutsu());
             }

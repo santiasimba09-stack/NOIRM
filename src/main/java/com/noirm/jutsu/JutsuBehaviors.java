@@ -130,7 +130,6 @@ public final class JutsuBehaviors {
             Map.entry("kotoamatsukami", com.noirm.dojutsu.MangekyoAbilities::kotoamatsukami),
             Map.entry("izanagi", com.noirm.dojutsu.MangekyoAbilities::izanagi),
             Map.entry("susanoo", com.noirm.dojutsu.Susanoo::cast),
-            Map.entry("kagutsuchi", com.noirm.dojutsu.MangekyoArts::kagutsuchi),
             Map.entry("telekinesis", com.noirm.dojutsu.MangekyoArts::telekinesis),
             Map.entry("ohirume", com.noirm.dojutsu.MangekyoArts::ohirume),
             Map.entry("yatagarasu", com.noirm.dojutsu.MangekyoArts::yatagarasu),

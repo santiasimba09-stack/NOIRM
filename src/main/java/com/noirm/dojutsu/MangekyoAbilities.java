@@ -68,6 +68,8 @@ public final class MangekyoAbilities {
     public static final double KAMUI_NPC_RANGE = 10;
     public static final float KAMUI_NPC_DAMAGE = 6f;
     public static final float KAMUI_NPC_POSTURE = 30f;
+    /** Giving flames a shape wears the eye this much of what lighting them does. */
+    public static final float SHAPE_STRAIN = 0.5f;
     /** Izanagi: extra strain when it actually rewrites a death (the eye pays for it). */
     public static final float IZANAGI_TRIGGER_STRAIN = 20f;
     /** Izanagi restores at least this share of max health. */
@@ -89,17 +91,35 @@ public final class MangekyoAbilities {
     // ---------------------------------------------------------------- Amaterasu
 
     /**
-     * Black flames where you look: on the creature you're looking at, or on the ground there ({@link BlackFire}). Crouching,
-     * the eye that lit them puts its own out again.
+     * Black flames where you look: on the creature you're looking at, or on the ground there ({@link BlackFire}). A player's
+     * never die by themselves; crouching (or on the wheel's rim) the eye calls all of its own back. The rim also holds the
+     * shapes burning has taught them ({@link FlameShape}); a strong ninja picks one by the moment.
      */
     public static void amaterasu(JutsuContext ctx) {
         LivingEntity caster = ctx.caster();
         JutsuDefinition.Params p = ctx.params();
-        if (caster instanceof Player && EyeWheel.second(caster)) {
-            int out = BlackFire.putOut(ctx.level(), caster.position(), BlackFire.PUT_OUT_RANGE, caster);
+        String use = EyeWheel.use(caster);
+        if (caster instanceof Player && (use.equals("own_flames_out") || use.isEmpty() && EyeWheel.second(caster))) {
+            int out = BlackFire.putOutOwn(ctx.level(), caster);
             message(caster, Component.translatable(out > 0 ? "message.noirm.mangekyo.flames_out" : "message.noirm.mangekyo.no_flames"));
             return;
         }
+        FlameShape shape = caster instanceof Player ? FlameShape.of(use) : EyeTactics.shape(caster);
+        if (shape != null) {
+            if (!MangekyoArts.shape(ctx, shape)) {
+                message(caster, Component.translatable("message.noirm.mangekyo.no_flames"));
+                return;
+            }
+            Mangekyo.addStrain(caster, MangekyoAbility.AMATERASU.strain() * SHAPE_STRAIN);
+        } else {
+            burn(ctx, caster, p);
+            Mangekyo.addStrain(caster, MangekyoAbility.AMATERASU.strain());
+        }
+        glint(caster);
+        BlackFire.learn(caster, FlameShape.PER_USE);
+    }
+
+    private static void burn(JutsuContext ctx, LivingEntity caster, JutsuDefinition.Params p) {
         float dps = p.damage() * ctx.power() * Mangekyo.powerScale(caster);
         LivingEntity target = lookTarget(caster, p.range(), 8);
         Vec3 eye = caster.getEyePosition();
@@ -117,9 +137,7 @@ public final class MangekyoAbilities {
         Vfx.line(ctx.level(), eye, at, BlackFire.PALETTE, 0.12f);
         Vfx.burst(ctx.level(), Vfx.smoke(0x050008, 0.9f, 30), at, 16, 0.5, 0.03);
         Vfx.burst(ctx.level(), Vfx.glow(0x5A0A6A, 0x000000, 0.8f, 0.2f, 14), at, 6, 0.4, 0.02);
-        glint(caster);
         sound(caster, com.noirm.sound.NoirmSounds.EYE_BLACK_FIRE.get(), 1.3f, 1f);
-        Mangekyo.addStrain(caster, MangekyoAbility.AMATERASU.strain());
     }
 
     // ---------------------------------------------------------------- Tsukuyomi

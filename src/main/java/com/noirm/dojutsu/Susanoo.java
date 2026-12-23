@@ -709,7 +709,7 @@ public final class Susanoo {
     /** An arrow burns black when the archer's eyes hold the black flames. */
     private static boolean hasFlames(LivingEntity owner) {
         if (owner instanceof Player player) {
-            return ShinobiCapability.get(player).map(d -> d.eyes().hasAbility(MangekyoAbility.AMATERASU) || d.eyes().hasAbility(MangekyoAbility.KAGUTSUCHI)).orElse(false);
+            return ShinobiCapability.get(player).map(d -> d.eyes().hasAbility(MangekyoAbility.AMATERASU)).orElse(false);
         }
         return owner instanceof SparringNinja ninja && java.util.Arrays.asList(MangekyoNpcs.abilities(ninja)).contains(MangekyoAbility.AMATERASU);
     }

@@ -45,7 +45,7 @@ import java.util.Map;
 /**
  * The Mangekyō's key ({@code `} by default) and its wheel ({@link EyeWheel}). Tap: the pattern shows or hides. Hold: the
  * wheel opens, the left eye's powers on the left, the right eye's on the right, Susanoo at the top; point at one and let
- * go to use it, or point past it, at the rim, for its second use. You keep walking while it's open. A power that charges
+ * go to use it, or point past it, at the rim, for its other uses. Tapped twice, it repeats the last power. You keep walking while it's open. A power that charges
  * does so by itself, with a ring round the crosshair; a tap lets it go early.
  */
 public final class MangekyoWheel extends Screen implements NoirmStyled {
@@ -53,6 +53,8 @@ public final class MangekyoWheel extends Screen implements NoirmStyled {
             InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_GRAVE_ACCENT, CombatKeys.CATEGORY);
     /** Held this many ticks, the key opens the wheel. */
     private static final int HOLD = 4;
+    /** Two taps this close together (ticks) are one double tap: the last power again. */
+    private static final int TWICE = 5;
     private static final float GAP = 0.022f;
     private static final int RED = 0xFFD0202A;
     /** One character for each power and each second use, written large on its slice. */
@@ -62,25 +64,28 @@ public final class MangekyoWheel extends Screen implements NoirmStyled {
             Map.entry("ohirume", "日"), Map.entry("yatagarasu", "烏"), Map.entry("tokoyo", "常"), Map.entry("yasakani", "珠"),
             Map.entry("susanoo", "須"), Map.entry("own_flames_out", "消"), Map.entry("flames_out", "消"), Map.entry("clear_marks", "解"),
             Map.entry("ride", "乗"), Map.entry("still_all", "皆"), Map.entry("warp_self", "己"), Map.entry("open_store", "蔵"),
-            Map.entry("wear", "纏"), Map.entry("let_go", "解"));
+            Map.entry("wear", "纏"), Map.entry("let_go", "解"), Map.entry("spear", "槍"), Map.entry("thorns", "棘"), Map.entry("call", "召"));
 
     private record Place(EyeWheel.Slice slice, float from, float to) {}
 
     private static int held;
     private static boolean opened;
+    /** Ticks since a tap that may still become a double tap; -1: none. */
+    private static int sinceTap = -1;
 
     private List<Place> places = List.of();
     private int color = 0xFF000000 | RED;
     private final long born = Anim.now();
     private final HoverTracker hover = new HoverTracker();
     private int picked = -1;
-    private boolean rim;
+    /** Which use on the rim is pointed at; -1 is the power itself. */
+    private int rim = -1;
     private boolean ready;
     private float spin;
 
     private MangekyoWheel() {
         super(Component.translatable("screen.noirm.mangekyo_wheel"));
-        NoirmNetwork.sendToServer(new EyeWheel.Press(true));
+        NoirmNetwork.sendToServer(new EyeWheel.Press(EyeWheel.Press.HELD));
     }
 
     /** The server's answer: what is on the wheel now. */
@@ -132,7 +137,7 @@ public final class MangekyoWheel extends Screen implements NoirmStyled {
         float dx = (float) mouseX - cx(), dy = (float) mouseY - cy();
         float d = Mth.sqrt(dx * dx + dy * dy), r = outer();
         picked = -1;
-        rim = false;
+        rim = -1;
         if (d < r * 0.33f) {
             return;
         }
@@ -141,10 +146,21 @@ public final class MangekyoWheel extends Screen implements NoirmStyled {
             Place p = places.get(i);
             if (inside(at, p) || inside(at + Mth.TWO_PI, p) || inside(at - Mth.TWO_PI, p)) {
                 picked = i;
-                rim = d > r * 0.86f && !p.slice().second().isEmpty();
+                int uses = p.slice().rims().size();
+                if (d > r * 0.86f && uses > 0) {
+                    float[] band = band(p, uses);
+                    float a = inside(at, p) ? at : inside(at + Mth.TWO_PI, p) ? at + Mth.TWO_PI : at - Mth.TWO_PI;
+                    rim = Mth.clamp((int) ((a - band[0]) / (band[1] - band[0]) * uses), 0, uses - 1);
+                }
                 return;
             }
         }
+    }
+
+    /** From where to where a slice's uses lie along the rim: one sits in the middle, several share the slice. */
+    private static float[] band(Place p, int uses) {
+        float mid = (p.from() + p.to()) / 2, half = Math.min((p.to() - p.from()) / 2 - GAP, 0.34f * uses);
+        return new float[] {mid - half, mid + half};
     }
 
     private static boolean inside(float at, Place p) {
@@ -157,6 +173,7 @@ public final class MangekyoWheel extends Screen implements NoirmStyled {
 
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+        com.noirm.time.TimeFlow.set(0.5f); // playing alone, the world waits a little while you choose
         point(mouseX, mouseY);
         float t = Anim.clamp01((Anim.now() - born) / 190f);
         float grow = 0.55f + 0.45f * Anim.easeOutBack(t), alpha = Anim.easeOutCubic(t);
@@ -180,12 +197,12 @@ public final class MangekyoWheel extends Screen implements NoirmStyled {
         Place p = places.get(i);
         EyeWheel.Slice s = p.slice();
         boolean usable = s.why().isEmpty() && s.cooldown() <= 0;
-        boolean on = picked == i && !rim, onRim = picked == i && rim;
-        float hv = hover.get(i, on), hr = hover.get(100 + i, onRim);
+        boolean on = picked == i && rim < 0;
+        float hv = hover.get(i, on);
         int tint = s.eye() == 2 ? color : RED;
         float a0 = p.from() + GAP, a1 = p.to() - GAP;
         float push = r * 0.03f * hv;
-        float in = r * 0.36f, out = r * (s.second().isEmpty() ? 0.98f : 0.84f) + push;
+        float in = r * 0.36f, out = r * (s.rims().isEmpty() ? 0.98f : 0.84f) + push;
         int dark = usable ? 0xFF160A0E : 0xFF121013;
         IrisArt.wedge(g, cx, cy, in, out, a0, a1, Theme.alpha(Theme.mix(dark, tint, usable ? 0.22f + 0.4f * hv : 0.05f + 0.08f * hv), 0.90f),
                 Theme.alpha(Theme.mix(dark, tint, usable ? 0.06f + 0.30f * hv : 0.03f), 0.90f), alpha);
@@ -205,13 +222,17 @@ public final class MangekyoWheel extends Screen implements NoirmStyled {
         float room = Math.min(r * 0.62f, (p.to() - p.from()) * r * 0.6f + 8);
         name = Ui.fit(font, name, Math.round(room / small));
         Ui.small(g, font, name, Math.round(mx - font.width(name) * small / 2), Math.round(my + 4 * scale - 1), small, Theme.alpha(ink, alpha));
-        if (!s.second().isEmpty()) {
+        float[] band = band(p, s.rims().size());
+        for (int u = 0; u < s.rims().size(); u++) {
+            EyeWheel.Slice.Rim use = s.rims().get(u);
+            float hr = hover.get(100 + i * 10 + u, picked == i && rim == u);
             float rimIn = r * 0.865f + push, rimOut = r + r * 0.04f * hr + push;
-            float w0 = mid - Math.min((p.to() - p.from()) / 2 - GAP, 0.34f), w1 = mid + Math.min((p.to() - p.from()) / 2 - GAP, 0.34f);
-            boolean can = s.why().isEmpty() || !s.why().equals("wheel.noirm.why.blind");
+            float w = (band[1] - band[0]) / s.rims().size(), w0 = band[0] + w * u + (u > 0 ? GAP / 2 : 0), w1 = band[0] + w * (u + 1) - (u < s.rims().size() - 1 ? GAP / 2 : 0);
+            boolean can = use.why().isEmpty();
             IrisArt.wedge(g, cx, cy, rimIn, rimOut, w0, w1, Theme.alpha(Theme.mix(0xFF1A1014, tint, can ? 0.25f + 0.5f * hr : 0.05f), 0.92f),
                     Theme.alpha(Theme.mix(0xFF1A1014, tint, can ? 0.10f + 0.5f * hr : 0.05f), 0.92f), alpha);
-            glyph(g, font, GLYPHS.getOrDefault(s.second(), "二"), cx + Mth.cos(mid) * (rimIn + rimOut) / 2, cy + Mth.sin(mid) * (rimIn + rimOut) / 2,
+            float at = (w0 + w1) / 2;
+            glyph(g, font, GLYPHS.getOrDefault(use.name(), "二"), cx + Mth.cos(at) * (rimIn + rimOut) / 2, cy + Mth.sin(at) * (rimIn + rimOut) / 2,
                     Math.max(1f, small), can ? Theme.mix(0xFFC8B4AC, 0xFFFFFFFF, hr) : 0xFF6A6266, alpha);
         }
     }
@@ -247,15 +268,19 @@ public final class MangekyoWheel extends Screen implements NoirmStyled {
     private void details(GuiGraphics g, EyeWheel.Slice s, float alpha) {
         String key = key(s.id());
         MutableComponent title = Sharingan.jutsuName(s.id()).copy();
-        Component gloss = Component.translatable(rim ? "wheel.noirm.second." + s.second() : "wheel.noirm.gloss." + key);
-        List<net.minecraft.util.FormattedCharSequence> lines = rim ? List.of()
+        EyeWheel.Slice.Rim use = rim < 0 || rim >= s.rims().size() ? null : s.rims().get(rim);
+        Component gloss = Component.translatable(use != null ? "wheel.noirm.second." + use.name() : "wheel.noirm.gloss." + key);
+        List<net.minecraft.util.FormattedCharSequence> lines = use != null ? List.of()
                 : font.split(Component.translatable("wheel.noirm.desc." + key), Math.min(300, width - 32));
         Component state;
         int ink = Theme.TEXT_DIM;
-        if (!s.why().isEmpty()) {
+        if (use != null && !use.why().isEmpty()) {
+            state = Component.translatable(use.why());
+            ink = 0xFFE05048;
+        } else if (!s.why().isEmpty()) {
             state = Component.translatable(s.why(), s.rest());
             ink = 0xFFE05048;
-        } else if (s.cooldown() > 0 && !rim) {
+        } else if (s.cooldown() > 0 && use == null) {
             state = Component.translatable("wheel.noirm.why.cooldown", Math.max(1, Mth.ceil((s.cooldown() - (Anim.now() - born) / 50f) / 20f)));
             ink = 0xFFE0A048;
         } else {
@@ -373,7 +398,17 @@ public final class MangekyoWheel extends Screen implements NoirmStyled {
                 return;
             }
             if ((held > 0 || pressed) && !opened) {
-                NoirmNetwork.sendToServer(new EyeWheel.Press(false));
+                if (charging(0) >= 0) { // letting a charge go can't wait to see whether a second tap follows
+                    NoirmNetwork.sendToServer(new EyeWheel.Press(EyeWheel.Press.TAP));
+                } else if (sinceTap >= 0) {
+                    sinceTap = -1;
+                    NoirmNetwork.sendToServer(new EyeWheel.Press(EyeWheel.Press.TWICE));
+                } else {
+                    sinceTap = 0;
+                }
+            } else if (sinceTap >= 0 && ++sinceTap > TWICE) {
+                sinceTap = -1;
+                NoirmNetwork.sendToServer(new EyeWheel.Press(EyeWheel.Press.TAP));
             }
             held = 0;
             opened = false;

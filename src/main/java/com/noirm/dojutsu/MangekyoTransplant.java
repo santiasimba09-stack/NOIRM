@@ -101,8 +101,8 @@ public final class MangekyoTransplant {
 
         public static EyeInfo load(CompoundTag tag) {
             return new EyeInfo(Mth.clamp(tag.getInt("Stage"), 1, 3), tag.getBoolean("Mangekyo"),
-                    Math.floorMod(tag.getInt("Pattern"), Mangekyo.PATTERNS), MangekyoAbility.byKey(tag.getString("Left")),
-                    MangekyoAbility.byKey(tag.getString("Right")), tag.getInt("Color"),
+                    Math.floorMod(tag.getInt("Pattern"), Mangekyo.PATTERNS), MangekyoAbility.now(MangekyoAbility.byKey(tag.getString("Left"))),
+                    MangekyoAbility.now(MangekyoAbility.byKey(tag.getString("Right"))), tag.getInt("Color"),
                     Mth.clamp(tag.getFloat("Strain"), 0f, Mangekyo.MAX_STRAIN), tag.getString("Donor"),
                     tag.hasUUID("Origin") ? tag.getUUID("Origin") : null);
         }

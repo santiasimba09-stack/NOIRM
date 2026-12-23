@@ -84,15 +84,20 @@ public final class EyePackets {
         }
     }
 
-    /** Your Sharingan opened ({@code stage} 1) or gained a tomoe: the scene. {@code why}: the route or the moment (a lang key). */
-    public record Opened(int stage, String why) {
+    /** Your Sharingan opened ({@code stage} 1), gained a tomoe, or became a Mangekyō ({@code pattern} 0 and up): the scene. {@code why}: the route or the moment (a lang key). */
+    public record Opened(int stage, String why, int pattern) {
+        public Opened(int stage, String why) {
+            this(stage, why, -1);
+        }
+
         void encode(FriendlyByteBuf buf) {
             buf.writeByte(stage);
             buf.writeUtf(why);
+            buf.writeByte(pattern);
         }
 
         static Opened decode(FriendlyByteBuf buf) {
-            return new Opened(buf.readByte(), buf.readUtf(128));
+            return new Opened(buf.readByte(), buf.readUtf(128), buf.readByte());
         }
 
         void handle(Supplier<NetworkEvent.Context> context) {
@@ -174,6 +179,8 @@ public final class EyePackets {
     public record Ask(int skill) {
         /** This plus a look's ordinal: the genjutsu takes that look. */
         public static final int LOOK = 100;
+        /** The Mangekyō's opening scene is over: its first power fires by itself. */
+        public static final int FIRST_POWER = 90;
 
         void encode(FriendlyByteBuf buf) {
             buf.writeByte(skill);
@@ -193,6 +200,8 @@ public final class EyePackets {
             if (skill >= 0 && skill < EyeSkill.values().length) {
                 TomoeTree.take(data, EyeSkill.values()[skill]);
                 Insight.sendGrowth(player, data);
+            } else if (skill == FIRST_POWER) {
+                FirstLight.fire(player, data);
             } else if (skill >= LOOK && skill < LOOK + com.noirm.genjutsu.GenjutsuLook.values().length) {
                 if (com.noirm.genjutsu.GenjutsuLook.values()[skill - LOOK].open(data.eyes())) {
                     data.eyes().growth().setLook(skill - LOOK);
