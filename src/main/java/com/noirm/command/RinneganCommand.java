@@ -57,7 +57,7 @@ public final class RinneganCommand {
                 .then(Commands.literal("open").requires(s -> s.hasPermission(Cmd.CHEATS)).executes(ctx -> open(ctx.getSource())))
                 .then(Commands.literal("rested").requires(s -> s.hasPermission(Cmd.CHEATS)).executes(ctx -> rested(ctx.getSource())))
                 .then(Commands.literal("push").requires(s -> s.hasPermission(Cmd.CHEATS))
-                        .then(Commands.argument("strength", FloatArgumentType.floatArg(0f, 1f)).executes(ctx ->
+                        .then(Commands.argument("strength", FloatArgumentType.floatArg(0f, 2f)).executes(ctx ->
                                 push(ctx.getSource(), FloatArgumentType.getFloat(ctx, "strength")))))
                 .then(Commands.literal("trade").requires(s -> s.hasPermission(Cmd.CHEATS)).executes(ctx -> trade(ctx.getSource())))
                 .then(Commands.literal("feed").requires(s -> s.hasPermission(Cmd.CHEATS))
@@ -143,7 +143,7 @@ public final class RinneganCommand {
     }
 
     private static int push(CommandSourceStack source, float strength) throws CommandSyntaxException {
-        RinneArts.push(source.getEntity() instanceof net.minecraft.world.entity.LivingEntity living ? living : Cmd.player(source), strength, 1f);
+        RinneArts.push(source.getEntity() instanceof net.minecraft.world.entity.LivingEntity living ? living : Cmd.player(source), Math.min(1f, strength), 1f, Math.max(0f, strength - 1f));
         return 1;
     }
 

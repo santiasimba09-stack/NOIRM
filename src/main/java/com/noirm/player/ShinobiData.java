@@ -421,6 +421,7 @@ public final class ShinobiData {
         multiplier *= Math.max(1f, com.noirm.traits.Perks.poolMultiplier(this));
         multiplier *= com.noirm.run.RunRules.regenScale(); // a scarce-chakra world (docs/WAVE_UNIQUE_RUNS.md)
         multiplier *= talents.timeFactor(); // Night-born and Sun-born (gifts and flaws, wave 3)
+        multiplier *= com.noirm.rinnegan.RinneBody.regen(eyes); // the wheel turns, and chakra comes
         return biju.cloakStage() > 0 ? multiplier * 3f : multiplier;
     }
 

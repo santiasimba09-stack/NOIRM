@@ -37,6 +37,8 @@ public final class RinneData {
     /** The rings have opened and wait to be told whether they are one or two. */
     private boolean choosing;
     private RinnePath path = RinnePath.DEVA;
+    /** The rings show when the eyes are open; put away, the eyes are what they were before. */
+    private boolean shown = true;
     /** Hearts given to the great powers (in health points), and the day one last came back. */
     private float paid;
     private long lastMend = -1;
@@ -62,9 +64,24 @@ public final class RinneData {
 
     public void setEyes(Eyes eyes) {
         this.eyes = eyes;
+        shown = true;
         if (eyes != Eyes.NONE) {
             choosing = false;
         }
+    }
+
+    /** Are the rings the ones that show? Somebody else's never leave the eye they grew into. */
+    public boolean shown() {
+        return shown || eyes == Eyes.BORROWED;
+    }
+
+    public void setShown(boolean shown) {
+        this.shown = shown;
+    }
+
+    /** Do these eyes have rings on that side (shown or put away)? */
+    public boolean covers(com.noirm.dojutsu.EyeSide side) {
+        return eyes == Eyes.BOTH || eyes == Eyes.BORROWED || eyes == Eyes.ONE && side == com.noirm.dojutsu.EyeSide.LEFT;
     }
 
     public boolean has() {
@@ -227,6 +244,7 @@ public final class RinneData {
         tag.putLong("LastDream", lastDream);
         tag.putBoolean("Choosing", choosing);
         tag.putString("Path", path.key());
+        tag.putBoolean("Away", !shown);
         tag.putFloat("Paid", paid);
         tag.putLong("LastMend", lastMend);
         tag.putIntArray("Used", used);
@@ -243,6 +261,7 @@ public final class RinneData {
         lastDream = tag.contains("LastDream") ? tag.getLong("LastDream") : -1;
         choosing = tag.getBoolean("Choosing");
         path = RinnePath.byKey(tag.getString("Path"));
+        shown = !tag.getBoolean("Away");
         paid = Math.max(0f, tag.getFloat("Paid"));
         lastMend = tag.contains("LastMend") ? tag.getLong("LastMend") : -1;
         own = tag.getInt("Own");

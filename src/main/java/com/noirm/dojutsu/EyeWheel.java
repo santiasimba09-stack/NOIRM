@@ -79,14 +79,14 @@ public final class EyeWheel {
 
     // ---------------------------------------------------------------- the key
 
-    /** A tap: lets go of what the wheel started, or else shows or hides the Mangekyō. */
+    /** A tap: lets go of what the wheel started, or else turns the rings into the Mangekyō and back; without rings, shows or hides the Mangekyō. */
     public static void tap(ServerPlayer player) {
         ShinobiCapability.get(player).ifPresent(data -> {
             if (JutsuCaster.letGo(player)) {
                 return;
             }
             EyeData eyes = data.eyes();
-            if (!usable(player, eyes)) {
+            if (com.noirm.rinnegan.Rinnegan.flip(player, data) || !usable(player, eyes)) {
                 return;
             }
             if (eyes.isMangekyoActive()) {
@@ -273,6 +273,7 @@ public final class EyeWheel {
                 }
             }
             if (result == JutsuCaster.Result.OK) {
+                com.noirm.rinnegan.Rinnegan.makeWay(player, data, id);
                 seconding = player;
                 using = known.name();
                 try {

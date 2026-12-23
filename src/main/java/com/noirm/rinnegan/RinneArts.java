@@ -40,12 +40,12 @@ import java.util.UUID;
 public final class RinneArts {
     /** Ticks a key is down before it counts as held, and until the great push and the little moon are whole. */
     public static final int TAP = 8, GREAT = 100, MOON = 46;
-    /** Chakra: a tap, a second of holding, and the little moon. */
-    private static final float TAP_COST = 12f, HOLD_COST = 9f, MOON_COST = 110f;
-    /** Ticks between two of the same (the pushes need five seconds, always). */
-    private static final int PUSH_REST = 100, PULL_REST = 60, GREAT_REST = 900, MOON_REST = 2400;
-    /** Health points the great ones take when they are whole. */
-    public static final float GREAT_PRICE = 4f, MOON_PRICE = 4f;
+    /** Chakra: a tap, and a second of holding the seed of the little moon. */
+    private static final float TAP_COST = 12f, HOLD_COST = 9f;
+    /** The great ones cost nothing but chakra, and a lot of it: these shares of all you can hold (a push grown to a whole village the second one). */
+    public static final float GREAT_SHARE = 0.5f, VILLAGE_SHARE = 0.85f, MOON_SHARE = 0.55f;
+    /** Ticks between two of the same: five seconds, and a new moon a little longer. */
+    private static final int PUSH_REST = 100, PULL_REST = 60, MOON_REST = 300;
     public static final double PULL_RANGE = 26;
 
     private static final class Held {
@@ -155,26 +155,17 @@ public final class RinneArts {
             rinne.use(held.path, 1);
         } else if (which == 0) {
             float great = Mth.clamp((held.ticks - TAP) / (float) (GREAT - TAP), 0f, 1f);
-            if (great > 0.5f && !Rinnegan.canPay(player, GREAT_PRICE * great)) {
-                Rinnegan.tell(player, "message.noirm.rinnegan.spent");
-                great = 0.5f;
-            }
-            push(player, great, power);
-            rinne.rest(held.path, 0, now, Math.round(Mth.lerp(great * great, PUSH_REST, GREAT_REST) * rests));
+            push(player, great, power, Rinnegan.grown(rinne, held.path));
+            rinne.rest(held.path, 0, now, Math.round(PUSH_REST * rests));
             rinne.use(held.path, great > 0.5f ? 4 : 1);
-            if (great > 0.5f) {
-                Rinnegan.pay(player, GREAT_PRICE * great);
-            }
-        } else if (held.ticks >= MOON && LittleMoon.hasSky(player.serverLevel(), aim(player, 70)) && Rinnegan.canPay(player, MOON_PRICE) && data.tryConsumeChakra(MOON_COST)) {
+        } else if (held.ticks >= MOON && LittleMoon.hasSky(player.serverLevel(), aim(player, 70)) && data.tryConsumeChakra(data.getMaxChakra() * MOON_SHARE)) {
             pose(player, "moon", 64);
             LittleMoon.call(player, aim(player, 70), power);
             rinne.rest(held.path, 1, now, Math.round(MOON_REST * rests));
             rinne.use(held.path, 6);
-            Rinnegan.pay(player, MOON_PRICE);
         } else {
             if (held.ticks >= MOON) {
-                Rinnegan.tell(player, !LittleMoon.hasSky(player.serverLevel(), aim(player, 70)) ? "message.noirm.rinnegan.no_sky"
-                        : Rinnegan.canPay(player, MOON_PRICE) ? "message.noirm.no_chakra" : "message.noirm.rinnegan.spent");
+                Rinnegan.tell(player, !LittleMoon.hasSky(player.serverLevel(), aim(player, 70)) ? "message.noirm.rinnegan.no_sky" : "message.noirm.no_chakra");
             }
             pull(player, power);
             rinne.rest(held.path, 1, now, Math.round(PULL_REST * rests));
@@ -203,7 +194,7 @@ public final class RinneArts {
         if (held.ticks == TAP + 1) {
             pose(player, held.which == 0 ? "hold" : "seed", held.which == 0 ? 200 : 160);
         }
-        if (held.ticks > TAP && held.ticks % 5 == 0 && held.ticks <= GREAT && !data.tryConsumeChakra(HOLD_COST / 4f)) {
+        if (held.ticks > TAP && held.ticks % 5 == 0 && held.ticks <= GREAT && !data.tryConsumeChakra(held.which == 0 ? pushCost(data, 5) : HOLD_COST / 4f)) {
             release(player, data, held.which);
             return;
         }
@@ -229,8 +220,18 @@ public final class RinneArts {
 
     // ---------------------------------------------------------------- the gods: push
 
+    /** The chakra {@code ticks} of holding the push take: it is all paid while it gathers, so whoever runs dry lets go of what there is. */
+    public static float pushCost(ShinobiData data, int ticks) {
+        return data.getMaxChakra() * Mth.lerp(Rinnegan.grown(data.eyes().rinne(), RinnePath.DEVA), GREAT_SHARE, VILLAGE_SHARE) * ticks / (GREAT - TAP);
+    }
+
     /** Everything goes away from {@code caster}: a shove when tapped ({@code great} 0), the ground itself when held (1). */
     public static void push(LivingEntity caster, float great, float power) {
+        push(caster, great, power, 0f);
+    }
+
+    /** {@code grown} (0-1): how far practice has taken the great push, from sixty blocks of crater to a whole village. */
+    public static void push(LivingEntity caster, float great, float power, float grown) {
         if (!(caster.level() instanceof ServerLevel level)) {
             return;
         }
@@ -239,9 +240,9 @@ public final class RinneArts {
         double ground = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Mth.floor(feet.x), Mth.floor(feet.z));
         // over a roof or in a cave the push starts where they stand
         Vec3 at = new Vec3(feet.x, feet.y - ground > 0 && feet.y - ground < 9 ? ground : feet.y, feet.z);
-        GroundWave.push(level, caster, at, great, power);
+        GroundWave.push(level, caster, at, great, power, grown);
         Vec3 heart = caster.position().add(0, 1.1, 0);
-        float reach = GroundWave.reach(great, power);
+        float reach = GroundWave.reach(great, power, grown);
         int color = RinnePath.DEVA.color();
         if (great > 0.15f) {
             Rinnegan.ripple(level, heart, 0.5f, reach * 1.6f, 30 + Math.round(16 * great), 1.5f, 2.2f + 2.2f * great, color, 0);

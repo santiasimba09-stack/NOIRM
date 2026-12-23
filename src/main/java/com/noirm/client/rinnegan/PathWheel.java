@@ -116,6 +116,11 @@ public final class PathWheel extends Screen implements NoirmStyled {
                 Component door = Component.translatable("screen.noirm.path_wheel.own.door", SECOND.getTranslatedKeyMessage());
                 g.drawString(font, door, Math.round(cx - font.width(door) / 2f), Math.round(cy + outer() * 1.29f + 29), Theme.alpha(0xFFCDBEFF, alpha), true);
             }
+            if (ClientRinne.state().which() != RinneData.Eyes.BORROWED) {
+                Component flip = Component.translatable("screen.noirm.path_wheel.flip", MangekyoWheel.KEY.getTranslatedKeyMessage());
+                int row = ClientRinne.state().which() == RinneData.Eyes.ONE ? 41 : 17;
+                g.drawString(font, flip, Math.round(cx - font.width(flip) / 2f), Math.round(cy + outer() * 1.29f + row), Theme.alpha(Theme.TEXT_DIM, alpha), true);
+            }
         }
         Component other = Component.translatable("screen.noirm.path_wheel.other");
         g.drawString(font, other, width - font.width(other) - 8, 24, Theme.alpha(Theme.TEXT_FAINT, alpha), true);

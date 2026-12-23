@@ -98,20 +98,34 @@ public final class RinneganGameTests {
     }
 
     @GameTest(template = "empty", batch = "noirm_rinne_wakes")
-    public static void whatOneEyeKeepsBothGiveUp(GameTestHelper helper) {
+    public static void theRingsMakeWayForTheOldEyes(GameTestHelper helper) {
         ServerPlayer player = uchiha(helper, "senju");
         ShinobiData data = data(player);
         data.eyes().setAbilities(MangekyoAbility.AMATERASU, MangekyoAbility.TSUKUYOMI);
         Mangekyo.syncJutsu(data);
         Rinnegan.give(player, data, RinneData.Eyes.ONE);
-        helper.assertTrue(!data.jutsu().knows(MangekyoAbility.AMATERASU.jutsu()) && data.jutsu().knows(MangekyoAbility.TSUKUYOMI.jutsu()),
-                "the ringed left eye gives its power up, the right one keeps its own");
+        helper.assertTrue(data.jutsu().knows(MangekyoAbility.AMATERASU.jutsu()) && data.jutsu().knows(MangekyoAbility.TSUKUYOMI.jutsu()), "nothing is lost");
+        Rinnegan.makeWay(player, data, MangekyoAbility.TSUKUYOMI.jutsu());
+        helper.assertTrue(data.eyes().isRinneOpen(), "the right eye works beside the ringed left one");
+        Rinnegan.makeWay(player, data, MangekyoAbility.AMATERASU.jutsu());
+        helper.assertTrue(!data.eyes().isRinneOpen() && data.eyes().isMangekyoActive(), "the left eye's own power takes the rings' place");
+        com.noirm.dojutsu.EyeWheel.tap(player);
+        helper.assertTrue(data.eyes().isRinneOpen(), "a tap brings them back");
         float one = Rinnegan.power(player);
+
         Rinnegan.give(player, data, RinneData.Eyes.BOTH);
-        helper.assertTrue(!data.jutsu().knows(MangekyoAbility.TSUKUYOMI.jutsu()) && data.jutsu().knows(Mangekyo.SUSANOO), "both: only the giant stays");
-        helper.assertTrue(Rinnegan.power(player) > one, "and the paths come out stronger");
+        helper.assertTrue(Rinnegan.power(player) > one, "from two eyes the paths come out stronger");
+        Rinnegan.makeWay(player, data, Mangekyo.SUSANOO);
+        helper.assertTrue(data.eyes().isRinneOpen(), "the giant stands with the rings open");
+        com.noirm.dojutsu.EyeWheel.tap(player);
+        helper.assertTrue(data.eyes().isActive() && Rinnegan.rings(Mangekyo.look(data.eyes())) == 0 && Mangekyo.look(data.eyes()) != 0, "a tap: everybody sees the Mangekyō again");
         Rinnegan.turn(player, data, RinnePath.NARAKA);
-        helper.assertTrue(Rinnegan.ringPath(Mangekyo.look(data.eyes())) == RinnePath.NARAKA && Rinnegan.rings(Mangekyo.look(data.eyes())) == 2, "the look carries the path");
+        helper.assertTrue(Rinnegan.ringPath(Mangekyo.look(data.eyes())) == RinnePath.NARAKA && Rinnegan.rings(Mangekyo.look(data.eyes())) == 2, "turning the wheel opens them, and the look carries the path");
+        Rinnegan.give(player, data, RinneData.Eyes.BORROWED);
+        com.noirm.dojutsu.EyeWheel.tap(player);
+        helper.assertTrue(data.eyes().rinne().shown(), "somebody else's rings never leave the eye");
+        Rinnegan.give(player, data, RinneData.Eyes.BOTH);
+        Rinnegan.turn(player, data, RinnePath.NARAKA);
 
         RinneData copy = new RinneData();
         data.eyes().rinne().setPaid(3f);
@@ -122,7 +136,55 @@ public final class RinneganGameTests {
         helper.succeed();
     }
 
-    // ---------------------------------------------------------------- the price
+    // ---------------------------------------------------------------- the body
+
+    @GameTest(template = "empty", batch = "noirm_rinne_body")
+    public static void nearInvincibleWhileTheRingsAreOpen(GameTestHelper helper) {
+        TestKit.openHall(helper, -5, -5, 7, 9, 6);
+        ServerPlayer player = ringed(helper, RinneData.Eyes.BOTH, "senju");
+        ShinobiData data = data(player);
+        SparringNinja ninja = ninja(helper, 1.5f, 7.5f);
+        net.minecraftforge.event.entity.living.LivingHurtEvent blow = new net.minecraftforge.event.entity.living.LivingHurtEvent(player, player.damageSources().mobAttack(ninja), 10f);
+        com.noirm.rinnegan.RinneBody.ringedHurt(blow);
+        helper.assertTrue(blow.getAmount() == 10f * com.noirm.rinnegan.RinneBody.BOTH_TAKE, "half of a blow lands: " + blow.getAmount());
+        for (RinnePath path : RinnePath.values()) {
+            data.eyes().rinne().use(path, 400);
+        }
+        helper.assertTrue(com.noirm.rinnegan.RinneBody.takes(player) < 0.32f, "of a master's body less than a third: " + com.noirm.rinnegan.RinneBody.takes(player));
+        helper.assertTrue(com.noirm.genjutsu.GazePower.suggestChance(ninja, player) == 0f, "no gaze takes hold");
+        float regen = data.chakraRegenMultiplier();
+        Rinnegan.putAway(player, data);
+        helper.assertTrue(com.noirm.rinnegan.RinneBody.takes(player) == 1f && regen > 2.9f * data.chakraRegenMultiplier(), "put away, the body is a body again");
+        Rinnegan.turn(player, data, RinnePath.DEVA);
+
+        net.minecraft.world.entity.projectile.Arrow arrow = new net.minecraft.world.entity.projectile.Arrow(helper.getLevel(), ninja);
+        Vec3 behind = helper.absoluteVec(new Vec3(1.5, 2.2, 4.5));
+        arrow.setPos(behind);
+        Vec3 way = player.position().add(0, 1.2, 0).subtract(behind).normalize();
+        arrow.setDeltaMovement(way.scale(1.5));
+        float chakra = data.getChakra();
+        net.minecraftforge.event.entity.ProjectileImpactEvent hit = new net.minecraftforge.event.entity.ProjectileImpactEvent(arrow, new net.minecraft.world.phys.EntityHitResult(player));
+        com.noirm.rinnegan.RinneBody.ringedShot(hit);
+        helper.assertTrue(hit.getImpactResult() == net.minecraftforge.event.entity.ProjectileImpactEvent.ImpactResult.SKIP_ENTITY && arrow.getDeltaMovement().length() < 0.2,
+                "an arrow from behind stops in the air: " + arrow.getDeltaMovement().length());
+        helper.assertTrue(data.getChakra() < chakra, "for a little chakra");
+        ninja.discard();
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "noirm_rinne_body")
+    public static void aGreatPushCostsNothingButChakra(GameTestHelper helper) {
+        ServerPlayer player = ringed(helper, RinneData.Eyes.BOTH, "senju");
+        ShinobiData data = data(player);
+        float whole = data.getMaxChakra(), first = RinneArts.pushCost(data, RinneArts.GREAT - RinneArts.TAP);
+        helper.assertTrue(Math.abs(first - whole * RinneArts.GREAT_SHARE) < 0.5f, "the first ones: half of what you hold, " + first + " of " + whole);
+        data.eyes().rinne().use(RinnePath.DEVA, 4000);
+        float village = RinneArts.pushCost(data, RinneArts.GREAT - RinneArts.TAP);
+        helper.assertTrue(village > whole * 0.82f && village <= whole * RinneArts.VILLAGE_SHARE, "one that takes a village: nearly everything, " + village);
+        helper.succeed();
+    }
+
+    // ---------------------------------------------------------------- the price of calling back the dead
 
     @GameTest(template = "empty", batch = "noirm_rinne_price")
     public static void theBodyPaysAndMendsByTheDay(GameTestHelper helper) {

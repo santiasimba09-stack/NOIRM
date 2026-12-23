@@ -92,10 +92,10 @@ public final class GazePower {
         return Mth.clamp(base * com.noirm.traits.Perks.genjutsuTakeMultiplier(target) * HunterSquads.gazeMultiplier(caster, target), 0.03f, 0.97f);
     }
 
-    /** Legends, masters and the great beasts' own bodies can't be whispered to. */
+    /** Legends, masters, two open Rinnegan and the great beasts' own bodies can't be whispered to. */
     public static boolean fortress(LivingEntity target) {
         return NinjaClass.code(target) == NinjaClass.LEGENDARY_CODE || target instanceof com.noirm.entity.MasterNinja
-                || target instanceof com.noirm.entity.TailedBeast || target instanceof net.minecraft.world.entity.boss.enderdragon.EnderDragon
+                || com.noirm.rinnegan.RinneBody.whole(target) || target instanceof com.noirm.entity.TailedBeast || target instanceof net.minecraft.world.entity.boss.enderdragon.EnderDragon
                 || target instanceof net.minecraft.world.entity.boss.wither.WitherBoss;
     }
 

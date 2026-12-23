@@ -245,11 +245,58 @@ public final class Rinnegan {
         RinneArts.letGo(player);
         rinne.setPath(path);
         if (!data.eyes().isRinneOpen()) {
+            rinne.setShown(true);
             data.eyes().arts().setShut(false);
             Sharingan.setActive(player, data, true);
+            ripple(player.serverLevel(), player.getEyePosition(), 0.3f, 7f, 14, 0.6f, 0.8f, path.color(), 0);
         }
         player.level().playSound(null, player.blockPosition(), com.noirm.sound.NoirmSounds.RINNE_TURN.get(), SoundSource.PLAYERS, 1f, path.tone() + 0.35f);
         changed(player, data);
+    }
+
+    /**
+     * From the rings to the eyes they grew out of, and back (the owner: "you should be able to turn it off and on"). False if there are
+     * no rings to turn, or they are somebody else's and stay.
+     */
+    public static boolean flip(ServerPlayer player, ShinobiData data) {
+        RinneData rinne = data.eyes().rinne();
+        if (!rinne.has() || rinne.eyes() == RinneData.Eyes.BORROWED || data.eyes().isBlind()) {
+            return false;
+        }
+        if (data.eyes().isRinneOpen()) {
+            putAway(player, data);
+        } else {
+            turn(player, data, rinne.path());
+        }
+        return true;
+    }
+
+    /** The rings close to a point, and the pattern that was there before is back. */
+    public static void putAway(ServerPlayer player, ShinobiData data) {
+        RinneArts.letGo(player);
+        data.eyes().rinne().setShown(false);
+        data.eyes().arts().setShut(false);
+        ripple(player.serverLevel(), player.getEyePosition(), 5f, 0.2f, 12, 0.6f, 0.8f, 0xC02030, 0);
+        player.level().playSound(null, player.blockPosition(), com.noirm.sound.NoirmSounds.EYE_MANGEKYO.get(), SoundSource.PLAYERS, 1f, 0.9f);
+        com.noirm.dojutsu.MangekyoAbilities.glint(player);
+        changed(player, data);
+    }
+
+    /** {@code id} is about to be used: if the eye it sits in is all rings right now, they make way for it. */
+    public static void makeWay(Player caster, ShinobiData data, net.minecraft.resources.ResourceLocation id) {
+        EyeData eyes = data.eyes();
+        if (!(caster instanceof ServerPlayer player) || !eyes.isRinneOpen() || eyes.rinne().eyes() == RinneData.Eyes.BORROWED
+                || !Mangekyo.isMangekyoJutsu(id) || Mangekyo.SUSANOO.equals(id)) {
+            return;
+        }
+        for (EyeSide side : EyeSide.values()) {
+            for (com.noirm.dojutsu.MangekyoAbility ability : new com.noirm.dojutsu.MangekyoAbility[] {eyes.ability(side), eyes.arts().donor(side)}) {
+                if (ability != null && eyes.hasAbility(ability, side) && ability.jutsu(side).contains(id) && !eyes.isRinged(side)) {
+                    return; // the other eye does it, beside the rings
+                }
+            }
+        }
+        putAway(player, data);
     }
 
     static void changed(ServerPlayer player, ShinobiData data) {
@@ -261,7 +308,10 @@ public final class Rinnegan {
 
     // ---------------------------------------------------------------- what it takes
 
-    /** The great powers take from the life itself: {@code health} points, less for the Uzumaki. Returns what was taken. */
+    /**
+     * Only calling back the dead takes from the life itself: {@code health} points, less for the Uzumaki. Everything else costs chakra
+     * (the owner: "nothing, a bunch of chakra"). Returns what was taken.
+     */
     public static float pay(ServerPlayer player, float health) {
         ShinobiData data = ShinobiCapability.get(player).orElse(null);
         if (data == null || player.getAbilities().instabuild) {
@@ -299,11 +349,6 @@ public final class Rinnegan {
             health.addTransientModifier(new AttributeModifier(PAID, "noirm rinnegan", -rinne.paid(), AttributeModifier.Operation.ADDITION));
             player.setHealth(Math.min(player.getHealth(), player.getMaxHealth()));
         }
-    }
-
-    /** How worn the body looks (0-15): the hair greys and the face thins with the life it has given. */
-    public static int worn(RinneData rinne) {
-        return Mth.clamp(Math.round(rinne.paid() * 0.75f), 0, 15);
     }
 
     // ---------------------------------------------------------------- every tick

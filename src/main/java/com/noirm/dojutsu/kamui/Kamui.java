@@ -564,7 +564,7 @@ public final class Kamui {
 
     static boolean canPhase(Player player) {
         EyeData eyes = eyes(player);
-        return eyes != null && eyes.hasAbility(MangekyoAbility.KAMUI, EyeSide.RIGHT) && eyes.isActive();
+        return eyes != null && eyes.hasAbility(MangekyoAbility.KAMUI, EyeSide.RIGHT) && eyes.isActive() && !eyes.isRinged(EyeSide.RIGHT);
     }
 
     /**

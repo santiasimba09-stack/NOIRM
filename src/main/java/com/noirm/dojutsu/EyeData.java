@@ -104,13 +104,14 @@ public final class EyeData {
         return rinne;
     }
 
-    /** The rings are open right now (held back, the eyes show what they were before). */
+    /** The rings are open right now (put away, the eyes show what they were before). */
     public boolean isRinneOpen() {
-        return isActive() && rinne.has() && !arts.isShut();
+        return isActive() && rinne.has() && rinne.shown();
     }
 
-    private boolean bothRings() {
-        return rinne.eyes() == com.noirm.rinnegan.RinneData.Eyes.BOTH;
+    /** That eye is all rings right now: its Mangekyō has to wait until they are put away. */
+    public boolean isRinged(EyeSide side) {
+        return isRinneOpen() && rinne.covers(side);
     }
 
     /** Eyes closed for good (the price of Izanagi and Izanami): no strain heals them, only a new eye. */
@@ -399,9 +400,6 @@ public final class EyeData {
 
     /** Is {@code ability} in that eye, seeing or not (an Eternal Mangekyō's eyes hold the donor's as well)? */
     public boolean carries(MangekyoAbility ability, EyeSide side) {
-        if (bothRings() || rinne.eyes() == com.noirm.rinnegan.RinneData.Eyes.ONE && side == EyeSide.LEFT) {
-            return false; // the rings took the pattern's place in that eye
-        }
         return hasMangekyo() && ability != null && hasEye(side) && (ability(side) == ability || eternal && arts.donor(side) == ability);
     }
 
@@ -450,7 +448,7 @@ public final class EyeData {
 
     /** One eye's sight is gone: a Mangekyō's strain (the Eternal Mangekyō cures that), or the price of a forbidden jutsu. */
     public boolean isBlind(EyeSide side) {
-        return hasEye(side) && !bothRings() && (isGone(side) || mangekyo && !eternal && strain(side) >= Mangekyo.MAX_STRAIN);
+        return hasEye(side) && rinne.eyes() != com.noirm.rinnegan.RinneData.Eyes.BOTH && (isGone(side) || mangekyo && !eternal && strain(side) >= Mangekyo.MAX_STRAIN);
     }
 
     /** Sharingan eyes that can still see (0–2). */

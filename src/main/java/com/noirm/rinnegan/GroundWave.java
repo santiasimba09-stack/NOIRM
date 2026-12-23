@@ -36,6 +36,7 @@ import java.util.Set;
 public final class GroundWave {
     /** How many rings the ground is left with. */
     private static final int RINGS = 5;
+    static final float CRATER = 0.62f;
     /** At most this many flying blocks are shown for one push. */
     private static final int SHOWN = 900;
     private static final List<GroundWave> RUNNING = new ArrayList<>();
@@ -80,15 +81,16 @@ public final class GroundWave {
         showOne = Math.min(1f, SHOWN / Math.max(1f, 1.4f * ground * ground * depth));
     }
 
-    static float reach(float great, float power) {
-        return (great > 0.15f ? 16f + 34f * great : 9f) * Mth.sqrt(power);
+    /** How far a push goes; the crater is {@link #CRATER} of that. {@code grown}: practice, 0-1 (sixty blocks of crater become a hundred and ten). */
+    static float reach(float great, float power, float grown) {
+        return (great > 0.15f ? 16f + 34f * great + 27f * great * grown : 9f) * Mth.sqrt(power);
     }
 
-    static void push(ServerLevel level, LivingEntity caster, Vec3 at, float great, float power) {
+    static void push(ServerLevel level, LivingEntity caster, Vec3 at, float great, float power, float grown) {
         boolean big = great > 0.15f;
-        float reach = reach(great, power);
-        RUNNING.add(new GroundWave(level, caster, at, reach, big ? reach * 0.62f : 4.2f, big ? 2.2f + 6.3f * great : 0.9f,
-                (big ? 12f + 34f * great : 6f) * power, big ? 1.7f + 1.5f * great : 1.35f, big ? 16 + Math.round(14 * great) : 7, big));
+        float reach = reach(great, power, grown), more = great * grown;
+        RUNNING.add(new GroundWave(level, caster, at, reach, big ? reach * CRATER : 4.2f, big ? 2.2f + 6.3f * great + 4f * more : 0.9f,
+                (big ? 12f + 34f * great + 14f * more : 6f) * power, big ? 1.7f + 1.5f * great + 0.6f * more : 1.35f, big ? 16 + Math.round(14 * great + 16 * more) : 7, big));
     }
 
     /** Something as heavy as a hill strikes at {@code at}. */

@@ -374,6 +374,7 @@ public final class JutsuCaster {
             player.displayClientMessage(named.describe(), true); // the seals, above the hotbar
         }
         float paid = player.getAbilities().instabuild ? 0f : cost;
+        com.noirm.rinnegan.Rinnegan.makeWay(player, data, id); // a Mangekyō's art needs its eye back from the rings
         if (def.cast() == CastType.TAP) {
             int seals = com.noirm.run.RunRules.sealless(player) || com.noirm.dojutsu.EyeFight.sameSeals(player, id) ? 0 // the Sealless gift: no seals at all
                     : com.noirm.master.MasterPerks.sealTicks(player, sealPhaseTicks(id, def)); // Swift Seals: faster hands
