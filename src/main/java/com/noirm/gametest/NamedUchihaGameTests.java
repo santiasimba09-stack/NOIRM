@@ -56,6 +56,8 @@ public final class NamedUchihaGameTests {
         BingoBook book = BingoBook.get(level.getServer());
         BlockPos here = helper.absolutePos(new BlockPos(1, 1, 1));
         List<BingoEntry> pages = new ArrayList<>();
+        // a day that broke while other tests ran may have brought one already: this one starts from an empty book
+        List.copyOf(book.entries()).stream().filter(e -> NamedUchiha.ROLE.equals(e.role)).forEach(book::remove);
         Set<String> who = new HashSet<>();
         try {
             BingoEntry first = NamedUchiha.newDay(level, RandomSource.create(1));

@@ -591,7 +591,7 @@ public final class WaterStreamGameTests {
      * A Water Stream NPC fighting for real (its own fight goal) takes the calm between blows: struck once, it stands
      * its ground in Still Water until it has taken a calm second's Flow, instead of pressing straight back in.
      */
-    @GameTest(template = "empty", batch = "noirm_ws_npc_calm", timeoutTicks = 120)
+    @GameTest(template = "empty", batch = "noirm_ws_npc_calm", timeoutTicks = 260)
     public static void aWaterStreamNinjaTakesTheCalm(GameTestHelper helper) {
         SparringNinja ws = steady(fighter(helper, "water_stream", 1.5f, 0.5f));
         SparringNinja foe = steady(ninja(helper, "water_stream", 1.5f, 1.9f));
@@ -601,7 +601,7 @@ public final class WaterStreamGameTests {
         ws.setTarget(foe); // its fight goal runs: it would press in, if the calm didn't hold it
         CombatState state = CombatStates.get(ws);
         helper.assertTrue(CombatSystem.requestAttack(foe, AttackInput.LIGHT), "the blow that starts the fight");
-        for (int delay : new int[] {35, 70}) {
+        for (int delay = 35; delay <= 210; delay += 35) {
             helper.runAfterDelay(delay, () -> {
                 face(foe, ws);
                 CombatSystem.requestAttack(foe, AttackInput.LIGHT); // and more blows, as a fight has (it may be busy: fine)

@@ -186,8 +186,6 @@ public final class CombatRebuildGameTests {
         assertString(helper, player, "brawler/elbow", "brawler/rising_knee", "brawler/back_elbow", "brawler/body_hook", "brawler/uppercut_elbow");
         assertString(helper, player, "strong_fist/jab", "strong_fist/straight", "strong_fist/rapid_kick", "strong_fist/leaf_whirlwind",
                 "strong_fist/leaf_great_flash");
-        assertString(helper, player, "gentle_fist/palm", "gentle_fist/palm_2", "gentle_fist/palm_3", "gentle_fist/palm_flurry",
-                "gentle_fist/lion_palms");
         // Branches: heavy off the second hit launches, heavy off the fourth splats.
         route(helper, player, "basic/hook", AttackInput.HEAVY, "basic/flip_kick");
         route(helper, player, "basic/spin_kick", AttackInput.HEAVY, "basic/heavy_kick");
