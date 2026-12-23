@@ -16,6 +16,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
 
+import org.lwjgl.glfw.GLFW;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -30,6 +31,8 @@ public final class AskScreen extends Screen implements NoirmStyled {
     private final HoverTracker hover = new HoverTracker();
     private final long since = System.currentTimeMillis();
     private boolean answered;
+    /** The answer the keys stand on. */
+    private int at;
 
     private AskScreen(HeartPackets.Ask ask) {
         super(ask.title());
@@ -135,9 +138,26 @@ public final class AskScreen extends Screen implements NoirmStyled {
         }
         for (int i = 0; i < options; i++) {
             int by = y + buttonsAt(lines) + i * 24;
-            Ui.button(g, font, x + Theme.S5, by, W - 2 * Theme.S5, 20, ask.options().get(i), hover.get(i, mx, my, x + Theme.S5, by, W - 2 * Theme.S5, 20), ready(), tint, i == 0);
+            Ui.button(g, font, x + Theme.S5, by, W - 2 * Theme.S5, 20, ask.options().get(i), hover.get(i, mx, my, x + Theme.S5, by, W - 2 * Theme.S5, 20), ready(), tint, i == at);
         }
         motion.end(g);
+    }
+
+    @Override
+    public boolean keyPressed(int key, int scan, int modifiers) {
+        int options = ask.options().size();
+        if (key == GLFW.GLFW_KEY_DOWN || key == GLFW.GLFW_KEY_S || key == GLFW.GLFW_KEY_TAB) {
+            at = (at + 1) % options;
+        } else if (key == GLFW.GLFW_KEY_UP || key == GLFW.GLFW_KEY_W) {
+            at = (at + options - 1) % options;
+        } else if (ready() && (key == GLFW.GLFW_KEY_ENTER || key == GLFW.GLFW_KEY_KP_ENTER || key == GLFW.GLFW_KEY_SPACE)) {
+            pick(at);
+        } else if (ready() && key >= GLFW.GLFW_KEY_1 && key < GLFW.GLFW_KEY_1 + options) {
+            pick(key - GLFW.GLFW_KEY_1);
+        } else {
+            return super.keyPressed(key, scan, modifiers);
+        }
+        return true;
     }
 
     /** The choices wait for the words, so nobody answers a question they haven't read by clicking too soon. */

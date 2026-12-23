@@ -170,6 +170,11 @@ public final class ClanPeople {
         }
         n.makeResident(spot, part.roams);
         n.setChild(part.child());
+        if (part.child()) { // a child's hair, no scars or eyepatches
+            for (int i = 0; i < 24 && !young(n.outfit()); i++) {
+                n.changeOutfit(com.noirm.entity.NinjaLook.random(g.clan, level.getRandom()));
+            }
+        }
         n.setCustomName(Component.translatable("clan.noirm.name." + part.key(), nameOf(g, part)));
         n.setCustomNameVisible(!part.child());
         if (part != Part.CAPTAIN) { // at home nobody wears a forehead protector, and a child carries no sword
@@ -217,6 +222,33 @@ public final class ClanPeople {
         }
         n.setHealth(n.getMaxHealth());
         return n;
+    }
+
+    private static boolean young(String look) {
+        com.noirm.entity.NinjaLook.Features f = com.noirm.entity.NinjaLook.decode(look);
+        return List.of("hime", "short", "messy", "bun", "braid", "bowl", "duck").contains(f.get("hair_style")) && f.get("accessory").equals("none");
+    }
+
+    /** The nearest dry ground to {@code pos} with room to sit round a fire, or whatever the surface is there. */
+    static BlockPos dry(ServerLevel level, BlockPos pos) {
+        for (int r = 0; r <= 36; r += 3) {
+            for (int i = 0; i < Math.max(1, r); i++) {
+                double a = i * Math.PI * 2 / Math.max(1, r);
+                BlockPos at = surface(level, pos.offset((int) (Math.cos(a) * r), 0, (int) (Math.sin(a) * r)));
+                if (at == null || !level.getFluidState(at.below()).isEmpty() || !level.getFluidState(at).isEmpty()) {
+                    continue;
+                }
+                boolean flat = true;
+                for (int[] d : new int[][] {{3, 0}, {-3, 0}, {0, 3}, {0, -3}}) {
+                    BlockPos side = surface(level, at.offset(d[0], 0, d[1]));
+                    flat &= side != null && Math.abs(side.getY() - at.getY()) <= 1 && level.getFluidState(side.below()).isEmpty();
+                }
+                if (flat) {
+                    return at;
+                }
+            }
+        }
+        return surface(level, pos);
     }
 
     /** Somewhere to stand on the surface near {@code pos}, or null while nobody has been there. */

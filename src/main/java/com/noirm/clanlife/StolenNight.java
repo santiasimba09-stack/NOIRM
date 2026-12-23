@@ -204,7 +204,7 @@ public final class StolenNight {
     // ================================================================ the camp
 
     private static void raise(ServerLevel level, ClanGrounds.Grounds g, Camp camp, BlockPos at, List<ServerPlayer> about) {
-        BlockPos fire = ClanPeople.surface(level, at);
+        BlockPos fire = ClanPeople.dry(level, at);
         if (fire == null || !level.isPositionEntityTicking(fire)) {
             return;
         }
