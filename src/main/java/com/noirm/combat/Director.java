@@ -23,7 +23,7 @@ import net.minecraft.world.phys.Vec3;
  * as ever; the drawn effects (glints, afterimages, slide marks, the clash's ring) go out as {@link Fx} and each player's
  * own director setting ({@code /noirm feel director}) decides how much of them they see.
  */
-final class Director {
+public final class Director {
     /** How far the drawn effects are seen. */
     static final double RADIUS = 48;
 
@@ -44,8 +44,13 @@ final class Director {
     }
 
     /** Coloured ghosts of {@code entity} trailing its move (a mirror strike's red ones). */
-    static void afterimages(LivingEntity entity, int colour) {
+    public static void afterimages(LivingEntity entity, int colour) {
         fx(entity, Fx.Kind.AFTERIMAGES, entity.position(), entity.position(), colour, "");
+    }
+
+    /** A picture of {@code entity} left standing at {@code at} while it slips away (Red trail, Already gone). */
+    public static void decoy(LivingEntity entity, Vec3 at, int colour) {
+        fx(entity, Fx.Kind.AFTERIMAGES, at, at, colour, "");
     }
 
     /** K18: a flare on the striking hand just before a break or a finisher lands, and afterimages behind it (K15). */

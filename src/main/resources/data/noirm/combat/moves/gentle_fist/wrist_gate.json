@@ -1,0 +1,25 @@
+{
+  "animation": "noirm:gentle_fist_wrist_gate",
+  "timing": {
+    "windup": 3,
+    "active": 2,
+    "recovery": 5,
+    "cancel_after": 2
+  },
+  "hit": {
+    "damage": 2.6,
+    "posture": 9,
+    "range": 2.8,
+    "arc": 100,
+    "knockback": 0.1,
+    "hitstun": 9,
+    "hitstop": 2,
+    "shake": 0.25,
+    "pierce": 0.5
+  },
+  "flow": {
+    "from": "circle",
+    "weight": "jab",
+    "to": "heart"
+  }
+}

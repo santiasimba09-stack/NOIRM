@@ -1,32 +1,80 @@
 {
   "openers": {
-    "light": "noirm:gentle_fist/palm",
-    "heavy": "noirm:gentle_fist/double_palm",
-    "launcher": "noirm:gentle_fist/rising_palm",
-    "forward_light": "noirm:gentle_fist/lunging_palm",
-    "forward_heavy": "noirm:gentle_fist/lion_palms",
-    "back_light": "noirm:gentle_fist/back_palm",
-    "back_heavy": "noirm:gentle_fist/trigram_sweep"
+    "light": "noirm:gentle_fist/first_palm",
+    "heavy": "noirm:gentle_fist/opening_palm",
+    "forward_light": "noirm:gentle_fist/gliding_gate",
+    "forward_heavy": "noirm:gentle_fist/long_palm"
   },
-  "byakugan": true,
   "npc_weight": 0,
   "stances": {
     "neutral": {
       "animation": "noirm:stance_gentle_fist",
       "switch": 2
     },
-    "aggressive": {
-      "animation": "noirm:stance_gentle_fist_aggressive",
-      "switch": 2
-    },
-    "defensive": {
-      "animation": "noirm:stance_gentle_fist_defensive",
-      "switch": 2
-    },
-    "low": {
-      "animation": "noirm:stance_gentle_fist_low",
+    "air": {
+      "animation": "noirm:stance_gentle_fist_air",
       "switch": 2
     }
   },
-  "counter": "noirm:gentle_fist/counter_palm"
+  "counter": "noirm:gentle_fist/turned_palm",
+  "identity": {
+    "footwork": "low",
+    "rhythm": "steady",
+    "move_speed": 1.0,
+    "guard": {
+      "type": "counter",
+      "parry_window": 1.2,
+      "keep": 0.25
+    },
+    "dodge": {
+      "kind": "slide",
+      "speed": 0.95,
+      "iframes": 6
+    }
+  },
+  "learn": {
+    "required": false
+  },
+  "flow": {
+    "positions": [
+      {
+        "id": "field",
+        "stance": "noirm:stance_gentle_fist_field",
+        "deck": {
+          "light": "noirm:gentle_fist/first_palm",
+          "heavy": "noirm:gentle_fist/opening_palm",
+          "third": "noirm:gentle_fist/willow_step"
+        },
+        "finisher": "noirm:gentle_fist/falling_mountain"
+      },
+      {
+        "id": "circle",
+        "stance": "noirm:stance_gentle_fist_circle",
+        "deck": {
+          "light": "noirm:gentle_fist/turning_palm",
+          "heavy": "noirm:gentle_fist/knee_gate",
+          "third": "noirm:gentle_fist/wrist_gate"
+        },
+        "finisher": "noirm:gentle_fist/turning_heaven"
+      },
+      {
+        "id": "heart",
+        "stance": "noirm:stance_gentle_fist_heart",
+        "deck": {
+          "light": "noirm:gentle_fist/needle_palms",
+          "heavy": "noirm:gentle_fist/heart_gate",
+          "third": "noirm:gentle_fist/temple_gate"
+        },
+        "finisher": "noirm:gentle_fist/hollow_breath"
+      }
+    ],
+    "string_length": 5,
+    "trail": {
+      "color": "#9CC8FF",
+      "kind": "palm"
+    },
+    "beats": "noirm:strong_fist",
+    "resource": "trigram"
+  },
+  "byakugan": true
 }

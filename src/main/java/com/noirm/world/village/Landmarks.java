@@ -32,7 +32,13 @@ final class Landmarks {
             case KAGE_TOWER -> kageTower(f, true);
             case ACADEMY -> academy(f);
             case HOSPITAL -> hospital(f);
-            case CLAN_COMPOUND -> clanCompound(f);
+            case CLAN_COMPOUND -> {
+                if (ClanCompounds.draws(f.p, f.w, f.d)) {
+                    ClanCompounds.draw(f);
+                } else {
+                    clanCompound(f);
+                }
+            }
             case SHRINE -> shrine(f);
             case TRAINING_GROUND -> trainingGround(f);
             case ONSEN -> onsen(f);

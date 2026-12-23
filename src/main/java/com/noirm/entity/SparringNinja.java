@@ -100,6 +100,8 @@ public class SparringNinja extends PathfinderMob implements CombatStats, CombatL
     private static final EntityDataAccessor<String> SKIN = SynchedEntityData.defineId(SparringNinja.class, EntityDataSerializers.STRING);
     /** Whether their clan gear was handed out already (see {@code gear/ClanOutfits}). */
     private boolean gearRolled;
+    /** Not grown up yet: small, with a child's head (clanlife). */
+    private static final EntityDataAccessor<Boolean> CHILD = SynchedEntityData.defineId(SparringNinja.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> IN_CREW = SynchedEntityData.defineId(SparringNinja.class, EntityDataSerializers.BOOLEAN);
     /** A holographic copy in the simulation (science.Simulator): drawn as a hologram, drops nothing, never yields or joins. */
     private static final EntityDataAccessor<Boolean> SIM_COPY = SynchedEntityData.defineId(SparringNinja.class, EntityDataSerializers.BOOLEAN);
@@ -160,6 +162,7 @@ public class SparringNinja extends PathfinderMob implements CombatStats, CombatL
         entityData.define(TAILS, (byte) 0);
         entityData.define(CLOAK, false);
         entityData.define(IN_CREW, false);
+        entityData.define(CHILD, false);
         entityData.define(SKIN, "");
         entityData.define(ANIMATION, "");
         entityData.define(ANIMATION_TICKS, 0);
@@ -347,6 +350,25 @@ public class SparringNinja extends PathfinderMob implements CombatStats, CombatL
         entityData.set(SKIN, outfit);
     }
 
+    /** Grows them up, or makes them a child again. */
+    public void setChild(boolean child) {
+        entityData.set(CHILD, child);
+        refreshDimensions();
+    }
+
+    @Override
+    public void onSyncedDataUpdated(EntityDataAccessor<?> key) {
+        super.onSyncedDataUpdated(key);
+        if (CHILD.equals(key)) {
+            refreshDimensions();
+        }
+    }
+
+    @Override
+    public boolean isBaby() {
+        return entityData.get(CHILD);
+    }
+
     public boolean inCrew() {
         return entityData.get(IN_CREW);
     }
@@ -385,7 +407,7 @@ public class SparringNinja extends PathfinderMob implements CombatStats, CombatL
     /** A downed ninja takes no new target (until they're hit and fight on, or get back up). */
     @Override
     public void setTarget(@javax.annotation.Nullable LivingEntity target) {
-        if (target != null && !level().isClientSide() && (isYielded() || com.noirm.downed.Carry.isCarried(this))) {
+        if (target != null && !level().isClientSide() && (isYielded() || com.noirm.downed.Carry.isCarried(this) || com.noirm.clanlife.Arrests.isTied(this))) {
             return;
         }
         super.setTarget(target);
@@ -649,11 +671,11 @@ public class SparringNinja extends PathfinderMob implements CombatStats, CombatL
         boolean hurt = super.hurt(source, amount);
         if (hurt && !level().isClientSide()) {
             com.noirm.ally.AllyTraining.onDamageTaken(this, source.getEntity(), amount);
-            if (resident) {
+            if (resident && !com.noirm.clanlife.Spar.between(this, source.getEntity())) {
                 com.noirm.world.village.VillageResidents.raiseAlarm(this, source.getEntity());
             }
         }
-        if (hurt && !level().isClientSide() && isAlive() && canYield() && source.getEntity() instanceof Player player
+        if (hurt && !level().isClientSide() && isAlive() && canYield() && !com.noirm.clanlife.Spar.sparring(this) && source.getEntity() instanceof Player player
                 && getHealth() < getMaxHealth() * com.noirm.ally.Crew.YIELD_HEALTH && !isYielded()) {
             com.noirm.ally.Crew.yieldTo(this, player);
         } else if (hurt && isYielded() && source.getEntity() != null) {
@@ -675,7 +697,8 @@ public class SparringNinja extends PathfinderMob implements CombatStats, CombatL
 
     /** Whether this ninja can be beaten into joining (not clones, not cloaked jinchūriki, not crew). */
     protected boolean canYield() {
-        return leader == null && !isCloaked() && !isSimCopy(); // copies fight until they break apart
+        return leader == null && !isCloaked() && !isSimCopy() // copies fight until they break apart
+                && !com.noirm.regent.Regent.isHe(this); // (his fight ends in his own way)
     }
 
     @Override
@@ -1156,6 +1179,7 @@ public class SparringNinja extends PathfinderMob implements CombatStats, CombatL
     public void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);
         tag.putFloat("Speed", speed);
+        tag.putBoolean("Child", isBaby());
         tag.putFloat("Taijutsu", taijutsu);
         tag.putString("Clan", clanId);
         if (!blood.dominant().isEmpty()) {
@@ -1229,6 +1253,7 @@ public class SparringNinja extends PathfinderMob implements CombatStats, CombatL
     @Override
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
+        setChild(tag.getBoolean("Child"));
         setCombatStats(tag.contains("Speed") ? tag.getFloat("Speed") : ShinobiData.DEFAULT_STAT,
                 tag.contains("Taijutsu") ? tag.getFloat("Taijutsu") : ShinobiData.DEFAULT_STAT);
         if (tag.contains("Tails")) {

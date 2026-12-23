@@ -1,0 +1,25 @@
+{
+  "animation": "noirm:gentle_fist_open_field",
+  "timing": {
+    "windup": 16,
+    "active": 3,
+    "recovery": 9,
+    "cancel_after": 5
+  },
+  "hit": {
+    "damage": 5.2,
+    "posture": 20,
+    "range": 3.4,
+    "arc": 140,
+    "knockback": 0.0,
+    "hitstun": 30,
+    "hitstop": 5,
+    "shake": 0.6,
+    "pierce": 0.7,
+    "guard_break": true
+  },
+  "flow": {
+    "from": "field",
+    "weight": "finisher"
+  }
+}

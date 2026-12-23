@@ -1,0 +1,6 @@
+{
+  "cast": "tap", "behavior": "high_sun", "rank": "S", "quick": true,
+  "requires": { "dojutsu": "byakugan", "stage": 1 },
+  "chakra_cost": 0, "chakra_free": true, "max_mastery": 10, "cooldown": 2400,
+  "params": { "duration": 400 }
+}

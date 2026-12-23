@@ -1,73 +1,59 @@
 package com.noirm.client.eyes;
 
-import com.mojang.blaze3d.vertex.DefaultVertexFormat;
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mojang.blaze3d.vertex.VertexFormat;
-import com.mojang.math.Axis;
+import com.mojang.blaze3d.vertex.VertexBuffer;
 import com.noirm.Noirm;
-import com.noirm.client.model.BakedBbModel;
-import com.noirm.client.model.BbModels;
+import com.noirm.client.giant.BlowTrail;
+import com.noirm.client.giant.GiantMesh;
+import com.noirm.client.giant.GiantPass;
+import com.noirm.client.giant.GiantPose;
+import com.noirm.client.giant.Rig;
 import com.noirm.dojutsu.Susanoo;
 import com.noirm.dojutsu.SusanooArms;
 import com.noirm.dojutsu.SusanooMove;
-import com.noirm.dojutsu.SusanooRoom;
 import com.noirm.dojutsu.SusanooPackets;
+import com.noirm.dojutsu.SusanooRoom;
+import com.noirm.dojutsu.SusanooShape;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderStateShard;
-import net.minecraft.client.renderer.RenderType;
-import net.minecraft.client.renderer.ShaderInstance;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Pose;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.client.event.RegisterShadersEvent;
 import net.minecraftforge.client.event.RenderLevelStageEvent;
+import net.minecraftforge.client.event.RenderLivingEvent;
+import net.minecraftforge.client.event.RenderPlayerEvent;
+import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
+import org.joml.Matrix4f;
 
-import java.io.IOException;
+import java.util.ArrayList;
 import java.util.Iterator;
+import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
 /**
  * Draws every Susanoo in sight round its user, in the world rather than on the body, so you stand inside your own in first
- * person too. One model ({@code susanoo.bbmodel}, {@code tools/susanoogen}) holds all stages; what shows and how far it has
- * formed is decided here. Each body of parts is drawn twice: once for depth only, then in colour, so the chakra reads as
- * one see-through giant and not as a pile of see-through boxes.
+ * person too. The body is Kagemori, the shadow guardian ({@code client/giant}, {@code tools/giantgen}); what shows, how far
+ * each stage has formed and what it does now is decided here. It forms bone by bone, strand by strand, leaf by leaf.
  */
 @Mod.EventBusSubscriber(modid = Noirm.MOD_ID, value = Dist.CLIENT)
 public final class SusanooRenderer {
-    private static final ResourceLocation MODEL = Noirm.id("susanoo");
-    private static final ResourceLocation SHEET = Noirm.id("textures/entity/susanoo/susanoo.png");
-    /** How big the model is drawn at each stage (the warrior's helmet tops 7.5 blocks), and worn close. */
-    private static final float[] SCALE = {0.5f, 0.6f, 0.8f, 1f};
-    private static final float WORN_SCALE = 0.3f;
-    /** Not drawn further off than this; from this far without its outline (it would only shimmer). */
-    private static final double MAX_DISTANCE = 176, DETAIL_DISTANCE = 56;
-    private static boolean distant;
-    /** Ticks a stage takes to form, and to come apart. */
-    private static final float FORM = 26f, FADE = 14f;
+    /** Not drawn further off than this, by stage. */
+    private static final double[] SIGHT = {0, 120, 150, 180, 260, 400};
+    /** Ticks any takes to come apart. */
+    private static final float FADE = 22f;
     /** In your own first person: what's round your eyes is faint, and what would sit on them isn't drawn. */
-    private static final float OWN_ALPHA = 0.45f;
-    private static final String[] FLESH = {"flesh_arm_l", "flesh_arm_r", "flesh_fore_l", "flesh_fore_r", "flesh_hand_l", "flesh_hand_r",
-            "flesh_chest", "flesh_neck", "flesh_head"};
-    private static final String[] ARMOUR = {"armour_chest", "armour_collar", "armour_head", "armour_jaw", "armour_shoulder_l",
-            "armour_shoulder_r", "armour_fore_l", "armour_fore_r", "armour_hand_l", "armour_hand_r", "armour_skirt", "robe"};
-    private static final String[] SKELETON = {"neck", "collar_l", "collar_r", "skull", "arm_l", "arm_r"};
-    private static final String[] WEAPONS = {"w_totsuka", "w_yata", "w_sword", "w_blade_r", "w_blade_l", "w_spear", "w_bow", "w_arrow",
-            "w_shuriken", "w_floating", "w_magatama"};
-    /** What crowns the helmet, one of these shows ({@link #crest}). */
-    private static final String[] CRESTS = {"crest_horns", "crest_blades", "crest_moon", "crest_flame"};
-    private static final int SPINES = 12, RIBS = 7;
-    private static final int WHOLE = 255;
-
-    private static ShaderInstance shader;
-    private static final float[] POSE = new float[SusanooPose.N];
+    private static final float OWN_SOLID = 0.5f;
+    private static final Set<String> OWN_HIDDEN = Set.of("neck", "head", "jaw", "chest", "waist", "w_magatama", "halo", "hips");
+    /** Worn close: only what lies on the trunk and the shoulders. */
+    private static final Set<String> WORN = Set.of("chest", "waist", "mantle_r", "mantle_l");
+    /** Every weapon's bones by what brings them ({@link SusanooArms#bones}). */
+    private static final GiantPose POSE = new GiantPose();
 
     private SusanooRenderer() {}
 
@@ -78,15 +64,16 @@ public final class SusanooRenderer {
             return;
         }
         Minecraft mc = Minecraft.getInstance();
-        BakedBbModel model = BbModels.get(MODEL);
-        if (mc.level == null || model == null || shader == null) {
+        GiantMesh mesh = GiantMesh.get();
+        if (mc.level == null || mesh == null || !GiantPass.ready()) {
             return;
         }
         float partial = event.getPartialTick();
         Vec3 eye = event.getCamera().getPosition();
-        PoseStack stack = event.getPoseStack();
-        MultiBufferSource.BufferSource buffers = mc.renderBuffers().bufferSource();
+        Matrix4f view = event.getPoseStack().last().pose();
         long now = ClientSusanoo.now();
+        Map<Integer, List<GiantPass.Figure>> byColour = new LinkedHashMap<>();
+        BlowTrail.begin();
         for (Iterator<Map.Entry<Integer, ClientSusanoo.State>> it = ClientSusanoo.STATES.entrySet().iterator(); it.hasNext(); ) {
             Map.Entry<Integer, ClientSusanoo.State> entry = it.next();
             ClientSusanoo.State state = entry.getValue();
@@ -96,101 +83,30 @@ public final class SusanooRenderer {
             }
             Entity entity = mc.level.getEntity(entry.getKey());
             if (entity instanceof LivingEntity living) {
-                Vec3 at = entity.getPosition(partial);
-                double far = at.distanceToSqr(eye);
-                if (far > MAX_DISTANCE * MAX_DISTANCE || !event.getFrustum().isVisible(new net.minecraft.world.phys.AABB(
-                        at.x - 5, at.y - 0.5, at.z - 5, at.x + 5, at.y + 9, at.z + 5))) {
+                Vec3 at = entity.getPosition(partial).add(0, ClientSusanoo.step(entry.getKey(), partial), 0);
+                float size = settle(mesh, state, living, at, eye, partial, now);
+                double most = SIGHT[state.stage], wide = 6 * size + (state.stage >= 5 ? 14 : 3), tall = SusanooShape.HEIGHT[state.stage] * 1.35 + 2;
+                if (at.distanceToSqr(eye) > most * most || !event.getFrustum().isVisible(new AABB(at.x - wide, at.y - 1, at.z - wide, at.x + wide, at.y + tall, at.z + wide))) {
                     continue; // out of sight: nothing to draw
                 }
-                distant = far > DETAIL_DISTANCE * DETAIL_DISTANCE;
                 boolean own = entity == mc.getCameraEntity() && !event.getCamera().isDetached();
-                giant(model, stack, buffers, living, state, eye, partial, own);
+                byColour.computeIfAbsent(state.color, c -> new ArrayList<>()).add(giant(mesh, view, living, state, at.subtract(eye), size, partial, own));
             } else if (state.gone >= 0) {
                 it.remove();
             }
         }
         ClientSusanoo.SHOTS.removeIf(f -> now - f.since() > f.shot().life());
         for (ClientSusanoo.Flying flying : ClientSusanoo.SHOTS) {
-            shot(model, stack, buffers, flying, eye, partial);
+            byColour.computeIfAbsent(flying.shot().color(), c -> new ArrayList<>()).add(shot(mesh, view, flying, eye, partial));
         }
+        float seconds = (now % 72000 + partial) / 20f;
+        byColour.values().forEach(figures -> GiantPass.draw(figures, event.getProjectionMatrix(), seconds));
     }
 
-    private static void giant(BakedBbModel model, PoseStack stack, MultiBufferSource.BufferSource buffers, LivingEntity entity,
-                              ClientSusanoo.State s, Vec3 eye, float partial, boolean own) {
-        long now = ClientSusanoo.now();
+    /** Eases what changes from frame to frame; returns how big it is drawn now. */
+    private static float settle(GiantMesh mesh, ClientSusanoo.State s, LivingEntity entity, Vec3 at, Vec3 eye, float partial, long now) {
         float time = now + partial;
-        float[] formed = new float[4];
-        for (int i = 1; i <= 3; i++) {
-            formed[i] = s.stage >= i ? Mth.clamp((time - s.since[i]) / FORM, 0f, 1f) : 0f;
-        }
-        float going = s.gone < 0 ? 0f : Mth.clamp((time - s.gone) / FADE, 0f, 1f);
-        ease(s, entity, partial);
-
-        Vec3 at = entity.getPosition(partial);
-        float scale = SCALE[Math.min(3, s.stage - 1)];
-        scale = Mth.lerp(smooth(formed[s.stage]), scale, SCALE[s.stage]);
-        scale = Mth.lerp(smooth(s.wornAmount), scale, WORN_SCALE);
-        float body = entity.getBbHeight() / 1.8f;
-        scale *= body;
-        if (s.stage > 0 && s.wornAmount < 0.5f) {
-            if (time - s.roomAt > 4) { // a low roof: it stands smaller
-                s.roomAt = now;
-                float want = SusanooRoom.HEIGHT[s.stage];
-                s.room = Mth.clamp(SusanooRoom.above(entity, want) / want, 0.45f, 1f);
-            }
-            scale *= s.roomShown;
-        }
-
-        model.resetPose();
-        show(model, formed, s, own);
-        float tick = time - s.moveSince;
-        boolean armed = s.stage >= 3 && formed[3] > 0.6f;
-        SusanooPose.at(POSE, s.move, tick, s.guardAmount, armed, s.holding && s.move != SusanooMove.HURL && tick < Susanoo.HOLD_TICKS + s.move.ticks, s.arms, time / 20f);
-        SusanooPose.apply(model, POSE, s.wornAmount > 0.5f ? 0f : entity.getViewXRot(partial) * Mth.DEG_TO_RAD);
-        weapons(model, s, armed, tick, time, formed[3]);
-        robe(model, time);
-
-        stack.pushPose();
-        stack.translate(at.x - eye.x, at.y - eye.y - 0.1 * going, at.z - eye.z);
-        stack.mulPose(Axis.YP.rotationDegrees(180f - s.yaw));
-        stack.scale(scale, scale, scale);
-        float alpha = (own ? OWN_ALPHA : 1f) * (1f - going * going);
-        int cracks = s.broken && going > 0 ? 63 : Mth.clamp(Math.round((100 - s.health) * 0.63f - 8), 0, 63);
-        float tall = 9.6f * scale;
-        // first the bones, then what covers them, so they show through it
-        setAll(model, FLESH, false);
-        setAll(model, ARMOUR, false);
-        setAll(model, WEAPONS, false);
-        if (s.wornAmount <= 0.5f) {
-            draw(model, stack, buffers, s.color, alpha, cracks, WHOLE, at.subtract(eye), !own && !distant);
-        }
-        if (s.stage >= 2 && s.wornAmount < 0.5f) {
-            bare = true;
-            setAll(model, FLESH, true);
-            hideOwn(model, own);
-            draw(model, stack, buffers, s.color, alpha, cracks, grown(formed[2], tall), at.subtract(eye), false);
-            setAll(model, FLESH, false);
-        }
-        if (s.stage >= 3) {
-            bare = true;
-            setAll(model, ARMOUR, true);
-            setAll(model, CRESTS, false);
-            model.part(crest(s.arms)).visible = true;
-            weaponsShown(model, s, armed, tick);
-            hideOwn(model, own);
-            if (s.wornAmount > 0.5f) { // on the user's own body: no arms of its own, no mask over the face
-                for (String part : new String[] {"armour_head", "armour_jaw", "armour_fore_l", "armour_fore_r", "armour_hand_l", "armour_hand_r"}) {
-                    model.part(part).visible = false;
-                }
-                setAll(model, WEAPONS, false);
-            }
-            draw(model, stack, buffers, s.color, alpha, cracks, grown(formed[3], tall), at.subtract(eye), !own && !distant);
-        }
-        stack.popPose();
-        model.resetPose();
-    }
-
-    private static void ease(ClientSusanoo.State s, LivingEntity entity, float partial) {
+        s.shown = SusanooShape.build(s.built, s.worn ? Math.min(s.stage, Susanoo.WARRIOR) : s.stage, partial);
         long millis = net.minecraft.Util.getMillis();
         float dt = s.lastFrame == 0 ? 1f : Math.min(5f, (millis - s.lastFrame) / 50f); // in ticks
         s.lastFrame = millis;
@@ -199,287 +115,233 @@ public final class SusanooRenderer {
         s.roomShown += (s.room - s.roomShown) * (1f - (float) Math.pow(0.86, dt));
         float want = s.worn ? Mth.rotLerp(partial, entity.yBodyRotO, entity.yBodyRot) : entity.getViewYRot(partial);
         // so large a body turns a moment after the eyes do
-        s.yaw = Float.isNaN(s.yaw) || s.worn ? want : s.yaw + Mth.wrapDegrees(want - s.yaw) * (1f - (float) Math.pow(0.55, dt));
+        s.yaw = Float.isNaN(s.yaw) || s.worn ? want : s.yaw + Mth.wrapDegrees(want - s.yaw) * (1f - (float) Math.pow(s.stage >= 4 ? 0.74 : 0.6, dt));
+
+        float scale = Mth.lerp(smooth(s.shown - Mth.floor(s.shown)), SusanooShape.SCALE[Mth.floor(s.shown)], SusanooShape.SCALE[Math.min(SusanooShape.SCALE.length - 1, Mth.floor(s.shown) + 1)]);
+        scale = Mth.lerp(smooth(s.wornAmount), scale, SusanooShape.WORN);
+        scale *= entity.getDimensions(Pose.STANDING).height / 1.8f; // crouching doesn't shrink it
+        if (s.wornAmount < 0.5f) {
+            if (time - s.roomAt > 4) { // a low roof: it stands smaller
+                s.roomAt = now;
+                float tall = SusanooRoom.HEIGHT[s.stage];
+                s.room = Mth.clamp(SusanooRoom.above(entity, tall) / tall, 0.45f, 1f);
+            }
+            scale *= s.roomShown;
+        }
+        s.body.step(at, s.yaw, entity.onGround() || !(entity instanceof net.minecraft.world.entity.player.Player) && Math.abs(entity.getDeltaMovement().y) < 0.1, dt / 20f, Math.max(0.5f, scale), s.stage >= 4);
+        s.heart = s.worn ? 0f : SusanooShape.heart(s.shown);
+        s.heart *= s.gone < 0 ? 1f : 1f - smooth(Mth.clamp((time - s.gone) / 10f, 0f, 1f));
+        if (s.rig == null) {
+            s.rig = new Rig(mesh);
+        }
+        return scale;
     }
 
-    /** What of the bones is there: the spine and ribs grow one after another, then the skull and the arms. */
-    private static void show(BakedBbModel model, float[] formed, ClientSusanoo.State s, boolean own) {
-        for (int i = 0; i < SPINES; i++) {
-            scale(model.part("spine" + i), pop(formed[1] * 2.6f - i * 0.12f));
-        }
-        for (int i = 0; i < RIBS; i++) {
-            float grow = pop(formed[1] * 2.2f - 0.45f - i * 0.12f);
-            scale(model.part("rib_l" + i), grow);
-            scale(model.part("rib_r" + i), grow);
-        }
-        scale(model.part("sternum"), pop(formed[1] * 2.2f - 1.1f));
-        boolean skeleton = s.stage >= 2;
-        setAll(model, SKELETON, skeleton);
-        if (skeleton) {
-            float f = formed[2];
-            scale(model.part("neck"), pop(f * 3f));
-            scale(model.part("collar_l"), pop(f * 3f));
-            scale(model.part("collar_r"), pop(f * 3f));
-            scale(model.part("skull"), pop(f * 2.4f - 0.5f));
-            for (String side : new String[] {"l", "r"}) {
-                scale(model.part("arm_" + side), pop(f * 2.6f - 0.4f));
-                scale(model.part("fore_" + side), pop(f * 2.6f - 0.9f));
-                scale(model.part("hand_" + side), pop(f * 2.6f - 1.3f));
-            }
-        }
-        if (s.wornAmount > 0.5f) { // worn close only the armour stays
-            setAll(model, SKELETON, true);
-            for (String bone : new String[] {"neck", "collar_l", "collar_r", "sternum"}) {
-                model.part(bone).visible = false;
-            }
-            for (int i = 0; i < SPINES; i++) {
-                model.part("spine" + i).visible = false;
-            }
-            for (int i = 0; i < RIBS; i++) {
-                model.part("rib_l" + i).visible = false;
-                model.part("rib_r" + i).visible = false;
-            }
-        }
-        hideOwn(model, own);
+    private static float formed(ClientSusanoo.State s, int stage) {
+        return Mth.clamp(s.shown - (stage - 1), 0f, 1f);
     }
 
-    /** From inside, the head and the chest would only be walls round your eyes. */
-    private static void hideOwn(BakedBbModel model, boolean own) {
-        if (own) {
-            for (String part : new String[] {"skull", "neck", "flesh_chest", "flesh_neck", "armour_chest", "armour_collar", "armour_skirt", "robe", "sternum",
-                    "w_magatama"}) {
-                model.part(part).visible = false;
+    private static GiantPass.Figure giant(GiantMesh mesh, Matrix4f view, LivingEntity entity, ClientSusanoo.State s, Vec3 off, float scale, float partial, boolean own) {
+        float time = ClientSusanoo.now() + partial;
+        float going = s.gone < 0 ? 0f : Mth.clamp((time - s.gone) / FADE, 0f, 1f);
+        float legs = smooth(formed(s, 4)), tick = time - s.moveSince;
+        boolean worn = s.wornAmount > 0.5f;
+
+        GiantPose.Now pose = new GiantPose.Now();
+        pose.move = tick < s.move.ticks + 6 ? s.move : SusanooMove.NONE;
+        pose.tick = tick;
+        pose.seconds = time / 20f;
+        pose.guard = s.guardAmount;
+        pose.armed = s.stage >= 3 && formed(s, 3) > 0.6f;
+        pose.holding = s.holding && s.move != SusanooMove.HURL && tick < Susanoo.HOLD_TICKS + s.move.ticks;
+        pose.arms = s.arms;
+        pose.headPitch = worn ? 0f : entity.getViewXRot(partial) * Mth.DEG_TO_RAD;
+        pose.legs = legs;
+        pose.wings = smooth(Mth.clamp(formed(s, 5) * 1.6f - 0.3f, 0f, 1f));
+        pose.flying = s.stage >= 5 && s.body.sinceGround() > 0.4f;
+        Rig rig = s.rig;
+        rig.rest();
+        if (!worn) {
+            POSE.apply(rig, pose, s.body, entity.getId() * 31);
+        }
+        weapons(rig, s, tick, time);
+        Matrix4f root = new Matrix4f(view)
+                .translate((float) off.x, (float) off.y + SusanooShape.LEGS * scale * legs, (float) off.z)
+                .rotateY((180f - s.yaw) * Mth.DEG_TO_RAD)
+                .scale(scale);
+        rig.settle(root);
+
+        GiantPass.Figure f = new GiantPass.Figure();
+        f.color = s.color;
+        f.size = Math.max(0.5f, scale) * (worn ? 1.3f : 1f);
+        f.wide = 6.5f * scale + (s.stage >= 5 ? 14f : 2f);
+        f.tall = 11.5f * scale + (s.stage >= 4 ? SusanooShape.LEGS * scale : 0f) + 1.5f;
+        f.fall = going;
+        f.cracks = s.broken && going > 0 ? 1f : Mth.clamp((88 - s.health) / 88f, 0f, 1f);
+        f.solid = (own ? OWN_SOLID : 1f) * (1f - going * going * going);
+        f.flames = !own ? 1f : s.stage >= 4 ? 0.3f : 0.45f;
+        view.transformDirection(s.body.drag, f.wind);
+        view.transformPosition((float) off.x, (float) off.y, (float) off.z, f.feet);
+        view.transformDirection(0, 1, 0, f.up);
+        view.transformPosition((float) off.x, (float) off.y + s.heart + 0.95f, (float) off.z, f.user);
+        f.window = own || worn ? 0f : s.stage >= 5 ? 1.7f : s.stage == 4 ? 1.35f : 1f;
+
+        if (!worn && pose.move != SusanooMove.NONE) {
+            BlowTrail.add(f, POSE, pose, s.body, root, entity.getId() * 31);
+        }
+        Set<String> shown = weaponsShown(s, pose.armed, tick);
+        for (int layer = 1; layer <= Math.min(s.stage, GiantMesh.LAYERS); layer++) {
+            if (worn && layer != 3) {
+                continue;
+            }
+            float grow = formed(s, layer);
+            for (int bone = 0; bone < mesh.names.length; bone++) {
+                VertexBuffer part = mesh.part(layer, bone);
+                String name = mesh.names[bone];
+                if (part == null || worn && !WORN.contains(name) || own && (OWN_HIDDEN.contains(name) || s.stage >= 4 && name.startsWith("rib")) || name.startsWith("w_") && !shown.contains(name)) {
+                    continue;
+                }
+                f.add(part, rig.place(bone), name.startsWith("w_") ? Math.min(grow, Mth.clamp((time - s.armedAt) / 14f, 0f, 1f)) : grow);
             }
         }
+        return f;
     }
 
-    /** Set while drawing what covers the bones: the bones' own boxes are skipped, their children are not. */
-    private static boolean bare;
-
-    private static void weapons(BakedBbModel model, ClientSusanoo.State s, boolean armed, float tick, float time, float formed) {
-        for (String name : WEAPONS) {
-            scale(model.part(name), pop(formed * 2.2f - 1.2f));
+    private static void weapons(Rig rig, ClientSusanoo.State s, float tick, float time) {
+        float grown = 1f + 0.18f * formed(s, 4) + 0.2f * formed(s, 5);
+        for (String weapon : s.arms.bones()) {
+            if (!weapon.equals("w_floating") && !weapon.equals("w_arrow") && rig.has(weapon)) {
+                rig.size(rig.bone(weapon), grown);
+            }
         }
-        model.part("w_shuriken").zRot += time * (s.move == SusanooMove.THROW ? 1.2f : 0.25f);
+        rig.turn(rig.bone("w_shuriken"), -time * (s.move == SusanooMove.THROW && tick < s.move.ticks ? 0.9f : 0.16f), 0, 0);
         for (int i = 0; i < 5; i++) {
-            BakedBbModel.Part blade = model.part("w_float" + i);
-            float out = s.move == SusanooMove.VOLLEY && tick > s.move.hit && tick < s.move.ticks + 12 ? 0f : 1f;
-            blade.y += Mth.sin(time * 0.09f + i * 1.3f) * 2.4f;
-            scale(blade, out);
+            int blade = rig.bone("w_float" + i);
+            rig.move(blade, 0, Mth.sin(time * 0.09f + i * 1.3f) * 0.16f, 0);
+            rig.turn(blade, 0, 0, Mth.sin(time * 0.05f + i * 2f) * 0.07f);
+            if (s.move == SusanooMove.VOLLEY && tick > s.move.hit && tick < s.move.ticks + 14) {
+                rig.size(blade, Mth.clamp((tick - s.move.ticks - 4) / 10f, 0.001f, 1f)); // thrown: it grows them again
+            }
         }
+        // the mirror hangs at its side and comes before it to guard
+        int mirror = rig.bone("w_yata");
+        float g = smooth(s.guardAmount);
+        rig.move(mirror, 38f / 16f * g, (-6f * g + Mth.sin(time * 0.07f) * 1.5f) / 16f, -34f / 16f * g);
+        rig.turn(mirror, 0, (1f - g) * 0.75f, Mth.sin(time * 0.03f) * 0.15f);
+        rig.size(mirror, 1f + 0.25f * g);
     }
 
-    private static void weaponsShown(BakedBbModel model, ClientSusanoo.State s, boolean armed, float tick) {
-        setAll(model, WEAPONS, false);
+    private static Set<String> weaponsShown(ClientSusanoo.State s, boolean armed, float tick) {
         if (!armed) {
-            return;
+            return Set.of();
         }
-        for (String name : s.arms.bones()) {
-            model.part(name).visible = true;
+        Set<String> shown = new java.util.HashSet<>(List.of(s.arms.bones()));
+        if (shown.remove("w_floating")) {
+            for (int i = 0; i < 5; i++) {
+                shown.add("w_float" + i);
+            }
         }
-        if (s.arms == SusanooArms.BOW) { // the arrow is only there between drawing and letting go
-            model.part("w_arrow").visible = s.move == SusanooMove.SHOOT && tick < s.move.hit;
+        boolean thrown = s.move == SusanooMove.THROW && tick > s.move.hit;
+        if (s.arms == SusanooArms.BOW && !(s.move == SusanooMove.SHOOT && tick < s.move.hit)) { // the arrow is only there between drawing and letting go
+            shown.remove("w_arrow");
         }
-        if (s.arms == SusanooArms.KAMUI_SHURIKEN && s.move == SusanooMove.THROW) {
-            model.part("w_shuriken").visible = tick < s.move.hit || tick > s.move.ticks + 14;
+        if (s.arms == SusanooArms.KAMUI_SHURIKEN && thrown && tick < s.move.ticks + 14) {
+            shown.remove("w_shuriken");
         }
-        if (s.arms == SusanooArms.TWIN_BLADES) {
-            model.part("w_magatama").visible = s.move != SusanooMove.THROW || tick < s.move.hit || tick > s.move.ticks + 20;
+        if (s.arms == SusanooArms.TWIN_BLADES && thrown && tick < s.move.ticks + 20) {
+            shown.remove("w_magatama");
         }
-    }
-
-    /** The weapon and the helmet go together, so a warrior is known from afar. */
-    private static String crest(SusanooArms arms) {
-        return switch (arms) {
-            case TOTSUKA, SWORD -> "crest_horns";
-            case BOW, FLOATING -> "crest_blades";
-            case TWIN_BLADES -> "crest_moon";
-            case KAMUI_SHURIKEN, SPEAR -> "crest_flame";
-        };
-    }
-
-    private static void robe(BakedBbModel model, float time) {
-        BakedBbModel.Part robe = model.part("robe");
-        robe.scaleX *= 1f + 0.03f * Mth.sin(time * 0.11f);
-        robe.scaleZ *= 1f + 0.03f * Mth.cos(time * 0.13f);
-        robe.yRot += Mth.sin(time * 0.05f) * 0.05f;
+        return shown;
     }
 
     // ---------------------------------------------------------------- what flies
 
-    private static void shot(BakedBbModel model, PoseStack stack, MultiBufferSource.BufferSource buffers, ClientSusanoo.Flying flying, Vec3 eye, float partial) {
+    private static GiantPass.Figure shot(GiantMesh mesh, Matrix4f view, ClientSusanoo.Flying flying, Vec3 eye, float partial) {
         SusanooPackets.Shot shot = flying.shot();
         Susanoo.ShotKind kind = Susanoo.ShotKind.values()[Math.floorMod(shot.kind(), Susanoo.ShotKind.values().length)];
-        Vec3 at = ClientSusanoo.at(flying, partial);
+        Vec3 off = ClientSusanoo.at(flying, partial).subtract(eye);
         float age = ClientSusanoo.now() - flying.since() + partial;
         Vec3 dir = shot.step().normalize();
-        float yaw = (float) Math.atan2(-dir.x, -dir.z), pitch = (float) Math.asin(dir.y);
-        model.resetPose();
-        String bone = switch (kind) {
+        Matrix4f place = new Matrix4f(view).translate((float) off.x, (float) off.y, (float) off.z)
+                .rotateY((float) Math.atan2(-dir.x, -dir.z)).rotateX((float) Math.asin(dir.y));
+        String name = switch (kind) {
             case ARROW -> "w_arrow";
             case SHURIKEN -> "w_shuriken";
             case BEADS -> "w_magatama";
             case WAVE -> "w_blade_r";
             case BLADE -> "w_float2";
         };
-        BakedBbModel.Part part = model.part(bone);
-        part.visible = true;
-        part.x = part.y = part.z = 0; // drawn about its own pivot
-        stack.pushPose();
-        stack.translate(at.x - eye.x, at.y - eye.y, at.z - eye.z);
-        stack.mulPose(Axis.YP.rotation(yaw));
-        stack.mulPose(Axis.XP.rotation(pitch));
-        float scale = 1f;
+        int bone = mesh.bone(name);
+        float big = shot.size() / switch (kind) { // the server gives how wide it strikes
+            case ARROW -> 1.3f;
+            case SHURIKEN -> 2.2f;
+            case BEADS -> 1.4f;
+            case WAVE -> 3f;
+            case BLADE -> 0.9f;
+        };
         switch (kind) {
-            case ARROW -> {
-                stack.mulPose(Axis.ZP.rotation(age * 0.7f));
-                scale = 1.05f;
-            }
-            case SHURIKEN -> {
-                stack.mulPose(Axis.XP.rotationDegrees(78));
-                part.zRot += age * 1.1f;
-                scale = 0.8f + Math.min(0.5f, age * 0.03f);
-            }
-            case BEADS -> {
-                stack.mulPose(Axis.ZP.rotation(age * 0.5f));
-                scale = 1.4f;
-            }
-            case WAVE -> {
-                stack.mulPose(Axis.ZP.rotationDegrees(90));
-                stack.mulPose(Axis.YP.rotationDegrees(90));
-                stack.translate(0, 0, 3);
-                scale = 1.1f;
-            }
-            case BLADE -> {
-                stack.mulPose(Axis.XP.rotationDegrees(-90));
-                scale = 0.8f;
-            }
+            case ARROW -> place.rotateZ(age * 0.7f).rotateX(Mth.HALF_PI).scale(1.1f * big); // the model's arrow points down
+            case SHURIKEN -> place.rotateZ(Mth.HALF_PI * 0.86f).rotateX(-age * 1.1f).scale((0.8f + Math.min(0.5f, age * 0.03f)) * big);
+            case BEADS -> place.rotateZ(age * 0.5f).scale(1.2f * big);
+            case WAVE -> place.rotateY(Mth.HALF_PI).translate(0, 0, 2.6f * big).scale(1.5f * big);
+            case BLADE -> place.rotateX(-Mth.HALF_PI).scale(0.8f * big); // the third blade points up
         }
-        stack.scale(scale, scale, scale);
-        bare = false;
-        float r = (shot.color() >> 16 & 0xFF) / 255f, g = (shot.color() >> 8 & 0xFF) / 255f, b = (shot.color() & 0xFF) / 255f;
-        Vec3 off = at.subtract(eye);
-        int overlay = WHOLE << 8 | place(off.x) << 16;
-        int light = place(off.y) | place(off.z) << 16;
-        for (RenderType type : new RenderType[] {DEPTH, COLOR}) {
-            part.render(stack, buffers.getBuffer(type), light, overlay, r, g, b, 1f);
-            buffers.endBatch(type);
+        float[] p = {mesh.pivotOf(bone, 0), mesh.pivotOf(bone, 1), mesh.pivotOf(bone, 2)};
+        place.translate(-p[0], -p[1], -p[2]);
+        GiantPass.Figure f = new GiantPass.Figure();
+        f.color = shot.color();
+        f.size = Math.max(0.8f, big);
+        view.transformPosition((float) off.x, (float) off.y, (float) off.z, f.feet);
+        view.transformDirection(0, 1, 0, f.up);
+        view.transformDirection((float) -dir.x, (float) -dir.y, (float) -dir.z, f.wind);
+        VertexBuffer part = mesh.part(3, bone);
+        if (part != null) {
+            f.add(part, place, 1f);
         }
-        stack.popPose();
-        model.resetPose();
+        return f;
     }
 
-    // ---------------------------------------------------------------- drawing
+    // ---------------------------------------------------------------- whoever stands in it
 
-    private static void draw(BakedBbModel model, PoseStack stack, MultiBufferSource.BufferSource buffers, int color, float alpha, int cracks,
-                             int grown, Vec3 off, boolean ink) {
-        float r = (color >> 16 & 0xFF) / 255f, g = (color >> 8 & 0xFF) / 255f, b = (color & 0xFF) / 255f;
-        int flags = cracks << 2 | grown << 8;
-        int light = place(off.y) | place(off.z) << 16;
-        int overlay = flags | place(off.x) << 16;
-        VertexConsumer depth = buffers.getBuffer(DEPTH);
-        render(model, stack, depth, light, overlay, r, g, b, alpha);
-        buffers.endBatch(DEPTH);
-        render(model, stack, buffers.getBuffer(COLOR), light, overlay, r, g, b, alpha);
-        buffers.endBatch(COLOR);
-        if (ink) {
-            for (BakedBbModel.Part part : model.roots) {
-                part.renderShell(stack, buffers.getBuffer(LINE), light, overlay | 2, 2.6f, r, g, b, alpha, bare ? SusanooRenderer::covers : null);
-            }
-            buffers.endBatch(LINE);
-            for (BakedBbModel.Part part : model.roots) {
-                part.renderShell(stack, buffers.getBuffer(LINE), light, overlay | 1, 0.7f, r, g, b, alpha, bare ? SusanooRenderer::covers : null);
-            }
-            buffers.endBatch(LINE);
-        }
-        bare = false;
-    }
-
-    private static void render(BakedBbModel model, PoseStack stack, VertexConsumer out, int light, int overlay, float r, float g, float b, float a) {
-        for (BakedBbModel.Part part : model.roots) {
-            part.renderSome(stack, out, light, overlay, r, g, b, a, bare ? SusanooRenderer::covers : null);
+    /** Once it has legs its user hangs in its breast: their body is drawn there. */
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    public static void liftUser(RenderPlayerEvent.Pre event) {
+        float heart = event.isCanceled() ? 0f : ClientSusanoo.heart(event.getEntity().getId());
+        if (heart > 0f) {
+            event.getPoseStack().pushPose();
+            event.getPoseStack().translate(0, heart + ClientSusanoo.step(event.getEntity().getId(), event.getPartialTick()), 0);
+            LIFTED.add(event.getEntity().getId());
         }
     }
 
-    /** Is this one of the parts that cover the bones, or a weapon? */
-    private static boolean covers(BakedBbModel.Part part) {
-        return part.name.startsWith("flesh_") || part.name.startsWith("armour_") || part.name.startsWith("crest_") || part.name.startsWith("w_") || part.name.equals("robe");
+    @SubscribeEvent
+    public static void lowerUser(RenderPlayerEvent.Post event) {
+        if (LIFTED.remove((Integer) event.getEntity().getId())) {
+            event.getPoseStack().popPose();
+        }
     }
 
-    /** A distance from the camera as the shader reads it: signed, 1/128 block. */
-    private static int place(double blocks) {
-        return (int) Math.round(Mth.clamp(blocks, -255, 255) * 128) & 0xFFFF;
+    /** The same for a ninja in its own. */
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    public static void liftNinja(RenderLivingEvent.Pre<?, ?> event) {
+        float heart = event.isCanceled() || event.getEntity() instanceof net.minecraft.world.entity.player.Player ? 0f : ClientSusanoo.heart(event.getEntity().getId());
+        if (heart > 0f) {
+            event.getPoseStack().pushPose();
+            event.getPoseStack().translate(0, heart + ClientSusanoo.step(event.getEntity().getId(), event.getPartialTick()), 0);
+            LIFTED.add(event.getEntity().getId());
+        }
     }
 
-    /** How high it has formed, for the shader (1/20 block; all of it once done). */
-    private static int grown(float formed, float tall) {
-        return formed >= 1f ? WHOLE : Mth.clamp(Math.round(formed * (tall + 1.5f) * 20f), 0, WHOLE - 1);
+    @SubscribeEvent
+    public static void lowerNinja(RenderLivingEvent.Post<?, ?> event) {
+        if (!(event.getEntity() instanceof net.minecraft.world.entity.player.Player) && LIFTED.remove((Integer) event.getEntity().getId())) {
+            event.getPoseStack().popPose();
+        }
     }
+
+    private static final Set<Integer> LIFTED = new java.util.HashSet<>();
 
     private static float smooth(float t) {
         return t * t * (3f - 2f * t);
-    }
-
-    /** 0 to 1 with a small overshoot, so bones snap into place. */
-    private static float pop(float t) {
-        t = Mth.clamp(t, 0f, 1f);
-        return t <= 0f ? 0f : 1f + 1.7f * (t - 1) * (t - 1) * (t - 1) + 0.7f * (t - 1) * (t - 1);
-    }
-
-    private static void scale(BakedBbModel.Part part, float by) {
-        if (by <= 0.01f) {
-            part.visible = false;
-        } else {
-            part.scaleX *= by;
-            part.scaleY *= by;
-            part.scaleZ *= by;
-        }
-    }
-
-    private static void setAll(BakedBbModel model, String[] parts, boolean visible) {
-        for (String part : parts) {
-            model.part(part).visible = visible;
-        }
-    }
-
-    /** Names the renderer looks up; a test checks the model still has them. */
-    public static Set<String> partsUsed() {
-        Set<String> all = new java.util.LinkedHashSet<>();
-        for (String[] group : new String[][] {FLESH, ARMOUR, SKELETON, WEAPONS, CRESTS}) {
-            all.addAll(java.util.Arrays.asList(group));
-        }
-        return all;
-    }
-
-    static final RenderType DEPTH = Types.make("noirm_susanoo_depth", true, false);
-    static final RenderType COLOR = Types.make("noirm_susanoo", false, false);
-    static final RenderType LINE = Types.make("noirm_susanoo_line", false, true);
-
-    private static final class Types extends RenderType {
-        static RenderType make(String name, boolean depthOnly, boolean line) {
-            return create(name, DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.QUADS, 65536, false, false,
-                    CompositeState.builder()
-                            .setShaderState(new RenderStateShard.ShaderStateShard(() -> shader))
-                            .setTextureState(new TextureStateShard(SHEET, false, false))
-                            .setTransparencyState(depthOnly ? NO_TRANSPARENCY : TRANSLUCENT_TRANSPARENCY)
-                            .setCullState(CULL)
-                            .setWriteMaskState(depthOnly ? DEPTH_WRITE : COLOR_WRITE)
-                            .createCompositeState(false));
-        }
-
-        private Types(String name, VertexFormat format, VertexFormat.Mode mode, int size, boolean crumbling, boolean sort, Runnable setup, Runnable clear) {
-            super(name, format, mode, size, crumbling, sort, setup, clear);
-        }
-    }
-
-    @Mod.EventBusSubscriber(modid = Noirm.MOD_ID, bus = Mod.EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
-    public static final class SusanooShaderRegistration {
-        private SusanooShaderRegistration() {}
-
-        @SubscribeEvent
-        public static void registerSusanooShader(RegisterShadersEvent event) throws IOException {
-            event.registerShader(new ShaderInstance(event.getResourceProvider(), Noirm.id("rendertype_noirm_susanoo"),
-                    DefaultVertexFormat.NEW_ENTITY), loaded -> shader = loaded);
-        }
     }
 }

@@ -13,7 +13,7 @@ import net.minecraft.world.level.block.state.BlockState;
  */
 public final class SusanooRoom {
     /** How tall each stage stands, in blocks (the renderer's scales). */
-    public static final float[] HEIGHT = {0f, 2.8f, 5.4f, 7.6f};
+    public static final float[] HEIGHT = SusanooShape.HEIGHT;
     /** The share of that it needs to grow into a stage, and to keep it. */
     private static final float GROW = 0.7f, KEEP = 0.52f;
     private static final double SIDE = 0.8;

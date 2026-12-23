@@ -73,8 +73,6 @@ BASIC = P(torso=(12, 30, 0, 8), left_arm=(-66, 0, 0, 100), right_arm=(-48, -25, 
 BRAWLER = P(torso=(16, 12, 0, 14), left_arm=(-80, 12, -6, 118), right_arm=(-76, -22, 8, 128),
             left_leg=(-16, 0, -11, 42), right_leg=(16, 0, 13, 38), body=LOW)
 STRONG = P(torso=(-2, -40, 0, 0), right_arm=(-80, 25, 0, 10), left_arm=(45, 0, 22, 75), body=LOW, **LEGS_R)
-GENTLE = P(torso=(8, 50, 0, 8), left_arm=(-82, -42, 0, 22), right_arm=(-122, -30, 15, 60),
-           left_leg=(-34, 0, -16, 48), right_leg=(32, 0, 18, 44), body=dict(pos=(0, -2.2, 0)))
 KUNAI = P(torso=(14, -24, 0, 10), right_arm=(-55, 25, 0, 70), left_arm=(-72, 15, -5, 95), body=LOW, **LEGS_R)
 STAFF = P(torso=(8, 30, 0, 5), right_arm=(-15, 0, 5, 25), left_arm=(-55, 35, -5, 60), body=LOW, **LEGS_L)
 SWORD = P(torso=(8, -20, 0, 4), right_arm=(-40, 15, 0, 10), left_arm=(-50, 30, 0, 90), body=LOW, **LEGS_R)
@@ -101,8 +99,6 @@ stances("brawler", BRAWLER, 14,
         dict(torso=(3, 0, 0, 3), right_arm=(4, 0, 0, -5), left_arm=(4, 0, 0, -5), left_leg=(0, 0, 0, 10), right_leg=(0, 0, 0, 10),
              body=dict(pos=(0, -0.9, 0))), ("aggressive", "defensive", "low"))
 stances("strong_fist", STRONG, 36, dict(torso=(-1, 0, 0, 1), right_arm=(-3, 0, 0, 4)), ("aggressive", "defensive", "air"), lead="right")
-stances("gentle_fist", GENTLE, 60, dict(torso=(1, 0, 0, 1), left_arm=(-1, 0, 0, 2), body=dict(pos=(0, -0.2, 0))),
-        ("aggressive", "defensive", "low"))
 stances("kunai", KUNAI, 24, dict(torso=(2, 0, 0, 2), right_arm=(-4, 0, 0, 6), left_arm=(-3, 0, 0, 4)), ("aggressive", "defensive", "low"), lead="right")
 stances("staff", STAFF, 30, dict(torso=(2, 0, 0, 2), right_arm=(-3, 0, 0, 3), left_arm=(-2, 0, 0, 3)), ("aggressive", "defensive", "low"))
 stances("sword", SWORD, 30, dict(torso=(2, 0, 0, 2), right_arm=(-3, 0, 0, 2), left_arm=(-2, 0, 0, 4)), ("aggressive", "defensive"), lead="right")
@@ -248,51 +244,6 @@ th.key(w + a_ + 1, HOLD(torso=(40, -20, 0, 24), right_arm=(-40, -10, 20, 20), le
 th.key(sum(t), BRAWLER(body=dict(rot=(0, -360, 0))), "easeInOutSine")
 add(th)
 
-# ------------------------------------------------------------------ Gentle Fist (Jūken)
-DEEP = dict(left_leg=(-36, 0, -12, 44), right_leg=(32, 0, 14, 40))
-t = timing_of("gentle_fist/palm")
-add(strike("palm_strike", GENTLE,
-           GENTLE(torso=(10, 58, 0, 10), left_arm=(-70, -40, 0, 75)),
-           GENTLE(torso=(12, 28, 0, 6), left_arm=(-90, -10, 0, 0), body=dict(pos=(0, -1.5, -3)), **DEEP),
-           GENTLE(torso=(12, 26, 0, 6), left_arm=(-88, -10, 0, 6), body=dict(pos=(0, -1.5, -3)), **DEEP),
-           t))
-t = timing_of("gentle_fist/palm_2")
-add(strike("palm_strike_2", GENTLE,
-           GENTLE(torso=(10, 60, 0, 10), right_arm=(-70, -20, 20, 85)),
-           GENTLE(torso=(14, -10, 0, 6), right_arm=(-90, 8, 0, 0), left_arm=(-60, -20, 0, 90),
-                  body=dict(pos=(0, -1.5, -3)), **DEEP),
-           GENTLE(torso=(14, -12, 0, 6), right_arm=(-88, 8, 0, 6), left_arm=(-60, -20, 0, 90),
-                  body=dict(pos=(0, -1.5, -3)), **DEEP),
-           t))
-t = timing_of("gentle_fist/palm_3")
-add(strike("palm_strike_3", GENTLE,
-           GENTLE(torso=(18, 40, 0, 12), left_arm=(-30, -30, 0, 100), body=dict(pos=(0, -2, 0))),
-           GENTLE(torso=(-6, 22, 0, 0), left_arm=(-140, -15, 0, 10), body=dict(pos=(0, 0.5, -3)), **DEEP),
-           GENTLE(torso=(-8, 20, 0, 0), left_arm=(-145, -15, 0, 14), body=dict(pos=(0, 0.5, -3)), **DEEP),
-           t))
-t = timing_of("gentle_fist/lunging_palm")
-add(strike("lunging_palm", GENTLE,
-           GENTLE(torso=(6, 62, 0, 8), right_arm=(-40, -10, 25, 110), body=dict(pos=(0, -2, 1))),
-           GENTLE(torso=(22, -5, 0, 8), right_arm=(-92, 5, 0, 0), left_arm=(-20, -10, -30, 30),
-                  left_leg=(-55, 0, -10, 40), right_leg=(45, 0, 12, 20), body=dict(pos=(0, -3.5, -7))),
-           GENTLE(torso=(22, -8, 0, 8), right_arm=(-90, 5, 0, 6), left_arm=(-20, -10, -30, 30),
-                  left_leg=(-55, 0, -10, 40), right_leg=(45, 0, 12, 20), body=dict(pos=(0, -3.5, -7))),
-           t, settle=GENTLE(body=dict(pos=(0, -2, -3)))))
-t = timing_of("gentle_fist/double_palm")
-add(strike("double_palm", GENTLE,
-           GENTLE(torso=(-8, 20, 0, -2), right_arm=(-25, 15, 25, 115), left_arm=(-25, -15, -25, 115), body=dict(pos=(0, -2, 1))),
-           GENTLE(torso=(16, 0, 0, 8), right_arm=(-92, 8, 0, 0), left_arm=(-92, -8, 0, 0), body=dict(pos=(0, -2, -4)), **DEEP),
-           GENTLE(torso=(16, 0, 0, 8), right_arm=(-90, 8, 0, 6), left_arm=(-90, -8, 0, 6), body=dict(pos=(0, -2, -4)), **DEEP),
-           t, antic_at=0.6))
-t = timing_of("gentle_fist/rising_palm")
-add(strike("rising_palm", GENTLE,
-           GENTLE(torso=(26, 40, 0, 14), right_arm=(10, -10, 20, 80), body=dict(pos=(0, -3, 0))),
-           GENTLE(torso=(-14, 0, 0, -4), right_arm=(-170, 10, 0, 8), left_arm=(-30, -10, -40, 40),
-                  left_leg=(-20, 0, -8, 10), right_leg=(16, 0, 10, 8), body=dict(pos=(0, 2.5, -2))),
-           GENTLE(torso=(-16, 0, 0, -4), right_arm=(-175, 10, 0, 6), left_arm=(-30, -10, -40, 40),
-                  left_leg=(-20, 0, -8, 10), right_leg=(16, 0, 10, 8), body=dict(pos=(0, 3, -2))),
-           t, antic_at=0.6))
-
 # ------------------------------------------------------------------ Strong Fist (Gōken)
 t = timing_of("strong_fist/jab")
 add(strike("strong_fist_jab", STRONG,
@@ -411,31 +362,6 @@ add(strike("leaf_gale", STRONG,
            STRONG(right_leg=(-10, 0, 75, 5), body=dict(pos=(0, -5, 0), rot=(0, -290, 0)), **low),
            t, weight=False, settle=STRONG(body=dict(pos=(0, -2, 0), rot=(0, -340, 0))), end=STRONG(body=dict(rot=(0, -360, 0)))))
 
-# Gentle Fist: a pivoting palm (back), a low trigram sweep (back heavy) and twin lion palms (dash heavy).
-t = timing_of("gentle_fist/back_palm")
-add(strike("pivot_palm", GENTLE,
-           GENTLE(torso=(8, 70, 0, 8), right_arm=(-60, -10, 20, 90)),
-           GENTLE(torso=(10, -30, 0, 8), right_arm=(-92, -6, 0, 4), left_arm=(-30, -20, 0, 40), body=dict(pos=(0, -1.2, -1))),
-           GENTLE(torso=(10, -36, 0, 8), right_arm=(-90, -6, 0, 8), left_arm=(-30, -20, 0, 40), body=dict(pos=(0, -1.2, -1))),
-           t))
-t = timing_of("gentle_fist/trigram_sweep")
-add(strike("trigram_sweep", GENTLE,
-           GENTLE(torso=(24, 60, 0, 14), right_arm=(-30, -40, 30, 50), left_arm=(-50, 30, -20, 40), left_leg=(-50, 0, -14, 90),
-                  right_leg=(40, 0, 20, 50), body=dict(pos=(0, -4, 0))),
-           GENTLE(torso=(28, -40, 0, 14), right_arm=(-50, 60, 0, 6), left_arm=(-50, -50, 0, 6), left_leg=(-50, 0, -14, 90),
-                  right_leg=(40, 0, 20, 50), body=dict(pos=(0, -4, -1))),
-           GENTLE(torso=(28, -50, 0, 14), right_arm=(-48, 66, 0, 8), left_arm=(-48, -56, 0, 8), left_leg=(-50, 0, -14, 90),
-                  right_leg=(40, 0, 20, 50), body=dict(pos=(0, -4, -1))),
-           t, weight=False))
-t = timing_of("gentle_fist/lion_palms")
-add(strike("lion_palms", GENTLE,
-           GENTLE(torso=(-6, 0, 0, -2), right_arm=(35, 0, 15, 50), left_arm=(35, 0, -15, 50), right_leg=(20, 0, 10, 40)),
-           GENTLE(torso=(22, 0, 0, 10), right_arm=(-96, 10, 0, 0), left_arm=(-96, -10, 0, 0), left_leg=(-42, 0, -10, 44),
-                  right_leg=(34, 0, 12, 20), body=dict(pos=(0, -1, -5))),
-           GENTLE(torso=(20, 0, 0, 10), right_arm=(-94, 10, 0, 4), left_arm=(-94, -10, 0, 4), left_leg=(-42, 0, -10, 44),
-                  right_leg=(34, 0, 12, 20), body=dict(pos=(0, -1, -5))),
-           t))
-
 
 # ------------------------------------------------------------------ the rebuild's new moves (2026-11)
 # Academy: the long string's body shot and axe kick, the flying kick (dash heavy), the dodge
@@ -529,20 +455,6 @@ add(strike("counter_heel", STRONG,
            STRONG(torso=(-14, -50, 0, -2), right_leg=(-88, 0, -14, 8), left_leg=(-4, 0, -6, 30), right_arm=(40, 0, 40, 20),
                   left_arm=(-40, 0, -40, 40), body=dict(pos=(0, 0, -2))),
            t, weight=False))
-
-# Gentle Fist: the palm flurry in the string and the counter palm.
-t = timing_of("gentle_fist/palm_flurry")
-add(strike("palm_flurry", GENTLE,
-           GENTLE(torso=(10, 45, 0, 8), right_arm=(-60, -20, 20, 90), left_arm=(-60, 20, -20, 90)),
-           GENTLE(torso=(18, -14, 0, 6), right_arm=(-95, 10, 0, 0), left_arm=(-82, -12, 0, 55), body=dict(pos=(0, -2, -3)), **DEEP),
-           GENTLE(torso=(18, 10, 0, 6), right_arm=(-82, 10, 0, 55), left_arm=(-95, -12, 0, 0), body=dict(pos=(0, -2, -3)), **DEEP),
-           t))
-t = timing_of("gentle_fist/counter_palm")
-add(strike("counter_palm", GENTLE,
-           GENTLE(torso=(8, 70, 0, 8), right_arm=(-50, -10, 25, 100)),
-           GENTLE(torso=(14, -30, 0, 8), right_arm=(-94, -6, 0, 0), left_arm=(-30, -20, 0, 40), body=dict(pos=(0, -2, -2.5)), **DEEP),
-           GENTLE(torso=(14, -36, 0, 8), right_arm=(-90, -6, 0, 6), left_arm=(-30, -20, 0, 40), body=dict(pos=(0, -2, -2.5)), **DEEP),
-           t))
 
 # The clinch's knee and headbutt: the Brawler's, timed for the clinch moves.
 retime("clinch_knee", "knee_strike", "clinch/knee")

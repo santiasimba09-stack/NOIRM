@@ -86,7 +86,7 @@ public class EyeDecalLayer<T extends LivingEntity, M extends HumanoidModel<T>> e
         boolean byakugan;
         int mangekyo;
         if (entity instanceof SparringNinja ninja) {
-            stage = ninja.activeSharinganStage();
+            stage = com.noirm.client.eyes.EyeMarks.awake(ninja) ? ninja.activeSharinganStage() : 0;
             byakugan = ninja.byakuganActive();
             mangekyo = ninja.mangekyoLook();
         } else {
@@ -108,7 +108,7 @@ public class EyeDecalLayer<T extends LivingEntity, M extends HumanoidModel<T>> e
             eye(consumer, pose, normal, side, BASE, Z_BACK, 1f, 1f, 1f, light, overlay);
             if (stage > 0 && mangekyo != 0) {
                 // the Mangekyō disc is drawn by SharinganEyesLayer, between these layers
-            } else if (stage > 0) {
+            } else if (stage > 0 && !byakugan) { // (with both bloods the white eye shows, its tomoe on the disc SharinganEyesLayer draws)
                 eye(consumer, pose, normal, side, SHARINGAN + Math.min(3, stage) - 1, Z_BACK, 1f, 1f, 1f, FULL_BRIGHT, overlay);
             } else if (byakugan) {
                 eye(consumer, pose, normal, side, BYAKUGAN, Z_BACK, 1f, 1f, 1f, FULL_BRIGHT, overlay);

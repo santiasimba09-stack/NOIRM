@@ -1,0 +1,4 @@
+{ "variants": {
+  "axis=x": { "model": "noirm:block/sealed_tatami", "y": 90 },
+  "axis=y": { "model": "noirm:block/sealed_tatami" },
+  "axis=z": { "model": "noirm:block/sealed_tatami" } } }

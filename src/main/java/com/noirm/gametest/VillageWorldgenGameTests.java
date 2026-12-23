@@ -423,6 +423,7 @@ public final class VillageWorldgenGameTests {
         helper.assertTrue(job.chunks() >= 4 && !job.isDone(), "queued, not built on the spot: " + job.chunks() + " chunks");
         helper.succeedWhen(() -> {
             helper.assertTrue(finished[0], "still building: " + job.built() + " of " + job.chunks() + " chunks");
+            com.noirm.world.village.BuiltVillages.of(level).remove(origin); // (it is gone again: nobody else's test stands in a village)
             helper.assertTrue(failure[0] == null, String.valueOf(failure[0]));
         });
     }

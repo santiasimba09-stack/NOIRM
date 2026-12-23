@@ -5,7 +5,6 @@ import com.noirm.chakra.ChakraIdentity;
 import com.noirm.clan.Nature;
 import com.noirm.combat.HiddenMist;
 import com.noirm.data.BodyMaps;
-import com.noirm.dojutsu.EyeGrowth.Branch;
 import com.noirm.entity.SparringNinja;
 import com.noirm.entity.WoodClone;
 import com.noirm.genjutsu.GenjutsuMinds;
@@ -38,9 +37,9 @@ import java.util.Map;
 @Mod.EventBusSubscriber(modid = Noirm.MOD_ID)
 public final class Insight {
     /** What is off about someone. */
-    public static final int GENJUTSU = 1, DISGUISED = 2, HIDDEN = 4, CLONE = 8;
+    public static final int GENJUTSU = 1, DISGUISED = 2, HIDDEN = 4, CLONE = 8, OPENING = 16;
     /** How far chakra is read, and how many bodies at most. */
-    public static final double CHAKRA_RANGE = 32;
+    public static final double CHAKRA_RANGE = 32, TRUTH_RANGE = 64;
     static final int MAX_READINGS = 24;
     /** Lips: nearer than this you simply hear them; someone speaks about this often. */
     public static final double LIPS_MIN = 14, LIPS_MAX = 40;
@@ -62,6 +61,7 @@ public final class Insight {
         }
         for (ServerPlayer player : caster.level().getEntitiesOfClass(ServerPlayer.class, caster.getBoundingBox().inflate(TomoeTree.SEAL_RANGE_FAR))) {
             if (readsSeals(player, caster)) {
+                EyeFight.readSeals(player, id);
                 JutsuDefinition def = JutsuData.get(id);
                 Nature nature = def == null ? null : def.nature().orElse(null);
                 NoirmNetwork.sendToPlayer(player, new EyePackets.Words(caster.getId(), sealText(id, nature),
@@ -76,7 +76,7 @@ public final class Insight {
 
     /** Whether {@code reader}'s eyes can follow {@code caster}'s hands right now. */
     public static boolean readsSeals(Player reader, LivingEntity caster) {
-        double range = TomoeTree.rank(reader, Branch.INSIGHT) >= 1 ? TomoeTree.SEAL_RANGE_FAR : TomoeTree.SEAL_RANGE;
+        double range = TomoeTree.has(reader, EyeSkill.FAR_HANDS) ? TomoeTree.SEAL_RANGE_FAR : TomoeTree.SEAL_RANGE;
         return reader != caster && Sharingan.activeStage(reader) >= 1 && reader.distanceTo(caster) <= range && Sharingan.isWatching(reader, caster);
     }
 
@@ -87,7 +87,7 @@ public final class Insight {
         if (Sharingan.activeStage(reader) < Sharingan.PRECOGNITION_STAGE) {
             return 0;
         }
-        int flags = GenjutsuMinds.inScene(body) ? GENJUTSU : 0;
+        int flags = (GenjutsuMinds.inScene(body) ? GENJUTSU : 0) | (EyeFight.opening(reader, body) ? OPENING : 0);
         if (body instanceof Player && Disguise.disguised(body)) {
             flags |= DISGUISED;
         }
@@ -100,14 +100,22 @@ public final class Insight {
         return flags;
     }
 
+    /** How much of its chakra {@code body} has left, 0-20. */
+    static int level(LivingEntity body) {
+        float share = body instanceof Player player ? ShinobiCapability.get(player).map(d -> d.getChakra() / Math.max(1f, d.getMaxChakra())).orElse(0f)
+                : body instanceof SparringNinja ninja ? ninja.chakra() / Math.max(1f, ninja.maxChakra()) : 0f;
+        return Math.max(0, Math.min(20, Math.round(share * 20)));
+    }
+
     static List<EyePackets.Reading> read(Player reader) {
-        List<LivingEntity> bodies = new ArrayList<>(reader.level().getEntitiesOfClass(LivingEntity.class, reader.getBoundingBox().inflate(CHAKRA_RANGE),
+        List<LivingEntity> bodies = new ArrayList<>(reader.level().getEntitiesOfClass(LivingEntity.class, reader.getBoundingBox().inflate(TomoeTree.has(reader, EyeSkill.TRUTH) ? TRUTH_RANGE : CHAKRA_RANGE),
                 e -> e != reader && e.isAlive() && !e.isSpectator() && (e instanceof SparringNinja || e instanceof Player)
                         && !HiddenMist.hidden(reader, e))); // the Hidden Mist blinds the Sharingan too (canon: chakra fills it)
         bodies.sort(java.util.Comparator.comparingDouble(e -> e.distanceToSqr(reader)));
+        boolean levels = TomoeTree.has(reader, EyeSkill.CHAKRA_LEVEL);
         List<EyePackets.Reading> out = new ArrayList<>();
         for (LivingEntity body : bodies.subList(0, Math.min(MAX_READINGS, bodies.size()))) {
-            out.add(new EyePackets.Reading(body.getId(), ChakraIdentity.displayColor(body), flags(reader, body)));
+            out.add(new EyePackets.Reading(body.getId(), ChakraIdentity.displayColor(body), flags(reader, body), levels ? level(body) : -1));
         }
         return out;
     }
@@ -172,10 +180,11 @@ public final class Insight {
         if (data == null) {
             return;
         }
-        if (!EyePackets.Growth.of(data).same(SENT.get(player))) {
+        if (!EyePackets.Growth.of(data).equals(SENT.get(player))) {
             sendGrowth(player, data);
         }
         TomoeTree.tickBody(player);
+        EyeFight.study(player);
         boolean open = data.eyes().activeStage() > 0;
         if (open || READING.getOrDefault(player, false)) {
             READING.put(player, open);

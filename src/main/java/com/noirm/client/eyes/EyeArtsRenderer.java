@@ -125,30 +125,43 @@ public final class EyeArtsRenderer {
         VertexConsumer solid = buffers.getBuffer(RenderType.debugQuads());
         stack.pushPose();
         stack.translate(-eye.x, -eye.y, -eye.z);
-        for (ClientEyeArts.Crow crow : ClientEyeArts.CROWS) {
-            crow(stack, solid, crow, partial);
+        for (ClientEyeArts.Feather feather : ClientEyeArts.FEATHERS) {
+            feather(stack, solid, feather, partial);
         }
         each(Hold.THORNS, mc, (entity, held) -> thorns(stack, solid, entity.getPosition(partial), held, time));
         for (ClientEyeArts.Orb orb : ClientEyeArts.ORBS.values()) {
             sphere(stack, solid, orb, eye, time);
         }
-        each(Hold.STILL, mc, (entity, held) -> clock(stack, solid, entity, held, camera, partial, time));
+        each(Hold.STILL, mc, (entity, held) -> StoppedTime.draw(stack, solid, entity, held, camera, partial, time));
         each(Hold.CORD, mc, (entity, held) -> {
             Entity other = mc.level.getEntity(held.other());
             if (other != null) {
-                cord(stack, solid, entity.getPosition(partial).add(0, entity.getBbHeight() * 0.6, 0), other.getPosition(partial).add(0, other.getBbHeight() * 0.6, 0),
-                        camera, time, Mth.clamp((held.until() - time) / 10f, 0f, 1f));
+                SoulCord.draw(stack, solid, entity, other, held, camera, partial, time);
             }
         });
+        InkCircle.draw(stack, solid, time);
         buffers.endBatch(RenderType.debugQuads());
         VertexConsumer glow = buffers.getBuffer(RenderType.lightning());
         for (ClientEyeArts.Orb orb : ClientEyeArts.ORBS.values()) {
             halo(stack, glow, orb, camera, time);
         }
-        each(Hold.STILL, mc, (entity, held) -> stillRing(stack, glow, entity, held, partial, time));
+        each(Hold.STILL, mc, (entity, held) -> StoppedTime.ground(stack, glow, entity, held, partial, time));
+        each(Hold.CORD, mc, (entity, held) -> {
+            Entity other = mc.level.getEntity(held.other());
+            if (other != null) {
+                SoulCord.light(stack, glow, entity, other, held, camera, partial, time);
+            }
+        });
         each(Hold.MARK, mc, (entity, held) -> mark(stack, glow, entity, camera, partial, time));
         each(Hold.THORNS, mc, (entity, held) -> embers(stack, glow, entity.getPosition(partial), held, time));
         buffers.endBatch(RenderType.lightning());
+        each(Hold.STILL, mc, (entity, held) -> StoppedTime.letters(stack, buffers, entity, held, camera, partial, time));
+        for (ClientEyeArts.Crow crow : ClientEyeArts.CROWS) {
+            crow(stack, buffers, crow, net.minecraft.client.renderer.LevelRenderer.getLightColor(mc.level, net.minecraft.core.BlockPos.containing(crow.at)), partial);
+        }
+        each(Hold.CROWS, mc, (entity, held) -> circling(stack, buffers, entity, held, partial, time,
+                net.minecraft.client.renderer.LevelRenderer.getLightColor(mc.level, entity.blockPosition().above())));
+        buffers.endBatch();
         stack.popPose();
     }
 
@@ -167,29 +180,58 @@ public final class EyeArtsRenderer {
 
     // ---------------------------------------------------------------- crows
 
-    private static void crow(PoseStack stack, VertexConsumer out, ClientEyeArts.Crow crow, float partial) {
+    private static void crow(PoseStack stack, MultiBufferSource buffers, ClientEyeArts.Crow crow, int light, float partial) {
         Vec3 at = crow.before.lerp(crow.at, partial);
         float age = crow.age + partial;
         float size = crow.size * Math.min(1f, (crow.life - age) / 5f + 0.05f);
         if (size <= 0) {
             return;
         }
+        crow(stack, buffers, at, crow.speed, size, age * 1.25f + crow.beat, 0f, crow.beat > 5f, light);
+    }
+
+    /** One crow in the air at {@code at}, flying {@code speed}'s way, banking into its turn. */
+    private static void crow(PoseStack stack, MultiBufferSource buffers, Vec3 at, Vec3 speed, float size, float beat, float bank, boolean red, int light) {
         stack.pushPose();
         stack.translate(at.x, at.y, at.z);
-        stack.mulPose(Axis.YP.rotation((float) Math.atan2(-crow.speed.x, -crow.speed.z)));
-        stack.mulPose(Axis.XP.rotation((float) Math.asin(Mth.clamp(crow.speed.normalize().y, -0.8, 0.8))));
+        stack.mulPose(Axis.YP.rotation((float) Math.atan2(-speed.x, -speed.z)));
+        stack.mulPose(Axis.XP.rotation((float) Math.asin(Mth.clamp(speed.normalize().y, -0.8, 0.8))));
+        stack.mulPose(Axis.ZP.rotation(bank));
         stack.scale(size, size, size);
-        Matrix4f m = stack.last().pose();
-        float flap = Mth.sin(age * 1.5f + crow.beat) * 0.75f;
-        // body: head and beak to the front (-z), a wedge of a tail
-        quad(out, m, -0.07f, 0, -0.22f, 0.07f, 0, -0.22f, 0.09f, 0.02f, 0.18f, -0.09f, 0.02f, 0.18f, 0xF0101016);
-        quad(out, m, -0.03f, 0.01f, -0.36f, 0.03f, 0.01f, -0.36f, 0.07f, 0, -0.22f, -0.07f, 0, -0.22f, 0xF0202028);
-        quad(out, m, -0.05f, 0.02f, 0.16f, 0.05f, 0.02f, 0.16f, 0.13f, 0.03f, 0.4f, -0.13f, 0.03f, 0.4f, 0xF00A0A0E);
-        for (int s = -1; s <= 1; s += 2) {
-            float x1 = s * 0.3f, y1 = flap * 0.22f, x2 = s * 0.62f, y2 = flap * 0.5f - Math.abs(flap) * 0.08f;
-            quad(out, m, s * 0.05f, 0, -0.16f, x1, y1, -0.2f, x1, y1, 0.12f, s * 0.05f, 0, 0.14f, 0xF0141419);
-            quad(out, m, x1, y1, -0.2f, x2, y2, -0.06f, x2 * 0.94f, y2, 0.16f, x1, y1, 0.12f, 0xF00C0C10);
+        stack.translate(0, -0.35, 0);
+        CrowModel.fly(stack, buffers, light, beat, Mth.clamp(0.5f + Mth.sin(beat * 0.13f) * 1.6f, 0f, 0.8f), red);
+        stack.popPose();
+    }
+
+    /** Yatagarasu: crows wheel round a body that is no longer quite there. */
+    private static void circling(PoseStack stack, MultiBufferSource buffers, Entity entity, ClientEyeArts.Held held, float partial, float time, int light) {
+        float in = Mth.clamp((time - held.since()) / 10f, 0f, 1f) * Mth.clamp((held.until() - time) / 8f, 0f, 1f);
+        Vec3 middle = entity.getPosition(partial);
+        boolean own = entity == Minecraft.getInstance().getCameraEntity() && Minecraft.getInstance().options.getCameraType().isFirstPerson();
+        for (int i = 0; i < 9; i++) {
+            float way = i % 2 == 0 ? 1f : -1f, speed = 0.11f + 0.017f * (i % 4), turn = way * time * speed + i * 2.4f;
+            float r = (own ? 2.6f : 1.15f) + 0.35f * (i % 3) + 0.2f * Mth.sin(time * 0.07f + i), up = 0.35f + (i * 5 % 9) * 0.24f + 0.18f * Mth.sin(time * 0.11f + i * 1.9f);
+            Vec3 at = middle.add(Mth.cos(turn) * r, up, Mth.sin(turn) * r);
+            Vec3 flies = new Vec3(-Mth.sin(turn) * way, 0.25 * Mth.cos(time * 0.11f + i * 1.9f), Mth.cos(turn) * way);
+            crow(stack, buffers, at, flies, (0.42f + 0.05f * (i % 4)) * in + 0.001f, time * 1.1f + i * 1.3f, way * 0.55f, i % 4 == 0, light);
         }
+    }
+
+    /** A feather let go: it rocks from side to side as it comes down. */
+    private static void feather(PoseStack stack, VertexConsumer out, ClientEyeArts.Feather f, float partial) {
+        float age = f.age + partial, rock = Mth.sin(age * 0.16f + f.turn), fade = Mth.clamp((f.life - age) / 12f, 0f, 1f);
+        Vec3 at = f.before.lerp(f.at, partial);
+        stack.pushPose();
+        stack.translate(at.x + Mth.cos(f.turn) * rock * 0.28, at.y, at.z + Mth.sin(f.turn) * rock * 0.28);
+        stack.mulPose(Axis.YP.rotation(f.turn + age * 0.03f));
+        stack.mulPose(Axis.ZP.rotation(rock * 0.9f));
+        stack.scale(f.size, f.size, f.size);
+        Matrix4f m = stack.last().pose();
+        int dark = tone(0x0C0C12, 0.96f * fade), mid = tone(0x20222F, 0.96f * fade), shaft = tone(0x4A4A5A, 0.96f * fade);
+        for (int s = -1; s <= 1; s += 2) {
+            quad(out, m, 0, 0, -0.5f, s * 0.10f, 0.02f, -0.28f, s * 0.12f, 0.03f, 0.2f, 0, 0, 0.42f, s > 0 ? mid : dark);
+        }
+        quad(out, m, -0.008f, 0.005f, -0.62f, 0.008f, 0.005f, -0.62f, 0.008f, 0.005f, 0.36f, -0.008f, 0.005f, 0.36f, shaft);
         stack.popPose();
     }
 
@@ -316,7 +358,7 @@ public final class EyeArtsRenderer {
     }
 
     /** A flat ring in the XY plane: nothing inside {@code a}, brightest at {@code b}, gone at {@code c}. */
-    private static void ring(VertexConsumer out, Matrix4f m, float a, float b, float c, int color, float alpha, int parts, float turn, float uneven) {
+    static void ring(VertexConsumer out, Matrix4f m, float a, float b, float c, int color, float alpha, int parts, float turn, float uneven) {
         for (int i = 0; i < parts; i++) {
             float t0 = turn + Mth.TWO_PI * i / parts, t1 = turn + Mth.TWO_PI * (i + 1) / parts;
             int l0 = tone(color, alpha * (1f - uneven * (0.5f + 0.5f * Mth.sin(t0 * 3f + 1f)))), l1 = tone(color, alpha * (1f - uneven * (0.5f + 0.5f * Mth.sin(t1 * 3f + 1f))));
@@ -326,7 +368,7 @@ public final class EyeArtsRenderer {
         }
     }
 
-    private static void band(VertexConsumer out, Matrix4f m, float t0, float t1, float in, float ex, int c0, int c1, int c2, int c3) {
+    static void band(VertexConsumer out, Matrix4f m, float t0, float t1, float in, float ex, int c0, int c1, int c2, int c3) {
         float x0 = Mth.cos(t0), y0 = Mth.sin(t0), x1 = Mth.cos(t1), y1 = Mth.sin(t1);
         // both faces: this render type hides the far side
         vertex(out, m, x0 * in, y0 * in, 0, c0);
@@ -341,80 +383,12 @@ public final class EyeArtsRenderer {
 
     // ---------------------------------------------------------------- Tokoyo, the mark, the cord
 
-    /**
-     * The clock Tokoyo stops: a great dark face standing behind the body, its hands caught mid-tick and trembling, a
-     * crack running through it from the moment it stopped. It always faces whoever looks.
-     */
-    private static void clock(PoseStack stack, VertexConsumer out, Entity entity, ClientEyeArts.Held held, Camera camera, float partial, float time) {
-        float age = time - held.since(), left = held.until() - time;
-        float in = Mth.clamp(age / 5f, 0f, 1f) * Mth.clamp(left / 6f, 0f, 1f);
-        float r = Math.max(1.35f, entity.getBbHeight() * 0.85f) * (0.7f + 0.3f * in);
-        Vec3 middle = entity.getPosition(partial).add(0, entity.getBbHeight() * 0.62, 0);
-        Vec3 away = middle.subtract(camera.getPosition()).multiply(1, 0, 1);
-        away = away.lengthSqr() < 1.0E-4 ? new Vec3(0, 0, 1) : away.normalize();
-        Vec3 at = middle.add(away.scale(entity.getBbWidth() * 0.5 + 0.45));
-        stack.pushPose();
-        stack.translate(at.x, at.y, at.z);
-        stack.mulPose(Axis.YP.rotation((float) Math.atan2(-away.x, -away.z)));
-        Matrix4f m = stack.last().pose();
-        for (int i = 0; i < 48; i++) { // the face
-            float t0 = Mth.TWO_PI * i / 48, t1 = Mth.TWO_PI * (i + 1) / 48;
-            plane(out, m, t0, t1, 0, r * 0.9f, 0f, tone(0x0B0718, 0.72f * in), tone(0x2A1236, 0.72f * in));
-            plane(out, m, t0, t1, r * 0.9f, r * 0.965f, 0.004f, tone(0xC9A25A, in), tone(0xF2DCA0, in));
-            plane(out, m, t0, t1, r * 0.965f, r, 0.004f, tone(0x6A4A22, in), tone(0x2A1A0C, in));
-        }
-        for (int i = 0; i < 60; i++) { // the marks
-            boolean hour = i % 5 == 0;
-            float t = i * Mth.TWO_PI / 60f, w = hour ? 0.035f : 0.009f;
-            plane(out, m, t - w, t + w, r * (hour ? i % 15 == 0 ? 0.62f : 0.70f : 0.82f), r * 0.87f, 0.006f,
-                    tone(hour ? 0xE8CF92 : 0x8A7A66, in), tone(hour ? 0xFFF0C8 : 0x8A7A66, in));
-        }
-        float tremble = Mth.sin(time * 2.7f) * 0.02f + Mth.sin(time * 7.1f) * 0.008f; // they strain to go on
-        hand(out, m, 1.95f, r * 0.46f, r * 0.055f, 0.012f, tone(0xF6E6C0, in));
-        hand(out, m, 0.62f, r * 0.70f, r * 0.04f, 0.014f, tone(0xF6E6C0, in));
-        hand(out, m, -0.75f + tremble, r * 0.80f, r * 0.02f, 0.018f, tone(0xE01828, in));
-        for (int i = 0; i < 12; i++) {
-            plane(out, m, Mth.TWO_PI * i / 12, Mth.TWO_PI * (i + 1) / 12, 0, r * 0.06f, 0.02f, tone(0xE01828, in), tone(0x700810, in));
-        }
-        float broke = Mth.clamp((age - 3f) / 4f, 0f, 1f); // the crack runs out from the middle
-        for (int arm = 0; arm < 5; arm++) {
-            float t = arm * 1.31f + 0.3f, x = 0, y = 0;
-            for (int j = 1; j <= 5 && j <= broke * 5 + 0.01f; j++) {
-                float bend = t + Mth.sin(arm * 7.3f + j * 4.1f) * 0.42f, far = r * 0.17f * j;
-                float nx = Mth.cos(bend) * far, ny = Mth.sin(bend) * far, thin = r * 0.012f * (1.2f - j * 0.16f);
-                quad(out, m, x - thin, y + thin, 0.022f, x + thin, y - thin, 0.022f, nx + thin * 0.7f, ny - thin * 0.7f, 0.022f, nx - thin * 0.7f, ny + thin * 0.7f, 0.022f,
-                        tone(0xE8F0FF, 0.85f * in));
-                x = nx;
-                y = ny;
-            }
-        }
-        stack.popPose();
-    }
-
-    /** A clock's hand: a long lozenge from just behind the middle, at {@code turn}. */
-    private static void hand(VertexConsumer out, Matrix4f m, float turn, float far, float wide, float z, int color) {
-        float c = Mth.cos(turn), s = Mth.sin(turn), mid = far * 0.72f, back = -far * 0.18f;
-        quad(out, m, c * back, s * back, z, c * mid - s * wide, s * mid + c * wide, z, c * far, s * far, z, c * mid + s * wide, s * mid - c * wide, z, color);
-    }
-
-    private static void plane(VertexConsumer out, Matrix4f m, float t0, float t1, float in, float ex, float z, int inner, int outer) {
+    static void plane(VertexConsumer out, Matrix4f m, float t0, float t1, float in, float ex, float z, int inner, int outer) {
         float x0 = Mth.cos(t0), y0 = Mth.sin(t0), x1 = Mth.cos(t1), y1 = Mth.sin(t1);
         vertex(out, m, x0 * in, y0 * in, z, inner);
         vertex(out, m, x1 * in, y1 * in, z, inner);
         vertex(out, m, x1 * ex, y1 * ex, z, outer);
         vertex(out, m, x0 * ex, y0 * ex, z, outer);
-    }
-
-    /** Where its time stopped: a pale ring on the ground that shut in on it. */
-    private static void stillRing(PoseStack stack, VertexConsumer out, Entity entity, ClientEyeArts.Held held, float partial, float time) {
-        float in = Mth.clamp((time - held.since()) / 5f, 0f, 1f) * Mth.clamp((held.until() - time) / 6f, 0f, 1f);
-        float r = (entity.getBbWidth() * 0.5f + 0.75f) * (2.2f - 1.2f * in);
-        Vec3 at = entity.getPosition(partial);
-        stack.pushPose();
-        stack.translate(at.x, at.y + 0.04, at.z);
-        stack.mulPose(Axis.XP.rotation(Mth.HALF_PI));
-        ring(out, stack.last().pose(), r * 0.9f, r * 0.97f, r * 1.12f, 0xF0D8A0, 0.8f * in, 40, 0f, 0f);
-        stack.popPose();
     }
 
     /** An eye that hangs over what Shin's sight has hold of. */
@@ -432,91 +406,12 @@ public final class EyeArtsRenderer {
         stack.popPose();
     }
 
-    /** Yasakani's cord: two dark red strands wound round each other between the chests, strung with magatama. */
-    private static void cord(PoseStack stack, VertexConsumer out, Vec3 a, Vec3 b, Camera camera, float time, float alpha) {
-        Matrix4f m = stack.last().pose();
-        Vec3 way = b.subtract(a), eye = camera.getPosition();
-        int parts = Mth.clamp((int) (way.length() * 7), 24, 90);
-        float sag = (float) Math.min(1.2, way.length() * 0.08), pull = 1f + 0.35f * Math.max(0f, Mth.sin(time * 0.7f));
-        for (int strand = 0; strand < 2; strand++) {
-            Vec3 last = null;
-            Vec3 side = null;
-            for (int i = 0; i <= parts; i++) {
-                float t = i / (float) parts, env = Mth.sin(t * Mth.PI);
-                float wind = t * (float) way.length() * 3.2f - time * 0.12f + strand * Mth.PI;
-                Vec3 p = hang(a, way, t, sag / pull).add(Mth.cos(wind) * 0.05, Mth.sin(wind) * 0.05, -Mth.cos(wind) * 0.05 * env);
-                Vec3 wide = way.cross(eye.subtract(p)).normalize().scale(0.034);
-                if (last != null) {
-                    int c = tone(Mth.cos(wind) > 0 ? 0xB00A1C : 0x5C0410, alpha * clear(p, eye));
-                    ribbon(out, m, last.add(side), last.subtract(side), p.subtract(wide), p.add(wide), c);
-                }
-                last = p;
-                side = wide;
-            }
-        }
-        int beads = Mth.clamp((int) (way.length() / 0.8), 3, 14);
-        for (int i = 0; i < beads; i++) { // they slide toward the one who holds the cord
-            float t = Mth.positiveModulo((i + 0.5f) / beads - time * 0.012f, 1f);
-            Vec3 at = hang(a, way, t, sag / pull).add(0, -0.14, 0);
-            magatama(stack, out, at, camera, 0.16f * Mth.clamp(Math.min(t, 1f - t) * 12f, 0f, 1f) * clear(at, eye),
-                    Mth.sin(time * 0.16f + i * 1.7f) * 0.35f, alpha);
-        }
-    }
-
     /** 0 right at the viewer's eyes (their own cord mustn't fill their view), 1 from two blocks on. */
-    private static float clear(Vec3 at, Vec3 eye) {
+    static float clear(Vec3 at, Vec3 eye) {
         return Mth.clamp((float) at.distanceTo(eye) - 1f, 0f, 1f);
     }
 
-    private static Vec3 hang(Vec3 a, Vec3 way, float t, float sag) {
-        return a.add(way.scale(t)).add(0, -sag * Mth.sin(t * Mth.PI), 0);
-    }
-
-    /** A curved bead, jade gone red, with a light on its shoulder. */
-    private static void magatama(PoseStack stack, VertexConsumer out, Vec3 at, Camera camera, float r, float swing, float alpha) {
-        if (r < 0.01f) {
-            return;
-        }
-        stack.pushPose();
-        stack.translate(at.x, at.y, at.z);
-        stack.mulPose(camera.rotation());
-        stack.mulPose(Axis.ZP.rotation(swing));
-        Matrix4f m = stack.last().pose();
-        int dark = tone(0x4A0610, alpha), red = tone(0xD81028, alpha), hole = tone(0x140003, alpha);
-        float h = r * 0.55f;
-        for (int i = 0; i < 14; i++) { // the head, pierced for the string
-            float t0 = Mth.TWO_PI * i / 14, t1 = Mth.TWO_PI * (i + 1) / 14;
-            wheel(out, m, h, t0, t1, h * 0.36f, h, 0f, red, dark);
-            wheel(out, m, h, t0, t1, 0, h * 0.36f, 0f, hole, hole);
-        }
-        float lastY = 0, lastIn = 0, lastOut = 0;
-        for (int j = 0; j <= 12; j++) { // the curl: the right half of a great circle with a lesser one bitten out of it
-            float turn = Mth.HALF_PI - Mth.PI * j / 12, y = 2 * h * Mth.sin(turn), ex = 2 * h * Mth.cos(turn);
-            float in = y >= 0 ? 0 : Mth.sqrt(Math.max(0, h * h - (y + h) * (y + h)));
-            if (j > 0) {
-                float z = j <= 6 ? -0.004f : 0f;
-                vertex(out, m, lastIn, lastY, z, red);
-                vertex(out, m, lastOut, lastY, z, dark);
-                vertex(out, m, ex, y, z, dark);
-                vertex(out, m, in, y, z, red);
-            }
-            lastY = y;
-            lastIn = in;
-            lastOut = ex;
-        }
-        wheel(out, m, h, 1.9f, 2.9f, h * 0.6f, h * 0.78f, 0.006f, tone(0xFFC0C8, alpha), tone(0xFFC0C8, alpha * 0.5f));
-        stack.popPose();
-    }
-
-    /** {@link #plane} round a middle {@code up} the y axis. */
-    private static void wheel(VertexConsumer out, Matrix4f m, float up, float t0, float t1, float in, float ex, float z, int inner, int outer) {
-        vertex(out, m, Mth.cos(t0) * in, up + Mth.sin(t0) * in, z, inner);
-        vertex(out, m, Mth.cos(t1) * in, up + Mth.sin(t1) * in, z, inner);
-        vertex(out, m, Mth.cos(t1) * ex, up + Mth.sin(t1) * ex, z, outer);
-        vertex(out, m, Mth.cos(t0) * ex, up + Mth.sin(t0) * ex, z, outer);
-    }
-
-    private static void ribbon(VertexConsumer out, Matrix4f m, Vec3 a, Vec3 b, Vec3 c, Vec3 d, int color) {
+    static void ribbon(VertexConsumer out, Matrix4f m, Vec3 a, Vec3 b, Vec3 c, Vec3 d, int color) {
         for (Vec3 p : new Vec3[] {a, b, c, d, d, c, b, a}) {
             vertex(out, m, (float) p.x, (float) p.y, (float) p.z, color);
         }
@@ -524,11 +419,11 @@ public final class EyeArtsRenderer {
 
     // ---------------------------------------------------------------- shapes
 
-    private static int tone(int rgb, float alpha) {
+    static int tone(int rgb, float alpha) {
         return (int) (Mth.clamp(alpha, 0f, 1f) * 255) << 24 | rgb & 0xFFFFFF;
     }
 
-    private static void quad(VertexConsumer out, Matrix4f m, float x0, float y0, float z0, float x1, float y1, float z1, float x2, float y2, float z2,
+    static void quad(VertexConsumer out, Matrix4f m, float x0, float y0, float z0, float x1, float y1, float z1, float x2, float y2, float z2,
                              float x3, float y3, float z3, int color) {
         vertex(out, m, x0, y0, z0, color);
         vertex(out, m, x1, y1, z1, color);
@@ -536,7 +431,7 @@ public final class EyeArtsRenderer {
         vertex(out, m, x3, y3, z3, color);
     }
 
-    private static void vertex(VertexConsumer out, Matrix4f m, float x, float y, float z, int argb) {
+    static void vertex(VertexConsumer out, Matrix4f m, float x, float y, float z, int argb) {
         out.vertex(m, x, y, z).color(argb >> 16 & 0xFF, argb >> 8 & 0xFF, argb & 0xFF, argb >>> 24).endVertex();
     }
 }

@@ -63,8 +63,8 @@ public final class EyeArtPackets {
         }
     }
 
-    /** What else can hold a body: thorns of black flame round it, time standing still, a cord to {@code other}. */
-    public enum Hold { THORNS, STILL, CORD, MARK }
+    /** What else can hold a body: thorns of black flame round it, time standing still, a cord to {@code other}, an eye's grip, crows circling it. */
+    public enum Hold { THORNS, STILL, CORD, MARK, CROWS }
 
     public record Body(Hold hold, int entity, int other, int ticks) {
         void encode(FriendlyByteBuf buf) {

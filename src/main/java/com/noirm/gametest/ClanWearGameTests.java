@@ -225,8 +225,8 @@ public final class ClanWearGameTests {
     @GameTest(template = "empty", batch = "noirm_clan_wear_npcs")
     public static void aburameNinjasWearCoats(GameTestHelper helper) {
         Clan aburame = ClanData.canon("aburame").orElseThrow(() -> new IllegalStateException("aburame clan missing"));
-        int coats = 0;
-        for (int i = 0; i < 10; i++) {
+        int coats = 0; // (wanderers may be rogues or samurai instead: enough of them that bad luck can't look like a bug)
+        for (int i = 0; i < 80; i++) {
             SparringNinja ninja = helper.spawnWithNoFreeWill(NoirmEntities.SPARRING_NINJA.get(), 1.5f, 1f, 1.5f);
             ninja.joinClan(aburame);
             Item chest = ninja.getItemBySlot(EquipmentSlot.CHEST).getItem();
@@ -235,7 +235,7 @@ public final class ClanWearGameTests {
             }
             ninja.discard();
         }
-        helper.assertTrue(coats >= 3, "Aburame wear their long coats: " + coats + "/10");
+        helper.assertTrue(coats >= 20, "Aburame wear their long coats: " + coats + "/80");
         helper.succeed();
     }
 }

@@ -181,7 +181,7 @@ final class BeastFightGoal extends Goal {
         charging++;
         Vec3 mouth = beast.getEyePosition().add(beast.getViewVector(1f).scale(beast.getBbWidth() * 0.6));
         if (beast.level() instanceof ServerLevel level) {
-            level.sendParticles(DARK, mouth.x, mouth.y, mouth.z, 6, 0.4 + charging * 0.02, 0.4 + charging * 0.02, 0.4 + charging * 0.02, 0);
+            gather(level, mouth, charging);
         }
         if (charging >= BALL_CHARGE) {
             charging = -1;
@@ -189,5 +189,10 @@ final class BeastFightGoal extends Goal {
             beast.lookAt(EntityAnchorArgument.Anchor.EYES, target.getEyePosition());
             JutsuCaster.npcCast(beast, BijuSystem.BEAST_BALL, 1f);
         }
+    }
+
+    /** The dark chakra in front of its mouth, {@code ticks} into the charge. */
+    static void gather(ServerLevel level, Vec3 mouth, int ticks) {
+        level.sendParticles(DARK, mouth.x, mouth.y, mouth.z, 6, 0.4 + ticks * 0.02, 0.4 + ticks * 0.02, 0.4 + ticks * 0.02, 0);
     }
 }

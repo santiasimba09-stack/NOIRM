@@ -138,6 +138,7 @@ public final class BodyFlicker {
         caster.hurtMarked = true;
         caster.fallDistance = 0;
         HiraishinFx.flash(level, from, to, caster, HiraishinFx.FLICKER);
+        com.noirm.clanlife.RiverMeeting.leaveImage(level, caster, from);
         if (target != null && !blocked && to.distanceTo(target.position()) <= BEHIND + target.getBbWidth() + 1.2) {
             CombatSystem.openDodgeCounter(caster, target, mode == Mode.BESIDE ? 1f : 0f); // flicker-strike
         }

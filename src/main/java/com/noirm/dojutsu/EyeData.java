@@ -8,7 +8,7 @@ import java.util.UUID;
 /**
  * A player's dōjutsu (eye techniques): the Sharingan (how many tomoe, 0 = not awakened, and
  * progress) and the Byakugan (Hyūga are born with it). One toggle opens whichever eye you have;
- * if you somehow have both, the Sharingan wins.
+ * a child born with both has them fused: white eyes with the tomoe in them ({@link #isFused}).
  *
  * <p>Eye wave 1 (docs/WAVE_EYES.md) tracks the two eyes apart: each has its own strain and goes blind on its
  * own, an implanted eye sits on one side and can be covered (Kakashi's headband), and a Kamui eye remembers
@@ -83,6 +83,38 @@ public final class EyeData {
         return arts;
     }
 
+    /** What the heart behind them carries: love and hatred (docs/WAVE_BOTH_EYES.md). */
+    private final com.noirm.heart.HeartData heart = new com.noirm.heart.HeartData();
+
+    public com.noirm.heart.HeartData heart() {
+        return heart;
+    }
+
+    /** What the Byakugan has grown into: its training, the Sun's Eye. */
+    private final WhiteEye white = new WhiteEye();
+
+    public WhiteEye white() {
+        return white;
+    }
+
+    /** Eyes closed for good (the price of Izanagi and Izanami): no strain heals them, only a new eye. */
+    private boolean leftGone, rightGone;
+
+    public boolean isGone(EyeSide side) {
+        return side == EyeSide.LEFT ? leftGone : rightGone;
+    }
+
+    public void setGone(EyeSide side, boolean gone) {
+        if (side == EyeSide.LEFT) {
+            leftGone = gone;
+        } else {
+            rightGone = gone;
+        }
+        if (isBlind()) {
+            active = false;
+        }
+    }
+
     public int sharinganStage() {
         return sharinganStage;
     }
@@ -92,6 +124,8 @@ public final class EyeData {
         if (sharinganStage == 0) {
             setMangekyo(false); // no Sharingan, no Mangekyō (and no implanted eye)
             transplanted = false;
+            leftGone = false;
+            rightGone = false;
         }
         if (!hasEyes()) {
             active = false;
@@ -135,9 +169,14 @@ public final class EyeData {
         return isActive() ? sharinganStage : 0;
     }
 
-    /** The Byakugan is open (and no Sharingan is taking its place). */
+    /** Born with both eyes (a child of the Uchiha and the Hyūga): white eyes with the tomoe turning in them. Both open at once. */
+    public boolean isFused() {
+        return byakugan && sharinganStage > 0 && !transplanted;
+    }
+
+    /** The Byakugan is open (an implanted Sharingan takes its place). */
     public boolean isByakuganActive() {
-        return isActive() && byakugan && sharinganStage == 0;
+        return isActive() && byakugan && (sharinganStage == 0 || isFused());
     }
 
     public int drillXp() {
@@ -387,9 +426,9 @@ public final class EyeData {
         }
     }
 
-    /** One eye's sight is gone (only a Mangekyō's strain blinds; the Eternal Mangekyō cures it). */
+    /** One eye's sight is gone: a Mangekyō's strain (the Eternal Mangekyō cures that), or the price of a forbidden jutsu. */
     public boolean isBlind(EyeSide side) {
-        return mangekyo && !eternal && hasEye(side) && strain(side) >= Mangekyo.MAX_STRAIN;
+        return hasEye(side) && (isGone(side) || mangekyo && !eternal && strain(side) >= Mangekyo.MAX_STRAIN);
     }
 
     /** Sharingan eyes that can still see (0–2). */
@@ -457,6 +496,10 @@ public final class EyeData {
         }
         tag.put("Growth", growth.save());
         tag.put("Arts", arts.save());
+        tag.put("Heart", heart.save());
+        tag.put("White", white.save());
+        tag.putBoolean("LeftGone", leftGone);
+        tag.putBoolean("RightGone", rightGone);
         return tag;
     }
 
@@ -488,6 +531,17 @@ public final class EyeData {
         }
         growth.load(tag.getCompound("Growth"));
         arts.load(tag.getCompound("Arts"));
+        white.load(tag.getCompound("White"));
+        heart.load(tag.getCompound("Heart"));
+        leftGone = tag.getBoolean("LeftGone");
+        rightGone = tag.getBoolean("RightGone");
+        if (left == MangekyoAbility.KAGUTSUCHI || right == MangekyoAbility.KAGUTSUCHI) {
+            // Kagutsuchi is a part of Amaterasu now: its eye takes the fire, or, beside an eye that has it, sees the red moon
+            arts.setFire(Math.max(arts.fire(), FlameShape.CALL.needs()));
+            boolean both = left == MangekyoAbility.AMATERASU || right == MangekyoAbility.AMATERASU;
+            left = left == MangekyoAbility.KAGUTSUCHI ? both ? MangekyoAbility.TSUKUYOMI : MangekyoAbility.AMATERASU : left;
+            right = right == MangekyoAbility.KAGUTSUCHI ? both ? MangekyoAbility.TSUKUYOMI : MangekyoAbility.AMATERASU : right;
+        }
         if (!tag.contains("Growth") && sharinganStage > 0) {
             growth.setKnowsKey(true); // eyes from before the Sharingan wave: their owner has long known the key
         }

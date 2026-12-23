@@ -132,6 +132,9 @@ public final class Downed {
             }
             return;
         }
+        if (com.noirm.dojutsu.Izanagi.isDreaming(player) || com.noirm.dojutsu.Glimpse.isSeeing(player)) {
+            return; // nobody collapses in a dream: this death is undone where it is dreamt
+        }
         DamageSource source = event.getSource();
         if (!active(player) || source.is(DamageTypeTags.BYPASSES_INVULNERABILITY) || isWounded(player)) {
             return; // /kill, the void, or down twice: a normal death
@@ -139,6 +142,9 @@ public final class Downed {
         event.setCanceled(true);
         if (source.getEntity() instanceof net.minecraft.world.entity.LivingEntity victor && victor != player) {
             com.noirm.dojutsu.TomoeMoments.lost(player, victor);
+        }
+        if (com.noirm.clanlife.Arrests.seized(player)) {
+            return; // the cell, not the grave
         }
         goDown(player);
     }
@@ -505,6 +511,7 @@ public final class Downed {
         }
         player.displayClientMessage(Component.translatable("downed.noirm.spared", ninja.getDisplayName()).withStyle(ChatFormatting.GRAY), true);
         com.noirm.chakra.ChakraEvents.shift(player, com.noirm.chakra.ChakraEvents.SPARE); // mercy brightens your chakra (wave 5)
+        com.noirm.heart.Heart.spared(player);
         com.noirm.world.wild.WildNinjas.forget(ninja);
         ninja.discard();
     }

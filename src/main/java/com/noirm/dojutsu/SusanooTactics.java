@@ -28,14 +28,15 @@ public final class SusanooTactics {
     /** What the fight goal does after this: go on as always, nothing more this tick, or only think of a jutsu. */
     public enum Answer { NONE, DONE, JUTSU }
 
-    /** Out of the arms' reach: a ninja without a giant keeps between these; a much weaker one further still. */
-    static final double KEEP_MIN = 10, KEEP_MAX = 14, AFRAID = 5;
-    /** It runs in while the giant is drawing back, from no further than this. */
-    static final double RUSH = 12;
+    /** Past the arms' reach: a ninja without a giant keeps between these; a much weaker one further still. */
+    static final double KEEP_MIN = 2, KEEP_MAX = 6, AFRAID = 5;
+    /** It runs in while the giant is drawing back, from no further past its reach than this. */
+    static final double RUSH = 4;
 
     private static final class Mind {
         long nextBlow;
         long nextArt;
+        long nextLeap;
         long guardUntil;
         long rushUntil;
         int side = 1;
@@ -68,11 +69,24 @@ public final class SusanooTactics {
             CombatSystem.setGuard(ninja, false);
             mind.guardUntil = 0;
         }
-        double reach = Susanoo.stage(ninja) >= Susanoo.MAX_STAGE ? 6.8 : 4.8;
+        double reach = Susanoo.reach(ninja) * 0.85;
         if (distance > reach) {
             ninja.getNavigation().moveTo(target, 1.15);
         } else {
             ninja.getNavigation().stop();
+        }
+        if (Susanoo.otherArms(ninja) != null && random.nextInt(260) == 0) {
+            Susanoo.change(ninja);
+        }
+        if (Susanoo.stage(ninja) >= Susanoo.WARRIOR && ninja.onGround() && now >= mind.nextLeap && distance > 5 && distance < reach * 2.4
+                && Susanoo.landsIn(ninja) < 0 && random.nextInt(50) == 0) { // it comes down on them
+            face(ninja, target);
+            Vec3 to = target.position().subtract(ninja.position()).multiply(1, 0, 1);
+            ninja.getJumpControl().jump();
+            ninja.setDeltaMovement(to.scale(Math.min(1.4, distance * 0.055) / Math.max(0.1, to.length())).add(0, 0.62 + SusanooBody.LEAP[Susanoo.stage(ninja)], 0));
+            ninja.hurtMarked = true;
+            mind.nextLeap = now + 160 + random.nextInt(120);
+            return Answer.DONE;
         }
         if (Susanoo.held(ninja) != null) {
             if (random.nextInt(24) == 0) {
@@ -80,7 +94,7 @@ public final class SusanooTactics {
             }
             return Answer.DONE;
         }
-        if (now >= mind.nextArt && distance > 5 && distance < 30 && random.nextInt(24) == 0 && ninja.hasLineOfSight(target)) {
+        if (now >= mind.nextArt && distance > 5 && distance < 30 + reach && random.nextInt(24) == 0 && ninja.hasLineOfSight(target)) {
             face(ninja, target);
             if (Susanoo.art(ninja)) {
                 mind.nextArt = now + Susanoo.ART_COOLDOWN + 40 + random.nextInt(60);
@@ -134,9 +148,10 @@ public final class SusanooTactics {
         } else {
             mind.dodged = false;
         }
+        double far = Math.max(8, Susanoo.reach(target));
         float nerve = NinjaClass.power(ninja) / Math.max(1f, NinjaClass.power(target));
         boolean brave = nerve > 0.45f;
-        if (brave && mind.rushUntil < now && Susanoo.isSpent(target) && distance < RUSH && random.nextInt(4) == 0) {
+        if (brave && mind.rushUntil < now && Susanoo.isSpent(target) && distance < far + RUSH && random.nextInt(4) == 0) {
             mind.rushUntil = now + 34; // it missed: in, one blow, and out again
         }
         if (mind.rushUntil >= now) {
@@ -150,7 +165,7 @@ public final class SusanooTactics {
             }
             return Answer.DONE;
         }
-        double extra = brave ? 0 : AFRAID;
+        double extra = far + (brave ? 0 : AFRAID);
         if (random.nextInt(70) == 0) {
             mind.side = -mind.side;
         }
@@ -170,7 +185,7 @@ public final class SusanooTactics {
     /** Raises its own, if it has the eyes, the chakra and the nerve left for it. */
     static boolean raise(SparringNinja ninja) {
         JutsuDefinition def = JutsuData.get(Mangekyo.SUSANOO);
-        if (def == null || Susanoo.isActive(ninja) || !ninja.knownJutsu().contains(Mangekyo.SUSANOO) || !Mangekyo.canUse(ninja, null)
+        if (def == null || Susanoo.isActive(ninja) || Susanoo.earned(ninja) < 1 || !ninja.knownJutsu().contains(Mangekyo.SUSANOO) || !Mangekyo.canUse(ninja, null)
                 || !SusanooRoom.fits(ninja, 2) || !CombatSystem.canAct(ninja) || !JutsuCaster.npcReady(ninja, Mangekyo.SUSANOO)
                 || JutsuCaster.checkRequirements(ninja, Mangekyo.SUSANOO, def) != JutsuCaster.Result.OK) {
             return false;

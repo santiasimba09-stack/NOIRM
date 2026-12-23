@@ -456,8 +456,8 @@ editing the JSON is fine for trying a number.
 
 | Wish | Where | What it does | Default | How |
 |---|---|---|---|---|
-| Does Susanoo break blocks | `config/noirm-common.toml` → `eyes.susanooBreaksBlocks` | Its heaviest blows crater the ground | false | config file |
-| Does black fire spread | `config/noirm-common.toml` → `eyes.amaterasuSpreads` | `always`, `singleplayer` or `never` | singleplayer | config file |
+| When a Susanoo breaks blocks | `config/noirm-common.toml` → `eyes.susanooBreaks` | `never`; `whole` (once it stands on legs it walks through trees and houses, and its blade cuts the ground); `always` (its heaviest blows from the start). It all grows back | whole | config file |
+| Does black fire creep over blocks | `config/noirm-common.toml` → `eyes.amaterasuSpreads` | `always`, `singleplayer` or `never` | singleplayer | config file |
 | How long Kotoamatsukami rests | `config/noirm-common.toml` → `eyes.kotoamatsukamiRestDays` | Minecraft days between two uses | 365 | config file |
 | How loud the eyes are | `config/noirm-client.toml` → `eyeVolume`, or `/noirm vfx eye_volume <0-100>`, or the Eyes screen | Opening, closing, the eye arts and the heartbeat, next to other sounds | 100 | in game |
 | Each eye power's numbers | `data/noirm/jutsu/mangekyo/<power>.json` | Chakra, cooldown, range, damage, how long it lasts | per file | tuning data pack, `/reload` |
@@ -469,6 +469,29 @@ editing the JSON is fine for trying a number.
 | Fighting blind | constants at the top of `dojutsu/BlindFight.java` | How far you hear by level, and the XP for the next | 12/18/26 blocks; 60/240 | code (ask Claude) |
 | The Uchiha canon names | `data/noirm/living/named/uchiha.json` | Who walks the world, how strong, their bounty; how often one more is seen | 8% a day, 2 at once | tuning data pack, `/reload` |
 | How often ninjas have a Mangekyō | `dojutsu/MangekyoNpcs.java` → `NPC_CHANCE`; crew: `ally/CrewMangekyo.java` → `EDGE_CHANCE` | Share of 3-tomoe Uchiha; a crew mate's chance when it nearly dies | 8%; 12% | code (ask Claude) |
+
+### Both eyes (docs/WAVE_BOTH_EYES.md, 0.56.0)
+
+| Wish | Where | What it does | Default | How |
+|---|---|---|---|---|
+| No massacre | `config/noirm-common.toml` → `eyes.uchihaMassacre` | Whether the Uchiha night can come | true | config file |
+| Kotoamatsukami on players | `config/noirm-common.toml` → `eyes.kotoamatsukamiOnPlayers` | Whether a thought can be planted in a player | true | config file |
+| How dark the focused Byakugan is | `/noirm vfx dark_view <0-100>` or the Eyes screen | Dark view of the held focus key | 100 | in game |
+| How easily minds are taken | constants at the top of `genjutsu/GazePower.java` | Strength per tomoe, skill and star; how long a mind stays held | 0.5 a tomoe; 400 ticks for an equal | code (ask Claude) |
+| How many minds you hold | top of `genjutsu/MindControl.java` | Room by skill and eyes | 2/4/6, 24 at most | code (ask Claude) |
+| Eye duel, elites who were never there, planted thoughts | top of `genjutsu/EyeDuel.java`, `NeverThere.java`, `PlantedThought.java` | Beats, timing, chance, days | 6 or 9 beats; 42%; 7 days | code (ask Claude) |
+| Riding a beast, the eye crow | top of `biju/BeastRide.java`, `entity/EyeCrow.java` | How far a ridden beast sees; when the crow helps | 110 blocks; 35% health | code (ask Claude) |
+| Black fire | top of `dojutsu/BlackFire.java`, `FlameShape.java` | Most flames at once, tearing it off, uses per shape | 1,500; 8 s | code (ask Claude) |
+| The giant | tops of `dojutsu/Susanoo.java`, `SusanooShape.java`, `SusanooBody.java` | What each stage stops, holds, costs; its size; steps, leaps and flight | see WAVE_BOTH_EYES | code (ask Claude) |
+| The Ash Regent | tops of `regent/Regent.java`, `FallingStar.java`, `AshField.java` | When each part starts, the stars, the reward, how far his field lies | 72/50/30%; 15,000 ryō; 900-1,700 blocks | code (ask Claude) |
+| Izanagi and Izanami | tops of `dojutsu/Izanagi.java`, `Izanami.java` | How long it lasts, laps of the circle, who joins | 60 s; 4 laps; 35% | code (ask Claude) |
+| Love and hate, villages' opinion | tops of `heart/Heart.java`, `heart/Standing.java` | What feeds each flame, what they give, when shops shut | 15/30%; -30, -60 | code (ask Claude) |
+| Police, war fan, massacre, masked man | tops of `clanlife/Arrests.java`, `WarFanItem.java`, `Massacre.java`, `MaskedMan.java` | Pay and nights in the cell, gusts, first day and chance | day 60, 3% a day; day 40, 12% | code (ask Claude) |
+| Uchiha teachers | tops of `clanlife/NightVisits.java`, `RiverMeeting.java`, `WithoutTheMask.java` | How often they come, what they ask | every 2, 10, 3 days | code (ask Claude) |
+| Closing points and the style's bar | tops of `dojutsu/Tenketsu.java`, `combat/GentleFistStyle.java` | Points per gate, when they open again, what fills the circle | 6 a gate; 10 s | code (ask Claude) |
+| Hyūga techniques | top of `jutsu/HyugaTechniques.java`, `jutsu/GentleGates.java`; `data/noirm/jutsu/byakugan/*.json` | Rhythm, drain, bowl, lions, gates | as said there | code, or tuning data pack for the JSON |
+| Byakugan sight | tops of `dojutsu/ByakuganSight.java`, `WhiteEye.java`, `SightReport.java`, `BlindSpot.java`, `SunsEye.java` | Free range, drain, levels, what it reads, when elites find the blind spot | 100 blocks; 90 s | code (ask Claude) |
+| Hyūga houses | tops of `clanlife/CagedSeal.java`, `HouseRespect.java`, `HouseLessons.java`, `HouseOrders.java`, `StolenNight.java`, `EyeHunters.java`, `CagedBird.java`, `ClanRivalry.java` | Pain, respect, days between orders, the hunters | orders every 7 or 10 days; hunters every 15 | code (ask Claude) |
 
 ## Telling Claude what you changed
 

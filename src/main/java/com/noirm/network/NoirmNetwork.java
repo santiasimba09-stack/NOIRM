@@ -11,7 +11,7 @@ import net.minecraftforge.network.simple.SimpleChannel;
 /** NOIRM's network channel: every packet between server and client is registered here. */
 public final class NoirmNetwork {
     /** Bump this when packets change, so mismatched client/server versions refuse to connect. */
-    private static final String PROTOCOL_VERSION = "70";
+    private static final String PROTOCOL_VERSION = "71";
 
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             Noirm.id("main"),
@@ -182,6 +182,11 @@ public final class NoirmNetwork {
         id = DuelPackets.register(CHANNEL, id); // the shared fight core (protocol 67)
         id = MistPackets.register(CHANNEL, id); // Silent Killing: the Hidden Mist, its ripples, spoken lines (protocol 68)
         id = com.noirm.dojutsu.EyePackets.register(CHANNEL, id); // the Sharingan wave (protocol 69)
+        id = com.noirm.dojutsu.HyugaPackets.register(CHANNEL, id); // palms, domes, lions, the rhythm of the 64 Palms (protocol 71)
+        id = com.noirm.genjutsu.GazePackets.register(CHANNEL, id); // the gaze wheel, held minds, duels, looking ahead (protocol 71)
+        id = com.noirm.heart.HeartPackets.register(CHANNEL, id); // questions, and the candle of a heart (protocol 71)
+        id = com.noirm.dojutsu.ForbiddenPackets.register(CHANNEL, id); // Izanagi and Izanami (protocol 71)
+        id = com.noirm.clanlife.ClanPackets.register(CHANNEL, id); // the Naka tablet, the great clans' life (protocol 71)
     }
 
     /** Sends to every player within {@code radius} blocks of {@code at}. */

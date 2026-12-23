@@ -1,0 +1,25 @@
+{
+  "animation": "noirm:gentle_fist_willow_step",
+  "timing": {
+    "windup": 4,
+    "active": 2,
+    "recovery": 4,
+    "cancel_after": 2
+  },
+  "hit": {
+    "damage": 2.6,
+    "posture": 8,
+    "range": 3.0,
+    "arc": 130,
+    "knockback": 0.1,
+    "hitstun": 9,
+    "hitstop": 1,
+    "shake": 0.22,
+    "pierce": 0.5
+  },
+  "flow": {
+    "from": "field",
+    "weight": "jab",
+    "to": "circle"
+  }
+}

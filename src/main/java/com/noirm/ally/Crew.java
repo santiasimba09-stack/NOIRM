@@ -74,6 +74,10 @@ public final class Crew {
      * leader's; a shadow clone is on its owner's side.
      */
     public static UUID sideOf(LivingEntity entity) {
+        UUID held = com.noirm.genjutsu.MindControl.holder(entity);
+        if (held != null) {
+            return held; // a mind held by a Sharingan fights for whoever holds it
+        }
         if (entity instanceof ShadowClone clone) {
             UUID owner = clone.ownerId().orElse(null);
             if (owner == null) {
@@ -99,6 +103,12 @@ public final class Crew {
 
     /** A player brought {@code ninja} low: they stop fighting and wait to be invited. */
     public static void yieldTo(SparringNinja ninja, Player victor) {
+        if (com.noirm.regent.Regent.isHe(ninja)) {
+            return; // a pressure point doesn't end that fight
+        }
+        if (com.noirm.clanlife.NightVisits.onlyCrows(ninja, victor)) {
+            return; // it was never him
+        }
         ninja.setYielded(victor.getUUID(), ninja.level().getGameTime() + YIELD_TICKS);
         ninja.setTarget(null);
         com.noirm.combat.CombatSystem.setGuard(ninja, false);
@@ -107,6 +117,8 @@ public final class Crew {
         victor.sendSystemMessage(Component.translatable(asks ? "message.noirm.crew.asks" : "message.noirm.crew.yields",
                 ninja.getDisplayName()).withStyle(asks ? ChatFormatting.AQUA : ChatFormatting.GRAY));
         com.noirm.training.KillXp.onDefeated(victor, ninja); // a yield is a win: kill XP (APX 0.1)
+        com.noirm.clanlife.WarFanStory.thiefBeaten(ninja); // the scroll they stole
+        com.noirm.clanlife.HouseOrders.beaten(ninja); // an errand of the Hyūga
         com.noirm.bounty.BingoEvents.onYield(ninja, victor); // and a listed rogue's bounty
     }
 
@@ -129,6 +141,7 @@ public final class Crew {
                 .withStyle(ChatFormatting.GREEN));
         player.level().playSound(null, ninja.blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.7f, 1.6f);
         com.noirm.chakra.ChakraEvents.shift(player, com.noirm.chakra.ChakraEvents.RECRUIT); // a foe made a friend (wave 5)
+        com.noirm.heart.Heart.love(player, com.noirm.heart.Heart.FRIEND_MADE, "friend");
         return true;
     }
 

@@ -32,7 +32,7 @@ public final class SusanooGameTests {
     public static void susanooRisesOnlyAsFarAsItWasTrained(GameTestHelper helper) {
         Player player = MangekyoTestKit.user(helper, MangekyoPattern.ITACHI);
         ShinobiData data = MangekyoTestKit.data(player);
-        for (int stage = 1; stage <= Susanoo.MAX_STAGE; stage++) {
+        for (int stage = 1; stage <= Susanoo.WHOLE; stage++) {
             data.eyes().arts().setSusanooXp(Susanoo.STAGE_XP[stage]);
             helper.assertTrue(Susanoo.earned(player) == stage, "training for stage " + stage);
             MangekyoTestKit.raise(player);
@@ -247,12 +247,101 @@ public final class SusanooGameTests {
         });
     }
 
+    /** On legs its user hangs in its breast: higher eyes, longer strides, and nothing of it left when it goes. */
+    @GameTest(template = "empty", batch = "noirm_sus_whole")
+    public static void theWholeBodyCarriesItsUser(GameTestHelper helper) {
+        Player player = MangekyoTestKit.user(helper, MangekyoPattern.MADARA);
+        float eyes = player.getEyeHeight(), step = player.getStepHeight();
+        double speed = player.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED);
+        MangekyoTestKit.data(player).eyes().arts().setSusanooXp(Susanoo.STAGE_XP[Susanoo.WHOLE]);
+        MangekyoTestKit.raise(player);
+        helper.assertTrue(Susanoo.stage(player) == Susanoo.WHOLE, "it stands whole, got " + Susanoo.stage(player));
+        helper.assertTrue(player.getEyeHeight() > 10 && player.getBbHeight() > 11, "its user's eyes are in its breast, at " + player.getEyeHeight());
+        helper.assertTrue(player.getStepHeight() > step + 2, "it steps over a wall, " + player.getStepHeight());
+        helper.assertTrue(player.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED) > speed * 1.2, "and strides");
+        helper.assertFalse(player.getAbilities().mayfly, "without wings");
+        Susanoo.wear(player, true);
+        helper.assertTrue(player.getEyeHeight() == eyes, "worn close they stand on the ground again");
+        Susanoo.wear(player, false);
+        grow(player);
+        helper.assertTrue(player.getEyeHeight() > 10, "let out it rises again");
+        Susanoo.dismiss(player);
+        helper.assertTrue(player.getEyeHeight() == eyes && player.getStepHeight() == step
+                && Math.abs(player.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED) - speed) < 1e-4, "nothing of it is left");
+        helper.succeed();
+    }
+
+    /** Only eyes that never fade raise the colossus; it flies, and it holds the weapon of the eyes they took in. */
+    @GameTest(template = "empty", batch = "noirm_sus_colossus")
+    public static void eternalEyesRaiseTheColossus(GameTestHelper helper) {
+        Player player = MangekyoTestKit.user(helper, MangekyoPattern.MADARA);
+        player.getAbilities().mayfly = false;
+        ShinobiData data = MangekyoTestKit.data(player);
+        data.eyes().arts().setSusanooXp(9000);
+        helper.assertTrue(Susanoo.earned(player) == Susanoo.WHOLE, "mortal eyes stop at the whole body");
+        data.eyes().setDonorPattern(MangekyoPattern.SASUKE.ordinal());
+        data.eyes().setEternal(true);
+        MangekyoTestKit.raise(player);
+        grow(player);
+        helper.assertTrue(Susanoo.stage(player) == Susanoo.COLOSSUS, "Eternal ones don't, got " + Susanoo.stage(player));
+        helper.assertTrue(player.getEyeHeight() > 17 && player.getAbilities().mayfly, "it stands over the trees and can fly");
+        SusanooArms before = Susanoo.armsOf(player);
+        helper.assertTrue(Susanoo.otherArms(player) == MangekyoPattern.SASUKE.arms() && Susanoo.change(player), "it has the donor's weapon too");
+        helper.assertTrue(Susanoo.armsOf(player) == MangekyoPattern.SASUKE.arms() && Susanoo.otherArms(player) == before, "drawn, the other laid down");
+        Susanoo.dismiss(player);
+        helper.assertFalse(player.getAbilities().mayfly, "without it, no wings");
+        helper.succeed();
+    }
+
+    /** From the warrior on it lands with a shock; and crouched inside, the hands are the user's own. */
+    @GameTest(template = "empty", batch = "noirm_sus_shock")
+    public static void theWarriorLandsWithAShock(GameTestHelper helper) {
+        TestKit.clearStrays(helper, 16);
+        Player player = MangekyoTestKit.user(helper, MangekyoPattern.MADARA);
+        helper.assertTrue(Susanoo.shock(player, 3) == -1, "a body alone doesn't");
+        MangekyoTestKit.data(player).eyes().arts().setSusanooXp(600);
+        MangekyoTestKit.raise(player);
+        SparringNinja foe = steady(helper.spawnWithNoFreeWill(NoirmEntities.SPARRING_NINJA.get(), 2.5f, 1f, 1.5f));
+        float health = foe.getHealth();
+        helper.assertTrue(Susanoo.shock(player, 0.3f) == 0, "a step is no jump");
+        helper.assertTrue(Susanoo.shock(player, 1.3f) == 1 && foe.getHealth() < health && foe.getDeltaMovement().y > 0.2, "a jump throws them over");
+        helper.assertTrue(Susanoo.shock(player, 1.3f) == 0, "not twice in a breath");
+        player.setShiftKeyDown(true);
+        helper.assertFalse(Susanoo.strike(player, AttackInput.LIGHT), "crouched, their own hands");
+        player.setShiftKeyDown(false);
+        helper.assertTrue(Susanoo.strike(player, AttackInput.LIGHT), "standing, the giant's");
+        Susanoo.dismiss(player);
+        foe.discard();
+        TestKit.clearStrays(helper);
+        helper.succeed();
+    }
+
+    /** Blind, whoever once stood in the warrior still raises it, for twice the chakra. */
+    @GameTest(template = "empty", batch = "noirm_sus_blind")
+    public static void theBlindRaiseItForDouble(GameTestHelper helper) {
+        Player player = MangekyoTestKit.user(helper, MangekyoPattern.MADARA);
+        player.getAbilities().instabuild = false;
+        ShinobiData data = MangekyoTestKit.data(player);
+        data.eyes().arts().setSusanooXp(Susanoo.STAGE_XP[Susanoo.WARRIOR] - 1);
+        data.eyes().setStrain(100f);
+        helper.assertFalse(com.noirm.dojutsu.Mangekyo.canUse(player, null), "blind too soon: gone");
+        data.eyes().arts().setSusanooXp(Susanoo.STAGE_XP[Susanoo.WARRIOR]);
+        MangekyoTestKit.fill(data);
+        float before = data.getChakra();
+        helper.assertTrue(com.noirm.dojutsu.Mangekyo.canUse(player, null) && Susanoo.summon(player, 1f), "the hands remember");
+        helper.assertTrue(Math.abs(before - data.getChakra() - Susanoo.SUMMON_COST * Susanoo.BLIND_COST) < 0.5f, "for double, paid " + (before - data.getChakra()));
+        Susanoo.tick(player);
+        helper.assertTrue(Susanoo.isActive(player), "and it stands");
+        Susanoo.dismiss(player);
+        helper.succeed();
+    }
+
     private static SparringNinja rival(GameTestHelper helper, Player against) {
         SparringNinja foe = steady(helper.spawnWithNoFreeWill(NoirmEntities.SPARRING_NINJA.get(), 2.5f, 1f, 1.5f));
         com.noirm.dojutsu.MangekyoNpcs.makeMangekyo(foe, foe.getRandom(), MangekyoPattern.SASUKE);
         foe.setTarget(against); // with nobody to fight it would let go
         Susanoo.summon(foe, 1f);
-        for (int i = 0; i < Susanoo.GROW_TICKS * 3 + 5; i++) {
+        for (int i = 0; i < 170; i++) {
             foe.tryUseChakra(-0.5f);
             Susanoo.tick(foe);
         }
@@ -260,7 +349,7 @@ public final class SusanooGameTests {
     }
 
     private static void grow(Player player) {
-        for (int i = 0; i < Susanoo.GROW_TICKS * 5; i++) {
+        for (int i = 0; i < 200; i++) {
             player.tickCount++;
             MangekyoTestKit.fill(MangekyoTestKit.data(player));
             Susanoo.tick(player);

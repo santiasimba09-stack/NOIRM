@@ -27,7 +27,8 @@ Goal: after the fix a red test is always a real failure. Don't "fix" by adding r
 6. **Seed-dependent checks** (worldgen, `/locate`, wards): a fixed edge case on some seeds. Sweep several seeds in the test
    (the `wardsCoverTheHiddenVillage` fix: 25 seeds, 3 with a close neighbour) or pin one.
 7. **Chance-based effects** (burn, bleed, blood pill, procs): pin the roll (fixed clan `TestClans.*`, config override,
-   a seeded RNG) or retry inside the test up to N times with a game-time budget.
+   a seeded RNG) or retry inside the test up to N times with a game-time budget. A share counted over a few tries ("3 of 10
+   wear the coat") fails by bad luck alone: count many and ask for far less than the expected share (`aburameNinjasWearCoats`).
 8. **Global state** left by another test (config overrides, `testing` switches, world events): set and undo it in
    `try/finally`, in its own batch; `NoirmConfig.resetAll()`.
 9. **Other systems' random rolls on the same event.** A dead ninja's `LivingDropsEvent` also gets ryo, pills, nature

@@ -56,6 +56,8 @@ public final class NamedUchihaGameTests {
         BingoBook book = BingoBook.get(level.getServer());
         BlockPos here = helper.absolutePos(new BlockPos(1, 1, 1));
         List<BingoEntry> pages = new ArrayList<>();
+        // a day that broke while other tests ran may have brought one already: this one starts from an empty book
+        List.copyOf(book.entries()).stream().filter(e -> NamedUchiha.ROLE.equals(e.role)).forEach(book::remove);
         Set<String> who = new HashSet<>();
         try {
             BingoEntry first = NamedUchiha.newDay(level, RandomSource.create(1));
@@ -110,7 +112,8 @@ public final class NamedUchihaGameTests {
         helper.getLevel().addFreshEntity(arrow);
         helper.assertTrue(EyeTactics.wish(obito, foe, MangekyoAbility.KAMUI) > calm + 0.3f, "an arrow on its way calls for Kamui");
         arrow.discard();
-        helper.assertTrue(EyeTactics.wish(obito, foe, MangekyoAbility.AMATERASU) == 0, "too close for black fire");
+        boolean shapes = com.noirm.bounty.NinjaClass.of(obito).ordinal() >= com.noirm.bounty.NinjaClass.A.ordinal();
+        helper.assertTrue(EyeTactics.wish(obito, foe, MangekyoAbility.AMATERASU) > 0 == shapes, "too close for black fire, unless it knows the thorns");
         helper.assertTrue(EyeTactics.wish(obito, foe, MangekyoAbility.TSUKUYOMI) > 0.5f, "it meets its eyes");
         foe.setYRot(foe.getYRot() + 180);
         foe.setYHeadRot(foe.getYRot());
@@ -119,7 +122,7 @@ public final class NamedUchihaGameTests {
         obito.setHealth(obito.getMaxHealth() * 0.4f);
         helper.assertTrue(EyeTactics.wish(obito, foe, MangekyoAbility.YASAKANI) > before, "losing, it ties its life to theirs");
         MangekyoArts.raiseThorns(obito, 40);
-        helper.assertTrue(EyeTactics.wish(obito, foe, MangekyoAbility.KAGUTSUCHI) == 0, "not twice");
+        helper.assertTrue(EyeTactics.wish(obito, foe, MangekyoAbility.AMATERASU) == 0, "thorns stand: not twice");
         MangekyoArts.reset(obito);
         obito.setHealth(obito.getMaxHealth());
         // and it does use them: Kamui, sooner or later, on someone this close

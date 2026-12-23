@@ -32,6 +32,13 @@ public final class BuiltVillages extends SavedData {
         setDirty();
     }
 
+    /** Forgets the village standing at {@code centre} (it was taken down). */
+    public void remove(BlockPos centre) {
+        if (entries.removeIf(e -> e.centre().equals(centre))) {
+            setDirty();
+        }
+    }
+
     /** Every built village. */
     public List<Entry> all() {
         return java.util.Collections.unmodifiableList(entries);

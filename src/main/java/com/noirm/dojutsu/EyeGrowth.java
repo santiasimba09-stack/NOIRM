@@ -12,19 +12,10 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * How one player's Sharingan has grown (docs/WAVE_SHARINGAN.md): the ranks taken in the tomoe tree, the moments that
+ * How one player's Sharingan has grown (docs/WAVE_SHARINGAN.md): what was learned in its skill tree ({@link EyeSkill}), the moments that
  * brought each tomoe, the ledger of everything the eyes have seen, and the timing shock. Part of {@link EyeData}.
  */
 public final class EyeGrowth {
-    /** The three branches of the tomoe tree. */
-    public enum Branch {
-        INSIGHT, HYPNOSIS, BODY;
-
-        public String key() {
-            return name().toLowerCase(Locale.ROOT);
-        }
-    }
-
     /** What can bring the second and the third tomoe once the XP is there. */
     public enum Moment {
         LOSS, PAYBACK, LAST_STAND, UNTOUCHED, SHIELD, EYE_TO_EYE;
@@ -54,13 +45,21 @@ public final class EyeGrowth {
     /** Ledger lines kept at most (moves and jutsu together); the mod has about 600 of both. */
     public static final int MAX_LEDGER = 1000;
 
-    private final int[] ranks = new int[Branch.values().length];
+    /** What the ranks of the old tree (Insight, Hypnosis, Body) became. */
+    private static final EyeSkill[][] OLD_RANKS = {
+            {EyeSkill.FAR_HANDS, EyeSkill.EARLY_WARNING, EyeSkill.QUICK_STUDY, EyeSkill.BLOOD_SECRETS},
+            {EyeSkill.LONG_GAZE, EyeSkill.DEEP_GAZE, EyeSkill.SECOND_MIND, EyeSkill.NO_ESCAPE},
+            {EyeSkill.LIGHT_FEET, EyeSkill.SHARP_TIMING, EyeSkill.TRUE_MIRROR, EyeSkill.SLOW_WORLD}};
+
+    private final Set<EyeSkill> skills = EnumSet.noneOf(EyeSkill.class);
     private final Set<Moment> moments = EnumSet.noneOf(Moment.class);
     private final Map<String, Seen> ledger = new LinkedHashMap<>();
     /** The eye key has been pressed once: until then the eyes close by themselves and the card shows it. */
     private boolean knowsKey;
     private int shockTicks;
     private boolean resetUsed;
+    /** Which of the four looks their genjutsu has ({@code GenjutsuLook}). */
+    private int look;
     /** Who last beat you: their id, and a ninja's name ("" = nobody). */
     private String nemesis = "";
     private String nemesisName = "";
@@ -73,22 +72,38 @@ public final class EyeGrowth {
     long lastKindTick = Long.MIN_VALUE / 2;
     boolean askedForMoment;
 
+    private int chapters;
+    private long fireDay = Long.MIN_VALUE / 2;
+
     public EyeGrowth() {
         java.util.Arrays.fill(earlyDay, -1);
     }
 
-    public int rank(Branch branch) {
-        return ranks[branch.ordinal()];
+    public boolean has(EyeSkill skill) {
+        return skills.contains(skill);
     }
 
-    public void setRank(Branch branch, int rank) {
-        ranks[branch.ordinal()] = Math.max(0, Math.min(TomoeTree.MAX_RANK, rank));
+    public void learn(EyeSkill skill) {
+        skills.add(skill);
+    }
+
+    public void forgetSkills() {
+        skills.clear();
+    }
+
+    /** Everything learned, as bits ({@link EyeSkill#bit()}). */
+    public long skillBits() {
+        long bits = 0;
+        for (EyeSkill skill : skills) {
+            bits |= skill.bit();
+        }
+        return bits;
     }
 
     public int spent() {
         int sum = 0;
-        for (int rank : ranks) {
-            sum += rank;
+        for (EyeSkill skill : skills) {
+            sum += skill.cost();
         }
         return sum;
     }
@@ -152,6 +167,14 @@ public final class EyeGrowth {
         resetUsed = used;
     }
 
+    public int look() {
+        return look;
+    }
+
+    public void setLook(int look) {
+        this.look = look;
+    }
+
     public String nemesis() {
         return nemesis;
     }
@@ -176,26 +199,57 @@ public final class EyeGrowth {
 
     /** Back to eyes that never opened (the ledger goes with them). */
     public void clear() {
-        java.util.Arrays.fill(ranks, 0);
+        skills.clear();
         java.util.Arrays.fill(earlyDay, -1);
         moments.clear();
         ledger.clear();
         knowsKey = false;
         shockTicks = 0;
         resetUsed = false;
+        look = 0;
+        chapters = 0;
+        fireDay = Long.MIN_VALUE / 2;
         nemesis = "";
         nemesisName = "";
         streak = 0;
         wasLow = false;
     }
 
+    /** The chapters of the Naka tablet these eyes have read (bit per chapter, clanlife/NakaLore), and the day it last taught a jutsu. */
+    public int chapters() {
+        return chapters;
+    }
+
+    public boolean hasRead(int chapter) {
+        return (chapters & 1 << chapter) != 0;
+    }
+
+    public void read(int chapter) {
+        chapters |= 1 << chapter;
+    }
+
+    public long fireDay() {
+        return fireDay;
+    }
+
+    public void setFireDay(long day) {
+        fireDay = day;
+    }
+
     public CompoundTag save() {
         CompoundTag tag = new CompoundTag();
-        tag.putIntArray("Ranks", ranks.clone());
+        ListTag learned = new ListTag();
+        for (EyeSkill skill : skills) {
+            learned.add(net.minecraft.nbt.StringTag.valueOf(skill.key()));
+        }
+        tag.put("Skills", learned);
         tag.putInt("Moments", momentBits());
         tag.putBoolean("KnowsKey", knowsKey);
         tag.putInt("Shock", shockTicks);
         tag.putBoolean("ResetUsed", resetUsed);
+        tag.putInt("Look", look);
+        tag.putInt("Chapters", chapters);
+        tag.putLong("FireDay", fireDay);
         tag.putString("Nemesis", nemesis);
         tag.putString("NemesisName", nemesisName);
         tag.putLongArray("Early", earlyDay.clone());
@@ -216,9 +270,17 @@ public final class EyeGrowth {
 
     public void load(CompoundTag tag) {
         clear();
-        int[] saved = tag.getIntArray("Ranks");
-        for (int i = 0; i < ranks.length && i < saved.length; i++) {
-            ranks[i] = Math.max(0, Math.min(TomoeTree.MAX_RANK, saved[i]));
+        for (Tag t : tag.getList("Skills", Tag.TAG_STRING)) {
+            EyeSkill skill = EyeSkill.byKey(t.getAsString());
+            if (skill != null) {
+                skills.add(skill);
+            }
+        }
+        int[] ranks = tag.getIntArray("Ranks"); // before 0.56.0: three branches of four ranks each
+        for (int b = 0; b < OLD_RANKS.length && b < ranks.length; b++) {
+            for (int r = 0; r < ranks[b] && r < OLD_RANKS[b].length; r++) {
+                skills.add(OLD_RANKS[b][r]);
+            }
         }
         int bits = tag.getInt("Moments");
         for (Moment m : Moment.values()) {
@@ -229,6 +291,9 @@ public final class EyeGrowth {
         knowsKey = tag.getBoolean("KnowsKey");
         shockTicks = Math.max(0, tag.getInt("Shock"));
         resetUsed = tag.getBoolean("ResetUsed");
+        look = tag.getInt("Look");
+        chapters = tag.getInt("Chapters");
+        fireDay = tag.contains("FireDay") ? tag.getLong("FireDay") : Long.MIN_VALUE / 2;
         nemesis = tag.getString("Nemesis");
         nemesisName = tag.getString("NemesisName");
         long[] early = tag.getLongArray("Early");

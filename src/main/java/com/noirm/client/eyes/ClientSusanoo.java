@@ -1,11 +1,17 @@
 package com.noirm.client.eyes;
 
 import com.noirm.dojutsu.SusanooArms;
+import com.noirm.dojutsu.SusanooBody;
 import com.noirm.dojutsu.SusanooMove;
 import com.noirm.dojutsu.SusanooPackets;
+import com.noirm.dojutsu.SusanooShape;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.world.phys.Vec3;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -13,6 +19,7 @@ import java.util.List;
 import java.util.Map;
 
 /** Every Susanoo in sight, as the server last told it, and what flies from them. Drawn by {@link SusanooRenderer}. */
+@Mod.EventBusSubscriber(modid = com.noirm.Noirm.MOD_ID, value = Dist.CLIENT)
 public final class ClientSusanoo {
     static final class State {
         int color;
@@ -21,8 +28,13 @@ public final class ClientSusanoo {
         int health = 100;
         boolean worn;
         boolean guard;
-        /** Game time each stage began to form (index 1–3). */
-        final long[] since = new long[4];
+        /** How much of it stands (3.4: the warrior, and 0.4 of its legs), as of this tick. */
+        float built;
+        /** It stepped up or down so far just now: drawn on the way still (blocks, eased to 0), this tick and the last. */
+        float step, stepBefore;
+        double groundY = Double.NaN;
+        /** Game time it drew the weapon it holds. */
+        long armedAt;
         SusanooMove move = SusanooMove.NONE;
         long moveSince;
         boolean holding;
@@ -31,10 +43,17 @@ public final class ClientSusanoo {
         boolean broken;
         // eased each frame
         float guardAmount, wornAmount, yaw = Float.NaN;
+        /** {@link #built} in this very frame. */
+        float shown;
         /** How tall it can stand under the roof here (1 = its full height), and what it's drawn at. */
         float room = 1f, roomShown = 1f;
         long roomAt = Long.MIN_VALUE;
         long lastFrame;
+        /** Its body from frame to frame, and where its bones are. */
+        final com.noirm.client.giant.GiantPose.Body body = new com.noirm.client.giant.GiantPose.Body();
+        com.noirm.client.giant.Rig rig;
+        /** How high in it its user stands now, in blocks over the ground. */
+        float heart;
     }
 
     record Flying(SusanooPackets.Shot shot, long since) {}
@@ -73,14 +92,14 @@ public final class ClientSusanoo {
             state = new State();
             STATES.put(packet.entity(), state);
         }
-        for (int s = 1; s <= 3; s++) {
-            if (s > state.stage && s <= packet.stage()) {
-                state.since[s] = now();
-            }
-        }
         state.stage = packet.stage();
+        state.built = Math.min(state.built, packet.worn() ? com.noirm.dojutsu.Susanoo.WARRIOR : state.stage);
         state.color = packet.color();
-        state.arms = SusanooArms.byIndex(packet.arms());
+        SusanooArms arms = SusanooArms.byIndex(packet.arms());
+        if (arms != state.arms) {
+            state.arms = arms;
+            state.armedAt = now();
+        }
         state.health = packet.health();
         state.worn = packet.worn();
         state.guard = packet.guard();
@@ -125,14 +144,14 @@ public final class ClientSusanoo {
     }
 
     /** How much further the third-person camera stands for each stage. */
-    private static final double[] STEP_BACK = {0, 1.5, 6, 10};
+    private static final double[] STEP_BACK = {0, 1.5, 6, 10, 20, 32};
     private static double stepBack;
     private static long stepFrame;
 
     /** Eased each frame; asked for by {@link com.noirm.mixin.CameraMixin}. */
     public static double stepBack() {
         net.minecraft.world.entity.Entity seen = Minecraft.getInstance().getCameraEntity();
-        double want = seen == null || worn(seen.getId()) ? 0 : STEP_BACK[Math.min(3, stage(seen.getId()))];
+        double want = seen == null || worn(seen.getId()) ? 0 : STEP_BACK[Math.min(STEP_BACK.length - 1, stage(seen.getId()))];
         long millis = net.minecraft.Util.getMillis();
         double dt = Math.min(200, millis - stepFrame) / 1000.0;
         stepFrame = millis;
@@ -141,6 +160,46 @@ public final class ClientSusanoo {
             stepBack = want;
         }
         return stepBack;
+    }
+
+    @SubscribeEvent
+    public static void tick(TickEvent.ClientTickEvent event) {
+        Minecraft mc = Minecraft.getInstance();
+        if (event.phase != TickEvent.Phase.END || STATES.isEmpty() || mc.level == null || mc.isPaused()) {
+            return;
+        }
+        checkWorld();
+        STATES.forEach((id, s) -> {
+            s.built = SusanooShape.build(s.built, s.worn ? Math.min(s.stage, com.noirm.dojutsu.Susanoo.WARRIOR) : s.stage, 1f);
+            if (mc.level.getEntity(id) instanceof net.minecraft.world.entity.LivingEntity living) {
+                double y = living.getY(), rose = y - s.groundY;
+                s.stepBefore = s.step;
+                s.step *= 0.72f;
+                if (s.stage >= com.noirm.dojutsu.Susanoo.WHOLE && !s.worn && living.onGround() && Math.abs(rose) > 0.55 && Math.abs(rose) < 9) {
+                    s.step -= (float) rose; // up a wall in one stride: it takes a moment, and so do its user's eyes
+                }
+                s.groundY = y;
+                SusanooBody.lift(living, s.gone >= 0 || s.worn ? 0f : SusanooShape.heart(s.built));
+            }
+        });
+    }
+
+    /** How far {@code entity}'s giant still is from where it stepped to, in blocks upwards. */
+    public static float step(int entity, float partial) {
+        State state = STATES.get(entity);
+        return state == null || state.step == 0f && state.stepBefore == 0f ? 0f : net.minecraft.util.Mth.lerp(partial, state.stepBefore, state.step);
+    }
+
+    /** The same for whoever the camera looks through ({@link com.noirm.mixin.CameraMixin}). */
+    public static double cameraStep() {
+        Minecraft mc = Minecraft.getInstance();
+        return STATES.isEmpty() || mc.getCameraEntity() == null ? 0 : step(mc.getCameraEntity().getId(), mc.getFrameTime());
+    }
+
+    /** How high in its giant {@code entity} is carried (0: on the ground). */
+    public static float heart(int entity) {
+        State state = STATES.get(entity);
+        return state == null ? 0f : state.heart;
     }
 
     static Vec3 at(Flying flying, float partial) {

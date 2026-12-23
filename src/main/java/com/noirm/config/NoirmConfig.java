@@ -185,9 +185,11 @@ public final class NoirmConfig {
 
     // the Sharingan (docs/WAVE_SHARINGAN.md)
     public static final Value<Boolean> EYES_COPY_PLAYERS = value("eyes.copyPlayers", true);
-    public static final Value<Boolean> SUSANOO_BREAKS_BLOCKS = value("eyes.susanooBreaksBlocks", false);
+    public static final Value<String> SUSANOO_BREAKS = value("eyes.susanooBreaks", "whole");
     public static final Value<String> AMATERASU_SPREADS = value("eyes.amaterasuSpreads", "singleplayer");
     public static final Value<Integer> KOTO_REST_DAYS = value("eyes.kotoamatsukamiRestDays", 365);
+    public static final Value<Boolean> MASSACRE = value("eyes.uchihaMassacre", true);
+    public static final Value<Boolean> KOTO_PLAYERS = value("eyes.kotoamatsukamiOnPlayers", true);
 
     public static final ForgeConfigSpec SPEC;
 
@@ -385,12 +387,16 @@ public final class NoirmConfig {
         b.comment("The Sharingan (docs/WAVE_SHARINGAN.md).").push("eyes");
         EYES_COPY_PLAYERS.spec = b.comment("Can a Sharingan copy jutsu from other players? Off: only from ninjas.")
                 .define("copyPlayers", true);
-        SUSANOO_BREAKS_BLOCKS.spec = b.comment("Do a Susanoo's overhead blow and its arrows break the ground? (It grows back like any broken terrain.)")
-                .define("susanooBreaksBlocks", false);
+        SUSANOO_BREAKS.spec = b.comment("When a Susanoo breaks the world: \"never\", \"whole\" (only once it stands on legs: it walks through trees and houses and its blade cuts the ground) or \"always\" (its overhead blow and arrows from the start). It grows back like any broken terrain.")
+                .defineInList("susanooBreaks", "whole", java.util.List.of("never", "whole", "always"));
         AMATERASU_SPREADS.spec = b.comment("Do Amaterasu's black flames spread over blocks that burn: \"singleplayer\", \"always\" or \"never\".")
                 .define("amaterasuSpreads", "singleplayer");
         KOTO_REST_DAYS.spec = b.comment("Days before Kotoamatsukami can be used again (365 = a Minecraft year).")
                 .defineInRange("kotoamatsukamiRestDays", 365, 0, 100000);
+        MASSACRE.spec = b.comment("Can the night the Uchiha end happen in this world? (from day 60 on, five days of signs first; clanlife/Massacre)")
+                .define("uchihaMassacre", true);
+        KOTO_PLAYERS.spec = b.comment("Can Kotoamatsukami plant a thought in other players? Off: they only see its feather.")
+                .define("kotoamatsukamiOnPlayers", true);
         b.pop();
         SPEC = b.build();
     }

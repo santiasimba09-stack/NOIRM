@@ -1,0 +1,7 @@
+{
+  "type": "noirm:lonely_shrine",
+  "biomes": "#noirm:has_structure/lonely_shrine",
+  "step": "surface_structures",
+  "terrain_adaptation": "beard_thin",
+  "spawn_overrides": {}
+}

@@ -78,6 +78,7 @@ public final class SpecialWeaponEvents {
                 target.hurtMarked = true;
                 level.sendParticles(ParticleTypes.CLOUD, chest.x, chest.y, chest.z, 10, 0.3, 0.3, 0.3, 0.08);
             }
+            case WAR -> com.noirm.clanlife.WarFanItem.struck(attacker, target);
             case CHAIN -> {
                 Vec3 toward = attacker.position().subtract(target.position());
                 if (toward.horizontalDistance() > SpecialWeapons.CHAIN_MIN_DISTANCE) {
@@ -144,6 +145,9 @@ public final class SpecialWeaponEvents {
                 || !(hit.getEntity() instanceof LivingEntity defender) || !reflects(defender, projectile)) {
             return;
         }
+        if (projectile instanceof com.noirm.jutsu.JutsuProjectile && !com.noirm.clanlife.WarFanItem.turnsJutsu(defender)) {
+            return; // chakra: only the war fan, and not all the time
+        }
         reflect(defender, projectile);
         event.setImpactResult(ProjectileImpactEvent.ImpactResult.SKIP_ENTITY);
     }
@@ -158,7 +162,7 @@ public final class SpecialWeaponEvents {
         return motion.x * facing.x + motion.z * facing.z < 0; // flying towards the defender's front
     }
 
-    private static void reflect(LivingEntity defender, Projectile projectile) {
+    public static void reflect(LivingEntity defender, Projectile projectile) {
         Vec3 back = projectile.getDeltaMovement().scale(-SpecialWeapons.REFLECT_SPEED);
         projectile.setDeltaMovement(back);
         projectile.setOwner(defender);

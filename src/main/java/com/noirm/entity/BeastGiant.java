@@ -141,7 +141,11 @@ public final class BeastGiant {
         if (beast.isNoAi() || beast.isSubdued() || beast.deathTime > 0) {
             return;
         }
-        wander();
+        if (com.noirm.biju.BeastRide.rider(beast) != null) {
+            ridden(level);
+        } else {
+            wander();
+        }
         turn();
         move(level);
     }
@@ -228,6 +232,56 @@ public final class BeastGiant {
 
     // ---------------------------------------------------------------- fighting (called by BeastFightGoal)
 
+    /** Nothing raised, nothing gathered. */
+    public boolean idle() {
+        return !busy();
+    }
+
+    public double stride(boolean runs) {
+        return runs ? CHARGE : WALK;
+    }
+
+    /** Turns slowly toward {@code dir} while it stands. */
+    public void lookToward(Vec3 dir) {
+        face(beast.position().add(dir.x * 40, 0, dir.z * 40));
+    }
+
+    private Vec3 ridersAim;
+
+    /** Its rider orders the paw down on {@code aim}, or three air bullets at it. */
+    public void rideStrike(Vec3 aim, boolean bullets) {
+        if (busy() || bullets ? drumCooldown > 0 || busy() : swipeCooldown > 0) {
+            return;
+        }
+        ridersAim = aim;
+        stop();
+        if (bullets) {
+            drum = 0;
+            beast.setAction(TailedBeast.ACTION_DRUM);
+        } else {
+            Vec3 to = aim.subtract(beast.position());
+            double d = to.horizontalDistance(), reach = reach();
+            swipeAt = d < 0.3 * reach || d > 1.4 * reach ? clawImpact() : new Vec3(aim.x, beast.getY(), aim.z);
+            swipe = 0;
+            beast.setAction(TailedBeast.ACTION_CLAW);
+            beast.playSound(SoundEvents.RAVAGER_ROAR, 6f, 0.4f);
+        }
+    }
+
+    /** Every tick with a rider: finishes what was ordered. */
+    void ridden(ServerLevel level) {
+        if (swipeCooldown > 0) {
+            swipeCooldown--;
+        }
+        if (drumCooldown > 0) {
+            drumCooldown--;
+        }
+        if (busy() && act(level, ridersAim, 0)) {
+            swipeCooldown = Math.min(swipeCooldown, 24);
+            drumCooldown = Math.min(drumCooldown, 90);
+        }
+    }
+
     void fight(LivingEntity target) {
         double dx = target.getX() - beast.getX(), dz = target.getZ() - beast.getZ();
         double d = Math.sqrt(dx * dx + dz * dz);
@@ -238,41 +292,8 @@ public final class BeastGiant {
             drumCooldown--;
         }
         ServerLevel level = (ServerLevel) beast.level();
-        if (swipe >= 0) {
-            stop();
-            face(target.position());
-            swipe++;
-            if (swipe == SWIPE_WINDUP) {
-                level.broadcastEntityEvent(beast, (byte) 4); // the strike frame on the client
-                clawSlam(level, swipeAt);
-            }
-            if (swipe >= SWIPE_TICKS) {
-                swipe = -1;
-                swipeCooldown = 50 + beast.getRandom().nextInt(50);
-                beast.clearAction(TailedBeast.ACTION_CLAW);
-            }
-            return;
-        }
-        if (drum >= 0) {
-            stop();
-            face(target.position());
-            drum++;
-            if (drum == 9 || drum == 17) {
-                beast.playSound(SoundEvents.NOTE_BLOCK_BASEDRUM.value(), 6f, 0.3f);
-                Vfx.quake(level, beast.position(), 0.25f, beast.scale() * 4);
-            }
-            for (int shot : DRUM_SHOTS) {
-                if (drum == shot) {
-                    Vec3 aim = target.position().add(0, target.getBbHeight() * 0.5, 0)
-                            .add((beast.getRandom().nextDouble() - 0.5) * 6, 0, (beast.getRandom().nextDouble() - 0.5) * 6);
-                    fireAirBullet(mouth(), aim);
-                }
-            }
-            if (drum >= DRUM_TICKS) {
-                drum = -1;
-                drumCooldown = 140 + beast.getRandom().nextInt(100);
-                beast.clearAction(TailedBeast.ACTION_DRUM);
-            }
+        if (busy()) {
+            act(level, target.position().add(0, target.getBbHeight() * 0.5, 0), 6);
             return;
         }
         double reach = reach();
@@ -297,6 +318,46 @@ public final class BeastGiant {
             stop();
             face(target.position());
         }
+    }
+
+    /** One tick of the raised paw or the drummed belly, at {@code aim} ({@code loose}: how wide the bullets scatter). True when it ends. */
+    private boolean act(ServerLevel level, Vec3 aim, double loose) {
+        if (swipe >= 0) {
+            stop();
+            face(aim);
+            swipe++;
+            if (swipe == SWIPE_WINDUP) {
+                level.broadcastEntityEvent(beast, (byte) 4); // the strike frame on the client
+                clawSlam(level, swipeAt);
+            }
+            if (swipe >= SWIPE_TICKS) {
+                swipe = -1;
+                swipeCooldown = 50 + beast.getRandom().nextInt(50);
+                beast.clearAction(TailedBeast.ACTION_CLAW);
+            }
+            return swipe < 0;
+        }
+        if (drum >= 0) {
+            stop();
+            face(aim);
+            drum++;
+            if (drum == 9 || drum == 17) {
+                beast.playSound(SoundEvents.NOTE_BLOCK_BASEDRUM.value(), 6f, 0.3f);
+                Vfx.quake(level, beast.position(), 0.25f, beast.scale() * 4);
+            }
+            for (int shot : DRUM_SHOTS) {
+                if (drum == shot) {
+                    fireAirBullet(mouth(), aim.add((beast.getRandom().nextDouble() - 0.5) * loose, 0, (beast.getRandom().nextDouble() - 0.5) * loose));
+                }
+            }
+            if (drum >= DRUM_TICKS) {
+                drum = -1;
+                drumCooldown = 140 + beast.getRandom().nextInt(100);
+                beast.clearAction(TailedBeast.ACTION_DRUM);
+            }
+            return drum < 0;
+        }
+        return false;
     }
 
     /** The claw comes down: everything near the impact is hit and thrown, the ground cracks, the camera shakes. */

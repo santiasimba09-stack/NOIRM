@@ -60,6 +60,10 @@ public final class NoirmItems {
     public static final RegistryObject<Item> MYOBOKU_LEAF = ITEMS.register("myoboku_leaf",
             () -> new net.minecraft.world.item.BlockItem(NoirmBlocks.MYOBOKU_LEAF.get(), new Item.Properties()));
 
+    /** Straw mats, as in the great clans' houses. */
+    public static final RegistryObject<Item> TATAMI = ITEMS.register("tatami",
+            () -> new net.minecraft.world.item.BlockItem(NoirmBlocks.TATAMI.get(), new Item.Properties()));
+
     /** Eyes taken from a fallen Uchiha, for transplants (see dojutsu/MangekyoTransplant). */
     public static final RegistryObject<Item> SHARINGAN_EYE = ITEMS.register("sharingan_eye",
             () -> new com.noirm.dojutsu.SharinganEyeItem(new Item.Properties().stacksTo(1).rarity(net.minecraft.world.item.Rarity.RARE)));
@@ -101,6 +105,7 @@ public final class NoirmItems {
         } else if (event.getTabKey() == CreativeModeTabs.NATURAL_BLOCKS) {
             event.accept(MYOBOKU_STALK);
             event.accept(MYOBOKU_LEAF);
+            event.accept(TATAMI);
         } else if (event.getTabKey() == CreativeModeTabs.FOOD_AND_DRINKS) {
             event.accept(RAMEN);
         } else if (event.getTabKey() == CreativeModeTabs.COMBAT) {

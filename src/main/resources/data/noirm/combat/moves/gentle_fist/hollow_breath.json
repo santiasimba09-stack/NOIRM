@@ -1,0 +1,26 @@
+{
+  "animation": "noirm:gentle_fist_hollow_breath",
+  "timing": {
+    "windup": 12,
+    "active": 3,
+    "recovery": 8,
+    "cancel_after": 5
+  },
+  "hit": {
+    "damage": 5.2,
+    "posture": 28,
+    "range": 2.8,
+    "arc": 90,
+    "knockback": 2.2,
+    "hitstun": 18,
+    "hitstop": 5,
+    "shake": 1.0,
+    "pierce": 0.8,
+    "ender": "splat"
+  },
+  "flow": {
+    "from": "heart",
+    "weight": "finisher",
+    "to": "field"
+  }
+}

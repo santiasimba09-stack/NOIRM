@@ -1,0 +1,6 @@
+{
+  "cast": "charge", "behavior": "izanami", "rank": "S",
+  "requires": { "dojutsu": "sharingan", "stage": 3 },
+  "chakra_cost": 60, "cooldown": 6000, "min_charge": 40, "max_charge": 41,
+  "params": { "range": 14 }
+}

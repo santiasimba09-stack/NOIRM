@@ -107,6 +107,16 @@ public final class EyeEffects {
         flickerAge = -1;
     }
 
+    /** How near a foreseen blow of {@code entity} is, 0 (just begun) to 1 (landing); -1: none. */
+    public static float threat(int entity) {
+        for (Threat t : THREATS) {
+            if (t.entityId == entity && t.left >= 0) {
+                return 1f - Mth.clamp(t.left / (float) t.total, 0f, 1f);
+            }
+        }
+        return -1f;
+    }
+
     // ---------------------------------------------------------------- ticking
 
     static void tick() {
@@ -179,7 +189,7 @@ public final class EyeEffects {
         PowerPackets.SyncPowers powers = ClientPowers.get();
         boolean sharingan = powers != null && powers.sharinganStage() > 0;
         int tint = sharingan ? 0xC00000 : 0xB8B0FF;
-        if (powers != null && powers.eyesActive() && sharingan) {
+        if (powers != null && powers.eyesActive() && sharingan && !powers.fused()) {
             int edge = Math.max(30, height / 6);
             graphics.fillGradient(0, 0, width, edge, 0x28000000 | tint, 0);
             graphics.fillGradient(0, height - edge, width, height, 0, 0x28000000 | tint);
@@ -224,10 +234,11 @@ public final class EyeEffects {
         }
         // A marker at the edge of a circle around the crosshair, pointing at each threat.
         float radius = Math.min(width, height) * 0.32f;
+        boolean strip = ClientPowers.localByakuganActive();
         for (Threat threat : THREATS) {
             Entity entity = minecraft.level == null ? null : minecraft.level.getEntity(threat.entityId);
-            if (entity == null || threat.left < 0) {
-                continue;
+            if (entity == null || threat.left < 0 || strip && entity instanceof net.minecraft.world.entity.LivingEntity) {
+                continue; // (the Byakugan's strip marks who strikes: client/eyes/WhiteSightHud)
             }
             double dx = entity.getX() - minecraft.player.getX();
             double dz = entity.getZ() - minecraft.player.getZ();

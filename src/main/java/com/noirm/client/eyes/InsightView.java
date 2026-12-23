@@ -100,7 +100,7 @@ public final class InsightView {
         flames(mc, readings, camera, pose, partial, 1f);
         for (EyePackets.Reading r : readings) {
             Entity e = mc.level.getEntity(r.entity());
-            if (e != null && e.distanceTo(mc.player) <= THROUGH_WALLS && !mc.player.hasLineOfSight(e)) {
+            if (e != null && e.distanceTo(mc.player) <= (ClientGrowth.uses(com.noirm.dojutsu.EyeSkill.TRUTH) ? Insight.CHAKRA_RANGE * 2 : THROUGH_WALLS) && !mc.player.hasLineOfSight(e)) {
                 near.add(r);
             }
         }
@@ -114,17 +114,26 @@ public final class InsightView {
         for (EyePackets.Reading r : readings) {
             Entity e = mc.level.getEntity(r.entity());
             if (r.flags() != 0 && e != null) {
-                label(mc, camera, pose, partial, e, mark(r.flags()), 0xFFFF5048, 0.62f, 0.028f, 1f);
+                label(mc, camera, pose, partial, e, mark(r.flags()), (r.flags() & Insight.OPENING) != 0 ? 0xFFFFC050 : 0xFFFF5048, 0.62f, 0.028f, 1f);
+            }
+            if (r.level() >= 0 && e != null && e.isAlive()) { // how much chakra they have left, as a row of small flames
+                label(mc, camera, pose, partial, e, level(r.level()), 0xFF000000 | mix(r.colour(), 0xFFFFFF, 0.35f), 0.40f, 0.022f, 0.95f);
             }
         }
         told(mc, SEALS, camera, pose, partial, 0.95f, 0.034f);
         told(mc, LIPS, camera, pose, partial, 0.62f, 0.030f);
     }
 
+    /** Ten marks, as many full as they have tenths of their chakra ({@code level}: 0-20). */
+    private static Component level(int level) {
+        int full = Mth.clamp(Math.round(level / 2f), 0, 10);
+        return Component.literal("■".repeat(full) + "□".repeat(10 - full));
+    }
+
     /** What is off about someone, as one line: a sign and a word for each. */
     static Component mark(int flags) {
         var text = Component.empty();
-        String[] keys = {"genjutsu", "disguised", "hidden", "clone"};
+        String[] keys = {"genjutsu", "disguised", "hidden", "clone", "opening"};
         boolean more = false;
         for (int i = 0; i < keys.length; i++) {
             if ((flags & 1 << i) != 0) {

@@ -1,6 +1,5 @@
 package com.noirm.dojutsu;
 
-import com.noirm.dojutsu.EyeGrowth.Branch;
 import com.noirm.network.NoirmNetwork;
 import com.noirm.player.ShinobiCapability;
 import com.noirm.player.ShinobiData;
@@ -42,27 +41,23 @@ public final class EyePackets {
     }
 
     /** How the eyes have grown: {@code card}: show the key card; {@code pressure}: -1 unless the eyes are still dormant. */
-    public record Growth(int stage, int xp, int nextXp, int[] ranks, int free, int ceiling, int moments, boolean waiting, boolean card,
-                         int shockSeconds, int pressure, int copies) {
+    public record Growth(int stage, int xp, int nextXp, long skills, int free, int ceiling, int moments, boolean waiting, boolean card,
+                         int shockSeconds, int pressure, int copies, int look, boolean mangekyo) {
         public static Growth of(ShinobiData data) {
             EyeData eyes = data.eyes();
             EyeGrowth g = eyes.growth();
             int stage = eyes.sharinganStage();
-            int[] ranks = new int[Branch.values().length];
-            for (Branch b : Branch.values()) {
-                ranks[b.ordinal()] = g.rank(b);
-            }
-            return new Growth(stage, eyes.sharinganXp(), stage > 0 && stage < EyeData.MAX_STAGE ? Sharingan.STAGE_XP[stage + 1] : 0, ranks,
+            return new Growth(stage, eyes.sharinganXp(), stage > 0 && stage < EyeData.MAX_STAGE ? Sharingan.STAGE_XP[stage + 1] : 0, g.skillBits(),
                     TomoeTree.free(eyes), TomoeTree.ceiling(eyes), g.momentBits(), TomoeMoments.waiting(eyes),
                     stage > 0 && !g.knowsKey() && !eyes.isTransplanted(), (g.shockTicks() + 19) / 20,
-                    SharinganAwakening.isDormant(data) ? Math.round(eyes.pressure()) : -1, g.copies());
+                    SharinganAwakening.isDormant(data) ? Math.round(eyes.pressure()) : -1, g.copies(), g.look(), eyes.hasMangekyo());
         }
 
         public void encode(FriendlyByteBuf buf) {
             buf.writeByte(stage);
             buf.writeVarInt(xp);
             buf.writeVarInt(nextXp);
-            buf.writeVarIntArray(ranks);
+            buf.writeLong(skills);
             buf.writeByte(free);
             buf.writeByte(ceiling);
             buf.writeVarInt(moments);
@@ -71,18 +66,17 @@ public final class EyePackets {
             buf.writeVarInt(shockSeconds);
             buf.writeVarInt(pressure + 1);
             buf.writeVarInt(copies);
+            buf.writeByte(look);
+            buf.writeBoolean(mangekyo);
         }
 
         public static Growth decode(FriendlyByteBuf buf) {
-            return new Growth(buf.readByte(), buf.readVarInt(), buf.readVarInt(), buf.readVarIntArray(8), buf.readByte(), buf.readByte(),
-                    buf.readVarInt(), buf.readBoolean(), buf.readBoolean(), buf.readVarInt(), buf.readVarInt() - 1, buf.readVarInt());
+            return new Growth(buf.readByte(), buf.readVarInt(), buf.readVarInt(), buf.readLong(), buf.readByte(), buf.readByte(),
+                    buf.readVarInt(), buf.readBoolean(), buf.readBoolean(), buf.readVarInt(), buf.readVarInt() - 1, buf.readVarInt(), buf.readByte(), buf.readBoolean());
         }
 
-        /** The same as {@code o}? (Records compare arrays by identity.) */
-        public boolean same(Growth o) {
-            return o != null && java.util.Arrays.equals(ranks, o.ranks) && new Growth(stage, xp, nextXp, null, free, ceiling, moments, waiting,
-                    card, shockSeconds, pressure, copies).equals(new Growth(o.stage, o.xp, o.nextXp, null, o.free, o.ceiling, o.moments, o.waiting,
-                    o.card, o.shockSeconds, o.pressure, o.copies));
+        public boolean has(EyeSkill skill) {
+            return (skills & skill.bit()) != 0;
         }
 
         void handle(Supplier<NetworkEvent.Context> context) {
@@ -90,15 +84,20 @@ public final class EyePackets {
         }
     }
 
-    /** Your Sharingan opened ({@code stage} 1) or gained a tomoe: the scene. {@code why}: the route or the moment (a lang key). */
-    public record Opened(int stage, String why) {
+    /** Your Sharingan opened ({@code stage} 1), gained a tomoe, or became a Mangekyō ({@code pattern} 0 and up): the scene. {@code why}: the route or the moment (a lang key). */
+    public record Opened(int stage, String why, int pattern) {
+        public Opened(int stage, String why) {
+            this(stage, why, -1);
+        }
+
         void encode(FriendlyByteBuf buf) {
             buf.writeByte(stage);
             buf.writeUtf(why);
+            buf.writeByte(pattern);
         }
 
         static Opened decode(FriendlyByteBuf buf) {
-            return new Opened(buf.readByte(), buf.readUtf(128));
+            return new Opened(buf.readByte(), buf.readUtf(128), buf.readByte());
         }
 
         void handle(Supplier<NetworkEvent.Context> context) {
@@ -106,8 +105,8 @@ public final class EyePackets {
         }
     }
 
-    /** One body as the eyes read it: its chakra's colour, and what is off about it ({@link Insight} flags). */
-    public record Reading(int entity, int colour, int flags) {}
+    /** One body as the eyes read it: its chakra's colour, and what is off about it ({@link Insight} flags); {@code level}: its chakra left, 0-20 (-1: not read). */
+    public record Reading(int entity, int colour, int flags, int level) {}
 
     /** Everybody in sight of open eyes, twice a second (an empty list when they close). */
     public record Readings(List<Reading> all) {
@@ -116,11 +115,12 @@ public final class EyePackets {
                 b.writeVarInt(r.entity());
                 b.writeInt(r.colour());
                 b.writeByte(r.flags());
+                b.writeByte(r.level());
             });
         }
 
         static Readings decode(FriendlyByteBuf buf) {
-            return new Readings(buf.readList(b -> new Reading(b.readVarInt(), b.readInt(), b.readByte())));
+            return new Readings(buf.readList(b -> new Reading(b.readVarInt(), b.readInt(), b.readByte(), b.readByte())));
         }
 
         void handle(Supplier<NetworkEvent.Context> context) {
@@ -175,10 +175,15 @@ public final class EyePackets {
         }
     }
 
-    /** Client → server: take the next rank of a branch (0–2), or send me the ledger (-1). */
-    public record Ask(int branch) {
+    /** Client → server: learn a skill ({@link EyeSkill}), or send me the ledger (-1). */
+    public record Ask(int skill) {
+        /** This plus a look's ordinal: the genjutsu takes that look. */
+        public static final int LOOK = 100;
+        /** The Mangekyō's opening scene is over: its first power fires by itself. */
+        public static final int FIRST_POWER = 90;
+
         void encode(FriendlyByteBuf buf) {
-            buf.writeByte(branch);
+            buf.writeByte(skill);
         }
 
         static Ask decode(FriendlyByteBuf buf) {
@@ -192,11 +197,19 @@ public final class EyePackets {
             if (data == null) {
                 return;
             }
-            if (branch >= 0 && branch < Branch.values().length) {
-                TomoeTree.take(data, Branch.values()[branch]);
+            if (skill >= 0 && skill < EyeSkill.values().length) {
+                TomoeTree.take(data, EyeSkill.values()[skill]);
                 Insight.sendGrowth(player, data);
+            } else if (skill == FIRST_POWER) {
+                FirstLight.fire(player, data);
+            } else if (skill >= LOOK && skill < LOOK + com.noirm.genjutsu.GenjutsuLook.values().length) {
+                if (com.noirm.genjutsu.GenjutsuLook.values()[skill - LOOK].open(data.eyes())) {
+                    data.eyes().growth().setLook(skill - LOOK);
+                    Insight.sendGrowth(player, data);
+                }
             } else {
                 NoirmNetwork.sendToPlayer(player, Insight.ledger(player, data));
+                com.noirm.heart.Heart.show(player);
             }
         }
     }

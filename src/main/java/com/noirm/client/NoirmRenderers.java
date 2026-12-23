@@ -18,12 +18,15 @@ public final class NoirmRenderers {
 
     @SubscribeEvent
     public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
+        event.registerBlockEntityRenderer(com.noirm.clanlife.ClanRegistry.TABLET_ENTITY.get(), com.noirm.client.clan.TabletRenderer::new);
         event.registerEntityRenderer(NoirmEntities.SPARRING_NINJA.get(), SparringNinjaRenderer::new);
         event.registerEntityRenderer(com.noirm.dojutsu.kamui.KamuiRegistry.KAMUI_VORTEX.get(), com.noirm.client.eyes.KamuiVortexRenderer::new); // docs/WAVE_EYES.md
         event.registerEntityRenderer(NoirmEntities.SHADOW_CLONE.get(), ShadowCloneRenderer::new);
         // Masters are ninjas with a fixed look (their skin key comes from data/noirm/masters/).
         event.registerEntityRenderer(NoirmEntities.MASTER.get(), SparringNinjaRenderer::new);
         event.registerEntityRenderer(NoirmEntities.TRAINING_DUMMY.get(), TrainingDummyRenderer::new);
+        event.registerEntityRenderer(NoirmEntities.EYE_CROW.get(), com.noirm.client.eyes.EyeCrowRenderer::new);
+        event.registerEntityRenderer(com.noirm.regent.Ash.FALLING_STAR.get(), com.noirm.client.eyes.FallingStarRenderer::new);
         event.registerEntityRenderer(NoirmEntities.TAILED_BEAST.get(), TailedBeastRenderer::new);
         event.registerEntityRenderer(NoirmEntities.VILLAGE_MERCHANT.get(), VillageMerchantRenderer::new);
         event.registerEntityRenderer(NoirmEntities.MYOBOKU_TOAD.get(), com.noirm.client.toad.ToadRenderer::new);

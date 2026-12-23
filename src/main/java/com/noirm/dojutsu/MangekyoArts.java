@@ -59,7 +59,12 @@ public final class MangekyoArts {
     public static final double THORNS_REACH = 3.4;
     /** The share of a blow that gets past the thorns. */
     public static final float THORNS_TAKEN = 0.55f;
-    public static final double SPEAR_SPEED = 1.9;
+    public static final double SPEAR_SPEED = 1.9, SPEAR_REACH = 28;
+    public static final float SPEAR_DAMAGE = 7f;
+    /** Calling the flames: from how far they come, how many strike as spears (and how hard each), how many are used up. */
+    public static final double CALL_REACH = 32;
+    public static final int CALL_MOST = 10, CALL_USES = 40;
+    public static final float CALL_SHARE = 0.6f;
     /** Ōhirume: how many spheres one pair of eyes holds, and their size (canon: 5 cm to 2.5 m). */
     public static final int MAX_SPHERES = 4;
     public static final float SPHERE_MIN = 0.5f, SPHERE_MAX = 2.5f;
@@ -73,6 +78,9 @@ public final class MangekyoArts {
     public static final double THROW_SPEED = 1.5;
     /** Yatagarasu: how long the crows wait, and how long the one who struck stands stunned. */
     public static final int CROW_STUN = 18;
+    /** The world of crows they fall into: how long, how near they must be when you burst by choice, and how far you fly. */
+    public static final int CROW_TICKS = 90;
+    public static final double CROW_CATCH = 11, SCATTER_REACH = 16;
     /** Tokoyo with nobody in sight: everything this near stands still, for this share of the time. */
     public static final double STILL_REACH = 9;
     public static final float STILL_ALL_SHARE = 0.6f;
@@ -92,7 +100,7 @@ public final class MangekyoArts {
         final float damage, dps;
         final int burn;
         Vec3 at;
-        int life;
+        int life, wait;
 
         Spear(ServerLevel level, LivingEntity owner, Vec3 at, Vec3 step, int life, float damage, float dps, int burn) {
             this.level = level;
@@ -148,29 +156,64 @@ public final class MangekyoArts {
         return ctx.power() * Mangekyo.powerScale(ctx.caster());
     }
 
-    // ---------------------------------------------------------------- Kagutsuchi (canon: Sasuke's right eye)
+    // ---------------------------------------------------------------- the shapes of black fire (canon: Kagutsuchi, Sasuke's right eye)
 
-    /** Gives black flame a shape. Tap: a spear. Held: thorns round you. Crouching: every black flame near you goes out. */
-    public static void kagutsuchi(JutsuContext ctx) {
+    /** Gives black flame a shape. False when there is nothing to shape (nobody's flames burn near for {@link FlameShape#CALL}). */
+    static boolean shape(JutsuContext ctx, FlameShape shape) {
         LivingEntity caster = ctx.caster();
-        JutsuDefinition.Params p = ctx.params();
-        MangekyoAbilities.glint(caster);
-        if (caster instanceof Player && EyeWheel.second(caster)) {
-            int out = BlackFire.putOut(ctx.level(), caster.position(), BlackFire.PUT_OUT_RANGE, null);
-            MangekyoAbilities.message(caster, Component.translatable(out > 0 ? "message.noirm.mangekyo.flames_out" : "message.noirm.mangekyo.no_flames"));
-            return;
-        }
         LivingEntity foe = caster instanceof Mob mob ? mob.getTarget() : null;
-        if (caster instanceof Mob ? foe != null && foe.distanceTo(caster) < 4 : ctx.charge() >= THORNS_CHARGE) {
-            raiseThorns(caster, Math.round(THORNS_TICKS * Mth.clamp(power(ctx), 0.6f, 1.5f)));
-        } else {
-            Vec3 from = caster.getEyePosition().add(ctx.look().scale(0.8)).add(0, -0.2, 0);
-            Vec3 aim = foe != null ? foe.position().add(0, foe.getBbHeight() * 0.5, 0).subtract(from).normalize() : ctx.look();
-            SPEARS.add(new Spear(ctx.level(), caster, from, aim.scale(SPEAR_SPEED), (int) Math.ceil(p.range() / SPEAR_SPEED),
-                    p.damage() * power(ctx), p.chargeDamage() * power(ctx), p.duration()));
-            MangekyoAbilities.sound(caster, NoirmSounds.EYE_BLACK_FIRE.get(), 1.2f, 1.2f);
+        switch (shape) {
+            case THORNS -> raiseThorns(caster, Math.round(THORNS_TICKS * Mth.clamp(power(ctx), 0.6f, 1.5f)));
+            case SPEAR -> {
+                Vec3 from = caster.getEyePosition().add(ctx.look().scale(0.8)).add(0, -0.2, 0);
+                Vec3 aim = foe != null ? foe.position().add(0, foe.getBbHeight() * 0.5, 0).subtract(from).normalize() : ctx.look();
+                spear(ctx, from, aim, 1f, 0);
+                MangekyoAbilities.sound(caster, NoirmSounds.EYE_BLACK_FIRE.get(), 1.2f, 1.2f);
+            }
+            case CALL -> {
+                return call(ctx, foe != null ? foe : MangekyoAbilities.lookTarget(caster, SPEAR_REACH, 8));
+            }
         }
-        Mangekyo.addStrain(caster, MangekyoAbility.KAGUTSUCHI.strain());
+        return true;
+    }
+
+    private static void spear(JutsuContext ctx, Vec3 from, Vec3 aim, float share, int wait) {
+        Spear spear = new Spear(ctx.level(), ctx.caster(), from, aim.scale(SPEAR_SPEED), (int) Math.ceil(SPEAR_REACH / SPEAR_SPEED),
+                SPEAR_DAMAGE * share * power(ctx), ctx.params().damage() * power(ctx), ctx.params().duration());
+        spear.wait = wait;
+        SPEARS.add(spear);
+    }
+
+    /** Every flame you lit round here rises, turns and strikes where you look, one after the other. They are used up. */
+    private static boolean call(JutsuContext ctx, LivingEntity target) {
+        LivingEntity caster = ctx.caster();
+        ServerLevel level = ctx.level();
+        Vec3 eye = caster.getEyePosition();
+        Vec3 at = target != null ? target.position().add(0, target.getBbHeight() * 0.5, 0) : level.clip(new ClipContext(eye, eye.add(ctx.look().scale(SPEAR_REACH)),
+                ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, caster)).getLocation();
+        List<net.minecraft.core.BlockPos> near = new ArrayList<>();
+        for (long each : FlameLedger.get(level).of(caster.getUUID())) {
+            net.minecraft.core.BlockPos pos = net.minecraft.core.BlockPos.of(each);
+            if (level.isLoaded(pos) && pos.closerToCenterThan(at, CALL_REACH)) {
+                near.add(pos);
+            }
+        }
+        if (near.isEmpty()) {
+            return false;
+        }
+        java.util.Collections.shuffle(near, new java.util.Random(caster.getRandom().nextLong()));
+        int spears = Math.min(CALL_MOST, near.size());
+        for (int i = 0; i < near.size() && i < CALL_USES; i++) {
+            net.minecraft.core.BlockPos pos = near.get(i);
+            level.removeBlock(pos, false);
+            Vec3 up = Vec3.atBottomCenterOf(pos).add(0, 1.9, 0);
+            if (i < spears) {
+                Vfx.line(level, Vec3.atBottomCenterOf(pos), up, BlackFire.PALETTE, 0.3f);
+                spear(ctx, up, at.subtract(up).normalize(), CALL_SHARE, 8 + i * 2);
+            }
+        }
+        MangekyoAbilities.sound(caster, NoirmSounds.EYE_BLACK_FIRE.get(), 1.5f, 0.7f);
+        return true;
     }
 
     /** Thorns of black flame stand round {@code entity} for {@code ticks} (public for tests). */
@@ -209,6 +252,12 @@ public final class MangekyoArts {
     }
 
     private static boolean tickSpear(Spear spear) {
+        if (spear.wait > 0) { // risen, and turning towards where it will strike
+            if (--spear.wait % 3 == 0) {
+                Vfx.line(spear.level, spear.at, spear.at.add(spear.step.scale(0.8)), BlackFire.PALETTE, 0.18f);
+            }
+            return false;
+        }
         Vec3 to = spear.at.add(spear.step);
         BlockHitResult block = spear.level.clip(new ClipContext(spear.at, to, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, spear.owner));
         Vec3 end = block.getType() == HitResult.Type.MISS ? to : block.getLocation();
@@ -466,19 +515,60 @@ public final class MangekyoArts {
 
     // ---------------------------------------------------------------- Yatagarasu (ours)
 
-    /** For a while, the next blow that would land finds only crows, and you come together behind whoever struck. */
+    /**
+     * A genjutsu worn like a cloak: crows circle you, and the next blow that would land finds only them. Whoever struck
+     * falls into the crows' own world, while you come together behind them. On the wheel's rim: burst now, take everyone
+     * who is looking at you along, and come together where you look.
+     */
     public static void yatagarasu(JutsuContext ctx) {
         LivingEntity caster = ctx.caster();
-        becomeCrows(caster, Math.round(ctx.params().duration() * Mth.clamp(power(ctx), 0.6f, 1.5f)));
+        if (EyeWheel.use(caster).equals("scatter")) {
+            scatter(ctx);
+        } else {
+            becomeCrows(caster, Math.round(ctx.params().duration() * Mth.clamp(power(ctx), 0.6f, 1.5f)));
+        }
         Mangekyo.addStrain(caster, MangekyoAbility.YATAGARASU.strain());
+        MangekyoAbilities.glint(caster);
         MangekyoAbilities.sound(caster, NoirmSounds.GENJUTSU_CROWS.get(), 0.6f, 0.9f);
     }
 
     public static void becomeCrows(LivingEntity entity, int ticks) {
         CROWS.put(entity, entity.level().getGameTime() + ticks);
+        NoirmNetwork.sendToTrackingAndSelf(entity, new EyeArtPackets.Body(EyeArtPackets.Hold.CROWS, entity.getId(), 0, ticks));
         if (entity.level() instanceof ServerLevel level) {
             Vfx.radial(level, Vfx.smoke(0x101010, 0.35f, 24), entity.getEyePosition(), 10, 0.08);
         }
+    }
+
+    private static void scatter(JutsuContext ctx) {
+        LivingEntity caster = ctx.caster();
+        Vec3 from = caster.position(), eye = caster.getEyePosition();
+        Vec3 to = ctx.level().clip(new ClipContext(eye, eye.add(ctx.look().scale(SCATTER_REACH)), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, caster))
+                .getLocation().subtract(ctx.look().scale(0.6));
+        for (LivingEntity near : ctx.level().getEntitiesOfClass(LivingEntity.class, caster.getBoundingBox().inflate(CROW_CATCH),
+                e -> e.isAlive() && JutsuEffects.isTarget(caster, e) && (e instanceof Player || e instanceof Mob mob && mob.getTarget() == caster)
+                        && MangekyoAbilities.facing(e, caster) && caster.hasLineOfSight(e))) {
+            catchInCrows(caster, near);
+        }
+        for (double down = 0; down <= 4; down += 0.5) { // where you look, or under it where a body fits
+            Vec3 at = to.add(0, -caster.getEyeHeight() * 0.5 + 1 - down, 0);
+            if (caster.level().noCollision(caster, caster.getDimensions(caster.getPose()).makeBoundingBox(at))) {
+                caster.teleportTo(at.x, at.y, at.z);
+                caster.fallDistance = 0;
+                break;
+            }
+        }
+        NoirmNetwork.sendToTrackingAndSelf(caster, new EyeArtPackets.Crows(from.add(0, 1, 0), caster.position().add(0, 1, 0), 60));
+    }
+
+    /** {@code victim} sees nothing but crows for a while; it can still be found out ({@link com.noirm.genjutsu.GenjutsuMinds}). */
+    private static void catchInCrows(LivingEntity caster, LivingEntity victim) {
+        if (com.noirm.gifts.GiftRules.blindTo(victim)) {
+            CombatSystem.stun(victim, CROW_STUN);
+            return;
+        }
+        com.noirm.genjutsu.GenjutsuMinds.enterScene(caster, victim, com.noirm.genjutsu.GenjutsuLook.CROWS.scene(), CROW_TICKS, caster.position());
+        CombatSystem.stun(victim, victim instanceof Mob ? CROW_STUN * 2 : CROW_STUN);
     }
 
     public static boolean isCrows(LivingEntity entity) {
@@ -511,9 +601,10 @@ public final class MangekyoArts {
                 entity.setYRot(yaw);
                 entity.setYHeadRot(yaw);
             }
-            CombatSystem.stun(striker, CROW_STUN);
+            catchInCrows(entity, striker);
         }
-        NoirmNetwork.sendToTrackingAndSelf(entity, new EyeArtPackets.Crows(from.add(0, 1, 0), entity.position().add(0, 1, 0), 34));
+        NoirmNetwork.sendToTrackingAndSelf(entity, new EyeArtPackets.Body(EyeArtPackets.Hold.CROWS, entity.getId(), 0, 0));
+        NoirmNetwork.sendToTrackingAndSelf(entity, new EyeArtPackets.Crows(from.add(0, 1, 0), entity.position().add(0, 1, 0), 60));
         MangekyoAbilities.sound(entity, NoirmSounds.GENJUTSU_CROWS.get(), 1.2f, 1f);
         if (entity.level() instanceof ServerLevel level) {
             Vfx.burst(level, Vfx.smoke(0x101014, 0.8f, 26), from.add(0, 1, 0), 14, 0.4, 0.05);
@@ -704,7 +795,6 @@ public final class MangekyoArts {
         SPEARS.clear();
         SPHERES.clear();
         THROWN.clear();
-        BlackFlameBlock.LIT_BY.clear();
     }
 
     /** Clears what lingers on {@code entity} (tests). */

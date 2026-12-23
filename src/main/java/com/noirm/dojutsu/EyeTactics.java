@@ -92,10 +92,13 @@ public final class EyeTactics {
         boolean sees = ninja.hasLineOfSight(target);
         boolean far = sees && distance > 5 && distance < 24;
         return switch (ability) {
-            case AMATERASU -> sees && distance > 3.5 && distance < 23 && !BlackFire.isBurning(target) ? 0.6f + (Susanoo.isActive(target) ? 0.2f : 0) : 0;
-            case KAGUTSUCHI -> MangekyoArts.hasThorns(ninja) ? 0
-                    : distance < 4 ? (health < 0.6f || foesNear(ninja, 5) > 1 ? 0.8f : 0.45f)
-                    : far ? (BlackFire.isBurning(target) ? 0.65f : 0.5f) : 0;
+            case AMATERASU -> {
+                FlameShape shape = shape(ninja, target);
+                yield shape == FlameShape.THORNS ? MangekyoArts.hasThorns(ninja) ? 0 : health < 0.6f || foesNear(ninja, 5) > 1 ? 0.8f : 0.45f
+                        : shape == FlameShape.SPEAR ? far ? 0.65f : 0
+                        : sees && distance > 3.5 && distance < 23 && !BlackFire.isBurning(target) ? 0.6f + (Susanoo.isActive(target) ? 0.2f : 0) : 0;
+            }
+            case KAGUTSUCHI -> 0; // a part of Amaterasu now
             case TSUKUYOMI -> sees && distance < 11 && !Mangekyo.isActive(target) && !GiftRules.blindTo(target) && MangekyoAbilities.facing(target, ninja) ? 0.75f : 0;
             case KAMUI -> MangekyoAbilities.isPhased(ninja) ? 0 : incoming(ninja) || swinging(target, ninja) ? 0.9f : sees && distance < 8 ? 0.4f + (health < 0.4f ? 0.3f : 0) : 0;
             case KOTOAMATSUKAMI -> sees && distance < 9.5 && MangekyoAbilities.facing(target, ninja) && rested(ninja) && !Mangekyo.isActive(target) ? 0.6f : 0;
@@ -104,8 +107,20 @@ public final class EyeTactics {
             case TOKOYO -> !sees || distance > 20 || MangekyoArts.isHeld(target) ? 0 : health < 0.5f || swinging(target, ninja) ? 0.85f : 0.35f;
             case YATAGARASU -> MangekyoArts.isCrows(ninja) ? 0 : incoming(ninja) || swinging(target, ninja) ? 0.85f : distance < 6 && health < 0.6f ? 0.6f : 0;
             case YASAKANI -> !sees || distance > 18 || MangekyoArts.tied(ninja) != null ? 0 : health < 0.7f ? 0.7f : 0.3f;
-            case IZANAGI -> health < 0.35f && !MangekyoAbilities.isArmed(ninja) ? 0.9f : 0;
+            case IZANAGI -> health < 0.35f && !Izanagi.isDreaming(ninja) ? 0.9f : 0;
         };
+    }
+
+    /** The shape a ninja gives its black fire now: thorns with a foe this close, a spear at one who already burns; null just burns. */
+    static FlameShape shape(LivingEntity caster) {
+        return caster instanceof SparringNinja ninja && ninja.getTarget() != null ? shape(ninja, ninja.getTarget()) : null;
+    }
+
+    private static FlameShape shape(SparringNinja ninja, LivingEntity target) {
+        if (NinjaClass.of(ninja).ordinal() < NinjaClass.A.ordinal()) {
+            return null; // only the strong have learned to shape it
+        }
+        return ninja.distanceTo(target) < 4 ? FlameShape.THORNS : BlackFire.isBurning(target) ? FlameShape.SPEAR : null;
     }
 
     private static boolean use(SparringNinja ninja, LivingEntity target, MangekyoAbility ability) {

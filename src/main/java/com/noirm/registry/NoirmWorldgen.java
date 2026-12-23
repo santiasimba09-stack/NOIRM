@@ -65,6 +65,11 @@ public final class NoirmWorldgen {
     public static final RegistryObject<StructurePieceType> ELDER_SEAT_PIECE = PIECES.register("myoboku_elders_piece",
             () -> (StructurePieceType.ContextlessType) ElderSeatPiece::new);
 
+    public static final RegistryObject<StructureType<com.noirm.world.village.LonelyShrine>> LONELY_SHRINE = TYPES.register("lonely_shrine",
+            () -> () -> com.noirm.world.village.LonelyShrine.CODEC);
+    public static final RegistryObject<StructurePieceType> LONELY_SHRINE_PIECE = PIECES.register("lonely_shrine_piece",
+            () -> (StructurePieceType.ContextlessType) com.noirm.world.village.LonelyShrine.Piece::new);
+
     public static final RegistryObject<Feature<NoneFeatureConfiguration>> GIANT_TREE = FEATURES.register("giant_tree", GiantTreeFeature::new);
     public static final RegistryObject<Feature<SpireConfig>> ROCK_SPIRE = FEATURES.register("rock_spire", RockSpireFeature::new);
     public static final RegistryObject<Feature<NoneFeatureConfiguration>> HORN_PILLAR = FEATURES.register("horn_pillar", HornPillarFeature::new);

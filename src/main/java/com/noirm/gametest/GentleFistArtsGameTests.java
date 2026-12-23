@@ -5,7 +5,9 @@ import com.noirm.clan.Clan;
 import com.noirm.clan.ClanSystem;
 import com.noirm.combat.CombatSystem;
 import com.noirm.dojutsu.Byakugan;
+import com.noirm.combat.CombatStates;
 import com.noirm.dojutsu.GentleFistArts;
+import com.noirm.dojutsu.Tenketsu;
 import com.noirm.dojutsu.XRayScanner;
 import com.noirm.entity.SparringNinja;
 import com.noirm.jutsu.JutsuCaster;
@@ -48,24 +50,68 @@ public final class GentleFistArtsGameTests {
         return ninja;
     }
 
-    /** Legs slow, arms weaken, the chest closes more points; effects stack up to their cap. */
-    @GameTest(template = "empty", batch = BATCH)
-    public static void tenketsuRegions(GameTestHelper helper) {
-        GentleFistArts.Tuning t = GentleFistArts.tuning();
-        helper.assertTrue(GentleFistArts.regionAt(0.1f) == GentleFistArts.Region.LEGS, "low is the legs");
-        helper.assertTrue(GentleFistArts.regionAt(0.55f) == GentleFistArts.Region.CHEST, "the middle is the chest");
-        helper.assertTrue(GentleFistArts.regionAt(0.9f) == GentleFistArts.Region.ARMS, "high is the arms");
-        helper.assertTrue(GentleFistArts.pointsFor(GentleFistArts.Region.CHEST) > GentleFistArts.pointsFor(GentleFistArts.Region.LEGS),
-                "the chest closes more points");
+    /** Four gates of six points: each shuts something down when its last point closes, and they open again with rest. */
+    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 100)
+    public static void theFourGates(GameTestHelper helper) {
+        helper.assertTrue(GentleFistArts.gateAt(0.1f) == Tenketsu.Gate.LEGS, "low is the legs");
+        helper.assertTrue(GentleFistArts.gateAt(0.6f) == Tenketsu.Gate.CHEST, "the middle is the chest");
+        helper.assertTrue(GentleFistArts.gateAt(0.8f) == Tenketsu.Gate.ARMS, "the shoulders are the arms");
+        helper.assertTrue(GentleFistArts.gateAt(0.95f) == Tenketsu.Gate.HEAD, "the crown is the head");
         SparringNinja hyuga = ninja(helper, 0.5f, 0.5f, TestClans.BYAKUGAN);
         SparringNinja target = ninja(helper, 2.5f, 2.5f, TestClans.PLAIN);
-        for (int i = 0; i < 6; i++) {
-            GentleFistArts.strikeRegion(hyuga, target, GentleFistArts.Region.LEGS);
-        }
-        var slow = target.getEffect(MobEffects.MOVEMENT_SLOWDOWN);
-        helper.assertTrue(slow != null && slow.getAmplifier() == t.legsMaxLevel(), "leg strikes stack Slowness to the cap");
-        GentleFistArts.strikeRegion(hyuga, target, GentleFistArts.Region.ARMS);
-        helper.assertTrue(target.hasEffect(MobEffects.WEAKNESS), "arm strikes weaken");
+        CombatSystem.setGuard(target, true);
+        Tenketsu.close(hyuga, target, Tenketsu.Gate.ARMS, 5f);
+        helper.assertFalse(Tenketsu.shut(target, Tenketsu.Gate.ARMS), "five of six: the arms still hold");
+        Tenketsu.close(hyuga, target, Tenketsu.Gate.ARMS, 1f);
+        helper.assertTrue(Byakugan.armsHang(target), "the sixth: they hang");
+        helper.assertFalse(CombatStates.get(target).isGuarding(), "and the guard falls");
+        Tenketsu.close(hyuga, target, Tenketsu.Gate.LEGS, 7f);
+        helper.assertTrue(Tenketsu.shut(target, Tenketsu.Gate.LEGS), "the legs go limp");
+        helper.assertTrue(Tenketsu.closed(target, Tenketsu.Gate.CHEST) == 1f, "what doesn't fit goes on to the next gate: " + Tenketsu.closed(target, Tenketsu.Gate.CHEST));
+        helper.runAfterDelay(14, () -> {
+            helper.assertTrue(target.hasEffect(MobEffects.MOVEMENT_SLOWDOWN), "limp legs are slow");
+            Tenketsu.reopen(target, 24f);
+            helper.assertFalse(Tenketsu.shut(target, Tenketsu.Gate.LEGS) || Byakugan.armsHang(target), "opened again");
+            hyuga.discard();
+            target.discard();
+            helper.succeed();
+        });
+    }
+
+    /** "They die from chakra depletion": the 24th point closes, they fall to their knees, and it is over. A giant only reels. */
+    @GameTest(template = "empty", batch = "noirm_gentle_fist_end", timeoutTicks = 120)
+    public static void theLastPointKills(GameTestHelper helper) {
+        SparringNinja hyuga = ninja(helper, 0.5f, 0.5f, TestClans.BYAKUGAN);
+        SparringNinja target = ninja(helper, 2.5f, 2.5f, TestClans.PLAIN);
+        SparringNinja giant = ninja(helper, 0.5f, 2.5f, TestClans.PLAIN);
+        giant.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(Tenketsu.GIANT_HEALTH);
+        giant.setHealth(giant.getMaxHealth());
+        Tenketsu.closeAll(hyuga, target, 20f);
+        helper.assertFalse(Tenketsu.depleting(target), "four still open");
+        Tenketsu.closeAll(hyuga, target, 4f);
+        helper.assertTrue(Tenketsu.depleting(target) && target.isAlive(), "all 24 closed: on their knees");
+        Tenketsu.closeAll(hyuga, giant, 24f);
+        helper.assertTrue(giant.isAlive() && !Tenketsu.depleting(giant), "a giant doesn't die of it");
+        helper.assertTrue(giant.getHealth() < giant.getMaxHealth() && Tenketsu.closed(giant) == 0f, "it loses a share of its life and its points burst open");
+        helper.runAfterDelay(Tenketsu.DEPLETION + 6, () -> {
+            helper.assertFalse(target.isAlive(), "the chakra is gone, and they with it");
+            hyuga.discard();
+            giant.discard();
+            helper.succeed();
+        });
+    }
+
+    /** The class decides how much a palm closes. */
+    @GameTest(template = "empty", batch = BATCH)
+    public static void aStrongerBodyHoldsItsPoints(GameTestHelper helper) {
+        SparringNinja hyuga = ninja(helper, 0.5f, 0.5f, TestClans.BYAKUGAN);
+        SparringNinja target = ninja(helper, 2.5f, 2.5f, TestClans.PLAIN);
+        float even = Tenketsu.resistance(hyuga, target);
+        target.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(160);
+        target.setHealth(160);
+        target.setCombatStats(90, 90);
+        float far = Tenketsu.resistance(hyuga, target);
+        helper.assertTrue(even <= 1.25f && far < even && far >= 0.2f, "harder to close on someone stronger: " + even + " -> " + far);
         hyuga.discard();
         target.discard();
         helper.succeed();
@@ -109,20 +155,19 @@ public final class GentleFistArtsGameTests {
         helper.succeed();
     }
 
-    /** A Byakugan bearer forces their own closed points open, and a seal on them wears off faster. */
+    /** A Byakugan bearer forces their own closed points open, and healing opens them all. */
     @GameTest(template = "empty", batch = BATCH)
     public static void byakuganReopensOwnPoints(GameTestHelper helper) {
         SparringNinja attacker = ninja(helper, 0.5f, 0.5f, TestClans.PLAIN);
         SparringNinja hyuga = ninja(helper, 2.5f, 2.5f, TestClans.BYAKUGAN);
         helper.assertTrue(GentleFistArts.canReopen(hyuga), "the eye sees its own network");
-        Byakugan.closePoints(attacker, hyuga, 10, 0f);
-        Byakugan.reopen(hyuga, GentleFistArts.tuning().reopenPerSecond(), 1f);
-        helper.assertTrue(Byakugan.closedPoints(hyuga) == 10 - GentleFistArts.tuning().reopenPerSecond(), "points reopen");
-        Byakugan.closePoints(attacker, hyuga, Byakugan.SEAL_POINTS, 0f);
-        int left = Byakugan.sealTicksLeft(hyuga);
-        helper.assertTrue(left > 0, "sealed");
-        Byakugan.reopen(hyuga, 0, 2f);
-        helper.assertTrue(Byakugan.sealTicksLeft(hyuga) < left, "the seal wears off faster");
+        Tenketsu.close(attacker, hyuga, Tenketsu.Gate.HEAD, 5f);
+        Tenketsu.reopen(hyuga, GentleFistArts.tuning().reopenPerSecond());
+        helper.assertTrue(Math.abs(Byakugan.closedPoints(hyuga) - (5f - GentleFistArts.tuning().reopenPerSecond())) < 0.01f, "points reopen: " + Byakugan.closedPoints(hyuga));
+        Tenketsu.close(attacker, hyuga, Tenketsu.Gate.CHEST, Tenketsu.PER_GATE);
+        helper.assertTrue(Byakugan.isSealed(hyuga), "sealed");
+        Tenketsu.clear(hyuga);
+        helper.assertFalse(Byakugan.isSealed(hyuga), "a healer's hands open them all");
         attacker.discard();
         hyuga.discard();
         helper.succeed();

@@ -2,7 +2,7 @@ package com.noirm.dojutsu;
 
 /**
  * What a Susanoo fights with: its Mangekyō pattern decides ({@link MangekyoPattern}). {@code bones} are the weapon's
- * groups in {@code susanoo.bbmodel}; {@code art} is what the Susanoo key does once the giant has its armour.
+ * parts in the giant's mesh ({@code tools/giantgen}); {@code art} is what the Susanoo key does once the giant has its armour.
  */
 public enum SusanooArms {
     /** Itachi: the liquid sword that seals whoever it runs through, and the mirror no attack gets past. */

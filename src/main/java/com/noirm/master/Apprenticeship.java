@@ -81,7 +81,7 @@ public record Apprenticeship(List<ResourceLocation> loves, List<ResourceLocation
      * arcs allow, and the eyes if it needs them. Finishing it raises the bond by {@code bondReward}, grants
      * {@code xp} (stat → XP) and opens the master's lessons marked {@code "arc": "<id>"} (learned at once when they can be).
      */
-    public record Arc(String id, int bond, List<String> after, int sharingan, boolean mangekyo, List<Step> steps,
+    public record Arc(String id, int bond, List<String> after, int sharingan, boolean mangekyo, boolean borrowedEye, List<Step> steps,
                       float bondReward, Map<String, Float> xp) {
         public static final Codec<Arc> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.STRING.fieldOf("id").forGetter(Arc::id),
@@ -89,6 +89,7 @@ public record Apprenticeship(List<ResourceLocation> loves, List<ResourceLocation
                 Codec.STRING.listOf().optionalFieldOf("after", List.of()).forGetter(Arc::after),
                 Codec.intRange(0, 3).optionalFieldOf("sharingan", 0).forGetter(Arc::sharingan),
                 Codec.BOOL.optionalFieldOf("mangekyo", false).forGetter(Arc::mangekyo),
+                Codec.BOOL.optionalFieldOf("borrowed_eye", false).forGetter(Arc::borrowedEye),
                 Step.CODEC.listOf().fieldOf("steps").forGetter(Arc::steps),
                 Codec.floatRange(0, 1000).optionalFieldOf("bond_reward", 8f).forGetter(Arc::bondReward),
                 Codec.unboundedMap(Codec.STRING, Codec.floatRange(0, 10000)).optionalFieldOf("xp", Map.of()).forGetter(Arc::xp)

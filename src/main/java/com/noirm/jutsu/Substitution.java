@@ -49,10 +49,14 @@ public final class Substitution {
         } else if (!level.noCollision(target, target.getBoundingBox().move(destination.subtract(from)))) {
             destination = from.subtract(Vec3.directionFromRotation(0, target.getYRot()).scale(2.5));
         }
-        level.sendParticles(ParticleTypes.POOF, from.x, from.y + 1, from.z, 20, 0.3, 0.5, 0.3, 0.02);
-        level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.OAK_LOG.defaultBlockState()),
-                from.x, from.y + 1, from.z, 25, 0.3, 0.5, 0.3, 0.1);
-        level.playSound(null, from.x, from.y, from.z, com.noirm.sound.NoirmSounds.WOOD_BURST.get(), SoundSource.PLAYERS, 1f, 0.89f);
+        com.noirm.clanlife.NightVisits.slipped(target, attacker);
+        boolean crows = stand == null && com.noirm.clanlife.NightVisits.knows(target, com.noirm.clanlife.NightVisits.Lesson.CROW_STEP);
+        if (!crows) {
+            level.sendParticles(ParticleTypes.POOF, from.x, from.y + 1, from.z, 20, 0.3, 0.5, 0.3, 0.02);
+            level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.OAK_LOG.defaultBlockState()),
+                    from.x, from.y + 1, from.z, 25, 0.3, 0.5, 0.3, 0.1);
+            level.playSound(null, from.x, from.y, from.z, com.noirm.sound.NoirmSounds.WOOD_BURST.get(), SoundSource.PLAYERS, 1f, 0.89f);
+        }
         target.teleportTo(destination.x, destination.y, destination.z);
         target.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, attacker.getEyePosition());
         level.sendParticles(ParticleTypes.POOF, destination.x, destination.y + 1, destination.z, 12, 0.3, 0.5, 0.3, 0.02);
@@ -61,6 +65,9 @@ public final class Substitution {
         }
         if (attacker instanceof LivingEntity living) {
             CombatSystem.stun(living, ATTACKER_STUN);
+        }
+        if (crows) {
+            com.noirm.clanlife.NightVisits.crowStep(level, target, attacker, from, destination);
         }
         return true;
     }

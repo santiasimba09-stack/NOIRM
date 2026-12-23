@@ -21,7 +21,7 @@ import net.minecraft.world.phys.Vec3;
  * The sounds, particles, animations and screen feedback of combat — the "feel" layer. The sounds
  * are our own ({@link NoirmSounds}, made by tools/soundgen); the particles are vanilla.
  */
-final class CombatEffects {
+public final class CombatEffects {
     private CombatEffects() {}
 
     /** {@code blendTicks} > 0: the move fades in over that many ticks (a copied move from a stance it wasn't made for). */
@@ -312,7 +312,7 @@ final class CombatEffects {
         feedback(target, Feedback.Kind.NO_STAMINA, 0.3f);
     }
 
-    static void perfectDodge(LivingEntity entity) {
+    public static void perfectDodge(LivingEntity entity) {
         sound(entity, NoirmSounds.JUST_FRAME.get(), 0.6f, 1.3f);
         feedback(entity, Feedback.Kind.PERFECT_DODGE, 0.3f);
     }

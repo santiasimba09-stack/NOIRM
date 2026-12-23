@@ -1327,6 +1327,226 @@ def power_exhale(rng, v):
     return reverb(x, rng, 0.4, 0.08, wet=0.12, brightness=4000)
 
 
+# ------------------------------------------------------------------ the Gentle Fist (0.56.0)
+# Nothing here rings: a palm is a dull thud on cloth and a low pulse that goes through the body after it.
+
+def _swept(rng, dur, noise, points, q, frame=1024):
+    """Noise through a filter whose centre walks through `points` (Hz, evenly spaced)."""
+    centers = np.interp(np.linspace(0, 1, len(noise)), np.linspace(0, 1, len(points)), points)
+    return pad_to(sweep_filter(noise, centers, q=q, frame=frame), dur)[:samples(dur)]
+
+
+def _loud(x):
+    """x at full scale."""
+    return x / max(1e-6, float(np.max(np.abs(x))))
+
+
+def _pulse(rng, f, dur, wobble=0.0):
+    """One low heartbeat of chakra: a soft sine that sinks, with enough of its octaves for a small speaker."""
+    n = env_ad(dur, 0.012, dur * 0.28)
+    x = sum(sine(glide(f * k, f * k * 0.62, dur), dur) * g for k, g in ((1, 1.0), (2, 0.55), (3, 0.3), (4, 0.16))) * n
+    return x * (1 + wobble * smooth_random(dur, rng, 14))
+
+
+def _hand(rng, p, dur):
+    """The hand itself: cloth and flesh, dull, round 200-900 Hz."""
+    slap = bandpass(pink(dur, rng), 180 * p, 950 * p) * env_ad(dur, 0.0015, dur * 0.2)
+    return _loud(slap)
+
+
+def palm(rng, v):
+    """An open hand on a chest: cloth, a dull thud, and the pulse that goes on through."""
+    p = vary(rng, 0.09)
+    dur = 0.42
+    thud = sine(glide(210 * p, 92 * p, 0.12), 0.12) * env_ad(0.12, 0.002, 0.03)
+    x = np.zeros(samples(dur))
+    place(x, _hand(rng, p, 0.09), 0, 0.85)
+    place(x, thud, 0, 1.0)
+    place(x, _pulse(rng, 84 * p, 0.3, 0.2), samples(0.05), 0.6)
+    return lowpass(x, 2600)
+
+
+def palm_heavy(rng, v):
+    """The whole body behind one palm: a deeper thud, then two pulses, the second fainter, going out of the back."""
+    p = vary(rng, 0.07)
+    dur = 0.85
+    x = np.zeros(samples(dur))
+    place(x, _hand(rng, p * 0.8, 0.16), 0, 1.0)
+    place(x, sine(glide(170 * p, 58 * p, 0.2), 0.2) * env_ad(0.2, 0.002, 0.055), 0, 1.0)
+    place(x, _pulse(rng, 72 * p, 0.42, 0.25), samples(0.07), 0.75)
+    place(x, _pulse(rng, 60 * p, 0.42, 0.25), samples(0.3), 0.42)
+    air = bandpass(pink(0.4, rng), 220, 1100) * env_ad(0.4, 0.03, 0.1)
+    place(x, _loud(air), samples(0.05), 0.4)
+    return lowpass(x, 2200)
+
+
+def fist_gate(rng, v):
+    """A chakra gate shuts: something flowing is cut off. A breath stops short, a hollow knock, silence."""
+    p = vary(rng, 0.06)
+    dur = 0.8
+    flow = bandpass(pink(0.26, rng), 300, 1200) * env_points(0.26, [(0, 0.1), (0.22, 1), (0.235, 0), (0.26, 0)])
+    knock = modal([150 * p, 236 * p, 391 * p], [0.12, 0.07, 0.04], [1, 0.5, 0.2], 0.4, rng, 0.03)
+    x = np.zeros(samples(dur))
+    place(x, flow, 0, 0.4)
+    place(x, lowpass(knock, 900), samples(0.225), 1.0)
+    place(x, _pulse(rng, 46 * p, 0.45), samples(0.27), 0.7)
+    return x
+
+
+def fist_last(rng, v):
+    """The last point closes: the heartbeat slows, once, twice, and does not come again."""
+    dur = 2.0
+    x = np.zeros(samples(dur))
+    for at, g, f in ((0.0, 1.0, 70), (0.14, 0.7, 60), (0.72, 0.75, 62), (0.88, 0.45, 54), (1.55, 0.28, 48)):
+        place(x, _pulse(rng, f, 0.34), samples(at), g)
+    hush = lowpass(pink(dur, rng), 420) * env_points(dur, [(0, 0.5), (0.5, 0.35), (1.6, 0), (dur, 0)])
+    return mix((x, 1.0), (hush, 0.35))
+
+
+def fist_trigram(rng, v):
+    """The trigram is full: a wide low hum opens under the feet."""
+    p = vary(rng, 0.04)
+    dur = 1.1
+    hum = sum(sine(np.full(samples(dur), f * p), dur) * g for f, g in ((82, 1.0), (123, 0.55), (164, 0.35), (246, 0.12)))
+    hum = hum * env_points(dur, [(0, 0), (0.16, 1), (0.45, 0.6), (dur, 0)])
+    air = bandpass(pink(dur, rng), 250, 900) * env_points(dur, [(0, 0), (0.12, 1), (0.6, 0.2), (dur, 0)])
+    return mix((hum, 1.0), (air, 0.3))
+
+
+def fist_field(rng, v):
+    """64 Palms: the field opens. A held breath, the ground hums, and one slow sweep of the arms."""
+    p = vary(rng, 0.04)
+    dur = 1.7
+    n = samples(dur)
+    hum = sum(sine(glide(f * p * 0.96, f * p, dur), dur) * g for f, g in ((58, 1.0), (87, 0.7), (174, 0.22)))[:n]
+    hum = hum * env_points(dur, [(0, 0), (0.5, 1), (1.1, 0.7), (dur, 0)])
+    sweep = _swept(rng, dur, pink(dur, rng), [260, 620, 900, 560, 320, 240], 1.6) * env_points(dur, [(0, 0), (0.45, 1), (0.95, 0.1), (dur, 0)])
+    return reverb(mix((hum, 1.0), (sweep, 0.55)), rng, 0.6, 0.12, wet=0.15, brightness=1800)
+
+
+def fist_rotation(rng, v):
+    """The Rotation: air dragged round and round, a whoosh for every turn, a low drone inside it."""
+    p = vary(rng, 0.05)
+    dur = 1.35
+    t = t_axis(dur)
+    turns = 0.5 + 0.5 * np.sin(2 * np.pi * 5.6 * p * t - 1.2)
+    wind = sweep_filter(pink(dur, rng), 420 + 520 * turns, q=1.2) * (0.35 + 0.65 * turns)
+    body = sine(glide(96 * p, 118 * p, dur), dur) * (0.6 + 0.4 * turns)
+    x = mix((wind, 1.0), (body, 0.5))
+    return x * env_points(dur, [(0, 0), (0.08, 1), (dur - 0.3, 0.85), (dur, 0)])
+
+
+def fist_blades(rng, v):
+    """Thin blades of chakra: two or three quick breaths of air, high and soft."""
+    dur = 0.4
+    x = np.zeros(samples(dur))
+    for i in range(int(rng.integers(2, 4))):
+        d = 0.13 + 0.05 * rng.random()
+        c = 1700 + 1500 * rng.random()
+        cut = _swept(rng, d, white(d, rng), [c * 1.5, c * 0.7], 2.4, 256) * env_swell(d, 0.45, 2.0)
+        place(x, cut, samples(0.02 + i * 0.085 + 0.02 * rng.random()), 0.8 - 0.15 * i)
+    return x
+
+
+def fist_lions(rng, v):
+    """The Twin Lions: two low roars that start apart and end together, fire breathing under them."""
+    dur = 1.9
+    x = np.zeros(samples(dur))
+    for i, (at, f) in enumerate(((0.0, 74), (0.13, 88))):
+        d = 1.45
+        p = vary(rng, 0.05)
+        pitch = f * p * np.interp(np.linspace(0, 1, samples(d)), [0, 0.2, 0.6, 1], [0.8, 1.25, 1.1, 0.7])
+        pitch = pitch * (1 + 0.05 * smooth_random(d, rng, 22))
+        roar = saw(pitch, d, 36) * (0.65 + 0.35 * smooth_random(d, rng, 34))
+        roar = mix((bandpass(roar, 90, 520), 1.0), (bandpass(roar, 700, 1500), 0.45), (bandpass(pink(d, rng), 250, 1900), 0.4))
+        place(x, saturate(_loud(roar), 1.8) * env_points(d, [(0, 0), (0.18, 1), (0.8, 0.7), (d, 0)]), samples(at), 0.7)
+    fire = lowpass(brown(dur, rng), 700) * (0.6 + 0.4 * smooth_random(dur, rng, 12)) * env_points(dur, [(0, 0.2), (0.4, 1), (dur, 0)])
+    return reverb(mix((x, 1.0), (_loud(fire), 0.35)), rng, 0.7, 0.16, wet=0.18, brightness=2600)
+
+
+def fist_bite(rng, v):
+    """A lion's jaws close on it: a short growl, a snap without any metal, and the pulse torn out."""
+    p = vary(rng, 0.08)
+    dur = 0.75
+    x = np.zeros(samples(dur))
+    d = 0.24
+    growl = bandpass(saw(glide(96 * p, 130 * p, d), d, 30) * (0.6 + 0.4 * smooth_random(d, rng, 60)), 100, 900)
+    place(x, saturate(_loud(growl), 2.0) * env_swell(d, 0.8, 1.5), 0, 0.6)
+    place(x, lowpass(white(0.05, rng), 2400) * env_ad(0.05, 0.001, 0.01), samples(0.21), 0.8)
+    place(x, sine(glide(150 * p, 58 * p, 0.16), 0.16) * env_ad(0.16, 0.001, 0.045), samples(0.21), 1.0)
+    rip = _swept(rng, 0.36, pink(0.36, rng), [1400, 300], 1.5, 512)
+    place(x, rip * env_ad(0.36, 0.02, 0.1), samples(0.26), 0.55)
+    return x
+
+
+def fist_gentle_gate(rng, v):
+    """A gentle gate opens: a deep breath in, a low knock behind the ribs, and warmth spreading outwards."""
+    p = vary(rng, 0.05)
+    dur = 1.5
+    breath = bandpass(pink(0.7, rng), 300, 1500) * env_swell(0.7, 0.75, 1.6)
+    x = np.zeros(samples(dur))
+    place(x, breath, 0, 0.45)
+    place(x, _pulse(rng, 84 * p, 0.4), samples(0.55), 1.0)
+    d = 0.9
+    warm = sum(sine(np.full(samples(d), f * p), d) * g for f, g in ((131, 0.8), (196, 0.5), (262, 0.3)))
+    place(x, warm * env_points(d, [(0, 0), (0.12, 1), (d, 0)]), samples(0.58), 0.4)
+    return reverb(x, rng, 0.5, 0.1, wet=0.14, brightness=2400)
+
+
+def sun_wakes(rng, v):
+    """The Sun's Eye: a held silence, then a wide warm swell with a heartbeat under it and air rushing outwards."""
+    dur = 2.8
+    n = samples(dur)
+    x = np.zeros(n)
+    rise = bandpass(pink(0.6, rng), 200, 1100) * env_swell(0.6, 0.95, 2.6)
+    place(x, rise, 0, 0.5)
+    d = 2.2
+    swell = sum(sine(glide(f * 0.985, f, d), d) * g for f, g in ((98, 1.0), (147, 0.7), (196, 0.55), (247, 0.35), (294, 0.3), (392, 0.12)))
+    swell = swell * env_points(d, [(0, 0), (0.05, 1), (0.7, 0.75), (d, 0)]) * (0.88 + 0.12 * smooth_random(d, rng, 6))
+    place(x, swell, samples(0.58), 0.6)
+    place(x, sine(glide(72, 34, 0.5), 0.5) * env_ad(0.5, 0.003, 0.14), samples(0.58), 1.0)
+    for i in range(3):
+        place(x, _pulse(rng, 60, 0.3), samples(1.15 + i * 0.42), 0.4 - 0.1 * i)
+    wave = lowpass(pink(1.2, rng), 1600) * env_points(1.2, [(0, 0), (0.04, 1), (0.4, 0.35), (1.2, 0)])
+    place(x, wave, samples(0.58), 0.5)
+    return reverb(x, rng, 1.0, 0.25, wet=0.22, brightness=3200)
+
+
+def seal_closes(rng, v):
+    """The caged bird closes: a scratch like a nail over slate, a blow deep in the skull, then one thin note that won't stop."""
+    p = vary(rng, 0.03)
+    dur = 3.6
+    n = samples(dur)
+    x = np.zeros(n)
+    scratch = bandpass(pink(0.42, rng), 2300, 5200) * env_points(0.42, [(0, 0), (0.05, 1), (0.16, 0.25), (0.22, 0.9), (0.42, 0)]) * (0.4 + 0.6 * np.abs(smooth_random(0.42, rng, 60)))
+    place(x, scratch, 0, 0.5)
+    place(x, sine(glide(96, 30, 0.6), 0.6) * env_ad(0.6, 0.002, 0.16), samples(0.42), 1.0)
+    place(x, lowpass(pink(0.5, rng), 500) * env_ad(0.5, 0.002, 0.1), samples(0.42), 0.7)
+    d = 3.1
+    ring = sum(sine(np.full(samples(d), f * p), d) * g for f, g in ((3140, 0.5), (3171, 0.4), (4710, 0.1)))
+    ring = ring * env_points(d, [(0, 0), (0.06, 1), (1.6, 0.55), (d, 0)])
+    place(x, ring, samples(0.45), 0.22)
+    grind = bandpass(pink(2.4, rng), 90, 340) * env_points(2.4, [(0, 0), (0.3, 1), (1.7, 0.6), (2.4, 0)]) * (0.45 + 0.55 * np.abs(smooth_random(2.4, rng, 17)))
+    place(x, grind, samples(0.5), 0.75)
+    for i in range(3):
+        place(x, _pulse(rng, 58 - 4 * i, 0.32), samples(0.95 + 0.72 * i), 0.75)
+    return x
+
+
+def seal_opens(rng, v):
+    """The mark comes off: it crackles away like paper in a fire, and something light beats its wings and is gone."""
+    dur = 2.8
+    x = np.zeros(samples(dur))
+    fire = bandpass(pink(1.5, rng), 900, 5200) * env_points(1.5, [(0, 0), (0.12, 0.8), (0.9, 0.5), (1.5, 0)])
+    place(x, fire * (0.25 + 0.75 * np.abs(smooth_random(1.5, rng, 45))), 0, 0.4)
+    for i in range(9):
+        at = 1.15 + i * 0.105 + rng.uniform(0, 0.02)
+        place(x, bandpass(pink(0.11, rng), 420, 1900) * env_ad(0.11, 0.012, 0.035), samples(at), 0.7 * (1 - i / 11))
+    for k, (f, at) in enumerate(((587, 1.0), (784, 1.14), (1175, 1.3))):
+        place(x, sine(np.full(samples(1.3), f), 1.3) * env_ad(1.3, 0.01, 0.4), samples(at), 0.16)
+    return reverb(x, rng, 0.9, 0.2, wet=0.22, brightness=3600)
+
+
 SOUNDS = {
     "seal.clap": (seal_clap, 4, -4.0, False),
     "seal.complete": (seal_complete, 3, -3.0, False),
@@ -1348,6 +1568,20 @@ SOUNDS = {
     "power.rise": (power_rise, 2, -3.0, False),
     "power.burst": (power_burst, 3, -1.0, False),
     "power.exhale": (power_exhale, 3, -3.0, False),
+    "fist.palm": (palm, 4, -2.0, False),
+    "fist.palm_heavy": (palm_heavy, 3, -1.0, False),
+    "fist.gate_shut": (fist_gate, 3, -2.0, False),
+    "fist.last_point": (fist_last, 2, -1.5, False),
+    "fist.trigram_full": (fist_trigram, 2, -4.0, False),
+    "fist.field": (fist_field, 2, -2.0, False),
+    "fist.rotation": (fist_rotation, 3, -2.0, False),
+    "fist.blades": (fist_blades, 4, -5.0, False),
+    "fist.lions": (fist_lions, 2, -1.5, False),
+    "fist.lion_bite": (fist_bite, 3, -1.5, False),
+    "fist.gentle_gate": (fist_gentle_gate, 3, -3.0, False),
+    "eye.sun_wakes": (sun_wakes, 2, -1.0, False),
+    "eye.seal_closes": (seal_closes, 2, -1.5, False),
+    "eye.seal_opens": (seal_opens, 2, -2.5, False),
     "weapon.throw": (weapon_throw, 4, -4.0, False),
     "weapon.impact": (weapon_impact, 4, -2.0, False),
     "weapon.clash": (weapon_clash, 3, -1.5, False),

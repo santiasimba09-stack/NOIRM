@@ -56,6 +56,8 @@ public final class HyugaWaveGameTests {
         data.talents().set(List.of());
         TrainingSystem.applyReserves(data);
         PerkEvents.tick(player, data);
+        // Rotation and the Palms are taught in the house now (HouseLessons); these tests are about what they do.
+        TECHNIQUES.stream().filter(id -> !id.equals(Byakugan.HUNDRED_TWENTY_EIGHT_PALMS)).forEach(id -> data.jutsu().learn(id, false));
         return player;
     }
 

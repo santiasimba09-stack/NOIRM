@@ -27,8 +27,6 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 import java.util.Map;
-import java.util.UUID;
-import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Amaterasu on the ground: black fire that water neither puts out nor washes away. {@code LIFE} counts down to nothing;
@@ -42,9 +40,6 @@ public class BlackFlameBlock extends Block implements LiquidBlockContainer {
     private static final Map<Direction, BooleanProperty> SIDES = Map.of(Direction.NORTH, NORTH, Direction.EAST, EAST, Direction.SOUTH, SOUTH,
             Direction.WEST, WEST, Direction.UP, UP);
     private static final VoxelShape FLOOR = Block.box(0, 0, 0, 16, 2, 16);
-
-    /** Who lit which flame: they and their side walk through it. Forgotten when the server stops; then it burns everyone. */
-    static final Map<BlockPos, UUID> LIT_BY = new ConcurrentHashMap<>();
 
     public BlackFlameBlock(Properties properties) {
         super(properties);
@@ -97,16 +92,23 @@ public class BlackFlameBlock extends Block implements LiquidBlockContainer {
 
     @Override
     public void onRemove(BlockState state, Level level, BlockPos pos, BlockState now, boolean moving) {
-        if (!now.is(this) && !level.isClientSide()) {
-            LIT_BY.remove(pos);
+        if (!now.is(this) && level instanceof ServerLevel server) {
+            FlameLedger.get(server).forget(pos);
         }
         super.onRemove(state, level, pos, now, moving);
     }
 
     @Override
     public void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
-        if (state.getValue(REACH) > 0 && BlackFire.spreads(level)) {
+        boolean spreads = state.getValue(REACH) > 0 && BlackFire.spreads(level);
+        if (spreads) {
             BlackFire.creep(level, pos, state, random);
+        }
+        if (FlameLedger.get(level).lasts(pos)) { // it never dies; once there is nothing left to eat it just burns
+            if (spreads && (BlackFire.feeds(level, pos) || random.nextInt(8) > 0)) {
+                level.scheduleTick(pos, this, 24 + random.nextInt(20));
+            }
+            return;
         }
         if (state.getValue(LIFE) == 0) {
             level.removeBlock(pos, false);
@@ -114,6 +116,19 @@ public class BlackFlameBlock extends Block implements LiquidBlockContainer {
         }
         level.setBlock(pos, state.setValue(LIFE, state.getValue(LIFE) - 1), Block.UPDATE_INVISIBLE);
         level.scheduleTick(pos, this, 20 + random.nextInt(14));
+    }
+
+    /** A flame its owner put out from far away goes out here, when its chunk next wakes. */
+    @Override
+    public boolean isRandomlyTicking(BlockState state) {
+        return true;
+    }
+
+    @Override
+    public void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
+        if (!FlameLedger.get(level).lasts(pos) && !level.getBlockTicks().hasScheduledTick(pos, this)) {
+            level.removeBlock(pos, false);
+        }
     }
 
     @Override

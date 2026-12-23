@@ -113,8 +113,8 @@ public final class PowerHud {
             float alpha = powers.eyesActive() || combat ? 1f : EYES.recency();
             if (alpha > 0.03f) {
                 String tomoe = "●".repeat(powers.sharinganStage()) + "○".repeat(3 - powers.sharinganStage());
-                Component text = Component.translatable(powers.eyesActive() ? "hud.noirm.sharingan.on" : "hud.noirm.sharingan.off", tomoe);
-                HudKit.text(graphics, font, text, X, y, powers.eyesActive() ? 0xFFFF3A30 : 0xFFA04848, alpha);
+                Component text = Component.translatable((powers.fused() ? "hud.noirm.fused" : "hud.noirm.sharingan") + (powers.eyesActive() ? ".on" : ".off"), tomoe);
+                HudKit.text(graphics, font, text, X, y, powers.fused() ? powers.eyesActive() ? 0xFFF4ECFF : 0xFF9A90B0 : powers.eyesActive() ? 0xFFFF3A30 : 0xFFA04848, alpha);
                 if (growth >= 0) {
                     int barX = X + font.width(text) + 5;
                     Ui.bar(graphics, barX, y + 3, 30, 2, EYES.value(), EYES.ghost(), Theme.fade(0xFFD02020, alpha), Theme.fade(HudKit.TRACK, alpha));

@@ -235,7 +235,7 @@ public final class WildSpawner {
         if (spot == null) {
             spot = findSpot(level, origin, random, minDistance, maxDistance);
         }
-        if (spot == null) {
+        if (spot == null || com.noirm.regent.AshField.quiet(level, spot)) {
             return Result.NO_SPOT;
         }
         ResourceLocation id = onRoad ? com.noirm.world.lands.LandRoads.roadEncounter(random) : pick(level, spot, playedTicks, random);

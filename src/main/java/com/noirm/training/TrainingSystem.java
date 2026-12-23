@@ -168,6 +168,7 @@ public final class TrainingSystem {
                     * com.noirm.science.TrainingGear.blindMultiplier(player)); // a blindfold: you sense instead of see
             com.noirm.dojutsu.BlindFight.onEvaded(player);
             ShinobiCapability.get(player).ifPresent(d -> d.training().fight().parried(player));
+            com.noirm.clanlife.HouseLessons.turned(player, attacker instanceof LivingEntity by ? by : null);
         }
     }
 
@@ -207,6 +208,7 @@ public final class TrainingSystem {
         if (known) {
             com.noirm.dojutsu.BlindFight.onEvaded(player);
             ShinobiCapability.get(player).ifPresent(d -> d.training().fight().dodged(player, perfect));
+            com.noirm.clanlife.HouseLessons.turned(player, attacker instanceof LivingEntity by ? by : null);
         }
     }
 
@@ -214,6 +216,7 @@ public final class TrainingSystem {
     public static void onGuarded(LivingEntity entity) {
         if (entity instanceof Player player && !player.level().isClientSide()) {
             ShinobiCapability.get(player).ifPresent(d -> d.training().fight().guarded(player));
+            com.noirm.clanlife.HouseLessons.turned(player, null);
         }
     }
 
@@ -326,7 +329,8 @@ public final class TrainingSystem {
         float flat = com.noirm.traits.Perks.get(data, com.noirm.traits.Perk.MAX_CHAKRA);
         // poolMultiplier counts a sealed beast's chakra on top of an already huge pool (the Uzumaki).
         // A scarce-chakra world halves every pool (docs/WAVE_UNIQUE_RUNS.md): ×0.5 on the whole, so it nets out here too.
-        float pool = com.noirm.traits.Perks.poolMultiplier(data) * com.noirm.run.RunRules.chakraScale() - 1f;
+        float pool = com.noirm.traits.Perks.poolMultiplier(data) * com.noirm.run.RunRules.chakraScale()
+                * com.noirm.heart.Heart.chakraScale(data) - 1f; // hatred makes chakra thick (docs/WAVE_BOTH_EYES.md)
         bonus += flat + pool * (ShinobiData.DEFAULT_MAX_CHAKRA + bonus + flat);
         float applied = data.training().appliedChakraBonus();
         if (Math.abs(bonus - applied) > 1e-4) {

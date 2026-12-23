@@ -10,6 +10,9 @@ import com.noirm.dojutsu.BlackFire;
 import com.noirm.dojutsu.MangekyoAbility;
 import com.noirm.dojutsu.MangekyoAbilities;
 import com.noirm.dojutsu.EyeWheel;
+import com.noirm.dojutsu.FirstLight;
+import com.noirm.dojutsu.FlameLedger;
+import com.noirm.dojutsu.FlameShape;
 import com.noirm.dojutsu.Mangekyo;
 import com.noirm.dojutsu.MangekyoArts;
 import com.noirm.dojutsu.MangekyoPattern;
@@ -41,6 +44,14 @@ public final class MangekyoArtsGameTests {
         return foe;
     }
 
+    /** A real server player whose left eye holds the black fire. */
+    private static ServerPlayer burner(GameTestHelper helper) {
+        ServerPlayer player = MangekyoTestKit.open(helper, ProgressGameTests.player(helper), MangekyoPattern.SASUKE);
+        MangekyoTestKit.data(player).eyes().setAbilities(MangekyoAbility.AMATERASU, MangekyoAbility.TSUKUYOMI);
+        Mangekyo.syncJutsu(MangekyoTestKit.data(player));
+        return player;
+    }
+
     private static int glow(SparringNinja foe) {
         var glow = foe.getEffect(net.minecraft.world.effect.MobEffects.GLOWING);
         return glow == null ? 0 : glow.getDuration();
@@ -55,7 +66,7 @@ public final class MangekyoArtsGameTests {
     @GameTest(template = "empty", batch = "noirm_arts_fire", timeoutTicks = 100)
     public static void blackFireBurnsUntilAnEyePutsItOut(GameTestHelper helper) {
         floor(helper);
-        Player player = MangekyoTestKit.user(helper, MangekyoAbility.AMATERASU, MangekyoAbility.KAGUTSUCHI);
+        Player player = MangekyoTestKit.user(helper, MangekyoAbility.AMATERASU, MangekyoAbility.TSUKUYOMI);
         Vec3 middle = helper.absoluteVec(new Vec3(1.5, 1.1, 1.5));
         helper.assertTrue(BlackFire.light(helper.getLevel(), middle, 0.4f, player) > 0 && flames(helper) > 0, "the ground catches");
         BlockPos at = new BlockPos(1, 1, 1);
@@ -71,6 +82,7 @@ public final class MangekyoArtsGameTests {
             MangekyoTestKit.cast(player, MangekyoAbility.AMATERASU, 0f);
             player.setShiftKeyDown(false);
             helper.assertTrue(flames(helper) == 0, "its own eye puts it out, ground and all");
+            helper.assertTrue(!BlackFire.isBurning(foe), "and the one who burned");
             MangekyoAbilities.reset(foe);
             foe.discard();
             TestKit.clearStrays(helper);
@@ -79,22 +91,32 @@ public final class MangekyoArtsGameTests {
     }
 
     @GameTest(template = "empty", batch = "noirm_arts_kagu", timeoutTicks = 60)
-    public static void kagutsuchiThrowsSpearsAndRaisesThorns(GameTestHelper helper) {
+    public static void blackFireTakesShapes(GameTestHelper helper) {
         TestKit.clearStrays(helper, 28);
-        Player player = MangekyoTestKit.user(helper, MangekyoAbility.AMATERASU, MangekyoAbility.KAGUTSUCHI);
+        ServerPlayer player = burner(helper);
         SparringNinja foe = foe(helper, 2.5f, 1.5f);
         face(player, foe);
         float health = foe.getHealth();
-        MangekyoTestKit.cast(player, MangekyoAbility.KAGUTSUCHI, 0f);
+        ShinobiData data = MangekyoTestKit.data(player);
+        var id = MangekyoAbility.AMATERASU.jutsu();
+        helper.assertTrue(EyeWheel.pick(player, id, 1) != JutsuCaster.Result.OK, "a spear has to be learned first");
+        data.eyes().arts().setFire(FlameShape.CALL.needs());
+        MangekyoTestKit.fill(data);
+        helper.assertTrue(EyeWheel.pick(player, id, 1) == JutsuCaster.Result.OK, "then the wheel's rim throws it");
         helper.runAfterDelay(6, () -> {
             helper.assertTrue(foe.getHealth() < health && BlackFire.isBurning(foe), "the spear strikes and burns");
-            MangekyoTestKit.cast(player, MangekyoAbility.KAGUTSUCHI, 1f);
-            helper.assertTrue(MangekyoArts.hasThorns(player), "held, it raises thorns");
-            float before = player.getHealth();
+            for (int t = 0; t < 400; t++) {
+                data.jutsu().tickCooldowns();
+            }
+            MangekyoTestKit.fill(data);
+            helper.assertTrue(EyeWheel.pick(player, id, 2) == JutsuCaster.Result.OK && MangekyoArts.hasThorns(player), "or raises thorns");
             BlackFire.douse(foe);
-            player.invulnerableTime = 0;
-            player.hurt(player.damageSources().mobAttack(foe), 6f);
-            helper.assertTrue(before - player.getHealth() < 6f && BlackFire.isBurning(foe), "who strikes through them burns, and strikes softer");
+            Player bare = MangekyoTestKit.user(helper, MangekyoAbility.AMATERASU, MangekyoAbility.TSUKUYOMI); // (no spawn protection)
+            MangekyoArts.raiseThorns(bare, 40);
+            float before = bare.getHealth();
+            bare.hurt(bare.damageSources().mobAttack(foe), 6f);
+            helper.assertTrue(before - bare.getHealth() < 6f && BlackFire.isBurning(foe), "who strikes through them burns, and strikes softer");
+            MangekyoArts.reset(bare);
             MangekyoAbilities.reset(foe);
             MangekyoArts.reset(player);
             foe.discard();
@@ -247,6 +269,64 @@ public final class MangekyoArtsGameTests {
         helper.assertTrue(JutsuCaster.casting(player) == null && MangekyoArts.spheres(player) == 1, "until it's full, then it goes by itself");
         MangekyoArts.reset(player);
         TestKit.clearStrays(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "noirm_arts_lasting", timeoutTicks = 420)
+    public static void aPlayersFireNeverDies(GameTestHelper helper) {
+        floor(helper);
+        TestKit.clearStrays(helper, 28);
+        ServerPlayer player = burner(helper);
+        SparringNinja other = foe(helper, 0.5f, 2.5f);
+        BlockPos mine = new BlockPos(1, 1, 1), theirs = new BlockPos(2, 1, 2);
+        helper.assertTrue(BlackFire.light(helper.getLevel(), Vec3.atCenterOf(helper.absolutePos(mine)), 0.2f, player) > 0, "lit");
+        helper.assertTrue(BlackFire.light(helper.getLevel(), Vec3.atCenterOf(helper.absolutePos(theirs)), 0.2f, other) > 0, "a ninja's, beside it");
+        FlameLedger ledger = FlameLedger.get(helper.getLevel());
+        helper.assertTrue(ledger.lasts(helper.absolutePos(mine)) && !ledger.lasts(helper.absolutePos(theirs)), "only the player's lasts");
+        FlameLedger again = FlameLedger.read(ledger.save(new net.minecraft.nbt.CompoundTag()));
+        helper.assertTrue(player.getUUID().equals(again.owner(helper.absolutePos(mine))), "and the world remembers whose it is");
+        helper.runAfterDelay(360, () -> {
+            helper.assertBlockPresent(NoirmBlocks.BLACK_FLAMES.get(), mine);
+            helper.assertBlockNotPresent(NoirmBlocks.BLACK_FLAMES.get(), theirs);
+            player.moveTo(player.getX() + 60, player.getY(), player.getZ());
+            helper.assertTrue(BlackFire.putOutOwn(helper.getLevel(), player) >= 1, "called back from far away");
+            helper.assertBlockNotPresent(NoirmBlocks.BLACK_FLAMES.get(), mine);
+            other.discard();
+            TestKit.clearStrays(helper);
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = "empty", batch = "noirm_arts_oldeyes")
+    public static void oldKagutsuchiEyesHoldTheFireNow(GameTestHelper helper) {
+        var eyes = new com.noirm.dojutsu.EyeData();
+        eyes.setMangekyo(true);
+        eyes.setAbilities(MangekyoAbility.AMATERASU, MangekyoAbility.KAGUTSUCHI);
+        var saved = eyes.save();
+        var now = new com.noirm.dojutsu.EyeData();
+        now.load(saved);
+        helper.assertTrue(now.left() == MangekyoAbility.AMATERASU && now.right() == MangekyoAbility.TSUKUYOMI, "the second eye sees the red moon");
+        helper.assertTrue(now.arts().fire() >= FlameShape.CALL.needs(), "and the shapes aren't lost");
+        eyes.setAbilities(MangekyoAbility.KAGUTSUCHI, MangekyoAbility.KAMUI);
+        now.load(eyes.save());
+        helper.assertTrue(now.left() == MangekyoAbility.AMATERASU, "alone, it is the fire itself");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "noirm_arts_first")
+    public static void theFirstPowerFiresByItself(GameTestHelper helper) {
+        TestKit.clearStrays(helper, 28);
+        ServerPlayer player = burner(helper);
+        ShinobiData data = MangekyoTestKit.data(player);
+        net.minecraft.world.entity.monster.Zombie foe = helper.spawnWithNoFreeWill(net.minecraft.world.entity.EntityType.ZOMBIE, 2.5f, 1f, 2.5f);
+        float chakra = data.getChakra();
+        var fired = FirstLight.fire(player, data);
+        helper.assertTrue(fired != null && !fired.equals(Mangekyo.SUSANOO), "one of the eyes answers: " + fired);
+        helper.assertTrue(data.getChakra() == chakra && data.eyes().strain() == 0, "for nothing");
+        helper.assertTrue(FirstLight.fire(player, data) == null, "only once");
+        MangekyoAbilities.reset(foe);
+        BlackFire.putOutOwn(helper.getLevel(), player);
+        foe.discard();
         helper.succeed();
     }
 }

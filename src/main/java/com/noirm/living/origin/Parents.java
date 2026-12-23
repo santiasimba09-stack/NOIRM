@@ -294,10 +294,12 @@ public final class Parents {
                 if (x < LivingData.num("chronicle.parent_killed_chance", 0.06f)) {
                     p.state = LifeStory.ParentState.DEAD;
                     WorldNews.tell(player, NewsTier.REGIONAL, "living.news.parent_killed", p.name);
+                    com.noirm.heart.Heart.hate(player, com.noirm.heart.Heart.FAMILY_DIED, "family_died");
                     changed = true;
                     count++;
                 } else if (x < LivingData.num("chronicle.parent_hurt_chance", 0.25f)) {
                     hurt(player, p, today);
+                    com.noirm.heart.Heart.hate(player, com.noirm.heart.Heart.HOME_ATTACKED, "home_attacked");
                     changed = true;
                     count++;
                 }

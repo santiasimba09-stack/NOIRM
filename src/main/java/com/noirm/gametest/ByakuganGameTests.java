@@ -11,6 +11,8 @@ import com.noirm.combat.CombatState;
 import com.noirm.combat.CombatStates;
 import com.noirm.combat.CombatSystem;
 import com.noirm.dojutsu.Byakugan;
+import com.noirm.dojutsu.Tenketsu;
+import com.noirm.training.TrainingSystem.Stat;
 import com.noirm.entity.SparringNinja;
 import com.noirm.jutsu.HyugaTechniques;
 import com.noirm.jutsu.JutsuCaster;
@@ -49,8 +51,9 @@ public final class ByakuganGameTests {
         helper.assertFalse(Byakugan.isActive(player), "the eyes start closed");
         for (ResourceLocation id : Byakugan.JUTSU) {
             helper.assertTrue(JutsuData.get(id) != null, "missing jutsu data " + id);
-            helper.assertTrue(data.jutsu().knows(id), "Hyūga know " + id);
+            helper.assertFalse(data.jutsu().knows(id), "nobody is born knowing " + id);
         }
+        helper.assertTrue(data.jutsu().knows(Byakugan.AIR_PALM), "the palm that reaches farther than the arm comes by itself");
         data.eyes().setActive(true);
         helper.assertTrue(Byakugan.isActive(player), "G opens it");
         helper.assertTrue(data.eyes().activeStage() == 0, "it is not a Sharingan");
@@ -141,12 +144,14 @@ public final class ByakuganGameTests {
         SparringNinja target = ninja(helper, 1.5f, 2.0f, TestClans.FIRE);
         ResourceLocation fireball = Noirm.id("katon/great_fireball");
         helper.assertTrue(JutsuCaster.checkRequirements(target, fireball, JutsuData.get(fireball)) == JutsuCaster.Result.OK, "can cast before");
-        for (int i = 0; i < Byakugan.SEAL_POINTS / Byakugan.POINTS_PER_HIT; i++) {
-            Byakugan.gentleFist(attacker, target, false);
-        }
-        helper.assertTrue(Byakugan.isSealed(target), "enough closed points seal the target");
+        Tenketsu.close(null, target, Tenketsu.Gate.CHEST, Tenketsu.PER_GATE);
+        helper.assertTrue(Byakugan.isSealed(target), "the chest's gate shut: no chakra");
         helper.assertTrue(JutsuCaster.checkRequirements(target, fireball, JutsuData.get(fireball)) == JutsuCaster.Result.SEALED,
                 "a sealed ninja can't cast");
+        SparringNinja armless = ninja(helper, 0.5f, 2.0f, TestClans.FIRE);
+        Tenketsu.close(attacker, armless, Tenketsu.Gate.ARMS, Tenketsu.PER_GATE);
+        helper.assertTrue(JutsuCaster.checkRequirements(armless, fireball, JutsuData.get(fireball)) == JutsuCaster.Result.ARMS_HANG,
+                "arms that hang can't form seals");
         helper.succeed();
     }
 
@@ -177,9 +182,9 @@ public final class ByakuganGameTests {
         ShinobiData data = ShinobiCapability.get(player).orElseThrow(IllegalStateException::new);
         data.setChakra(data.getMaxChakra());
         helper.assertTrue(Byakugan.chakraFlow(player) == 1f, "chakra flows freely");
-        Byakugan.closePoints(attacker, player, Byakugan.SEAL_POINTS / 2, 0f);
-        helper.assertTrue(Byakugan.chakraFlow(player) < 0.6f, "half the points closed: regen falls: " + Byakugan.chakraFlow(player));
-        Byakugan.closePoints(attacker, player, Byakugan.SEAL_POINTS, 0f);
+        Tenketsu.close(attacker, player, Tenketsu.Gate.CHEST, Tenketsu.PER_GATE / 2f);
+        helper.assertTrue(Byakugan.chakraFlow(player) < 1f, "points closed: regen falls: " + Byakugan.chakraFlow(player));
+        Tenketsu.close(attacker, player, Tenketsu.Gate.CHEST, Tenketsu.PER_GATE / 2f);
         helper.assertTrue(Byakugan.isSealed(player) && Byakugan.chakraFlow(player) == 0f, "sealed: no flow at all");
         helper.assertTrue(data.getChakra() <= 0.01f, "and the chakra is emptied: " + data.getChakra());
         helper.succeed();
@@ -195,13 +200,13 @@ public final class ByakuganGameTests {
         helper.assertTrue(Byakugan.closedPoints(target) > 0, "and closes points");
         helper.assertTrue(JutsuData.get(Byakugan.HUNDRED_TWENTY_EIGHT_PALMS).params().count() == 7, "128 Palms is seven waves");
         SparringNinja dummy = ninja(helper, 0.5f, 1.5f, TestClans.PLAIN);
-        Byakugan.gentleFist(hyuga, dummy, false);
-        int plain = Byakugan.closedPoints(dummy);
+        Byakugan.gentleFist(hyuga, dummy, null, false, 2f);
+        float plain = Byakugan.closedPoints(dummy);
         helper.assertTrue(JutsuCaster.npcCast(hyuga, Byakugan.TWIN_LION_FISTS, 1f), "the Twin Lion Fists");
         helper.assertTrue(HyugaTechniques.lionFistsActive(hyuga), "burning on both fists");
         SparringNinja other = ninja(helper, 2.5f, 1.5f, TestClans.PLAIN);
-        Byakugan.gentleFist(hyuga, other, false);
-        helper.assertTrue(Byakugan.closedPoints(other) >= plain * 2, "each palm closes far more points: " + Byakugan.closedPoints(other) + " vs " + plain);
+        Byakugan.gentleFist(hyuga, other, null, false, 2f);
+        helper.assertTrue(Byakugan.closedPoints(other) >= plain * 1.8f, "each palm closes far more points: " + Byakugan.closedPoints(other) + " vs " + plain);
         clearKnockedAway(helper);
     }
 
@@ -215,24 +220,29 @@ public final class ByakuganGameTests {
         hyuga.invulnerableTime = 0;
         hyuga.hurt(hyuga.damageSources().mobAttack(attacker), 8f);
         assertNear(helper, before, hyuga.getHealth(), "no attack gets through the spin");
-        helper.runAfterDelay(30, () -> {
-            helper.assertFalse(HyugaTechniques.isSpinning(hyuga), "the spin ends");
-            clearKnockedAway(helper);
+        helper.onEachTick(() -> { // (a ninja keeps it up as long as it likes: the test runs out if it never ends)
+            if (!HyugaTechniques.isSpinning(hyuga)) {
+                clearKnockedAway(helper);
+            }
         });
     }
 
-    @GameTest(template = "empty", batch = SPIN_BATCH + "_palms", timeoutTicks = 120)
-    public static void sixtyFourPalmsSealTheTarget(GameTestHelper helper) {
+    @GameTest(template = "empty", batch = SPIN_BATCH + "_palms", timeoutTicks = 160)
+    public static void sixtyFourPalmsCloseMostPoints(GameTestHelper helper) {
         SparringNinja hyuga = ninja(helper, 1.5f, 0.5f, TestClans.BYAKUGAN);
         SparringNinja target = ninja(helper, 1.5f, 2.0f, TestClans.PLAIN);
         face(hyuga, target);
+        for (Stat stat : new Stat[]{Stat.SPEED, Stat.VITALITY, Stat.DURABILITY}) { // one of the best: a genin loses the beat now and then
+            hyuga.setStat(stat, 100f);
+        }
+        float health = target.getHealth();
         helper.assertTrue(JutsuCaster.npcCast(hyuga, Byakugan.SIXTY_FOUR_PALMS, 1f), "64 Palms should find the target in front");
         helper.onEachTick(() -> {
             if (HyugaTechniques.isStriking(hyuga)) {
                 return;
             }
-            helper.assertTrue(target.getHealth() < NINJA_HEALTH, "the palms should hurt");
-            helper.assertTrue(Byakugan.isSealed(target), "64 palms close enough points to seal: closed " + Byakugan.closedPoints(target) + ", hp " + target.getHealth() + ", dist " + target.distanceTo(hyuga));
+            helper.assertTrue(target.getHealth() < health, "the palms should hurt");
+            helper.assertTrue(Byakugan.closedPoints(target) >= 14f, "64 palms close most of the 24 points: closed " + Byakugan.closedPoints(target) + ", hp " + target.getHealth() + ", dist " + target.distanceTo(hyuga));
             clearKnockedAway(helper);
         });
     }

@@ -177,6 +177,224 @@
       "noirm:power/exhale_3"
     ]
   },
+  "fist.palm": {
+    "subtitle": "subtitles.noirm.fist.palm",
+    "sounds": [
+      {
+        "name": "noirm:fist/palm_1",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "noirm:fist/palm_2",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "noirm:fist/palm_3",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "noirm:fist/palm_4",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "fist.palm_heavy": {
+    "subtitle": "subtitles.noirm.fist.palm_heavy",
+    "sounds": [
+      {
+        "name": "noirm:fist/palm_heavy_1",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "noirm:fist/palm_heavy_2",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "noirm:fist/palm_heavy_3",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "fist.gate_shut": {
+    "subtitle": "subtitles.noirm.fist.gate_shut",
+    "sounds": [
+      {
+        "name": "noirm:fist/gate_shut_1",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "noirm:fist/gate_shut_2",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "noirm:fist/gate_shut_3",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "fist.last_point": {
+    "subtitle": "subtitles.noirm.fist.last_point",
+    "sounds": [
+      {
+        "name": "noirm:fist/last_point_1",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "noirm:fist/last_point_2",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "fist.trigram_full": {
+    "subtitle": "subtitles.noirm.fist.trigram_full",
+    "sounds": [
+      {
+        "name": "noirm:fist/trigram_full_1",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "noirm:fist/trigram_full_2",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "fist.field": {
+    "subtitle": "subtitles.noirm.fist.field",
+    "sounds": [
+      {
+        "name": "noirm:fist/field_1",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "noirm:fist/field_2",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "fist.rotation": {
+    "subtitle": "subtitles.noirm.fist.rotation",
+    "sounds": [
+      {
+        "name": "noirm:fist/rotation_1",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "noirm:fist/rotation_2",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "noirm:fist/rotation_3",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "fist.blades": {
+    "subtitle": "subtitles.noirm.fist.blades",
+    "sounds": [
+      {
+        "name": "noirm:fist/blades_1",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "noirm:fist/blades_2",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "noirm:fist/blades_3",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "noirm:fist/blades_4",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "fist.lions": {
+    "subtitle": "subtitles.noirm.fist.lions",
+    "sounds": [
+      {
+        "name": "noirm:fist/lions_1",
+        "attenuation_distance": 32
+      },
+      {
+        "name": "noirm:fist/lions_2",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "fist.lion_bite": {
+    "subtitle": "subtitles.noirm.fist.lion_bite",
+    "sounds": [
+      {
+        "name": "noirm:fist/lion_bite_1",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "noirm:fist/lion_bite_2",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "noirm:fist/lion_bite_3",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "fist.gentle_gate": {
+    "subtitle": "subtitles.noirm.fist.gentle_gate",
+    "sounds": [
+      {
+        "name": "noirm:fist/gentle_gate_1",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "noirm:fist/gentle_gate_2",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "noirm:fist/gentle_gate_3",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "eye.sun_wakes": {
+    "subtitle": "subtitles.noirm.eye.sun_wakes",
+    "sounds": [
+      {
+        "name": "noirm:eye/sun_wakes_1",
+        "attenuation_distance": 48
+      },
+      {
+        "name": "noirm:eye/sun_wakes_2",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "eye.seal_closes": {
+    "subtitle": "subtitles.noirm.eye.seal_closes",
+    "sounds": [
+      {
+        "name": "noirm:eye/seal_closes_1",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "noirm:eye/seal_closes_2",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "eye.seal_opens": {
+    "subtitle": "subtitles.noirm.eye.seal_opens",
+    "sounds": [
+      {
+        "name": "noirm:eye/seal_opens_1",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "noirm:eye/seal_opens_2",
+        "attenuation_distance": 24
+      }
+    ]
+  },
   "weapon.throw": {
     "subtitle": "subtitles.noirm.weapon.throw",
     "sounds": [

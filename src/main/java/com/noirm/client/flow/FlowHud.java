@@ -75,6 +75,7 @@ public final class FlowHud {
         return switch (resource) {
             case "hunger" -> stage >= 2 ? 0x5A0010 : stage == 1 ? 0xC0101A : base;
             case "flow" -> stage >= 1 ? 0xE8F6FF : base;
+            case "trigram" -> stage >= 1 ? 0xFFFFFF : base;
             default -> base;
         };
     }
@@ -92,7 +93,7 @@ public final class FlowHud {
     }
 
     static int modeColour(String resource) {
-        return "flow".equals(resource) ? 0xBFE8FF : 0xE03030;
+        return "flow".equals(resource) || "trigram".equals(resource) ? 0xBFE8FF : 0xE03030;
     }
 
     /** Clears the state when leaving a world. */

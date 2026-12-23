@@ -75,13 +75,7 @@ public final class PowerKeys {
             return;
         }
         ClientPowers.tick();
-        while (SHARINGAN.consumeClick()) {
-            if (minecraft.player.isShiftKeyDown() && com.noirm.client.eyes.ClientGrowth.hasScreen()) {
-                minecraft.setScreen(new com.noirm.client.eyes.EyesScreen());
-            } else {
-                NoirmNetwork.sendToServer(new PowerPackets.TogglePower(PowerPackets.Toggle.SHARINGAN));
-            }
-        }
+        // (the Sharingan's own key: client/eyes/GazeWheel, which tells a tap from a hold)
         while (EYES_SCREEN.consumeClick()) {
             minecraft.setScreen(new com.noirm.client.eyes.EyesScreen());
         }

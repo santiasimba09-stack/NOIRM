@@ -30,10 +30,11 @@ public final class GenjutsuPackets {
      * You are caught: draw scene {@code id} ({@code json} is its definition) for {@code ticks}.
      * {@code casterId} is who cast it; ({@code ax, ay, az}) where you stood; ({@code dx, dy, dz}) a
      * second spot the scene uses (where the false image stands), NaN if none; {@code allies} the ids
-     * of your allies close by (Kotoamatsukami shows them as enemies).
+     * of your allies close by (Kotoamatsukami shows them as enemies); ({@code wx, wy, wz}) the one thing in it that
+     * is wrong (find it to wake), NaN if there is none.
      */
     public record Scene(String id, String json, int ticks, int casterId, double ax, double ay, double az,
-                        double dx, double dy, double dz, int[] allies) {
+                        double dx, double dy, double dz, int[] allies, double wx, double wy, double wz) {
         public void encode(FriendlyByteBuf buf) {
             buf.writeUtf(id);
             buf.writeUtf(json, 32000);
@@ -46,11 +47,15 @@ public final class GenjutsuPackets {
             buf.writeDouble(dy);
             buf.writeDouble(dz);
             buf.writeVarIntArray(allies);
+            buf.writeDouble(wx);
+            buf.writeDouble(wy);
+            buf.writeDouble(wz);
         }
 
         public static Scene decode(FriendlyByteBuf buf) {
             return new Scene(buf.readUtf(), buf.readUtf(32000), buf.readVarInt(), buf.readVarInt(), buf.readDouble(), buf.readDouble(),
-                    buf.readDouble(), buf.readDouble(), buf.readDouble(), buf.readDouble(), buf.readVarIntArray(64));
+                    buf.readDouble(), buf.readDouble(), buf.readDouble(), buf.readDouble(), buf.readVarIntArray(64),
+                    buf.readDouble(), buf.readDouble(), buf.readDouble());
         }
 
         public void handle(Supplier<NetworkEvent.Context> context) {

@@ -28,7 +28,7 @@ import java.util.WeakHashMap;
  */
 public final class JutsuCaster {
     /** What can stop a cast. Each has a message ({@code message.noirm.jutsu.<name>}). */
-    public enum Result { OK, EMPTY_SLOT, UNKNOWN, COOLDOWN, NO_CHAKRA, NO_NATURE, NEEDS_DOJUTSU, NEEDS_CLOAK, BUSY, SEALED, NEEDS_GATE, TOO_HURT, TOO_DEMANDING, NOT_CLAN, NEEDS_HOUND, NEEDS_COLONY, DRAINED, NEEDS_ARM, NO_SEALS, PHASED }
+    public enum Result { OK, EMPTY_SLOT, UNKNOWN, COOLDOWN, NO_CHAKRA, NO_NATURE, NEEDS_DOJUTSU, NEEDS_CLOAK, BUSY, SEALED, NEEDS_GATE, TOO_HURT, TOO_DEMANDING, NOT_CLAN, NEEDS_HOUND, NEEDS_COLONY, DRAINED, NEEDS_ARM, NO_SEALS, PHASED, ARMS_HANG, NO_TARGET }
 
     /**
      * A jutsu in progress: hand seals before a TAP jutsu (or an NPC's cast) fires, or a CHARGE or
@@ -283,9 +283,22 @@ public final class JutsuCaster {
 
     // ------------------------------------------------------------ players
 
-    /** A jutsu key went down or up. */
+    /** The jutsu whose key a player is holding down right now (a tap jutsu that stays while held: the Rotation). */
+    private static final Map<LivingEntity, ResourceLocation> HELD = com.noirm.data.BodyMaps.weak();
+
+    /** Is {@code player} holding the key of {@code id}? */
+    static boolean keyHeld(Player player, ResourceLocation id) {
+        return id.equals(HELD.get(player));
+    }
+
+    /** As the caster would cast {@code id} right now. */
+    static JutsuContext context(LivingEntity caster, ResourceLocation id, JutsuDefinition def) {
+        return new JutsuContext(caster, id, def, power(caster, id, def), 1f);
+    }
+
     public static Result onKey(Player player, int slot, boolean pressed) {
         if (!pressed) {
+            HELD.remove(player);
             Casting casting = CASTING.get(player);
             if (casting != null && casting.slot == slot && !casting.firesAfterSeals) {
                 release(player, casting);
@@ -297,6 +310,9 @@ public final class JutsuCaster {
             return Result.UNKNOWN;
         }
         ResourceLocation id = data.jutsu().slot(slot);
+        if (id != null) {
+            HELD.put(player, id);
+        }
         Result result = tryStart(player, data, id, slot);
         if (result != Result.OK) {
             player.displayClientMessage(Component.translatable("message.noirm.jutsu." + result.name().toLowerCase(java.util.Locale.ROOT)), true);
@@ -359,7 +375,7 @@ public final class JutsuCaster {
         }
         float paid = player.getAbilities().instabuild ? 0f : cost;
         if (def.cast() == CastType.TAP) {
-            int seals = com.noirm.run.RunRules.sealless(player) ? 0 // the Sealless gift: no seals at all
+            int seals = com.noirm.run.RunRules.sealless(player) || com.noirm.dojutsu.EyeFight.sameSeals(player, id) ? 0 // the Sealless gift: no seals at all
                     : com.noirm.master.MasterPerks.sealTicks(player, sealPhaseTicks(id, def)); // Swift Seals: faster hands
             if (seals == 0) {
                 execute(player, id, def, 1f); // no seals, or a reflex jutsu: at once
@@ -375,6 +391,7 @@ public final class JutsuCaster {
             int sealTicks = seals == null ? 0 : com.noirm.master.MasterPerks.sealTicks(player, seals.ticks());
             Casting casting = new Casting(id, def, slot, paid, false, 1f, sealTicks);
             CASTING.put(player, casting);
+            com.noirm.dojutsu.Izanagi.warn(player, def.behavior());
             if (seals != null) {
                 startSeals(player, id, casting, sealTicks); // this jutsu's own seals
             } else {
@@ -662,7 +679,7 @@ public final class JutsuCaster {
     // ------------------------------------------------------------ shared
 
     /** The caster's hands: seals while charging or channelling, a push on release (players and ninjas alike). */
-    static void castAnimation(LivingEntity caster, String name, int ticks) {
+    public static void castAnimation(LivingEntity caster, String name, int ticks) {
         castAnimation(caster, com.noirm.Noirm.id(name), ticks);
     }
 
@@ -697,6 +714,7 @@ public final class JutsuCaster {
             return;
         }
         runBehavior(caster, id, def, charge, true, 0);
+        com.noirm.dojutsu.EyeFight.eyeJutsuUsed(caster, id);
         afterCast(caster, id, def);
         if (com.noirm.workshop.JutsuDesign.isCreation(id)) {
             com.noirm.workshop.Workshop.backlash(caster, id); // a strong creation tears at its user
@@ -774,6 +792,9 @@ public final class JutsuCaster {
         if (com.noirm.dojutsu.kamui.Kamui.isKamuiPhased(caster) && !com.noirm.dojutsu.MangekyoAbility.KAMUI_PHASE.equals(id)) {
             return Result.PHASED; // half in the other dimension: only the phase itself answers (docs/WAVE_EYES.md)
         }
+        if (Byakugan.armsHang(caster) && !def.quick() && !com.noirm.run.RunRules.sealless(caster)) {
+            return Result.ARMS_HANG; // the arms' chakra points are closed: no hand seals
+        }
         if (Byakugan.isSealed(caster) || com.noirm.traits.PerkEffects.chakraSealed(caster)) {
             return Result.SEALED;
         }
@@ -821,6 +842,9 @@ public final class JutsuCaster {
         }
         if (com.noirm.workshop.Workshop.castBlocker(caster, id) != null) {
             return Result.TOO_DEMANDING; // a creation heavier than your Reserves, CTL and mastery can carry
+        }
+        if (caster instanceof Player && !HyugaTechniques.hasTarget(caster, def)) {
+            return Result.NO_TARGET; // nobody for the palms: nothing is spent
         }
         return Result.OK;
     }
@@ -969,13 +993,20 @@ public final class JutsuCaster {
         if (com.noirm.dojutsu.MangekyoAbility.KAMUI_PHASE.equals(id) && com.noirm.dojutsu.kamui.Kamui.isKamuiPhased(caster)) {
             return 0f; // turning solid again is free: only going intangible costs (docs/WAVE_EYES.md)
         }
-        float gaze = Sharingan.GENJUTSU.equals(id) && com.noirm.dojutsu.TomoeTree.rank(caster, com.noirm.dojutsu.EyeGrowth.Branch.HYPNOSIS) >= 2
+        float gaze = Sharingan.GENJUTSU.equals(id) && com.noirm.dojutsu.TomoeTree.has(caster, com.noirm.dojutsu.EyeSkill.DEEP_GAZE)
                 ? com.noirm.dojutsu.TomoeTree.GENJUTSU_COST : 1f;
+        gaze *= com.noirm.dojutsu.EyeFight.twinCost(caster, id);
         float cost = gaze * def.chakraCost() * (1.5f - 0.5f * affinity(caster, id, def)) * com.noirm.training.Supplementary.costMultiplier(caster);
         if (caster instanceof Player player) {
             ShinobiData data = ShinobiCapability.get(player).orElse(null);
             if (data != null) {
                 cost *= masterySaving(data.jutsu().masteryLevel(id));
+                if (data.jutsu().isCopied(id) && com.noirm.dojutsu.TomoeTree.has(player, com.noirm.dojutsu.EyeSkill.STEADY_HANDS)) {
+                    cost *= com.noirm.dojutsu.TomoeTree.COPIED_COST;
+                }
+                if (com.noirm.dojutsu.Mangekyo.isMangekyoJutsu(id) && com.noirm.dojutsu.TomoeTree.has(player, com.noirm.dojutsu.EyeSkill.DRY_EYES)) {
+                    cost *= com.noirm.dojutsu.TomoeTree.DRY_COST;
+                }
                 if (!com.noirm.workshop.JutsuDesign.isCreation(id)) {
                     cost *= com.noirm.arts.ShapeTraining.canonCost(data, def); // a shape you've trained
                 }
@@ -1004,7 +1035,9 @@ public final class JutsuCaster {
         }
         int mastery = caster instanceof Player player
                 ? ShinobiCapability.get(player).map(d -> d.jutsu().masteryLevel(id)).orElse(0) : 0;
-        return Math.round(def.cooldown() * masterySaving(mastery));
+        float rest = com.noirm.dojutsu.Mangekyo.isMangekyoJutsu(id) && com.noirm.dojutsu.TomoeTree.has(caster, com.noirm.dojutsu.EyeSkill.SECOND_LIGHT)
+                ? com.noirm.dojutsu.TomoeTree.SECOND_LIGHT : 1f;
+        return Math.round(def.cooldown() * masterySaving(mastery) * rest);
     }
 
     private static boolean isClanNature(ShinobiData data, JutsuDefinition def) {

@@ -3,5 +3,5 @@
   "requires": { "dojutsu": "byakugan", "stage": 1 },
   "chakra_cost": 0, "chakra_free": true, "max_mastery": 10, "cooldown": 900,
   "unlock": { "after": "noirm:byakugan/sixty_four_palms", "mastery": 3 },
-  "params": { "duration": 300 }
+  "params": { "duration": 400 }
 }

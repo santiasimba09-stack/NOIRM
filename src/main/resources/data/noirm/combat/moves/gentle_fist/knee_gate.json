@@ -1,0 +1,25 @@
+{
+  "animation": "noirm:gentle_fist_knee_gate",
+  "timing": {
+    "windup": 8,
+    "active": 2,
+    "recovery": 6,
+    "cancel_after": 3
+  },
+  "hit": {
+    "damage": 3.9,
+    "posture": 16,
+    "range": 2.8,
+    "arc": 120,
+    "knockback": 0.1,
+    "hitstun": 13,
+    "hitstop": 3,
+    "shake": 0.45,
+    "pierce": 0.6
+  },
+  "flow": {
+    "from": "circle",
+    "weight": "break",
+    "to": "field"
+  }
+}

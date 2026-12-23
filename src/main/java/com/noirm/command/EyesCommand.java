@@ -3,7 +3,11 @@ package com.noirm.command;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import com.noirm.genjutsu.PlantedThought;
+import com.noirm.dojutsu.MangekyoTransplant;
+import com.noirm.dojutsu.MangekyoAbility;
 import com.noirm.dojutsu.EyeGrowth;
+import com.noirm.dojutsu.EyeSkill;
 import com.noirm.dojutsu.Sharingan;
 import com.noirm.dojutsu.SharinganAwakening;
 import com.noirm.dojutsu.TomoeMoments;
@@ -12,6 +16,8 @@ import com.noirm.Noirm;
 import com.noirm.dojutsu.Byakugan;
 import com.noirm.dojutsu.EyeData;
 import com.noirm.dojutsu.Mangekyo;
+import com.noirm.heart.Heart;
+import com.noirm.heart.HeartData;
 import com.noirm.player.PowerVisuals;
 import com.noirm.player.ShinobiData;
 import net.minecraft.ChatFormatting;
@@ -44,7 +50,24 @@ public final class EyesCommand {
                 .then(Commands.literal("shock").requires(s -> s.hasPermission(Cmd.CHEATS))
                         .then(Commands.argument("seconds", IntegerArgumentType.integer(0, 600)).executes(ctx ->
                                 shock(ctx.getSource(), IntegerArgumentType.getInteger(ctx, "seconds")))))
-                .then(moment())));
+                .then(heart())
+                .then(moment())
+                .then(thought())
+                .then(crow())
+                .then(Commands.literal("duel").requires(s -> s.hasPermission(Cmd.CHEATS)).executes(ctx -> duel(ctx.getSource())))));
+    }
+
+    /** Locks eyes with the nearest ninja whose Sharingan can hold yours. */
+    private static int duel(CommandSourceStack source) throws CommandSyntaxException {
+        ServerPlayer player = Cmd.player(source);
+        Cmd.data(source).eyes().setActive(true);
+        com.noirm.entity.SparringNinja foe = player.level().getEntitiesOfClass(com.noirm.entity.SparringNinja.class, player.getBoundingBox().inflate(16),
+                n -> n.isAlive() && com.noirm.genjutsu.EyeDuel.would(n, player)).stream().min(java.util.Comparator.comparingDouble(player::distanceToSqr)).orElse(null);
+        if (foe == null) {
+            return Cmd.fail(source, "command.noirm.eyes.duel.none");
+        }
+        com.noirm.genjutsu.EyeDuel.begin(foe, player, com.noirm.dojutsu.Sharingan.GENJUTSU);
+        return 1;
     }
 
     private static LiteralArgumentBuilder<CommandSourceStack> tree() {
@@ -53,11 +76,95 @@ public final class EyesCommand {
                     TomoeTree.reset(Cmd.data(ctx.getSource()));
                     return tree(ctx.getSource());
                 }));
-        for (EyeGrowth.Branch branch : EyeGrowth.Branch.values()) {
-            tree.then(Commands.literal(branch.key()).executes(ctx -> TomoeTree.take(Cmd.data(ctx.getSource()), branch) ? tree(ctx.getSource())
+        for (EyeSkill skill : EyeSkill.values()) {
+            tree.then(Commands.literal(skill.key()).executes(ctx -> TomoeTree.take(Cmd.data(ctx.getSource()), skill) ? tree(ctx.getSource())
                     : Cmd.fail(ctx.getSource(), "command.noirm.eyes.tree.no")));
         }
+        tree.then(Commands.literal("all").requires(s -> s.hasPermission(Cmd.CHEATS)).executes(ctx -> {
+            ShinobiData data = Cmd.data(ctx.getSource());
+            for (EyeSkill skill : EyeSkill.values()) {
+                data.eyes().growth().learn(skill);
+            }
+            data.markPowersDirty();
+            return tree(ctx.getSource());
+        }));
         return tree;
+    }
+
+    /** What the heart carries: set hatred or love, or send it down a path (docs/WAVE_BOTH_EYES.md). */
+    private static LiteralArgumentBuilder<CommandSourceStack> heart() {
+        LiteralArgumentBuilder<CommandSourceStack> node = Commands.literal("heart").requires(s -> s.hasPermission(Cmd.CHEATS));
+        for (boolean hate : new boolean[] {true, false}) {
+            node.then(Commands.literal(hate ? "hate" : "love").then(Commands.argument("amount", IntegerArgumentType.integer(0, 100)).executes(ctx -> {
+                ShinobiData data = Cmd.data(ctx.getSource());
+                int amount = IntegerArgumentType.getInteger(ctx, "amount");
+                if (hate) {
+                    data.eyes().heart().setHate(amount);
+                } else {
+                    data.eyes().heart().setLove(amount);
+                }
+                return heart(ctx.getSource(), data);
+            })));
+        }
+        for (HeartData.Path path : HeartData.Path.values()) {
+            node.then(Commands.literal(path.name().toLowerCase(java.util.Locale.ROOT)).executes(ctx -> {
+                ShinobiData data = Cmd.data(ctx.getSource());
+                if (path == HeartData.Path.DARK) {
+                    Heart.fall(Cmd.player(ctx.getSource()));
+                } else {
+                    data.eyes().heart().setPath(path);
+                    com.noirm.heart.Standing.of(ctx.getSource().getLevel()).setOutcast(Cmd.player(ctx.getSource()).getUUID(), false);
+                }
+                return heart(ctx.getSource(), data);
+            }));
+        }
+        return node;
+    }
+
+    private static int heart(CommandSourceStack source, ShinobiData data) throws CommandSyntaxException {
+        HeartData heart = data.eyes().heart();
+        com.noirm.training.TrainingSystem.applyReserves(data);
+        data.markPowersDirty();
+        Heart.show(Cmd.player(source));
+        source.sendSuccess(() -> Component.translatable("command.noirm.eyes.heart", Math.round(heart.hate()), Math.round(heart.love()), heart.path().name().toLowerCase(java.util.Locale.ROOT)), false);
+        return 1;
+    }
+
+    /** One of Kotoamatsukami's hidden thoughts, planted by yourself in yourself; {@code lift} shows the truth. */
+    private static LiteralArgumentBuilder<CommandSourceStack> thought() {
+        LiteralArgumentBuilder<CommandSourceStack> node = Commands.literal("thought").requires(s -> s.hasPermission(Cmd.CHEATS));
+        for (PlantedThought.Rule rule : PlantedThought.Rule.values()) {
+            node.then(Commands.literal(rule.key()).executes(ctx -> {
+                ServerPlayer player = Cmd.player(ctx.getSource());
+                java.util.List<net.minecraft.resources.ResourceLocation> ids = PlantedThought.forgettable(player);
+                PlantedThought.plant(player, player, rule, rule == PlantedThought.Rule.FORGET && !ids.isEmpty() ? ids.get(0) : null);
+                return 1; // nothing is said: that's the point
+            }));
+        }
+        return node.then(Commands.literal("lift").executes(ctx -> {
+            ServerPlayer player = Cmd.player(ctx.getSource());
+            if (PlantedThought.rule(player) == null) {
+                return Cmd.fail(ctx.getSource(), "command.noirm.eyes.thought.none");
+            }
+            PlantedThought.lift(player, true);
+            return 1;
+        }));
+    }
+
+    private static LiteralArgumentBuilder<CommandSourceStack> crow() {
+        LiteralArgumentBuilder<CommandSourceStack> node = Commands.literal("crow").requires(s -> s.hasPermission(Cmd.CHEATS))
+                .then(Commands.literal("sharingan").executes(ctx -> crow(ctx.getSource(), null)));
+        for (MangekyoAbility ability : MangekyoAbility.values()) {
+            node.then(Commands.literal(ability.name().toLowerCase(java.util.Locale.ROOT)).executes(ctx -> crow(ctx.getSource(), ability)));
+        }
+        return node;
+    }
+
+    private static int crow(CommandSourceStack source, MangekyoAbility ability) throws CommandSyntaxException {
+        ServerPlayer player = Cmd.player(source);
+        MangekyoTransplant.EyeInfo eye = ability == null ? MangekyoTransplant.EyeInfo.sharingan(3, player.getGameProfile().getName())
+                : new MangekyoTransplant.EyeInfo(3, true, 2, ability, null, 0, 0f, player.getGameProfile().getName());
+        return com.noirm.entity.EyeCrow.has(player) || com.noirm.entity.EyeCrow.fly(player, eye, null) == null ? Cmd.fail(source, "command.noirm.eyes.crow.none") : 1;
     }
 
     private static LiteralArgumentBuilder<CommandSourceStack> moment() {
@@ -76,8 +183,9 @@ public final class EyesCommand {
     private static int tree(CommandSourceStack source) throws CommandSyntaxException {
         EyeData eyes = Cmd.data(source).eyes();
         MutableComponent text = Component.translatable("command.noirm.eyes.tree", TomoeTree.free(eyes));
-        for (EyeGrowth.Branch branch : EyeGrowth.Branch.values()) {
-            text.append(" · ").append(Component.translatable("eyetree.noirm." + branch.key())).append(" " + eyes.growth().rank(branch));
+        for (EyeSkill.Path path : EyeSkill.Path.values()) {
+            long learned = java.util.Arrays.stream(EyeSkill.values()).filter(s -> s.path() == path && eyes.growth().has(s)).count();
+            text.append(" · ").append(Component.translatable("eyetree.noirm.path." + path.key())).append(" " + learned);
         }
         source.sendSuccess(() -> text, false);
         return 1;

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Writes the unarmed moves and styles (data/noirm/combat/moves/{basic,brawler,strong_fist,gentle_fist,
-clinch,beast} and styles/{basic,brawler,strong_fist,gentle_fist,beast}.json) for the 2026-11 combat
+"""Writes the unarmed moves and styles (data/noirm/combat/moves/{basic,brawler,strong_fist,
+clinch,beast} and styles/{basic,brawler,strong_fist,beast}.json) for the 2026-11 combat
 rebuild (docs/COMBAT_DESIGN.md). Run from the repo root, then tools/animgen/gen_anims.py:
 
     python3 tools/animgen/gen_moves_unarmed.py
@@ -155,32 +155,6 @@ style("strong_fist", {"light": "strong_fist/jab", "heavy": "strong_fist/leaf_whi
                       "forward_light": "strong_fist/straight", "forward_heavy": "strong_fist/dynamic_entry",
                       "back_heavy": "strong_fist/leaf_gale", "back_light": "strong_fist/back_kick"},
       ("aggressive", "defensive", "air"), "strong_fist/counter_heel")
-
-# ------------------------------------------------------------------ Gentle Fist (Jūken)
-# String: palm > palm 2 > palm 3 > palm flurry > Twin Lion Palms (splat).
-move("gentle_fist/palm", "palm_strike", (2, 2, 4, 1), {"hitstop": 1}, {"light": "gentle_fist/palm_2", "heavy": "gentle_fist/double_palm"},
-     {"low": "gentle_fist/trigram_sweep", "defensive": "gentle_fist/back_palm"})
-move("gentle_fist/palm_2", "palm_strike_2", (2, 2, 4, 1), {"hitstop": 1}, {"light": "gentle_fist/palm_3", "heavy": "gentle_fist/double_palm"})
-move("gentle_fist/palm_3", "palm_strike_3", (2, 2, 5, 2), {"hitstop": 2},
-     {"light": "gentle_fist/palm_flurry", "heavy": "gentle_fist/double_palm"})
-move("gentle_fist/palm_flurry", "palm_flurry", (3, 3, 6, 3),
-     H(3.5, 16, 2.6, 90, 0.2, 9, 2, 0.35, pierce=0.6, chakra=8, lunge=0.2),
-     {"light": "gentle_fist/lion_palms", "heavy": "gentle_fist/rising_palm"})
-move("gentle_fist/double_palm", "double_palm", (5, 3, 9, 5), {"hitstop": 3, "guard_break": True, "ender": "splat"},
-     {"light": "gentle_fist/palm"}, {"aggressive": "gentle_fist/lion_palms"})
-move("gentle_fist/lion_palms", "lion_palms", (5, 3, 9, 5), {"hitstop": 3, "ender": "splat"}, {"light": "gentle_fist/palm"})
-move("gentle_fist/lunging_palm", "lunging_palm", (3, 2, 6, 2), {"hitstop": 2},
-     {"light": "gentle_fist/palm_2", "heavy": "gentle_fist/double_palm"})
-move("gentle_fist/rising_palm", "rising_palm", (5, 3, 9, 4), {"hitstop": 3, "ender": "launch"}, {"light": "gentle_fist/palm_2"})
-move("gentle_fist/trigram_sweep", "trigram_sweep", (5, 3, 8, 5), {"hitstop": 3}, {"light": "gentle_fist/palm"})
-move("gentle_fist/back_palm", "pivot_palm", (2, 2, 5, 2), {"hitstop": 1},
-     {"light": "gentle_fist/palm_2", "heavy": "gentle_fist/double_palm"})
-move("gentle_fist/counter_palm", "counter_palm", (1, 2, 6, 2),
-     H(3.5, 18, 2.6, 120, 0.6, 12, 3, 0.55, pierce=0.6, chakra=10), {"light": "gentle_fist/palm_2"})
-style("gentle_fist", {"light": "gentle_fist/palm", "heavy": "gentle_fist/double_palm", "launcher": "gentle_fist/rising_palm",
-                      "forward_light": "gentle_fist/lunging_palm", "forward_heavy": "gentle_fist/lion_palms",
-                      "back_light": "gentle_fist/back_palm", "back_heavy": "gentle_fist/trigram_sweep"},
-      ("aggressive", "defensive", "low"), "gentle_fist/counter_palm")
 
 # ------------------------------------------------------------------ clinch (grabs and throws)
 move("clinch/grab", "clinch_grab", (3, 3, 6, 2))

@@ -317,7 +317,7 @@ public final class ModeSystem {
         for (Active a : all(entity)) {
             m *= a.boost(a.mode().damage());
         }
-        return m;
+        return m * GentleGates.damage(entity) * com.noirm.dojutsu.SunsEye.damage(entity);
     }
 
     /** Multiplies damage taken (stacked guards multiply, never below 10% getting through). */
@@ -336,7 +336,7 @@ public final class ModeSystem {
         for (Active a : all(entity)) {
             m *= a.boost(a.mode().actionSpeed());
         }
-        return m;
+        return m * GentleGates.actionSpeed(entity);
     }
 
     /** The tier of the Eight Gates {@code entity} has open (0 = none). */

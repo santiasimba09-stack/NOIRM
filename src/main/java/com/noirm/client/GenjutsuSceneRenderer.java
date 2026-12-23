@@ -95,6 +95,9 @@ public final class GenjutsuSceneRenderer {
     private static int casterId = -1;
     private static Vec3 anchor = Vec3.ZERO;
     private static Vec3 decoy;
+    /** The one thing here that is wrong, and how long you have been looking at it. */
+    private static Vec3 wrong;
+    private static int stared;
     private static int[] allies = new int[0];
     private static float facing;
     private static SoundInstance drone;
@@ -127,6 +130,8 @@ public final class GenjutsuSceneRenderer {
         anchor = new Vec3(packet.ax(), packet.ay(), packet.az());
         decoy = Double.isNaN(packet.dx()) ? null : new Vec3(packet.dx(), packet.dy(), packet.dz());
         allies = packet.allies();
+        wrong = Double.isNaN(packet.wx()) ? null : new Vec3(packet.wx(), packet.wy(), packet.wz());
+        stared = 0;
         facing = minecraft.player.getYRot();
         shatterColor = GenjutsuScene.color(scene.shatter());
         stopDrone();
@@ -164,6 +169,7 @@ public final class GenjutsuSceneRenderer {
         scene = null;
         left = 0;
         fadeOut = 0;
+        under = 0;
         stopDrone();
     }
 
@@ -216,6 +222,13 @@ public final class GenjutsuSceneRenderer {
             fadeOut = FADE_OUT;
             stopDrone();
             return;
+        }
+        if (wrong != null && age > 15) {
+            boolean on = minecraft.player.getLookAngle().dot(wrong.subtract(minecraft.player.getEyePosition()).normalize()) > 0.975;
+            stared = on ? stared + 1 : Math.max(0, stared - 1);
+            if (on && stared % 6 == 1) {
+                play(net.minecraft.sounds.SoundEvents.AMETHYST_BLOCK_CHIME, 0.35f + stared * 0.02f, 0.6f + stared * 0.03f);
+            }
         }
         GenjutsuScene.Sounds sounds = scene.sounds();
         if (sounds.heartbeat() > 0 && age % sounds.heartbeat() == 1) {
@@ -557,6 +570,10 @@ public final class GenjutsuSceneRenderer {
                 case "tree" -> tree(geometry, center, figure, color, progress, t);
                 case "tendril" -> tendrils(geometry, center, figure, color, progress, t);
                 case "post" -> posts(geometry, center, figure, color);
+                case "petal" -> petals(matrix, cam, center, figure, color, t, s);
+                case "house" -> houses(geometry, center, figure, color);
+                case "lantern" -> lanterns(matrix, cam, center, figure, color, t, s, right, up);
+                case "sinking" -> sinking(matrix, cam, center, figure, color, progress, t, s);
                 default -> { }
             }
         }
@@ -566,6 +583,183 @@ public final class GenjutsuSceneRenderer {
         if (scene.swapAllies()) {
             drawAlliesAsEnemies(minecraft, pose, buffers, cam, partial, s);
         }
+        if (wrong != null && age > 15) {
+            drawWrong(buffers, matrix, cam, t, s, right, up);
+        }
+    }
+
+    // ---- what is wrong: one white crow that hangs in the air and never moves; the air cracks round it as you stare
+
+    private static void drawWrong(MultiBufferSource.BufferSource buffers, Matrix4f matrix, Vec3 cam, float t, float s, Vector3f right, Vector3f up) {
+        VertexConsumer out = buffers.getBuffer(RenderType.eyes(SpaceTimeDraw.CROW));
+        SpaceTimeDraw.billboard(out, matrix, wrong, cam, right, up, 0.95f, 0xFFFFFF, 0.9f * s, 0f, 0.5f);
+        buffers.endBatch(RenderType.eyes(SpaceTimeDraw.CROW));
+        float k = Mth.clamp(stared / 30f, 0f, 1f);
+        begin();
+        BufferBuilder b = Tesselator.getInstance().getBuilder();
+        b.begin(VertexFormat.Mode.TRIANGLES, DefaultVertexFormat.POSITION_COLOR);
+        int cracks = 9;
+        for (int i = 0; i < cracks; i++) {
+            float a = Mth.TWO_PI * i / cracks + frac(Mth.sin(i * 91.7f) * 437.5f) * 0.5f;
+            float x = 0, y = 0, long_ = (0.25f + 1.5f * k) * (0.6f + 0.6f * frac(i * 0.618f));
+            int seg = 5;
+            for (int j = 0; j < seg; j++) {
+                float bend = a + (frac(Mth.sin(i * 7.1f + j * 3.3f) * 99.1f) - 0.5f) * 1.3f;
+                float nx = x + Mth.cos(bend) * long_ / seg, ny = y + Mth.sin(bend) * long_ / seg;
+                float w = 0.02f * (1 - j / (float) seg) * (0.6f + k);
+                float ox = -Mth.sin(bend) * w, oy = Mth.cos(bend) * w;
+                float[] p = at(cam, right, up, x + ox, y + oy), q = at(cam, right, up, x - ox, y - oy), r = at(cam, right, up, nx, ny);
+                tri(b, matrix, p, shatterColor, q, shatterColor, r, 0xFFFFFF, Math.round(255 * s * (0.35f + 0.65f * k)));
+                x = nx;
+                y = ny;
+            }
+        }
+        BufferUploader.drawWithShader(b.end());
+        finish();
+    }
+
+    private static float[] at(Vec3 cam, Vector3f right, Vector3f up, float x, float y) {
+        return new float[] {(float) (wrong.x - cam.x) + right.x * x + up.x * y, (float) (wrong.y - cam.y) + right.y * x + up.y * y,
+                (float) (wrong.z - cam.z) + right.z * x + up.z * y};
+    }
+
+    private static void begin() {
+        RenderSystem.setShader(GameRenderer::getPositionColorShader);
+        RenderSystem.enableBlend();
+        RenderSystem.defaultBlendFunc();
+        RenderSystem.enableDepthTest();
+        RenderSystem.depthMask(false);
+        RenderSystem.disableCull();
+    }
+
+    private static void finish() {
+        RenderSystem.enableCull();
+        RenderSystem.depthMask(true);
+        RenderSystem.disableBlend();
+    }
+
+    // ---- falling petals: they tumble down round you, and lie still on the ground when the scene is old
+
+    private static void petals(Matrix4f matrix, Vec3 cam, Vec3 center, GenjutsuScene.Figure figure, int color, float t, float s) {
+        begin();
+        BufferBuilder b = Tesselator.getInstance().getBuilder();
+        b.begin(VertexFormat.Mode.TRIANGLES, DefaultVertexFormat.POSITION_COLOR);
+        int n = figure.count() * 14;
+        for (int i = 0; i < n; i++) {
+            float p1 = frac(Mth.sin(i * 12.9898f) * 43758.5f), p2 = frac(Mth.sin(i * 78.233f) * 12543.1f), p3 = frac(Mth.sin(i * 39.425f) * 9371.7f);
+            float fall = frac(p3 + t * (0.0035f + 0.003f * p1));
+            float angle = p1 * Mth.TWO_PI + fall * 2.2f, radius = 0.9f + figure.radius() * p2;
+            float drift = Mth.sin(t * 0.05f + i) * 0.35f;
+            float x = (float) (center.x - cam.x) + Mth.cos(angle) * radius + drift, z = (float) (center.z - cam.z) + Mth.sin(angle) * radius + drift * 0.6f;
+            float y = (float) (center.y - cam.y) + figure.height() * (1 - fall) + 0.05f;
+            float turn = t * (0.06f + 0.05f * p2) + i, tip = t * 0.08f * (p1 - 0.5f) * 3 + i * 1.7f;
+            float size = 0.07f + 0.06f * p3;
+            float ax = Mth.cos(turn) * size, ay = Mth.sin(tip) * size * 0.8f, az = Mth.sin(turn) * size;
+            float bx = -Mth.sin(turn) * size * 0.55f, by = Mth.cos(tip) * size * 0.35f, bz = Mth.cos(turn) * size * 0.55f;
+            int light = lerpColor(color, 0xFFFFFF, 0.35f * p2), dark = lerpColor(color, 0x400018, 0.35f);
+            int alpha = Math.round(235 * s * Math.min(1f, (1 - fall) * 8) * Math.min(1f, fall * 8));
+            float[] head = {x + ax, y + ay, z + az}, tail = {x - ax, y - ay, z - az};
+            tri(b, matrix, head, light, new float[] {x + bx, y + by, z + bz}, light, tail, dark, alpha);
+            tri(b, matrix, head, light, tail, dark, new float[] {x - bx, y - by, z - bz}, light, alpha);
+        }
+        BufferUploader.drawWithShader(b.end());
+        finish();
+    }
+
+    // ---- a village under a red moon: black houses round you, eaves turned up, not one window lit
+
+    private static void houses(List<float[]> out, Vec3 center, GenjutsuScene.Figure figure, int color) {
+        for (int i = 0; i < figure.count(); i++) {
+            float p1 = frac(Mth.sin(i * 12.9898f) * 43758.5f), p2 = frac(Mth.sin(i * 78.233f) * 12543.1f);
+            float a = Mth.TWO_PI * (i + 0.5f * p1) / figure.count();
+            float far = figure.radius() * (1f + 0.75f * p2);
+            Vec3 at = center.add(Mth.cos(a) * far, -0.4, Mth.sin(a) * far);
+            Vec3 out2 = new Vec3(-Mth.cos(a), 0, -Mth.sin(a)), along = new Vec3(-Mth.sin(a), 0, Mth.cos(a));
+            int floors = 1 + (int) (p1 * 2.9f);
+            float wide = 2.1f + p2 * 1.6f, y = 0;
+            for (int f = 0; f < floors; f++) {
+                float w = wide * (1 - 0.18f * f);
+                out.add(prism(at.add(0, y, 0), at.add(0, y + 2.3f, 0), w, w, lerpColor(color, 0x000000, 0.25f)));
+                y += 2.3f;
+                out.add(prism(at.add(0, y, 0), at.add(0, y + 0.95f, 0), w * 1.55f, w * 0.45f, color)); // the eaves
+                out.add(prism(at.add(along.scale(w * 1.5)).add(out2.scale(w * 0.9)).add(0, y, 0), at.add(along.scale(w * 1.85)).add(out2.scale(w * 1.1)).add(0, y + 0.45f, 0), 0.12f, 0.03f, color));
+                out.add(prism(at.add(along.scale(-w * 1.5)).add(out2.scale(w * 0.9)).add(0, y, 0), at.add(along.scale(-w * 1.85)).add(out2.scale(w * 1.1)).add(0, y + 0.45f, 0), 0.12f, 0.03f, color));
+                y += 0.55f;
+            }
+            if (i % 3 == 0) { // a line strung between two roofs
+                Vec3 over = at.add(along.scale(5)).add(0, 2.4, 0);
+                out.add(prism(at.add(0, 3.1, 0), over, 0.03f, 0.03f, color));
+            }
+        }
+    }
+
+    private static void lanterns(Matrix4f matrix, Vec3 cam, Vec3 center, GenjutsuScene.Figure figure, int color, float t, float s, Vector3f right, Vector3f up) {
+        begin();
+        BufferBuilder b = Tesselator.getInstance().getBuilder();
+        b.begin(VertexFormat.Mode.TRIANGLES, DefaultVertexFormat.POSITION_COLOR);
+        for (int i = 0; i < figure.count(); i++) {
+            float p1 = frac(Mth.sin(i * 45.164f) * 24634.6f);
+            float a = Mth.TWO_PI * i / figure.count() + p1;
+            float x = (float) (center.x - cam.x) + Mth.cos(a) * figure.radius(), z = (float) (center.z - cam.z) + Mth.sin(a) * figure.radius();
+            float y = (float) (center.y - cam.y) + figure.height() + Mth.sin(t * 0.02f + i) * 0.15f + p1;
+            // they go out one after another
+            float lit = Mth.clamp(1.6f - (age / (float) Math.max(1, total)) * 2.2f + p1, 0f, 1f) * (0.8f + 0.2f * Mth.sin(t * 0.3f + i * 3));
+            disc(b, matrix, x, y, z, right, up, 1.5f, color, Math.round(70 * s * lit), 0);
+            disc(b, matrix, x, y, z, right, up, 0.26f, lerpColor(0x1A0606, color, lit), Math.round(255 * s), Math.round(255 * s));
+        }
+        BufferUploader.drawWithShader(b.end());
+        finish();
+    }
+
+    private static void disc(BufferBuilder b, Matrix4f m, float x, float y, float z, Vector3f right, Vector3f up, float r, int color, int middle, int edge) {
+        int n = 12;
+        for (int k = 0; k < n; k++) {
+            float a0 = Mth.TWO_PI * k / n, a1 = Mth.TWO_PI * (k + 1) / n;
+            b.vertex(m, x, y, z).color(color >> 16 & 0xFF, color >> 8 & 0xFF, color & 0xFF, middle).endVertex();
+            for (float a : new float[] {a0, a1}) {
+                float cx = Mth.cos(a) * r, cy = Mth.sin(a) * r;
+                b.vertex(m, x + right.x * cx + up.x * cy, y + right.y * cx + up.y * cy, z + right.z * cx + up.z * cy)
+                        .color(color >> 16 & 0xFF, color >> 8 & 0xFF, color & 0xFF, edge).endVertex();
+            }
+        }
+    }
+
+    // ---- sinking: the black water climbs past your knees, your chest, your eyes
+
+    private static void sinking(Matrix4f matrix, Vec3 cam, Vec3 center, GenjutsuScene.Figure figure, int color, float progress, float t, float s) {
+        float level = Mth.lerp(Mth.clamp(progress * 1.25f, 0f, 1f), 0.05f, figure.height()) + Mth.sin(t * 0.05f) * 0.03f;
+        float y = (float) (center.y - cam.y) + level;
+        float cx = (float) (center.x - cam.x), cz = (float) (center.z - cam.z);
+        int glint = lerpColor(color, 0xB8C8E8, 0.55f);
+        begin();
+        BufferBuilder b = Tesselator.getInstance().getBuilder();
+        b.begin(VertexFormat.Mode.TRIANGLES, DefaultVertexFormat.POSITION_COLOR);
+        int rings = 26, seg = 40;
+        for (int i = 0; i < rings; i++) {
+            float r0 = figure.radius() * i / rings, r1 = figure.radius() * (i + 1) / rings;
+            for (int k = 0; k < seg; k++) {
+                float a0 = Mth.TWO_PI * k / seg, a1 = Mth.TWO_PI * (k + 1) / seg;
+                float[] p00 = swell(cx, y, cz, a0, r0, t), p01 = swell(cx, y, cz, a1, r0, t), p10 = swell(cx, y, cz, a0, r1, t), p11 = swell(cx, y, cz, a1, r1, t);
+                int c = lerpColor(color, glint, Mth.clamp((p00[1] - y) * 9f, 0f, 1f)), d = lerpColor(color, glint, Mth.clamp((p11[1] - y) * 9f, 0f, 1f));
+                int alpha = Math.round(225 * s * (1 - 0.5f * i / rings));
+                tri(b, matrix, p00, c, p01, c, p11, d, alpha);
+                tri(b, matrix, p00, c, p11, d, p10, d, alpha);
+            }
+        }
+        BufferUploader.drawWithShader(b.end());
+        finish();
+        if (y > 0.02f) { // under it now: everything goes dark and slow
+            under = Math.min(1f, y * 1.6f) * s;
+        } else {
+            under = 0;
+        }
+    }
+
+    private static float under;
+
+    private static float[] swell(float cx, float y, float cz, float a, float r, float t) {
+        float h = 0.05f * Mth.sin(r * 2.1f - t * 0.09f) + 0.05f * Mth.sin(a * 3 + r * 0.8f + t * 0.04f);
+        return new float[] {cx + Mth.cos(a) * r, y + h, cz + Mth.sin(a) * r};
     }
 
     // ---- crows
@@ -874,6 +1068,16 @@ public final class GenjutsuSceneRenderer {
             int ink = Math.round(200 * s) << 24 | 0x050208;
             graphics.fillGradient(0, 0, width, edge, ink, 0);
             graphics.fillGradient(0, height - edge, width, height, 0, ink);
+            if (under > 0.01f) {
+                graphics.fill(0, 0, width, height, Math.round(170 * under) << 24 | 0x02050C);
+            }
+            if (wrong != null && age > 30 && age < 110) {
+                net.minecraft.network.chat.Component hint = net.minecraft.network.chat.Component.translatable("screen.noirm.genjutsu.wrong");
+                int a = Math.round(200 * s * Math.min(1f, Math.min((age - 30) / 15f, (110 - age) / 15f)));
+                if (a > 8) {
+                    graphics.drawString(Minecraft.getInstance().font, hint, (width - Minecraft.getInstance().font.width(hint)) / 2, height * 3 / 4, a << 24 | 0xE8DCD8, true);
+                }
+            }
             if (scene.timeScale() < 1f) {
                 counter(graphics, width, s);
             }

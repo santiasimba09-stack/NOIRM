@@ -1,0 +1,23 @@
+{
+    "blend": { "func": "add", "srcrgb": "srcalpha", "dstrgb": "1-srcalpha", "srcalpha": "one", "dstalpha": "one" },
+    "vertex": "noirm:noirm_giant_over",
+    "fragment": "noirm:noirm_giant_over",
+    "attributes": [ "Position" ],
+    "samplers": [ { "name": "Giant" }, { "name": "GiantDepth" } ],
+    "uniforms": [
+        { "name": "Tint", "type": "float", "count": 3, "values": [ 1.0, 0.3, 0.2 ] },
+        { "name": "Time", "type": "float", "count": 1, "values": [ 0.0 ] },
+        { "name": "DepthK", "type": "float", "count": 2, "values": [ -0.1, -1.0 ] },
+        { "name": "Pixel", "type": "float", "count": 2, "values": [ 0.001, 0.001 ] },
+        { "name": "Anchor", "type": "float", "count": 2, "values": [ 0.5, 0.5 ] },
+        { "name": "Block", "type": "float", "count": 1, "values": [ 20.0 ] },
+        { "name": "Lift", "type": "float", "count": 2, "values": [ 0.0, 1.0 ] },
+        { "name": "Flames", "type": "float", "count": 1, "values": [ 1.0 ] },
+        { "name": "Ink", "type": "float", "count": 1, "values": [ 1.0 ] },
+        { "name": "Size", "type": "float", "count": 1, "values": [ 1.0 ] },
+        { "name": "User", "type": "float", "count": 3, "values": [ 0.0, 0.0, 0.0 ] },
+        { "name": "UserUp", "type": "float", "count": 3, "values": [ 0.0, 1.0, 0.0 ] },
+        { "name": "Window", "type": "float", "count": 1, "values": [ 0.0 ] },
+        { "name": "Lens", "type": "float", "count": 2, "values": [ 1.0, 1.0 ] }
+    ]
+}

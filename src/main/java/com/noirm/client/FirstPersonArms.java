@@ -101,6 +101,7 @@ public final class FirstPersonArms {
         model.leftArm.render(poseStack, buffers.getBuffer(type), light, OverlayTexture.NO_OVERLAY);
         item(model, player, HumanoidArm.RIGHT, player.getMainHandItem(), poseStack, buffers, light);
         item(model, player, HumanoidArm.LEFT, player.getOffhandItem(), poseStack, buffers, light);
+        com.noirm.client.eyes.HyugaLayer.firstPerson(model, poseStack, buffers, player, partial); // lion heads over the fists
         poseStack.popPose();
     }
 

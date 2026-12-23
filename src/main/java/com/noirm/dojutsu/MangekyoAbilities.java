@@ -34,7 +34,6 @@ import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.ProjectileImpactEvent;
 import net.minecraftforge.event.entity.living.LivingAttackEvent;
 import net.minecraftforge.event.entity.living.LivingChangeTargetEvent;
-import net.minecraftforge.event.entity.living.LivingDeathEvent;
 import net.minecraftforge.event.entity.living.LivingEvent;
 import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -68,38 +67,52 @@ public final class MangekyoAbilities {
     public static final double KAMUI_NPC_RANGE = 10;
     public static final float KAMUI_NPC_DAMAGE = 6f;
     public static final float KAMUI_NPC_POSTURE = 30f;
-    /** Izanagi: extra strain when it actually rewrites a death (the eye pays for it). */
-    public static final float IZANAGI_TRIGGER_STRAIN = 20f;
-    /** Izanagi restores at least this share of max health. */
-    public static final float IZANAGI_MIN_HEALTH = 0.3f;
+    /** Giving flames a shape wears the eye this much of what lighting them does. */
+    public static final float SHAPE_STRAIN = 0.5f;
 
     private static final Vfx.Palette ILLUSION = new Vfx.Palette(0xFFE0E0, 0xD00010, 0x050000, 0x200000);
     private static final Vfx.Palette WARP = new Vfx.Palette(0xF0F0FF, 0x2A2A40, 0x050510, 0x9090C0);
 
     private record Control(LivingEntity owner, long until) {}
 
-    private record Armed(long until, float health, Vec3 pos) {}
 
     private static final Map<LivingEntity, Long> PHASED = com.noirm.data.BodyMaps.weak();
     private static final Map<Mob, Control> CONTROLLED = com.noirm.data.BodyMaps.weak();
-    private static final Map<LivingEntity, Armed> IZANAGI = com.noirm.data.BodyMaps.weak();
 
     private MangekyoAbilities() {}
 
     // ---------------------------------------------------------------- Amaterasu
 
     /**
-     * Black flames where you look: on the creature you're looking at, or on the ground there ({@link BlackFire}). Crouching,
-     * the eye that lit them puts its own out again.
+     * Black flames where you look: on the creature you're looking at, or on the ground there ({@link BlackFire}). A player's
+     * never die by themselves; crouching (or on the wheel's rim) the eye calls all of its own back. The rim also holds the
+     * shapes burning has taught them ({@link FlameShape}); a strong ninja picks one by the moment.
      */
     public static void amaterasu(JutsuContext ctx) {
         LivingEntity caster = ctx.caster();
         JutsuDefinition.Params p = ctx.params();
-        if (caster instanceof Player && EyeWheel.second(caster)) {
-            int out = BlackFire.putOut(ctx.level(), caster.position(), BlackFire.PUT_OUT_RANGE, caster);
+        String use = EyeWheel.use(caster);
+        if (caster instanceof Player && (use.equals("own_flames_out") || use.isEmpty() && EyeWheel.second(caster))) {
+            int out = BlackFire.putOutOwn(ctx.level(), caster);
             message(caster, Component.translatable(out > 0 ? "message.noirm.mangekyo.flames_out" : "message.noirm.mangekyo.no_flames"));
             return;
         }
+        FlameShape shape = caster instanceof Player ? FlameShape.of(use) : EyeTactics.shape(caster);
+        if (shape != null) {
+            if (!MangekyoArts.shape(ctx, shape)) {
+                message(caster, Component.translatable("message.noirm.mangekyo.no_flames"));
+                return;
+            }
+            Mangekyo.addStrain(caster, MangekyoAbility.AMATERASU.strain() * SHAPE_STRAIN);
+        } else {
+            burn(ctx, caster, p);
+            Mangekyo.addStrain(caster, MangekyoAbility.AMATERASU.strain());
+        }
+        glint(caster);
+        BlackFire.learn(caster, FlameShape.PER_USE);
+    }
+
+    private static void burn(JutsuContext ctx, LivingEntity caster, JutsuDefinition.Params p) {
         float dps = p.damage() * ctx.power() * Mangekyo.powerScale(caster);
         LivingEntity target = lookTarget(caster, p.range(), 8);
         Vec3 eye = caster.getEyePosition();
@@ -117,9 +130,7 @@ public final class MangekyoAbilities {
         Vfx.line(ctx.level(), eye, at, BlackFire.PALETTE, 0.12f);
         Vfx.burst(ctx.level(), Vfx.smoke(0x050008, 0.9f, 30), at, 16, 0.5, 0.03);
         Vfx.burst(ctx.level(), Vfx.glow(0x5A0A6A, 0x000000, 0.8f, 0.2f, 14), at, 6, 0.4, 0.02);
-        glint(caster);
         sound(caster, com.noirm.sound.NoirmSounds.EYE_BLACK_FIRE.get(), 1.3f, 1f);
-        Mangekyo.addStrain(caster, MangekyoAbility.AMATERASU.strain());
     }
 
     // ---------------------------------------------------------------- Tsukuyomi
@@ -291,8 +302,9 @@ public final class MangekyoAbilities {
 
     /**
      * Rewrites a will, for good: a ninja joins your crew, any other creature is yours. Once a Minecraft year (Shisui's own
-     * eye needed ten, ch. 550; config {@code eyes.kotoamatsukamiRestDays}). A player's will stays theirs: for a while their
-     * friends look like enemies to them. An NPC's holds for {@code duration} ticks.
+     * eye needed ten, ch. 550; config {@code eyes.kotoamatsukamiRestDays}). In another player it plants one thought for a week
+     * ({@link com.noirm.genjutsu.PlantedThought}); with that switched off their friends look like enemies to them for a while.
+     * An NPC's holds for {@code duration} ticks, or plants a thought too.
      */
     public static void kotoamatsukami(JutsuContext ctx) {
         LivingEntity caster = ctx.caster();
@@ -302,6 +314,17 @@ public final class MangekyoAbilities {
         if (rests > 0) {
             message(caster, Component.translatable("message.noirm.mangekyo.koto.rests", rests));
             return;
+        }
+        if (target instanceof net.minecraft.server.level.ServerPlayer victim && com.noirm.config.NoirmConfig.KOTO_PLAYERS.get()) {
+            if (caster instanceof net.minecraft.server.level.ServerPlayer player) { // nothing to see, nothing to resist: one thought
+                com.noirm.genjutsu.PlantedThought.choose(player, victim, () -> spentKoto(caster, data));
+                return;
+            }
+            if (com.noirm.genjutsu.PlantedThought.open(victim) && caster.getRandom().nextFloat() < 0.5f) {
+                com.noirm.genjutsu.PlantedThought.plantedBy(caster, victim);
+                spentKoto(caster, data);
+                return;
+            }
         }
         if (target instanceof Player player && facing(player, caster) && !Mangekyo.isActive(player)) {
             int ticks = Math.round(ctx.params().duration() * 0.25f * Mth.clamp(Mangekyo.powerScale(caster), 0.5f, 1.5f));
@@ -411,56 +434,6 @@ public final class MangekyoAbilities {
         }
     }
 
-    // ---------------------------------------------------------------- Izanagi
-
-    /**
-     * Rewrites reality for {@code duration} ticks: a death in that window doesn't happen. You're
-     * back where you cast it, with the health you had then (at least 30%). The eye pays dearly.
-     */
-    public static void izanagi(JutsuContext ctx) {
-        LivingEntity caster = ctx.caster();
-        arm(caster, ctx.params().duration());
-        Mangekyo.addStrain(caster, MangekyoAbility.IZANAGI.strain());
-        sound(caster, SoundEvents.BEACON_POWER_SELECT, 1f, 0.5f);
-    }
-
-    public static void arm(LivingEntity entity, int ticks) {
-        IZANAGI.put(entity, new Armed(entity.level().getGameTime() + ticks, entity.getHealth(), entity.position()));
-        if (entity.level() instanceof ServerLevel level) {
-            Vfx.burst(level, Vfx.ring(0xFFFFFF, 1.6f, 20), entity.getEyePosition(), 1, 0, 0);
-            Vfx.burst(level, Vfx.ring(0xD00010, 2.4f, 24), entity.position().add(0, 0.05, 0), 1, 0, 0);
-        }
-    }
-
-    public static boolean isArmed(LivingEntity entity) {
-        Armed armed = IZANAGI.get(entity);
-        return armed != null && armed.until() >= entity.level().getGameTime();
-    }
-
-    @SubscribeEvent(priority = EventPriority.HIGHEST)
-    public static void death(LivingDeathEvent event) {
-        LivingEntity entity = event.getEntity();
-        if (entity.level().isClientSide() || !isArmed(entity)) {
-            return;
-        }
-        Armed armed = IZANAGI.remove(entity);
-        event.setCanceled(true);
-        Vec3 from = entity.position();
-        entity.setHealth(Math.max(armed.health(), entity.getMaxHealth() * IZANAGI_MIN_HEALTH));
-        entity.clearFire();
-        BlackFire.douse(entity);
-        entity.teleportTo(armed.pos().x, armed.pos().y, armed.pos().z);
-        entity.setDeltaMovement(Vec3.ZERO);
-        if (entity.level() instanceof ServerLevel level) {
-            Vfx.flash(level, from.add(0, 1, 0), ILLUSION, 1.5f);
-            Vfx.burst(level, Vfx.smoke(0xF0F0F0, 0.8f, 24), from.add(0, 1, 0), 12, 0.4, 0.03);
-            Vfx.burst(level, Vfx.ring(0xFFFFFF, 3f, 20), armed.pos().add(0, 0.05, 0), 1, 0, 0);
-        }
-        sound(entity, SoundEvents.TOTEM_USE, 0.8f, 0.5f);
-        message(entity, Component.translatable("message.noirm.mangekyo.izanagi.rewritten"));
-        Mangekyo.addStrain(entity, IZANAGI_TRIGGER_STRAIN * com.noirm.dna.HashiramaCells.izanagiMultiplier(entity)); // the cells feed the eye
-    }
-
     // ---------------------------------------------------------------- ticking
 
     @SubscribeEvent
@@ -484,9 +457,6 @@ public final class MangekyoAbilities {
             if (isPhased(entity)) {
                 Vfx.burst(level, Vfx.glow(0xB0B0E0, 0x202040, 0.3f, 0.05f, 8), entity.position().add(0, entity.getBbHeight() / 2, 0), 3,
                         entity.getBbWidth() * 0.5, 0.01);
-            }
-            if (isArmed(entity)) {
-                Vfx.burst(level, Vfx.glow(0xFFFFFF, 0xD00010, 0.2f, 0.05f, 10), entity.getEyePosition(), 1, 0.2, 0);
             }
         }
     }
@@ -553,7 +523,7 @@ public final class MangekyoAbilities {
         BlackFire.douse(entity);
         MangekyoArts.reset(entity);
         PHASED.remove(entity);
-        IZANAGI.remove(entity);
+        Izanagi.forget(entity);
         if (entity instanceof Mob mob) {
             CONTROLLED.remove(mob);
         }

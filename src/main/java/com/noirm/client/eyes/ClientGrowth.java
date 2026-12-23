@@ -1,15 +1,15 @@
 package com.noirm.client.eyes;
 
-import com.noirm.dojutsu.EyeGrowth.Branch;
 import com.noirm.dojutsu.EyeGrowth.Moment;
 import com.noirm.dojutsu.EyePackets;
+import com.noirm.dojutsu.EyeSkill;
 import com.noirm.network.NoirmNetwork;
 
 import java.util.List;
 
 /** The client's copy of how its Sharingan has grown ({@link EyePackets.Growth}) and of its ledger, for the HUD and the Eyes screen. */
 public final class ClientGrowth {
-    static final EyePackets.Growth NONE = new EyePackets.Growth(0, 0, 0, new int[Branch.values().length], 0, 0, 0, false, false, 0, -1, 0);
+    static final EyePackets.Growth NONE = new EyePackets.Growth(0, 0, 0, 0L, 0, 0, 0, false, false, 0, -1, 0, 0, false);
 
     private static EyePackets.Growth now = NONE;
     private static List<EyePackets.Line> ledger = List.of();
@@ -50,16 +50,21 @@ public final class ClientGrowth {
         return (now.moments() & 1 << moment.ordinal()) != 0;
     }
 
-    static int rank(Branch branch) {
-        return now.ranks()[branch.ordinal()];
+    /** Learned, and working right now (the eyes are open). */
+    public static boolean uses(EyeSkill skill) {
+        return now.has(skill) && ClientEyes.state().active();
     }
 
     static void askLedger() {
         NoirmNetwork.sendToServer(new EyePackets.Ask(-1));
     }
 
-    static void take(Branch branch) {
-        NoirmNetwork.sendToServer(new EyePackets.Ask(branch.ordinal()));
+    static void take(EyeSkill skill) {
+        NoirmNetwork.sendToServer(new EyePackets.Ask(skill.ordinal()));
+    }
+
+    static void look(com.noirm.genjutsu.GenjutsuLook look) {
+        NoirmNetwork.sendToServer(new EyePackets.Ask(EyePackets.Ask.LOOK + look.ordinal()));
     }
 
     static void reset() {

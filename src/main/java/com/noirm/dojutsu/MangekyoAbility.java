@@ -18,8 +18,8 @@ public enum MangekyoAbility {
     /** A forbidden art, not a gift: no eyes open with it any more (it is learned at the Naka shrine); old eyes keep it. */
     IZANAGI("izanagi", 0, 3f),
     // the Mangekyō wave (docs/WAVE_MANGEKYO.md); new ones only at the end: the order is sent to clients
-    /** Sasuke's right eye: gives the black flames a shape, or puts them out. */
-    KAGUTSUCHI("kagutsuchi", 2, 4f),
+    /** Shaping black flames: a part of {@link #AMATERASU} since 0.56.0 ({@link FlameShape}); no eyes carry it alone any more. */
+    KAGUTSUCHI("kagutsuchi", 0, 4f),
     /** Shin: moves what it has marked. */
     TELEKINESIS("telekinesis", 1, 2f),
     /** Sarada (Boruto: Two Blue Vortex): spheres whose weight pulls everything in. */
@@ -81,10 +81,15 @@ public enum MangekyoAbility {
         return null;
     }
 
+    /** {@code ability} as it is today: the old Kagutsuchi is Amaterasu. */
+    public static MangekyoAbility now(MangekyoAbility ability) {
+        return ability == KAGUTSUCHI ? AMATERASU : ability;
+    }
+
     /** The loss that opened the eyes leans on what they become (the owner's question 113). */
     private int weight(Mangekyo.Route route) {
         boolean leans = switch (route) {
-            case BOND -> this == AMATERASU || this == TSUKUYOMI || this == KAGUTSUCHI;
+            case BOND -> this == AMATERASU || this == TSUKUYOMI;
             case PLAYER -> this == KOTOAMATSUKAMI || this == YASAKANI || this == TOKOYO;
             case RESOLVE -> this == KAMUI || this == YATAGARASU || this == OHIRUME;
             case COMMAND -> false;

@@ -16,4 +16,10 @@ public abstract class CameraMixin {
     private double noirm$stepBack(double distance) {
         return distance + ClientSusanoo.stepBack();
     }
+
+    /** A giant that steps onto a wall lifts its user's eyes in a stride, not in a jerk. */
+    @ModifyVariable(method = {"setPosition(DDD)V", "m_90584_(DDD)V"}, at = @At("HEAD"), argsOnly = true, ordinal = 1, remap = false, require = 0)
+    private double noirm$stride(double y) {
+        return y + ClientSusanoo.cameraStep();
+    }
 }

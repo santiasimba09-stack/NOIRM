@@ -24,9 +24,15 @@ public final class HudLayout {
 
     private HudLayout() {}
 
-    /** Top of the top-centre area (below boss bars). */
+    /** Top of the top-centre area (below boss bars, and below the strip an open Byakugan draws there). */
     public static int topCenter() {
-        return bossBottom > 0 ? bossBottom + 4 : MARGIN;
+        int strip = com.noirm.client.eyes.WhiteSightHud.stripHeight();
+        return strip > 0 ? belowBossBars() + strip + 3 : bossBottom > 0 ? bossBottom + 4 : MARGIN;
+    }
+
+    /** Right under the boss bars, or at the very top. */
+    public static int belowBossBars() {
+        return bossBottom > 0 ? bossBottom + 3 : 2;
     }
 
     /** Top of the top-right column: below the effect icons, and below boss bars when any show. */

@@ -108,9 +108,10 @@ public final class Mangekyo {
             return false;
         }
         if (entity instanceof Player player) {
-            // Susanoo (ability null) needs both eyes born to it and both still seeing.
+            // Susanoo (ability null) needs both eyes born to it and both still seeing, or a user who knows the warrior by heart.
             return ShinobiCapability.get(player).map(d -> d.eyes().isMangekyoActive()
-                    && (ability == null ? !d.eyes().isTransplanted() && d.eyes().workingEyes() == 2 : d.eyes().hasAbility(ability))).orElse(false);
+                    && (ability == null ? !d.eyes().isTransplanted() && d.eyes().workingEyes() == 2 : d.eyes().hasAbility(ability))
+                    || ability == null && Susanoo.blindly(d.eyes())).orElse(false);
         }
         return isActive(entity);
     }
@@ -157,6 +158,10 @@ public final class Mangekyo {
 
     /** How strong the abilities come out: strain weakens them, the Eternal Mangekyō strengthens them. */
     public static float powerScale(LivingEntity entity) {
+        return eyePower(entity) * com.noirm.heart.Heart.power(entity);
+    }
+
+    private static float eyePower(LivingEntity entity) {
         if (!(entity instanceof Player player)) {
             return !(entity instanceof SparringNinja ninja) ? 1f : isEternal(ninja) ? ETERNAL_POWER : strainPower(ninja.eyeStrain());
         }
@@ -164,7 +169,7 @@ public final class Mangekyo {
         if (eyes == null) {
             return 1f;
         }
-        return eyes.isEternal() ? ETERNAL_POWER : strainPower(eyes.strain());
+        return eyes.isEternal() ? ETERNAL_POWER * (TomoeTree.has(entity, EyeSkill.BOUNDLESS) ? TomoeTree.BOUNDLESS : 1f) : strainPower(eyes.strain());
     }
 
     public static float strainPower(float strain) {
@@ -202,7 +207,9 @@ public final class Mangekyo {
         EyeData eyes = data.eyes();
         float before = eyes.strain();
         boolean wasBlindLeft = eyes.isBlind(EyeSide.LEFT), wasBlindRight = eyes.isBlind(EyeSide.RIGHT);
-        float taken = amount * (eyes.isTransplanted() ? TRANSPLANT_STRAIN : 1f) * com.noirm.training.Supplementary.strainMultiplier(data)
+        float taken = amount * (eyes.isTransplanted() ? TRANSPLANT_STRAIN * (Sharingan.obeys(data) ? com.noirm.master.MasterPerks.BORROWED_STRAIN : 1f) : 1f) * com.noirm.training.Supplementary.strainMultiplier(data)
+                * (TomoeTree.has(player, EyeSkill.DRY_EYES) ? TomoeTree.DRY_EYES : 1f)
+                * (com.noirm.clanlife.NightVisits.knows(player, com.noirm.clanlife.NightVisits.Lesson.LASTING) ? com.noirm.clanlife.NightVisits.LASTING : 1f)
                 * com.noirm.traits.Perks.mult(data, com.noirm.traits.Perk.STRAIN); // the Uchiha curse; Uzumaki longevity
         for (EyeSide each : EyeSide.values()) {
             if ((side == null || side == each) && eyes.hasEye(each)) {
@@ -212,7 +219,7 @@ public final class Mangekyo {
         com.noirm.training.Supplementary.onStrain(player, data, before, taken);
         boolean oneEyeWent = !eyes.isBlind() && (eyes.isBlind(EyeSide.LEFT) && !wasBlindLeft || eyes.isBlind(EyeSide.RIGHT) && !wasBlindRight);
         if (oneEyeWent) {
-            // One eye has gone dark but the other still sees: half the sight, no Susanoo.
+            // One eye has gone dark but the other still sees: half the sight, and Susanoo only for whoever knows the warrior ({@link Susanoo#blindly}).
             EyeSide gone = eyes.isBlind(EyeSide.LEFT) && !wasBlindLeft ? EyeSide.LEFT : EyeSide.RIGHT;
             player.displayClientMessage(Component.translatable("message.noirm.eyes.one_blind." + gone.key()).withStyle(ChatFormatting.DARK_RED), false);
             if (player instanceof ServerPlayer serverPlayer) {
@@ -308,8 +315,8 @@ public final class Mangekyo {
                 Component.translatable("pattern.noirm.mangekyo." + eyes.pattern()),
                 com.noirm.dojutsu.Sharingan.jutsuName(left.jutsu()),
                 com.noirm.dojutsu.Sharingan.jutsuName(right.jutsu())).withStyle(ChatFormatting.RED));
-        moment(player, Component.translatable("title.noirm.mangekyo"), Component.translatable("subtitle.noirm.mangekyo." + route.key()),
-                eyes.susanooColor());
+        moment(player, null, null, eyes.susanooColor());
+        FirstLight.begin(player, data, route);
         return true;
     }
 
@@ -367,7 +374,7 @@ public final class Mangekyo {
             Vfx.quake(level, player.position(), 0.5f, 16);
         }
         if (player instanceof ServerPlayer serverPlayer) {
-            if (serverPlayer.connection != null) {
+            if (serverPlayer.connection != null && title != null) { // (none: the opening scene has its own)
                 serverPlayer.connection.send(new ClientboundSetTitlesAnimationPacket(10, 60, 20));
                 serverPlayer.connection.send(new ClientboundSetTitleTextPacket(title.copy().withStyle(ChatFormatting.DARK_RED)));
                 serverPlayer.connection.send(new ClientboundSetSubtitleTextPacket(subtitle));

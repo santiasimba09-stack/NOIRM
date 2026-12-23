@@ -1063,6 +1063,87 @@ def kusarigama():
 BANDAGE = Mat(0xF4EEDE, 0xDCD2BC, 0xB8AC94, 0x857A66, 0x4A4236)
 
 
+def war_fan():
+    """The clan's war fan: a tall leaf of lacquered ribs, one half dyed red, a pale crescent across it, gold rope below."""
+    cv = Canvas()
+    along(cv, (0.7, 15.3), (5.6, 10.4), [
+        (0.0, 0.16, 0.8, 0.8, metal(BRASS, 401)),
+        (0.16, 0.8, 0.62, 0.62, wrap_diamond(CLOTH, DARK_WOOD, 402)),
+        (0.8, 1.0, 0.95, 1.1, metal(BRASS, 403)),
+    ])
+
+    def at(t, s):  # t up the leaf, s across it (positive = the lower right side)
+        k = math.sqrt(0.5)
+        return 4.9 + (t + s) * k, 11.1 - (t - s) * k
+    long, wide = 13.6, 4.55
+
+    def half(t):  # broad low down, drawn to a blunt point at the top
+        x = max(0.0, min(1.0, t / long))
+        return wide * (math.sin(math.pi * x ** 0.72) ** 0.62) * (1 - 0.18 * x)
+    left = [at(long * i / 22, -half(long * i / 22)) for i in range(23)]
+    right = [at(long * i / 22, half(long * i / 22)) for i in range(22, -1, -1)]
+
+    def leaf(c):
+        k = math.sqrt(0.5)
+        du, dv = c.u - 4.9, 11.1 - c.v
+        t, s = (du + dv) * k, (du - dv) * k
+        edge = half(t) - abs(s)
+        mat = CLOTH_RED if s > 0 else CLOTH
+        fan = s / max(0.6, half(t))
+        ribs = abs((fan * 4.0) % 1.0 - 0.5)
+        col = mat.light if fan < -0.45 or 0 < fan < 0.3 else mat.mid if fan < 0.7 else mat.dark
+        moon = math.hypot(t - 7.6, s) < 2.75 and math.hypot(t - 8.75, s) > 2.35
+        if moon:
+            col = PAPER.hi if s < 0.6 else PAPER.light
+        elif ribs > 0.41:
+            col = mat.deep  # the ribs under the skin of the fan
+        if abs(s) < 0.2 and not moon:
+            col = BRASS.mid if t < 3.2 else LACQ_BLACK.dark
+        if edge < 0.62:
+            col = LACQ_BLACK.light if s < 0 and t > 4 else LACQ_BLACK.mid  # the lacquered rim
+            if s < 0 and 5.2 < t < 8.4 and edge < 0.4:
+                col = LACQ_BLACK.hi
+        return gritty(col, c.x, c.y, 404, 0.05, 0.02)
+    polygon(cv, left + right, leaf)
+    along(cv, (4.2, 12.6), (5.8, 14.9), [(0.0, 0.72, 0.42, 0.42, rope(BRASS, 405, 0.45)), (0.72, 1.0, 0.62, 0.75, flat(BRASS.dark))], curve=0.5)
+    outline(cv)
+    return cv
+
+
+def arrest_rope():
+    """A coil of red police rope with an iron hook through it."""
+    cv = Canvas()
+    for i, (cx, cy, r) in enumerate([(7.4, 8.8, 5.0), (8.0, 8.2, 4.1), (8.5, 7.7, 3.2)]):
+        def coil(c, cx=cx, cy=cy, salt=411 + i):
+            a = math.atan2(c.v - cy, c.u - cx)
+            twist = ((a * 13 / (2 * math.pi) + math.hypot(c.u - cx, c.v - cy) * 0.55) % 1.0)
+            col = CLOTH_RED.light if twist < 0.38 else CLOTH_RED.mid if twist < 0.76 else CLOTH_RED.deep
+            return gritty(col, c.x, c.y, salt, 0.08, 0.03)
+        disc(cv, cx, cy, r, coil, r_in=r - 1.25, squash=1.12)
+    along(cv, (10.4, 5.2), (14.6, 1.6), [(0.0, 1.0, 0.62, 0.5, rope(CLOTH_RED, 415, 0.9))])
+    along(cv, (3.4, 12.4), (1.3, 14.9), [(0.0, 0.45, 0.45, 0.45, rope(CLOTH_RED, 416, 0.5)), (0.45, 1.0, 0.5, 0.18, metal(DSTEEL, 417))], curve=0.6)
+    outline(cv)
+    return cv
+
+
+def write_clan_models():
+    """The war fan is as tall as its bearer; the rope is an ordinary small item."""
+    size = [1.95, 1.95, 1.35]
+    hand = {"rotation": [0, -90, 55], "translation": [0, 9.0, 1.5], "scale": size}
+    left = {"rotation": [0, 90, -55], "translation": [0, 9.0, 1.5], "scale": size}
+    first = {"rotation": [0, -90, 25], "translation": [1.13, 5.2, 1.13], "scale": [1.15, 1.15, 0.9]}
+    first_left = {"rotation": [0, 90, -25], "translation": [1.13, 5.2, 1.13], "scale": [1.15, 1.15, 0.9]}
+    models = {
+        "war_fan": {"parent": "minecraft:item/handheld", "textures": {"layer0": "noirm:item/war_fan"}, "display": {
+            "thirdperson_righthand": hand, "thirdperson_lefthand": left, "firstperson_righthand": first, "firstperson_lefthand": first_left}},
+        "arrest_rope": {"parent": "minecraft:item/generated", "textures": {"layer0": "noirm:item/arrest_rope"}},
+    }
+    for name, model in models.items():
+        with open(os.path.join(OUT, "..", "..", "models", "item", name + ".json"), "w") as f:
+            json.dump(model, f, indent=2)
+            f.write("\n")
+
+
 def bandage(mat=BANDAGE, salt=301, period=0.9):
     """Bandage wrapping: slanted overlapping strips with a dark seam."""
     def f(c):
@@ -1235,6 +1316,8 @@ ICONS = {
     "reedcutter": reedcutter,
     "gale_gunbai": gale_gunbai,
     "kusarigama": kusarigama,
+    "war_fan": war_fan,
+    "arrest_rope": arrest_rope,
     # v0.13 weapons
     "tanto": lambda: tanto(),
     "white_chakra_sabre": lambda: white_chakra_sabre(),
@@ -1303,6 +1386,7 @@ def main():
         sheet.save(out)
     write_sabre_models()
     write_mist_blade_models()
+    write_clan_models()
     print("wrote", len(images), f"textures ({N}x{N}) to", OUT)
 
 

@@ -5,6 +5,8 @@ the word on it all: "cannon like, dont hold back the power or abilities becouse 
 releases: this one is the Mangekyō and Susanoo; **E3b (0.56.0)** is genjutsu, Izanagi and Izanami, the Naka shrine and
 Uchiha life (`WAVE_UCHIHA.md`). E4 (0.57.0) is the Byakugan and the Hyūga.
 
+> **The giant below was replaced in 0.56.0** by Kagemori (five stages, a mesh from `tools/giantgen`): see `WAVE_BOTH_EYES.md` section 3.
+
 ## Susanoo, rebuilt as a model (129-150: "go crazy… stunning")
 The first three stages; the complete body and the Perfect one come later. One generated Blockbench model
 (`tools/susanoogen/gen_susanoo.py`), one shader (`rendertype_noirm_susanoo`: the user's colour, a bright rim, chakra
@@ -24,7 +26,7 @@ rising through it), drawn round the user in the world, so you stand inside it in
 - **Weapons by pattern** (137-141): see the table of patterns. The Susanoo key is the weapon's own art.
 - **Rules** (142-146): jutsu are cast from inside; crew mates within 2.5 blocks are inside too (stage 2+); a blow past
   its strength cracks it: it has its own health (60 / 140 / 260), the armour rebuilds only when raised again; genjutsu,
-  gaze and sound still pass; no pain in the cells (owner); it breaks blocks only if `eyes.susanooBreaksBlocks` (off).
+  gaze and sound still pass; no pain in the cells (owner); the first three stages break blocks only if `eyes.susanooBreaks` is `always` (since 0.56.0; the default `whole` lets the giants with legs do it).
 - **Lowering it**: crouch + its key goes down a stage; at the ribs it lets go. **Worn close** (149, Madara): hold guard
   while raising it (or crouch at stage 3): armour on your own body, stage-2 defence, half the drain, no giant blows.
 - **Colour** (147): one per user; the **colour seal** (an ink sac and four dyes, anywhere in the grid) changes it. A transplanted pair of eyes brings

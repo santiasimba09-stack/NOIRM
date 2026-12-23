@@ -37,6 +37,16 @@ public final class NoirmBlocks {
             () -> new com.noirm.dojutsu.BlackFlameBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLACK).noCollission().strength(-1f, 3600000f)
                     .lightLevel(s -> 5).sound(SoundType.WOOL).noLootTable().pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY)));
 
+    /** A straw mat (its cloth edges run along its axis), and the one in the Naka shrine that hides a way down (clanlife/NakaHall). */
+    public static final RegistryObject<Block> TATAMI = BLOCKS.register("tatami",
+            () -> new net.minecraft.world.level.block.RotatedPillarBlock(BlockBehaviour.Properties.of().mapColor(MapColor.SAND).strength(0.8f).sound(SoundType.BAMBOO_WOOD)));
+    public static final RegistryObject<Block> SEALED_TATAMI = BLOCKS.register("sealed_tatami",
+            () -> new com.noirm.clanlife.SealedTatamiBlock(BlockBehaviour.Properties.of().mapColor(MapColor.SAND).strength(-1f, 3600000f).sound(SoundType.BAMBOO_WOOD)));
+    /** The stone in the hall under the Naka shrine, that only a Sharingan reads (clanlife/NakaTabletBlock, client/clan/TabletRenderer). */
+    public static final RegistryObject<Block> NAKA_TABLET = BLOCKS.register("naka_tablet",
+            () -> new com.noirm.clanlife.NakaTabletBlock(BlockBehaviour.Properties.of().mapColor(MapColor.STONE).strength(-1f, 3600000f).noOcclusion()
+                    .sound(SoundType.DEEPSLATE).noLootTable().pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)));
+
     private NoirmBlocks() {}
 
     public static void register(IEventBus modBus) {

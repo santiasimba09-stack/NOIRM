@@ -2647,6 +2647,202 @@
     ]
    ]
   },
+  "ash_regent": {
+   "skin": [
+    [
+     "#c6a78e",
+     1
+    ]
+   ],
+   "hair_style": [
+    [
+     "long",
+     1
+    ]
+   ],
+   "hair_color": [
+    [
+     "#b9b5b2",
+     1
+    ]
+   ],
+   "eyes": [
+    [
+     "hawk",
+     1
+    ]
+   ],
+   "eye_color": [
+    [
+     "#3a3236",
+     1
+    ]
+   ],
+   "brows": [
+    [
+     "straight",
+     1
+    ]
+   ],
+   "shirt": [
+    [
+     "wrap",
+     1
+    ]
+   ],
+   "shirt_color": [
+    [
+     "#232026",
+     1
+    ]
+   ],
+   "pants": [
+    [
+     "long",
+     1
+    ]
+   ],
+   "pants_color": [
+    [
+     "#1b1a1f",
+     1
+    ]
+   ],
+   "wraps": [
+    [
+     3,
+     1
+    ]
+   ],
+   "mark": [
+    [
+     "scar_eye",
+     1
+    ]
+   ],
+   "accessory": [
+    [
+     "none",
+     1
+    ]
+   ],
+   "accessory_color": [
+    [
+     "#1f2638",
+     3
+    ],
+    [
+     "#22252b",
+     3
+    ],
+    [
+     "#3a3f48",
+     2
+    ],
+    [
+     "#2c2330",
+     1
+    ]
+   ]
+  },
+  "obito_bare": {
+   "skin": [
+    [
+     "#e0bd9c",
+     1
+    ]
+   ],
+   "hair_style": [
+    [
+     "short",
+     1
+    ]
+   ],
+   "hair_color": [
+    [
+     "#1b1a1e",
+     1
+    ]
+   ],
+   "eyes": [
+    [
+     "sharp",
+     1
+    ]
+   ],
+   "eye_color": [
+    [
+     "#2a2226",
+     1
+    ]
+   ],
+   "brows": [
+    [
+     "fierce",
+     1
+    ]
+   ],
+   "shirt": [
+    [
+     "longsleeve",
+     1
+    ]
+   ],
+   "shirt_color": [
+    [
+     "#16161a",
+     1
+    ]
+   ],
+   "pants": [
+    [
+     "long",
+     1
+    ]
+   ],
+   "pants_color": [
+    [
+     "#1c1c22",
+     1
+    ]
+   ],
+   "wraps": [
+    [
+     2,
+     1
+    ]
+   ],
+   "mark": [
+    [
+     "none",
+     1
+    ]
+   ],
+   "accessory": [
+    [
+     "none",
+     1
+    ]
+   ],
+   "accessory_color": [
+    [
+     "#1f2638",
+     3
+    ],
+    [
+     "#22252b",
+     3
+    ],
+    [
+     "#3a3f48",
+     2
+    ],
+    [
+     "#2c2330",
+     1
+    ]
+   ]
+  },
   "madara": {
    "skin": [
     [

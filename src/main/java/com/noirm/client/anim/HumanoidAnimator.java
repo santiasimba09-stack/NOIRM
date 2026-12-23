@@ -87,6 +87,7 @@ public final class HumanoidAnimator {
     private static final SkeletonPose STAGGER = staggerPose();
     /** Downed, carried and carrying (docs/WAVE_DOWNED_POLISH.md): the whole body, and the parts. */
     private static final SkeletonPose DOWNED_BODY = downedBody();
+    private static final SkeletonPose ARMS_HANG = armsHang(), KNEELING = kneeling(), HOLDS_HEAD = holdsHead();
     private static final SkeletonPose CARRIED_ON_SHOULDERS = carriedBody(true);
     private static final SkeletonPose CARRIED_ON_BACK = carriedBody(false);
     private static final SkeletonPose CARRIED_PARTS = carriedParts();
@@ -262,6 +263,8 @@ public final class HumanoidAnimator {
         float guardDownAt = Float.NEGATIVE_INFINITY;
         float staggerWeight;
         float downedWeight;
+        /** Closed points (dojutsu/Tenketsu): the arms hang, and the last one brings the body to its knees. */
+        float hangWeight, kneelWeight, clutchWeight;
         float carriedWeight;
         float carryingWeight;
         boolean carriedOnShoulders = true;
@@ -603,6 +606,12 @@ public final class HumanoidAnimator {
         }
         state.legacyWeight = approach(state.legacyWeight, legacy ? 1f : 0f, dt / LEGACY_FADE);
 
+        // Closed points: arms that hang, and the last one (0.56.0, dojutsu/Tenketsu).
+        float[] points = com.noirm.client.ClientPowers.points(entity.getId());
+        state.hangWeight = approach(state.hangWeight, points != null && points[6] > 0 ? 1f : 0f, dt / 6f);
+        state.kneelWeight = approach(state.kneelWeight, points != null && points[8] > 0 || com.noirm.client.clan.CagedBirdView.kneels(entity.getId()) ? 1f : 0f, dt / 9f);
+        state.clutchWeight = approach(state.clutchWeight, com.noirm.client.clan.CagedBirdView.holdsHead(entity.getId()) ? 1f : 0f, dt / 5f);
+
         // Down, carried, or carrying a body (docs/WAVE_DOWNED_POLISH.md).
         com.noirm.client.DownedClient.Posture posture = com.noirm.client.DownedClient.posture(entity);
         state.downedWeight = approach(state.downedWeight, posture == com.noirm.client.DownedClient.Posture.DOWNED ? 1f : 0f, dt / POSTURE_FADE);
@@ -619,7 +628,7 @@ public final class HumanoidAnimator {
         state.procedural = !lying && !entity.isPassenger() && !entity.isFallFlying() && !entity.isSwimming() && !entity.isSleeping()
                 && !entity.isAutoSpinAttack() && entity.getPose() != Pose.DYING && !entity.isInWater()
                 && !(entity instanceof Player p && p.getAbilities().flying);
-        boolean onGround = entity.onGround();
+        boolean onGround = grounded(entity);
         boolean running = state.procedural && onGround && (entity.isSprinting() || state.speed > RUN_SPEED)
                 && state.currentWeight < 0.5f && state.guardWeight < 0.5f;
         state.runWeight = approach(state.runWeight, running ? 1f : 0f, dt / RUN_FADE);
@@ -818,6 +827,9 @@ public final class HumanoidAnimator {
         }
         pose.blend(state.legacy, state.legacyWeight);
         pose.blend(STAGGER, state.staggerWeight);
+        pose.blend(ARMS_HANG, state.hangWeight);
+        pose.blend(KNEELING, state.kneelWeight);
+        pose.blend(HOLDS_HEAD, state.clutchWeight);
     }
 
     // ------------------------------------------------------------ procedural layers
@@ -980,6 +992,12 @@ public final class HumanoidAnimator {
     /** Thigh and shin length (pixels). */
     static final float SEGMENT = 6f;
 
+    /** On the ground? A body somebody switched off (someone waiting for you to answer) never finds out by itself: see what is under it. */
+    private static boolean grounded(LivingEntity entity) {
+        return entity.onGround() || entity instanceof net.minecraft.world.entity.Mob mob && mob.isNoAi()
+                && !entity.level().noCollision(entity, entity.getBoundingBox().move(0, -0.1, 0));
+    }
+
     /**
      * Keeps standing feet on the ground (two-bone IK). The animation decides where each foot goes
      * across the ground; this only makes sure a foot that should be down really is: when the body
@@ -988,7 +1006,7 @@ public final class HumanoidAnimator {
      * are left alone. Off while airborne, swimming, riding or flipping.
      */
     static void plantFeet(LivingEntity entity, State state, SkeletonPose pose, float limbAmount) {
-        if (!state.procedural || !entity.onGround() || state.airWeight > 0.5f) {
+        if (!state.procedural || !grounded(entity) || state.airWeight > 0.5f) {
             state.anchored[0] = state.anchored[1] = false;
             return;
         }
@@ -1115,6 +1133,47 @@ public final class HumanoidAnimator {
         arm(p, Bone.LEFT_ARM, 0.35f, 0f, -0.2f, 0.5f);
         p.set(Bone.RIGHT_LEG, SkeletonPose.BEND, 0.55f);
         p.set(Bone.LEFT_LEG, SkeletonPose.BEND, 0.4f);
+        return p;
+    }
+
+    /** Arms that don't answer: straight down, a little forward of the body, the shoulders gone with them. */
+    private static SkeletonPose armsHang() {
+        SkeletonPose p = new SkeletonPose();
+        arm(p, Bone.RIGHT_ARM, 0.06f, 0f, 0.05f, 0.1f);
+        arm(p, Bone.LEFT_ARM, 0.06f, 0f, -0.05f, 0.1f);
+        p.set(Bone.TORSO, SkeletonPose.BEND, 0.2f);
+        return p;
+    }
+
+    /** Both hands pressed to the forehead, bent over them (the caged bird). */
+    private static SkeletonPose holdsHead() {
+        SkeletonPose p = new SkeletonPose();
+        p.set(Bone.TORSO, SkeletonPose.RX, 0.42f);
+        p.set(Bone.TORSO, SkeletonPose.BEND, 0.5f);
+        p.set(Bone.HEAD, SkeletonPose.RX, 0.95f);
+        arm(p, Bone.RIGHT_ARM, -1.75f, -0.5f, 0.1f, 2.15f);
+        arm(p, Bone.LEFT_ARM, -1.75f, 0.5f, -0.1f, 2.15f);
+        return p;
+    }
+
+    /** On both knees, the head down, the arms hanging: the chakra is going out of them. */
+    private static SkeletonPose kneeling() {
+        SkeletonPose p = new SkeletonPose();
+        p.set(Bone.BODY, SkeletonPose.PY, -0.36f);
+        p.set(Bone.BODY, SkeletonPose.PZ, 0f);
+        p.set(Bone.TORSO, SkeletonPose.RX, 0.16f);
+        p.set(Bone.TORSO, SkeletonPose.RY, 0f);
+        p.set(Bone.TORSO, SkeletonPose.BEND, 0.34f);
+        p.set(Bone.HEAD, SkeletonPose.RX, 0.75f);
+        p.set(Bone.HEAD, SkeletonPose.RY, 0f);
+        arm(p, Bone.RIGHT_ARM, -0.42f, 0f, 0.06f, 0.12f);
+        arm(p, Bone.LEFT_ARM, -0.42f, 0f, -0.06f, 0.12f);
+        p.set(Bone.RIGHT_LEG, SkeletonPose.RX, -0.1f);
+        p.set(Bone.LEFT_LEG, SkeletonPose.RX, -0.1f);
+        p.set(Bone.RIGHT_LEG, SkeletonPose.RZ, 0.1f);
+        p.set(Bone.LEFT_LEG, SkeletonPose.RZ, -0.1f);
+        p.set(Bone.RIGHT_LEG, SkeletonPose.BEND, 1.62f);
+        p.set(Bone.LEFT_LEG, SkeletonPose.BEND, 1.62f);
         return p;
     }
 

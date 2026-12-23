@@ -72,7 +72,9 @@ public final class FireLightningGameTests {
         helper.runAfterDelay(10, () -> helper.assertTrue(enemy.getHealth() == enemy.getMaxHealth(), "nothing yet: the ash is still drifting: " + enemy.getHealth() + "/" + enemy.getMaxHealth() + " " + enemy.getLastDamageSource()));
         helper.runAfterDelay(45, () -> {
             helper.assertTrue(enemy.getHealth() < enemy.getMaxHealth() || !enemy.isAlive(), "the cloud ignites around the enemy");
-            helper.assertTrue(enemy.getRemainingFireTicks() > 0 || !enemy.isAlive(), "and sets it alight");
+            helper.assertTrue(enemy.getRemainingFireTicks() > 0 || !enemy.isAlive(), "and sets it alight: " + enemy.getHealth() + "/" + enemy.getMaxHealth()
+                    + ", " + enemy.getLastDamageSource() + ", wet " + enemy.isInWaterRainOrBubble() + ", at " + helper.relativeVec(enemy.position())
+                    + ", in " + enemy.getFeetBlockState());
             helper.assertTrue(caster.getHealth() == caster.getMaxHealth(), "the caster is never hit");
             helper.assertTrue(mate.getHealth() == mate.getMaxHealth(), "nor the crew mate");
             clearAround(helper);

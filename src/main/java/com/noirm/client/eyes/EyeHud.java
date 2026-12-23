@@ -226,11 +226,12 @@ public final class EyeHud {
             // Dormant: a plain dark eye.
             return d < 1.6f ? 0xFF0A0606 : (d > 4.4f ? 0xFF1A1010 : 0xFF2E2220);
         }
+        boolean white = com.noirm.client.ClientPowers.localFused(); // a child of both clans
         if (d > 4.6f) {
-            return 0xFF120606; // the iris rim
+            return white ? 0xFF3A345C : 0xFF120606; // the iris rim
         }
         if (d < 1.4f) {
-            return 0xFF050000;
+            return white ? 0xFFCFC6EA : 0xFF050000;
         }
         if (d > 2.4f && d < 3.4f) {
             // Tomoe: one dot per stage on the ring, turning.
@@ -241,9 +242,9 @@ public final class EyeHud {
                     return 0xFF050000;
                 }
             }
-            return 0xFFB0101A; // the faint ring the tomoe sit on
+            return white ? 0xFFD8506A : 0xFFB0101A; // the faint ring the tomoe sit on
         }
-        return 0xFFD81E24;
+        return white ? 0xFFF6F2FF : 0xFFD81E24;
     }
 
     /** A small Kamui swirl over an eye (intangible). */

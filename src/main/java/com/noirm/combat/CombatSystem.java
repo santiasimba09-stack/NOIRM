@@ -242,6 +242,12 @@ public final class CombatSystem {
         if (SealLock.blocksMelee(entity)) {
             return false; // hands busy forming seals: refused, not buffered
         }
+        if (HyugaTechniques.press(entity)) {
+            return false; // the 64 Palms: every press is a beat
+        }
+        if (com.noirm.dojutsu.SunsEye.layHand(entity)) {
+            return false; // a palm that heals (the Sun's Eye, sneaking, at a friend)
+        }
         if (com.noirm.dojutsu.Susanoo.strike(entity, input)) {
             return true; // the giant swings instead (docs/WAVE_MANGEKYO.md)
         }
@@ -1580,7 +1586,7 @@ public final class CombatSystem {
         long now = attacker.level().getGameTime();
         targetState.lastHitTaken = now;
         // Gentle Fist (Byakugan open): more posture damage, and a guard keeps out less.
-        boolean gentleFist = Byakugan.isActive(attacker);
+        boolean gentleFist = GentleFistStyle.strikes(attacker);
         Strike strike = strike(attacker, attackerState, target, targetState, move, gentleFist);
         float damage = strike.damage();
         float posture = strike.posture();
@@ -1712,7 +1718,7 @@ public final class CombatSystem {
             TrainingSystem.onHitLanded(attacker, target, hit.isHeavy(), guarded);
         }
         if (gentleFist) {
-            Byakugan.gentleFist(attacker, target, hit.isHeavy(), damage); // internal damage, closed points, chakra shut off
+            Byakugan.gentleFist(attacker, target, attackerState.moveId, hit.isHeavy(), damage); // internal damage, closed points
         }
         int hitstop = Math.min(MAX_HITSTOP, guarded ? hit.hitstop() / 2 : splatted ? hit.hitstop() + WALL_SPLAT_HITSTOP : hit.hitstop());
         MoveFlow.Weight heft = guarded || attackerState.palmBeat > 0 ? null
@@ -1794,6 +1800,10 @@ public final class CombatSystem {
         // The redesign: move mastery, the style circle, Garou's exchanges and Monster Mode (both sides).
         damage *= FlowSystem.damageMultiplier(attacker, attackerState, attackerState.moveId, move, target) * FlowSystem.damageTaken(target, targetState);
         posture *= FlowSystem.postureMultiplier(attacker, attackerState, attackerState.moveId, move, target);
+        if (com.noirm.dojutsu.EyeFight.takeOpening(attacker, target)) { // the eyes found where the guard fails
+            damage *= com.noirm.dojutsu.TomoeTree.OPENING_DAMAGE;
+            posture *= com.noirm.dojutsu.TomoeTree.OPENING_POSTURE;
+        }
         return new Strike(damage * FightCore.damage(attackerState), posture * FightCore.posture(attackerState));
     }
 
@@ -1804,7 +1814,7 @@ public final class CombatSystem {
      */
     private static void eatIt(LivingEntity attacker, CombatState attackerState, LivingEntity target, CombatState targetState, CombatMove move) {
         long now = attacker.level().getGameTime();
-        Strike strike = strike(attacker, attackerState, target, targetState, move, Byakugan.isActive(attacker));
+        Strike strike = strike(attacker, attackerState, target, targetState, move, GentleFistStyle.strikes(attacker));
         float damage = strike.damage() * FlowSystem.eatItShare(target);
         targetState.lastHitTaken = now;
         // eating it is still taking it: the blow rocks him like a guarded one (and can break him)
@@ -1911,6 +1921,7 @@ public final class CombatSystem {
                 state.dodgeCounterFrom = enemy;
             }
             CombatEffects.perfectDodge(target);
+            com.noirm.dojutsu.EyeFight.perfect(target, attacker, true);
             if (attacker instanceof LivingEntity enemy && FightCore.rank(target) >= 0) {
                 FightCore.slipped(target, state, enemy);
             }
@@ -1948,6 +1959,7 @@ public final class CombatSystem {
             recordParriedBlow(livingAttacker, attackerState, defender);
             if (defender.level().getGameTime() - defenderState.guardStartTick <= PERFECT_PARRY) {
                 MirrorStrike.read(defender, livingAttacker, attackerState);
+                com.noirm.dojutsu.EyeFight.perfect(defender, livingAttacker, false);
             }
             addPosture(livingAttacker, attackerState, PARRY_POSTURE_DAMAGE);
             if (attackerState.phase != CombatPhase.STAGGER) {
@@ -2003,6 +2015,7 @@ public final class CombatSystem {
         }
         recordParriedBlow(attacker, attackerState, defender);
         MirrorStrike.read(defender, attacker, attackerState);
+        com.noirm.dojutsu.EyeFight.perfect(defender, attacker, false);
         attackerState.perceivedBy = -1;
         attackerState.counterArmed = false;
         attackerState.counterTicks = 0;

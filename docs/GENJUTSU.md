@@ -3,6 +3,9 @@
 The owner: "make the genjutsu moves feel like a genjutsu: make a scene in the affected player or mob's
 mind, like a real genjutsu… make Body Flicker much better and more accurate."
 
+> **Since 0.56.0** genjutsu by the eyes starts from the gaze wheel, and the scenes can be broken from inside (something in them is wrong: strike it).
+> Held minds, the duel of eyes, planted thoughts and the four looks are in [`WAVE_BOTH_EYES.md`](WAVE_BOTH_EYES.md), sections 1 and 2.
+
 ## Genjutsu: a scene in the victim's mind
 
 Being caught used to be a violet tint and ink at the edges. Now the victim's own client draws a

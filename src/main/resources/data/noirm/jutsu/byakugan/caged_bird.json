@@ -1,0 +1,5 @@
+{
+  "cast": "tap", "behavior": "caged_bird", "rank": "A", "quick": true,
+  "chakra_cost": 15, "max_mastery": 1, "cooldown": 100,
+  "params": {}
+}
