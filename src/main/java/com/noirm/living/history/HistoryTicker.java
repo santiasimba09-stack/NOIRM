@@ -43,6 +43,8 @@ public final class HistoryTicker {
     private static final Map<Integer, UUID> BEASTS = new HashMap<>();
     private static final Set<Long> CAMPS = new HashSet<>();
 
+    private static boolean uchihaChecked;
+
     private HistoryTicker() {}
 
     @SubscribeEvent
@@ -64,6 +66,12 @@ public final class HistoryTicker {
             long from = Math.max(h.lastDay + 1, day - 2); // a long sleep catches up at most three days
             for (long d = from; d <= day; d++) {
                 newDay(level, d);
+            }
+        }
+        if (!uchihaChecked) { // one of them is about from the first day, in older worlds too
+            uchihaChecked = true;
+            if (com.noirm.bounty.BingoBook.get(server).entries().stream().noneMatch(e -> NamedUchiha.ROLE.equals(e.role))) {
+                NamedUchiha.newDay(level, level.getRandom());
             }
         }
         if (level.getGameTime() % 40 == 11) {
@@ -92,6 +100,7 @@ public final class HistoryTicker {
             }
         }
         Chronicle.rollDay(level, h, level.getRandom());
+        NamedUchiha.newDay(level, level.getRandom());
         com.noirm.living.origin.Parents.newDay(level, day);
         com.noirm.living.rival.Rivals.newDay(level, day);
     }

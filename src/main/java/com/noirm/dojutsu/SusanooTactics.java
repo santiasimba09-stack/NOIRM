@@ -179,7 +179,7 @@ public final class SusanooTactics {
         return ninja.chakra() >= cost && JutsuCaster.npcCast(ninja, Mangekyo.SUSANOO, 1f) && ninja.tryUseChakra(cost);
     }
 
-    private static void face(SparringNinja ninja, LivingEntity target) {
+    static void face(SparringNinja ninja, LivingEntity target) {
         Vec3 to = target.getBoundingBox().getCenter().subtract(ninja.getEyePosition());
         float yaw = (float) (Mth.atan2(to.z, to.x) * Mth.RAD_TO_DEG) - 90f;
         ninja.setYRot(yaw);

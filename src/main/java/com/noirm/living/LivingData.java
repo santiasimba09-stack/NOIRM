@@ -18,7 +18,7 @@ import java.util.TreeMap;
 
 /**
  * The living world's data ({@code data/noirm/living/}, docs/WAVE_UNIQUE.md "Part B as built"): {@code tuning.json}
- * (every number), {@code eras/*.json} (the Seven Swordsmen generations) and {@code origins/*.json}. Read as plain
+ * (every number), {@code eras/*.json} (the Seven Swordsmen generations) {@code origins/*.json} and {@code named/*.json}. Read as plain
  * JSON so a missing key falls back to the default in code ({@link #num}); reloaded by {@code /reload}.
  */
 public final class LivingData {
@@ -29,12 +29,13 @@ public final class LivingData {
     private static JsonObject tuning = new JsonObject();
     private static Map<String, JsonObject> eras = Map.of();
     private static Map<String, JsonObject> origins = Map.of();
+    private static Map<String, JsonObject> named = Map.of();
 
     private LivingData() {}
 
     static void accept(Map<ResourceLocation, JsonElement> files) {
         JsonObject t = new JsonObject();
-        Map<String, JsonObject> e = new TreeMap<>(), o = new TreeMap<>();
+        Map<String, JsonObject> e = new TreeMap<>(), o = new TreeMap<>(), n = new TreeMap<>();
         files.forEach((id, json) -> {
             if (!id.getNamespace().equals(Noirm.MOD_ID) || !json.isJsonObject()) {
                 return;
@@ -46,11 +47,14 @@ public final class LivingData {
                 e.put(path.substring(5), json.getAsJsonObject());
             } else if (path.startsWith("origins/")) {
                 o.put(path.substring(8), json.getAsJsonObject());
+            } else if (path.startsWith("named/")) {
+                n.put(path.substring(6), json.getAsJsonObject());
             }
         });
         tuning = t;
         eras = Map.copyOf(e);
         origins = Map.copyOf(o);
+        named = Map.copyOf(n);
     }
 
     /** The whole tuning file (read only). */
@@ -64,6 +68,11 @@ public final class LivingData {
 
     public static Map<String, JsonObject> origins() {
         return origins;
+    }
+
+    /** People canon knows by name who walk the world ({@code named/*.json}). */
+    public static Map<String, JsonObject> named() {
+        return named;
     }
 
     /** A number from {@code tuning.json}: {@code "section.key"} ({@code fallback} when missing or not a number). */

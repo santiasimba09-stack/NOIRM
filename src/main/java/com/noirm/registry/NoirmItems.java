@@ -65,6 +65,9 @@ public final class NoirmItems {
             () -> new com.noirm.dojutsu.SharinganEyeItem(new Item.Properties().stacksTo(1).rarity(net.minecraft.world.item.Rarity.RARE)));
     public static final RegistryObject<Item> MANGEKYO_EYES = ITEMS.register("mangekyo_eyes",
             () -> new com.noirm.dojutsu.SharinganEyeItem(new Item.Properties().stacksTo(1).rarity(net.minecraft.world.item.Rarity.EPIC)));
+    /** Gives a Susanoo the colour it was mixed in (dojutsu/ColourSealRecipe). */
+    public static final RegistryObject<Item> COLOUR_SEAL = ITEMS.register("colour_seal",
+            () -> new com.noirm.dojutsu.ColourSealItem(new Item.Properties().stacksTo(16)));
     /** A master (Might Guy unless the egg's {@code EntityTag} names another, e.g. {@code {Master:"noirm:might_guy"}}). */
     public static final RegistryObject<Item> MASTER_SPAWN_EGG = ITEMS.register("master_spawn_egg",
             () -> new ForgeSpawnEggItem(NoirmEntities.MASTER, 0x3E7A2E, 0xE07A30, new Item.Properties()));

@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "noirm:item/colour_seal",
+    "layer1": "noirm:item/colour_seal_ink"
+  }
+}

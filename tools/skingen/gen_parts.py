@@ -1165,6 +1165,36 @@ def part_eyepatch():
     return p
 
 
+def part_spiral_mask():
+    """Tobi's orange mask: every groove winds in toward the one hole, over the right eye."""
+    p = Part(tint=False)
+    orange, dark = hx("#e07a24"), hx("#1a0f0a")
+
+    def fn(f):
+        if f.name in ("back",):
+            strap = np.clip((f.Y - 3.2) * SCALE + 0.5, 0, 1) * np.clip((4.0 - f.Y) * SCALE + 0.5, 0, 1)
+            return rgb_of(tone(dark, 0.15), f.X.shape), strap
+        if f.name in ("top", "bottom"):
+            return None
+        cx, cy = A.EYE_XS[0], A.EYE_Y
+        x = f.X if f.name == "front" else (f.MX - 8 if f.name == "right" else 16 - f.MX)
+        dx, dy = x - cx, f.Y - cy
+        r = np.hypot(dx, dy)
+        turn = np.arctan2(dy, dx) / (2 * np.pi)
+        groove = np.abs(((r / 1.55 + turn) % 1.0) - 0.5) * 2                 # 1 at a groove
+        k = 0.25 - 0.95 * sstep(0.78, 1.0, groove) + 0.35 * sstep(0.35, 0.0, groove) + (grain(f, 151) - 0.5) * 0.12
+        if f.side:
+            k = k - 0.25
+            a = np.clip((f.MX - 5.2) * SCALE + 0.5, 0, 1)
+            strap = np.clip((f.Y - 3.2) * SCALE + 0.5, 0, 1) * np.clip((4.0 - f.Y) * SCALE + 0.5, 0, 1)
+            rgb = np.where(a[..., None] > 0.5, tone(orange, k), rgb_of(tone(dark, 0.15), f.X.shape))
+            return rgb, np.maximum(a, strap)
+        hole = ell(f, cx, cy + 0.05, 0.95, 0.72)
+        return tone(orange, k), 1 - hole
+    hat_paint(p, fn)
+    return p
+
+
 def part_face_bandage():
     p = Part(tint=False)
 
@@ -1656,6 +1686,109 @@ CLANS = {
         "accessory": [["glasses", 1]],
         "accessory_color": ACC_COLORS,
     },
+    # The Uchiha everyone knows (docs/WAVE_MANGEKYO.md; living/history/NamedUchiha), built from the parts we have.
+    # Itachi: long black hair tied low, the two lines under his eyes.
+    "itachi": {
+        "skin": [["#e6c6a6", 1]],
+        "hair_style": [["ponytail", 1]],
+        "hair_color": [["#17161c", 1]],
+        "eyes": [["hooded", 1]],
+        "eye_color": [["#2a2226", 1]],
+        "brows": [["thin", 1]],
+        "shirt": [["longsleeve", 1]],
+        "shirt_color": [["#1a1a20", 1]],
+        "pants": [["long", 1]],
+        "pants_color": [["#23242c", 1]],
+        "wraps": [[1, 1]],
+        "mark": [["tear_lines", 1]],
+        "accessory": [["none", 1]],
+        "accessory_color": ACC_COLORS,
+    },
+    # Shisui: short curly black hair, a wide nose bridge, an open face.
+    "shisui": {
+        "skin": [["#ddb592", 1]],
+        "hair_style": [["messy", 1]],
+        "hair_color": [["#1d1a1c", 1]],
+        "eyes": [["round", 1]],
+        "eye_color": [["#2c2428", 1]],
+        "brows": [["thick", 1]],
+        "shirt": [["longsleeve", 1]],
+        "shirt_color": [["#1c2233", 1]],
+        "pants": [["long", 1]],
+        "pants_color": [["#1a1a20", 1]],
+        "wraps": [[1, 1]],
+        "mark": [["none", 1]],
+        "accessory": [["none", 1]],
+        "accessory_color": ACC_COLORS,
+    },
+    # Obito: short black hair and the orange mask with one eye.
+    "obito": {
+        "skin": [["#e0bd9c", 1]],
+        "hair_style": [["short", 1]],
+        "hair_color": [["#1b1a1e", 1]],
+        "eyes": [["sharp", 1]],
+        "eye_color": [["#2a2226", 1]],
+        "brows": [["fierce", 1]],
+        "shirt": [["longsleeve", 1]],
+        "shirt_color": [["#16161a", 1]],
+        "pants": [["long", 1]],
+        "pants_color": [["#1c1c22", 1]],
+        "wraps": [[2, 1]],
+        "mark": [["none", 1]],
+        "accessory": [["spiral_mask", 1]],
+        "accessory_color": ACC_COLORS,
+    },
+    # Madara: a wild black mane down his back, heavy lids.
+    "madara": {
+        "skin": [["#e2c0a0", 1]],
+        "hair_style": [["wild_mane", 1]],
+        "hair_color": [["#15151b", 1]],
+        "eyes": [["hooded", 1]],
+        "eye_color": [["#241e22", 1]],
+        "brows": [["fierce", 1]],
+        "shirt": [["longsleeve", 1]],
+        "shirt_color": [["#1a1b26", 1]],
+        "pants": [["long", 1]],
+        "pants_color": [["#1a1b22", 1]],
+        "wraps": [[0, 1]],
+        "mark": [["none", 1]],
+        "accessory": [["none", 1]],
+        "accessory_color": ACC_COLORS,
+    },
+    # Izuna: the long hair tied behind him, a younger face than his brother.
+    "izuna": {
+        "skin": [["#e6c8aa", 1]],
+        "hair_style": [["high_ponytail", 1]],
+        "hair_color": [["#17171d", 1]],
+        "eyes": [["keen", 1]],
+        "eye_color": [["#2a2226", 1]],
+        "brows": [["thin", 1]],
+        "shirt": [["longsleeve", 1]],
+        "shirt_color": [["#20243a", 1]],
+        "pants": [["long", 1]],
+        "pants_color": [["#1c1d26", 1]],
+        "wraps": [[1, 1]],
+        "mark": [["none", 1]],
+        "accessory": [["none", 1]],
+        "accessory_color": ACC_COLORS,
+    },
+    # Fugaku: brown-black hair to the jaw, a stern brow.
+    "fugaku": {
+        "skin": [["#d8ae88", 1]],
+        "hair_style": [["side_bangs", 1]],
+        "hair_color": [["#2a211e", 1]],
+        "eyes": [["narrow", 1]],
+        "eye_color": [["#2c2428", 1]],
+        "brows": [["straight", 1]],
+        "shirt": [["longsleeve", 1]],
+        "shirt_color": [["#2a2e3a", 1]],
+        "pants": [["long", 1]],
+        "pants_color": [["#20222a", 1]],
+        "wraps": [[0, 1]],
+        "mark": [["none", 1]],
+        "accessory": [["none", 1]],
+        "accessory_color": ACC_COLORS,
+    },
     # Garou, the Human Monster: silver-white hair swept up in spikes, sharp golden eyes under fierce thin brows, a tight
     # black long-sleeved shirt and loose black trousers.
     "human_monster": {
@@ -1941,6 +2074,7 @@ def main():
     parts["acc_face_bandage"] = part_face_bandage()
     parts["acc_copy_face"] = part_copy_face()
     parts["acc_mouth_wraps"] = part_mouth_wraps()
+    parts["acc_spiral_mask"] = part_spiral_mask()
     parts["shirt_strap"] = part_chest_strap()
     for name, part in parts.items():
         part.save(os.path.join(OUT_DIR, name + ".png"))

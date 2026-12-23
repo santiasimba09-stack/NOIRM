@@ -222,7 +222,7 @@ public final class BingoEvents {
         }
         dress(n, clan, seeded);
         if (e.mangekyo) {
-            Legendary.giveMangekyo(n, e.seed);
+            Legendary.giveMangekyo(n, e);
         }
         n.setJutsuSeed(e.seed);
         if (e.legendary) {

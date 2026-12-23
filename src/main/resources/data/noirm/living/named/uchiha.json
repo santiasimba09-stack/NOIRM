@@ -1,0 +1,49 @@
+{
+  "_comment": "The Uchiha everyone has heard of: each walks a world once, as a bingo-book legend with their own eyes (dojutsu/MangekyoPattern by id). One is about from the first day; every day after, daily_chance that another is seen, while fewer than most_at_once are at large. strength: like any legend's (180-240).",
+  "daily_chance": 0.08,
+  "most_at_once": 2,
+  "members": [
+    {
+      "id": "itachi",
+      "given": "Itachi Uchiha",
+      "look": "itachi:1",
+      "strength": 225,
+      "bounty": 40000
+    },
+    {
+      "id": "shisui",
+      "given": "Shisui Uchiha",
+      "look": "shisui:1",
+      "strength": 215,
+      "bounty": 32000
+    },
+    {
+      "id": "obito",
+      "given": "Obito Uchiha",
+      "look": "obito:1",
+      "strength": 235,
+      "bounty": 45000
+    },
+    {
+      "id": "madara",
+      "given": "Madara Uchiha",
+      "look": "madara:1",
+      "strength": 270,
+      "bounty": 60000
+    },
+    {
+      "id": "izuna",
+      "given": "Izuna Uchiha",
+      "look": "izuna:1",
+      "strength": 210,
+      "bounty": 30000
+    },
+    {
+      "id": "fugaku",
+      "given": "Fugaku Uchiha",
+      "look": "fugaku:1",
+      "strength": 200,
+      "bounty": 30000
+    }
+  ]
+}

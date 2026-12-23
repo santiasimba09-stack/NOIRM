@@ -227,6 +227,9 @@ public final class MangekyoCommand {
         ninja.joinClan(clan);
         ninja.setSharinganStage(EyeData.MAX_STAGE);
         MangekyoNpcs.makeMangekyo(ninja, player.getRandom(), pattern == null ? MangekyoPattern.roll(player.getRandom()) : pattern);
+        if (who != null) {
+            com.noirm.living.history.NamedUchiha.dress(ninja, who);
+        }
         source.getLevel().addFreshEntity(ninja);
         return 1;
     }

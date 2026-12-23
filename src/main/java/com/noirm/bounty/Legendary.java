@@ -409,10 +409,12 @@ public final class Legendary {
     }
 
     /** Gives {@code ninja} a Mangekyō from the page's seed (the same eyes every time). */
-    static void giveMangekyo(SparringNinja ninja, long seed) {
+    static void giveMangekyo(SparringNinja ninja, BingoEntry entry) {
         ninja.setSharinganStage(3);
         if (!MangekyoNpcs.hasMangekyo(ninja)) {
-            MangekyoNpcs.makeMangekyo(ninja, RandomSource.create(seed ^ 0x5EED));
+            RandomSource random = RandomSource.create(entry.seed ^ 0x5EED);
+            var own = com.noirm.living.history.NamedUchiha.eyes(entry); // Itachi's are Itachi's
+            MangekyoNpcs.makeMangekyo(ninja, random, own != null ? own : com.noirm.dojutsu.MangekyoPattern.roll(random));
         }
     }
 }
