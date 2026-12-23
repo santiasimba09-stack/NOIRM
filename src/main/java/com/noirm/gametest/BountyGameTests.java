@@ -170,19 +170,23 @@ public final class BountyGameTests {
         BingoBook book = BingoBook.get(level.getServer());
         BlockPos area = helper.absolutePos(new BlockPos(1, 1, 1));
         BingoEntry e = book.add(level, RandomSource.create(11), false, null, area);
+        // The world's own pages lie wherever its seed put them, some within reach of this area: their rogues may turn up
+        // too, so look at our page only, and send the others back after.
+        java.util.List<BingoEntry> others = others(book, e);
         try {
-            helper.assertTrue(BingoEvents.checkNear(level, book, area.offset(400, 0, 0)) == 0, "nobody near: nobody comes");
-            helper.assertTrue(BingoEvents.body(e) == null, "not in the world");
-            helper.assertTrue(BingoEvents.checkNear(level, book, area.offset(30, 0, 20)) == 1, "a player near: they turn up");
+            BingoEvents.checkNear(level, book, area.offset(400, 0, 0));
+            helper.assertTrue(BingoEvents.body(e) == null, "nobody near: nobody comes");
+            BingoEvents.checkNear(level, book, area.offset(30, 0, 20));
             SparringNinja n = BingoEvents.body(e);
-            helper.assertTrue(n != null && n.isAlive(), "a body");
+            helper.assertTrue(n != null && n.isAlive(), "a player near: they turn up");
             helper.assertTrue(n.distanceToSqr(area.getX() + 0.5, n.getY(), area.getZ() + 0.5) <= 13 * 13, "near the area");
             helper.assertTrue(n.getDisplayName().getString().equals(e.name().getString()), "with their name: " + n.getDisplayName().getString());
             helper.assertTrue(BingoEvents.entryId(n) == e.id && e.entity.equals(n.getUUID()), "tied to the page");
             helper.assertTrue(n.clanId().equals(e.clanId) && Math.abs(n.combatSpeed() - e.strength) < 0.01f, "their clan and strength");
             helper.assertTrue(NinjaClass.of(n).ordinal() == e.code(), "the class the book shows: " + NinjaClass.of(n) + " vs " + e.code());
             helper.assertTrue(com.noirm.world.wild.WildNinjas.isRogue(n), "a rogue (hostile)");
-            helper.assertTrue(BingoEvents.checkNear(level, book, area) == 0 && BingoEvents.body(e) == n, "only one body");
+            BingoEvents.checkNear(level, book, area);
+            helper.assertTrue(BingoEvents.body(e) == n && n.isAlive(), "only one body");
             // A second body (an old one loading with its chunk) is turned away.
             SparringNinja copy = NoirmEntities.SPARRING_NINJA.get().create(level);
             copy.load(n.saveWithoutId(new CompoundTag()));
@@ -202,6 +206,7 @@ public final class BountyGameTests {
             again.discard();
         } finally {
             book.remove(e);
+            sendBack(others);
         }
         clearAround(helper);
     }
@@ -221,8 +226,7 @@ public final class BountyGameTests {
         helper.setBlock(new BlockPos(3, 2, 1), net.minecraft.world.level.block.Blocks.AIR);
         // Other bounty tests' pages may still be at large within reach of this area (it depends on the
         // batch order): their rogues may come too, so check our two pages, and send the others back after.
-        java.util.List<BingoEntry> others = book.entries().stream()
-                .filter(e -> e != legend && e != rogue && e.active() && BingoEvents.body(e) == null).toList();
+        java.util.List<BingoEntry> others = others(book, legend, rogue);
         try {
             BlockPos spawn = level.getSharedSpawnPos();
             BlockPos nearSpawn = spawn.offset(200, 0, 50);
@@ -249,12 +253,7 @@ public final class BountyGameTests {
                 }
                 book.remove(e);
             }
-            for (BingoEntry e : others) {
-                SparringNinja body = BingoEvents.body(e);
-                if (body != null) {
-                    body.discard();
-                }
-            }
+            sendBack(others);
         }
         clearAround(helper);
     }
@@ -384,13 +383,16 @@ public final class BountyGameTests {
         BingoBook book = BingoBook.get(level.getServer());
         BlockPos area = helper.absolutePos(new BlockPos(1, 1, 1));
         BingoEntry e = book.add(level, RandomSource.create(41), true, Legendary.Kind.FIRE, area);
+        java.util.List<BingoEntry> others = others(book, e);
         try {
             Player player = helper.makeMockPlayer();
             SparringNinja n = BingoEvents.spawn(level, book, e, area);
             CompoundTag saved = n.saveWithoutId(new CompoundTag());
             TestHits.land(n, n.damageSources().playerAttack(player), 1000000f); // a smoke body may dodge the first blow
             helper.assertTrue(!n.isAlive() && !e.active(), "the legend falls, the page is claimed");
-            helper.assertTrue(BingoEvents.checkNear(level, book, area) == 0 && BingoEvents.spawn(level, book, e, area) == null, "never brought back");
+            BingoEvents.checkNear(level, book, area);
+            SparringNinja back = BingoEvents.body(e);
+            helper.assertTrue((back == null || back == n) && BingoEvents.spawn(level, book, e, area) == null, "never brought back");
             book.refresh(level, RandomSource.create(8));
             helper.assertTrue(!e.active() && book.find(e.id) == e, "a refresh keeps the legend's page, crossed out");
             SparringNinja ghost = NoirmEntities.SPARRING_NINJA.get().create(level);
@@ -399,11 +401,30 @@ public final class BountyGameTests {
             helper.assertFalse(level.addFreshEntity(ghost), "an old body loading from disk is turned away");
         } finally {
             book.remove(e);
+            sendBack(others);
         }
         clearAround(helper);
     }
 
     // ------------------------------------------------------------ helpers
+
+    /**
+     * The world's own pages lie wherever its seed put them, some within reach of a test: their rogues may turn up beside
+     * ours. Take this list first, judge only your own pages, and {@link #sendBack} the rest at the end.
+     */
+    private static java.util.List<BingoEntry> others(BingoBook book, BingoEntry... mine) {
+        java.util.List<BingoEntry> ours = java.util.List.of(mine);
+        return book.entries().stream().filter(e -> !ours.contains(e) && e.active() && BingoEvents.body(e) == null).toList();
+    }
+
+    private static void sendBack(java.util.List<BingoEntry> others) {
+        for (BingoEntry e : others) {
+            SparringNinja body = BingoEvents.body(e);
+            if (body != null) {
+                body.discard();
+            }
+        }
+    }
 
     private static SparringNinja ninja(GameTestHelper helper, com.noirm.clan.Clan clan, float strength) {
         SparringNinja ninja = helper.spawnWithNoFreeWill(NoirmEntities.SPARRING_NINJA.get(), 1.5f, 1f, 1.5f);
