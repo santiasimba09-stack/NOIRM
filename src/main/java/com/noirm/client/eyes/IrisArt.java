@@ -13,7 +13,7 @@ import net.minecraft.util.Mth;
 import org.joml.Matrix4f;
 
 /** A big Sharingan drawn with triangles (smooth at any size): the iris, the ring, the pupil and its turning tomoe. */
-final class IrisArt {
+public final class IrisArt {
     private static final int SEGMENTS = 56;
 
     private IrisArt() {}
@@ -26,12 +26,12 @@ final class IrisArt {
     private static final Hue WHITE = new Hue(0xFFFFFFFF, 0xFFEFEAFB, 0xFFA8A0D2, 0xFF3A345C, 0x509088C0, 0xFFC01828, 0xFFDDD6F2, 0xFF1A1630);
 
     /** An iris of radius {@code r} with {@code tomoe} tomoe, turned by {@code spin} radians. */
-    static void sharingan(GuiGraphics g, float cx, float cy, float r, float tomoe, float spin, float alpha) {
+    public static void sharingan(GuiGraphics g, float cx, float cy, float r, float tomoe, float spin, float alpha) {
         iris(g, cx, cy, r, tomoe, spin, alpha, RED);
     }
 
     /** The local player's own: white for a child of both clans. */
-    static void mine(GuiGraphics g, float cx, float cy, float r, float tomoe, float spin, float alpha) {
+    public static void mine(GuiGraphics g, float cx, float cy, float r, float tomoe, float spin, float alpha) {
         iris(g, cx, cy, r, tomoe, spin, alpha, com.noirm.client.ClientPowers.localFused() ? WHITE : RED);
     }
 
@@ -86,7 +86,7 @@ final class IrisArt {
     }
 
     /** A ring of light (or any flat ring) between two radii. */
-    static void halo(GuiGraphics g, float cx, float cy, float r0, float r1, int inner, int outer, float alpha) {
+    public static void halo(GuiGraphics g, float cx, float cy, float r0, float r1, int inner, int outer, float alpha) {
         begin(g);
         BufferBuilder b = Tesselator.getInstance().getBuilder();
         b.begin(VertexFormat.Mode.TRIANGLES, DefaultVertexFormat.POSITION_COLOR);
@@ -96,7 +96,7 @@ final class IrisArt {
     }
 
     /** A slice of a ring from angle {@code a0} to {@code a1} (radians), shaded from the inside out, its edges a hair soft. */
-    static void wedge(GuiGraphics g, float cx, float cy, float r0, float r1, float a0, float a1, int inner, int outer, float alpha) {
+    public static void wedge(GuiGraphics g, float cx, float cy, float r0, float r1, float a0, float a1, int inner, int outer, float alpha) {
         begin(g);
         BufferBuilder b = Tesselator.getInstance().getBuilder();
         Matrix4f m = g.pose().last().pose();
@@ -124,7 +124,7 @@ final class IrisArt {
     }
 
     /** The white of an eye with lids: an almond {@code 2 w} wide, open by {@code open} (0–1). */
-    static void almond(GuiGraphics g, float cx, float cy, float w, float h, float open, int color, float alpha) {
+    public static void almond(GuiGraphics g, float cx, float cy, float w, float h, float open, int color, float alpha) {
         begin(g);
         BufferBuilder b = Tesselator.getInstance().getBuilder();
         Matrix4f m = g.pose().last().pose();
@@ -139,7 +139,7 @@ final class IrisArt {
     }
 
     /** Everything of the box {@code 2 w × 2 h} that is not the almond: the lids, over the iris. */
-    static void lids(GuiGraphics g, float cx, float cy, float w, float h, float open, int color, float alpha) {
+    public static void lids(GuiGraphics g, float cx, float cy, float w, float h, float open, int color, float alpha) {
         begin(g);
         BufferBuilder b = Tesselator.getInstance().getBuilder();
         Matrix4f m = g.pose().last().pose();
@@ -214,10 +214,10 @@ final class IrisArt {
     }
 
     /** One strand of a living iris between two points given by angle and radius, thick in the middle, bending a little on its way. */
-    record Strand(float a0, float r0, float a1, float r1, float width, int from, int to) {}
+    public record Strand(float a0, float r0, float a1, float r1, float width, int from, int to) {}
 
     /** Many strands at once (each is a curve of {@code steps} pieces). */
-    static void strands(GuiGraphics g, float cx, float cy, Iterable<Strand> all, float alpha) {
+    public static void strands(GuiGraphics g, float cx, float cy, Iterable<Strand> all, float alpha) {
         begin(g);
         BufferBuilder b = Tesselator.getInstance().getBuilder();
         Matrix4f m = g.pose().last().pose();
@@ -252,7 +252,7 @@ final class IrisArt {
     }
 
     /** A dark plate behind text, a thin line of {@code edge} above and below it. */
-    static void plate(GuiGraphics g, int x, int y, int w, int h, int edge, float alpha) {
+    public static void plate(GuiGraphics g, int x, int y, int w, int h, int edge, float alpha) {
         int dark = Theme.alpha(0xFF08040A, 0.86f * alpha), line = Theme.alpha(edge, 0.8f * alpha);
         g.fill(x + 1, y, x + w - 1, y + h, dark);
         g.fill(x, y + 1, x + 1, y + h - 1, dark);

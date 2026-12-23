@@ -88,6 +88,20 @@ public final class MangekyoWheel extends Screen implements NoirmStyled {
         NoirmNetwork.sendToServer(new EyeWheel.Press(EyeWheel.Press.HELD));
     }
 
+    /** Turned to from the wheel of paths ({@link com.noirm.client.rinnegan.PathWheel}); Tab turns back. */
+    public static void show() {
+        Minecraft.getInstance().setScreen(new MangekyoWheel());
+    }
+
+    @Override
+    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+        if (keyCode == GLFW.GLFW_KEY_TAB && com.noirm.client.rinnegan.ClientRinne.has()) {
+            Minecraft.getInstance().setScreen(new com.noirm.client.rinnegan.PathWheel());
+            return true;
+        }
+        return super.keyPressed(keyCode, scanCode, modifiers);
+    }
+
     /** The server's answer: what is on the wheel now. */
     public static void receive(EyeWheel.Shown shown) {
         if (Minecraft.getInstance().screen instanceof MangekyoWheel wheel) {
@@ -241,7 +255,7 @@ public final class MangekyoWheel extends Screen implements NoirmStyled {
         }
     }
 
-    static void glyph(GuiGraphics g, Font font, String text, float x, float y, float scale, int color, float alpha) {
+    public static void glyph(GuiGraphics g, Font font, String text, float x, float y, float scale, int color, float alpha) {
         g.pose().pushPose();
         g.pose().translate(x, y, 0);
         g.pose().scale(scale, scale, 1f);
@@ -404,9 +418,11 @@ public final class MangekyoWheel extends Screen implements NoirmStyled {
                 return;
             }
             if (KEY.isDown()) {
-                if (++held == HOLD && ClientEyes.state().mangekyo() && charging(0) < 0) {
+                boolean rings = com.noirm.client.rinnegan.ClientRinne.has() || com.noirm.client.rinnegan.ClientRinne.state().choosing();
+                if (++held == HOLD && (rings || ClientEyes.state().mangekyo()) && charging(0) < 0) {
                     opened = true;
-                    mc.setScreen(new MangekyoWheel());
+                    mc.setScreen(com.noirm.client.rinnegan.ClientRinne.has() ? new com.noirm.client.rinnegan.PathWheel()
+                            : rings ? new com.noirm.client.rinnegan.RinneChoice() : new MangekyoWheel());
                 }
                 return;
             }
@@ -431,7 +447,7 @@ public final class MangekyoWheel extends Screen implements NoirmStyled {
         @SubscribeEvent
         public static void wheelLegs(MovementInputUpdateEvent event) {
             Minecraft mc = Minecraft.getInstance();
-            if (!(mc.screen instanceof MangekyoWheel)) {
+            if (!(mc.screen instanceof MangekyoWheel || mc.screen instanceof com.noirm.client.rinnegan.PathWheel)) {
                 return;
             }
             Input in = event.getInput();

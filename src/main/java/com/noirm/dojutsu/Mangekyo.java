@@ -398,9 +398,9 @@ public final class Mangekyo {
         return ((look >> 8) & 0xFF) - 1;
     }
 
-    /** A player's look while the Mangekyō is open (else 0). */
+    /** A player's look while the Mangekyō is open (else 0); from bit 16 up, the Rinnegan's rings ({@link com.noirm.rinnegan.Rinnegan#rings}). */
     public static int look(EyeData eyes) {
-        return eyes.isMangekyoActive() ? look(eyes.pattern(), eyes.isEternal() ? eyes.donorPattern() : -1) : 0;
+        return (eyes.isMangekyoActive() ? look(eyes.pattern(), eyes.isEternal() ? eyes.donorPattern() : -1) : 0) | com.noirm.rinnegan.Rinnegan.look(eyes);
     }
 
     static float clampStrain(float strain) {

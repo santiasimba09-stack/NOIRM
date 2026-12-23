@@ -51,7 +51,9 @@ public final class AwakeningScene {
      * {@code bloom}, the view comes back at {@code back}, the scene ends at {@code length}, its title at {@code title}.
      */
     private enum Cut {
-        FIRST(480, 710, 1130, 1500, 3800), TOMOE(120, 420, 1350, 1750, 3900), PATTERN(700, 1500, 4300, 4900, 7600);
+        FIRST(480, 710, 1130, 1500, 3800), TOMOE(120, 420, 1350, 1750, 3900), PATTERN(700, 1500, 4300, 4900, 7600),
+        /** The Rinnegan ({@link com.noirm.client.rinnegan.RinneOpening} draws it). */
+        RINGS(200, 700, 7600, 8600, 12200);
 
         final int open, bloom, back, length, title;
 
@@ -109,7 +111,22 @@ public final class AwakeningScene {
             aim(mc, 1f);
             mc.setCameraEntity(lens);
         }
-        mc.player.playSound(SoundEvents.WARDEN_HEARTBEAT, (1f) * com.noirm.client.eyes.EyeVolume.scale(), 0.7f);
+        if (!packet.why().isEmpty()) {
+            mc.player.playSound(SoundEvents.WARDEN_HEARTBEAT, (1f) * com.noirm.client.eyes.EyeVolume.scale(), 0.7f);
+        }
+    }
+
+    /** The Rinnegan's dawn: the same cut to the face, and what happens in the eye is {@link com.noirm.client.rinnegan.RinneOpening}'s. */
+    public static void startRings() {
+        start(new EyePackets.Opened(3, ""));
+        if (scene != null) {
+            cut = Cut.RINGS;
+        }
+    }
+
+    /** How long the Rinnegan's scene has run (ms), -1 while it doesn't. */
+    public static long rings() {
+        return scene == null || cut != Cut.RINGS ? -1 : age();
     }
 
     private static long age() {
@@ -134,7 +151,7 @@ public final class AwakeningScene {
 
     /** A cut to open eyes whose tomoe turn (a new one is growing, or a pattern is forming). */
     public static boolean turning() {
-        return lens != null && playing() && cut != Cut.FIRST;
+        return lens != null && playing() && cut != Cut.FIRST && cut != Cut.RINGS;
     }
 
     /** The pattern that is forming. */
@@ -177,15 +194,21 @@ public final class AwakeningScene {
     }
 
     static float blur() {
+        if (cut == Cut.RINGS) {
+            return 0f;
+        }
         long t = age();
         return t < cut.open ? 0.5f : t < cut.back ? 0.5f * Math.max(0f, 1 - (t - cut.open) / 90f) : 0.85f;
     }
 
     static float grey() {
-        return playing() ? 1f : 0f;
+        return playing() && cut != Cut.RINGS ? 1f : 0f;
     }
 
     static float beat() {
+        if (cut == Cut.RINGS) {
+            return 0f;
+        }
         long t = age();
         if (cut == Cut.PATTERN && t >= SET) {
             return Mth.clamp(1 - (t - SET) / 420f, 0f, 1f);
@@ -196,7 +219,7 @@ public final class AwakeningScene {
     /** The red ring's radius in screen heights; below 0 before it starts. */
     static float ring() {
         long t = age();
-        return t < cut.back ? -1f : (t - cut.back) / (float) (cut.length - cut.back) * 1.35f;
+        return t < cut.back || cut == Cut.RINGS ? -1f : (t - cut.back) / (float) (cut.length - cut.back) * 1.35f;
     }
 
     private static void release() {
@@ -251,8 +274,8 @@ public final class AwakeningScene {
             return;
         }
         long t = age();
-        if (cut == Cut.PATTERN && canStop(mc)) { // everything stops, then slowly finds its speed again
-            float back = Mth.clamp((t - cut.back) / (float) (FULL_SPEED - cut.back), 0f, 1f);
+        if ((cut == Cut.PATTERN || cut == Cut.RINGS) && canStop(mc)) { // everything stops, then slowly finds its speed again
+            float back = Mth.clamp((t - cut.back) / (float) (cut == Cut.RINGS ? 2600 : FULL_SPEED - cut.back), 0f, 1f);
             if (t < cut.back) {
                 TimeFlow.set(0f);
             } else if (back < 1f) {
@@ -268,7 +291,7 @@ public final class AwakeningScene {
             fired = true;
             NoirmNetwork.sendToServer(new EyePackets.Ask(EyePackets.Ask.FIRST_POWER));
         }
-        if (t >= cut.open && !struck) {
+        if (t >= cut.open && !struck && cut != Cut.RINGS) {
             struck = true;
             mc.player.playSound(SoundEvents.WARDEN_HEARTBEAT, (1f) * com.noirm.client.eyes.EyeVolume.scale(), 1.1f);
             mc.player.playSound(com.noirm.sound.NoirmSounds.SHARINGAN.get(), 1f, 1f);
@@ -313,6 +336,10 @@ public final class AwakeningScene {
             int bar = Math.round(h * 0.11f * Mth.clamp(t / 140f, 0f, 1f));
             g.fill(0, 0, w, bar, 0xFF000000);
             g.fill(0, h - bar, w, h, 0xFF000000);
+        }
+        if (cut == Cut.RINGS) {
+            com.noirm.client.rinnegan.RinneOpening.draw(g, w, h, t, cut.bloom, cut.back, cut.length, cut.title);
+            return;
         }
         int bloom = cut.bloom; // first the eyes themselves, then the great iris
         if (cut == Cut.PATTERN && t >= bloom && t < cut.length) {

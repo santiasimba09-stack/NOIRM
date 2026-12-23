@@ -52,6 +52,7 @@ public final class EyeHud {
             });
             pattern(g, x, y, s, EyeSide.RIGHT, t);
             pattern(g, x + W + GAP, y, s, EyeSide.LEFT, t);
+            com.noirm.client.rinnegan.RinneHud.eyes(g, x, y, W, H, GAP, partialTick);
         }
         ClientSusanoo.State giant = ClientSusanoo.of(mc.player.getId());
         if (giant != null) {

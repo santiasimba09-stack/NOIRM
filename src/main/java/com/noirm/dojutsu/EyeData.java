@@ -97,6 +97,22 @@ public final class EyeData {
         return white;
     }
 
+    /** The Rinnegan: how far its waking has come, one eye or two, its paths (docs/WAVE_RINNEGAN.md). */
+    private final com.noirm.rinnegan.RinneData rinne = new com.noirm.rinnegan.RinneData();
+
+    public com.noirm.rinnegan.RinneData rinne() {
+        return rinne;
+    }
+
+    /** The rings are open right now (held back, the eyes show what they were before). */
+    public boolean isRinneOpen() {
+        return isActive() && rinne.has() && !arts.isShut();
+    }
+
+    private boolean bothRings() {
+        return rinne.eyes() == com.noirm.rinnegan.RinneData.Eyes.BOTH;
+    }
+
     /** Eyes closed for good (the price of Izanagi and Izanami): no strain heals them, only a new eye. */
     private boolean leftGone, rightGone;
 
@@ -122,6 +138,9 @@ public final class EyeData {
     public void setSharinganStage(int stage) {
         sharinganStage = Mth.clamp(stage, 0, MAX_STAGE);
         if (sharinganStage == 0) {
+            if (rinne.eyes() != com.noirm.rinnegan.RinneData.Eyes.BORROWED) {
+                rinne.setEyes(com.noirm.rinnegan.RinneData.Eyes.NONE);
+            }
             setMangekyo(false); // no Sharingan, no Mangekyō (and no implanted eye)
             transplanted = false;
             leftGone = false;
@@ -153,7 +172,7 @@ public final class EyeData {
 
     /** Has any dōjutsu at all. */
     public boolean hasEyes() {
-        return sharinganStage > 0 || byakugan;
+        return sharinganStage > 0 || byakugan || rinne.has();
     }
 
     public boolean isActive() {
@@ -380,6 +399,9 @@ public final class EyeData {
 
     /** Is {@code ability} in that eye, seeing or not (an Eternal Mangekyō's eyes hold the donor's as well)? */
     public boolean carries(MangekyoAbility ability, EyeSide side) {
+        if (bothRings() || rinne.eyes() == com.noirm.rinnegan.RinneData.Eyes.ONE && side == EyeSide.LEFT) {
+            return false; // the rings took the pattern's place in that eye
+        }
         return hasMangekyo() && ability != null && hasEye(side) && (ability(side) == ability || eternal && arts.donor(side) == ability);
     }
 
@@ -428,7 +450,7 @@ public final class EyeData {
 
     /** One eye's sight is gone: a Mangekyō's strain (the Eternal Mangekyō cures that), or the price of a forbidden jutsu. */
     public boolean isBlind(EyeSide side) {
-        return hasEye(side) && (isGone(side) || mangekyo && !eternal && strain(side) >= Mangekyo.MAX_STRAIN);
+        return hasEye(side) && !bothRings() && (isGone(side) || mangekyo && !eternal && strain(side) >= Mangekyo.MAX_STRAIN);
     }
 
     /** Sharingan eyes that can still see (0–2). */
@@ -498,6 +520,7 @@ public final class EyeData {
         tag.put("Arts", arts.save());
         tag.put("Heart", heart.save());
         tag.put("White", white.save());
+        tag.put("Rinne", com.noirm.rinnegan.RinneData.save(rinne));
         tag.putBoolean("LeftGone", leftGone);
         tag.putBoolean("RightGone", rightGone);
         return tag;
@@ -533,6 +556,7 @@ public final class EyeData {
         arts.load(tag.getCompound("Arts"));
         white.load(tag.getCompound("White"));
         heart.load(tag.getCompound("Heart"));
+        com.noirm.rinnegan.RinneData.load(rinne, tag.getCompound("Rinne"));
         leftGone = tag.getBoolean("LeftGone");
         rightGone = tag.getBoolean("RightGone");
         if (left == MangekyoAbility.KAGUTSUCHI || right == MangekyoAbility.KAGUTSUCHI) {

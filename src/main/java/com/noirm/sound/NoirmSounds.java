@@ -89,6 +89,15 @@ public final class NoirmSounds {
     public static final RegistryObject<SoundEvent> EYE_CLOCK = register("eye.clock");
     public static final RegistryObject<SoundEvent> EYE_CORD = register("eye.cord");
     public static final RegistryObject<SoundEvent> EYE_GRAVITY = register("eye.gravity");
+    // the Rinnegan (docs/WAVE_RINNEGAN.md)
+    public static final RegistryObject<SoundEvent> RINNE_DROP = register("rinne.drop");
+    public static final RegistryObject<SoundEvent> RINNE_BOWL = register("rinne.bowl");
+    public static final RegistryObject<SoundEvent> RINNE_OPEN = register("rinne.open");
+    public static final RegistryObject<SoundEvent> RINNE_TURN = register("rinne.turn");
+    public static final RegistryObject<SoundEvent> RINNE_PUSH = register("rinne.push");
+    public static final RegistryObject<SoundEvent> RINNE_GREAT_PUSH = register("rinne.great_push");
+    public static final RegistryObject<SoundEvent> RINNE_PULL = register("rinne.pull");
+    public static final RegistryObject<SoundEvent> RINNE_MOON = register("rinne.moon");
     public static final RegistryObject<SoundEvent> SUSANOO_RAISE = register("susanoo.raise");
     public static final RegistryObject<SoundEvent> SUSANOO_GROW = register("susanoo.grow");
     public static final RegistryObject<SoundEvent> SUSANOO_SWING = register("susanoo.swing");

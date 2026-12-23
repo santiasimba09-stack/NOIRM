@@ -1547,6 +1547,108 @@ def seal_opens(rng, v):
     return reverb(x, rng, 0.9, 0.2, wet=0.22, brightness=3600)
 
 
+# ------------------------------------------------------------------ the Rinnegan
+
+def _bowl(f, dur, rng, hard=0.35, long=1.0):
+    """A singing bowl: a few partials far from a chord, each a pair that beats slowly against itself."""
+    t = t_axis(dur)
+    out = np.zeros_like(t)
+    for ratio, amp, tau, beat in ((1.0, 1.0, 1.9, 0.9), (2.76, 0.55, 1.1, 1.7), (5.40, 0.24, 0.55, 2.6), (8.93, 0.09, 0.25, 4.1)):
+        b = beat * rng.uniform(0.85, 1.15)
+        ph = rng.uniform(0, 6.28)
+        pair = np.sin(2 * np.pi * (f * ratio - b / 2) * t + ph) + np.sin(2 * np.pi * (f * ratio + b / 2) * t)
+        out += amp * 0.5 * pair * np.exp(-t / (tau * long))
+    out *= 1 - np.exp(-t / 0.006)
+    knock = bandpass(white(0.05, rng) * env_ad(0.05, 0.001, 0.012), 300, 2200)
+    place(out, knock, 0, hard)
+    return out
+
+
+def rinne_drop(rng, v):
+    """One drop into still water, in a very large quiet place."""
+    x = np.zeros(samples(1.2))
+    place(x, sine(glide(520, 1250, 0.09)) * env_ad(0.09, 0.004, 0.03), samples(0.01), 0.8)
+    place(x, sine(glide(900, 1500, 0.05)) * env_ad(0.05, 0.003, 0.015), samples(0.12), 0.3)
+    return reverb(x, rng, 2.4, 0.7, wet=0.55, brightness=4200)
+
+
+def rinne_bowl(rng, v):
+    """A bowl struck once."""
+    return reverb(_bowl(294, 3.4, rng), rng, 1.8, 0.6, wet=0.22, brightness=4200)
+
+
+def rinne_open(rng, v):
+    """The rings open: three bowls a fifth apart, and under them a breath that goes outward."""
+    dur = 4.2
+    x = np.zeros(samples(dur))
+    for i, (f, g) in enumerate(((98, 1.0), (147, 0.75), (220, 0.6), (330, 0.4))):
+        place(x, _bowl(f, dur - i * 0.10, rng, 0.2, 1.3), samples(i * 0.10), g)
+    air = sweep_filter(pink(2.6, rng), np.geomspace(260, 2600, samples(2.6)), q=1.4) * env_points(2.6, [(0, 0), (0.05, 1), (0.7, 0.45), (2.6, 0)])
+    place(x, air, 0, 0.6)
+    place(x, sine(glide(64, 30, 0.9)) * env_ad(0.9, 0.004, 0.28), 0, 1.3)
+    return reverb(x, rng, 2.2, 0.7, wet=0.25, brightness=3600)
+
+
+def rinne_turn(rng, v):
+    """The wheel turns one place: a low wooden click and a short bowl."""
+    x = _bowl(392 * vary(rng, 0.01), 1.3, rng, 0.0, 0.42) * 0.8
+    place(x, modal([170, 330, 610], [0.05, 0.03, 0.02], [1, 0.6, 0.3], 0.2, rng), 0, 0.9)
+    return reverb(x, rng, 0.9, 0.3, wet=0.18, brightness=3400)
+
+
+def rinne_push(rng, v):
+    """Everything goes away from the hand: a hard edge of air, then the room it leaves."""
+    p = vary(rng, 0.04)
+    x = np.zeros(samples(1.1))
+    place(x, thump(120 * p, 34 * p, 0.5, 0.14), 0, 1.4)
+    place(x, sweep_filter(white(0.6, rng), np.geomspace(4200, 240, samples(0.6)), q=1.1) * env_ad(0.6, 0.002, 0.10), 0, 0.9)
+    place(x, _bowl(196 * p, 1.0, rng, 0, 0.3), 0, 0.30)
+    place(x, lowpass(brown(0.8, rng), 300) * env_ad(0.8, 0.01, 0.2), samples(0.02), 0.9)
+    return reverb(saturate(x, 1.7), rng, 1.0, 0.3, wet=0.18, brightness=2600)
+
+
+def rinne_great_push(rng, v):
+    """No sound at all for a moment; then the ground leaves. A long front of air, stone under it, and it rolls away."""
+    p = vary(rng, 0.03)
+    dur = 6.0
+    x = np.zeros(samples(dur))
+    at = 0.10
+    place(x, sine(glide(96 * p, 17 * p, 2.6)) * env_ad(2.6, 0.004, 0.75), samples(at), 1.7)
+    place(x, saturate(lowpass(white(0.35, rng), 5200) * env_ad(0.35, 0.001, 0.07), 3), samples(at), 1.0)
+    front = sweep_filter(pink(3.6, rng) + 0.5 * white(3.6, rng), np.geomspace(3400, 130, samples(3.6)), q=0.9) * env_points(3.6, [(0, 1), (0.25, 0.85), (1.3, 0.45), (3.6, 0)])
+    place(x, front, samples(at), 1.0)
+    stones = grains(4.2, rng, 34, lambda r: crack(r, 0.10, 90, 1500, 0.024) * r.uniform(0.3, 1.0), density_env=lambda u: np.exp(-((u - 0.22) / 0.28) ** 2))
+    place(x, stones, samples(at + 0.15), 0.8)
+    place(x, lowpass(brown(5.2, rng), 170) * env_points(5.2, [(0, 0), (0.12, 1), (1.6, 0.6), (5.2, 0)]) * (0.8 + 0.3 * smooth_random(5.2, rng, 5)), samples(at), 1.5)
+    place(x, _bowl(73.4 * p, 5.0, rng, 0, 1.6), samples(at + 0.05), 0.35)
+    return reverb(saturate(x, 1.9), rng, 2.2, 0.6, wet=0.22, brightness=2000)
+
+
+def rinne_pull(rng, v):
+    """The air runs backwards into the hand and shuts."""
+    p = vary(rng, 0.04)
+    x = np.zeros(samples(0.95))
+    rush = sweep_filter(pink(0.5, rng) + 0.4 * white(0.5, rng), np.geomspace(300, 3600, samples(0.5)), q=1.6) * env_swell(0.5, 0.46, 2.4)
+    place(x, rush, 0, 1.0)
+    place(x, sine(glide(40 * p, 130 * p, 0.46)) * env_swell(0.46, 0.44, 2.0), 0, 0.8)
+    place(x, thump(150 * p, 55 * p, 0.3, 0.07), samples(0.45), 1.2)
+    return reverb(x, rng, 0.9, 0.3, wet=0.16, brightness=2800)
+
+
+def rinne_moon(rng, v):
+    """The seed leaves the hands: a very low note that climbs, stone grinding loose under it, a bowl far above."""
+    dur = 7.0
+    x = np.zeros(samples(dur))
+    t = t_axis(dur)
+    place(x, sine(glide(26, 44, dur)) * env_points(dur, [(0, 0), (0.6, 0.8), (5.4, 1), (dur, 0)]) * (0.75 + 0.25 * np.sin(2 * np.pi * 3.1 * t)), 0, 1.3)
+    place(x, lowpass(brown(5.6, rng), 330) * env_points(5.6, [(0, 0), (1.6, 0.8), (4.0, 1), (5.6, 0)]) * (0.55 + 0.45 * np.abs(smooth_random(5.6, rng, 8))), samples(1.2), 1.3)
+    stones = grains(5.0, rng, 16, lambda r: crack(r, 0.12, 80, 1100, 0.03) * r.uniform(0.2, 0.9))
+    place(x, stones, samples(1.6), 0.55)
+    place(x, _bowl(110, 6.0, rng, 0.1, 1.9), samples(0.2), 0.45)
+    place(x, _bowl(311, 4.0, rng, 0.1, 1.4), samples(1.5), 0.16)
+    return reverb(saturate(x, 1.6), rng, 2.4, 0.7, wet=0.25, brightness=1900)
+
+
 SOUNDS = {
     "seal.clap": (seal_clap, 4, -4.0, False),
     "seal.complete": (seal_complete, 3, -3.0, False),
@@ -1620,6 +1722,14 @@ SOUNDS = {
     "eye.clock": (eye_clock, 2, -2.5, False),
     "eye.cord": (eye_cord, 2, -4.0, False),
     "eye.gravity": (eye_gravity, 2, -1.5, False),
+    "rinne.drop": (rinne_drop, 2, -6.0, False),
+    "rinne.bowl": (rinne_bowl, 2, -5.0, False),
+    "rinne.open": (rinne_open, 2, -2.0, False),
+    "rinne.turn": (rinne_turn, 3, -7.0, False),
+    "rinne.push": (rinne_push, 3, -1.5, False),
+    "rinne.great_push": (rinne_great_push, 2, -0.8, False),
+    "rinne.pull": (rinne_pull, 3, -2.5, False),
+    "rinne.moon": (rinne_moon, 2, -1.5, False),
     "susanoo.raise": (susanoo_raise, 2, -0.8, False),
     "susanoo.grow": (susanoo_grow, 2, -1.0, False),
     "susanoo.swing": (susanoo_swing, 4, -1.5, False),

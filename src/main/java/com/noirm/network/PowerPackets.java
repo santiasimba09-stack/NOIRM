@@ -316,7 +316,7 @@ public final class PowerPackets {
 
     /** How a player's powers look to everyone (red eyes, chakra cloak). */
     /** {@code strain}: how worn the eyes are (0–100), for the skin round them. */
-    public record Visuals(int entityId, int sharinganStage, boolean byakugan, int cloakStage, int mangekyoLook, int strain) {
+    public record Visuals(int entityId, int sharinganStage, boolean byakugan, int cloakStage, int mangekyoLook, int strain, int worn) {
         public void encode(FriendlyByteBuf buf) {
             buf.writeVarInt(entityId);
             buf.writeByte(sharinganStage);
@@ -324,10 +324,11 @@ public final class PowerPackets {
             buf.writeByte(cloakStage);
             buf.writeVarInt(mangekyoLook);
             buf.writeByte(strain);
+            buf.writeByte(worn);
         }
 
         public static Visuals decode(FriendlyByteBuf buf) {
-            return new Visuals(buf.readVarInt(), buf.readByte(), buf.readBoolean(), buf.readByte(), buf.readVarInt(), buf.readByte());
+            return new Visuals(buf.readVarInt(), buf.readByte(), buf.readBoolean(), buf.readByte(), buf.readVarInt(), buf.readByte(), buf.readByte());
         }
 
         public void handle(Supplier<NetworkEvent.Context> context) {

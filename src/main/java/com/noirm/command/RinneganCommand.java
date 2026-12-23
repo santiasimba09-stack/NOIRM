@@ -1,0 +1,117 @@
+package com.noirm.command;
+
+import com.mojang.brigadier.arguments.FloatArgumentType;
+import com.mojang.brigadier.arguments.IntegerArgumentType;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import com.noirm.Noirm;
+import com.noirm.player.ShinobiData;
+import com.noirm.rinnegan.LittleMoon;
+import com.noirm.rinnegan.RinneArts;
+import com.noirm.rinnegan.RinneData;
+import com.noirm.rinnegan.RinnePath;
+import com.noirm.rinnegan.Rinnegan;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.coordinates.Vec3Argument;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.phys.Vec3;
+import net.minecraftforge.event.RegisterCommandsEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
+
+import java.util.Locale;
+
+/** {@code /noirm rinnegan …}: the rings, the waking step by step, and the great powers at will (cheats, but for the look at it). */
+@Mod.EventBusSubscriber(modid = Noirm.MOD_ID)
+public final class RinneganCommand {
+    private RinneganCommand() {}
+
+    @SubscribeEvent
+    public static void register(RegisterCommandsEvent event) {
+        var root = Commands.literal("rinnegan").executes(ctx -> show(ctx.getSource()));
+        var cheats = Commands.literal("give").requires(s -> s.hasPermission(Cmd.CHEATS));
+        for (RinneData.Eyes eyes : RinneData.Eyes.values()) {
+            cheats.then(Commands.literal(eyes.name().toLowerCase(Locale.ROOT)).executes(ctx -> give(ctx.getSource(), eyes)));
+        }
+        var path = Commands.literal("path").requires(s -> s.hasPermission(Cmd.CHEATS));
+        for (RinnePath one : RinnePath.values()) {
+            path.then(Commands.literal(one.key()).executes(ctx -> turn(ctx.getSource(), one)));
+        }
+        event.getDispatcher().register(Commands.literal("noirm").then(root.then(cheats).then(path)
+                .then(Commands.literal("stir").requires(s -> s.hasPermission(Cmd.CHEATS)).executes(ctx -> stir(ctx.getSource())))
+                .then(Commands.literal("dream").requires(s -> s.hasPermission(Cmd.CHEATS))
+                        .then(Commands.argument("night", IntegerArgumentType.integer(1, Rinnegan.NIGHTS.length)).executes(ctx ->
+                                dream(ctx.getSource(), IntegerArgumentType.getInteger(ctx, "night")))))
+                .then(Commands.literal("open").requires(s -> s.hasPermission(Cmd.CHEATS)).executes(ctx -> open(ctx.getSource())))
+                .then(Commands.literal("rested").requires(s -> s.hasPermission(Cmd.CHEATS)).executes(ctx -> rested(ctx.getSource())))
+                .then(Commands.literal("push").requires(s -> s.hasPermission(Cmd.CHEATS))
+                        .then(Commands.argument("strength", FloatArgumentType.floatArg(0f, 1f)).executes(ctx ->
+                                push(ctx.getSource(), FloatArgumentType.getFloat(ctx, "strength")))))
+                .then(Commands.literal("moon").requires(s -> s.hasPermission(Cmd.CHEATS)).executes(ctx -> moon(ctx.getSource(), null))
+                        .then(Commands.argument("over", Vec3Argument.vec3()).executes(ctx -> moon(ctx.getSource(), Vec3Argument.getVec3(ctx, "over")))))));
+    }
+
+    private static int show(CommandSourceStack source) throws CommandSyntaxException {
+        ShinobiData data = Cmd.data(source);
+        RinneData rinne = data.eyes().rinne();
+        if (!rinne.has()) {
+            boolean[] needs = Rinnegan.needs(data);
+            int have = (needs[0] ? 1 : 0) + (needs[1] ? 1 : 0) + (needs[2] ? 1 : 0);
+            return Cmd.ok(source, rinne.stirred() >= 0 ? "command.noirm.rinnegan.stirs" : "command.noirm.rinnegan.needs", have);
+        }
+        return Cmd.ok(source, "command.noirm.rinnegan.show", Component.translatable("command.noirm.rinnegan.eyes." + rinne.eyes().key()),
+                Component.translatable("path.noirm." + rinne.path().key()), Math.round(rinne.paid() / 2 * 10) / 10f);
+    }
+
+    private static int give(CommandSourceStack source, RinneData.Eyes eyes) throws CommandSyntaxException {
+        Rinnegan.give(Cmd.player(source), Cmd.data(source), eyes);
+        return Cmd.ok(source, "command.noirm.rinnegan.given", Component.translatable("command.noirm.rinnegan.eyes." + eyes.key()));
+    }
+
+    private static int turn(CommandSourceStack source, RinnePath path) throws CommandSyntaxException {
+        ShinobiData data = Cmd.data(source);
+        if (!data.eyes().rinne().has()) {
+            return Cmd.fail(source, "command.noirm.rinnegan.none");
+        }
+        Rinnegan.turn(Cmd.player(source), data, path);
+        return Cmd.ok(source, "command.noirm.rinnegan.turned", Component.translatable("path.noirm." + path.key()));
+    }
+
+    private static int stir(CommandSourceStack source) throws CommandSyntaxException {
+        Rinnegan.stir(Cmd.player(source), Cmd.data(source));
+        return Cmd.ok(source, "command.noirm.rinnegan.stirred", Rinnegan.DAYS);
+    }
+
+    private static int dream(CommandSourceStack source, int night) throws CommandSyntaxException {
+        Rinnegan.dream(Cmd.player(source), night - 1);
+        return 1;
+    }
+
+    private static int open(CommandSourceStack source) throws CommandSyntaxException {
+        Rinnegan.open(Cmd.player(source), Cmd.data(source));
+        return 1;
+    }
+
+    private static int rested(CommandSourceStack source) throws CommandSyntaxException {
+        ServerPlayer player = Cmd.player(source);
+        Rinnegan.rested(player, Cmd.data(source));
+        return Cmd.ok(source, "command.noirm.rinnegan.rested");
+    }
+
+    private static int push(CommandSourceStack source, float strength) throws CommandSyntaxException {
+        RinneArts.push(source.getEntity() instanceof net.minecraft.world.entity.LivingEntity living ? living : Cmd.player(source), strength, 1f);
+        return 1;
+    }
+
+    private static int moon(CommandSourceStack source, Vec3 over) throws CommandSyntaxException {
+        ServerPlayer player = Cmd.player(source);
+        LittleMoon have = LittleMoon.of(player);
+        if (have != null && have.phase() == LittleMoon.Phase.WHOLE) {
+            have.bringDown(over != null ? over : RinneArts.aim(player, 90));
+        } else if (have == null) {
+            LittleMoon.call(player, over != null ? over : RinneArts.aim(player, 70), 1f);
+        }
+        return 1;
+    }
+}

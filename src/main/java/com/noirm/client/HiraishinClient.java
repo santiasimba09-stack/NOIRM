@@ -96,9 +96,15 @@ public final class HiraishinClient {
         }
         age++;
         while (MARK.consumeClick()) {
+            if (forTheRings(MARK)) {
+                continue;
+            }
             NoirmNetwork.sendToServer(new HiraishinPackets.Action(minecraft.player.isShiftKeyDown() ? HiraishinPackets.RECALL : HiraishinPackets.MARK, 0));
         }
         while (JUMP.consumeClick()) {
+            if (forTheRings(JUMP)) {
+                continue;
+            }
             NoirmNetwork.sendToServer(new HiraishinPackets.Action(HiraishinPackets.JUMP, 0));
         }
         while (CYCLE.consumeClick()) {
@@ -111,6 +117,17 @@ public final class HiraishinClient {
             NoirmNetwork.sendToServer(new HiraishinPackets.Action(HiraishinPackets.LOCK, id));
         }
         aimed = aimedMark(minecraft);
+    }
+
+    /** The Rinnegan's two powers share these keys: with its rings open the key is theirs, with them shut it is a mark's. */
+    private static boolean forTheRings(KeyMapping key) {
+        return com.noirm.client.rinnegan.ClientRinne.open()
+                && (key.same(com.noirm.client.rinnegan.PathWheel.FIRST) || key.same(com.noirm.client.rinnegan.PathWheel.SECOND));
+    }
+
+    /** Would this key write or follow a mark (for the Rinnegan with its rings shut)? */
+    public static boolean uses(KeyMapping key) {
+        return canJump && (key.same(MARK) || key.same(JUMP));
     }
 
     @SubscribeEvent

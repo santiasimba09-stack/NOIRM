@@ -1,0 +1,183 @@
+package com.noirm.rinnegan;
+
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.util.Mth;
+
+import java.util.Locale;
+
+/**
+ * What a player's Rinnegan is and how far its waking has come (docs/WAVE_RINNEGAN.md). Part of
+ * {@link com.noirm.dojutsu.EyeData}; the rules are in {@link Rinnegan}.
+ */
+public final class RinneData {
+    /** One eye (the other keeps its Mangekyō), both, or a pair that grew in somebody else. */
+    public enum Eyes {
+        NONE, ONE, BOTH, BORROWED;
+
+        public String key() {
+            return name().toLowerCase(Locale.ROOT);
+        }
+
+        static Eyes byKey(String key) {
+            for (Eyes eyes : values()) {
+                if (eyes.key().equals(key)) {
+                    return eyes;
+                }
+            }
+            return NONE;
+        }
+    }
+
+    private Eyes eyes = Eyes.NONE;
+    /** The day something moved behind the eyes (a brush with death); -1: it hasn't. */
+    private long stirred = -1;
+    /** How many nights of the wheel have been dreamt, and the day of the last one. */
+    private int dreams;
+    private long lastDream = -1;
+    /** The rings have opened and wait to be told whether they are one or two. */
+    private boolean choosing;
+    private RinnePath path = RinnePath.DEVA;
+    /** Hearts given to the great powers (in health points), and the day one last came back. */
+    private float paid;
+    private long lastMend = -1;
+    /** Uses of each path: what they grow with. */
+    private final int[] used = new int[RinnePath.values().length];
+
+    // Not saved: how long each path's two powers still rest (game time), and how long they rest in all.
+    private final long[][] restUntil = new long[RinnePath.values().length][2];
+    private final int[][] restFor = new int[RinnePath.values().length][2];
+
+    public Eyes eyes() {
+        return eyes;
+    }
+
+    public void setEyes(Eyes eyes) {
+        this.eyes = eyes;
+        if (eyes != Eyes.NONE) {
+            choosing = false;
+        }
+    }
+
+    public boolean has() {
+        return eyes != Eyes.NONE;
+    }
+
+    public long stirred() {
+        return stirred;
+    }
+
+    public void setStirred(long day) {
+        stirred = day;
+        dreams = 0;
+        lastDream = -1;
+    }
+
+    public int dreams() {
+        return dreams;
+    }
+
+    public long lastDream() {
+        return lastDream;
+    }
+
+    public void dreamt(long day) {
+        dreams++;
+        lastDream = day;
+    }
+
+    public boolean choosing() {
+        return choosing;
+    }
+
+    public void setChoosing(boolean choosing) {
+        this.choosing = choosing;
+    }
+
+    public RinnePath path() {
+        return path;
+    }
+
+    public void setPath(RinnePath path) {
+        this.path = path;
+    }
+
+    public float paid() {
+        return paid;
+    }
+
+    public void setPaid(float health) {
+        paid = Math.max(0f, health);
+    }
+
+    public long lastMend() {
+        return lastMend;
+    }
+
+    public void setLastMend(long day) {
+        lastMend = day;
+    }
+
+    public int used(RinnePath path) {
+        return used[path.ordinal()];
+    }
+
+    public void use(RinnePath path, int points) {
+        used[path.ordinal()] = Mth.clamp(used[path.ordinal()] + points, 0, 1_000_000);
+    }
+
+    /** Ticks {@code path}'s power (0 the first key, 1 the second) still rests. */
+    public int rest(RinnePath path, int which, long now) {
+        return (int) Mth.clamp(restUntil[path.ordinal()][which] - now, 0, Integer.MAX_VALUE);
+    }
+
+    public int restFor(RinnePath path, int which) {
+        return Math.max(1, restFor[path.ordinal()][which]);
+    }
+
+    public void rest(RinnePath path, int which, long now, int ticks) {
+        restUntil[path.ordinal()][which] = now + ticks;
+        restFor[path.ordinal()][which] = ticks;
+    }
+
+    public void clearRests() {
+        for (long[] two : restUntil) {
+            two[0] = two[1] = 0;
+        }
+    }
+
+    CompoundTag save() {
+        CompoundTag tag = new CompoundTag();
+        tag.putString("Eyes", eyes.key());
+        tag.putLong("Stirred", stirred);
+        tag.putInt("Dreams", dreams);
+        tag.putLong("LastDream", lastDream);
+        tag.putBoolean("Choosing", choosing);
+        tag.putString("Path", path.key());
+        tag.putFloat("Paid", paid);
+        tag.putLong("LastMend", lastMend);
+        tag.putIntArray("Used", used);
+        return tag;
+    }
+
+    void load(CompoundTag tag) {
+        eyes = Eyes.byKey(tag.getString("Eyes"));
+        stirred = tag.contains("Stirred") ? tag.getLong("Stirred") : -1;
+        dreams = tag.getInt("Dreams");
+        lastDream = tag.contains("LastDream") ? tag.getLong("LastDream") : -1;
+        choosing = tag.getBoolean("Choosing");
+        path = RinnePath.byKey(tag.getString("Path"));
+        paid = Math.max(0f, tag.getFloat("Paid"));
+        lastMend = tag.contains("LastMend") ? tag.getLong("LastMend") : -1;
+        int[] saved = tag.getIntArray("Used");
+        System.arraycopy(saved, 0, used, 0, Math.min(saved.length, used.length));
+    }
+
+    /** For {@link com.noirm.dojutsu.EyeData}, which lives in another package. */
+    public static CompoundTag save(RinneData data) {
+        return data.save();
+    }
+
+    public static void load(RinneData data, CompoundTag tag) {
+        data.load(tag);
+    }
+}

@@ -1,0 +1,267 @@
+package com.noirm.gametest;
+
+import com.noirm.Noirm;
+import com.noirm.clan.Bloodlines;
+import com.noirm.clan.ClanData;
+import com.noirm.clan.ClanSystem;
+import com.noirm.dojutsu.EyeSide;
+import com.noirm.dojutsu.Mangekyo;
+import com.noirm.dojutsu.MangekyoAbility;
+import com.noirm.dojutsu.Sharingan;
+import com.noirm.entity.SparringNinja;
+import com.noirm.player.ShinobiCapability;
+import com.noirm.player.ShinobiData;
+import com.noirm.registry.NoirmEntities;
+import com.noirm.rinnegan.LittleMoon;
+import com.noirm.rinnegan.RinneArts;
+import com.noirm.rinnegan.RinneData;
+import com.noirm.rinnegan.RinnePath;
+import com.noirm.rinnegan.Rinnegan;
+import com.noirm.world.Destruction;
+import net.minecraft.core.BlockPos;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.entity.ChestBlockEntity;
+import net.minecraft.world.phys.Vec3;
+import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.event.entity.living.LivingDamageEvent;
+import net.minecraftforge.gametest.GameTestHolder;
+import net.minecraftforge.gametest.PrefixGameTestTemplate;
+
+/** The Rinnegan: how it wakes, what it asks of the body, and the path of the gods (docs/WAVE_RINNEGAN.md). */
+@GameTestHolder(Noirm.MOD_ID)
+@PrefixGameTestTemplate(false)
+public final class RinneganGameTests {
+    private RinneganGameTests() {}
+
+    // ---------------------------------------------------------------- the waking
+
+    @GameTest(template = "empty", batch = "noirm_rinne_wakes")
+    public static void aBrushWithDeathStirsTheEyes(GameTestHelper helper) {
+        ServerPlayer player = uchiha(helper, "");
+        ShinobiData data = data(player);
+        data.eyes().setEternal(true);
+        hurtAlmostToDeath(player);
+        helper.assertTrue(data.eyes().rinne().stirred() < 0, "without the Senju's blood nothing moves");
+
+        ServerPlayer heir = uchiha(helper, "senju");
+        ShinobiData two = data(heir);
+        hurtAlmostToDeath(heir);
+        helper.assertTrue(two.eyes().rinne().stirred() < 0, "nor without Eternal eyes");
+        two.eyes().setEternal(true);
+        helper.assertTrue(Rinnegan.ready(two), "both bloods and Eternal eyes: " + java.util.Arrays.toString(Rinnegan.needs(two)));
+        Rinnegan.brink(new LivingDamageEvent(heir, heir.damageSources().generic(), 1f));
+        helper.assertTrue(two.eyes().rinne().stirred() < 0, "a scratch doesn't wake them");
+        hurtAlmostToDeath(heir);
+        helper.assertTrue(two.eyes().rinne().stirred() == Rinnegan.day(helper.getLevel()), "a brush with death does");
+        helper.assertFalse(two.eyes().rinne().has() || Rinnegan.ready(two), "but the rings take their five days, once");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "noirm_rinne_wakes")
+    public static void theDawnCuresBlindEyesAndAsksOnce(GameTestHelper helper) {
+        ServerPlayer player = uchiha(helper, "senju");
+        ShinobiData data = data(player);
+        for (EyeSide side : EyeSide.values()) {
+            data.eyes().setStrain(side, 100f);
+            data.eyes().setGone(side, true);
+        }
+        helper.assertTrue(data.eyes().isBlind(), "blind before the dawn");
+        helper.assertFalse(Rinnegan.choose(player, data, true), "nobody has asked yet");
+        Rinnegan.open(player, data);
+        helper.assertFalse(data.eyes().isBlind(), "the dawn gives the sight back");
+        helper.assertTrue(data.eyes().rinne().choosing() && !data.eyes().rinne().has(), "and asks: one eye or both");
+        helper.assertTrue(Rinnegan.choose(player, data, false), "one");
+        helper.assertTrue(data.eyes().rinne().eyes() == RinneData.Eyes.ONE && Rinnegan.isOpen(player), "the rings are open in one eye");
+        helper.assertFalse(Rinnegan.choose(player, data, true), "it is asked only once");
+        helper.assertTrue(Rinnegan.rings(Mangekyo.look(data.eyes())) == 1, "others see one ringed eye");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "noirm_rinne_wakes")
+    public static void whatOneEyeKeepsBothGiveUp(GameTestHelper helper) {
+        ServerPlayer player = uchiha(helper, "senju");
+        ShinobiData data = data(player);
+        data.eyes().setAbilities(MangekyoAbility.AMATERASU, MangekyoAbility.TSUKUYOMI);
+        Mangekyo.syncJutsu(data);
+        Rinnegan.give(player, data, RinneData.Eyes.ONE);
+        helper.assertTrue(!data.jutsu().knows(MangekyoAbility.AMATERASU.jutsu()) && data.jutsu().knows(MangekyoAbility.TSUKUYOMI.jutsu()),
+                "the ringed left eye gives its power up, the right one keeps its own");
+        float one = Rinnegan.power(player);
+        Rinnegan.give(player, data, RinneData.Eyes.BOTH);
+        helper.assertTrue(!data.jutsu().knows(MangekyoAbility.TSUKUYOMI.jutsu()) && data.jutsu().knows(Mangekyo.SUSANOO), "both: only the giant stays");
+        helper.assertTrue(Rinnegan.power(player) > one, "and the paths come out stronger");
+        Rinnegan.turn(player, data, RinnePath.NARAKA);
+        helper.assertTrue(Rinnegan.ringPath(Mangekyo.look(data.eyes())) == RinnePath.NARAKA && Rinnegan.rings(Mangekyo.look(data.eyes())) == 2, "the look carries the path");
+
+        RinneData copy = new RinneData();
+        data.eyes().rinne().setPaid(3f);
+        data.eyes().rinne().use(RinnePath.NARAKA, 7);
+        RinneData.load(copy, RinneData.save(data.eyes().rinne()));
+        helper.assertTrue(copy.eyes() == RinneData.Eyes.BOTH && copy.path() == RinnePath.NARAKA && copy.paid() == 3f && copy.used(RinnePath.NARAKA) == 7
+                && copy.used(RinnePath.DEVA) == 0, "it is all there after the world is closed and opened");
+        helper.succeed();
+    }
+
+    // ---------------------------------------------------------------- the price
+
+    @GameTest(template = "empty", batch = "noirm_rinne_price")
+    public static void theBodyPaysAndMendsByTheDay(GameTestHelper helper) {
+        ServerPlayer player = ringed(helper, RinneData.Eyes.BOTH, "senju");
+        RinneData rinne = data(player).eyes().rinne();
+        float whole = player.getMaxHealth();
+        Rinnegan.pay(player, 4f);
+        helper.assertTrue(player.getMaxHealth() == whole - 4f && rinne.paid() == 4f, "two hearts are gone: " + player.getMaxHealth() + " of " + whole);
+        Rinnegan.pay(player, 1000f);
+        helper.assertTrue(Math.abs(player.getMaxHealth() - Rinnegan.LEAST) < 0.01f && !Rinnegan.canPay(player, 1f), "it never takes the last ones: " + player.getMaxHealth());
+        float owed = rinne.paid();
+        rinne.setLastMend(Rinnegan.day(helper.getLevel()) - 1);
+        player.tickCount = 40;
+        Rinnegan.tick(new TickEvent.PlayerTickEvent(TickEvent.Phase.END, player));
+        helper.assertTrue(Math.abs(rinne.paid() - (owed - Rinnegan.MEND)) < 0.01f && Math.abs(player.getMaxHealth() - Rinnegan.LEAST - Rinnegan.MEND) < 0.01f,
+                "a heart comes back with the day: " + rinne.paid());
+
+        ServerPlayer uzumaki = ringed(helper, RinneData.Eyes.BOTH, "uzumaki");
+        float before = uzumaki.getMaxHealth();
+        Rinnegan.pay(uzumaki, 4f);
+        helper.assertTrue(uzumaki.getMaxHealth() == before - 2f, "an Uzumaki's body gives half");
+        helper.succeed();
+    }
+
+    // ---------------------------------------------------------------- the gods
+
+    @GameTest(template = "empty", batch = "noirm_rinne_push", timeoutTicks = 60)
+    public static void aPushThrowsAndAPullBrings(GameTestHelper helper) {
+        TestKit.openHall(helper, -5, -5, 7, 9, 6);
+        ServerPlayer player = ringed(helper, RinneData.Eyes.BOTH, "senju");
+        SparringNinja ninja = ninja(helper, 1.5f, 3.5f);
+        float health = ninja.getHealth();
+        RinneArts.push(player, 0f, 1f);
+        helper.runAfterDelay(8, () -> {
+            helper.assertTrue(ninja.getHealth() < health, "the push hurts");
+            helper.assertTrue(ninja.getZ() - player.getZ() > 3.2, "and throws: " + (ninja.getZ() - player.getZ()));
+            ninja.setDeltaMovement(Vec3.ZERO);
+            Vec3 far = helper.absoluteVec(new Vec3(1.5, 1, 8.5));
+            ninja.moveTo(far.x, far.y, far.z);
+            TestKit.face(player, ninja);
+            helper.assertTrue(RinneArts.pull(player, 1f) == ninja, "the pull takes whoever is looked at");
+        });
+        double[] nearest = {99};
+        helper.onEachTick(() -> {
+            if (helper.getTick() > 9) {
+                nearest[0] = Math.min(nearest[0], ninja.distanceTo(player));
+            }
+        });
+        helper.runAfterDelay(34, () -> {
+            helper.assertTrue(nearest[0] < 3, "to the hand: " + nearest[0]);
+            ninja.discard();
+            heal(helper, 16);
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = "empty", batch = "noirm_rinne_great", timeoutTicks = 100)
+    public static void aGreatPushTakesTheGroundAndGivesTheChestBack(GameTestHelper helper) {
+        TestKit.openHall(helper, -5, -5, 7, 7, 6);
+        ServerPlayer player = ringed(helper, RinneData.Eyes.BOTH, "senju");
+        BlockPos chest = new BlockPos(5, 1, 1), ground = new BlockPos(4, 0, 4);
+        helper.setBlock(chest, Blocks.CHEST);
+        ((ChestBlockEntity) helper.getBlockEntity(chest)).setItem(4, new ItemStack(Items.DIAMOND, 7));
+        RinneArts.push(player, 0.2f, 1f);
+        helper.runAfterDelay(40, () -> {
+            helper.assertBlockPresent(Blocks.AIR, chest);
+            helper.assertBlockPresent(Blocks.AIR, ground);
+            helper.assertTrue(Destruction.willRestore(helper.absolutePos(ground)), "the ground remembers");
+            helper.assertItemEntityNotPresent(Items.DIAMOND, chest, 12);
+            heal(helper, 60);
+            helper.assertBlockPresent(Blocks.CHEST, chest);
+            helper.assertBlockPresent(Blocks.STONE, ground);
+            ItemStack back = ((ChestBlockEntity) helper.getBlockEntity(chest)).getItem(4);
+            helper.assertTrue(back.is(Items.DIAMOND) && back.getCount() == 7, "what was in the chest is in it again: " + back);
+            helper.setBlock(chest, Blocks.AIR);
+            TestKit.clearAround(helper);
+        });
+    }
+
+    @GameTest(template = "empty", batch = "noirm_rinne_moon", timeoutTicks = 420)
+    public static void theLittleMoonHangsUntilItIsCalledDown(GameTestHelper helper) {
+        TestKit.floor(helper);
+        ServerPlayer player = ringed(helper, RinneData.Eyes.BOTH, "senju");
+        ShinobiData data = data(player);
+        LittleMoon moon = LittleMoon.call(player, helper.absoluteVec(new Vec3(1.5, 1, 1.5)), 0.2f);
+        helper.assertTrue(moon != null && moon.phase() == LittleMoon.Phase.SEED && LittleMoon.of(player) == moon, "a seed leaves the hands");
+        int[] called = {0};
+        helper.onEachTick(() -> {
+            if (called[0] == 0 && moon.phase() == LittleMoon.Phase.WHOLE) {
+                called[0] = 1;
+                BlockPos heart = BlockPos.containing(moon.to());
+                helper.assertFalse(helper.getLevel().getBlockState(heart.above(5)).isAir(), "it is made of real ground");
+                helper.assertTrue(helper.getLevel().getBlockState(heart).isAir(), "round a hollow heart");
+                // the next one still rests, but the one that hangs there comes when it is called
+                data.eyes().rinne().rest(RinnePath.DEVA, 1, helper.getLevel().getGameTime(), 2000);
+                player.setXRot(60);
+                RinneArts.press(player, data, 1, true);
+                helper.assertTrue(moon.phase() == LittleMoon.Phase.FALL, "it falls");
+                helper.assertTrue(helper.getLevel().getBlockState(heart.above(5)).isAir(), "and leaves nothing hanging");
+            }
+        });
+        helper.succeedWhen(() -> {
+            helper.assertTrue(called[0] == 1 && moon.isRemoved(), "still " + moon.phase());
+            heal(helper, 120);
+        });
+    }
+
+    // ---------------------------------------------------------------- helpers
+
+    private static ShinobiData data(ServerPlayer player) {
+        return ShinobiCapability.get(player).orElseThrow(IllegalStateException::new);
+    }
+
+    /** An Uchiha with a Mangekyō, and a second blood ("" for none), in the middle of the floor. */
+    private static ServerPlayer uchiha(GameTestHelper helper, String second) {
+        TestKit.settle(helper, -6, -6, 8, 8);
+        ServerPlayer player = ProgressGameTests.player(helper);
+        ShinobiData data = data(player);
+        var uchiha = ClanData.canon("uchiha").orElseThrow();
+        if (second.isEmpty()) {
+            ClanSystem.assign(player, data, uchiha);
+        } else {
+            var other = ClanData.canon(second).orElseThrow();
+            ClanSystem.assign(player, data, uchiha, Bloodlines.mix(uchiha, other, true, RandomSource.create(3)), other);
+        }
+        while (data.eyes().sharinganStage() < 3) {
+            Sharingan.advance(player, data, "x");
+        }
+        Mangekyo.awaken(player, data, Mangekyo.Route.COMMAND);
+        data.eyes().growth().setKnowsKey(true);
+        data.eyes().setActive(true);
+        data.setChakra(data.getMaxChakra());
+        player.setHealth(player.getMaxHealth());
+        return player;
+    }
+
+    private static ServerPlayer ringed(GameTestHelper helper, RinneData.Eyes eyes, String second) {
+        ServerPlayer player = uchiha(helper, second);
+        Rinnegan.give(player, data(player), eyes);
+        return player;
+    }
+
+    private static void hurtAlmostToDeath(ServerPlayer player) {
+        Rinnegan.brink(new LivingDamageEvent(player, player.damageSources().generic(), player.getHealth() - player.getMaxHealth() * 0.1f));
+    }
+
+    private static SparringNinja ninja(GameTestHelper helper, float x, float z) {
+        SparringNinja ninja = helper.spawnWithNoFreeWill(NoirmEntities.SPARRING_NINJA.get(), x, 1f, z);
+        ninja.joinClan(TestClans.PLAIN);
+        return TestKit.steady(ninja);
+    }
+
+    private static void heal(GameTestHelper helper, double far) {
+        Destruction.healNear(helper.getLevel(), helper.absoluteVec(new Vec3(1.5, 1, 1.5)), far);
+    }
+}

@@ -17,6 +17,8 @@ Inuzuka hound) on top of NOIRM APX 0.1 (= v0.18.0, the baseline). Details: [`CHA
 
 ## In progress
 
+- **The Rinnegan** (in progress, 0.57.0, protocol 72, branch `claude/project-thread-5to2jb`): the awakening, the wheel, the path of the gods and the
+  price are built. The rest waits for the owner's answers. Brief: [`WAVE_RINNEGAN.md`](WAVE_RINNEGAN.md).
 - **Both eyes** (2026-12-23, v0.56.0, PR 56, branch `claude/project-thread-5to2jb`): every answer of the owner's 107 except the Rinnegan. Brief and as
   built: [`WAVE_BOTH_EYES.md`](WAVE_BOTH_EYES.md). **Waits for the owner's playtest.** Next: 0.57.0 (protocol 72), the Rinnegan alone, research first
   ("pages upon pages"); then the character, close to vanilla with a bit of softness; then its creator, a review of clothing and weapons, Strong Fist.

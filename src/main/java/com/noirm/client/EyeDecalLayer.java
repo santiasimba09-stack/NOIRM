@@ -12,6 +12,7 @@ import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
+import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.world.entity.LivingEntity;
@@ -47,6 +48,8 @@ public class EyeDecalLayer<T extends LivingEntity, M extends HumanoidModel<T>> e
     private static final int TOP = 2;
     private static final int SHARINGAN = 3;   // + tomoe - 1
     private static final int BYAKUGAN = 6;
+    /** The Rinnegan: both eyes' rings in the first row, the one eye's (with tomoe) in the same place of the second. */
+    private static final int RINNEGAN = 7;
     /** Depths in model pixels in front of the face (the Mangekyō disc is drawn at 4.02-4.03). */
     private static final float Z_BACK = -4.01f;
     private static final float Z_TOP = -4.045f;
@@ -94,6 +97,8 @@ public class EyeDecalLayer<T extends LivingEntity, M extends HumanoidModel<T>> e
             byakugan = ClientPowers.byakugan(entity.getId());
             mangekyo = ClientPowers.mangekyoLook(entity.getId());
         }
+        int rings = entity == net.minecraft.client.Minecraft.getInstance().player && com.noirm.client.rinnegan.RinneOpening.ringsOnFace() ? 2
+                : com.noirm.rinnegan.Rinnegan.rings(mangekyo);
         poseStack.pushPose();
         HairLayer.toHead(poseStack, getParentModel());
         VertexConsumer consumer = buffers.getBuffer(TYPES[(int) (spec >>> 24)]);
@@ -106,7 +111,9 @@ public class EyeDecalLayer<T extends LivingEntity, M extends HumanoidModel<T>> e
         float ib = (iris & 0xFF) / 255f;
         for (int side = 0; side < 2; side++) {
             eye(consumer, pose, normal, side, BASE, Z_BACK, 1f, 1f, 1f, light, overlay);
-            if (stage > 0 && mangekyo != 0) {
+            if (rings == 2 || rings == 1 && side == 1) { // (the second quad is the wearer's own left)
+                eye(consumer, pose, normal, side, RINNEGAN, rings == 1 ? ROW2_V : 0f, Z_BACK, 1f, 1f, 1f, FULL_BRIGHT, overlay);
+            } else if (stage > 0 && mangekyo != 0) {
                 // the Mangekyō disc is drawn by SharinganEyesLayer, between these layers
             } else if (stage > 0 && !byakugan) { // (with both bloods the white eye shows, its tomoe on the disc SharinganEyesLayer draws)
                 eye(consumer, pose, normal, side, SHARINGAN + Math.min(3, stage) - 1, Z_BACK, 1f, 1f, 1f, FULL_BRIGHT, overlay);
@@ -125,6 +132,17 @@ public class EyeDecalLayer<T extends LivingEntity, M extends HumanoidModel<T>> e
             eye(consumer, pose, normal, side, TOP, Z_TOP, 1f, 1f, 1f, light, overlay);
         }
         poseStack.popPose();
+    }
+
+    /** The rings on a face that has no eyes of ours (an account's own skin): over whatever its eyes are, in the round shape. */
+    static void rings(PoseStack poseStack, MultiBufferSource buffers, int rings) {
+        VertexConsumer consumer = buffers.getBuffer(TYPES[0]);
+        for (int side = rings == 1 ? 1 : 0; side < 2; side++) {
+            for (int cell : new int[] {RINNEGAN, TOP}) {
+                eye(consumer, poseStack.last().pose(), poseStack.last().normal(), side, cell, cell == RINNEGAN && rings == 1 ? ROW2_V : 0f,
+                        cell == TOP ? Z_TOP : Z_BACK, 1f, 1f, 1f, FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
+            }
+        }
     }
 
     /** One eye's quad for one atlas cell. side 0: the texture-left eye (model x < 0); 1: its mirror. */
