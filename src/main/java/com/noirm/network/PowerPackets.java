@@ -156,8 +156,8 @@ public final class PowerPackets {
                              com.noirm.aburame.ColonyPackets.ColonySync colony) {
         /** {@link #mangekyoFlags} bits. */
         public static final int MS = 1, MS_ETERNAL = 2, MS_TRANSPLANTED = 4, MS_BLIND = 8;
-        /** The Byakugan's training (3 bits from here) and the Sun's Eye's stage (3 bits). */
-        private static final int WHITE_LEVEL = 4, SUN = 7;
+        /** The Byakugan's training (3 bits from here), the Sun's Eye's stage (3 bits) and the chapters read of the Naka tablet (5 bits). */
+        private static final int WHITE_LEVEL = 4, SUN = 7, CHAPTERS = 10;
 
         /** How trained the Byakugan is, 0-5. */
         public int whiteLevel() {
@@ -167,6 +167,10 @@ public final class PowerPackets {
         /** The Sun's Eye's stage, 0-4. */
         public int sun() {
             return mangekyoFlags >> SUN & 7;
+        }
+
+        public boolean hasRead(int chapter) {
+            return (mangekyoFlags >> CHAPTERS + chapter & 1) != 0;
         }
 
         public boolean mangekyo() {
@@ -229,7 +233,8 @@ public final class PowerPackets {
                     data.biju().cloakTails(), data.biju().unlockedTails(), data.biju().bond(),
                     com.noirm.dojutsu.SharinganAwakening.isDormant(data) ? Math.round(eyes.pressure()) : -1, eyes.drillXp(),
                     (eyes.hasMangekyo() ? MS : 0) | (eyes.isEternal() ? MS_ETERNAL : 0) | (eyes.isTransplanted() ? MS_TRANSPLANTED : 0)
-                            | (eyes.isBlind() ? MS_BLIND : 0) | eyes.white().level() << WHITE_LEVEL | eyes.white().sun() << SUN,
+                            | (eyes.isBlind() ? MS_BLIND : 0) | eyes.white().level() << WHITE_LEVEL | eyes.white().sun() << SUN
+                            | eyes.growth().chapters() << CHAPTERS,
                     eyes.pattern(), eyes.donorPattern(),
                     eyes.left() == null ? -1 : eyes.left().ordinal(), eyes.right() == null ? -1 : eyes.right().ordinal(),
                     eyes.strain(), com.noirm.dojutsu.Susanoo.stage(player),

@@ -2,10 +2,10 @@ package com.noirm.client.clan;
 
 import com.noirm.Noirm;
 import com.noirm.clanlife.ClanPackets;
+import com.noirm.client.ClientPowers;
 import com.noirm.clanlife.NakaLore;
 import com.noirm.network.NoirmNetwork;
-import com.noirm.player.ShinobiCapability;
-import com.noirm.player.ShinobiData;
+import com.noirm.network.PowerPackets;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
@@ -147,8 +147,9 @@ public final class TabletReading {
         }
     }
 
-    static int stage(ShinobiData data) {
-        return data == null || data.eyes().activeStage() <= 0 ? -1 : NakaLore.deepest(data.eyes());
+    static int stage() {
+        PowerPackets.SyncPowers powers = ClientPowers.get();
+        return powers == null || !powers.eyesActive() || powers.sharinganStage() <= 0 ? -1 : NakaLore.deepest(powers.sharinganStage(), powers.mangekyo(), powers.eternal());
     }
 
     /** Where {@code player} looks on the stone's face, or null. */
@@ -181,7 +182,7 @@ public final class TabletReading {
             red = false;
             return;
         }
-        int deepest = stage(ShinobiCapability.get(mc.player).orElse(null));
+        int deepest = stage();
         red = deepest >= NakaLore.GUARDIAN;
         clear = Mth.clamp(clear + (deepest >= 0 ? 0.035f : -0.06f), 0f, 1f);
         if (deepest < 0 || clear < 0.9f || mc.screen != null || mc.player.distanceToSqr(stone.getCenter()) > REACH * REACH) {
@@ -226,6 +227,15 @@ public final class TabletReading {
                 chapter = -1;
                 at = 0;
             }
+        }
+    }
+
+    /** The square around the block would lie across the signs. */
+    @SubscribeEvent
+    public static void readingOutline(net.minecraftforge.client.event.RenderHighlightEvent.Block event) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level != null && mc.level.getBlockState(event.getTarget().getBlockPos()).is(com.noirm.registry.NoirmBlocks.NAKA_TABLET.get())) {
+            event.setCanceled(true);
         }
     }
 

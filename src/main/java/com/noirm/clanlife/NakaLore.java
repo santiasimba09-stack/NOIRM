@@ -37,7 +37,11 @@ public final class NakaLore {
 
     /** The highest chapter {@code eyes} can read, or -1 (1-3 tomoe, a Mangekyō, an Eternal one). */
     public static int deepest(EyeData eyes) {
-        return eyes.isEternal() ? RIPPLES : eyes.hasMangekyo() ? GUARDIAN : Math.min(eyes.sharinganStage(), 3) - 1;
+        return deepest(eyes.sharinganStage(), eyes.hasMangekyo(), eyes.isEternal());
+    }
+
+    public static int deepest(int tomoe, boolean mangekyo, boolean eternal) {
+        return eternal ? RIPPLES : mangekyo ? GUARDIAN : Math.min(tomoe, 3) - 1;
     }
 
     /** {@code player} followed the lines of {@code chapter}; true if the stone gave it to them. */
@@ -57,9 +61,9 @@ public final class NakaLore {
             text.add(fire(player, data));
         } else if (chapter == FORBIDDEN) {
             boolean one = data.jutsu().learn(com.noirm.dojutsu.Izanagi.JUTSU, false), two = data.jutsu().learn(com.noirm.dojutsu.Izanami.JUTSU, false);
-            text.add(Component.translatable(one || two ? "clan.noirm.tablet.forbidden" : "clan.noirm.tablet.known").withStyle(ChatFormatting.DARK_RED));
+            text.add(Component.translatable(one || two ? "clan.noirm.tablet.forbidden" : "clan.noirm.tablet.known").withStyle(s -> s.withColor(0xE2604F)));
         } else if (chapter == GUARDIAN) {
-            text.add(Component.translatable("clan.noirm.tablet.guardian").withStyle(ChatFormatting.DARK_RED));
+            text.add(Component.translatable("clan.noirm.tablet.guardian").withStyle(s -> s.withColor(0xE2604F)));
         }
         if (first) {
             Sharingan.addXp(player, data, 60 + 60 * chapter);
@@ -79,7 +83,7 @@ public final class NakaLore {
         for (ResourceLocation id : FIRES) {
             if (JutsuData.get(id) != null && data.jutsu().learn(id, false)) {
                 data.eyes().growth().setFireDay(day);
-                return Component.translatable("clan.noirm.tablet.fire", Sharingan.jutsuName(id)).withStyle(ChatFormatting.DARK_RED);
+                return Component.translatable("clan.noirm.tablet.fire", Sharingan.jutsuName(id)).withStyle(s -> s.withColor(0xE2604F));
             }
         }
         return Component.translatable("clan.noirm.tablet.known").withStyle(ChatFormatting.DARK_GRAY);

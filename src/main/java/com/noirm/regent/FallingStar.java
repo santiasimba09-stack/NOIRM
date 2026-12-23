@@ -245,6 +245,7 @@ public class FallingStar extends Entity {
             Vec3 to = s.position().add(0, s.size() / 2, 0).subtract(by.getEyePosition());
             return to.length() - s.size() / 2 < reach && to.normalize().dot(look) > 0.2;
         });
+        // blow: a strike on the falling rock itself, which has no guard
         stars.forEach(s -> s.hurt(level.damageSources().mobAttack(by), force));
         return stars.size();
     }

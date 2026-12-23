@@ -4,10 +4,10 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import com.noirm.Noirm;
+import com.noirm.client.ClientPowers;
 import com.noirm.clanlife.NakaLore;
 import com.noirm.clanlife.NakaTabletBlock;
-import com.noirm.player.ShinobiCapability;
-import com.noirm.player.ShinobiData;
+import com.noirm.network.PowerPackets;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -63,7 +63,7 @@ public final class TabletRenderer implements BlockEntityRenderer<NakaTabletBlock
         }
         Direction front = stone.getBlockState().getValue(HorizontalDirectionalBlock.FACING);
         TabletReading.near(stone.getBlockPos(), front, stone.getLevel().getGameTime());
-        ShinobiData data = ShinobiCapability.get(player).orElse(null);
+        PowerPackets.SyncPowers powers = ClientPowers.get();
         float time = (stone.getLevel().getGameTime() % 240000) + partial, clear = Mth.lerp(partial, TabletReading.clearBefore, TabletReading.clear);
         stack.pushPose();
         stack.translate(0.5, 0, 0.5);
@@ -72,13 +72,13 @@ public final class TabletRenderer implements BlockEntityRenderer<NakaTabletBlock
         Matrix4f m = stack.last().pose();
         VertexConsumer ink = buffers.getBuffer(RenderType.debugQuads());
         signs(m, ink, time, clear, light);
-        figures(m, ink, time, clear, data);
+        figures(m, ink, time, clear, powers);
         if (TabletReading.red && clear > 0.05f) {
             Vec3 eye = player.getEyePosition(partial).subtract(stone.getBlockPos().getX() + 0.5, stone.getBlockPos().getY(), stone.getBlockPos().getZ() + 0.5);
             Vec3 look = player.getViewVector(partial);
             int fx = front.getStepX(), fz = front.getStepZ();
             walls(m, ink, time, clear, new Vec3(eye.x * fz - eye.z * fx, eye.y, eye.x * fx + eye.z * fz),
-                    new Vec3(look.x * fz - look.z * fx, look.y, look.x * fx + look.z * fz), data != null && data.eyes().isEternal());
+                    new Vec3(look.x * fz - look.z * fx, look.y, look.x * fx + look.z * fz), powers != null && powers.eternal());
         }
         stack.popPose();
         if (buffers instanceof MultiBufferSource.BufferSource source) {
@@ -151,11 +151,11 @@ public final class TabletRenderer implements BlockEntityRenderer<NakaTabletBlock
         return false;
     }
 
-    private static void figures(Matrix4f m, VertexConsumer out, float time, float clear, ShinobiData data) {
-        int deepest = TabletReading.stage(data);
+    private static void figures(Matrix4f m, VertexConsumer out, float time, float clear, PowerPackets.SyncPowers powers) {
+        int deepest = TabletReading.stage();
         for (int c = 0; c < NakaLore.CHAPTERS; c++) {
             Vec2[] line = TabletReading.FIGURES[c];
-            boolean mine = c <= deepest, read = data != null && data.eyes().growth().hasRead(c), now = TabletReading.chapter == c;
+            boolean mine = c <= deepest, read = powers != null && powers.hasRead(c), now = TabletReading.chapter == c;
             float lit = now ? TabletReading.at : 0, flare = TabletReading.flared == c ? Math.min(1f, TabletReading.flare / 40f) : 0;
             for (int i = 0; i < line.length - 1; i++) {
                 Vec2 a = line[i], b = line[i + 1];
