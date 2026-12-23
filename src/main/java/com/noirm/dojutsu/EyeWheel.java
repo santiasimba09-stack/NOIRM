@@ -42,6 +42,7 @@ public final class EyeWheel {
     private static final Map<String, List<Use>> USES = Map.of(
             "amaterasu", List.of(new Use("own_flames_out", true), new Use("spear", false), new Use("thorns", false), new Use("call", false)),
             "telekinesis", List.of(new Use("clear_marks", true)),
+            "yatagarasu", List.of(new Use("scatter", false)),
             "ohirume", List.of(new Use("ride", false)),
             "tokoyo", List.of(new Use("still_all", false)),
             "kamui", List.of(new Use("warp_self", false)),

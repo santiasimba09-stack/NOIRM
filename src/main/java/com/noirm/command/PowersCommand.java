@@ -357,6 +357,7 @@ public final class PowersCommand {
     private static int setSharingan(CommandSourceStack source, int tomoe) throws CommandSyntaxException {
         ServerPlayer player = source.getPlayerOrException();
         ShinobiData data = data(source);
+        int before = data.eyes().sharinganStage();
         data.eyes().setSharinganStage(0);
         data.eyes().setSharinganXp(0);
         for (int i = 0; i < tomoe; i++) {
@@ -364,6 +365,9 @@ public final class PowersCommand {
         }
         data.markPowersDirty();
         PowerVisuals.broadcast(player);
+        if (before > 0 && tomoe > before) { // one more than you had: with its scene
+            com.noirm.dojutsu.SharinganAwakening.growthMoment(player, data, com.noirm.dojutsu.EyeGrowth.Moment.values()[0]);
+        }
         return 1;
     }
 

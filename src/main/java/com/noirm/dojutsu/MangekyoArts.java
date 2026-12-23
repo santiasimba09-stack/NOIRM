@@ -78,6 +78,9 @@ public final class MangekyoArts {
     public static final double THROW_SPEED = 1.5;
     /** Yatagarasu: how long the crows wait, and how long the one who struck stands stunned. */
     public static final int CROW_STUN = 18;
+    /** The world of crows they fall into: how long, how near they must be when you burst by choice, and how far you fly. */
+    public static final int CROW_TICKS = 90;
+    public static final double CROW_CATCH = 11, SCATTER_REACH = 16;
     /** Tokoyo with nobody in sight: everything this near stands still, for this share of the time. */
     public static final double STILL_REACH = 9;
     public static final float STILL_ALL_SHARE = 0.6f;
@@ -512,19 +515,60 @@ public final class MangekyoArts {
 
     // ---------------------------------------------------------------- Yatagarasu (ours)
 
-    /** For a while, the next blow that would land finds only crows, and you come together behind whoever struck. */
+    /**
+     * A genjutsu worn like a cloak: crows circle you, and the next blow that would land finds only them. Whoever struck
+     * falls into the crows' own world, while you come together behind them. On the wheel's rim: burst now, take everyone
+     * who is looking at you along, and come together where you look.
+     */
     public static void yatagarasu(JutsuContext ctx) {
         LivingEntity caster = ctx.caster();
-        becomeCrows(caster, Math.round(ctx.params().duration() * Mth.clamp(power(ctx), 0.6f, 1.5f)));
+        if (EyeWheel.use(caster).equals("scatter")) {
+            scatter(ctx);
+        } else {
+            becomeCrows(caster, Math.round(ctx.params().duration() * Mth.clamp(power(ctx), 0.6f, 1.5f)));
+        }
         Mangekyo.addStrain(caster, MangekyoAbility.YATAGARASU.strain());
+        MangekyoAbilities.glint(caster);
         MangekyoAbilities.sound(caster, NoirmSounds.GENJUTSU_CROWS.get(), 0.6f, 0.9f);
     }
 
     public static void becomeCrows(LivingEntity entity, int ticks) {
         CROWS.put(entity, entity.level().getGameTime() + ticks);
+        NoirmNetwork.sendToTrackingAndSelf(entity, new EyeArtPackets.Body(EyeArtPackets.Hold.CROWS, entity.getId(), 0, ticks));
         if (entity.level() instanceof ServerLevel level) {
             Vfx.radial(level, Vfx.smoke(0x101010, 0.35f, 24), entity.getEyePosition(), 10, 0.08);
         }
+    }
+
+    private static void scatter(JutsuContext ctx) {
+        LivingEntity caster = ctx.caster();
+        Vec3 from = caster.position(), eye = caster.getEyePosition();
+        Vec3 to = ctx.level().clip(new ClipContext(eye, eye.add(ctx.look().scale(SCATTER_REACH)), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, caster))
+                .getLocation().subtract(ctx.look().scale(0.6));
+        for (LivingEntity near : ctx.level().getEntitiesOfClass(LivingEntity.class, caster.getBoundingBox().inflate(CROW_CATCH),
+                e -> e.isAlive() && JutsuEffects.isTarget(caster, e) && (e instanceof Player || e instanceof Mob mob && mob.getTarget() == caster)
+                        && MangekyoAbilities.facing(e, caster) && caster.hasLineOfSight(e))) {
+            catchInCrows(caster, near);
+        }
+        for (double down = 0; down <= 4; down += 0.5) { // where you look, or under it where a body fits
+            Vec3 at = to.add(0, -caster.getEyeHeight() * 0.5 + 1 - down, 0);
+            if (caster.level().noCollision(caster, caster.getDimensions(caster.getPose()).makeBoundingBox(at))) {
+                caster.teleportTo(at.x, at.y, at.z);
+                caster.fallDistance = 0;
+                break;
+            }
+        }
+        NoirmNetwork.sendToTrackingAndSelf(caster, new EyeArtPackets.Crows(from.add(0, 1, 0), caster.position().add(0, 1, 0), 60));
+    }
+
+    /** {@code victim} sees nothing but crows for a while; it can still be found out ({@link com.noirm.genjutsu.GenjutsuMinds}). */
+    private static void catchInCrows(LivingEntity caster, LivingEntity victim) {
+        if (com.noirm.gifts.GiftRules.blindTo(victim)) {
+            CombatSystem.stun(victim, CROW_STUN);
+            return;
+        }
+        com.noirm.genjutsu.GenjutsuMinds.enterScene(caster, victim, com.noirm.genjutsu.GenjutsuLook.CROWS.scene(), CROW_TICKS, caster.position());
+        CombatSystem.stun(victim, victim instanceof Mob ? CROW_STUN * 2 : CROW_STUN);
     }
 
     public static boolean isCrows(LivingEntity entity) {
@@ -557,9 +601,10 @@ public final class MangekyoArts {
                 entity.setYRot(yaw);
                 entity.setYHeadRot(yaw);
             }
-            CombatSystem.stun(striker, CROW_STUN);
+            catchInCrows(entity, striker);
         }
-        NoirmNetwork.sendToTrackingAndSelf(entity, new EyeArtPackets.Crows(from.add(0, 1, 0), entity.position().add(0, 1, 0), 34));
+        NoirmNetwork.sendToTrackingAndSelf(entity, new EyeArtPackets.Body(EyeArtPackets.Hold.CROWS, entity.getId(), 0, 0));
+        NoirmNetwork.sendToTrackingAndSelf(entity, new EyeArtPackets.Crows(from.add(0, 1, 0), entity.position().add(0, 1, 0), 60));
         MangekyoAbilities.sound(entity, NoirmSounds.GENJUTSU_CROWS.get(), 1.2f, 1f);
         if (entity.level() instanceof ServerLevel level) {
             Vfx.burst(level, Vfx.smoke(0x101014, 0.8f, 26), from.add(0, 1, 0), 14, 0.4, 0.05);

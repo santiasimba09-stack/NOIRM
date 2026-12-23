@@ -48,6 +48,7 @@ Paths are under `src/main/resources/` unless they start with `docs/`.
 | Black flames (block textures, models, particle) | `tools/eyegen/gen_black_fire.py` | Rerun. |
 | The colour seal's icon and model | `tools/eyegen/gen_colour_seal.py` | Rerun. |
 | `models/bb/susanoo.bbmodel` and its textures | `tools/susanoogen/gen_susanoo.py` | Rerun. Edited in Blockbench: the owner's file wins; stop running the generator. |
+| `models/bb/crow.bbmodel`, `textures/entity/crow/*.png` | `tools/beastgen/gen_crow.py` | Rerun. Edited in Blockbench: the owner's file wins; stop running the generator. |
 | Gore decals | `tools/goregen/gen_gore.py` | Rerun. |
 | `textures/particle/`, `assets/noirm/particles/*.json` | `tools/vfxgen/gen_particles.py`, `gen_particles_kekkei_a.py`, `gen_spacetime.py` | Rerun. |
 | `textures/block/mokuton_*` | `tools/woodgen/gen_wood.py` | Rerun. |

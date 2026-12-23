@@ -7863,7 +7863,7 @@
   "wheel.noirm.gloss.ohirume": "The black sun",
   "wheel.noirm.desc.ohirume": "A sphere so heavy that everything falls into it. It grows with the charge.",
   "wheel.noirm.gloss.yatagarasu": "Come apart in crows",
-  "wheel.noirm.desc.yatagarasu": "The next blow finds only crows, and you stand behind it.",
+  "wheel.noirm.desc.yatagarasu": "Crows circle you. The next blow finds only them, and whoever struck falls into their world while you stand behind.",
   "wheel.noirm.gloss.tokoyo": "The still moment",
   "wheel.noirm.desc.tokoyo": "Whoever you look at stops in time.",
   "wheel.noirm.gloss.yasakani": "One thread, two lives",
@@ -8133,5 +8133,6 @@
   "message.noirm.mangekyo.shape.thorns": "The black fire stands up around you when you ask. You have learned its thorns.",
   "message.noirm.mangekyo.shape.call": "Every flame you have lit is listening. You can call them all at once.",
   "message.noirm.mangekyo.nothing_yet": "Your eyes haven't done anything yet to repeat.",
-  "message.noirm.mangekyo.first_power": "%s! Your eyes did it by themselves."
+  "message.noirm.mangekyo.first_power": "%s! Your eyes did it by themselves.",
+  "wheel.noirm.second.scatter": "Burst now, and come together where you look"
 }

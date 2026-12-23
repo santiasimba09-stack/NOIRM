@@ -397,7 +397,7 @@ public final class SharinganAwakening {
     }
 
     /** A new tomoe from use: a short title, the eyes flare and stay open for free for a while. */
-    static void growthMoment(Player player, ShinobiData data, EyeGrowth.Moment why) {
+    public static void growthMoment(Player player, ShinobiData data, EyeGrowth.Moment why) {
         EyeData eyes = data.eyes();
         eyes.setActive(true);
         eyes.setFreeTicks(Sharingan.FREE_TICKS_AFTER_GROWTH);
@@ -413,7 +413,11 @@ public final class SharinganAwakening {
             Vec3 eyesAt = player.getEyePosition();
             Vfx.flash(level, eyesAt, new Vfx.Palette(0xFF3030, 0xD01010, 0x300000, 0xFF8080), 0.6f * strength + 0.4f);
             Vfx.burst(level, Vfx.ring(0xD01010, 1.8f * strength + 0.6f, 14), player.position().add(0, 0.05, 0), 1, 0, 0);
-            level.sendParticles(RED, eyesAt.x, eyesAt.y, eyesAt.z, Math.round(24 * strength), 0.35, 0.25, 0.35, 0.02);
+            for (ServerPlayer other : level.players()) { // (not in the player's own close-up, where the grains would cover the face)
+                if (other != player) {
+                    level.sendParticles(other, RED, false, eyesAt.x, eyesAt.y, eyesAt.z, Math.round(24 * strength), 0.35, 0.25, 0.35, 0.02);
+                }
+            }
         }
         if (player instanceof ServerPlayer serverPlayer) {
             int stage = ShinobiCapability.get(player).map(d -> d.eyes().sharinganStage()).orElse(1);

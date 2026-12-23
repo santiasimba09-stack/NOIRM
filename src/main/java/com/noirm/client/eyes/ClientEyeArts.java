@@ -40,6 +40,23 @@ public final class ClientEyeArts {
         }
     }
 
+    static final class Feather {
+        Vec3 at, before;
+        final Vec3 blown;
+        final float turn, size;
+        final int life;
+        int age;
+
+        Feather(Vec3 at, Vec3 blown, float turn, float size, int life) {
+            this.at = before = at;
+            this.blown = blown;
+            this.turn = turn;
+            this.size = size;
+            this.life = life;
+        }
+    }
+
+    static final List<Feather> FEATHERS = new ArrayList<>();
     static final Map<Integer, Held> FLAMES = new HashMap<>();
     static final Map<EyeArtPackets.Hold, Map<Integer, Held>> HOLDS = new EnumMap<>(EyeArtPackets.Hold.class);
     static final Map<Integer, Orb> ORBS = new HashMap<>();
@@ -69,6 +86,7 @@ public final class ClientEyeArts {
             HOLDS.values().forEach(Map::clear);
             ORBS.clear();
             CROWS.clear();
+            FEATHERS.clear();
         }
     }
 
@@ -141,13 +159,29 @@ public final class ClientEyeArts {
             CROWS.add(new Crow(at, returns ? speed.scale(-1) : speed, returns ? packet.to() : null, RANDOM.nextFloat() * 6f, 0.55f + RANDOM.nextFloat() * 0.4f,
                     returns ? 9 : 34 + RANDOM.nextInt(24)));
         }
+        for (int i = 0; i < packet.count() / 2; i++) {
+            feather((i % 3 == 0 ? packet.to() : packet.from()).add(RANDOM.nextGaussian() * 0.4, RANDOM.nextFloat() * 1.2, RANDOM.nextGaussian() * 0.4), 0.16);
+        }
+    }
+
+    /** A feather comes loose at {@code at}. */
+    public static void feather(Vec3 at, double blow) {
+        if (FEATHERS.size() < 160) {
+            FEATHERS.add(new Feather(at, new Vec3(RANDOM.nextGaussian() * blow, RANDOM.nextFloat() * blow, RANDOM.nextGaussian() * blow), RANDOM.nextFloat() * 6.28f,
+                    0.3f + RANDOM.nextFloat() * 0.25f, 50 + RANDOM.nextInt(40)));
+        }
     }
 
     static void tick() {
         checkWorld();
+        FEATHERS.removeIf(f -> ++f.age > f.life);
+        for (Feather f : FEATHERS) {
+            f.before = f.at;
+            f.at = f.at.add(f.blown.scale(Math.pow(0.86, f.age))).add(0, -0.035, 0);
+        }
         long now = now();
         FLAMES.values().removeIf(h -> h.until() < now);
-        HOLDS.values().forEach(map -> map.values().removeIf(h -> h.until() < now));
+        HOLDS.values().forEach(map -> map.values().removeIf(h -> h.until() + StoppedTime.AFTER < now)); // (time's face still has to fall apart)
         ORBS.values().removeIf(o -> o.gone >= 0 && now - o.gone > 8 || o.gone < 0 && now > o.until + 20);
         CROWS.removeIf(c -> ++c.age > c.life);
         for (Crow crow : CROWS) {

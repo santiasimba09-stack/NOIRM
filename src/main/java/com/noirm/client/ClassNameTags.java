@@ -30,6 +30,10 @@ public final class ClassNameTags {
     @SubscribeEvent(priority = EventPriority.LOW)
     public static void nameTag(RenderNameTagEvent event) {
         Entity entity = event.getEntity();
+        if (entity == Minecraft.getInstance().player && com.noirm.client.eyes.AwakeningScene.closeUp()) {
+            event.setResult(Event.Result.DENY); // nothing written across your own face
+            return;
+        }
         if (!(entity instanceof Player || entity instanceof SparringNinja) || GearPerks.hidesName(entity)
                 || event.getResult() == Event.Result.DENY) {
             return;

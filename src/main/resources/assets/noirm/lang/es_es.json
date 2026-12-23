@@ -7863,7 +7863,7 @@
   "wheel.noirm.gloss.ohirume": "El sol negro",
   "wheel.noirm.desc.ohirume": "Una esfera tan pesada que todo cae en ella. Crece con la carga.",
   "wheel.noirm.gloss.yatagarasu": "Deshacerse en cuervos",
-  "wheel.noirm.desc.yatagarasu": "El próximo golpe solo encuentra cuervos, y tú estás detrás.",
+  "wheel.noirm.desc.yatagarasu": "Los cuervos te rodean. El próximo golpe solo los encuentra a ellos, y quien golpeó cae en su mundo mientras tú apareces detrás.",
   "wheel.noirm.gloss.tokoyo": "El instante quieto",
   "wheel.noirm.desc.tokoyo": "Quien miras se detiene en el tiempo.",
   "wheel.noirm.gloss.yasakani": "Un hilo, dos vidas",
@@ -8133,5 +8133,6 @@
   "message.noirm.mangekyo.shape.thorns": "El fuego negro se alza a tu alrededor cuando lo pides. Has aprendido sus espinas.",
   "message.noirm.mangekyo.shape.call": "Cada llama que has encendido te escucha. Puedes llamarlas a todas a la vez.",
   "message.noirm.mangekyo.nothing_yet": "Tus ojos todavía no han hecho nada que repetir.",
-  "message.noirm.mangekyo.first_power": "¡%s! Tus ojos lo hicieron solos."
+  "message.noirm.mangekyo.first_power": "¡%s! Tus ojos lo hicieron solos.",
+  "wheel.noirm.second.scatter": "Estalla ahora y vuelve a formarte donde miras"
 }
