@@ -298,6 +298,36 @@ public final class RinneganGameTests {
         });
     }
 
+    /** Two who gather at the same time: neither push passes, and after three seconds the one who had less to give takes both. */
+    @GameTest(template = "empty", batch = "noirm_rinne_clash", timeoutTicks = 240)
+    public static void twoGreatPushesLeanOnEachOther(GameTestHelper helper) {
+        TestKit.openHall(helper, -3, -3, 6, 14, 6);
+        com.noirm.config.NoirmConfig.GREAT_SCARS_HEAL.override(true);
+        ServerPlayer strong = ringed(helper, RinneData.Eyes.BOTH, "senju"), weak = ringed(helper, RinneData.Eyes.BOTH, "senju");
+        weak.setPos(helper.absoluteVec(new Vec3(1.5, 1, 11.5)));
+        helper.getLevel().addFreshEntity(weak); // (a test player isn't in the world by itself, and nobody meets who isn't there)
+        ShinobiData theirs = data(weak);
+        RinneArts.press(weak, theirs, 0, true);
+        for (int i = 0; i < 60; i++) {
+            RinneArts.tick(weak, theirs);
+        }
+        helper.assertTrue(RinneArts.firm(weak), "one gathers");
+        theirs.setChakra(theirs.getMaxChakra() * 0.05f);
+        RinneArts.push(strong, 0.3f, 0.5f, 0f);
+        helper.runAfterDelay(30, () -> helper.assertFalse(com.noirm.combat.CombatSystem.isStaggered(weak), "the other's doesn't pass: they lean on each other"));
+        helper.runAfterDelay(70, () -> {
+            helper.assertTrue(com.noirm.combat.CombatSystem.isStaggered(weak), "whoever had less to give takes both");
+            helper.assertFalse(com.noirm.combat.CombatSystem.isStaggered(strong), "and the other stands");
+            weak.discard();
+        });
+        helper.runAfterDelay(170, () -> { // (its wave still walks over the land for a while: healed too early, the next test stands in the rubble)
+            com.noirm.config.NoirmConfig.GREAT_SCARS_HEAL.reset();
+            heal(helper, 160);
+            TestKit.clearStrays(helper, 60);
+            helper.succeed();
+        });
+    }
+
     @GameTest(template = "empty", batch = "noirm_rinne_moon", timeoutTicks = 420)
     public static void theLittleMoonHangsUntilItIsCalledDown(GameTestHelper helper) {
         TestKit.floor(helper);
