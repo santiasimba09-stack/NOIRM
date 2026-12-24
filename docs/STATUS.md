@@ -1,6 +1,6 @@
 # Project status
 
-_Last updated: 2026-12-24 · 0.59.0 (new people: hair, faces, bodies) · protocol 74 (59 held for wave 6) · a short dashboard: history lives in
+_Last updated: 2026-12-24 · 0.59.0 (new people: hair, faces, bodies) · protocol 75 (59 held for wave 6) · a short dashboard: history lives in
 
 [`status/history.md`](status/history.md) and [`CHANGELOG.md`](CHANGELOG.md)._
 

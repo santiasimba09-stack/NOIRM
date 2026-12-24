@@ -173,7 +173,7 @@ public final class CreatorGameTests {
             helper.assertTrue(PlayerLook.load(look.save()).equals(look), "NBT round trip " + look);
             FriendlyByteBuf buf = new FriendlyByteBuf(Unpooled.buffer());
             look.encode(buf);
-            helper.assertTrue(buf.readableBytes() < 64, "the packet is small (a byte per part, 3 per colour): " + buf.readableBytes() + " bytes");
+            helper.assertTrue(buf.readableBytes() < 128, "the packet is small (a byte per part and slider, 3 per colour): " + buf.readableBytes() + " bytes");
             helper.assertTrue(PlayerLook.decode(buf).equals(look), "packet round trip");
         }
         // Unknown ids (an option removed in a later version) fall back instead of failing.
@@ -346,8 +346,15 @@ public final class CreatorGameTests {
                     && child.get("hair_color").equals(com.noirm.entity.NinjaLook.decode(com.noirm.entity.NinjaLook.key("generic", seed)).get("hair_color")), "a child is the same person, younger");
             helper.assertTrue(Integer.parseInt(com.noirm.entity.NinjaLook.decode(com.noirm.entity.NinjaLook.key("akimichi", seed)).get("width")) >= 3, "Akimichi are wide");
             helper.assertTrue(com.noirm.entity.NinjaLook.decode(com.noirm.entity.NinjaLook.key("might", seed)).get("brows").equals("bushy"), "Might have those brows");
-            helper.assertTrue(com.noirm.entity.NinjaLook.decode(com.noirm.entity.NinjaLook.key("toad_sage", seed)).values()
-                    .equals(com.noirm.entity.NinjaLook.decode("toad_sage:1").values()), "a named one always looks the same");
+            for (String name : com.noirm.entity.NinjaLook.FIXED_FOLDERS) {
+                java.util.Map<String, String> one = new java.util.HashMap<>(com.noirm.entity.NinjaLook.decode(com.noirm.entity.NinjaLook.key(name, seed)).values());
+                java.util.Map<String, String> other = new java.util.HashMap<>(com.noirm.entity.NinjaLook.decode(name + ":1").values());
+                if (!com.noirm.entity.NinjaLook.tintedAccessory(one.get("accessory"))) { // nothing to see that colour on
+                    one.remove("accessory_color");
+                    other.remove("accessory_color");
+                }
+                helper.assertTrue(one.equals(other), name + " always looks the same: " + one + " " + other);
+            }
         }
         helper.succeed();
     }

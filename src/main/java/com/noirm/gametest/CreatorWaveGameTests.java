@@ -116,8 +116,13 @@ public final class CreatorWaveGameTests {
                 helper.assertTrue(look.get(slot) == 0, slot.key() + " starts at its default on an old look");
             }
             for (Map.Entry<Slot, Integer> e : OLD_SIZES.entrySet()) {
-                helper.assertTrue(look.id(e.getKey()).equals(tag.getString(e.getKey().key())), e.getKey().key() + " kept");
+                if (e.getKey() != Slot.HAIR_LENGTH) {
+                    helper.assertTrue(look.id(e.getKey()).equals(tag.getString(e.getKey().key())), e.getKey().key() + " kept");
+                }
             }
+            // the four lengths became places on the slider
+            int length = java.util.Map.of("as_styled", 0, "nape", -5, "shoulder", -3, "waist", 2).get(tag.getString("hair_length"));
+            helper.assertTrue(look.dial(PlayerLook.Dial.HAIR_LENGTH) == length, tag.getString("hair_length") + " hair is " + look.dial(PlayerLook.Dial.HAIR_LENGTH) + " on the slider");
             helper.assertTrue(look.get(Slot.HAIR_LENGTH) == 0 && look.get(Slot.BEARD) == 0 && look.get(Slot.SCAR2) == 0, "what came later starts empty");
         }
         helper.succeed();

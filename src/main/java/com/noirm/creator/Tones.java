@@ -84,7 +84,7 @@ public final class Tones {
         double g = (rgb >> 8 & 255) / 255.0;
         double b = (rgb & 255) / 255.0;
         double luma = r * 0.299 + g * 0.587 + b * 0.114;
-        double lift = Math.max(0, 1 - luma / 0.42) * 0.42; // a dark eye still has a colour to see
+        double lift = Math.max(0, 1 - luma / 0.34) * 0.24; // a dark eye still has a colour to see
         double top = Math.max(1e-3, Math.max(r, Math.max(g, b)));
         r += (r / top * 0.62 - r) * lift * 1.6;
         g += (g / top * 0.62 - g) * lift * 1.6;

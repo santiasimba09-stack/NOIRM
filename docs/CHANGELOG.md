@@ -2,7 +2,7 @@
 
 Newest first. One entry per working session or PR.
 
-## 2026-12-24 — New people: hair, faces and bodies (= v0.59.0) (branch `claude/project-thread-5to2jb`; protocol 74)
+## 2026-12-24 — New people: hair, faces and bodies (= v0.59.0) (branch `claude/project-thread-5to2jb`; protocol 75)
 
 The first half of the creator's rebuild, from the owner's 110 answers and five rounds of drawings. As built: `WAVE_CHARACTER.md`.
 

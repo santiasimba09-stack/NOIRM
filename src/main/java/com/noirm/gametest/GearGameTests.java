@@ -19,6 +19,7 @@ import net.minecraftforge.gametest.PrefixGameTestTemplate;
 import net.minecraftforge.registries.RegistryObject;
 
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 
 /** Wearable ninja gear, clan gear on ninjas, and ninja looks. */
@@ -118,13 +119,16 @@ public final class GearGameTests {
             helper.assertTrue(distinct.size() >= 50, folder + " has at least 50 distinct looks, got " + distinct.size());
         }
         helper.assertTrue(NinjaLook.decode(NinjaLook.key("hyuga", 7)).get("eyes").equals("pale"), "Hyūga have pale eyes");
-        // Same answers as the Python twin (tools/skingen/looks.py) that draws the previews.
+        // Same answers as the Python twin (tools/skingen/looks.py) the gear sheets are drawn on: skin, clothes and marks.
+        // (Hair, eyes and brows go on to a cousin of what the twin says, NinjaLook.finish.)
+        List<String> shared = List.of("skin", "eye_color", "shirt", "shirt_color", "pants", "pants_color", "wraps", "mark", "accessory", "accessory_color");
         String[][] python = {
-                {"uchiha:1234", "[#e8bc98, wild_mane, #1b1c22, narrow, #2a1f24, soft, turtleneck, #1c2233, long, #d9d4c8, 0, none, none, #1f2638]"},
-                {"generic:1a2b0000abcdef", "[#c98e66, shoulder_messy, #2f3f6a, round, #6a4a2a, thin, mesh, #2a2e3a, shorts, #33302a, 0, whiskers, head_bandage, #1f2638]"},
+                {"uchiha:1234", "[#e8bc98, #2a1f24, turtleneck, #1c2233, long, #d9d4c8, 0, none, none, #1f2638]"},
+                {"generic:1a2b0000abcdef", "[#c98e66, #6a4a2a, mesh, #2a2e3a, shorts, #33302a, 0, whiskers, head_bandage, #1f2638]"},
         };
         for (String[] expected : python) {
-            String got = NinjaLook.decode(expected[0]).values().values().toString();
+            NinjaLook.Features f = NinjaLook.decode(expected[0]);
+            String got = shared.stream().map(f::get).toList().toString();
             helper.assertTrue(got.equals(expected[1]), expected[0] + " decodes like the Python tools: " + got);
         }
         // Old saves ("uchiha/3") keep their clan and get a fixed look.
