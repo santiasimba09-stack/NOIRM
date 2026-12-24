@@ -34,6 +34,8 @@ final class WheelBeastRig {
         final Vector3f at = new Vector3f();
         Vector3f coil;
         float coilWide = 1, coilHigh = 2, rear, carries;
+        /** How thin it is, because it stands before the camera (0-1). */
+        float gives;
         /** The dog's heads: where each is on its way to (yaw, pitch, how far back its neck begins, how large). */
         int heads = 1;
         final List<float[]> necks = new ArrayList<>();
@@ -482,7 +484,8 @@ final class WheelBeastRig {
         }
     }
 
-    private static Vector3f along(State s, float far) {
+    /** A point of the centipede's way, {@code far} blocks behind its head (from {@link State#from}). */
+    static Vector3f along(State s, float far) {
         Vector3f at = s.at;
         for (Vector3f next : s.trail) {
             float d = at.distance(next);

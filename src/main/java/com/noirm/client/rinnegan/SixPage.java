@@ -271,7 +271,7 @@ public final class SixPage implements RinnePage {
         body.setYRot(180 + turn * 55);
         body.setXRot(0);
         body.yHeadRot = body.yHeadRotO = body.getYRot();
-        InventoryScreen.renderEntityInInventory(g, Math.round(x), Math.round(y + scale * 1.55f * body.getBbHeight() / 1.8f), scale, new Quaternionf().rotateZ(Mth.PI), null, body);
+        com.noirm.client.anim.HumanoidAnimator.portrait(body, () -> InventoryScreen.renderEntityInInventory(g, Math.round(x), Math.round(y + scale * 1.55f * body.getBbHeight() / 1.8f), scale, new Quaternionf().rotateZ(Mth.PI), null, body));
         g.flush();
         if (half > 0) {
             g.disableScissor();
