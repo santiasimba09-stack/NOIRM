@@ -341,6 +341,9 @@ public final class CreatorGameTests {
         helper.assertTrue((known.get("skin") + known.get("eye_color") + known.get("shirt") + known.get("mark")).equals("#e0ac84#1e1a1fturtleneckscar_eye"), "a known Uchiha: " + known.values());
         for (int i = 0; i < 60; i++) {
             long seed = random.nextLong() >>> 16;
+            com.noirm.entity.NinjaLook.Features child = com.noirm.entity.NinjaLook.decode("young+" + com.noirm.entity.NinjaLook.key("generic", seed));
+            helper.assertTrue(child.get("beard").equals("none") && child.get("age").equals("young")
+                    && child.get("hair_color").equals(com.noirm.entity.NinjaLook.decode(com.noirm.entity.NinjaLook.key("generic", seed)).get("hair_color")), "a child is the same person, younger");
             helper.assertTrue(Integer.parseInt(com.noirm.entity.NinjaLook.decode(com.noirm.entity.NinjaLook.key("akimichi", seed)).get("width")) >= 3, "Akimichi are wide");
             helper.assertTrue(com.noirm.entity.NinjaLook.decode(com.noirm.entity.NinjaLook.key("might", seed)).get("brows").equals("bushy"), "Might have those brows");
             helper.assertTrue(com.noirm.entity.NinjaLook.decode(com.noirm.entity.NinjaLook.key("toad_sage", seed)).values()

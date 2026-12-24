@@ -75,7 +75,7 @@ public class SparringNinjaRenderer extends HumanoidMobRenderer<SparringNinja, Pl
         if (mind != null) {
             return mind; // the dark self wears your skin
         }
-        String look = ninja.outfit();
+        String look = com.noirm.entity.NinjaLook.drawn(ninja);
         return look.isEmpty() ? TEXTURE : NinjaSkins.texture(look); // built from their look key
     }
 

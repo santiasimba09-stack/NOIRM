@@ -168,6 +168,14 @@ public final class NinjaLook {
         return key(folder, (seed & ~LOW48) | low);
     }
 
+    private static final String YOUNG = "young+";
+
+    /** The key somebody is drawn with: a child has the same features they will grow up with, without the years. */
+    public static String drawn(SparringNinja ninja) {
+        String key = ninja.outfit();
+        return ninja.isBaby() && !key.isEmpty() ? YOUNG + key : key;
+    }
+
     /** A short readable name for a look, e.g. "Uchiha #9c41". */
     public static String label(String key) {
         if (key.isEmpty()) {
@@ -181,6 +189,14 @@ public final class NinjaLook {
     // ---------------------------------------------------------------- decoding
 
     public static Features decode(String key) {
+        if (key.startsWith(YOUNG)) {
+            Features grown = decode(key.substring(YOUNG.length()));
+            Map<String, String> values = new LinkedHashMap<>(grown.values());
+            values.put("age", "young");
+            values.put("beard", "none");
+            values.put("strength", "0");
+            return new Features(grown.folder(), values);
+        }
         String folder = folder(key);
         long seed = seed(key);
         JsonObject clans = tables().getAsJsonObject("clans");

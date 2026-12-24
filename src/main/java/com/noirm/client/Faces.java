@@ -86,7 +86,7 @@ public final class Faces {
             return look == null ? null : PlayerSkins.skin(look);
         }
         if (entity instanceof SparringNinja ninja) {
-            return NinjaSkins.skin(ninja.outfit());
+            return NinjaSkins.skin(com.noirm.entity.NinjaLook.drawn(ninja));
         }
         return entity instanceof VillageMerchant merchant ? NinjaSkins.skin(VillageMerchantRenderer.lookKey(merchant)) : null;
     }

@@ -46,7 +46,7 @@ public final class BodyShape {
                 muscle = look.dial(PlayerLook.Dial.MUSCLE);
             }
         } else {
-            String key = entity instanceof SparringNinja ninja ? ninja.outfit() : entity instanceof VillageMerchant merchant ? VillageMerchantRenderer.lookKey(merchant) : "";
+            String key = entity instanceof SparringNinja ninja ? com.noirm.entity.NinjaLook.drawn(ninja) : entity instanceof VillageMerchant merchant ? VillageMerchantRenderer.lookKey(merchant) : "";
             if (!key.isEmpty()) {
                 int build = build(key);
                 width = (build >> 8) - 5;

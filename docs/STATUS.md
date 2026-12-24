@@ -1,6 +1,6 @@
 # Project status
 
-_Last updated: 2026-12-24 · 0.58.1 (the Rinnegan, polished and played) · protocol 74 (59 held for wave 6) · a short dashboard: history lives in
+_Last updated: 2026-12-24 · 0.59.0 (new people: hair, faces, bodies) · protocol 74 (59 held for wave 6) · a short dashboard: history lives in
 
 [`status/history.md`](status/history.md) and [`CHANGELOG.md`](CHANGELOG.md)._
 
@@ -17,6 +17,9 @@ Inuzuka hound) on top of NOIRM APX 0.1 (= v0.18.0, the baseline). Details: [`CHA
 
 ## In progress
 
+- **The character** (2026-12-24, v0.59.0): new hair, faces and bodies for players, ninja and villagers. [`WAVE_CHARACTER.md`](WAVE_CHARACTER.md). **Waits
+  for the owner's playtest.** Next: the creator screen (0.60.0, with ornaments, height that matters, hair that grows), or first a release from the owner's
+  answers to the Rinnegan's third review, whichever comes first.
 - **The Rinnegan, polished** (2026-12-24, v0.58.0 and v0.58.1, PRs 59 and 60): the owner's 97 answers after judging 0.57. Brief
   and as built: [`WAVE_RINNEGAN_2.md`](WAVE_RINNEGAN_2.md). **Waits for the owner's playtest** and their answers to the review
   of it. Next: polish from those answers, then the character (vanilla in form, new hair, eyes and details; show it before building), its creator, the tailed beasts, a review of

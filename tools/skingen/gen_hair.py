@@ -160,7 +160,7 @@ def braid(H, line, w=2.2, n=9, swing=1.0, tuft=1.8, end=.55, knot=kit.CLOTH_DARK
             step = L[i + 1] - L[i]
             a = L[i] + s * g * size * .46 + step * (.25 if g > 0 else -.25)
             H.lock([a - o * .1, a + step * .7 + o * size * .16 - s * g * size * .18, a + step * 1.5 - s * g * size * .52], size * .86, size * .38,
-                   1 if g > 0 else 0, 4, .45, .25, up=o, base=.7, split=False, swing=swing, pivot=L[0])
+                   1 if g > 0 or i % 3 else 0, 4, .45, .25, up=o, base=.7, split=False, swing=swing, pivot=L[0])
     d = unit(D[-1])
     if knot is not None:
         tie(H, L[-1], d, w * end * .55, knot)

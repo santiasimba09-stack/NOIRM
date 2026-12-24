@@ -2,6 +2,21 @@
 
 Newest first. One entry per working session or PR.
 
+## 2026-12-24 — New people: hair, faces and bodies (= v0.59.0) (branch `claude/project-thread-5to2jb`; protocol 74)
+
+The first half of the creator's rebuild, from the owner's 110 answers and five rounds of drawings. As built: `WAVE_CHARACTER.md`.
+
+- **Steve's form, anime on top.** The boxes are Minecraft's; everything on them is new, with ink lines and hard shadows.
+- **Hair:** 45 new styles of tapered locks with an outline and a band of shine, instead of the carved blocks. 17 fringes go with any of them; length and
+  volume. A look you saved keeps the nearest new style.
+- **Faces that live:** calm, long eyes in 13 shapes, 10 noses, 10 mouths, 12 brows, 10 beards, ages, expressions, two eye colours, 6 iris patterns. They blink,
+  look where you look, talk, set their teeth when they strike, shout, wince, and close their eyes to meditate.
+- **Special eyes** sit in the face: tomoe, Mangekyō, Byakugan with its veins, one Rinnegan or two, Sage Mode.
+- **Bodies:** two sliders (thin to wide, soft to strong). Bandages, scars, tattoos and paint redrawn, up to three of each. Nails, earrings, glasses.
+- **Elbows, knees and backs bend as one skin,** without cracks; armour too.
+- **Ninja and villagers** have the same new look, and differ more: men and women, ages, beards, builds, their clan's traits. The named ones have their own face.
+- **Fixed:** children have a child's body, and their hair is on their head.
+
 ## 2026-12-24 — The polished Rinnegan, played as a normal player (= v0.58.1) (branch `claude/project-thread-5to2jb`; protocol 74)
 
 0.58.0 played in survival over the Hidden Leaf, every path and both eyes. What felt wrong there and is fixed:

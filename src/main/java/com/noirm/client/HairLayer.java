@@ -271,7 +271,7 @@ public class HairLayer<T extends LivingEntity, M extends HumanoidModel<T>> exten
         if (!(entity instanceof SparringNinja ninja)) {
             return NONE;
         }
-        String key = ninja.outfit();
+        String key = com.noirm.entity.NinjaLook.drawn(ninja);
         if (key.isEmpty()) {
             return NONE;
         }
