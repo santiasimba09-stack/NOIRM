@@ -74,7 +74,8 @@ public final class SoundGameTests {
                 helper.assertTrue(lang.has(subtitle), "no subtitle text for " + subtitle);
             }
             var files = def.getAsJsonArray("sounds");
-            helper.assertTrue(files.size() >= 2, "2-4 variants for " + id + ", got " + files.size());
+            helper.assertTrue(files.size() >= 2 || files.get(0).isJsonObject() && files.get(0).getAsJsonObject().has("stream"), // (one long voice that goes round is one)
+                     "2-4 variants for " + id + ", got " + files.size());
             for (var f : files) {
                 String name = f.isJsonObject() ? f.getAsJsonObject().get("name").getAsString() : f.getAsString();
                 ResourceLocation file = new ResourceLocation(name);

@@ -6,6 +6,7 @@ import com.noirm.player.ShinobiData;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.block.Block;
@@ -68,21 +69,31 @@ public final class RinnePackets {
                 .encoder(Bodies::encode).decoder(Bodies::decode).consumerMainThread(Bodies::handle).add();
         channel.messageBuilder(Fallen.class, id++, NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(Fallen::encode).decoder(Fallen::decode).consumerMainThread(Fallen::handle).add();
+        channel.messageBuilder(StarComes.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(StarComes::encode).decoder(StarComes::decode).consumerMainThread(StarComes::handle).add();
         channel.messageBuilder(Star.class, id++, NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(Star::encode).decoder(Star::decode).consumerMainThread(Star::handle).add();
         channel.messageBuilder(Mercy.class, id++, NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(Mercy::encode).decoder(Mercy::decode).consumerMainThread(Mercy::handle).add();
+        channel.messageBuilder(Hang.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(Hang::encode).decoder(Hang::decode).consumerMainThread(Hang::handle).add();
+        channel.messageBuilder(Spoken.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(Spoken::encode).decoder(Spoken::decode).consumerMainThread(Spoken::handle).add();
+        channel.messageBuilder(Lamps.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(Lamps::encode).decoder(Lamps::decode).consumerMainThread(Lamps::handle).add();
+        channel.messageBuilder(Moons.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(Moons::encode).decoder(Moons::decode).consumerMainThread(Moons::handle).add();
         channel.messageBuilder(Verdict.class, id++, NetworkDirection.PLAY_TO_SERVER)
                 .encoder(Verdict::encode).decoder(Verdict::decode).consumerMainThread(Verdict::handle).add();
         return id;
     }
 
-    private static void client(Supplier<NetworkEvent.Context> context, Supplier<Runnable> work) {
+    static void client(Supplier<NetworkEvent.Context> context, Supplier<Runnable> work) {
         DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> work.get());
         context.get().setPacketHandled(true);
     }
 
-    private static void server(Supplier<NetworkEvent.Context> context, BiConsumer<ServerPlayer, ShinobiData> work) {
+    static void server(Supplier<NetworkEvent.Context> context, BiConsumer<ServerPlayer, ShinobiData> work) {
         ServerPlayer player = context.get().getSender();
         if (player != null && player.isAlive()) {
             ShinobiCapability.get(player).ifPresent(data -> work.accept(player, data));
@@ -106,13 +117,13 @@ public final class RinnePackets {
      * the eyes' own power: how far it has grown (0-100), trades left, ticks until they are all back, the whole of that rest, and how many there are;
      * then what is left of the shadows' rest and the whole of it, and the same for the stars.
      */
-    public record State(int eyes, int path, boolean choosing, int needs, int days, float paid, int[] rests, int[] used, int[] own) {
-        public static final State NONE = new State(0, 0, false, 0, -1, 0f, new int[RinnePath.values().length * 4], new int[RinnePath.values().length], new int[] {0, 3, 0, 1, 3, 0, 1, 0, 1});
+    public record State(int eyes, int path, boolean choosing, int needs, int days, float paid, int[] rests, int[] used, int[] own, Component called) {
+        public static final State NONE = new State(0, 0, false, 0, -1, 0f, new int[RinnePath.values().length * 4], new int[RinnePath.values().length * 2], new int[] {0, 3, 0, 1, 3, 0, 1, 0, 1}, Component.empty());
 
         static State of(ServerPlayer player, ShinobiData data) {
             RinneData rinne = data.eyes().rinne();
             RinnePath[] all = RinnePath.values();
-            int[] rests = new int[all.length * 4], used = new int[all.length];
+            int[] rests = new int[all.length * 4], used = new int[all.length * 2]; // (in hundredths, then the points themselves)
             long now = player.level().getGameTime();
             for (RinnePath path : all) {
                 for (int which = 0; which < 2; which++) {
@@ -120,17 +131,24 @@ public final class RinnePackets {
                     rests[path.ordinal() * 4 + which * 2 + 1] = rinne.restFor(path, which);
                 }
                 used[path.ordinal()] = Math.round(Rinnegan.grown(rinne, path) * 100);
+                used[all.length + path.ordinal()] = rinne.used(path);
             }
             boolean[] needs = Rinnegan.needs(data);
             int days = rinne.stirred() < 0 || rinne.eyes() == RinneData.Eyes.BOTH ? -1 : (int) Math.max(0, rinne.stirred() + Rinnegan.DAYS - Rinnegan.day(player.level()));
             return new State(rinne.eyes().ordinal(), rinne.path().ordinal(), rinne.choosing(), (needs[0] ? 1 : 0) | (needs[1] ? 2 : 0) | (needs[2] ? 4 : 0),
                     days, rinne.paid(), rests, used, new int[] {Math.round(Rinnegan.grownOwn(rinne) * 100), rinne.trades(now),
                     rinne.trades(now) == rinne.mostTrades() ? 0 : rinne.tradesBack(now), rinne.tradeFor(), rinne.mostTrades(),
-                    rinne.ownRest(0, now), rinne.ownFor(0), rinne.ownRest(1, now), rinne.ownFor(1)});
+                    rinne.ownRest(0, now), rinne.ownFor(0), rinne.ownRest(1, now), rinne.ownFor(1)},
+                    java.util.Objects.requireNonNullElse(RinneTales.name(player, rinne), Component.empty()));
         }
 
         public RinneData.Eyes which() {
             return RinneData.Eyes.values()[eyes];
+        }
+
+        /** What {@code path} has learnt, in tenths of a point. */
+        public int learnt(RinnePath path) {
+            return used[RinnePath.values().length + path.ordinal()];
         }
 
         void encode(FriendlyByteBuf buf) {
@@ -143,10 +161,11 @@ public final class RinnePackets {
             buf.writeVarIntArray(rests);
             buf.writeVarIntArray(used);
             buf.writeVarIntArray(own);
+            buf.writeComponent(called);
         }
 
         static State decode(FriendlyByteBuf buf) {
-            return new State(buf.readByte(), buf.readByte(), buf.readBoolean(), buf.readByte(), buf.readByte(), buf.readFloat(), buf.readVarIntArray(64), buf.readVarIntArray(16), buf.readVarIntArray(16));
+            return new State(buf.readByte(), buf.readByte(), buf.readBoolean(), buf.readByte(), buf.readByte(), buf.readFloat(), buf.readVarIntArray(64), buf.readVarIntArray(16), buf.readVarIntArray(16), buf.readComponent());
         }
 
         void handle(Supplier<NetworkEvent.Context> context) {
@@ -161,10 +180,19 @@ public final class RinnePackets {
         public static final int HOLD = 3, LET = 4;
         /** Not a sound for {@code number} ticks: something nobody sees is about to strike. */
         public static final int SILENCE = 6;
-        /** They would have died, and stand in front of the Sage ({@link SageGift}). */
+        /** They would have died, and stand in front of the Sage ({@link SageGift}); {@code number} 1: once more, and he only asks. */
         public static final int SAGE = 5;
         /** Every animal near has gone quiet, for {@code number} ticks ({@link RinneSigns}). */
         public static final int HUSH = 7;
+        /** Your screen stays empty for {@code number} ticks: something great is happening ({@code QuietScreen}). */
+        public static final int QUIET = 8;
+        /** They go up to a moon or come down from it, and are there in {@code number} ticks ({@code name}: up, down; {@link KeptMoons}). */
+        public static final int VOYAGE = 9;
+
+        /** The sky is as dark as night for {@code number} ticks, at noon (0: it is over). */
+        public static final int DARK = 10;
+        /** A whole lake turns into an eye for {@code number} ticks ({@code name}: x y z and how wide; {@link RinneSigns#lake}). */
+        public static final int LAKE = 11;
 
         void encode(FriendlyByteBuf buf) {
             buf.writeByte(what);
@@ -238,6 +266,75 @@ public final class RinnePackets {
 
         void handle(Supplier<NetworkEvent.Context> context) {
             client(context, () -> () -> com.noirm.client.rinnegan.BlockFlight.accept(this));
+        }
+    }
+
+    /**
+     * A piece of the world leaves its place as a whole: a roof, a tree, a lump of rock. {@link #UP}: it goes to {@code to} and hangs round {@code whose}; {@link #OVER}: it is
+     * thrown there in {@code ticks}; {@link #ENDS}: whatever hangs round {@code whose} goes, outward with {@code force}, or (0) back down.
+     */
+    public record Hang(int how, int whose, int number, Vec3 middle, BlockPos pivot, List<BlockPos> where, List<BlockState> what, Vec3 to, float force, int ticks) {
+        public static final int UP = 0, OVER = 1, ENDS = 2;
+
+        static Hang up(int whose, int number, Vec3 middle, BlockPos pivot, List<BlockPos> where, List<BlockState> what, Vec3 to) {
+            return new Hang(UP, whose, number, middle, pivot, where, what, to, 0f, 0);
+        }
+
+        static Hang over(Vec3 middle, BlockPos pivot, List<BlockPos> where, List<BlockState> what, Vec3 to, int ticks) {
+            return new Hang(OVER, 0, 0, middle, pivot, where, what, to, 0f, ticks);
+        }
+
+        /** Thrown there, and on fire. */
+        static Hang burning(Vec3 middle, BlockPos pivot, List<BlockPos> where, List<BlockState> what, Vec3 to, int ticks) {
+            return new Hang(OVER, 0, 0, middle, pivot, where, what, to, 1f, ticks);
+        }
+
+        static Hang ends(int whose, Vec3 middle, float force) {
+            return new Hang(ENDS, whose, 0, middle, BlockPos.ZERO, List.of(), List.of(), middle, force, 0);
+        }
+
+        void encode(FriendlyByteBuf buf) {
+            buf.writeByte(how);
+            buf.writeVarInt(whose);
+            buf.writeVarInt(number);
+            writeVec(buf, middle);
+            buf.writeBlockPos(pivot);
+            buf.writeCollection(where, (b, p) -> {
+                b.writeByte(p.getX() - pivot.getX());
+                b.writeByte(p.getY() - pivot.getY());
+                b.writeByte(p.getZ() - pivot.getZ());
+            });
+            buf.writeCollection(what, (b, state) -> b.writeVarInt(Block.getId(state)));
+            writeVec(buf, to);
+            buf.writeFloat(force);
+            buf.writeVarInt(ticks);
+        }
+
+        /** (Places come out as steps from the pivot.) */
+        static Hang decode(FriendlyByteBuf buf) {
+            return new Hang(buf.readByte(), buf.readVarInt(), buf.readVarInt(), readVec(buf), buf.readBlockPos(), buf.readList(b -> new BlockPos(b.readByte(), b.readByte(), b.readByte())),
+                    buf.readList(b -> Block.stateById(b.readVarInt())), readVec(buf), buf.readFloat(), buf.readVarInt());
+        }
+
+        void handle(Supplier<NetworkEvent.Context> context) {
+            client(context, () -> () -> com.noirm.client.rinnegan.LiftView.accept(this));
+        }
+    }
+
+    /** Somebody says something ({@link Voices}). */
+    public record Spoken(int who, net.minecraft.network.chat.Component line, int ticks) {
+        void encode(FriendlyByteBuf buf) {
+            buf.writeVarInt(who);
+            buf.writeComponent(line);
+            buf.writeVarInt(ticks);
+        }
+
+        static Spoken decode(FriendlyByteBuf buf) {
+            return new Spoken(buf.readVarInt(), buf.readComponent(), buf.readVarInt());
+        }
+
+        void handle(Supplier<NetworkEvent.Context> context) {
+            client(context, () -> () -> com.noirm.client.rinnegan.VoicesView.accept(this));
         }
     }
 
@@ -321,17 +418,18 @@ public final class RinnePackets {
      * What is wound round somebody's arms: how full (0-1), the colour of each ring, whether the mouth is open, and the ticks left
      * before it breaks (0: it holds).
      */
-    public record Hoard(int eater, boolean open, float full, int[] rings, int breaks) {
+    public record Hoard(int eater, boolean open, float full, int[] rings, int breaks, float reach) {
         void encode(FriendlyByteBuf buf) {
             buf.writeVarInt(eater);
             buf.writeBoolean(open);
             buf.writeFloat(full);
             buf.writeVarIntArray(rings);
             buf.writeVarInt(breaks);
+            buf.writeFloat(reach);
         }
 
         static Hoard decode(FriendlyByteBuf buf) {
-            return new Hoard(buf.readVarInt(), buf.readBoolean(), buf.readFloat(), buf.readVarIntArray(16), buf.readVarInt());
+            return new Hoard(buf.readVarInt(), buf.readBoolean(), buf.readFloat(), buf.readVarIntArray(16), buf.readVarInt(), buf.readFloat());
         }
 
         void handle(Supplier<NetworkEvent.Context> context) {
@@ -340,7 +438,7 @@ public final class RinnePackets {
     }
 
     /** The ring of places a door can lead to, which one the last door led to, and how long the eye rests before the next. */
-    public record Doors(List<DoorPlaces.Place> places, int last, int rest, int restFor) {
+    public record Doors(List<DoorPlaces.Place> places, int last, int rest, int restFor, int crew, boolean comes) {
         void encode(FriendlyByteBuf buf) {
             buf.writeCollection(places, (b, place) -> {
                 b.writeEnum(place.kind());
@@ -354,11 +452,13 @@ public final class RinnePackets {
             buf.writeVarInt(last);
             buf.writeVarInt(rest);
             buf.writeVarInt(restFor);
+            buf.writeVarInt(crew);
+            buf.writeBoolean(comes);
         }
 
         static Doors decode(FriendlyByteBuf buf) {
             return new Doors(buf.readList(b -> new DoorPlaces.Place(b.readEnum(DoorPlaces.Kind.class), ResourceKey.create(Registries.DIMENSION, b.readResourceLocation()),
-                    b.readBoolean() ? b.readBlockPos() : null, b.readUtf())), buf.readVarInt(), buf.readVarInt(), buf.readVarInt());
+                    b.readBoolean() ? b.readBlockPos() : null, b.readUtf())), buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readBoolean());
         }
 
         void handle(Supplier<NetworkEvent.Context> context) {
@@ -467,6 +567,14 @@ public final class RinnePackets {
     /** What you decide: another path, how many eyes, which door is opened (-1: the last one), which kept place is let go. */
     public record Say(int what, int number) {
         public static final int TURN = 0, WOKEN = 1, ASK = 2, DOOR = 3, FORGET = 4, ANSWER = 5, BEAST = 6, SIX = 7;
+        /** Into the Centre (1) or out of it (0). */
+        public static final int CENTRE = 8;
+        /** Everybody who was beaten, please ({@link RinneScreens.Roster}). */
+        public static final int ROSTER = 9;
+        /** This beast stays with me (or, if it is the one that does, no longer). */
+        public static final int STAYS = 10;
+        /** The crew comes along through the door (1) or waits before it (0). */
+        public static final int CREW = 11;
 
         void encode(FriendlyByteBuf buf) {
             buf.writeByte(what);
@@ -483,9 +591,13 @@ public final class RinnePackets {
                     case TURN -> Rinnegan.turn(player, data, RinnePath.byId(number));
                     case WOKEN -> Rinnegan.woken(player, data);
                     case DOOR -> RinneDoors.ask(player, data, number);
-                    case ANSWER -> SageGift.answer(player, data, number);
+                    case ANSWER -> SageGift.answered(player, data, number);
                     case BEAST -> RinneBeasts.call(player, data, BeastKind.byId(number));
                     case SIX -> RinneSix.ask(player, data, number);
+                    case STAYS -> RinneBeasts.stays(player, data, number);
+                    case ROSTER -> RinneScreens.ask(player, data);
+                    case CREW -> RinneDoors.crew(player, data, number > 0);
+                    case CENTRE -> RinneCentre.turn(player, data, number > 0);
                     case FORGET -> RinneDoors.forget(player, data, number);
                     default -> Rinnegan.send(player);
                 }
@@ -494,19 +606,56 @@ public final class RinnePackets {
     }
 
     /** What has been read of {@code body}'s mind so far, for the reader alone; {@code over}: the hand is gone, the page stays a moment. */
-    public record Mind(int body, List<net.minecraft.network.chat.Component> lines, boolean over) {
+    public record Mind(int body, List<net.minecraft.network.chat.Component> lines, int picture, boolean over) {
         void encode(FriendlyByteBuf buf) {
             buf.writeVarInt(body);
             buf.writeCollection(lines, FriendlyByteBuf::writeComponent);
+            buf.writeByte(picture);
             buf.writeBoolean(over);
         }
 
         static Mind decode(FriendlyByteBuf buf) {
-            return new Mind(buf.readVarInt(), buf.readList(FriendlyByteBuf::readComponent), buf.readBoolean());
+            return new Mind(buf.readVarInt(), buf.readList(FriendlyByteBuf::readComponent), buf.readByte(), buf.readBoolean());
         }
 
         void handle(Supplier<NetworkEvent.Context> context) {
             client(context, () -> () -> com.noirm.client.rinnegan.PeopleView.mind(this));
+        }
+    }
+
+    /** So many souls burn beside {@code body}. */
+    public record Lamps(int body, int count) {
+        void encode(FriendlyByteBuf buf) {
+            buf.writeVarInt(body);
+            buf.writeByte(count);
+        }
+
+        static Lamps decode(FriendlyByteBuf buf) {
+            return new Lamps(buf.readVarInt(), buf.readByte());
+        }
+
+        void handle(Supplier<NetworkEvent.Context> context) {
+            client(context, () -> () -> com.noirm.client.rinnegan.LampView.lamps(this));
+        }
+    }
+
+    /** Every moon that hangs in the sky for good ({@link KeptMoons}). */
+    public record Moons(List<KeptMoons.Moon> all) {
+        void encode(FriendlyByteBuf buf) {
+            buf.writeCollection(all, (b, moon) -> {
+                b.writeUUID(moon.owner());
+                b.writeUtf(moon.name());
+                b.writeVarInt(moon.slot());
+                b.writeVarLong(moon.day());
+            });
+        }
+
+        static Moons decode(FriendlyByteBuf buf) {
+            return new Moons(buf.readList(b -> new KeptMoons.Moon(b.readUUID(), b.readUtf(), b.readVarInt(), b.readVarLong(), true)));
+        }
+
+        void handle(Supplier<NetworkEvent.Context> context) {
+            client(context, () -> () -> com.noirm.client.rinnegan.MoonSky.moons(this));
         }
     }
 
@@ -619,7 +768,8 @@ public final class RinnePackets {
 
     /** A star ({@link RinneStar}) has landed at {@code at}, or was broken there. */
     public record Star(Vec3 at, float radius, int what) {
-        public static final int LANDS = 0, BREAKS = 1;
+        /** {@link #MOON}: it was broken on a moon, and the moon with it. */
+        public static final int LANDS = 0, BREAKS = 1, MOON = 2;
 
         void encode(FriendlyByteBuf buf) {
             writeVec(buf, at);
@@ -633,6 +783,25 @@ public final class RinnePackets {
 
         void handle(Supplier<NetworkEvent.Context> context) {
             client(context, () -> () -> com.noirm.client.rinnegan.StarView.landed(this));
+        }
+    }
+
+    /** A star has been called: everybody who can see that piece of sky is told, however far away it comes down. */
+    public record StarComes(Vec3 from, Vec3 to, float radius, int lands, int born) {
+        void encode(FriendlyByteBuf buf) {
+            writeVec(buf, from);
+            writeVec(buf, to);
+            buf.writeFloat(radius);
+            buf.writeVarInt(lands);
+            buf.writeInt(born);
+        }
+
+        static StarComes decode(FriendlyByteBuf buf) {
+            return new StarComes(readVec(buf), readVec(buf), buf.readFloat(), buf.readVarInt(), buf.readInt());
+        }
+
+        void handle(Supplier<NetworkEvent.Context> context) {
+            client(context, () -> () -> com.noirm.client.rinnegan.StarView.comes(this));
         }
     }
 }

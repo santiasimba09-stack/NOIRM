@@ -59,15 +59,29 @@ public class RinneBeast extends PathfinderMob implements Kin.Called, BorrowedBod
     private static final EntityDataAccessor<Optional<UUID>> CALLER = SynchedEntityData.defineId(RinneBeast.class, EntityDataSerializers.OPTIONAL_UUID);
     private static final EntityDataAccessor<Float> SIZE = SynchedEntityData.defineId(RinneBeast.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Boolean> UNSEEN = SynchedEntityData.defineId(RinneBeast.class, EntityDataSerializers.BOOLEAN);
+    /** How many heads the dog has, and who hangs in the bird's feet or the lobster's claw (an entity's number, -1 nobody). */
+    private static final EntityDataAccessor<Integer> HEADS = SynchedEntityData.defineId(RinneBeast.class, EntityDataSerializers.INT), HELD = SynchedEntityData.defineId(RinneBeast.class, EntityDataSerializers.INT);
 
-    /** Doing nothing, coming up, going down, a bite, winding up its own trick, the trick itself, standing in the way of a blow. */
-    public static final int NONE = 0, RISE = 1, SINK = 2, BITE = 3, READY = 4, ART = 5, GUARD = 6;
+    /** Doing nothing, coming up, going down, a bite, winding up its own trick, the trick itself, standing in the way of a blow, and the same two for its second trick. */
+    public static final int NONE = 0, RISE = 1, SINK = 2, BITE = 3, READY = 4, ART = 5, GUARD = 6, READY2 = 7, ART2 = 8;
     public static final int RISES = 26, SINKS = 18;
     static final int BITES = 12;
-    /** Ticks a dog that came out of a dog stays, and how many there can be of one. */
-    static final int COPY = 700, DOGS = 7;
+    /** This many rings of the path, and they know a second trick each. */
+    public static final int SECOND = 2;
+    /** Ticks the bird holds somebody, and how far (blocks) from its caller it fetches instead. */
+    static final int HOLDS = 130, FETCH = 13;
+    /** The one that stays at your side: this large while nothing happens, and ticks of quiet before it is small again. */
+    private static final float SMALL = 0.8f;
+    private static final int CALM = 140;
 
-    private int left, artRest = 40, biteRest, stuck, splitRest, copyLeft = -1, dry;
+    /** How many times larger than its kind's own measure it comes: for a beginner, for a master, and what the fifth ring adds. */
+    private static final float CALLED = 2.0f, GROWN = 3.0f, TALLER = 1.5f;
+
+    private int left, artRest = 40, biteRest, stuck, splitRest, dry, calm, heldLeft, trick;
+    private int lost;
+    private float full = 1, stride;
+    private boolean stays, two, broughtBack;
+    private Vec3 lifted;
     private double nearest = Double.MAX_VALUE;
     private Vec3 aim = Vec3.ZERO;
     private final List<Integer> met = new ArrayList<>();
@@ -92,7 +106,8 @@ public class RinneBeast extends PathfinderMob implements Kin.Called, BorrowedBod
             return null;
         }
         beast.entityData.set(CALLER, Optional.of(caller.getUUID()));
-        beast.shape(kind, 1f + 0.35f * grown, power);
+        beast.shape(kind, size(grown), power);
+        beast.two = RinneMastery.rings(grown) >= SECOND;
         beast.moveTo(at.x, at.y, at.z, caller.getYRot(), 0);
         beast.setYBodyRot(caller.getYRot());
         beast.setYHeadRot(caller.getYRot());
@@ -101,13 +116,49 @@ public class RinneBeast extends PathfinderMob implements Kin.Called, BorrowedBod
         return beast;
     }
 
+    static float size(float grown) {
+        return Mth.lerp(grown, CALLED, GROWN) * (RinneMastery.rings(grown) >= RinneMastery.RINGS.length ? TALLER : 1f);
+    }
+
+    /** How tall one of {@code kind} stands (blocks) for somebody who has come so far. */
+    public static float tall(BeastKind kind, float grown) {
+        return kind.height * size(grown);
+    }
+
+    /** It is the one that stays: small while nothing happens. */
+    RinneBeast stay() {
+        stays = true;
+        calm = CALM;
+        grow(SMALL);
+        return this;
+    }
+
+    boolean stays() {
+        return stays;
+    }
+
+    /** Large again, for a while (its caller asked for it). */
+    void wake() {
+        calm = -1200;
+    }
+
+    private void grow(float size) {
+        if (Math.abs(size - size()) > 1e-3) {
+            entityData.set(SIZE, size);
+            refreshDimensions();
+            setMaxUpStep(Math.max(1.1f, 0.4f + 0.75f * size));
+        }
+    }
+
     private void shape(BeastKind kind, float size, float power) {
+        full = size;
         entityData.set(KIND, (byte) kind.ordinal());
         entityData.set(SIZE, size);
         refreshDimensions();
+        setMaxUpStep(Math.max(1.1f, 0.4f + 0.75f * size));
         getAttribute(Attributes.MAX_HEALTH).setBaseValue(kind.life * power * size);
         getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(kind.bite * power * (0.8f + 0.2f * size));
-        getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(kind.pace);
+        getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(kind.pace * (0.85f + 0.15f * size));
         setHealth(getMaxHealth());
         setNoGravity(kind == BeastKind.BIRD);
     }
@@ -121,6 +172,8 @@ public class RinneBeast extends PathfinderMob implements Kin.Called, BorrowedBod
         entityData.define(CALLER, Optional.empty());
         entityData.define(SIZE, 1f);
         entityData.define(UNSEEN, false);
+        entityData.define(HEADS, 1);
+        entityData.define(HELD, -1);
     }
 
     @Override
@@ -137,7 +190,7 @@ public class RinneBeast extends PathfinderMob implements Kin.Called, BorrowedBod
         return BeastKind.byId(entityData.get(KIND));
     }
 
-    /** 1 for a beast called for the first time, a third more for a master's; a dog out of a dog is smaller. */
+    /** Twice its kind's own measure for a beginner, more than four times for a master; the one that stays is small in peace. */
     public float size() {
         return entityData.get(SIZE);
     }
@@ -165,8 +218,14 @@ public class RinneBeast extends PathfinderMob implements Kin.Called, BorrowedBod
         return entityData.get(CALLER).orElse(null);
     }
 
-    boolean copy() {
-        return copyLeft >= 0;
+    public int heads() {
+        return entityData.get(HEADS);
+    }
+
+    /** Who hangs in its feet, or in its claw. */
+    public Entity held() {
+        int id = entityData.get(HELD);
+        return id < 0 ? null : level().getEntity(id);
     }
 
     private void act(int what, int ticks) {
@@ -224,7 +283,7 @@ public class RinneBeast extends PathfinderMob implements Kin.Called, BorrowedBod
 
     @Override
     public boolean isPushable() {
-        return !isVehicle() && act() != ART;
+        return !isVehicle() && act() != ART && act() != ART2 && size() < 1.5f;
     }
 
     @Override
@@ -239,12 +298,12 @@ public class RinneBeast extends PathfinderMob implements Kin.Called, BorrowedBod
 
     @Override
     public float getVoicePitch() {
-        return kind().voice * (1.2f - 0.2f * size()) * (0.94f + random.nextFloat() * 0.12f);
+        return Math.max(0.42f, kind().voice * (1.15f - 0.15f * size())) * (0.94f + random.nextFloat() * 0.12f);
     }
 
     @Override
     protected float getSoundVolume() {
-        return 1.5f;
+        return 1.2f + 0.5f * size();
     }
 
     @Override
@@ -271,7 +330,7 @@ public class RinneBeast extends PathfinderMob implements Kin.Called, BorrowedBod
             }
             return;
         }
-        if (owner == null || owner.level() != level || copyLeft >= 0 && --copyLeft <= 0) {
+        if (owner == null || owner.level() != level) {
             sink();
             return;
         }
@@ -281,13 +340,17 @@ public class RinneBeast extends PathfinderMob implements Kin.Called, BorrowedBod
             if (--left <= 0) {
                 act(NONE, 0);
                 RinneArts.sound(level, position(), NoirmSounds.RINNE_BEAST_VOICE.get(), 1.8f, getVoicePitch());
-                if (random.nextInt(3) > 0 && kind().height > 2) {
-                    Vfx.shockwave(level, position(), PALE, 2.5f * size());
+                Vfx.shockwave(level, position(), PALE, 2.5f * size());
+                if (size() > 1.4f) { // whoever lives here has never seen anything like it
+                    Vfx.quake(level, position(), 0.35f, 40);
+                    RinneDread.under(level, owner, position(), 14 + 6 * size(), 160);
                 }
             }
             return;
         }
         clearing(level);
+        steps(level);
+        holding(level, owner);
         boolean lent = BorrowedBody.isBorrowed(this), ridden = getControllingPassenger() != null;
         if (act() != NONE) {
             if (left > 0) {
@@ -300,17 +363,68 @@ public class RinneBeast extends PathfinderMob implements Kin.Called, BorrowedBod
             return;
         }
         hide(lent, ridden);
+        LivingEntity prey = RinneBeasts.prey(owner, this);
+        breath(prey != null || ridden || lent || held() != null);
         if (lent || ridden) {
             rams(level);
             entityData.set(PREY, -1);
+            LivingEntity said = ridden ? RinneBeasts.said(owner) : null;
+            if (said != null && artRest == 0 && held() == null && distanceTo(said) < 60) { // the word of whoever sits on it: it goes there with them on its back
+                begin(level, said, kind() == BeastKind.BIRD);
+            }
             return;
         }
-        LivingEntity prey = RinneBeasts.prey(owner, this);
+        if (kind() == BeastKind.BIRD && isVehicle()) { // the crew is still up there: down with them first
+            if (onGround()) {
+                ejectPassengers();
+            } else {
+                land(level, owner);
+            }
+            return;
+        }
         entityData.set(PREY, prey == null ? -1 : prey.getId());
-        if (prey != null) {
+        if (held() != null) {
+            carry(level, owner);
+        } else if (prey != null) {
             hunt(level, prey);
         } else {
             follow(level, owner);
+        }
+    }
+
+    /** Larger for a fight, smaller after it (if it stays), and one head again when there is nothing left to bite. */
+    private void breath(boolean busy) {
+        calm = busy ? Math.min(0, calm) : calm + 1;
+        float to = !stays || calm < CALM ? full : SMALL;
+        if (Math.abs(to - size()) > 0.01f) {
+            grow(Mth.approach(size(), to, full * 0.05f));
+            if (tickCount % 5 == 0) {
+                Rinnegan.ripple((ServerLevel) level(), position().add(0, 0.1, 0), 0.3f, getBbWidth() * 1.4f, 12, 0.6f, 0.4f, kind().color, RinnePackets.Ripple.FLAT);
+            }
+        }
+        if (calm == 50 && heads() > 1) {
+            entityData.set(HEADS, 1);
+            RinneArts.sound((ServerLevel) level(), position(), NoirmSounds.RINNE_BEAST_SPLIT.get(), 1f, 0.6f);
+        }
+    }
+
+    /** What weighs this much is felt before it is seen. */
+    private void steps(ServerLevel level) {
+        if (size() < 1.5f || kind() == BeastKind.BIRD && !onGround() || !onGround() || unseen()) {
+            return;
+        }
+        stride += (float) Math.sqrt(Mth.square(getX() - xo) + Mth.square(getZ() - zo));
+        float far = switch (kind()) {
+            case CENTIPEDE, LOBSTER -> 1.4f;
+            case PANDA -> 1.7f;
+            default -> 1.1f;
+        } * getBbWidth();
+        if (stride > far) {
+            stride = 0;
+            boolean heavy = kind() == BeastKind.RHINO || kind() == BeastKind.OX || kind() == BeastKind.PANDA;
+            RinneArts.sound(level, position(), NoirmSounds.RINNE_HUSK_STEP.get(), (heavy ? 0.55f : 0.25f) * Math.min(2, size() * 0.6f), 1.9f - 0.25f * size());
+            Vfx.quake(level, position(), (heavy ? 0.10f : 0.04f) * size() * 0.5f, 10 + 6 * size());
+            Vfx.burst(level, Vfx.smoke(0xB8AA98, 0.5f + 0.2f * size(), 18), position().add(0, 0.2, 0), heavy ? 7 : 3, getBbWidth() * 0.4, 0.05);
         }
     }
 
@@ -318,6 +432,7 @@ public class RinneBeast extends PathfinderMob implements Kin.Called, BorrowedBod
     void sink() {
         if (act() != SINK && isAlive()) {
             ejectPassengers();
+            letGo(false);
             act(SINK, SINKS);
             setDeltaMovement(0, 0, 0);
             getNavigation().stop();
@@ -335,9 +450,12 @@ public class RinneBeast extends PathfinderMob implements Kin.Called, BorrowedBod
         double gap = gap(prey), bites = kind().reach * size() * 0.62;
         getLookControl().setLookAt(prey, 60, 60);
         boolean sees = hasLineOfSight(prey);
-        if (artRest == 0 && fits(gap, sees, prey)) {
-            begin(level, prey);
-            return;
+        if (artRest == 0) { // its two tricks, one after the other
+            boolean second = two && trick % 2 == 1 && fits2(gap, sees, prey);
+            if (second || fits(gap, sees, prey) || two && fits2(gap, sees, prey)) {
+                begin(level, prey, second || !fits(gap, sees, prey));
+                return;
+            }
         }
         if (gap <= bites && sees) {
             getNavigation().stop();
@@ -359,10 +477,40 @@ public class RinneBeast extends PathfinderMob implements Kin.Called, BorrowedBod
             circle(prey.position().add(0, 7, 0), 7);
             return;
         }
-        if (tickCount % 6 == 0) {
-            getNavigation().moveTo(prey, 1);
+        boolean wide = getBbWidth() > 2.4f; // there is no way round for something this large, only through
+        if (wide && gap < 40) {
+            getNavigation().stop();
+            getMoveControl().setWantedPosition(prey.getX(), prey.getY(), prey.getZ(), 1);
+        } else if (tickCount % 6 == 0 && !getNavigation().moveTo(prey, 1)) {
+            getMoveControl().setWantedPosition(prey.getX(), prey.getY(), prey.getZ(), 1);
+        }
+        if (horizontalCollision && tickCount % 3 == 0) {
+            plough(level, prey.position().subtract(position()).multiply(1, 0, 1).normalize());
         }
         closing(level, prey.position(), gap);
+    }
+
+    /** What stands in its way stops standing there. */
+    private void plough(ServerLevel level, Vec3 dir) {
+        if (!Destruction.enabled(level) || size() < 1.4f || dir.lengthSqr() < 0.1) {
+            return;
+        }
+        float half = getBbWidth() * 0.5f + 0.35f, low = Math.min(1.6f, getStepHeight());
+        Vec3 front = position().add(dir.scale(half * 0.75));
+        List<BlockPos> gone = new ArrayList<>();
+        for (BlockPos p : BlockPos.betweenClosed(BlockPos.containing(front.x - half, getY() + low - 0.4, front.z - half), BlockPos.containing(front.x + half, getY() + getBbHeight() + 0.5, front.z + half))) {
+            if (!level.getBlockState(p).isAir() && Destruction.uproot(level, p, 2.4f)) {
+                gone.add(p.immutable());
+            }
+        }
+        if (!gone.isEmpty()) {
+            Destruction.settle(level, gone);
+            Vec3 at = front.add(0, getBbHeight() * 0.4, 0);
+            Vfx.explosion(level, at, DUST, 1.4f + Math.min(3.2f, gone.size() * 0.04f));
+            RinneArts.sound(level, at, NoirmSounds.RINNE_HUSK_STEP.get(), 1.1f, 1.3f);
+            Vfx.quake(level, at, 0.22f, 28);
+            setDeltaMovement(getDeltaMovement().add(dir.scale(0.25)));
+        }
     }
 
     /** What walls and roofs keep it from it goes over: a leap when it has come no nearer for a while. */
@@ -390,7 +538,9 @@ public class RinneBeast extends PathfinderMob implements Kin.Called, BorrowedBod
         Vec3 spot = RinneBeasts.spot(owner);
         Vec3 to = spot != null ? RinneBeasts.place(owner, this, spot) : kind() == BeastKind.BIRD ? owner.position() : RinneBeasts.place(owner, this, null);
         double far = position().distanceTo(to);
-        if (spot == null && far > 52) { // too far to run: down here, up there
+        lost = far > 14 + getBbWidth() && horizontalCollision ? lost + 1 : Math.max(0, lost - 1);
+        if (spot == null && (far > 52 || lost > 60)) {
+            lost = 0; // too far to run: down here, up there
             Vec3 near = RinneBeasts.footing(level, owner, this, 5);
             RinneBeasts.water(level, position(), kind().width * size(), false);
             teleportTo(near.x, near.y, near.z);
@@ -398,7 +548,7 @@ public class RinneBeast extends PathfinderMob implements Kin.Called, BorrowedBod
             act(RISE, RISES);
             return;
         }
-        float room = 1.8f;
+        float room = 1.8f + 0.3f * getBbWidth();
         if (kind() == BeastKind.BIRD) {
             boolean rests = spot == null && owner.getDeltaMovement().horizontalDistanceSqr() < 0.002 && far < 14 && owner.onGround();
             dry = rests ? dry + 1 : 0;
@@ -494,7 +644,7 @@ public class RinneBeast extends PathfinderMob implements Kin.Called, BorrowedBod
     private int lasts() {
         return switch (kind()) {
             case CHAMELEON -> 14;
-            case DOG -> 18;
+            case DOG -> 26;
             case BIRD -> 30;
             case RHINO -> 30;
             case OX -> 14;
@@ -504,17 +654,18 @@ public class RinneBeast extends PathfinderMob implements Kin.Called, BorrowedBod
         };
     }
 
-    private void begin(ServerLevel level, LivingEntity prey) {
+    private void begin(ServerLevel level, LivingEntity prey, boolean second) {
         ours = prey.getId();
         aim = prey.getBoundingBox().getCenter();
         met.clear();
+        trick++;
         getNavigation().stop();
         turnTo(aim);
-        act(READY, ready());
+        act(second ? READY2 : READY, second ? ready2() : ready());
         artRest = kind().rest;
         RinneArts.sound(level, position(), NoirmSounds.RINNE_BEAST_VOICE.get(), 1.9f, getVoicePitch() * 0.9f);
         if (kind() == BeastKind.CENTIPEDE) {
-            Rinnegan.ripple(level, prey.position(), 3f, 0.2f, ready(), 0.8f, 0.6f, kind().color, RinnePackets.Ripple.FLAT);
+            Rinnegan.ripple(level, prey.position(), second ? 9f : 3f, 0.2f, second ? ready2() : ready(), 0.8f, 0.6f, kind().color, RinnePackets.Ripple.FLAT);
         }
     }
 
@@ -522,7 +673,7 @@ public class RinneBeast extends PathfinderMob implements Kin.Called, BorrowedBod
         return level().getEntity(ours) instanceof LivingEntity body && body.isAlive() ? body : null;
     }
 
-    /** Its caller's word, or its caller in it: the trick, at what it looks at. */
+    /** Its caller in it: the trick, at what it looks at. */
     private void begin(ServerLevel level, Vec3 at) {
         ours = -1;
         aim = at;
@@ -538,7 +689,13 @@ public class RinneBeast extends PathfinderMob implements Kin.Called, BorrowedBod
         if (act() == READY) {
             act(ART, lasts());
             starts(level);
+        } else if (act() == READY2) {
+            act(ART2, lasts2());
+            starts2(level, owner);
         } else {
+            if (act() == ART2 && kind() == BeastKind.LOBSTER) {
+                letGo(true);
+            }
             if (act() == ART && kind() == BeastKind.RHINO && !met.isEmpty()) {
                 Vfx.quake(level, position(), 0.3f, 24);
             }
@@ -636,7 +793,9 @@ public class RinneBeast extends PathfinderMob implements Kin.Called, BorrowedBod
     private void during(ServerLevel level, LivingEntity owner) {
         LivingEntity prey = target();
         if (act() == BITE) {
-            if (left == BITES - 5) {
+            if (left == BITES - 5 && kind() == BeastKind.DOG) {
+                bites(kind().reach * size() * 0.7, 0.2, 1f, 0.35);
+            } else if (left == BITES - 5) {
                 for (LivingEntity body : before(kind().reach * size() * 0.7, 0.2)) {
                     strikes(body, 1f, 0.35, 0.12);
                     if (kind() == BeastKind.CHAMELEON) { // the snake at its other end is part of it
@@ -646,7 +805,7 @@ public class RinneBeast extends PathfinderMob implements Kin.Called, BorrowedBod
             }
             return;
         }
-        if (act() == READY) {
+        if (act() == READY || act() == READY2) {
             if (prey != null) {
                 aim = prey.getBoundingBox().getCenter();
                 turnTo(aim);
@@ -654,6 +813,10 @@ public class RinneBeast extends PathfinderMob implements Kin.Called, BorrowedBod
             if (kind() == BeastKind.BIRD) { // up first
                 fly(new Vec3(0, 0.42, 0).add(aim.subtract(position()).normalize().scale(-0.2)), 0.3);
             }
+            return;
+        }
+        if (act() == ART2) {
+            during2(level, owner, prey, lasts2() - left);
             return;
         }
         if (act() != ART) {
@@ -679,19 +842,19 @@ public class RinneBeast extends PathfinderMob implements Kin.Called, BorrowedBod
                     CombatSystem.stun(prey, 26);
                 }
             }
-            case DOG -> { // three mouths, one after another
+            case DOG -> { // every mouth it has, one after another
                 if (age % 6 == 2) {
                     if (prey != null) {
                         turnTo(prey.position());
                         Vec3 way = prey.position().subtract(position()).multiply(1, 0, 1);
                         if (gap(prey) > 1.4) {
-                            setDeltaMovement(way.normalize().scale(0.75).add(0, 0.22, 0));
+                            setDeltaMovement(way.normalize().scale(0.55 + 0.12 * size()).add(0, 0.22, 0));
                         }
                     }
                     RinneArts.sound(level, position(), NoirmSounds.RINNE_BEAST_VOICE.get(), 1f, getVoicePitch() * 1.3f);
                 }
                 if (age % 6 == 5) {
-                    before(2.6 * size(), 0.1).forEach(body -> strikes(body, 0.6f, 0.12, 0.05));
+                    bites(2.6 * size(), 0.1, 0.6f, 0.12);
                 }
             }
             case BIRD -> dive(level, prey, age);
@@ -831,6 +994,9 @@ public class RinneBeast extends PathfinderMob implements Kin.Called, BorrowedBod
 
     /** What it runs into with its caller on its back. */
     private void rams(ServerLevel level) {
+        if (kind() != BeastKind.BIRD && horizontalCollision && tickCount % 3 == 0 && getControllingPassenger() instanceof Player rider && rider.isSprinting()) {
+            plough(level, Vec3.directionFromRotation(0, getYRot()));
+        }
         if ((kind() == BeastKind.RHINO || kind() == BeastKind.OX) && biteRest == 0 && position().subtract(xo, yo, zo).horizontalDistance() > 0.24) {
             List<LivingEntity> hit = before(1.2, 0.3);
             hit.forEach(body -> strikes(body, 0.9f, 1.2, 0.4));
@@ -870,45 +1036,370 @@ public class RinneBeast extends PathfinderMob implements Kin.Called, BorrowedBod
         if (kind() == BeastKind.PANDA) {
             amount *= source.is(DamageTypeTags.IS_PROJECTILE) ? 0.1f : 0.4f; // as hard as iron
         }
-        boolean hurt = super.hurt(source, amount);
-        if (hurt && level() instanceof ServerLevel level && isAlive()) {
-            if (kind() == BeastKind.DOG && amount >= 3 && splitRest == 0 && source.getEntity() != null) {
+        if (kind() == BeastKind.DOG && level() instanceof ServerLevel level && source.getEntity() != null && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY) && amount >= 1 && !isInvulnerableTo(source)) {
+            amount *= 0.55f;
+            if (splitRest == 0) {
                 split(level);
             }
+            if (amount >= getHealth() && heads() > 1) { // it dies one half at a time
+                entityData.set(HEADS, heads() / 2);
+                setHealth(getMaxHealth() * 0.3f);
+                RinneArts.sound(level, position(), NoirmSounds.RINNE_BEAST_SPLIT.get(), 1.4f, 0.7f);
+                return true;
+            }
         }
-        return hurt;
+        return super.hurt(source, amount);
     }
 
-    /** What strikes it has two of them to deal with. */
+    /** What strikes its head has two of them to deal with: one becomes two, two become four, for as long as somebody is that foolish. */
     private void split(ServerLevel level) {
-        LivingEntity owner = owner();
-        if (owner == null || RinneBeasts.pack(owner).stream().filter(b -> b.kind() == BeastKind.DOG).count() >= DOGS) {
+        int was = heads(), now = was < 4 ? was * 2 : was + Math.min(4, was / 2);
+        splitRest = 14;
+        entityData.set(HEADS, now);
+        heal(getMaxHealth() * 0.05f);
+        calm = Math.min(0, calm);
+        Vec3 face = position().add(Vec3.directionFromRotation(0, getYRot()).scale(getBbWidth() * 0.8)).add(0, getBbHeight() * 0.85, 0);
+        RinneArts.sound(level, position(), NoirmSounds.RINNE_BEAST_SPLIT.get(), 1.7f, 1.1f - Math.min(0.4f, now * 0.02f));
+        RinneArts.sound(level, position(), NoirmSounds.RINNE_BEAST_VOICE.get(), 1.4f, getVoicePitch() * 1.2f);
+        Rinnegan.ripple(level, face, 0.3f, 3f + size(), 12, 0.8f, 0.5f, kind().color, 0);
+        Vfx.burst(level, Vfx.spark(0xD8CCFF, 0.12f, 14), face, 16 + now, 0.4 * size(), 0.3);
+    }
+
+    /** Every head takes somebody: more of them than there are enemies, and they share. */
+    private void bites(double reach, double wide, float share, double away) {
+        List<LivingEntity> all = before(reach + 0.15 * Math.min(12, heads()), heads() > 4 ? -0.3 : wide);
+        for (int i = 0; i < all.size(); i++) {
+            int mouths = heads() / all.size() + (i < heads() % all.size() ? 1 : 0);
+            if (mouths > 0 || i == 0) {
+                strikes(all.get(i), share * (0.7f + 0.3f * Math.min(24, Math.max(1, mouths))), away, 0.12);
+            }
+        }
+    }
+
+    // ---------------------------------------------------------------- the second trick, for whoever has practised
+
+    private boolean fits2(double gap, boolean sees, LivingEntity prey) {
+        boolean small = prey.getBbWidth() < getBbWidth() * 0.8f && prey.getBbHeight() < getBbHeight() * 0.9f;
+        return switch (kind()) {
+            case CHAMELEON -> gap < 6 + 2 * size();
+            case DOG -> gap < 14;
+            case BIRD -> small && gap < 48;
+            case RHINO -> sees && gap > 2 && gap < 20;
+            case OX -> sees && gap < 16;
+            case CENTIPEDE -> gap < 22 && prey.onGround();
+            case LOBSTER -> small && sees && gap < 1.8 * size();
+            case PANDA -> gap > 3 && gap < 24;
+        };
+    }
+
+    private int ready2() {
+        return switch (kind()) {
+            case CHAMELEON -> 8;
+            case DOG -> 10;
+            case BIRD -> 8;
+            case RHINO, LOBSTER -> 14;
+            case OX, CENTIPEDE -> 16;
+            case PANDA -> 12;
+        };
+    }
+
+    private int lasts2() {
+        return switch (kind()) {
+            case CHAMELEON -> 18;
+            case DOG -> 34;
+            case BIRD -> 60;
+            case RHINO -> 26;
+            case OX -> 24;
+            case CENTIPEDE -> 80;
+            case LOBSTER -> 64;
+            case PANDA -> 52;
+        };
+    }
+
+    private Vec3 nose(double far) {
+        return position().add(Vec3.directionFromRotation(0, getYRot()).scale(getBbWidth() * 0.5 + far));
+    }
+
+    private void starts2(ServerLevel level, LivingEntity owner) {
+        LivingEntity prey = target();
+        if (prey != null) {
+            aim = prey.getBoundingBox().getCenter();
+        }
+        switch (kind()) {
+            case DOG -> { // it howls, and every head it has howls with it
+                RinneArts.sound(level, position(), NoirmSounds.RINNE_BEAST_VOICE.get(), 3f, getVoicePitch() * 0.7f);
+                split(level);
+            }
+            case OX -> {
+                RinneArts.sound(level, position(), NoirmSounds.RINNE_BELL_STRIKE.get(), 2.2f, 0.8f);
+                Vfx.quake(level, position(), 0.35f, 30);
+            }
+            case RHINO -> {
+                RinneArts.sound(level, position(), NoirmSounds.RINNE_HUSK_STEP.get(), 2f, 0.8f);
+                Vfx.quake(level, position(), 0.5f, 36);
+            }
+            case CENTIPEDE -> {
+                Vec3 at = prey == null ? nose(6) : prey.position();
+                aim = at;
+                RinneBeasts.water(level, position(), 2.5f, false);
+                teleportTo(at.x, at.y - 1, at.z);
+                RinneArts.sound(level, at, NoirmSounds.RINNE_BEAST_SPLIT.get(), 1.8f, 0.5f);
+                Destruction.crater(level, at, 3.5f + size(), 1.6f);
+                Vfx.explosion(level, at, DUST, 4f + size());
+            }
+            case PANDA -> {
+                RinneArts.sound(level, position(), NoirmSounds.RINNE_ARM_CATCH.get(), 1.8f, 0.5f);
+                turnTo(aim);
+            }
+            case LOBSTER -> {
+                if (prey != null && gap(prey) < 2.6 * size() && prey.getBbWidth() < getBbWidth()) {
+                    take(level, prey, lasts2());
+                    strikes(prey, 0.8f, 0, 0);
+                } else {
+                    left = 6;
+                }
+            }
+            default -> {}
+        }
+    }
+
+    private void during2(ServerLevel level, LivingEntity owner, LivingEntity prey, int age) {
+        switch (kind()) {
+            case CHAMELEON -> { // the other end of it: over its back and down
+                if (age == 6) {
+                    RinneArts.sound(level, position(), NoirmSounds.RINNE_ARM_HIT.get(), 1.2f, 1.6f);
+                    Vec3 at = prey != null ? prey.position() : nose(3);
+                    for (LivingEntity body : level.getEntitiesOfClass(LivingEntity.class, new AABB(at, at).inflate(2 + size()), b -> b.isAlive() && b != this && !Kin.with(this, b) && !(b instanceof Player p && p.isCreative()))) {
+                        strikes(body, body == prey ? 1.3f : 0.5f, 0.2, 0.1);
+                        body.addEffect(new MobEffectInstance(MobEffects.POISON, 160, 2), this);
+                        body.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 60, 0), this);
+                    }
+                    for (int i = 0; i < 26; i++) { // venom in the air
+                        Vfx.one(level, Vfx.smoke(i % 3 == 0 ? 0xB8F07A : 0x5C9A3A, 0.8f + random.nextFloat() * 0.3f * size(), 34 + random.nextInt(20)), at.add(random.nextGaussian() * size() * 0.7, 0.4 + random.nextFloat() * size() * 0.7, random.nextGaussian() * size() * 0.7), new Vec3(random.nextGaussian() * 0.04, 0.02, random.nextGaussian() * 0.04));
+                    }
+                }
+            }
+            case DOG -> {
+                if (age % 8 == 1) {
+                    Rinnegan.ripple(level, position().add(0, getBbHeight(), 0), 1f, 16f, 18, 0.7f, 0.8f, kind().color, 0);
+                    Vfx.quake(level, position(), 0.25f, 30);
+                }
+                if (age == 5) {
+                    for (LivingEntity body : level.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(16), b -> b.isAlive() && b != this && !Kin.with(this, b) && !(b instanceof Player p && p.isCreative()))) {
+                        CombatSystem.stun(body, 22); // the oldest fear there is
+                        body.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 200, 0), this);
+                        body.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 80, 1), this);
+                    }
+                }
+            }
+            case BIRD -> {
+                if (prey == null || age > 50) {
+                    left = 0;
+                    return;
+                }
+                aim = prey.getBoundingBox().getCenter();
+                Vec3 to = new Vec3(aim.x, prey.getY() + prey.getBbHeight() + 0.4, aim.z).subtract(position());
+                fly(to.normalize().scale(Math.min(1.9, 0.3 + to.length() * 0.25)), 0.55);
+                if (to.length() < 1.6 + 0.6 * size()) {
+                    strikes(prey, 0.5f, 0, 0.2);
+                    broughtBack = false;
+                    lifted = prey.position();
+                    take(level, prey, getControllingPassengerSeat() ? 600 : HOLDS);
+                    setDeltaMovement(getDeltaMovement().multiply(0.4, 0, 0.4).add(0, 0.7, 0));
+                    left = 0;
+                }
+            }
+            case RHINO -> { // the horn goes into the ground there, and comes out of it here
+                if (age % 2 == 0 && age < 24) {
+                    double far = 1.5 + age * 0.45 * (1 + 0.2 * size());
+                    Vec3 at = nose(far);
+                    BlockPos top = level.getHeightmapPos(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, BlockPos.containing(at));
+                    at = new Vec3(at.x, Math.abs(top.getY() - getY()) < 5 ? top.getY() : getY(), at.z);
+                    Destruction.spikes(level, at, 0.8f + 0.35f * size(), net.minecraft.world.level.block.Blocks.STONE.defaultBlockState(), 2 + Math.round(size()));
+                    Vfx.explosion(level, at, DUST, 1.5f + 0.5f * size());
+                    Vfx.quake(level, at, 0.28f, 22);
+                    RinneArts.sound(level, at, NoirmSounds.RINNE_HUSK_STEP.get(), 1f, 1.1f + age * 0.02f);
+                    for (LivingEntity body : level.getEntitiesOfClass(LivingEntity.class, new AABB(at, at).inflate(1 + 0.6 * size(), 3, 1 + 0.6 * size()), b -> b.isAlive() && b != this && !Kin.with(this, b) && !met.contains(b.getId()) && !(b instanceof Player p && p.isCreative()))) {
+                        met.add(body.getId());
+                        strikes(body, 1.2f, 0.1, 1.15);
+                        CombatSystem.stun(body, 20);
+                    }
+                }
+            }
+            case OX -> { // the rings on its horns, three times
+                if (age % 8 == 2) {
+                    RinneArts.sound(level, position(), NoirmSounds.RINNE_BELL_STRIKE.get(), 1.8f, 0.9f + age * 0.02f);
+                    Vec3 face = nose(1).add(0, getBbHeight() * 0.6, 0);
+                    Rinnegan.ripple(level, face, 0.6f, 9f + 2 * size(), 16, 1f, 0.9f, 0xF0C884, 0);
+                    Vfx.shockwave(level, nose(2), DUST, 3f * size());
+                    for (LivingEntity body : before(9 + 2 * size(), 0.25)) {
+                        strikes(body, 0.35f, 1.5, 0.42);
+                    }
+                    Vec3 look = Vec3.directionFromRotation(0, getYRot());
+                    for (net.minecraft.world.entity.projectile.Projectile shot : level.getEntitiesOfClass(net.minecraft.world.entity.projectile.Projectile.class, getBoundingBox().inflate(10), e -> e.getOwner() == null || !Kin.with(this, e.getOwner()))) {
+                        shot.setDeltaMovement(look.scale(1.2));
+                        shot.hurtMarked = true;
+                    }
+                }
+            }
+            case CENTIPEDE -> { // the floor is a funnel, and at the bottom of it are the jaws
+                setDeltaMovement(0, 0, 0);
+                double wide = 7 + 1.5 * size();
+                for (LivingEntity body : level.getEntitiesOfClass(LivingEntity.class, new AABB(aim, aim).inflate(wide, 5, wide), b -> b.isAlive() && b != this && !Kin.with(this, b) && !(b instanceof Player p && p.isCreative()))) {
+                    Vec3 way = aim.subtract(body.position()).multiply(1, 0, 1);
+                    double far = way.length();
+                    if (far > 1) {
+                        body.setDeltaMovement(way.normalize().scale(0.16 + 0.02 * size()).add(0, Math.min(0, body.getDeltaMovement().y), 0));
+                    } else {
+                        body.setDeltaMovement(0, -0.1, 0);
+                    }
+                    body.hurtMarked = true;
+                    if (age % 10 == 9 && far < 2 + size()) {
+                        strikes(body, 0.55f, 0, 0);
+                        CombatSystem.stun(body, 10);
+                    }
+                }
+                if (age % 6 == 0) {
+                    Rinnegan.ripple(level, aim.add(0, 0.2, 0), (float) wide, 0.5f, 16, 0.7f, 0.6f, kind().color, RinnePackets.Ripple.FLAT);
+                    Vfx.burst(level, Vfx.smoke(0xB8AA98, 1.1f, 24), aim.add(0, 0.5, 0), 10, wide * 0.4, 0.06);
+                }
+            }
+            case LOBSTER -> {
+                if (held() instanceof LivingEntity body && age % 9 == 8) { // it closes a little further
+                    strikes(body, 0.4f, 0, 0);
+                    RinneArts.sound(level, body.position(), NoirmSounds.RINNE_ARM_BREAK.get(), 0.8f, 1.2f);
+                }
+            }
+            case PANDA -> { // a ball of iron as high as a house
+                if (prey != null && age < 34) {
+                    float yaw = (float) (Mth.atan2(prey.getZ() - getZ(), prey.getX() - getX()) * Mth.RAD_TO_DEG) - 90, now = Mth.approachDegrees(getYRot(), yaw, 7);
+                    setYRot(now);
+                    setYBodyRot(now);
+                    setYHeadRot(now);
+                }
+                Vec3 dir = Vec3.directionFromRotation(0, getYRot());
+                double pace = Math.min(1, age / 8.0) * (0.7 + 0.08 * size()) * (age > 42 ? (52 - age) / 10.0 : 1);
+                setDeltaMovement(dir.x * pace, getDeltaMovement().y, dir.z * pace);
+                hasImpulse = true;
+                if (age % 2 == 0) {
+                    plough(level, dir);
+                }
+                if (age % 5 == 0) {
+                    RinneArts.sound(level, position(), NoirmSounds.RINNE_HUSK_STEP.get(), 1.2f, 1.2f);
+                    Vfx.quake(level, position(), 0.25f, 26);
+                    Vfx.burst(level, Vfx.smoke(0xB8AA98, 1.2f, 22), position().add(0, 0.3, 0), 8, getBbWidth() * 0.5, 0.06);
+                }
+                for (LivingEntity body : before(1.2, -0.2)) {
+                    if (!met.contains(body.getId())) {
+                        met.add(body.getId());
+                        strikes(body, 1.5f, 0.8, 0.5);
+                        CombatSystem.knockDown(body, 40);
+                    }
+                }
+            }
+        }
+    }
+
+    // ---------------------------------------------------------------- somebody in its feet, or in its claw
+
+    private boolean getControllingPassengerSeat() {
+        return getFirstPassenger() instanceof Player player && player.getUUID().equals(caller());
+    }
+
+    private void take(ServerLevel level, LivingEntity body, int ticks) {
+        body.stopRiding();
+        body.ejectPassengers();
+        entityData.set(HELD, body.getId());
+        heldLeft = ticks;
+        RinneArts.sound(level, body.position(), NoirmSounds.RINNE_ARM_CATCH.get(), 1.4f, 0.8f);
+    }
+
+    /** It opens its feet, or its claw ({@code throwing}: and gives what was in it a swing). */
+    void letGo(boolean throwing) {
+        if (held() instanceof LivingEntity body) {
+            Vec3 v = throwing ? Vec3.directionFromRotation(0, getYRot()).scale(1.5).add(0, 0.7, 0) : getDeltaMovement().add(0, -0.6, 0);
+            body.setDeltaMovement(v);
+            body.fallDistance = 0;
+            body.hurtMarked = true;
+            if (!throwing && !broughtBack && !body.onGround()) { // the way down is long
+                body.fallDistance = 6 + 2 * size();
+            }
+            RinneArts.sound((ServerLevel) level(), body.position(), NoirmSounds.RINNE_ARMS_IN.get(), 1f, 1.2f);
+        }
+        entityData.set(HELD, -1);
+        heldLeft = 0;
+    }
+
+    /** Where what it holds hangs. */
+    public Vec3 grip(Entity body) {
+        if (kind() == BeastKind.LOBSTER) {
+            float out = kind().scale * size() / 16f;
+            Vec3 look = Vec3.directionFromRotation(0, yBodyRot), side = Vec3.directionFromRotation(0, yBodyRot - 90);
+            return position().add(look.scale(41 * out)).add(side.scale(16 * out)).add(0, 14.4 * out - body.getBbHeight() * 0.5, 0);
+        }
+        return position().add(0, -body.getBbHeight() * 0.85, 0);
+    }
+
+    private void holding(ServerLevel level, LivingEntity owner) {
+        Entity in = held();
+        if (in == null) {
+            if (entityData.get(HELD) >= 0) {
+                entityData.set(HELD, -1);
+            }
             return;
         }
-        splitRest = 30;
-        RinneBeast other = RinneThings.BEAST.get().create(level);
-        if (other == null) {
+        if (!in.isAlive() || in.level() != level || --heldLeft <= 0) {
+            letGo(kind() == BeastKind.LOBSTER);
             return;
         }
-        other.entityData.set(CALLER, entityData.get(CALLER));
-        other.shape(BeastKind.DOG, Math.max(0.5f, size() * 0.82f), bite() / Math.max(1f, kind().bite * (0.8f + 0.2f * size())));
-        other.copyLeft = COPY;
-        other.splitRest = 50;
-        other.moveTo(getX(), getY(), getZ(), getYRot(), 0);
-        other.setYBodyRot(getYRot());
-        level.addFreshEntity(other);
-        Vec3 side = Vec3.directionFromRotation(0, getYRot()).yRot(random.nextBoolean() ? 1.4f : -1.4f);
-        other.setDeltaMovement(side.scale(0.55).add(0, 0.35, 0));
-        setDeltaMovement(getDeltaMovement().add(side.scale(-0.35)));
-        other.act(READY, 6);
-        other.ours = prey();
-        RinneArts.sound(level, position(), NoirmSounds.RINNE_BEAST_SPLIT.get(), 1.5f, 1f);
-        Rinnegan.ripple(level, position().add(0, 1, 0), 0.3f, 4f, 10, 0.7f, 0.5f, kind().color, 0);
+        Vec3 at = grip(in);
+        if (in instanceof ServerPlayer) { // (players move themselves: they are drawn there)
+            in.setDeltaMovement(at.subtract(in.position()).scale(0.6).add(getDeltaMovement()));
+        } else {
+            in.setPos(at);
+            in.setDeltaMovement(Vec3.ZERO);
+        }
+        in.hurtMarked = true;
+        in.fallDistance = 0;
+        if (in instanceof LivingEntity body && tickCount % 4 == 0) {
+            CombatSystem.stun(body, 8);
+        }
+    }
+
+    /** The bird with somebody in its feet and nobody on its back: to its caller if that is far, else up, and there it stays. */
+    private void carry(ServerLevel level, LivingEntity owner) {
+        if (kind() != BeastKind.BIRD) {
+            return;
+        }
+        if (lifted == null) {
+            lifted = position();
+        }
+        if (broughtBack || lifted.distanceTo(owner.position()) > FETCH) {
+            broughtBack = true;
+            Vec3 there = owner.position().add(owner.getLookAngle().multiply(1, 0, 1).normalize().scale(5 + getBbWidth() * 0.5)).add(0, 2.6 + held().getBbHeight(), 0), to = there.subtract(position());
+            boolean over = to.horizontalDistance() < 2.5;
+            fly(to.normalize().scale(Math.min(over ? 0.5 : 1.5, 0.15 + to.length() * 0.14)).add(0, !over && to.horizontalDistance() > 14 ? 0.35 : 0, 0), 0.25);
+            if (over && Math.abs(to.y) < 1.6) {
+                LivingEntity body = held() instanceof LivingEntity l ? l : null;
+                letGo(false);
+                if (body != null) {
+                    CombatSystem.knockDown(body, 50);
+                    Vfx.shockwave(level, body.position(), DUST, 3f);
+                }
+                artRest = kind().rest;
+            } else {
+                heldLeft = Math.max(heldLeft, 20);
+            }
+            return;
+        }
+        Vec3 to = lifted.add(0, 9 + 2 * size(), 0).add(Math.cos(tickCount * 0.05) * 1.2, Math.sin(tickCount * 0.11) * 0.5, Math.sin(tickCount * 0.05) * 1.2).subtract(position());
+        fly(to.scale(0.12), 0.2);
+        turnTo(owner.position());
     }
 
     /** It steps into a blow that was meant for its caller. True: it took it. */
     boolean shields(LivingEntity owner, DamageSource source, float amount) {
-        if (kind() != BeastKind.PANDA || !isAlive() || act() == RISE || act() == SINK || act() == READY || act() == ART || distanceTo(owner) > 6.5 || source.getEntity() == null) {
+        if (kind() != BeastKind.PANDA || !isAlive() || act() == RISE || act() == SINK || act() == READY || act() == ART || act() == READY2 || act() == ART2 || distanceTo(owner) > 6.5 + getBbWidth() || source.getEntity() == null) {
             return false;
         }
         ServerLevel level = (ServerLevel) level();
@@ -957,7 +1448,12 @@ public class RinneBeast extends PathfinderMob implements Kin.Called, BorrowedBod
             if (kind().rides && !isVehicle()) {
                 if (!level().isClientSide()) {
                     player.setYRot(getYRot());
+                    calm = Math.min(0, calm);
                     player.startRiding(this);
+                    if (kind() == BeastKind.BIRD) { // there is room for all of you
+                        level().getEntitiesOfClass(com.noirm.entity.SparringNinja.class, getBoundingBox().inflate(12), n -> n.isAlive() && player.getUUID().equals(n.leaderId()) && !n.isPassenger()).stream()
+                                .sorted(java.util.Comparator.comparingDouble(player::distanceToSqr)).limit(5).forEach(n -> n.startRiding(this, true));
+                    }
                 }
                 return InteractionResult.sidedSuccess(level().isClientSide());
             }
@@ -967,17 +1463,40 @@ public class RinneBeast extends PathfinderMob implements Kin.Called, BorrowedBod
 
     @Override
     public LivingEntity getControllingPassenger() {
-        return getFirstPassenger() instanceof Player player && player.getUUID().equals(caller()) && kind().rides ? player : null;
+        return getFirstPassenger() instanceof Player player && player.getUUID().equals(caller()) && kind().rides && act() != READY2 && act() != ART2 && act() != READY && act() != ART ? player : null;
+    }
+
+    @Override
+    protected boolean canAddPassenger(Entity body) {
+        return getPassengers().size() < (kind() == BeastKind.BIRD ? 6 : kind().rides ? 1 : 0) && act() != SINK;
+    }
+
+    /** Where they sit, in the model's pixels: ahead of its middle, to its side, over its feet. The bird has room for five behind you. */
+    private Vec3 seat(int n) {
+        return switch (kind()) {
+            case BIRD -> n == 0 ? new Vec3(1, 0, 23.6) : new Vec3(-2.5 - (n - 1) / 2 * 3.6, (n - 1) % 2 == 0 ? 2.6 : -2.6, 21.4 - (n - 1) / 2 * 1.6);
+            case CHAMELEON -> new Vec3(5.6, 0, 22.2);
+            case DOG -> new Vec3(0.5, 0, 24.0);
+            case RHINO -> new Vec3(-2.0, 0, 28.0);
+            default -> new Vec3(-7.0, 0, 27.6);
+        };
     }
 
     @Override
     public double getPassengersRidingOffset() {
-        return getBbHeight() * switch (kind()) {
-            case BIRD -> 0.62;
-            case CHAMELEON -> 0.80;
-            case DOG -> 0.72;
-            default -> 0.90;
-        };
+        return seat(0).z * kind().scale * size() / 16;
+    }
+
+    @Override
+    protected void positionRider(Entity body, Entity.MoveFunction move) {
+        int n = getPassengers().indexOf(body);
+        if (n < 0) {
+            return;
+        }
+        float k = kind().scale * size() / 16f;
+        Vec3 seat = seat(n), look = Vec3.directionFromRotation(0, yBodyRot), side = Vec3.directionFromRotation(0, yBodyRot - 90);
+        Vec3 at = position().add(look.scale(seat.x * k)).add(side.scale(seat.y * k)).add(0, seat.z * k + body.getMyRidingOffset(), 0);
+        move.accept(body, at.x, at.y, at.z);
     }
 
     @Override
@@ -1045,7 +1564,7 @@ public class RinneBeast extends PathfinderMob implements Kin.Called, BorrowedBod
 
     @Override
     public boolean drive(GazePackets.Drive in) {
-        if (act() == READY || act() == ART) {
+        if (act() == READY || act() == ART || act() == READY2 || act() == ART2) {
             return true;
         }
         if (kind() != BeastKind.BIRD) {

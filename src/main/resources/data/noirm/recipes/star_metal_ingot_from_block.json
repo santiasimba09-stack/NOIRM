@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "noirm:star_metal_block"
+    }
+  ],
+  "result": {
+    "item": "noirm:star_metal_ingot",
+    "count": 9
+  }
+}

@@ -1,5 +1,7 @@
 package com.noirm.client.heart;
 
+import com.noirm.client.eyes.IrisArt;
+import com.noirm.client.rinnegan.RinneArt;
 import com.noirm.client.ui.HoverTracker;
 import com.noirm.client.ui.NoirmStyled;
 import com.noirm.client.ui.ScreenMotion;
@@ -23,8 +25,8 @@ import java.util.List;
 /** Someone asks, and waits for an answer: a few lines that come one after the other, then the choices. Escape = the last one. */
 public final class AskScreen extends Screen implements NoirmStyled {
     private static final int W = 300;
-    private static final String[] GLYPHS = {"問", "団", "闇", "白"};
-    private static final int[] TINTS = {Theme.SEAL, 0xFFD02028, 0xFF7A2A98, 0xFF8FA8D8};
+    private static final String[] GLYPHS = {"問", "団", "闇", "白", "輪"};
+    private static final int[] TINTS = {Theme.SEAL, 0xFFD02028, 0xFF7A2A98, 0xFF8FA8D8, 0xFF9C84F0};
 
     private final HeartPackets.Ask ask;
     private final ScreenMotion motion = new ScreenMotion();
@@ -118,6 +120,24 @@ public final class AskScreen extends Screen implements NoirmStyled {
             for (int i = 0; i < 16; i++) {
                 float fx = width * (i + 0.5f) / 16, high = 34 + 24 * Mth.sin(i * 2.3f) + 14 * beat;
                 FlameArt.tongue(g, fx, height + 4, 16, high * Math.min(1, time), time, i, 0.9f, 0xFF08020A, 0xFF5A1470, 0.9f, false);
+            }
+        }
+        if (ask.mood() == Asks.Mood.RINNE) { // the wheel turns behind them, and they look at you over the words
+            float come = Mth.clamp(time * 1.6f, 0f, 1f), cy = y - 18f;
+            IrisArt.halo(g, width / 2f, cy, 0, height * 0.75f, 0x4A3A2A80, 0x003A2A80, come);
+            for (int k = 0; k < 7; k++) {
+                float r = 34 + 27 * k + 2.5f * Mth.sin(time * 0.8f - k);
+                RinneArt.ring(g, width / 2f, cy, r, 1.3f - 0.1f * k, k, time * (k % 2 == 0 ? 0.10f : -0.07f), k % 3 == 0 ? 0xFFD8CCFF : 0xFF7E6CD0, come * 0.5f * (1f - k * 0.1f) * Mth.clamp(time * 3f - k * 0.3f, 0f, 1f));
+            }
+            float open = Mth.clamp(time * 2f - 0.4f, 0f, 1f), blink = time % 5.3f < 0.16f ? 0.15f : 1f;
+            for (int side = -1; side <= 1; side += 2) {
+                float ex = width / 2f + side * 25;
+                IrisArt.halo(g, ex, cy, 0, 26, 0x70B9A4FF, 0x00B9A4FF, open);
+                g.pose().pushPose();
+                g.pose().translate(ex, cy, 0);
+                g.pose().scale(1f, open * blink, 1f);
+                RinneArt.eye(g, 0, 0, 11f, 4f, 0f, time * 0.15f, null, time, open);
+                g.pose().popPose();
             }
         }
         motion.begin(g);

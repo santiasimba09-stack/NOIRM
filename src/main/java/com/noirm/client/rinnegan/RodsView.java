@@ -99,7 +99,6 @@ public final class RodsView {
         WorldDraw.draw(event, (stack, buffers) -> {
             for (SparringNinja ninja : driven) {
                 float grow = Mth.clamp((ninja.tickCount + partial - RinneSix.RISES * 0.6f) / 14f, 0, 1);
-                stand(ninja, HOLDS, HOLDS.length, stack, buffers, partial, time, grow);
                 halfWheel(ninja, stack, buffers, partial, time, grow);
             }
             for (SparringNinja ninja : thrones) {

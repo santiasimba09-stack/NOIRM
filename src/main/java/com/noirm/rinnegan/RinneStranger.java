@@ -142,10 +142,21 @@ public final class RinneStranger {
             RinneTeachers.answer(player, ninja, Component.translatable("npc.noirm.rings.stranger.silent"));
             return;
         }
-        ninja.getPersistentData().putBoolean(SPOKE, true);
         ninja.getLookControl().setLookAt(player, 60, 60);
-        RinneTeachers.answer(player, ninja, Component.translatable("npc.noirm.rings.stranger.speaks." + ninja.getRandom().nextInt(3)));
-        ShinobiCapability.get(player).ifPresent(data -> RinneTeachers.teach(player, data, ninja, data.eyes().rinne().has() ? data.eyes().rinne().path() : RinnePath.OUTER));
+        boolean has = ShinobiCapability.get(player).map(d -> d.eyes().rinne().has()).orElse(false);
+        com.noirm.heart.Asks.ask(player, com.noirm.heart.Asks.Mood.RINNE, ninja.getDisplayName(), List.of(Component.translatable("npc.noirm.rings.stranger.speaks." + ninja.getRandom().nextInt(3)), Component.translatable("npc.noirm.rings.stranger.one")),
+                List.of(Component.translatable("answer.noirm.rings.stranger.next"), Component.translatable("answer.noirm.rings.stranger.others"), Component.translatable("answer.noirm.rings.stranger." + (has ? "ground" : "eyes")),
+                        Component.translatable("answer.noirm.rings.stranger.nothing")), pick -> {
+                    if (!ninja.isAlive() || ninja.isRemoved() || ninja.getPersistentData().getBoolean(SPOKE)) {
+                        return;
+                    }
+                    ninja.getPersistentData().putBoolean(SPOKE, true);
+                    if (pick < 3 && (pick < 2 || has)) { // one question about the world, and what they say is so
+                        RinneTeachers.answer(player, ninja, pick == 0 ? RinneGossip.next(player, "npc.noirm.rings.stranger.next") : pick == 1 ? RinneGossip.whereabouts(player) : RinneGossip.ground(player, "npc.noirm.rings.stranger.ground"));
+                    }
+                    RinneClock.later(player.serverLevel(), pick == 3 || pick == 2 && !has ? 1 : 60, () -> ShinobiCapability.get(player).ifPresent(data ->
+                            RinneTeachers.teach(player, data, ninja, data.eyes().rinne().has() ? data.eyes().rinne().path() : RinnePath.OUTER)));
+                });
     }
 
     @SubscribeEvent

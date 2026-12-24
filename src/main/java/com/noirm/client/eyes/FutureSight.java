@@ -142,6 +142,9 @@ public final class FutureSight {
         if (e instanceof Player) {
             return true;
         }
+        if (e.isBaby()) {
+            return false; // (nobody is afraid of where a child will be)
+        }
         Vec3 to = me.position().subtract(e.position());
         return e instanceof Mob mob && (mob.isAggressive() || mob instanceof net.minecraft.world.entity.monster.Enemy || e instanceof com.noirm.entity.SparringNinja)
                 && (mob.isAggressive() || e.swinging || Vec3.directionFromRotation(0, e.yHeadRot).dot(to.normalize()) > 0.3);

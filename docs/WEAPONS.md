@@ -142,6 +142,13 @@ animation holds them right. Weapon trails match (spear 1.45, greatsword 1.25 blo
 tekko-kagi 1%, tessen 0.8%; the nodachi 1.2%, wanderers only). They fight with the blade's
 moveset like the player does. ANBU-style patrols usually carry a tantō.
 
+## Star metal (v0.58)
+
+Only in the crater of a falling star (the Rinnegan's own power, `rinnegan/RinneStar`): a `star_heart` lies in the middle. Code: `com.noirm.star`.
+A **star katana** and a **star nodachi** (numbers in `data/noirm/weapons/stats.json`, trait `star`: whoever is in the air is thrown to the ground), a pick and a
+spade that take a whole ring of blocks, an axe that fells a whole tree, a hoe, and a full armour that lets its owner fall like a star
+(`StarWear`). Pictures: `tools/weapongen/gen_star.py`, `tools/gear/star_wear.py`.
+
 ## In combat mode
 
 Holding a weapon in the main hand swaps your fighting style for the weapon's moveset (your own

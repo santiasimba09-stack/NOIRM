@@ -65,6 +65,8 @@ public final class VfxCommand {
                         .executes(ctx -> client(ctx.getSource(), "great_outside", String.valueOf(com.mojang.brigadier.arguments.BoolArgumentType.getBool(ctx, "on"))))))
                 .then(Commands.literal("eye_volume").then(Commands.argument("percent", IntegerArgumentType.integer(0, 100))
                         .executes(ctx -> client(ctx.getSource(), "eye_volume", String.valueOf(IntegerArgumentType.getInteger(ctx, "percent"))))))
+                .then(Commands.literal("power_music").then(Commands.argument("percent", IntegerArgumentType.integer(0, 100))
+                        .executes(ctx -> client(ctx.getSource(), "power_music", String.valueOf(IntegerArgumentType.getInteger(ctx, "percent"))))))
                 .then(Commands.literal("dark_view").then(Commands.argument("percent", IntegerArgumentType.integer(0, 100))
                         .executes(ctx -> client(ctx.getSource(), "dark_view", String.valueOf(IntegerArgumentType.getInteger(ctx, "percent"))))))
                 .then(Commands.literal("eyes").then(Commands.argument("shown", com.mojang.brigadier.arguments.BoolArgumentType.bool())

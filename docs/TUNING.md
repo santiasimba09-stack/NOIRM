@@ -460,6 +460,7 @@ editing the JSON is fine for trying a number.
 | When a Susanoo breaks blocks | `config/noirm-common.toml` → `eyes.susanooBreaks` | `never`; `whole` (once it stands on legs it walks through trees and houses, and its blade cuts the ground); `always` (its heaviest blows from the start). It all grows back | whole | config file |
 | Does black fire creep over blocks | `config/noirm-common.toml` → `eyes.amaterasuSpreads` | `always`, `singleplayer` or `never` | singleplayer | config file |
 | How long Kotoamatsukami rests | `config/noirm-common.toml` → `eyes.kotoamatsukamiRestDays` | Minecraft days between two uses | 365 | config file |
+| Music of the great powers | `config/noirm-client.toml` → `powerMusic`, or `/noirm vfx power_music <0-100>` | The deep drums and the low voice under a great push, a moon and Utsuro (0: none) | 100 | in game |
 | How loud the eyes are | `config/noirm-client.toml` → `eyeVolume`, or `/noirm vfx eye_volume <0-100>`, or the Eyes screen | Opening, closing, the eye arts and the heartbeat, next to other sounds | 100 | in game |
 | Each eye power's numbers | `data/noirm/jutsu/mangekyo/<power>.json` | Chakra, cooldown, range, damage, how long it lasts | per file | tuning data pack, `/reload` |
 | What Susanoo stops, costs and holds | constants at the top of `dojutsu/Susanoo.java` | Damage taken by stage, its strength, chakra a second, XP per stage, clash losses | 45/30/15%; 60/140/260; 3/5/7; 150/600; 95 | code (ask Claude) |
@@ -502,8 +503,10 @@ editing the JSON is fine for trying a number.
 | Ninja with the Rinnegan | `config/noirm-common.toml` → `eyes.rinneganNinja` | How many of a hundred A-class ninja have it (S-class: three times that) | 0.6 | config file |
 | The stranger with six bodies | `config/noirm-common.toml` → `eyes.rinneganStranger` | Chance in a hundred each day that one walks past somebody | 1.0 | config file |
 | Villages that shut their gates | `config/noirm-common.toml` → `eyes.villagesShutGates` | Whether some do when they see your open rings | true | config file |
+| Who may wake a Rinnegan | `config/noirm-common.toml` → `eyes.rinnegan` | `normal` (anybody who has what it takes), `one` (only the first in a world), `off` | normal | config file |
+| Visitors | `config/noirm-common.toml` → `eyes.rinneganVisitors` | Whether challengers, the eye thief and Madara come for you | true | config file |
 | Great craters that heal | `config/noirm-common.toml` → `world.greatScarsHeal` | Whether what a great push or the moon tore out grows back | false | config file |
-| How fast a path is learned | `rinnegan/Rinnegan.java` → the 40 in `grown` | Uses until a path is half mastered | 40 | code (ask Claude) |
+| How fast a path is learned | top of `rinnegan/RinneMastery.java` | What each class of enemy gives, where the five rings lie, how much stronger each makes you | as said there | code (ask Claude) |
 | The great push | `rinnegan/RinneArts.java` → `GREAT`, `GREAT_SHARE`; `GroundWave.reach` | Ticks to gather, share of all your chakra, how far it goes | 300; 0.5; 82 to 124 blocks | code (ask Claude) |
 | How much the open rings protect | `rinnegan/RinneBody.java` → `ONE_TAKES`, `BOTH_TAKE`, `MASTERED_TAKE` | Share of a blow that still reaches you | 0.7; 0.5; 0.3 | code (ask Claude) |
 | Stars | `rinnegan/RinneStar.java` → `crater`, `count` | How wide each hole is, when the second and third come | 25 to 45; at 30% and 62% | code (ask Claude) |

@@ -32,20 +32,47 @@ final class RinneBells implements PathArt {
 
     @Override
     public boolean press(ServerPlayer player, ShinobiData data, int which) {
-        if (which == 1) {
-            if (!data.tryConsumeChakra(data.getMaxChakra() * MEND_SHARE)) {
-                Rinnegan.tell(player, "message.noirm.no_chakra");
-                return false;
-            }
-            mend(player, Rinnegan.power(player));
-            RinneArts.spent(player, data, RinnePath.NARAKA, 1, MEND_REST, 5);
+        RinneBell waits = RinneBell.waiting(player);
+        if (waits != null) { // "guilty?"
+            waits.word(which == 0);
             return false;
         }
         return true;
     }
 
+    /** A bell that waits is answered with the same two keys; and one can be hung up at home while the mending rests. */
+    @Override
+    public boolean answers(ServerPlayer player, int which) {
+        return which == 1 || RinneBell.waiting(player) != null;
+    }
+
+    private static void mends(ServerPlayer player, ShinobiData data) {
+        int rest = data.eyes().rinne().rest(RinnePath.NARAKA, 1, player.level().getGameTime());
+        if (rest > 0 && !player.getAbilities().instabuild) {
+            Rinnegan.tell(player, "message.noirm.rinnegan.rests", net.minecraft.util.Mth.ceil(rest / 20f));
+        } else if (!data.tryConsumeChakra(data.getMaxChakra() * MEND_SHARE)) {
+            Rinnegan.tell(player, "message.noirm.jutsu.no_chakra");
+        } else {
+            mend(player, Rinnegan.power(player));
+            RinneArts.spent(player, data, RinnePath.NARAKA, 1, RinneMastery.has(player, RinnePath.NARAKA, 2) ? MEND_REST / 2 : MEND_REST, 5);
+        }
+    }
+
+    /** Where the bell at home would hang. */
+    private static Vec3 home(ServerPlayer player) {
+        return floor(player.serverLevel(), RinneArts.aim(player, HomeBells.REACH));
+    }
+
     @Override
     public boolean hold(ServerPlayer player, ShinobiData data, int which, int ticks) {
+        if (which == 1) {
+            if (ticks >= HomeBells.HANGS - 6 && ticks % 6 == 0) {
+                Vec3 at = home(player);
+                boolean fits = HomeBells.room(player.serverLevel(), at);
+                Rinnegan.ripple(player.serverLevel(), at.add(0, 0.1, 0), 1.6f, 0.9f, 9, 0.7f, 0.25f, fits ? 0xFFE3A0 : 0x8A3A44, RinnePackets.Ripple.FLAT);
+            }
+            return ticks < 200;
+        }
         if (ticks > RinneArts.TAP && ticks % 6 == 0) {
             LivingEntity prey = RinneArms.aimed(player, REACH);
             Vec3 at = prey == null ? floor(player.serverLevel(), RinneArts.aim(player, REACH)) : prey.position();
@@ -56,22 +83,30 @@ final class RinneBells implements PathArt {
 
     @Override
     public void release(ServerPlayer player, ShinobiData data, int which, int ticks) {
+        if (which == 1) {
+            if (ticks < HomeBells.HANGS) {
+                mends(player, data);
+            } else {
+                HomeBells.hang(player, home(player));
+            }
+            return;
+        }
         LivingEntity prey = RinneArms.aimed(player, REACH);
         if (!data.tryConsumeChakra(data.getMaxChakra() * JUDGE_SHARE)) {
-            Rinnegan.tell(player, "message.noirm.no_chakra");
+            Rinnegan.tell(player, "message.noirm.jutsu.no_chakra");
             return;
         }
         judge(player, prey, RinneArts.aim(player, REACH), Rinnegan.power(player), Rinnegan.grown(data.eyes().rinne(), RinnePath.NARAKA));
         RinneArts.spent(player, data, RinnePath.NARAKA, 0, JUDGE_REST, prey == null ? 1 : 2);
     }
 
-    /** For anyone with these eyes, player or not: one bell, and with practice up to three. */
+    /** For anyone with these eyes, player or not: one bell, and with practice up to six. */
     static List<RinneBell> judge(LivingEntity caller, LivingEntity prey, Vec3 at, float power, float grown) {
         ServerLevel level = (ServerLevel) caller.level();
         RinneArts.pose(caller, "bow", 34);
         List<RinneBell> bells = new ArrayList<>();
         bells.add(RinneBell.judge(caller, prey, floor(level, at), power));
-        int more = grown >= 0.6f ? 2 : grown >= 0.3f ? 1 : 0;
+        int rings = RinneMastery.rings(grown), more = rings >= 5 ? 5 : rings >= 3 ? 2 : rings >= 1 ? 1 : 0;
         if (prey != null && more > 0) {
             level.getEntitiesOfClass(LivingEntity.class, new AABB(prey.position(), prey.position()).inflate(18), e -> e != prey && e != caller && e.isAlive()
                             && e.distanceTo(prey) > 3 && against(caller, e))

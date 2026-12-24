@@ -3,6 +3,8 @@ package com.noirm.rinnegan;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.util.Mth;
 
+import java.util.UUID;
+
 import java.util.Locale;
 
 /**
@@ -50,9 +52,20 @@ public final class RinneData {
     /** Hearts given to the great powers (in health points), and the day one last came back. */
     private float paid;
     private long lastMend = -1;
-    /** Uses of each path: what they grow with. */
+    /** The day the wheel last turned once more for its owner ({@link RinneMastery}, the Outer path's last ring). */
+    private long lastLife = -100;
+    /** The souls that burn beside them ({@link RinneSouls}), the oldest first: pages in {@link WheelDead}. */
+    private final java.util.List<UUID> lamps = new java.util.ArrayList<>();
+    /** Who takes which of the six paths ({@link WheelDead.Dead#id}; {@link RinneSix#NOBODY}: whoever is best), and whether they stood when their owner left. */
+    private final UUID[] places = nobody();
+    private boolean sixUp;
+    /** The beast that stays at their side ({@link BeastKind}), -1 none. */
+    private int stays = -1;
+    /** {@link RinneDeed}. */
+    private final int[] deeds = new int[RinneDeed.values().length];
+    /** What each path has learnt, in tenths of a point ({@link RinneMastery}). */
     private final int[] used = new int[RinnePath.values().length];
-    /** Uses of the eyes' own power (trading places, or the shadows and the stars). */
+    /** The same for the eyes' own power (trading places, or the shadows and the stars). */
     private int own;
 
     // Not saved: how long each path's two powers still rest (game time), and how long they rest in all.
@@ -69,9 +82,12 @@ public final class RinneData {
     /** The animal called last ({@link BeastKind}). */
     private int beast;
     private int lastDoor, doorFor = RinneDoors.REST;
+    private boolean doorCrew = true;
     private long doorBack;
 
     private transient float over;
+    /** Standing in the Centre ({@link RinneCentre}): never saved. */
+    private transient boolean centred;
 
     public Eyes eyes() {
         return eyes;
@@ -79,6 +95,7 @@ public final class RinneData {
 
     public void setEyes(Eyes eyes) {
         this.eyes = eyes;
+        robbed = false;
         shown = true;
         if (eyes != Eyes.NONE) {
             choosing = false;
@@ -183,12 +200,69 @@ public final class RinneData {
         over = much;
     }
 
+    public boolean centred() {
+        return centred;
+    }
+
+    void setCentred(boolean on) {
+        centred = on;
+    }
+
     public float paid() {
         return paid;
     }
 
     public void setPaid(float health) {
         paid = Math.max(0f, health);
+    }
+
+    public UUID[] places() {
+        return places;
+    }
+
+    public boolean sixUp() {
+        return sixUp;
+    }
+
+    void setSixUp(boolean up) {
+        sixUp = up;
+    }
+
+    public int stays() {
+        return stays;
+    }
+
+    void setStays(int beast) {
+        stays = beast;
+    }
+
+    public int[] deeds() {
+        return deeds.clone();
+    }
+
+    public int deed(RinneDeed deed) {
+        return deeds[deed.ordinal()];
+    }
+
+    public void did(RinneDeed deed, int times) {
+        deeds[deed.ordinal()] = Math.max(0, deeds[deed.ordinal()] + times);
+    }
+
+    /** The most of it at once. */
+    public void most(RinneDeed deed, int much) {
+        deeds[deed.ordinal()] = Math.max(deeds[deed.ordinal()], much);
+    }
+
+    public java.util.List<UUID> lamps() {
+        return lamps;
+    }
+
+    long lastLife() {
+        return lastLife;
+    }
+
+    void lived(long day) {
+        lastLife = day;
     }
 
     public long lastMend() {
@@ -243,6 +317,15 @@ public final class RinneData {
     public void restOwn(int which, long now, int ticks) {
         ownUntil[which] = now + ticks;
         ownFor[which] = Math.max(1, ticks);
+    }
+
+    /** Exactly so much learnt ({@code /noirm rinnegan master}). */
+    public void learnt(RinnePath path, int tenths) {
+        used[path.ordinal()] = Math.max(0, tenths);
+    }
+
+    public void learntOwn(int tenths) {
+        own = Math.max(0, tenths);
     }
 
     public int usedOwn() {
@@ -301,6 +384,15 @@ public final class RinneData {
         beast = which;
     }
 
+    /** Does the crew come along through a door? */
+    public boolean doorCrew() {
+        return doorCrew;
+    }
+
+    void doorCrew(boolean comes) {
+        doorCrew = comes;
+    }
+
     public int lastDoor() {
         return lastDoor;
     }
@@ -337,6 +429,99 @@ public final class RinneData {
         }
     }
 
+    /** What a moon that stays takes of all the chakra they could hold ({@link KeptMoons}). */
+    private float moonTakes;
+
+    public float moonTakes() {
+        return moonTakes;
+    }
+
+    void setMoonTakes(float takes) {
+        moonTakes = takes;
+    }
+
+    /** The warm bell they have hung up at home. */
+    private UUID homeBell;
+
+    public UUID homeBell() {
+        return homeBell;
+    }
+
+    void setHomeBell(UUID id) {
+        homeBell = id;
+    }
+
+    /** The day they opened (-1: before anybody wrote it down), how often its bearer has stood in front of the Sage, and whether they told him the truth. */
+    private long since = -1;
+    private int sages;
+    private boolean honest;
+    /** Somebody has the right one of the two. */
+    private boolean robbed;
+    private String robber = "";
+    /** The day each of the three great talks happened, by name. */
+    private final java.util.Map<String, Integer> told = new java.util.HashMap<>();
+
+    /** The day the rings opened; {@code today}, if nobody knows. */
+    long since(long today) {
+        if (since < 0) {
+            since = today;
+        }
+        return since;
+    }
+
+    void opened(long day) {
+        since = day;
+    }
+
+    /** 1: not again yet (whoever opened their own has the one meeting before them); 2: that too. */
+    public int sages() {
+        return Math.max(1, sages);
+    }
+
+    void metAgain(boolean truth) {
+        sages = 2;
+        honest = truth;
+    }
+
+    public boolean honest() {
+        return honest;
+    }
+
+    public boolean robbed() {
+        return robbed;
+    }
+
+    /** Who has it. */
+    String robber() {
+        return robber;
+    }
+
+    void rob(String by) {
+        robbed = true;
+        robber = by;
+        eyes = Eyes.ONE;
+    }
+
+    void unrob() {
+        robbed = false;
+        eyes = Eyes.BOTH;
+    }
+
+    /** A small thing that is remembered by its name. */
+    public int note(String key) {
+        return told.getOrDefault(key, 0);
+    }
+
+    public void note(String key, int value) {
+        told.put(key, value);
+    }
+
+    private static UUID[] nobody() {
+        UUID[] out = new UUID[RinneSix.COUNT];
+        java.util.Arrays.fill(out, RinneSix.NOBODY);
+        return out;
+    }
+
     CompoundTag save() {
         CompoundTag tag = new CompoundTag();
         tag.putString("Eyes", eyes.key());
@@ -350,13 +535,38 @@ public final class RinneData {
         tag.putBoolean("Away", !shown);
         tag.putFloat("Paid", paid);
         tag.putLong("LastMend", lastMend);
-        tag.putIntArray("Used", used);
-        tag.putInt("Own", own);
+        tag.putLong("LastLife", lastLife);
+        net.minecraft.nbt.ListTag chosen = new net.minecraft.nbt.ListTag();
+        for (UUID place : places) {
+            chosen.add(net.minecraft.nbt.NbtUtils.createUUID(place));
+        }
+        tag.put("Places", chosen);
+        net.minecraft.nbt.ListTag souls = new net.minecraft.nbt.ListTag();
+        lamps.forEach(id -> souls.add(net.minecraft.nbt.NbtUtils.createUUID(id)));
+        tag.put("Lamps", souls);
+        if (homeBell != null) {
+            tag.putUUID("HomeBell", homeBell);
+        }
+        tag.putFloat("MoonTakes", moonTakes);
+        tag.putBoolean("SixUp", sixUp);
+        tag.putIntArray("Deeds", deeds);
+        tag.putInt("Stays", stays);
+        tag.putIntArray("Learnt", used);
+        tag.putInt("LearntOwn", own);
         tag.put("Kept", DoorPlaces.save(kept));
         tag.putInt("LastDoor", lastDoor);
+        tag.putBoolean("DoorAlone", !doorCrew);
         tag.putInt("Beast", beast);
         tag.putBoolean("Meeting", meeting);
         tag.putInt("Gift", gift);
+        tag.putLong("Since", since);
+        tag.putInt("Sages", sages);
+        tag.putBoolean("Honest", honest);
+        tag.putBoolean("Robbed", robbed);
+        tag.putString("Robber", robber);
+        CompoundTag notes = new CompoundTag();
+        told.forEach(notes::putInt);
+        tag.put("Notes", notes);
         return tag;
     }
 
@@ -372,14 +582,39 @@ public final class RinneData {
         shown = !tag.getBoolean("Away");
         paid = Math.max(0f, tag.getFloat("Paid"));
         lastMend = tag.contains("LastMend") ? tag.getLong("LastMend") : -1;
-        own = tag.getInt("Own");
+        lastLife = tag.contains("LastLife") ? tag.getLong("LastLife") : -100;
+        net.minecraft.nbt.ListTag chosen = tag.getList("Places", net.minecraft.nbt.Tag.TAG_INT_ARRAY);
+        for (int i = 0; i < places.length; i++) {
+            places[i] = i < chosen.size() ? net.minecraft.nbt.NbtUtils.loadUUID(chosen.get(i)) : RinneSix.NOBODY;
+        }
+        lamps.clear();
+        tag.getList("Lamps", net.minecraft.nbt.Tag.TAG_INT_ARRAY).forEach(id -> lamps.add(net.minecraft.nbt.NbtUtils.loadUUID(id)));
+        homeBell = tag.hasUUID("HomeBell") ? tag.getUUID("HomeBell") : null;
+        moonTakes = tag.getFloat("MoonTakes");
+        sixUp = tag.getBoolean("SixUp");
+        stays = tag.contains("Stays") ? tag.getInt("Stays") : -1;
+        int[] did = tag.getIntArray("Deeds");
+        System.arraycopy(did, 0, deeds, 0, Math.min(did.length, deeds.length));
+        own = tag.contains("LearntOwn") ? tag.getInt("LearntOwn") : RinneMastery.fromUses(tag.getInt("Own"));
         DoorPlaces.load(kept, tag.getList("Kept", net.minecraft.nbt.Tag.TAG_COMPOUND));
         beast = tag.getInt("Beast");
         lastDoor = Mth.clamp(tag.getInt("LastDoor"), 0, 2 + DoorPlaces.KEEPS);
+        doorCrew = !tag.getBoolean("DoorAlone");
         meeting = tag.getBoolean("Meeting");
         gift = tag.getInt("Gift");
-        int[] saved = tag.getIntArray("Used");
-        System.arraycopy(saved, 0, used, 0, Math.min(saved.length, used.length));
+        since = tag.contains("Since") ? tag.getLong("Since") : -1;
+        sages = tag.getInt("Sages");
+        honest = tag.getBoolean("Honest");
+        robbed = tag.getBoolean("Robbed");
+        robber = tag.getString("Robber");
+        told.clear();
+        CompoundTag notes = tag.getCompound("Notes");
+        notes.getAllKeys().forEach(key -> told.put(key, notes.getInt(key)));
+        boolean old = !tag.contains("Learnt"); // (before 0.58 they grew by use alone)
+        int[] saved = tag.getIntArray(old ? "Used" : "Learnt");
+        for (int i = 0; i < Math.min(saved.length, used.length); i++) {
+            used[i] = old ? RinneMastery.fromUses(saved[i]) : saved[i];
+        }
     }
 
     /** For {@link com.noirm.dojutsu.EyeData}, which lives in another package. */

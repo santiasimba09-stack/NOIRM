@@ -130,5 +130,23 @@
     "durability": 400,
     "enchantability": 18,
     "trait": "deflect"
+  },
+  "star_katana": {
+    "moveset": "katana",
+    "damage": 9.5,
+    "speed": 1.6,
+    "reach": 0.5,
+    "durability": 3000,
+    "enchantability": 20,
+    "trait": "star"
+  },
+  "star_nodachi": {
+    "moveset": "greatsword",
+    "damage": 13.0,
+    "speed": 0.9,
+    "reach": 1.0,
+    "durability": 3400,
+    "enchantability": 18,
+    "trait": "star"
   }
 }

@@ -7,6 +7,7 @@ import com.noirm.player.ShinobiData;
 import com.noirm.sound.NoirmSounds;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.HashMap;
@@ -57,7 +58,7 @@ public final class RinneOwn {
         }
         if (which == 0 && !out) {
             if (!data.tryConsumeChakra(data.getMaxChakra() * SHADES_SHARE)) {
-                Rinnegan.tell(player, "message.noirm.no_chakra");
+                Rinnegan.tell(player, "message.noirm.jutsu.no_chakra");
                 return;
             }
             float grown = Rinnegan.grownOwn(rinne);
@@ -66,6 +67,7 @@ public final class RinneOwn {
             RinneArts.pose(player, "shades", 34);
             rinne.restOwn(0, now, SHADES_REST + lives);
             rinne.useOwn(3);
+            RinneMastery.usedOwn(player);
             Rinnegan.changed(player, data);
             return;
         }
@@ -128,23 +130,43 @@ public final class RinneOwn {
         }
         letGo(player);
         if (which == 0) { // at them
-            RinneShades.send(player, RinneArms.aimed(player, 64));
-            RinneArts.pose(player, "send", 16);
+            order(player);
             return;
         }
         if (held.ticks < RAISED) {
             return;
         }
         if (!data.tryConsumeChakra(data.getMaxChakra() * STARS_SHARE)) {
-            Rinnegan.tell(player, "message.noirm.no_chakra");
+            Rinnegan.tell(player, "message.noirm.jutsu.no_chakra");
             return;
         }
         RinneData rinne = data.eyes().rinne();
         RinneArts.pose(player, "star_falls", 40);
         RinneStar.call(player, aim(player), Rinnegan.power(player), Rinnegan.grownOwn(rinne));
+        RinneArts.quiet(player, 130);
+        rinne.did(RinneDeed.STARS, RinneStar.count(Rinnegan.grownOwn(rinne)));
         rinne.restOwn(1, player.level().getGameTime(), STARS_REST);
         rinne.useOwn(6);
+        RinneMastery.usedOwn(player);
         Rinnegan.changed(player, data);
+    }
+
+    /** At somebody: all on them. At the ground: keep that place. Before your own feet, or at the sky: back to you. */
+    private static void order(ServerPlayer player) {
+        LivingEntity prey = RinneArms.aimed(player, 64);
+        RinneArts.pose(player, "send", 16);
+        if (prey != null) {
+            RinneShades.send(player, prey);
+            Rinnegan.tell(player, "message.noirm.rinnegan.shades_on", prey.getDisplayName());
+            return;
+        }
+        net.minecraft.world.phys.HitResult hit = player.pick(48, 1f, false);
+        boolean ground = hit.getType() == net.minecraft.world.phys.HitResult.Type.BLOCK && hit.getLocation().distanceTo(player.position()) > 3.5;
+        RinneShades.keep(player, ground ? hit.getLocation() : null);
+        if (ground) {
+            Rinnegan.ripple(player.serverLevel(), hit.getLocation().add(0, 0.1, 0), 4f, 0.4f, 18, 0.5f, 0.6f, 0xFFFFFF, RinnePackets.Ripple.FLAT);
+        }
+        Rinnegan.tell(player, ground ? "message.noirm.rinnegan.shades_keep" : "message.noirm.rinnegan.shades_back");
     }
 
     static void forget(ServerPlayer player) {

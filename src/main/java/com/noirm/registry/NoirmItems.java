@@ -63,6 +63,9 @@ public final class NoirmItems {
     /** Straw mats, as in the great clans' houses. */
     public static final RegistryObject<Item> TATAMI = ITEMS.register("tatami",
             () -> new net.minecraft.world.item.BlockItem(NoirmBlocks.TATAMI.get(), new Item.Properties()));
+    /** The ringed eye from a shrine, for over your own door. */
+    public static final RegistryObject<Item> WHEEL_PLAQUE = ITEMS.register("wheel_plaque",
+            () -> new net.minecraft.world.item.BlockItem(NoirmBlocks.WHEEL_PLAQUE.get(), new Item.Properties().rarity(net.minecraft.world.item.Rarity.UNCOMMON)));
 
     /** Eyes taken from a fallen Uchiha, for transplants (see dojutsu/MangekyoTransplant). */
     public static final RegistryObject<Item> SHARINGAN_EYE = ITEMS.register("sharingan_eye",
@@ -109,6 +112,7 @@ public final class NoirmItems {
             event.accept(MYOBOKU_STALK);
             event.accept(MYOBOKU_LEAF);
             event.accept(TATAMI);
+            event.accept(WHEEL_PLAQUE);
         } else if (event.getTabKey() == CreativeModeTabs.FOOD_AND_DRINKS) {
             event.accept(RAMEN);
         } else if (event.getTabKey() == CreativeModeTabs.COMBAT) {

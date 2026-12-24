@@ -83,9 +83,21 @@ public final class VillageAtmosphere {
         return -1;
     }
 
+    /**
+     * The village at {@code pos}, or an invalid start. A village's box begins with the first block of air over its ground, and a road of trodden earth is a little
+     * lower than that, so whoever walks on one stands under the village: the blocks above count as well.
+     */
+    public static net.minecraft.world.level.levelgen.structure.StructureStart startAt(ServerLevel level, net.minecraft.core.BlockPos pos) {
+        var start = net.minecraft.world.level.levelgen.structure.StructureStart.INVALID_START;
+        for (int up = 0; up <= 12 && !start.isValid(); up += up == 0 ? 1 : up == 1 ? 3 : 8) {
+            start = level.structureManager().getStructureWithPieceAt(pos.above(up), VILLAGES);
+        }
+        return start;
+    }
+
     /** The look (palette ordinal) of the village piece the player stands in, or -1. */
     public static int paletteAt(ServerLevel level, ServerPlayer player) {
-        var start = level.structureManager().getStructureWithPieceAt(player.blockPosition(), VILLAGES);
+        var start = startAt(level, player.blockPosition());
         if (!start.isValid()) {
             // Not a world-generated village: maybe one built with /noirm village.
             BuiltVillages.Entry built = BuiltVillages.of(level).at(player.blockPosition());

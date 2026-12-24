@@ -64,22 +64,27 @@ public final class SageScene extends Screen implements NoirmStyled {
     private int line = -1, answer = -1, over = -1;
     private long lineAt, answeredAt;
     private boolean sent;
+    /** The second time: he gives nothing, he asks what became of it ({@link #truth}: he knows). */
+    private final boolean again;
+    private final int truth;
 
-    private SageScene() {
+    private SageScene(boolean again, int truth) {
         super(Component.translatable("screen.noirm.sage"));
+        this.again = again;
+        this.truth = truth;
         Random random = new Random(71);
         for (int i = 0; i < stars.length; i++) {
             stars[i] = random.nextFloat();
         }
     }
 
-    static void open() {
+    static void open(boolean again, int truth) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.screen instanceof SageScene) {
             return;
         }
         mc.getSoundManager().stop();
-        mc.setScreen(new SageScene());
+        mc.setScreen(new SageScene(again, truth));
         play(NoirmSounds.RINNE_DROP.get(), 0.7f, 1f);
     }
 
@@ -112,7 +117,7 @@ public final class SageScene extends Screen implements NoirmStyled {
 
     /** Ms since the eye let go of its face; below 0 before that. */
     private long crossing() {
-        return answer < 0 ? Long.MIN_VALUE / 2 : Anim.now() - answeredAt - AFTER;
+        return answer < 0 ? Long.MIN_VALUE / 2 : Anim.now() - answeredAt - (again ? AFTER * 3 : AFTER);
     }
 
     private void done() {
@@ -146,7 +151,9 @@ public final class SageScene extends Screen implements NoirmStyled {
         }
         words(g, mx, my);
         long c = crossing();
-        if (c > 0) {
+        if (c > 0 && again) { // the light goes out of the water, and of him
+            g.fill(0, 0, width, height, Theme.alpha(0xFF020106, Mth.clamp(c / (float) CROSSES, 0f, 1f)));
+        } else if (c > 0) {
             cross(g, c);
         }
         g.pose().popPose();
@@ -246,7 +253,7 @@ public final class SageScene extends Screen implements NoirmStyled {
         // the eyes: they open last
         float open = Anim.easeOutCubic(Mth.clamp((age() - DARK - COMES - 200) / 700f, 0f, 1f)), gone = Mth.clamp((crossing() + 400) / 500f, 0f, 1f);
         for (int side = -1; side <= 1; side += 2) {
-            float ex = cx + side * s * 0.056f, ey = base - s * 1.325f * breath, still = side == 1 ? 1f - gone : 1f; // the one that is yours
+            float ex = cx + side * s * 0.056f, ey = base - s * 1.325f * breath, still = side == 1 && !again ? 1f - gone : 1f; // the one that is yours
             if (open * still > 0.02f) {
                 IrisArt.halo(g, ex, ey, 0, s * 0.10f, 0x90B9A4FF, 0x00B9A4FF, open * still);
                 RinneArt.eye(g, ex, ey, s * 0.045f * (0.6f + 0.4f * open), 4f * open, 0f, time * 0.2f, null, time, open * still);
@@ -411,9 +418,9 @@ public final class SageScene extends Screen implements NoirmStyled {
         Component text;
         if (answer >= 0) {
             in = Mth.clamp((Anim.now() - answeredAt) / (float) LINE, 0f, 1f) * Mth.clamp(-crossing() / 300f, 0f, 1f);
-            text = Component.translatable("rinnegan.noirm.sage.reply." + answer);
+            text = Component.translatable(again ? "rinnegan.noirm.sage.again.reply." + (answer == truth ? "" : "lie.") + truth : "rinnegan.noirm.sage.reply." + answer);
         } else {
-            text = Component.translatable(line < LINES ? "rinnegan.noirm.sage.line." + line : "rinnegan.noirm.sage.ask");
+            text = Component.translatable("rinnegan.noirm.sage." + (again ? "again." : "") + (line < LINES ? "line." + line : "ask"));
         }
         int y = Math.round(height * TEXT);
         g.fillGradient(0, y - 26, width, y - 6, 0x00020106, Theme.alpha(0xFF020106, 0.62f)); // quiet water behind the words
@@ -445,7 +452,7 @@ public final class SageScene extends Screen implements NoirmStyled {
             if (come <= 0.05f) {
                 continue;
             }
-            Component say = Component.translatable("rinnegan.noirm.sage.answer." + i);
+            Component say = Component.translatable("rinnegan.noirm.sage." + (again ? "again." : "") + "answer." + i);
             int w = font.width(say), x = (width - w) / 2, ay = row(i);
             boolean on = i == over;
             g.drawString(font, say, x, ay, Theme.alpha(on ? 0xFFFFFFFF : 0xFFB9ABE6, come), true);

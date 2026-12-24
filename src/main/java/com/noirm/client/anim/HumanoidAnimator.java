@@ -290,6 +290,8 @@ public final class HumanoidAnimator {
         float runWeight;
         float airWeight;
         float rising;
+        /** Off the ground in the Rinnegan's Centre, and which way they drift (ahead, to the side, up), eased. */
+        float centre, drift, slip, climb;
         boolean wasOnGround = true;
         int airTicks;
         float landStart = Float.NEGATIVE_INFINITY;
@@ -664,6 +666,15 @@ public final class HumanoidAnimator {
         state.airWeight = approach(state.airWeight, state.procedural && !onGround && state.airTicks > 2 ? 1f : 0f, dt / AIR_FADE);
         state.rising = approach(state.rising, dy > 0.02 ? 1f : 0f, dt / 4f);
 
+        boolean centred = com.noirm.client.rinnegan.CentreView.in(entity) && !lying && !entity.isPassenger();
+        state.centre = approach(state.centre, centred ? 1f : 0f, dt / 7f);
+        if (state.centre > 0f && dt > 0f) {
+            float by = entity.yBodyRot * Mth.DEG_TO_RAD, ease = Math.min(1f, dt * 0.16f);
+            state.drift += (Mth.clamp((float) (-dx * Mth.sin(by) + dz * Mth.cos(by)) / 0.45f, -1f, 1f) - state.drift) * ease;
+            state.slip += (Mth.clamp((float) (dx * Mth.cos(by) + dz * Mth.sin(by)) / 0.4f, -1f, 1f) - state.slip) * ease;
+            state.climb += (Mth.clamp((float) dy / 0.4f, -1f, 1f) - state.climb) * ease;
+        }
+
         // A new hit: flinch away from where it came from, and hold still a moment (hit-stop).
         if (entity.hurtTime > state.lastHurtTime && entity.hurtTime >= 8) {
             state.flinchStart = time;
@@ -710,6 +721,12 @@ public final class HumanoidAnimator {
                 }
             }
             body.blend(stanceBody, still);
+        }
+        if (state.centre > 0f) {
+            float w = state.centre * (1f - state.currentWeight * 0.85f), t = time * 0.085f;
+            add(body, Bone.BODY, SkeletonPose.RX, w * CentrePose.lean(state.drift));
+            add(body, Bone.BODY, SkeletonPose.RZ, w * CentrePose.roll(state.slip));
+            add(body, Bone.BODY, SkeletonPose.PY, w * (0.05f * Mth.sin(t) - 0.02f));
         }
         composeLayers(state, body);
         float bob = state.procedural && onGround ? gaitBob(limbSwing, limbAmount, state.runWeight) : 0f;
@@ -798,6 +815,12 @@ public final class HumanoidAnimator {
                     stanceLegs(pose, still);
                 }
             }
+        }
+        if (state.centre > 0f) {
+            SkeletonPose hangs = state.scratch;
+            hangs.clear();
+            CentrePose.pose(hangs, state.drift, state.slip, state.climb, time, armsFree, com.noirm.client.rinnegan.CentreView.jets(entity));
+            pose.blend(hangs, state.centre);
         }
         composeLayers(state, pose);
         float flinch = flinchEnvelope(state, time);

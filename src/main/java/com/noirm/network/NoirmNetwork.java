@@ -11,7 +11,7 @@ import net.minecraftforge.network.simple.SimpleChannel;
 /** NOIRM's network channel: every packet between server and client is registered here. */
 public final class NoirmNetwork {
     /** Bump this when packets change, so mismatched client/server versions refuse to connect. */
-    private static final String PROTOCOL_VERSION = "72";
+    private static final String PROTOCOL_VERSION = "73";
 
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             Noirm.id("main"),
@@ -188,6 +188,7 @@ public final class NoirmNetwork {
         id = com.noirm.dojutsu.ForbiddenPackets.register(CHANNEL, id); // Izanagi and Izanami (protocol 71)
         id = com.noirm.clanlife.ClanPackets.register(CHANNEL, id); // the Naka tablet, the great clans' life (protocol 71)
         id = com.noirm.rinnegan.RinnePackets.register(CHANNEL, id); // the Rinnegan (protocol 72)
+        id = com.noirm.rinnegan.RinneScreens.register(CHANNEL, id); // the Rinnegan (protocol 72)
     }
 
     /** Sends to every player within {@code radius} blocks of {@code at}. */

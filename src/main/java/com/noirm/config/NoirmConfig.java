@@ -195,6 +195,8 @@ public final class NoirmConfig {
     public static final Value<Double> RINNE_NPCS = value("eyes.rinneganNinja", 0.6);
     public static final Value<Double> RINNE_STRANGER = value("eyes.rinneganStranger", 1.0);
     public static final Value<Boolean> RINNE_GATES = value("eyes.villagesShutGates", true);
+    public static final Value<Boolean> RINNE_VISITORS = value("eyes.rinneganVisitors", true);
+    public static final Value<String> RINNEGAN = value("eyes.rinnegan", "normal");
 
     public static final ForgeConfigSpec SPEC;
 
@@ -410,6 +412,10 @@ public final class NoirmConfig {
                 .defineInRange("rinneganStranger", 1.0, 0.0, 100.0);
         RINNE_GATES.spec = b.comment("Do some villages shut their gates when somebody comes with open rings?")
                 .define("villagesShutGates", true);
+        RINNE_VISITORS.spec = b.comment("Do people come for somebody with a Rinnegan: challengers with a letter, somebody for their eyes at night, Madara once in a world?")
+                .define("rinneganVisitors", true);
+        RINNEGAN.spec = b.comment("Whose eyes may become a Rinnegan by waking: \"normal\" (anybody who has what it takes), \"one\" (only the first person in this world), \"off\" (nobody).")
+                .defineInList("rinnegan", "normal", java.util.List.of("normal", "one", "off"));
         KOTO_PLAYERS.spec = b.comment("Can Kotoamatsukami plant a thought in other players? Off: they only see its feather.")
                 .define("kotoamatsukamiOnPlayers", true);
         b.pop();

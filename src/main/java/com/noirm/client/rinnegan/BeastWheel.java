@@ -18,7 +18,7 @@ public final class BeastWheel extends EyeRing {
         super(Component.translatable("screen.noirm.beast_wheel"), PathWheel.FIRST, RinnePath.ANIMAL.color());
     }
 
-    private static RinneBeast out(int i) {
+    static RinneBeast out(int i) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null) {
             return null;

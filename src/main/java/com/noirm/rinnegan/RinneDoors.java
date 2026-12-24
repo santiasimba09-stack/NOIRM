@@ -1,5 +1,10 @@
 package com.noirm.rinnegan;
 
+import com.noirm.Noirm;
+import com.noirm.ally.CrewBrain;
+import com.noirm.ally.CrewPackets;
+import com.noirm.ally.Order;
+import com.noirm.entity.SparringNinja;
 import com.noirm.network.NoirmNetwork;
 import com.noirm.player.ShinobiData;
 import net.minecraft.core.BlockPos;
@@ -7,17 +12,28 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
+import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
+
+import java.util.ArrayList;
 import java.util.List;
 
 /** The one eye's second power: which door is opened, from where, and what it costs. The door itself is {@link RinneDoor}. */
+@Mod.EventBusSubscriber(modid = Noirm.MOD_ID)
 public final class RinneDoors {
     /** Ticks a door stays (and stays when the eye is {@link RinneTrade#MASTERED}), ticks the eye then rests, and the chakra it takes. */
     public static final int STAYS = 400, STAYS_LONG = 800, REST = 900;
     private static final float COST = 40f;
+    /** How long the crew has to walk through after you (ticks). */
+    private static final int COMES = 260;
+    private static final String WAITS = "noirm_door_waits";
 
     private RinneDoors() {}
 
@@ -53,12 +69,13 @@ public final class RinneDoors {
             if (at == null) {
                 Rinnegan.tell(player, "message.noirm.rinnegan.door.no_room");
             } else if (!data.tryConsumeChakra(COST * share(rinne))) {
-                Rinnegan.tell(player, "message.noirm.no_chakra");
+                Rinnegan.tell(player, "message.noirm.jutsu.no_chakra");
             } else {
                 boolean mastered = Rinnegan.grownOwn(rinne) >= RinneTrade.MASTERED;
                 open(player, at, DoorPlaces.goal(place), mastered ? STAYS_LONG : STAYS);
                 rinne.opened(which, now, Math.round(REST * (mastered ? 0.7f : 1f) * share(rinne)));
                 rinne.useOwn(3);
+                RinneMastery.usedOwn(player);
                 Rinnegan.changed(player, data);
             }
         }
@@ -177,7 +194,51 @@ public final class RinneDoors {
     static void send(ServerPlayer player, RinneData rinne) {
         if (rinne.eyes() == RinneData.Eyes.ONE) {
             long now = player.level().getGameTime();
-            NoirmNetwork.sendToPlayer(player, new RinnePackets.Doors(DoorPlaces.of(player, rinne), rinne.lastDoor(), rinne.doorRest(now), rinne.doorFor()));
+            NoirmNetwork.sendToPlayer(player, new RinnePackets.Doors(DoorPlaces.of(player, rinne), rinne.lastDoor(), rinne.doorRest(now), rinne.doorFor(), followers(player).size(), rinne.doorCrew()));
+        }
+    }
+
+    /** Those who follow {@code player} here: they come along, or they are told to wait. */
+    static List<SparringNinja> followers(ServerPlayer player) {
+        return CrewPackets.loaded(player).stream().filter(n -> n.isAlive() && n.level() == player.level() && n.distanceTo(player) < 40 && n.order() == Order.FOLLOW && !RinneSix.is(n)).toList();
+    }
+
+    static void crew(ServerPlayer player, ShinobiData data, boolean comes) {
+        data.eyes().rinne().doorCrew(comes);
+    }
+
+    /** {@code player} goes through: their crew is told to follow, or to stay. Returns those who come. */
+    static List<Mob> gone(ServerPlayer player, RinneDoor door) {
+        List<SparringNinja> crew = followers(player);
+        boolean comes = com.noirm.player.ShinobiCapability.get(player).map(d -> d.eyes().rinne().doorCrew()).orElse(true);
+        if (!comes) {
+            for (SparringNinja mate : crew) {
+                CrewBrain.giveOrder(mate, Order.WAIT, null);
+                mate.getPersistentData().putBoolean(WAITS, true);
+            }
+            if (!crew.isEmpty()) {
+                Rinnegan.tell(player, "message.noirm.rinnegan.door.waits");
+            }
+            return List.of();
+        }
+        List<Mob> out = new ArrayList<>(crew);
+        crew.forEach(mate -> mate.allyState().throughUntil = player.level().getGameTime() + Math.min(COMES, door.left()));
+        out.addAll(player.serverLevel().getEntitiesOfClass(TamableAnimal.class, player.getBoundingBox().inflate(20), pet -> pet.isAlive() && pet.isOwnedBy(player) && !pet.isOrderedToSit()));
+        return out;
+    }
+
+    /** Whoever was told to wait before a door follows again once you are back. */
+    @SubscribeEvent
+    public static void backAgain(TickEvent.PlayerTickEvent event) {
+        if (event.phase == TickEvent.Phase.END && event.player instanceof ServerPlayer player && player.tickCount % 40 == 7) {
+            for (SparringNinja mate : player.level().getEntitiesOfClass(SparringNinja.class, player.getBoundingBox().inflate(12), n -> n.getPersistentData().getBoolean(WAITS))) {
+                if (mate.order() != Order.WAIT) { // told something else since
+                    mate.getPersistentData().remove(WAITS);
+                } else if (player.getUUID().equals(mate.leaderId())) {
+                    mate.getPersistentData().remove(WAITS);
+                    CrewBrain.giveOrder(mate, Order.FOLLOW, player);
+                }
+            }
         }
     }
 

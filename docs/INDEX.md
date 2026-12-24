@@ -39,6 +39,7 @@ the part you need: `python3 tools/dev/docsec.py docs/X.md` prints the outline, `
 | `WAVE_MANGEKYO.md` | 7 | The Mangekyō and Susanoo wave (0.55.0): patterns, new eye abilities, the Susanoo model and its rules, strain, the wheel. Read before touching `dojutsu/Mangekyo*` or `dojutsu/susanoo`. |
 | `WAVE_BOTH_EYES.md` | 11 | Both eyes (0.56.0): the gaze and genjutsu, Kagemori's five forms, the Ash Regent, Izanagi and Izanami, the Naka shrine, love and hate, Uchiha and Hyūga life, the Byakugan, Gentle Fist. Read before any eye, clan-life or Gentle Fist work. |
 | `WAVE_RINNEGAN.md` | 11 | The Rinnegan (0.57.0): the awakening, all the paths, shadows and stars, who else has the eyes, villages, rules learned. Read before any Rinnegan work. |
+| `WAVE_RINNEGAN_2.md` | 10 | The Rinnegan, polished (0.58.0): flying and the path bar, mastery, its own screen, the great push, the six, beasts, Utsuro, moons that stay, star metal, how the world answers. Read after `WAVE_RINNEGAN.md`. |
 | `WAVE_CLAN_REVISION.md` | 5 | The clan revision (v0.35.2): power types, homes, family-level names made notable families, canon fixes with mechanics, 7 new clans, clan relations, per-clan table. Clan work, the Bloodlines wave. |
 | `WAVE_V03.md`, `WAVE_STYLES_CLANS.md`, `WAVE_CREATOR_UI.md`, `WAVE_JUTSU_VISUALS.md`, `CHAKRA_WAVE.md`, `WAVE_HYUGA.md` | 2-24 | One owner brief per wave (what was asked, in the owner's words). When working on that wave. |
 | `BLUEPRINT.md` | 7 | The owner's master blueprint ("guides, doesn't erase"). Before rebuilding a system. |

@@ -88,6 +88,8 @@ public final class StarView {
 
     private static final List<Blast> BLASTS = new ArrayList<>();
     private static final List<Path> PATHS = new ArrayList<>();
+    /** Those that were called, near or far: a star beyond the land this client holds has no entity here. */
+    private static final List<RinneStar> CALLED = new ArrayList<>();
     private static ShaderInstance stone, puff, light;
     private static TextureTarget depth;
     private static VertexBuffer ball;
@@ -95,21 +97,30 @@ public final class StarView {
 
     private StarView() {}
 
+    /** The server says one has been called. */
+    public static void comes(RinnePackets.StarComes said) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level != null) {
+            CALLED.add(RinneStar.afar(mc.level, said.from(), said.to(), said.radius(), said.lands(), said.born()));
+        }
+    }
+
     /** The server says one is down, or was broken up there. */
     public static void landed(RinnePackets.Star said) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null) {
             return;
         }
-        boolean broken = said.what() == RinnePackets.Star.BREAKS;
-        Path path = PATHS.stream().filter(p -> p.to().distanceToSqr(said.at()) < 1 || broken && Math.abs(p.radius() - said.radius()) < 0.01f).findFirst().orElse(null);
+        boolean moon = said.what() == RinnePackets.Star.MOON, broken = moon || said.what() == RinnePackets.Star.BREAKS;
+        Path path = PATHS.stream().filter(p -> p.to().distanceToSqr(said.at()) < 1 || (moon ? p.from().distanceTo(said.at()) < 400 : broken && Math.abs(p.radius() - said.radius()) < 0.01f)).findFirst().orElse(null);
         Blast blast = new Blast(said.at(), said.radius(), broken, path);
         BLASTS.add(blast);
+        CALLED.removeIf(s -> path != null && Math.abs(s.radius() - path.radius()) < 0.01f && s.to().distanceToSqr(path.to()) < 1);
         double far = mc.player.position().distanceTo(said.at());
-        if (!broken) {
+        if (!broken || moon) {
             blast.sound = Math.max(STILL, Math.round((float) far / RinneStar.SOUND));
             white = FeelSettings.flashes() ? Mth.clamp(1.15f - (float) far / 420f, 0.2f, 1f) : 0f;
-            ImpactFrame.trigger(said.at().add(0, 4, 0), 0xFFB45A);
+            ImpactFrame.trigger(said.at().add(0, moon ? 0 : 4, 0), moon ? 0xE8DCFF : 0xFFB45A);
             ClientRinne.still(Math.min(blast.sound, 40));
         }
     }
@@ -138,16 +149,16 @@ public final class StarView {
         if (mc.level == null || mc.player == null) {
             BLASTS.clear();
             PATHS.clear();
+            CALLED.clear();
             return;
         }
         white = white < 0.02f ? 0f : white * 0.80f;
         long now = mc.level.getGameTime();
-        for (Entity e : mc.level.entitiesForRendering()) {
-            if (e instanceof RinneStar star && star.radius() > 0) {
-                Path path = path(star);
-                if (path != null && !PATHS.contains(path)) {
-                    PATHS.add(path);
-                }
+        CALLED.removeIf(s -> s.level() != mc.level || s.left(0f) < -3f || s.left(0f) > 4000f);
+        for (RinneStar star : stars(mc)) {
+            Path path = path(star);
+            if (path != null && !PATHS.contains(path)) {
+                PATHS.add(path);
             }
         }
         PATHS.removeIf(p -> now > p.lands() + 40 || p.lands() - now > 4000);
@@ -193,10 +204,21 @@ public final class StarView {
         }
     }
 
-    private static List<RinneStar> stars(Minecraft mc) {
+    /** All that are to be seen now, each once. */
+    static List<RinneStar> stars(Minecraft mc) {
         List<RinneStar> out = new ArrayList<>();
         for (Entity e : mc.level.entitiesForRendering()) {
-            if (e instanceof RinneStar star && star.shows(0f) > 0f && star.left(0f) > -3f && !star.isRemoved()) {
+            if (e instanceof RinneStar star && star.radius() > 0f && star.shows(0f) > 0f && star.left(0f) > -3f && !star.isRemoved()) {
+                out.add(star);
+            }
+        }
+        int near = out.size();
+        for (RinneStar star : CALLED) {
+            boolean here = false;
+            for (int i = 0; i < near && !here; i++) {
+                here = out.get(i).from().distanceToSqr(star.from()) < 1;
+            }
+            if (!here && star.shows(0f) > 0f && star.left(0f) > -3f) {
                 out.add(star);
             }
         }

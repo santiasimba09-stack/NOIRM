@@ -27,13 +27,15 @@ import java.util.List;
  */
 public final class DoorWheel extends Screen implements NoirmStyled {
     private static final int VIOLET = 0xFFCDBEFF;
-    private static RinnePackets.Doors doors = new RinnePackets.Doors(List.of(), -1, 0, 1);
+    private static RinnePackets.Doors doors = new RinnePackets.Doors(List.of(), -1, 0, 1, 0, true);
     private static final List<DoorPicture> PICTURES = new ArrayList<>();
     private static long saidAt;
 
     private final long born = Anim.now();
     private final HoverTracker hover = new HoverTracker();
     private int picked = -1, sounded = -1;
+    private static boolean comes = true;
+    private float leaves;
 
     public DoorWheel() {
         super(Component.translatable("screen.noirm.door_wheel"));
@@ -45,6 +47,7 @@ public final class DoorWheel extends Screen implements NoirmStyled {
     public static void accept(RinnePackets.Doors next) {
         doors = next;
         saidAt = now();
+        comes = next.comes();
         PICTURES.clear();
         next.places().forEach(place -> PICTURES.add(new DoorPicture(place)));
     }
@@ -122,6 +125,26 @@ public final class DoorWheel extends Screen implements NoirmStyled {
         }
         middle(g, cx, cy, r, time, come);
         below(g, come);
+        crew(g, come);
+    }
+
+    /** Those who follow you, as small lights: beside the door's own eye when they come along, left outside when they wait. */
+    private void crew(GuiGraphics g, float come) {
+        int many = Math.min(8, doors.crew());
+        if (many <= 0) {
+            return;
+        }
+        leaves += Mth.clamp((comes ? 0f : 1f) - leaves, -0.12f, 0.12f);
+        Component text = Component.translatable(comes ? "screen.noirm.door_wheel.crew.comes" : "screen.noirm.door_wheel.crew.waits", doors.crew());
+        int y = Math.round(cy() - ring() * 1.56f), w = font.width(text);
+        IrisArt.plate(g, Math.round(cx() - w / 2f) - 10, y - 5, w + 20, 18, VIOLET, come * 0.9f);
+        text(g, text, y, Theme.alpha(comes ? 0xFFFFFFFF : 0xFF9C90BC, come));
+        for (int i = 0; i < many; i++) {
+            float a = Mth.HALF_PI + (i - (many - 1) / 2f) * 0.24f, d = ring() * Mth.lerp(leaves, 0.36f, 1.47f);
+            float x = cx() + Mth.cos(a) * d, z = cy() - Mth.sin(a) * d;
+            IrisArt.halo(g, x, z, 0, 5.5f, Theme.alpha(VIOLET, 0.55f * (1 - 0.6f * leaves)), VIOLET & 0xFFFFFF, come);
+            IrisArt.halo(g, x, z, 0, 2f, 0xFFFFFFFF, VIOLET, come * (1 - 0.5f * leaves));
+        }
     }
 
     private void window(GuiGraphics g, int i, float cx, float cy, float ring, float come, float time, int mx) {
@@ -243,6 +266,12 @@ public final class DoorWheel extends Screen implements NoirmStyled {
     @Override
     public boolean mouseClicked(double mx, double my, int button) {
         point(mx, my);
+        if (button == 1 && doors.crew() > 0 && !PathWheel.SECOND.matchesMouse(1)) {
+            comes = !comes;
+            NoirmNetwork.sendToServer(new RinnePackets.Say(RinnePackets.Say.CREW, comes ? 1 : 0));
+            Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(NoirmSounds.RINNE_DROP.get(), comes ? 1.1f : 0.7f, 0.7f));
+            return true;
+        }
         choose();
         return true;
     }

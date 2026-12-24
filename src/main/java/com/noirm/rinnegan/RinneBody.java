@@ -51,13 +51,13 @@ public final class RinneBody {
         return rinne != null && rinne.eyes() == RinneData.Eyes.BOTH;
     }
 
-    /** How well the whole wheel is known, 0-1 (half of it after 160 uses of any path). */
+    /** How well the whole wheel is known, 0-1. */
     public static float wisdom(RinneData rinne) {
-        float used = 0f;
+        float all = 0f;
         for (RinnePath path : RinnePath.values()) {
-            used += rinne.used(path);
+            all += Rinnegan.grown(rinne, path);
         }
-        return used / (used + 160f);
+        return all / RinnePath.values().length;
     }
 
     /** The share of a blow {@code body} still takes. */

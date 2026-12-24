@@ -85,7 +85,7 @@ public final class RinnePathsGameTests {
             helper.assertTrue(Kin.with(player, beast) && Kin.head(beast).equals(player.getUUID()), kind + " is yours");
         }
         helper.assertTrue(RinneBeasts.pack(player).size() == BeastKind.values().length, "all eight at once: " + RinneBeasts.pack(player).size());
-        helper.assertTrue(RinneBeasts.most(0f) == 3 && RinneBeasts.most(1f) == 8, "three for new eyes, all of them for old ones");
+        helper.assertTrue(RinneBeasts.most(0) == 3 && RinneBeasts.most(5) == 8, "three for new eyes, all of them for old ones");
         helper.runAfterDelay(RinneBeast.RISES + 4, () -> {
             helper.assertTrue(RinneBeasts.pack(player).stream().allMatch(LivingEntity::isAlive), "they don't tear at each other");
             RinneBeasts.release(player);

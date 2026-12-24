@@ -41,6 +41,9 @@ public final class WheelDead extends SavedData {
     /** In a body's own data: it isn't somebody (one of the six, a shadow), so nobody is lost with it. */
     public static final String NOBODY = "noirm_nobody";
 
+    /** In a body's page: how dangerous they were ({@link com.noirm.bounty.NinjaClass#code}), and the name of their clan. */
+    public static final String CLASS = "WheelClass", CLAN = "WheelClan";
+
     /** One of them. {@code by}: the player who beat them, or null. {@code worth}: how good they were. */
     public record Dead(UUID id, ResourceLocation type, String name, ResourceLocation level, Vec3 at, long when, UUID by, float worth, CompoundTag body) {
         CompoundTag save() {
@@ -67,12 +70,17 @@ public final class WheelDead extends SavedData {
         }
 
         public boolean ninja() {
-            return type.equals(BuiltInRegistries.ENTITY_TYPE.getKey(com.noirm.registry.NoirmEntities.SPARRING_NINJA.get()));
+            return type.equals(BuiltInRegistries.ENTITY_TYPE.getKey(com.noirm.registry.NoirmEntities.SPARRING_NINJA.get())) || legend();
+        }
+
+        /** One of the great teachers: they come back in their own time, so nobody has to wake them; but whoever beat them may make a path of them. */
+        public boolean legend() {
+            return type.equals(BuiltInRegistries.ENTITY_TYPE.getKey(com.noirm.registry.NoirmEntities.MASTER.get()));
         }
 
         /** They stand again, whole and themselves, at {@code to}. Not yet in the world: {@code level.addFreshEntity} them. Null: their kind is gone. */
         public LivingEntity rise(ServerLevel level, Vec3 to, float yaw) {
-            EntityType<?> kind = BuiltInRegistries.ENTITY_TYPE.getOptional(type).orElse(null);
+            EntityType<?> kind = legend() ? com.noirm.registry.NoirmEntities.SPARRING_NINJA.get() : BuiltInRegistries.ENTITY_TYPE.getOptional(type).orElse(null);
             Entity made = kind == null ? null : kind.create(level);
             if (!(made instanceof LivingEntity living)) {
                 return null;
@@ -123,7 +131,13 @@ public final class WheelDead extends SavedData {
         if (body instanceof SparringNinja ninja) {
             return ninja.getClass() == SparringNinja.class && !(ninja instanceof MasterNinja) && !ninja.isSimCopy();
         }
-        return body instanceof AbstractVillager || body instanceof TamableAnimal pet && pet.isTame() || body.hasCustomName() && !(body instanceof net.minecraft.world.entity.decoration.ArmorStand);
+        return body instanceof AbstractVillager || pet(body) || body.hasCustomName() && !(body instanceof net.minecraft.world.entity.decoration.ArmorStand);
+    }
+
+    /** An animal that is somebody's: one that follows them, or one they ride. */
+    static boolean pet(LivingEntity body) {
+        return body instanceof TamableAnimal pet && pet.isTame() || body instanceof net.minecraft.world.entity.animal.horse.AbstractHorse horse && horse.isTamed()
+                || body instanceof net.minecraft.world.entity.Saddleable ridden && ridden.isSaddled() || body instanceof net.minecraft.world.entity.OwnableEntity owned && owned.getOwnerUUID() != null;
     }
 
     @SubscribeEvent(priority = EventPriority.LOWEST)
@@ -133,6 +147,11 @@ public final class WheelDead extends SavedData {
             UUID player = by instanceof Player ? by.getUUID() : by == null ? null : beaten(level, by);
             of(level.getServer()).remember(level, event.getEntity(), player);
             story(level, event.getEntity(), player);
+        } else if (event.getEntity().level() instanceof ServerLevel level && event.getEntity() instanceof MasterNinja master && !master.isSimCopy() && event.getSource().getEntity() != null) {
+            UUID player = event.getSource().getEntity() instanceof Player ? event.getSource().getEntity().getUUID() : beaten(level, event.getSource().getEntity());
+            if (player != null) { // they come back by themselves: this is only for the six
+                of(level.getServer()).remember(level, master, player);
+            }
         }
     }
 
@@ -162,10 +181,15 @@ public final class WheelDead extends SavedData {
     public static Dead page(ServerLevel level, LivingEntity body, UUID by) {
         CompoundTag tag = new CompoundTag();
         body.saveWithoutId(tag);
-        for (String gone : new String[] {"DeathTime", "HurtTime", "Fire", "Motion", "FallDistance", "ActiveEffects", "UUID", "Passengers", "Leash"}) {
+        for (String gone : new String[] {"DeathTime", "HurtTime", "Fire", "Motion", "FallDistance", "ActiveEffects", "UUID", "Passengers", "Leash",
+                "SaddleItem", "ArmorItem", "DecorItem", "Items", "ChestedHorse", "Saddle"}) { // (what a horse wore lies where it fell)
             tag.remove(gone);
         }
         tag.putFloat("Health", body.getMaxHealth());
+        tag.putInt(CLASS, com.noirm.bounty.NinjaClass.code(body)); // for whoever looks them up later
+        if (body instanceof SparringNinja ninja && ninja.clanId() != null && !ninja.clanId().isEmpty()) {
+            tag.putString(CLAN, com.noirm.clan.Bloodlines.clanName(level.getServer(), ninja.clanId()).getString());
+        }
         float worth = body instanceof SparringNinja ninja ? ninja.stat(com.noirm.training.TrainingSystem.Stat.TAIJUTSU) + ninja.stat(com.noirm.training.TrainingSystem.Stat.SPEED) + ninja.getMaxHealth() * 0.3f : 0f;
         return new Dead(UUID.randomUUID(), BuiltInRegistries.ENTITY_TYPE.getKey(body.getType()), body.getName().getString(), level.dimension().location(), body.position(),
                 level.getGameTime(), by, worth, tag);
@@ -190,7 +214,7 @@ public final class WheelDead extends SavedData {
 
     /** Everybody who fell within {@code far} of {@code at}, the nearest first. */
     public List<Dead> near(ServerLevel level, Vec3 at, double far) {
-        return dead.stream().filter(d -> d.level.equals(level.dimension().location()) && d.at.distanceTo(at) <= far).sorted(Comparator.comparingDouble(d -> d.at.distanceToSqr(at))).toList();
+        return dead.stream().filter(d -> !d.legend() && d.level.equals(level.dimension().location()) && d.at.distanceTo(at) <= far).sorted(Comparator.comparingDouble(d -> d.at.distanceToSqr(at))).toList();
     }
 
     public Dead find(UUID id) {

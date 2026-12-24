@@ -43,7 +43,10 @@ public final class EyeHud {
         float t = mc.player.tickCount + partialTick;
         int x = HudLayout.MARGIN;
         int y = height - HudLayout.MARGIN - H - 5;
-        if (eyes) {
+        boolean bar = com.noirm.client.rinnegan.CentreView.bar(); // in the Centre the wheel below says it all
+        if (bar) {
+            com.noirm.client.rinnegan.RinneHud.eyes(g, x, y, W, H, GAP, partialTick);
+        } else if (eyes) {
             // On screen the wearer's right eye is on the left, as in a mirror-less portrait: right, then left.
             // Hundreds of one-pixel fills: batched into one draw.
             g.drawManaged(() -> {

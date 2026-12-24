@@ -291,6 +291,9 @@ public final class CombatSystem {
         if (com.noirm.aburame.Drain.isDrained(entity)) {
             return false; // eaten down to nothing: no strength left to dodge (docs/ABURAME.md)
         }
+        if (com.noirm.rinnegan.RinneArts.drawn(entity)) {
+            return false; // on the way to somebody's hand
+        }
         CombatState state = CombatStates.get(entity);
         if (state.clinchedBy != null) {
             return escapeClinch(entity, state);

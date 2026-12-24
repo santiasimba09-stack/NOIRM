@@ -37,6 +37,11 @@ public final class PeopleView {
     /** The page in the air. */
     private static int whose = -1;
     private static long begun, over = -1;
+    /** The picture out of their past (a place in {@code past.png}), -1 none, and since when it is painted. */
+    private static int picture = -1;
+    private static long painted;
+    private static final net.minecraft.resources.ResourceLocation PAST = Noirm.id("textures/gui/eyes/past.png");
+    private static final float PICTURE = 72;
     private static final List<List<FormattedCharSequence>> LINES = new ArrayList<>();
     private static final List<Long> WRITTEN = new ArrayList<>();
 
@@ -72,8 +77,13 @@ public final class PeopleView {
             whose = mind.body();
             begun = now();
             over = -1;
+            picture = -1;
             LINES.clear();
             WRITTEN.clear();
+        }
+        if (picture < 0 && mind.picture() >= 0) {
+            picture = mind.picture();
+            painted = now();
         }
         for (int i = LINES.size(); i < mind.lines().size(); i++) {
             LINES.add(font.split(mind.lines().get(i), 118));
@@ -241,7 +251,8 @@ public final class PeopleView {
         for (int i = 0; i < LINES.size(); i++) {
             shown += LINES.get(i).size() * Mth.clamp((now() - WRITTEN.get(i) + partial) / 6f, 0f, 1f);
         }
-        float wide = 132, tall = 34 + Math.max(30, shown * 10 + LINES.size() * 5 + 8), unit = 0.0125f;
+        float drawn = picture < 0 ? 0f : Mth.clamp((now() - painted + partial) / 8f, 0f, 1f), pictured = PICTURE * drawn * (2 - drawn);
+        float wide = 132, tall = 34 + Math.max(30, pictured + shown * 10 + LINES.size() * 5 + 8), unit = 0.0125f;
         Vec3 head = at(body, partial).add(0, body.getBbHeight() + 0.12, 0);
         stack.pushPose();
         stack.translate(head.x, head.y, head.z);
@@ -287,7 +298,10 @@ public final class PeopleView {
         if (open > 0.9f) {
             stack.translate(0, 0, -0.35);
             m = stack.last().pose();
-            float y = 32;
+            float y = 32 + pictured;
+            if (picture >= 0) {
+                past(buffers, m, 29, PICTURE, Mth.clamp((now() - painted + partial - 6) / 34f, 0f, 1f));
+            }
             for (int i = 0; i < LINES.size(); i++) {
                 float written = Mth.clamp((now() - WRITTEN.get(i) + partial) / 16f, 0f, 1f);
                 int all = 0, k = 0;
@@ -308,7 +322,7 @@ public final class PeopleView {
                     });
                     int full = mc.font.width(row);
                     some[1] = 0;
-                    mc.font.drawInBatch(part, -full / 2f, y + k * 10, 0xFF000000 | (i == LINES.size() - 1 && i == 3 ? 0x8C1A2A : INK), false, m, buffers, Font.DisplayMode.NORMAL, 0, LightTexture.FULL_BRIGHT);
+                    mc.font.drawInBatch(part, -full / 2f, y + k * 10, 0xFF000000 | (i == LINES.size() - 1 && i >= 3 ? 0x8C1A2A : INK), false, m, buffers, Font.DisplayMode.NORMAL, 0, LightTexture.FULL_BRIGHT);
                     int[] n = {0};
                     row.accept((at, style, code) -> {
                         n[0]++;
@@ -321,6 +335,21 @@ public final class PeopleView {
             }
         }
         stack.popPose();
+    }
+
+    /** The picture, from left to right as a brush would. */
+    private static void past(MultiBufferSource buffers, Matrix4f m, float y, float size, float come) {
+        VertexConsumer out = buffers.getBuffer(RenderType.text(PAST));
+        int columns = 24, r = INK >> 16 & 255, g = INK >> 8 & 255, b = INK & 255;
+        float u0 = picture % 4 / 4f, v0 = picture / 4 / 3f, edge = come * (columns + 7);
+        for (int i = 0; i < columns; i++) {
+            int a0 = (int) (Mth.clamp((edge - i) / 7f, 0f, 1f) * 255), a1 = (int) (Mth.clamp((edge - i - 1) / 7f, 0f, 1f) * 255);
+            float x0 = size * (i / (float) columns - 0.5f), x1 = size * ((i + 1f) / columns - 0.5f), c0 = u0 + i / (columns * 4f), c1 = u0 + (i + 1) / (columns * 4f);
+            out.vertex(m, x0, y, 0).color(r, g, b, a0).uv(c0, v0).uv2(LightTexture.FULL_BRIGHT).endVertex();
+            out.vertex(m, x0, y + size, 0).color(r, g, b, a0).uv(c0, v0 + 1 / 3f).uv2(LightTexture.FULL_BRIGHT).endVertex();
+            out.vertex(m, x1, y + size, 0).color(r, g, b, a1).uv(c1, v0 + 1 / 3f).uv2(LightTexture.FULL_BRIGHT).endVertex();
+            out.vertex(m, x1, y, 0).color(r, g, b, a1).uv(c1, v0).uv2(LightTexture.FULL_BRIGHT).endVertex();
+        }
     }
 
     private static void box(VertexConsumer out, Matrix4f m, float x0, float y0, float x1, float y1, float z, int color, float alpha) {

@@ -153,7 +153,7 @@ public final class RinneArms implements PathArt {
             return false;
         }
         if (data != null && !data.tryConsumeChakra(OPENS)) {
-            Rinnegan.tell((ServerPlayer) body, "message.noirm.no_chakra");
+            Rinnegan.tell((ServerPlayer) body, "message.noirm.jutsu.no_chakra");
             return false;
         }
         arms.out = true;
@@ -187,13 +187,14 @@ public final class RinneArms implements PathArt {
         if (ticks == VOLLEY) {
             RinneArts.sound(player.serverLevel(), player.position(), NoirmSounds.RINNE_CANNON_CHARGE.get(), 1.6f, 1f);
         }
-        if (ticks % 5 == 0 && ticks <= FULL && !data.tryConsumeChakra(6f)) {
+        int full = full(player);
+        if (ticks % 5 == 0 && ticks <= full && !data.tryConsumeChakra(6f)) {
             return false;
         }
-        if (ticks == FULL) {
+        if (ticks == full) {
             Rinnegan.ripple(player.serverLevel(), player.getEyePosition().add(player.getLookAngle().scale(1.6)), 7f, 0.3f, 12, 0.8f, 0.9f, RinnePath.ASURA.color(), 0);
         }
-        return ticks < FULL + 40;
+        return ticks < full + 40;
     }
 
     @Override
@@ -208,8 +209,8 @@ public final class RinneArms implements PathArt {
             volley(player, power);
             RinneArts.pose(player, "volley", 14);
             RinneArts.spent(player, data, RinnePath.ASURA, 1, SHOT_REST, 1);
-        } else if (ticks < FULL) {
-            shot(player, power, (ticks - VOLLEY) / (float) (FULL - VOLLEY));
+        } else if (ticks < full(player)) {
+            shot(player, power, (ticks - VOLLEY) / (float) (full(player) - VOLLEY));
             RinneArts.pose(player, "volley", 14);
             RinneArts.spent(player, data, RinnePath.ASURA, 1, SHOT_REST + ticks, 2);
         } else {
@@ -249,8 +250,12 @@ public final class RinneArms implements PathArt {
         Vec3 at = body != null ? body.getEntity().getBoundingBox().getCenter() : end;
         move(shooter, Math.round(full * 100), Move.SHOT, shooter, at);
         RinneArts.sound(level, from, NoirmSounds.RINNE_CANNON_SHOT.get(), 1.4f + full, 1.15f - 0.25f * full);
-        shooter.push(-look.x * (0.25 + 0.5 * full), 0.08, -look.z * (0.25 + 0.5 * full));
-        shooter.hurtMarked = true;
+        if (firm(shooter)) {
+            heels(level, shooter, look, 10 + Math.round(20 * full));
+        } else {
+            shooter.push(-look.x * (0.25 + 0.5 * full), 0.08, -look.z * (0.25 + 0.5 * full));
+            shooter.hurtMarked = true;
+        }
         RinneClock.later(level, 1 + (int) (from.distanceTo(at) / 5), () -> blast(shooter, level, at, 2.6f + 3.4f * full, (16f + 26f * full) * power, 2f + 3.5f * full, null));
     }
 
@@ -305,6 +310,26 @@ public final class RinneArms implements PathArt {
         return arms != null && arms.beam > 0;
     }
 
+    /** Crouching on solid ground: what their arms throw doesn't throw them. */
+    static boolean firm(LivingEntity shooter) {
+        return shooter.isShiftKeyDown() && shooter.onGround();
+    }
+
+    /** The ground takes it instead: it breaks up behind their heels. */
+    private static void heels(ServerLevel level, LivingEntity shooter, Vec3 dir, int many) {
+        BlockState ground = level.getBlockState(shooter.getOnPos());
+        if (ground.isAir()) {
+            return;
+        }
+        Vec3 back = new Vec3(-dir.x, 0, -dir.z);
+        back = back.lengthSqr() < 0.01 ? Vec3.ZERO : back.normalize();
+        for (int i = 0; i < many; i++) { // (count 0: the three numbers are a way, not a spread)
+            double side = (level.random.nextDouble() - 0.5) * 1.1;
+            level.sendParticles(new net.minecraft.core.particles.BlockParticleOption(net.minecraft.core.particles.ParticleTypes.BLOCK, ground), shooter.getX() + back.x * 0.35 - back.z * side,
+                    shooter.getY() + 0.08, shooter.getZ() + back.z * 0.35 + back.x * side, 0, back.x * 0.5, 0.35 + level.random.nextDouble() * 0.3, back.z * 0.5, 0.6);
+        }
+    }
+
     /** It is knocked out of their hands. */
     static void cease(LivingEntity body) {
         of(body).beam = 0;
@@ -333,7 +358,14 @@ public final class RinneArms implements PathArt {
         Vec3 from = shooter.getEyePosition().add(0, -0.15, 0), dir = arms.aim, to = from.add(dir.scale(reach));
         shooter.fallDistance = 0;
         Vec3 motion = shooter.getDeltaMovement();
-        shooter.setDeltaMovement(motion.x * 0.6 - dir.x * 0.055, Math.max(motion.y, -dir.y * 0.05), motion.z * 0.6 - dir.z * 0.055);
+        if (firm(shooter)) { // low, with the heels in the ground: it doesn't move them a hand's breadth
+            shooter.setDeltaMovement(0, Math.min(motion.y, 0), 0);
+            if (age % 2 == 0) {
+                heels(level, shooter, dir, 7);
+            }
+        } else {
+            shooter.setDeltaMovement(motion.x * 0.6 - dir.x * 0.055, Math.max(motion.y, -dir.y * 0.05), motion.z * 0.6 - dir.z * 0.055);
+        }
         shooter.hurtMarked = true;
         cut(level, from.add(dir.scale(2.2 + wide)), dir, reach - 2.2f - wide, wide);
         if (age % 4 == 0) {
@@ -431,7 +463,7 @@ public final class RinneArms implements PathArt {
         LivingEntity target = event.getEntity();
         for (int i = 0; i < ARMS; i++) {
             int arm = AFTER[i];
-            if (!arms.whole(arm) || i == 3 && grown < 0.5f) { // the careful one only joins in when it has learned to trust you
+            if (!arms.whole(arm) || i == 3 && !RinneMastery.has(body, RinnePath.ASURA, 2)) { // the careful one only joins in when it has learned to trust you
                 continue;
             }
             float damage = Math.max(blow * SHARE[i], bite(arms.holds[arm]) * 0.5f) * (1f + 0.6f * grown);
@@ -444,6 +476,14 @@ public final class RinneArms implements PathArt {
                 }
             });
             RinneClock.later(level, later + 1, () -> lands(body, at[0], arm, damage));
+            if (RinneMastery.has(body, RinnePath.ASURA, 5)) { // the last ring: every arm comes back a second time
+                RinneClock.later(level, later + 9, () -> {
+                    if (at[0] != null && body.isAlive() && of(body).out) {
+                        move(body, arm, Move.STRIKE, at[0], at[0].getBoundingBox().getCenter());
+                    }
+                });
+                RinneClock.later(level, later + 11, () -> lands(body, at[0], arm, damage * 0.7f));
+            }
         }
     }
 
@@ -513,6 +553,7 @@ public final class RinneArms implements PathArt {
             return false;
         }
         arms.caught = now;
+        RinneDeed.did(body, RinneDeed.CAUGHT, 1);
         ServerLevel level = (ServerLevel) body.level();
         Vec3 at = body.position().add(0, body.getBbHeight() * 0.7, 0).add(to.scale(0.95));
         move(body, arm, Move.CATCH, attacker, at);
@@ -564,7 +605,7 @@ public final class RinneArms implements PathArt {
         arms.hurt = now;
         arms.life[arm] = Math.max(0f, arms.life[arm] - much);
         if (arms.life[arm] <= 0f) {
-            arms.back[arm] = now + BROKEN;
+            arms.back[arm] = now + broken(body);
             move(body, arm, Move.BREAK, body, body.position());
             RinneArts.sound(level, body.position(), NoirmSounds.RINNE_ARM_BREAK.get(), 1.4f, 1f);
             int gone = 0;
@@ -572,15 +613,28 @@ public final class RinneArms implements PathArt {
                 gone += arms.whole(i) ? 0 : 1;
             }
             if (gone >= 2) {
-                arms.shutUntil = now + BROKEN;
+                arms.shutUntil = now + broken(body);
                 fold(body);
                 if (body instanceof ServerPlayer player) {
-                    Rinnegan.tell(player, "message.noirm.rinnegan.arms_broken", BROKEN / 20);
+                    Rinnegan.tell(player, "message.noirm.rinnegan.arms_broken", broken(body) / 20);
                 }
                 return;
             }
         }
         show(body);
+    }
+
+    /** Ticks until a lost arm is there again, and until the cannon is full: with the third and the fourth ring, half. */
+    private static int broken(LivingEntity body) {
+        return RinneMastery.has(body, RinnePath.ASURA, 3) ? BROKEN / 2 : BROKEN;
+    }
+
+    public static int full(int rings) {
+        return rings >= 4 ? FULL / 2 : FULL;
+    }
+
+    private static int full(ServerPlayer player) {
+        return RinneMastery.has(player, RinnePath.ASURA, 4) ? FULL / 2 : FULL;
     }
 
     private static float grown(LivingEntity body) {

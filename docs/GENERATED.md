@@ -48,6 +48,11 @@ Paths are under `src/main/resources/` unless they start with `docs/`.
 | The path wheel's twelve pictures (`textures/gui/eyes/wheel.png`) | `tools/eyegen/gen_wheel.py` | Rerun. |
 | The Rinnegan's bell, rods and stone textures | `tools/rinnegen/gen_textures.py` | Rerun. |
 | The eight beasts of the wheel (models and textures) | `tools/beastgen/gen_wheel.py` | Rerun. |
+| The six's coats, the wild owners' robe | `tools/rinnegen/gen_coat.py` | Rerun. |
+| The moon in the sky and its ground; the pictures of a past | `tools/rinnegen/gen_moon.py`, `tools/rinnegen/gen_past.py` | Rerun. |
+| The drawings on the Rinnegan's screen (`signs.png`) | `tools/eyegen/gen_signs.py` | Rerun. |
+| Star metal: icons, tools, blocks; worn armour | `tools/weapongen/gen_star.py`; `tools/gear/star_wear.py` | Rerun. |
+| The board with a ringed eye | `tools/landgen/gen_wheel_plaque.py` | Rerun. |
 | Utsuro, the Hollow; the Warriors' arms | `tools/giantgen/gen_utsuro.py`, `tools/giantgen/arms.py` | Rerun. |
 | Black flames (block textures, models, particle) | `tools/eyegen/gen_black_fire.py` | Rerun. |
 | The colour seal's icon and model | `tools/eyegen/gen_colour_seal.py` | Rerun. |

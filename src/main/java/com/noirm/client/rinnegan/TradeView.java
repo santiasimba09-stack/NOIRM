@@ -53,6 +53,9 @@ public final class TradeView {
     /** What the eye would trade with now, and what it holds while it looks for the other one (entity ids, -1 none). */
     private static int marked = -1, kept = -1;
     private static float shown, shownBefore;
+    /** With nobody in sight: the piece of the world it would take. */
+    private static java.util.List<net.minecraft.core.BlockPos> stone = java.util.List.of();
+    private static float stoneShown, stoneBefore;
 
     private TradeView() {}
 
@@ -111,7 +114,7 @@ public final class TradeView {
 
     /** While the eye rests on somebody, every picture may be the last one from here: it is kept without the HUD. */
     private static void ready() {
-        if ((marked >= 0 || kept >= 0) && System.currentTimeMillis() - since > OPENS) {
+        if ((marked >= 0 || kept >= 0 || stoneShown > 0f) && System.currentTimeMillis() - since > OPENS) {
             keep(Minecraft.getInstance());
             taken = System.currentTimeMillis();
         }
@@ -318,12 +321,25 @@ public final class TradeView {
         if (!looks) {
             kept = -1;
         }
+        stoneBefore = stoneShown;
+        net.minecraft.core.BlockPos block = looks && seen == null ? RinneTrade.block(mc.player, RinneTrade.RANGE) : null;
+        Entity goes = kept >= 0 ? mc.level.getEntity(kept) : mc.player;
+        java.util.List<net.minecraft.core.BlockPos> piece = block == null || goes == null ? java.util.List.of() : RinneTrade.piece(mc.level, block, goes);
+        if (piece.isEmpty()) {
+            stoneShown = Math.max(0f, stoneShown - 0.34f);
+        } else {
+            if (!piece.equals(stone)) {
+                stoneShown = stoneBefore = Math.min(stoneShown, 0.35f);
+            }
+            stone = piece;
+            stoneShown = Math.min(1f, stoneShown + 0.34f);
+        }
     }
 
     @SubscribeEvent
     public static void marks(RenderLevelStageEvent event) {
         Minecraft mc = Minecraft.getInstance();
-        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_PARTICLES || mc.level == null || marked < 0 && kept < 0) {
+        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_PARTICLES || mc.level == null || marked < 0 && kept < 0 && stoneShown <= 0f && stoneBefore <= 0f) {
             return;
         }
         MultiBufferSource.BufferSource buffers = mc.renderBuffers().bufferSource();
@@ -333,16 +349,27 @@ public final class TradeView {
         if (marked != kept) {
             mark(event, out, mc.level.getEntity(marked), Mth.lerp(partial, shownBefore, shown), time, false);
         }
+        if (!stone.isEmpty() && Math.max(stoneShown, stoneBefore) > 0f) {
+            net.minecraft.core.BlockPos low = stone.get(0);
+            float tall = stone.get(stone.size() - 1).getY() - low.getY() + 1;
+            mark(event, out, Vec3.atBottomCenterOf(low), 1f, tall, Mth.lerp(partial, stoneBefore, stoneShown), time, false);
+        }
         buffers.endBatch(RenderType.lightning());
     }
 
     private static void mark(RenderLevelStageEvent event, VertexConsumer out, Entity body, float much, float time, boolean held) {
-        if (body == null || much <= 0f) {
+        if (body != null) {
+            mark(event, out, body.getPosition(event.getPartialTick()), body.getBbWidth(), body.getBbHeight(), much, time, held);
+        }
+    }
+
+    private static void mark(RenderLevelStageEvent event, VertexConsumer out, Vec3 foot, float width, float tall, float much, float time, boolean held) {
+        if (much <= 0f) {
             return;
         }
-        Vec3 eye = event.getCamera().getPosition(), mid = body.getPosition(event.getPartialTick()).add(0, body.getBbHeight() * 0.5, 0).subtract(eye);
-        float far = (float) mid.length(), size = Math.max(0.42f * Mth.sqrt(body.getBbWidth() * body.getBbWidth() + body.getBbHeight() * body.getBbHeight()) + 0.12f, far * 0.028f);
-        Vec3 at = mid.scale(Math.max(0.3, 1 - (body.getBbWidth() * 0.5 + 0.1) / Math.max(0.6f, far))); // in front of the body, not through it
+        Vec3 eye = event.getCamera().getPosition(), mid = foot.add(0, tall * 0.5, 0).subtract(eye);
+        float far = (float) mid.length(), size = Math.max(0.42f * Mth.sqrt(width * width + tall * tall) + 0.12f, far * 0.028f);
+        Vec3 at = mid.scale(Math.max(0.3, 1 - (width * 0.5 + 0.1) / Math.max(0.6f, far))); // in front of the body, not through it
         size *= (1f + 0.7f * (1 - much) * (1 - much)) * (float) (at.length() / Math.max(0.6f, far));
         float thin = Math.max(0.012f, (float) at.length() * 0.0032f);
         PoseStack stack = event.getPoseStack();

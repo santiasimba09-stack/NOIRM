@@ -65,6 +65,11 @@ public final class ClientRinne {
         return has() && mc.player != null && com.noirm.rinnegan.Rinnegan.rings(ClientPowers.mangekyoLook(mc.player.getId())) > 0;
     }
 
+    /** Closed rings of {@code path}, 0-5. */
+    public static int rings(RinnePath path) {
+        return com.noirm.rinnegan.RinneMastery.rings(com.noirm.rinnegan.RinneMastery.grown(state.learnt(path)));
+    }
+
     public static RinnePath path() {
         return RinnePath.byId(state.path());
     }
@@ -125,14 +130,26 @@ public final class ClientRinne {
             case RinnePackets.Omen.LET -> holding = -1;
             case RinnePackets.Omen.SILENCE -> still(omen.number());
             case RinnePackets.Omen.HUSH -> DaySigns.hush(omen.number());
-            case RinnePackets.Omen.SAGE -> SageScene.open();
+            case RinnePackets.Omen.QUIET -> QuietScreen.hush(omen.number());
+            case RinnePackets.Omen.VOYAGE -> MoonSky.voyage(omen.number(), omen.name().equals("up"));
+            case RinnePackets.Omen.SAGE -> SageScene.open(omen.number() == 1, omen.name().isEmpty() ? 0 : Integer.parseInt(omen.name()));
+            case RinnePackets.Omen.LAKE -> LakeSign.accept(omen.number(), omen.name());
+            case RinnePackets.Omen.DARK -> RinneSky.dark(omen.number());
             default -> { }
         }
     }
 
     /** Not a sound for {@code ticks}. */
     static void still(int ticks) {
-        still = Math.max(still, ticks);
+        still = ticks <= 0 ? 0 : Math.max(still, ticks);
+        if (ticks <= 0) {
+            quiet(Minecraft.getInstance(), (1f - PowerMusic.under() * hush) * (1f - muffled)); // now, so that nothing of what comes is cut off
+        }
+    }
+
+    /** Nothing at all is heard right now. */
+    static boolean silent() {
+        return still > 0;
     }
 
     /** The power being held down (path * 2 + key), or -1. */
@@ -188,7 +205,7 @@ public final class ClientRinne {
         }
         outside(mc);
         if (holding == 0 && held > com.noirm.rinnegan.RinneArts.TAP && mc.player != null) { // off the ground, and there you hang
-            float up = held < 60 ? 0.105f * Mth.sin(Mth.PI * Math.min(1f, held / 60f)) : held < com.noirm.rinnegan.RinneArts.GREAT ? 0.03f : 0.012f * Mth.sin(held * 0.09f);
+            float up = held < 150 ? 0.145f * Mth.sin(Mth.PI * held / 150f) : 0.012f * Mth.sin(held * 0.09f);
             Vec3 now = mc.player.getDeltaMovement();
             mc.player.setDeltaMovement(now.x * 0.5, up, now.z * 0.5);
             mc.player.fallDistance = 0;
@@ -202,7 +219,7 @@ public final class ClientRinne {
         if (still > 0) {
             still--;
         }
-        quiet(mc, still > 0 ? 0f : (1f - 0.88f * hush) * (1f - muffled));
+        quiet(mc, still > 0 ? 0f : (1f - PowerMusic.under() * hush) * (1f - muffled));
     }
 
     /** The camera steps back for a great art, for those who asked for it ({@code /noirm vfx great_outside true}), and forward again after it. */
@@ -228,6 +245,21 @@ public final class ClientRinne {
         }
         loudness = loud > 0.999f ? 1f : loud;
         mc.getSoundManager().updateSourceVolume(SoundSource.MASTER, mc.options.getSoundSourceVolume(SoundSource.MASTER) * loudness);
+    }
+
+    private static double back;
+    private static long backFrame;
+
+    /** Third person steps back on the shoulders of a beast as tall as a house. Eased each frame; asked for by {@link com.noirm.mixin.CameraMixin}. */
+    public static double stepBack() {
+        net.minecraft.world.entity.Entity seen = Minecraft.getInstance().getCameraEntity();
+        double want = seen != null && seen.getVehicle() instanceof com.noirm.rinnegan.RinneBeast beast
+                ? Mth.clamp(beast.getBbHeight() * (beast.kind() == com.noirm.rinnegan.BeastKind.BIRD ? 1.7 : 1.1), 2, 15) : 0;
+        long millis = net.minecraft.Util.getMillis();
+        double dt = Math.min(200, millis - backFrame) / 1000.0;
+        backFrame = millis;
+        back += (want - back) * (1 - Math.exp(-dt * 3));
+        return back < 0.02 ? 0 : back;
     }
 
     /** The stirring shakes the head, and so does what is being held back. */

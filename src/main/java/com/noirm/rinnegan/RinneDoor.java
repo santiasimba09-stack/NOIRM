@@ -356,6 +356,9 @@ public class RinneDoor extends Entity {
         if (e instanceof LivingEntity living) {
             chased(here, living);
         }
+        if (e instanceof ServerPlayer player && player.getUUID().equals(owner)) {
+            RinneDoors.gone(player, this).forEach(mate -> after.put(mate, here.getGameTime() + 260));
+        }
         e.ejectPassengers();
         Entity there2;
         if (e instanceof ServerPlayer player) {
@@ -391,6 +394,9 @@ public class RinneDoor extends Entity {
             if (there2 instanceof Mob mob && target instanceof LivingEntity prey && prey.level() == there) {
                 mob.setTarget(prey); // it hasn't forgotten what it came for
             }
+        }
+        if (there2 instanceof com.noirm.entity.SparringNinja mate) {
+            mate.allyState().throughUntil = 0;
         }
         if (there2 != null) {
             THROUGH.put(there2.getUUID(), until);

@@ -991,11 +991,13 @@
     "sounds": [
       {
         "name": "noirm:rinne/open_1",
-        "attenuation_distance": 80
+        "attenuation_distance": 80,
+        "preload": true
       },
       {
         "name": "noirm:rinne/open_2",
-        "attenuation_distance": 80
+        "attenuation_distance": 80,
+        "preload": true
       }
     ]
   },
@@ -1021,15 +1023,18 @@
     "sounds": [
       {
         "name": "noirm:rinne/push_1",
-        "attenuation_distance": 32
+        "attenuation_distance": 32,
+        "preload": true
       },
       {
         "name": "noirm:rinne/push_2",
-        "attenuation_distance": 32
+        "attenuation_distance": 32,
+        "preload": true
       },
       {
         "name": "noirm:rinne/push_3",
-        "attenuation_distance": 32
+        "attenuation_distance": 32,
+        "preload": true
       }
     ]
   },
@@ -1038,11 +1043,13 @@
     "sounds": [
       {
         "name": "noirm:rinne/great_push_1",
-        "attenuation_distance": 160
+        "attenuation_distance": 160,
+        "preload": true
       },
       {
         "name": "noirm:rinne/great_push_2",
-        "attenuation_distance": 160
+        "attenuation_distance": 160,
+        "preload": true
       }
     ]
   },
@@ -1068,11 +1075,13 @@
     "sounds": [
       {
         "name": "noirm:rinne/moon_1",
-        "attenuation_distance": 140
+        "attenuation_distance": 140,
+        "preload": true
       },
       {
         "name": "noirm:rinne/moon_2",
-        "attenuation_distance": 140
+        "attenuation_distance": 140,
+        "preload": true
       }
     ]
   },
@@ -1393,16 +1402,68 @@
       }
     ]
   },
+  "rinne.drum": {
+    "subtitle": "subtitles.noirm.rinne.drum",
+    "sounds": [
+      {
+        "name": "noirm:rinne/drum_1",
+        "attenuation_distance": 32,
+        "preload": true
+      },
+      {
+        "name": "noirm:rinne/drum_2",
+        "attenuation_distance": 32,
+        "preload": true
+      },
+      {
+        "name": "noirm:rinne/drum_3",
+        "attenuation_distance": 32,
+        "preload": true
+      }
+    ]
+  },
+  "rinne.drum_small": {
+    "subtitle": "subtitles.noirm.rinne.drum_small",
+    "sounds": [
+      {
+        "name": "noirm:rinne/drum_small_1",
+        "attenuation_distance": 32,
+        "preload": true
+      },
+      {
+        "name": "noirm:rinne/drum_small_2",
+        "attenuation_distance": 32,
+        "preload": true
+      },
+      {
+        "name": "noirm:rinne/drum_small_3",
+        "attenuation_distance": 32,
+        "preload": true
+      }
+    ]
+  },
+  "rinne.voice": {
+    "subtitle": "subtitles.noirm.rinne.voice",
+    "sounds": [
+      {
+        "name": "noirm:rinne/voice_1",
+        "attenuation_distance": 32,
+        "stream": true
+      }
+    ]
+  },
   "rinne.bell_strike": {
     "subtitle": "subtitles.noirm.rinne.bell_strike",
     "sounds": [
       {
         "name": "noirm:rinne/bell_strike_1",
-        "attenuation_distance": 80
+        "attenuation_distance": 80,
+        "preload": true
       },
       {
         "name": "noirm:rinne/bell_strike_2",
-        "attenuation_distance": 80
+        "attenuation_distance": 80,
+        "preload": true
       }
     ]
   },
@@ -1484,11 +1545,13 @@
     "sounds": [
       {
         "name": "noirm:rinne/husk_1",
-        "attenuation_distance": 160
+        "attenuation_distance": 160,
+        "preload": true
       },
       {
         "name": "noirm:rinne/husk_2",
-        "attenuation_distance": 160
+        "attenuation_distance": 160,
+        "preload": true
       }
     ]
   },
@@ -1570,11 +1633,13 @@
     "sounds": [
       {
         "name": "noirm:rinne/star_blast_1",
-        "attenuation_distance": 220
+        "attenuation_distance": 220,
+        "preload": true
       },
       {
         "name": "noirm:rinne/star_blast_2",
-        "attenuation_distance": 220
+        "attenuation_distance": 220,
+        "preload": true
       }
     ]
   },

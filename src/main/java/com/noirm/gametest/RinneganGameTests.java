@@ -154,7 +154,7 @@ public final class RinneganGameTests {
         com.noirm.rinnegan.RinneBody.ringedHurt(blow);
         helper.assertTrue(blow.getAmount() == 10f * com.noirm.rinnegan.RinneBody.BOTH_TAKE, "half of a blow lands: " + blow.getAmount());
         for (RinnePath path : RinnePath.values()) {
-            data.eyes().rinne().use(path, 400);
+            data.eyes().rinne().use(path, com.noirm.rinnegan.RinneMastery.tenths(1f));
         }
         helper.assertTrue(com.noirm.rinnegan.RinneBody.takes(player) < 0.32f, "of a master's body less than a third: " + com.noirm.rinnegan.RinneBody.takes(player));
         helper.assertTrue(com.noirm.genjutsu.GazePower.suggestChance(ninja, player) == 0f, "no gaze takes hold");
@@ -184,9 +184,9 @@ public final class RinneganGameTests {
         ShinobiData data = data(player);
         float whole = data.getMaxChakra(), first = RinneArts.pushCost(data, RinneArts.GREAT - RinneArts.TAP);
         helper.assertTrue(Math.abs(first - whole * RinneArts.GREAT_SHARE) < 0.5f, "the first ones: half of what you hold, " + first + " of " + whole);
-        data.eyes().rinne().use(RinnePath.DEVA, 4000);
-        float village = RinneArts.pushCost(data, RinneArts.GREAT - RinneArts.TAP);
-        helper.assertTrue(village > whole * 0.82f && village <= whole * RinneArts.VILLAGE_SHARE, "one that takes a village: nearly everything, " + village);
+        data.eyes().rinne().use(RinnePath.DEVA, com.noirm.rinnegan.RinneMastery.tenths(1f));
+        float village = RinneArts.pushCost(data, RinneArts.great(5) - RinneArts.TAP);
+        helper.assertTrue(village > whole * 0.82f && village <= whole * RinneArts.VILLAGE_SHARE + 0.01f, "one that takes a village: nearly everything, " + village);
         helper.succeed();
     }
 
@@ -298,6 +298,36 @@ public final class RinneganGameTests {
         });
     }
 
+    /** Two who gather at the same time: neither push passes, and after three seconds the one who had less to give takes both. */
+    @GameTest(template = "empty", batch = "noirm_rinne_clash", timeoutTicks = 240)
+    public static void twoGreatPushesLeanOnEachOther(GameTestHelper helper) {
+        TestKit.openHall(helper, -3, -3, 6, 14, 6);
+        com.noirm.config.NoirmConfig.GREAT_SCARS_HEAL.override(true);
+        ServerPlayer strong = ringed(helper, RinneData.Eyes.BOTH, "senju"), weak = ringed(helper, RinneData.Eyes.BOTH, "senju");
+        weak.setPos(helper.absoluteVec(new Vec3(1.5, 1, 11.5)));
+        helper.getLevel().addFreshEntity(weak); // (a test player isn't in the world by itself, and nobody meets who isn't there)
+        ShinobiData theirs = data(weak);
+        RinneArts.press(weak, theirs, 0, true);
+        for (int i = 0; i < 60; i++) {
+            RinneArts.tick(weak, theirs);
+        }
+        helper.assertTrue(RinneArts.firm(weak), "one gathers");
+        theirs.setChakra(theirs.getMaxChakra() * 0.05f);
+        RinneArts.push(strong, 0.3f, 0.5f, 0f);
+        helper.runAfterDelay(30, () -> helper.assertFalse(com.noirm.combat.CombatSystem.isStaggered(weak), "the other's doesn't pass: they lean on each other"));
+        helper.runAfterDelay(70, () -> {
+            helper.assertTrue(com.noirm.combat.CombatSystem.isStaggered(weak), "whoever had less to give takes both");
+            helper.assertFalse(com.noirm.combat.CombatSystem.isStaggered(strong), "and the other stands");
+            weak.discard();
+        });
+        helper.runAfterDelay(170, () -> { // (its wave still walks over the land for a while: healed too early, the next test stands in the rubble)
+            com.noirm.config.NoirmConfig.GREAT_SCARS_HEAL.reset();
+            heal(helper, 160);
+            TestKit.clearStrays(helper, 60);
+            helper.succeed();
+        });
+    }
+
     @GameTest(template = "empty", batch = "noirm_rinne_moon", timeoutTicks = 420)
     public static void theLittleMoonHangsUntilItIsCalledDown(GameTestHelper helper) {
         TestKit.floor(helper);
@@ -318,6 +348,8 @@ public final class RinneganGameTests {
                 data.eyes().rinne().rest(RinnePath.DEVA, 1, helper.getLevel().getGameTime(), 2000);
                 player.setXRot(60);
                 RinneArts.press(player, data, 1, true);
+                helper.assertTrue(moon.phase() == LittleMoon.Phase.WHOLE, "a hand is raised to it (held on, it would rise for good)");
+                RinneArts.press(player, data, 1, false);
                 helper.assertTrue(moon.phase() == LittleMoon.Phase.FALL, "it falls");
                 helper.assertTrue(moon.phase() != LittleMoon.Phase.WHOLE, "and doesn't hang any more");
             }

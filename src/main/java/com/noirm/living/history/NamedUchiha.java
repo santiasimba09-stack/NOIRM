@@ -62,7 +62,8 @@ public final class NamedUchiha {
     /** Puts one of them (that id, or any not seen yet) in the book. Null when this world has had them all. */
     public static BingoEntry appear(ServerLevel level, RandomSource random, String id) {
         BingoBook book = BingoBook.get(level.getServer());
-        List<JsonObject> left = members().stream().filter(m -> id == null || id.equals(LivingData.str(m, "id", "")))
+        boolean been = com.noirm.rinnegan.RinneFate.madaraCame(level.getServer()); // (he has shown himself already, his own way)
+        List<JsonObject> left = members().stream().filter(m -> !been || id != null || !"madara".equals(LivingData.str(m, "id", ""))).filter(m -> id == null || id.equals(LivingData.str(m, "id", "")))
                 .filter(m -> book.entries().stream().noneMatch(e -> ROLE.equals(e.role) && e.roleData.equals(LivingData.str(m, "id", "")))).toList();
         Clan clan = ClanData.canon("uchiha").orElse(null);
         if (left.isEmpty() || clan == null) {

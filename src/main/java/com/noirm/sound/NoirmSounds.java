@@ -119,6 +119,9 @@ public final class NoirmSounds {
     public static final RegistryObject<SoundEvent> RINNE_BRUSH = register("rinne.brush");
     public static final RegistryObject<SoundEvent> RINNE_HEART = register("rinne.heart");
     public static final RegistryObject<SoundEvent> RINNE_SOUL = register("rinne.soul");
+    public static final RegistryObject<SoundEvent> RINNE_DRUM = register("rinne.drum");
+    public static final RegistryObject<SoundEvent> RINNE_DRUM_SMALL = register("rinne.drum_small");
+    public static final RegistryObject<SoundEvent> RINNE_VOICE = register("rinne.voice");
     public static final RegistryObject<SoundEvent> RINNE_BELL_STRIKE = register("rinne.bell_strike");
     public static final RegistryObject<SoundEvent> RINNE_BELL_LOWER = register("rinne.bell_lower");
     public static final RegistryObject<SoundEvent> RINNE_BELL_BREAK = register("rinne.bell_break");

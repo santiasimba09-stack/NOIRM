@@ -45,7 +45,7 @@ import java.util.UUID;
 @Mod.EventBusSubscriber(modid = Noirm.MOD_ID)
 public final class RinneArts {
     /** Ticks a key is down before it counts as held, and until the great push and the little moon are whole. */
-    public static final int TAP = 8, GREAT = 300, MOON = 46;
+    public static final int TAP = 8, GREAT = 300, GREAT_FAST = 200, MOON = 46, MOON_RISES = 50;
     /** A single blow that takes this share of a life breaks a push that is still gathering; less than that doesn't move them. */
     public static final float HARD = 0.12f;
     /** Chakra: a tap, and a second of holding the seed of the little moon. */
@@ -65,6 +65,8 @@ public final class RinneArts {
         final RinnePath path;
         final int which;
         int ticks;
+        /** The moon that hangs, while the key says whether it falls or rises. */
+        LittleMoon moon;
 
         Held(RinnePath path, int which) {
             this.path = path;
@@ -107,8 +109,15 @@ public final class RinneArts {
         if (path == RinnePath.DEVA && which == 1) { // a moon that hangs there already comes down, however long the next one rests
             LittleMoon moon = LittleMoon.of(player);
             if (moon != null && moon.phase() == LittleMoon.Phase.WHOLE) {
-                pose(player, "fall", 44);
-                moon.bringDown(aim(player, 90));
+                Held held = new Held(path, which);
+                held.moon = moon;
+                HELD.put(player.getUUID(), held);
+                NoirmNetwork.sendToPlayer(player, new RinnePackets.Omen(RinnePackets.Omen.HOLD, path.ordinal() * 2 + which, ""));
+                return;
+            }
+            if (KeptMoons.aims(player)) { // their own, up there: what moves is they themselves
+                pose(player, "pull", 40);
+                KeptMoons.leave(player);
                 return;
             }
         }
@@ -126,7 +135,7 @@ public final class RinneArts {
                 return;
             }
         } else if (!data.tryConsumeChakra(TAP_COST)) {
-            Rinnegan.tell(player, "message.noirm.no_chakra");
+            Rinnegan.tell(player, "message.noirm.jutsu.no_chakra");
             return;
         }
         HELD.put(player.getUUID(), new Held(path, which));
@@ -142,8 +151,14 @@ public final class RinneArts {
         if (rest > 0) {
             rinne.rest(path, which, player.level().getGameTime(), Math.round(rest * Rinnegan.restScale(rinne)));
         }
-        rinne.use(path, uses);
+        practise(player, rinne, path, uses);
         Rinnegan.changed(player, data);
+    }
+
+    /** {@code path} was used: it learns a little by that alone, and what falls soon after teaches it more. */
+    static void practise(ServerPlayer player, RinneData rinne, RinnePath path, int uses) {
+        RinneMastery.used(player, path);
+        RinneMastery.learn(player, rinne, path, uses);
     }
 
     /** Is {@code player} holding a power of {@code path} down? */
@@ -184,6 +199,8 @@ public final class RinneArts {
                 RinneHunger.open(player, false);
             }
             player.removeEffect(MobEffects.LEVITATION);
+            RinneLift.drop(player);
+            RinneDread.over(player);
             NoirmNetwork.sendToPlayer(player, new RinnePackets.Omen(RinnePackets.Omen.LET, 0, ""));
             pose(player, "rest", 8);
         }
@@ -194,6 +211,22 @@ public final class RinneArts {
         if (held == null || held.which != which) {
             return;
         }
+        if (held.moon != null) {
+            letGo(player);
+            if (held.moon.isRemoved()) {
+                return;
+            }
+            if (held.ticks < MOON_RISES) {
+                pose(player, "fall", 44);
+                held.moon.bringDown(aim(player, 90));
+            } else if (KeptMoons.of(player.server).moon(player.getUUID()) != null) {
+                Rinnegan.tell(player, "message.noirm.rinnegan.moon.one");
+            } else {
+                pose(player, "moon", 64);
+                held.moon.rise(player);
+            }
+            return;
+        }
         PathArt art = ARTS.get(held.path);
         if (art != null) {
             HELD.remove(player.getUUID());
@@ -201,30 +234,33 @@ public final class RinneArts {
             art.release(player, data, which, held.ticks);
             return;
         }
-        letGo(player);
         RinneData rinne = data.eyes().rinne();
         long now = player.level().getGameTime();
         float power = Rinnegan.power(player), rests = Rinnegan.restScale(rinne);
+        if (held.path == RinnePath.DEVA && which == 0 && held.ticks > TAP && gathered(held.ticks, great(player, data)) > 0.15f) {
+            RinneLift.loose(player, 1f + 1.6f * gathered(held.ticks, great(player, data))); // what hangs there goes with it
+        }
+        letGo(player);
         if (held.path == RinnePath.PRETA) {
             rinne.rest(held.path, which, now, Math.round(RinneHunger.release(player, data, which) * rests));
-            rinne.use(held.path, 1);
+            practise(player, rinne, held.path, 1);
         } else if (which == 0) {
-            float great = gathered(held.ticks);
+            float great = held.ticks <= TAP ? light(player, rinne) : gathered(held.ticks, great(player, data));
             push(player, great, power, Rinnegan.grown(rinne, held.path));
             rinne.rest(held.path, 0, now, Math.round(PUSH_REST * rests));
-            rinne.use(held.path, great > 0.5f ? 4 : 1);
+            practise(player, rinne, held.path, great > 0.5f ? 4 : 1);
         } else if (held.ticks >= MOON && LittleMoon.hasSky(player.serverLevel(), aim(player, 70)) && data.tryConsumeChakra(data.getMaxChakra() * MOON_SHARE)) {
             pose(player, "moon", 64);
             LittleMoon.call(player, aim(player, 70), power, Rinnegan.grown(rinne, held.path));
             rinne.rest(held.path, 1, now, Math.round(MOON_REST * rests));
-            rinne.use(held.path, 6);
+            practise(player, rinne, held.path, 6);
         } else {
             if (held.ticks >= MOON) {
-                Rinnegan.tell(player, !LittleMoon.hasSky(player.serverLevel(), aim(player, 70)) ? "message.noirm.rinnegan.no_sky" : "message.noirm.no_chakra");
+                Rinnegan.tell(player, !LittleMoon.hasSky(player.serverLevel(), aim(player, 70)) ? "message.noirm.rinnegan.no_sky" : "message.noirm.jutsu.no_chakra");
             }
             pull(player, power);
             rinne.rest(held.path, 1, now, Math.round(PULL_REST * rests));
-            rinne.use(held.path, 1);
+            practise(player, rinne, held.path, 1);
         }
         Rinnegan.changed(player, data);
     }
@@ -233,6 +269,7 @@ public final class RinneArts {
     public static void tick(ServerPlayer player, ShinobiData data) {
         ARTS.values().forEach(art -> art.tick(player, data));
         RinneOwn.tick(player, data);
+        RinneCentre.tick(player, data);
         Held held = HELD.get(player.getUUID());
         if (held == null) {
             return;
@@ -240,6 +277,19 @@ public final class RinneArts {
         held.ticks++;
         if (CombatSystem.isStaggered(player) || !data.eyes().isRinneOpen()) {
             letGo(player);
+            return;
+        }
+        if (held.moon != null) {
+            if (held.ticks == TAP + 4) {
+                pose(player, "seed", 120);
+                Rinnegan.tell(player, "message.noirm.rinnegan.moon.hold");
+            }
+            if (held.ticks > TAP && held.ticks % 9 == 0) {
+                Rinnegan.ripple(player.serverLevel(), held.moon.to(), held.moon.radius() * 2.4f, held.moon.radius(), 14, 0.5f, 1.4f, 0xE9E0FF, 0);
+            }
+            if (held.ticks >= MOON_RISES) {
+                release(player, data, held.which);
+            }
             return;
         }
         if (ARTS.containsKey(held.path)) {
@@ -255,20 +305,22 @@ public final class RinneArts {
             return;
         }
         ServerLevel level = player.serverLevel();
+        int whole = great(player, data);
         if (held.ticks == TAP + 1) {
-            pose(player, held.which == 0 ? "hold" : "seed", held.which == 0 ? GREAT + 110 : 160);
+            pose(player, held.which == 0 ? "hold" : "seed", held.which == 0 ? whole + 110 : 160);
         }
-        if (held.ticks > TAP && held.ticks % 5 == 0 && held.ticks <= GREAT && !data.tryConsumeChakra(held.which == 0 ? pushCost(data, 5) : HOLD_COST / 4f)) {
+        if (held.ticks > TAP && held.ticks % 5 == 0 && held.ticks <= whole && !data.tryConsumeChakra(held.which == 0 ? pushCost(data, 5) : HOLD_COST / 4f)) {
             release(player, data, held.which);
             return;
         }
         if (held.which == 0) {
-            if (held.ticks > TAP) { // off the ground, slowly
+            if (held.ticks > TAP) { // off the ground, slowly, and the land comes along
+                gathers(level, player, data, held.ticks, whole);
                 player.addEffect(new MobEffectInstance(MobEffects.LEVITATION, 6, 0, false, false, false));
                 player.fallDistance = 0;
             }
-            if (held.ticks > TAP && held.ticks <= GREAT && held.ticks % 32 == 18) { // the air draws in, from farther and farther away
-                float gathers = gathered(held.ticks);
+            if (held.ticks > TAP && held.ticks <= whole && held.ticks % 32 == 18) { // the air draws in, from farther and farther away
+                float gathers = gathered(held.ticks, whole);
                 Rinnegan.ripple(level, player.position().add(0, 1.2, 0), 18f + 60f * gathers, 0.6f, 26 + Math.round(10 * gathers), 0.55f + 0.25f * gathers,
                         1.8f + 1.6f * gathers, RinnePath.DEVA.color(), 0);
                 // and a thin ring on the ground says how much of it will go: whoever stands inside can still run
@@ -278,10 +330,10 @@ public final class RinneArts {
                     Vfx.quake(level, player.position(), 0.15f + 0.4f * gathers, edge * 1.5f);
                 }
             }
-            if (held.ticks == GREAT) {
+            if (held.ticks == whole) {
                 sound(level, player.position(), NoirmSounds.RINNE_TURN.get(), 1.2f, 0.5f);
             }
-            if (held.ticks >= GREAT + 100) {
+            if (held.ticks >= whole + 100) {
                 release(player, data, 0);
             }
         } else if (held.ticks == MOON) {
@@ -292,9 +344,83 @@ public final class RinneArts {
 
     // ---------------------------------------------------------------- the gods: push
 
+    /** Fifteen seconds in which everybody can see what is coming: dust runs away, things lift, people look up. And before the end, nothing at all. */
+    private static void gathers(ServerLevel level, ServerPlayer player, ShinobiData data, int ticks, int whole) {
+        float share = Mth.clamp((ticks - TAP) / (float) (whole - TAP), 0f, 1f);
+        if (ticks == TAP + 1) {
+            RinneLift.begin(level, player, ground(player));
+        }
+        RinneLift.gathers(player, ticks, share);
+        float reach = GroundWave.reach(gathered(ticks, whole), Rinnegan.power(player), Rinnegan.grown(data.eyes().rinne(), RinnePath.DEVA));
+        if (share > 0.08f && ticks % 10 == 0) {
+            RinneDread.under(level, player, ground(player), Math.max(36, reach * 0.9), 60);
+            if (share > 0.2f && share < 0.86f) { // (before the end it is still)
+                AlarmBells.ring(level, player.position(), 90, 14);
+            }
+        }
+        if (ticks % 16 == 3) { // the dust is the first to run
+            Rinnegan.ripple(level, ground(player), 2f, 12f + 0.5f * reach, 34, 0.25f + 0.35f * share, 0.8f, 0xB9A98C, RinnePackets.Ripple.FLAT | RinnePackets.Ripple.DUST);
+        }
+        if (ticks == whole - 20) { // and then not a sound, for one whole second
+            Rinnegan.near(level, player.position(), Math.max(70, reach), new RinnePackets.Omen(RinnePackets.Omen.SILENCE, 26, ""));
+        }
+    }
+
+    /** Is {@code body} gathering a great push right now? */
+    static boolean gathering(LivingEntity body) {
+        Held held = HELD.isEmpty() ? null : HELD.get(body.getUUID());
+        return held != null && held.path == RinnePath.DEVA && held.which == 0 && held.ticks > TAP + 10 || RinneNpcs.gathers(body);
+    }
+
+    /** Lets go of what {@code body} has gathered, for something else, and says how much it was. */
+    static float gave(LivingEntity body) {
+        if (body instanceof ServerPlayer player && HELD.get(player.getUUID()) != null) {
+            ShinobiData data = ShinobiCapability.get(player).orElse(null);
+            float great = data == null ? 0.3f : gathered(HELD.get(player.getUUID()).ticks, great(player, data));
+            RinneLift.loose(player, 1.4f);
+            letGo(player);
+            spent(player);
+            return great;
+        }
+        return RinneNpcs.gave(body);
+    }
+
+    static float grown(LivingEntity body) {
+        return body instanceof ServerPlayer player ? ShinobiCapability.get(player).map(data -> Rinnegan.grown(data.eyes().rinne(), RinnePath.DEVA)).orElse(0f) : 0f;
+    }
+
+    /** The push rests, as if it had been used. */
+    static void spent(LivingEntity body) {
+        if (body instanceof ServerPlayer player) {
+            ShinobiCapability.get(player).ifPresent(data -> {
+                data.eyes().rinne().rest(RinnePath.DEVA, 0, player.level().getGameTime(), PUSH_REST);
+                Rinnegan.changed(player, data);
+            });
+        }
+    }
+
     /** How much has gathered after {@code ticks}, 0-1: it comes quickly at first, and the last of it takes fifteen seconds. */
     public static float gathered(int ticks) {
-        return (float) Math.pow(Mth.clamp((ticks - TAP) / (float) (GREAT - TAP), 0f, 1f), 0.7);
+        return gathered(ticks, GREAT);
+    }
+
+    public static float gathered(int ticks, int whole) {
+        return (float) Math.pow(Mth.clamp((ticks - TAP) / (float) (whole - TAP), 0f, 1f), 0.7);
+    }
+
+    /** The ticks a great push gathers for somebody with so many of the Gods' rings. */
+    public static int great(int rings) {
+        return rings >= 3 ? GREAT_FAST : GREAT;
+    }
+
+    private static int great(ServerPlayer player, ShinobiData data) {
+        return great(RinneMastery.rings(data.eyes().rinne(), RinnePath.DEVA));
+    }
+
+    /** What a push is that was only tapped: a shove, and for whoever has the last two rings of the Gods what once took them a breath. */
+    private static float light(ServerPlayer player, RinneData rinne) {
+        int rings = player.isShiftKeyDown() ? 0 : RinneMastery.rings(rinne, RinnePath.DEVA);
+        return rings >= 5 ? 0.24f : rings == 4 ? 0.10f : 0f;
     }
 
     /** Somebody who gathers a great push: small blows don't stop them ({@code CombatSystem.stagger}). */
@@ -331,7 +457,7 @@ public final class RinneArts {
 
     /** The chakra {@code ticks} of holding the push take: it is all paid while it gathers, so whoever runs dry lets go of what there is. */
     public static float pushCost(ShinobiData data, int ticks) {
-        return data.getMaxChakra() * Mth.lerp(Rinnegan.grown(data.eyes().rinne(), RinnePath.DEVA), GREAT_SHARE, VILLAGE_SHARE) * ticks / (GREAT - TAP); // (however slowly)
+        return data.getMaxChakra() * Mth.lerp(Rinnegan.grown(data.eyes().rinne(), RinnePath.DEVA), GREAT_SHARE, VILLAGE_SHARE) * ticks / (great(RinneMastery.rings(data.eyes().rinne(), RinnePath.DEVA)) - TAP); // (however slowly)
     }
 
     /** Everything goes away from {@code caster}: a shove when tapped ({@code great} 0), the ground itself when held (1). */
@@ -344,11 +470,21 @@ public final class RinneArts {
         if (!(caster.level() instanceof ServerLevel level)) {
             return;
         }
+        if (great > 0.25f && RinneClash.meets(level, caster, great, power, grown)) {
+            return;
+        }
+        burst(caster, great, power, grown);
+    }
+
+    /** (Nothing is in its way any more.) */
+    static void burst(LivingEntity caster, float great, float power, float grown) {
+        ServerLevel level = (ServerLevel) caster.level();
         pose(caster, great > 0.15f ? "great" : "push", great > 0.15f ? 40 : 16);
+        RinneDread.over(caster);
         Vec3 feet = caster.position();
         double ground = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Mth.floor(feet.x), Mth.floor(feet.z));
         // over a roof or in a cave the push starts where they stand
-        Vec3 at = new Vec3(feet.x, feet.y - ground > 0 && feet.y - ground < 24 ? ground : feet.y, feet.z);
+        Vec3 at = new Vec3(feet.x, feet.y - ground > 0 && feet.y - ground < 40 ? ground : feet.y, feet.z);
         GroundWave.push(level, caster, at, great, power, grown);
         if (great > 0.15f) { // the ground under them goes too: they hang over the middle of it, and come down slowly
             caster.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 240, 0, false, false, false));
@@ -362,7 +498,11 @@ public final class RinneArts {
             Rinnegan.ripple(level, heart, 0.5f, reach * 1.6f, 30 + Math.round(22 * great), 1.5f, 2.2f + 3.2f * great, color, 0);
             Rinnegan.ripple(level, at, 1f, reach * 1.2f, 40 + Math.round(34 * great), 1.1f, 1.6f + 1.6f * great, color, RinnePackets.Ripple.FLAT | RinnePackets.Ripple.DUST);
             Rinnegan.ripple(level, heart, 0.2f, reach * 2.6f, 70 + Math.round(30 * great), 0.7f, 6f, 0xE8E0FF, 0);
+            Rinnegan.near(level, at, reach * 2, new RinnePackets.Omen(RinnePackets.Omen.SILENCE, 0, "")); // (it is over with the blow, not a moment later)
             sound(level, at, NoirmSounds.RINNE_GREAT_PUSH.get(), 4f + 4f * great, 1f);
+            if (great > 0.6f) { // and once more, a good deal lower
+                sound(level, at, NoirmSounds.RINNE_GREAT_PUSH.get(), 4f + 4f * great, 0.7f);
+            }
             Vfx.quake(level, at, 0.6f + 1.2f * great, reach * 2);
         } else {
             Rinnegan.ripple(level, heart, 0.4f, reach * 1.25f, 13, 1.1f, 1.3f, color, 0);
@@ -414,6 +554,27 @@ public final class RinneArts {
         if (victim == null) {
             return null;
         }
+        draws(level, caster, victim);
+        if (RinneMastery.has(caster, RinnePath.DEVA, 1)) { // and with the first ring everybody else before them too
+            double range = PULL_RANGE * Math.min(1.3, power);
+            foes(level, caster, eye.add(look.scale(range / 2)), range / 2 + 3).stream().filter(e -> e != victim && e.getBoundingBox().getCenter().subtract(eye).normalize().dot(look) > 0.82 && caster.hasLineOfSight(e))
+                    .sorted(java.util.Comparator.comparingDouble(e -> e.distanceToSqr(caster))).limit(2 + 2L * rings(caster)).forEach(e -> draws(level, caster, e));
+        }
+        return victim;
+    }
+
+    private static int rings(LivingEntity caster) {
+        RinneData rinne = caster instanceof net.minecraft.world.entity.player.Player player ? Rinnegan.data(player) : null;
+        return rinne == null ? 2 : RinneMastery.rings(rinne, RinnePath.DEVA);
+    }
+
+    /** Is {@code body} on its way to somebody's hand? No trick gets anybody out of that. */
+    public static boolean drawn(LivingEntity body) {
+        Drawn drawn = DRAWN.isEmpty() ? null : DRAWN.get(body);
+        return drawn != null && body.level().getGameTime() <= drawn.until;
+    }
+
+    private static void draws(ServerLevel level, LivingEntity caster, LivingEntity victim) {
         Vec3 hand = caster.position().add(caster.getLookAngle().multiply(1, 0, 1).normalize().scale(1.5));
         Vec3 way = hand.subtract(victim.position());
         double far = way.length();
@@ -424,11 +585,11 @@ public final class RinneArts {
         victim.hasImpulse = true;
         CombatSystem.stun(victim, 16);
         DRAWN.put(victim, new Drawn(caster, level.getGameTime() + COMING + (long) (far * 0.3)));
+        RinneDeed.did(caster, RinneDeed.PULLED, 1);
         if (heavy < 0.35f) { // a mountain doesn't come: you do
             caster.setDeltaMovement(way.scale(-0.16).add(0, 0.25, 0));
             caster.hurtMarked = true;
         }
-        return victim;
     }
 
     /** How much of a body the pull moves as if it were nothing: a person at first, and with practice the tailed beasts themselves. */
@@ -499,6 +660,11 @@ public final class RinneArts {
                 && (caster == null || JutsuEffects.isTarget(caster, e)));
     }
 
+    /** Nothing but a line of health on their screen for {@code ticks}. */
+    static void quiet(ServerPlayer player, int ticks) {
+        NoirmNetwork.sendToPlayer(player, new RinnePackets.Omen(RinnePackets.Omen.QUIET, ticks, ""));
+    }
+
     /** The body moves with it (tools/animgen, "the Rinnegan"). */
     static void pose(LivingEntity body, String what, int ticks) {
         if (RinneNpcs.sitting(body)) { // whoever fights from where they sit lifts a hand, and that is all
@@ -518,6 +684,7 @@ public final class RinneArts {
         HELD.remove(player.getUUID());
         ARTS.values().forEach(art -> art.forget(player));
         RinneOwn.forget(player);
+        RinneMastery.forget(player);
         RinneTrade.forget(player);
     }
 

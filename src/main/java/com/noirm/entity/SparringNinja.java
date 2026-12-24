@@ -1016,6 +1016,12 @@ public class SparringNinja extends PathfinderMob implements CombatStats, CombatL
         setPersistenceRequired();
     }
 
+    /** They have no home any more, and nothing keeps them near it. */
+    public void leaveHome() {
+        resident = false;
+        clearRestriction();
+    }
+
     public String villageRole() {
         return villageRole;
     }

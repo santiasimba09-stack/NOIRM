@@ -9,6 +9,7 @@ import com.noirm.Noirm;
 import com.noirm.clan.Nature;
 import com.noirm.player.ShinobiData;
 import com.noirm.rinnegan.DoorPlaces;
+import com.noirm.rinnegan.KeptMoons;
 import com.noirm.rinnegan.LittleMoon;
 import com.noirm.rinnegan.RinneArts;
 import com.noirm.rinnegan.RinneData;
@@ -69,7 +70,17 @@ public final class RinneganCommand {
             String key = kind == com.noirm.rinnegan.RinneNpcs.Kind.WILD ? "ninja" : kind.name().toLowerCase(Locale.ROOT);
             meet.then(Commands.literal(key).executes(ctx -> meet(ctx.getSource(), kind)));
         }
-        event.getDispatcher().register(Commands.literal("noirm").then(root.then(cheats).then(path).then(use).then(beast).then(meet)
+        var master = Commands.argument("percent", IntegerArgumentType.integer(0, 100)).executes(ctx -> master(ctx.getSource(), IntegerArgumentType.getInteger(ctx, "percent"), null));
+        for (RinnePath one : RinnePath.values()) {
+            master.then(Commands.literal(one.key()).executes(ctx -> master(ctx.getSource(), IntegerArgumentType.getInteger(ctx, "percent"), one)));
+        }
+        var comes = Commands.literal("comes").requires(s -> s.hasPermission(Cmd.CHEATS));
+        for (String who : com.noirm.rinnegan.RinneCalls.WHO) {
+            comes.then(Commands.literal(who).executes(ctx -> comes(ctx.getSource(), who)));
+        }
+        event.getDispatcher().register(Commands.literal("noirm").then(root.then(comes).then(cheats).then(path).then(use).then(beast).then(meet)
+                .then(Commands.literal("master").requires(s -> s.hasPermission(Cmd.CHEATS)).then(master))
+                .then(Commands.literal("centre").requires(s -> s.hasPermission(Cmd.CHEATS)).executes(ctx -> centre(ctx.getSource())))
                 .then(Commands.literal("stir").requires(s -> s.hasPermission(Cmd.CHEATS)).executes(ctx -> stir(ctx.getSource())))
                 .then(Commands.literal("dream").requires(s -> s.hasPermission(Cmd.CHEATS))
                         .then(Commands.argument("night", IntegerArgumentType.integer(1, Rinnegan.NIGHTS.length)).executes(ctx ->
@@ -91,9 +102,13 @@ public final class RinneganCommand {
                 .then(doors()).then(Commands.literal("keep").requires(s -> s.hasPermission(Cmd.CHEATS))
                         .then(Commands.argument("number", IntegerArgumentType.integer(1, DoorPlaces.KEEPS)).executes(ctx ->
                                 keep(ctx.getSource(), IntegerArgumentType.getInteger(ctx, "number")))))
-                .then(Commands.literal("moon").requires(s -> s.hasPermission(Cmd.CHEATS)).executes(ctx -> moon(ctx.getSource(), null, 0f))
-                        .then(Commands.literal("massive").executes(ctx -> moon(ctx.getSource(), null, 1f)))
-                        .then(Commands.argument("over", Vec3Argument.vec3()).executes(ctx -> moon(ctx.getSource(), Vec3Argument.getVec3(ctx, "over"), 0f))))));
+                .then(Commands.literal("moon").executes(ctx -> ctx.getSource().hasPermission(Cmd.CHEATS) ? moon(ctx.getSource(), null, 0f) : Cmd.fail(ctx.getSource(), "command.noirm.rinnegan.moon.none"))
+                        .then(Commands.literal("massive").requires(s -> s.hasPermission(Cmd.CHEATS)).executes(ctx -> moon(ctx.getSource(), null, 1f)))
+                        .then(Commands.literal("rise").requires(s -> s.hasPermission(Cmd.CHEATS)).executes(ctx -> rise(ctx.getSource())))
+                        .then(Commands.literal("go").requires(s -> s.hasPermission(Cmd.CHEATS)).executes(ctx -> KeptMoons.leave(Cmd.player(ctx.getSource())) ? 1 : Cmd.fail(ctx.getSource(), "command.noirm.rinnegan.moon.none")))
+                        .then(Commands.literal("gone").executes(ctx -> KeptMoons.letGo(Cmd.player(ctx.getSource())) ? Cmd.ok(ctx.getSource(), "command.noirm.rinnegan.moon.gone")
+                                : Cmd.fail(ctx.getSource(), "command.noirm.rinnegan.moon.none")))
+                        .then(Commands.argument("over", Vec3Argument.vec3()).requires(s -> s.hasPermission(Cmd.CHEATS)).executes(ctx -> moon(ctx.getSource(), Vec3Argument.getVec3(ctx, "over"), 0f))))));
     }
 
     /** One of the two keys (or, crouched, the eyes' own two), held for so long. */
@@ -111,6 +126,15 @@ public final class RinneganCommand {
         net.minecraft.core.BlockPos spot = Math.abs(ground.getY() - at.y) < 12 ? ground : net.minecraft.core.BlockPos.containing(at);
         var one = com.noirm.rinnegan.RinneNpcs.spawn(level, kind, spot);
         return one == null ? Cmd.fail(source, "command.noirm.rinnegan.meet_nobody") : Cmd.ok(source, "command.noirm.rinnegan.met", one.getDisplayName());
+    }
+
+    /** Whoever the world would send you some day, now. */
+    private static int comes(CommandSourceStack source, String who) throws CommandSyntaxException {
+        return switch (com.noirm.rinnegan.RinneCalls.call(Cmd.player(source), who)) {
+            case COMES -> Cmd.ok(source, "command.noirm.rinnegan.comes", who);
+            case NO_VILLAGE -> Cmd.fail(source, "command.noirm.rinnegan.comes.no_village");
+            case NO_REASON -> Cmd.fail(source, "command.noirm.rinnegan.comes.none");
+        };
     }
 
     private static LiteralArgumentBuilder<CommandSourceStack> doors() {
@@ -164,6 +188,19 @@ public final class RinneganCommand {
         return Cmd.ok(source, "command.noirm.rinnegan.turned", Component.translatable("path.noirm." + path.key()));
     }
 
+    /** How well one path (or all seven, and the eyes' own powers) is known, 0 to 100. */
+    private static int master(CommandSourceStack source, int percent, RinnePath only) throws CommandSyntaxException {
+        ServerPlayer player = Cmd.player(source);
+        com.noirm.rinnegan.RinneMastery.set(player, Cmd.data(source), percent / 100f, only);
+        return Cmd.ok(source, "command.noirm.rinnegan.master", only == null ? net.minecraft.network.chat.Component.translatable("command.noirm.rinnegan.master_all")
+                : net.minecraft.network.chat.Component.translatable("path.noirm." + only.key()), com.noirm.rinnegan.RinneMastery.rings(percent / 100f));
+    }
+
+    private static int centre(CommandSourceStack source) throws CommandSyntaxException {
+        com.noirm.rinnegan.RinneCentre.toggle(Cmd.player(source), Cmd.data(source));
+        return 1;
+    }
+
     private static int stir(CommandSourceStack source) throws CommandSyntaxException {
         Rinnegan.stir(Cmd.player(source), Cmd.data(source));
         return Cmd.ok(source, "command.noirm.rinnegan.stirred", Rinnegan.DAYS);
@@ -210,6 +247,13 @@ public final class RinneganCommand {
         ServerPlayer player = Cmd.player(source);
         RinneHunger.feed(player, chakra, Vfx.palette(nature).mid());
         return Cmd.ok(source, "command.noirm.rinnegan.fed", Math.round(chakra), Math.round(RinneHunger.hoard(player)));
+    }
+
+    /** The one that hangs there leaves for good; without one, theirs is in the sky at once. */
+    private static int rise(CommandSourceStack source) throws CommandSyntaxException {
+        ServerPlayer player = Cmd.player(source);
+        LittleMoon have = LittleMoon.of(player);
+        return (have != null ? have.rise(player) : KeptMoons.keep(player)) ? 1 : Cmd.fail(source, "message.noirm.rinnegan.moon.one");
     }
 
     private static int moon(CommandSourceStack source, Vec3 over, float grown) throws CommandSyntaxException {

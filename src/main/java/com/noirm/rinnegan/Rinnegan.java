@@ -100,18 +100,17 @@ public final class Rinnegan {
             case BORROWED -> BORROWED;
             default -> 1f;
         };
-        return eyes * (1f + 0.35f * grown(rinne, rinne.path())) * eaten;
+        return eyes * RinneMastery.strength(grown(rinne, rinne.path())) * (RinneMastery.all(rinne) ? RinneMastery.ALL : 1f) * eaten;
     }
 
-    /** How far {@code path} has grown by use, 0-1 (half of it after 40 uses). */
+    /** How far {@code path} has grown, 0-1 ({@link RinneMastery}). */
     public static float grown(RinneData rinne, RinnePath path) {
-        float used = rinne.used(path);
-        return used / (used + 40f);
+        return RinneMastery.grown(rinne.used(path));
     }
 
-    /** How far the eyes' own power has grown by use, 0-1 (half of it after 40 uses). */
+    /** How far the eyes' own power has grown, 0-1. */
     public static float grownOwn(RinneData rinne) {
-        return rinne.usedOwn() / (rinne.usedOwn() + 40f);
+        return RinneMastery.grown(rinne.usedOwn());
     }
 
     /** How much longer the powers of these eyes rest. */
@@ -148,7 +147,24 @@ public final class Rinnegan {
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void brink(LivingDamageEvent event) {
         if (event.getEntity() instanceof ServerPlayer player && player.getHealth() - event.getAmount() <= player.getMaxHealth() * BRINK) {
-            ShinobiCapability.get(player).filter(Rinnegan::ready).ifPresent(data -> stir(player, data));
+            ShinobiCapability.get(player).filter(Rinnegan::ready).filter(data -> allowed(player)).ifPresent(data -> stir(player, data));
+        }
+    }
+
+    /** May the rings still wake in {@code player}? The world's own rule: anybody, only the first, nobody ({@code eyes.rinnegan}). */
+    public static boolean allowed(ServerPlayer player) {
+        return switch (com.noirm.config.NoirmConfig.RINNEGAN.get()) {
+            case "off" -> false;
+            case "one" -> RinneWorld.of(player.server).first == null || RinneWorld.of(player.server).first.equals(player.getUUID());
+            default -> true;
+        };
+    }
+
+    private static void firstOfAll(ServerPlayer player) {
+        RinneWorld world = RinneWorld.of(player.server);
+        if (world.first == null) {
+            world.first = player.getUUID();
+            world.setDirty();
         }
     }
 
@@ -236,6 +252,7 @@ public final class Rinnegan {
         }
         boolean fight = rinne.openedInFight();
         give(player, data, RinneData.Eyes.BOTH);
+        firstOfAll(player);
         WorldNews.post(player.server, NewsTier.WORLD, "news.noirm.rinnegan", player.getDisplayName());
         if (fight) {
             RinneArts.wake(player);
@@ -245,6 +262,9 @@ public final class Rinnegan {
 
     /** {@code player}'s eyes are {@code eyes} from now on (also the command's way). */
     public static void give(ServerPlayer player, ShinobiData data, RinneData.Eyes eyes) {
+        if (eyes != RinneData.Eyes.NONE && !data.eyes().rinne().has()) {
+            data.eyes().rinne().opened(day(player.level()));
+        }
         data.eyes().rinne().setEyes(eyes);
         data.eyes().rinne().setChoosing(false);
         data.eyes().rinne().clearRests();
@@ -451,7 +471,7 @@ public final class Rinnegan {
     }
 
     public static int look(EyeData eyes) {
-        return !eyes.isRinneOpen() ? 0 : look(eyes.rinne().eyes() == RinneData.Eyes.ONE ? 1 : 2, eyes.rinne().path());
+        return !eyes.isRinneOpen() ? 0 : look(eyes.rinne().eyes() == RinneData.Eyes.ONE ? 1 : 2, eyes.rinne().path()) | (eyes.rinne().centred() ? RinneCentre.LOOK : 0);
     }
 
     /**
@@ -484,6 +504,16 @@ public final class Rinnegan {
     public static void login(PlayerEvent.PlayerLoggedInEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
             send(player);
+            RinneSix.back(player);
+            RinneBeasts.back(player, 40);
+        }
+    }
+
+    @SubscribeEvent
+    public static void otherWorld(PlayerEvent.PlayerChangedDimensionEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player) {
+            RinneSix.back(player);
+            RinneBeasts.back(player, 40);
         }
     }
 
@@ -492,6 +522,8 @@ public final class Rinnegan {
         if (event.getEntity() instanceof ServerPlayer player) {
             ShinobiCapability.get(player).ifPresent(data -> applyPaid(player, data.eyes().rinne()));
             send(player);
+            RinneSix.back(player);
+            RinneBeasts.back(player, 40);
         }
     }
 
@@ -502,8 +534,17 @@ public final class Rinnegan {
         }
     }
 
+    /** Said small, beside the eyes or over the wheel's bar: never across the picture ({@link RinneScreens.Word}). */
+    static void say(Player player, Component text) {
+        if (player instanceof net.minecraft.server.level.ServerPlayer server && data(player) != null && data(player).has()) {
+            com.noirm.network.NoirmNetwork.sendToPlayer(server, new RinneScreens.Word(text));
+        } else {
+            player.displayClientMessage(text, true);
+        }
+    }
+
     static void tell(Player player, String key, Object... args) {
-        player.displayClientMessage(Component.translatable(key, args), true);
+        say(player, Component.translatable(key, args));
     }
 
     /** Everybody's eyes who have used them (server thread only; a body's things are dropped with the body). */

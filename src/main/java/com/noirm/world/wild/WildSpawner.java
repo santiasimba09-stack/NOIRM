@@ -360,7 +360,7 @@ public final class WildSpawner {
             if (built.at(p) != null) {
                 return true;
             }
-            if (level.hasChunkAt(p) && level.structureManager().getStructureWithPieceAt(p, VillageAtmosphere.VILLAGES).isValid()) {
+            if (level.hasChunkAt(p) && VillageAtmosphere.startAt(level, p).isValid()) {
                 return true;
             }
         }

@@ -27,16 +27,20 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Draws Utsuro, the Hollow ({@link RinneHusk}), and what it breathes out. It climbs out of the ground on its two hands (the arms reach for
- * where they stand, whatever the body does), its head finds whoever it is after, the lids go up one by one, and its chains hang, or hold.
+ * Draws Utsuro, the Hollow ({@link RinneHusk}), and what it breathes out. It climbs out of the ground on its two hands (arms and legs
+ * reach for where they stand, whatever the body does), folds itself to sit, and once its caller knows the Outer path it stands up and
+ * walks: each foot is planted while the body passes over it. Its head finds whoever it is after, the lids go up one by one, and its
+ * chains hang, or hold.
  */
 @Mod.EventBusSubscriber(modid = Noirm.MOD_ID, value = Dist.CLIENT)
 public final class HuskView {
     private static final float P = RinneHusk.PIXEL;
-    /** How far under the ground it starts, in the model's pixels: all of it. */
-    private static final float DEEP = 292;
-    private static final Vector3f[] SHOULDER = {new Vector3f(56, 143, 4), new Vector3f(-56, 143, 4)}, ELBOW = {new Vector3f(86, 78, -4), new Vector3f(-86, 78, -4)},
-            WRIST = {new Vector3f(58, 15, -72), new Vector3f(-58, 15, -72)}, IRON = {new Vector3f(66, 24, -60), new Vector3f(-66, 24, -60)};
+    /** How far under the ground it starts, in the model's pixels: all of it, folded. */
+    private static final float DEEP = 396;
+    private static final Vector3f[] SHOULDER = pair(60, 268, 0), ELBOW = pair(83, 188, 9), WRIST = pair(78, 106, -10), IRON = pair(79, 113, -8),
+            HIP = pair(23, 164, 4), KNEE = pair(31, 90, -10), ANKLE = pair(30, 15, 6);
+    /** Where hands and feet are while it sits: before it on the land, its knees up beside its chest. */
+    private static final Vector3f[] PALM = pair(82, 15, -92), SOLE = pair(47, 14, -66);
     private static final String[] SIDE = {"r", "l"};
 
     /** One of them from picture to picture. */
@@ -44,7 +48,7 @@ public final class HuskView {
         final GiantMesh mesh;
         final Rig rig;
         final float[] lids = new float[RinneHusk.EYES];
-        float yaw, pitch, lean, turn, last;
+        float yaw, pitch, lean, turn, last, face = Float.NaN, going;
 
         Seen(GiantMesh mesh) {
             this.mesh = mesh;
@@ -53,6 +57,10 @@ public final class HuskView {
     }
 
     private HuskView() {}
+
+    private static Vector3f[] pair(float x, float y, float z) {
+        return new Vector3f[] {new Vector3f(x, y, z), new Vector3f(-x, y, z)};
+    }
 
     @SubscribeEvent
     public static void husksInWorld(RenderLevelStageEvent event) {
@@ -67,8 +75,8 @@ public final class HuskView {
         Matrix4f view = event.getPoseStack().last().pose();
         for (Entity entity : mc.level.entitiesForRendering()) {
             if (entity instanceof RinneHusk husk) {
-                Vec3 at = husk.position();
-                if (event.getFrustum().isVisible(new AABB(at.x - 34, at.y - 2, at.z - 34, at.x + 34, at.y + 46, at.z + 34)) || husk.holds() >= 0) {
+                Vec3 at = husk.getPosition(partial);
+                if (event.getFrustum().isVisible(new AABB(at.x - 34, at.y - 2, at.z - 34, at.x + 34, at.y + 62, at.z + 34)) || husk.holds() >= 0) {
                     wood.add(husk(mesh, husk, view, eye, partial));
                 }
             } else if (entity instanceof RinneBreath breath && breath.way.size() > 1) {
@@ -108,15 +116,23 @@ public final class HuskView {
         int act = husk.act();
         boolean wakes = age > RinneHusk.WAKES;
 
+        Vec3 stands = husk.getPosition(partial);
+        s.face = Float.isNaN(s.face) ? husk.face() : Mth.rotLerp(1 - (float) Math.pow(0.72, dt), s.face, husk.face());
+        float up = husk.up(partial);
+        s.going += ((husk.goes() ? 1 : 0) - s.going) * (1 - (float) Math.pow(0.90, dt));
+        float step = husk.walked(partial);
+
         // out of the ground in two heaves, back into it all at once
-        float deep = DEEP * (1 - 0.42f * ease(RinneHusk.OTHER + 6, RinneHusk.OTHER + 32, age) - 0.58f * ease(RinneHusk.OTHER + 34, RinneHusk.HEAD, age));
+        float low = -RinneHusk.FOLDS * (1 - up) - 12 * up; // where the body's root is, over the ground
+        low -= (DEEP - RinneHusk.FOLDS) * (1 - 0.42f * ease(RinneHusk.OTHER + 6, RinneHusk.OTHER + 32, age) - 0.58f * ease(RinneHusk.OTHER + 34, RinneHusk.HEAD, age));
         if (gone >= 0) {
-            deep = DEEP * (float) Math.pow(Mth.clamp((gone - 8) / (RinneHusk.SINKS - 14f), 0, 1), 1.7);
+            low = Mth.lerp((float) Math.pow(Mth.clamp((gone - 8) / (RinneHusk.SINKS - 14f), 0, 1), 1.7), low, -DEEP - 40);
         }
         float heaves = age < RinneHusk.HEAD ? 0.5f - 0.5f * Mth.cos(Mth.clamp((age - RinneHusk.OTHER) / (RinneHusk.HEAD - RinneHusk.OTHER), 0, 1) * Mth.TWO_PI * 2) : 0;
+        float buried = 1 - ease(RinneHusk.OTHER + 20, RinneHusk.HEAD, age), pushes = 4 * up * (1 - up);
 
         // whom it looks at
-        Vec3 face = Vec3.directionFromRotation(0, husk.face()), head = husk.at(0, 190 - deep, 10);
+        Vec3 face = Vec3.directionFromRotation(0, s.face), head = husk.at(0, 318 + low, 46);
         Entity prey = husk.looksAt() < 0 ? null : husk.level().getEntity(husk.looksAt());
         float yaw = 0, pitch = 0, k = 1 - (float) Math.pow(act == RinneHusk.STILL ? 0.93 : 0.86, dt);
         if (wakes && gone < 0) {
@@ -127,7 +143,7 @@ public final class HuskView {
                 pitch = (float) Mth.clamp(Math.atan2(off.y, Math.sqrt(ahead * ahead + right * right)), -0.85, 0.5);
             } else {
                 yaw = 0.34f * Mth.sin(time * 0.013f) + 0.10f * Mth.sin(time * 0.047f);
-                pitch = -0.10f + 0.06f * Mth.sin(time * 0.021f);
+                pitch = -0.10f - 0.42f * up + 0.06f * Mth.sin(time * 0.021f);
             }
         } else if (age < RinneHusk.HEAD + 4) {
             pitch = -0.95f + 1.05f * ease(RinneHusk.HEAD - 34, RinneHusk.HEAD, age); // bowed until it is out; then it looks at the horizon
@@ -140,10 +156,11 @@ public final class HuskView {
         float lean = 0, turn = 0;
         Vector3f spot = null;
         if (striking >= 0) {
-            Vec3 off = husk.spot().subtract(husk.position());
+            Vec3 off = husk.spot().subtract(stands);
             spot = new Vector3f((float) off.dot(face.yRot(-Mth.HALF_PI)) / P, (float) off.y / P, (float) -off.dot(face) / P);
             float reach = Mth.clamp((-spot.z - 92) / 100f, 0, 1), blow = strike(into);
-            lean = (0.10f + 0.40f * reach) * Math.max(0, blow) - 0.10f * Math.max(0, -blow);
+            lean = (0.14f + 0.42f * reach + 0.34f * up) * Math.max(0, blow) - 0.12f * Math.max(0, -blow);
+            low -= 84 * up * Math.max(0, blow);
             turn = (striking == 0 ? 1 : -1) * 0.14f * blow;
         } else if (act == RinneHusk.BREATHES) {
             lean = -0.09f * ease(0, RinneHusk.OUT - 3, into) + 0.24f * ease(RinneHusk.OUT - 3, RinneHusk.OUT + 3, into) * (1 - ease(30, 52, into));
@@ -155,14 +172,27 @@ public final class HuskView {
         s.lean += (lean - s.lean) * (1 - (float) Math.pow(0.35, dt));
         s.turn += (turn - s.turn) * (1 - (float) Math.pow(0.35, dt));
 
+        // each foot: planted while the body passes over it, then lifted and carried on
+        float[] carried = new float[2], lifted = new float[2];
+        for (int side = 0; side < 2; side++) {
+            float c = Mth.frac(step / 2 + side * 0.5f), swing = RinneHusk.SWING, far = RinneHusk.STRIDE / P * (1 - swing) * s.going;
+            float t = c < swing ? smooth(c / swing) : 1 - (c - swing) / (1 - swing);
+            carried[side] = (t * 2 - 1) * far;
+            lifted[side] = c < swing ? Mth.sin(c / swing * Mth.PI) * s.going : 0;
+        }
+        float beat = step * Mth.PI, sway = Mth.sin(beat) * s.going;
+        low -= s.going * (10 + 7 * Mth.cos(beat * 2));
+
         Rig rig = s.rig;
         rig.rest();
-        int root = rig.bone("root"), trunk = rig.bone("trunk");
-        rig.move(root, 0, -deep / 16f, 0);
+        int root = rig.bone("root"), hips = rig.bone("hips"), trunk = rig.bone("trunk");
+        rig.move(root, sway * 7 / 16f, low / 16f, 0);
+        rig.turn(hips, 0, -0.10f * (carried[0] - carried[1]) / 60f, -0.045f * sway);
         float breathes = Mth.sin(time * 0.045f);
-        rig.turn(trunk, -s.lean - 0.05f * heaves + 0.008f * breathes, -s.turn, 0.006f * Mth.sin(time * 0.031f));
-        rig.turn(rig.bone("neck"), s.pitch * 0.35f, -s.yaw * 0.4f, 0);
-        rig.turn(rig.bone("head"), s.pitch * 0.65f + s.lean * 0.6f, -s.yaw * 0.6f, 0.05f * Mth.sin(time * 0.017f) + 0.10f * s.yaw);
+        rig.turn(trunk, -s.lean - 0.52f * buried - 0.05f * heaves - 0.24f * (1 - up) - 0.46f * pushes - 0.10f * s.going + 0.012f * breathes, -s.turn + 0.20f * (carried[0] - carried[1]) / 60f,
+                0.006f * Mth.sin(time * 0.031f) + 0.05f * sway);
+        rig.turn(rig.bone("neck"), s.pitch * 0.35f + 0.10f * (1 - up) + 0.2f * pushes, -s.yaw * 0.4f, 0);
+        rig.turn(rig.bone("head"), s.pitch * 0.65f + s.lean * 0.6f + 0.14f * (1 - up) + 0.2f * pushes + 0.03f * Mth.cos(beat * 2) * s.going, -s.yaw * 0.6f, 0.05f * Mth.sin(time * 0.017f) + 0.10f * s.yaw);
         float opens = act == RinneHusk.BREATHES ? ease(3, RinneHusk.OUT - 2, into) * (1 - ease(30, 46, into)) : act == RinneHusk.LETS_GO ? ease(14, 30, into) * (1 - ease(70, 100, into)) : 0;
         rig.turn(rig.bone("jaw"), -0.03f - 0.02f * breathes - 0.88f * opens, 0, 0);
         float runs = act == RinneHusk.LETS_GO ? 5 : opens * 2.5f + 1;
@@ -173,20 +203,27 @@ public final class HuskView {
         for (int i = 0; i < RinneHusk.EYES; i++) {
             float want = i < open ? 1 : 0;
             s.lids[i] += (want - s.lids[i]) * (1 - (float) Math.pow(i == 0 ? 0.90 : 0.82, dt));
-            float blink = i > 0 && Mth.sin(time * 0.05f + i * 1.9f) > 0.992f ? 0.15f : 1, up = s.lids[i] * blink;
-            rig.turn(rig.bone("lid_" + i + "_up"), 1.12f * up, 0, 0);
-            rig.turn(rig.bone("lid_" + i + "_low"), -0.95f * up, 0, 0);
+            float blink = i > 0 && Mth.sin(time * 0.05f + i * 1.9f) > 0.992f ? 0.15f : 1, wide = s.lids[i] * blink;
+            rig.turn(rig.bone("lid_" + i + "_up"), 1.12f * wide, 0, 0);
+            rig.turn(rig.bone("lid_" + i + "_low"), -0.95f * wide, 0, 0);
             if (act == RinneHusk.STILL && i > 0) { // each looks at something else, until there is somebody to look at
                 rig.turn(rig.bone("eye_" + i), 0.22f * Mth.sin(time * 0.02f + i * 2.3f), 0.30f * Mth.sin(time * 0.014f + i * 1.7f), 0);
             }
         }
 
-        Vec3 off = husk.position().subtract(eye);
-        Matrix4f place = new Matrix4f(view).translate((float) off.x, (float) off.y, (float) off.z).rotateY((180f - husk.face()) * Mth.DEG_TO_RAD).scale(RinneHusk.SCALE);
+        Vec3 off = stands.subtract(eye);
+        Matrix4f place = new Matrix4f(view).translate((float) off.x, (float) off.y, (float) off.z).rotateY((180f - s.face) * Mth.DEG_TO_RAD).scale(RinneHusk.SCALE);
         rig.settle(place);
-        Matrix4f out = new Matrix4f(rig.place(trunk)).invert().mul(place); // from where the ground is to how the trunk lies at rest
+        Matrix4f fromTrunk = new Matrix4f(rig.place(trunk)).invert().mul(place), fromHips = new Matrix4f(rig.place(hips)).invert().mul(place); // from where the ground is to how each lies at rest
+        Matrix4f hangs = new Matrix4f(fromTrunk).invert();
         for (int side = 0; side < 2; side++) {
-            arm(rig, side, out, hand(side, age, gone, deep, striking == side ? into : -1, spot, time), age, gone);
+            Vector3f free = hangs.transformPosition(new Vector3f(WRIST[side]).div(16)).mul(16); // an arm that only hangs
+            free.add((side == 0 ? 4 : -4), 9 + 3 * Mth.sin(time * 0.04f + side), -carried[1 - side] * 0.55f + 3 * Mth.sin(time * 0.033f + side * 2));
+            float lets = ease(0.42f + 0.10f * side, 0.86f + 0.08f * side, up);
+            Vector3f to = hand(side, age, gone, striking == side ? into : -1, spot, lets > 0 ? free : null, lets);
+            boolean blow = striking == side && into < RinneHusk.LANDS + 32;
+            arm(rig, side, fromTrunk, to, blow ? 1 : 1 - lets);
+            leg(rig, side, fromHips, foot(side, age, low, up, carried[side], lifted[side]), lifted[side], carried[side]);
         }
         rig.settle(place);
 
@@ -195,11 +232,11 @@ public final class HuskView {
         f.color = RinnePath.OUTER.color();
         f.size = RinneHusk.SCALE;
         f.wide = 34;
-        f.tall = 46;
+        f.tall = 46 + 16 * up;
         f.flames = 0;
         f.cracks = husk.hurtShare() < 0.05f ? 0 : husk.hurtShare();
         f.fall = gone < 0 ? 0 : 0.85f * ease(30, RinneHusk.SINKS, gone);
-        f.day = day(husk.position().add(face.scale(16)).add(0, 14, 0));
+        f.day = day(stands.add(face.scale(16)).add(0, 14 + 12 * up, 0));
         view.transformPosition((float) off.x, (float) off.y, (float) off.z, f.feet);
         view.transformDirection(0, 1, 0, f.up);
         for (int bone = 0; bone < mesh.names.length; bone++) {
@@ -218,13 +255,16 @@ public final class HuskView {
         return into < hit - 5 ? -smooth(into / (hit - 6f)) : into < hit ? Mth.lerp((into - hit + 5) / 5f, -1f, 1f) : 1 - ease(hit + 10, hit + 30, into);
     }
 
-    /** Where a wrist is, in the model's pixels over the ground; null: under it, with the rest. */
-    private static Vector3f hand(int side, float age, float gone, float deep, float into, Vector3f spot, float time) {
-        Vector3f rest = new Vector3f(WRIST[side]);
+    /** Where a wrist is, in the model's pixels over the ground; null: under it, with the rest. {@code free}: where it would only hang, and how much it does. */
+    private static Vector3f hand(int side, float age, float gone, float into, Vector3f spot, Vector3f free, float lets) {
+        Vector3f rest = new Vector3f(PALM[side]);
         float begins = side == 0 ? RinneHusk.HAND : RinneHusk.OTHER;
-        if (gone >= 0) { // the hands are the last of it to go
+        if (gone >= 0) { // the hands are the last of it to go: they hold on to the land, and slip
             float t = ease(RinneHusk.SINKS * 0.55f, RinneHusk.SINKS, gone);
-            return rest.add(0, -90 * t, 26 * t);
+            if (free != null) {
+                rest = new Vector3f(free).lerp(rest, ease(8, 30, gone));
+            }
+            return rest.add(0, -110 * t, 26 * t);
         }
         if (age < begins - 8) {
             return null;
@@ -232,41 +272,69 @@ public final class HuskView {
         if (age < begins + 12) { // up out of the earth, over, and down
             float up = ease(begins - 8, begins + 4, age), down = Mth.clamp((age - begins - 5) / 7f, 0, 1);
             down *= down;
-            return new Vector3f(rest.x * (0.86f + 0.14f * up), Mth.lerp(down, Mth.lerp(up, -70, 118), rest.y), Mth.lerp(down, Mth.lerp(up, -40, -52), rest.z));
+            return new Vector3f(rest.x * (0.80f + 0.20f * up), Mth.lerp(down, Mth.lerp(up, -70, 104), rest.y), Mth.lerp(down, Mth.lerp(up, -30, -46), rest.z));
+        }
+        if (free != null) { // off the ground, over the knees, and it hangs
+            rest.lerp(free, lets).add(0, 14 * Mth.sin(lets * Mth.PI), -10 * Mth.sin(lets * Mth.PI));
         }
         if (into >= 0 && spot != null) {
             float up = smooth(into / (RinneHusk.LANDS - 6f)), down = Mth.clamp((into - RinneHusk.LANDS + 5) / 5f, 0, 1), back = ease(RinneHusk.LANDS + 12, RinneHusk.LANDS + 32, into);
-            Vector3f high = new Vector3f(Mth.lerp(0.5f, rest.x, spot.x) * 1.15f, 196, -58), to = new Vector3f(spot.x, spot.y + 12, spot.z + 24);
+            Vector3f high = new Vector3f(Mth.lerp(0.5f, rest.x, spot.x) * 1.15f, 214 + rest.y * 0.9f, -58), to = new Vector3f(spot.x, spot.y + 13, spot.z + 40);
             Vector3f at = new Vector3f(rest).lerp(high, up).lerp(to, down * down);
             return at.lerp(rest, back).add(0, 26 * Mth.sin(back * Mth.PI), 0);
         }
         return rest;
     }
 
-    /** Upper arm and forearm so that the wrist is at {@code to}, the elbow out and back, and the hand flat on the land. */
-    private static void arm(Rig rig, int side, Matrix4f out, Vector3f to, float age, float gone) {
-        if (to == null) {
-            to = new Vector3f(WRIST[side]).add(0, -DEEP, 0);
-        }
-        Vector3f want = out.transformPosition(new Vector3f(to).div(16)).mul(16), shoulder = SHOULDER[side];
-        Vector3f upper = new Vector3f(ELBOW[side]).sub(shoulder), fore = new Vector3f(WRIST[side]).sub(ELBOW[side]), way = new Vector3f(want).sub(shoulder);
-        float a = upper.length(), b = fore.length(), d = Mth.clamp(way.length(), Math.abs(a - b) + 4, a + b - 1);
+    /** Where an ankle is. While the body is in the ground the legs hang under it; then one foot after the other comes up and out. */
+    private static Vector3f foot(int side, float age, float low, float up, float carried, float lifted) {
+        Vector3f under = new Vector3f(ANKLE[side]).add(0, low + 8, 10), sits = new Vector3f(SOLE[side]), stands = new Vector3f(ANKLE[side]);
+        float begins = RinneHusk.HEAD - 40 + 16 * side, out = ease(begins, begins + 30, age);
+        Vector3f at = under.lerp(sits, out).add(0, 70 * Mth.sin(out * Mth.PI), 0);
+        float first = ease(0.10f + 0.18f * side, 0.38f + 0.18f * side, up); // to stand it draws its feet in, one, then the other
+        at.lerp(stands, first).add(0, 16 * Mth.sin(first * Mth.PI), 0);
+        return at.add((side == 0 ? 3 : -3) * up, 34 * lifted, -carried);
+    }
+
+    /** Two bones so that their end is at {@code to} (over the ground); {@code pole}: where the joint between them points. Returns how the lower one lies in the end. */
+    private static Quaternionf reach(Rig rig, String upperName, String lowerName, Vector3f from, Vector3f joint, Vector3f end, Vector3f want, Vector3f pole) {
+        Vector3f upper = new Vector3f(joint).sub(from), lower = new Vector3f(end).sub(joint), way = new Vector3f(want).sub(from);
+        float a = upper.length(), b = lower.length(), d = Mth.clamp(way.length(), Math.abs(a - b) + 4, a + b - 0.6f);
         way.normalize();
         float along = (a * a - b * b + d * d) / (2 * d), high = Mth.sqrt(Math.max(0, a * a - along * along));
-        Vector3f pole = new Vector3f(side == 0 ? 1 : -1, 0.15f, 0.55f);
         pole.sub(new Vector3f(way).mul(pole.dot(way))).normalize();
-        Vector3f elbow = new Vector3f(way).mul(along).add(new Vector3f(pole).mul(high)), wrist = new Vector3f(way).mul(d);
-        Quaternionf first = new Quaternionf().rotationTo(upper, elbow);
-        Quaternionf both = new Quaternionf().rotationTo(first.transform(new Vector3f(fore)), new Vector3f(wrist).sub(elbow)).mul(first);
-        rig.aim(rig.bone("arm_" + SIDE[side]), first);
-        rig.aim(rig.bone("fore_" + SIDE[side]), new Quaternionf(first).conjugate().mul(both));
-        Quaternionf flat = out.getNormalizedRotation(new Quaternionf()); // as the ground lies
-        float lifted = Mth.clamp((to.y - WRIST[side].y) / 90f, 0, 1);
-        flat.rotateX(-0.75f * lifted); // hanging from the wrist while it is up
-        rig.aim(rig.bone("hand_" + SIDE[side]), new Quaternionf(both).conjugate().mul(flat));
-        for (int f = 0; f < 4; f++) {
-            rig.turn(rig.bone("finger_" + SIDE[side] + f), -0.35f * lifted, 0, 0);
+        Vector3f middle = new Vector3f(way).mul(along).add(new Vector3f(pole).mul(high)), far = new Vector3f(way).mul(d);
+        Quaternionf first = new Quaternionf().rotationTo(upper, middle);
+        Quaternionf both = new Quaternionf().rotationTo(first.transform(new Vector3f(lower)), new Vector3f(far).sub(middle)).mul(first);
+        rig.aim(rig.bone(upperName), first);
+        rig.aim(rig.bone(lowerName), new Quaternionf(first).conjugate().mul(both));
+        return both;
+    }
+
+    /** The elbow out and back; the hand flat on the land ({@code flat} 1), or hanging as the arm does (0). */
+    private static void arm(Rig rig, int side, Matrix4f out, Vector3f to, float flat) {
+        if (to == null) {
+            to = new Vector3f(PALM[side]).add(0, -DEEP, 40);
         }
+        Vector3f want = out.transformPosition(new Vector3f(to).div(16)).mul(16);
+        Quaternionf both = reach(rig, "arm_" + SIDE[side], "fore_" + SIDE[side], SHOULDER[side], ELBOW[side], WRIST[side], want, new Vector3f(side == 0 ? 1 : -1, 0.15f, 0.75f));
+        float up = Mth.clamp((to.y - PALM[side].y) / 90f, 0, 1);
+        Quaternionf lies = out.getNormalizedRotation(new Quaternionf()).rotateY((side == 0 ? -1 : 1) * 0.12f).rotateX(Mth.HALF_PI - 0.75f * up); // as the ground lies; hanging from the wrist while it is up
+        Quaternionf hand = new Quaternionf(both).slerp(lies, flat);
+        rig.aim(rig.bone("hand_" + SIDE[side]), new Quaternionf(both).conjugate().mul(hand));
+        float curl = Mth.lerp(flat, 0.26f, 0.10f + 0.30f * up);
+        for (int f = 0; f < 4; f++) {
+            rig.turn(rig.bone("finger_" + SIDE[side] + f), -curl * (1 + 0.12f * f) + 0.16f * flat * (1 - up), 0, (side == 0 ? 1 : -1) * (f - 1.5f) * 0.09f * flat);
+            rig.turn(rig.bone("tip_" + SIDE[side] + f), -curl * 1.3f - 0.14f * flat * (1 - up), 0, 0);
+        }
+    }
+
+    /** The knee forward and out, up beside the chest when it sits; the foot lies on the land, and its heel leaves first. */
+    private static void leg(Rig rig, int side, Matrix4f out, Vector3f to, float lifted, float carried) {
+        Vector3f want = out.transformPosition(new Vector3f(to).div(16)).mul(16);
+        Quaternionf both = reach(rig, "leg_" + SIDE[side], "shin_" + SIDE[side], HIP[side], KNEE[side], ANKLE[side], want, new Vector3f(side == 0 ? 0.30f : -0.30f, 0.55f, -1));
+        Quaternionf lies = out.getNormalizedRotation(new Quaternionf()).rotateY((side == 0 ? -1 : 1) * 0.14f).rotateX(-0.50f * lifted * Mth.clamp(0.4f - carried / 50f, 0, 1));
+        rig.aim(rig.bone("foot_" + SIDE[side]), new Quaternionf(both).conjugate().mul(lies));
     }
 
     // ---------------------------------------------------------------- its chains

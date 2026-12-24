@@ -98,6 +98,9 @@ public final class RinneNpcs {
         boolean six, moon, star, stands;
     }
 
+    /** In the data of a body that came with its own words. */
+    static final String OWN_WORDS = "noirm_own_words";
+
     private static final Map<LivingEntity, Mind> MINDS = Rinnegan.bodies();
 
     private RinneNpcs() {}
@@ -106,6 +109,11 @@ public final class RinneNpcs {
 
     public static boolean has(LivingEntity body) {
         return body instanceof SparringNinja && body.getPersistentData().contains(TAG);
+    }
+
+    /** Somebody who came with their own words (an owner of the rings with a name, a visitor of {@link RinneFate}): no everyday lines from them. */
+    public static boolean ownWords(LivingEntity body) {
+        return has(body) && kind(body) != Kind.WILD && kind(body) != Kind.CREW || body.getPersistentData().getBoolean(OWN_WORDS);
     }
 
     public static Kind kind(LivingEntity body) {
@@ -124,6 +132,10 @@ public final class RinneNpcs {
         ninja.getPersistentData().put(TAG, tag);
         ninja.getPersistentData().putBoolean(ROLLED, true);
         MINDS.remove(ninja);
+        if (kind == Kind.WILD) { // long and dark, with their own path's rings sewn in, whoever they are
+            RinneSix.dress(ninja, path);
+            ninja.setDropChance(net.minecraft.world.entity.EquipmentSlot.CHEST, 0.3f);
+        }
         apply(ninja);
     }
 
@@ -172,7 +184,7 @@ public final class RinneNpcs {
         }
         own.putBoolean(ROLLED, true);
         if (ninja.isResident() || ninja.leaderId() != null || ninja.getClass() != SparringNinja.class || ninja.isSimCopy() || own.getBoolean(WheelDead.NOBODY)
-                || com.noirm.bounty.Legendary.isLegendary(ninja) || TestWorld.isTestServer(ninja.getServer())) {
+                || com.noirm.bounty.Legendary.isLegendary(ninja) || TestWorld.isTestServer(ninja.getServer()) || !NoirmConfig.RINNEGAN.get().equals("normal")) {
             return;
         }
         if (chosen(com.noirm.bounty.NinjaClass.of(ninja), ninja.getRandom().nextFloat())) {
@@ -419,10 +431,28 @@ public final class RinneNpcs {
         }
     }
 
+    static boolean gathers(LivingEntity body) {
+        Mind mind = MINDS.isEmpty() || !has(body) ? null : MINDS.get(body);
+        return mind != null && mind.great >= 0 && body.level().getGameTime() - mind.great > 10;
+    }
+
+    /** They let go of what they were gathering, and it is this much. */
+    static float gave(LivingEntity body) {
+        Mind mind = MINDS.get(body);
+        if (mind != null) {
+            mind.great = -1;
+            mind.next = body.level().getGameTime() + 120;
+        }
+        return body instanceof SparringNinja ninja && kind(ninja) == Kind.MADARA ? 0.7f : 0.45f;
+    }
+
     /** Everything runs in on him, for four seconds. A blow hard enough lets it go to nothing. */
     private static void great(ServerLevel level, SparringNinja ninja, Mind mind, long now) {
         int t = (int) (now - mind.great);
         ninja.getNavigation().stop();
+        if (t % 10 == 0) {
+            RinneDread.under(level, ninja, ninja.position(), 40, 50);
+        }
         if (t % 8 == 0) {
             Rinnegan.ripple(level, ninja.getBoundingBox().getCenter(), 14f, 0.4f, 16, 0.5f + 0.7f * t / GATHERS, 0.9f, RinnePath.DEVA.color(), 0);
             Rinnegan.ripple(level, ninja.position().add(0, 0.1, 0), 16f, 0.6f, 16, 0.8f, 0.6f, RinnePath.DEVA.color(), RinnePackets.Ripple.FLAT | RinnePackets.Ripple.DUST);
@@ -487,6 +517,9 @@ public final class RinneNpcs {
         if (kind == Kind.NAGATO && target == null) {
             Player near = level.getNearestPlayer(ninja.getX(), ninja.getY(), ninja.getZ(), NEAR, p -> !p.isSpectator() && !((Player) p).isCreative());
             LivingEntity by = ninja.getLastHurtByMob();
+            if (near != null && RinneNagato.talks(level, ninja, near)) {
+                return null; // first he wants to know something
+            }
             target = near != null ? near : by != null && by.isAlive() && by.distanceTo(ninja) < 80 ? by : null;
             if (target != null) {
                 ninja.setTarget(target);
@@ -676,6 +709,13 @@ public final class RinneNpcs {
         if (event.getNewTarget() != null && event.getEntity() instanceof SparringNinja ninja && has(ninja)) {
             Kind kind = kind(ninja);
             if (kind == Kind.TEACHER || kind == Kind.STRANGER && event.getNewTarget() != ninja.getLastHurtByMob() && !(event.getNewTarget() instanceof net.minecraft.world.entity.monster.Monster)) {
+                event.setCanceled(true);
+            }
+        }
+        // and nobody who has eyes in their head starts one with them (or with somebody who is in the middle of a sentence)
+        if (event.getNewTarget() instanceof SparringNinja other && has(other) && event.getEntity() != other && event.getEntity().getLastHurtByMob() != other) {
+            Kind kind = kind(other);
+            if (kind == Kind.STRANGER || kind == Kind.TEACHER || kind == Kind.NAGATO && other.getTarget() == null) {
                 event.setCanceled(true);
             }
         }

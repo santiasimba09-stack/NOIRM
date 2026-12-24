@@ -2,6 +2,29 @@
 
 Newest first. One entry per working session or PR.
 
+## 2026-12-24 — The Rinnegan, polished (= v0.58.0) (branch `claude/project-thread-5to2jb`; protocol 73)
+
+One release from the owner's 97 answers after judging 0.57. Brief and as built: `WAVE_RINNEGAN_2.md`.
+
+- **You fly.** With the rings open, F lifts you off the ground: the hotbar becomes the paths, the two mouse buttons their two powers. The Warriors' arms
+  fold into jets.
+- **Mastery counts.** Five rings on every path, learned from whoever falls to it: a zombie gives nearly nothing, a legend a lot.
+- **A screen of its own (P):** choose which beaten ninja stand up and on which path, a guide to every key, the beasts, your deeds.
+- **The great push** tears roofs and trees off the ground while it gathers, goes quiet for one second, and leaves dead land with a name on the map. People
+  look up, cry out and run. Two pushes that meet lean on each other.
+- **The six** are ash-grey, in long coats, with black rods through them. **The beasts** are as high as houses with a second skill each. **Utsuro** is a
+  starved wooden colossus that claws its way out and walks. **The shadows** are you in black and white, and take orders.
+- **The Hungry** have ghost jaws and light under the skin; **the People** show pictures of a past and let you keep a soul as a lamp; **the Judged** ask
+  "Guilty?" and you answer; a warm bell can stay at your home.
+- **A moon can stay in the sky,** with a garden on it that you can go to. A star that meets a moon breaks it. **Star metal** lies in the craters: swords,
+  tools and an armour.
+- **The world answers:** village leaders come down to talk, beaten villages pay, hunters, revenge, an eye thief at night, challengers with a letter, Madara
+  once at a dark noon, Nagato who talks first, the stranger's one question, the Sage who comes back, a shrine, children who play you.
+- **Sound:** a new push, bell and opening, two drums and one low voice.
+- **Settings:** `eyes.rinnegan` (normal, one, off), `eyes.rinneganVisitors`.
+- **Fixed:** the game stuttered when a star, a moon or Utsuro was out; a whole village that ran was slow; villages didn't notice you on a dirt road; passing
+  ninja picked fights with people who were only talking.
+
 ## 2026-12-24 — The Rinnegan, played as a normal player (= v0.57.1) (branch `claude/project-thread-5to2jb`; protocol stays 72)
 
 Every power played again in survival, in the streets of the Hidden Leaf. What went wrong there and is fixed:

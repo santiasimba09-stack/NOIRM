@@ -115,6 +115,7 @@ public class HairLayer<T extends LivingEntity, M extends HumanoidModel<T>> exten
             ax = Mth.clamp(ax, -0.5f, 1.2f);
             ay = -head.yRot * 0.85f;
         }
+        float rise = com.noirm.client.rinnegan.HungerView.rise(entity); // more chakra than a body holds lifts it
         poseStack.pushPose();
         toHead(poseStack, getParentModel());
         if (cover == Cover.SQUASH) {
@@ -124,7 +125,7 @@ public class HairLayer<T extends LivingEntity, M extends HumanoidModel<T>> exten
             poseStack.translate(0, 5f / 16f, 0);
         }
         VertexConsumer consumer = buffers.getBuffer(RenderType.entityCutoutNoCull(texture));
-        draw(poseStack, consumer, mesh, light, LivingEntityRenderer.getOverlayCoords(entity, 0f), ax, ay, cover == Cover.CROWN);
+        draw(poseStack, consumer, mesh, light, LivingEntityRenderer.getOverlayCoords(entity, 0f), ax, ay, cover == Cover.CROWN, rise, ageInTicks);
         poseStack.popPose();
     }
 
@@ -142,7 +143,7 @@ public class HairLayer<T extends LivingEntity, M extends HumanoidModel<T>> exten
     }
 
     private static void draw(PoseStack poseStack, VertexConsumer consumer, Mesh mesh, int light, int overlay, float ax, float ay,
-                             boolean hangingOnly) {
+                             boolean hangingOnly, float rise, float time) {
         Matrix4f pose = poseStack.last().pose();
         Matrix3f normal = poseStack.last().normal();
         float[] d = mesh.data();
@@ -166,7 +167,7 @@ public class HairLayer<T extends LivingEntity, M extends HumanoidModel<T>> exten
                     float rx = x - px;
                     float ry = y - py;
                     float rz = z - pz;
-                    float a = ax * k;
+                    float a = rise <= 0f ? ax * k : Mth.lerp(rise, ax * k, (2.1f + 0.16f * Mth.sin(time * 0.35f + px * 40f + py * 25f)) * d[i + 9]);
                     float c = Mth.cos(a);
                     float s = Mth.sin(a);
                     float ny = ry * c - rz * s;
@@ -179,6 +180,11 @@ public class HairLayer<T extends LivingEntity, M extends HumanoidModel<T>> exten
                     x = px + nx;
                     y = py + ny;
                     z = pz + nz;
+                }
+                if (rise > 0f) { // and what doesn't hang stands up
+                    float tip = d[i + 9] * rise;
+                    y -= tip * (0.085f + 0.022f * Mth.sin(time * 0.5f + d[i + 11] * 50f + z * 30f));
+                    x += tip * 0.012f * Mth.sin(time * 0.41f + z * 40f);
                 }
                 pose.transformPosition(x, y, z, POS);
                 normal.transform(d[i + 5], d[i + 6], d[i + 7], NRM);

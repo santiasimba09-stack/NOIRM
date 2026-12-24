@@ -340,7 +340,59 @@ def bell_warm():
     save("bell_warm", a)
 
 
-ALL = {"bell_warm": bell_warm, "arm_metal": arm_metal, "bell": bell, "bell_eyes": bell_eyes, "bell_runes": bell_runes, "bell_in": bell_in}
+
+# Where the black rods of each of the six go into the face (0-8 across from their right, 0-8 down): SixLayer.FACE has the same places.
+FACES = {
+    "deva": [(1.0, 5.2), (1.0, 6.2), (7.0, 5.2), (7.0, 6.2), (4.0, 7.4), (4.0, 1.2)],
+    "asura": [(2.4, 1.6), (5.6, 1.6), (0.6, 6.6), (7.4, 6.6), (4.0, 7.2)],
+    "animal": [(1.2, 5.0), (0.8, 5.9), (6.8, 5.0), (7.2, 5.9), (3.0, 2.2), (5.0, 2.2)],
+    "preta": [(2.6, 6.2), (3.3, 6.2), (4.0, 6.2), (4.7, 6.2), (5.4, 6.2)],
+    "human": [(4.0, 0.9), (4.0, 1.9), (0.5, 3.0), (7.5, 3.0), (2.4, 6.8), (5.6, 6.8)],
+    "naraka": [(2.6, 1.0), (5.4, 1.0), (4.0, 2.2), (2.2, 6.9), (5.8, 6.9), (4.0, 7.5)],
+}
+
+
+def six():
+    """Over the skin of whoever is held up by black rods, 256 x 256 over a player's skin: grey, see-through, dark round the eyes, veins, a bruise
+    round every hole. One for each path."""
+    for n, (path, holes) in enumerate(FACES.items()):
+        rng = np.random.default_rng(580 + n)
+        size, k = 256, 4
+        img = np.zeros((size, size, 4))
+        tone = 0.86 + 0.20 * noise(rng, size, size, 16) + 0.10 * noise(rng, size, size, 4)
+        img[..., :3] = rgb(0xAAA4AE) * tone[..., None]
+        img[..., 3] = 214
+        veins = np.zeros((size, size))
+        for _ in range(130):  # thin dark lines that wander and fork
+            x, y, a = rng.random() * size, rng.random() * size, rng.random() * 6.28
+            for step in range(int(10 + 26 * rng.random())):
+                a += (rng.random() - 0.5) * 0.9
+                x, y = (x + np.cos(a)) % size, (y + np.sin(a)) % size
+                veins[int(y), int(x)] = max(veins[int(y), int(x)], 0.65 - step * 0.014)
+        img[..., :3] = img[..., :3] * (1 - veins[..., None] * 0.55) + rgb(0x3A2E52) * (veins[..., None] * 0.55)
+        fy, fx = np.mgrid[0:8 * k, 0:8 * k]
+        u, v = (fx + 0.5) / k, (fy + 0.5) / k
+        face = img[8 * k:16 * k, 8 * k:16 * k]
+        dark = np.zeros_like(u)
+        for ex in (2.1, 5.9):  # the eyes lie deep
+            dark = np.maximum(dark, 0.72 * np.exp(-(((u - ex) / 1.35) ** 2 + ((v - 4.3) / 1.0) ** 2)))
+        for ex in (0.9, 7.1):  # no cheeks left
+            dark = np.maximum(dark, 0.42 * np.exp(-(((u - ex) / 0.9) ** 2 + ((v - 6.1) / 1.2) ** 2)))
+        for hx_, hy in holes:
+            dark = np.maximum(dark, 0.85 * np.exp(-(((u - hx_) ** 2 + (v - hy) ** 2) / 0.22)))
+        mouth = (abs(v - 6.35) < 0.14) & (abs(u - 4) < 1.25)
+        dark[mouth] = np.maximum(dark[mouth], 0.8)
+        face[..., :3] = face[..., :3] * (1 - dark[..., None]) + rgb(0x1E1628) * dark[..., None]
+        face[..., 3] = 214 + 30 * dark
+        img[0:8 * k, 0:64 * k, 3] = 0  # their own hair stays theirs: not the top, the back, nor under it at the sides
+        img[8 * k:16 * k, 24 * k:64 * k, 3] = 0
+        img[8 * k:11 * k, 0:24 * k, 3] *= np.linspace(0, 1, 3 * k)[:, None] ** 0.6
+        for x, y, w, h in ((0, 32, 56, 16), (0, 48, 16, 16), (48, 48, 16, 16)):  # nothing on what is worn over the skin
+            img[y * k:(y + h) * k, x * k:(x + w) * k, 3] = 0
+        save("six_" + path, img)
+
+
+ALL = {"bell_warm": bell_warm, "arm_metal": arm_metal, "bell": bell, "bell_eyes": bell_eyes, "bell_runes": bell_runes, "bell_in": bell_in, "six": six}
 
 if __name__ == "__main__":
     for name in sys.argv[1:] or ALL:

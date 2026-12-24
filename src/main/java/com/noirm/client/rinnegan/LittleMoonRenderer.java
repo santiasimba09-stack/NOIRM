@@ -86,7 +86,9 @@ public class LittleMoonRenderer extends EntityRenderer<LittleMoon> {
         Vec3 at = moon.middle(partial).subtract(drawn), eye = entityRenderDispatcher.camera.getPosition().subtract(moon.middle(partial));
         pose.pushPose();
         pose.translate(at.x, at.y, at.z);
-        if (phase == LittleMoon.Phase.FALL) {
+        if (phase == LittleMoon.Phase.RISE) {
+            rising(moon, pose, buffers, age, time, eye);
+        } else if (phase == LittleMoon.Phase.FALL) {
             falling(moon, pose, buffers, age, time);
         } else {
             float in = phase == LittleMoon.Phase.SEED ? Mth.clamp(age / 8f, 0f, 1f) : 1f;
@@ -194,28 +196,58 @@ public class LittleMoonRenderer extends EntityRenderer<LittleMoon> {
 
     // ---------------------------------------------------------------- it falls
 
-    private static void falling(LittleMoon moon, PoseStack pose, MultiBufferSource buffers, float age, float time) {
-        float t = Mth.clamp(age / moon.falls(), 0f, 1f), r = moon.radius();
-        RinnePackets.Mass mass = MADE.get(moon.getId());
-        if (mass != null) {
-            VertexBuffer mesh = MESHES.computeIfAbsent(moon.getId(), id -> build(moon, mass));
-            if (buffers instanceof MultiBufferSource.BufferSource source) {
-                source.endBatch();
-            }
-            RenderType type = RenderType.entityCutout(TextureAtlas.LOCATION_BLOCKS);
+    /** It leaves: the same mesh, paler and paler, with rings of light that fall away under it. */
+    private static void rising(LittleMoon moon, PoseStack pose, MultiBufferSource buffers, float age, float time, Vec3 eye) {
+        float t = Mth.clamp(age / LittleMoon.LEAVES, 0f, 1f), r = moon.radius(), shakes = Mth.clamp(1 - age / 18f, 0f, 1f);
+        pose.pushPose();
+        pose.translate(0.12f * shakes * Mth.sin(time * 5.3f), 0.1f * shakes * Mth.sin(time * 6.1f), 0.12f * shakes * Mth.cos(time * 4.7f));
+        mesh(moon, pose, buffers, 34 * t * t, 0f);
+        pose.popPose();
+        VertexConsumer glow = buffers.getBuffer(RenderType.lightning());
+        pose.pushPose(); // a light grows behind it
+        pose.mulPose(entityFacing(eye));
+        pose.translate(0, 0, -r * 1.02f);
+        ring(glow, pose.last().pose(), r * 0.8f, r * (1.5f + 1.2f * t), 0xE9E0FF, 0.75f * t, 0x8A74F0, 0f);
+        pose.popPose();
+        for (int k = 0; k < 6; k++) {
+            float f = Mth.frac(time * 0.024f + k / 6f), down = r * (0.9f + 5f * f), wide = r * (1f - 0.55f * f);
             pose.pushPose();
-            pose.mulPose(Axis.YP.rotationDegrees(26 * t * t));
-            pose.mulPose(Axis.ZP.rotationDegrees(17 * t * t));
-            type.setupRenderState();
-            float clear = RenderSystem.getShaderFogStart();
-            RenderSystem.setShaderFogStart(Float.MAX_VALUE); // the mesh is in its own space: fog would be measured from its middle
-            mesh.bind();
-            mesh.drawWithShader(new Matrix4f(RenderSystem.getModelViewMatrix()).mul(pose.last().pose()), RenderSystem.getProjectionMatrix(), RenderSystem.getShader());
-            VertexBuffer.unbind();
-            RenderSystem.setShaderFogStart(clear);
-            type.clearRenderState();
+            pose.translate(0, -down, 0);
+            pose.mulPose(Axis.XP.rotationDegrees(90));
+            float a = 0.6f * Mth.sin(f * Mth.PI) * Mth.clamp(age / 14f, 0f, 1f);
+            ring(glow, pose.last().pose(), wide, wide * 1.06f, 0xFFFFFF, a, 0xB9A4FF, 0f);
+            ring(glow, pose.last().pose(), wide * 0.86f, wide, 0xB9A4FF, 0f, 0xE9E0FF, a * 0.6f);
             pose.popPose();
         }
+    }
+
+    private static void mesh(LittleMoon moon, PoseStack pose, MultiBufferSource buffers, float turn, float tilt) {
+        RinnePackets.Mass mass = MADE.get(moon.getId());
+        if (mass == null) {
+            return;
+        }
+        VertexBuffer mesh = MESHES.computeIfAbsent(moon.getId(), id -> build(moon, mass));
+        if (buffers instanceof MultiBufferSource.BufferSource source) {
+            source.endBatch();
+        }
+        RenderType type = RenderType.entityCutout(TextureAtlas.LOCATION_BLOCKS);
+        pose.pushPose();
+        pose.mulPose(Axis.YP.rotationDegrees(turn));
+        pose.mulPose(Axis.ZP.rotationDegrees(tilt));
+        type.setupRenderState();
+        float clear = RenderSystem.getShaderFogStart();
+        RenderSystem.setShaderFogStart(Float.MAX_VALUE); // the mesh is in its own space: fog would be measured from its middle
+        mesh.bind();
+        mesh.drawWithShader(new Matrix4f(RenderSystem.getModelViewMatrix()).mul(pose.last().pose()), RenderSystem.getProjectionMatrix(), RenderSystem.getShader());
+        VertexBuffer.unbind();
+        RenderSystem.setShaderFogStart(clear);
+        type.clearRenderState();
+        pose.popPose();
+    }
+
+    private static void falling(LittleMoon moon, PoseStack pose, MultiBufferSource buffers, float age, float time) {
+        float t = Mth.clamp(age / moon.falls(), 0f, 1f), r = moon.radius();
+        mesh(moon, pose, buffers, 26 * t * t, 17 * t * t);
         // the air burns under it
         Vec3 way = moon.to().subtract(moon.middle(0f));
         Vec3 dir = way.lengthSqr() < 0.01 ? new Vec3(0, -1, 0) : way.normalize();

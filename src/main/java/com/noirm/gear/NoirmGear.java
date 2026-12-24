@@ -146,6 +146,8 @@ public final class NoirmGear {
     // Aburame: long high-collared coats, the hood with dark glasses, the glasses
     public static final RegistryObject<Item> ABURAME_COAT = piece("aburame_coat", GearMaterial.PADDED, ArmorItem.Type.CHESTPLATE, "aburame_coat");
     public static final RegistryObject<Item> ABURAME_FIELD_COAT = piece("aburame_field_coat", GearMaterial.PADDED, ArmorItem.Type.CHESTPLATE, "aburame_field_coat");
+    /** The one coat of everybody with rings in their eyes; {@link WheelCoatItem} knows whose path it is. */
+    public static final RegistryObject<Item> WHEEL_COAT = ITEMS.register("wheel_coat", () -> new WheelCoatItem(new Item.Properties().fireResistant().rarity(net.minecraft.world.item.Rarity.RARE)));
     public static final RegistryObject<Item> ABURAME_HOOD = mask("aburame_hood", GearMaterial.CLOTH);
     public static final RegistryObject<Item> ABURAME_GLASSES = piece("aburame_glasses", GearMaterial.CLOTH, ArmorItem.Type.HELMET, "aburame_glasses");
     // Senju: red-plated warring-states armour (chest and shoulder plates, thigh plates) and a lighter robe

@@ -100,9 +100,10 @@ public final class RinneOuter implements PathArt {
             } else if (at == null) {
                 Rinnegan.tell(player, "message.noirm.rinnegan.husk_room");
             } else if (!data.tryConsumeChakra(data.getMaxChakra() * HUSK_SHARE)) {
-                Rinnegan.tell(player, "message.noirm.no_chakra");
+                Rinnegan.tell(player, "message.noirm.jutsu.no_chakra");
             } else {
                 RinneHusk.call(player, at, Rinnegan.power(player));
+                RinneArts.quiet(player, 110);
                 HUSKS.put(player.getUUID(), level.getGameTime() + RinneHusk.WAKES + RinneHusk.SITS + Math.round(HUSK_REST * Rinnegan.restScale(data.eyes().rinne())));
                 RinneArts.spent(player, data, RinnePath.OUTER, 1, 0, 6);
             }
@@ -117,19 +118,31 @@ public final class RinneOuter implements PathArt {
 
     private static void rod(ServerPlayer player, ShinobiData data) {
         if (!data.tryConsumeChakra(ROD_COST)) {
-            Rinnegan.tell(player, "message.noirm.no_chakra");
+            Rinnegan.tell(player, "message.noirm.jutsu.no_chakra");
             return;
         }
-        throwRod(eyes(player), Rinnegan.power(player));
+        LivingEntity by = eyes(player);
+        throwRod(by, Rinnegan.power(player));
+        if (RinneMastery.rings(data.eyes().rinne(), RinnePath.OUTER) >= 1) { // two more, a breath later and from the other side
+            RinneClock.later(player.serverLevel(), 2, () -> fly(by, Rinnegan.power(player), -0.45, 0.10));
+            RinneClock.later(player.serverLevel(), 4, () -> fly(by, Rinnegan.power(player), 0.75, 0.25));
+        }
         RinneArts.spent(player, data, RinnePath.OUTER, 0, ROD_REST, player.getRandom().nextInt(3) == 0 ? 1 : 0);
     }
 
     /** For anyone with these eyes. */
     static void throwRod(LivingEntity by, float power) {
         RinneArts.pose(by, "rod", 14);
+        fly(by, power, 0.3, -0.25);
+    }
+
+    private static void fly(LivingEntity by, float power, double aside, double over) {
+        if (!by.isAlive()) {
+            return;
+        }
         LivingEntity prey = RinneArms.aimed(by, 48);
         Vec3 look = by.getLookAngle(), side = look.cross(new Vec3(0, 1, 0)).normalize();
-        Vec3 from = by.getEyePosition().add(look.scale(0.7)).add(side.scale(0.3)).add(0, -0.25, 0);
+        Vec3 from = by.getEyePosition().add(look.scale(0.7)).add(side.scale(aside)).add(0, over, 0);
         Vec3 to = prey != null ? prey.getBoundingBox().getCenter().add(prey.getDeltaMovement().multiply(1, 0, 1).scale(prey.distanceTo(by) / RinneRod.SPEED)) : RinneArts.aim(by, 60);
         RinneRod.fly(by, from, to.subtract(from).normalize(), power);
         RinneArts.sound((ServerLevel) by.level(), by.position(), com.noirm.sound.NoirmSounds.RINNE_ROD.get(), 0.9f, 1.2f);
@@ -151,7 +164,8 @@ public final class RinneOuter implements PathArt {
         }
         WheelDead.Dead one = RinneReturn.looked(eyes(player), round);
         if (one == null && round.size() >= MANY) {
-            if (data.getChakra() < data.getMaxChakra() * FULL) {
+            boolean half = RinneMastery.rings(data.eyes().rinne(), RinnePath.OUTER) >= 4; // the fourth ring: half of it is enough
+            if (data.getChakra() < data.getMaxChakra() * (half ? 0.5f : FULL)) {
                 Rinnegan.tell(player, "message.noirm.rinnegan.all_needs", round.size());
                 return;
             }
@@ -162,7 +176,7 @@ public final class RinneOuter implements PathArt {
                 return;
             }
             ASKED.remove(player.getUUID());
-            data.setChakra(0);
+            data.setChakra(half ? data.getChakra() - data.getMaxChakra() * 0.5f : 0);
             RinneReturn.everybody(player, round);
             RinneArts.spent(player, data, RinnePath.OUTER, 1, ALL_REST, 10);
             return;
@@ -171,7 +185,7 @@ public final class RinneOuter implements PathArt {
             one = round.get(0);
         }
         if (!data.tryConsumeChakra(data.getMaxChakra() * ONE_SHARE)) {
-            Rinnegan.tell(player, "message.noirm.no_chakra");
+            Rinnegan.tell(player, "message.noirm.jutsu.no_chakra");
             return;
         }
         RinneArts.pose(player, "bring", 60);

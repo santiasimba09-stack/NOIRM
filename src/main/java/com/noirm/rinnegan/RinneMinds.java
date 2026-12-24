@@ -57,16 +57,23 @@ public final class RinneMinds implements PathArt {
     /** What a great one loses, and what is left of blows between a reader and whoever they have read. */
     static final float GREAT_LOSS = 1f / 3f, KNOWS = 1.25f, KNOWN = 0.75f;
 
+    /** What is in a head: the lines as they come, a picture out of their past ({@code gen_past.py}), and where something is buried (null: nothing is). */
+    record Page(List<Component> lines, int picture, BlockPos hidden) {}
+
     private static final class Grip {
         final LivingEntity body;
         final int which;
-        final List<Component> lines;
+        final Page page;
         int told;
 
-        Grip(LivingEntity body, int which, List<Component> lines) {
+        Grip(LivingEntity body, int which, Page page) {
             this.body = body;
             this.which = which;
-            this.lines = lines;
+            this.page = page;
+        }
+
+        RinnePackets.Mind said(boolean over) {
+            return new RinnePackets.Mind(body.getId(), List.copyOf(page.lines.subList(0, told)), told == 0 ? -1 : page.picture, over);
         }
     }
 
@@ -78,7 +85,10 @@ public final class RinneMinds implements PathArt {
 
     @Override
     public boolean press(ServerPlayer player, ShinobiData data, int which) {
-        LivingEntity body = RinneArts.looked(player, REACH);
+        LivingEntity body = which == 1 && player.isShiftKeyDown() ? null : RinneArts.looked(player, REACH);
+        if (which == 1 && (player.isShiftKeyDown() || body == null && RinneArts.looked(player, CALLS) == null) && RinneSouls.wake(player, data)) { // nobody there: one of the lamps is somebody again
+            return false;
+        }
         if (body == null) { // too far for a hand: they come to it, unless they are as big as a house
             body = RinneArts.looked(player, CALLS);
             body = body != null && body.getBbWidth() * body.getBbHeight() > 6f ? null : body;
@@ -88,10 +98,10 @@ public final class RinneMinds implements PathArt {
             return false;
         }
         if (!data.tryConsumeChakra(which == 0 ? READ_COST : SOUL_COST)) {
-            Rinnegan.tell(player, "message.noirm.no_chakra");
+            Rinnegan.tell(player, "message.noirm.jutsu.no_chakra");
             return false;
         }
-        GRIPS.put(player.getUUID(), new Grip(body, which, which == 0 ? think(player, body) : List.of()));
+        GRIPS.put(player.getUUID(), new Grip(body, which, which == 0 ? think(player, body) : new Page(List.of(), -1, null)));
         ServerLevel level = player.serverLevel();
         RinneArts.pose(player, which == 0 ? "read" : "soul", WHOLE + 10);
         CombatSystem.stun(body, WHOLE + 14);
@@ -103,12 +113,17 @@ public final class RinneMinds implements PathArt {
         }
         if (which == 0) {
             RinneArts.sound(level, body.position(), NoirmSounds.RINNE_TURN.get(), 0.7f, 1.3f);
-            NoirmNetwork.sendToPlayer(player, new RinnePackets.Mind(body.getId(), List.of(), false));
+            NoirmNetwork.sendToPlayer(player, new RinnePackets.Mind(body.getId(), List.of(), -1, false));
         } else {
             RinneArts.sound(level, body.position(), NoirmSounds.RINNE_SOUL.get(), 1.5f, 1f);
             Rinnegan.near(level, body.position(), 96, new RinnePackets.Soul(body.getId(), player.getId(), RinnePackets.Soul.PULLS));
         }
         return true;
+    }
+
+    /** Ticks for each of the four things a mind tells, or each quarter of a soul: half as long with the second ring (minds) and the fourth (souls). */
+    private static int second(ServerPlayer player, int which) {
+        return RinneMastery.has(player, RinnePath.HUMAN, which == 0 ? 2 : 4) ? SECOND / 2 : SECOND;
     }
 
     /** Through the air, to the hand. */
@@ -136,6 +151,7 @@ public final class RinneMinds implements PathArt {
             return false;
         }
         ServerLevel level = player.serverLevel();
+        int second = second(player, which), whole = second * 4;
         if (ticks <= COMES && far > HAND + 0.6) {
             comes(grip.body, player);
         } else {
@@ -149,15 +165,15 @@ public final class RinneMinds implements PathArt {
             RinneArts.sound(level, grip.body.position(), NoirmSounds.RINNE_HEART.get(), 0.9f, 0.85f + 0.5f * ticks / WHOLE);
         }
         if (which == 0) {
-            if (ticks % SECOND == 0 && grip.told < grip.lines.size()) {
+            if (grip.told < grip.page.lines.size() && ticks * grip.page.lines.size() >= whole * (grip.told + 1)) { // evenly over the four seconds
                 grip.told++;
                 RinneArts.sound(level, grip.body.position(), NoirmSounds.RINNE_BRUSH.get(), 1.1f, 0.95f + 0.05f * grip.told);
-                NoirmNetwork.sendToPlayer(player, new RinnePackets.Mind(grip.body.getId(), List.copyOf(grip.lines.subList(0, grip.told)), false));
+                NoirmNetwork.sendToPlayer(player, grip.said(false));
             }
         } else if (ticks % 10 == 0) {
             Rinnegan.ripple(level, grip.body.getBoundingBox().getCenter(), 2.6f, 0.2f, 9, 0.35f + 0.5f * ticks / WHOLE, 0.4f, RinnePath.HUMAN.color(), 0);
         }
-        return ticks < WHOLE;
+        return ticks < whole;
     }
 
     @Override
@@ -166,13 +182,22 @@ public final class RinneMinds implements PathArt {
         if (grip == null) {
             return;
         }
-        boolean whole = ticks >= WHOLE && grip.body.isAlive();
+        boolean whole = ticks >= second(player, which) * 4 && grip.body.isAlive();
         CombatSystem.clearStun(grip.body);
         if (which == 0) {
-            NoirmNetwork.sendToPlayer(player, new RinnePackets.Mind(grip.body.getId(), List.copyOf(grip.lines.subList(0, grip.told)), true));
+            NoirmNetwork.sendToPlayer(player, grip.said(true));
             RinneArts.pose(player, "rest", 8);
             if (whole) {
+                if (grip.page.hidden != null && !hasRead(player, grip.body)) {
+                    RinneSecrets.bury(player.serverLevel(), grip.page.hidden, player.getRandom());
+                }
                 read(player, grip.body);
+                if (RinneMastery.has(player, RinnePath.HUMAN, 5)) { // the last ring: whoever stands near thinks aloud too
+                    RinneArts.foes(player.serverLevel(), player, grip.body.position(), 8).stream().filter(e -> e != grip.body).limit(12).forEach(e -> {
+                        read(player, e);
+                        Rinnegan.ripple(player.serverLevel(), e.getEyePosition(), 1.6f, 0.2f, 12, 0.7f, 0.3f, RinnePath.HUMAN.color(), 0);
+                    });
+                }
             }
             RinneArts.pose(grip.body, "rest", 8);
             CombatSystem.stun(grip.body, whole ? 24 : 8);
@@ -197,7 +222,7 @@ public final class RinneMinds implements PathArt {
             return;
         }
         if (which == 0) {
-            NoirmNetwork.sendToPlayer(player, new RinnePackets.Mind(grip.body.getId(), List.copyOf(grip.lines.subList(0, grip.told)), true));
+            NoirmNetwork.sendToPlayer(player, grip.said(true));
         } else {
             Rinnegan.near(player.serverLevel(), grip.body.position(), 96, new RinnePackets.Soul(grip.body.getId(), player.getId(), RinnePackets.Soul.BACK));
         }
@@ -242,6 +267,10 @@ public final class RinneMinds implements PathArt {
             CombatSystem.stun(body, 60);
             return;
         }
+        RinneDeed.did(by, RinneDeed.SOULS, 1);
+        if (by instanceof ServerPlayer player) {
+            ShinobiCapability.get(player).ifPresent(data -> RinneSouls.keep(player, data, body.position()));
+        }
         Vfx.burst(level, Vfx.spark(0xCFE8FF, 0.12f, 24), heart, 24, body.getBbWidth() * 0.5, 0.08);
         by.heal(by.getMaxHealth() * 0.2f);
         if (by instanceof ServerPlayer player) {
@@ -256,6 +285,7 @@ public final class RinneMinds implements PathArt {
         List<UUID> readers = READ.computeIfAbsent(body, b -> new ArrayList<>());
         if (!readers.contains(by.getUUID())) {
             readers.add(by.getUUID());
+            RinneDeed.did(by, RinneDeed.READ, 1);
         }
     }
 
@@ -276,19 +306,23 @@ public final class RinneMinds implements PathArt {
         }
     }
 
-    /** What a hand on {@code body}'s head finds, in four lines; the last is a secret, and may be somewhere to go. */
-    static List<Component> think(ServerPlayer reader, LivingEntity body) {
+    /** What a hand on {@code body}'s head finds, line by line; the last is a secret, and may be somewhere to go. */
+    static Page think(ServerPlayer reader, LivingEntity body) {
         RandomSource same = RandomSource.create(body.getUUID().getLeastSignificantBits()); // the same body has the same secret every time
         List<Component> lines = new ArrayList<>();
+        BlockPos hidden = RinneSecrets.person(body) && !hasRead(reader, body) ? RinneSecrets.hides(reader.serverLevel(), body, RandomSource.create(same.nextLong())) : null;
+        int picture = body instanceof SparringNinja ? same.nextInt(8) : body instanceof AbstractVillager ? new int[] {2, 6, 7, 8, 9}[same.nextInt(5)] : body instanceof Player ? -1 : 10 + same.nextInt(2);
         if (body instanceof SparringNinja ninja) {
-            lines.add(ninja.clanId().isEmpty() ? line("who", ninja.getDisplayName()) : line("who_clan", ninja.getDisplayName(), clan(ninja.clanId())));
+            lines.add(ninja.clanId().isEmpty() ? line("who", ninja.getDisplayName()) : line("who_clan", ninja.getDisplayName(), clan(reader.serverLevel(), ninja.clanId())));
             lines.add(best(ninja.knownJutsu()));
             lines.add(home(reader, ninja, ninja.hasRestriction() ? ninja.getRestrictCenter() : null));
-            lines.add(secret(reader, ninja, same));
+            lines.add(same.nextInt(3) != 0 ? RinneSecrets.loves(reader, body, same) : RinneSecrets.fears(reader, body, same));
+            lines.add(RinneSecrets.opinion(reader, body));
+            lines.add(hidden != null ? buried(hidden) : secret(reader, ninja, same));
         } else if (body instanceof Player other) {
             ShinobiData data = ShinobiCapability.get(other).orElse(null);
             String clan = data == null || !data.identity().isAssigned() ? "" : data.identity().clanId();
-            lines.add(clan.isEmpty() ? line("who", other.getDisplayName()) : line("who_clan", other.getDisplayName(), clan(clan)));
+            lines.add(clan.isEmpty() ? line("who", other.getDisplayName()) : line("who_clan", other.getDisplayName(), clan(reader.serverLevel(), clan)));
             lines.add(data == null ? line("no_jutsu") : best(data.jutsu().known()));
             BlockPos bed = other instanceof ServerPlayer there ? there.getRespawnPosition() : null;
             lines.add(bed == null ? line("no_home") : where("sleeps", reader, bed));
@@ -297,23 +331,28 @@ public final class RinneMinds implements PathArt {
             lines.add(line("who", villager.getDisplayName()));
             lines.add(villager instanceof Villager one && one.getVillagerData().getLevel() > 2 ? line("trade_good") : line("trade_new"));
             lines.add(home(reader, villager, null));
-            lines.add(line("villager_" + same.nextInt(5)));
+            lines.add(same.nextInt(3) != 0 ? RinneSecrets.loves(reader, body, same) : RinneSecrets.fears(reader, body, same));
+            lines.add(RinneSecrets.opinion(reader, body));
+            lines.add(hidden != null ? buried(hidden) : line("villager_" + same.nextInt(5)));
         } else {
             lines.add(line("who", body.getDisplayName()));
             lines.add(line("beast_life", Mth.ceil(body.getHealth()), Mth.ceil(body.getMaxHealth())));
             lines.add(line("beast_" + same.nextInt(5)));
             lines.add(line("beast_last"));
         }
-        return lines;
+        return new Page(lines, picture, hidden);
+    }
+
+    private static Component buried(BlockPos at) {
+        return line("buried", at.getX(), at.getZ());
     }
 
     private static Component line(String key, Object... args) {
         return Component.translatable("mind.noirm." + key, args);
     }
 
-    private static Component clan(String id) {
-        String clan = id.substring(id.indexOf(':') + 1);
-        return Component.translatableWithFallback("clan.noirm." + clan, clan.isEmpty() ? clan : Character.toUpperCase(clan.charAt(0)) + clan.substring(1));
+    private static Component clan(ServerLevel level, String id) {
+        return com.noirm.clan.Bloodlines.clanName(level.getServer(), id);
     }
 
     private static Component best(Collection<ResourceLocation> known) {

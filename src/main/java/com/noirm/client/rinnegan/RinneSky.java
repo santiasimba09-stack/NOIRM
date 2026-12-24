@@ -32,7 +32,14 @@ public final class RinneSky {
     private static float much, before;
     private static Vec3 heart = Vec3.ZERO;
 
+    /** Ticks of a darkness that somebody brought with him. */
+    private static int dark;
+
     private RinneSky() {}
+
+    static void dark(int ticks) {
+        dark = ticks;
+    }
 
     @SubscribeEvent
     public static void skyTick(TickEvent.ClientTickEvent event) {
@@ -41,6 +48,9 @@ public final class RinneSky {
             return;
         }
         float want = 0f;
+        if (mc.level == null) {
+            dark = 0;
+        }
         if (mc.level != null && mc.player != null) {
             for (Entity e : mc.level.entitiesForRendering()) {
                 if (e instanceof LittleMoon moon && moon.distanceToSqr(mc.player) < 220 * 220) {
@@ -51,19 +61,27 @@ public final class RinneSky {
                         case GATHER -> 1f;
                         case WHOLE -> 0.30f;
                         case FALL -> 0.95f;
+                        case RISE -> 0.75f * Mth.clamp(1.3f - age / LittleMoon.LEAVES, 0f, 1f);
                     });
                 }
             }
-            for (Entity e : mc.level.entitiesForRendering()) { // the sky bends round a star that comes down
-                float shows = e instanceof RinneStar star && star.left(0f) > 0 ? star.shows(0f) * (0.42f + 0.33f * star.fallen(0f)) : 0f;
+            for (RinneStar star : StarView.stars(mc)) { // the sky bends round a star that comes down
+                float shows = star.left(0f) > 0 ? star.shows(0f) * (0.42f + 0.33f * star.fallen(0f)) : 0f;
                 if (shows > want) {
-                    heart = ((RinneStar) e).middle(0f);
+                    heart = star.middle(0f);
                     want = shows;
                 }
             }
             if (StarView.dusk() > want) {
                 want = StarView.dusk();
                 heart = StarView.heart();
+            }
+            if (dark > 0) {
+                dark--;
+                if (want < 0.97f) {
+                    want = 0.97f;
+                    heart = mc.player.getEyePosition().add(220, 900, -160);
+                }
             }
             float hush = ClientRinne.hush(0f);
             if (hush > want) {

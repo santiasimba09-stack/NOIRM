@@ -381,6 +381,21 @@ public final class Destruction {
         return true;
     }
 
+    /** Puts {@code block} where the great arts have torn up the land (rock laid bare, rubble, a lip): it stays, or goes again where scars heal. */
+    public static boolean lay(ServerLevel level, BlockPos pos, BlockState block) {
+        BlockState before = level.getBlockState(pos);
+        if (!enabled(level) || before.equals(block) || before.hasBlockEntity() || before.getDestroySpeed(level, pos) < 0) {
+            return false;
+        }
+        pos = pos.immutable();
+        if (scars(level)) {
+            forget(level, pos);
+        } else {
+            remember(level, pos, before, block, 1f);
+        }
+        return level.setBlock(pos, block, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+    }
+
     /**
      * What a jutsu of {@code nature} does to the ground where it lands: fire burns, explosions
      * blast craters, water douses, ice freezes, wind strips fragile things away.
