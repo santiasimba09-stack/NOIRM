@@ -305,6 +305,7 @@ public final class CharacterCreator {
             creator.setName(made.name());
             creator.setDream(made.dream());
             creator.setChildhood(made.childhood());
+            creator.setPicture(made.pose(), made.light());
         }
         setLook(player, data, look == null ? creator.look() : look);
         if (mode.genetics()) {
@@ -334,12 +335,12 @@ public final class CharacterCreator {
         creator.setMode(CreatorData.Mode.NONE);
         creator.clearRolls();
         com.noirm.progress.BeginningsTrigger.created(player); // "Path of the Shinobi"
-        if (mode == CreatorData.Mode.FIRST_JOIN) {
-            com.noirm.run.RunPackets.openCard(player); // the run card flips open
-        }
         data.markDirty();
         data.markPowersDirty();
         sendState(player, data);
+        if (mode.genetics()) { // your ninja card: in your bag, and on the screen
+            NoirmNetwork.sendToPlayer(player, new CreatorPackets.OpenCard(NinjaCardItem.issue(player).save(), true));
+        }
         return true;
     }
 

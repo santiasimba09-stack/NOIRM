@@ -72,6 +72,12 @@ public final class CreatorScreen extends Screen implements NoirmStyled {
     private float fade;
     private boolean leaving;
     private double ownScale;
+    /** Begun: the page has gone and the room waits for your card ({@code waited} ticks so far); then the card. */
+    private boolean begun;
+    private float waited;
+    private float gone;
+    private float stands;
+    private CardShow card;
 
     // the look
     private final Deque<PlayerLook> undone = new ArrayDeque<>();
@@ -253,11 +259,15 @@ public final class CreatorScreen extends Screen implements NoirmStyled {
             int cx = pageX() + pageW() / 2;
             shake = tier >= 3 ? 2f + tier * 1.4f : 0f;
             int colour = tier >= 4 ? 0xFFD060 : com.noirm.client.run.WorldTableSkin.TIER_INK[tier];
-            for (int i = 0; i < tier * 16; i++) {
-                float a = random.nextFloat() * Mth.TWO_PI;
-                float v = 1f + random.nextFloat() * (1.4f + tier * 0.5f);
-                sparks.add(new float[] {cx, 92, Mth.cos(a) * v * 1.7f, Mth.sin(a) * v - 0.6f, 26 + random.nextInt(34), random.nextFloat() < 0.3f ? 3 : 2, i % 4 == 0 ? 0xFFF4DC : colour});
-            }
+            burst(cx, 92, tier * 16, 1.4f + tier * 0.5f, colour);
+        }
+    }
+
+    private void burst(int x, int y, int many, float force, int colour) {
+        for (int i = 0; i < many; i++) {
+            float a = random.nextFloat() * Mth.TWO_PI;
+            float v = 1f + random.nextFloat() * force;
+            sparks.add(new float[] {x, y, Mth.cos(a) * v * 1.7f, Mth.sin(a) * v - 0.6f, 26 + random.nextInt(34), random.nextFloat() < 0.3f ? 3 : 2, i % 4 == 0 ? 0xFFF4DC : colour});
         }
     }
 
@@ -469,7 +479,31 @@ public final class CreatorScreen extends Screen implements NoirmStyled {
                 ? new CreatorPackets.Finish(draft().copy(), life.name.strip(), answers, life.dream, life.pose.key, dojo.light().key)
                 : new CreatorPackets.Finish(draft().copy()));
         ClientCreator.closed();
-        leave();
+        if (state.modeEnum().genetics()) {
+            begun = true;
+            wearClan();
+            look(new Parts.View(1f, 0.5f, 14f));
+            pose = Pose.STAND;
+            strike(Pose.SEALS);
+        } else {
+            leave();
+        }
+    }
+
+    /** The server has written your card: it comes flying out of the seals. */
+    public void reveal(com.noirm.creator.NinjaCard made) {
+        if (!begun) {
+            Minecraft.getInstance().setScreen(new NinjaCardScreen(made, true));
+            return;
+        }
+        if (card != null) {
+            card.release();
+        }
+        card = new CardShow(made, true);
+        card.onStamp = () -> {
+            shake = 7f;
+            burst(cardX(), height / 2, 90, 4.4f, 0xF0C868);
+        };
     }
 
     private void cancel() {
@@ -481,10 +515,15 @@ public final class CreatorScreen extends Screen implements NoirmStyled {
     }
 
     public void closeFromServer() {
-        leave();
+        if (!begun) {
+            leave();
+        }
     }
 
     private void leave() {
+        if (begun && !leaving) {
+            Waking.begin();
+        }
         leaving = true;
     }
 
@@ -502,6 +541,7 @@ public final class CreatorScreen extends Screen implements NoirmStyled {
         ownScale = scale;
         width = window.getGuiScaledWidth();
         height = window.getGuiScaledHeight();
+        stands = standsAt();
     }
 
     @Override
@@ -509,6 +549,10 @@ public final class CreatorScreen extends Screen implements NoirmStyled {
         Minecraft mc = Minecraft.getInstance();
         mc.getWindow().setGuiScale(mc.getWindow().calculateScale(mc.options.guiScale().get(), mc.isEnforceUnicode()));
         LookPictures.clear();
+        if (card != null) {
+            card.release();
+            card = null;
+        }
         ClientCreator.tryOn(null);
         if (mc.player != null) {
             HumanoidAnimator.forgetPlayer(mc.player.getId());
@@ -574,9 +618,17 @@ public final class CreatorScreen extends Screen implements NoirmStyled {
         return height - 32;
     }
 
-    /** Where you stand. */
+    /** Where you stand: left of the page, then in the middle of the room, then beside your card. */
     private int middle() {
-        return (68 + pageX()) / 2;
+        return Math.round(stands);
+    }
+
+    private float standsAt() {
+        return card != null ? width * 0.27f : begun ? width * 0.5f : (68 + pageX()) / 2f;
+    }
+
+    private int cardX() {
+        return Math.round(width * 0.63f);
     }
 
     private int floor() {
@@ -600,6 +652,14 @@ public final class CreatorScreen extends Screen implements NoirmStyled {
             yaw += Mth.wrapDegrees(yawTo - yaw) * ease;
         }
         pad.begin(g, font, mouseX, mouseY, dt);
+        if (begun) {
+            gone = Math.min(1f, gone + dt / 26f);
+            waited += dt;
+            if (card == null && waited > 60 * 8 && !leaving) { // the server never answered: into the world all the same
+                leave();
+            }
+        }
+        stands += (standsAt() - stands) * Math.min(1f, 0.07f * dt);
 
         int cx = middle();
         int floor = floor();
@@ -615,14 +675,25 @@ public final class CreatorScreen extends Screen implements NoirmStyled {
         RenderSystem.clear(GL11.GL_DEPTH_BUFFER_BIT, Minecraft.ON_OSX);
         dojo.air(g, cx, floor, Dojo.scale(width, height, cx), dt, true);
 
+        if (card != null) {
+            shown(g, mouseX, mouseY, dt);
+        }
+        if (gone >= 1f) {
+            sparks(g, dt);
+            g.pose().popPose();
+            veil(g);
+            pad.tips();
+            return;
+        }
         g.flush();
         g.fill(0, 0, width, 34, 0xD0100908);
         g.fillGradient(0, 34, width, 66, 0xD0100908, 0x00100908);
 
         // the page and what lies around it come in from the side
         float in = 1f - (1f - fade) * (1f - fade);
+        float off = gone * gone * (3f - 2f * gone);
         g.pose().pushPose();
-        g.pose().translate((1f - in) * 40, 0, 0);
+        g.pose().translate((1f - in) * 40 + off * (pageW() + 20), 0, 0);
         int px = pageX();
         int py = 8;
         int ph = trayY() - 14;
@@ -639,24 +710,47 @@ public final class CreatorScreen extends Screen implements NoirmStyled {
         }
         g.pose().popPose();
         g.pose().pushPose();
-        g.pose().translate((in - 1f) * 40, 0, 0);
+        g.pose().translate((in - 1f) * 40 - off * 90, 0, 0);
         if (page == null) {
             lookPage.rack(pad, 6, 50, floor - 34);
         } else if (!life.quick) {
             strip.draw(pad, 7, 50, floor - 36);
         }
         g.pose().popPose();
+        g.pose().pushPose();
+        g.pose().translate(0, -off * 60, 0);
         steps(g);
+        g.pose().translate(0, off * 110, 0);
         tray(g);
+        g.pose().popPose();
         sparks(g, dt);
         g.pose().popPose();
+        veil(g);
+        pad.tips();
+    }
+
+    private void veil(GuiGraphics g) {
         if (fade < 1f) {
             g.pose().pushPose();
             g.pose().translate(0, 0, 500);
             g.fill(0, 0, width, height, Desk.alpha(0x0C0706, 1f - fade));
             g.pose().popPose();
         }
-        pad.tips();
+    }
+
+    /** Your card, and what you can do with it before the world begins. */
+    private void shown(GuiGraphics g, int mx, int my, float dt) {
+        g.pose().pushPose();
+        g.pose().translate(0, 0, 350);
+        g.fillGradient(0, 0, width, height, 0x50100806, 0xA0100806);
+        int cy = (height - 28) / 2;
+        float in = Mth.clamp(waited / 40f, 0f, 1f);
+        Reel.rays(g, cardX(), cy, Math.round(520 * in), waited * 0.12f, Desk.alpha(0xF0C868, card.landed() ? 0.5f : 0.3f));
+        card.draw(g, cardX(), cy, Math.min(1.25f, (height - 42f) / CardPainter.H), mx, my, dt / 3f, 1f);
+        if (card.landed() && !leaving) {
+            NinjaCardScreen.buttons(pad, card, width / 2, height - 24, Component.translatable("card.noirm.begin"), "next", this::leave);
+        }
+        g.pose().popPose();
     }
 
     private void sparks(GuiGraphics g, float dt) {
@@ -859,6 +953,16 @@ public final class CreatorScreen extends Screen implements NoirmStyled {
         if (leaving) {
             return true;
         }
+        if (begun) {
+            if (card != null && gone >= 1f && !pad.click(x, y)) {
+                if (!card.landed()) {
+                    card.hurry();
+                } else if (card.over(x, y)) {
+                    card.flip();
+                }
+            }
+            return true;
+        }
         if (button == 0 && pad.click(x, y)) {
             return true;
         }
@@ -871,7 +975,7 @@ public final class CreatorScreen extends Screen implements NoirmStyled {
 
     @Override
     public boolean mouseDragged(double x, double y, int button, double dx, double dy) {
-        if (pad.drag(x)) {
+        if (begun || pad.drag(x)) {
             return true;
         }
         if (turning) {
@@ -891,6 +995,9 @@ public final class CreatorScreen extends Screen implements NoirmStyled {
 
     @Override
     public boolean mouseScrolled(double x, double y, double delta) {
+        if (begun) {
+            return true;
+        }
         if (onYou(x, y)) {
             zoomTo = Mth.clamp(zoomTo + (float) delta * 0.3f, 0.8f, 4.2f);
             return true;
@@ -908,6 +1015,16 @@ public final class CreatorScreen extends Screen implements NoirmStyled {
 
     @Override
     public boolean keyPressed(int key, int scan, int modifiers) {
+        if (begun) {
+            if (card != null && !leaving) {
+                switch (key) {
+                    case GLFW.GLFW_KEY_ESCAPE, GLFW.GLFW_KEY_ENTER, GLFW.GLFW_KEY_KP_ENTER -> leave();
+                    case GLFW.GLFW_KEY_SPACE, GLFW.GLFW_KEY_F -> card.flip();
+                    default -> { }
+                }
+            }
+            return true;
+        }
         if (key == GLFW.GLFW_KEY_ESCAPE) {
             if (state.held()) {
                 Minecraft.getInstance().pauseGame(false); // a newcomer can leave the game, not the creator
@@ -950,6 +1067,9 @@ public final class CreatorScreen extends Screen implements NoirmStyled {
 
     @Override
     public boolean charTyped(char c, int modifiers) {
+        if (begun) {
+            return true;
+        }
         if (page() != null && page().typed(c)) {
             return true;
         }

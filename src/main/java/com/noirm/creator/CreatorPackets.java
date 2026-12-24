@@ -35,6 +35,8 @@ public final class CreatorPackets {
                 .encoder(Action::encode).decoder(Action::decode).consumerMainThread(Action::handle).add();
         channel.messageBuilder(Finish.class, id++, NetworkDirection.PLAY_TO_SERVER)
                 .encoder(Finish::encode).decoder(Finish::decode).consumerMainThread(Finish::handle).add();
+        channel.messageBuilder(OpenCard.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(OpenCard::encode).decoder(OpenCard::decode).consumerMainThread(OpenCard::handle).add();
         return id;
     }
 
@@ -420,6 +422,23 @@ public final class CreatorPackets {
                     }
                 });
             }
+            context.get().setPacketHandled(true);
+        }
+    }
+
+    /** Server → a player: here is a ninja card to look at; {@code reveal} at the end of making a character, when it is new. */
+    public record OpenCard(net.minecraft.nbt.CompoundTag card, boolean reveal) {
+        void encode(FriendlyByteBuf buf) {
+            buf.writeNbt(card);
+            buf.writeBoolean(reveal);
+        }
+
+        static OpenCard decode(FriendlyByteBuf buf) {
+            return new OpenCard(buf.readNbt(), buf.readBoolean());
+        }
+
+        void handle(Supplier<NetworkEvent.Context> context) {
+            DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> com.noirm.client.ClientCreator.card(NinjaCard.load(card), reveal));
             context.get().setPacketHandled(true);
         }
     }

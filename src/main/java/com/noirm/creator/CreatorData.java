@@ -64,6 +64,7 @@ public final class CreatorData {
     private List<String> moments = List.of();
     private List<String> childhood = List.of();
     private String dream = "";
+    private String pose = "", light = "";
     private String shown = "";
     /** Rerolls taken from the run's shared pool once a part's own pool ran dry (docs/WAVE_UNIQUE_RUNS.md). */
     private int sharedUsed;
@@ -402,6 +403,20 @@ public final class CreatorData {
         this.dream = Dreams.known(dream) ? dream : "";
     }
 
+    /** How your ninja card shows you: the pose and the light you left the creator in. */
+    public String pose() {
+        return pose;
+    }
+
+    public String light() {
+        return light;
+    }
+
+    void setPicture(String pose, String light) {
+        this.pose = pose;
+        this.light = light;
+    }
+
     private static ListTag strings(List<String> list) {
         ListTag tag = new ListTag();
         list.forEach(s -> tag.add(net.minecraft.nbt.StringTag.valueOf(s)));
@@ -418,6 +433,8 @@ public final class CreatorData {
         tag.put("Moments", strings(moments));
         tag.put("Childhood", strings(childhood));
         tag.putString("Dream", dream);
+        tag.putString("Pose", pose);
+        tag.putString("Light", light);
         if (look != null) {
             tag.put("Look", look.save());
         }
@@ -463,6 +480,8 @@ public final class CreatorData {
         moments = strings(tag.getList("Moments", Tag.TAG_STRING));
         childhood = strings(tag.getList("Childhood", Tag.TAG_STRING));
         dream = tag.getString("Dream");
+        pose = tag.getString("Pose");
+        light = tag.getString("Light");
         mode = Mode.byId(tag.getByte("Mode"));
         held = tag.getBoolean("Held");
         holdX = tag.getDouble("HoldX");

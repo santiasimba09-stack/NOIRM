@@ -1,5 +1,6 @@
 {
   "weight": 1, "start": "mountain", "ryo": 30,
   "gear": [{"item": "noirm:bo_staff", "count": 1}, {"item": "minecraft:apple", "count": 6}],
+  "clothes": ["noirm:travel_cloak", "noirm:hakama", "noirm:waraji"],
   "trust": {"shop": 1.0, "heat": 0}, "parents": "dead", "quest": "meditate"
 }

@@ -52,6 +52,16 @@ public final class ClientCreator {
         }
     }
 
+    /** A ninja card to look at; {@code reveal}: the one just made for you, shown in the room you made yourself in when that is still open. */
+    public static void card(com.noirm.creator.NinjaCard card, boolean reveal) {
+        Minecraft mc = Minecraft.getInstance();
+        if (reveal && mc.screen instanceof CreatorScreen screen) {
+            screen.reveal(card);
+        } else {
+            mc.setScreen(new com.noirm.client.creator.NinjaCardScreen(card, reveal));
+        }
+    }
+
     /** The look being edited: the draft so far, or the one the server suggested. */
     public static PlayerLook draft() {
         if (draft == null) {

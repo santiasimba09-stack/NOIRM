@@ -98,6 +98,7 @@ public final class Origins {
                 }
             }
         }
+        com.noirm.gear.StartingClothes.dress(player, com.noirm.player.ShinobiCapability.get(player).map(d -> d.identity().clanId()).orElse(""), clothes(id));
         int ryo = (int) LivingData.num(o, "ryo", 0);
         if (ryo > 0) {
             Ryo.give(player, ryo);
@@ -113,6 +114,16 @@ public final class Origins {
                     .withStyle(ChatFormatting.GOLD));
         }
         return true;
+    }
+
+    /** The plain clothes somebody of this origin starts in (item ids). */
+    public static java.util.List<String> clothes(String id) {
+        JsonObject o = LivingData.origins().get(id);
+        java.util.List<String> out = new java.util.ArrayList<>();
+        if (o != null) {
+            LivingData.arr(o, "clothes").forEach(e -> out.add(e.getAsString()));
+        }
+        return out;
     }
 
     // ---------------------------------------------------------------- the first quest
