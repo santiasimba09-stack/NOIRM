@@ -70,6 +70,11 @@ public final class CareerHud {
             HudKit.text(g, font, tag, right - font.width(head) - 4 - font.width(tag), y, 0xFFFFFFFF, 1f);
         }
         y += LINE;
+        Component called = com.noirm.client.rinnegan.ClientRinne.state().called(); // what people call you, for what those eyes did
+        if (com.noirm.client.rinnegan.ClientRinne.has() && !called.getString().isEmpty()) {
+            HudKit.text(g, font, called, right - font.width(called), y, 0xFFB9A8EC, 0.9f);
+            y += LINE;
+        }
         if (data.examReady() && !data.onMission() && !data.examFight()) {
             Component ready = Component.translatable("hud.noirm.exam_ready", PlayerRank.byOrdinal(data.rank() + 1).title());
             HudKit.text(g, font, ready, right - font.width(ready), y, Theme.CHAKRA_LIGHT, 1f);

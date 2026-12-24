@@ -109,7 +109,7 @@ public final class RinneHud {
     }
 
     /** What is being held back, as rings that close round the crosshair. */
-    private static void holding(GuiGraphics g, Minecraft mc, float partial) {
+    static void holding(GuiGraphics g, Minecraft mc, float partial) {
         int what = ClientRinne.holding();
         float held = ClientRinne.held(partial);
         if (what < 0 || what > 1 && what != 101 || held < RinneArts.TAP || mc.screen != null) {

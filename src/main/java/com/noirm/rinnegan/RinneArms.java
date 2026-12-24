@@ -522,6 +522,7 @@ public final class RinneArms implements PathArt {
             return false;
         }
         arms.caught = now;
+        RinneDeed.did(body, RinneDeed.CAUGHT, 1);
         ServerLevel level = (ServerLevel) body.level();
         Vec3 at = body.position().add(0, body.getBbHeight() * 0.7, 0).add(to.scale(0.95));
         move(body, arm, Move.CATCH, attacker, at);

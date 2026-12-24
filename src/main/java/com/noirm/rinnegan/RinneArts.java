@@ -540,6 +540,7 @@ public final class RinneArts {
         victim.hasImpulse = true;
         CombatSystem.stun(victim, 16);
         DRAWN.put(victim, new Drawn(caster, level.getGameTime() + COMING + (long) (far * 0.3)));
+        RinneDeed.did(caster, RinneDeed.PULLED, 1);
         if (heavy < 0.35f) { // a mountain doesn't come: you do
             caster.setDeltaMovement(way.scale(-0.16).add(0, 0.25, 0));
             caster.hurtMarked = true;
@@ -612,6 +613,11 @@ public final class RinneArts {
     static List<LivingEntity> foes(ServerLevel level, LivingEntity caster, Vec3 at, double far) {
         return level.getEntitiesOfClass(LivingEntity.class, new AABB(at, at).inflate(far), e -> e != caster && e.isAlive() && e.distanceToSqr(at) < far * far
                 && (caster == null || JutsuEffects.isTarget(caster, e)));
+    }
+
+    /** Nothing but a line of health on their screen for {@code ticks}. */
+    static void quiet(ServerPlayer player, int ticks) {
+        NoirmNetwork.sendToPlayer(player, new RinnePackets.Omen(RinnePackets.Omen.QUIET, ticks, ""));
     }
 
     /** The body moves with it (tools/animgen, "the Rinnegan"). */

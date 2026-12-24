@@ -102,6 +102,10 @@ public final class RinneSix {
         LivingEntity prey;
         Vec3 spot;
         long word;
+        /** The way they came: a step every so often, the newest first. */
+        final java.util.ArrayDeque<Vec3> way = new java.util.ArrayDeque<>();
+        final java.util.Set<UUID> knew = new java.util.HashSet<>();
+        long known;
 
         One of(RinnePath path) {
             return all.stream().filter(o -> o.path == path).findFirst().orElse(null);
@@ -234,6 +238,7 @@ public final class RinneSix {
         }
         release(player, false);
         raise(player, java.util.Arrays.asList(picked(dead, data.eyes().rinne().places())), Rinnegan.power(player), Rinnegan.grown(data.eyes().rinne(), RinnePath.OUTER));
+        data.eyes().rinne().setSixUp(true);
         if (n < COUNT) {
             Rinnegan.tell(player, "message.noirm.rinnegan.six_few", n, COUNT - n);
         }
@@ -279,6 +284,7 @@ public final class RinneSix {
         body.joinCrew(six.owner.getUUID());
         body.setCustomName(Component.literal(one.who.name()));
         body.setMangekyoLook(Rinnegan.look(2, one.path) | DRIVEN);
+        dress(body, one.path);
         for (TrainingSystem.Stat stat : new TrainingSystem.Stat[] {TrainingSystem.Stat.SPEED, TrainingSystem.Stat.TAIJUTSU, TrainingSystem.Stat.DURABILITY, TrainingSystem.Stat.RESERVES}) {
             body.setStat(stat, Math.max(body.stat(stat) * (0.8f + 0.3f * six.grown), 34 + 34 * six.grown));
         }
@@ -404,6 +410,9 @@ public final class RinneSix {
             }
         }
         if (owner instanceof ServerPlayer player) {
+            if (quiet && player.isAlive()) { // let go, not lost: only then do they stay down
+                ShinobiCapability.get(player).ifPresent(data -> data.eyes().rinne().setSixUp(false));
+            }
             NoirmNetwork.sendToPlayer(player, RinnePackets.Bodies.NONE);
         }
     }
@@ -457,6 +466,11 @@ public final class RinneSix {
         LivingEntity prey = prey(six);
         double low = six.all.stream().filter(One::stands).mapToDouble(o -> o.body.getY()).average().orElse(six.owner.getY());
         double leash = Math.min(FARTHEST, LEASH + Math.max(0, six.owner.getY() - low) * PER_BLOCK);
+        int place = 0;
+        walked(six);
+        if (now >= six.known && prey == null) {
+            known(six, level, now);
+        }
         int attacks = 0, most = six.owner instanceof Player ? COUNT : 2; // a stranger's six let two of them at you at a time
         for (One one : six.all) {
             if (!one.stands()) {
@@ -494,6 +508,8 @@ public final class RinneSix {
             body.setTarget(fights ? prey : null);
             if (fights) {
                 attacks++;
+            } else if (prey == null && six.spot == null && six.owner instanceof Player) {
+                follows(six, body, place++);
             } else if (prey == null && six.spot == null && !(six.owner instanceof Player)) { // they walk where they walk
                 Vec3 beside = six.owner.position().add(Vec3.directionFromRotation(0, six.owner.yBodyRot).yRot((one.path.ordinal() - 2.5f) * 0.5f + Mth.PI).scale(3.2));
                 if (body.distanceToSqr(beside) > 4) {
@@ -515,6 +531,151 @@ public final class RinneSix {
                 }
             }
         }
+    }
+
+    // ---------------------------------------------------------------- behind you, in a line
+
+    /** Pixels don't matter here: blocks between you and the first, and between each and the next. */
+    private static final double FIRST = 2.6, NEXT = 1.9;
+
+    private static void walked(Six six) {
+        Vec3 at = six.owner.position();
+        if ((six.owner.onGround() || six.owner.isInWater() || six.way.isEmpty()) && (six.way.isEmpty() || six.way.peekFirst().distanceTo(at) > 0.6)) {
+            if (!six.way.isEmpty() && six.way.peekFirst().distanceTo(at) > 12) { // they didn't walk there
+                six.way.clear();
+            }
+            six.way.addFirst(at);
+            while (six.way.size() > 40) {
+                six.way.removeLast();
+            }
+        }
+    }
+
+    /** The place {@code far} blocks back on the way {@code six}'s owner came. */
+    private static Vec3 behind(Six six, double far) {
+        Vec3 last = six.owner.onGround() ? six.owner.position() : six.way.isEmpty() ? six.owner.position() : six.way.peekFirst(), way = null;
+        for (Vec3 step : six.way) {
+            double long_ = step.distanceTo(last);
+            if (long_ >= far && long_ > 1e-4) {
+                return last.lerp(step, far / long_);
+            }
+            if (long_ > 0.05) {
+                way = step.subtract(last).multiply(1, 0, 1).normalize();
+            }
+            far -= long_;
+            last = step;
+        }
+        return last.add((way == null ? Vec3.directionFromRotation(0, six.owner.yBodyRot).reverse() : way).scale(far));
+    }
+
+    private static void follows(Six six, SparringNinja body, int place) {
+        Vec3 to = behind(six, FIRST + NEXT * place);
+        double far = body.position().distanceTo(to);
+        if (far > 0.9) {
+            body.getNavigation().moveTo(to.x, to.y, to.z, far > 9 ? 1.7 : far > 3.5 ? 1.3 : six.owner.isSprinting() ? 1.35 : 0.95);
+        } else {
+            body.getNavigation().stop();
+            Vec3 ahead = body.position().add(Vec3.directionFromRotation(0, six.owner.getYRot()).scale(12));
+            body.getLookControl().setLookAt(ahead.x, body.getEyeY(), ahead.z, 12, 12); // they look where you look, never at you
+        }
+        body.setSprinting(far > 3.5);
+    }
+
+    /** Do six of somebody's walk near {@code body}? Nobody says a word then. */
+    public static boolean near(LivingEntity body, double far) {
+        for (Six six : ALL.values()) {
+            for (One one : six.all) {
+                if (one.stands() && one.body.level() == body.level() && one.body.distanceToSqr(body) < far * far) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    // ---------------------------------------------------------------- somebody knew them
+
+    private static final int LOOKS = 40, SHOCK = 74, AGAIN = 500;
+    private static final double SEES = 15, LIVED = 130;
+
+    /** A neighbour, a cousin: they see that face again, say its name, and then they see the eyes. */
+    private static void known(Six six, ServerLevel level, long now) {
+        six.known = now + LOOKS;
+        if (!(six.owner instanceof ServerPlayer player)) {
+            return;
+        }
+        for (One one : six.all) {
+            if (!one.stands() || one.body.isNoAi()) {
+                continue;
+            }
+            for (Mob friend : level.getEntitiesOfClass(Mob.class, one.body.getBoundingBox().inflate(SEES), m -> knew(level, one, m) && !six.knew.contains(m.getUUID()) && fair(six, m) && m.getTarget() == null)) {
+                if (!friend.hasLineOfSight(one.body)) {
+                    continue;
+                }
+                six.knew.add(friend.getUUID());
+                six.known = now + AGAIN;
+                friend.getNavigation().stop();
+                CombatSystem.stun(friend, SHOCK);
+                face(friend, one.body);
+                Voices.say(friend, "dread.noirm.known", 5, SHOCK - 8, one.who.name());
+                RinneClock.later(level, SHOCK, () -> {
+                    if (!friend.isAlive()) {
+                        return;
+                    }
+                    face(friend, player);
+                    Voices.say(friend, "dread.noirm.hate", 5, 80, player.getName());
+                    com.noirm.heart.Standing.of(level).add(player, friend.blockPosition(), -12, "message.noirm.standing.six");
+                    if (friend instanceof SparringNinja ninja && !ninja.isYielded()) {
+                        ninja.setLastHurtByMob(player);
+                        ninja.setTarget(player);
+                    }
+                });
+                return;
+            }
+        }
+    }
+
+    private static boolean knew(ServerLevel level, One one, Mob body) {
+        if (body instanceof SparringNinja ninja && (is(ninja) || ninja.leaderId() != null) || !(body instanceof SparringNinja) && !(body instanceof net.minecraft.world.entity.npc.AbstractVillager)) {
+            return false;
+        }
+        if (body instanceof SparringNinja ninja && !ninja.clanId().isEmpty() && ninja.clanId().equals(one.body.clanId())) {
+            return true;
+        }
+        return one.who.level().equals(level.dimension().location()) && one.who.at().distanceTo(body.position()) < LIVED && Math.floorMod(body.getUUID().getLeastSignificantBits() ^ one.who.id().getLeastSignificantBits(), 4L) == 0;
+    }
+
+    // ---------------------------------------------------------------- they stay with you
+
+    /** The player is back (another day, another world): so are the six, for nothing. */
+    static void back(ServerPlayer player) {
+        ShinobiCapability.get(player).ifPresent(data -> {
+            RinneData rinne = data.eyes().rinne();
+            if (!rinne.sixUp() || !rinne.has() || any(player)) {
+                return;
+            }
+            List<WheelDead.Dead> dead = WheelDead.of(player.server).beaten(player.getUUID());
+            if (dead.isEmpty()) {
+                rinne.setSixUp(false);
+                return;
+            }
+            RinneClock.later(player.serverLevel(), 50, () -> {
+                if (player.isAlive() && !any(player) && !player.hasDisconnected()) {
+                    raise(player, java.util.Arrays.asList(picked(dead, rinne.places())), Rinnegan.power(player), Rinnegan.grown(rinne, RinnePath.OUTER));
+                }
+            });
+        });
+    }
+
+    /** What all of them wear, whoever they were: the coat of their path; the hands and the face stay as they were. */
+    private static void dress(SparringNinja body, RinnePath path) {
+        var head = body.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.HEAD);
+        String hat = head.isEmpty() ? "" : net.minecraftforge.registries.ForgeRegistries.ITEMS.getKey(head.getItem()).getPath();
+        if (!hat.contains("headband") && !hat.contains("protector")) {
+            body.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD, net.minecraft.world.item.ItemStack.EMPTY);
+        }
+        body.setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST, com.noirm.gear.WheelCoatItem.of(path));
+        body.setItemSlot(net.minecraft.world.entity.EquipmentSlot.LEGS, net.minecraft.world.item.ItemStack.EMPTY);
     }
 
     private static boolean pays(Six six) {

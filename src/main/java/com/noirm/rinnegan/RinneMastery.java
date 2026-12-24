@@ -165,6 +165,9 @@ public final class RinneMastery {
             return 0f;
         }
         foe.getPersistentData().putBoolean(TAUGHT, true);
+        if (Rinnegan.isOpen(foe)) {
+            data.eyes().rinne().did(RinneDeed.EYES, 1);
+        }
         float each = worth(foe) * (1f + TOGETHER * (hands.size() - 1)) / hands.size();
         RinneData rinne = data.eyes().rinne();
         for (int i : hands) {

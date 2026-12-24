@@ -143,6 +143,8 @@ public final class RinneOwn {
         RinneData rinne = data.eyes().rinne();
         RinneArts.pose(player, "star_falls", 40);
         RinneStar.call(player, aim(player), Rinnegan.power(player), Rinnegan.grownOwn(rinne));
+        RinneArts.quiet(player, 130);
+        rinne.did(RinneDeed.STARS, RinneStar.count(Rinnegan.grownOwn(rinne)));
         rinne.restOwn(1, player.level().getGameTime(), STARS_REST);
         rinne.useOwn(6);
         RinneMastery.usedOwn(player);

@@ -21,6 +21,16 @@ public enum RinneDeed {
         return values()[Math.floorMod(id, values().length)];
     }
 
+    /** {@code who} did it again, if they are somebody who has these eyes. */
+    static void did(net.minecraft.world.entity.Entity who, RinneDeed deed, int times) {
+        if (who instanceof net.minecraft.server.level.ServerPlayer player) {
+            RinneData rinne = Rinnegan.data(player);
+            if (rinne != null && rinne.has()) {
+                rinne.did(deed, times);
+            }
+        }
+    }
+
     public String key() {
         return name().toLowerCase(java.util.Locale.ROOT);
     }

@@ -26,7 +26,7 @@ public class VillagerChatGoal extends Goal {
         if (self.chatPartner() != null) {
             return true; // someone stopped to talk to us
         }
-        if (self.isTrading() || self.getRandom().nextInt(300) != 0 || !daytime() || self.chatCooldown() > 0) {
+        if (self.isTrading() || self.getRandom().nextInt(300) != 0 || !daytime() || self.chatCooldown() > 0 || com.noirm.rinnegan.RinneSix.near(self, 30)) {
             return false;
         }
         List<VillageMerchant> near = self.level().getEntitiesOfClass(VillageMerchant.class, self.getBoundingBox().inflate(REACH),
@@ -55,7 +55,7 @@ public class VillagerChatGoal extends Goal {
     @Override
     public boolean canContinueToUse() {
         VillageMerchant partner = self.chatPartner();
-        return partner != null && partner.isAlive() && self.chatTicks() > 0 && !self.isTrading()
+        return !(self.tickCount % 10 == 0 && com.noirm.rinnegan.RinneSix.near(self, 30)) && partner != null && partner.isAlive() && self.chatTicks() > 0 && !self.isTrading()
                 && self.distanceToSqr(partner) < 36 && partner.chatPartner() == self;
     }
 

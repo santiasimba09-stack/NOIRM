@@ -103,6 +103,7 @@ public final class RinneOuter implements PathArt {
                 Rinnegan.tell(player, "message.noirm.jutsu.no_chakra");
             } else {
                 RinneHusk.call(player, at, Rinnegan.power(player));
+                RinneArts.quiet(player, 110);
                 HUSKS.put(player.getUUID(), level.getGameTime() + RinneHusk.WAKES + RinneHusk.SITS + Math.round(HUSK_REST * Rinnegan.restScale(data.eyes().rinne())));
                 RinneArts.spent(player, data, RinnePath.OUTER, 1, 0, 6);
             }

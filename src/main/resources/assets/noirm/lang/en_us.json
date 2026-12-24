@@ -10006,5 +10006,19 @@
   "guide.noirm.rinne.world.scar": "The land remembers",
   "guide.noirm.rinne.world.scar.text": "A great hole keeps your name, on every map. Water finds it, tents stand at its edge, and one day grass grows there. It never closes.",
   "guide.noirm.rinne.world.clash": "Others like you",
-  "guide.noirm.rinne.world.clash.text": "There are a few. When two pushes meet, the ground between you breaks first."
+  "guide.noirm.rinne.world.clash.text": "There are a few. When two pushes meet, the ground between you breaks first.",
+  "item.noirm.wheel_coat": "Wheel Coat",
+  "item.noirm.wheel_coat.of": "Lined for %s",
+  "item.noirm.wheel_coat.hint": "Closed with small black rods. It was never washed.",
+  "dread.noirm.known.0": "…%s?",
+  "dread.noirm.known.1": "%s? We buried you.",
+  "dread.noirm.known.2": "%s! You're alive! You're…",
+  "dread.noirm.known.3": "That's %1$s. That's %1$s's face.",
+  "dread.noirm.known.4": "%s, say something. Please.",
+  "dread.noirm.hate.0": "What have you done to them?",
+  "dread.noirm.hate.1": "Take those things out of their face!",
+  "dread.noirm.hate.2": "You couldn't even let them stay dead.",
+  "dread.noirm.hate.3": "I'll remember you, %s. Every day.",
+  "dread.noirm.hate.4": "Monster.",
+  "message.noirm.standing.six": "Somebody here knew one of the dead who walk behind you."
 }

@@ -985,6 +985,9 @@ def sleeves(tex, length=4):
 
 
 DRAPES = {
+    # (its pictures come from tools/rinnegen/gen_coat.py, one set for each path: WheelCoatItem puts the path's name in)
+    "wheel_coat": [collar("wheel_coat_deva_collar", 4.2, 0.3), skirt("wheel_coat_deva", length=13.6, top=3.2, flare=0.42, open_=1.5, stiff=0.1),
+                   sleeves("wheel_coat_deva", 4.4)],
     "uchiha_collar_shirt": [collar("uchiha_collar", 2.4, 1.5)],
     "uchiha_war_armor": [{"type": "shoulders", "texture": "uchiha_plates"}],
     "uchiha_war_tassets": [skirt("uchiha_tassets", length=7.5, top=3.2, flare=0.3, panels=5, stiff=0.9)],
@@ -1398,7 +1401,7 @@ def save_all():
                           "client/DrapeLayer): cape, skirt, collar, hood, sleeves, shoulders, hat, prop. Sizes in model pixels."}
     for item, parts in DRAPES.items():
         for p in parts:
-            assert p["texture"] in dt, (item, p["texture"])
+            assert p["texture"] in dt or p["texture"].startswith("wheel_coat"), (item, p["texture"])
         drapes["noirm:" + item] = parts
     write_json(os.path.join(ASSETS, "gear/drapes.json"), drapes)
     ic = icons()

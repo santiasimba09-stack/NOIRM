@@ -90,9 +90,10 @@ final class RinneCrater {
 
     /** Everything was blown away from the middle: long rays, light and dark, that begin and end where they like. */
     float streak(int x, int z) {
-        float dx = x - cx, dz = z - cz, d = Math.max(1f, Mth.sqrt(dx * dx + dz * dz));
-        float a = 13f + ground * 0.16f;
-        return 0.62f * noise(dx / d * a + 90, dz / d * a + d / 34f) + 0.38f * noise(dx / d * a * 2.3f + 9, dz / d * a * 2.3f + d / 19f + 50);
+        float px = x - cx, pz = z - cz, dx = 0.94f * px + 0.34f * pz, dz = 0.94f * pz - 0.34f * px, d = Math.max(1f, Mth.sqrt(dx * dx + dz * dz));
+        float a = 11f + ground * 0.13f, rays = 0.68f * noise(dx / d * a + 90.4f, dz / d * a + d / 34f) + 0.32f * noise(dx / d * a * 2.1f + 9.4f, dz / d * a * 2.1f + d / 19f + 50);
+        float near = Mth.clamp(1.25f - d / (a * 1.5f), 0f, 1f); // (right in the middle there is no room for rays)
+        return Mth.lerp(near, rays, noise(x / 6.5f + 300, z / 6.5f + 300));
     }
 
     /** The ground has come apart in plates: each lies a little higher or lower than the next, and leans. */
@@ -115,7 +116,7 @@ final class RinneCrater {
     /** How deep a column is dug, {@code u} from the middle. */
     float deep(int x, int z, float u) {
         float bowl = depth * (1f - (float) Math.pow(u, 2.3)), rough = Mth.clamp((1f - u) * 4f, 0.25f, 1f) * Math.min(1f, depth / 9f);
-        return Math.max(u < 0.96f ? 1f : 0f, bowl + rough * (1.5f * plate(x, z) + 2.6f * (streak(x, z) - 0.5f)));
+        return Math.max(u < 0.96f ? 1f : 0f, bowl + rough * (1.7f * plate(x, z) + 2.2f * (streak(x, z) - 0.5f)));
     }
 
     /** How high the lip stands: plates of the old ground, pushed up on edge. */

@@ -1,5 +1,27 @@
 {
   "_comment": "Written by tools/gear/clan_wear.py. The 3D cloth and props each item carries (gear/Drapes, client/DrapeLayer): cape, skirt, collar, hood, sleeves, shoulders, hat, prop. Sizes in model pixels.",
+  "noirm:wheel_coat": [
+    {
+      "type": "collar",
+      "texture": "wheel_coat_deva_collar",
+      "height": 4.2,
+      "open": 0.3
+    },
+    {
+      "type": "skirt",
+      "texture": "wheel_coat_deva",
+      "length": 13.6,
+      "top": 3.2,
+      "flare": 0.42,
+      "stiff": 0.1,
+      "open": 1.5
+    },
+    {
+      "type": "sleeves",
+      "texture": "wheel_coat_deva",
+      "length": 4.4
+    }
+  ],
   "noirm:uchiha_collar_shirt": [
     {
       "type": "collar",

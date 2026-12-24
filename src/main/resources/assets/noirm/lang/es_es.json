@@ -10006,5 +10006,19 @@
   "guide.noirm.rinne.world.scar": "La tierra recuerda",
   "guide.noirm.rinne.world.scar.text": "Un gran hoyo guarda tu nombre, en todos los mapas. El agua lo encuentra, hay carpas en su borde, y un día crece pasto ahí. Nunca se cierra.",
   "guide.noirm.rinne.world.clash": "Otros como tú",
-  "guide.noirm.rinne.world.clash.text": "Hay unos pocos. Cuando dos empujes se encuentran, lo primero que se rompe es el suelo entre ustedes."
+  "guide.noirm.rinne.world.clash.text": "Hay unos pocos. Cuando dos empujes se encuentran, lo primero que se rompe es el suelo entre ustedes.",
+  "item.noirm.wheel_coat": "Abrigo de la rueda",
+  "item.noirm.wheel_coat.of": "Forrado para %s",
+  "item.noirm.wheel_coat.hint": "Cerrado con pequeñas varas negras. Nunca lo lavaron.",
+  "dread.noirm.known.0": "¿…%s?",
+  "dread.noirm.known.1": "¿%s? Te enterramos.",
+  "dread.noirm.known.2": "¡%s! ¡Sigues con vida! Sigues…",
+  "dread.noirm.known.3": "Es %1$s. Es la cara de %1$s.",
+  "dread.noirm.known.4": "%s, di algo. Por favor.",
+  "dread.noirm.hate.0": "¿Qué les has hecho?",
+  "dread.noirm.hate.1": "¡Quítale esas cosas de la cara!",
+  "dread.noirm.hate.2": "Ni siquiera pudiste dejar que descansaran.",
+  "dread.noirm.hate.3": "Me acordaré de ti, %s. Todos los días.",
+  "dread.noirm.hate.4": "Monstruo.",
+  "message.noirm.standing.six": "Alguien de aquí conocía a uno de los muertos que caminan detrás de ti."
 }

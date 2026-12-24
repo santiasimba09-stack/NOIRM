@@ -308,6 +308,7 @@ public final class RinneHunger {
             ShinobiCapability.get(player).ifPresent(data -> data.senjutsu().sage().setPetrification(data.senjutsu().sage().petrification() + much * STONE));
         }
         feed(eater, all, color);
+        RinneDeed.did(eater, RinneDeed.EATEN, 1);
         if (RinneMastery.has(eater, RinnePath.PRETA, 3)) { // the third ring: it mends
             eater.heal(all * MENDS);
         }

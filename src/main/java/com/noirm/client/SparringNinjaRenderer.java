@@ -28,6 +28,7 @@ public class SparringNinjaRenderer extends HumanoidMobRenderer<SparringNinja, Pl
 
     public SparringNinjaRenderer(EntityRendererProvider.Context context) {
         super(context, new BendyModel<>(), 0.5f);
+        addLayer(new com.noirm.client.rinnegan.SixLayer<>(this, true)); // the ash-grey skin of the six, under everything (0.58.0)
         addLayer(new SharinganEyesLayer<>(this));
         addLayer(new WeaponTrails.Layer<>(this)); // blade arcs through the air
         addLayer(new com.noirm.client.flow.StyleTrails.Layer<>(this)); // the flow styles' limb trails
@@ -40,6 +41,7 @@ public class SparringNinjaRenderer extends HumanoidMobRenderer<SparringNinja, Pl
         addLayer(new DrapeLayer<>(this)); // capes, robe skirts, collars, hoods, hats in 3D (gear/Drapes)
         addLayer(new EyeDecalLayer<>(this)); // the high-detail eyes
         addLayer(new HairLayer<>(this)); // 3D hair from their look
+        addLayer(new com.noirm.client.rinnegan.SixLayer<>(this, false)); // and the black rods that hold them up
         addLayer(new com.noirm.client.rinnegan.ArmsLayer<>(this)); // the Warriors' four other arms and two other faces (0.57.0)
         addLayer(new com.noirm.client.rinnegan.JetsLayer<>(this)); // and what carries them in the air (0.58.0)
         addLayer(new com.noirm.client.rinnegan.HoardLayer<>(this)); // what the Hungry path has eaten, as rings round the arms (0.57.0)

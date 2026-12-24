@@ -98,7 +98,7 @@ public class DrapeLayer<T extends LivingEntity, M extends HumanoidModel<T>> exte
             if (stack.isEmpty()) {
                 continue;
             }
-            draw(Drapes.of(stack.getItem()), stack, poseStack, buffers, light, overlay, sim, partialTick, cut, false);
+            draw(com.noirm.gear.WheelCoatItem.cut(stack, Drapes.of(stack.getItem())), stack, poseStack, buffers, light, overlay, sim, partialTick, cut, false);
             if (slot == EquipmentSlot.CHEST) {
                 ItemStack cape = Drapes.sewnCape(stack);
                 if (!cape.isEmpty()) {

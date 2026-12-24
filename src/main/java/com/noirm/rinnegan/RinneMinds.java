@@ -254,6 +254,7 @@ public final class RinneMinds implements PathArt {
             CombatSystem.stun(body, 60);
             return;
         }
+        RinneDeed.did(by, RinneDeed.SOULS, 1);
         Vfx.burst(level, Vfx.spark(0xCFE8FF, 0.12f, 24), heart, 24, body.getBbWidth() * 0.5, 0.08);
         by.heal(by.getMaxHealth() * 0.2f);
         if (by instanceof ServerPlayer player) {
@@ -268,6 +269,7 @@ public final class RinneMinds implements PathArt {
         List<UUID> readers = READ.computeIfAbsent(body, b -> new ArrayList<>());
         if (!readers.contains(by.getUUID())) {
             readers.add(by.getUUID());
+            RinneDeed.did(by, RinneDeed.READ, 1);
         }
     }
 

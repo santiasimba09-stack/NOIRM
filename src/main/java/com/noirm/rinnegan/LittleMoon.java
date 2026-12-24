@@ -148,6 +148,7 @@ public class LittleMoon extends Entity {
         moon.begin(Phase.SEED);
         moon.setPos(hand);
         level.addFreshEntity(moon);
+        RinneDeed.did(caster, RinneDeed.MOONS, 1);
         RinneArts.sound(level, hand, NoirmSounds.RINNE_MOON.get(), 5f, 1f);
         return moon;
     }

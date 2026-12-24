@@ -92,6 +92,7 @@ public final class RinneReturn {
         }
         body.getPersistentData().putUUID(BY, Kin.head(by));
         body.getPersistentData().putBoolean(BACK, true);
+        RinneDeed.did(by, RinneDeed.WOKEN, 1);
         if (body instanceof SparringNinja ninja) {
             if (ninja.isYielded()) {
                 ninja.setPose(net.minecraft.world.entity.Pose.STANDING);

@@ -483,6 +483,14 @@ public final class Rinnegan {
     public static void login(PlayerEvent.PlayerLoggedInEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
             send(player);
+            RinneSix.back(player);
+        }
+    }
+
+    @SubscribeEvent
+    public static void otherWorld(PlayerEvent.PlayerChangedDimensionEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player) {
+            RinneSix.back(player);
         }
     }
 
@@ -491,6 +499,7 @@ public final class Rinnegan {
         if (event.getEntity() instanceof ServerPlayer player) {
             ShinobiCapability.get(player).ifPresent(data -> applyPaid(player, data.eyes().rinne()));
             send(player);
+            RinneSix.back(player);
         }
     }
 

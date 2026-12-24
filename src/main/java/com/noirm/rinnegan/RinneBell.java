@@ -260,6 +260,9 @@ public class RinneBell extends Entity {
             Vec3 heart = position().add(0, size * 1.1, 0);
             Rinnegan.ripple(level, heart, size, size * 9 + 14, 34, 1.5f, 2.2f, 0xE8C890, 0);
             Rinnegan.ripple(level, position().add(0, 0.1, 0), size, size * 7 + 8, 40, 1.1f, 1.6f, 0xD8D0C0, RinnePackets.Ripple.FLAT);
+            if (!caught.isEmpty()) {
+                RinneDeed.did(caller, RinneDeed.BELLS, 1);
+            }
             for (LivingEntity body : List.copyOf(caught)) {
                 CombatSystem.stun(body, 26);
                 JutsuEffects.hit(caller, body, 7f * power, 0f, 40f, 0, Vec3.ZERO);

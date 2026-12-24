@@ -138,6 +138,9 @@ public final class CrewBrain {
 
     /** The whole mind of a crew mate whose leader is around (from {@code SparringNinja.tickCrew}). */
     public static void tick(SparringNinja ally, Player leader) {
+        if (com.noirm.rinnegan.RinneSix.is(ally)) {
+            return; // held up by black rods: what they do is thought elsewhere
+        }
         AllyState state = ally.allyState();
         Order order = ally.order();
         if (order.usesPost() && state.post() == null) {

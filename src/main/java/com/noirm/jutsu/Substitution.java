@@ -35,6 +35,9 @@ public final class Substitution {
 
     /** If armed, dodges this hit by swapping with a log. Returns true if the hit is avoided. */
     public static boolean trySubstitute(LivingEntity target, Entity attacker) {
+        if (com.noirm.rinnegan.RinneArts.drawn(target)) {
+            return false; // nobody slips out of the pull
+        }
         if (attacker == null || attacker == target || !isArmed(target) || !(target.level() instanceof ServerLevel level)) {
             return false;
         }
