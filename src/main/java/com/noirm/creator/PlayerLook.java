@@ -55,7 +55,9 @@ public final class PlayerLook {
                 "wolf_cut", "mullet", "parted", "crop", "side_shave", "faux_hawk", "tall_mohawk", "shaved_knot", "twin_braids",
                 "side_braid", "mushroom", "curtain", "veil_bangs", "drill_tails", "high_twin_tails", "side_ponytail",
                 "spiky_tail", "half_up", "bun_tails", "horn_buns", "puff", "locs", "locs_tied", "ronin", "spiky_fringe",
-                "rat_tail", "crescent", "swept_long", "spiky_long", "wave"),
+                "rat_tail", "crescent", "swept_long", "spiky_long", "wave",
+                // the character wave (2026-12-24)
+                "bob"),
         HAIR_LENGTH("hair_length", "as_styled", "nape", "shoulder", "waist"),
         HAIR_VOLUME("hair_volume", "flat", "full", "thick", "wild"),
         /** Build: shading plus a small shoulder and arm width change (client/BodyShape). */
@@ -74,7 +76,11 @@ public final class PlayerLook {
                 "cheek_bars", "tear_trails", "lightning", "spiral", "brow_flames", "half_mask"),
         /** Body tattoos in the paint colour. */
         TATTOO("tattoo", "none", "shoulder_seal", "arm_bands", "chest_seal", "back_crest", "flame_sleeve", "spine_marks",
-                "rib_slashes", "leg_bands");
+                "rib_slashes", "leg_bands"),
+        // ---- the character wave (2026-12-24): protocol 75
+        /** The fringe: the style's own, or any other (assets/noirm/hair/fringes/<id>.json). */
+        HAIR_FRINGE("hair_fringe", "own", "none", "spikes", "frame", "tossed", "level", "sidelocks", "one_eye", "parted", "wisps",
+                "curtain", "swept_left", "swept_right", "messy", "heavy", "short", "strands", "slant");
 
         private final String key;
         private final String[] options;
@@ -229,6 +235,16 @@ public final class PlayerLook {
         };
     }
 
+    /** How long hanging hair is drawn, against the style's own length, for a HAIR_LENGTH choice. */
+    public static float lengthScale(int length) {
+        return switch (length) {
+            case 1 -> 0.3f;
+            case 2 -> 0.6f;
+            case 3 -> 1.2f;
+            default -> 1f;
+        };
+    }
+
     /** A short text naming every choice: the client's skin cache key. */
     public String key() {
         StringBuilder text = new StringBuilder();
@@ -260,11 +276,14 @@ public final class PlayerLook {
                 look.set(uncommon, 0); // dyed hair, odd pupils and paint are the exception
             }
         }
+        for (int i = 0; i < 40 && !HairStyles.listed(look.id(Slot.HAIR)); i++) {
+            look.set(Slot.HAIR, random.nextInt(Slot.HAIR.size())); // not one of the retired styles
+        }
+        if (random.nextFloat() < 0.6f) {
+            look.set(Slot.HAIR_FRINGE, 0); // mostly the fringe that belongs to the style
+        }
         if (look.id(Slot.HAIR).equals("none") && random.nextFloat() < 0.85f) {
-            look.set(Slot.HAIR, random.nextInt(Slot.HAIR.size() - 1)); // bald is rare
-            if (look.id(Slot.HAIR).equals("none")) {
-                look.set(Slot.HAIR, Slot.HAIR.size() - 1);
-            }
+            look.set(Slot.HAIR, random.nextInt(Slot.HAIR.indexOf("none"))); // bald is rare
         }
         if (random.nextFloat() < 0.5f) {
             look.set(Slot.HAIR_LENGTH, 0);

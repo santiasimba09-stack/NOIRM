@@ -49,13 +49,74 @@ public final class HairGameTests {
             helper.assertTrue(size != null && size[0] == 256, id + ": its scalp part is an HD skin part");
         }
         helper.assertTrue(HairStyles.get("none") == null && HairStyles.get("no_such_style") == null, "no style for none/unknown");
-        // long styles really hang and swing; short ones don't
-        helper.assertTrue(HairStyles.get("long").locks().stream().anyMatch(l -> l.hang() && l.swing() > 0), "long hair hangs and swings");
-        helper.assertTrue(HairStyles.get("spiky").locks().stream().noneMatch(HairStyles.Lock::hang), "spiky hair doesn't hang");
+        // long styles really hang; short ones don't
+        helper.assertTrue(HairStyles.get("long").hangs() && !HairStyles.get("spiky").hangs(), "long hair hangs, spikes don't");
         int[] icons = png("/assets/noirm/textures/gui/hair_styles.png");
         helper.assertTrue(icons != null && icons[0] == 48 * 8 && icons[1] >= 48 * ((ids.size() + 1 + 7) / 8), "a picker icon per style");
-        int[] strands = png("/assets/noirm/textures/entity/hair/strands.png");
-        helper.assertTrue(strands != null && strands[0] == 256 && strands[1] == 256, "the strand texture is 256x256");
+        int[] paint = png("/assets/noirm/textures/entity/hair/locks.png");
+        helper.assertTrue(paint != null && paint[0] == HairStyles.atlasSize()[0] && paint[1] == HairStyles.atlasSize()[1], "the paint and its list agree");
+        helper.succeed();
+    }
+
+    /** Every fringe reads and can be worn with any style; the retired styles still draw and are no longer offered. */
+    @GameTest(template = "empty", batch = "noirm_hair")
+    public static void everyFringeFitsEveryStyle(GameTestHelper helper) {
+        int listed = 0;
+        for (String id : HairStyles.ids()) {
+            listed += HairStyles.listed(id) ? 1 : 0;
+        }
+        helper.assertTrue(listed >= 40, "about 45 styles to pick from, got " + listed);
+        helper.assertTrue(!HairStyles.listed("veil_bangs") && HairStyles.get("veil_bangs") != null, "a retired style still loads");
+        for (int i = 1; i < Slot.HAIR_FRINGE.size(); i++) {
+            String fringe = Slot.HAIR_FRINGE.option(i);
+            List<HairStyles.Lock> locks = HairStyles.readFringe(fringe);
+            helper.assertTrue(fringe.equals("none") == locks.isEmpty(), "fringe " + fringe + " has locks");
+            helper.assertTrue(HairStyles.problems(fringe, locks).isEmpty(), "fringe " + HairStyles.problems(fringe, locks));
+            helper.assertTrue(locks.stream().allMatch(HairStyles.Lock::front), "all of " + fringe + " is fringe");
+            List<HairStyles.Lock> worn = HairStyles.dressed(HairStyles.get("hime"), fringe);
+            helper.assertTrue(worn.stream().filter(HairStyles.Lock::front).count() == locks.size(), "the fringe is swapped, not added");
+        }
+        helper.succeed();
+    }
+
+    /** Every style builds into sound shapes: bare headed and under every kind of head gear, and much less of it far away. */
+    @GameTest(template = "empty", batch = "noirm_hair")
+    public static void hairShapesAreSound(GameTestHelper helper) {
+        int near = 0;
+        int mid = 0;
+        for (String id : HairStyles.ids()) {
+            HairStyles.Style style = HairStyles.get(id);
+            for (Cover cover : Cover.values()) {
+                for (com.noirm.creator.HairShape.Detail detail : com.noirm.creator.HairShape.Detail.values()) {
+                    var mesh = com.noirm.creator.HairShape.build(style.locks(), style.cap(), 1.24f, 1.2f, cover, detail, null);
+                    int points = mesh.points().length / com.noirm.creator.HairShape.POINT;
+                    for (float v : mesh.points()) {
+                        helper.assertTrue(Float.isFinite(v) && Math.abs(v) < 2.5f, id + " " + cover + ": a point at " + v);
+                    }
+                    for (int p : mesh.faces()) {
+                        helper.assertTrue(p >= 0 && p < points, id + ": a face without its point");
+                    }
+                    for (float v : mesh.uv()) {
+                        helper.assertTrue(v >= 0 && v <= 1, id + ": paint outside the atlas");
+                    }
+                    if (cover == Cover.NONE && detail == com.noirm.creator.HairShape.Detail.NEAR) {
+                        near = Math.max(near, mesh.count());
+                    }
+                    if (cover == Cover.NONE && detail == com.noirm.creator.HairShape.Detail.MID) {
+                        mid = Math.max(mid, mesh.count());
+                    }
+                    if (cover == Cover.CROWN) { // nothing may stick out of a hat
+                        for (int i = 0; i < points; i++) {
+                            int a = i * com.noirm.creator.HairShape.POINT;
+                            float y = mesh.points()[a + 1] * 16;
+                            float out = Math.max(Math.abs(mesh.points()[a]), Math.abs(mesh.points()[a + 2])) * 16;
+                            helper.assertTrue(y > -5.01f || out < 3.8f, id + ": hair through the hat at " + y);
+                        }
+                    }
+                }
+            }
+        }
+        helper.assertTrue(near < 4200 && mid < 900, "cheap enough to draw: " + near + " faces up close, " + mid + " further away");
         helper.succeed();
     }
 
@@ -63,7 +124,7 @@ public final class HairGameTests {
     @GameTest(template = "empty", batch = "noirm_hair")
     public static void looksWithNewPartsSaveLoadAndSync(GameTestHelper helper) {
         PlayerLook look = new PlayerLook().set(Slot.HAIR, Slot.HAIR.indexOf("twin_tails")).set(Slot.BODY, Slot.BODY.indexOf("broad"))
-                .set(Slot.FRAME, Slot.FRAME.indexOf("feminine")).set(Slot.HAIR_LENGTH, 2).set(Slot.HAIR_VOLUME, 3)
+                .set(Slot.FRAME, Slot.FRAME.indexOf("feminine")).set(Slot.HAIR_LENGTH, 2).set(Slot.HAIR_VOLUME, 3).set(Slot.HAIR_FRINGE, Slot.HAIR_FRINGE.indexOf("one_eye"))
                 .setColor(Tone.HAIR, Tone.HAIR.palette()[33]);
         PlayerLook loaded = PlayerLook.load(look.save());
         helper.assertTrue(loaded.equals(look), "NBT round trip " + loaded);
