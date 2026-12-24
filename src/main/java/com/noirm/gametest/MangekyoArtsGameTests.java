@@ -285,9 +285,11 @@ public final class MangekyoArtsGameTests {
         helper.assertTrue(ledger.lasts(helper.absolutePos(mine)) && !ledger.lasts(helper.absolutePos(theirs)), "only the player's lasts");
         FlameLedger again = FlameLedger.read(ledger.save(new net.minecraft.nbt.CompoundTag()));
         helper.assertTrue(player.getUUID().equals(again.owner(helper.absolutePos(mine))), "and the world remembers whose it is");
+        boolean[] out = {false}; // once is enough: the player's fire beside it may creep into the empty place later
+        helper.onEachTick(() -> out[0] |= !helper.getBlockState(theirs).is(NoirmBlocks.BLACK_FLAMES.get()));
         helper.runAfterDelay(360, () -> {
             helper.assertBlockPresent(NoirmBlocks.BLACK_FLAMES.get(), mine);
-            helper.assertBlockNotPresent(NoirmBlocks.BLACK_FLAMES.get(), theirs);
+            helper.assertTrue(out[0], "a ninja's goes out by itself");
             player.moveTo(player.getX() + 60, player.getY(), player.getZ());
             helper.assertTrue(BlackFire.putOutOwn(helper.getLevel(), player) >= 1, "called back from far away");
             helper.assertBlockNotPresent(NoirmBlocks.BLACK_FLAMES.get(), mine);
