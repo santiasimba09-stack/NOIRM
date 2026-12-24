@@ -35,6 +35,29 @@ public final class HairShape {
         public int count() {
             return faces.length / 4;
         }
+
+        /** The same hair combed to the other side. */
+        public Mesh mirrored() {
+            float[] p = points.clone();
+            for (int i = 0; i < p.length; i += POINT) {
+                p[i] = -p[i];
+                p[i + 4] = -p[i + 4];
+            }
+            int[] f = new int[faces.length];
+            float[] t = new float[uv.length];
+            for (int i = 0; i < f.length; i += 4) { // the corners the other way round, or every face would look inward
+                for (int v = 0; v < 4; v++) {
+                    f[i + v] = faces[i + 3 - v];
+                    t[(i + v) * 2] = uv[(i + 3 - v) * 2];
+                    t[(i + v) * 2 + 1] = uv[(i + 3 - v) * 2 + 1];
+                }
+            }
+            float[] n = normals.clone();
+            for (int i = 0; i < n.length; i += 3) {
+                n[i] = -n[i];
+            }
+            return new Mesh(p, f, t, n, moves);
+        }
     }
 
     public static final Mesh EMPTY = new Mesh(new float[0], new int[0], new float[0], new float[0], false);

@@ -59,6 +59,12 @@ public final class NinjaLook {
             return values.getOrDefault(field, "");
         }
 
+        /** A field that not every look has. */
+        public String or(String field, String otherwise) {
+            String value = values.get(field);
+            return value == null || value.isEmpty() ? otherwise : value;
+        }
+
         /** A colour field as 0xRRGGBB. */
         public int color(String field) {
             String hex = get(field);

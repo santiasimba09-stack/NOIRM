@@ -3,10 +3,13 @@ package com.noirm.client;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.noirm.Noirm;
+import com.noirm.client.eyes.AwakeningScene;
 import com.noirm.client.eyes.EyeMarks;
-import com.noirm.creator.PlayerLook;
-import com.noirm.entity.NinjaLook;
-import com.noirm.entity.SparringNinja;
+import com.noirm.client.rinnegan.RinneFace;
+import com.noirm.client.rinnegan.RinneOpening;
+import com.noirm.creator.FacePaint;
+import com.noirm.creator.SkinPaint;
+import com.noirm.dojutsu.Mangekyo;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
@@ -16,7 +19,6 @@ import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.entity.player.PlayerRenderer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.player.Player;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.EntityRenderersEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -24,41 +26,27 @@ import net.minecraftforge.fml.common.Mod;
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;
 
-import java.util.HashMap;
-import java.util.Map;
-
 /**
- * Active dōjutsu over the eyes (players and ninjas). Each eye style ({@link PlayerLook} "eyes":
- * round, sharp, wide, narrow, pale) has its own overlay, drawn by {@code tools/skingen/gen_parts.py}
- * to fit that style's lids exactly: the Sharingan is opaque and full-bright (a red iris with black
- * tomoe, the heavy lid still cutting across it), the Byakugan glows additively.
+ * The living face and the eyes in it (players, ninja, villagers): gives a painted face its mood ({@link Faces}, {@link LiveSkin}) and,
+ * when a dōjutsu is awake, lights the eyes: what the skin shows between the lids is drawn again full-bright a hair in front of it,
+ * with the fine pattern (tomoe, a Mangekyō, the Rinnegan's rings) cut by the same lids ({@link EyeHole}), then the glow around it.
+ *
+ * <p>An account's own skin has no face of ours: it gets the old drawn overlays over whatever its eyes are.
  */
 public class SharinganEyesLayer<T extends LivingEntity, M extends HumanoidModel<T>> extends RenderLayer<T, M> {
-    private static final String[] STYLES = {"round", "sharp", "wide", "narrow", "pale"};
-    private static final RenderType[] SHARINGAN = new RenderType[STYLES.length];
-    private static final RenderType[] BYAKUGAN = new RenderType[STYLES.length];
-    /**
-     * Where the iris is in each eye style, for the Mangekyō pattern: one eye's centre (model pixels
-     * from the middle of the head's front; the other eye is mirrored), its radius, and the band of
-     * it you can see between the lids (top, bottom). Printed by {@code gen_parts.py} as "mangekyo fit".
-     */
-    private static final float[][] IRIS = {
-            // x, y, radius, visible top, visible bottom
-            {1.625f, -3.5f, 0.5f, -3.75f, -3.0f},      // round
-            {1.625f, -3.5f, 0.42f, -3.75f, -3.25f},    // sharp
-            {1.625f, -3.5f, 0.4f, -4.0f, -3.0f},       // wide
-            {1.625f, -3.375f, 0.5f, -3.75f, -3.25f},   // narrow
-            {1.625f, -3.5f, 0.56f, -3.75f, -3.0f},     // pale
-    };
-    private static final Map<String, Integer> NINJA_STYLES = new HashMap<>();
+    private static final RenderType SHARINGAN = RenderType.entityCutoutNoCull(Noirm.id("textures/entity/sharingan_eyes_round.png"));
+    private static final RenderType BYAKUGAN = RenderType.eyes(Noirm.id("textures/entity/byakugan_eyes_round.png"));
+    private static final RenderType PATTERNS = RenderType.entityCutoutNoCull(MangekyoEffects.PATTERNS);
+    private static final RenderType LIDS = RenderType.entityCutoutNoCull(new net.minecraft.resources.ResourceLocation("textures/misc/white.png"));
     private static final int FULL_BRIGHT = 0xF000F0;
-
-    static {
-        for (int i = 0; i < STYLES.length; i++) {
-            SHARINGAN[i] = RenderType.entityCutoutNoCull(Noirm.id("textures/entity/sharingan_eyes_" + STYLES[i] + ".png"));
-            BYAKUGAN[i] = RenderType.eyes(Noirm.id("textures/entity/byakugan_eyes_" + STYLES[i] + ".png"));
-        }
-    }
+    /** Points around each pattern's circle. */
+    private static final int SEGMENTS = 20;
+    /** Past this many blocks the pattern painted in the skin is enough. */
+    private static final double FINE = 24;
+    /** In front of the face, in model pixels: the lit eye, the pattern on it, a second one over that. */
+    private static final float Z_EYE = -4.012f;
+    private static final float Z_DISC = -4.02f;
+    private static final float Z_OVER = -4.03f;
 
     public SharinganEyesLayer(RenderLayerParent<T, M> parent) {
         super(parent);
@@ -70,190 +58,155 @@ public class SharinganEyesLayer<T extends LivingEntity, M extends HumanoidModel<
         if (entity.isInvisible() || (GoreClient.severed(entity.getId()) & 1) != 0) { // invisible, or the head is gone
             return;
         }
-        boolean me = entity == net.minecraft.client.Minecraft.getInstance().player;
-        if (me && (com.noirm.client.eyes.AwakeningScene.closeUp() || com.noirm.client.rinnegan.RinneOpening.filming())) {
-            poseStack.pushPose();
-            getParentModel().head.translateAndRotate(poseStack);
-            if (com.noirm.client.rinnegan.RinneOpening.filming()) {
-                com.noirm.client.rinnegan.RinneOpening.face(poseStack.last().pose());
-            } else {
-                com.noirm.client.eyes.AwakeningScene.face(poseStack.last().pose());
-            }
-            poseStack.popPose();
+        net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();
+        boolean me = entity == mc.player;
+        LiveSkin skin = Faces.of(entity);
+        EyesNow eyes = EyesNow.of(entity);
+        double far = me && mc.screen != null ? 0 : mc.gameRenderer.getMainCamera().getPosition().distanceTo(entity.getEyePosition(partialTick));
+        if (skin != null && skin.leads(entity.getId(), far)) {
+            skin.show(Faces.mood(entity, eyes, partialTick));
         }
-        if (me && com.noirm.client.eyes.AwakeningScene.eyesShut()) {
-            drawLids(poseStack, buffers, light, entity, IRIS[eyeStyle(entity)]);
-            return;
-        }
-        if (me && com.noirm.client.eyes.AwakeningScene.turning()) {
-            drawTurning(poseStack, buffers, entity, IRIS[eyeStyle(entity)], light);
-            return;
-        }
-        boolean calm = entity instanceof SparringNinja one && !EyeMarks.awake(one);
-        int stage = calm ? 0 : entity instanceof SparringNinja ninja ? ninja.activeSharinganStage() : ClientPowers.eyeStage(entity.getId());
-        int held = com.noirm.client.eyes.ClientGaze.heldStage(entity.getId());
-        stage = held > 0 ? held : stage; // a held mind shows its holder's eyes
-        boolean byakugan = held == 0 && entity instanceof SparringNinja n ? n.byakuganActive() : ClientPowers.byakugan(entity.getId());
-        float strain = entity instanceof SparringNinja ninja ? ninja.eyeStrain() : ClientPowers.eyeStrain(entity.getId());
-        int look = held > 0 ? 0 : entity instanceof SparringNinja ninja ? ninja.mangekyoLook() : ClientPowers.mangekyoLook(entity.getId());
-        boolean eyes = stage > 0 || byakugan || com.noirm.rinnegan.Rinnegan.rings(look) > 0;
-        int mangekyo = eyes ? look : 0;
-        int rings = me && com.noirm.client.rinnegan.RinneOpening.ringsOnFace() ? 2 : com.noirm.rinnegan.Rinnegan.rings(mangekyo);
-        int style = eyeStyle(entity);
-        boolean fused = held == 0 && stage > 0 && byakugan; // a child of both clans: white eyes, the tomoe in them
-        float opening = EyeMarks.opening(entity, !eyes || calm ? 0 : mangekyo != 0 ? 16 + mangekyo : byakugan ? 8 : stage);
         poseStack.pushPose();
-        if (rings == 2) {
-            getParentModel().head.translateAndRotate(poseStack); // (EyeDecalLayer draws the rings)
-        } else if (eyes && stage > 0 && mangekyo != 0) {
-            getParentModel().head.translateAndRotate(poseStack);
-            drawMangekyo(poseStack, buffers, com.noirm.dojutsu.Mangekyo.lookPattern(mangekyo), com.noirm.dojutsu.Mangekyo.lookDonor(mangekyo),
-                    ageInTicks * 1.5f + EyeMarks.whirl(opening), IRIS[style], rings == 1);
+        HairLayer.toHead(poseStack, getParentModel());
+        if (me && RinneOpening.filming()) {
+            RinneOpening.face(poseStack.last().pose());
+        } else if (me && AwakeningScene.closeUp()) {
+            AwakeningScene.face(poseStack.last().pose());
+        }
+        if (me && AwakeningScene.eyesShut()) {
+            if (skin == null) {
+                lids(poseStack, buffers, light);
+            }
         } else {
-            boolean own = stage == 0 || fused; // a white eye: EyeDecalLayer draws it on every face that has its own eyes
-            if (eyes && !(own && hasDecals(entity))) {
-                RenderType type = own ? BYAKUGAN[style] : SHARINGAN[style];
-                getParentModel().head.render(poseStack, buffers.getBuffer(type), FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
+            eyes(poseStack, buffers, light, entity, skin, eyes, me, far, ageInTicks, partialTick);
+        }
+        poseStack.popPose();
+    }
+
+    private void eyes(PoseStack poseStack, MultiBufferSource buffers, int light, T entity, LiveSkin skin, EyesNow eyes, boolean me, double far,
+                      float ageInTicks, float partialTick) {
+        boolean turning = me && AwakeningScene.turning();
+        int look = eyes.mangekyo();
+        int rings = eyes.rings();
+        boolean fused = eyes.fused();
+        float opening = turning ? 1f : EyeMarks.opening(entity, !eyes.any() || eyes.calm() ? 0 : look != 0 ? 16 + look : eyes.byakugan() ? 8 : eyes.stage());
+        if (skin == null && eyes.any() && rings < 2 && (look == 0 || eyes.stage() == 0)) {
+            headOverlay(poseStack, buffers, eyes.byakugan() ? BYAKUGAN : SHARINGAN);
+        }
+        for (int side = -1; side <= 1; side += 2) {
+            FacePaint.Opening open = skin == null ? null : skin.eye(side);
+            EyeHole hole = skin == null ? EyeHole.account(side) : EyeHole.of(open);
+            FacePaint.Kind kind = eyes.kind(side < 0, false);
+            if (skin != null && open != null && kind == FacePaint.Kind.OWN) {
+                kind = FacePaint.kind(skin.face(), FacePaint.Mood.CALM, side);
             }
-            getParentModel().head.translateAndRotate(poseStack);
-            if (stage > 0 && (opening < 1f || fused)) { // the tomoe whirl as they open, then the eye itself shows again
-                VertexConsumer discs = buffers.getBuffer(EyeMarks.TOMOE);
-                for (int side = -1; side <= 1; side += 2) {
-                    disc(poseStack, discs, side * IRIS[style][0], IRIS[style], -4.03f, Math.min(3, stage) - 1 + (fused ? 3 : 0), EyeMarks.TOMOE_CELLS,
-                            -EyeMarks.whirl(opening));
+            if (hole == null || kind == FacePaint.Kind.OWN || kind == FacePaint.Kind.SAGE) {
+                continue;
+            }
+            if (skin != null) {
+                lit(poseStack, buffers.getBuffer(RenderType.entityCutoutNoCull(skin.texture)), EyeHole.whole(open));
+            }
+            if (far > FINE) {
+                continue;
+            }
+            switch (kind) {
+                case RINGS, RINGS_TOMOE -> RinneFace.rings(poseStack, buffers, hole, kind == FacePaint.Kind.RINGS_TOMOE);
+                case MANGEKYO -> {
+                    float spin = ageInTicks * 1.5f + EyeMarks.whirl(opening);
+                    int donor = Mangekyo.lookDonor(look);
+                    disc(poseStack, buffers.getBuffer(PATTERNS), hole, Z_DISC, hole.r(), Mangekyo.lookPattern(look), Mangekyo.PATTERNS, spin);
+                    if (donor >= 0) {
+                        disc(poseStack, buffers.getBuffer(PATTERNS), hole, Z_OVER, hole.r(), donor, Mangekyo.PATTERNS, 45f - spin);
+                    }
                 }
+                case TOMOE_1, TOMOE_2, TOMOE_3, WHITE_EYE -> {
+                    int tomoe = kind == FacePaint.Kind.WHITE_EYE ? fused ? Math.min(3, eyes.stage()) : 0 : kind.ordinal() - FacePaint.Kind.TOMOE_1.ordinal() + 1;
+                    if (tomoe > 0) {
+                        disc(poseStack, buffers.getBuffer(EyeMarks.TOMOE), hole, Z_DISC, hole.r(), tomoe - 1 + (fused ? 3 : 0), EyeMarks.TOMOE_CELLS,
+                                turning ? -AwakeningScene.turned() : -EyeMarks.whirl(opening));
+                    }
+                }
+                default -> { }
             }
+            if (turning && AwakeningScene.forming() > 0.5f) { // the new pattern grows out of the turning tomoe
+                float grown = 0.25f + 0.75f * Math.min(1f, (AwakeningScene.forming() - 0.5f) * 2f);
+                disc(poseStack, buffers.getBuffer(PATTERNS), hole, -4.05f, hole.r() * grown, AwakeningScene.formsInto(), Mangekyo.PATTERNS, AwakeningScene.turned());
+            }
+            if (me && RinneOpening.forming() >= 0f) {
+                RinneFace.forming(poseStack, buffers, hole, RinneOpening.forming());
+            }
+        }
+        float[] iris = skin == null ? Faces.ACCOUNT : skin.iris();
+        if (turning) {
+            if (fused) {
+                EyeMarks.bulge(poseStack, buffers, 1f, entity.tickCount, light);
+            }
+            EyeMarks.glow(poseStack, buffers, iris[0], iris[1], fused ? 0xFFB4C8 : 0xFF1A14, light, 1f);
+            return;
         }
         if (rings > 0) {
-            if (!hasDecals(entity)) {
-                EyeDecalLayer.rings(poseStack, buffers, rings);
+            RinneFace.over(poseStack, buffers, entity, look, rings, skin == null ? EyeHole.account(-1) : EyeHole.of(skin.eye(-1)),
+                    skin == null ? EyeHole.account(1) : EyeHole.of(skin.eye(1)), iris, opening, ageInTicks, light);
+        }
+        EyeMarks.strain(poseStack, buffers, entity instanceof com.noirm.entity.SparringNinja ninja ? ninja.eyeStrain() : ClientPowers.eyeStrain(entity.getId()), light);
+        if (!eyes.calm()) {
+            if (eyes.byakugan()) {
+                EyeMarks.bulge(poseStack, buffers, opening, ageInTicks, light);
             }
-            com.noirm.client.rinnegan.RinneFace.over(poseStack, buffers, entity, mangekyo, rings, IRIS[style], opening, ageInTicks, light);
-        }
-        if (me && com.noirm.client.rinnegan.RinneOpening.forming() >= 0f) {
-            com.noirm.client.rinnegan.RinneFace.forming(poseStack, buffers, IRIS[style], com.noirm.client.rinnegan.RinneOpening.forming());
-        }
-        EyeMarks.strain(poseStack, buffers, strain, light);
-        if (byakugan && !calm) {
-            EyeMarks.bulge(poseStack, buffers, opening, ageInTicks, light);
-        }
-        if (eyes && !calm && rings < 2) {
-            EyeMarks.shine(poseStack, buffers, IRIS[style][0], IRIS[style][1], fused ? 0xFFB4C8 : stage > 0 ? 0xFF1A14 : 0xB8C0FF, light, opening, true,
-                    mangekyo != 0 ? 0.34f : 0.20f, mangekyo != 0 ? 0.25f : 0f);
-        }
-        if (!calm && (rings > 0 || eyes && stage > 0)) { // what stays in the air behind them when they are fast
-            int trail = rings > 0 ? com.noirm.client.vfx.Chakra.lerp(com.noirm.rinnegan.Rinnegan.ringPath(mangekyo).color(), 0xD8CCFF, 0.3f) : fused ? 0xFFB4C8 : 0xFF2018;
-            com.noirm.client.eyes.EyeTrails.mark(entity, poseStack.last().pose(), IRIS[style][0], IRIS[style][1], trail, rings != 1 || stage > 0, partialTick);
+            boolean sharingan = eyes.stage() > 0;
+            if (eyes.any() && rings < 2) {
+                EyeMarks.shine(poseStack, buffers, iris[0], iris[1], fused ? 0xFFB4C8 : sharingan ? 0xFF1A14 : 0xB8C0FF, light, opening, true,
+                        look != 0 ? 0.34f : 0.20f, look != 0 ? 0.25f : 0f);
+            }
+            if (rings > 0 || sharingan) { // what stays in the air behind them when they are fast
+                int trail = rings > 0 ? com.noirm.client.vfx.Chakra.lerp(com.noirm.rinnegan.Rinnegan.ringPath(look).color(), 0xD8CCFF, 0.3f) : fused ? 0xFFB4C8 : 0xFF2018;
+                com.noirm.client.eyes.EyeTrails.mark(entity, poseStack.last().pose(), iris[0], iris[1], trail, rings != 1 || sharingan, partialTick);
+            }
         }
         com.noirm.client.clan.CagedBirdView.forehead(poseStack, buffers, entity);
-        poseStack.popPose();
     }
 
-    private static boolean hasDecals(LivingEntity entity) {
-        return entity instanceof SparringNinja || entity instanceof Player player && PlayerSkins.lookFor(player) != null;
+    /** An overlay as big as the whole head, for account skins. */
+    private void headOverlay(PoseStack poseStack, MultiBufferSource buffers, RenderType type) {
+        net.minecraft.client.model.geom.ModelPart head = getParentModel().head;
+        net.minecraft.client.model.geom.PartPose pose = head.storePose();
+        head.loadPose(net.minecraft.client.model.geom.PartPose.ZERO); // (the pose stack stands on the head already)
+        head.render(poseStack, buffers.getBuffer(type), FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
+        head.loadPose(pose);
     }
 
-    /** The eye style this entity is drawn with (0 = round, also for account skins). */
-    static int eyeStyle(LivingEntity entity) {
-        if (entity instanceof SparringNinja ninja) {
-            String key = ninja.outfit();
-            if (key.isEmpty()) {
-                return 0;
-            }
-            Integer cached = NINJA_STYLES.get(key);
-            if (cached != null) {
-                return cached;
-            }
-            int style;
-            try {
-                style = index(NinjaLook.decode(key).get("eyes"));
-            } catch (RuntimeException e) {
-                style = 0;
-            }
-            if (NINJA_STYLES.size() > 512) {
-                NINJA_STYLES.clear();
-            }
-            NINJA_STYLES.put(key, style);
-            return style;
-        }
-        if (entity instanceof Player player) {
-            PlayerLook look = PlayerSkins.lookFor(player);
-            return look == null ? 0 : index(look.id(PlayerLook.Slot.EYES));
-        }
-        return 0;
-    }
-
-    private static int index(String id) {
-        for (int i = 0; i < STYLES.length; i++) {
-            if (STYLES[i].equals(id)) {
-                return i;
-            }
-        }
-        return 0;
-    }
-
-    private static final RenderType PATTERNS = RenderType.entityCutoutNoCull(MangekyoEffects.PATTERNS);
-    /** Points around each Mangekyō eye's circle. */
-    private static final int SEGMENTS = 20;
-
-    /**
-     * The Mangekyō: each eye is a small disc on the front of the head showing the pattern (the
-     * Eternal one draws the donor's pattern over it, turned, so the two merge). The disc fills that
-     * eye style's iris, cut flat where the lids cross it; the pattern turns slowly inside the cut
-     * disc, so the lids stay put.
-     */
-    private static void drawMangekyo(PoseStack poseStack, MultiBufferSource buffers, int pattern, int donor, float spin, float[] iris, boolean rightOnly) {
-        VertexConsumer consumer = buffers.getBuffer(PATTERNS);
-        int cells = com.noirm.dojutsu.Mangekyo.PATTERNS;
-        for (int side = -1; side <= (rightOnly ? 0 : 1); side += 2) {
-            disc(poseStack, consumer, side * iris[0], iris, -4.02f, pattern, cells, spin);
-            if (donor >= 0) {
-                disc(poseStack, consumer, side * iris[0], iris, -4.03f, donor, cells, 45f - spin);
-            }
+    /** What the skin shows between the lids, once more without any shade. */
+    private static void lit(PoseStack poseStack, VertexConsumer out, EyeHole hole) {
+        Matrix4f pose = poseStack.last().pose();
+        Matrix3f normal = poseStack.last().normal();
+        float left = hole.left();
+        float w = hole.right() - left;
+        int n = 6;
+        for (int i = 0; i < n; i++) {
+            float a = left + w * i / n;
+            float b = left + w * (i + 1) / n;
+            skinPoint(out, pose, normal, a, hole.inY(a, -99f));
+            skinPoint(out, pose, normal, a, hole.inY(a, 99f));
+            skinPoint(out, pose, normal, b, hole.inY(b, 99f));
+            skinPoint(out, pose, normal, b, hole.inY(b, -99f));
         }
     }
 
-    /** The close-up of a new tomoe or a new pattern: the tomoe turn, the new one grows; a pattern blooms out of the whirl. */
-    private void drawTurning(PoseStack poseStack, MultiBufferSource buffers, T entity, float[] iris, int light) {
-        boolean fused = ClientPowers.localFused();
-        float forming = com.noirm.client.eyes.AwakeningScene.forming(), turned = com.noirm.client.eyes.AwakeningScene.turned();
-        poseStack.pushPose();
-        if (!fused || !hasDecals(entity)) {
-            getParentModel().head.render(poseStack, buffers.getBuffer((fused ? BYAKUGAN : SHARINGAN)[eyeStyle(entity)]), FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
-        }
-        getParentModel().head.translateAndRotate(poseStack);
-        if (fused) {
-            EyeMarks.bulge(poseStack, buffers, 1f, entity.tickCount, light);
-        }
-        int tomoe = Math.max(1, Math.min(3, com.noirm.client.eyes.AwakeningScene.shows()));
-        for (int side = -1; side <= 1; side += 2) {
-            if (forming > 0.5f) {
-                float[] grown = iris.clone();
-                grown[2] *= 0.25f + 0.75f * Math.min(1f, (forming - 0.5f) * 2f);
-                disc(poseStack, buffers.getBuffer(PATTERNS), side * iris[0], grown, -4.05f, com.noirm.client.eyes.AwakeningScene.formsInto(),
-                        com.noirm.dojutsu.Mangekyo.PATTERNS, turned);
-            }
-            disc(poseStack, buffers.getBuffer(EyeMarks.TOMOE), side * iris[0], iris, -4.03f, tomoe - 1 + (fused ? 3 : 0), EyeMarks.TOMOE_CELLS, -turned);
-        }
-        EyeMarks.glow(poseStack, buffers, iris[0], iris[1], fused ? 0xFFB4C8 : 0xFF1A14, light, 1f);
-        poseStack.popPose();
+    private static void skinPoint(VertexConsumer out, Matrix4f pose, Matrix3f normal, float x, float y) {
+        float u = (SkinPaint.FACE_AT + (x + 4f) * FacePaint.P) / SkinPaint.SIZE;
+        float v = (SkinPaint.FACE_AT + (y + 8f) * FacePaint.P) / SkinPaint.SIZE;
+        out.vertex(pose, x / 16f, y / 16f, Z_EYE / 16f).color(255, 255, 255, 255).uv(u, v).overlayCoords(OverlayTexture.NO_OVERLAY)
+                .uv2(FULL_BRIGHT).normal(normal, 0f, 0f, -1f).endVertex();
     }
 
-    /** Eyes held shut (the moment before a Sharingan first opens): lids in the face's own skin, a dark lash line under them. */
-    private void drawLids(PoseStack poseStack, MultiBufferSource buffers, int light, T entity, float[] iris) {
-        PlayerLook look = entity instanceof Player player ? PlayerSkins.lookFor(player) : null;
-        int skin = look == null ? 0xD8A482 : look.color(PlayerLook.Tone.SKIN);
-        poseStack.pushPose();
-        getParentModel().head.translateAndRotate(poseStack);
+    /** Eyes held shut on an account's own skin (the moment before a Sharingan first opens). */
+    private static void lids(PoseStack poseStack, MultiBufferSource buffers, int light) {
         VertexConsumer out = buffers.getBuffer(LIDS);
         for (int side = -1; side <= 1; side += 2) {
-            patch(poseStack, out, side * iris[0], -4.25f, -2.75f, 1.15f, -4.04f, skin, 0.92f, light);
-            patch(poseStack, out, side * iris[0], -3.12f, -2.84f, 1.05f, -4.05f, skin, 0.18f, light);
+            patch(poseStack, out, side * Faces.ACCOUNT[0], -4.25f, -2.75f, 1.15f, -4.04f, 0xD8A482, 0.92f, light);
+            patch(poseStack, out, side * Faces.ACCOUNT[0], -3.12f, -2.84f, 1.05f, -4.05f, 0xD8A482, 0.18f, light);
         }
-        poseStack.popPose();
     }
-
-    private static final RenderType LIDS = RenderType.entityCutoutNoCull(new net.minecraft.resources.ResourceLocation("textures/misc/white.png"));
 
     private static void patch(PoseStack poseStack, VertexConsumer out, float x, float top, float bottom, float half, float z, int color, float shade, int light) {
         Matrix4f pose = poseStack.last().pose();
@@ -266,39 +219,42 @@ public class SharinganEyesLayer<T extends LivingEntity, M extends HumanoidModel<
         }
     }
 
-    private static void disc(PoseStack poseStack, VertexConsumer consumer, float x, float[] iris, float z, int pattern, int cells, float degrees) {
+    /** A round pattern in the iris, turned by {@code degrees}; the lids stay put and cut it. */
+    private static void disc(PoseStack poseStack, VertexConsumer consumer, EyeHole hole, float z, float r, int pattern, int cells, float degrees) {
         Matrix4f pose = poseStack.last().pose();
         Matrix3f normal = poseStack.last().normal();
-        float cy = iris[1];
-        float r = iris[2];
+        float cx = hole.inX(hole.x());
+        float cy = hole.inY(cx, hole.y());
         float u0 = Math.floorMod(pattern, cells) / (float) cells;
         float cw = 1f / cells;
         double turn = Math.toRadians(degrees);
         float cos = (float) Math.cos(turn);
         float sin = (float) Math.sin(turn);
-        float[] px = new float[SEGMENTS + 1];
-        float[] py = new float[SEGMENTS + 1];
+        float px = 0f;
+        float py = 0f;
         for (int i = 0; i <= SEGMENTS; i++) {
             double t = i * 2 * Math.PI / SEGMENTS;
-            px[i] = (float) Math.cos(t) * r;
-            // cut flat at the lids: a point above the upper lid (or below the lower) slides onto it
-            py[i] = Math.max(iris[3] - cy, Math.min(iris[4] - cy, (float) Math.sin(t) * r));
-        }
-        for (int i = 0; i < SEGMENTS; i++) {
-            // a triangle, sent as a quad with a repeated corner: the centre and two neighbouring points
-            vertex(consumer, pose, normal, x, cy, z, 0f, 0f, r, cos, sin, u0, cw);
-            vertex(consumer, pose, normal, x, cy, z, px[i], py[i], r, cos, sin, u0, cw);
-            vertex(consumer, pose, normal, x, cy, z, px[i + 1], py[i + 1], r, cos, sin, u0, cw);
-            vertex(consumer, pose, normal, x, cy, z, px[i + 1], py[i + 1], r, cos, sin, u0, cw);
+            float x = hole.inX(hole.x() + (float) Math.cos(t) * r);
+            float y = hole.inY(x, hole.y() + (float) Math.sin(t) * r);
+            if (i > 0) { // a triangle, sent as a quad with a repeated corner: the centre and two neighbouring points
+                vertex(consumer, pose, normal, hole, cx, cy, z, r, cos, sin, u0, cw);
+                vertex(consumer, pose, normal, hole, px, py, z, r, cos, sin, u0, cw);
+                vertex(consumer, pose, normal, hole, x, y, z, r, cos, sin, u0, cw);
+                vertex(consumer, pose, normal, hole, x, y, z, r, cos, sin, u0, cw);
+            }
+            px = x;
+            py = y;
         }
     }
 
-    /** One corner at (dx, dy) from the eye's centre; the pattern is turned by (cos, sin) in the texture. */
-    private static void vertex(VertexConsumer consumer, Matrix4f pose, Matrix3f normal, float cx, float cy, float z,
-                               float dx, float dy, float r, float cos, float sin, float u0, float cw) {
+    /** One corner; the pattern is turned by (cos, sin) in the texture. */
+    private static void vertex(VertexConsumer consumer, Matrix4f pose, Matrix3f normal, EyeHole hole, float x, float y, float z, float r,
+                               float cos, float sin, float u0, float cw) {
+        float dx = x - hole.x();
+        float dy = y - hole.y();
         float tx = (dx * cos + dy * sin) / (2 * r);
         float ty = (-dx * sin + dy * cos) / (2 * r);
-        consumer.vertex(pose, (cx + dx) / 16f, (cy + dy) / 16f, z / 16f).color(255, 255, 255, 255)
+        consumer.vertex(pose, x / 16f, y / 16f, z / 16f).color(255, 255, 255, 255)
                 .uv(u0 + (0.5f + tx) * cw, 0.5f + ty).overlayCoords(OverlayTexture.NO_OVERLAY)
                 .uv2(FULL_BRIGHT).normal(normal, 0f, 0f, -1f).endVertex();
     }

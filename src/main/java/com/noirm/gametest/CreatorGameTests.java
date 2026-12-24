@@ -287,80 +287,30 @@ public final class CreatorGameTests {
     }
 
     /**
-     * Every part a player look or an NPC look can name exists as an HD image (256x256, the 64x64 skin
-     * layout at 4x), and so do the eye glow layers drawn over those faces.
+     * Every ninja of every clan (and every fixed look) has art for all of it: each part image exists at 8 pixels per model pixel,
+     * each eye, brow, nose and mouth has its shape. (Players' choices: {@link CreatorWaveGameTests}.)
      */
     @GameTest(template = "empty", batch = "noirm_creator")
-    public static void everySkinPartIsHd(GameTestHelper helper) {
-        java.util.Set<String> paths = new java.util.TreeSet<>();
-        String player = "textures/entity/player_parts/";
-        String ninja = "textures/entity/ninja/parts/";
-        paths.add(player + "skin_base");
-        for (PlayerLook.Slot slot : PlayerLook.Slot.values()) {
-            for (int i = 0; i < slot.size(); i++) {
-                String id = slot.option(i);
-                switch (slot) {
-                    case JAW, NOSE, MOUTH -> paths.add(player + slot.key() + "_" + id);
-                    case MUSCLE -> {
-                        if (!id.equals("none")) paths.add(player + "muscle_" + id);
-                        paths.add(player + "fem_" + id); // the feminine frame at each muscle level
-                    }
-                    case WEATHERING -> { if (!id.equals("none")) paths.add(player + "weather_" + id); }
-                    case SCAR -> {
-                        if (id.equals("eye") || id.equals("nose")) paths.add(ninja + "mark_scar_" + id);
-                        else if (!id.equals("none")) paths.add(player + "scar_" + id);
-                    }
-                    case MARKING -> { if (!id.equals("none")) paths.add(ninja + "mark_" + id); }
-                    case UNDERWEAR -> paths.add(player + "under_" + id);
-                    case EYES -> {
-                        paths.add(ninja + "eyes_" + id);
-                        paths.add(ninja + "iris_" + id);
-                        // the dojutsu overlays are drawn per eye style, to fit its lids (the creator wave's newer
-                        // shapes use the first style's; their high-detail atlas has the Sharingan and Byakugan)
-                        if (i < 5) {
-                            paths.add("textures/entity/sharingan_eyes_" + id);
-                            paths.add("textures/entity/byakugan_eyes_" + id);
-                        }
-                    }
-                    case BROWS -> paths.add(ninja + "brows_" + id);
-                    case EYE_DETAIL -> { if (!id.equals("none")) paths.add(player + "eye_" + id); }
-                    case FACE_PAINT -> { if (!id.equals("none")) paths.add(player + "paint_" + id); }
-                    case TATTOO -> { if (!id.equals("none")) paths.add(player + "tattoo_" + id); }
-                    case HAIR -> { if (!id.equals("none")) paths.add(ninja + "scalp_" + com.noirm.creator.HairStyles.scalp(id)); }
-                    case BODY -> { if (!id.equals("average")) paths.add(player + "build_" + id); }
-                    case FRAME -> { if (id.equals("feminine")) paths.add(player + "under_top"); }
-                    default -> { }
-                }
+    public static void everyNinjaLookHasItsArt(GameTestHelper helper) {
+        java.util.Set<String> parts = new java.util.TreeSet<>();
+        java.util.List<String> folders = new java.util.ArrayList<>(com.noirm.entity.NinjaLook.FOLDERS);
+        folders.addAll(com.noirm.entity.NinjaLook.FIXED_FOLDERS);
+        folders.add(com.noirm.entity.NinjaLook.SHROUD);
+        RandomSource random = RandomSource.create(5);
+        for (String folder : folders) {
+            for (int i = 0; i < 80; i++) {
+                String key = com.noirm.entity.NinjaLook.key(folder, random.nextLong() >>> 16);
+                com.noirm.creator.Portrait who = com.noirm.creator.LookLayers.portrait(com.noirm.entity.NinjaLook.decode(key));
+                who.layers.forEach(l -> parts.add(l.part()));
+                helper.assertTrue(com.noirm.creator.FacePaint.has("eyes", who.face.eyes) && com.noirm.creator.FacePaint.has("brows", who.face.brows)
+                        && com.noirm.creator.FacePaint.has("noses", who.face.nose) && com.noirm.creator.FacePaint.has("mouths", who.face.mouth), "a drawn face for " + key);
+                helper.assertTrue(who.hair.equals("none") || com.noirm.creator.HairStyles.get(who.hair) != null, "hair for " + key);
             }
         }
-        paths.add(ninja + "leg_wraps");
-        paths.add(ninja + "arm_wraps");
-        paths.add(ninja + "sandals");
-        paths.add(ninja + "skin");
-        try (java.io.InputStream in = CreatorGameTests.class.getResourceAsStream("/assets/noirm/" + ninja + "looks.json")) {
-            helper.assertTrue(in != null, "looks.json is there");
-            com.google.gson.JsonObject clans = com.google.gson.JsonParser.parseReader(
-                    new java.io.InputStreamReader(in, java.nio.charset.StandardCharsets.UTF_8)).getAsJsonObject().getAsJsonObject("clans");
-            String[][] fields = {{"eyes", "eyes_"}, {"eyes", "iris_"}, {"brows", "brows_"},
-                    {"shirt", "shirt_"}, {"pants", "pants_"}, {"mark", "mark_"}, {"accessory", "acc_"}};
-            for (String clan : clans.keySet()) {
-                com.google.gson.JsonObject table = clans.getAsJsonObject(clan);
-                for (String[] field : fields) {
-                    for (com.google.gson.JsonElement entry : table.getAsJsonArray(field[0])) {
-                        String id = entry.getAsJsonArray().get(0).getAsString();
-                        if (!id.equals("none")) {
-                            paths.add(ninja + field[1] + id);
-                        }
-                    }
-                }
-            }
-        } catch (java.io.IOException e) {
-            throw new IllegalStateException(e);
-        }
-        for (String path : paths) {
-            int[] size = pngSize("/assets/noirm/" + path + ".png");
-            helper.assertTrue(size != null, "the part " + path + " exists");
-            helper.assertTrue(size[0] == 256 && size[1] == 256, path + " is 256x256 (HD), not " + size[0] + "x" + size[1]);
+        for (String part : parts) {
+            int[] size = pngSize("/assets/noirm/textures/entity/look/" + part + ".png");
+            helper.assertTrue(size != null, "the part " + part + " exists");
+            helper.assertTrue(size[0] == com.noirm.creator.SkinPaint.SIZE && size[1] == com.noirm.creator.SkinPaint.SIZE, part + " is " + size[0] + "x" + size[1]);
         }
         helper.succeed();
     }

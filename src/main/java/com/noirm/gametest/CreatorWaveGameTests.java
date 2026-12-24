@@ -86,7 +86,7 @@ public final class CreatorWaveGameTests {
 
     /**
      * A look saved before the wave (only the old slots and colours in its NBT) loads with every new choice at its
-     * default and builds exactly the skin layers it built before; old options kept their numbers.
+     * default; old options kept their numbers, and an old build and hair length became places on the sliders.
      */
     @GameTest(template = "empty", batch = "noirm_creator_wave")
     public static void oldLooksKeepTheirLook(GameTestHelper helper) {
@@ -118,9 +118,7 @@ public final class CreatorWaveGameTests {
             for (Map.Entry<Slot, Integer> e : OLD_SIZES.entrySet()) {
                 helper.assertTrue(look.id(e.getKey()).equals(tag.getString(e.getKey().key())), e.getKey().key() + " kept");
             }
-            List<Map.Entry<String, Integer>> now = LookLayers.layers(look);
-            List<Map.Entry<String, Integer>> before = layersV019(look);
-            helper.assertTrue(now.equals(before), "the same skin as before the wave:\n" + now + "\n" + before);
+            helper.assertTrue(look.get(Slot.HAIR_LENGTH) == 0 && look.get(Slot.BEARD) == 0 && look.get(Slot.SCAR2) == 0, "what came later starts empty");
         }
         helper.succeed();
     }
@@ -132,17 +130,16 @@ public final class CreatorWaveGameTests {
         for (String id : HairStyles.ids()) {
             helper.assertTrue(HairStyles.get(id) != null && HairStyles.problems(HairStyles.get(id)).isEmpty(), "hair style " + id);
         }
-        for (int i = 0; i < Slot.EYES.size(); i++) {
-            helper.assertTrue(HairStyles.class.getResource("/assets/noirm/textures/entity/eyes/" + Slot.EYES.option(i) + ".png") != null,
-                    "eye atlas " + Slot.EYES.option(i));
-        }
         // every look's parts exist (all slots at all options, one at a time)
         for (Slot slot : Slot.values()) {
             for (int i = 0; i < slot.size(); i++) {
-                for (Map.Entry<String, Integer> layer : LookLayers.layers(new PlayerLook().set(slot, i))) {
-                    helper.assertTrue(HairStyles.class.getResource("/assets/noirm/" + layer.getKey() + ".png") != null,
-                            "part " + layer.getKey() + " for " + slot.key() + "=" + slot.option(i));
+                com.noirm.creator.Portrait who = LookLayers.portrait(new PlayerLook().set(slot, i));
+                for (com.noirm.creator.Portrait.Layer layer : who.layers) {
+                    helper.assertTrue(HairStyles.class.getResource("/assets/noirm/textures/entity/look/" + layer.part() + ".png") != null,
+                            "part " + layer.part() + " for " + slot.key() + "=" + slot.option(i));
                 }
+                helper.assertTrue(com.noirm.creator.FacePaint.has("eyes", who.face.eyes) && com.noirm.creator.FacePaint.has("brows", who.face.brows)
+                        && com.noirm.creator.FacePaint.has("noses", who.face.nose) && com.noirm.creator.FacePaint.has("mouths", who.face.mouth), "a drawn face for " + slot.key() + "=" + slot.option(i));
             }
         }
         for (String lang : new String[]{"en_us", "es_es", "es_mx"}) {
@@ -194,58 +191,5 @@ public final class CreatorWaveGameTests {
         helper.assertTrue(painted > 0 && painted < 200, "face paint is the exception: " + painted);
         helper.assertTrue(dyed > 0 && dyed < 250, "dyed hair is the exception: " + dyed);
         helper.succeed();
-    }
-
-    /** The v0.19 layer rules, frozen (client/PlayerSkins before the creator wave), to compare old looks against. */
-    private static List<Map.Entry<String, Integer>> layersV019(PlayerLook look) {
-        String player = "textures/entity/player_parts/";
-        String ninja = "textures/entity/ninja/parts/";
-        List<Map.Entry<String, Integer>> out = new ArrayList<>();
-        int skin = look.color(Tone.SKIN);
-        int hair = look.color(Tone.HAIR);
-        out.add(Map.entry(player + "skin_base", skin));
-        out.add(Map.entry(player + "jaw_" + look.id(Slot.JAW), skin));
-        out.add(Map.entry(player + "nose_" + look.id(Slot.NOSE), skin));
-        out.add(Map.entry(player + "mouth_" + look.id(Slot.MOUTH), skin));
-        boolean feminine = look.id(Slot.FRAME).equals("feminine");
-        if (feminine) {
-            out.add(Map.entry(player + "fem_" + look.id(Slot.MUSCLE), skin));
-        } else if (!look.id(Slot.MUSCLE).equals("none")) {
-            out.add(Map.entry(player + "muscle_" + look.id(Slot.MUSCLE), skin));
-        }
-        if (!look.id(Slot.BODY).equals("average")) {
-            out.add(Map.entry(player + "build_" + look.id(Slot.BODY), skin));
-        }
-        if (!look.id(Slot.WEATHERING).equals("none")) {
-            out.add(Map.entry(player + "weather_" + look.id(Slot.WEATHERING), -1));
-        }
-        switch (look.id(Slot.SCAR)) {
-            case "none" -> { }
-            case "eye" -> out.add(Map.entry(ninja + "mark_scar_eye", -1));
-            case "nose" -> out.add(Map.entry(ninja + "mark_scar_nose", -1));
-            default -> out.add(Map.entry(player + "scar_" + look.id(Slot.SCAR), -1));
-        }
-        if (!look.id(Slot.MARKING).equals("none")) {
-            out.add(Map.entry(ninja + "mark_" + look.id(Slot.MARKING), -1));
-        }
-        out.add(Map.entry(player + "under_" + look.id(Slot.UNDERWEAR), look.color(Tone.UNDERWEAR)));
-        if (feminine) {
-            out.add(Map.entry(player + "under_top", look.color(Tone.UNDERWEAR)));
-        }
-        String wraps = look.id(Slot.WRAPS);
-        if (wraps.equals("legs") || wraps.equals("both")) {
-            out.add(Map.entry(ninja + "leg_wraps", -1));
-        }
-        if (wraps.equals("arms") || wraps.equals("both")) {
-            out.add(Map.entry(ninja + "arm_wraps", -1));
-        }
-        out.add(Map.entry(ninja + "iris_" + look.id(Slot.EYES), look.color(Tone.EYE)));
-        out.add(Map.entry(ninja + "eyes_" + look.id(Slot.EYES), -1));
-        out.add(Map.entry(ninja + "brows_" + look.id(Slot.BROWS), hair));
-        String scalp = HairStyles.scalp(look.id(Slot.HAIR));
-        if (scalp != null) {
-            out.add(Map.entry(ninja + "scalp_" + scalp, hair));
-        }
-        return out;
     }
 }

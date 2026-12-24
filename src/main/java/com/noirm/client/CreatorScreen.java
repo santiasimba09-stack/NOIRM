@@ -15,6 +15,7 @@ import com.noirm.traits.ProfileSync;
 import net.minecraft.resources.ResourceLocation;
 import java.util.Map;
 import com.noirm.creator.PlayerLook;
+import com.noirm.creator.PlayerLook.Dial;
 import com.noirm.creator.PlayerLook.Slot;
 import com.noirm.creator.PlayerLook.Tone;
 import com.noirm.network.NoirmNetwork;
@@ -460,6 +461,22 @@ public class CreatorScreen extends Screen implements NoirmStyled {
         y = option(g, y, Slot.NOSE, mx, my);
         y = option(g, y, Slot.JAW, mx, my);
         y = option(g, y, Slot.MOUTH, mx, my);
+        y = option(g, y, Slot.LIPS, mx, my);
+        if (draft.get(Slot.LIPS) > 0) {
+            y = color(g, y, Tone.LIPS, mx, my);
+        }
+        y = option(g, y, Slot.BEARD, mx, my);
+        y = option(g, y, Slot.EXPRESSION, mx, my);
+        y = option(g, y, Slot.AGE, mx, my);
+        y = option(g, y, Slot.BROW_COLOUR, mx, my);
+        if (draft.get(Slot.BROW_COLOUR) > 0) {
+            y = color(g, y, Tone.BROW, mx, my);
+        }
+        y = dial(g, y, Dial.NOSE_HEIGHT, mx, my);
+        y = dial(g, y, Dial.MOUTH_HEIGHT, mx, my);
+        y = section(g, y, "creator.noirm.section.worn");
+        y = option(g, y, Slot.EYEWEAR, mx, my);
+        y = option(g, y, Slot.EARRINGS, mx, my);
         return fineTune(g, y + 4, mx, my);
     }
 
@@ -467,21 +484,38 @@ public class CreatorScreen extends Screen implements NoirmStyled {
         y = eyeShapes(g, y, mx, my);
         y = pupils(g, y, mx, my);
         y = colorGrid(g, y, Tone.EYE, mx, my);
+        y = option(g, y, Slot.IRIS, mx, my);
+        y = option(g, y, Slot.ODD_EYE, mx, my);
+        if (draft.get(Slot.ODD_EYE) > 0) {
+            y = color(g, y, Tone.EYE2, mx, my);
+        }
+        y = option(g, y, Slot.LASHES, mx, my);
         y = option(g, y, Slot.EYE_DETAIL, mx, my);
+        y = dial(g, y, Dial.EYE_SIZE, mx, my);
+        y = dial(g, y, Dial.EYE_HEIGHT, mx, my);
+        y = dial(g, y, Dial.EYE_SPACE, mx, my);
         return fineTune(g, y + 4, mx, my);
     }
 
     private int drawBody(GuiGraphics g, int y, int mx, int my) {
         y = colorGrid(g, y, Tone.SKIN, mx, my);
         y = section(g, y, "creator.noirm.section.build");
-        y = option(g, y, Slot.BODY, mx, my);
         y = option(g, y, Slot.FRAME, mx, my);
-        y = option(g, y, Slot.MUSCLE, mx, my);
+        y = dial(g, y, Dial.WIDTH, mx, my);
+        y = dial(g, y, Dial.MUSCLE, mx, my);
         y = heightRow(g, y, mx, my);
         y = section(g, y, "creator.noirm.section.underwear");
         y = option(g, y, Slot.UNDERWEAR, mx, my);
         y = color(g, y, Tone.UNDERWEAR, mx, my);
         y = option(g, y, Slot.WRAPS, mx, my);
+        if (draft.get(Slot.WRAPS) > 0) {
+            y = option(g, y, Slot.WRAP_STYLE, mx, my);
+            y = color(g, y, Tone.WRAP, mx, my);
+        }
+        y = option(g, y, Slot.NAILS, mx, my);
+        if (draft.get(Slot.NAILS) > 0) {
+            y = color(g, y, Tone.NAILS, mx, my);
+        }
         y = fineTune(g, y + 4, mx, my);
         for (FormattedCharSequence line : font.split(Component.translatable("creator.noirm.underwear_note"), pw - 22)) {
             g.drawString(font, line, px + 11, y, FAINT, false);
@@ -492,19 +526,20 @@ public class CreatorScreen extends Screen implements NoirmStyled {
 
     private int drawMarks(GuiGraphics g, int y, int mx, int my) {
         y = section(g, y, "creator.noirm.section.scars");
-        y = option(g, y, Slot.SCAR, mx, my);
+        y = upToThree(g, y, mx, my, Slot.SCAR, Slot.SCAR2, Slot.SCAR3);
         y = option(g, y, Slot.MARKING, mx, my);
         y = option(g, y, Slot.WEATHERING, mx, my);
         y = section(g, y, "creator.noirm.section.paint");
-        y = option(g, y, Slot.FACE_PAINT, mx, my);
-        y = option(g, y, Slot.TATTOO, mx, my);
+        y = upToThree(g, y, mx, my, Slot.FACE_PAINT, Slot.FACE_PAINT2, Slot.FACE_PAINT3);
+        y = upToThree(g, y, mx, my, Slot.TATTOO, Slot.TATTOO2, Slot.TATTOO3);
         y = colorGrid(g, y, Tone.PAINT, mx, my);
         return fineTune(g, y + 4, mx, my);
     }
 
     private int drawHair(GuiGraphics g, int y, int mx, int my) {
         y = hairStyles(g, y, mx, my);
-        y = option(g, y, Slot.HAIR_LENGTH, mx, my);
+        y = option(g, y, Slot.HAIR_FRINGE, mx, my);
+        y = dial(g, y, Dial.HAIR_LENGTH, mx, my);
         y = option(g, y, Slot.HAIR_VOLUME, mx, my);
         y = colorGrid(g, y, Tone.HAIR, mx, my);
         y = section(g, y, "creator.noirm.section.dye");
@@ -516,6 +551,51 @@ public class CreatorScreen extends Screen implements NoirmStyled {
             y += 12;
         }
         return fineTune(g, y + 2, mx, my);
+    }
+
+    /** A choice you can make up to three times: the next row shows once the one before is used. */
+    private int upToThree(GuiGraphics g, int y, int mx, int my, Slot... slots) {
+        for (int i = 0; i < slots.length; i++) {
+            if (i == 0 || draft.get(slots[i - 1]) > 0 || draft.get(slots[i]) > 0) {
+                y = option(g, y, slots[i], mx, my);
+            }
+        }
+        return y;
+    }
+
+    /** A slider in steps: "Label  ‹ ---|--- ›". Click a place on the bar, or the arrows. */
+    private int dial(GuiGraphics g, int y, Dial dial, int mx, int my) {
+        int x = px + 11;
+        int right = px + pw - 11;
+        boolean over = mx >= x && mx < right && my >= y && my < y + ROW - 1;
+        float hv = this.hover.get(HoverTracker.key(8, dial.ordinal()), over);
+        g.drawString(font, cut(Component.translatable("creator.noirm.dial." + dial.key()), LABEL_W - 4), x, y + 2, Theme.mix(DIM, PAPER, hv * 0.6f), false);
+        int bx = x + LABEL_W;
+        int bw = right - bx;
+        g.fill(bx, y, bx + bw, y + ROW - 2, Theme.mix(RAISED, RAISED_HOVER, hv));
+        g.drawString(font, "‹", bx + 4, y + 2, Theme.mix(FAINT, DIM, hv), false);
+        g.drawString(font, "›", bx + bw - 7, y + 2, Theme.mix(FAINT, DIM, hv), false);
+        int value = draft.dial(dial);
+        int steps = Dial.REACH * 2 + 1;
+        int from = bx + 14;
+        int step = Math.max(2, (bw - 28) / steps);
+        int mid = y + (ROW - 2) / 2;
+        g.fill(from, mid, from + step * steps, mid + 1, IRON);
+        for (int i = 0; i < steps; i++) {
+            int cx = from + i * step + step / 2;
+            boolean here = i - Dial.REACH == value;
+            g.fill(cx, mid - (here ? 3 : i == Dial.REACH ? 2 : 1), cx + (here ? 2 : 1), mid + (here ? 4 : i == Dial.REACH ? 3 : 2), here ? CHAKRA : IRON);
+            int to = i - Dial.REACH;
+            hits.add(new Hit(from + i * step, y, step, ROW - 2, () -> setDial(dial, to), null));
+        }
+        hits.add(new Hit(bx, y, 13, ROW - 2, () -> setDial(dial, value - 1), null));
+        hits.add(new Hit(bx + bw - 13, y, 13, ROW - 2, () -> setDial(dial, value + 1), null));
+        return y + ROW;
+    }
+
+    private void setDial(Dial dial, int value) {
+        draft.setDial(dial, value);
+        changed();
     }
 
     /** A small upper-case section label with a rule (the kit's section header). */
@@ -670,27 +750,17 @@ public class CreatorScreen extends Screen implements NoirmStyled {
         return y + ch + 3;
     }
 
-    /** One eye drawn from its high-detail atlas on a patch of skin: white, iris (row 2 for other pupils), lash line. */
+    /** One eye as the face painter draws it on your face. */
     private void eyeChip(GuiGraphics g, int cx, int cy, int cw, int ch, String shape, int pupil, float hv, boolean chosen) {
         g.fill(cx, cy, cx + cw, cy + ch, Theme.mix(Theme.RAISED, Theme.RAISED_HOVER, hv));
-        net.minecraft.resources.ResourceLocation atlas = com.noirm.Noirm.id("textures/entity/eyes/" + shape + ".png");
-        int ew = Math.min(cw - 2, (ch - 2) * 64 / 40);
-        int eh = ew * 40 / 64;
-        int ex = cx + (cw - ew) / 2;
-        int ey = cy + (ch - eh) / 2;
-        g.fill(ex, ey, ex + ew, ey + eh, 0xFF000000 | draft.color(Tone.SKIN));
-        int iris = SkinComposer.tint(draft.color(Tone.EYE), 186);
-        com.mojang.blaze3d.systems.RenderSystem.enableBlend();
-        // the atlas is 1024×256: drawn here at half size (cells 64×40, the pupil row from v 64)
-        g.blit(atlas, ex, ey, ew, eh, 0, 0, 64, 40, 512, 128);
-        g.setColor(((iris >> 16) & 0xFF) / 255f, ((iris >> 8) & 0xFF) / 255f, (iris & 0xFF) / 255f, 1f);
-        if (pupil > 0) {
-            g.blit(atlas, ex, ey, ew, eh, (pupil - 1) * 64, 64, 64, 40, 512, 128);
-        } else {
-            g.blit(atlas, ex, ey, ew, eh, 64, 0, 64, 40, 512, 128);
+        net.minecraft.resources.ResourceLocation face = FaceChips.eye(draft, shape, Slot.PUPIL.option(pupil));
+        if (face != null) {
+            int w = cw - 2;
+            int h = ch - 2;
+            float sw = 28f; // of the face's 64 pixels: one eye and its brow
+            float sh = Math.min(26f, sw * h / w);
+            g.blit(face, cx + 1, cy + 1, w, h, 3f, 36f - sh * 0.55f, (int) sw, (int) sh, 64, 64);
         }
-        g.setColor(1f, 1f, 1f, 1f);
-        g.blit(atlas, ex, ey, ew, eh, 128, 0, 64, 40, 512, 128);
         if (chosen) {
             g.renderOutline(cx - 1, cy - 1, cw + 2, ch + 2, CHAKRA);
         }
@@ -704,10 +774,20 @@ public class CreatorScreen extends Screen implements NoirmStyled {
         float hv = this.hover.get(HoverTracker.key(1, slot.ordinal()), hover);
         g.drawString(font, cut(Component.translatable("creator.noirm.slot." + slot.key()), LABEL_W - 4), x, y + 2,
                 Theme.mix(DIM, PAPER, hv * 0.6f), false);
+        int value = draft.get(slot);
+        if (slot.canMirror() && (value > 0 || slot == Slot.HAIR)) { // the other side of the body
+            right -= 14;
+            boolean overSwap = mx >= right + 2 && mx < right + 14 && my >= y && my < y + ROW - 2;
+            g.fill(right + 2, y, right + 14, y + ROW - 2, Theme.mix(RAISED, RAISED_HOVER, overSwap ? 1f : 0f));
+            g.drawString(font, "⇄", right + 5, y + 2, draft.mirrored(slot) ? CHAKRA : overSwap ? PAPER : DIM, false);
+            hits.add(new Hit(right + 2, y, 12, ROW - 2, () -> {
+                draft.setMirrored(slot, !draft.mirrored(slot));
+                changed();
+            }, List.of(Component.translatable("creator.noirm.mirror"))));
+        }
         int bx = x + LABEL_W;
         int bw = right - bx;
         g.fill(bx, y, bx + bw, y + ROW - 2, Theme.mix(RAISED, RAISED_HOVER, hv));
-        int value = draft.get(slot);
         Component text = cut(Component.translatable(slot.translationKey(value)), bw - 24);
         g.drawString(font, text, bx + bw / 2 - font.width(text) / 2, y + 2, PAPER, false);
         boolean overLeft = hover && mx < bx + bw / 2;

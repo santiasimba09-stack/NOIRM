@@ -10,30 +10,26 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
 
 import java.util.LinkedHashMap;
-import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 /**
- * Player skins built from a {@link PlayerLook}: the HD part images are stacked into one skin by
- * {@link SkinComposer} (gray parts tinted with the look's colours, coloured parts drawn as they
- * are), the same way {@link NinjaSkins} builds NPC ninjas. A look is the body in underwear plus face
- * and hair: clothes are gear worn on top. Every distinct look becomes one texture, cached; the
- * oldest are released once more than {@link #MAX_CACHED} exist (the creation screen makes a new one
- * for each change you try).
+ * Player skins painted from a {@link PlayerLook} ({@link LookLayers}, {@link com.noirm.creator.SkinPaint}), the same way
+ * {@link NinjaSkins} paints NPC ninjas. A look is the body in underwear plus face and hair: clothes are gear worn on top. Every
+ * distinct look becomes one {@link LiveSkin}, cached; the oldest are released once more than {@link #MAX_CACHED} exist (the
+ * creation screen makes a new one for each change you try).
  *
  * <p>A mixin on {@code AbstractClientPlayer.getSkinTextureLocation} asks {@link #override} first,
  * so the look shows everywhere the skin does: the body, first-person arms and hands.
  */
 public final class PlayerSkins {
-    private static final int MAX_CACHED = 32;
+    private static final int MAX_CACHED = 24;
 
-    private static final Map<String, ResourceLocation> TEXTURES = new LinkedHashMap<>(16, 0.75f, true) {
+    private static final Map<String, Optional<LiveSkin>> SKINS = new LinkedHashMap<>(16, 0.75f, true) {
         @Override
-        protected boolean removeEldestEntry(Map.Entry<String, ResourceLocation> eldest) {
+        protected boolean removeEldestEntry(Map.Entry<String, Optional<LiveSkin>> eldest) {
             if (size() > MAX_CACHED) {
-                if (!eldest.getValue().equals(NinjaSkins.FALLBACK)) {
-                    Minecraft.getInstance().getTextureManager().release(eldest.getValue());
-                }
+                eldest.getValue().ifPresent(LiveSkin::release);
                 return true;
             }
             return false;
@@ -65,26 +61,29 @@ public final class PlayerSkins {
     }
 
     public static ResourceLocation texture(PlayerLook look) {
-        String key = look.key();
-        ResourceLocation id = TEXTURES.get(key);
-        if (id != null) {
-            return id;
-        }
-        try {
-            id = Noirm.id("dynamic/player_look_" + (counter++));
-            if (!SkinComposer.compose(id, layers(look))) {
-                id = NinjaSkins.FALLBACK;
-            }
-        } catch (Exception e) {
-            Noirm.LOGGER.warn("Could not build the player skin {}", key, e);
-            id = NinjaSkins.FALLBACK;
-        }
-        TEXTURES.put(key, id);
-        return id;
+        LiveSkin skin = skin(look);
+        return skin == null ? NinjaSkins.FALLBACK : skin.texture;
     }
 
-    /** The part layers, bottom to top: (texture path, tint colour or -1). See {@link LookLayers}. */
-    public static List<Map.Entry<String, Integer>> layers(PlayerLook look) {
-        return LookLayers.layers(look);
+    /** The painted skin of a look, or null if it can't be painted. */
+    static LiveSkin skin(PlayerLook look) {
+        String key = look.key();
+        Optional<LiveSkin> found = SKINS.get(key);
+        if (found == null) {
+            try {
+                found = Optional.of(new LiveSkin(Noirm.id("dynamic/player_look_" + counter++), SkinComposer.paint(LookLayers.portrait(look))));
+            } catch (Exception e) {
+                Noirm.LOGGER.warn("Could not paint the player skin {}", key, e);
+                found = Optional.empty();
+            }
+            SKINS.put(key, found);
+        }
+        return found.orElse(null);
+    }
+
+    /** Forgets every painted skin (resource reload). */
+    static void clear() {
+        SKINS.values().forEach(s -> s.ifPresent(LiveSkin::release));
+        SKINS.clear();
     }
 }

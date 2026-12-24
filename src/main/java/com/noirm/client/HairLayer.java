@@ -28,7 +28,6 @@ import net.minecraft.world.entity.player.Player;
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;
 
-import java.util.ArrayList;
 import java.util.BitSet;
 import java.util.List;
 
@@ -239,6 +238,8 @@ public class HairLayer<T extends LivingEntity, M extends HumanoidModel<T>> exten
     /** No hair. Specs are packed in a long so a frame allocates nothing: style, fringe, volume, length, colour. */
     static final long NONE = -1L;
     private static final long UNKNOWN = Long.MIN_VALUE;
+    /** On a style's number: worn the other way round. */
+    private static final int MIRRORED = 128;
     private static final int NONE_STYLE = PlayerLook.Slot.HAIR.indexOf("none");
 
     static long pack(int style, int fringe, int volume, int length, int color) {
@@ -253,8 +254,8 @@ public class HairLayer<T extends LivingEntity, M extends HumanoidModel<T>> exten
                 return NONE;
             }
             int style = look.get(PlayerLook.Slot.HAIR);
-            return style == NONE_STYLE ? NONE : pack(style, look.get(PlayerLook.Slot.HAIR_FRINGE), look.get(PlayerLook.Slot.HAIR_VOLUME),
-                    look.get(PlayerLook.Slot.HAIR_LENGTH), look.color(PlayerLook.Tone.HAIR));
+            return style == NONE_STYLE ? NONE : pack(style | (look.mirrored(PlayerLook.Slot.HAIR) ? MIRRORED : 0), look.get(PlayerLook.Slot.HAIR_FRINGE), look.get(PlayerLook.Slot.HAIR_VOLUME),
+                    look.dial(PlayerLook.Dial.HAIR_LENGTH) + PlayerLook.Dial.REACH, look.color(PlayerLook.Tone.HAIR));
         }
         if (entity instanceof VillageMerchant merchant) {
             long cached = MERCHANT_SPECS.get(entity.getId());
@@ -290,7 +291,7 @@ public class HairLayer<T extends LivingEntity, M extends HumanoidModel<T>> exten
             NinjaLook.Features f = NinjaLook.decode(key);
             int style = PlayerLook.Slot.HAIR.indexOf(f.get("hair_style"));
             return style < 0 || style == NONE_STYLE || HairStyles.get(f.get("hair_style")) == null ? NONE
-                    : pack(style, 0, 1, 0, f.color("hair_color"));
+                    : pack(style, Math.max(0, PlayerLook.Slot.HAIR_FRINGE.indexOf(f.or("fringe", "own"))), 1, PlayerLook.Dial.REACH, f.color("hair_color"));
         } catch (RuntimeException e) {
             return NONE;
         }
@@ -317,19 +318,12 @@ public class HairLayer<T extends LivingEntity, M extends HumanoidModel<T>> exten
     }
 
     private static Mesh build(long spec, int alt, Cover cover, Detail detail) {
-        HairStyles.Style style = HairStyles.get(PlayerLook.Slot.HAIR.option((int) (spec >>> 40)));
+        HairStyles.Style style = HairStyles.get(PlayerLook.Slot.HAIR.option((int) (spec >>> 40) & 127));
         if (style == null) {
             return HairShape.EMPTY;
         }
         List<Lock> locks = HairStyles.dressed(style, PlayerLook.Slot.HAIR_FRINGE.option((int) ((spec >>> 32) & 255)));
-        int length = (int) ((spec >>> 24) & 15);
-        if (length > 0 && !style.hangs()) { // a length on a short style: long hair at the back
-            HairStyles.Style grown = HairStyles.get("long");
-            if (grown != null) {
-                locks = new ArrayList<>(locks);
-                grown.locks().stream().filter(l -> !l.front() && l.lowest() > 1.2f).forEach(locks::add);
-            }
-        }
+        float length = PlayerLook.lengthScale((int) ((spec >>> 24) & 15) - PlayerLook.Dial.REACH);
         BitSet dyed = null;
         if (alt > 0) {
             dyed = new BitSet();
@@ -337,7 +331,8 @@ public class HairLayer<T extends LivingEntity, M extends HumanoidModel<T>> exten
                 dyed.set(i, dyed(locks.get(i), i, alt));
             }
         }
-        return HairShape.build(locks, style.cap(), PlayerLook.volumeScale((int) ((spec >>> 28) & 15)), PlayerLook.lengthScale(length), cover, detail, dyed);
+        Mesh mesh = HairShape.build(locks, style.cap(), PlayerLook.volumeScale((int) ((spec >>> 28) & 15)), length, cover, detail, dyed);
+        return ((spec >>> 40) & MIRRORED) != 0 ? mesh.mirrored() : mesh;
     }
 
     /** Forget every built style (resource reload). */

@@ -10,14 +10,14 @@ import net.minecraft.resources.ResourceLocation;
 
 /**
  * Draws a village merchant with the player model and a villager's look built by
- * {@link NinjaSkins}, with its 3D hair ({@link HairLayer}) and eyes ({@link EyeDecalLayer}). Each merchant
+ * {@link NinjaSkins}, with its 3D hair ({@link HairLayer}) and living face ({@link SharinganEyesLayer}). Each merchant
  * always has the same look, picked from their UUID.
  */
 public class VillageMerchantRenderer extends HumanoidMobRenderer<VillageMerchant, PlayerModel<VillageMerchant>> {
     public VillageMerchantRenderer(EntityRendererProvider.Context context) {
         super(context, new PlayerModel<>(context.bakeLayer(ModelLayers.PLAYER), false), 0.5f);
         addLayer(new GoreMarksLayer<>(this)); // bruises, dirt, soot and cuts
-        addLayer(new EyeDecalLayer<>(this));
+        addLayer(new SharinganEyesLayer<>(this));
         addLayer(new HairLayer<>(this));
         addLayer(new com.noirm.client.eyes.HyugaLayer<>(this)); // chakra lines for an open Byakugan
     }

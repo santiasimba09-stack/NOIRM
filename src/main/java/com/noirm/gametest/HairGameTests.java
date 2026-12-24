@@ -218,17 +218,6 @@ public final class HairGameTests {
         helper.succeed();
     }
 
-    /** The high-detail eye atlases exist for every eye shape, at their layout's size (32 px per model pixel; a second row of pupils). */
-    @GameTest(template = "empty", batch = "noirm_hair")
-    public static void everyEyeShapeHasItsAtlas(GameTestHelper helper) {
-        for (int i = 0; i < Slot.EYES.size(); i++) {
-            String id = Slot.EYES.option(i);
-            int[] size = png("/assets/noirm/textures/entity/eyes/" + id + ".png");
-            helper.assertTrue(size != null && size[0] == 1024 && size[1] == 256, "eye atlas for " + id);
-        }
-        helper.succeed();
-    }
-
     private static String top(JsonArray table) {
         String best = "";
         int weight = -1;

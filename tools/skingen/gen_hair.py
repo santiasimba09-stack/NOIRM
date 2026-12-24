@@ -405,7 +405,7 @@ def s_bowl(H):                                       # a smooth dome cut level a
 
 @style("none", "buzz", shards=0)
 def s_buzz(H):                                       # shaved close, a hard hairline: only paint
-    H.hairline(43, 14, -20)
+    H.hairline(36, 6, -20)
     H.cap = None
 
 
@@ -547,7 +547,7 @@ def s_wild_mane(H):                                  # a wild mane to the waist
 
 @style("none", "buzz", 83)
 def s_undercut(H):                                   # shaved sides, a long top thrown back
-    H.hairline(46, 50, 44, 1, .1, shaved=(44, 10, -20))
+    H.hairline(46, 50, 44, 1, .1, shaved=(37, 4, -20))
     for i, (x, dx, n, w) in enumerate(((-3.2, -.7, 8.4, 2.8), (-1.6, -.3, 9.6, 3.0), (0, .3, 9.2, 3.2), (1.7, .5, 9.8, 3.0), (3.2, .7, 8.2, 2.8))):
         p = V(x, -7.7, -3.9)
         H.lock([p, p + V(dx * .2, -2.4, .3), p + V(dx * .5, -2.5, n * .45), p + V(dx * .9, -.9, n * .85), p + V(dx * 1.1, .8 + (i % 2) * .8, n)], w, 1.2, i % 2, 10,
@@ -560,7 +560,7 @@ def s_undercut(H):                                   # shaved sides, a long top 
 
 @style("none", "buzz", 89)
 def s_mohawk(H):                                     # shaved, with one tall ridge
-    H.hairline(43, 10, -20)
+    H.hairline(36, 4, -20)
     H.cap = None
     for i, (a, e, n) in enumerate(((0, 44, 3.6), (0, 58, 4.8), (0, 74, 5.8), (180, 86, 6.4), (180, 70, 6.2), (180, 54, 5.6), (180, 36, 5.0), (180, 16, 4.2),
                                    (180, -6, 3.4))):
@@ -697,7 +697,7 @@ def s_parted(H):                                     # a neat parting, short beh
 @style("none", "buzz", 127)
 def s_side_shave(H):                                 # shaved on their right, the rest falling to the left
     H.hairline(46, 10, -24)
-    H.scalp["line"] = H.line(44, 10, -24)
+    H.scalp["line"] = H.line(38, 4, -24)
     H.cap["line"] = [50 if 180 < a else v for a, v in zip(range(0, 360, 15), H.cap["line"])]
     for i, (a, e, w) in enumerate(((30, -6, 2.8), (52, -26, 3.0), (76, -34, 3.0), (100, -34, 3.0), (126, -30, 3.0), (150, -22, 2.8))):
         H.lock([S(a - 56, 62, .1), S(a - 22, 72, 1.0), S(a, 36, 1.3), S(a + 2, 4, 1.2), S(a, e, 1.1)], w, 1.1, 1 if i % 3 == 1 else 0, 10, bulge=.45, base=.85, swing=.35)
@@ -707,7 +707,7 @@ def s_side_shave(H):                                 # shaved on their right, th
 
 @style("none", "buzz", 131)
 def s_faux_hawk(H):                                  # short sides, the middle brushed up to a point
-    H.hairline(46, 40, 30, 1, .0, shaved=(45, 12, -22))
+    H.hairline(46, 40, 30, 1, .0, shaved=(37, 6, -22))
     row(H, (62, 84, 106, 128, 150, 172, -62, -84, -106, -128, -150, -172), 58, 16, 2.7, .7, (1, 0), .45, .25, split=False)
     for i, (x, z, n, back) in enumerate(((-1.8, -4.0, 3.2, .2), (0, -4.2, 4.0, .2), (1.8, -4.0, 3.2, .2), (-1.7, -2.2, 3.8, .8), (.2, -2.0, 4.6, .9), (1.9, -2.2, 3.7, .8),
                                          (-1.6, .2, 3.6, 1.2), (.3, .4, 4.2, 1.4), (1.8, .2, 3.5, 1.2), (-1.3, 2.6, 3.2, 1.8), (1.4, 2.6, 3.2, 1.8))):

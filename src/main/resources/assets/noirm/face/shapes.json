@@ -1,0 +1,59 @@
+{
+  "_comment": "The faces' shapes, in model pixels (the front of the head is 8 by 8), painted by com.noirm.creator.FacePaint. eyes: w, h size; tilt how much higher the outer corner is; arch how round the upper lid; up / low the lids at the outer corner, three points between, and the inner corner (parts of h); r the iris; lash the upper line's weight. brows: t weight, in / out how high its ends sit, mid how high its middle is over the lid, slope how it falls to the nose. Resource reload (F3 + T) shows changes.",
+  "eye_defaults": {"x": 2.08, "y": 4.55, "w": 2.70, "h": 1.16, "tilt": 0.06, "arch": 1.0, "r": 0.53, "lash": 0.30, "look": 0.08,
+    "up": [-0.04, -0.42, -0.50, -0.28, 0.24], "low": [-0.04, 0.26, 0.46, 0.44, 0.24]},
+  "eyes": {
+    "round":    {"h": 1.28, "tilt": 0.04, "r": 0.56, "arch": 1.04},
+    "sharp":    {"h": 1.12, "tilt": 0.13, "up": [-0.06, -0.42, -0.48, -0.22, 0.30]},
+    "wide":     {"w": 2.56, "h": 1.38, "tilt": 0.03, "r": 0.58, "lash": 0.26},
+    "narrow":   {"w": 2.74, "h": 0.92, "tilt": 0.07, "r": 0.50, "lash": 0.28},
+    "pale":     {"h": 1.22, "tilt": 0.08, "r": 0.60, "lash": 0.26},
+    "fox":      {"w": 2.92, "h": 1.00, "tilt": 0.20, "r": 0.50, "up": [-0.02, -0.34, -0.50, -0.30, 0.34], "low": [-0.02, 0.30, 0.44, 0.36, 0.34]},
+    "hawk":     {"w": 2.80, "h": 1.08, "tilt": 0.10, "r": 0.50, "lash": 0.36, "up": [-0.12, -0.44, -0.40, -0.10, 0.40], "low": [-0.12, 0.22, 0.42, 0.46, 0.40]},
+    "hooded":   {"h": 1.04, "tilt": 0.03, "r": 0.54, "lash": 0.24, "up": [0.0, -0.26, -0.34, -0.24, 0.20], "crease": 0.30},
+    "drooping": {"h": 1.16, "tilt": -0.10, "r": 0.54, "lash": 0.26, "up": [0.06, -0.34, -0.52, -0.36, 0.14], "low": [0.06, 0.34, 0.48, 0.40, 0.14]},
+    "keen":     {"w": 2.50, "h": 1.10, "tilt": 0.10, "r": 0.52, "lash": 0.32, "up": [-0.10, -0.46, -0.46, -0.22, 0.26]},
+    "slit":     {"w": 2.80, "h": 0.84, "tilt": 0.12, "r": 0.48, "lash": 0.26, "low": [-0.04, 0.22, 0.40, 0.40, 0.24]},
+    "bold":     {"w": 2.76, "h": 1.24, "tilt": 0.07, "r": 0.57, "lash": 0.44},
+    "glare":    {"w": 2.76, "h": 1.00, "tilt": 0.14, "r": 0.50, "lash": 0.36, "up": [-0.16, -0.40, -0.34, -0.06, 0.36], "low": [-0.16, 0.24, 0.44, 0.46, 0.36]}
+  },
+  "brow_defaults": {"t": 0.32, "in": 0.62, "out": 0.52, "mid": 0.48, "slope": 0.14, "reach": 1.0},
+  "brows": {
+    "thin":     {"t": 0.20, "in": 0.66, "out": 0.52, "mid": 0.54, "slope": 0.10},
+    "thick":    {"t": 0.42},
+    "fierce":   {"t": 0.38, "out": 0.66, "mid": 0.44, "slope": 0.26},
+    "soft":     {"t": 0.26, "out": 0.46, "mid": 0.58, "slope": 0.02},
+    "arched":   {"t": 0.28, "out": 0.40, "mid": 0.70, "slope": 0.16},
+    "straight": {"t": 0.32, "out": 0.44, "mid": 0.44, "slope": 0.03},
+    "angled":   {"t": 0.32, "out": 0.70, "mid": 0.56, "slope": 0.22},
+    "short":    {"t": 0.36, "reach": 0.62, "mid": 0.52},
+    "bushy":    {"t": 0.46, "mid": 0.46, "ragged": 1},
+    "dots":     {"dots": 1, "mid": 0.62},
+    "split":    {"t": 0.34, "split": 1},
+    "none":     {"t": 0}
+  },
+  "noses": {
+    "straight": {"top": 4.75, "tip": 5.78, "side": 0.54, "wing": 0.36, "line": 0.11},
+    "button":   {"top": 5.20, "tip": 5.74, "side": 0.46, "wing": 0.26, "line": 0.12},
+    "broad":    {"top": 4.85, "tip": 5.80, "side": 0.74, "wing": 0.60, "line": 0.13},
+    "hooked":   {"top": 4.55, "tip": 5.96, "side": 0.60, "wing": 0.34, "line": 0.11, "bump": 0.22},
+    "flat":     {"top": 5.30, "tip": 5.80, "side": 0.52, "wing": 0.52, "line": 0.10},
+    "small":    {"top": 5.36, "tip": 5.66, "side": 0.30, "wing": 0.16, "line": 0.09},
+    "long":     {"top": 4.35, "tip": 6.10, "side": 0.50, "wing": 0.32, "line": 0.11},
+    "upturned": {"top": 5.00, "tip": 5.62, "side": 0.46, "wing": 0.30, "line": 0.12, "holes": 1},
+    "pointed":  {"top": 4.65, "tip": 5.88, "side": 0.62, "wing": 0.14, "line": 0.10},
+    "strong":   {"top": 4.30, "tip": 5.90, "side": 0.66, "wing": 0.46, "line": 0.13, "bump": 0.10}
+  },
+  "mouths": {
+    "neutral": {"w": 2.00, "curve": 0.02, "line": 0.13, "lip": 0.14},
+    "smile":   {"w": 2.10, "curve": -0.16, "line": 0.13, "lip": 0.16},
+    "frown":   {"w": 1.90, "curve": 0.17, "line": 0.13, "lip": 0.14},
+    "wide":    {"w": 2.90, "curve": 0.00, "line": 0.14, "lip": 0.14},
+    "thin":    {"w": 1.80, "curve": 0.01, "line": 0.10, "lip": 0.0},
+    "smirk":   {"w": 2.20, "curve": -0.02, "line": 0.13, "lip": 0.14, "lift": 0.28},
+    "full":    {"w": 1.90, "curve": -0.03, "line": 0.12, "lip": 0.26, "upper": 0.14},
+    "fangs":   {"w": 2.30, "curve": -0.08, "line": 0.13, "lip": 0.12, "fangs": 1},
+    "small":   {"w": 1.20, "curve": 0.00, "line": 0.13, "lip": 0.16},
+    "grin":    {"w": 2.50, "curve": -0.24, "line": 0.12, "lip": 0.0, "teeth": 0.46}
+  }
+}

@@ -13,7 +13,7 @@ import java.util.Optional;
 /**
  * Hair paint. The atlas ({@code textures/entity/hair/locks.png}, drawn by {@code tools/skingen/gen_hair.py}) holds no colours: its red
  * channel says which TONE a pixel has (shine, base, shadow, dark, ink, outline, or the fixed colour of something tied into the hair), its
- * green how far along the lock it is and its blue where across it. Here the tones become a hair colour's own {@link #ramp}, flat like a
+ * green how far along the lock it is and its blue where across it. Here the tones become a hair colour's own {@link com.noirm.creator.Tones#hair tones}, flat like a
  * drawn cel, once per look.
  *
  * <p>A look whose dye picks out whole locks (streaks, a split, a coloured fringe) gets a texture twice as tall: the lower half is the
@@ -100,52 +100,11 @@ public final class HairTextures {
 
     private static int[] palette(int rgb) {
         int[] out = new int[6 + FIXED.length];
-        System.arraycopy(ramp(rgb), 0, out, 0, 6);
+        System.arraycopy(com.noirm.creator.Tones.hair(rgb), 0, out, 0, 6);
         System.arraycopy(FIXED, 0, out, 6, FIXED.length);
         return out;
     }
 
-    /**
-     * The hair's six tones from its colour: shine, base, shadow, dark, ink and the outline. The same sums as {@code ramp} in
-     * tools/skingen/hair_kit.py. Black hair is lifted to a dark blue-grey, or its shape would be lost.
-     */
-    public static int[] ramp(int rgb) {
-        double[] c = {((rgb >> 16) & 255) / 255.0, ((rgb >> 8) & 255) / 255.0, (rgb & 255) / 255.0};
-        double luma = c[0] * 0.299 + c[1] * 0.587 + c[2] * 0.114;
-        double lift = Math.max(0, 1 - luma / 0.22) * 0.8;
-        double[] dark = {0.225, 0.215, 0.27};
-        double top = 1e-3;
-        double least = 1;
-        for (int k = 0; k < 3; k++) {
-            c[k] += (dark[k] - c[k]) * lift;
-            top = Math.max(top, c[k]);
-            least = Math.min(least, c[k]);
-        }
-        double sat = (top - least) / top;
-        double[] white = {0.5, 0.49, 0.48};
-        double[] shadowGrey = {0.66, 0.66, 0.70};
-        double[] shadowWarm = {0.72, 0.60, 0.62};
-        double[] darkGrey = {0.38, 0.38, 0.42};
-        double[] darkWarm = {0.44, 0.32, 0.36};
-        double[] inks = {0.14, 0.11, 0.13};
-        double[] black = {8 / 255.0, 5 / 255.0, 8 / 255.0};
-        double[][] out = new double[6][3];
-        for (int k = 0; k < 3; k++) {
-            out[0][k] = c[k] + (c[k] / top * 0.5 + white[k] - c[k]) * (0.52 + 0.2 * luma);
-            out[1][k] = c[k];
-            out[2][k] = c[k] * (shadowGrey[k] * (1 - sat) + shadowWarm[k] * sat);
-            out[3][k] = c[k] * (darkGrey[k] * (1 - sat) + darkWarm[k] * sat);
-            out[4][k] = c[k] * inks[k];
-            out[5][k] = out[4][k] * 0.4 + black[k] * 0.6;
-        }
-        int[] tones = new int[6];
-        for (int i = 0; i < 6; i++) {
-            for (int k = 0; k < 3; k++) {
-                tones[i] = (tones[i] << 8) | (int) Math.round(Math.max(0, Math.min(1, out[i][k])) * 255);
-            }
-        }
-        return tones;
-    }
 
     /** How much of the second colour a pixel gets (0..1) for a dye pattern: hard, jagged edges, like the rest of the paint. */
     static float amount(int pattern, float along, float across) {
