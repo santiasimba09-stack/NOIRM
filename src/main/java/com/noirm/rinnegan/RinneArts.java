@@ -354,6 +354,9 @@ public final class RinneArts {
         float reach = GroundWave.reach(gathered(ticks, whole), Rinnegan.power(player), Rinnegan.grown(data.eyes().rinne(), RinnePath.DEVA));
         if (share > 0.08f && ticks % 10 == 0) {
             RinneDread.under(level, player, ground(player), Math.max(36, reach * 0.9), 60);
+            if (share > 0.2f && share < 0.86f) { // (before the end it is still)
+                AlarmBells.ring(level, player.position(), 90, 14);
+            }
         }
         if (ticks % 16 == 3) { // the dust is the first to run
             Rinnegan.ripple(level, ground(player), 2f, 12f + 0.5f * reach, 34, 0.25f + 0.35f * share, 0.8f, 0xB9A98C, RinnePackets.Ripple.FLAT | RinnePackets.Ripple.DUST);

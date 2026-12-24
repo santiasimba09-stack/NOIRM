@@ -511,6 +511,50 @@ public class LittleMoon extends Entity {
         discard();
     }
 
+    /** The moon whose stone something as wide as {@code radius} meets at {@code at}, or null. */
+    static LittleMoon met(ServerLevel level, Vec3 at, float radius) {
+        for (LittleMoon moon : level.getEntitiesOfClass(LittleMoon.class, new AABB(at, at).inflate(radius + 70))) {
+            if ((moon.phase() == Phase.WHOLE || moon.phase() == Phase.FALL) && moon.middle(0f).distanceTo(at) < moon.radius() + radius * 0.75f) {
+                return moon;
+            }
+        }
+        return null;
+    }
+
+    /** A star strikes it: nothing hangs there any more, and it rains over a wide piece of land ({@link MoonRain}). */
+    void shattered(ServerLevel level, LivingEntity by, Vec3 way, float star) {
+        Vec3 heart = middle(0f);
+        List<BlockPos> where;
+        List<BlockState> what;
+        if (phase() == Phase.WHOLE) {
+            RinnePackets.Mass mass = lets(level);
+            where = mass.where();
+            what = mass.what();
+        } else {
+            where = new ArrayList<>();
+            what = new ArrayList<>();
+            for (BlockPos p : ball(radius())) {
+                if (p.distSqr(BlockPos.ZERO) > Math.pow(radius() - 2.6, 2) && !made.isEmpty()) {
+                    where.add(p);
+                    what.add(made.get(level.random.nextInt(made.size())));
+                }
+            }
+        }
+        going.forEach(pos -> Destruction.lift(level, pos));
+        going.clear();
+        for (LivingEntity body : inside) { // whoever sat in it has seen better days
+            CombatSystem.clearStun(body);
+            JutsuEffects.hit(by == null ? body : by, body, 40f * power + body.getMaxHealth() * 0.2f, 0f, 60f, 0, way);
+            body.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.SLOW_FALLING, 60, 0, false, false, false));
+        }
+        inside.clear();
+        if (maker(level) instanceof net.minecraft.world.entity.player.Player player) {
+            Rinnegan.tell(player, "message.noirm.rinnegan.moon.shattered");
+        }
+        discard();
+        MoonRain.falls(level, by, heart, radius(), star, way, power, where, what);
+    }
+
     /** Does somebody still hold it up there? */
     private boolean held(ServerLevel level, int age) {
         LivingEntity by = maker(level);

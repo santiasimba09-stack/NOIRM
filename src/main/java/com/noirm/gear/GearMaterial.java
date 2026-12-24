@@ -55,7 +55,10 @@ public enum GearMaterial implements ArmorMaterial {
             () -> Ingredient.of(Items.CHAIN)),
     /** Samurai-style lacquered plate: iron-strong and tough, but heavy (its pieces carry the HEAVY perk). */
     SAMURAI("samurai", 22, new int[]{2, 5, 6, 3}, 9, SoundEvents.ARMOR_EQUIP_IRON, 1.5f, 0.05f,
-            () -> Ingredient.of(Items.IRON_INGOT));
+            () -> Ingredient.of(Items.IRON_INGOT)),
+    /** Star metal: a little beyond netherite, and it can only be had from a star. */
+    STAR("star", 42, new int[]{4, 7, 9, 4}, 20, SoundEvents.ARMOR_EQUIP_NETHERITE, 3.5f, 0.1f,
+            () -> Ingredient.of(com.noirm.star.StarMetal.INGOT.get()));
 
     /** Vanilla's per-piece durability base, {boots, leggings, chest, helmet}. */
     private static final int[] DURABILITY = {13, 15, 16, 11};

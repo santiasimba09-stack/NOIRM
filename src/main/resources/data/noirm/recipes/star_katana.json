@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "  I",
+    " I ",
+    "PW "
+  ],
+  "key": {
+    "I": {
+      "item": "noirm:star_metal_ingot"
+    },
+    "P": {
+      "item": "minecraft:purple_wool"
+    },
+    "W": {
+      "item": "noirm:katana"
+    }
+  },
+  "result": {
+    "item": "noirm:star_katana"
+  }
+}

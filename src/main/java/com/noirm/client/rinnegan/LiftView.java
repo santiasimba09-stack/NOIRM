@@ -46,6 +46,7 @@ public final class LiftView {
         final List<BlockState> what;
         final boolean[] shown;
         final float size, tilt, lean, seed;
+        final boolean burns;
         Way way;
         Vec3 at, before, speed = Vec3.ZERO, left;
         float roll, rollBefore, since;
@@ -60,6 +61,7 @@ public final class LiftView {
             what = packet.what();
             way = packet.how() == RinnePackets.Hang.OVER ? Way.OVER : Way.HANGS;
             ticks = packet.ticks();
+            burns = packet.how() == RinnePackets.Hang.OVER && packet.force() > 0;
             at = before = left = from;
             size = Mth.sqrt(where.size());
             tilt = (random.nextFloat() - 0.5f) * 2f;
@@ -180,7 +182,15 @@ public final class LiftView {
             case OVER -> {
                 float t = Mth.clamp(piece.age / (float) piece.ticks, 0f, 1f);
                 double flat = piece.to.subtract(piece.from).horizontalDistance();
-                piece.at = piece.from.lerp(piece.to, t).add(0, (6 + flat * 0.42) * 4 * t * (1 - t) * 0.6, 0);
+                piece.at = piece.burns ? new Vec3(Mth.lerp(t, piece.from.x, piece.to.x), Mth.lerp(t * t, piece.from.y, piece.to.y) + (3 + flat * 0.12) * 4 * t * (1 - t), Mth.lerp(t, piece.from.z, piece.to.z))
+                        : piece.from.lerp(piece.to, t).add(0, (6 + flat * 0.42) * 4 * t * (1 - t) * 0.6, 0);
+                if (piece.burns) { // it drags its fire and its smoke behind it
+                    Vec3 back = piece.before.subtract(piece.at);
+                    for (int i = 0; i < 3; i++) {
+                        Vec3 by = piece.at.add(back.scale(0.4 * i)).add(level.random.nextGaussian() * 0.14 * piece.size, level.random.nextGaussian() * 0.14 * piece.size, level.random.nextGaussian() * 0.14 * piece.size);
+                        level.addParticle(i == 0 ? com.noirm.vfx.Vfx.smoke(0x4A4038, 0.32f * piece.size, 40) : com.noirm.vfx.Vfx.glow(0xFFE2A0, 0xD8401A, 0.17f * piece.size, 0.05f, 16), true, by.x, by.y, by.z, back.x * 0.05, back.y * 0.05, back.z * 0.05);
+                    }
+                }
                 piece.roll = piece.tilt * 420f * (1 - t);
                 if (piece.age % 2 == 0) {
                     level.addParticle(ParticleTypes.CAMPFIRE_COSY_SMOKE, true, piece.at.x, piece.at.y, piece.at.z, 0, 0.01, 0);

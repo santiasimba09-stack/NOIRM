@@ -250,8 +250,12 @@ public final class RinneArms implements PathArt {
         Vec3 at = body != null ? body.getEntity().getBoundingBox().getCenter() : end;
         move(shooter, Math.round(full * 100), Move.SHOT, shooter, at);
         RinneArts.sound(level, from, NoirmSounds.RINNE_CANNON_SHOT.get(), 1.4f + full, 1.15f - 0.25f * full);
-        shooter.push(-look.x * (0.25 + 0.5 * full), 0.08, -look.z * (0.25 + 0.5 * full));
-        shooter.hurtMarked = true;
+        if (firm(shooter)) {
+            heels(level, shooter, look, 10 + Math.round(20 * full));
+        } else {
+            shooter.push(-look.x * (0.25 + 0.5 * full), 0.08, -look.z * (0.25 + 0.5 * full));
+            shooter.hurtMarked = true;
+        }
         RinneClock.later(level, 1 + (int) (from.distanceTo(at) / 5), () -> blast(shooter, level, at, 2.6f + 3.4f * full, (16f + 26f * full) * power, 2f + 3.5f * full, null));
     }
 
@@ -306,6 +310,26 @@ public final class RinneArms implements PathArt {
         return arms != null && arms.beam > 0;
     }
 
+    /** Crouching on solid ground: what their arms throw doesn't throw them. */
+    static boolean firm(LivingEntity shooter) {
+        return shooter.isShiftKeyDown() && shooter.onGround();
+    }
+
+    /** The ground takes it instead: it breaks up behind their heels. */
+    private static void heels(ServerLevel level, LivingEntity shooter, Vec3 dir, int many) {
+        BlockState ground = level.getBlockState(shooter.getOnPos());
+        if (ground.isAir()) {
+            return;
+        }
+        Vec3 back = new Vec3(-dir.x, 0, -dir.z);
+        back = back.lengthSqr() < 0.01 ? Vec3.ZERO : back.normalize();
+        for (int i = 0; i < many; i++) { // (count 0: the three numbers are a way, not a spread)
+            double side = (level.random.nextDouble() - 0.5) * 1.1;
+            level.sendParticles(new net.minecraft.core.particles.BlockParticleOption(net.minecraft.core.particles.ParticleTypes.BLOCK, ground), shooter.getX() + back.x * 0.35 - back.z * side,
+                    shooter.getY() + 0.08, shooter.getZ() + back.z * 0.35 + back.x * side, 0, back.x * 0.5, 0.35 + level.random.nextDouble() * 0.3, back.z * 0.5, 0.6);
+        }
+    }
+
     /** It is knocked out of their hands. */
     static void cease(LivingEntity body) {
         of(body).beam = 0;
@@ -334,7 +358,14 @@ public final class RinneArms implements PathArt {
         Vec3 from = shooter.getEyePosition().add(0, -0.15, 0), dir = arms.aim, to = from.add(dir.scale(reach));
         shooter.fallDistance = 0;
         Vec3 motion = shooter.getDeltaMovement();
-        shooter.setDeltaMovement(motion.x * 0.6 - dir.x * 0.055, Math.max(motion.y, -dir.y * 0.05), motion.z * 0.6 - dir.z * 0.055);
+        if (firm(shooter)) { // low, with the heels in the ground: it doesn't move them a hand's breadth
+            shooter.setDeltaMovement(0, Math.min(motion.y, 0), 0);
+            if (age % 2 == 0) {
+                heels(level, shooter, dir, 7);
+            }
+        } else {
+            shooter.setDeltaMovement(motion.x * 0.6 - dir.x * 0.055, Math.max(motion.y, -dir.y * 0.05), motion.z * 0.6 - dir.z * 0.055);
+        }
         shooter.hurtMarked = true;
         cut(level, from.add(dir.scale(2.2 + wide)), dir, reach - 2.2f - wide, wide);
         if (age % 4 == 0) {

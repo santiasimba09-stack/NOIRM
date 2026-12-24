@@ -40,7 +40,7 @@ public class NinjaBladeItem extends SwordItem implements WeaponMoves.Armed {
     }
 
     private NinjaBladeItem(String id, BladeStats stats, Properties properties) {
-        super(WeaponTiers.NINJATO, 0, 0f, properties.durability(stats.durability()));
+        super(stats.trait() == BladeStats.Trait.STAR ? WeaponTiers.STAR : WeaponTiers.NINJATO, 0, 0f, properties.durability(stats.durability()));
         this.id = id;
         this.stats = stats;
         ImmutableMultimap.Builder<Attribute, AttributeModifier> builder = ImmutableMultimap.<Attribute, AttributeModifier>builder()

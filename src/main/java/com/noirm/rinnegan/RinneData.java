@@ -82,6 +82,7 @@ public final class RinneData {
     /** The animal called last ({@link BeastKind}). */
     private int beast;
     private int lastDoor, doorFor = RinneDoors.REST;
+    private boolean doorCrew = true;
     private long doorBack;
 
     private transient float over;
@@ -382,6 +383,15 @@ public final class RinneData {
         beast = which;
     }
 
+    /** Does the crew come along through a door? */
+    public boolean doorCrew() {
+        return doorCrew;
+    }
+
+    void doorCrew(boolean comes) {
+        doorCrew = comes;
+    }
+
     public int lastDoor() {
         return lastDoor;
     }
@@ -479,6 +489,7 @@ public final class RinneData {
         tag.putInt("LearntOwn", own);
         tag.put("Kept", DoorPlaces.save(kept));
         tag.putInt("LastDoor", lastDoor);
+        tag.putBoolean("DoorAlone", !doorCrew);
         tag.putInt("Beast", beast);
         tag.putBoolean("Meeting", meeting);
         tag.putInt("Gift", gift);
@@ -514,6 +525,7 @@ public final class RinneData {
         DoorPlaces.load(kept, tag.getList("Kept", net.minecraft.nbt.Tag.TAG_COMPOUND));
         beast = tag.getInt("Beast");
         lastDoor = Mth.clamp(tag.getInt("LastDoor"), 0, 2 + DoorPlaces.KEEPS);
+        doorCrew = !tag.getBoolean("DoorAlone");
         meeting = tag.getBoolean("Meeting");
         gift = tag.getInt("Gift");
         boolean old = !tag.contains("Learnt"); // (before 0.58 they grew by use alone)

@@ -38,6 +38,7 @@ public class SparringNinjaRenderer extends HumanoidMobRenderer<SparringNinja, Pl
                 new BendyArmorModel<>(0.5f), new BendyArmorModel<>(1.0f), // bends with the body
                 context.getModelManager()));
         addLayer(new GoreArmorLayer<>(this)); // dirt, soot, cuts and blood on their clothes
+        addLayer(new com.noirm.client.star.StarWearLayer<>(this)); // the star armour's hot rings, and its splinters (0.58.0)
         addLayer(new DrapeLayer<>(this)); // capes, robe skirts, collars, hoods, hats in 3D (gear/Drapes)
         addLayer(new EyeDecalLayer<>(this)); // the high-detail eyes
         addLayer(new HairLayer<>(this)); // 3D hair from their look

@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:smelting",
+  "category": "misc",
+  "ingredient": {
+    "item": "noirm:raw_star_metal"
+  },
+  "result": "noirm:star_metal_ingot",
+  "experience": 2.0,
+  "cookingtime": 400
+}

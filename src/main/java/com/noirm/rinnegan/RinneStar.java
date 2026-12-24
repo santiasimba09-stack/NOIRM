@@ -98,8 +98,21 @@ public class RinneStar extends Entity {
             star.health = HEALTH * (0.8f + 0.7f * grown);
             star.follow(0f);
             level.addFreshEntity(star);
+            Rinnegan.near(level, at, HEARD, new RinnePackets.StarComes(from, at, ground * WIDE, FALLS + NEXT * i, star.entityData.get(BORN)));
             star.falls(level);
         }
+    }
+
+    /** One that falls beyond the land this client is told about: only to be looked at. */
+    public static RinneStar afar(Level level, Vec3 from, Vec3 to, float radius, int lands, int born) {
+        RinneStar star = new RinneStar(RinneThings.STAR.get(), level);
+        star.entityData.set(FROM, from.toVector3f());
+        star.entityData.set(TO, to.toVector3f());
+        star.entityData.set(RADIUS, radius);
+        star.entityData.set(LANDS, lands);
+        star.entityData.set(BORN, born);
+        star.follow(0f);
+        return star;
     }
 
     @Override
@@ -189,6 +202,13 @@ public class RinneStar extends Entity {
         }
         follow(0f);
         int left = Math.round(left(0f));
+        LittleMoon moon = left > 0 && fallen(0f) > 0.1f ? LittleMoon.met(level, middle(0f), radius()) : null;
+        if (moon != null) {
+            LivingEntity by = owner != null && level.getEntity(owner) instanceof LivingEntity l ? l : null;
+            discard();
+            moon.shattered(level, by, heading(), radius());
+            return;
+        }
         Vec3 at = to();
         float ground = radius() / WIDE;
         if (left <= FALLS && left % 24 == 0 && left > 10) { // rings close in on the place, faster and faster
@@ -210,10 +230,12 @@ public class RinneStar extends Entity {
         RinneClock.later(level, 1, () -> falls(level));
     }
 
-    /** Whoever can run from it runs; the others stand and look. */
+    /** Whoever can run from it runs; the others stand and look. In a village somebody rings the bells, and nobody stays where its light falls. */
     private void looksUp(ServerLevel level, Vec3 at, float ground) {
         Vec3 star = middle(0f);
-        for (Mob mob : level.getEntitiesOfClass(Mob.class, new AABB(at, at).inflate(ground * 2.4, 40, ground * 2.4), m -> m.isAlive() && !m.getUUID().equals(owner))) {
+        AlarmBells.ring(level, at, 110, 16);
+        RinneDread.under(level, owner != null && level.getEntity(owner) instanceof LivingEntity l ? l : null, at, ground * 2.1, 90, () -> middle(0f));
+        for (Mob mob : level.getEntitiesOfClass(Mob.class, new AABB(at, at).inflate(ground * 2.4, 40, ground * 2.4), m -> m.isAlive() && !m.getUUID().equals(owner) && RinneDread.from(m) == null && !RinneDread.knows(m))) {
             boolean near = mob.position().distanceTo(at) < ground * 1.5, stares = Math.floorMod(mob.getUUID().hashCode(), 3) == 0;
             if (near && !stares && !(mob instanceof SparringNinja ninja && RinneSix.is(ninja))) {
                 Vec3 away = mob.position().subtract(at).multiply(1, 0, 1);
@@ -251,7 +273,7 @@ public class RinneStar extends Entity {
         }
     }
 
-    /** What is left of a star: a hot stone in the middle of the last ring, with iron in its heart. */
+    /** What is left of a star: a hot stone in the middle of the last ring, with star metal in its heart ({@link com.noirm.star.StarMetal}). */
     private static void heart(ServerLevel level, Vec3 at, float ground) {
         if (!Destruction.enabled(level)) {
             return;
@@ -265,8 +287,8 @@ public class RinneStar extends Entity {
         for (BlockPos q : BlockPos.betweenClosed(middle.offset(-r, -1, -r), middle.offset(r, r, r))) {
             double d = Math.sqrt(q.distSqr(middle)) + level.random.nextFloat() * 0.8;
             if (d <= r && level.getBlockState(q).getDestroySpeed(level, q) >= 0) {
-                BlockState what = d < r * 0.45 ? (level.random.nextInt(3) == 0 ? Blocks.RAW_IRON_BLOCK : Blocks.CRYING_OBSIDIAN).defaultBlockState()
-                        : (level.random.nextInt(3) == 0 ? Blocks.MAGMA_BLOCK : Blocks.BLACKSTONE).defaultBlockState();
+                BlockState what = q.equals(middle) || d < r * 0.55 && level.random.nextInt(9) < 4 ? com.noirm.star.StarMetal.HEART.get().defaultBlockState()
+                        : d < r * 0.55 ? Blocks.CRYING_OBSIDIAN.defaultBlockState() : (level.random.nextInt(3) == 0 ? Blocks.MAGMA_BLOCK : Blocks.BLACKSTONE).defaultBlockState();
                 level.setBlock(q, what, 3);
             }
         }

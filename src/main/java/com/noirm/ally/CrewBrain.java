@@ -300,6 +300,9 @@ public final class CrewBrain {
     /** Keeps up with you: walks when a little behind, runs when far, jumps to you when stuck or very far. */
     static void follow(SparringNinja ally, Player leader) {
         AllyState state = ally.allyState();
+        if (ally.level().getGameTime() < state.throughUntil) {
+            return;
+        }
         Occupation job = state.occupation();
         double keep = job == Occupation.BODYGUARD ? BODYGUARD_DISTANCE : FOLLOW_DISTANCE;
         Vec3 goal = leader.position();

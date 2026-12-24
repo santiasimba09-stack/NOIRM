@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "III",
+    "I I",
+    "I I"
+  ],
+  "key": {
+    "I": {
+      "item": "noirm:star_metal_ingot"
+    }
+  },
+  "result": {
+    "item": "noirm:star_leggings"
+  }
+}

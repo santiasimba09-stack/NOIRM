@@ -59,6 +59,8 @@ public final class AllyState {
     /** Where they were at the last progress check, and for how long they've been stuck. */
     public double lastX, lastZ;
     public int stuckSeconds;
+    /** Until when (game time) they are on their way through a door to you, and don't just appear beside you. */
+    public long throughUntil;
     /** When a scout last reported, and the patrol point they're walking to. */
     public long lastReport;
     public BlockPos patrolPoint;

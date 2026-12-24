@@ -392,7 +392,7 @@ public final class GroundWave {
                     body.hurt(level.damageSources().flyIntoWall(), harm * close);
                 }
                 float light = Mth.clamp(2.2f / Math.max(0.8f, body.getBbWidth() * body.getBbHeight()), 0.25f, 1f);
-                body.setDeltaMovement(away.multiply(1, 0.4, 1).normalize().scale(shove * close * light).add(0, (great ? 0.75 : 0.38) * close * light, 0));
+                body.setDeltaMovement(away.multiply(1, 0.4, 1).normalize().scale(shove * close * light * com.noirm.star.StarWear.moved(body)).add(0, (great ? 0.75 : 0.38) * close * light, 0));
                 body.hurtMarked = true;
                 CombatSystem.stun(body, great ? 34 : 14);
             }

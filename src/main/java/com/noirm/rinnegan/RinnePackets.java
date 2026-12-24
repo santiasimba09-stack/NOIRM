@@ -69,6 +69,8 @@ public final class RinnePackets {
                 .encoder(Bodies::encode).decoder(Bodies::decode).consumerMainThread(Bodies::handle).add();
         channel.messageBuilder(Fallen.class, id++, NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(Fallen::encode).decoder(Fallen::decode).consumerMainThread(Fallen::handle).add();
+        channel.messageBuilder(StarComes.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(StarComes::encode).decoder(StarComes::decode).consumerMainThread(StarComes::handle).add();
         channel.messageBuilder(Star.class, id++, NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(Star::encode).decoder(Star::decode).consumerMainThread(Star::handle).add();
         channel.messageBuilder(Mercy.class, id++, NetworkDirection.PLAY_TO_CLIENT)
@@ -277,6 +279,11 @@ public final class RinnePackets {
             return new Hang(OVER, 0, 0, middle, pivot, where, what, to, 0f, ticks);
         }
 
+        /** Thrown there, and on fire. */
+        static Hang burning(Vec3 middle, BlockPos pivot, List<BlockPos> where, List<BlockState> what, Vec3 to, int ticks) {
+            return new Hang(OVER, 0, 0, middle, pivot, where, what, to, 1f, ticks);
+        }
+
         static Hang ends(int whose, Vec3 middle, float force) {
             return new Hang(ENDS, whose, 0, middle, BlockPos.ZERO, List.of(), List.of(), middle, force, 0);
         }
@@ -426,7 +433,7 @@ public final class RinnePackets {
     }
 
     /** The ring of places a door can lead to, which one the last door led to, and how long the eye rests before the next. */
-    public record Doors(List<DoorPlaces.Place> places, int last, int rest, int restFor) {
+    public record Doors(List<DoorPlaces.Place> places, int last, int rest, int restFor, int crew, boolean comes) {
         void encode(FriendlyByteBuf buf) {
             buf.writeCollection(places, (b, place) -> {
                 b.writeEnum(place.kind());
@@ -440,11 +447,13 @@ public final class RinnePackets {
             buf.writeVarInt(last);
             buf.writeVarInt(rest);
             buf.writeVarInt(restFor);
+            buf.writeVarInt(crew);
+            buf.writeBoolean(comes);
         }
 
         static Doors decode(FriendlyByteBuf buf) {
             return new Doors(buf.readList(b -> new DoorPlaces.Place(b.readEnum(DoorPlaces.Kind.class), ResourceKey.create(Registries.DIMENSION, b.readResourceLocation()),
-                    b.readBoolean() ? b.readBlockPos() : null, b.readUtf())), buf.readVarInt(), buf.readVarInt(), buf.readVarInt());
+                    b.readBoolean() ? b.readBlockPos() : null, b.readUtf())), buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readBoolean());
         }
 
         void handle(Supplier<NetworkEvent.Context> context) {
@@ -559,6 +568,8 @@ public final class RinnePackets {
         public static final int ROSTER = 9;
         /** This beast stays with me (or, if it is the one that does, no longer). */
         public static final int STAYS = 10;
+        /** The crew comes along through the door (1) or waits before it (0). */
+        public static final int CREW = 11;
 
         void encode(FriendlyByteBuf buf) {
             buf.writeByte(what);
@@ -580,6 +591,7 @@ public final class RinnePackets {
                     case SIX -> RinneSix.ask(player, data, number);
                     case STAYS -> RinneBeasts.stays(player, data, number);
                     case ROSTER -> RinneScreens.ask(player, data);
+                    case CREW -> RinneDoors.crew(player, data, number > 0);
                     case CENTRE -> RinneCentre.turn(player, data, number > 0);
                     case FORGET -> RinneDoors.forget(player, data, number);
                     default -> Rinnegan.send(player);
@@ -751,7 +763,8 @@ public final class RinnePackets {
 
     /** A star ({@link RinneStar}) has landed at {@code at}, or was broken there. */
     public record Star(Vec3 at, float radius, int what) {
-        public static final int LANDS = 0, BREAKS = 1;
+        /** {@link #MOON}: it was broken on a moon, and the moon with it. */
+        public static final int LANDS = 0, BREAKS = 1, MOON = 2;
 
         void encode(FriendlyByteBuf buf) {
             writeVec(buf, at);
@@ -765,6 +778,25 @@ public final class RinnePackets {
 
         void handle(Supplier<NetworkEvent.Context> context) {
             client(context, () -> () -> com.noirm.client.rinnegan.StarView.landed(this));
+        }
+    }
+
+    /** A star has been called: everybody who can see that piece of sky is told, however far away it comes down. */
+    public record StarComes(Vec3 from, Vec3 to, float radius, int lands, int born) {
+        void encode(FriendlyByteBuf buf) {
+            writeVec(buf, from);
+            writeVec(buf, to);
+            buf.writeFloat(radius);
+            buf.writeVarInt(lands);
+            buf.writeInt(born);
+        }
+
+        static StarComes decode(FriendlyByteBuf buf) {
+            return new StarComes(readVec(buf), readVec(buf), buf.readFloat(), buf.readVarInt(), buf.readInt());
+        }
+
+        void handle(Supplier<NetworkEvent.Context> context) {
+            client(context, () -> () -> com.noirm.client.rinnegan.StarView.comes(this));
         }
     }
 }
