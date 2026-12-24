@@ -1,8 +1,8 @@
 #version 150
 
-// Utsuro, the Hollow (tools/giantgen/gen_utsuro.py): dead wood, old iron and a pale face, drawn like a manga page: flat bands of
-// light, the pen's hatching in the shade, moss and ash on whatever lies upward, the wheel's own light inside. With Breath it is what
-// comes out of its mouth: pale, thin, running.
+// Utsuro, the Hollow (tools/giantgen/gen_utsuro.py): dead wood and old iron, drawn like a manga page: flat bands of light, the pen's
+// hatching in the shade, a grain that runs along every strand and parts round its knots, splits where it dried, moss and ash on
+// whatever lies upward, the wheel's own light inside. With Breath it is what comes out of its mouth: pale, thin, running.
 
 uniform vec3 Tint;
 uniform float Time;
@@ -48,6 +48,28 @@ float band(float edge, float x) {
     return smoothstep(edge - w, edge + w, x);
 }
 
+// Wood. p.x goes round a strand, p.y along it (about as long as wide at 1). x: the grain's line here, 0-1; y: how near a knot; z: a split
+vec3 wood(vec2 p) {
+    vec2 cell = vec2(1.9, 5.2);
+    vec2 id = floor(p / cell);
+    float h = hash(vec3(id, 3.7) + 11.0);
+    vec2 middle = (id + vec2(0.5 + 0.30 * (fract(h * 17.0) - 0.5), 0.5 + 0.36 * (fract(h * 43.0) - 0.5))) * cell;
+    vec2 off = p - middle;
+    float r = length(off * vec2(1.0, 0.50)), has = step(h, 0.46), near = has * exp(-r * r * 6.0);
+    float x = p.x - off.x * near * 0.92 + (noise(vec3(p.x * 0.9, p.y * 0.30, 5.0)) - 0.5) * 0.85;   // the lines bow round it
+    float wide = max(fwidth(x), 0.0001);
+    float seen = 1.0 - smoothstep(0.10, 0.34, wide);
+    float grain = 0.5 + 0.5 * sin(x * 19.0) * 0.7 + 0.5 * sin(x * 47.0 + 1.3) * 0.3;
+    grain = mix(0.5, grain, seen);
+    if (has > 0.0 && r < 0.40) { // the knot itself: rings, dark in the middle
+        float rings = 0.5 + 0.5 * sin(r * 62.0);
+        grain = mix(grain, rings * smoothstep(0.02, 0.22, r), smoothstep(0.40, 0.30, r) * mix(0.4, 1.0, seen));
+    }
+    float dry = noise(vec3(x * 1.7, p.y * 0.20, 9.0)), gate = smoothstep(0.50, 0.66, noise(vec3(p.x * 0.7, p.y * 0.32, 21.0)));
+    float split = (1.0 - smoothstep(0.012, 0.045, abs(dry - 0.5))) * gate;
+    return vec3(grain, near, split);
+}
+
 void main() {
     vec3 n = normalize(viewNormal);
     vec3 see = normalize(-viewPos);
@@ -89,32 +111,36 @@ void main() {
     }
 
     float lit = dot(n, normalize(vec3(-0.42, 0.72, 0.5))) * 0.5 + 0.5;
-    float grain = noise(vec3(restPos.x * 5.0, restPos.y * 0.7, restPos.z * 5.0));
     float knot = noise(restPos * 1.4);
-    float k = lit * 0.80 + (tone - 0.5) * 0.65 + (grain - 0.5) * 0.24;
+    float k = lit * 0.80 + (tone - 0.5) * 0.65;
 
     vec3 shade, base, high;
-    float at = 0.44, up = 0.80, hatch = 0.55, glow = 0.0;
+    float at = 0.44, up = 0.80, hatch = 0.55, glow = 0.0, split = 0.0;
+    if (material == BONE || material == SINEW || material == MASK || material == TRIM) {
+        // strands carry their own way along; the skull and what is bare is cut out of one block, whose grain stands upright
+        vec3 rn = abs(normalize(restNormal));
+        vec2 p = material == BONE || material == SINEW ? vec2(uv.x * 4.4 + floor(tone * 40.0) * 3.1, uv.y * 0.115)
+                                                       : vec2((rn.x > rn.z ? restPos.z + 40.0 : restPos.x) * 1.9, restPos.y * 1.25);
+        vec3 w = wood(p);
+        split = w.z;
+        k += (w.x - 0.5) * 0.30 - w.y * 0.12 + (noise(restPos * 5.0) - 0.5) * 0.08;
+    }
     if (material == BONE) { // bark
-        shade = vec3(0.125, 0.105, 0.115); base = vec3(0.330, 0.285, 0.270); high = vec3(0.545, 0.490, 0.440);
-        k += (knot - 0.5) * 0.07;
+        shade = vec3(0.118, 0.092, 0.090); base = vec3(0.335, 0.268, 0.222); high = vec3(0.560, 0.470, 0.380);
+        k += (knot - 0.5) * 0.10;
+        base = mix(base, vec3(0.300, 0.282, 0.262), smoothstep(0.4, 0.7, noise(restPos * 0.55 + 2.0)));     // greyer where the weather had it
     } else if (material == SINEW) { // roots
-        shade = vec3(0.085, 0.066, 0.078); base = vec3(0.225, 0.176, 0.172); high = vec3(0.400, 0.330, 0.295);
-        float fibre = abs(fract(uv.x * 5.0 + 0.4 * sin(uv.y * 0.35)) - 0.5) * 2.0;
-        k += (fibre - 0.55) * 0.42;
+        shade = vec3(0.075, 0.054, 0.058); base = vec3(0.205, 0.145, 0.122); high = vec3(0.370, 0.280, 0.225);
     } else if (material == HORN) { // thorns, and everything that is black
         shade = vec3(0.035, 0.028, 0.045); base = vec3(0.100, 0.080, 0.112); high = vec3(0.330, 0.285, 0.350);
         up = 0.86; hatch = 0.0;
         k += along * 0.18;
-    } else if (material == MASK) { // the face, ribs: wood that has been touched for a thousand years
-        shade = vec3(0.330, 0.285, 0.300); base = vec3(0.735, 0.690, 0.620); high = vec3(0.935, 0.905, 0.835);
-        at = 0.46; up = 0.83;
-        k -= (grain - 0.5) * 0.16;
-        float split = 1.0 - smoothstep(0.008, 0.028, abs(noise(vec3(restPos.x * 2.4, restPos.y * 0.45, restPos.z * 2.4)) - 0.5));
-        k -= split * 0.42;
-        hatch = 0.42;
+    } else if (material == MASK) { // the skull, ribs, teeth: heartwood, bleached
+        shade = vec3(0.215, 0.165, 0.150); base = vec3(0.545, 0.455, 0.365); high = vec3(0.800, 0.720, 0.600);
+        at = 0.46; up = 0.84;
+        hatch = 0.45;
     } else if (material == TRIM) { // healed over
-        shade = vec3(0.150, 0.105, 0.120); base = vec3(0.420, 0.320, 0.300); high = vec3(0.640, 0.530, 0.470);
+        shade = vec3(0.150, 0.098, 0.100); base = vec3(0.400, 0.290, 0.240); high = vec3(0.620, 0.490, 0.400);
     } else if (material == ROPE) { // iron
         shade = vec3(0.055, 0.058, 0.080); base = vec3(0.205, 0.210, 0.250); high = vec3(0.560, 0.580, 0.640);
         up = 0.78;
@@ -148,14 +174,15 @@ void main() {
         float fine = 1.0 - smoothstep(0.2, 0.7, fwidth(s));
         c = mix(c, shade * 0.45, inShade * hatch * fine * (1.0 - smoothstep(0.2, 0.34, abs(fract(s) - 0.5))));
     }
+    c = mix(c, shade * 0.28, split * 0.9);      // where it dried and tore
     // the wheel's light from inside: on the hollow's walls and whatever hangs before it
-    vec2 hole = (restPos.xy - vec2(0.0, 5.25)) / vec2(2.7, 3.8);
-    float inside = exp(-dot(hole, hole) * 0.9) * smoothstep(1.2, -0.6, restPos.z);
+    vec2 hole = (restPos.xy - vec2(0.0, 14.1)) / vec2(1.9, 2.9);
+    float inside = exp(-dot(hole, hole) * 0.9) * smoothstep(2.6, -0.2, restPos.z);
     float pulse = 0.75 + 0.25 * sin(Time * 1.7);
     if (material == PLATE || material == SINEW || material == HORN || material == TRIM) {
         glow = inside * (material == PLATE ? 0.55 : material == HORN ? 0.62 : 0.30) * pulse;
-    } else if (material == MASK && restPos.y < 9.5) {
-        glow = inside * 0.16 * pulse;
+    } else if (material == MASK && restPos.y < 17.5) {
+        glow = inside * 0.18 * pulse;
     }
 
     c *= mix(vec3(0.30, 0.32, 0.48), vec3(1.0), Day);

@@ -37,7 +37,7 @@ public final class RinneThings {
 
     /** Utsuro, the Hollow ({@link RinneHusk}). */
     public static final RegistryObject<EntityType<RinneHusk>> HUSK = ENTITIES.register("rinne_husk",
-            () -> EntityType.Builder.<RinneHusk>of(RinneHusk::new, MobCategory.MISC).sized(22f, 38f).clientTrackingRange(24).updateInterval(4).fireImmune()
+            () -> EntityType.Builder.<RinneHusk>of(RinneHusk::new, MobCategory.MISC).sized(22f, 34f).clientTrackingRange(24).updateInterval(2).fireImmune()
                     .build(Noirm.id("rinne_husk").toString()));
 
     /** What it breathes out ({@link RinneBreath}). */

@@ -31,10 +31,11 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * Utsuro, the Hollow: forty blocks of dead wood that come up out of the ground behind whoever calls, and sit there for a minute. Its
+ * Utsuro, the Hollow: a colossus of dead wood that comes up out of the ground behind whoever calls, and sits there for a minute. Its
  * nine eyes are shut. What it breathes out flies through whoever is against its caller, takes their chakra and then their life, and
  * comes home into its mouth: and one more eye opens. Whoever comes too near is under its hands; whoever is too great to be breathed
- * away is held by its chains. With all nine open it lets everything go at once.
+ * away is held by its chains. With all nine open it lets everything go at once. Whoever has the Outer path's second ring sees it stand
+ * up ({@link #STANDS_AT}): fifty blocks tall it walks after whoever it is after, through whatever is built there.
  */
 public class RinneHusk extends Entity implements Kin.Called {
     /** The model's pixels in blocks. */
@@ -42,6 +43,12 @@ public class RinneHusk extends Entity implements Kin.Called {
     /** Ticks of its life: the ground swells, one hand, the other, the head is out, the eye opens; and how long it sits and takes to sink. */
     public static final int HAND = 26, OTHER = 42, HEAD = 112, WAKES = 132, SITS = 1200, SINKS = 90;
     public static final int EYES = 9;
+    /** It gets to its feet: the ring of its caller's Outer path, how long after it woke, and how many ticks it takes. */
+    public static final int STANDS_AT = 2, SAT = 40, RISES = 110;
+    /** The model's pixels it sinks by when it folds to sit. */
+    public static final float FOLDS = 142;
+    /** A step in blocks, what share of the way (of two steps) a foot is in the air, and blocks in a tick. */
+    public static final float STRIDE = 10.5f, SWING = 0.42f, PACE = 0.27f;
     /** What it is doing. */
     public static final int STILL = 0, BREATHES = 1, SLAMS_RIGHT = 2, SLAMS_LEFT = 3, CHAINS = 4, LETS_GO = 5;
     /** Into each of them: when the breath leaves, the palm lands, the chains bite. */
@@ -61,6 +68,14 @@ public class RinneHusk extends Entity implements Kin.Called {
     private static final EntityDataAccessor<org.joml.Vector3f> SPOT = SynchedEntityData.defineId(RinneHusk.class, EntityDataSerializers.VECTOR3);
     private static final EntityDataAccessor<Integer> HELD = SynchedEntityData.defineId(RinneHusk.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Long> HELD_AT = SynchedEntityData.defineId(RinneHusk.class, EntityDataSerializers.LONG);
+
+    /** Since when it stands (0: it sits), and how many steps it has walked. */
+    private static final EntityDataAccessor<Long> STOOD = SynchedEntityData.defineId(RinneHusk.class, EntityDataSerializers.LONG);
+    private static final EntityDataAccessor<Float> WALKED = SynchedEntityData.defineId(RinneHusk.class, EntityDataSerializers.FLOAT);
+
+    private float walked, walkedBefore;
+    private int lerps;
+    private Vec3 lerpTo = Vec3.ZERO;
 
     /** The client's own: how it looks from one picture to the next. */
     public Object seen;
@@ -134,6 +149,8 @@ public class RinneHusk extends Entity implements Kin.Called {
         entityData.define(SPOT, new org.joml.Vector3f());
         entityData.define(HELD, -1);
         entityData.define(HELD_AT, 0L);
+        entityData.define(STOOD, 0L);
+        entityData.define(WALKED, 0f);
     }
 
     @Override
@@ -190,6 +207,31 @@ public class RinneHusk extends Entity implements Kin.Called {
         return Vec3.directionFromRotation(0, face());
     }
 
+    /** 0: it sits, 1: it stands. */
+    public float up(float partial) {
+        long since = entityData.get(STOOD);
+        float t = since == 0 ? 0 : Mth.clamp((level().getGameTime() - since + partial) / RISES, 0, 1);
+        return t * t * (3 - 2 * t);
+    }
+
+    public boolean stands() {
+        return up(0) >= 1;
+    }
+
+    /** How many steps it has made. */
+    public float walked(float partial) {
+        return Mth.lerp(partial, walkedBefore, walked);
+    }
+
+    public boolean goes() {
+        return walked > walkedBefore + 1e-4f;
+    }
+
+    /** What is so many pixels up on the model is this much lower while it sits. */
+    private float fold() {
+        return FOLDS + (12 - FOLDS) * up(0);
+    }
+
     /** A place of the model (pixels: right, up, forward) in the world. */
     public Vec3 at(double right, double up, double forward) {
         Vec3 f = front();
@@ -197,7 +239,7 @@ public class RinneHusk extends Entity implements Kin.Called {
     }
 
     public Vec3 mouth() {
-        return at(0, 176, 44);
+        return at(0, 298 - fold(), 80);
     }
 
     // ---------------------------------------------------------------- it lives
@@ -205,7 +247,16 @@ public class RinneHusk extends Entity implements Kin.Called {
     @Override
     public void tick() {
         super.tick();
+        walkedBefore = walked;
         if (!(level() instanceof ServerLevel level)) {
+            walked += (entityData.get(WALKED) - walked) * 0.5f;
+            if (walked - walkedBefore < 1e-3f) {
+                walked = entityData.get(WALKED);
+            }
+            if (lerps > 0) {
+                Vec3 at = position().add(lerpTo.subtract(position()).scale(1.0 / lerps--));
+                setPos(at.x, at.y, at.z);
+            }
             return;
         }
         long now = level.getGameTime();
@@ -228,6 +279,19 @@ public class RinneHusk extends Entity implements Kin.Called {
         }
         if (held != null) {
             holds(level, now);
+        }
+        if (entityData.get(STOOD) == 0 && age > WAKES + SAT && act() == STILL && RinneMastery.has(caller, RinnePath.OUTER, STANDS_AT)) {
+            entityData.set(STOOD, now);
+            refreshDimensions();
+            RinneArts.sound(level, mouth(), NoirmSounds.RINNE_HUSK.get(), 6f, 0.8f);
+            rests = now + RISES + 10;
+        }
+        if (entityData.get(STOOD) > 0) {
+            if (stands()) {
+                walk(level);
+            } else {
+                getsUp(level, (int) (now - entityData.get(STOOD)));
+            }
         }
         int into = (int) into(0);
         switch (act()) {
@@ -266,6 +330,97 @@ public class RinneHusk extends Entity implements Kin.Called {
         }
     }
 
+    // ---------------------------------------------------------------- it walks
+
+    /** Two feet are set down, the hands let go, and the sky gets smaller. */
+    private void getsUp(ServerLevel level, int age) {
+        if (age == RISES / 4 || age == RISES * 2 / 5) {
+            down(level, age == RISES / 4 ? 1 : -1, 6f);
+        }
+        if (age % 6 == 0) {
+            shake(level, 0.45f);
+        }
+    }
+
+    /** After whoever it is after, or after its caller when they have gone far. It turns slowly and goes through what is in its way. */
+    private void walk(ServerLevel level) {
+        int act = act();
+        if (act != STILL && act != BREATHES) {
+            return;
+        }
+        LivingEntity prey = looksAt() >= 0 && level.getEntity(looksAt()) instanceof LivingEntity one && fair(one) ? one : null;
+        Vec3 to = prey != null && prey.distanceToSqr(caller) < 90 * 90 ? prey.position() : caller.position();
+        double near = prey != null && to == prey.position() || prey != null ? 19 : 34;
+        Vec3 off = to.subtract(position()).multiply(1, 0, 1);
+        double far = off.length();
+        float want = far < 1 ? face() : (float) (Mth.atan2(off.z, off.x) * Mth.RAD_TO_DEG) - 90, turn = Mth.wrapDegrees(want - face());
+        if (far > near || Math.abs(turn) > 40) {
+            entityData.set(FACE, face() + Mth.clamp(turn, -1.7f, 1.7f));
+        }
+        if (far <= near || Math.abs(turn) > 75) {
+            return;
+        }
+        Vec3 next = position().add(front().scale(PACE));
+        int ground = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Mth.floor(next.x), Mth.floor(next.z)); // roofs count for a little; they are gone when it is there
+        double y = getY() + Mth.clamp(Math.min(ground, earth(level, next)) - getY(), -0.35, 0.35);
+        setPos(next.x, y, next.z);
+        float before = walked;
+        walked += PACE / STRIDE;
+        entityData.set(WALKED, walked);
+        for (int side = 0; side < 2; side++) {
+            float a = Mth.frac(before / 2 + side * 0.5f), b = Mth.frac(walked / 2 + side * 0.5f);
+            if (a < SWING && b >= SWING) {
+                down(level, side == 0 ? 1 : -1, STRIDE * (1 - SWING));
+            }
+        }
+        if (tickCount % 4 == 0) { // shins and knees wade through what stands there
+            for (int side = -1; side <= 1; side += 2) {
+                Destruction.crush(level, at(side * 30, 0, 14), 3.4f, 2f, 24f, 6f);
+            }
+        }
+    }
+
+    /** The land itself at a place, under roofs and trees: the first natural ground from below its feet up. */
+    private double earth(ServerLevel level, Vec3 at) {
+        BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos(Mth.floor(at.x), Mth.floor(getY()) + 7, Mth.floor(at.z));
+        for (int i = 0; i < 20; i++, p.move(0, -1, 0)) {
+            net.minecraft.world.level.block.state.BlockState state = level.getBlockState(p);
+            if (state.is(net.minecraft.tags.BlockTags.DIRT) || state.is(net.minecraft.tags.BlockTags.BASE_STONE_OVERWORLD) || state.is(net.minecraft.tags.BlockTags.SAND)
+                    || state.is(net.minecraft.world.level.block.Blocks.GRAVEL) || state.is(net.minecraft.world.level.block.Blocks.DIRT_PATH) || !state.getFluidState().isEmpty()) {
+                return p.getY() + 1;
+            }
+        }
+        return getY();
+    }
+
+    /** A foot comes down so far before it: the land jumps, and whoever stands there has no luck. */
+    private void down(ServerLevel level, int side, float ahead) {
+        Vec3 at = at(side * 33, 0, 0).add(front().scale(ahead));
+        RinneArts.sound(level, at, NoirmSounds.RINNE_HUSK_STEP.get(), 5f, 0.72f + 0.06f * side);
+        Destruction.crush(level, at, 5.2f, 0f, 22f, 6f);
+        slam(level, at, 6.5f, 16f * power);
+        RinneDread.under(level, caller, at, 34, 60);
+    }
+
+    @Override
+    public void lerpTo(double x, double y, double z, float yaw, float pitch, int steps, boolean teleport) {
+        lerpTo = new Vec3(x, y, z);
+        lerps = Math.max(2, steps);
+    }
+
+    @Override
+    public net.minecraft.world.entity.EntityDimensions getDimensions(net.minecraft.world.entity.Pose pose) {
+        return entityData.get(STOOD) == 0 ? super.getDimensions(pose) : net.minecraft.world.entity.EntityDimensions.scalable(13f, 54f);
+    }
+
+    @Override
+    public void onSyncedDataUpdated(EntityDataAccessor<?> key) {
+        super.onSyncedDataUpdated(key);
+        if (STOOD.equals(key)) {
+            refreshDimensions();
+        }
+    }
+
     private void shake(ServerLevel level, float much) {
         Vfx.quake(level, position(), much, 10);
     }
@@ -285,14 +440,14 @@ public class RinneHusk extends Entity implements Kin.Called {
         }
         if (age == HAND + 12 || age == OTHER + 12) {
             int side = age == HAND + 12 ? 1 : -1;
-            Vec3 palm = at(side * 58, 4, 92);
+            Vec3 palm = at(side * 82, 4, 104);
             RinneArts.sound(level, palm, NoirmSounds.RINNE_HUSK_STEP.get(), 5f, side > 0 ? 1f : 0.9f);
             slam(level, palm, 7f, 8f * power);
         }
         if (age == WAKES - 12) {
             entityData.set(OPEN, 1);
             RinneArts.sound(level, mouth(), NoirmSounds.RINNE_BOWL.get(), 5f, 0.5f);
-            Rinnegan.ripple(level, at(0, 212, 36), 0.5f, 26f, 26, 1.1f, 1.8f, RinnePath.OUTER.color(), 0);
+            Rinnegan.ripple(level, at(0, 338 - fold(), 80), 0.5f, 26f, 26, 1.1f, 1.8f, RinnePath.OUTER.color(), 0);
         }
         rests = level.getGameTime() + 20;
     }
@@ -410,7 +565,7 @@ public class RinneHusk extends Entity implements Kin.Called {
 
     /** A palm comes down. */
     private void lands(ServerLevel level) {
-        Vec3 at = palm == null ? at(act() == SLAMS_RIGHT ? 58 : -58, 0, 92) : palm;
+        Vec3 at = palm == null ? at(act() == SLAMS_RIGHT ? 82 : -82, 0, 110) : palm;
         RinneArts.sound(level, at, NoirmSounds.RINNE_HUSK_STEP.get(), 5f, 1f);
         slam(level, at, 7.5f, 22f * power);
         Destruction.crater(level, at, 4.5f, 5f);
@@ -480,7 +635,7 @@ public class RinneHusk extends Entity implements Kin.Called {
         if (leaves() == 0 && meals > 0 && level() instanceof ServerLevel level) {
             entityData.set(OPEN, Math.min(EYES, open() + meals));
             RinneArts.sound(level, mouth(), NoirmSounds.RINNE_BOWL.get(), 4f, 0.45f + 0.06f * open());
-            Rinnegan.ripple(level, at(0, 84, 14), 0.5f, 9f, 18, 1f, 1.2f, RinnePath.OUTER.color(), 0);
+            Rinnegan.ripple(level, at(0, 226 - fold(), 16), 0.5f, 9f, 18, 1f, 1.2f, RinnePath.OUTER.color(), 0);
             if (caller != null) {
                 caller.heal(caller.getMaxHealth() * 0.08f * meals);
             }
