@@ -6,6 +6,7 @@ import com.mojang.math.Axis;
 import com.noirm.Noirm;
 import com.noirm.entity.SparringNinja;
 import com.noirm.rinnegan.RinnePackets;
+import com.noirm.rinnegan.RinnePath;
 import com.noirm.rinnegan.RinneSix;
 import com.noirm.rinnegan.Rinnegan;
 import net.minecraft.client.Minecraft;
@@ -81,15 +82,17 @@ public final class RodsView {
             fallen = List.of();
             return;
         }
-        List<SparringNinja> driven = new ArrayList<>();
+        List<SparringNinja> driven = new ArrayList<>(), thrones = new ArrayList<>();
         Vec3 eye = event.getCamera().getPosition();
         for (Entity entity : mc.level.entitiesForRendering()) {
             if (entity instanceof SparringNinja ninja && (ninja.mangekyoLook() & RinneSix.DRIVEN) != 0 && ninja.isAlive() && ninja.distanceToSqr(eye) < 96 * 96
                     && !(ninja == mc.getCameraEntity() && !event.getCamera().isDetached())) {
                 driven.add(ninja);
+            } else if (entity instanceof SparringNinja ninja && (ninja.mangekyoLook() & RinneSix.THRONE) != 0 && ninja.isAlive() && ninja.distanceToSqr(eye) < 128 * 128) {
+                thrones.add(ninja);
             }
         }
-        if (RODS.isEmpty() && fallen.isEmpty() && driven.isEmpty()) {
+        if (RODS.isEmpty() && fallen.isEmpty() && driven.isEmpty() && thrones.isEmpty()) {
             return;
         }
         float partial = event.getPartialTick(), time = mc.level.getGameTime() % 72000 + partial;
@@ -98,6 +101,10 @@ public final class RodsView {
                 float grow = Mth.clamp((ninja.tickCount + partial - RinneSix.RISES * 0.6f) / 14f, 0, 1);
                 stand(ninja, HOLDS, HOLDS.length, stack, buffers, partial, time, grow);
                 halfWheel(ninja, stack, buffers, partial, time, grow);
+            }
+            for (SparringNinja ninja : thrones) {
+                stand(ninja, HOLDS, HOLDS.length, stack, buffers, partial, time, 1);
+                throne(ninja, driven, stack, buffers, partial, time);
             }
             RODS.entrySet().removeIf(e -> mc.level.getEntity(e.getKey()) instanceof LivingEntity body && !body.isAlive());
             RODS.forEach((id, in) -> {
@@ -158,6 +165,48 @@ public final class RodsView {
         for (int i = 0; i <= 6; i++) { // six gaps, a spoke between each: this one's own burns
             float a = Mth.PI * i / 6f, c = Mth.cos(a), s = Mth.sin(a), w = 0.010f, far = r * (i % 2 == 0 ? 1.28f : 1.16f);
             both(glow, m, c * r * 0.5f - s * w, s * r * 0.5f + c * w, c * r * 0.5f + s * w, s * r * 0.5f - c * w, c * far + s * w * 0.3f, s * far - c * w * 0.3f, c * far - s * w * 0.3f, s * far + c * w * 0.3f, color, on * 1.1f);
+        }
+        stack.popPose();
+    }
+
+    /**
+     * What Nagato sits in front of: a whole wheel of black rods, twice his height, turning as slowly as the hand of a clock. Its six
+     * parts are the six who fight for him; the part of whoever has fallen goes dark.
+     */
+    private static void throne(SparringNinja body, List<SparringNinja> six, PoseStack stack, MultiBufferSource buffers, float partial, float time) {
+        Vec3 at = body.getPosition(partial);
+        int light = LevelRenderer.getLightColor(body.level(), body.blockPosition().above());
+        boolean[] up = new boolean[RinnePath.values().length];
+        for (SparringNinja one : six) {
+            up[Rinnegan.ringPath(one.mangekyoLook()).ordinal()] = true;
+        }
+        stack.pushPose();
+        stack.translate(at.x, at.y + 1.15, at.z);
+        stack.mulPose(Axis.YP.rotationDegrees(180 - Mth.rotLerp(partial, body.yBodyRotO, body.yBodyRot)));
+        stack.translate(0, 0, 0.62);
+        stack.mulPose(Axis.ZP.rotation(time * 0.0022f));
+        for (int i = 0; i < 24; i++) {
+            boolean tall = i % 4 == 0;
+            RinnePath path = RinnePath.values()[i / 4 % 6];
+            stack.pushPose();
+            stack.mulPose(Axis.ZP.rotation(Mth.TWO_PI * i / 24f));
+            stack.translate(0, tall ? 1.62 : 1.30, i % 2 == 0 ? 0 : 0.05);
+            float s = tall ? 1.75f : 0.95f;
+            stack.scale(s, s, s);
+            RodRenderer.rod(stack, buffers, 1f, time * 0.4f + i * 3, light, six.isEmpty() ? 0.45f : up[path.ordinal()] ? 1f : 0.06f);
+            stack.popPose();
+        }
+        Matrix4f m = stack.last().pose();
+        VertexConsumer glow = buffers.getBuffer(RenderType.lightning());
+        for (int k = 0; k < 4; k++) {
+            float r = new float[] {0.72f, 0.80f, 1.56f, 2.02f}[k], wide = k == 1 ? 0.012f : 0.026f;
+            for (int i = 0; i < 72; i++) {
+                float a = Mth.TWO_PI * i / 72f + Mth.PI / 24, b = a + Mth.TWO_PI / 72f;
+                RinnePath path = RinnePath.values()[i / 12];
+                float on = (six.isEmpty() ? 0.30f : up[path.ordinal()] ? 0.75f : 0.05f) * (0.85f + 0.15f * Mth.sin(time * 0.06f + i * 0.35f + k));
+                float ca = Mth.cos(a + Mth.HALF_PI), sa = Mth.sin(a + Mth.HALF_PI), cb = Mth.cos(b + Mth.HALF_PI), sb = Mth.sin(b + Mth.HALF_PI);
+                both(glow, m, ca * r, sa * r, cb * r, sb * r, cb * (r + wide), sb * (r + wide), ca * (r + wide), sa * (r + wide), six.isEmpty() ? VIOLET : path.color(), on);
+            }
         }
         stack.popPose();
     }

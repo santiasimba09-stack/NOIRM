@@ -69,6 +69,9 @@ public final class NoirmItems {
             () -> new com.noirm.dojutsu.SharinganEyeItem(new Item.Properties().stacksTo(1).rarity(net.minecraft.world.item.Rarity.RARE)));
     public static final RegistryObject<Item> MANGEKYO_EYES = ITEMS.register("mangekyo_eyes",
             () -> new com.noirm.dojutsu.SharinganEyeItem(new Item.Properties().stacksTo(1).rarity(net.minecraft.world.item.Rarity.EPIC)));
+    /** Two ringed eyes that were somebody else's (rinnegan/RinneEyesItem). */
+    public static final RegistryObject<Item> RINNEGAN_EYES = ITEMS.register("rinnegan_eyes",
+            () -> new com.noirm.rinnegan.RinneEyesItem(new Item.Properties().stacksTo(1).fireResistant().rarity(net.minecraft.world.item.Rarity.EPIC)));
     /** Gives a Susanoo the colour it was mixed in (dojutsu/ColourSealRecipe). */
     public static final RegistryObject<Item> COLOUR_SEAL = ITEMS.register("colour_seal",
             () -> new com.noirm.dojutsu.ColourSealItem(new Item.Properties().stacksTo(16)));

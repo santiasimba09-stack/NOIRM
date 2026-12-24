@@ -476,6 +476,11 @@ public final class RinneArts {
 
     /** The body moves with it (tools/animgen, "the Rinnegan"). */
     static void pose(LivingEntity body, String what, int ticks) {
+        if (RinneNpcs.sitting(body)) { // whoever fights from where they sit lifts a hand, and that is all
+            ticks = what.equals("sit") ? ticks : 36;
+            what = what.equals("sit") ? what : "sit_hand";
+            RinneNpcs.satUntil(body, ticks - 2);
+        }
         CombatEffects.play(body, new ResourceLocation(Noirm.MOD_ID, "rinne_" + what), ticks);
     }
 

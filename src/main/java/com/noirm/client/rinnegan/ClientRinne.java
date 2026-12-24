@@ -124,6 +124,7 @@ public final class ClientRinne {
             }
             case RinnePackets.Omen.LET -> holding = -1;
             case RinnePackets.Omen.SILENCE -> still(omen.number());
+            case RinnePackets.Omen.HUSH -> DaySigns.hush(omen.number());
             case RinnePackets.Omen.SAGE -> SageScene.open();
             default -> { }
         }

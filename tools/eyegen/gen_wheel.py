@@ -3,7 +3,7 @@
 Rinnegan opens. Old subjects (a blind man, a potter, a monkey, a boat, a house, two who touch, an arrow, a drinker, a fruit, a
 full jar, a newborn, one who is carried), drawn for NOIRM as ink on paper.
 
-Writes src/main/resources/assets/noirm/textures/gui/eyes/wheel.png: 4 x 3 pictures of 256 px, black ink with alpha.
+Writes src/main/resources/assets/noirm/textures/gui/eyes/wheel.png: 4 x 3 pictures of 256 px, white with alpha (client/rinnegan/WheelDream gives the ink its colour).
 
     python3 tools/eyegen/gen_wheel.py [preview.png]
 """
@@ -313,7 +313,7 @@ def main(argv):
     sheet = Image.new("L", (SIZE * 4, SIZE * 3), 0)
     for k, make in enumerate(PICTURES):
         sheet.paste(make().done(), (k % 4 * SIZE, k // 4 * SIZE))
-    out = Image.new("RGBA", sheet.size, (0, 0, 0, 0))
+    out = Image.new("RGBA", sheet.size, (255, 255, 255, 0))  # white: the game paints it (ink, red for your own, a path's colour)
     out.putalpha(sheet)
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     out.save(OUT)

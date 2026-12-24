@@ -394,6 +394,8 @@ public final class Regent {
                 allow(m.he, Susanoo.WARRIOR);
                 raise(m);
                 say(level, m, "guardian");
+                com.noirm.rinnegan.RinneNpcs.regent(level, m.he); // one of his sister's eyes was never an ordinary one
+                say(level, m, "eye");
             }
             case SKY -> {
                 Susanoo.dismiss(m.he);

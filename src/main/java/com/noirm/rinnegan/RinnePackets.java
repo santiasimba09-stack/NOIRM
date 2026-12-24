@@ -70,6 +70,10 @@ public final class RinnePackets {
                 .encoder(Fallen::encode).decoder(Fallen::decode).consumerMainThread(Fallen::handle).add();
         channel.messageBuilder(Star.class, id++, NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(Star::encode).decoder(Star::decode).consumerMainThread(Star::handle).add();
+        channel.messageBuilder(Mercy.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(Mercy::encode).decoder(Mercy::decode).consumerMainThread(Mercy::handle).add();
+        channel.messageBuilder(Verdict.class, id++, NetworkDirection.PLAY_TO_SERVER)
+                .encoder(Verdict::encode).decoder(Verdict::decode).consumerMainThread(Verdict::handle).add();
         return id;
     }
 
@@ -159,15 +163,17 @@ public final class RinnePackets {
         public static final int SILENCE = 6;
         /** They would have died, and stand in front of the Sage ({@link SageGift}). */
         public static final int SAGE = 5;
+        /** Every animal near has gone quiet, for {@code number} ticks ({@link RinneSigns}). */
+        public static final int HUSH = 7;
 
         void encode(FriendlyByteBuf buf) {
             buf.writeByte(what);
-            buf.writeByte(number);
+            buf.writeVarInt(number);
             buf.writeUtf(name);
         }
 
         static Omen decode(FriendlyByteBuf buf) {
-            return new Omen(buf.readByte(), buf.readByte(), buf.readUtf());
+            return new Omen(buf.readByte(), buf.readVarInt(), buf.readUtf());
         }
 
         void handle(Supplier<NetworkEvent.Context> context) {
@@ -501,6 +507,39 @@ public final class RinnePackets {
 
         void handle(Supplier<NetworkEvent.Context> context) {
             client(context, () -> () -> com.noirm.client.rinnegan.PeopleView.mind(this));
+        }
+    }
+
+    /** {@code body}, who has the rings, lies at your feet: what becomes of their eyes? ({@code path}: what they could teach.) */
+    public record Mercy(int body, net.minecraft.network.chat.Component name, int path) {
+        void encode(FriendlyByteBuf buf) {
+            buf.writeVarInt(body);
+            buf.writeComponent(name);
+            buf.writeByte(path);
+        }
+
+        static Mercy decode(FriendlyByteBuf buf) {
+            return new Mercy(buf.readVarInt(), buf.readComponent(), buf.readByte());
+        }
+
+        void handle(Supplier<NetworkEvent.Context> context) {
+            client(context, () -> () -> com.noirm.client.rinnegan.MercyScreen.open(this));
+        }
+    }
+
+    /** {@code take}: their eyes are yours, else they keep them and teach you. */
+    public record Verdict(int body, boolean take) {
+        void encode(FriendlyByteBuf buf) {
+            buf.writeVarInt(body);
+            buf.writeBoolean(take);
+        }
+
+        static Verdict decode(FriendlyByteBuf buf) {
+            return new Verdict(buf.readVarInt(), buf.readBoolean());
+        }
+
+        void handle(Supplier<NetworkEvent.Context> context) {
+            server(context, (player, data) -> RinneNpcs.mercy(player, body, take));
         }
     }
 

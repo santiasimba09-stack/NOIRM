@@ -3039,6 +3039,396 @@
     ]
    ]
   },
+  "nagato": {
+   "skin": [
+    [
+     "#ead9ca",
+     1
+    ]
+   ],
+   "hair_style": [
+    [
+     "long",
+     1
+    ]
+   ],
+   "hair_color": [
+    [
+     "#7e2c28",
+     1
+    ]
+   ],
+   "eyes": [
+    [
+     "hooded",
+     1
+    ]
+   ],
+   "eye_color": [
+    [
+     "#6f6590",
+     1
+    ]
+   ],
+   "brows": [
+    [
+     "soft",
+     1
+    ]
+   ],
+   "shirt": [
+    [
+     "wrap",
+     1
+    ]
+   ],
+   "shirt_color": [
+    [
+     "#4b4654",
+     1
+    ]
+   ],
+   "pants": [
+    [
+     "long",
+     1
+    ]
+   ],
+   "pants_color": [
+    [
+     "#2d2934",
+     1
+    ]
+   ],
+   "wraps": [
+    [
+     3,
+     1
+    ]
+   ],
+   "mark": [
+    [
+     "none",
+     1
+    ]
+   ],
+   "accessory": [
+    [
+     "none",
+     1
+    ]
+   ],
+   "accessory_color": [
+    [
+     "#1f2638",
+     3
+    ],
+    [
+     "#22252b",
+     3
+    ],
+    [
+     "#3a3f48",
+     2
+    ],
+    [
+     "#2c2330",
+     1
+    ]
+   ]
+  },
+  "wheel_stranger": {
+   "skin": [
+    [
+     "#d2b49c",
+     1
+    ]
+   ],
+   "hair_style": [
+    [
+     "ponytail",
+     1
+    ]
+   ],
+   "hair_color": [
+    [
+     "#e6e2ea",
+     1
+    ]
+   ],
+   "eyes": [
+    [
+     "hawk",
+     1
+    ]
+   ],
+   "eye_color": [
+    [
+     "#8d7fbe",
+     1
+    ]
+   ],
+   "brows": [
+    [
+     "straight",
+     1
+    ]
+   ],
+   "shirt": [
+    [
+     "turtleneck",
+     1
+    ]
+   ],
+   "shirt_color": [
+    [
+     "#39333f",
+     1
+    ]
+   ],
+   "pants": [
+    [
+     "long",
+     1
+    ]
+   ],
+   "pants_color": [
+    [
+     "#26222b",
+     1
+    ]
+   ],
+   "wraps": [
+    [
+     3,
+     1
+    ]
+   ],
+   "mark": [
+    [
+     "none",
+     1
+    ]
+   ],
+   "accessory": [
+    [
+     "mouth_wraps",
+     1
+    ]
+   ],
+   "accessory_color": [
+    [
+     "#1f2638",
+     3
+    ],
+    [
+     "#22252b",
+     3
+    ],
+    [
+     "#3a3f48",
+     2
+    ],
+    [
+     "#2c2330",
+     1
+    ]
+   ]
+  },
+  "shroud": {
+   "skin": [
+    [
+     "#d8d0ca",
+     3
+    ],
+    [
+     "#c9bfb8",
+     2
+    ],
+    [
+     "#b3a79e",
+     1
+    ],
+    [
+     "#8f8279",
+     1
+    ]
+   ],
+   "hair_style": [
+    [
+     "long",
+     2
+    ],
+    [
+     "short",
+     2
+    ],
+    [
+     "spiky",
+     2
+    ],
+    [
+     "swept",
+     2
+    ],
+    [
+     "topknot",
+     1
+    ],
+    [
+     "buzz",
+     1
+    ],
+    [
+     "messy",
+     2
+    ],
+    [
+     "ponytail",
+     1
+    ],
+    [
+     "bun",
+     1
+    ]
+   ],
+   "hair_color": [
+    [
+     "#8b8583",
+     2
+    ],
+    [
+     "#4a4346",
+     2
+    ],
+    [
+     "#c9c3bd",
+     2
+    ],
+    [
+     "#6d4a3e",
+     1
+    ],
+    [
+     "#a7876a",
+     1
+    ],
+    [
+     "#2b272c",
+     1
+    ]
+   ],
+   "eyes": [
+    [
+     "narrow",
+     2
+    ],
+    [
+     "sharp",
+     2
+    ],
+    [
+     "round",
+     1
+    ],
+    [
+     "hooded",
+     2
+    ]
+   ],
+   "eye_color": [
+    [
+     "#7c71a6",
+     1
+    ]
+   ],
+   "brows": [
+    [
+     "thin",
+     2
+    ],
+    [
+     "straight",
+     2
+    ],
+    [
+     "fierce",
+     1
+    ]
+   ],
+   "shirt": [
+    [
+     "wrap",
+     3
+    ],
+    [
+     "longsleeve",
+     1
+    ]
+   ],
+   "shirt_color": [
+    [
+     "#d5ccbc",
+     2
+    ],
+    [
+     "#c6bcab",
+     1
+    ]
+   ],
+   "pants": [
+    [
+     "long",
+     1
+    ]
+   ],
+   "pants_color": [
+    [
+     "#b9ae9d",
+     1
+    ],
+    [
+     "#a89d8d",
+     1
+    ]
+   ],
+   "wraps": [
+    [
+     3,
+     1
+    ]
+   ],
+   "mark": [
+    [
+     "none",
+     1
+    ]
+   ],
+   "accessory": [
+    [
+     "none",
+     1
+    ]
+   ],
+   "accessory_color": [
+    [
+     "#1f2638",
+     3
+    ],
+    [
+     "#22252b",
+     3
+    ],
+    [
+     "#3a3f48",
+     2
+    ],
+    [
+     "#2c2330",
+     1
+    ]
+   ]
+  },
   "fugaku": {
    "skin": [
     [

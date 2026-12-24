@@ -101,6 +101,7 @@ public final class HistoryTicker {
         }
         Chronicle.rollDay(level, h, level.getRandom());
         NamedUchiha.newDay(level, level.getRandom());
+        com.noirm.rinnegan.RinneLegends.newDay(level, level.getRandom());
         com.noirm.living.origin.Parents.newDay(level, day);
         com.noirm.living.rival.Rivals.newDay(level, day);
     }

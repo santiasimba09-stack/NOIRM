@@ -30,11 +30,15 @@ import java.util.List;
 public final class WheelDream {
     private static final ResourceLocation PICTURES = Noirm.id("textures/gui/eyes/wheel.png");
     private static final int PAPER = 0xFFE2D6BE, INK = 0xFF16121A;
+    /** What is painted in this is from their own life. */
+    private static final int YOURS = 0xFF8E1F22;
     /** The dark comes, each picture stays, and the dark goes (ms). */
     private static final int DARK = 1400, EACH = 5200, LIFTS = 1500;
 
     private static int night = -1;
-    private static String name = "";
+    /** The pictures that are the player's own, and whose they are: the first they killed, their village, their crew, their rival, whom they lost. */
+    private static final int[] OWN = {1, 4, 5, 8, 11};
+    private static String[] names = new String[0];
     private static long startedAt;
     private static int heard;
 
@@ -42,9 +46,19 @@ public final class WheelDream {
 
     static void start(int which, String somebody) {
         night = Mth.clamp(which, 0, Rinnegan.NIGHTS.length - 1);
-        name = somebody;
+        names = somebody.split("\n", -1);
         startedAt = Anim.now();
         heard = -1;
+    }
+
+    /** Who a picture is about, "" nobody. */
+    private static String who(int picture) {
+        for (int i = 0; i < OWN.length; i++) {
+            if (OWN[i] == picture && i < names.length) {
+                return names[i];
+            }
+        }
+        return "";
     }
 
     public static boolean playing() {
@@ -88,7 +102,7 @@ public final class WheelDream {
             if (seen) {
                 float come = i < picture || now > 0 && i == before ? 1f : Mth.clamp((u - 0.24f) / 0.30f, 0f, 1f);
                 float size = r * 0.37f;
-                picture(g, i, cx + Mth.cos(mid) * r * 0.805f, cy + Mth.sin(mid) * r * 0.805f, size, mid + Mth.HALF_PI, come, in * (0.25f + 0.75f * lit));
+                picture(g, i, cx + Mth.cos(mid) * r * 0.805f, cy + Mth.sin(mid) * r * 0.805f, size, mid + Mth.HALF_PI, come, in * (0.25f + 0.75f * lit), who(i).isEmpty() ? INK : YOURS);
             }
         }
         for (int k = 0; k < 3; k++) {
@@ -98,7 +112,8 @@ public final class WheelDream {
         float said = Mth.clamp((u - 0.36f) / 0.12f, 0f, 1f) * (1 - Mth.clamp((u - 0.92f) / 0.08f, 0f, 1f)) * in;
         if (said > 0.03f) {
             String key = "rinnegan.noirm.wheel." + picture;
-            Component line = !name.isEmpty() && (picture == 5 || picture == 11) ? Component.translatable(key + ".named", name) : Component.translatable(key);
+            String who = who(picture);
+            Component line = who.isEmpty() ? Component.translatable(key) : Component.translatable(key + ".named", Component.translatable(who).withStyle(st -> st.withColor(0xE8746B)));
             List<FormattedCharSequence> lines = mc.font.split(line, Math.min(300, w - 40));
             int y = Math.round(h * 0.15f) - lines.size() * 5;
             for (FormattedCharSequence one : lines) {
@@ -109,8 +124,30 @@ public final class WheelDream {
         g.pose().popPose();
     }
 
+    /**
+     * The colour a picture on the rim is painted in: ink, until the path under it is known. Two pictures stand over every path: the
+     * first has all its colour at a quarter of the way, the second at half of it (forty uses; nobody ever gets to the end).
+     */
+    static int inkOf(int picture) {
+        return Theme.mix(INK, Theme.mix(0xFF000000 | under(picture).color(), 0xFF000000, 0.38f), comes(picture));
+    }
+
+    /** The paper under it, a little of the same colour. */
+    static int paperOf(int picture, int paper) {
+        return Theme.mix(paper, 0xFF000000 | under(picture).color(), 0.30f * comes(picture));
+    }
+
+    /** The path a picture stands over. */
+    static com.noirm.rinnegan.RinnePath under(int picture) {
+        return com.noirm.rinnegan.RinnePath.byId((picture + 1) / 2 % 6);
+    }
+
+    private static float comes(int picture) {
+        return Mth.clamp(ClientRinne.state().used()[under(picture).ordinal()] / 25f - (picture % 2 == 1 ? 0 : 1), 0, 1);
+    }
+
     /** One picture, drawn from left to right as a brush would, {@code come} 0-1. */
-    static void picture(GuiGraphics g, int which, float cx, float cy, float size, float turn, float come, float alpha) {
+    static void picture(GuiGraphics g, int which, float cx, float cy, float size, float turn, float come, float alpha, int ink) {
         if (come <= 0f || alpha <= 0.02f) {
             return;
         }
@@ -121,7 +158,7 @@ public final class WheelDream {
         g.pose().scale(s, s, 1f);
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
-        float r = (INK >> 16 & 255) / 255f, gr = (INK >> 8 & 255) / 255f, b = (INK & 255) / 255f;
+        float r = (ink >> 16 & 255) / 255f, gr = (ink >> 8 & 255) / 255f, b = (ink & 255) / 255f;
         int columns = 32, wide = 256 / columns;
         float edge = come * (columns + 9);
         for (int i = 0; i < columns; i++) {

@@ -180,6 +180,7 @@ public final class CommandGuide {
                 .add("rinnegan_push", "/noirm rinnegan push <0.0-2.0>", "/noirm rinnegan push 0.5", true)
                 .add("rinnegan_use", "/noirm rinnegan use <first|second|eye_first|eye_second> [ticks]", "/noirm rinnegan use second 60", true)
                 .add("rinnegan_beast", "/noirm rinnegan beast <chameleon|dog|bird|rhino|ox|centipede|lobster|panda>", "/noirm rinnegan beast ox", true)
+                .add("rinnegan_meet", "/noirm rinnegan meet <ninja|madara|nagato|stranger>", "/noirm rinnegan meet stranger", true)
                 .add("rinnegan_moon", "/noirm rinnegan moon [massive | x y z]", "/noirm rinnegan moon massive", true)
                 .add("rinnegan_trade", "/noirm rinnegan trade", "/noirm rinnegan trade", true)
                 .add("rinnegan_feed", "/noirm rinnegan feed <chakra> [nature]", "/noirm rinnegan feed 40 fire", true)

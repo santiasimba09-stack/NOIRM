@@ -65,9 +65,11 @@ public final class RinneSix {
     public static final String WHICH = "noirm_six";
     /** In a look ({@link Rinnegan#look}): these rings aren't its own, and rods hold them there. */
     public static final int DRIVEN = 1 << 21;
+    /** Sits in front of a standing wheel of black rods (Nagato): the same colour int, one bit further. */
+    public static final int THRONE = 1 << 22;
 
-    /** One of the six: who it was, who stands there now. */
-    private static final class One {
+    /** One of the six: who it was, who stands there now. (Also how somebody who isn't one of them turns a path: {@link RinneNpcs}.) */
+    static final class One {
         final RinnePath path;
         final WheelDead.Dead who;
         SparringNinja body;
@@ -78,6 +80,12 @@ public final class RinneSix {
         One(RinnePath path, WheelDead.Dead who) {
             this.path = path;
             this.who = who;
+        }
+
+        /** {@code body} turns {@code path} itself. */
+        One(RinnePath path, SparringNinja body) {
+            this(path, (WheelDead.Dead) null);
+            this.body = body;
         }
 
         boolean stands() {
@@ -123,6 +131,12 @@ public final class RinneSix {
     public static boolean any(LivingEntity owner) {
         Six six = ALL.get(owner.getUUID());
         return six != null && six.all.stream().anyMatch(One::stands);
+    }
+
+    /** How many of them have fallen and not been picked up. */
+    static int fallen(LivingEntity owner) {
+        Six six = ALL.get(owner.getUUID());
+        return six == null ? 0 : (int) six.all.stream().filter(o -> o.fell >= 0).count();
     }
 
     public static boolean is(LivingEntity body) {
@@ -387,7 +401,7 @@ public final class RinneSix {
                 continue;
             }
             if (one.gripped != null) {
-                grip(six, one);
+                grip(one, six.power);
                 continue;
             }
             boolean far = body.distanceTo(six.owner) > leash;
@@ -398,6 +412,11 @@ public final class RinneSix {
             body.setTarget(fights ? prey : null);
             if (fights) {
                 attacks++;
+            } else if (prey == null && six.spot == null && !(six.owner instanceof Player)) { // they walk where they walk
+                Vec3 beside = six.owner.position().add(Vec3.directionFromRotation(0, six.owner.yBodyRot).yRot((one.path.ordinal() - 2.5f) * 0.5f + Mth.PI).scale(3.2));
+                if (body.distanceToSqr(beside) > 4) {
+                    body.getNavigation().moveTo(beside.x, beside.y, beside.z, body.distanceToSqr(beside) > 64 ? 1.2 : 0.75);
+                }
             } else if (six.spot != null && body.distanceToSqr(six.spot) > 25) {
                 body.getNavigation().moveTo(six.spot.x, six.spot.y, six.spot.z, 1.3);
             } else if (prey != null && one.path != RinnePath.PRETA) { // whoever may not strike circles
@@ -480,14 +499,14 @@ public final class RinneSix {
         return best;
     }
 
-    private static void face(LivingEntity body, LivingEntity at) {
+    static void face(LivingEntity body, LivingEntity at) {
         body.lookAt(EntityAnchorArgument.Anchor.EYES, at.getBoundingBox().getCenter());
         body.setYBodyRot(body.getYRot());
         body.setYHeadRot(body.getYRot());
     }
 
     /** What its path can do, if this is a moment for it ({@code yours}: you are in it, and want it now). Returns how long it rests after, 0: it did nothing. */
-    private static int power(LivingEntity owner, One one, LivingEntity prey, float power, float grown, boolean yours) {
+    static int power(LivingEntity owner, One one, LivingEntity prey, float power, float grown, boolean yours) {
         SparringNinja body = one.body;
         ServerLevel level = (ServerLevel) body.level();
         float p = power * (0.55f + 0.35f * grown);
@@ -572,7 +591,7 @@ public final class RinneSix {
     }
 
     /** The one of People has somebody by the soul: two seconds, if nothing moves it. */
-    private static void grip(Six six, One one) {
+    static void grip(One one, float power) {
         LivingEntity body = one.gripped;
         long held = one.body.level().getGameTime() - one.grips;
         boolean lost = !body.isAlive() || CombatSystem.isStaggered(one.body) || one.body.distanceTo(body) > 5 + body.getBbWidth();
@@ -585,7 +604,7 @@ public final class RinneSix {
             if (whole) {
                 RinneMinds.tear(one.body, body);
             } else if (!lost) { // it tears loose, and not whole
-                com.noirm.jutsu.JutsuEffects.hit(one.body, body, Math.min(24f, body.getMaxHealth() * 0.2f) * six.power, 0f, 20f, 10, Vec3.ZERO);
+                com.noirm.jutsu.JutsuEffects.hit(one.body, body, Math.min(24f, body.getMaxHealth() * 0.2f) * power, 0f, 20f, 10, Vec3.ZERO);
             }
             return;
         }

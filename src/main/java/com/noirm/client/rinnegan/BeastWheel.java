@@ -37,9 +37,9 @@ public final class BeastWheel extends EyeRing {
         boolean out = out(i) != null;
         g.flush();
         g.pose().pushPose();
-        g.pose().translate(x, y + r * 0.10f, 160);
+        g.pose().translate(x, y + r * 0.26f, 160);
         Lighting.setupForEntityInInventory();
-        WheelBeastRenderer.still(BeastKind.byId(i), g.pose(), g.bufferSource(), r * (1.05f + 0.22f * h) * come, 0.65f + 0.35f * Mth.sin(time * 0.5f + i) + h * 0.5f, time + i * 4.1f, (out ? 1f : 0.62f) + 0.30f * h * (out ? 0 : 1));
+        WheelBeastRenderer.still(BeastKind.byId(i), g.pose(), g.bufferSource(), r * (1.75f + 0.30f * h) * come, 0.65f + 0.35f * Mth.sin(time * 0.5f + i) + h * 0.5f, time + i * 4.1f, (out ? 1f : 0.82f) + 0.18f * h * (out ? 0 : 1));
         g.flush();
         Lighting.setupFor3DItems();
         g.pose().popPose();

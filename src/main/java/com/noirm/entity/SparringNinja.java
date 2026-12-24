@@ -791,7 +791,7 @@ public class SparringNinja extends PathfinderMob implements CombatStats, CombatL
         clanId = clan.id();
         blood = com.noirm.clan.Bloodline.NONE;
         entityData.set(CLAN_NAME, clan.name());
-        if (!NinjaLook.fits(entityData.get(SKIN), clan.id())) {
+        if (!NinjaLook.fits(entityData.get(SKIN), clan.id()) && !NinjaLook.ownFace(entityData.get(SKIN))) {
             entityData.set(SKIN, NinjaLook.random(clan.id(), getRandom()));
         }
         if (!level().isClientSide() && !(this instanceof ShadowClone)) com.noirm.gear.ClanOutfits.equip(this, clan, getRandom());

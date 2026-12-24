@@ -132,6 +132,23 @@ public final class WheelDead extends SavedData {
             Entity by = event.getSource().getEntity();
             UUID player = by instanceof Player ? by.getUUID() : by == null ? null : beaten(level, by);
             of(level.getServer()).remember(level, event.getEntity(), player);
+            story(level, event.getEntity(), player);
+        }
+    }
+
+    /** Whose life it was part of: the pictures of the wheel know ({@link Rinnegan#dream}). */
+    private static void story(ServerLevel level, LivingEntity dead, UUID by) {
+        if (!(dead instanceof SparringNinja ninja)) {
+            return;
+        }
+        var list = level.getServer().getPlayerList();
+        var killer = by == null ? null : list.getPlayer(by);
+        var leader = ninja.leaderId() == null ? null : list.getPlayer(ninja.leaderId());
+        if (killer != null && killer != leader) {
+            com.noirm.player.ShinobiCapability.get(killer).ifPresent(d -> d.eyes().rinne().died(ninja.getName().getString(), false));
+        }
+        if (leader != null) {
+            com.noirm.player.ShinobiCapability.get(leader).ifPresent(d -> d.eyes().rinne().died(ninja.getName().getString(), true));
         }
     }
 
@@ -141,7 +158,8 @@ public final class WheelDead extends SavedData {
         return level.getServer().getPlayerList().getPlayer(head) != null ? head : null;
     }
 
-    public Dead remember(ServerLevel level, LivingEntity body, UUID by) {
+    /** {@code body} as it is now, as somebody who could stand again. */
+    static Dead page(ServerLevel level, LivingEntity body, UUID by) {
         CompoundTag tag = new CompoundTag();
         body.saveWithoutId(tag);
         for (String gone : new String[] {"DeathTime", "HurtTime", "Fire", "Motion", "FallDistance", "ActiveEffects", "UUID", "Passengers", "Leash"}) {
@@ -149,8 +167,12 @@ public final class WheelDead extends SavedData {
         }
         tag.putFloat("Health", body.getMaxHealth());
         float worth = body instanceof SparringNinja ninja ? ninja.stat(com.noirm.training.TrainingSystem.Stat.TAIJUTSU) + ninja.stat(com.noirm.training.TrainingSystem.Stat.SPEED) + ninja.getMaxHealth() * 0.3f : 0f;
-        Dead one = new Dead(UUID.randomUUID(), BuiltInRegistries.ENTITY_TYPE.getKey(body.getType()), body.getName().getString(), level.dimension().location(), body.position(),
+        return new Dead(UUID.randomUUID(), BuiltInRegistries.ENTITY_TYPE.getKey(body.getType()), body.getName().getString(), level.dimension().location(), body.position(),
                 level.getGameTime(), by, worth, tag);
+    }
+
+    public Dead remember(ServerLevel level, LivingEntity body, UUID by) {
+        Dead one = page(level, body, by);
         dead.add(one);
         if (dead.size() > REMEMBERED) {
             dead.stream().filter(d -> d.by == null).findFirst().or(() -> dead.stream().min(Comparator.comparingDouble(Dead::worth))).ifPresent(dead::remove);

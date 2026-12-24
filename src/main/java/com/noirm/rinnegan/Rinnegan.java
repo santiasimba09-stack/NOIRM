@@ -171,7 +171,7 @@ public final class Rinnegan {
 
     /** Shows the pictures of that night (0-4). */
     public static void dream(ServerPlayer player, int night) {
-        NoirmNetwork.sendToPlayer(player, new RinnePackets.Omen(RinnePackets.Omen.DREAM, night, somebody(player)));
+        NoirmNetwork.sendToPlayer(player, new RinnePackets.Omen(RinnePackets.Omen.DREAM, night, String.join("\n", story(player))));
     }
 
     /** The command's way: every power is ready and the life it took is back. */
@@ -180,6 +180,13 @@ public final class Rinnegan {
         data.eyes().rinne().setPaid(0f);
         applyPaid(player, data.eyes().rinne());
         changed(player, data);
+    }
+
+    /** Five of the twelve pictures are the player's own: the first they killed, their village, their crew, their rival, whom they lost ("" none). */
+    private static java.util.List<String> story(ServerPlayer player) {
+        RinneData rinne = ShinobiCapability.get(player).map(d -> d.eyes().rinne()).orElse(null);
+        String rival = com.noirm.living.rival.Rivals.enabled() && !player.server.isDedicatedServer() ? com.noirm.living.rival.Rivals.of(player).name : "";
+        return java.util.List.of(rinne == null ? "" : rinne.first(), VillageAwe.home(player), somebody(player), rival, rinne == null ? "" : rinne.lost());
     }
 
     /** Somebody from the player's own life, for the pictures ("" when they are alone in the world). */
@@ -412,6 +419,7 @@ public final class Rinnegan {
 
     /** The five days: pictures at night, and a dawn. */
     private static void waking(ServerPlayer player, ShinobiData data, RinneData rinne, long day) {
+        RinneSigns.day(player, rinne);
         int time = (int) (player.server.overworld().getDayTime() % 24000);
         boolean fight = Sharingan.inFight(data.eyes(), player.level().getGameTime()), dying = player.getHealth() < player.getMaxHealth() * 0.35f;
         if (day >= rinne.stirred() + DAYS || day == rinne.stirred() + DAYS - 1 && time > 13000 && fight && dying) { // the last night, when they are needed most

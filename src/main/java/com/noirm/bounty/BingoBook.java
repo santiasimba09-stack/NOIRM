@@ -150,6 +150,7 @@ public final class BingoBook extends SavedData {
             add(level, random, false, null);
         }
         List<Legendary.Kind> kinds = new ArrayList<>(List.of(Legendary.Kind.values()));
+        kinds.remove(Legendary.Kind.RINGS);
         if (com.noirm.run.RunRules.has(com.noirm.run.RunSettings.Rule.FREE_BEASTS)) {
             kinds.remove(Legendary.Kind.BEAST); // the beasts were never sealed: no jinchūriki anywhere (docs/WAVE_UNIQUE_RUNS.md)
         }

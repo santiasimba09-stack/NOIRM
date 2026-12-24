@@ -98,8 +98,8 @@ public final class PathWheel extends Screen implements NoirmStyled {
         }
         for (int i = 0; i < 12; i++) { // the rim
             float a = -Mth.HALF_PI + Mth.PI / 12 + i * Mth.PI / 6 - turn;
-            IrisArt.wedge(g, cx, cy, r * 1.015f, r * 1.24f, a - Mth.PI / 12 + 0.008f, a + Mth.PI / 12 - 0.008f, 0xF0D8CCB6, 0xF0C9BBA2, alpha);
-            WheelDream.picture(g, i, cx + Mth.cos(a) * r * 1.128f, cy + Mth.sin(a) * r * 1.128f, r * 0.205f, a + Mth.HALF_PI, 1f, alpha);
+            IrisArt.wedge(g, cx, cy, r * 1.015f, r * 1.24f, a - Mth.PI / 12 + 0.008f, a + Mth.PI / 12 - 0.008f, WheelDream.paperOf(i, 0xF0D8CCB6), WheelDream.paperOf(i, 0xF0C9BBA2), alpha);
+            WheelDream.picture(g, i, cx + Mth.cos(a) * r * 1.128f, cy + Mth.sin(a) * r * 1.128f, r * 0.205f, a + Mth.HALF_PI, 1f, alpha, WheelDream.inkOf(i));
         }
         for (int i = 0; i < 3; i++) {
             RinneArt.ring(g, cx, cy, r * new float[] {0.315f, 1.005f, 1.25f}[i], r * 0.010f, i + 1, -turn, 0xFFCDBEFF, alpha * 0.8f);

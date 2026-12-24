@@ -39,7 +39,8 @@ public final class Handbook {
             chapter("gaze", "noirm:sharingan_eye", "minecraft:black_dye", "minecraft:feather"),
             chapter("eyes", "noirm:mangekyo_eyes", "noirm:colour_seal", "minecraft:wither_rose"),
             chapter("clan_life", "noirm:war_fan", "minecraft:lantern", "noirm:arrest_rope"),
-            chapter("white_eyes", "minecraft:ender_pearl", "minecraft:light_blue_dye", "minecraft:sunflower"));
+            chapter("white_eyes", "minecraft:ender_pearl", "minecraft:light_blue_dye", "minecraft:sunflower"),
+            chapter("rings", "noirm:rinnegan_eyes", "minecraft:bell", "minecraft:amethyst_shard"));
 
     private Handbook() {}
 

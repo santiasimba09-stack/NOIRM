@@ -33,6 +33,8 @@ public final class RinneData {
     private long stirred = -1;
     /** How many nights of the wheel have been dreamt, and the day of the last one. */
     private int dreams;
+    /** Who fell to them first, and the last one of theirs who fell. */
+    private String first = "", lost = "";
     private long lastDream = -1;
     /** The rings are opening: the scene runs, and they are given when it ends. */
     private boolean choosing;
@@ -318,11 +320,30 @@ public final class RinneData {
         return doorFor;
     }
 
+    public String first() {
+        return first;
+    }
+
+    public String lost() {
+        return lost;
+    }
+
+    /** Somebody died: by their hand, or one of their own. */
+    void died(String name, boolean theirs) {
+        if (theirs) {
+            lost = name;
+        } else if (first.isEmpty()) {
+            first = name;
+        }
+    }
+
     CompoundTag save() {
         CompoundTag tag = new CompoundTag();
         tag.putString("Eyes", eyes.key());
         tag.putLong("Stirred", stirred);
         tag.putInt("Dreams", dreams);
+        tag.putString("First", first);
+        tag.putString("Lost", lost);
         tag.putLong("LastDream", lastDream);
         tag.putBoolean("Choosing", choosing);
         tag.putString("Path", path.key());
@@ -343,6 +364,8 @@ public final class RinneData {
         eyes = Eyes.byKey(tag.getString("Eyes"));
         stirred = tag.contains("Stirred") ? tag.getLong("Stirred") : -1;
         dreams = tag.getInt("Dreams");
+        first = tag.getString("First");
+        lost = tag.getString("Lost");
         lastDream = tag.contains("LastDream") ? tag.getLong("LastDream") : -1;
         choosing = tag.getBoolean("Choosing");
         path = RinnePath.byKey(tag.getString("Path"));

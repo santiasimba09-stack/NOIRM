@@ -64,7 +64,12 @@ public final class RinneganCommand {
                 return 1;
             }));
         }
-        event.getDispatcher().register(Commands.literal("noirm").then(root.then(cheats).then(path).then(use).then(beast)
+        var meet = Commands.literal("meet").requires(s -> s.hasPermission(Cmd.CHEATS));
+        for (com.noirm.rinnegan.RinneNpcs.Kind kind : new com.noirm.rinnegan.RinneNpcs.Kind[] {com.noirm.rinnegan.RinneNpcs.Kind.WILD, com.noirm.rinnegan.RinneNpcs.Kind.MADARA, com.noirm.rinnegan.RinneNpcs.Kind.NAGATO, com.noirm.rinnegan.RinneNpcs.Kind.STRANGER}) {
+            String key = kind == com.noirm.rinnegan.RinneNpcs.Kind.WILD ? "ninja" : kind.name().toLowerCase(Locale.ROOT);
+            meet.then(Commands.literal(key).executes(ctx -> meet(ctx.getSource(), kind)));
+        }
+        event.getDispatcher().register(Commands.literal("noirm").then(root.then(cheats).then(path).then(use).then(beast).then(meet)
                 .then(Commands.literal("stir").requires(s -> s.hasPermission(Cmd.CHEATS)).executes(ctx -> stir(ctx.getSource())))
                 .then(Commands.literal("dream").requires(s -> s.hasPermission(Cmd.CHEATS))
                         .then(Commands.argument("night", IntegerArgumentType.integer(1, Rinnegan.NIGHTS.length)).executes(ctx ->
@@ -96,6 +101,16 @@ public final class RinneganCommand {
         ServerPlayer player = source.getPlayerOrException();
         com.noirm.player.ShinobiCapability.get(player).ifPresent(data -> RinneArts.use(player, data, which, ticks));
         return 1;
+    }
+
+    /** One of the few who have it too, a little way in front of you. */
+    private static int meet(CommandSourceStack source, com.noirm.rinnegan.RinneNpcs.Kind kind) throws CommandSyntaxException {
+        Vec3 at = Cmd.inFront(source, 14);
+        var level = source.getLevel();
+        net.minecraft.core.BlockPos ground = level.getHeightmapPos(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, net.minecraft.core.BlockPos.containing(at));
+        net.minecraft.core.BlockPos spot = Math.abs(ground.getY() - at.y) < 12 ? ground : net.minecraft.core.BlockPos.containing(at);
+        var one = com.noirm.rinnegan.RinneNpcs.spawn(level, kind, spot);
+        return one == null ? Cmd.fail(source, "command.noirm.rinnegan.meet_nobody") : Cmd.ok(source, "command.noirm.rinnegan.met", one.getDisplayName());
     }
 
     private static LiteralArgumentBuilder<CommandSourceStack> doors() {

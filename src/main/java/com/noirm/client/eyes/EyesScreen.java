@@ -33,7 +33,7 @@ import java.util.List;
  * turning, with its tomoe, its strain and the look of its genjutsu; the moments that bring a tomoe; and the ledger of everything the eyes have seen.
  */
 public final class EyesScreen extends Screen implements NoirmStyled {
-    private enum Tab { TREE, HEART, MOMENTS, LEDGER }
+    private enum Tab { TREE, WHEEL, HEART, MOMENTS, LEDGER }
 
     private record Hit(int x, int y, int w, int h, Runnable act, Component tip) {}
 
@@ -79,6 +79,15 @@ public final class EyesScreen extends Screen implements NoirmStyled {
         return false;
     }
 
+    /** The wheel only has a page once it has begun to turn. */
+    private static Tab[] tabs() {
+        boolean wheel = com.noirm.client.rinnegan.WheelPage.any();
+        if (!wheel && tab == Tab.WHEEL) {
+            tab = Tab.TREE;
+        }
+        return java.util.Arrays.stream(Tab.values()).filter(t -> t != Tab.WHEEL || wheel).toArray(Tab[]::new);
+    }
+
     @Override
     public void render(GuiGraphics g, int mx, int my, float partial) {
         hits.clear();
@@ -91,12 +100,12 @@ public final class EyesScreen extends Screen implements NoirmStyled {
                 : copies(now.copies());
         Ui.header(g, font, x, y, inner, "眼", Theme.SEAL, title, note, now.free() > 0 ? Theme.GOLD : Theme.TEXT_DIM);
         y += 24;
-        boolean whole = tab == Tab.TREE && now.stage() > 0 || tab == Tab.HEART; // the tree is an eye of its own and takes the whole panel, so does the candle
+        Tab[] tabs = tabs();
+        boolean whole = tab == Tab.TREE && now.stage() > 0 || tab == Tab.WHEEL || tab == Tab.HEART; // the tree is an eye of its own and takes the whole panel, so does the candle
         if (!whole) {
             side(g, x, y, SIDE, top + h - Theme.S4 - y, now, mx, my);
         }
         int cx = whole ? x : x + SIDE + Theme.S4, cw = whole ? inner : inner - SIDE - Theme.S4;
-        Tab[] tabs = Tab.values();
         for (int i = 0; i < tabs.length; i++) {
             Tab t = tabs[i];
             int sx = Ui.segX(cx, cw, i, tabs.length), sw = Ui.segW(cw, i, tabs.length);
@@ -115,6 +124,7 @@ public final class EyesScreen extends Screen implements NoirmStyled {
                     tree.render(g, font, cx, cy, cw, ch, mx, my, now);
                 }
             }
+            case WHEEL -> com.noirm.client.rinnegan.WheelPage.render(g, font, cx, cy, cw, ch, mx, my);
             case HEART -> HeartCandle.render(g, font, cx, cy, cw, ch);
             case MOMENTS -> moments(g, cx, cy, cw, ch, now);
             case LEDGER -> ledger(g, cx, cy, cw, ch, mx, my);
