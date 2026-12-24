@@ -35,7 +35,7 @@ public final class VillageSpawns {
         }
         ServerLevel level = event.getLevel().getLevel();
         BlockPos pos = BlockPos.containing(event.getX(), event.getY(), event.getZ());
-        if (level.structureManager().getStructureWithPieceAt(pos, VillageAtmosphere.VILLAGES).isValid() || BuiltVillages.of(level).at(pos) != null) {
+        if (VillageAtmosphere.startAt(level, pos).isValid() || BuiltVillages.of(level).at(pos) != null) {
             event.setSpawnCancelled(true);
         }
     }

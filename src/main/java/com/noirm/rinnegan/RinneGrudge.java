@@ -2,7 +2,6 @@ package com.noirm.rinnegan;
 
 import com.noirm.entity.SparringNinja;
 import com.noirm.training.TrainingSystem;
-import com.noirm.world.wild.WildSpawner;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
@@ -71,7 +70,7 @@ public final class RinneGrudge {
     /** The day. */
     static boolean comes(ServerPlayer player, CompoundTag with) {
         ServerLevel level = player.serverLevel();
-        BlockPos spot = WildSpawner.findSpot(level, player.blockPosition(), level.random, 18, 30);
+        BlockPos spot = RinneFate.spot(level, player.blockPosition(), level.random, 18, 30);
         if (spot == null) {
             return false;
         }

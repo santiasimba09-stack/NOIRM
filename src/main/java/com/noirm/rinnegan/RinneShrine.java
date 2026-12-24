@@ -6,7 +6,6 @@ import com.noirm.gametest.TestWorld;
 import com.noirm.player.ShinobiCapability;
 import com.noirm.registry.NoirmBlocks;
 import com.noirm.world.village.VillagePalette;
-import com.noirm.world.wild.WildSpawner;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -54,7 +53,7 @@ public final class RinneShrine extends SavedData {
     private static final String NAME = "noirm_rinne_shrines", ENEMY = "noirm_shrine_enemy";
     /** Days of prayer until each part stands. */
     private static final int[] DAYS = {1, 3, 6};
-    private static final int HALF = 3;
+    private static final int HALF = 3, SPOTS = 3000;
     /** How far from it people come to pray, how near its owner has to be for it to help them, and what it gives them a second. */
     private static final double CALLS = 30, HELPS = 9;
     private static final float GIVES = 0.02f;
@@ -102,7 +101,7 @@ public final class RinneShrine extends SavedData {
             Shrine built = one;
             RinneClock.later(level, 160, () -> {
                 build(level, built);
-                player.sendSystemMessage(Component.translatable("message.noirm.rinnegan.shrine." + built.stage, built.at.getX(), built.at.getZ(), com.noirm.master.MasterRoaming.compass(player.blockPosition(), built.at)).withStyle(ChatFormatting.GRAY));
+                tell(player, built);
             });
         } else if (stage == DAYS.length && level.random.nextInt(HATED) == 0) {
             Shrine hated = one;
@@ -129,7 +128,12 @@ public final class RinneShrine extends SavedData {
         one.days = Math.max(one.days, DAYS[one.stage - 1]);
         shrines.setDirty();
         build(player.serverLevel(), one);
+        tell(player, one);
         return true;
+    }
+
+    private static void tell(ServerPlayer player, Shrine one) {
+        player.sendSystemMessage(Component.translatable("message.noirm.rinnegan.shrine." + one.stage, one.at.getX(), one.at.getZ(), com.noirm.master.MasterRoaming.compass(player.blockPosition(), one.at)).withStyle(ChatFormatting.GRAY));
     }
 
     private static boolean stands(ServerLevel level, Shrine one) {
@@ -141,14 +145,14 @@ public final class RinneShrine extends SavedData {
     /** Somewhere open and level near {@code player}, off the road, that nobody has built on. */
     private static Shrine site(ServerLevel level, VillageAwe.Village village, ServerPlayer player) {
         RandomSource random = level.random;
-        for (int i = 0; i < 260; i++) {
-            double far = 7 + 30.0 * i / 260, a = random.nextDouble() * Math.PI * 2;
+        for (int i = 0; i < SPOTS; i++) { // the nearest one there is; if the whole village is built over, right outside its wall
+            double far = 7 + 125.0 * i / SPOTS, a = random.nextDouble() * Math.PI * 2;
             BlockPos column = BlockPos.containing(player.getX() + Math.cos(a) * far, 0, player.getZ() + Math.sin(a) * far);
-            if (Math.sqrt(column.atY(village.centre().getY()).distSqr(village.centre())) > village.wall() - 8 || !level.isLoaded(column)) {
+            if (Math.sqrt(column.atY(village.centre().getY()).distSqr(village.centre())) > village.wall() + (i > SPOTS / 2 ? 26 : -6) || !level.isLoaded(column)) {
                 continue;
             }
             BlockPos top = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, column).below();
-            if (Math.abs(top.getY() - player.getBlockY()) > 8 || !free(level, top, village.palette())) {
+            if (Math.abs(top.getY() - player.getBlockY()) > 14 || !free(level, top, village.palette())) {
                 continue;
             }
             Shrine one = new Shrine();
@@ -164,8 +168,8 @@ public final class RinneShrine extends SavedData {
     }
 
     private static boolean free(ServerLevel level, BlockPos mid, VillagePalette palette) {
-        for (int x = -HALF - 1; x <= HALF + 1; x++) {
-            for (int z = -HALF - 1; z <= HALF + 1; z++) {
+        for (int x = -HALF; x <= HALF; x++) {
+            for (int z = -HALF; z <= HALF; z++) {
                 BlockPos p = level.getHeightmapPos(Heightmap.Types.WORLD_SURFACE, mid.offset(x, 0, z)).below();
                 BlockState state = level.getBlockState(p);
                 while (state.canBeReplaced() && p.getY() > mid.getY() - 2) { // (grass and flowers)
@@ -208,7 +212,6 @@ public final class RinneShrine extends SavedData {
         VillagePalette p = one.palette;
         BlockState eye = NoirmBlocks.WHEEL_PLAQUE.get().defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, one.front);
         BlockState candles = Blocks.WHITE_CANDLE.defaultBlockState().setValue(CandleBlock.CANDLES, 3).setValue(CandleBlock.LIT, true);
-        BlockState slab = p.slab.defaultBlockState();
         if (one.stage >= 2) {
             for (int side = -HALF; side <= HALF; side++) {
                 for (int out = -HALF; out <= HALF; out++) {
@@ -269,7 +272,7 @@ public final class RinneShrine extends SavedData {
                         draw.set(side, 6, out, ring == 2 ? eaves(p, one.front, side, out) : roof.defaultBlockState());
                     }
                     if (ring <= 1) {
-                        draw.set(side, 7, out, ring == 1 ? slab : p.log.defaultBlockState());
+                        draw.set(side, 7, out, ring == 1 ? tiles(p)[1].defaultBlockState() : p.log.defaultBlockState());
                     }
                 }
             }
@@ -290,14 +293,25 @@ public final class RinneShrine extends SavedData {
         Rinnegan.ripple(level, Vec3.atBottomCenterOf(one.at.above()).add(0, 0.05, 0), 0.4f, 7f, 40, 0.5f, 0.4f, 0xB9A4FF, RinnePackets.Ripple.FLAT);
     }
 
+    /** What the roof is tiled with: steps and slabs of one colour. */
+    private static Block[] tiles(VillagePalette p) {
+        return switch (p) {
+            case LEAF -> new Block[] {Blocks.MANGROVE_STAIRS, Blocks.MANGROVE_SLAB};
+            case SAND -> new Block[] {Blocks.RED_SANDSTONE_STAIRS, Blocks.RED_SANDSTONE_SLAB};
+            case SNOW, CLOUD -> new Block[] {Blocks.WARPED_STAIRS, Blocks.WARPED_SLAB};
+            case MIST -> new Block[] {Blocks.DARK_PRISMARINE_STAIRS, Blocks.DARK_PRISMARINE_SLAB};
+            case STONE -> new Block[] {Blocks.BRICK_STAIRS, Blocks.BRICK_SLAB};
+        };
+    }
+
     /** A step of the roof that looks outwards; its corners look along the longer way. */
     private static BlockState eaves(VillagePalette p, Direction front, int side, int out) {
         Direction right = front.getClockWise();
         Direction in = Math.abs(out) >= Math.abs(side) ? out > 0 ? front.getOpposite() : front : side > 0 ? right.getOpposite() : right;
         if (Math.abs(side) == Math.abs(out)) {
-            return p.slab.defaultBlockState();
+            return tiles(p)[1].defaultBlockState();
         }
-        return p.stairs.defaultBlockState().setValue(StairBlock.FACING, in).setValue(StairBlock.HALF, Half.BOTTOM);
+        return tiles(p)[0].defaultBlockState().setValue(StairBlock.FACING, in).setValue(StairBlock.HALF, Half.BOTTOM);
     }
 
     // ---------------------------------------------------------------- those who go there
@@ -327,18 +341,18 @@ public final class RinneShrine extends SavedData {
     /** One or two of them walk over, kneel for a while, and go back to what they were doing. */
     private static void visits(ServerLevel level, Shrine one) {
         List<SparringNinja> near = level.getEntitiesOfClass(SparringNinja.class, new AABB(one.at).inflate(CALLS, 10, CALLS), n -> n.isResident() && n.isAlive() && !n.isBaby() && !n.isNoAi() && n.getTarget() == null
-                && !n.isYielded() && !n.isPassenger());
-        for (int i = 0; i < Math.min(2, near.size()); i++) {
-            SparringNinja who = near.get(level.random.nextInt(near.size()));
+                && !n.isYielded() && !n.isPassenger() && !RinneNpcs.has(n));
+        for (int i = 0; i < 2 && !near.isEmpty(); i++) {
+            SparringNinja who = near.remove(level.random.nextInt(near.size()));
             Vec3 spot = Vec3.atBottomCenterOf(one.at.relative(one.front, HALF + 1).relative(one.front.getClockWise(), i * 2 - 1).above());
-            for (int t = 0; t < 14; t++) {
-                RinneClock.later(level, 1 + t * 20, () -> {
+            for (int t = 0; t < 42; t++) {
+                RinneClock.later(level, 1 + t * 10, () -> {
                     if (who.isAlive() && who.getTarget() == null && who.position().distanceTo(spot) > 1.8) {
                         who.getNavigation().moveTo(spot.x, spot.y, spot.z, 0.7);
                     }
                 });
             }
-            RinneClock.later(level, 290, () -> {
+            RinneClock.later(level, 430, () -> {
                 if (who.isAlive() && who.getTarget() == null && who.position().distanceTo(spot) < 4) {
                     who.getNavigation().stop();
                     Vec3 to = Vec3.atCenterOf(one.at).subtract(who.position());
@@ -360,7 +374,7 @@ public final class RinneShrine extends SavedData {
         if (!level.isPositionEntityTicking(one.at) || !player.isAlive()) {
             return;
         }
-        BlockPos from = WildSpawner.findSpot(level, one.at, level.random, 12, 20);
+        BlockPos from = RinneFate.spot(level, one.at, level.random, 12, 20);
         if (from == null) {
             return;
         }

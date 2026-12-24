@@ -6,7 +6,6 @@ import com.noirm.bounty.BingoEntry;
 import com.noirm.entity.SparringNinja;
 import com.noirm.gametest.TestWorld;
 import com.noirm.living.history.NamedUchiha;
-import com.noirm.world.village.VillageResidents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -188,13 +187,16 @@ public final class RinneGossip {
     // ---------------------------------------------------------------- the children
 
     private static SparringNinja child(ServerLevel level, BlockPos at, VillageAwe.Village village) {
-        SparringNinja kid = VillageResidents.ninja(level, at, at, 10, 4, 4);
+        SparringNinja kid = RinneFate.somebody(level, at, 4, null, null, null);
         if (kid != null) {
             kid.setChild(true);
+            kid.setGearRolled(true);
+            kid.makeResident(at, 24);
             for (net.minecraft.world.entity.EquipmentSlot slot : net.minecraft.world.entity.EquipmentSlot.values()) {
                 kid.setItemSlot(slot, net.minecraft.world.item.ItemStack.EMPTY);
             }
             kid.setCustomNameVisible(false);
+            level.addFreshEntity(kid);
         }
         return kid;
     }

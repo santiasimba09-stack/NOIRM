@@ -4,7 +4,6 @@ import com.noirm.bounty.BingoBook;
 import com.noirm.dojutsu.MangekyoNpcs;
 import com.noirm.dojutsu.MangekyoPattern;
 import com.noirm.entity.SparringNinja;
-import com.noirm.world.wild.WildSpawner;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -38,7 +37,7 @@ public final class RinneChallenges {
         RandomSource random = level.random;
         BlockPos place = null;
         for (int far = 84; far >= 36 && place == null; far -= 16) {
-            place = WildSpawner.findSpot(level, player.blockPosition(), random, far - 14, far);
+            place = RinneFate.spot(level, player.blockPosition(), random, far - 14, far);
         }
         if (place == null) {
             return false;

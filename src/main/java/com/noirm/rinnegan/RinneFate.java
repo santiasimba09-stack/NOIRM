@@ -305,6 +305,19 @@ public final class RinneFate extends SavedData {
         return level.isPositionEntityTicking(at) ? level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, at) : null;
     }
 
+    /** Somewhere out of doors between {@code least} and {@code most} blocks from {@code from}: open land if there is any, and otherwise a street or a yard. */
+    static BlockPos spot(ServerLevel level, BlockPos from, RandomSource random, int least, int most) {
+        BlockPos wild = com.noirm.world.wild.WildSpawner.findSpot(level, from, random, least, most);
+        for (int i = 0; i < 60 && wild == null; i++) {
+            double a = random.nextDouble() * Math.PI * 2, far = least + random.nextDouble() * (most - least);
+            BlockPos at = ground(level, from.offset((int) (Math.cos(a) * far), 0, (int) (Math.sin(a) * far)));
+            if (at != null && Math.abs(at.getY() - from.getY()) < 7 && com.noirm.world.wild.WildSpawner.standable(level, at)) { // (not on somebody's roof)
+                wild = at;
+            }
+        }
+        return wild;
+    }
+
     /** Somewhere to stand {@code far} blocks from {@code player}, more or less where they look. Null: water, walls, or nothing yet. */
     static BlockPos before(ServerPlayer player, double far, float turned) {
         ServerLevel level = player.serverLevel();

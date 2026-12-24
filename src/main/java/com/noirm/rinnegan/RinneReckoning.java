@@ -325,7 +325,7 @@ public final class RinneReckoning extends SavedData {
             WorldNews.post(player.server, NewsTier.WORLD, "news.noirm.rinnegan.nobody_dares", player.getDisplayName());
             return true;
         }
-        BlockPos spot = WildSpawner.findSpot(level, player.blockPosition(), level.random, 22, 34);
+        BlockPos spot = RinneFate.spot(level, player.blockPosition(), level.random, 22, 34);
         if (spot == null) {
             return false;
         }
@@ -686,7 +686,7 @@ public final class RinneReckoning extends SavedData {
             return true;
         }
         ServerLevel level = player.serverLevel();
-        BlockPos at = WildSpawner.findSpot(level, player.blockPosition(), level.random, 12, 18);
+        BlockPos front = RinneFate.before(player, 13, 0), at = front != null ? front : RinneFate.spot(level, player.blockPosition(), level.random, 12, 18);
         if (at == null) {
             return false;
         }

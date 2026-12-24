@@ -103,7 +103,7 @@ public final class VillageAwe {
             }
             return new Village(built.centre(), wall, built.palette());
         }
-        var start = level.structureManager().getStructureWithPieceAt(pos, VillageAtmosphere.VILLAGES);
+        var start = VillageAtmosphere.startAt(level, pos);
         if (start.isValid()) {
             for (var piece : start.getPieces()) {
                 if (piece instanceof VillagePiece village) {

@@ -69,7 +69,7 @@ public final class VoicesView {
             if (who == null) {
                 return;
             }
-            Vec3 at = who.getPosition(partial).add(0, who.getBbHeight() + 0.62, 0);
+            Vec3 at = who.getPosition(partial).add(0, who.getBbHeight() + (who instanceof net.minecraft.world.entity.LivingEntity body && body.isBaby() ? 1.05 : 0.62), 0);
             double far = at.distanceTo(eye);
             float age = said.age + partial, alpha = Math.min(1f, age / 4f) * Mth.clamp((said.ticks - age) / 8f, 0f, 1f) * Mth.clamp((44f - (float) far) / 8f, 0f, 1f);
             if (alpha < 0.06f) {
