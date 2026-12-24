@@ -115,10 +115,10 @@ public final class RinnePackets {
      * Your own rings. {@code eyes}: {@link RinneData.Eyes}; {@code needs}: the three things it takes, as bits; {@code days}: how many
      * mornings are left (-1: nothing stirs); {@code rests}: for each path its two powers, ticks left and the whole rest; {@code own}:
      * the eyes' own power: how far it has grown (0-100), trades left, ticks until they are all back, the whole of that rest, and how many there are;
-     * then what is left of the shadows' rest and the whole of it, and the same for the stars.
+     * then what is left of the shadows' rest and the whole of it, the same for the stars, and what is left of the Hollow's rest.
      */
     public record State(int eyes, int path, boolean choosing, int needs, int days, float paid, int[] rests, int[] used, int[] own, Component called) {
-        public static final State NONE = new State(0, 0, false, 0, -1, 0f, new int[RinnePath.values().length * 4], new int[RinnePath.values().length * 2], new int[] {0, 3, 0, 1, 3, 0, 1, 0, 1}, Component.empty());
+        public static final State NONE = new State(0, 0, false, 0, -1, 0f, new int[RinnePath.values().length * 4], new int[RinnePath.values().length * 2], new int[] {0, 3, 0, 1, 3, 0, 1, 0, 1, 0}, Component.empty());
 
         static State of(ServerPlayer player, ShinobiData data) {
             RinneData rinne = data.eyes().rinne();
@@ -138,7 +138,7 @@ public final class RinnePackets {
             return new State(rinne.eyes().ordinal(), rinne.path().ordinal(), rinne.choosing(), (needs[0] ? 1 : 0) | (needs[1] ? 2 : 0) | (needs[2] ? 4 : 0),
                     days, rinne.paid(), rests, used, new int[] {Math.round(Rinnegan.grownOwn(rinne) * 100), rinne.trades(now),
                     rinne.trades(now) == rinne.mostTrades() ? 0 : rinne.tradesBack(now), rinne.tradeFor(), rinne.mostTrades(),
-                    rinne.ownRest(0, now), rinne.ownFor(0), rinne.ownRest(1, now), rinne.ownFor(1)},
+                    rinne.ownRest(0, now), rinne.ownFor(0), rinne.ownRest(1, now), rinne.ownFor(1), rinne.huskRest(now)},
                     java.util.Objects.requireNonNullElse(RinneTales.name(player, rinne), Component.empty()));
         }
 

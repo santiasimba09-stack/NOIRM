@@ -19,7 +19,7 @@ public final class SixWheel extends EyeRing {
     private static RinnePackets.Bodies now = RinnePackets.Bodies.NONE;
 
     public SixWheel() {
-        super(Component.translatable("screen.noirm.six_wheel"), PathWheel.FIRST, RinnePath.OUTER.color());
+        super(Component.translatable("screen.noirm.six_wheel"), PathWheel.shown(0), RinnePath.OUTER.color());
     }
 
     public static void bodies(RinnePackets.Bodies bodies) {
@@ -63,7 +63,7 @@ public final class SixWheel extends EyeRing {
         body.setXRot(0);
         body.yHeadRot = body.getYRot();
         body.yHeadRotO = body.getYRot();
-        InventoryScreen.renderEntityInInventory(g, Math.round(x), Math.round(y + scale * 1.62f * body.getBbHeight() / 1.8f), scale, new Quaternionf().rotateZ(Mth.PI), null, body);
+        com.noirm.client.anim.HumanoidAnimator.portrait(body, () -> InventoryScreen.renderEntityInInventory(g, Math.round(x), Math.round(y + scale * 1.62f * body.getBbHeight() / 1.8f), scale, new Quaternionf().rotateZ(Mth.PI), null, body));
         body.yBodyRot = yBody;
         body.setYRot(yRot);
         body.setXRot(xRot);
@@ -97,7 +97,7 @@ public final class SixWheel extends EyeRing {
 
     @Override
     Component hint() {
-        return Component.translatable("screen.noirm.six_wheel.hint", PathWheel.FIRST.getTranslatedKeyMessage());
+        return Component.translatable("screen.noirm.six_wheel.hint", key.getTranslatedKeyMessage());
     }
 
     @Override

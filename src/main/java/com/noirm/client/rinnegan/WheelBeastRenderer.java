@@ -74,7 +74,8 @@ public final class WheelBeastRenderer extends EntityRenderer<RinneBeast> {
         float under = beast.deathTime > 0 ? CreatureRig.smooth((beast.deathTime + partial) / RinneBeast.SINKS) : s.act == RinneBeast.SINK ? CreatureRig.smooth(s.age / RinneBeast.SINKS)
                 : s.act == RinneBeast.RISE ? 1 - CreatureRig.smooth(s.age / (RinneBeast.RISES - 4f)) : 0;
         boolean mine = Minecraft.getInstance().player != null && Minecraft.getInstance().player.getUUID().equals(beast.caller());
-        float alpha = beast.unseen() ? mine ? 0.42f : 0.05f : 1f;
+        s.gives += ((inTheWay(beast, s, size) ? 1 : 0) - s.gives) * 0.16f;
+        float alpha = beast.unseen() ? mine ? 0.42f : 0.05f : s.gives > 0.03f ? Mth.lerp(s.gives, 0.95f, 0.16f) : 1f;
         shadowRadius = under > 0.2f || beast.unseen() ? 0 : beast.getBbWidth() * 0.5f;
 
         if (under > 0 || s.act == RinneBeast.RISE) {
@@ -117,6 +118,33 @@ public final class WheelBeastRenderer extends EntityRenderer<RinneBeast> {
         }
         stack.popPose();
         super.render(beast, yaw, partial, stack, buffers, light);
+    }
+
+    /** Does it stand between the camera and the player it looks at (or right in the camera)? Then it goes thin, so nobody fights blind behind their own beast. */
+    private static boolean inTheWay(RinneBeast beast, WheelBeastRig.State s, float size) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player == null || mc.getCameraEntity() != mc.player || mc.options.getCameraType().isFirstPerson() || mc.player.getVehicle() == beast) {
+            return false;
+        }
+        Vec3 camera = mc.gameRenderer.getMainCamera().getPosition(), eye = mc.player.getEyePosition();
+        if (camera.distanceToSqr(eye) > 40 * 40) { // it looks from somewhere else
+            return false;
+        }
+        if (beast.kind() == BeastKind.CENTIPEDE) {
+            Vec3 way = eye.subtract(camera);
+            double long2 = Math.max(0.01, way.lengthSqr()), wide = 1.1 * size + 0.4;
+            for (int i = 0; s.from != null && i <= WheelBeastRig.SEGMENTS; i += 2) {
+                org.joml.Vector3f at = WheelBeastRig.along(s, i * 0.25f * size);
+                Vec3 to = s.from.add(at.x, at.y + 0.6 * size, at.z).subtract(camera);
+                double t = Mth.clamp(to.dot(way) / long2, 0, 0.9);
+                if (to.subtract(way.scale(t)).lengthSqr() < wide * wide) {
+                    return true;
+                }
+            }
+            return false;
+        }
+        net.minecraft.world.phys.AABB box = beast.getBoundingBox().inflate(0.35 * size, 0.2 * size, 0.35 * size);
+        return box.contains(camera) || !box.contains(eye) && box.clip(camera, eye).isPresent();
     }
 
     /** Some of its parts: the body, or one of its heads. */

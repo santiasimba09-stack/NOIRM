@@ -282,7 +282,7 @@ public final class StarView {
         RenderSystem.enableDepthTest();
         RenderSystem.depthMask(true);
         RenderSystem.enableCull();
-        RenderSystem.defaultBlendFunc();
+        com.noirm.client.FreshScreen.settle();
         RenderSystem.disableBlend();
     }
 

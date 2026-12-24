@@ -200,15 +200,16 @@ public class RinneShade extends Entity {
         traces(level);
     }
 
-    /** Round its owner: beside and behind, a step or three away. */
+    /** A wing on each side of its owner, never right behind: from there one looks at the fight. */
     private Vec3 beside() {
         int at = entityData.get(PLACE), place = at / 16, of = Math.max(1, at % 16);
         if (post != null) { // round what they keep, their backs to it
             float q = Mth.TWO_PI * place / of + level().getGameTime() * 0.004f;
             return post.add(Mth.cos(q) * 3.2, 0, Mth.sin(q) * 3.2);
         }
-        float a = (owner.yBodyRot + 90f + 180f * (place + 0.5f) / of) * Mth.DEG_TO_RAD + Mth.PI / 2 - Mth.PI / 2;
-        return owner.position().add(-Mth.sin(a) * 2.3, 0, Mth.cos(a) * 2.3);
+        float yaw = owner.getYHeadRot() * Mth.DEG_TO_RAD, side = place % 2 == 0 ? 1 : -1, row = place / 2;
+        float out = side * (1.7f + 1.45f * row), back = -0.35f + 0.55f * row;
+        return owner.position().add(Mth.cos(yaw) * out + Mth.sin(yaw) * back, 0, Mth.sin(yaw) * out - Mth.cos(yaw) * back);
     }
 
     /** Where it wants to stand for its blow: at their back, each a little to another side. */

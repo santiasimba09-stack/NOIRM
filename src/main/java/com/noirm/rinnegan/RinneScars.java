@@ -273,7 +273,7 @@ public final class RinneScars extends SavedData {
         for (Scar scar : scars) {
             double far = scar.far(Vec3.atCenterOf(village.centre()));
             if (scar.dimension.equals(last.dimension) && far < village.wall() + scar.ground * 0.5) {
-                gone += scar.ground * scar.ground;
+                gone += scar.ground * scar.ground * (far < scar.ground ? 2 : 1); // (its heart weighs double)
             }
         }
         return gone / ((double) village.wall() * village.wall()) > (village.wall() > 150 ? 0.09 : 0.3);

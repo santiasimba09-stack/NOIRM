@@ -70,7 +70,9 @@ Goal: after the fix a red test is always a real failure. Don't "fix" by adding r
    by its neighbour: remember that it went out (`aPlayersFireNeverDies`).
 19. **Weather.** In a cold biome it snows on whatever hangs in the sky or stands open: blocks turn up that no code of ours placed
    (`theLittleMoonHangsUntilItIsCalledDown`, a real bug: the snow stayed up there, 2026-12-24). Let the message list the blocks.
-20. **Machine load / timeouts:** only after 1-19 are ruled out, raise `timeoutTicks`, never the assertion.
+20. **A target that wanders.** A living ninja picks another target while the test waits: set it again right before the check
+   (`standingByAComradeAwakensIt`, 2026-12-24).
+21. **Machine load / timeouts:** only after 1-20 are ruled out, raise `timeoutTicks`, never the assertion.
 
 ## 3. Fix and prove
 - **To catch a rare one,** loop it: a throwaway class with a `@GameTestGenerator` that returns a few hundred `TestFunction`s

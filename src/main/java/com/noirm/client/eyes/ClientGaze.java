@@ -192,7 +192,7 @@ public final class ClientGaze {
         int w = 90, x = Math.round(cx) - w / 2, y = height - 46;
         g.fill(x - 1, y - 1, x + w + 1, y + 5, 0xB0100204);
         g.fill(x, y, x + Math.round(w * mob.getHealth() / Math.max(1f, mob.getMaxHealth())), y + 4, rings ? 0xFF9C86DC : 0xFFD02028);
-        Component how = rings ? Component.translatable(six ? "hud.noirm.gaze.body.six" : "hud.noirm.gaze.body.rings", com.noirm.client.rinnegan.PathWheel.SECOND.getTranslatedKeyMessage(), mc.options.keyShift.getTranslatedKeyMessage())
+        Component how = rings ? Component.translatable(six ? "hud.noirm.gaze.body.six" : "hud.noirm.gaze.body.rings", com.noirm.client.rinnegan.PathWheel.shown(1).getTranslatedKeyMessage(), mc.options.keyShift.getTranslatedKeyMessage())
                 : Component.translatable("hud.noirm.gaze.body.how", mc.options.keyShift.getTranslatedKeyMessage());
         g.drawString(mc.font, how, Math.round(cx - mc.font.width(how) / 2f), height - 38, 0xA0FFFFFF, true);
     }

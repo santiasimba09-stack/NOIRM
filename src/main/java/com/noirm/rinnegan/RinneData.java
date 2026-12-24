@@ -83,6 +83,7 @@ public final class RinneData {
     private int beast;
     private int lastDoor, doorFor = RinneDoors.REST;
     private boolean doorCrew = true;
+    private long huskBack;
     private long doorBack;
 
     private transient float over;
@@ -302,7 +303,17 @@ public final class RinneData {
         trades = 0;
         tradesBack = 0;
         doorBack = 0;
+        huskBack = 0;
         ownUntil[0] = ownUntil[1] = 0;
+    }
+
+    /** Ticks until Utsuro can be called again. */
+    public int huskRest(long now) {
+        return (int) Mth.clamp(huskBack - now, 0, Integer.MAX_VALUE);
+    }
+
+    public void huskRest(long now, int ticks) {
+        huskBack = now + ticks;
     }
 
     /** Ticks until the shadows (0) or the stars (1) answer again. */

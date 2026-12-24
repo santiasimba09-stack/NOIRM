@@ -146,14 +146,36 @@ public final class HumanoidAnimator {
         PLAYER_ACTIONS.remove(entityId);
     }
 
+    private static final SkeletonPose UPRIGHT = new SkeletonPose();
+    private static boolean sitting;
+
+    /** Draws {@code body} for a picture of it: standing straight, whatever it does out there (nor red from the hit it just took). */
+    public static void portrait(LivingEntity body, Runnable draw) {
+        int hurt = body.hurtTime;
+        body.hurtTime = 0;
+        sitting = true;
+        try {
+            draw.run();
+        } finally {
+            sitting = false;
+            body.hurtTime = hurt;
+        }
+    }
+
     /** The whole-body transform (the {@code body} bone) for this frame, for the renderer. */
     public static SkeletonPose bodyTransform(LivingEntity entity, float time, float limbSwing, float limbAmount) {
+        if (sitting) {
+            return UPRIGHT;
+        }
         State state = stateFor(entity, time, limbSwing, limbAmount);
         return state.bodyOut;
     }
 
     /** The final pose of the parts for this frame, written over {@code pose} (vanilla's base). */
     public static void animateParts(LivingEntity entity, HumanoidModel<?> model, SkeletonPose pose, float limbSwing, float limbAmount, float time) {
+        if (sitting) {
+            return;
+        }
         State state = stateFor(entity, time, limbSwing, limbAmount);
         if (state.partsTime == time && state.partsValid) {
             pose.copyFrom(state.parts);

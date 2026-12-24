@@ -101,9 +101,10 @@ public final class RinneSky {
     public static void haze(ViewportEvent.ComputeFogColor event) {
         float m = much((float) event.getPartialTick());
         if (m > 0.003f) {
-            event.setRed(Mth.lerp(m * 0.82f, event.getRed(), 0.16f));
-            event.setGreen(Mth.lerp(m * 0.82f, event.getGreen(), 0.12f));
-            event.setBlue(Mth.lerp(m * 0.82f, event.getBlue(), 0.26f));
+            float k = 0.92f * (1 - (1 - m) * (1 - m) * (1 - m)); // ahead of the sky, or far hills stand pale before a dark one
+            event.setRed(Mth.lerp(k, event.getRed(), 0.10f));
+            event.setGreen(Mth.lerp(k, event.getGreen(), 0.075f));
+            event.setBlue(Mth.lerp(k, event.getBlue(), 0.19f));
         }
     }
 
@@ -154,7 +155,7 @@ public final class RinneSky {
         float far = Math.min(1f, v / 1.9f), wave = 0.5f + 0.5f * Mth.sin(v * 15f + time * 0.9f);
         wave = wave * wave * wave * (1 - far);
         float red = Mth.lerp(far, 0.36f, 0.05f) + 0.34f * wave, green = Mth.lerp(far, 0.28f, 0.035f) + 0.28f * wave, blue = Mth.lerp(far, 0.62f, 0.12f) + 0.36f * wave;
-        float alpha = m * Mth.clamp(Mth.lerp(far, 0.62f, 0.93f), 0f, 1f);
+        float alpha = m * Mth.clamp(Mth.lerp(far, 0.62f, 0.80f), 0f, 1f);
         b.vertex(pose, Mth.sin(v) * Mth.cos(a) * 60f, Mth.cos(v) * 60f, Mth.sin(v) * Mth.sin(a) * 60f).color(red, green, blue, alpha).endVertex();
     }
 }

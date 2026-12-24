@@ -36,6 +36,7 @@ public final class DoorWheel extends Screen implements NoirmStyled {
     private int picked = -1, sounded = -1;
     private static boolean comes = true;
     private float leaves;
+    private final net.minecraft.client.KeyMapping key = PathWheel.shown(3);
 
     public DoorWheel() {
         super(Component.translatable("screen.noirm.door_wheel"));
@@ -191,7 +192,7 @@ public final class DoorWheel extends Screen implements NoirmStyled {
         Component title, line, more = null;
         if (picked < 0 || picked >= doors.places().size()) {
             title = Component.translatable("screen.noirm.door_wheel");
-            line = Component.translatable("screen.noirm.door_wheel.hint", PathWheel.SECOND.getTranslatedKeyMessage());
+            line = Component.translatable("screen.noirm.door_wheel.hint", key.getTranslatedKeyMessage());
         } else {
             DoorPlaces.Place place = doors.places().get(picked);
             title = RinneDoors.name(place);
@@ -247,7 +248,7 @@ public final class DoorWheel extends Screen implements NoirmStyled {
 
     @Override
     public boolean keyReleased(int keyCode, int scanCode, int modifiers) {
-        if (PathWheel.SECOND.matches(keyCode, scanCode)) {
+        if (key.matches(keyCode, scanCode) || PathWheel.SECOND.matches(keyCode, scanCode)) {
             choose();
             return true;
         }
@@ -256,7 +257,7 @@ public final class DoorWheel extends Screen implements NoirmStyled {
 
     @Override
     public boolean mouseReleased(double mx, double my, int button) {
-        if (PathWheel.SECOND.matchesMouse(button)) {
+        if (key.matchesMouse(button) || PathWheel.SECOND.matchesMouse(button)) {
             choose();
             return true;
         }
@@ -266,7 +267,7 @@ public final class DoorWheel extends Screen implements NoirmStyled {
     @Override
     public boolean mouseClicked(double mx, double my, int button) {
         point(mx, my);
-        if (button == 1 && doors.crew() > 0 && !PathWheel.SECOND.matchesMouse(1)) {
+        if (button == 1 && doors.crew() > 0 && !key.matchesMouse(1)) {
             comes = !comes;
             NoirmNetwork.sendToServer(new RinnePackets.Say(RinnePackets.Say.CREW, comes ? 1 : 0));
             Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(NoirmSounds.RINNE_DROP.get(), comes ? 1.1f : 0.7f, 0.7f));

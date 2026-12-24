@@ -80,6 +80,11 @@ public final class ClientRinne {
         return left <= 0 ? 0f : Mth.clamp(left / (float) Math.max(1, state.rests()[path.ordinal() * 4 + which * 2 + 1]), 0f, 1f);
     }
 
+    /** Ticks until the Hollow can be called again. */
+    public static int huskTicks() {
+        return (int) Math.max(0, state.own()[9] - (now() - saidAt));
+    }
+
     public static int restTicks(RinnePath path, int which) {
         return (int) Math.max(0, state.rests()[path.ordinal() * 4 + which * 2] - (now() - saidAt));
     }
@@ -255,6 +260,7 @@ public final class ClientRinne {
         net.minecraft.world.entity.Entity seen = Minecraft.getInstance().getCameraEntity();
         double want = seen != null && seen.getVehicle() instanceof com.noirm.rinnegan.RinneBeast beast
                 ? Mth.clamp(beast.getBbHeight() * (beast.kind() == com.noirm.rinnegan.BeastKind.BIRD ? 1.7 : 1.1), 2, 15) : 0;
+        want = Math.max(want, QuietScreen.back());
         long millis = net.minecraft.Util.getMillis();
         double dt = Math.min(200, millis - backFrame) / 1000.0;
         backFrame = millis;

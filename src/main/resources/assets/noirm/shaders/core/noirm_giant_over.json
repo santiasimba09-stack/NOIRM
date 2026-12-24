@@ -1,5 +1,5 @@
 {
-    "blend": { "func": "add", "srcrgb": "srcalpha", "dstrgb": "1-srcalpha", "srcalpha": "one", "dstalpha": "one" },
+    "blend": { "func": "add", "srcrgb": "srcalpha", "dstrgb": "1-srcalpha" },
     "vertex": "noirm:noirm_giant_over",
     "fragment": "noirm:noirm_giant_over",
     "attributes": [ "Position" ],

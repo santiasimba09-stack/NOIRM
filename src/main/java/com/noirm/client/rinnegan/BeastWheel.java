@@ -15,7 +15,7 @@ import net.minecraft.util.Mth;
 /** The eight animals, alive, each in a window of the ring: let go on one and it comes, or goes if it is out. */
 public final class BeastWheel extends EyeRing {
     public BeastWheel() {
-        super(Component.translatable("screen.noirm.beast_wheel"), PathWheel.FIRST, RinnePath.ANIMAL.color());
+        super(Component.translatable("screen.noirm.beast_wheel"), PathWheel.shown(0), RinnePath.ANIMAL.color());
     }
 
     static RinneBeast out(int i) {
@@ -68,7 +68,7 @@ public final class BeastWheel extends EyeRing {
 
     @Override
     Component hint() {
-        return Component.translatable("screen.noirm.beast_wheel.hint", PathWheel.FIRST.getTranslatedKeyMessage());
+        return Component.translatable("screen.noirm.beast_wheel.hint", key.getTranslatedKeyMessage());
     }
 
     @Override

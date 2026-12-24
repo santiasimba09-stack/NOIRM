@@ -256,10 +256,11 @@ public final class Mangekyo {
 
     // ---------------------------------------------------------------- awakening
 
-    /** Can this player's eyes become a Mangekyō (born Uchiha, 3 tomoe, not yet)? */
+    /** Can this player's eyes become a Mangekyō (born Uchiha, 3 tomoe, not yet, and no rings in both of them)? */
     public static boolean canAwaken(ShinobiData data) {
         EyeData eyes = data.eyes();
-        return data.identity().hasSharingan() && eyes.sharinganStage() >= EyeData.MAX_STAGE && !eyes.hasMangekyo() && !eyes.isTransplanted();
+        return data.identity().hasSharingan() && eyes.sharinganStage() >= EyeData.MAX_STAGE && !eyes.hasMangekyo() && !eyes.isTransplanted()
+                && eyes.rinne().eyes() != com.noirm.rinnegan.RinneData.Eyes.BOTH;
     }
 
     /**

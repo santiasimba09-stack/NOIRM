@@ -79,6 +79,18 @@ public final class RinneganGameTests {
     }
 
     @GameTest(template = "empty", batch = "noirm_rinne_wakes")
+    public static void ringedEyesDoNotTurnIntoAnotherEye(GameTestHelper helper) {
+        ServerPlayer player = uchiha(helper, "");
+        ShinobiData data = data(player);
+        data.eyes().setMangekyo(false);
+        data.eyes().setSharinganStage(com.noirm.dojutsu.EyeData.MAX_STAGE);
+        helper.assertTrue(com.noirm.dojutsu.Mangekyo.canAwaken(data), "three tomoe may open a Mangekyo");
+        Rinnegan.give(player, data, RinneData.Eyes.BOTH);
+        helper.assertFalse(com.noirm.dojutsu.Mangekyo.canAwaken(data), "but not with a ring in both eyes");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "noirm_rinne_wakes")
     public static void theDawnCuresBlindEyesAndTakesNothing(GameTestHelper helper) {
         ServerPlayer player = uchiha(helper, "senju");
         ShinobiData data = data(player);
@@ -406,7 +418,7 @@ public final class RinneganGameTests {
 
     // ---------------------------------------------------------------- one eye: trading places
 
-    @GameTest(template = "empty", batch = "noirm_rinne_trade", timeoutTicks = 60)
+    @GameTest(template = "empty", batch = "noirm_rinne_trade", timeoutTicks = 200)
     public static void twoPlacesAreTradedAndTheSpeedStaysWithThePlace(GameTestHelper helper) {
         TestKit.openHall(helper, -5, -5, 7, 11, 6);
         ServerPlayer player = ringed(helper, RinneData.Eyes.ONE, "senju");
@@ -434,9 +446,17 @@ public final class RinneganGameTests {
             kunai.setNoGravity(true);
             kunai.setDeltaMovement(helper.absoluteVec(new Vec3(1, 0, 0)).subtract(helper.absoluteVec(Vec3.ZERO)).scale(0.5));
             helper.getLevel().addFreshEntity(kunai);
-            helper.assertTrue(RinneTrade.start(player, player, kunai), "a kunai can be traded with");
         });
-        helper.runAfterDelay(2 * (RinneTrade.WARNING + 1), () -> {
+        int[] left = {-1};
+        helper.onEachTick(() -> {
+            if (left[0] < 0 && kunai.isAddedToWorld() && kunai.position().distanceTo(at) > 0.2) { // it really flies (where it is may still be asleep)
+                helper.assertTrue(RinneTrade.start(player, player, kunai), "a kunai can be traded with");
+                left[0] = RinneTrade.WARNING + 1;
+                return;
+            }
+            if (left[0] < 0 || --left[0] != 0) {
+                return;
+            }
             helper.assertTrue(player.position().distanceTo(at) < 3.5, "you are where the kunai was: " + player.position().distanceTo(at));
             helper.assertTrue(player.getDeltaMovement().horizontalDistance() > 0.2, "and fly on like it: " + player.getDeltaMovement());
             kunai.discard();

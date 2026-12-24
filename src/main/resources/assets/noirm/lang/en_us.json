@@ -820,7 +820,6 @@
   "subtitle.noirm.mangekyo.command": "your eyes change",
   "title.noirm.mangekyo.eternal": "Eternal Mangekyō",
   "subtitle.noirm.mangekyo.eternal": "two lights become one; the darkness lifts",
-  "title.noirm.awakening.mangekyo": "The Mangekyō awakens",
   "message.noirm.mangekyo.awakened.bond": "Grief carves itself into your eyes: the Mangekyō Sharingan.",
   "message.noirm.mangekyo.awakened.player": "Watching them fall carves itself into your eyes: the Mangekyō Sharingan.",
   "message.noirm.mangekyo.awakened.resolve": "At the edge of death your eyes change shape: the Mangekyō Sharingan.",
@@ -10445,5 +10444,6 @@
   "message.noirm.rinnegan.lake": "Something fell into the lake. Nothing fell into the lake.",
   "crew.noirm.rings.lake.0": "Do you see that too? Tell me you see that too.",
   "crew.noirm.rings.lake.1": "Lakes don't look at people.",
-  "crew.noirm.rings.lake.2": "Nobody goes near the water. Nobody."
+  "crew.noirm.rings.lake.2": "Nobody goes near the water. Nobody.",
+  "hud.noirm.ask.waits": "%s wants to talk to you. Stand still for a moment."
 }
