@@ -1,6 +1,7 @@
 #version 150
 
 // NOIRM mind figures: one look per form (mind/MindForm).
+//  0 ink      black and white, like a page of a manga: the Rinnegan's shadows (client/rinnegan/ShadeView)
 //  1 shade    ink-black, a cold teal rim, the body dripping away in streaks
 //  2 memory   sepia, soft, grainy, breathing in and out like an old photograph
 //  3 phantom  bone-white and violet with a blood-red rim, flickering (fear)
@@ -60,7 +61,21 @@ void main() {
     vec3 col = tex.rgb;
     float alpha = 1.0;
 
-    if (form == 1) {
+    if (form == 0) {
+        float light = lum * 1.04 * (0.62 + 0.38 * clamp(dot(n, normalize(vec3(-0.35, 0.8, 0.5))) * 0.5 + 0.5, 0.0, 1.0));
+        float w = max(fwidth(light), 0.02);
+        float tone = smoothstep(0.17 - w, 0.17 + w, light) * 0.34 + smoothstep(0.36 - w, 0.36 + w, light) * 0.34 + smoothstep(0.60 - w, 0.60 + w, light) * 0.27;
+        vec2 dots = gl_FragCoord.xy * mat2(0.7071, -0.7071, 0.7071, 0.7071) / 3.4;                       // a screen of dots in the greys
+        float dot_ = length(fract(dots) - 0.5);
+        float grey = step(0.2, tone) * (1.0 - step(0.8, tone));
+        tone -= grey * 0.16 * (1.0 - smoothstep(0.24, 0.34, dot_));
+        col = vec3(0.025, 0.024, 0.032) + tone;
+        float edge = smoothstep(0.42, 0.72, rim);
+        col = mix(col, vertexColor.g > 0.5 ? vec3(1.0) : vec3(1.0, 0.16, 0.24), edge * 0.92);
+        float gone = noise(vec2(worldRel.x * 9.0 + worldRel.z * 9.0, worldRel.y * 5.0 - t * 0.10));       // a thread of it blows away
+        col *= 1.0 - 0.35 * smoothstep(0.74, 0.86, gone);
+        alpha = 0.97;
+    } else if (form == 1) {
         float drip = noise(vec2(worldRel.x * 7.0 + worldRel.z * 7.0, worldRel.y * 2.5 + t * 0.06));
         if (drip < 0.2) {
             discard;

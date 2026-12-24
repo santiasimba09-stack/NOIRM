@@ -66,6 +66,11 @@ public final class RinneShades {
         of(owner).forEach(s -> s.at(prey));
     }
 
+    /** All of them stand round {@code place} and keep it; null: they come back to you. */
+    static void keep(LivingEntity owner, Vec3 place) {
+        of(owner).forEach(s -> s.keep(place));
+    }
+
     public static void home(LivingEntity owner) {
         new ArrayList<>(of(owner)).forEach(s -> s.fades((ServerLevel) owner.level()));
         PACKS.remove(owner);
@@ -74,6 +79,12 @@ public final class RinneShades {
     /** Whom a shadow goes for by itself: whoever its owner fights, or whoever fights its owner. */
     static LivingEntity worth(RinneShade shade) {
         LivingEntity owner = shade.owner();
+        if (shade.post() != null) { // whoever means you harm, or is somebody's enemy like that
+            Vec3 post = shade.post();
+            return owner.level().getEntitiesOfClass(LivingEntity.class, new net.minecraft.world.phys.AABB(post, post).inflate(RinneShade.GUARDS, 8, RinneShade.GUARDS), e -> e.isAlive() && e != owner
+                            && JutsuEffects.isTarget(owner, e) && RinneBells.against(owner, e)).stream()
+                    .min(java.util.Comparator.comparingDouble(m -> m.distanceToSqr(shade))).orElse(null);
+        }
         LivingEntity last = owner instanceof Mob mob ? mob.getTarget() : owner.getLastHurtMob();
         if (last != null && last.isAlive() && last.distanceTo(owner) < 40 && (owner instanceof Mob || owner.tickCount - owner.getLastHurtMobTimestamp() < 200) && JutsuEffects.isTarget(owner, last)) {
             return last;

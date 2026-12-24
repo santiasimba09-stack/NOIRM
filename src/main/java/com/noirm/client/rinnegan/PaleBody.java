@@ -26,6 +26,17 @@ public final class PaleBody {
         return drawing;
     }
 
+    /** Runs {@code work}, which draws such a body in its own way. */
+    static void drawing(Runnable work) {
+        boolean was = drawing;
+        drawing = true;
+        try {
+            work.run();
+        } finally {
+            drawing = was;
+        }
+    }
+
     /** At the stack's place. {@code color}: what its own colours are mixed with; {@code flat}: only that colour, as one shape. */
     static void draw(PoseStack stack, MultiBufferSource buffers, Entity body, float partial, int color, float alpha, boolean flat) {
         if (body == null || alpha <= 0.01f) {

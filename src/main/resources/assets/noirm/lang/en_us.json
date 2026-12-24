@@ -10021,5 +10021,8 @@
   "dread.noirm.hate.3": "I'll remember you, %s. Every day.",
   "dread.noirm.hate.4": "Monster.",
   "message.noirm.standing.six": "Somebody here knew one of the dead who walk behind you.",
-  "message.noirm.rinnegan.beast_shy": "It comes when it is called, but it does not stay. Not yet: %s rings on the Path of the Beasts."
+  "message.noirm.rinnegan.beast_shy": "It comes when it is called, but it does not stay. Not yet: %s rings on the Path of the Beasts.",
+  "message.noirm.rinnegan.shades_on": "All of them are after %s.",
+  "message.noirm.rinnegan.shades_keep": "They keep this place.",
+  "message.noirm.rinnegan.shades_back": "They come back to you."
 }

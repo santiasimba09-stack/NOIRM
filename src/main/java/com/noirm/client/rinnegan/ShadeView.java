@@ -18,8 +18,8 @@ import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
 /**
- * The unseen shadows ({@link RinneShade}), for whoever wears the rings and nobody else: a person made of nothing but rings that
- * run up round an empty shape, with two ringed eyes. Yours are pale; those of others burn red.
+ * The unseen shadows ({@link RinneShade}), for whoever wears the rings and nobody else: whoever casts them, in black and white
+ * ({@link Doubles}). The edge of yours is white; those of others burn red. (Where the caster can't be seen: a person made of rings.)
  */
 @Mod.EventBusSubscriber(modid = Noirm.MOD_ID, value = Dist.CLIENT)
 public final class ShadeView {
@@ -47,6 +47,11 @@ public final class ShadeView {
 
     static {
         RinneShade.seen = shade -> ClientRinne.open();
+        RinneShade.left = shade -> {
+            if (shade.drawnAs instanceof Doubles copy) {
+                copy.forget();
+            }
+        };
     }
 
     private ShadeView() {}
@@ -68,14 +73,52 @@ public final class ShadeView {
         }
         float partial = event.getPartialTick();
         WorldDraw.draw(event, (stack, buffers) -> {
+            java.util.Set<RinneShade> bodies = new java.util.HashSet<>();
             for (RinneShade shade : shown) {
-                draw(mc, stack, buffers.getBuffer(FallingStarRenderer.flameType(false)), shade, partial, false);
+                Doubles copy = Doubles.of(shade);
+                Vec3 at = shade.getPosition(partial);
+                stack.pushPose();
+                stack.translate(at.x, at.y, at.z);
+                if (copy != null && copy.draw(stack, buffers, shade, partial, Mth.clamp((shade.tickCount + partial) / 12f, 0.05f, 1f), shade.ownerId() == mc.player.getId())) {
+                    bodies.add(shade);
+                }
+                stack.popPose();
             }
             buffers.endBatch();
             for (RinneShade shade : shown) {
-                draw(mc, stack, buffers.getBuffer(FallingStarRenderer.flameType(true)), shade, partial, true);
+                if (!bodies.contains(shade)) {
+                    draw(mc, stack, buffers.getBuffer(FallingStarRenderer.flameType(false)), shade, partial, false);
+                }
+            }
+            buffers.endBatch();
+            for (RinneShade shade : shown) {
+                VertexConsumer out = buffers.getBuffer(FallingStarRenderer.flameType(true));
+                if (!bodies.contains(shade)) {
+                    draw(mc, stack, out, shade, partial, true);
+                } else {
+                    blow(stack, out, shade, partial);
+                    steps(stack, out, shade, shade.getPosition(partial), 0xE8E4F4, shade.tickCount + partial);
+                }
             }
         });
+    }
+
+    /** Rings leave the hand that struck. */
+    private static void blow(PoseStack stack, VertexConsumer out, RinneShade shade, float partial) {
+        if (shade.mood() != RinneShade.Mood.STRIKES) {
+            return;
+        }
+        Vec3 at = shade.getPosition(partial);
+        stack.pushPose();
+        stack.translate(at.x, at.y + 1.25, at.z);
+        stack.mulPose(com.mojang.math.Axis.YP.rotationDegrees(-shade.getYRot()));
+        for (int i = 0; i < 3; i++) {
+            float t = (shade.moodAge + partial - i * 1.3f) / 7f;
+            if (t > 0 && t < 1) {
+                disc(out, stack.last().pose(), new Vector3f(0, 0, 0.7f + 1.1f * t), new Vector3f(0, 0, 1), 0.08f + 0.75f * t, 0.07f, 0xFFFFFF, (1 - t) * 0.9f);
+            }
+        }
+        stack.popPose();
     }
 
     private static void draw(Minecraft mc, PoseStack stack, VertexConsumer out, RinneShade shade, float partial, boolean rings) {

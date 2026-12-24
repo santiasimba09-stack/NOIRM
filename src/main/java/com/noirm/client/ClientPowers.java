@@ -45,6 +45,20 @@ public final class ClientPowers {
         return latest == null ? List.of() : latest.learned();
     }
 
+    /** A copy of somebody (drawn, not there) has their eyes. */
+    public static void like(int copy, int other) {
+        PowerPackets.Visuals theirs = VISUALS.get(other);
+        if (theirs == null) {
+            VISUALS.remove(copy);
+        } else {
+            VISUALS.put(copy, theirs);
+        }
+    }
+
+    public static void forget(int copy) {
+        VISUALS.remove(copy);
+    }
+
     public static int eyeStage(int entityId) {
         PowerPackets.Visuals visuals = VISUALS.get(entityId);
         return visuals == null ? 0 : visuals.sharinganStage();

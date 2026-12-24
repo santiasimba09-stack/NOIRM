@@ -10021,5 +10021,8 @@
   "dread.noirm.hate.3": "Me acordaré de ti, %s. Todos los días.",
   "dread.noirm.hate.4": "Monstruo.",
   "message.noirm.standing.six": "Alguien de aquí conocía a uno de los muertos que caminan detrás de ti.",
-  "message.noirm.rinnegan.beast_shy": "Acude cuando la llamas, pero no se queda. Todavía no: %s anillos en la Senda de las Bestias."
+  "message.noirm.rinnegan.beast_shy": "Acude cuando la llamas, pero no se queda. Todavía no: %s anillos en la Senda de las Bestias.",
+  "message.noirm.rinnegan.shades_on": "Todos van por %s.",
+  "message.noirm.rinnegan.shades_keep": "Cuidan este lugar.",
+  "message.noirm.rinnegan.shades_back": "Vuelven contigo."
 }

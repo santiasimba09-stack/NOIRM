@@ -94,6 +94,15 @@ public final class MindFigures {
         };
     }
 
+    /** Somebody in ink and paper (the Rinnegan's shadows): {@code red}: their edge burns, they are somebody else's. Null: the shader isn't there. */
+    public static MultiBufferSource inked(MultiBufferSource buffers, float alpha, boolean red) {
+        return shader == null ? null : type -> {
+            ResourceLocation texture = Hologram.textureOf(type);
+            return texture == null || type.format() != DefaultVertexFormat.NEW_ENTITY ? Nothing.INSTANCE
+                    : new Inked(buffers.getBuffer(TYPES.computeIfAbsent(texture, MindType::of)), alpha, red ? 0 : 255);
+        };
+    }
+
     // ---------------------------------------------------------------- the ripple under a figure
 
     /** Rings spreading on the water under a figure, in its form's colour. */
@@ -180,6 +189,66 @@ public final class MindFigures {
         @Override
         public void defaultColor(int r, int g, int b, int a) {
             out.defaultColor(code, 255, 255, a);
+        }
+
+        @Override
+        public void unsetDefaultColor() {
+            out.unsetDefaultColor();
+        }
+    }
+
+    /** The same for somebody in ink: form 0, whose they are in green, how solid in alpha. */
+    private record Inked(VertexConsumer out, float strong, int mine) implements VertexConsumer {
+        @Override
+        public VertexConsumer vertex(double x, double y, double z) {
+            out.vertex(x, y, z);
+            return this;
+        }
+
+        @Override
+        public VertexConsumer color(int r, int g, int b, int a) {
+            out.color(0, mine, 255, a < 8 ? 0 : (int) (255 * strong));
+            return this;
+        }
+
+        @Override
+        public VertexConsumer uv(float u, float v) {
+            out.uv(u, v);
+            return this;
+        }
+
+        @Override
+        public VertexConsumer overlayCoords(int u, int v) {
+            out.overlayCoords(u, v);
+            return this;
+        }
+
+        @Override
+        public VertexConsumer uv2(int u, int v) {
+            out.uv2(u, v);
+            return this;
+        }
+
+        @Override
+        public VertexConsumer normal(float x, float y, float z) {
+            out.normal(x, y, z);
+            return this;
+        }
+
+        @Override
+        public void endVertex() {
+            out.endVertex();
+        }
+
+        @Override
+        public void vertex(float x, float y, float z, float r, float g, float b, float a, float u, float v, int overlay, int light,
+                           float nx, float ny, float nz) {
+            out.vertex(x, y, z, 0f, mine / 255f, 1f, a < 0.03f ? 0 : strong, u, v, overlay, light, nx, ny, nz);
+        }
+
+        @Override
+        public void defaultColor(int r, int g, int b, int a) {
+            out.defaultColor(0, mine, 255, a);
         }
 
         @Override

@@ -41,12 +41,19 @@ public class RinneShade extends Entity {
     public static final float DAMAGE = 9f, HEALTH = 30f;
     /** Who wears it: the client says whether these eyes see it (set there). */
     public static Predicate<RinneShade> seen = shade -> false;
+    /** On the client: one is gone, and what was drawn of it can go too (set there). */
+    public static java.util.function.Consumer<RinneShade> left = shade -> {};
 
     private static final EntityDataAccessor<Integer> OWNER = SynchedEntityData.defineId(RinneShade.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> MOOD = SynchedEntityData.defineId(RinneShade.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> PLACE = SynchedEntityData.defineId(RinneShade.class, EntityDataSerializers.INT);
 
+    /** How far from a place they were told to keep they go for somebody. */
+    static final double GUARDS = 12;
+
     private LivingEntity owner, prey;
+    /** The place it was told to keep, or null: it stays with its owner. */
+    private Vec3 post;
     private float power = 1f, health = HEALTH;
     private int moodFor, lives = 600;
     private long rests;
@@ -54,6 +61,8 @@ public class RinneShade extends Entity {
     public int moodAge;
     public float run, runBefore;
     public Object drawn;
+    /** On the client: the copy of its owner it is drawn as ({@code Doubles}). */
+    public Object drawnAs;
 
     public RinneShade(EntityType<? extends RinneShade> type, Level level) {
         super(type, level);
@@ -106,6 +115,17 @@ public class RinneShade extends Entity {
     /** At this one, whatever else there is; null: whoever is worth it. */
     void at(LivingEntity prey) {
         this.prey = prey;
+        post = null;
+    }
+
+    /** It stands guard round {@code place}, whoever comes near is its business. */
+    void keep(Vec3 place) {
+        prey = null;
+        post = place;
+    }
+
+    Vec3 post() {
+        return post;
     }
 
     private void mood(Mood mood) {
@@ -143,7 +163,7 @@ public class RinneShade extends Entity {
             strikes(level);
             return;
         }
-        if (prey != null && (!prey.isAlive() || prey.level() != level || prey.distanceTo(owner) > 64)) {
+        if (prey != null && (!prey.isAlive() || prey.level() != level || prey.distanceTo(owner) > 90 || post != null && prey.position().distanceTo(post) > GUARDS * 1.8)) {
             prey = null;
         }
         if (prey == null && tickCount % 6 == 0) {
@@ -158,7 +178,8 @@ public class RinneShade extends Entity {
             RinneShades.hush(prey);
             return;
         }
-        if (position().distanceTo(owner.position()) > 70) {
+        if (position().distanceTo(owner.position()) > 110) {
+            post = null;
             setPos(owner.position());
         }
         if (far > 0.35) {
@@ -174,7 +195,7 @@ public class RinneShade extends Entity {
         } else {
             walk(Vec3.ZERO);
             mood(Mood.STANDS);
-            setYRot(Mth.rotLerp(0.3f, getYRot(), owner.getYHeadRot()));
+            setYRot(Mth.rotLerp(0.3f, getYRot(), post == null ? owner.getYHeadRot() : (float) (Mth.atan2(getZ() - post.z, getX() - post.x) * Mth.RAD_TO_DEG) - 90f));
         }
         traces(level);
     }
@@ -182,6 +203,10 @@ public class RinneShade extends Entity {
     /** Round its owner: beside and behind, a step or three away. */
     private Vec3 beside() {
         int at = entityData.get(PLACE), place = at / 16, of = Math.max(1, at % 16);
+        if (post != null) { // round what they keep, their backs to it
+            float q = Mth.TWO_PI * place / of + level().getGameTime() * 0.004f;
+            return post.add(Mth.cos(q) * 3.2, 0, Mth.sin(q) * 3.2);
+        }
         float a = (owner.yBodyRot + 90f + 180f * (place + 0.5f) / of) * Mth.DEG_TO_RAD + Mth.PI / 2 - Mth.PI / 2;
         return owner.position().add(-Mth.sin(a) * 2.3, 0, Mth.cos(a) * 2.3);
     }
@@ -204,7 +229,7 @@ public class RinneShade extends Entity {
     /** One step, on whatever ground there is; walls are nothing in its world. */
     private void walk(Vec3 step) {
         Vec3 to = position().add(step);
-        double high = Math.max(owner.getY(), prey == null ? -1000 : prey.getY());
+        double high = post != null && prey == null ? post.y : Math.max(owner.getY(), prey == null ? -1000 : prey.getY());
         HitResult ground = level().clip(new ClipContext(to.add(0, 1.3, 0), to.add(0, -5, 0), ClipContext.Block.COLLIDER, ClipContext.Fluid.ANY, this));
         double y = ground.getType() == HitResult.Type.MISS ? Mth.approach((float) getY(), (float) high, 0.4f) : ground.getLocation().y;
         setPos(to.x, Mth.approach((float) getY(), (float) y, 0.7f), to.z);
@@ -300,6 +325,12 @@ public class RinneShade extends Entity {
     @Override
     public boolean broadcastToPlayer(ServerPlayer player) {
         return true; // (everybody's world has to know where the footprints are)
+    }
+
+    @Override
+    public void onClientRemoval() {
+        super.onClientRemoval();
+        left.accept(this);
     }
 
     @Override
