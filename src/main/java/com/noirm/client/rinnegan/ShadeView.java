@@ -24,7 +24,7 @@ import org.joml.Vector3f;
 @Mod.EventBusSubscriber(modid = Noirm.MOD_ID, value = Dist.CLIENT)
 public final class ShadeView {
     private static final int SIDES = 14;
-    private static final int MINE = 0xD6C8FF, THEIRS = 0xFF5478;
+    private static final int MINE = 0xA88CFF, THEIRS = 0xFF5478;
 
     /** Where every joint of one is, in blocks from its feet, looking along +z. */
     private static final class Bones {
@@ -87,18 +87,19 @@ public final class ShadeView {
         stack.mulPose(com.mojang.math.Axis.YP.rotationDegrees(-Mth.rotLerp(partial, shade.yRotO, shade.getYRot())));
         Matrix4f m = stack.last().pose();
         Bones b = bones(stance(shade, partial), new Bones());
+        Vector3f eye = mc.gameRenderer.getMainCamera().getPosition().subtract(at).toVector3f().rotateY(Mth.rotLerp(partial, shade.yRotO, shade.getYRot()) * Mth.DEG_TO_RAD);
         float up = born >= 1 ? 9f : 2.1f * born; // it grows out of the ground
         // torso, head, then the limbs
         tube(out, m, new Vector3f[] {b.hip, new Vector3f(b.hip).lerp(b.chest, 0.5f), b.chest, new Vector3f(b.chest).lerp(b.neck, 0.55f), b.neck},
-                new float[] {0.155f, 0.135f, 0.200f, 0.175f, 0.062f}, 0.68f, rings ? 13 : 8, color, time, 0f, rings, up);
+                new float[] {0.155f, 0.135f, 0.200f, 0.175f, 0.062f}, 0.68f, rings ? 8 : 9, color, time, 0f, rings, up, eye);
         Vector3f chin = new Vector3f(b.neck).lerp(b.head, 0.30f), crown = new Vector3f(b.head).add(new Vector3f(b.head).sub(b.neck).mul(0.62f));
         tube(out, m, new Vector3f[] {chin, new Vector3f(chin).lerp(b.head, 0.6f), b.head, new Vector3f(b.head).lerp(crown, 0.7f), crown},
-                new float[] {0.075f, 0.125f, 0.138f, 0.108f, 0.02f}, 0.95f, rings ? 7 : 8, color, time, 0.4f, rings, up);
+                new float[] {0.075f, 0.125f, 0.138f, 0.108f, 0.02f}, 0.95f, rings ? 4 : 8, color, time, 0.4f, rings, up, eye);
         for (int s = 0; s < 2; s++) {
             tube(out, m, new Vector3f[] {b.shoulder[s], new Vector3f(b.shoulder[s]).lerp(b.elbow[s], 0.5f), b.elbow[s], new Vector3f(b.elbow[s]).lerp(b.hand[s], 0.4f), b.hand[s]},
-                    new float[] {0.074f, 0.064f, 0.050f, 0.054f, 0.030f}, 1f, rings ? 10 : 7, color, time, -0.2f - s * 0.5f, rings, up);
+                    new float[] {0.074f, 0.064f, 0.050f, 0.054f, 0.030f}, 1f, rings ? 6 : 8, color, time, -0.2f - s * 0.5f, rings, up, eye);
             tube(out, m, new Vector3f[] {b.leg[s], new Vector3f(b.leg[s]).lerp(b.knee[s], 0.5f), b.knee[s], new Vector3f(b.knee[s]).lerp(b.foot[s], 0.35f), b.foot[s]},
-                    new float[] {0.100f, 0.090f, 0.066f, 0.070f, 0.034f}, 1f, rings ? 12 : 8, color, time, -0.6f - s * 0.5f, rings, up);
+                    new float[] {0.100f, 0.090f, 0.066f, 0.070f, 0.034f}, 1f, rings ? 7 : 9, color, time, -0.6f - s * 0.5f, rings, up, eye);
         }
         if (rings && up > 1.7f) {
             eyes(out, m, b, color, time);
@@ -112,6 +113,30 @@ public final class ShadeView {
             }
         }
         stack.popPose();
+        if (rings) {
+            steps(stack, out, shade, at, color, time);
+        }
+    }
+
+    /** Where it has run, small rings on the ground go out like on water. */
+    private static void steps(PoseStack stack, VertexConsumer out, RinneShade shade, Vec3 at, int color, float time) {
+        @SuppressWarnings("unchecked")
+        java.util.ArrayDeque<float[]> trail = shade.drawn instanceof java.util.ArrayDeque<?> kept ? (java.util.ArrayDeque<float[]>) kept : new java.util.ArrayDeque<>();
+        shade.drawn = trail;
+        int foot = (int) (shade.run * 2.15f / Mth.PI);
+        if (shade.mood() == RinneShade.Mood.RUNS && (trail.isEmpty() || trail.peekLast()[4] != foot)) {
+            trail.add(new float[] {(float) (at.x), (float) (at.y + 0.06), (float) (at.z), time, foot});
+        }
+        while (!trail.isEmpty() && (time - trail.peekFirst()[3] > 16 || trail.size() > 24)) {
+            trail.removeFirst();
+        }
+        for (float[] step : trail) {
+            float t = (time - step[3]) / 16f;
+            stack.pushPose();
+            stack.translate(step[0], step[1], step[2]);
+            disc(out, stack.last().pose(), new Vector3f(), new Vector3f(0, 1, 0), 0.10f + 0.65f * Mth.sqrt(Math.max(0, t)), 0.05f, color, 0.7f * (1 - t));
+            stack.popPose();
+        }
     }
 
     // ---------------------------------------------------------------- how it moves
@@ -175,9 +200,21 @@ public final class ShadeView {
     // ---------------------------------------------------------------- how it is drawn
 
     /** Along a bent line: the dark inside, or the rings that run up round it. {@code flat}: how deep it is for its width. */
-    private static void tube(VertexConsumer out, Matrix4f m, Vector3f[] line, float[] thick, float flat, int steps, int color, float time, float off, boolean rings, float up) {
+    private static void tube(VertexConsumer out, Matrix4f m, Vector3f[] line, float[] thick, float flat, int steps, int color, float time, float off, boolean rings, float up, Vector3f eye) {
         Vector3f at = new Vector3f(), way = new Vector3f(), last = null, lastWay = null;
         float lastR = 0;
+        if (rings) { // its edge, against whatever is behind it
+            int fine = steps + 3;
+            for (int i = 0; i <= fine; i++) {
+                float r = along(line, thick, i / (float) fine, at, way);
+                if (last != null && at.y < up + 0.1f) {
+                    skin(out, m, last, lastWay, lastR, at, way, r, flat, color, eye);
+                }
+                last = new Vector3f(at);
+                lastWay = new Vector3f(way);
+                lastR = r;
+            }
+        }
         float run = rings ? Mth.frac(time * 0.07f + Math.abs(off)) : 0f;
         run = off < 0 ? 1 - run : run; // (always towards the head)
         for (int i = 0; i <= steps; i++) {
@@ -185,12 +222,14 @@ public final class ShadeView {
             float r = along(line, thick, t, at, way);
             if (rings) {
                 if (at.y < up) {
-                    float ends = Mth.clamp(Math.min(t, 1 - t) * 9f, 0f, 1f), edge = up < 5 ? Mth.clamp(1.6f - (up - at.y) * 1.2f, 0.7f, 1.6f) : 1f;
-                    ring(out, m, at, way, r * 1.04f, flat, 0.017f + 0.006f * Mth.sin(t * 20 + time * 0.2f), color, (0.62f + 0.25f * Mth.sin(time * 0.13f + t * 7 + off * 5)) * ends * edge);
+                    float ends = Mth.clamp(Math.min(t, 1 - t) * 9f, 0f, 1f) * Mth.clamp(0.25f + at.y * 2.2f, 0f, 1f), edge = up < 5 ? Mth.clamp(1.6f - (up - at.y) * 1.2f, 0.7f, 1.6f) : 1f;
+                    float slip = 1.10f + 0.05f * Mth.sin(time * 0.21f + t * 11);
+                    ring(out, m, at, way, r * slip + 0.008f, flat, 0.030f, color, (0.42f + 0.20f * Mth.sin(time * 0.13f + t * 7 + off * 5)) * ends * edge);
+                    ring(out, m, at, way, r * slip + 0.008f, flat, 0.007f, 0xFFFFFF, 0.45f * ends * edge);
                 }
             } else {
                 if (last != null && at.y < up + 0.1f) {
-                    skin(out, m, last, lastWay, lastR, at, way, r, flat);
+                    skin(out, m, last, lastWay, lastR, at, way, r, flat, 0, null);
                 }
                 last = new Vector3f(at);
                 lastWay = new Vector3f(way);
@@ -223,22 +262,29 @@ public final class ShadeView {
         x.set(way).cross(z).normalize();
     }
 
-    private static void skin(VertexConsumer out, Matrix4f m, Vector3f a, Vector3f wa, float ra, Vector3f b, Vector3f wb, float rb, float flat) {
+    private static void skin(VertexConsumer out, Matrix4f m, Vector3f a, Vector3f wa, float ra, Vector3f b, Vector3f wb, float rb, float flat, int rim, Vector3f eye) {
         Vector3f xa = new Vector3f(), za = new Vector3f(), xb = new Vector3f(), zb = new Vector3f();
         sides(wa, xa, za);
         sides(wb, xb, zb);
         for (int i = 0; i < SIDES; i++) {
             float p = i * Mth.TWO_PI / SIDES, q = (i + 1) * Mth.TWO_PI / SIDES;
-            dark(out, m, a, xa, za, ra, flat, p);
-            dark(out, m, a, xa, za, ra, flat, q);
-            dark(out, m, b, xb, zb, rb, flat, q);
-            dark(out, m, b, xb, zb, rb, flat, p);
+            dark(out, m, a, xa, za, ra, flat, p, rim, eye);
+            dark(out, m, a, xa, za, ra, flat, q, rim, eye);
+            dark(out, m, b, xb, zb, rb, flat, q, rim, eye);
+            dark(out, m, b, xb, zb, rb, flat, p, rim, eye);
         }
     }
 
-    private static void dark(VertexConsumer out, Matrix4f m, Vector3f at, Vector3f x, Vector3f z, float r, float flat, float a) {
+    private static void dark(VertexConsumer out, Matrix4f m, Vector3f at, Vector3f x, Vector3f z, float r, float flat, float a, int rim, Vector3f eye) {
         float c = Mth.cos(a) * r, s = Mth.sin(a) * r * flat;
-        out.vertex(m, at.x + x.x * c + z.x * s, at.y + x.y * c + z.y * s, at.z + x.z * c + z.z * s).color(12, 6, 26, 92).endVertex();
+        float px = at.x + x.x * c + z.x * s, py = at.y + x.y * c + z.y * s, pz = at.z + x.z * c + z.z * s, thin = Mth.clamp(0.15f + py * 2.4f, 0f, 1f);
+        if (eye == null) {
+            out.vertex(m, px, py, pz).color(14, 7, 30, (int) (168 * thin)).endVertex();
+            return;
+        }
+        Vector3f n = new Vector3f(x).mul(Mth.cos(a)).add(new Vector3f(z).mul(Mth.sin(a))), to = new Vector3f(eye).sub(px, py, pz).normalize();
+        float side = 1 - Math.abs(n.dot(to));
+        out.vertex(m, px, py, pz).color(rim >> 16 & 255, rim >> 8 & 255, rim & 255, (int) (190 * side * side * side * thin)).endVertex();
     }
 
     private static void ring(VertexConsumer out, Matrix4f m, Vector3f at, Vector3f way, float r, float flat, float wide, int color, float strong) {

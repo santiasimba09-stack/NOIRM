@@ -70,6 +70,7 @@ void main() {
         }
     }
     float near = 1.0 / (1.0 + pow(far / 260.0, 2.0));
-    float haze = glow * smoothstep(20.0, 160.0, -p.z) * 0.8; // far land goes under in the glare
-    fragColor = vec4(Shine.rgb * Shine.a * (lit * near * 1.5 + haze), 1.0 - Dims * near);
+    float mist = smoothstep(60.0, 150.0, length(p)); // what lies in the haze is haze: it takes no light of its own
+    float haze = glow * smoothstep(20.0, 160.0, -p.z) * 0.7;
+    fragColor = vec4(Shine.rgb * Shine.a * (lit * near * 1.5 * (1.0 - mist) + haze), 1.0 - Dims * near * mix(1.0, 0.6, mist));
 }

@@ -49,7 +49,7 @@ import java.util.List;
 public final class StarView {
     /** Nobody hears it sooner than this many ticks after it landed. */
     private static final int STILL = 16;
-    private static final int LASTS = 260, TRAIL = 26;
+    private static final int LASTS = 260, TRAIL = 46;
     /** Where along its fall the air breaks round it. */
     private static final float[] BREAKS = {0.50f, 0.66f, 0.78f, 0.87f, 0.94f};
 
@@ -82,7 +82,7 @@ public final class StarView {
 
         /** How wide the hole is. */
         float ground() {
-            return radius / 0.44f;
+            return radius / RinneStar.WIDE;
         }
     }
 
@@ -112,6 +112,19 @@ public final class StarView {
             ImpactFrame.trigger(said.at().add(0, 4, 0), 0xFFB45A);
             ClientRinne.still(Math.min(blast.sound, 40));
         }
+    }
+
+    /** How dark the dust of the last one still keeps the sky (0-1), and where it came down. */
+    static float dusk() {
+        float much = 0f;
+        for (Blast b : BLASTS) {
+            much = Math.max(much, b.broken ? 0f : 0.62f * Mth.clamp(1.25f - b.age / 200f, 0f, 1f));
+        }
+        return much;
+    }
+
+    static Vec3 heart() {
+        return BLASTS.isEmpty() ? Vec3.ZERO : BLASTS.get(BLASTS.size() - 1).at.add(0, 40, 0);
     }
 
     // ---------------------------------------------------------------- time
@@ -183,7 +196,7 @@ public final class StarView {
     private static List<RinneStar> stars(Minecraft mc) {
         List<RinneStar> out = new ArrayList<>();
         for (Entity e : mc.level.entitiesForRendering()) {
-            if (e instanceof RinneStar star && star.shows(0f) > 0f && !star.isRemoved()) {
+            if (e instanceof RinneStar star && star.shows(0f) > 0f && star.left(0f) > -3f && !star.isRemoved()) {
                 out.add(star);
             }
         }
@@ -415,9 +428,9 @@ public final class StarView {
                 continue;
             }
             Vec3 at = p.at(when).subtract(p.heading().scale(p.radius() * 0.5));
-            float a = hash(i, 3) * Mth.TWO_PI, wide = p.radius() * (0.12f + 0.006f * age);
+            float a = hash(i, 3) * Mth.TWO_PI, wide = p.radius() * (0.30f + 0.007f * age);
             at = at.add(Mth.cos(a) * wide, 0.02 * age, Mth.sin(a) * wide);
-            float grow = Mth.sqrt(Math.min(1f, age / 34f)), size = p.radius() * (0.26f + 0.50f * grow) * (0.7f + 0.6f * hash(i, 1));
+            float grow = Mth.sqrt(Math.min(1f, age / 34f)), size = p.radius() * (0.40f + 0.62f * grow) * (0.65f + 0.7f * hash(i, 1));
             out.one(at, size, 1f, i * 0.37f, Mth.clamp(1.1f - age / 26f, 0f, 1f), Mth.clamp((age - 50) / 130f + 0.12f * hash(i, 2), 0f, 1f), at.add(p.heading().scale(10)));
         }
     }
@@ -481,7 +494,7 @@ public final class StarView {
         if (ball == null) {
             BufferBuilder b = new BufferBuilder(1 << 18);
             b.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION);
-            int fine = 15;
+            int fine = 20;
             for (int face = 0; face < 6; face++) {
                 for (int i = 0; i < fine; i++) {
                     for (int k = 0; k < fine; k++) {
@@ -514,8 +527,8 @@ public final class StarView {
                 Vector3f dir = way.toVector3f();
                 float size = r * 1.95f;
                 FallingStarRenderer.coat(out, m, dir, size, time * 0.5f, 0.78f, 2.4f + 2.6f * t, 0x6A3CFF, 0.34f * burns, 1f);
-                FallingStarRenderer.coat(out, m, dir, size, time * 0.6f, 0.66f, 1.9f + 2.0f * t, 0xFF5A14, 0.55f * burns, 0f);
-                FallingStarRenderer.coat(out, m, dir, size, time * 0.8f, 0.58f, 1.3f + 1.2f * t, 0xFFB040, 0.55f * burns, 2f);
+                FallingStarRenderer.coat(out, m, dir, size, time * 0.6f, 0.66f, 1.9f + 2.0f * t, 0xFF5A14, 0.40f * burns, 0f);
+                FallingStarRenderer.coat(out, m, dir, size, time * 0.8f, 0.58f, 1.3f + 1.2f * t, 0xFFB040, 0.30f * burns, 2f);
             }
             stack.mulPose(camera);
             m = stack.last().pose();

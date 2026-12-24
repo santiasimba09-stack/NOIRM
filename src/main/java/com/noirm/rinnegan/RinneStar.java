@@ -42,6 +42,8 @@ public class RinneStar extends Entity {
     /** How far the sound of it runs in a tick (blocks), and how far away it is heard at all. */
     public static final float SOUND = 5f, HEARD = 520f;
     public static final float HEALTH = 260f;
+    /** How big the stone is for the hole it makes. */
+    public static final float WIDE = 0.58f;
 
     private static final EntityDataAccessor<Vector3f> FROM = SynchedEntityData.defineId(RinneStar.class, EntityDataSerializers.VECTOR3);
     private static final EntityDataAccessor<Vector3f> TO = SynchedEntityData.defineId(RinneStar.class, EntityDataSerializers.VECTOR3);
@@ -88,7 +90,7 @@ public class RinneStar extends Entity {
             Vec3 from = at.add(way.yRot((i == 0 ? 0f : i == 1 ? 0.75f : -0.75f)).scale(64 + 14 * i)).add(0, 200 + 110 * grown + 24 * i, 0);
             star.entityData.set(FROM, from.toVector3f());
             star.entityData.set(TO, at.toVector3f());
-            star.entityData.set(RADIUS, ground * 0.44f);
+            star.entityData.set(RADIUS, ground * WIDE);
             star.entityData.set(LANDS, FALLS + NEXT * i);
             star.entityData.set(BORN, (int) (level.getGameTime() & 0x3FFFFFFF));
             star.owner = owner.getUUID();
@@ -96,6 +98,7 @@ public class RinneStar extends Entity {
             star.health = HEALTH * (0.8f + 0.7f * grown);
             star.follow(0f);
             level.addFreshEntity(star);
+            star.falls(level);
         }
     }
 
@@ -152,6 +155,9 @@ public class RinneStar extends Entity {
 
     private void follow(float partial) {
         Vec3 at = middle(partial);
+        if (!level().isClientSide() && fallen(partial) < 0.8f) { // it starts beyond the land that is sent to anybody: so they'd not be told of it
+            at = new Vec3(to().x, at.y, to().z);
+        }
         setPos(at.x, at.y - radius(), at.z);
     }
 
@@ -171,13 +177,20 @@ public class RinneStar extends Entity {
     @Override
     public void tick() {
         super.tick();
-        follow(0f);
-        if (!(level() instanceof ServerLevel level)) {
+        if (level().isClientSide()) {
+            follow(0f);
+        }
+    }
+
+    /** One tick of its way. (Not in {@link #tick}: it often comes down where the land is seen but nothing in it moves by itself.) */
+    private void falls(ServerLevel level) {
+        if (isRemoved()) {
             return;
         }
+        follow(0f);
         int left = Math.round(left(0f));
         Vec3 at = to();
-        float ground = radius() / 0.44f;
+        float ground = radius() / WIDE;
         if (left <= FALLS && left % 24 == 0 && left > 10) { // rings close in on the place, faster and faster
             float t = left / (float) FALLS;
             Rinnegan.ripple(level, at.add(0, 0.3, 0), ground * (0.5f + 1.3f * t), ground * 0.12f, 22, 0.35f + 0.4f * (1 - t), 1.2f, 0xFFE9C0, RinnePackets.Ripple.FLAT);
@@ -192,7 +205,9 @@ public class RinneStar extends Entity {
         if (left <= 0) {
             lands(level, at, ground);
             discard();
+            return;
         }
+        RinneClock.later(level, 1, () -> falls(level));
     }
 
     /** Whoever can run from it runs; the others stand and look. */
@@ -308,6 +323,7 @@ public class RinneStar extends Entity {
             Vec3 to = s.middle(0f).subtract(by.getEyePosition());
             return to.length() - s.radius() < reach && to.normalize().dot(look) > 0.2;
         });
+        // blow: a giant's fist (or the fan's storm) meets the stone itself
         stars.forEach(s -> s.hurt(level.damageSources().mobAttack(by), force));
         return stars.size();
     }

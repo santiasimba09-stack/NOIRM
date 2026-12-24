@@ -2,6 +2,7 @@ package com.noirm.rinnegan;
 
 import com.noirm.combat.CombatSystem;
 import com.noirm.network.NoirmNetwork;
+import com.noirm.player.ShinobiCapability;
 import com.noirm.player.ShinobiData;
 import com.noirm.sound.NoirmSounds;
 import net.minecraft.server.level.ServerPlayer;
@@ -81,7 +82,15 @@ public final class RinneOwn {
     }
 
     static Vec3 aim(ServerPlayer player) {
-        return RinneArts.aim(player, STAR_REACH);
+        Vec3 at = RinneArts.aim(player, STAR_REACH), way = player.getLookAngle().multiply(1, 0, 1);
+        double near = RinneStar.crater(Rinnegan.grownOwn(ShinobiCapability.get(player).map(d -> d.eyes().rinne()).orElseGet(RinneData::new)), 0) * 1.25;
+        if (at.subtract(player.position()).horizontalDistance() >= near || way.lengthSqr() < 0.0004) {
+            return at;
+        }
+        // not on your own head because a wall or the ground before your feet was in the way
+        Vec3 out = player.position().add(way.normalize().scale(near));
+        int top = player.level().getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Mth.floor(out.x), Mth.floor(out.z));
+        return new Vec3(out.x, top, out.z);
     }
 
     static void tick(ServerPlayer player, ShinobiData data) {

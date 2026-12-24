@@ -55,11 +55,15 @@ public final class RinneSky {
                 }
             }
             for (Entity e : mc.level.entitiesForRendering()) { // the sky bends round a star that comes down
-                float shows = e instanceof RinneStar star ? star.shows(0f) * (0.42f + 0.33f * star.fallen(0f)) : 0f;
+                float shows = e instanceof RinneStar star && star.left(0f) > 0 ? star.shows(0f) * (0.42f + 0.33f * star.fallen(0f)) : 0f;
                 if (shows > want) {
                     heart = ((RinneStar) e).middle(0f);
                     want = shows;
                 }
+            }
+            if (StarView.dusk() > want) {
+                want = StarView.dusk();
+                heart = StarView.heart();
             }
             float hush = ClientRinne.hush(0f);
             if (hush > want) {
