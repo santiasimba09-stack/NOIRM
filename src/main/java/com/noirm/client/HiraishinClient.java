@@ -237,9 +237,14 @@ public final class HiraishinClient {
 
     // ---------------------------------------------------------------- the HUD
 
+    /** With no mark set, the count only matters to somebody about to set one. */
+    private static boolean holdsKunai(net.minecraft.world.entity.player.Player player) {
+        return player.isHolding(com.noirm.hiraishin.HiraishinItems.KUNAI.get());
+    }
+
     static void renderHud(ForgeGui gui, GuiGraphics graphics, float partial, int width, int height) {
         Minecraft minecraft = gui.getMinecraft();
-        if (minecraft.player == null || minecraft.options.hideGui || marks.isEmpty() && !canJump) {
+        if (minecraft.player == null || minecraft.options.hideGui || marks.isEmpty() && !(canJump && holdsKunai(minecraft.player))) {
             return;
         }
         Font font = minecraft.font;

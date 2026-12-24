@@ -65,6 +65,7 @@ public final class TomoeGameTests {
         SharinganAwakening.onExchange(player, foe, 1f, true);
         helper.assertTrue(data.eyes().pressure() - before < SharinganAwakening.PRESSURE_PER_KINDNESS, "but only once every few seconds");
         helper.runAfterDelay(SharinganAwakening.KIND_GAP_TICKS + 1, () -> {
+            foe.setTarget(mate); // (they had time to look at somebody else)
             data.eyes().setPressure(95);
             SharinganAwakening.onExchange(player, foe, 1f, true);
             helper.assertTrue(data.eyes().sharinganStage() == 1, "at full pressure that blow opens the eyes");

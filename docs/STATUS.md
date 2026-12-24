@@ -1,6 +1,6 @@
 # Project status
 
-_Last updated: 2026-12-24 · 0.58.0 (the Rinnegan, polished) · protocol 73 (59 held for wave 6) · a short dashboard: history lives in
+_Last updated: 2026-12-24 · 0.58.1 (the Rinnegan, polished and played) · protocol 74 (59 held for wave 6) · a short dashboard: history lives in
 
 [`status/history.md`](status/history.md) and [`CHANGELOG.md`](CHANGELOG.md)._
 
@@ -17,9 +17,9 @@ Inuzuka hound) on top of NOIRM APX 0.1 (= v0.18.0, the baseline). Details: [`CHA
 
 ## In progress
 
-- **The Rinnegan, polished** (2026-12-24, v0.58.0, PR 59, branch `claude/project-thread-5to2jb`): the owner's 97 answers after judging 0.57. Brief
-  and as built: [`WAVE_RINNEGAN_2.md`](WAVE_RINNEGAN_2.md). **Waits for the owner's playtest.** Next: an honest review of it with a question
-  round, then the character (vanilla in form, new hair, eyes and details; show it before building), its creator, the tailed beasts, a review of
+- **The Rinnegan, polished** (2026-12-24, v0.58.0 and v0.58.1, PRs 59 and 60): the owner's 97 answers after judging 0.57. Brief
+  and as built: [`WAVE_RINNEGAN_2.md`](WAVE_RINNEGAN_2.md). **Waits for the owner's playtest** and their answers to the review
+  of it. Next: polish from those answers, then the character (vanilla in form, new hair, eyes and details; show it before building), its creator, the tailed beasts, a review of
   clothing and weapons, Strong Fist, the Tenseigan (as big as the Rinnegan, its own research), the Rinne Sharingan for players.
 - **The Rinnegan** (2026-12-24, v0.57.0 and v0.57.1, PRs 57 and 58): the owner's first 71 answers. [`WAVE_RINNEGAN.md`](WAVE_RINNEGAN.md).
 - **Both eyes** (2026-12-23, v0.56.0, PR 56, branch `claude/project-thread-5to2jb`): every answer of the owner's 107 except the Rinnegan. Brief and as

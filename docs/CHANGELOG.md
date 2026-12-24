@@ -2,6 +2,20 @@
 
 Newest first. One entry per working session or PR.
 
+## 2026-12-24 — The polished Rinnegan, played as a normal player (= v0.58.1) (branch `claude/project-thread-5to2jb`; protocol 74)
+
+0.58.0 played in survival over the Hidden Leaf, every path and both eyes. What felt wrong there and is fixed:
+
+- **The screen could turn black** after calling Utsuro in third person, or with a star in the sky. (Vanilla remembers the last blending of a shader
+  and trusts it: `client/FreshScreen` puts that memory back before the hud is drawn.)
+- **The view steps back** for the great powers, and nobody's hair fills the camera any more. Your own beasts go thin when they stand between you and it.
+- **The hud is quieter:** Utsuro's rest shows on the bar, "Marks 0/8" only shows when you hold a marked kunai, no advancement cards over the opening
+  scene, no label runs off the screen. People wait with their questions until you stand still.
+- **The beast wheel and the other rings** answer when you let go of the mouse. The six look straight at you in theirs.
+- **Your shadows stand at your sides,** not behind you. The smoke of a star is softer, and far hills go dark with the sky.
+- **Two Rinnegan eyes no longer turn into a Mangekyō,** and that awakening doesn't write two titles over each other.
+- **Breaking a village:** a hole through its heart counts double.
+
 ## 2026-12-24 — The Rinnegan, polished (= v0.58.0) (branch `claude/project-thread-5to2jb`; protocol 73)
 
 One release from the owner's 97 answers after judging 0.57. Brief and as built: `WAVE_RINNEGAN_2.md`.

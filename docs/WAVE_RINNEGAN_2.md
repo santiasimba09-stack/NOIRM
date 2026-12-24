@@ -83,3 +83,7 @@ talking (`RinneNpcs.teachersDontFight`).
 
 **Played and seen in the real client:** everything except these, which are only covered by tests or not at all: the crew's words, pets that come back,
 the bird carrying its owner, the buried barrel under rubble, a door that brings the crew, orders to guard for the shadows.
+
+**Learned in 0.58.1:** `BlendMode` keeps the last blending in a static field and skips applying what it thinks is set, so a shader with its own blend
+leaves the next vanilla shader (the vignette) opaque: `client/FreshScreen.settle()` after such a shader, and give shader JSONs the ordinary blend. The rest of
+Utsuro lives in `RinneData.huskRest`, so that it is saved and synced.
