@@ -58,6 +58,8 @@ public final class RinneArts {
     private static final int COMING = 14;
     public static final float MET = 1.75f;
     public static final double PULL_RANGE = 26;
+    /** How far beside the crosshair somebody may stand and still be meant, for each block between (about six degrees). */
+    private static final double AIM = 0.10;
 
     private static final class Held {
         final RinnePath path;
@@ -348,6 +350,10 @@ public final class RinneArts {
         // over a roof or in a cave the push starts where they stand
         Vec3 at = new Vec3(feet.x, feet.y - ground > 0 && feet.y - ground < 24 ? ground : feet.y, feet.z);
         GroundWave.push(level, caster, at, great, power, grown);
+        if (great > 0.15f) { // the ground under them goes too: they hang over the middle of it, and come down slowly
+            caster.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 240, 0, false, false, false));
+            caster.fallDistance = 0;
+        }
         Vec3 heart = caster.position().add(0, 1.1, 0);
         net.minecraftforge.common.MinecraftForge.EVENT_BUS.post(new RinneEvents.Pushed(caster, at, great));
         float reach = GroundWave.reach(great, power, grown);
@@ -459,7 +465,26 @@ public final class RinneArts {
         Vec3 look = caster.getLookAngle();
         EntityHitResult hit = ProjectileUtil.getEntityHitResult(caster.level(), caster, eye, eye.add(look.scale(eye.distanceTo(end) + 0.5)),
                 caster.getBoundingBox().expandTowards(look.scale(range)).inflate(1.5), e -> e instanceof LivingEntity && JutsuEffects.isTarget(caster, e), 0.6f);
-        return hit == null ? null : (LivingEntity) hit.getEntity();
+        return hit == null ? nearest(caster, eye, look, range) : (LivingEntity) hit.getEntity();
+    }
+
+    /** Nobody right under the crosshair: whoever is nearest to it, when they are near enough (a hand's width at an arm's length). */
+    private static LivingEntity nearest(LivingEntity caster, Vec3 eye, Vec3 look, double range) {
+        LivingEntity best = null;
+        double least = 1;
+        for (LivingEntity body : caster.level().getEntitiesOfClass(LivingEntity.class, new AABB(eye, eye.add(look.scale(range))).inflate(3),
+                e -> e != caster && e.isAlive() && e.isPickable() && JutsuEffects.isTarget(caster, e))) {
+            double along = body.getBoundingBox().getCenter().subtract(eye).dot(look);
+            if (along < 0.5 || along > range) {
+                continue;
+            }
+            double off = Math.sqrt(body.getBoundingBox().distanceToSqr(eye.add(look.scale(along)))) / (0.4 + along * AIM);
+            if (off < least && caster.hasLineOfSight(body)) {
+                least = off;
+                best = body;
+            }
+        }
+        return best;
     }
 
     /** The block {@code caster} looks at, or the point that far away. */

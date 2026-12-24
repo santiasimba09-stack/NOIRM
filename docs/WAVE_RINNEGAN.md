@@ -41,7 +41,7 @@ invincible while open; ninja who see them freeze for a second, then the weak run
 | **Hungry** (`RinneHunger`) | drink jutsu, or whoever your hand is on | give it back; past the brim your next jutsu is far stronger, and burns away |
 | **People** (`RinneMinds`) | read a mind: clan, best jutsu, camp, a secret; afterwards you hit harder and are hit softer | 4 s: pull the soul out (great ones lose a third) |
 | **Judged** (`RinneBell`, `RinneBells`) | a bronze bell comes down over them, rings, and hums chakra and then life out of them | the warm bell: you and your crew whole again, limbs too |
-| **Outer** (`RinneRods`, `RinneSix`, `RinneReturn`, `RinneHusk`) | tap: rods (1 dearer jutsu, 2 slow, 3 no chakra, 5 kneel); hold: six you have beaten stand up | tap: one of the dead gets up; hold: everybody near; crouch: Utsuro, the Hollow, 60 s |
+| **Outer** (`RinneRods`, `RinneSix`, `RinneReturn`, `RinneHusk`) | tap: rods (1 dearer jutsu, 2 slow, 3 no chakra, 5 kneel); hold: six you have beaten stand up | tap: the one you look at gets up; looking at nobody, with 5 or more fallen and full chakra: everybody, after a second tap within 4 s (it takes all your chakra); hold: Utsuro, the Hollow, 60 s |
 
 - **The six** (`RinneSix`): the best six from `WheelDead`, one path each, in burial clothes. The Judge picks up whoever falls. Look
   through any of them, be them (`BorrowedBody`), send them. Six small faces on screen (`SixView`).
@@ -88,6 +88,10 @@ ninja|madara|nagato|stranger`, `stir`, `dream 1-5`, `open [fight]`, `sage`. Ever
 - Tests: `RinneganGameTests`, `RinneGiftGameTests`, `RinnePathsGameTests`, `RinneOwnersGameTests` (`tools/dev/test.sh rinne`).
 - Assets: `tools/rinnegen/gen_textures.py` (bell, rods, stone), `tools/beastgen/gen_wheel.py` (the eight beasts), `tools/giantgen/arms.py` and
   `gen_utsuro.py`, `tools/eyegen/gen_wheel.py` (the dream pictures, white so they can take a colour), `tools/soundgen` (`rinne_*`).
+
+- **Play it in survival, in a village, before a release.** Creative mode hid that the great push dropped its owner into the crater (24 to 1.5 health), and that
+  the pull and the People missed whoever moved. Two open rings now mean no fall damage (`RinneBody.ringedLands`); aim allowance `RinneArts.AIM`.
+- In commands, aim with `anchored eyes facing entity ... eyes`, or the shot goes from the feet.
 
 ## Later
 

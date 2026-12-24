@@ -2,6 +2,18 @@
 
 Newest first. One entry per working session or PR.
 
+## 2026-12-24 — The Rinnegan, played as a normal player (= v0.57.1) (branch `claude/project-thread-5to2jb`; protocol stays 72)
+
+Every power played again in survival, in the streets of the Hidden Leaf. What went wrong there and is fixed:
+
+- **The great push could kill you:** when the fifteen seconds were over you fell into your own crater. Now you float down, and nobody with both rings open is
+  hurt by a fall.
+- **The path of the People** draws them to your hand from 16 blocks, and nobody slips out of it any more.
+- **Aiming forgives a little** for the pull, the People and trading places: near them is enough.
+- **Waking everybody who fell asks first:** it takes all your chakra, so it needs a second tap.
+- Only the fallen you look at shows a name (a dozen at once was a smear); when your chakra runs out you are told that the rings close; a door to a
+  world you haven't been to says so.
+
 ## 2026-12-24 — The Rinnegan (= v0.57.0) (branch `claude/project-thread-5to2jb`; protocol 72)
 
 One release for one pair of eyes, from the owner's 71 answers. Brief, paths and rules: `WAVE_RINNEGAN.md`.

@@ -9312,7 +9312,7 @@
   "path.noirm.outer": "Camino Exterior",
   "path.noirm.outer.realm": "fuera de la rueda",
   "path.noirm.outer.first": "Lanza una barra negra. Mantén: se levantan seis de los que venciste.",
-  "path.noirm.outer.second": "Devuelve la vida a quien cayó donde miras; con el chakra lleno, a todos. Mantén: el Hueco.",
+  "path.noirm.outer.second": "Devuelve la vida a quien cayó donde miras; con el chakra lleno y un segundo toque, a todos. Mantén: el Hueco.",
   "rinnegan.noirm.wheel.0": "Has caminado con los ojos cerrados.",
   "rinnegan.noirm.wheel.1": "Todo lo que hiciste tomó forma. Sigue girando.",
   "rinnegan.noirm.wheel.2": "Soltaste una rama solo para agarrar la siguiente.",
@@ -9576,7 +9576,7 @@
   "message.noirm.rinnegan.six_few": "Se levantan %s. Quedan %s lugares vacíos: vence a más ninjas.",
   "message.noirm.rinnegan.husk_room": "No hay terreno abierto detrás de ti por donde pueda salir.",
   "message.noirm.rinnegan.nobody_fell": "Nadie cayó cerca de aquí.",
-  "message.noirm.rinnegan.all_needs": "Aquí cayeron %s. Para devolverlos a todos, tu chakra debe estar lleno. Mira una luz para devolver solo a esa persona.",
+  "message.noirm.rinnegan.all_needs": "Aquí cayeron %s. Para despertarlos a todos, chakra lleno.",
   "message.noirm.rinnegan.all_back": "%s que habían muerto están de pie otra vez, y saben quién lo hizo.",
   "message.noirm.rinnegan.woke": "%s: %s",
   "message.noirm.rinnegan.woke.1": "Yo estaba... había alguien con una lámpara.",
@@ -9678,5 +9678,7 @@
   "living.chronicle.deed.2.title": "Contra toda una escuadra",
   "living.chronicle.deed.3.title": "Falta un pergamino",
   "living.chronicle.deed.4.title": "En el desierto",
-  "living.chronicle.deed.5.title": "El ejército que se volvió"
+  "living.chronicle.deed.5.title": "El ejército que se volvió",
+  "message.noirm.rinnegan.all_sure": "Presiona otra vez para despertar a los %s. Se lleva todo tu chakra.",
+  "message.noirm.rinnegan.exhausted": "Los anillos se cierran: ya no queda chakra"
 }

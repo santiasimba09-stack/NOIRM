@@ -20,7 +20,7 @@ import java.util.UUID;
  * everybody who fell round you ({@link RinneReturn}); held, the husk comes up behind you ({@link RinneHusk}), and while it sits there the
  * same key says where it breathes, and held sends it back down.
  */
-final class RinneOuter implements PathArt {
+public final class RinneOuter implements PathArt {
     static final float ROD_COST = 8f, ONE_SHARE = 0.4f, HUSK_SHARE = 0.6f;
     /** Ticks of rest; the husk's own runs beside the others, so that nobody waits for a friend because of it. */
     static final int ROD_REST = 7, SIX_REST = 100, ONE_REST = 200, ALL_REST = 2400, HUSK_REST = 2400;
@@ -32,6 +32,9 @@ final class RinneOuter implements PathArt {
     static final double SEES = 64;
 
     private static final Map<UUID, Long> HUSKS = new HashMap<>();
+    /** When somebody was asked whether they mean everybody; the second tap within so many ticks is a yes. */
+    private static final Map<UUID, Long> ASKED = new HashMap<>();
+    private static final int SURE = 80;
 
     @Override
     public boolean answers(ServerPlayer player, int which) {
@@ -152,6 +155,13 @@ final class RinneOuter implements PathArt {
                 Rinnegan.tell(player, "message.noirm.rinnegan.all_needs", round.size());
                 return;
             }
+            if (level.getGameTime() - ASKED.getOrDefault(player.getUUID(), -1000L) > SURE) { // everything they have, and whoever they killed: once is not enough
+                ASKED.put(player.getUUID(), level.getGameTime());
+                RinneArts.sound(level, player.position(), com.noirm.sound.NoirmSounds.RINNE_BOWL.get(), 1f, 0.8f);
+                Rinnegan.tell(player, "message.noirm.rinnegan.all_sure", round.size());
+                return;
+            }
+            ASKED.remove(player.getUUID());
             data.setChakra(0);
             RinneReturn.everybody(player, round);
             RinneArts.spent(player, data, RinnePath.OUTER, 1, ALL_REST, 10);

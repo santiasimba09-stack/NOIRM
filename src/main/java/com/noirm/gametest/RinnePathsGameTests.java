@@ -15,6 +15,7 @@ import com.noirm.rinnegan.RinneBell;
 import com.noirm.rinnegan.RinneData;
 import com.noirm.rinnegan.RinneHusk;
 import com.noirm.rinnegan.RinneMinds;
+import com.noirm.rinnegan.RinneOuter;
 import com.noirm.rinnegan.RinneReturn;
 import com.noirm.rinnegan.RinneRods;
 import com.noirm.rinnegan.RinneShade;
@@ -120,6 +121,31 @@ public final class RinnePathsGameTests {
         helper.succeed();
     }
 
+    @GameTest(template = "empty", batch = "noirm_rinne_minds_far", timeoutTicks = 80)
+    public static void whoRunsComesToTheHand(GameTestHelper helper) {
+        TestKit.openHall(helper, -2, -2, 4, 14, 6);
+        ServerPlayer player = ringed(helper);
+        ShinobiData data = RinneganGameTests.data(player);
+        SparringNinja far = ninja(helper, 1.5f, 10.5f);
+        TestKit.face(player, far);
+        player.setXRot(player.getXRot() - 4f); // a little over their head: near enough
+        RinneMinds minds = new RinneMinds();
+        helper.assertTrue(far.distanceTo(player) > 8 && minds.press(player, data, 0), "somebody ten blocks off can be meant");
+        int[] ticks = {0};
+        double[] nearest = {99};
+        helper.onEachTick(() -> {
+            if (ticks[0] < 40 && minds.hold(player, data, 0, ++ticks[0])) {
+                nearest[0] = Math.min(nearest[0], far.distanceTo(player));
+            }
+        });
+        helper.runAfterDelay(34, () -> {
+            helper.assertTrue(nearest[0] < 3.2, "and comes to the hand: " + nearest[0]);
+            minds.drop(player, 0);
+            TestKit.clearStrays(helper, 14);
+            helper.succeed();
+        });
+    }
+
     // ---------------------------------------------------------------- the Judged
 
     @GameTest(template = "empty", batch = "noirm_rinne_bell", timeoutTicks = 260)
@@ -168,6 +194,26 @@ public final class RinnePathsGameTests {
             back.discard();
             TestKit.clearStrays(helper);
         });
+    }
+
+    @GameTest(template = "empty", batch = "noirm_rinne_sure")
+    public static void oneTapNeverWakesEverybody(GameTestHelper helper) {
+        ServerPlayer player = ringed(helper);
+        ShinobiData data = RinneganGameTests.data(player);
+        WheelDead dead = WheelDead.of(helper.getLevel().getServer());
+        List<WheelDead.Dead> fell = new ArrayList<>();
+        for (int i = 0; i < 5; i++) {
+            SparringNinja one = ninja(helper, 0.5f + 0.4f * i, 2.5f);
+            fell.add(dead.remember(helper.getLevel(), one, player.getUUID()));
+            one.discard();
+        }
+        player.setXRot(-85f); // at none of them
+        data.setChakra(data.getMaxChakra());
+        new RinneOuter().release(player, data, 1, 1);
+        helper.assertTrue(data.getChakra() > data.getMaxChakra() * 0.99f, "the first tap only asks: " + data.getChakra());
+        helper.assertTrue(fell.stream().allMatch(d -> dead.find(d.id()) != null), "and nobody gets up yet");
+        fell.forEach(d -> dead.forget(d.id()));
+        helper.succeed();
     }
 
     // ---------------------------------------------------------------- the Outer path

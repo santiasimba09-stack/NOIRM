@@ -190,6 +190,26 @@ public final class RinneganGameTests {
         helper.succeed();
     }
 
+    /** The ground under whoever pushes goes too (v0.57.0: a full push left its caster with one heart at the bottom of their own crater). */
+    @GameTest(template = "empty", batch = "noirm_rinne_fall")
+    public static void nobodyDiesInTheirOwnCrater(GameTestHelper helper) {
+        ServerPlayer player = ringed(helper, RinneData.Eyes.BOTH, "senju"), one = ringed(helper, RinneData.Eyes.ONE, "senju"), plain = ProgressGameTests.player(helper);
+        helper.assertTrue(landing(player, 40f) == 0f, "two open rings push back at the ground");
+        helper.assertTrue(landing(one, 40f) > 0f && landing(one, 40f) < 1f, "one softens it");
+        helper.assertTrue(landing(plain, 40f) == 1f, "and nobody else is spared");
+        RinneArts.push(player, 0.2f, 0.4f);
+        helper.assertTrue(player.hasEffect(net.minecraft.world.effect.MobEffects.SLOW_FALLING), "a great push lets its caster down slowly, whoever they are");
+        heal(helper, 24);
+        TestKit.clearStrays(helper, 14);
+        helper.succeed();
+    }
+
+    private static float landing(ServerPlayer player, float blocks) {
+        var fall = new net.minecraftforge.event.entity.living.LivingFallEvent(player, blocks, 1f);
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.post(fall);
+        return fall.getDamageMultiplier();
+    }
+
     // ---------------------------------------------------------------- the price of calling back the dead
 
     @GameTest(template = "empty", batch = "noirm_rinne_price")

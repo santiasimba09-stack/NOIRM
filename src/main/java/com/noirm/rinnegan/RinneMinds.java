@@ -48,6 +48,10 @@ public final class RinneMinds implements PathArt {
     /** Four seconds, one line of the page for each. */
     static final int SECOND = 20, WHOLE = 80;
     static final double REACH = 4.6;
+    /** From this far somebody is drawn to the hand first, within so many ticks, to this far in front of it. */
+    public static final double CALLS = 16;
+    private static final int COMES = 22;
+    private static final double HAND = 1.7;
     private static final float READ_COST = 15f, SOUL_COST = 40f, HOLD_COST = 3f;
     static final int READ_REST = 60, SOUL_REST = 300;
     /** What a great one loses, and what is left of blows between a reader and whoever they have read. */
@@ -75,6 +79,10 @@ public final class RinneMinds implements PathArt {
     @Override
     public boolean press(ServerPlayer player, ShinobiData data, int which) {
         LivingEntity body = RinneArts.looked(player, REACH);
+        if (body == null) { // too far for a hand: they come to it, unless they are as big as a house
+            body = RinneArts.looked(player, CALLS);
+            body = body != null && body.getBbWidth() * body.getBbHeight() > 6f ? null : body;
+        }
         if (body == null) {
             Rinnegan.tell(player, "message.noirm.rinnegan.nobody");
             return false;
@@ -89,6 +97,10 @@ public final class RinneMinds implements PathArt {
         CombatSystem.stun(body, WHOLE + 14);
         RinneArts.pose(body, "held", WHOLE + 10); // (after the stun, whose own pose it takes the place of)
         hold(body, player);
+        if (body.distanceTo(player) > REACH) {
+            Rinnegan.ripple(level, body.getBoundingBox().getCenter(), 3f, 0.3f, 9, 0.9f, 0.7f, RinnePath.HUMAN.color(), 0);
+            RinneArts.sound(level, body.position(), NoirmSounds.RINNE_PULL.get(), 1.2f, 1.15f);
+        }
         if (which == 0) {
             RinneArts.sound(level, body.position(), NoirmSounds.RINNE_TURN.get(), 0.7f, 1.3f);
             NoirmNetwork.sendToPlayer(player, new RinnePackets.Mind(body.getId(), List.of(), false));
@@ -97,6 +109,14 @@ public final class RinneMinds implements PathArt {
             Rinnegan.near(level, body.position(), 96, new RinnePackets.Soul(body.getId(), player.getId(), RinnePackets.Soul.PULLS));
         }
         return true;
+    }
+
+    /** Through the air, to the hand. */
+    private static void comes(LivingEntity body, LivingEntity by) {
+        Vec3 way = by.position().add(by.getLookAngle().multiply(1, 0, 1).normalize().scale(HAND)).subtract(body.position());
+        body.setDeltaMovement(way.scale(0.24).add(0, body.onGround() ? 0.22 : 0.05, 0));
+        body.fallDistance = 0;
+        body.hurtMarked = true;
     }
 
     /** They can't move, and look at whoever has them. */
@@ -110,13 +130,20 @@ public final class RinneMinds implements PathArt {
     @Override
     public boolean hold(ServerPlayer player, ShinobiData data, int which, int ticks) {
         Grip grip = GRIPS.get(player.getUUID());
-        if (grip == null || !grip.body.isAlive() || grip.body.level() != player.level() || grip.body.distanceTo(player) > REACH + 2.5 + grip.body.getBbWidth()
+        double far = grip == null ? 0 : grip.body.distanceTo(player);
+        if (grip == null || !grip.body.isAlive() || grip.body.level() != player.level() || far > (ticks <= COMES ? CALLS + 4 : REACH + 2.5 + grip.body.getBbWidth())
                 || ticks % 10 == 0 && !data.tryConsumeChakra(HOLD_COST)) {
             return false;
         }
         ServerLevel level = player.serverLevel();
-        if (ticks % 5 == 0) {
+        if (ticks <= COMES && far > HAND + 0.6) {
+            comes(grip.body, player);
+        } else {
             hold(grip.body, player);
+        }
+        if (!CombatSystem.isStaggered(grip.body)) { // nothing they know gets them out of this hand
+            CombatSystem.stun(grip.body, WHOLE + 14 - Math.min(ticks, WHOLE));
+            RinneArts.pose(grip.body, "held", WHOLE + 10 - Math.min(ticks, WHOLE));
         }
         if (ticks % 18 == 4) { // two hearts, faster and faster
             RinneArts.sound(level, grip.body.position(), NoirmSounds.RINNE_HEART.get(), 0.9f, 0.85f + 0.5f * ticks / WHOLE);
