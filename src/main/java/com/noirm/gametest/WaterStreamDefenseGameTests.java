@@ -340,6 +340,8 @@ public final class WaterStreamDefenseGameTests {
     public static void aFightingNinjaNeverLaysTheStoneAtAir(GameTestHelper helper) {
         SparringNinja ws = steady(fighter(helper, "water_stream", 1.5f, 0.5f));
         SparringNinja foe = steady(ninja(helper, "basic", 1.5f, 1.9f)); // stands there, never swings
+        foe.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(400); // four good blows end one of 40
+        foe.setHealth(foe.getMaxHealth());
         face(ws, foe);
         ws.setTarget(foe);
         CombatState state = CombatStates.get(ws);

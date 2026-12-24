@@ -122,17 +122,26 @@ public final class EyeMarks {
 
     /** Open eyes shine where it's dark; {@code opening} flares them. */
     public static void glow(PoseStack stack, MultiBufferSource buffers, float x, float y, int color, int light, float opening) {
+        glow(stack, buffers, x, y, color, light, opening, -1, 0.20f, 0f);
+    }
+
+    /** Light of their own even by day, {@code base} strong, {@code wide} further than other eyes shine. */
+    public static void shine(PoseStack stack, MultiBufferSource buffers, float x, float y, int color, int light, float opening, boolean both, float base, float wide) {
+        glow(stack, buffers, x, y, color, light, opening, both ? -1 : 1, base, wide);
+    }
+
+    private static void glow(PoseStack stack, MultiBufferSource buffers, float x, float y, int color, int light, float opening, int from, float base, float wide) {
         float sky = LightTexture.sky(light) / 15f, block = LightTexture.block(light) / 15f;
         var level = net.minecraft.client.Minecraft.getInstance().level;
         float day = level == null ? 1f : level.getSkyDarken(1f);
         float dark = 1f - Math.max(block, sky * day);
-        float strength = Mth.clamp(0.12f + 0.75f * dark + 0.9f * (1f - opening) * Math.min(1f, opening * 6f), 0f, 1f);
-        float r = 1.15f + 1.1f * dark + 1.6f * (1f - opening);
+        float strength = Mth.clamp(base + 0.80f * dark + 0.9f * (1f - opening) * Math.min(1f, opening * 6f), 0f, 1f);
+        float r = 1.15f + wide + (1.1f + wide) * dark + 1.6f * (1f - opening);
         Matrix4f pose = stack.last().pose();
         Matrix3f normal = stack.last().normal();
         VertexConsumer out = buffers.getBuffer(GLOW);
         int red = (int) ((color >> 16 & 0xFF) * strength), green = (int) ((color >> 8 & 0xFF) * strength), blue = (int) ((color & 0xFF) * strength);
-        for (int side = -1; side <= 1; side += 2) {
+        for (int side = from; side <= 1; side += 2) {
             float[][] at = {{-1.5f * r, -r, 0, 0}, {-1.5f * r, r, 0, 1}, {1.5f * r, r, 1, 1}, {1.5f * r, -r, 1, 0}};
             for (float[] p : at) {
                 out.vertex(pose, (side * x + p[0]) / 16f, (y + p[1]) / 16f, -4.35f / 16f).color(red, green, blue, 255).uv(p[2], p[3])

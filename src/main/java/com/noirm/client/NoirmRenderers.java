@@ -27,6 +27,15 @@ public final class NoirmRenderers {
         event.registerEntityRenderer(NoirmEntities.TRAINING_DUMMY.get(), TrainingDummyRenderer::new);
         event.registerEntityRenderer(NoirmEntities.EYE_CROW.get(), com.noirm.client.eyes.EyeCrowRenderer::new);
         event.registerEntityRenderer(com.noirm.regent.Ash.FALLING_STAR.get(), com.noirm.client.eyes.FallingStarRenderer::new);
+        event.registerEntityRenderer(com.noirm.rinnegan.RinneThings.LITTLE_MOON.get(), com.noirm.client.rinnegan.LittleMoonRenderer::new);
+        event.registerEntityRenderer(com.noirm.rinnegan.RinneThings.BEAST.get(), com.noirm.client.rinnegan.WheelBeastRenderer::new);
+        event.registerEntityRenderer(com.noirm.rinnegan.RinneThings.BELL.get(), com.noirm.client.rinnegan.RinneBellRenderer::new);
+        event.registerEntityRenderer(com.noirm.rinnegan.RinneThings.DOOR.get(), com.noirm.client.rinnegan.DoorRenderer::new);
+        event.registerEntityRenderer(com.noirm.rinnegan.RinneThings.ROD.get(), com.noirm.client.rinnegan.RodRenderer::new);
+        event.registerEntityRenderer(com.noirm.rinnegan.RinneThings.HUSK.get(), NoopRenderer::new); // drawn by HuskView, as one picture
+        event.registerEntityRenderer(com.noirm.rinnegan.RinneThings.BREATH.get(), NoopRenderer::new);
+        event.registerEntityRenderer(com.noirm.rinnegan.RinneThings.STAR.get(), NoopRenderer::new); // StarView
+        event.registerEntityRenderer(com.noirm.rinnegan.RinneThings.SHADE.get(), NoopRenderer::new); // ShadeView
         event.registerEntityRenderer(NoirmEntities.TAILED_BEAST.get(), TailedBeastRenderer::new);
         event.registerEntityRenderer(NoirmEntities.VILLAGE_MERCHANT.get(), VillageMerchantRenderer::new);
         event.registerEntityRenderer(NoirmEntities.MYOBOKU_TOAD.get(), com.noirm.client.toad.ToadRenderer::new);

@@ -38,7 +38,10 @@ public final class NinjaLook {
     /** Fixed looks (every seed decodes the same), for masters ({@code data/noirm/masters/}). */
     public static final List<String> FIXED_FOLDERS = List.of("taijutsu_master", "sage_hermit", "ninjutsu_scholar", "medic", "copy_ninja", "toad_sage", "snake_sannin", "medic_spy", "zabuza",
             "human_monster", "silver_fang", "void_master", "aburame_head",
-            "itachi", "shisui", "obito", "madara", "izuna", "fugaku", "obito_bare", "ash_regent");
+            "itachi", "shisui", "obito", "madara", "izuna", "fugaku", "obito_bare", "ash_regent",
+            "nagato", "wheel_stranger");
+    /** Not a clan and not one look either: each seed is somebody else, all dressed alike (the six bodies of {@code rinnegan/RinneNpcs}). */
+    public static final String SHROUD = "shroud";
     /** Decoding order: changing it changes every ninja's look. */
     public static final List<String> FIELDS = List.of("skin", "hair_style", "hair_color", "eyes", "eye_color", "brows",
             "shirt", "shirt_color", "pants", "pants_color", "wraps", "mark", "accessory", "accessory_color");
@@ -78,7 +81,7 @@ public final class NinjaLook {
     // ---------------------------------------------------------------- keys
 
     public static String folderFor(String clanId) {
-        return FOLDERS.contains(clanId) || FIXED_FOLDERS.contains(clanId) ? clanId : "generic";
+        return FOLDERS.contains(clanId) || FIXED_FOLDERS.contains(clanId) || SHROUD.equals(clanId) ? clanId : "generic";
     }
 
     public static String key(String folder, long seed) {
@@ -105,6 +108,12 @@ public final class NinjaLook {
             return false;
         }
         return !folder.equals("generic") || (seed(key) >>> 48) == (clanId.hashCode() & 0xFFFF);
+    }
+
+    /** A face that belongs to one person (or to the buried): no clan's look replaces it, also not when they are loaded again. */
+    public static boolean ownFace(String key) {
+        String folder = folder(key);
+        return FIXED_FOLDERS.contains(folder) || SHROUD.equals(folder);
     }
 
     public static String folder(String key) {

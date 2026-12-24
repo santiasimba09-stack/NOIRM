@@ -1,6 +1,7 @@
 package com.noirm.client.giant;
 
 import org.joml.Matrix4f;
+import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
 import java.util.Arrays;
@@ -14,6 +15,8 @@ public final class Rig {
     final GiantMesh mesh;
     private final float[] turn, move, size;
     private final Matrix4f[] places;
+    /** Where a bone has been pointed before its own turn; mostly nowhere. */
+    private final Quaternionf[] aims;
 
     public Rig(GiantMesh mesh) {
         this.mesh = mesh;
@@ -22,6 +25,7 @@ public final class Rig {
         move = new float[n * 3];
         size = new float[n];
         places = new Matrix4f[n];
+        aims = new Quaternionf[n];
         for (int i = 0; i < n; i++) {
             places[i] = new Matrix4f();
         }
@@ -31,6 +35,7 @@ public final class Rig {
         Arrays.fill(turn, 0);
         Arrays.fill(move, 0);
         Arrays.fill(size, 1);
+        Arrays.fill(aims, null);
     }
 
     public int bone(String name) {
@@ -58,6 +63,11 @@ public final class Rig {
         size[bone] *= by;
     }
 
+    /** Points {@code bone}, from how it lies at rest, before any other turn of its own; null: not. */
+    public void aim(int bone, Quaternionf way) {
+        aims[bone] = way;
+    }
+
     public float turnX(int bone) {
         return turn[bone * 3];
     }
@@ -67,8 +77,11 @@ public final class Rig {
         for (int i = 0; i < places.length; i++) {
             int o = i * 3;
             places[i].set(mesh.parent[i] < 0 ? root : places[mesh.parent[i]])
-                    .translate(p[o] + move[o], p[o + 1] + move[o + 1], p[o + 2] + move[o + 2])
-                    .rotateZ(turn[o + 2]).rotateY(turn[o + 1]).rotateX(turn[o])
+                    .translate(p[o] + move[o], p[o + 1] + move[o + 1], p[o + 2] + move[o + 2]);
+            if (aims[i] != null) {
+                places[i].rotate(aims[i]);
+            }
+            places[i].rotateZ(turn[o + 2]).rotateY(turn[o + 1]).rotateX(turn[o])
                     .scale(size[i])
                     .translate(-p[o], -p[o + 1], -p[o + 2]);
         }

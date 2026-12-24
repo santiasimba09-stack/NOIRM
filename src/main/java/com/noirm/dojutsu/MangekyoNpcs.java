@@ -149,6 +149,7 @@ public final class MangekyoNpcs {
             ninja.setSharinganStage(stage);
         }
         int look = blind ? 0 : Mangekyo.look(Math.floorMod(tag.getInt("Pattern"), Mangekyo.PATTERNS), isEternal(ninja) ? tag.getInt("Donor") : -1);
+        look |= com.noirm.rinnegan.RinneNpcs.look(ninja); // the rings lie over it
         if (ninja.mangekyoLook() != look) {
             ninja.setMangekyoLook(look);
         }

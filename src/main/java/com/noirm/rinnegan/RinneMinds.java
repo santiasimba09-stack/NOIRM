@@ -1,0 +1,338 @@
+package com.noirm.rinnegan;
+
+import com.noirm.Noirm;
+import com.noirm.combat.CombatSystem;
+import com.noirm.entity.SparringNinja;
+import com.noirm.genjutsu.GazePower;
+import com.noirm.jutsu.JutsuData;
+import com.noirm.jutsu.JutsuDefinition;
+import com.noirm.jutsu.JutsuEffects;
+import com.noirm.mission.MissionTemplates;
+import com.noirm.mission.Missions;
+import com.noirm.network.NoirmNetwork;
+import com.noirm.player.ShinobiCapability;
+import com.noirm.player.ShinobiData;
+import com.noirm.sound.NoirmSounds;
+import com.noirm.vfx.Vfx;
+import com.noirm.world.village.BuiltVillages;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.npc.AbstractVillager;
+import net.minecraft.world.entity.npc.Villager;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.phys.Vec3;
+import net.minecraftforge.event.entity.living.LivingHurtEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
+
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+
+/**
+ * The path of People. A hand on somebody's head reads them like a page: who they are, what they do best, where they come from, and
+ * after four seconds something they never told anybody. A hand on their chest pulls: after four seconds what makes them alive is on
+ * the outside, and it doesn't go back in. The great ones tear themselves free, but not whole.
+ */
+@Mod.EventBusSubscriber(modid = Noirm.MOD_ID)
+public final class RinneMinds implements PathArt {
+    /** Four seconds, one line of the page for each. */
+    static final int SECOND = 20, WHOLE = 80;
+    static final double REACH = 4.6;
+    private static final float READ_COST = 15f, SOUL_COST = 40f, HOLD_COST = 3f;
+    static final int READ_REST = 60, SOUL_REST = 300;
+    /** What a great one loses, and what is left of blows between a reader and whoever they have read. */
+    static final float GREAT_LOSS = 1f / 3f, KNOWS = 1.25f, KNOWN = 0.75f;
+
+    private static final class Grip {
+        final LivingEntity body;
+        final int which;
+        final List<Component> lines;
+        int told;
+
+        Grip(LivingEntity body, int which, List<Component> lines) {
+            this.body = body;
+            this.which = which;
+            this.lines = lines;
+        }
+    }
+
+    private static final Map<UUID, Grip> GRIPS = new HashMap<>();
+    /** Whom somebody has read to the end. */
+    private static final Map<LivingEntity, List<UUID>> READ = Rinnegan.bodies();
+
+    // ---------------------------------------------------------------- the keys
+
+    @Override
+    public boolean press(ServerPlayer player, ShinobiData data, int which) {
+        LivingEntity body = RinneArts.looked(player, REACH);
+        if (body == null) {
+            Rinnegan.tell(player, "message.noirm.rinnegan.nobody");
+            return false;
+        }
+        if (!data.tryConsumeChakra(which == 0 ? READ_COST : SOUL_COST)) {
+            Rinnegan.tell(player, "message.noirm.no_chakra");
+            return false;
+        }
+        GRIPS.put(player.getUUID(), new Grip(body, which, which == 0 ? think(player, body) : List.of()));
+        ServerLevel level = player.serverLevel();
+        RinneArts.pose(player, which == 0 ? "read" : "soul", WHOLE + 10);
+        CombatSystem.stun(body, WHOLE + 14);
+        RinneArts.pose(body, "held", WHOLE + 10); // (after the stun, whose own pose it takes the place of)
+        hold(body, player);
+        if (which == 0) {
+            RinneArts.sound(level, body.position(), NoirmSounds.RINNE_TURN.get(), 0.7f, 1.3f);
+            NoirmNetwork.sendToPlayer(player, new RinnePackets.Mind(body.getId(), List.of(), false));
+        } else {
+            RinneArts.sound(level, body.position(), NoirmSounds.RINNE_SOUL.get(), 1.5f, 1f);
+            Rinnegan.near(level, body.position(), 96, new RinnePackets.Soul(body.getId(), player.getId(), RinnePackets.Soul.PULLS));
+        }
+        return true;
+    }
+
+    /** They can't move, and look at whoever has them. */
+    private static void hold(LivingEntity body, LivingEntity by) {
+        body.setDeltaMovement(0, Math.min(0, body.getDeltaMovement().y), 0);
+        Vec3 to = by.position().subtract(body.position());
+        body.setYRot((float) Math.toDegrees(Mth.atan2(-to.x, to.z)));
+        body.setYHeadRot(body.getYRot());
+    }
+
+    @Override
+    public boolean hold(ServerPlayer player, ShinobiData data, int which, int ticks) {
+        Grip grip = GRIPS.get(player.getUUID());
+        if (grip == null || !grip.body.isAlive() || grip.body.level() != player.level() || grip.body.distanceTo(player) > REACH + 2.5 + grip.body.getBbWidth()
+                || ticks % 10 == 0 && !data.tryConsumeChakra(HOLD_COST)) {
+            return false;
+        }
+        ServerLevel level = player.serverLevel();
+        if (ticks % 5 == 0) {
+            hold(grip.body, player);
+        }
+        if (ticks % 18 == 4) { // two hearts, faster and faster
+            RinneArts.sound(level, grip.body.position(), NoirmSounds.RINNE_HEART.get(), 0.9f, 0.85f + 0.5f * ticks / WHOLE);
+        }
+        if (which == 0) {
+            if (ticks % SECOND == 0 && grip.told < grip.lines.size()) {
+                grip.told++;
+                RinneArts.sound(level, grip.body.position(), NoirmSounds.RINNE_BRUSH.get(), 1.1f, 0.95f + 0.05f * grip.told);
+                NoirmNetwork.sendToPlayer(player, new RinnePackets.Mind(grip.body.getId(), List.copyOf(grip.lines.subList(0, grip.told)), false));
+            }
+        } else if (ticks % 10 == 0) {
+            Rinnegan.ripple(level, grip.body.getBoundingBox().getCenter(), 2.6f, 0.2f, 9, 0.35f + 0.5f * ticks / WHOLE, 0.4f, RinnePath.HUMAN.color(), 0);
+        }
+        return ticks < WHOLE;
+    }
+
+    @Override
+    public void release(ServerPlayer player, ShinobiData data, int which, int ticks) {
+        Grip grip = GRIPS.remove(player.getUUID());
+        if (grip == null) {
+            return;
+        }
+        boolean whole = ticks >= WHOLE && grip.body.isAlive();
+        CombatSystem.clearStun(grip.body);
+        if (which == 0) {
+            NoirmNetwork.sendToPlayer(player, new RinnePackets.Mind(grip.body.getId(), List.copyOf(grip.lines.subList(0, grip.told)), true));
+            RinneArts.pose(player, "rest", 8);
+            if (whole) {
+                read(player, grip.body);
+            }
+            RinneArts.pose(grip.body, "rest", 8);
+            CombatSystem.stun(grip.body, whole ? 24 : 8);
+            RinneArts.spent(player, data, RinnePath.HUMAN, 0, whole ? READ_REST : 20, whole ? 3 : 1);
+        } else {
+            Rinnegan.near(player.serverLevel(), grip.body.position(), 96, new RinnePackets.Soul(grip.body.getId(), player.getId(), whole && !GazePower.fortress(grip.body) ? RinnePackets.Soul.OUT : RinnePackets.Soul.BACK));
+            if (whole) {
+                tear(player, grip.body);
+            } else {
+                RinneArts.pose(player, "rest", 8);
+                RinneArts.pose(grip.body, "rest", 8);
+                CombatSystem.stun(grip.body, 10 + ticks / 4);
+            }
+            RinneArts.spent(player, data, RinnePath.HUMAN, 1, whole ? SOUL_REST : 80, whole ? 4 : 1);
+        }
+    }
+
+    @Override
+    public void drop(ServerPlayer player, int which) {
+        Grip grip = GRIPS.remove(player.getUUID());
+        if (grip == null) {
+            return;
+        }
+        if (which == 0) {
+            NoirmNetwork.sendToPlayer(player, new RinnePackets.Mind(grip.body.getId(), List.copyOf(grip.lines.subList(0, grip.told)), true));
+        } else {
+            Rinnegan.near(player.serverLevel(), grip.body.position(), 96, new RinnePackets.Soul(grip.body.getId(), player.getId(), RinnePackets.Soul.BACK));
+        }
+        CombatSystem.clearStun(grip.body);
+        RinneArts.pose(grip.body, "rest", 8);
+    }
+
+    @Override
+    public boolean firm(int which, int ticks) {
+        return true;
+    }
+
+    @Override
+    public void forget(ServerPlayer player) {
+        GRIPS.remove(player.getUUID());
+    }
+
+    // ---------------------------------------------------------------- the soul
+
+    /** It is out. Whoever is great enough tears loose, and leaves a third of themselves behind. */
+    public static void tear(LivingEntity by, LivingEntity body) {
+        ServerLevel level = (ServerLevel) by.level();
+        Vec3 heart = body.getBoundingBox().getCenter();
+        Rinnegan.ripple(level, heart, 0.3f, 14f, 16, 1.2f, 1f, RinnePath.HUMAN.color(), 0);
+        RinneArts.sound(level, heart, NoirmSounds.RINNE_PULL.get(), 1.5f, 0.7f);
+        if (GazePower.fortress(body)) {
+            JutsuEffects.hit(by, body, body.getMaxHealth() * GREAT_LOSS, 0f, 60f, 0, Vec3.ZERO);
+            Vec3 off = by.position().subtract(body.position()).multiply(1, 0, 1).normalize();
+            by.setDeltaMovement(off.scale(1.3).add(0, 0.45, 0));
+            by.hurtMarked = true;
+            CombatSystem.stun(by, 14);
+            RinneArts.pose(body, "rest", 8);
+            if (by instanceof Player player) {
+                Rinnegan.tell(player, "message.noirm.rinnegan.soul_third", body.getDisplayName());
+            }
+            return;
+        }
+        float had = RinneBell.drain(body, 1f);
+        body.setHealth(Math.min(body.getHealth(), 0.5f)); // nothing is torn: they only stop
+        JutsuEffects.hit(by, body, 2f, 0f, 0f, 0, Vec3.ZERO);
+        if (body.isAlive()) { // something kept them (a totem, a last stand)
+            CombatSystem.stun(body, 60);
+            return;
+        }
+        Vfx.burst(level, Vfx.spark(0xCFE8FF, 0.12f, 24), heart, 24, body.getBbWidth() * 0.5, 0.08);
+        by.heal(by.getMaxHealth() * 0.2f);
+        if (by instanceof ServerPlayer player) {
+            ShinobiCapability.get(player).ifPresent(data -> data.setChakra(data.getChakra() + data.getMaxChakra() * (0.1f + 0.3f * had)));
+        }
+    }
+
+    // ---------------------------------------------------------------- the page
+
+    /** They have no secrets from {@code by} any more: neither do their blows. */
+    public static void read(LivingEntity by, LivingEntity body) {
+        List<UUID> readers = READ.computeIfAbsent(body, b -> new ArrayList<>());
+        if (!readers.contains(by.getUUID())) {
+            readers.add(by.getUUID());
+        }
+    }
+
+    public static boolean hasRead(LivingEntity by, LivingEntity body) {
+        List<UUID> readers = READ.isEmpty() ? null : READ.get(body);
+        return readers != null && readers.contains(by.getUUID());
+    }
+
+    @SubscribeEvent
+    public static void nothingNew(LivingHurtEvent event) {
+        if (READ.isEmpty() || !(event.getSource().getEntity() instanceof LivingEntity by) || by.level().isClientSide) {
+            return;
+        }
+        if (hasRead(by, event.getEntity())) {
+            event.setAmount(event.getAmount() * KNOWS);
+        } else if (hasRead(event.getEntity(), by)) {
+            event.setAmount(event.getAmount() * KNOWN);
+        }
+    }
+
+    /** What a hand on {@code body}'s head finds, in four lines; the last is a secret, and may be somewhere to go. */
+    static List<Component> think(ServerPlayer reader, LivingEntity body) {
+        RandomSource same = RandomSource.create(body.getUUID().getLeastSignificantBits()); // the same body has the same secret every time
+        List<Component> lines = new ArrayList<>();
+        if (body instanceof SparringNinja ninja) {
+            lines.add(ninja.clanId().isEmpty() ? line("who", ninja.getDisplayName()) : line("who_clan", ninja.getDisplayName(), clan(ninja.clanId())));
+            lines.add(best(ninja.knownJutsu()));
+            lines.add(home(reader, ninja, ninja.hasRestriction() ? ninja.getRestrictCenter() : null));
+            lines.add(secret(reader, ninja, same));
+        } else if (body instanceof Player other) {
+            ShinobiData data = ShinobiCapability.get(other).orElse(null);
+            String clan = data == null || !data.identity().isAssigned() ? "" : data.identity().clanId();
+            lines.add(clan.isEmpty() ? line("who", other.getDisplayName()) : line("who_clan", other.getDisplayName(), clan(clan)));
+            lines.add(data == null ? line("no_jutsu") : best(data.jutsu().known()));
+            BlockPos bed = other instanceof ServerPlayer there ? there.getRespawnPosition() : null;
+            lines.add(bed == null ? line("no_home") : where("sleeps", reader, bed));
+            lines.add(line("life", Mth.ceil(other.getHealth()), data == null ? 0 : Math.round(data.getChakra())));
+        } else if (body instanceof AbstractVillager villager) {
+            lines.add(line("who", villager.getDisplayName()));
+            lines.add(villager instanceof Villager one && one.getVillagerData().getLevel() > 2 ? line("trade_good") : line("trade_new"));
+            lines.add(home(reader, villager, null));
+            lines.add(line("villager_" + same.nextInt(5)));
+        } else {
+            lines.add(line("who", body.getDisplayName()));
+            lines.add(line("beast_life", Mth.ceil(body.getHealth()), Mth.ceil(body.getMaxHealth())));
+            lines.add(line("beast_" + same.nextInt(5)));
+            lines.add(line("beast_last"));
+        }
+        return lines;
+    }
+
+    private static Component line(String key, Object... args) {
+        return Component.translatable("mind.noirm." + key, args);
+    }
+
+    private static Component clan(String id) {
+        String clan = id.substring(id.indexOf(':') + 1);
+        return Component.translatableWithFallback("clan.noirm." + clan, clan.isEmpty() ? clan : Character.toUpperCase(clan.charAt(0)) + clan.substring(1));
+    }
+
+    private static Component best(Collection<ResourceLocation> known) {
+        ResourceLocation best = null;
+        float most = -1;
+        for (ResourceLocation id : known) {
+            JutsuDefinition def = JutsuData.get(id);
+            if (def != null) {
+                float worth = "DCBAS".indexOf(def.rank().isEmpty() ? 'D' : def.rank().charAt(0)) * 1000 + def.chakraCost();
+                if (worth > most) {
+                    most = worth;
+                    best = id;
+                }
+            }
+        }
+        return best == null ? line("no_jutsu") : line("best", com.noirm.dojutsu.Sharingan.jutsuName(best));
+    }
+
+    private static Component home(ServerPlayer reader, LivingEntity body, BlockPos known) {
+        BuiltVillages.Entry village = BuiltVillages.of(reader.serverLevel()).nearest(known == null ? body.blockPosition() : known, 1200);
+        BlockPos at = known != null ? known : village == null ? null : village.centre();
+        return at == null ? line("no_home") : where("home", reader, at);
+    }
+
+    private static Component where(String key, ServerPlayer reader, BlockPos at) {
+        double x = at.getX() - reader.getX(), z = at.getZ() - reader.getZ();
+        int far = (int) Math.round(Math.sqrt(x * x + z * z)), way = Math.floorMod(Math.round((float) Math.toDegrees(Mth.atan2(x, -z)) / 45f), 8);
+        return far < 24 ? line(key + "_here") : line(key, far, Component.translatable("mind.noirm.way." + way));
+    }
+
+    /** Something they never told anybody. A ninja's may be worth going there. */
+    private static Component secret(ServerPlayer reader, SparringNinja ninja, RandomSource same) {
+        if (!hasRead(reader, ninja)) {
+            String[] at = same.nextBoolean() ? new String[] {"b_ruins_scroll", "c_stolen_scroll"} : new String[] {"b_rogue_band", "c_rogue_hunt"};
+            for (String one : at) {
+                ResourceLocation id = Noirm.id(one);
+                if (MissionTemplates.get(id) != null && Missions.blocker(reader, MissionTemplates.get(id)) == null) {
+                    RinneClock.later(reader.serverLevel(), WHOLE, () -> {
+                        if (hasRead(reader, ninja)) { // only what was read to the end
+                            Missions.accept(reader, id, reader.blockPosition());
+                        }
+                    });
+                    return line(one.endsWith("scroll") ? "secret_scroll" : "secret_band");
+                }
+            }
+        }
+        return line("ninja_" + same.nextInt(8));
+    }
+}

@@ -1506,6 +1506,10 @@ public final class CombatSystem {
             hits++;
         }
         com.noirm.aburame.Swarms.meleeSweep(attacker, range, hit.damage()); // a swing thins any enemy swarm in its path
+        if (hit.damage() > 0) { // bronze is no body, but it can be struck
+            com.noirm.rinnegan.RinneBell.swing(attacker, range, (hit.damage() * Perception.damageMultiplier(attacker) + weaponDamage(attacker, null, hit.damage()))
+                    * FightCore.damage(state));
+        }
         if (hits > 0 && sweeping > 0 && attacker.level() instanceof net.minecraft.server.level.ServerLevel level) {
             Vec3 front = attacker.position().add(Vec3.directionFromRotation(0, attacker.getYHeadRot()).scale(1.2))
                     .add(0, attacker.getBbHeight() * 0.55, 0);
@@ -1524,6 +1528,9 @@ public final class CombatSystem {
         }
         if (Scenes.inScene(target)) {
             return; // in a paired scene: out of reach
+        }
+        if (com.noirm.rinnegan.RinneArms.catches(target, attacker)) {
+            return; // one of the Warriors' arms was watching
         }
         CombatState targetState = CombatStates.get(target);
         if (strongMeet(attacker, attackerState, target, targetState)) {
@@ -2114,7 +2121,7 @@ public final class CombatSystem {
     }
 
     private static void stagger(LivingEntity entity, CombatState state, int ticks) {
-        if (ticks <= 0) {
+        if (ticks <= 0 || com.noirm.rinnegan.RinneArts.firm(entity)) {
             return;
         }
         if (state.phase == CombatPhase.STAGGER && state.phaseLength - state.phaseTime >= ticks) {

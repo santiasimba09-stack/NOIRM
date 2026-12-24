@@ -237,6 +237,12 @@ public final class MindGameTests {
         ShinobiData d = ProgressGameTests.data(p);
         ServerLevel level = helper.getLevel();
         BlockPos at = p.blockPosition();
+        // the tests stand underground in a real world: whatever water runs there by itself is not this test's
+        for (BlockPos p2 : BlockPos.betweenClosed(at.offset(-MindWays.FALLS_REACH - 1, -2, -MindWays.FALLS_REACH - 1), at.offset(MindWays.FALLS_REACH + 1, 9, MindWays.FALLS_REACH + 1))) {
+            if (!level.getFluidState(p2).isEmpty()) {
+                level.setBlock(p2, Blocks.STONE.defaultBlockState(), 2);
+            }
+        }
         helper.assertFalse(MindWays.nearFalls(level, at), "no falls here");
         helper.assertTrue(MindWays.doorSeconds(p, d, false) == MindWays.ALONE_SECONDS, "alone: 3 minutes");
         BlockPos col = at.offset(2, 0, 0);

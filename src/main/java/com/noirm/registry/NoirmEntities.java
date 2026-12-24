@@ -162,6 +162,7 @@ public final class NoirmEntities {
         event.put(TAILED_BEAST.get(), TailedBeast.createAttributes().build());
         event.put(VILLAGE_MERCHANT.get(), com.noirm.entity.VillageMerchant.createAttributes().build());
         event.put(MYOBOKU_TOAD.get(), com.noirm.summon.Toad.createAttributes().build());
+        event.put(com.noirm.rinnegan.RinneThings.BEAST.get(), com.noirm.rinnegan.RinneBeast.createAttributes().build());
         event.put(SNAKE.get(), com.noirm.orochimaru.Snake.createAttributes().build());
         event.put(NATURE_SPIRIT.get(), com.noirm.senjutsu.NatureSpirit.createAttributes().build());
     }

@@ -88,8 +88,13 @@ public class FallingStarRenderer extends EntityRenderer<FallingStar> {
         out.vertex(m, p.x * size, p.y * size, p.z * size).color(colour >> 16 & 0xFF, colour >> 8 & 0xFF, colour & 0xFF, 255).endVertex();
     }
 
+    /** Fire as light, and as colour (against a bright sky light alone goes white). */
+    public static RenderType flameType(boolean light) {
+        return light ? Fire.FLAME : Fire.SHADE;
+    }
+
     /** A sleeve of fire round it, open behind: tongues of uneven length that never stand still. */
-    private static void coat(VertexConsumer out, Matrix4f m, Vector3f dir, float size, float time, float wide, float length, int colour, float strong, float off) {
+    public static void coat(VertexConsumer out, Matrix4f m, Vector3f dir, float size, float time, float wide, float length, int colour, float strong, float off) {
         Vector3f side = Math.abs(dir.y) > 0.95f ? new Vector3f(1, 0, 0) : new Vector3f(0, 1, 0).cross(dir).normalize(), up = new Vector3f(dir).cross(side);
         float[][] ring = new float[ROWS + 1][SIDES * 4];
         for (int r = 0; r <= ROWS; r++) {

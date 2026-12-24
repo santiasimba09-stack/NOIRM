@@ -185,6 +185,21 @@ public final class HumanoidAnimator {
         return action != null && player.level().getGameTime() - action.startedAt <= action.ticks + 3;
     }
 
+    /** The Rinnegan's gestures (rinne_*) are made with bare hands, straight at what is looked at. */
+    public static boolean inRinneGesture(Player player) {
+        PlayerAction action = PLAYER_ACTIONS.get(player.getId());
+        return action != null && action.id.contains("rinne_") && player.level().getGameTime() - action.startedAt <= action.ticks;
+    }
+
+    /** During one, the body turns to where the head looks (standing still, the game lets it stay up to 50 degrees behind). Once a tick. */
+    public static void turnToGestures(net.minecraft.world.level.Level level) {
+        for (Integer id : PLAYER_ACTIONS.keySet()) {
+            if (level.getEntity(id) instanceof Player player && inRinneGesture(player)) {
+                player.yBodyRot = net.minecraft.util.Mth.rotLerp(0.45f, player.yBodyRot, player.yHeadRot);
+            }
+        }
+    }
+
     /** How strongly the stance is held (0 = not fighting). */
     public static float stanceWeight(LivingEntity entity) {
         State state = STATES.get(entity);
@@ -202,6 +217,8 @@ public final class HumanoidAnimator {
         float blendIn = -1f; // > 0: this play fades in over that many ticks (a copied move), over the animation's own
         float releasedWeight = -1f;
         float releasedAt;
+        /** What somebody else does to this body (its soul drawn out of its head): the plain stagger gives way to it. */
+        boolean held;
 
         Playing(KeyframeAnimation animation, float start, float duration) {
             this.animation = animation;
@@ -504,6 +521,7 @@ public final class HumanoidAnimator {
                     state.previous = state.current;
                 }
                 state.current = new Playing(animation, clock, in.actionTicks());
+                state.current.held = in.action().endsWith(":rinne_held");
                 int blend = 0;
                 if (entity instanceof SparringNinja ninja) {
                     blend = ninja.animationBlend();
@@ -826,7 +844,7 @@ public final class HumanoidAnimator {
             pose.blend(state.guard != null ? state.guardPose : GUARD, state.guardWeight);
         }
         pose.blend(state.legacy, state.legacyWeight);
-        pose.blend(STAGGER, state.staggerWeight);
+        pose.blend(STAGGER, state.current != null && state.current.held ? state.staggerWeight * (1f - state.currentWeight) : state.staggerWeight);
         pose.blend(ARMS_HANG, state.hangWeight);
         pose.blend(KNEELING, state.kneelWeight);
         pose.blend(HOLDS_HEAD, state.clutchWeight);

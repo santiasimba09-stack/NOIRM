@@ -136,6 +136,10 @@ public final class Downed {
             return; // nobody collapses in a dream: this death is undone where it is dreamt
         }
         DamageSource source = event.getSource();
+        if (com.noirm.rinnegan.SageGift.saves(player, source)) {
+            event.setCanceled(true); // somebody else was waiting for this
+            return;
+        }
         if (!active(player) || source.is(DamageTypeTags.BYPASSES_INVULNERABILITY) || isWounded(player)) {
             return; // /kill, the void, or down twice: a normal death
         }

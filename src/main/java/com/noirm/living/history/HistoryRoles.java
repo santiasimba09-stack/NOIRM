@@ -36,6 +36,7 @@ public final class HistoryRoles {
         if (NamedUchiha.ROLE.equals(e.role)) {
             NamedUchiha.ownClothes(ninja);
         }
+        com.noirm.rinnegan.RinneLegends.onSpawn(ninja, e);
     }
 
     /**

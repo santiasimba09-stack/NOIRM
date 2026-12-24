@@ -313,7 +313,7 @@ public final class Massacre {
             crows(level, who.position(), at);
             Vec3 behind = at.subtract(next.getLookAngle().multiply(1.2, 0, 1.2));
             who.teleportTo(behind.x, at.y, behind.z);
-            next.discard();
+            fell(next);
             n.taken++;
             snuff(level, g, 0, at);
             level.playSound(null, who.blockPosition(), SoundEvents.PHANTOM_FLAP, SoundSource.HOSTILE, 1f, 0.6f);
@@ -392,7 +392,7 @@ public final class Massacre {
                     player.addEffect(new MobEffectInstance(MobEffects.DARKNESS, 260, 0, false, false));
                     player.playNotifySound(NoirmSounds.SHARINGAN.get(), SoundSource.PLAYERS, 1f, 0.5f);
                     player.sendSystemMessage(Component.translatable("clan.noirm.hand.3").withStyle(ChatFormatting.RED, ChatFormatting.ITALIC));
-                    clan(level, g).forEach(SparringNinja::discard);
+                    clan(level, g).forEach(Massacre::fell);
                     end(level, g, player);
                     level.setDayTime((level.getDayTime() / 24000L) * 24000L + 23000L);
                     Standing.of(level).add(player, g.centre, 40, null);
@@ -428,17 +428,30 @@ public final class Massacre {
         WorldNews.post(level.getServer(), NewsTier.WORLD, by == null ? "clan.noirm.news.gone" : "clan.noirm.news.gone_by_order");
     }
 
+    /** Gone, without a fight; but the wheel remembers who it was. */
+    private static void fell(SparringNinja who) {
+        if (who.level() instanceof ServerLevel level) {
+            com.noirm.rinnegan.WheelDead.of(level.getServer()).remember(level, who, null);
+        }
+        who.discard();
+    }
+
+    /** Has somebody with the great eyes given them their life back? Then the quarters have people again. */
+    private static boolean back(SparringNinja who) {
+        return who.getPersistentData().getBoolean(com.noirm.rinnegan.RinneReturn.BACK);
+    }
+
     /** The empty quarters, once somebody comes near: lamps out, nobody home, everything where it was put down, and one child. */
     private static void empty(ServerLevel level, ClanGrounds.Grounds g) {
         if (level.players().stream().noneMatch(p -> g.near(p.blockPosition(), 80)) || !level.isPositionEntityTicking(g.centre)) {
             return;
         }
         ClanGrounds all = ClanGrounds.of(level);
-        clan(level, g).forEach(SparringNinja::discard);
+        clan(level, g).stream().filter(n -> !back(n)).forEach(Massacre::fell);
         for (ClanPeople.Part part : new ClanPeople.Part[] {ClanPeople.Part.HEAD_UCHIHA, ClanPeople.Part.CAPTAIN, ClanPeople.Part.CHILD_UCHIHA}) {
             SparringNinja body = ClanPeople.body(g, part);
-            if (body != null) {
-                body.discard();
+            if (body != null && !back(body)) {
+                fell(body);
             }
         }
         if (g.has("emptied")) {
@@ -495,7 +508,7 @@ public final class Massacre {
     @SubscribeEvent
     public static void nobodyComesBack(EntityJoinLevelEvent event) {
         if (event.loadedFromDisk() && event.getLevel() instanceof ServerLevel level && event.getEntity() instanceof SparringNinja n && n.isResident()
-                && n.clanId().equals(ClanGrounds.UCHIHA) && !n.getPersistentData().getBoolean(CLAN_CHILD)) {
+                && n.clanId().equals(ClanGrounds.UCHIHA) && !n.getPersistentData().getBoolean(CLAN_CHILD) && !back(n)) {
             ClanGrounds.Grounds g = ClanGrounds.of(level).nearest(ClanGrounds.UCHIHA, n.blockPosition(), WIDE);
             if (g != null && g.gone()) {
                 event.setCanceled(true);

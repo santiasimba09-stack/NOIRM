@@ -374,6 +374,7 @@ public final class JutsuCaster {
             player.displayClientMessage(named.describe(), true); // the seals, above the hotbar
         }
         float paid = player.getAbilities().instabuild ? 0f : cost;
+        com.noirm.rinnegan.Rinnegan.makeWay(player, data, id); // a Mangekyō's art needs its eye back from the rings
         if (def.cast() == CastType.TAP) {
             int seals = com.noirm.run.RunRules.sealless(player) || com.noirm.dojutsu.EyeFight.sameSeals(player, id) ? 0 // the Sealless gift: no seals at all
                     : com.noirm.master.MasterPerks.sealTicks(player, sealPhaseTicks(id, def)); // Swift Seals: faster hands
@@ -603,6 +604,7 @@ public final class JutsuCaster {
             flourish(caster, id, def);
             behavior.cast(context);
             com.noirm.aburame.Swarms.onJutsuCast(caster, def, power);
+            com.noirm.rinnegan.RinneBell.jutsu(caster, def.chakraCost());
             com.noirm.summon.ToadOil.onJutsuCast(caster, id, def);
         } finally {
             com.noirm.traits.HitNature.pop();
@@ -757,6 +759,7 @@ public final class JutsuCaster {
             }
             behavior.cast(context);
             com.noirm.aburame.Swarms.onJutsuCast(caster, def, power); // fire burns swarms, wind scatters them
+            com.noirm.rinnegan.RinneBell.jutsu(caster, def.chakraCost() * context.charge());
             Sharingan.onJutsuCast(caster, id);
             com.noirm.gifts.GiftRules.onJutsuCast(caster, id); // Photographic Memory (wave 3)
             com.noirm.master.ApprenticeEvents.onJutsuCast(caster, id); // lesson steps, homework, the master's eye
@@ -795,7 +798,7 @@ public final class JutsuCaster {
         if (Byakugan.armsHang(caster) && !def.quick() && !com.noirm.run.RunRules.sealless(caster)) {
             return Result.ARMS_HANG; // the arms' chakra points are closed: no hand seals
         }
-        if (Byakugan.isSealed(caster) || com.noirm.traits.PerkEffects.chakraSealed(caster)) {
+        if (Byakugan.isSealed(caster) || com.noirm.traits.PerkEffects.chakraSealed(caster) || com.noirm.rinnegan.RinneRods.silent(caster)) {
             return Result.SEALED;
         }
         if (!com.noirm.traits.ClanJutsu.allowed(caster, id)) {
@@ -916,6 +919,7 @@ public final class JutsuCaster {
             power *= beastBallScale(ninja.tails());
         }
         power *= com.noirm.senjutsu.SageMode.jutsuPowerMultiplier(caster); // nature energy behind every jutsu
+        power *= com.noirm.rinnegan.RinneHunger.strength(caster); // somebody else's chakra, past the brim
         power *= com.noirm.entity.ShadowClone.comboPower(caster, id); // a clone helping shape the Rasengan
         power *= com.noirm.traits.Perks.jutsuPowerMultiplier(caster, id, def); // clan blood, talents (genjutsu, medical, sealing)
         return power;
@@ -995,7 +999,7 @@ public final class JutsuCaster {
         }
         float gaze = Sharingan.GENJUTSU.equals(id) && com.noirm.dojutsu.TomoeTree.has(caster, com.noirm.dojutsu.EyeSkill.DEEP_GAZE)
                 ? com.noirm.dojutsu.TomoeTree.GENJUTSU_COST : 1f;
-        gaze *= com.noirm.dojutsu.EyeFight.twinCost(caster, id);
+        gaze *= com.noirm.dojutsu.EyeFight.twinCost(caster, id) * com.noirm.rinnegan.RinneRods.cost(caster);
         float cost = gaze * def.chakraCost() * (1.5f - 0.5f * affinity(caster, id, def)) * com.noirm.training.Supplementary.costMultiplier(caster);
         if (caster instanceof Player player) {
             ShinobiData data = ShinobiCapability.get(player).orElse(null);

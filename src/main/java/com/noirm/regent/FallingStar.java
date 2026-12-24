@@ -247,7 +247,7 @@ public class FallingStar extends Entity {
         });
         // blow: a strike on the falling rock itself, which has no guard
         stars.forEach(s -> s.hurt(level.damageSources().mobAttack(by), force));
-        return stars.size();
+        return stars.size() + com.noirm.rinnegan.RinneStar.meet(by, look, reach, force);
     }
 
     @Override

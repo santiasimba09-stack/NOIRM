@@ -49,7 +49,7 @@ public final class CombatEffects {
     }
 
     /** Plays {@code animation} on a player or a ninja (anything else has no such pose). */
-    static void play(LivingEntity entity, ResourceLocation animation, int ticks) {
+    public static void play(LivingEntity entity, ResourceLocation animation, int ticks) {
         if (entity instanceof Player) {
             NoirmNetwork.sendToTrackingAndSelf(entity, new PlayAnimation(entity.getId(), animation, ticks));
         } else if (entity instanceof CombatAnimated animated) {

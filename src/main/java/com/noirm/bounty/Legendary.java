@@ -82,7 +82,9 @@ public final class Legendary {
         /** Burning embers. */
         FIRE(Nature.FIRE, new String[] {"burning_widow", "smiling_ember", "ash_king"}),
         /** Dark smoke that clings to them. */
-        SHADOW(Nature.WIND, new String[] {"smoke_wraith", "ashen_shadow", "hollow_sun"});
+        SHADOW(Nature.WIND, new String[] {"smoke_wraith", "ashen_shadow", "hollow_sun"}),
+        /** Slow rings; the Rinnegan. Never rolled: only who is known to have it ({@code rinnegan/RinneLegends}). */
+        RINGS(null, new String[] {"rings.nagato"});
 
         public final Nature nature;
         public final String[] epithets;
@@ -248,6 +250,10 @@ public final class Legendary {
                 if (r.nextInt(5) == 0) {
                     level.sendParticles(ParticleTypes.LAVA, x, y + 0.6, z, 1, 0.3, 0.3, 0.3, 0);
                 }
+            }
+            case RINGS -> {
+                level.sendParticles(new DustParticleOptions(new Vector3f(0.70f, 0.62f, 1f), 1.1f), x, y + 0.9, z, 2, 0.4, 0.6, 0.4, 0);
+                level.sendParticles(ParticleTypes.ASH, x, y + 1.2, z, 3, 0.7, 0.8, 0.7, 0);
             }
             case SHADOW -> {
                 level.sendParticles(new DustParticleOptions(new Vector3f(0.05f, 0.05f, 0.07f), 2f), x, y + 0.8, z, 4, 0.4, 0.6, 0.4, 0);

@@ -40,6 +40,8 @@ public class SparringNinjaRenderer extends HumanoidMobRenderer<SparringNinja, Pl
         addLayer(new DrapeLayer<>(this)); // capes, robe skirts, collars, hoods, hats in 3D (gear/Drapes)
         addLayer(new EyeDecalLayer<>(this)); // the high-detail eyes
         addLayer(new HairLayer<>(this)); // 3D hair from their look
+        addLayer(new com.noirm.client.rinnegan.ArmsLayer<>(this)); // the Warriors' four other arms and two other faces (0.57.0)
+        addLayer(new com.noirm.client.rinnegan.HoardLayer<>(this)); // what the Hungry path has eaten, as rings round the arms (0.57.0)
         addLayer(new com.noirm.client.eyes.HyugaLayer<>(this)); // lion heads on the fists, the Gentle Gates' veins (0.56.0)
         addLayer(new com.noirm.client.vfx.CloakLayer<>(this)); // a jinchūriki's chakra cloak, the seal (wave 4)
     }

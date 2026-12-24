@@ -156,7 +156,7 @@ public final class MangekyoAbilities {
             message(caster, Component.translatable("message.noirm.mangekyo.tsukuyomi.looked_away", target.getDisplayName()));
             return;
         }
-        if (Mangekyo.isActive(target)) {
+        if (Mangekyo.isActive(target) || com.noirm.rinnegan.Rinnegan.isOpen(target)) {
             Vfx.burst(ctx.level(), Vfx.ring(0xD00010, 1.5f, 10), target.getEyePosition(), 1, 0, 0);
             message(caster, Component.translatable("message.noirm.genjutsu.resisted", target.getDisplayName()));
             Mangekyo.addStrain(caster, MangekyoAbility.TSUKUYOMI.strain() * 0.5f);

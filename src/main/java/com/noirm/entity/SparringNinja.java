@@ -791,7 +791,7 @@ public class SparringNinja extends PathfinderMob implements CombatStats, CombatL
         clanId = clan.id();
         blood = com.noirm.clan.Bloodline.NONE;
         entityData.set(CLAN_NAME, clan.name());
-        if (!NinjaLook.fits(entityData.get(SKIN), clan.id())) {
+        if (!NinjaLook.fits(entityData.get(SKIN), clan.id()) && !NinjaLook.ownFace(entityData.get(SKIN))) {
             entityData.set(SKIN, NinjaLook.random(clan.id(), getRandom()));
         }
         if (!level().isClientSide() && !(this instanceof ShadowClone)) com.noirm.gear.ClanOutfits.equip(this, clan, getRandom());
@@ -949,6 +949,7 @@ public class SparringNinja extends PathfinderMob implements CombatStats, CombatL
     @Override
     protected void registerGoals() {
         goalSelector.addGoal(0, new FloatGoal(this));
+        goalSelector.addGoal(0, new com.noirm.dojutsu.EyeFear.Run(this)); // eyes the whole world tells stories about
         goalSelector.addGoal(1, new NinjaFightGoal(this));
         goalSelector.addGoal(2, new NinjaThrowGoal(this)); // throwables from range, alongside the fight
         // Residents walk back home after a fight (does nothing for ninjas without a home).
@@ -995,6 +996,7 @@ public class SparringNinja extends PathfinderMob implements CombatStats, CombatL
         CombatState state = CombatStates.getIfPresent(target);
         return leader == null && !resident && !isYielded() && state != null && state.isCombatMode()
                 && !target.getUUID().equals(partedFrom) // they don't turn on the leader who let them go
+                && !com.noirm.dojutsu.EyeFear.daunted(this, target)
                 && com.noirm.world.wild.WildNinjas.mayChallenge(this); // most wild groups leave you be
     }
 

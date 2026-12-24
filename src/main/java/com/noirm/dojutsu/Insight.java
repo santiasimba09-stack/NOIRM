@@ -109,7 +109,7 @@ public final class Insight {
 
     static List<EyePackets.Reading> read(Player reader) {
         List<LivingEntity> bodies = new ArrayList<>(reader.level().getEntitiesOfClass(LivingEntity.class, reader.getBoundingBox().inflate(TomoeTree.has(reader, EyeSkill.TRUTH) ? TRUTH_RANGE : CHAKRA_RANGE),
-                e -> e != reader && e.isAlive() && !e.isSpectator() && (e instanceof SparringNinja || e instanceof Player)
+                e -> e != reader && e.isAlive() && !e.isSpectator() && (e instanceof SparringNinja one && (one.mangekyoLook() & com.noirm.rinnegan.RinneSix.DRIVEN) == 0 || e instanceof Player)
                         && !HiddenMist.hidden(reader, e))); // the Hidden Mist blinds the Sharingan too (canon: chakra fills it)
         bodies.sort(java.util.Comparator.comparingDouble(e -> e.distanceToSqr(reader)));
         boolean levels = TomoeTree.has(reader, EyeSkill.CHAKRA_LEVEL);

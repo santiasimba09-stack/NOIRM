@@ -1,0 +1,15 @@
+{
+  "_comment": "Who is known to have the Rinnegan (rinnegan/RinneLegends): each walks a world once, as a bingo-book legend. daily_chance: that one of them is heard of. strength: like any legend's (180-240).",
+  "daily_chance": 0.02,
+  "members": [
+    {
+      "id": "nagato",
+      "given": "Nagato",
+      "clan": "uzumaki",
+      "look": "nagato:1",
+      "strength": 240,
+      "health": 560,
+      "bounty": 80000
+    }
+  ]
+}

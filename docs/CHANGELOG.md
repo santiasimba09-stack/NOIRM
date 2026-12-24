@@ -2,6 +2,27 @@
 
 Newest first. One entry per working session or PR.
 
+## 2026-12-24 — The Rinnegan (= v0.57.0) (branch `claude/project-thread-5to2jb`; protocol 72)
+
+One release for one pair of eyes, from the owner's 71 answers. Brief, paths and rules: `WAVE_RINNEGAN.md`.
+
+- **The awakening:** five nights of ink dreams (five of the twelve pictures are about your own life, in red), signs by day (rings in water, wrong eyes
+  in your reflection, animals that stare), then the world stops, you rise, and the rings form. In a fight you come down with a push. One eye alone is a
+  gift from the Sage. One key turns between Sharingan, Mangekyō and Rinnegan, and nothing is lost.
+- **The path of the gods:** push and pull; fifteen seconds for a push as wide as a village, and its crater stays; a moon that hangs as long as your
+  chakra holds it.
+- **The Warriors** (four arms with a mind each, volleys, a beam through hills), **the Beasts** (eight animals to ride, send and see through), **the
+  Hungry** (eat jutsu, overflow, give it back), **the People** (read a mind, draw out a soul), **the Judged** (a bronze bell that judges, and a warm one
+  that heals), **the Outer path** (black rods, six you have beaten standing up with your eyes, the dead of a whole village, and Utsuro, the Hollow).
+- **Your own powers:** falling stars, one to three; unseen shadows that take the last blow for you; with one eye, trading places and doors to other worlds.
+- **Who else has them:** a tiny part of the strongest ninja, Madara, Nagato in front of his wheel of black rods, a stranger with six bodies, the Ash
+  Regent (one eye), rarely one of your crew. Beaten, they give up their eyes or stay and teach.
+- **The world knows them:** ninja freeze for a second, then run, fight or comment; some villages shut the great gate, in others people kneel.
+- **The Eyes screen has a page for the wheel,** and the handbook a chapter. Thin trails of light behind open eyes, for the Sharingan too.
+- **Settings:** `eyes.rinneganNinja`, `eyes.rinneganStranger`, `eyes.villagesShutGates`, `world.greatScarsHeal`.
+- **Fixed on the way:** named ninja lost their own look when a world was loaded again; the toads' heads sat wrong; six chronicle news had no title. Two older tests that failed
+  by chance (black flames relit by a neighbour, a foe that died too early) hold now.
+
 ## 2026-12-23 — Both eyes: everything except the Rinnegan (= v0.56.0) (branch `claude/project-thread-5to2jb`; protocol 71)
 
 The owner's 107 answers, in one release. Brief, numbers and rules: `WAVE_BOTH_EYES.md`.

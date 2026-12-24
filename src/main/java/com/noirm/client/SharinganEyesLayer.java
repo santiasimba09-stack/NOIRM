@@ -71,10 +71,14 @@ public class SharinganEyesLayer<T extends LivingEntity, M extends HumanoidModel<
             return;
         }
         boolean me = entity == net.minecraft.client.Minecraft.getInstance().player;
-        if (me && com.noirm.client.eyes.AwakeningScene.closeUp()) {
+        if (me && (com.noirm.client.eyes.AwakeningScene.closeUp() || com.noirm.client.rinnegan.RinneOpening.filming())) {
             poseStack.pushPose();
             getParentModel().head.translateAndRotate(poseStack);
-            com.noirm.client.eyes.AwakeningScene.face(poseStack.last().pose());
+            if (com.noirm.client.rinnegan.RinneOpening.filming()) {
+                com.noirm.client.rinnegan.RinneOpening.face(poseStack.last().pose());
+            } else {
+                com.noirm.client.eyes.AwakeningScene.face(poseStack.last().pose());
+            }
             poseStack.popPose();
         }
         if (me && com.noirm.client.eyes.AwakeningScene.eyesShut()) {
@@ -91,16 +95,20 @@ public class SharinganEyesLayer<T extends LivingEntity, M extends HumanoidModel<
         stage = held > 0 ? held : stage; // a held mind shows its holder's eyes
         boolean byakugan = held == 0 && entity instanceof SparringNinja n ? n.byakuganActive() : ClientPowers.byakugan(entity.getId());
         float strain = entity instanceof SparringNinja ninja ? ninja.eyeStrain() : ClientPowers.eyeStrain(entity.getId());
-        boolean eyes = stage > 0 || byakugan;
-        int mangekyo = !eyes || held > 0 ? 0 : entity instanceof SparringNinja ninja ? ninja.mangekyoLook() : ClientPowers.mangekyoLook(entity.getId());
+        int look = held > 0 ? 0 : entity instanceof SparringNinja ninja ? ninja.mangekyoLook() : ClientPowers.mangekyoLook(entity.getId());
+        boolean eyes = stage > 0 || byakugan || com.noirm.rinnegan.Rinnegan.rings(look) > 0;
+        int mangekyo = eyes ? look : 0;
+        int rings = me && com.noirm.client.rinnegan.RinneOpening.ringsOnFace() ? 2 : com.noirm.rinnegan.Rinnegan.rings(mangekyo);
         int style = eyeStyle(entity);
         boolean fused = held == 0 && stage > 0 && byakugan; // a child of both clans: white eyes, the tomoe in them
         float opening = EyeMarks.opening(entity, !eyes || calm ? 0 : mangekyo != 0 ? 16 + mangekyo : byakugan ? 8 : stage);
         poseStack.pushPose();
-        if (eyes && stage > 0 && mangekyo != 0) {
+        if (rings == 2) {
+            getParentModel().head.translateAndRotate(poseStack); // (EyeDecalLayer draws the rings)
+        } else if (eyes && stage > 0 && mangekyo != 0) {
             getParentModel().head.translateAndRotate(poseStack);
             drawMangekyo(poseStack, buffers, com.noirm.dojutsu.Mangekyo.lookPattern(mangekyo), com.noirm.dojutsu.Mangekyo.lookDonor(mangekyo),
-                    ageInTicks * 1.5f + EyeMarks.whirl(opening), IRIS[style]);
+                    ageInTicks * 1.5f + EyeMarks.whirl(opening), IRIS[style], rings == 1);
         } else {
             boolean own = stage == 0 || fused; // a white eye: EyeDecalLayer draws it on every face that has its own eyes
             if (eyes && !(own && hasDecals(entity))) {
@@ -116,12 +124,26 @@ public class SharinganEyesLayer<T extends LivingEntity, M extends HumanoidModel<
                 }
             }
         }
+        if (rings > 0) {
+            if (!hasDecals(entity)) {
+                EyeDecalLayer.rings(poseStack, buffers, rings);
+            }
+            com.noirm.client.rinnegan.RinneFace.over(poseStack, buffers, entity, mangekyo, rings, IRIS[style], opening, ageInTicks, light);
+        }
+        if (me && com.noirm.client.rinnegan.RinneOpening.forming() >= 0f) {
+            com.noirm.client.rinnegan.RinneFace.forming(poseStack, buffers, IRIS[style], com.noirm.client.rinnegan.RinneOpening.forming());
+        }
         EyeMarks.strain(poseStack, buffers, strain, light);
         if (byakugan && !calm) {
             EyeMarks.bulge(poseStack, buffers, opening, ageInTicks, light);
         }
-        if (eyes && !calm) {
-            EyeMarks.glow(poseStack, buffers, IRIS[style][0], IRIS[style][1], fused ? 0xFFB4C8 : stage > 0 ? 0xFF1A14 : 0xB8C0FF, light, opening);
+        if (eyes && !calm && rings < 2) {
+            EyeMarks.shine(poseStack, buffers, IRIS[style][0], IRIS[style][1], fused ? 0xFFB4C8 : stage > 0 ? 0xFF1A14 : 0xB8C0FF, light, opening, true,
+                    mangekyo != 0 ? 0.34f : 0.20f, mangekyo != 0 ? 0.25f : 0f);
+        }
+        if (!calm && (rings > 0 || eyes && stage > 0)) { // what stays in the air behind them when they are fast
+            int trail = rings > 0 ? com.noirm.client.vfx.Chakra.lerp(com.noirm.rinnegan.Rinnegan.ringPath(mangekyo).color(), 0xD8CCFF, 0.3f) : fused ? 0xFFB4C8 : 0xFF2018;
+            com.noirm.client.eyes.EyeTrails.mark(entity, poseStack.last().pose(), IRIS[style][0], IRIS[style][1], trail, rings != 1 || stage > 0, partialTick);
         }
         com.noirm.client.clan.CagedBirdView.forehead(poseStack, buffers, entity);
         poseStack.popPose();
@@ -180,10 +202,10 @@ public class SharinganEyesLayer<T extends LivingEntity, M extends HumanoidModel<
      * eye style's iris, cut flat where the lids cross it; the pattern turns slowly inside the cut
      * disc, so the lids stay put.
      */
-    private static void drawMangekyo(PoseStack poseStack, MultiBufferSource buffers, int pattern, int donor, float spin, float[] iris) {
+    private static void drawMangekyo(PoseStack poseStack, MultiBufferSource buffers, int pattern, int donor, float spin, float[] iris, boolean rightOnly) {
         VertexConsumer consumer = buffers.getBuffer(PATTERNS);
         int cells = com.noirm.dojutsu.Mangekyo.PATTERNS;
-        for (int side = -1; side <= 1; side += 2) {
+        for (int side = -1; side <= (rightOnly ? 0 : 1); side += 2) {
             disc(poseStack, consumer, side * iris[0], iris, -4.02f, pattern, cells, spin);
             if (donor >= 0) {
                 disc(poseStack, consumer, side * iris[0], iris, -4.03f, donor, cells, 45f - spin);

@@ -17,6 +17,9 @@ import net.minecraft.world.level.block.BaseFireBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.Clearable;
+import net.minecraft.world.level.block.LiquidBlock;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.event.TickEvent;
@@ -24,11 +27,11 @@ import net.minecraftforge.event.server.ServerStoppingEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Iterator;
-import java.util.List;
+import java.util.LinkedHashSet;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * Jutsu and big hits damage the world: craters, scorched ground, frozen water, spikes, smashed
@@ -38,7 +41,8 @@ import java.util.Map;
  *   <li>{@code noirmTerrainRegen} (default 60): seconds until the terrain heals itself; 0 =
  *       damage is permanent.</li>
  * </ul>
- * Never touches blocks with contents (chests, furnaces…), unbreakable blocks, or anything harder
+ * Never touches blocks with contents (chests, furnaces…; only {@link #uproot} takes them, and brings
+ * them back with what was in them), unbreakable blocks, or anything harder
  * than the hit can break; nothing drops items. Everything still waiting to heal is restored
  * when the server stops.
  */
@@ -50,7 +54,7 @@ public final class Destruction {
     /** A changed block and what it was. */
     private record Change(ResourceKey<Level> dimension, BlockPos pos, BlockState original, BlockState placed, long restoreAt) {}
 
-    private static final List<Change> PENDING = new ArrayList<>();
+    private static final Set<Change> PENDING = new LinkedHashSet<>();
     /** The position of each pending change, so a block changed twice keeps its true original. */
     private static final Map<BlockPos, Change> BY_POS = new HashMap<>();
 
@@ -293,6 +297,90 @@ public final class Destruction {
         return true;
     }
 
+    /** Takes away a block that was only ever put there for a while (the little moon's), quickly and without telling its neighbours. */
+    public static void lift(ServerLevel level, BlockPos pos) {
+        forget(level, pos);
+        level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+    }
+
+    /** The rims of great holes, which have yet to notice what is gone beside them: water runs in, sand slides, a torch has lost its wall. */
+    private static final java.util.ArrayDeque<net.minecraft.core.GlobalPos> RIMS = new java.util.ArrayDeque<>();
+    private static final int RIMS_PER_TICK = 900;
+
+    /** The land round {@code gone} (blocks {@link #uproot} took) notices, a little at a time. Not where scars heal: there it would all be for nothing. */
+    public static void settle(ServerLevel level, java.util.Collection<BlockPos> gone) {
+        if (scars(level)) {
+            gone.forEach(pos -> RIMS.add(net.minecraft.core.GlobalPos.of(level.dimension(), pos)));
+        }
+    }
+
+    private static void settleRims(MinecraftServer server) {
+        BlockState air = Blocks.AIR.defaultBlockState();
+        for (int i = 0; i < RIMS_PER_TICK && !RIMS.isEmpty(); i++) {
+            net.minecraft.core.GlobalPos rim = RIMS.poll();
+            ServerLevel level = server.getLevel(rim.dimension());
+            if (level == null || !level.isLoaded(rim.pos()) || !level.getBlockState(rim.pos()).isAir()) {
+                continue;
+            }
+            for (net.minecraft.core.Direction side : net.minecraft.core.Direction.values()) {
+                BlockPos next = rim.pos().relative(side);
+                if (level.isLoaded(next) && !level.getBlockState(next).isAir()) {
+                    level.neighborShapeChanged(side.getOpposite(), air, next, rim.pos(), Block.UPDATE_ALL | Block.UPDATE_SUPPRESS_DROPS, 64);
+                    level.neighborChanged(next, Blocks.AIR, rim.pos());
+                }
+            }
+        }
+    }
+
+    /** Does what the great arts tear out stay gone? (config {@code world.greatScarsHeal}) */
+    public static boolean scars(ServerLevel level) {
+        return !com.noirm.config.NoirmConfig.GREAT_SCARS_HEAL.get() || regenSeconds(level) <= 0;
+    }
+
+    /**
+     * The great arts take everything that stands in their way: plants, water and chests too, without a drop and without a neighbour
+     * noticing. It stays gone ({@link #scars}), and what was in a chest falls out of it; where scars heal, a chest is kept
+     * ({@link Uprooted}) and comes back with what was in it. Returns true if it went.
+     */
+    public static boolean uproot(ServerLevel level, BlockPos pos, float power) {
+        BlockState state = level.getBlockState(pos);
+        if (!enabled(level)) {
+            return false;
+        }
+        boolean scar = scars(level);
+        if (state.isAir()) {
+            if (scar) { // nothing of an older, smaller hole grows back into the great one
+                forget(level, pos);
+            }
+            return false;
+        }
+        boolean liquid = state.getBlock() instanceof LiquidBlock;
+        float hardness = state.getDestroySpeed(level, pos);
+        if (!liquid && (hardness < 0 || hardness > maxHardness(power))) {
+            return false;
+        }
+        pos = pos.immutable();
+        if (state.hasBlockEntity()) {
+            if (scar) {
+                forget(level, pos);
+                return level.destroyBlock(pos, true);
+            }
+            BlockEntity body = level.getBlockEntity(pos);
+            if (body != null) {
+                Uprooted.of(level).keep(pos, state, body.saveWithoutMetadata());
+                Clearable.tryClear(body);
+            }
+        }
+        if (scar) {
+            forget(level, pos);
+            level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+            return true;
+        }
+        remember(level, pos, state, Blocks.AIR.defaultBlockState(), 1f);
+        level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+        return true;
+    }
+
     /**
      * What a jutsu of {@code nature} does to the ground where it lands: fire burns, explosions
      * blast craters, water douses, ice freezes, wind strips fragile things away.
@@ -397,6 +485,20 @@ public final class Destruction {
         if (before.hasBlockEntity()) {
             return;
         }
+        remember(level, pos, before, to, regenScale);
+        level.setBlock(pos, to, Block.UPDATE_ALL);
+    }
+
+    /** What was to grow back at {@code pos} doesn't any more. */
+    private static void forget(ServerLevel level, BlockPos pos) {
+        Change change = BY_POS.isEmpty() ? null : BY_POS.get(pos);
+        if (change != null && change.dimension() == level.dimension()) {
+            BY_POS.remove(pos);
+            PENDING.remove(change);
+        }
+    }
+
+    private static void remember(ServerLevel level, BlockPos pos, BlockState before, BlockState to, float regenScale) {
         double regen = regenSeconds(level);
         if (regen > 0) {
             Change existing = BY_POS.get(pos);
@@ -409,12 +511,17 @@ public final class Destruction {
             PENDING.add(change);
             BY_POS.put(pos, change);
         }
-        level.setBlock(pos, to, Block.UPDATE_ALL);
     }
 
     @SubscribeEvent
     public static void serverTick(TickEvent.ServerTickEvent event) {
-        if (event.phase != TickEvent.Phase.END || PENDING.isEmpty()) {
+        if (event.phase != TickEvent.Phase.END) {
+            return;
+        }
+        if (!RIMS.isEmpty()) {
+            settleRims(event.getServer());
+        }
+        if (PENDING.isEmpty()) {
             return;
         }
         MinecraftServer server = event.getServer();
@@ -446,9 +553,13 @@ public final class Destruction {
     /** Puts the original block back, unless someone has built something else there since. */
     private static void restore(ServerLevel level, Change change) {
         BlockState now = level.getBlockState(change.pos());
-        boolean untouched = now.equals(change.placed()) || now.isAir() || now.getBlock() instanceof BaseFireBlock || now.is(Blocks.SNOW);
+        boolean untouched = now.equals(change.placed()) || now.isAir() || now.getBlock() instanceof BaseFireBlock || now.is(Blocks.SNOW)
+                || now.getBlock() instanceof LiquidBlock; // water that ran into the hole
         if (untouched) {
             level.setBlock(change.pos(), change.original(), Block.UPDATE_ALL);
+        }
+        if (change.original().hasBlockEntity()) {
+            Uprooted.of(level).back(level, change.pos(), untouched);
         }
     }
 
@@ -463,6 +574,7 @@ public final class Destruction {
         }
         PENDING.clear();
         BY_POS.clear();
+        RIMS.clear();
     }
 
     /** Is the block at {@code pos} waiting to heal (for tests)? */

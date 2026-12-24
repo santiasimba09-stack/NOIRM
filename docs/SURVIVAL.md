@@ -106,6 +106,7 @@ the file to change one (it reloads while the game runs).
 | | `graceMinutes` | 120 | legends leave a new player alone this long |
 | world | `terrainDestruction` | true | jutsu break terrain at all |
 | | `terrainRegenScale` | 1.0 | regrowth time = `noirmTerrainRegen` seconds × this |
+| | `greatScarsHeal` | false | do the holes of the greatest arts (Rinnegan) grow back too? |
 | gore | `enabled` | true | wounds, blood, severed limbs |
 | | `intensity` | 1.0 | how fast wounds build up, how often limbs come off (0 = none) |
 | progression | `trainingSpeed` | 1.0 | stat XP |

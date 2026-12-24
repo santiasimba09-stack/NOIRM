@@ -11,6 +11,7 @@ RES pixels per model pixel, one atlas per eye shape (anatomy.EYE_SHAPES):
         2 top       the heavy upper lash line with its outer flick and lashes, the lid crease, the highlight
         3-5 sharingan  one, two and three tomoe (full colour, drawn full-bright)
         6 byakugan  the pale, pupil-less iris (full colour, full-bright; the veins stay on the skin)
+        7 rinnegan  brushed rings over the whole eye (second row, last cell: the same with six tomoe, for one eye)
         7 rinne     reserved (empty)
     and a second row (from y = ROW2) of iris cells with other pupils, in anatomy.PUPILS order: slit, pinprick,
     wide, hollow (no pupil, a dull ring) and ringed (a pale ring around the pupil). The creator's "round" pupil is
@@ -281,11 +282,51 @@ def cell_byakugan(shape):
     return rgb, disc * inside
 
 
+RINGS = np.array(hx("#b7a8e6"), np.float32)
+RINGS_DEEP = np.array(hx("#6f5cae"), np.float32)
+RINGS_LIGHT = np.array(hx("#efe8ff"), np.float32)
+RING_INK = np.array(hx("#1c1236"), np.float32)
+
+
+def cell_rinnegan(shape, tomoe):
+    """The Rinnegan: no white left, brushed ink rings from the pupil to both corners. {tomoe}: six on the two inner rings (one eye)."""
+    s = A.EYE_SHAPES[shape]
+    X, Y = grid()
+    cx = A.EYE_XS[0]
+    inside, top, bottom, u = opening(X, Y, cx, s)
+    ix, iy, r = iris_geo(cx, s)
+    dx, dy = X - ix, Y - iy
+    dist = np.sqrt(dx * dx + dy * dy)
+    ang = np.arctan2(dy, dx)
+    d = dist / r
+    # light close to the pupil, deep towards the corners, like looking down into water
+    t = np.clip(d / 2.6, 0, 1)[..., None]
+    rgb = RINGS_LIGHT + (RINGS - RINGS_LIGHT) * np.clip(t * 2.6, 0, 1) + (RINGS_DEEP - RINGS) * np.clip(t * 1.5 - 0.35, 0, 1)
+    rgb = rgb * (0.94 + 0.12 * vnoise(ang * 6, d * 3, 5))[..., None]
+    for k, at in enumerate((0.52, 0.94, 1.38, 1.84, 2.32, 2.82)):
+        # a brush's line: it swells and thins on its way round, each ring in its own place
+        wide = (0.085 + 0.045 * np.sin(ang * 1.0 + k * 2.1) + 0.02 * np.sin(ang * 3 + k)) * r
+        rgb, _ = over(rgb, inside, aa(wide / 2 + 0.012 - np.abs(dist - at * r)) * 0.96, RING_INK)
+    rgb, _ = over(rgb, inside, aa((0.2 - d) * r), RING_INK)
+    if tomoe:
+        for ring, turn in ((0.52, 0.0), (0.94, math.pi / 3)):
+            for k in range(3):
+                th = -math.pi / 2 + turn + 2 * math.pi * k / 3
+                rr = ring * r
+                head = aa(0.15 * r - np.sqrt((X - ix - rr * math.cos(th)) ** 2 + (Y - iy - rr * math.sin(th)) ** 2))
+                pts = [(ix + (rr + 0.1 * r * math.sin(q * 2.8)) * math.cos(th + 0.8 * q), iy + (rr + 0.1 * r * math.sin(q * 2.8)) * math.sin(th + 0.8 * q))
+                       for q in np.linspace(0, 1, 8)]
+                rgb, _ = over(rgb, inside, np.maximum(head, seg_cov(X, Y, pts, 0.22 * r, 0.02)), RING_INK)
+    rgb = rgb * (0.5 + 0.5 * np.clip((Y - top) / 0.24, 0, 1))[..., None]
+    return rgb, inside
+
+
 def atlas(shape):
     out = np.zeros((ATLAS_H, ATLAS_W, 4), np.float32)
     cells = [cell_base(shape), cell_iris(shape), cell_top(shape)]
     cells += [cell_sharingan(shape, n) for n in (1, 2, 3)]
     cells.append(cell_byakugan(shape))
+    cells.append(cell_rinnegan(shape, False))
     for i, (rgb, a) in enumerate(cells):
         x0 = i * CELL_W
         out[:CELL_H, x0:x0 + CELL_W, :3] = np.clip(rgb, 0, 255)
@@ -295,6 +336,9 @@ def atlas(shape):
         x0 = i * CELL_W
         out[ROW2:ROW2 + CELL_H, x0:x0 + CELL_W, :3] = np.clip(rgb, 0, 255)
         out[ROW2:ROW2 + CELL_H, x0:x0 + CELL_W, 3] = np.clip(a, 0, 1) * 255
+    rgb, a = cell_rinnegan(shape, True)  # one eye: the second row's last cell
+    out[ROW2:ROW2 + CELL_H, 7 * CELL_W:8 * CELL_W, :3] = np.clip(rgb, 0, 255)
+    out[ROW2:ROW2 + CELL_H, 7 * CELL_W:8 * CELL_W, 3] = np.clip(a, 0, 1) * 255
     img = np.round(out).astype(np.uint8)
     img[img[..., 3] == 0, :3] = 0
     return img

@@ -50,6 +50,9 @@ public final class GiantPass {
         public float wide = 4f, tall = 6f;
         /** How far its flames climb (0: none) and how strong its ink is. */
         public float flames = 1f, ink = 1f;
+        /** Not chakra but dead wood and iron ({@code noirm_husk}): how light the day is on it (0-1), and whether it is only its breath. */
+        public boolean wood;
+        public float day = 1f, breath;
 
         public void add(VertexBuffer part, Matrix4f place, float grow) {
             parts.add(part);
@@ -58,13 +61,13 @@ public final class GiantPass {
         }
     }
 
-    static ShaderInstance body, over;
+    static ShaderInstance body, over, wood;
     private static TextureTarget picture;
 
     private GiantPass() {}
 
     public static boolean ready() {
-        return body != null && over != null;
+        return body != null && over != null && wood != null;
     }
 
     /** Draws {@code figures}, all of one colour, as one picture. {@code seconds}: the time their flames run on. */
@@ -106,12 +109,14 @@ public final class GiantPass {
     }
 
     private static void body(Figure f, Matrix4f proj, float seconds) {
-        ShaderInstance s = body;
+        ShaderInstance s = f.wood ? wood : body;
         s.PROJECTION_MATRIX.set(proj);
         s.MODEL_VIEW_MATRIX.set(new Matrix4f());
         tint(s, f.color);
         s.safeGetUniform("Time").set(seconds);
         s.safeGetUniform("Fall").set(f.fall);
+        s.safeGetUniform("Day").set(f.day);
+        s.safeGetUniform("Breath").set(f.breath);
         s.safeGetUniform("Cracks").set(f.cracks);
         s.safeGetUniform("Solid").set(f.solid);
         s.safeGetUniform("Wind").set(f.wind.x, f.wind.y, f.wind.z);
@@ -225,6 +230,7 @@ public final class GiantPass {
         @SubscribeEvent
         public static void registerGiantShaders(RegisterShadersEvent event) throws IOException {
             event.registerShader(new ShaderInstance(event.getResourceProvider(), Noirm.id("noirm_giant"), DefaultVertexFormat.POSITION_TEX_COLOR_NORMAL), loaded -> body = loaded);
+            event.registerShader(new ShaderInstance(event.getResourceProvider(), Noirm.id("noirm_husk"), DefaultVertexFormat.POSITION_TEX_COLOR_NORMAL), loaded -> wood = loaded);
             event.registerShader(new ShaderInstance(event.getResourceProvider(), Noirm.id("noirm_giant_over"), DefaultVertexFormat.POSITION), loaded -> over = loaded);
         }
     }

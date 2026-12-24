@@ -201,11 +201,22 @@ public final class WaterStreamGameTests {
         SparringNinja a = steady(ninja(helper, "basic", 0.5f, 1.7f));
         SparringNinja b = steady(ninja(helper, "basic", 3.5f, 1.7f));
         SparringNinja[] fighters = {slow, fast}, targets = {a, b};
-        float[] start = new float[2];
+        // only the palms count, each by its own fighter: what a test before this one left in the air is not theirs
+        float[] dealt = new float[2];
+        StringBuilder told = new StringBuilder();
+        java.util.function.Consumer<net.minecraftforge.event.entity.living.LivingDamageEvent> hurt = e -> {
+            for (int i = 0; i < 2; i++) {
+                if (e.getEntity() == targets[i]) {
+                    boolean theirs = e.getSource().getEntity() == fighters[i];
+                    dealt[i] += theirs ? e.getAmount() : 0f;
+                    told.append(String.format(java.util.Locale.ROOT, " %d@%d:%.2f%s", i, helper.getTick(), e.getAmount(), theirs ? "" : " by " + e.getSource()));
+                }
+            }
+        };
+        var hurtListener = listen(helper, net.minecraftforge.event.entity.living.LivingDamageEvent.class, 70, hurt);
         for (int i = 0; i < 2; i++) {
             targets[i].setInvulnerable(false);
             face(fighters[i], targets[i]);
-            start[i] = targets[i].getHealth();
             CombatState state = CombatStates.get(fighters[i]);
             state.setFlowPosition(WaterStreamStyle.TORRENT);
             WaterStreamStyle.setFlow(fighters[i], 60f);
@@ -216,9 +227,10 @@ public final class WaterStreamGameTests {
                     && WaterStreamStyle.ROCK_SMASH.equals(CombatStates.get(fighters[i]).moveId()), "Rock Smash " + i);
         }
         helper.runAfterDelay(60, () -> {
-            float normal = start[0] - a.getHealth(), quick = start[1] - b.getHealth();
+            MinecraftForge.EVENT_BUS.unregister(hurtListener);
+            float normal = dealt[0], quick = dealt[1];
             helper.assertTrue(normal > 0f, "the normal flood landed: " + normal);
-            helper.assertTrue(Math.abs(quick - normal) < normal * 0.1f, "double speed, the same palms: " + quick + " vs " + normal);
+            helper.assertTrue(Math.abs(quick - normal) < normal * 0.1f, "double speed, the same palms: " + quick + " vs " + normal + told);
             clearAround(helper);
         });
     }

@@ -172,6 +172,7 @@ Ranges are "safe" in the sense that nothing breaks; outside them, things still w
 | Hōzuki hydrification, NPCs | config `clans.hydrifyDryShare`, `clans.hydrifyChakraCost`; the wet chance is `water_dodge` in `data/noirm/clans/hozuki.json` (0.75) | Share of the wet chance on dry land (0.6 = ~45% dry vs 75% wet); chakra per liquefied dodge | 0–1; 0–100 | config / data + `/reload` |
 | Hōzuki body water (players) | config `clans.bodyWaterPerDodge`, `bodyWaterChakraCost`, `bodyWaterWetBonus`, `bodyWaterBottle`, `bodyWaterSwimPerSecond`, `bodyWaterRainPerSecond`, `bodyWaterPassivePerSecond` | Water (of 100) a dodge spends; chakra a dodge costs on top; how much being wet adds to the meter factor (1 = full chance); water from one drunk bottle; refill per second swimming, in rain, anywhere else | 0–100; 0–100; 0–1; 0–100; 0–100 each | config |
 | Terrain damage and regrowth | config `world.terrainDestruction`, `world.terrainRegenScale` | On/off; 0.5 = regrows twice as fast | 0.05–100 | config |
+| Do the greatest arts leave scars? | config `world.greatScarsHeal` | `false`: what a great push or a little moon tore out stays gone, and chests spill what was in them; `true`: it grows back like other holes, chests too | true/false | config |
 | NOIRM world type picked by default on Create World | config `world.noirmWorldDefault` | true = starts on NOIRM; vanilla types stay selectable | true/false | config |
 | How many wild groups travel the roads (NOIRM world) | config `world.roadTravellers` | Percent of wild groups that turn up on a road | 0–100 | config |
 | NOIRM world: biome colours, feature frequency, toad rarity | `tools/landgen/gen_lands.py` (BIOMES, PLACED tables), then rerun it | Regenerates the biome and feature JSON | — | code |
@@ -474,6 +475,7 @@ editing the JSON is fine for trying a number.
 
 | Wish | Where | What it does | Default | How |
 |---|---|---|---|---|
+| Ninja who fear your eyes | `config/noirm-common.toml` → `eyes.fear` | Whether ninja who see an open Rinnegan, Mangekyō or three tomoe run, freeze or speak | true | config file |
 | No massacre | `config/noirm-common.toml` → `eyes.uchihaMassacre` | Whether the Uchiha night can come | true | config file |
 | Kotoamatsukami on players | `config/noirm-common.toml` → `eyes.kotoamatsukamiOnPlayers` | Whether a thought can be planted in a player | true | config file |
 | How dark the focused Byakugan is | `/noirm vfx dark_view <0-100>` or the Eyes screen | Dark view of the held focus key | 100 | in game |
@@ -492,6 +494,19 @@ editing the JSON is fine for trying a number.
 | Hyūga techniques | top of `jutsu/HyugaTechniques.java`, `jutsu/GentleGates.java`; `data/noirm/jutsu/byakugan/*.json` | Rhythm, drain, bowl, lions, gates | as said there | code, or tuning data pack for the JSON |
 | Byakugan sight | tops of `dojutsu/ByakuganSight.java`, `WhiteEye.java`, `SightReport.java`, `BlindSpot.java`, `SunsEye.java` | Free range, drain, levels, what it reads, when elites find the blind spot | 100 blocks; 90 s | code (ask Claude) |
 | Hyūga houses | tops of `clanlife/CagedSeal.java`, `HouseRespect.java`, `HouseLessons.java`, `HouseOrders.java`, `StolenNight.java`, `EyeHunters.java`, `CagedBird.java`, `ClanRivalry.java` | Pain, respect, days between orders, the hunters | orders every 7 or 10 days; hunters every 15 | code (ask Claude) |
+
+### The Rinnegan (docs/WAVE_RINNEGAN.md, 0.57.0)
+
+| Wish | Where | What it does | Default | How |
+|---|---|---|---|---|
+| Ninja with the Rinnegan | `config/noirm-common.toml` → `eyes.rinneganNinja` | How many of a hundred A-class ninja have it (S-class: three times that) | 0.6 | config file |
+| The stranger with six bodies | `config/noirm-common.toml` → `eyes.rinneganStranger` | Chance in a hundred each day that one walks past somebody | 1.0 | config file |
+| Villages that shut their gates | `config/noirm-common.toml` → `eyes.villagesShutGates` | Whether some do when they see your open rings | true | config file |
+| Great craters that heal | `config/noirm-common.toml` → `world.greatScarsHeal` | Whether what a great push or the moon tore out grows back | false | config file |
+| How fast a path is learned | `rinnegan/Rinnegan.java` → the 40 in `grown` | Uses until a path is half mastered | 40 | code (ask Claude) |
+| The great push | `rinnegan/RinneArts.java` → `GREAT`, `GREAT_SHARE`; `GroundWave.reach` | Ticks to gather, share of all your chakra, how far it goes | 300; 0.5; 82 to 124 blocks | code (ask Claude) |
+| How much the open rings protect | `rinnegan/RinneBody.java` → `ONE_TAKES`, `BOTH_TAKE`, `MASTERED_TAKE` | Share of a blow that still reaches you | 0.7; 0.5; 0.3 | code (ask Claude) |
+| Stars | `rinnegan/RinneStar.java` → `crater`, `count` | How wide each hole is, when the second and third come | 25 to 45; at 30% and 62% | code (ask Claude) |
 
 ## Telling Claude what you changed
 

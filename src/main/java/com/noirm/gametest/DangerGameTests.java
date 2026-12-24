@@ -63,6 +63,7 @@ public final class DangerGameTests {
         for (int x = 0; x < 3; x++) {
             for (int z = 0; z < 3; z++) {
                 helper.setBlock(new BlockPos(x, 1, z), Blocks.DIRT);
+                helper.setBlock(new BlockPos(x, 4, z), Blocks.OBSIDIAN); // gravel over the arena would fall into the hole
             }
         }
         helper.setBlock(new BlockPos(2, 1, 2), Blocks.CHEST);

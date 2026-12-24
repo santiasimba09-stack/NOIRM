@@ -8,6 +8,7 @@ Writes:
   src/main/resources/assets/noirm/textures/entity/mangekyo_patterns.png  (24 cells of 128x128, left to right)
   src/main/resources/assets/noirm/textures/item/sharingan_eye.png         (16x16)
   src/main/resources/assets/noirm/textures/item/mangekyo_eyes.png         (16x16)
+  src/main/resources/assets/noirm/textures/item/rinnegan_eyes.png         (16x16)
 
 Each pattern is a red iris with a black design, drawn supersampled then shrunk so the edges are
 smooth. The cell order matches pattern.noirm.mangekyo.<n> in the lang files.
@@ -368,6 +369,18 @@ def eye_icon(fn, name, pair):
     big.resize((16, 16), Image.LANCZOS).save(os.path.join(ROOT, "item", name + ".png"))
 
 
+def rings_icon(name):
+    """The jar again, and in it two eyes that are all rings."""
+    big = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+    d = ImageDraw.Draw(big)
+    d.rounded_rectangle([40, 30, 216, 236], 30, fill=(196, 188, 236, 90), outline=(232, 226, 250, 255), width=10)
+    d.rectangle([60, 14, 196, 40], fill=(58, 44, 82, 255))
+    for ox, oy in ((92, 100), (162, 170)):
+        for r, c in ((48, (30, 20, 58, 255)), (44, (192, 178, 236, 255)), (33, (52, 38, 96, 255)), (27, (206, 194, 246, 255)), (15, (24, 16, 44, 255))):
+            d.ellipse([ox - r, oy - r, ox + r, oy + r], fill=c)
+    big.resize((16, 16), Image.LANCZOS).save(os.path.join(ROOT, "item", name + ".png"))
+
+
 def tomoe(draw, c):
     for i in range(3):
         a = i * 2 * math.pi / 3 - math.pi / 2
@@ -383,4 +396,5 @@ if __name__ == "__main__":
     atlas()
     eye_icon(tomoe, "sharingan_eye", False)
     eye_icon(thorn_crown, "mangekyo_eyes", True)
-    print("wrote the pattern atlas and two item icons")
+    rings_icon("rinnegan_eyes")
+    print("wrote the pattern atlas and three item icons")

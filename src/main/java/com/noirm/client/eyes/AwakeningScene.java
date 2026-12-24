@@ -109,7 +109,9 @@ public final class AwakeningScene {
             aim(mc, 1f);
             mc.setCameraEntity(lens);
         }
-        mc.player.playSound(SoundEvents.WARDEN_HEARTBEAT, (1f) * com.noirm.client.eyes.EyeVolume.scale(), 0.7f);
+        if (!packet.why().isEmpty()) {
+            mc.player.playSound(SoundEvents.WARDEN_HEARTBEAT, (1f) * com.noirm.client.eyes.EyeVolume.scale(), 0.7f);
+        }
     }
 
     private static long age() {

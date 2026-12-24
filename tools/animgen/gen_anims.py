@@ -728,6 +728,408 @@ form_exhale.key(28, KNEEL, "easeInOutSine")
 form_exhale.key(36, NEUTRAL, "easeInOutSine")
 add(form_exhale)
 
+# ------------------------------------------------------------------ the Rinnegan (rinnegan/RinneArts)
+# rinne_hold: the great push gathers. The fighter is really lifted off the ground (server side); the body hangs from its
+# own chest: hands meet, then open as slowly as a door that has been shut for a hundred years.
+HANG = dict(right_leg=(6, 0, 5, 14), left_leg=(-14, 0, -4, 38))
+OPEN_ARMS = NEUTRAL(torso=(-10, 0, 0, -4), head=(-16, 0, 0), right_arm=(-14, 0, 84, 8), left_arm=(-14, 0, -84, 8), **HANG)
+hold = Anim("rinne_hold", 410)
+hold.key(0, NEUTRAL)
+hold.key(10, NEUTRAL(torso=(14, 0, 0, 10), head=(14, 0, 0), right_arm=(-62, -34, 0, 78), left_arm=(-62, 34, 0, 78), **HANG), "easeOutQuad")
+hold.key(34, NEUTRAL(torso=(6, 0, 0, 4), head=(6, 0, 0), right_arm=(-48, -8, 30, 52), left_arm=(-48, 8, -30, 52), **HANG))
+hold.key(100, OPEN_ARMS, "easeInOutSine")
+for i, t in enumerate(range(125, 411, 25)):
+    hold.key(t, OPEN_ARMS.add(right_arm=(0, 0, 4 if i % 2 else -3, 0), left_arm=(0, 0, -4 if i % 2 else 3, 0), torso=(1.5 if i % 2 else -1.5, 0, 0, 0)))
+add(hold)
+# rinne_great: everything goes. Arms in, then thrown wide and down, chest to the sky; it takes a while to come back from that.
+great = Anim("rinne_great", 40)
+great.key(0, OPEN_ARMS)
+great.snapkey(2, NEUTRAL(torso=(-24, 0, 0, -10), head=(-30, 0, 0), right_arm=(22, 0, 66, 0), left_arm=(22, 0, -66, 0),
+                         right_leg=(20, 0, 12, 24), left_leg=(-4, 0, -12, 40), body=dict(pos=(0, 1.2, 0))), hold=15, strike=False)
+great.key(28, NEUTRAL(torso=(20, 0, 0, 14), head=(16, 0, 0), right_arm=(-14, 0, 12, 24), left_arm=(-14, 0, -12, 24),
+                      right_leg=(-20, 0, 6, 38), left_leg=(-20, 0, -6, 38), body=dict(pos=(0, -1.4, 0))), "easeInOutSine")
+great.key(40, NEUTRAL, "easeInOutSine")
+add(great)
+# rinne_push: one open palm, and the room is empty.
+push = Anim("rinne_push", 16)
+push.key(0, NEUTRAL)
+push.key(1, NEUTRAL(torso=(2, 26, 0, 4), right_arm=(-40, 20, 0, 116), left_arm=(-20, 0, -10, 30)), "easeOutQuad")
+push.snapkey(2, NEUTRAL(torso=(6, -34, 0, 0), right_arm=(-92, 30, 0, 0), left_arm=(34, 0, -30, 20),
+                        right_leg=(20, 0, 10, 20), left_leg=(-24, 0, -8, 34), body=dict(pos=(0, -1.2, -1))), hold=6, strike=False)
+push.key(16, NEUTRAL, "easeInOutSine")
+add(push)
+# rinne_pull: the hand opens at them, closes, and comes home.
+pull = Anim("rinne_pull", 18)
+pull.key(0, NEUTRAL)
+pull.snapkey(2, NEUTRAL(torso=(8, -30, 0, 2), right_arm=(-94, 24, 0, 0), left_arm=(20, 0, -16, 20),
+                        right_leg=(16, 0, 8, 18), left_leg=(-22, 0, -8, 32), body=dict(pos=(0, -1.0, -1))), hold=2.5, strike=False)
+pull.key(9, NEUTRAL(torso=(-6, 30, 0, -2), right_arm=(-34, 10, 16, 118), left_arm=(-40, 0, -8, 40),
+                    right_leg=(22, 0, 10, 30), left_leg=(-14, 0, -8, 26), body=dict(pos=(0, -1.4, 1))), "easeInCubic")
+pull.key(18, NEUTRAL, "easeInOutSine")
+add(pull)
+# rinne_seed: something very small and very heavy between two palms.
+SEED_HELD = NEUTRAL(torso=(12, 0, 0, 10), head=(20, 0, 0), right_arm=(-58, -30, 0, 66), left_arm=(-58, 30, 0, 66),
+                    right_leg=(-14, 0, 9, 30), left_leg=(-14, 0, -9, 30), body=dict(pos=(0, -1.2, 0)))
+seed = Anim("rinne_seed", 160)
+seed.key(0, NEUTRAL)
+seed.key(8, NEUTRAL(torso=(4, 0, 0, 4), right_arm=(-56, 26, 0, 40), left_arm=(-56, -26, 0, 40)), "easeOutQuad")
+seed.key(40, SEED_HELD, "easeInOutSine")
+for i in range(1, 13): # the arms shake under the weight
+    seed.key(40 + i * 10, SEED_HELD.add(right_arm=(1.6 * (-1) ** i, 0, 0, 0), left_arm=(-1.6 * (-1) ** i, 0, 0, 0)))
+add(seed)
+# rinne_moon: it is let go upward, and the hands stay up until the sky has taken it.
+UP = NEUTRAL(torso=(-14, 0, 0, -6), head=(-34, 0, 0), right_arm=(-164, 0, 10, 6), left_arm=(-164, 0, -10, 6),
+             right_leg=(8, 0, 8, 10), left_leg=(-10, 0, -8, 18))
+moon = Anim("rinne_moon", 64)
+moon.key(0, SEED_HELD)
+moon.key(3, SEED_HELD(torso=(20, 0, 0, 14), body=dict(pos=(0, -2.2, 0))), "easeOutQuad")
+moon.snapkey(6, UP, hold=20, strike=False)
+moon.key(44, UP.add(torso=(2, 0, 0, 0), right_arm=(4, 0, 6, 8), left_arm=(4, 0, -6, 8)))
+moon.key(64, NEUTRAL, "easeInOutSine")
+add(moon)
+# rinne_fall: one hand up to the moon, and down.
+fall = Anim("rinne_fall", 44)
+fall.key(0, NEUTRAL)
+fall.key(6, NEUTRAL(torso=(-10, 14, 0, -4), head=(-26, 0, 0), right_arm=(-170, 0, 12, 0), left_arm=(10, 0, -14, 14)), "easeOutQuad")
+fall.key(12, NEUTRAL(torso=(-12, 16, 0, -4), head=(-28, 0, 0), right_arm=(-174, 0, 12, 0), left_arm=(12, 0, -16, 14)))
+fall.key(30, NEUTRAL(torso=(16, -22, 0, 8), head=(6, 0, 0), right_arm=(-48, 22, 0, 0), left_arm=(20, 0, -20, 20),
+                     right_leg=(16, 0, 8, 20), left_leg=(-22, 0, -8, 34), body=dict(pos=(0, -1.4, 0))), "easeInCubic")
+fall.key(44, NEUTRAL, "easeInOutSine")
+add(fall)
+# rinne_hungry: the mouth is held open between two palms, and the whole body stands behind it so as not to be drawn in.
+MOUTH = NEUTRAL(torso=(16, 0, 0, 10), head=(4, 0, 0), right_arm=(-88, -13, -8, 14), left_arm=(-88, 13, 8, 14),
+                right_leg=(26, 0, 11, 26), left_leg=(-34, 0, -9, 46), body=dict(pos=(0, -2.2, 0)))
+hungry = Anim("rinne_hungry", 220)
+hungry.key(0, NEUTRAL)
+hungry.key(3, NEUTRAL(torso=(-6, 0, 0, -4), right_arm=(-50, 24, 0, 96), left_arm=(-50, -24, 0, 96), body=dict(pos=(0, -0.8, 1))), "easeOutQuad")
+hungry.snapkey(6, MOUTH, hold=6, strike=False)
+for i in range(1, 11): # it swallows: a pull through the shoulders, over and over
+    pull_in = MOUTH.add(torso=(3, 0, 0, 2), right_arm=(-2, 2, 0, 5), left_arm=(-2, -2, 0, 5), body=dict(pos=(0, -0.4, 0)))
+    hungry.key(i * 20 + 4, pull_in if i % 2 else MOUTH, "easeInOutSine")
+hungry.key(220, MOUTH)
+add(hungry)
+# rinne_drink: one hand on them, the other shut on what comes over.
+DRINKS = NEUTRAL(torso=(12, -28, 0, 6), head=(6, 22, 0), right_arm=(-90, 22, 0, 4), left_arm=(-36, 10, -14, 92),
+                 right_leg=(20, 0, 9, 22), left_leg=(-28, 0, -8, 38), body=dict(pos=(0, -1.6, -0.6)))
+drink = Anim("rinne_drink", 200)
+drink.key(0, NEUTRAL)
+drink.snapkey(4, DRINKS, hold=6, strike=False)
+for i in range(1, 10):
+    drink.key(i * 20 + 6, DRINKS.add(right_arm=(2 if i % 2 else -2, 0, 0, 5 if i % 2 else 0), left_arm=(-5 if i % 2 else 0, 0, 0, 0)), "easeInOutSine")
+drink.key(200, DRINKS)
+add(drink)
+# rinne_give: everything goes out again. The body folds over it once, and opens from the middle.
+give = Anim("rinne_give", 26)
+give.key(0, NEUTRAL)
+give.key(2, NEUTRAL(torso=(30, 0, 0, 26), head=(26, 0, 0), right_arm=(-52, -30, 0, 112), left_arm=(-52, 30, 0, 112),
+                    right_leg=(-30, 0, 6, 52), left_leg=(-30, 0, -6, 52), body=dict(pos=(0, -3.0, 0))), "easeOutQuad")
+give.snapkey(4, NEUTRAL(torso=(-16, 0, 0, -10), head=(-14, 0, 0), right_arm=(-74, 48, 12, 0), left_arm=(-74, -48, -12, 0),
+                        right_leg=(22, 0, 13, 24), left_leg=(-26, 0, -11, 40), body=dict(pos=(0, -1.0, 0))), hold=10, strike=False)
+give.key(26, NEUTRAL, "easeInOutSine")
+add(give)
+# rinne_door: a palm laid on the air, and the air turned like a wheel. Then the arm swings wide: after you.
+TURNS = NEUTRAL(torso=(4, -20, 0, 0), head=(2, 14, 0), right_arm=(-94, 16, 0, 6), left_arm=(12, 0, -14, 26),
+                right_leg=(16, 0, 8, 18), left_leg=(-18, 0, -8, 28), body=dict(pos=(0, -0.9, -0.6)))
+door = Anim("rinne_door", 26)
+door.key(0, NEUTRAL)
+door.snapkey(3, TURNS, hold=1, strike=False)
+for i, (dx, dy) in enumerate(((-16, 12), (-4, 26), (14, 14), (6, -6))): # once round the rim
+    door.key(6 + i * 2.5, TURNS.add(right_arm=(dx, dy, 0, 8), torso=(0, dy * 0.3, 0, 0)), "linear")
+door.key(18, NEUTRAL(torso=(2, 12, 0, 0), head=(0, -6, 0), right_arm=(-70, 58, 10, 10), left_arm=(8, 0, -10, 18),
+                     right_leg=(6, 0, 7, 10), left_leg=(-10, 0, -6, 16), body=dict(pos=(0, -0.4, 0))), "easeOutQuad")
+door.key(26, NEUTRAL, "easeInOutSine")
+add(door)
+# rinne_wake: the rings open (client/rinnegan/RinneOpening lifts the body, 20 ticks a second of its own clock). The breath stops, the
+# body leaves the ground and hangs; the head comes level while the rings form; the hands go to the face; down, on one knee, and up.
+FLOATS = NEUTRAL(torso=(-12, 0, 0, -6), head=(-24, 0, 0), right_arm=(10, 0, 34, 14), left_arm=(10, 0, -34, 14), **HANG)
+LEVEL = FLOATS(torso=(-4, 0, 0, -2), head=(0, 0, 0))
+COVERS = NEUTRAL(torso=(20, 0, 0, 20), head=(34, 0, 0), right_arm=(-104, -30, 4, 122), left_arm=(-104, 30, -4, 122),
+                 right_leg=(-26, 0, 4, 52), left_leg=(-34, 0, -4, 64))
+SINKS = NEUTRAL(torso=(12, 0, 0, 10), head=(26, 0, 0), right_arm=(-30, -4, 14, 40), left_arm=(-30, 4, -14, 40),
+                right_leg=(-6, 0, 4, 30), left_leg=(-22, 0, -4, 48))
+wake = Anim("rinne_wake", 360)
+wake.key(0, NEUTRAL)
+wake.key(12, NEUTRAL(torso=(-4, 0, 0, -4), head=(-10, 0, 0), right_arm=(4, 0, 14, 10), left_arm=(4, 0, -14, 10)), "easeInOutSine")
+wake.key(66, FLOATS, "easeInOutSine")
+wake.key(86, LEVEL, "easeInOutSine")
+wake.key(140, LEVEL.add(right_arm=(0, 0, 4, 0), left_arm=(0, 0, -4, 0)), "easeInOutSine")
+wake.key(205, LEVEL, "easeInOutSine")
+wake.key(212, LEVEL.add(torso=(-6, 0, 0, -4), head=(-12, 0, 0), right_arm=(0, 0, 10, 0), left_arm=(0, 0, -10, 0)), "easeOutQuad")
+wake.key(224, COVERS, "easeInOutCubic")
+for i, t in enumerate((230, 236, 242, 248, 254)): # it is too much to look at
+    wake.key(t, COVERS.add(torso=(3 if i % 2 else 0, 0, 0, 2 if i % 2 else 0), head=(3 if i % 2 else 0, 0, 0)), "easeInOutSine")
+wake.key(272, COVERS.add(right_leg=(12, 0, 0, -14), left_leg=(8, 0, 0, -8)), "easeInOutSine")
+wake.key(300, SINKS, "easeInOutSine")
+wake.key(320, SINKS.add(right_leg=(2, 0, 0, -10), left_leg=(6, 0, 0, -16)), "easeInOutSine")
+wake.key(328, KNEEL, "easeOutQuad")
+wake.key(340, KNEEL.add(head=(-14, 0, 0)), "easeInOutSine")
+wake.key(360, NEUTRAL, "easeInOutSine")
+add(wake)
+# rinne_cannon: the body is only what the four other arms stand on: feet wide, low, the own hands on the hips.
+STAND = NEUTRAL(torso=(8, 0, 0, 10), head=(-6, 0, 0), right_arm=(12, 0, 26, 58), left_arm=(12, 0, -26, 58),
+                right_leg=(-16, 0, 14, 30), left_leg=(18, 0, -14, 28), body=dict(pos=(0, -2.0, 0)))
+cannon = Anim("rinne_cannon", 120)
+cannon.key(0, NEUTRAL)
+cannon.key(6, STAND, "easeOutQuad")
+for i in range(1, 12): # and it shakes, more and more
+    k = min(1.0, i / 6)
+    cannon.key(6 + i * 10, STAND.add(torso=(1.2 * k * (-1) ** i, 0, 0, 0), head=(-1.0 * k * (-1) ** i, 0, 0)))
+add(cannon)
+# rinne_volley: a short kick from behind the shoulders.
+volley = Anim("rinne_volley", 14)
+volley.key(0, STAND)
+volley.snapkey(2, STAND.add(torso=(-18, 0, 0, -10), head=(10, 0, 0), body=dict(pos=(0, 0.4, 2.0))), hold=2, strike=False)
+volley.key(14, NEUTRAL, "easeInOutSine")
+add(volley)
+# rinne_beam: leaning into it with everything there is, or it would carry them off.
+LEAN = STAND.add(torso=(16, 0, 0, 6), head=(-14, 0, 0), right_leg=(-10, 0, 0, 12), left_leg=(16, 0, 0, 8), body=dict(pos=(0, -0.8, -2.0)))
+beam = Anim("rinne_beam", 60)
+beam.key(0, STAND)
+beam.snapkey(2, STAND.add(torso=(-14, 0, 0, -8), body=dict(pos=(0, 0, 2.0))), hold=1, strike=False)
+beam.key(7, LEAN, "easeOutQuad")
+for i in range(1, 9):
+    beam.key(7 + i * 5, LEAN.add(torso=(1.6 * (-1) ** i, 0, 0, 0), body=dict(pos=(0.15 * (-1) ** i, 0, 0))))
+beam.key(60, NEUTRAL, "easeInOutSine")
+add(beam)
+# rinne_call: a palm laid on the floor, the other arm out behind: the rings run out from the hand.
+DOWN = NEUTRAL(torso=(38, 14, 0, 26), head=(-18, 0, 0), right_arm=(-52, 0, 8, 6), left_arm=(46, 0, -34, 14),
+               right_leg=(-78, 0, 6, 92), left_leg=(26, 0, -6, 74), body=dict(pos=(0, -6.6, 0)))
+call = Anim("rinne_call", 24)
+call.key(0, NEUTRAL)
+call.key(3, NEUTRAL.add(right_arm=(-150, 0, 14, 20), torso=(-10, -16, 0, 0), head=(-8, 0, 0)), "easeOutQuad")
+call.snapkey(6, DOWN, hold=7, strike=False)
+call.key(24, NEUTRAL, "easeInOutSine")
+add(call)
+# rinne_send: two fingers, thrown forward from the shoulder.
+send = Anim("rinne_send", 16)
+send.key(0, NEUTRAL)
+send.key(3, NEUTRAL.add(right_arm=(-70, 40, 0, 96), torso=(0, 24, 0, 0), head=(0, -20, 0)), "easeOutQuad")
+send.snapkey(5, NEUTRAL.add(right_arm=(-92, -14, 0, 2), left_arm=(18, 0, -16, 30), torso=(6, -22, 0, 0), head=(-2, 18, 0),
+                            right_leg=(-16, 0, 0, 12), left_leg=(14, 0, 0, 10)), hold=4, strike=False)
+send.key(16, NEUTRAL, "easeInOutSine")
+add(send)
+# rinne_far_sight: one hand before the face, and nobody at home behind it.
+AWAY = NEUTRAL(torso=(4, 0, 0, 4), head=(16, 0, 0), right_arm=(-58, -34, 0, 112), left_arm=(4, 0, -6, 8), right_leg=(0, 0, 4, 2), left_leg=(0, 0, -4, 2))
+away = Anim("rinne_far_sight", 40)
+away.key(0, NEUTRAL)
+away.key(5, AWAY, "easeOutQuad")
+away.key(20, AWAY.add(torso=(1.5, 0, 0, 0), head=(2, 0, 0)), "easeInOutSine")
+away.key(40, AWAY, "easeInOutSine")
+add(away)
+# rinne_bow: three bows, quick and small, one for each knock; then one hand comes down slowly, and the bell with it.
+bow = Anim("rinne_bow", 34)
+PALMS = NEUTRAL(right_arm=(-62, -38, 0, 84), left_arm=(-62, 38, 0, 84), torso=(0, 0, 0, 2))
+bow.key(0, PALMS)
+for i in range(3):
+    bow.key(2 + i * 4, PALMS.add(torso=(24, 0, 0, 12), head=(18, 0, 0)), "easeOutQuad")
+    bow.key(4 + i * 4, PALMS.add(torso=(4, 0, 0, 2)), "easeInOutSine")
+bow.key(18, NEUTRAL(torso=(-6, -14, 0, -2), head=(-10, 0, 0), right_arm=(-122, 0, 26, 22), left_arm=(-34, 26, 0, 96)), "easeOutQuad")
+bow.key(29, NEUTRAL(torso=(12, -20, 0, 6), head=(4, 14, 0), right_arm=(-46, -6, 16, 8), left_arm=(-34, 26, 0, 96), right_leg=(16, 0, 8, 16), left_leg=(-20, 0, -8, 28),
+                    body=dict(pos=(0, -1.0, 0))), "easeInCubic")
+bow.key(34, NEUTRAL, "easeInOutSine")
+add(bow)
+# rinne_mend: on the knees, palms together, until the bell has rung; then the head comes up.
+KNEEL = NEUTRAL(torso=(12, 0, 0, 8), head=(20, 0, 0), right_arm=(-58, -36, 0, 88), left_arm=(-58, 36, 0, 88), right_leg=(-4, 0, 6, 92), left_leg=(-4, 0, -6, 92), body=dict(pos=(0, -5.6, 0)))
+mend = Anim("rinne_mend", 90)
+mend.key(0, NEUTRAL)
+mend.key(9, KNEEL, "easeInOutSine")
+mend.key(34, KNEEL.add(torso=(2, 0, 0, 1)), "easeInOutSine")
+mend.key(56, KNEEL, "easeInOutSine")
+mend.key(61, KNEEL.add(torso=(-20, 0, 0, -10), head=(-38, 0, 0), right_arm=(24, 30, 34, -50), left_arm=(24, -30, -34, -50)), "easeOutQuad")
+mend.key(76, KNEEL.add(torso=(-14, 0, 0, -8), head=(-28, 0, 0), right_arm=(24, 30, 30, -50), left_arm=(24, -30, -30, -50)), "easeInOutSine")
+mend.key(90, NEUTRAL, "easeInOutSine")
+add(mend)
+# rinne_read: one open hand on their head, the other quiet; nothing moves but the breath.
+READS = NEUTRAL(torso=(6, -22, 0, 2), head=(6, 18, 0), right_arm=(-104, -8, 6, 10), left_arm=(8, 0, -10, 18), right_leg=(-10, 0, 4, 12), left_leg=(12, 0, -4, 10))
+read = Anim("rinne_read", 90)
+read.key(0, NEUTRAL)
+read.key(6, READS, "easeOutQuad")
+for i in range(1, 5):
+    read.key(6 + i * 18, READS.add(torso=(1.5 * (i % 2), 0, 0, 0), right_arm=(-2 * (i % 2), 0, 0, 0)), "easeInOutSine")
+read.key(90, NEUTRAL, "easeInOutSine")
+add(read)
+# rinne_soul: a palm laid on the chest, and then something heavy drawn out by it, a hand's breadth at a time.
+soul = Anim("rinne_soul", 90)
+soul.key(0, NEUTRAL)
+soul.key(5, NEUTRAL(torso=(10, -30, 0, 4), head=(0, 24, 0), right_arm=(-88, -6, 0, 2), left_arm=(18, 0, -18, 34), right_leg=(-18, 0, 4, 18), left_leg=(20, 0, -6, 20)), "easeOutQuad")
+for i in range(1, 6):
+    k = i / 5
+    soul.key(5 + i * 13, NEUTRAL(torso=(10 - 22 * k, -30 + 52 * k, 0, 4 - 6 * k), head=(0, 24 - 38 * k, 0), right_arm=(-88 + 14 * k, -6 - 16 * k, 0, 2 + 84 * k), left_arm=(18 - 40 * k, 0, -18, 34 + 30 * k),
+                                 right_leg=(-18 + 6 * k, 0, 4, 18 + 14 * k), left_leg=(20 - 4 * k, 0, -6, 20 + 12 * k), body=dict(pos=(0, -0.8 * k, 0.4 * k))).add(torso=(0, 2 * (-1) ** i, 0, 0)), "easeInOutSine")
+soul.snapkey(80, NEUTRAL(torso=(-16, 34, 0, -6), head=(-10, -22, 0), right_arm=(-40, 10, 24, 104), left_arm=(-30, 0, -20, 60), right_leg=(-8, 0, 6, 26), left_leg=(18, 0, -8, 30), body=dict(pos=(0, -1.2, 1.0))), hold=4, strike=False)
+soul.key(90, NEUTRAL, "easeInOutSine")
+add(soul)
+# rinne_held: somebody else has them now. On the toes, arms hanging, the head back.
+HELD = NEUTRAL(torso=(-12, 0, 0, -6), head=(-30, 0, 4), right_arm=(12, 0, 10, 12), left_arm=(12, 0, -10, 12), right_leg=(6, 0, 3, 16), left_leg=(10, 0, -3, 24), body=dict(pos=(0, 0.6, 0)))
+held = Anim("rinne_held", 90)
+held.key(0, NEUTRAL)
+held.key(5, HELD, "easeOutQuad")
+for i in range(1, 7):
+    held.key(5 + i * 12, HELD.add(right_arm=(3 * (-1) ** i, 0, 2, 0), left_arm=(-3 * (-1) ** i, 0, -2, 0), head=(2 * (-1) ** i, 0, 0)), "easeInOutSine")
+held.key(90, NEUTRAL, "easeInOutSine")
+add(held)
+# rinne_shades: nothing much to see. Two open hands a little away from the body, the head goes down and comes up again, and four have stepped out.
+shades = Anim("rinne_shades", 34)
+shades.key(0, NEUTRAL)
+shades.key(7, NEUTRAL(torso=(12, 0, 0, 4), head=(20, 0, 0), right_arm=(-14, 0, 16, 26), left_arm=(-14, 0, -16, 26), right_leg=(-6, 0, 5, 10), left_leg=(8, 0, -5, 12), body=dict(pos=(0, -0.5, 0))), "easeOutQuad")
+shades.key(17, NEUTRAL(torso=(-6, 0, 0, -3), head=(-10, 0, 0), right_arm=(-24, 14, 46, 18), left_arm=(-24, -14, -46, 18), right_leg=(-4, 0, 5, 6), left_leg=(6, 0, -5, 8)), "easeInOutSine")
+shades.key(24, NEUTRAL(torso=(-5, 0, 0, -3), head=(-9, 0, 0), right_arm=(-22, 14, 44, 20), left_arm=(-22, -14, -44, 20), right_leg=(-4, 0, 5, 6), left_leg=(6, 0, -5, 8)), "easeInOutSine")
+shades.key(34, NEUTRAL, "easeInOutSine")
+add(shades)
+# rinne_star: one arm straight up, open hand, and the face after it; the other arm hangs. As long as it takes.
+STARS = NEUTRAL(torso=(-10, 14, 0, -4), head=(-38, -8, 0), right_arm=(-176, 0, 6, 6), left_arm=(10, 0, -14, 12), right_leg=(8, 0, 5, 6), left_leg=(-10, 0, -5, 10))
+star = Anim("rinne_star", 400)
+star.key(0, NEUTRAL)
+star.key(8, NEUTRAL(torso=(6, 10, 0, 4), head=(8, -4, 0), right_arm=(-60, 0, 10, 58), left_arm=(6, 0, -12, 16), right_leg=(4, 0, 5, 10), left_leg=(-8, 0, -5, 12)), "easeOutQuad")
+star.key(24, STARS, "easeInOutSine")
+for i in range(1, 14):
+    star.key(24 + i * 27, STARS.add(right_arm=(2.5 * (-1) ** i, 0, 1.5 * (-1) ** i, 2), torso=(1.2 * (i % 2), 0, 0, 0)), "easeInOutSine")
+star.key(400, NEUTRAL, "easeInOutSine")
+add(star)
+# rinne_star_falls: the hand closes up there, and is drawn down as if the sky hung on it.
+falls = Anim("rinne_star_falls", 40)
+falls.key(0, STARS)
+falls.key(5, STARS.add(right_arm=(-6, 0, 0, 26), torso=(-4, 0, 0, 0)), "easeOutQuad")
+falls.key(18, NEUTRAL(torso=(16, -18, 0, 8), head=(-16, 12, 0), right_arm=(-96, -6, 8, 34), left_arm=(-10, 0, -18, 34), right_leg=(-22, 0, 6, 26), left_leg=(20, 0, -6, 24), body=dict(pos=(0, -1.4, 0))), "easeInCubic")
+falls.key(30, NEUTRAL(torso=(12, -14, 0, 6), head=(-14, 10, 0), right_arm=(-48, 0, 10, 28), left_arm=(-6, 0, -16, 30), right_leg=(-16, 0, 6, 20), left_leg=(16, 0, -6, 20), body=dict(pos=(0, -1.0, 0))), "easeInOutSine")
+falls.key(40, NEUTRAL, "easeInOutSine")
+add(falls)
+# rinne_rod: the palm snaps out, and something long has left it.
+rod = Anim("rinne_rod", 14)
+rod.key(0, NEUTRAL(torso=(4, 26, 0, 2), head=(0, -20, 0), right_arm=(-40, 18, 20, 92), left_arm=(-24, 0, -10, 40), right_leg=(14, 0, 4, 16), left_leg=(-12, 0, -4, 14)))
+rod.snapkey(4, NEUTRAL(torso=(8, -34, 0, 2), head=(0, 28, 0), right_arm=(-94, -10, 0, 0), left_arm=(26, 0, -22, 62), right_leg=(16, 0, 4, 20), left_leg=(-22, 0, -4, 26), body=dict(pos=(0, -0.8, -0.6))), hold=3)
+rod.key(14, NEUTRAL, "easeInOutSine")
+add(rod)
+# rinne_six: both hands low, palms down; six strings nobody sees are taken up, and drawn up with great weight.
+six = Anim("rinne_six", 60)
+STRINGS = NEUTRAL(torso=(14, 0, 0, 10), head=(8, 0, 0), right_arm=(-34, 0, 16, 18), left_arm=(-34, 0, -16, 18), right_leg=(-16, 0, 8, 30), left_leg=(14, 0, -8, 26), body=dict(pos=(0, -1.6, 0)))
+six.key(0, NEUTRAL)
+six.key(8, STRINGS, "easeOutQuad")
+six.key(20, STRINGS.add(torso=(2, 0, 0, 2)), "easeInOutSine")
+for i in range(1, 5):
+    k = i / 4
+    six.key(20 + i * 6, STRINGS.add(torso=(-22 * k, 2 * (-1) ** i, 0, -14 * k), head=(-22 * k, 0, 0), right_arm=(-62 * k, 0, 20 * k, 58 * k), left_arm=(-62 * k, 0, -20 * k, 58 * k)), "easeInOutSine")
+six.key(50, NEUTRAL(torso=(-8, 0, 0, -4), head=(-12, 0, 0), right_arm=(-96, 0, 34, 70), left_arm=(-96, 0, -34, 70), right_leg=(-6, 0, 8, 12), left_leg=(8, 0, -8, 14)), "easeOutQuad")
+six.key(60, NEUTRAL, "easeInOutSine")
+add(six)
+# rinne_rise: out of the ground, hung from the back: the hips first, arms and head after them, and then all at once somebody.
+rise = Anim("rinne_rise", 44)
+LIMP = NEUTRAL(torso=(38, 0, 8, 22), head=(44, 0, 14), right_arm=(-36, 0, 8, 10), left_arm=(-30, 0, -6, 14), right_leg=(8, 0, 4, 22), left_leg=(-4, 0, -4, 30))
+rise.key(0, LIMP.add(body=dict(pos=(0, -34, 0))))
+rise.key(9, LIMP.add(torso=(2, 6, -10, 2), body=dict(pos=(0, -25, 0))), "easeOutQuad")
+rise.key(14, LIMP.add(torso=(4, 4, -8, 0), body=dict(pos=(0, -24, 0))), "easeInOutSine")
+rise.key(23, LIMP.add(torso=(-4, -8, -4, 4), head=(6, 0, -20), body=dict(pos=(0, -11, 0))), "easeOutQuad")
+rise.key(27, LIMP.add(torso=(0, -6, -4, 2), head=(8, 0, -20), body=dict(pos=(0, -10.4, 0))), "easeInOutSine")
+rise.key(35, LIMP.add(torso=(-10, 4, -12, -4), body=dict(pos=(0, -0.6, 0))), "easeOutQuad")
+rise.key(38, LIMP.add(torso=(-8, 2, -10, -4), body=dict(pos=(0, 0, 0))), "easeInOutSine")
+rise.key(41, NEUTRAL(torso=(-10, 0, 0, -6), head=(-14, 0, 0), right_arm=(10, 0, 22, 24), left_arm=(10, 0, -22, 24), right_leg=(-6, 0, 8, 14), left_leg=(10, 0, -8, 18)), "easeOutQuad")
+rise.key(44, NEUTRAL, "easeInOutSine")
+add(rise)
+# rinne_sit: cross-legged on nothing, hands open on the knees, the head a little down: Nagato in front of his wheel, and whoever
+# you let live. rinne_sit_hand: the same, and one hand comes up.
+AFLOAT = P(torso=(4, 0, 0, 2), head=(12, 0, 0), right_arm=(-34, -4, 16, 26), left_arm=(-34, 4, -16, 26),
+           right_leg=(-82, 38, 0, 150), left_leg=(-82, -38, 0, 150), body=dict(pos=(0, -2.5, 0)))
+afloat = Anim("rinne_sit", 80, loop=True)
+afloat.key(0, AFLOAT)
+afloat.key(40, AFLOAT.add(torso=(-3, 0, 0, -1), head=(-2, 0, 0), body=dict(pos=(0, 1.4, 0))))
+afloat.key(80, AFLOAT)
+add(afloat)
+one_hand = Anim("rinne_sit_hand", 36)
+one_hand.key(0, AFLOAT)
+one_hand.key(6, AFLOAT(torso=(0, -14, 0, 0), head=(-6, 0, 0), right_arm=(-94, 6, 0, 4)), "easeOutQuad")
+one_hand.key(24, AFLOAT(torso=(0, -14, 0, 0), head=(-6, 0, 0), right_arm=(-90, 6, 0, 8)))
+one_hand.key(36, AFLOAT, "easeInOutSine")
+add(one_hand)
+# rinne_kneel: there are too many of them. The knees go, the arms hang, the head stays down.
+KNEES = NEUTRAL(torso=(26, 0, 0, 16), head=(34, 0, 0), right_arm=(-26, 0, 8, 16), left_arm=(-26, 0, -8, 16), right_leg=(-4, 0, 8, 92), left_leg=(-4, 0, -8, 92), body=dict(pos=(0, -5.6, 0)))
+kneel = Anim("rinne_kneel", 80)
+kneel.snapkey(3, NEUTRAL(torso=(-14, 0, 6, -8), head=(-24, 0, 0), right_arm=(20, 0, 40, 30), left_arm=(20, 0, -40, 30), right_leg=(-10, 0, 6, 40), left_leg=(-6, 0, -6, 44), body=dict(pos=(0, -1.6, 0))), hold=2)
+kneel.key(11, KNEES, "easeInCubic")
+kneel.key(30, KNEES.add(torso=(-6, 0, 0, -4), head=(-8, 0, 0)), "easeInOutSine")
+kneel.key(48, KNEES.add(torso=(2, 0, 0, 2)), "easeInOutSine")
+kneel.key(68, KNEES.add(torso=(-4, 0, 0, -2)), "easeInOutSine")
+kneel.key(80, NEUTRAL, "easeInOutSine")
+add(kneel)
+# rinne_pray: on the knees, hands together; all the way down, up again, and once more.
+PRAYS = NEUTRAL(torso=(12, 0, 0, 8), head=(22, 0, 0), right_arm=(-62, -26, 0, 62), left_arm=(-62, 26, 0, 62), right_leg=(-4, 0, 6, 92), left_leg=(-4, 0, -6, 92), body=dict(pos=(0, -5.6, 0)))
+BOWED = PRAYS.add(torso=(48, 0, 0, 14), head=(10, 0, 0), right_arm=(-46, 10, 0, -34), left_arm=(-46, -10, 0, -34))
+pray = Anim("rinne_pray", 160)
+pray.key(12, PRAYS, "easeInOutSine")
+pray.key(34, PRAYS.add(head=(4, 0, 0)), "easeInOutSine")
+pray.key(52, BOWED, "easeInOutSine")
+pray.key(74, BOWED.add(torso=(2, 0, 0, 0)), "easeInOutSine")
+pray.key(94, PRAYS, "easeInOutSine")
+pray.key(112, BOWED, "easeInOutSine")
+pray.key(130, BOWED.add(torso=(2, 0, 0, 0)), "easeInOutSine")
+pray.key(152, PRAYS, "easeInOutSine")
+pray.key(160, PRAYS, "linear")
+add(pray)
+# rinne_husk: both palms go down on the ground, and stay there, listening.
+LISTENS = NEUTRAL(torso=(58, 0, 0, 22), head=(-28, 0, 0), right_arm=(-88, 8, 0, 4), left_arm=(-88, -8, 0, 4), right_leg=(-70, 0, 8, 108), left_leg=(18, 0, -8, 78), body=dict(pos=(0, -5.8, 0)))
+husk = Anim("rinne_husk", 60)
+husk.key(0, NEUTRAL)
+husk.key(5, NEUTRAL(torso=(-16, 0, 0, -8), head=(-18, 0, 0), right_arm=(-168, 0, 14, 26), left_arm=(-168, 0, -14, 26)), "easeOutQuad")
+husk.key(11, LISTENS, "easeInCubic")
+husk.key(34, LISTENS.add(torso=(2, 0, 0, 2)), "easeInOutSine")
+husk.key(60, LISTENS, "easeInOutSine")
+add(husk)
+# rinne_husk_up: what is down there comes, and they come up with it.
+up_ = Anim("rinne_husk_up", 120)
+up_.key(0, LISTENS)
+up_.key(26, LISTENS.add(torso=(4, 0, 0, 4), head=(6, 0, 0)), "easeInOutSine")
+up_.key(38, LISTENS.add(torso=(-3, 0, 0, 0)), "easeInOutSine")
+up_.key(66, NEUTRAL(torso=(20, 0, 0, 14), head=(4, 0, 0), right_arm=(-52, 0, 18, 30), left_arm=(-52, 0, -18, 30), right_leg=(-20, 0, 8, 42), left_leg=(14, 0, -8, 34), body=dict(pos=(0, -2.4, 0))), "easeInOutSine")
+up_.key(96, NEUTRAL(torso=(-10, 0, 0, -6), head=(-16, 0, 0), right_arm=(-34, 0, 66, 20), left_arm=(-34, 0, -66, 20), right_leg=(-4, 0, 8, 10), left_leg=(8, 0, -8, 12)), "easeInOutSine")
+up_.key(108, NEUTRAL(torso=(-10, 0, 0, -6), head=(-16, 0, 0), right_arm=(-34, 0, 68, 20), left_arm=(-34, 0, -68, 20), right_leg=(-4, 0, 8, 10), left_leg=(8, 0, -8, 12)), "easeInOutSine")
+up_.key(120, NEUTRAL, "easeInOutSine")
+add(up_)
+# rinne_bring: a hand held down to somebody who lies there; and it lifts.
+bring = Anim("rinne_bring", 60)
+OFFERS = NEUTRAL(torso=(24, -16, 0, 12), head=(16, 12, 0), right_arm=(-52, -10, 0, 16), left_arm=(-20, 20, 0, 70), right_leg=(-26, 0, 6, 40), left_leg=(16, 0, -6, 30), body=dict(pos=(0, -2.0, 0)))
+bring.key(0, NEUTRAL)
+bring.key(9, OFFERS, "easeInOutSine")
+bring.key(26, OFFERS.add(right_arm=(-4, 0, 0, 4)), "easeInOutSine")
+bring.key(46, NEUTRAL(torso=(-6, -10, 0, -3), head=(-8, 8, 0), right_arm=(-92, -8, 6, 44), left_arm=(-20, 20, 0, 70), right_leg=(-6, 0, 5, 10), left_leg=(8, 0, -5, 12)), "easeInOutSine")
+bring.key(60, NEUTRAL, "easeInOutSine")
+add(bring)
+# rinne_everybody: palms together; then everything they have goes up and out, and there is nothing left to stand with.
+every = Anim("rinne_everybody", 90)
+every.key(0, NEUTRAL)
+every.key(8, NEUTRAL(torso=(10, 0, 0, 6), head=(18, 0, 0), right_arm=(-62, -38, 0, 84), left_arm=(-62, 38, 0, 84)), "easeInOutSine")
+every.key(18, NEUTRAL(torso=(14, 0, 0, 8), head=(24, 0, 0), right_arm=(-62, -38, 0, 86), left_arm=(-62, 38, 0, 86), body=dict(pos=(0, -0.6, 0))), "easeInOutSine")
+every.snapkey(25, NEUTRAL(torso=(-20, 0, 0, -10), head=(-34, 0, 0), right_arm=(-150, 0, 52, 14), left_arm=(-150, 0, -52, 14), right_leg=(-8, 0, 8, 14), left_leg=(12, 0, -8, 16), body=dict(pos=(0, 0.8, 0))), hold=6)
+every.key(60, NEUTRAL(torso=(-16, 0, 0, -8), head=(-28, 0, 0), right_arm=(-138, 0, 60, 18), left_arm=(-138, 0, -60, 18), right_leg=(-8, 0, 8, 14), left_leg=(12, 0, -8, 16)), "easeInOutSine")
+every.key(74, NEUTRAL(torso=(30, 0, 0, 16), head=(26, 0, 0), right_arm=(-40, 0, 6, 20), left_arm=(-52, 14, 0, 60), right_leg=(-58, 0, 8, 96), left_leg=(8, 0, -8, 88), body=dict(pos=(0, -5.2, 0))), "easeInCubic")
+every.key(84, NEUTRAL(torso=(26, 0, 0, 14), head=(20, 0, 0), right_arm=(-40, 0, 6, 20), left_arm=(-52, 14, 0, 60), right_leg=(-58, 0, 8, 96), left_leg=(8, 0, -8, 88), body=dict(pos=(0, -5.2, 0))), "easeInOutSine")
+every.key(90, NEUTRAL, "easeInOutSine")
+add(every)
+# rinne_up: they were dead. They sit there, look at their own hands, hold their head; then they get up.
+up = Anim("rinne_up", 70)
+SITS = NEUTRAL(torso=(34, 0, 0, 20), head=(30, 0, 0), right_arm=(-30, 0, 10, 22), left_arm=(-30, 0, -10, 22), right_leg=(-86, 8, 6, 44), left_leg=(-86, -8, -6, 34), body=dict(pos=(0, -9.6, 0)))
+up.key(0, SITS.add(torso=(14, 0, 0, 10), head=(18, 0, 0)))
+up.key(12, SITS, "easeInOutSine")
+up.key(22, SITS.add(torso=(-14, 0, 0, -8), head=(-4, 0, 0), right_arm=(-34, -14, 0, 46), left_arm=(-34, 14, 0, 46)), "easeInOutSine")
+up.key(32, SITS.add(torso=(-14, 0, 0, -8), head=(-2, 10, 6), right_arm=(-34, -14, 0, 46), left_arm=(-34, 14, 0, 46)), "easeInOutSine")
+up.key(42, SITS.add(torso=(-6, 14, 0, -4), head=(-12, -26, 0), right_arm=(-110, -26, 0, 92), left_arm=(10, 0, -10, 0)), "easeInOutSine")
+up.key(50, SITS.add(torso=(-18, -10, 0, -8), head=(-34, 34, 0), right_arm=(-110, -26, 0, 92), left_arm=(10, 0, -10, 0)), "easeInOutSine")
+up.key(60, NEUTRAL(torso=(36, 0, 0, 16), head=(6, 0, 0), right_arm=(-20, 0, 8, 26), left_arm=(-46, 0, -6, 12), right_leg=(-62, 0, 6, 92), left_leg=(6, 0, -6, 72), body=dict(pos=(0, -4.4, 0))), "easeInOutSine")
+up.key(70, NEUTRAL, "easeInOutSine")
+add(up)
+# rinne_bow_down: on one knee before whoever did this.
+low = Anim("rinne_bow_down", 70)
+DOWN = NEUTRAL(torso=(34, 0, 0, 18), head=(26, 0, 0), right_arm=(-58, 10, 0, 6), left_arm=(-40, 24, 0, 84), right_leg=(12, 0, 6, 88), left_leg=(-72, 0, -6, 92), body=dict(pos=(0, -5.4, 0)))
+low.key(0, NEUTRAL)
+low.key(14, DOWN, "easeInOutSine")
+low.key(36, DOWN.add(torso=(3, 0, 0, 2)), "easeInOutSine")
+low.key(56, DOWN, "easeInOutSine")
+low.key(70, NEUTRAL, "easeInOutSine")
+add(low)
+# rinne_rest: what was gathered is let go of, unspent.
+rest = Anim("rinne_rest", 8)
+rest.key(0, NEUTRAL)
+rest.key(8, NEUTRAL)
+add(rest)
+
 
 if __name__ == "__main__":
     for anim in ANIMS:

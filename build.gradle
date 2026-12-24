@@ -103,6 +103,9 @@ minecraft {
         // The gametest system is also enabled by default for other run configs under the /test command.
         gameTestServer {
             property 'forge.enabledGameTestNamespaces', mod_id
+            // Every test's chunks stay loaded until the run ends (about 25,000 of them): the usual quarter of a 16 GB
+            // machine filled up near the end of the full suite.
+            jvmArgs '-Xmx7G'
             // The quick runner: ./gradlew runGameTestServer -PnoirmTests=hound (or tools/dev/test.sh hound)
             // runs only the matching tests (gametest/TestFilter). Unset = the full suite.
             property 'noirm.tests', (project.findProperty('noirmTests') ?: '').toString()

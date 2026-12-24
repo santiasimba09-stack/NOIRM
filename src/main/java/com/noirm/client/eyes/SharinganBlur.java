@@ -92,7 +92,7 @@ public final class SharinganBlur {
         long now = System.currentTimeMillis();
         float dt = Math.min(200, now - lastFrame) / 1000f;
         lastFrame = now;
-        float target = Math.max(wanted(pressure()), strained());
+        float target = Math.max(Math.max(wanted(pressure()), strained()), com.noirm.client.rinnegan.ClientRinne.blur());
         level += Mth.clamp(target - level, -dt * 0.5f, dt * 1.2f);
         // it comes and goes in slow waves until the pressure is full
         float wave = 0.55f + 0.45f * Mth.sin(now % 100000 / 1000f * 1.9f);

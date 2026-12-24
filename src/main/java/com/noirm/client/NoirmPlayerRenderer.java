@@ -31,6 +31,16 @@ public class NoirmPlayerRenderer extends PlayerRenderer {
         this.layers.removeIf(layer -> layer instanceof net.minecraft.client.renderer.entity.layers.HumanoidArmorLayer<?, ?, ?>);
         addLayer(new net.minecraft.client.renderer.entity.layers.HumanoidArmorLayer<>(this,
                 new BendyArmorModel<>(0.5f), new BendyArmorModel<>(1.0f), context.getModelManager()));
+        this.layers.removeIf(layer -> layer instanceof net.minecraft.client.renderer.entity.layers.PlayerItemInHandLayer<?, ?>);
+        addLayer(new net.minecraft.client.renderer.entity.layers.PlayerItemInHandLayer<>(this, context.getItemInHandRenderer()) {
+            @Override
+            public void render(com.mojang.blaze3d.vertex.PoseStack stack, net.minecraft.client.renderer.MultiBufferSource buffers, int light,
+                               net.minecraft.client.player.AbstractClientPlayer player, float swing, float amount, float partial, float age, float yaw, float pitch) {
+                if (!com.noirm.client.anim.HumanoidAnimator.inRinneGesture(player)) { // the Rinnegan's gestures are made with bare hands
+                    super.render(stack, buffers, light, player, swing, amount, partial, age, yaw, pitch);
+                }
+            }
+        });
         addLayer(new SharinganEyesLayer<>(this));
         addLayer(new WeaponTrails.Layer<>(this)); // blade arcs through the air
         addLayer(new com.noirm.client.flow.StyleTrails.Layer<>(this)); // the flow styles' limb trails
@@ -43,6 +53,8 @@ public class NoirmPlayerRenderer extends PlayerRenderer {
         addLayer(new CellsLayer<>(this)); // Hashirama cells: wood grain creeping over the skin (docs/WAVE_DNA.md)
         addLayer(new ProstheticLayer<>(this)); // prosthetic arms (docs/WAVE_GENETICS.md G2 part 2)
         addLayer(new CurseMarkLayer<>(this)); // the Curse Mark spreading over the skin (docs/WAVE_OROCHIMARU.md)
+        addLayer(new com.noirm.client.rinnegan.ArmsLayer<>(this)); // the Warriors' four other arms and two other faces (0.57.0)
+        addLayer(new com.noirm.client.rinnegan.HoardLayer<>(this)); // what the Hungry path has eaten, as rings round the arms (0.57.0)
         addLayer(new com.noirm.client.eyes.HyugaLayer<>(this)); // lion heads on the fists, the Gentle Gates' veins (0.56.0)
         addLayer(new com.noirm.client.vfx.CloakLayer<>(this)); // the beast's chakra cloak, its scars, the seal (wave 4)
     }
@@ -55,6 +67,12 @@ public class NoirmPlayerRenderer extends PlayerRenderer {
         if (height != 1f) {
             poseStack.scale(height, height, height);
         }
+    }
+
+    /** The clock of the body: while the world stands still for somebody, their own goes on ({@code rinnegan/RinneOpening}). */
+    @Override
+    protected float getBob(AbstractClientPlayer player, float partialTick) {
+        return com.noirm.client.rinnegan.RinneOpening.clock(player, super.getBob(player, partialTick));
     }
 
     /** The animation's {@code body} bone moves the whole character (lunges, spins, bob, lean). */
@@ -102,11 +120,14 @@ public class NoirmPlayerRenderer extends PlayerRenderer {
             NoirmPlayerRenderer renderer = "slim".equals(player.getModelName()) ? slim : wide;
             event.setCanceled(true);
             drawing = true;
+            event.getPoseStack().pushPose();
             try {
                 float partial = event.getPartialTick();
+                event.getPoseStack().translate(0, com.noirm.client.rinnegan.RinneOpening.lift(player, partial), 0);
                 renderer.render(player, Mth.lerp(partial, player.yRotO, player.getYRot()), partial,
                         event.getPoseStack(), event.getMultiBufferSource(), event.getPackedLight());
             } finally {
+                event.getPoseStack().popPose();
                 drawing = false;
             }
         }
