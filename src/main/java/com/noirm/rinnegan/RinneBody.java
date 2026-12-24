@@ -16,6 +16,7 @@ import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.event.entity.ProjectileImpactEvent;
+import net.minecraftforge.event.entity.living.LivingFallEvent;
 import net.minecraftforge.event.entity.living.LivingHurtEvent;
 import net.minecraftforge.event.entity.living.LivingKnockBackEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -34,6 +35,9 @@ public final class RinneBody {
     public static final float ONE_REGEN = 1.8f, BOTH_REGEN = 3f;
     /** Chakra for one arrow or kunai stopped in the air. */
     private static final float STOP_COST = 3f;
+
+    /** A fall of more blocks than this ends on a ring one can see. */
+    private static final float SOFT = 6f;
 
     private RinneBody() {}
 
@@ -93,6 +97,21 @@ public final class RinneBody {
     public static void ringedShoved(LivingKnockBackEvent event) {
         if (whole(event.getEntity())) {
             event.setStrength(event.getStrength() * 0.35f);
+        }
+    }
+
+    /** Two open rings push back at the ground before it hurts; one softens it. */
+    @SubscribeEvent
+    public static void ringedLands(LivingFallEvent event) {
+        LivingEntity body = event.getEntity();
+        if (open(body) == null || event.getDistance() <= 3f || RinneArms.out(body)) {
+            return;
+        }
+        event.setDamageMultiplier(event.getDamageMultiplier() * (whole(body) ? 0f : takes(body)));
+        if (whole(body) && event.getDistance() > SOFT && body.level() instanceof ServerLevel level) {
+            float wide = Mth.clamp(event.getDistance() * 0.22f, 2f, 9f);
+            Rinnegan.ripple(level, body.position().add(0, 0.15, 0), 0.4f, wide, 14, 0.9f, 0.8f, RinnePath.DEVA.color(), RinnePackets.Ripple.FLAT | RinnePackets.Ripple.DUST);
+            level.playSound(null, body.getX(), body.getY(), body.getZ(), com.noirm.sound.NoirmSounds.RINNE_PUSH.get(), SoundSource.PLAYERS, 0.8f, 1.25f);
         }
     }
 

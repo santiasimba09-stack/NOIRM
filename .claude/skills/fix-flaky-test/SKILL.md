@@ -68,7 +68,9 @@ Goal: after the fix a red test is always a real failure. Don't "fix" by adding r
 18. **The foe dies before the count is full.** A test that waits for "six moves" at a standing ninja of 40 health fails when four good
    blows end it: give it 400 (`aFightingNinjaNeverLaysTheStoneAtAir`, 3 of 150, 2026-12-24). And a flame that went out may be lit again
    by its neighbour: remember that it went out (`aPlayersFireNeverDies`).
-19. **Machine load / timeouts:** only after 1-18 are ruled out, raise `timeoutTicks`, never the assertion.
+19. **Weather.** In a cold biome it snows on whatever hangs in the sky or stands open: blocks turn up that no code of ours placed
+   (`theLittleMoonHangsUntilItIsCalledDown`, a real bug: the snow stayed up there, 2026-12-24). Let the message list the blocks.
+20. **Machine load / timeouts:** only after 1-19 are ruled out, raise `timeoutTicks`, never the assertion.
 
 ## 3. Fix and prove
 - **To catch a rare one,** loop it: a throwaway class with a `@GameTestGenerator` that returns a few hundred `TestFunction`s

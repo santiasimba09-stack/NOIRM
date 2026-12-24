@@ -250,6 +250,15 @@ public final class RodsView {
             return;
         }
         Vec3 look = new Vec3(event.getCamera().getLookVector());
+        int named = -1; // only the one nearest to where you look says its name: a dozen at once is a smear
+        double best = -1;
+        for (int i = 0; i < fallen.size(); i++) {
+            double straight = fallen.get(i).add(0, 0.66, 0).subtract(eye).normalize().dot(look);
+            if (straight > best) {
+                best = straight;
+                named = i;
+            }
+        }
         for (int i = 0; i < fallen.size(); i++) {
             Vec3 at = fallen.get(i).add(0, 0.06, 0), off = at.add(0, 0.6, 0).subtract(eye);
             double far = off.length();
@@ -289,7 +298,7 @@ public final class RodsView {
                     lastWide = w;
                 }
             }
-            if (seen > 0.05f && i < names.size()) {
+            if (i == named && seen > 0.05f && i < names.size()) {
                 Font font = mc.font;
                 stack.pushPose();
                 stack.translate(at.x, at.y + 1.55, at.z);

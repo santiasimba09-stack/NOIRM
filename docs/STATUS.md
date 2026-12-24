@@ -1,6 +1,6 @@
 # Project status
 
-_Last updated: 2026-12-24 · 0.57.0 (the Rinnegan) · protocol 72 (59 held for wave 6) · a short dashboard: history lives in
+_Last updated: 2026-12-24 · 0.57.1 (the Rinnegan) · protocol 72 (59 held for wave 6) · a short dashboard: history lives in
 
 [`status/history.md`](status/history.md) and [`CHANGELOG.md`](CHANGELOG.md)._
 
@@ -17,7 +17,7 @@ Inuzuka hound) on top of NOIRM APX 0.1 (= v0.18.0, the baseline). Details: [`CHA
 
 ## In progress
 
-- **The Rinnegan** (2026-12-24, v0.57.0, PR 57, branch `claude/project-thread-5to2jb`): all of the owner's 71 answers. Brief and as built:
+- **The Rinnegan** (2026-12-24, v0.57.0 in PR 57, then v0.57.1 with the fixes from playing it in survival, branch `claude/project-thread-5to2jb`): all of the owner's 71 answers. Brief and as built:
   [`WAVE_RINNEGAN.md`](WAVE_RINNEGAN.md). **Waits for the owner's playtest.** Next: an honest review of it with a new question round (owner, 2026-12-23),
   then the character, close to vanilla with a bit of softness; its creator; a review of clothing and weapons; Strong Fist. Later: the Rinne Sharingan
   for players and the Tenseigan.

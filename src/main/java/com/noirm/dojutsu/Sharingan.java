@@ -210,8 +210,9 @@ public final class Sharingan {
         float drain = DRAIN_PER_TICK_PER_STAGE * eyes.sharinganStage() * (eyes.isEternal() ? 0.5f : 1f) * (eyes.isFused() ? FUSED_DRAIN : 1f)
                 * (com.noirm.master.MasterPerks.has(data, com.noirm.master.MasterPerks.STEADY_EYE) ? com.noirm.master.MasterPerks.STEADY_DRAIN : 1f);
         if (!eyes.isTransplanted() && !free && !player.getAbilities().instabuild && !data.tryConsumeChakra(drain)) {
+            boolean rings = eyes.isRinneOpen();
             setActive(player, data, false);
-            player.displayClientMessage(Component.translatable("message.noirm.sharingan.exhausted"), true);
+            player.displayClientMessage(Component.translatable(rings ? "message.noirm.rinnegan.exhausted" : "message.noirm.sharingan.exhausted"), true);
             return;
         }
         if (player.tickCount % 20 == 0) {

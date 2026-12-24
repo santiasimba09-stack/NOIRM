@@ -9312,7 +9312,7 @@
   "path.noirm.outer": "Outer Path",
   "path.noirm.outer.realm": "outside the wheel",
   "path.noirm.outer.first": "Throw a black rod. Hold: six of those you beat stand up.",
-  "path.noirm.outer.second": "Bring back whoever fell where you look; with full chakra, everybody. Hold: the Hollow.",
+  "path.noirm.outer.second": "Bring back whoever fell where you look; with full chakra and a second tap, everybody. Hold: the Hollow.",
   "rinnegan.noirm.wheel.0": "You have been walking with your eyes shut.",
   "rinnegan.noirm.wheel.1": "Everything you did made a shape. It is still turning.",
   "rinnegan.noirm.wheel.2": "You let go of one branch only to hold the next.",
@@ -9576,7 +9576,7 @@
   "message.noirm.rinnegan.six_few": "%s stand up. %s more places are empty: beat more ninja.",
   "message.noirm.rinnegan.husk_room": "There is no open ground behind you for it to come out of.",
   "message.noirm.rinnegan.nobody_fell": "Nobody fell near here.",
-  "message.noirm.rinnegan.all_needs": "%s fell here. To bring them all back your chakra has to be full. Look at one light to bring back only that one.",
+  "message.noirm.rinnegan.all_needs": "%s fell here. To wake them all your chakra must be full.",
   "message.noirm.rinnegan.all_back": "%s who were dead stand here again, and they know who did it.",
   "message.noirm.rinnegan.woke": "%s: %s",
   "message.noirm.rinnegan.woke.1": "I was... there was somebody holding a lamp.",
@@ -9678,5 +9678,7 @@
   "living.chronicle.deed.2.title": "One against a squad",
   "living.chronicle.deed.3.title": "A scroll is missing",
   "living.chronicle.deed.4.title": "Seen in the desert",
-  "living.chronicle.deed.5.title": "The army that went home"
+  "living.chronicle.deed.5.title": "The army that went home",
+  "message.noirm.rinnegan.all_sure": "Tap again to wake all %s of them. It takes everything you have.",
+  "message.noirm.rinnegan.exhausted": "The rings close: no chakra left"
 }

@@ -161,7 +161,7 @@ public final class RinneTrade {
             if (along < 1 || along > range) {
                 continue;
             }
-            double off = Math.sqrt(e.getBoundingBox().distanceToSqr(eye.add(look.scale(along)))), allow = 0.25 + along * 0.035;
+            double off = Math.sqrt(e.getBoundingBox().distanceToSqr(eye.add(look.scale(along)))), allow = 0.3 + along * 0.06;
             double score = off / allow + along * 0.004 + (e instanceof LivingEntity ? 0 : 0.25);
             if (off <= allow && score < least && sees(who, eye, e, mid)) {
                 least = score;

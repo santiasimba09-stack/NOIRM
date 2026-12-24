@@ -126,7 +126,10 @@ public final class RinneganCommand {
     private static int door(CommandSourceStack source, int which) throws CommandSyntaxException {
         ServerPlayer player = Cmd.player(source);
         DoorPlaces.Place place = DoorPlaces.of(player, Cmd.data(source).eyes().rinne()).get(which);
-        return place.known() && RinneDoors.open(player, place, RinneDoors.STAYS_LONG) != null ? Cmd.ok(source, "command.noirm.rinnegan.door", RinneDoors.name(place))
+        if (!place.known()) {
+            return Cmd.fail(source, "message.noirm.rinnegan.door.unseen");
+        }
+        return RinneDoors.open(player, place, RinneDoors.STAYS_LONG) != null ? Cmd.ok(source, "command.noirm.rinnegan.door", RinneDoors.name(place))
                 : Cmd.fail(source, "command.noirm.rinnegan.no_door");
     }
 
