@@ -360,7 +360,7 @@ public final class RinneData {
         return tag;
     }
 
-    public void load(CompoundTag tag) {
+    void load(CompoundTag tag) {
         eyes = Eyes.byKey(tag.getString("Eyes"));
         stirred = tag.contains("Stirred") ? tag.getLong("Stirred") : -1;
         dreams = tag.getInt("Dreams");

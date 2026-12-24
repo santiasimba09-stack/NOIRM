@@ -190,9 +190,7 @@ public final class RinneOwnersGameTests {
         rinne.died("a friend", true);
         rinne.died("a better friend", true);
         RinneData again = new RinneData();
-        net.minecraft.nbt.CompoundTag tag = new net.minecraft.nbt.CompoundTag();
-        rinne.save(tag);
-        again.load(tag);
+        RinneData.load(again, RinneData.save(rinne));
         helper.assertTrue(again.first().equals("the first") && again.lost().equals("a better friend"), "what the dreams show of you: " + again.first() + ", " + again.lost());
         helper.succeed();
     }
