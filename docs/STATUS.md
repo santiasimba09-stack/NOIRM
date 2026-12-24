@@ -1,6 +1,6 @@
 # Project status
 
-_Last updated: 2026-12-24 · 0.57.1 (the Rinnegan) · protocol 72 (59 held for wave 6) · a short dashboard: history lives in
+_Last updated: 2026-12-24 · 0.58.0 (the Rinnegan, polished) · protocol 73 (59 held for wave 6) · a short dashboard: history lives in
 
 [`status/history.md`](status/history.md) and [`CHANGELOG.md`](CHANGELOG.md)._
 
@@ -17,10 +17,11 @@ Inuzuka hound) on top of NOIRM APX 0.1 (= v0.18.0, the baseline). Details: [`CHA
 
 ## In progress
 
-- **The Rinnegan** (2026-12-24, v0.57.0 in PR 57, then v0.57.1 with the fixes from playing it in survival, branch `claude/project-thread-5to2jb`): all of the owner's 71 answers. Brief and as built:
-  [`WAVE_RINNEGAN.md`](WAVE_RINNEGAN.md). **Waits for the owner's playtest.** Next: an honest review of it with a new question round (owner, 2026-12-23),
-  then the character, close to vanilla with a bit of softness; its creator; a review of clothing and weapons; Strong Fist. Later: the Rinne Sharingan
-  for players and the Tenseigan.
+- **The Rinnegan, polished** (2026-12-24, v0.58.0, PR 59, branch `claude/project-thread-5to2jb`): the owner's 97 answers after judging 0.57. Brief
+  and as built: [`WAVE_RINNEGAN_2.md`](WAVE_RINNEGAN_2.md). **Waits for the owner's playtest.** Next: an honest review of it with a question
+  round, then the character (vanilla in form, new hair, eyes and details; show it before building), its creator, the tailed beasts, a review of
+  clothing and weapons, Strong Fist, the Tenseigan (as big as the Rinnegan, its own research), the Rinne Sharingan for players.
+- **The Rinnegan** (2026-12-24, v0.57.0 and v0.57.1, PRs 57 and 58): the owner's first 71 answers. [`WAVE_RINNEGAN.md`](WAVE_RINNEGAN.md).
 - **Both eyes** (2026-12-23, v0.56.0, PR 56, branch `claude/project-thread-5to2jb`): every answer of the owner's 107 except the Rinnegan. Brief and as
   built: [`WAVE_BOTH_EYES.md`](WAVE_BOTH_EYES.md). **Waits for the owner's playtest.**
 - **The Mangekyō and Susanoo** (2026-12-23, v0.55.0, branch `claude/project-thread-5to2jb`): the first of three releases that
@@ -30,7 +31,7 @@ Inuzuka hound) on top of NOIRM APX 0.1 (= v0.18.0, the baseline). Details: [`CHA
   moments for tomoe 2 and 3, the timing shock, the tomoe tree, the insight kit, copying with a ledger, Mirror Strike, the
   Eyes screen. Brief: [`WAVE_SHARINGAN.md`](WAVE_SHARINGAN.md). With it, a walk through the whole mod fixing what looked
   wrong (2026-12-23).
-- **Needs a decision:** eight of the nine tailed beasts (all but Shukaku) still use the vanilla zoglin's body.
+- **Decided (2026-12-24):** the tailed beasts get their own wave after the character; eight of the nine still use the vanilla zoglin's body.
 - **Silent Killing** (2026-12-23, v0.53.0, branch `claude/project-thread-5to2jb`): positions, Shadow, the Hidden Mist with
   sound ripples, the water-clone vanish, Quiet End, the Eight Points, Zabuza with his camp and test. Brief:
   [`WAVE_SILENT_KILLING.md`](WAVE_SILENT_KILLING.md). **Waits for the owner's playtest** (with 0.52.0); then a short question
