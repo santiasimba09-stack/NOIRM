@@ -39,8 +39,8 @@ _Packages and their main classes (moved out of `STATUS.md`). For a fresh, genera
 | `com.noirm.command` | `CommandGuide` (every command by section, `/noirm help`; the source of `docs/COMMANDS.md`), `Cmd` (shared helpers), `MeCommand`, `CombatCommand` (combat mode, styles), `PowersCommand` + `JutsuExtraCommand` (clan, natures, jutsu), `EyesCommand`, `MangekyoCommand`, `CrewCommand`, `SpawnCommand`, `KitCommand` (kits from `data/noirm/kits/`), `WorldCommand`, `MasterCommand`, `NoirmCommand` (bars, stats), `AnimCommand` |
 | `com.noirm.gametest` | `NoirmGameTests`, `ShinobiGameTests`, `CombatGameTests`, `PowersGameTests`, `TrainingGameTests`, `ByakuganGameTests`, `BijuGameTests`, `ThreatSenseGameTests`, `NatureGameTests`, `DangerGameTests`, `CanonGameTests`, `StyleGameTests`, `CrewGameTests`, `GreatGameTests`, `VillageGameTests`, `VillageLayoutGameTests`, `VillageWorldgenGameTests`, `VillageLifeGameTests`, `TestClans`, `TestKit` (shared helpers) |
 | `data/noirm/` | `combat/` (moves, styles: basic, brawler, strong_fist, gentle_fist, beast), `clans/` (canon), `jutsu/` (by nature, `byakugan/`, `biju/`), `recipes/`, `structures/empty.nbt`, `worldgen/structure` + `structure_set` (villages), `tags/worldgen/biome/has_structure/` |
-| `tools/skingen/` | `gen_parts.py` + `looks.py`: the skin parts and look tables behind random ninja looks |
+| `tools/skingen/` | `gen_look.py` (body, scars, paint, beards, wraps: `look_kit.py`), `gen_hair.py` (`hair_kit.py`), `ninja_looks.py` (who gets which look), `looks.py` (draws a ninja on a gear sheet), `account_eyes.py`, `gen_sage.py` |
 | `tools/gear/` | `gen_gear.py`: the gear textures and icons |
-| `tools/animgen/` | `gen_anims.py` + `motion.py`: author and generate every animation (timed to the moves); `check_uv.py`: checks the bendy model's skin UVs |
+| `tools/animgen/` | `gen_anims.py` + `motion.py`: author and generate every animation (timed to the moves) |
 | `tools/weapongen/` | `gen_weapons.py` (weapon icons), `gen_moves.py` (weapon moves and styles) |
 | `tools/client-smoke/` | Run the real client off-screen (Hyūga player, dummy, ninja behind a wall, a beast, a subdued Nine-Tails) |

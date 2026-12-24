@@ -15,21 +15,17 @@ import net.minecraft.world.entity.LivingEntity;
  * The sage path on the body (players): <b>petrification</b> as stone creeping over the skin
  * ({@code textures/entity/sage/petrify_<1-3>.png}: hands and feet, then the limbs, then all but
  * the face; a statue is all stone, {@code petrify_4}), and in <b>Sage Mode</b> the pigment marks
- * around the eyes with sage eyes, one overlay per eye style so they sit inside its lids
- * ({@code textures/entity/sage/sage_eyes_<style>.png}). All drawn at the skin's 4× resolution by
+ * around the eyes with sage eyes: painted into the face ({@link SharinganEyesLayer}), or for an account's own skin an overlay
+ * ({@code textures/entity/sage/sage_eyes_round.png}). All drawn at the skin's 4× resolution by
  * {@code tools/skingen/gen_sage.py}.
  */
 public class SageLayer<T extends LivingEntity, M extends HumanoidModel<T>> extends RenderLayer<T, M> {
-    private static final String[] STYLES = {"round", "sharp", "wide", "narrow", "pale"};
-    private static final RenderType[] EYES = new RenderType[STYLES.length];
+    private static final RenderType EYES = RenderType.entityCutoutNoCull(Noirm.id("textures/entity/sage/sage_eyes_round.png"));
     private static final RenderType[] STONE = new RenderType[4];
     /** The irises glow a little (not full-bright: the marks are paint, not light). */
     private static final int EYE_LIGHT = 0xA000A0;
 
     static {
-        for (int i = 0; i < STYLES.length; i++) {
-            EYES[i] = RenderType.entityCutoutNoCull(Noirm.id("textures/entity/sage/sage_eyes_" + STYLES[i] + ".png"));
-        }
         for (int i = 0; i < STONE.length; i++) {
             STONE[i] = RenderType.entityTranslucent(Noirm.id("textures/entity/sage/petrify_" + (i + 1) + ".png"));
         }
@@ -48,9 +44,8 @@ public class SageLayer<T extends LivingEntity, M extends HumanoidModel<T>> exten
         int id = entity.getId();
         M model = getParentModel();
         int overlay = LivingEntityRenderer.getOverlayCoords(entity, 0f);
-        if (ClientSage.sage(id) && (GoreClient.severed(id) & 1) == 0) {
-            int style = SharinganEyesLayer.eyeStyle(entity);
-            model.head.render(poseStack, buffers.getBuffer(EYES[style]), Math.max(light, EYE_LIGHT), OverlayTexture.NO_OVERLAY);
+        if (ClientSage.sage(id) && (GoreClient.severed(id) & 1) == 0 && Faces.of(entity) == null) {
+            model.head.render(poseStack, buffers.getBuffer(EYES), Math.max(light, EYE_LIGHT), OverlayTexture.NO_OVERLAY);
         }
         float stone = ClientSage.petrification(id);
         if (ClientSage.statue(id)) {

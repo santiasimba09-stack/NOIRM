@@ -61,6 +61,7 @@ public class ShopScreen extends Screen implements NoirmStyled {
         if (mc.screen instanceof ShopScreen screen && screen.info.entityId() == info.entityId()) {
             screen.info = info;
         } else {
+            Faces.say(info.entityId(), com.noirm.creator.FacePaint.Mouth.TALK, 40);
             mc.setScreen(new ShopScreen(info));
         }
     }

@@ -13,7 +13,6 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.HumanoidArm;
 import org.joml.Quaternionf;
 
-import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.List;
@@ -23,14 +22,10 @@ import java.util.Set;
 /**
  * The ninja's body with more moving parts, in the spirit of Epic Fight's jointed armature and
  * Better Combat's bendy limbs: each arm and leg is an upper and a lower segment (elbow / knee
- * joints), and the torso is two halves that bend at the waist (the head and arms ride along).
+ * joints), and the torso bends at the waist (the head and arms ride along).
  *
- * <p>It reads the standard 64×64 player skin: every 12-pixel limb region is cut in two, the upper
- * half drawing rows 0–5 of the limb's sides and the lower half rows 6–11, with the top and the
- * sole/hand faces kept where the vanilla model has them; the outer layer (sleeves, pants,
- * jacket) is split the same way. The faces where the halves meet are "caps" textured from the
- * limb's own side pixels, so a bent joint shows skin instead of a hole.
- * {@code tools/animgen/check_uv.py} checks every rectangle against the skin layout.
+ * <p>It reads the standard 64×64 player skin. Each 12-pixel box is one skin that curves around its joint ({@link BendBox}):
+ * standing straight it is exactly Steve's box, and a bent elbow has no crack.
  *
  * <p>Still a {@link PlayerModel} with the vanilla part names, so armor, held items and the eye
  * layer keep working; the vanilla sleeve / pants / jacket parts are left empty because the
@@ -38,9 +33,6 @@ import java.util.Set;
  */
 public class BendyModel<T extends LivingEntity> extends PlayerModel<T> {
     private static final float TEX = 64f;
-    private static final Set<Direction> TOP_AND_SIDES = EnumSet.of(Direction.DOWN, Direction.NORTH, Direction.SOUTH, Direction.EAST, Direction.WEST);
-    private static final Set<Direction> SIDES = EnumSet.of(Direction.NORTH, Direction.SOUTH, Direction.EAST, Direction.WEST);
-    private static final Set<Direction> BOTTOM = EnumSet.of(Direction.UP); // model Y points down: "UP" is the face at max Y
     private static final Set<Direction> ALL = EnumSet.allOf(Direction.class);
     /** How far the outer skin layer sits outside the inner one (vanilla: 0.25). */
     private static final float LAYER = 0.25f;
@@ -92,12 +84,9 @@ public class BendyModel<T extends LivingEntity> extends PlayerModel<T> {
         root.put("head", part(0, 0, 0, List.of(cube(0, 0, -4, -8, -4, 8, 8, 8, 0, 0, ALL)), Map.of()));
         root.put("hat", part(0, 0, 0, List.of(cube(32, 0, -4, -8, -4, 8, 8, 8, 0.5f, 0.5f, ALL)), Map.of()));
 
-        // Torso: the lower half belongs to the body part; the upper half is a child that bends at the waist.
-        List<ModelPart.Cube> torsoUpper = new ArrayList<>();
-        half(torsoUpper, BODY_UV, -4, -JOINT, -2, 8, 4, true);
-        List<ModelPart.Cube> torsoLower = new ArrayList<>();
-        half(torsoLower, BODY_UV, -4, JOINT, -2, 8, 4, false);
-        root.put("body", part(0, 0, 0, torsoLower, Map.of("upper", part(0, JOINT, 0, torsoUpper, Map.of()))));
+        // Torso: the upper half bends at the waist, as far as the (empty) child says.
+        ModelPart upper = part(0, JOINT, 0, List.of(), Map.of());
+        root.put("body", part(0, 0, 0, skin(upper, true, BODY_UV, -4, 0, 8), Map.of("upper", upper)));
 
         int arm = slim ? 3 : 4;
         root.put("right_arm", limb(RIGHT_ARM_UV, -5, 2, slim ? -2 : -3, -2, arm, "forearm"));
@@ -112,38 +101,18 @@ public class BendyModel<T extends LivingEntity> extends PlayerModel<T> {
     }
 
     /**
-     * An arm or leg: the upper segment at the shoulder / hip pivot, the lower segment a child at
-     * the joint (on the limb's centre line, halfway down).
+     * An arm or leg at the shoulder / hip pivot; the lower segment is a child at the joint (on the limb's centre line, halfway
+     * down) that holds nothing itself but says how far the skin is bent ({@link BendBox}).
      */
     private static ModelPart limb(int[] uv, float pivotX, float pivotY, float boxX, float boxTop, int width, String lowerName) {
-        List<ModelPart.Cube> upper = new ArrayList<>();
-        half(upper, uv, boxX, boxTop, -2, width, 4, true);
-        float jointX = boxX + width / 2f; // centre of the limb
-        float jointY = boxTop + JOINT;
-        List<ModelPart.Cube> lower = new ArrayList<>();
-        half(lower, uv, -width / 2f, 0, -2, width, 4, false);
-        ModelPart lowerPart = part(jointX, jointY, 0, lower, Map.of());
-        return part(pivotX, pivotY, 0, upper, Map.of(lowerName, lowerPart));
+        ModelPart lower = part(boxX + width / 2f, boxTop + JOINT, 0, List.of(), Map.of());
+        return part(pivotX, pivotY, 0, skin(lower, false, uv, boxX, boxTop, width), Map.of(lowerName, lower));
     }
 
-    /**
-     * One 6-pixel half of a 12-pixel limb (both skin layers), with {@code top} its upper edge in
-     * the holding part's coordinates.
-     */
-    static void half(List<ModelPart.Cube> out, int[] uv, float x, float top, float z, int w, int d, boolean upperHalf) {
-        int u = uv[0], v = uv[1], uo = uv[2], vo = uv[3];
-        int h = (int) JOINT;
-        float g = LAYER, gy = LAYER / 2; // outer layer: grow sideways fully, but only outward at the ends
-        if (upperHalf) {
-            out.add(cube(u, v, x, top, z, w, h, d, 0, 0, TOP_AND_SIDES));           // top face + upper side rows
-            out.add(cube(u, v + h, x, top + h, z, w, 0, d, 0, 0, BOTTOM));          // joint cap (limb-side pixels)
-            out.add(cube(uo, vo, x, top - gy, z, w, h, d, g, gy, TOP_AND_SIDES));   // outer layer
-        } else {
-            out.add(cube(u, v + h, x, top, z, w, h, d, 0, 0, TOP_AND_SIDES));       // joint cap + lower side rows
-            out.add(cube(u, v, x, top + h, z, w, 0, d, 0, 0, BOTTOM));              // hand / sole
-            out.add(cube(uo, vo + h, x, top + gy, z, w, h, d, g, gy, SIDES));       // outer layer sides
-            out.add(cube(uo, vo, x, top + h + gy, z, w, 0, d, g, gy, BOTTOM));      // outer layer end
-        }
+    /** Both skin layers of a 12-pixel box that bends in the middle. */
+    private static List<ModelPart.Cube> skin(ModelPart joint, boolean topBends, int[] uv, float x, float top, int w) {
+        return List.of(new BendBox(joint, topBends, uv[0], uv[1], x, top, -2, w, 4, 0f, 0f, false, TEX, TEX, true),
+                new BendBox(joint, topBends, uv[2], uv[3], x, top, -2, w, 4, LAYER, LAYER, false, TEX, TEX, true));
     }
 
     private static ModelPart.Cube cube(int u, int v, float x, float y, float z, float w, float h, float d, float grow, float growY, Set<Direction> faces) {
@@ -273,9 +242,29 @@ public class BendyModel<T extends LivingEntity> extends PlayerModel<T> {
     public void applyUpperBodyTransform(PoseStack poseStack) {
     }
 
+    /** A child's body: half an adult's, feet on the ground (vanilla's baby scaling, which drawing the parts one by one skips). */
+    static void childBody(PoseStack poseStack) {
+        poseStack.scale(0.5f, 0.5f, 0.5f);
+        poseStack.translate(0f, 1.5f, 0f);
+    }
+
+    /** From a child's body to their head: larger than the rest, growing from the neck wherever the torso has carried it. */
+    static void childHead(PoseStack poseStack, ModelPart head) {
+        float x = head.x / 16f;
+        float y = head.y / 16f;
+        float z = head.z / 16f;
+        poseStack.translate(x, y, z);
+        poseStack.scale(1.5f, 1.5f, 1.5f);
+        poseStack.translate(-x, -y, -z);
+    }
+
     @Override
     public void renderToBuffer(PoseStack poseStack, VertexConsumer buffer, int light, int overlay, float red, float green, float blue, float alpha) {
         int cut = severedMask;
+        poseStack.pushPose();
+        if (young) {
+            childBody(poseStack);
+        }
         body.render(poseStack, buffer, light, overlay, red, green, blue, alpha);
         if ((cut & 8) == 0) {
             rightLeg.render(poseStack, buffer, light, overlay, red, green, blue, alpha);
@@ -283,16 +272,20 @@ public class BendyModel<T extends LivingEntity> extends PlayerModel<T> {
         if ((cut & 16) == 0) {
             leftLeg.render(poseStack, buffer, light, overlay, red, green, blue, alpha);
         }
-        if ((cut & 1) == 0) {
-            head.render(poseStack, buffer, light, overlay, red, green, blue, alpha);
-            hat.render(poseStack, buffer, light, overlay, red, green, blue, alpha);
-        }
         if ((cut & 2) == 0) {
             rightArm.render(poseStack, buffer, light, overlay, red, green, blue, alpha);
         }
         if ((cut & 4) == 0) {
             leftArm.render(poseStack, buffer, light, overlay, red, green, blue, alpha);
         }
+        if ((cut & 1) == 0) {
+            if (young) {
+                childHead(poseStack, head);
+            }
+            head.render(poseStack, buffer, light, overlay, red, green, blue, alpha);
+            hat.render(poseStack, buffer, light, overlay, red, green, blue, alpha);
+        }
+        poseStack.popPose();
     }
 
     /** Held items sit in the hand at the end of the bent forearm. */

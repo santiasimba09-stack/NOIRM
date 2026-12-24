@@ -1451,8 +1451,8 @@ def write_lang():
 
 
 def preview(tex, ic):
-    looks = G.L.load_looks(G.PARTS_DIR)
-    skin = G.L.compose(G.L.decode("generic:3a7f00c9b2", looks), looks, G.PARTS_DIR)
+    looks = G.L.load_looks(G.ASSETS)
+    skin = G.L.compose(G.L.decode("generic:3a7f00c9b2", looks), looks, G.ASSETS)
     s = 4
     doll_w, doll_h = 16 * s, 32 * s
     shin = G.shinobi()

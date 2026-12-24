@@ -1,0 +1,48 @@
+package com.noirm.creator;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * What somebody's skin is painted from: the part images under their face, the face itself, and what lies over it. Made from a player's
+ * {@link PlayerLook} or a ninja's look key by {@link LookLayers}, painted by {@link SkinPaint}. No client code, so the game tests can
+ * check and paint anybody.
+ */
+public final class Portrait {
+    /** Which tones a part's grays become ({@link Tones}); RAW parts have their own colours. */
+    public enum Ink { SKIN, HAIR, CLOTH, RAW }
+
+    /** Where a part goes in the face: under the eyes, across them (a scar: over the lids and brows, not over the eyeball) or on top. */
+    public enum Place { UNDER, ACROSS, OVER }
+
+    /** One part image ({@code textures/entity/look/<part>.png}); mirrored puts it on the other side of the body. */
+    public record Layer(String part, Ink ink, int color, boolean mirrored, Place place) {}
+
+    public final List<Layer> layers = new ArrayList<>();
+    public final FacePaint.Face face = new FacePaint.Face();
+    public int skin = 0xE8BC98;
+    public int hairColor = 0x2B1D16;
+    /** Hairstyle ("none": bald) and fringe ("own": its own), for the hair's shadow on the face and the scalp below it. */
+    public String hair = "none";
+    public String fringe = "own";
+    public float volume = 1f;
+    public float length = 1f;
+    public boolean hairMirrored;
+
+    Portrait skin(String part) {
+        return add(part, Ink.SKIN, skin, false, Place.UNDER);
+    }
+
+    Portrait cloth(String part, int color) {
+        return add(part, Ink.CLOTH, color, false, Place.UNDER);
+    }
+
+    Portrait raw(String part) {
+        return add(part, Ink.RAW, -1, false, Place.UNDER);
+    }
+
+    Portrait add(String part, Ink ink, int color, boolean mirrored, Place place) {
+        layers.add(new Layer(part, ink, color, mirrored, place));
+        return this;
+    }
+}

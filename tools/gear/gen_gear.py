@@ -8,7 +8,7 @@ Writes
     src/main/resources/assets/noirm/textures/item/<item>.png  (16x16 icons)
     docs/screenshots/gear-and-skins.png  (gear worn on a clean base, plus random NPC looks)
 
-The preview needs the appearance parts, so run tools/skingen/gen_parts.py first.
+The preview draws on the painted bodies of tools/skingen/gen_look.py.
 The second set (kimonos, cloaks, masks, vests...) lives in more_gear.py.
 The worn textures are drawn at full resolution in the "raw and tough" style of docs/ART_STYLE.md:
 hd.py adds cloth folds with dark crevices, seams, stitches, scratched metal, frayed hems and dirt
@@ -33,7 +33,6 @@ ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
 ASSETS = os.path.join(ROOT, "src/main/resources/assets/noirm")
 ARMOR_DIR = os.path.join(ASSETS, "textures/models/armor")
 ITEM_DIR = os.path.join(ASSETS, "textures/item")
-PARTS_DIR = os.path.join(ASSETS, "textures/entity/ninja/parts")
 PREVIEW = os.path.join(ROOT, "docs/screenshots/gear-and-skins.png")
 
 A = ARMOR_PARTS
@@ -1218,7 +1217,7 @@ def npc_gear(folder, rng, tex):
 
 
 def preview(tex, item_icons):
-    looks = L.load_looks(PARTS_DIR)
+    looks = L.load_looks(ASSETS)
     s = 4
     doll_w, doll_h = 16 * s, 32 * s
     W = 1180
@@ -1252,7 +1251,7 @@ def preview(tex, item_icons):
                  "hyuga": "hyuga:2b7e11", "uzumaki": "uzumaki:7aa2c3"}
     x = 10
     for title, folder, armor in sets:
-        skin = L.compose(L.decode(base_keys[folder], looks), looks, PARTS_DIR)
+        skin = L.compose(L.decode(base_keys[folder], looks), looks, ASSETS)
         text_bar(sheet, x, 10, set_w, CLAN_BAND[folder])
         doll(sheet, skin, armor, x, 18, s, "front")
         doll(sheet, skin, armor, x + doll_w + 3 * s, 18, s, "back")
@@ -1281,7 +1280,7 @@ def preview(tex, item_icons):
             cx = 10 + (i % npc_cols) * (npc_w + 4)
             cy = y0 + block * npc_rows * npc_h + (i // npc_cols) * npc_h
             text_bar(sheet, cx, cy, doll_w, CLAN_BAND[folder])
-            skin = L.compose(L.decode(key, looks), looks, PARTS_DIR)
+            skin = L.compose(L.decode(key, looks), looks, ASSETS)
             armor = npc_gear(folder, random.Random(i * 31 + 5), tex) if block == 1 else {}
             doll(sheet, skin, armor, cx, cy + 8, s, "front")
     sheet.save(PREVIEW)
@@ -1338,8 +1337,8 @@ def more(tex):
     for name, cv in extra_icons.items():
         cv.save(os.path.join(ITEM_DIR, name + ".png"))
     print("more gear: wrote %d armour layers and %d icons" % (written, len(extra_icons)))
-    looks = L.load_looks(PARTS_DIR)
-    skin = L.compose(L.decode("generic:3a7f00c9b2", looks), looks, PARTS_DIR)
+    looks = L.load_looks(ASSETS)
+    skin = L.compose(L.decode("generic:3a7f00c9b2", looks), looks, ASSETS)
     s = 4
     doll_w, doll_h = 16 * s, 32 * s
     l1 = lambda n: extra[n][0]

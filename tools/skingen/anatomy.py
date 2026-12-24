@@ -1,5 +1,6 @@
 """The shared HD body and face for NOIRM's skins: where things are on the face and how skin is
-shaded, used by gen_parts.py (NPC ninjas) and gen_player_parts.py (the player).
+shaded. Only the overlays that lie on account skins still use it (account_eyes.py, gen_sage.py, gen_cloak.py); a created
+character and every ninja are painted by gen_look.py and the game (com.noirm.creator.SkinPaint, FacePaint).
 
 How the skin is lit (docs/ART_STYLE.md, "raw and tough"):
 
@@ -12,8 +13,7 @@ How the skin is lit (docs/ART_STYLE.md, "raw and tough"):
    under the chest, the V at the hips, the knees). Grit only lives in the shadows.
 
 Positions are in model pixels on each face (the head's front is 8 x 8). If the eye shapes change,
-rerun gen_parts.py and copy its "mangekyo fit" numbers into client/SharinganEyesLayer.IRIS (the
-Mangekyou disc is fitted to each style's iris there).
+rerun account_eyes.py.
 """
 import numpy as np
 
@@ -48,14 +48,14 @@ MOUTH_Y = 6.6
 EYE_SHAPES = {
     # Owner, 2026-11-12 (fourth pass, from the progress map): "not so stretched", and no lid crease or black
     # line running past the eye; the rest of the third pass stays. So: shorter eyes, no sweep, no hook, no
-    # crease or lid shadow (gen_eye_decals.py).
+    # crease or lid shadow.
     # Third pass, with eye references: "not round", "the end of the eyes" must match the
     # references, "aggressive and raw". The eye is a long narrow leaf: the upper lid rises fast at the inner
     # corner, then runs almost flat (slanting down towards the nose, a glare) and tapers into a sharp outer
     # point; the lower lid is a shallow curve meeting it there. The upper lash line carries on past the
     # outer point as a long thin stroke, and hooks down at the inner corner. A separate crease line above,
-    # a thin lower lid line on the outer part only. A high-detail copy is drawn over the skin by
-    # client/EyeDecalLayer (tools/skingen/gen_eye_decals.py) from these same shapes.
+    # a thin lower lid line on the outer part only. The faces painted now have their
+    # own shapes: assets/noirm/face/shapes.json.
     #   flat   how flat the upper lid stays after its peak (higher = flatter, more aggressive)
     # steady (the default): focused, the iris cut by the upper lid
     "round":  dict(ein=1.1, eout=1.38, inner=0.26, outer=-0.16, up=0.52, peak=0.16, flat=0.7, down=0.3,
@@ -100,9 +100,6 @@ EYE_SHAPES = {
     "glare":  dict(ein=1.06, eout=1.42, inner=0.4, outer=-0.32, up=0.58, peak=0.12, flat=0.6, down=0.34,
                    iris=0.4, shift=0.125, idy=0.0, lash=0.3, wing=0.8, hood=0.3, crease=0.36),
 }
-# Pupil styles drawn in the high-detail atlas's second row (gen_eye_decals.py, client/EyeDecalLayer); "round" is the
-# iris cell of the first row.
-PUPILS = ("slit", "pinprick", "wide", "hollow", "ringed")
 
 
 def outward(x, cx):
@@ -332,7 +329,7 @@ def is_outer(f):
 # The torso
 # ---------------------------------------------------------------------------
 
-FEMININE = False   # gen_player_parts.py sets it while drawing the feminine frame (fem_* parts)
+FEMININE = False   # set while drawing the feminine frame
 
 
 def torso(f, s):

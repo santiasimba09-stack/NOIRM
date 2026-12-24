@@ -29,7 +29,7 @@ public class SparringNinjaRenderer extends HumanoidMobRenderer<SparringNinja, Pl
     public SparringNinjaRenderer(EntityRendererProvider.Context context) {
         super(context, new BendyModel<>(), 0.5f);
         addLayer(new com.noirm.client.rinnegan.SixLayer<>(this, true)); // the ash-grey skin of the six, under everything (0.58.0)
-        addLayer(new SharinganEyesLayer<>(this));
+        addLayer(new SharinganEyesLayer<>(this)); // the living face, and the eyes that glow in it
         addLayer(new WeaponTrails.Layer<>(this)); // blade arcs through the air
         addLayer(new com.noirm.client.flow.StyleTrails.Layer<>(this)); // the flow styles' limb trails
         addLayer(new GoreMarksLayer<>(this)); // bruises, dirt, soot and cuts
@@ -40,7 +40,6 @@ public class SparringNinjaRenderer extends HumanoidMobRenderer<SparringNinja, Pl
         addLayer(new GoreArmorLayer<>(this)); // dirt, soot, cuts and blood on their clothes
         addLayer(new com.noirm.client.star.StarWearLayer<>(this)); // the star armour's hot rings, and its splinters (0.58.0)
         addLayer(new DrapeLayer<>(this)); // capes, robe skirts, collars, hoods, hats in 3D (gear/Drapes)
-        addLayer(new EyeDecalLayer<>(this)); // the high-detail eyes
         addLayer(new HairLayer<>(this)); // 3D hair from their look
         addLayer(new com.noirm.client.rinnegan.SixLayer<>(this, false)); // and the black rods that hold them up
         addLayer(new com.noirm.client.rinnegan.ArmsLayer<>(this)); // the Warriors' four other arms and two other faces (0.57.0)
@@ -76,7 +75,7 @@ public class SparringNinjaRenderer extends HumanoidMobRenderer<SparringNinja, Pl
         if (mind != null) {
             return mind; // the dark self wears your skin
         }
-        String look = ninja.outfit();
+        String look = com.noirm.entity.NinjaLook.drawn(ninja);
         return look.isEmpty() ? TEXTURE : NinjaSkins.texture(look); // built from their look key
     }
 

@@ -325,8 +325,8 @@ def main():
     print("star armour: 4 textures")
     if "--preview" in sys.argv:
         out = sys.argv[sys.argv.index("--preview") + 1]
-        looks = G.L.load_looks(G.PARTS_DIR)
-        skin = G.L.compose(G.L.decode("generic:3a7f00c9b2", looks), looks, G.PARTS_DIR)
+        looks = G.L.load_looks(G.ASSETS)
+        skin = G.L.compose(G.L.decode("generic:3a7f00c9b2", looks), looks, G.ASSETS)
         a, b = merge(one, lit), merge(two, lit2)
         s = 12
         sheet = Canvas(16 * s * 2 + 60, 32 * s + 20, (46, 48, 54, 255))

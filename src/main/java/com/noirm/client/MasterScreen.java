@@ -61,6 +61,7 @@ public class MasterScreen extends Screen implements NoirmStyled {
         if (minecraft.screen instanceof MasterScreen screen && screen.info.entityId() == info.entityId()) {
             screen.info = info;
         } else {
+            Faces.say(info.entityId(), com.noirm.creator.FacePaint.Mouth.TALK, 40);
             minecraft.setScreen(new MasterScreen(info));
         }
     }

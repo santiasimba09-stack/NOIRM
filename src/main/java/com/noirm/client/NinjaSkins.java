@@ -1,47 +1,52 @@
 package com.noirm.client;
 
 import com.noirm.Noirm;
+import com.noirm.creator.LookLayers;
+import com.noirm.creator.SkinPaint;
 import com.noirm.entity.NinjaLook;
-import net.minecraft.client.Minecraft;
+import net.minecraft.Util;
 import net.minecraft.resources.ResourceLocation;
 
-import java.util.ArrayList;
 import java.util.LinkedHashMap;
-import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.concurrent.CompletableFuture;
 
 /**
- * Builds ninja skins at runtime. A ninja's look key ({@link NinjaLook}) is decoded into features,
- * and the matching part layers under {@code textures/entity/ninja/parts/} are stacked into one
- * HD player skin by {@link SkinComposer}: gray parts are tinted (skin, hair, eyes, clothes),
- * coloured parts are drawn as they are. Each distinct key becomes one texture, shared by every
- * ninja with that look, cached (and released once more than {@link #MAX_CACHED} looks exist).
+ * Paints ninja skins at runtime. A ninja's look key ({@link NinjaLook}) is decoded into features and painted like a player's look
+ * ({@link LookLayers}, {@link SkinPaint}), in the background so a crowd coming into view doesn't stop the game. Each distinct key
+ * becomes one {@link LiveSkin}, shared by every ninja with that look, cached (and released once more than {@link #MAX_CACHED} exist).
  */
 public final class NinjaSkins {
-    private static final int MAX_CACHED = 160; // HD skins: 256 KB of video memory each, ~40 MB at most
-    private static final String PARTS = "textures/entity/ninja/parts/";
-    /** Whatever the player model shows when a look can't be built. */
+    private static final int MAX_CACHED = 96; // a megabyte of video memory each
+    /** Whatever the player model shows when a look can't be painted. */
     public static final ResourceLocation FALLBACK = Noirm.vanillaId("textures/entity/player/wide/steve.png");
 
-    private static final Map<String, ResourceLocation> TEXTURES = new LinkedHashMap<>(64, 0.75f, true) {
+    /** A look being painted, or done, or not possible (both null). */
+    private static final class Entry {
+        CompletableFuture<SkinPaint.Skin> painting;
+        LiveSkin skin;
+    }
+
+    private static final Map<String, Entry> SKINS = new LinkedHashMap<>(64, 0.75f, true) {
         @Override
-        protected boolean removeEldestEntry(Map.Entry<String, ResourceLocation> eldest) {
-            if (size() > MAX_CACHED) {
-                if (!eldest.getValue().equals(FALLBACK)) {
-                    Minecraft.getInstance().getTextureManager().release(eldest.getValue());
-                }
-                if (eldest.getValue().equals(lastBuilt)) {
-                    lastBuilt = null;
-                }
-                return true;
+        protected boolean removeEldestEntry(Map.Entry<String, Entry> eldest) {
+            if (size() <= MAX_CACHED) {
+                return false;
             }
-            return false;
+            LiveSkin skin = eldest.getValue().skin;
+            if (skin != null) {
+                skin.release();
+                if (skin == newest) {
+                    newest = null;
+                }
+            }
+            return true;
         }
     };
     private static int counter;
-    /** The newest skin built: shown for a frame or two while a new one waits for building time. */
-    private static ResourceLocation lastBuilt;
+    /** The newest skin painted: shown for a moment while a new one is on its way. */
+    private static LiveSkin newest;
 
     private NinjaSkins() {}
 
@@ -50,69 +55,48 @@ public final class NinjaSkins {
         if (key.isEmpty()) {
             return FALLBACK;
         }
-        ResourceLocation id = TEXTURES.get(key);
-        if (id != null) {
-            return id;
+        LiveSkin skin = skin(key);
+        if (skin != null) {
+            return skin.texture;
         }
-        if (!SkinComposer.hasBudget() && lastBuilt != null) {
-            return lastBuilt; // out of building time this frame: built next frame (shown as another ninja for a moment)
+        Entry entry = SKINS.get(key);
+        return entry != null && entry.painting != null && newest != null ? newest.texture : FALLBACK;
+    }
+
+    /** The painted skin of a look key, or null while it is being painted (or if it can't be). */
+    static LiveSkin skin(String key) {
+        if (key.isEmpty()) {
+            return null;
         }
-        try {
-            // (The texture is registered before this method returns, so the id is safe to use at once.)
-            id = Noirm.id("dynamic/ninja_" + (counter++) + "_" + key.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9_]", "_"));
-            if (!SkinComposer.compose(id, paths(layers(NinjaLook.decode(key))))) {
-                id = FALLBACK;
-            } else {
-                lastBuilt = id;
+        Entry entry = SKINS.get(key);
+        if (entry == null) {
+            entry = new Entry();
+            entry.painting = CompletableFuture.supplyAsync(() -> SkinComposer.paint(LookLayers.portrait(NinjaLook.decode(key))), Util.backgroundExecutor());
+            SKINS.put(key, entry);
+            if (newest == null) { // nobody else's skin to show meanwhile
+                entry.painting.exceptionally(e -> null).join();
             }
-        } catch (Exception e) {
-            Noirm.LOGGER.warn("Could not build the ninja skin {}", key, e);
-            id = FALLBACK;
         }
-        TEXTURES.put(key, id);
-        return id;
+        if (entry.painting != null && entry.painting.isDone()) {
+            try {
+                entry.skin = new LiveSkin(Noirm.id("dynamic/ninja_" + counter++ + "_" + key.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9_]", "_")), entry.painting.join());
+                newest = entry.skin;
+            } catch (Exception e) {
+                Noirm.LOGGER.warn("Could not paint the ninja skin {}", key, e);
+            }
+            entry.painting = null;
+        }
+        return entry.skin;
     }
 
-    private static List<Map.Entry<String, Integer>> paths(List<Map.Entry<String, Integer>> layers) {
-        List<Map.Entry<String, Integer>> out = new ArrayList<>(layers.size());
-        for (Map.Entry<String, Integer> layer : layers) {
-            out.add(Map.entry(PARTS + layer.getKey(), layer.getValue()));
-        }
-        return out;
-    }
-
-    /** The part layers for a look, in drawing order, with their tint (or -1 for none). */
-    public static List<Map.Entry<String, Integer>> layers(NinjaLook.Features f) {
-        List<Map.Entry<String, Integer>> out = new ArrayList<>();
-        out.add(Map.entry("skin", f.color("skin")));
-        if (!f.get("mark").equals("none")) {
-            out.add(Map.entry("mark_" + f.get("mark"), -1));
-        }
-        out.add(Map.entry("shirt_" + f.get("shirt"), f.color("shirt_color")));
-        out.add(Map.entry("pants_" + f.get("pants"), f.color("pants_color")));
-        if ((f.wraps() & 1) != 0) {
-            out.add(Map.entry("leg_wraps", -1));
-        }
-        if ((f.wraps() & 2) != 0) {
-            out.add(Map.entry("arm_wraps", -1));
-        }
-        out.add(Map.entry("sandals", -1));
-        out.add(Map.entry("iris_" + f.get("eyes"), f.color("eye_color"))); // under the eye: lids, lashes, shine on top
-        out.add(Map.entry("eyes_" + f.get("eyes"), -1));
-        out.add(Map.entry("brows_" + f.get("brows"), f.color("hair_color")));
-        String scalp = com.noirm.creator.HairStyles.scalp(f.get("hair_style")); // under the 3D hair (HairLayer)
-        if (scalp != null) {
-            out.add(Map.entry("scalp_" + scalp, f.color("hair_color")));
-        }
-        String accessory = f.get("accessory");
-        if (!accessory.equals("none") && !accessory.isEmpty()) {
-            out.add(Map.entry("acc_" + accessory, NinjaLook.tintedAccessory(accessory) ? f.color("accessory_color") : -1));
-        }
-        return out;
-    }
-
-    /** Colours a gray tint-layer value (see {@link SkinComposer#tint}). */
-    public static int tint(int rgb, int grayValue) {
-        return SkinComposer.tint(rgb, grayValue);
+    /** Forgets every painted skin (resource reload). */
+    static void clear() {
+        SKINS.values().forEach(e -> {
+            if (e.skin != null) {
+                e.skin.release();
+            }
+        });
+        SKINS.clear();
+        newest = null;
     }
 }

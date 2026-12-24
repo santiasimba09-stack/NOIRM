@@ -15,12 +15,12 @@ import java.util.Map;
  * ("eyes": "sharp") so adding options later never breaks old saves, and sent as one small
  * packet (a byte per slot, an int per colour) so everyone sees each other's look.
  *
- * <p>The client turns it into a skin by stacking part images ({@code client/PlayerSkins}); the
- * part images are drawn by {@code tools/skingen/gen_player_parts.py} and {@code gen_parts.py}.
+ * <p>The client turns it into a skin ({@code client/PlayerSkins}) by stacking part images ({@link LookLayers}), drawn by
+ * {@code tools/skingen/gen_look.py}, and painting the face over them ({@link FacePaint}).
  */
 public final class PlayerLook {
-    public static final float MIN_HEIGHT = 0.85f;
-    public static final float MAX_HEIGHT = 1.15f;
+    public static final float MIN_HEIGHT = 0.80f;
+    public static final float MAX_HEIGHT = 1.25f;
     /** The first this-many hair swatches are natural shades (black to white, browns, auburn). */
     public static final int NATURAL_HAIR = 20;
 
@@ -28,9 +28,9 @@ public final class PlayerLook {
     public enum Slot {
         // New options only ever go at the end of a list (saves keep ids, the look packet keeps indexes).
         EYES("eyes", "round", "sharp", "wide", "narrow", "pale", "fox", "hawk", "hooded", "drooping", "keen", "slit", "bold", "glare"),
-        NOSE("nose", "straight", "button", "broad", "hooked", "flat"),
-        JAW("jaw", "soft", "square", "sharp", "round"),
-        MOUTH("mouth", "neutral", "smile", "frown", "wide", "thin"),
+        NOSE("nose", "straight", "button", "broad", "hooked", "flat", "small", "long", "upturned", "pointed", "strong"),
+        JAW("jaw", "soft", "square", "sharp", "round", "long", "heart"),
+        MOUTH("mouth", "neutral", "smile", "frown", "wide", "thin", "smirk", "full", "fangs", "small", "grin"),
         BROWS("brows", "thin", "thick", "fierce", "soft", "arched", "straight", "angled", "short", "bushy", "dots", "split", "none"),
         MUSCLE("muscle", "lean", "defined", "heavy", "none", "toned", "ripped"),
         SCAR("scar", "none", "eye", "nose", "cheek", "chest", "arm", "back", "lip", "jaw", "cross", "brow", "claws", "burn",
@@ -45,7 +45,7 @@ public final class PlayerLook {
         TOP("top", "none"),
         BOTTOM("bottom", "none"),
         FEET("feet", "bare"),
-        WRAPS("wraps", "none", "legs", "arms", "both"),
+        WRAPS("wraps", "none", "legs", "arms", "both", "chest", "face", "body", "all"),
         // 3D hair styles (assets/noirm/hair/styles/<id>.json, by tools/skingen/gen_hair.py); "none" last
         HAIR("hair", "spiky", "messy", "short", "swept", "bowl", "buzz", "topknot", "duck", "bun", "hime", "ponytail", "long",
                 "high_ponytail", "braid", "side_bangs", "shoulder_messy", "twin_buns", "wild_mane", "undercut", "mohawk",
@@ -55,7 +55,9 @@ public final class PlayerLook {
                 "wolf_cut", "mullet", "parted", "crop", "side_shave", "faux_hawk", "tall_mohawk", "shaved_knot", "twin_braids",
                 "side_braid", "mushroom", "curtain", "veil_bangs", "drill_tails", "high_twin_tails", "side_ponytail",
                 "spiky_tail", "half_up", "bun_tails", "horn_buns", "puff", "locs", "locs_tied", "ronin", "spiky_fringe",
-                "rat_tail", "crescent", "swept_long", "spiky_long", "wave"),
+                "rat_tail", "crescent", "swept_long", "spiky_long", "wave",
+                // the character wave (2026-12-24)
+                "bob"),
         HAIR_LENGTH("hair_length", "as_styled", "nape", "shoulder", "waist"),
         HAIR_VOLUME("hair_volume", "flat", "full", "thick", "wild"),
         /** Build: shading plus a small shoulder and arm width change (client/BodyShape). */
@@ -65,7 +67,7 @@ public final class PlayerLook {
         // ---- the creator wave (2026-11-19): new slots go at the end (protocol 34)
         /** How the second hair colour ({@link Tone#HAIR2}) is used: dyed tips, roots, streaks, a split… */
         HAIR_DYE("hair_dye", "plain", "tips", "roots", "ombre", "highlights", "streaks", "split", "bangs"),
-        /** The pupil drawn in the high-detail eye (client/EyeDecalLayer). */
+        /** The pupil ({@link FacePaint}). */
         PUPIL("pupil", "round", "slit", "pinprick", "wide", "hollow", "ringed"),
         /** Around the eyes: tired bags, dark circles, lines, a red liner under the eye… */
         EYE_DETAIL("eye_detail", "none", "bags", "dark_circles", "crows_feet", "red_liner", "tear_mark", "veins"),
@@ -74,14 +76,58 @@ public final class PlayerLook {
                 "cheek_bars", "tear_trails", "lightning", "spiral", "brow_flames", "half_mask"),
         /** Body tattoos in the paint colour. */
         TATTOO("tattoo", "none", "shoulder_seal", "arm_bands", "chest_seal", "back_crest", "flame_sleeve", "spine_marks",
-                "rib_slashes", "leg_bands");
+                "rib_slashes", "leg_bands"),
+        // ---- the character wave (2026-12-24): protocol 75
+        /** The fringe: the style's own, or any other (assets/noirm/hair/fringes/<id>.json). */
+        HAIR_FRINGE("hair_fringe", "own", "none", "spikes", "frame", "tossed", "level", "sidelocks", "one_eye", "parted", "wisps",
+                "curtain", "swept_left", "swept_right", "messy", "heavy", "short", "strands", "slant"),
+        // ---- the character wave (2026-12-24, protocol 75)
+        /** The face at rest (com.noirm.creator.FacePaint); in a fight, hurt or shouting it moves by itself. */
+        EXPRESSION("expression", "calm", "smirk", "angry", "sad", "bored", "cheerful"),
+        AGE("age", "adult", "young", "older"),
+        LASHES("lashes", "plain", "long", "thick", "lower"),
+        LIPS("lips", "natural", "coloured"),
+        /** What is drawn inside the iris. */
+        IRIS("iris", "plain", "ring", "starburst", "two_tone", "flecks", "halo", "spiral"),
+        /** Which eye has the second eye colour ({@link Tone#EYE2}): their own left or right. */
+        ODD_EYE("odd_eye", "none", "left", "right"),
+        BROW_COLOUR("brow_colour", "hair", "own"),
+        BEARD("beard", "none", "stubble", "goatee", "full", "moustache", "chin_strap", "mutton_chops", "long", "thin_moustache",
+                "soul_patch", "circle"),
+        EARRINGS("earrings", "none", "studs", "hoops", "rings", "drops", "cuffs", "magatama", "tassels", "piercings"),
+        EYEWEAR("eyewear", "none", "round_glasses", "square_glasses", "half_rim", "shades", "eyepatch", "bandaged_eye"),
+        NAILS("nails", "none", "hands", "feet", "both"),
+        WRAP_STYLE("wrap_style", "clean", "loose", "crossed", "torn"),
+        // up to three scars, tattoos and face paints at once
+        SCAR2("scar2", SCAR),
+        SCAR3("scar3", SCAR),
+        FACE_PAINT2("face_paint2", FACE_PAINT),
+        FACE_PAINT3("face_paint3", FACE_PAINT),
+        TATTOO2("tattoo2", TATTOO),
+        TATTOO3("tattoo3", TATTOO),
+        /** Something tied or pinned into the hair (client/HairLayer). */
+        ORNAMENT("ornament", "none", "pins", "ribbon", "bandage", "bells", "sticks", "flower", "feather", "beads");
 
         private final String key;
         private final String[] options;
+        /** Whose option names this slot shares (a second scar is chosen from the same list as the first). */
+        private final Slot like;
 
         Slot(String key, String... options) {
             this.key = key;
             this.options = options;
+            like = this;
+        }
+
+        Slot(String key, Slot like) {
+            this.key = key;
+            this.options = like.options;
+            this.like = like;
+        }
+
+        /** True for what can be put on the other side of the body ({@link PlayerLook#mirrored}). */
+        public boolean canMirror() {
+            return like == SCAR || like == TATTOO || like == FACE_PAINT || this == MARKING || this == HAIR || this == HAIR_FRINGE || this == EYEWEAR || this == ORNAMENT;
         }
 
         public String key() {
@@ -107,7 +153,7 @@ public final class PlayerLook {
         }
 
         public String translationKey(int index) {
-            return "creator.noirm.option." + key + "." + option(index);
+            return "creator.noirm.option." + like.key + "." + option(index);
         }
     }
 
@@ -141,7 +187,15 @@ public final class PlayerLook {
                 0x4AE07A, 0x2B3A6E, 0xC08A48, 0xB8261F, 0xFFFFFF, 0x5A3A6A),
         /** Face paint and tattoos. */
         PAINT("paint", 0xB8261F, 0x8A1E1E, 0x5A2A8A, 0x2B3A6E, 0x1B1C22, 0xF2F0EA, 0xE0A030, 0x2F5A3A, 0x3AA8A0, 0xC86A9E,
-                0x6A4A2A, 0xD8352A);
+                0x6A4A2A, 0xD8352A),
+        // ---- the character wave (2026-12-24, protocol 75)
+        /** The other eye, when {@link Slot#ODD_EYE} is on. */
+        EYE2("eye2", 0x3F6E9C, 0x5A3C24, 0x3E6B45, 0xC9A445, 0x8E2B2B, 0xB9B6C8, 0x7A7F86, 0xD84A6E, 0x9A5AC8, 0x49A07A, 0xE08A2E, 0x1E1A1F),
+        LIPS("lips", 0xB03A48, 0x8A1E2E, 0xC8606A, 0x5A2A3A, 0xD88A80, 0x6A2A5A, 0x1B1C22, 0xB8705E),
+        NAILS("nails", 0x5A2A8A, 0x1B1C22, 0xB8261F, 0x2B3A6E, 0x3AA8A0, 0xD8D4CC, 0xE0A030, 0x2F5A3A),
+        WRAP("wrap", 0xDCCFB8, 0xF0EADC, 0x33323D, 0x5B2B2B, 0x6B5A3A, 0x2B3A55, 0x8A8F96, 0xB0402E),
+        BROW("brow", 0x2B1D16, 0x141418, 0x5A3A24, 0xA8743A, 0xE3C26A, 0x8A1E1E, 0xB8B6B0, 0xF2F0EA),
+        ORNAMENT("ornament", 0xB8261F, 0xE0A030, 0xD8D4CC, 0x2B3A6E, 0x5A2A8A, 0x3AA8A0, 0xF0B8C8, 0x1B1C22);
 
         private final String key;
         private final int[] palette;
@@ -164,7 +218,30 @@ public final class PlayerLook {
         }
     }
 
+    /** A slider: -{@link #REACH} to {@link #REACH}, 0 in the middle. New ones go at the end. */
+    public enum Dial {
+        EYE_SIZE("eye_size"), EYE_HEIGHT("eye_height"), EYE_SPACE("eye_space"), NOSE_HEIGHT("nose_height"), MOUTH_HEIGHT("mouth_height"),
+        /** Thin to wide, and soft to strong (client/BodyShape, and which body is painted). */
+        WIDTH("width"), MUSCLE("muscle"),
+        HAIR_LENGTH("hair_length");
+
+        /** How far a slider goes each way. */
+        public static final int REACH = 5;
+        private final String key;
+
+        Dial(String key) {
+            this.key = key;
+        }
+
+        public String key() {
+            return key;
+        }
+    }
+
     private final int[] choices = new int[Slot.values().length];
+    private final int[] dials = new int[Dial.values().length];
+    /** Bit per {@link Slot}: what sits on the other side. */
+    private long mirrored;
     private final int[] colors = new int[Tone.values().length];
     private float height = 1f;
 
@@ -178,6 +255,8 @@ public final class PlayerLook {
         PlayerLook copy = new PlayerLook();
         System.arraycopy(choices, 0, copy.choices, 0, choices.length);
         System.arraycopy(colors, 0, copy.colors, 0, colors.length);
+        System.arraycopy(dials, 0, copy.dials, 0, dials.length);
+        copy.mirrored = mirrored;
         copy.height = height;
         return copy;
     }
@@ -210,6 +289,43 @@ public final class PlayerLook {
         return height;
     }
 
+    public int dial(Dial dial) {
+        return dials[dial.ordinal()];
+    }
+
+    public PlayerLook setDial(Dial dial, int value) {
+        dials[dial.ordinal()] = Mth.clamp(value, -Dial.REACH, Dial.REACH);
+        return this;
+    }
+
+    /** Whether this scar, tattoo, paint, hairstyle... sits on the other side. */
+    public boolean mirrored(Slot slot) {
+        return (mirrored >> slot.ordinal() & 1) != 0;
+    }
+
+    public PlayerLook setMirrored(Slot slot, boolean value) {
+        long bit = 1L << slot.ordinal();
+        mirrored = value && slot.canMirror() ? mirrored | bit : mirrored & ~bit;
+        return this;
+    }
+
+    /** How strong the body is painted: 0 soft to 3 ripped. */
+    public int strength() {
+        int muscle = dial(Dial.MUSCLE);
+        return muscle <= -3 ? 0 : muscle <= 0 ? 1 : muscle <= 3 ? 2 : 3;
+    }
+
+    /** The nine builds of the older creator, as places on the two sliders: {width, muscle}, in BODY's order. */
+    private static final int[][] BUILDS = {{0, 0}, {-3, -3}, {1, 2}, {4, 1}, {-2, 1}, {-4, 2}, {3, 0}, {5, -4}, {5, 5}};
+    /** What the older muscle choice adds, in MUSCLE's order (lean, defined, heavy, none, toned, ripped). */
+    private static final int[] MUSCLES = {0, 2, 3, -4, 1, 5};
+
+    /** Sets the two body sliders to one of the nine builds. */
+    public PlayerLook setBuild(int body) {
+        int[] build = BUILDS[Mth.clamp(body, 0, BUILDS.length - 1)];
+        return set(Slot.BODY, body).setDial(Dial.WIDTH, build[0]).setDial(Dial.MUSCLE, build[1]);
+    }
+
     public PlayerLook setHeight(float value) {
         height = Float.isFinite(value) ? Mth.clamp(value, MIN_HEIGHT, MAX_HEIGHT) : 1f;
         return this;
@@ -229,6 +345,11 @@ public final class PlayerLook {
         };
     }
 
+    /** How long what hangs is, by the hair length slider. */
+    public static float lengthScale(int dial) {
+        return dial < 0 ? 1f + 0.14f * dial : 1f + 0.09f * dial;
+    }
+
     /** A short text naming every choice: the client's skin cache key. */
     public String key() {
         StringBuilder text = new StringBuilder();
@@ -241,7 +362,10 @@ public final class PlayerLook {
         for (int color : colors) {
             text.append('_').append(Integer.toHexString(color));
         }
-        return text.toString();
+        for (int dial : dials) {
+            text.append((char) ('a' + dial + Dial.REACH));
+        }
+        return text.append(Long.toHexString(mirrored)).toString();
     }
 
     /** A random look: every part from its list, colours from the palettes; scars and marks are rarer. */
@@ -250,7 +374,23 @@ public final class PlayerLook {
         for (Slot slot : Slot.values()) {
             look.set(slot, random.nextInt(slot.size()));
         }
-        for (Slot rare : new Slot[]{Slot.SCAR, Slot.MARKING, Slot.WEATHERING, Slot.EYE_DETAIL, Slot.FACE_PAINT, Slot.TATTOO}) {
+        for (Slot never : new Slot[]{Slot.SCAR2, Slot.SCAR3, Slot.FACE_PAINT2, Slot.FACE_PAINT3, Slot.TATTOO2, Slot.TATTOO3, Slot.WEATHERING, Slot.BODY, Slot.MUSCLE,
+                Slot.BROW_COLOUR, Slot.HAIR_LENGTH}) {
+            look.set(never, 0); // only by choice
+        }
+        for (Slot rare : new Slot[]{Slot.ODD_EYE, Slot.NAILS, Slot.EYEWEAR, Slot.EARRINGS, Slot.ORNAMENT, Slot.LIPS, Slot.IRIS, Slot.EXPRESSION, Slot.AGE, Slot.LASHES, Slot.BEARD}) {
+            if (random.nextFloat() < 0.78f) {
+                look.set(rare, 0);
+            }
+        }
+        look.setDial(Dial.WIDTH, Math.round((float) random.nextGaussian() * 1.7f)).setDial(Dial.MUSCLE, Math.round((float) random.nextGaussian() * 1.7f));
+        for (Dial dial : new Dial[]{Dial.EYE_SIZE, Dial.EYE_HEIGHT, Dial.EYE_SPACE, Dial.NOSE_HEIGHT, Dial.MOUTH_HEIGHT, Dial.HAIR_LENGTH}) {
+            look.setDial(dial, Math.round((float) random.nextGaussian() * 1.3f));
+        }
+        for (Slot slot : Slot.values()) {
+            look.setMirrored(slot, random.nextBoolean());
+        }
+        for (Slot rare : new Slot[]{Slot.SCAR, Slot.MARKING, Slot.EYE_DETAIL, Slot.FACE_PAINT, Slot.TATTOO}) {
             if (random.nextFloat() < 0.6f) {
                 look.set(rare, 0);
             }
@@ -260,14 +400,14 @@ public final class PlayerLook {
                 look.set(uncommon, 0); // dyed hair, odd pupils and paint are the exception
             }
         }
-        if (look.id(Slot.HAIR).equals("none") && random.nextFloat() < 0.85f) {
-            look.set(Slot.HAIR, random.nextInt(Slot.HAIR.size() - 1)); // bald is rare
-            if (look.id(Slot.HAIR).equals("none")) {
-                look.set(Slot.HAIR, Slot.HAIR.size() - 1);
-            }
+        for (int i = 0; i < 40 && !HairStyles.listed(look.id(Slot.HAIR)); i++) {
+            look.set(Slot.HAIR, random.nextInt(Slot.HAIR.size())); // not one of the retired styles
         }
-        if (random.nextFloat() < 0.5f) {
-            look.set(Slot.HAIR_LENGTH, 0);
+        if (random.nextFloat() < 0.6f) {
+            look.set(Slot.HAIR_FRINGE, 0); // mostly the fringe that belongs to the style
+        }
+        if (look.id(Slot.HAIR).equals("none") && random.nextFloat() < 0.85f) {
+            look.set(Slot.HAIR, random.nextInt(Slot.HAIR.indexOf("none"))); // bald is rare
         }
         if (random.nextFloat() < 0.7f) {
             look.set(Slot.WRAPS, 0); // bandage wraps are the exception, not the rule
@@ -296,6 +436,18 @@ public final class PlayerLook {
         for (Tone tone : Tone.values()) {
             tag.putInt(tone.key() + "_color", color(tone));
         }
+        CompoundTag sliders = new CompoundTag();
+        for (Dial dial : Dial.values()) {
+            sliders.putByte(dial.key(), (byte) dial(dial));
+        }
+        tag.put("dials", sliders);
+        StringBuilder other = new StringBuilder();
+        for (Slot slot : Slot.values()) {
+            if (mirrored(slot)) {
+                other.append(other.isEmpty() ? "" : ",").append(slot.key());
+            }
+        }
+        tag.putString("mirrored", other.toString());
         tag.putFloat("height", height);
         return tag;
     }
@@ -310,6 +462,23 @@ public final class PlayerLook {
             String key = tone.key() + "_color";
             look.setColor(tone, tag.contains(key) ? tag.getInt(key) : tone.defaultColor());
         }
+        if (tag.contains("dials")) {
+            CompoundTag sliders = tag.getCompound("dials");
+            for (Dial dial : Dial.values()) {
+                look.setDial(dial, sliders.getByte(dial.key()));
+            }
+        } else { // saved before the sliders: its build and muscles become places on them
+            int[] build = BUILDS[look.get(Slot.BODY)];
+            look.setDial(Dial.WIDTH, build[0]).setDial(Dial.MUSCLE, build[1] + MUSCLES[look.get(Slot.MUSCLE)]);
+            look.setDial(Dial.HAIR_LENGTH, new int[] {0, -5, -3, 2}[Math.min(3, look.get(Slot.HAIR_LENGTH))]).set(Slot.HAIR_LENGTH, 0);
+        }
+        for (String key : tag.getString("mirrored").split(",")) {
+            for (Slot slot : Slot.values()) {
+                if (slot.key().equals(key)) {
+                    look.setMirrored(slot, true);
+                }
+            }
+        }
         look.setHeight(tag.contains("height") ? tag.getFloat("height") : 1f);
         return look;
     }
@@ -321,6 +490,10 @@ public final class PlayerLook {
         for (int color : colors) {
             buf.writeMedium(color);
         }
+        for (int dial : dials) {
+            buf.writeByte(dial);
+        }
+        buf.writeLong(mirrored);
         buf.writeShort(Math.round(height * 1000f));
     }
 
@@ -333,6 +506,13 @@ public final class PlayerLook {
         }
         for (Tone tone : Tone.values()) {
             look.setColor(tone, buf.readUnsignedMedium());
+        }
+        for (Dial dial : Dial.values()) {
+            look.setDial(dial, buf.readByte());
+        }
+        long other = buf.readLong();
+        for (Slot slot : Slot.values()) {
+            look.setMirrored(slot, (other >> slot.ordinal() & 1) != 0);
         }
         look.setHeight(buf.readShort() / 1000f);
         return look;
@@ -349,6 +529,10 @@ public final class PlayerLook {
         for (Tone tone : Tone.values()) {
             out.put(tone.key(), String.format("#%06x", color(tone)));
         }
+        for (Dial dial : Dial.values()) {
+            out.put("dial_" + dial.key(), String.valueOf(dial(dial)));
+        }
+        out.put("mirrored", Long.toHexString(mirrored));
         out.put("height", String.valueOf(height));
         return out;
     }
@@ -356,12 +540,13 @@ public final class PlayerLook {
     @Override
     public boolean equals(Object other) {
         return other instanceof PlayerLook look && Arrays.equals(choices, look.choices) && Arrays.equals(colors, look.colors)
+                && Arrays.equals(dials, look.dials) && mirrored == look.mirrored
                 && Math.abs(height - look.height) < 0.001f;
     }
 
     @Override
     public int hashCode() {
-        return Arrays.hashCode(choices) * 31 + Arrays.hashCode(colors);
+        return (Arrays.hashCode(choices) * 31 + Arrays.hashCode(colors)) * 31 + Arrays.hashCode(dials) + Long.hashCode(mirrored);
     }
 
     @Override

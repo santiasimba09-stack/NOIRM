@@ -25,7 +25,7 @@ Paths are under `src/main/resources/` unless they start with `docs/`.
 ## Textures, models, icons
 | Files | Script | Regenerate |
 |---|---|---|
-| `assets/noirm/textures/entity/` skin parts, `assets/noirm/hair/` | `tools/skingen/gen_parts.py`, `gen_player_parts.py`, `gen_hair.py`, `gen_eye_decals.py`, `gen_sage.py` | Rerun the script. |
+| `textures/entity/look/*.png` (what a skin is painted from), `assets/noirm/hair/`, `textures/entity/hair/`, `assets/noirm/ninja/looks.json`, the overlays for account skins (`*_eyes_*_round.png`, sage) | `tools/skingen/gen_look.py [part…]`, `gen_hair.py`, `ninja_looks.py`, `account_eyes.py`, `gen_sage.py` | Rerun the script. Faces are not generated: `assets/noirm/face/shapes.json` is edited by hand. |
 | `textures/models/armor/**`, drapes, `assets/noirm/gear/drapes.json`, clan wear icons/models/recipes, `docs/screenshots/gear-clan-wear.png` | `tools/gear/gen_gear.py`, `more_gear.py`, `armor_wave.py`, `clan_wear.py`, `drape_art.py` (`hd.py` helper) | Rerun the script. |
 | Copy Ninja armour set | `tools/gear/master_wear.py` | Rerun. |
 | Toad Sage armour set (Jiraiya) | `tools/gear/toad_sage_wear.py` | Rerun. |

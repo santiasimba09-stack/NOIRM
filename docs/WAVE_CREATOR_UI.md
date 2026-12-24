@@ -21,7 +21,7 @@ different code.
 ## Notes for whoever builds it
 - **Starting points:**
   - hair: `tools/skingen`, `docs/HAIR.md` / the hair system;
-  - eyes: `tools/skingen/anatomy.py`, `gen_eye_decals.py`, and the eye-atlas test in HairGameTests.
+  - eyes: `assets/noirm/face/shapes.json`, painted by `creator/FacePaint` (the character wave replaced the eye atlas).
     Keep the owner's eye rules from `docs/SURVIVAL.md`: sharp leaf shape, no lid crease, nothing
     black past the eye;
   - body: the creator's Body/Genetics tabs;

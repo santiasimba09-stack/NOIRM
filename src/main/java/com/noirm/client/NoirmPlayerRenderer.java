@@ -41,14 +41,13 @@ public class NoirmPlayerRenderer extends PlayerRenderer {
                 }
             }
         });
-        addLayer(new SharinganEyesLayer<>(this));
+        addLayer(new SharinganEyesLayer<>(this)); // the living face, and the eyes that glow in it
         addLayer(new WeaponTrails.Layer<>(this)); // blade arcs through the air
         addLayer(new com.noirm.client.flow.StyleTrails.Layer<>(this)); // the flow styles' limb trails
         addLayer(new GoreMarksLayer<>(this)); // bruises, dirt, soot, cuts and blood
         addLayer(new GoreArmorLayer<>(this)); // and on worn clothes
         addLayer(new com.noirm.client.star.StarWearLayer<>(this)); // the star armour's hot rings, and its splinters (0.58.0)
         addLayer(new DrapeLayer<>(this)); // capes, robe skirts, collars, hoods, hats in 3D (gear/Drapes)
-        addLayer(new EyeDecalLayer<>(this)); // the high-detail eyes
         addLayer(new HairLayer<>(this)); // 3D hair from the look
         addLayer(new SageLayer<>(this)); // sage marks and eyes, the stone skin of petrification
         addLayer(new CellsLayer<>(this)); // Hashirama cells: wood grain creeping over the skin (docs/WAVE_DNA.md)

@@ -148,11 +148,10 @@ moving parts, like Better Combat and Epic Fight."
   style's stance (while fighting) → the move/roll → guard → old wind-up poses (only for moves
   without an animation, e.g. a beast's) → hit flinch while staggered. Each fades over 2–4 ticks;
   a new move cross-fades from the old one; a 360° spin fades out the short way.
-- **More moving parts** (`client/BendyNinjaModel`): arms and legs are two segments each (elbow,
-  knee) and the torso two halves (waist; head and arms ride the bend). It reads the normal 64×64
-  player skin, cut in half along each limb, both layers (`tools/animgen/check_uv.py` checks every
-  UV rectangle). Rigid segments with skin-textured caps, not a deformed mesh: a sharply bent
-  joint looks blocky at the crease, which suits the vanilla style.
+- **More moving parts** (`client/BendyModel`): elbows, knees and a waist (head and arms ride the bend). Each limb and the
+  torso is one box with one skin that bends in the middle (`client/BendBox`): the rows around the joint share the turn,
+  and in the crook the two halves meet on the middle plane, so there is no seam and nothing pokes through. Worn armour
+  does the same (`client/BendyArmorModel`).
 - **`"bend"` keyframes** (NOIRM extension, degrees; positive flexes the joint: elbow curls the
   forearm forward, knee folds the shin back, torso hunches forward). `gen_anims.py` writes them
   for all its animations and stances; the Boundless files have none (bend 0 = the base pose's

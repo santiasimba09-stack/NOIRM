@@ -20,13 +20,11 @@ import java.util.Map;
  * What a ninja looks like, as one short text key: {@code "<clan folder>:<hex seed>"}, e.g.
  * {@code "uchiha:5f3a9c21"}. The server only stores and syncs the key; the client turns it into
  * a skin ({@code client/NinjaSkins}) by decoding the seed into features (skin tone, hair style and
- * colour, eyes, brows, undershirt, pants, wraps, face mark, accessory) with the tables in
- * {@code textures/entity/ninja/parts/looks.json}, written by {@code tools/skingen/gen_parts.py}.
+ * colour, eyes, brows, undershirt, pants, wraps, face mark, accessory; then the finer ones: a man or a
+ * woman, jaw, nose, mouth, beard, age, build...) with the tables in {@code assets/noirm/ninja/looks.json},
+ * written by {@code tools/skingen/ninja_looks.py}.
  * The same seed always gives the same look. For generated clans the top 16 bits of the seed are
  * the clan's "family", so its members tend to share a face mark and hair colour.
- *
- * <p>{@code tools/skingen/looks.py} is the Python twin of {@link #decode} (for previews); keep them
- * in step.
  */
 public final class NinjaLook {
     /** Clan folders that have their own appearance tables; every other clan uses "generic". */
@@ -45,9 +43,12 @@ public final class NinjaLook {
     /** Decoding order: changing it changes every ninja's look. */
     public static final List<String> FIELDS = List.of("skin", "hair_style", "hair_color", "eyes", "eye_color", "brows",
             "shirt", "shirt_color", "pants", "pants_color", "wraps", "mark", "accessory", "accessory_color");
+    /** The finer features, picked with dice of their own, so adding one changes nothing that is already known of anybody. */
+    public static final List<String> FINER = List.of("jaw", "nose", "mouth", "lashes", "beard", "earrings", "strength", "width", "fringe",
+            "expression", "age", "iris", "detail", "wrap_style", "scruff");
     private static final long GOLDEN = 0x9E3779B97F4A7C15L;
     private static final long LOW48 = (1L << 48) - 1;
-    private static final String TABLES = "/assets/noirm/textures/entity/ninja/parts/looks.json";
+    private static final String TABLES = "/assets/noirm/ninja/looks.json";
 
     private static JsonObject tables;
 
@@ -57,6 +58,12 @@ public final class NinjaLook {
     public record Features(String folder, Map<String, String> values) {
         public String get(String field) {
             return values.getOrDefault(field, "");
+        }
+
+        /** A field that not every look has. */
+        public String or(String field, String otherwise) {
+            String value = values.get(field);
+            return value == null || value.isEmpty() ? otherwise : value;
         }
 
         /** A colour field as 0xRRGGBB. */
@@ -161,6 +168,14 @@ public final class NinjaLook {
         return key(folder, (seed & ~LOW48) | low);
     }
 
+    private static final String YOUNG = "young+";
+
+    /** The key somebody is drawn with: a child has the same features they will grow up with, without the years. */
+    public static String drawn(SparringNinja ninja) {
+        String key = ninja.outfit();
+        return ninja.isBaby() && !key.isEmpty() ? YOUNG + key : key;
+    }
+
     /** A short readable name for a look, e.g. "Uchiha #9c41". */
     public static String label(String key) {
         if (key.isEmpty()) {
@@ -174,6 +189,14 @@ public final class NinjaLook {
     // ---------------------------------------------------------------- decoding
 
     public static Features decode(String key) {
+        if (key.startsWith(YOUNG)) {
+            Features grown = decode(key.substring(YOUNG.length()));
+            Map<String, String> values = new LinkedHashMap<>(grown.values());
+            values.put("age", "young");
+            values.put("beard", "none");
+            values.put("strength", "0");
+            return new Features(grown.folder(), values);
+        }
         String folder = folder(key);
         long seed = seed(key);
         JsonObject clans = tables().getAsJsonObject("clans");
@@ -196,7 +219,63 @@ public final class NinjaLook {
                 values.put("hair_color", famHair);
             }
         }
+        finish(folder, seed, values);
         return new Features(folder, values);
+    }
+
+    /** The finer features: said outright for the named people, picked for everybody else. */
+    private static void finish(String folder, long seed, Map<String, String> values) {
+        JsonObject all = tables();
+        if (!all.has("people")) {
+            return;
+        }
+        JsonObject people = all.getAsJsonObject("people");
+        if (people.has(folder)) {
+            people.getAsJsonObject(folder).entrySet().forEach(e -> values.put(e.getKey(), e.getValue().getAsString()));
+            return;
+        }
+        SplitMix rng = new SplitMix(seed * GOLDEN + 0x5EEDL);
+        JsonObject ownWay = all.getAsJsonObject("own_way");
+        JsonObject own = ownWay.has(folder) ? ownWay.getAsJsonObject(folder) : new JsonObject();
+        JsonElement women = all.getAsJsonObject("women_by_hair").get(values.get("hair_style"));
+        boolean woman = rng.nextInt(100) < (women == null ? 25 : women.getAsInt());
+        values.put("frame", woman ? "feminine" : "masculine");
+        for (Map.Entry<String, JsonElement> cousins : all.getAsJsonObject("cousins").entrySet()) {
+            String field = cousins.getKey();
+            String cousin = rng.pick(own.has(field) ? own.getAsJsonArray(field) : cousins.getValue().getAsJsonObject().getAsJsonArray(values.get(field)));
+            if (!cousin.isEmpty()) {
+                values.put(field, cousin);
+            }
+        }
+        JsonObject curls = all.getAsJsonObject("curls");
+        if (rng.nextInt(100) < curls.get("chance").getAsInt() && holds(curls.getAsJsonArray("skins"), values.get("skin"))) {
+            values.put("hair_style", rng.pick(curls.getAsJsonArray(woman ? "women" : "men")));
+        }
+        JsonObject theirs = all.getAsJsonObject(woman ? "women" : "men");
+        for (String field : FINER) {
+            JsonObject from = own.has(field) && !(woman && field.equals("beard")) ? own : theirs.has(field) ? theirs : all.getAsJsonObject("everybody");
+            values.put(field, rng.pick(from.getAsJsonArray(field)));
+        }
+        if (holds(all.getAsJsonArray("own_fringe"), values.get("hair_style"))) {
+            values.put("fringe", "own");
+        }
+        if (values.get("age").equals("young")) {
+            values.put("beard", "none");
+        } else if (values.get("age").equals("older")) {
+            String gray = rng.pick(all.getAsJsonArray("older_hair"));
+            if (!gray.isEmpty()) {
+                values.put("hair_color", gray);
+            }
+        }
+    }
+
+    private static boolean holds(JsonArray list, String value) {
+        for (JsonElement e : list) {
+            if (e.getAsString().equals(value)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** Accessories drawn in gray and coloured with {@code accessory_color} (the rest have fixed colours). */

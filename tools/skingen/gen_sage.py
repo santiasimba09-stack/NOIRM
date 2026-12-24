@@ -20,7 +20,7 @@ import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import anatomy as A  # noqa: E402
-import gen_parts as G  # noqa: E402
+import account_eyes as G  # noqa: E402
 from hdskin import Part, paint, ell, ell_d, box_cov, stroke, vnoise, grain, hx, SCALE  # noqa: E402
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
@@ -172,11 +172,10 @@ def part_petrify(stage):
 
 def main():
     os.makedirs(OUT, exist_ok=True)
-    for style in G.EYE_STYLES:
-        part_sage_eyes(style).save(os.path.join(OUT, "sage_eyes_%s.png" % style))
+    part_sage_eyes("round").save(os.path.join(OUT, "sage_eyes_round.png"))  # over an account's own skin
     for stage in (1, 2, 3, 4):
         part_petrify(stage).save(os.path.join(OUT, "petrify_%d.png" % stage))
-    print("wrote %d sage overlays (%dx%d) to %s" % (len(G.EYE_STYLES) + 4, 64 * SCALE, 64 * SCALE, os.path.relpath(OUT, ROOT)))
+    print("wrote %d sage overlays (%dx%d) to %s" % (5, 64 * SCALE, 64 * SCALE, os.path.relpath(OUT, ROOT)))
 
 
 if __name__ == "__main__":

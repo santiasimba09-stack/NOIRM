@@ -173,7 +173,7 @@ public final class CreatorGameTests {
             helper.assertTrue(PlayerLook.load(look.save()).equals(look), "NBT round trip " + look);
             FriendlyByteBuf buf = new FriendlyByteBuf(Unpooled.buffer());
             look.encode(buf);
-            helper.assertTrue(buf.readableBytes() < 64, "the packet is small (a byte per part, 3 per colour): " + buf.readableBytes() + " bytes");
+            helper.assertTrue(buf.readableBytes() < 128, "the packet is small (a byte per part and slider, 3 per colour): " + buf.readableBytes() + " bytes");
             helper.assertTrue(PlayerLook.decode(buf).equals(look), "packet round trip");
         }
         // Unknown ids (an option removed in a later version) fall back instead of failing.
@@ -287,80 +287,74 @@ public final class CreatorGameTests {
     }
 
     /**
-     * Every part a player look or an NPC look can name exists as an HD image (256x256, the 64x64 skin
-     * layout at 4x), and so do the eye glow layers drawn over those faces.
+     * Every ninja of every clan (and every fixed look) has art for all of it: each part image exists at 8 pixels per model pixel,
+     * each eye, brow, nose and mouth has its shape. (Players' choices: {@link CreatorWaveGameTests}.)
      */
     @GameTest(template = "empty", batch = "noirm_creator")
-    public static void everySkinPartIsHd(GameTestHelper helper) {
-        java.util.Set<String> paths = new java.util.TreeSet<>();
-        String player = "textures/entity/player_parts/";
-        String ninja = "textures/entity/ninja/parts/";
-        paths.add(player + "skin_base");
-        for (PlayerLook.Slot slot : PlayerLook.Slot.values()) {
-            for (int i = 0; i < slot.size(); i++) {
-                String id = slot.option(i);
-                switch (slot) {
-                    case JAW, NOSE, MOUTH -> paths.add(player + slot.key() + "_" + id);
-                    case MUSCLE -> {
-                        if (!id.equals("none")) paths.add(player + "muscle_" + id);
-                        paths.add(player + "fem_" + id); // the feminine frame at each muscle level
-                    }
-                    case WEATHERING -> { if (!id.equals("none")) paths.add(player + "weather_" + id); }
-                    case SCAR -> {
-                        if (id.equals("eye") || id.equals("nose")) paths.add(ninja + "mark_scar_" + id);
-                        else if (!id.equals("none")) paths.add(player + "scar_" + id);
-                    }
-                    case MARKING -> { if (!id.equals("none")) paths.add(ninja + "mark_" + id); }
-                    case UNDERWEAR -> paths.add(player + "under_" + id);
-                    case EYES -> {
-                        paths.add(ninja + "eyes_" + id);
-                        paths.add(ninja + "iris_" + id);
-                        // the dojutsu overlays are drawn per eye style, to fit its lids (the creator wave's newer
-                        // shapes use the first style's; their high-detail atlas has the Sharingan and Byakugan)
-                        if (i < 5) {
-                            paths.add("textures/entity/sharingan_eyes_" + id);
-                            paths.add("textures/entity/byakugan_eyes_" + id);
-                        }
-                    }
-                    case BROWS -> paths.add(ninja + "brows_" + id);
-                    case EYE_DETAIL -> { if (!id.equals("none")) paths.add(player + "eye_" + id); }
-                    case FACE_PAINT -> { if (!id.equals("none")) paths.add(player + "paint_" + id); }
-                    case TATTOO -> { if (!id.equals("none")) paths.add(player + "tattoo_" + id); }
-                    case HAIR -> { if (!id.equals("none")) paths.add(ninja + "scalp_" + com.noirm.creator.HairStyles.scalp(id)); }
-                    case BODY -> { if (!id.equals("average")) paths.add(player + "build_" + id); }
-                    case FRAME -> { if (id.equals("feminine")) paths.add(player + "under_top"); }
-                    default -> { }
-                }
+    public static void everyNinjaLookHasItsArt(GameTestHelper helper) {
+        java.util.Set<String> parts = new java.util.TreeSet<>();
+        java.util.List<String> folders = new java.util.ArrayList<>(com.noirm.entity.NinjaLook.FOLDERS);
+        folders.addAll(com.noirm.entity.NinjaLook.FIXED_FOLDERS);
+        folders.add(com.noirm.entity.NinjaLook.SHROUD);
+        RandomSource random = RandomSource.create(5);
+        for (String folder : folders) {
+            for (int i = 0; i < 80; i++) {
+                String key = com.noirm.entity.NinjaLook.key(folder, random.nextLong() >>> 16);
+                com.noirm.creator.Portrait who = com.noirm.creator.LookLayers.portrait(com.noirm.entity.NinjaLook.decode(key));
+                who.layers.forEach(l -> parts.add(l.part()));
+                helper.assertTrue(com.noirm.creator.FacePaint.has("eyes", who.face.eyes) && com.noirm.creator.FacePaint.has("brows", who.face.brows)
+                        && com.noirm.creator.FacePaint.has("noses", who.face.nose) && com.noirm.creator.FacePaint.has("mouths", who.face.mouth), "a drawn face for " + key);
+                helper.assertTrue(who.hair.equals("none") || com.noirm.creator.HairStyles.get(who.hair) != null, "hair for " + key);
             }
         }
-        paths.add(ninja + "leg_wraps");
-        paths.add(ninja + "arm_wraps");
-        paths.add(ninja + "sandals");
-        paths.add(ninja + "skin");
-        try (java.io.InputStream in = CreatorGameTests.class.getResourceAsStream("/assets/noirm/" + ninja + "looks.json")) {
-            helper.assertTrue(in != null, "looks.json is there");
-            com.google.gson.JsonObject clans = com.google.gson.JsonParser.parseReader(
-                    new java.io.InputStreamReader(in, java.nio.charset.StandardCharsets.UTF_8)).getAsJsonObject().getAsJsonObject("clans");
-            String[][] fields = {{"eyes", "eyes_"}, {"eyes", "iris_"}, {"brows", "brows_"},
-                    {"shirt", "shirt_"}, {"pants", "pants_"}, {"mark", "mark_"}, {"accessory", "acc_"}};
-            for (String clan : clans.keySet()) {
-                com.google.gson.JsonObject table = clans.getAsJsonObject(clan);
-                for (String[] field : fields) {
-                    for (com.google.gson.JsonElement entry : table.getAsJsonArray(field[0])) {
-                        String id = entry.getAsJsonArray().get(0).getAsString();
-                        if (!id.equals("none")) {
-                            paths.add(ninja + field[1] + id);
-                        }
-                    }
-                }
-            }
-        } catch (java.io.IOException e) {
-            throw new IllegalStateException(e);
+        for (String part : parts) {
+            int[] size = pngSize("/assets/noirm/textures/entity/look/" + part + ".png");
+            helper.assertTrue(size != null, "the part " + part + " exists");
+            helper.assertTrue(size[0] == com.noirm.creator.SkinPaint.SIZE && size[1] == com.noirm.creator.SkinPaint.SIZE, part + " is " + size[0] + "x" + size[1]);
         }
-        for (String path : paths) {
-            int[] size = pngSize("/assets/noirm/" + path + ".png");
-            helper.assertTrue(size != null, "the part " + path + " exists");
-            helper.assertTrue(size[0] == 256 && size[1] == 256, path + " is 256x256 (HD), not " + size[0] + "x" + size[1]);
+        helper.succeed();
+    }
+
+    /** Ninja differ: many hairstyles, men and women, beards on men only, builds; whoever is known keeps their first features; a clan keeps its traits. */
+    @GameTest(template = "empty", batch = "noirm_creator")
+    public static void ninjaLooksVary(GameTestHelper helper) {
+        RandomSource random = RandomSource.create(11);
+        java.util.Set<String> hair = new java.util.HashSet<>();
+        java.util.Set<String> faces = new java.util.HashSet<>();
+        int women = 0;
+        int beards = 0;
+        for (int i = 0; i < 600; i++) {
+            com.noirm.entity.NinjaLook.Features f = com.noirm.entity.NinjaLook.decode(com.noirm.entity.NinjaLook.key("generic", random.nextLong() >>> 16));
+            boolean woman = f.get("frame").equals("feminine");
+            boolean beard = !f.get("beard").equals("none");
+            women += woman ? 1 : 0;
+            beards += beard ? 1 : 0;
+            helper.assertTrue(!beard || !woman && !f.get("age").equals("young"), "beards are for grown men");
+            hair.add(f.get("hair_style"));
+            faces.add(f.get("jaw") + f.get("eyes") + f.get("brows") + f.get("nose") + f.get("mouth"));
+        }
+        helper.assertTrue(hair.size() >= 40, "hairstyles among 600 ninja: " + hair.size());
+        helper.assertTrue(faces.size() >= 450, "different faces among 600 ninja: " + faces.size());
+        helper.assertTrue(women > 120 && women < 360 && beards > 40, "women " + women + ", beards " + beards);
+        // the first features never change: who is in a world already stays that person
+        com.noirm.entity.NinjaLook.Features known = com.noirm.entity.NinjaLook.decode("uchiha:5f3a9c21");
+        helper.assertTrue((known.get("skin") + known.get("eye_color") + known.get("shirt") + known.get("mark")).equals("#e0ac84#1e1a1fturtleneckscar_eye"), "a known Uchiha: " + known.values());
+        for (int i = 0; i < 60; i++) {
+            long seed = random.nextLong() >>> 16;
+            com.noirm.entity.NinjaLook.Features child = com.noirm.entity.NinjaLook.decode("young+" + com.noirm.entity.NinjaLook.key("generic", seed));
+            helper.assertTrue(child.get("beard").equals("none") && child.get("age").equals("young")
+                    && child.get("hair_color").equals(com.noirm.entity.NinjaLook.decode(com.noirm.entity.NinjaLook.key("generic", seed)).get("hair_color")), "a child is the same person, younger");
+            helper.assertTrue(Integer.parseInt(com.noirm.entity.NinjaLook.decode(com.noirm.entity.NinjaLook.key("akimichi", seed)).get("width")) >= 3, "Akimichi are wide");
+            helper.assertTrue(com.noirm.entity.NinjaLook.decode(com.noirm.entity.NinjaLook.key("might", seed)).get("brows").equals("bushy"), "Might have those brows");
+            for (String name : com.noirm.entity.NinjaLook.FIXED_FOLDERS) {
+                java.util.Map<String, String> one = new java.util.HashMap<>(com.noirm.entity.NinjaLook.decode(com.noirm.entity.NinjaLook.key(name, seed)).values());
+                java.util.Map<String, String> other = new java.util.HashMap<>(com.noirm.entity.NinjaLook.decode(name + ":1").values());
+                if (!com.noirm.entity.NinjaLook.tintedAccessory(one.get("accessory"))) { // nothing to see that colour on
+                    one.remove("accessory_color");
+                    other.remove("accessory_color");
+                }
+                helper.assertTrue(one.equals(other), name + " always looks the same: " + one + " " + other);
+            }
         }
         helper.succeed();
     }
