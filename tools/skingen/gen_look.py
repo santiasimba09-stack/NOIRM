@@ -61,8 +61,8 @@ def jaw(name):
             x = q.f
             q.fill(SKIN)
             back = 5.4 if name in ("square", "round") else 4.7
-            q.poly([(x(0), 4.5), (x(1.5), 5.5), (x(3.1), 5.4), (x(back), 4.5), (x(8), 4.0), (x(8), 8), (x(0), 8)], SHADE)
-            q.poly([(x(0), 6.1 if name != "square" else 6.9), (x(2.2), 7.0), (x(4.2), 6.1), (x(8), 5.4), (x(8), 8), (x(0), 8)], 2.8)
+            q.poly([(x(0), 5.1), (x(1.5), 6.1), (x(3.1), 5.9), (x(back), 4.8), (x(8), 4.3), (x(8), 8), (x(0), 8)], 1.85)
+            q.poly([(x(0), 7.0 if name != "square" else 7.4), (x(2.2), 7.55), (x(4.2), 6.9), (x(8), 6.1), (x(8), 8), (x(0), 8)], 2.6)
             # the ear: drawn, not built
             q.poly([(x(3.1), 3.6), (x(3.5), 3.1), (x(4.5), 3.1), (x(4.8), 4.0), (x(4.3), 4.9), (x(3.8), 5.5), (x(3.3), 5.0)], SKIN)
             q.stroke([(x(3.15), 3.7), (x(3.6), 3.1), (x(4.5), 3.2), (x(4.72), 4.1), (x(4.2), 5.0), (x(3.75), 5.5)], .06, .06, LINE, .15)
@@ -107,22 +107,22 @@ def body(woman, level):
             f.poly([(3.8, 2.4), (4.25, 2.4), (4.15, 4.4), (3.9, 4.3)], SHADE)
         else:
             d = (.0, .10, .22, .30)[level]
-            c = (1.55, 1.9, 2.0, 2.2)[level]
+            c = (1.6, 2.15, 2.25, 2.4)[level]
             for k, m in enumerate((lambda x: x, lambda x: 8 - x)):
                 f.poly([(m(.6), 3.5), (m(1.4), 4.25), (m(2.8), 4.5), (m(3.8), 4.0), (m(3.9), 4.4), (m(2.9), 4.85 + d), (m(1.4), 4.7 + d)], c)
-                if level >= 2:
-                    f.stroke([(m(1.4), 4.72), (m(2.8), 5.02), (m(3.85), 4.42)], .03, .03, 2.9, .12)
+                if level >= 1:
+                    f.stroke([(m(1.4), 4.72), (m(2.8), 5.02), (m(3.85), 4.42)], .03, .03, (0, 2.6, 3.0, 3.2)[level], .12)
             if level >= 1:
                 f.stroke([(4, 1.9), (4.03, 3.0), (4, 4.2)], .05, .04, SHADE, .14)
         if level >= 1:                                                                          # the belly
-            c = (0, 1.7, 2.0, 2.4)[level]
+            c = (0, 2.0, 2.2, 2.5)[level]
             f.stroke([(4, 5.0), (4.05, 7.6), (4, 9.2)], .10, .04, c, .12)
-            if level >= 2:
+            if level >= 2 or not woman:
                 for y in (6.0, 7.2) + ((8.3,) if level == 3 else ()):
                     for m in (lambda x: x, lambda x: 8 - x):
-                        f.stroke([(m(2.45), y - .05), (m(3.0), y + .16), (m(3.8), y + .10)], .03, .06, c, .14 + .04 * (level == 3))
+                        f.stroke([(m(2.45), y - .05), (m(3.0), y + .16), (m(3.8), y + .10)], .03, .06, c - .1 * (level == 1), .14 + .04 * (level == 3))
                 for m in (lambda x: x, lambda x: 8 - x):
-                    f.stroke([(m(2.15), 5.2), (m(1.95), 6.6), (m(2.2), 8.3), (m(2.9), 9.7)], .03, .03, c - .1, .14)
+                    f.stroke([(m(2.15), 5.2), (m(1.95), 6.6), (m(2.2), 8.3), (m(2.9), 9.7)], .03, .03, c - .15, .14)
             if level == 3:
                 for m in (lambda x: x, lambda x: 8 - x):
                     for i in range(3):
@@ -166,7 +166,7 @@ def body(woman, level):
 
 
 def arm(p, box, level, woman):
-    c = (1.75, 2.1, 2.6, 2.9)[level]
+    c = (1.75, 2.35, 2.7, 3.0)[level]
 
     def paint(q):
         w, g = q.w, q.g
@@ -181,8 +181,9 @@ def arm(p, box, level, woman):
             if level >= 1:                                         # under the shoulder, then the arm's own lines
                 t = (0, .16, .30, .40)[level]
                 q.poly([(g(4), 3.55 - t), (g(2.7), 4.45 - t), (g(1.2), 4.55), (g(2.6), 4.62 + t * .4), (g(4), 3.7 + t)], c)
-            if level >= 2:
+            if level >= 1:
                 q.stroke([(g(3.5), 5.2), (g(3.1), 6.3), (g(2.1), 7.0)], .04, .03, c, .14)
+            if level >= 2:
                 q.stroke([(g(2.9), 7.4), (g(2.4), 9.0), (g(2.5), 10.3)], .04, .02, c, .11)
                 q.stroke([(g(3.5), 7.6), (g(3.2), 9.2)], .02, .02, SHADE, .16)
             if level == 3:
@@ -458,6 +459,17 @@ for where in WRAPS:
 def _(p):
     shorts(9.0, 1.6, band=.0)(p)
     p.each("body", lambda q: bandage(q, 9.0, 11.2, 3, .6, .3))
+
+
+@part("under_bindings_top")
+def _(p):
+    """The same strips around a woman's chest: she is never drawn without a top."""
+    def chest(q):
+        bandage(q, 1.7, 5.5, 8, .62, .3)
+        if q.name == "front":
+            for m in (lambda x: x, lambda x: 8 - x):
+                q.poly([(m(.9), 3.8), (m(2.2), 4.5), (m(3.7), 3.95), (m(3.6), 4.35), (m(2.2), 4.9), (m(1.0), 4.4)], SHADE)
+    p.each("body", chest)
 
 
 @part("under_top")

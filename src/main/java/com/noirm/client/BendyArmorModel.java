@@ -52,9 +52,9 @@ public class BendyArmorModel<T extends LivingEntity> extends HumanoidModel<T> {
     public void renderToBuffer(com.mojang.blaze3d.vertex.PoseStack poseStack, com.mojang.blaze3d.vertex.VertexConsumer buffer, int light,
                                int overlay, float red, float green, float blue, float alpha) {
         int cut = severedMask;
-        if ((cut & 1) == 0) {
-            head.render(poseStack, buffer, light, overlay, red, green, blue, alpha);
-            hat.render(poseStack, buffer, light, overlay, red, green, blue, alpha);
+        poseStack.pushPose();
+        if (young) {
+            BendyModel.childBody(poseStack);
         }
         body.render(poseStack, buffer, light, overlay, red, green, blue, alpha);
         if ((cut & 2) == 0) {
@@ -69,6 +69,14 @@ public class BendyArmorModel<T extends LivingEntity> extends HumanoidModel<T> {
         if ((cut & 16) == 0) {
             leftLeg.render(poseStack, buffer, light, overlay, red, green, blue, alpha);
         }
+        if ((cut & 1) == 0) {
+            if (young) {
+                BendyModel.childHead(poseStack, head);
+            }
+            head.render(poseStack, buffer, light, overlay, red, green, blue, alpha);
+            hat.render(poseStack, buffer, light, overlay, red, green, blue, alpha);
+        }
+        poseStack.popPose();
     }
 
     static ModelPart createRoot(float g) {

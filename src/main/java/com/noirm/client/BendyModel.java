@@ -242,9 +242,29 @@ public class BendyModel<T extends LivingEntity> extends PlayerModel<T> {
     public void applyUpperBodyTransform(PoseStack poseStack) {
     }
 
+    /** A child's body: half an adult's, feet on the ground (vanilla's baby scaling, which drawing the parts one by one skips). */
+    static void childBody(PoseStack poseStack) {
+        poseStack.scale(0.5f, 0.5f, 0.5f);
+        poseStack.translate(0f, 1.5f, 0f);
+    }
+
+    /** From a child's body to their head: larger than the rest, growing from the neck wherever the torso has carried it. */
+    static void childHead(PoseStack poseStack, ModelPart head) {
+        float x = head.x / 16f;
+        float y = head.y / 16f;
+        float z = head.z / 16f;
+        poseStack.translate(x, y, z);
+        poseStack.scale(1.5f, 1.5f, 1.5f);
+        poseStack.translate(-x, -y, -z);
+    }
+
     @Override
     public void renderToBuffer(PoseStack poseStack, VertexConsumer buffer, int light, int overlay, float red, float green, float blue, float alpha) {
         int cut = severedMask;
+        poseStack.pushPose();
+        if (young) {
+            childBody(poseStack);
+        }
         body.render(poseStack, buffer, light, overlay, red, green, blue, alpha);
         if ((cut & 8) == 0) {
             rightLeg.render(poseStack, buffer, light, overlay, red, green, blue, alpha);
@@ -252,16 +272,20 @@ public class BendyModel<T extends LivingEntity> extends PlayerModel<T> {
         if ((cut & 16) == 0) {
             leftLeg.render(poseStack, buffer, light, overlay, red, green, blue, alpha);
         }
-        if ((cut & 1) == 0) {
-            head.render(poseStack, buffer, light, overlay, red, green, blue, alpha);
-            hat.render(poseStack, buffer, light, overlay, red, green, blue, alpha);
-        }
         if ((cut & 2) == 0) {
             rightArm.render(poseStack, buffer, light, overlay, red, green, blue, alpha);
         }
         if ((cut & 4) == 0) {
             leftArm.render(poseStack, buffer, light, overlay, red, green, blue, alpha);
         }
+        if ((cut & 1) == 0) {
+            if (young) {
+                childHead(poseStack, head);
+            }
+            head.render(poseStack, buffer, light, overlay, red, green, blue, alpha);
+            hat.render(poseStack, buffer, light, overlay, red, green, blue, alpha);
+        }
+        poseStack.popPose();
     }
 
     /** Held items sit in the hand at the end of the bent forearm. */

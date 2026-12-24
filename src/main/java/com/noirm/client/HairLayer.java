@@ -113,13 +113,13 @@ public class HairLayer<T extends LivingEntity, M extends HumanoidModel<T>> exten
 
     /**
      * Moves {@code poseStack} onto the model's head. A child's head is drawn smaller and lower than the head part says
-     * (vanilla's baby scaling, {@code AgeableListModel}), so what sits on it (hair, eyes) takes the same step first;
+     * ({@link BendyModel#childHead}), so what sits on it (hair, eyes) takes the same step first;
      * without it the hair of a village child floats above them at an adult's size.
      */
     static void toHead(PoseStack poseStack, HumanoidModel<?> model) {
         if (model.young) {
-            poseStack.scale(0.75f, 0.75f, 0.75f);
-            poseStack.translate(0f, 1f, 0f);
+            BendyModel.childBody(poseStack);
+            BendyModel.childHead(poseStack, model.head);
         }
         model.head.translateAndRotate(poseStack);
     }

@@ -190,7 +190,21 @@ class Hair:
         """The hair on the scalp: how low it reaches on the forehead, over the ears and at the nape (el angles). shaved: the
         same for hair cut to the skin, which is only painted on the head."""
         self.cap = {"line": self.line(front, side, back), "tone": 1 + tone, "h": lift}
-        self.scalp = {"line": self.line(*shaved) if shaved else self.cap["line"], "tone": 2}
+        self.scalp = {"line": self.forehead(self.line(*shaved) if shaved else self.cap["line"]), "tone": 2}
+
+    @staticmethod
+    def forehead(line, middle=.95, temple=.62, corner=1.7):
+        """A hairline on the forehead, in model pixels under the top edge: a low middle, higher at the temples, then down before the
+        ears. Painted only: under a fringe it is the shade at the roots, and hair that is tied back still starts somewhere."""
+        out = list(line)
+        for i, az in enumerate(range(0, 360, 15)):
+            a = abs((az + 180) % 360 - 180)
+            if a <= 45:
+                x = 4 * math.tan(math.radians(a))
+                k = x / 2.4
+                d = middle + (temple - middle) * k if k < 1 else temple + (corner - temple) * (x - 2.4) / 1.6
+                out[i] = round(min(out[i], math.degrees(math.atan2(4 - d, math.hypot(x, 4)))), 1)
+        return out
 
     @staticmethod
     def line(front, side, back):

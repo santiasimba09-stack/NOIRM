@@ -12,7 +12,7 @@ Run every script from the repository root.
 ## Who makes what
 | Asset | Script | Writes |
 |---|---|---|
-| Player/NPC skin parts, hair, eyes decals, sage marks | `tools/skingen/gen_parts.py`, `gen_player_parts.py`, `gen_hair.py`, `gen_eye_decals.py`, `gen_sage.py` (`looks.py` = look tables, `pixlib.py` / `hdskin.py` = shared helpers) | `textures/entity/...` parts, `assets/noirm/hair/` |
+| Skins of players and ninja, hair, who looks how, eyes and sage marks on account skins | `tools/skingen/gen_look.py [part…]`, `gen_hair.py`, `ninja_looks.py`, `account_eyes.py`, `gen_sage.py` (`look_kit.py` / `hair_kit.py` = the brushes, `pixlib.py` / `hdskin.py` = older helpers). Faces: `assets/noirm/face/shapes.json`, by hand | `textures/entity/look/`, `assets/noirm/hair/`, `assets/noirm/ninja/` |
 | Worn gear, clan clothing, drapes | `tools/gear/gen_gear.py`, `more_gear.py`, `armor_wave.py`, `clan_wear.py`, `drape_art.py` | `textures/models/armor/`, item icons |
 | Masters' outfits (Copy Ninja armour set), plus the master items' icons | `tools/gear/master_wear.py` (`--preview out.png`), `tools/icons/gen_master_icons.py` (joke novel, training bell, master letter) | `textures/models/armor/copy_ninja_layer_*.png`, item icons and models |
 | The Toad Sage's outfit and the Jiraiya-wave items | `tools/gear/toad_sage_wear.py` (`--preview out.png`), `tools/icons/gen_jiraiya_icons.py` | `textures/models/armor/toad_sage_layer_*.png`, item icons and models |

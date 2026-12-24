@@ -23,6 +23,7 @@ public final class FacePaint {
     public static final int P = 8;
     public static final int SIZE = 8 * P;
 
+    private static final int INK = 0x0E0A0E;
     private static final int WHITE = 0xF7F3EE;
     private static final int TEETH = 0xF1E9DB;
     private static final int THROAT = 0x5A1C20;
@@ -292,7 +293,7 @@ public final class FacePaint {
         Opening o = side < 0 ? real : opening(face, new Mood(mood.lids, -mood.lookX, mood.lookY, mood.brow, mood.lift, mood.mouth, mood.right, mood.left), -1, kind(face, mood, side));
         Side to = new Side(side);
         int[] skin = face.skin;
-        int ink = Tones.tone(skin, 5f);
+        int ink = Tones.mix(Tones.tone(skin, 5f), INK, 0.6f);
         float[] u = o.upper;
         float[] l = o.lower;
         float cx = o.centreX;
@@ -323,10 +324,10 @@ public final class FacePaint {
             float shine = real.r / 0.53f;
             cel.ellipse(0xFFFFFF, clip, real.x - 0.15f * shine, real.y - real.r * 0.30f, 0.105f * shine, 0.115f * shine); // the light is one for both eyes
         }
-        // the upper line: heavy, a point outside
+        // the upper line: heavy, tapering into the outer point (the owner's rule: nothing black runs on past the eye)
         float lash = number(s, "lash", 0.30f) * (face.lashes.equals("thick") ? 1.4f : 1f) * (shut ? 0.62f : 1f);
-        cel.shape(ink, null, to.at(cx - 1.10f * w, u[1] - 0.10f * o.tall + 0.02f, u[2] - 0.04f, u[3] - lash, u[4], u[5] - lash * 0.72f, u[6], u[7] - lash * 0.5f,
-                u[8] + 0.10f, u[9] + 0.06f, u[8], u[9], u[6], u[7], u[4], u[5], u[2], u[3], u[0], u[1]));
+        cel.shape(ink, null, to.at(cx - 1.08f * w, u[1] - 0.07f * o.tall, u[2] - 0.10f, u[3] - lash, u[4], u[5] - lash * 0.80f, u[6], u[7] - lash * 0.62f,
+                u[8] + 0.13f, u[9] + 0.05f, u[8], u[9], u[6], u[7], u[4], u[5], u[2], u[3], u[0], u[1]));
         if (face.lashes.equals("long") || face.lashes.equals("thick")) {
             cel.shape(ink, null, to.at(u[0] + 0.05f, u[1] + 0.02f, u[0] - 0.42f, u[1] - 0.34f, u[0] + 0.25f, u[1] - 0.20f));
             cel.shape(ink, null, to.at(u[2] - 0.25f, u[3] - 0.06f, u[2] - 0.42f, u[3] - lash - 0.26f, u[2] + 0.10f, u[3] - lash * 0.7f));
@@ -336,7 +337,7 @@ public final class FacePaint {
             cel.stroke(Tones.tone(skin, 3f), null, 0.04f, 0.09f, 0.03f, to.at(f[0] + 0.1f, f[1] - c * 0.6f, f[4], f[5] - c, f[6], f[7] - c * 0.9f));
         }
         // the lower one: thin, only under the outer half
-        cel.stroke(Tones.mix(ink, Tones.tone(skin, 3f), 0.25f), null, 0.02f, 0.09f, 0.12f, to.at(l[6], l[7], l[4], l[5], l[2], l[3], l[0], l[1]));
+        cel.stroke(Tones.mix(ink, Tones.tone(skin, 3f), 0.22f), null, 0.02f, 0.10f, 0.15f, to.at(l[6], l[7], l[4], l[5], l[2], l[3], l[0] - 0.04f, l[1]));
         if (face.lashes.equals("lower") || face.lashes.equals("long")) {
             for (int i = 1; i < 3; i++) {
                 float x = l[i * 2];
@@ -375,7 +376,7 @@ public final class FacePaint {
             return;
         }
         cel.ellipse(c[3], clip, x, y, r, r * 1.06f);
-        cel.ellipse(c[2], clip, x, y + 0.05f, r * 0.80f, r * 0.86f);
+        cel.ellipse(c[2], clip, x, y + 0.03f, r * 0.84f, r * 0.90f);
         if (kind == Kind.OWN) {
             pattern(cel, face.pattern, c, clip, x, y, r);
         } else {
@@ -408,8 +409,8 @@ public final class FacePaint {
 
     /** The coloured part of an own eye: plain it is a dark ring with a bright foot. */
     private static void pattern(Cel cel, String pattern, int[] c, boolean[] clip, float x, float y, float r) {
-        cel.ellipse(c[1], clip, x, y + r * 0.42f, r * 0.60f, r * 0.46f);
-        cel.ellipse(c[0], clip, x, y + r * 0.62f, r * 0.34f, r * 0.20f);
+        cel.ellipse(c[1], clip, x, y + r * 0.26f, r * 0.74f, r * 0.62f);
+        cel.ellipse(c[0], clip, x, y + r * 0.62f, r * 0.42f, r * 0.22f);
         switch (pattern) {
             case "ring" -> {
                 cel.ellipse(c[0], clip, x, y, r * 0.78f, r * 0.82f);
@@ -505,7 +506,7 @@ public final class FacePaint {
         float x0 = cx - 1.12f * w * reach;
         float x1 = cx + 1.10f * w;
         float yo = f[1] - number(b, "out", 0.52f) - lift - feel * 0.10f;
-        int colour = Tones.tone(face.brow, 3.25f);
+        int colour = Tones.tone(face.brow, 3.5f);
         if (b.containsKey("dots")) {
             float[] p = to.at(cx + 0.35f * w, ym - 0.32f);
             cel.ellipse(colour, null, p[0], p[1], 0.40f, 0.24f);
@@ -557,7 +558,7 @@ public final class FacePaint {
         float y = 6.80f - face.mouthHeight;
         float half = number(m, "w", 2f) / 2f;
         int[] skin = face.skin;
-        int line = Tones.tone(skin, 4f);
+        int line = Tones.tone(skin, 4.4f);
         switch (mood.mouth) {
             case TALK -> {
                 hole(cel, line, y + 0.02f, Math.min(half, 0.95f) * 0.78f, 0.17f, 0.30f, 0.11f);

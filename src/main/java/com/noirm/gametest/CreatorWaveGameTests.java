@@ -142,6 +142,12 @@ public final class CreatorWaveGameTests {
                         && com.noirm.creator.FacePaint.has("noses", who.face.nose) && com.noirm.creator.FacePaint.has("mouths", who.face.mouth), "a drawn face for " + slot.key() + "=" + slot.option(i));
             }
         }
+        for (int i = 0; i < Slot.UNDERWEAR.size(); i++) {
+            Slot frame = Slot.FRAME;
+            boolean top = LookLayers.portrait(new PlayerLook().set(frame, frame.indexOf("feminine")).set(Slot.UNDERWEAR, i)).layers.stream()
+                    .anyMatch(l -> l.part().equals("under_top") || l.part().equals("under_bindings_top"));
+            helper.assertTrue(top, "a woman always wears a top: " + Slot.UNDERWEAR.option(i));
+        }
         for (String lang : new String[]{"en_us", "es_es", "es_mx"}) {
             JsonObject json;
             try (InputStream in = CreatorWaveGameTests.class.getResourceAsStream("/assets/noirm/lang/" + lang + ".json")) {

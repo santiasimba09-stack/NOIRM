@@ -13,7 +13,7 @@ make their perks noticeable." Personal talents (part 3) are in `TRAITS.md`._
   outsider who somehow learns it gets "Only that clan's blood can use this technique").
 - **Looks**: each clan has default hair and eye colours. In the creator, choosing a roll of that
   clan sets your hair (and eyes) to them, and you can still change them. NPC ninjas of each canon
-  clan have their own appearance table (`looks.json`, from `tools/skingen/gen_parts.py`).
+  clan have their own appearance table (`assets/noirm/ninja/looks.json`, from `tools/skingen/ninja_looks.py`).
 - **Talent bias**: a clan makes some personal talents likelier (an Uzumaki is 5× likelier to
   roll Natural Sealer), but members still differ.
 - **Clan styles**: a clan file can name a fighting style (`"style"`): Hyūga `gentle_fist`, Akimichi
@@ -459,7 +459,7 @@ Geniuses (jutsu power +15%, mastery +20%, max health −4).
 - Rough control: `Perks.ROUGH_FULL_BELOW` (10) and `ROUGH_GONE_AT` (50), genjutsu ×`ROUGH_GENJUTSU` (2).
   NPC share: `Perks.NPC_COMBAT_SHARE` (0.5). The Uzumaki's Flying Raijin gift: constants in `traits/ClanHiraishin`.
 - Compare clans: `python3 tools/balance/simulate.py --clans` (and `--clan <id>` for one clan's full timeline).
-- NPC looks: `tools/skingen/gen_parts.py` (`CLANS`), then `python3 tools/skingen/gen_parts.py --looks-only`.
+- NPC looks: `tools/skingen/ninja_looks.py` (`CLANS`, and the tables of men, women, ages and hair), then rerun it.
 
 ## Bloodlines: one or two clans (v0.36.0, docs/WAVE_UNIQUE.md Part A)
 - **Rolls:** 30 % of characters are **pure** (one clan, every perk and trait at full strength); the rest have a

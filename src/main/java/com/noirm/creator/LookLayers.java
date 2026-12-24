@@ -69,8 +69,8 @@ public final class LookLayers {
         }
         // No clothes: characters start in their underwear, and clothes are gear worn on top.
         out.cloth("under_" + look.id(Slot.UNDERWEAR), look.color(Tone.UNDERWEAR));
-        if (woman && !look.id(Slot.UNDERWEAR).equals("bindings")) {
-            out.cloth("under_top", look.color(Tone.UNDERWEAR));
+        if (woman) { // always a top
+            out.cloth(look.id(Slot.UNDERWEAR).equals("bindings") ? "under_bindings_top" : "under_top", look.color(Tone.UNDERWEAR));
         }
         String beard = look.id(Slot.BEARD);
         if (!beard.equals("none")) {

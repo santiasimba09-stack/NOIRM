@@ -122,6 +122,12 @@ public class DrapeLayer<T extends LivingEntity, M extends HumanoidModel<T>> exte
                 bl = (c & 255) / 255f;
             }
             ps.pushPose();
+            if (getParentModel().young) {
+                BendyModel.childBody(ps);
+                if (part.kind() == Kind.COLLAR || part.kind() == Kind.HOOD || part.kind() == Kind.HAT) {
+                    BendyModel.childHead(ps, getParentModel().head);
+                }
+            }
             switch (part.kind()) {
                 case CAPE -> cape(part, ps, buffers, light, overlay, sim, partial, r, g, bl);
                 case SKIRT -> skirt(part, ps, buffers, light, overlay, sim, partial, r, g, bl, cut);

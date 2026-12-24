@@ -76,7 +76,6 @@ public final class HairStyles {
     }
 
     /**
-     * @param part  the painted scalp part under it ({@code ninja/parts/scalp_<part>})
      * @param cap   the flat hair under the locks, or null (shaved)
      * @param scalp the hair painted on the skin
      */

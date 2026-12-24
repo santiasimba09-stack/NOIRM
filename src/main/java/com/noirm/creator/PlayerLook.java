@@ -67,7 +67,7 @@ public final class PlayerLook {
         // ---- the creator wave (2026-11-19): new slots go at the end (protocol 34)
         /** How the second hair colour ({@link Tone#HAIR2}) is used: dyed tips, roots, streaks, a split… */
         HAIR_DYE("hair_dye", "plain", "tips", "roots", "ombre", "highlights", "streaks", "split", "bangs"),
-        /** The pupil drawn in the high-detail eye (client/EyeDecalLayer). */
+        /** The pupil ({@link FacePaint}). */
         PUPIL("pupil", "round", "slit", "pinprick", "wide", "hollow", "ringed"),
         /** Around the eyes: tired bags, dark circles, lines, a red liner under the eye… */
         EYE_DETAIL("eye_detail", "none", "bags", "dark_circles", "crows_feet", "red_liner", "tear_mark", "veins"),

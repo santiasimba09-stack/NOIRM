@@ -305,10 +305,10 @@ def f_heavy(H):                                      # long and uneven, hanging 
         H.lock([S(s * 60, 44, .2), S(s * 66, 8, .9), S(s * 62, -30, .8)], 2.3, .9, 1, 7)
 
 
-def f_short(H):                                      # cropped short, brushed up off the forehead
-    for a, w in ((-40, 2.3), (-20, 2.5), (0, 2.6), (20, 2.5), (40, 2.3)):
-        p = S(a, 50, -.2)
-        H.lock([p, p + V(a * .008, -.9, -1.0), p + V(a * .02, -2.0, -1.2)], w, 1.0, 0, 5, base=1, bulge=.15, up=(0, -.6, -1))
+def f_short(H):                                      # cropped short: small points over the top of the forehead
+    for a, a2, e, w, t in ((-46, -48, 26, 2.2, 1), (-31, -35, 31, 2.4, 0), (-15, -13, 27, 2.5, 0), (1, 5, 33, 2.5, 0), (17, 20, 27, 2.5, 0),
+                           (33, 31, 32, 2.4, 0), (47, 49, 25, 2.2, 1)):
+        H.lock([S(a * .8, 70, .1), S(a, 50, .9), S(a2, e, .7)], w, .9, t, 6, base=.95, bulge=.28)
     for s in SIDES:
         H.lock([S(s * 62, 40, .1), S(s * 66, 20, .5), S(s * 64, 2, .35)], 1.8, .6, 1, 5)
 

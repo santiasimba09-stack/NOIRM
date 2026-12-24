@@ -33,11 +33,24 @@ trace or sample them).
   - **Shapes in the creator:** Steady (default), Sharp (aggressive: flatter, narrower, smaller iris), Fierce (a
     wide glare), Narrow (sleepy and cold, with a line under the eye), plus Pale for the Hyūga.
   - **Resolution:** the high-detail eye is drawn at 32 px per model pixel so the points and the sweep stay crisp.
-  The skin carries the eye at 4× (`gen_parts.py`); a high-detail copy at 16 px per model pixel is drawn
-  on top by `client/EyeDecalLayer` (`gen_eye_decals.py`), on exactly the same lid curves
-  (`anatomy.EYE_SHAPES`). Dōjutsu use the same atlas: the Sharingan (1–3 tomoe with curling tails, a red
-  iris lit from below, black ring and pupil) and the pale Byakugan iris are drawn full-bright inside the
-  lids; the Mangekyō disc sits between the iris and the lash line.
+  This rule still holds for **new** eyes, with one change (owner, 2026-12-24): calm, not angry. See the next section.
+
+## People (owner, 2026-12-24; replaces every older rule about hair, faces and bodies below)
+In the owner's words: "just the base form for steve stays, everything put on it has to be very different and look good",
+"more of an anime style", then "i dont want them to be angry, just make eyes less round", then "ye, that looks nice".
+- **Form:** Steve's boxes, untouched: no sculpted chest, no fingers. Limbs bend as one skin (`client/BendBox`).
+- **Ink and cel tones:** eight painted pixels to a model pixel. Six tones from one colour (light, skin, shade, dark, line,
+  ink: `creator/Tones`), hard edges, no grain, no gradients. Lines taper at both ends. Every shade is a shape somebody meant.
+- **Hair:** tapered locks with a ridge, split into points, an ink outline and a jagged band of shine; never cubes, never wood
+  grain. It always starts somewhere: a hairline is painted under the fringe (`Hair.forehead`), so no forehead is bald.
+- **Faces:** calm. Long leaf-shaped eyes: the upper lid rises fast at the nose, then runs almost flat; one near-black line
+  that tapers into the outer point and stops there; a bright iris with a dark rim and one light. Small nose, small mouth,
+  brows close to the eyes. Shapes are numbers in `assets/noirm/face/shapes.json`, painted live by `creator/FacePaint`, so
+  they blink, look, talk, grit their teeth and wince (`client/Faces`).
+- **Bodies:** muscles as a few clean shapes and lines (four strengths), the head's shadow on the neck, no dirt.
+  A woman always wears a top, whatever the underwear.
+- **Not everyone alike:** ninja differ by a second roll (men and women, jaws, noses, ages, beards, builds, wraps) on top of
+  their clan's traits: `tools/skingen/ninja_looks.py`.
 
 ## Clothing
 - Like the clothing references: the outfit reads as **real cloth on a body**: big folds and
@@ -113,7 +126,7 @@ redirect):
   - Add body types in the creator: slim, average, athletic, broad.
   - Armor still has to fit.
 
-### As built (how the rework works)
+### As built (how the rework works; hair, eyes and bodies replaced on 2026-12-24, see "People")
 - **Hair is 3D, built from locks.** A lock is a short polyline with a width and a thickness at each point:
   short, it's a chunky tapered clump at its own angle; long and flat, it's a draped ribbon with jagged strand
   tips. Styles are data: `assets/noirm/hair/styles/<id>.json`, written by `tools/skingen/gen_hair.py` (edit
