@@ -191,6 +191,10 @@ public final class NoirmConfig {
     public static final Value<Integer> KOTO_REST_DAYS = value("eyes.kotoamatsukamiRestDays", 365);
     public static final Value<Boolean> MASSACRE = value("eyes.uchihaMassacre", true);
     public static final Value<Boolean> KOTO_PLAYERS = value("eyes.kotoamatsukamiOnPlayers", true);
+
+    // ---- your body
+    public static final Value<Boolean> HEIGHT_MATTERS = value("body.heightMatters", true);
+    public static final Value<Integer> HAIR_GROWTH_DAYS = value("body.hairGrowthDays", 8);
     public static final Value<Boolean> EYE_FEAR = value("eyes.fear", true);
     public static final Value<Double> RINNE_NPCS = value("eyes.rinneganNinja", 0.6);
     public static final Value<Double> RINNE_STRANGER = value("eyes.rinneganStranger", 1.0);
@@ -418,6 +422,12 @@ public final class NoirmConfig {
                 .defineInList("rinnegan", "normal", java.util.List.of("normal", "one", "off"));
         KOTO_PLAYERS.spec = b.comment("Can Kotoamatsukami plant a thought in other players? Off: they only see its feather.")
                 .define("kotoamatsukamiOnPlayers", true);
+        b.pop();
+        b.comment("Your own body (docs/WAVE_CREATOR_SCREEN.md).").push("body");
+        HEIGHT_MATTERS.spec = b.comment("Does height change more than how you look? Tall arms reach a little further, short legs are a little quicker.")
+                .define("heightMatters", true);
+        HAIR_GROWTH_DAYS.spec = b.comment("In-game days until your hair is one step longer. 0: it never grows.")
+                .defineInRange("hairGrowthDays", 8, 0, 1000);
         b.pop();
         SPEC = b.build();
     }

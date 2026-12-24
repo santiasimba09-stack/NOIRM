@@ -45,7 +45,21 @@ final class LookPage {
     }
 
     Part part() {
-        return section.parts.get(part.getOrDefault(section, 0));
+        return parts().get(Math.min(part.getOrDefault(section, 0), parts().size() - 1));
+    }
+
+    /** With scissors a beard is hair too. */
+    private List<Part> parts() {
+        if (!screen.hairOnly()) {
+            return section.parts;
+        }
+        List<Part> hair = new java.util.ArrayList<>(Section.HAIR.parts);
+        Section.FACE.parts.stream().filter(p -> p.key().equals("beard")).forEach(hair::add);
+        return hair;
+    }
+
+    private Section[] sections() {
+        return screen.hairOnly() ? new Section[] {Section.HAIR} : Section.values();
     }
 
     private void show(Section to, int index) {
@@ -62,14 +76,17 @@ final class LookPage {
     }
 
     void next(int by) {
-        show(Section.values()[Math.floorMod(section.ordinal() + by, Section.values().length)], part.getOrDefault(Section.values()[Math.floorMod(section.ordinal() + by, Section.values().length)], 0));
+        if (!screen.hairOnly()) {
+            Section to = Section.values()[Math.floorMod(section.ordinal() + by, Section.values().length)];
+            show(to, part.getOrDefault(to, 0));
+        }
     }
 
     // ------------------------------------------------------------ the rack
 
     void rack(Pad p, int x, int y, int h) {
-        Section[] all = Section.values();
-        int step = Math.min(46, (h - 40) / (all.length - 1));
+        Section[] all = sections();
+        int step = Math.min(46, (h - 40) / Math.max(1, all.length - 1));
         Desk.draw(p.g, "rope", x + 9, y - 14, 4, h + 14);
         Desk.draw(p.g, "rope", x + 45, y - 14, 4, h + 14);
         for (int i = 0; i < all.length; i++) {
@@ -106,8 +123,9 @@ final class LookPage {
         // its parts
         int cx = left + 3;
         int cy = y + 35;
-        for (int i = 0; i < section.parts.size(); i++) {
-            Part part = section.parts.get(i);
+        List<Part> parts = parts();
+        for (int i = 0; i < parts.size(); i++) {
+            Part part = parts.get(i);
             Component name = Component.translatable("creator.noirm.part." + part.key());
             int tw = p.font.width(name);
             if (cx + tw > left + wide) {
@@ -271,15 +289,30 @@ final class LookPage {
         slider(p, "height", Component.translatable("creator.noirm.height"), String.format(java.util.Locale.ROOT, "%.2f m", metres), x, y, w, at, 0,
                 v -> screen.draft().setHeight(Math.round((PlayerLook.MIN_HEIGHT + v * (PlayerLook.MAX_HEIGHT - PlayerLook.MIN_HEIGHT)) * 100f) / 100f),
                 () -> screen.draft().setHeight(1f), Component.translatable("creator.noirm.height_tip"));
-        return y + 17;
+        y += 15;
+        float reach = com.noirm.creator.Stature.reach(screen.draft().height());
+        int speed = Math.round(com.noirm.creator.Stature.speed(screen.draft().height()) * 100);
+        Component does = Math.abs(reach) < 0.02f && speed == 0 ? Component.translatable("creator.noirm.height_plain")
+                : Component.translatable("creator.noirm.height_does", String.format(java.util.Locale.ROOT, "%+.1f", reach), String.format(java.util.Locale.ROOT, "%+d", speed));
+        Desk.scaled(p.g, p.font, does.getString(), x + 78, y, 0.75f, Desk.INK_DIM, false);
+        return y + 11;
     }
 
     private int dial(Pad p, Dial dial, int x, int y, int w) {
         int value = screen.draft().dial(dial);
         slider(p, dial.key(), Component.translatable("creator.noirm.dial." + dial.key()), value > 0 ? "+" + value : "" + value, x, y, w,
-                (value + Dial.REACH) / (2f * Dial.REACH), 2 * Dial.REACH, v -> screen.draft().setDial(dial, Math.round(v * 2 * Dial.REACH) - Dial.REACH),
-                () -> screen.draft().setDial(dial, 0), Component.translatable("creator.noirm.dial_tip"));
+                (value + Dial.REACH) / (2f * Dial.REACH), 2 * Dial.REACH, v -> screen.draft().setDial(dial, most(dial, Math.round(v * 2 * Dial.REACH) - Dial.REACH)),
+                () -> screen.draft().setDial(dial, most(dial, 0)), Component.translatable(cuts(dial) ? "creator.noirm.hair.shorter" : "creator.noirm.dial_tip"));
         return y + 17;
+    }
+
+    private boolean cuts(Dial dial) {
+        return dial == Dial.HAIR_LENGTH && screen.hairOnly();
+    }
+
+    /** Scissors make nothing longer. */
+    private int most(Dial dial, int value) {
+        return cuts(dial) ? Math.min(value, screen.grownHair()) : value;
     }
 
     private void slider(Pad p, String id, Component name, String value, int x, int y, int w, float at, int ticks, java.util.function.Consumer<Float> set,

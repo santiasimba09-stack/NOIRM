@@ -41,10 +41,16 @@ final class StandIn {
 
     StandIn(PlayerLook look, Map<EquipmentSlot, ItemStack> clothes, String pose) {
         Minecraft mc = Minecraft.getInstance();
-        body = new RemotePlayer(mc.level, look == null && mc.player != null ? mc.player.getGameProfile() : new com.mojang.authlib.GameProfile(UUID.randomUUID(), "card"));
+        body = new RemotePlayer(mc.level, look == null && mc.player != null ? mc.player.getGameProfile() : new com.mojang.authlib.GameProfile(UUID.randomUUID(), "card")) {
+            @Override
+            public boolean isVehicle() {
+                return true; // the game writes no name over those who carry somebody
+            }
+        };
         body.setId(ids--);
         ShinobiCapability.get(body).ifPresent(d -> d.creator().setLook(look));
         clothes.forEach(body::setItemSlot);
+        body.setOnGround(true);
         if (look == null && mc.player != null && mc.player.getEntityData().getNonDefaultValues() != null) {
             body.getEntityData().assignValues(mc.player.getEntityData().getNonDefaultValues()); // both layers of the account's own skin
         }

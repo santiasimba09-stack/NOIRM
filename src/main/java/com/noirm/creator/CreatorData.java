@@ -26,7 +26,9 @@ public final class CreatorData {
         /** {@code /noirm creator}: appearance only; the clan and stats stay. */
         APPEARANCE,
         /** {@code /noirm creator reroll} (cheats): everything again, with fresh rolls. */
-        FULL;
+        FULL,
+        /** Scissors in hand: only the hair. */
+        HAIR;
 
         public boolean genetics() {
             return this == FIRST_JOIN || this == FULL;
@@ -65,6 +67,8 @@ public final class CreatorData {
     private List<String> childhood = List.of();
     private String dream = "";
     private String pose = "", light = "";
+    /** The day the hair last grew; -1 before the first look at it. */
+    private long hairDay = -1;
     private String shown = "";
     /** Rerolls taken from the run's shared pool once a part's own pool ran dry (docs/WAVE_UNIQUE_RUNS.md). */
     private int sharedUsed;
@@ -412,6 +416,14 @@ public final class CreatorData {
         return light;
     }
 
+    long hairDay() {
+        return hairDay;
+    }
+
+    void setHairDay(long day) {
+        hairDay = day;
+    }
+
     void setPicture(String pose, String light) {
         this.pose = pose;
         this.light = light;
@@ -433,6 +445,7 @@ public final class CreatorData {
         tag.put("Moments", strings(moments));
         tag.put("Childhood", strings(childhood));
         tag.putString("Dream", dream);
+        tag.putLong("HairDay", hairDay);
         tag.putString("Pose", pose);
         tag.putString("Light", light);
         if (look != null) {
@@ -480,6 +493,7 @@ public final class CreatorData {
         moments = strings(tag.getList("Moments", Tag.TAG_STRING));
         childhood = strings(tag.getList("Childhood", Tag.TAG_STRING));
         dream = tag.getString("Dream");
+        hairDay = tag.contains("HairDay") ? tag.getLong("HairDay") : -1;
         pose = tag.getString("Pose");
         light = tag.getString("Light");
         mode = Mode.byId(tag.getByte("Mode"));

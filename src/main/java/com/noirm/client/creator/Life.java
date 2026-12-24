@@ -11,6 +11,9 @@ public final class Life {
     String dream = "";
     /** Moment to choice. */
     final Map<String, String> answers = new LinkedHashMap<>();
+    /** The blood the draft was last coloured for, and the clan's sign it was given then. */
+    String colouredFor = "";
+    com.noirm.creator.ClanMarks.Mark mark;
     CreatorScreen.Step step;
     boolean quick;
     /** What the scroll has already shown. */

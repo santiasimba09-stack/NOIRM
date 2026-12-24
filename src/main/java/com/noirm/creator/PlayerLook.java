@@ -23,6 +23,8 @@ public final class PlayerLook {
     public static final float MAX_HEIGHT = 1.25f;
     /** The first this-many hair swatches are natural shades (black to white, browns, auburn). */
     public static final int NATURAL_HAIR = 20;
+    /** The first this-many skins are ordinary ones; the last two only come by blood or by choice. */
+    public static final int USUAL_SKIN = 24;
 
     /** A choice with a fixed list of options. The first option is the default. */
     public enum Slot {
@@ -414,7 +416,7 @@ public final class PlayerLook {
         }
         for (Tone tone : Tone.values()) {
             int[] palette = tone.palette;
-            look.setColor(tone, palette[random.nextInt(palette.length)]);
+            look.setColor(tone, palette[random.nextInt(tone == Tone.SKIN ? USUAL_SKIN : palette.length)]);
         }
         if (random.nextFloat() < 0.8f) {
             look.setColor(Tone.HAIR, Tone.HAIR.palette[random.nextInt(NATURAL_HAIR)]); // vivid hair is the exception

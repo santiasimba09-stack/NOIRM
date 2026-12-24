@@ -214,7 +214,8 @@ public final class CreatorPackets {
      */
     public record State(int mode, boolean held, int rerollsLeft, int chosen, List<RollView> rolls, PlayerLook look, int talentRerollsLeft,
                         String origin, int originRerollsLeft, String birth, float birthQuality, String birthRarity, int birthRerollsLeft,
-                        RunView run, String name, List<Childhood.View> moments, List<String> childhood, String dream) {
+                        RunView run, String name, List<Childhood.View> moments, List<String> childhood, String dream,
+                        List<String> clothes) {
         public static State of(ServerPlayer player, ShinobiData data) {
             CreatorData creator = data.creator();
             List<RollView> rolls = new ArrayList<>();
@@ -235,7 +236,8 @@ public final class CreatorPackets {
                     creator.birthSecret() ? com.noirm.dna.Births.VILLAGE : creator.birth(), creator.birthQuality(),
                     com.noirm.dna.Births.get(creator.birthSecret() ? com.noirm.dna.Births.VILLAGE : creator.birth()).rarity(),
                     creator.birthRerollsLeft(), RunView.of(player, creator),
-                    creator.name(), creator.moments().stream().map(Childhood::view).filter(java.util.Objects::nonNull).toList(), creator.childhood(), creator.dream());
+                    creator.name(), creator.moments().stream().map(Childhood::view).filter(java.util.Objects::nonNull).toList(), creator.childhood(), creator.dream(),
+                    com.noirm.living.origin.Origins.clothes(creator.origin()));
         }
 
         public CreatorData.Mode modeEnum() {
@@ -262,6 +264,7 @@ public final class CreatorPackets {
             buf.writeCollection(moments, (b, m) -> m.encode(b));
             buf.writeCollection(childhood, (b, c) -> b.writeUtf(c, 128));
             buf.writeUtf(dream, 32);
+            buf.writeCollection(clothes, (b, c) -> b.writeUtf(c, 128));
         }
 
         static State decode(FriendlyByteBuf buf) {
@@ -278,7 +281,8 @@ public final class CreatorPackets {
             int talentLeft = buf.readByte();
             return new State(mode, held, left, chosen, rolls, look, talentLeft, buf.readUtf(64), buf.readByte(),
                     buf.readUtf(64), buf.readFloat(), buf.readUtf(32), buf.readByte(), RunView.decode(buf),
-                    buf.readUtf(64), buf.readList(Childhood.View::decode), buf.readList(b -> b.readUtf(128)), buf.readUtf(32));
+                    buf.readUtf(64), buf.readList(Childhood.View::decode), buf.readList(b -> b.readUtf(128)), buf.readUtf(32),
+                    buf.readList(b -> b.readUtf(128)));
         }
 
         void handle(Supplier<NetworkEvent.Context> context) {
@@ -369,7 +373,7 @@ public final class CreatorPackets {
     /** Server → everyone who sees a player: how that player looks ({@code look} null = their own skin). */
     public record LookSync(int entityId, PlayerLook look, String name) {
         public static LookSync of(Player player) {
-            PlayerLook look = ShinobiCapability.get(player).map(d -> d.creator().look()).orElse(null);
+            PlayerLook look = ShinobiCapability.get(player).map(Stature::seen).orElse(null);
             return new LookSync(player.getId(), look, ShinobiCapability.get(player).map(NinjaNames::full).orElse(""));
         }
 

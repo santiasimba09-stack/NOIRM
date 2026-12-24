@@ -32,6 +32,7 @@ import java.util.List;
 public final class NinjaCardItem extends Item {
     private static final DeferredRegister<Item> CARDS = DeferredRegister.create(ForgeRegistries.ITEMS, Noirm.MOD_ID);
     public static final RegistryObject<Item> CARD = CARDS.register("ninja_card", () -> new NinjaCardItem(new Item.Properties().stacksTo(1)));
+    public static final RegistryObject<Item> SCISSORS = CARDS.register("hair_scissors", () -> new HairScissorsItem(new Item.Properties().durability(24)));
     private static final String TAG = "NinjaCard";
 
     private NinjaCardItem(Properties properties) {
@@ -46,6 +47,7 @@ public final class NinjaCardItem extends Item {
     private static void cardTab(BuildCreativeModeTabContentsEvent event) {
         if (event.getTabKey() == CreativeModeTabs.TOOLS_AND_UTILITIES) {
             event.accept(CARD);
+            event.accept(SCISSORS);
         }
     }
 

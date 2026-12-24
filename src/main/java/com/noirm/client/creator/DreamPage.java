@@ -36,7 +36,7 @@ final class DreamPage extends FatePage {
             int size = Math.round(29 + 3 * a);
             int in = Math.round(Math.max(0f, 1f - (open * 1.6f - i * 0.06f)) * 6);
             Signs.draw(g, "dream." + id, tx + tw / 2 - size / 2, ty + 18 - size / 2 + in, size, on ? Desk.RED : Desk.INK);
-            Desk.small(g, p.font, Component.translatable("dream.noirm." + id), tx + tw / 2, ty + th - 14, tw - 6, 1, on ? Desk.RED : Desk.INK_DIM);
+            Desk.small(g, p.font, Component.translatable("dream.noirm." + id), tx + tw / 2, ty + th - 14, tw - 14, 1, on ? Desk.RED : Desk.INK_DIM);
             if (on) {
                 Desk.draw(g, "ring", tx - 3, ty - 3, tw + 6, th + 6);
             }

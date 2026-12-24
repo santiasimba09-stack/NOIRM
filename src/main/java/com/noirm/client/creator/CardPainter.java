@@ -185,7 +185,8 @@ final class CardPainter {
         float k = Math.min(1.5f, (W - 54f) / Math.max(1, font.width(card.name())));
         Desk.scaled(g, font, card.name(), 43, 11 + (1.5f - k) * 5, k, Desk.INK, false);
         Component what = Component.translatable("card.noirm.what", Component.translatable("rank.noirm." + card.rank()), card.clans());
-        Desk.scaled(g, font, Desk.fit(font, what.getString(), Math.round((W - 54) / 0.75f)), 43, 27, 0.75f, Desk.INK_DIM, false);
+        float small = Mth.clamp((W - 54f) / Math.max(1, font.width(what)), 0.5f, 0.75f);
+        Desk.scaled(g, font, Desk.fit(font, what.getString(), Math.round((W - 54) / small)), 43, 27 + (0.75f - small) * 5, small, Desk.INK_DIM, false);
 
         portrait(g, dye);
 
@@ -252,10 +253,10 @@ final class CardPainter {
         int on = light.onYou;
         RenderSystem.setShaderColor((on >> 16 & 255) / 255f, (on >> 8 & 255) / 255f, (on & 255) / 255f, 1f);
         float blocks = 1.85f * (card.look() == null ? 1f : card.look().height());
-        float size = 84f;
+        float size = 94f;
         g.pose().pushPose();
         g.pose().translate(0, 0, 120);
-        person.draw(g.pose(), g.bufferSource(), cx, PY + 26 + blocks * size, size, 24f, -14f, 3f);
+        person.draw(g.pose(), g.bufferSource(), cx, PY + 27 + blocks * size, size, 24f, -14f, 3f);
         g.pose().popPose();
         RenderSystem.setShaderColor(1f, 1f, 1f, 1f);
         RenderSystem.clear(GL11.GL_DEPTH_BUFFER_BIT, Minecraft.ON_OSX);
@@ -296,7 +297,7 @@ final class CardPainter {
     /** Five numbers as a star of ink: the further out, the more. */
     private void radar(GuiGraphics g, int cx, int cy, int r, int dye) {
         g.flush();
-        float most = 20f;
+        float most = 16f;
         for (float s : card.stats()) {
             most = Math.max(most, s * 1.05f);
         }

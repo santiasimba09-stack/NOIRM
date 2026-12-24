@@ -10,7 +10,9 @@ import com.noirm.client.anim.HumanoidAnimator;
 import com.noirm.client.ui.NoirmStyled;
 import com.noirm.client.ui.Theme;
 import com.noirm.client.ui.UiSounds;
+import com.noirm.creator.ClanMarks;
 import com.noirm.creator.CreatorPackets;
+import com.noirm.creator.LookCode;
 import com.noirm.creator.PlayerLook;
 import com.noirm.creator.PlayerLook.Slot;
 import com.noirm.creator.PlayerLook.Tone;
@@ -83,7 +85,6 @@ public final class CreatorScreen extends Screen implements NoirmStyled {
     private final Deque<PlayerLook> undone = new ArrayDeque<>();
     private final Deque<PlayerLook> redone = new ArrayDeque<>();
     private static final Set<Slot> LOCKED = EnumSet.noneOf(Slot.class);
-    private String colouredFor = "";
 
     // the camera
     private Parts.View view = new Parts.View(1f, 0.5f, 20f);
@@ -98,6 +99,8 @@ public final class CreatorScreen extends Screen implements NoirmStyled {
     private Pose pose = Pose.STAND;
     private int poseTicks;
     private boolean clothes;
+    private Component said = Component.empty();
+    private float saidFor;
 
     /** The steps, each with its seal. */
     enum Step {
@@ -132,6 +135,10 @@ public final class CreatorScreen extends Screen implements NoirmStyled {
         birthPage.reel.onLand = t -> landed("birth", t);
         childhoodPage.reel.onLand = t -> landed("origin", t);
         youPage.reel.onLand = t -> landed("clan", t);
+        if (hairOnly()) {
+            lookPage.section = Parts.Section.HAIR;
+            look(lookPage.part().view());
+        }
         dojo.set(life.light);
         if (!genetics || told("clan")) {
             wearClan();
@@ -150,7 +157,9 @@ public final class CreatorScreen extends Screen implements NoirmStyled {
         zoom = zoomTo;
         yaw = yawTo;
         at = view.at();
-        page().opened();
+        if (page() != null) {
+            page().opened();
+        }
     }
 
     // ------------------------------------------------------------ the steps
@@ -374,11 +383,27 @@ public final class CreatorScreen extends Screen implements NoirmStyled {
     /** Your clan's blood shows at once: its hair, eyes and skin, until you choose your own. */
     private void clanColours() {
         CreatorPackets.RollView roll = roll();
-        if (!state.modeEnum().genetics() || roll == null || roll.colourKey().equals(colouredFor)) {
+        if (!state.modeEnum().genetics() || roll == null || roll.colourKey().equals(life.colouredFor)) {
             return;
         }
-        colouredFor = roll.colourKey();
+        life.colouredFor = roll.colourKey();
         blood(draft(), roll);
+        ClanMarks.Mark mark = ClanMarks.of(roll.clanId(), roll.canon());
+        ClanMarks.wash(draft(), life.mark);
+        life.mark = mark;
+        if (mark != null && !locked(mark.slot())) {
+            ClanMarks.wear(draft(), mark);
+        }
+    }
+
+    /** Scissors in hand: nothing but the hair. */
+    boolean hairOnly() {
+        return state.modeEnum() == com.noirm.creator.CreatorData.Mode.HAIR;
+    }
+
+    /** How long the hair was when the scissors came out. */
+    int grownHair() {
+        return state.look().dial(PlayerLook.Dial.HAIR_LENGTH);
     }
 
     private static void blood(PlayerLook look, CreatorPackets.RollView roll) {
@@ -722,6 +747,7 @@ public final class CreatorScreen extends Screen implements NoirmStyled {
         steps(g);
         g.pose().translate(0, off * 110, 0);
         tray(g);
+        saying(g, dt);
         g.pose().popPose();
         sparks(g, dt);
         g.pose().popPose();
@@ -805,7 +831,7 @@ public final class CreatorScreen extends Screen implements NoirmStyled {
         if (look) {
             x = tool("undo", !undone.isEmpty(), false, x, this::undo) + 1;
             x = tool("redo", !redone.isEmpty(), false, x, this::redo) + 7;
-            x = tool("dice", true, false, x, () -> randomise(null)) + 7;
+            x = tool("dice", true, false, x, () -> randomise(hairOnly() ? Parts.Section.HAIR : null)) + 7;
         }
         x = tool(dojo.light().icon, true, false, x, () -> {
             dojo.next();
@@ -817,12 +843,15 @@ public final class CreatorScreen extends Screen implements NoirmStyled {
         x += 6;
         if (look) {
             x = tool("shirt", true, clothes, x, () -> clothes = !clothes) + 1;
-            tool("code", true, false, x, this::copyCode);
+            if (!hairOnly()) {
+                x = tool("code", true, false, x + 6, this::copyCode) + 1;
+                pad.button("tool_paste", "note", null, x, trayY() + 5, 20, 18, false, true, this::pasteCode, Component.translatable("creator.noirm.tool.paste"));
+            }
         }
         // on and back
         boolean genetics = state.modeEnum().genetics();
         boolean last = life.quick || step == Step.DREAM;
-        Component go = Component.translatable(!genetics ? "creator.noirm.confirm.save" : last ? "creator.noirm.confirm" : "creator.noirm.next");
+        Component go = Component.translatable(hairOnly() ? "creator.noirm.hair.cut" : !genetics ? "creator.noirm.confirm.save" : last ? "creator.noirm.confirm" : "creator.noirm.next");
         pad.button("go", last || !genetics ? "tick" : "next", go, width - 98, y + 5, 86, 18, true, true, this::onward);
         if (genetics && (life.quick || step != Step.WORLD)) {
             pad.button("back", "back", null, width - 120, y + 5, 20, 18, false, true, this::backward, Component.translatable("creator.noirm.back"));
@@ -838,7 +867,44 @@ public final class CreatorScreen extends Screen implements NoirmStyled {
     }
 
     private void copyCode() {
-        Minecraft.getInstance().keyboardHandler.setClipboard("");
+        Minecraft.getInstance().keyboardHandler.setClipboard(LookCode.of(draft()));
+        say("creator.noirm.code.copied");
+    }
+
+    private void pasteCode() {
+        PlayerLook look = LookCode.read(Minecraft.getInstance().keyboardHandler.getClipboard());
+        if (look == null) {
+            say("creator.noirm.code.bad");
+            return;
+        }
+        remember();
+        change(look);
+        say("creator.noirm.code.pasted");
+    }
+
+    /** A line above the tray, for a moment. */
+    private void say(String key) {
+        said = Component.translatable(key);
+        saidFor = 200f;
+    }
+
+    private void saying(GuiGraphics g, float dt) {
+        if (saidFor <= 0f) {
+            return;
+        }
+        saidFor -= dt;
+        float a = Mth.clamp(saidFor / 20f, 0.05f, 1f);
+        int w = font.width(said) + 20;
+        int x = middle() - w / 2;
+        g.fill(x, trayY() - 18, x + w, trayY() - 4, Desk.alpha(0x140C0A, 0.75f * a));
+        Desk.centred(g, font, said.getString(), middle(), trayY() - 15, Desk.alpha(Desk.BONE, a), true);
+    }
+
+    /** What you wear on the screen when the shirt is lit: what you will start with, or what you have on. */
+    private java.util.Map<net.minecraft.world.entity.EquipmentSlot, ItemStack> wardrobe() {
+        CreatorPackets.RollView roll = roll();
+        return !state.modeEnum().genetics() || state.clothes().isEmpty() ? null
+                : com.noirm.gear.StartingClothes.worn(roll != null && told("clan") ? roll.clanId() : "", state.clothes());
     }
 
     // ---- you
@@ -906,8 +972,10 @@ public final class CreatorScreen extends Screen implements NoirmStyled {
         List<ItemStack> armour = new ArrayList<>(bag.armor);
         ItemStack held = bag.items.get(bag.selected);
         ItemStack other = bag.offhand.get(0);
+        var start = begun && card != null ? null : wardrobe();
         for (int i = 0; i < 4; i++) {
-            bag.armor.set(i, clothes ? armour.get(i) : ItemStack.EMPTY);
+            bag.armor.set(i, !clothes && !begun ? ItemStack.EMPTY : start == null ? armour.get(i)
+                    : start.getOrDefault(net.minecraft.world.entity.EquipmentSlot.byTypeAndIndex(net.minecraft.world.entity.EquipmentSlot.Type.ARMOR, i), ItemStack.EMPTY));
         }
         bag.items.set(bag.selected, ItemStack.EMPTY);
         bag.offhand.set(0, ItemStack.EMPTY);

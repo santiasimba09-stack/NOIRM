@@ -24,6 +24,9 @@ import net.minecraftforge.fml.common.Mod;
  */
 @Mod.EventBusSubscriber(modid = Noirm.MOD_ID)
 public final class CreatorEvents {
+    /** How trained each player's body looked, and their name, when they were last checked. */
+    private static final java.util.Map<Player, String> SHOWN = com.noirm.data.BodyMaps.weak();
+
     private CreatorEvents() {}
 
     /** Height: the hitbox and eye height scale with the look (both sides, every pose). */
@@ -42,8 +45,13 @@ public final class CreatorEvents {
             return;
         }
         float eyes = event.getNewEyeHeight();
-        event.setNewSize(event.getNewSize().scale(height));
-        event.setNewEyeHeight(eyes * height);
+        var size = event.getNewSize().scale(height);
+        if (height > 1f) { // through every door and under every roof somebody of the usual height fits under
+            float most = event.getPose() == net.minecraft.world.entity.Pose.STANDING ? Stature.TALLEST_BOX : event.getNewSize().height;
+            size = net.minecraft.world.entity.EntityDimensions.scalable(size.width, Math.min(size.height, most));
+        }
+        event.setNewSize(size);
+        event.setNewEyeHeight(Math.min(eyes * height, Math.min(Stature.HIGHEST_EYES, size.height * 0.94f)));
     }
 
     @SubscribeEvent
@@ -52,6 +60,19 @@ public final class CreatorEvents {
             return;
         }
         CharacterCreator.data(player).ifPresent(creator -> CharacterCreator.enforceHold(player, creator));
+        if ((player.tickCount + player.getId()) % 100 == 0) {
+            ShinobiCapability.get(player).ifPresent(data -> {
+                HairGrowth.tick(player, data);
+                Stature.apply(player);
+                String now = Stature.trained(data) + NinjaNames.full(data);
+                String shown = SHOWN.put(player, now);
+                if (shown != null && !shown.equals(now)) { // the body shows the training, the name a new clan
+                    player.refreshDisplayName();
+                    player.refreshTabListName();
+                    CharacterCreator.broadcastLook(player);
+                }
+            });
+        }
     }
 
     /** Held players can't be hurt, and can't hurt anyone. */
@@ -122,6 +143,7 @@ public final class CreatorEvents {
     /** A new player object (login, respawn, new dimension): resize it and tell everyone its look. */
     private static void refresh(ServerPlayer player) {
         player.refreshDimensions();
+        Stature.apply(player);
         CharacterCreator.broadcastLook(player);
     }
 }

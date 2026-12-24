@@ -63,7 +63,7 @@ public record NinjaCard(String owner, PlayerLook look, List<String> worn, String
         }
         float[] stats = {data.getReserves(), data.getTaijutsu(), data.getSpeed(), data.getControl(), data.getWillpower()};
         RunCard run = RunData.get(player.server).card(player.getUUID());
-        return new NinjaCard(player.getUUID().toString(), made.hasLook() ? made.look().copy() : null, worn, NinjaNames.of(player), data.identity().clanId(),
+        return new NinjaCard(player.getUUID().toString(), made.hasLook() ? Stature.seen(data).copy() : null, worn, NinjaNames.of(player), data.identity().clanId(),
                 data.identity().clanName(), data.identity().secondClanName(), data.identity().kekkeiGenkai(), place(player), data.career().rank().key(),
                 made.birthSecret() ? "?" : made.birth(), LifeStory.of(player).origin, made.dream(), made.childhood(), gifts, stats, made.pose(), made.light(),
                 run, run == null ? player.level().getDayTime() / 24000L : run.day());

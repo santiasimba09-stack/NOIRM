@@ -24,6 +24,8 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.RenderGuiEvent;
 import net.minecraftforge.client.event.RenderGuiOverlayEvent;
+import net.minecraftforge.client.event.RenderHandEvent;
+import net.minecraftforge.client.event.RenderNameTagEvent;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
@@ -37,6 +39,8 @@ final class Waking {
     private static final float LASTS = 150f;
     private static final float HOME = 0.76f;
     private static final float EYE = 1.62f;
+    /** The eyes shut just before the camera is home, and open again on the world. */
+    private static final float SHUT = 14f, OPENS = 34f;
 
     private static Eye eye;
     private static CameraType before;
@@ -44,6 +48,8 @@ final class Waking {
     private static float age = -1f;
     private static float lastFrame;
     private static boolean wanted;
+    /** Ticks since the eyes were shut and the view became yours; -1 before. */
+    private static float open = -1f;
     private static double room = 100;
     private static String name = "";
     private static Component dream = Component.empty();
@@ -95,6 +101,23 @@ final class Waking {
         before = null;
         wanted = false;
         age = -1f;
+        open = -1f;
+    }
+
+    /** Through your own eyes from here on: they still have to open. */
+    private static void own(Minecraft mc) {
+        if (mc.getCameraEntity() == eye) {
+            mc.setCameraEntity(mc.player);
+        }
+        mc.options.setCameraType(before);
+        eye = null;
+        before = null;
+        open = 0f;
+    }
+
+    /** Is the camera out there, looking at you? */
+    private static boolean out() {
+        return wanted && open < 0f;
     }
 
     private static float smooth(float t) {
@@ -136,13 +159,20 @@ final class Waking {
             return;
         }
         Minecraft mc = Minecraft.getInstance();
-        if (mc.player == null || mc.level == null || eye == null || eye.level() != mc.level || !mc.player.isAlive() || mc.getCameraEntity() != eye) {
+        if (mc.player == null || mc.level == null || !mc.player.isAlive() || open < 0f && (eye == null || eye.level() != mc.level || mc.getCameraEntity() != eye)) {
             stop();
             return;
         }
         float now = mc.player.tickCount + event.renderTickTime;
         float dt = Mth.clamp(now - lastFrame, 0f, 4f);
         lastFrame = now;
+        if (open >= 0f) {
+            open += mc.isPaused() ? 0f : dt;
+            if (open >= OPENS) {
+                stop();
+            }
+            return;
+        }
         if (!mc.isPaused() && !(mc.screen instanceof CreatorScreen)) {
             boolean go = mc.options.keyUp.isDown() || mc.options.keyDown.isDown() || mc.options.keyLeft.isDown() || mc.options.keyRight.isDown() || mc.options.keyJump.isDown()
                     || mc.options.keyAttack.isDown() || mc.options.keyUse.isDown();
@@ -152,7 +182,7 @@ final class Waking {
             age += dt * (go ? 2.2f : 1f);
         }
         if (age >= LASTS) {
-            stop();
+            own(mc);
             return;
         }
         place(mc, event.renderTickTime);
@@ -165,20 +195,56 @@ final class Waking {
         }
     }
 
+    /** No hand and no name while the camera is out. */
+    @SubscribeEvent
+    public static void wakingHand(RenderHandEvent event) {
+        if (out()) {
+            event.setCanceled(true);
+        }
+    }
+
+    @SubscribeEvent
+    public static void wakingTag(RenderNameTagEvent event) {
+        if (out() && event.getEntity() == Minecraft.getInstance().player) {
+            event.setResult(net.minecraftforge.eventbus.api.Event.Result.DENY);
+        }
+    }
+
+    /** How far the lids are down (0-1): shut as the camera comes home, then open, half shut again, open. */
+    private static float lids() {
+        if (open < 0f) {
+            return smooth((age - (LASTS - SHUT)) / (SHUT - 2f));
+        }
+        if (open < 12f) {
+            return 1f - 0.55f * smooth(open / 12f);
+        }
+        return open < 18f ? 0.45f + 0.35f * smooth((open - 12f) / 6f) : 0.8f * (1f - smooth((open - 18f) / (OPENS - 18f)));
+    }
+
     /** Who opens their eyes here. */
     @SubscribeEvent
     public static void wakingWords(RenderGuiEvent.Post event) {
-        if (!wanted || age <= 0f) {
+        if (!wanted || age <= 0f && open < 0f) {
             return;
         }
         GuiGraphics g = event.getGuiGraphics();
         Font font = Minecraft.getInstance().font;
         int w = g.guiWidth();
         int h = g.guiHeight();
-        float open = Mth.clamp((LASTS - age) / 14f, 0f, 1f);
-        int bar = Math.round(h * 0.1f * open);
-        g.fill(0, 0, w, bar, 0xFF000000);
-        g.fill(0, h - bar, w, h, 0xFF000000);
+        float lids = lids();
+        int bar = open < 0f ? Math.round(h * 0.1f) : Math.round(h * 0.1f * Mth.clamp(1f - open / OPENS, 0f, 1f));
+        for (int x = 0; x < w; x += 4) {
+            float side = x * 2f / w - 1f;
+            // a lid is round: it comes down in the corners first
+            float down = Mth.clamp(lids * (1f + 0.5f * side * side), 0f, 1f);
+            int to = Math.round(Mth.lerp(down, bar, h * 0.52f));
+            to = Math.max(to, bar);
+            g.fill(x, 0, x + 4, to, 0xFF000000);
+            g.fill(x, h - to, x + 4, h, 0xFF000000);
+        }
+        if (open >= 0f) {
+            return;
+        }
         float a = Mth.clamp(Math.min((age - 34f) / 16f, (LASTS * HOME - age) / 14f), 0f, 1f);
         if (a > 0.03f) {
             float k = Math.min(2.4f, w * 0.8f / Math.max(1, font.width(name)));

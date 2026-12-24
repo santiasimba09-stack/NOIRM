@@ -159,6 +159,14 @@ public final class CharacterCreator {
         sendState(player, data);
     }
 
+    /** Scissors in hand: only the hair. */
+    public static void openHair(ServerPlayer player, ShinobiData data) {
+        if (data.creator().mode() != CreatorData.Mode.FIRST_JOIN) {
+            data.creator().setMode(CreatorData.Mode.HAIR);
+        }
+        sendState(player, data);
+    }
+
     /** One more roll, if any are left. Returns whether it happened. */
     public static boolean reroll(ServerPlayer player, ShinobiData data) {
         CreatorData creator = data.creator();
@@ -301,6 +309,14 @@ public final class CharacterCreator {
             return false;
         }
         PlayerLook look = made.look();
+        if (mode == CreatorData.Mode.HAIR && look != null && creator.hasLook()) {
+            look = HairGrowth.cut(creator.look(), look);
+            if (!look.key().equals(creator.look().key())) {
+                HairScissorsItem.used(player);
+                player.level().playSound(null, player.blockPosition(), net.minecraft.sounds.SoundEvents.SHEEP_SHEAR, net.minecraft.sounds.SoundSource.PLAYERS, 0.7f, 1.3f);
+            }
+            creator.setHairDay(player.level().getDayTime() / 24000L);
+        }
         if (mode.genetics()) {
             creator.setName(made.name());
             creator.setDream(made.dream());
@@ -331,12 +347,18 @@ public final class CharacterCreator {
             player.sendSystemMessage(Component.translatable("message.noirm.clan.hint"));
             player.sendSystemMessage(Component.translatable("message.noirm.creator.done").withStyle(ChatFormatting.GRAY));
         }
+        if (mode == CreatorData.Mode.FULL) {
+            com.noirm.run.RunCards.record(player, data, creator, 0); // another life, another card
+        }
         creator.release();
         creator.setMode(CreatorData.Mode.NONE);
         creator.clearRolls();
         com.noirm.progress.BeginningsTrigger.created(player); // "Path of the Shinobi"
         data.markDirty();
         data.markPowersDirty();
+        broadcastLook(player); // the name too: the clan is only yours now
+        player.refreshDisplayName();
+        player.refreshTabListName();
         sendState(player, data);
         if (mode.genetics()) { // your ninja card: in your bag, and on the screen
             NoirmNetwork.sendToPlayer(player, new CreatorPackets.OpenCard(NinjaCardItem.issue(player).save(), true));
@@ -386,6 +408,7 @@ public final class CharacterCreator {
         data.creator().setLook(look);
         player.refreshDimensions();
         if (player instanceof ServerPlayer server) {
+            Stature.apply(server);
             broadcastLook(server);
             server.refreshDisplayName();
             server.refreshTabListName();
