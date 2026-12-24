@@ -712,6 +712,13 @@ public final class RinneNpcs {
                 event.setCanceled(true);
             }
         }
+        // and nobody who has eyes in their head starts one with them (or with somebody who is in the middle of a sentence)
+        if (event.getNewTarget() instanceof SparringNinja other && has(other) && event.getEntity() != other && event.getEntity().getLastHurtByMob() != other) {
+            Kind kind = kind(other);
+            if (kind == Kind.STRANGER || kind == Kind.TEACHER || kind == Kind.NAGATO && other.getTarget() == null) {
+                event.setCanceled(true);
+            }
+        }
     }
 
     // ---------------------------------------------------------------- one of your own

@@ -158,7 +158,7 @@ public final class PowerMusic {
     }
 
     private static float volume() {
-        return VfxSettings.powerMusic() / 100f;
+        return 0.78f * VfxSettings.powerMusic() / 100f; // (the blow must be louder than what leads up to it)
     }
 
     /** The voice: one loop that follows the listener. */

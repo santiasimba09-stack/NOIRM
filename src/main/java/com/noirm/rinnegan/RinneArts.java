@@ -500,6 +500,9 @@ public final class RinneArts {
             Rinnegan.ripple(level, heart, 0.2f, reach * 2.6f, 70 + Math.round(30 * great), 0.7f, 6f, 0xE8E0FF, 0);
             Rinnegan.near(level, at, reach * 2, new RinnePackets.Omen(RinnePackets.Omen.SILENCE, 0, "")); // (it is over with the blow, not a moment later)
             sound(level, at, NoirmSounds.RINNE_GREAT_PUSH.get(), 4f + 4f * great, 1f);
+            if (great > 0.6f) { // and once more, a good deal lower
+                sound(level, at, NoirmSounds.RINNE_GREAT_PUSH.get(), 4f + 4f * great, 0.7f);
+            }
             Vfx.quake(level, at, 0.6f + 1.2f * great, reach * 2);
         } else {
             Rinnegan.ripple(level, heart, 0.4f, reach * 1.25f, 13, 1.1f, 1.3f, color, 0);
