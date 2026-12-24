@@ -9485,7 +9485,7 @@
   "beast.noirm.wheel.chameleon": "El camaleón",
   "beast.noirm.wheel.chameleon.trick": "Nadie lo ve. Su lengua atrapa, su cola es una serpiente. Móntalo y nadie te verá.",
   "beast.noirm.wheel.dog": "El perro",
-  "beast.noirm.wheel.dog.trick": "Golpéalo y habrá dos.",
+  "beast.noirm.wheel.dog.trick": "Derríbalo y su cabeza se parte en dos.",
   "beast.noirm.wheel.bird": "El ave",
   "beast.noirm.wheel.bird.trick": "Su pico es un taladro. Te lleva a donde mires.",
   "beast.noirm.wheel.rhino": "El rinoceronte",
@@ -9788,7 +9788,7 @@
   "message.noirm.rinnegan.beast_leaves": "%s vuelve a seguir su camino.",
   "beast.noirm.wheel.chameleon.more": "Su piel toma el color de lo que hay detrás. La lengua llega a veinte bloques y trae a la gente de un tirón; la serpiente al final de su cola muerde a quien venga por la espalda.",
   "beast.noirm.wheel.dog.more": "Cada golpe que debería matarlo le parte la cabeza en dos: dos, cuatro, tantas como sean tan necios de hacer. Cuando el enemigo cae, vuelve a ser un solo perro.",
-  "beast.noirm.wheel.bird.more": "Un pico como un taladro y lugar para ti y tu equipo. Mándala contra alguien y se lo lleva arriba y lo suelta; mantén, y lo deja allá.",
+  "beast.noirm.wheel.bird.more": "Un pico como un taladro, y lugar para ti y tu equipo. Mándala contra alguien lejos y te lo trae. Cerca de ti se lo lleva arriba y lo sostiene; pulsa otra vez y lo suelta.",
   "beast.noirm.wheel.rhino.more": "Dos cuernos y ningún freno. Muros, casas y árboles son solo algo que oye.",
   "beast.noirm.wheel.ox.more": "Donde pisa, el suelo salta. A quien encuentran sus cuernos, cae muy lejos.",
   "beast.noirm.wheel.centipede.more": "Treinta patas y ninguna necesidad de caminos: va bajo la tierra, sale debajo de ellos y los sujeta para los demás.",
@@ -10020,5 +10020,6 @@
   "dread.noirm.hate.2": "Ni siquiera pudiste dejar que descansaran.",
   "dread.noirm.hate.3": "Me acordaré de ti, %s. Todos los días.",
   "dread.noirm.hate.4": "Monstruo.",
-  "message.noirm.standing.six": "Alguien de aquí conocía a uno de los muertos que caminan detrás de ti."
+  "message.noirm.standing.six": "Alguien de aquí conocía a uno de los muertos que caminan detrás de ti.",
+  "message.noirm.rinnegan.beast_shy": "Acude cuando la llamas, pero no se queda. Todavía no: %s anillos en la Senda de las Bestias."
 }

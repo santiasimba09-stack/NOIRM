@@ -38,12 +38,16 @@ public final class RinneBeasts implements PathArt {
     /** Held this long, the second key means looking, not sending. */
     static final int LOOK = 7;
     static final double SEND = 56;
+    /** Rings of this path before one of them stays for good, and ticks before it is back when it has fallen. */
+    static final int STAYS = 2, HEALS = 2400;
     /** Ticks a word holds before they come back by themselves. */
     static final int WORD = 1200;
 
     private record Order(LivingEntity prey, Vec3 spot, long until) {}
 
     private static final Map<LivingEntity, Order> ORDERS = Rinnegan.bodies();
+    /** When the one that stays was last seen (the world's time). */
+    private static final Map<LivingEntity, Long> FELL = Rinnegan.bodies();
 
     // ---------------------------------------------------------------- who is out
 
@@ -65,13 +69,17 @@ public final class RinneBeasts implements PathArt {
             return;
         }
         List<RinneBeast> pack = pack(player);
-        RinneBeast there = pack.stream().filter(b -> b.kind() == kind && !b.copy()).findFirst().orElse(null);
+        RinneBeast there = pack.stream().filter(b -> b.kind() == kind).findFirst().orElse(null);
         if (there != null) {
-            there.sink();
+            if (there.stays()) { // the one that lives with you: larger, for a while
+                there.wake();
+            } else {
+                there.sink();
+            }
             return;
         }
-        if (pack.stream().filter(b -> !b.copy()).count() >= most(RinneMastery.rings(rinne, RinnePath.ANIMAL))) {
-            pack.stream().filter(b -> !b.copy()).max(Comparator.comparingDouble(b -> b.distanceToSqr(player))).ifPresent(RinneBeast::sink); // the farthest makes room
+        if (pack.stream().filter(b -> !b.stays()).count() >= most(RinneMastery.rings(rinne, RinnePath.ANIMAL))) {
+            pack.stream().filter(b -> !b.stays()).max(Comparator.comparingDouble(b -> b.distanceToSqr(player))).ifPresent(RinneBeast::sink); // the farthest makes room
         }
         if (!data.tryConsumeChakra(COST)) {
             Rinnegan.tell(player, "message.noirm.jutsu.no_chakra");
@@ -87,18 +95,39 @@ public final class RinneBeasts implements PathArt {
     static void stays(ServerPlayer player, ShinobiData data, int which) {
         RinneData rinne = data.eyes().rinne();
         int kind = BeastKind.byId(which).ordinal();
+        if (rinne.stays() != kind && RinneMastery.rings(rinne, RinnePath.ANIMAL) < STAYS) {
+            Rinnegan.tell(player, "message.noirm.rinnegan.beast_shy", STAYS);
+            return;
+        }
+        pack(player).stream().filter(RinneBeast::stays).forEach(RinneBeast::sink);
         rinne.setStays(rinne.stays() == kind ? -1 : kind);
         Rinnegan.tell(player, rinne.stays() < 0 ? "message.noirm.rinnegan.beast_leaves" : "message.noirm.rinnegan.beast_stays", Component.translatable("beast.noirm.wheel." + BeastKind.byId(which).key()));
         RinneScreens.places(player, data);
+        FELL.remove(player);
+        back(player, 10);
+    }
+
+    /** The one that stays is there again: another day, another world, or some time after it fell. */
+    static void back(ServerPlayer player, int wait) {
+        RinneClock.later(player.serverLevel(), wait, () -> com.noirm.player.ShinobiCapability.get(player).ifPresent(data -> {
+            RinneData rinne = data.eyes().rinne();
+            if (rinne.stays() < 0 || !rinne.has() || !player.isAlive() || player.hasDisconnected() || player.isSpectator() || pack(player).stream().anyMatch(RinneBeast::stays)) {
+                return;
+            }
+            RinneBeast one = raise(player, BeastKind.byId(rinne.stays()), Rinnegan.power(player), Rinnegan.grown(rinne, RinnePath.ANIMAL));
+            if (one != null) {
+                one.stay();
+            }
+        }));
     }
 
     /** For anyone with these eyes, player or not. */
     public static RinneBeast raise(LivingEntity caller, BeastKind kind, float power, float grown) {
         ServerLevel level = (ServerLevel) caller.level();
         RinneBeast probe = RinneThings.BEAST.get().create(level);
-        Vec3 at = footing(level, caller, probe, 5 + kind.width);
+        Vec3 at = footing(level, caller, probe, 3 + kind.width * 2 * RinneBeast.size(grown) * 0.6f);
         RinneArts.sound(level, at, NoirmSounds.RINNE_BEAST_CALL.get(), 1.8f, kind.voice * 0.3f + 0.7f);
-        water(level, at, kind.width * (1 + 0.35f * grown), true);
+        water(level, at, kind.width * RinneBeast.size(grown), true);
         return RinneBeast.call(level, caller, kind, at, power, grown);
     }
 
@@ -201,6 +230,13 @@ public final class RinneBeasts implements PathArt {
             return;
         }
         ServerLevel level = player.serverLevel();
+        List<RinneBeast> full = pack(player).stream().filter(b -> b.held() != null).toList();
+        if (!full.isEmpty()) { // whoever hangs up there comes down first
+            full.forEach(b -> b.letGo(false));
+            ORDERS.remove(player);
+            RinneArts.pose(player, "send", 16);
+            return;
+        }
         long until = level.getGameTime() + WORD;
         LivingEntity prey = RinneArms.aimed(player, SEND);
         RinneArts.pose(player, "send", 16);
@@ -244,6 +280,12 @@ public final class RinneBeasts implements PathArt {
         return order;
     }
 
+    /** Whom its caller has pointed at, or null. */
+    static LivingEntity said(LivingEntity caller) {
+        Order order = word(caller);
+        return order == null ? null : order.prey();
+    }
+
     /** What {@code beast} is to hunt: what its caller said, else what its caller fights, else what is after either. */
     static LivingEntity prey(LivingEntity caller, RinneBeast beast) {
         Order order = word(caller);
@@ -273,13 +315,13 @@ public final class RinneBeasts implements PathArt {
         List<RinneBeast> pack = pack(caller).stream().sorted(Comparator.comparingInt(net.minecraft.world.entity.Entity::getId)).toList();
         int n = Math.max(1, pack.size()), i = Math.max(0, pack.indexOf(beast));
         if (spot != null) {
-            return n == 1 ? spot : spot.add(new Vec3(2.2 + 0.7 * n, 0, 0).yRot(i * net.minecraft.util.Mth.TWO_PI / n));
+            return n == 1 ? spot : spot.add(new Vec3(2.2 + 0.7 * n + beast.getBbWidth() * 0.6, 0, 0).yRot(i * net.minecraft.util.Mth.TWO_PI / n));
         }
         if (beast.kind() == BeastKind.PANDA) {
             return caller.position().add(Vec3.directionFromRotation(0, caller.yBodyRot).yRot(1.5f).scale(2.2 + beast.getBbWidth() * 0.5));
         }
         float turn = net.minecraft.util.Mth.PI + (i - (n - 1) / 2f) * Math.min(0.95f, 4.2f / n);
-        return caller.position().add(Vec3.directionFromRotation(0, caller.yBodyRot).yRot(turn).scale(4.5 + beast.getBbWidth() * 0.6 + 0.4 * n));
+        return caller.position().add(Vec3.directionFromRotation(0, caller.yBodyRot).yRot(turn).scale(3 + beast.getBbWidth() * 1.1 + 0.4 * n));
     }
 
     /** Where they were told to wait, or null: with their caller. */
@@ -310,7 +352,7 @@ public final class RinneBeasts implements PathArt {
         if (BorrowedBody.bodyOf(caller) instanceof RinneBeast && caller instanceof ServerPlayer player) {
             BorrowedBody.leave(player, "back");
         }
-        pack(caller).forEach(RinneBeast::sink);
+        pack(caller).stream().filter(b -> !b.stays()).forEach(RinneBeast::sink); // (the one that stays doesn't ask what your eyes do)
         ORDERS.remove(caller);
     }
 
@@ -318,8 +360,16 @@ public final class RinneBeasts implements PathArt {
     public void tick(ServerPlayer player, ShinobiData data) {
         if (player.tickCount % 20 == 0 && !data.eyes().isRinneOpen()) {
             List<RinneBeast> pack = pack(player);
-            if (!pack.isEmpty()) {
+            if (pack.stream().anyMatch(b -> !b.stays())) {
                 release(player);
+            }
+        }
+        if (player.tickCount % 100 == 0 && data.eyes().rinne().stays() >= 0) {
+            long now = player.serverLevel().getGameTime();
+            if (pack(player).stream().anyMatch(RinneBeast::stays)) {
+                FELL.put(player, now);
+            } else if (now - FELL.computeIfAbsent(player, p -> now) > HEALS) {
+                back(player, 1);
             }
         }
     }

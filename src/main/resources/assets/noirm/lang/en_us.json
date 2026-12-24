@@ -9485,7 +9485,7 @@
   "beast.noirm.wheel.chameleon": "The chameleon",
   "beast.noirm.wheel.chameleon.trick": "Nobody sees it. Its tongue fetches, its tail is a snake. Ride it and nobody sees you.",
   "beast.noirm.wheel.dog": "The dog",
-  "beast.noirm.wheel.dog.trick": "Strike it and there are two of it.",
+  "beast.noirm.wheel.dog.trick": "Strike it down and its head splits in two.",
   "beast.noirm.wheel.bird": "The bird",
   "beast.noirm.wheel.bird.trick": "Its beak is a drill. It carries you wherever you look.",
   "beast.noirm.wheel.rhino": "The rhinoceros",
@@ -9788,7 +9788,7 @@
   "message.noirm.rinnegan.beast_leaves": "%s goes its own way again.",
   "beast.noirm.wheel.chameleon.more": "Its skin takes the colour of what lies behind it. The tongue reaches twenty blocks and brings people back in one pull; the snake at the end of its tail bites whoever comes from behind.",
   "beast.noirm.wheel.dog.more": "Every blow that should kill it splits its head instead: two, four, as many as they are foolish enough to make. When the enemy is finished it is one dog again.",
-  "beast.noirm.wheel.bird.more": "A beak like a drill and room for you and your crew. Send it at somebody and it takes them up and lets go; hold, and it keeps them there.",
+  "beast.noirm.wheel.bird.more": "A beak like a drill, and room for you and your crew. Send it at somebody far away and it brings them to you. Near you it takes them up and holds them there; press again and it lets go.",
   "beast.noirm.wheel.rhino.more": "Two horns and no brakes. Walls, houses and trees are only something it hears.",
   "beast.noirm.wheel.ox.more": "Where it stamps, the ground jumps. Whoever its horns find comes down a long way off.",
   "beast.noirm.wheel.centipede.more": "Thirty legs and no need of a road: it goes under the ground, comes up below them and holds them still for everybody else.",
@@ -10020,5 +10020,6 @@
   "dread.noirm.hate.2": "You couldn't even let them stay dead.",
   "dread.noirm.hate.3": "I'll remember you, %s. Every day.",
   "dread.noirm.hate.4": "Monster.",
-  "message.noirm.standing.six": "Somebody here knew one of the dead who walk behind you."
+  "message.noirm.standing.six": "Somebody here knew one of the dead who walk behind you.",
+  "message.noirm.rinnegan.beast_shy": "It comes when it is called, but it does not stay. Not yet: %s rings on the Path of the Beasts."
 }

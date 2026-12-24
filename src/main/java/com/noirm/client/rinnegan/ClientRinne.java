@@ -241,6 +241,21 @@ public final class ClientRinne {
         mc.getSoundManager().updateSourceVolume(SoundSource.MASTER, mc.options.getSoundSourceVolume(SoundSource.MASTER) * loudness);
     }
 
+    private static double back;
+    private static long backFrame;
+
+    /** Third person steps back on the shoulders of a beast as tall as a house. Eased each frame; asked for by {@link com.noirm.mixin.CameraMixin}. */
+    public static double stepBack() {
+        net.minecraft.world.entity.Entity seen = Minecraft.getInstance().getCameraEntity();
+        double want = seen != null && seen.getVehicle() instanceof com.noirm.rinnegan.RinneBeast beast
+                ? Mth.clamp(beast.getBbHeight() * (beast.kind() == com.noirm.rinnegan.BeastKind.BIRD ? 1.7 : 1.1), 2, 15) : 0;
+        long millis = net.minecraft.Util.getMillis();
+        double dt = Math.min(200, millis - backFrame) / 1000.0;
+        backFrame = millis;
+        back += (want - back) * (1 - Math.exp(-dt * 3));
+        return back < 0.02 ? 0 : back;
+    }
+
     /** The stirring shakes the head, and so does what is being held back. */
     @SubscribeEvent
     public static void shake(ViewportEvent.ComputeCameraAngles event) {

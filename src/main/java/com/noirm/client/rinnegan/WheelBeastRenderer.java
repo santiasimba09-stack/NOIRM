@@ -58,7 +58,7 @@ public final class WheelBeastRenderer extends EntityRenderer<RinneBeast> {
 
     @Override
     public boolean shouldRender(RinneBeast beast, net.minecraft.client.renderer.culling.Frustum frustum, double x, double y, double z) {
-        return beast.shouldRender(x, y, z) && frustum.isVisible(beast.getBoundingBox().inflate(beast.kind() == BeastKind.CENTIPEDE ? 9 : 4));
+        return beast.shouldRender(x, y, z) && frustum.isVisible(beast.getBoundingBox().inflate(beast.kind() == BeastKind.CENTIPEDE ? 7 * beast.size() : 3 + 2 * beast.size()));
     }
 
     @Override
@@ -90,20 +90,46 @@ public final class WheelBeastRenderer extends EntityRenderer<RinneBeast> {
             Matrix3f unturn = new Matrix3f().rotationY(-(180f - bodyYaw) * Mth.DEG_TO_RAD);
             WheelBeastRig.lay(model, s, unturn, size, ticks / 20f);
         }
+        if (kind == BeastKind.PANDA && s.act == RinneBeast.ART2) { // a ball rolls
+            float ball = CreatureRig.smooth(s.age / 5) * CreatureRig.smooth((52 - s.age) / 5);
+            stack.translate(0, 0.95 * ball, 0);
+            stack.mulPose(Axis.XP.rotation(-s.spin));
+            stack.translate(0, -1.02 * ball, -0.05 * ball);
+        }
         int overlay = LivingEntityRenderer.getOverlayCoords(beast, 0f);
         ResourceLocation texture = TEXTURES.get(kind);
-        model.render(stack, buffers.getBuffer(alpha < 1 ? RenderType.entityTranslucent(texture) : RenderType.entityCutoutNoCull(texture)), light, overlay, 1f, 1f, 1f, alpha);
-        if (alpha >= 1) {
-            int lod = CreatureRig.lod(beast, size);
-            if (lod < 2) {
-                float px = Mth.clamp(0.0035f * (float) Math.sqrt(entityRenderDispatcher.distanceToSqr(beast)) * 16f / size, 0.12f, lod == 0 ? 0.3f : 0.48f);
+        int lod = CreatureRig.lod(beast, size);
+        float px = alpha < 1 || lod >= 2 ? 0 : Mth.clamp(0.0035f * (float) Math.sqrt(entityRenderDispatcher.distanceToSqr(beast)) * 16f / size, 0.12f, lod == 0 ? 0.3f : 0.48f);
+        float glow = alpha < 1 ? alpha * 0.5f : 0.62f;
+        if (kind == BeastKind.DOG) {
+            stack.scale(1 + 0.02f * Math.min(12, s.necks.size() - 1), 1 + 0.012f * Math.min(12, s.necks.size() - 1), 1); // its chest grows with what hangs on it
+            draw(model, stack, buffers, texture, GLOWS.get(kind), light, overlay, alpha, px, glow, part -> !WheelBeastRig.HEAD.contains(part.name));
+            for (int i = 0; i < s.necks.size(); i++) {
+                WheelBeastRig.dogHead(model, s, ticks / 20f, i);
+                draw(model, stack, buffers, texture, GLOWS.get(kind), light, overlay, alpha, i < 9 ? px : 0, glow, part -> WheelBeastRig.HEAD.contains(part.name));
+            }
+        } else {
+            model.render(stack, buffers.getBuffer(alpha < 1 ? RenderType.entityTranslucent(texture) : RenderType.entityCutoutNoCull(texture)), light, overlay, 1f, 1f, 1f, alpha);
+            if (px > 0) {
                 model.renderOutline(stack, buffers.getBuffer(RenderType.entityCutout(texture)), light, px, 0.05f, 0.03f, 0.08f, NO_OUTLINE);
             }
+            model.render(stack, buffers.getBuffer(RenderType.eyes(GLOWS.get(kind))), LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, glow * 0.86f, glow * 0.78f, glow, 1f);
         }
-        float glow = alpha < 1 ? alpha * 0.5f : 0.62f;
-        model.render(stack, buffers.getBuffer(RenderType.eyes(GLOWS.get(kind))), LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, glow * 0.86f, glow * 0.78f, glow, 1f);
         stack.popPose();
         super.render(beast, yaw, partial, stack, buffers, light);
+    }
+
+    /** Some of its parts: the body, or one of its heads. */
+    private static void draw(BakedBbModel model, PoseStack stack, MultiBufferSource buffers, ResourceLocation texture, ResourceLocation lit, int light, int overlay, float alpha, float px, float glow,
+                             java.util.function.Predicate<BakedBbModel.Part> only) {
+        VertexConsumer out = buffers.getBuffer(alpha < 1 ? RenderType.entityTranslucent(texture) : RenderType.entityCutoutNoCull(texture));
+        model.roots.forEach(root -> root.renderSome(stack, out, light, overlay, 1f, 1f, 1f, alpha, only));
+        if (px > 0) {
+            VertexConsumer ink = buffers.getBuffer(RenderType.entityCutout(texture));
+            model.roots.forEach(root -> root.renderShell(stack, ink, light, OverlayTexture.NO_OVERLAY, px, 0.05f, 0.03f, 0.08f, 1f, only));
+        }
+        VertexConsumer eyes = buffers.getBuffer(RenderType.eyes(lit));
+        model.roots.forEach(root -> root.renderSome(stack, eyes, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, glow * 0.86f, glow * 0.78f, glow, 1f, only));
     }
 
     /** From what the entity does to what the body knows. */
@@ -133,7 +159,13 @@ public final class WheelBeastRenderer extends EntityRenderer<RinneBeast> {
         s.air = !beast.onGround();
         Entity prey = beast.level().getEntity(beast.prey());
         s.far = prey == null ? 90 : (float) (prey.getBoundingBox().getCenter().distanceTo(beast.getEyePosition()) - beast.getBbWidth() * 0.3) * 16 / size;
-        if (kind == BeastKind.BIRD) {
+        Entity held = beast.held();
+        s.carries = CreatureRig.approach(s.carries, held != null || kind == BeastKind.BIRD && s.act == RinneBeast.ART2 ? 1 : 0, dt, 0.08f);
+        if (kind == BeastKind.DOG) {
+            WheelBeastRig.part(s, beast.heads(), dt);
+        } else if (kind == BeastKind.PANDA) {
+            s.spin = s.act == RinneBeast.ART2 ? s.spin + speed * 20 * dt / Math.max(0.5f, beast.getBbHeight() * 0.42f) : 0;
+        } else if (kind == BeastKind.BIRD) {
             boolean dive = s.act == RinneBeast.ART;
             double rise = beast.getY() - beast.yo;
             s.fold = CreatureRig.approach(s.fold, beast.onGround() ? 1 : 0, dt, 0.18f);
@@ -158,6 +190,7 @@ public final class WheelBeastRenderer extends EntityRenderer<RinneBeast> {
             if (s.open < 0.02f && !holds) {
                 s.coil = null;
             }
+            s.rear = CreatureRig.approach(s.rear, s.coil != null || s.act == RinneBeast.RISE || s.act == RinneBeast.SINK ? 0 : s.act == RinneBeast.ART2 ? 1.5f : prey != null ? 0.95f : s.run < 0.15f ? 0.35f : 0.12f, dt, 0.18f);
             WheelBeastRig.trace(s, now, bodyYaw * Mth.DEG_TO_RAD);
         }
     }
@@ -230,6 +263,11 @@ public final class WheelBeastRenderer extends EntityRenderer<RinneBeast> {
         stack.mulPose(Axis.YP.rotation(Mth.PI + turn));
         stack.translate(0, -low, kind == BeastKind.CENTIPEDE ? -1.2f : 0);
         WheelBeastRig.pose(model, kind, s, t);
+        if (kind == BeastKind.DOG) {
+            s.necks.clear();
+            WheelBeastRig.part(s, 1, 0);
+            WheelBeastRig.dogHead(model, s, t, 0);
+        }
         if (kind == BeastKind.CENTIPEDE) {
             for (int i = 1; i < WheelBeastRig.SEGMENTS; i++) {
                 model.part("seg" + i).yRot += 0.30f * Mth.sin(t * 1.4f - i * 0.6f);
