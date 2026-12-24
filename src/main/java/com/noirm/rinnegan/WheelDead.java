@@ -159,7 +159,7 @@ public final class WheelDead extends SavedData {
     }
 
     /** {@code body} as it is now, as somebody who could stand again. */
-    static Dead page(ServerLevel level, LivingEntity body, UUID by) {
+    public static Dead page(ServerLevel level, LivingEntity body, UUID by) {
         CompoundTag tag = new CompoundTag();
         body.saveWithoutId(tag);
         for (String gone : new String[] {"DeathTime", "HurtTime", "Fire", "Motion", "FallDistance", "ActiveEffects", "UUID", "Passengers", "Leash"}) {

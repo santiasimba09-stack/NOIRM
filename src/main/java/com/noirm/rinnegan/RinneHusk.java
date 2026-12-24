@@ -95,7 +95,7 @@ public class RinneHusk extends Entity implements Kin.Called {
         return null;
     }
 
-    static RinneHusk call(LivingEntity caller, Vec3 at, float power) {
+    public static RinneHusk call(LivingEntity caller, Vec3 at, float power) {
         ServerLevel level = (ServerLevel) caller.level();
         RinneHusk husk = RinneThings.HUSK.get().create(level);
         husk.caller = caller;
@@ -117,7 +117,7 @@ public class RinneHusk extends Entity implements Kin.Called {
     }
 
     /** The one {@code caller} has out, or null. */
-    static RinneHusk of(LivingEntity caller) {
+    public static RinneHusk of(LivingEntity caller) {
         return caller.level().getEntitiesOfClass(RinneHusk.class, caller.getBoundingBox().inflate(200), h -> h.isAlive() && h.leaves() == 0 && caller.getUUID().equals(h.callerId)).stream().findFirst().orElse(null);
     }
 

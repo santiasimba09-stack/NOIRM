@@ -73,7 +73,7 @@ public class RinneStar extends Entity {
     }
 
     /** All of them, on {@code at}. */
-    static void call(LivingEntity owner, Vec3 at, float power, float grown) {
+    public static void call(LivingEntity owner, Vec3 at, float power, float grown) {
         if (!(owner.level() instanceof ServerLevel level)) {
             return;
         }

@@ -134,7 +134,7 @@ public final class RinneNpcs {
         ninja.setMangekyoLook(0);
     }
 
-    static RinnePath best(LivingEntity body) {
+    public static RinnePath best(LivingEntity body) {
         return RinnePath.byId(body.getPersistentData().getCompound(TAG).getByte("Best"));
     }
 
@@ -397,7 +397,7 @@ public final class RinneNpcs {
     }
 
     /** Cross-legged on nothing: Nagato, and whoever was let live with these eyes. */
-    static boolean sitting(LivingEntity body) {
+    public static boolean sitting(LivingEntity body) {
         return body instanceof SparringNinja ninja && ninja.isNoAi() && has(ninja) && (kind(ninja) == Kind.NAGATO || kind(ninja) == Kind.TEACHER);
     }
 
@@ -624,7 +624,7 @@ public final class RinneNpcs {
     }
 
     /** Somebody else's rings, for one of your own. */
-    static void given(ServerPlayer player, SparringNinja ally, ItemStack eyes) {
+    public static void given(ServerPlayer player, SparringNinja ally, ItemStack eyes) {
         if (has(ally)) {
             player.displayClientMessage(Component.translatable("message.noirm.rinnegan.crew_has", ally.getDisplayName()).withStyle(ChatFormatting.GRAY), true);
             return;
@@ -641,13 +641,13 @@ public final class RinneNpcs {
     }
 
     /** The answer: {@code take} their eyes, and them with it, or leave them and be taught. */
-    static void mercy(ServerPlayer player, int body, boolean take) {
+    public static void mercy(ServerPlayer player, int body, boolean take) {
         if (!(player.level().getEntity(body) instanceof SparringNinja ninja) || !has(ninja) || !ninja.isYielded() || !player.getUUID().equals(ninja.yieldedTo())
                 || ninja.distanceTo(player) > 8) {
             return;
         }
         if (take) {
-            ninja.hurt(player.damageSources().playerAttack(player), 1f); // (whoever yielded to you doesn't get up from it)
+            ninja.hurt(player.damageSources().playerAttack(player), 1f); // blow: the last one (whoever yielded to you doesn't get up from it)
         } else {
             RinneTeachers.settle(player, ninja);
         }

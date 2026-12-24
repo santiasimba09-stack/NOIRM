@@ -22,7 +22,7 @@ public final class Kin {
         FOR.remove(body);
     }
 
-    static UUID head(Entity body) {
+    public static UUID head(Entity body) {
         UUID own = own(body);
         return FOR.getOrDefault(own, own);
     }

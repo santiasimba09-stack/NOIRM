@@ -54,10 +54,10 @@ public final class VillageAwe {
     private static final double HEARS = 20;
     static final int PRAYER = 160;
 
-    record Village(BlockPos centre, int wall, VillagePalette palette) {}
+    public record Village(BlockPos centre, int wall, VillagePalette palette) {}
 
     /** One gateway: the middle of its sill, which way its leaves run, how wide (to each side) and how high it is. */
-    record Gate(BlockPos middle, boolean alongX, int half, int high) {}
+    public record Gate(BlockPos middle, boolean alongX, int half, int high) {}
 
     private static final class Praying {
         final UUID to;
@@ -153,7 +153,7 @@ public final class VillageAwe {
     // ---------------------------------------------------------------- the gates
 
     /** The gateways in the wall of {@code village}, where the world is loaded: a gap with something solid on both sides and a roof over it. */
-    static List<Gate> gates(ServerLevel level, Village village) {
+    public static List<Gate> gates(ServerLevel level, Village village) {
         List<Gate> all = new ArrayList<>();
         BlockPos c = village.centre();
         for (int side = 0; side < 4; side++) {
@@ -217,7 +217,7 @@ public final class VillageAwe {
     }
 
     /** Both leaves come in from the sides, and meet with a blow. */
-    static void shut(ServerLevel level, Gate gate, BlockState door) {
+    public static void shut(ServerLevel level, Gate gate, BlockState door) {
         RinneWorld world = RinneWorld.of(level.getServer());
         Vec3 middle = Vec3.atBottomCenterOf(gate.middle());
         level.playSound(null, middle.x, middle.y, middle.z, SoundEvents.BELL_BLOCK, SoundSource.BLOCKS, 4f, 0.7f);
@@ -250,7 +250,7 @@ public final class VillageAwe {
     }
 
     /** Nobody with rings is near any more: every leaf swings back. */
-    static void openAll(ServerLevel level) {
+    public static void openAll(ServerLevel level) {
         RinneWorld world = RinneWorld.of(level.getServer());
         boolean any = false;
         for (BlockPos p : List.copyOf(world.shut)) {

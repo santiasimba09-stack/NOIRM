@@ -16,7 +16,7 @@ import net.minecraft.world.phys.Vec3;
  * Somebody who kept their eyes because you let them. They sit down where they fell and stay there, and once a day they show you a
  * little of what they know: their own path to somebody with rings, the way there to somebody without.
  */
-final class RinneTeachers {
+public final class RinneTeachers {
     /** A lesson is worth so many uses of the path. */
     static final int LESSON = 10;
     private static final String TAUGHT = "NoirmRinneTaught";
@@ -56,7 +56,7 @@ final class RinneTeachers {
     }
 
     /** Once a day. */
-    static void lesson(ServerPlayer player, SparringNinja ninja) {
+    public static void lesson(ServerPlayer player, SparringNinja ninja) {
         ShinobiData data = ShinobiCapability.get(player).orElse(null);
         if (data == null) {
             return;

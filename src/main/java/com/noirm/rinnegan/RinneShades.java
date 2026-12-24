@@ -48,7 +48,7 @@ public final class RinneShades {
     }
 
     /** They step out of {@code owner}: (for anyone with these eyes). */
-    static void rise(LivingEntity owner, int count, float power, int lives) {
+    public static void rise(LivingEntity owner, int count, float power, int lives) {
         List<RinneShade> pack = new ArrayList<>();
         for (int i = 0; i < count; i++) {
             RinneShade shade = RinneShade.rises(owner, i, count, power, lives);
@@ -66,7 +66,7 @@ public final class RinneShades {
         of(owner).forEach(s -> s.at(prey));
     }
 
-    static void home(LivingEntity owner) {
+    public static void home(LivingEntity owner) {
         new ArrayList<>(of(owner)).forEach(s -> s.fades((ServerLevel) owner.level()));
         PACKS.remove(owner);
     }

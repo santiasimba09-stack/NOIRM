@@ -44,7 +44,7 @@ import java.util.UUID;
  * the outside, and it doesn't go back in. The great ones tear themselves free, but not whole.
  */
 @Mod.EventBusSubscriber(modid = Noirm.MOD_ID)
-final class RinneMinds implements PathArt {
+public final class RinneMinds implements PathArt {
     /** Four seconds, one line of the page for each. */
     static final int SECOND = 20, WHOLE = 80;
     static final double REACH = 4.6;
@@ -191,7 +191,7 @@ final class RinneMinds implements PathArt {
     // ---------------------------------------------------------------- the soul
 
     /** It is out. Whoever is great enough tears loose, and leaves a third of themselves behind. */
-    static void tear(LivingEntity by, LivingEntity body) {
+    public static void tear(LivingEntity by, LivingEntity body) {
         ServerLevel level = (ServerLevel) by.level();
         Vec3 heart = body.getBoundingBox().getCenter();
         Rinnegan.ripple(level, heart, 0.3f, 14f, 16, 1.2f, 1f, RinnePath.HUMAN.color(), 0);
@@ -225,14 +225,14 @@ final class RinneMinds implements PathArt {
     // ---------------------------------------------------------------- the page
 
     /** They have no secrets from {@code by} any more: neither do their blows. */
-    static void read(LivingEntity by, LivingEntity body) {
+    public static void read(LivingEntity by, LivingEntity body) {
         List<UUID> readers = READ.computeIfAbsent(body, b -> new ArrayList<>());
         if (!readers.contains(by.getUUID())) {
             readers.add(by.getUUID());
         }
     }
 
-    static boolean hasRead(LivingEntity by, LivingEntity body) {
+    public static boolean hasRead(LivingEntity by, LivingEntity body) {
         List<UUID> readers = READ.isEmpty() ? null : READ.get(body);
         return readers != null && readers.contains(by.getUUID());
     }

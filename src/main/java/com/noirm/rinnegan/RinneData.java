@@ -329,7 +329,7 @@ public final class RinneData {
     }
 
     /** Somebody died: by their hand, or one of their own. */
-    void died(String name, boolean theirs) {
+    public void died(String name, boolean theirs) {
         if (theirs) {
             lost = name;
         } else if (first.isEmpty()) {
@@ -360,7 +360,7 @@ public final class RinneData {
         return tag;
     }
 
-    void load(CompoundTag tag) {
+    public void load(CompoundTag tag) {
         eyes = Eyes.byKey(tag.getString("Eyes"));
         stirred = tag.contains("Stirred") ? tag.getLong("Stirred") : -1;
         dreams = tag.getInt("Dreams");

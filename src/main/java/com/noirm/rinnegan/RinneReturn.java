@@ -53,7 +53,7 @@ public final class RinneReturn {
     }
 
     /** One of them, {@code after} ticks from now. */
-    static void bring(LivingEntity by, WheelDead.Dead one, int after) {
+    public static void bring(LivingEntity by, WheelDead.Dead one, int after) {
         ServerLevel level = (ServerLevel) by.level();
         WheelDead dead = WheelDead.of(level.getServer());
         if (dead.find(one.id()) == null) {

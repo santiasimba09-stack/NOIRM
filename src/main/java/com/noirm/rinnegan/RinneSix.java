@@ -134,7 +134,7 @@ public final class RinneSix {
     }
 
     /** How many of them have fallen and not been picked up. */
-    static int fallen(LivingEntity owner) {
+    public static int fallen(LivingEntity owner) {
         Six six = ALL.get(owner.getUUID());
         return six == null ? 0 : (int) six.all.stream().filter(o -> o.fell >= 0).count();
     }
@@ -166,7 +166,7 @@ public final class RinneSix {
     }
 
     /** For anyone with these eyes, player or not. */
-    static void raise(LivingEntity owner, List<WheelDead.Dead> dead, float power, float grown) {
+    public static void raise(LivingEntity owner, List<WheelDead.Dead> dead, float power, float grown) {
         ServerLevel level = (ServerLevel) owner.level();
         Six six = new Six(owner, power, grown);
         for (int i = 0; i < Math.min(COUNT, dead.size()); i++) {
@@ -310,7 +310,7 @@ public final class RinneSix {
     }
 
     /** They fall where they stand ({@code quiet}: they sink back). */
-    static void release(LivingEntity owner, boolean quiet) {
+    public static void release(LivingEntity owner, boolean quiet) {
         Six six = ALL.remove(owner.getUUID());
         if (six == null) {
             return;

@@ -295,7 +295,7 @@ public final class RinneBeasts implements PathArt {
     }
 
     /** The eyes have shut: so have theirs. */
-    static void release(LivingEntity caller) {
+    public static void release(LivingEntity caller) {
         if (BorrowedBody.bodyOf(caller) instanceof RinneBeast && caller instanceof ServerPlayer player) {
             BorrowedBody.leave(player, "back");
         }
