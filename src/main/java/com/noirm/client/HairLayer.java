@@ -111,6 +111,20 @@ public class HairLayer<T extends LivingEntity, M extends HumanoidModel<T>> exten
         poseStack.popPose();
     }
 
+    /** A look's hair for a picture of it: still, uncovered, {@code poseStack} already on the head. */
+    static void picture(PoseStack poseStack, MultiBufferSource buffers, PlayerLook look, int light) {
+        long spec = spec(look);
+        int dye = look.get(PlayerLook.Slot.HAIR_DYE);
+        ResourceLocation texture = spec == NONE ? null : HairTextures.get(look.color(PlayerLook.Tone.HAIR), look.color(PlayerLook.Tone.HAIR2), dye);
+        if (texture == null) {
+            return;
+        }
+        Mesh mesh = mesh(spec, altMode(dye), Cover.NONE, Detail.NEAR);
+        if (mesh.count() > 0) {
+            draw(poseStack, buffers.getBuffer(RenderType.entityCutout(texture)), mesh, light, net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY, null, 0f, 0f, 0f, 0f);
+        }
+    }
+
     /**
      * Moves {@code poseStack} onto the model's head. A child's head is drawn smaller and lower than the head part says
      * ({@link BendyModel#childHead}), so what sits on it (hair, eyes) takes the same step first;
@@ -250,12 +264,7 @@ public class HairLayer<T extends LivingEntity, M extends HumanoidModel<T>> exten
     static long spec(LivingEntity entity) {
         if (entity instanceof Player player) {
             PlayerLook look = PlayerSkins.lookFor(player);
-            if (look == null) {
-                return NONE;
-            }
-            int style = look.get(PlayerLook.Slot.HAIR);
-            return style == NONE_STYLE ? NONE : pack(style | (look.mirrored(PlayerLook.Slot.HAIR) ? MIRRORED : 0), look.get(PlayerLook.Slot.HAIR_FRINGE), look.get(PlayerLook.Slot.HAIR_VOLUME),
-                    look.dial(PlayerLook.Dial.HAIR_LENGTH) + PlayerLook.Dial.REACH, look.color(PlayerLook.Tone.HAIR));
+            return look == null ? NONE : spec(look);
         }
         if (entity instanceof VillageMerchant merchant) {
             long cached = MERCHANT_SPECS.get(entity.getId());
@@ -284,6 +293,12 @@ public class HairLayer<T extends LivingEntity, M extends HumanoidModel<T>> exten
             NPC_SPECS.put(key, cached);
         }
         return cached;
+    }
+
+    private static long spec(PlayerLook look) {
+        int style = look.get(PlayerLook.Slot.HAIR);
+        return style == NONE_STYLE ? NONE : pack(style | (look.mirrored(PlayerLook.Slot.HAIR) ? MIRRORED : 0), look.get(PlayerLook.Slot.HAIR_FRINGE), look.get(PlayerLook.Slot.HAIR_VOLUME),
+                look.dial(PlayerLook.Dial.HAIR_LENGTH) + PlayerLook.Dial.REACH, look.color(PlayerLook.Tone.HAIR));
     }
 
     private static long decode(String key) {
