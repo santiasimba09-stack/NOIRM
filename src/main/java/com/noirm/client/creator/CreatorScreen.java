@@ -1,0 +1,677 @@
+package com.noirm.client.creator;
+
+import com.mojang.blaze3d.platform.Lighting;
+import com.mojang.blaze3d.platform.Window;
+import com.mojang.blaze3d.systems.RenderSystem;
+import com.noirm.Noirm;
+import com.noirm.client.ClientCreator;
+import com.noirm.client.LookPictures;
+import com.noirm.client.anim.HumanoidAnimator;
+import com.noirm.client.ui.NoirmStyled;
+import com.noirm.client.ui.Theme;
+import com.noirm.client.ui.UiSounds;
+import com.noirm.creator.CreatorPackets;
+import com.noirm.creator.PlayerLook;
+import com.noirm.creator.PlayerLook.Slot;
+import com.noirm.creator.PlayerLook.Tone;
+import com.noirm.network.NoirmNetwork;
+import net.minecraft.Util;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.renderer.LightTexture;
+import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
+import net.minecraft.network.chat.Component;
+import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import org.joml.Matrix4f;
+import org.joml.Quaternionf;
+import org.lwjgl.glfw.GLFW;
+import org.lwjgl.opengl.GL11;
+
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Deque;
+import java.util.EnumSet;
+import java.util.List;
+import java.util.Set;
+
+/**
+ * Making yourself (docs/WAVE_CREATOR_SCREEN.md): one room, one person, one page. You stand in a dojo ({@link Dojo}); the page on the
+ * right ({@link LookPage} and the pages of the other steps) holds the choices; a lacquer tray below holds what is always at hand. All
+ * you change is a draft shown only here until you begin; the server decides what is rolled.
+ *
+ * <p>The screen keeps its own GUI scale (a window about 640 x 360 wide), so the page looks the same on every monitor.
+ */
+public final class CreatorScreen extends Screen implements NoirmStyled {
+    private static final int UNDO = 60;
+
+    private CreatorPackets.State state;
+    private final Pad pad = new Pad();
+    private final Dojo dojo = new Dojo();
+    private final LookPage lookPage = new LookPage(this);
+    private Step step;
+    private final RandomSource random = RandomSource.create();
+    private long last;
+    private float fade;
+    private boolean leaving;
+    private double ownScale;
+
+    // the look
+    private final Deque<PlayerLook> undone = new ArrayDeque<>();
+    private final Deque<PlayerLook> redone = new ArrayDeque<>();
+    private static final Set<Slot> LOCKED = EnumSet.noneOf(Slot.class);
+    private String colouredFor = "";
+
+    // the camera
+    private Parts.View view = new Parts.View(1f, 0.5f, 20f);
+    private float zoom = 1f;
+    private float zoomTo = 1f;
+    private float at = 0.5f;
+    private float yaw = 20f;
+    private float yawTo = 20f;
+    private boolean turning;
+    private float lookX;
+    private float lookY;
+    private Pose pose = Pose.STAND;
+    private int poseTicks;
+    private boolean clothes;
+
+    /** The steps, each with its seal. */
+    enum Step {
+        WORLD("world", "世"), BIRTH("birth", "生"), CHILDHOOD("childhood", "幼"), YOU("you", "己"), LOOK("look", "姿"), DREAM("dream", "夢");
+
+        final String key;
+        final String kanji;
+
+        Step(String key, String kanji) {
+            this.key = key;
+            this.kanji = kanji;
+        }
+    }
+
+    private enum Pose {
+        STAND("stand"), RUN("run"), PUNCH("fist"), SEALS("seals"), JUTSU("jutsu");
+
+        final String key;
+
+        Pose(String key) {
+            this.key = key;
+        }
+    }
+
+    public CreatorScreen(CreatorPackets.State state) {
+        super(Component.translatable("creator.noirm.title"));
+        this.state = state;
+        step = Step.LOOK;
+        pad.beforeDrag = this::remember;
+        clanColours();
+        look(lookPage.part().view());
+        zoom = 1f;
+    }
+
+    // ------------------------------------------------------------ the look
+
+    PlayerLook draft() {
+        return ClientCreator.draft();
+    }
+
+    /** Keeps the look as it is now, so it can be had back. */
+    void remember() {
+        if (undone.isEmpty() || !same(undone.peek(), draft())) {
+            undone.push(draft().copy());
+            while (undone.size() > UNDO) {
+                undone.removeLast();
+            }
+        }
+        redone.clear();
+    }
+
+    private static boolean same(PlayerLook a, PlayerLook b) {
+        return a.height() == b.height() && a.key().equals(b.key());
+    }
+
+    void change(PlayerLook to) {
+        ClientCreator.setDraft(to);
+    }
+
+    private void undo() {
+        while (!undone.isEmpty()) {
+            PlayerLook back = undone.pop();
+            if (!same(back, draft())) {
+                redone.push(draft().copy());
+                change(back);
+                return;
+            }
+        }
+    }
+
+    private void redo() {
+        if (!redone.isEmpty()) {
+            undone.push(draft().copy());
+            change(redone.pop());
+        }
+    }
+
+    void tryOn(PlayerLook look) {
+        ClientCreator.tryOn(look);
+    }
+
+    boolean locked(Slot slot) {
+        return LOCKED.contains(slot);
+    }
+
+    void lock(Slot slot) {
+        if (!LOCKED.remove(slot)) {
+            LOCKED.add(slot);
+        }
+    }
+
+    private CreatorPackets.RollView roll() {
+        return state.rolls().isEmpty() ? null : state.rolls().get(Mth.clamp(state.chosen(), 0, state.rolls().size() - 1));
+    }
+
+    String clan() {
+        CreatorPackets.RollView roll = roll();
+        return roll == null ? "" : roll.clanId();
+    }
+
+    /** Your clan's blood shows at once: its hair, eyes and skin, until you choose your own. */
+    private void clanColours() {
+        CreatorPackets.RollView roll = roll();
+        if (!state.modeEnum().genetics() || roll == null || roll.colourKey().equals(colouredFor)) {
+            return;
+        }
+        colouredFor = roll.colourKey();
+        blood(draft(), roll);
+    }
+
+    private static void blood(PlayerLook look, CreatorPackets.RollView roll) {
+        if (roll.skin() >= 0) {
+            look.setColor(Tone.SKIN, roll.skin());
+        }
+        if (roll.hair() >= 0) {
+            look.setColor(Tone.HAIR, roll.hair());
+        }
+        if (roll.eyes() >= 0) {
+            look.setColor(Tone.EYE, roll.eyes());
+        }
+    }
+
+    /** Rolls a section anew ({@code null} everything), within your clan's colours and leaving what is locked. */
+    void randomise(Parts.Section only) {
+        remember();
+        PlayerLook from = PlayerLook.random(random);
+        CreatorPackets.RollView roll = roll();
+        if (roll != null && random.nextFloat() < 0.8f) {
+            blood(from, roll);
+        }
+        PlayerLook to = draft().copy();
+        for (Parts.Section section : Parts.Section.values()) {
+            if (only != null && section != only) {
+                continue;
+            }
+            for (Parts.Part part : section.parts) {
+                boolean free = true;
+                for (Slot slot : part.slots()) {
+                    if (locked(slot)) {
+                        free = false;
+                    } else if (slot != Slot.FRAME) { // who you are is not for dice
+                        to.set(slot, from.get(slot)).setMirrored(slot, from.mirrored(slot));
+                    }
+                }
+                if (free) {
+                    for (PlayerLook.Dial dial : part.dials()) {
+                        to.setDial(dial, from.dial(dial));
+                    }
+                    for (Tone tone : part.tones()) {
+                        to.setColor(tone, from.color(tone));
+                    }
+                }
+            }
+        }
+        change(to);
+    }
+
+    // ------------------------------------------------------------ the server
+
+    /** New rolls or a new mode from the server; the look stays. */
+    public void update(CreatorPackets.State state) {
+        this.state = state;
+        clanColours();
+    }
+
+    private void send(CreatorPackets.Action.Kind kind, int arg) {
+        NoirmNetwork.sendToServer(new CreatorPackets.Action(kind, arg));
+    }
+
+    private void begin() {
+        NoirmNetwork.sendToServer(new CreatorPackets.Finish(draft().copy()));
+        ClientCreator.closed();
+        leave();
+    }
+
+    private void cancel() {
+        if (!state.held()) {
+            send(CreatorPackets.Action.Kind.CANCEL, 0);
+            ClientCreator.closed();
+            leave();
+        }
+    }
+
+    public void closeFromServer() {
+        leave();
+    }
+
+    private void leave() {
+        leaving = true;
+    }
+
+    // ------------------------------------------------------------ the window
+
+    @Override
+    protected void init() {
+        // our own scale: about 640 x 360 whatever the monitor and the player's setting
+        Window window = Minecraft.getInstance().getWindow();
+        double fit = Math.min(window.getWidth() / 600.0, window.getHeight() / 338.0);
+        double scale = fit >= 2 ? Math.floor(fit) : Math.max(1, fit);
+        if (window.getGuiScale() != scale) {
+            window.setGuiScale(scale);
+        }
+        ownScale = scale;
+        width = window.getGuiScaledWidth();
+        height = window.getGuiScaledHeight();
+    }
+
+    @Override
+    public void removed() {
+        Minecraft mc = Minecraft.getInstance();
+        mc.getWindow().setGuiScale(mc.getWindow().calculateScale(mc.options.guiScale().get(), mc.isEnforceUnicode()));
+        LookPictures.clear();
+        ClientCreator.tryOn(null);
+        if (mc.player != null) {
+            HumanoidAnimator.forgetPlayer(mc.player.getId());
+        }
+    }
+
+    @Override
+    public boolean isPauseScreen() {
+        return false;
+    }
+
+    @Override
+    public boolean shouldCloseOnEsc() {
+        return false;
+    }
+
+    @Override
+    public void tick() {
+        Player player = Minecraft.getInstance().player;
+        if (player == null) {
+            return;
+        }
+        if (pose == Pose.RUN) {
+            player.walkAnimation.update(1f, 1f);
+        }
+        if (poseTicks > 0 && --poseTicks == 0) {
+            pose = Pose.STAND;
+        }
+    }
+
+    private void strike(Pose to) {
+        Player player = Minecraft.getInstance().player;
+        if (player == null) {
+            return;
+        }
+        pose = to == pose ? Pose.STAND : to;
+        String move = switch (pose) {
+            case PUNCH -> "counter_strike";
+            case SEALS -> "cast_seals";
+            case JUTSU -> "cast_release";
+            default -> null;
+        };
+        if (move == null) {
+            HumanoidAnimator.forgetPlayer(player.getId());
+            poseTicks = 0;
+        } else {
+            poseTicks = pose == Pose.SEALS ? 40 : 24;
+            HumanoidAnimator.playOnPlayer(player.getId(), Noirm.id(move), poseTicks, player.level().getGameTime());
+        }
+    }
+
+    // ------------------------------------------------------------ drawing
+
+    private int pageX() {
+        return width - pageW() - 8;
+    }
+
+    private int pageW() {
+        return Mth.clamp(Math.round(width * 0.39f), 236, 270);
+    }
+
+    private int trayY() {
+        return height - 32;
+    }
+
+    /** Where you stand. */
+    private int middle() {
+        return (68 + pageX()) / 2;
+    }
+
+    private int floor() {
+        return trayY() - 20;
+    }
+
+    @Override
+    public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+        long now = Util.getMillis();
+        float dt = last == 0 ? 0f : Math.min(100f, now - last) / 16.667f;
+        last = now;
+        fade = Mth.clamp(fade + (leaving ? -dt : dt) / 16f, 0f, 1f);
+        if (leaving && fade <= 0f) {
+            Minecraft.getInstance().setScreen(null);
+            return;
+        }
+        float ease = Math.min(1f, 0.13f * dt);
+        zoom += (zoomTo - zoom) * ease;
+        at += (view.at() - at) * ease;
+        if (!turning) {
+            yaw += Mth.wrapDegrees(yawTo - yaw) * ease;
+        }
+        pad.begin(g, font, mouseX, mouseY, dt);
+
+        int cx = middle();
+        int floor = floor();
+        float near = Mth.clamp((zoom - 1f) / 2.3f, 0f, 1f);
+        dojo.draw(g, width, height, cx, floor, Mth.sin(yaw * Mth.DEG_TO_RAD), near, clan(), dt);
+        dojo.air(g, cx, floor, Dojo.scale(width, height, cx), dt, false);
+        person(g, cx, floor, partialTick);
+        RenderSystem.clear(GL11.GL_DEPTH_BUFFER_BIT, Minecraft.ON_OSX);
+        dojo.air(g, cx, floor, Dojo.scale(width, height, cx), dt, true);
+
+        g.flush();
+        g.fill(0, 0, width, 34, 0xD0100908);
+        g.fillGradient(0, 34, width, 66, 0xD0100908, 0x00100908);
+
+        // the page and what lies around it come in from the side
+        float in = 1f - (1f - fade) * (1f - fade);
+        g.pose().pushPose();
+        g.pose().translate((1f - in) * 40, 0, 0);
+        int px = pageX();
+        int py = 8;
+        int ph = trayY() - 14;
+        Desk.nine(g, "page", px, py, pageW(), ph, 20, 1f);
+        Crests.draw(g, clan(), px + pageW() - 96, py + ph - 96, 84, 0x12401C08);
+        lookPage.draw(pad, px, py, pageW(), ph);
+        g.pose().popPose();
+        g.pose().pushPose();
+        g.pose().translate((in - 1f) * 40, 0, 0);
+        lookPage.rack(pad, 6, 50, floor - 34);
+        g.pose().popPose();
+        steps(g);
+        tray(g);
+        if (fade < 1f) {
+            g.pose().pushPose();
+            g.pose().translate(0, 0, 500);
+            g.fill(0, 0, width, height, Desk.alpha(0x0C0706, 1f - fade));
+            g.pose().popPose();
+        }
+        pad.tips();
+    }
+
+    /** The six seals on a stroke of ink. */
+    private void steps(GuiGraphics g) {
+        Step[] all = state.modeEnum().genetics() ? Step.values() : new Step[] {Step.LOOK};
+        int room = pageX() - 76;
+        int gap = Math.min(54, room / all.length);
+        int x = middle() - gap * (all.length - 1) / 2;
+        if (all.length > 1) {
+            Desk.draw(g, "brush", x - 16, 13, gap * (all.length - 1) + 32, 10, 0xD06A4A30);
+        }
+        for (int i = 0; i < all.length; i++) {
+            Step s = all[i];
+            int sx = x + i * gap;
+            boolean on = s == step;
+            float a = pad.glow("step" + i, on || pad.over(sx - 13, 4, 26, 34));
+            int px = Math.round(22 + 4 * a);
+            Desk.draw(g, "seal_on", sx - px / 2, 18 - px / 2, px, px, on ? Desk.RED : Desk.alpha(0x1A1210, 0.75f + 0.25f * a));
+            Desk.draw(g, "seal", sx - px / 2, 18 - px / 2, px, px, on ? 0xFFFFD9A8 : Theme.mix(0xFF9C8059, Desk.BONE, a));
+            Desk.scaled(g, font, s.kanji, sx - 4 * 1.1f, 18 - 4 * 1.1f, 1.1f, on ? 0xFFFFF2DC : Theme.mix(0xFF8A7A66, Desk.BONE, a), false);
+            Desk.centred(g, font, Component.translatable("creator.noirm.step." + s.key).getString(), sx, 33, Theme.mix(Desk.BONE_DIM, 0xFFFFF4DC, on ? 1f : a), true);
+            pad.area(sx - 13, 4, 26, 38, () -> step = s);
+        }
+    }
+
+    // ---- the tray
+
+    private void tray(GuiGraphics g) {
+        int y = trayY();
+        Desk.nine(g, "tray", 4, y, width - 8, 28, 10, 1f);
+        int x = 13;
+        x = tool("undo", !undone.isEmpty(), false, x, this::undo) + 1;
+        x = tool("redo", !redone.isEmpty(), false, x, this::redo) + 7;
+        x = tool("dice", true, false, x, () -> randomise(null)) + 7;
+        x = tool(dojo.light().icon, true, false, x, dojo::next) + 7;
+        for (Pose p : Pose.values()) {
+            x = tool(p.key, true, pose == p, x, () -> strike(p)) + 1;
+        }
+        x += 6;
+        x = tool("shirt", true, clothes, x, () -> clothes = !clothes) + 1;
+        tool("code", true, false, x, this::copyCode);
+        // on and back
+        Component go = Component.translatable(state.modeEnum().genetics() ? "creator.noirm.confirm" : "creator.noirm.confirm.save");
+        pad.button("go", "next", go, width - 98, y + 5, 86, 18, true, true, this::begin);
+        if (!state.held()) {
+            pad.button("cancel", null, Component.translatable("creator.noirm.cancel"), width - 158, y + 5, 56, 18, false, true, this::cancel);
+        }
+    }
+
+    private int tool(String icon, boolean on, boolean lit, int x, Runnable click) {
+        pad.button("tool_" + icon, icon, null, x, trayY() + 5, 20, 18, lit, on, click, Component.translatable("creator.noirm.tool." + icon));
+        return x + 20;
+    }
+
+    private void copyCode() {
+        Minecraft.getInstance().keyboardHandler.setClipboard("");
+    }
+
+    // ---- you
+
+    void look(Parts.View to) {
+        view = to;
+        zoomTo = to.zoom();
+        yawTo = to.yaw();
+    }
+
+    private void person(GuiGraphics g, int cx, int floor, float partial) {
+        Player player = Minecraft.getInstance().player;
+        if (player == null) {
+            return;
+        }
+        PlayerLook look = ClientCreator.shown();
+        float tall = 1.85f * look.height(); // blocks, hair not counted
+        float unit = floor * 0.36f; // GUI pixels to a block at zoom 1
+        float scale = unit * zoom;
+        // at zoom 1 the soles are on the floor; closer, the part being changed comes to the middle
+        float centre = floor * 0.56f;
+        float k = Mth.clamp((zoom - 1f) / 0.8f, 0f, 1f);
+        k = k * k * (3f - 2f * k);
+        float feet = Mth.lerp(k, floor, centre + at * tall * scale);
+        float shadow = 46 * zoom;
+        if (feet < floor + 40) {
+            Desk.draw(g, "ground", Math.round(cx - shadow), Math.round(feet - shadow * 0.15f), Math.round(shadow * 2), Math.round(shadow * 0.3f), Desk.alpha(0x1A0A06, 0.55f));
+        }
+        // the head follows the mouse a little
+        float wantX = Mth.clamp((pad.mx - cx) / (float) width * 60f, -26f, 26f);
+        float wantY = Mth.clamp((pad.my - floor * 0.3f) / (float) height * 34f, -12f, 14f);
+        boolean still = pose != Pose.STAND || turning;
+        float ease = Math.min(1f, 0.08f * pad.dt);
+        lookX += ((still ? 0f : wantX) - lookX) * ease;
+        lookY += ((still ? 0f : wantY) - lookY) * ease;
+
+        int light = dojo.onYou();
+        RenderSystem.setShaderColor((light >> 16 & 255) / 255f, (light >> 8 & 255) / 255f, (light & 255) / 255f, 1f);
+        g.pose().pushPose();
+        g.pose().translate(0, 0, 80);
+        draw(g, cx, feet, scale, player);
+        g.pose().popPose();
+        RenderSystem.setShaderColor(1f, 1f, 1f, 1f);
+    }
+
+    /** As the inventory draws you, but turned by our own angle. */
+    private void draw(GuiGraphics g, int x, float y, float scale, Player player) {
+        Quaternionf up = new Quaternionf().rotateZ((float) Math.PI);
+        Quaternionf camera = new Quaternionf().rotateX(-4f * Mth.DEG_TO_RAD);
+        up.mul(camera);
+        float[] kept = {player.yBodyRot, player.yBodyRotO, player.getYRot(), player.yRotO, player.getXRot(), player.xRotO, player.yHeadRotO, player.yHeadRot};
+        float facing = 180f + yaw;
+        player.yBodyRot = facing;
+        player.yBodyRotO = facing;
+        float head = facing - (Math.abs(Mth.wrapDegrees(yaw)) < 100 ? lookX : 0f);
+        player.setYRot(head);
+        player.yRotO = head;
+        player.setXRot(lookY);
+        player.xRotO = lookY;
+        player.yHeadRot = head;
+        player.yHeadRotO = head;
+        // no armour, nothing in your hands (only for this picture: the lists are put back below)
+        var bag = player.getInventory();
+        List<ItemStack> armour = new ArrayList<>(bag.armor);
+        ItemStack held = bag.items.get(bag.selected);
+        ItemStack other = bag.offhand.get(0);
+        for (int i = 0; i < 4; i++) {
+            bag.armor.set(i, clothes ? armour.get(i) : ItemStack.EMPTY);
+        }
+        bag.items.set(bag.selected, ItemStack.EMPTY);
+        bag.offhand.set(0, ItemStack.EMPTY);
+        try {
+            g.pose().pushPose();
+            g.pose().translate(x, y, 50);
+            g.pose().mulPoseMatrix(new Matrix4f().scaling(scale, scale, -scale));
+            g.pose().mulPose(up);
+            LookPictures.light();
+            EntityRenderDispatcher painter = Minecraft.getInstance().getEntityRenderDispatcher();
+            painter.overrideCameraOrientation(camera.conjugate(new Quaternionf()));
+            painter.setRenderShadow(false);
+            RenderSystem.runAsFancy(() -> painter.render(player, 0, 0, 0, 0f, 1f, g.pose(), g.bufferSource(), LightTexture.FULL_BRIGHT));
+            g.flush();
+            painter.setRenderShadow(true);
+            g.pose().popPose();
+            Lighting.setupFor3DItems();
+        } finally {
+            for (int i = 0; i < 4; i++) {
+                bag.armor.set(i, armour.get(i));
+            }
+            bag.items.set(bag.selected, held);
+            bag.offhand.set(0, other);
+            player.yBodyRot = kept[0];
+            player.yBodyRotO = kept[1];
+            player.setYRot(kept[2]);
+            player.yRotO = kept[3];
+            player.setXRot(kept[4]);
+            player.xRotO = kept[5];
+            player.yHeadRotO = kept[6];
+            player.yHeadRot = kept[7];
+        }
+    }
+
+    // ------------------------------------------------------------ the mouse and the keys
+
+    private boolean onYou(double x, double y) {
+        return x > 68 && x < pageX() && y > 44 && y < trayY();
+    }
+
+    @Override
+    public boolean mouseClicked(double x, double y, int button) {
+        if (leaving) {
+            return true;
+        }
+        if (button == 0 && pad.click(x, y)) {
+            return true;
+        }
+        if (onYou(x, y)) {
+            turning = true;
+            return true;
+        }
+        return super.mouseClicked(x, y, button);
+    }
+
+    @Override
+    public boolean mouseDragged(double x, double y, int button, double dx, double dy) {
+        if (pad.drag(x)) {
+            return true;
+        }
+        if (turning) {
+            yaw = Mth.wrapDegrees(yaw - (float) dx * 1.6f);
+            yawTo = yaw;
+            return true;
+        }
+        return super.mouseDragged(x, y, button, dx, dy);
+    }
+
+    @Override
+    public boolean mouseReleased(double x, double y, int button) {
+        pad.release();
+        turning = false;
+        return super.mouseReleased(x, y, button);
+    }
+
+    @Override
+    public boolean mouseScrolled(double x, double y, double delta) {
+        if (onYou(x, y)) {
+            zoomTo = Mth.clamp(zoomTo + (float) delta * 0.3f, 0.8f, 4.2f);
+            return true;
+        }
+        if (x >= pageX()) {
+            return lookPage.scrolled(delta);
+        }
+        if (x < 68) {
+            lookPage.next(delta > 0 ? -1 : 1);
+            UiSounds.click();
+            return true;
+        }
+        return super.mouseScrolled(x, y, delta);
+    }
+
+    @Override
+    public boolean keyPressed(int key, int scan, int modifiers) {
+        if (key == GLFW.GLFW_KEY_ESCAPE) {
+            if (state.held()) {
+                Minecraft.getInstance().pauseGame(false); // a newcomer can leave the game, not the creator
+            } else {
+                cancel();
+            }
+            return true;
+        }
+        if (hasControlDown() && key == GLFW.GLFW_KEY_Z) {
+            if (hasShiftDown()) {
+                redo();
+            } else {
+                undo();
+            }
+            return true;
+        }
+        if (hasControlDown() && key == GLFW.GLFW_KEY_Y) {
+            redo();
+            return true;
+        }
+        if (key == GLFW.GLFW_KEY_LEFT || key == GLFW.GLFW_KEY_RIGHT) {
+            yawTo = Mth.wrapDegrees(yawTo + (key == GLFW.GLFW_KEY_LEFT ? -30f : 30f));
+            return true;
+        }
+        if (key == GLFW.GLFW_KEY_TAB) {
+            lookPage.next(hasShiftDown() ? -1 : 1);
+            return true;
+        }
+        return super.keyPressed(key, scan, modifiers);
+    }
+
+    @Override
+    public void onClose() {
+        if (!leaving) {
+            cancel();
+        }
+    }
+}

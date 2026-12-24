@@ -1,6 +1,7 @@
 package com.noirm.client;
 
 import com.noirm.Noirm;
+import com.noirm.client.creator.CreatorScreen;
 import com.noirm.creator.CreatorData;
 import com.noirm.creator.CreatorPackets;
 import com.noirm.creator.PlayerLook;
@@ -20,6 +21,8 @@ public final class ClientCreator {
     private static CreatorPackets.State current;
     /** The look being edited (kept if the screen is closed and reopened, e.g. after the pause menu). */
     private static PlayerLook draft;
+    /** What the mouse rests on in the creator, worn until it moves away. */
+    private static PlayerLook tried;
 
     private ClientCreator() {}
 
@@ -46,21 +49,33 @@ public final class ClientCreator {
     }
 
     /** The look being edited: the draft so far, or the one the server suggested. */
-    static PlayerLook draft(CreatorPackets.State state) {
+    public static PlayerLook draft() {
         if (draft == null) {
-            draft = state.look().copy();
+            draft = current == null ? new PlayerLook() : current.look().copy();
         }
         return draft;
     }
 
-    static void setDraft(PlayerLook look) {
+    /** What you wear on the creation screen right now, or null when it isn't open. */
+    static PlayerLook worn() {
+        return Minecraft.getInstance().screen instanceof CreatorScreen ? shown() : null;
+    }
+
+    public static PlayerLook shown() {
+        return tried != null ? tried : draft();
+    }
+
+    public static void tryOn(PlayerLook look) {
+        tried = look;
+    }
+
+    public static void setDraft(PlayerLook look) {
         draft = look;
     }
 
     /** The screen was closed on purpose (confirmed or cancelled): don't reopen it. */
-    static void closed() {
+    public static void closed() {
         current = null;
-        draft = null;
     }
 
     /** Someone's look: stored on their player (the renderer, hitbox and skin read it from there). */
