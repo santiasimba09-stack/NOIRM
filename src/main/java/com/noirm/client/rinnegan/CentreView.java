@@ -380,7 +380,7 @@ public final class CentreView {
             int waits = path == RinnePath.OUTER && which == 1 ? ClientRinne.huskTicks() : 0;
             Component two = Component.translatable("hud.noirm.centre.hold", waits > 0 ? hold.copy().append(" " + Mth.ceil(waits / 20f) + "s") : hold);
             s = Math.min(s, room / Math.max(1, font.width(two)));
-            Ui.small(g, font, two, Math.round(left ? tx - font.width(two) * s : tx), Math.round(y + 2), s, Theme.alpha(rests || waits > 0 ? 0xFF6E6680 : 0xFFB9AED2, come));
+            Ui.small(g, font, two, Math.round(left ? tx - font.width(two) * s : tx), Math.round(y + 2), s, Theme.alpha(rests ? 0xFF6E6680 : waits > 0 ? 0xFF8E86A0 : 0xFFB9AED2, come));
         }
     }
 

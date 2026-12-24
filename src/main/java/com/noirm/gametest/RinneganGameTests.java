@@ -79,6 +79,18 @@ public final class RinneganGameTests {
     }
 
     @GameTest(template = "empty", batch = "noirm_rinne_wakes")
+    public static void ringedEyesDoNotTurnIntoAnotherEye(GameTestHelper helper) {
+        ServerPlayer player = uchiha(helper, "");
+        ShinobiData data = data(player);
+        data.eyes().setMangekyo(false);
+        data.eyes().setSharinganStage(com.noirm.dojutsu.EyeData.MAX_STAGE);
+        helper.assertTrue(com.noirm.dojutsu.Mangekyo.canAwaken(data), "three tomoe may open a Mangekyo");
+        Rinnegan.give(player, data, RinneData.Eyes.BOTH);
+        helper.assertFalse(com.noirm.dojutsu.Mangekyo.canAwaken(data), "but not with a ring in both eyes");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "noirm_rinne_wakes")
     public static void theDawnCuresBlindEyesAndTakesNothing(GameTestHelper helper) {
         ServerPlayer player = uchiha(helper, "senju");
         ShinobiData data = data(player);

@@ -138,7 +138,7 @@ public final class AwakeningSystem {
         String subtitle = switch (path) {
             case SHARINGAN -> {
                 if (com.noirm.dojutsu.Mangekyo.onResolveAwakening(player, data, resolveBefore)) {
-                    yield "title.noirm.awakening.mangekyo";
+                    yield null; // the eyes have their own scene
                 }
                 boolean first = data.eyes().sharinganStage() == 0;
                 data.eyes().setPressure(0f); // whatever was building has broken through
