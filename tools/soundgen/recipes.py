@@ -1762,6 +1762,390 @@ def rinne_door_shut(rng, v):
     return reverb(x, rng, 1.6, 0.5, wet=0.24, brightness=2400)
 
 
+# ---- the other paths of the wheel (0.57.0) ----
+
+def _wood(rng, f=240.0, hard=1.0, long=0.16):
+    """Dry, heavy wood on wood."""
+    x = modal([f, f * 2.3, f * 3.9, f * 5.6], [0.055, 0.030, 0.016, 0.009], [1, 0.55, 0.32, 0.18], long, rng, 0.02)
+    place(x, bandpass(white(0.03, rng) * env_ad(0.03, 0.0006, 0.006), 700, 5200), 0, 0.55 * hard)
+    return x
+
+
+def _plate(rng, f=880.0, long=0.5, damp=1.0):
+    """A thick steel plate that is struck or falls shut."""
+    return modal([f, f * 1.47, f * 2.09, f * 2.56, f * 3.41, f * 4.7], [v * damp for v in (0.12, 0.09, 0.07, 0.05, 0.035, 0.02)], [1, 0.7, 0.6, 0.42, 0.3, 0.2], long, rng, 0.03)
+
+
+def _servo(rng, f0, f1, d):
+    """Something that turns inside: a soft geared whine."""
+    t = t_axis(d)
+    f = f0 * (f1 / f0) ** (t / d)
+    ph = 2 * np.pi * np.cumsum(f) / SR
+    x = np.sin(ph) * 0.5 + np.sin(ph * 2.01) * 0.28 + np.sin(ph * 5.02) * 0.10 * (0.5 + 0.5 * np.sin(ph * 0.11))
+    return bandpass(x + 0.25 * pink(d, rng), 180, 4200) * env_points(d, [(0, 0), (0.12 * d, 1), (0.8 * d, 0.85), (d, 0)])
+
+
+def rinne_arms_out(rng, v):
+    """Two knocks in the spine, then four arms swing out one behind the other, the heavy one last; four hands close."""
+    p = vary(rng, 0.03)
+    x = np.zeros(samples(1.9))
+    for at, f in ((0.0, 190), (0.13, 165)):
+        place(x, _wood(rng, f * p, 1.0), samples(at), 1.0)
+    for i, (at, f, g) in enumerate(((0.22, 720, 0.7), (0.31, 660, 0.7), (0.47, 540, 0.8), (0.62, 390, 1.0))):
+        d = 0.20 + 0.03 * i
+        place(x, _servo(rng, 150 * p, 520 * p * (1 - 0.12 * i), d), samples(at), 0.55)
+        place(x, sweep_filter(pink(d, rng), np.geomspace(500, 3200, samples(d)), q=1.4) * env_swell(d, d * 0.8, 2.0), samples(at), 0.35)
+        place(x, _plate(rng, f * p, 0.5, 0.8), samples(at + d), 0.5 * g)
+        place(x, thump(110 * p * (1 - 0.1 * i), 42 * p, 0.25, 0.06), samples(at + d), 0.9 * g)
+    for i in range(4):
+        place(x, _plate(rng, (1500 - 140 * i) * p, 0.12, 0.3), samples(1.02 + 0.075 * i), 0.30)
+    place(x, _bowl(147 * p, 0.9, rng, 0.05, 0.4), samples(1.0), 0.22)
+    return reverb(x, rng, 0.9, 0.3, wet=0.17, brightness=3600)
+
+
+def rinne_arms_in(rng, v):
+    """They fold away: the same the other way round, and quicker."""
+    p = vary(rng, 0.03)
+    x = np.zeros(samples(1.0))
+    for i, (at, f) in enumerate(((0.0, 430), (0.07, 560), (0.14, 660), (0.21, 760))):
+        place(x, _servo(rng, 480 * p, 140 * p, 0.17), samples(at), 0.5)
+        place(x, _plate(rng, f * p, 0.35, 0.5), samples(at + 0.17), 0.42)
+        place(x, _wood(rng, (210 + 20 * i) * p, 0.8, 0.12), samples(at + 0.17), 0.5)
+    place(x, thump(120 * p, 48 * p, 0.25, 0.06), samples(0.42), 0.9)
+    return reverb(x, rng, 0.7, 0.22, wet=0.15, brightness=3400)
+
+
+def rinne_arm_hit(rng, v):
+    """A metal fist arrives behind yours."""
+    p = vary(rng, 0.09)
+    x = np.zeros(samples(0.5))
+    place(x, thump(170 * p, 46 * p, 0.22, 0.05), 0, 1.4)
+    place(x, saturate(bandpass(white(0.05, rng), 500, 5200) * env_ad(0.05, 0.0006, 0.010), 2.4), 0, 0.8)
+    place(x, _plate(rng, rng.uniform(420, 640) * p, 0.4, 0.55), samples(0.004), 0.42)
+    return reverb(saturate(x, 1.5), rng, 0.5, 0.16, wet=0.12, brightness=3600)
+
+
+def rinne_arm_catch(rng, v):
+    """A blade is caught out of the air by a hand that nobody told to."""
+    p = vary(rng, 0.05)
+    x = np.zeros(samples(1.0))
+    place(x, _servo(rng, 300 * p, 900 * p, 0.09), 0, 0.5)
+    place(x, _plate(rng, 1180 * p, 0.8, 1.7), samples(0.06), 0.7)
+    place(x, modal([2650 * p, 4100 * p, 6300 * p], [0.20, 0.12, 0.07], [1, 0.6, 0.4], 0.6, rng, 0.01), samples(0.06), 0.25)
+    place(x, thump(150 * p, 60 * p, 0.2, 0.045), samples(0.06), 0.9)
+    return reverb(x, rng, 0.8, 0.25, wet=0.17, brightness=5200)
+
+
+def rinne_arm_break(rng, v):
+    """One of them is torn off."""
+    p = vary(rng, 0.06)
+    x = np.zeros(samples(1.3))
+    place(x, thump(130 * p, 38 * p, 0.35, 0.09), 0, 1.4)
+    place(x, saturate(bandpass(white(0.22, rng), 300, 7000) * env_ad(0.22, 0.001, 0.045), 2.6), 0, 0.8)
+    place(x, _servo(rng, 900 * p, 90 * p, 0.6), samples(0.03), 0.6)
+    for i in range(7):
+        place(x, _plate(rng, rng.uniform(500, 2400) * p, 0.3, 0.6), samples(0.05 + rng.uniform(0, 0.75)), rng.uniform(0.12, 0.4))
+    return reverb(saturate(x, 1.5), rng, 0.8, 0.28, wet=0.17, brightness=4200)
+
+
+def rinne_cannon_charge(rng, v):
+    """Four barrels turn, faster and faster, and rings slide down them (three seconds)."""
+    dur = 3.3
+    t = t_axis(dur)
+    x = np.zeros(samples(dur))
+    place(x, _servo(rng, 60, 980, dur) * env_points(dur, [(0, 0), (0.3, 0.5), (3.0, 1), (dur, 0)]), 0, 0.55)
+    place(x, sine(glide(42, 118, dur)) * env_points(dur, [(0, 0), (0.6, 0.6), (3.0, 1), (dur, 0)]), 0, 0.9)
+    at, gap = 0.12, 0.42
+    while at < 3.02:  # each ring that slides home clicks, closer and closer together
+        place(x, _plate(rng, 700 + 420 * at, 0.14, 0.32), samples(at), 0.18 + 0.10 * at)
+        at += gap
+        gap = max(0.045, gap * 0.86)
+    air = sweep_filter(pink(dur, rng), np.geomspace(260, 5200, samples(dur)), q=1.8) * env_points(dur, [(0, 0), (2.9, 0.9), (3.05, 1), (dur, 0)])
+    place(x, air * (0.75 + 0.25 * np.sin(2 * np.pi * (4 + 9 * t) * t)), 0, 0.5)
+    return reverb(x, rng, 0.7, 0.2, wet=0.12, brightness=5200)
+
+
+def rinne_cannon_shot(rng, v):
+    p = vary(rng, 0.05)
+    x = np.zeros(samples(1.5))
+    place(x, thump(190 * p, 32 * p, 0.55, 0.13), 0, 1.7)
+    place(x, saturate(lowpass(white(0.22, rng), 7000) * env_ad(0.22, 0.0006, 0.035), 3.0), 0, 1.0)
+    place(x, sweep_filter(white(0.8, rng), np.geomspace(5200, 320, samples(0.8)), q=1.3) * env_ad(0.8, 0.002, 0.16), 0, 0.65)
+    place(x, _plate(rng, 360 * p, 0.7, 1.4), samples(0.01), 0.35)
+    place(x, _servo(rng, 760 * p, 120 * p, 0.5), samples(0.12), 0.25)
+    return reverb(saturate(x, 1.7), rng, 1.5, 0.42, wet=0.22, brightness=3000)
+
+
+def rinne_cannon_beam(rng, v):
+    """Everything the four barrels have, for two and a half seconds."""
+    dur = 3.6
+    t = t_axis(dur)
+    x = np.zeros(samples(dur))
+    env = env_points(dur, [(0, 0), (0.01, 1), (0.3, 0.8), (2.5, 0.85), (2.75, 0.18), (dur, 0)])
+    place(x, thump(150, 28, 0.9, 0.22), 0, 1.7)
+    place(x, saturate(white(0.3, rng) * env_ad(0.3, 0.0006, 0.06), 3.0), 0, 0.9)
+    f = 58 + 3 * np.sin(2 * np.pi * 5.3 * t)
+    ph = 2 * np.pi * np.cumsum(f) / SR
+    core = np.sign(np.sin(ph)) * 0.35 + np.sin(ph * 2) * 0.5 + np.sin(ph * 3.01) * 0.3 + np.sin(ph * 7.02) * 0.12
+    place(x, lowpass(saturate(core * (0.8 + 0.2 * np.sin(2 * np.pi * 23 * t)), 1.8), 2600) * env, 0, 0.9)
+    place(x, bandpass(white(dur, rng), 900, 8500) * (0.6 + 0.4 * np.abs(smooth_random(dur, rng, 30))) * env, 0, 0.45)
+    place(x, lowpass(brown(dur, rng), 220) * env, 0, 1.2)
+    stones = grains(2.6, rng, 18, lambda r: crack(r, 0.12, 90, 1500, 0.025) * r.uniform(0.2, 0.9))
+    place(x, stones, samples(0.25), 0.45)
+    place(x, _servo(rng, 900, 110, 0.8), samples(2.6), 0.3)
+    return reverb(saturate(x, 1.5), rng, 1.8, 0.5, wet=0.2, brightness=3200)
+
+
+def rinne_beast_call(rng, v):
+    """The floor turns to still water: one drop, and something large rises out of it, dry."""
+    p = vary(rng, 0.04)
+    dur = 2.4
+    x = np.zeros(samples(dur))
+    place(x, sine(glide(480 * p, 1180 * p, 0.09)) * env_ad(0.09, 0.004, 0.03), 0, 0.9)
+    rise = sweep_filter(pink(1.3, rng), np.geomspace(170, 1500, samples(1.3)), q=1.8) * env_points(1.3, [(0, 0), (0.8, 1), (1.3, 0)])
+    place(x, rise, samples(0.22), 0.9)
+    place(x, sine(glide(36 * p, 74 * p, 1.1)) * env_swell(1.1, 1.0, 1.8), samples(0.15), 1.1)
+    place(x, grains(1.5, rng, 24, lambda r: bubble(r.uniform(180, 760) * p, 0.12, r.uniform(1.4, 2.4), r.uniform(0.02, 0.06)) * r.uniform(0.2, 0.9)), samples(0.4), 0.45)
+    place(x, thump(96 * p, 34 * p, 0.6, 0.15), samples(1.22), 1.5)
+    place(x, _bowl(131 * p, 1.1, rng, 0.02, 0.5), samples(1.2), 0.3)
+    return reverb(x, rng, 1.9, 0.55, wet=0.26, brightness=3000)
+
+
+def rinne_beast_voice(rng, v):
+    """A deep animal voice (each kind plays it at its own pitch)."""
+    p = vary(rng, 0.06)
+    d = [0.9, 1.1, 0.7, 1.3][v % 4]
+    t = t_axis(d)
+    f = 92 * p * (1 + 0.45 * np.exp(-t / 0.08)) * (1 - 0.35 * t / d) * (1 + 0.05 * smooth_random(d, rng, 26))
+    ph = 2 * np.pi * np.cumsum(f) / SR
+    throat = sum(np.sin(ph * k + k) / k ** 0.8 for k in range(1, 22))
+    rough = throat * (0.62 + 0.38 * np.sin(2 * np.pi * (31 + 5 * smooth_random(d, rng, 5)) * t))
+    env = env_points(d, [(0, 0), (0.05, 1), (0.55 * d, 0.8), (d, 0)])
+    x = bandpass(rough, 90, 900) + 0.8 * bandpass(rough, 900, 1700) * 0.6 + 0.35 * bandpass(rough, 2300, 3300)
+    x = saturate(x * env * 0.5, 2.6) + 0.30 * bandpass(pink(d, rng), 300, 2800) * env
+    return reverb(x, rng, 0.8, 0.26, wet=0.15, brightness=3200)
+
+
+def rinne_beast_split(rng, v):
+    """One body comes apart into two."""
+    p = vary(rng, 0.05)
+    x = np.zeros(samples(0.9))
+    place(x, sweep_filter(pink(0.35, rng), np.geomspace(300, 2600, samples(0.35)), q=2.6) * env_points(0.35, [(0, 0), (0.25, 1), (0.35, 0)]), 0, 0.9)
+    place(x, thump(140 * p, 50 * p, 0.3, 0.07), samples(0.27), 1.1)
+    for i in range(5):
+        place(x, bubble(rng.uniform(200, 600) * p, 0.10, rng.uniform(1.4, 2.2), 0.03), samples(0.25 + rng.uniform(0, 0.25)), 0.35)
+    return reverb(x, rng, 0.7, 0.22, wet=0.16, brightness=3000)
+
+
+def rinne_brush(rng, v):
+    """One stroke of a wet brush on paper."""
+    d = [0.42, 0.55, 0.36, 0.62][v % 4]
+    t = t_axis(d)
+    hiss = bandpass(white(d, rng), 1500, 7200) * (0.6 + 0.4 * np.abs(smooth_random(d, rng, 45)))
+    body = bandpass(pink(d, rng), 260, 1300)
+    x = (hiss * 0.5 + body * 0.8) * env_points(d, [(0, 0), (0.03, 1), (0.5 * d, 0.55), (0.8 * d, 0.8), (d, 0)])
+    place(x, bubble(520, 0.05, 1.3, 0.012), 0, 0.12)
+    return reverb(x, rng, 0.5, 0.15, wet=0.12, brightness=5200)
+
+
+def rinne_heart(rng, v):
+    """Their heart, not yours."""
+    p = vary(rng, 0.02)
+    x = np.zeros(samples(0.75))
+    place(x, thump(74 * p, 38 * p, 0.26, 0.07), 0, 1.4)
+    place(x, thump(88 * p, 46 * p, 0.22, 0.05), samples(0.21), 0.9)
+    return lowpass(x, 420)
+
+
+def rinne_soul(rng, v):
+    """A soul leaves: a cloth drawn out of water, slowly, and one voice that isn't there any more."""
+    p = vary(rng, 0.03)
+    dur = 3.0
+    t = t_axis(dur)
+    x = np.zeros(samples(dur))
+    env = env_points(dur, [(0, 0), (0.5, 0.6), (1.7, 1), (2.1, 0.4), (dur, 0)])
+    for i, f in enumerate((311, 370, 466, 622)):
+        w = f * p * (1 + 0.05 * t / dur) * (1 + 0.012 * np.sin(2 * np.pi * (4.3 + 0.7 * i) * t))
+        ph = 2 * np.pi * np.cumsum(w) / SR
+        place(x, (np.sin(ph) + 0.3 * np.sin(2 * ph)) * env, 0, 0.20 - 0.03 * i)
+    breath = bandpass(pink(dur, rng), 500, 3000) * (0.7 + 0.3 * smooth_random(dur, rng, 7)) * env
+    place(x, breath, 0, 0.75)
+    place(x, sine(glide(60, 34, 1.0)) * env_ad(1.0, 0.02, 0.35), samples(1.9), 1.0)
+    return reverb(x, rng, 2.4, 0.8, wet=0.36, brightness=3600)
+
+
+def _temple_bell(rng, seconds, f=52.0, slow=1.0):
+    """A great temple bell: a clean strike, the low rumble that beats, the thin line it fades to."""
+    t = t_axis(seconds)
+    x = np.zeros(samples(seconds))
+    for k, a, d in ((1, 1.0, 6.5), (1.006, 0.8, 6.0), (1.99, 0.55, 3.8), (2.41, 0.42, 2.4), (3.02, 0.30, 1.7), (4.17, 0.24, 1.0), (5.43, 0.18, 0.7), (6.8, 0.12, 0.45), (9.1, 0.10, 0.25)):
+        x += a * np.sin(2 * np.pi * f * k * t + k * 3) * np.exp(-t / (d * slow))
+    x *= 1 - np.exp(-t / 0.004)
+    beam = lowpass(white(0.09, rng) * env_ad(0.09, 0.001, 0.02), 900)
+    place(x, beam, 0, 1.2)
+    place(x, thump(90, 40, 0.4, 0.09), 0, 1.3)
+    return x
+
+
+def rinne_bell_strike(rng, v):
+    x = _temple_bell(rng, 8.0, 55.0 * vary(rng, 0.01))
+    return reverb(saturate(x * 0.8, 1.4), rng, 2.8, 0.9, wet=0.25, brightness=2600)
+
+
+def rinne_bell_lower(rng, v):
+    """It is let down from very high: three soft knocks, then air pushed out from under it."""
+    x = np.zeros(samples(1.9))
+    for i in range(3):
+        place(x, _wood(rng, 310 - 20 * i, 0.5, 0.14), samples(0.16 * i), 0.55)
+    d = 0.75
+    place(x, sweep_filter(pink(d, rng), np.geomspace(1400, 160, samples(d)), q=1.5) * env_swell(d, 0.70, 2.4), samples(0.62), 1.1)
+    place(x, sine(glide(92, 33, d)) * env_swell(d, 0.72, 1.7), samples(0.62), 1.1)
+    place(x, thump(80, 28, 0.5, 0.13), samples(1.34), 1.5)
+    place(x, lowpass(brown(0.45, rng), 420) * env_ad(0.45, 0.004, 0.12), samples(1.35), 0.8)
+    return reverb(x, rng, 1.2, 0.35, wet=0.18, brightness=2400)
+
+
+def rinne_bell_break(rng, v):
+    """Bronze gives way: a crack, and pieces that still ring as they land."""
+    p = vary(rng, 0.03)
+    x = np.zeros(samples(3.4))
+    place(x, saturate(white(0.16, rng) * env_ad(0.16, 0.0006, 0.03), 3.0), 0, 1.0)
+    place(x, thump(150, 32, 0.6, 0.14), 0, 1.6)
+    short = _temple_bell(rng, 1.1, 68 * p, 0.12)
+    place(x, short, 0, 0.7)
+    for i in range(11):
+        f = rng.uniform(210, 1500) * p
+        place(x, modal([f, f * 1.9, f * 2.7, f * 4.1], [0.5, 0.3, 0.2, 0.1], [1, 0.6, 0.4, 0.25], 1.1, rng, 0.02), samples(0.12 + rng.uniform(0, 1.5) ** 1.1), rng.uniform(0.10, 0.34))
+    return reverb(saturate(x, 1.4), rng, 1.8, 0.5, wet=0.2, brightness=4200)
+
+
+def rinne_bell_mend(rng, v):
+    """The bell rings backwards: from the thin line up to the clean strike, and there it is warm."""
+    dur = 3.6
+    back = _temple_bell(rng, dur, 82.4, 0.55)[::-1].copy()
+    x = back * env_points(dur, [(0, 0), (0.4, 0.25), (3.3, 1), (dur, 1)])
+    out = np.zeros(samples(6.0))
+    place(out, x, 0, 0.8)
+    for i, f in enumerate((164.8, 247, 329.6, 415.3, 494)):
+        place(out, _bowl(f, 2.4, rng, 0.03, 0.9), samples(dur - 0.02 + 0.03 * i), 0.5 - 0.07 * i)
+    return reverb(out, rng, 2.6, 0.8, wet=0.28, brightness=4200)
+
+
+def rinne_rod(rng, v):
+    """A black rod grows out of a palm like ice, and goes in."""
+    p = vary(rng, 0.06)
+    x = np.zeros(samples(0.7))
+    for i in range(7):
+        place(x, crack(rng, 0.03, 1800, 9000, 0.004), samples(0.012 * i + rng.uniform(0, 0.012)), 0.22 + 0.05 * i)
+    place(x, sweep_filter(white(0.10, rng), np.geomspace(900, 7200, samples(0.10)), q=2.0) * env_swell(0.10, 0.09, 2), samples(0.06), 0.5)
+    place(x, modal([1310 * p, 2090 * p, 3370 * p, 5200 * p], [0.12, 0.08, 0.05, 0.03], [1, 0.7, 0.4, 0.3], 0.45, rng, 0.02), samples(0.16), 0.4)
+    place(x, thump(170 * p, 60 * p, 0.16, 0.035), samples(0.16), 1.1)
+    return reverb(x, rng, 0.7, 0.22, wet=0.16, brightness=6200)
+
+
+def rinne_bodies(rng, v):
+    """Somebody stands up who was dead: a chain drawn tight, earth, and an in-breath."""
+    p = vary(rng, 0.04)
+    x = np.zeros(samples(2.6))
+    for i in range(12):
+        place(x, _plate(rng, rng.uniform(1300, 2600) * p, 0.12, 0.35), samples(0.05 * i + rng.uniform(0, 0.02)), 0.12 + 0.012 * i)
+    place(x, lowpass(brown(1.4, rng), 500) * env_points(1.4, [(0, 0), (0.7, 1), (1.4, 0)]), samples(0.2), 1.0)
+    d = 1.0
+    place(x, sweep_filter(pink(d, rng), np.geomspace(420, 1900, samples(d)), q=2.4) * env_swell(d, 0.85, 1.5), samples(1.1), 0.75)
+    place(x, thump(70, 32, 0.5, 0.13), samples(1.0), 1.0)
+    return reverb(x, rng, 1.6, 0.5, wet=0.24, brightness=3000)
+
+
+def rinne_husk(rng, v):
+    """Something forty blocks high stirs under the land: roots, a chain, a breath in that lasts too long."""
+    dur = 9.0
+    x = np.zeros(samples(dur))
+    t = t_axis(dur)
+    place(x, sine(glide(24, 38, dur)) * env_points(dur, [(0, 0), (1.5, 0.8), (7.5, 1), (dur, 0)]) * (0.75 + 0.25 * np.sin(2 * np.pi * 2.3 * t)), 0, 1.3)
+    place(x, lowpass(brown(6.0, rng), 380) * env_points(6.0, [(0, 0), (1.8, 1), (4.5, 0.7), (6, 0)]) * (0.5 + 0.5 * np.abs(smooth_random(6.0, rng, 9))), samples(0.4), 1.3)
+    place(x, grains(4.2, rng, 14, lambda r: crack(r, 0.16, 70, 900, 0.04) * r.uniform(0.3, 1.0)), samples(1.2), 0.7)
+    for i in range(26):
+        place(x, _plate(rng, rng.uniform(260, 520), 0.35, 0.8), samples(0.1 + 0.07 * i + rng.uniform(0, 0.03)), 0.13)
+    for at in (3.4, 4.6):
+        place(x, thump(62, 22, 1.0, 0.28), samples(at), 1.8)
+        place(x, crack(rng, 0.3, 60, 1200, 0.06), samples(at), 0.7)
+    d = 3.0
+    place(x, sweep_filter(pink(d, rng), np.geomspace(170, 760, samples(d)), q=1.7) * env_points(d, [(0, 0), (0.6, 0.6), (2.6, 1), (d, 0)]), samples(5.8), 1.1)
+    return reverb(saturate(x, 1.5), rng, 2.8, 0.9, wet=0.28, brightness=2000)
+
+
+def rinne_husk_step(rng, v):
+    """Its hand comes down on the land."""
+    p = vary(rng, 0.05)
+    x = np.zeros(samples(2.6))
+    place(x, thump(66 * p, 21 * p, 1.2, 0.32), 0, 1.9)
+    place(x, saturate(lowpass(white(0.4, rng), 900) * env_ad(0.4, 0.002, 0.09), 2.2), 0, 1.0)
+    place(x, grains(1.6, rng, 16, lambda r: crack(r, 0.12, 80, 1300, 0.03) * r.uniform(0.2, 0.9), density_env=lambda u: np.exp(-u * 3)), samples(0.05), 0.7)
+    return reverb(saturate(x, 1.5), rng, 2.2, 0.7, wet=0.25, brightness=1800)
+
+
+def rinne_return(rng, v):
+    """Rung once over a village: the strike goes down into the ground, and small voices come up."""
+    dur = 7.5
+    x = np.zeros(samples(dur))
+    place(x, _temple_bell(rng, 6.0, 65.4, 0.8), 0, 0.8)
+    for i in range(22):
+        f = float(rng.choice([523.3, 587.3, 659.3, 784.0, 880.0, 1046.5]))
+        place(x, _bowl(f, 1.2, rng, 0.02, 0.35), samples(1.6 + 4.6 * (i / 22.0) + rng.uniform(0, 0.15)), 0.07 + 0.05 * rng.uniform())
+    d = 5.0
+    choir = np.zeros(samples(d))
+    w = t_axis(d)
+    for f in (130.8, 196, 261.6, 329.6):
+        choir += np.sin(2 * np.pi * f * w * (1 + 0.0015 * np.sin(2 * np.pi * 4.7 * w))) * (0.7 + 0.3 * np.sin(2 * np.pi * 0.7 * w + f))
+    place(x, lowpass(choir, 1500) * env_points(d, [(0, 0), (2.2, 1), (3.6, 0.8), (d, 0)]), samples(1.8), 0.16)
+    return reverb(x, rng, 3.0, 1.0, wet=0.34, brightness=4200)
+
+
+def rinne_unseen(rng, v):
+    """The blow of somebody who isn't there: out of nothing, and too close."""
+    p = vary(rng, 0.06)
+    x = np.zeros(samples(0.8))
+    place(x, sweep_filter(pink(0.10, rng), np.geomspace(300, 2600, samples(0.10)), q=2.0) * env_swell(0.10, 0.095, 3), 0, 0.5)
+    place(x, thump(160 * p, 30 * p, 0.4, 0.09), samples(0.09), 1.7)
+    place(x, saturate(bandpass(white(0.05, rng), 300, 3600) * env_ad(0.05, 0.0006, 0.012), 2.6), samples(0.09), 0.8)
+    place(x, _bowl(92 * p, 0.6, rng, 0, 0.2), samples(0.09), 0.35)
+    return reverb(x, rng, 1.0, 0.3, wet=0.2, brightness=2200)
+
+
+def rinne_shades(rng, v):
+    """They step out of you: four breaths that are not yours."""
+    x = np.zeros(samples(1.8))
+    for i in range(4):
+        d = 0.55
+        place(x, sweep_filter(pink(d, rng), np.geomspace(900 - 120 * i, 260, samples(d)), q=2.6) * env_swell(d, 0.18, 1.4, 0.3), samples(0.14 * i), 0.7)
+        place(x, sine(glide(70 - 6 * i, 44, 0.4)) * env_ad(0.4, 0.01, 0.12), samples(0.14 * i + 0.05), 0.6)
+    place(x, _bowl(110, 1.4, rng, 0.05, 0.5), samples(0.1), 0.25)
+    return reverb(x, rng, 1.8, 0.6, wet=0.32, brightness=2400)
+
+
+def rinne_star_tone(rng, v):
+    """It is still far away: a low tone that only ever rises."""
+    dur = 6.0
+    t = t_axis(dur)
+    f = 38 * (4.2 ** ((t / dur) ** 2.2))
+    ph = 2 * np.pi * np.cumsum(f) / SR
+    x = (np.sin(ph) + 0.5 * np.sin(ph * 1.503) + 0.25 * np.sin(ph * 2.01)) * env_points(dur, [(0, 0), (3.0, 0.4), (5.8, 1), (dur, 0)])
+    x += sweep_filter(pink(dur, rng), np.geomspace(140, 2600, samples(dur)), q=1.3) * env_points(dur, [(0, 0), (3.5, 0.3), (5.8, 1), (dur, 0)]) * 0.8
+    return reverb(saturate(x, 1.3), rng, 1.4, 0.4, wet=0.18, brightness=2600)
+
+
+def rinne_star_blast(rng, v):
+    """And then the sound of it arrives."""
+    dur = 8.0
+    x = np.zeros(samples(dur))
+    place(x, saturate(white(0.5, rng) * env_ad(0.5, 0.001, 0.09), 3.0), 0, 1.1)
+    place(x, thump(90, 18, 2.0, 0.55), 0, 2.2)
+    place(x, lowpass(brown(6.5, rng), 420) * env_points(6.5, [(0, 1), (0.8, 0.8), (3.5, 0.45), (6.5, 0)]) * (0.6 + 0.4 * np.abs(smooth_random(6.5, rng, 7))), 0, 1.7)
+    place(x, grains(5.0, rng, 18, lambda r: crack(r, 0.18, 60, 1600, 0.05) * r.uniform(0.2, 1.0), density_env=lambda u: np.exp(-u * 1.8)), samples(0.15), 0.7)
+    place(x, grains(1.6, rng, 26, lambda r: modal([r.uniform(2200, 6500)], [0.05], [1], 0.15, r) * r.uniform(0.1, 0.4), density_env=lambda u: np.exp(-u * 3)), samples(0.12), 0.35)
+    return reverb(saturate(x, 1.8), rng, 3.0, 1.0, wet=0.28, brightness=2200)
+
+
 SOUNDS = {
     "seal.clap": (seal_clap, 4, -4.0, False),
     "seal.complete": (seal_complete, 3, -3.0, False),
@@ -1850,6 +2234,33 @@ SOUNDS = {
     "rinne.door_loop": (rinne_door_loop, 2, -9.0, True),
     "rinne.door_through": (rinne_door_through, 3, -3.0, False),
     "rinne.door_shut": (rinne_door_shut, 2, -2.5, False),
+    "rinne.arms_out": (rinne_arms_out, 2, -3.0, False),
+    "rinne.arms_in": (rinne_arms_in, 2, -4.0, False),
+    "rinne.arm_hit": (rinne_arm_hit, 4, -3.0, False),
+    "rinne.arm_catch": (rinne_arm_catch, 2, -3.0, False),
+    "rinne.arm_break": (rinne_arm_break, 2, -2.5, False),
+    "rinne.cannon_charge": (rinne_cannon_charge, 2, -4.0, False),
+    "rinne.cannon_shot": (rinne_cannon_shot, 3, -1.5, False),
+    "rinne.cannon_beam": (rinne_cannon_beam, 2, -1.0, False),
+    "rinne.beast_call": (rinne_beast_call, 2, -2.5, False),
+    "rinne.beast_voice": (rinne_beast_voice, 4, -4.0, False),
+    "rinne.beast_split": (rinne_beast_split, 2, -3.0, False),
+    "rinne.brush": (rinne_brush, 4, -9.0, False),
+    "rinne.heart": (rinne_heart, 2, -5.0, False),
+    "rinne.soul": (rinne_soul, 2, -3.0, False),
+    "rinne.bell_strike": (rinne_bell_strike, 2, -1.5, False),
+    "rinne.bell_lower": (rinne_bell_lower, 2, -2.5, False),
+    "rinne.bell_break": (rinne_bell_break, 2, -2.0, False),
+    "rinne.bell_mend": (rinne_bell_mend, 2, -2.0, False),
+    "rinne.rod": (rinne_rod, 4, -5.0, False),
+    "rinne.bodies": (rinne_bodies, 2, -3.0, False),
+    "rinne.husk": (rinne_husk, 2, -1.0, False),
+    "rinne.husk_step": (rinne_husk_step, 3, -1.5, False),
+    "rinne.return": (rinne_return, 2, -2.0, False),
+    "rinne.unseen": (rinne_unseen, 3, -3.0, False),
+    "rinne.shades": (rinne_shades, 2, -5.0, False),
+    "rinne.star_tone": (rinne_star_tone, 2, -3.0, False),
+    "rinne.star_blast": (rinne_star_blast, 2, -0.5, False),
     "susanoo.raise": (susanoo_raise, 2, -0.8, False),
     "susanoo.grow": (susanoo_grow, 2, -1.0, False),
     "susanoo.swing": (susanoo_swing, 4, -1.5, False),

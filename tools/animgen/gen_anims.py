@@ -865,6 +865,32 @@ wake.key(328, KNEEL, "easeOutQuad")
 wake.key(340, KNEEL.add(head=(-14, 0, 0)), "easeInOutSine")
 wake.key(360, NEUTRAL, "easeInOutSine")
 add(wake)
+# rinne_cannon: the body is only what the four other arms stand on: feet wide, low, the own hands on the hips.
+STAND = NEUTRAL(torso=(8, 0, 0, 10), head=(-6, 0, 0), right_arm=(12, 0, 26, 58), left_arm=(12, 0, -26, 58),
+                right_leg=(-16, 0, 14, 30), left_leg=(18, 0, -14, 28), body=dict(pos=(0, -2.0, 0)))
+cannon = Anim("rinne_cannon", 120)
+cannon.key(0, NEUTRAL)
+cannon.key(6, STAND, "easeOutQuad")
+for i in range(1, 12): # and it shakes, more and more
+    k = min(1.0, i / 6)
+    cannon.key(6 + i * 10, STAND.add(torso=(1.2 * k * (-1) ** i, 0, 0, 0), head=(-1.0 * k * (-1) ** i, 0, 0)))
+add(cannon)
+# rinne_volley: a short kick from behind the shoulders.
+volley = Anim("rinne_volley", 14)
+volley.key(0, STAND)
+volley.snapkey(2, STAND.add(torso=(-18, 0, 0, -10), head=(10, 0, 0), body=dict(pos=(0, 0.4, 2.0))), hold=2, strike=False)
+volley.key(14, NEUTRAL, "easeInOutSine")
+add(volley)
+# rinne_beam: leaning into it with everything there is, or it would carry them off.
+LEAN = STAND.add(torso=(16, 0, 0, 6), head=(-14, 0, 0), right_leg=(-10, 0, 0, 12), left_leg=(16, 0, 0, 8), body=dict(pos=(0, -0.8, -2.0)))
+beam = Anim("rinne_beam", 60)
+beam.key(0, STAND)
+beam.snapkey(2, STAND.add(torso=(-14, 0, 0, -8), body=dict(pos=(0, 0, 2.0))), hold=1, strike=False)
+beam.key(7, LEAN, "easeOutQuad")
+for i in range(1, 9):
+    beam.key(7 + i * 5, LEAN.add(torso=(1.6 * (-1) ** i, 0, 0, 0), body=dict(pos=(0.15 * (-1) ** i, 0, 0))))
+beam.key(60, NEUTRAL, "easeInOutSine")
+add(beam)
 # rinne_rest: what was gathered is let go of, unspent.
 rest = Anim("rinne_rest", 8)
 rest.key(0, NEUTRAL)

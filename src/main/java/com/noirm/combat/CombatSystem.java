@@ -1525,6 +1525,9 @@ public final class CombatSystem {
         if (Scenes.inScene(target)) {
             return; // in a paired scene: out of reach
         }
+        if (com.noirm.rinnegan.RinneArms.catches(target, attacker)) {
+            return; // one of the Warriors' arms was watching
+        }
         CombatState targetState = CombatStates.get(target);
         if (strongMeet(attacker, attackerState, target, targetState)) {
             return; // two strong attacks met: a struggle instead of a hit

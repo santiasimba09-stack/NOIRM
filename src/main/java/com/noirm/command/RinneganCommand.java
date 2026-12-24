@@ -49,7 +49,14 @@ public final class RinneganCommand {
         for (RinnePath one : RinnePath.values()) {
             path.then(Commands.literal(one.key()).executes(ctx -> turn(ctx.getSource(), one)));
         }
-        event.getDispatcher().register(Commands.literal("noirm").then(root.then(cheats).then(path)
+        var use = Commands.literal("use").requires(s -> s.hasPermission(Cmd.CHEATS));
+        String[] keys = {"first", "second", "eye_first", "eye_second"};
+        for (int which = 0; which < keys.length; which++) {
+            int key = which;
+            use.then(Commands.literal(keys[which]).executes(ctx -> use(ctx.getSource(), key, 2))
+                    .then(Commands.argument("ticks", IntegerArgumentType.integer(1, 600)).executes(ctx -> use(ctx.getSource(), key, IntegerArgumentType.getInteger(ctx, "ticks")))));
+        }
+        event.getDispatcher().register(Commands.literal("noirm").then(root.then(cheats).then(path).then(use)
                 .then(Commands.literal("stir").requires(s -> s.hasPermission(Cmd.CHEATS)).executes(ctx -> stir(ctx.getSource())))
                 .then(Commands.literal("dream").requires(s -> s.hasPermission(Cmd.CHEATS))
                         .then(Commands.argument("night", IntegerArgumentType.integer(1, Rinnegan.NIGHTS.length)).executes(ctx ->
@@ -74,6 +81,13 @@ public final class RinneganCommand {
                 .then(Commands.literal("moon").requires(s -> s.hasPermission(Cmd.CHEATS)).executes(ctx -> moon(ctx.getSource(), null, 0f))
                         .then(Commands.literal("massive").executes(ctx -> moon(ctx.getSource(), null, 1f)))
                         .then(Commands.argument("over", Vec3Argument.vec3()).executes(ctx -> moon(ctx.getSource(), Vec3Argument.getVec3(ctx, "over"), 0f))))));
+    }
+
+    /** One of the two keys (or, crouched, the eyes' own two), held for so long. */
+    private static int use(CommandSourceStack source, int which, int ticks) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+        ServerPlayer player = source.getPlayerOrException();
+        com.noirm.player.ShinobiCapability.get(player).ifPresent(data -> RinneArts.use(player, data, which, ticks));
+        return 1;
     }
 
     private static LiteralArgumentBuilder<CommandSourceStack> doors() {

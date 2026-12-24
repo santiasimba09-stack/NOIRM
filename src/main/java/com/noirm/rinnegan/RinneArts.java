@@ -101,10 +101,7 @@ public final class RinneArts {
             return;
         }
         RinnePath path = rinne.path();
-        if (path != RinnePath.DEVA && path != RinnePath.PRETA) {
-            Rinnegan.tell(player, "message.noirm.rinnegan.not_yet");
-            return;
-        }
+        PathArt art = ARTS.get(path);
         if (path == RinnePath.DEVA && which == 1) { // a moon that hangs there already comes down, however long the next one rests
             LittleMoon moon = LittleMoon.of(player);
             if (moon != null && moon.phase() == LittleMoon.Phase.WHOLE) {
@@ -114,11 +111,15 @@ public final class RinneArts {
             }
         }
         int rest = rinne.rest(path, which, player.level().getGameTime());
-        if (rest > 0 && !player.getAbilities().instabuild) {
+        if (rest > 0 && !player.getAbilities().instabuild && (art == null || !art.answers(player, which))) {
             Rinnegan.tell(player, "message.noirm.rinnegan.rests", Mth.ceil(rest / 20f));
             return;
         }
-        if (path == RinnePath.PRETA) {
+        if (art != null) {
+            if (!art.press(player, data, which)) {
+                return;
+            }
+        } else if (path == RinnePath.PRETA) {
             if (!RinneHunger.press(player, data, which)) {
                 return;
             }
@@ -128,6 +129,25 @@ public final class RinneArts {
         }
         HELD.put(player.getUUID(), new Held(path, which));
         NoirmNetwork.sendToPlayer(player, new RinnePackets.Omen(RinnePackets.Omen.HOLD, path.ordinal() * 2 + which, ""));
+    }
+
+    /** The paths that keep their two powers in a place of their own. */
+    private static final java.util.Map<RinnePath, PathArt> ARTS = new java.util.EnumMap<>(java.util.Map.of(RinnePath.ASURA, new RinneArms()));
+
+    /** A power has been used: it rests, and the path grows. */
+    static void spent(ServerPlayer player, ShinobiData data, RinnePath path, int which, int rest, int uses) {
+        RinneData rinne = data.eyes().rinne();
+        if (rest > 0) {
+            rinne.rest(path, which, player.level().getGameTime(), Math.round(rest * Rinnegan.restScale(rinne)));
+        }
+        rinne.use(path, uses);
+        Rinnegan.changed(player, data);
+    }
+
+    /** Is {@code player} holding a power of {@code path} down? */
+    static boolean holds(ServerPlayer player, RinnePath path, int which) {
+        Held held = HELD.get(player.getUUID());
+        return held != null && held.path == path && held.which == which;
     }
 
     /** What the eyes themselves can do, whatever path they are turned to: crouched, the same two keys. */
@@ -143,10 +163,19 @@ public final class RinneArts {
         }
     }
 
+    /** A key pressed for them, for {@code ticks} (the command's way, and the way of whoever has these eyes and no fingers on keys). */
+    public static void use(ServerPlayer player, ShinobiData data, int which, int ticks) {
+        press(player, data, which, true);
+        RinneClock.later(player.serverLevel(), Math.max(1, ticks), () -> press(player, data, which, false));
+    }
+
     /** Whatever is being held is dropped, unspent. */
     static void letGo(ServerPlayer player) {
         Held held = HELD.remove(player.getUUID());
         if (held != null) {
+            if (ARTS.containsKey(held.path)) {
+                ARTS.get(held.path).drop(player, held.which);
+            }
             if (held.path == RinnePath.PRETA) {
                 RinneHunger.open(player, false);
             }
@@ -159,6 +188,13 @@ public final class RinneArts {
     private static void release(ServerPlayer player, ShinobiData data, int which) {
         Held held = HELD.get(player.getUUID());
         if (held == null || held.which != which) {
+            return;
+        }
+        PathArt art = ARTS.get(held.path);
+        if (art != null) {
+            HELD.remove(player.getUUID());
+            NoirmNetwork.sendToPlayer(player, new RinnePackets.Omen(RinnePackets.Omen.LET, 0, ""));
+            art.release(player, data, which, held.ticks);
             return;
         }
         letGo(player);
@@ -191,6 +227,7 @@ public final class RinneArts {
 
     /** Once a tick for a wearer; (test players have to be ticked by hand). */
     public static void tick(ServerPlayer player, ShinobiData data) {
+        ARTS.values().forEach(art -> art.tick(player, data));
         Held held = HELD.get(player.getUUID());
         if (held == null) {
             return;
@@ -198,6 +235,12 @@ public final class RinneArts {
         held.ticks++;
         if (CombatSystem.isStaggered(player) || !data.eyes().isRinneOpen()) {
             letGo(player);
+            return;
+        }
+        if (ARTS.containsKey(held.path)) {
+            if (!ARTS.get(held.path).hold(player, data, held.which, held.ticks)) {
+                release(player, data, held.which);
+            }
             return;
         }
         if (held.path == RinnePath.PRETA) {
@@ -251,17 +294,26 @@ public final class RinneArts {
 
     /** Somebody who gathers a great push: small blows don't stop them ({@code CombatSystem.stagger}). */
     public static boolean firm(LivingEntity body) {
+        if (RinneArms.beams(body)) {
+            return true;
+        }
         Held held = HELD.isEmpty() ? null : HELD.get(body.getUUID());
-        return held != null && held.path == RinnePath.DEVA && held.which == 0 && held.ticks > TAP;
+        return held != null && (ARTS.containsKey(held.path) ? ARTS.get(held.path).firm(held.which, held.ticks)
+                : held.path == RinnePath.DEVA && held.which == 0 && held.ticks > TAP);
     }
 
     /** One hard blow does. */
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void hardBlow(LivingDamageEvent event) {
         if (event.getEntity() instanceof ServerPlayer player && firm(player) && event.getSource().getEntity() != null && event.getAmount() >= player.getMaxHealth() * HARD) {
-            letGo(player);
+            Held held = HELD.get(player.getUUID());
+            if (held == null) {
+                RinneArms.cease(player);
+            } else {
+                letGo(player);
+                ShinobiCapability.get(player).ifPresent(data -> data.eyes().rinne().rest(held.path, held.which, player.level().getGameTime(), PUSH_REST));
+            }
             CombatSystem.stun(player, 24);
-            ShinobiCapability.get(player).ifPresent(data -> data.eyes().rinne().rest(RinnePath.DEVA, 0, player.level().getGameTime(), PUSH_REST));
             Rinnegan.tell(player, "message.noirm.rinnegan.broken");
             Rinnegan.ripple(player.serverLevel(), player.position().add(0, 1.2, 0), 5f, 0.3f, 12, 0.8f, 0.7f, 0xC02030, 0);
             sound(player.serverLevel(), player.position(), NoirmSounds.RINNE_TURN.get(), 1.2f, 0.45f);
@@ -431,6 +483,7 @@ public final class RinneArts {
     /** What a body owes for having been lifted out of its own time: nothing (used when somebody leaves). */
     public static void forget(ServerPlayer player) {
         HELD.remove(player.getUUID());
+        ARTS.values().forEach(art -> art.forget(player));
         RinneTrade.forget(player);
     }
 

@@ -16,7 +16,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class LivingEntityClimbMixin {
     @Inject(method = {"onClimbable()Z", "m_6147_()Z"}, at = @At("HEAD"), cancellable = true, remap = false, require = 0)
     private void noirm$chakraClimb(CallbackInfoReturnable<Boolean> result) {
-        if (ChakraDrills.climbing((LivingEntity) (Object) this)) {
+        if (ChakraDrills.climbing((LivingEntity) (Object) this) || com.noirm.rinnegan.RinneArms.climbs((LivingEntity) (Object) this)) {
             result.setReturnValue(true);
         }
     }

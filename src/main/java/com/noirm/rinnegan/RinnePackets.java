@@ -54,6 +54,10 @@ public final class RinnePackets {
                 .encoder(DoorView::encode).decoder(DoorView::decode).consumerMainThread(DoorView::handle).add();
         channel.messageBuilder(DoorPass.class, id++, NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(DoorPass::encode).decoder(DoorPass::decode).consumerMainThread(DoorPass::handle).add();
+        channel.messageBuilder(Arms.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(Arms::encode).decoder(Arms::decode).consumerMainThread(Arms::handle).add();
+        channel.messageBuilder(ArmMove.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(ArmMove::encode).decoder(ArmMove::decode).consumerMainThread(ArmMove::handle).add();
         return id;
     }
 
@@ -382,6 +386,43 @@ public final class RinnePackets {
 
         void handle(Supplier<NetworkEvent.Context> context) {
             client(context, () -> () -> com.noirm.client.rinnegan.DoorCrossing.start(this));
+        }
+    }
+
+    /** Somebody's four other arms ({@link RinneArms}): out or folded, the life left in each, and what each holds. */
+    public record Arms(int body, boolean out, int[] life, List<net.minecraft.world.item.ItemStack> holds) {
+        void encode(FriendlyByteBuf buf) {
+            buf.writeVarInt(body);
+            buf.writeBoolean(out);
+            buf.writeVarIntArray(life);
+            buf.writeCollection(holds, FriendlyByteBuf::writeItem);
+        }
+
+        static Arms decode(FriendlyByteBuf buf) {
+            return new Arms(buf.readVarInt(), buf.readBoolean(), buf.readVarIntArray(8), buf.readList(FriendlyByteBuf::readItem));
+        }
+
+        void handle(Supplier<NetworkEvent.Context> context) {
+            client(context, () -> () -> com.noirm.client.rinnegan.ArmsView.accept(this));
+        }
+    }
+
+    /** One of those arms (or all, -1, or a number of its own) does something ({@link RinneArms.Move}). */
+    public record ArmMove(int body, int arm, int what, int target, Vec3 at) {
+        void encode(FriendlyByteBuf buf) {
+            buf.writeVarInt(body);
+            buf.writeShort(arm);
+            buf.writeByte(what);
+            buf.writeVarInt(target);
+            writeVec(buf, at);
+        }
+
+        static ArmMove decode(FriendlyByteBuf buf) {
+            return new ArmMove(buf.readVarInt(), buf.readShort(), buf.readByte(), buf.readVarInt(), readVec(buf));
+        }
+
+        void handle(Supplier<NetworkEvent.Context> context) {
+            client(context, () -> () -> com.noirm.client.rinnegan.ArmsView.move(this));
         }
     }
 
