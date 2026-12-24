@@ -140,7 +140,7 @@ public final class Insight {
 
     private static void readLips(ServerPlayer reader) {
         List<SparringNinja> far = reader.level().getEntitiesOfClass(SparringNinja.class, reader.getBoundingBox().inflate(LIPS_MAX),
-                n -> n.isAlive() && !(n instanceof com.noirm.entity.ShadowClone)
+                n -> n.isAlive() && !(n instanceof com.noirm.entity.ShadowClone) && !com.noirm.rinnegan.RinneNpcs.ownWords(n)
                         && n.distanceTo(reader) >= LIPS_MIN && n.distanceTo(reader) <= LIPS_MAX && Sharingan.isWatching(reader, n));
         if (far.isEmpty()) {
             return;

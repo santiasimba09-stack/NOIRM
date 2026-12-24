@@ -288,6 +288,7 @@ public final class RinneFate extends SavedData {
         SparringNinja ninja = com.noirm.clanlife.ClanPeople.make(level, clan, at, strength);
         if (ninja != null) {
             ninja.getPersistentData().putBoolean("NoirmRinneganRolled", true);
+            ninja.getPersistentData().putBoolean(RinneNpcs.OWN_WORDS, true);
             if (name != null) {
                 ninja.setCustomName(Component.literal(name));
                 ninja.setCustomNameVisible(true);

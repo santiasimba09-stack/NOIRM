@@ -361,8 +361,8 @@ public final class RinneArts {
         if (ticks % 16 == 3) { // the dust is the first to run
             Rinnegan.ripple(level, ground(player), 2f, 12f + 0.5f * reach, 34, 0.25f + 0.35f * share, 0.8f, 0xB9A98C, RinnePackets.Ripple.FLAT | RinnePackets.Ripple.DUST);
         }
-        if (ticks == whole - 22) { // and then not a sound
-            Rinnegan.near(level, player.position(), Math.max(70, reach), new RinnePackets.Omen(RinnePackets.Omen.SILENCE, 24, ""));
+        if (ticks == whole - 20) { // and then not a sound, for one whole second
+            Rinnegan.near(level, player.position(), Math.max(70, reach), new RinnePackets.Omen(RinnePackets.Omen.SILENCE, 26, ""));
         }
     }
 
@@ -498,6 +498,7 @@ public final class RinneArts {
             Rinnegan.ripple(level, heart, 0.5f, reach * 1.6f, 30 + Math.round(22 * great), 1.5f, 2.2f + 3.2f * great, color, 0);
             Rinnegan.ripple(level, at, 1f, reach * 1.2f, 40 + Math.round(34 * great), 1.1f, 1.6f + 1.6f * great, color, RinnePackets.Ripple.FLAT | RinnePackets.Ripple.DUST);
             Rinnegan.ripple(level, heart, 0.2f, reach * 2.6f, 70 + Math.round(30 * great), 0.7f, 6f, 0xE8E0FF, 0);
+            Rinnegan.near(level, at, reach * 2, new RinnePackets.Omen(RinnePackets.Omen.SILENCE, 0, "")); // (it is over with the blow, not a moment later)
             sound(level, at, NoirmSounds.RINNE_GREAT_PUSH.get(), 4f + 4f * great, 1f);
             Vfx.quake(level, at, 0.6f + 1.2f * great, reach * 2);
         } else {

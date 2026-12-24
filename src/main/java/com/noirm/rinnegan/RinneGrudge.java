@@ -67,10 +67,17 @@ public final class RinneGrudge {
         RinneFate.leaves(level, ninja);
     }
 
+    /** For the command: nobody hates them yet, so somebody they never met does. */
+    static boolean now(ServerPlayer player) {
+        ServerLevel level = player.serverLevel();
+        SparringNinja ninja = RinneFate.somebody(level, player.blockPosition(), 60 + level.random.nextInt(30), null, com.noirm.bounty.BingoBook.name(level.random), player);
+        return ninja != null && comes(player, WheelDead.page(level, ninja, null).save());
+    }
+
     /** The day. */
     static boolean comes(ServerPlayer player, CompoundTag with) {
         ServerLevel level = player.serverLevel();
-        BlockPos spot = RinneFate.spot(level, player.blockPosition(), level.random, 18, 30);
+        BlockPos front = RinneFate.before(player, 16, 0), spot = front != null ? front : RinneFate.spot(level, player.blockPosition(), level.random, 18, 30);
         if (spot == null) {
             return false;
         }

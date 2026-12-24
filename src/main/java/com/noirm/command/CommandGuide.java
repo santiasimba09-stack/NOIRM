@@ -392,6 +392,7 @@ public final class CommandGuide {
                 .add("intensity", "/noirm vfx intensity <low|high|insane>", "/noirm vfx intensity insane", false)
                 .add("distance", "/noirm vfx distance <8-256>", "/noirm vfx distance 64", false)
                 .add("eyes", "/noirm vfx eyes <true|false>", "/noirm vfx eyes false", false)
+                .add("power_music", "/noirm vfx power_music <0-100>", "/noirm vfx power_music 60", false)
                 .add("great_outside", "/noirm vfx great_outside <true|false>", "/noirm vfx great_outside true", false)
                 .add("eye_volume", "/noirm vfx eye_volume <0-100>", "/noirm vfx eye_volume 50", false)
                 .add("dark_view", "/noirm vfx dark_view <0-100>", "/noirm vfx dark_view 70", false)

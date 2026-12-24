@@ -10437,5 +10437,13 @@
   "command.noirm.rinnegan.comes": "Ya viene: %s.",
   "command.noirm.rinnegan.comes.none": "No tiene motivo para venir (o aquí no hay sitio).",
   "command.noirm.rinnegan.comes.no_village": "Para eso hay que estar dentro de una aldea.",
-  "help.noirm.eyes.rinnegan_comes": "Alguien que el mundo te enviaría algún día viene ahora: un retador, un ladrón, Madara, cazadores, una aldea y quien la dirige."
+  "help.noirm.eyes.rinnegan_comes": "Alguien que el mundo te enviaría algún día viene ahora: un retador, un ladrón, Madara, cazadores, una aldea y quien la dirige.",
+  "help.noirm.vfx.power_music": "Qué tan fuerte suenan los tambores y la voz grave de los grandes poderes (0: nada).",
+  "subtitles.noirm.rinne.drum": "Un gran tambor",
+  "subtitles.noirm.rinne.drum_small": "Un tambor responde",
+  "subtitles.noirm.rinne.voice": "Alguien canta, muy grave",
+  "message.noirm.rinnegan.lake": "Algo cayó en el lago. Nada cayó en el lago.",
+  "crew.noirm.rings.lake.0": "¿Tú también lo ves? Dime que tú también lo ves.",
+  "crew.noirm.rings.lake.1": "Los lagos no miran a la gente.",
+  "crew.noirm.rings.lake.2": "Nadie se acerca al agua. Nadie."
 }

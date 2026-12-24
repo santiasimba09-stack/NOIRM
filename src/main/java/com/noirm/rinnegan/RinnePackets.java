@@ -191,6 +191,8 @@ public final class RinnePackets {
 
         /** The sky is as dark as night for {@code number} ticks, at noon (0: it is over). */
         public static final int DARK = 10;
+        /** A whole lake turns into an eye for {@code number} ticks ({@code name}: x y z and how wide; {@link RinneSigns#lake}). */
+        public static final int LAKE = 11;
 
         void encode(FriendlyByteBuf buf) {
             buf.writeByte(what);

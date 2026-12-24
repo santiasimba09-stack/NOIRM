@@ -59,12 +59,12 @@ public final class VfxSettings {
     private static ForgeConfigSpec.EnumValue<Intensity> INTENSITY;
     private static ForgeConfigSpec.IntValue DISTANCE;
     private static ForgeConfigSpec.BooleanValue EYE_ICONS, GREAT_FROM_OUTSIDE;
-    private static ForgeConfigSpec.IntValue EYE_VOLUME, DARK_VIEW;
+    private static ForgeConfigSpec.IntValue EYE_VOLUME, DARK_VIEW, POWER_MUSIC;
 
     private static volatile Intensity intensity = Intensity.HIGH;
     private static volatile int distance = DEFAULT_DISTANCE;
     private static volatile boolean eyeIcons = true, greatFromOutside;
-    private static volatile int eyeVolume = 100, darkView = 100;
+    private static volatile int eyeVolume = 100, darkView = 100, powerMusic = 100;
 
     private VfxSettings() {}
 
@@ -80,6 +80,8 @@ public final class VfxSettings {
                 .defineInRange("eyeVolume", 100, 0, 100);
         DARK_VIEW = builder.comment("How dark the world goes while the Byakugan's focus is held, in percent (tired eyes: lower it).")
                 .defineInRange("byakuganDark", 100, 0, 100);
+        POWER_MUSIC = builder.comment("How loud the drums and the low voice are under a great push, a moon and Utsuro, in percent (0: none).")
+                .defineInRange("powerMusic", 100, 0, 100);
     }
 
     public static void read() {
@@ -92,6 +94,7 @@ public final class VfxSettings {
         greatFromOutside = GREAT_FROM_OUTSIDE.get();
         eyeVolume = EYE_VOLUME.get();
         darkView = DARK_VIEW.get();
+        powerMusic = POWER_MUSIC.get();
     }
 
     public static Intensity intensity() {
@@ -120,6 +123,11 @@ public final class VfxSettings {
     /** How loud the eyes are, 0–100. */
     public static int eyeVolume() {
         return eyeVolume;
+    }
+
+    /** How loud the music of the great powers is, 0–100. */
+    public static int powerMusic() {
+        return powerMusic;
     }
 
     /** How dark the Byakugan's focused view is, 0–100. */
@@ -158,6 +166,10 @@ public final class VfxSettings {
                 case "eye_volume" -> {
                     eyeVolume = Math.max(0, Math.min(100, Integer.parseInt(value)));
                     quietly(() -> EYE_VOLUME.set(eyeVolume));
+                }
+                case "power_music" -> {
+                    powerMusic = Math.max(0, Math.min(100, Integer.parseInt(value)));
+                    quietly(() -> POWER_MUSIC.set(powerMusic));
                 }
                 case "dark_view" -> {
                     darkView = Math.max(0, Math.min(100, Integer.parseInt(value)));

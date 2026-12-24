@@ -118,6 +118,25 @@ public final class LiftView {
         return false;
     }
 
+    /** A push that gathers somewhere: for how many ticks things have hung there, and how far from the ear it is. */
+    record Gathering(int age, double far) {}
+
+    /** The nearest of them, or null. */
+    static Gathering gathering(Vec3 ear) {
+        Piece best = null;
+        double far = 0;
+        for (Piece piece : PIECES) {
+            if (piece.way == Way.HANGS) {
+                double d = piece.middle.distanceTo(ear);
+                if (best == null || (best.whose == piece.whose ? piece.age > best.age : d < far)) {
+                    best = piece;
+                    far = d;
+                }
+            }
+        }
+        return best == null ? null : new Gathering(best.age, far);
+    }
+
     private static int light(ClientLevel level, Vec3 at) {
         BlockPos pos = BlockPos.containing(at);
         return LevelRenderer.getLightColor(level, pos.atY(Math.max(pos.getY(), level.getHeight(Heightmap.Types.MOTION_BLOCKING, pos.getX(), pos.getZ()) + 1)));

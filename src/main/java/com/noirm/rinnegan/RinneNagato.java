@@ -26,6 +26,7 @@ import java.util.List;
  * Nagato talks first (docs/WAVE_RINNEGAN_2.md, answers 80 and 81). He wants to know what somebody who came all this way knows about pain. What you say, and what
  * you have done, decides how it ends: his six get up; or you stay with him for five days; or he does one good thing with those eyes, and it is the last one.
  */
+@net.minecraftforge.fml.common.Mod.EventBusSubscriber(modid = com.noirm.Noirm.MOD_ID)
 public final class RinneNagato {
     /** In his own data: how far this has got, with whom, and until which day somebody stays. */
     private static final String STATE = "NoirmNagato", WITH = "NoirmNagatoWith", UNTIL = "NoirmNagatoUntil";
@@ -64,6 +65,15 @@ public final class RinneNagato {
             RinneClock.later(level, 24, () -> first(level, player, he));
         }
         return true;
+    }
+
+    /** Nothing that walks by gets between two people who are talking. */
+    @net.minecraftforge.eventbus.api.SubscribeEvent
+    public static void noInterruption(net.minecraftforge.event.entity.living.LivingAttackEvent event) {
+        if (event.getEntity() instanceof SparringNinja he && !he.level().isClientSide && RinneNpcs.has(he) && RinneNpcs.kind(he) == RinneNpcs.Kind.NAGATO && own(he).getInt(STATE) < FIGHTS
+                && !(event.getSource().getEntity() instanceof Player) && !event.getSource().is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)) {
+            event.setCanceled(true);
+        }
     }
 
     private static boolean gone(ServerPlayer player, SparringNinja he) {

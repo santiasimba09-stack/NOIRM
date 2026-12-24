@@ -8,7 +8,7 @@ import java.util.List;
 public final class RinneCalls {
     public enum Answer { COMES, NO_VILLAGE, NO_REASON }
 
-    public static final List<String> WHO = List.of("challenger", "grudge", "thief", "madara", "sage", "hunters", "leader", "tribute", "shrine", "tales", "children");
+    public static final List<String> WHO = List.of("challenger", "grudge", "thief", "madara", "sage", "hunters", "leader", "tribute", "shrine", "tales", "children", "lake");
 
     private RinneCalls() {}
 
@@ -23,13 +23,14 @@ public final class RinneCalls {
         }
         boolean comes = switch (who) {
             case "challenger" -> RinneFate.now(player, RinneFate.Guest.CHALLENGER);
-            case "grudge" -> RinneFate.now(player, RinneFate.Guest.GRUDGE);
+            case "grudge" -> RinneFate.now(player, RinneFate.Guest.GRUDGE) || RinneGrudge.now(player);
             case "thief" -> RinneFate.now(player, RinneFate.Guest.THIEF);
             case "madara" -> RinneFate.now(player, RinneFate.Guest.MADARA);
             case "sage" -> RinneFate.now(player, RinneFate.Guest.SAGE);
             case "hunters" -> (RinneReckoning.of(player.server).hunted(player.getUUID()) != null || RinneReckoning.wrong(player) != null) && RinneFate.now(player, RinneFate.Guest.HUNTERS);
             case "leader" -> RinneReckoning.meetNow(player);
             case "tribute" -> RinneReckoning.fearNow(player) && RinneFate.now(player, RinneFate.Guest.TRIBUTE);
+            case "lake" -> RinneSigns.lake(player);
             case "shrine" -> RinneShrine.now(player);
             case "tales" -> RinneGossip.overhears(player);
             case "children" -> RinneGossip.play(player, village);

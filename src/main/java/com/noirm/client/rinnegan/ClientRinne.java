@@ -133,6 +133,7 @@ public final class ClientRinne {
             case RinnePackets.Omen.QUIET -> QuietScreen.hush(omen.number());
             case RinnePackets.Omen.VOYAGE -> MoonSky.voyage(omen.number(), omen.name().equals("up"));
             case RinnePackets.Omen.SAGE -> SageScene.open(omen.number() == 1, omen.name().isEmpty() ? 0 : Integer.parseInt(omen.name()));
+            case RinnePackets.Omen.LAKE -> LakeSign.accept(omen.number(), omen.name());
             case RinnePackets.Omen.DARK -> RinneSky.dark(omen.number());
             default -> { }
         }
@@ -140,7 +141,10 @@ public final class ClientRinne {
 
     /** Not a sound for {@code ticks}. */
     static void still(int ticks) {
-        still = Math.max(still, ticks);
+        still = ticks <= 0 ? 0 : Math.max(still, ticks);
+        if (ticks <= 0) {
+            quiet(Minecraft.getInstance(), (1f - PowerMusic.under() * hush) * (1f - muffled)); // now, so that nothing of what comes is cut off
+        }
     }
 
     /** Nothing at all is heard right now. */
@@ -215,7 +219,7 @@ public final class ClientRinne {
         if (still > 0) {
             still--;
         }
-        quiet(mc, still > 0 ? 0f : (1f - 0.88f * hush) * (1f - muffled));
+        quiet(mc, still > 0 ? 0f : (1f - PowerMusic.under() * hush) * (1f - muffled));
     }
 
     /** The camera steps back for a great art, for those who asked for it ({@code /noirm vfx great_outside true}), and forward again after it. */

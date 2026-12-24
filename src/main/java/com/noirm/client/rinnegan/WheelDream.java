@@ -101,8 +101,9 @@ public final class WheelDream {
                     Theme.alpha(Theme.mix(0xFF1C1628, PAPER, 0.08f + 0.88f * lit), 1f), in);
             if (seen) {
                 float come = i < picture || now > 0 && i == before ? 1f : Mth.clamp((u - 0.24f) / 0.30f, 0f, 1f);
-                float size = r * 0.37f;
-                picture(g, i, cx + Mth.cos(mid) * r * 0.805f, cy + Mth.sin(mid) * r * 0.805f, size, mid + Mth.HALF_PI, come, in * (0.25f + 0.75f * lit), who(i).isEmpty() ? INK : YOURS);
+                float front = i == picture ? Anim.easeInOutCubic(Mth.clamp((u - 0.26f) / 0.2f, 0f, 1f)) * (1 - Anim.easeInOutCubic(Mth.clamp((u - 0.93f) / 0.07f, 0f, 1f))) : 0f; // it leans out of the wheel
+                float size = r * (0.37f + 0.10f * front), at = 0.805f + 0.055f * front;
+                picture(g, i, cx + Mth.cos(mid) * r * at, cy + Mth.sin(mid) * r * at, size, mid + Mth.HALF_PI, come, in * (0.25f + 0.75f * lit), who(i).isEmpty() ? INK : YOURS, i == picture ? 1f : 0f);
             }
         }
         for (int k = 0; k < 3; k++) {
@@ -148,28 +149,138 @@ public final class WheelDream {
 
     /** One picture, drawn from left to right as a brush would, {@code come} 0-1. */
     static void picture(GuiGraphics g, int which, float cx, float cy, float size, float turn, float come, float alpha, int ink) {
+        picture(g, which, cx, cy, size, turn, come, alpha, ink, 0f);
+    }
+
+    /** {@code alive} 0-1: what is painted moves, the way somebody would have drawn it eight times over. */
+    static void picture(GuiGraphics g, int which, float cx, float cy, float size, float turn, float come, float alpha, int ink, float alive) {
         if (come <= 0f || alpha <= 0.02f) {
             return;
         }
+        int cells = alive > 0f ? CELLS : 24;
+        float s = size / 2f, edge = come * (cells + 7f), t = Anim.now() % 1_000_000L / 1000f;
+        float r = (ink >> 16 & 255) / 255f, gr = (ink >> 8 & 255) / 255f, b = (ink & 255) / 255f;
+        float u0 = which % 4 / 4f, v0 = which / 4 / 3f;
         g.pose().pushPose();
         g.pose().translate(cx, cy, 0);
         g.pose().mulPose(com.mojang.math.Axis.ZP.rotation(turn));
-        float s = size / 256f;
-        g.pose().scale(s, s, 1f);
+        org.joml.Matrix4f m = g.pose().last().pose();
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
-        float r = (ink >> 16 & 255) / 255f, gr = (ink >> 8 & 255) / 255f, b = (ink & 255) / 255f;
-        int columns = 32, wide = 256 / columns;
-        float edge = come * (columns + 9);
-        for (int i = 0; i < columns; i++) {
-            float a = Mth.clamp((edge - i) / 9f, 0f, 1f) * alpha;
-            if (a > 0.01f) {
-                g.setColor(r, gr, b, a);
-                g.blit(PICTURES, -128 + i * wide, -128, which % 4 * 256 + i * wide, which / 4 * 256, wide, 256, 1024, 768);
+        RenderSystem.disableCull();
+        RenderSystem.setShaderTexture(0, PICTURES);
+        RenderSystem.setShader(net.minecraft.client.renderer.GameRenderer::getPositionTexColorShader);
+        com.mojang.blaze3d.vertex.BufferBuilder out = com.mojang.blaze3d.vertex.Tesselator.getInstance().getBuilder();
+        out.begin(com.mojang.blaze3d.vertex.VertexFormat.Mode.QUADS, com.mojang.blaze3d.vertex.DefaultVertexFormat.POSITION_TEX_COLOR);
+        int rows = alive > 0f ? cells : 1;
+        float[] p = new float[2];
+        for (int i = 0; i < cells; i++) {
+            float left = Mth.clamp((edge - i) / 7f, 0f, 1f) * alpha, right = Mth.clamp((edge - i - 1) / 7f, 0f, 1f) * alpha;
+            if (left <= 0.01f) {
+                break;
+            }
+            for (int j = 0; j < rows; j++) {
+                for (int k = 0; k < 4; k++) {
+                    int ix = i + (k == 2 || k == 3 ? 1 : 0), iy = j + (k == 1 || k == 2 ? 1 : 0);
+                    float x = 2f * ix / cells - 1, y = 2f * iy / rows - 1;
+                    p[0] = x;
+                    p[1] = y;
+                    if (alive > 0f) {
+                        moves(which, x, y, t, p);
+                        p[0] = Mth.lerp(alive, x, p[0]);
+                        p[1] = Mth.lerp(alive, y, p[1]);
+                    }
+                    // (a hair inside its square, or the picture beside it would show at the edge)
+                    float u = u0 + Mth.lerp(ix / (float) cells, 0.002f, 0.248f), v = v0 + Mth.lerp(iy / (float) rows, 0.003f, 0.330f);
+                    out.vertex(m, p[0] * s, p[1] * s, 0).uv(u, v).color(r, gr, b, ix == i ? left : right).endVertex();
+                }
             }
         }
-        g.setColor(1f, 1f, 1f, 1f);
+        com.mojang.blaze3d.vertex.BufferUploader.drawWithShader(out.end());
+        RenderSystem.enableCull();
         g.pose().popPose();
+    }
+
+    private static final int CELLS = 28;
+
+    /** What each of the twelve does. {@code x} and {@code y} are -1 to 1, y down; {@code to} is where that point goes. */
+    private static void moves(int which, float x, float y, float t, float[] to) {
+        float up = Mth.clamp((0.75f - y) / 1.5f, 0f, 1f); // 0 at its feet, 1 over its head
+        switch (which) {
+            case 0 -> { // the blind walker leans on the stick, and goes on
+                float step = Mth.sin(t * 2.6f);
+                to[0] += 0.07f * step * up * up;
+                to[1] += 0.035f * Math.abs(Mth.cos(t * 2.6f)) * -(up > 0.02f ? 1 : 0) * Mth.clamp(up * 5, 0, 1);
+            }
+            case 1 -> { // the wheel turns under the pot, and the steam goes up
+                float pot = Mth.clamp(1.1f - Math.abs(x) * 1.6f, 0f, 1f) * Mth.clamp((y + 0.35f) * 5, 0f, 1f);
+                to[0] += x * 0.09f * Mth.sin(t * 5.2f + y * 4) * pot;
+                to[0] += y < -0.3f ? 0.07f * Mth.sin(t * 2.4f + y * 7) * Mth.clamp((-0.3f - y) * 3, 0, 1) : 0;
+            }
+            case 2 -> { // it swings
+                float hangs = Mth.clamp((y + 0.62f) * 2.2f, 0f, 1f);
+                turned(to, -0.1f, -0.72f, 0.20f * Mth.sin(t * 2.1f) * hangs * hangs);
+            }
+            case 3 -> { // the boat rocks, and the water runs the other way
+                float boat = Mth.clamp((0.62f - y) * 6, 0f, 1f);
+                turned(to, 0f, 0.45f, 0.075f * Mth.sin(t * 1.5f) * boat);
+                to[1] += 0.035f * Mth.sin(t * 1.5f + 1) * boat;
+                to[0] += (1 - boat) * 0.06f * Mth.sin(t * 1.9f + y * 9);
+            }
+            case 4 -> { // a wind goes round the house
+                to[0] += 0.035f * Mth.sin(t * 1.7f + y * 3) * up * up;
+                to[0] += x > 0.65f ? 0.10f * Mth.sin(t * 2.9f) * Mth.clamp((x - 0.65f) * 6, 0, 1) * Mth.clamp((0.8f - y) * 2, 0, 1) : 0;
+            }
+            case 5 -> { // they nearly touch
+                float near = 0.5f - 0.5f * Mth.cos(t * 1.1f);
+                to[0] -= Math.signum(x) * 0.045f * near * up * Mth.clamp(Math.abs(x) * 7, 0, 1);
+                to[1] += 0.015f * Mth.sin(t * 1.1f);
+            }
+            case 6 -> { // it blinks; the arrow still shakes
+                float shut = (float) Math.pow(Math.max(0, Mth.sin(t * 1.25f)), 26);
+                boolean arrow = x > 0.15f && y < -0.25f;
+                to[1] = arrow ? y : Mth.lerp(shut * Mth.clamp(1.25f - Math.abs(y), 0, 1), y, 0.06f);
+                to[0] += arrow ? 0.014f * Mth.sin(t * 31) * Mth.clamp((x - 0.15f) * 3, 0, 1) : 0;
+                to[1] += y > 0.55f ? 0.12f * (t * 0.7f % 1f) * Mth.clamp((y - 0.55f) * 6, 0, 1) : 0;
+            }
+            case 7 -> { // the bowl goes to the mouth, and comes back
+                float arm = Mth.clamp((-0.10f - x) * 3.5f, 0, 1) * Mth.clamp((0.25f - y) * 4, 0, 1), lifts = 0.5f - 0.5f * Mth.cos(t * 1.6f);
+                to[0] += 0.09f * lifts * arm;
+                to[1] -= 0.10f * lifts * arm;
+                to[0] -= 0.03f * lifts * up * (1 - arm);
+            }
+            case 8 -> { // the hand pulls; the branch gives a little, and not more
+                float pulls = (0.5f - 0.5f * Mth.cos(t * 1.8f)), hand = Mth.clamp((y + 0.62f) * 2.4f, 0, 1) * Mth.clamp(1.3f - Math.abs(x - 0.15f) * 1.5f, 0, 1);
+                to[1] += 0.10f * pulls * hand + 0.05f * pulls * Mth.clamp(1 - Math.abs(x), 0, 1) * (1 - hand);
+            }
+            case 9 -> { // somebody turns over in there
+                float knock = (float) Math.pow(Math.max(0, Mth.sin(t * 1.3f)), 8);
+                turned(to, 0f, 0.75f, 0.05f * Mth.sin(t * 17) * knock);
+                float in = Mth.clamp(1 - (float) Mth.length(x, y - 0.22f) / 0.36f, 0, 1);
+                turned(to, 0f, 0.22f, 0.5f * Mth.sin(t * 0.8f) * in);
+            }
+            case 10 -> { // it breathes, and the light with it
+                float far = (float) Mth.length(x, y + 0.40f), breath = Mth.sin(t * 1.9f);
+                float light = Mth.clamp((far - 0.36f) * 6, 0, 1) * Mth.clamp((0.1f - y) * 4, 0, 1);
+                to[0] += x * (0.10f * breath * light + 0.03f * breath * (1 - light));
+                to[1] += (y + 0.40f) * 0.10f * breath * light - 0.03f * breath * (1 - light) * Mth.clamp(1.2f - Math.abs(x) * 2, 0, 1);
+            }
+            default -> { // they walk; what they carry swings; the moon stays where it is
+                float walk = Mth.clamp((y + 0.52f) * 6, 0, 1) * Mth.clamp((0.70f - y) * 6, 0, 1), step = t * 3.1f + (x > 0 ? 1.4f : 0);
+                to[1] -= 0.045f * Math.abs(Mth.sin(step)) * walk;
+                to[0] += 0.035f * Mth.sin(step) * walk;
+            }
+        }
+        // and the ink itself is never drawn twice alike
+        int drawn = (int) (t * 7), n = Math.round(x * 97) * 31 + Math.round(y * 89) * 17 + drawn * 131;
+        to[0] += (Math.floorMod(n * 7919, 200) / 100f - 1) * 0.005f;
+        to[1] += (Math.floorMod(n * 104729, 200) / 100f - 1) * 0.005f;
+    }
+
+    private static void turned(float[] to, float ox, float oy, float angle) {
+        float x = to[0] - ox, y = to[1] - oy, c = Mth.cos(angle), s = Mth.sin(angle);
+        to[0] = ox + x * c - y * s;
+        to[1] = oy + x * s + y * c;
     }
 
     @Mod.EventBusSubscriber(modid = Noirm.MOD_ID, bus = Mod.EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)

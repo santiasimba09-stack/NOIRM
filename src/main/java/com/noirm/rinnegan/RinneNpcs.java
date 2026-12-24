@@ -98,6 +98,9 @@ public final class RinneNpcs {
         boolean six, moon, star, stands;
     }
 
+    /** In the data of a body that came with its own words. */
+    static final String OWN_WORDS = "noirm_own_words";
+
     private static final Map<LivingEntity, Mind> MINDS = Rinnegan.bodies();
 
     private RinneNpcs() {}
@@ -106,6 +109,11 @@ public final class RinneNpcs {
 
     public static boolean has(LivingEntity body) {
         return body instanceof SparringNinja && body.getPersistentData().contains(TAG);
+    }
+
+    /** Somebody who came with their own words (an owner of the rings with a name, a visitor of {@link RinneFate}): no everyday lines from them. */
+    public static boolean ownWords(LivingEntity body) {
+        return has(body) && kind(body) != Kind.WILD && kind(body) != Kind.CREW || body.getPersistentData().getBoolean(OWN_WORDS);
     }
 
     public static Kind kind(LivingEntity body) {

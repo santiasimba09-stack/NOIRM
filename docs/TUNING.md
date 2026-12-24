@@ -460,6 +460,7 @@ editing the JSON is fine for trying a number.
 | When a Susanoo breaks blocks | `config/noirm-common.toml` → `eyes.susanooBreaks` | `never`; `whole` (once it stands on legs it walks through trees and houses, and its blade cuts the ground); `always` (its heaviest blows from the start). It all grows back | whole | config file |
 | Does black fire creep over blocks | `config/noirm-common.toml` → `eyes.amaterasuSpreads` | `always`, `singleplayer` or `never` | singleplayer | config file |
 | How long Kotoamatsukami rests | `config/noirm-common.toml` → `eyes.kotoamatsukamiRestDays` | Minecraft days between two uses | 365 | config file |
+| Music of the great powers | `config/noirm-client.toml` → `powerMusic`, or `/noirm vfx power_music <0-100>` | The deep drums and the low voice under a great push, a moon and Utsuro (0: none) | 100 | in game |
 | How loud the eyes are | `config/noirm-client.toml` → `eyeVolume`, or `/noirm vfx eye_volume <0-100>`, or the Eyes screen | Opening, closing, the eye arts and the heartbeat, next to other sounds | 100 | in game |
 | Each eye power's numbers | `data/noirm/jutsu/mangekyo/<power>.json` | Chakra, cooldown, range, damage, how long it lasts | per file | tuning data pack, `/reload` |
 | What Susanoo stops, costs and holds | constants at the top of `dojutsu/Susanoo.java` | Damage taken by stage, its strength, chakra a second, XP per stage, clash losses | 45/30/15%; 60/140/260; 3/5/7; 150/600; 95 | code (ask Claude) |

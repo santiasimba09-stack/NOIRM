@@ -58,7 +58,9 @@ ATTENUATION = {
     "ui.rank_up": 16,
 }
 # Long files stream from disk instead of sitting in memory.
-STREAM = {"ambient.village", "ambient.sanctuary"}
+STREAM = {"ambient.village", "ambient.sanctuary", "rinne.voice"}
+# These are ready before anybody asks for them: read from the disk only when they are played, a long file starts up to half a second late.
+PRELOAD = {"rinne.great_push", "rinne.push", "rinne.open", "rinne.bell_strike", "rinne.drum", "rinne.drum_small", "rinne.star_blast", "rinne.moon", "rinne.husk"}
 SAMPLE_PICKS = ["seal.complete", "chakra.release", "combat.hit_heavy", "weapon.clash", "nature.fire_roar",
                 "nature.lightning_snap", "nature.yin_swell", "big.impact", "ui.rank_up", "ambient.village"]
 
@@ -187,6 +189,8 @@ def sounds_json(variants_of):
                     break
             if event in STREAM:
                 e["stream"] = True
+            if event in PRELOAD:
+                e["preload"] = True
             entries.append(e if len(e) > 1 else e["name"])
         data[event] = {"subtitle": f"subtitles.noirm.{event}", "sounds": entries}
     return data

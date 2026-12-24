@@ -10437,5 +10437,13 @@
   "command.noirm.rinnegan.comes": "They are on their way: %s.",
   "command.noirm.rinnegan.comes.none": "They have no reason to come (or there is no place for it here).",
   "command.noirm.rinnegan.comes.no_village": "Stand inside a village for that.",
-  "help.noirm.eyes.rinnegan_comes": "Somebody the world would send you some day comes now: a challenger, a thief, Madara, hunters, a village and its leader."
+  "help.noirm.eyes.rinnegan_comes": "Somebody the world would send you some day comes now: a challenger, a thief, Madara, hunters, a village and its leader.",
+  "help.noirm.vfx.power_music": "How loud the drums and the low voice under the great powers are (0: none).",
+  "subtitles.noirm.rinne.drum": "A great drum",
+  "subtitles.noirm.rinne.drum_small": "A drum answers",
+  "subtitles.noirm.rinne.voice": "Somebody sings, very low",
+  "message.noirm.rinnegan.lake": "Something fell into the lake. Nothing fell into the lake.",
+  "crew.noirm.rings.lake.0": "Do you see that too? Tell me you see that too.",
+  "crew.noirm.rings.lake.1": "Lakes don't look at people.",
+  "crew.noirm.rings.lake.2": "Nobody goes near the water. Nobody."
 }
