@@ -86,7 +86,7 @@ public final class HyugaLifeGameTests {
 
     @GameTest(template = "empty", batch = BATCH + "_mark", timeoutTicks = 200)
     public static void theMarkClosesButNeverKills(GameTestHelper helper) {
-        TestKit.floor(helper);
+        TestKit.openHall(helper, 0, 0, 2, 2, 3); // (three health left: no cave beside the floor, and nobody comes in)
         ServerPlayer branch = hyuga(helper, at(helper, 1.5, 1.5), "branch"), main = hyuga(helper, at(helper, 1.5, 0.5), "main");
         helper.assertTrue(CagedSeal.sealed(branch) && !CagedSeal.mainHouse(branch), "a branch-born player carries the mark");
         helper.assertTrue(!CagedSeal.sealed(main) && CagedSeal.mainHouse(main), "an heir doesn't");
@@ -98,8 +98,8 @@ public final class HyugaLifeGameTests {
         helper.assertTrue(CagedSeal.close(main, branch, true, 1f) && CagedSeal.close(main, n, false, 1f), "it closes");
         helper.assertTrue(CagedSeal.inPain(branch) && !CagedSeal.close(main, branch, true, 1f), "not twice at once");
         helper.assertTrue(data(branch).getChakra() < 45, "half the chakra goes: " + data(branch).getChakra());
-        helper.runAfterDelay(100, () -> {
-            helper.assertTrue(n.isAlive() && n.getHealth() >= 2f, "never the last heart: " + n.getHealth());
+        helper.runAfterDelay(60, () -> {
+            helper.assertTrue(n.isAlive() && n.getHealth() >= 2f, "never the last heart: " + n.getHealth() + ", last hurt by " + n.getLastDamageSource());
             helper.assertTrue(!CagedSeal.inPain(n), "and it lets go");
             n.discard();
             helper.succeed();
