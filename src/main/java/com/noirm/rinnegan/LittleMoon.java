@@ -77,6 +77,8 @@ public class LittleMoon extends Entity {
     private final List<Loose> loose = new ArrayList<>();
     private final ArrayDeque<BlockPos> slots = new ArrayDeque<>();
     private final ArrayDeque<Coming> coming = new ArrayDeque<>();
+    /** What was in the sky there before it: a cliff, a tower. That isn't part of it. */
+    private final java.util.Set<BlockPos> before = new java.util.HashSet<>();
     private int taken;
     /** Where the land is missing now. */
     private final List<BlockPos> left = new ArrayList<>();
@@ -258,7 +260,7 @@ public class LittleMoon extends Entity {
                 }
             }
             case FALL -> {
-                for (int i = 0, n = Mth.ceil(made.size() / 6f); i < n && !going.isEmpty(); i++) {
+                for (int i = 0, n = Mth.ceil(made.size() / 6f) + 8; i < n && !going.isEmpty(); i++) {
                     Destruction.lift(level, going.poll());
                 }
                 if (age % 3 == 0) {
@@ -311,6 +313,7 @@ public class LittleMoon extends Entity {
         // from the heart outward, a little ragged
         ball.sort(Comparator.comparingDouble(p -> Math.sqrt(p.distSqr(BlockPos.ZERO)) + Math.floorMod(p.hashCode() * 31, 100) / 100.0 * 1.3));
         ball.forEach(p -> slots.add(heart.offset(p)));
+        around(level, before::add);
         taken = 0;
         looseAt = 0;
         perTick = Math.max(6, Mth.ceil(slots.size() * 1.25f / (gathers() - 34)));
@@ -561,7 +564,29 @@ public class LittleMoon extends Entity {
                 what.add(state);
             }
         }
+        java.util.Set<BlockPos> ground = new java.util.HashSet<>(going);
+        around(level, pos -> { // snow that fell on it, what somebody built on it
+            if (!before.contains(pos) && !ground.contains(pos)) {
+                if (level.getBlockEntity(pos) != null) {
+                    level.destroyBlock(pos, true);
+                } else if (level.getBlockState(pos).getDestroySpeed(level, pos) >= 0) {
+                    going.add(pos);
+                }
+            }
+        });
         return new RinnePackets.Mass(getId(), where, what);
+    }
+
+    /** Every block that isn't air, where it hangs and a little farther. */
+    private void around(ServerLevel level, java.util.function.Consumer<BlockPos> each) {
+        BlockPos heart = BlockPos.containing(to());
+        float far = radius() + 3.5f;
+        int b = Mth.ceil(far);
+        for (BlockPos p : BlockPos.betweenClosed(heart.offset(-b, -b, -b), heart.offset(b, b, b))) {
+            if (p.distSqr(heart) <= far * far && !level.getBlockState(p).isAir()) {
+                each.accept(p.immutable());
+            }
+        }
     }
 
     /** Pieces of it, thrown every way. */

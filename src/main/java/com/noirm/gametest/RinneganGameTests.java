@@ -326,7 +326,47 @@ public final class RinneganGameTests {
             helper.assertTrue(called[0] == 1 && moon.isRemoved(), "still " + moon.phase());
             BlockPos heart = BlockPos.containing(moon.from());
             helper.assertTrue(BlockPos.betweenClosedStream(heart.offset(-9, -9, -9), heart.offset(9, 9, 9)).allMatch(p -> helper.getLevel().getBlockState(p).isAir()),
-                    "and leaves nothing hanging");
+                    "and leaves nothing hanging: " + left(helper, heart));
+            com.noirm.config.NoirmConfig.GREAT_SCARS_HEAL.reset();
+            heal(helper, 120);
+        });
+    }
+
+    /** What still hangs there. */
+    private static String left(GameTestHelper helper, BlockPos heart) {
+        return BlockPos.betweenClosedStream(heart.offset(-9, -9, -9), heart.offset(9, 9, 9)).filter(p -> !helper.getLevel().getBlockState(p).isAir()).limit(5)
+                .map(p -> helper.getLevel().getBlockState(p).getBlock().getDescriptionId() + " at " + p.subtract(heart).toShortString()).toList().toString();
+    }
+
+    @GameTest(template = "empty", batch = "noirm_rinne_moon_snow", timeoutTicks = 420)
+    public static void snowOnAMoonComesDownWithIt(GameTestHelper helper) {
+        TestKit.floor(helper);
+        net.minecraft.server.level.ServerLevel level = helper.getLevel();
+        ServerPlayer player = ringed(helper, RinneData.Eyes.BOTH, "senju");
+        com.noirm.config.NoirmConfig.GREAT_SCARS_HEAL.override(true);
+        LittleMoon moon = LittleMoon.call(player, helper.absoluteVec(new Vec3(1.5, 1, 1.5)), 0.4f);
+        BlockPos sky = BlockPos.containing(moon.to());
+        level.getServer().getCommands().performPrefixedCommand(level.getServer().createCommandSourceStack().withLevel(level).withSuppressedOutput(),
+                "fillbiome %d %d %d %d %d %d minecraft:snowy_plains".formatted(sky.getX() - 12, sky.getY() - 12, sky.getZ() - 12, sky.getX() + 12, sky.getY() + 14, sky.getZ() + 12));
+        helper.assertTrue(level.getBiome(sky).is(net.minecraft.world.level.biome.Biomes.SNOWY_PLAINS), "it is cold up there");
+        int[] snow = {0};
+        helper.onEachTick(() -> {
+            if (moon.phase() == LittleMoon.Phase.WHOLE && snow[0] == 0) { // it snows on it, as it does on any hill
+                for (int dx = -5; dx <= 5; dx++) {
+                    for (int dz = -5; dz <= 5; dz++) {
+                        BlockPos top = level.getHeightmapPos(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, sky.offset(dx, 0, dz));
+                        if (level.getBiome(sky).value().shouldSnow(level, top)) {
+                            level.setBlockAndUpdate(top, Blocks.SNOW.defaultBlockState());
+                            snow[0]++;
+                        }
+                    }
+                }
+                moon.bringDown(moon.to().subtract(0, 40, 0));
+            }
+        });
+        helper.succeedWhen(() -> {
+            helper.assertTrue(snow[0] > 20 && moon.isRemoved(), "still " + moon.phase() + " with " + snow[0] + " snow");
+            helper.assertTrue(left(helper, sky).equals("[]"), "nothing hangs there: " + left(helper, sky));
             com.noirm.config.NoirmConfig.GREAT_SCARS_HEAL.reset();
             heal(helper, 120);
         });

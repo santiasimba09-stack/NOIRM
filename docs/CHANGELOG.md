@@ -11,6 +11,8 @@ Every power played again in survival, in the streets of the Hidden Leaf. What we
 - **The path of the People** draws them to your hand from 16 blocks, and nobody slips out of it any more.
 - **Aiming forgives a little** for the pull, the People and trading places: near them is enough.
 - **Waking everybody who fell asks first:** it takes all your chakra, so it needs a second tap.
+- **Snow that fell on a moon** (or what somebody built on it) stayed in the sky when the moon came down. It comes down with it now. A test that failed by
+  chance on the build server showed it.
 - Only the fallen you look at shows a name (a dozen at once was a smear); when your chakra runs out you are told that the rings close; a door to a
   world you haven't been to says so.
 
