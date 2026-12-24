@@ -56,7 +56,15 @@ public final class RinneganCommand {
             use.then(Commands.literal(keys[which]).executes(ctx -> use(ctx.getSource(), key, 2))
                     .then(Commands.argument("ticks", IntegerArgumentType.integer(1, 600)).executes(ctx -> use(ctx.getSource(), key, IntegerArgumentType.getInteger(ctx, "ticks")))));
         }
-        event.getDispatcher().register(Commands.literal("noirm").then(root.then(cheats).then(path).then(use)
+        var beast = Commands.literal("beast").requires(s -> s.hasPermission(Cmd.CHEATS));
+        for (com.noirm.rinnegan.BeastKind kind : com.noirm.rinnegan.BeastKind.values()) {
+            beast.then(Commands.literal(kind.key()).executes(ctx -> {
+                ServerPlayer player = ctx.getSource().getPlayerOrException();
+                com.noirm.player.ShinobiCapability.get(player).ifPresent(data -> com.noirm.rinnegan.RinneBeasts.call(player, data, kind));
+                return 1;
+            }));
+        }
+        event.getDispatcher().register(Commands.literal("noirm").then(root.then(cheats).then(path).then(use).then(beast)
                 .then(Commands.literal("stir").requires(s -> s.hasPermission(Cmd.CHEATS)).executes(ctx -> stir(ctx.getSource())))
                 .then(Commands.literal("dream").requires(s -> s.hasPermission(Cmd.CHEATS))
                         .then(Commands.argument("night", IntegerArgumentType.integer(1, Rinnegan.NIGHTS.length)).executes(ctx ->

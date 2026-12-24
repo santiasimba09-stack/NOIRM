@@ -257,6 +257,8 @@ public final class PathWheel extends Screen implements NoirmStyled {
         private static final int RING = 5;
         /** Ticks it has been held for that, -1 not. */
         private static int ring = -1;
+        /** The same for the first key, on the paths that have more than one of something to call. */
+        private static int pick = -1;
 
         private PathKeys() {}
 
@@ -284,6 +286,18 @@ public final class PathWheel extends Screen implements NoirmStyled {
             if (BEGAN[which] == 2) {
                 TradeView.hold(down);
             }
+            if (BEGAN[which] == 0 && (pick >= 0 || down && picks())) {
+                if (down) {
+                    pick = 0;
+                } else {
+                    pick = -1;
+                    if (mc.screen == null) { // a tap: the one called last
+                        NoirmNetwork.sendToServer(new RinnePackets.Press(0, true));
+                        NoirmNetwork.sendToServer(new RinnePackets.Press(0, false));
+                    }
+                }
+                return;
+            }
             if (BEGAN[which] == 3 && ClientRinne.state().which() == RinneData.Eyes.ONE) {
                 if (down) {
                     ring = 0;
@@ -296,6 +310,10 @@ public final class PathWheel extends Screen implements NoirmStyled {
                 return;
             }
             NoirmNetwork.sendToServer(new RinnePackets.Press(BEGAN[which], down));
+        }
+
+        private static boolean picks() {
+            return ClientRinne.path() == com.noirm.rinnegan.RinnePath.ANIMAL;
         }
 
         private static void again(Minecraft mc) {
@@ -318,6 +336,10 @@ public final class PathWheel extends Screen implements NoirmStyled {
             boolean second = may && (clicked(SECOND) | SECOND.isDown()) && (DOWN[1] || ours(SECOND));
             key(mc, 0, first);
             key(mc, 1, second);
+            if (pick >= 0 && ++pick > RING) {
+                pick = -1;
+                mc.setScreen(new BeastWheel());
+            }
             if (ring >= 0 && ++ring > RING) {
                 ring = -1;
                 mc.setScreen(new DoorWheel());

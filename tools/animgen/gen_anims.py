@@ -891,6 +891,54 @@ for i in range(1, 9):
     beam.key(7 + i * 5, LEAN.add(torso=(1.6 * (-1) ** i, 0, 0, 0), body=dict(pos=(0.15 * (-1) ** i, 0, 0))))
 beam.key(60, NEUTRAL, "easeInOutSine")
 add(beam)
+# rinne_call: a palm laid on the floor, the other arm out behind: the rings run out from the hand.
+DOWN = NEUTRAL(torso=(38, 14, 0, 26), head=(-18, 0, 0), right_arm=(-52, 0, 8, 6), left_arm=(46, 0, -34, 14),
+               right_leg=(-78, 0, 6, 92), left_leg=(26, 0, -6, 74), body=dict(pos=(0, -6.6, 0)))
+call = Anim("rinne_call", 24)
+call.key(0, NEUTRAL)
+call.key(3, NEUTRAL.add(right_arm=(-150, 0, 14, 20), torso=(-10, -16, 0, 0), head=(-8, 0, 0)), "easeOutQuad")
+call.snapkey(6, DOWN, hold=7, strike=False)
+call.key(24, NEUTRAL, "easeInOutSine")
+add(call)
+# rinne_send: two fingers, thrown forward from the shoulder.
+send = Anim("rinne_send", 16)
+send.key(0, NEUTRAL)
+send.key(3, NEUTRAL.add(right_arm=(-70, 40, 0, 96), torso=(0, 24, 0, 0), head=(0, -20, 0)), "easeOutQuad")
+send.snapkey(5, NEUTRAL.add(right_arm=(-92, -14, 0, 2), left_arm=(18, 0, -16, 30), torso=(6, -22, 0, 0), head=(-2, 18, 0),
+                            right_leg=(-16, 0, 0, 12), left_leg=(14, 0, 0, 10)), hold=4, strike=False)
+send.key(16, NEUTRAL, "easeInOutSine")
+add(send)
+# rinne_far_sight: one hand before the face, and nobody at home behind it.
+AWAY = NEUTRAL(torso=(4, 0, 0, 4), head=(16, 0, 0), right_arm=(-58, -34, 0, 112), left_arm=(4, 0, -6, 8), right_leg=(0, 0, 4, 2), left_leg=(0, 0, -4, 2))
+away = Anim("rinne_far_sight", 40)
+away.key(0, NEUTRAL)
+away.key(5, AWAY, "easeOutQuad")
+away.key(20, AWAY.add(torso=(1.5, 0, 0, 0), head=(2, 0, 0)), "easeInOutSine")
+away.key(40, AWAY, "easeInOutSine")
+add(away)
+# rinne_bow: three bows, quick and small, one for each knock; then one hand comes down slowly, and the bell with it.
+bow = Anim("rinne_bow", 34)
+PALMS = NEUTRAL(right_arm=(-62, -38, 0, 84), left_arm=(-62, 38, 0, 84), torso=(0, 0, 0, 2))
+bow.key(0, PALMS)
+for i in range(3):
+    bow.key(2 + i * 4, PALMS.add(torso=(24, 0, 0, 12), head=(18, 0, 0)), "easeOutQuad")
+    bow.key(4 + i * 4, PALMS.add(torso=(4, 0, 0, 2)), "easeInOutSine")
+bow.key(18, NEUTRAL(torso=(-6, -14, 0, -2), head=(-10, 0, 0), right_arm=(-122, 0, 26, 22), left_arm=(-34, 26, 0, 96)), "easeOutQuad")
+bow.key(29, NEUTRAL(torso=(12, -20, 0, 6), head=(4, 14, 0), right_arm=(-46, -6, 16, 8), left_arm=(-34, 26, 0, 96), right_leg=(16, 0, 8, 16), left_leg=(-20, 0, -8, 28),
+                    body=dict(pos=(0, -1.0, 0))), "easeInCubic")
+bow.key(34, NEUTRAL, "easeInOutSine")
+add(bow)
+# rinne_mend: on the knees, palms together, until the bell has rung; then the head comes up.
+KNEEL = NEUTRAL(torso=(12, 0, 0, 8), head=(20, 0, 0), right_arm=(-58, -36, 0, 88), left_arm=(-58, 36, 0, 88), right_leg=(-4, 0, 6, 92), left_leg=(-4, 0, -6, 92), body=dict(pos=(0, -5.6, 0)))
+mend = Anim("rinne_mend", 90)
+mend.key(0, NEUTRAL)
+mend.key(9, KNEEL, "easeInOutSine")
+mend.key(34, KNEEL.add(torso=(2, 0, 0, 1)), "easeInOutSine")
+mend.key(56, KNEEL, "easeInOutSine")
+mend.key(61, KNEEL.add(torso=(-20, 0, 0, -10), head=(-38, 0, 0), right_arm=(24, 30, 34, -50), left_arm=(24, -30, -34, -50)), "easeOutQuad")
+mend.key(76, KNEEL.add(torso=(-14, 0, 0, -8), head=(-28, 0, 0), right_arm=(24, 30, 30, -50), left_arm=(24, -30, -30, -50)), "easeInOutSine")
+mend.key(90, NEUTRAL, "easeInOutSine")
+add(mend)
 # rinne_rest: what was gathered is let go of, unspent.
 rest = Anim("rinne_rest", 8)
 rest.key(0, NEUTRAL)

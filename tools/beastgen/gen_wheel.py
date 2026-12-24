@@ -463,7 +463,7 @@ def ox():
     parent, y, z = 'body', 21.4, 15.4
     for i in range(5):
         g('tail%d' % i, [0, y, z], parent)
-        c('tail%d' % i, 'tail%d' % i, [-0.6, y - 0.6, z - 0.2], [0.6, y + 0.6, z + 3.2])
+        c('tail%d' % i, 'tail%d' % i, [-0.42, y - 0.42, z - 0.2], [0.42, y + 0.42, z + 3.2])
         parent = 'tail%d' % i
         z += 3.0
     kit.ellipsoid('tail4', 'tail_tuft', [0, y, z + 1.6], [1.5, 1.5, 3.0], 3, mat='plate', axis='z')
@@ -528,7 +528,7 @@ def centipede():
         c('claw_' + s, 'mandibleb_' + s, [3.9 * sx - 0.6, 2.6, -23.6], [3.9 * sx + 0.6, 3.7, -19.2], mat='claw', rotation=(0, 40 * sx, 0), origin=[4.0 * sx, 3.2, -19.6])
         g('feeler_' + s, [1.6 * sx, 6.4, -15.4], 'head')
         c('feeler_' + s, 'feeler_a' + s, [1.6 * sx - 0.35, 6.1, -23.0], [1.6 * sx + 0.35, 6.8, -15.0], rotation=(-24, 20 * sx, 0), origin=[1.6 * sx, 6.4, -15.4])
-        c('feeler_' + s, 'feeler_b' + s, [4.3 * sx - 0.25, 9.3, -30.6], [4.3 * sx + 0.25, 9.9, -22.2], rotation=(6, 14 * sx, 0), origin=[4.3 * sx, 9.6, -22.6])
+        c('feeler_' + s, 'feeler_b' + s, [1.6 * sx - 0.22, 6.25, -31.4], [1.6 * sx + 0.22, 6.65, -22.8], rotation=(-24, 20 * sx, 0), origin=[1.6 * sx, 6.4, -15.4])
         xe = 3.95 * sx
         c('head', 'eye_' + s, [min(xe, xe + 0.05 * sx), 3.8, -15.6], [max(xe, xe + 0.05 * sx), 5.8, -13.0], mat='eye', sides={'east' if sx > 0 else 'west'})
         c('head', 'eyef_' + s, [2.2 * sx - 1.2, 3.8, -16.28], [2.2 * sx + 1.2, 5.6, -16.22], mat='eye', sides={'north'})
@@ -576,8 +576,9 @@ def lobster():
         xe = (3.2 + 1.34) * sx
         c('eye_' + s, 'eye_o' + s, [min(xe, xe + 0.05 * sx), 11.7, -11.5], [max(xe, xe + 0.05 * sx), 13.9, -9.3], mat='eye', sides={'east' if sx > 0 else 'west'})
         g('feeler_' + s, [1.4 * sx, 8.6, -11.0], 'head')
-        for i in range(4):
-            c('feeler_' + s, 'feeler_%d%s' % (i, s), [(1.4 + i * 1.1) * sx - 0.25, 8.4 + i * 1.7, -16.8 - i * 5.4], [(1.4 + i * 1.1) * sx + 0.25, 8.9 + i * 1.7, -11.0 - i * 5.4], mat='tip', rotation=(-16, 10 * sx, 0), origin=[(1.4 + i * 1.1) * sx, 8.6 + i * 1.7, -11.2 - i * 5.4])
+        for i in range(4):  # one long rod, thinner and thinner
+            w = 0.34 - 0.06 * i
+            c('feeler_' + s, 'feeler_%d%s' % (i, s), [1.4 * sx - w, 8.6 - w, -17.2 - i * 5.6], [1.4 * sx + w, 8.6 + w, -11.0 - i * 5.6], mat='tip', rotation=(26, -16 * sx, 0), origin=[1.4 * sx, 8.6, -11.0])
         k = 1.25 if sx > 0 else 0.95  # one claw is for breaking, the other for holding
         g('claw_' + s, [5.0 * sx, 6.4, -6.4], 'body')
         x0, x1 = sorted((4.6 * sx, 9.8 * sx))

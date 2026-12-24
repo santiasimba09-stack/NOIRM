@@ -28,6 +28,8 @@ public final class NoirmRenderers {
         event.registerEntityRenderer(NoirmEntities.EYE_CROW.get(), com.noirm.client.eyes.EyeCrowRenderer::new);
         event.registerEntityRenderer(com.noirm.regent.Ash.FALLING_STAR.get(), com.noirm.client.eyes.FallingStarRenderer::new);
         event.registerEntityRenderer(com.noirm.rinnegan.RinneThings.LITTLE_MOON.get(), com.noirm.client.rinnegan.LittleMoonRenderer::new);
+        event.registerEntityRenderer(com.noirm.rinnegan.RinneThings.BEAST.get(), com.noirm.client.rinnegan.WheelBeastRenderer::new);
+        event.registerEntityRenderer(com.noirm.rinnegan.RinneThings.BELL.get(), com.noirm.client.rinnegan.RinneBellRenderer::new);
         event.registerEntityRenderer(com.noirm.rinnegan.RinneThings.DOOR.get(), com.noirm.client.rinnegan.DoorRenderer::new);
         event.registerEntityRenderer(NoirmEntities.TAILED_BEAST.get(), TailedBeastRenderer::new);
         event.registerEntityRenderer(NoirmEntities.VILLAGE_MERCHANT.get(), VillageMerchantRenderer::new);

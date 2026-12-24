@@ -46,6 +46,21 @@ public final class BorrowedBody {
     /** The body dying with you in it. */
     static final float BACKLASH = 0.15f;
 
+    /** A body whose owner may step into it without holding its mind (what the Rinnegan calls: a beast, one of the six). */
+    public interface Lent {
+        boolean lentTo(ServerPlayer player);
+
+        /** This tick's wishes. True: it has moved itself, in its own way. */
+        default boolean drive(GazePackets.Drive input) {
+            return false;
+        }
+
+        /** True: it strikes in its own way. */
+        default boolean strike(boolean heavy) {
+            return false;
+        }
+    }
+
     private static final class Borrowed {
         final Mob mob;
         GazePackets.Drive input = new GazePackets.Drive(0, 0, false, 0, 0, (byte) 0);
@@ -132,18 +147,21 @@ public final class BorrowedBody {
     private static void move(Mob mob, Borrowed borrowed) {
         GazePackets.Drive in = borrowed.input;
         mob.getNavigation().stop();
-        double run = Math.sqrt(in.forward() * in.forward() + in.strafe() * in.strafe());
+        boolean own = mob instanceof Lent lent && lent.drive(in);
+        double run = own ? 0 : Math.sqrt(in.forward() * in.forward() + in.strafe() * in.strafe());
         if (run > 0.05) {
             double yaw = Math.toRadians(in.yaw());
             double x = -Math.sin(yaw) * in.forward() + Math.cos(yaw) * in.strafe(), z = Math.cos(yaw) * in.forward() + Math.sin(yaw) * in.strafe();
             mob.getMoveControl().setWantedPosition(mob.getX() + x / run * 3, mob.getY(), mob.getZ() + z / run * 3, 1.25);
-        } else {
+        } else if (!own) {
             mob.setYRot(in.yaw());
             mob.setYBodyRot(in.yaw());
         }
-        mob.setYHeadRot(in.yaw());
-        mob.setXRot(in.pitch());
-        if (in.jump()) {
+        if (!own) {
+            mob.setYHeadRot(in.yaw());
+            mob.setXRot(in.pitch());
+        }
+        if (in.jump() && !own) {
             mob.getJumpControl().jump();
         }
         long now = mob.level().getGameTime();
@@ -159,6 +177,9 @@ public final class BorrowedBody {
     }
 
     private static void strike(Mob mob, boolean heavy) {
+        if (mob instanceof Lent lent && lent.strike(heavy)) {
+            return;
+        }
         if (mob instanceof SparringNinja ninja) {
             CombatSystem.setCombatMode(ninja, true);
             CombatSystem.requestAttack(ninja, heavy ? AttackInput.HEAVY : AttackInput.LIGHT);
@@ -207,7 +228,7 @@ public final class BorrowedBody {
                 leave(player, "died_inside");
                 ShinobiCapability.get(player).ifPresent(d -> d.tryConsumeChakra(d.getChakra() * BACKLASH));
                 CombatSystem.stun(player, 20);
-            } else if (!player.getUUID().equals(MindControl.holder(mob)) || Sharingan.activeStage(player) <= 0
+            } else if (!(mob instanceof Lent lent ? lent.lentTo(player) : player.getUUID().equals(MindControl.holder(mob)) && Sharingan.activeStage(player) > 0)
                     || mob.level() != player.level() || mob.distanceTo(player) > LEASH) {
                 leave(player, "back");
             } else if (player.tickCount % 20 == 0 && !player.isCreative()

@@ -444,7 +444,7 @@ public final class RinnePackets {
 
     /** What you decide: another path, how many eyes, which door is opened (-1: the last one), which kept place is let go. */
     public record Say(int what, int number) {
-        public static final int TURN = 0, WOKEN = 1, ASK = 2, DOOR = 3, FORGET = 4, ANSWER = 5;
+        public static final int TURN = 0, WOKEN = 1, ASK = 2, DOOR = 3, FORGET = 4, ANSWER = 5, BEAST = 6;
 
         void encode(FriendlyByteBuf buf) {
             buf.writeByte(what);
@@ -462,6 +462,7 @@ public final class RinnePackets {
                     case WOKEN -> Rinnegan.woken(player, data);
                     case DOOR -> RinneDoors.ask(player, data, number);
                     case ANSWER -> SageGift.answer(player, data, number);
+                    case BEAST -> RinneBeasts.call(player, data, BeastKind.byId(number));
                     case FORGET -> RinneDoors.forget(player, data, number);
                     default -> Rinnegan.send(player);
                 }

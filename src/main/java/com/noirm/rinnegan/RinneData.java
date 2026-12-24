@@ -61,6 +61,8 @@ public final class RinneData {
     private long tradesBack;
     /** The places the eye keeps for its doors, where the last one led (a number on the ring), and when the next may open. */
     private final DoorPlaces.Place[] kept = new DoorPlaces.Place[DoorPlaces.KEEPS];
+    /** The animal called last ({@link BeastKind}). */
+    private int beast;
     private int lastDoor, doorFor = RinneDoors.REST;
     private long doorBack;
 
@@ -271,6 +273,14 @@ public final class RinneData {
         kept[i] = place;
     }
 
+    public int beast() {
+        return beast;
+    }
+
+    void beast(int which) {
+        beast = which;
+    }
+
     public int lastDoor() {
         return lastDoor;
     }
@@ -305,6 +315,7 @@ public final class RinneData {
         tag.putInt("Own", own);
         tag.put("Kept", DoorPlaces.save(kept));
         tag.putInt("LastDoor", lastDoor);
+        tag.putInt("Beast", beast);
         tag.putBoolean("Meeting", meeting);
         tag.putInt("Gift", gift);
         return tag;
@@ -322,6 +333,7 @@ public final class RinneData {
         lastMend = tag.contains("LastMend") ? tag.getLong("LastMend") : -1;
         own = tag.getInt("Own");
         DoorPlaces.load(kept, tag.getList("Kept", net.minecraft.nbt.Tag.TAG_COMPOUND));
+        beast = tag.getInt("Beast");
         lastDoor = Mth.clamp(tag.getInt("LastDoor"), 0, 2 + DoorPlaces.KEEPS);
         meeting = tag.getBoolean("Meeting");
         gift = tag.getInt("Gift");

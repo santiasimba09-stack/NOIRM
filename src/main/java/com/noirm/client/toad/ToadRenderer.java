@@ -212,7 +212,7 @@ public final class ToadRenderer extends EntityRenderer<Toad> {
         m.lookYaw = CreatureRig.approach(m.lookYaw, Mth.clamp(headYaw, -40f, 40f), dt, 0.25f);
         m.lookPitch = CreatureRig.approach(m.lookPitch, Mth.clamp(pitch, -25f, 25f), dt, 0.3f);
         if (head != null) {
-            head.yRot += m.lookYaw * Mth.DEG_TO_RAD;
+            head.yRot -= m.lookYaw * Mth.DEG_TO_RAD; // (a turn to the right is a turn against the clock here)
             head.xRot -= m.lookPitch * Mth.DEG_TO_RAD * 0.6f;
         }
     }
