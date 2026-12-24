@@ -939,6 +939,35 @@ mend.key(61, KNEEL.add(torso=(-20, 0, 0, -10), head=(-38, 0, 0), right_arm=(24, 
 mend.key(76, KNEEL.add(torso=(-14, 0, 0, -8), head=(-28, 0, 0), right_arm=(24, 30, 30, -50), left_arm=(24, -30, -30, -50)), "easeInOutSine")
 mend.key(90, NEUTRAL, "easeInOutSine")
 add(mend)
+# rinne_read: one open hand on their head, the other quiet; nothing moves but the breath.
+READS = NEUTRAL(torso=(6, -22, 0, 2), head=(6, 18, 0), right_arm=(-104, -8, 6, 10), left_arm=(8, 0, -10, 18), right_leg=(-10, 0, 4, 12), left_leg=(12, 0, -4, 10))
+read = Anim("rinne_read", 90)
+read.key(0, NEUTRAL)
+read.key(6, READS, "easeOutQuad")
+for i in range(1, 5):
+    read.key(6 + i * 18, READS.add(torso=(1.5 * (i % 2), 0, 0, 0), right_arm=(-2 * (i % 2), 0, 0, 0)), "easeInOutSine")
+read.key(90, NEUTRAL, "easeInOutSine")
+add(read)
+# rinne_soul: a palm laid on the chest, and then something heavy drawn out by it, a hand's breadth at a time.
+soul = Anim("rinne_soul", 90)
+soul.key(0, NEUTRAL)
+soul.key(5, NEUTRAL(torso=(10, -30, 0, 4), head=(0, 24, 0), right_arm=(-88, -6, 0, 2), left_arm=(18, 0, -18, 34), right_leg=(-18, 0, 4, 18), left_leg=(20, 0, -6, 20)), "easeOutQuad")
+for i in range(1, 6):
+    k = i / 5
+    soul.key(5 + i * 13, NEUTRAL(torso=(10 - 22 * k, -30 + 52 * k, 0, 4 - 6 * k), head=(0, 24 - 38 * k, 0), right_arm=(-88 + 14 * k, -6 - 16 * k, 0, 2 + 84 * k), left_arm=(18 - 40 * k, 0, -18, 34 + 30 * k),
+                                 right_leg=(-18 + 6 * k, 0, 4, 18 + 14 * k), left_leg=(20 - 4 * k, 0, -6, 20 + 12 * k), body=dict(pos=(0, -0.8 * k, 0.4 * k))).add(torso=(0, 2 * (-1) ** i, 0, 0)), "easeInOutSine")
+soul.snapkey(80, NEUTRAL(torso=(-16, 34, 0, -6), head=(-10, -22, 0), right_arm=(-40, 10, 24, 104), left_arm=(-30, 0, -20, 60), right_leg=(-8, 0, 6, 26), left_leg=(18, 0, -8, 30), body=dict(pos=(0, -1.2, 1.0))), hold=4, strike=False)
+soul.key(90, NEUTRAL, "easeInOutSine")
+add(soul)
+# rinne_held: somebody else has them now. On the toes, arms hanging, the head back.
+HELD = NEUTRAL(torso=(-12, 0, 0, -6), head=(-30, 0, 4), right_arm=(12, 0, 10, 12), left_arm=(12, 0, -10, 12), right_leg=(6, 0, 3, 16), left_leg=(10, 0, -3, 24), body=dict(pos=(0, 0.6, 0)))
+held = Anim("rinne_held", 90)
+held.key(0, NEUTRAL)
+held.key(5, HELD, "easeOutQuad")
+for i in range(1, 7):
+    held.key(5 + i * 12, HELD.add(right_arm=(3 * (-1) ** i, 0, 2, 0), left_arm=(-3 * (-1) ** i, 0, -2, 0), head=(2 * (-1) ** i, 0, 0)), "easeInOutSine")
+held.key(90, NEUTRAL, "easeInOutSine")
+add(held)
 # rinne_rest: what was gathered is let go of, unspent.
 rest = Anim("rinne_rest", 8)
 rest.key(0, NEUTRAL)

@@ -56,6 +56,10 @@ public final class RinnePackets {
                 .encoder(DoorPass::encode).decoder(DoorPass::decode).consumerMainThread(DoorPass::handle).add();
         channel.messageBuilder(Arms.class, id++, NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(Arms::encode).decoder(Arms::decode).consumerMainThread(Arms::handle).add();
+        channel.messageBuilder(Mind.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(Mind::encode).decoder(Mind::decode).consumerMainThread(Mind::handle).add();
+        channel.messageBuilder(Soul.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(Soul::encode).decoder(Soul::decode).consumerMainThread(Soul::handle).add();
         channel.messageBuilder(ArmMove.class, id++, NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(ArmMove::encode).decoder(ArmMove::decode).consumerMainThread(ArmMove::handle).add();
         return id;
@@ -467,6 +471,42 @@ public final class RinnePackets {
                     default -> Rinnegan.send(player);
                 }
             });
+        }
+    }
+
+    /** What has been read of {@code body}'s mind so far, for the reader alone; {@code over}: the hand is gone, the page stays a moment. */
+    public record Mind(int body, List<net.minecraft.network.chat.Component> lines, boolean over) {
+        void encode(FriendlyByteBuf buf) {
+            buf.writeVarInt(body);
+            buf.writeCollection(lines, FriendlyByteBuf::writeComponent);
+            buf.writeBoolean(over);
+        }
+
+        static Mind decode(FriendlyByteBuf buf) {
+            return new Mind(buf.readVarInt(), buf.readList(FriendlyByteBuf::readComponent), buf.readBoolean());
+        }
+
+        void handle(Supplier<NetworkEvent.Context> context) {
+            client(context, () -> () -> com.noirm.client.rinnegan.PeopleView.mind(this));
+        }
+    }
+
+    /** {@code by} pulls at {@code body}'s soul, lets it go, or has it. */
+    public record Soul(int body, int by, int what) {
+        public static final int PULLS = 0, BACK = 1, OUT = 2;
+
+        void encode(FriendlyByteBuf buf) {
+            buf.writeVarInt(body);
+            buf.writeVarInt(by);
+            buf.writeByte(what);
+        }
+
+        static Soul decode(FriendlyByteBuf buf) {
+            return new Soul(buf.readVarInt(), buf.readVarInt(), buf.readByte());
+        }
+
+        void handle(Supplier<NetworkEvent.Context> context) {
+            client(context, () -> () -> com.noirm.client.rinnegan.PeopleView.soul(this));
         }
     }
 }

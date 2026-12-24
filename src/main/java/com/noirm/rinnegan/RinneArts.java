@@ -132,7 +132,7 @@ public final class RinneArts {
     }
 
     /** The paths that keep their two powers in a place of their own. */
-    private static final java.util.Map<RinnePath, PathArt> ARTS = new java.util.EnumMap<>(java.util.Map.of(RinnePath.ASURA, new RinneArms(), RinnePath.ANIMAL, new RinneBeasts(), RinnePath.NARAKA, new RinneBells()));
+    private static final java.util.Map<RinnePath, PathArt> ARTS = new java.util.EnumMap<>(java.util.Map.of(RinnePath.ASURA, new RinneArms(), RinnePath.ANIMAL, new RinneBeasts(), RinnePath.NARAKA, new RinneBells(), RinnePath.HUMAN, new RinneMinds()));
 
     /** A power has been used: it rests, and the path grows. */
     static void spent(ServerPlayer player, ShinobiData data, RinnePath path, int which, int rest, int uses) {
