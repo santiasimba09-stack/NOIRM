@@ -65,7 +65,10 @@ Goal: after the fix a red test is always a real failure. Don't "fix" by adding r
    busy machine a test starts before its chunk ticks entities, and what it spawns is found by no search. Waiting N ticks
    doesn't help. `TestKit.floor` / `openFloor` now call `settle`, which waits in real time (and logs "was asleep"); call it
    yourself in a test with its own floor (`wallEatsChakraProjectile`, `vacuumWaveCutsAllAround`, 2026-12-23).
-18. **Machine load / timeouts:** only after 1-17 are ruled out, raise `timeoutTicks`, never the assertion.
+18. **The foe dies before the count is full.** A test that waits for "six moves" at a standing ninja of 40 health fails when four good
+   blows end it: give it 400 (`aFightingNinjaNeverLaysTheStoneAtAir`, 3 of 150, 2026-12-24). And a flame that went out may be lit again
+   by its neighbour: remember that it went out (`aPlayersFireNeverDies`).
+19. **Machine load / timeouts:** only after 1-18 are ruled out, raise `timeoutTicks`, never the assertion.
 
 ## 3. Fix and prove
 - **To catch a rare one,** loop it: a throwaway class with a `@GameTestGenerator` that returns a few hundred `TestFunction`s

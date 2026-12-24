@@ -20,7 +20,8 @@ One release for one pair of eyes, from the owner's 71 answers. Brief, paths and 
 - **The world knows them:** ninja freeze for a second, then run, fight or comment; some villages shut the great gate, in others people kneel.
 - **The Eyes screen has a page for the wheel,** and the handbook a chapter. Thin trails of light behind open eyes, for the Sharingan too.
 - **Settings:** `eyes.rinneganNinja`, `eyes.rinneganStranger`, `eyes.villagesShutGates`, `world.greatScarsHeal`.
-- **Fixed on the way:** named ninja lost their own look when a world was loaded again; the toads' heads sat wrong; six chronicle news had no title.
+- **Fixed on the way:** named ninja lost their own look when a world was loaded again; the toads' heads sat wrong; six chronicle news had no title. Two older tests that failed
+  by chance (black flames relit by a neighbour, a foe that died too early) hold now.
 
 ## 2026-12-23 — Both eyes: everything except the Rinnegan (= v0.56.0) (branch `claude/project-thread-5to2jb`; protocol 71)
 
