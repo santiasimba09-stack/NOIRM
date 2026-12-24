@@ -27,6 +27,11 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import net.minecraftforge.event.entity.living.LivingDamageEvent;
+import net.minecraftforge.event.entity.living.LivingHurtEvent;
+import net.minecraftforge.eventbus.api.EventPriority;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
 
 import java.util.HashMap;
 import java.util.List;
@@ -37,15 +42,21 @@ import java.util.UUID;
  * What the two keys do on each path. A key can be tapped or held; the longer it is held the more comes of it, and letting go lets
  * it loose.
  */
+@Mod.EventBusSubscriber(modid = Noirm.MOD_ID)
 public final class RinneArts {
     /** Ticks a key is down before it counts as held, and until the great push and the little moon are whole. */
-    public static final int TAP = 8, GREAT = 100, MOON = 46;
+    public static final int TAP = 8, GREAT = 300, MOON = 46;
+    /** A single blow that takes this share of a life breaks a push that is still gathering; less than that doesn't move them. */
+    public static final float HARD = 0.12f;
     /** Chakra: a tap, and a second of holding the seed of the little moon. */
     private static final float TAP_COST = 12f, HOLD_COST = 9f;
     /** The great ones cost nothing but chakra, and a lot of it: these shares of all you can hold (a push grown to a whole village the second one). */
     public static final float GREAT_SHARE = 0.5f, VILLAGE_SHARE = 0.85f, MOON_SHARE = 0.55f;
     /** Ticks between two of the same: five seconds, and a new moon a little longer. */
     private static final int PUSH_REST = 100, PULL_REST = 60, MOON_REST = 300;
+    /** Ticks after the pull in which they are still coming, and how much more a blow does that meets them on the way. */
+    private static final int COMING = 14;
+    public static final float MET = 1.75f;
     public static final double PULL_RANGE = 26;
 
     private static final class Held {
@@ -59,7 +70,11 @@ public final class RinneArts {
         }
     }
 
+    /** Somebody on their way to a hand. */
+    private record Drawn(LivingEntity by, long until) {}
+
     private static final Map<UUID, Held> HELD = new HashMap<>();
+    private static final Map<LivingEntity, Drawn> DRAWN = Rinnegan.bodies();
 
     private RinneArts() {}
 
@@ -154,13 +169,13 @@ public final class RinneArts {
             rinne.rest(held.path, which, now, Math.round(RinneHunger.release(player, data, which) * rests));
             rinne.use(held.path, 1);
         } else if (which == 0) {
-            float great = Mth.clamp((held.ticks - TAP) / (float) (GREAT - TAP), 0f, 1f);
+            float great = gathered(held.ticks);
             push(player, great, power, Rinnegan.grown(rinne, held.path));
             rinne.rest(held.path, 0, now, Math.round(PUSH_REST * rests));
             rinne.use(held.path, great > 0.5f ? 4 : 1);
         } else if (held.ticks >= MOON && LittleMoon.hasSky(player.serverLevel(), aim(player, 70)) && data.tryConsumeChakra(data.getMaxChakra() * MOON_SHARE)) {
             pose(player, "moon", 64);
-            LittleMoon.call(player, aim(player, 70), power);
+            LittleMoon.call(player, aim(player, 70), power, Rinnegan.grown(rinne, held.path));
             rinne.rest(held.path, 1, now, Math.round(MOON_REST * rests));
             rinne.use(held.path, 6);
         } else {
@@ -174,7 +189,8 @@ public final class RinneArts {
         Rinnegan.changed(player, data);
     }
 
-    static void tick(ServerPlayer player, ShinobiData data) {
+    /** Once a tick for a wearer; (test players have to be ticked by hand). */
+    public static void tick(ServerPlayer player, ShinobiData data) {
         Held held = HELD.get(player.getUUID());
         if (held == null) {
             return;
@@ -192,7 +208,7 @@ public final class RinneArts {
         }
         ServerLevel level = player.serverLevel();
         if (held.ticks == TAP + 1) {
-            pose(player, held.which == 0 ? "hold" : "seed", held.which == 0 ? 200 : 160);
+            pose(player, held.which == 0 ? "hold" : "seed", held.which == 0 ? GREAT + 110 : 160);
         }
         if (held.ticks > TAP && held.ticks % 5 == 0 && held.ticks <= GREAT && !data.tryConsumeChakra(held.which == 0 ? pushCost(data, 5) : HOLD_COST / 4f)) {
             release(player, data, held.which);
@@ -203,8 +219,16 @@ public final class RinneArts {
                 player.addEffect(new MobEffectInstance(MobEffects.LEVITATION, 6, 0, false, false, false));
                 player.fallDistance = 0;
             }
-            if (held.ticks == 18 || held.ticks == 50 || held.ticks == 78) { // the air draws in
-                Rinnegan.ripple(level, player.position().add(0, 1.2, 0), 18f, 0.6f, 26, 0.55f, 1.8f, RinnePath.DEVA.color(), 0);
+            if (held.ticks > TAP && held.ticks <= GREAT && held.ticks % 32 == 18) { // the air draws in, from farther and farther away
+                float gathers = gathered(held.ticks);
+                Rinnegan.ripple(level, player.position().add(0, 1.2, 0), 18f + 60f * gathers, 0.6f, 26 + Math.round(10 * gathers), 0.55f + 0.25f * gathers,
+                        1.8f + 1.6f * gathers, RinnePath.DEVA.color(), 0);
+                // and a thin ring on the ground says how much of it will go: whoever stands inside can still run
+                float edge = GroundWave.reach(gathers, Rinnegan.power(player), Rinnegan.grown(data.eyes().rinne(), RinnePath.DEVA)) * GroundWave.CRATER;
+                Rinnegan.ripple(level, ground(player), Math.max(1f, edge - 5f), edge, 34, 0.35f, 0.7f, RinnePath.DEVA.color(), RinnePackets.Ripple.FLAT);
+                if (gathers > 0.3f) {
+                    Vfx.quake(level, player.position(), 0.15f + 0.4f * gathers, edge * 1.5f);
+                }
             }
             if (held.ticks == GREAT) {
                 sound(level, player.position(), NoirmSounds.RINNE_TURN.get(), 1.2f, 0.5f);
@@ -220,9 +244,37 @@ public final class RinneArts {
 
     // ---------------------------------------------------------------- the gods: push
 
+    /** How much has gathered after {@code ticks}, 0-1: it comes quickly at first, and the last of it takes fifteen seconds. */
+    public static float gathered(int ticks) {
+        return (float) Math.pow(Mth.clamp((ticks - TAP) / (float) (GREAT - TAP), 0f, 1f), 0.7);
+    }
+
+    /** Somebody who gathers a great push: small blows don't stop them ({@code CombatSystem.stagger}). */
+    public static boolean firm(LivingEntity body) {
+        Held held = HELD.isEmpty() ? null : HELD.get(body.getUUID());
+        return held != null && held.path == RinnePath.DEVA && held.which == 0 && held.ticks > TAP;
+    }
+
+    /** One hard blow does. */
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    public static void hardBlow(LivingDamageEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player && firm(player) && event.getSource().getEntity() != null && event.getAmount() >= player.getMaxHealth() * HARD) {
+            letGo(player);
+            CombatSystem.stun(player, 24);
+            ShinobiCapability.get(player).ifPresent(data -> data.eyes().rinne().rest(RinnePath.DEVA, 0, player.level().getGameTime(), PUSH_REST));
+            Rinnegan.tell(player, "message.noirm.rinnegan.broken");
+            Rinnegan.ripple(player.serverLevel(), player.position().add(0, 1.2, 0), 5f, 0.3f, 12, 0.8f, 0.7f, 0xC02030, 0);
+            sound(player.serverLevel(), player.position(), NoirmSounds.RINNE_TURN.get(), 1.2f, 0.45f);
+        }
+    }
+
+    private static Vec3 ground(LivingEntity body) {
+        return new Vec3(body.getX(), body.level().getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Mth.floor(body.getX()), Mth.floor(body.getZ())) + 0.1, body.getZ());
+    }
+
     /** The chakra {@code ticks} of holding the push take: it is all paid while it gathers, so whoever runs dry lets go of what there is. */
     public static float pushCost(ShinobiData data, int ticks) {
-        return data.getMaxChakra() * Mth.lerp(Rinnegan.grown(data.eyes().rinne(), RinnePath.DEVA), GREAT_SHARE, VILLAGE_SHARE) * ticks / (GREAT - TAP);
+        return data.getMaxChakra() * Mth.lerp(Rinnegan.grown(data.eyes().rinne(), RinnePath.DEVA), GREAT_SHARE, VILLAGE_SHARE) * ticks / (GREAT - TAP); // (however slowly)
     }
 
     /** Everything goes away from {@code caster}: a shove when tapped ({@code great} 0), the ground itself when held (1). */
@@ -230,7 +282,7 @@ public final class RinneArts {
         push(caster, great, power, 0f);
     }
 
-    /** {@code grown} (0-1): how far practice has taken the great push, from sixty blocks of crater to a whole village. */
+    /** {@code grown} (0-1): how far practice has taken the great push, from a hundred blocks of crater to a whole village. */
     public static void push(LivingEntity caster, float great, float power, float grown) {
         if (!(caster.level() instanceof ServerLevel level)) {
             return;
@@ -239,15 +291,16 @@ public final class RinneArts {
         Vec3 feet = caster.position();
         double ground = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Mth.floor(feet.x), Mth.floor(feet.z));
         // over a roof or in a cave the push starts where they stand
-        Vec3 at = new Vec3(feet.x, feet.y - ground > 0 && feet.y - ground < 9 ? ground : feet.y, feet.z);
+        Vec3 at = new Vec3(feet.x, feet.y - ground > 0 && feet.y - ground < 24 ? ground : feet.y, feet.z);
         GroundWave.push(level, caster, at, great, power, grown);
         Vec3 heart = caster.position().add(0, 1.1, 0);
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.post(new RinneEvents.Pushed(caster, at, great));
         float reach = GroundWave.reach(great, power, grown);
         int color = RinnePath.DEVA.color();
         if (great > 0.15f) {
-            Rinnegan.ripple(level, heart, 0.5f, reach * 1.6f, 30 + Math.round(16 * great), 1.5f, 2.2f + 2.2f * great, color, 0);
-            Rinnegan.ripple(level, at, 1f, reach * 1.2f, 40 + Math.round(16 * great), 1.1f, 1.6f + great, color, RinnePackets.Ripple.FLAT | RinnePackets.Ripple.DUST);
-            Rinnegan.ripple(level, heart, 0.2f, reach * 2.6f, 70, 0.7f, 6f, 0xE8E0FF, 0);
+            Rinnegan.ripple(level, heart, 0.5f, reach * 1.6f, 30 + Math.round(22 * great), 1.5f, 2.2f + 3.2f * great, color, 0);
+            Rinnegan.ripple(level, at, 1f, reach * 1.2f, 40 + Math.round(34 * great), 1.1f, 1.6f + 1.6f * great, color, RinnePackets.Ripple.FLAT | RinnePackets.Ripple.DUST);
+            Rinnegan.ripple(level, heart, 0.2f, reach * 2.6f, 70 + Math.round(30 * great), 0.7f, 6f, 0xE8E0FF, 0);
             sound(level, at, NoirmSounds.RINNE_GREAT_PUSH.get(), 4f + 4f * great, 1f);
             Vfx.quake(level, at, 0.6f + 1.2f * great, reach * 2);
         } else {
@@ -267,7 +320,8 @@ public final class RinneArts {
         if (free > 0.3) {
             player.teleportTo(ground.x, ground.y + Math.min(2.6, free), ground.z);
         }
-        player.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 80, 0, false, false, false));
+        player.addEffect(new MobEffectInstance(MobEffects.LEVITATION, 26, 0, false, false, false)); // over the hole for a moment, then slowly down into it
+        player.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 150, 0, false, false, false));
         player.fallDistance = 0;
         pose(player, "great", 40);
         GroundWave.wake(level, player, ground);
@@ -302,17 +356,44 @@ public final class RinneArts {
         Vec3 hand = caster.position().add(caster.getLookAngle().multiply(1, 0, 1).normalize().scale(1.5));
         Vec3 way = hand.subtract(victim.position());
         double far = way.length();
-        float heavy = Mth.clamp(1.6f / Math.max(0.6f, victim.getBbWidth() * victim.getBbHeight() * 0.55f), 0.12f, 1f);
+        float heavy = Mth.clamp(pulls(caster) / Math.max(0.6f, victim.getBbWidth() * victim.getBbHeight() * 0.55f), 0.12f, 1f);
         // what it takes to cross that far against the drag of the air
         victim.setDeltaMovement(way.scale(0.2 * heavy).add(0, 0.10 + 0.022 * far * heavy, 0));
         victim.hurtMarked = true;
         victim.hasImpulse = true;
         CombatSystem.stun(victim, 16);
+        DRAWN.put(victim, new Drawn(caster, level.getGameTime() + COMING + (long) (far * 0.3)));
         if (heavy < 0.35f) { // a mountain doesn't come: you do
             caster.setDeltaMovement(way.scale(-0.16).add(0, 0.25, 0));
             caster.hurtMarked = true;
         }
         return victim;
+    }
+
+    /** How much of a body the pull moves as if it were nothing: a person at first, and with practice the tailed beasts themselves. */
+    public static float pulls(LivingEntity caster) {
+        RinneData rinne = caster instanceof net.minecraft.world.entity.player.Player player ? Rinnegan.data(player) : null;
+        float grown = rinne == null ? 0.5f : Rinnegan.grown(rinne, RinnePath.DEVA);
+        return 1.6f + 62f * grown * grown * grown;
+    }
+
+    /** They are pulled into a blow, not towards somebody: whoever strikes in that moment strikes with both their weights. */
+    @SubscribeEvent
+    public static void metOnTheWay(LivingHurtEvent event) {
+        Drawn drawn = DRAWN.isEmpty() ? null : DRAWN.get(event.getEntity());
+        if (drawn == null || !(event.getEntity().level() instanceof ServerLevel level)) {
+            return;
+        }
+        if (level.getGameTime() > drawn.until) {
+            DRAWN.remove(event.getEntity());
+        } else if (event.getSource().getEntity() == drawn.by && event.getAmount() > 0f) {
+            DRAWN.remove(event.getEntity());
+            event.setAmount(event.getAmount() * MET);
+            Vec3 at = event.getEntity().getBoundingBox().getCenter();
+            Rinnegan.ripple(level, at, 0.3f, 6f, 10, 1.2f, 0.8f, RinnePath.DEVA.color(), 0);
+            sound(level, at, NoirmSounds.RINNE_PUSH.get(), 1.3f, 1.35f);
+            Vfx.quake(level, at, 0.4f, 12);
+        }
     }
 
     // ---------------------------------------------------------------- what they share

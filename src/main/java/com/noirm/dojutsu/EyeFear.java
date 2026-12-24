@@ -28,9 +28,10 @@ import java.util.EnumSet;
 import java.util.Map;
 
 /**
- * What eyes the whole world tells stories about do to a ninja who sees them open (the owner: "they should make other shinobi fear,
- * specially the rinnegan, its known world wide as the eyes of the sage of six paths"). The weak run, the good ones stand there a moment
- * too long, and the best say something and fight on. Each of them is only surprised once a minute by the same eyes.
+ * What eyes the whole world tells stories about do to a ninja who sees them open (the owner: "when ninjas see the rinnegan they should
+ * be stunned, completely stunned for a sec, if theyre weak theyll run mostly, if theyre a bit stronger theyll fight just after being
+ * stunned for a sec, and the super late game big threats just comment on it and fight"). Lesser eyes do a little of the same. Each of
+ * them is only surprised once a minute by the same eyes.
  */
 @Mod.EventBusSubscriber(modid = Noirm.MOD_ID)
 public final class EyeFear {
@@ -47,8 +48,10 @@ public final class EyeFear {
 
     public enum Answer { NONE, SPEAKS, FREEZES, RUNS }
 
-    /** Ticks somebody runs, stands frozen before the rings (and before lesser eyes), and remembers what they saw. */
-    private static final int RUNS = 200, FROZEN = 34, STARTLED = 16, REMEMBERS = 1200;
+    /** Ticks somebody runs, stands stunned before the rings (and startled before lesser eyes), and remembers what they saw. */
+    public static final int RUNS = 200, STUNNED = 20, STARTLED = 10, REMEMBERS = 1200;
+    /** One weak ninja in so many finds the courage to fight all the same. */
+    private static final int BRAVE = 5;
     /** Ticks between two lines one player hears, so that a whole squad doesn't talk at once. */
     private static final int LINES = 50, SAID = 3;
 
@@ -83,7 +86,13 @@ public final class EyeFear {
     }
 
     private static Answer answer(SparringNinja ninja, Dread dread) {
-        return answer(NinjaClass.of(ninja), Legendary.isLegendary(ninja) || Regent.isHe(ninja), dread);
+        Answer answer = answer(NinjaClass.of(ninja), Legendary.isLegendary(ninja) || Regent.isHe(ninja), dread);
+        return answer == Answer.RUNS && dread == Dread.RINGS && brave(ninja) ? Answer.FREEZES : answer;
+    }
+
+    /** Weak, and stands their ground all the same ("they'll run mostly"). */
+    public static boolean brave(SparringNinja ninja) {
+        return Math.floorMod(ninja.getUUID().hashCode(), BRAVE) == 0;
     }
 
     /** Too frightened to pick a fight with {@code target} at all ({@code SparringNinja.wouldChallenge}). */
@@ -123,7 +132,7 @@ public final class EyeFear {
     /** Somebody who might fight them: not their crew, no clone, nobody who is down already, and not the people of a village going about their day. */
     private static boolean cares(SparringNinja ninja, ServerPlayer player) {
         return ninja.isAlive() && !ninja.isYielded() && !ninja.isSimCopy() && ninja.leaderId() == null && !ninja.isAlliedTo(player)
-                && (ninja.getTarget() == player || !ninja.isResident() && ninja.getTarget() == null);
+                && (ninja.getTarget() == player || ninja.getTarget() == null && (!ninja.isResident() || of(player) == Dread.RINGS));
     }
 
     private static boolean sees(SparringNinja ninja, ServerPlayer player) {
@@ -138,15 +147,20 @@ public final class EyeFear {
         if (before != null && before.whose().get() == player && before.dread().ordinal() >= dread.ordinal() && now - before.at() < REMEMBERS) {
             return Answer.NONE;
         }
-        Answer answer = answer(ninja, dread);
+        Answer answer = ninja.isResident() && ninja.getTarget() != player && answer(ninja, dread) != Answer.SPEAKS ? Answer.FREEZES : answer(ninja, dread); // at home they only stare
         SEEN.put(ninja, new Seen(new WeakReference<>(player), dread, now, answer == Answer.RUNS ? now + RUNS : 0));
         if (answer == Answer.NONE) {
             return answer;
         }
         ninja.getLookControl().setLookAt(player, 60f, 60f);
-        if (answer == Answer.FREEZES) {
-            CombatSystem.stun(ninja, dread == Dread.RINGS ? FROZEN : STARTLED);
-        } else if (answer == Answer.RUNS) {
+        if (dread == Dread.RINGS && answer != Answer.SPEAKS || answer == Answer.FREEZES) { // for a second there is nothing else in the world
+            CombatSystem.stun(ninja, dread == Dread.RINGS ? STUNNED : STARTLED);
+            ninja.getNavigation().stop();
+            if (ninja.onGround()) {
+                ninja.setDeltaMovement(Vec3.ZERO);
+            }
+        }
+        if (answer == Answer.RUNS) {
             ninja.setTarget(null);
         }
         speak(ninja, player, dread, answer, now);
@@ -189,7 +203,7 @@ public final class EyeFear {
         @Override
         public void tick() {
             LivingEntity from = runsFrom(ninja);
-            if (from == null || !ninja.getNavigation().isDone()) {
+            if (from == null || CombatSystem.isStaggered(ninja) || !ninja.getNavigation().isDone()) {
                 return;
             }
             Vec3 to = DefaultRandomPos.getPosAway(ninja, 20, 8, from.position());

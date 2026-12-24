@@ -46,8 +46,10 @@ import java.util.Set;
 
 /**
  * The path of the Hungry (docs/WAVE_RINNEGAN.md): a mouth that is never full. Held open, it eats whatever chakra flies at it; what
- * is more than the body can hold winds itself round the arms as rings, in the colours of what was eaten. All of it goes back out as
- * one wave. Past its measure it has to: three seconds, or it breaks out by itself. Blades and fists are nothing to it.
+ * is more than the body can hold fills it past its brim (the owner: "it over fills the chakra bar and you have to spend it fast, but
+ * the jutsu casted with it is much stronger") and winds itself round the arms as rings, in the colours of what was eaten. It burns
+ * away within seconds. Until then it is spent first, and whatever is cast with it comes out far stronger; or all of it goes back out
+ * as one wave. Blades and fists are nothing to it.
  */
 @Mod.EventBusSubscriber(modid = Noirm.MOD_ID)
 public final class RinneHunger {
@@ -56,10 +58,13 @@ public final class RinneHunger {
     /** Chakra a point of a jutsu's harm is worth, and how much of that harm the wave gives back. */
     public static final float WORTH = 3f, BACK = 0.6f;
     /** What it can hold beyond the body's own measure (share of it), in this many rings. */
-    public static final float BEYOND = 0.5f;
+    public static final float BEYOND = 1f;
     public static final int RINGS = 6;
-    /** Ticks until a mouth that is too full breaks. */
-    public static final int BREAKS = 60;
+    /** Ticks a brimful of it lasts, the first of them without losing any, and the last of them, in which the rings shake. */
+    public static final int BURNS = 240, KEEPS = 30, BREAKS = 60;
+    /** What it does to a jutsu cast with it: at the last drop, and at the brim. And for how long after (a cast takes its chakra first). */
+    public static final float STRONG = 1.6f, STRONGEST = 2.2f;
+    private static final int LINGERS = 10;
     /** Chakra per second: what holding it open takes, and what it drinks from somebody. */
     private static final float OPEN_COST = 5f, DRINK = 15f;
     /** The least a wave takes of your own (share of your chakra). */
@@ -72,8 +77,11 @@ public final class RinneHunger {
     /** What somebody has eaten. */
     private static final class Belly {
         boolean open;
-        float hoard, over;
+        float hoard;
         int breaks;
+        /** The game time of the last meal, and until when a jutsu still has some of it in it. */
+        long fed, strong;
+        float strength = 1f;
         final int[] rings = new int[RINGS];
         LivingEntity drinks;
         boolean drank;
@@ -188,13 +196,42 @@ public final class RinneHunger {
     /** What is wound round the arms, in chakra. */
     public static float hoard(LivingEntity eater) {
         Belly belly = BELLIES.get(eater);
-        return belly == null ? 0f : belly.hoard + belly.over;
+        return belly == null ? 0f : over(eater, belly);
     }
 
-    /** Is it past what it can hold? */
+    /** A player's is spent like chakra ({@link ShinobiData#tryConsumeChakra}), so it lies where their chakra does. */
+    private static float over(LivingEntity eater, Belly belly) {
+        if (eater instanceof Player player) {
+            RinneData rinne = Rinnegan.data(player);
+            return rinne == null ? 0f : rinne.over();
+        }
+        return belly.hoard;
+    }
+
+    private static void setOver(LivingEntity eater, Belly belly, float much) {
+        belly.hoard = Math.max(0f, much);
+        if (eater instanceof Player player && Rinnegan.data(player) != null) {
+            Rinnegan.data(player).setOver(belly.hoard);
+        }
+    }
+
+    /** Is it about to be gone? */
     public static boolean isBreaking(LivingEntity eater) {
         Belly belly = BELLIES.get(eater);
         return belly != null && belly.breaks > 0;
+    }
+
+    /** What a jutsu {@code caster} casts now is worth, for what they have eaten: 1 with nothing of it. */
+    public static float strength(LivingEntity caster) {
+        Belly belly = BELLIES.isEmpty() ? null : BELLIES.get(caster);
+        if (belly == null || caster.level().isClientSide()) {
+            return 1f;
+        }
+        float over = over(caster, belly);
+        if (over > 0.5f) {
+            return Mth.lerp(Math.min(1f, over / (measure(caster) * BEYOND)), STRONG, STRONGEST);
+        }
+        return caster.level().getGameTime() < belly.strong ? belly.strength : 1f;
     }
 
     private static float measure(LivingEntity eater) {
@@ -222,24 +259,22 @@ public final class RinneHunger {
         }
         Belly belly = belly(eater);
         float most = measure(eater) * BEYOND;
-        int before = Mth.ceil(belly.hoard / most * RINGS - 0.001f);
-        belly.hoard += rest;
-        if (belly.hoard > most) {
-            belly.over += belly.hoard - most;
-            belly.hoard = most;
-            if (belly.breaks == 0) {
-                belly.breaks = BREAKS;
-                if (eater.level() instanceof ServerLevel level) {
-                    level.playSound(null, eater.blockPosition(), SoundEvents.AMETHYST_CLUSTER_BREAK, eater.getSoundSource(), 1.4f, 0.5f);
-                    level.playSound(null, eater.blockPosition(), SoundEvents.WARDEN_HEARTBEAT, eater.getSoundSource(), 1.6f, 0.8f);
-                }
-                if (eater instanceof Player player) {
-                    Rinnegan.tell(player, "message.noirm.rinnegan.hungry.full");
-                }
+        float had = over(eater, belly);
+        int before = Mth.ceil(had / most * RINGS - 0.001f);
+        setOver(eater, belly, Math.min(most, had + rest));
+        belly.fed = eater.level().getGameTime();
+        belly.breaks = 0;
+        if (had <= 0f) { // past the brim
+            if (eater.level() instanceof ServerLevel level) {
+                level.playSound(null, eater.blockPosition(), SoundEvents.AMETHYST_CLUSTER_BREAK, eater.getSoundSource(), 1.4f, 0.5f);
+                level.playSound(null, eater.blockPosition(), SoundEvents.WARDEN_HEARTBEAT, eater.getSoundSource(), 1.6f, 0.8f);
+            }
+            if (eater instanceof Player player) {
+                Rinnegan.tell(player, "message.noirm.rinnegan.hungry.full");
             }
         }
         for (int i = before; i < Mth.ceil(belly.hoard / most * RINGS - 0.001f); i++) {
-            belly.rings[i] = color;
+            belly.rings[Math.min(i, RINGS - 1)] = color;
         }
         tell(eater, belly);
     }
@@ -375,7 +410,7 @@ public final class RinneHunger {
             ninja.setChakra(ninja.chakra() - own);
         }
         RinneArts.pose(eater, "give", 26);
-        return out(eater, belly, belly.hoard + belly.over + own, power);
+        return out(eater, belly, over(eater, belly) + own, power);
     }
 
     private static float out(LivingEntity eater, Belly belly, float much, float power) {
@@ -389,11 +424,11 @@ public final class RinneHunger {
         if (colors.isEmpty()) {
             colors.add(RinnePath.PRETA.color());
         }
-        belly.hoard = belly.over = 0f;
+        setOver(eater, belly, 0f);
         belly.breaks = 0;
         Arrays.fill(belly.rings, 0);
         tell(eater, belly);
-        float harm = much / WORTH * BACK * power, reach = 6f + Math.min(18f, much * 0.09f);
+        float harm = much / WORTH * BACK * power, reach = 6f + Math.min(22f, much * 0.09f);
         Vec3 heart = heart(eater);
         WAVES.add(new Wave(level, eater, heart, reach, harm));
         int ticks = Math.round(reach / PACE) + 6, i = 0;
@@ -410,15 +445,24 @@ public final class RinneHunger {
         return harm;
     }
 
-    /** Three seconds were too long: it finds its own way out, and that hurts most where it starts. */
-    private static void breaks(LivingEntity eater, Belly belly) {
-        out(eater, belly, (belly.hoard + belly.over) * 0.6f, 1f);
-        belly.open = false;
-        if (eater instanceof ServerPlayer player) {
-            RinneArts.letGo(player);
+    /** It isn't theirs, and it burns away: a brimful in {@link #BURNS} ticks. */
+    private static void burns(LivingEntity eater, Belly belly) {
+        float had = over(eater, belly), most = measure(eater) * BEYOND;
+        long now = eater.level().getGameTime();
+        if (had < belly.hoard - 0.01f) { // some of it was spent
+            belly.strength = Mth.lerp(Math.min(1f, belly.hoard / most), STRONG, STRONGEST);
+            belly.strong = now + LINGERS;
         }
-        eater.hurt(eater.damageSources().magic(), Math.min(eater.getMaxHealth() * 0.3f, Math.max(0f, eater.getHealth() - 1f)));
-        CombatSystem.knockDown(eater, 40);
+        float left = now - belly.fed < KEEPS || had <= 0f ? had : had - most / (BURNS - KEEPS);
+        setOver(eater, belly, left);
+        belly.breaks = left <= 0f || left > most * BREAKS / (BURNS - KEEPS) || now - belly.fed < KEEPS ? 0 : Math.max(1, Math.round(left / most * (BURNS - KEEPS)));
+        for (int i = Mth.ceil(Math.max(0f, left) / most * RINGS); i < RINGS; i++) {
+            belly.rings[i] = 0;
+        }
+        if (left <= 0f && had > 0f && eater.level() instanceof ServerLevel level) {
+            RinneArts.sound(level, eater.position(), NoirmSounds.RINNE_TURN.get(), 0.7f, 0.5f);
+        }
+        tell(eater, belly);
     }
 
     private static boolean spread(Wave wave) {
@@ -459,18 +503,8 @@ public final class RinneHunger {
             if (belly.open) {
                 eat(eater);
             }
-            if (belly.breaks > 0) {
-                if (--belly.breaks == 0) {
-                    breaks(eater, belly);
-                } else if (belly.breaks % 5 == 0) {
-                    tell(eater, belly);
-                }
-            } else if (belly.hoard > 0 && !awake(eater)) { // no mouth to keep it in
-                belly.hoard = Math.max(0f, belly.hoard - measure(eater) * BEYOND / 100f);
-                for (int i = Mth.ceil(belly.hoard / (measure(eater) * BEYOND) * RINGS); i < RINGS; i++) {
-                    belly.rings[i] = 0;
-                }
-                tell(eater, belly);
+            if (belly.hoard > 0f || over(eater, belly) > 0f) {
+                burns(eater, belly);
             }
         }
     }
@@ -514,7 +548,7 @@ public final class RinneHunger {
     }
 
     private static void tell(LivingEntity eater, Belly belly) {
-        int now = (belly.open ? 1 : 0) | belly.breaks << 1 | Math.round(belly.hoard / (measure(eater) * BEYOND) * RINGS * 8) << 8;
+        int now = (belly.open ? 1 : 0) | (belly.breaks + 4) / 5 << 1 | Math.round(belly.hoard / (measure(eater) * BEYOND) * RINGS * 8) << 8;
         if (now != belly.told && !eater.level().isClientSide()) {
             belly.told = now;
             NoirmNetwork.sendToTrackingAndSelf(eater, said(eater, belly));

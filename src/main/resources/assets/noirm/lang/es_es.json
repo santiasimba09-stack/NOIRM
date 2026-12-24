@@ -9369,7 +9369,7 @@
   "message.noirm.rinnegan.trade.tight": "Ahí no hay espacio para estar de pie.",
   "message.noirm.rinnegan.trade.slipped": "Se escapó justo a tiempo.",
   "message.noirm.rinnegan.no_own": "Estos ojos eran de otra persona. Eso se lo guardan.",
-  "message.noirm.rinnegan.hungry.full": "¡Es demasiado! ¡Suéltalo!",
+  "message.noirm.rinnegan.hungry.full": "¡Rebosas! Gástalo antes de que se consuma.",
   "message.noirm.rinnegan.hungry.ash": "Se vuelve ceniza antes de llegar a tu boca.",
   "screen.noirm.path_wheel.own.one": "Agáchate y [%s]: cambia de lugar con quien mires. Quedan %s",
   "command.noirm.rinnegan.traded": "Dos lugares se cambian.",
@@ -9444,5 +9444,12 @@
   "fear.noirm.tomoe.freezes.2": "¡Tres tomoe! ¡Nadie dijo nada de tres tomoe!",
   "fear.noirm.tomoe.speaks.0": "¡No crucéis la mirada con esos ojos!",
   "fear.noirm.tomoe.speaks.1": "Sharingan. Cuidado con los sellos, los copiará.",
-  "fear.noirm.tomoe.speaks.2": "Uchiha. Tendría que haber pedido más dinero."
+  "fear.noirm.tomoe.speaks.2": "Uchiha. Tendría que haber pedido más dinero.",
+  "message.noirm.rinnegan.broken": "Ese golpe rompió lo que reunías.",
+  "message.noirm.rinnegan.moon.burst": "¡%s reventó tu luna desde dentro!",
+  "subtitles.noirm.rinne.door": "El aire se abre",
+  "subtitles.noirm.rinne.door_loop": "Otro lugar murmura",
+  "subtitles.noirm.rinne.door_through": "Alguien cruza",
+  "subtitles.noirm.rinne.door_shut": "El aire se cierra",
+  "help.noirm.vfx.great_outside": "La cámara retrocede mientras sostienes un gran arte del Rinnegan."
 }

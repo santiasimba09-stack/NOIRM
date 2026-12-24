@@ -917,6 +917,7 @@ public final class JutsuCaster {
             power *= beastBallScale(ninja.tails());
         }
         power *= com.noirm.senjutsu.SageMode.jutsuPowerMultiplier(caster); // nature energy behind every jutsu
+        power *= com.noirm.rinnegan.RinneHunger.strength(caster); // somebody else's chakra, past the brim
         power *= com.noirm.entity.ShadowClone.comboPower(caster, id); // a clone helping shape the Rasengan
         power *= com.noirm.traits.Perks.jutsuPowerMultiplier(caster, id, def); // clan blood, talents (genjutsu, medical, sealing)
         return power;

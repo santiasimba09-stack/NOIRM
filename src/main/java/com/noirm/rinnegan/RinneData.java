@@ -64,6 +64,8 @@ public final class RinneData {
     private int lastDoor, doorFor = RinneDoors.REST;
     private long doorBack;
 
+    private transient float over;
+
     public Eyes eyes() {
         return eyes;
     }
@@ -163,6 +165,15 @@ public final class RinneData {
 
     public void setPath(RinnePath path) {
         this.path = path;
+    }
+
+    /** Chakra past the brim ({@link RinneHunger}): it is spent first, and never kept over a night. */
+    public float over() {
+        return over;
+    }
+
+    public void setOver(float much) {
+        over = much;
     }
 
     public float paid() {

@@ -70,6 +70,12 @@ public final class HungerView {
 
     private HungerView() {}
 
+    /** How far past the brim somebody has eaten, 0-1. */
+    public static float over(int body) {
+        Shown shown = SHOWN.get(body);
+        return shown == null ? 0f : shown.full(Minecraft.getInstance().getFrameTime());
+    }
+
     private static long time() {
         Minecraft mc = Minecraft.getInstance();
         return mc.level == null ? 0 : mc.level.getGameTime();

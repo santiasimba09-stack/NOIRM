@@ -78,6 +78,14 @@ public final class ShinobiHudOverlay {
             com.noirm.client.ui.Ui.roundRect(graphics, X, chakraY + font.lineHeight + 1, Math.max(own, data.chakra() > 0f ? 1 : 0),
                     HudKit.BAR_H, chakraColour());
         }
+        float over = com.noirm.client.rinnegan.HungerView.over(minecraft.player.getId()); // eaten past the brim: over the whole bar, and past its end
+        if (over > 0f) {
+            float beat = 0.5f + 0.5f * net.minecraft.util.Mth.sin((minecraft.player.tickCount + minecraft.getFrameTime()) * (over < 0.3f ? 0.9f : 0.35f));
+            int color = com.noirm.rinnegan.RinnePath.PRETA.color(), barY = chakraY + font.lineHeight + 1, wide = Math.round((BAR_WIDTH + 10) * Math.min(1f, over));
+            com.noirm.client.ui.Ui.roundRect(graphics, X - 1, barY - 1, wide + 2, HudKit.BAR_H + 2, (int) (70 + 60 * beat) << 24 | color);
+            com.noirm.client.ui.Ui.roundRect(graphics, X, barY, wide, HudKit.BAR_H, 0xFF000000 | com.noirm.client.vfx.Chakra.lerp(color, 0xFFFFFF, 0.35f + 0.4f * beat));
+            graphics.drawString(font, "+" + Math.round(over * data.maxChakra() * com.noirm.rinnegan.RinneHunger.BEYOND), X + BAR_WIDTH + 14, barY - 2, 0xFF000000 | color, true);
+        }
         boolean flash = ClientCombat.staminaFlashing() && (minecraft.player.tickCount / 2) % 2 == 0;
         STAMINA.update(fraction(data.stamina(), data.maxStamina()));
         y = HudKit.barRow(graphics, font, X, y, BAR_WIDTH, HudLabels.get("hud.noirm.ui.stamina"),

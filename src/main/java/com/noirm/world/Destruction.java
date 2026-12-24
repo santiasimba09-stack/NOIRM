@@ -297,6 +297,12 @@ public final class Destruction {
         return true;
     }
 
+    /** Takes away a block that was only ever put there for a while (the little moon's), quickly and without telling its neighbours. */
+    public static void lift(ServerLevel level, BlockPos pos) {
+        forget(level, pos);
+        level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+    }
+
     /** The rims of great holes, which have yet to notice what is gone beside them: water runs in, sand slides, a torch has lost its wall. */
     private static final java.util.ArrayDeque<net.minecraft.core.GlobalPos> RIMS = new java.util.ArrayDeque<>();
     private static final int RIMS_PER_TICK = 900;

@@ -71,8 +71,9 @@ public final class RinneganCommand {
                 .then(doors()).then(Commands.literal("keep").requires(s -> s.hasPermission(Cmd.CHEATS))
                         .then(Commands.argument("number", IntegerArgumentType.integer(1, DoorPlaces.KEEPS)).executes(ctx ->
                                 keep(ctx.getSource(), IntegerArgumentType.getInteger(ctx, "number")))))
-                .then(Commands.literal("moon").requires(s -> s.hasPermission(Cmd.CHEATS)).executes(ctx -> moon(ctx.getSource(), null))
-                        .then(Commands.argument("over", Vec3Argument.vec3()).executes(ctx -> moon(ctx.getSource(), Vec3Argument.getVec3(ctx, "over")))))));
+                .then(Commands.literal("moon").requires(s -> s.hasPermission(Cmd.CHEATS)).executes(ctx -> moon(ctx.getSource(), null, 0f))
+                        .then(Commands.literal("massive").executes(ctx -> moon(ctx.getSource(), null, 1f)))
+                        .then(Commands.argument("over", Vec3Argument.vec3()).executes(ctx -> moon(ctx.getSource(), Vec3Argument.getVec3(ctx, "over"), 0f))))));
     }
 
     private static LiteralArgumentBuilder<CommandSourceStack> doors() {
@@ -171,13 +172,13 @@ public final class RinneganCommand {
         return Cmd.ok(source, "command.noirm.rinnegan.fed", Math.round(chakra), Math.round(RinneHunger.hoard(player)));
     }
 
-    private static int moon(CommandSourceStack source, Vec3 over) throws CommandSyntaxException {
+    private static int moon(CommandSourceStack source, Vec3 over, float grown) throws CommandSyntaxException {
         ServerPlayer player = Cmd.player(source);
         LittleMoon have = LittleMoon.of(player);
         if (have != null && have.phase() == LittleMoon.Phase.WHOLE) {
             have.bringDown(over != null ? over : RinneArts.aim(player, 90));
         } else if (have == null) {
-            LittleMoon.call(player, over != null ? over : RinneArts.aim(player, 70), 1f);
+            LittleMoon.call(player, over != null ? over : RinneArts.aim(player, 70), 1f, grown);
         }
         return 1;
     }

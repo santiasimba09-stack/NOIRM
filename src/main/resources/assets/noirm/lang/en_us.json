@@ -9369,7 +9369,7 @@
   "message.noirm.rinnegan.trade.tight": "There is no room to stand there.",
   "message.noirm.rinnegan.trade.slipped": "They slipped out of it.",
   "message.noirm.rinnegan.no_own": "These eyes were somebody else's. They keep that to themselves.",
-  "message.noirm.rinnegan.hungry.full": "Too much! Let it out!",
+  "message.noirm.rinnegan.hungry.full": "Past the brim! Spend it before it burns away.",
   "message.noirm.rinnegan.hungry.ash": "It turns to ash before it reaches your mouth.",
   "screen.noirm.path_wheel.own.one": "Crouch and [%s]: trade places with whoever you look at. %s left",
   "command.noirm.rinnegan.traded": "Two places are traded.",
@@ -9444,5 +9444,12 @@
   "fear.noirm.tomoe.freezes.2": "Three tomoe! Nobody said anything about three tomoe!",
   "fear.noirm.tomoe.speaks.0": "Don't meet those eyes!",
   "fear.noirm.tomoe.speaks.1": "Sharingan. Mind your hand seals, it will copy them.",
-  "fear.noirm.tomoe.speaks.2": "An Uchiha. I should have asked for more money."
+  "fear.noirm.tomoe.speaks.2": "An Uchiha. I should have asked for more money.",
+  "message.noirm.rinnegan.broken": "That blow broke what you were gathering.",
+  "message.noirm.rinnegan.moon.burst": "%s broke your moon apart from inside!",
+  "subtitles.noirm.rinne.door": "The air opens",
+  "subtitles.noirm.rinne.door_loop": "Another place murmurs",
+  "subtitles.noirm.rinne.door_through": "Somebody goes through",
+  "subtitles.noirm.rinne.door_shut": "The air closes",
+  "help.noirm.vfx.great_outside": "The camera steps back while you hold a great art of the Rinnegan."
 }

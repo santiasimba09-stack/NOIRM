@@ -178,7 +178,7 @@ public final class CommandGuide {
                 .add("rinnegan_sage", "/noirm rinnegan sage", "/noirm rinnegan sage", true)
                 .add("rinnegan_rested", "/noirm rinnegan rested", "/noirm rinnegan rested", true)
                 .add("rinnegan_push", "/noirm rinnegan push <0.0-2.0>", "/noirm rinnegan push 0.5", true)
-                .add("rinnegan_moon", "/noirm rinnegan moon [x y z]", "/noirm rinnegan moon", true)
+                .add("rinnegan_moon", "/noirm rinnegan moon [massive | x y z]", "/noirm rinnegan moon massive", true)
                 .add("rinnegan_trade", "/noirm rinnegan trade", "/noirm rinnegan trade", true)
                 .add("rinnegan_feed", "/noirm rinnegan feed <chakra> [nature]", "/noirm rinnegan feed 40 fire", true)
                 .add("rinnegan_door", "/noirm rinnegan door <world|end|home|1|2|3>", "/noirm rinnegan door home", true)
@@ -384,6 +384,7 @@ public final class CommandGuide {
                 .add("intensity", "/noirm vfx intensity <low|high|insane>", "/noirm vfx intensity insane", false)
                 .add("distance", "/noirm vfx distance <8-256>", "/noirm vfx distance 64", false)
                 .add("eyes", "/noirm vfx eyes <true|false>", "/noirm vfx eyes false", false)
+                .add("great_outside", "/noirm vfx great_outside <true|false>", "/noirm vfx great_outside true", false)
                 .add("eye_volume", "/noirm vfx eye_volume <0-100>", "/noirm vfx eye_volume 50", false)
                 .add("dark_view", "/noirm vfx dark_view <0-100>", "/noirm vfx dark_view 70", false)
                 .add("play", "/noirm vfx play <effect> [target]", "/noirm vfx play cloak_burst", true);

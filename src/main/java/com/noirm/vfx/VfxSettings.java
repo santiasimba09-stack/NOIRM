@@ -58,12 +58,12 @@ public final class VfxSettings {
 
     private static ForgeConfigSpec.EnumValue<Intensity> INTENSITY;
     private static ForgeConfigSpec.IntValue DISTANCE;
-    private static ForgeConfigSpec.BooleanValue EYE_ICONS;
+    private static ForgeConfigSpec.BooleanValue EYE_ICONS, GREAT_FROM_OUTSIDE;
     private static ForgeConfigSpec.IntValue EYE_VOLUME, DARK_VIEW;
 
     private static volatile Intensity intensity = Intensity.HIGH;
     private static volatile int distance = DEFAULT_DISTANCE;
-    private static volatile boolean eyeIcons = true;
+    private static volatile boolean eyeIcons = true, greatFromOutside;
     private static volatile int eyeVolume = 100, darkView = 100;
 
     private VfxSettings() {}
@@ -75,6 +75,7 @@ public final class VfxSettings {
         DISTANCE = builder.comment("Effects on other players and NPCs this close (blocks) are drawn at your intensity; farther ones at LOW.")
                 .defineInRange("vfxFullDistance", DEFAULT_DISTANCE, 8, 256);
         EYE_ICONS = builder.comment("Show the two eye icons in the bottom left corner (Sharingan, Mangekyō).").define("eyeIcons", true);
+        GREAT_FROM_OUTSIDE = builder.comment("The Rinnegan's great arts are seen from outside (the camera steps back while you hold one).").define("greatFromOutside", false);
         EYE_VOLUME = builder.comment("How loud the eyes are (opening, closing, their arts, the heartbeat), in percent of the other sounds.")
                 .defineInRange("eyeVolume", 100, 0, 100);
         DARK_VIEW = builder.comment("How dark the world goes while the Byakugan's focus is held, in percent (tired eyes: lower it).")
@@ -88,6 +89,7 @@ public final class VfxSettings {
         intensity = INTENSITY.get();
         distance = DISTANCE.get();
         eyeIcons = EYE_ICONS.get();
+        greatFromOutside = GREAT_FROM_OUTSIDE.get();
         eyeVolume = EYE_VOLUME.get();
         darkView = DARK_VIEW.get();
     }
@@ -108,6 +110,11 @@ public final class VfxSettings {
     /** Whether the eye icons are drawn. */
     public static boolean eyeIcons() {
         return eyeIcons;
+    }
+
+    /** Whether the camera steps back while a great art of the Rinnegan is held. */
+    public static boolean greatFromOutside() {
+        return greatFromOutside;
     }
 
     /** How loud the eyes are, 0–100. */
@@ -143,6 +150,10 @@ public final class VfxSettings {
                 case "eyes" -> {
                     eyeIcons = Boolean.parseBoolean(value);
                     quietly(() -> EYE_ICONS.set(eyeIcons));
+                }
+                case "great_outside" -> {
+                    greatFromOutside = Boolean.parseBoolean(value);
+                    quietly(() -> GREAT_FROM_OUTSIDE.set(greatFromOutside));
                 }
                 case "eye_volume" -> {
                     eyeVolume = Math.max(0, Math.min(100, Integer.parseInt(value)));

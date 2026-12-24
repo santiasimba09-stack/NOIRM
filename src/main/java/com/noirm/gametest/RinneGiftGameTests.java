@@ -110,7 +110,7 @@ public final class RinneGiftGameTests {
     public static void whoSeesTheRingsRunsFreezesOrSpeaks(GameTestHelper helper) {
         ServerPlayer player = RinneganGameTests.uchiha(helper, "senju");
         ShinobiData data = RinneganGameTests.data(player);
-        SparringNinja weak = ninja(helper, 10f, 1.5f, 2.6f), good = ninja(helper, 45f, 2.6f, 1.5f), great = ninja(helper, 160f, 0.5f, 1.5f);
+        SparringNinja weak = coward(helper, 1.5f, 2.6f), good = ninja(helper, 45f, 2.6f, 1.5f), great = ninja(helper, 160f, 0.5f, 1.5f);
         data.eyes().setActive(false);
         helper.assertTrue(EyeFear.of(player) == EyeFear.Dread.NONE && !EyeFear.daunted(weak, player), "closed eyes frighten nobody");
         Rinnegan.give(player, data, RinneData.Eyes.BOTH);
@@ -124,6 +124,8 @@ public final class RinneGiftGameTests {
         helper.assertTrue(weak.getTarget() == null, "nothing turns them round");
         helper.assertTrue(EyeFear.meet(good, player, EyeFear.Dread.RINGS) == EyeFear.Answer.FREEZES, "the good stand there");
         helper.assertTrue(com.noirm.combat.CombatStates.get(good).phase() == com.noirm.combat.CombatPhase.STAGGER, "for a moment too long");
+        helper.assertTrue(com.noirm.combat.CombatStates.get(weak).phase() == com.noirm.combat.CombatPhase.STAGGER, "and so do those who are about to run");
+        helper.assertFalse(com.noirm.combat.CombatSystem.isStaggered(great), "not the best");
         helper.assertTrue(EyeFear.meet(great, player, EyeFear.Dread.RINGS) == EyeFear.Answer.SPEAKS && great.getTarget() == player, "the best speak, and fight");
         helper.assertTrue(EyeFear.meet(good, player, EyeFear.Dread.RINGS) == EyeFear.Answer.NONE, "the same eyes surprise nobody twice in a minute");
         helper.assertTrue(EyeFear.answer(NinjaClass.S, true, EyeFear.Dread.TOMOE) == EyeFear.Answer.NONE, "a legend has seen a Sharingan before");
@@ -133,20 +135,79 @@ public final class RinneGiftGameTests {
         helper.succeed();
     }
 
-    @GameTest(template = "empty", batch = "noirm_eye_fear_run", timeoutTicks = 100)
+    /** One of the weak who does what most of them do. */
+    private static SparringNinja coward(GameTestHelper helper, float x, float z) {
+        for (int i = 0; i < 200; i++) {
+            SparringNinja ninja = ninja(helper, 10f, x, z);
+            if (!EyeFear.brave(ninja)) {
+                return ninja;
+            }
+            ninja.discard();
+        }
+        throw new IllegalStateException("two hundred brave ones in a row");
+    }
+
+    @GameTest(template = "empty", batch = "noirm_eye_fear_run", timeoutTicks = 160)
     public static void whoRunsGetsAway(GameTestHelper helper) {
         ServerPlayer player = RinneganGameTests.uchiha(helper, "senju");
         ShinobiData data = RinneganGameTests.data(player);
-        TestKit.settle(helper, -10, -10, 12, 12);
-        SparringNinja weak = ninja(helper, 10f, 1.5f, 3.5f);
+        TestKit.openHall(helper, -4, -6, 26, 9, 5);
+        TestKit.settle(helper, -4, -6, 26, 9);
+        SparringNinja weak = coward(helper, 6.5f, 1.5f);
         weak.setNoAi(false);
         weak.goalSelector.addGoal(0, new EyeFear.Run(weak)); // (a test ninja without a will of its own has lost its goals)
         Rinnegan.give(player, data, RinneData.Eyes.BOTH);
-        Vec3 from = weak.position();
+        double near = weak.distanceTo(player);
         EyeFear.meet(weak, player, EyeFear.Dread.RINGS);
         helper.succeedWhen(() -> {
-            helper.assertTrue(weak.distanceTo(player) > from.distanceTo(player.position()) + 3, "away from the eyes: " + weak.distanceTo(player));
+            helper.assertTrue(weak.distanceTo(player) > near + 4, "away from the eyes: " + weak.distanceTo(player) + ", " + near + " before");
             weak.discard();
         });
+    }
+
+    /** The owner: "you can be hit out of it, but it has to be a hard hit". */
+    @GameTest(template = "empty", batch = "noirm_rinne_hard_hit", timeoutTicks = 60)
+    public static void onlyAHardBlowBreaksAGatheringPush(GameTestHelper helper) {
+        ServerPlayer player = RinneganGameTests.uchiha(helper, "senju");
+        ShinobiData data = RinneganGameTests.data(player);
+        SparringNinja ninja = ninja(helper, 45f, 2.5f, 2.5f);
+        Rinnegan.give(player, data, RinneData.Eyes.BOTH);
+        data.setChakra(data.getMaxChakra());
+        com.noirm.rinnegan.RinneArts.press(player, data, 0, true);
+        for (int i = 0; i < 20; i++) {
+            com.noirm.rinnegan.RinneArts.tick(player, data); // (a test player isn't in the level's list)
+        }
+        helper.runAfterDelay(2, () -> {
+            helper.assertTrue(com.noirm.rinnegan.RinneArts.firm(player), "it gathers");
+            com.noirm.combat.CombatSystem.stun(player, 12);
+            helper.assertFalse(com.noirm.combat.CombatSystem.isStaggered(player), "a small blow doesn't move them");
+            com.noirm.rinnegan.RinneArts.hardBlow(new net.minecraftforge.event.entity.living.LivingDamageEvent(player, player.damageSources().mobAttack(ninja), player.getMaxHealth() * 0.05f));
+            helper.assertTrue(com.noirm.rinnegan.RinneArts.firm(player), "nor does a scratch");
+            com.noirm.rinnegan.RinneArts.hardBlow(new net.minecraftforge.event.entity.living.LivingDamageEvent(player, player.damageSources().mobAttack(ninja), player.getMaxHealth() * 0.2f));
+            helper.assertTrue(!com.noirm.rinnegan.RinneArts.firm(player) && com.noirm.combat.CombatSystem.isStaggered(player), "a hard one does");
+            ninja.discard();
+            helper.succeed();
+        });
+    }
+
+    /** "at max you should be able to just pull the tailed beast", and "extra damage" for the blow that meets them on the way. */
+    @GameTest(template = "empty", batch = "noirm_rinne_pull_met", timeoutTicks = 40)
+    public static void aMasteredPullMovesBeastsAndMeetsThemWithABlow(GameTestHelper helper) {
+        ServerPlayer player = RinneganGameTests.uchiha(helper, "senju");
+        ShinobiData data = RinneganGameTests.data(player);
+        Rinnegan.give(player, data, RinneData.Eyes.BOTH);
+        float first = com.noirm.rinnegan.RinneArts.pulls(player);
+        helper.assertTrue(first < 2f, "a person at first: " + first);
+        data.eyes().rinne().use(com.noirm.rinnegan.RinnePath.DEVA, 400);
+        helper.assertTrue(com.noirm.rinnegan.RinneArts.pulls(player) > 40f, "and then a tailed beast: " + com.noirm.rinnegan.RinneArts.pulls(player));
+        SparringNinja ninja = ninja(helper, 45f, 1.5f, 5.5f);
+        TestKit.face(player, ninja);
+        helper.assertTrue(com.noirm.rinnegan.RinneArts.pull(player, 1f) == ninja, "they come");
+        LivingHurtEvent met = new LivingHurtEvent(ninja, player.damageSources().playerAttack(player), 10f), late = new LivingHurtEvent(ninja, player.damageSources().playerAttack(player), 10f);
+        com.noirm.rinnegan.RinneArts.metOnTheWay(met);
+        com.noirm.rinnegan.RinneArts.metOnTheWay(late);
+        helper.assertTrue(Math.abs(met.getAmount() - 10f * com.noirm.rinnegan.RinneArts.MET) < 0.01f && late.getAmount() == 10f, "the first blow counts for more: " + met.getAmount());
+        ninja.discard();
+        helper.succeed();
     }
 }

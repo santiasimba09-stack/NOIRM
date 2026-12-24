@@ -284,14 +284,14 @@ public final class RinneganGameTests {
         ServerPlayer player = ringed(helper, RinneData.Eyes.BOTH, "senju");
         ShinobiData data = data(player);
         com.noirm.config.NoirmConfig.GREAT_SCARS_HEAL.override(true); // the tests after this one need the ground
-        LittleMoon moon = LittleMoon.call(player, helper.absoluteVec(new Vec3(1.5, 1, 1.5)), 0.2f);
+        LittleMoon moon = LittleMoon.call(player, helper.absoluteVec(new Vec3(1.5, 1, 1.5)), 0.4f);
         helper.assertTrue(moon != null && moon.phase() == LittleMoon.Phase.SEED && LittleMoon.of(player) == moon, "a seed leaves the hands");
         int[] called = {0};
         helper.onEachTick(() -> {
             if (called[0] == 0 && moon.phase() == LittleMoon.Phase.WHOLE) {
                 called[0] = 1;
                 BlockPos heart = BlockPos.containing(moon.to());
-                long solid = BlockPos.betweenClosedStream(heart.offset(-9, -9, -9), heart.offset(9, 9, 9)).filter(p -> !helper.getLevel().getBlockState(p).isAir()).count();
+                long solid = BlockPos.betweenClosedStream(heart.offset(-11, -11, -11), heart.offset(11, 11, 11)).filter(p -> !helper.getLevel().getBlockState(p).isAir()).count();
                 helper.assertTrue(solid > 1200, "it is made of real ground: " + solid + " blocks over " + helper.getLevel().getBiome(heart).unwrapKey());
                 helper.assertTrue(helper.getLevel().getBlockState(heart).isAir(), "round a hollow heart");
                 // the next one still rests, but the one that hangs there comes when it is called
@@ -299,12 +299,14 @@ public final class RinneganGameTests {
                 player.setXRot(60);
                 RinneArts.press(player, data, 1, true);
                 helper.assertTrue(moon.phase() == LittleMoon.Phase.FALL, "it falls");
-                helper.assertTrue(BlockPos.betweenClosedStream(heart.offset(-9, -9, -9), heart.offset(9, 9, 9)).allMatch(p -> helper.getLevel().getBlockState(p).isAir()),
-                        "and leaves nothing hanging");
+                helper.assertTrue(moon.phase() != LittleMoon.Phase.WHOLE, "and doesn't hang any more");
             }
         });
         helper.succeedWhen(() -> {
             helper.assertTrue(called[0] == 1 && moon.isRemoved(), "still " + moon.phase());
+            BlockPos heart = BlockPos.containing(moon.from());
+            helper.assertTrue(BlockPos.betweenClosedStream(heart.offset(-9, -9, -9), heart.offset(9, 9, 9)).allMatch(p -> helper.getLevel().getBlockState(p).isAir()),
+                    "and leaves nothing hanging");
             com.noirm.config.NoirmConfig.GREAT_SCARS_HEAL.reset();
             heal(helper, 120);
         });
@@ -604,23 +606,25 @@ public final class RinneganGameTests {
         helper.runAfterDelay(42, helper::succeed); // the wave has run out by then
     }
 
-    @GameTest(template = "empty", batch = "noirm_rinne_too_full", timeoutTicks = 120)
-    public static void tooMuchBreaksOutByItself(GameTestHelper helper) {
+    /** The owner: "it over fills the chakra bar and you have to spend it fast, but the jutsu casted with it is much stronger". */
+    @GameTest(template = "empty", batch = "noirm_rinne_too_full", timeoutTicks = 320)
+    public static void pastTheBrimItIsSpentFirstAndBurnsAway(GameTestHelper helper) {
         TestKit.openHall(helper, -5, -5, 7, 7, 6);
         ServerPlayer player = ringed(helper, RinneData.Eyes.BOTH, "senju");
         ShinobiData data = data(player);
         Rinnegan.turn(player, data, RinnePath.PRETA);
         data.setChakra(data.getMaxChakra());
-        RinneHunger.feed(player, data.getMaxChakra() * RinneHunger.BEYOND * 0.9f, 0xFF8030);
-        helper.assertFalse(RinneHunger.isBreaking(player), "almost full holds");
-        RinneHunger.feed(player, data.getMaxChakra() * 0.2f, 0x3080FF);
-        helper.assertTrue(RinneHunger.isBreaking(player), "past it doesn't");
-        helper.runAfterDelay(RinneHunger.BREAKS - 10, () -> helper.assertTrue(!CombatSystem.isStaggered(player) && RinneHunger.hoard(player) > 0, "three seconds to throw it"));
-        helper.runAfterDelay(RinneHunger.BREAKS + 5, () -> {
-            helper.assertTrue(CombatSystem.isStaggered(player) && RinneHunger.hoard(player) == 0f && !RinneHunger.isBreaking(player), "then it finds its own way, and throws you down");
-        });
-        helper.runAfterDelay(RinneHunger.BREAKS + 30, () -> { // the wave has run out: nothing of it reaches the next test
-            heal(helper, 20);
+        float brim = data.getMaxChakra() * RinneHunger.BEYOND, plain = Rinnegan.power(player);
+        helper.assertTrue(RinneHunger.strength(player) == 1f, "nothing eaten, nothing gained");
+        RinneHunger.feed(player, brim * 3, 0xFF8030);
+        helper.assertTrue(Math.abs(RinneHunger.hoard(player) - brim) < 0.1f, "twice as much as a body holds, and no more: " + RinneHunger.hoard(player));
+        helper.assertTrue(Math.abs(RinneHunger.strength(player) - RinneHunger.STRONGEST) < 0.01f && Rinnegan.power(player) > plain * 2, "and everything comes out stronger");
+        helper.assertTrue(data.tryConsumeChakra(brim * 0.5f) && data.getChakra() == data.getMaxChakra(), "it goes first: " + data.getChakra());
+        helper.assertTrue(Math.abs(RinneHunger.hoard(player) - brim * 0.5f) < 0.1f, "half of it is left: " + RinneHunger.hoard(player));
+        helper.runAfterDelay(RinneHunger.KEEPS + 20, () -> helper.assertTrue(RinneHunger.hoard(player) < brim * 0.5f && RinneHunger.hoard(player) > 0f, "it burns away: " + RinneHunger.hoard(player)));
+        helper.runAfterDelay(RinneHunger.BURNS, () -> {
+            helper.assertTrue(RinneHunger.hoard(player) == 0f && RinneHunger.strength(player) == 1f, "until nothing is left: " + RinneHunger.hoard(player));
+            helper.assertFalse(CombatSystem.isStaggered(player), "and it hurts nobody");
             helper.succeed();
         });
     }

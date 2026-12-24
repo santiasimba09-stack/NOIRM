@@ -1146,6 +1146,10 @@
       {
         "name": "noirm:rinne/door_loop_1",
         "attenuation_distance": 32
+      },
+      {
+        "name": "noirm:rinne/door_loop_2",
+        "attenuation_distance": 32
       }
     ]
   },

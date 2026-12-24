@@ -141,6 +141,10 @@ public class SharinganEyesLayer<T extends LivingEntity, M extends HumanoidModel<
             EyeMarks.shine(poseStack, buffers, IRIS[style][0], IRIS[style][1], fused ? 0xFFB4C8 : stage > 0 ? 0xFF1A14 : 0xB8C0FF, light, opening, true,
                     mangekyo != 0 ? 0.34f : 0.20f, mangekyo != 0 ? 0.25f : 0f);
         }
+        if (!calm && (rings > 0 || eyes && stage > 0)) { // what stays in the air behind them when they are fast
+            int trail = rings > 0 ? com.noirm.client.vfx.Chakra.lerp(com.noirm.rinnegan.Rinnegan.ringPath(mangekyo).color(), 0xD8CCFF, 0.3f) : fused ? 0xFFB4C8 : 0xFF2018;
+            com.noirm.client.eyes.EyeTrails.mark(entity, poseStack.last().pose(), IRIS[style][0], IRIS[style][1], trail, rings != 1 || stage > 0, partialTick);
+        }
         com.noirm.client.clan.CagedBirdView.forehead(poseStack, buffers, entity);
         poseStack.popPose();
     }

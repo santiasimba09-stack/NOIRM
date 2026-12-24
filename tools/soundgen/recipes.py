@@ -1847,7 +1847,7 @@ SOUNDS = {
     "rinne.swallow": (rinne_swallow, 4, -3.5, False),
     "rinne.give": (rinne_give, 2, -1.2, False),
     "rinne.door": (rinne_door, 2, -2.0, False),
-    "rinne.door_loop": (rinne_door_loop, 1, -9.0, True),
+    "rinne.door_loop": (rinne_door_loop, 2, -9.0, True),
     "rinne.door_through": (rinne_door_through, 3, -3.0, False),
     "rinne.door_shut": (rinne_door_shut, 2, -2.5, False),
     "susanoo.raise": (susanoo_raise, 2, -0.8, False),

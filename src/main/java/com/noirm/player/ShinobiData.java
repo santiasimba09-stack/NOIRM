@@ -365,9 +365,14 @@ public final class ShinobiData {
         if (amount < 0f) {
             return false;
         }
+        float eaten = Math.min(amount, eyes.rinne().over()); // what the Hungry path swallowed past the brim goes first
+        amount -= eaten;
         float own = com.noirm.biju.BeastChakra.spend(biju(), chakra, amount);
         if (own < 0f) {
             return false;
+        }
+        if (eaten > 0f) {
+            eyes.rinne().setOver(eyes.rinne().over() - eaten);
         }
         if (own != amount) {
             dirty = true;

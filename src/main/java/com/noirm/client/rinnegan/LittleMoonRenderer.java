@@ -124,7 +124,7 @@ public class LittleMoonRenderer extends EntityRenderer<LittleMoon> {
             for (int i = 0; i < 26; i++) {
                 float a = random.nextFloat() * Mth.TWO_PI, far = radius * (0.5f + 2f * random.nextFloat()), phase = random.nextFloat();
                 float t = Mth.frac(time * 0.035f + phase), spin = a + time * 0.012f;
-                float y0 = -34 - radius, bottom = Mth.lerp(t, y0, -size), top = Mth.lerp(Math.min(1f, t + 0.22f), y0, -size);
+                float y0 = -34 - radius * 1.5f, bottom = Mth.lerp(t, y0, -size), top = Mth.lerp(Math.min(1f, t + 0.22f), y0, -size);
                 float r0 = far * (1 - t) * (1 - t), r1 = far * (1 - Math.min(1f, t + 0.22f)) * (1 - Math.min(1f, t + 0.22f));
                 thread(glow, m, spin + t * 2.2f, r0, bottom, spin + (t + 0.22f) * 2.2f, r1, top, 0.05f + 0.05f * phase, 0.5f * gathers * Mth.sin(t * Mth.PI));
             }
@@ -195,7 +195,7 @@ public class LittleMoonRenderer extends EntityRenderer<LittleMoon> {
     // ---------------------------------------------------------------- it falls
 
     private static void falling(LittleMoon moon, PoseStack pose, MultiBufferSource buffers, float age, float time) {
-        float t = Mth.clamp(age / LittleMoon.FALLS, 0f, 1f), r = moon.radius();
+        float t = Mth.clamp(age / moon.falls(), 0f, 1f), r = moon.radius();
         RinnePackets.Mass mass = MADE.get(moon.getId());
         if (mass != null) {
             VertexBuffer mesh = MESHES.computeIfAbsent(moon.getId(), id -> build(moon, mass));

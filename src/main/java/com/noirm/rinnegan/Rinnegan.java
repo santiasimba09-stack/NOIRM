@@ -87,8 +87,9 @@ public final class Rinnegan {
 
     /** How strong the paths come out of these eyes. */
     public static float power(LivingEntity entity) {
+        float eaten = RinneHunger.strength(entity); // what the Hungry swallowed is behind every path
         if (!(entity instanceof Player player)) {
-            return 1f;
+            return eaten;
         }
         RinneData rinne = data(player);
         if (rinne == null) {
@@ -99,7 +100,7 @@ public final class Rinnegan {
             case BORROWED -> BORROWED;
             default -> 1f;
         };
-        return eyes * (1f + 0.35f * grown(rinne, rinne.path()));
+        return eyes * (1f + 0.35f * grown(rinne, rinne.path())) * eaten;
     }
 
     /** How far {@code path} has grown by use, 0-1 (half of it after 40 uses). */

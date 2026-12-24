@@ -81,16 +81,16 @@ public final class GroundWave {
         showOne = Math.min(1f, SHOWN / Math.max(1f, 1.4f * ground * ground * depth));
     }
 
-    /** How far a push goes; the crater is {@link #CRATER} of that. {@code grown}: practice, 0-1 (sixty blocks of crater become a hundred and ten). */
+    /** How far a push goes; the crater is {@link #CRATER} of that. {@code grown}: practice, 0-1 (a hundred blocks of crater become a hundred and seventy). */
     static float reach(float great, float power, float grown) {
-        return (great > 0.15f ? 16f + 34f * great + 27f * great * grown : 9f) * Mth.sqrt(power);
+        return (great > 0.15f ? 16f + 66f * great + 42f * great * grown : 9f) * Mth.sqrt(Math.min(1.75f, power));
     }
 
     static void push(ServerLevel level, LivingEntity caster, Vec3 at, float great, float power, float grown) {
         boolean big = great > 0.15f;
         float reach = reach(great, power, grown), more = great * grown;
-        RUNNING.add(new GroundWave(level, caster, at, reach, big ? reach * CRATER : 4.2f, big ? 2.2f + 6.3f * great + 4f * more : 0.9f,
-                (big ? 12f + 34f * great + 14f * more : 6f) * power, big ? 1.7f + 1.5f * great + 0.6f * more : 1.35f, big ? 16 + Math.round(14 * great + 16 * more) : 7, big));
+        RUNNING.add(new GroundWave(level, caster, at, reach, big ? reach * CRATER : 4.2f, big ? 2.2f + 8.8f * great + 6f * more : 0.9f,
+                (big ? 12f + 60f * great + 40f * more : 6f) * power, big ? 1.7f + 1.9f * great + 0.8f * more : 1.35f, big ? 16 + Math.round(32 * great + 28 * more) : 7, big));
     }
 
     /** Somebody's rings open in a fight: far, but the land gets off with a scratch that heals. */
@@ -100,7 +100,7 @@ public final class GroundWave {
 
     /** Something as heavy as a hill strikes at {@code at}. */
     static void strike(ServerLevel level, LivingEntity caster, Vec3 at, float ground, float power) {
-        RUNNING.add(new GroundWave(level, caster, at, ground * 2.1f, ground, ground * 0.42f, 60f * power, 2.4f, 26, true));
+        RUNNING.add(new GroundWave(level, caster, at, ground * (ground > 40 ? 1.7f : 2.1f), ground, Math.min(20f, ground * 0.42f), (40f + ground * 0.8f) * power, 2.4f, 26 + Math.round(Math.max(0f, ground - 25) * 0.8f), true));
     }
 
     /** The edge isn't a circle drawn with a compass. */
@@ -228,6 +228,10 @@ public final class GroundWave {
                 }
                 e.hurtMarked = true;
             } else if (e instanceof LivingEntity body && (caster == null || JutsuEffects.isTarget(caster, body))) {
+                if (great && d < ground && nobody(body)) { // nothing is left of them
+                    body.hurt(caster == null ? level.damageSources().flyIntoWall() : level.damageSources().indirectMagic(caster, caster), body.getMaxHealth() * 20f);
+                    continue;
+                }
                 if (caster != null) {
                     JutsuEffects.hit(caster, body, harm * close, 0f, great ? 60f : 28f, 0, away);
                 } else {
@@ -239,6 +243,12 @@ public final class GroundWave {
                 CombatSystem.stun(body, great ? 34 : 14);
             }
         }
+    }
+
+    /** The people of a village, and the animals: they have nothing to hold against it. */
+    private static boolean nobody(LivingEntity body) {
+        return body instanceof net.minecraft.world.entity.npc.AbstractVillager || body instanceof net.minecraft.world.entity.animal.Animal && !(body instanceof net.minecraft.world.entity.TamableAnimal)
+                || body instanceof com.noirm.entity.SparringNinja ninja && ninja.isResident() && com.noirm.bounty.NinjaClass.of(ninja).ordinal() < com.noirm.bounty.NinjaClass.B.ordinal();
     }
 
     /** Can it be seen flying? Water and things with a body of their own (chests, beds, signs) are only gone. */

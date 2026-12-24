@@ -733,12 +733,12 @@ add(form_exhale)
 # own chest: hands meet, then open as slowly as a door that has been shut for a hundred years.
 HANG = dict(right_leg=(6, 0, 5, 14), left_leg=(-14, 0, -4, 38))
 OPEN_ARMS = NEUTRAL(torso=(-10, 0, 0, -4), head=(-16, 0, 0), right_arm=(-14, 0, 84, 8), left_arm=(-14, 0, -84, 8), **HANG)
-hold = Anim("rinne_hold", 200)
+hold = Anim("rinne_hold", 410)
 hold.key(0, NEUTRAL)
 hold.key(10, NEUTRAL(torso=(14, 0, 0, 10), head=(14, 0, 0), right_arm=(-62, -34, 0, 78), left_arm=(-62, 34, 0, 78), **HANG), "easeOutQuad")
 hold.key(34, NEUTRAL(torso=(6, 0, 0, 4), head=(6, 0, 0), right_arm=(-48, -8, 30, 52), left_arm=(-48, 8, -30, 52), **HANG))
 hold.key(100, OPEN_ARMS, "easeInOutSine")
-for i, t in enumerate((125, 150, 175, 200)):
+for i, t in enumerate(range(125, 411, 25)):
     hold.key(t, OPEN_ARMS.add(right_arm=(0, 0, 4 if i % 2 else -3, 0), left_arm=(0, 0, -4 if i % 2 else 3, 0), torso=(1.5 if i % 2 else -1.5, 0, 0, 0)))
 add(hold)
 # rinne_great: everything goes. Arms in, then thrown wide and down, chest to the sky; it takes a while to come back from that.

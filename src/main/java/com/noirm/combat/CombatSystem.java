@@ -2114,7 +2114,7 @@ public final class CombatSystem {
     }
 
     private static void stagger(LivingEntity entity, CombatState state, int ticks) {
-        if (ticks <= 0) {
+        if (ticks <= 0 || com.noirm.rinnegan.RinneArts.firm(entity)) {
             return;
         }
         if (state.phase == CombatPhase.STAGGER && state.phaseLength - state.phaseTime >= ticks) {

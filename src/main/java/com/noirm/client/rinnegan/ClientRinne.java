@@ -32,6 +32,9 @@ public final class ClientRinne {
     private static int held;
     private static float hush, hushBefore;
     private static float loudness = 1f, muffled;
+    /** Which camera was left for the one behind the back, and how long that one stays after the moment. */
+    private static net.minecraft.client.CameraType steppedFrom;
+    private static int stays;
 
     private ClientRinne() {}
 
@@ -161,19 +164,36 @@ public final class ClientRinne {
         if (holding >= 0) {
             held++;
         }
+        outside(mc);
         if (holding == 0 && held > com.noirm.rinnegan.RinneArts.TAP && mc.player != null) { // off the ground, and there you hang
-            float up = held < 60 ? 0.105f * Mth.sin(Mth.PI * Math.min(1f, held / 60f)) : 0.012f * Mth.sin(held * 0.09f);
+            float up = held < 60 ? 0.105f * Mth.sin(Mth.PI * Math.min(1f, held / 60f)) : held < com.noirm.rinnegan.RinneArts.GREAT ? 0.03f : 0.012f * Mth.sin(held * 0.09f);
             Vec3 now = mc.player.getDeltaMovement();
             mc.player.setDeltaMovement(now.x * 0.5, up, now.z * 0.5);
             mc.player.fallDistance = 0;
             BlockFlight.hover(mc.player, Math.min(1f, held / 100f));
         }
         boolean push = holding == 0; // the gods' first key: the push
-        float want = push ? Mth.clamp((held - 12) / 75f, 0f, 1f) : 0f;
+        float want = push ? Mth.clamp((held - 12) / 90f, 0f, 1f) : 0f;
         hushBefore = hush;
         hush += Mth.clamp(want - hush, -0.22f, 0.03f);
         muffled += Mth.clamp((mc.player != null && HungerView.isOpen(mc.player.getId()) ? 0.55f : 0f) - muffled, -0.12f, 0.08f); // a mouth held open swallows sound too
         quiet(mc, (1f - 0.88f * hush) * (1f - muffled));
+    }
+
+    /** The camera steps back for a great art, for those who asked for it ({@code /noirm vfx great_outside true}), and forward again after it. */
+    private static void outside(Minecraft mc) {
+        boolean wants = com.noirm.vfx.VfxSettings.greatFromOutside() && (holding == 0 || holding == 1) && held > 20;
+        if (wants && steppedFrom == null && mc.options.getCameraType().isFirstPerson()) {
+            steppedFrom = mc.options.getCameraType();
+            mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK);
+        }
+        stays = wants ? 50 : Math.max(0, stays - 1);
+        if (stays == 0 && steppedFrom != null) {
+            if (mc.options.getCameraType() == net.minecraft.client.CameraType.THIRD_PERSON_BACK) {
+                mc.options.setCameraType(steppedFrom);
+            }
+            steppedFrom = null;
+        }
     }
 
     /** How loud the whole world is; the player's own setting stays what it is. */
