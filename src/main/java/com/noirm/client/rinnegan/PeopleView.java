@@ -7,6 +7,7 @@ import com.noirm.Noirm;
 import com.noirm.rinnegan.RinnePackets;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
@@ -16,6 +17,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.client.event.RegisterGuiOverlaysEvent;
 import net.minecraftforge.client.event.RenderLevelStageEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
@@ -41,7 +43,7 @@ public final class PeopleView {
     private static int picture = -1;
     private static long painted;
     private static final net.minecraft.resources.ResourceLocation PAST = Noirm.id("textures/gui/eyes/past.png");
-    private static final float PICTURE = 72;
+    private static final float PICTURE = 72, WIDE = 132;
     private static final List<List<FormattedCharSequence>> LINES = new ArrayList<>();
     private static final List<Long> WRITTEN = new ArrayList<>();
 
@@ -243,16 +245,6 @@ public final class PeopleView {
         }
         float open = Mth.clamp((now() - begun + partial) / 12f, 0f, 1f) * (1 - gone);
         open = open * open * (3 - 2 * open);
-        int rows = 0;
-        for (List<FormattedCharSequence> line : LINES) {
-            rows += line.size();
-        }
-        float shown = 0;
-        for (int i = 0; i < LINES.size(); i++) {
-            shown += LINES.get(i).size() * Mth.clamp((now() - WRITTEN.get(i) + partial) / 6f, 0f, 1f);
-        }
-        float drawn = picture < 0 ? 0f : Mth.clamp((now() - painted + partial) / 8f, 0f, 1f), pictured = PICTURE * drawn * (2 - drawn);
-        float wide = 132, tall = 34 + Math.max(30, pictured + shown * 10 + LINES.size() * 5 + 8), unit = 0.0125f;
         Vec3 head = at(body, partial).add(0, body.getBbHeight() + 0.12, 0);
         stack.pushPose();
         stack.translate(head.x, head.y, head.z);
@@ -265,11 +257,72 @@ public final class PeopleView {
         for (int i = -2; i <= 2; i++) {
             line(glow, m, new Vec3(i * 0.05, -0.05, 0), new Vec3(i * 0.26 * open, 0.5, 0), 0.008f, 0xCDBBFF, 0.7f * open);
         }
-        unit *= Math.max(1f, far / 6f);
-        stack.translate(0, 0.52 + (tall * open + 6) * unit, 0);
+        if (event.getCamera().isDetached()) { // seen from behind, it would hang over the edge of the picture: it lies on the screen instead ({@link #mindOnScreen})
+            stack.popPose();
+            return;
+        }
+        float unit = 0.0125f * Math.max(1f, far / 6f);
+        stack.translate(0, 0.52 + (tall() * open + 6) * unit, 0);
         stack.mulPose(Axis.XP.rotationDegrees(event.getCamera().getXRot() * 0.6f));
         stack.scale(-unit, -unit, unit);
-        m = stack.last().pose();
+        sheet(mc, stack, buffers, partial, open);
+        stack.popPose();
+    }
+
+    private static float partialNow() {
+        return Minecraft.getInstance().getFrameTime();
+    }
+
+    /** How much of the picture is there, in height. */
+    private static float pictured(float partial) {
+        float drawn = picture < 0 ? 0f : Mth.clamp((now() - painted + partial) / 8f, 0f, 1f);
+        return PICTURE * drawn * (2 - drawn);
+    }
+
+    private static float tall() {
+        float partial = partialNow(), shown = 0;
+        for (int i = 0; i < LINES.size(); i++) {
+            shown += LINES.get(i).size() * Mth.clamp((now() - WRITTEN.get(i) + partial) / 6f, 0f, 1f);
+        }
+        return 34 + Math.max(30, pictured(partial) + shown * 10 + LINES.size() * 5 + 8);
+    }
+
+    /** The page for somebody who plays from behind: at the right edge of the screen, as large as it can be read. */
+    private static void mindOnScreen(GuiGraphics g, float partial, int width, int height) {
+        Minecraft mc = Minecraft.getInstance();
+        if (whose < 0 || mc.level == null || mc.options.hideGui || mc.options.getCameraType().isFirstPerson()) {
+            return;
+        }
+        float gone = over < 0 ? 0f : Mth.clamp((now() - over + partial - (LINES.isEmpty() ? 0 : STAYS)) / 10f, 0f, 1f), open = Mth.clamp((now() - begun + partial) / 12f, 0f, 1f) * (1 - gone);
+        open = open * open * (3 - 2 * open);
+        if (open <= 0.01f) {
+            return;
+        }
+        float scale = Math.min(1f, (height - 90) / Math.max(1f, tall() + 10));
+        g.pose().pushPose();
+        g.pose().translate(width - (WIDE / 2 + 16) * scale + (1 - open) * 30, 34, 200);
+        g.pose().scale(scale, scale, -scale);
+        g.flush();
+        sheet(mc, g.pose(), g.bufferSource(), partial, open);
+        g.flush();
+        g.pose().popPose();
+    }
+
+    @Mod.EventBusSubscriber(modid = Noirm.MOD_ID, bus = Mod.EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
+    public static final class MindPageRegistration {
+        private MindPageRegistration() {}
+
+        @SubscribeEvent
+        public static void registerMindPage(RegisterGuiOverlaysEvent event) {
+            event.registerAboveAll("mind_page", (gui, g, partial, width, height) -> mindOnScreen(g, partial, width, height));
+        }
+    }
+
+    /** The sheet itself, from its upper rod down, the middle at 0. */
+    private static void sheet(Minecraft mc, PoseStack stack, MultiBufferSource.BufferSource buffers, float partial, float open) {
+        float wide = WIDE, tall = tall(), pictured = pictured(partial);
+        stack.pushPose();
+        Matrix4f m = stack.last().pose();
         float low = tall * open, sway = 1.2f * Mth.sin((now() + partial) * 0.07f);
         VertexConsumer flat = buffers.getBuffer(RenderType.debugQuads());
         box(flat, m, -wide / 2 + 2, 2, wide / 2 + 2, low + 3, 0.08f, 0x000000, 0.28f * open);

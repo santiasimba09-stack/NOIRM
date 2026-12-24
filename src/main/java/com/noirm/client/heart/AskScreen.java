@@ -41,7 +41,12 @@ public final class AskScreen extends Screen implements NoirmStyled {
         this.ask = ask;
     }
 
+    /** The question is there; it is put when there is a moment for it ({@link AskWaits}). */
     public static void open(HeartPackets.Ask ask) {
+        AskWaits.ask(ask);
+    }
+
+    static void show(HeartPackets.Ask ask) {
         Minecraft.getInstance().setScreen(new AskScreen(ask));
     }
 

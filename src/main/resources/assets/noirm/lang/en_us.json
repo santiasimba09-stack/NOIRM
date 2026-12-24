@@ -10445,5 +10445,6 @@
   "message.noirm.rinnegan.lake": "Something fell into the lake. Nothing fell into the lake.",
   "crew.noirm.rings.lake.0": "Do you see that too? Tell me you see that too.",
   "crew.noirm.rings.lake.1": "Lakes don't look at people.",
-  "crew.noirm.rings.lake.2": "Nobody goes near the water. Nobody."
+  "crew.noirm.rings.lake.2": "Nobody goes near the water. Nobody.",
+  "hud.noirm.ask.waits": "%s wants to talk to you. Stand still for a moment."
 }

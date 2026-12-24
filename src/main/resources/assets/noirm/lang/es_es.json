@@ -10445,5 +10445,6 @@
   "message.noirm.rinnegan.lake": "Algo cayó en el lago. Nada cayó en el lago.",
   "crew.noirm.rings.lake.0": "¿Tú también lo ves? Dime que tú también lo ves.",
   "crew.noirm.rings.lake.1": "Los lagos no miran a la gente.",
-  "crew.noirm.rings.lake.2": "Nadie se acerca al agua. Nadie."
+  "crew.noirm.rings.lake.2": "Nadie se acerca al agua. Nadie.",
+  "hud.noirm.ask.waits": "%s quiere hablar contigo. Quédate quieto un momento."
 }

@@ -19,7 +19,7 @@ public final class SixWheel extends EyeRing {
     private static RinnePackets.Bodies now = RinnePackets.Bodies.NONE;
 
     public SixWheel() {
-        super(Component.translatable("screen.noirm.six_wheel"), PathWheel.FIRST, RinnePath.OUTER.color());
+        super(Component.translatable("screen.noirm.six_wheel"), PathWheel.shown(0), RinnePath.OUTER.color());
     }
 
     public static void bodies(RinnePackets.Bodies bodies) {
@@ -97,7 +97,7 @@ public final class SixWheel extends EyeRing {
 
     @Override
     Component hint() {
-        return Component.translatable("screen.noirm.six_wheel.hint", PathWheel.FIRST.getTranslatedKeyMessage());
+        return Component.translatable("screen.noirm.six_wheel.hint", key.getTranslatedKeyMessage());
     }
 
     @Override

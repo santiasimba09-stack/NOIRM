@@ -51,6 +51,10 @@ public final class QuietScreen {
     private static float quiet, quietBefore;
     private static int left, names, fought = CALM;
     private static int hits = -1;
+    /** From behind, a great power lies under your feet or high above you: the view steps back while it gathers, and stays there to see what it did. */
+    private static final double BACK = 15;
+    private static final int LOOKS = 150;
+    private static int grows, looks;
     private static final Deque<Toast> WAITING = new ArrayDeque<>();
     private static boolean giving;
 
@@ -71,6 +75,10 @@ public final class QuietScreen {
         return fought < CALM;
     }
 
+    static double back() {
+        return looks > 0 ? BACK * Mth.smoothstep(Mth.clamp((grows - 20) / 140.0, 0, 1)) : 0;
+    }
+
     private static boolean great() {
         int what = ClientRinne.holding();
         return ClientRinne.held(0) > RinneArts.TAP + 4 && (what == 0 || what == 1 || what == 101);
@@ -84,7 +92,7 @@ public final class QuietScreen {
         }
         if (mc.level == null || mc.player == null) {
             quiet = quietBefore = 0;
-            left = names = 0;
+            left = names = grows = looks = 0;
             fought = CALM;
             WAITING.clear();
             return;
@@ -96,6 +104,12 @@ public final class QuietScreen {
             left = Math.max(left, AFTER);
         } else if (left > 0) {
             left--;
+        }
+        if (great()) {
+            grows++;
+            looks = LOOKS;
+        } else if (looks > 0 && --looks == 0) {
+            grows = 0;
         }
         names = left > 0 ? NAMES : Math.max(0, names - 1);
         quietBefore = quiet;

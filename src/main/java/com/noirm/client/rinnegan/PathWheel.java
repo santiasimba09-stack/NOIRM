@@ -41,6 +41,15 @@ import java.util.List;
 public final class PathWheel extends Screen implements NoirmStyled {
     public static final KeyMapping FIRST = key("path_first", GLFW.GLFW_KEY_X), SECOND = key("path_second", GLFW.GLFW_KEY_Y);
     private static final float GAP = 0.02f;
+    /** The key that works power {@code which} right now (0 and 1: the path's, 2 and 3: the eyes' own): in the Centre those are the mouse buttons, 8 and 9. */
+    public static KeyMapping shown(int which) {
+        net.minecraft.client.Options keys = Minecraft.getInstance().options;
+        if (!CentreView.on()) {
+            return which % 2 == 0 ? FIRST : SECOND;
+        }
+        return which == 0 ? keys.keyAttack : which == 1 ? keys.keyUse : keys.keyHotbarSlots[which + 5];
+    }
+
     private static KeyMapping key(String name, int key) {
         return new KeyMapping("key.noirm." + name, KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM, key, CombatKeys.CATEGORY);
     }

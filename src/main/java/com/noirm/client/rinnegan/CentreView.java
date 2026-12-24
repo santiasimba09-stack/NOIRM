@@ -370,9 +370,15 @@ public final class CentreView {
         mouse(g, mx, y - 5, which, tint, come);
         float tx = left ? mx - 5 : mx + 12;
         Component one = rests ? tap.copy().append(" " + Mth.ceil(ClientRinne.restTicks(path, which) / 20f) + "s") : tap;
-        g.drawString(font, one, Math.round(left ? tx - font.width(one) : tx), Math.round(y - 9), Theme.alpha(fade, come), true);
+        float room = (left ? tx : g.guiWidth() - tx) - 4, fits = Math.min(1f, room / Math.max(1, font.width(one)));
+        if (fits < 1) { // a long word on a small screen
+            Ui.small(g, font, one, Math.round(left ? tx - font.width(one) * fits : tx), Math.round(y - 8), fits, Theme.alpha(fade, come));
+        } else {
+            g.drawString(font, one, Math.round(left ? tx - font.width(one) : tx), Math.round(y - 9), Theme.alpha(fade, come), true);
+        }
         if (!hold.getString().isEmpty()) {
             Component two = Component.translatable("hud.noirm.centre.hold", hold);
+            s = Math.min(s, room / Math.max(1, font.width(two)));
             Ui.small(g, font, two, Math.round(left ? tx - font.width(two) * s : tx), Math.round(y + 2), s, Theme.alpha(rests ? 0xFF6E6680 : 0xFFB9AED2, come));
         }
     }

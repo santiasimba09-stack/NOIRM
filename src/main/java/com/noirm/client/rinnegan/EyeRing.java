@@ -17,7 +17,8 @@ import net.minecraft.util.Mth;
 abstract class EyeRing extends Screen {
     private final long born = Anim.now();
     private final HoverTracker hover = new HoverTracker();
-    private final KeyMapping key;
+    /** What is being held, and let go of on the one that is wanted. */
+    final KeyMapping key;
     final int color;
     private int picked = -1, sounded = -1;
 
@@ -149,7 +150,7 @@ abstract class EyeRing extends Screen {
 
     @Override
     public boolean keyReleased(int keyCode, int scanCode, int modifiers) {
-        if (key.matches(keyCode, scanCode)) {
+        if (key.matches(keyCode, scanCode) || PathWheel.FIRST.matches(keyCode, scanCode)) {
             choose();
             return true;
         }
@@ -158,7 +159,7 @@ abstract class EyeRing extends Screen {
 
     @Override
     public boolean mouseReleased(double mx, double my, int button) {
-        if (key.matchesMouse(button)) {
+        if (key.matchesMouse(button) || PathWheel.FIRST.matchesMouse(button)) {
             choose();
             return true;
         }
