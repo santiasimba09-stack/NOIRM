@@ -168,4 +168,37 @@ public final class RinneReturn {
             event.setCanceled(true);
         }
     }
+
+    // ---------------------------------------------------------------- the wheel turns once more
+
+    private static final int AGAIN = 10;
+
+    /** Whoever has every ring of this path stands up again where they fell, once in ten days. */
+    @net.minecraftforge.eventbus.api.SubscribeEvent(priority = net.minecraftforge.eventbus.api.EventPriority.HIGH)
+    public static void onceMore(net.minecraftforge.event.entity.living.LivingDeathEvent event) {
+        if (!(event.getEntity() instanceof ServerPlayer player) || !RinneMastery.has(player, RinnePath.OUTER, 5) || event.getSource().is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)) {
+            return;
+        }
+        com.noirm.player.ShinobiData data = com.noirm.player.ShinobiCapability.get(player).orElse(null);
+        long day = Rinnegan.day(player.level());
+        if (data == null || data.eyes().isBlind() || day - data.eyes().rinne().lastLife() < AGAIN) {
+            return;
+        }
+        event.setCanceled(true);
+        data.eyes().rinne().lived(day);
+        player.setHealth(player.getMaxHealth());
+        player.removeAllEffects();
+        player.clearFire();
+        player.fallDistance = 0;
+        player.invulnerableTime = 60;
+        ServerLevel level = player.serverLevel();
+        RinneArts.pose(player, "rise", RinneSix.RISES);
+        Rinnegan.ripple(level, player.position().add(0, 1, 0), 16f, 0.3f, 24, 1.3f, 1.4f, COLOR, 0);
+        RinneClock.later(level, 24, () -> {
+            Rinnegan.ripple(level, player.position().add(0, 1, 0), 0.4f, 26f, 34, 1.3f, 1.8f, COLOR, RinnePackets.Ripple.COLOUR);
+            RinneArts.sound(level, player.position(), com.noirm.sound.NoirmSounds.RINNE_BOWL.get(), 3f, 0.7f);
+        });
+        RinneArts.sound(level, player.position(), com.noirm.sound.NoirmSounds.RINNE_TURN.get(), 2f, 0.4f);
+        Rinnegan.tell(player, "message.noirm.rinnegan.once_more", AGAIN);
+    }
 }

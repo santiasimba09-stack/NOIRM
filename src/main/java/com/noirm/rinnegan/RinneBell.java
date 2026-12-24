@@ -276,6 +276,9 @@ public class RinneBell extends Entity {
                 shatter(level); // the great ones find the crack by themselves
             }
         } else if (age == FADES + 10) {
+            if (RinneMastery.has(caller, RinnePath.NARAKA, 4)) { // the fourth ring: whoever comes out of it comes out on their knees
+                caught.stream().filter(LivingEntity::isAlive).forEach(b -> CombatSystem.stun(b, 70));
+            }
             caught.clear();
         }
     }

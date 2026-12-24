@@ -225,7 +225,7 @@ public final class ArmsView {
         view.face = Mth.clamp(view.face + (body.getHealth() < body.getMaxHealth() / 3f ? 0.12f : -0.04f), 0f, 1f);
         view.aimO = view.aim;
         view.aim = Mth.clamp(view.aim + (view.aiming ? 0.22f : -0.12f), 0f, 1f);
-        view.aimed = view.aiming ? view.aimed + 1 : 0;
+        view.aimed = view.aiming ? view.aimed + (body == mc.player && ClientRinne.rings(com.noirm.rinnegan.RinnePath.ASURA) >= 4 ? 2 : 1) : 0;
         view.spinO = view.spin;
         view.spin += view.aim * (0.10f + 0.9f * Math.min(1f, view.aimed / (float) RinneArms.FULL));
         view.kickO = view.kick;

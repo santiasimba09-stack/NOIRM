@@ -34,11 +34,11 @@ final class RinneBells implements PathArt {
     public boolean press(ServerPlayer player, ShinobiData data, int which) {
         if (which == 1) {
             if (!data.tryConsumeChakra(data.getMaxChakra() * MEND_SHARE)) {
-                Rinnegan.tell(player, "message.noirm.no_chakra");
+                Rinnegan.tell(player, "message.noirm.jutsu.no_chakra");
                 return false;
             }
             mend(player, Rinnegan.power(player));
-            RinneArts.spent(player, data, RinnePath.NARAKA, 1, MEND_REST, 5);
+            RinneArts.spent(player, data, RinnePath.NARAKA, 1, RinneMastery.has(player, RinnePath.NARAKA, 2) ? MEND_REST / 2 : MEND_REST, 5);
             return false;
         }
         return true;
@@ -58,20 +58,20 @@ final class RinneBells implements PathArt {
     public void release(ServerPlayer player, ShinobiData data, int which, int ticks) {
         LivingEntity prey = RinneArms.aimed(player, REACH);
         if (!data.tryConsumeChakra(data.getMaxChakra() * JUDGE_SHARE)) {
-            Rinnegan.tell(player, "message.noirm.no_chakra");
+            Rinnegan.tell(player, "message.noirm.jutsu.no_chakra");
             return;
         }
         judge(player, prey, RinneArts.aim(player, REACH), Rinnegan.power(player), Rinnegan.grown(data.eyes().rinne(), RinnePath.NARAKA));
         RinneArts.spent(player, data, RinnePath.NARAKA, 0, JUDGE_REST, prey == null ? 1 : 2);
     }
 
-    /** For anyone with these eyes, player or not: one bell, and with practice up to three. */
+    /** For anyone with these eyes, player or not: one bell, and with practice up to six. */
     static List<RinneBell> judge(LivingEntity caller, LivingEntity prey, Vec3 at, float power, float grown) {
         ServerLevel level = (ServerLevel) caller.level();
         RinneArts.pose(caller, "bow", 34);
         List<RinneBell> bells = new ArrayList<>();
         bells.add(RinneBell.judge(caller, prey, floor(level, at), power));
-        int more = grown >= 0.6f ? 2 : grown >= 0.3f ? 1 : 0;
+        int rings = RinneMastery.rings(grown), more = rings >= 5 ? 5 : rings >= 3 ? 2 : rings >= 1 ? 1 : 0;
         if (prey != null && more > 0) {
             level.getEntitiesOfClass(LivingEntity.class, new AABB(prey.position(), prey.position()).inflate(18), e -> e != prey && e != caller && e.isAlive()
                             && e.distanceTo(prey) > 3 && against(caller, e))

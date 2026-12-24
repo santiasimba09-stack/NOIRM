@@ -72,17 +72,21 @@ public final class RinnePackets {
                 .encoder(Star::encode).decoder(Star::decode).consumerMainThread(Star::handle).add();
         channel.messageBuilder(Mercy.class, id++, NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(Mercy::encode).decoder(Mercy::decode).consumerMainThread(Mercy::handle).add();
+        channel.messageBuilder(Hang.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(Hang::encode).decoder(Hang::decode).consumerMainThread(Hang::handle).add();
+        channel.messageBuilder(Spoken.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(Spoken::encode).decoder(Spoken::decode).consumerMainThread(Spoken::handle).add();
         channel.messageBuilder(Verdict.class, id++, NetworkDirection.PLAY_TO_SERVER)
                 .encoder(Verdict::encode).decoder(Verdict::decode).consumerMainThread(Verdict::handle).add();
         return id;
     }
 
-    private static void client(Supplier<NetworkEvent.Context> context, Supplier<Runnable> work) {
+    static void client(Supplier<NetworkEvent.Context> context, Supplier<Runnable> work) {
         DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> work.get());
         context.get().setPacketHandled(true);
     }
 
-    private static void server(Supplier<NetworkEvent.Context> context, BiConsumer<ServerPlayer, ShinobiData> work) {
+    static void server(Supplier<NetworkEvent.Context> context, BiConsumer<ServerPlayer, ShinobiData> work) {
         ServerPlayer player = context.get().getSender();
         if (player != null && player.isAlive()) {
             ShinobiCapability.get(player).ifPresent(data -> work.accept(player, data));
@@ -107,12 +111,12 @@ public final class RinnePackets {
      * then what is left of the shadows' rest and the whole of it, and the same for the stars.
      */
     public record State(int eyes, int path, boolean choosing, int needs, int days, float paid, int[] rests, int[] used, int[] own) {
-        public static final State NONE = new State(0, 0, false, 0, -1, 0f, new int[RinnePath.values().length * 4], new int[RinnePath.values().length], new int[] {0, 3, 0, 1, 3, 0, 1, 0, 1});
+        public static final State NONE = new State(0, 0, false, 0, -1, 0f, new int[RinnePath.values().length * 4], new int[RinnePath.values().length * 2], new int[] {0, 3, 0, 1, 3, 0, 1, 0, 1});
 
         static State of(ServerPlayer player, ShinobiData data) {
             RinneData rinne = data.eyes().rinne();
             RinnePath[] all = RinnePath.values();
-            int[] rests = new int[all.length * 4], used = new int[all.length];
+            int[] rests = new int[all.length * 4], used = new int[all.length * 2]; // (in hundredths, then the points themselves)
             long now = player.level().getGameTime();
             for (RinnePath path : all) {
                 for (int which = 0; which < 2; which++) {
@@ -120,6 +124,7 @@ public final class RinnePackets {
                     rests[path.ordinal() * 4 + which * 2 + 1] = rinne.restFor(path, which);
                 }
                 used[path.ordinal()] = Math.round(Rinnegan.grown(rinne, path) * 100);
+                used[all.length + path.ordinal()] = rinne.used(path);
             }
             boolean[] needs = Rinnegan.needs(data);
             int days = rinne.stirred() < 0 || rinne.eyes() == RinneData.Eyes.BOTH ? -1 : (int) Math.max(0, rinne.stirred() + Rinnegan.DAYS - Rinnegan.day(player.level()));
@@ -131,6 +136,11 @@ public final class RinnePackets {
 
         public RinneData.Eyes which() {
             return RinneData.Eyes.values()[eyes];
+        }
+
+        /** What {@code path} has learnt, in tenths of a point. */
+        public int learnt(RinnePath path) {
+            return used[RinnePath.values().length + path.ordinal()];
         }
 
         void encode(FriendlyByteBuf buf) {
@@ -241,6 +251,70 @@ public final class RinnePackets {
         }
     }
 
+    /**
+     * A piece of the world leaves its place as a whole: a roof, a tree, a lump of rock. {@link #UP}: it goes to {@code to} and hangs round {@code whose}; {@link #OVER}: it is
+     * thrown there in {@code ticks}; {@link #ENDS}: whatever hangs round {@code whose} goes, outward with {@code force}, or (0) back down.
+     */
+    public record Hang(int how, int whose, int number, Vec3 middle, BlockPos pivot, List<BlockPos> where, List<BlockState> what, Vec3 to, float force, int ticks) {
+        public static final int UP = 0, OVER = 1, ENDS = 2;
+
+        static Hang up(int whose, int number, Vec3 middle, BlockPos pivot, List<BlockPos> where, List<BlockState> what, Vec3 to) {
+            return new Hang(UP, whose, number, middle, pivot, where, what, to, 0f, 0);
+        }
+
+        static Hang over(Vec3 middle, BlockPos pivot, List<BlockPos> where, List<BlockState> what, Vec3 to, int ticks) {
+            return new Hang(OVER, 0, 0, middle, pivot, where, what, to, 0f, ticks);
+        }
+
+        static Hang ends(int whose, Vec3 middle, float force) {
+            return new Hang(ENDS, whose, 0, middle, BlockPos.ZERO, List.of(), List.of(), middle, force, 0);
+        }
+
+        void encode(FriendlyByteBuf buf) {
+            buf.writeByte(how);
+            buf.writeVarInt(whose);
+            buf.writeVarInt(number);
+            writeVec(buf, middle);
+            buf.writeBlockPos(pivot);
+            buf.writeCollection(where, (b, p) -> {
+                b.writeByte(p.getX() - pivot.getX());
+                b.writeByte(p.getY() - pivot.getY());
+                b.writeByte(p.getZ() - pivot.getZ());
+            });
+            buf.writeCollection(what, (b, state) -> b.writeVarInt(Block.getId(state)));
+            writeVec(buf, to);
+            buf.writeFloat(force);
+            buf.writeVarInt(ticks);
+        }
+
+        /** (Places come out as steps from the pivot.) */
+        static Hang decode(FriendlyByteBuf buf) {
+            return new Hang(buf.readByte(), buf.readVarInt(), buf.readVarInt(), readVec(buf), buf.readBlockPos(), buf.readList(b -> new BlockPos(b.readByte(), b.readByte(), b.readByte())),
+                    buf.readList(b -> Block.stateById(b.readVarInt())), readVec(buf), buf.readFloat(), buf.readVarInt());
+        }
+
+        void handle(Supplier<NetworkEvent.Context> context) {
+            client(context, () -> () -> com.noirm.client.rinnegan.LiftView.accept(this));
+        }
+    }
+
+    /** Somebody says something ({@link Voices}). */
+    public record Spoken(int who, net.minecraft.network.chat.Component line, int ticks) {
+        void encode(FriendlyByteBuf buf) {
+            buf.writeVarInt(who);
+            buf.writeComponent(line);
+            buf.writeVarInt(ticks);
+        }
+
+        static Spoken decode(FriendlyByteBuf buf) {
+            return new Spoken(buf.readVarInt(), buf.readComponent(), buf.readVarInt());
+        }
+
+        void handle(Supplier<NetworkEvent.Context> context) {
+            client(context, () -> () -> com.noirm.client.rinnegan.VoicesView.accept(this));
+        }
+    }
+
     /** What the little moon {@code entity} is made of, at the moment it begins to fall (places from its middle). */
     public record Mass(int entity, List<BlockPos> where, List<BlockState> what) {
         void encode(FriendlyByteBuf buf) {
@@ -321,17 +395,18 @@ public final class RinnePackets {
      * What is wound round somebody's arms: how full (0-1), the colour of each ring, whether the mouth is open, and the ticks left
      * before it breaks (0: it holds).
      */
-    public record Hoard(int eater, boolean open, float full, int[] rings, int breaks) {
+    public record Hoard(int eater, boolean open, float full, int[] rings, int breaks, float reach) {
         void encode(FriendlyByteBuf buf) {
             buf.writeVarInt(eater);
             buf.writeBoolean(open);
             buf.writeFloat(full);
             buf.writeVarIntArray(rings);
             buf.writeVarInt(breaks);
+            buf.writeFloat(reach);
         }
 
         static Hoard decode(FriendlyByteBuf buf) {
-            return new Hoard(buf.readVarInt(), buf.readBoolean(), buf.readFloat(), buf.readVarIntArray(16), buf.readVarInt());
+            return new Hoard(buf.readVarInt(), buf.readBoolean(), buf.readFloat(), buf.readVarIntArray(16), buf.readVarInt(), buf.readFloat());
         }
 
         void handle(Supplier<NetworkEvent.Context> context) {
@@ -469,6 +544,10 @@ public final class RinnePackets {
         public static final int TURN = 0, WOKEN = 1, ASK = 2, DOOR = 3, FORGET = 4, ANSWER = 5, BEAST = 6, SIX = 7;
         /** Into the Centre (1) or out of it (0). */
         public static final int CENTRE = 8;
+        /** Everybody who was beaten, please ({@link RinneScreens.Roster}). */
+        public static final int ROSTER = 9;
+        /** This beast stays with me (or, if it is the one that does, no longer). */
+        public static final int STAYS = 10;
 
         void encode(FriendlyByteBuf buf) {
             buf.writeByte(what);
@@ -488,6 +567,8 @@ public final class RinnePackets {
                     case ANSWER -> SageGift.answer(player, data, number);
                     case BEAST -> RinneBeasts.call(player, data, BeastKind.byId(number));
                     case SIX -> RinneSix.ask(player, data, number);
+                    case STAYS -> RinneBeasts.stays(player, data, number);
+                    case ROSTER -> RinneScreens.ask(player, data);
                     case CENTRE -> RinneCentre.turn(player, data, number > 0);
                     case FORGET -> RinneDoors.forget(player, data, number);
                     default -> Rinnegan.send(player);

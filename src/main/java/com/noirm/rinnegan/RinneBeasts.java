@@ -6,8 +6,10 @@ import com.noirm.player.ShinobiData;
 import com.noirm.sound.NoirmSounds;
 import com.noirm.vfx.Vfx;
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
@@ -51,9 +53,9 @@ public final class RinneBeasts implements PathArt {
                 .sorted(Comparator.comparingDouble(b -> b.distanceToSqr(caller))).toList();
     }
 
-    /** How many different ones may stand at once: three, and all eight for whoever has walked this path long enough. */
-    public static int most(float grown) {
-        return 3 + Math.round(grown * 6.2f) > 8 ? 8 : 3 + Math.round(grown * 6.2f);
+    /** How many different ones may stand at once: three, and with every ring of this path more, up to all eight. */
+    public static int most(int rings) {
+        return new int[] {3, 4, 4, 6, 8, 8}[Mth.clamp(rings, 0, 5)];
     }
 
     /** The one picked from the ring: up it comes, or down it goes if it is out. */
@@ -68,17 +70,26 @@ public final class RinneBeasts implements PathArt {
             there.sink();
             return;
         }
-        if (pack.stream().filter(b -> !b.copy()).count() >= most(Rinnegan.grown(rinne, RinnePath.ANIMAL))) {
+        if (pack.stream().filter(b -> !b.copy()).count() >= most(RinneMastery.rings(rinne, RinnePath.ANIMAL))) {
             pack.stream().filter(b -> !b.copy()).max(Comparator.comparingDouble(b -> b.distanceToSqr(player))).ifPresent(RinneBeast::sink); // the farthest makes room
         }
         if (!data.tryConsumeChakra(COST)) {
-            Rinnegan.tell(player, "message.noirm.no_chakra");
+            Rinnegan.tell(player, "message.noirm.jutsu.no_chakra");
             return;
         }
         rinne.beast(kind.ordinal());
         raise(player, kind, Rinnegan.power(player), Rinnegan.grown(rinne, RinnePath.ANIMAL));
         RinneArts.pose(player, "call", 22);
         RinneArts.spent(player, data, RinnePath.ANIMAL, 0, CALL_REST, 1);
+    }
+
+    /** The one that stays at your side, or, asked again, no longer does. */
+    static void stays(ServerPlayer player, ShinobiData data, int which) {
+        RinneData rinne = data.eyes().rinne();
+        int kind = BeastKind.byId(which).ordinal();
+        rinne.setStays(rinne.stays() == kind ? -1 : kind);
+        Rinnegan.tell(player, rinne.stays() < 0 ? "message.noirm.rinnegan.beast_leaves" : "message.noirm.rinnegan.beast_stays", Component.translatable("beast.noirm.wheel." + BeastKind.byId(which).key()));
+        RinneScreens.places(player, data);
     }
 
     /** For anyone with these eyes, player or not. */

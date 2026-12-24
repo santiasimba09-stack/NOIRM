@@ -419,10 +419,28 @@ public final class RinneNpcs {
         }
     }
 
+    static boolean gathers(LivingEntity body) {
+        Mind mind = MINDS.isEmpty() || !has(body) ? null : MINDS.get(body);
+        return mind != null && mind.great >= 0 && body.level().getGameTime() - mind.great > 10;
+    }
+
+    /** They let go of what they were gathering, and it is this much. */
+    static float gave(LivingEntity body) {
+        Mind mind = MINDS.get(body);
+        if (mind != null) {
+            mind.great = -1;
+            mind.next = body.level().getGameTime() + 120;
+        }
+        return body instanceof SparringNinja ninja && kind(ninja) == Kind.MADARA ? 0.7f : 0.45f;
+    }
+
     /** Everything runs in on him, for four seconds. A blow hard enough lets it go to nothing. */
     private static void great(ServerLevel level, SparringNinja ninja, Mind mind, long now) {
         int t = (int) (now - mind.great);
         ninja.getNavigation().stop();
+        if (t % 10 == 0) {
+            RinneDread.under(level, ninja, ninja.position(), 40, 50);
+        }
         if (t % 8 == 0) {
             Rinnegan.ripple(level, ninja.getBoundingBox().getCenter(), 14f, 0.4f, 16, 0.5f + 0.7f * t / GATHERS, 0.9f, RinnePath.DEVA.color(), 0);
             Rinnegan.ripple(level, ninja.position().add(0, 0.1, 0), 16f, 0.6f, 16, 0.8f, 0.6f, RinnePath.DEVA.color(), RinnePackets.Ripple.FLAT | RinnePackets.Ripple.DUST);

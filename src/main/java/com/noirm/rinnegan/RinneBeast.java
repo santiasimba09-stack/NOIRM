@@ -67,6 +67,9 @@ public class RinneBeast extends PathfinderMob implements Kin.Called, BorrowedBod
     /** Ticks a dog that came out of a dog stays, and how many there can be of one. */
     static final int COPY = 700, DOGS = 7;
 
+    /** How many times larger than its kind's own measure it comes: for a beginner, for a master, and what the fifth ring adds. */
+    private static final float CALLED = 2.0f, GROWN = 3.0f, TALLER = 1.5f;
+
     private int left, artRest = 40, biteRest, stuck, splitRest, copyLeft = -1, dry;
     private double nearest = Double.MAX_VALUE;
     private Vec3 aim = Vec3.ZERO;
@@ -92,13 +95,22 @@ public class RinneBeast extends PathfinderMob implements Kin.Called, BorrowedBod
             return null;
         }
         beast.entityData.set(CALLER, Optional.of(caller.getUUID()));
-        beast.shape(kind, 1f + 0.35f * grown, power);
+        beast.shape(kind, size(grown), power);
         beast.moveTo(at.x, at.y, at.z, caller.getYRot(), 0);
         beast.setYBodyRot(caller.getYRot());
         beast.setYHeadRot(caller.getYRot());
         level.addFreshEntity(beast);
         beast.act(RISE, RISES);
         return beast;
+    }
+
+    private static float size(float grown) {
+        return Mth.lerp(grown, CALLED, GROWN) * (RinneMastery.rings(grown) >= RinneMastery.RINGS.length ? TALLER : 1f);
+    }
+
+    /** How tall one of {@code kind} stands (blocks) for somebody who has come so far. */
+    public static float tall(BeastKind kind, float grown) {
+        return kind.height * size(grown);
     }
 
     private void shape(BeastKind kind, float size, float power) {

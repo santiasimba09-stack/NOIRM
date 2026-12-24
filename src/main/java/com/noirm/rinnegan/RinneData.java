@@ -3,6 +3,8 @@ package com.noirm.rinnegan;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.util.Mth;
 
+import java.util.UUID;
+
 import java.util.Locale;
 
 /**
@@ -50,6 +52,15 @@ public final class RinneData {
     /** Hearts given to the great powers (in health points), and the day one last came back. */
     private float paid;
     private long lastMend = -1;
+    /** The day the wheel last turned once more for its owner ({@link RinneMastery}, the Outer path's last ring). */
+    private long lastLife = -100;
+    /** Who takes which of the six paths ({@link WheelDead.Dead#id}; {@link RinneSix#NOBODY}: whoever is best), and whether they stood when their owner left. */
+    private final UUID[] places = nobody();
+    private boolean sixUp;
+    /** The beast that stays at their side ({@link BeastKind}), -1 none. */
+    private int stays = -1;
+    /** {@link RinneDeed}. */
+    private final int[] deeds = new int[RinneDeed.values().length];
     /** What each path has learnt, in tenths of a point ({@link RinneMastery}). */
     private final int[] used = new int[RinnePath.values().length];
     /** The same for the eyes' own power (trading places, or the shadows and the stars). */
@@ -199,6 +210,51 @@ public final class RinneData {
 
     public void setPaid(float health) {
         paid = Math.max(0f, health);
+    }
+
+    public UUID[] places() {
+        return places;
+    }
+
+    public boolean sixUp() {
+        return sixUp;
+    }
+
+    void setSixUp(boolean up) {
+        sixUp = up;
+    }
+
+    public int stays() {
+        return stays;
+    }
+
+    void setStays(int beast) {
+        stays = beast;
+    }
+
+    public int[] deeds() {
+        return deeds.clone();
+    }
+
+    public int deed(RinneDeed deed) {
+        return deeds[deed.ordinal()];
+    }
+
+    public void did(RinneDeed deed, int times) {
+        deeds[deed.ordinal()] = Math.max(0, deeds[deed.ordinal()] + times);
+    }
+
+    /** The most of it at once. */
+    public void most(RinneDeed deed, int much) {
+        deeds[deed.ordinal()] = Math.max(deeds[deed.ordinal()], much);
+    }
+
+    long lastLife() {
+        return lastLife;
+    }
+
+    void lived(long day) {
+        lastLife = day;
     }
 
     public long lastMend() {
@@ -356,6 +412,12 @@ public final class RinneData {
         }
     }
 
+    private static UUID[] nobody() {
+        UUID[] out = new UUID[RinneSix.COUNT];
+        java.util.Arrays.fill(out, RinneSix.NOBODY);
+        return out;
+    }
+
     CompoundTag save() {
         CompoundTag tag = new CompoundTag();
         tag.putString("Eyes", eyes.key());
@@ -369,6 +431,15 @@ public final class RinneData {
         tag.putBoolean("Away", !shown);
         tag.putFloat("Paid", paid);
         tag.putLong("LastMend", lastMend);
+        tag.putLong("LastLife", lastLife);
+        net.minecraft.nbt.ListTag chosen = new net.minecraft.nbt.ListTag();
+        for (UUID place : places) {
+            chosen.add(net.minecraft.nbt.NbtUtils.createUUID(place));
+        }
+        tag.put("Places", chosen);
+        tag.putBoolean("SixUp", sixUp);
+        tag.putIntArray("Deeds", deeds);
+        tag.putInt("Stays", stays);
         tag.putIntArray("Learnt", used);
         tag.putInt("LearntOwn", own);
         tag.put("Kept", DoorPlaces.save(kept));
@@ -391,6 +462,15 @@ public final class RinneData {
         shown = !tag.getBoolean("Away");
         paid = Math.max(0f, tag.getFloat("Paid"));
         lastMend = tag.contains("LastMend") ? tag.getLong("LastMend") : -1;
+        lastLife = tag.contains("LastLife") ? tag.getLong("LastLife") : -100;
+        net.minecraft.nbt.ListTag chosen = tag.getList("Places", net.minecraft.nbt.Tag.TAG_INT_ARRAY);
+        for (int i = 0; i < places.length; i++) {
+            places[i] = i < chosen.size() ? net.minecraft.nbt.NbtUtils.loadUUID(chosen.get(i)) : RinneSix.NOBODY;
+        }
+        sixUp = tag.getBoolean("SixUp");
+        stays = tag.contains("Stays") ? tag.getInt("Stays") : -1;
+        int[] did = tag.getIntArray("Deeds");
+        System.arraycopy(did, 0, deeds, 0, Math.min(did.length, deeds.length));
         own = tag.contains("LearntOwn") ? tag.getInt("LearntOwn") : RinneMastery.fromUses(tag.getInt("Own"));
         DoorPlaces.load(kept, tag.getList("Kept", net.minecraft.nbt.Tag.TAG_COMPOUND));
         beast = tag.getInt("Beast");

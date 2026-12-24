@@ -137,7 +137,7 @@ public final class RinneTrade {
             return;
         }
         if (!data.tryConsumeChakra(COST)) {
-            Rinnegan.tell(player, "message.noirm.no_chakra");
+            Rinnegan.tell(player, "message.noirm.jutsu.no_chakra");
             return;
         }
         if (start(player, a, b)) {

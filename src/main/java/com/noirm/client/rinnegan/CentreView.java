@@ -74,7 +74,43 @@ public final class CentreView {
     /** Whether they have found the way here since the game was started. */
     private static boolean found;
 
+    /** What the rings said last, and when (client ticks). */
+    private static Component word;
+    private static int worded;
+    /** The last tick at which there was somewhere of ours to write it. */
+    private static int seenAt = -100;
+
     private CentreView() {}
+
+    public static void word(com.noirm.rinnegan.RinneScreens.Word said) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player == null) {
+            return;
+        }
+        if (mc.player.tickCount - seenAt > 5) { // no eyes in the corner, no bar: where the game writes such things
+            mc.player.displayClientMessage(said.text(), true);
+            return;
+        }
+        word = said.text();
+        worded = mc.player.tickCount;
+    }
+
+    /** What the rings said, small: from {@code x} to the right, or round it. */
+    static void word(GuiGraphics g, Font font, float x, float y, boolean middle, float partial) {
+        Minecraft mc = Minecraft.getInstance();
+        seenAt = mc.player.tickCount;
+        float age = mc.player.tickCount - worded + partial;
+        if (word == null || age < 0 || age > 90) {
+            return;
+        }
+        float alpha = Math.min(1f, age / 4f) * Mth.clamp((90 - age) / 14f, 0f, 1f), s = Ui.smallScale(), w = font.width(word) * s;
+        if (alpha > 0.03f) {
+            int left = Math.round(middle ? x - w / 2 : x), at = Math.round(y + (1 - Math.min(1f, age / 4f)) * 3);
+            g.fill(left - 4, at - 2, left + Math.round(w) + 4, at + 10, Theme.alpha(0xFF0A0716, 0.62f * alpha));
+            g.fill(left - 4, at + 9, left + Math.round(w) + 4, at + 10, Theme.alpha(0xFF000000 | ClientRinne.path().color(), 0.8f * alpha));
+            Ui.small(g, font, word, left, at, s, Theme.alpha(0xFFF2ECFF, alpha));
+        }
+    }
 
     /** Does {@code body} stand in the Centre? */
     public static boolean in(LivingEntity body) {
@@ -214,7 +250,7 @@ public final class CentreView {
         if (player.horizontalCollision && !sinks && player.input.getMoveVector().lengthSquared() > 0.01f && step(player)) {
             up = Math.max(up, 0.30); // a step, a fence, a low wall: over it
         }
-        if (over > RinneCentre.LOW && up > 0 && RinneMastery.rings(ClientRinne.state().used()[RinnePath.DEVA.ordinal()] / 100f) < RinneCentre.FREE_RINGS) {
+        if (over > RinneCentre.LOW && up > 0 && ClientRinne.rings(RinnePath.DEVA) < RinneCentre.FREE_RINGS) {
             up = 0.02 * Mth.sin(player.tickCount * 0.09f);
         }
         player.setDeltaMovement(v.x, up, v.z);
@@ -296,7 +332,7 @@ public final class CentreView {
             int sign = path ? i : both ? (i == 7 ? Signs.SHADOWS : Signs.STAR) : i == 7 ? Signs.TRADE : Signs.DOOR;
             Signs.draw(g, sign, x, y - lift, size * 1.5f, Theme.mix(tint, 0xFFFFFFFF, on ? 0.7f : 0.3f), come * (there ? on ? 1f : 0.85f : 0.2f));
             if (path) { // five rings of practice, as five small marks
-                int rings = RinneMastery.rings(ClientRinne.state().used()[i] / 100f);
+                int rings = ClientRinne.rings(RinnePath.byId(i));
                 for (int k = 0; k < 5; k++) {
                     float a = Mth.HALF_PI + (k - 2) * -0.42f;
                     IrisArt.halo(g, x + Mth.cos(a) * (size - 0.2f), y - lift + Mth.sin(a) * (size - 0.2f), 0, 1.0f, k < rings ? 0xFFFFFFFF : 0xFF2A2338, k < rings ? tint : 0xFF2A2338, come);
@@ -315,6 +351,7 @@ public final class CentreView {
         }
         what(g, mc.font, now, 0, x0 - r - 12, y, come, true);
         what(g, mc.font, now, 1, x0 + whole + r + 12, y, come, false);
+        word(g, mc.font, width / 2f, height - 82, true, partial);
         float name = Mth.clamp((70 - since - partial) / 16f, 0f, 1f) * come;
         if (name > 0.03f) { // the path just turned to
             Component title = Component.translatable("path.noirm." + now.key());

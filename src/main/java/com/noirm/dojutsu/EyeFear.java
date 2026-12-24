@@ -175,7 +175,7 @@ public final class EyeFear {
         SPOKEN.put(player, now);
         String key = "fear.noirm." + dread.name().toLowerCase(java.util.Locale.ROOT) + "." + answer.name().toLowerCase(java.util.Locale.ROOT) + "."
                 + ninja.getRandom().nextInt(SAID);
-        player.sendSystemMessage(Component.translatable("villager.noirm.says", ninja.getDisplayName(), Component.translatable(key)));
+        com.noirm.rinnegan.Voices.say(ninja, Component.translatable(key), 60);
     }
 
     /** Who runs doesn't turn round to fight, whatever is done to them. */
@@ -197,16 +197,17 @@ public final class EyeFear {
 
         @Override
         public boolean canUse() {
-            return runsFrom(ninja) != null && !ninja.isYielded();
+            return (runsFrom(ninja) != null || com.noirm.rinnegan.RinneDread.from(ninja) != null) && !ninja.isYielded() && !ninja.isPassenger();
         }
 
         @Override
         public void tick() {
             LivingEntity from = runsFrom(ninja);
-            if (from == null || CombatSystem.isStaggered(ninja) || !ninja.getNavigation().isDone()) {
+            Vec3 away = from != null ? from.position() : com.noirm.rinnegan.RinneDread.from(ninja);
+            if (away == null || CombatSystem.isStaggered(ninja) || !ninja.getNavigation().isDone()) {
                 return;
             }
-            Vec3 to = DefaultRandomPos.getPosAway(ninja, 20, 8, from.position());
+            Vec3 to = DefaultRandomPos.getPosAway(ninja, 20, 8, away);
             if (to != null) {
                 ninja.getNavigation().moveTo(to.x, to.y, to.z, Mth.lerp(ninja.getRandom().nextFloat(), 1.35f, 1.55f));
             }

@@ -199,6 +199,22 @@ public final class WheelBeastRenderer extends EntityRenderer<RinneBeast> {
 
     /** The animal standing in {@code stack} (pixels, y down), {@code high} pixels large, seen from {@code turn}. */
     static void still(BeastKind kind, PoseStack stack, MultiBufferSource buffers, float high, float turn, float t, float shade) {
+        still(kind, stack, buffers, high * fills(kind), turn, t, shade, kind == BeastKind.PANDA ? 1.05f : kind == BeastKind.CENTIPEDE ? 0.2f : 0.85f, 18);
+    }
+
+    /** How much of a window's height one block of the model takes, so that each kind fills it. */
+    static float fills(BeastKind kind) {
+        return switch (kind) {
+            case CENTIPEDE -> 0.27f;
+            case BIRD, LOBSTER -> 0.31f;
+            case CHAMELEON -> 0.30f;
+            case DOG, PANDA -> 0.42f;
+            default -> 0.38f;
+        };
+    }
+
+    /** {@code size}: pixels to one block of the model; {@code low}: how far over its feet the stack's place is; {@code tilt}: how far it is looked down on. */
+    static void still(BeastKind kind, PoseStack stack, MultiBufferSource buffers, float size, float turn, float t, float shade, float low, float tilt) {
         BakedBbModel model = BbModels.get(MODELS.get(kind));
         if (model == null) {
             return;
@@ -208,20 +224,11 @@ public final class WheelBeastRenderer extends EntityRenderer<RinneBeast> {
         s.flap = t * 8;
         s.spin = t * 2;
         s.pitch = 0.1f;
-        float size = switch (kind) { // so that each fills its window
-            case CENTIPEDE -> 0.27f;
-            case BIRD -> 0.31f;
-            case CHAMELEON -> 0.30f;
-            case LOBSTER -> 0.31f;
-            case DOG -> 0.42f;
-            case PANDA -> 0.42f;
-            default -> 0.38f;
-        } * high;
         stack.pushPose();
         stack.scale(size, -size, size);
-        stack.mulPose(Axis.XP.rotationDegrees(18));
+        stack.mulPose(Axis.XP.rotationDegrees(tilt));
         stack.mulPose(Axis.YP.rotation(Mth.PI + turn));
-        stack.translate(0, -(kind == BeastKind.PANDA ? 1.05f : kind == BeastKind.CENTIPEDE ? 0.2f : 0.85f), kind == BeastKind.CENTIPEDE ? -1.2f : 0);
+        stack.translate(0, -low, kind == BeastKind.CENTIPEDE ? -1.2f : 0);
         WheelBeastRig.pose(model, kind, s, t);
         if (kind == BeastKind.CENTIPEDE) {
             for (int i = 1; i < WheelBeastRig.SEGMENTS; i++) {

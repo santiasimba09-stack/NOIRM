@@ -55,6 +55,8 @@ import java.util.UUID;
 @Mod.EventBusSubscriber(modid = Noirm.MOD_ID)
 public final class RinneSix {
     public static final int COUNT = 6;
+    /** In a place nobody was chosen for: whoever is best stands there. */
+    public static final UUID NOBODY = new UUID(0, 0);
     /** Shares of all the chakra one can hold: six at once, and one who gets up again. */
     static final float RAISE_SHARE = 0.5f, AGAIN_SHARE = 0.08f;
     /** Ticks: getting up, and lying there until the Judge has picked somebody up. */
@@ -101,6 +103,10 @@ public final class RinneSix {
         Vec3 spot;
         long word;
 
+        One of(RinnePath path) {
+            return all.stream().filter(o -> o.path == path).findFirst().orElse(null);
+        }
+
         Six(LivingEntity owner, float power, float grown) {
             this.owner = owner;
             this.power = power;
@@ -145,7 +151,76 @@ public final class RinneSix {
 
     // ---------------------------------------------------------------- they get up
 
-    /** The key: up to six of those {@code player} has beaten, the best first. */
+    /** Who stands on each path ({@link RinnePath} by place): the ones that were chosen, and the best of the rest where nobody was. Null: nobody is left for it. */
+    static WheelDead.Dead[] picked(List<WheelDead.Dead> dead, UUID[] places) {
+        WheelDead.Dead[] out = new WheelDead.Dead[COUNT];
+        List<WheelDead.Dead> left = new ArrayList<>(dead);
+        for (int i = 0; i < COUNT; i++) {
+            UUID who = places[i];
+            out[i] = left.stream().filter(d -> d.id().equals(who)).findFirst().orElse(null);
+            left.remove(out[i]);
+        }
+        for (int i = 0; i < COUNT && !left.isEmpty(); i++) {
+            if (out[i] == null) {
+                out[i] = left.remove(0);
+            }
+        }
+        return out;
+    }
+
+    /** {@code who} takes {@code path} from now on ({@link #NOBODY}: whoever is best). Whoever has it already lies down, and that one gets up. */
+    static boolean choose(ServerPlayer player, ShinobiData data, int path, UUID who) {
+        if (path < 0 || path >= COUNT || !data.eyes().rinne().has()) {
+            return false;
+        }
+        List<WheelDead.Dead> dead = WheelDead.of(player.server).beaten(player.getUUID());
+        UUID[] places = data.eyes().rinne().places();
+        if (!who.equals(NOBODY) && dead.stream().noneMatch(d -> d.id().equals(who))) {
+            return false;
+        }
+        for (int i = 0; i < COUNT; i++) { // nobody stands in two places: they change
+            if (i != path && !who.equals(NOBODY) && places[i].equals(who)) {
+                places[i] = places[path];
+            }
+        }
+        places[path] = who;
+        Six six = ALL.get(player.getUUID());
+        if (six != null) {
+            WheelDead.Dead[] now = picked(dead, places);
+            for (int i = 0; i < COUNT; i++) {
+                One had = six.of(RinnePath.byId(i));
+                if (now[i] == null || had != null && had.who.id().equals(now[i].id())) {
+                    continue;
+                }
+                if (had != null) {
+                    leave(player, had);
+                    six.all.remove(had);
+                }
+                One one = new One(RinnePath.byId(i), now[i]);
+                six.all.add(one);
+                Vec3 at = RinneBells.floor(player.serverLevel(), player.position().add(Vec3.directionFromRotation(0, player.getYRot()).yRot((i - 2.5f) * 0.4f).scale(4)).add(0, 1.5, 0));
+                RinneClock.later(player.serverLevel(), 6 + i * 2, () -> stand(player.serverLevel(), six, one, at));
+            }
+            six.all.sort(Comparator.comparing(o -> o.path));
+        }
+        return true;
+    }
+
+    /** One of them is let go. */
+    private static void leave(LivingEntity owner, One one) {
+        if (one.body == null) {
+            return;
+        }
+        if (owner instanceof ServerPlayer player && BorrowedBody.bodyOf(player) == one.body) {
+            BorrowedBody.leave(player, "back");
+        }
+        Kin.nobodys(one.body.getUUID());
+        if (one.stands()) {
+            crumble(one.body);
+        }
+    }
+
+    /** The key: the six that were chosen, or the best of those {@code player} has beaten. */
     static boolean raise(ServerPlayer player, ShinobiData data) {
         List<WheelDead.Dead> dead = WheelDead.of(player.server).beaten(player.getUUID());
         if (dead.isEmpty()) {
@@ -154,23 +229,25 @@ public final class RinneSix {
         }
         int n = Math.min(COUNT, dead.size());
         if (!data.tryConsumeChakra(data.getMaxChakra() * RAISE_SHARE * (0.25f + 0.75f * n / COUNT))) {
-            Rinnegan.tell(player, "message.noirm.no_chakra");
+            Rinnegan.tell(player, "message.noirm.jutsu.no_chakra");
             return false;
         }
         release(player, false);
-        raise(player, dead.subList(0, n), Rinnegan.power(player), Rinnegan.grown(data.eyes().rinne(), RinnePath.OUTER));
+        raise(player, java.util.Arrays.asList(picked(dead, data.eyes().rinne().places())), Rinnegan.power(player), Rinnegan.grown(data.eyes().rinne(), RinnePath.OUTER));
         if (n < COUNT) {
             Rinnegan.tell(player, "message.noirm.rinnegan.six_few", n, COUNT - n);
         }
         return true;
     }
 
-    /** For anyone with these eyes, player or not. */
+    /** For anyone with these eyes, player or not: one for each path, in their order (null: that one stays empty). */
     public static void raise(LivingEntity owner, List<WheelDead.Dead> dead, float power, float grown) {
         ServerLevel level = (ServerLevel) owner.level();
         Six six = new Six(owner, power, grown);
         for (int i = 0; i < Math.min(COUNT, dead.size()); i++) {
-            six.all.add(new One(RinnePath.byId(i), dead.get(i)));
+            if (dead.get(i) != null) {
+                six.all.add(new One(RinnePath.byId(i), dead.get(i)));
+            }
         }
         ALL.put(owner.getUUID(), six);
         RinneArts.pose(owner, "six", 60);
@@ -383,7 +460,12 @@ public final class RinneSix {
         int attacks = 0, most = six.owner instanceof Player ? COUNT : 2; // a stranger's six let two of them at you at a time
         for (One one : six.all) {
             if (!one.stands()) {
-                if (one.fell >= 0 && now - one.fell > LIES && judge != null && !judge.body.isNoAi() && pays(six)) { // the Judge picks them up
+                boolean itself = RinneMastery.has(six.owner, RinnePath.OUTER, 3) && six.owner instanceof Player; // the third ring: nobody has to pick them up
+                if (one.fell >= 0 && now - one.fell > LIES && itself && (judge == null || judge.body.isNoAi()) && pays(six)) {
+                    one.fell = -1;
+                    Vec3 at = RinneBells.floor(level, six.owner.position().add(Vec3.directionFromRotation(0, six.owner.yBodyRot).yRot((one.path.ordinal() - 2.5f) * 0.5f).scale(3)).add(0, 1, 0));
+                    stand(level, six, one, at);
+                } else if (one.fell >= 0 && now - one.fell > LIES && judge != null && !judge.body.isNoAi() && pays(six)) { // the Judge picks them up
                     one.fell = -1;
                     RinneArts.pose(judge.body, "bow", 34);
                     RinneArts.sound(level, judge.body.position(), NoirmSounds.RINNE_BELL_STRIKE.get(), 0.8f, 1.5f);

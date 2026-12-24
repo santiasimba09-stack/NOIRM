@@ -501,8 +501,17 @@ public final class Rinnegan {
         }
     }
 
+    /** Said small, beside the eyes or over the wheel's bar: never across the picture ({@link RinneScreens.Word}). */
+    static void say(Player player, Component text) {
+        if (player instanceof net.minecraft.server.level.ServerPlayer server && data(player) != null && data(player).has()) {
+            com.noirm.network.NoirmNetwork.sendToPlayer(server, new RinneScreens.Word(text));
+        } else {
+            player.displayClientMessage(text, true);
+        }
+    }
+
     static void tell(Player player, String key, Object... args) {
-        player.displayClientMessage(Component.translatable(key, args), true);
+        say(player, Component.translatable(key, args));
     }
 
     /** Everybody's eyes who have used them (server thread only; a body's things are dropped with the body). */

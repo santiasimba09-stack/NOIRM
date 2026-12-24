@@ -188,6 +188,7 @@ public final class NoirmNetwork {
         id = com.noirm.dojutsu.ForbiddenPackets.register(CHANNEL, id); // Izanagi and Izanami (protocol 71)
         id = com.noirm.clanlife.ClanPackets.register(CHANNEL, id); // the Naka tablet, the great clans' life (protocol 71)
         id = com.noirm.rinnegan.RinnePackets.register(CHANNEL, id); // the Rinnegan (protocol 72)
+        id = com.noirm.rinnegan.RinneScreens.register(CHANNEL, id); // the Rinnegan (protocol 72)
     }
 
     /** Sends to every player within {@code radius} blocks of {@code at}. */

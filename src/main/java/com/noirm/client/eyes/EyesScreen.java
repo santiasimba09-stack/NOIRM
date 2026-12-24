@@ -82,7 +82,7 @@ public final class EyesScreen extends Screen implements NoirmStyled {
     /** The wheel only has a page once it has begun to turn. */
     private static Tab[] tabs() {
         boolean wheel = com.noirm.client.rinnegan.WheelPage.any();
-        if (!wheel && tab == Tab.WHEEL) {
+        if (tab == Tab.WHEEL && (!wheel || com.noirm.client.rinnegan.ClientRinne.has())) {
             tab = Tab.TREE;
         }
         return java.util.Arrays.stream(Tab.values()).filter(t -> t != Tab.WHEEL || wheel).toArray(Tab[]::new);
@@ -112,6 +112,10 @@ public final class EyesScreen extends Screen implements NoirmStyled {
             Ui.segment(g, font, cx, y, cw, 16, i, tabs.length, Component.translatable("screen.noirm.eyes.tab." + t.name().toLowerCase(java.util.Locale.ROOT)),
                     tab == t, hover.get(HoverTracker.key(1, i), mx, my, sx, y, sw, 16), RED);
             hits.add(new Hit(sx, y, sw, 16, () -> {
+                if (t == Tab.WHEEL && com.noirm.client.rinnegan.ClientRinne.has()) { // rings have a screen of their own
+                    com.noirm.client.rinnegan.RinneScreen.open(null);
+                    return;
+                }
                 tab = t;
                 scroll = 0;
                 openedAt = System.currentTimeMillis();

@@ -53,7 +53,7 @@ public final class RinneDoors {
             if (at == null) {
                 Rinnegan.tell(player, "message.noirm.rinnegan.door.no_room");
             } else if (!data.tryConsumeChakra(COST * share(rinne))) {
-                Rinnegan.tell(player, "message.noirm.no_chakra");
+                Rinnegan.tell(player, "message.noirm.jutsu.no_chakra");
             } else {
                 boolean mastered = Rinnegan.grownOwn(rinne) >= RinneTrade.MASTERED;
                 open(player, at, DoorPlaces.goal(place), mastered ? STAYS_LONG : STAYS);

@@ -57,7 +57,7 @@ public final class RinneOwn {
         }
         if (which == 0 && !out) {
             if (!data.tryConsumeChakra(data.getMaxChakra() * SHADES_SHARE)) {
-                Rinnegan.tell(player, "message.noirm.no_chakra");
+                Rinnegan.tell(player, "message.noirm.jutsu.no_chakra");
                 return;
             }
             float grown = Rinnegan.grownOwn(rinne);
@@ -137,7 +137,7 @@ public final class RinneOwn {
             return;
         }
         if (!data.tryConsumeChakra(data.getMaxChakra() * STARS_SHARE)) {
-            Rinnegan.tell(player, "message.noirm.no_chakra");
+            Rinnegan.tell(player, "message.noirm.jutsu.no_chakra");
             return;
         }
         RinneData rinne = data.eyes().rinne();

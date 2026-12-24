@@ -65,6 +65,11 @@ public final class ClientRinne {
         return has() && mc.player != null && com.noirm.rinnegan.Rinnegan.rings(ClientPowers.mangekyoLook(mc.player.getId())) > 0;
     }
 
+    /** Closed rings of {@code path}, 0-5. */
+    public static int rings(RinnePath path) {
+        return com.noirm.rinnegan.RinneMastery.rings(com.noirm.rinnegan.RinneMastery.grown(state.learnt(path)));
+    }
+
     public static RinnePath path() {
         return RinnePath.byId(state.path());
     }
@@ -135,6 +140,11 @@ public final class ClientRinne {
         still = Math.max(still, ticks);
     }
 
+    /** Nothing at all is heard right now. */
+    static boolean silent() {
+        return still > 0;
+    }
+
     /** The power being held down (path * 2 + key), or -1. */
     public static int holding() {
         return holding;
@@ -188,7 +198,7 @@ public final class ClientRinne {
         }
         outside(mc);
         if (holding == 0 && held > com.noirm.rinnegan.RinneArts.TAP && mc.player != null) { // off the ground, and there you hang
-            float up = held < 60 ? 0.105f * Mth.sin(Mth.PI * Math.min(1f, held / 60f)) : held < com.noirm.rinnegan.RinneArts.GREAT ? 0.03f : 0.012f * Mth.sin(held * 0.09f);
+            float up = held < 150 ? 0.145f * Mth.sin(Mth.PI * held / 150f) : 0.012f * Mth.sin(held * 0.09f);
             Vec3 now = mc.player.getDeltaMovement();
             mc.player.setDeltaMovement(now.x * 0.5, up, now.z * 0.5);
             mc.player.fallDistance = 0;

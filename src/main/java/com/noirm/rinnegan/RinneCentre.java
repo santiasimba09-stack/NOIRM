@@ -125,7 +125,7 @@ public final class RinneCentre {
         if (player.tickCount % 10 == 0 && !player.getAbilities().instabuild && height(player) > 2.5) {
             boolean fast = player.isSprinting() && jets(rinne);
             if (!data.tryConsumeChakra(Mth.lerp(Rinnegan.grown(rinne, RinnePath.DEVA), COST, COST_WHOLE) * (fast ? 1f : 0.5f))) {
-                Rinnegan.tell(player, "message.noirm.no_chakra");
+                Rinnegan.tell(player, "message.noirm.jutsu.no_chakra");
                 turn(player, data, false);
             }
         }

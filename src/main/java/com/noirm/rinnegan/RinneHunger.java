@@ -11,6 +11,8 @@ import com.noirm.player.ShinobiData;
 import com.noirm.senjutsu.SageMode;
 import com.noirm.sound.NoirmSounds;
 import com.noirm.vfx.Vfx;
+import net.minecraftforge.event.entity.living.LivingHurtEvent;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -73,9 +75,13 @@ public final class RinneHunger {
     /** Stone per point of chakra eaten from somebody in Sage Mode. */
     private static final float STONE = 0.35f;
     private static final int PLAIN = 0x8FD0FF;
+    /** How much of a blow's strength is drunk, the health that comes of each point eaten, and the ticks between two times the mouth opens by itself. */
+    private static final float SOFT = 0.75f, MENDS = 0.08f;
+    private static final int ITSELF = 200;
 
     /** What somebody has eaten. */
     private static final class Belly {
+        long itself = -10000;
         boolean open;
         float hoard;
         int breaks;
@@ -117,7 +123,7 @@ public final class RinneHunger {
     /** A key goes down; false: nothing comes of it. */
     static boolean press(ServerPlayer player, ShinobiData data, int which) {
         if (which == 0 && !data.tryConsumeChakra(OPEN_COST)) {
-            Rinnegan.tell(player, "message.noirm.no_chakra");
+            Rinnegan.tell(player, "message.noirm.jutsu.no_chakra");
             return false;
         }
         if (which == 0) {
@@ -135,7 +141,9 @@ public final class RinneHunger {
             if (ticks % 200 == 1) {
                 RinneArts.pose(player, "hungry", 220);
             }
-            player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 5, 1, false, false, false));
+            if (!RinneMastery.has(player, RinnePath.PRETA, 1)) {
+                player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 5, 1, false, false, false));
+            }
             return ticks % 5 != 0 || data.tryConsumeChakra(OPEN_COST / 4f);
         }
         if (ticks == RinneArts.TAP + 1) {
@@ -179,7 +187,7 @@ public final class RinneHunger {
             belly.open = open;
             if (eater.level() instanceof ServerLevel level) {
                 Vec3 heart = heart(eater);
-                Rinnegan.ripple(level, heart, open ? 0.5f : FIELD, open ? FIELD : 0.4f, 10, 0.8f, 0.5f, RinnePath.PRETA.color(), 0);
+                Rinnegan.ripple(level, heart, open ? 0.5f : reach(eater), open ? reach(eater) : 0.4f, 10, 0.8f, 0.5f, RinnePath.PRETA.color(), 0);
                 if (open) {
                     RinneArts.sound(level, eater.position(), NoirmSounds.RINNE_SWALLOW.get(), 0.7f, 0.62f);
                 }
@@ -229,9 +237,19 @@ public final class RinneHunger {
         }
         float over = over(caster, belly);
         if (over > 0.5f) {
-            return Mth.lerp(Math.min(1f, over / (measure(caster) * BEYOND)), STRONG, STRONGEST);
+            return Mth.lerp(Math.min(1f, over / (most(caster))), STRONG, STRONGEST);
         }
         return caster.level().getGameTime() < belly.strong ? belly.strength : 1f;
+    }
+
+    /** So much more than their own they can hold: the fourth ring doubles it. */
+    private static float most(LivingEntity eater) {
+        return measure(eater) * BEYOND * (RinneMastery.has(eater, RinnePath.PRETA, 4) ? 2f : 1f);
+    }
+
+    /** How far from their heart the mouth reaches. */
+    public static float reach(LivingEntity eater) {
+        return FIELD * Mth.sqrt(Math.min(2.4f, Rinnegan.power(eater))) * (RinneMastery.has(eater, RinnePath.PRETA, 2) ? 1.6f : 1f);
     }
 
     private static float measure(LivingEntity eater) {
@@ -258,7 +276,7 @@ public final class RinneHunger {
             return;
         }
         Belly belly = belly(eater);
-        float most = measure(eater) * BEYOND;
+        float most = most(eater);
         float had = over(eater, belly);
         int before = Mth.ceil(had / most * RINGS - 0.001f);
         setOver(eater, belly, Math.min(most, had + rest));
@@ -290,13 +308,16 @@ public final class RinneHunger {
             ShinobiCapability.get(player).ifPresent(data -> data.senjutsu().sage().setPetrification(data.senjutsu().sage().petrification() + much * STONE));
         }
         feed(eater, all, color);
+        if (RinneMastery.has(eater, RinnePath.PRETA, 3)) { // the third ring: it mends
+            eater.heal(all * MENDS);
+        }
     }
 
     /** A mouth held open eats what comes near. */
     private static void eat(LivingEntity eater) {
         ServerLevel level = (ServerLevel) eater.level();
         Vec3 heart = heart(eater);
-        float far = FIELD * Mth.sqrt(Rinnegan.power(eater));
+        float far = reach(eater);
         for (Projectile thing : level.getEntitiesOfClass(Projectile.class, new AABB(heart, heart).inflate(far + 4), p -> p.isAlive() && theirs(eater, p))) {
             float size = thing instanceof JutsuProjectile jutsu ? jutsu.size() * 0.5f : thing.getBbWidth() * 0.5f;
             Vec3 at = thing.getBoundingBox().getCenter(), goes = thing.getDeltaMovement(); // or where it will be before the next look
@@ -315,18 +336,121 @@ public final class RinneHunger {
             } else if (thing instanceof AbstractHurtingProjectile || thing instanceof ShulkerBullet) {
                 much = 18f;
                 color = thing instanceof ShulkerBullet ? 0xE8E0B0 : 0xFF8A30;
-            } else {
-                continue; // iron is not food
+            } else { // iron too: it eats anything and everything
+                much = 6f;
+                color = 0xC8CCD8;
             }
             thing.discard();
             swallow(eater, at, much, color, thing.getOwner() instanceof LivingEntity whose ? whose : null);
         }
+        table(level, eater, heart, far);
         if (eater.tickCount % 9 == 0) {
             Rinnegan.ripple(level, heart, far, 0.4f, 15, 0.55f, 0.45f, RinnePath.PRETA.color(), 0);
         }
         if (eater.tickCount % 3 == 0 && eater.isInWater()) {
             level.sendParticles(ParticleTypes.CLOUD, eater.getX(), eater.getY() + 0.5, eater.getZ(), 2, 0.5, 0.1, 0.5, 0.02);
         }
+    }
+
+    /** And what only lies or burns there: fire, lava, whatever is loose on the ground, and in the end leaves, glass and everything else that isn't held fast. */
+    private static void table(ServerLevel level, LivingEntity eater, Vec3 heart, float far) {
+        if (eater.tickCount % 2 != 0) {
+            return;
+        }
+        List<BlockPos> gone = new ArrayList<>();
+        List<net.minecraft.world.level.block.state.BlockState> what = new ArrayList<>();
+        for (int i = 0; i < 26; i++) {
+            Vec3 off = new Vec3(level.random.nextGaussian(), level.random.nextGaussian(), level.random.nextGaussian()).normalize().scale(far * Math.cbrt(level.random.nextDouble()));
+            BlockPos pos = BlockPos.containing(heart.add(off));
+            net.minecraft.world.level.block.state.BlockState state = level.getBlockState(pos);
+            boolean lava = state.getFluidState().is(net.minecraft.tags.FluidTags.LAVA), fire = state.is(net.minecraft.tags.BlockTags.FIRE);
+            if (lava || fire) {
+                level.setBlock(pos, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 3);
+                swallow(eater, Vec3.atCenterOf(pos), lava ? 16f : 5f, 0xFF7A28, null);
+                return;
+            }
+            if (gone.size() < 3 && !state.isAir() && com.noirm.world.Destruction.isFragile(state) && com.noirm.world.Destruction.uproot(level, pos, 1f)) {
+                gone.add(pos);
+                what.add(state);
+            }
+        }
+        if (!gone.isEmpty()) {
+            Rinnegan.near(level, heart, 96, RinnePackets.Blocks.to(heart, gone, what, gone.stream().map(p -> BlockPos.containing(heart)).toList()));
+            feed(eater, gone.size(), 0x9AC08A);
+        }
+        for (net.minecraft.world.entity.item.ItemEntity item : level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, new AABB(heart, heart).inflate(far))) {
+            item.setDeltaMovement(heart.subtract(item.position()).scale(0.25)); // (yours to pick up)
+        }
+    }
+
+    /** Something without a body of its own goes off beside an open mouth: an explosion, lightning. Null: nobody there eats. */
+    private static LivingEntity table(ServerLevel level, Vec3 at, double beyond) {
+        for (Map.Entry<LivingEntity, Belly> one : BELLIES.entrySet()) {
+            LivingEntity eater = one.getKey();
+            if (one.getValue().open && eater.isAlive() && eater.level() == level && heart(eater).distanceTo(at) < reach(eater) + beyond) {
+                return eater;
+            }
+        }
+        return null;
+    }
+
+    @SubscribeEvent
+    public static void eatsBlast(net.minecraftforge.event.level.ExplosionEvent.Start event) {
+        if (!BELLIES.isEmpty() && event.getLevel() instanceof ServerLevel level) {
+            Vec3 at = event.getExplosion().getPosition();
+            LivingEntity eater = table(level, at, 5);
+            if (eater != null && event.getExplosion().getIndirectSourceEntity() != eater) {
+                event.setCanceled(true);
+                swallow(eater, at, 70f, 0xFFB060, null);
+            }
+        }
+    }
+
+    @SubscribeEvent
+    public static void eatsLightning(net.minecraftforge.event.entity.EntityJoinLevelEvent event) {
+        if (!BELLIES.isEmpty() && event.getEntity() instanceof net.minecraft.world.entity.LightningBolt bolt && event.getLevel() instanceof ServerLevel level) {
+            LivingEntity eater = table(level, bolt.position(), 14); // it comes to them
+            if (eater != null) {
+                event.setCanceled(true);
+                swallow(eater, heart(eater).add(0, 5, 0), 90f, 0xBFE2FF, null);
+                level.playSound(null, eater.blockPosition(), SoundEvents.LIGHTNING_BOLT_IMPACT, eater.getSoundSource(), 2f, 1.4f);
+            }
+        }
+    }
+
+    /** An arm strikes at them: the strength in it is chakra too. The blow turns soft, and the arm hangs. */
+    @SubscribeEvent(priority = EventPriority.HIGH)
+    public static void drinksBlow(LivingHurtEvent event) {
+        LivingEntity eater = event.getEntity();
+        if (BELLIES.isEmpty() || !isOpen(eater) || !(event.getSource().getDirectEntity() instanceof LivingEntity arm) || arm == eater || isChakra(event.getSource())) {
+            return;
+        }
+        float took = event.getAmount() * SOFT;
+        event.setAmount(event.getAmount() - took);
+        swallow(eater, arm.getEyePosition().add(0, -0.4, 0), took * 1.5f, 0xFFD9C0, arm);
+        arm.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 80, 1, false, true, true));
+        arm.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 40, 1, false, false, false));
+    }
+
+    /** The last ring: what comes from behind opens the mouth by itself, now and then. */
+    @SubscribeEvent(priority = EventPriority.HIGHEST)
+    public static void opensItself(LivingAttackEvent event) {
+        if (!(event.getEntity() instanceof ServerPlayer player) || event.getAmount() < 2f || !isChakra(event.getSource()) || !awake(player) || isOpen(player)
+                || !RinneMastery.has(player, RinnePath.PRETA, 5) || !(event.getSource().getEntity() instanceof LivingEntity)) {
+            return;
+        }
+        Belly belly = belly(player);
+        long now = player.level().getGameTime();
+        if (now - belly.itself < ITSELF) {
+            return;
+        }
+        belly.itself = now;
+        open(player, true);
+        RinneClock.later(player.serverLevel(), 12, () -> {
+            if (!RinneArts.holds(player, RinnePath.PRETA, 0)) {
+                open(player, false);
+            }
+        });
     }
 
     private static boolean theirs(LivingEntity eater, Projectile p) {
@@ -344,7 +468,7 @@ public final class RinneHunger {
         if (eater == null) { // whoever stands beside them is under the same mouth
             for (Map.Entry<LivingEntity, Belly> one : BELLIES.entrySet()) {
                 LivingEntity near = one.getKey();
-                if (one.getValue().open && near.isAlive() && near.level() == struck.level() && near.distanceToSqr(struck) < FIELD * FIELD && JutsuEffects.isFriendly(near, struck)) {
+                if (one.getValue().open && near.isAlive() && near.level() == struck.level() && near.distanceToSqr(struck) < reach(near) * reach(near) && JutsuEffects.isFriendly(near, struck)) {
                     eater = near;
                     break;
                 }
@@ -355,7 +479,7 @@ public final class RinneHunger {
         }
         event.setCanceled(true);
         Vec3 way = whose.getEyePosition().subtract(heart(eater));
-        Vec3 at = event.getSource().getDirectEntity() instanceof Projectile p ? p.position() : heart(eater).add(way.normalize().scale(Math.min(FIELD, way.length())));
+        Vec3 at = event.getSource().getDirectEntity() instanceof Projectile p ? p.position() : heart(eater).add(way.normalize().scale(Math.min(reach(eater), way.length())));
         swallow(eater, at, event.getAmount() * WORTH, event.getSource().getDirectEntity() instanceof JutsuProjectile jutsu ? jutsu.palette().mid() : PLAIN, whose);
     }
 
@@ -447,7 +571,7 @@ public final class RinneHunger {
 
     /** It isn't theirs, and it burns away: a brimful in {@link #BURNS} ticks. */
     private static void burns(LivingEntity eater, Belly belly) {
-        float had = over(eater, belly), most = measure(eater) * BEYOND;
+        float had = over(eater, belly), most = most(eater);
         long now = eater.level().getGameTime();
         if (had < belly.hoard - 0.01f) { // some of it was spent
             belly.strength = Mth.lerp(Math.min(1f, belly.hoard / most), STRONG, STRONGEST);
@@ -544,11 +668,11 @@ public final class RinneHunger {
     }
 
     private static RinnePackets.Hoard said(LivingEntity eater, Belly belly) {
-        return new RinnePackets.Hoard(eater.getId(), belly.open, belly.hoard / (measure(eater) * BEYOND), belly.rings.clone(), belly.breaks);
+        return new RinnePackets.Hoard(eater.getId(), belly.open, belly.hoard / (most(eater)), belly.rings.clone(), belly.breaks, reach(eater));
     }
 
     private static void tell(LivingEntity eater, Belly belly) {
-        int now = (belly.open ? 1 : 0) | (belly.breaks + 4) / 5 << 1 | Math.round(belly.hoard / (measure(eater) * BEYOND) * RINGS * 8) << 8;
+        int now = (belly.open ? 1 : 0) | (belly.breaks + 4) / 5 << 1 | Math.round(belly.hoard / (most(eater)) * RINGS * 8) << 8;
         if (now != belly.told && !eater.level().isClientSide()) {
             belly.told = now;
             NoirmNetwork.sendToTrackingAndSelf(eater, said(eater, belly));
