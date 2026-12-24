@@ -120,12 +120,17 @@ public final class RinneDread {
         return panic == null || panic.brave || body.level().getGameTime() - panic.since < panic.stares() ? null : panic.at;
     }
 
+    /** How many may look for a way in one tick, and how many did in this one. */
+    private static final int AT_ONCE = 5;
+    private static int looking;
+
     @SubscribeEvent
     public static void dreadTick(TickEvent.ServerTickEvent event) {
         if (event.phase != TickEvent.Phase.END || PANIC.isEmpty()) {
             return;
         }
         List<LivingEntity> over = new ArrayList<>();
+        looking = 0;
         PANIC.forEach((body, panic) -> {
             if (!body.isAlive() || body.isRemoved() || body.level().getGameTime() > panic.until || !(body instanceof PathfinderMob mob)) {
                 over.add(body);
@@ -184,13 +189,18 @@ public final class RinneDread {
         if (body.isPassenger() || body instanceof SparringNinja || far > panic.safe + 12) {
             return;
         }
-        if (panic.goes == null || body.position().distanceTo(panic.goes) < 2.5 || body.getNavigation().isDone() && age % 10 == 0) {
+        // (finding a way is the dearest thing there is, and a whole village runs at once: nobody looks for the way they are already on, and only a few do in one tick)
+        boolean lost = body.getNavigation().isDone();
+        boolean anew = panic.goes == null || body.position().distanceTo(panic.goes) < 2.5 || lost && age % 10 == 0;
+        if (!anew && !(lost && age % 8 == 0) && (age + body.getId()) % 60 != 0 || looking >= AT_ONCE) {
+            return;
+        }
+        looking++;
+        if (anew) {
             panic.goes = DefaultRandomPos.getPosAway(body, 18, 7, panic.at);
             if (panic.goes == null) {
                 return;
             }
-        } else if (age % 8 != 0) {
-            return;
         }
         float fast = body instanceof Animal ? 1.6f : 0.95f + 0.25f * Math.floorMod(body.getUUID().hashCode(), 8) / 8f;
         if (body instanceof AbstractVillager) { // (their own head has other plans: it has to want this)

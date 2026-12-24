@@ -329,6 +329,22 @@ public final class KeptMoons extends SavedData {
         }
     }
 
+    /** A night slept up there is a night down here too (another dimension's own beds never move the sun), unless somebody on the earth is still awake. */
+    @SubscribeEvent
+    public static void sleptOnTheMoon(net.minecraftforge.event.level.SleepFinishedTimeEvent event) {
+        if (!(event.getLevel() instanceof ServerLevel there) || there.dimension() != PLACE) {
+            return;
+        }
+        ServerLevel earth = there.getServer().overworld();
+        if (earth.players().stream().allMatch(p -> p.isSpectator() || p.isSleepingLongEnough())) {
+            long morning = earth.getDayTime() + 24000L;
+            earth.setDayTime(morning - morning % 24000L);
+            if (earth.isRaining()) {
+                earth.setWeatherParameters(0, 0, false, false);
+            }
+        }
+    }
+
     /** Nobody falls hard up there. */
     @SubscribeEvent
     public static void fallsLightly(LivingFallEvent event) {
