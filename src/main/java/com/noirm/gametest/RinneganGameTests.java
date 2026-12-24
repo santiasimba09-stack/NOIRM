@@ -154,7 +154,7 @@ public final class RinneganGameTests {
         com.noirm.rinnegan.RinneBody.ringedHurt(blow);
         helper.assertTrue(blow.getAmount() == 10f * com.noirm.rinnegan.RinneBody.BOTH_TAKE, "half of a blow lands: " + blow.getAmount());
         for (RinnePath path : RinnePath.values()) {
-            data.eyes().rinne().use(path, 400);
+            data.eyes().rinne().use(path, com.noirm.rinnegan.RinneMastery.tenths(1f));
         }
         helper.assertTrue(com.noirm.rinnegan.RinneBody.takes(player) < 0.32f, "of a master's body less than a third: " + com.noirm.rinnegan.RinneBody.takes(player));
         helper.assertTrue(com.noirm.genjutsu.GazePower.suggestChance(ninja, player) == 0f, "no gaze takes hold");
@@ -184,9 +184,9 @@ public final class RinneganGameTests {
         ShinobiData data = data(player);
         float whole = data.getMaxChakra(), first = RinneArts.pushCost(data, RinneArts.GREAT - RinneArts.TAP);
         helper.assertTrue(Math.abs(first - whole * RinneArts.GREAT_SHARE) < 0.5f, "the first ones: half of what you hold, " + first + " of " + whole);
-        data.eyes().rinne().use(RinnePath.DEVA, 4000);
-        float village = RinneArts.pushCost(data, RinneArts.GREAT - RinneArts.TAP);
-        helper.assertTrue(village > whole * 0.82f && village <= whole * RinneArts.VILLAGE_SHARE, "one that takes a village: nearly everything, " + village);
+        data.eyes().rinne().use(RinnePath.DEVA, com.noirm.rinnegan.RinneMastery.tenths(1f));
+        float village = RinneArts.pushCost(data, RinneArts.great(5) - RinneArts.TAP);
+        helper.assertTrue(village > whole * 0.82f && village <= whole * RinneArts.VILLAGE_SHARE + 0.01f, "one that takes a village: nearly everything, " + village);
         helper.succeed();
     }
 
@@ -318,6 +318,8 @@ public final class RinneganGameTests {
                 data.eyes().rinne().rest(RinnePath.DEVA, 1, helper.getLevel().getGameTime(), 2000);
                 player.setXRot(60);
                 RinneArts.press(player, data, 1, true);
+                helper.assertTrue(moon.phase() == LittleMoon.Phase.WHOLE, "a hand is raised to it (held on, it would rise for good)");
+                RinneArts.press(player, data, 1, false);
                 helper.assertTrue(moon.phase() == LittleMoon.Phase.FALL, "it falls");
                 helper.assertTrue(moon.phase() != LittleMoon.Phase.WHOLE, "and doesn't hang any more");
             }

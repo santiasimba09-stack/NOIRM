@@ -198,7 +198,7 @@ public final class RinneGiftGameTests {
         Rinnegan.give(player, data, RinneData.Eyes.BOTH);
         float first = com.noirm.rinnegan.RinneArts.pulls(player);
         helper.assertTrue(first < 2f, "a person at first: " + first);
-        data.eyes().rinne().use(com.noirm.rinnegan.RinnePath.DEVA, 400);
+        data.eyes().rinne().use(com.noirm.rinnegan.RinnePath.DEVA, com.noirm.rinnegan.RinneMastery.tenths(1f));
         helper.assertTrue(com.noirm.rinnegan.RinneArts.pulls(player) > 40f, "and then a tailed beast: " + com.noirm.rinnegan.RinneArts.pulls(player));
         SparringNinja ninja = ninja(helper, 45f, 1.5f, 5.5f);
         TestKit.face(player, ninja);
