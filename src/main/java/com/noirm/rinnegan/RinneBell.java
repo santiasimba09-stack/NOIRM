@@ -67,6 +67,15 @@ public class RinneBell extends Entity {
     private static final EntityDataAccessor<Long> BORN = SynchedEntityData.defineId(RinneBell.class, EntityDataSerializers.LONG);
     private static final EntityDataAccessor<Long> BROKEN = SynchedEntityData.defineId(RinneBell.class, EntityDataSerializers.LONG);
 
+    /** While it asks "guilty?": the id of whoever may answer (0: it doesn't ask), and what it heard in them. Its hour stands still so long. */
+    private static final EntityDataAccessor<Integer> ASKS = SynchedEntityData.defineId(RinneBell.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Integer> HEARS = SynchedEntityData.defineId(RinneBell.class, EntityDataSerializers.INT);
+    /** The word that was said: 0 none, 1 guilty, 2 not. And whether it is one that hangs at home for good. */
+    private static final EntityDataAccessor<Byte> WORD = SynchedEntityData.defineId(RinneBell.class, EntityDataSerializers.BYTE);
+    private static final EntityDataAccessor<Boolean> HOME = SynchedEntityData.defineId(RinneBell.class, EntityDataSerializers.BOOLEAN);
+    /** How big the one at home is, and how high it hangs in its frame. */
+    public static final float AT_HOME = 0.44f, HOME_LIFT = 0.92f;
+
     /** All that hang or stand anywhere (server side), for whoever strikes one. */
     private static final Set<RinneBell> ALL = new LinkedHashSet<>();
 
@@ -74,6 +83,7 @@ public class RinneBell extends Entity {
     private UUID callerId;
     private float power = 1f;
     private final List<LivingEntity> caught = new ArrayList<>();
+    private int asked;
 
     public RinneBell(EntityType<? extends RinneBell> type, Level level) {
         super(type, level);
@@ -100,6 +110,23 @@ public class RinneBell extends Entity {
         bell.entityData.set(MENDS, true);
         bell.prey = body;
         RinneArts.sound((ServerLevel) caller.level(), bell.position(), NoirmSounds.RINNE_BELL_MEND.get(), 1.5f, 1f);
+        return bell;
+    }
+
+    /** The one that hangs at home. */
+    static RinneBell home(LivingEntity caller, Vec3 at, float face) {
+        ServerLevel level = (ServerLevel) caller.level();
+        RinneBell bell = RinneThings.BELL.get().create(level);
+        bell.callerId = caller.getUUID();
+        bell.entityData.set(MENDS, true);
+        bell.entityData.set(HOME, true);
+        bell.entityData.set(SIZE, AT_HOME);
+        bell.entityData.set(FACE, Math.round(face / 90f) * 90f);
+        bell.setPos(at);
+        bell.refreshDimensions();
+        bell.setPos(at);
+        level.addFreshEntity(bell);
+        bell.ring(level);
         return bell;
     }
 
@@ -131,19 +158,23 @@ public class RinneBell extends Entity {
         entityData.define(CRACK, 0f);
         entityData.define(BORN, 0L);
         entityData.define(BROKEN, 0L);
+        entityData.define(ASKS, 0);
+        entityData.define(HEARS, 0);
+        entityData.define(WORD, (byte) 0);
+        entityData.define(HOME, false);
     }
 
     @Override
     public void onSyncedDataUpdated(EntityDataAccessor<?> key) {
         super.onSyncedDataUpdated(key);
-        if (SIZE.equals(key)) {
+        if (SIZE.equals(key) || HOME.equals(key)) {
             refreshDimensions();
         }
     }
 
     @Override
     public net.minecraft.world.entity.EntityDimensions getDimensions(net.minecraft.world.entity.Pose pose) {
-        return net.minecraft.world.entity.EntityDimensions.scalable(size() * 2, size() * TALL);
+        return isHome() ? net.minecraft.world.entity.EntityDimensions.scalable(1.5f, 2.7f) : net.minecraft.world.entity.EntityDimensions.scalable(size() * 2, size() * TALL);
     }
 
     // ---------------------------------------------------------------- what it is
@@ -166,8 +197,27 @@ public class RinneBell extends Entity {
         return entityData.get(CRACK);
     }
 
+    /** It hangs at home, for good. */
+    public boolean isHome() {
+        return entityData.get(HOME);
+    }
+
+    /** It waits for the word: whose (an entity's id), or 0. */
+    public int asks() {
+        return entityData.get(ASKS);
+    }
+
+    public int hears() {
+        return entityData.get(HEARS);
+    }
+
+    /** It was told to let them go. */
+    public boolean lets() {
+        return entityData.get(WORD) == 2;
+    }
+
     public float age(float partial) {
-        return entityData.get(BORN) == 0L ? 0f : level().getGameTime() - entityData.get(BORN) + partial;
+        return asks() != 0 ? RINGS - 1 : entityData.get(BORN) == 0L ? 0f : level().getGameTime() - entityData.get(BORN) + partial;
     }
 
     /** Ticks since it broke, or -1. */
@@ -184,6 +234,10 @@ public class RinneBell extends Entity {
         } else {
             float t = Mth.clamp((age - FALLS) / (RINGS - 1f - FALLS), 0f, 1f);
             down = t * t * (3 - 2 * t); // lowered, not dropped
+            if (lets()) { // and drawn up again
+                t = Mth.clamp((age - FADES) / 26f, 0f, 1f);
+                down = 1 - t * t * (3 - 2 * t);
+            }
         }
         return Mth.lerp(down, high, 0.06f);
     }
@@ -191,7 +245,7 @@ public class RinneBell extends Entity {
     /** It stands on the ground and holds whoever is in it. */
     public boolean stands() {
         float age = age(0);
-        return broken(0) < 0 && (mends() ? age >= M_DOWN && age < M_FADES + 6 : age >= RINGS - 1 && age < FADES + 10);
+        return !isHome() && !lets() && broken(0) < 0 && (mends() ? age >= M_DOWN && age < M_FADES + 6 : age >= RINGS - 1 && age < FADES + 10);
     }
 
     public boolean holds(Entity body) {
@@ -209,6 +263,12 @@ public class RinneBell extends Entity {
     public void tick() {
         super.tick();
         if (!(level() instanceof ServerLevel level)) {
+            return;
+        }
+        if (isHome()) {
+            if (tickCount % 100 == 20 && !HomeBells.stillThe(this, level)) {
+                discard();
+            }
             return;
         }
         ALL.add(this);
@@ -253,8 +313,17 @@ public class RinneBell extends Entity {
                 e.hurtMarked = true;
             }
         }
+        if (age == RINGS - 1 && asking(level)) {
+            return;
+        }
+        if (lets()) {
+            return;
+        }
         if (age == RINGS) {
-            shut(level);
+            if (asked == 0) {
+                shut(level);
+            }
+            boolean earned = asked != 0 && entityData.get(WORD) == 1 && RinneVerdict.wicked(hears());
             RinneArts.sound(level, position(), NoirmSounds.RINNE_BELL_STRIKE.get(), 3f + size * 0.6f, Mth.clamp(1.12f - size * 0.05f, 0.6f, 1f));
             Vfx.quake(level, position(), 0.9f, 30 + size * 5);
             Vec3 heart = position().add(0, size * 1.1, 0);
@@ -265,7 +334,7 @@ public class RinneBell extends Entity {
             }
             for (LivingEntity body : List.copyOf(caught)) {
                 CombatSystem.stun(body, 26);
-                JutsuEffects.hit(caller, body, 7f * power, 0f, 40f, 0, Vec3.ZERO);
+                JutsuEffects.hit(caller, body, (earned && body == prey ? Math.max(18f, body.getMaxHealth() * 0.35f) : 7f) * power, 0f, 40f, 0, Vec3.ZERO);
                 drain(body, TEARS * Math.min(1.5f, power));
             }
         } else if (age > RINGS && age < FADES && (age - RINGS) % HUM == 0) {
@@ -284,6 +353,97 @@ public class RinneBell extends Entity {
             }
             caught.clear();
         }
+    }
+
+    /** It stands over somebody with a name, and waits for the word. */
+    private boolean asking(ServerLevel level) {
+        if (asked == 0 && RinneVerdict.asks(caller, prey)) {
+            shut(level);
+            if (!caught.contains(prey)) {
+                caught.clear(); // they were quicker; it rings over whoever is there
+                return false;
+            }
+            asked = 1;
+            entityData.set(HEARS, RinneVerdict.hears(prey));
+            entityData.set(ASKS, caller.getId());
+            level.playSound(null, getX(), getY(), getZ(), NoirmSounds.RINNE_BELL_LOWER.get(), net.minecraft.sounds.SoundSource.PLAYERS, 1.6f, 0.62f);
+            Rinnegan.ripple(level, position().add(0, 0.12, 0), size() * 3f, size() * 1.1f, 26, 0.8f, 0.5f, RinnePath.NARAKA.color(), RinnePackets.Ripple.FLAT);
+        }
+        if (asks() == 0) {
+            return false;
+        }
+        asked++;
+        if (asked == 14) {
+            RinneVerdict.pleads(prey, hears());
+        }
+        if (asked % 26 == 0) { // it breathes
+            Rinnegan.ripple(level, position().add(0, 0.1, 0), size() * 2.2f, size() * 1.05f, 22, 0.45f, 0.4f, RinnePath.NARAKA.color(), RinnePackets.Ripple.FLAT);
+            level.playSound(null, getX(), getY(), getZ(), SoundEvents.WARDEN_HEARTBEAT, net.minecraft.sounds.SoundSource.PLAYERS, 1.2f, 0.6f);
+        }
+        if (caller.isRemoved() || !caller.isAlive() || !prey.isAlive() || asked > RinneVerdict.WAITS) {
+            word(RinneVerdict.silence(prey, hears(), caller));
+        }
+        return asks() != 0;
+    }
+
+    /** The word is said (or it finds its own): it rings, or it is drawn up again and leaves them standing there. */
+    void word(boolean guilty) {
+        if (asks() == 0 || !(level() instanceof ServerLevel level)) {
+            return;
+        }
+        entityData.set(ASKS, 0);
+        entityData.set(WORD, (byte) (guilty ? 1 : 2));
+        entityData.set(BORN, level.getGameTime() - (guilty ? RINGS - 1 : FADES));
+        if (guilty) {
+            power *= RinneVerdict.wicked(hears()) ? RinneVerdict.HEAVIER : 1f;
+        } else {
+            caught.clear();
+            RinneArts.sound(level, position(), NoirmSounds.RINNE_BELL_MEND.get(), 1.4f, 1.2f);
+            Rinnegan.ripple(level, position().add(0, 0.1, 0), size() * 0.6f, size() * 4f, 30, 0.8f, 0.8f, 0xFFE3A0, RinnePackets.Ripple.FLAT);
+        }
+        if (caller instanceof ServerPlayer player) {
+            RinneVerdict.said(player, prey, hears(), guilty);
+        }
+    }
+
+    /** The bell that waits for {@code player}'s word. */
+    static RinneBell waiting(ServerPlayer player) {
+        for (RinneBell bell : ALL) {
+            if (!bell.isRemoved() && bell.asks() == player.getId() && bell.level() == player.level()) {
+                return bell;
+            }
+        }
+        return null;
+    }
+
+    // ---------------------------------------------------------------- at home
+
+    /** Somebody touches it. */
+    void ring(ServerLevel level) {
+        entityData.set(BORN, level.getGameTime());
+        level.playSound(null, getX(), getY() + 1.4, getZ(), NoirmSounds.RINNE_BELL_STRIKE.get(), net.minecraft.sounds.SoundSource.BLOCKS, 0.55f, 1.5f);
+        Rinnegan.ripple(level, position().add(0, 1.5, 0), 0.5f, 6f, 26, 0.5f, 0.35f, 0xFFE3A0, 0);
+        Rinnegan.ripple(level, position().add(0, 0.08, 0), 0.4f, 4.5f, 30, 0.5f, 0.35f, 0xFFE3A0, RinnePackets.Ripple.FLAT);
+    }
+
+    @Override
+    public net.minecraft.world.InteractionResult interact(Player player, net.minecraft.world.InteractionHand hand) {
+        if (!isHome() || hand != net.minecraft.world.InteractionHand.MAIN_HAND) {
+            return super.interact(player, hand);
+        }
+        if (level() instanceof ServerLevel level) {
+            if (player.isSecondaryUseActive() && player.getUUID().equals(callerId)) { // its owner takes it down
+                RinneArts.sound(level, position(), NoirmSounds.RINNE_BELL_MEND.get(), 0.6f, 1.4f);
+                RinneData rinne = player instanceof ServerPlayer owner ? Rinnegan.data(owner) : null;
+                if (rinne != null) {
+                    rinne.setHomeBell(null);
+                }
+                discard();
+            } else {
+                ring(level);
+            }
+        }
+        return net.minecraft.world.InteractionResult.sidedSuccess(level().isClientSide);
     }
 
     /** Whoever stands under it now is in it. */
@@ -362,6 +522,16 @@ public class RinneBell extends Entity {
     static void whole(ServerLevel level, LivingEntity body) {
         body.setHealth(body.getMaxHealth());
         body.clearFire();
+        com.noirm.dojutsu.BlackFire.douse(body); // what no water puts out
+        com.noirm.dojutsu.Tenketsu.clear(body); // every point open
+        com.noirm.aburame.BugBite.cure(body);
+        com.noirm.aburame.RotTouch.cure(body);
+        if (com.noirm.clanlife.CagedSeal.sealed(body)) { // no house's seal is older than this
+            com.noirm.clanlife.CagedSeal.free(body);
+        }
+        if (body instanceof Player marked) { // the mark stays; what whispers in it is quiet for a while
+            com.noirm.orochimaru.CurseMark.addHatred(marked, -100f);
+        }
         body.setTicksFrozen(0);
         body.setAirSupply(body.getMaxAirSupply());
         for (MobEffect effect : body.getActiveEffects().stream().map(MobEffectInstance::getEffect).filter(e -> e.getCategory() == MobEffectCategory.HARMFUL).toList()) {
@@ -455,12 +625,18 @@ public class RinneBell extends Entity {
 
     @Override
     public boolean hurt(DamageSource source, float amount) {
+        if (isHome()) {
+            if (level() instanceof ServerLevel level && source.getEntity() instanceof LivingEntity) {
+                ring(level);
+            }
+            return false;
+        }
         return !level().isClientSide && source.getEntity() instanceof LivingEntity by && struck(by, by.position(), amount);
     }
 
     @Override
     public boolean isPickable() {
-        return stands() && !mends();
+        return isHome() || stands() && !mends();
     }
 
     /** A swing of {@code by}'s that would reach {@code range} blocks ({@code CombatSystem}'s blows look for bodies, and this is none). */
@@ -529,7 +705,7 @@ public class RinneBell extends Entity {
 
     @Override
     public boolean shouldBeSaved() {
-        return false;
+        return isHome() && super.shouldBeSaved();
     }
 
     @Override
@@ -538,8 +714,22 @@ public class RinneBell extends Entity {
     }
 
     @Override
-    protected void readAdditionalSaveData(CompoundTag tag) {}
+    protected void readAdditionalSaveData(CompoundTag tag) {
+        if (tag.hasUUID("Owner")) { // only the one at home is ever saved
+            callerId = tag.getUUID("Owner");
+            entityData.set(HOME, true);
+            entityData.set(MENDS, true);
+            entityData.set(SIZE, AT_HOME);
+            entityData.set(FACE, tag.getFloat("Face"));
+            refreshDimensions();
+        }
+    }
 
     @Override
-    protected void addAdditionalSaveData(CompoundTag tag) {}
+    protected void addAdditionalSaveData(CompoundTag tag) {
+        if (isHome() && callerId != null) {
+            tag.putUUID("Owner", callerId);
+            tag.putFloat("Face", face());
+        }
+    }
 }

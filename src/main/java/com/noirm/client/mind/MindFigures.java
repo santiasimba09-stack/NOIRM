@@ -103,6 +103,16 @@ public final class MindFigures {
         };
     }
 
+    /** Only light, running in lines over whatever is drawn: too much chakra under a skin. Null: the shader isn't there. */
+    public static MultiBufferSource lines(MultiBufferSource buffers, int color, float strong) {
+        int packed = (color >> 19 & 31) << 11 | (color >> 10 & 63) << 5 | color >> 3 & 31; // two bytes are all that is left of a vertex' colour
+        return shader == null ? null : type -> {
+            ResourceLocation texture = Hologram.textureOf(type);
+            return texture == null || type.format() != DefaultVertexFormat.NEW_ENTITY || texture.getPath().contains("eyes") ? Nothing.INSTANCE // (an eye's own pixels are far finer)
+                    : new Lined(buffers.getBuffer(TYPES.computeIfAbsent(texture, MindType::of)), packed >> 8, packed & 255, strong);
+        };
+    }
+
     // ---------------------------------------------------------------- the ripple under a figure
 
     /** Rings spreading on the water under a figure, in its form's colour. */
@@ -249,6 +259,66 @@ public final class MindFigures {
         @Override
         public void defaultColor(int r, int g, int b, int a) {
             out.defaultColor(0, mine, 255, a);
+        }
+
+        @Override
+        public void unsetDefaultColor() {
+            out.unsetDefaultColor();
+        }
+    }
+
+    /** The same for light in lines: form 8, its colour in green and blue, how much of it in alpha. */
+    private record Lined(VertexConsumer out, int high, int low, float strong) implements VertexConsumer {
+        @Override
+        public VertexConsumer vertex(double x, double y, double z) {
+            out.vertex(x, y, z);
+            return this;
+        }
+
+        @Override
+        public VertexConsumer color(int r, int g, int b, int a) {
+            out.color(255, high, low, a < 8 ? 0 : (int) (255 * strong));
+            return this;
+        }
+
+        @Override
+        public VertexConsumer uv(float u, float v) {
+            out.uv(u, v);
+            return this;
+        }
+
+        @Override
+        public VertexConsumer overlayCoords(int u, int v) {
+            out.overlayCoords(u, v);
+            return this;
+        }
+
+        @Override
+        public VertexConsumer uv2(int u, int v) {
+            out.uv2(u, v);
+            return this;
+        }
+
+        @Override
+        public VertexConsumer normal(float x, float y, float z) {
+            out.normal(x, y, z);
+            return this;
+        }
+
+        @Override
+        public void endVertex() {
+            out.endVertex();
+        }
+
+        @Override
+        public void vertex(float x, float y, float z, float r, float g, float b, float a, float u, float v, int overlay, int light,
+                           float nx, float ny, float nz) {
+            out.vertex(x, y, z, 1f, high / 255f, low / 255f, a < 0.03f ? 0 : strong, u, v, overlay, light, nx, ny, nz);
+        }
+
+        @Override
+        public void defaultColor(int r, int g, int b, int a) {
+            out.defaultColor(255, high, low, a);
         }
 
         @Override

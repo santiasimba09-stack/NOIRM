@@ -77,6 +77,8 @@ public final class RinnePackets {
                 .encoder(Hang::encode).decoder(Hang::decode).consumerMainThread(Hang::handle).add();
         channel.messageBuilder(Spoken.class, id++, NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(Spoken::encode).decoder(Spoken::decode).consumerMainThread(Spoken::handle).add();
+        channel.messageBuilder(Lamps.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(Lamps::encode).decoder(Lamps::decode).consumerMainThread(Lamps::handle).add();
         channel.messageBuilder(Verdict.class, id++, NetworkDirection.PLAY_TO_SERVER)
                 .encoder(Verdict::encode).decoder(Verdict::decode).consumerMainThread(Verdict::handle).add();
         return id;
@@ -583,19 +585,36 @@ public final class RinnePackets {
     }
 
     /** What has been read of {@code body}'s mind so far, for the reader alone; {@code over}: the hand is gone, the page stays a moment. */
-    public record Mind(int body, List<net.minecraft.network.chat.Component> lines, boolean over) {
+    public record Mind(int body, List<net.minecraft.network.chat.Component> lines, int picture, boolean over) {
         void encode(FriendlyByteBuf buf) {
             buf.writeVarInt(body);
             buf.writeCollection(lines, FriendlyByteBuf::writeComponent);
+            buf.writeByte(picture);
             buf.writeBoolean(over);
         }
 
         static Mind decode(FriendlyByteBuf buf) {
-            return new Mind(buf.readVarInt(), buf.readList(FriendlyByteBuf::readComponent), buf.readBoolean());
+            return new Mind(buf.readVarInt(), buf.readList(FriendlyByteBuf::readComponent), buf.readByte(), buf.readBoolean());
         }
 
         void handle(Supplier<NetworkEvent.Context> context) {
             client(context, () -> () -> com.noirm.client.rinnegan.PeopleView.mind(this));
+        }
+    }
+
+    /** So many souls burn beside {@code body}. */
+    public record Lamps(int body, int count) {
+        void encode(FriendlyByteBuf buf) {
+            buf.writeVarInt(body);
+            buf.writeByte(count);
+        }
+
+        static Lamps decode(FriendlyByteBuf buf) {
+            return new Lamps(buf.readVarInt(), buf.readByte());
+        }
+
+        void handle(Supplier<NetworkEvent.Context> context) {
+            client(context, () -> () -> com.noirm.client.rinnegan.LampView.lamps(this));
         }
     }
 

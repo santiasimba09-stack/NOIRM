@@ -149,6 +149,10 @@ public class RinneBellRenderer extends EntityRenderer<RinneBell> {
 
     @Override
     public void render(RinneBell bell, float yaw, float partial, PoseStack pose, MultiBufferSource buffers, int light) {
+        if (bell.isHome()) {
+            home(bell, partial, pose, buffers, light);
+            return;
+        }
         float age = bell.age(partial), size = bell.size(), broken = bell.broken(partial);
         boolean mends = bell.mends();
         int bright = LightTexture.pack(Math.max(LightTexture.block(light), 5), Math.max(LightTexture.sky(light), 3));
@@ -179,6 +183,12 @@ public class RinneBellRenderer extends EntityRenderer<RinneBell> {
                 pose.translate(0, -TALL - 0.3f, 0);
                 float shiver = 0.006f * (float) Math.exp(-since / 22f);
                 pose.translate(shiver * Mth.sin(age * 9.1f), 0, shiver * Mth.cos(age * 7.7f));
+            } else if (bell.asks() != 0) { // it waits, and leans a little to hear better
+                float time = bell.level().getGameTime() + partial;
+                pose.translate(0, TALL + 0.3f, 0);
+                pose.mulPose(Axis.ZP.rotationDegrees(1.5f * Mth.sin(time * 0.07f)));
+                pose.mulPose(Axis.XP.rotationDegrees(1.1f * Mth.sin(time * 0.05f + 1)));
+                pose.translate(0, -TALL - 0.3f, 0);
             }
             body(bell, pose, buffers, age, since, comes, down, leaves, mends, bright);
             pose.popPose();
@@ -223,13 +233,16 @@ public class RinneBellRenderer extends EntityRenderer<RinneBell> {
         // the writing lights when it is struck, and with every breath of the hum
         float runes = mends ? Mth.clamp(age / RinneBell.M_RINGS, 0f, 1f) * (since < 0 ? 0.8f : (float) Math.exp(-since / 26f) + 0.2f)
                 : since < 0 ? 0.25f * down : Math.max((float) Math.exp(-since / 30f), 0.55f * (float) Math.exp(-(since % 10) / 5f)) * (1 - leaves);
-        if (runes > 0.02f) {
+        boolean asks = bell.asks() != 0;
+        float time = bell.level().getGameTime() + Minecraft.getInstance().getFrameTime();
+        if (runes > 0.02f || asks) {
+            float written = asks ? 0.75f + 0.25f * Mth.sin(time * 0.24f) : runes;
             Tint words = (u, v, c) -> {
-                float turn = 0.75f + 0.25f * Mth.sin(u * Mth.TWO_PI * 3 - age * 0.22f);
+                float turn = asks ? 0.35f + 0.65f * Mth.clamp(1.6f * Mth.sin(u * Mth.TWO_PI * 2 - time * 0.16f), 0f, 1f) : 0.75f + 0.25f * Mth.sin(u * Mth.TWO_PI * 3 - age * 0.22f);
                 c[0] = 1f;
                 c[1] = mends ? 0.92f : 0.88f;
                 c[2] = mends ? 0.66f : 1f;
-                c[3] = runes * turn * left(u, v, leaves);
+                c[3] = written * turn * left(u, v, leaves);
             };
             VertexConsumer glow = buffers.getBuffer(RenderType.entityTranslucentEmissive(RUNES));
             sheet(glow, pose, SHELL, 0, COLS, 3, 5, 0.006f, LightTexture.FULL_BRIGHT, words);
@@ -241,6 +254,58 @@ public class RinneBellRenderer extends EntityRenderer<RinneBell> {
             eyes(pose, buffers, open * (1 - Mth.clamp(leaves * 2.2f, 0f, 1f)));
             crack(bell, pose, buffers, age, leaves);
         }
+    }
+
+    // ---------------------------------------------------------------- the one at home
+
+    /** A small warm bell in a frame of dark wood with a little roof. It swings when somebody has touched it, and hums light. */
+    private void home(RinneBell bell, float partial, PoseStack pose, MultiBufferSource buffers, int light) {
+        float since = bell.age(partial), time = bell.level().getGameTime() + partial, size = bell.size(), struck = (float) Math.exp(-since / 26f);
+        light = LightTexture.pack(Math.max(LightTexture.block(light), 9), LightTexture.sky(light)); // it lights its own frame
+        pose.pushPose();
+        pose.mulPose(Axis.YP.rotationDegrees(-bell.face()));
+        BlockState post = Blocks.STRIPPED_DARK_OAK_LOG.defaultBlockState(), plank = Blocks.DARK_OAK_PLANKS.defaultBlockState(), stone = Blocks.POLISHED_ANDESITE.defaultBlockState();
+        for (int side = -1; side <= 1; side += 2) {
+            block(post, pose, buffers, light, side * 0.66f, 0.08f, 0, 0.13f, 2.22f, 0.13f, 0);
+            block(stone, pose, buffers, light, side * 0.66f, 0, 0, 0.24f, 0.12f, 0.24f, 0);
+            for (int way = -1; way <= 1; way += 2) { // the roof
+                block(plank, pose, buffers, light, side * 0.46f, 2.34f, way * 0.17f, 0.94f, 0.06f, 0.40f, way * 24f);
+            }
+        }
+        block(post, pose, buffers, light, 0, 2.06f, 0, 1.62f, 0.12f, 0.12f, 0);
+        block(post, pose, buffers, light, 0, 2.24f, 0, 1.36f, 0.08f, 0.10f, 0);
+        block(plank, pose, buffers, light, 0, 2.44f, 0, 1.96f, 0.07f, 0.12f, 0);
+        pose.translate(0, RinneBell.HOME_LIFT, 0);
+        pose.scale(size, size, size);
+        float sway = 9f * struck * Mth.sin(since * 0.21f) + 0.7f * Mth.sin(time * 0.03f);
+        pose.translate(0, TALL + 0.3f, 0);
+        pose.mulPose(Axis.XP.rotationDegrees(sway));
+        pose.translate(0, -TALL - 0.3f, 0);
+        body(bell, pose, buffers, RinneBell.M_RINGS + since, since, 1f, 1f, 0f, true, light);
+        pose.popPose();
+        glow(pose, buffers, 0.42f + 0.5f * struck + 0.05f * Mth.sin(time * 0.08f));
+    }
+
+    /** Light on the ground under it. */
+    private static void glow(PoseStack pose, MultiBufferSource buffers, float strong) {
+        pose.pushPose();
+        pose.translate(0, 0.02, 0);
+        pose.mulPose(Axis.XP.rotationDegrees(90));
+        LittleMoonRenderer.ring(buffers.getBuffer(RenderType.lightning()), pose.last().pose(), 0f, 1.7f, 0xFFD98A, 0.34f * strong, 0xFFB050, 0f);
+        pose.popPose();
+    }
+
+    /** A block squeezed into a bar: its middle at x and z, its foot at y; {@code tilt} degrees about its length. */
+    private static void block(BlockState state, PoseStack pose, MultiBufferSource buffers, int light, float x, float y, float z, float wide, float high, float deep, float tilt) {
+        pose.pushPose();
+        pose.translate(x, y, z);
+        if (tilt != 0) {
+            pose.mulPose(Axis.XP.rotationDegrees(tilt));
+        }
+        pose.scale(wide, high, deep);
+        pose.translate(-0.5, 0, -0.5);
+        Minecraft.getInstance().getBlockRenderer().renderSingleBlock(state, pose, buffers, light, OverlayTexture.NO_OVERLAY);
+        pose.popPose();
     }
 
     /** What is left of it while it goes: from the top down, in tatters. */

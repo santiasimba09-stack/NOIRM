@@ -89,6 +89,11 @@ public final class FirstPersonArms {
         RenderType type = RenderType.entityTranslucent(player.getSkinTextureLocation());
         model.rightArm.render(poseStack, buffers.getBuffer(type), light, OverlayTexture.NO_OVERLAY);
         model.leftArm.render(poseStack, buffers.getBuffer(type), light, OverlayTexture.NO_OVERLAY);
+        MultiBufferSource lit = com.noirm.client.rinnegan.HungerView.lit(buffers, player, partial); // too much chakra under the skin
+        if (lit != null) {
+            model.rightArm.render(poseStack, lit.getBuffer(type), light, OverlayTexture.NO_OVERLAY);
+            model.leftArm.render(poseStack, lit.getBuffer(type), light, OverlayTexture.NO_OVERLAY);
+        }
         if (!HumanoidAnimator.inRinneGesture(player)) {
             item(model, player, HumanoidArm.RIGHT, player.getMainHandItem(), poseStack, buffers, light);
             item(model, player, HumanoidArm.LEFT, player.getOffhandItem(), poseStack, buffers, light);

@@ -54,6 +54,11 @@ public final class RinneReturn {
 
     /** One of them, {@code after} ticks from now. */
     public static void bring(LivingEntity by, WheelDead.Dead one, int after) {
+        bring(by, one, after, false);
+    }
+
+    /** {@code weak}: a soul that was held for a while, and still shakes. */
+    static void bring(LivingEntity by, WheelDead.Dead one, int after, boolean weak) {
         ServerLevel level = (ServerLevel) by.level();
         WheelDead dead = WheelDead.of(level.getServer());
         if (dead.find(one.id()) == null) {
@@ -71,7 +76,7 @@ public final class RinneReturn {
                 });
             }
         });
-        RinneClock.later(level, 1 + after + GATHERS, () -> wakes(level, by, one, at));
+        RinneClock.later(level, 1 + after + GATHERS, () -> wakes(level, by, one, at, weak));
     }
 
     /** Room for somebody where they fell, or above it. */
@@ -85,7 +90,7 @@ public final class RinneReturn {
         return at;
     }
 
-    private static void wakes(ServerLevel level, LivingEntity by, WheelDead.Dead one, Vec3 at) {
+    private static void wakes(ServerLevel level, LivingEntity by, WheelDead.Dead one, Vec3 at, boolean weak) {
         LivingEntity body = one.rise(level, at, level.random.nextFloat() * 360f);
         if (body == null) {
             return;
@@ -102,6 +107,11 @@ public final class RinneReturn {
         }
         if (body instanceof Mob mob) {
             mob.setTarget(null);
+        }
+        if (weak) {
+            body.setHealth(body.getMaxHealth() * 0.4f);
+            body.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.WEAKNESS, 2400, 1));
+            body.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN, 1200, 0));
         }
         level.addFreshEntity(body);
         RinneArts.pose(body, "up", SITS);

@@ -9,6 +9,7 @@
 //  5 dark     your own skin in negative, deep violet, a burning purple rim (the dark self)
 //  6 wood     bark with glowing green veins (Hashirama's cells)
 //  7 beast    boiling orange-red chakra
+//  8 lines    nothing but light that runs in lines under the skin (client/rinnegan/HungerView)
 // A pink-white flash when hurt.
 
 #moj_import <fog.glsl>
@@ -124,6 +125,35 @@ void main() {
         col = mix(vec3(0.85, 0.15, 0.03), vec3(1.0, 0.72, 0.28), clamp(lum * 0.6 + boil * 0.6, 0.0, 1.0));
         col += vec3(1.0, 0.4, 0.1) * rim;
         alpha = 0.82 + 0.15 * boil;
+    }
+
+    if (form == 8) {
+        vec2 p = (floor(texCoord0 * 128.0) + 0.5) / 128.0 * 13.0;                                         // on the skin's own grid, so it stays a drawing of pixels
+        p += vec2(noise(p * 0.9), noise(p * 0.9 + 7.3)) * 0.9;
+        vec2 cell = floor(p), id = vec2(0.0);
+        float first = 9.0, second = 9.0;
+        for (int y = -1; y <= 1; y++) {
+            for (int x = -1; x <= 1; x++) {
+                vec2 c = cell + vec2(float(x), float(y));
+                float d = length(c + vec2(hash2(c), hash2(c + 19.7)) - p);
+                if (d < first) {
+                    second = first;
+                    first = d;
+                    id = c;
+                } else {
+                    second = min(second, d);
+                }
+            }
+        }
+        float line = 1.0 - smoothstep(0.045, 0.13, second - first);
+        float run = fract(worldRel.y * 0.75 - t * 0.024 + hash2(id) * 0.22 + 100.0);                     // it runs upwards, one wave behind the other
+        float wave = pow(run, 4.0);
+        int two = int(vertexColor.g * 255.0 + 0.5) * 256 + int(vertexColor.b * 255.0 + 0.5);
+        vec3 tint = vec3(float(two / 2048), float(two / 32 % 64) * 0.5, float(two % 32)) / 31.0;
+        tint = clamp(mix(vec3(dot(tint, vec3(0.333))), tint, 1.45) * 1.15, 0.0, 1.0);
+        float lit = line * (0.55 + 0.6 * wave) + rim * 0.34 * (0.5 + wave);
+        fragColor = linear_fog(vec4(mix(tint, vec3(1.0), clamp(line * wave * 1.2, 0.0, 0.9)), clamp(lit, 0.0, 1.0) * vertexColor.a), vertexDistance, FogStart, FogEnd, FogColor);
+        return;
     }
 
     float hurt = 1.0 - overlayColor.a;

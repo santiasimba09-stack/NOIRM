@@ -43,7 +43,7 @@ public final class HungerView {
     static final class Shown {
         RinnePackets.Hoard hoard;
         int[] rings = {};
-        long told;
+        long told, bite = -100;
         float full, fullBefore, mouth, mouthBefore;
 
         float full(float partial) {
@@ -74,6 +74,58 @@ public final class HungerView {
     public static float over(int body) {
         Shown shown = SHOWN.get(body);
         return shown == null ? 0f : shown.full(Minecraft.getInstance().getFrameTime());
+    }
+
+    /** How far their hair stands up for it, 0-1 (it goes with the light under the skin). */
+    public static float rise(LivingEntity body) {
+        return SHOWN.isEmpty() || PaleBody.drawing() && !lighting ? 0f : Mth.clamp(over(body.getId()) * 2.2f, 0f, 1f);
+    }
+
+    /** Is only the light being drawn now? */
+    private static boolean lighting;
+
+    /** The colour of the light in them: what they ate last. */
+    static int glow(Shown shown) {
+        int color = 0;
+        for (int ring : shown.rings) {
+            color = ring != 0 ? ring : color;
+        }
+        return Chakra.lerp(color == 0 ? RinnePath.PRETA.color() : color, 0xFFFFFF, 0.05f);
+    }
+
+    /** How bright it runs: it beats faster, and flickers, when it is about to be gone. */
+    static float lines(Shown shown, float partial) {
+        float full = Mth.clamp(shown.full(partial) * 1.8f + 0.25f, 0f, 1f) * Mth.clamp(shown.full(partial) * 12f, 0f, 1f), breaks = shown.breaks(partial);
+        return breaks <= 0 ? full : full * (0.55f + 0.45f * Mth.sin((time() + partial) * 1.7f));
+    }
+
+    /** Too much chakra under a skin: it shines through in lines that run up the body, over whatever they wear. */
+    @SubscribeEvent
+    public static void linesOfLight(net.minecraftforge.client.event.RenderLivingEvent.Post<LivingEntity, ?> event) {
+        if (SHOWN.isEmpty() || PaleBody.drawing()) {
+            return;
+        }
+        LivingEntity body = event.getEntity();
+        float partial = event.getPartialTick();
+        MultiBufferSource lit = body.isInvisible() ? null : lit(event.getMultiBufferSource(), body, partial);
+        if (lit == null) {
+            return;
+        }
+        @SuppressWarnings("unchecked")
+        net.minecraft.client.renderer.entity.LivingEntityRenderer<LivingEntity, ?> renderer = (net.minecraft.client.renderer.entity.LivingEntityRenderer<LivingEntity, ?>) event.getRenderer();
+        lighting = true;
+        try {
+            PaleBody.drawing(() -> renderer.render(body, Mth.rotLerp(partial, body.yRotO, body.getYRot()), partial, event.getPoseStack(), lit, net.minecraft.client.renderer.LightTexture.FULL_BRIGHT));
+        } finally {
+            lighting = false;
+        }
+    }
+
+    /** Buffers that draw only that light on {@code body}, or null: there is none. */
+    public static MultiBufferSource lit(MultiBufferSource buffers, LivingEntity body, float partial) {
+        Shown shown = SHOWN.get(body.getId());
+        float strong = shown == null ? 0f : lines(shown, partial);
+        return strong < 0.02f ? null : com.noirm.client.mind.MindFigures.lines(buffers, glow(shown), strong);
     }
 
     private static long time() {
@@ -109,6 +161,10 @@ public final class HungerView {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null || THREADS.size() > 900) {
             return;
+        }
+        Shown shown = SHOWN.get(swallow.eater());
+        if (shown != null && time() - shown.bite > 5) { // the jaws clap shut on it
+            shown.bite = time();
         }
         int n = 7 + Math.round(30 * swallow.much()), row = Chakra.row(tones(swallow.color()));
         float loose = 0.18f + 0.75f * swallow.much();
@@ -194,6 +250,13 @@ public final class HungerView {
                 wave(over, light, pose, out, eye, Math.max(0f, t));
             }
         }
+        for (Map.Entry<Integer, Shown> one : SHOWN.entrySet()) {
+            Shown shown = one.getValue();
+            float open = Mth.lerp(partial, shown.mouthBefore, shown.mouth);
+            if (open > 0.01f && mc.level.getEntity(one.getKey()) instanceof LivingEntity eater && eater.isAlive()) {
+                field(over, light, stack, event, shown, eater, eye, open, now, partial);
+            }
+        }
         Chakra.WORLD.endBatch(Chakra.SHEET);
         Chakra.WORLD.endBatch(Chakra.GLOW);
         MultiBufferSource.BufferSource buffers = mc.renderBuffers().bufferSource();
@@ -213,6 +276,33 @@ public final class HungerView {
         view.popPose();
         RenderSystem.applyModelViewMatrix();
         RenderSystem.depthMask(Minecraft.useShaderTransparency());
+    }
+
+    /** Everything the open mouth reaches: threads running into it from all sides, and the jaws round it. */
+    private static void field(VertexConsumer over, VertexConsumer light, PoseStack stack, RenderLevelStageEvent event, Shown shown, LivingEntity eater, Vec3 eye, float open, float now, float partial) {
+        boolean own = own(event, eater);
+        float reach = Math.max(2f, shown.hoard.reach());
+        int color = RinnePath.PRETA.color(), row = Chakra.row(tones(color));
+        Vec3 mouth = mouth(event, eater, partial), heart = eater.getPosition(partial).add(0, eater.getBbHeight() * 0.62, 0);
+        RandomSource random = RandomSource.create(eater.getId() * 31L);
+        int threads = own ? 26 : 44;
+        for (int i = 0; i < threads; i++) {
+            float speed = 0.028f + 0.03f * random.nextFloat(), start = random.nextFloat(), wide = 0.012f + 0.022f * random.nextFloat(), wind = (random.nextFloat() - 0.5f) * 3.2f;
+            float at = now * speed + start, t = Mth.frac(at) * 1.4f;
+            RandomSource turn = RandomSource.create(i * 7919L + (long) at * 104729L);
+            Vec3 way = new Vec3(turn.nextGaussian(), turn.nextGaussian() * 0.7 + 0.1, turn.nextGaussian()).normalize();
+            if (t > 0.01f) {
+                thread(over, light, stack.last().pose(), new Thread(eater.getId(), heart.add(way.scale(reach)), 0, 1, wind, wide * open, turn.nextFloat() * Mth.TWO_PI, row, i * 37), mouth, eye, t);
+            }
+        }
+        float yaw = own ? eater.getViewYRot(partial) : Mth.rotLerp(partial, eater.yBodyRotO, eater.yBodyRot), pitch = own ? eater.getViewXRot(partial) : eater.getViewXRot(partial) * 0.5f;
+        Vec3 at = (own ? eater.getEyePosition(partial) : heart).subtract(eye);
+        stack.pushPose();
+        stack.translate(at.x, at.y, at.z);
+        stack.mulPose(Axis.YP.rotationDegrees(-yaw));
+        stack.mulPose(Axis.XP.rotationDegrees(pitch));
+        Jaws.draw(over, stack, reach * (own ? 0.8f : 0.92f), Jaws.gape(now - shown.bite), open * (2 - open), color, now, own ? 0.5f : 0.62f);
+        stack.popPose();
     }
 
     private static boolean own(RenderLevelStageEvent event, Entity body) {

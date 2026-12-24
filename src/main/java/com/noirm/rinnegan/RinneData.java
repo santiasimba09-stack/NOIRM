@@ -54,6 +54,8 @@ public final class RinneData {
     private long lastMend = -1;
     /** The day the wheel last turned once more for its owner ({@link RinneMastery}, the Outer path's last ring). */
     private long lastLife = -100;
+    /** The souls that burn beside them ({@link RinneSouls}), the oldest first: pages in {@link WheelDead}. */
+    private final java.util.List<UUID> lamps = new java.util.ArrayList<>();
     /** Who takes which of the six paths ({@link WheelDead.Dead#id}; {@link RinneSix#NOBODY}: whoever is best), and whether they stood when their owner left. */
     private final UUID[] places = nobody();
     private boolean sixUp;
@@ -249,6 +251,10 @@ public final class RinneData {
         deeds[deed.ordinal()] = Math.max(deeds[deed.ordinal()], much);
     }
 
+    public java.util.List<UUID> lamps() {
+        return lamps;
+    }
+
     long lastLife() {
         return lastLife;
     }
@@ -412,6 +418,17 @@ public final class RinneData {
         }
     }
 
+    /** The warm bell they have hung up at home. */
+    private UUID homeBell;
+
+    public UUID homeBell() {
+        return homeBell;
+    }
+
+    void setHomeBell(UUID id) {
+        homeBell = id;
+    }
+
     private static UUID[] nobody() {
         UUID[] out = new UUID[RinneSix.COUNT];
         java.util.Arrays.fill(out, RinneSix.NOBODY);
@@ -437,6 +454,12 @@ public final class RinneData {
             chosen.add(net.minecraft.nbt.NbtUtils.createUUID(place));
         }
         tag.put("Places", chosen);
+        net.minecraft.nbt.ListTag souls = new net.minecraft.nbt.ListTag();
+        lamps.forEach(id -> souls.add(net.minecraft.nbt.NbtUtils.createUUID(id)));
+        tag.put("Lamps", souls);
+        if (homeBell != null) {
+            tag.putUUID("HomeBell", homeBell);
+        }
         tag.putBoolean("SixUp", sixUp);
         tag.putIntArray("Deeds", deeds);
         tag.putInt("Stays", stays);
@@ -467,6 +490,9 @@ public final class RinneData {
         for (int i = 0; i < places.length; i++) {
             places[i] = i < chosen.size() ? net.minecraft.nbt.NbtUtils.loadUUID(chosen.get(i)) : RinneSix.NOBODY;
         }
+        lamps.clear();
+        tag.getList("Lamps", net.minecraft.nbt.Tag.TAG_INT_ARRAY).forEach(id -> lamps.add(net.minecraft.nbt.NbtUtils.loadUUID(id)));
+        homeBell = tag.hasUUID("HomeBell") ? tag.getUUID("HomeBell") : null;
         sixUp = tag.getBoolean("SixUp");
         stays = tag.contains("Stays") ? tag.getInt("Stays") : -1;
         int[] did = tag.getIntArray("Deeds");
