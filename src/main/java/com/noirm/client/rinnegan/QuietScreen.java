@@ -72,7 +72,7 @@ public final class QuietScreen {
 
     /** Somebody hit you, or you hit somebody, a moment ago. */
     public static boolean fighting() {
-        return fought < CALM;
+        return fought < CALM || RinneOpening.running();
     }
 
     static double back() {

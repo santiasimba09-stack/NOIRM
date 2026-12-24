@@ -96,6 +96,7 @@ public final class RinneOpening {
     public static void start(boolean inFight) {
         release();
         startedAt = before = System.currentTimeMillis();
+        Minecraft.getInstance().getToasts().clear(); // (what they said is in the chat too)
         fight = inFight;
         silent = away = told = false;
         rung = 0;
