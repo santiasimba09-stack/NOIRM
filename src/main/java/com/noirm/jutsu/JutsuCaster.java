@@ -798,7 +798,7 @@ public final class JutsuCaster {
         if (Byakugan.armsHang(caster) && !def.quick() && !com.noirm.run.RunRules.sealless(caster)) {
             return Result.ARMS_HANG; // the arms' chakra points are closed: no hand seals
         }
-        if (Byakugan.isSealed(caster) || com.noirm.traits.PerkEffects.chakraSealed(caster)) {
+        if (Byakugan.isSealed(caster) || com.noirm.traits.PerkEffects.chakraSealed(caster) || com.noirm.rinnegan.RinneRods.silent(caster)) {
             return Result.SEALED;
         }
         if (!com.noirm.traits.ClanJutsu.allowed(caster, id)) {
@@ -999,7 +999,7 @@ public final class JutsuCaster {
         }
         float gaze = Sharingan.GENJUTSU.equals(id) && com.noirm.dojutsu.TomoeTree.has(caster, com.noirm.dojutsu.EyeSkill.DEEP_GAZE)
                 ? com.noirm.dojutsu.TomoeTree.GENJUTSU_COST : 1f;
-        gaze *= com.noirm.dojutsu.EyeFight.twinCost(caster, id);
+        gaze *= com.noirm.dojutsu.EyeFight.twinCost(caster, id) * com.noirm.rinnegan.RinneRods.cost(caster);
         float cost = gaze * def.chakraCost() * (1.5f - 0.5f * affinity(caster, id, def)) * com.noirm.training.Supplementary.costMultiplier(caster);
         if (caster instanceof Player player) {
             ShinobiData data = ShinobiCapability.get(player).orElse(null);

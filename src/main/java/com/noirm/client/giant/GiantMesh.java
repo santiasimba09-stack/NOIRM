@@ -30,8 +30,8 @@ import java.util.zip.GZIPInputStream;
  */
 public final class GiantMesh {
     public static final int LAYERS = 5;
-    private static final ResourceLocation FILE = Noirm.id("models/giant/kagemori.bin");
-    private static GiantMesh loaded;
+    private static final ResourceLocation FILE = Noirm.id("models/giant/kagemori.bin"), HUSK = Noirm.id("models/giant/utsuro.bin");
+    private static GiantMesh loaded, husk;
 
     public final String[] names;
     final int[] parent;
@@ -59,6 +59,11 @@ public final class GiantMesh {
         return loaded;
     }
 
+    /** The body of Utsuro, the Hollow ({@code tools/giantgen/gen_utsuro.py}): layer 1 the husk, layer 2 loose pieces round nothing. */
+    public static GiantMesh husk() {
+        return husk;
+    }
+
     public int bone(String name) {
         Integer i = index.get(name);
         if (i == null) {
@@ -81,11 +86,11 @@ public final class GiantMesh {
         return pivot[bone * 3 + axis];
     }
 
-    private static GiantMesh read(ResourceManager resources) throws IOException {
-        try (DataInputStream in = new DataInputStream(new java.io.BufferedInputStream(new GZIPInputStream(resources.open(FILE)), 1 << 16))) {
+    private static GiantMesh read(ResourceManager resources, ResourceLocation file) throws IOException {
+        try (DataInputStream in = new DataInputStream(new java.io.BufferedInputStream(new GZIPInputStream(resources.open(file)), 1 << 16))) {
             byte[] magic = in.readNBytes(4);
             if (!"NGM1".equals(new String(magic, java.nio.charset.StandardCharsets.US_ASCII))) {
-                throw new IOException("not a giant: " + FILE);
+                throw new IOException("not a giant: " + file);
             }
             int n = in.readUnsignedShort();
             String[] names = new String[n];
@@ -189,17 +194,22 @@ public final class GiantMesh {
         @SubscribeEvent
         public static void registerGiantMesh(RegisterClientReloadListenersEvent event) {
             event.registerReloadListener((ResourceManagerReloadListener) resources -> {
-                GiantMesh old = loaded;
-                try {
-                    loaded = read(resources);
-                } catch (IOException | RuntimeException e) {
-                    Noirm.LOGGER.error("Could not read the giant's body {}", FILE, e);
-                    return;
-                }
+                loaded = again(resources, FILE, loaded);
+                husk = again(resources, HUSK, husk);
+            });
+        }
+    
+        private static GiantMesh again(ResourceManager resources, ResourceLocation file, GiantMesh old) {
+            try {
+                GiantMesh mesh = read(resources, file);
                 if (old != null) {
                     old.close();
                 }
-            });
+                return mesh;
+            } catch (IOException | RuntimeException e) {
+                Noirm.LOGGER.error("Could not read the giant's body {}", file, e);
+                return old;
+            }
         }
     }
 }

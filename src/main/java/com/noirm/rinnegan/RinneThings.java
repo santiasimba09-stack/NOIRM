@@ -30,6 +30,31 @@ public final class RinneThings {
             () -> EntityType.Builder.<RinneBell>of(RinneBell::new, MobCategory.MISC).sized(4.8f, 6.6f).clientTrackingRange(12).updateInterval(2).fireImmune()
                     .build(Noirm.id("rinne_bell").toString()));
 
+    /** A black rod out of a palm ({@link RinneRod}). */
+    public static final RegistryObject<EntityType<RinneRod>> ROD = ENTITIES.register("rinne_rod",
+            () -> EntityType.Builder.<RinneRod>of(RinneRod::new, MobCategory.MISC).sized(0.25f, 0.25f).clientTrackingRange(8).updateInterval(1).fireImmune()
+                    .build(Noirm.id("rinne_rod").toString()));
+
+    /** Utsuro, the Hollow ({@link RinneHusk}). */
+    public static final RegistryObject<EntityType<RinneHusk>> HUSK = ENTITIES.register("rinne_husk",
+            () -> EntityType.Builder.<RinneHusk>of(RinneHusk::new, MobCategory.MISC).sized(22f, 38f).clientTrackingRange(24).updateInterval(4).fireImmune()
+                    .build(Noirm.id("rinne_husk").toString()));
+
+    /** What it breathes out ({@link RinneBreath}). */
+    public static final RegistryObject<EntityType<RinneBreath>> BREATH = ENTITIES.register("rinne_breath",
+            () -> EntityType.Builder.<RinneBreath>of(RinneBreath::new, MobCategory.MISC).sized(3f, 3f).clientTrackingRange(16).updateInterval(1).fireImmune()
+                    .build(Noirm.id("rinne_breath").toString()));
+
+    /** A star called down ({@link RinneStar}). */
+    public static final RegistryObject<EntityType<RinneStar>> STAR = ENTITIES.register("rinne_star",
+            () -> EntityType.Builder.<RinneStar>of(RinneStar::new, MobCategory.MISC).sized(20f, 20f).clientTrackingRange(32).updateInterval(10).fireImmune()
+                    .build(Noirm.id("rinne_star").toString()));
+
+    /** What only the same rings see ({@link RinneShade}). */
+    public static final RegistryObject<EntityType<RinneShade>> SHADE = ENTITIES.register("rinne_shade",
+            () -> EntityType.Builder.<RinneShade>of(RinneShade::new, MobCategory.MISC).sized(0.6f, 1.9f).clientTrackingRange(8).updateInterval(1).fireImmune()
+                    .build(Noirm.id("rinne_shade").toString()));
+
     private RinneThings() {}
 
     public static void register(IEventBus bus) {

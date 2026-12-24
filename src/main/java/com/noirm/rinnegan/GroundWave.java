@@ -47,6 +47,8 @@ public final class GroundWave {
     private final float reach, ground, depth, harm, shove;
     private final int ticks;
     private final boolean great;
+    /** Whoever has stone over them takes little of it (a star). */
+    private boolean sheltered;
     private final float showOne;
     private final List<List<int[]>> columns = new ArrayList<>();
     private final Set<Integer> met = new HashSet<>();
@@ -101,6 +103,13 @@ public final class GroundWave {
     /** Something as heavy as a hill strikes at {@code at}. */
     static void strike(ServerLevel level, LivingEntity caster, Vec3 at, float ground, float power) {
         RUNNING.add(new GroundWave(level, caster, at, ground * (ground > 40 ? 1.7f : 2.1f), ground, Math.min(20f, ground * 0.42f), (40f + ground * 0.8f) * power, 2.4f, 26 + Math.round(Math.max(0f, ground - 25) * 0.8f), true));
+    }
+
+    /** A star lands: as {@link #strike}, but a roof helps whoever isn't right under it. */
+    static void star(ServerLevel level, LivingEntity caster, Vec3 at, float ground, float power) {
+        GroundWave wave = new GroundWave(level, caster, at, ground * 1.9f, ground, Math.min(22f, ground * 0.46f), (46f + ground) * power, 2.6f, 30 + Math.round(ground * 0.5f), true);
+        wave.sheltered = true;
+        RUNNING.add(wave);
     }
 
     /** The edge isn't a circle drawn with a compass. */
@@ -221,6 +230,9 @@ public final class GroundWave {
             Vec3 away = e.position().add(0, e.getBbHeight() / 2, 0).subtract(at.add(0, great ? 0 : 0.9, 0));
             away = away.lengthSqr() < 0.01 ? new Vec3(0, 1, 0) : away.normalize();
             float close = 1f - 0.6f * (float) (d / reach);
+            if (sheltered && d > ground * 0.6f && !level.canSeeSky(e.blockPosition().above())) {
+                close *= 0.2f;
+            }
             if (e instanceof Projectile || e instanceof ItemEntity) {
                 e.setDeltaMovement(away.scale(e instanceof Projectile ? Math.max(1.2, e.getDeltaMovement().length()) : shove * 0.6).add(0, 0.15, 0));
                 if (e instanceof Projectile shot && caster != null) {

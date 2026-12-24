@@ -32,6 +32,8 @@ public final class ClientRinne {
     private static int held;
     private static float hush, hushBefore;
     private static float loudness = 1f, muffled;
+    /** Ticks in which nothing at all is heard. */
+    private static int still;
     /** Which camera was left for the one behind the back, and how long that one stays after the moment. */
     private static net.minecraft.client.CameraType steppedFrom;
     private static int stays;
@@ -97,6 +99,18 @@ public final class ClientRinne {
         return Mth.clamp(tradeRest() / (float) Math.max(1, state.own()[3]), 0f, 1f);
     }
 
+    /** Two ringed eyes' own powers (0 the shadows, 1 the stars): ticks until they are back. */
+    public static int ownRest(int which) {
+        int[] own = state.own();
+        return own.length < 9 ? 0 : (int) Math.max(0, own[5 + which * 2] - (now() - saidAt));
+    }
+
+    /** What is left of that rest, 1 just used to 0 ready. */
+    public static float ownRests(int which) {
+        int[] own = state.own();
+        return own.length < 9 ? 0f : Mth.clamp(ownRest(which) / (float) Math.max(1, own[6 + which * 2]), 0f, 1f);
+    }
+
     // ---------------------------------------------------------------- what the server tells
 
     public static void omen(RinnePackets.Omen omen) {
@@ -109,9 +123,15 @@ public final class ClientRinne {
                 held = 0;
             }
             case RinnePackets.Omen.LET -> holding = -1;
+            case RinnePackets.Omen.SILENCE -> still(omen.number());
             case RinnePackets.Omen.SAGE -> SageScene.open();
             default -> { }
         }
+    }
+
+    /** Not a sound for {@code ticks}. */
+    static void still(int ticks) {
+        still = Math.max(still, ticks);
     }
 
     /** The power being held down (path * 2 + key), or -1. */
@@ -148,6 +168,7 @@ public final class ClientRinne {
             state = RinnePackets.State.NONE;
             holding = -1;
             stirring = 0;
+            still = 0;
             hush = hushBefore = 0f;
             quiet(mc, 1f);
             return;
@@ -177,7 +198,10 @@ public final class ClientRinne {
         hushBefore = hush;
         hush += Mth.clamp(want - hush, -0.22f, 0.03f);
         muffled += Mth.clamp((mc.player != null && HungerView.isOpen(mc.player.getId()) ? 0.55f : 0f) - muffled, -0.12f, 0.08f); // a mouth held open swallows sound too
-        quiet(mc, (1f - 0.88f * hush) * (1f - muffled));
+        if (still > 0) {
+            still--;
+        }
+        quiet(mc, still > 0 ? 0f : (1f - 0.88f * hush) * (1f - muffled));
     }
 
     /** The camera steps back for a great art, for those who asked for it ({@code /noirm vfx great_outside true}), and forward again after it. */

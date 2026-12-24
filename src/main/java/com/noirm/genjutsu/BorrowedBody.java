@@ -61,6 +61,10 @@ public final class BorrowedBody {
         }
     }
 
+    private static Lent lent(Mob mob) {
+        return mob instanceof Lent own ? own : com.noirm.rinnegan.RinneSix.lent(mob);
+    }
+
     private static final class Borrowed {
         final Mob mob;
         GazePackets.Drive input = new GazePackets.Drive(0, 0, false, 0, 0, (byte) 0);
@@ -97,7 +101,9 @@ public final class BorrowedBody {
         player.setDeltaMovement(0, Math.min(0, player.getDeltaMovement().y), 0);
         player.serverLevel().playSound(null, mob.getX(), mob.getY(), mob.getZ(), NoirmSounds.EYE_MANGEKYO.get(), SoundSource.PLAYERS, 0.6f, 1.5f);
         NoirmNetwork.sendToPlayer(player, new GazePackets.Body(mob.getId()));
-        player.displayClientMessage(Component.translatable("message.noirm.gaze.inside", mob.getDisplayName()), true);
+        if (lent(mob) == null) { // (for what the Rinnegan drives the frame says it)
+            player.displayClientMessage(Component.translatable("message.noirm.gaze.inside", mob.getDisplayName()), true);
+        }
     }
 
     public static boolean leave(ServerPlayer player, String why) {
@@ -147,7 +153,8 @@ public final class BorrowedBody {
     private static void move(Mob mob, Borrowed borrowed) {
         GazePackets.Drive in = borrowed.input;
         mob.getNavigation().stop();
-        boolean own = mob instanceof Lent lent && lent.drive(in);
+        Lent lent = lent(mob);
+        boolean own = lent != null && lent.drive(in);
         double run = own ? 0 : Math.sqrt(in.forward() * in.forward() + in.strafe() * in.strafe());
         if (run > 0.05) {
             double yaw = Math.toRadians(in.yaw());
@@ -177,7 +184,8 @@ public final class BorrowedBody {
     }
 
     private static void strike(Mob mob, boolean heavy) {
-        if (mob instanceof Lent lent && lent.strike(heavy)) {
+        Lent lent = lent(mob);
+        if (lent != null && lent.strike(heavy)) {
             return;
         }
         if (mob instanceof SparringNinja ninja) {
@@ -228,7 +236,7 @@ public final class BorrowedBody {
                 leave(player, "died_inside");
                 ShinobiCapability.get(player).ifPresent(d -> d.tryConsumeChakra(d.getChakra() * BACKLASH));
                 CombatSystem.stun(player, 20);
-            } else if (!(mob instanceof Lent lent ? lent.lentTo(player) : player.getUUID().equals(MindControl.holder(mob)) && Sharingan.activeStage(player) > 0)
+            } else if (!(lent(mob) != null ? lent(mob).lentTo(player) : player.getUUID().equals(MindControl.holder(mob)) && Sharingan.activeStage(player) > 0)
                     || mob.level() != player.level() || mob.distanceTo(player) > LEASH) {
                 leave(player, "back");
             } else if (player.tickCount % 20 == 0 && !player.isCreative()

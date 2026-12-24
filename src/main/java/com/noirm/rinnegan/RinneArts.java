@@ -132,7 +132,7 @@ public final class RinneArts {
     }
 
     /** The paths that keep their two powers in a place of their own. */
-    private static final java.util.Map<RinnePath, PathArt> ARTS = new java.util.EnumMap<>(java.util.Map.of(RinnePath.ASURA, new RinneArms(), RinnePath.ANIMAL, new RinneBeasts(), RinnePath.NARAKA, new RinneBells(), RinnePath.HUMAN, new RinneMinds()));
+    private static final java.util.Map<RinnePath, PathArt> ARTS = new java.util.EnumMap<>(java.util.Map.of(RinnePath.ASURA, new RinneArms(), RinnePath.ANIMAL, new RinneBeasts(), RinnePath.NARAKA, new RinneBells(), RinnePath.OUTER, new RinneOuter(), RinnePath.HUMAN, new RinneMinds()));
 
     /** A power has been used: it rests, and the path grows. */
     static void spent(ServerPlayer player, ShinobiData data, RinnePath path, int which, int rest, int uses) {
@@ -158,8 +158,10 @@ public final class RinneArts {
             if (down) { // the ring of places is the client's; a bare press opens the last door again
                 RinneDoors.ask(player, data, -1);
             }
+        } else if (data.eyes().rinne().eyes() == RinneData.Eyes.BOTH) {
+            RinneOwn.press(player, data, which - 2, down);
         } else if (down) {
-            Rinnegan.tell(player, data.eyes().rinne().eyes() == RinneData.Eyes.BORROWED ? "message.noirm.rinnegan.no_own" : "message.noirm.rinnegan.not_yet");
+            Rinnegan.tell(player, "message.noirm.rinnegan.no_own");
         }
     }
 
@@ -228,6 +230,7 @@ public final class RinneArts {
     /** Once a tick for a wearer; (test players have to be ticked by hand). */
     public static void tick(ServerPlayer player, ShinobiData data) {
         ARTS.values().forEach(art -> art.tick(player, data));
+        RinneOwn.tick(player, data);
         Held held = HELD.get(player.getUUID());
         if (held == null) {
             return;
@@ -484,6 +487,7 @@ public final class RinneArts {
     public static void forget(ServerPlayer player) {
         HELD.remove(player.getUUID());
         ARTS.values().forEach(art -> art.forget(player));
+        RinneOwn.forget(player);
         RinneTrade.forget(player);
     }
 

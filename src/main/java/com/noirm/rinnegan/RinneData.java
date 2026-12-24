@@ -59,6 +59,9 @@ public final class RinneData {
     /** Trades made since the eye last rested, and when it will have rested (game time). */
     private int trades, tradeFor = RinneTrade.REST;
     private long tradesBack;
+    /** When the shadows and the stars answer again (game time), and how long that rest is in all. */
+    private final long[] ownUntil = new long[2];
+    private final int[] ownFor = {RinneOwn.SHADES_REST, RinneOwn.STARS_REST};
     /** The places the eye keeps for its doors, where the last one led (a number on the ring), and when the next may open. */
     private final DoorPlaces.Place[] kept = new DoorPlaces.Place[DoorPlaces.KEEPS];
     /** The animal called last ({@link BeastKind}). */
@@ -223,6 +226,21 @@ public final class RinneData {
         trades = 0;
         tradesBack = 0;
         doorBack = 0;
+        ownUntil[0] = ownUntil[1] = 0;
+    }
+
+    /** Ticks until the shadows (0) or the stars (1) answer again. */
+    public int ownRest(int which, long now) {
+        return (int) Mth.clamp(ownUntil[which] - now, 0, Integer.MAX_VALUE);
+    }
+
+    public int ownFor(int which) {
+        return ownFor[which];
+    }
+
+    public void restOwn(int which, long now, int ticks) {
+        ownUntil[which] = now + ticks;
+        ownFor[which] = Math.max(1, ticks);
     }
 
     public int usedOwn() {

@@ -198,7 +198,7 @@ public final class InsightView {
         float time = (mc.level.getGameTime() % 24000 + partial) / 20f;
         for (EyePackets.Reading r : bodies) {
             Entity e = mc.level.getEntity(r.entity());
-            if (e == null || !e.isAlive()) {
+            if (e == null || !e.isAlive() || e == camera.getEntity() && !camera.isDetached()) {
                 continue;
             }
             Vec3 at = e.getPosition(partial).subtract(camera.getPosition());

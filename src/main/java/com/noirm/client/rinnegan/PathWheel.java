@@ -110,15 +110,24 @@ public final class PathWheel extends Screen implements NoirmStyled {
         } else {
             Component hint = Component.translatable("screen.noirm.path_wheel.hint", MangekyoWheel.KEY.getTranslatedKeyMessage());
             g.drawString(font, hint, Math.round(cx - font.width(hint) / 2f), Math.round(cy + outer() * 1.29f + 5), Theme.alpha(Theme.TEXT_DIM, alpha), true);
-            if (ClientRinne.state().which() == RinneData.Eyes.ONE) {
+            RinneData.Eyes which = ClientRinne.state().which();
+            boolean keeps = which == RinneData.Eyes.ONE || which == RinneData.Eyes.BOTH;
+            if (which == RinneData.Eyes.BOTH) { // what two of them do together
+                String[] keys = {"screen.noirm.path_wheel.own.shades", "screen.noirm.path_wheel.own.stars"};
+                for (int i = 0; i < 2; i++) {
+                    Component own = Component.translatable(keys[i], (i == 0 ? FIRST : SECOND).getTranslatedKeyMessage());
+                    g.drawString(font, own, Math.round(cx - font.width(own) / 2f), Math.round(cy + outer() * 1.29f + 17 + i * 12), Theme.alpha(ClientRinne.ownRest(i) > 0 ? Theme.TEXT_DIM : 0xFFCDBEFF, alpha), true);
+                }
+            }
+            if (which == RinneData.Eyes.ONE) {
                 Component own = Component.translatable("screen.noirm.path_wheel.own.one", FIRST.getTranslatedKeyMessage(), ClientRinne.trades());
                 g.drawString(font, own, Math.round(cx - font.width(own) / 2f), Math.round(cy + outer() * 1.29f + 17), Theme.alpha(0xFFCDBEFF, alpha), true);
                 Component door = Component.translatable("screen.noirm.path_wheel.own.door", SECOND.getTranslatedKeyMessage());
                 g.drawString(font, door, Math.round(cx - font.width(door) / 2f), Math.round(cy + outer() * 1.29f + 29), Theme.alpha(0xFFCDBEFF, alpha), true);
             }
-            if (ClientRinne.state().which() != RinneData.Eyes.BORROWED) {
+            if (which != RinneData.Eyes.BORROWED) {
                 Component flip = Component.translatable("screen.noirm.path_wheel.flip", MangekyoWheel.KEY.getTranslatedKeyMessage());
-                int row = ClientRinne.state().which() == RinneData.Eyes.ONE ? 41 : 17;
+                int row = keeps ? 41 : 17;
                 g.drawString(font, flip, Math.round(cx - font.width(flip) / 2f), Math.round(cy + outer() * 1.29f + row), Theme.alpha(Theme.TEXT_DIM, alpha), true);
             }
         }
@@ -313,7 +322,7 @@ public final class PathWheel extends Screen implements NoirmStyled {
         }
 
         private static boolean picks() {
-            return ClientRinne.path() == com.noirm.rinnegan.RinnePath.ANIMAL;
+            return ClientRinne.path() == RinnePath.ANIMAL || ClientRinne.path() == RinnePath.OUTER && SixWheel.any();
         }
 
         private static void again(Minecraft mc) {
@@ -338,7 +347,7 @@ public final class PathWheel extends Screen implements NoirmStyled {
             key(mc, 1, second);
             if (pick >= 0 && ++pick > RING) {
                 pick = -1;
-                mc.setScreen(new BeastWheel());
+                mc.setScreen(ClientRinne.path() == RinnePath.OUTER ? new SixWheel() : new BeastWheel());
             }
             if (ring >= 0 && ++ring > RING) {
                 ring = -1;

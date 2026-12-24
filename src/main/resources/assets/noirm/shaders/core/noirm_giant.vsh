@@ -23,6 +23,7 @@ out float formed;
 out vec3 viewNormal;
 out vec3 viewPos;
 out vec3 restPos;
+out vec3 restNormal;
 flat out int material;
 
 const float SPAN = 0.3; // how much of a layer's time one piece takes
@@ -33,6 +34,7 @@ void main() {
     along = Color.b;
     uv = UV0;
     restPos = Position;
+    restNormal = Normal;
     formed = clamp((Grow * 1.0001 - Color.a * (1.0 - SPAN)) / SPAN, 0.0, 1.0);
     vec3 at = Position;
     vec3 normal = Normal;

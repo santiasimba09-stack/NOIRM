@@ -48,6 +48,9 @@ abstract class EyeRing extends Screen {
 
     abstract void chosen(int i);
 
+    /** Let go in the middle, on the eye itself. */
+    void middle() {}
+
     private float ring() {
         return Math.min(Math.min(width * 0.27f, height * 0.29f), 142);
     }
@@ -116,26 +119,30 @@ abstract class EyeRing extends Screen {
     }
 
     private void below(GuiGraphics g, float come) {
-        int y = Math.round(cy() + ring() * 1.50f);
-        Component title = picked < 0 ? getTitle() : name(picked), line = picked < 0 ? hint() : line(picked), more = picked < 0 ? null : more(picked);
-        int w = Math.max(font.width(title), Math.max(font.width(line), more == null ? 0 : font.width(more)));
-        IrisArt.plate(g, Math.round(cx() - w / 2f) - 10, y - 6, w + 20, more == null ? 32 : 43, color, come);
-        text(g, title, y, Theme.alpha(0xFFFFFFFF, come));
-        text(g, line, y + 12, Theme.alpha(0xFFD8CFEA, come));
+        Component title = picked < 0 ? getTitle() : name(picked), more = picked < 0 ? null : more(picked);
+        java.util.List<net.minecraft.util.FormattedCharSequence> lines = new java.util.ArrayList<>(font.split(picked < 0 ? hint() : line(picked), Math.min(340, width - 40)));
+        int bright = lines.size(), w = font.width(title);
         if (more != null) {
-            text(g, more, y + 23, Theme.alpha(0xFFA398C0, come));
+            lines.addAll(font.split(more, Math.min(340, width - 40)));
+        }
+        for (var line : lines) {
+            w = Math.max(w, font.width(line));
+        }
+        int high = 21 + 11 * lines.size(), y = Math.min(Math.round(cy() + ring() * 1.50f), height - high + 2);
+        IrisArt.plate(g, Math.round(cx() - w / 2f) - 10, y - 6, w + 20, high, color, come);
+        g.drawString(font, title, Math.round(cx() - font.width(title) / 2f), y, Theme.alpha(0xFFFFFFFF, come), true);
+        for (int i = 0; i < lines.size(); i++) {
+            g.drawString(font, lines.get(i), Math.round(cx() - font.width(lines.get(i)) / 2f), y + 12 + 11 * i, Theme.alpha(i < bright ? 0xFFD8CFEA : 0xFFA398C0, come), true);
         }
     }
 
     abstract Component hint();
 
-    private void text(GuiGraphics g, Component text, int y, int color) {
-        g.drawString(font, text, Math.round(cx() - font.width(text) / 2f), y, color, true);
-    }
-
     private void choose() {
         if (picked >= 0) {
             chosen(picked);
+        } else {
+            middle();
         }
         Minecraft.getInstance().setScreen(null);
     }

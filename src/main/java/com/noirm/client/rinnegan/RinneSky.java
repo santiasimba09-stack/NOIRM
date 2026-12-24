@@ -9,6 +9,7 @@ import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import com.noirm.Noirm;
 import com.noirm.rinnegan.LittleMoon;
+import com.noirm.rinnegan.RinneStar;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.util.Mth;
@@ -51,6 +52,13 @@ public final class RinneSky {
                         case WHOLE -> 0.30f;
                         case FALL -> 0.95f;
                     });
+                }
+            }
+            for (Entity e : mc.level.entitiesForRendering()) { // the sky bends round a star that comes down
+                float shows = e instanceof RinneStar star ? star.shows(0f) * (0.42f + 0.33f * star.fallen(0f)) : 0f;
+                if (shows > want) {
+                    heart = ((RinneStar) e).middle(0f);
+                    want = shows;
                 }
             }
             float hush = ClientRinne.hush(0f);

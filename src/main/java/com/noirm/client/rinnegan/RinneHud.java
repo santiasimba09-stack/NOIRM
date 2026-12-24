@@ -63,6 +63,15 @@ public final class RinneHud {
                 IrisArt.wedge(g, x + w + gap + w / 2f, y + h + 4f, 8.2f, 9.2f, 0.25f, 0.25f + (Mth.PI - 0.5f) * (1 - rests), 0xFF9A8CC8, 0xFF9A8CC8, 1f);
             }
         }
+        if (ClientRinne.state().which() == RinneData.Eyes.BOTH) { // under the two eyes: the shadows and the stars
+            for (int i = 0; i < 2; i++) {
+                float px = x + i * (w + gap) + w / 2f, py = y + h + 5.5f, rest = ClientRinne.ownRests(i);
+                int on = i == 0 ? 0xFFCDBEFF : 0xFFFFC98A;
+                IrisArt.halo(g, px, py, 0, 3.6f, 0xC0100B1E, 0xC0100B1E, 1f);
+                IrisArt.wedge(g, px, py, 1.9f, 3f, -Mth.HALF_PI, -Mth.HALF_PI + Mth.TWO_PI * (1 - rest), rest > 0 ? 0xFF7A7096 : on, rest > 0 ? 0xFF7A7096 : on, 1f);
+                IrisArt.halo(g, px, py, 0, 0.9f, rest > 0 ? 0xFF7A7096 : 0xFFFFFFFF, rest > 0 ? 0xFF7A7096 : on, 1f);
+            }
+        }
         hoard(g, mc, gx, gy, r + 3.4f, partial);
         holding(g, mc, partial);
     }
@@ -94,12 +103,12 @@ public final class RinneHud {
     private static void holding(GuiGraphics g, Minecraft mc, float partial) {
         int what = ClientRinne.holding();
         float held = ClientRinne.held(partial);
-        if (what < 0 || what > 1 || held < RinneArts.TAP || mc.screen != null) {
+        if (what < 0 || what > 1 && what != 101 || held < RinneArts.TAP || mc.screen != null) {
             return;
         }
-        float whole = what == 0 ? RinneArts.GREAT : RinneArts.MOON, t = Mth.clamp((held - RinneArts.TAP) / (whole - RinneArts.TAP), 0f, 1f);
+        float whole = what == 0 ? RinneArts.GREAT : what == 1 ? RinneArts.MOON : com.noirm.rinnegan.RinneOwn.RAISED, t = Mth.clamp((held - RinneArts.TAP) / (whole - RinneArts.TAP), 0f, 1f);
         float cx = g.guiWidth() / 2f, cy = g.guiHeight() / 2f;
-        int color = 0xFF000000 | Theme.mix(0xFF000000 | ClientRinne.path().color(), 0xFFFFFFFF, 0.4f);
+        int color = what == 101 ? 0xFFFFD9A6 : 0xFF000000 | Theme.mix(0xFF000000 | ClientRinne.path().color(), 0xFFFFFFFF, 0.4f);
         for (int i = 0; i < 5; i++) {
             float come = Mth.clamp(t * 5 - i, 0f, 1f);
             if (come > 0) {

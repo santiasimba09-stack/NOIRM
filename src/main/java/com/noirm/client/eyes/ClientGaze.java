@@ -71,6 +71,14 @@ public final class ClientGaze {
         mc.setCameraEntity(mob == null ? mc.player : mob);
     }
 
+    /** Through somebody else's eyes you don't see your own arms. */
+    @SubscribeEvent(priority = EventPriority.HIGHEST)
+    public static void borrowedHand(net.minecraftforge.client.event.RenderHandEvent event) {
+        if (body >= 0) {
+            event.setCanceled(true);
+        }
+    }
+
     @SubscribeEvent
     public static void bodyTick(TickEvent.ClientTickEvent event) {
         Minecraft mc = Minecraft.getInstance();
@@ -161,7 +169,8 @@ public final class ClientGaze {
             return;
         }
         float in = Mth.clamp((since + partial) / 10f, 0f, 1f);
-        boolean rings = mob instanceof com.noirm.genjutsu.BorrowedBody.Lent; // eyes the Rinnegan has given it
+        boolean six = mob instanceof com.noirm.entity.SparringNinja ninja && (ninja.mangekyoLook() & com.noirm.rinnegan.RinneSix.DRIVEN) != 0;
+        boolean rings = six || mob instanceof com.noirm.genjutsu.BorrowedBody.Lent; // eyes the Rinnegan has given it
         // the red iris you look out through, closing in from the corners
         float cx = width / 2f, cy = height / 2f, far = Mth.sqrt(cx * cx + cy * cy);
         IrisArt.halo(g, cx, cy, far * (0.60f + 0.4f * (1 - in)), far * 1.05f, rings ? 0x00140A2C : 0x00300004, rings ? 0xE0140A2C : 0xE0300004, in);
@@ -183,7 +192,7 @@ public final class ClientGaze {
         int w = 90, x = Math.round(cx) - w / 2, y = height - 46;
         g.fill(x - 1, y - 1, x + w + 1, y + 5, 0xB0100204);
         g.fill(x, y, x + Math.round(w * mob.getHealth() / Math.max(1f, mob.getMaxHealth())), y + 4, rings ? 0xFF9C86DC : 0xFFD02028);
-        Component how = rings ? Component.translatable("hud.noirm.gaze.body.rings", com.noirm.client.rinnegan.PathWheel.SECOND.getTranslatedKeyMessage(), mc.options.keyShift.getTranslatedKeyMessage())
+        Component how = rings ? Component.translatable(six ? "hud.noirm.gaze.body.six" : "hud.noirm.gaze.body.rings", com.noirm.client.rinnegan.PathWheel.SECOND.getTranslatedKeyMessage(), mc.options.keyShift.getTranslatedKeyMessage())
                 : Component.translatable("hud.noirm.gaze.body.how", mc.options.keyShift.getTranslatedKeyMessage());
         g.drawString(mc.font, how, Math.round(cx - mc.font.width(how) / 2f), height - 38, 0xA0FFFFFF, true);
     }

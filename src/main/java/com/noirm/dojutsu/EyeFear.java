@@ -131,7 +131,7 @@ public final class EyeFear {
 
     /** Somebody who might fight them: not their crew, no clone, nobody who is down already, and not the people of a village going about their day. */
     private static boolean cares(SparringNinja ninja, ServerPlayer player) {
-        return ninja.isAlive() && !ninja.isYielded() && !ninja.isSimCopy() && ninja.leaderId() == null && !ninja.isAlliedTo(player)
+        return !com.noirm.rinnegan.RinneReturn.broughtBack(ninja, player) && ninja.isAlive() && !ninja.isYielded() && !ninja.isSimCopy() && ninja.leaderId() == null && !ninja.isAlliedTo(player)
                 && (ninja.getTarget() == player || ninja.getTarget() == null && (!ninja.isResident() || of(player) == Dread.RINGS));
     }
 

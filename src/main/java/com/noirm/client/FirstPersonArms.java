@@ -82,10 +82,27 @@ public final class FirstPersonArms {
 
     private static void draw(BendyModel<net.minecraft.client.player.AbstractClientPlayer> model, LocalPlayer player, float partial,
                              PoseStack poseStack, MultiBufferSource buffers, int light) {
-        float pitch = Mth.lerp(partial, player.xRotO, player.getXRot());
+        float want = HumanoidAnimator.inRinneGesture(player) ? inTheWay(model, player, partial, poseStack) : 0f;
+        lowered += (want - lowered) * (want > lowered ? 0.6f : 0.15f);
         poseStack.pushPose();
+        place(player, partial, poseStack, lowered);
+        RenderType type = RenderType.entityTranslucent(player.getSkinTextureLocation());
+        model.rightArm.render(poseStack, buffers.getBuffer(type), light, OverlayTexture.NO_OVERLAY);
+        model.leftArm.render(poseStack, buffers.getBuffer(type), light, OverlayTexture.NO_OVERLAY);
+        if (!HumanoidAnimator.inRinneGesture(player)) {
+            item(model, player, HumanoidArm.RIGHT, player.getMainHandItem(), poseStack, buffers, light);
+            item(model, player, HumanoidArm.LEFT, player.getOffhandItem(), poseStack, buffers, light);
+        }
+        com.noirm.client.rinnegan.HoardLayer.draw(model, poseStack, buffers, player, partial); // rings of what was eaten
+        com.noirm.client.eyes.HyugaLayer.firstPerson(model, poseStack, buffers, player, partial); // lion heads over the fists
+        poseStack.popPose();
+    }
+
+    /** From the camera to the player's own model space, {@code down} lower than it stands. */
+    private static void place(LocalPlayer player, float partial, PoseStack poseStack, float down) {
+        float pitch = Mth.lerp(partial, player.xRotO, player.getXRot());
         // Lift the arms a little into view: from the real eye, fists at the chin sit just below the screen.
-        poseStack.translate(0, FP_LIFT, -FP_FORWARD);
+        poseStack.translate(0, FP_LIFT - down, -FP_FORWARD);
         // Camera space → the player's model space (the camera looks where the body faces).
         poseStack.mulPose(Axis.XP.rotationDegrees(pitch));
         poseStack.translate(0, -player.getEyeHeight(), 0);
@@ -97,16 +114,32 @@ public final class FirstPersonArms {
         poseStack.scale(-1f, -1f, 1f);
         poseStack.scale(0.9375f, 0.9375f, 0.9375f);
         poseStack.translate(0, -1.501f, 0);
-        RenderType type = RenderType.entityTranslucent(player.getSkinTextureLocation());
-        model.rightArm.render(poseStack, buffers.getBuffer(type), light, OverlayTexture.NO_OVERLAY);
-        model.leftArm.render(poseStack, buffers.getBuffer(type), light, OverlayTexture.NO_OVERLAY);
-        if (!HumanoidAnimator.inRinneGesture(player)) {
-            item(model, player, HumanoidArm.RIGHT, player.getMainHandItem(), poseStack, buffers, light);
-            item(model, player, HumanoidArm.LEFT, player.getOffhandItem(), poseStack, buffers, light);
+    }
+
+    /** How far the arms are let down now, so that hands before the face don't take the whole view away. */
+    private static float lowered;
+
+    /** How much lower they have to be for the elbows and hands that come close to the eyes to stay under the middle of the view. */
+    private static float inTheWay(BendyModel<net.minecraft.client.player.AbstractClientPlayer> model, LocalPlayer player, float partial, PoseStack poseStack) {
+        float most = 0f;
+        poseStack.pushPose();
+        place(player, partial, poseStack, 0f);
+        for (HumanoidArm arm : HumanoidArm.values()) {
+            for (int part = 0; part < 2; part++) {
+                poseStack.pushPose();
+                if (part == 0) {
+                    (arm == HumanoidArm.LEFT ? model.leftArm : model.rightArm).translateAndRotate(poseStack);
+                } else {
+                    model.translateToHand(arm, poseStack);
+                }
+                org.joml.Vector3f at = poseStack.last().pose().transformPosition(new org.joml.Vector3f(0, part == 0 ? 0.3f : 0.55f, 0));
+                poseStack.popPose();
+                float ahead = -at.z, near = Mth.clamp((0.95f - ahead) / 0.25f, 0f, 1f);
+                most = Math.max(most, near * (at.y + 0.24f + 0.5f * Math.max(0f, ahead)));
+            }
         }
-        com.noirm.client.rinnegan.HoardLayer.draw(model, poseStack, buffers, player, partial); // rings of what was eaten
-        com.noirm.client.eyes.HyugaLayer.firstPerson(model, poseStack, buffers, player, partial); // lion heads over the fists
         poseStack.popPose();
+        return Math.min(most, 1.3f);
     }
 
     /** A held item in the model's hand, placed like vanilla's third-person item layer. */
