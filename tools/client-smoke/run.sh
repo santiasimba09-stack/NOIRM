@@ -7,7 +7,7 @@ set -euo pipefail
 cd "$(dirname "$0")/../.."
 RUN=run
 [ -d "$RUN/world" ] || { echo "run/world missing: run ./gradlew runGameTestServer once first"; exit 1; }
-rm -rf "$RUN/saves/smoke" && mkdir -p "$RUN/saves" && cp -r "$RUN/world" "$RUN/saves/smoke" && rm -f "$RUN/saves/smoke/session.lock"
+rm -rf "$RUN/saves/smoke" && mkdir -p "$RUN/saves" && cp -r "${SMOKE_WORLD:-$RUN/world}" "$RUN/saves/smoke" && rm -f "$RUN/saves/smoke/session.lock"
 # Turn cheats on in the copy, so commands can be typed in chat (xinput.py type "/...").
 python3 -I - "$RUN/saves/smoke/level.dat" <<'PY'
 import gzip, sys

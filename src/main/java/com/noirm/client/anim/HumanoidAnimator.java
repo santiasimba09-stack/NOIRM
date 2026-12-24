@@ -670,8 +670,8 @@ public final class HumanoidAnimator {
         state.centre = approach(state.centre, centred ? 1f : 0f, dt / 7f);
         if (state.centre > 0f && dt > 0f) {
             float by = entity.yBodyRot * Mth.DEG_TO_RAD, ease = Math.min(1f, dt * 0.16f);
-            state.drift += (Mth.clamp((float) (-dx * Mth.sin(by) + dz * Mth.cos(by)) / 0.62f, -1f, 1f) - state.drift) * ease;
-            state.slip += (Mth.clamp((float) (dx * Mth.cos(by) + dz * Mth.sin(by)) / 0.5f, -1f, 1f) - state.slip) * ease;
+            state.drift += (Mth.clamp((float) (-dx * Mth.sin(by) + dz * Mth.cos(by)) / 0.45f, -1f, 1f) - state.drift) * ease;
+            state.slip += (Mth.clamp((float) (dx * Mth.cos(by) + dz * Mth.sin(by)) / 0.4f, -1f, 1f) - state.slip) * ease;
             state.climb += (Mth.clamp((float) dy / 0.4f, -1f, 1f) - state.climb) * ease;
         }
 

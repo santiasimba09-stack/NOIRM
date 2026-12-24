@@ -9716,5 +9716,6 @@
   "command.noirm.rinnegan.master": "%1$s: %2$s of 5 rings closed.",
   "command.noirm.rinnegan.master_all": "All seven paths",
   "help.noirm.eyes.rinnegan_master": "Sets how well you know the paths, 0 to 100 (20 is one ring of five); name a path to set only that one.",
-  "help.noirm.eyes.rinnegan_centre": "Into the Centre (flying, the belt becomes the paths), or out of it. The key is F."
+  "help.noirm.eyes.rinnegan_centre": "Into the Centre (flying, the belt becomes the paths), or out of it. The key is F.",
+  "hud.noirm.centre.way": "[%s] fly"
 }

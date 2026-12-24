@@ -9716,5 +9716,6 @@
   "command.noirm.rinnegan.master": "%1$s: %2$s de 5 anillos cerrados.",
   "command.noirm.rinnegan.master_all": "Los siete caminos",
   "help.noirm.eyes.rinnegan_master": "Fija cuánto dominas los caminos, de 0 a 100 (20 es un anillo de cinco); nombra un camino para fijar solo ese.",
-  "help.noirm.eyes.rinnegan_centre": "Entra al Centro (vuelas y el cinturón son los caminos), o sal de él. La tecla es F."
+  "help.noirm.eyes.rinnegan_centre": "Entra al Centro (vuelas y el cinturón son los caminos), o sal de él. La tecla es F.",
+  "hud.noirm.centre.way": "[%s] volar"
 }

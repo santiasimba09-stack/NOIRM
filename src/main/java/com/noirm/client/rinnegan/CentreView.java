@@ -100,6 +100,11 @@ public final class CentreView {
         return mc.player != null && ClientRinne.open() && in(mc.player);
     }
 
+    /** The bar stands instead of the belt, and instead of the eyes in the corner. */
+    public static boolean bar() {
+        return in > 0.5f;
+    }
+
     static boolean found() {
         return found;
     }
@@ -295,6 +300,14 @@ public final class CentreView {
                 for (int k = 0; k < 5; k++) {
                     float a = Mth.HALF_PI + (k - 2) * -0.42f;
                     IrisArt.halo(g, x + Mth.cos(a) * (size - 0.2f), y - lift + Mth.sin(a) * (size - 0.2f), 0, 1.0f, k < rings ? 0xFFFFFFFF : 0xFF2A2338, k < rings ? tint : 0xFF2A2338, come);
+                }
+            }
+            if (path && i == RinnePath.PRETA.ordinal()) {
+                RinneHud.hoard(g, mc, x, y - lift, size + 2.6f, partial);
+            }
+            if (i == 7 && one) { // the places the eye can still trade
+                for (int k = 0; k < ClientRinne.mostTrades(); k++) {
+                    IrisArt.halo(g, x + (k - (ClientRinne.mostTrades() - 1) / 2f) * 4.4f, y + size + 1.5f, 0, 1.3f, k < ClientRinne.trades() ? 0xFFF1EBFF : 0xFF4A4266, k < ClientRinne.trades() ? 0xFFCDBEFF : 0xFF4A4266, come);
                 }
             }
             Component key = mc.options.keyHotbarSlots[i].getTranslatedKeyMessage();

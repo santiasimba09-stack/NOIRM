@@ -23,6 +23,10 @@ public final class RinneHud {
         if (!ClientRinne.has() || mc.player == null) {
             return;
         }
+        if (CentreView.bar()) {
+            holding(g, mc, partial);
+            return;
+        }
         float time = mc.player.tickCount + partial, open = ClientRinne.open() ? 1f : 0.16f;
         boolean one = ClientRinne.state().which() == RinneData.Eyes.ONE;
         RinnePath path = ClientRinne.path();
@@ -72,12 +76,16 @@ public final class RinneHud {
                 IrisArt.halo(g, px, py, 0, 0.9f, rest > 0 ? 0xFF7A7096 : 0xFFFFFFFF, rest > 0 ? 0xFF7A7096 : on, 1f);
             }
         }
+        if (ClientRinne.open() && !CentreView.found()) { // until they have found it once
+            net.minecraft.network.chat.Component centre = net.minecraft.network.chat.Component.translatable("hud.noirm.centre.way", CentreView.KEY.getTranslatedKeyMessage());
+            com.noirm.client.ui.Ui.small(g, font, centre, Math.round(gx + r + 6), Math.round(gy - 3), com.noirm.client.ui.Ui.smallScale(), Theme.mix(tint, 0xFFFFFFFF, 0.5f + 0.3f * Mth.sin(time * 0.12f)));
+        }
         hoard(g, mc, gx, gy, r + 3.4f, partial);
         holding(g, mc, partial);
     }
 
     /** What the Hungry have eaten beyond their fill: six pieces of a ring, in its colours. */
-    private static void hoard(GuiGraphics g, Minecraft mc, float gx, float gy, float r, float partial) {
+    static void hoard(GuiGraphics g, Minecraft mc, float gx, float gy, float r, float partial) {
         HungerView.Shown shown = HungerView.shown(mc.player.getId());
         if (shown == null || shown.full(partial) <= 0.004f) {
             return;
