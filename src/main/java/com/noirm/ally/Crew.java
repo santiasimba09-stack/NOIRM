@@ -109,6 +109,9 @@ public final class Crew {
         if (com.noirm.clanlife.NightVisits.onlyCrows(ninja, victor)) {
             return; // it was never him
         }
+        if (com.noirm.rinnegan.RinneNpcs.notYet(ninja)) {
+            return; // now their eyes open
+        }
         ninja.setYielded(victor.getUUID(), ninja.level().getGameTime() + YIELD_TICKS);
         ninja.setTarget(null);
         com.noirm.combat.CombatSystem.setGuard(ninja, false);

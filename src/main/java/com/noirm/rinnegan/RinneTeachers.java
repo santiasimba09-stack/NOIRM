@@ -37,6 +37,7 @@ final class RinneTeachers {
         com.noirm.world.wild.WildNinjas.forget(ninja);
         ninja.setPersistenceRequired();
         ninja.setNoAi(true);
+        ninja.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.ItemStack.EMPTY); // (whoever teaches has nothing in their hands)
         look(ninja, player);
         RinneLegends.sit(ninja);
         com.noirm.chakra.ChakraEvents.shift(player, com.noirm.chakra.ChakraEvents.SPARE);

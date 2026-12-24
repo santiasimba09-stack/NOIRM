@@ -140,6 +140,11 @@ public final class IrisArt {
 
     /** Everything of the box {@code 2 w × 2 h} that is not the almond: the lids, over the iris. */
     public static void lids(GuiGraphics g, float cx, float cy, float w, float h, float open, int color, float alpha) {
+        lids(g, cx, cy, w, h, open, color, alpha, false);
+    }
+
+    /** The same, in a circle as wide as the eye instead of a box ({@code round}). */
+    public static void lids(GuiGraphics g, float cx, float cy, float w, float h, float open, int color, float alpha, boolean round) {
         begin(g);
         BufferBuilder b = Tesselator.getInstance().getBuilder();
         Matrix4f m = g.pose().last().pose();
@@ -147,8 +152,9 @@ public final class IrisArt {
         for (int i = 0; i < SEGMENTS; i++) {
             float x0 = -w + 2 * w * i / SEGMENTS, x1 = -w + 2 * w * (i + 1) / SEGMENTS;
             float h0 = lid(x0 / w) * h * open, h1 = lid(x1 / w) * h * open;
-            quad(b, m, cx + x0, cy - h * 1.25f, cx + x0, cy - h0, cx + x1, cy - h1, cx + x1, cy - h * 1.25f, color, alpha);
-            quad(b, m, cx + x0, cy + h0 * 0.8f, cx + x0, cy + h * 1.25f, cx + x1, cy + h * 1.25f, cx + x1, cy + h1 * 0.8f, color, alpha);
+            float e0 = round ? (float) Math.sqrt(Math.max(0, w * w - x0 * x0)) : h * 1.25f, e1 = round ? (float) Math.sqrt(Math.max(0, w * w - x1 * x1)) : h * 1.25f;
+            quad(b, m, cx + x0, cy - e0, cx + x0, cy - h0, cx + x1, cy - h1, cx + x1, cy - e1, color, alpha);
+            quad(b, m, cx + x0, cy + h0 * 0.8f, cx + x0, cy + e0, cx + x1, cy + e1, cx + x1, cy + h1 * 0.8f, color, alpha);
             float t = h * 0.07f; // the lash line
             quad(b, m, cx + x0, cy - h0 - t, cx + x0, cy - h0 + t * 0.4f, cx + x1, cy - h1 + t * 0.4f, cx + x1, cy - h1 - t, 0xFF060203, alpha);
         }

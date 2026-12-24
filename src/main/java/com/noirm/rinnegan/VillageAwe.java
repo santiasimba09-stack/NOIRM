@@ -225,8 +225,14 @@ public final class VillageAwe {
             int at = k;
             RinneClock.later(level, 12 + (gate.half() - k) * 6, () -> {
                 for (int s = -1; s <= 1; s += 2) {
-                    for (int y = 0; y < gate.high(); y++) {
-                        BlockPos p = step(gate.middle(), gate.alongX(), at * s).above(y);
+                    BlockPos foot = step(gate.middle(), gate.alongX(), at * s);
+                    int high = gate.high(); // (a sign over the middle hangs lower than the roof beside it)
+                    while (high < gate.high() + 14 && open(level, foot.above(high))) {
+                        high++;
+                    }
+                    high = high == gate.high() + 14 ? gate.high() : high;
+                    for (int y = 0; y < high; y++) {
+                        BlockPos p = foot.above(y);
                         if (open(level, p) && level.getEntitiesOfClass(LivingEntity.class, new AABB(p)).isEmpty()) {
                             level.setBlock(p, door, Block.UPDATE_ALL);
                             world.shut.add(p.immutable());

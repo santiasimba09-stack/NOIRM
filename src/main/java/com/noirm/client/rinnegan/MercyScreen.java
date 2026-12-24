@@ -101,7 +101,7 @@ public final class MercyScreen extends Screen implements NoirmStyled {
         g.enableScissor(Math.round(cx - big * 1.5f), Math.round(cy - half), Math.round(cx + big * 1.5f), Math.round(cy + half * 0.8f));
         RinneArt.eye(g, cx, cy, big * 0.80f, 5, 0, time * 0.1f, path, time, alpha);
         g.disableScissor();
-        IrisArt.lids(g, cx, cy, big * 1.5f, big * 0.98f, open, 0xFF0B0812, alpha);
+        IrisArt.lids(g, cx, cy, big * 1.5f, big * 0.98f, open, 0xFF0B0812, alpha, true);
     }
 
     @Override

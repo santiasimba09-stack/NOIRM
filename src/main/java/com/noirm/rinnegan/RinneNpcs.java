@@ -41,6 +41,7 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.event.entity.EntityJoinLevelEvent;
 import net.minecraftforge.event.entity.living.LivingChangeTargetEvent;
 import net.minecraftforge.event.entity.living.LivingDamageEvent;
+import net.minecraftforge.event.entity.living.LivingDeathEvent;
 import net.minecraftforge.event.entity.living.LivingDropsEvent;
 import net.minecraftforge.event.entity.living.LivingEvent;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
@@ -86,7 +87,7 @@ public final class RinneNpcs {
     /** An ordinary ninja closes them again so long after a fight. */
     private static final int CLOSES = 300;
     /** Where Madara's open, where he calls a star (shares of his health); how far off Nagato lets nobody come. */
-    private static final float SECOND_WIND = 0.6f, STAR = 0.32f;
+    private static final float SECOND_WIND = 0.6f, LATE = 0.5f, STAR = 0.32f;
     static final double NEAR = 38;
 
     private static final class Mind {
@@ -501,6 +502,32 @@ public final class RinneNpcs {
             case CREW -> ninja.getHealth() < ninja.getMaxHealth() * 0.6f || prey.getMaxHealth() > ninja.getMaxHealth() * 0.6f;
             default -> true;
         };
+    }
+
+    /** Whoever is beaten before their eyes ever opened isn't beaten yet: they open now, once. */
+    public static boolean notYet(SparringNinja ninja) {
+        if (!has(ninja) || !(ninja.level() instanceof ServerLevel level)) {
+            return false;
+        }
+        CompoundTag tag = ninja.getPersistentData().getCompound(TAG);
+        Kind kind = kind(ninja);
+        if (tag.getBoolean("Open") || tag.getBoolean("Late") || kind != Kind.MADARA && kind != Kind.WILD) {
+            return false;
+        }
+        tag.putBoolean("Late", true);
+        ninja.setHealth(ninja.getMaxHealth() * LATE);
+        wake(level, ninja, kind);
+        Mind mind = MINDS.computeIfAbsent(ninja, n -> new Mind());
+        mind.last = level.getGameTime();
+        mind.next = mind.last + 34;
+        return true;
+    }
+
+    @SubscribeEvent(priority = EventPriority.HIGH)
+    public static void notDeadYet(LivingDeathEvent event) {
+        if (event.getEntity() instanceof SparringNinja ninja && !event.getSource().is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY) && notYet(ninja)) {
+            event.setCanceled(true);
+        }
     }
 
     /** For a moment nothing else happens: their eyes were never what they looked like. */
