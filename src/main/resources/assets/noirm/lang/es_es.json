@@ -10101,5 +10101,15 @@
   "message.noirm.rinnegan.home_bell.room": "Necesita suelo llano y tres bloques de aire.",
   "message.noirm.rinnegan.home_bell.woke": "La campana sonó suave en la noche. Despiertas sano.",
   "guide.noirm.rinne.naraka.hold1": "Una campana en casa",
-  "guide.noirm.rinne.naraka.hold1.text": "Se queda colgada para siempre. Duerme cerca, y tú y tu equipo despertaréis sanos. Una por persona; agáchate y tócala para quitarla."
+  "guide.noirm.rinne.naraka.hold1.text": "Se queda colgada para siempre. Duerme cerca, y tú y tu equipo despertaréis sanos. Una por persona; agáchate y tócala para quitarla.",
+  "message.noirm.rinnegan.moon.hold": "Sigue: subirá y se quedará en el cielo. Cuesta una décima parte de tu chakra.",
+  "message.noirm.rinnegan.moon.kept": "Ahí cuelga, para siempre. Mírala y tira, e irás allí.",
+  "message.noirm.rinnegan.moon.one": "Ya tienes una luna. Una basta para un cielo.",
+  "message.noirm.rinnegan.moon.there": "Todo esto es tuyo. Para volver, mira la tierra y tira, o da un paso más allá del borde.",
+  "guide.noirm.rinne.deva.note1": "Una luna propia",
+  "guide.noirm.rinne.deva.note1.text": "Mientras tu pequeña luna cuelga, un toque la hace caer, y si mantienes la tecla sube al cielo para siempre (una décima parte de tu chakra, una por persona). Luego mírala y tira: tú subes. Hay una casa, un jardín, y la tierra en el cielo.",
+  "command.noirm.rinnegan.moon.none": "No tienes ninguna luna en el cielo.",
+  "command.noirm.rinnegan.moon.gone": "Tu luna ha desaparecido del cielo, y tu chakra vuelve a estar completo.",
+  "help.noirm.eyes.rinnegan_moon_rise": "Deja que tu luna suba y se quede en el cielo; go: ir a ella, o volver.",
+  "help.noirm.eyes.rinnegan_moon_gone": "Suelta la luna que guardas. Lo que construiste en ella se pierde."
 }

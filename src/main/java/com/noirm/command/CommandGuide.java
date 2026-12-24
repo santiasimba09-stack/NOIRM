@@ -184,6 +184,8 @@ public final class CommandGuide {
                 .add("rinnegan_beast", "/noirm rinnegan beast <chameleon|dog|bird|rhino|ox|centipede|lobster|panda>", "/noirm rinnegan beast ox", true)
                 .add("rinnegan_meet", "/noirm rinnegan meet <ninja|madara|nagato|stranger>", "/noirm rinnegan meet stranger", true)
                 .add("rinnegan_moon", "/noirm rinnegan moon [massive | x y z]", "/noirm rinnegan moon massive", true)
+                .add("rinnegan_moon_rise", "/noirm rinnegan moon <rise|go>", "/noirm rinnegan moon rise", true)
+                .add("rinnegan_moon_gone", "/noirm rinnegan moon gone", "/noirm rinnegan moon gone", false)
                 .add("rinnegan_trade", "/noirm rinnegan trade", "/noirm rinnegan trade", true)
                 .add("rinnegan_feed", "/noirm rinnegan feed <chakra> [nature]", "/noirm rinnegan feed 40 fire", true)
                 .add("rinnegan_door", "/noirm rinnegan door <world|end|home|1|2|3>", "/noirm rinnegan door home", true)

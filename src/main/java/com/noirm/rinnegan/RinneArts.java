@@ -45,7 +45,7 @@ import java.util.UUID;
 @Mod.EventBusSubscriber(modid = Noirm.MOD_ID)
 public final class RinneArts {
     /** Ticks a key is down before it counts as held, and until the great push and the little moon are whole. */
-    public static final int TAP = 8, GREAT = 300, GREAT_FAST = 200, MOON = 46;
+    public static final int TAP = 8, GREAT = 300, GREAT_FAST = 200, MOON = 46, MOON_RISES = 50;
     /** A single blow that takes this share of a life breaks a push that is still gathering; less than that doesn't move them. */
     public static final float HARD = 0.12f;
     /** Chakra: a tap, and a second of holding the seed of the little moon. */
@@ -65,6 +65,8 @@ public final class RinneArts {
         final RinnePath path;
         final int which;
         int ticks;
+        /** The moon that hangs, while the key says whether it falls or rises. */
+        LittleMoon moon;
 
         Held(RinnePath path, int which) {
             this.path = path;
@@ -107,8 +109,15 @@ public final class RinneArts {
         if (path == RinnePath.DEVA && which == 1) { // a moon that hangs there already comes down, however long the next one rests
             LittleMoon moon = LittleMoon.of(player);
             if (moon != null && moon.phase() == LittleMoon.Phase.WHOLE) {
-                pose(player, "fall", 44);
-                moon.bringDown(aim(player, 90));
+                Held held = new Held(path, which);
+                held.moon = moon;
+                HELD.put(player.getUUID(), held);
+                NoirmNetwork.sendToPlayer(player, new RinnePackets.Omen(RinnePackets.Omen.HOLD, path.ordinal() * 2 + which, ""));
+                return;
+            }
+            if (KeptMoons.aims(player)) { // their own, up there: what moves is they themselves
+                pose(player, "pull", 40);
+                KeptMoons.leave(player);
                 return;
             }
         }
@@ -202,6 +211,22 @@ public final class RinneArts {
         if (held == null || held.which != which) {
             return;
         }
+        if (held.moon != null) {
+            letGo(player);
+            if (held.moon.isRemoved()) {
+                return;
+            }
+            if (held.ticks < MOON_RISES) {
+                pose(player, "fall", 44);
+                held.moon.bringDown(aim(player, 90));
+            } else if (KeptMoons.of(player.server).moon(player.getUUID()) != null) {
+                Rinnegan.tell(player, "message.noirm.rinnegan.moon.one");
+            } else {
+                pose(player, "moon", 64);
+                held.moon.rise(player);
+            }
+            return;
+        }
         PathArt art = ARTS.get(held.path);
         if (art != null) {
             HELD.remove(player.getUUID());
@@ -252,6 +277,19 @@ public final class RinneArts {
         held.ticks++;
         if (CombatSystem.isStaggered(player) || !data.eyes().isRinneOpen()) {
             letGo(player);
+            return;
+        }
+        if (held.moon != null) {
+            if (held.ticks == TAP + 4) {
+                pose(player, "seed", 120);
+                Rinnegan.tell(player, "message.noirm.rinnegan.moon.hold");
+            }
+            if (held.ticks > TAP && held.ticks % 9 == 0) {
+                Rinnegan.ripple(player.serverLevel(), held.moon.to(), held.moon.radius() * 2.4f, held.moon.radius(), 14, 0.5f, 1.4f, 0xE9E0FF, 0);
+            }
+            if (held.ticks >= MOON_RISES) {
+                release(player, data, held.which);
+            }
             return;
         }
         if (ARTS.containsKey(held.path)) {

@@ -10101,5 +10101,15 @@
   "message.noirm.rinnegan.home_bell.room": "It needs flat ground and three blocks of air.",
   "message.noirm.rinnegan.home_bell.woke": "The bell rang softly in the night. You wake up whole.",
   "guide.noirm.rinne.naraka.hold1": "A bell at home",
-  "guide.noirm.rinne.naraka.hold1.text": "It hangs there for good. Sleep near it, and you and your crew wake up whole. One each; crouch and touch it to take it down."
+  "guide.noirm.rinne.naraka.hold1.text": "It hangs there for good. Sleep near it, and you and your crew wake up whole. One each; crouch and touch it to take it down.",
+  "message.noirm.rinnegan.moon.hold": "Hold on: it will rise and stay in the sky. It costs a tenth of your chakra.",
+  "message.noirm.rinnegan.moon.kept": "There it hangs, for good. Look at it and pull, and you go there.",
+  "message.noirm.rinnegan.moon.one": "You have a moon already. One is enough for one sky.",
+  "message.noirm.rinnegan.moon.there": "All of this is yours. To go home, look at the earth and pull, or step over the edge.",
+  "guide.noirm.rinne.deva.note1": "A moon of your own",
+  "guide.noirm.rinne.deva.note1.text": "While your little moon hangs there, a tap brings it down, and holding the key lets it rise into the sky for good (a tenth of your chakra, one each). Then look at it and pull: you go up. There is a house, a garden, and the earth in the sky.",
+  "command.noirm.rinnegan.moon.none": "You have no moon in the sky.",
+  "command.noirm.rinnegan.moon.gone": "Your moon is gone from the sky, and your chakra is whole again.",
+  "help.noirm.eyes.rinnegan_moon_rise": "Lets your moon rise and stay in the sky; go: up to it, or home again.",
+  "help.noirm.eyes.rinnegan_moon_gone": "Lets go of the moon you keep. What you built on it is lost."
 }

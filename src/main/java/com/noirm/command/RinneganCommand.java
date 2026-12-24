@@ -9,6 +9,7 @@ import com.noirm.Noirm;
 import com.noirm.clan.Nature;
 import com.noirm.player.ShinobiData;
 import com.noirm.rinnegan.DoorPlaces;
+import com.noirm.rinnegan.KeptMoons;
 import com.noirm.rinnegan.LittleMoon;
 import com.noirm.rinnegan.RinneArts;
 import com.noirm.rinnegan.RinneData;
@@ -97,9 +98,13 @@ public final class RinneganCommand {
                 .then(doors()).then(Commands.literal("keep").requires(s -> s.hasPermission(Cmd.CHEATS))
                         .then(Commands.argument("number", IntegerArgumentType.integer(1, DoorPlaces.KEEPS)).executes(ctx ->
                                 keep(ctx.getSource(), IntegerArgumentType.getInteger(ctx, "number")))))
-                .then(Commands.literal("moon").requires(s -> s.hasPermission(Cmd.CHEATS)).executes(ctx -> moon(ctx.getSource(), null, 0f))
-                        .then(Commands.literal("massive").executes(ctx -> moon(ctx.getSource(), null, 1f)))
-                        .then(Commands.argument("over", Vec3Argument.vec3()).executes(ctx -> moon(ctx.getSource(), Vec3Argument.getVec3(ctx, "over"), 0f))))));
+                .then(Commands.literal("moon").executes(ctx -> ctx.getSource().hasPermission(Cmd.CHEATS) ? moon(ctx.getSource(), null, 0f) : Cmd.fail(ctx.getSource(), "command.noirm.rinnegan.moon.none"))
+                        .then(Commands.literal("massive").requires(s -> s.hasPermission(Cmd.CHEATS)).executes(ctx -> moon(ctx.getSource(), null, 1f)))
+                        .then(Commands.literal("rise").requires(s -> s.hasPermission(Cmd.CHEATS)).executes(ctx -> rise(ctx.getSource())))
+                        .then(Commands.literal("go").requires(s -> s.hasPermission(Cmd.CHEATS)).executes(ctx -> KeptMoons.leave(Cmd.player(ctx.getSource())) ? 1 : Cmd.fail(ctx.getSource(), "command.noirm.rinnegan.moon.none")))
+                        .then(Commands.literal("gone").executes(ctx -> KeptMoons.letGo(Cmd.player(ctx.getSource())) ? Cmd.ok(ctx.getSource(), "command.noirm.rinnegan.moon.gone")
+                                : Cmd.fail(ctx.getSource(), "command.noirm.rinnegan.moon.none")))
+                        .then(Commands.argument("over", Vec3Argument.vec3()).requires(s -> s.hasPermission(Cmd.CHEATS)).executes(ctx -> moon(ctx.getSource(), Vec3Argument.getVec3(ctx, "over"), 0f))))));
     }
 
     /** One of the two keys (or, crouched, the eyes' own two), held for so long. */
@@ -229,6 +234,13 @@ public final class RinneganCommand {
         ServerPlayer player = Cmd.player(source);
         RinneHunger.feed(player, chakra, Vfx.palette(nature).mid());
         return Cmd.ok(source, "command.noirm.rinnegan.fed", Math.round(chakra), Math.round(RinneHunger.hoard(player)));
+    }
+
+    /** The one that hangs there leaves for good; without one, theirs is in the sky at once. */
+    private static int rise(CommandSourceStack source) throws CommandSyntaxException {
+        ServerPlayer player = Cmd.player(source);
+        LittleMoon have = LittleMoon.of(player);
+        return (have != null ? have.rise(player) : KeptMoons.keep(player)) ? 1 : Cmd.fail(source, "message.noirm.rinnegan.moon.one");
     }
 
     private static int moon(CommandSourceStack source, Vec3 over, float grown) throws CommandSyntaxException {

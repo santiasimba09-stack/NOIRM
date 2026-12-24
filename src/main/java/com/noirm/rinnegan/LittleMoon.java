@@ -11,6 +11,7 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
@@ -39,7 +40,7 @@ import java.util.UUID;
  * the greatest ever break out of it. Practice makes it massive: from thirty blocks across to sixty.
  */
 public class LittleMoon extends Entity {
-    public enum Phase {SEED, GATHER, WHOLE, FALL}
+    public enum Phase {SEED, GATHER, WHOLE, FALL, RISE}
 
     private static final EntityDataAccessor<Integer> PHASE = SynchedEntityData.defineId(LittleMoon.class, EntityDataSerializers.INT);
     /** The game time at which the phase began. */
@@ -50,6 +51,9 @@ public class LittleMoon extends Entity {
     /** Ticks the seed rises, the ground gathers, and the whole thing falls. */
     public static final int RISES = 34;
     private static final int GATHERS = 150, FALLS = 46;
+    /** Ticks it takes to leave for good, and how far it can be followed. */
+    public static final int LEAVES = 190;
+    private static final double FAR = 620;
     /** How high it hangs over the land it is made of (and half its own size more). */
     private static final int HIGH = 34;
     /** How thick its crust is, and the ball of stone round whoever is inside; between the two there is nothing. */
@@ -168,7 +172,7 @@ public class LittleMoon extends Entity {
     }
 
     public Phase phase() {
-        return Phase.values()[Mth.clamp(entityData.get(PHASE), 0, 3)];
+        return Phase.values()[Mth.clamp(entityData.get(PHASE), 0, 4)];
     }
 
     public float radius() {
@@ -227,6 +231,11 @@ public class LittleMoon extends Entity {
                 t = Mth.clamp(age(partial) / falls(), 0f, 1f);
                 return from.lerp(to, t * t * (0.35 + 0.65 * t));
             }
+            case RISE -> { // for a breath it only shakes; then nothing holds it
+                t = Mth.clamp((age(partial) - 14) / (LEAVES - 14f), 0f, 1f);
+                float up = t * t * (0.25f + 0.75f * t), side = t * t * t * t;
+                return new Vec3(Mth.lerp(side, from.x, to.x), Mth.lerp(up, from.y, to.y), Mth.lerp(side, from.z, to.z));
+            }
             default -> {
                 return to;
             }
@@ -239,6 +248,9 @@ public class LittleMoon extends Entity {
     public void tick() {
         super.tick();
         Vec3 at = middle(0f);
+        if (phase() == Phase.RISE && !level().isClientSide()) { // it goes beyond what is sent to anybody: they'd not be told of it
+            at = new Vec3(from().x, Math.min(at.y, level().getMaxBuildHeight() - 1), from().z);
+        }
         setPos(at.x, at.y, at.z);
         if (!(level() instanceof ServerLevel level)) {
             return;
@@ -260,6 +272,7 @@ public class LittleMoon extends Entity {
                     bringDown(new Vec3(to().x, land.y, to().z));
                 }
             }
+            case RISE -> rising(level, age);
             case FALL -> {
                 for (int i = 0, n = Mth.ceil(made.size() / 6f) + 8; i < n && !going.isEmpty(); i++) {
                     Destruction.lift(level, going.poll());
@@ -528,6 +541,43 @@ public class LittleMoon extends Entity {
 
     // ---------------------------------------------------------------- it comes down
 
+    /** Its maker lets go of it upwards: it is a moon now, and stays one. */
+    public boolean rise(ServerPlayer by) {
+        if (!(level() instanceof ServerLevel level) || phase() != Phase.WHOLE) {
+            return false;
+        }
+        RinnePackets.Mass mass = lets(level);
+        Vec3 from = to(), way = KeptMoons.direction(by.getUUID());
+        entityData.set(FROM, from.toVector3f());
+        entityData.set(TO, from.add(way.x * 330, 420, way.z * 330).toVector3f());
+        for (LivingEntity body : inside) { // nobody has to come along
+            CombatSystem.clearStun(body);
+            body.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.SLOW_FALLING, 200));
+        }
+        inside.clear();
+        begin(Phase.RISE);
+        Rinnegan.near(level, from, 400, mass);
+        RinneArts.sound(level, from, NoirmSounds.RINNE_MOON.get(), 8f, 0.7f);
+        Rinnegan.ripple(level, from, radius(), 120f, 50, 1.4f, 4f, RinnePath.DEVA.color(), 0);
+        Vfx.quake(level, land, 0.7f, 120);
+        return true;
+    }
+
+    private void rising(ServerLevel level, int age) {
+        for (int i = 0, n = Mth.ceil(made.size() / 6f) + 8; i < n && !going.isEmpty(); i++) {
+            Destruction.lift(level, going.poll());
+        }
+        if (age % 11 == 3 && age < 120) { // what it stood on pushes after it
+            Rinnegan.ripple(level, middle(0f).subtract(0, radius(), 0), radius() * 0.3f, radius() * (2f + age * 0.02f), 26, 0.7f, 1.6f, 0xE9E0FF, RinnePackets.Ripple.FLAT);
+        }
+        if (age == LEAVES - 6 && maker(level) instanceof ServerPlayer player) {
+            Rinnegan.tell(player, KeptMoons.keep(player) ? "message.noirm.rinnegan.moon.kept" : "message.noirm.rinnegan.moon.one");
+        }
+        if (age >= LEAVES) {
+            discard();
+        }
+    }
+
     /** Its maker lets it fall on {@code at}. */
     public void bringDown(Vec3 at) {
         if (!(level() instanceof ServerLevel level) || phase() != Phase.WHOLE) {
@@ -630,7 +680,7 @@ public class LittleMoon extends Entity {
 
     @Override
     public boolean shouldRenderAtSqrDistance(double distance) {
-        return distance < 300 * 300;
+        return distance < FAR * FAR;
     }
 
     @Override

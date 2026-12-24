@@ -79,6 +79,8 @@ public final class RinnePackets {
                 .encoder(Spoken::encode).decoder(Spoken::decode).consumerMainThread(Spoken::handle).add();
         channel.messageBuilder(Lamps.class, id++, NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(Lamps::encode).decoder(Lamps::decode).consumerMainThread(Lamps::handle).add();
+        channel.messageBuilder(Moons.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(Moons::encode).decoder(Moons::decode).consumerMainThread(Moons::handle).add();
         channel.messageBuilder(Verdict.class, id++, NetworkDirection.PLAY_TO_SERVER)
                 .encoder(Verdict::encode).decoder(Verdict::decode).consumerMainThread(Verdict::handle).add();
         return id;
@@ -182,6 +184,8 @@ public final class RinnePackets {
         public static final int HUSH = 7;
         /** Your screen stays empty for {@code number} ticks: something great is happening ({@code QuietScreen}). */
         public static final int QUIET = 8;
+        /** They go up to a moon or come down from it, and are there in {@code number} ticks ({@code name}: up, down; {@link KeptMoons}). */
+        public static final int VOYAGE = 9;
 
         void encode(FriendlyByteBuf buf) {
             buf.writeByte(what);
@@ -615,6 +619,26 @@ public final class RinnePackets {
 
         void handle(Supplier<NetworkEvent.Context> context) {
             client(context, () -> () -> com.noirm.client.rinnegan.LampView.lamps(this));
+        }
+    }
+
+    /** Every moon that hangs in the sky for good ({@link KeptMoons}). */
+    public record Moons(List<KeptMoons.Moon> all) {
+        void encode(FriendlyByteBuf buf) {
+            buf.writeCollection(all, (b, moon) -> {
+                b.writeUUID(moon.owner());
+                b.writeUtf(moon.name());
+                b.writeVarInt(moon.slot());
+                b.writeVarLong(moon.day());
+            });
+        }
+
+        static Moons decode(FriendlyByteBuf buf) {
+            return new Moons(buf.readList(b -> new KeptMoons.Moon(b.readUUID(), b.readUtf(), b.readVarInt(), b.readVarLong(), true)));
+        }
+
+        void handle(Supplier<NetworkEvent.Context> context) {
+            client(context, () -> () -> com.noirm.client.rinnegan.MoonSky.moons(this));
         }
     }
 

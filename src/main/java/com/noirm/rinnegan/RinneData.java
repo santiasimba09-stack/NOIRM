@@ -418,6 +418,17 @@ public final class RinneData {
         }
     }
 
+    /** What a moon that stays takes of all the chakra they could hold ({@link KeptMoons}). */
+    private float moonTakes;
+
+    public float moonTakes() {
+        return moonTakes;
+    }
+
+    void setMoonTakes(float takes) {
+        moonTakes = takes;
+    }
+
     /** The warm bell they have hung up at home. */
     private UUID homeBell;
 
@@ -460,6 +471,7 @@ public final class RinneData {
         if (homeBell != null) {
             tag.putUUID("HomeBell", homeBell);
         }
+        tag.putFloat("MoonTakes", moonTakes);
         tag.putBoolean("SixUp", sixUp);
         tag.putIntArray("Deeds", deeds);
         tag.putInt("Stays", stays);
@@ -493,6 +505,7 @@ public final class RinneData {
         lamps.clear();
         tag.getList("Lamps", net.minecraft.nbt.Tag.TAG_INT_ARRAY).forEach(id -> lamps.add(net.minecraft.nbt.NbtUtils.loadUUID(id)));
         homeBell = tag.hasUUID("HomeBell") ? tag.getUUID("HomeBell") : null;
+        moonTakes = tag.getFloat("MoonTakes");
         sixUp = tag.getBoolean("SixUp");
         stays = tag.contains("Stays") ? tag.getInt("Stays") : -1;
         int[] did = tag.getIntArray("Deeds");

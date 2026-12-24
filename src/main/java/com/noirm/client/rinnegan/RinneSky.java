@@ -51,6 +51,7 @@ public final class RinneSky {
                         case GATHER -> 1f;
                         case WHOLE -> 0.30f;
                         case FALL -> 0.95f;
+                        case RISE -> 0.75f * Mth.clamp(1.3f - age / LittleMoon.LEAVES, 0f, 1f);
                     });
                 }
             }
