@@ -412,8 +412,8 @@ def save():
 
 
 def preview(path, l1, l2, icons):
-    looks = G.L.load_looks(G.PARTS_DIR)
-    skin = G.L.compose(G.L.decode("copy_ninja:1", looks), looks, G.PARTS_DIR)
+    looks = G.L.load_looks(G.ASSETS)
+    skin = G.L.compose(G.L.decode("copy_ninja:1", looks), looks, G.ASSETS)
     s = 4
     doll_w, doll_h = 16 * s, 32 * s
     sheet = Canvas(2 * (doll_w * 2 + 3 * s + 12) + 20, doll_h + 10 + 74 + 30, (46, 48, 54, 255))

@@ -339,15 +339,15 @@ FRINGES = {"none": f_none, "spikes": f_spikes, "frame": f_frame, "tossed": f_tos
 STYLES = {}
 
 
-def style(fringe, scalp, seed=None, shards=.9):
-    """Registers a style function: its own fringe, the painted scalp part under it, and its random seed."""
+def style(fringe, seed=None, shards=.9):
+    """Registers a style function: its own fringe and its random seed."""
     def register(fn):
-        STYLES[fn.__name__[2:]] = (fn, fringe, scalp, seed if seed is not None else 11 + 7 * len(STYLES), shards)
+        STYLES[fn.__name__[2:]] = (fn, fringe, seed if seed is not None else 11 + 7 * len(STYLES), shards)
         return fn
     return register
 
 
-@style("spikes", "spiky", 21)
+@style("spikes", 21)
 def s_spiky(H):                                      # a burst of short thick spikes
     H.hairline(44, 12, -24)
     nape(H, .5, .5, False, False)
@@ -365,7 +365,7 @@ def s_spiky(H):                                      # a burst of short thick sp
         spike(H, a, e, n, w, lean, np.sign(round(S(a, e)[0], 3)) * .25, .2, 1.7, sink=-.7)
 
 
-@style("messy", "messy")
+@style("messy")
 def s_messy(H):                                      # just out of bed: short tousled locks, every one its own way
     H.hairline(44, 10, -26)
     nape(H, .6, .7, True, False)
@@ -376,7 +376,7 @@ def s_messy(H):                                      # just out of bed: short to
         spike(H, a, e, n, 2.8, -.2, side, back, 1.2, sink=-.4, bulge=.2)
 
 
-@style("short", "short")
+@style("short")
 def s_short(H):                                      # a tidy short cut
     H.hairline(46, 14, -20)
     for x, j in zip((-4.0, -2.0, 0, 2.0, 4.0), (0, .5, .2, .6, .1)):
@@ -386,7 +386,7 @@ def s_short(H):                                      # a tidy short cut
     row(H, (15, 55, 95, 135, 175, -145, -105, -65, -25), 84, 42, 3.1, .95, 0, .7, .65, turn=14, jitter=.3)
 
 
-@style("swept_left", "swept", 35)
+@style("swept_left", 35)
 def s_swept(H):                                      # all of it carried over to their left
     H.hairline(46, 8, -26)
     nape(H, .7, .5, True, False)
@@ -396,20 +396,20 @@ def s_swept(H):                                      # all of it carried over to
         H.lock([S(a, 62, .1), S(a1, 80, .9), S(a2, 56, 1.1), S(a2 + 6, e, 1.3)], w, 1.1, 0, 8, bulge=.45, base=.85)
 
 
-@style("level", "bowl", shards=0)
+@style("level", shards=0)
 def s_bowl(H):                                       # a smooth dome cut level all around
     H.hairline(42, -4, -12)
     row(H, (60, 84, 108, 132, 156, 180, -156, -132, -108, -84, -60), 74, -6, 2.9, .7, (0, 1), .95, .75, base=.85, bulge=.62, tip=.55)
     crown(H, (-160, -120, -80, -40, 0, 40, 80, 120, 160), 46, 3.0)
 
 
-@style("none", "buzz", shards=0)
+@style("none", shards=0)
 def s_buzz(H):                                       # shaved close, a hard hairline: only paint
     H.hairline(36, 6, -20)
     H.cap = None
 
 
-@style("wisps", "topknot", 41)
+@style("wisps", 41)
 def s_topknot(H):                                    # pulled up into a wound knot on the crown
     H.hairline(52, 0, -26, 0)
     knot = V(0, -9.0, 1.6)
@@ -421,7 +421,7 @@ def s_topknot(H):                                    # pulled up into a wound kn
         H.lock([knot + V(0, -.5, 0), knot + d * 1.9 + V(0, -.9, 0), knot + d * 3.3 + V(0, .3, 0)], 1.5, .7, 1, 6, up=UP)
 
 
-@style("frame", "duck", 35)
+@style("frame", 35)
 def s_duck(H):                                       # the back kicked up into sharp points
     H.hairline(46, 0, -26)
     nape(H, 1.0, .5, True, False)
@@ -437,7 +437,7 @@ def s_duck(H):                                       # the back kicked up into s
     crown(H)
 
 
-@style("wisps", "bun", 43)
+@style("wisps", 43)
 def s_bun(H):                                        # a wound bun at the back of the head
     H.hairline(52, 0, -28, 0)
     knot = V(0, -5.6, 5.0)
@@ -446,7 +446,7 @@ def s_bun(H):                                        # a wound bun at the back o
     tie(H, knot + V(0, 0, .35), (0, -.2, 1), 1.5)
 
 
-@style("sidelocks", "hime", 56)
+@style("sidelocks", 56)
 def s_hime(H):                                       # long and straight, cut level
     H.hairline(44, -20, -40)
     for i, a in enumerate((108, 132, 156, 180, 204, 228, 252)):
@@ -458,7 +458,7 @@ def s_hime(H):                                       # long and straight, cut le
     crown(H, (-160, -110, -60, -20, 20, 60, 110, 160), 48, 3.3)
 
 
-@style("tossed", "ponytail", 47)
+@style("tossed", 47)
 def s_ponytail(H):                                   # tied low at the back
     H.hairline(50, 0, -26, 0)
     knot = V(0, -4.2, 5.2)
@@ -467,7 +467,7 @@ def s_ponytail(H):                                   # tied low at the back
     tail(H, knot, (0, .1, 1), 11.0, 2.5, 6, 1.0, .5)
 
 
-@style("curtain", "long", 61)
+@style("curtain", 61)
 def s_long(H):                                       # long and loose, down to the waist
     H.hairline(46, -14, -40)
     back_hair(H, 10.6, w=3.2)
@@ -478,7 +478,7 @@ def s_long(H):                                       # long and loose, down to t
     crown(H, (-160, -110, -60, 60, 110, 160), 50, 3.3)
 
 
-@style("swept_right", "ponytail", 53)
+@style("swept_right", 53)
 def s_high_ponytail(H):                              # tied high, falling in an arc to the shoulder blades
     H.hairline(50, 0, -26, 0)
     knot = V(0, -8.6, 3.8)
@@ -487,7 +487,7 @@ def s_high_ponytail(H):                              # tied high, falling in an 
     tail(H, knot + V(0, -.3, .3), (0, -1.0, 1.0), 14.5, 2.6, 7, 1.15, .32, steps=8, clear=4.0)
 
 
-@style("wisps", "ponytail", 59)
+@style("wisps", 59)
 def s_braid(H):                                      # one thick plait down the back
     H.hairline(50, 0, -26, 0)
     knot = V(0, -2.8, 5.1)
@@ -495,7 +495,7 @@ def s_braid(H):                                      # one thick plait down the 
     braid(H, [knot, V(0, -.6, 5.5), V(0, 2.4, 4.6), V(0, 5.8, 3.8), V(0, 9.4, 3.7)], 2.7, 9)
 
 
-@style("one_eye", "swept", 28)
+@style("one_eye", 28)
 def s_side_bangs(H):                                 # shoulder-short, one eye behind the fringe
     H.hairline(46, -6, -34)
     row(H, (100, 126, 152, 178, -156, -130, -104), 40, -52, 3.0, .9, (1, 0), .8, .8, jitter=.4)
@@ -503,7 +503,7 @@ def s_side_bangs(H):                                 # shoulder-short, one eye b
     crown(H, (-160, -110, -60, 60, 110, 160))
 
 
-@style("messy", "messy", 71)
+@style("messy", 71)
 def s_shoulder_messy(H):                             # layers down to the shoulders, the points kicking out
     H.hairline(46, -10, -38)
     for i, a in enumerate((78, 104, 130, 156, 182, -152, -126, -100, -76)):
@@ -515,7 +515,7 @@ def s_shoulder_messy(H):                             # layers down to the should
     crown(H, (-150, -100, 100, 150))
 
 
-@style("level", "bun", 73)
+@style("level", 73)
 def s_twin_buns(H):                                  # two wound buns, high at the sides
     H.hairline(46, 0, -26, 0)
     for s in SIDES:
@@ -526,7 +526,7 @@ def s_twin_buns(H):                                  # two wound buns, high at t
         tie(H, knot + V(s * .35, -.35, 0), (s, -1, 0), 1.25, kit.ACCENT_DARK)
 
 
-@style("one_eye", "messy", 28)
+@style("one_eye", 28)
 def s_wild_mane(H):                                  # a wild mane to the waist
     H.hairline(46, -10, -40)
     rows = ((60, 3.4, 5.2, 3.0), (30, 4.6, 8.6, 3.4), (2, 5.0, 11.6, 3.6), (-24, 3.8, 14.0, 3.4))
@@ -545,7 +545,7 @@ def s_wild_mane(H):                                  # a wild mane to the waist
             H.lock([p, p + o * 1.5, p + o * 3.0 + V(0, .3, .6)], 3.2, 1.5, 0, 6, base=1, bulge=.15, up=(0, -1, -.4))
 
 
-@style("none", "buzz", 83)
+@style("none", 83)
 def s_undercut(H):                                   # shaved sides, a long top thrown back
     H.hairline(46, 50, 44, 1, .1, shaved=(37, 4, -20))
     for i, (x, dx, n, w) in enumerate(((-3.2, -.7, 8.4, 2.8), (-1.6, -.3, 9.6, 3.0), (0, .3, 9.2, 3.2), (1.7, .5, 9.8, 3.0), (3.2, .7, 8.2, 2.8))):
@@ -558,7 +558,7 @@ def s_undercut(H):                                   # shaved sides, a long top 
         H.lock([V(s * 3.0, -7.9, -4.0), V(s * 4.5, -8.9, -3.2), V(s * 5.0, -8.2, -.6), V(s * 5.1, -6.8, 2.2), V(s * 4.8, -5.8, 4.2)], 2.4, .9, 0, 9, bulge=.4)
 
 
-@style("none", "buzz", 89)
+@style("none", 89)
 def s_mohawk(H):                                     # shaved, with one tall ridge
     H.hairline(36, 4, -20)
     H.cap = None
@@ -571,7 +571,7 @@ def s_mohawk(H):                                     # shaved, with one tall rid
                    base=1, bulge=.15, up=(x, 0, 0))
 
 
-@style("none", "short", 97)
+@style("none", 97)
 def s_slick_back(H):                                 # combed flat back, the ends kicking at the nape
     H.hairline(47, 10, -24, 1)
     for i, x in enumerate((-3.9, -2.4, -.8, .8, 2.4, 3.9)):
@@ -584,7 +584,7 @@ def s_slick_back(H):                                 # combed flat back, the end
     nape(H, .4, .8, False, False)
 
 
-@style("none", "messy", 101, shards=0)
+@style("none", 101, shards=0)
 def s_curly(H):                                      # a head of loose curls
     H.hairline(43, -2, -30)
     n = 0
@@ -616,7 +616,7 @@ def curl(H, a, e, r, dark, lift=.55, w=1.75, seg=9):
     H.lock(pts, w, w * .43, 1 if dark else 0, seg, .35, .25, base=.7, split=False, up=o)
 
 
-@style("level", "ponytail", 103)
+@style("level", 103)
 def s_twin_tails(H):                                 # two long tails, tied at the sides
     H.hairline(46, 0, -26, 0)
     for s in SIDES:
@@ -627,7 +627,7 @@ def s_twin_tails(H):                                 # two long tails, tied at t
         tail(H, knot + V(s * .3, 0, .1), (s, -.35, .25), 12.5, 2.3, 5, .9, .42, steps=7, clear=2.4)
 
 
-@style("short", "spiky", 105)
+@style("short", 105)
 def s_flame_spikes(H):                               # standing straight up, like a fire
     H.hairline(46, 12, -24)
     nape(H, .4, .4, False, True)
@@ -644,7 +644,7 @@ def s_flame_spikes(H):                               # standing straight up, lik
                    bulge=.18, up=p * V(1, 0, 1) + V(0, 0, -.01))
 
 
-@style("tossed", "swept", 49)
+@style("tossed", 49)
 def s_windswept(H):                                  # everything thrown up and to one side
     H.hairline(46, 14, -24)
     nape(H, .4, .4, True, True)
@@ -660,7 +660,7 @@ def s_windswept(H):                                  # everything thrown up and 
         H.lock([p, p + V(dx * .35, dy * .55, dz * .4), p + V(dx, dy, dz)], w, 1.6, 0, 7, base=1, bulge=.15, up=(-.7, -.2, -.7))
 
 
-@style("heavy", "messy", 107)
+@style("heavy", 107)
 def s_wolf_cut(H):                                   # choppy and full on top, thin ragged points down the neck
     H.hairline(46, -4, -36)
     for i, a in enumerate((92, 116, 140, 164, 188, -148, -124, -98)):
@@ -672,7 +672,7 @@ def s_wolf_cut(H):                                   # choppy and full on top, t
         spike(H, a, e, n, 3.2, .2, side, .5, 1.4, sink=-.4, bulge=.2)
 
 
-@style("short", "short", 109)
+@style("short", 109)
 def s_mullet(H):                                     # short in front and at the sides, long behind
     H.hairline(46, 12, -34)
     for i, a in enumerate((118, 138, 158, 178, -162, -142, -122)):
@@ -684,7 +684,7 @@ def s_mullet(H):                                     # short in front and at the
     row(H, (25, 62, 98, 134, 170, -152, -116, -80, -42), 82, 34, 3.1, 1.1, (0, 0, 1), .9, 1.1, jitter=.4)
 
 
-@style("parted", "short", 113)
+@style("parted", 113)
 def s_parted(H):                                     # a neat parting, short behind
     H.hairline(48, 8, -22)
     for x, j in zip((-4.0, -2.0, 0, 2.0, 4.0), (0, .4, .2, .5, .1)):
@@ -694,7 +694,7 @@ def s_parted(H):                                     # a neat parting, short beh
         H.lock([S(-14 if abs(a) < 90 else a, 84, .1), S(a, 70, .8), S(a2, 40, .8)], 3.1, .9, 0, 6, bulge=.45)
 
 
-@style("none", "buzz", 127)
+@style("none", 127)
 def s_side_shave(H):                                 # shaved on their right, the rest falling to the left
     H.hairline(46, 10, -24)
     H.scalp["line"] = H.line(38, 4, -24)
@@ -705,7 +705,7 @@ def s_side_shave(H):                                 # shaved on their right, th
         H.lock([S(a, 60, .05), S((a + a2) / 2 if abs(a) < 90 else 180, 82, 1.1), S(a2, 58, 1.5), S(a2 + 5, e, 1.6)], 3.0, 1.1, 0, 8, bulge=.42, base=.85)
 
 
-@style("none", "buzz", 131)
+@style("none", 131)
 def s_faux_hawk(H):                                  # short sides, the middle brushed up to a point
     H.hairline(46, 40, 30, 1, .0, shaved=(37, 6, -22))
     row(H, (62, 84, 106, 128, 150, 172, -62, -84, -106, -128, -150, -172), 58, 16, 2.7, .7, (1, 0), .45, .25, split=False)
@@ -718,7 +718,7 @@ def s_faux_hawk(H):                                  # short sides, the middle b
         H.lock([p, p + V(0, -.2, n * .5), p + V(0, .4, n)], 2.8, 1.2, 1, 6, base=1, bulge=.15, up=UP)
 
 
-@style("curtain", "ponytail", 137)
+@style("curtain", 137)
 def s_twin_braids(H):                                # two plaits brought forward over the shoulders
     H.hairline(48, -8, -30, 0)
     for s in SIDES:
@@ -728,7 +728,7 @@ def s_twin_braids(H):                                # two plaits brought forwar
         braid(H, [knot, V(s * 5.3, .4, -.8), V(s * 4.4, 2.6, -3.0), V(s * 4.0, 6.0, -3.2), V(s * 3.8, 9.0, -3.1)], 2.0, 8, .8)
 
 
-@style("swept_right", "ponytail", 139)
+@style("swept_right", 139)
 def s_side_braid(H):                                 # one loose plait over their left shoulder
     H.hairline(48, -6, -32, 0)
     knot = V(4.7, -1.4, 1.8)
@@ -743,7 +743,7 @@ def across(H, knot):
         H.lock([S(a, e, .05), S((a - 180) / 2 - 6, (e + e1) / 2, .7), S(178, e1, .8), S(146, (e1 - 6) * .7, .7), knot], 2.7, .85, i % 2, 10, .42, .25, base=.7)
 
 
-@style("curtain", "long", 149)
+@style("curtain", 149)
 def s_curtain(H):                                    # parted in the middle, to the jaw
     H.hairline(48, -10, -32)
     for i, x in enumerate((-4.2, -2.1, 0, 2.1, 4.2)):
@@ -754,7 +754,7 @@ def s_curtain(H):                                    # parted in the middle, to 
     crown(H, (-150, -100, -50, 50, 100, 150), 52)
 
 
-@style("parted", "ponytail", 151)
+@style("parted", 151)
 def s_side_ponytail(H):                              # gathered over their left ear
     H.hairline(48, -4, -30, 0)
     knot = V(4.9, -5.2, 2.2)
@@ -764,7 +764,7 @@ def s_side_ponytail(H):                              # gathered over their left 
     tail(H, knot + V(.2, 0, .1), (1, -.15, .1), 10.5, 2.5, 6, 1.0, .5, clear=1.6)
 
 
-@style("wisps", "spiky", 49)
+@style("wisps", 49)
 def s_spiky_tail(H):                                 # pulled back tight into a tail that bursts open
     H.hairline(52, 0, -26, 0)
     knot = V(0, -8.9, 3.2)
@@ -782,7 +782,7 @@ def s_spiky_tail(H):                                 # pulled back tight into a 
     H.lock([c, c + V(0, -1.4, 2.2), c + V(0, -1.2, 4.6)], 2.4, 1.2, 0, 6, base=.6, bulge=.45, up=UP, swing=.35, pivot=c)
 
 
-@style("curtain", "long", 157)
+@style("curtain", 157)
 def s_half_up(H):                                    # long, with the top half tied back
     H.hairline(48, -14, -40)
     back_hair(H, 9.6, w=3.2)
@@ -794,7 +794,7 @@ def s_half_up(H):                                    # long, with the top half t
     tail(H, knot, (0, -.3, 1), 8.0, 2.2, 5, .8, .6, clear=4.6)
 
 
-@style("none", "messy", 163, shards=0)
+@style("none", 163, shards=0)
 def s_puff(H):                                       # a big round cloud of curls
     H.hairline(42, -2, -28, 1, 1.0)
     for ring, (e, n, r) in enumerate(((84, 4, 1.7), (60, 9, 1.75), (36, 12, 1.75), (12, 12, 1.7), (-14, 9, 1.55))):
@@ -808,7 +808,7 @@ def s_puff(H):                                       # a big round cloud of curl
         curl(H, a, 40, 1.45, False, 1.0, 1.9, 8)
 
 
-@style("none", "messy", 167, shards=0)
+@style("none", 167, shards=0)
 def s_locs(H):                                       # thick ropes to the shoulders
     H.hairline(46, 0, -34)
     for e0, e1, angles, y in ((40, -20, (76, 96, 116, 136, 156, 176, -164, -144, -124, -104, -84), 3.2), (74, 20, (62, 88, 114, 140, 166, -168, -142, -116, -90, -64), 1.6)):
@@ -827,7 +827,7 @@ def drop(p, y):
     return V(p[0], y, max(p[2], 2.7) if p[2] > 1.2 else p[2])
 
 
-@style("none", "messy", 173, shards=0)
+@style("none", 173, shards=0)
 def s_locs_tied(H):                                  # the same ropes gathered behind
     H.hairline(48, 0, -30, 0)
     knot = V(0, -6.2, 5.2)
@@ -843,7 +843,7 @@ def s_locs_tied(H):                                  # the same ropes gathered b
         loc(H, line[::2], i % 2, .95, knot)
 
 
-@style("strands", "long", 179)
+@style("strands", 179)
 def s_ronin(H):                                      # loose at the front, tied once low on the back
     H.hairline(47, -10, -36)
     knot = V(0, .9, 3.7)
@@ -859,7 +859,7 @@ def s_ronin(H):                                      # loose at the front, tied 
         H.lock([S(s * 88, 20, .4), S(s * 88, -20, .9), V(s * 5.3, y + 1.4, .6)], 1.9, .7, 1, 7)
 
 
-@style("tossed", "short", 181)
+@style("tossed", 181)
 def s_rat_tail(H):                                   # short all over, one thin tail left to grow
     s_short(H)
     H.hairline(46, 14, -24)
@@ -868,7 +868,7 @@ def s_rat_tail(H):                                   # short all over, one thin 
     tail(H, p, (0, .8, .5), 9.0, 1.5, 3, .35, .4)
 
 
-@style("spikes", "spiky", 191)
+@style("spikes", 191)
 def s_spiky_long(H):                                 # a spiked crown and a heavy spiked fall to the waist
     H.hairline(45, -4, -38)
     for r, (e, out, down, w) in reversed(list(enumerate(((36, 3.2, 6.4, 3.4), (8, 3.2, 10.0, 3.6), (-20, 2.4, 13.2, 3.4))))):
@@ -885,7 +885,7 @@ def s_spiky_long(H):                                 # a spiked crown and a heav
         H.lock([S(s * 70, 50, .1), S(s * 78, 10, 1.3), S(s * 76, -30, 1.2), V(s * 5.4, 2.4, -.8)], 2.8, 1.1, 1, 9)
 
 
-@style("curtain", "long", 193)
+@style("curtain", 193)
 def s_wave(H):                                       # long, in slow waves
     H.hairline(47, -14, -40)
     back_hair(H, 11.0, w=3.1, wave=.75, tones=(0, 1, 0))
@@ -898,7 +898,7 @@ def s_wave(H):                                       # long, in slow waves
     crown(H, (-160, -110, -60, 60, 110, 160), 50, 3.3)
 
 
-@style("spikes", "spiky", 197, shards=.35)
+@style("spikes", 197, shards=.35)
 def s_porcupine(H):                                  # short sharp points all over, like quills
     H.hairline(45, 2, -26)
     for ring, (e, n, length) in enumerate(((-22, 9, 2.4), (-4, 13, 3.0), (16, 14, 3.4), (38, 13, 3.6), (60, 9, 3.9), (82, 4, 4.2))):
@@ -910,7 +910,7 @@ def s_porcupine(H):                                  # short sharp points all ov
             spike(H, a, e + (H.rng.random() - .5) * 8, length * (.85 + .3 * H.rng.random()), 3.0, -.3 if e > 0 else .5, 0, .35, 1.3, 1 if (i + ring) % 3 == 1 else 0, 5, sink=-.5)
 
 
-@style("parted", "short", 35)
+@style("parted", 35)
 def s_bob(H):                                        # chin length, parted, the tips flicked out
     H.hairline(48, -16, -34)
     for i, x in enumerate((-4.2, -2.1, 0, 2.1, 4.2)):
@@ -941,7 +941,7 @@ ALIASES = {
 
 def build(sid):
     """A style's data, its own fringe included."""
-    fn, fringe, scalp, seed, shards = STYLES[sid]
+    fn, fringe, seed, shards = STYLES[sid]
     H = Hair(sid, seed, shards)
     H.front = True
     H.shards = .9 if shards else 0
@@ -949,7 +949,7 @@ def build(sid):
     H.front, H.shards = False, shards
     fn(H)
     data = H.json()
-    data["part"], data["fringe"] = scalp, fringe
+    data["fringe"] = fringe
     return data
 
 
@@ -1046,7 +1046,7 @@ def main():
     for fid, data in fringes.items():
         write("hair/fringes/%s.json" % fid, data)
     for aid, (sid, fid) in ALIASES.items():
-        write("hair/styles/%s.json" % aid, {"id": aid, "style": sid, "fringe": fid, "part": built[sid]["part"]})
+        write("hair/styles/%s.json" % aid, {"id": aid, "style": sid, "fringe": fid})
         built[aid] = {**built[sid], "locks": [x for x in built[sid]["locks"] if not x.get("front")] + fringes[fid]["locks"]}
     icons([(built.get(o), 205 if "braid" in o or "tail" in o or "bun" in o and "twin" not in o else 28, 21, -4.4) for o in order],
           os.path.join(ASSETS, "textures/gui/hair_styles.png"))

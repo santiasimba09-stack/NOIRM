@@ -1,17 +1,40 @@
 package com.noirm.client;
 
 import com.noirm.creator.PlayerLook;
+import com.noirm.entity.NinjaLook;
+import com.noirm.entity.SparringNinja;
+import com.noirm.entity.VillageMerchant;
+import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 
 /**
- * The two body sliders of the creator ({@link PlayerLook.Dial#WIDTH}, {@link PlayerLook.Dial#MUSCLE}) on Steve's plain boxes: the torso
+ * How somebody is built. The two body sliders of the creator ({@link PlayerLook.Dial#WIDTH}, {@link PlayerLook.Dial#MUSCLE}) on Steve's plain boxes: the torso
  * narrower or wider, the arms and legs thinner or thicker, set apart to match (how strong a body is painted: {@code LookLayers}).
- * Armor still fits, it's drawn inflated around the same parts. Called once per model pose, after the animation.
+ * Ninja and villagers have a build of their own in their look ({@link NinjaLook}). Armor still fits, it's drawn inflated around the same parts. Called once per model pose, after the animation.
  */
 public final class BodyShape {
+    /** The builds of ninja and villagers by look key: (width + 5) << 8 | muscle + 5. */
+    private static final Object2IntOpenHashMap<String> BUILDS = new Object2IntOpenHashMap<>();
+    /** What a ninja's painted strength (0 to 3) does to the arms, as a slider's step. */
+    private static final int[] MUSCLE = {-2, 0, 2, 4};
+
     private BodyShape() {}
+
+    private static int build(String key) {
+        int known = BUILDS.getOrDefault(key, -1);
+        if (known >= 0) {
+            return known;
+        }
+        NinjaLook.Features f = NinjaLook.decode(key);
+        int build = (Integer.parseInt(f.or("width", "0")) + 5) << 8 | MUSCLE[Integer.parseInt(f.or("strength", "1"))] + 5;
+        if (BUILDS.size() > 512) {
+            BUILDS.clear();
+        }
+        BUILDS.put(key, build);
+        return build;
+    }
 
     public static void apply(HumanoidModel<?> model, LivingEntity entity) {
         int width = 0;
@@ -21,6 +44,13 @@ public final class BodyShape {
             if (look != null) {
                 width = look.dial(PlayerLook.Dial.WIDTH);
                 muscle = look.dial(PlayerLook.Dial.MUSCLE);
+            }
+        } else {
+            String key = entity instanceof SparringNinja ninja ? ninja.outfit() : entity instanceof VillageMerchant merchant ? VillageMerchantRenderer.lookKey(merchant) : "";
+            if (!key.isEmpty()) {
+                int build = build(key);
+                width = (build >> 8) - 5;
+                muscle = (build & 255) - 5;
             }
         }
         float torso = 1f + 0.020f * width + 0.010f * Math.max(0, muscle);

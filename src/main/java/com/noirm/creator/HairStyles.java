@@ -80,7 +80,7 @@ public final class HairStyles {
      * @param cap   the flat hair under the locks, or null (shaved)
      * @param scalp the hair painted on the skin
      */
-    public record Style(String id, String part, String fringe, Line cap, Line scalp, List<Lock> locks, boolean retired) {
+    public record Style(String id, String fringe, Line cap, Line scalp, List<Lock> locks, boolean retired) {
         public boolean hangs() {
             return locks.stream().anyMatch(l -> !l.front() && l.lowest() > 1.2f);
         }
@@ -165,22 +165,15 @@ public final class HairStyles {
         return out;
     }
 
-    /** The painted part under the 3D hair ({@code ninja/parts/scalp_<name>}), or null for bald. */
-    public static String scalp(String id) {
-        Style style = get(id);
-        return style == null ? null : style.part();
-    }
-
     /** Reads a style file; throws with a reason if it's missing or malformed. */
     public static Style read(String id) {
         JsonObject json = json(STYLES + id + ".json");
         String fringe = json.get("fringe").getAsString();
-        String part = json.get("part").getAsString();
         if (json.has("style")) { // a retired style: another one, with a fringe of its own
             Style now = read(json.get("style").getAsString());
-            return new Style(json.get("id").getAsString(), part, fringe, now.cap(), now.scalp(), List.copyOf(dressed(now, fringe)), true);
+            return new Style(json.get("id").getAsString(), fringe, now.cap(), now.scalp(), List.copyOf(dressed(now, fringe)), true);
         }
-        return new Style(json.get("id").getAsString(), part, fringe, line(json, "cap"), line(json, "scalp"), locks(json), false);
+        return new Style(json.get("id").getAsString(), fringe, line(json, "cap"), line(json, "scalp"), locks(json), false);
     }
 
     /** Reads a fringe file. */
@@ -270,7 +263,7 @@ public final class HairStyles {
                 out.add("a hairline needs 24 angles");
             }
         }
-        if (style.scalp() == null || style.part() == null || style.part().isEmpty()) {
+        if (style.scalp() == null) {
             out.add(style.id() + ": nothing painted on the scalp");
         }
         out.addAll(problems(style.id(), style.locks()));

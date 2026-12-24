@@ -226,7 +226,8 @@ public final class ClanPeople {
 
     private static boolean young(String look) {
         com.noirm.entity.NinjaLook.Features f = com.noirm.entity.NinjaLook.decode(look);
-        return List.of("hime", "short", "messy", "bun", "braid", "bowl", "duck").contains(f.get("hair_style")) && f.get("accessory").equals("none");
+        return List.of("hime", "short", "messy", "bun", "braid", "bowl", "duck").contains(f.get("hair_style"))
+                && f.get("accessory").equals("none") && f.or("beard", "none").equals("none") && !f.or("age", "adult").equals("older");
     }
 
     /** The nearest dry ground to {@code pos} with room to sit round a fire, or whatever the surface is there. */

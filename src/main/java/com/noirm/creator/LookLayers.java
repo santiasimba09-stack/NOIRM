@@ -157,7 +157,10 @@ public final class LookLayers {
         out.hairColor = f.color("hair_color");
         out.hair = f.get("hair_style");
         out.fringe = f.or("fringe", "own");
-        out.skin("head_" + f.or("jaw", "soft")).skin("body_m" + f.or("strength", "1"));
+        out.skin("head_" + f.or("jaw", "soft")).skin("body_" + (f.get("frame").equals("feminine") ? "f" : "m") + f.or("strength", "1"));
+        if (!f.or("scruff", "none").equals("none")) {
+            out.raw("weather_" + f.get("scruff"));
+        }
         String mark = f.get("mark");
         if (mark.startsWith("scar_")) {
             scar(out, mark.substring(5), false);

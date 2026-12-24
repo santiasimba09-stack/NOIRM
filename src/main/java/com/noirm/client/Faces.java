@@ -1,5 +1,6 @@
 package com.noirm.client;
 
+import com.noirm.client.anim.HumanoidAnimator;
 import com.noirm.creator.FacePaint.Kind;
 import com.noirm.creator.FacePaint.Mood;
 import com.noirm.creator.FacePaint.Mouth;
@@ -27,6 +28,36 @@ public final class Faces {
 
     private static final Int2LongOpenHashMap SWUNG = new Int2LongOpenHashMap();
     private static final Int2ObjectOpenHashMap<Saying> SAYING = new Int2ObjectOpenHashMap<>();
+
+    /** From this many ticks a blow is a heavy one. */
+    private static final float HEAVY = 18f;
+
+    /** What a move is, to a face. */
+    private enum Act { NOTHING, BLOW, SEALS, CALL, STILL, THROWN }
+
+    /** Moves that are no blow, by how their animation's name begins. */
+    private static Act act(String move) {
+        if (move.startsWith("seals_") || move.equals("cast_seals")) {
+            return Act.SEALS;
+        }
+        if (move.equals("cast_release") || move.equals("power_up")) {
+            return Act.CALL;
+        }
+        if (move.startsWith("meditate") || move.equals("rinne_sit") || move.equals("rinne_pray")) {
+            return Act.STILL;
+        }
+        if (move.startsWith("hit_")) {
+            return Act.THROWN;
+        }
+        if (move.startsWith("rinne_")) {
+            return switch (move) {
+                case "rinne_push", "rinne_pull", "rinne_great", "rinne_cannon", "rinne_beam", "rinne_volley", "rinne_star_falls", "rinne_call" -> Act.CALL;
+                default -> Act.NOTHING;
+            };
+        }
+        return move.startsWith("dodge_") || move.startsWith("evade_") || move.endsWith("_roll") || move.startsWith("form_") || move.startsWith("guard_")
+                || move.equals("caged_bird_hand") ? Act.NOTHING : Act.BLOW;
+    }
 
     private record Saying(Mouth mouth, long from, long until) {}
 
@@ -84,13 +115,32 @@ public final class Faces {
             }
             SWUNG.put(id, now);
         }
+        HumanoidAnimator.Doing doing = HumanoidAnimator.doing(entity);
+        Act act = doing == null ? Act.NOTHING : act(doing.move());
+        if (act == Act.BLOW || act == Act.CALL) {
+            SWUNG.put(id, now);
+        }
         long since = now - SWUNG.get(id);
         boolean fighting = since < HOT || entity instanceof Mob mob && mob.isAggressive();
 
         float lids = blink(id, entity.tickCount + partialTick);
         float brow = fighting ? 0.5f : 0f;
         Mouth mouth = Mouth.REST;
-        if (since < 5) {
+        if (act == Act.STILL) {
+            return new Mood(0f, 0, 0, 0f, 0f, Mouth.REST, right, left);
+        } else if (act == Act.SEALS) {
+            brow = 0.4f;
+        } else if (act == Act.CALL) {
+            brow = 0.7f;
+            mouth = doing.ticks() < Math.min(16f, doing.lasts()) ? Mouth.SHOUT : Mouth.REST;
+        } else if (act == Act.THROWN) {
+            mouth = Mouth.HURT;
+            lids = Math.min(lids, 0.5f);
+        } else if (act == Act.BLOW && doing.ticks() < doing.lasts() * 0.75f) {
+            // a long blow is shouted as it lands, a short one only takes set teeth
+            mouth = doing.lasts() >= HEAVY && doing.ticks() > doing.lasts() * 0.25f ? Mouth.SHOUT : Mouth.GRIT;
+            brow = 0.9f;
+        } else if (doing == null && since < 5) {
             mouth = Mouth.GRIT;
             brow = 0.9f;
         }

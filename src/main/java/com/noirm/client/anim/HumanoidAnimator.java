@@ -189,6 +189,10 @@ public final class HumanoidAnimator {
         state.partsValid = true;
     }
 
+    private static String pathOf(String animation) {
+        return animation.substring(animation.indexOf(':') + 1);
+    }
+
     /** The last final pose of the parts (null if never animated), e.g. for first-person arms. */
     public static SkeletonPose lastParts(LivingEntity entity) {
         State state = STATES.get(entity);
@@ -199,6 +203,16 @@ public final class HumanoidAnimator {
     public static float actionWeight(LivingEntity entity) {
         State state = STATES.get(entity);
         return state == null ? 0f : Math.max(state.currentWeight, state.previousWeight);
+    }
+
+    /** The move somebody is in: its animation's path ("cast_release", "axe_kick"), the ticks since it began and how long it lasts. */
+    public record Doing(String move, float ticks, float lasts) {}
+
+    /** What somebody's body is doing right now, or null when it plays no move. */
+    public static Doing doing(LivingEntity entity) {
+        State state = STATES.get(entity);
+        return state == null || state.current == null || state.current.id == null ? null
+                : new Doing(state.current.id, state.clock - state.current.start, state.current.duration);
     }
 
     /** True while a move the server started on this player is still playing (by game time). */
@@ -239,6 +253,8 @@ public final class HumanoidAnimator {
         float blendIn = -1f; // > 0: this play fades in over that many ticks (a copied move), over the animation's own
         float releasedWeight = -1f;
         float releasedAt;
+        /** The animation's path. */
+        String id;
         /** What somebody else does to this body (its soul drawn out of its head): the plain stagger gives way to it. */
         boolean held;
 
@@ -533,6 +549,7 @@ public final class HumanoidAnimator {
                 KeyframeAnimation animation = NpcAnimations.get(ResourceLocation.tryParse(running.id));
                 if (animation != null && elapsed >= 0 && elapsed < running.ticks) {
                     state.current = new Playing(animation, clock - elapsed, running.ticks);
+                    state.current.id = pathOf(running.id);
                 }
             }
         } else if (in.seq() != state.seq) {
@@ -545,6 +562,7 @@ public final class HumanoidAnimator {
                     state.previous = state.current;
                 }
                 state.current = new Playing(animation, clock, in.actionTicks());
+                state.current.id = pathOf(in.action());
                 state.current.held = in.action().endsWith(":rinne_held");
                 int blend = 0;
                 if (entity instanceof SparringNinja ninja) {

@@ -315,6 +315,40 @@ public final class CreatorGameTests {
         helper.succeed();
     }
 
+    /** Ninja differ: many hairstyles, men and women, beards on men only, builds; whoever is known keeps their first features; a clan keeps its traits. */
+    @GameTest(template = "empty", batch = "noirm_creator")
+    public static void ninjaLooksVary(GameTestHelper helper) {
+        RandomSource random = RandomSource.create(11);
+        java.util.Set<String> hair = new java.util.HashSet<>();
+        java.util.Set<String> faces = new java.util.HashSet<>();
+        int women = 0;
+        int beards = 0;
+        for (int i = 0; i < 600; i++) {
+            com.noirm.entity.NinjaLook.Features f = com.noirm.entity.NinjaLook.decode(com.noirm.entity.NinjaLook.key("generic", random.nextLong() >>> 16));
+            boolean woman = f.get("frame").equals("feminine");
+            boolean beard = !f.get("beard").equals("none");
+            women += woman ? 1 : 0;
+            beards += beard ? 1 : 0;
+            helper.assertTrue(!beard || !woman && !f.get("age").equals("young"), "beards are for grown men");
+            hair.add(f.get("hair_style"));
+            faces.add(f.get("jaw") + f.get("eyes") + f.get("brows") + f.get("nose") + f.get("mouth"));
+        }
+        helper.assertTrue(hair.size() >= 40, "hairstyles among 600 ninja: " + hair.size());
+        helper.assertTrue(faces.size() >= 450, "different faces among 600 ninja: " + faces.size());
+        helper.assertTrue(women > 120 && women < 360 && beards > 40, "women " + women + ", beards " + beards);
+        // the first features never change: who is in a world already stays that person
+        com.noirm.entity.NinjaLook.Features known = com.noirm.entity.NinjaLook.decode("uchiha:5f3a9c21");
+        helper.assertTrue((known.get("skin") + known.get("eye_color") + known.get("shirt") + known.get("mark")).equals("#e0ac84#1e1a1fturtleneckscar_eye"), "a known Uchiha: " + known.values());
+        for (int i = 0; i < 60; i++) {
+            long seed = random.nextLong() >>> 16;
+            helper.assertTrue(Integer.parseInt(com.noirm.entity.NinjaLook.decode(com.noirm.entity.NinjaLook.key("akimichi", seed)).get("width")) >= 3, "Akimichi are wide");
+            helper.assertTrue(com.noirm.entity.NinjaLook.decode(com.noirm.entity.NinjaLook.key("might", seed)).get("brows").equals("bushy"), "Might have those brows");
+            helper.assertTrue(com.noirm.entity.NinjaLook.decode(com.noirm.entity.NinjaLook.key("toad_sage", seed)).values()
+                    .equals(com.noirm.entity.NinjaLook.decode("toad_sage:1").values()), "a named one always looks the same");
+        }
+        helper.succeed();
+    }
+
     /** A PNG's width and height from its header, or null if the file is missing. */
     private static int[] pngSize(String resource) {
         try (java.io.InputStream in = CreatorGameTests.class.getResourceAsStream(resource)) {

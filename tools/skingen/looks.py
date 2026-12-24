@@ -1,12 +1,13 @@
-"""Python twin of com.noirm.entity.NinjaLook (decode) and client/NinjaSkins (compose).
-
-Only used for previews: the game does the same thing in Java. Keep the two in step:
-same SplitMix64, same field order, same layer order, same tint rule.
+"""A body to hang clothes on, for the sheets the gear generators draw (tools/gear/): a ninja's first features as
+com.noirm.entity.NinjaLook picks them, on the painted parts of gen_look.py, without a face or hair. Only for those sheets.
 """
 import json
 import os
 
-from pixlib import Canvas, hx, tint
+import numpy as np
+from PIL import Image
+
+from pixlib import Canvas, hx
 
 M64 = (1 << 64) - 1
 GOLDEN = 0x9E3779B97F4A7C15
@@ -62,87 +63,52 @@ def decode(key, looks):
     return f
 
 
-def load_looks(parts_dir):
-    with open(os.path.join(parts_dir, "looks.json")) as fh:
+def load_looks(assets):
+    with open(os.path.join(assets, "ninja/looks.json")) as fh:
         return json.load(fh)
 
 
-_PARTS = {}
+def cloth(colour):
+    """The six tones of a cloth colour (com.noirm.creator.Tones: light, base, shade, dark, line, ink), close enough for a sheet."""
+    c = np.array(hx(colour), np.float32)
+    return [c * 0.75 + 60, c, c * 0.68, c * 0.4, c * 0.14, c * 0.06 + 6]
 
 
-def part(parts_dir, name):
-    path = os.path.join(parts_dir, name + ".png")
-    if path not in _PARTS:
-        _PARTS[path] = Canvas.load(path) if os.path.exists(path) else None
-    return _PARTS[path]
+def skin_tones(colour):
+    r, g, b = (v / 255 for v in hx(colour))
+    luma = r * .299 + g * .587 + b * .114
+    return [np.array(t, np.float32) * 255 for t in (
+        (r * .5 + .5, g * .5 + .47, b * .5 + .44), (r, g, b), (r * (.58 + .27 * luma), g * (.56 + .18 * luma), b * (.53 + .17 * luma)),
+        (r * (.31 + .285 * luma), g * (.31 + .14 * luma), b * .41), (r * (.135 + .125 * luma), g * .138, b * .165), (.106, .063, .094))]
 
 
-def scalp_of(style):
-    """The painted scalp part under a 3D hair style (assets/noirm/hair/styles/<style>.json), or None."""
-    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..",
-                        "src/main/resources/assets/noirm/hair/styles", style + ".json")
-    if not os.path.exists(path):
-        return None
-    import json
-    with open(path) as fh:
-        return json.load(fh).get("scalp")
-
-
-def layers(f, looks):
-    """(part name, tint colour or None) in drawing order."""
-    out = [("skin", f["skin"])]
-    if f["mark"] != "none":
-        out.append(("mark_" + f["mark"], None))
-    out.append(("shirt_" + f["shirt"], f["shirt_color"]))
-    out.append(("pants_" + f["pants"], f["pants_color"]))
-    wraps = int(f["wraps"])
-    if wraps & 1:
-        out.append(("leg_wraps", None))
-    if wraps & 2:
-        out.append(("arm_wraps", None))
-    out.append(("sandals", None))
-    out.append(("iris_" + f["eyes"], f["eye_color"]))  # the iris sits under the eye (lids, lashes, shine)
-    out.append(("eyes_" + f["eyes"], None))
-    out.append(("brows_" + f["brows"], f["hair_color"]))
-    scalp = scalp_of(f["hair_style"])   # the 3D hair itself is drawn in game (client/HairLayer)
-    if scalp:
-        out.append(("scalp_" + scalp, f["hair_color"]))
-    if f["accessory"] != "none":
-        tinted = f["accessory"] in looks["tinted_accessories"]
-        out.append(("acc_" + f["accessory"], f["accessory_color"] if tinted else None))
+def layers(f):
+    """(part, tones or None) from the skin up. No face and no hair: those the game draws (FacePaint, HairLayer)."""
+    skin = skin_tones(f["skin"])
+    out = [("head_soft", skin), ("body_m1", skin), ("shirt_" + f["shirt"], cloth(f["shirt_color"])), ("pants_" + f["pants"], cloth(f["pants_color"])), ("sandals", None)]
+    if f["accessory"] == "mask":
+        out.append(("acc_mask", cloth(f["accessory_color"])))
     return out
 
 
-def compose_array(f, looks, parts_dir):
-    """The composed skin as an RGBA numpy array, at the parts' resolution (256x256 for 4x parts)."""
-    import numpy as np
-    out = None
-    for name, colour in layers(f, looks):
-        src = part(parts_dir, name)
-        if src is None:
+def compose(f, looks, assets):
+    """The clothes a look wears on its bare body, as a pixlib Canvas four times Minecraft's size (what the gear sheets are drawn at)."""
+    out = np.zeros((256, 256, 4), np.float32)
+    for name, tones in layers(f):
+        path = os.path.join(assets, "textures/entity/look", name + ".png")
+        if not os.path.exists(path):
             continue
-        p = np.array(src.px, np.float32)  # rows of (r, g, b, a)
-        if out is None:
-            out = np.zeros_like(p)
-        if colour:
-            c = np.array(hx(colour), np.float32)
-            k = (p[..., 0:1] - 128) / 40.0
-            rgb = np.where(k >= 0, np.minimum(255, np.floor(c * (1 + 0.13 * k) + 14 * k)),
-                           np.maximum(0, np.floor(c * (1 + 0.2 * k))))
-        else:
-            rgb = p[..., :3]
-        sa = p[..., 3:4] / 255.0
-        da = out[..., 3:4] / 255.0
-        oa = sa + da * (1 - sa)
-        safe = np.where(oa > 0, oa, 1)
-        out[..., :3] = np.where(oa > 0, (rgb * sa + out[..., :3] * da * (1 - sa)) / safe, out[..., :3])
-        out[..., 3:4] = oa * 255
-    return np.clip(out, 0, 255).astype(np.uint8)
-
-
-def compose(f, looks, parts_dir):
-    """The composed skin as a pixlib Canvas (same size as the parts)."""
-    arr = compose_array(f, looks, parts_dir)
-    cv = Canvas(arr.shape[1], arr.shape[0])
+        p = np.array(Image.open(path).convert("RGBA").resize((256, 256), Image.BOX), np.float32)
+        rgb = p[..., :3]
+        if tones:
+            t = np.clip(5 - p[..., 0] / 51.0, 0, 5)  # white is the light, black the ink
+            i = np.minimum(t.astype(int), 4)
+            table = np.array(tones, np.float32)
+            rgb = table[i] + (table[i + 1] - table[i]) * (t - i)[..., None]
+        a = p[..., 3:4] / 255
+        out[..., :3] = out[..., :3] * (1 - a) + rgb * a
+        out[..., 3:4] = np.maximum(out[..., 3:4], p[..., 3:4])
+    arr = np.clip(out, 0, 255).astype(np.uint8)
+    cv = Canvas(256, 256)
     cv.px = [[tuple(int(v) for v in px) for px in row] for row in arr]
     return cv

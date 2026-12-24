@@ -20,6 +20,7 @@ final class BendBox extends ModelPart.Cube {
     private static final float[] ROWS = {0f, 4f, 5f, 6f, 7f, 8f, 12f};
     private static final float[] FOLLOWS = {0f, 0f, 0.156f, 0.5f, 0.844f, 1f, 1f};
     private static final float MIDDLE = 6f;
+    private static final int MIDDLE_ROW = 3;
 
     private final ModelPart joint;
     /** The top bends (a torso), not the bottom. */
@@ -33,6 +34,9 @@ final class BendBox extends ModelPart.Cube {
     private final float[] us;
     private final float[] vs = new float[ROWS.length];
     private final float[] lid;
+    /** Along the joint's middle, for the bend being drawn. */
+    private float midSin;
+    private float midCos;
     private static final Vector3f POS = new Vector3f();
     private static final Vector3f NRM = new Vector3f();
 
@@ -70,6 +74,8 @@ final class BendBox extends ModelPart.Cube {
         Matrix4f pose = at.pose();
         Matrix3f normal = at.normal();
         float bend = joint.xRot;
+        midSin = Mth.sin(bend / 2f);
+        midCos = Mth.cos(bend / 2f);
         int n = ROWS.length;
         boolean bent = Math.abs(bend) > 1e-3f;
         float side = x[0] < x[1] ? 1f : -1f; // a mirrored box is wound the other way
@@ -105,10 +111,10 @@ final class BendBox extends ModelPart.Cube {
     private void quad(VertexConsumer out, Matrix4f pose, Matrix3f normal, float nx, float ny, float nz, float xa, float xb, float za, float zb, int i, int j,
                       float s0, float c0, float s1, float c1, float ua, float ub, int light, int overlay, float r, float g, float b, float a) {
         normal.transform(nx, ny, nz, NRM);
-        corner(out, pose, xa, y[i], za, s0, c0, ua, vs[i], light, overlay, r, g, b, a);
-        corner(out, pose, xb, y[i], zb, s0, c0, ub, vs[i], light, overlay, r, g, b, a);
-        corner(out, pose, xb, y[j], zb, s1, c1, ub, vs[j], light, overlay, r, g, b, a);
-        corner(out, pose, xa, y[j], za, s1, c1, ua, vs[j], light, overlay, r, g, b, a);
+        corner(out, pose, i, xa, za, s0, c0, ua, vs[i], light, overlay, r, g, b, a);
+        corner(out, pose, i, xb, zb, s0, c0, ub, vs[i], light, overlay, r, g, b, a);
+        corner(out, pose, j, xb, zb, s1, c1, ub, vs[j], light, overlay, r, g, b, a);
+        corner(out, pose, j, xa, za, s1, c1, ua, vs[j], light, overlay, r, g, b, a);
     }
 
     /** The top or the bottom. */
@@ -119,16 +125,24 @@ final class BendBox extends ModelPart.Cube {
         boolean top = up < 0f;
         float z0 = top ? z[1] : z[0], z1 = top ? z[0] : z[1];
         float v0 = top ? lid[3] : lid[4], v1 = top ? lid[4] : lid[3];
-        corner(out, pose, x[1], y[row], z0, s, c, ua, v0, light, overlay, r, g, b, a);
-        corner(out, pose, x[0], y[row], z0, s, c, ub, v0, light, overlay, r, g, b, a);
-        corner(out, pose, x[0], y[row], z1, s, c, ub, v1, light, overlay, r, g, b, a);
-        corner(out, pose, x[1], y[row], z1, s, c, ua, v1, light, overlay, r, g, b, a);
+        corner(out, pose, row, x[1], z0, s, c, ua, v0, light, overlay, r, g, b, a);
+        corner(out, pose, row, x[0], z0, s, c, ub, v0, light, overlay, r, g, b, a);
+        corner(out, pose, row, x[0], z1, s, c, ub, v1, light, overlay, r, g, b, a);
+        corner(out, pose, row, x[1], z1, s, c, ua, v1, light, overlay, r, g, b, a);
     }
 
-    private void corner(VertexConsumer out, Matrix4f pose, float px, float py, float pz, float s, float c, float u, float v, int light, int overlay,
+    private void corner(VertexConsumer out, Matrix4f pose, int row, float px, float pz, float s, float c, float u, float v, int light, int overlay,
                         float r, float g, float b, float a) {
-        float dy = py - middle;
-        pose.transformPosition(px, middle + dy * c - pz * s, dy * s + pz * c, POS);
+        float dy = y[row] - middle;
+        float py = dy * c - pz * s;
+        float qz = dy * s + pz * c;
+        // in the crook of the joint neither half goes past the line between them
+        float past = py * midCos + qz * midSin;
+        if (row < MIDDLE_ROW ? past > 0f : past < 0f) {
+            py -= past * midCos;
+            qz -= past * midSin;
+        }
+        pose.transformPosition(px, middle + py, qz, POS);
         out.vertex(POS.x(), POS.y(), POS.z(), r, g, b, a, u, v, overlay, light, NRM.x(), NRM.y(), NRM.z());
     }
 }

@@ -45,8 +45,6 @@ public final class HairGameTests {
             helper.assertTrue(style.id().equals(id), id + " names itself");
             List<String> problems = HairStyles.problems(style);
             helper.assertTrue(problems.isEmpty(), id + ": " + problems);
-            int[] size = png("/assets/noirm/textures/entity/ninja/parts/scalp_" + style.scalp() + ".png");
-            helper.assertTrue(size != null && size[0] == 256, id + ": its scalp part is an HD skin part");
         }
         helper.assertTrue(HairStyles.get("none") == null && HairStyles.get("no_such_style") == null, "no style for none/unknown");
         // long styles really hang; short ones don't
@@ -179,7 +177,7 @@ public final class HairGameTests {
     @GameTest(template = "empty", batch = "noirm_hair")
     public static void clansKeepTheirHair(GameTestHelper helper) {
         JsonObject clans;
-        try (InputStream in = HairGameTests.class.getResourceAsStream("/assets/noirm/textures/entity/ninja/parts/looks.json")) {
+        try (InputStream in = HairGameTests.class.getResourceAsStream("/assets/noirm/ninja/looks.json")) {
             clans = JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8)).getAsJsonObject().getAsJsonObject("clans");
         } catch (Exception e) {
             throw new IllegalStateException(e);
