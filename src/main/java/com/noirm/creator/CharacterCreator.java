@@ -113,9 +113,15 @@ public final class CharacterCreator {
         creator.resetOriginRerolls();
         rollBirth(player, creator); // what the body is (docs/WAVE_GENETICS.md G1)
         creator.resetBirthRerolls();
+        newLife(player, creator);
         creator.setMode(CreatorData.Mode.FIRST_JOIN);
         creator.hold(player.getX(), player.getY(), player.getZ());
         sendState(player, data);
+    }
+
+    /** Another life: other moments to grow up through. */
+    private static void newLife(ServerPlayer player, CreatorData creator) {
+        creator.setMoments(Childhood.roll(player.getRandom()));
     }
 
     /** A player logs back in: still creating? Hold them where they are now and reopen. */
@@ -143,6 +149,7 @@ public final class CharacterCreator {
             creator.setChosen(0);
             rollBirth(player, creator); // a new body too (docs/WAVE_GENETICS.md G1)
             creator.resetBirthRerolls();
+            newLife(player, creator);
         }
         creator.setOrigin(""); // origins are rolled only for a new character (docs/WAVE_UNIQUE.md)
         if (!creator.hasLook()) {
@@ -284,10 +291,20 @@ public final class CharacterCreator {
      * genetics), releases the hold and tells everyone who can see the player how they look.
      */
     public static boolean finish(ServerPlayer player, ShinobiData data, PlayerLook look) {
+        return finish(player, data, new CreatorPackets.Finish(look));
+    }
+
+    public static boolean finish(ServerPlayer player, ShinobiData data, CreatorPackets.Finish made) {
         CreatorData creator = data.creator();
         CreatorData.Mode mode = creator.mode();
         if (mode == CreatorData.Mode.NONE) {
             return false;
+        }
+        PlayerLook look = made.look();
+        if (mode.genetics()) {
+            creator.setName(made.name());
+            creator.setDream(made.dream());
+            creator.setChildhood(made.childhood());
         }
         setLook(player, data, look == null ? creator.look() : look);
         if (mode.genetics()) {
@@ -295,6 +312,7 @@ public final class CharacterCreator {
             if (roll != null) {
                 apply(player, data, roll);
             }
+            grewUp(player, data);
             com.noirm.dna.Births.apply(player, data, creator.birth(), creator.birthQuality(), creator.birthSecret(),
                     player.getRandom()); // the body (docs/WAVE_GENETICS.md G1)
             player.sendSystemMessage(ClanSystem.describe(data.identity()));
@@ -325,13 +343,41 @@ public final class CharacterCreator {
         return true;
     }
 
+    /** What childhood adds once: starting stats and a little money. The rest of it counts for life ({@code Perks.totals}). */
+    private static void grewUp(ServerPlayer player, ShinobiData data) {
+        java.util.List<String> answers = data.creator().childhood();
+        java.util.Map<com.noirm.traits.Perk, Float> got = com.noirm.traits.ProfileSync.perks(Childhood.perks(answers));
+        data.setReserves(data.getReserves() + got.getOrDefault(com.noirm.traits.Perk.START_RESERVES, 0f));
+        data.setTaijutsu(data.getTaijutsu() + got.getOrDefault(com.noirm.traits.Perk.START_TAIJUTSU, 0f));
+        data.setSpeed(data.getSpeed() + got.getOrDefault(com.noirm.traits.Perk.START_SPEED, 0f));
+        data.setControl(data.getControl() + got.getOrDefault(com.noirm.traits.Perk.START_CONTROL, 0f));
+        data.setWillpower(data.getWillpower() + got.getOrDefault(com.noirm.traits.Perk.START_WILLPOWER, 0f));
+        data.setVitality(data.getVitality() + got.getOrDefault(com.noirm.traits.Perk.START_VITALITY, 0f));
+        data.setDurability(data.getDurability() + got.getOrDefault(com.noirm.traits.Perk.START_DURABILITY, 0f));
+        int ryo = answers.stream().map(Childhood::choice).filter(java.util.Objects::nonNull).mapToInt(Childhood.Choice::ryo).sum();
+        if (ryo > 0 && data.creator().mode() == CreatorData.Mode.FIRST_JOIN) {
+            com.noirm.economy.Ryo.give(player, ryo);
+        }
+    }
+
     /** {@code /noirm creator skip}: finish now with the look so far (random if none) and the chosen roll. */
     public static boolean skip(ServerPlayer player, ShinobiData data) {
         CreatorData creator = data.creator();
         if (creator.mode() == CreatorData.Mode.NONE) {
             return false;
         }
-        return finish(player, data, creator.hasLook() ? creator.look() : PlayerLook.random(player.getRandom()));
+        return finish(player, data, anyLife(creator, creator.hasLook() ? creator.look() : PlayerLook.random(player.getRandom()), player.getRandom()));
+    }
+
+    /** A name, a childhood and a dream picked for you. */
+    static CreatorPackets.Finish anyLife(CreatorData creator, PlayerLook look, RandomSource random) {
+        java.util.List<String> answers = creator.moments().stream().filter(m -> Childhood.get(m) != null).map(m -> {
+            java.util.List<Childhood.Choice> choices = Childhood.get(m).choices();
+            return m + "/" + choices.get(random.nextInt(choices.size())).id();
+        }).toList();
+        boolean woman = look.id(PlayerLook.Slot.FRAME).equals("feminine");
+        String name = creator.name().isEmpty() ? NinjaNames.random(random, woman) : creator.name();
+        return new CreatorPackets.Finish(look, name, answers, Dreams.ALL.get(random.nextInt(Dreams.ALL.size())), "", "");
     }
 
     /** Saves a look, resizes the player to its height and shows it to everyone near. */
@@ -340,6 +386,8 @@ public final class CharacterCreator {
         player.refreshDimensions();
         if (player instanceof ServerPlayer server) {
             broadcastLook(server);
+            server.refreshDisplayName();
+            server.refreshTabListName();
         }
     }
 

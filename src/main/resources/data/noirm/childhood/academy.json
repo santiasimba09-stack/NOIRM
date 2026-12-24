@@ -1,0 +1,23 @@
+{
+  "age": 8,
+  "choices": [
+    {
+      "id": "alone_at_night",
+      "perks": {
+        "xp_control": 0.05
+      }
+    },
+    {
+      "id": "asked",
+      "perks": {
+        "mastery": 0.04
+      }
+    },
+    {
+      "id": "bare_hands",
+      "perks": {
+        "xp_taijutsu": 0.05
+      }
+    }
+  ]
+}

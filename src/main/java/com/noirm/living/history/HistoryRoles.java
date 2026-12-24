@@ -57,7 +57,7 @@ public final class HistoryRoles {
                     return;
                 }
                 s.fallen = true;
-                s.holder = victor.getGameProfile().getName();
+                s.holder = com.noirm.creator.NinjaNames.of(victor);
                 h.setDirty();
                 body.setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
                 ItemStack stack = new ItemStack(blade);

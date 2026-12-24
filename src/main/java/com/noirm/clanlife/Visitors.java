@@ -205,7 +205,7 @@ public final class Visitors {
         BingoEntry page = page(player.serverLevel(), id);
         if (page != null) {
             page.status = BingoEntry.Status.CLAIMED;
-            page.claimedBy = player.getName().getString();
+            page.claimedBy = com.noirm.creator.NinjaNames.of(player);
             page.claimedAt = player.level().getGameTime();
             page.entity = null;
             book.setDirty();

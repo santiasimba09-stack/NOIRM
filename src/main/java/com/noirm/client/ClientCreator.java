@@ -86,7 +86,11 @@ public final class ClientCreator {
         }
         Entity entity = mc.level.getEntity(packet.entityId());
         if (entity instanceof Player player) {
-            ShinobiCapability.get(player).ifPresent(data -> data.creator().setLook(packet.look()));
+            ShinobiCapability.get(player).ifPresent(data -> {
+                data.creator().setLook(packet.look());
+                data.creator().setShown(packet.name());
+            });
+            player.refreshDisplayName();
             player.refreshDimensions();
         }
     }

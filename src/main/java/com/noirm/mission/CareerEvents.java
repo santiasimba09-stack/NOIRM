@@ -129,10 +129,12 @@ public final class CareerEvents {
     @SubscribeEvent
     public static void nameFormat(PlayerEvent.NameFormat event) {
         Player player = event.getEntity();
+        Component name = Component.literal(com.noirm.creator.NinjaNames.of(player)); // the name they chose, else their account's
         if (player.level().isClientSide()) {
+            event.setDisplayname(name);
             return;
         }
         PlayerRank rank = PlayerRank.of(player);
-        event.setDisplayname(Component.translatable("rank.noirm.name", rank.title(), event.getDisplayname()));
+        event.setDisplayname(Component.translatable("rank.noirm.name", rank.title(), name));
     }
 }

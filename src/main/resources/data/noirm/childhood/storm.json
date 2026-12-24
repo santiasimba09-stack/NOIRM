@@ -1,0 +1,23 @@
+{
+  "age": 4,
+  "choices": [
+    {
+      "id": "counted",
+      "perks": {
+        "start_control": 1
+      }
+    },
+    {
+      "id": "held_the_door",
+      "perks": {
+        "start_durability": 1
+      }
+    },
+    {
+      "id": "slept",
+      "perks": {
+        "genjutsu_resist": 0.05
+      }
+    }
+  ]
+}

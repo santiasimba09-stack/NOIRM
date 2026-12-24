@@ -1,0 +1,23 @@
+{
+  "age": 12,
+  "choices": [
+    {
+      "id": "won",
+      "perks": {
+        "jutsu_power": 0.02
+      }
+    },
+    {
+      "id": "lost",
+      "perks": {
+        "stat_xp": 0.02
+      }
+    },
+    {
+      "id": "helped",
+      "perks": {
+        "medical_power": 0.05
+      }
+    }
+  ]
+}

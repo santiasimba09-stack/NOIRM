@@ -212,7 +212,7 @@ public final class CreatorPackets {
      */
     public record State(int mode, boolean held, int rerollsLeft, int chosen, List<RollView> rolls, PlayerLook look, int talentRerollsLeft,
                         String origin, int originRerollsLeft, String birth, float birthQuality, String birthRarity, int birthRerollsLeft,
-                        RunView run) {
+                        RunView run, String name, List<Childhood.View> moments, List<String> childhood, String dream) {
         public static State of(ServerPlayer player, ShinobiData data) {
             CreatorData creator = data.creator();
             List<RollView> rolls = new ArrayList<>();
@@ -232,7 +232,8 @@ public final class CreatorPackets {
                     // the birth (docs/WAVE_GENETICS.md G1): a secret one shows as a village birth
                     creator.birthSecret() ? com.noirm.dna.Births.VILLAGE : creator.birth(), creator.birthQuality(),
                     com.noirm.dna.Births.get(creator.birthSecret() ? com.noirm.dna.Births.VILLAGE : creator.birth()).rarity(),
-                    creator.birthRerollsLeft(), RunView.of(player, creator));
+                    creator.birthRerollsLeft(), RunView.of(player, creator),
+                    creator.name(), creator.moments().stream().map(Childhood::view).filter(java.util.Objects::nonNull).toList(), creator.childhood(), creator.dream());
         }
 
         public CreatorData.Mode modeEnum() {
@@ -255,6 +256,10 @@ public final class CreatorPackets {
             buf.writeUtf(birthRarity, 32);
             buf.writeByte(birthRerollsLeft);
             run.encode(buf);
+            buf.writeUtf(name, 64);
+            buf.writeCollection(moments, (b, m) -> m.encode(b));
+            buf.writeCollection(childhood, (b, c) -> b.writeUtf(c, 128));
+            buf.writeUtf(dream, 32);
         }
 
         static State decode(FriendlyByteBuf buf) {
@@ -270,7 +275,8 @@ public final class CreatorPackets {
             PlayerLook look = PlayerLook.decode(buf);
             int talentLeft = buf.readByte();
             return new State(mode, held, left, chosen, rolls, look, talentLeft, buf.readUtf(64), buf.readByte(),
-                    buf.readUtf(64), buf.readFloat(), buf.readUtf(32), buf.readByte(), RunView.decode(buf));
+                    buf.readUtf(64), buf.readFloat(), buf.readUtf(32), buf.readByte(), RunView.decode(buf),
+                    buf.readUtf(64), buf.readList(Childhood.View::decode), buf.readList(b -> b.readUtf(128)), buf.readUtf(32));
         }
 
         void handle(Supplier<NetworkEvent.Context> context) {
@@ -359,10 +365,10 @@ public final class CreatorPackets {
     }
 
     /** Server → everyone who sees a player: how that player looks ({@code look} null = their own skin). */
-    public record LookSync(int entityId, PlayerLook look) {
+    public record LookSync(int entityId, PlayerLook look, String name) {
         public static LookSync of(Player player) {
             PlayerLook look = ShinobiCapability.get(player).map(d -> d.creator().look()).orElse(null);
-            return new LookSync(player.getId(), look);
+            return new LookSync(player.getId(), look, ShinobiCapability.get(player).map(NinjaNames::full).orElse(""));
         }
 
         public void encode(FriendlyByteBuf buf) {
@@ -371,11 +377,12 @@ public final class CreatorPackets {
             if (look != null) {
                 look.encode(buf);
             }
+            buf.writeUtf(name, 96);
         }
 
         public static LookSync decode(FriendlyByteBuf buf) {
             int id = buf.readVarInt();
-            return new LookSync(id, buf.readBoolean() ? PlayerLook.decode(buf) : null);
+            return new LookSync(id, buf.readBoolean() ? PlayerLook.decode(buf) : null, buf.readUtf(96));
         }
 
         void handle(Supplier<NetworkEvent.Context> context) {
@@ -417,20 +424,39 @@ public final class CreatorPackets {
         }
     }
 
-    /** Client → server: "done", with the look made on the screen. */
-    public record Finish(PlayerLook look) {
-        void encode(FriendlyByteBuf buf) {
-            look.encode(buf);
+    /**
+     * Client → server: "done": the look, and who you are. {@code pose} and {@code light}: how your ninja card shows you.
+     */
+    public record Finish(PlayerLook look, String name, List<String> childhood, String dream, String pose, String light) {
+        /** Only a look: what the appearance mode changes. */
+        public Finish(PlayerLook look) {
+            this(look, "", List.of(), "", "", "");
         }
 
-        static Finish decode(FriendlyByteBuf buf) {
-            return new Finish(PlayerLook.decode(buf));
+        public void encode(FriendlyByteBuf buf) {
+            look.encode(buf);
+            buf.writeUtf(name, 64);
+            buf.writeCollection(childhood, (b, c) -> b.writeUtf(c, 128));
+            buf.writeUtf(dream, 32);
+            buf.writeUtf(pose, 16);
+            buf.writeUtf(light, 16);
+        }
+
+        public static Finish decode(FriendlyByteBuf buf) {
+            PlayerLook look = PlayerLook.decode(buf);
+            String name = buf.readUtf(64);
+            int n = Math.min(buf.readVarInt(), 8);
+            List<String> childhood = new ArrayList<>();
+            for (int i = 0; i < n; i++) {
+                childhood.add(buf.readUtf(128));
+            }
+            return new Finish(look, name, childhood, buf.readUtf(32), buf.readUtf(16), buf.readUtf(16));
         }
 
         void handle(Supplier<NetworkEvent.Context> context) {
             ServerPlayer player = context.get().getSender();
             if (player != null) {
-                ShinobiCapability.get(player).ifPresent(data -> CharacterCreator.finish(player, data, look));
+                ShinobiCapability.get(player).ifPresent(data -> CharacterCreator.finish(player, data, this));
             }
             context.get().setPacketHandled(true);
         }

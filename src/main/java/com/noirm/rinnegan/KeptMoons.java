@@ -117,7 +117,7 @@ public final class KeptMoons extends SavedData {
         if (all.moons.containsKey(player.getUUID()) || data == null) {
             return false;
         }
-        all.moons.put(player.getUUID(), new Moon(player.getUUID(), player.getGameProfile().getName(), all.slots++, player.server.overworld().getDayTime() / 24000L + 1, false));
+        all.moons.put(player.getUUID(), new Moon(player.getUUID(), com.noirm.creator.NinjaNames.of(player), all.slots++, player.server.overworld().getDayTime() / 24000L + 1, false));
         all.setDirty();
         float takes = data.getMaxChakra() * SHARE;
         data.eyes().rinne().setMoonTakes(takes);

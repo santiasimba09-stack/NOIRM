@@ -1,0 +1,23 @@
+{
+  "age": 4,
+  "choices": [
+    {
+      "id": "swam",
+      "perks": {
+        "max_stamina": 6
+      }
+    },
+    {
+      "id": "let_go",
+      "perks": {
+        "chakra_regen": 0.04
+      }
+    },
+    {
+      "id": "was_saved",
+      "perks": {
+        "crew_respect": 0.06
+      }
+    }
+  ]
+}

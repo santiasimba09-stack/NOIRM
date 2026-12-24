@@ -133,7 +133,7 @@ public final class HairGameTests {
         helper.assertTrue(PlayerLook.decode(buf).equals(look), "packet round trip");
         // what the server sends everyone else
         buf = new FriendlyByteBuf(Unpooled.buffer());
-        new CreatorPackets.LookSync(42, look).encode(buf);
+        new CreatorPackets.LookSync(42, look, "Nara Haru").encode(buf);
         CreatorPackets.LookSync sync = CreatorPackets.LookSync.decode(buf);
         helper.assertTrue(sync.entityId() == 42 && look.equals(sync.look()), "look sync round trip");
         // a save from before the rework: no body or frame, an old hair id
