@@ -148,7 +148,9 @@ public final class PathWheel extends Screen implements NoirmStyled {
             IrisArt.wedge(g, cx, cy, r * 0.925f, r * 0.95f, a0, a0 + (a1 - a0) * (1 - rest), rest > 0 ? 0xFF8C80AC : tint, rest > 0 ? 0xFF8C80AC : tint, alpha);
         }
         float px = cx + Mth.cos(mid) * r * 0.66f, py = cy + Mth.sin(mid) * r * 0.66f, scale = Math.max(1f, Math.round(r / 34f * 2) / 2f);
-        MangekyoWheel.glyph(g, font, path.glyph(), px, py - 6, scale * (1 + 0.14f * h), Theme.mix(tint, 0xFFFFFFFF, 0.55f + 0.45f * h), alpha);
+        MangekyoWheel.glyph(g, font, path.glyph(), px, py - 6, scale * (1.5f + 0.14f * h), Theme.mix(tint, 0xFFFFFFFF, 0.2f), alpha * 0.16f);
+        Signs.draw(g, Signs.of(path), px, py - 6, 15 * scale * (1 + 0.14f * h), Theme.mix(tint, 0xFFFFFFFF, 0.55f + 0.45f * h), alpha);
+        Ui.small(g, font, Minecraft.getInstance().options.keyHotbarSlots[path.ordinal()].getTranslatedKeyMessage(), Math.round(px - 1), Math.round(py - 6 - 10.5f * scale), Ui.smallScale(), Theme.alpha(0xFFA79CC0, alpha));
         Component name = Component.translatable("path.noirm." + path.key() + ".short");
         float small = Ui.smallScale();
         Ui.small(g, font, name, Math.round(px - font.width(name) * small / 2), Math.round(py + 4.5f * scale), small, Theme.alpha(Theme.mix(0xFFC6BCDC, 0xFFFFFFFF, h), alpha));
@@ -160,7 +162,7 @@ public final class PathWheel extends Screen implements NoirmStyled {
         RinneArt.eye(g, cx, cy, size, 5f, ClientRinne.state().which() == RinneData.Eyes.ONE ? 1f : 0f, time * (0.2f + 0.5f * h),
                 picked != null ? picked : ClientRinne.path(), time, alpha);
         if (on) {
-            MangekyoWheel.glyph(g, font, RinnePath.OUTER.glyph(), cx, cy - 1, Math.max(1.5f, r / 46f), 0xFFFFFFFF, alpha);
+            Signs.draw(g, Signs.of(RinnePath.OUTER), cx, cy, size * 1.1f, 0xFFFFFFFF, alpha);
         }
     }
 
@@ -218,6 +220,13 @@ public final class PathWheel extends Screen implements NoirmStyled {
 
     @Override
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+        for (int i = 0; i < RinnePath.values().length; i++) { // a number picks at once
+            if (Minecraft.getInstance().options.keyHotbarSlots[i].matches(keyCode, scanCode)) {
+                picked = RinnePath.byId(i);
+                choose();
+                return true;
+            }
+        }
         if (keyCode == GLFW.GLFW_KEY_TAB) {
             MangekyoWheel.show();
             return true;
@@ -284,13 +293,13 @@ public final class PathWheel extends Screen implements NoirmStyled {
             return ClientRinne.open() || !com.noirm.client.HiraishinClient.uses(key);
         }
 
-        private static void key(Minecraft mc, int which, boolean down) {
+        private static void key(Minecraft mc, int which, boolean down, boolean own) {
             if (down == DOWN[which]) {
                 return;
             }
             DOWN[which] = down;
             if (down) {
-                BEGAN[which] = which + (mc.player.isShiftKeyDown() ? 2 : 0);
+                BEGAN[which] = which + (own ? 2 : 0);
             }
             if (BEGAN[which] == 2) {
                 TradeView.hold(down);
@@ -343,8 +352,9 @@ public final class PathWheel extends Screen implements NoirmStyled {
             // a tap shorter than a tick still counts as one
             boolean first = may && (clicked(FIRST) | FIRST.isDown()) && (DOWN[0] || ours(FIRST));
             boolean second = may && (clicked(SECOND) | SECOND.isDown()) && (DOWN[1] || ours(SECOND));
-            key(mc, 0, first);
-            key(mc, 1, second);
+            boolean crouched = mc.player.isShiftKeyDown() && !CentreView.on(); // (in the Centre that is the way down, and 8 and 9 are for it)
+            key(mc, 0, first || may && CentreView.down(0) || may && CentreView.down(2), crouched || CentreView.down(2));
+            key(mc, 1, second || may && CentreView.down(1) || may && CentreView.down(3), crouched || CentreView.down(3));
             if (pick >= 0 && ++pick > RING) {
                 pick = -1;
                 mc.setScreen(ClientRinne.path() == RinnePath.OUTER ? new SixWheel() : new BeastWheel());

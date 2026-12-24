@@ -59,6 +59,7 @@ public final class RinneDoors {
                 open(player, at, DoorPlaces.goal(place), mastered ? STAYS_LONG : STAYS);
                 rinne.opened(which, now, Math.round(REST * (mastered ? 0.7f : 1f) * share(rinne)));
                 rinne.useOwn(3);
+                RinneMastery.usedOwn(player);
                 Rinnegan.changed(player, data);
             }
         }

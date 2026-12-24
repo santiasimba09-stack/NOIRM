@@ -54,6 +54,7 @@ public class NoirmPlayerRenderer extends PlayerRenderer {
         addLayer(new ProstheticLayer<>(this)); // prosthetic arms (docs/WAVE_GENETICS.md G2 part 2)
         addLayer(new CurseMarkLayer<>(this)); // the Curse Mark spreading over the skin (docs/WAVE_OROCHIMARU.md)
         addLayer(new com.noirm.client.rinnegan.ArmsLayer<>(this)); // the Warriors' four other arms and two other faces (0.57.0)
+        addLayer(new com.noirm.client.rinnegan.JetsLayer<>(this)); // and what carries them in the air (0.58.0)
         addLayer(new com.noirm.client.rinnegan.HoardLayer<>(this)); // what the Hungry path has eaten, as rings round the arms (0.57.0)
         addLayer(new com.noirm.client.eyes.HyugaLayer<>(this)); // lion heads on the fists, the Gentle Gates' veins (0.56.0)
         addLayer(new com.noirm.client.vfx.CloakLayer<>(this)); // the beast's chakra cloak, its scars, the seal (wave 4)

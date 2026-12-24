@@ -50,9 +50,9 @@ public final class RinneData {
     /** Hearts given to the great powers (in health points), and the day one last came back. */
     private float paid;
     private long lastMend = -1;
-    /** Uses of each path: what they grow with. */
+    /** What each path has learnt, in tenths of a point ({@link RinneMastery}). */
     private final int[] used = new int[RinnePath.values().length];
-    /** Uses of the eyes' own power (trading places, or the shadows and the stars). */
+    /** The same for the eyes' own power (trading places, or the shadows and the stars). */
     private int own;
 
     // Not saved: how long each path's two powers still rest (game time), and how long they rest in all.
@@ -72,6 +72,8 @@ public final class RinneData {
     private long doorBack;
 
     private transient float over;
+    /** Standing in the Centre ({@link RinneCentre}): never saved. */
+    private transient boolean centred;
 
     public Eyes eyes() {
         return eyes;
@@ -183,6 +185,14 @@ public final class RinneData {
         over = much;
     }
 
+    public boolean centred() {
+        return centred;
+    }
+
+    void setCentred(boolean on) {
+        centred = on;
+    }
+
     public float paid() {
         return paid;
     }
@@ -243,6 +253,15 @@ public final class RinneData {
     public void restOwn(int which, long now, int ticks) {
         ownUntil[which] = now + ticks;
         ownFor[which] = Math.max(1, ticks);
+    }
+
+    /** Exactly so much learnt ({@code /noirm rinnegan master}). */
+    public void learnt(RinnePath path, int tenths) {
+        used[path.ordinal()] = Math.max(0, tenths);
+    }
+
+    public void learntOwn(int tenths) {
+        own = Math.max(0, tenths);
     }
 
     public int usedOwn() {
@@ -350,8 +369,8 @@ public final class RinneData {
         tag.putBoolean("Away", !shown);
         tag.putFloat("Paid", paid);
         tag.putLong("LastMend", lastMend);
-        tag.putIntArray("Used", used);
-        tag.putInt("Own", own);
+        tag.putIntArray("Learnt", used);
+        tag.putInt("LearntOwn", own);
         tag.put("Kept", DoorPlaces.save(kept));
         tag.putInt("LastDoor", lastDoor);
         tag.putInt("Beast", beast);
@@ -372,14 +391,17 @@ public final class RinneData {
         shown = !tag.getBoolean("Away");
         paid = Math.max(0f, tag.getFloat("Paid"));
         lastMend = tag.contains("LastMend") ? tag.getLong("LastMend") : -1;
-        own = tag.getInt("Own");
+        own = tag.contains("LearntOwn") ? tag.getInt("LearntOwn") : RinneMastery.fromUses(tag.getInt("Own"));
         DoorPlaces.load(kept, tag.getList("Kept", net.minecraft.nbt.Tag.TAG_COMPOUND));
         beast = tag.getInt("Beast");
         lastDoor = Mth.clamp(tag.getInt("LastDoor"), 0, 2 + DoorPlaces.KEEPS);
         meeting = tag.getBoolean("Meeting");
         gift = tag.getInt("Gift");
-        int[] saved = tag.getIntArray("Used");
-        System.arraycopy(saved, 0, used, 0, Math.min(saved.length, used.length));
+        boolean old = !tag.contains("Learnt"); // (before 0.58 they grew by use alone)
+        int[] saved = tag.getIntArray(old ? "Used" : "Learnt");
+        for (int i = 0; i < Math.min(saved.length, used.length); i++) {
+            used[i] = old ? RinneMastery.fromUses(saved[i]) : saved[i];
+        }
     }
 
     /** For {@link com.noirm.dojutsu.EyeData}, which lives in another package. */

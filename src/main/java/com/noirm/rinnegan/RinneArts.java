@@ -142,8 +142,14 @@ public final class RinneArts {
         if (rest > 0) {
             rinne.rest(path, which, player.level().getGameTime(), Math.round(rest * Rinnegan.restScale(rinne)));
         }
-        rinne.use(path, uses);
+        practise(player, rinne, path, uses);
         Rinnegan.changed(player, data);
+    }
+
+    /** {@code path} was used: it learns a little by that alone, and what falls soon after teaches it more. */
+    static void practise(ServerPlayer player, RinneData rinne, RinnePath path, int uses) {
+        RinneMastery.used(player, path);
+        RinneMastery.learn(player, rinne, path, uses);
     }
 
     /** Is {@code player} holding a power of {@code path} down? */
@@ -207,24 +213,24 @@ public final class RinneArts {
         float power = Rinnegan.power(player), rests = Rinnegan.restScale(rinne);
         if (held.path == RinnePath.PRETA) {
             rinne.rest(held.path, which, now, Math.round(RinneHunger.release(player, data, which) * rests));
-            rinne.use(held.path, 1);
+            practise(player, rinne, held.path, 1);
         } else if (which == 0) {
             float great = gathered(held.ticks);
             push(player, great, power, Rinnegan.grown(rinne, held.path));
             rinne.rest(held.path, 0, now, Math.round(PUSH_REST * rests));
-            rinne.use(held.path, great > 0.5f ? 4 : 1);
+            practise(player, rinne, held.path, great > 0.5f ? 4 : 1);
         } else if (held.ticks >= MOON && LittleMoon.hasSky(player.serverLevel(), aim(player, 70)) && data.tryConsumeChakra(data.getMaxChakra() * MOON_SHARE)) {
             pose(player, "moon", 64);
             LittleMoon.call(player, aim(player, 70), power, Rinnegan.grown(rinne, held.path));
             rinne.rest(held.path, 1, now, Math.round(MOON_REST * rests));
-            rinne.use(held.path, 6);
+            practise(player, rinne, held.path, 6);
         } else {
             if (held.ticks >= MOON) {
                 Rinnegan.tell(player, !LittleMoon.hasSky(player.serverLevel(), aim(player, 70)) ? "message.noirm.rinnegan.no_sky" : "message.noirm.no_chakra");
             }
             pull(player, power);
             rinne.rest(held.path, 1, now, Math.round(PULL_REST * rests));
-            rinne.use(held.path, 1);
+            practise(player, rinne, held.path, 1);
         }
         Rinnegan.changed(player, data);
     }
@@ -233,6 +239,7 @@ public final class RinneArts {
     public static void tick(ServerPlayer player, ShinobiData data) {
         ARTS.values().forEach(art -> art.tick(player, data));
         RinneOwn.tick(player, data);
+        RinneCentre.tick(player, data);
         Held held = HELD.get(player.getUUID());
         if (held == null) {
             return;
@@ -518,6 +525,7 @@ public final class RinneArts {
         HELD.remove(player.getUUID());
         ARTS.values().forEach(art -> art.forget(player));
         RinneOwn.forget(player);
+        RinneMastery.forget(player);
         RinneTrade.forget(player);
     }
 

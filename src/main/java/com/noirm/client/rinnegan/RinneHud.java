@@ -42,7 +42,7 @@ public final class RinneHud {
         float gx = x + 2 * w + gap + 16, gy = y + h / 2f, r = 9.5f;
         int tint = 0xFF000000 | path.color();
         IrisArt.halo(g, gx, gy, 0, r, 0xD0100B1E, 0xD0100B1E, 1f);
-        MangekyoWheel.glyph(g, font, path.glyph(), gx, gy, 1f, Theme.mix(tint, 0xFFFFFFFF, 0.5f), 1f);
+        Signs.draw(g, Signs.of(path), gx, gy, 14f, Theme.mix(tint, 0xFFFFFFFF, 0.5f), 1f);
         for (int which = 0; which < 2; which++) {
             float rest = ClientRinne.rest(path, which), a0 = -Mth.HALF_PI + which * Mth.PI + 0.12f, whole = Mth.PI - 0.24f;
             IrisArt.wedge(g, gx, gy, r, r + 2.2f, a0, a0 + whole, 0x90000000, 0x90000000, 1f);

@@ -117,6 +117,9 @@ public final class KillXp {
         enemy.getPersistentData().putBoolean(REWARDED_TAG, true);
         boolean sim = com.noirm.science.Simulator.isCopy(enemy); // a simulator copy: a share of the XP, only below the sim cap
         if (!sim) {
+            if (player instanceof net.minecraft.server.level.ServerPlayer wearer) {
+                com.noirm.rinnegan.RinneMastery.beaten(wearer, enemy);
+            }
             com.noirm.dojutsu.TomoeMoments.won(player, enemy);
             com.noirm.progress.DefeatTrigger.defeated(player, com.noirm.bounty.NinjaClass.code(enemy)); // "Path of the Shinobi"
         }

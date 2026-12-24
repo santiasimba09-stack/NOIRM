@@ -750,6 +750,13 @@ great.key(28, NEUTRAL(torso=(20, 0, 0, 14), head=(16, 0, 0), right_arm=(-14, 0, 
                       right_leg=(-20, 0, 6, 38), left_leg=(-20, 0, -6, 38), body=dict(pos=(0, -1.4, 0))), "easeInOutSine")
 great.key(40, NEUTRAL, "easeInOutSine")
 add(great)
+# rinne_centre: the hands meet, the wheel is let go, and the ground with it. (What hangs afterwards is client/anim/CentrePose.)
+centre = Anim("rinne_centre", 22)
+centre.key(0, NEUTRAL)
+centre.key(4, NEUTRAL(torso=(16, 0, 0, 12), head=(18, 0, 0), right_arm=(-58, -30, 0, 88), left_arm=(-58, 30, 0, 88), right_leg=(-26, 0, 3, 46), left_leg=(-20, 0, -3, 40), body=dict(pos=(0, -2.0, 0))), "easeOutQuad")
+centre.snapkey(9, NEUTRAL(torso=(-14, 0, 0, -8), head=(-20, 0, 0), right_arm=(-10, 0, 78, 4), left_arm=(-10, 0, -78, 4), right_leg=(-30, 0, 6, 62), left_leg=(10, 0, -4, 20), body=dict(pos=(0, 1.0, 0))), hold=4, strike=False)
+centre.key(22, NEUTRAL, "easeInOutSine")
+add(centre)
 # rinne_push: one open palm, and the room is empty.
 push = Anim("rinne_push", 16)
 push.key(0, NEUTRAL)

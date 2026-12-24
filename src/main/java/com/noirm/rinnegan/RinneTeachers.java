@@ -17,8 +17,8 @@ import net.minecraft.world.phys.Vec3;
  * little of what they know: their own path to somebody with rings, the way there to somebody without.
  */
 public final class RinneTeachers {
-    /** A lesson is worth so many uses of the path. */
-    static final int LESSON = 10;
+    /** What a lesson teaches, in tenths of a point ({@link RinneMastery}). */
+    static final int LESSON = 200;
     private static final String TAUGHT = "NoirmRinneTaught";
     private static final float CHAKRA_XP = 220f;
 
@@ -82,7 +82,7 @@ public final class RinneTeachers {
         Rinnegan.ripple(level, by.getEyePosition(), 0.2f, 5f, 20, 0.6f, 0.4f, path.color(), 0);
         RinneArts.sound(level, by.position(), com.noirm.sound.NoirmSounds.RINNE_BOWL.get(), 1.2f, path.tone() + 0.35f);
         if (rinne.has()) {
-            rinne.use(path, LESSON);
+            RinneMastery.learn(player, rinne, path, LESSON);
             Rinnegan.changed(player, data);
             answer(player, by, Component.translatable("npc.noirm.rings.lesson." + path.key()));
             player.displayClientMessage(Component.translatable("message.noirm.rinnegan.lesson", Component.translatable("path.noirm." + path.key()), Math.round(Rinnegan.grown(rinne, path) * 100))

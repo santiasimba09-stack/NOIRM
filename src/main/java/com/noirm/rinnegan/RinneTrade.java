@@ -144,6 +144,7 @@ public final class RinneTrade {
             RinneData rinne = data.eyes().rinne();
             rinne.traded(player.level().getGameTime(), Math.round(REST * Rinnegan.restScale(rinne)));
             rinne.useOwn(1);
+            RinneMastery.usedOwn(player);
             Rinnegan.changed(player, data);
         }
     }

@@ -69,7 +69,13 @@ public final class RinneganCommand {
             String key = kind == com.noirm.rinnegan.RinneNpcs.Kind.WILD ? "ninja" : kind.name().toLowerCase(Locale.ROOT);
             meet.then(Commands.literal(key).executes(ctx -> meet(ctx.getSource(), kind)));
         }
+        var master = Commands.argument("percent", IntegerArgumentType.integer(0, 100)).executes(ctx -> master(ctx.getSource(), IntegerArgumentType.getInteger(ctx, "percent"), null));
+        for (RinnePath one : RinnePath.values()) {
+            master.then(Commands.literal(one.key()).executes(ctx -> master(ctx.getSource(), IntegerArgumentType.getInteger(ctx, "percent"), one)));
+        }
         event.getDispatcher().register(Commands.literal("noirm").then(root.then(cheats).then(path).then(use).then(beast).then(meet)
+                .then(Commands.literal("master").requires(s -> s.hasPermission(Cmd.CHEATS)).then(master))
+                .then(Commands.literal("centre").requires(s -> s.hasPermission(Cmd.CHEATS)).executes(ctx -> centre(ctx.getSource())))
                 .then(Commands.literal("stir").requires(s -> s.hasPermission(Cmd.CHEATS)).executes(ctx -> stir(ctx.getSource())))
                 .then(Commands.literal("dream").requires(s -> s.hasPermission(Cmd.CHEATS))
                         .then(Commands.argument("night", IntegerArgumentType.integer(1, Rinnegan.NIGHTS.length)).executes(ctx ->
@@ -162,6 +168,19 @@ public final class RinneganCommand {
         }
         Rinnegan.turn(Cmd.player(source), data, path);
         return Cmd.ok(source, "command.noirm.rinnegan.turned", Component.translatable("path.noirm." + path.key()));
+    }
+
+    /** How well one path (or all seven, and the eyes' own powers) is known, 0 to 100. */
+    private static int master(CommandSourceStack source, int percent, RinnePath only) throws CommandSyntaxException {
+        ServerPlayer player = Cmd.player(source);
+        com.noirm.rinnegan.RinneMastery.set(player, Cmd.data(source), percent / 100f, only);
+        return Cmd.ok(source, "command.noirm.rinnegan.master", only == null ? net.minecraft.network.chat.Component.translatable("command.noirm.rinnegan.master_all")
+                : net.minecraft.network.chat.Component.translatable("path.noirm." + only.key()), com.noirm.rinnegan.RinneMastery.rings(percent / 100f));
+    }
+
+    private static int centre(CommandSourceStack source) throws CommandSyntaxException {
+        com.noirm.rinnegan.RinneCentre.toggle(Cmd.player(source), Cmd.data(source));
+        return 1;
     }
 
     private static int stir(CommandSourceStack source) throws CommandSyntaxException {

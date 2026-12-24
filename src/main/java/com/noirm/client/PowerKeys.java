@@ -50,7 +50,7 @@ public final class PowerKeys {
         if (event.phase != TickEvent.Phase.START || player == null) {
             return;
         }
-        boolean active = ClientCombat.isCombatMode() && minecraft.screen == null;
+        boolean active = ClientCombat.isCombatMode() && minecraft.screen == null && !com.noirm.client.rinnegan.CentreView.on(); // (there they are the paths)
         for (int slot = 0; slot < JutsuBook.SLOTS; slot++) {
             KeyMapping hotbarKey = minecraft.options.keyHotbarSlots[slot];
             if (active) {

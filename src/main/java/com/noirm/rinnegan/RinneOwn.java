@@ -66,6 +66,7 @@ public final class RinneOwn {
             RinneArts.pose(player, "shades", 34);
             rinne.restOwn(0, now, SHADES_REST + lives);
             rinne.useOwn(3);
+            RinneMastery.usedOwn(player);
             Rinnegan.changed(player, data);
             return;
         }
@@ -144,6 +145,7 @@ public final class RinneOwn {
         RinneStar.call(player, aim(player), Rinnegan.power(player), Rinnegan.grownOwn(rinne));
         rinne.restOwn(1, player.level().getGameTime(), STARS_REST);
         rinne.useOwn(6);
+        RinneMastery.usedOwn(player);
         Rinnegan.changed(player, data);
     }
 

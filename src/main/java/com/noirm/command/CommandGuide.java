@@ -172,6 +172,8 @@ public final class CommandGuide {
                 .add("rinnegan", "/noirm rinnegan", "/noirm rinnegan", false)
                 .add("rinnegan_give", "/noirm rinnegan give <none|one|both|borrowed>", "/noirm rinnegan give both", true)
                 .add("rinnegan_path", "/noirm rinnegan path <deva|asura|animal|preta|human|naraka|outer>", "/noirm rinnegan path deva", true)
+                .add("rinnegan_master", "/noirm rinnegan master <0-100> [path]", "/noirm rinnegan master 60", true)
+                .add("rinnegan_centre", "/noirm rinnegan centre", "/noirm rinnegan centre", true)
                 .add("rinnegan_stir", "/noirm rinnegan stir", "/noirm rinnegan stir", true)
                 .add("rinnegan_dream", "/noirm rinnegan dream <1-5>", "/noirm rinnegan dream 1", true)
                 .add("rinnegan_open", "/noirm rinnegan open [fight]", "/noirm rinnegan open fight", true)

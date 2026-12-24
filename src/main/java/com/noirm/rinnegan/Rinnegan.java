@@ -100,18 +100,17 @@ public final class Rinnegan {
             case BORROWED -> BORROWED;
             default -> 1f;
         };
-        return eyes * (1f + 0.35f * grown(rinne, rinne.path())) * eaten;
+        return eyes * RinneMastery.strength(grown(rinne, rinne.path())) * (RinneMastery.all(rinne) ? RinneMastery.ALL : 1f) * eaten;
     }
 
-    /** How far {@code path} has grown by use, 0-1 (half of it after 40 uses). */
+    /** How far {@code path} has grown, 0-1 ({@link RinneMastery}). */
     public static float grown(RinneData rinne, RinnePath path) {
-        float used = rinne.used(path);
-        return used / (used + 40f);
+        return RinneMastery.grown(rinne.used(path));
     }
 
-    /** How far the eyes' own power has grown by use, 0-1 (half of it after 40 uses). */
+    /** How far the eyes' own power has grown, 0-1. */
     public static float grownOwn(RinneData rinne) {
-        return rinne.usedOwn() / (rinne.usedOwn() + 40f);
+        return RinneMastery.grown(rinne.usedOwn());
     }
 
     /** How much longer the powers of these eyes rest. */
@@ -451,7 +450,7 @@ public final class Rinnegan {
     }
 
     public static int look(EyeData eyes) {
-        return !eyes.isRinneOpen() ? 0 : look(eyes.rinne().eyes() == RinneData.Eyes.ONE ? 1 : 2, eyes.rinne().path());
+        return !eyes.isRinneOpen() ? 0 : look(eyes.rinne().eyes() == RinneData.Eyes.ONE ? 1 : 2, eyes.rinne().path()) | (eyes.rinne().centred() ? RinneCentre.LOOK : 0);
     }
 
     /**
