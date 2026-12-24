@@ -35,6 +35,11 @@ public final class Crests {
 
     private Crests() {}
 
+    /** The clans of the story, in the picture's order. */
+    static List<String> clans() {
+        return CLANS;
+    }
+
     private static int hash(String clan) {
         int h = clan.hashCode() * 0x9E3779B1;
         return (h ^ h >>> 15) & 0x7FFFFFFF;

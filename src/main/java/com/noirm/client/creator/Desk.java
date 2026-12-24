@@ -22,7 +22,7 @@ import java.util.Map;
 final class Desk {
     static final int INK = 0xFF2A1A14;
     static final int INK_DIM = 0xFF6B4F38;
-    static final int INK_FAINT = 0xFF9C8059;
+    static final int INK_FAINT = 0xFF8A6C49;
     static final int RED = 0xFFB0281E;
     static final int GOLD_INK = 0xFF94620E;
     static final int BONE = 0xFFF3E7CC;
@@ -99,6 +99,17 @@ final class Desk {
         untint(g);
     }
 
+    /** A stroke of the brush under a word: its start and its frayed end keep their shape, only the middle is as long as needed. */
+    static void stroke(GuiGraphics g, int x, int y, int w, int h, int argb) {
+        int[] p = piece("brush");
+        int end = Math.min(16, w / 2);
+        int start = w - end;
+        tint(g, argb);
+        g.blit(SHEET, x, y, start, h, p[0], p[1], Math.min(p[2] - end * P, start * P), p[3], size, size);
+        g.blit(SHEET, x + start, y, end, h, p[0] + p[2] - end * P, p[1], end * P, p[3], size, size);
+        untint(g);
+    }
+
     /** A piece laid side by side. */
     static void across(GuiGraphics g, String name, int x, int y, int w, int h) {
         int[] p = piece(name);
@@ -125,8 +136,30 @@ final class Desk {
         g.drawString(font, fit(font, text.getString(), w), x, y, argb, false);
     }
 
+    /** The first line of wrapped words, colours kept, with "…" when there is more. */
+    static net.minecraft.util.FormattedCharSequence fitted(Font font, Component text, int w) {
+        if (font.width(text) <= w) {
+            return text.getVisualOrderText();
+        }
+        return net.minecraft.locale.Language.getInstance().getVisualOrder(net.minecraft.network.chat.FormattedText.composite(font.substrByWidth(text, w - font.width("…")),
+                net.minecraft.network.chat.FormattedText.of("…")));
+    }
+
     static void centred(GuiGraphics g, Font font, String text, int cx, int y, int argb, boolean shadow) {
         g.drawString(font, text, cx - font.width(text) / 2, y, argb, shadow);
+    }
+
+    /** Small words in the middle, on at most {@code lines} lines; smaller still when one line must do. */
+    static void small(GuiGraphics g, Font font, Component text, int cx, int y, int w, int lines, int argb) {
+        float k = lines == 1 ? Math.max(0.5f, Math.min(0.75f, w / (float) Math.max(1, font.width(text)))) : 0.75f;
+        var split = font.split(text, Math.round(w / k) + 1);
+        for (int i = 0; i < Math.min(lines, split.size()); i++) {
+            g.pose().pushPose();
+            g.pose().translate(cx - font.width(split.get(i)) * k / 2f, y + i * 7 + (0.75f - k) * 6, 0);
+            g.pose().scale(k, k, 1f);
+            g.drawString(font, split.get(i), 0, 0, argb, false);
+            g.pose().popPose();
+        }
     }
 
     /** Text {@code k} times its size. */

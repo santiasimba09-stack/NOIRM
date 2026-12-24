@@ -149,9 +149,9 @@ final class Pad {
         boolean over = over(x - 3, y - 2, w + 6, 12);
         float a = glow(id, over);
         if (chosen) {
-            Desk.draw(g, "brush", x - 6, y - 3, w + 12, 14, Desk.RED);
+            Desk.stroke(g, x - 6, y - 3, w + 13, 14, Desk.RED);
         } else if (a > 0f) {
-            Desk.draw(g, "brush", x - 6, y - 3, Math.round((w + 12) * (0.5f + a / 2)), 14, Desk.alpha(Desk.INK_FAINT, a * 0.35f));
+            Desk.stroke(g, x - 6, y - 3, Math.round((w + 13) * (0.5f + a / 2)), 14, Desk.alpha(Desk.INK_FAINT, a * 0.35f));
         }
         g.drawString(font, text, x, y, chosen ? 0xFFFFF4DC : Theme.mix(Desk.INK_DIM, Desk.INK, a), false);
         area(x - 3, y - 2, w + 6, 12, click, tip);

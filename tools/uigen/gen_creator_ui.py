@@ -268,6 +268,97 @@ def seal(on):
     return p
 
 
+# ------------------------------------------------------------ fate: the scroll that spins, and the ninja card
+
+def band():
+    """The paper of the scroll the reel runs on. Nine-slice, corners of 5."""
+    p = Piece(40, 60)
+    p.box(0, 0, 40, 60, INK)
+    p.box(0, 1, 40, 59, "#8c2024")
+    p.box(0, 3.4, 40, 56.6, "#c9a35a")
+    p.box(0, 4.4, 40, 55.6, PAPER)
+    p.box(0, 4.4, 40, 6.6, PAPER_SHADE)
+    p.box(0, 53.8, 40, 55.6, PAPER_LIT)
+    return p
+
+
+def rod():
+    """The wooden rod at a scroll's end."""
+    p = Piece(12, 76)
+    a, b, c, d, ink = WOOD
+    p.round(2, 0, 10, 76, 2, ink)
+    p.round(3, 1, 9, 8, 1.4, RED[1])
+    p.round(3, 68, 9, 75, 1.4, RED[1])
+    p.box(3.4, 2, 4.8, 7, RED[0])
+    p.box(3.4, 69, 4.8, 74, RED[0])
+    p.round(.4, 7, 11.6, 69, 1.4, ink)
+    p.round(1.3, 8, 10.7, 68, 1, b)
+    p.box(2.2, 8.6, 4.2, 67.4, a)
+    p.box(8, 8.6, 10, 67.4, c)
+    p.box(1.3, 12, 10.7, 13.4, "#c9a35a")
+    p.box(1.3, 62.6, 10.7, 64, "#c9a35a")
+    return p
+
+
+def rays():
+    """What bursts out behind something rare: white, tinted, turned by the screen."""
+    p = Piece(110, 110)
+    r = random.Random(17)
+    for i in range(26):
+        a = i * 2 * math.pi / 26 + r.uniform(-.08, .08)
+        long = r.uniform(34, 54)
+        k = r.uniform(.02, .075)
+        p.poly([(55 + math.cos(a - k) * 13, 55 + math.sin(a - k) * 13), (55 + math.cos(a) * long, 55 + math.sin(a) * long), (55 + math.cos(a + k) * 13, 55 + math.sin(a + k) * 13)], "#ffffff", r.choice((255, 190, 130)))
+    return p
+
+
+def card():
+    """The ninja card's face: ink, a gold line, paper. Nine-slice, corners of 9."""
+    p = Piece(48, 48)
+    p.round(0, 0, 48, 48, 4, INK)
+    p.round(1.2, 1.2, 46.8, 46.8, 3.2, LACQ[1])
+    p.round(3, 3, 45, 45, 2.4, "#94620e")
+    p.round(3.5, 3.5, 44.5, 44.5, 2.1, "#e0b45a")
+    p.round(4.4, 4.4, 43.6, 43.6, 1.8, INK)
+    p.round(5, 5, 43, 43, 1.5, PAPER)
+    for x, y, sx, sy in ((5, 5, 1, 1), (43, 5, -1, 1), (5, 43, 1, -1), (43, 43, -1, -1)):
+        p.poly([(x, y), (x + 3.6 * sx, y), (x, y + 3.6 * sy)], "#c9a35a")
+    return p
+
+
+def frame():
+    """What the portrait lies behind: a hole. Nine-slice, corners of 5."""
+    p = Piece(30, 30)
+    p.round(0, 0, 30, 30, 1.6, INK)
+    p.round(.7, .7, 29.3, 29.3, 1.2, "#c9a35a")
+    p.round(1.4, 1.4, 28.6, 28.6, .9, INK)
+    p.cut([(2, 2), (28, 2), (28, 28), (2, 28)])
+    return p
+
+
+def waves():
+    """The cloth on a card's back: rows of waves, white, dyed in the clan's colour. Laid side by side."""
+    p = Piece(48, 48)
+    for row in range(-1, 10):
+        for col in range(-1, 5):
+            x, y = col * 16 + (8 if row % 2 else 0), 4 + row * 6
+            for r_, c in ((8, "#8a8a8a"), (7.1, "#ffffff"), (5.2, "#8a8a8a"), (4.5, "#ffffff"), (2.6, "#8a8a8a"), (1.9, "#ffffff")):
+                p.disc(x, y + 6, r_, c)
+    return p
+
+
+def strip(state):
+    """A strip of paper with an answer on it. Nine-slice, corners of 6."""
+    p = Piece(48, 24)
+    r = random.Random(29)
+    edge = ragged(1.4, 1.2, 46.6, 22, r, .28, 2.4)
+    base = [mix(PAPER_SHADE, PAPER, .5), PAPER_LIT, "#f3d9c0"][state]
+    p.poly([(x + .5, y + 1) for x, y in edge], INK, 90)
+    p.poly(edge, mix(PAPER_EDGE, INK, .35) if state < 2 else RED[1])
+    p.poly([(24 + (x - 24) * (.968 if state < 2 else .95), 11.6 + (y - 11.6) * (.92 if state < 2 else .88)) for x, y in edge], base)
+    return p
+
+
 # ------------------------------------------------------------ icons: 16 x 16, white, tinted
 
 def icons():
@@ -369,6 +460,16 @@ def icons():
     p.stroke([(13.4, 2.6), (2.6, 13.4)], 2.2, W, (.5, .4), False)
     p = icon("bolt")
     p.poly([(9.6, .8), (3, 9), (7.2, 8.6), (5.8, 15.2), (13, 6.6), (8.6, 7)], W)
+    p = icon("scales")
+    p.stroke([(8, 1.4), (8, 14.4)], 1.5, W, (1, 1), False)
+    p.stroke([(1.6, 4.4), (14.4, 4.4)], 1.4, W, (1, 1), False)
+    p.stroke([(4.6, 14.4), (11.4, 14.4)], 1.6, W, (1, 1), False)
+    for x in (3.4, 12.6):
+        p.poly([(x - 3, 9), (x + 3, 9), (x + 1.8, 11.6), (x - 1.8, 11.6)], W)
+        p.stroke([(x, 4.4), (x - 2.6, 9)], .6, W, (1, 1), False)
+        p.stroke([(x, 4.4), (x + 2.6, 9)], .6, W, (1, 1), False)
+    p = icon("star")
+    p.poly([(8 + math.cos(-math.pi / 2 + i * math.pi / 4) * (7.6 if i % 2 == 0 else 2.6), 8 + math.sin(-math.pi / 2 + i * math.pi / 4) * (7.6 if i % 2 == 0 else 2.6)) for i in range(8)], W)
     # ---- the sections
     p = icon("face")
     p.poly([(3, 2.4), (13, 2.4), (13.4, 9.4), (10.4, 13.8), (8, 14.8), (5.6, 13.8), (2.6, 9.4)], W)
@@ -435,9 +536,10 @@ def main():
               "red": button(RED, 0), "red_hover": button(RED, 1), "red_off": button(RED, 2),
               "tile": tile(0), "tile_hover": tile(1), "tile_chosen": tile(2), "ring": ring(),
               "brush": brush(120, 14, 5), "line": brush(120, 4, 9), "knob": knob(False), "knob_hover": knob(True), "ground": ground(),
-              "seal": seal(False), "seal_on": seal(True)}
+              "seal": seal(False), "seal_on": seal(True), "band": band(), "rod": rod(), "rays": rays(), "card": card(), "frame": frame(), "waves": waves(),
+              "strip": strip(0), "strip_hover": strip(1), "strip_chosen": strip(2)}
     pieces.update(icons())
-    size, x, y, row = 768, 0, 0, 0
+    size, x, y, row = 1024, 0, 0, 0
     sheet = Image.new("RGBA", (size, size), (0, 0, 0, 0))
     where = {}
     for name, p in sorted(pieces.items(), key=lambda e: -e[1].h):

@@ -2,6 +2,7 @@ package com.noirm.client;
 
 import com.noirm.Noirm;
 import com.noirm.client.creator.CreatorScreen;
+import com.noirm.client.creator.Life;
 import com.noirm.creator.CreatorData;
 import com.noirm.creator.CreatorPackets;
 import com.noirm.creator.PlayerLook;
@@ -23,6 +24,8 @@ public final class ClientCreator {
     private static PlayerLook draft;
     /** What the mouse rests on in the creator, worn until it moves away. */
     private static PlayerLook tried;
+    /** The name, the answers and the dream so far. */
+    private static Life life = new Life();
 
     private ClientCreator() {}
 
@@ -40,6 +43,7 @@ public final class ClientCreator {
         current = state;
         if (!wasOpen) {
             draft = null; // a fresh session starts from the server's look
+            life = new Life();
         }
         if (mc.screen instanceof CreatorScreen screen) {
             screen.update(state);
@@ -54,6 +58,10 @@ public final class ClientCreator {
             draft = current == null ? new PlayerLook() : current.look().copy();
         }
         return draft;
+    }
+
+    public static Life life() {
+        return life;
     }
 
     /** What you wear on the creation screen right now, or null when it isn't open. */

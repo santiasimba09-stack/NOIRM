@@ -52,7 +52,21 @@ public final class CreatorScreen extends Screen implements NoirmStyled {
     private final Pad pad = new Pad();
     private final Dojo dojo = new Dojo();
     private final LookPage lookPage = new LookPage(this);
+    private final WorldPage worldPage = new WorldPage(this);
+    private final BirthPage birthPage = new BirthPage(this);
+    private final ChildhoodPage childhoodPage = new ChildhoodPage(this);
+    private final YouPage youPage = new YouPage(this);
+    private final DreamPage dreamPage = new DreamPage(this);
+    private final QuickPage quickPage = new QuickPage(this);
+    private final LifeStrip strip = new LifeStrip(this);
+    private final Life life = ClientCreator.life();
     private Step step;
+    /** The clan the room wears: the new one only once the scroll has stopped on it. */
+    private String clanShown = "";
+    private float grown = 1f;
+    private float shake;
+    /** x, y, their speeds, life left, size, colour. */
+    private final List<float[]> sparks = new ArrayList<>();
     private final RandomSource random = RandomSource.create();
     private long last;
     private float fade;
@@ -81,18 +95,16 @@ public final class CreatorScreen extends Screen implements NoirmStyled {
 
     /** The steps, each with its seal. */
     enum Step {
-        WORLD("world", "世"), BIRTH("birth", "生"), CHILDHOOD("childhood", "幼"), YOU("you", "己"), LOOK("look", "姿"), DREAM("dream", "夢");
+        WORLD("world"), BIRTH("birth"), CHILDHOOD("childhood"), YOU("you"), LOOK("look"), DREAM("dream");
 
         final String key;
-        final String kanji;
 
-        Step(String key, String kanji) {
+        Step(String key) {
             this.key = key;
-            this.kanji = kanji;
         }
     }
 
-    private enum Pose {
+    enum Pose {
         STAND("stand"), RUN("run"), PUNCH("fist"), SEALS("seals"), JUTSU("jutsu");
 
         final String key;
@@ -105,11 +117,182 @@ public final class CreatorScreen extends Screen implements NoirmStyled {
     public CreatorScreen(CreatorPackets.State state) {
         super(Component.translatable("creator.noirm.title"));
         this.state = state;
-        step = Step.LOOK;
         pad.beforeDrag = this::remember;
+        boolean genetics = state.modeEnum().genetics();
+        if (genetics && life.name.isEmpty()) {
+            life.name = state.name();
+            life.dream = state.dream();
+        }
+        birthPage.reel.onLand = t -> landed("birth", t);
+        childhoodPage.reel.onLand = t -> landed("origin", t);
+        youPage.reel.onLand = t -> landed("clan", t);
+        dojo.set(life.light);
+        if (!genetics || told("clan")) {
+            wearClan();
+        }
+        step = !genetics ? Step.LOOK : life.step == null ? Step.WORLD : life.step;
+        if (genetics && told("birth")) {
+            birthPage.reel.rest(Reel.Cell.sign("birth." + state.birth()), state.run().birthTier());
+        }
+        if (genetics && told("origin")) {
+            childhoodPage.reel.rest(Reel.Cell.sign("origin." + state.origin()), state.run().originTier());
+        }
+        if (genetics && told("clan") && roll() != null) {
+            youPage.reel.rest(Reel.Cell.clan(clan()), 0);
+        }
+        camera();
+        zoom = zoomTo;
+        yaw = yawTo;
+        at = view.at();
+        page().opened();
+    }
+
+    // ------------------------------------------------------------ the steps
+
+    CreatorPackets.State state() {
+        return state;
+    }
+
+    private FatePage page() {
+        if (life.quick) {
+            return quickPage;
+        }
+        return switch (step) {
+            case WORLD -> worldPage;
+            case BIRTH -> birthPage;
+            case CHILDHOOD -> childhoodPage;
+            case YOU -> youPage;
+            case DREAM -> dreamPage;
+            case LOOK -> null;
+        };
+    }
+
+    void go(Step to) {
+        if (state.modeEnum().genetics() && (to != step || life.quick)) {
+            stopScrolls();
+            life.quick = false;
+            step = to;
+            life.step = to;
+            camera();
+            FatePage page = page();
+            if (page != null) {
+                page.opened();
+            } else {
+                CreatorSounds.page();
+            }
+        }
+    }
+
+    /** Everything on one page. */
+    void quick() {
+        life.quick = true;
+        for (String part : new String[] {"birth", "origin", "clan"}) {
+            life.seen.add(part);
+        }
+        birthPage.reel.rest(Reel.Cell.sign("birth." + state.birth()), state.run().birthTier());
+        childhoodPage.reel.rest(Reel.Cell.sign("origin." + state.origin()), state.run().originTier());
+        if (roll() != null) {
+            youPage.reel.rest(Reel.Cell.clan(roll().clanId()), 0);
+        }
+        wearClan();
+        quickPage.fill();
+        quickPage.opened();
+        camera();
+    }
+
+    /** On: the next leaf, the next step, or into the world. */
+    private void onward() {
+        if (birthPage.reel.spinning() && step == Step.BIRTH || childhoodPage.reel.spinning() && step == Step.CHILDHOOD || youPage.reel.spinning() && step == Step.YOU) {
+            stopScrolls(); // first what fate says, then on
+            return;
+        }
+        if (!state.modeEnum().genetics() || life.quick || step == Step.DREAM) {
+            begin();
+        } else if (page() == null || !page().next()) {
+            go(Step.values()[step.ordinal() + 1]);
+        }
+    }
+
+    private void backward() {
+        if (life.quick) {
+            go(Step.WORLD);
+        } else if ((page() == null || !page().back()) && step.ordinal() > 0) {
+            go(Step.values()[step.ordinal() - 1]);
+        }
+    }
+
+    private void camera() {
+        look(life.quick ? new Parts.View(1f, 0.5f, 22f) : switch (step) {
+            case WORLD -> new Parts.View(0.94f, 0.5f, 162f); // looking out at the garden
+            case BIRTH -> new Parts.View(1.05f, 0.5f, 30f);
+            case CHILDHOOD -> new Parts.View(1f, 0.5f, 24f);
+            case YOU -> new Parts.View(1.5f, 0.72f, 18f);
+            case LOOK -> lookPage.part().view();
+            case DREAM -> new Parts.View(1.1f, 0.55f, -148f);
+        });
+    }
+
+    private void stopScrolls() {
+        birthPage.reel.skip();
+        childhoodPage.reel.skip();
+        youPage.reel.skip();
+    }
+
+    /** Fate has said this already: no scroll runs for it again. */
+    boolean told(String part) {
+        return life.seen.contains(part);
+    }
+
+    private void landed(String part, int tier) {
+        life.seen.add(part);
+        CreatorSounds.land(tier);
+        if (part.equals("clan")) {
+            wearClan();
+        }
+        if (tier >= 2) {
+            int cx = pageX() + pageW() / 2;
+            shake = tier >= 3 ? 2f + tier * 1.4f : 0f;
+            int colour = tier >= 4 ? 0xFFD060 : com.noirm.client.run.WorldTableSkin.TIER_INK[tier];
+            for (int i = 0; i < tier * 16; i++) {
+                float a = random.nextFloat() * Mth.TWO_PI;
+                float v = 1f + random.nextFloat() * (1.4f + tier * 0.5f);
+                sparks.add(new float[] {cx, 92, Mth.cos(a) * v * 1.7f, Mth.sin(a) * v - 0.6f, 26 + random.nextInt(34), random.nextFloat() < 0.3f ? 3 : 2, i % 4 == 0 ? 0xFFF4DC : colour});
+            }
+        }
+    }
+
+    /** The room and your body take on the clan the scroll stopped on. */
+    private void wearClan() {
+        clanShown = clan();
         clanColours();
-        look(lookPage.part().view());
-        zoom = 1f;
+    }
+
+    String name() {
+        return life.name;
+    }
+
+    void name(String to) {
+        life.name = to;
+    }
+
+    String dream() {
+        return life.dream;
+    }
+
+    void dream(String to) {
+        life.dream = to;
+    }
+
+    String answer(String moment) {
+        return life.answers.get(moment);
+    }
+
+    void answer(String moment, String choice) {
+        life.answers.put(moment, choice);
+    }
+
+    boolean woman() {
+        return draft().id(Slot.FRAME).equals("feminine");
     }
 
     // ------------------------------------------------------------ the look
@@ -169,7 +352,7 @@ public final class CreatorScreen extends Screen implements NoirmStyled {
         }
     }
 
-    private CreatorPackets.RollView roll() {
+    CreatorPackets.RollView roll() {
         return state.rolls().isEmpty() ? null : state.rolls().get(Mth.clamp(state.chosen(), 0, state.rolls().size() - 1));
     }
 
@@ -239,16 +422,52 @@ public final class CreatorScreen extends Screen implements NoirmStyled {
 
     /** New rolls or a new mode from the server; the look stays. */
     public void update(CreatorPackets.State state) {
+        CreatorPackets.State was = this.state;
         this.state = state;
-        clanColours();
+        if (!state.modeEnum().genetics()) {
+            return;
+        }
+        boolean birth = !was.birth().equals(state.birth()) || was.birthQuality() != state.birthQuality();
+        boolean origin = !was.origin().equals(state.origin());
+        boolean another = state.rolls().size() > was.rolls().size();
+        if (life.quick) {
+            wearClan();
+            quickPage.fill();
+            birthPage.reel.rest(Reel.Cell.sign("birth." + state.birth()), state.run().birthTier());
+            childhoodPage.reel.rest(Reel.Cell.sign("origin." + state.origin()), state.run().originTier());
+            youPage.rest();
+            return;
+        }
+        if (birth) {
+            life.seen.remove("birth");
+            birthPage.spin();
+        }
+        if (origin) {
+            life.seen.remove("origin");
+            childhoodPage.spin();
+        }
+        if (another) {
+            life.seen.remove("clan");
+            youPage.spin();
+        } else if (was.chosen() != state.chosen()) {
+            youPage.rest();
+            wearClan();
+        } else if (roll() != null && was.chosen() < was.rolls().size() && was.rolls().get(was.chosen()).talentSet() != roll().talentSet()) {
+            youPage.gifts = 0f;
+        }
     }
 
-    private void send(CreatorPackets.Action.Kind kind, int arg) {
+    void send(CreatorPackets.Action.Kind kind, int arg) {
         NoirmNetwork.sendToServer(new CreatorPackets.Action(kind, arg));
     }
 
     private void begin() {
-        NoirmNetwork.sendToServer(new CreatorPackets.Finish(draft().copy()));
+        quickPage.fill(); // what you left open, fate answers
+        List<String> answers = new ArrayList<>();
+        state.moments().forEach(m -> answers.add(m.id() + "/" + life.answers.get(m.id())));
+        NoirmNetwork.sendToServer(state.modeEnum().genetics()
+                ? new CreatorPackets.Finish(draft().copy(), life.name.strip(), answers, life.dream, life.pose.key, dojo.light().key)
+                : new CreatorPackets.Finish(draft().copy()));
         ClientCreator.closed();
         leave();
     }
@@ -385,7 +604,12 @@ public final class CreatorScreen extends Screen implements NoirmStyled {
         int cx = middle();
         int floor = floor();
         float near = Mth.clamp((zoom - 1f) / 2.3f, 0f, 1f);
-        dojo.draw(g, width, height, cx, floor, Mth.sin(yaw * Mth.DEG_TO_RAD), near, clan(), dt);
+        g.pose().pushPose();
+        if (shake > 0.05f) {
+            g.pose().translate((random.nextFloat() - 0.5f) * shake, (random.nextFloat() - 0.5f) * shake, 0);
+            shake *= (float) Math.pow(0.88, dt);
+        }
+        dojo.draw(g, width, height, cx, floor, Mth.sin(yaw * Mth.DEG_TO_RAD), near, clanShown, dt);
         dojo.air(g, cx, floor, Dojo.scale(width, height, cx), dt, false);
         person(g, cx, floor, partialTick);
         RenderSystem.clear(GL11.GL_DEPTH_BUFFER_BIT, Minecraft.ON_OSX);
@@ -403,15 +627,29 @@ public final class CreatorScreen extends Screen implements NoirmStyled {
         int py = 8;
         int ph = trayY() - 14;
         Desk.nine(g, "page", px, py, pageW(), ph, 20, 1f);
-        Crests.draw(g, clan(), px + pageW() - 96, py + ph - 96, 84, 0x12401C08);
-        lookPage.draw(pad, px, py, pageW(), ph);
+        if (!clanShown.isEmpty()) {
+            Crests.draw(g, clanShown, px + pageW() - 96, py + ph - 96, 84, 0x12401C08);
+        }
+        FatePage page = page();
+        if (page == null) {
+            lookPage.draw(pad, px, py, pageW(), ph);
+        } else {
+            ClientCreator.tryOn(null);
+            page.draw(pad, px + 12, py, pageW() - 24, ph);
+        }
         g.pose().popPose();
         g.pose().pushPose();
         g.pose().translate((in - 1f) * 40, 0, 0);
-        lookPage.rack(pad, 6, 50, floor - 34);
+        if (page == null) {
+            lookPage.rack(pad, 6, 50, floor - 34);
+        } else if (!life.quick) {
+            strip.draw(pad, 7, 50, floor - 36);
+        }
         g.pose().popPose();
         steps(g);
         tray(g);
+        sparks(g, dt);
+        g.pose().popPose();
         if (fade < 1f) {
             g.pose().pushPose();
             g.pose().translate(0, 0, 500);
@@ -419,6 +657,25 @@ public final class CreatorScreen extends Screen implements NoirmStyled {
             g.pose().popPose();
         }
         pad.tips();
+    }
+
+    private void sparks(GuiGraphics g, float dt) {
+        if (sparks.isEmpty()) {
+            return;
+        }
+        g.pose().pushPose();
+        g.pose().translate(0, 0, 300);
+        for (float[] s : sparks) {
+            s[0] += s[2] * dt;
+            s[1] += s[3] * dt;
+            s[2] *= (float) Math.pow(0.95, dt);
+            s[3] = s[3] * (float) Math.pow(0.95, dt) + 0.05f * dt;
+            s[4] -= dt;
+            int size = (int) s[5];
+            g.fill((int) s[0], (int) s[1], (int) s[0] + size, (int) s[1] + size, Desk.alpha((int) s[6], Math.min(1f, s[4] / 14f)));
+        }
+        sparks.removeIf(s -> s[4] <= 0f);
+        g.pose().popPose();
     }
 
     /** The six seals on a stroke of ink. */
@@ -433,14 +690,14 @@ public final class CreatorScreen extends Screen implements NoirmStyled {
         for (int i = 0; i < all.length; i++) {
             Step s = all[i];
             int sx = x + i * gap;
-            boolean on = s == step;
+            boolean on = s == step && !life.quick;
             float a = pad.glow("step" + i, on || pad.over(sx - 13, 4, 26, 34));
             int px = Math.round(22 + 4 * a);
             Desk.draw(g, "seal_on", sx - px / 2, 18 - px / 2, px, px, on ? Desk.RED : Desk.alpha(0x1A1210, 0.75f + 0.25f * a));
             Desk.draw(g, "seal", sx - px / 2, 18 - px / 2, px, px, on ? 0xFFFFD9A8 : Theme.mix(0xFF9C8059, Desk.BONE, a));
-            Desk.scaled(g, font, s.kanji, sx - 4 * 1.1f, 18 - 4 * 1.1f, 1.1f, on ? 0xFFFFF2DC : Theme.mix(0xFF8A7A66, Desk.BONE, a), false);
+            Signs.draw(g, "step." + s.key, sx - 7, 11, 14, on ? 0xFFFFF2DC : Theme.mix(0xFF8A7A66, Desk.BONE, a));
             Desk.centred(g, font, Component.translatable("creator.noirm.step." + s.key).getString(), sx, 33, Theme.mix(Desk.BONE_DIM, 0xFFFFF4DC, on ? 1f : a), true);
-            pad.area(sx - 13, 4, 26, 38, () -> step = s);
+            pad.area(sx - 13, 4, 26, 38, () -> go(s));
         }
     }
 
@@ -450,21 +707,34 @@ public final class CreatorScreen extends Screen implements NoirmStyled {
         int y = trayY();
         Desk.nine(g, "tray", 4, y, width - 8, 28, 10, 1f);
         int x = 13;
-        x = tool("undo", !undone.isEmpty(), false, x, this::undo) + 1;
-        x = tool("redo", !redone.isEmpty(), false, x, this::redo) + 7;
-        x = tool("dice", true, false, x, () -> randomise(null)) + 7;
-        x = tool(dojo.light().icon, true, false, x, dojo::next) + 7;
+        boolean look = page() == null || life.quick;
+        if (look) {
+            x = tool("undo", !undone.isEmpty(), false, x, this::undo) + 1;
+            x = tool("redo", !redone.isEmpty(), false, x, this::redo) + 7;
+            x = tool("dice", true, false, x, () -> randomise(null)) + 7;
+        }
+        x = tool(dojo.light().icon, true, false, x, () -> {
+            dojo.next();
+            life.light = dojo.light();
+        }) + 7;
         for (Pose p : Pose.values()) {
             x = tool(p.key, true, pose == p, x, () -> strike(p)) + 1;
         }
         x += 6;
-        x = tool("shirt", true, clothes, x, () -> clothes = !clothes) + 1;
-        tool("code", true, false, x, this::copyCode);
+        if (look) {
+            x = tool("shirt", true, clothes, x, () -> clothes = !clothes) + 1;
+            tool("code", true, false, x, this::copyCode);
+        }
         // on and back
-        Component go = Component.translatable(state.modeEnum().genetics() ? "creator.noirm.confirm" : "creator.noirm.confirm.save");
-        pad.button("go", "next", go, width - 98, y + 5, 86, 18, true, true, this::begin);
+        boolean genetics = state.modeEnum().genetics();
+        boolean last = life.quick || step == Step.DREAM;
+        Component go = Component.translatable(!genetics ? "creator.noirm.confirm.save" : last ? "creator.noirm.confirm" : "creator.noirm.next");
+        pad.button("go", last || !genetics ? "tick" : "next", go, width - 98, y + 5, 86, 18, true, true, this::onward);
+        if (genetics && (life.quick || step != Step.WORLD)) {
+            pad.button("back", "back", null, width - 120, y + 5, 20, 18, false, true, this::backward, Component.translatable("creator.noirm.back"));
+        }
         if (!state.held()) {
-            pad.button("cancel", null, Component.translatable("creator.noirm.cancel"), width - 158, y + 5, 56, 18, false, true, this::cancel);
+            pad.button("cancel", null, Component.translatable("creator.noirm.cancel"), width - 180, y + 5, 56, 18, false, true, this::cancel);
         }
     }
 
@@ -491,15 +761,16 @@ public final class CreatorScreen extends Screen implements NoirmStyled {
             return;
         }
         PlayerLook look = ClientCreator.shown();
+        grown += ((page() == childhoodPage ? childhoodPage.grown() : 1f) - grown) * Math.min(1f, 0.07f * pad.dt);
         float tall = 1.85f * look.height(); // blocks, hair not counted
         float unit = floor * 0.36f; // GUI pixels to a block at zoom 1
-        float scale = unit * zoom;
+        float scale = unit * zoom * grown;
         // at zoom 1 the soles are on the floor; closer, the part being changed comes to the middle
         float centre = floor * 0.56f;
         float k = Mth.clamp((zoom - 1f) / 0.8f, 0f, 1f);
         k = k * k * (3f - 2f * k);
         float feet = Mth.lerp(k, floor, centre + at * tall * scale);
-        float shadow = 46 * zoom;
+        float shadow = 46 * zoom * grown;
         if (feet < floor + 40) {
             Desk.draw(g, "ground", Math.round(cx - shadow), Math.round(feet - shadow * 0.15f), Math.round(shadow * 2), Math.round(shadow * 0.3f), Desk.alpha(0x1A0A06, 0.55f));
         }
@@ -625,9 +896,9 @@ public final class CreatorScreen extends Screen implements NoirmStyled {
             return true;
         }
         if (x >= pageX()) {
-            return lookPage.scrolled(delta);
+            return page() == null ? lookPage.scrolled(delta) : page().scrolled(delta);
         }
-        if (x < 68) {
+        if (x < 68 && page() == null) {
             lookPage.next(delta > 0 ? -1 : 1);
             UiSounds.click();
             return true;
@@ -642,6 +913,15 @@ public final class CreatorScreen extends Screen implements NoirmStyled {
                 Minecraft.getInstance().pauseGame(false); // a newcomer can leave the game, not the creator
             } else {
                 cancel();
+            }
+            return true;
+        }
+        if (page() != null && page().key(key)) {
+            return true;
+        }
+        if (key == GLFW.GLFW_KEY_ENTER || key == GLFW.GLFW_KEY_KP_ENTER) {
+            if (state.modeEnum().genetics() && !life.quick && step != Step.DREAM) { // never begins by accident
+                onward();
             }
             return true;
         }
@@ -661,11 +941,22 @@ public final class CreatorScreen extends Screen implements NoirmStyled {
             yawTo = Mth.wrapDegrees(yawTo + (key == GLFW.GLFW_KEY_LEFT ? -30f : 30f));
             return true;
         }
-        if (key == GLFW.GLFW_KEY_TAB) {
+        if (key == GLFW.GLFW_KEY_TAB && page() == null) {
             lookPage.next(hasShiftDown() ? -1 : 1);
             return true;
         }
         return super.keyPressed(key, scan, modifiers);
+    }
+
+    @Override
+    public boolean charTyped(char c, int modifiers) {
+        if (page() != null && page().typed(c)) {
+            return true;
+        }
+        if (c == ' ') {
+            stopScrolls();
+        }
+        return super.charTyped(c, modifiers);
     }
 
     @Override
