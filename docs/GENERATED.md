@@ -46,6 +46,9 @@ Paths are under `src/main/resources/` unless they start with `docs/`.
 | Mangekyō patterns, eye icons | `tools/eyegen/gen_eyes.py` | Rerun. |
 | The skin round the eyes (strain, veins, tear), the eye glow, the tomoe discs | `tools/eyegen/gen_eye_marks.py` | Rerun. |
 | The path wheel's twelve pictures (`textures/gui/eyes/wheel.png`) | `tools/eyegen/gen_wheel.py` | Rerun. |
+| The Rinnegan's bell, rods and stone textures | `tools/rinnegen/gen_textures.py` | Rerun. |
+| The eight beasts of the wheel (models and textures) | `tools/beastgen/gen_wheel.py` | Rerun. |
+| Utsuro, the Hollow; the Warriors' arms | `tools/giantgen/gen_utsuro.py`, `tools/giantgen/arms.py` | Rerun. |
 | Black flames (block textures, models, particle) | `tools/eyegen/gen_black_fire.py` | Rerun. |
 | The colour seal's icon and model | `tools/eyegen/gen_colour_seal.py` | Rerun. |
 | `models/giant/kagemori.bin` (the giant's mesh, bones and stages) | `tools/giantgen/gen_giant.py` | Rerun; the shape is code, not a Blockbench file. |

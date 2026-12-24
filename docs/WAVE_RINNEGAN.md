@@ -4,50 +4,69 @@ The owner, 2026-12-23: "build the rinnegan, i want you specially foccused on giv
 not go short on the research". Earlier: "give me a rinnegan NOONE will ever forget when using it", "make them crazy and cannon like".
 
 - **Research and plan:** https://claude.ai/artifact/Gf4TENCszgiWuZL2fixqkv
-- **The owner's question round** (71 questions, the "Your answer" column; empty = the default in the same row):
-  https://claude.ai/artifact/DfAvKzSwYuutQ3kxAbtUjt . Trading places, the Hungry and the doors were built on those defaults while
-  the answers were on their way: read questions 42-43 and 54-57 again before calling them finished.
+- **The owner's 71 answers:** https://claude.ai/artifact/DfAvKzSwYuutQ3kxAbtUjt (the "Your answer" column; empty = the default in the row).
 
 **The idea.** The wheel of life: the eye is a wheel and you turn it. Rings are everywhere: the wheel on screen, the ripples in the air,
-the crater a great push leaves. Models, scenes and words are NOIRM's own; the names and roles the owner picked stay.
+the crater a great push leaves. Canon powers come in by name, role and species; models, scenes and words are NOIRM's own.
 
-## Built
+**What the owner decided** (it wins over older notes): the only price is chakra (no hearts, no grey hair); the ground stays broken;
+nothing is lost when they wake, one key turns between Rinnegan, Mangekyō and Sharingan; one eye alone only as the Sage's gift; near
+invincible while open; ninja who see them freeze for a second, then the weak run, the strong fight, the great ones only comment.
+
+## The eyes
 
 - **Who** (`rinnegan/Rinnegan`): Uchiha blood, Senju blood (or Hashirama's cells) and Eternal eyes. A blow that leaves 15% health stirs
-  them (shake, blur, a heartbeat). Then five nights of the wheel (`client/rinnegan/WheelDream`) and a dawn without sound
-  (`RinneOpening`): blind eyes see again, and the choice **one eye or both** is asked once (`RinneChoice`).
-- **One eye:** the left one; the right keeps its Mangekyō; the paths are a quarter weaker and rest 1.35 times as long. **Both:** the
-  Mangekyō powers are gone, Susanoo stays. **Borrowed:** only the paths (0.65), and they drink chakra unless the body is Uzumaki.
-- **The path wheel** (`client/rinnegan/PathWheel`): hold the Mangekyō key. X and Y are the path's two powers. The same keys belong to
-  the Flying Raijin marks while the rings are shut (`HiraishinClient.forTheRings`).
-- **The gods** (`RinneArts`, `GroundWave`, `LittleMoon`). X: tap to push, hold five seconds for the great push (50 blocks, a crater of
-  about 62 in the eye's rings, roofs and windows torn off beyond it). Y: tap to pull, hold for the little moon (24 wide, real blocks,
-  hangs ten minutes, Y again brings it down where you look). No moon in a cave or under the Nether's roof.
-- **The price** (`Rinnegan.pay`): the great ones take two hearts; one comes back each day; three always stay; an Uzumaki gives half.
-- **The ground stays broken** (the owner: "i dont want it to regenerate"; `world/Destruction.uproot`, config `world.greatScarsHeal`):
-  plants, water and chests go too, what was in a chest falls out of it, and an older small hole inside doesn't grow back either.
-  `Destruction.settle` then lets the land at the edge notice: water runs in, sand slides, torches fall. With `greatScarsHeal` on, all
-  of it grows back, chests with what was in them (`world/Uprooted`, also after a crash).
-- **Seen by others:** `Mangekyo.look` carries the rings and the path; `RippleView` bends the air (shader `rinne_ripple`), turns the
-  world grey before a great push and leaves only the eyes in colour; `RinneSky` draws the rings over the sky.
-- **Trading places** (one eye; `RinneTrade`, `client/rinnegan/TradeView`; crouch + X): what you look at up to 48 blocks off, a ring half a
-  heartbeat before, then you stand there and it stands here. The speed belongs to the place: trade with a kunai and you fly on. Three
-  in a row, then ten seconds.
-- **Doors** (one eye; `RinneDoor`, `RinneDoors`, `DoorPlaces`, `DoorSight`; crouch + Y tap: the last one, hold: the ring of six):
-  - *Places:* the other world (`world`: Nether or Overworld), the End (both once you have been there), home, three you keep.
-  - *The water:* black until the other side is known. `DoorSight` walks outwards from the other door through everything open (32 blocks)
-    and tells the client those blocks once; `DoorScene` builds them into meshes with the light of that world, `DoorRenderer` draws them
-    behind the shader `rinne_door`. So it is the real land, but a still picture: nothing moves in it.
-  - *Going through:* everybody and everything may (bosses can't), with their speed and their look turned. `DoorCrossing` (client) draws the
-    picture round the player until the real land is there: no loading screen, nobody falls.
-  - *Ground:* `RinneDoors.before` keeps off a brink; `DoorPlaces.spot` wants five steps of ground before the other door.
-- **The Hungry** (`RinneHunger`): X drinks jutsu (and people, hand on them), Y gives it back; too full and it breaks out.
-- **Try it:** `door world|end|home|1|2|3`, `keep 1-3`; `/noirm rinnegan give both`, `path`, `stir`, `dream 1-5`, `open`, `rested`, `push 0-1`, `moon`.
+  them. Then five nights of the wheel (`client/rinnegan/WheelDream`): twelve ink pictures, five of them **your own story** in red ink
+  (first kill, village, crew, rival, whoever you lost: `Rinnegan.story`, `RinneData.died`).
+- **Day signs** while they wake (`RinneSigns`, `client/rinnegan/DaySigns`): rings on still water (day 1 on), ringed eyes in your
+  reflection (day 2 on), and now and then every animal near stops and stares while the world goes quiet.
+- **They open** at dawn, or in the middle of a fight: the world stops, you rise, the rings form, you come down (a fight ends with a push
+  from the air). Everybody online sees the colour come back.
+- **One key** (`Rinnegan.flip`, `EyeWheel`): tap turns Sharingan, Mangekyō, Rinnegan; hold for the path wheel. Trails behind the eyes
+  while you move, thin, for the Sharingan too (`EyeTrails`).
+- **One eye:** the Sage's gift (`SageGift`): a scene, one of three gifts (a safer body, two more trades, the End's door), left eye.
+- **Borrowed eyes** (`RinneEyesItem`): paths only, 0.65 of the strength, always open, and they drink chakra.
+- **The body** (`RinneBody`): open rings take half of every blow (a third when mastered) and mend three times as fast; only a hard hit
+  (12% of your health) breaks a great art; `RinneArts.firm` keeps you standing.
+- **Practice** (`Rinnegan.grown`): uses / (uses + 40) per path. The wheel's page on the Eyes screen (`WheelPage`) shows it, and each
+  picture takes its path's colour at half.
 
-## Waits for the answers
+## The paths (X is the first power, Y the second)
 
-The other five paths, the unseen shadows and stars (both), the worn body (grey hair, thin face),
-who else has these eyes, how the world treats you, the Eyes screen's page, the handbook chapter, the size and price of a mastered push.
+| Path | X | Y |
+|---|---|---|
+| **Gods** (`RinneArts`, `GroundWave`, `LittleMoon`) | tap: push; hold 15 s: the great push, a crater of 60 to 110 | tap: pull; hold: the moon, up to 48 wide, hangs as long as your chakra holds it |
+| **Warriors** (`RinneArms`) | four arms with a mind each: punch after you, block from behind, hold your weapons, climb | tap: volley; hold: shot; 3 s: a beam that cuts hills |
+| **Beasts** (`RinneBeasts`, `RinneBeast`) | the ring of eight, three at once (all when mastered), each with its own trick | see through one, turn from one to the next |
+| **Hungry** (`RinneHunger`) | drink jutsu, or whoever your hand is on | give it back; past the brim your next jutsu is far stronger, and burns away |
+| **People** (`RinneMinds`) | read a mind: clan, best jutsu, camp, a secret; afterwards you hit harder and are hit softer | 4 s: pull the soul out (great ones lose a third) |
+| **Judged** (`RinneBell`, `RinneBells`) | a bronze bell comes down over them, rings, and hums chakra and then life out of them | the warm bell: you and your crew whole again, limbs too |
+| **Outer** (`RinneRods`, `RinneSix`, `RinneReturn`, `RinneHusk`) | tap: rods (1 dearer jutsu, 2 slow, 3 no chakra, 5 kneel); hold: six you have beaten stand up | tap: one of the dead gets up; hold: everybody near; crouch: Utsuro, the Hollow, 60 s |
+
+- **The six** (`RinneSix`): the best six from `WheelDead`, one path each, in burial clothes. The Judge picks up whoever falls. Look
+  through any of them, be them (`BorrowedBody`), send them. Six small faces on screen (`SixView`).
+- **Your own power** (`RinneOwn`): **shadows** (`RinneShade`) with both eyes, only seen by the same rings; everybody else has the rain, the
+  footprints and half a second of silence. They take the last blow for you. **Stars** (`RinneStar`): one, then two, then three, each
+  wider; a giant's fist or the war fan's storm breaks one in the air. With one eye instead: **trading places** (`RinneTrade`, 48 blocks,
+  three in a row) and **doors** (`RinneDoors`: Nether, End, home, three kept places; others may walk through).
+
+## Who else (`RinneNpcs`)
+
+- **Wild:** config `eyes.rinneganNinja` (0.6% of A-class, three times that for S). Closed until a fight. Beaten before they open, they
+  open late instead, once (`notYet`).
+- **Madara** and **Nagato** are in the bingo book (`RinneLegends`). Madara opens his at 60% health with his giant and shadows, and calls a
+  star at 32%. Nagato sits before a wheel of black rods (`RodsView`); his six fight for him; at three fallen the moon rises, and when all
+  are down he stands up for one great push.
+- **The stranger** (`RinneStranger`, `eyes.rinneganStranger`, 1% a day): walks past with six bodies.
+- **Kuon** opens one eye in his second part. **A crew mate** can wake them (very rare) or be given eyes.
+- **Beaten owners** (`MercyScreen`): take their eyes, or leave them, and they sit down and teach once a day (`RinneTeachers`).
+- **Villages** (`VillageAwe`): always the same mood per village. A third shut the great gate when they see you coming (it opens when you
+  are gone; config `eyes.villagesShutGates`), a third have a few people who kneel and leave a gift a day, the rest stare.
+
+## Try it
+
+`/noirm rinnegan give both|one|borrowed|none`, `path`, `use first|second|eye_first|eye_second [ticks]`, `beast`, `meet
+ninja|madara|nagato|stranger`, `stir`, `dream 1-5`, `open [fight]`, `sage`. Everything is in `docs/COMMANDS.md`.
 
 ## Rules learned
 
@@ -57,7 +76,19 @@ who else has these eyes, how the world treats you, the Eyes screen's page, the h
 - `tools/animgen/gen_anims.py` rewrites 41 files that were tuned by hand later: keep only the new `rinne_*` ones.
 - The full suite keeps about 25,000 chunks loaded: `gameTestServer` runs with 7 GB.
 - A world with nobody in it stops ticking after 300 ticks, tickets or not: call `ServerLevel.resetEmptyTime()` (`RinneDoor.hold`).
-- `RenderLevelStageEvent.AFTER_LEVEL` hands over the lens, not the camera's turn: draw things in the world at `AFTER_WEATHER` or before.
+- `RenderLevelStageEvent.AFTER_LEVEL` hands over the lens, not the camera's turn: draw at `AFTER_WEATHER` (`WorldDraw.draw`); solid far things
+  at `AFTER_PARTICLES` with their own `VertexBuffer` and shader.
 - On the client `hasChunk` always says yes: ask `getChunkSource().getChunk(x, z, FULL, false) != null`.
 - Several ticks can pass between two pictures: what must happen before the first step in a new place goes in the tick, not the frame.
-- Tests: `RinneganGameTests` (`tools/dev/test.sh rinne`).
+- What is taken off a body after `addFreshEntity` but before its first tick is never told to clients: dress it first. The first animation
+  isn't played either: wait for `tickCount > 4`.
+- Server entities far from the player may not tick: drive them with `RinneClock.later`.
+- A clan made up for a test isn't there when a body is read back from its data: use a canon one.
+- Looks (`Mangekyo.look`): bits 16-17 how many ringed eyes, 18-20 the path, 21 driven by somebody, 22 Nagato's wheel.
+- Tests: `RinneganGameTests`, `RinneGiftGameTests`, `RinnePathsGameTests`, `RinneOwnersGameTests` (`tools/dev/test.sh rinne`).
+- Assets: `tools/rinnegen/gen_textures.py` (bell, rods, stone), `tools/beastgen/gen_wheel.py` (the eight beasts), `tools/giantgen/arms.py` and
+  `gen_utsuro.py`, `tools/eyegen/gen_wheel.py` (the dream pictures, white so they can take a colour), `tools/soundgen` (`rinne_*`).
+
+## Later
+
+The Rinne Sharingan for players, and the Tenseigan ("after the rinnegan").

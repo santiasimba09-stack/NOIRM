@@ -495,6 +495,19 @@ editing the JSON is fine for trying a number.
 | Byakugan sight | tops of `dojutsu/ByakuganSight.java`, `WhiteEye.java`, `SightReport.java`, `BlindSpot.java`, `SunsEye.java` | Free range, drain, levels, what it reads, when elites find the blind spot | 100 blocks; 90 s | code (ask Claude) |
 | Hyūga houses | tops of `clanlife/CagedSeal.java`, `HouseRespect.java`, `HouseLessons.java`, `HouseOrders.java`, `StolenNight.java`, `EyeHunters.java`, `CagedBird.java`, `ClanRivalry.java` | Pain, respect, days between orders, the hunters | orders every 7 or 10 days; hunters every 15 | code (ask Claude) |
 
+### The Rinnegan (docs/WAVE_RINNEGAN.md, 0.57.0)
+
+| Wish | Where | What it does | Default | How |
+|---|---|---|---|---|
+| Ninja with the Rinnegan | `config/noirm-common.toml` → `eyes.rinneganNinja` | How many of a hundred A-class ninja have it (S-class: three times that) | 0.6 | config file |
+| The stranger with six bodies | `config/noirm-common.toml` → `eyes.rinneganStranger` | Chance in a hundred each day that one walks past somebody | 1.0 | config file |
+| Villages that shut their gates | `config/noirm-common.toml` → `eyes.villagesShutGates` | Whether some do when they see your open rings | true | config file |
+| Great craters that heal | `config/noirm-common.toml` → `world.greatScarsHeal` | Whether what a great push or the moon tore out grows back | false | config file |
+| How fast a path is learned | `rinnegan/Rinnegan.java` → the 40 in `grown` | Uses until a path is half mastered | 40 | code (ask Claude) |
+| The great push | `rinnegan/RinneArts.java` → `GREAT`, `GREAT_SHARE`; `GroundWave.reach` | Ticks to gather, share of all your chakra, how far it goes | 300; 0.5; 82 to 124 blocks | code (ask Claude) |
+| How much the open rings protect | `rinnegan/RinneBody.java` → `ONE_TAKES`, `BOTH_TAKE`, `MASTERED_TAKE` | Share of a blow that still reaches you | 0.7; 0.5; 0.3 | code (ask Claude) |
+| Stars | `rinnegan/RinneStar.java` → `crater`, `count` | How wide each hole is, when the second and third come | 25 to 45; at 30% and 62% | code (ask Claude) |
+
 ## Telling Claude what you changed
 
 If a number you found feels right, tell Claude the file, the key and the new value so it goes into the mod for

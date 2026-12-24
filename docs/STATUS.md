@@ -1,6 +1,6 @@
 # Project status
 
-_Last updated: 2026-12-23 · 0.56.0 (both eyes) · protocol 71 (59 held for wave 6, 72 for the Rinnegan) · a short dashboard: history lives in
+_Last updated: 2026-12-24 · 0.57.0 (the Rinnegan) · protocol 72 (59 held for wave 6) · a short dashboard: history lives in
 
 [`status/history.md`](status/history.md) and [`CHANGELOG.md`](CHANGELOG.md)._
 
@@ -17,11 +17,12 @@ Inuzuka hound) on top of NOIRM APX 0.1 (= v0.18.0, the baseline). Details: [`CHA
 
 ## In progress
 
-- **The Rinnegan** (in progress, 0.57.0, protocol 72, branch `claude/project-thread-5to2jb`): the awakening, the wheel, the path of the gods and the
-  price are built. The rest waits for the owner's answers. Brief: [`WAVE_RINNEGAN.md`](WAVE_RINNEGAN.md).
+- **The Rinnegan** (2026-12-24, v0.57.0, PR 57, branch `claude/project-thread-5to2jb`): all of the owner's 71 answers. Brief and as built:
+  [`WAVE_RINNEGAN.md`](WAVE_RINNEGAN.md). **Waits for the owner's playtest.** Next: an honest review of it with a new question round (owner, 2026-12-23),
+  then the character, close to vanilla with a bit of softness; its creator; a review of clothing and weapons; Strong Fist. Later: the Rinne Sharingan
+  for players and the Tenseigan.
 - **Both eyes** (2026-12-23, v0.56.0, PR 56, branch `claude/project-thread-5to2jb`): every answer of the owner's 107 except the Rinnegan. Brief and as
-  built: [`WAVE_BOTH_EYES.md`](WAVE_BOTH_EYES.md). **Waits for the owner's playtest.** Next: 0.57.0 (protocol 72), the Rinnegan alone, research first
-  ("pages upon pages"); then the character, close to vanilla with a bit of softness; then its creator, a review of clothing and weapons, Strong Fist.
+  built: [`WAVE_BOTH_EYES.md`](WAVE_BOTH_EYES.md). **Waits for the owner's playtest.**
 - **The Mangekyō and Susanoo** (2026-12-23, v0.55.0, branch `claude/project-thread-5to2jb`): the first of three releases that
   finish the eyes (owner, 2026-12-23: "finish the wave of the sharigan and byakugan, when done, come back to this"). Brief and
   as built: [`WAVE_MANGEKYO.md`](WAVE_MANGEKYO.md). Superseded in part by 0.56.0 (the giant's new body).
