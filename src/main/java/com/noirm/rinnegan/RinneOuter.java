@@ -31,7 +31,6 @@ public final class RinneOuter implements PathArt {
     static final float FULL = 0.95f;
     static final double SEES = 64;
 
-    private static final Map<UUID, Long> HUSKS = new HashMap<>();
     /** When somebody was asked whether they mean everybody; the second tap within so many ticks is a yes. */
     private static final Map<UUID, Long> ASKED = new HashMap<>();
     private static final int SURE = 80;
@@ -93,7 +92,7 @@ public final class RinneOuter implements PathArt {
         } else if (ticks < CALLS) {
             RinneArts.pose(player, "rest", 8);
         } else {
-            long waits = HUSKS.getOrDefault(player.getUUID(), 0L) - level.getGameTime();
+            int waits = data.eyes().rinne().huskRest(level.getGameTime());
             Vec3 at = RinneHusk.place(player);
             if (waits > 0 && !player.getAbilities().instabuild) {
                 Rinnegan.tell(player, "message.noirm.rinnegan.rests", net.minecraft.util.Mth.ceil(waits / 20f));
@@ -104,7 +103,7 @@ public final class RinneOuter implements PathArt {
             } else {
                 RinneHusk.call(player, at, Rinnegan.power(player));
                 RinneArts.quiet(player, 110);
-                HUSKS.put(player.getUUID(), level.getGameTime() + RinneHusk.WAKES + RinneHusk.SITS + Math.round(HUSK_REST * Rinnegan.restScale(data.eyes().rinne())));
+                data.eyes().rinne().huskRest(level.getGameTime(), RinneHusk.WAKES + RinneHusk.SITS + Math.round(HUSK_REST * Rinnegan.restScale(data.eyes().rinne())));
                 RinneArts.spent(player, data, RinnePath.OUTER, 1, 0, 6);
             }
         }
@@ -209,9 +208,4 @@ public final class RinneOuter implements PathArt {
     }
 
     private static final String SAW = "noirm_saw_fallen";
-
-    @Override
-    public void forget(ServerPlayer player) {
-        HUSKS.remove(player.getUUID());
-    }
 }

@@ -80,6 +80,11 @@ public final class ClientRinne {
         return left <= 0 ? 0f : Mth.clamp(left / (float) Math.max(1, state.rests()[path.ordinal() * 4 + which * 2 + 1]), 0f, 1f);
     }
 
+    /** Ticks until the Hollow can be called again. */
+    public static int huskTicks() {
+        return (int) Math.max(0, state.own()[9] - (now() - saidAt));
+    }
+
     public static int restTicks(RinnePath path, int which) {
         return (int) Math.max(0, state.rests()[path.ordinal() * 4 + which * 2] - (now() - saidAt));
     }

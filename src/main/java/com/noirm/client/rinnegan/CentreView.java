@@ -377,9 +377,10 @@ public final class CentreView {
             g.drawString(font, one, Math.round(left ? tx - font.width(one) : tx), Math.round(y - 9), Theme.alpha(fade, come), true);
         }
         if (!hold.getString().isEmpty()) {
-            Component two = Component.translatable("hud.noirm.centre.hold", hold);
+            int waits = path == RinnePath.OUTER && which == 1 ? ClientRinne.huskTicks() : 0;
+            Component two = Component.translatable("hud.noirm.centre.hold", waits > 0 ? hold.copy().append(" " + Mth.ceil(waits / 20f) + "s") : hold);
             s = Math.min(s, room / Math.max(1, font.width(two)));
-            Ui.small(g, font, two, Math.round(left ? tx - font.width(two) * s : tx), Math.round(y + 2), s, Theme.alpha(rests ? 0xFF6E6680 : 0xFFB9AED2, come));
+            Ui.small(g, font, two, Math.round(left ? tx - font.width(two) * s : tx), Math.round(y + 2), s, Theme.alpha(rests || waits > 0 ? 0xFF6E6680 : 0xFFB9AED2, come));
         }
     }
 
