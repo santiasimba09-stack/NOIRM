@@ -668,7 +668,7 @@ public final class RinneSix {
     }
 
     /** What all of them wear, whoever they were: the coat of their path; the hands and the face stay as they were. */
-    private static void dress(SparringNinja body, RinnePath path) {
+    static void dress(SparringNinja body, RinnePath path) {
         var head = body.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.HEAD);
         String hat = head.isEmpty() ? "" : net.minecraftforge.registries.ForgeRegistries.ITEMS.getKey(head.getItem()).getPath();
         if (!hat.contains("headband") && !hat.contains("protector")) {

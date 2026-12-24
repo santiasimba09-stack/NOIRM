@@ -114,6 +114,12 @@ public final class RinneReturn {
             body.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN, 1200, 0));
         }
         level.addFreshEntity(body);
+        if (WheelDead.pet(body)) {
+            pet(level, by, body);
+            return;
+        }
+        RinneReckoning.woke(level, body, by);
+        boolean hates = body instanceof SparringNinja ninja && RinneGrudge.takes(level, ninja, one.by());
         RinneArts.pose(body, "up", SITS);
         Vec3 heart = body.getBoundingBox().getCenter();
         Rinnegan.ripple(level, heart, 0.2f, 3.4f, 18, 0.9f, 0.6f, COLOR, 0);
@@ -122,11 +128,37 @@ public final class RinneReturn {
             if (body instanceof SparringNinja ninja) {
                 ninja.setNoAi(false);
             }
+            if (hates && body instanceof SparringNinja ninja && body.isAlive()) {
+                RinneGrudge.goes(level, ninja);
+                return;
+            }
             if (body.isAlive() && by.isAlive() && by.level() == level && body.distanceTo(by) < 48) {
                 body.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, by.getEyePosition());
                 if (by instanceof Player player && (body instanceof SparringNinja || body instanceof net.minecraft.world.entity.npc.AbstractVillager)) {
                     player.sendSystemMessage(Component.translatable("message.noirm.rinnegan.woke", body.getDisplayName(),
                             Component.translatable("message.noirm.rinnegan.woke." + (1 + level.random.nextInt(LINES)))).withStyle(ChatFormatting.GRAY));
+                }
+            }
+        });
+    }
+
+    /** An animal doesn't ask what happened. It shakes itself, and comes. */
+    private static void pet(ServerLevel level, LivingEntity by, LivingEntity body) {
+        Vec3 heart = body.getBoundingBox().getCenter();
+        Rinnegan.ripple(level, heart, 0.2f, 2.8f, 18, 0.8f, 0.5f, COLOR, 0);
+        Vfx.burst(level, Vfx.spark(COLOR, 0.14f, 30), heart, 18, 0.4, 0.12);
+        if (body instanceof net.minecraft.world.entity.TamableAnimal tame) {
+            tame.setOrderedToSit(false);
+            tame.setInSittingPose(false);
+        }
+        RinneClock.later(level, 24, () -> {
+            if (body.isAlive() && by.isAlive() && by.level() == level && body instanceof Mob mob) {
+                mob.getLookControl().setLookAt(by, 60, 60);
+                mob.playAmbientSound();
+                mob.getNavigation().moveTo(by, 1.35);
+                level.sendParticles(net.minecraft.core.particles.ParticleTypes.HEART, body.getX(), body.getEyeY() + 0.4, body.getZ(), 6, 0.4, 0.3, 0.4, 0.02);
+                if (by instanceof Player player) {
+                    player.sendSystemMessage(Component.translatable("message.noirm.rinnegan.woke.pet." + level.random.nextInt(3), body.getDisplayName()).withStyle(ChatFormatting.GRAY));
                 }
             }
         });
@@ -162,6 +194,7 @@ public final class RinneReturn {
             }
             if (by instanceof ServerPlayer player) {
                 Rinnegan.tell(player, "message.noirm.rinnegan.all_back", round.size());
+                RinneCompany.sees(player, "woken");
             }
         });
     }
@@ -182,9 +215,9 @@ public final class RinneReturn {
 
     // ---------------------------------------------------------------- the wheel turns once more
 
-    private static final int AGAIN = 10;
+    private static final int AGAIN = 10, HONEST = 5;
 
-    /** Whoever has every ring of this path stands up again where they fell, once in ten days. */
+    /** Whoever has every ring of this path stands up again where they fell, once in ten days (in five, if they told the Sage the truth). */
     @net.minecraftforge.eventbus.api.SubscribeEvent(priority = net.minecraftforge.eventbus.api.EventPriority.HIGH)
     public static void onceMore(net.minecraftforge.event.entity.living.LivingDeathEvent event) {
         if (!(event.getEntity() instanceof ServerPlayer player) || !RinneMastery.has(player, RinnePath.OUTER, 5) || event.getSource().is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)) {
@@ -192,7 +225,7 @@ public final class RinneReturn {
         }
         com.noirm.player.ShinobiData data = com.noirm.player.ShinobiCapability.get(player).orElse(null);
         long day = Rinnegan.day(player.level());
-        if (data == null || data.eyes().isBlind() || day - data.eyes().rinne().lastLife() < AGAIN) {
+        if (data == null || data.eyes().isBlind() || day - data.eyes().rinne().lastLife() < (data.eyes().rinne().honest() ? HONEST : AGAIN)) {
             return;
         }
         event.setCanceled(true);
@@ -210,6 +243,6 @@ public final class RinneReturn {
             RinneArts.sound(level, player.position(), com.noirm.sound.NoirmSounds.RINNE_BOWL.get(), 3f, 0.7f);
         });
         RinneArts.sound(level, player.position(), com.noirm.sound.NoirmSounds.RINNE_TURN.get(), 2f, 0.4f);
-        Rinnegan.tell(player, "message.noirm.rinnegan.once_more", AGAIN);
+        Rinnegan.tell(player, "message.noirm.rinnegan.once_more", data.eyes().rinne().honest() ? HONEST : AGAIN);
     }
 }

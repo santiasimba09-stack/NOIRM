@@ -32,7 +32,14 @@ public final class RinneSky {
     private static float much, before;
     private static Vec3 heart = Vec3.ZERO;
 
+    /** Ticks of a darkness that somebody brought with him. */
+    private static int dark;
+
     private RinneSky() {}
+
+    static void dark(int ticks) {
+        dark = ticks;
+    }
 
     @SubscribeEvent
     public static void skyTick(TickEvent.ClientTickEvent event) {
@@ -41,6 +48,9 @@ public final class RinneSky {
             return;
         }
         float want = 0f;
+        if (mc.level == null) {
+            dark = 0;
+        }
         if (mc.level != null && mc.player != null) {
             for (Entity e : mc.level.entitiesForRendering()) {
                 if (e instanceof LittleMoon moon && moon.distanceToSqr(mc.player) < 220 * 220) {
@@ -65,6 +75,13 @@ public final class RinneSky {
             if (StarView.dusk() > want) {
                 want = StarView.dusk();
                 heart = StarView.heart();
+            }
+            if (dark > 0) {
+                dark--;
+                if (want < 0.97f) {
+                    want = 0.97f;
+                    heart = mc.player.getEyePosition().add(220, 900, -160);
+                }
             }
             float hush = ClientRinne.hush(0f);
             if (hush > want) {

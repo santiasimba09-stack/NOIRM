@@ -95,6 +95,7 @@ public final class RinneData {
 
     public void setEyes(Eyes eyes) {
         this.eyes = eyes;
+        robbed = false;
         shown = true;
         if (eyes != Eyes.NONE) {
             choosing = false;
@@ -450,6 +451,71 @@ public final class RinneData {
         homeBell = id;
     }
 
+    /** The day they opened (-1: before anybody wrote it down), how often its bearer has stood in front of the Sage, and whether they told him the truth. */
+    private long since = -1;
+    private int sages;
+    private boolean honest;
+    /** Somebody has the right one of the two. */
+    private boolean robbed;
+    private String robber = "";
+    /** The day each of the three great talks happened, by name. */
+    private final java.util.Map<String, Integer> told = new java.util.HashMap<>();
+
+    /** The day the rings opened; {@code today}, if nobody knows. */
+    long since(long today) {
+        if (since < 0) {
+            since = today;
+        }
+        return since;
+    }
+
+    void opened(long day) {
+        since = day;
+    }
+
+    /** 1: not again yet (whoever opened their own has the one meeting before them); 2: that too. */
+    public int sages() {
+        return Math.max(1, sages);
+    }
+
+    void metAgain(boolean truth) {
+        sages = 2;
+        honest = truth;
+    }
+
+    public boolean honest() {
+        return honest;
+    }
+
+    public boolean robbed() {
+        return robbed;
+    }
+
+    /** Who has it. */
+    String robber() {
+        return robber;
+    }
+
+    void rob(String by) {
+        robbed = true;
+        robber = by;
+        eyes = Eyes.ONE;
+    }
+
+    void unrob() {
+        robbed = false;
+        eyes = Eyes.BOTH;
+    }
+
+    /** A small thing that is remembered by its name. */
+    public int note(String key) {
+        return told.getOrDefault(key, 0);
+    }
+
+    public void note(String key, int value) {
+        told.put(key, value);
+    }
+
     private static UUID[] nobody() {
         UUID[] out = new UUID[RinneSix.COUNT];
         java.util.Arrays.fill(out, RinneSix.NOBODY);
@@ -493,6 +559,14 @@ public final class RinneData {
         tag.putInt("Beast", beast);
         tag.putBoolean("Meeting", meeting);
         tag.putInt("Gift", gift);
+        tag.putLong("Since", since);
+        tag.putInt("Sages", sages);
+        tag.putBoolean("Honest", honest);
+        tag.putBoolean("Robbed", robbed);
+        tag.putString("Robber", robber);
+        CompoundTag notes = new CompoundTag();
+        told.forEach(notes::putInt);
+        tag.put("Notes", notes);
         return tag;
     }
 
@@ -528,6 +602,14 @@ public final class RinneData {
         doorCrew = !tag.getBoolean("DoorAlone");
         meeting = tag.getBoolean("Meeting");
         gift = tag.getInt("Gift");
+        since = tag.contains("Since") ? tag.getLong("Since") : -1;
+        sages = tag.getInt("Sages");
+        honest = tag.getBoolean("Honest");
+        robbed = tag.getBoolean("Robbed");
+        robber = tag.getString("Robber");
+        told.clear();
+        CompoundTag notes = tag.getCompound("Notes");
+        notes.getAllKeys().forEach(key -> told.put(key, notes.getInt(key)));
         boolean old = !tag.contains("Learnt"); // (before 0.58 they grew by use alone)
         int[] saved = tag.getIntArray(old ? "Used" : "Learnt");
         for (int i = 0; i < Math.min(saved.length, used.length); i++) {

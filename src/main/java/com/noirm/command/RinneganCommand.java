@@ -74,7 +74,11 @@ public final class RinneganCommand {
         for (RinnePath one : RinnePath.values()) {
             master.then(Commands.literal(one.key()).executes(ctx -> master(ctx.getSource(), IntegerArgumentType.getInteger(ctx, "percent"), one)));
         }
-        event.getDispatcher().register(Commands.literal("noirm").then(root.then(cheats).then(path).then(use).then(beast).then(meet)
+        var comes = Commands.literal("comes").requires(s -> s.hasPermission(Cmd.CHEATS));
+        for (String who : com.noirm.rinnegan.RinneCalls.WHO) {
+            comes.then(Commands.literal(who).executes(ctx -> comes(ctx.getSource(), who)));
+        }
+        event.getDispatcher().register(Commands.literal("noirm").then(root.then(comes).then(cheats).then(path).then(use).then(beast).then(meet)
                 .then(Commands.literal("master").requires(s -> s.hasPermission(Cmd.CHEATS)).then(master))
                 .then(Commands.literal("centre").requires(s -> s.hasPermission(Cmd.CHEATS)).executes(ctx -> centre(ctx.getSource())))
                 .then(Commands.literal("stir").requires(s -> s.hasPermission(Cmd.CHEATS)).executes(ctx -> stir(ctx.getSource())))
@@ -122,6 +126,15 @@ public final class RinneganCommand {
         net.minecraft.core.BlockPos spot = Math.abs(ground.getY() - at.y) < 12 ? ground : net.minecraft.core.BlockPos.containing(at);
         var one = com.noirm.rinnegan.RinneNpcs.spawn(level, kind, spot);
         return one == null ? Cmd.fail(source, "command.noirm.rinnegan.meet_nobody") : Cmd.ok(source, "command.noirm.rinnegan.met", one.getDisplayName());
+    }
+
+    /** Whoever the world would send you some day, now. */
+    private static int comes(CommandSourceStack source, String who) throws CommandSyntaxException {
+        return switch (com.noirm.rinnegan.RinneCalls.call(Cmd.player(source), who)) {
+            case COMES -> Cmd.ok(source, "command.noirm.rinnegan.comes", who);
+            case NO_VILLAGE -> Cmd.fail(source, "command.noirm.rinnegan.comes.no_village");
+            case NO_REASON -> Cmd.fail(source, "command.noirm.rinnegan.comes.none");
+        };
     }
 
     private static LiteralArgumentBuilder<CommandSourceStack> doors() {

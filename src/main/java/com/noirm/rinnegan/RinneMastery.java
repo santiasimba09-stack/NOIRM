@@ -115,6 +115,16 @@ public final class RinneMastery {
     /** A power of {@code path} was used just now. */
     static void used(ServerPlayer player, RinnePath path) {
         USED.computeIfAbsent(player.getUUID(), id -> new long[OWN + 1])[path.ordinal()] = player.level().getGameTime();
+        RinneData rinne = Rinnegan.data(player);
+        if (rinne != null) {
+            rinne.note("Shown." + path.key(), Math.min(60, rinne.note("Shown." + path.key()) + 1)); // people talk
+        }
+    }
+
+    /** Has {@code player} turned that path within so many ticks? */
+    static boolean lately(ServerPlayer player, RinnePath path, int ticks) {
+        long[] used = USED.get(player.getUUID());
+        return used != null && used[path.ordinal()] > 0 && player.level().getGameTime() - used[path.ordinal()] <= ticks;
     }
 
     static void usedOwn(ServerPlayer player) {

@@ -134,6 +134,9 @@ public final class VillageAwe {
     /** {@code player} is near {@code village}, and everybody there knows it. */
     static void seen(ServerLevel level, ServerPlayer player, Village village, Mood mood) {
         double off = Math.sqrt(player.distanceToSqr(village.centre().getX(), player.getY(), village.centre().getZ()));
+        if (RinneReckoning.seen(level, player, village, off)) {
+            return; // somebody stands in your way already
+        }
         if (mood == Mood.SHUTS && NoirmConfig.RINNE_GATES.get()) {
             lastSeen = level.getGameTime();
             if (off > village.wall() + 7 && !SHUT.containsKey(village.centre())) { // (never with you inside)
@@ -146,7 +149,7 @@ public final class VillageAwe {
                 }
             }
         } else if (mood == Mood.PRAYS && off < village.wall()) {
-            pray(level, player);
+            pray(level, player, village);
         }
     }
 
@@ -293,7 +296,7 @@ public final class VillageAwe {
 
     // ---------------------------------------------------------------- those who pray
 
-    private static void pray(ServerLevel level, ServerPlayer player) {
+    private static void pray(ServerLevel level, ServerPlayer player, Village village) {
         if (player.getDeltaMovement().horizontalDistanceSqr() > 0.02) {
             return; // they wait until you stand still
         }
@@ -312,12 +315,12 @@ public final class VillageAwe {
             there++;
         }
         if (there > 0) {
-            gift(level, player, near.stream().filter(KNEEL::containsKey).findFirst().orElse(null));
+            gift(level, player, village, near.stream().filter(KNEEL::containsKey).findFirst().orElse(null));
         }
     }
 
     /** Once a day one of them puts something down in front of you. */
-    private static void gift(ServerLevel level, ServerPlayer player, SparringNinja from) {
+    private static void gift(ServerLevel level, ServerPlayer player, Village village, SparringNinja from) {
         RinneWorld world = RinneWorld.of(level.getServer());
         long day = Rinnegan.day(level);
         if (from == null || from.distanceTo(player) > 9 || world.gave.getOrDefault(player.getUUID(), -1L) == day) {
@@ -331,6 +334,12 @@ public final class VillageAwe {
         thing.setDeltaMovement(Vec3.ZERO);
         level.addFreshEntity(thing);
         player.sendSystemMessage(Component.translatable("villager.noirm.says", from.getDisplayName(), Component.translatable("village.noirm.rings.pray." + level.random.nextInt(4))).withStyle(ChatFormatting.LIGHT_PURPLE));
+        RinneClock.later(level, 90, () -> {
+            if (from.isAlive() && player.isAlive() && from.distanceTo(player) < 16) { // and they tell you what they have heard
+                player.sendSystemMessage(Component.translatable("villager.noirm.says", from.getDisplayName(), RinneGossip.rumour(player)).withStyle(ChatFormatting.LIGHT_PURPLE));
+            }
+        });
+        RinneShrine.grows(level, village, player);
     }
 
     /** They come, stop a few steps away, and go down on their knees. */

@@ -183,6 +183,7 @@ public final class CommandGuide {
                 .add("rinnegan_use", "/noirm rinnegan use <first|second|eye_first|eye_second> [ticks]", "/noirm rinnegan use second 60", true)
                 .add("rinnegan_beast", "/noirm rinnegan beast <chameleon|dog|bird|rhino|ox|centipede|lobster|panda>", "/noirm rinnegan beast ox", true)
                 .add("rinnegan_meet", "/noirm rinnegan meet <ninja|madara|nagato|stranger>", "/noirm rinnegan meet stranger", true)
+                .add("rinnegan_comes", "/noirm rinnegan comes <%s>".formatted(String.join("|", com.noirm.rinnegan.RinneCalls.WHO)), "/noirm rinnegan comes challenger", true)
                 .add("rinnegan_moon", "/noirm rinnegan moon [massive | x y z]", "/noirm rinnegan moon massive", true)
                 .add("rinnegan_moon_rise", "/noirm rinnegan moon <rise|go>", "/noirm rinnegan moon rise", true)
                 .add("rinnegan_moon_gone", "/noirm rinnegan moon gone", "/noirm rinnegan moon gone", false)

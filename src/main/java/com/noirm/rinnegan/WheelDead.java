@@ -131,7 +131,13 @@ public final class WheelDead extends SavedData {
         if (body instanceof SparringNinja ninja) {
             return ninja.getClass() == SparringNinja.class && !(ninja instanceof MasterNinja) && !ninja.isSimCopy();
         }
-        return body instanceof AbstractVillager || body instanceof TamableAnimal pet && pet.isTame() || body.hasCustomName() && !(body instanceof net.minecraft.world.entity.decoration.ArmorStand);
+        return body instanceof AbstractVillager || pet(body) || body.hasCustomName() && !(body instanceof net.minecraft.world.entity.decoration.ArmorStand);
+    }
+
+    /** An animal that is somebody's: one that follows them, or one they ride. */
+    static boolean pet(LivingEntity body) {
+        return body instanceof TamableAnimal pet && pet.isTame() || body instanceof net.minecraft.world.entity.animal.horse.AbstractHorse horse && horse.isTamed()
+                || body instanceof net.minecraft.world.entity.Saddleable ridden && ridden.isSaddled() || body instanceof net.minecraft.world.entity.OwnableEntity owned && owned.getOwnerUUID() != null;
     }
 
     @SubscribeEvent(priority = EventPriority.LOWEST)
@@ -175,7 +181,8 @@ public final class WheelDead extends SavedData {
     public static Dead page(ServerLevel level, LivingEntity body, UUID by) {
         CompoundTag tag = new CompoundTag();
         body.saveWithoutId(tag);
-        for (String gone : new String[] {"DeathTime", "HurtTime", "Fire", "Motion", "FallDistance", "ActiveEffects", "UUID", "Passengers", "Leash"}) {
+        for (String gone : new String[] {"DeathTime", "HurtTime", "Fire", "Motion", "FallDistance", "ActiveEffects", "UUID", "Passengers", "Leash",
+                "SaddleItem", "ArmorItem", "DecorItem", "Items", "ChestedHorse", "Saddle"}) { // (what a horse wore lies where it fell)
             tag.remove(gone);
         }
         tag.putFloat("Health", body.getMaxHealth());

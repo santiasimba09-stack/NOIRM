@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "noirm:block/wheel_plaque"
+    },
+    "facing=east": {
+      "model": "noirm:block/wheel_plaque",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "noirm:block/wheel_plaque",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "noirm:block/wheel_plaque",
+      "y": 270
+    }
+  }
+}

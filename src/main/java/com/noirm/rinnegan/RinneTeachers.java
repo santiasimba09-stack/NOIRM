@@ -66,6 +66,9 @@ public final class RinneTeachers {
         String key = player.getUUID().toString();
         long day = Rinnegan.day(level);
         look(ninja, player);
+        if (RinneNagato.asks(player, ninja) || RinneNagato.quiet(ninja)) {
+            return;
+        }
         if (taught.contains(key) && taught.getLong(key) == day) {
             answer(player, ninja, Component.translatable("npc.noirm.rings.tomorrow." + ninja.getRandom().nextInt(2)));
             return;
@@ -82,7 +85,7 @@ public final class RinneTeachers {
         Rinnegan.ripple(level, by.getEyePosition(), 0.2f, 5f, 20, 0.6f, 0.4f, path.color(), 0);
         RinneArts.sound(level, by.position(), com.noirm.sound.NoirmSounds.RINNE_BOWL.get(), 1.2f, path.tone() + 0.35f);
         if (rinne.has()) {
-            RinneMastery.learn(player, rinne, path, LESSON);
+            RinneMastery.learn(player, rinne, path, LESSON * Math.max(1, by.getPersistentData().getInt(RinneVisits.TWICE)));
             Rinnegan.changed(player, data);
             answer(player, by, Component.translatable("npc.noirm.rings.lesson." + path.key()));
             player.displayClientMessage(Component.translatable("message.noirm.rinnegan.lesson", Component.translatable("path.noirm." + path.key()), Math.round(Rinnegan.grown(rinne, path) * 100))

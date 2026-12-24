@@ -63,7 +63,7 @@ public final class SageGift {
         if (source.is(DamageTypeTags.BYPASSES_INVULNERABILITY) || !great(source.getEntity())) {
             return false;
         }
-        return ShinobiCapability.get(player).filter(data -> data.eyes().rinne().meeting() || worthy(data)).map(data -> {
+        return ShinobiCapability.get(player).filter(data -> data.eyes().rinne().meeting() || worthy(data) && Rinnegan.allowed(player)).map(data -> {
             meet(player, data);
             return true;
         }).orElse(false);
@@ -108,6 +108,41 @@ public final class SageGift {
         WorldNews.post(player.server, NewsTier.WORLD, "news.noirm.rinnegan_gift", player.getDisplayName());
         player.sendSystemMessage(Component.translatable("rinnegan.noirm.sage.gift." + rinne.gift()).withStyle(s -> s.withColor(0xCDBEFF)));
         return true;
+    }
+
+    // ---------------------------------------------------------------- once more
+
+    /** What somebody has done with them, all in all: given back (0), made afraid (1), or neither yet (2). He knows. */
+    public static int truth(RinneData rinne) {
+        float given = rinne.deed(RinneDeed.WOKEN), taken = rinne.deed(RinneDeed.VILLAGES) * 12 + rinne.deed(RinneDeed.CRATERS) + rinne.deed(RinneDeed.SOULS) * 0.6f + rinne.deed(RinneDeed.GUILTY) * 0.5f
+                + rinne.deed(RinneDeed.STARS) * 0.8f;
+        return given > 3 && given > taken * 1.25f ? 0 : taken > 3 && taken > given * 1.25f ? 1 : 2;
+    }
+
+    /** Every ring of every path is closed, and it is evening: the water again. He gives nothing this time. He asks. */
+    static boolean again(ServerPlayer player, ShinobiData data) {
+        if (data.eyes().rinne().sages() > 1) {
+            return true;
+        }
+        data.eyes().rinne().note("Water", 1);
+        hold(player, 200);
+        NoirmNetwork.sendToPlayer(player, new RinnePackets.Omen(RinnePackets.Omen.SAGE, 1, String.valueOf(truth(data.eyes().rinne()))));
+        return true;
+    }
+
+    /** What came back from the water, whichever meeting it was. */
+    static void answered(ServerPlayer player, ShinobiData data, int answer) {
+        RinneData rinne = data.eyes().rinne();
+        if (rinne.note("Water") == 0) {
+            answer(player, data, answer);
+            return;
+        }
+        rinne.note("Water", 0);
+        rinne.metAgain(answer - 1 == truth(rinne));
+        data.markPowersDirty();
+        Rinnegan.changed(player, data);
+        Rinnegan.ripple(player.serverLevel(), player.getEyePosition(), 0.4f, 60f, 60, 1f, 2.4f, 0xE8E0FF, RinnePackets.Ripple.COLOUR);
+        player.sendSystemMessage(Component.translatable(rinne.honest() ? "rinnegan.noirm.sage.again.honest" : "rinnegan.noirm.sage.again.lied").withStyle(s -> s.withColor(0xCDBEFF)));
     }
 
     /** Is {@code body} watched over by an eye that was given to keep others safe? */

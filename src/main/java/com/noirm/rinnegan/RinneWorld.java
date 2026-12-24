@@ -24,6 +24,9 @@ final class RinneWorld extends SavedData {
     /** The day each player was last given something by those who pray to them. */
     final Map<UUID, Long> gave = new LinkedHashMap<>();
 
+    /** Whoever opened them first in this world. */
+    UUID first;
+
     static RinneWorld of(MinecraftServer server) {
         return server.overworld().getDataStorage().computeIfAbsent(RinneWorld::load, RinneWorld::new, NAME);
     }
@@ -32,6 +35,7 @@ final class RinneWorld extends SavedData {
         RinneWorld world = new RinneWorld();
         world.day = tag.getLong("Day");
         world.comes = tag.getLong("Comes");
+        world.first = tag.hasUUID("First") ? tag.getUUID("First") : null;
         for (long at : tag.getLongArray("Shut")) {
             world.shut.add(BlockPos.of(at));
         }
@@ -45,6 +49,9 @@ final class RinneWorld extends SavedData {
     public CompoundTag save(CompoundTag tag) {
         tag.putLong("Day", day);
         tag.putLong("Comes", comes);
+        if (first != null) {
+            tag.putUUID("First", first);
+        }
         tag.putLongArray("Shut", shut.stream().mapToLong(BlockPos::asLong).toArray());
         ListTag list = new ListTag();
         gave.forEach((who, when) -> {

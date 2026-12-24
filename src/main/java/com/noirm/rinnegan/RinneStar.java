@@ -234,7 +234,7 @@ public class RinneStar extends Entity {
     private void looksUp(ServerLevel level, Vec3 at, float ground) {
         Vec3 star = middle(0f);
         AlarmBells.ring(level, at, 110, 16);
-        RinneDread.under(level, owner != null && level.getEntity(owner) instanceof LivingEntity l ? l : null, at, ground * 2.1, 90, () -> middle(0f));
+        RinneDread.under(level, owner != null && level.getEntity(owner) instanceof LivingEntity l ? l : null, at, 24 + ground * 3, 90, () -> middle(0f)); // (wider than it is: nobody waits to see where it ends)
         for (Mob mob : level.getEntitiesOfClass(Mob.class, new AABB(at, at).inflate(ground * 2.4, 40, ground * 2.4), m -> m.isAlive() && !m.getUUID().equals(owner) && RinneDread.from(m) == null && !RinneDread.knows(m))) {
             boolean near = mob.position().distanceTo(at) < ground * 1.5, stares = Math.floorMod(mob.getUUID().hashCode(), 3) == 0;
             if (near && !stares && !(mob instanceof SparringNinja ninja && RinneSix.is(ninja))) {

@@ -168,6 +168,29 @@ public final class RinneScars extends SavedData {
         return scars.stream().filter(s -> s.dimension.equals(dimension) && s.far(at) < s.ground * 1.05f).findFirst().orElse(null);
     }
 
+    /** The last one {@code who} left. */
+    Scar last(UUID who) {
+        Scar out = null;
+        for (Scar scar : scars) {
+            out = scar.by.equals(who) ? scar : out;
+        }
+        return out;
+    }
+
+    /** Forty days pass over what {@code who} broke, in one night: people move back, and the grass with them. Where that is (null: nowhere). */
+    Component livesAgain(ServerLevel level, UUID who) {
+        Component where = null;
+        for (Scar scar : scars) {
+            if (scar.by.equals(who) && !scar.village.isEmpty()) {
+                scar.day = Math.min(scar.day, level.getDayTime() / 24000L + 1 - HOUSES);
+                scar.tents = true;
+                where = Component.translatable(scar.village);
+            }
+        }
+        setDirty();
+        return where;
+    }
+
     // ---------------------------------------------------------------- one more
 
     /** {@code caster} has just made this one ({@code built}: how many blocks of houses went). Null: too small, or it heals. */
@@ -235,6 +258,12 @@ public final class RinneScars extends SavedData {
             });
         }
         setDirty();
+        if (caster instanceof ServerPlayer player && village != null) {
+            RinneReckoning.broken(level, player, village, built, broke);
+            if (built > 60) {
+                RinneCompany.sees(player, "broke");
+            }
+        }
         return scar;
     }
 

@@ -19,8 +19,8 @@ import net.minecraftforge.fml.common.Mod;
  */
 @Mod.EventBusSubscriber(modid = Noirm.MOD_ID)
 public final class Asks {
-    /** What the page looks like: plain paper, a red seal, the dark, or the Hyūga's pale blue. */
-    public enum Mood { PAPER, UCHIHA, DARK, HYUGA }
+    /** What the page looks like: plain paper, a red seal, the dark, the Hyūga's pale blue, or rings on black water. */
+    public enum Mood { PAPER, UCHIHA, DARK, HYUGA, RINNE }
 
     private record Open(int id, int options, IntConsumer answer) {}
 

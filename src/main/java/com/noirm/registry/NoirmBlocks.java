@@ -47,6 +47,10 @@ public final class NoirmBlocks {
             () -> new com.noirm.clanlife.NakaTabletBlock(BlockBehaviour.Properties.of().mapColor(MapColor.STONE).strength(-1f, 3600000f).noOcclusion()
                     .sound(SoundType.DEEPSLATE).noLootTable().pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)));
 
+    /** The ringed eye over the door of a shrine (rinnegan/RinneShrine, tools/landgen/gen_wheel_plaque.py). */
+    public static final RegistryObject<Block> WHEEL_PLAQUE = BLOCKS.register("wheel_plaque",
+            () -> new com.noirm.rinnegan.WheelPlaqueBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_PURPLE).strength(1.6f).sound(SoundType.CHERRY_WOOD).lightLevel(s -> 5)));
+
     private NoirmBlocks() {}
 
     public static void register(IEventBus modBus) {

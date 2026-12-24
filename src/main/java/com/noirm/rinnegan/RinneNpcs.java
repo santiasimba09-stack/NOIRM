@@ -124,6 +124,10 @@ public final class RinneNpcs {
         ninja.getPersistentData().put(TAG, tag);
         ninja.getPersistentData().putBoolean(ROLLED, true);
         MINDS.remove(ninja);
+        if (kind == Kind.WILD) { // long and dark, with their own path's rings sewn in, whoever they are
+            RinneSix.dress(ninja, path);
+            ninja.setDropChance(net.minecraft.world.entity.EquipmentSlot.CHEST, 0.3f);
+        }
         apply(ninja);
     }
 
@@ -172,7 +176,7 @@ public final class RinneNpcs {
         }
         own.putBoolean(ROLLED, true);
         if (ninja.isResident() || ninja.leaderId() != null || ninja.getClass() != SparringNinja.class || ninja.isSimCopy() || own.getBoolean(WheelDead.NOBODY)
-                || com.noirm.bounty.Legendary.isLegendary(ninja) || TestWorld.isTestServer(ninja.getServer())) {
+                || com.noirm.bounty.Legendary.isLegendary(ninja) || TestWorld.isTestServer(ninja.getServer()) || !NoirmConfig.RINNEGAN.get().equals("normal")) {
             return;
         }
         if (chosen(com.noirm.bounty.NinjaClass.of(ninja), ninja.getRandom().nextFloat())) {
@@ -505,6 +509,9 @@ public final class RinneNpcs {
         if (kind == Kind.NAGATO && target == null) {
             Player near = level.getNearestPlayer(ninja.getX(), ninja.getY(), ninja.getZ(), NEAR, p -> !p.isSpectator() && !((Player) p).isCreative());
             LivingEntity by = ninja.getLastHurtByMob();
+            if (near != null && RinneNagato.talks(level, ninja, near)) {
+                return null; // first he wants to know something
+            }
             target = near != null ? near : by != null && by.isAlive() && by.distanceTo(ninja) < 80 ? by : null;
             if (target != null) {
                 ninja.setTarget(target);

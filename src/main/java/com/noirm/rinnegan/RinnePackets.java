@@ -180,7 +180,7 @@ public final class RinnePackets {
         public static final int HOLD = 3, LET = 4;
         /** Not a sound for {@code number} ticks: something nobody sees is about to strike. */
         public static final int SILENCE = 6;
-        /** They would have died, and stand in front of the Sage ({@link SageGift}). */
+        /** They would have died, and stand in front of the Sage ({@link SageGift}); {@code number} 1: once more, and he only asks. */
         public static final int SAGE = 5;
         /** Every animal near has gone quiet, for {@code number} ticks ({@link RinneSigns}). */
         public static final int HUSH = 7;
@@ -188,6 +188,9 @@ public final class RinnePackets {
         public static final int QUIET = 8;
         /** They go up to a moon or come down from it, and are there in {@code number} ticks ({@code name}: up, down; {@link KeptMoons}). */
         public static final int VOYAGE = 9;
+
+        /** The sky is as dark as night for {@code number} ticks, at noon (0: it is over). */
+        public static final int DARK = 10;
 
         void encode(FriendlyByteBuf buf) {
             buf.writeByte(what);
@@ -586,7 +589,7 @@ public final class RinnePackets {
                     case TURN -> Rinnegan.turn(player, data, RinnePath.byId(number));
                     case WOKEN -> Rinnegan.woken(player, data);
                     case DOOR -> RinneDoors.ask(player, data, number);
-                    case ANSWER -> SageGift.answer(player, data, number);
+                    case ANSWER -> SageGift.answered(player, data, number);
                     case BEAST -> RinneBeasts.call(player, data, BeastKind.byId(number));
                     case SIX -> RinneSix.ask(player, data, number);
                     case STAYS -> RinneBeasts.stays(player, data, number);

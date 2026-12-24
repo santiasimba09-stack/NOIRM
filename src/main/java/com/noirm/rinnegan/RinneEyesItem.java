@@ -39,10 +39,17 @@ public class RinneEyesItem extends Item {
         return stack;
     }
 
+    /** The one that was taken from {@code player}. */
+    static ItemStack yours(Player player) {
+        ItemStack stack = of(player.getName().getString());
+        stack.getOrCreateTag().putUUID("Owner", player.getUUID());
+        return stack;
+    }
+
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
-        if (!level.isClientSide() && ShinobiCapability.get(player).map(d -> d.eyes().rinne().has()).orElse(true)) {
+        if (!level.isClientSide() && ShinobiCapability.get(player).map(d -> d.eyes().rinne().has() && !d.eyes().rinne().robbed()).orElse(true)) {
             player.displayClientMessage(Component.translatable("message.noirm.rinnegan.eyes_refuse").withStyle(ChatFormatting.GRAY), true);
             return InteractionResultHolder.fail(stack);
         }
@@ -64,7 +71,10 @@ public class RinneEyesItem extends Item {
     public ItemStack finishUsingItem(ItemStack stack, Level level, LivingEntity entity) {
         if (entity instanceof ServerPlayer player) {
             ShinobiData data = ShinobiCapability.get(player).orElse(null);
-            if (data != null && !data.eyes().rinne().has()) {
+            if (data != null && data.eyes().rinne().robbed()) { // the empty place is filled again
+                RinneThief.back(player, data);
+                stack.shrink(1);
+            } else if (data != null && !data.eyes().rinne().has()) {
                 Rinnegan.give(player, data, RinneData.Eyes.BORROWED);
                 player.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 50, 0, false, false));
                 player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 100, 1, false, false));

@@ -147,7 +147,24 @@ public final class Rinnegan {
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void brink(LivingDamageEvent event) {
         if (event.getEntity() instanceof ServerPlayer player && player.getHealth() - event.getAmount() <= player.getMaxHealth() * BRINK) {
-            ShinobiCapability.get(player).filter(Rinnegan::ready).ifPresent(data -> stir(player, data));
+            ShinobiCapability.get(player).filter(Rinnegan::ready).filter(data -> allowed(player)).ifPresent(data -> stir(player, data));
+        }
+    }
+
+    /** May the rings still wake in {@code player}? The world's own rule: anybody, only the first, nobody ({@code eyes.rinnegan}). */
+    public static boolean allowed(ServerPlayer player) {
+        return switch (com.noirm.config.NoirmConfig.RINNEGAN.get()) {
+            case "off" -> false;
+            case "one" -> RinneWorld.of(player.server).first == null || RinneWorld.of(player.server).first.equals(player.getUUID());
+            default -> true;
+        };
+    }
+
+    private static void firstOfAll(ServerPlayer player) {
+        RinneWorld world = RinneWorld.of(player.server);
+        if (world.first == null) {
+            world.first = player.getUUID();
+            world.setDirty();
         }
     }
 
@@ -235,6 +252,7 @@ public final class Rinnegan {
         }
         boolean fight = rinne.openedInFight();
         give(player, data, RinneData.Eyes.BOTH);
+        firstOfAll(player);
         WorldNews.post(player.server, NewsTier.WORLD, "news.noirm.rinnegan", player.getDisplayName());
         if (fight) {
             RinneArts.wake(player);
@@ -244,6 +262,9 @@ public final class Rinnegan {
 
     /** {@code player}'s eyes are {@code eyes} from now on (also the command's way). */
     public static void give(ServerPlayer player, ShinobiData data, RinneData.Eyes eyes) {
+        if (eyes != RinneData.Eyes.NONE && !data.eyes().rinne().has()) {
+            data.eyes().rinne().opened(day(player.level()));
+        }
         data.eyes().rinne().setEyes(eyes);
         data.eyes().rinne().setChoosing(false);
         data.eyes().rinne().clearRests();

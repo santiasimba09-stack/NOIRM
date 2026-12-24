@@ -132,7 +132,8 @@ public final class ClientRinne {
             case RinnePackets.Omen.HUSH -> DaySigns.hush(omen.number());
             case RinnePackets.Omen.QUIET -> QuietScreen.hush(omen.number());
             case RinnePackets.Omen.VOYAGE -> MoonSky.voyage(omen.number(), omen.name().equals("up"));
-            case RinnePackets.Omen.SAGE -> SageScene.open();
+            case RinnePackets.Omen.SAGE -> SageScene.open(omen.number() == 1, omen.name().isEmpty() ? 0 : Integer.parseInt(omen.name()));
+            case RinnePackets.Omen.DARK -> RinneSky.dark(omen.number());
             default -> { }
         }
     }
