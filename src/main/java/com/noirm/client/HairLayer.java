@@ -70,7 +70,10 @@ public class HairLayer<T extends LivingEntity, M extends HumanoidModel<T>> exten
             return;
         }
         long spec = spec(entity);
-        if (spec == NONE) {
+        PlayerLook look = entity instanceof Player player ? PlayerSkins.lookFor(player) : null;
+        Worn wears = look != null ? new Worn(look.id(PlayerLook.Slot.ORNAMENT), look.color(PlayerLook.Tone.ORNAMENT), look.mirrored(PlayerLook.Slot.ORNAMENT)) : worn(entity);
+        String ornament = wears.id();
+        if (spec == NONE && !ornament.equals("bandage")) {
             return;
         }
         ModelPart head = getParentModel().head;
@@ -82,33 +85,56 @@ public class HairLayer<T extends LivingEntity, M extends HumanoidModel<T>> exten
         int color = (int) (spec & 0xFFFFFF);
         int color2 = color;
         int dye = 0;
-        if (entity instanceof Player player) {
-            PlayerLook look = PlayerSkins.lookFor(player);
-            if (look != null) {
-                dye = look.get(PlayerLook.Slot.HAIR_DYE);
-                color2 = look.color(PlayerLook.Tone.HAIR2);
-            }
+        if (look != null) {
+            dye = look.get(PlayerLook.Slot.HAIR_DYE);
+            color2 = look.color(PlayerLook.Tone.HAIR2);
         }
         Detail detail = detail(entity);
-        Mesh mesh = mesh(spec, altMode(dye), cover, detail);
-        if (mesh.count() == 0) {
-            return;
-        }
-        ResourceLocation texture = HairTextures.get(color, color2, dye);
-        if (texture == null) {
+        Mesh worn = ornament.equals("none") ? HairShape.EMPTY : ornament(spec, ornament, wears.other(), cover, detail);
+        Mesh mesh = spec == NONE ? HairShape.EMPTY : mesh(spec, altMode(dye), under(ornament, spec, cover), detail);
+        if (mesh.count() == 0 && worn.count() == 0) {
             return;
         }
         HairMotion motion = null;
-        if (mesh.moves() && detail != Detail.FAR) {
+        if ((mesh.moves() || worn.moves()) && detail != Detail.FAR) {
             motion = HairMotion.of(entity);
             motion.update(entity, partialTick, head.xRot, head.yRot);
         }
         float rise = com.noirm.client.rinnegan.HungerView.rise(entity); // more chakra than a body holds lifts it
         poseStack.pushPose();
         toHead(poseStack, getParentModel());
-        VertexConsumer consumer = buffers.getBuffer(RenderType.entityCutout(texture));
-        draw(poseStack, consumer, mesh, light, LivingEntityRenderer.getOverlayCoords(entity, 0f), motion, head.xRot, head.yRot, rise, ageInTicks);
+        int overlay = LivingEntityRenderer.getOverlayCoords(entity, 0f);
+        ResourceLocation texture = mesh.count() == 0 ? null : HairTextures.get(color, color2, dye);
+        if (texture != null) {
+            draw(poseStack, buffers.getBuffer(RenderType.entityCutout(texture)), mesh, light, overlay, motion, head.xRot, head.yRot, rise, ageInTicks);
+        }
+        texture = worn.count() == 0 ? null : OrnamentTextures.get(wears.color());
+        if (texture != null) {
+            draw(poseStack, buffers.getBuffer(RenderType.entityCutout(texture)), worn, light, overlay, motion, head.xRot, head.yRot, 0f, ageInTicks);
+        }
         poseStack.popPose();
+    }
+
+    /** A look's hair for a picture of it: still, uncovered, {@code poseStack} already on the head. */
+    static void picture(PoseStack poseStack, MultiBufferSource buffers, PlayerLook look, int light) {
+        long spec = spec(look);
+        String ornament = look.id(PlayerLook.Slot.ORNAMENT);
+        int none = net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY;
+        if (spec != NONE) {
+            int dye = look.get(PlayerLook.Slot.HAIR_DYE);
+            ResourceLocation texture = HairTextures.get(look.color(PlayerLook.Tone.HAIR), look.color(PlayerLook.Tone.HAIR2), dye);
+            Mesh mesh = mesh(spec, altMode(dye), under(ornament, spec, Cover.NONE), Detail.NEAR);
+            if (texture != null && mesh.count() > 0) {
+                draw(poseStack, buffers.getBuffer(RenderType.entityCutout(texture)), mesh, light, none, null, 0f, 0f, 0f, 0f);
+            }
+        }
+        if (!ornament.equals("none") && (spec != NONE || ornament.equals("bandage"))) {
+            Mesh worn = ornament(spec, ornament, look.mirrored(PlayerLook.Slot.ORNAMENT), Cover.NONE, Detail.NEAR);
+            ResourceLocation texture = OrnamentTextures.get(look.color(PlayerLook.Tone.ORNAMENT));
+            if (texture != null && worn.count() > 0) {
+                draw(poseStack, buffers.getBuffer(RenderType.entityCutout(texture)), worn, light, none, null, 0f, 0f, 0f, 0f);
+            }
+        }
     }
 
     /**
@@ -246,16 +272,41 @@ public class HairLayer<T extends LivingEntity, M extends HumanoidModel<T>> exten
         return ((long) style << 40) | ((long) fringe << 32) | ((long) (volume & 15) << 28) | ((long) (length & 15) << 24) | (color & 0xFFFFFFL);
     }
 
+    /** What somebody wears in their hair, in which colour, and whether on the other side. */
+    private record Worn(String id, int color, boolean other) {
+        private static final Worn NOTHING = new Worn("none", 0, false);
+    }
+
+    private static final java.util.Map<Object, Worn> NPC_WORN = new java.util.HashMap<>();
+
+    /** What a ninja or a villager wears in their hair, by their look key. */
+    private static Worn worn(LivingEntity entity) {
+        Object who = entity instanceof SparringNinja ninja ? NinjaLook.drawn(ninja) : entity instanceof VillageMerchant ? entity.getUUID() : "";
+        if (who.equals("")) {
+            return Worn.NOTHING;
+        }
+        Worn worn = NPC_WORN.get(who);
+        if (worn == null) {
+            try {
+                NinjaLook.Features f = NinjaLook.decode(entity instanceof VillageMerchant merchant ? VillageMerchantRenderer.lookKey(merchant) : (String) who);
+                String id = f.or("ornament", "none");
+                worn = id.equals("none") ? Worn.NOTHING : new Worn(id, f.color("ornament_color"), (who.hashCode() & 1) == 0);
+            } catch (RuntimeException e) {
+                worn = Worn.NOTHING;
+            }
+            if (NPC_WORN.size() > 512) {
+                NPC_WORN.clear();
+            }
+            NPC_WORN.put(who, worn);
+        }
+        return worn;
+    }
+
     /** The hair this entity is drawn with, or {@link #NONE} (bald, an account skin, no look). */
     static long spec(LivingEntity entity) {
         if (entity instanceof Player player) {
             PlayerLook look = PlayerSkins.lookFor(player);
-            if (look == null) {
-                return NONE;
-            }
-            int style = look.get(PlayerLook.Slot.HAIR);
-            return style == NONE_STYLE ? NONE : pack(style | (look.mirrored(PlayerLook.Slot.HAIR) ? MIRRORED : 0), look.get(PlayerLook.Slot.HAIR_FRINGE), look.get(PlayerLook.Slot.HAIR_VOLUME),
-                    look.dial(PlayerLook.Dial.HAIR_LENGTH) + PlayerLook.Dial.REACH, look.color(PlayerLook.Tone.HAIR));
+            return look == null ? NONE : spec(look);
         }
         if (entity instanceof VillageMerchant merchant) {
             long cached = MERCHANT_SPECS.get(entity.getId());
@@ -284,6 +335,12 @@ public class HairLayer<T extends LivingEntity, M extends HumanoidModel<T>> exten
             NPC_SPECS.put(key, cached);
         }
         return cached;
+    }
+
+    private static long spec(PlayerLook look) {
+        int style = look.get(PlayerLook.Slot.HAIR);
+        return style == NONE_STYLE ? NONE : pack(style | (look.mirrored(PlayerLook.Slot.HAIR) ? MIRRORED : 0), look.get(PlayerLook.Slot.HAIR_FRINGE), look.get(PlayerLook.Slot.HAIR_VOLUME),
+                look.dial(PlayerLook.Dial.HAIR_LENGTH) + PlayerLook.Dial.REACH, look.color(PlayerLook.Tone.HAIR));
     }
 
     private static long decode(String key) {
@@ -317,6 +374,42 @@ public class HairLayer<T extends LivingEntity, M extends HumanoidModel<T>> exten
         return mesh;
     }
 
+    private static final it.unimi.dsi.fastutil.ints.Int2ObjectLinkedOpenHashMap<Mesh> ORNAMENTS = new it.unimi.dsi.fastutil.ints.Int2ObjectLinkedOpenHashMap<>();
+
+    /** A band around the head presses the hair flat, as a forehead protector does. */
+    private static Cover under(String ornament, long spec, Cover cover) {
+        return cover == Cover.NONE && com.noirm.creator.HairOrnaments.band(ornament, styleId(spec)) ? Cover.SQUASH : cover;
+    }
+
+    private static String styleId(long spec) {
+        return spec == NONE ? "none" : PlayerLook.Slot.HAIR.option((int) (spec >>> 40) & 127);
+    }
+
+    /** What is worn in this hair ({@code spec} may be {@link #NONE}: a band on a bare head). */
+    private static Mesh ornament(long spec, String id, boolean other, Cover cover, Detail detail) {
+        boolean hangs = id.equals("feather") || id.equals("beads");
+        boolean small = hangs || id.equals("pins") || id.equals("sticks") || id.equals("bells");
+        boolean band = com.noirm.creator.HairOrnaments.band(id, styleId(spec));
+        if (cover == Cover.ALL || cover == Cover.CROWN && !hangs || cover == Cover.SQUASH && band || detail == Detail.FAR && small) {
+            return HairShape.EMPTY; // in the hat, under the forehead protector, too small to see
+        }
+        boolean near = detail == Detail.NEAR;
+        int index = PlayerLook.Slot.ORNAMENT.indexOf(id);
+        int key = (spec == NONE ? 0xFFFFFF : (int) ((spec >>> 24) & 0xFFFFFF)) | (index << 24) | (other ? 1 << 29 : 0) | (near ? 1 << 30 : 0);
+        Mesh mesh = ORNAMENTS.getAndMoveToLast(key);
+        if (mesh == null) {
+            HairStyles.Style style = spec == NONE ? null : HairStyles.get(styleId(spec));
+            List<Lock> locks = style == null ? List.of() : HairStyles.dressed(style, PlayerLook.Slot.HAIR_FRINGE.option((int) ((spec >>> 32) & 255)));
+            boolean flipped = spec != NONE && ((spec >>> 40) & MIRRORED) != 0;
+            mesh = com.noirm.creator.HairOrnaments.build(id, styleId(spec), style == null ? HairShape.EMPTY : build(spec, 0, Cover.NONE, Detail.MID), locks, flipped, other, near);
+            if (ORNAMENTS.size() >= 96) {
+                ORNAMENTS.removeFirst();
+            }
+            ORNAMENTS.put(key, mesh);
+        }
+        return mesh;
+    }
+
     private static Mesh build(long spec, int alt, Cover cover, Detail detail) {
         HairStyles.Style style = HairStyles.get(PlayerLook.Slot.HAIR.option((int) (spec >>> 40) & 127));
         if (style == null) {
@@ -338,6 +431,9 @@ public class HairLayer<T extends LivingEntity, M extends HumanoidModel<T>> exten
     /** Forget every built style (resource reload). */
     static void clear() {
         MESHES.clear();
+        ORNAMENTS.clear();
+        NPC_WORN.clear();
+        com.noirm.creator.HairOrnaments.clear();
         NPC_SPECS.clear();
         MERCHANT_SPECS.clear();
     }

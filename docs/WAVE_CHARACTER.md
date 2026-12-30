@@ -18,7 +18,7 @@ Turned down on the way: a sculpted body, hair of small cubes, three pixel sizes 
 | **Parts** (body in four strengths, scars, paint, tattoos, wraps, beards, glasses): white = light, black = ink, coloured in the game | `tools/skingen/gen_look.py`, `look_kit.py` → `textures/entity/look/` |
 | **The face** in numbers, live: blink, look, talk, set teeth, shout, wince, close the eyes to meditate | `assets/noirm/face/shapes.json`, `creator/FacePaint`, `client/{Faces,FaceTalk}` |
 | **Eyes with a power** are part of the face: tomoe, Mangekyō, Byakugan veins, one or both Rinnegan, sage | `client/{EyesNow,EyeHole,SharinganEyesLayer,SageLayer}`, `client/rinnegan/RinneFace` |
-| **Hair:** 45 new styles, 17 fringes that go with any of them, length, volume, three details by distance, swing | `tools/skingen/gen_hair.py`, `hair_kit.py`, `creator/{HairStyles,HairShape}`, `client/HairLayer` |
+| **Hair:** 57 styles (12 calm ones since 0.60.0, `HairStyles.CALM`), 21 fringes that go with any of them, length, volume, three details by distance, swing | `tools/skingen/gen_hair.py`, `hair_kit.py`, `creator/{HairStyles,HairShape}`, `client/HairLayer` |
 | **Joints** bend as one skin | `client/{BendBox,BendyModel,BendyArmorModel}` |
 | **Ninja and villagers** differ by a second roll on the same key, so whoever is in a world stays that person | `tools/skingen/ninja_looks.py` → `ninja/looks.json`, `entity/NinjaLook` |
 | **Account skins** (no character made) keep their skin and get round-eyed overlays | `tools/skingen/account_eyes.py` |

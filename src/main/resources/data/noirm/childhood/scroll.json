@@ -1,0 +1,21 @@
+{
+  "age": 8,
+  "choices": [
+    {
+      "id": "learned",
+      "perks": {
+        "jutsu_cost": -0.02
+      }
+    },
+    {
+      "id": "sold",
+      "ryo": 80
+    },
+    {
+      "id": "copied",
+      "perks": {
+        "sealing_power": 0.05
+      }
+    }
+  ]
+}

@@ -1,5 +1,6 @@
 {
   "weight": 1, "start": "far_wild", "ryo": 80,
   "gear": [{"item": "noirm:kunai", "count": 6}, {"item": "noirm:explosive_tag", "count": 2}],
+  "clothes": ["noirm:tattered_cloak", "noirm:shinobi_pants", "noirm:jika_tabi_ash"],
   "trust": {"shop": 1.25, "heat": 10}, "parents": "rogue", "quest": "find_rogue_parent"
 }

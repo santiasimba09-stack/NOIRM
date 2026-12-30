@@ -45,3 +45,9 @@ game to open it again with clan rolls.
 
 Known gotcha: the client crashes at launch without the mixin refmap properties in
 `build.gradle` (`mixin.env.remapRefMap`). Keep them.
+
+## Beside other mods
+
+`SMOKE_GRADLE=-PnoirmWith=rubidium:0.7.1 tools/client-smoke/run.sh` starts the client with other mods from Modrinth (`name:version`, comma between
+several; `build.gradle`). Look at a player in third person after any change to how bodies are drawn: Rubidium replaces the drawing of model parts, and
+that once left only heads (0.59.0).

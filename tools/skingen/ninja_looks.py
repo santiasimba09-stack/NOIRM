@@ -731,26 +731,26 @@ TINTED_ACCESSORIES = ["mask"]
 COUSINS = {
     "hair_style": {
         "spiky": [["spiky", 4], ["drill_spikes", 1], ["flame_spikes", 2], ["porcupine", 1], ["windswept", 3], ["crown_spikes", 2], ["spiky_fringe", 2], ["spiky_tail", 1], ["spiky_long", 1]],
-        "messy": [["messy", 3], ["bedhead", 3], ["messy_layers", 3], ["shaggy", 2], ["wolf_cut", 2], ["curly", 1]],
-        "short": [["short", 4], ["crop", 3], ["parted", 2], ["curly", 1], ["mushroom", 1], ["bedhead", 1]],
-        "swept": [["swept", 3], ["swept_long", 2], ["parted", 2], ["windswept", 2], ["wave", 1]],
-        "bowl": [["bowl", 5], ["mushroom", 3]],
-        "long": [["long", 4], ["swept_long", 2], ["half_up", 2], ["wave", 2], ["curtain", 2], ["ronin", 1], ["spiky_long", 1]],
-        "ponytail": [["ponytail", 4], ["rat_tail", 1], ["side_ponytail", 1], ["half_up", 2], ["spiky_tail", 2]],
+        "messy": [["messy", 3], ["plain_short", 2], ["bedhead", 2], ["messy_layers", 3], ["shaggy", 2], ["wolf_cut", 2], ["curly", 1]],
+        "short": [["short", 3], ["side_part", 3], ["plain_short", 3], ["close_crop", 2], ["taper", 2], ["crop", 2], ["parted", 1], ["curly", 1], ["mushroom", 1]],
+        "swept": [["swept", 3], ["side_part", 2], ["medium", 1], ["swept_long", 2], ["parted", 2], ["windswept", 2], ["wave", 1]],
+        "bowl": [["bowl", 5], ["plain_short", 2], ["mushroom", 3]],
+        "long": [["long", 3], ["plain_long", 3], ["tucked", 2], ["soft_waves", 2], ["medium", 1], ["swept_long", 2], ["half_up", 2], ["wave", 2], ["curtain", 2], ["ronin", 1], ["spiky_long", 1]],
+        "ponytail": [["ponytail", 4], ["low_tail", 4], ["rat_tail", 1], ["side_ponytail", 1], ["half_up", 2], ["spiky_tail", 2]],
         "high_ponytail": [["high_ponytail", 5], ["spiky_tail", 2], ["ronin", 1]],
         "topknot": [["topknot", 4], ["shaved_knot", 2], ["ronin", 2]],
-        "bun": [["bun", 4], ["bun_tails", 2], ["horn_buns", 1], ["bob", 2]],
-        "hime": [["hime", 4], ["veil_bangs", 2], ["bob", 2], ["curtain", 1]],
+        "bun": [["bun", 3], ["low_bun", 3], ["bun_tails", 2], ["horn_buns", 1], ["bob", 2]],
+        "hime": [["hime", 4], ["plain_long", 2], ["round_bob", 2], ["veil_bangs", 2], ["bob", 2], ["curtain", 1]],
         "braid": [["braid", 4], ["side_braid", 3], ["twin_braids", 2]],
-        "side_bangs": [["side_bangs", 3], ["bob", 3], ["veil_bangs", 1], ["curtain", 2], ["crescent", 1]],
-        "shoulder_messy": [["shoulder_messy", 3], ["wolf_cut", 2], ["mullet", 2], ["shaggy", 2]],
+        "side_bangs": [["side_bangs", 3], ["round_bob", 2], ["tucked", 2], ["medium", 2], ["bob", 3], ["veil_bangs", 1], ["curtain", 2], ["crescent", 1]],
+        "shoulder_messy": [["shoulder_messy", 3], ["tucked", 1], ["soft_waves", 1], ["wolf_cut", 2], ["mullet", 2], ["shaggy", 2]],
         "wild_mane": [["wild_mane", 5], ["spiky_long", 2], ["shaggy", 1]],
-        "twin_tails": [["twin_tails", 3], ["high_twin_tails", 2], ["drill_tails", 1]],
+        "twin_tails": [["twin_tails", 3], ["low_tails", 3], ["high_twin_tails", 2], ["drill_tails", 1]],
         "twin_buns": [["twin_buns", 3], ["horn_buns", 1], ["bun_tails", 1]],
         "undercut": [["undercut", 4], ["faux_hawk", 2], ["side_shave", 2]],
         "mohawk": [["mohawk", 3], ["tall_mohawk", 1], ["faux_hawk", 2]],
-        "buzz": [["buzz", 4], ["crop", 2]],
-        "slick_back": [["slick_back", 4], ["undercut", 1], ["parted", 1]],
+        "buzz": [["buzz", 4], ["close_crop", 2], ["taper", 2], ["crop", 2]],
+        "slick_back": [["slick_back", 4], ["side_part", 1], ["undercut", 1], ["parted", 1]],
         "curly": [["curly", 3], ["puff", 2], ["locs", 1], ["locs_tied", 1]],
         "duck": [["duck", 1]],
     },
@@ -770,7 +770,7 @@ COUSINS = {
 
 # Styles that keep their own front, whatever fringe the dice say.
 OWN_FRINGE = ["buzz", "crop", "mohawk", "tall_mohawk", "faux_hawk", "undercut", "side_shave", "shaved_knot", "slick_back", "hime", "veil_bangs", "bowl", "mushroom",
-              "puff", "locs", "locs_tied", "curly", "curtain", "crescent", "bob"]
+              "puff", "locs", "locs_tied", "curly", "curtain", "crescent", "bob", "side_part", "close_crop", "taper", "round_bob"]
 # Hair that grows on brown and dark skin more often: this many in a hundred wear one of these instead.
 CURLS = {"skins": ["#b07650", "#8a5a3c", "#6a4330"], "chance": 34,
          "men": [["puff", 2], ["locs", 3], ["locs_tied", 2], ["curly", 2], ["crop", 3], ["buzz", 2]],
@@ -792,6 +792,7 @@ MEN = {
     "strength": [["0", 2], ["1", 5], ["2", 4], ["3", 1]],
     "width": [["-2", 1], ["-1", 3], ["0", 5], ["1", 3], ["2", 2], ["3", 1]],
     "fringe": [["own", 10], ["swept_left", 1], ["swept_right", 1], ["messy", 1], ["wisps", 1], ["one_eye", 1], ["strands", 1]],
+    "ornament": [["none", 30], ["bandage", 2], ["feather", 1], ["beads", 1]],
 }
 WOMEN = {
     "jaw": [["soft", 5], ["heart", 5], ["round", 2], ["sharp", 2]],
@@ -803,6 +804,7 @@ WOMEN = {
     "strength": [["0", 5], ["1", 5], ["2", 1]],
     "width": [["-3", 1], ["-2", 3], ["-1", 4], ["0", 3], ["1", 1]],
     "fringe": [["own", 8], ["sidelocks", 3], ["swept_left", 1], ["swept_right", 1], ["parted", 1], ["curtain", 1], ["one_eye", 1], ["strands", 1], ["short", 1]],
+    "ornament": [["none", 14], ["pins", 2], ["ribbon", 2], ["flower", 2], ["sticks", 1], ["beads", 1], ["bells", 1]],
 }
 EVERYBODY = {
     "expression": [["calm", 12], ["bored", 1], ["smirk", 1], ["sad", 1]],
@@ -811,6 +813,7 @@ EVERYBODY = {
     "detail": [["none", 12], ["bags", 2], ["dark_circles", 1]],
     "wrap_style": [["clean", 4], ["loose", 3], ["crossed", 2], ["torn", 1]],
     "scruff": [["none", 5], ["light", 2], ["worn", 1]],
+    "ornament_color": [["#b8261f", 4], ["#2b3a6e", 2], ["#d8d4cc", 2], ["#e0a030", 1], ["#5a2a8a", 1], ["#3aa8a0", 1], ["#f0b8c8", 1]],
 }
 # What one clan has its own way: these tables stand in for the ones above, for men and women alike.
 OWN_WAY = {

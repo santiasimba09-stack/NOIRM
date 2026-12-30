@@ -41,7 +41,7 @@ public class RinneEyesItem extends Item {
 
     /** The one that was taken from {@code player}. */
     static ItemStack yours(Player player) {
-        ItemStack stack = of(player.getName().getString());
+        ItemStack stack = of(com.noirm.creator.NinjaNames.of(player));
         stack.getOrCreateTag().putUUID("Owner", player.getUUID());
         return stack;
     }

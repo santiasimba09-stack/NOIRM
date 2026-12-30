@@ -70,6 +70,9 @@ Paths are under `src/main/resources/` unless they start with `docs/`.
 | `textures/entity/cloak/{skeleton,burn_1..3,marks,seal,white}.png` (the beast cloak's V2 skeleton, burn scars, full-mode marks, the belly seal) | `tools/skingen/gen_cloak.py` | Rerun. |
 | Scientific parts, module, Kote and Kote scroll icons; the tool bench's textures, models and blockstate | `tools/bodygen/gen_bodytech.py` | Rerun. |
 | `textures/gui/ui/` (one atlas per look) | `tools/uigen/gen_ui.py` | Rerun. |
+| `textures/gui/creator/`: the room, the crests, the furniture and icons, the brushed signs, the childhood pictures | `tools/uigen/gen_dojo.py`, `gen_crests.py`, `gen_creator_ui.py`, `gen_glyphs.py`, `gen_scenes.py` | Rerun the one that draws it. |
+| `textures/item/{ninja_card,hair_scissors}.png` | `tools/icons/gen_creator_icons.py` | Rerun. |
+| `textures/entity/hair/ornaments.png`, `assets/noirm/hair/{ornaments,knots}.json` | `tools/skingen/gen_ornaments.py` | Rerun; the shapes themselves are code (`creator/HairOrnaments`). |
 | `textures/gui/world_table/{desk,map,atlas,light,vignette}.png` (the World Table) | `tools/uigen/gen_world_table.py` | Rerun. |
 | `textures/entity/impact/cracks.png` (ground cracks under heavy hits) | `tools/impactgen/gen_cracks.py` | Rerun. |
 | The 121 wave 3 gifts in `data/noirm/traits/` (every id in the script's table), their `talent.noirm.*` names, the `gift.noirm.family.*` names, and the `family`/`cure` fields of the older 38 | `tools/traitgen/gen_gifts.py` | Edit the table, rerun. |

@@ -42,8 +42,11 @@ public final class PlayerSkins {
     /** The look this player is drawn with: the creation screen's draft for yourself while it's open. */
     public static PlayerLook lookFor(Player player) {
         Minecraft mc = Minecraft.getInstance();
-        if (player == mc.player && mc.screen instanceof CreatorScreen screen) {
-            return screen.draft();
+        if (player == mc.player) {
+            PlayerLook own = ClientCreator.worn();
+            if (own != null) {
+                return own;
+            }
         }
         return ShinobiCapability.get(player).map(d -> d.creator().look()).orElse(null);
     }

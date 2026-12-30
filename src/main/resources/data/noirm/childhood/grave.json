@@ -1,0 +1,23 @@
+{
+  "age": 12,
+  "choices": [
+    {
+      "id": "promised",
+      "perks": {
+        "xp_vitality": 0.05
+      }
+    },
+    {
+      "id": "silent",
+      "perks": {
+        "genjutsu_resist": 0.06
+      }
+    },
+    {
+      "id": "tree",
+      "perks": {
+        "health_regen": 0.05
+      }
+    }
+  ]
+}

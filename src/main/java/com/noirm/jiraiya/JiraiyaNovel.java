@@ -72,7 +72,7 @@ public final class JiraiyaNovel {
     /** The novel so far: a page per chapter you've told him about, a page of your deeds, his last word. */
     public static ItemStack book(ServerPlayer player, ApprenticeRecord rec, boolean finished) {
         List<Component> pages = new ArrayList<>();
-        String name = player.getGameProfile().getName();
+        String name = com.noirm.creator.NinjaNames.of(player);
         pages.add(Component.translatable("novel.noirm.jiraiya.opening", name));
         for (String chapter : CHAPTERS) {
             String tone = rec.flag(chapter);

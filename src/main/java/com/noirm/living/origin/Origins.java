@@ -83,7 +83,7 @@ public final class Origins {
         story.heat = LivingData.num(trust, "heat", 0f);
         BlockPos home = player.blockPosition();
         if (move) {
-            BlockPos spot = Places.ground(level, Places.start(level, LivingData.str(o, "start", "village"), level.getSharedSpawnPos(), r));
+            BlockPos spot = Places.standing(level, Places.start(level, LivingData.str(o, "start", "village"), level.getSharedSpawnPos(), r));
             player.teleportTo(level, spot.getX() + 0.5, spot.getY() + 0.1, spot.getZ() + 0.5, player.getYRot(), 0f);
             player.setRespawnPosition(level.dimension(), spot, 0f, true, false);
             home = spot;
@@ -98,6 +98,7 @@ public final class Origins {
                 }
             }
         }
+        com.noirm.gear.StartingClothes.dress(player, com.noirm.player.ShinobiCapability.get(player).map(d -> d.identity().clanId()).orElse(""), clothes(id));
         int ryo = (int) LivingData.num(o, "ryo", 0);
         if (ryo > 0) {
             Ryo.give(player, ryo);
@@ -113,6 +114,16 @@ public final class Origins {
                     .withStyle(ChatFormatting.GOLD));
         }
         return true;
+    }
+
+    /** The plain clothes somebody of this origin starts in (item ids). */
+    public static java.util.List<String> clothes(String id) {
+        JsonObject o = LivingData.origins().get(id);
+        java.util.List<String> out = new java.util.ArrayList<>();
+        if (o != null) {
+            LivingData.arr(o, "clothes").forEach(e -> out.add(e.getAsString()));
+        }
+        return out;
     }
 
     // ---------------------------------------------------------------- the first quest

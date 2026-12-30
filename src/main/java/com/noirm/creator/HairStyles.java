@@ -97,6 +97,10 @@ public final class HairStyles {
         ALL
     }
 
+    /** Quiet hair that lies close to the head: the creator shows it first. */
+    public static final List<String> CALM = List.of("side_part", "plain_short", "close_crop", "taper", "medium", "round_bob", "tucked",
+            "plain_long", "soft_waves", "low_tail", "low_bun", "low_tails");
+
     private static final Map<String, Style> CACHE = new HashMap<>();
     private static final Map<String, List<Lock>> FRINGE_CACHE = new HashMap<>();
     private static JsonObject headgear;
@@ -180,7 +184,7 @@ public final class HairStyles {
         return locks(json(FRINGES + id + ".json"));
     }
 
-    private static JsonObject json(String path) {
+    static JsonObject json(String path) {
         try (InputStream in = HairStyles.class.getResourceAsStream(path)) {
             if (in == null) {
                 throw new IllegalStateException("missing " + path);
@@ -222,7 +226,7 @@ public final class HairStyles {
                 o.has("up") ? floats(o.getAsJsonArray("up")) : null, o.has("c") ? floats(o.getAsJsonArray("c")) : null, pivot, o.has("front"), o.has("shard"));
     }
 
-    private static float[] floats(JsonArray array) {
+    static float[] floats(JsonArray array) {
         float[] out = new float[array.size()];
         for (int i = 0; i < out.length; i++) {
             out[i] = array.get(i).getAsFloat();

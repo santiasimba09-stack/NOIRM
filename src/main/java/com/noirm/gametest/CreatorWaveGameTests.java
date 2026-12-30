@@ -67,7 +67,7 @@ public final class CreatorWaveGameTests {
                 && loaded.id(Slot.HAIR_DYE).equals("bangs") && loaded.id(Slot.BODY).equals("hulking"), "kept by name");
         helper.assertTrue(loaded.color(Tone.HAIR2) == 0x38D0C0 && loaded.color(Tone.PAINT) == 0x5A2A8A, "the new colours are kept");
         FriendlyByteBuf buf = new FriendlyByteBuf(Unpooled.buffer());
-        new CreatorPackets.LookSync(7, look).encode(buf);
+        new CreatorPackets.LookSync(7, look, "").encode(buf);
         CreatorPackets.LookSync sync = CreatorPackets.LookSync.decode(buf);
         helper.assertTrue(sync.look().equals(look), "look sync round trip");
         // the skin cache key tells long lists apart (hair has more than 36 options now)

@@ -57,7 +57,7 @@ public final class RunCards {
                     RunOdds.tier(chance).ordinal()));
         }
         int used = creator.totalUsed();
-        RunCard card = new RunCard(player.getGameProfile().getName(), List.copyOf(picks), used, s.totalRolls(), used == 0,
+        RunCard card = new RunCard(com.noirm.creator.NinjaNames.of(player), List.copyOf(picks), used, s.totalRolls(), used == 0,
                 player.level().getDayTime() / 24000L);
         RunData.get(player.server).putCard(player.getUUID(), card);
         return card;

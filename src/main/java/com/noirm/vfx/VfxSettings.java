@@ -58,12 +58,12 @@ public final class VfxSettings {
 
     private static ForgeConfigSpec.EnumValue<Intensity> INTENSITY;
     private static ForgeConfigSpec.IntValue DISTANCE;
-    private static ForgeConfigSpec.BooleanValue EYE_ICONS, GREAT_FROM_OUTSIDE;
+    private static ForgeConfigSpec.BooleanValue EYE_ICONS, GREAT_FROM_OUTSIDE, CREATOR_MUSIC;
     private static ForgeConfigSpec.IntValue EYE_VOLUME, DARK_VIEW, POWER_MUSIC;
 
     private static volatile Intensity intensity = Intensity.HIGH;
     private static volatile int distance = DEFAULT_DISTANCE;
-    private static volatile boolean eyeIcons = true, greatFromOutside;
+    private static volatile boolean eyeIcons = true, greatFromOutside, creatorMusic = true;
     private static volatile int eyeVolume = 100, darkView = 100, powerMusic = 100;
 
     private VfxSettings() {}
@@ -82,6 +82,8 @@ public final class VfxSettings {
                 .defineInRange("byakuganDark", 100, 0, 100);
         POWER_MUSIC = builder.comment("How loud the drums and the low voice are under a great push, a moon and Utsuro, in percent (0: none).")
                 .defineInRange("powerMusic", 100, 0, 100);
+        CREATOR_MUSIC = builder.comment("The quiet music of the character creator (the note in its tray switches it; its volume is the game's Music volume).")
+                .define("creatorMusic", true);
     }
 
     public static void read() {
@@ -95,6 +97,7 @@ public final class VfxSettings {
         eyeVolume = EYE_VOLUME.get();
         darkView = DARK_VIEW.get();
         powerMusic = POWER_MUSIC.get();
+        creatorMusic = CREATOR_MUSIC.get();
     }
 
     public static Intensity intensity() {
@@ -128,6 +131,11 @@ public final class VfxSettings {
     /** How loud the music of the great powers is, 0–100. */
     public static int powerMusic() {
         return powerMusic;
+    }
+
+    /** Whether the character creator plays its music. */
+    public static boolean creatorMusic() {
+        return creatorMusic;
     }
 
     /** How dark the Byakugan's focused view is, 0–100. */
@@ -170,6 +178,10 @@ public final class VfxSettings {
                 case "power_music" -> {
                     powerMusic = Math.max(0, Math.min(100, Integer.parseInt(value)));
                     quietly(() -> POWER_MUSIC.set(powerMusic));
+                }
+                case "creator_music" -> {
+                    creatorMusic = Boolean.parseBoolean(value);
+                    quietly(() -> CREATOR_MUSIC.set(creatorMusic));
                 }
                 case "dark_view" -> {
                     darkView = Math.max(0, Math.min(100, Integer.parseInt(value)));

@@ -26,7 +26,9 @@ public final class CreatorData {
         /** {@code /noirm creator}: appearance only; the clan and stats stay. */
         APPEARANCE,
         /** {@code /noirm creator reroll} (cheats): everything again, with fresh rolls. */
-        FULL;
+        FULL,
+        /** Scissors in hand: only the hair. */
+        HAIR;
 
         public boolean genetics() {
             return this == FIRST_JOIN || this == FULL;
@@ -59,6 +61,15 @@ public final class CreatorData {
     private float birthQuality = 1f;
     private boolean birthSecret;
     private int birthRerollsUsed;
+    /** Who you are beside the blood (docs/WAVE_CREATOR_SCREEN.md): your own name, childhood ({@code moment/choice}) and dream. */
+    private String name = "";
+    private List<String> moments = List.of();
+    private List<String> childhood = List.of();
+    private String dream = "";
+    private String pose = "", light = "";
+    /** The day the hair last grew; -1 before the first look at it. */
+    private long hairDay = -1;
+    private String shown = "";
     /** Rerolls taken from the run's shared pool once a part's own pool ran dry (docs/WAVE_UNIQUE_RUNS.md). */
     private int sharedUsed;
     /** Pity: rerolls per part since the last Jōnin-tier or rarer result (counted only while the run has pity on). */
@@ -347,8 +358,96 @@ public final class CreatorData {
         originRerollsUsed = 0;
     }
 
+    /** On a client: the whole name the server sent for this player ({@code CreatorPackets.LookSync}). */
+    public String shown() {
+        return shown;
+    }
+
+    public void setShown(String name) {
+        shown = name;
+    }
+
+    /** Your ninja name without the clan's, or "". */
+    public String name() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = NinjaNames.clean(name);
+    }
+
+    /** The three moments of childhood this character was asked about. */
+    public List<String> moments() {
+        return moments;
+    }
+
+    void setMoments(List<String> ids) {
+        moments = List.copyOf(ids);
+    }
+
+    /** What you did in them: {@code moment/choice}. */
+    public List<String> childhood() {
+        return childhood;
+    }
+
+    /** Keeps the answers that fit the moments rolled for you, one each. */
+    public void setChildhood(List<String> answers) {
+        List<String> kept = new ArrayList<>();
+        for (String moment : moments) {
+            answers.stream().filter(a -> a.startsWith(moment + "/") && Childhood.choice(a) != null).findFirst().ifPresent(kept::add);
+        }
+        childhood = List.copyOf(kept);
+    }
+
+    public String dream() {
+        return dream;
+    }
+
+    public void setDream(String dream) {
+        this.dream = Dreams.known(dream) ? dream : "";
+    }
+
+    /** How your ninja card shows you: the pose and the light you left the creator in. */
+    public String pose() {
+        return pose;
+    }
+
+    public String light() {
+        return light;
+    }
+
+    long hairDay() {
+        return hairDay;
+    }
+
+    void setHairDay(long day) {
+        hairDay = day;
+    }
+
+    void setPicture(String pose, String light) {
+        this.pose = pose;
+        this.light = light;
+    }
+
+    private static ListTag strings(List<String> list) {
+        ListTag tag = new ListTag();
+        list.forEach(s -> tag.add(net.minecraft.nbt.StringTag.valueOf(s)));
+        return tag;
+    }
+
+    private static List<String> strings(ListTag tag) {
+        return tag.stream().map(Tag::getAsString).toList();
+    }
+
     public CompoundTag save() {
         CompoundTag tag = new CompoundTag();
+        tag.putString("Name", name);
+        tag.put("Moments", strings(moments));
+        tag.put("Childhood", strings(childhood));
+        tag.putString("Dream", dream);
+        tag.putLong("HairDay", hairDay);
+        tag.putString("Pose", pose);
+        tag.putString("Light", light);
         if (look != null) {
             tag.put("Look", look.save());
         }
@@ -390,6 +489,13 @@ public final class CreatorData {
 
     public void load(CompoundTag tag) {
         look = tag.contains("Look") ? PlayerLook.load(tag.getCompound("Look")) : null;
+        name = tag.getString("Name");
+        moments = strings(tag.getList("Moments", Tag.TAG_STRING));
+        childhood = strings(tag.getList("Childhood", Tag.TAG_STRING));
+        dream = tag.getString("Dream");
+        hairDay = tag.contains("HairDay") ? tag.getLong("HairDay") : -1;
+        pose = tag.getString("Pose");
+        light = tag.getString("Light");
         mode = Mode.byId(tag.getByte("Mode"));
         held = tag.getBoolean("Held");
         holdX = tag.getDouble("HoldX");

@@ -103,7 +103,7 @@ public final class RinneGossip {
             return null;
         }
         List<Component> all = new ArrayList<>();
-        Component who = player.getName();
+        Component who = Component.literal(com.noirm.creator.NinjaNames.of(player));
         int wide = rinne.deed(RinneDeed.WIDEST);
         if (rinne.deed(RinneDeed.CRATERS) > 0) {
             all.add(Component.translatable("village.noirm.tale.holes", who, rinne.deed(RinneDeed.CRATERS) * 3));
@@ -220,7 +220,7 @@ public final class RinneGossip {
             }
             return false;
         }
-        Component name = player.getName();
+        Component name = Component.literal(com.noirm.creator.NinjaNames.of(player));
         for (SparringNinja kid : new SparringNinja[] {you, us}) {
             kid.setNoAi(true);
         }

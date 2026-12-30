@@ -119,11 +119,13 @@ public final class Perks {
         TalentData talents = data.talents();
         long key = ((long) data.identity().version() << 40) ^ ((long) talents.changes() << 16) ^ Talents.version()
                 ^ ((long) data.dna().changes() << 52) // foreign blood (docs/WAVE_DNA.md)
+                ^ ((long) data.creator().childhood().hashCode() << 8) // what you did as a child
                 ^ ((long) data.chakraIdentity().changes() << 28) ^ ((long) com.noirm.chakra.ChakraLooks.version() << 34); // chakra identity (wave 5)
         EnumMap<Perk, Float> cached = talents.cached(key);
         if (cached == null) {
             cached = resolve(data.identity().perks(), talents.tiered()); // sleeping gifts wait (wave 3), tiers scale (wave 5)
             com.noirm.chakra.ChakraIdentity.contribute(cached, data.chakraIdentity()); // texture and quality (wave 5)
+            add(cached, com.noirm.creator.Childhood.perks(data.creator().childhood()));
             add(cached, data.identity().housePerks()); // the Hyūga main or branch house (ClanHouses)
             com.noirm.dna.Genome.contribute(cached, data.dna());
             talents.cache(key, cached);

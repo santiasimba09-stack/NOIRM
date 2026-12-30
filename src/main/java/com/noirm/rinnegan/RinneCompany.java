@@ -81,7 +81,7 @@ public final class RinneCompany {
             one.getPersistentData().remove(ASKED); // another time
             return;
         }
-        Asks.ask(player, Asks.Mood.PAPER, one.getDisplayName(), List.of(Component.translatable("crew.noirm.rings.stop.0", player.getName()), Component.translatable("crew.noirm.rings.stop.1")),
+        Asks.ask(player, Asks.Mood.PAPER, one.getDisplayName(), List.of(Component.translatable("crew.noirm.rings.stop.0", com.noirm.creator.NinjaNames.first(player)), Component.translatable("crew.noirm.rings.stop.1")),
                 List.of(Component.translatable("answer.noirm.rings.stop.promise"), Component.translatable("answer.noirm.rings.stop.no")), pick -> {
                     if (pick == 0) {
                         one.getPersistentData().putBoolean(WORD, true);

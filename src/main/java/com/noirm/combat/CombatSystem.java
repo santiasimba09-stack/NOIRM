@@ -944,7 +944,7 @@ public final class CombatSystem {
             slipAround(entity, state, dodged);
         }
         LivingEntity target = dodgeCounter ? dodged
-                : findTarget(entity, move.hit().range() + com.noirm.senjutsu.SageMode.reachBonus(entity) + 1.5f);
+                : findTarget(entity, move.hit().range() + com.noirm.senjutsu.SageMode.reachBonus(entity) + com.noirm.creator.Stature.reach(entity) + 1.5f);
         float slow = target == null ? 1f : Perception.slowFactor(target, entity);
         float windup = move.timing().windup() * slow;
         if (dodgeCounter) {
@@ -1490,7 +1490,8 @@ public final class CombatSystem {
 
     private static void sweepOnce(LivingEntity attacker, CombatState state) {
         CombatMove.Hit hit = state.move.hit();
-        float range = hit.range() + com.noirm.senjutsu.SageMode.reachBonus(attacker); // Sage Mode's aura reaches a little further
+        float range = hit.range() + com.noirm.senjutsu.SageMode.reachBonus(attacker) // Sage Mode's aura reaches a little further
+                + com.noirm.creator.Stature.reach(attacker); // and so do long arms
         AABB area = attacker.getBoundingBox().inflate(range + 1);
         int sweeping = sweepingLevel(attacker);
         float arc = Math.min(360f, hit.arc() + SWEEP_ARC_PER_LEVEL * sweeping);

@@ -79,4 +79,38 @@ public final class Places {
         int y = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, at.getX(), at.getZ());
         return new BlockPos(at.getX(), y, at.getZ());
     }
+
+    /**
+     * The nearest spot to (x, z) where a grown body can stand up: dry ground with three free blocks over it. The ground alone
+     * isn't enough: leaves don't count as ground, so a start under a low branch had you wake up crawling.
+     */
+    public static BlockPos standing(ServerLevel level, BlockPos at) {
+        BlockPos first = ground(level, at);
+        for (int r = 0; r <= 12; r++) {
+            for (int dx = -r; dx <= r; dx++) {
+                for (int dz = -r; dz <= r; dz++) {
+                    if (Math.max(Math.abs(dx), Math.abs(dz)) == r) {
+                        BlockPos p = ground(level, at.offset(dx, 0, dz));
+                        if (Math.abs(p.getY() - first.getY()) <= 6 && roomToStand(level, p)) {
+                            return p;
+                        }
+                    }
+                }
+            }
+        }
+        return first;
+    }
+
+    private static boolean roomToStand(ServerLevel level, BlockPos p) {
+        if (!level.getBlockState(p.below()).isFaceSturdy(level, p.below(), net.minecraft.core.Direction.UP)) {
+            return false;
+        }
+        for (int i = 0; i < 3; i++) {
+            BlockPos q = p.above(i);
+            if (!level.getBlockState(q).getCollisionShape(level, q).isEmpty() || !level.getFluidState(q).isEmpty()) {
+                return false;
+            }
+        }
+        return true;
+    }
 }

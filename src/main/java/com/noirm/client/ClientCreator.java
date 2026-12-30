@@ -1,6 +1,8 @@
 package com.noirm.client;
 
 import com.noirm.Noirm;
+import com.noirm.client.creator.CreatorScreen;
+import com.noirm.client.creator.Life;
 import com.noirm.creator.CreatorData;
 import com.noirm.creator.CreatorPackets;
 import com.noirm.creator.PlayerLook;
@@ -20,6 +22,10 @@ public final class ClientCreator {
     private static CreatorPackets.State current;
     /** The look being edited (kept if the screen is closed and reopened, e.g. after the pause menu). */
     private static PlayerLook draft;
+    /** What the mouse rests on in the creator, worn until it moves away. */
+    private static PlayerLook tried;
+    /** The name, the answers and the dream so far. */
+    private static Life life = new Life();
 
     private ClientCreator() {}
 
@@ -37,6 +43,7 @@ public final class ClientCreator {
         current = state;
         if (!wasOpen) {
             draft = null; // a fresh session starts from the server's look
+            life = new Life();
         }
         if (mc.screen instanceof CreatorScreen screen) {
             screen.update(state);
@@ -45,22 +52,48 @@ public final class ClientCreator {
         }
     }
 
+    /** A ninja card to look at; {@code reveal}: the one just made for you, shown in the room you made yourself in when that is still open. */
+    public static void card(com.noirm.creator.NinjaCard card, boolean reveal) {
+        Minecraft mc = Minecraft.getInstance();
+        if (reveal && mc.screen instanceof CreatorScreen screen) {
+            screen.reveal(card);
+        } else {
+            mc.setScreen(new com.noirm.client.creator.NinjaCardScreen(card, reveal));
+        }
+    }
+
     /** The look being edited: the draft so far, or the one the server suggested. */
-    static PlayerLook draft(CreatorPackets.State state) {
+    public static PlayerLook draft() {
         if (draft == null) {
-            draft = state.look().copy();
+            draft = current == null ? new PlayerLook() : current.look().copy();
         }
         return draft;
     }
 
-    static void setDraft(PlayerLook look) {
+    public static Life life() {
+        return life;
+    }
+
+    /** What you wear on the creation screen right now, or null when it isn't open. */
+    static PlayerLook worn() {
+        return Minecraft.getInstance().screen instanceof CreatorScreen ? shown() : null;
+    }
+
+    public static PlayerLook shown() {
+        return tried != null ? tried : draft();
+    }
+
+    public static void tryOn(PlayerLook look) {
+        tried = look;
+    }
+
+    public static void setDraft(PlayerLook look) {
         draft = look;
     }
 
     /** The screen was closed on purpose (confirmed or cancelled): don't reopen it. */
-    static void closed() {
+    public static void closed() {
         current = null;
-        draft = null;
     }
 
     /** Someone's look: stored on their player (the renderer, hitbox and skin read it from there). */
@@ -71,7 +104,11 @@ public final class ClientCreator {
         }
         Entity entity = mc.level.getEntity(packet.entityId());
         if (entity instanceof Player player) {
-            ShinobiCapability.get(player).ifPresent(data -> data.creator().setLook(packet.look()));
+            ShinobiCapability.get(player).ifPresent(data -> {
+                data.creator().setLook(packet.look());
+                data.creator().setShown(packet.name());
+            });
+            player.refreshDisplayName();
             player.refreshDimensions();
         }
     }

@@ -58,7 +58,7 @@ ATTENUATION = {
     "ui.rank_up": 16,
 }
 # Long files stream from disk instead of sitting in memory.
-STREAM = {"ambient.village", "ambient.sanctuary", "rinne.voice"}
+STREAM = {"ambient.village", "ambient.sanctuary", "rinne.voice", "creator.music"}
 # These are ready before anybody asks for them: read from the disk only when they are played, a long file starts up to half a second late.
 PRELOAD = {"rinne.great_push", "rinne.push", "rinne.open", "rinne.bell_strike", "rinne.drum", "rinne.drum_small", "rinne.star_blast", "rinne.moon", "rinne.husk"}
 SAMPLE_PICKS = ["seal.complete", "chakra.release", "combat.hit_heavy", "weapon.clash", "nature.fire_roar",

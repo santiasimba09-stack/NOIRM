@@ -24,6 +24,9 @@ record EyesNow(int stage, boolean byakugan, int mangekyo, int rings, boolean cal
         int id = entity.getId();
         SparringNinja ninja = entity instanceof SparringNinja n ? n : null;
         boolean me = entity == Minecraft.getInstance().player;
+        if (me && ClientCreator.worn() != null) { // making yourself: your own eyes
+            return new EyesNow(0, false, 0, 0, false, false);
+        }
         boolean calm = ninja != null && !EyeMarks.awake(ninja);
         int held = ClientGaze.heldStage(id); // a held mind shows its holder's eyes
         int stage = held > 0 ? held : calm ? 0 : ninja != null ? ninja.activeSharinganStage() : ClientPowers.eyeStage(id);

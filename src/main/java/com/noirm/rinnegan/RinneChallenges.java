@@ -58,7 +58,7 @@ public final class RinneChallenges {
         String name = with.getString("Name");
         Component title = Component.translatable("title.noirm.challenger." + with.getInt("Title"));
         player.getInventory().placeItemBackInInventory(RinneFate.letter(Component.translatable("letter.noirm.challenge", name), name,
-                Component.translatable("letter.noirm.challenge." + random.nextInt(4), player.getName()).append("\n\n")
+                Component.translatable("letter.noirm.challenge." + random.nextInt(4), com.noirm.creator.NinjaNames.of(player)).append("\n\n")
                         .append(Component.translatable(now ? "letter.noirm.challenge.where_now" : "letter.noirm.challenge.where", place.getX(), place.getZ(), com.noirm.master.MasterRoaming.compass(player.blockPosition(), place)))
                         .append("\n\n").append(Component.translatable("letter.noirm.challenge.signed", name, title))));
         level.playSound(null, player.blockPosition(), SoundEvents.TRIDENT_HIT_GROUND, SoundSource.PLAYERS, 1.2f, 1.5f);

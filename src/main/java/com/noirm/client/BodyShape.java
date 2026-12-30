@@ -53,6 +53,10 @@ public final class BodyShape {
                 muscle = (build & 255) - 5;
             }
         }
+        shape(model, width, muscle);
+    }
+
+    static void shape(HumanoidModel<?> model, int width, int muscle) {
         float torso = 1f + 0.020f * width + 0.010f * Math.max(0, muscle);
         float depth = 1f + 0.022f * width + 0.006f * Math.max(0, muscle);
         float arm = 1f + 0.014f * width + 0.024f * muscle;

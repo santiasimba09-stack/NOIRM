@@ -125,7 +125,7 @@ public final class Parents {
         tag.putString("author", story.parents.get(0).name + " & " + story.parents.get(1).name);
         ListTag pages = new ListTag();
         for (int i = 0; i < 3; i++) {
-            pages.add(StringTag.valueOf(Component.Serializer.toJson(Component.translatable("living.letter.page" + i, player.getName()))));
+            pages.add(StringTag.valueOf(Component.Serializer.toJson(Component.translatable("living.letter.page" + i, com.noirm.creator.NinjaNames.first(player)))));
         }
         tag.put("pages", pages);
         tag.putBoolean("resolved", true);

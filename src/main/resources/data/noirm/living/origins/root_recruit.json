@@ -1,5 +1,6 @@
 {
   "weight": 1, "start": "village", "ryo": 100,
   "gear": [{"item": "noirm:tanto", "count": 1}, {"item": "noirm:kunai", "count": 6}],
+  "clothes": ["noirm:assassin_suit", "noirm:assassin_pants", "noirm:tabi"],
   "trust": {"shop": 1.0, "heat": 6}, "parents": "dead", "quest": "root_test"
 }

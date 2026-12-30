@@ -1,0 +1,23 @@
+{
+  "age": 8,
+  "choices": [
+    {
+      "id": "hit_back",
+      "perks": {
+        "melee_damage": 0.02
+      }
+    },
+    {
+      "id": "remembered",
+      "perks": {
+        "xp_speed": 0.05
+      }
+    },
+    {
+      "id": "two_lunches",
+      "perks": {
+        "crew_respect": 0.08
+      }
+    }
+  ]
+}

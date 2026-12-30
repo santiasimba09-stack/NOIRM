@@ -2,6 +2,30 @@
 
 Newest first. One entry per working session or PR.
 
+## 2026-12-30 — Make yourself: the new character creator (= v0.60.0) (branch `claude/project-thread-5to2jb`; protocol 76)
+
+The second half of the creator's rebuild, from the owner's 110 answers. As built: `WAVE_CREATOR_SCREEN.md`.
+
+- **A room, not a menu.** You stand in a dojo with the garden behind you, by day, at sunset or at night. Your clan's crest hangs on the wall. The choices are on
+  a sheet of paper, the tools in a lacquer tray.
+- **Six steps that tell a life:** World, Birth, Childhood, You, Look, Dream. Or "A quick life": everything on one page.
+- **Fate runs on a scroll:** crests race by and stop on yours. The rarer, the bigger the show. Every clan you rolled is kept, and resting on one lays the two side by side.
+- **Childhood:** three moments at four, eight and twelve, each with a choice that leaves a small mark for life.
+- **Look:** every option is a picture of *you* with it on. Rest on one to try it on. Undo, redo, locks, a die for each section, poses to test it, a code to share it.
+- **Eight things to wear in the hair:** pins, ribbon, bandage, bells, sticks, flowers, feather, beads. They sit right on all 45 styles, and ninja and villagers wear them.
+- **Your own ninja name,** used over your head, in chat and by the people you meet. **A dream** that gives you a title.
+- **A ninja card** flies in at the end: portrait, crest, birth, origin, gifts, stats, how rare you are. It is an item others can look at, and you can save it as a picture.
+- **You wake up:** the camera goes round you, comes home, and your eyes open.
+- **You start dressed,** in your clan's clothes and your origin's, as real items.
+- **Hair grows** and **scissors** cut it. **Height** matters a little: tall arms reach further, short legs are quicker. **Training** shows on your body.
+- **Sound:** its own quiet strings (a note in the tray switches them off), a brush, paper, a seal, bells for rare lives.
+- **Twelve calm hairstyles** that lie close to the head (the owner: "i dont want them that spiky and extending that long up"): side part, plain short, close crop, short
+  sides, to the jaw, round bob, behind the ears, plain long, soft waves, low tail, low bun, two low tails, and four quiet fringes. The creator shows them first; ninja and
+  villagers wear them a lot. A test keeps them flat.
+- **Fixed: "im just a head moving".** With Oculus (shaders), Rubidium or an older Embeddium, players and ninja had no body (since 0.59.0): those mods draw every model box
+  from their own copy and never asked our bending ones (`mixin/ModelPartMixin`).
+- **Fixed:** a clan with white hair no longer turns grey with age; your old clan's name no longer stays over your head after you change clan; a new life never starts under a low branch, where you woke up crawling.
+
 ## 2026-12-24 — New people: hair, faces and bodies (= v0.59.0) (branch `claude/project-thread-5to2jb`; protocol 75)
 
 The first half of the creator's rebuild, from the owner's 110 answers and five rounds of drawings. As built: `WAVE_CHARACTER.md`.

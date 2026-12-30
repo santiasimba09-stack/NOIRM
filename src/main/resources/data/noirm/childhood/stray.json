@@ -1,0 +1,23 @@
+{
+  "age": 4,
+  "choices": [
+    {
+      "id": "shared",
+      "perks": {
+        "beast_bond": 0.08
+      }
+    },
+    {
+      "id": "chased",
+      "perks": {
+        "resolve": 0.05
+      }
+    },
+    {
+      "id": "followed",
+      "perks": {
+        "perception": 0.05
+      }
+    }
+  ]
+}

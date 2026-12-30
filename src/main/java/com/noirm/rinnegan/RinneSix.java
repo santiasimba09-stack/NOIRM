@@ -623,7 +623,7 @@ public final class RinneSix {
                         return;
                     }
                     face(friend, player);
-                    Voices.say(friend, "dread.noirm.hate", 5, 80, player.getName());
+                    Voices.say(friend, "dread.noirm.hate", 5, 80, com.noirm.creator.NinjaNames.first(player));
                     com.noirm.heart.Standing.of(level).add(player, friend.blockPosition(), -12, "message.noirm.standing.six");
                     if (friend instanceof SparringNinja ninja && !ninja.isYielded()) {
                         ninja.setLastHurtByMob(player);
