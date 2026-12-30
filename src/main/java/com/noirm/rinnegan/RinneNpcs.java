@@ -159,7 +159,7 @@ public final class RinneNpcs {
 
     private static void apply(SparringNinja ninja) {
         int own = MangekyoNpcs.hasMangekyo(ninja) ? ninja.mangekyoLook() & 0xFFFF : 0, look = own | look(ninja);
-        if (ninja.mangekyoLook() != look) {
+        if (ninja.mangekyoLook() != look && !RinneSix.is(ninja)) { // one of the six looks through its master's eyes
             ninja.setMangekyoLook(look);
         }
     }

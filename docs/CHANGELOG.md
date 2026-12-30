@@ -2,6 +2,11 @@
 
 Newest first. One entry per working session or PR.
 
+## Unreleased (branch `claude/project-thread-5to2jb`)
+
+- **Fixed:** a beaten ninja with a Mangekyō or a Rinnegan of their own kept their own eyes when you raised them as one of your six bodies. They now look
+  through yours (`MangekyoNpcs.apply`, `RinneNpcs.apply`). The test `sixWhoFellStandUpWithYourEyes` failed now and then because of it, and now always has one of each.
+
 ## 2026-12-30 — Make yourself: the new character creator (= v0.60.0) (branch `claude/project-thread-5to2jb`; protocol 76)
 
 The second half of the creator's rebuild, from the owner's 110 answers. As built: `WAVE_CREATOR_SCREEN.md`.
