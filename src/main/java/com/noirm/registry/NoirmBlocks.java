@@ -22,7 +22,7 @@ public final class NoirmBlocks {
 
     /** Earth torn up by a blow: the slabs on a crater's rim and the cracks round it (world/ground/Craters). Vanilla's coarse dirt. */
     public static final RegistryObject<Block> TORN_EARTH = BLOCKS.register("torn_earth",
-            () -> new net.minecraft.world.level.block.SlabBlock(BlockBehaviour.Properties.of().mapColor(MapColor.DIRT).strength(0.5f)
+            () -> new com.noirm.world.ground.TornEarthBlock(BlockBehaviour.Properties.of().mapColor(MapColor.DIRT).strength(0.5f)
                     .sound(SoundType.GRAVEL).noLootTable()));
 
     /** Grown by Wood Release (Deep Forest trunks, the Wood Dome); regrows away or splinters by itself. */

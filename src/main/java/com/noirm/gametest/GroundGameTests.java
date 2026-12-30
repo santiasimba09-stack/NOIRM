@@ -183,4 +183,12 @@ public class GroundGameTests {
         }
         helper.succeed();
     }
+
+    @GameTest(template = "empty", batch = "noirm_ground_gravel", timeoutTicks = 60)
+    public static void gravelFallsOnTornEarth(GameTestHelper helper) {
+        helper.setBlock(new BlockPos(1, 0, 1), Blocks.STONE);
+        helper.setBlock(new BlockPos(1, 1, 1), com.noirm.registry.NoirmBlocks.TORN_EARTH.get());
+        helper.setBlock(new BlockPos(1, 3, 1), Blocks.GRAVEL);
+        helper.succeedWhen(() -> helper.assertBlockPresent(Blocks.GRAVEL, new BlockPos(1, 1, 1)));
+    }
 }
