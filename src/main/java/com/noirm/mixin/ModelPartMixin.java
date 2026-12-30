@@ -14,12 +14,12 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Our bending limbs draw themselves. Speed mods (Rubidium, older Embeddium) replace how a model part draws its boxes: they keep a plain
+ * Our bending limbs draw themselves. Speed and shader mods (Rubidium, older Embeddium, Oculus) replace how a model part draws its boxes: they keep a plain
  * copy of every box and never ask the box itself, and a {@link SelfDrawn} box is empty to them, so a player was a head without a body.
- * Priority over 1000: this stands in front of theirs. (Both method names are listed, development and real game; the two private lists are
+ * The low priority puts this in front of theirs: at the head of a method, the earlier mixin runs first (Oculus sits there too). (Both method names are listed, development and real game; the two private lists are
  * taken from the constructor, because a shadowed field would only have its development name.)
  */
-@Mixin(value = ModelPart.class, priority = 1500)
+@Mixin(value = ModelPart.class, priority = 500)
 public abstract class ModelPartMixin {
     /** Null for every part that isn't ours. */
     @Unique private List<ModelPart.Cube> noirm$boxes;
