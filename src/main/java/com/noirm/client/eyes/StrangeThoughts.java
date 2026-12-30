@@ -17,7 +17,6 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
@@ -176,7 +175,7 @@ public final class StrangeThoughts {
         }
         double angle = Math.toRadians(me.getYRot() + (r.nextBoolean() ? 1 : -1) * (100 + r.nextInt(70))), far = 5 + r.nextDouble() * 4;
         int x = Mth.floor(me.getX() - Math.sin(angle) * far), z = Mth.floor(me.getZ() + Math.cos(angle) * far);
-        int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+        int y = com.noirm.client.Underfoot.height(level, x, z);
         if (Math.abs(y - me.getY()) > 4 || !level.getFluidState(new BlockPos(x, y - 1, z)).isEmpty()) {
             return;
         }

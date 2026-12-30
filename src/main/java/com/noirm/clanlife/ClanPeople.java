@@ -3,6 +3,7 @@ package com.noirm.clanlife;
 import com.noirm.entity.SparringNinja;
 import com.noirm.living.Lineage;
 import com.noirm.registry.NoirmEntities;
+import com.noirm.world.Land;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -254,7 +255,7 @@ public final class ClanPeople {
 
     /** Somewhere to stand on the surface near {@code pos}, or null while nobody has been there. */
     static BlockPos surface(ServerLevel level, BlockPos pos) {
-        return level.hasChunkAt(pos) ? level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, pos) : null;
+        return Land.ready(level, pos) ? level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, pos) : null;
     }
 
     @SubscribeEvent

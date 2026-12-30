@@ -5,6 +5,7 @@ import com.noirm.sound.NoirmSounds;
 import com.noirm.star.StarMetal;
 import com.noirm.vfx.Vfx;
 import com.noirm.world.Destruction;
+import com.noirm.world.Land;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
@@ -70,7 +71,7 @@ final class MoonRain {
             double far = radius * (0.5 + FAR * 1.25 * Math.sqrt(random.nextFloat()));
             Vec3 at = new Vec3(heart.x + Mth.cos(a) * far, 0, heart.z + Mth.sin(a) * far);
             RinneClock.later(level, 20 + random.nextInt(120), () -> {
-                if (level.isLoaded(BlockPos.containing(at))) {
+                if (Land.ready(level, BlockPos.containing(at))) {
                     FallingStar.call(level, by, at.add(0, ground(level, at.x, at.z), 0), false, 24 + level.random.nextInt(20));
                 }
             });
@@ -83,7 +84,7 @@ final class MoonRain {
     }
 
     private static void lump(ServerLevel level, LivingEntity by, Vec3 heart, BlockPos pivot, List<BlockPos> its, List<BlockState> blocks, Vec3 to, int ticks, float wide, float power) {
-        if (its.isEmpty() || !level.isLoaded(BlockPos.containing(to))) {
+        if (its.isEmpty() || !Land.ready(level, BlockPos.containing(to))) {
             return;
         }
         Vec3 lands = new Vec3(to.x, ground(level, to.x, to.z), to.z);

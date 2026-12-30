@@ -3,6 +3,7 @@ package com.noirm.master;
 import com.noirm.Noirm;
 import com.noirm.config.NoirmConfig;
 import com.noirm.entity.MasterNinja;
+import com.noirm.world.Land;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
@@ -82,7 +83,7 @@ public final class MistCamp {
     /** The camp's master is at the fire (brought there if they aren't around). */
     public static MasterNinja attend(ServerLevel level, BlockPos camp) {
         ResourceLocation id = MasterWorld.of(level.getServer()).campMaster(camp);
-        if (id == null || !level.isLoaded(camp)) {
+        if (id == null || !Land.ready(level, camp)) {
             return null;
         }
         MasterNinja there = MasterRoaming.body(level, id);
@@ -107,7 +108,7 @@ public final class MistCamp {
             double a = random.nextDouble() * Math.PI * 2;
             int far = CLOSEST + random.nextInt(FURTHEST - CLOSEST);
             BlockPos at = from.offset((int) (Math.cos(a) * far), 0, (int) (Math.sin(a) * far));
-            if (level.isLoaded(at) && level.isLoaded(at.offset(4, 0, 4)) && level.isLoaded(at.offset(-4, 0, -4))) {
+            if (Land.ready(level, at) && Land.ready(level, at.offset(4, 0, 4)) && Land.ready(level, at.offset(-4, 0, -4))) {
                 BlockPos ground = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, at);
                 if (fits(level, ground)) {
                     return ground;

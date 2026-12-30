@@ -133,9 +133,14 @@ public final class NoirmConfig {
     // ---------------------------------------------------------------- world
     public static final Value<Boolean> TERRAIN_DESTRUCTION = value("world.terrainDestruction", true);
     public static final Value<Double> TERRAIN_REGEN_SCALE = value("world.terrainRegenScale", 1.0);
+    public static final Value<Boolean> SCARS_STAY = value("world.scarsStay", true);
+    public static final Value<Integer> SCAR_GRASS_DAYS = value("world.scarGrassDays", 6);
+    public static final Value<Integer> SCAR_SOFT_DAYS = value("world.scarSoftDays", 24);
     public static final Value<Boolean> GREAT_SCARS_HEAL = value("world.greatScarsHeal", false);
     public static final Value<Boolean> NOIRM_WORLD_DEFAULT = value("world.noirmWorldDefault", true);
     public static final Value<Integer> ROAD_TRAVELLERS = value("world.roadTravellers", 50);
+    public static final Value<Boolean> NINJA_RUN = value("world.ninjaRun", true);
+    public static final Value<Double> NINJA_RUN_SPEED = value("world.ninjaRunSpeed", 1.0);
     // ---------------------------------------------------------------- gore
     public static final Value<Boolean> GORE_ENABLED = value("gore.enabled", true);
     public static final Value<Double> GORE_INTENSITY = value("gore.intensity", 1.0);
@@ -288,6 +293,16 @@ public final class NoirmConfig {
         b.comment("Terrain. The world's gamerules still apply: destruction needs both this and noirmTerrainDamage.").push("world");
         TERRAIN_DESTRUCTION.spec = b.comment("Whether jutsu and big hits break terrain at all.")
                 .define("terrainDestruction", true);
+        NINJA_RUN.spec = b.comment("Running like a ninja: keep sprinting for two seconds outside a fight and the run builds up.")
+                .define("ninjaRun", true);
+        NINJA_RUN_SPEED.spec = b.comment("How fast that run is. 1.0 = 10 blocks a second for a beginner, 18 for a strong ninja.")
+                .defineInRange("ninjaRunSpeed", 1.0, 0.3, 2.0);
+        SCARS_STAY.spec = b.comment("Do craters, cracks and broken walls stay? true = the world keeps its scars, and very slowly grass covers them; false = the ground closes again after noirmTerrainRegen seconds.")
+                .define("scarsStay", true);
+        SCAR_GRASS_DAYS.spec = b.comment("Game days (20 minutes each) after the last fight there until grass creeps over a scar. It only happens where no player is near.")
+                .defineInRange("scarGrassDays", 6, 0, 10000);
+        SCAR_SOFT_DAYS.spec = b.comment("Game days until a scar's edges round off. Its shape stays.")
+                .defineInRange("scarSoftDays", 24, 0, 10000);
         GREAT_SCARS_HEAL.spec = b.comment("Does the ground grow back after the greatest arts too (the Rinnegan's great push and little moon)? false = what they did to the land stays.")
                 .define("greatScarsHeal", false);
         TERRAIN_REGEN_SCALE.spec = b.comment("Regrowth time = the noirmTerrainRegen gamerule (seconds) × this. 0.5 = twice as fast.")

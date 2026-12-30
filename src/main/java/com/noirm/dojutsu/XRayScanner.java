@@ -1,5 +1,7 @@
 package com.noirm.dojutsu;
 
+import com.noirm.world.Land;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
@@ -80,7 +82,7 @@ public final class XRayScanner {
             }
             looked++;
             at.set(centre.getX() + dx, centre.getY() + dy, centre.getZ() + dz);
-            if (!level.isLoaded(at)) {
+            if (!Land.ready(level, at)) {
                 continue;
             }
             BlockState state = level.getBlockState(at);

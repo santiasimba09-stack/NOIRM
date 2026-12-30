@@ -14,6 +14,7 @@ import com.noirm.training.KillXp;
 import com.noirm.training.TrainingSystem;
 import com.noirm.training.TrainingSystem.Stat;
 import com.noirm.vfx.Vfx;
+import com.noirm.world.Land;
 import com.noirm.world.wild.Encounters;
 import com.noirm.world.wild.WildNinjas;
 import com.noirm.world.wild.WildSpawner;
@@ -297,7 +298,7 @@ public final class HeroHunt {
         double angle = Math.PI * 2 * i / Math.max(1, n) + random.nextDouble() * 0.5;
         double r = RING_MIN + random.nextDouble() * (RING_MAX - RING_MIN);
         int x = centre.getX() + (int) Math.round(Math.cos(angle) * r), z = centre.getZ() + (int) Math.round(Math.sin(angle) * r);
-        if (level.hasChunkAt(new BlockPos(x, centre.getY(), z))) {
+        if (Land.ready(level, new BlockPos(x, centre.getY(), z))) {
             BlockPos top = new BlockPos(x, level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z), z);
             if (Math.abs(top.getY() - centre.getY()) <= 6 && WildSpawner.standable(level, top)) {
                 return top;

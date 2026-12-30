@@ -3,6 +3,7 @@ package com.noirm.summon;
 import com.noirm.Noirm;
 import com.noirm.clan.Nature;
 import com.noirm.jutsu.JutsuDefinition;
+import com.noirm.world.Land;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.DustParticleOptions;
@@ -190,7 +191,7 @@ public final class ToadOil {
         for (Iterator<Patch> it = PATCHES.iterator(); it.hasNext(); ) {
             Patch p = it.next();
             long now = p.level.getGameTime();
-            if (now >= p.expires || !p.level.isLoaded(BlockPos.containing(p.centre))) {
+            if (now >= p.expires || !Land.ready(p.level, BlockPos.containing(p.centre))) {
                 it.remove();
                 continue;
             }

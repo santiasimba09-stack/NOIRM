@@ -22,6 +22,7 @@ import com.noirm.network.NoirmNetwork;
 import com.noirm.player.ShinobiCapability;
 import com.noirm.player.ShinobiData;
 import com.noirm.sound.NoirmSounds;
+import com.noirm.world.Land;
 import com.noirm.world.village.BuiltVillages;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -176,7 +177,7 @@ public final class Massacre {
                 ask(p, g);
             }
         }
-        if (left < SIGNS && g.spot("centre") != null && level.hasChunkAt(g.centre)) {
+        if (left < SIGNS && g.spot("centre") != null && Land.ready(level, g.centre)) {
             snuff(level, g, 0.16f, null);
         }
     }
@@ -492,7 +493,7 @@ public final class Massacre {
         BlockPos c = at == null ? g.centre.atY(g.spot("centre") == null ? g.centre.getY() : g.spot("centre").getY()) : BlockPos.containing(at);
         int r = at == null ? WIDE : 7;
         for (BlockPos p : BlockPos.betweenClosed(c.offset(-r, -2, -r), c.offset(r, 9, r))) {
-            if (!level.hasChunkAt(p)) {
+            if (!Land.ready(level, p)) {
                 continue;
             }
             BlockState s = level.getBlockState(p);

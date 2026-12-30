@@ -58,6 +58,9 @@ public class SharinganEyesLayer<T extends LivingEntity, M extends HumanoidModel<
         if (entity.isInvisible() || (GoreClient.severed(entity.getId()) & 1) != 0) { // invisible, or the head is gone
             return;
         }
+        if (com.noirm.client.speed.Drawing.simple() && !EyesNow.of(entity).any()) {
+            return; // too far for a face to move: the painted one does (open eyes still shine)
+        }
         net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();
         boolean me = entity == mc.player;
         LiveSkin skin = Faces.of(entity);

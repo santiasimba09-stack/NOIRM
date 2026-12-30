@@ -15,7 +15,9 @@ import com.noirm.rinnegan.RinneBell;
 import com.noirm.rinnegan.RinneData;
 import com.noirm.rinnegan.RinneHusk;
 import com.noirm.rinnegan.RinneMinds;
+import com.noirm.rinnegan.RinneNpcs;
 import com.noirm.rinnegan.RinneOuter;
+import com.noirm.rinnegan.RinnePath;
 import com.noirm.rinnegan.RinneReturn;
 import com.noirm.rinnegan.RinneRods;
 import com.noirm.rinnegan.RinneShade;
@@ -246,6 +248,11 @@ public final class RinnePathsGameTests {
         List<WheelDead.Dead> dead = new ArrayList<>();
         for (int i = 0; i < 6; i++) {
             SparringNinja one = ninja(helper, i * 1.2f - 2, 4.5f);
+            if (i == 1) { // two who had great eyes of their own: yours lie over them, and stay there
+                com.noirm.dojutsu.MangekyoNpcs.makeMangekyo(one, one.getRandom());
+            } else if (i == 4) {
+                RinneNpcs.make(one, RinneNpcs.Kind.WILD, RinnePath.byId(0), 2, true);
+            }
             dead.add(WheelDead.page(level, one, player.getUUID()));
             one.discard();
         }
@@ -256,7 +263,7 @@ public final class RinnePathsGameTests {
             for (int i = 0; i < 6; i++) {
                 helper.assertTrue(RinneSix.is(six[i]) && Kin.with(player, six[i]) && Kin.with(six[0], six[i]), "they are yours, and with each other");
                 int look = six[i].mangekyoLook();
-                helper.assertTrue(Rinnegan.rings(look) == 2 && (look & RinneSix.DRIVEN) != 0 && Rinnegan.ringPath(look).ordinal() == i, "with your eyes, one path each: " + i);
+                helper.assertTrue(Rinnegan.rings(look) == 2 && (look & RinneSix.DRIVEN) != 0 && Rinnegan.ringPath(look).ordinal() == i, "with your eyes, one path each: " + i + " looks " + Integer.toHexString(look) + ", clan " + six[i].clanId());
             }
             six[0].hurt(level.damageSources().genericKill(), 1e5f);
         });

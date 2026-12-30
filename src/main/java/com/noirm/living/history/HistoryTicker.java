@@ -10,6 +10,7 @@ import com.noirm.living.news.WorldNews;
 import com.noirm.master.Apprentices;
 import com.noirm.master.MasterWorld;
 import com.noirm.registry.NoirmEntities;
+import com.noirm.world.Land;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -124,7 +125,7 @@ public final class HistoryTicker {
         }
         double beastRange = LivingData.num("roll.beast_spawn_range", 80f);
         for (int t = 1; t <= 9; t++) {
-            if (h.beasts[t] == WorldHistory.BeastState.FREE && flatDist(at, h.beastPos[t]) < beastRange && level.hasChunkAt(h.beastPos[t])) {
+            if (h.beasts[t] == WorldHistory.BeastState.FREE && flatDist(at, h.beastPos[t]) < beastRange && Land.ready(level, h.beastPos[t])) {
                 UUID body = BEASTS.get(t);
                 if (body == null || level.getEntity(body) == null) {
                     spawnBeast(level, h, t);

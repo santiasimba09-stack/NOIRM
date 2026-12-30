@@ -2,6 +2,7 @@ package com.noirm.rinnegan;
 
 import com.noirm.Noirm;
 import com.noirm.network.NoirmNetwork;
+import com.noirm.world.Land;
 import java.util.List;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.server.level.ServerLevel;
@@ -120,7 +121,7 @@ public final class RinneSigns {
 
     /** The still water at the top of that column, or null. */
     private static net.minecraft.core.BlockPos water(ServerLevel level, net.minecraft.core.BlockPos at) {
-        if (!level.hasChunkAt(at)) {
+        if (!Land.ready(level, at)) {
             return null;
         }
         net.minecraft.core.BlockPos top = level.getHeightmapPos(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, at).below();

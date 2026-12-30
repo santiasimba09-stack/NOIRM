@@ -74,6 +74,9 @@ public final class BlockFlight {
             if (state.getRenderShape() != RenderShape.MODEL) {
                 continue;
             }
+            if (packet.goes().isEmpty() && random.nextFloat() > com.noirm.client.speed.Speed.rubble()) {
+                continue; // a big fight on a slow day: less rubble
+            }
             Vec3 from = Vec3.atCenterOf(packet.from().get(i));
             if (i < packet.goes().size()) {
                 Piece piece = new Piece(Way.DRAWN, state, from, Vec3.atCenterOf(packet.goes().get(i)), 1f, 24 + random.nextInt(14), random);
@@ -107,7 +110,7 @@ public final class BlockFlight {
         }
         float a = random.nextFloat() * Mth.TWO_PI, d = 1.4f + random.nextFloat() * (2f + 7f * much);
         double x = who.getX() + Mth.cos(a) * d, z = who.getZ() + Mth.sin(a) * d;
-        int top = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Mth.floor(x), Mth.floor(z));
+        int top = com.noirm.client.Underfoot.height(level, Mth.floor(x), Mth.floor(z));
         BlockState state = level.getBlockState(new BlockPos(Mth.floor(x), top - 1, Mth.floor(z)));
         if (Math.abs(top - who.getY()) > 9 || state.isAir() || state.getRenderShape() != RenderShape.MODEL || !state.getFluidState().isEmpty()) {
             return;

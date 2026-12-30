@@ -229,10 +229,10 @@ public class VfxParticle extends TextureSheetParticle {
             return false;
         }
         if (d2 > FAR * FAR) {
-            return random.nextInt(10) != 0; // far: one in ten
+            return random.nextFloat() >= 0.1f * com.noirm.client.speed.Speed.sparks(FAR); // far: one in ten
         }
         if (d2 > NEAR * NEAR) {
-            return random.nextInt(10) < 7; // mid: 70% fewer
+            return random.nextFloat() >= 0.3f * com.noirm.client.speed.Speed.sparks(Math.sqrt(d2)); // mid: 70% fewer
         }
         // Near, but the budget is filling: thin out gradually from 60% of it.
         return live > MAX_LIVE * 0.6 && random.nextFloat() < (live - MAX_LIVE * 0.6f) / (MAX_LIVE * 0.4f);

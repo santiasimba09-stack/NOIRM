@@ -111,8 +111,14 @@ them. `/noirm village capital` builds a whole capital with both of them inside.
 | **J** | Jutsu screen: your jutsu by nature, the loadout, and the **Nature Tree** tab |
 
 Strong hits slam people into walls behind them (and crack the wall); hits in the air keep a
-launched enemy floating (a juggle). Destruction heals itself after a while: turn it off with
-`/gamerule noirmTerrainDamage false`, or change how long it takes with `noirmTerrainRegen`.
+launched enemy floating (a juggle). Broken ground, walls and houses **stay broken**; grass covers the scars after some days. Turn
+the breaking off with `/gamerule noirmTerrainDamage false`, or let the ground close again with `world.scarsStay = false` in
+`config/noirm-common.toml` (then `noirmTerrainRegen` says after how long).
+
+**Run like a ninja:** hold sprint for two seconds outside a fight. Jump while you run and you land on the next branch or roof.
+Full speed costs stamina, and any hit ends the run.
+
+**Is the game slow?** `/noirm speed` says what is slow right now, and finds the best level for your computer in 30 seconds.
 
 **Gore (visual only):** fighters show their wounds as they take damage: bruises from fists,
 cuts from blades, soot from fire and blasts, dirt from falls and knockdowns. The marks fade as

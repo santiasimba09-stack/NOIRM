@@ -477,6 +477,9 @@ public class NinjaHound extends TamableAnimal implements PlayerRideableJumping {
         if (level().isClientSide()) {
             return;
         }
+        if (order() == HoundOrder.FOLLOW && tracking == null && getTarget() == null && getOwner() instanceof Player owner) {
+            com.noirm.movement.NinjaRun.escort(this, owner, 1); // at your heel when you run like a ninja
+        }
         if (petCooldown > 0) {
             petCooldown--;
         }

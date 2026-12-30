@@ -4,6 +4,7 @@ import com.noirm.living.ClanRelicItem;
 import com.noirm.nature.NatureItems;
 import com.noirm.weapon.MistBladeItem;
 import com.noirm.weapon.MistBlades;
+import com.noirm.world.Land;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
@@ -23,7 +24,7 @@ public final class Ruins {
 
     /** Builds {@code cache}'s ruin and fills its chest. Returns the chest's position (null if the chunk isn't loaded). */
     public static BlockPos build(ServerLevel level, WorldHistory.Cache cache) {
-        if (!level.hasChunkAt(cache.pos)) {
+        if (!Land.ready(level, cache.pos)) {
             return null;
         }
         return build(level, cache, level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, cache.pos));

@@ -69,7 +69,9 @@ public final class HairShape {
         /** No outline and no thin side locks, half the pieces. */
         MID,
         /** The big shapes only. */
-        FAR
+        FAR,
+        /** Somebody across a field (from about 40 blocks): the scalp and the few locks that make the outline. */
+        TINY
     }
 
     private float[] points = new float[4096];
@@ -104,8 +106,12 @@ public final class HairShape {
         if (cap != null && cover != Cover.ALL && cover != Cover.CROWN) {
             shape.cap(cap, dyed != null);
         }
+        float least = detail == Detail.TINY ? shape.biggest(locks) : 0f;
         for (int i = 0; i < locks.size(); i++) {
             Lock lock = locks.get(i);
+            if (least > 0f && size(lock) < least) {
+                continue;
+            }
             if (detail != Detail.NEAR && lock.shard() || cover == Cover.ALL && !lock.front()) {
                 continue;
             }
@@ -122,11 +128,29 @@ public final class HairShape {
                 java.util.Arrays.copyOf(uv, faceCount * 8), java.util.Arrays.copyOf(normals, faceCount * 3), moves);
     }
 
+    /** The most locks somebody far away keeps. */
+    private static final int TINY_LOCKS = 14;
+
+    /** About how much of the outline a lock makes. */
+    private static float size(Lock lock) {
+        float[] p = lock.pts();
+        float length = 0f;
+        for (int i = 3; i + 2 < p.length; i += 3) {
+            length += len(p[i] - p[i - 3], p[i + 1] - p[i - 2], p[i + 2] - p[i - 1]);
+        }
+        return length * (0.5f + lock.width()) * (lock.shard() ? 0f : 1f);
+    }
+
+    /** The size a lock needs to be one of the {@link #TINY_LOCKS} biggest. */
+    private float biggest(List<Lock> locks) {
+        return locks.stream().map(HairShape::size).sorted(java.util.Comparator.reverseOrder()).skip(TINY_LOCKS - 1).findFirst().orElse(0f);
+    }
+
     // ------------------------------------------------------------ the scalp
 
     private void cap(Line cap, boolean twoColours) {
-        int rows = detail == Detail.NEAR ? 6 : 3;
-        int step = detail == Detail.FAR ? 2 : 1;
+        int rows = detail == Detail.NEAR ? 6 : detail == Detail.TINY ? 2 : 3;
+        int step = detail == Detail.TINY ? 3 : detail == Detail.FAR ? 2 : 1;
         int columns = 24 / step;
         float[] cell = HairStyles.cells()[cap.tone()];
         int first = pointCount;
@@ -179,6 +203,7 @@ public final class HairShape {
             case NEAR -> lock.segments();
             case MID -> Math.max(2, Math.round(lock.segments() * 0.5f));
             case FAR -> Math.max(2, Math.round(lock.segments() * 0.3f));
+            case TINY -> 2;
         };
         float[][] line = spline(shaped(lock), n);
         float[] along = new float[n + 1];
@@ -186,7 +211,7 @@ public final class HairShape {
             along[i] = along[i - 1] + dist(line[i - 1], line[i]);
         }
         float total = Math.max(along[n], 1e-4f);
-        float thick = 0.4f + 0.6f * volume; // wild hair is fuller too, but not as much as it is bigger
+        float thick = (0.4f + 0.6f * volume) * (detail == Detail.TINY ? 1.2f : 1f); // wild hair is fuller too, but not as much as it is bigger
         float swing = lock.swing();
         moves |= swing > 0f;
         boolean inked = detail == Detail.NEAR;
@@ -287,6 +312,9 @@ public final class HairShape {
                 mz += (points[(a + j) * POINT + 2] + points[(a + row + j) * POINT + 2]) * 16f / 6f;
             }
             for (int j = 0; j < 3; j++) {
+                if (detail == Detail.TINY && j == 2) {
+                    continue; // the flat underside lies on the head
+                }
                 int k = (j + 1) % 3;
                 if (face(a + j, a + k, a + row + k, a + row + j, mx, my, mz, false)) {
                     painted(cell, j, along[i] / total, along[i + 1] / total, twoColours, second);

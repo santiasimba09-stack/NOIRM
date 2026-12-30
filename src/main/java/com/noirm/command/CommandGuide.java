@@ -371,6 +371,11 @@ public final class CommandGuide {
                 .add("break", "/noirm duel break", "/noirm duel break", true)
                 .add("shadow", "/noirm duel shadow <0-100>", "/noirm duel shadow 100", true)
                 .add("try", "/noirm duel try <clash|vanish|slide|chase|extension|glint|decoy|mist|ultimate>", "/noirm duel try clash", true);
+        section("speed")
+                .add("show", "/noirm speed", "/noirm speed", false)
+                .add("test", "/noirm speed test", "/noirm speed test", false)
+                .add("level", "/noirm speed level <low|medium|high|insane>", "/noirm speed level high", false)
+                .add("later", "/noirm speed later", "/noirm speed later", false);
         section("feel")
                 .add("show", "/noirm feel", "/noirm feel", false)
                 .add("shake", "/noirm feel shake <0-100>", "/noirm feel shake 50", false)

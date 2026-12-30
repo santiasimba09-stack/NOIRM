@@ -52,6 +52,8 @@ public class JutsuProjectile extends Projectile {
         }
     }
     private static final int MAX_LIFE = 80;
+    /** From this blast on, a ball of beast chakra digs a real pit. */
+    private static final float BEAST_PIT = 5f;
     private static final byte BEAST_CHAKRA = -2;
     private static final net.minecraft.core.particles.DustParticleOptions BEAST_DARK =
             new net.minecraft.core.particles.DustParticleOptions(new org.joml.Vector3f(0.2f, 0.02f, 0.3f), 2f);
@@ -337,9 +339,13 @@ public class JutsuProjectile extends Projectile {
                 }
                 float destruction = Math.max(0.5f, damage / 8f);
                 if (isBeastChakra()) {
-                    com.noirm.world.Destruction.crater(serverLevel, position(), blastRadius * 0.7f, destruction * 1.5f);
+                    if (blastRadius >= BEAST_PIT) { // a full tailed beast bomb: a pit that stays
+                        com.noirm.world.Destruction.great(serverLevel, position(), blastRadius * 0.7f, destruction * 1.5f);
+                    } else {
+                        com.noirm.world.Destruction.crater(serverLevel, position(), blastRadius * 0.7f, destruction * 1.5f);
+                    }
                 } else {
-                    com.noirm.world.Destruction.natureImpact(serverLevel, position(), nature(), blastRadius, destruction);
+                    com.noirm.world.Destruction.natureImpact(serverLevel, position(), getDeltaMovement(), nature(), blastRadius, destruction);
                 }
                 serverLevel.playSound(null, getX(), getY(), getZ(), com.noirm.sound.NoirmSounds.forNature(isBeastChakra() ? Nature.EXPLOSION : nature(), com.noirm.sound.NoirmSounds.Kind.IMPACT),
                         SoundSource.PLAYERS, 0.8f + blastRadius * 0.1f, 1.15f - Math.min(0.3f, blastRadius * 0.04f));

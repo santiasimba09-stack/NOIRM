@@ -150,7 +150,7 @@ public final class MangekyoNpcs {
         }
         int look = blind ? 0 : Mangekyo.look(Math.floorMod(tag.getInt("Pattern"), Mangekyo.PATTERNS), isEternal(ninja) ? tag.getInt("Donor") : -1);
         look |= com.noirm.rinnegan.RinneNpcs.look(ninja); // the rings lie over it
-        if (ninja.mangekyoLook() != look) {
+        if (ninja.mangekyoLook() != look && !com.noirm.rinnegan.RinneSix.is(ninja)) { // one of the six looks through its master's eyes
             ninja.setMangekyoLook(look);
         }
         int strain = isEternal(ninja) ? 0 : Math.round(strain(ninja));

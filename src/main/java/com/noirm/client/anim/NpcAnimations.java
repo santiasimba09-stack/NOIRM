@@ -2,9 +2,9 @@ package com.noirm.client.anim;
 
 import com.noirm.Noirm;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
-import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
+import net.minecraft.server.packs.resources.SimplePreparableReloadListener;
+import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.RegisterClientReloadListenersEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -13,20 +13,21 @@ import net.minecraftforge.fml.common.Mod;
 import java.io.Reader;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Client-side library of keyframe animations for NPC models. Reads the same files PlayerAnimator
  * loads for players ({@code assets/<namespace>/player_animation/*.json}) through the resource
  * manager, so resource packs and {@code F3+T} reloads apply to both.
  */
-public final class NpcAnimations implements ResourceManagerReloadListener {
+public final class NpcAnimations extends SimplePreparableReloadListener<Map<ResourceLocation, KeyframeAnimation>> {
     public static final String FOLDER = "player_animation";
-    private static final Map<ResourceLocation, KeyframeAnimation> ANIMATIONS = new HashMap<>();
+    private static volatile Map<ResourceLocation, KeyframeAnimation> animations = Map.of();
 
     private NpcAnimations() {}
 
     public static KeyframeAnimation get(ResourceLocation id) {
-        return id == null ? null : ANIMATIONS.get(id);
+        return id == null ? null : animations.get(id);
     }
 
     /** Stance id → its style's own guard animation id, or {@link #NO_GUARD}; rebuilt on every reload. */
@@ -44,7 +45,7 @@ public final class NpcAnimations implements ResourceManagerReloadListener {
             return null;
         }
         ResourceLocation id = GUARDS.computeIfAbsent(stance, NpcAnimations::findGuard);
-        return id == NO_GUARD ? null : ANIMATIONS.get(id);
+        return id == NO_GUARD ? null : animations.get(id);
     }
 
     private static ResourceLocation findGuard(ResourceLocation stance) {
@@ -54,7 +55,7 @@ public final class NpcAnimations implements ResourceManagerReloadListener {
         }
         for (String key = path.substring("stance_".length()); !key.isEmpty(); ) {
             ResourceLocation id = new ResourceLocation(stance.getNamespace(), "guard_" + key);
-            if (ANIMATIONS.containsKey(id)) {
+            if (animations.containsKey(id)) {
                 return id;
             }
             int cut = key.lastIndexOf('_');
@@ -64,25 +65,31 @@ public final class NpcAnimations implements ResourceManagerReloadListener {
     }
 
     public static int count() {
-        return ANIMATIONS.size();
+        return animations.size();
     }
 
+    /** Read beside the rest of the game's start (hundreds of files): the start waits for none of it. */
     @Override
-    public void onResourceManagerReload(ResourceManager manager) {
-        ANIMATIONS.clear();
-        GUARDS.clear();
-        Map<ResourceLocation, Resource> files = manager.listResources(FOLDER, path -> path.getPath().endsWith(".json"));
-        for (Map.Entry<ResourceLocation, Resource> file : files.entrySet()) {
+    protected Map<ResourceLocation, KeyframeAnimation> prepare(ResourceManager manager, ProfilerFiller profiler) {
+        Map<ResourceLocation, KeyframeAnimation> read = new ConcurrentHashMap<>();
+        manager.listResources(FOLDER, path -> path.getPath().endsWith(".json")).entrySet().parallelStream().forEach(file -> {
             String namespace = file.getKey().getNamespace();
             try (Reader reader = file.getValue().openAsReader()) {
                 // Registered under the name inside the file, as PlayerAnimator does.
                 KeyframeAnimation.parse(reader).forEach((name, animation) ->
-                        ANIMATIONS.put(new ResourceLocation(namespace, name.toLowerCase(java.util.Locale.ROOT)), animation));
+                        read.put(new ResourceLocation(namespace, name.toLowerCase(java.util.Locale.ROOT)), animation));
             } catch (Exception e) {
                 Noirm.LOGGER.warn("Couldn't read NPC animation {}: {}", file.getKey(), e.toString());
             }
-        }
-        Noirm.LOGGER.info("Loaded {} NPC animations", ANIMATIONS.size());
+        });
+        return read;
+    }
+
+    @Override
+    protected void apply(Map<ResourceLocation, KeyframeAnimation> read, ResourceManager manager, ProfilerFiller profiler) {
+        animations = read;
+        GUARDS.clear();
+        Noirm.LOGGER.info("Loaded {} NPC animations", read.size());
     }
 
     @Mod.EventBusSubscriber(modid = Noirm.MOD_ID, bus = Mod.EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)

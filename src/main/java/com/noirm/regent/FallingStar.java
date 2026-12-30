@@ -188,7 +188,11 @@ public class FallingStar extends Entity {
                 e.setSecondsOnFire(great ? 4 : 2);
             }
         }
-        Destruction.crater(level, at, great ? 6.5f : 1.9f, 45f);
+        if (great) {
+            Destruction.great(level, at, 6.5f, 45f);
+        } else {
+            Destruction.crater(level, at, 1.9f, 45f);
+        }
         Regent.landed(level, at, great ? 9 : 2);
         Vfx.Palette fire = new Vfx.Palette(0xFFF0C0, 0xFF7A20, 0x2A1810);
         Vfx.explosion(level, at.add(0, 0.6, 0), fire, great ? 9f : 2.4f);

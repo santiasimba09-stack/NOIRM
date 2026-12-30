@@ -4,6 +4,7 @@ import com.noirm.Noirm;
 import com.noirm.ally.AllyMind;
 import com.noirm.entity.SparringNinja;
 import com.noirm.heart.Standing;
+import com.noirm.world.Land;
 import com.noirm.world.village.BuiltVillages;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -85,7 +86,7 @@ final class RinneSecrets {
         for (int i = 0; i < 24; i++) {
             float a = same.nextFloat() * Mth.TWO_PI, far = Mth.lerp(same.nextFloat(), NEAR, FAR);
             BlockPos at = BlockPos.containing(body.getX() + Mth.cos(a) * far, 0, body.getZ() + Mth.sin(a) * far);
-            if (!level.isLoaded(at)) {
+            if (!Land.ready(level, at)) {
                 continue;
             }
             BlockPos top = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, at).below();

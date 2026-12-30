@@ -238,6 +238,11 @@ public final class RinnePackets {
         }
     }
 
+    /** Pieces of the ground thrown about by any blow (world/ground/Craters). */
+    public static void throwBlocks(net.minecraft.server.level.ServerLevel level, Vec3 at, float force, List<BlockPos> from, List<BlockState> what) {
+        Rinnegan.near(level, at, 72, Blocks.away(at, force, from, what));
+    }
+
     /**
      * Blocks that have left the ground: thrown away from {@code at} with {@code force}, or (when {@code goes} isn't empty) drawn up to
      * their places in the little moon.

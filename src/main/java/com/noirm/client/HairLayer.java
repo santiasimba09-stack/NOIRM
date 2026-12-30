@@ -96,7 +96,7 @@ public class HairLayer<T extends LivingEntity, M extends HumanoidModel<T>> exten
             return;
         }
         HairMotion motion = null;
-        if ((mesh.moves() || worn.moves()) && detail != Detail.FAR) {
+        if ((mesh.moves() || worn.moves()) && detail.ordinal() < Detail.FAR.ordinal()) {
             motion = HairMotion.of(entity);
             motion.update(entity, partialTick, head.xRot, head.yRot);
         }
@@ -156,7 +156,10 @@ public class HairLayer<T extends LivingEntity, M extends HumanoidModel<T>> exten
             return Detail.NEAR; // the inventory and the creator
         }
         double d = mc.gameRenderer.getMainCamera().getPosition().distanceToSqr(entity.getX(), entity.getEyeY(), entity.getZ());
-        double zoom = mc.options.fov().get() < 50 ? 1.5 : 1;
+        if (com.noirm.client.speed.Drawing.simple()) {
+            return Detail.TINY;
+        }
+        double zoom = (mc.options.fov().get() < 50 ? 1.5 : 1) * Math.max(1, com.noirm.speed.SpeedSettings.level().simple / 40);
         return d < MID_FROM * MID_FROM * zoom ? Detail.NEAR : d < FAR_FROM * FAR_FROM * zoom ? Detail.MID : Detail.FAR;
     }
 
@@ -390,7 +393,7 @@ public class HairLayer<T extends LivingEntity, M extends HumanoidModel<T>> exten
         boolean hangs = id.equals("feather") || id.equals("beads");
         boolean small = hangs || id.equals("pins") || id.equals("sticks") || id.equals("bells");
         boolean band = com.noirm.creator.HairOrnaments.band(id, styleId(spec));
-        if (cover == Cover.ALL || cover == Cover.CROWN && !hangs || cover == Cover.SQUASH && band || detail == Detail.FAR && small) {
+        if (cover == Cover.ALL || cover == Cover.CROWN && !hangs || cover == Cover.SQUASH && band || detail.ordinal() >= Detail.FAR.ordinal() && small) {
             return HairShape.EMPTY; // in the hat, under the forehead protector, too small to see
         }
         boolean near = detail == Detail.NEAR;

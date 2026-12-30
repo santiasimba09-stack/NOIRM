@@ -25,6 +25,7 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import com.noirm.player.ShinobiCapability;
+import com.noirm.world.Land;
 import net.minecraftforge.event.entity.living.LivingDeathEvent;
 import net.minecraftforge.event.entity.living.LivingEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -272,7 +273,7 @@ public final class BlackFire {
         for (long each : ledger.of(owner.getUUID())) {
             BlockPos pos = BlockPos.of(each);
             ledger.forget(pos); // (far away, where nothing is loaded, it goes out when its chunk next wakes)
-            if (level.isLoaded(pos) && level.getBlockState(pos).getBlock() instanceof BlackFlameBlock) {
+            if (Land.ready(level, pos) && level.getBlockState(pos).getBlock() instanceof BlackFlameBlock) {
                 level.removeBlock(pos, false);
                 if (out % 4 == 0 && pos.closerToCenterThan(owner.position(), 48)) {
                     Vfx.burst(level, Vfx.smoke(0x12041A, 0.6f, 24), Vec3.atCenterOf(pos), 2, 0.3, 0.02);

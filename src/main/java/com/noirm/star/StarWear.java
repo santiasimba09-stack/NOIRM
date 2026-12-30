@@ -123,7 +123,7 @@ public final class StarWear {
             e.setSecondsOnFire(2);
         }
         if (fell > 9 && body instanceof Player && Destruction.enabled(level)) {
-            Destruction.crater(level, at, Math.min(3.4f, 1f + fell * 0.07f), 30f);
+            com.noirm.world.ground.Craters.dig(level, at, Math.min(3.4f, 1f + fell * 0.07f), 30f, com.noirm.world.ground.Craters.Kind.SLAM);
         }
         RinneShocks.ring(level, at.add(0, 0.12, 0), wide, 0xFFC878);
         Vfx.explosion(level, at.add(0, 0.3, 0), FIRE, wide * 0.3f);

@@ -14,6 +14,7 @@ import com.noirm.player.ShinobiCapability;
 import com.noirm.player.ShinobiData;
 import com.noirm.registry.NoirmEntities;
 import com.noirm.training.TrainingSystem;
+import com.noirm.world.Land;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -162,7 +163,7 @@ public final class Parents {
                 story = LifeStory.of(player);
             }
             SparringNinja body = body(player, i);
-            if (p.living() && d < visit && body == null && level.hasChunkAt(p.home)) {
+            if (p.living() && d < visit && body == null && Land.ready(level, p.home)) {
                 spawnBody(level, player, i, p);
             } else if (body != null && (!p.living() || d > visit * 1.5)) {
                 BODIES.get(player.getUUID()).remove(i);

@@ -6,6 +6,7 @@ import com.noirm.config.NoirmConfig;
 import com.noirm.entity.SparringNinja;
 import com.noirm.entity.TailedBeast;
 import com.noirm.registry.NoirmEntities;
+import com.noirm.world.Land;
 import com.noirm.world.village.BuiltVillages;
 import com.noirm.world.village.VillagePalette;
 import com.noirm.world.wild.Encounters;
@@ -511,7 +512,7 @@ public final class WorldEvents extends SavedData {
 
     private static BlockPos surface(ServerLevel level, int x, int z, int fallbackY) {
         BlockPos column = new BlockPos(x, fallbackY, z);
-        return level.hasChunkAt(column) ? new BlockPos(x, level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z), z) : column;
+        return Land.ready(level, column) ? new BlockPos(x, level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z), z) : column;
     }
 
     /**
@@ -539,9 +540,9 @@ public final class WorldEvents extends SavedData {
         BlockPos point = sidePoint(level, side, r);
         BlockPos spot = WildSpawner.findSpot(level, point, r, 0, 12);
         if (spot == null) {
-            spot = level.hasChunkAt(point) && WildSpawner.standable(level, point) ? point : null;
+            spot = Land.ready(level, point) && WildSpawner.standable(level, point) ? point : null;
         }
-        if (spot == null && level.hasChunkAt(front)) {
+        if (spot == null && Land.ready(level, front)) {
             spot = front; // (nothing better on that half: at the centre)
         }
         if (spot == null) {

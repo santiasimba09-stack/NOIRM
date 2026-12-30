@@ -1,6 +1,7 @@
 package com.noirm.world.wild;
 
 import com.noirm.entity.SparringNinja;
+import com.noirm.world.Land;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
@@ -138,7 +139,7 @@ public final class WildTravelGoal extends Goal {
             int x = Mth.floor(ninja.getX() - Mth.sin(yaw * Mth.DEG_TO_RAD) * distance);
             int z = Mth.floor(ninja.getZ() + Mth.cos(yaw * Mth.DEG_TO_RAD) * distance);
             BlockPos column = new BlockPos(x, ninja.getBlockY(), z);
-            if (!level.hasChunkAt(column) || !level.isPositionEntityTicking(column)) {
+            if (!Land.ready(level, column) || !level.isPositionEntityTicking(column)) {
                 continue;
             }
             BlockPos pos = new BlockPos(x, level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z), z);

@@ -914,7 +914,11 @@ public final class Susanoo {
 
     private static void breakGround(ServerLevel level, int stage, Vec3 at, float radius, float power) {
         if (breaks(stage) && Destruction.enabled(level)) {
-            Destruction.crater(level, at, radius, power);
+            if (stage >= COLOSSUS) { // the greatest of them open the land itself
+                Destruction.great(level, at, radius, power);
+            } else {
+                Destruction.crater(level, at, radius, power);
+            }
         }
         Regent.landed(level, at, radius); // (it may have been one of the stones on the ash field)
     }

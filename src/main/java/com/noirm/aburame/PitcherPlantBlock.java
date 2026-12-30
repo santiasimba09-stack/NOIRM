@@ -1,5 +1,7 @@
 package com.noirm.aburame;
 
+import com.noirm.world.Land;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
@@ -42,7 +44,7 @@ public class PitcherPlantBlock extends BushBlock {
             return false;
         }
         for (BlockPos p : BlockPos.betweenClosed(pos.offset(-range, -range, -range), pos.offset(range, range, range))) {
-            if (level.isLoaded(p) && level.getBlockState(p).is(AburameRegistry.PITCHER_PLANT.get())) {
+            if (Land.ready(level, p) && level.getBlockState(p).is(AburameRegistry.PITCHER_PLANT.get())) {
                 return true;
             }
         }

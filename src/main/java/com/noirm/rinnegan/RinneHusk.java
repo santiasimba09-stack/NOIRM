@@ -568,7 +568,7 @@ public class RinneHusk extends Entity implements Kin.Called {
         Vec3 at = palm == null ? at(act() == SLAMS_RIGHT ? 82 : -82, 0, 110) : palm;
         RinneArts.sound(level, at, NoirmSounds.RINNE_HUSK_STEP.get(), 5f, 1f);
         slam(level, at, 7.5f, 22f * power);
-        Destruction.crater(level, at, 4.5f, 5f);
+        com.noirm.world.ground.Craters.dig(level, at, 4.5f, 5f, com.noirm.world.ground.Craters.Kind.SLAM);
     }
 
     /** Where the last palm came down. */

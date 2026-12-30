@@ -95,6 +95,10 @@ public final class ImpactClient {
                 ImpactFrame.trigger(at, value.isEmpty() ? 0xFF3020 : Integer.parseInt(value));
                 return;
             }
+            case "speed" -> {
+                com.noirm.client.speed.SpeedHints.told(value);
+                return;
+            }
             case "test_lines" -> {
                 SpeedLinesTest.until = mc.level == null ? 0 : mc.level.getGameTime() + 40;
                 return;

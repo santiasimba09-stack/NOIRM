@@ -7,6 +7,7 @@ import com.noirm.summon.Summons;
 import com.noirm.summon.Toad;
 import com.noirm.summon.ToadOil;
 import com.noirm.traits.PerkEffects;
+import com.noirm.world.Land;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
@@ -274,7 +275,7 @@ public final class JiraiyaTechniques {
         for (Iterator<Zone> it = ZONES.iterator(); it.hasNext(); ) {
             Zone z = it.next();
             long now = z.level.getGameTime();
-            if (now >= z.until || !z.level.isLoaded(BlockPos.containing(z.centre))) {
+            if (now >= z.until || !Land.ready(z.level, BlockPos.containing(z.centre))) {
                 it.remove();
                 continue;
             }

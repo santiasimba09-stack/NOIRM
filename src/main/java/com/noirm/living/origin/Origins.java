@@ -73,7 +73,6 @@ public final class Origins {
         if (o == null) {
             return false;
         }
-        ServerLevel level = player.server.overworld();
         RandomSource r = player.getRandom();
         LifeStory story = new LifeStory();
         story.origin = id;
@@ -83,10 +82,7 @@ public final class Origins {
         story.heat = LivingData.num(trust, "heat", 0f);
         BlockPos home = player.blockPosition();
         if (move) {
-            BlockPos spot = Places.standing(level, Places.start(level, LivingData.str(o, "start", "village"), level.getSharedSpawnPos(), r));
-            player.teleportTo(level, spot.getX() + 0.5, spot.getY() + 0.1, spot.getZ() + 0.5, player.getYRot(), 0f);
-            player.setRespawnPosition(level.dimension(), spot, 0f, true, false);
-            home = spot;
+            home = Birthplace.send(player, id);
         }
         for (JsonElement el : LivingData.arr(o, "gear")) {
             JsonObject g = el.getAsJsonObject();

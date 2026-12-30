@@ -2,6 +2,7 @@ package com.noirm.world.village;
 
 import com.noirm.registry.NoirmEntities;
 import com.noirm.entity.VillageMerchant;
+import com.noirm.world.Land;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -27,7 +28,7 @@ public final class Settlers {
         int low = Integer.MAX_VALUE, high = Integer.MIN_VALUE;
         for (int dx = -half; dx <= half; dx += Math.max(1, half / 2)) {
             for (int dz = -half; dz <= half; dz += Math.max(1, half / 2)) {
-                if (!level.hasChunk(x + dx >> 4, z + dz >> 4)) {
+                if (!Land.chunkReady(level, x + dx >> 4, z + dz >> 4)) {
                     return null;
                 }
                 int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x + dx, z + dz) - 1;

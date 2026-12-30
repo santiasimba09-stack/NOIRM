@@ -10,6 +10,7 @@ import com.noirm.network.NoirmNetwork;
 import com.noirm.player.ShinobiCapability;
 import com.noirm.sound.NoirmSounds;
 import com.noirm.vfx.Vfx;
+import com.noirm.world.Land;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
@@ -194,7 +195,7 @@ public final class MangekyoArts {
         List<net.minecraft.core.BlockPos> near = new ArrayList<>();
         for (long each : FlameLedger.get(level).of(caster.getUUID())) {
             net.minecraft.core.BlockPos pos = net.minecraft.core.BlockPos.of(each);
-            if (level.isLoaded(pos) && pos.closerToCenterThan(at, CALL_REACH)) {
+            if (Land.ready(level, pos) && pos.closerToCenterThan(at, CALL_REACH)) {
                 near.add(pos);
             }
         }

@@ -8,6 +8,7 @@ import com.noirm.player.ShinobiData;
 import com.noirm.sound.NoirmSounds;
 import com.noirm.vfx.Vfx;
 import com.noirm.world.Destruction;
+import com.noirm.world.Land;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -394,7 +395,7 @@ public final class RinneArms implements PathArt {
         Vec3 side = Math.abs(dir.y) > 0.9 ? dir.cross(new Vec3(1, 0, 0)).normalize() : dir.cross(new Vec3(0, 1, 0)).normalize(), up = side.cross(dir);
         for (float along = 0; along < reach; along += 0.8f) {
             Vec3 middle = from.add(dir.scale(along));
-            if (!level.isLoaded(pos.set(middle.x, middle.y, middle.z))) {
+            if (!Land.ready(level, pos.set(middle.x, middle.y, middle.z))) {
                 break;
             }
             for (int a = -r; a <= r; a++) {
