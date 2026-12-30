@@ -315,9 +315,17 @@ public final class FarView {
         }
     }
 
+    private static final Matrix4f LENS = new Matrix4f(), VIEW = new Matrix4f();
+
     @SubscribeEvent
     public static void farDraw(RenderLevelStageEvent event) {
-        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_SKY || !on() || Speed.inShadowPass()) {
+        // A shader pack paints the whole picture itself, sky and all, when the world is done: then far land comes last, behind what stands there.
+        boolean late = Speed.shaderPack();
+        if (event.getStage() == RenderLevelStageEvent.Stage.AFTER_SKY) { // (by the end of the picture the matrices are no longer the camera's)
+            LENS.set(event.getProjectionMatrix());
+            VIEW.set(event.getPoseStack().last().pose());
+        }
+        if (event.getStage() != (late ? RenderLevelStageEvent.Stage.AFTER_LEVEL : RenderLevelStageEvent.Stage.AFTER_SKY) || !on() || Speed.inShadowPass()) {
             return;
         }
         long now = System.nanoTime();
@@ -325,7 +333,7 @@ public final class FarView {
         lastFrame = now;
         Minecraft mc = Minecraft.getInstance();
         Vec3 eye = event.getCamera().getPosition();
-        Matrix4f projection = event.getProjectionMatrix(), view = event.getPoseStack().last().pose();
+        Matrix4f projection = new Matrix4f(LENS), view = VIEW;
         draw.tall = AIR.tall = SenriganClientConfig.FAR_TALL.get().floatValue();
         draw.look(new Matrix4f(projection).mul(view), eye.x, eye.y, eye.z);
         double pixels = projection.m11() == 0 ? 700 : Math.abs(new Vector3f(projection.m01(), projection.m11(), projection.m21()).length()) * mc.getMainRenderTarget().height / 2.0;
@@ -345,7 +353,7 @@ public final class FarView {
         if (AIR.fogEnd > mc.options.getEffectiveRenderDistance() * 8 || wall.at(eye.x, eye.y, eye.z) > .1f) {
             air(mc, event.getPartialTick());
             lights(mc, eye, event.getPartialTick());
-            draw.draw(gpu, look, projection, new Matrix4f(view), AIR, sparks, wall);
+            draw.draw(gpu, look, projection, new Matrix4f(view), AIR, sparks, wall, late);
         }
         drawMs += ((System.nanoTime() - now) / 1e6 - drawMs) * .05;
     }

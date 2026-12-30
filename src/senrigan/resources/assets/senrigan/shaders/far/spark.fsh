@@ -1,7 +1,7 @@
 #version 150
 uniform sampler2D Deep;
 uniform vec2 Pixel;
-uniform vec2 Lens;
+uniform vec4 Lens;
 uniform float Time;
 
 in vec2 at;
@@ -32,6 +32,7 @@ void main() {
     float land = d >= 1.0 ? 1e9 : Lens.y / (d * 2.0 - 1.0 + Lens.x);
     float free = clamp((land - z * 0.985 + 24.0) / (kind == 1 ? 60.0 : 10.0), 0.0, 1.0);
     if (free <= 0.0) discard;
+    gl_FragDepth = min(Lens.z + Lens.w / z, 0.99995) * 0.5 + 0.5; // where the near world would have it
     float r = length(at);
     if (kind == 0) {            // a light: a small hot heart in a soft glow. Added to what is behind it.
         float g = exp(-r * r * 5.0) * 0.6 + exp(-r * r * 40.0) * 1.2;

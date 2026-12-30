@@ -89,14 +89,14 @@ final class MessageBird {
             return false;
         }
         int cx = width / 2;
+        if (t > DROP * .8f && t < 5.5f) {
+            feathers(g, cx, t - DROP * .8f);
+        }
         if (t > DROP) {
             letter(g, font, cx, width, t - DROP, end);
         }
         if (t < GONE) {
             bird(g, cx, width, t);
-        }
-        if (t > DROP * .8f && t < 5.5f) {
-            feathers(g, cx, t - DROP * .8f);
         }
         return true;
     }
@@ -144,7 +144,7 @@ final class MessageBird {
                 continue;
             }
             g.pose().pushPose();
-            g.pose().translate(cx + (i * 46 - 50) * from + 13 * Mth.sin(s * 2.6f + i * 2), 34 + s * (17 + i * 4), 50);
+            g.pose().translate(cx + (i * 46 - 50) * from + 13 * Mth.sin(s * 2.6f + i * 2), 34 + s * (17 + i * 4), 5);
             g.pose().mulPose(Axis.ZP.rotationDegrees(34 * Mth.cos(s * 2.6f + i * 2) + i * 70));
             g.pose().scale(.42f, .42f, 1);
             RenderSystem.enableBlend();
@@ -191,6 +191,8 @@ final class MessageBird {
             }
             return;
         }
+        g.pose().pushPose();
+        g.pose().translate(0, 0, 40);
         int full = Math.min(310, width - 40), w = Math.max(8, Math.round(full * open)), x = cx - w / 2, top = REST - 4;
         List<FormattedCharSequence> lines = font.split(text, full - 36);
         int n = Math.min(6, lines.size()), h = 34 + n * 10, u = Math.round(128 * (1 - open));
@@ -207,6 +209,7 @@ final class MessageBird {
                 g.drawString(font, lines.get(i), cx - font.width(lines.get(i)) / 2, top + 25 + i * 10, a | 0x1A1410, false);
             }
         }
+        g.pose().popPose();
     }
 
     /** Registers the key while the game loads. */

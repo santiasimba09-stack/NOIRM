@@ -225,7 +225,7 @@ final class FarDraw {
         return squares;
     }
 
-    void draw(FarGpu gpu, FarLook look, Matrix4f projection, Matrix4f view, Air air, Sparks lights, MistWall wall) {
+    void draw(FarGpu gpu, FarLook look, Matrix4f projection, Matrix4f view, Air air, Sparks lights, MistWall wall, boolean late) {
         Minecraft mc = Minecraft.getInstance();
         RenderTarget main = mc.getMainRenderTarget();
         int target = GL11.glGetInteger(GL30.GL_DRAW_FRAMEBUFFER_BINDING), program = GL11.glGetInteger(GL20.GL_CURRENT_PROGRAM), vao = GL11.glGetInteger(GL30.GL_VERTEX_ARRAY_BINDING);
@@ -339,13 +339,15 @@ final class FarDraw {
 
         if (lights.count > 0) {
             RenderSystem.depthMask(false);
-            RenderSystem.disableDepthTest();
+            if (!late) {
+                RenderSystem.disableDepthTest();
+            }
             RenderSystem.blendFuncSeparate(GL11.GL_ONE, GL11.GL_ONE_MINUS_SRC_ALPHA, GL11.GL_ZERO, GL11.GL_ONE);
             GL20.glUseProgram(spark);
             number(spark, "Deep", 1);
             matrix(spark, "Matrix", all);
             GL20.glUniform2f(place(spark, "Pixel"), 1f / width, 1f / height);
-            GL20.glUniform2f(place(spark, "Lens"), a, b);
+            GL20.glUniform4f(place(spark, "Lens"), a, b, -oldA, oldB);
             GL20.glUniform1f(place(spark, "High"), (float) ey);
             GL20.glUniform1f(place(spark, "Tall"), air.tall);
             GL20.glUniform1f(place(spark, "Fine"), 2 / (height * Math.max(.2f, projection.m11())));

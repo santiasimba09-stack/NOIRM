@@ -2,6 +2,7 @@ package com.senrigan.world;
 
 import com.senrigan.far.FarTile;
 import com.senrigan.far.Mats;
+import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LeavesBlock;
@@ -28,7 +29,7 @@ final class FarCanvas extends Canvas {
         this.level = level;
         tall = HIGH - FarTile.BOTTOM >> level;
         full = 1 << 3 * level;
-        enough = Math.max(1, full / 5);
+        enough = Mth.clamp(full / 5, 1, Short.MAX_VALUE); // (hits are counted in a short)
         mats = new int[FarTile.SIDE * FarTile.SIDE * tall];
         hits = level == 0 ? null : new short[mats.length];
     }

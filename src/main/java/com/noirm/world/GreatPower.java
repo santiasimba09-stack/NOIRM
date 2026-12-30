@@ -22,7 +22,7 @@ public final class GreatPower extends LivingEvent {
             Map.entry("jiton/world_order", 1.1f), Map.entry("snake/eight_branches", 1.4f), Map.entry("yoton/volcanic_eruption", 1.2f),
             Map.entry("bakuton/final_art", 1.4f), Map.entry("ranton/hundred_bends", 1f), Map.entry("yin_yang/equilibrium_collapse", 1.3f),
             Map.entry("yin_yang/truth_seeking_orb", 1.1f), Map.entry("yin_yang/creation_rebirth", 1f), Map.entry("mangekyo/yasakani", 1.1f),
-            Map.entry("mangekyo/yatagarasu", 1.2f), Map.entry("byakugan/high_sun", 1f), Map.entry("daytime_tiger", 1.3f));
+            Map.entry("mangekyo/yatagarasu", 1.2f), Map.entry("byakugan/high_sun", 1f), Map.entry("taijutsu/daytime_tiger", 1.3f));
 
     private final int colour;
     private final float power;
@@ -39,6 +39,11 @@ public final class GreatPower extends LivingEvent {
 
     public float power() {
         return power;
+    }
+
+    /** The paths of the jutsu whose chakra stands on the horizon. */
+    public static java.util.Set<String> arts() {
+        return ARTS.keySet();
     }
 
     public static boolean isGreat(ResourceLocation jutsu) {
