@@ -1088,7 +1088,7 @@ def creator_common(rng, v):
     """The scroll stops on something ordinary: wood, and one low string."""
     x = np.zeros(samples(1.5))
     place(x, _wood(rng, 300, 0.8, 0.16), 0, 0.8)
-    place(x, _koto(146.83, 1.4, 0.4), samples(0.01), 0.6)
+    place(x, _koto((146.83, 110.0)[v % 2], 1.4, 0.4), samples(0.01), 0.6)
     return reverb(x, rng, 1.0, 0.3, wet=0.2, brightness=3000)
 
 
@@ -1096,7 +1096,7 @@ def creator_rare(rng, v):
     """Something rare: the string leaps an octave and a bowl answers."""
     x = np.zeros(samples(3.4))
     place(x, _wood(rng, 260, 0.9, 0.18), 0, 0.8)
-    for i, f in enumerate((146.83, 220.0, 293.66, 440.0)):
+    for i, f in enumerate(((146.83, 220.0, 293.66, 440.0), (146.83, 196.0, 293.66, 392.0))[v % 2]):
         place(x, _koto(f, 2.6, 0.7), samples(0.02 + 0.075 * i), 0.55)
     place(x, _bowl(587.3, 3.0, rng, 0.04, 1.0), samples(0.30), 0.42)
     return reverb(x, rng, 1.8, 0.6, wet=0.28, brightness=4200)
@@ -1106,7 +1106,7 @@ def creator_epic(rng, v):
     """Something people tell each other about: a drum, the run up the strings, two bowls."""
     x = np.zeros(samples(4.6))
     place(x, _skin(rng, 74, 1.6, 0.5), 0, 0.75)
-    for i, f in enumerate((146.83, 196.0, 220.0, 293.66, 392.0, 440.0, 587.33)):
+    for i, f in enumerate(((146.83, 196.0, 220.0, 293.66, 392.0, 440.0, 587.33), (146.83, 220.0, 196.0, 293.66, 440.0, 392.0, 587.33))[v % 2]):
         place(x, _koto(f, 2.6, 0.8), samples(0.06 + 0.06 * i), 0.42)
     place(x, _bowl(440.0, 4.0, rng, 0.04, 1.3), samples(0.46), 0.5)
     place(x, _bowl(880.0, 3.0, rng, 0.02, 1.0), samples(0.62), 0.2)
@@ -1117,7 +1117,7 @@ def creator_legend(rng, v):
     """Once in a hundred lives: the great bell, far off, and everything the strings have."""
     x = np.zeros(samples(8.0))
     place(x, _skin(rng, 58, 2.2, 0.7), 0, 0.9)
-    place(x, _temple_bell(rng, 7.5, 110.0, 0.7), samples(0.02), 0.5)
+    place(x, _temple_bell(rng, 7.5, (110.0, 98.0)[v % 2], 0.7), samples(0.02), 0.5)
     for i, f in enumerate((146.83, 155.56, 196.0, 220.0, 293.66, 311.13, 392.0, 440.0, 587.33, 880.0)):
         place(x, _koto(f, 3.0, 0.9), samples(0.28 + 0.055 * i), 0.34)
     for i, f in enumerate((587.33, 880.0, 1174.7)):
@@ -1153,7 +1153,7 @@ def creator_wake(rng, v):
     x = np.zeros(samples(d))
     breath = sweep_filter(pink(1.5, rng), np.geomspace(500, 2100, samples(1.5)), q=1.4) * env_swell(1.5, 1.2, 1.8, 0.2)
     place(x, breath, 0, 0.8)
-    for i, f in enumerate((73.42, 146.83, 220.0, 293.66)):
+    for i, f in enumerate(((73.42, 146.83, 220.0, 293.66), (73.42, 146.83, 196.0, 293.66))[v % 2]):
         place(x, _koto(f, 4.0, 0.5, long=1.3), samples(1.35 + 0.05 * i), 0.5)
     place(x, _bowl(293.66, 3.5, rng, 0.0, 1.5), samples(1.4), 0.35)
     leaves = bandpass(white(3.4, rng), 1800, 6500) * env_points(3.4, [(0, 0), (1.4, 0.5), (3.4, 0)]) * (0.6 + 0.4 * smooth_random(3.4, rng, 3))
@@ -2562,13 +2562,13 @@ SOUNDS = {
     "creator.page": (creator_page, 3, -13.0, False),
     "creator.tick": (creator_tick, 4, -13.0, False),
     "creator.stamp": (creator_stamp, 2, -6.0, False),
-    "creator.common": (creator_common, 1, -9.0, False),
-    "creator.rare": (creator_rare, 1, -7.0, False),
-    "creator.epic": (creator_epic, 1, -5.0, False),
-    "creator.legend": (creator_legend, 1, -3.0, False),
+    "creator.common": (creator_common, 2, -9.0, False),
+    "creator.rare": (creator_rare, 2, -7.0, False),
+    "creator.epic": (creator_epic, 2, -5.0, False),
+    "creator.legend": (creator_legend, 2, -3.0, False),
     "creator.card": (creator_card, 2, -11.0, False),
     "creator.snip": (creator_snip, 3, -8.0, False),
-    "creator.wake": (creator_wake, 1, -6.0, False),
+    "creator.wake": (creator_wake, 2, -6.0, False),
     "ambient.village": (ambient_village, 2, -10.0, True),
     "ambient.sanctuary": (ambient_sanctuary, 2, -10.0, True),
     "insect.hum_small": (insect_hum_small, 3, -6.0, False),

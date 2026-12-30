@@ -383,7 +383,7 @@ public final class WaterStreamGameTests {
     @GameTest(template = "empty", batch = "noirm_ws_ultimate", timeoutTicks = 100)
     public static void theLastPalmCarriesThemAway(GameTestHelper helper) {
         clearStrays(helper);
-        openFloor(helper, 0, 0, 7, 20, 3);
+        openHall(helper, 0, 0, 7, 20, 3); // (gravel or water next door fell into the lanes: one run in many worlds)
         // lanes along +z: free (x 0.5), half resistance (x 2.5), a wall in flight at z 7 (x 4.5), a wall right behind (x 6.5)
         float[] lanes = {0.5f, 2.5f, 4.5f, 6.5f};
         SparringNinja[] ws = new SparringNinja[4], target = new SparringNinja[4];
@@ -431,7 +431,7 @@ public final class WaterStreamGameTests {
     @GameTest(template = "empty", batch = "noirm_ws_ultimate_two", timeoutTicks = 100)
     public static void theLastPalmCarriesEveryoneItStrikes(GameTestHelper helper) {
         clearStrays(helper);
-        openFloor(helper, 0, 0, 7, 20, 3);
+        openHall(helper, 0, 0, 7, 20, 3); // (gravel or water next door fell into the lanes: one run in many worlds)
         SparringNinja ws = steady(ninja(helper, "water_stream", 3.5f, 0.5f));
         SparringNinja left = steady(ninja(helper, "basic", 3.3f, 1.9f));
         SparringNinja right = steady(ninja(helper, "basic", 3.7f, 1.9f));
