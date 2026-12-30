@@ -39,10 +39,10 @@ final class SkyDraw {
 
     // ------------------------------------------------------------------ the horizon
     private static final Kind[] WALLS = {Kind.STORM, Kind.SAND, Kind.FOG, Kind.SNOW};
-    private static final float[] TALL = {520, 210, 60, 260};
+    private static final float[] TALL = {430, 190, 60, 240};
     private static final int WAYS = 160, ROWS = 7;
     private static final double[] FAR = {320, 650, 1100, 1800, 2700};
-    private static final float[][] THICK = new float[4][WAYS], HIGH = new float[4][WAYS];
+    private static final float[][] THICK = new float[4][WAYS], HIGH = new float[4][WAYS], THICKS = new float[4][WAYS], HIGHS = new float[4][WAYS];
     private static int turn;
     private static float most;
     /** The flash inside a far storm: which way, how long still. */
@@ -62,6 +62,8 @@ final class SkyDraw {
         for (int k = 0; k < 4; k++) {
             java.util.Arrays.fill(THICK[k], 0);
             java.util.Arrays.fill(HIGH[k], 0);
+            java.util.Arrays.fill(THICKS[k], 0);
+            java.util.Arrays.fill(HIGHS[k], 0);
         }
         most = 0;
         flash = 0;
@@ -117,6 +119,20 @@ final class SkyDraw {
             for (float f : THICK[k]) {
                 top = Math.max(top, f);
             }
+        }
+        // Rounded off along the ring, one kind a tick: weather has no corners.
+        int k0 = (int) (level.getGameTime() & 3);
+        for (int w = 0; w < WAYS; w++) {
+            float thick = 0, high = 0, all = 0;
+            for (int o = -12; o <= 12; o++) {
+                float g = (float) Math.exp(-o * o / 50.0);
+                int v = (w + o + WAYS) % WAYS;
+                thick += THICK[k0][v] * g;
+                high += HIGH[k0][v] * g;
+                all += g;
+            }
+            THICKS[k0][w] = thick / all;
+            HIGHS[k0][w] = high / all;
         }
         most = top * SenriganClientConfig.WEATHER.get().floatValue();
         thunder(mc, level, cam);
@@ -226,7 +242,7 @@ final class SkyDraw {
         float light = day * .85f + .15f;
         for (int w = 0; w < WAYS; w++) {
             int v = (w + 1) % WAYS;
-            if (THICK[k][w] < .01f && THICK[k][v] < .01f) {
+            if (THICKS[k][w] < .01f && THICKS[k][v] < .01f) {
                 continue;
             }
             for (int row = 0; row < ROWS; row++) {
@@ -238,19 +254,15 @@ final class SkyDraw {
         }
     }
 
-    private static float round(float[] ring, int w) {
-        return (ring[(w + WAYS - 2) % WAYS] + ring[(w + 2) % WAYS]) * .12f + (ring[(w + WAYS - 1) % WAYS] + ring[(w + 1) % WAYS]) * .23f + ring[w] * .3f;
-    }
-
     private static void point(BufferBuilder b, Matrix4f m, int k, int w, int row, float much, float r, float g, float bl, float light, double time, float partial) {
         double a = w * Math.PI * 2 / WAYS, ca = Math.cos(a), sa = Math.sin(a);
         float t = row / (float) ROWS;
         // The top edge boils: round lumps that rise and drift.
         double lump = LUMPS.at(ca * 4 + time * .0006, sa * 4 + k * 9) * .65 + LUMPS.at(ca * 10 - time * .0011, sa * 10 + k * 5) * .35;
-        double up = -.09 + (round(HIGH[k], w) * (1 + .3 * lump) + .09) * t;
+        double up = -.09 + (HIGHS[k][w] * (1 + .3 * lump) + .09) * t;
         double shade = LUMPS.at(ca * 11 + time * .0004, sa * 11 + t * 2.6 + k) * .5 + LUMPS.at(ca * 26, sa * 26 + t * 6 - time * .0015) * .3;
         float lit = light * (float) (1 + (k == 0 ? .30 : .12) * shade + (k == 0 ? .55 : .1) * t * t);
-        float alpha = Math.min(1, round(THICK[k], w) * 1.25f) * much * (row == ROWS ? 0 : 1 - .35f * t * t) * (k == 2 ? .85f : 1);
+        float alpha = Math.min(1, THICKS[k][w] * 1.25f) * much * (row == ROWS ? 0 : 1 - .35f * t * t) * (k == 2 ? .85f : 1);
         if (k == 0 && flash > 0) {
             int d = Math.abs(w - flashWay);
             d = Math.min(d, WAYS - d);

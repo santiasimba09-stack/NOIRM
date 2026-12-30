@@ -137,6 +137,18 @@
     "weight": 2,
     "minCount": 1,
     "maxCount": 2
+   },
+   {
+    "type": "senrigan:tanuki",
+    "weight": 5,
+    "minCount": 1,
+    "maxCount": 2
+   },
+   {
+    "type": "senrigan:monkey",
+    "weight": 6,
+    "minCount": 4,
+    "maxCount": 7
    }
   ],
   "ambient": [

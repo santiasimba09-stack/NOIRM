@@ -6,5 +6,16 @@
   "senrigan.weather.fog": "A fog bank rolls in",
   "senrigan.weather.snow": "A snowstorm sets in",
   "senrigan.weather.sun_shower": "Rain with the sun out",
-  "senrigan.weather.leaves": "The wind picks up the leaves"
+  "senrigan.weather.leaves": "The wind picks up the leaves",
+  "entity.senrigan.boar": "Wild boar",
+  "item.senrigan.boar_spawn_egg": "Wild boar spawn egg",
+  "entity.senrigan.tanuki": "Tanuki",
+  "item.senrigan.tanuki_spawn_egg": "Tanuki spawn egg",
+  "entity.senrigan.monkey": "Snow monkey",
+  "item.senrigan.monkey_spawn_egg": "Snow monkey spawn egg",
+  "entity.senrigan.giant_salamander": "Giant salamander",
+  "item.senrigan.giant_salamander_spawn_egg": "Giant salamander spawn egg",
+  "entity.senrigan.giant_centipede": "Giant centipede",
+  "item.senrigan.giant_centipede_spawn_egg": "Giant centipede spawn egg",
+  "senrigan.monkey.trade": "The monkey digs out something it found and holds it out to you"
 }

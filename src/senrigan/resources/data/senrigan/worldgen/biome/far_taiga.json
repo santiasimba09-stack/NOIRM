@@ -143,6 +143,12 @@
     "weight": 8,
     "minCount": 3,
     "maxCount": 5
+   },
+   {
+    "type": "senrigan:boar",
+    "weight": 8,
+    "minCount": 3,
+    "maxCount": 5
    }
   ],
   "ambient": [

@@ -1,4 +1,25 @@
 {
+ "wild.monkey_coo": {
+  "sounds": [
+   "senrigan:wild/monkey_coo_1",
+   "senrigan:wild/monkey_coo_2",
+   "senrigan:wild/monkey_coo_3",
+   "senrigan:wild/monkey_coo_4"
+  ]
+ },
+ "wild.monkey_cry": {
+  "sounds": [
+   "senrigan:wild/monkey_cry_1",
+   "senrigan:wild/monkey_cry_2",
+   "senrigan:wild/monkey_cry_3",
+   "senrigan:wild/monkey_cry_4"
+  ]
+ },
+ "wild.tanuki_flop": {
+  "sounds": [
+   "senrigan:wild/tanuki_flop_1"
+  ]
+ },
  "sky.wind": {
   "sounds": [
    {

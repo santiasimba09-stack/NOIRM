@@ -4,7 +4,8 @@
 Writes under src/senrigan/resources/data/: the "Senrigan" world type, its height (y -64 to 512), the small noise recipe that
 carries the land's seed, one biome per kind of country (COUNTRY below: colours, animals), the shared ones (EXTRA: seas,
 rivers, coasts, snow) and the tags that put vanilla's structures in them. The ground, trees and plants themselves are code
-(com.senrigan.world.Builder, Painter, Flora), so the biomes only hold ores, water plants, colours and animals.
+(com.senrigan.world.Builder, Painter, Flora), so the biomes only hold ores, water plants, colours and animals. Also what old
+chests hold, what the new animals drop and what a monkey gives for fruit (LOOT).
 """
 import json
 import os
@@ -71,7 +72,14 @@ MONSTERS = [mob("spider", 100, 4, 4), mob("zombie", 95, 4, 4), mob("zombie_villa
 FARM = [mob("sheep", 12, 4, 7), mob("pig", 10, 4, 4), mob("chicken", 10, 4, 4), mob("cow", 8, 4, 7)]
 WOLF, HORSE, DONKEY = mob("wolf", 5, 4, 4), mob("horse", 6, 3, 7), mob("donkey", 1, 1, 3)
 RABBIT, FOX, GOAT = mob("rabbit", 6, 2, 3), mob("fox", 6, 2, 4), mob("goat", 9, 3, 6)
-DEER = []
+BOAR, TANUKI, MONKEY = mob("senrigan:boar", 8, 3, 5), mob("senrigan:tanuki", 5, 1, 2), mob("senrigan:monkey", 6, 4, 7)
+SALAMANDER, CENTIPEDE = mob("senrigan:giant_salamander", 5, 1, 1), mob("senrigan:giant_centipede", 60, 1, 1)
+# The new land's own animals, by country (added to the rows below).
+WILD = {"leaf_forest": [BOAR, TANUKI, MONKEY], "elder_forest": [BOAR, TANUKI, MONKEY], "maple_hills": [BOAR, TANUKI, MONKEY], "green_plains": [BOAR], "river_woods": [BOAR, TANUKI, SALAMANDER],
+        "mist_isles": [TANUKI, BOAR], "pine_stacks": [MONKEY], "tide_marsh": [SALAMANDER, TANUKI], "stone_forest": [MONKEY, BOAR], "high_grass": [BOAR], "rain_lakes": [mob("senrigan:giant_salamander", 14, 1, 2), TANUKI],
+        "grass_sea": [BOAR], "cascades": [MONKEY, TANUKI, SALAMANDER], "terraces": [BOAR, TANUKI], "river_meadows": [TANUKI, SALAMANDER], "steam_springs": [mob("senrigan:monkey", 24, 5, 8), TANUKI],
+        "frost_pines": [mob("senrigan:monkey", 5, 4, 6)], "tea_hills": [TANUKI, MONKEY, BOAR], "wave_isles": [MONKEY], "whirl_ruins": [TANUKI, MONKEY], "far_jungle": [MONKEY, BOAR],
+        "far_taiga": [BOAR], "far_plains": [BOAR]}
 
 # country: temperature, downfall, sky, fog, water, water fog, grass, foliage, animals
 FIRE, WIND, SEA_ = 0x7AB2FF, 0x9CC8F2, 0x9FC3D8
@@ -136,6 +144,7 @@ HERBS = {  # NOIRM's herbs grow where their old lands' countries are
 
 def biome(name, row):
     temp, down, sky, fog, water, wfog, grass, foliage, animals = row
+    animals = animals + WILD.get(name, [])
     wet = name in FISH
     plants = ["minecraft:glow_lichen"]
     if wet:
@@ -149,6 +158,8 @@ def biome(name, row):
     sky_spawns = {"monster": list(MONSTERS), "creature": animals, "ambient": [mob("bat", 10, 8, 8)], "axolotls": [],
                   "underground_water_creature": [mob("glow_squid", 10, 4, 6)], "water_creature": [mob("squid", 2 if name in ("river", "river_cold") else 10, 1, 4)] if wet or "lakes" in name else [],
                   "water_ambient": FISH.get(name, [mob("salmon", 5, 1, 4)] if name in ("rain_lakes", "river_meadows", "tide_marsh") else []), "misc": []}
+    if name == "elder_forest":
+        sky_spawns["monster"].append(CENTIPEDE)
     if name == "sea_warm":
         sky_spawns["water_creature"].append(mob("dolphin", 2, 1, 2))
     if temp >= 1.8:
@@ -251,3 +262,22 @@ write("senrigan/loot_tables/chests/relic.json", {"type": "minecraft:chest", "poo
     pool(1, 2, *SCROLLS, item("jutsu_scroll_c", 6), item("jutsu_scroll_b", 4), item("style_scroll", 4), item("medical_scroll", 4), item("sealed_scroll", 6)),
     pool(1, 1, item("katana", 6, 1, 1, worn(.5, 1)), item("yari", 4, 1, 1, worn(.5, 1)), item("kusarigama", 3, 1, 1, worn(.5, 1)), item("tessen", 3, 1, 1, worn(.5, 1)), item("tekko_kagi", 3, 1, 1, worn(.5, 1)),
          item("flak_vest", 4), item("minecraft:golden_apple", 4), item("minecraft:name_tag", 2), item("minecraft:music_disc_relic", 1))]})
+
+
+def drop(item, a, b, looting=1, burn=None):
+    f = [{"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": a, "max": b}}]
+    if burn:
+        f.append({"function": "minecraft:furnace_smelt", "conditions": [{"condition": "minecraft:entity_properties", "entity": "this", "predicate": {"flags": {"is_on_fire": True}}}]})
+    f.append({"function": "minecraft:looting_enchant", "count": {"type": "minecraft:uniform", "min": 0, "max": looting}})
+    return {"rolls": 1, "entries": [{"type": "minecraft:item", "name": item, "functions": f}]}
+
+
+DROPS = {"boar": [drop("minecraft:porkchop", 2, 4, burn=True), drop("minecraft:leather", 0, 2)], "tanuki": [drop("minecraft:rabbit_hide", 0, 2)],
+         "monkey": [drop("minecraft:apple", 0, 1)], "giant_salamander": [drop("minecraft:slime_ball", 1, 3), drop("minecraft:cod", 1, 4, burn=True)],
+         "giant_centipede": [drop("minecraft:spider_eye", 1, 3), drop("minecraft:string", 1, 4)]}
+for kind, pools in DROPS.items():
+    write(f"senrigan/loot_tables/entities/{kind}.json", {"type": "minecraft:entity", "pools": pools})
+GIFTS = [("minecraft:stick", 6, 1), ("minecraft:gold_nugget", 8, 4), ("minecraft:emerald", 3, 1), ("minecraft:sweet_berries", 8, 5), ("minecraft:cocoa_beans", 5, 3), ("minecraft:feather", 5, 3),
+         ("minecraft:amethyst_shard", 3, 2), ("minecraft:compass", 1, 1), ("minecraft:glow_berries", 5, 4), ("minecraft:name_tag", 1, 1), ("minecraft:arrow", 5, 6), ("minecraft:honeycomb", 3, 2)]
+write("senrigan/loot_tables/gameplay/monkey_gift.json", {"type": "minecraft:gift", "pools": [{"rolls": 1, "entries": [
+    {"type": "minecraft:item", "name": n, "weight": w, "functions": [{"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": 1, "max": m}}]} for n, w, m in GIFTS]}]})

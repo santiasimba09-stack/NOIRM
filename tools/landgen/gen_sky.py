@@ -2,7 +2,8 @@
 """The new land's weather art and sound. Run from the repo root:  python3 tools/landgen/gen_sky.py  (needs numpy, Pillow, ffmpeg)
 
 Writes under src/senrigan/resources/assets/senrigan/: textures/sky/drift.png (a 4x2 sheet of 32 px cells: three leaves and a
-petal, then a grain, a flake, a soft puff and a streak), four loops of weather sound and sounds.json. Everything is made from
+petal, then a grain, a flake, a soft puff and a streak), four loops of weather sound, the monkey's and the
+tanuki's voices, and sounds.json. Everything is made from
 maths (tools/soundgen's toolkit); nothing is loaded from anywhere.
 """
 import json
@@ -67,6 +68,43 @@ def slow(dur, rng, turns, low):
     return low + (1 - low) * s ** 1.5
 
 
+def voices():
+    """A monkey's coo and cry, and a tanuki falling over."""
+    sounds = {}
+
+    def put(name, takes, db):
+        for i, x in enumerate(takes):
+            write_ogg(dsp.norm(dsp.fade(dsp.remove_dc(x), .004, .03), db), os.path.join(OUT, f"sounds/wild/{name}_{i + 1}.ogg"))
+        sounds[f"wild.{name}"] = {"sounds": [f"senrigan:wild/{name}_{i + 1}" for i in range(len(takes))]}
+
+    def voice(freq, amp, rough, rng):
+        ph = 2 * np.pi * np.cumsum(freq) / dsp.SR
+        n = lowpass(rng.standard_normal(len(freq)), 60) * rough
+        x = sum(np.sin(ph * k + n * k) / k ** 1.5 for k in range(1, 7))
+        return (x + bandpass(rng.standard_normal(len(freq)), 900, 4200) * .12) * amp
+
+    coos, cries = [], []
+    for i in range(4):
+        rng = np.random.default_rng(40 + i)
+        n = int(dsp.SR * (.42 + .1 * i))
+        t = np.linspace(0, 1, n)
+        base = 520 + 40 * i
+        coos.append(voice(base * (1 + .55 * np.sin(np.pi * np.clip(t * 1.15 - .1, 0, 1)) ** 2 + .02 * np.sin(t * 60)), np.sin(np.pi * t) ** .7 * (1 - .3 * t), .8, rng))
+        parts = []
+        for k in range(2 + i % 3):
+            n = int(dsp.SR * rng.uniform(.10, .17))
+            t = np.linspace(0, 1, n)
+            parts += [voice(rng.uniform(950, 1250) * (1 + .5 * np.sin(np.pi * t)), np.sin(np.pi * t) ** .5, 5, rng), np.zeros(int(dsp.SR * .05))]
+        cries.append(np.concatenate(parts))
+    put("monkey_coo", coos, -9)
+    put("monkey_cry", cries, -7)
+    rng = np.random.default_rng(50)
+    t = np.arange(int(dsp.SR * .4)) / dsp.SR
+    flop = np.sin(2 * np.pi * np.cumsum(60 + 90 * np.exp(-t * 30)) / dsp.SR) * np.exp(-t * 14) + bandpass(rng.standard_normal(len(t)), 500, 3000) * np.exp(-t * 22) * .5
+    put("tanuki_flop", [flop], -6)
+    return sounds
+
+
 def loops():
     dur = 14
     out = {}
@@ -89,7 +127,7 @@ def loops():
     phase += t / dur * (np.round(phase[-1] / (2 * np.pi)) * 2 * np.pi - phase[-1])
     howl = np.sin(phase) * lowpass(np.abs(white(dur, rng)), 6, circular=True)
     out["snow"] = x + howl * g ** 2 * .35 * np.std(x) / np.std(howl)
-    sounds = {}
+    sounds = voices()
     for name, x in out.items():
         write_ogg(dsp.norm(dsp.remove_dc(x, circular=True), -7), os.path.join(OUT, f"sounds/sky/{name}.ogg"))
         sounds[f"sky.{name}"] = {"sounds": [{"name": f"senrigan:sky/{name}", "stream": True}]}

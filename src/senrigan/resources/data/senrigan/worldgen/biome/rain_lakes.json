@@ -138,6 +138,18 @@
     "weight": 6,
     "minCount": 2,
     "maxCount": 4
+   },
+   {
+    "type": "senrigan:giant_salamander",
+    "weight": 14,
+    "minCount": 1,
+    "maxCount": 2
+   },
+   {
+    "type": "senrigan:tanuki",
+    "weight": 5,
+    "minCount": 1,
+    "maxCount": 2
    }
   ],
   "ambient": [

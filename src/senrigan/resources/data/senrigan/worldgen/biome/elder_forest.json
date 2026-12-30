@@ -117,6 +117,12 @@
     "weight": 5,
     "minCount": 1,
     "maxCount": 1
+   },
+   {
+    "type": "senrigan:giant_centipede",
+    "weight": 60,
+    "minCount": 1,
+    "maxCount": 1
    }
   ],
   "creature": [
@@ -137,6 +143,24 @@
     "weight": 6,
     "minCount": 2,
     "maxCount": 3
+   },
+   {
+    "type": "senrigan:boar",
+    "weight": 8,
+    "minCount": 3,
+    "maxCount": 5
+   },
+   {
+    "type": "senrigan:tanuki",
+    "weight": 5,
+    "minCount": 1,
+    "maxCount": 2
+   },
+   {
+    "type": "senrigan:monkey",
+    "weight": 6,
+    "minCount": 4,
+    "maxCount": 7
    }
   ],
   "ambient": [

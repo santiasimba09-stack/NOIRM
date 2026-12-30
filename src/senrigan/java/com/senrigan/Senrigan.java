@@ -2,6 +2,7 @@ package com.senrigan;
 
 import com.mojang.logging.LogUtils;
 import com.noirm.world.lands.LandMap;
+import com.senrigan.wild.WildRegistry;
 import com.senrigan.world.AtlasMap;
 import com.senrigan.world.SenriganBiomes;
 import com.senrigan.world.SenriganGenerator;
@@ -30,6 +31,7 @@ public final class Senrigan {
         biomes.register("land", () -> SenriganBiomes.CODEC);
         biomes.register(bus);
         SenriganSounds.SOUNDS.register(bus);
+        WildRegistry.register(bus);
         ModLoadingContext.get().registerConfig(ModConfig.Type.CLIENT, SenriganClientConfig.SPEC);
     }
 

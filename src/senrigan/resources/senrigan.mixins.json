@@ -4,6 +4,6 @@
   "package": "com.senrigan.mixin",
   "compatibilityLevel": "JAVA_17",
   "mixins": [],
-  "client": ["LevelRainMixin", "LevelRendererRainMixin"],
+  "client": ["ChickenLifeMixin", "HorseLifeMixin", "LevelRainMixin", "LevelRendererRainMixin", "QuadrupedLifeMixin", "WolfLifeMixin"],
   "injectors": {"defaultRequire": 1}
 }
