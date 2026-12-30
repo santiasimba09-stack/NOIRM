@@ -17,7 +17,7 @@ import java.util.List;
  */
 public final class Planner {
     private static final int N = Atlas.N, CELL = Atlas.CELL;
-    public static final int TOWN_GAP = 1050, OUTPOST_GAP = 400;
+    public static final int TOWN_GAP = 1250, OUTPOST_GAP = 470;
 
     private final Atlas atlas;
     private final Ground ground;

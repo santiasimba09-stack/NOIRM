@@ -70,7 +70,7 @@ public final class Seasons {
         }
         if (now >= 0) {
             for (ServerPlayer p : level.players()) {
-                for (int i = 0; i < 20; i++) {
+                for (int i = 0; i < 160; i++) {
                     lie(level, p.blockPosition(), level.random);
                 }
             }

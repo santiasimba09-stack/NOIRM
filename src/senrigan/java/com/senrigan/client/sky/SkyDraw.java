@@ -40,8 +40,8 @@ final class SkyDraw {
     // ------------------------------------------------------------------ the horizon
     private static final Kind[] WALLS = {Kind.STORM, Kind.SAND, Kind.FOG, Kind.SNOW};
     private static final float[] TALL = {260, 125, 50, 150};
-    private static final int WAYS = 160, ROWS = 7;
-    private static final double[] FAR = {320, 650, 1100, 1800, 2700};
+    private static final int WAYS = 160, ROWS = 9;
+    private static final double[] FAR = {300, 600, 1000, 1500};
     private static final float[][] THICK = new float[4][WAYS], HIGH = new float[4][WAYS], THICKS = new float[4][WAYS], HIGHS = new float[4][WAYS];
     private static int turn;
     private static float most;
@@ -98,7 +98,7 @@ final class SkyDraw {
                 if (share > .1) {
                     for (double d : FAR) {
                         float s = Weather.at(WALLS[k], cam.x + cx * d, cam.z + cz * d, time, SkyClient.salt, share);
-                        thick = Math.max(thick, s * (float) (1.1 - d / 4200));
+                        thick = Math.max(thick, s * (float) (1.12 - d / 2100));
                         high = Math.max(high, (float) Math.atan2(TALL[k] * (.3 + .7 * s) * Math.min(1, s * 4), d));
                     }
                 }
@@ -262,7 +262,7 @@ final class SkyDraw {
         double up = -.09 + (HIGHS[k][w] * (1 + .3 * lump) + .09) * t;
         double shade = LUMPS.at(ca * 11 + time * .0004, sa * 11 + t * 2.6 + k) * .5 + LUMPS.at(ca * 26, sa * 26 + t * 6 - time * .0015) * .3;
         float lit = light * (float) (1 + (k == 0 ? .30 : .12) * shade + (k == 0 ? .55 : .1) * t * t);
-        float alpha = Math.min(1, THICKS[k][w] * 1.25f) * much * (row == ROWS ? 0 : 1 - .35f * t * t) * (k == 2 ? .85f : 1);
+        float alpha = Math.min(1, THICKS[k][w] * 1.25f) * much * (row == ROWS ? 0 : 1 - .35f * t * t) * foot(t) * (k == 2 ? .85f : 1);
         if (k == 0 && flash > 0) {
             int d = Math.abs(w - flashWay);
             d = Math.min(d, WAYS - d);
@@ -276,6 +276,12 @@ final class SkyDraw {
         }
         double c = Math.cos(up) * 90;
         b.vertex(m, (float) (ca * c), (float) (Math.sin(up) * 90), (float) (sa * c)).color(Mth.clamp(r * lit, 0, 1), Mth.clamp(g * lit, 0, 1), Mth.clamp(bl * lit, 0, 1), alpha).endVertex();
+    }
+
+    /** Its foot is lost in the haze, so it stands behind the land instead of floating over it. */
+    private static float foot(float t) {
+        float f = Math.min(1, t / .42f);
+        return f * f * (3 - 2 * f);
     }
 
     private static final int[] BOW = {0xE8443C, 0xF08A34, 0xF4D84A, 0x63C35C, 0x4A9BE0, 0x5A5FD0, 0x9A55C4};

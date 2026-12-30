@@ -44,7 +44,7 @@ the part you need: `python3 tools/dev/docsec.py docs/X.md` prints the outline, `
 | `WAVE_CREATOR_SCREEN.md` | 7 | The creator screen (0.60.0): what the owner answered, every page and file, the ninja card, waking up, hair that grows, height, share codes. Before any work on the creator. |
 | `WAVE_FAR_VIEW.md` | 4 | The second jar (world gen, far view, speed): the owner's words, what was measured, which mods exist for us, where the questions are. Before any work on world gen speed, render distance or performance. |
 | `WAVE_SENRIGAN_1.md` | 6 | Senrigan 1 (0.61.0): the ground in a fight and its scars, ninja running, no waiting for land, drawing less, the speed page. Before any work on destruction, movement, speed or the client's drawing cost. |
-| `WAVE_SENRIGAN_2.md` | 5 | Senrigan 2 (0.62.0): the new land and the second jar: the owner's answers, the map, what lives on it. Before any work on the new world. |
+| `WAVE_SENRIGAN_2.md` | 9 | Senrigan 2 (0.62.0): the new land and the second jar: the owner's answers, the map, what lives on it. Before any work on the new world. |
 | `WAVE_CLAN_REVISION.md` | 5 | The clan revision (v0.35.2): power types, homes, family-level names made notable families, canon fixes with mechanics, 7 new clans, clan relations, per-clan table. Clan work, the Bloodlines wave. |
 | `WAVE_V03.md`, `WAVE_STYLES_CLANS.md`, `WAVE_CREATOR_UI.md`, `WAVE_JUTSU_VISUALS.md`, `CHAKRA_WAVE.md`, `WAVE_HYUGA.md` | 2-24 | One owner brief per wave (what was asked, in the owner's words). When working on that wave. |
 | `BLUEPRINT.md` | 7 | The owner's master blueprint ("guides, doesn't erase"). Before rebuilding a system. |

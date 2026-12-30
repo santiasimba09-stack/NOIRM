@@ -22,7 +22,7 @@ import java.util.Set;
  */
 public final class TestFilter {
     public static final String PROPERTY = "noirm.tests";
-    private static final String PACKAGE = "com.noirm.gametest.";
+    private static final String PACKAGE = "com.noirm.gametest.", SENRIGAN = "com.senrigan.gametest.";
 
     private TestFilter() {}
 
@@ -94,7 +94,7 @@ public final class TestFilter {
                 continue;
             }
             try {
-                Class<?> c = Class.forName(PACKAGE + simple);
+                Class<?> c = Class.forName((simple.startsWith("Senrigan") ? SENRIGAN : PACKAGE) + simple);
                 for (Method m : c.getDeclaredMethods()) {
                     if (m.isAnnotationPresent(GameTest.class)) {
                         String n = m.getName().toLowerCase(Locale.ROOT);

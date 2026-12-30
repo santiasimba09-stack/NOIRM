@@ -32,7 +32,7 @@ public final class Builder {
     private final Flora flora;
     private final Relics relics;
 
-    Builder(AtlasMap map) {
+    public Builder(AtlasMap map) {
         this.map = map;
         long s = Rand.hash(map.seed(), 5, 6, 7);
         face = new Noise3(s);
@@ -49,7 +49,8 @@ public final class Builder {
 
     private record At(int blockX, int blockY, int blockZ) implements DensityFunction.FunctionContext {}
 
-    void build(ChunkAccess chunk, Beardifier beard, boolean bearded) {
+    /** @param house somebody's house or temple stands in this chunk: no cave opens under it */
+    public void build(ChunkAccess chunk, Beardifier beard, boolean bearded, boolean house) {
         int x0 = chunk.getPos().getMinBlockX(), z0 = chunk.getPos().getMinBlockZ();
         Spot[] spots = new Spot[SIDE * SIDE];
         double most = -64;
@@ -87,7 +88,7 @@ public final class Builder {
                 seal[k] = !s.wet() && w > s.top() ? w : Integer.MIN_VALUE;
                 // The roof caves keep: thick under water, villages and roads, none where a cave may open.
                 double open = mouth.at(s.x / 210.0, s.z / 210.0);
-                cap[k] = wetNear ? 11 : soft ? 14 : open > .34 ? 0 : open > .2 ? 5 : 10;
+                cap[k] = wetNear ? 11 : soft || house ? 14 : open > .34 ? 0 : open > .2 ? 5 : 10;
             }
         }
         int top = (int) Math.ceil(most + crag) + 2;
@@ -207,7 +208,7 @@ public final class Builder {
                 boolean seen = false;
                 for (int y = c.peak(); y >= c.low; y--) {
                     BlockState s = c.get(x, y, z);
-                    if (s.isAir()) {
+                    if (s.isAir() || tree(s)) {
                         continue;
                     }
                     if (!seen) {
@@ -221,6 +222,11 @@ public final class Builder {
                 }
             }
         }
+    }
+
+    /** A house built later stands on the ground, not on the trees over it. */
+    private static boolean tree(BlockState s) {
+        return s.is(net.minecraft.tags.BlockTags.LEAVES) || s.is(net.minecraft.tags.BlockTags.LOGS) || s.is(net.minecraft.world.level.block.Blocks.VINE);
     }
 
     /** Below 0 is open: great halls, and winding tunnels between them. */

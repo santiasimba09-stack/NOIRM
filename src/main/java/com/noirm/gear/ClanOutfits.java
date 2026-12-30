@@ -175,10 +175,6 @@ public final class ClanOutfits {
         return out;
     }
 
-    /**
-     * A samurai-style warrior (a ronin on the road): the cuirass or the pauldrons over a robe, the
-     * armoured skirt, greaves, and often the war helmet. Heavy: slow but hard to hurt.
-     */
     /** A bandit: straw, rags, and now and then a piece of armour somebody else paid for. */
     public static Map<EquipmentSlot, Item> bandit(RandomSource r) {
         Map<EquipmentSlot, Item> out = new EnumMap<>(EquipmentSlot.class);
@@ -194,7 +190,10 @@ public final class ClanOutfits {
         return out;
     }
 
-    /** Samurai plate, some of it. */
+    /**
+     * A samurai-style warrior (a ronin on the road): the cuirass or the pauldrons over a robe, the
+     * armoured skirt, greaves, and often the war helmet. Heavy: slow but hard to hurt.
+     */
     public static Map<EquipmentSlot, Item> samurai(RandomSource r) {
         Map<EquipmentSlot, Item> out = new EnumMap<>(EquipmentSlot.class);
         out.put(EquipmentSlot.CHEST, r.nextFloat() < 0.6f ? NoirmGear.SAMURAI_CUIRASS.get() : NoirmGear.SODE_PAULDRONS.get());

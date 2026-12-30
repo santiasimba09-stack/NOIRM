@@ -101,7 +101,7 @@ def too_long(path):
 
 
 def main():
-    files = sorted(ROOT.glob("*.java"))
+    files = sorted([*ROOT.glob("*.java"), *(ROOT.parents[4] / "senrigan/java/com/senrigan/gametest").glob("*.java")])
     problems = ([p for f in files for p in nested_schedules(f)] + [p for f in files for p in loose_listeners(f)]
                 + [p for f in files for p in too_long(f)])
     for p in problems:

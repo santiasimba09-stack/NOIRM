@@ -229,6 +229,13 @@ hs("pillager_outpost", ids("grey_steppe", "thorn_steppe", "high_grass", "green_p
 hs("woodland_mansion", ids("elder_forest"))
 hs("ocean_monument", ids("sea", "sea_cold"))
 hs("trail_ruins", ids("maple_hills", "far_taiga", "far_jungle", "cascades", "whirl_ruins"))
+# NOIRM's own hidden places (its tags already hold vanilla's forests, taigas, jungles, badlands and hills).
+for place, where in {"sage_sanctuary": ("cloud_meadows", "tea_hills", "stone_forest", "pine_stacks", "cascades"),
+                     "falls_of_truth": ("cascades", "river_woods", "stone_forest", "maple_hills"),
+                     "amado_lab": ("thorn_steppe", "iron_snow", "red_badlands", "salt_flats"),
+                     "snake_hideout": ("pine_stacks", "storm_peaks", "whirl_ruins")}.items():
+    write(f"noirm/tags/worldgen/biome/has_structure/{place}.json", {"replace": False, "values": ids(*where)})
+
 for herb, where in HERBS.items():
     write(f"noirm/tags/worldgen/biome/has_herb/{herb}.json", {"replace": False, "values": ids(*where)})
 

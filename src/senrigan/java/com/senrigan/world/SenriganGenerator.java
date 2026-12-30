@@ -72,7 +72,8 @@ public final class SenriganGenerator extends LandsChunkGenerator {
         }
         return CompletableFuture.supplyAsync(Util.wrapThreadWithTaskName("wgen_fill_noise", () -> {
             boolean near = structures.startsForStructure(chunk.getPos(), s -> s.terrainAdaptation() != net.minecraft.world.level.levelgen.structure.TerrainAdjustment.NONE).size() > 0;
-            builder.build(chunk, near ? Beardifier.forStructuresInChunk(structures, chunk.getPos()) : null, near);
+            builder.build(chunk, near ? Beardifier.forStructuresInChunk(structures, chunk.getPos()) : null, near,
+                    structures.startsForStructure(chunk.getPos(), s -> s.step() == GenerationStep.Decoration.SURFACE_STRUCTURES).size() > 0);
             return chunk;
         }), Util.backgroundExecutor()).whenCompleteAsync((c, e) -> {
             for (var part : chunk.getSections()) {

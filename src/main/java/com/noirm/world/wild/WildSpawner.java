@@ -492,5 +492,9 @@ public final class WildSpawner {
             ninja.setItemSlot(slot, item == null ? ItemStack.EMPTY : new ItemStack(item));
             ninja.setDropChance(slot, ClanOutfits.DROP_CHANCE);
         }
+        if (outfit.equals("samurai")) {
+            ninja.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(leader && random.nextFloat() < .5f ? com.noirm.weapon.NinjaBlades.NODACHI.get()
+                    : com.noirm.weapon.NinjaBlades.KATANA.get()));
+        }
     }
 }

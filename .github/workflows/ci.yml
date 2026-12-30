@@ -43,7 +43,9 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: noirm-test-jar
-          path: build/libs/noirm-*.jar
+          path: |
+            build/libs/noirm-*.jar
+            build/libs/senrigan-*.jar
           retention-days: 14
       - name: Keep the log on failure
         if: failure()

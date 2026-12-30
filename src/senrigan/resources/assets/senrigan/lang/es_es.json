@@ -231,5 +231,9 @@
   "senrigan.rumour.frozen.0": "Dos ejércitos siguen en pie %s, %s. No los despiertes.",
   "senrigan.rumour.frozen.1": "Vendí una espada a un hombre que fue al hielo %s, %s. Aún la empuña.",
   "senrigan.rumour.myoboku.0": "Un sapo me dijo el camino: %s, %s. Un sapo. Me lo dijo.",
-  "senrigan.rumour.myoboku.1": "Las hojas son más grandes que casas %s, %s, y algo enorme ronca allí."
+  "senrigan.rumour.myoboku.1": "Las hojas son más grandes que casas %s, %s, y algo enorme ronca allí.",
+  "encounter.senrigan.samurai": "Samuráis del País del Hierro",
+  "encounter.senrigan.bandits": "Una banda de bandidos",
+  "encounter.senrigan.watch": "Alguien de guardia",
+  "encounter.senrigan.highwaymen": "Salteadores de caminos"
 }

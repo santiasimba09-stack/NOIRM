@@ -67,10 +67,10 @@ public final class SpawnCommand {
                                         .executes(ctx -> ninja(ctx.getSource(), "", 0, IntegerArgumentType.getInteger(ctx, "strength"), false))))
                         .then(Commands.literal("ally").then(Commands.argument("clan", StringArgumentType.word()).suggests(CLANS)
                                 .executes(ctx -> ninja(ctx.getSource(), StringArgumentType.getString(ctx, "clan"), 0, 0, true))))
-                        .then(Commands.literal("encounter").then(Commands.argument("type", StringArgumentType.word()).suggests(ENCOUNTERS)
-                                .executes(ctx -> encounter(ctx.getSource(), StringArgumentType.getString(ctx, "type"), 0))
+                        .then(Commands.literal("encounter").then(Commands.argument("type", net.minecraft.commands.arguments.ResourceLocationArgument.id()).suggests(ENCOUNTERS)
+                                .executes(ctx -> encounter(ctx.getSource(), encounterName(ctx), 0))
                                 .then(Commands.argument("strength", IntegerArgumentType.integer(1, 10000))
-                                        .executes(ctx -> encounter(ctx.getSource(), StringArgumentType.getString(ctx, "type"),
+                                        .executes(ctx -> encounter(ctx.getSource(), encounterName(ctx),
                                                 IntegerArgumentType.getInteger(ctx, "strength"))))))
                         .then(Commands.literal("dummy").executes(ctx -> dummy(ctx.getSource())))
                         .then(Commands.literal("beast").then(Commands.argument("tails", tails)
@@ -117,6 +117,12 @@ public final class SpawnCommand {
         }
         source.sendSuccess(() -> Component.translatable("commands.noirm.ninja.spawned", clan.name()), true);
         return 1;
+    }
+
+    /** {@code squad} means {@code noirm:squad}; another mod's groups go by their full name. */
+    private static String encounterName(com.mojang.brigadier.context.CommandContext<CommandSourceStack> ctx) {
+        ResourceLocation id = net.minecraft.commands.arguments.ResourceLocationArgument.getId(ctx, "type");
+        return id.getNamespace().equals("minecraft") ? id.getPath() : id.toString();
     }
 
     /**

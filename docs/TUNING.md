@@ -40,6 +40,18 @@ Check the file at https://jsonlint.com if you're unsure.
 
 Ranges are "safe" in the sense that nothing breaks; outside them, things still work but the game gets silly.
 
+### The new land (Senrigan, the second jar)
+
+| Wish | File and key | What the number means | Safe range | Apply |
+|---|---|---|---|---|
+| Seasons | `config/senrigan-common.toml` → `seasons.on`, `seasons.days` | Off by default; days one season lasts | 1–200 | restart |
+| Land made ahead of you | same file → `land.ahead`, `land.aheadChunks` | How far beyond your view | 1–48 | restart |
+| Weather: strength, how much flies past, the horizon | `config/senrigan-client.toml` → `weather.strength`, `drift`, `horizon` | 0 none, 1 full (`drift` up to 2) | 0–1; 0–2 | at once |
+| Region names, small movements of farm animals | same file → `names.regions`, `smallMovements` | On or off | — | at once |
+| Fewer or more bad weathers | `sky/Weather.Kind` → the third number of each kind | Higher is rarer | .2–.5 | code |
+| Towns and outposts, how far apart | `atlas/Planner` → `TOWN_GAP` (1250), `OUTPOST_GAP` (470) | Blocks | 600–3000; 300–2000 | code, new worlds |
+| Samurai, bandits, watch | `data/senrigan/encounters/*.json` | Like NOIRM's encounters; `land` keeps a group to one land | — | `/reload` |
+
 ### Chakra and clans
 
 | Wish | File and key | What the number means | Safe range | Apply |

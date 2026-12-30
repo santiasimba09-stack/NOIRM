@@ -1,6 +1,6 @@
 # Project status
 
-_Last updated: 2026-12-30 · 0.61.0 (Senrigan 1: speed, ground, ninja running) · protocol 76 (59 held for wave 6) · a short dashboard: history lives in
+_Last updated: 2026-12-30 · 0.62.0 (Senrigan 2: the new land, a second jar) · protocol 77 (59 held for wave 6) · a short dashboard: history lives in
 
 [`status/history.md`](status/history.md) and [`CHANGELOG.md`](CHANGELOG.md)._
 
@@ -18,7 +18,8 @@ Inuzuka hound) on top of NOIRM APX 0.1 (= v0.18.0, the baseline). Details: [`CHA
 ## In progress
 
 - **Senrigan** (asked 2026-12-29, both question rounds answered): three releases. **1 is out as v0.61.0** (PR 63): speed, fights that stay above ground, ninja running, `/noirm speed`:
-  [`WAVE_SENRIGAN_1.md`](WAVE_SENRIGAN_1.md). **Waits for the owner's playtest.** Next: 2 the new land (second jar), 3 the far view (second jar, ideas from Voxy): [`WAVE_FAR_VIEW.md`](WAVE_FAR_VIEW.md).
+  [`WAVE_SENRIGAN_1.md`](WAVE_SENRIGAN_1.md). **2 is v0.62.0** (PR 64): the new land, a second jar: [`WAVE_SENRIGAN_2.md`](WAVE_SENRIGAN_2.md). **Both wait for the owner's playtest.**
+  Next: the creator's additions they asked for (family, rival, stance, chakra look), then 3 the far view (ideas from Voxy): [`WAVE_FAR_VIEW.md`](WAVE_FAR_VIEW.md).
 - **The character creator** (2026-12-30, v0.60.0, PR 62): the screen, childhood and dreams, the ninja card, waking up, ornaments, hair that grows, height
   that matters, starting clothes, its own music, twelve calm hairstyles, and bodies that show beside Oculus, Rubidium and Embeddium
   (`mixin/ModelPartMixin`). [`WAVE_CREATOR_SCREEN.md`](WAVE_CREATOR_SCREEN.md). 1271 tests. **Waits for the owner's playtest.** Next: a release from

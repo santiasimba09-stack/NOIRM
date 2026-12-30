@@ -61,7 +61,7 @@ public final class BiomeBeautyGameTests {
             LandBiome.WIND_CANYONS, List.of("rock_arch_wind", "rock_spire_wind"),
             LandBiome.MIST_ISLES, List.of("stilt_ruin"),
             LandBiome.LIGHTNING_PEAKS, List.of("rock_spire_lightning", "ledge_path_peaks", "fulgurite_vein"),
-            LandBiome.EARTH_WASTES, List.of("rock_spire_earth", "rock_spire_earth_huge", "stone_bridge", "ledge_path_earth", "crystal_vein"),
+            LandBiome.EARTH_WASTES, List.of("rock_spire_earth", "rock_spire_earth_huge", "stone_bridge", "ledge_path_earth", "ore_seam"),
             LandBiome.MYOBOKU, List.of("horn_pillar", "giant_leaf_plant", "giant_mushroom")));
     /** ...and the placed features its decoration lists. */
     static final Map<LandBiome, List<String>> PLACED = new EnumMap<>(Map.of(
@@ -73,7 +73,7 @@ public final class BiomeBeautyGameTests {
             LandBiome.MIST_ISLES, List.of("stilt_ruin", "mist_trees", "mist_mangrove"),
             LandBiome.MIST_SEA, List.of("stilt_ruin", "mist_mangrove"),
             LandBiome.LIGHTNING_PEAKS, List.of("rock_spire_lightning", "ledge_path_peaks", "fulgurite_vein"),
-            LandBiome.EARTH_WASTES, List.of("rock_spire_earth", "rock_spire_earth_huge", "stone_bridge", "ledge_path_earth", "crystal_vein"),
+            LandBiome.EARTH_WASTES, List.of("rock_spire_earth", "rock_spire_earth_huge", "stone_bridge", "ledge_path_earth", "ore_seam"),
             LandBiome.MYOBOKU, List.of("horn_pillar", "giant_leaf_plant", "giant_leaf_plant_scatter", "giant_mushroom")));
 
     static LandKind kindOf(LandBiome b) {

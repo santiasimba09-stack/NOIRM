@@ -36,3 +36,32 @@ The creator gains: family and a home, a childhood friend who becomes your rival,
 - Source set `senrigan` in this repo (`src/senrigan`), its own `mods.toml` and jar, same version as NOIRM.
 - `LandMap` in NOIRM becomes what every system asks (roads, villages, card, origins); the old land is one kind of it, Senrigan's atlas another.
 - Height 576 (y -64 to 512); a chunk only works out as high as its own land reaches.
+
+## As built (2026-12-30)
+| Part | Where | Worth knowing |
+|---|---|---|
+| The plan of a tile (coast, height, rivers, lands, wonders, places, roads) | `atlas/` (`AtlasMaker`, `Rivers`, `Planner`, `Wonders`, `Names`) | No Minecraft classes in the numbers, so it runs outside the game. About 5 s a tile, once |
+| One column of land | `world/AtlasMap.column` → `Spot` | Everything asks this: height, water, terrain, land, flow, distance to the border |
+| Blocks | `world/Builder` (stone, caves, skin), `Painter`, `Flora`, `Trees`, `Relics` (wonders), `Nooks` (13 small places), `Deeps` (7 giant caves), `Canvas` | All in the "noise" step; anything drawn outside its chunk is left to the chunk it falls in, so big things need no neighbours. Logs and leaves don't count in the height map, or an igloo stands on a treetop. No cave opens under a chunk that holds a building (`house`) |
+| The generator | `world/SenriganGenerator` (extends NOIRM's) | Villages, roads and which structures belong stay NOIRM's |
+| Land ahead | `world/Ahead` | Walking direction, round you when idle, "Prepare this world" (1/2/5 km); steps back when a tick takes long |
+| Where you wake up | `world/Beginning`, `world/Outlook`; the scenes are NOIRM's `living/origin/Opening`, `client/creator/FirstSight` | `/senrigan wake <way>` shows each. The land you picked wins over the nearest great village |
+| The drawn map | `world/MapSketch`, `client/map/` | On Create World through NOIRM's `NoirmWorldScreen.picture` hook |
+| Weather | `sky/Weather` (where, a function of place and time: no packets), `client/sky/` | Sight and sound only. `FirstSight.fair` keeps it away while you wake up |
+| Animals | `wild/`, `client/wild/`, vanilla ones through mixins | `act` is what they do now (eat, sit, sleep, groom, play dead, warn, charge…) |
+| People | `life/Folk` + `data/senrigan/encounters/` | Pillagers become bandits; an old building gets its watch the first time you come near |
+| Finds | `life/Finds`, `life/OldScroll` | Region names, wonders found (60 XP), rumours in towns, old scrolls, the current that carries boats |
+| Seasons | `life/Seasons`, `client/life/SeasonColours` | `senrigan-common.toml` `seasons.on`, 10 days each |
+| Old buildings | `life/Masonry` (materials of the land), `life/OldHouses` (loot) | Only vanilla structures |
+
+**Measured:** 400 dry spots on each of 3 seeds, 16 directions, 4 km: mountains 60 blocks higher close 3.4 to 4.3 of the 16 (the old land: 8.2); one spot of
+1,200 was closed all round. 3,800 chunks a minute on the test machine at 15 ms a tick.
+
+**Tests:** `com.senrigan.gametest.SenriganGameTests`. **Generators:** `tools/landgen/gen_{senrigan,sky,wild,names,items}.py`, `tools/animgen/gen_waking.py`.
+
+**Traps:** snow is decided by `Biome.warmEnoughToRain` (`coldEnoughToSnow` only asks it). The weather walls on the horizon need a faded foot or they float.
+A custom encounter needs its `encounter.<mod>.<name>` text.
+
+## Not in 0.62.0 (the owner asked for them; next small release)
+The creator's additions: family and a home, a childhood friend who becomes your rival, stance and running style, the look of your chakra.
+Samurai are still called "Ninja (clan)" over their heads. The far view is release 3.

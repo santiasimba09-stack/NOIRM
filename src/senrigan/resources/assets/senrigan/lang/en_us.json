@@ -231,5 +231,9 @@
   "senrigan.rumour.frozen.0": "Two armies are still standing to the %s, %s. Don't wake them.",
   "senrigan.rumour.frozen.1": "I sold a sword to a man who went to the ice to the %s, %s. He's still holding it.",
   "senrigan.rumour.myoboku.0": "A toad told me the way: %s, %s. A toad. Told me.",
-  "senrigan.rumour.myoboku.1": "The leaves are bigger than houses to the %s, %s, and something large snores there."
+  "senrigan.rumour.myoboku.1": "The leaves are bigger than houses to the %s, %s, and something large snores there.",
+  "encounter.senrigan.samurai": "Samurai of the Land of Iron",
+  "encounter.senrigan.bandits": "A band of bandits",
+  "encounter.senrigan.watch": "Somebody on watch",
+  "encounter.senrigan.highwaymen": "Highwaymen"
 }

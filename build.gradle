@@ -228,7 +228,7 @@ tasks.named('processSenriganResources', ProcessResources).configure {
 }
 
 tasks.register('senriganJar', Jar) {
-    archivesName = 'senrigan'
+    archiveBaseName = 'senrigan'
     from sourceSets.senrigan.output
     manifest {
         attributes(['Specification-Title': 'senrigan', 'Specification-Vendor': mod_authors, 'Specification-Version': '1',

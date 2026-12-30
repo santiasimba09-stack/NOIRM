@@ -5,12 +5,6 @@
       "type": "minecraft:weighted_state_provider",
       "entries": [
         {
-          "weight": 2,
-          "data": {
-            "Name": "minecraft:amethyst_block"
-          }
-        },
-        {
           "weight": 3,
           "data": {
             "Name": "minecraft:copper_ore"

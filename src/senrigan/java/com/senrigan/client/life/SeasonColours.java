@@ -5,9 +5,9 @@ import net.minecraft.client.Minecraft;
 
 /** What the season does to the green of the land. The land is drawn anew a little at a time when the colours have moved on. */
 public final class SeasonColours {
-    /** Spring, summer, autumn, winter: the colour leaves and grass lean to, and how far. */
-    private static final int[] LEAF = {0x9CCB5E, 0x4F8F3A, 0xC8732B, 0x7C7560}, GRASS = {0x92C95A, 0x6FA544, 0xB59A4A, 0x9A9A7C};
-    private static final float[] LEAF_BY = {.30f, 0, .72f, .55f}, GRASS_BY = {.22f, 0, .50f, .52f};
+    /** Spring, summer, autumn, winter: the colour leaves and grass lean to, and how far (in winter they are white with frost). */
+    private static final int[] LEAF = {0x9CCB5E, 0x4F8F3A, 0xF5963A, 0xE4EAEC}, GRASS = {0x92C95A, 0x6FA544, 0xC9A548, 0xF2F6FA};
+    private static final float[] LEAF_BY = {.30f, 0, .85f, .78f}, GRASS_BY = {.22f, 0, .62f, .88f};
     /** What the land was last drawn with. */
     private static float drawn = -1;
 

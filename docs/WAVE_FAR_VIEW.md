@@ -1,6 +1,6 @@
 # The far view mod: world, horizon, speed
 
-**State (2026-12-30): both rounds of questions answered (70 + 65). Release 1 (speed, fights above ground, ninja running) is being built: `docs/WAVE_SENRIGAN_1.md`.**
+**State (2026-12-30): both rounds of questions answered (70 + 65). Release 1 is out (0.61.0, `docs/WAVE_SENRIGAN_1.md`), release 2 too (0.62.0, `docs/WAVE_SENRIGAN_2.md`). Release 3, the far view, is next.**
 Questions and answers: https://claude.ai/artifact/6wikxM1TGhBSNEb7Y5Cxbo (last column "Your answer"; an empty cell = the suggestion).
 
 ## The owner's words (2026-12-29)
