@@ -18,7 +18,7 @@ import net.minecraft.world.entity.LivingEntity;
  * @param rings    0 none, 1 their left eye, 2 both
  * @param calm     a ninja who isn't fighting: eyes at rest, nothing glows
  */
-record EyesNow(int stage, boolean byakugan, int mangekyo, int rings, boolean calm, boolean held) {
+public record EyesNow(int stage, boolean byakugan, int mangekyo, int rings, boolean calm, boolean held) {
 
     static EyesNow of(LivingEntity entity) {
         int id = entity.getId();
@@ -40,6 +40,11 @@ record EyesNow(int stage, boolean byakugan, int mangekyo, int rings, boolean cal
         }
         int rings = me && RinneOpening.ringsOnFace() ? 2 : Rinnegan.rings(mangekyo);
         return new EyesNow(stage, byakugan, mangekyo, rings, calm, held > 0);
+    }
+
+    /** Whether {@code who}'s eyes are open: they see more than the wall in front of them. */
+    public static boolean open(LivingEntity who) {
+        return of(who).any();
     }
 
     boolean any() {

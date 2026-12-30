@@ -74,6 +74,9 @@ public final class BlockFlight {
             if (state.getRenderShape() != RenderShape.MODEL) {
                 continue;
             }
+            if (packet.goes().isEmpty() && random.nextFloat() > com.noirm.client.speed.Speed.rubble()) {
+                continue; // a big fight on a slow day: less rubble
+            }
             Vec3 from = Vec3.atCenterOf(packet.from().get(i));
             if (i < packet.goes().size()) {
                 Piece piece = new Piece(Way.DRAWN, state, from, Vec3.atCenterOf(packet.goes().get(i)), 1f, 24 + random.nextInt(14), random);

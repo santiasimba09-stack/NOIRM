@@ -74,7 +74,7 @@ public class GoreArmorLayer<T extends LivingEntity, M extends HumanoidModel<T>> 
     @Override
     public void render(PoseStack poseStack, MultiBufferSource buffers, int light, T entity, float limbSwing, float limbSwingAmount,
                        float partialTick, float ageInTicks, float netHeadYaw, float headPitch) {
-        if (entity.isInvisible() || shader == null) {
+        if (entity.isInvisible() || shader == null || com.noirm.client.speed.Drawing.simple()) {
             return;
         }
         int packed = GoreClient.marks(entity.getId());

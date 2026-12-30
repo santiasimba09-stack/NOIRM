@@ -60,6 +60,13 @@ public class DrapeLayer<T extends LivingEntity, M extends HumanoidModel<T>> exte
         long seen;
     }
 
+    /** Far away nobody has cloth of their own: everybody who stands wears the one, everybody who runs the other. */
+    private static final ClothSim STILL = new ClothSim(), RUNNING = new ClothSim();
+    private static long shared = Long.MIN_VALUE;
+    /** The wearer being drawn is far away: fewer, larger pieces of cloth, and no lining of its own. */
+    private boolean far;
+    private int across = 1;
+
     // scratch (render thread only)
     private final float[][] grid = new float[ClothSim.ROWS + 2][(COLS + 1) * 3];
     private final float[][] ring = new float[SKIRT_ROWS + 1][(RING + 1) * 3];
@@ -90,7 +97,9 @@ public class DrapeLayer<T extends LivingEntity, M extends HumanoidModel<T>> exte
         if (!any) {
             return;
         }
-        ClothSim sim = sim(entity);
+        far = com.noirm.client.speed.Drawing.simple();
+        across = far ? 2 : 1;
+        ClothSim sim = far ? shared(entity) : sim(entity);
         int overlay = LivingEntityRenderer.getOverlayCoords(entity, 0f);
         int cut = GoreClient.severed(entity.getId());
         for (EquipmentSlot slot : SLOTS) {
@@ -144,6 +153,16 @@ public class DrapeLayer<T extends LivingEntity, M extends HumanoidModel<T>> exte
 
     // ------------------------------------------------------------ the simulation
 
+    private static ClothSim shared(LivingEntity entity) {
+        long now = entity.level().getGameTime();
+        if (now != shared) {
+            shared = now;
+            STILL.step(0f, 0f, 0f, 0f, 0.2f);
+            RUNNING.step(0.28f, 0f, 0f, 0f, 0.2f);
+        }
+        return entity.walkAnimation.speed() > 0.4f ? RUNNING : STILL;
+    }
+
     private static ClothSim sim(LivingEntity entity) {
         State state = STATES.get(entity.getId());
         if (state == null) {
@@ -190,7 +209,7 @@ public class DrapeLayer<T extends LivingEntity, M extends HumanoidModel<T>> exte
         float flutter = sim.flutter(partial) * (1f - part.stiff());
         float time = sim.time(partial);
         float cw = Mth.cos(waist), sw = Mth.sin(waist);
-        for (int c = 0; c <= COLS; c++) {
+        for (int c = 0; c <= COLS; c += across) {
             float xn = c / (float) COLS * 2f - 1f;
             // row 0: over the top of the shoulders (the cape bends there)
             float yokeY = -7.15f, yokeZ = 0.9f - 1.4f * xn * xn;
@@ -219,12 +238,14 @@ public class DrapeLayer<T extends LivingEntity, M extends HumanoidModel<T>> exte
         RenderType type = RenderType.entityCutoutNoCull(part.texture());
         VertexConsumer vc = buffers.getBuffer(type);
         int rows = ClothSim.ROWS + 2;
-        for (int row = 0; row < rows - 1; row++) {
+        int down = far ? 3 : 1; // (from the yoke's edge)
+        for (int row = 0; row < rows - 1; row += row == 0 ? 1 : down) {
+            int end = row == 0 ? 1 : row + down;
             float v0 = row == 0 ? 0f : 0.05f + 0.95f * (row - 1) / ClothSim.ROWS;
-            float v1 = 0.05f + 0.95f * row / ClothSim.ROWS;
-            for (int c = 0; c < COLS; c++) {
-                float u0 = (1f - c / (float) COLS) * 0.5f, u1 = (1f - (c + 1) / (float) COLS) * 0.5f;
-                cell(ps, vc, grid[row], grid[row + 1], c, false, u0, u1, 1f - u0, 1f - u1, v0, v1, light, overlay, r, g, bl);
+            float v1 = 0.05f + 0.95f * (end - 1) / ClothSim.ROWS;
+            for (int c = 0; c < COLS; c += across) {
+                float u0 = (1f - c / (float) COLS) * 0.5f, u1 = (1f - (c + across) / (float) COLS) * 0.5f;
+                cell(ps, vc, grid[row], grid[end], c, false, u0, u1, 1f - u0, 1f - u1, v0, v1, light, overlay, r, g, bl);
             }
         }
     }
@@ -255,7 +276,7 @@ public class DrapeLayer<T extends LivingEntity, M extends HumanoidModel<T>> exte
      */
     private void cell(PoseStack ps, VertexConsumer vc, float[] top, float[] bottom, int c, boolean flip, float u0, float u1,
                       float lu0, float lu1, float v0, float v1, int light, int overlay, float r, float g, float bl) {
-        int i = (flip ? c + 1 : c) * 3, j = (flip ? c : c + 1) * 3;
+        int i = (flip ? c + across : c) * 3, j = (flip ? c : c + across) * 3;
         if (flip) {
             float t = u0;
             u0 = u1;
@@ -282,6 +303,9 @@ public class DrapeLayer<T extends LivingEntity, M extends HumanoidModel<T>> exte
         vertex(vc, pose, normal, bottom[i] + ox, bottom[i + 1] + oy, bottom[i + 2] + oz, u0, v1, n.x, n.y, n.z, light, overlay, r, g, bl);
         vertex(vc, pose, normal, bottom[j] + ox, bottom[j + 1] + oy, bottom[j + 2] + oz, u1, v1, n.x, n.y, n.z, light, overlay, r, g, bl);
         vertex(vc, pose, normal, top[j] + ox, top[j + 1] + oy, top[j + 2] + oz, u1, v0, n.x, n.y, n.z, light, overlay, r, g, bl);
+        if (far) {
+            return; // (the sheet is drawn from both sides anyway)
+        }
         vertex(vc, pose, normal, top[j] - ox, top[j + 1] - oy, top[j + 2] - oz, lu1, v0, -n.x, -n.y, -n.z, light, overlay, r, g, bl);
         vertex(vc, pose, normal, bottom[j] - ox, bottom[j + 1] - oy, bottom[j + 2] - oz, lu1, v1, -n.x, -n.y, -n.z, light, overlay, r, g, bl);
         vertex(vc, pose, normal, bottom[i] - ox, bottom[i + 1] - oy, bottom[i + 2] - oz, lu0, v1, -n.x, -n.y, -n.z, light, overlay, r, g, bl);
@@ -311,14 +335,15 @@ public class DrapeLayer<T extends LivingEntity, M extends HumanoidModel<T>> exte
         float time = sim.time(partial);
         float top = 6f + part.top();
         float hx = 5.0f, hz = 3.0f;
-        for (int k = 0; k <= RING; k++) {
+        int down = far ? 2 : 1;
+        for (int k = 0; k <= RING; k += across) {
             float phi = k / (float) RING * Mth.TWO_PI;
             float cx = Mth.cos(phi), cz = Mth.sin(phi);
             float x0 = hx * Math.signum(cx) * (float) Math.pow(Math.abs(cx), 0.45);
             float z0 = hz * Math.signum(cz) * (float) Math.pow(Math.abs(cz), 0.45);
             // which leg moves this side of the skirt (the right leg is at -x)
             float wRight = 1f / (1f + (float) Math.exp(x0 * 1.3f));
-            for (int row = 0; row <= SKIRT_ROWS; row++) {
+            for (int row = 0; row <= SKIRT_ROWS; row += down) {
                 float t = row / (float) SKIRT_ROWS;
                 float y = top + part.length() * t;
                 float spread = 1f + part.flare() * t;
@@ -339,22 +364,22 @@ public class DrapeLayer<T extends LivingEntity, M extends HumanoidModel<T>> exte
         }
         VertexConsumer vc = buffers.getBuffer(RenderType.entityCutoutNoCull(part.texture()));
         int panels = part.panels();
-        for (int k = 0; k < RING; k++) {
-            float mid = (k + 0.5f) / RING * Mth.TWO_PI;
+        for (int k = 0; k < RING; k += across) {
+            float mid = (k + across * 0.5f) / RING * Mth.TWO_PI;
             float mx = Mth.cos(mid) * hx, mz = Mth.sin(mid);
             if (part.open() > 0 && mz < -0.3f && Math.abs(mx) < part.open() / 2f) {
                 continue; // an open front (coat tails)
             }
             if (panels > 0) {
                 float f = ((k + 0.5f) / RING * panels + 0.5f) % 1f;
-                if (f > 0.86f) {
+                if (f > 0.86f && !far) {
                     continue; // the gap between two plates
                 }
             }
-            float u0 = k / (float) RING * 0.5f, u1 = (k + 1) / (float) RING * 0.5f;
-            for (int row = 0; row < SKIRT_ROWS; row++) {
-                cell(ps, vc, ring[row], ring[row + 1], k, true, u0, u1, 0.5f + u0, 0.5f + u1, row / (float) SKIRT_ROWS,
-                        (row + 1f) / SKIRT_ROWS, light, overlay, r, g, bl);
+            float u0 = k / (float) RING * 0.5f, u1 = (k + across) / (float) RING * 0.5f;
+            for (int row = 0; row < SKIRT_ROWS; row += down) {
+                cell(ps, vc, ring[row], ring[row + down], k, true, u0, u1, 0.5f + u0, 0.5f + u1, row / (float) SKIRT_ROWS,
+                        (row + (float) down) / SKIRT_ROWS, light, overlay, r, g, bl);
             }
         }
     }

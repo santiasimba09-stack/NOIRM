@@ -44,6 +44,7 @@ public final class GoreSettings {
                 .define("healthBar", true);
         com.noirm.impact.FeelSettings.define(builder); // shake, flashes, power moments, speed lines (wave 2)
         com.noirm.vfx.VfxSettings.define(builder); // effect intensity and distance (wave 4)
+        com.noirm.speed.SpeedSettings.define(builder); // the speed level and its helpers (Senrigan 1)
         SPEC = builder.build();
     }
 
@@ -95,6 +96,7 @@ public final class GoreSettings {
             healthBar = HEALTH_BAR.get();
             com.noirm.impact.FeelSettings.read();
             com.noirm.vfx.VfxSettings.read();
+            com.noirm.speed.SpeedSettings.read();
         }
     }
 }

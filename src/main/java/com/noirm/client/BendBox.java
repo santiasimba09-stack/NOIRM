@@ -77,13 +77,14 @@ final class BendBox extends ModelPart.Cube implements SelfDrawn {
         midSin = Mth.sin(bend / 2f);
         midCos = Mth.cos(bend / 2f);
         int n = ROWS.length;
-        boolean bent = Math.abs(bend) > 1e-3f;
+        boolean far = com.noirm.client.speed.Drawing.simple(); // far away: a bend is one edge, and a small one isn't there
+        boolean bent = Math.abs(bend) > (far ? 0.12f : 1e-3f);
         float side = x[0] < x[1] ? 1f : -1f; // a mirrored box is wound the other way
-        for (int i = 0; i + 1 < n; i++) {
+        for (int i = 0; i + 1 < n; i = far && bent ? i + MIDDLE_ROW : i + 1) {
             if (!bent && i > 0) {
                 break; // straight: one tall quad to a side
             }
-            int j = bent ? i + 1 : n - 1;
+            int j = bent ? far ? i + MIDDLE_ROW : i + 1 : n - 1;
             float k0 = follow(i);
             float k1 = bent ? follow(j) : 0f;
             float s0 = Mth.sin(bend * k0), c0 = Mth.cos(bend * k0);
