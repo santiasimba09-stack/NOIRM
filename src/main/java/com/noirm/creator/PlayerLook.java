@@ -59,7 +59,10 @@ public final class PlayerLook {
                 "spiky_tail", "half_up", "bun_tails", "horn_buns", "puff", "locs", "locs_tied", "ronin", "spiky_fringe",
                 "rat_tail", "crescent", "swept_long", "spiky_long", "wave",
                 // the character wave (2026-12-24)
-                "bob"),
+                "bob",
+                // the calm styles (2026-12-30): close to the head, nothing standing up (HairStyles.CALM)
+                "side_part", "plain_short", "close_crop", "taper", "medium", "round_bob", "tucked",
+                "plain_long", "soft_waves", "low_tail", "low_bun", "low_tails"),
         HAIR_LENGTH("hair_length", "as_styled", "nape", "shoulder", "waist"),
         HAIR_VOLUME("hair_volume", "flat", "full", "thick", "wild"),
         /** Build: shading plus a small shoulder and arm width change (client/BodyShape). */
@@ -82,7 +85,8 @@ public final class PlayerLook {
         // ---- the character wave (2026-12-24): protocol 75
         /** The fringe: the style's own, or any other (assets/noirm/hair/fringes/<id>.json). */
         HAIR_FRINGE("hair_fringe", "own", "none", "spikes", "frame", "tossed", "level", "sidelocks", "one_eye", "parted", "wisps",
-                "curtain", "swept_left", "swept_right", "messy", "heavy", "short", "strands", "slant"),
+                "curtain", "swept_left", "swept_right", "messy", "heavy", "short", "strands", "slant",
+                "soft", "side_soft", "open", "brushed"), // the calm styles' own
         // ---- the character wave (2026-12-24, protocol 75)
         /** The face at rest (com.noirm.creator.FacePaint); in a fight, hurt or shouting it moves by itself. */
         EXPRESSION("expression", "calm", "smirk", "angry", "sad", "bored", "cheerful"),

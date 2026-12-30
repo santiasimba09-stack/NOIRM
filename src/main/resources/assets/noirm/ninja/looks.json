@@ -9517,8 +9517,12 @@
      3
     ],
     [
+     "plain_short",
+     2
+    ],
+    [
      "bedhead",
-     3
+     2
     ],
     [
      "messy_layers",
@@ -9540,15 +9544,31 @@
    "short": [
     [
      "short",
-     4
-    ],
-    [
-     "crop",
      3
     ],
     [
-     "parted",
+     "side_part",
+     3
+    ],
+    [
+     "plain_short",
+     3
+    ],
+    [
+     "close_crop",
      2
+    ],
+    [
+     "taper",
+     2
+    ],
+    [
+     "crop",
+     2
+    ],
+    [
+     "parted",
+     1
     ],
     [
      "curly",
@@ -9557,16 +9577,20 @@
     [
      "mushroom",
      1
-    ],
-    [
-     "bedhead",
-     1
     ]
    ],
    "swept": [
     [
      "swept",
      3
+    ],
+    [
+     "side_part",
+     2
+    ],
+    [
+     "medium",
+     1
     ],
     [
      "swept_long",
@@ -9591,6 +9615,10 @@
      5
     ],
     [
+     "plain_short",
+     2
+    ],
+    [
      "mushroom",
      3
     ]
@@ -9598,7 +9626,23 @@
    "long": [
     [
      "long",
-     4
+     3
+    ],
+    [
+     "plain_long",
+     3
+    ],
+    [
+     "tucked",
+     2
+    ],
+    [
+     "soft_waves",
+     2
+    ],
+    [
+     "medium",
+     1
     ],
     [
      "swept_long",
@@ -9628,6 +9672,10 @@
    "ponytail": [
     [
      "ponytail",
+     4
+    ],
+    [
+     "low_tail",
      4
     ],
     [
@@ -9678,7 +9726,11 @@
    "bun": [
     [
      "bun",
-     4
+     3
+    ],
+    [
+     "low_bun",
+     3
     ],
     [
      "bun_tails",
@@ -9697,6 +9749,14 @@
     [
      "hime",
      4
+    ],
+    [
+     "plain_long",
+     2
+    ],
+    [
+     "round_bob",
+     2
     ],
     [
      "veil_bangs",
@@ -9731,6 +9791,18 @@
      3
     ],
     [
+     "round_bob",
+     2
+    ],
+    [
+     "tucked",
+     2
+    ],
+    [
+     "medium",
+     2
+    ],
+    [
      "bob",
      3
     ],
@@ -9751,6 +9823,14 @@
     [
      "shoulder_messy",
      3
+    ],
+    [
+     "tucked",
+     1
+    ],
+    [
+     "soft_waves",
+     1
     ],
     [
      "wolf_cut",
@@ -9782,6 +9862,10 @@
    "twin_tails": [
     [
      "twin_tails",
+     3
+    ],
+    [
+     "low_tails",
      3
     ],
     [
@@ -9841,6 +9925,14 @@
      4
     ],
     [
+     "close_crop",
+     2
+    ],
+    [
+     "taper",
+     2
+    ],
+    [
      "crop",
      2
     ]
@@ -9849,6 +9941,10 @@
     [
      "slick_back",
      4
+    ],
+    [
+     "side_part",
+     1
     ],
     [
      "undercut",
@@ -11221,7 +11317,11 @@
   "curly",
   "curtain",
   "crescent",
-  "bob"
+  "bob",
+  "side_part",
+  "close_crop",
+  "taper",
+  "round_bob"
  ],
  "curls": {
   "skins": [

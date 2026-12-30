@@ -77,6 +77,22 @@ public final class HairGameTests {
         helper.succeed();
     }
 
+    /** The calm styles stay calm: offered, and nothing in them stands up from the head (it ends at 8 px; a hair's thickness over it is fine). */
+    @GameTest(template = "empty", batch = "noirm_hair")
+    public static void calmHairLiesFlat(GameTestHelper helper) {
+        for (String id : HairStyles.CALM) {
+            HairStyles.Style style = HairStyles.get(id);
+            helper.assertTrue(style != null && HairStyles.listed(id) && Slot.HAIR.indexOf(id) >= 0, id + " is offered");
+            var mesh = com.noirm.creator.HairShape.build(style.locks(), style.cap(), 1f, 1f, Cover.NONE, com.noirm.creator.HairShape.Detail.NEAR, null);
+            float top = 0;
+            for (int a = 1; a < mesh.points().length; a += com.noirm.creator.HairShape.POINT) {
+                top = Math.max(top, -mesh.points()[a] * 16);
+            }
+            helper.assertTrue(top > 8 && top < 10.4f, id + " reaches " + top + " px, the head 8");
+        }
+        helper.succeed();
+    }
+
     /** Every style builds into sound shapes: bare headed and under every kind of head gear, and much less of it far away. */
     @GameTest(template = "empty", batch = "noirm_hair")
     public static void hairShapesAreSound(GameTestHelper helper) {

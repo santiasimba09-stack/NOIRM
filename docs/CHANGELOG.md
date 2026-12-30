@@ -19,6 +19,11 @@ The second half of the creator's rebuild, from the owner's 110 answers. As built
 - **You start dressed,** in your clan's clothes and your origin's, as real items.
 - **Hair grows** and **scissors** cut it. **Height** matters a little: tall arms reach further, short legs are quicker. **Training** shows on your body.
 - **Sound:** its own quiet strings (a note in the tray switches them off), a brush, paper, a seal, bells for rare lives.
+- **Twelve calm hairstyles** that lie close to the head (the owner: "i dont want them that spiky and extending that long up"): side part, plain short, close crop, short
+  sides, to the jaw, round bob, behind the ears, plain long, soft waves, low tail, low bun, two low tails, and four quiet fringes. The creator shows them first; ninja and
+  villagers wear them a lot. A test keeps them flat.
+- **Fixed: "im just a head moving".** With a speed mod such as Rubidium or an older Embeddium, players and ninja had no body (since 0.59.0): those mods draw every model box
+  from their own copy and never asked our bending ones (`mixin/ModelPartMixin`).
 - **Fixed:** a clan with white hair no longer turns grey with age; your old clan's name no longer stays over your head after you change clan; a new life never starts under a low branch, where you woke up crawling.
 
 ## 2026-12-24 — New people: hair, faces and bodies (= v0.59.0) (branch `claude/project-thread-5to2jb`; protocol 75)

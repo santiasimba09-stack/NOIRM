@@ -15,7 +15,7 @@ import java.util.Set;
  * box, bent its sides curve around the joint, so an elbow or a knee has no crack and no lid. How far it is bent comes from the part that
  * used to hold the other half ({@code joint}), which still carries whatever hangs on it: held items, sleeves, trails.
  */
-final class BendBox extends ModelPart.Cube {
+final class BendBox extends ModelPart.Cube implements SelfDrawn {
     /** The rows the sides are cut into, in pixels from the top, and how much of the bend each row's edge takes. */
     private static final float[] ROWS = {0f, 4f, 5f, 6f, 7f, 8f, 12f};
     private static final float[] FOLLOWS = {0f, 0f, 0.156f, 0.5f, 0.844f, 1f, 1f};

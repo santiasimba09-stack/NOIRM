@@ -17,6 +17,7 @@
     "AbstractClientPlayerMixin",
     "CameraMixin",
     "GameRendererMixin",
+    "ModelPartMixin",
     "TimerMixin"
   ],
   "injectors": {

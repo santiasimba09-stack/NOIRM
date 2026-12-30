@@ -10840,5 +10840,21 @@
   "subtitles.noirm.creator.card": "A card flies",
   "subtitles.noirm.creator.snip": "Scissors snip",
   "subtitles.noirm.creator.wake": "You wake up",
-  "creator.noirm.tool.shirt_own": "Show what you have on"
+  "creator.noirm.tool.shirt_own": "Show what you have on",
+  "creator.noirm.option.hair.side_part": "Side part",
+  "creator.noirm.option.hair.plain_short": "Plain short",
+  "creator.noirm.option.hair.close_crop": "Close crop",
+  "creator.noirm.option.hair.taper": "Short sides",
+  "creator.noirm.option.hair.medium": "To the jaw",
+  "creator.noirm.option.hair.round_bob": "Round bob",
+  "creator.noirm.option.hair.tucked": "Behind the ears",
+  "creator.noirm.option.hair.plain_long": "Plain long",
+  "creator.noirm.option.hair.soft_waves": "Soft waves",
+  "creator.noirm.option.hair.low_tail": "Low tail",
+  "creator.noirm.option.hair.low_bun": "Low bun",
+  "creator.noirm.option.hair.low_tails": "Two low tails",
+  "creator.noirm.option.hair_fringe.soft": "Soft",
+  "creator.noirm.option.hair_fringe.side_soft": "Soft, to the side",
+  "creator.noirm.option.hair_fringe.open": "Open forehead",
+  "creator.noirm.option.hair_fringe.brushed": "Brushed back"
 }

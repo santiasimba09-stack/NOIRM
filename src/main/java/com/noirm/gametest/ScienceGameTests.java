@@ -230,14 +230,16 @@ public final class ScienceGameTests {
             Simulator.spawnCopies(p);
             List<SparringNinja> copies = Simulator.copies(Simulator.session(p));
             helper.assertTrue(copies.size() == 2, "two copies: " + copies.size());
+            AABB area = new AABB(origin).inflate(6);
+            List<ItemEntity> before = helper.getLevel().getEntitiesOfClass(ItemEntity.class, area); // a neighbour's leftovers aren't theirs
             for (SparringNinja c : copies) {
                 c.hurt(helper.getLevel().damageSources().generic(), 10000f);
             }
             Simulator.Session s = Simulator.session(p);
             helper.assertTrue(s != null && s.beaten() == 2 && s.over() && s.won(), "both beaten: the simulation is won");
             helper.assertTrue(copies.stream().noneMatch(SparringNinja::isAlive), "the copies are gone");
-            AABB area = new AABB(origin).inflate(6);
-            helper.assertTrue(helper.getLevel().getEntitiesOfClass(ItemEntity.class, area, e -> true).isEmpty(), "and they dropped nothing");
+            List<ItemEntity> dropped = helper.getLevel().getEntitiesOfClass(ItemEntity.class, area, e -> !before.contains(e));
+            helper.assertTrue(dropped.isEmpty(), "and they dropped nothing: " + dropped);
             Simulator.finish(p);
             helper.assertFalse(Simulator.inSession(p), "finished");
             helper.assertTrue(SimRecords.get(p, 0).wins() == 1, "a win on the record");

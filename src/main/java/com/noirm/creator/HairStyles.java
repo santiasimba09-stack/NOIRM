@@ -97,6 +97,10 @@ public final class HairStyles {
         ALL
     }
 
+    /** Quiet hair that lies close to the head: the creator shows it first. */
+    public static final List<String> CALM = List.of("side_part", "plain_short", "close_crop", "taper", "medium", "round_bob", "tucked",
+            "plain_long", "soft_waves", "low_tail", "low_bun", "low_tails");
+
     private static final Map<String, Style> CACHE = new HashMap<>();
     private static final Map<String, List<Lock>> FRINGE_CACHE = new HashMap<>();
     private static JsonObject headgear;

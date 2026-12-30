@@ -327,9 +327,38 @@ def f_slant(H):                                      # cut on a slant: short on 
     H.lock([S(-62, 40, .1), S(-66, 14, .7), S(-62, -8, .6)], 2.0, .8, 1, 6)
 
 
+def f_soft(H):                                       # a plain fringe, lying flat, its ends a little uneven
+    for i, (a, e) in enumerate(((-47, 6), (-31, 11), (-15, 9), (1, 12), (17, 9), (32, 11), (47, 6))):
+        H.lock([S(a * .5, 76, .1), S(a * .9, 48, .75), S(a, 28, .7), S(a * 1.01, e, .5)], 2.95, .5, 0 if i % 3 else 1, 8, base=.85, bulge=.6, tip=.42, split=False)
+    for s in SIDES:
+        H.lock([S(s * 60, 50, .1), S(s * 65, 18, .6), S(s * 64, -10, .45)], 2.3, .5, 1, 6, bulge=.5, tip=.25, split=False)
+
+
+def f_side_soft(H):                                  # parted on their right and laid over to their left, close to the forehead
+    for a0, a1, a2, e, w, t in ((-26, 10, 40, 14, 3.0, 0), (-28, -4, 20, 13, 2.9, 0), (-30, -16, 1, 16, 2.6, 1), (-20, 28, 55, 6, 2.9, 0)):
+        H.lock([S(a0, 74, .1), S(a1, 50, .8), S((a1 + a2) / 2 + 4, 30, .75), S(a2, e, .5)], w, .6, t, 8, base=.85, bulge=.5, tip=.22, split=False)
+    H.lock([S(-32, 72, .1), S(-42, 46, .7), S(-50, 18, .55)], 2.7, .55, 0, 7, base=.85, bulge=.5, tip=.25, split=False)
+    for s in SIDES:
+        H.lock([S(s * 58, 50, .1), S(s * 65, 18, .6), S(s * 64, -8, .45)], 2.3, .5, 1, 6, bulge=.5, tip=.25, split=False)
+
+
+def f_open(H):                                       # parted in the middle, the forehead open, tucked away at the temples
+    for s in SIDES:
+        H.lock([S(s * 2, 80, .1), S(s * 16, 56, .8), S(s * 36, 36, .8), S(s * 54, 12, .6)], 2.9, .6, 0, 8, base=.85, bulge=.5, tip=.25, split=False)
+        H.lock([S(s * 14, 78, .1), S(s * 42, 52, .7), S(s * 62, 18, .6), S(s * 66, -10, .45)], 2.7, .55, 1, 8, base=.85, bulge=.5, tip=.25, split=False)
+
+
+def f_brushed(H):                                    # brushed off the forehead, short and flat
+    for i, a in enumerate((-44, -27, -9, 9, 27, 44)):
+        H.lock([S(a, 36, .02), S(a * .98, 46, .75), S(a * .9, 62, .7), S(a * .7, 80, .4)], 2.6, .5, i % 2, 6, base=.9, bulge=.45, tip=.3, split=False)
+    for s in SIDES:
+        H.lock([S(s * 58, 46, .1), S(s * 64, 24, .45), S(s * 65, 4, .3)], 2.1, .45, 1, 5, bulge=.5, tip=.3, split=False)
+
+
 FRINGES = {"none": f_none, "spikes": f_spikes, "frame": f_frame, "tossed": f_tossed, "level": f_level, "sidelocks": f_sidelocks,
            "one_eye": f_one_eye, "parted": f_parted, "wisps": f_wisps, "curtain": f_curtain, "swept_left": f_swept_left,
-           "swept_right": f_swept_right, "messy": f_messy, "heavy": f_heavy, "short": f_short, "strands": f_strands, "slant": f_slant}
+           "swept_right": f_swept_right, "messy": f_messy, "heavy": f_heavy, "short": f_short, "strands": f_strands, "slant": f_slant,
+           "soft": f_soft, "side_soft": f_side_soft, "open": f_open, "brushed": f_brushed}
 
 
 # ---------------------------------------------------------------------------
@@ -924,6 +953,163 @@ def s_bob(H):                                        # chin length, parted, the 
                3.0, 1.0, 1, 9, bulge=.5, base=.8, swing=.3)
     for a in (-150, -95, 95, 150):
         H.lock([S(a * .3, 88, .1), S(a, 74, .5), S(a, 50, .8)], 3.4, .8, 0, 6, tip=.4)
+
+
+# ---- the calm styles (owner, 2026-12-29: "i dont want them that spiky and extending that long up"): they lie on the head, their ends are
+# soft, nothing stands up. shards=0 keeps the thin points out, a low ridge keeps them flat.
+
+def between(angles):
+    """The directions between a row's locks: a second, darker row there closes its gaps, so that the ends read as one edge."""
+    return [(a + b) / 2 for a, b in zip(angles, angles[1:])]
+
+
+def laid(H, angles, end, part=0.0, w=3.3, t=.55, lift=.55, out=.4, tip=.42, tones=(0,), drift=0.0, seg=8, uneven=1.6, under=True):
+    """Hair laid down over the head from a parting on top (at x = part) to el `end`, side by side."""
+    if under:
+        laid(H, between(angles), end + 1.5, part, w * .92, t * .8, lift * .6, out * .5, tip, (1,), drift, seg, uneven * .5, False)
+    for i, a in enumerate(angles):
+        p = S(a, 0)
+        e = end + ((i * 5) % 3 - 1) * uneven
+        H.lock([On(part + (p[0] - part) * .12, -9.2, max(-2.6, min(3.4, p[2] * .72)), .05), S(a - drift, 54, lift), S(a, (46 + e) / 2, lift), S(a + drift, e, out)],
+               w, t, tones[i % len(tones)], seg, .5, tip, base=.85, split=False)
+
+
+def hang(H, angles, y, part=0.0, w=3.3, t=.55, lift=.6, inward=.92, tip=.42, tones=(0,), wave=0.0, uneven=.3, seg=10, z=2.7, out=0.0, under=True):
+    """Hair that hangs from the parting past the ears, down to the height y (0 = the shoulders)."""
+    if under:
+        hang(H, between(angles), y - .35, part, w * .92, t * .8, lift * .55, inward, tip, (1,), -wave, uneven * .5, seg, z - .25, out, False)
+    for i, a in enumerate(angles):
+        p = S(a, -14, lift)
+        end = y + ((i * 5) % 3 - 1) * uneven
+        back = abs((a + 180) % 360 - 180) > 100
+        low = max(p[2], z) if back else p[2]                    # behind the shoulders it has to clear the back
+        pts = [On(part + (p[0] - part) * .12, -9.2, max(-2.6, min(3.4, p[2] * .72)), .05), S(a, 50, lift), S(a, 18, lift), p]
+        steps = (1 if end < 1 else 2 if end < 5 else 3) + (2 if wave else 0)
+        for k in range(1, steps + 1):
+            f = k / steps
+            side = wave * (1 if (k + i) % 2 else -1)
+            pts.append(V(p[0] * (1 + (inward - 1) * f) + side, p[1] + (end - p[1]) * f, p[2] + (low * (1 if back else inward) - p[2]) * min(1, f * 1.4) + out * f))
+        H.lock(pts, w, t, tones[i % len(tones)], seg + steps, .5, tip, base=.85, split=False, pivot=S(a, -10, .3))
+
+
+ROUND = (62, 84, 106, 128, 150, 172, 194, 216, 238, 260, 280, 298)      # every direction but the face
+
+
+def low_nape(H, y=-2.0, w=2.7):
+    """The short hair at the back of the neck, under the rest."""
+    for i, x in enumerate((-3.9, -2.0, 0, 2.0, 3.9)):
+        H.lock([On(x, -5.6, 4.7), On(x, -3.6, 4.7, .3), On(x, y + (i % 2) * .4, 4.7, .12)], w, .5, 1, 5, bulge=.5, tip=.3, base=.9, split=False)
+
+
+@style("side_soft", 163, shards=0)
+def s_side_part(H):                                  # short, parted, laid flat
+    H.hairline(46, 10, -22)
+    low_nape(H, -1.8)
+    laid(H, ROUND, 0, -1.6)
+
+
+@style("brushed", 167, shards=0)
+def s_close_crop(H):                                 # very short all over, following the head
+    H.hairline(42, 8, -20)
+    laid(H, ROUND, 12, 0, 3.0, .4, .3, .2, .45, uneven=1)
+    laid(H, ROUND, -7, 0, 2.9, .3, .12, .1, .45, (1,), uneven=.6, under=False)
+
+
+@style("soft", 173, shards=0)
+def s_plain_short(H):                                # short and straight, falling where it wants
+    H.hairline(44, 6, -26)
+    low_nape(H, -1.4)
+    laid(H, ROUND, -2, 0, lift=.65, out=.45)
+
+
+@style("side_soft", 179, shards=0)
+def s_taper(H):                                      # flat on top, short at the sides
+    H.hairline(46, 34, 24, 1, .0, shaved=(38, 4, -22))
+    laid(H, ROUND, 10, -1.6, 3.0, .3, .15, .05, .5, (1,), uneven=.6, under=False)
+    laid(H, (52, 76, 100, 124, 150, 178, 206, 232, 256, 280, 304), 27, -1.6, 3.1, .5, .45, .2, .3, uneven=3.5)
+
+
+@style("open", 181, shards=0)
+def s_medium(H):                                     # straight, parted in the middle, to the jaw
+    H.hairline(46, -10, -34)
+    hang(H, (60, 82, 106, 131, 156, 180, 204, 229, 254, 278, 300), -.5, inward=.97)
+
+
+@style("soft", 191, shards=0)
+def s_round_bob(H):                                  # a rounded bob, its ends turned in under the jaw
+    H.hairline(44, -12, -36)
+    hang(H, (62, 85, 109, 133, 157, 180, 203, 227, 251, 275, 298), .5, t=.7, lift=.95, inward=.82, tip=.55, uneven=.1)
+
+
+@style("open", 193, shards=0)
+def s_tucked(H):                                     # to the shoulders, tucked behind the ears
+    H.hairline(47, 4, -36)
+    for s in SIDES:
+        for i, (y, y1) in enumerate(((-7.6, -4.6), (-6.6, -3.6), (-8.4, -5.6))):
+            H.lock([On(s * 2.2, -9, -3.2 + i * .9, .05), On(s * 4.7, y, -2.6 + i * .6, .5), On(s * 4.7, (y + y1) / 2 + .3, .8, .55), On(s * 4.7, y1 + .8, 3.4, .6),
+                    V(s * 4.2, .4, 4.6)], 2.4, .55, i % 2, 9, .5, .25, base=.85, split=False)
+    hang(H, (112, 134, 157, 180, 203, 226, 248), 2.4, inward=.95)
+
+
+@style("side_soft", 197, shards=0)
+def s_plain_long(H):                                 # long and smooth, down the back
+    H.hairline(46, -12, -40)
+    hang(H, (104, 126, 148, 170, 192, 214, 236, 256), 8.6, -1.4, inward=.86, uneven=.45)
+    for a in ((64, 86), (274, 296)):
+        hang(H, a, 1.8, -1.4, 3.0, inward=.95)
+
+
+@style("open", 199, shards=0)
+def s_soft_waves(H):                                 # loose waves to below the shoulders
+    H.hairline(46, -12, -38)
+    hang(H, (100, 122, 144, 168, 192, 216, 238, 260), 5.4, 0, 3.4, .7, .75, .95, .3, wave=.55, uneven=.5, seg=14)
+    for a in ((62, 84), (276, 298)):
+        hang(H, a, 2.6, 0, 3.1, .65, .8, 1.0, .3, wave=.45, seg=13)
+
+
+def combed_to(H, knot, part=0.0, w=2.7, t=.5):
+    """All of the hair combed flat from its parting to a knot low at the back."""
+    for s in SIDES:
+        for i, (a, e, a1, e1) in enumerate(((40, 52, 74, 44), (56, 34, 88, 22), (66, 14, 100, 4), (72, -6, 108, -14), (30, 70, 80, 64))):
+            H.lock([S(s * a, e, .05), S(s * a1, (e + e1) / 2 + 4, .5), S(s * (a1 + 34), e1, .6), S(s * 160, -14 + e1 * .35, .55), knot + V(s * .3, 0, -.2)], w, t, i % 2, 9, .45, .3,
+                   base=.8, split=False)
+        H.lock([On(part + s * .8, -9.2, -1.4, .05), On(part * .5 + s * 1.6, -9, 2.6, .5), On(s * 1.5, -6.4, 4.7, .6), knot + V(s * .2, -.2, -.1)], 2.9, t, 0, 9, .45, .3, base=.8, split=False)
+        H.lock([On(s * 3.4, -1.7, 4.7, .02), On(s * 1.8, -2.4, 4.7, .3), knot + V(s * .2, .3, -.3)], 2.2, .45, 1, 5, .4, .3, base=.85, split=False)
+
+
+@style("side_soft", 211, shards=0)
+def s_low_tail(H):                                   # combed smooth, a short tail at the neck
+    H.hairline(48, 2, -26, 0)
+    knot = V(0, -2.6, 5.0)
+    combed_to(H, knot, -1.2)
+    tie(H, knot + V(0, .15, .3), (0, .45, 1), .8)
+    for i, x in enumerate((-1.1, 1.1, 0, -.55, .55)):
+        H.lock([knot + V(x * .3, 0, .1), knot + V(x * .9, 1.4, 1.2), knot + V(x * 1.1, 4.0, 1.0), knot + V(x * .8, 7.0 + (i % 3) * .35, .4)], 2.3, .7, i % 2, 9, .4, .2, up=(x * .4, 0, 1),
+               base=.6, split=False, pivot=knot, swing=.8)
+
+
+@style("open", 223, shards=0)
+def s_low_bun(H):                                    # combed smooth into a small bun at the neck
+    H.hairline(48, 2, -26, 0)
+    knot = V(0, -2.7, 5.0)
+    combed_to(H, knot)
+    bun(H, knot + V(0, 0, 1.0), 1.55, 8, (0, .15, 1))
+    tie(H, knot + V(0, 0, .15), (0, .1, 1), 1.05)
+
+
+@style("soft", 227, shards=0)
+def s_low_tails(H):                                  # two short tails resting on the shoulders
+    H.hairline(48, 0, -28, 0)
+    for s in SIDES:
+        knot = V(s * 3.7, -1.3, 3.9)
+        for i, (a, e, a1, e1) in enumerate(((44, 58, 84, 48), (60, 36, 94, 24), (68, 14, 102, 2), (74, -8, 108, -14))):
+            H.lock([S(s * a, e, .05), S(s * a1, (e + e1) / 2 + 3, .55), S(s * 122, e1 * .5 - 8, .6), knot + V(0, -.2, -.1)], 2.8, .5, i % 2, 8, .45, .3, base=.8, split=False)
+        for i, (x, y) in enumerate(((.2, -8.9), (.3, -7.2), (.3, -5.2))):
+            H.lock([On(s * x, y, 4.0 + i * .3, .05), On(s * 2.4, y + 1.0, 4.7, .55), knot + V(-s * .2, -.2, 0)], 2.8, .5, (i + 1) % 2, 7, .45, .3, base=.85, split=False)
+        tie(H, knot + V(s * .1, .25, .15), (s * .3, 1, .5), .75)
+        for i, x in enumerate((-.7, .7, 0)):
+            H.lock([knot + V(x * .3, .2, .1), knot + V(x * .7 + s * .4, 1.8, .5), knot + V(x * .8 + s * .3, 3.6, .3), knot + V(x * .5 + s * .2, 5.0 + i * .3, .2)], 1.9, .7, i % 2, 8, .4, .2,
+                   up=(s * .8, 0, .6), base=.6, split=False, pivot=knot, swing=.7)
 
 
 # Retired styles: (the style, the fringe) they are drawn with now. They still load; the creator no longer lists them.

@@ -10840,5 +10840,21 @@
   "subtitles.noirm.creator.card": "Vuela una carta",
   "subtitles.noirm.creator.snip": "Tijeretazo",
   "subtitles.noirm.creator.wake": "Despiertas",
-  "creator.noirm.tool.shirt_own": "Mostrar lo que llevas puesto"
+  "creator.noirm.tool.shirt_own": "Mostrar lo que llevas puesto",
+  "creator.noirm.option.hair.side_part": "Raya al lado",
+  "creator.noirm.option.hair.plain_short": "Corto liso",
+  "creator.noirm.option.hair.close_crop": "Muy corto",
+  "creator.noirm.option.hair.taper": "Lados cortos",
+  "creator.noirm.option.hair.medium": "Hasta la mandíbula",
+  "creator.noirm.option.hair.round_bob": "Melena redonda",
+  "creator.noirm.option.hair.tucked": "Tras las orejas",
+  "creator.noirm.option.hair.plain_long": "Largo liso",
+  "creator.noirm.option.hair.soft_waves": "Ondas suaves",
+  "creator.noirm.option.hair.low_tail": "Coleta baja",
+  "creator.noirm.option.hair.low_bun": "Moño bajo",
+  "creator.noirm.option.hair.low_tails": "Dos coletas bajas",
+  "creator.noirm.option.hair_fringe.soft": "Suave",
+  "creator.noirm.option.hair_fringe.side_soft": "Suave, de lado",
+  "creator.noirm.option.hair_fringe.open": "Frente despejada",
+  "creator.noirm.option.hair_fringe.brushed": "Hacia atrás"
 }

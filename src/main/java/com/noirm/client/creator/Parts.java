@@ -171,13 +171,16 @@ final class Parts {
         };
     }
 
-    /** The options worth showing: not the retired hairstyles. */
+    /** The options worth showing: not the retired hairstyles, and the calm ones first. */
     static List<Integer> options(Slot slot) {
         List<Integer> out = new ArrayList<>();
         for (int i = 0; i < slot.size(); i++) {
             if (slot != Slot.HAIR || HairStyles.listed(slot.option(i))) {
                 out.add(i);
             }
+        }
+        if (slot == Slot.HAIR) {
+            out.sort(java.util.Comparator.comparing(i -> !HairStyles.CALM.contains(slot.option(i)))); // keeps the order within each half
         }
         return out;
     }
