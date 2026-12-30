@@ -37,7 +37,24 @@ public final class TestWorld {
     /** Chunks to force at the end of this tick (never while an entity is being added: forcing loads the chunk). */
     private static final Map<ServerLevel, Set<Long>> PENDING = new HashMap<>();
 
+    /** Sand and gravel that starts to fall higher than this over the bottom of the test world comes out of a ceiling. */
+    private static final int CEILING = 11;
+
     private TestWorld() {}
+
+    /**
+     * The arenas are cut out of real ground, deep down. Now and then that opens a pocket of gravel or sand above or beside one, and it comes
+     * down on the test below: a fighter got buried and choked in the middle of a duel ({@code shieldsBlockWhileGuarding}, one run in
+     * dozens). It never sets out.
+     */
+    @SubscribeEvent
+    public static void litterFalls(EntityJoinLevelEvent event) {
+        if (event.getEntity() instanceof net.minecraft.world.entity.item.FallingBlockEntity falling && event.getLevel() instanceof ServerLevel level
+                && isTestServer(level.getServer()) && falling.getY() > level.getMinBuildHeight() + CEILING
+                && (falling.getBlockState().is(net.minecraft.tags.BlockTags.SAND) || falling.getBlockState().is(net.minecraft.world.level.block.Blocks.GRAVEL))) {
+            event.setCanceled(true);
+        }
+    }
 
     /** Whether {@code server} is the headless game-test server (natural spawners stay quiet there). */
     public static boolean isTestServer(MinecraftServer server) {

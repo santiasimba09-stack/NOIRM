@@ -110,9 +110,12 @@ chunks to tick (the likely cause, not reproduced) and says whether the jump happ
 can grow during a fight. It now compares with the health it had as the claw wound up.
 `burningAshIgnitesTheCloud` failed once before 0.55.0: fuller message; watch it.
 
+`shieldsBlockWhileGuarding` (once on PR 64; 5 times in 900 looped runs): gravel from the ceiling the arena was cut into fell on
+the ninja and choked it. `TestWorld.litterFalls` stops such falls; it may well explain others below that lost a little health.
+
 Still not root-caused (1-2 failures each in 123 past CI runs): `aShortChargeTearsAPieceInstead` (Kamui, once on PR 49:
 "too small a vortex: they stay"), `woodCloneFanOutTrapAndStandIn` (timeout),
-`expandingCubeErasesAndHurts`, `shieldsBlockWhileGuarding`, `anOutpostsChestsHoldSupplies`, `ninjaLandsAndStandsOnWater`
+`expandingCubeErasesAndHurts`, `anOutpostsChestsHoldSupplies`, `ninjaLandsAndStandsOnWater`
 (lost 0.075 health), `woodlockingwallclosesthensplinters`, `outpostisbuilt`, `despawnrules`, `groupmatesjointhefight`,
 `wavesRollOverAndCarry`, `ninjasCastFromTheirOwnSet`, `heavyHitsSplatAgainstWalls`, `badlyHurtLeaveATrail`,
 `wardsCoverTheHiddenVillage`.
