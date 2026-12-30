@@ -2,7 +2,20 @@
 
 Newest first. One entry per working session or PR.
 
-## Unreleased (branch `claude/project-thread-5to2jb`)
+## 2026-12-30 — Speed, fights that stay above ground, running like a ninja (= v0.61.0) (branch `claude/project-thread-5to2jb`; protocol 76)
+
+The first of three Senrigan releases, from the owner's 135 answers. As built: `WAVE_SENRIGAN_1.md`.
+
+- **Fights stay above ground.** Holes are wide, never deep: 2 blocks, 4 for the strongest blows, however long you fight. Cracks, raised slabs, furrows and flying rubble by kind of jutsu.
+- **Scars stay,** in the wild, in villages and in your own builds. Grass covers them after some days. `world.scarsStay = false` brings the old regrowth back.
+- **Run like a ninja:** hold sprint for two seconds. Jumps land on the next branch, roof or ledge. Your crew, hounds and toads keep up. Strong ninja cross from Leaf to Sand in 10 to 12 minutes.
+- **No more freezes** when a character is born (4 s before) or when something asks for land that isn't made yet (36 places). New land is made in about 30 % less time.
+- **A new world opens in 8 s instead of 37** on the test machine: only the nearest land is waited for.
+- **Ninja far away are drawn simply** (70 % fewer corners, half the time; never within 24 blocks), nobody is drawn behind walls, chimney smoke is one light column you can see from afar.
+- **When a big fight pulls the game under 60 frames,** far detail gives way first, then far sparks, then rubble. Never your jutsu, never the number of ninja.
+- **`/noirm speed`:** what is slow right now in plain words, what helps, four levels, and a 30 second test that picks yours.
+- Few frames in the background, the five-minute save without a stop, experience in clumps. Each steps back when the mod that does the same is installed, and the title screen says which can go.
+- **Fixed:** floating debris round a Rinnegan and the strange visitors of tired eyes hardly ever appeared (they looked for the ground at the bottom of the world).
 
 - **Fixed:** a beaten ninja with a Mangekyō or a Rinnegan of their own kept their own eyes when you raised them as one of your six bodies. They now look
   through yours (`MangekyoNpcs.apply`, `RinneNpcs.apply`). The test `sixWhoFellStandUpWithYourEyes` failed now and then because of it, and now always has one of each.
