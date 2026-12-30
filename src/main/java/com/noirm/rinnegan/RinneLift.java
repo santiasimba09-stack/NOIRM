@@ -4,6 +4,7 @@ import com.noirm.Noirm;
 import com.noirm.sound.NoirmSounds;
 import com.noirm.vfx.Vfx;
 import com.noirm.world.Destruction;
+import com.noirm.world.Land;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -96,7 +97,7 @@ final class RinneLift {
                     continue;
                 }
                 int x = Mth.floor(at.x) + dx, z = Mth.floor(at.z) + dz;
-                if (!level.hasChunk(x >> 4, z >> 4)) {
+                if (!Land.chunkReady(level, x >> 4, z >> 4)) {
                     continue;
                 }
                 BlockPos top = new BlockPos(x, level.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z) - 1, z);
@@ -175,7 +176,7 @@ final class RinneLift {
         for (int i = 0; i < 6; i++) {
             float a = random.nextFloat() * Mth.TWO_PI, d = NEAR + (FAR - NEAR) * Mth.sqrt(random.nextFloat());
             int x = Mth.floor(at.x + Mth.cos(a) * d), z = Mth.floor(at.z + Mth.sin(a) * d);
-            if (!level.hasChunk(x >> 4, z >> 4)) {
+            if (!Land.chunkReady(level, x >> 4, z >> 4)) {
                 continue;
             }
             BlockPos p = new BlockPos(x, level.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z) - 1, z);
@@ -191,7 +192,7 @@ final class RinneLift {
     private void ground(float share) {
         float a = random.nextFloat() * Mth.TWO_PI, d = NEAR + (FAR * 0.7f - NEAR) * random.nextFloat();
         int x = Mth.floor(at.x + Mth.cos(a) * d), z = Mth.floor(at.z + Mth.sin(a) * d);
-        if (!level.hasChunk(x >> 4, z >> 4)) {
+        if (!Land.chunkReady(level, x >> 4, z >> 4)) {
             return;
         }
         BlockPos top = new BlockPos(x, level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z) - 1, z);

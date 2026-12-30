@@ -4,6 +4,7 @@ import com.noirm.Noirm;
 import com.noirm.config.NoirmConfig;
 import com.noirm.entity.SparringNinja;
 import com.noirm.gametest.TestWorld;
+import com.noirm.world.Land;
 import com.noirm.world.village.BuiltVillages;
 import com.noirm.world.village.VillageAtmosphere;
 import com.noirm.world.village.VillageKind;
@@ -92,7 +93,7 @@ public final class VillageAwe {
     }
 
     static Village at(ServerLevel level, BlockPos pos) {
-        if (!level.isLoaded(pos)) {
+        if (!Land.ready(level, pos)) {
             return null;
         }
         BuiltVillages.Entry built = BuiltVillages.of(level).at(pos);
@@ -169,7 +170,7 @@ public final class VillageAwe {
                 for (int deep = 2; deep >= -6; deep--) {
                     int d = sign * ((int) Math.round(run) + deep);
                     BlockPos at = alongX ? c.offset(o, 0, d) : c.offset(d, 0, o);
-                    if (!level.isLoaded(at)) {
+                    if (!Land.ready(level, at)) {
                         continue;
                     }
                     Gate gate = gate(level, at, alongX);
@@ -257,7 +258,7 @@ public final class VillageAwe {
         RinneWorld world = RinneWorld.of(level.getServer());
         boolean any = false;
         for (BlockPos p : List.copyOf(world.shut)) {
-            if (level.isLoaded(p)) {
+            if (Land.ready(level, p)) {
                 if (isDoor(level.getBlockState(p))) {
                     level.setBlock(p, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
                     if (!any) {

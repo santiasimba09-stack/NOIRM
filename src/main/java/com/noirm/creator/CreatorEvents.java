@@ -59,7 +59,10 @@ public final class CreatorEvents {
         if (event.phase != TickEvent.Phase.END || !(event.player instanceof ServerPlayer player)) {
             return;
         }
-        CharacterCreator.data(player).ifPresent(creator -> CharacterCreator.enforceHold(player, creator));
+        CharacterCreator.data(player).ifPresent(creator -> {
+            CharacterCreator.enforceHold(player, creator);
+            com.noirm.living.origin.Birthplace.tick(player, creator); // the land they'll wake up in, made ready meanwhile
+        });
         if ((player.tickCount + player.getId()) % 100 == 0) {
             ShinobiCapability.get(player).ifPresent(data -> {
                 HairGrowth.tick(player, data);

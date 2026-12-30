@@ -5,6 +5,7 @@ import com.noirm.entity.SparringNinja;
 import com.noirm.entity.VillageMerchant;
 import com.noirm.player.ShinobiCapability;
 import com.noirm.registry.NoirmEntities;
+import com.noirm.world.Land;
 import com.noirm.world.wild.WildSpawner;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -278,7 +279,7 @@ public final class Missions {
     }
 
     static int surfaceY(ServerLevel level, int x, int z, int fallback) {
-        return level.hasChunkAt(new BlockPos(x, 0, z)) ? level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z) : fallback;
+        return Land.ready(level, new BlockPos(x, 0, z)) ? level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z) : fallback;
     }
 
     static BlockPos ground(ServerLevel level, BlockPos pos) {
@@ -601,13 +602,13 @@ public final class Missions {
         BlockPos spot = null;
         for (int i = 0; i < 12 && spot == null; i++) {
             BlockPos p = max <= 0 ? near : place(level, near, random, min, max);
-            if (level.hasChunkAt(p) && WildSpawner.standable(level, p)) {
+            if (Land.ready(level, p) && WildSpawner.standable(level, p)) {
                 spot = p;
             }
         }
         for (int i = 0; i < 24 && spot == null; i++) {
             BlockPos p = place(level, near, random, 2, Math.max(16, max * 3)); // out at sea or on a cliff: the nearest dry ground
-            if (level.hasChunkAt(p) && WildSpawner.standable(level, p)) {
+            if (Land.ready(level, p) && WildSpawner.standable(level, p)) {
                 spot = p;
             }
         }

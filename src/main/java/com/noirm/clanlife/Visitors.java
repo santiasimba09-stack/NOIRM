@@ -14,6 +14,7 @@ import com.noirm.living.history.NamedUchiha;
 import com.noirm.living.news.NewsTier;
 import com.noirm.living.news.WorldNews;
 import com.noirm.network.NoirmNetwork;
+import com.noirm.world.Land;
 import java.util.HashMap;
 import java.util.Map;
 import net.minecraft.core.BlockPos;
@@ -179,7 +180,7 @@ public final class Visitors {
         BlockPos base = BlockPos.containing(at);
         for (int dy : new int[] {0, 1, -1, 2, -2, 3, -3}) {
             BlockPos p = base.above(dy);
-            if (level.isLoaded(p) && level.getBlockState(p.below()).isFaceSturdy(level, p.below(), net.minecraft.core.Direction.UP) && level.getBlockState(p).getCollisionShape(level, p).isEmpty()
+            if (Land.ready(level, p) && level.getBlockState(p.below()).isFaceSturdy(level, p.below(), net.minecraft.core.Direction.UP) && level.getBlockState(p).getCollisionShape(level, p).isEmpty()
                     && level.getBlockState(p.above()).getCollisionShape(level, p.above()).isEmpty() && level.getFluidState(p).isEmpty()) {
                 return new Vec3(at.x, p.getY(), at.z);
             }

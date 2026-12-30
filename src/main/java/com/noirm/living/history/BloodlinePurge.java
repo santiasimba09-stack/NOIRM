@@ -5,6 +5,7 @@ import com.noirm.economy.Ryo;
 import com.noirm.living.LivingData;
 import com.noirm.living.news.NewsTier;
 import com.noirm.living.news.WorldNews;
+import com.noirm.world.Land;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -37,7 +38,7 @@ public final class BloodlinePurge {
     /** Puts camp {@code camp}'s refugees into the world (huddled around a campfire). Returns them. */
     public static List<Villager> spawnCamp(ServerLevel level, WorldHistory.Camp camp) {
         List<Villager> out = new ArrayList<>();
-        if (!level.hasChunkAt(camp.pos) || camp.left <= 0) {
+        if (!Land.ready(level, camp.pos) || camp.left <= 0) {
             return out;
         }
         return spawnCamp(level, camp, level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, camp.pos));

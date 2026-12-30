@@ -5,6 +5,7 @@ import com.noirm.entity.SparringNinja;
 import com.noirm.gametest.TestWorld;
 import com.noirm.player.ShinobiCapability;
 import com.noirm.registry.NoirmBlocks;
+import com.noirm.world.Land;
 import com.noirm.world.village.VillagePalette;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -137,7 +138,7 @@ public final class RinneShrine extends SavedData {
     }
 
     private static boolean stands(ServerLevel level, Shrine one) {
-        return !level.isLoaded(one.at) || level.getBlockState(one.at.above(2)).is(NoirmBlocks.WHEEL_PLAQUE.get());
+        return !Land.ready(level, one.at) || level.getBlockState(one.at.above(2)).is(NoirmBlocks.WHEEL_PLAQUE.get());
     }
 
     // ---------------------------------------------------------------- where
@@ -148,7 +149,7 @@ public final class RinneShrine extends SavedData {
         for (int i = 0; i < SPOTS; i++) { // the nearest one there is; if the whole village is built over, right outside its wall
             double far = 7 + 125.0 * i / SPOTS, a = random.nextDouble() * Math.PI * 2;
             BlockPos column = BlockPos.containing(player.getX() + Math.cos(a) * far, 0, player.getZ() + Math.sin(a) * far);
-            if (Math.sqrt(column.atY(village.centre().getY()).distSqr(village.centre())) > village.wall() + (i > SPOTS / 2 ? 26 : -6) || !level.isLoaded(column)) {
+            if (Math.sqrt(column.atY(village.centre().getY()).distSqr(village.centre())) > village.wall() + (i > SPOTS / 2 ? 26 : -6) || !Land.ready(level, column)) {
                 continue;
             }
             BlockPos top = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, column).below();
@@ -205,7 +206,7 @@ public final class RinneShrine extends SavedData {
 
     /** Everything up to its stage; whatever stood in that place before (its own last stage) goes. */
     private static void build(ServerLevel level, Shrine one) {
-        if (!level.isLoaded(one.at)) {
+        if (!Land.ready(level, one.at)) {
             return;
         }
         Draw draw = new Draw(level, one);

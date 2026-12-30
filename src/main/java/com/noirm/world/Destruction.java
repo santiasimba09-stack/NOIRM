@@ -364,12 +364,12 @@ public final class Destruction {
         for (int i = 0; i < RIMS_PER_TICK && !RIMS.isEmpty(); i++) {
             net.minecraft.core.GlobalPos rim = RIMS.poll();
             ServerLevel level = server.getLevel(rim.dimension());
-            if (level == null || !level.isLoaded(rim.pos()) || !level.getBlockState(rim.pos()).isAir()) {
+            if (level == null || !Land.ready(level, rim.pos()) || !level.getBlockState(rim.pos()).isAir()) {
                 continue;
             }
             for (net.minecraft.core.Direction side : net.minecraft.core.Direction.values()) {
                 BlockPos next = rim.pos().relative(side);
-                if (level.isLoaded(next) && !level.getBlockState(next).isAir()) {
+                if (Land.ready(level, next) && !level.getBlockState(next).isAir()) {
                     level.neighborShapeChanged(side.getOpposite(), air, next, rim.pos(), Block.UPDATE_ALL | Block.UPDATE_SUPPRESS_DROPS, 64);
                     level.neighborChanged(next, Blocks.AIR, rim.pos());
                 }
@@ -627,7 +627,7 @@ public final class Destruction {
 
     /** Is somebody in the way, or at the bottom of the hole this block would close? They wait for them to leave; after a while they are lifted out. */
     private static boolean occupied(ServerLevel level, Change change) {
-        if (!level.isLoaded(change.pos()) || !change.original().isSuffocating(level, change.pos())) {
+        if (!Land.ready(level, change.pos()) || !change.original().isSuffocating(level, change.pos())) {
             return false;
         }
         BlockPos pos = change.pos();

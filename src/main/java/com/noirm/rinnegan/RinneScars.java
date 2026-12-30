@@ -2,6 +2,7 @@ package com.noirm.rinnegan;
 
 import com.noirm.Noirm;
 import com.noirm.player.ShinobiCapability;
+import com.noirm.world.Land;
 import com.noirm.world.village.Settlers;
 import com.noirm.world.village.VillageLoot;
 import com.noirm.world.village.VillagePalette;
@@ -332,7 +333,7 @@ public final class RinneScars extends SavedData {
                 }
             }
         } else if (age >= SMOKES && !scar.embers.isEmpty()) { // it has gone cold
-            if (scar.embers.removeIf(at -> level.isLoaded(at) && cools(level, at))) {
+            if (scar.embers.removeIf(at -> Land.ready(level, at) && cools(level, at))) {
                 setDirty();
             }
         }
@@ -381,7 +382,7 @@ public final class RinneScars extends SavedData {
                 return;
             }
             int x = cx - r + scar.cursor % wide, z = cz - r + scar.cursor / wide;
-            if (level.hasChunk(x >> 4, z >> 4)) {
+            if (Land.chunkReady(level, x >> 4, z >> 4)) {
                 column(level, scar, x, z);
             }
         }
@@ -458,7 +459,7 @@ public final class RinneScars extends SavedData {
         if (scar.passed >= TENTS && !scar.tents) {
             for (int i = 0; i < 60 && !scar.tents; i++) {
                 BlockPos at = beside(scar, random, 1.24f + 0.3f * random.nextFloat());
-                scar.tents = level.hasChunk(at.getX() >> 4, at.getZ() >> 4) && Settlers.camp(level, at, scar.palette, random) > 0;
+                scar.tents = Land.chunkReady(level, at.getX() >> 4, at.getZ() >> 4) && Settlers.camp(level, at, scar.palette, random) > 0;
             }
         } else if (scar.passed >= HOUSES && scar.tents && !scar.houses) {
             int stand = 0;
@@ -466,7 +467,7 @@ public final class RinneScars extends SavedData {
                 BlockPos at = beside(scar, random, 1.26f + 0.34f * random.nextFloat());
                 double dx = scar.at.x - at.getX(), dz = scar.at.z - at.getZ();
                 Direction front = Math.abs(dx) > Math.abs(dz) ? dx > 0 ? Direction.EAST : Direction.WEST : dz > 0 ? Direction.SOUTH : Direction.NORTH;
-                if (level.hasChunk(at.getX() >> 4, at.getZ() >> 4) && Settlers.house(level, at, front, scar.palette, random)) {
+                if (Land.chunkReady(level, at.getX() >> 4, at.getZ() >> 4) && Settlers.house(level, at, front, scar.palette, random)) {
                     stand++;
                 }
             }

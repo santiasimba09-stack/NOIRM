@@ -9,6 +9,7 @@ import com.noirm.player.ShinobiCapability;
 import com.noirm.player.ShinobiData;
 import com.noirm.traits.Perk;
 import com.noirm.traits.Perks;
+import com.noirm.world.Land;
 import com.noirm.world.wild.Encounters;
 import com.noirm.world.wild.WildSpawner;
 import net.minecraft.ChatFormatting;
@@ -525,7 +526,7 @@ public final class HunterSquads {
         double r = RING_MIN + random.nextDouble() * (RING_MAX - RING_MIN);
         int x = centre.getX() + (int) Math.round(Math.cos(angle) * r), z = centre.getZ() + (int) Math.round(Math.sin(angle) * r);
         BlockPos column = new BlockPos(x, centre.getY(), z);
-        if (level.hasChunkAt(column)) {
+        if (Land.ready(level, column)) {
             BlockPos top = new BlockPos(x, level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z), z);
             if (Math.abs(top.getY() - centre.getY()) <= 8 && WildSpawner.standable(level, top)) {
                 return top;

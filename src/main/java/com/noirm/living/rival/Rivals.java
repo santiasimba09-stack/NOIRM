@@ -21,6 +21,7 @@ import com.noirm.master.MasterWorld;
 import com.noirm.registry.NoirmEntities;
 import com.noirm.weapon.MistBladeItem;
 import com.noirm.weapon.MistBlades;
+import com.noirm.world.Land;
 import com.noirm.world.wild.WildSpawner;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -306,7 +307,7 @@ public final class Rivals {
             int d = LivingData.integer("rival.show_up_min_distance", 18)
                     + player.getRandom().nextInt(Math.max(1, LivingData.integer("rival.show_up_max_distance", 28) - LivingData.integer("rival.show_up_min_distance", 18)));
             BlockPos at = player.blockPosition().offset((int) (Math.cos(a) * d), 0, (int) (Math.sin(a) * d));
-            if (level.hasChunkAt(at) && spawn(level, player, at) != null) {
+            if (Land.ready(level, at) && spawn(level, player, at) != null) {
                 r.showUp = false;
                 book.setDirty();
             }

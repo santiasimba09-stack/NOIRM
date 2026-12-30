@@ -27,7 +27,7 @@ public final class Causes {
             {"net.minecraft.world.level.pathfinder", "paths"}, {"net.minecraft.world.level.lighting", "light"},
             {"net.minecraft.server.level.ServerChunkCache", "waiting_land"}, {"net.minecraft.server.packs", "loading"},
             {"net.minecraft.client.renderer.chunk", "land_draw"}, {"me.jellysquid", "land_draw"}, {"org.embeddedt", "land_draw"},
-            {"net.irisshaders", "shaders"}, {"net.coderbot", "shaders"}, {"net.minecraft.client.particle", "particles"},
+            {"org.lwjgl.glfw", "graphics"}, {"net.irisshaders", "shaders"}, {"net.coderbot", "shaders"}, {"net.minecraft.client.particle", "particles"},
             {"net.minecraft.client.renderer.entity", "mob_draw"}, {"net.minecraft.client.renderer.blockentity", "mob_draw"},
             {"net.minecraft.client.renderer.texture", "textures"}, {"net.minecraft.client.gui", "hud"},
             {"net.minecraft.world.entity", "mobs"}, {"net.minecraft.world.level.block.entity", "machines"}};
@@ -92,7 +92,7 @@ public final class Causes {
                 Class<?> type = Class.forName(name, false, Causes.class.getClassLoader());
                 String module = type.getModule().getName();
                 if (module != null) {
-                    return ModList.get().getModContainerById(module).map(c -> c.getModInfo().getDisplayName()).orElse(module);
+                    return ModList.get().getModContainerById(module).map(c -> c.getModInfo().getDisplayName()).orElse("");
                 }
             } catch (ClassNotFoundException | LinkageError e) {
                 // a class from somewhere else: no name for it

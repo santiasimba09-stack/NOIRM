@@ -2,6 +2,7 @@ package com.noirm.world.ground;
 
 import com.noirm.Noirm;
 import com.noirm.config.NoirmConfig;
+import com.noirm.world.Land;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
@@ -127,7 +128,7 @@ public final class GroundMemory extends SavedData {
         long[] keys = memory.chunks.keySet().toLongArray();
         for (int tries = 0; tries < 6; tries++) { // one or two chunks every two seconds: nobody is waiting for it
             ChunkPos pos = new ChunkPos(keys[level.random.nextInt(keys.length)]);
-            if (level.hasChunk(pos.x - 1, pos.z - 1) && level.hasChunk(pos.x + 1, pos.z + 1) && level.hasChunk(pos.x, pos.z)
+            if (Land.chunkReady(level, pos.x - 1, pos.z - 1) && Land.chunkReady(level, pos.x + 1, pos.z + 1) && Land.chunkReady(level, pos.x, pos.z)
                     && level.getNearestPlayer(pos.getMiddleBlockX(), level.getSeaLevel(), pos.getMiddleBlockZ(), -1, false) != null
                     && nobodyNear(level, pos) && memory.age(level, pos, level.getGameTime())) {
                 return;

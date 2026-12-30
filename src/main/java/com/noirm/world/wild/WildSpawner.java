@@ -8,6 +8,7 @@ import com.noirm.gear.ClanOutfits;
 import com.noirm.gear.NoirmGear;
 import com.noirm.player.ShinobiData;
 import com.noirm.registry.NoirmEntities;
+import com.noirm.world.Land;
 import com.noirm.world.village.BuiltVillages;
 import com.noirm.world.village.VillageAtmosphere;
 import com.noirm.world.village.VillagePalette;
@@ -308,7 +309,7 @@ public final class WildSpawner {
             int x = origin.getX() + (int) Math.round(Math.cos(angle) * distance);
             int z = origin.getZ() + (int) Math.round(Math.sin(angle) * distance);
             BlockPos column = new BlockPos(x, origin.getY(), z);
-            if (!level.hasChunkAt(column) || !level.isPositionEntityTicking(column)) {
+            if (!Land.ready(level, column) || !level.isPositionEntityTicking(column)) {
                 continue;
             }
             BlockPos pos = new BlockPos(x, level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z), z);
@@ -324,7 +325,7 @@ public final class WildSpawner {
      * nothing but sky (or leaves) above (so not in a cave), and not in or next to a village.
      */
     public static boolean isGoodSpot(ServerLevel level, BlockPos pos) {
-        if (!level.hasChunkAt(pos) || pos.getY() <= level.getMinBuildHeight() + 1 || pos.getY() >= level.getMaxBuildHeight() - 2) {
+        if (!Land.ready(level, pos) || pos.getY() <= level.getMinBuildHeight() + 1 || pos.getY() >= level.getMaxBuildHeight() - 2) {
             return false;
         }
         if (!standable(level, pos)) {
@@ -360,7 +361,7 @@ public final class WildSpawner {
             if (built.at(p) != null) {
                 return true;
             }
-            if (level.hasChunkAt(p) && VillageAtmosphere.startAt(level, p).isValid()) {
+            if (Land.ready(level, p) && VillageAtmosphere.startAt(level, p).isValid()) {
                 return true;
             }
         }
@@ -453,7 +454,7 @@ public final class WildSpawner {
             }
             for (int dy = 1; dy >= -2; dy--) {
                 BlockPos pos = new BlockPos(x, spot.getY() + dy, z);
-                if (level.hasChunkAt(pos) && standable(level, pos)) {
+                if (Land.ready(level, pos) && standable(level, pos)) {
                     return pos;
                 }
             }

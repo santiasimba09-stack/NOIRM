@@ -9,6 +9,7 @@ import com.noirm.heart.Heart;
 import com.noirm.heart.Standing;
 import com.noirm.living.Lineage;
 import com.noirm.vfx.Vfx;
+import com.noirm.world.Land;
 import com.noirm.world.village.BuiltVillages;
 import java.util.ArrayList;
 import java.util.List;
@@ -183,7 +184,7 @@ public final class Arrests {
         BlockPos at = new BlockPos(job.getInt("X"), player.getBlockY(), job.getInt("Z"));
         int far = distance(player.blockPosition(), job);
         SparringNinja body = job.hasUUID("Body") && level.getEntity(job.getUUID("Body")) instanceof SparringNinja n ? n : null;
-        if (body == null && !job.getBoolean("Out") && far < 56 && level.hasChunkAt(at)) {
+        if (body == null && !job.getBoolean("Out") && far < 56 && Land.ready(level, at)) {
             BlockPos ground = ClanPeople.surface(level, at);
             SparringNinja n = ground == null ? null : ClanPeople.make(level, null, ground, job.getFloat("Strength"));
             if (n != null) {

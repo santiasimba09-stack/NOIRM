@@ -8,6 +8,7 @@ import com.noirm.entity.SparringNinja;
 import com.noirm.gear.ClanOutfits;
 import com.noirm.mission.PlayerRank;
 import com.noirm.registry.NoirmEntities;
+import com.noirm.world.Land;
 import com.noirm.world.wild.Encounters;
 import com.noirm.world.wild.WildNinjas;
 import com.noirm.world.wild.WildSpawner;
@@ -251,7 +252,7 @@ public final class BingoEvents {
             int x = near.getX() + (i == 0 ? 0 : random.nextInt(17) - 8);
             int z = near.getZ() + (i == 0 ? 0 : random.nextInt(17) - 8);
             BlockPos column = new BlockPos(x, near.getY(), z);
-            if (!level.hasChunkAt(column)) {
+            if (!Land.ready(level, column)) {
                 continue;
             }
             BlockPos top = new BlockPos(x, level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z), z);

@@ -3,6 +3,7 @@ package com.noirm.rinnegan;
 import com.noirm.world.Destruction;
 import com.noirm.world.village.VillageLoot;
 import com.noirm.vfx.Vfx;
+import com.noirm.world.Land;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.BlockParticleOption;
@@ -140,7 +141,7 @@ final class RinneRuins {
         int dx = Math.round(Mth.cos(a) * 100), dz = Math.round(Mth.sin(a) * 100);
         float d = crater.edge(dx, dz) * u;
         int x = Mth.floor(at.x + Mth.cos(a) * d), z = Mth.floor(at.z + Mth.sin(a) * d);
-        return level.hasChunk(x >> 4, z >> 4) ? new BlockPos(x, GroundWave.soil(level, x, z), z) : null;
+        return Land.chunkReady(level, x >> 4, z >> 4) ? new BlockPos(x, GroundWave.soil(level, x, z), z) : null;
     }
 
     private void lie(Trunk trunk) {

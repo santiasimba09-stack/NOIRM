@@ -55,19 +55,29 @@ public final class Places {
         return from;
     }
 
-    /** The highest of a few spots 300–900 blocks out (loads their chunks: called once per character). */
+    /** The highest of a few spots 300–900 blocks out (asked of the world's plan: no land is made for it). */
     static BlockPos mountain(ServerLevel level, RandomSource r) {
         BlockPos best = null;
         int bestY = Integer.MIN_VALUE;
         for (int i = 0; i < 6; i++) {
             BlockPos p = BingoBook.pickArea(level, r, 300, 900);
-            int y = ground(level, p).getY();
+            int y = planned(level, p.getX(), p.getZ());
             if (y > bestY) {
                 bestY = y;
                 best = new BlockPos(p.getX(), y, p.getZ());
             }
         }
         return best;
+    }
+
+    /** About how high the land will be at (x, z), without making it. */
+    static int planned(ServerLevel level, int x, int z) {
+        LandMap map = LandMap.forLevelSeed(level.getSeed());
+        if (map != null) {
+            return (int) map.column(x, z).height;
+        }
+        return level.getChunkSource().getGenerator().getBaseHeight(x, z, net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE_WG,
+                level, level.getChunkSource().randomState());
     }
 
     /**

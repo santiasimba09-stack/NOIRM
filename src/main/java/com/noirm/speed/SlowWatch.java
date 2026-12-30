@@ -36,19 +36,26 @@ public final class SlowWatch {
 
     private final boolean world;
     private volatile Thread watched;
-    private volatile long began;
+    /** When this step began, and when it was seen to be done and only waiting for the next (0: not seen). */
+    private volatile long began, rested;
     private final Map<String, Integer> seen = new HashMap<>();
     private final Map<String, String> wheres = new HashMap<>();
     private int looks;
-    private long lastLog;
+    private long lastLog, cleaning;
+    /** What a step takes on this computer, in ms (a slow computer's every frame isn't news). */
+    private float usual = 20f;
 
     private SlowWatch(boolean world) {
         this.world = world;
     }
 
-    /** The watched thread starts a tick or a frame. */
-    public void begin() {
+    /** The watched thread starts its next tick or frame: the last one is over. Called every time. */
+    public void step() {
+        if (began != 0) {
+            end();
+        }
         watched = Thread.currentThread();
+        rested = 0;
         began = System.nanoTime();
         if (looker == null) {
             start();
@@ -64,22 +71,34 @@ public final class SlowWatch {
         }
     }
 
-    /** It is done. */
-    public void end() {
-        long start = began;
+    private void end() {
+        long start = began, done = rested == 0 ? System.nanoTime() : rested;
         began = 0;
-        if (start == 0) {
+        int ms = (int) ((done - start) / 1_000_000);
+        boolean late = ms >= Math.max(LATE, usual * 2.5f);
+        usual += (Math.min(ms, 400) - usual) * (late ? 0.01f : 0.05f);
+        if (ms < LATE - LOOK_EVERY * 2) {
             return;
         }
-        int ms = (int) ((System.nanoTime() - start) / 1_000_000);
-        if (ms < LATE) {
+        long cleaned = cleaningTime();
+        float memory = cleaning == 0 ? 0f : Math.min(1f, (cleaned - cleaning) / (float) Math.max(1, ms)); // the game stands still while Java tidies its memory
+        cleaning = cleaned;
+        if (!late) {
+            synchronized (seen) {
+                seen.clear();
+                wheres.clear();
+                looks = 0;
+            }
             return;
         }
         Moment moment;
         synchronized (seen) {
             int total = Math.max(1, looks);
             List<Cause> causes = new ArrayList<>();
-            seen.forEach((key, count) -> causes.add(new Cause(key, wheres.getOrDefault(key, ""), count / (float) total)));
+            seen.forEach((key, count) -> causes.add(new Cause(key, wheres.getOrDefault(key, ""), count / (float) total * (1f - memory))));
+            if (memory > 0.05f) {
+                causes.add(new Cause("memory", "", memory));
+            }
             causes.sort(Comparator.comparingDouble(Cause::share).reversed());
             moment = new Moment(System.currentTimeMillis(), ms, world, List.copyOf(causes.subList(0, Math.min(4, causes.size()))));
             seen.clear();
@@ -97,12 +116,22 @@ public final class SlowWatch {
             }
         }
         long now = System.nanoTime();
-        if (ms >= WORTH_LOGGING && now - lastLog > 3_000_000_000L) {
+        boolean waits = world && moment.causes().get(0).where().contains("waiting_land"); // (each of these can be fixed: tell them all)
+        if ((ms >= WORTH_LOGGING || waits && ms >= 120) && now - lastLog > 3_000_000_000L) {
             lastLog = now;
             StringBuilder text = new StringBuilder();
             moment.causes().forEach(c -> text.append(text.isEmpty() ? "" : ", ").append(Math.round(c.share() * 100)).append("% ").append(c.key()).append(" (").append(c.where()).append(')'));
             Noirm.LOGGER.info("Slow {}: {} ms: {}", world ? "tick" : "frame", ms, text);
         }
+    }
+
+    /** Ms Java has spent tidying the memory since the game started. */
+    private static long cleaningTime() {
+        long sum = 0;
+        for (var bean : java.lang.management.ManagementFactory.getGarbageCollectorMXBeans()) {
+            sum += Math.max(0, bean.getCollectionTime());
+        }
+        return sum;
     }
 
     /** The slow moments of this game, newest first. */
@@ -137,11 +166,17 @@ public final class SlowWatch {
     private void glance() {
         long start = began;
         Thread thread = watched;
-        if (start == 0 || thread == null || System.nanoTime() - start < LATE * 1_000_000L) {
+        if (start == 0 || rested != 0 || thread == null || System.nanoTime() - start < LATE * 1_000_000L) {
             return;
         }
         StackTraceElement[] stack = thread.getStackTrace();
         if (stack.length == 0 || began != start) {
+            return;
+        }
+        if (resting(stack)) {
+            if (rested == 0) {
+                rested = System.nanoTime();
+            }
             return;
         }
         String[] cause = Causes.of(stack);
@@ -152,19 +187,36 @@ public final class SlowWatch {
         }
     }
 
+    /** Only waiting for its next turn (or for the frame limit): nothing slow about that. */
+    private static boolean resting(StackTraceElement[] stack) {
+        for (StackTraceElement frame : stack) {
+            String name = frame.getClassName();
+            if (name.startsWith("java.") || name.startsWith("jdk.") || name.equals("net.minecraft.util.thread.BlockableEventLoop")
+                    || name.equals("net.minecraft.util.thread.ReentrantBlockableEventLoop")) {
+                continue;
+            }
+            if (name.equals("org.lwjgl.glfw.GLFW")) {
+                return frame.getMethodName().startsWith("glfwWaitEvents");
+            }
+            return name.equals("net.minecraft.server.MinecraftServer") && stack[0].getMethodName().startsWith("park");
+        }
+        return false;
+    }
+
     // ---------------------------------------------------------------- the world's ticks
 
+    /** From one tick's start to the next: what happens between ticks (land being finished) counts too. */
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void slowTickBegins(TickEvent.ServerTickEvent event) {
         if (event.phase == TickEvent.Phase.START) {
-            WORLD.begin();
+            WORLD.step();
         }
     }
 
-    @SubscribeEvent(priority = EventPriority.LOWEST)
-    public static void slowTickEnds(TickEvent.ServerTickEvent event) {
-        if (event.phase == TickEvent.Phase.END) {
-            WORLD.end();
+    @SubscribeEvent(priority = EventPriority.HIGHEST)
+    public static void slowFrameBegins(TickEvent.RenderTickEvent event) {
+        if (event.phase == TickEvent.Phase.START) {
+            PICTURE.step();
         }
     }
 

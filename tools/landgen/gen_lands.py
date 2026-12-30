@@ -121,9 +121,11 @@ WATER_OK = {"type": "minecraft:water", "offset": -1, "surface_depth_multiplier":
 UNDER_WATER = nott(WATER_OK)
 ours = seq(
     # Wind: canyon walls in bands of coloured stone, red sand on the floors.
-    cond(biome_is("wind_canyons"), seq(
-        cond(floor(0, False), cond(nott(STEEP), block("minecraft:red_sand"))),
-        cond(above(62), {"type": "minecraft:bandlands"}))),
+    cond(floor(0, False), cond(biome_is("wind_canyons"), cond(nott(STEEP), block("minecraft:red_sand")))),
+    cond(above(62), cond(biome_is("wind_canyons"), {"type": "minecraft:bandlands"})),
+    # Everything else only touches the top. The rules are asked for every block of stone, and "which biome is this?" is by far
+    # the dearest question: asked behind the cheap one ("am I near the surface?") land is made about a third faster, block for block the same.
+    cond(floor(8), seq(
     cond(biome_is("wind_dunes"), seq(
         cond(floor(2), block("minecraft:sand")),
         cond(floor(8), block("minecraft:sandstone")))),
@@ -163,6 +165,7 @@ ours = seq(
     cond(biome_is("fire_forest", "fire_giant_grove"), cond(floor(0, False), cond(WATER_OK, seq(
         cond(nott(above(66)), cond(noise(-0.4, 2.0), block("minecraft:moss_block"))),
         cond(biome_is("fire_giant_grove"), cond(noise(0.3, 2.0), block("minecraft:podzol"))))))),
+    )),
 )
 settings["surface_rule"] = seq(ours, settings["surface_rule"])
 write("noirm/worldgen/noise_settings/lands.json", settings)

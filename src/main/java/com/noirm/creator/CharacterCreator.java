@@ -85,7 +85,8 @@ public final class CharacterCreator {
 
     /** Held players can't move, be hurt or act. Safe to call for any entity, on either side. */
     public static boolean isHeld(Entity entity) {
-        return entity instanceof Player player && data(player).map(CreatorData::held).orElse(false);
+        return entity instanceof Player player && (data(player).map(CreatorData::held).orElse(false)
+                || com.noirm.living.origin.Birthplace.onTheWay(player));
     }
 
     /** The player's height multiplier (1 if they have no look). */
