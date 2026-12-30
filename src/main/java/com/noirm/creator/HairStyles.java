@@ -180,7 +180,7 @@ public final class HairStyles {
         return locks(json(FRINGES + id + ".json"));
     }
 
-    private static JsonObject json(String path) {
+    static JsonObject json(String path) {
         try (InputStream in = HairStyles.class.getResourceAsStream(path)) {
             if (in == null) {
                 throw new IllegalStateException("missing " + path);
@@ -222,7 +222,7 @@ public final class HairStyles {
                 o.has("up") ? floats(o.getAsJsonArray("up")) : null, o.has("c") ? floats(o.getAsJsonArray("c")) : null, pivot, o.has("front"), o.has("shard"));
     }
 
-    private static float[] floats(JsonArray array) {
+    static float[] floats(JsonArray array) {
         float[] out = new float[array.size()];
         for (int i = 0; i < out.length; i++) {
             out[i] = array.get(i).getAsFloat();
