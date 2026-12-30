@@ -172,5 +172,18 @@
   "senrigan.village.wind": "Aldea de la Arena",
   "senrigan.village.water": "Aldea de la Niebla",
   "senrigan.village.lightning": "Aldea de la Nube",
-  "senrigan.village.earth": "Aldea de la Roca"
+  "senrigan.village.earth": "Aldea de la Roca",
+  "senrigan.prepare.title": "Preparar este mundo",
+  "senrigan.prepare.button": "Preparar este mundo",
+  "senrigan.prepare.tip": "Crea ahora la tierra a tu alrededor, para que no haya que crearla mientras corres.",
+  "senrigan.prepare.how": "¿Qué distancia a tu alrededor?",
+  "senrigan.prepare.guess": "Tarda unos %s y ocupa %s GB de disco.",
+  "senrigan.prepare.first": "Primero las aldeas y sus caminos. Puedes jugar mientras tanto; quieto va más rápido.",
+  "senrigan.prepare.going": "%s%% hecho, faltan unos %s.",
+  "senrigan.prepare.leave": "Sigue al cerrar esta pantalla. Si sales del mundo, empiézalo de nuevo: lo hecho se queda.",
+  "senrigan.prepare.minutes": "%s min",
+  "senrigan.prepare.hours": "%s horas",
+  "senrigan.prepare.go": "Empezar",
+  "senrigan.prepare.stop": "Parar",
+  "senrigan.prepare.ready": "La tierra a %s km a la redonda está lista."
 }

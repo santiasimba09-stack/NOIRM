@@ -172,5 +172,18 @@
   "senrigan.village.wind": "Hidden Sand",
   "senrigan.village.water": "Hidden Mist",
   "senrigan.village.lightning": "Hidden Cloud",
-  "senrigan.village.earth": "Hidden Stone"
+  "senrigan.village.earth": "Hidden Stone",
+  "senrigan.prepare.title": "Prepare this world",
+  "senrigan.prepare.button": "Prepare this world",
+  "senrigan.prepare.tip": "Makes the land around you now, so that nothing has to be made while you run through it.",
+  "senrigan.prepare.how": "How far around you?",
+  "senrigan.prepare.guess": "Takes about %s and %s GB of disk.",
+  "senrigan.prepare.first": "Villages and the roads between them come first. You can play meanwhile; standing still is quicker.",
+  "senrigan.prepare.going": "%s%% made, about %s left.",
+  "senrigan.prepare.leave": "It goes on when you close this. If you leave the world, start it again: what is made stays.",
+  "senrigan.prepare.minutes": "%s min",
+  "senrigan.prepare.hours": "%s hours",
+  "senrigan.prepare.go": "Start",
+  "senrigan.prepare.stop": "Stop",
+  "senrigan.prepare.ready": "The land %s km around is ready."
 }

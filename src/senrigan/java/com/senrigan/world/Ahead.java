@@ -36,7 +36,7 @@ import java.util.Map;
 public final class Ahead {
     private static final TicketType<ChunkPos> TICKET = TicketType.create("senrigan_ahead", Comparator.comparingLong(ChunkPos::toLong));
     /** Chunks being made at once: while somebody waits for them, for the button, and for walking and idling. */
-    private static final int WAITING = 40, ASKED = 32, QUIET = 8;
+    private static final int WAITING = 96, ASKED = 128, QUIET = 8;
 
     /** The chunks this world has made already: one bit each, by region file. */
     private static final class Made extends SavedData {
@@ -215,7 +215,7 @@ public final class Ahead {
             return new Progress(0, 0, 0, 0);
         }
         double s = (System.nanoTime() - askedSince) / 1e9;
-        return new Progress(askedKm, job.left.size() + job.waits, job.all, (float) (askedMade / Math.max(1, s)));
+        return new Progress(askedKm, job.left.size() + job.waits, job.all, (float) ((job.all - job.left.size() - job.waits) / Math.max(1, s)));
     }
 
     // ---------------------------------------------------------------- making
@@ -250,10 +250,17 @@ public final class Ahead {
             return;
         }
         if (asked != null) {
-            feed(asked, ms < 40 ? ASKED : QUIET, now);
+            if (now % 1200 == 0) {
+                Senrigan.LOG.info("Preparing: {} of {} chunks left, {} a second, {} ms a tick", asked.left.size(), asked.all, Math.round(progress().speed), Math.round(ms));
+            }
+            feed(asked, ms < 45 ? ASKED : ms < 90 ? ASKED / 3 : QUIET, now);
             if (asked.done()) {
                 Senrigan.LOG.info("Prepared {} km: {} chunks in {} s", askedKm, askedMade, (System.nanoTime() - askedSince) / 1_000_000_000L);
+                if (askedMade > 0) {
+                    event.getServer().getPlayerList().broadcastSystemMessage(net.minecraft.network.chat.Component.translatable("senrigan.prepare.ready", askedKm).withStyle(net.minecraft.ChatFormatting.GOLD), false);
+                }
                 asked = null;
+                askedKm = 0;
             }
             return;
         }

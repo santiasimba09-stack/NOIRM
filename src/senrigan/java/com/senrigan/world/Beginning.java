@@ -18,6 +18,10 @@ public final class Beginning {
     /** How far from where you wake up the land is made before your eyes open. */
     private static final int READY = 500;
 
+    /** The land that was picked for this world, while it is still open. */
+    private static ServerLevel chosenIn;
+    private static long chosen;
+
     private Beginning() {}
 
     public static void register() {
@@ -29,6 +33,9 @@ public final class Beginning {
             return null;
         }
         AtlasMap map = SenriganGenerator.map(level.getChunkSource().randomState());
+        if (level == chosenIn && map.column(near.getX(), near.getZ()).land != chosen) {
+            near = level.getSharedSpawnPos(); // (the land picked on the map wins over the nearest great village)
+        }
         return view(level, map, near, Opening.Way.values()[(int) (salt >>> 9 & 3)], salt);
     }
 
@@ -60,9 +67,17 @@ public final class Beginning {
         }
         AtlasMap map = SenriganGenerator.map(level.getChunkSource().randomState());
         Outlook.Found f = Outlook.start(map, land, level.getSeed());
+        Senrigan.LOG.info("The world begins at {} (land asked for: {})", f, Long.toHexString(land));
+        chosenIn = land == 0 ? null : level;
+        chosen = land;
         land = 0;
         BlockPos at = f == null ? new BlockPos(0, 100, 0) : new BlockPos(f.x(), f.y(), f.z());
         event.getSettings().setSpawn(at, f == null ? 0 : f.yaw());
         event.setCanceled(true);
+    }
+
+    @SubscribeEvent
+    public static void over(net.minecraftforge.event.server.ServerStoppedEvent event) {
+        chosenIn = null;
     }
 }

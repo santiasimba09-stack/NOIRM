@@ -31,8 +31,8 @@ public final class WorldSketch implements NoirmWorldScreen.WorldPicture {
     private static CompletableFuture<MapSketch.Picture> drawing;
     private static MapSketch.Picture shown;
     private static DynamicTexture texture;
-    private static long seed, landSeed;
-    private static boolean known;
+    private static long seed;
+    private static AtlasMap known, asked;
     static long since;
 
     private static WorldCreationUiState state(Screen createWorld) {
@@ -61,13 +61,19 @@ public final class WorldSketch implements NoirmWorldScreen.WorldPicture {
             return null;
         }
         long now = seed(createWorld);
-        if (!known || now != seed) {
-            known = true;
+        if (asked == null || now != seed) {
             seed = now;
             Beginning.land = 0;
             var noises = state(createWorld).getSettings().worldgenLoadContext().lookupOrThrow(Registries.NOISE);
-            AtlasMap map = SenriganGenerator.map(RandomState.create(g.generatorSettings().value(), noises, now));
-            landSeed = map.seed();
+            asked = SenriganGenerator.map(RandomState.create(g.generatorSettings().value(), noises, now));
+        }
+        return picture(asked);
+    }
+
+    /** The drawing of a world, or null while it is on its way. One is kept. */
+    static MapSketch.Picture picture(AtlasMap map) {
+        if (known != map) {
+            known = map;
             shown = null;
             drawing = CompletableFuture.supplyAsync(() -> MapSketch.draw(map.tileAt(0, 0)), Util.ioPool());
         }
