@@ -90,6 +90,10 @@ Paths are under `src/main/resources/` unless they start with `docs/`.
 | `data/noirm/worldgen/**` (world preset, land noise, density functions, `lands.json` noise settings, biomes), `data/minecraft/tags/worldgen/world_preset/normal.json` | `tools/landgen/gen_lands.py` (vanilla inputs in `tools/landgen/vanilla/`) | Rerun after changing lands or terrain numbers; never edit the JSON. |
 | `data/noirm/advancements/shinobi/**`, `data/noirm/loot_tables/advancement/*.json`, `advancement.noirm.*` lang keys | `tools/advancements/gen_advancements.py` | Edit the table in the script, rerun. |
 | `assets/noirm/sounds/`, `sounds.json` | `tools/soundgen/gen_sounds.py` (`recipes.py`, `dsp.py`) | Rerun. |
+| `src/senrigan/resources/data/senrigan/{worldgen,dimension_type,loot_tables}/**`, its tags | `tools/landgen/gen_senrigan.py` | Edit the tables, rerun. |
+| Senrigan's place names in its three lang files (`senrigan.{name,region,terrain,peak}*`) | `tools/landgen/gen_names.py` | Edit the lists, rerun. |
+| Senrigan's sky sheet and weather sounds / animal textures and sounds / old scroll | `tools/landgen/gen_sky.py` / `gen_wild.py` / `gen_items.py` | Rerun. |
+| The four waking-up animations | `tools/animgen/gen_waking.py` | Rerun. |
 | `docs/COMMANDS.md` | `tools/docs/gen_commands.py` | Rerun after any command change (skill `add-command`). |
 | `docs/CODEMAP.md` | `python3 tools/dev/codemap.py` | Rerun. |
 | `docs/research/genetics/questions/ideas.json` (the owner's genetics questions page) | `docs/research/genetics/questions/build.py` (reads `docs/research/genetics/suggestions_*.json`, plus its own curation table) | Rerun, then republish `questions/index.html` to its artifact (URL in `docs/WAVE_GENETICS.md`) with `ideas.json` as a file. Answers live in the artifact's database, not in the repo. |

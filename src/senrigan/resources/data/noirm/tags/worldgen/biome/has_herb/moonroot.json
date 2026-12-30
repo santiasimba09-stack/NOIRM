@@ -1,0 +1,10 @@
+{
+ "replace": false,
+ "values": [
+  "senrigan:storm_peaks",
+  "senrigan:cloud_meadows",
+  "senrigan:frost_pines",
+  "senrigan:iron_snow",
+  "senrigan:far_taiga"
+ ]
+}

@@ -1,0 +1,21 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.senrigan.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "mixins": [
+    "BiomeSnowMixin"
+  ],
+  "client": [
+    "BiomeColourMixin",
+    "ChickenLifeMixin",
+    "HorseLifeMixin",
+    "LevelRainMixin",
+    "LevelRendererRainMixin",
+    "QuadrupedLifeMixin",
+    "WolfLifeMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

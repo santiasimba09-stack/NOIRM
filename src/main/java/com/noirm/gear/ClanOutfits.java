@@ -175,6 +175,21 @@ public final class ClanOutfits {
         return out;
     }
 
+    /** A bandit: straw, rags, and now and then a piece of armour somebody else paid for. */
+    public static Map<EquipmentSlot, Item> bandit(RandomSource r) {
+        Map<EquipmentSlot, Item> out = new EnumMap<>(EquipmentSlot.class);
+        float chest = r.nextFloat(), head = r.nextFloat();
+        out.put(EquipmentSlot.CHEST, chest < 0.45f ? NoirmGear.TATTERED_CLOAK.get() : chest < 0.7f ? NoirmGear.MESH_SHIRT.get()
+                : chest < 0.85f ? NoirmGear.SODE_PAULDRONS.get() : NoirmGear.TRAVEL_CLOAK.get());
+        out.put(EquipmentSlot.LEGS, r.nextFloat() < 0.8f ? NoirmGear.HAKAMA.get() : NoirmGear.KUSAZURI.get());
+        out.put(EquipmentSlot.FEET, NoirmGear.WARAJI.get());
+        if (head < 0.75f) {
+            out.put(EquipmentSlot.HEAD, head < 0.25f ? NoirmGear.STRAW_HAT.get() : head < 0.4f ? NoirmGear.CLOTH_MASK.get()
+                    : head < 0.55f ? NoirmGear.TATTERED_HOOD.get() : head < 0.68f ? NoirmGear.ONI_MASK.get() : NoirmGear.HALF_MASK.get());
+        }
+        return out;
+    }
+
     /**
      * A samurai-style warrior (a ronin on the road): the cuirass or the pauldrons over a robe, the
      * armoured skirt, greaves, and often the war helmet. Heavy: slow but hard to hurt.

@@ -1,0 +1,10 @@
+{
+ "replace": false,
+ "values": [
+  "senrigan:maple_hills",
+  "senrigan:far_taiga",
+  "senrigan:far_jungle",
+  "senrigan:cascades",
+  "senrigan:whirl_ruins"
+ ]
+}

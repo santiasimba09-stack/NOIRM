@@ -1,0 +1,12 @@
+{
+ "replace": false,
+ "values": [
+  "senrigan:sea",
+  "senrigan:sea_warm",
+  "senrigan:sea_cold",
+  "senrigan:sea_mist",
+  "senrigan:river",
+  "senrigan:river_cold",
+  "senrigan:tide_marsh"
+ ]
+}

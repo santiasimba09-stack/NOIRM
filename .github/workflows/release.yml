@@ -46,6 +46,9 @@ jobs:
           ./gradlew build -x test --no-daemon
           jar=$(ls build/libs/noirm-*.jar | grep -v -- '-sources' | head -1)
           cp "$jar" "noirm-${{ steps.v.outputs.tag }}.jar"
+          # The second jar: Senrigan, the new land (needs NOIRM beside it).
+          land=$(ls build/libs/senrigan-*.jar | head -1)
+          cp "$land" "senrigan-${{ steps.v.outputs.tag }}.jar"
       - uses: softprops/action-gh-release@v2
         if: steps.exists.outputs.yes != '1'
         with:
@@ -53,4 +56,6 @@ jobs:
           target_commitish: ${{ github.sha }}
           name: ${{ steps.v.outputs.title }}
           body_path: notes.md
-          files: noirm-${{ steps.v.outputs.tag }}.jar
+          files: |
+            noirm-${{ steps.v.outputs.tag }}.jar
+            senrigan-${{ steps.v.outputs.tag }}.jar

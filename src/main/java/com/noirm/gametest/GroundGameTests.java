@@ -191,4 +191,18 @@ public class GroundGameTests {
         helper.setBlock(new BlockPos(1, 3, 1), Blocks.GRAVEL);
         helper.succeedWhen(() -> helper.assertBlockPresent(Blocks.GRAVEL, new BlockPos(1, 1, 1)));
     }
+
+    /** A pocket of gravel in the ceiling over an arena doesn't come down on the test ({@link TestWorld#litterFalls}). */
+    @GameTest(template = "empty", batch = "noirm_ground_litter", timeoutTicks = 80)
+    public static void ceilingsStayOutOfTheArenas(GameTestHelper helper) {
+        for (int y = 9; y <= 12; y++) {
+            helper.setBlock(new BlockPos(1, y, 1), y < 12 ? Blocks.AIR : Blocks.GRAVEL);
+        }
+        helper.runAfterDelay(60, () -> {
+            for (int y = 1; y <= 12; y++) {
+                helper.assertBlockNotPresent(Blocks.GRAVEL, new BlockPos(1, y, 1));
+            }
+            helper.succeed();
+        });
+    }
 }

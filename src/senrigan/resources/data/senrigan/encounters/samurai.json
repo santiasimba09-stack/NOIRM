@@ -1,0 +1,15 @@
+{
+  "weight": 70,
+  "night_weight": 60,
+  "min_size": 2,
+  "max_size": 4,
+  "hostile": false,
+  "spar_chance": 0.25,
+  "leader_strength": 1.35,
+  "member_strength": 1.1,
+  "outfit": "samurai",
+  "same_clan": false,
+  "hunts_rogues": true,
+  "defends_players": true,
+  "land": "iron"
+}

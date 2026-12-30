@@ -33,7 +33,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * the world. Columns are remembered per thread (world generation asks for the same column several
  * times), plans per land.
  */
-public final class LandMap {
+public class LandMap {
     /** A great land's square (blocks): about 4,000 blocks across. */
     public static final int CELL = 4096;
     /** How far a land's point may sit from its square's middle (share of the square). */
@@ -170,7 +170,7 @@ public final class LandMap {
     // ================================================================ columns
 
     /** One column of the map. */
-    public static final class Column {
+    public static class Column {
         public final int x, z;
         /** The ground's height (the land's own shape, its border and any levelled site). */
         public final double height;
@@ -187,7 +187,7 @@ public final class LandMap {
         /** How far inside the nearest neutral land's rim (negative outside it). */
         public final double toNeutral;
 
-        Column(int x, int z, double height, double factor, double jagged, long land, LandKind kind, long great, long other,
+        public Column(int x, int z, double height, double factor, double jagged, long land, LandKind kind, long great, long other,
                double edge, BorderKind border, int flags, double toNeutral) {
             this.x = x;
             this.z = z;
@@ -422,7 +422,7 @@ public final class LandMap {
         return new Column(x, z, h, factor, jagged, base.land, base.kind, base.great, base.other, base.edge, base.border, flags, base.toNeutral);
     }
 
-    private void levelSites(LandPlan plan, int x, int z, double[] out, int[] flags) {
+    protected final void levelSites(LandPlan plan, int x, int z, double[] out, int[] flags) {
         if (plan == null) {
             return;
         }
@@ -449,6 +449,17 @@ public final class LandMap {
         }
     }
 
+    /** 0 on a hidden village's own roads, 1 away from them: what stands round the village leaves them open. */
+    protected double roadGap(LandPlan plan, Settlement s, int x, int z) {
+        double gap = 1;
+        for (Road road : plan.roads) {
+            if (road.from == s || road.to == s) {
+                gap = Math.min(gap, smooth((road.distance(x, z) - 6) / 14.0));
+            }
+        }
+        return gap;
+    }
+
     /**
      * Each hidden village's surroundings: a cliff behind the Leaf, a canyon ring round the Sand, water
      * round the Mist's island, peaks round the Cloud and a rock wall round the Stone. Roads keep a gap.
@@ -459,12 +470,7 @@ public final class LandMap {
         if (ring < 0 || ring > 260) {
             return;
         }
-        double gap = 1;
-        for (Road road : plan.roads) {
-            if (road.from == s || road.to == s) {
-                gap = Math.min(gap, smooth((road.distance(x, z) - 6) / 14.0));
-            }
-        }
+        double gap = roadGap(plan, s, x, z);
         double angle = Math.atan2(z - s.z(), x - s.x());
         switch (s.kind()) {
             case FIRE -> {
@@ -565,7 +571,7 @@ public final class LandMap {
                 h += 24 * step(b, 0.3, 0.33) + 14 * step(b, 0.48, 0.5);
                 yield new Shape(h, 3.6, 0.12, b > 0.3 ? MESA : 0);
             }
-            case NEUTRAL -> {
+            default -> {
                 double h = 68 + 6 * fbm(hills, x / 500.0, z / 500.0, 2) + 3 * fbm(detail, x / 130.0, z / 130.0, 2);
                 int flags = 0;
                 double r = Math.abs(fbm(river, x / 1100.0 + 31, z / 1100.0 - 7, 2));
@@ -682,6 +688,22 @@ public final class LandMap {
     public List<LandPlan> plansAround(int x, int z) {
         return planner.plansAround(x, z);
     }
+
+    /** Every settlement within {@code reach} blocks of (x, z), as far as this map plans together. */
+    public List<Settlement> settlementsNear(int x, int z, int reach) {
+        List<Settlement> list = new java.util.ArrayList<>();
+        for (LandPlan plan : plansAround(x, z)) {
+            for (Settlement s : plan.settlements) {
+                if (s.distanceTo(x, z) <= reach) {
+                    list.add(s);
+                }
+            }
+        }
+        return list;
+    }
+
+    /** Other ways to make a map from a land seed, by the name a world's terrain recipe gives ({@code "map"}); Senrigan adds its own. */
+    public static final Map<String, java.util.function.LongFunction<LandMap>> MAKERS = new ConcurrentHashMap<>(Map.of("classic", LandMap::of));
 
     public LandPlanner planner() {
         return planner;

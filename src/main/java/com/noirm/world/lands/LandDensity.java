@@ -37,7 +37,8 @@ public final class LandDensity implements DensityFunction.SimpleFunction {
 
     public static final KeyDispatchDataCodec<LandDensity> CODEC = KeyDispatchDataCodec.of(RecordCodecBuilder.mapCodec(i -> i.group(
             NoiseHolder.CODEC.fieldOf("noise").forGetter(d -> d.noise),
-            Channel.CODEC.fieldOf("channel").forGetter(d -> d.channel)
+            Channel.CODEC.fieldOf("channel").forGetter(d -> d.channel),
+            com.mojang.serialization.Codec.STRING.optionalFieldOf("map", "classic").forGetter(d -> d.kind)
     ).apply(i, LandDensity::new)));
 
     /** One block of height in vanilla's depth units (the gradient runs from 1.5 at y -64 to -1.5 at y 320). */
@@ -45,25 +46,28 @@ public final class LandDensity implements DensityFunction.SimpleFunction {
 
     private final NoiseHolder noise;
     private final Channel channel;
+    /** Which kind of map ({@link LandMap#MAKERS}). */
+    private final String kind;
     private volatile LandMap map;
 
-    public LandDensity(NoiseHolder noise, Channel channel) {
+    public LandDensity(NoiseHolder noise, Channel channel, String kind) {
         this.noise = noise;
         this.channel = channel;
+        this.kind = kind;
     }
 
     /** The land map this function draws from (built from its seeded noise). */
     public LandMap map() {
         LandMap m = map;
         if (m == null) {
-            m = LandMap.of(seedOf(noise));
+            m = LandMap.MAKERS.getOrDefault(kind, LandMap::of).apply(seedOf(noise));
             map = m;
         }
         return m;
     }
 
     /** A land seed read from a seeded noise (0 if it isn't seeded yet). */
-    static long seedOf(NoiseHolder holder) {
+    public static long seedOf(NoiseHolder holder) {
         if (holder.noise() == null) {
             return 0;
         }
@@ -110,18 +114,23 @@ public final class LandDensity implements DensityFunction.SimpleFunction {
 
     @Override
     public DensityFunction mapAll(Visitor visitor) {
-        return visitor.apply(new LandDensity(visitor.visitNoise(noise), channel));
+        return visitor.apply(new LandDensity(visitor.visitNoise(noise), channel, kind));
+    }
+
+    /** The old land ends at y 320; the others may go higher. */
+    private boolean tall() {
+        return !kind.equals("classic");
     }
 
     @Override
     public double minValue() {
-        return channel == Channel.OFFSET ? -1.5 : channel == Channel.CONTINENTS ? -1 : 0;
+        return channel == Channel.OFFSET ? tall() ? -2 : -1.5 : channel == Channel.CONTINENTS ? -1 : 0;
     }
 
     @Override
     public double maxValue() {
         return switch (channel) {
-            case OFFSET -> 1.5;
+            case OFFSET -> tall() ? 3.2 : 1.5;
             case FACTOR -> 20;
             case JAGGEDNESS, CONTINENTS -> 1;
             case PROBE -> 0;
@@ -135,7 +144,7 @@ public final class LandDensity implements DensityFunction.SimpleFunction {
 
     @Override
     public boolean equals(Object o) {
-        return o instanceof LandDensity d && d.channel == channel && d.noise.equals(noise);
+        return o instanceof LandDensity d && d.channel == channel && d.kind.equals(kind) && d.noise.equals(noise);
     }
 
     @Override

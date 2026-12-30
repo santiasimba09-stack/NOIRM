@@ -73,7 +73,7 @@ public enum LandBiome {
             case WATER -> h < LandMap.SEA_LEVEL - 1 ? MIST_SEA : h < LandMap.SEA_LEVEL + 2 && w < 0 ? BEACH : v > 0.6 ? SWAMP : MIST_ISLES;
             case LIGHTNING -> h < 100 && v < -0.45 ? WINDSWEPT_HILLS : h > 150 && w > 0.4 ? GROVE : LIGHTNING_PEAKS;
             case EARTH -> v < -0.55 ? WINDSWEPT_GRAVELLY_HILLS : v > 0.75 ? SAVANNA : EARTH_WASTES;
-            case NEUTRAL -> v < -0.5 ? SUNFLOWER_PLAINS : v < -0.1 ? PLAINS : v < 0.25 ? MEADOW : v < 0.55 ? FLOWER_FOREST : w > 0 ? CHERRY_GROVE : FOREST;
+            default -> v < -0.5 ? SUNFLOWER_PLAINS : v < -0.1 ? PLAINS : v < 0.25 ? MEADOW : v < 0.55 ? FLOWER_FOREST : w > 0 ? CHERRY_GROVE : FOREST;
         };
     }
 

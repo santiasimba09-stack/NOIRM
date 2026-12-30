@@ -1,0 +1,11 @@
+{
+ "replace": false,
+ "values": [
+  "senrigan:great_dunes",
+  "senrigan:mesas",
+  "senrigan:wind_rocks",
+  "senrigan:thorn_steppe",
+  "senrigan:red_badlands",
+  "senrigan:far_ash"
+ ]
+}

@@ -16,7 +16,7 @@ jobs:
           python3 - <<'PY'
           import json, pathlib, sys
           bad = []
-          for p in pathlib.Path("src/main/resources").rglob("*.json"):
+          for p in [*pathlib.Path("src/main/resources").rglob("*.json"), *pathlib.Path("src/senrigan/resources").rglob("*.json")]:
               try:
                   json.loads(p.read_text(encoding="utf-8"))
               except Exception as e:
@@ -28,15 +28,15 @@ jobs:
         run: |
           python3 - <<'PY'
           import json, sys
-          base = "src/main/resources/assets/noirm/lang/"
-          langs = {n: set(json.load(open(base + n + ".json", encoding="utf-8"))) for n in ("en_us", "es_es", "es_mx")}
           ok = True
-          for n, keys in langs.items():
-              for m, other in langs.items():
-                  missing = other - keys
-                  if missing:
-                      ok = False
-                      print(f"{n} is missing {len(missing)} keys that {m} has, e.g. {sorted(missing)[:5]}")
+          for base in ("src/main/resources/assets/noirm/lang/", "src/senrigan/resources/assets/senrigan/lang/"):
+              langs = {n: set(json.load(open(base + n + ".json", encoding="utf-8"))) for n in ("en_us", "es_es", "es_mx")}
+              for n, keys in langs.items():
+                  for m, other in langs.items():
+                      missing = other - keys
+                      if missing:
+                          ok = False
+                          print(f"{base}{n} is missing {len(missing)} keys that {m} has, e.g. {sorted(missing)[:5]}")
           print("lang files in sync" if ok else "")
           sys.exit(0 if ok else 1)
           PY

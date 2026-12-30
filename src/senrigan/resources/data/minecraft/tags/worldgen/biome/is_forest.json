@@ -1,0 +1,12 @@
+{
+ "replace": false,
+ "values": [
+  "senrigan:leaf_forest",
+  "senrigan:elder_forest",
+  "senrigan:maple_hills",
+  "senrigan:river_woods",
+  "senrigan:tea_hills",
+  "senrigan:stone_forest",
+  "senrigan:mist_isles"
+ ]
+}

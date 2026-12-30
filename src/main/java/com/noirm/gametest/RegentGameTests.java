@@ -144,7 +144,6 @@ public final class RegentGameTests {
 
     @GameTest(template = "empty", batch = "noirm_regent_star")
     public static void aRoofKeepsAFallingStarOff(GameTestHelper helper) {
-        TestKit.openFloor(helper, 0, 0, 2, 2, 8);
         float open = struck(helper, false), roofed = struck(helper, true);
         helper.assertTrue(open > 6f, "it hurts in the open, " + open);
         helper.assertTrue(roofed < open * 0.4f, "and hardly under a roof, " + roofed + " of " + open);
@@ -154,6 +153,7 @@ public final class RegentGameTests {
 
     private static float struck(GameTestHelper helper, boolean roof) {
         com.noirm.world.Destruction.healNear(helper.getLevel(), helper.absoluteVec(new Vec3(1.5, 1, 1.5)), 8);
+        TestKit.openFloor(helper, 0, 0, 2, 2, 8); // after the healing: what an older crater gives back must not stand between them
         TestKit.floor(helper);
         for (int x = 0; x < 3; x++) {
             for (int z = 0; z < 3; z++) {

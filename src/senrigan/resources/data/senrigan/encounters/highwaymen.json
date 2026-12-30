@@ -1,0 +1,12 @@
+{
+  "weight": 5,
+  "night_weight": 8,
+  "min_size": 3,
+  "max_size": 5,
+  "hostile": true,
+  "leader_strength": 1.0,
+  "member_strength": 0.75,
+  "outfit": "bandit",
+  "min_distance": 700,
+  "min_played_minutes": 60
+}

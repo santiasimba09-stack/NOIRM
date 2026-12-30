@@ -15,7 +15,7 @@ import re
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-SRC = ROOT / "src/main/java"
+SRC = (ROOT / "src/main/java", ROOT / "src/senrigan/java")
 BASELINE = ROOT / "tools/dev/entity_maps_baseline.txt"
 NEW_WEAK = re.compile(r"new\s+(?:java\.util\.)?WeakHashMap")
 DECLARED_KEY = re.compile(r"(?:Map|Set)<\s*([\w.]+)")
@@ -31,7 +31,7 @@ def entity_like(key):
 def findings():
     """{relative path: [line numbers]} of WeakHashMaps keyed by entities (or with no key type on the line)."""
     found = {}
-    for path in sorted(SRC.rglob("*.java")):
+    for path in sorted(p for src in SRC for p in src.rglob("*.java")):
         for number, line in enumerate(path.read_text(encoding="utf-8").split("\n"), 1):
             code = line.split("//")[0]
             if not NEW_WEAK.search(code):

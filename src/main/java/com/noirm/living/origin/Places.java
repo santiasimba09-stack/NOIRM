@@ -2,7 +2,6 @@ package com.noirm.living.origin;
 
 import com.noirm.bounty.BingoBook;
 import com.noirm.world.lands.LandMap;
-import com.noirm.world.lands.LandPlan;
 import com.noirm.world.lands.Settlement;
 import com.noirm.world.lands.SettlementRole;
 import com.noirm.world.village.BuiltVillages;
@@ -33,12 +32,10 @@ public final class Places {
         LandMap map = LandMap.forLevelSeed(level.getSeed());
         Settlement best = null;
         if (map != null) {
-            for (LandPlan plan : map.plansAround(from.getX(), from.getZ())) {
-                for (Settlement s : plan.settlements) {
-                    if ((s.role() == role || role == SettlementRole.TOWN && s.role() == SettlementRole.CAPITAL)
-                            && (best == null || s.distanceTo(from.getX(), from.getZ()) < best.distanceTo(from.getX(), from.getZ()))) {
-                        best = s;
-                    }
+            for (Settlement s : map.settlementsNear(from.getX(), from.getZ(), 9000)) {
+                if ((s.role() == role || role == SettlementRole.TOWN && s.role() == SettlementRole.CAPITAL)
+                        && (best == null || s.distanceTo(from.getX(), from.getZ()) < best.distanceTo(from.getX(), from.getZ()))) {
+                    best = s;
                 }
             }
         }
@@ -111,7 +108,7 @@ public final class Places {
         return first;
     }
 
-    private static boolean roomToStand(ServerLevel level, BlockPos p) {
+    static boolean roomToStand(ServerLevel level, BlockPos p) {
         if (!level.getBlockState(p.below()).isFaceSturdy(level, p.below(), net.minecraft.core.Direction.UP)) {
             return false;
         }

@@ -31,7 +31,7 @@ import java.util.Set;
  *   <li>After a chunk's decoration, the roads through it are laid ({@link RoadCarver}).</li>
  * </ul>
  */
-public final class LandsChunkGenerator extends NoiseBasedChunkGenerator {
+public class LandsChunkGenerator extends NoiseBasedChunkGenerator {
     public static final Codec<LandsChunkGenerator> CODEC = RecordCodecBuilder.create(i -> i.group(
             BiomeSource.CODEC.fieldOf("biome_source").forGetter(ChunkGenerator::getBiomeSource),
             NoiseGeneratorSettings.CODEC.fieldOf("settings").forGetter(NoiseBasedChunkGenerator::generatorSettings)

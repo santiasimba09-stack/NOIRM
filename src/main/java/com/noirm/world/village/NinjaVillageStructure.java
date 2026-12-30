@@ -259,7 +259,7 @@ public class NinjaVillageStructure extends Structure {
             return Optional.empty();
         }
         BlockPos origin = new BlockPos(s.x(), s.y(), s.z());
-        VillagePalette palette = s.kind().great() ? s.kind().palette() : VillagePalette.forBiome(context.biomeSource().getNoiseBiome(
+        VillagePalette palette = s.kind() != com.noirm.world.lands.LandKind.NEUTRAL && s.kind() != com.noirm.world.lands.LandKind.UNKNOWN ? s.kind().palette() : VillagePalette.forBiome(context.biomeSource().getNoiseBiome(
                 QuartPos.fromBlock(s.x()), QuartPos.fromBlock(s.y()), QuartPos.fromBlock(s.z()), context.randomState().sampler()));
         Rotation rotation = Rotation.values()[Math.floorMod(s.facing(), 4)];
         long seed = context.random().nextLong();

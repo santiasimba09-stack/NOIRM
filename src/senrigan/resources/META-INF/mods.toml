@@ -1,0 +1,31 @@
+modLoader="javafml"
+loaderVersion="${loader_version_range}"
+license="${mod_license}"
+
+[[mods]]
+modId="senrigan"
+version="${mod_version}"
+displayName="Senrigan"
+authors="${mod_authors}"
+description='''The eye that sees a thousand miles: a whole new land for NOIRM, with seas, ranges, rivers and sixteen countries.'''
+
+[[dependencies.senrigan]]
+    modId="forge"
+    mandatory=true
+    versionRange="${forge_version_range}"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.senrigan]]
+    modId="minecraft"
+    mandatory=true
+    versionRange="${minecraft_version_range}"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.senrigan]]
+    modId="noirm"
+    mandatory=true
+    versionRange="[${mod_version},)"
+    ordering="AFTER"
+    side="BOTH"

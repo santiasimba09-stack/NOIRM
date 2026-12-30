@@ -247,7 +247,7 @@ WIND_BANDS = ["minecraft:red_sandstone", "minecraft:orange_terracotta", "minecra
               "minecraft:red_terracotta", "minecraft:yellow_terracotta", "minecraft:red_sandstone", "minecraft:white_terracotta"]
 EARTH_BANDS = ["minecraft:stone", "minecraft:andesite", "minecraft:stone", "minecraft:tuff", "minecraft:cobblestone", "minecraft:andesite"]
 FULGURITE = [("minecraft:tinted_glass", 3), ("minecraft:calcite", 2), ("minecraft:smooth_basalt", 1)]
-CRYSTAL = [("minecraft:amethyst_block", 2), ("minecraft:copper_ore", 3), ("minecraft:iron_ore", 2), ("minecraft:calcite", 1)]
+ORE_SEAM = [("minecraft:copper_ore", 3), ("minecraft:iron_ore", 2), ("minecraft:calcite", 1)]
 
 CONFIGURED = {
     "giant_tree": {"type": "noirm:giant_tree", "config": {}},
@@ -258,9 +258,9 @@ CONFIGURED = {
     "oasis": {"type": "noirm:oasis", "config": {}},
     "stilt_ruin": {"type": "noirm:stilt_ruin", "config": {}},
     "rock_spire_earth": spire2([("minecraft:stone", 3), ("minecraft:andesite", 2), ("minecraft:cobblestone", 1)], "minecraft:tuff", (14, 40), (2, 5),
-                               vein=CRYSTAL, vein_chance=0.03),
+                               vein=ORE_SEAM, vein_chance=0.03),
     "rock_spire_earth_huge": spire2([("minecraft:stone", 3), ("minecraft:andesite", 2), ("minecraft:tuff", 1)], "minecraft:cobblestone",
-                                    (42, 70), (5, 8), ledge=0.6, vein=CRYSTAL, vein_chance=0.04),
+                                    (42, 70), (5, 8), ledge=0.6, vein=ORE_SEAM, vein_chance=0.04),
     "rock_spire_wind": spire2([("minecraft:red_sandstone", 3), ("minecraft:terracotta", 1)], "minecraft:orange_terracotta", (12, 34), (2, 4),
                               cap=2),
     "rock_spire_lightning": spire2([("minecraft:deepslate", 3), ("minecraft:stone", 2), ("minecraft:basalt", 1), ("minecraft:blackstone", 1)],
@@ -268,7 +268,7 @@ CONFIGURED = {
     "rock_arch_wind": arch(WIND_BANDS, (12, 20), (12, 24), (2, 4)),
     "stone_bridge": arch(EARTH_BANDS, (18, 26), (9, 16), (3, 4), flat=0.45),
     "fulgurite_vein": {"type": "noirm:cliff_vein", "config": {"vein": weighted(*FULGURITE), "length": uniform(6, 14)}},
-    "crystal_vein": {"type": "noirm:cliff_vein", "config": {"vein": weighted(*CRYSTAL), "length": uniform(5, 12)}},
+    "ore_seam": {"type": "noirm:cliff_vein", "config": {"vein": weighted(*ORE_SEAM), "length": uniform(5, 12)}},
     "ledge_path_peaks": {"type": "noirm:ledge_path", "config": {"to_place": weighted(("minecraft:cobblestone", 3), ("minecraft:andesite", 2),
                                                                                         ("minecraft:stone", 2))}},
     "ledge_path_earth": {"type": "noirm:ledge_path", "config": {"to_place": weighted(("minecraft:cobblestone", 2), ("minecraft:gravel", 1),
@@ -328,7 +328,7 @@ PLACED = {
     "rock_spire_earth_huge": placed("noirm:rock_spire_earth_huge", landmark(3, 501, 2, 1, 4, 0.9), *LAND_PLACE, clear(16)),
     "stone_bridge": placed("noirm:stone_bridge", landmark(3, 501, 3, 1, 4, 0.9), *LAND_PLACE, clear(16)),
     "ledge_path_earth": placed("noirm:ledge_path_earth", rarity(3), *LAND_PLACE, clear(6)),
-    "crystal_vein": placed("noirm:crystal_vein", count(2), *LAND_PLACE),
+    "ore_seam": placed("noirm:ore_seam", count(2), *LAND_PLACE),
     "boulder_earth": placed("noirm:boulder_earth", rarity(2), *LAND_PLACE, clear(4)),
     "boulder_andesite": placed("noirm:boulder_andesite", rarity(4), *LAND_PLACE, clear(4)),
     # Mount Myoboku: one landmark per 2x2 chunks (a horn, a leaf plant or a mushroom) with meadows between,
@@ -345,7 +345,7 @@ for name, p in PLACED.items():
 # refuses biomes whose feature orders contradict each other).
 ROCKS_ORDER = ["noirm:rock_spire_earth", "noirm:rock_spire_earth_huge", "noirm:rock_spire_wind", "noirm:rock_spire_canyons",
                "noirm:rock_spire_lightning", "noirm:stone_bridge", "noirm:rock_arch_dunes", "noirm:rock_arch_canyons", "noirm:oasis",
-               "noirm:stilt_ruin", "noirm:ledge_path_peaks", "noirm:ledge_path_earth", "noirm:fulgurite_vein", "noirm:crystal_vein",
+               "noirm:stilt_ruin", "noirm:ledge_path_peaks", "noirm:ledge_path_earth", "noirm:fulgurite_vein", "noirm:ore_seam",
                "noirm:boulder_earth", "noirm:boulder_andesite", "noirm:mossy_rock", "noirm:horn_pillar"]
 PLANTS_ORDER = ["noirm:giant_tree_dense", "noirm:giant_tree_sparse", "noirm:fallen_log_grove", "noirm:fallen_log", "noirm:fire_trees",
                 "noirm:grove_trees", "noirm:mist_trees", "noirm:mist_mangrove", "noirm:giant_leaf_plant", "noirm:giant_leaf_plant_scatter", "noirm:giant_mushroom"]
@@ -386,7 +386,7 @@ BIOMES = {
     "earth_wastes": dict(t="windswept_gravelly_hills", temp=0.9, down=0.2, sky=0x9EB2C8, fog=0xCBC0AE, water=0x527E8C, wfog=0x1B2E33,
                          grass=0x939C5C, foliage=0x8A9A55,
                          rocks=["noirm:rock_spire_earth", "noirm:rock_spire_earth_huge", "noirm:stone_bridge", "noirm:ledge_path_earth",
-                                "noirm:crystal_vein", "noirm:boulder_earth", "noirm:boulder_andesite"], plants=[]),
+                                "noirm:ore_seam", "noirm:boulder_earth", "noirm:boulder_andesite"], plants=[]),
     "myoboku": dict(t="jungle", temp=0.85, down=0.9, sky=0x8FD2D4, fog=0xF2C8D0, water=0x3FC1C9, wfog=0x1E6F7A, grass=0x4CC28A,
                     foliage=0x3DBE8B, rocks=["noirm:horn_pillar"],
                     plants=["noirm:giant_leaf_plant", "noirm:giant_leaf_plant_scatter", "noirm:giant_mushroom"],

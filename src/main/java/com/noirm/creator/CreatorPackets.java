@@ -37,6 +37,9 @@ public final class CreatorPackets {
                 .encoder(Finish::encode).decoder(Finish::decode).consumerMainThread(Finish::handle).add();
         channel.messageBuilder(OpenCard.class, id++, NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(OpenCard::encode).decoder(OpenCard::decode).consumerMainThread(OpenCard::handle).add();
+        channel.messageBuilder(com.noirm.living.origin.Opening.Seen.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(com.noirm.living.origin.Opening.Seen::encode).decoder(com.noirm.living.origin.Opening.Seen::decode)
+                .consumerMainThread(com.noirm.living.origin.Opening.Seen::handle).add();
         return id;
     }
 

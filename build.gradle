@@ -15,6 +15,14 @@ base {
 // Mojang ships Java 17 to end users in 1.18+, so your mod should target Java 17.
 java.toolchain.languageVersion = JavaLanguageVersion.of(17)
 
+// The second mod, Senrigan (the new land, later the far view): its own folder and its own jar, and it needs NOIRM.
+sourceSets {
+    senrigan {
+        compileClasspath += sourceSets.main.output + sourceSets.main.compileClasspath
+        runtimeClasspath += sourceSets.main.output + sourceSets.main.runtimeClasspath
+    }
+}
+
 println "Java: ${System.getProperty 'java.version'}, JVM: ${System.getProperty 'java.vm.version'} (${System.getProperty 'java.vendor'}), Arch: ${System.getProperty 'os.arch'}"
 minecraft {
     // The mappings can be changed at any time and must be in the following format.
@@ -79,22 +87,25 @@ minecraft {
             property 'mixin.env.remapRefMap', 'true'
             property 'mixin.env.refMapRemappingFile', "${projectDir}/build/createSrgToMcp/output.srg"
             // Our own mixins (water walking). The real game finds them through the jar's manifest (below).
-            args '-mixin.config=noirm.mixins.json'
+            args '-mixin.config=noirm.mixins.json', '-mixin.config=senrigan.mixins.json'
 
             mods {
                 "${mod_id}" {
                     source sourceSets.main
+                }
+                senrigan {
+                    source sourceSets.senrigan
                 }
             }
         }
 
         client {
             // Comma-separated list of namespaces to load gametests from. Empty = all namespaces.
-            property 'forge.enabledGameTestNamespaces', mod_id
+            property 'forge.enabledGameTestNamespaces', mod_id + ',senrigan'
         }
 
         server {
-            property 'forge.enabledGameTestNamespaces', mod_id
+            property 'forge.enabledGameTestNamespaces', mod_id + ',senrigan'
             args '--nogui'
         }
 
@@ -102,10 +113,11 @@ minecraft {
         // By default, the server will crash when no gametests are provided.
         // The gametest system is also enabled by default for other run configs under the /test command.
         gameTestServer {
-            property 'forge.enabledGameTestNamespaces', mod_id
+            property 'forge.enabledGameTestNamespaces', mod_id + ',senrigan'
             // Every test's chunks stay loaded until the run ends (about 25,000 of them): the usual quarter of a 16 GB
-            // machine filled up near the end of the full suite.
-            jvmArgs '-Xmx7G'
+            // machine filled up near the end of the full suite, and 7 GB did too now and then once Senrigan's maps came in
+            // (the server then crawls: "Slow tick ... memory ()" in the log, 20 minutes instead of 6).
+            jvmArgs '-Xmx9G'
             // The quick runner: ./gradlew runGameTestServer -PnoirmTests=hound (or tools/dev/test.sh hound)
             // runs only the matching tests (gametest/TestFilter). Unset = the full suite.
             property 'noirm.tests', (project.findProperty('noirmTests') ?: '').toString()
@@ -206,6 +218,32 @@ tasks.named('processResources', ProcessResources).configure {
         expand replaceProperties + [project: project]
     }
 }
+
+tasks.named('processSenriganResources', ProcessResources).configure {
+    var p = [minecraft_version_range: minecraft_version_range, forge_version_range: forge_version_range, loader_version_range: loader_version_range,
+             mod_license: mod_license, mod_version: mod_version, mod_authors: mod_authors]
+    inputs.properties p
+    filesMatching('META-INF/mods.toml') {
+        expand p
+    }
+}
+
+tasks.register('senriganJar', Jar) {
+    archiveBaseName = 'senrigan'
+    from sourceSets.senrigan.output
+    manifest {
+        attributes(['Specification-Title': 'senrigan', 'Specification-Vendor': mod_authors, 'Specification-Version': '1',
+                    'Implementation-Title': 'senrigan', 'Implementation-Version': mod_version, 'Implementation-Vendor': mod_authors,
+                    'MixinConfigs': 'senrigan.mixins.json'])
+    }
+}
+reobf {
+    senriganJar {
+        classpath.from(sourceSets.main.compileClasspath, sourceSets.main.output)
+    }
+}
+tasks.named('senriganJar').configure { finalizedBy 'reobfSenriganJar' }
+tasks.named('assemble').configure { dependsOn 'senriganJar' }
 
 // Example for how to get properties into the manifest for reading at runtime.
 tasks.named('jar', Jar).configure {

@@ -2,6 +2,23 @@
 
 Newest first. One entry per working session or PR.
 
+## 2026-12-30 — Senrigan: the new land (= v0.62.0, two jars) (branch `claude/project-thread-5to2jb`; protocol 77)
+
+The second of three Senrigan releases, from the owner's 135 answers. As built: `WAVE_SENRIGAN_2.md`.
+**Put both jars in `mods`:** `noirm-v0.62.0.jar` and `senrigan-v0.62.0.jar`. Old worlds keep their old land; the new land is for new worlds.
+
+- **A whole new world:** five great lands in shuffled places, eleven small ones, real coasts and straits, four or five mountain ranges, rivers from the spring to the sea, and
+  unknown continents beyond a wide ocean. Mountains close about a quarter of your horizon now, not half.
+- **31 kinds of country,** each with its own trees, ground, animals and names: giant forest you can run through on the branches, high dunes, tea hills, terraces, maple hills, steam springs, salt flats…
+- **Wonders, once per world,** that people in towns and old scrolls talk about. **Thirteen kinds of small places** and **seven kinds of giant caves.** No crystals.
+- **Your map before you play:** drawn by hand on the Create World screen. Zoom in, roll another, pick the land you wake up in.
+- **Four ways to wake up** to an open view, and **"Prepare this world"** in the pause menu makes the land round you ahead of time.
+- **Five new animals** (boar, tanuki, monkey, giant salamander, giant centipede) that eat, rest, sleep, groom and play. Cows, sheep, pigs, chickens, wolves and horses move with more life.
+- **Six weathers** you see coming on the horizon. You see less in them, but they don't hurt you.
+- **People:** samurai in the Land of Iron, bandits instead of pillagers, someone on watch at old temples, which are built from the stone and wood of their land.
+- **Rivers carry your boat.** **Seasons** (off by default: `senrigan-common.toml`, `seasons.on`).
+- `/noirm spawn encounter` takes groups of other mods too (`senrigan:samurai`). Crystal veins are gone from the old Earth land.
+
 ## 2026-12-30 — Speed, fights that stay above ground, running like a ninja (= v0.61.0) (branch `claude/project-thread-5to2jb`; protocol 76)
 
 The first of three Senrigan releases, from the owner's 135 answers. As built: `WAVE_SENRIGAN_1.md`.

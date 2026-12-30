@@ -556,7 +556,9 @@ public final class CreatorScreen extends Screen implements NoirmStyled {
 
     private void leave() {
         if (begun && !leaving) {
-            Waking.begin();
+            if (!FirstSight.begin()) {
+                Waking.begin();
+            }
         }
         leaving = true;
     }

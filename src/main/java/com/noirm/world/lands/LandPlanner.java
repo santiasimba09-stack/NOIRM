@@ -32,7 +32,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * <p>The plans use only the land map's {@link LandMap#base base} columns (never the finished ones,
  * which the plans themselves shape), so working one out never needs itself.
  */
-public final class LandPlanner {
+public class LandPlanner {
     public static final double MYOBOKU_CHANCE = 0.3;
     public static final int TOWNS = 12, OUTPOSTS = 150;
     public static final int CHECKPOINT_OFFSET = 110;
@@ -45,7 +45,7 @@ public final class LandPlanner {
     private final Map<Long, LandPlan> neutralPlans = new ConcurrentHashMap<>();
     private final Map<Long, Optional<Crossing>> crossings = new ConcurrentHashMap<>();
 
-    LandPlanner(LandMap map) {
+    protected LandPlanner(LandMap map) {
         this.map = map;
     }
 

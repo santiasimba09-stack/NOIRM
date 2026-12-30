@@ -1,0 +1,10 @@
+{
+ "replace": false,
+ "values": [
+  "senrigan:cloud_meadows",
+  "senrigan:tea_hills",
+  "senrigan:stone_forest",
+  "senrigan:pine_stacks",
+  "senrigan:cascades"
+ ]
+}

@@ -60,7 +60,10 @@ Goal: after the fix a red test is always a real failure. Don't "fix" by adding r
    neighbour test's crater closes under yours (`Destruction` heals by the clock). Wall the floor in (`ring` in
    `WaterStreamGameTests`) or `Destruction.healNear` first (`stillWaterFillsTheBar`, `colossusFistsCrashOnTheEnemy`, 2026-12-23).
    The arena lies underground, so gravel can fall in from an opened ceiling: use `TestKit.openHall` (walls and a roof)
-   for anything that flies far (`theUltimateFromRealPresses`, 2026-12-23).
+   for anything that flies far (`theUltimateFromRealPresses`, 2026-12-23). Since 0.62.0 `TestWorld.litterFalls` stops sand and gravel
+   that starts from a ceiling (`shieldsBlockWhileGuarding` lost 1.25 health: `inWall`, buried).
+   Heal first, then clear: `healNear` puts an old crater's blocks back, so `openFloor` belongs after it
+   (`aRoofKeepsAFallingStarOff`, 2026-12-30: exactly half the blast's sight lines were blocked).
 17. **The ground was still asleep.** The server runs test ticks as fast as it can while chunks load on other threads: on a
    busy machine a test starts before its chunk ticks entities, and what it spawns is found by no search. Waiting N ticks
    doesn't help. `TestKit.floor` / `openFloor` now call `settle`, which waits in real time (and logs "was asleep"); call it
