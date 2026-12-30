@@ -39,6 +39,7 @@ public final class AtlasMap extends LandMap {
 
     private AtlasMap(long seed) {
         super(seed);
+        com.senrigan.Senrigan.LOG.info("Senrigan land seed {}", seed);
     }
 
     // ================================================================ tiles
