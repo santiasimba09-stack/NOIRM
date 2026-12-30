@@ -55,6 +55,13 @@ public final class Planner {
         boolean known = atlas.shape != 'U';
         if (known) {
             new Wonders(atlas, this, rand).place();
+            for (Wonder w : wonders) {
+                avoid(w);
+                if (w.kind == Wonder.Kind.MYOBOKU) {
+                    Settlement s = settle(SettlementRole.ELDERS, w.x, w.z, rand.below(4));
+                    places.add(new Settlement(s.role(), s.x(), s.z(), w.y + 3, s.kind(), s.land(), s.facing()));
+                }
+            }
             for (int land = 0; land < atlas.lands; land++) {
                 if (atlas.regions[land].kind.great()) {
                     capital(land);
@@ -111,6 +118,19 @@ public final class Planner {
                 cost[k] = (float) c;
             }
         });
+    }
+
+    /** Roads go round a wonder, near enough to see it. */
+    private void avoid(Wonder w) {
+        float times = w.kind == Wonder.Kind.MYOBOKU ? 2.5f : w.kind == Wonder.Kind.SCAR ? 4 : 30;
+        double r = w.radius + 30;
+        for (double z = w.z - r; z <= w.z + r; z += CELL) {
+            for (double x = w.x - r; x <= w.x + r; x += CELL) {
+                if (Math.hypot(x - w.x, z - w.z) < r) {
+                    cost[cell(x, z)] *= times;
+                }
+            }
+        }
     }
 
     private static int cell(double x, double z) {

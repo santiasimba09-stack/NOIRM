@@ -279,6 +279,9 @@ final class Painter {
                 int wx = c.x0 + x, wz = c.z0 + z;
                 long r = Rand.hash(s.x * 31L, s.z, 5, 17);
                 double u = Rand.unit(r), v = Rand.unit(Rand.mix(r + 1)), n = patch.fbm(wx / 26.0, wz / 26.0, 2), w = wide.at(wx / 70.0 + 50, wz / 70.0);
+                if (s.on(Ground.PADDY) && !s.wet() && paddy(c, s, wx, wz, w) || s.terrain == Terrain.TEA_HILLS && !s.wet() && slope[z * 16 + x] < 1.1 && tea(c, s, wx, wz, u)) {
+                    continue;
+                }
                 if (s.wet()) {
                     if ((s.terrain == Terrain.RAIN_LAKES || s.terrain == Terrain.RIVER_WOODS || s.terrain == Terrain.RIVER_MEADOWS || s.terrain == Terrain.TIDE_MARSH)
                             && s.water - s.top() < 5 && w > .1 && u < .16 && (!s.on(Ground.RIVER) || s.half < 3)) {
@@ -299,6 +302,65 @@ final class Painter {
             }
         }
     }
+
+    private static BlockState[] rice;
+
+    private static BlockState rice(int age) {
+        if (rice == null) {
+            BlockState[] r = new BlockState[4];
+            Block crop = net.minecraft.core.registries.BuiltInRegistries.BLOCK.get(com.noirm.Noirm.id("rice_crop"));
+            for (int i = 0; i < 4; i++) {
+                r[i] = crop instanceof com.noirm.pills.HerbBlock ? b(crop).setValue(com.noirm.pills.HerbBlock.AGE, i) : b(Blocks.WHEAT).setValue(net.minecraft.world.level.block.CropBlock.AGE, i * 2 + 1);
+            }
+            rice = r;
+        }
+        return rice[age];
+    }
+
+    /** One column of a rice terrace: water in channels, rows of rice between, each step at one age. False where the step ends. */
+    private boolean paddy(Canvas c, Spot s, int x, int z, double w) {
+        int y = s.top();
+        for (int[] d : new int[][] {{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) {
+            if (c.spot(x + d[0], z + d[1]).top() < y || c.spot(x + d[0], z + d[1]).wet()) {
+                return false; // the little wall that keeps the water in
+            }
+        }
+        long field = Rand.hash(y, Math.floorDiv(x, 48), Math.floorDiv(z, 48), 77);
+        boolean ew = (field & 1) == 0;
+        int row = Math.floorMod(ew ? z : x, 5);
+        if (row == 0 || (field >>> 3 & 3) == 0) {
+            c.set(x, y, z, WATER);
+            c.set(x, y - 1, z, MUD);
+            return true;
+        }
+        c.set(x, y, z, MUD);
+        c.set(x, y - 1, z, DIRT);
+        BlockState crop = rice(1 + (int) (field >>> 5 & 1) + (int) (Rand.hash(x, z, 1, 1) & 1));
+        c.set(x, y + 1, z, crop);
+        return true;
+    }
+
+    /** Hedges of tea in rows along the hill. False where there's no tea field. */
+    private boolean tea(Canvas c, Spot s, int x, int z, double u) {
+        double field = wide.at(x / 85.0 - 20, z / 85.0 + 20);
+        if (field < -.05 || s.on(Ground.BANK | Spot.WONDER) || Math.abs(patch.at(x / 60.0, z / 60.0)) < .05) {
+            return false;
+        }
+        int y = s.top();
+        BlockState under = c.get(x, y, z);
+        if (!Canvas.soil(under) || !c.get(x, y + 1, z).isAir()) {
+            return false;
+        }
+        int row = Math.floorMod((int) Math.floor(s.height * 1.6 + (x + z) * .22), 4);
+        if (row < 2) {
+            c.set(x, y + 1, z, TEA);
+        } else if (u < .3) {
+            c.set(x, y, z, COARSE);
+        }
+        return true;
+    }
+
+    private static final BlockState TEA = b(Blocks.AZALEA_LEAVES).setValue(net.minecraft.world.level.block.LeavesBlock.PERSISTENT, true);
 
     private void tall(Canvas c, int x, int y, int z, BlockState s) {
         c.set(x, y, z, s);

@@ -84,6 +84,16 @@ public final class AtlasMap extends LandMap {
         return t.isDone();
     }
 
+    /** Whether a spot lies {@code edge} blocks or more inside a tile. */
+    boolean tileHolds(Tile t, int x, int z, int edge) {
+        return x >= t.ox + edge && z >= t.oz + edge && x < t.ox + Atlas.SIZE - edge && z < t.oz + Atlas.SIZE - edge;
+    }
+
+    /** The small places of the land. */
+    public final Nooks nooks = new Nooks(this);
+    /** Its great caves. */
+    public final Deeps deeps = new Deeps(this);
+
     // ================================================================ columns
 
     private static final int KEPT = 4096;
@@ -111,14 +121,15 @@ public final class AtlasMap extends LandMap {
         double px = x - t.ox + .5, pz = z - t.oz + .5;
         Ground.Spot g = t.ground.at(px, pz, scratch.get());
         Region here = t.atlas.regions[g.own.region];
-        int is = g.flags;
         double[] out = {g.h, g.smooth, g.jag};
         for (Wonder w : t.plan.wonders) {
             double dx = px - w.x, dz = pz - w.z;
             if (Math.abs(dx) < w.radius && Math.abs(dz) < w.radius) {
-                is |= Shapes.shape(w, dx, dz, out, g);
+                Shapes.shape(w, dx, dz, out, g);
             }
         }
+        nooks.shape(x, z, out, g);
+        int is = g.flags;
         if (road(t, px, pz, g, out)) {
             is |= Spot.ROAD;
         }
@@ -130,7 +141,7 @@ public final class AtlasMap extends LandMap {
             is &= ~(Ground.RIVER | Ground.LAKE | Ground.FALL);
             water = Ground.DRY;
         }
-        if (height < Atlas.SEA - .5 && water == Ground.DRY) {
+        if (height < Atlas.SEA - .5 && water == Ground.DRY && (is & Shapes.HOLLOW) == 0) {
             is |= Ground.SEA;
             water = (int) Atlas.SEA - 1;
         } else if (height >= Atlas.SEA) {

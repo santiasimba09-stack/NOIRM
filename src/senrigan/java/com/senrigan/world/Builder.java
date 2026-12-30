@@ -30,6 +30,7 @@ public final class Builder {
     private final Noise2 mouth, deepness;
     private final Painter painter;
     private final Flora flora;
+    private final Relics relics;
 
     Builder(AtlasMap map) {
         this.map = map;
@@ -43,6 +44,7 @@ public final class Builder {
         deepness = new Noise2(s + 6);
         painter = new Painter(s + 7);
         flora = new Flora(map, s + 8);
+        relics = new Relics(map);
     }
 
     private record At(int blockX, int blockY, int blockZ) implements DensityFunction.FunctionContext {}
@@ -181,8 +183,19 @@ public final class Builder {
                 }
             }
         }
+        var wonders = relics.near(c);
+        for (var w : wonders) {
+            relics.ground(c, w);
+        }
+        map.nooks.ground(c);
+        map.deeps.dig(c);
         painter.plants(c, slope);
         flora.draw(c);
+        for (var w : wonders) {
+            relics.build(c, w);
+        }
+        map.deeps.build(c);
+        map.nooks.build(c);
         heights(c);
     }
 

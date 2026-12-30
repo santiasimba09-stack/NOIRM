@@ -67,8 +67,26 @@ public final class Canvas {
         }
     }
 
+    /** Columns of the elder forest that light falls down through: no leaves close them. */
+    private boolean[] shafts;
+    private static final com.senrigan.atlas.Noise2 GAPS = new com.senrigan.atlas.Noise2(0x11647L);
+
+    private boolean shaft(int x, int z) {
+        if (shafts == null) {
+            shafts = new boolean[256];
+            for (int k = 0; k < 256; k++) {
+                Spot s = spot(x0 + (k & 15), z0 + (k >> 4));
+                shafts[k] = s.terrain == com.senrigan.atlas.Terrain.ELDER_FOREST && GAPS.at(s.x / 9.5, s.z / 9.5) > .47;
+            }
+        }
+        return shafts[(z & 15) << 4 | x & 15];
+    }
+
     public void leaf(int x, int y, int z, BlockState s) {
         if (holds(x, y, z)) {
+            if (s.getBlock() instanceof net.minecraft.world.level.block.LeavesBlock && shaft(x, z)) {
+                return;
+            }
             BlockState b = get(x, y, z);
             if (b.isAir() || b.canBeReplaced() && b.getFluidState().isEmpty()) {
                 set(x, y, z, s);

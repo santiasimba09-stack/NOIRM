@@ -220,3 +220,34 @@ hs("ocean_monument", ids("sea", "sea_cold"))
 hs("trail_ruins", ids("maple_hills", "far_taiga", "far_jungle", "cascades", "whirl_ruins"))
 for herb, where in HERBS.items():
     write(f"noirm/tags/worldgen/biome/has_herb/{herb}.json", {"replace": False, "values": ids(*where)})
+
+
+# ------------------------------------------------------------------ what old chests hold
+
+
+def item(name, w, a=1, b=1, *more):
+    f = [{"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": a, "max": b}}] if b > 1 else []
+    return {"type": "minecraft:item", "name": name if ":" in name else "noirm:" + name, "weight": w, **({"functions": f + list(more)} if f or more else {})}
+
+
+def worn(low, high):
+    return {"function": "minecraft:set_damage", "damage": {"type": "minecraft:uniform", "min": low, "max": high}, "add": False}
+
+
+def pool(a, b, *entries):
+    return {"rolls": {"type": "minecraft:uniform", "min": a, "max": b}, "bonus_rolls": 0.0, "entries": list(entries)}
+
+
+SCROLLS = [item("nature_scroll_" + n, 3) for n in ("fire", "wind", "lightning", "earth", "water")]
+write("senrigan/loot_tables/chests/ruin.json", {"type": "minecraft:chest", "pools": [
+    pool(2, 4, item("ryo_pouch", 8, 1, 2), item("kunai", 8, 2, 7), item("shuriken", 8, 3, 9), item("senbon", 4, 3, 8), item("explosive_tag", 5, 1, 3), item("blank_scroll", 5, 1, 3),
+         item("minecraft:paper", 6, 1, 5), item("minecraft:string", 4, 1, 4), item("minecraft:iron_ingot", 5, 1, 4), item("minecraft:lantern", 3), item("chakra_paper", 3)),
+    pool(1, 2, item("umeboshi", 5, 1, 3), item("field_ration", 6, 1, 3), item("soldier_pill", 3, 1, 2), item("bloodleaf", 3, 1, 3), item("moonroot", 3, 1, 3), item("mistcap", 3, 1, 3),
+         item("minecraft:bone", 3, 1, 3), item("minecraft:gold_nugget", 5, 2, 9)),
+    pool(0, 1, item("tanto", 5, 1, 1, worn(.2, .7)), item("ninjato", 4, 1, 1, worn(.2, .7)), item("kasa_hat", 4), item("travel_cloak", 3), item("mesh_shirt", 3), item("sealed_scroll", 3), item("jutsu_scroll_c", 2))]})
+write("senrigan/loot_tables/chests/relic.json", {"type": "minecraft:chest", "pools": [
+    pool(2, 3, item("ryo_pouch", 8, 2, 4), item("minecraft:gold_ingot", 6, 2, 7), item("minecraft:diamond", 3, 1, 3), item("minecraft:emerald", 4, 2, 6), item("explosive_kunai", 5, 2, 5),
+         item("fuma_shuriken", 4), item("chakra_pill", 5, 1, 3), item("blood_pill", 3), item("sealing_scroll", 4, 1, 2)),
+    pool(1, 2, *SCROLLS, item("jutsu_scroll_c", 6), item("jutsu_scroll_b", 4), item("style_scroll", 4), item("medical_scroll", 4), item("sealed_scroll", 6)),
+    pool(1, 1, item("katana", 6, 1, 1, worn(.5, 1)), item("yari", 4, 1, 1, worn(.5, 1)), item("kusarigama", 3, 1, 1, worn(.5, 1)), item("tessen", 3, 1, 1, worn(.5, 1)), item("tekko_kagi", 3, 1, 1, worn(.5, 1)),
+         item("flak_vest", 4), item("minecraft:golden_apple", 4), item("minecraft:name_tag", 2), item("minecraft:music_disc_relic", 1))]})
