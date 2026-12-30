@@ -386,14 +386,18 @@ public final class CreatorScreen extends Screen implements NoirmStyled {
         if (!state.modeEnum().genetics() || roll == null || roll.colourKey().equals(life.colouredFor)) {
             return;
         }
-        life.colouredFor = roll.colourKey();
         blood(draft(), roll);
+        if (life.colouredFor.isEmpty()) { // another life of somebody who had a clan: its sign goes with it
+            life.mark = java.util.Optional.ofNullable(Minecraft.getInstance().player).flatMap(com.noirm.player.ShinobiCapability::get).map(com.noirm.player.ShinobiData::identity)
+                    .map(old -> ClanMarks.of(old.clanId(), old.isCanon())).orElse(null);
+        }
         ClanMarks.Mark mark = ClanMarks.of(roll.clanId(), roll.canon());
         ClanMarks.wash(draft(), life.mark);
         life.mark = mark;
         if (mark != null && !locked(mark.slot())) {
             ClanMarks.wear(draft(), mark);
         }
+        life.colouredFor = roll.colourKey();
     }
 
     /** Scissors in hand: nothing but the hair. */
@@ -848,7 +852,9 @@ public final class CreatorScreen extends Screen implements NoirmStyled {
         }
         x += 6;
         if (look) {
-            x = tool("shirt", true, clothes, x, () -> clothes = !clothes) + 1;
+            pad.button("tool_shirt", "shirt", null, x, trayY() + 5, 20, 18, clothes, true, () -> clothes = !clothes,
+                    Component.translatable(wardrobe() == null ? "creator.noirm.tool.shirt_own" : "creator.noirm.tool.shirt"));
+            x += 21;
             if (!hairOnly()) {
                 x = tool("code", true, false, x + 6, this::copyCode) + 1;
                 pad.button("tool_paste", "paste", null, x, trayY() + 5, 20, 18, false, true, this::pasteCode, Component.translatable("creator.noirm.tool.paste"));

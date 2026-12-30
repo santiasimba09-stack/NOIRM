@@ -212,36 +212,37 @@ final class YouPage extends FatePage {
         for (int side = 0; side < 2; side++) {
             RollView r = side == 0 ? kept : other;
             int cx = side == 0 ? left : right;
-            Crests.draw(g, r.clanId(), cx - 13, y, 26, side == 0 ? Desk.RED : Desk.INK);
-            Desk.centred(g, p.font, Desk.fit(p.font, r.clanName(), half + 18), cx, y + 29, side == 0 ? Desk.RED : Desk.INK, false);
+            Crests.draw(g, r.clanId(), cx - 11, y, 22, side == 0 ? Desk.RED : Desk.INK);
+            Desk.centred(g, p.font, Desk.fit(p.font, r.clanName(), half + 18), cx, y + 25, side == 0 ? Desk.RED : Desk.INK, false);
             int nx = cx;
             List<Nature> natures = r.natureList();
             nx -= natures.size() * 11 / 2;
             for (Nature n : natures) {
-                g.drawString(p.font, n.kanji(), nx + 1, y + 41, ink(n.color()), false);
+                g.drawString(p.font, n.kanji(), nx + 1, y + 36, ink(n.color()), false);
                 nx += 11;
             }
             if (!r.kekkeiGenkai().isEmpty()) {
-                Desk.centred(g, p.font, Desk.fit(p.font, Component.translatable("creator.noirm.genetics.kekkei." + r.kekkeiGenkai()).getString(), half + 18), cx, y + 53, 0xFF7A2E8A, false);
+                Desk.centred(g, p.font, Desk.fit(p.font, Component.translatable("creator.noirm.genetics.kekkei." + r.kekkeiGenkai()).getString(), half + 18), cx, y + 47, 0xFF7A2E8A, false);
             }
         }
-        Desk.centred(g, p.font, Component.translatable("creator.noirm.you.or").getString(), mid, y + 12, Desk.INK_FAINT, false);
-        int ty = y + 68;
+        Desk.centred(g, p.font, Component.translatable("creator.noirm.you.or").getString(), mid, y + 8, Desk.INK_FAINT, false);
+        boolean blood = !kept.kekkeiGenkai().isEmpty() || !other.kekkeiGenkai().isEmpty();
+        int ty = y + (blood ? 59 : 51);
         for (int i = 0; i < 5; i++) {
             int a = Math.round(kept.stats()[i]);
             int b = Math.round(other.stats()[i]);
             Desk.centred(g, p.font, Component.translatable("creator.noirm.stat." + STATS[i]).getString(), mid, ty, Desk.INK_DIM, false);
             number(p, a, a >= b, mid - 26, ty, -1);
             number(p, b, b >= a, mid + 26, ty, 1);
-            ty += 13;
+            ty += blood ? 11 : 12;
         }
-        ty += 3;
+        ty += 2;
         for (int side = 0; side < 2; side++) {
             RollView r = side == 0 ? kept : other;
             Component line = Component.translatable("creator.noirm.you.compare_line", r.perks().size(), r.talents().size());
             Desk.centred(g, p.font, Desk.fit(p.font, line.getString(), w / 2 - 6), side == 0 ? x + w / 4 : x + w * 3 / 4, ty, Desk.INK_DIM, false);
         }
-        Desk.centred(g, p.font, Component.translatable("creator.noirm.genetics.pick").getString(), mid, ty + 14, Desk.INK_FAINT, false);
+        Desk.centred(g, p.font, Component.translatable("creator.noirm.genetics.pick").getString(), mid, ty + 11, Desk.INK_FAINT, false);
     }
 
     private static void number(Pad p, int value, boolean better, int x, int y, int side) {
