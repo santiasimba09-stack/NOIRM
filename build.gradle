@@ -115,8 +115,9 @@ minecraft {
         gameTestServer {
             property 'forge.enabledGameTestNamespaces', mod_id + ',senrigan'
             // Every test's chunks stay loaded until the run ends (about 25,000 of them): the usual quarter of a 16 GB
-            // machine filled up near the end of the full suite.
-            jvmArgs '-Xmx7G'
+            // machine filled up near the end of the full suite, and 7 GB did too now and then once Senrigan's maps came in
+            // (the server then crawls: "Slow tick ... memory ()" in the log, 20 minutes instead of 6).
+            jvmArgs '-Xmx9G'
             // The quick runner: ./gradlew runGameTestServer -PnoirmTests=hound (or tools/dev/test.sh hound)
             // runs only the matching tests (gametest/TestFilter). Unset = the full suite.
             property 'noirm.tests', (project.findProperty('noirmTests') ?: '').toString()
