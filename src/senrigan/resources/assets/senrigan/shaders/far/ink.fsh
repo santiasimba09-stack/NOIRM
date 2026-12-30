@@ -14,7 +14,8 @@ uniform vec4 Air;       // how thick, how high it lies, how much gathers in vall
 uniform float Time;
 uniform sampler2D White;  // where the wall of the Mist stands, seen from above
 uniform vec4 Wall;      // its corner from the eye (x, z), its width, how thick (0: there is none)
-uniform vec3 Fog;       // the game's own fog: weather, sand, a mist technique
+uniform float Within;    // how deep in that wall the eye is
+uniform vec2 Fog;       // the game's own fog: weather, sand, a mist technique
 
 in vec2 uv;
 out vec4 colour;
@@ -77,7 +78,7 @@ vec3 brush(vec2 at, float wide) {
 
 // the white wall round the island of the Mist: how much of it lies on the way to a spot
 float wall(vec3 way, float dist) {
-    float top = 178.0, low = 50.0;
+    float top = 350.0, low = 50.0;
     vec2 a = Wall.xy / way.xz, b = (Wall.xy + Wall.z) / way.xz;
     float from = max(max(min(a.x, b.x), min(a.y, b.y)), 0.0), to = min(min(max(a.x, b.x), max(a.y, b.y)), dist);
     float h0 = (low - EyeAt.y) / way.y, h1 = (top - EyeAt.y) / way.y;
@@ -91,15 +92,16 @@ float wall(vec3 way, float dist) {
         vec3 p = way * t;
         float m = textureLod(White, (p.xz - Wall.xy) / Wall.z, 0.0).r;
         if (m > 0.01) {
-            float y = EyeAt.y + p.y, up = 92.0 + 78.0 * fbm((EyeAt.xz + p.xz) / 210.0 + vec2(Time * 0.006, -Time * 0.004));
-            sum += m * smoothstep(up, up - 46.0, y);
+            float y = EyeAt.y + p.y, up = 130.0 + 240.0 * fbm((EyeAt.xz + p.xz) / 430.0 + vec2(Time * 0.006, -Time * 0.004));
+            sum += m * max(smoothstep(up, up - 60.0, y), smoothstep(190.0, 120.0, y));
         }
     }
     return 1.0 - exp(-sum * stride * Wall.w);
 }
 
 vec3 white(vec3 way) {
-    float n = fbm(vec2(atan(way.x, way.z) * 26.0, way.y * 60.0 - Time * 0.01));
+    float n = fbm(vec2(atan(way.x, way.z) * 13.0 + Time * 0.003, way.y * 24.0 - Time * 0.01));
+    n = mix(smoothstep(0.3, 0.7, n), 0.6, Within); // billows, painted in two or three tones
     float day = clamp(dot(Haze, vec3(0.4)) * 1.15, 0.05, 1.0);
     return mix(Haze, vec3(0.93, 0.96, 0.98) * day, 0.6) * (0.9 + 0.16 * n);
 }
@@ -107,10 +109,27 @@ vec3 white(vec3 way) {
 void main() {
     float d = texture(Deep, uv).r;
     if (d >= 1.0) {
-        if (Wall.w <= 0.0) discard;
         vec4 q = Back * vec4(vec3(uv, 0.99999) * 2.0 - 1.0, 1.0);
         vec3 way = normalize(q.xyz / q.w);
-        float w = abs(way.y) < 0.5 ? wall(way, 40000.0) : 0.0;
+        if (way.y < -0.01) { // a crack where near and far land meet: the colour beside it closes it
+            for (int k = 0; k < 16; k++) {
+                vec2 o = float(1 + k / 4) * Pixel * (k % 4 == 0 ? vec2(0, 1) : k % 4 == 1 ? vec2(0, -1) : k % 4 == 2 ? vec2(1, 0) : vec2(-1, 0));
+                vec4 c = texture(Land, uv + o);
+                float e = texture(Deep, uv + o).r;
+                if (e < 1.0) {
+                    vec4 r = Back * vec4(vec3(uv, e) * 2.0 - 1.0, 1.0);
+                    float far = length(r.xyz / r.w);
+                    c.rgb = mix(c.rgb, Haze, 1.0 - exp(-Air.x * far * 0.8));
+                    colour = vec4(mix(c.rgb, Haze, smoothstep(Fog.x, Fog.y, far)), 1.0);
+                    gl_FragDepth = 0.99999;
+                    return;
+                }
+            }
+            discard;
+        }
+        if (Wall.w <= 0.0) discard;
+        float w = abs(way.y) < 0.75 ? wall(way, 40000.0) * smoothstep(0.75, 0.4, abs(way.y)) : 0.0;
+        w = max(w, smoothstep(0.2, 0.9, Within));
         if (w < 0.004) discard;
         colour = vec4(white(way), w);
         gl_FragDepth = 0.999995;
@@ -130,7 +149,7 @@ void main() {
         vec2 o = (k == 0 ? vec2(0, 1) : vec2(1, 0)) * wide * Pixel;
         float e = texture(Deep, uv + o).r, f = texture(Deep, uv - o).r;
         float n = e >= 1.0 ? 0.0 : z / blocks(e), m = f >= 1.0 ? 0.0 : z / blocks(f);
-        if (dist > Fog.z || n > 0.0 && m > 0.0) jump = max(jump, 2.0 - n - m); // beside near land there is no line
+        if (way.y > -0.004 || n > 0.0 && m > 0.0) jump = max(jump, 2.0 - n - m); // nothing there and looking down: that is near land, not a ridge
     }
     if (ink > 0.0) {
         vec3 wash = brush(uv, (0.7 + 1.1 * ink) / (720.0 * Pixel.y));

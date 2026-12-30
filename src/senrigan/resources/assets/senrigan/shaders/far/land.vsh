@@ -18,6 +18,7 @@ flat out vec3 tint;
 flat out vec3 light;
 flat out int fade;
 flat out int kind;
+const float Sea = 63.0;
 flat out int level;
 flat out int side;
 
@@ -48,6 +49,10 @@ void main() {
     }
     vec3 far = at * wide;
     kind = int(texelFetch(Mats, mat * 6 + 4).a + 0.5);
+    if (kind == 1 && level > 0) { // big cubes round the sea's height up, and its edge would show
+        float over = float(cube.y) + far.y - Sea;
+        if (over > 0.0 && over < wide) far.y -= over;
+    }
     if (kind == 1 && (side == 0 || side > 1 && k.y > 0.5)) far.y -= 0.115; // water doesn't fill its block
     rel = vec3(cube.xyz - Eye) + far - EyePart;
     float away = length(rel.xz);

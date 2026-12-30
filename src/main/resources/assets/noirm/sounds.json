@@ -2036,5 +2036,19 @@
       "noirm:news/drum_1",
       "noirm:news/drum_2"
     ]
+  },
+  "news.bird_cry": {
+    "subtitle": "subtitles.noirm.news.bird_cry",
+    "sounds": [
+      "noirm:news/bird_cry_1",
+      "noirm:news/bird_cry_2"
+    ]
+  },
+  "news.bird_wings": {
+    "subtitle": "subtitles.noirm.news.bird_wings",
+    "sounds": [
+      "noirm:news/bird_wings_1",
+      "noirm:news/bird_wings_2"
+    ]
   }
 }

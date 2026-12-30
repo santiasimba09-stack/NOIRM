@@ -134,6 +134,9 @@ public final class Sights {
                 war(s);
             }
         }
+        if (mist != null && now % 20 == 0) {
+            bells(mc);
+        }
         for (var it = LATER.iterator(); it.hasNext(); ) {
             Later l = it.next();
             if (l.at <= now) {
@@ -142,6 +145,24 @@ public final class Sights {
                 Vec3 at = ear.add(way.normalize().scale(Math.min(14, way.length())));
                 mc.getSoundManager().play(new SimpleSoundInstance(l.sound, SoundSource.WEATHER, l.volume, l.pitch, RandomSource.create(), at.x, at.y, at.z));
             }
+        }
+    }
+
+    /** In the white wall a ship's bell answers from somewhere: low and far, once or twice. */
+    private static void bells(Minecraft mc) {
+        Vec3 ear = mc.gameRenderer.getMainCamera().getPosition();
+        RandomSource r = RandomSource.create();
+        if (FarView.wall().at(ear.x, ear.y, ear.z) < .35f || r.nextInt(11) != 0) {
+            return;
+        }
+        double a = r.nextDouble() * Math.PI * 2;
+        Vec3 from = ear.add(Math.cos(a) * 60, 0, Math.sin(a) * 60);
+        float pitch = .5f + .12f * r.nextInt(3);
+        for (int i = 0; i <= r.nextInt(2); i++) {
+            LATER.add(new Later(now + 1 + i * 26, SoundEvents.BELL_BLOCK, from, .5f - .15f * i, pitch));
+        }
+        if (r.nextInt(3) == 0) { // and wood that creaks
+            LATER.add(new Later(now + 40, SoundEvents.WOODEN_TRAPDOOR_CLOSE, from, .25f, .5f));
         }
     }
 
@@ -275,6 +296,10 @@ public final class Sights {
         }
         for (int i = 0; i < 3; i++) {
             float turn = t * .012f + i * 2.4f, away = 34 + 10 * Mth.sin(t * .05f + i * 2), here = Mth.clamp(Mth.sin(t * .07f + i * 1.9f) * 2, 0, 1);
+            var world = Minecraft.getInstance().level;
+            if (world == null || world.getFluidState(net.minecraft.core.BlockPos.containing(out.ex + Mth.cos(turn) * away, 62.5, out.ez + Mth.sin(turn) * away)).isEmpty()) {
+                continue; // no ships on land
+            }
             out.add(Sparks.SHIP, out.ex + Mth.cos(turn) * away, 71 + .4 * Mth.sin(t + i), out.ez + Mth.sin(turn) * away, 13, 12, (float) day.x * .55f, (float) day.y * .6f, (float) day.z * .66f, .32f * here * in, i);
         }
     }

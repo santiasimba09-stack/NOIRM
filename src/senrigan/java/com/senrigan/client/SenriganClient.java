@@ -23,6 +23,9 @@ public final class SenriganClient {
     public static void senriganSetup(FMLClientSetupEvent event) {
         LandClient.newWorlds = ResourceKey.create(Registries.WORLD_PRESET, Senrigan.id("senrigan"));
         NoirmWorldScreen.picture = new WorldSketch();
+        com.noirm.client.speed.SpeedScreen.far = com.senrigan.client.far.FarScreen::new;
+        net.minecraftforge.fml.ModList.get().getModContainerById(Senrigan.ID).ifPresent(c -> c.registerExtensionPoint(net.minecraftforge.client.ConfigScreenHandler.ConfigScreenFactory.class,
+                () -> new net.minecraftforge.client.ConfigScreenHandler.ConfigScreenFactory((mc, back) -> new com.senrigan.client.far.FarScreen(back))));
     }
 
     @SubscribeEvent

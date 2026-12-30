@@ -57,13 +57,13 @@ final class MistWall {
         x = m.x;
         z = m.z;
         ring = m.ring;
-        thick = .011f;
+        thick = .02f;
         return MemoryUtil.memAlloc(ring.length).put(ring).flip();
     }
 
     /** How deep in the wall a spot is, 0 to 1. */
     float at(double px, double py, double pz) {
-        if (ring == null || py > 170) {
+        if (ring == null || py > 330) {
             return 0;
         }
         double u = (px - x) / CELL - .5, v = (pz - z) / CELL - .5;
@@ -73,7 +73,7 @@ final class MistWall {
         }
         double a = u - i, b = v - j;
         double m = (cell(i, j) * (1 - a) + cell(i + 1, j) * a) * (1 - b) + (cell(i, j + 1) * (1 - a) + cell(i + 1, j + 1) * a) * b;
-        return (float) (m * Math.min(1, (170 - py) / 50));
+        return (float) (m * Math.min(1, (330 - py) / 90));
     }
 
     private double cell(int i, int j) {

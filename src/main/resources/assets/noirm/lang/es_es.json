@@ -11113,5 +11113,10 @@
   "creator.noirm.option.run.strides": "Zancadas",
   "creator.noirm.option.run.low": "Pegada al suelo",
   "creator.noirm.option.run.sleeves": "Manos en las mangas",
-  "command.noirm.friend.head": "Tu amistad de la infancia: %s (%s), %s. Nivel %s (tú: %s). Victorias %s, derrotas %s."
+  "command.noirm.friend.head": "Tu amistad de la infancia: %s (%s), %s. Nivel %s (tú: %s). Victorias %s, derrotas %s.",
+  "subtitles.noirm.news.bird_cry": "Chilla un ave mensajera",
+  "subtitles.noirm.news.bird_wings": "Baten unas alas",
+  "gui.noirm.letter.open": "%s: abrir la carta",
+  "key.noirm.open_letter": "Abrir la carta de un ave mensajera",
+  "speed.noirm.far": "Vista lejana..."
 }

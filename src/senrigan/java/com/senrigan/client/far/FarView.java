@@ -1,5 +1,9 @@
 package com.senrigan.client.far;
 
+import com.noirm.client.ClientPowers;
+import com.noirm.client.eyes.ClientEyes;
+import com.noirm.client.speed.Speed;
+import com.noirm.speed.SpeedSettings;
 import com.senrigan.Senrigan;
 import com.senrigan.SenriganClientConfig;
 import com.senrigan.far.FarCell;
@@ -229,6 +233,9 @@ public final class FarView {
 
     // ================================================================ where the near world stands
 
+    /** The speed page's four levels, from Low to Insane: how much wider a step of far land may be. */
+    private static final double[] FINER = {2, 1.35, 1, .7};
+    private static float eyes;
     private static final float[] NEAR = new float[FarDraw.SQUARE * FarDraw.SQUARE];
     private static int nearX, nearZ;
 
@@ -310,7 +317,7 @@ public final class FarView {
 
     @SubscribeEvent
     public static void farDraw(RenderLevelStageEvent event) {
-        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_SKY || !on() || com.noirm.client.speed.Speed.inShadowPass()) {
+        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_SKY || !on() || Speed.inShadowPass()) {
             return;
         }
         long now = System.nanoTime();
@@ -329,7 +336,11 @@ public final class FarView {
             draw.again();
         }
         look.refresh(world);
-        tree.fine = Math.max(tree.fine * .999, SenriganClientConfig.FAR_FINE.get());
+        boolean pale = ClientPowers.localByakuganActive();
+        float open = pale || ClientEyes.state().active() ? 1 : 0; // an eye that is open sees far land finer and through the haze
+        eyes += (open * (pale ? 1 : .6f) - eyes) * Math.min(1, dt * 3);
+        double fine = SenriganClientConfig.FAR_FINE.get() * FINER[SpeedSettings.level().ordinal()] * (1 + .5 * Speed.strain()) * (1 - .45 * eyes);
+        tree.fine = Math.max(tree.fine * (eyes > .05f ? .98 : .999), fine);
         tree.frame(draw, eye.x, eye.y, eye.z, pixels, range(), dt);
         if (AIR.fogEnd > mc.options.getEffectiveRenderDistance() * 8 || wall.at(eye.x, eye.y, eye.z) > .1f) {
             air(mc, event.getPartialTick());
@@ -350,7 +361,7 @@ public final class FarView {
             sparks.thick = Math.max(sparks.thick, 3 / AIR.fogEnd);
         }
         Vec3 day = new Vec3(AIR.haze.x, AIR.haze.y, AIR.haze.z).scale(.55).add(new Vec3(.38, .37, .36).scale(light)).add(.03, .03, .045);
-        Sights.draw(sparks, world, partial, night, day, mc.options.getEffectiveRenderDistance() * 16, false);
+        Sights.draw(sparks, world, partial, night, day, mc.options.getEffectiveRenderDistance() * 16, ClientEyes.state().active() && !ClientPowers.localByakuganActive());
     }
 
     private static void air(Minecraft mc, float partial) {
@@ -370,9 +381,9 @@ public final class FarView {
         }
         boolean morning = AIR.sun.x < 0;
         AIR.reach = range();
-        AIR.thick = (.00015f + .00012f * low * (morning ? 1 : .5f)) * 16000 / Math.max(4000, range()) * (1 + 2 * world.getRainLevel(partial));
+        AIR.thick = (.00015f + .00012f * low * (morning ? 1 : .5f)) * 16000 / Math.max(4000, range()) * (1 + 2 * world.getRainLevel(partial)) * (1 - .8f * eyes);
         AIR.valley = .35f + .9f * low * (morning ? 1 : .4f);
-        AIR.ink = SenriganClientConfig.FAR_INK.get().floatValue();
+        AIR.ink = SenriganClientConfig.FAR_INK.get().floatValue() * (1 - eyes);
         AIR.time = (world.getGameTime() % 240000 + partial) / 20f;
     }
 

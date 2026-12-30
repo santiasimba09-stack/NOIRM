@@ -321,7 +321,8 @@ final class FarDraw {
         GL20.glUniform4f(place(ink, "Look"), air.inkFrom, air.inkFull, air.reach, air.ink);
         GL20.glUniform4f(place(ink, "Air"), air.thick, air.high, air.valley, air.paper);
         GL20.glUniform1f(place(ink, "Time"), air.time);
-        GL20.glUniform3f(place(ink, "Fog"), air.fogNear, air.fogEnd, mc.options.getEffectiveRenderDistance() * 16 * 1.6f);
+        GL20.glUniform1f(place(ink, "Within"), Math.min(1, wall.at(ex, ey, ez) * 2.5f));
+        GL20.glUniform2f(place(ink, "Fog"), air.fogNear, air.fogEnd);
         GlStateManager._activeTexture(GL13.GL_TEXTURE2);
         GlStateManager._bindTexture(white);
         ByteBuffer fresh = wall.fresh();

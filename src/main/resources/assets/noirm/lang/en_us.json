@@ -11113,5 +11113,10 @@
   "creator.noirm.option.run.strides": "Long strides",
   "creator.noirm.option.run.low": "Low to the ground",
   "creator.noirm.option.run.sleeves": "Hands in the sleeves",
-  "command.noirm.friend.head": "Your childhood friend: %s (%s), %s. Level %s (you: %s). Wins %s, losses %s."
+  "command.noirm.friend.head": "Your childhood friend: %s (%s), %s. Level %s (you: %s). Wins %s, losses %s.",
+  "subtitles.noirm.news.bird_cry": "A message bird cries",
+  "subtitles.noirm.news.bird_wings": "Wings beat",
+  "gui.noirm.letter.open": "%s: open the letter",
+  "key.noirm.open_letter": "Open a message bird's letter",
+  "speed.noirm.far": "Far view..."
 }

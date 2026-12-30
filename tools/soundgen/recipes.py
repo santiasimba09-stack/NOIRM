@@ -1441,6 +1441,39 @@ def news_drum(rng, v):
     return reverb(x, rng, 0.9, 0.12, wet=0.3, brightness=3000)
 
 
+def news_bird_cry(rng, v):
+    """The message bird: a hawk's long falling scream, thin and hoarse, answered by the open air."""
+    p = vary(rng, 0.05)
+    x = np.zeros(samples(1.9))
+    for start, long, top, gain in (((0.0, 0.95, 3050, 1.0), (1.02, 0.42, 2850, 0.45)) if v else ((0.0, 1.15, 3150, 1.0),)):
+        n = samples(long)
+        u = np.linspace(0, 1, n)
+        f = top * p * np.interp(u, [0, 0.07, 0.2, 0.7, 1], [0.70, 1.0, 0.985, 0.84, 0.62])
+        f = f * (1 + 0.012 * np.sin(2 * np.pi * 31 * u * long) + 0.010 * smooth_random(long, rng, 60)[:n])
+        body = sine(f) + 0.42 * sine(f * 2) + 0.16 * sine(f * 3)
+        body += 0.30 * sine(f * 0.5)  # the rasp under it
+        rough = 0.72 + 0.28 * np.sin(2 * np.pi * 74 * u * long)
+        hiss = sweep_filter(white(long, rng)[:n], f * 1.02, q=7.0)
+        env = np.interp(u, [0, 0.05, 0.3, 0.75, 1], [0, 1, 0.9, 0.55, 0])
+        place(x, (saturate(body * rough * 0.7, 1.6) + 1.1 * hiss) * env, int(start * SR), 0.6 * gain)
+    return reverb(x, rng, 1.3, 0.35, wet=0.34, brightness=4200)
+
+
+def news_bird_wings(rng, v):
+    """Big wings: four strong beats, each a push of air with the feathers snapping at its end."""
+    x = np.zeros(samples(1.8))
+    at = 0.03
+    for i in range(5):
+        long = 0.24 + 0.02 * rng.random()
+        n = samples(long)
+        push = sweep_filter(white(long, rng)[:n], np.interp(np.linspace(0, 1, n), [0, 0.45, 1], [180, 620, 240]), q=1.2) * np.sin(np.linspace(0, np.pi, n)) ** 1.5
+        place(x, push, int(at * SR), 1.5 * (1 - 0.13 * i))
+        for k in range(5):
+            place(x, click(rng, 0.006, 700, 3800), int((at + long * 0.5 + 0.008 * k * (1 + rng.random())) * SR), 0.16 * (1 - 0.13 * i))
+        at += 0.27 + 0.03 * i
+    return reverb(x, rng, 0.4, 0.08, wet=0.14, brightness=3500)
+
+
 # ------------------------------------------------------------------ impact feel and power moments (unique runs wave 2)
 
 def impact_echo(rng, v):
@@ -2578,4 +2611,6 @@ SOUNDS = {
     "insect.recall": (insect_recall, 2, -6.0, False),
     "news.scroll": (news_scroll, 2, -4.0, False),
     "news.drum": (news_drum, 2, -1.5, False),
+    "news.bird_cry": (news_bird_cry, 2, -5.0, False),
+    "news.bird_wings": (news_bird_wings, 2, -7.0, False),
 }
