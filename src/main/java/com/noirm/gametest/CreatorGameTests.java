@@ -9,6 +9,7 @@ import com.noirm.creator.CreatorData;
 import com.noirm.creator.GeneticRoll;
 import com.noirm.creator.PlayerLook;
 import com.noirm.player.ShinobiCapability;
+import com.noirm.living.origin.Birthplace;
 import com.noirm.player.ShinobiData;
 import io.netty.buffer.Unpooled;
 import net.minecraft.gametest.framework.GameTest;
@@ -212,7 +213,11 @@ public final class CreatorGameTests {
         helper.assertFalse(ForgeHooks.onPlayerAttack(player, player.damageSources().generic(), 4f), "can't be hurt while held");
         helper.assertFalse(CharacterCreator.cancel(player, data), "a newcomer can't cancel creation");
         helper.assertTrue(CharacterCreator.skip(player, data), "finishing (skip) works");
-        helper.assertFalse(CharacterCreator.isHeld(player), "free after finishing");
+        helper.assertFalse(data.creator().held(), "the creator is done with them");
+        for (int i = 0; i < 1300 && Birthplace.onTheWay(player); i++) { // a far origin whose land isn't made yet: they are kept safe until they arrive
+            Birthplace.tick(player, data.creator());
+        }
+        helper.assertFalse(CharacterCreator.isHeld(player), "free once they have arrived");
         helper.assertTrue(data.creator().hasLook(), "skip keeps a look");
         helper.assertTrue(ForgeHooks.onLivingAttack(pig, player.damageSources().playerAttack(player), 4f), "can fight again");
         // Reopening for appearance only: not held, the clan stays.

@@ -10897,7 +10897,7 @@
   "speed.noirm.offer.yes": "[Start]",
   "speed.noirm.offer.no": "[No thanks]",
   "speed.noirm.offer.later": "All right. It waits for you in /noirm speed.",
-  "speed.noirm.title_line": "NOIRM now does this itself: %s. You can take it out of your mods folder.",
+  "speed.noirm.title_line": "NOIRM now does the work of %s: safe to remove.",
   "speed.noirm.cause.land": "Making new land",
   "speed.noirm.tip.land": "New land is made once. A lower render distance asks for less of it at a time.",
   "speed.noirm.cause.villages": "Building a village",

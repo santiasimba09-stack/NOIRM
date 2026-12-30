@@ -10897,7 +10897,7 @@
   "speed.noirm.offer.yes": "[Empezar]",
   "speed.noirm.offer.no": "[No, gracias]",
   "speed.noirm.offer.later": "De acuerdo. Te espera en /noirm speed.",
-  "speed.noirm.title_line": "NOIRM ya hace esto por sí mismo: %s. Puedes quitarlo de tu carpeta de mods.",
+  "speed.noirm.title_line": "NOIRM ya hace el trabajo de %s: se puede quitar.",
   "speed.noirm.cause.land": "Crear tierra nueva",
   "speed.noirm.tip.land": "La tierra nueva se crea una sola vez. Con menos distancia de renderizado se pide menos de golpe.",
   "speed.noirm.cause.villages": "Construir una aldea",
