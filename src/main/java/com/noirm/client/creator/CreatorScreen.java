@@ -53,6 +53,7 @@ public final class CreatorScreen extends Screen implements NoirmStyled {
     private CreatorPackets.State state;
     private final Pad pad = new Pad();
     private final Dojo dojo = new Dojo();
+    private final Wisps wisps = new Wisps();
     private final LookPage lookPage = new LookPage(this);
     private final WorldPage worldPage = new WorldPage(this);
     private final BirthPage birthPage = new BirthPage(this);
@@ -241,7 +242,7 @@ public final class CreatorScreen extends Screen implements NoirmStyled {
             case WORLD -> new Parts.View(0.94f, 0.5f, 162f); // looking out at the garden
             case BIRTH -> new Parts.View(1.05f, 0.5f, 30f);
             case CHILDHOOD -> new Parts.View(1f, 0.5f, 24f);
-            case YOU -> new Parts.View(1.5f, 0.72f, 18f);
+            case YOU -> youPage.view();
             case LOOK -> lookPage.part().view();
             case DREAM -> new Parts.View(1.1f, 0.55f, -148f);
         });
@@ -505,7 +506,7 @@ public final class CreatorScreen extends Screen implements NoirmStyled {
         List<String> answers = new ArrayList<>();
         state.moments().forEach(m -> answers.add(m.id() + "/" + life.answers.get(m.id())));
         NoirmNetwork.sendToServer(state.modeEnum().genetics()
-                ? new CreatorPackets.Finish(draft().copy(), life.name.strip(), answers, life.dream, life.pose.key, dojo.light().key)
+                ? new CreatorPackets.Finish(draft().copy(), life.name.strip(), answers, life.dream, life.pose.key, dojo.light().key, life.chakra)
                 : new CreatorPackets.Finish(draft().copy()));
         ClientCreator.closed();
         if (state.modeEnum().genetics()) {
@@ -590,6 +591,7 @@ public final class CreatorScreen extends Screen implements NoirmStyled {
             card = null;
         }
         ClientCreator.tryOn(null);
+        lookPage.leave();
         if (mc.player != null) {
             HumanoidAnimator.forgetPlayer(mc.player.getId());
         }
@@ -611,7 +613,10 @@ public final class CreatorScreen extends Screen implements NoirmStyled {
         if (player == null) {
             return;
         }
-        if (pose == Pose.RUN) {
+        String part = !begun && step == Step.LOOK && !life.quick && pose == Pose.STAND ? lookPage.part().key() : "";
+        boolean runs = pose == Pose.RUN || part.equals("run");
+        HumanoidAnimator.show(player.getId(), runs ? "run" : part.equals("stance") ? "stance" : "");
+        if (runs) {
             player.walkAnimation.update(1f, 1f);
         }
         if (poseTicks > 0 && --poseTicks == 0) {
@@ -707,8 +712,13 @@ public final class CreatorScreen extends Screen implements NoirmStyled {
         }
         dojo.draw(g, width, height, cx, floor, Mth.sin(yaw * Mth.DEG_TO_RAD), near, clanShown, dt);
         dojo.air(g, cx, floor, Dojo.scale(width, height, cx), dt, false);
+        String chakra = card == null && !begun && page() == youPage ? youPage.chakra() : null;
+        CreatorPackets.RollView blood = roll();
+        wisps.live(chakra, blood == null || blood.blood() == null ? 0 : blood.blood().chakraColor(), dt);
+        wisps.draw(g, cx, floor, floor * 0.36f * zoom, false);
         person(g, cx, floor, partialTick);
         RenderSystem.clear(GL11.GL_DEPTH_BUFFER_BIT, Minecraft.ON_OSX);
+        wisps.draw(g, cx, floor, floor * 0.36f * zoom, true);
         dojo.air(g, cx, floor, Dojo.scale(width, height, cx), dt, true);
 
         if (card != null) {
@@ -919,6 +929,21 @@ public final class CreatorScreen extends Screen implements NoirmStyled {
         CreatorPackets.RollView roll = roll();
         return !state.modeEnum().genetics() || state.clothes().isEmpty() ? null
                 : com.noirm.gear.StartingClothes.worn(roll != null && told("clan") ? roll.clanId() : "", state.clothes());
+    }
+
+    /** The clothes the figure has on now: none while the shirt is off. */
+    java.util.Map<net.minecraft.world.entity.EquipmentSlot, ItemStack> worn() {
+        var start = clothes ? wardrobe() : null;
+        return start == null ? java.util.Map.of() : start;
+    }
+
+    String chakra() {
+        return life.chakra;
+    }
+
+    void chakra(String texture) {
+        life.chakra = texture;
+        CreatorSounds.brush();
     }
 
     // ---- you

@@ -257,7 +257,10 @@ final class LookPage {
             }
             PlayerLook look = Parts.picture(screen.draft(), slot, option);
             LookPictures.Shot shot = Parts.shot(slot, slot.option(option));
-            boolean ready = LookPictures.draw(p.g, slot.key() + "/" + option, look, shot, tx + 2, ty + 2, tw - 4, th - 4, a * -14f);
+            if (Parts.moves(slot)) {
+                mover(p, slot, option, tx, ty, tw, th);
+            }
+            boolean ready = Parts.moves(slot) || LookPictures.draw(p.g, slot.key() + "/" + option, look, shot, tx + 2, ty + 2, tw - 4, th - 4, a * -14f);
             if (!ready) {
                 float t = (net.minecraft.Util.getMillis() % 900) / 900f;
                 Desk.draw(p.g, "ring", tx + tw / 2 - 7, ty + th / 2 - 7, 14, 14, Desk.alpha(Desk.INK_FAINT, 0.25f + 0.25f * Mth.sin(t * Mth.TWO_PI)));
@@ -279,6 +282,30 @@ final class LookPage {
             overOption = -1;
         }
         return y + (options.size() + columns - 1) / columns * (th + GAP) + 6;
+    }
+
+    private final Map<String, StandIn> movers = new java.util.HashMap<>();
+
+    /** A small you, standing or running in one of the ways there are. */
+    private void mover(Pad p, Slot slot, int option, int x, int y, int w, int h) {
+        String shown = slot.key() + "/" + slot.option(option);
+        StandIn you = movers.computeIfAbsent(shown, k -> StandIn.moving(screen.draft(), k));
+        PlayerLook look = screen.draft().copy();
+        look.set(Slot.STANCE, 0).set(Slot.RUN, 0); // one skin for all of them
+        you.wear(look, screen.worn());
+        you.live(p.dt / 3f);
+        p.g.flush();
+        p.g.pose().pushPose();
+        p.g.pose().translate(0, 0, 60);
+        you.draw(p.g.pose(), p.g.bufferSource(), x + w * (slot == Slot.RUN ? 0.63f : 0.52f), y + h - 9, (h - 17) / (slot == Slot.RUN ? 2.15f : 1.95f), slot == Slot.RUN ? 58f : 30f, 0f, 0f);
+        p.g.pose().popPose();
+        p.g.flush();
+    }
+
+    /** The screen closes: nobody is posing any more. */
+    void leave() {
+        movers.values().forEach(StandIn::leave);
+        movers.clear();
     }
 
     // ------------------------------------------------------------ sliders

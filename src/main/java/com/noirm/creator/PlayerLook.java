@@ -112,7 +112,12 @@ public final class PlayerLook {
         TATTOO2("tattoo2", TATTOO),
         TATTOO3("tattoo3", TATTOO),
         /** Something tied or pinned into the hair (client/HairLayer). */
-        ORNAMENT("ornament", "none", "pins", "ribbon", "bandage", "bells", "sticks", "flower", "feather", "beads");
+        ORNAMENT("ornament", "none", "pins", "ribbon", "bandage", "bells", "sticks", "flower", "feather", "beads"),
+        // ---- where you come from (2026-12-30, protocol 78): looks only, no reach, speed or damage in them
+        /** How you stand up to somebody with bare hands until you learn a style (the {@code stance_own_*} animations). */
+        STANCE("stance", "book", "loose", "hidden", "wide", "side", "folded"),
+        /** How you run (client/anim/HumanoidAnimator). */
+        RUN("run", "swept", "one_back", "strides", "low", "sleeves");
 
         private final String key;
         private final String[] options;

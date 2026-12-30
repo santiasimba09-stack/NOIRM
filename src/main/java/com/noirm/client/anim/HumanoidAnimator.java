@@ -144,6 +144,46 @@ public final class HumanoidAnimator {
      */
     public static void forgetPlayer(int entityId) {
         PLAYER_ACTIONS.remove(entityId);
+        SHOWN.remove(entityId);
+    }
+
+    /** Who is posing for the creator: "" (standing there), "stance" or "run" (their own), or "stance/wide", "run/low" (one they are only shown in). */
+    private static final Map<Integer, String> SHOWN = new HashMap<>();
+
+    /** The creator shows this player standing their ground or running, wherever they really are; null: no more. */
+    public static void show(int entityId, String what) {
+        if (what == null) {
+            SHOWN.remove(entityId);
+        } else {
+            SHOWN.put(entityId, what);
+        }
+    }
+
+    /** What this player picked for {@code slot}: how they stand, how they run. */
+    private static String own(Player player, com.noirm.creator.PlayerLook.Slot slot) {
+        String shown = SHOWN.get(player.getId());
+        if (shown != null && shown.startsWith(slot.key() + "/")) {
+            return shown.substring(slot.key().length() + 1);
+        }
+        com.noirm.creator.PlayerLook look = com.noirm.client.PlayerSkins.lookFor(player);
+        return look == null ? slot.option(0) : look.id(slot);
+    }
+
+    /** The untaught stand as they like: the basic style's stances and the untrained one's become the player's own. */
+    static ResourceLocation ownStance(ResourceLocation stance, String own) {
+        if (stance == null || own.equals("book") || !stance.getNamespace().equals(Noirm.MOD_ID)) {
+            return stance;
+        }
+        String kind = switch (stance.getPath()) {
+            case "stance_basic", "stance_untrained", "stance_untrained_squared" -> "";
+            case "stance_basic_aggressive", "stance_untrained_scrappy" -> "_aggressive";
+            case "stance_basic_defensive" -> "_defensive";
+            case "stance_basic_low" -> "_low";
+            case "stance_basic_air", "stance_untrained_air" -> "_air";
+            default -> null;
+        };
+        ResourceLocation mine = kind == null ? null : Noirm.id("stance_own_" + own + kind);
+        return mine == null || NpcAnimations.get(mine) == null ? stance : mine;
     }
 
     private static final SkeletonPose UPRIGHT = new SkeletonPose();
@@ -326,6 +366,8 @@ public final class HumanoidAnimator {
         float legacyWeight;
         SparringNinja.Pose legacyPose = SparringNinja.Pose.IDLE;
         float runWeight;
+        /** How they run (PlayerLook.Slot.RUN). */
+        String run = "swept";
         float airWeight;
         float rising;
         /** Off the ground in the Rinnegan's Centre, and which way they drift (ahead, to the side, up), eased. */
@@ -506,6 +548,14 @@ public final class HumanoidAnimator {
                 if (stance == null) {
                     stance = styleStance(local ? com.noirm.client.ClientPlayerState.style() : "");
                 }
+            }
+            String shown = SHOWN.get(player.getId());
+            if (shown != null) {
+                fighting = shown.startsWith("stance");
+                stance = fighting ? Noirm.id("stance_basic") : null;
+            }
+            if (stance != null) {
+                stance = ownStance(stance, own(player, com.noirm.creator.PlayerLook.Slot.STANCE));
             }
             return new Inputs(action == null ? 0 : action.seq, action == null ? "" : action.id, action == null ? 1 : action.ticks,
                     stance, fighting, local && com.noirm.client.ClientPlayerState.guarding(), false, SparringNinja.Pose.IDLE,
@@ -691,10 +741,15 @@ public final class HumanoidAnimator {
         state.procedural = !lying && !entity.isPassenger() && !entity.isFallFlying() && !entity.isSwimming() && !entity.isSleeping()
                 && !entity.isAutoSpinAttack() && entity.getPose() != Pose.DYING && !entity.isInWater()
                 && !(entity instanceof Player p && p.getAbilities().flying);
-        boolean onGround = grounded(entity);
+        boolean onGround = grounded(entity) || entity instanceof Player shownPlayer && SHOWN.containsKey(shownPlayer.getId());
         boolean ninja = com.noirm.movement.NinjaRun.running(entity); // they keep the pose from branch to branch
         boolean running = state.procedural && (onGround || ninja) && (entity.isSprinting() || state.speed > RUN_SPEED)
                 && state.currentWeight < 0.5f && state.guardWeight < 0.5f;
+        if (entity instanceof Player player) {
+            String shown = SHOWN.get(player.getId());
+            running |= shown != null && shown.startsWith("run");
+            state.run = running ? own(player, com.noirm.creator.PlayerLook.Slot.RUN) : state.run;
+        }
         state.runWeight = approach(state.runWeight, running ? 1f : 0f, dt / RUN_FADE);
         if (onGround) {
             if (!state.wasOnGround && state.airTicks > 3 && !first) {
@@ -822,7 +877,7 @@ public final class HumanoidAnimator {
         if (state.procedural && !model.crouching) {
             gait(pose, limbSwing, limbAmount, armsFree, state.runWeight);
             if (state.runWeight > 0f) {
-                ninjaRun(pose, state.runWeight, armsFree);
+                run(pose, state.run, state.runWeight, limbSwing, limbAmount, armsFree);
             }
         }
         if (state.airWeight > 0f) {
@@ -949,6 +1004,56 @@ public final class HumanoidAnimator {
         float a = Mth.clamp(limbAmount, 0f, 1f);
         float c = Math.abs(Mth.cos(limbSwing * 0.6662f));
         return a * (0.035f + 0.03f * run) * (0.5f - c);
+    }
+
+    /** How a player runs. All of them are as fast as each other. */
+    static void run(SkeletonPose p, String how, float w, float limbSwing, float limbAmount, boolean arms) {
+        if (how.equals("swept")) {
+            ninjaRun(p, w, arms);
+            return;
+        }
+        float a = Mth.clamp(limbAmount, 0f, 1f);
+        float c = Mth.cos(limbSwing * 0.6662f) * a, s = Mth.sin(limbSwing * 0.6662f) * a;
+        SkeletonPose run = new SkeletonPose();
+        float lean = switch (how) {
+            case "strides" -> 0.3f;
+            case "low" -> 0.98f;
+            case "sleeves" -> 0.4f;
+            default -> 0.62f;
+        };
+        run.set(Bone.TORSO, SkeletonPose.RX, lean);
+        run.set(Bone.TORSO, SkeletonPose.BEND, how.equals("low") ? 0.34f : 0.16f);
+        run.set(Bone.TORSO, SkeletonPose.RY, how.equals("strides") ? -c * 0.26f : p.get(Bone.TORSO, SkeletonPose.RY) * 0.4f);
+        run.set(Bone.HEAD, SkeletonPose.RX, p.get(Bone.HEAD, SkeletonPose.RX) - lean * 0.88f);
+        if (how.equals("strides") || how.equals("low")) { // the legs reach further, or stay folded under
+            float reach = how.equals("low") ? 1.3f : 1.85f;
+            float fold = how.equals("low") ? 0.55f : 0.12f;
+            run.set(Bone.RIGHT_LEG, SkeletonPose.RX, c * reach - (how.equals("low") ? 0.3f : 0f));
+            run.set(Bone.LEFT_LEG, SkeletonPose.RX, -c * reach - (how.equals("low") ? 0.3f : 0f));
+            run.set(Bone.RIGHT_LEG, SkeletonPose.BEND, fold + 1.75f * Math.max(0f, s));
+            run.set(Bone.LEFT_LEG, SkeletonPose.BEND, fold + 1.75f * Math.max(0f, -s));
+        }
+        if (arms) {
+            switch (how) {
+                case "one_back" -> { // one arm back, the other held in front of the chest
+                    arm(run, Bone.RIGHT_ARM, 1.35f, 0f, 0.2f, 0.08f);
+                    arm(run, Bone.LEFT_ARM, -0.95f + c * 0.1f, 0.55f, 0f, 1.35f);
+                }
+                case "strides" -> { // a sprinter's: elbows bent, fists driving
+                    arm(run, Bone.RIGHT_ARM, -c * 1.25f - 0.1f, -0.12f, 0.05f, 1.5f);
+                    arm(run, Bone.LEFT_ARM, c * 1.25f - 0.1f, 0.12f, -0.05f, 1.5f);
+                }
+                case "low" -> { // close to the ground, arms out like wings
+                    arm(run, Bone.RIGHT_ARM, 1.15f, 0f, 0.75f, 0.3f);
+                    arm(run, Bone.LEFT_ARM, 1.15f, 0f, -0.75f, 0.3f);
+                }
+                default -> { // hands in the sleeves
+                    arm(run, Bone.RIGHT_ARM, -0.62f + s * 0.05f, -0.62f, 0f, 1.45f);
+                    arm(run, Bone.LEFT_ARM, -0.52f + s * 0.05f, 0.62f, 0f, 1.45f);
+                }
+            }
+        }
+        p.blend(run, w);
     }
 
     /** The ninja run: chest leaning in, head up, arms swept straight back. */

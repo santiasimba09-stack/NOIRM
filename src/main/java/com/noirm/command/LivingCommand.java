@@ -96,6 +96,13 @@ public final class LivingCommand {
                                 .suggests((ctx, b) -> SharedSuggestionProvider.suggest(LivingData.origins().keySet(), b))
                                 .executes(ctx -> originSet(ctx.getSource(), StringArgumentType.getString(ctx, "id")))))));
         d.register(Commands.literal("noirm").then(Commands.literal("parents").executes(ctx -> parents(ctx.getSource()))));
+        d.register(Commands.literal("noirm").then(Commands.literal("home")
+                .executes(ctx -> home(ctx.getSource()))
+                .then(Commands.literal("build").requires(s -> s.hasPermission(Cmd.CHEATS)).executes(ctx -> homeBuild(ctx.getSource())))));
+        d.register(Commands.literal("noirm").then(Commands.literal("friend").requires(s -> s.hasPermission(Cmd.CHEATS))
+                .then(Commands.argument("what", StringArgumentType.word())
+                        .suggests((ctx, b) -> SharedSuggestionProvider.suggest(com.noirm.living.rival.OldFriend.STEPS, b))
+                        .executes(ctx -> friend(ctx.getSource(), StringArgumentType.getString(ctx, "what"))))));
     }
 
     // ---------------------------------------------------------------- history
@@ -224,13 +231,34 @@ public final class LivingCommand {
         return 1;
     }
 
+    // ---------------------------------------------------------------- where you come from (docs/WAVE_ROOTS.md)
+
+    private static int home(CommandSourceStack source) throws CommandSyntaxException {
+        Component line = com.noirm.living.origin.FamilyHome.describe(source.getPlayerOrException());
+        source.sendSuccess(() -> line, false);
+        return 1;
+    }
+
+    private static int homeBuild(CommandSourceStack source) throws CommandSyntaxException {
+        return com.noirm.living.origin.FamilyHome.again(source.getPlayerOrException()) ? 1 : 0;
+    }
+
+    private static int friend(CommandSourceStack source, String what) throws CommandSyntaxException {
+        ServerPlayer player = source.getPlayerOrException();
+        if (!com.noirm.living.rival.OldFriend.step(player, what)) {
+            source.sendFailure(Component.translatable("command.noirm.friend.no"));
+            return 0;
+        }
+        return rival(source);
+    }
+
     // ---------------------------------------------------------------- the rival
 
     private static int rival(CommandSourceStack source) throws CommandSyntaxException {
         ServerPlayer player = source.getPlayerOrException();
         Rival r = Rivals.of(player);
         String clans = String.join(" / ", r.clans.stream().map(c -> Lineage.clanName(source.getServer(), c)).toList());
-        source.sendSuccess(() -> Component.translatable("command.noirm.rival.head", r.name, clans,
+        source.sendSuccess(() -> Component.translatable(r.phase.isEmpty() ? "command.noirm.rival.head" : "command.noirm.friend.head", r.name, clans,
                 Component.translatable("living.rival.path." + r.path), Math.round(r.level), Math.round(Rivals.powerOf(player)),
                 r.wins, r.losses).withStyle(ChatFormatting.RED), false);
         for (String deed : r.deeds) {

@@ -199,6 +199,11 @@ public class SparringNinja extends PathfinderMob implements CombatStats, CombatL
         entityData.set(SIM_COPY, true);
     }
 
+    /** A picture of somebody (client): how they look, and nothing else about them. */
+    public void previewLook(String skin) {
+        entityData.set(SKIN, NinjaLook.normalize(skin));
+    }
+
     /** The sim screen's preview (client): the look, eyes and clan name a record carries. */
     public void previewFrom(CompoundTag tag, String clanName) {
         if (!tag.getString("Skin").isEmpty()) {

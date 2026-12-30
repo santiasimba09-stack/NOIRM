@@ -69,7 +69,7 @@ public final class Parents {
         for (int i = 0; i < 2; i++) {
             LifeStory.Parent p = new LifeStory.Parent();
             p.clan = clans.get(i);
-            p.name = BingoBook.name(r) + " " + Lineage.clanName(player.server, p.clan);
+            p.name = given(player, i, r) + " " + Lineage.clanName(player.server, p.clan);
             p.home = home.offset(r.nextInt(9) - 4, 0, r.nextInt(9) - 4);
             switch (rule) {
                 case "alive" -> p.state = LifeStory.ParentState.ALIVE;
@@ -110,6 +110,12 @@ public final class Parents {
             BlockPos at = story.parents.get(0).home;
             player.sendSystemMessage(Component.translatable("living.parent.lost_hint", at.getX(), at.getZ()).withStyle(ChatFormatting.YELLOW));
         }
+    }
+
+    /** What father (0) or mother (1) is called: as the creator said, or anything. */
+    private static String given(ServerPlayer player, int i, RandomSource r) {
+        com.noirm.creator.Kin kin = ShinobiCapability.get(player).map(d -> d.creator().kin()).orElse(com.noirm.creator.Kin.NOBODY);
+        return kin.known() ? i == 0 ? kin.father() : kin.mother() : BingoBook.name(r);
     }
 
     private static void give(ServerPlayer player, ItemStack stack) {
@@ -236,6 +242,10 @@ public final class Parents {
         if (p.state == LifeStory.ParentState.HURT) {
             return Component.translatable("living.parent.hurt_talk", p.name).withStyle(ChatFormatting.GRAY);
         }
+        Component gift = FamilyHome.gift(player, story, p);
+        if (gift != null) {
+            player.sendSystemMessage(gift);
+        }
         long today = Apprentices.day(player.level());
         if (p.taughtDay >= today - LivingData.integer("parents.teach_cooldown_days", 1) + 1 && p.taughtDay >= 0) {
             return Component.translatable("living.parent.later", p.name).withStyle(ChatFormatting.GRAY);
@@ -266,7 +276,7 @@ public final class Parents {
     public static void newDay(ServerLevel level, long day) {
         for (ServerPlayer player : level.getServer().getPlayerList().getPlayers()) {
             LifeStory story = LifeStory.of(player);
-            boolean changed = false;
+            boolean changed = FamilyHome.homeward(story);
             for (LifeStory.Parent p : story.parents) {
                 if (p.state == LifeStory.ParentState.HURT && day >= p.hurtUntil) {
                     p.state = LifeStory.ParentState.ALIVE;

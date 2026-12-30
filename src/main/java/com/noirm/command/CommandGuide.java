@@ -580,7 +580,10 @@ public final class CommandGuide {
                 .add("rival_act", "/noirm rival act <show_up|challenge|master|item|bounty>", "/noirm rival act challenge", true)
                 .add("origin", "/noirm origin", "/noirm origin", false)
                 .add("origin_set", "/noirm origin set <id>", "/noirm origin set orphan", true)
-                .add("parents", "/noirm parents", "/noirm parents", false);
+                .add("parents", "/noirm parents", "/noirm parents", false)
+                .add("home", "/noirm home", "/noirm home", false)
+                .add("home_build", "/noirm home build", "/noirm home build", true)
+                .add("friend", "/noirm friend <meet|leave|enough|home>", "/noirm friend meet", true);
     }
 
     private CommandGuide() {}

@@ -134,6 +134,26 @@ public final class ChakraLooks {
     // ---------------------------------------------------------------- rolling
 
     /** Each rare texture rolls its own chance first; null if none came up. */
+    /** Whether {@code id} is one of the ordinary textures: the ones that can be picked in the creator. */
+    public static boolean isCommon(String id) {
+        return texture(id).filter(t -> !t.rare()).isPresent();
+    }
+
+    /** The ordinary textures with what they give, for the creator's screen. */
+    public static java.util.List<com.noirm.creator.Childhood.ChoiceView> common() {
+        return textures.entrySet().stream().filter(e -> !e.getValue().rare()).sorted(Map.Entry.comparingByKey())
+                .map(e -> new com.noirm.creator.Childhood.ChoiceView(e.getKey(), com.noirm.traits.ProfileSync.perks(e.getValue().modifiers()), 0)).toList();
+    }
+
+    /** How often somebody is born with a rare texture instead. */
+    public static float rareChance() {
+        float none = 1f;
+        for (Texture t : textures.values()) {
+            none *= t.rare() ? 1f - t.chance() : 1f;
+        }
+        return 1f - none;
+    }
+
     static Texture rollRare(RandomSource random) {
         for (Texture t : textures.values()) {
             if (t.rare() && random.nextFloat() < t.chance()) {

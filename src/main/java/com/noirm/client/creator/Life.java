@@ -9,6 +9,8 @@ import java.util.Set;
 public final class Life {
     String name = "";
     String dream = "";
+    /** The shape picked for the chakra; "": as it is born. */
+    String chakra = "";
     /** Moment to choice. */
     final Map<String, String> answers = new LinkedHashMap<>();
     /** The blood the draft was last coloured for, and the clan's sign it was given then. */

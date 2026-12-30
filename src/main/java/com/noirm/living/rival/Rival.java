@@ -30,6 +30,12 @@ public final class Rival {
     /** What they did, as lang keys with one argument ("key|arg"), newest last (for /noirm rival). */
     public final List<String> deeds = new ArrayList<>();
 
+    /** Somebody you grew up with ({@link OldFriend}): how it was between you ("" = a stranger), their face, and where it stands now. */
+    public String bond = "", look = "", phase = "";
+    /** The day they go, the day of the last spar, stories told, how you parted, and how often you beat them since. */
+    public long leaves, sparred = -1;
+    public int told, warmth, beaten;
+
     CompoundTag save() {
         CompoundTag t = new CompoundTag();
         t.putString("Name", name);
@@ -42,6 +48,14 @@ public final class Rival {
         t.putInt("Wins", wins);
         t.putInt("Losses", losses);
         t.putBoolean("ShowUp", showUp);
+        if (!bond.isEmpty()) {
+            t.putString("Bond", bond);
+            t.putString("Look", look);
+            t.putString("Phase", phase);
+            t.putLong("Leaves", leaves);
+            t.putLong("Sparred", sparred);
+            t.putIntArray("Friend", new int[] {told, warmth, beaten});
+        }
         if (challenge != null) {
             t.put("Challenge", NbtUtils.writeBlockPos(challenge));
             t.putLong("ChallengeUntil", challengeUntil);
@@ -65,6 +79,17 @@ public final class Rival {
         r.wins = t.getInt("Wins");
         r.losses = t.getInt("Losses");
         r.showUp = t.getBoolean("ShowUp");
+        r.bond = t.getString("Bond");
+        r.look = t.getString("Look");
+        r.phase = t.getString("Phase");
+        r.leaves = t.getLong("Leaves");
+        r.sparred = t.contains("Sparred") ? t.getLong("Sparred") : -1;
+        int[] f = t.getIntArray("Friend");
+        if (f.length == 3) {
+            r.told = f[0];
+            r.warmth = f[1];
+            r.beaten = f[2];
+        }
         if (t.contains("Challenge")) {
             r.challenge = NbtUtils.readBlockPos(t.getCompound("Challenge"));
             r.challengeUntil = t.getLong("ChallengeUntil");

@@ -102,6 +102,7 @@ public final class Origins {
         if ("earn_ryo".equals(story.quest)) {
             story.progress = Ryo.balance(player);
         }
+        com.noirm.player.ShinobiCapability.get(player).ifPresent(d -> story.trade = com.noirm.creator.Childhood.answer(d.creator().childhood(), com.noirm.creator.Childhood.FAMILY));
         Parents.create(player, story, LivingData.str(o, "parents", "dead"), home, r);
         story.save(player);
         player.sendSystemMessage(Component.translatable("living.origin.story." + id).withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
@@ -110,6 +111,12 @@ public final class Origins {
                     .withStyle(ChatFormatting.GOLD));
         }
         return true;
+    }
+
+    /** How an origin has your parents: alive, dead, lost or rogue. */
+    public static String parents(String id) {
+        JsonObject o = LivingData.origins().get(id);
+        return o == null ? "dead" : LivingData.str(o, "parents", "dead");
     }
 
     /** The plain clothes somebody of this origin starts in (item ids). */
@@ -169,6 +176,7 @@ public final class Origins {
     public static void originTick(TickEvent.PlayerTickEvent event) {
         if (event.phase == TickEvent.Phase.END && event.player instanceof ServerPlayer player && player.tickCount % 20 == 5) {
             checkQuest(player);
+            FamilyHome.tick(player);
             Parents.tick(player);
         }
     }

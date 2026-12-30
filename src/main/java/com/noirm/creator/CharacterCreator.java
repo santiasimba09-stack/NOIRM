@@ -114,15 +114,16 @@ public final class CharacterCreator {
         creator.resetOriginRerolls();
         rollBirth(player, creator); // what the body is (docs/WAVE_GENETICS.md G1)
         creator.resetBirthRerolls();
-        newLife(player, creator);
+        newLife(player, creator, true);
         creator.setMode(CreatorData.Mode.FIRST_JOIN);
         creator.hold(player.getX(), player.getY(), player.getZ());
         sendState(player, data);
     }
 
-    /** Another life: other moments to grow up through. */
-    private static void newLife(ServerPlayer player, CreatorData creator) {
-        creator.setMoments(Childhood.roll(player.getRandom()));
+    /** Another life: other moments to grow up through; {@code roots}: a family and a friend too (only somebody new gets those). */
+    private static void newLife(ServerPlayer player, CreatorData creator, boolean roots) {
+        creator.setMoments(Childhood.roll(player.getRandom(), roots));
+        creator.setKin(roots ? Kin.roll(player.server, player.getRandom()) : Kin.NOBODY);
     }
 
     /** A player logs back in: still creating? Hold them where they are now and reopen. */
@@ -150,7 +151,7 @@ public final class CharacterCreator {
             creator.setChosen(0);
             rollBirth(player, creator); // a new body too (docs/WAVE_GENETICS.md G1)
             creator.resetBirthRerolls();
-            newLife(player, creator);
+            newLife(player, creator, false);
         }
         creator.setOrigin(""); // origins are rolled only for a new character (docs/WAVE_UNIQUE.md)
         if (!creator.hasLook()) {
@@ -323,6 +324,7 @@ public final class CharacterCreator {
             creator.setDream(made.dream());
             creator.setChildhood(made.childhood());
             creator.setPicture(made.pose(), made.light());
+            creator.setChakra(com.noirm.chakra.ChakraLooks.isCommon(made.chakra()) ? made.chakra() : "");
         }
         setLook(player, data, look == null ? creator.look() : look);
         if (mode.genetics()) {
@@ -341,6 +343,7 @@ public final class CharacterCreator {
             String origin = creator.origin().isEmpty() ? com.noirm.living.origin.Origins.roll(player.getRandom()) : creator.origin();
             creator.release(); // (so the move isn't undone by the hold)
             com.noirm.living.origin.Origins.apply(player, origin, true);
+            com.noirm.living.rival.OldFriend.begin(player, creator.kin(), Childhood.answer(creator.childhood(), Childhood.FRIEND));
             com.noirm.living.history.LastOfClan.tellStory(player);
             int tails = BijuSystem.maybeBornJinchuriki(player, data, player.getRandom().nextFloat(), player.getRandom());
             com.noirm.run.RunCards.record(player, data, creator, tails); // the run card (docs/WAVE_UNIQUE_RUNS.md)
@@ -401,7 +404,7 @@ public final class CharacterCreator {
         }).toList();
         boolean woman = look.id(PlayerLook.Slot.FRAME).equals("feminine");
         String name = creator.name().isEmpty() ? NinjaNames.random(random, woman) : creator.name();
-        return new CreatorPackets.Finish(look, name, answers, Dreams.ALL.get(random.nextInt(Dreams.ALL.size())), "", "");
+        return new CreatorPackets.Finish(look, name, answers, Dreams.ALL.get(random.nextInt(Dreams.ALL.size())), "", "", "");
     }
 
     /** Saves a look, resizes the player to its height and shows it to everyone near. */
@@ -510,6 +513,9 @@ public final class CharacterCreator {
         data.talents().set(roll.talents());
         data.talents().setVersion(com.noirm.traits.TalentData.CURRENT);
         com.noirm.chakra.ChakraIdentity.roll(player, data); // texture, quality, nature strengths (wave 5)
+        if (!data.creator().chakra().isEmpty() && com.noirm.chakra.ChakraLooks.isCommon(data.chakraIdentity().texture())) {
+            data.chakraIdentity().setTexture(data.creator().chakra()); // picked on the screen; a rare one is only ever born, and it stays
+        }
         com.noirm.chakra.ChakraEvents.tellIdentity(player, data);
         data.refill();
         data.markDirty();

@@ -1,0 +1,22 @@
+{
+  "corner": [
+    "minecraft:stonecutter",
+    "minecraft:crafting_table",
+    "minecraft:stripped_spruce_log",
+    "minecraft:spruce_slab"
+  ],
+  "gifts": [
+    {
+      "item": "minecraft:spruce_planks",
+      "count": 24
+    },
+    {
+      "item": "minecraft:ladder",
+      "count": 6
+    },
+    {
+      "item": "minecraft:torch",
+      "count": 12
+    }
+  ]
+}

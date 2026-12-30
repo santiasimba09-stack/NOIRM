@@ -1,6 +1,7 @@
 package com.noirm.living.origin;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtUtils;
@@ -71,6 +72,14 @@ public final class LifeStory {
     public float shopFactor = 1f;
     public float heat;
     public final List<Parent> parents = new ArrayList<>();
+    /** The house you grew up in ({@link FamilyHome}): what the family does there, where it stands (null: not built yet) and how. */
+    public String trade = "";
+    public BlockPos house;
+    public Direction houseFront = Direction.SOUTH;
+    public String houseState = "";
+    /** Where it was looked for already, and the day somebody last gave you something of the family's work. */
+    public int houseTries;
+    public long giftDay = -1;
 
     public static LifeStory of(Player player) {
         CompoundTag t = player.getPersistentData().getCompound(Player.PERSISTED_NBT_TAG).getCompound(TAG);
@@ -81,6 +90,14 @@ public final class LifeStory {
         s.progress = t.getInt("Progress");
         s.shopFactor = t.contains("Shop") ? t.getFloat("Shop") : 1f;
         s.heat = t.getFloat("Heat");
+        s.trade = t.getString("Trade");
+        if (t.contains("House")) {
+            s.house = NbtUtils.readBlockPos(t.getCompound("House"));
+            s.houseFront = Direction.from2DDataValue(t.getInt("HouseFront"));
+        }
+        s.houseState = t.getString("HouseState");
+        s.houseTries = t.getInt("HouseTries");
+        s.giftDay = t.contains("GiftDay") ? t.getLong("GiftDay") : -1;
         for (Tag p : t.getList("Parents", Tag.TAG_COMPOUND)) {
             s.parents.add(Parent.load((CompoundTag) p));
         }
@@ -95,6 +112,14 @@ public final class LifeStory {
         t.putInt("Progress", progress);
         t.putFloat("Shop", shopFactor);
         t.putFloat("Heat", heat);
+        t.putString("Trade", trade);
+        if (house != null) {
+            t.put("House", NbtUtils.writeBlockPos(house));
+            t.putInt("HouseFront", houseFront.get2DDataValue());
+        }
+        t.putString("HouseState", houseState);
+        t.putInt("HouseTries", houseTries);
+        t.putLong("GiftDay", giftDay);
         ListTag list = new ListTag();
         parents.forEach(p -> list.add(p.save()));
         t.put("Parents", list);
