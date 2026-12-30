@@ -116,7 +116,7 @@ public final class GreatTechniques {
                     CombatSystem.stun(victim, p.stun());
                 }
             }
-            Destruction.crater(level, ground, radius * 0.6f, power * 1.5f);
+            com.noirm.world.ground.Craters.dig(level, ground, radius * 0.6f, power * 1.5f, com.noirm.world.ground.Craters.Kind.SHOCK);
             Destruction.scorch(level, ground, radius);
             return true;
         });

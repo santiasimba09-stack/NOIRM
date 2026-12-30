@@ -166,7 +166,7 @@ public final class Impact {
         CRATERED.put(target, now);
         craters++;
         float radius = 1.2f + (w - CRATER_WEIGHT) * 6f;
-        com.noirm.world.Destruction.crater(level, target.position().add(0, -0.7, 0), radius, 0.6f + w * 0.5f);
+        com.noirm.world.ground.Craters.dig(level, target.position().add(0, -0.3, 0), radius, 0.6f + w * 0.5f, com.noirm.world.ground.Craters.Kind.SLAM);
         BlockPos below = target.blockPosition().below();
         var ground = level.getBlockState(below);
         if (!ground.isAir()) {

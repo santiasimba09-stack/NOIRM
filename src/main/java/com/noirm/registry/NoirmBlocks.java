@@ -20,6 +20,11 @@ public final class NoirmBlocks {
             () -> new EarthWallBlock(BlockBehaviour.Properties.of().mapColor(MapColor.DIRT).strength(2f, 6f)
                     .sound(SoundType.PACKED_MUD).noLootTable()));
 
+    /** Earth torn up by a blow: the slabs on a crater's rim and the cracks round it (world/ground/Craters). Vanilla's coarse dirt. */
+    public static final RegistryObject<Block> TORN_EARTH = BLOCKS.register("torn_earth",
+            () -> new net.minecraft.world.level.block.SlabBlock(BlockBehaviour.Properties.of().mapColor(MapColor.DIRT).strength(0.5f)
+                    .sound(SoundType.GRAVEL).noLootTable()));
+
     /** Grown by Wood Release (Deep Forest trunks, the Wood Dome); regrows away or splinters by itself. */
     public static final RegistryObject<Block> MOKUTON_WOOD = BLOCKS.register("mokuton_wood",
             () -> new com.noirm.jutsu.WoodReleaseBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GREEN).strength(3f, 8f)

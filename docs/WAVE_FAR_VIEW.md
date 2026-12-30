@@ -1,6 +1,6 @@
 # The far view mod: world, horizon, speed
 
-**State (2026-12-30): research done, 70 questions with the owner, nothing built.**
+**State (2026-12-30): both rounds of questions answered (70 + 65). Release 1 (speed, fights above ground, ninja running) is being built: `docs/WAVE_SENRIGAN_1.md`.**
 Questions and answers: https://claude.ai/artifact/6wikxM1TGhBSNEb7Y5Cxbo (last column "Your answer"; an empty cell = the suggestion).
 
 ## The owner's words (2026-12-29)
@@ -49,3 +49,23 @@ The name is **Senrigan**. The second round of questions (https://claude.ai/artif
   Wonders once per world, very rare, no beast skeleton. No chakra crystals. New animals, better vanilla weather and structures.
 - **Fights that sink:** `Destruction.crater` starts at the feet of whoever is hit, so holes add up downwards, and the ground heals
   block by block after 60 s except where someone stands. Goes into the first release.
+
+## Release 3 takes its lead from Voxy (owner, 2026-12-30: "get some heavy inspiration from voxy")
+Voxy (modrinth.com/mod/voxy) is All Rights Reserved, Fabric only, 1.20.4 and newer, OpenGL 4.6. So: its public ideas, our own
+code, never its source or shaders. Read: its Modrinth page and changelog, and the public architecture notes
+(deepwiki.com/m3t4f1v3/voxy, sections 1, 2 and 3.2).
+
+| What Voxy does | What Senrigan does with it |
+|---|---|
+| Far land is real blocks in cubes of 32x32x32, in 5 levels (each level's block is twice as wide) | The same idea, so cliffs, bridges, giant trees and scars keep their shape. Distant Horizons' columns can't show an arch |
+| Land turns into far land as you explore it, on background threads, while you play | The same for what you have seen: your builds and your craters stay visible from far away |
+| Shows nothing you haven't explored | Ours fills the rest from NOIRM's own plan (land, height, biome, villages and roads come from the seed): the whole horizon on minute one. This is where we beat it |
+| A tree of cubes; detail is chosen by **size on the screen**, not by distance | The same: zooming with the Sharingan or Byakugan brings detail by itself. One slider, "how fine" |
+| The graphics card walks the tree and skips what hills hide (a small depth pyramid) | The same with OpenGL 4.6 (the owner's RX 6500 XT has it); older cards get a simple list made by the processor |
+| Missing pieces are asked for and arrive later, nothing waits | The same, nearest and largest on screen first; a coarser piece stands in, never a hole |
+| Pieces not drawn for longest give their memory back | The same with a fixed budget: 512 MB of the owner's 4 GB of video memory |
+| Saved compressed on disk, colours and faces packed into a few bytes | The same, in our own file, up to the 500 MB the owner chose |
+| Far land fades out at its edge; shader packs must support it by hand | Ink fade at the edge; near cubes also written to normal depth so Complementary and MakeUp see them |
+
+Order inside release 3: cube store + recorder, plan-made cubes, drawing (simple path), then the graphics card path, then ink,
+shaders, and the living horizon.

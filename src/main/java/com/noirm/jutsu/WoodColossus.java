@@ -273,7 +273,7 @@ public class WoodColossus extends Entity {
             CombatSystem.stun(victim, stun);
             WoodDragon.hitStop(victim, 4);
         }
-        Destruction.crater(level, at, Math.min(2.2f, radius * 0.6f), power * 1.2f);
+        com.noirm.world.ground.Craters.dig(level, at, Math.min(2.2f, radius * 0.6f), power * 1.2f, com.noirm.world.ground.Craters.Kind.SLAM);
     }
 
     @Override

@@ -1,6 +1,7 @@
 package com.noirm.world;
 
 import com.noirm.Noirm;
+import com.noirm.world.ground.Craters;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
@@ -38,9 +39,10 @@ import java.util.Set;
  * walls. Two game rules control it:
  * <ul>
  *   <li>{@code noirmTerrainDamage} (default true): off = no block changes at all.</li>
- *   <li>{@code noirmTerrainRegen} (default 60): seconds until the terrain heals itself; 0 =
- *       damage is permanent.</li>
+ *   <li>{@code noirmTerrainRegen} (default 60): seconds until what jutsu put there (ice, spikes, mud, fire) is gone again,
+ *       and, only where the config's {@code world.scarsStay} is off, until craters fill in; 0 = everything stays.</li>
  * </ul>
+ * Craters and broken walls are scars: they stay ({@link #scarsStay}), and very slowly grow over ({@link com.noirm.world.ground.GroundMemory}).
  * Never touches blocks with contents (chests, furnaces…; only {@link #uproot} takes them, and brings
  * them back with what was in them), unbreakable blocks, or anything harder
  * than the hit can break; nothing drops items. Everything still waiting to heal is restored
@@ -87,11 +89,19 @@ public final class Destruction {
 
     // ---------------------------------------------------------------- what jutsu can do
 
-    /** A bowl-shaped crater of {@code radius}, ragged at the edges. */
     /** Bigger blasts still hurt further out, but the ground they dig is capped here. */
     public static final float MAX_CRATER_RADIUS = 18f;
 
+    /** A blast of ball radius {@code radius}: wide and never deep, however many fall on one spot ({@link Craters}). */
     public static int crater(ServerLevel level, Vec3 center, float radius, float power) {
+        return Craters.dig(level, center, radius, power, Craters.Kind.BLAST);
+    }
+
+    /**
+     * The great arts (a tailed beast's bomb, a falling star, the blade of a whole Susanoo) take a real pit out of the land, as deep
+     * as they are wide.
+     */
+    public static int great(ServerLevel level, Vec3 center, float radius, float power) {
         if (!enabled(level) || radius < 0.8f) {
             return 0;
         }
@@ -99,18 +109,50 @@ public final class Destruction {
         int r = (int) Math.ceil(radius);
         BlockPos origin = BlockPos.containing(center);
         float hardness = maxHardness(power);
-        int broken = 0;
+        java.util.List<BlockPos> gone = new java.util.ArrayList<>();
         for (BlockPos pos : BlockPos.betweenClosed(origin.offset(-r, -r, -r), origin.offset(r, r / 2, r))) {
             double dist = Math.sqrt(pos.distToCenterSqr(center.x, center.y, center.z));
-            double edge = radius * (0.75 + 0.25 * level.random.nextDouble());
+            double edge = radius * (0.8 + 0.2 * level.random.nextDouble());
             if (dist <= edge && breakBlock(level, pos.immutable(), hardness)) {
-                broken++;
+                gone.add(pos.immutable());
             }
         }
-        if (broken > 0) {
+        if (!gone.isEmpty()) {
+            settle(level, gone);
             level.playSound(null, center.x, center.y, center.z, SoundEvents.GENERIC_EXPLODE, SoundSource.BLOCKS, 0.6f, 0.8f);
         }
-        return broken;
+        return gone.size();
+    }
+
+    /** Is this game's ground changed for good by ordinary jutsu (config {@code world.scarsStay})? Test worlds heal, unless a test asks. */
+    public static boolean scarsStay(ServerLevel level) {
+        return (net.minecraftforge.gametest.ForgeGameTestHooks.isGametestServer() ? testScars : com.noirm.config.NoirmConfig.SCARS_STAY.get())
+                || regenSeconds(level) <= 0;
+    }
+
+    /** Lets a game test see scars that stay. */
+    public static boolean testScars;
+
+    /** A block of ground goes: for good, or until the land heals ({@link #scarsStay}). */
+    public static boolean dig(ServerLevel level, BlockPos pos) {
+        BlockState state = level.getBlockState(pos);
+        if (state.isAir() || state.hasBlockEntity()) {
+            return false;
+        }
+        return shape(level, pos, Blocks.AIR.defaultBlockState());
+    }
+
+    /** Ground takes another shape (a slab torn up, a crack), for good or until the land heals. */
+    public static boolean shape(ServerLevel level, BlockPos pos, BlockState to) {
+        if (!scarsStay(level)) {
+            change(level, pos, to, 1f);
+            return true;
+        }
+        forget(level, pos);
+        if (to.isAir()) {
+            RIMS.add(net.minecraft.core.GlobalPos.of(level.dimension(), pos)); // its neighbours notice a little later (water, sand, torches)
+        }
+        return level.setBlock(pos, to, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
     }
 
     /** Fire takes the ground: grass and leaves burn away, fire springs up on top. */
@@ -127,9 +169,10 @@ public final class Destruction {
             BlockPos at = pos.immutable();
             BlockState state = level.getBlockState(at);
             if (state.is(BlockTags.LEAVES) || state.is(BlockTags.FLOWERS) || state.is(Blocks.GRASS) || state.is(Blocks.TALL_GRASS)) {
-                change(level, at, Blocks.AIR.defaultBlockState(), 1f);
+                shape(level, at, Blocks.AIR.defaultBlockState());
             } else if (state.is(Blocks.GRASS_BLOCK) && level.random.nextFloat() < 0.6f) {
-                change(level, at, Blocks.DIRT.defaultBlockState(), 1f);
+                Craters.scorched(level, at, state);
+                shape(level, at, (level.random.nextInt(4) == 0 ? Blocks.COARSE_DIRT : Blocks.DIRT).defaultBlockState());
             } else if (state.isAir() && level.random.nextFloat() < 0.35f && level.getBlockState(at.below()).isFaceSturdy(level, at.below(), net.minecraft.core.Direction.UP)) {
                 change(level, at, BaseFireBlock.getState(level, at), 0.15f);
             }
@@ -236,12 +279,15 @@ public final class Destruction {
         if (!enabled(level)) {
             return;
         }
+        int shown = 0;
         for (BlockPos pos : BlockPos.betweenClosed(center.offset(-radius, -1, -radius), center.offset(radius, radius, radius))) {
             BlockState state = level.getBlockState(pos);
             if (isFragile(state)) {
                 BlockPos at = pos.immutable();
-                level.levelEvent(2001, at, Block.getId(state)); // break particles + sound
-                change(level, at, Blocks.AIR.defaultBlockState(), 1f);
+                if (shown++ < 12) {
+                    level.levelEvent(2001, at, Block.getId(state)); // break particles + sound
+                }
+                shape(level, at, Blocks.AIR.defaultBlockState());
             }
         }
     }
@@ -293,8 +339,7 @@ public final class Destruction {
         if (hardness < 0 || hardness > maxHardness(power)) {
             return false;
         }
-        change(level, pos.immutable(), Blocks.AIR.defaultBlockState(), 1f);
-        return true;
+        return shape(level, pos.immutable(), Blocks.AIR.defaultBlockState());
     }
 
     /** Takes away a block that was only ever put there for a while (the little moon's), quickly and without telling its neighbours. */
@@ -398,28 +443,48 @@ public final class Destruction {
 
     /**
      * What a jutsu of {@code nature} does to the ground where it lands: fire burns, explosions
-     * blast craters, water douses, ice freezes, wind strips fragile things away.
+     * blast craters, lightning splits the ground in forks, water douses, ice freezes, wind strips fragile things away.
      */
     public static void natureImpact(ServerLevel level, Vec3 at, com.noirm.clan.Nature nature, float radius, float power) {
+        natureImpact(level, at, Vec3.ZERO, nature, radius, power);
+    }
+
+    /** The same for something that was flying {@code way} when it landed: wind and hard water leave a furrow. */
+    public static void natureImpact(ServerLevel level, Vec3 at, Vec3 way, com.noirm.clan.Nature nature, float radius, float power) {
         if (nature == null) {
             crater(level, at, radius * 0.5f, power);
             return;
         }
         switch (nature) {
             case FIRE, SCORCH -> {
+                Craters.dig(level, at, radius * 0.4f, power, Craters.Kind.BURN);
                 scorch(level, at, radius);
-                crater(level, at, radius * 0.3f, power);
             }
             case LAVA -> {
+                Craters.dig(level, at, radius * 0.5f, power, Craters.Kind.BURN);
                 scorch(level, at, radius);
-                crater(level, at, radius * 0.45f, power);
             }
             case EXPLOSION, DUST -> crater(level, at, radius * 0.65f, power * 1.3f);
-            case WATER, STORM, BOIL -> douse(level, at, radius + 1);
+            case WATER, STORM, BOIL -> {
+                douse(level, at, radius + 1);
+                furrow(level, at, way, radius * 0.9f, 0.22f * radius, power);
+            }
             case ICE -> freeze(level, at, radius);
-            case WIND -> shatterFragile(level, BlockPos.containing(at), (int) Math.ceil(radius));
-            case EARTH, WOOD, MAGNET, LIGHTNING -> crater(level, at, radius * 0.35f, power);
+            case WIND -> {
+                shatterFragile(level, BlockPos.containing(at), (int) Math.ceil(radius));
+                furrow(level, at, way, radius * 1.7f, 0.18f * radius, power);
+            }
+            case LIGHTNING -> Craters.dig(level, at, radius * 0.4f, power, Craters.Kind.SHOCK);
+            case EARTH, WOOD, MAGNET -> Craters.dig(level, at, radius * 0.4f, power, Craters.Kind.SLAM);
             case YIN, YANG, YIN_YANG -> { }
+        }
+    }
+
+    private static void furrow(ServerLevel level, Vec3 at, Vec3 way, float length, float half, float power) {
+        Vec3 flat = way.multiply(1, 0, 1);
+        if (flat.lengthSqr() > 1e-4 && length > 1.5f) {
+            flat = flat.normalize().scale(length);
+            Craters.furrow(level, at.subtract(flat.scale(0.7)), at.add(flat.scale(0.6)), Math.min(half, 2f), power);
         }
     }
 
@@ -485,10 +550,11 @@ public final class Destruction {
         if (hardness < 0 || hardness > maxHardness) {
             return false;
         }
-        level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, state), pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5,
-                4, 0.3, 0.3, 0.3, 0.1);
-        change(level, pos, Blocks.AIR.defaultBlockState(), 1f);
-        return true;
+        if (level.random.nextInt(5) == 0) { // (one packet each: a big hole must not drown the line)
+            level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, state), pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5,
+                    16, 0.7, 0.7, 0.7, 0.1);
+        }
+        return shape(level, pos, Blocks.AIR.defaultBlockState());
     }
 
     /**
@@ -559,10 +625,29 @@ public final class Destruction {
         }
     }
 
+    /** Is somebody in the way, or at the bottom of the hole this block would close? They wait for them to leave; after a while they are lifted out. */
     private static boolean occupied(ServerLevel level, Change change) {
-        return level.isLoaded(change.pos()) && change.original().isSuffocating(level, change.pos())
-                && !level.getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class,
-                        new net.minecraft.world.phys.AABB(change.pos()).deflate(0.05), net.minecraft.world.entity.LivingEntity::isAlive).isEmpty();
+        if (!level.isLoaded(change.pos()) || !change.original().isSuffocating(level, change.pos())) {
+            return false;
+        }
+        BlockPos pos = change.pos();
+        java.util.List<net.minecraft.world.entity.LivingEntity> in = level.getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class,
+                new net.minecraft.world.phys.AABB(pos).expandTowards(0, -5, 0).inflate(0.45, 0, 0.45), net.minecraft.world.entity.LivingEntity::isAlive);
+        if (in.isEmpty()) {
+            return false;
+        }
+        if (level.getGameTime() > change.restoreAt() + 300) {
+            for (net.minecraft.world.entity.LivingEntity one : in) {
+                BlockPos out = pos.above();
+                for (int i = 0; i < 8 && !level.getBlockState(out).getCollisionShape(level, out).isEmpty(); i++) {
+                    out = out.above();
+                }
+                if (level.noCollision(one, one.getType().getDimensions().makeBoundingBox(Vec3.atBottomCenterOf(out)))) {
+                    one.teleportTo(pos.getX() + 0.5, out.getY(), pos.getZ() + 0.5);
+                }
+            }
+        }
+        return true;
     }
 
     /** Puts the original block back, unless someone has built something else there since. */

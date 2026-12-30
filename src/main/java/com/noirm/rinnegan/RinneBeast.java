@@ -1144,7 +1144,7 @@ public class RinneBeast extends PathfinderMob implements Kin.Called, BorrowedBod
                 RinneBeasts.water(level, position(), 2.5f, false);
                 teleportTo(at.x, at.y - 1, at.z);
                 RinneArts.sound(level, at, NoirmSounds.RINNE_BEAST_SPLIT.get(), 1.8f, 0.5f);
-                Destruction.crater(level, at, 3.5f + size(), 1.6f);
+                com.noirm.world.ground.Craters.dig(level, at, 3.5f + size(), 1.6f, com.noirm.world.ground.Craters.Kind.SLAM);
                 Vfx.explosion(level, at, DUST, 4f + size());
             }
             case PANDA -> {

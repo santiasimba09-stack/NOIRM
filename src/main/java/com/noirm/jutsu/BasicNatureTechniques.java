@@ -639,7 +639,7 @@ public final class BasicNatureTechniques {
             KekkeiTechniquesB.hitstop(victim, 6);
         }
         KekkeiTechniquesB.hitstop(caster, 4);
-        Destruction.crater(level, ground, radius * 0.7f, power * 1.6f);
+        com.noirm.world.ground.Craters.dig(level, ground, radius * 0.7f, power * 1.6f, com.noirm.world.ground.Craters.Kind.SLAM);
         Destruction.spikes(level, ground, radius * 0.9f, Blocks.COBBLESTONE.defaultBlockState(), 2);
         level.playSound(null, ground.x, ground.y, ground.z, com.noirm.sound.NoirmSounds.BIG_IMPACT.get(), SoundSource.PLAYERS, 3f, 0.63f);
         level.playSound(null, ground.x, ground.y, ground.z, SoundEvents.ANVIL_LAND, SoundSource.PLAYERS, 2f, 0.3f);

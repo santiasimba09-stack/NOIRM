@@ -369,7 +369,7 @@ public final class BeastGiant {
         Vfx.burst(level, Vfx.smoke(0xD8C090, 2f + s * 0.1f, 40), at.add(0, 1, 0), 24, radius * 0.6, 0.12);
         Vfx.quake(level, at, 1.0f, 4 * s);
         level.playSound(null, at.x, at.y, at.z, SoundEvents.GENERIC_EXPLODE, SoundSource.HOSTILE, 5f, 0.5f);
-        Destruction.crater(level, at, 2.5f, 1f);
+        com.noirm.world.ground.Craters.dig(level, at, 2.5f, 1f, com.noirm.world.ground.Craters.Kind.SLAM);
     }
 
     /** A ball of compressed wind from its mouth; it flies at {@link #BULLET_SPEED} and bursts where it was aimed. */

@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "noirm:block/torn_earth"
+    },
+    "type=top": {
+      "model": "noirm:block/torn_earth_top"
+    },
+    "type=double": {
+      "model": "minecraft:block/coarse_dirt"
+    }
+  }
+}
