@@ -396,6 +396,12 @@ public final class ShinobiData {
         return true;
     }
 
+    /** Running at full speed takes a little stamina every tick, cruising gives a little back; the usual recovery waits meanwhile. */
+    public void breathe(float amount) {
+        setStamina(Math.max(0, stamina + amount));
+        staminaRegenDelay = Math.max(staminaRegenDelay, 3);
+    }
+
     /** Called once per server tick: regenerates chakra and (after its delay) stamina. */
     public void tick() {
         setChakra(chakra + CHAKRA_REGEN_PER_TICK * chakraRegenMultiplier());

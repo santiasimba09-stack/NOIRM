@@ -303,6 +303,9 @@ public final class CrewBrain {
         if (ally.level().getGameTime() < state.throughUntil) {
             return;
         }
+        if (com.noirm.movement.NinjaRun.escort(ally, leader, place(ally, leader))) {
+            return;
+        }
         Occupation job = state.occupation();
         double keep = job == Occupation.BODYGUARD ? BODYGUARD_DISTANCE : FOLLOW_DISTANCE;
         Vec3 goal = leader.position();
@@ -341,6 +344,15 @@ public final class CrewBrain {
         } else if (toGoal < keep - 1) {
             ally.getNavigation().stop();
         }
+    }
+
+    /** Which place in the wedge behind a running leader is this one's: by age in the world, so nobody swaps. */
+    private static int place(SparringNinja ally, Player leader) {
+        if (!com.noirm.movement.NinjaRun.running(leader)) {
+            return 0;
+        }
+        return (int) ally.level().getEntitiesOfClass(SparringNinja.class, leader.getBoundingBox().inflate(44),
+                other -> other.getId() < ally.getId() && other.allyState() != null && leader.getUUID().equals(other.leaderId())).size();
     }
 
     /** Lands next to you on a free spot (or on your spot if there's none). */

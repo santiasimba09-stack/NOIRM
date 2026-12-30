@@ -663,6 +663,10 @@ public class Toad extends TamableAnimal implements Summoned {
     @Override
     public void aiStep() {
         super.aiStep();
+        if (!level().isClientSide() && kind().summoned() && !kind().elder() && !isVehicle() && getTarget() == null
+                && getOwner() instanceof net.minecraft.world.entity.player.Player owner) {
+            com.noirm.movement.NinjaRun.escort(this, owner, 4);
+        }
         if (!level().isClientSide() && onGround() && !kind().elder() && getNavigation().isInProgress() && tickCount % 12 == 0) {
             Vec3 m = getDeltaMovement();
             setDeltaMovement(m.x * 1.6, 0.32 + 0.04 * scale(), m.z * 1.6);
