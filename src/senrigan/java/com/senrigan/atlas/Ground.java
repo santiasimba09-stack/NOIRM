@@ -68,6 +68,9 @@ public final class Ground {
         if (rough > .02) {
             double m = Math.min(1, rough * 1.4);
             dh += m * (30 * (line.ridged(x / 210, z / 210, 3) - .42) + 5 * fine.fbm(x / 40, z / 40, 2));
+            // rock breaks in ledges: walls, then somewhere to stand
+            double st = 9 + 3 * big.at(x / 240, z / 240), over = (v + dh) / st + .6 * mid.at(x / 110, z / 110), q = over - Math.floor(over);
+            dh += st * (step(q, .38, .72) - q) * Math.min(1, m * 1.6) * .85;
             ds = ds + (2.6 - ds) * m;
             dj = Math.max(dj, .5 * m);
             if (rough > .3) {
@@ -197,7 +200,7 @@ public final class Ground {
         switch (t) {
             case LEAF_FOREST, FAR_JUNGLE -> {
                 double c = mid.fbm(x / 820, z / 820, 2);
-                dh = 9 * step(c, .22, .25) + 8 * step(c, .42, .45) + 3 * mid.fbm(x / 130, z / 130, 2);
+                dh = 9 * step(c, .235, .247) + 8 * step(c, .43, .442) + 3 * mid.fbm(x / 130, z / 130, 2);
                 ds = 4.5;
             }
             case ELDER_FOREST -> dh = 6 * mid.fbm(x / 170, z / 170, 2) - 9 * step(line.at(x / 420, z / 420), .55, .62);
@@ -226,10 +229,10 @@ public final class Ground {
             case MESAS -> {
                 double m = big.fbm(x / 900, z / 900, 2);
                 if (m > .02) {
-                    double k = step(m, .02, .055), top = 34 + 14 * step(m, .24, .265) + 4 * mid.fbm(x / 300, z / 300, 2);
+                    double k = step(m, .03, .047), top = 34 + 14 * step(m, .245, .258) + 4 * mid.fbm(x / 300, z / 300, 2);
                     double c = Math.min(Math.abs(line.fbm(x / 430, z / 430, 2)), 1.3 * Math.abs(mid.fbm(x / 260, z / 260, 2)));
                     if (c < .09) {
-                        top *= step(c, .045, .075);
+                        top *= step(c, .052, .068);
                         if (c < .06) {
                             f |= CANYON;
                         }
@@ -249,12 +252,12 @@ public final class Ground {
             case WIND_ROCKS -> {
                 double a = x * .8 - z * .6, b = x * .6 + z * .8; // long along the wind, thin across it
                 double r = 1 - Math.abs(line.at(a / 120, b / 520));
-                dh = 24 * step(r, .74, .86) * step(big.at(x / 500, z / 500), -.3, .1) + 3 * mid.at(x / 100, z / 100);
+                dh = 26 * step(r, .77, .84) * step(big.at(x / 500, z / 500), -.3, .1) + 3 * mid.at(x / 100, z / 100);
                 ds = 4;
             }
             case THORN_STEPPE, FAR_SAVANNA -> {
                 double b = mid.fbm(x / 520, z / 520, 2);
-                dh = 4 * mid.fbm(x / 180, z / 180, 2) + 12 * step(b, .4, .43);
+                dh = 4 * mid.fbm(x / 180, z / 180, 2) + 12 * step(b, .41, .422);
                 ds = 6;
             }
             case MIST_ISLES, WAVE_ISLES, WHIRL_RUINS -> {
@@ -286,7 +289,7 @@ public final class Ground {
             }
             case CLOUD_MEADOWS -> {
                 double b = mid.fbm(x / 620, z / 620, 2);
-                dh = 17 * step(b, .08, .13) + 15 * step(b, .33, .37) + 3 * mid.at(x / 120, z / 120);
+                dh = 17 * step(b, .1, .118) + 15 * step(b, .34, .357) + 3 * mid.at(x / 120, z / 120);
                 ds = 5;
             }
             case GREY_STEPPE, HIGH_GRASS, FAR_TAIGA -> {
@@ -295,7 +298,7 @@ public final class Ground {
             }
             case ROCK_WASTES -> {
                 double b = mid.fbm(x / 260, z / 260, 2);
-                dh = 22 * step(b, .3, .33) + 13 * step(b, .48, .5) + 3 * fine.fbm(x / 80, z / 80, 2);
+                dh = 22 * step(b, .31, .325) + 13 * step(b, .485, .496) + 3 * fine.fbm(x / 80, z / 80, 2);
                 ds = 3.6;
                 dj = .12;
                 if (b > .3) {

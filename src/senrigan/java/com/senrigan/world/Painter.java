@@ -22,7 +22,7 @@ final class Painter {
 
     private static final BlockState GRASS = b(Blocks.GRASS_BLOCK), DIRT = b(Blocks.DIRT), COARSE = b(Blocks.COARSE_DIRT), PODZOL = b(Blocks.PODZOL), MOSS = b(Blocks.MOSS_BLOCK),
             ROOTED = b(Blocks.ROOTED_DIRT), MUD = b(Blocks.MUD), PACKED = b(Blocks.PACKED_MUD), CLAY = b(Blocks.CLAY), SAND = b(Blocks.SAND), GRAVEL = b(Blocks.GRAVEL),
-            RED_SAND = b(Blocks.RED_SAND), SANDSTONE = b(Blocks.SANDSTONE), SMOOTH_SAND = b(Blocks.SMOOTH_SANDSTONE), RED_SANDSTONE = b(Blocks.RED_SANDSTONE),
+            RED_SAND = b(Blocks.RED_SAND), SANDSTONE = b(Blocks.SANDSTONE), SMOOTH_SAND = b(Blocks.SMOOTH_SANDSTONE), RED_SANDSTONE = b(Blocks.RED_SANDSTONE), SMOOTH_RED = b(Blocks.SMOOTH_RED_SANDSTONE),
             STONE = b(Blocks.STONE), ANDESITE = b(Blocks.ANDESITE), DIORITE = b(Blocks.DIORITE), GRANITE = b(Blocks.GRANITE), TUFF = b(Blocks.TUFF), DEEP = b(Blocks.DEEPSLATE),
             COBBLE = b(Blocks.COBBLESTONE), MOSSY = b(Blocks.MOSSY_COBBLESTONE), CALCITE = b(Blocks.CALCITE), DRIP = b(Blocks.DRIPSTONE_BLOCK), BASALT = b(Blocks.SMOOTH_BASALT),
             BLACK = b(Blocks.BLACKSTONE), SNOW = b(Blocks.SNOW_BLOCK), POWDER = b(Blocks.WHITE_CONCRETE_POWDER), TERRA = b(Blocks.TERRACOTTA), ORANGE = b(Blocks.ORANGE_TERRACOTTA),
@@ -50,7 +50,7 @@ final class Painter {
         patch = new Noise2(seed);
         wide = new Noise2(seed + 1);
         band = new Noise2(seed + 2);
-        bands(mesa, seed + 3, 2, 6, SANDSTONE, SANDSTONE, SMOOTH_SAND, ORANGE, RED_SANDSTONE, TERRA, YELLOW, SMOOTH_SAND, WHITE);
+        bands(mesa, seed + 3, 2, 6, SANDSTONE, SANDSTONE, SMOOTH_SAND, ORANGE, RED_SANDSTONE, SANDSTONE, SMOOTH_RED, SMOOTH_SAND, TERRA);
         bands(bad, seed + 4, 1, 5, TERRA, ORANGE, RED, TERRA, YELLOW, BROWN, WHITE, LIGHT, ORANGE, RED);
         bands(fire, seed + 5, 2, 7, STONE, STONE, ANDESITE, STONE, TUFF, STONE, COBBLE);
         bands(dark, seed + 6, 2, 8, STONE, TUFF, DEEP, ANDESITE, STONE, TUFF, BASALT);
@@ -162,7 +162,7 @@ final class Painter {
             case SALT_FLATS -> {
                 // cracked plates of salt, brine here and there
                 double c = Math.abs(patch.at(p.x / 7.0, p.z / 7.0));
-                top = c < .07 ? SAND : n > .5 ? POWDER : (roll & 3) == 0 ? DIORITE : CALCITE;
+                top = c < .05 ? SAND : n > .3 ? POWDER : roll == 0 ? DIORITE : CALCITE;
                 below = depth < 3 ? CALCITE : SANDSTONE;
                 if (top == POWDER) {
                     top = b(Blocks.SMOOTH_QUARTZ);
@@ -180,7 +180,7 @@ final class Painter {
                 below = MUD;
             }
             case STORM_PEAKS -> {
-                top = n > .15 ? GRAVEL : n < -.3 ? TUFF : s.height > 150 ? STONE : roll < 10 ? GRASS : ANDESITE;
+                top = n > .32 ? GRAVEL : n < -.35 ? TUFF : s.height > 170 ? roll < 11 ? STONE : ANDESITE : GRASS;
                 below = depth < 3 && top == GRASS ? DIRT : band(dark, y, p);
             }
             case CLOUD_MEADOWS -> top = n > .55 ? COARSE : GRASS;
@@ -250,7 +250,7 @@ final class Painter {
             case RED_BADLANDS -> band(bad, y, p);
             case ROCK_WASTES, HIGH_GRASS, THORN_STEPPE, FAR_SAVANNA -> ledge && roll < 3 ? COARSE : band(earth, y, p);
             case STONE_FOREST -> ledge && roll < 8 ? MOSS : roll < 2 ? MOSSY : band(earth, y, p);
-            case STORM_PEAKS, GREY_STEPPE, FAR_ASH -> roll == 0 ? BLACK : band(dark, y, p);
+            case STORM_PEAKS, GREY_STEPPE, FAR_ASH -> p.spot > .5 ? BASALT : band(dark, y, p);
             case IRON_SNOW, FROST_PINES, FAR_SNOW -> roll < 2 ? ICE : band(dark, y, p);
             case STEAM_SPRINGS -> roll < 3 ? CALCITE : band(earth, y, p);
             default -> ledge && roll < 7 && p.t.wet > .8 ? p.t == Terrain.CASCADES || p.t == Terrain.ELDER_FOREST ? MOSS : GRASS : roll < 2 && p.t.wet > .8 ? MOSSY : band(fire, y, p);

@@ -13,8 +13,6 @@ import net.minecraft.world.level.levelgen.Beardifier;
 import net.minecraft.world.level.levelgen.DensityFunction;
 import net.minecraft.world.level.levelgen.Heightmap;
 
-import java.util.EnumSet;
-
 /**
  * Turns the map into blocks, a chunk at a time: stone up to each column's height with broken faces on the steep parts, caves,
  * running and still water, then the skin of soil, plants, trees and whatever stands there. Nothing here looks at a neighbour
@@ -72,7 +70,7 @@ public final class Builder {
                 double sx = Math.abs(spots[q + 2].height - spots[q - 2].height) / 4, sz = Math.abs(spots[q + 2 * SIDE].height - spots[q - 2 * SIDE].height) / 4;
                 slope[k] = Math.max(Math.sqrt(sx * sx + sz * sz), Math.max(Math.abs(spots[q + 1].height - s.height), Math.abs(spots[q + SIDE].height - s.height)) * .7);
                 boolean soft = s.wet() || s.has(com.noirm.world.lands.LandMap.SITE) || s.on(Spot.ROAD | Ground.BANK);
-                out[k] = soft ? 0 : Math.min(8, Math.max(0, slope[k] - .8) * 3.2) + s.jagged * 5 * Math.min(1, slope[k]);
+                out[k] = soft ? 0 : Math.min(7, Math.max(0, slope[k] - .7) * 3.6) + s.jagged * 5 * Math.min(1, slope[k]);
                 crag = Math.max(crag, out[k]);
                 int w = Integer.MIN_VALUE;
                 boolean wetNear = s.wet();
@@ -185,7 +183,31 @@ public final class Builder {
         }
         painter.plants(c, slope);
         flora.draw(c);
-        Heightmap.primeHeightmaps(chunk, EnumSet.of(Heightmap.Types.OCEAN_FLOOR_WG, Heightmap.Types.WORLD_SURFACE_WG));
+        heights(c);
+    }
+
+    /** The two height maps world making asks for (vanilla's own way of filling them takes four times as long as all of the above). */
+    private static void heights(Canvas c) {
+        Heightmap floor = c.chunk.getOrCreateHeightmapUnprimed(Heightmap.Types.OCEAN_FLOOR_WG), top = c.chunk.getOrCreateHeightmapUnprimed(Heightmap.Types.WORLD_SURFACE_WG);
+        for (int z = c.z0; z <= c.z1; z++) {
+            for (int x = c.x0; x <= c.x1; x++) {
+                boolean seen = false;
+                for (int y = c.peak(); y >= c.low; y--) {
+                    BlockState s = c.get(x, y, z);
+                    if (s.isAir()) {
+                        continue;
+                    }
+                    if (!seen) {
+                        top.update(x & 15, y, z & 15, s);
+                        seen = true;
+                    }
+                    if (s.blocksMotion()) {
+                        floor.update(x & 15, y, z & 15, s);
+                        break;
+                    }
+                }
+            }
+        }
     }
 
     /** Below 0 is open: great halls, and winding tunnels between them. */

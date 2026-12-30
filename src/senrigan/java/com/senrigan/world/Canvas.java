@@ -13,6 +13,7 @@ public final class Canvas {
     public final ChunkAccess chunk;
     public final int x0, z0, x1, z1, low, high;
     private final LevelChunkSection[] parts;
+    private int peak = -64;
     /** Every chunk's own columns with a rim of {@link Builder#RIM}. */
     final Spot[] spots;
 
@@ -39,9 +40,15 @@ public final class Canvas {
 
     public void set(int x, int y, int z, BlockState s) {
         if (holds(x, y, z)) {
+            peak = Math.max(peak, y);
             int k = y - low;
             parts[k >> 4].setBlockState(x & 15, k & 15, z & 15, s, false);
         }
+    }
+
+    /** The highest block set so far. */
+    int peak() {
+        return peak;
     }
 
     public BlockState get(int x, int y, int z) {
