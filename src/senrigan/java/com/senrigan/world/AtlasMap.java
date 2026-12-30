@@ -78,6 +78,11 @@ public final class AtlasMap extends LandMap {
         return t;
     }
 
+    /** The tile a land lies in. */
+    public Tile tileOf(long land) {
+        return ask((int) (land >>> 40) - 0x4000, (int) (land >>> 16 & 0xFFFFFF) - 0x4000).join();
+    }
+
     /** Whether the tile holding a block is worked out already; asks for it when it isn't. */
     public boolean ready(int x, int z) {
         CompletableFuture<Tile> t = ask(tile(x), tile(z));

@@ -29,6 +29,16 @@ public final class ClientCreator {
 
     private ClientCreator() {}
 
+    /** Is somebody still being made? */
+    public static boolean busy() {
+        return current != null;
+    }
+
+    /** How you will wake up, or that you are there now. */
+    public static void opening(com.noirm.living.origin.Opening.Seen seen) {
+        com.noirm.client.creator.FirstSight.seen(seen);
+    }
+
     /** The server opened, refreshed or closed the creation screen. */
     public static void state(CreatorPackets.State state) {
         Minecraft mc = Minecraft.getInstance();

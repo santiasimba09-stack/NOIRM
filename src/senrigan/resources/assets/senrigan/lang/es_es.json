@@ -17,5 +17,20 @@
   "item.senrigan.giant_salamander_spawn_egg": "Huevo generador de salamandra gigante",
   "entity.senrigan.giant_centipede": "Ciempiés gigante",
   "item.senrigan.giant_centipede_spawn_egg": "Huevo generador de ciempiés gigante",
-  "senrigan.monkey.trade": "El mono busca algo que encontró y te lo ofrece"
+  "senrigan.monkey.trade": "El mono busca algo que encontró y te lo ofrece",
+  "card.noirm.land.rain": "País de la Lluvia",
+  "card.noirm.land.iron": "País del Hierro",
+  "card.noirm.land.grass": "País de la Hierba",
+  "card.noirm.land.waterfall": "País de las Cascadas",
+  "card.noirm.land.sound": "País del Sonido",
+  "card.noirm.land.rivers": "País de los Ríos",
+  "card.noirm.land.hot_water": "País de las Aguas Termales",
+  "card.noirm.land.frost": "País de la Escarcha",
+  "card.noirm.land.tea": "País del Té",
+  "card.noirm.land.waves": "País de las Olas",
+  "card.noirm.land.whirlpool": "País de los Remolinos",
+  "card.noirm.land.unknown": "Tierra sin nombre",
+  "senrigan.command.old_land": "Este mundo tiene la tierra antigua. La tierra de Senrigan llega con un mundo nuevo.",
+  "senrigan.prepare.stopped": "Se dejó de preparar la tierra. Lo hecho se queda.",
+  "senrigan.prepare.started": "Preparando %s km alrededor: faltan %s chunks."
 }

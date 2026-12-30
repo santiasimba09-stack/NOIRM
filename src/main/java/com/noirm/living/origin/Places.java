@@ -108,7 +108,7 @@ public final class Places {
         return first;
     }
 
-    private static boolean roomToStand(ServerLevel level, BlockPos p) {
+    static boolean roomToStand(ServerLevel level, BlockPos p) {
         if (!level.getBlockState(p.below()).isFaceSturdy(level, p.below(), net.minecraft.core.Direction.UP)) {
             return false;
         }

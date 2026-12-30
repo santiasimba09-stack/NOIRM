@@ -93,7 +93,7 @@ final class SkyDraw {
             int w = turn++ % WAYS;
             double a = w * Math.PI * 2 / WAYS, cx = Math.cos(a), cz = Math.sin(a);
             for (int k = 0; k < 4; k++) {
-                double share = SkyClient.SHARE[WALLS[k].ordinal()];
+                double share = SkyClient.SHARE[WALLS[k].ordinal()] * (1 - com.noirm.client.creator.FirstSight.fair());
                 float thick = 0, high = 0;
                 if (share > .1) {
                     for (double d : FAR) {

@@ -561,7 +561,10 @@ public final class HumanoidAnimator {
                     state.current.releasedAt = clock;
                     state.previous = state.current;
                 }
-                state.current = new Playing(animation, clock, in.actionTicks());
+                // (a long scene may be joined further on: waking up, when you can't wait to get up)
+                PlayerAction late = in.actionTicks() > 100 && entity instanceof Player player ? PLAYER_ACTIONS.get(player.getId()) : null;
+                long gone = late == null ? 0 : entity.level().getGameTime() - late.startedAt;
+                state.current = new Playing(animation, gone > 8 && gone < in.actionTicks() ? clock - gone : clock, in.actionTicks());
                 state.current.id = pathOf(in.action());
                 state.current.held = in.action().endsWith(":rinne_held");
                 int blend = 0;
@@ -1091,6 +1094,9 @@ public final class HumanoidAnimator {
         if (!state.procedural || !grounded(entity) || state.airWeight > 0.5f) {
             state.anchored[0] = state.anchored[1] = false;
             return;
+        }
+        if (state.current != null && "wake_ledge".equals(state.current.id)) {
+            return; // sat on an edge: there is no ground under these feet
         }
         SkeletonPose body = state.bodyOut;
         float bx = body.get(Bone.BODY, SkeletonPose.RX), by = body.get(Bone.BODY, SkeletonPose.RY), bz = body.get(Bone.BODY, SkeletonPose.RZ);

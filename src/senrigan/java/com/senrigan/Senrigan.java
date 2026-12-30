@@ -32,6 +32,8 @@ public final class Senrigan {
         biomes.register(bus);
         SenriganSounds.SOUNDS.register(bus);
         WildRegistry.register(bus);
+        com.senrigan.world.Beginning.register();
+        ModLoadingContext.get().registerConfig(ModConfig.Type.COMMON, SenriganConfig.SPEC);
         ModLoadingContext.get().registerConfig(ModConfig.Type.CLIENT, SenriganClientConfig.SPEC);
     }
 

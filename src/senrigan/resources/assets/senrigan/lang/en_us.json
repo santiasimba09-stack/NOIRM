@@ -17,5 +17,20 @@
   "item.senrigan.giant_salamander_spawn_egg": "Giant salamander spawn egg",
   "entity.senrigan.giant_centipede": "Giant centipede",
   "item.senrigan.giant_centipede_spawn_egg": "Giant centipede spawn egg",
-  "senrigan.monkey.trade": "The monkey digs out something it found and holds it out to you"
+  "senrigan.monkey.trade": "The monkey digs out something it found and holds it out to you",
+  "card.noirm.land.rain": "Land of Rain",
+  "card.noirm.land.iron": "Land of Iron",
+  "card.noirm.land.grass": "Land of Grass",
+  "card.noirm.land.waterfall": "Land of Waterfalls",
+  "card.noirm.land.sound": "Land of Sound",
+  "card.noirm.land.rivers": "Land of Rivers",
+  "card.noirm.land.hot_water": "Land of Hot Water",
+  "card.noirm.land.frost": "Land of Frost",
+  "card.noirm.land.tea": "Land of Tea",
+  "card.noirm.land.waves": "Land of Waves",
+  "card.noirm.land.whirlpool": "Land of Whirlpools",
+  "card.noirm.land.unknown": "Land without a name",
+  "senrigan.command.old_land": "This world has the old land. Senrigan's land comes with a new world.",
+  "senrigan.prepare.stopped": "Preparing the land has stopped. What is made stays.",
+  "senrigan.prepare.started": "Preparing %s km around: %s chunks to make."
 }

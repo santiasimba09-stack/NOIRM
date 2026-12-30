@@ -4,6 +4,7 @@ import com.noirm.Noirm;
 import com.noirm.creator.CreatorData;
 import com.noirm.data.BodyMaps;
 import com.noirm.living.LivingData;
+import com.noirm.network.NoirmNetwork;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -28,8 +29,8 @@ import java.util.Map;
 @Mod.EventBusSubscriber(modid = Noirm.MOD_ID)
 public final class Birthplace {
     private static final TicketType<ChunkPos> TICKET = TicketType.create("noirm_birthplace", Comparator.comparingLong(ChunkPos::toLong));
-    /** Chunks round the place that are made ready; ticks an origin must stay chosen first; the longest wait for the land. */
-    private static final int AROUND = 3, SETTLED = 30, PATIENCE = 1200;
+    /** Chunks round the place that are made ready; ticks an origin must stay chosen first; the longest wait for the land, and for all of a view. */
+    private static final int AROUND = 3, SETTLED = 30, PATIENCE = 1200, VIEW_PATIENCE = 400;
 
     private static final class Plan {
         final String origin;
@@ -37,6 +38,11 @@ public final class Birthplace {
         int ticks;
         /** The creator is closed: go as soon as the land is there. */
         boolean go;
+        /** A land with great views looks for one near the spot; then the view is where they wake up. */
+        java.util.concurrent.CompletableFuture<Opening.View> looking;
+        Opening.View view;
+        /** Only to see it again: home stays where it is. */
+        boolean again;
 
         Plan(String origin) {
             this.origin = origin;
@@ -57,14 +63,37 @@ public final class Birthplace {
         if (++plan.ticks == SETTLED) {
             choose(player, plan);
         }
+        look(player, plan);
     }
 
     private static void choose(ServerPlayer player, Plan plan) {
         ServerLevel level = player.server.overworld();
         String kind = LivingData.str(LivingData.origins().get(plan.origin), "start", "village");
         plan.spot = Places.start(level, kind, level.getSharedSpawnPos(), player.getRandom());
+        plan.looking = Opening.finder == null ? null : Opening.finder.find(level, plan.spot, player.getRandom().nextLong());
+        if (plan.looking == null) {
+            hold(level, plan);
+        }
+    }
+
+    private static void hold(ServerLevel level, Plan plan) {
         ChunkPos chunk = new ChunkPos(plan.spot);
         level.getChunkSource().addRegionTicket(TICKET, chunk, AROUND, chunk);
+    }
+
+    /** The view was found (or none was): its land is the land to make. */
+    private static void look(ServerPlayer player, Plan plan) {
+        if (plan.looking == null || !plan.looking.isDone()) {
+            return;
+        }
+        Opening.View view = plan.looking.isCompletedExceptionally() ? null : plan.looking.join();
+        plan.looking = null;
+        if (view != null) {
+            plan.view = view;
+            plan.spot = view.spot();
+            Opening.announce(player, view);
+        }
+        hold(player.server.overworld(), plan);
     }
 
     /** Sends {@code player} to the place of {@code origin}, now or as soon as its land is there. Returns about where that is. */
@@ -79,10 +108,23 @@ public final class Birthplace {
         }
         plan.go = true;
         plan.ticks = 0;
-        if (ready(player.server.overworld(), plan.spot)) {
+        look(player, plan);
+        if (ready(player.server.overworld(), plan)) {
             return arrive(player, plan);
         }
         return plan.spot;
+    }
+
+    /** Wakes {@code player} up once more, before {@code view} (Senrigan's command). */
+    public static void again(ServerPlayer player, Opening.View view) {
+        drop(player);
+        Plan plan = new Plan("");
+        plan.view = view;
+        plan.spot = view.spot();
+        plan.go = plan.again = true;
+        PLANS.put(player, plan);
+        hold(player.server.overworld(), plan);
+        Opening.announce(player, view);
     }
 
     /** Whether {@code entity} is on the way: nothing can touch them, and they stay where they are. */
@@ -108,18 +150,23 @@ public final class Birthplace {
             drop(player); // the creator closed without a new life
             return;
         }
-        if (++plan.ticks > PATIENCE || ready(player.server.overworld(), plan.spot)) {
+        look(player, plan);
+        if (++plan.ticks > PATIENCE || ready(player.server.overworld(), plan)) {
             arrive(player, plan);
             return;
         }
         player.setDeltaMovement(0, 0, 0);
         player.fallDistance = 0;
-        if (plan.ticks % 20 == 1) {
+        if (plan.ticks % 20 == 1 && plan.view == null) {
             player.displayClientMessage(Component.translatable("living.origin.waking").withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC), true);
         }
     }
 
-    private static boolean ready(ServerLevel level, BlockPos spot) {
+    private static boolean ready(ServerLevel level, Plan plan) {
+        if (plan.looking != null || plan.view != null && plan.ticks < VIEW_PATIENCE && !plan.view.ready().getAsBoolean()) {
+            return false;
+        }
+        BlockPos spot = plan.spot;
         int cx = spot.getX() >> 4, cz = spot.getZ() >> 4;
         for (int x = -1; x <= 1; x++) {
             for (int z = -1; z <= 1; z++) {
@@ -133,6 +180,17 @@ public final class Birthplace {
 
     private static BlockPos arrive(ServerPlayer player, Plan plan) {
         ServerLevel level = player.server.overworld();
+        if (plan.view != null) {
+            Opening.Seen seen = Opening.settle(level, player, plan.view);
+            player.teleportTo(level, seen.x(), seen.y() + 0.02, seen.z(), seen.yaw(), 0f);
+            BlockPos here = BlockPos.containing(seen.x(), seen.y() + 0.1, seen.z());
+            if (!plan.again) {
+                player.setRespawnPosition(level.dimension(), here, seen.yaw(), true, false);
+            }
+            NoirmNetwork.sendToPlayer(player, seen);
+            drop(player);
+            return here;
+        }
         BlockPos spot = Places.standing(level, plan.spot);
         player.teleportTo(level, spot.getX() + 0.5, spot.getY() + 0.1, spot.getZ() + 0.5, player.getYRot(), 0f);
         player.setRespawnPosition(level.dimension(), spot, 0f, true, false);

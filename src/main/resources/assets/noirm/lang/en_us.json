@@ -10950,5 +10950,9 @@
   "help.noirm.speed.show": "Opens the speed page: live numbers and what made the game stop, in plain words.",
   "help.noirm.speed.test": "Runs the 30 second test and picks the level that fits your computer.",
   "help.noirm.speed.level": "How much detail goes to what is far away. Near you nothing changes.",
-  "help.noirm.speed.later": "Turns the offer of the test down for good."
+  "help.noirm.speed.later": "Turns the offer of the test down for good.",
+  "creator.noirm.wake.ledge": "The ground ends here. The world doesn't.",
+  "creator.noirm.wake.horizon": "Every road begins with one long look.",
+  "creator.noirm.wake.grass": "You fell asleep under the open sky.",
+  "creator.noirm.wake.fire": "The fire lasted the night. So did you."
 }

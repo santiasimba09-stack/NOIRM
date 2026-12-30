@@ -106,6 +106,9 @@ public final class SkyClient {
             int i = kind.ordinal();
             SHARE[i] += (climate.of(kind) - SHARE[i]) * .02;
             float want = Weather.at(kind, at.getX(), at.getZ(), time, salt, SHARE[i] < .05 ? 0 : SHARE[i]);
+            if (kind != Kind.LEAVES && kind != Kind.SUN_SHOWER) {
+                want *= 1 - com.noirm.client.creator.FirstSight.fair();
+            }
             if (kind == Kind.FOG) {
                 want *= Weather.dawn(world.getDayTime());
             } else if (kind == Kind.SUN_SHOWER) {

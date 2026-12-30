@@ -57,7 +57,7 @@ final class CreatorMusic {
         if (hushed > 0) {
             hushed--;
         }
-        float wants = !on() ? 0f : mc.screen instanceof CreatorScreen screen ? hushed > 0 || screen.showing() ? BEHIND : LOUD : Waking.out() ? BEHIND : 0f;
+        float wants = !on() ? 0f : mc.screen instanceof CreatorScreen screen ? hushed > 0 || screen.showing() ? BEHIND : LOUD : Waking.out() || FirstSight.out() ? BEHIND : 0f;
         if (wants > 0f) {
             if (loop == null || loop.isStopped() || !mc.getSoundManager().isActive(loop) && loop.age > 40) {
                 loop = new Loop();

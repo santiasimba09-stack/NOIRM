@@ -89,6 +89,13 @@ final class Waking {
         mc.setCameraEntity(eye);
     }
 
+    /** Another way of waking up takes over. */
+    static void leave() {
+        if (wanted) {
+            stop();
+        }
+    }
+
     private static void stop() {
         Minecraft mc = Minecraft.getInstance();
         if (eye != null && mc.getCameraEntity() == eye && mc.player != null) {
