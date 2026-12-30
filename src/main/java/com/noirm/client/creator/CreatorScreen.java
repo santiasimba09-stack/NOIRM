@@ -531,6 +531,11 @@ public final class CreatorScreen extends Screen implements NoirmStyled {
         };
     }
 
+    /** Is the ninja card out? */
+    boolean showing() {
+        return card != null;
+    }
+
     private void cancel() {
         if (!state.held()) {
             send(CreatorPackets.Action.Kind.CANCEL, 0);
@@ -836,7 +841,8 @@ public final class CreatorScreen extends Screen implements NoirmStyled {
         x = tool(dojo.light().icon, true, false, x, () -> {
             dojo.next();
             life.light = dojo.light();
-        }) + 7;
+        }) + 1;
+        x = tool(CreatorMusic.on() ? "note" : "music_off", true, false, x, CreatorMusic::toggle) + 7;
         for (Pose p : Pose.values()) {
             x = tool(p.key, true, pose == p, x, () -> strike(p)) + 1;
         }
@@ -845,7 +851,7 @@ public final class CreatorScreen extends Screen implements NoirmStyled {
             x = tool("shirt", true, clothes, x, () -> clothes = !clothes) + 1;
             if (!hairOnly()) {
                 x = tool("code", true, false, x + 6, this::copyCode) + 1;
-                pad.button("tool_paste", "note", null, x, trayY() + 5, 20, 18, false, true, this::pasteCode, Component.translatable("creator.noirm.tool.paste"));
+                pad.button("tool_paste", "paste", null, x, trayY() + 5, 20, 18, false, true, this::pasteCode, Component.translatable("creator.noirm.tool.paste"));
             }
         }
         // on and back

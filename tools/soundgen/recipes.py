@@ -11,7 +11,7 @@ To tweak a sound: find its function below, change a number, and run
 import numpy as np
 
 from dsp import (SR, samples, t_axis, white, pink, brown, sine, saw, square, fm, glide, modal, bubble,
-                 place, pad_to, env_ad, env_points, env_swell, smooth_random, fade, lowpass, highpass,
+                 place, pad_to, tail_taper, env_ad, env_points, env_swell, smooth_random, fade, lowpass, highpass,
                  bandpass, peak, tilt, sweep_filter, biquad_bandpass, comb, saturate, resample, reverb,
                  mix, convolve, room_ir, norm)
 
@@ -975,6 +975,190 @@ def ui_mission_complete(rng, v):
     bell = fm(1174.7, 3.5, 1.0, 1.6, env_ad(1.6, 0.002, 0.2)) * env_ad(1.6, 0.003, 0.5)
     place(x, bell, samples(0.6), 0.25)
     return reverb(x, rng, 1.6, 0.5, wet=0.28, brightness=6000)
+
+
+# ------------------------------------------------------------------ the character creator: paper, wood, a brush, and quiet music
+
+def _koto(f, seconds, bright=1.0, where=0.13, press=0.0, long=1.0):
+    """A silk string over a wooden board, plucked at {where} of its length. {press}: pushed up by that many half notes after the pluck and let go."""
+    t = t_axis(seconds)
+    bend = 2 ** (press / 12 * np.exp(-((t - 0.34) / 0.16) ** 2)) if press else np.ones_like(t)
+    turn = 2 * np.pi * np.cumsum(f * bend) / SR
+    x = np.zeros_like(t)
+    for k in range(1, 26):
+        h = f * k * np.sqrt(1 + 0.00012 * k * k)
+        if h > 9000:
+            break
+        amp = abs(np.sin(np.pi * k * where)) / k ** (1.25 - 0.3 * bright)
+        tau = long * 2.3 * (220 / f) ** 0.45 / (1 + 0.16 * k ** 1.25)
+        x += amp * np.sin(turn * (h / f)) * np.exp(-t / tau)
+    x *= 1 - np.exp(-t / 0.0012)
+    return x * tail_taper(len(t), 0.2)
+
+
+def _nail(rng, much):
+    """The ivory nail leaving the string, and the board answering."""
+    x = np.zeros(samples(0.12))
+    place(x, bandpass(white(0.012, rng) * env_ad(0.012, 0.0003, 0.002), 1800, 7000), 0, much)
+    place(x, modal([196, 318, 455], [0.05, 0.035, 0.02], [1, 0.6, 0.35], 0.12, rng, 0.02), 0, much * 0.8)
+    return x
+
+
+def creator_music(rng, v):
+    """The room you make yourself in (a seamless 64 s loop): a koto that thinks between its phrases, one long breath of a bamboo flute, a bowl, evening air."""
+    dur = 64.0
+    note = lambda name, up=0: {"D": 146.83, "Eb": 155.56, "G": 196.0, "A": 220.0, "Bb": 233.08}[name] * 2 ** up
+    x = np.zeros(samples(dur))
+    # (second, note, octave, loud, pressed): the old "in" scale, D Eb G A Bb
+    tune = [
+        (0.0, "D", 0, .85, 0), (0.0, "A", 0, .45, 0), (1.5, "A", 1, .8, 0), (2.25, "Bb", 1, .62, 0), (3.0, "A", 1, .7, 0), (4.5, "G", 1, .72, 0), (6.0, "Eb", 1, .8, 1), (7.5, "D", 1, .72, 0),
+        (10.5, "G", 0, .5, 0), (10.62, "D", 1, .5, 0), (10.74, "G", 1, .6, 0), (12.0, "A", 1, .8, 0), (13.5, "D", 2, .82, 0), (14.25, "Bb", 1, .6, 0), (15.0, "A", 1, .74, 1), (17.25, "G", 1, .55, 0), (18.0, "Eb", 1, .6, 0),
+        (18.75, "D", 1, .7, 0), (21.0, "A", 0, .5, 0), (21.12, "Eb", 1, .5, 0), (22.5, "D", 1, .6, 0),
+        (28.5, "D", 2, .75, 0), (29.25, "Eb", 2, .7, 0), (30.0, "D", 2, .7, 0), (30.75, "Bb", 1, .6, 0), (31.5, "A", 1, .74, 0), (33.0, "G", 1, .7, 2), (34.5, "A", 1, .62, 0), (36.0, "D", 1, .74, 0),
+        (39.0, "Bb", 0, .5, 0), (39.12, "D", 1, .5, 0), (39.24, "G", 1, .55, 0), (39.36, "Bb", 1, .62, 0), (41.25, "A", 1, .74, 1), (42.75, "G", 1, .6, 0), (43.5, "Eb", 1, .6, 0), (45.0, "D", 1, .76, 0),
+        (52.5, "A", 0, .5, 0), (53.25, "Bb", 0, .5, 0), (54.0, "D", 1, .6, 0), (55.5, "Eb", 1, .62, 1), (57.0, "D", 1, .66, 0), (58.5, "A", 0, .55, 0), (60.75, "G", 0, .46, 0), (61.5, "Eb", 0, .5, 0),
+    ]
+    for at, name, up, loud, press in tune:
+        at += rng.uniform(-0.02, 0.025)
+        place(x, _koto(note(name, up), 5.0, 0.35 + 0.5 * loud, 0.12 + 0.03 * rng.random(), press), samples(max(0, at)), loud * 0.62, wrap=True)
+        place(x, _nail(rng, 0.05 + 0.07 * loud), samples(max(0, at)), 1.0, wrap=True)
+    for at, name in ((0.0, "D"), (9.0, "G"), (16.5, "A"), (24.0, "D"), (33.0, "G"), (37.5, "D"), (48.0, "D"), (57.0, "A")):  # the lowest strings
+        place(x, _koto(note(name, -1), 7.5, 0.1, 0.2, 0, 1.2), samples(at), 0.62, wrap=True)
+    # the flute: long notes that begin a little low, tremble late and lose themselves in breath
+    flute = np.zeros_like(x)
+    for at, long, name, up in ((23.2, 5.0, "A", 1), (28.6, 2.6, "G", 1), (31.4, 5.6, "D", 1), (46.0, 4.6, "D", 2), (50.4, 2.4, "Bb", 1), (52.9, 6.4, "A", 1)):
+        t = t_axis(long)
+        shake = np.clip((t - 1.0) / 1.6, 0, 1) * 0.011 * np.sin(2 * np.pi * 4.7 * t + 0.6 * np.sin(2 * np.pi * 0.5 * t))
+        f = note(name, up) * (1 - 0.035 * np.exp(-t / 0.10)) * (1 + shake)
+        env = env_points(long, [(0, 0), (0.22, 0.75), (0.45 * long, 1), (0.8 * long, 0.6), (long, 0)])
+        turn = 2 * np.pi * np.cumsum(f) / SR
+        voice = np.sin(turn) + 0.30 * np.sin(2 * turn) + 0.10 * np.sin(3 * turn)
+        breath = bandpass(white(long, rng), note(name, up) * 0.9, note(name, up) * 3.4) * (0.4 + 0.6 * np.exp(-t / 0.18))
+        place(flute, (voice + 0.55 * breath) * env, samples(at), 1.0, wrap=True)
+    for at, f in ((8.4, 587.3), (26.2, 440.0), (46.6, 293.7), (62.4, 392.0)):
+        place(x, _bowl(f, 7.0, rng, 0.03, 1.5), samples(at), 0.10, wrap=True)
+    air = bandpass(pink(dur, rng, circular=True), 220, 1500, circular=True) * (0.5 + 0.5 * smooth_random(dur, rng, 0.12, circular=True))
+    leaves = bandpass(white(dur, rng), 2600, 7000, circular=True) * np.clip(smooth_random(dur, rng, 0.2, circular=True), 0, 1) ** 2
+    dry = lowpass(x, 5200, order=1, circular=True) + 0.105 * flute
+    wet = reverb(dry, rng, 4.2, 1.3, wet=0.40, brightness=2600, circular=True)
+    return loopify(norm(wet, 0) + 0.020 * norm(air, 0) + 0.010 * norm(leaves, 0))
+
+
+def creator_brush(rng, v):
+    """A dry brush on thick paper, one short stroke."""
+    d = [0.20, 0.26, 0.17, 0.30][v % 4]
+    hiss = bandpass(white(d, rng), 1700, 6800) * (0.55 + 0.45 * np.abs(smooth_random(d, rng, 60)))
+    under = bandpass(pink(d, rng), 280, 1200)
+    x = (hiss * 0.55 + under * 0.7) * env_points(d, [(0, 0), (0.02, 1), (0.45 * d, 0.5), (0.72 * d, 0.85), (d, 0)])
+    return reverb(x, rng, 0.35, 0.10, wet=0.10, brightness=5000)
+
+
+def creator_page(rng, v):
+    """A sheet of heavy paper lifted and laid down."""
+    d = [0.42, 0.48, 0.38][v % 3]
+    lift = sweep_filter(white(d, rng), np.geomspace(900, 4200, samples(d)), q=1.1) * env_points(d, [(0, 0), (0.10, 0.9), (0.24, 0.35), (d * 0.8, 0.55), (d, 0)])
+    x = np.zeros(samples(d + 0.15))
+    place(x, lift, 0, 0.7)
+    for i in range(7):
+        place(x, crack(rng, 0.012, 1500, 7000, 0.003), samples(rng.uniform(0.01, d * 0.8)), rng.uniform(0.06, 0.2))
+    place(x, bandpass(white(0.05, rng) * env_ad(0.05, 0.001, 0.012), 200, 1800), samples(d * 0.86), 0.8)
+    return reverb(x, rng, 0.4, 0.12, wet=0.12, brightness=4500)
+
+
+def creator_tick(rng, v):
+    """A little wooden peg clicking past a leaf spring: the scroll runs."""
+    p = [1.0, 1.06, 0.95, 1.02][v % 4]
+    x = _wood(rng, 720 * p, 0.7, 0.07)
+    place(x, click(rng, 0.004, 2500, 9000), 0, 0.5)
+    return x
+
+
+def creator_stamp(rng, v):
+    """A stone seal pressed into red paste and onto paper: a knock, the desk, a small sticky lift."""
+    p = vary(rng, 0.03)
+    x = np.zeros(samples(0.6))
+    place(x, thump(170 * p, 58 * p, 0.25, 0.05), 0, 1.3)
+    place(x, _wood(rng, 205 * p, 0.9, 0.2), samples(0.002), 0.8)
+    place(x, bandpass(white(0.06, rng) * env_ad(0.06, 0.001, 0.014), 300, 2600), 0, 0.7)
+    place(x, bandpass(white(0.09, rng), 900, 4200) * env_swell(0.09, 0.07, 2), samples(0.23), 0.16)
+    return reverb(x, rng, 0.8, 0.22, wet=0.16, brightness=3200)
+
+
+def creator_common(rng, v):
+    """The scroll stops on something ordinary: wood, and one low string."""
+    x = np.zeros(samples(1.5))
+    place(x, _wood(rng, 300, 0.8, 0.16), 0, 0.8)
+    place(x, _koto(146.83, 1.4, 0.4), samples(0.01), 0.6)
+    return reverb(x, rng, 1.0, 0.3, wet=0.2, brightness=3000)
+
+
+def creator_rare(rng, v):
+    """Something rare: the string leaps an octave and a bowl answers."""
+    x = np.zeros(samples(3.4))
+    place(x, _wood(rng, 260, 0.9, 0.18), 0, 0.8)
+    for i, f in enumerate((146.83, 220.0, 293.66, 440.0)):
+        place(x, _koto(f, 2.6, 0.7), samples(0.02 + 0.075 * i), 0.55)
+    place(x, _bowl(587.3, 3.0, rng, 0.04, 1.0), samples(0.30), 0.42)
+    return reverb(x, rng, 1.8, 0.6, wet=0.28, brightness=4200)
+
+
+def creator_epic(rng, v):
+    """Something people tell each other about: a drum, the run up the strings, two bowls."""
+    x = np.zeros(samples(4.6))
+    place(x, _skin(rng, 74, 1.6, 0.5), 0, 0.75)
+    for i, f in enumerate((146.83, 196.0, 220.0, 293.66, 392.0, 440.0, 587.33)):
+        place(x, _koto(f, 2.6, 0.8), samples(0.06 + 0.06 * i), 0.42)
+    place(x, _bowl(440.0, 4.0, rng, 0.04, 1.3), samples(0.46), 0.5)
+    place(x, _bowl(880.0, 3.0, rng, 0.02, 1.0), samples(0.62), 0.2)
+    return reverb(x, rng, 2.4, 0.8, wet=0.32, brightness=4400)
+
+
+def creator_legend(rng, v):
+    """Once in a hundred lives: the great bell, far off, and everything the strings have."""
+    x = np.zeros(samples(8.0))
+    place(x, _skin(rng, 58, 2.2, 0.7), 0, 0.9)
+    place(x, _temple_bell(rng, 7.5, 110.0, 0.7), samples(0.02), 0.5)
+    for i, f in enumerate((146.83, 155.56, 196.0, 220.0, 293.66, 311.13, 392.0, 440.0, 587.33, 880.0)):
+        place(x, _koto(f, 3.0, 0.9), samples(0.28 + 0.055 * i), 0.34)
+    for i, f in enumerate((587.33, 880.0, 1174.7)):
+        place(x, _bowl(f, 4.5, rng, 0.0, 1.4), samples(0.9 + 0.12 * i), 0.26 - 0.06 * i)
+    return reverb(saturate(x * 0.8, 1.2), rng, 3.0, 1.0, wet=0.34, brightness=4000)
+
+
+def creator_card(rng, v):
+    """A stiff card thrown through the air, turning."""
+    d = 1.1
+    t = t_axis(d)
+    spin = 0.35 + 0.65 * np.abs(np.sin(2 * np.pi * (7.5 * t - 2.2 * t * t))) ** 1.6
+    air = sweep_filter(white(d, rng), np.geomspace(500, 2600, samples(d)), q=1.2) * spin * env_points(d, [(0, 0), (0.15, 0.6), (0.7, 1), (d, 0)])
+    return reverb(air, rng, 0.6, 0.18, wet=0.14, brightness=4200)
+
+
+def creator_snip(rng, v):
+    """Scissors through hair: two blades sliding on each other, the hair giving way, the snap."""
+    p = vary(rng, 0.05)
+    x = np.zeros(samples(0.34))
+    slide = bandpass(white(0.13, rng), 3000, 10500) * env_swell(0.13, 0.12, 1.6)
+    place(x, slide, 0, 0.5)
+    for i in range(8):
+        place(x, crack(rng, 0.008, 1200, 5200, 0.002), samples(0.02 + 0.013 * i + rng.uniform(0, 0.006)), 0.18)
+    place(x, _plate(rng, 2350 * p, 0.16, 0.5), samples(0.128), 0.55)
+    place(x, click(rng, 0.005, 2000, 10000), samples(0.128), 0.8)
+    return reverb(x, rng, 0.3, 0.08, wet=0.08, brightness=6500)
+
+
+def creator_wake(rng, v):
+    """You open your eyes: a breath in, one warm string, the world getting its sounds back."""
+    d = 5.0
+    x = np.zeros(samples(d))
+    breath = sweep_filter(pink(1.5, rng), np.geomspace(500, 2100, samples(1.5)), q=1.4) * env_swell(1.5, 1.2, 1.8, 0.2)
+    place(x, breath, 0, 0.8)
+    for i, f in enumerate((73.42, 146.83, 220.0, 293.66)):
+        place(x, _koto(f, 4.0, 0.5, long=1.3), samples(1.35 + 0.05 * i), 0.5)
+    place(x, _bowl(293.66, 3.5, rng, 0.0, 1.5), samples(1.4), 0.35)
+    leaves = bandpass(white(3.4, rng), 1800, 6500) * env_points(3.4, [(0, 0), (1.4, 0.5), (3.4, 0)]) * (0.6 + 0.4 * smooth_random(3.4, rng, 3))
+    place(x, leaves, samples(1.5), 0.10)
+    return reverb(x, rng, 2.2, 0.7, wet=0.28, brightness=3600)
 
 
 # ------------------------------------------------------------------ ambience (seamless loops)
@@ -2373,6 +2557,18 @@ SOUNDS = {
     "ui.tab": (ui_tab, 2, -15.0, False),
     "ui.rank_up": (ui_rank_up, 2, -3.0, False),
     "ui.mission_complete": (ui_mission_complete, 2, -3.5, False),
+    "creator.music": (creator_music, 1, -5.0, True),
+    "creator.brush": (creator_brush, 4, -15.0, False),
+    "creator.page": (creator_page, 3, -13.0, False),
+    "creator.tick": (creator_tick, 4, -13.0, False),
+    "creator.stamp": (creator_stamp, 2, -6.0, False),
+    "creator.common": (creator_common, 1, -9.0, False),
+    "creator.rare": (creator_rare, 1, -7.0, False),
+    "creator.epic": (creator_epic, 1, -5.0, False),
+    "creator.legend": (creator_legend, 1, -3.0, False),
+    "creator.card": (creator_card, 2, -11.0, False),
+    "creator.snip": (creator_snip, 3, -8.0, False),
+    "creator.wake": (creator_wake, 1, -6.0, False),
     "ambient.village": (ambient_village, 2, -10.0, True),
     "ambient.sanctuary": (ambient_sanctuary, 2, -10.0, True),
     "insect.hum_small": (insect_hum_small, 3, -6.0, False),

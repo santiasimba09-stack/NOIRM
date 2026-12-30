@@ -10825,5 +10825,19 @@
   "creator.noirm.code.copied": "Copied: anyone can paste it here to look like this.",
   "creator.noirm.code.pasted": "Pasted.",
   "creator.noirm.code.bad": "There is no look code to paste.",
-  "creator.noirm.tool.paste": "Paste a look code"
+  "creator.noirm.tool.paste": "Paste a look code",
+  "creator.noirm.tool.note": "Music: on",
+  "creator.noirm.tool.music_off": "Music: off",
+  "subtitles.noirm.creator.music": "Quiet strings",
+  "subtitles.noirm.creator.brush": "A brush on paper",
+  "subtitles.noirm.creator.page": "Paper turns",
+  "subtitles.noirm.creator.tick": "The scroll runs",
+  "subtitles.noirm.creator.stamp": "A seal is pressed",
+  "subtitles.noirm.creator.common": "The scroll stops",
+  "subtitles.noirm.creator.rare": "Something rare",
+  "subtitles.noirm.creator.epic": "Something very rare",
+  "subtitles.noirm.creator.legend": "A great bell rings",
+  "subtitles.noirm.creator.card": "A card flies",
+  "subtitles.noirm.creator.snip": "Scissors snip",
+  "subtitles.noirm.creator.wake": "You wake up"
 }

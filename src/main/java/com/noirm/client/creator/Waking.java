@@ -116,7 +116,7 @@ final class Waking {
     }
 
     /** Is the camera out there, looking at you? */
-    private static boolean out() {
+    static boolean out() {
         return wanted && open < 0f;
     }
 
@@ -179,7 +179,11 @@ final class Waking {
             if (go && age > 8f && age < LASTS * HOME) {
                 age = LASTS * HOME;
             }
+            float was = age;
             age += dt * (go ? 2.2f : 1f);
+            if (was < LASTS - SHUT && age >= LASTS - SHUT) {
+                CreatorSounds.wake();
+            }
         }
         if (age >= LASTS) {
             own(mc);

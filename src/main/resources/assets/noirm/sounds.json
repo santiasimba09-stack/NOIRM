@@ -1867,6 +1867,93 @@
       "noirm:ui/mission_complete_2"
     ]
   },
+  "creator.music": {
+    "subtitle": "subtitles.noirm.creator.music",
+    "sounds": [
+      {
+        "name": "noirm:creator/music_1",
+        "stream": true
+      }
+    ]
+  },
+  "creator.brush": {
+    "subtitle": "subtitles.noirm.creator.brush",
+    "sounds": [
+      "noirm:creator/brush_1",
+      "noirm:creator/brush_2",
+      "noirm:creator/brush_3",
+      "noirm:creator/brush_4"
+    ]
+  },
+  "creator.page": {
+    "subtitle": "subtitles.noirm.creator.page",
+    "sounds": [
+      "noirm:creator/page_1",
+      "noirm:creator/page_2",
+      "noirm:creator/page_3"
+    ]
+  },
+  "creator.tick": {
+    "subtitle": "subtitles.noirm.creator.tick",
+    "sounds": [
+      "noirm:creator/tick_1",
+      "noirm:creator/tick_2",
+      "noirm:creator/tick_3",
+      "noirm:creator/tick_4"
+    ]
+  },
+  "creator.stamp": {
+    "subtitle": "subtitles.noirm.creator.stamp",
+    "sounds": [
+      "noirm:creator/stamp_1",
+      "noirm:creator/stamp_2"
+    ]
+  },
+  "creator.common": {
+    "subtitle": "subtitles.noirm.creator.common",
+    "sounds": [
+      "noirm:creator/common_1"
+    ]
+  },
+  "creator.rare": {
+    "subtitle": "subtitles.noirm.creator.rare",
+    "sounds": [
+      "noirm:creator/rare_1"
+    ]
+  },
+  "creator.epic": {
+    "subtitle": "subtitles.noirm.creator.epic",
+    "sounds": [
+      "noirm:creator/epic_1"
+    ]
+  },
+  "creator.legend": {
+    "subtitle": "subtitles.noirm.creator.legend",
+    "sounds": [
+      "noirm:creator/legend_1"
+    ]
+  },
+  "creator.card": {
+    "subtitle": "subtitles.noirm.creator.card",
+    "sounds": [
+      "noirm:creator/card_1",
+      "noirm:creator/card_2"
+    ]
+  },
+  "creator.snip": {
+    "subtitle": "subtitles.noirm.creator.snip",
+    "sounds": [
+      "noirm:creator/snip_1",
+      "noirm:creator/snip_2",
+      "noirm:creator/snip_3"
+    ]
+  },
+  "creator.wake": {
+    "subtitle": "subtitles.noirm.creator.wake",
+    "sounds": [
+      "noirm:creator/wake_1"
+    ]
+  },
   "ambient.village": {
     "subtitle": "subtitles.noirm.ambient.village",
     "sounds": [

@@ -10825,5 +10825,19 @@
   "creator.noirm.code.copied": "Copiado: cualquiera puede pegarlo aquí para verse así.",
   "creator.noirm.code.pasted": "Pegado.",
   "creator.noirm.code.bad": "No hay ningún código de aspecto para pegar.",
-  "creator.noirm.tool.paste": "Pegar un código de aspecto"
+  "creator.noirm.tool.paste": "Pegar un código de aspecto",
+  "creator.noirm.tool.note": "Música: activada",
+  "creator.noirm.tool.music_off": "Música: apagada",
+  "subtitles.noirm.creator.music": "Cuerdas tranquilas",
+  "subtitles.noirm.creator.brush": "Un pincel sobre papel",
+  "subtitles.noirm.creator.page": "Se pasa un papel",
+  "subtitles.noirm.creator.tick": "El pergamino corre",
+  "subtitles.noirm.creator.stamp": "Se estampa un sello",
+  "subtitles.noirm.creator.common": "El pergamino se detiene",
+  "subtitles.noirm.creator.rare": "Algo poco común",
+  "subtitles.noirm.creator.epic": "Algo muy poco común",
+  "subtitles.noirm.creator.legend": "Suena una gran campana",
+  "subtitles.noirm.creator.card": "Vuela una carta",
+  "subtitles.noirm.creator.snip": "Tijeretazo",
+  "subtitles.noirm.creator.wake": "Despiertas"
 }

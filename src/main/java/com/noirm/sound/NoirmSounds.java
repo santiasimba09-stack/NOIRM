@@ -90,6 +90,20 @@ public final class NoirmSounds {
     public static final RegistryObject<SoundEvent> EYE_CORD = register("eye.cord");
     public static final RegistryObject<SoundEvent> EYE_GRAVITY = register("eye.gravity");
     // the Rinnegan (docs/WAVE_RINNEGAN.md)
+    // the character creator
+    public static final RegistryObject<SoundEvent> CREATOR_MUSIC = register("creator.music");
+    public static final RegistryObject<SoundEvent> CREATOR_BRUSH = register("creator.brush");
+    public static final RegistryObject<SoundEvent> CREATOR_PAGE = register("creator.page");
+    public static final RegistryObject<SoundEvent> CREATOR_TICK = register("creator.tick");
+    public static final RegistryObject<SoundEvent> CREATOR_STAMP = register("creator.stamp");
+    public static final RegistryObject<SoundEvent> CREATOR_COMMON = register("creator.common");
+    public static final RegistryObject<SoundEvent> CREATOR_RARE = register("creator.rare");
+    public static final RegistryObject<SoundEvent> CREATOR_EPIC = register("creator.epic");
+    public static final RegistryObject<SoundEvent> CREATOR_LEGEND = register("creator.legend");
+    public static final RegistryObject<SoundEvent> CREATOR_CARD = register("creator.card");
+    public static final RegistryObject<SoundEvent> CREATOR_SNIP = register("creator.snip");
+    public static final RegistryObject<SoundEvent> CREATOR_WAKE = register("creator.wake");
+
     public static final RegistryObject<SoundEvent> RINNE_DROP = register("rinne.drop");
     public static final RegistryObject<SoundEvent> RINNE_BOWL = register("rinne.bowl");
     public static final RegistryObject<SoundEvent> RINNE_OPEN = register("rinne.open");

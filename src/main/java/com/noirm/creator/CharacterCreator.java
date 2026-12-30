@@ -313,7 +313,7 @@ public final class CharacterCreator {
             look = HairGrowth.cut(creator.look(), look);
             if (!look.key().equals(creator.look().key())) {
                 HairScissorsItem.used(player);
-                player.level().playSound(null, player.blockPosition(), net.minecraft.sounds.SoundEvents.SHEEP_SHEAR, net.minecraft.sounds.SoundSource.PLAYERS, 0.7f, 1.3f);
+                player.level().playSound(null, player.blockPosition(), com.noirm.sound.NoirmSounds.CREATOR_SNIP.get(), net.minecraft.sounds.SoundSource.PLAYERS, 0.8f, 1f);
             }
             creator.setHairDay(player.level().getDayTime() / 24000L);
         }

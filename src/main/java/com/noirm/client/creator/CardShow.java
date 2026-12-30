@@ -85,6 +85,9 @@ final class CardShow {
         float grow = 1f;
         float rise = 0f;
         if (coming >= 0f && coming < FLIGHT) {
+            if (coming == 0f) {
+                CreatorSounds.card();
+            }
             coming += dt;
             float t = Mth.clamp(coming / FLIGHT, 0f, 1f);
             float out = 1f - (1f - t) * (1f - t) * (1f - t);
