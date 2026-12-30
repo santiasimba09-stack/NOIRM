@@ -1,0 +1,13 @@
+{
+ "replace": false,
+ "values": [
+  "senrigan:grey_steppe",
+  "senrigan:thorn_steppe",
+  "senrigan:high_grass",
+  "senrigan:green_plains",
+  "senrigan:far_plains",
+  "senrigan:far_savanna",
+  "senrigan:far_taiga",
+  "senrigan:rock_wastes"
+ ]
+}

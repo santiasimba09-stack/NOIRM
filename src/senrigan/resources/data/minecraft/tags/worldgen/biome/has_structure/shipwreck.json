@@ -1,0 +1,9 @@
+{
+ "replace": false,
+ "values": [
+  "senrigan:sea",
+  "senrigan:sea_warm",
+  "senrigan:sea_cold",
+  "senrigan:sea_mist"
+ ]
+}

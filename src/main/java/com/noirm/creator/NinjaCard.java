@@ -8,7 +8,6 @@ import com.noirm.run.RunCard;
 import com.noirm.run.RunData;
 import com.noirm.traits.Talents;
 import com.noirm.world.lands.LandMap;
-import com.noirm.world.lands.LandPlan;
 import com.noirm.world.lands.Settlement;
 import com.noirm.world.lands.SettlementRole;
 import com.noirm.world.village.BuiltVillages;
@@ -76,11 +75,9 @@ public record NinjaCard(String owner, PlayerLook look, List<String> worn, String
         LandMap map = LandMap.forLevelSeed(level.getSeed());
         if (map != null) {
             Settlement best = null;
-            for (LandPlan plan : map.plansAround(home.getX(), home.getZ())) {
-                for (Settlement s : plan.settlements) {
-                    if (best == null || s.distanceTo(home.getX(), home.getZ()) < best.distanceTo(home.getX(), home.getZ())) {
-                        best = s;
-                    }
+            for (Settlement s : map.settlementsNear(home.getX(), home.getZ(), 1500)) {
+                if (best == null || s.distanceTo(home.getX(), home.getZ()) < best.distanceTo(home.getX(), home.getZ())) {
+                    best = s;
                 }
             }
             String land = map.column(home.getX(), home.getZ()).kind.id;

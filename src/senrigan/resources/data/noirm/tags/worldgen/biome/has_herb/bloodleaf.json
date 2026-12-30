@@ -1,0 +1,9 @@
+{
+ "replace": false,
+ "values": [
+  "senrigan:leaf_forest",
+  "senrigan:elder_forest",
+  "senrigan:maple_hills",
+  "senrigan:river_woods"
+ ]
+}

@@ -1,0 +1,9 @@
+{
+ "replace": false,
+ "values": [
+  "senrigan:terraces",
+  "senrigan:river_meadows",
+  "senrigan:green_plains",
+  "senrigan:tea_hills"
+ ]
+}

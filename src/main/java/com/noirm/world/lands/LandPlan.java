@@ -22,7 +22,7 @@ public final class LandPlan {
     public final Myoboku myoboku;
     private final Map<Long, Settlement> byChunk = new HashMap<>();
 
-    LandPlan(long land, LandKind kind, Settlement capital, List<Settlement> settlements, List<Road> roads, Myoboku myoboku) {
+    public LandPlan(long land, LandKind kind, Settlement capital, List<Settlement> settlements, List<Road> roads, Myoboku myoboku) {
         this.land = land;
         this.kind = kind;
         this.capital = capital;

@@ -1,0 +1,9 @@
+{
+ "replace": false,
+ "values": [
+  "senrigan:rock_wastes",
+  "senrigan:high_grass",
+  "senrigan:stone_forest",
+  "senrigan:grey_steppe"
+ ]
+}

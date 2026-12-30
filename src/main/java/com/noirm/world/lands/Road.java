@@ -4,7 +4,7 @@ package com.noirm.world.lands;
  * A road: a line of points (a few dozen blocks apart, gently winding) from one place to another,
  * {@code width} blocks wide. {@code from} and {@code to} are the places it links.
  */
-public final class Road {
+public class Road {
     public final int[] xs, zs;
     public final int width;
     public final Settlement from, to;
