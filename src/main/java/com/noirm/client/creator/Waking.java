@@ -258,4 +258,13 @@ final class Waking {
             Desk.centred(g, font, dream.getString(), w / 2, y + Math.round(k * 9) + 9, Desk.alpha(0xE8CFA0, a), true);
         }
     }
+
+    /** "New recipes" doesn't slide over your ninja card: the first clothes in your bag set it off at that very moment. */
+    @SubscribeEvent
+    public static void onRecipeToast(net.minecraftforge.client.event.ToastAddEvent event) {
+        if (event.getToast() instanceof net.minecraft.client.gui.components.toasts.RecipeToast
+                && Minecraft.getInstance().screen instanceof CreatorScreen) {
+            event.setCanceled(true);
+        }
+    }
 }

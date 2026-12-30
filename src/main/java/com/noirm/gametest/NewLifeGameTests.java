@@ -22,20 +22,25 @@ import com.noirm.creator.PlayerLook.Slot;
 import com.noirm.creator.Stature;
 import com.noirm.entity.NinjaLook;
 import com.noirm.gear.StartingClothes;
+import com.noirm.living.origin.Places;
 import com.noirm.player.ShinobiCapability;
 import com.noirm.player.ShinobiData;
 import com.noirm.traits.Perk;
 import com.noirm.traits.Perks;
 import io.netty.buffer.Unpooled;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.common.util.FakePlayer;
 import net.minecraftforge.common.util.FakePlayerFactory;
@@ -340,6 +345,24 @@ public final class NewLifeGameTests {
         for (long seed = 0; seed < 400; seed++) {
             String hair = NinjaLook.decode(NinjaLook.key("kaguya", seed)).get("hair_color");
             helper.assertTrue(hair.equals("#f2f0ea") || hair.equals("#d8d4cc"), "a Kaguya's hair is white: " + hair + " (" + seed + ")");
+        }
+        helper.succeed();
+    }
+
+    /** A life starts where a grown body can stand up, never under a branch at chest height (you woke up crawling). */
+    @GameTest(template = "empty", batch = BATCH + "_start", timeoutTicks = 200)
+    public static void lifeStartsStandingUp(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos at = Places.ground(level, helper.absolutePos(BlockPos.ZERO).offset(1800, 0, 1800)).above(6);
+        for (int x = 0; x < 4; x++) { // a ledge of our own: the land there may be sea
+            level.setBlock(at.offset(x, -1, 0), Blocks.STONE.defaultBlockState(), 2);
+        }
+        level.setBlock(at.above(), Blocks.OAK_LEAVES.defaultBlockState().setValue(LeavesBlock.PERSISTENT, true), 2);
+        helper.assertTrue(Places.ground(level, at).equals(at), "leaves aren't ground: " + Places.ground(level, at) + " / " + at);
+        BlockPos start = Places.standing(level, at);
+        helper.assertTrue(!start.equals(at) && start.closerThan(at, 24), "a step aside: " + start + " from " + at);
+        for (int i = 0; i < 3; i++) {
+            helper.assertTrue(level.getBlockState(start.above(i)).getCollisionShape(level, start.above(i)).isEmpty(), "free up to " + i);
         }
         helper.succeed();
     }

@@ -83,7 +83,7 @@ public final class Origins {
         story.heat = LivingData.num(trust, "heat", 0f);
         BlockPos home = player.blockPosition();
         if (move) {
-            BlockPos spot = Places.ground(level, Places.start(level, LivingData.str(o, "start", "village"), level.getSharedSpawnPos(), r));
+            BlockPos spot = Places.standing(level, Places.start(level, LivingData.str(o, "start", "village"), level.getSharedSpawnPos(), r));
             player.teleportTo(level, spot.getX() + 0.5, spot.getY() + 0.1, spot.getZ() + 0.5, player.getYRot(), 0f);
             player.setRespawnPosition(level.dimension(), spot, 0f, true, false);
             home = spot;

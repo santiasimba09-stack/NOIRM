@@ -19,7 +19,7 @@ The second half of the creator's rebuild, from the owner's 110 answers. As built
 - **You start dressed,** in your clan's clothes and your origin's, as real items.
 - **Hair grows** and **scissors** cut it. **Height** matters a little: tall arms reach further, short legs are quicker. **Training** shows on your body.
 - **Sound:** its own quiet strings (a note in the tray switches them off), a brush, paper, a seal, bells for rare lives.
-- **Fixed:** a clan with white hair no longer turns grey with age; your old clan's name no longer stays over your head after you change clan.
+- **Fixed:** a clan with white hair no longer turns grey with age; your old clan's name no longer stays over your head after you change clan; a new life never starts under a low branch, where you woke up crawling.
 
 ## 2026-12-24 — New people: hair, faces and bodies (= v0.59.0) (branch `claude/project-thread-5to2jb`; protocol 75)
 
