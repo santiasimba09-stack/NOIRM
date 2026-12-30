@@ -514,6 +514,12 @@ def icons():
         a = i * 2 * math.pi / 5 - .4
         p.disc(11.2 + math.cos(a) * 2.7, 4.6 + math.sin(a) * 2.7, 1.9, W)
     p.hole(11.2, 4.6, 1.3)
+    p = icon("moves")  # somebody runs, arms back
+    p.disc(11.6, 3.2, 2.1, W)
+    p.stroke([(10.4, 5), (8.4, 7.4), (7, 9.8)], 3, W, (1, .9))
+    p.stroke([(9.4, 6.2), (5.4, 5.4), (1.4, 6.6)], 1.5, W, (1, .4), False)
+    p.stroke([(7.2, 9.6), (11, 10.4), (11.8, 13.8), (14.2, 14)], 1.8, W, (1, .5), False)
+    p.stroke([(7, 9.8), (5.4, 12.6), (1.4, 13.6)], 1.8, W, (1, .5), False)
     return out
 
 

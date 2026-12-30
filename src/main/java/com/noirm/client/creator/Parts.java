@@ -32,7 +32,7 @@ final class Parts {
     }
 
     enum Section {
-        FACE("face"), EYES("eyes"), HAIR("hair"), BODY("body"), MARKS("marks"), WORN("worn");
+        FACE("face"), EYES("eyes"), HAIR("hair"), BODY("body"), MARKS("marks"), WORN("worn"), MOVES("moves");
 
         final String key;
         final List<Part> parts = new ArrayList<>();
@@ -50,6 +50,8 @@ final class Parts {
     private static final View CLOSE = new View(2.75f, 0.885f, 0f);
     private static final View HAIR = new View(1.65f, 0.80f, 32f);
     private static final View WHOLE = new View(1f, 0.5f, 20f);
+    private static final View STANDS = new View(1f, 0.5f, 34f);
+    private static final View RUNS = new View(1f, 0.5f, 62f);
     private static final View CHEST = new View(1.4f, 0.66f, 14f);
 
     private static Slot[] s(Slot... slots) {
@@ -105,6 +107,14 @@ final class Parts {
         part(Section.WORN, "earrings", HEAD, s(Slot.EARRINGS), null);
         part(Section.WORN, "eyewear", HEAD, s(Slot.EYEWEAR), null);
         part(Section.WORN, "bandages", CHEST, s(Slot.WRAPS, Slot.WRAP_STYLE), null, Tone.WRAP);
+
+        part(Section.MOVES, "stance", STANDS, s(Slot.STANCE), null);
+        part(Section.MOVES, "run", RUNS, s(Slot.RUN), null);
+    }
+
+    /** The options of these are shown by a small you that moves. */
+    static boolean moves(Slot slot) {
+        return slot == Slot.STANCE || slot == Slot.RUN;
     }
 
     private Parts() {}
@@ -140,6 +150,7 @@ final class Parts {
             case EYES, IRIS, PUPIL, ODD_EYE, BROWS, BROW_COLOUR, LASHES, EYE_DETAIL -> new Grid(3, 0.52f);
             case MOUTH, LIPS -> new Grid(4, 0.6f);
             case FRAME, UNDERWEAR, BODY -> new Grid(5, 1.62f);
+            case STANCE, RUN -> new Grid(3, 1.3f);
             default -> new Grid(5, 1f);
         };
     }

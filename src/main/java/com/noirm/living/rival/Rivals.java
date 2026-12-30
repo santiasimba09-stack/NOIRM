@@ -107,6 +107,10 @@ public final class Rivals {
             }
             r.lastDay = day;
             grow(player, r, 1);
+            if (OldFriend.peaceful(r)) {
+                RivalBook.get(level.getServer()).setDirty();
+                continue;
+            }
             if (r.challenge != null && day > r.challengeUntil) {
                 r.challenge = null;
                 r.level = Math.min(LivingData.num("rival.max_level", 200f), r.level + 3f);
@@ -240,6 +244,19 @@ public final class Rivals {
         return n != null && n.isAlive() && !n.isRemoved() ? n : null;
     }
 
+    static void keep(ServerPlayer player, SparringNinja n) {
+        BODIES.put(player.getUUID(), n);
+    }
+
+    static void forget(ServerPlayer player) {
+        BODIES.remove(player.getUUID());
+    }
+
+    static void drop(ServerPlayer player, SparringNinja n) {
+        forget(player);
+        n.discard();
+    }
+
     /** The rival appears {@code near} (on the ground) and comes for {@code player}. */
     public static SparringNinja spawn(ServerLevel level, ServerPlayer player, BlockPos near) {
         Rival r = of(player);
@@ -259,8 +276,8 @@ public final class Rivals {
         n.moveTo(spot.getX() + 0.5, spot.getY(), spot.getZ() + 0.5, level.getRandom().nextFloat() * 360f, 0f);
         n.setCombatStats(stat, stat);
         n.finalizeSpawn(level, level.getCurrentDifficultyAt(spot), MobSpawnType.EVENT, null, null);
-        Lineage.joinClans(n, r.clans, RandomSource.create(r.name.hashCode())); // their own clan mix
-        n.setCustomName(Component.translatable("living.rival.name", r.name));
+        OldFriend.dress(n, r); // their own clan mix
+        n.setCustomName(Component.translatable(OldFriend.known(r) ? "living.friend.name" : "living.rival.name", r.name));
         n.setCustomNameVisible(true);
         CompoundTag tag = new CompoundTag();
         tag.putUUID("Owner", player.getUUID());
@@ -270,7 +287,8 @@ public final class Rivals {
         }
         BODIES.put(player.getUUID(), n);
         n.setTarget(player);
-        player.sendSystemMessage(Component.translatable("living.rival.arrives." + level.getRandom().nextInt(3), r.name).withStyle(ChatFormatting.RED));
+        player.sendSystemMessage(OldFriend.known(r) ? OldFriend.arrives(player, r)
+                : Component.translatable("living.rival.arrives." + level.getRandom().nextInt(3), r.name).withStyle(ChatFormatting.RED));
         return n;
     }
 
@@ -283,6 +301,10 @@ public final class Rivals {
         RivalBook book = RivalBook.get(player.server);
         Rival r = book.of(player.getUUID());
         if (r == null) {
+            return;
+        }
+        if (OldFriend.peaceful(r)) {
+            OldFriend.tick(player, r);
             return;
         }
         SparringNinja n = body(player);
@@ -334,6 +356,9 @@ public final class Rivals {
         BODIES.remove(player.getUUID());
         n.discard();
         com.noirm.training.TrainingSystem.grant(player, com.noirm.training.TrainingSystem.Stat.TAIJUTSU, LivingData.num("rival.beaten_xp", 80f));
+        if (OldFriend.known(r)) {
+            OldFriend.maybeHome(player, r);
+        }
         WorldNews.tell(player, NewsTier.LOCAL, gave ? "living.news.rival_beaten_returns" : "living.news.rival_beaten", Component.literal(r.name));
     }
 

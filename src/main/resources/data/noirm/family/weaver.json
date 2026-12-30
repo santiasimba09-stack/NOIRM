@@ -1,0 +1,22 @@
+{
+  "corner": [
+    "minecraft:loom",
+    "minecraft:white_wool",
+    "minecraft:red_wool",
+    "minecraft:potted_cornflower"
+  ],
+  "gifts": [
+    {
+      "item": "minecraft:string",
+      "count": 8
+    },
+    {
+      "item": "minecraft:white_wool",
+      "count": 4
+    },
+    {
+      "item": "noirm:hand_wraps",
+      "count": 1
+    }
+  ]
+}

@@ -80,14 +80,14 @@ public final class NewLifeGameTests {
     @GameTest(template = "empty", batch = BATCH)
     public static void childhoodsAreWhole(GameTestHelper helper) {
         for (int seed = 0; seed < 20; seed++) {
-            List<String> moments = Childhood.roll(RandomSource.create(seed));
+            List<String> moments = Childhood.roll(RandomSource.create(seed), false);
             helper.assertTrue(moments.size() == Childhood.AGES.length, "a moment for every age: " + moments);
             for (int i = 0; i < moments.size(); i++) {
                 helper.assertTrue(Childhood.get(moments.get(i)).age() == Childhood.AGES[i], "in order");
             }
         }
         Childhood.all().forEach((id, moment) -> {
-            helper.assertTrue(moment.choices().size() == 3, id + " has three choices");
+            helper.assertTrue(moment.choices().size() == (moment.kind().equals(Childhood.FAMILY) ? com.noirm.living.origin.FamilyTrades.all().size() : 3), id + " has all its choices");
             for (Childhood.Choice choice : moment.choices()) {
                 helper.assertTrue(!choice.perks().isEmpty() || choice.ryo() > 0, id + "/" + choice.id() + " leaves something behind");
                 choice.perks().keySet().forEach(k -> helper.assertTrue(Perk.byKey(k) != null, id + "/" + choice.id() + ": " + k + " is a perk"));
@@ -114,7 +114,7 @@ public final class NewLifeGameTests {
         gives = Childhood.perks(answers);
         List<String> sent = new ArrayList<>(answers);
         sent.add("no_such_moment/first"); // somebody else's memory
-        CreatorPackets.Finish told = new CreatorPackets.Finish(PlayerLook.random(RandomSource.create(3)), "  Ryuzo99 <b>", sent, "peace", "fist", "moon");
+        CreatorPackets.Finish told = new CreatorPackets.Finish(PlayerLook.random(RandomSource.create(3)), "  Ryuzo99 <b>", sent, "peace", "fist", "moon", "cold");
         FriendlyByteBuf buf = buffer();
         told.encode(buf);
         CreatorPackets.Finish read = CreatorPackets.Finish.decode(buf);
@@ -154,7 +154,7 @@ public final class NewLifeGameTests {
         CreatorPackets.State read = CreatorPackets.State.decode(buf);
         helper.assertTrue(buf.readableBytes() == 0, buf.readableBytes() + " bytes left over");
         helper.assertTrue(read.rolls().size() == 2 && read.rolls().get(1).clanId().equals(state.rolls().get(1).clanId()), "both rolls");
-        helper.assertTrue(read.moments().equals(state.moments()) && read.moments().size() == 3, "the moments, with what they give");
+        helper.assertTrue(read.moments().equals(state.moments()) && read.moments().size() == 5, "the moments, with what they give");
         helper.assertTrue(read.clothes().equals(state.clothes()) && read.origin().equals(state.origin()) && read.look().equals(state.look()), "clothes, origin and look");
         helper.assertFalse(state.clothes().isEmpty(), "everybody starts dressed: origin " + state.origin());
         helper.succeed();
@@ -167,7 +167,7 @@ public final class NewLifeGameTests {
         ShinobiData data = data(player);
         CharacterCreator.beginFirstJoin(player, data);
         data.creator().setLook(PlayerLook.random(RandomSource.create(11)));
-        CharacterCreator.finish(player, data, new CreatorPackets.Finish(data.creator().look(), "Hana", List.of(), "knowledge", "seals", "dusk"));
+        CharacterCreator.finish(player, data, new CreatorPackets.Finish(data.creator().look(), "Hana", List.of(), "knowledge", "seals", "dusk", ""));
         long cards = player.getInventory().items.stream().filter(s -> s.is(NinjaCardItem.CARD.get())).count();
         helper.assertTrue(cards == 1, "one card in the bag, not " + cards);
         NinjaCard card = NinjaCard.of(player);

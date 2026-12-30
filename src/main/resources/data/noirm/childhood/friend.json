@@ -1,0 +1,24 @@
+{
+  "age": 10,
+  "kind": "friend",
+  "choices": [
+    {
+      "id": "promise",
+      "perks": {
+        "xp_willpower": 0.04
+      }
+    },
+    {
+      "id": "quarrel",
+      "perks": {
+        "posture": 3
+      }
+    },
+    {
+      "id": "second",
+      "perks": {
+        "xp_speed": 0.04
+      }
+    }
+  ]
+}

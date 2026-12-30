@@ -1,0 +1,22 @@
+{
+  "corner": [
+    "minecraft:composter",
+    "minecraft:hay_block",
+    "minecraft:hay_block",
+    "minecraft:carved_pumpkin"
+  ],
+  "gifts": [
+    {
+      "item": "noirm:onigiri",
+      "count": 3
+    },
+    {
+      "item": "minecraft:bread",
+      "count": 4
+    },
+    {
+      "item": "minecraft:apple",
+      "count": 4
+    }
+  ]
+}

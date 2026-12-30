@@ -33,7 +33,7 @@ final class YouPage extends FatePage {
     private static final float FULL = 20f;
 
     private enum Leaf {
-        CLAN("clan"), GIFTS("gifts"), NAME("name");
+        CLAN("clan"), GIFTS("gifts"), CHAKRA("chakra"), NAME("name");
 
         final String key;
 
@@ -91,12 +91,20 @@ final class YouPage extends FatePage {
         }
     }
 
+    private static final Parts.View NEAR = new Parts.View(1.5f, 0.72f, 18f);
+
+    /** From close by; all of you when your chakra burns. */
+    Parts.View view() {
+        return leaf == Leaf.CHAKRA ? new Parts.View(0.92f, 0.5f, 12f) : NEAR;
+    }
+
     private void show(Leaf to) {
         if (leaf != to) {
             reel.skip();
             leaf = to;
             turn();
             gifts = to == Leaf.GIFTS ? 0f : gifts;
+            screen.look(view());
         }
     }
 
@@ -137,6 +145,7 @@ final class YouPage extends FatePage {
         switch (leaf) {
             case CLAN -> clan(p, roll, x, y, w, bottom);
             case GIFTS -> gifts(p, roll, x, y, w, bottom);
+            case CHAKRA -> chakra(p, roll, x, y, w, bottom);
             case NAME -> name(p, roll, x, y, w, bottom);
         }
     }
@@ -459,6 +468,66 @@ final class YouPage extends FatePage {
             y += 13;
         }
         return y;
+    }
+
+    // ------------------------------------------------------------ the chakra
+
+    private String tried;
+
+    /** The texture that burns round the figure: the one the mouse rests on, or yours; null when the leaf is another one. */
+    String chakra() {
+        if (leaf != Leaf.CHAKRA) {
+            tried = null;
+            return null;
+        }
+        return tried != null ? tried : screen.chakra();
+    }
+
+    /** Its colour is the blood's, its shape is yours to pick. */
+    private void chakra(Pad p, RollView roll, int x, int y, int w, int bottom) {
+        GuiGraphics g = p.g;
+        tried = null;
+        scrolling(p, x, y, w, bottom, sy -> {
+            int yy = words(p, Component.translatable("creator.noirm.chakra.about"), x, sy, w, Desk.INK, open) + 5;
+            int rgb = roll.blood() == null || roll.blood().chakraColor() == 0 ? Wisps.PLAIN : roll.blood().chakraColor();
+            g.fill(x, yy, x + 14, yy + 8, 0xFF2A1A14);
+            g.fill(x + 1, yy + 1, x + 13, yy + 7, 0xFF000000 | rgb);
+            Desk.ink(g, p.font, Component.translatable("bloodline.noirm.chakra"), x + 19, yy, w - 19, Desk.INK_DIM);
+            yy += 14;
+            yy = shape(p, "", Component.translatable("creator.noirm.chakra.born"), Component.translatable("creator.noirm.chakra.born.tip"), Component.empty(), x, yy, w);
+            for (com.noirm.creator.Childhood.ChoiceView c : state().chakras()) {
+                yy = shape(p, c.id(), Component.translatable("chakra.noirm.texture." + c.id()), Component.translatable("creator.noirm.chakra." + c.id()), ChildhoodPage.does(c), x, yy, w);
+            }
+            float rare = state().rareChakra();
+            return rare <= 0f ? yy : words(p, Component.translatable("creator.noirm.chakra.rare", Math.round(1f / rare)), x, yy + 3, w, Desk.INK_FAINT, open) + 2;
+        });
+    }
+
+    private int shape(Pad p, String id, Component name, Component how, Component does, int x, int y, int w) {
+        boolean on = screen.chakra().equals(id);
+        int h = 27;
+        boolean over = p.shows(y, h) && p.over(x, y, w, h);
+        float a = p.glow("shape_" + id, over);
+        Desk.nine(p.g, on ? "tile_chosen" : "tile", x, y, w, h, 8, 1f);
+        if (a > 0f && !on) {
+            Desk.nine(p.g, "tile_hover", x, y, w, h, 8, a);
+        }
+        if (over) {
+            tried = id;
+        }
+        String title = name.getString();
+        title = title.substring(0, 1).toUpperCase(java.util.Locale.ROOT) + title.substring(1);
+        p.g.drawString(p.font, title, x + 7, y + 5, on ? Desk.RED : Desk.INK, false);
+        float k = 0.75f;
+        float dw = p.font.width(does) * k;
+        p.g.pose().pushPose();
+        p.g.pose().translate(x + w - 7 - dw, y + 6, 0);
+        p.g.pose().scale(k, k, 1f);
+        p.g.drawString(p.font, does, 0, 0, Desk.INK_DIM, false);
+        p.g.pose().popPose();
+        Desk.scaled(p.g, p.font, Desk.fit(p.font, how.getString(), Math.round((w - 14) / k)), x + 7, y + 16, k, Desk.INK_DIM, false);
+        p.area(x, y, w, h, () -> screen.chakra(id));
+        return y + h + 3;
     }
 
     // ------------------------------------------------------------ gifts and flaws

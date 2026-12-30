@@ -1,0 +1,54 @@
+{
+  "age": 0,
+  "kind": "family",
+  "choices": [
+    {
+      "id": "smith",
+      "perks": {
+        "xp_taijutsu": 0.04
+      }
+    },
+    {
+      "id": "healer",
+      "perks": {
+        "medical_power": 0.04
+      }
+    },
+    {
+      "id": "farmer",
+      "perks": {
+        "max_stamina": 5
+      }
+    },
+    {
+      "id": "fisher",
+      "perks": {
+        "perception": 0.04
+      }
+    },
+    {
+      "id": "carpenter",
+      "perks": {
+        "xp_durability": 0.05
+      }
+    },
+    {
+      "id": "weaver",
+      "perks": {
+        "xp_control": 0.04
+      }
+    },
+    {
+      "id": "cook",
+      "perks": {
+        "food_power": 0.05
+      }
+    },
+    {
+      "id": "scribe",
+      "perks": {
+        "sealing_power": 0.04
+      }
+    }
+  ]
+}

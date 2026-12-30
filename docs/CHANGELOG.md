@@ -2,6 +2,17 @@
 
 Newest first. One entry per working session or PR.
 
+## 2026-12-30 — Where you come from (= v0.63.0) (branch `claude/project-thread-5to2jb`; protocol 78)
+
+The additions the owner asked for in the character creator. Brief and as built: `WAVE_ROOTS.md`. New characters only.
+
+- **A family and a house you can visit.** You pick what they do for a living (smiths, healers, farmers, fishers, carpenters, weavers, cooks or scribes). Their
+  house stands a short walk from where you wake up, with your old bed in it. If they are gone, the windows are dark. `/noirm home` tells you the way.
+- **A childhood friend who becomes your rival.** You say how it was between you. For the first days they are near home to talk and spar. Then they leave, and you meet again as rivals.
+- **Six ways to stand and five ways to run,** picked in the new "Moves" part of your look. Looks only.
+- **How your chakra moves:** cold, electric, heavy, jagged, smooth or warm, seen round your character while you pick. A small effect each. Rare kinds are only ever born.
+- `/noirm friend meet|leave|enough|home` moves the friend's story on by hand (cheats).
+
 ## 2026-12-30 — Senrigan: the new land (= v0.62.0, two jars) (branch `claude/project-thread-5to2jb`; protocol 77)
 
 The second of three Senrigan releases, from the owner's 135 answers. As built: `WAVE_SENRIGAN_2.md`.

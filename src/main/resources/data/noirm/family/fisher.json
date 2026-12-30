@@ -1,0 +1,22 @@
+{
+  "corner": [
+    "minecraft:barrel",
+    "minecraft:cauldron",
+    "minecraft:barrel",
+    "minecraft:lantern"
+  ],
+  "gifts": [
+    {
+      "item": "noirm:grilled_fish",
+      "count": 3
+    },
+    {
+      "item": "minecraft:cod",
+      "count": 5
+    },
+    {
+      "item": "noirm:fish_ramen",
+      "count": 1
+    }
+  ]
+}

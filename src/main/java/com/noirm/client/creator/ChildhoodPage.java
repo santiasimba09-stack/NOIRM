@@ -39,12 +39,8 @@ final class ChildhoodPage extends FatePage {
 
     /** How grown you are on this leaf: the figure is this much of its size. */
     float grown() {
-        return switch (leaf) {
-            case 1 -> 0.52f;
-            case 2 -> 0.68f;
-            case 3 -> 0.84f;
-            default -> 1f;
-        };
+        Childhood.View here = leaf == 0 || leaf > state().moments().size() ? null : state().moments().get(leaf - 1);
+        return here == null ? 1f : 0.36f + 0.04f * Math.max(here.kind().equals(Childhood.FAMILY) ? 5 : 4, here.age());
     }
 
     @Override
@@ -91,11 +87,21 @@ final class ChildhoodPage extends FatePage {
         int bottom = y + h - 12;
         y = heading(p, "step.childhood", Component.translatable("creator.noirm.childhood.title"), x, y, w);
         int cx = x + 3;
+        List<Component> names = new java.util.ArrayList<>();
+        int wide = 0;
         for (int i = first(); i <= state().moments().size(); i++) {
-            int at = i;
-            Component name = i == 0 ? Component.translatable("creator.noirm.childhood.origin")
-                    : Component.translatable("creator.noirm.childhood.age", state().moments().get(i - 1).age());
-            cx += p.word("leaf" + i, name, cx, y, i == leaf, () -> show(at)) + 12;
+            Component name = Component.translatable("creator.noirm.childhood.origin");
+            if (i > 0) {
+                Childhood.View m = state().moments().get(i - 1);
+                name = m.kind().equals("moment") ? Component.translatable("creator.noirm.childhood.age", m.age()) : Component.translatable("creator.noirm.childhood.tab." + m.kind());
+            }
+            names.add(name);
+            wide += p.font.width(name);
+        }
+        int gap = net.minecraft.util.Mth.clamp((w - 6 - wide) / Math.max(1, names.size() - 1), 4, 12);
+        for (int i = 0; i < names.size(); i++) {
+            int at = first() + i;
+            cx += p.word("leaf" + at, names.get(i), cx, y, at == leaf, () -> show(at)) + gap;
         }
         y += 14;
         Desk.draw(p.g, "line", x, y - 1, w, 3, 0x605A3A22);
@@ -103,8 +109,101 @@ final class ChildhoodPage extends FatePage {
         if (leaf == 0) {
             origin(p, x, y, w, bottom);
         } else if (leaf <= state().moments().size()) {
-            moment(p, state().moments().get(leaf - 1), x, y, w, bottom);
+            Childhood.View m = state().moments().get(leaf - 1);
+            switch (m.kind()) {
+                case Childhood.FAMILY -> family(p, m, x, y, w, bottom);
+                case Childhood.FRIEND -> friend(p, m, x, y, w, bottom);
+                default -> moment(p, m, x, y, w, bottom);
+            }
         }
+    }
+
+    /** What stands for a trade: something from their corner of the house. */
+    private static final java.util.Map<String, net.minecraft.world.item.Item> TOOLS = java.util.Map.of("smith", net.minecraft.world.item.Items.ANVIL,
+            "healer", net.minecraft.world.item.Items.BREWING_STAND, "farmer", net.minecraft.world.item.Items.HAY_BLOCK, "fisher", net.minecraft.world.item.Items.COD,
+            "carpenter", net.minecraft.world.item.Items.STONECUTTER, "weaver", net.minecraft.world.item.Items.LOOM, "cook", net.minecraft.world.item.Items.SMOKER,
+            "scribe", net.minecraft.world.item.Items.LECTERN);
+
+    /** Your parents by name, how they are, and what the family did. */
+    private void family(Pad p, Childhood.View m, int x, int y, int w, int bottom) {
+        GuiGraphics g = p.g;
+        com.noirm.creator.Kin.View kin = state().kin();
+        int half = w / 2;
+        for (int i = 0; i < 2; i++) {
+            int px = x + i * half;
+            Desk.scaled(g, p.font, Component.translatable("creator.noirm.childhood." + (i == 0 ? "father" : "mother")).getString(), px, y, 0.75f, Desk.INK_FAINT, false);
+            Desk.ink(g, p.font, Component.literal(i == 0 ? kin.father() : kin.mother()), px, y + 8, half - 4, Desk.INK);
+        }
+        y = words(p, Component.translatable("creator.noirm.childhood.fate." + kin.fate()), x, y + 21, w, kin.fate().equals("alive") ? GOOD : BAD, open) + 4;
+        Desk.draw(g, "line", x, y - 1, w, 3, 0x605A3A22);
+        y += 5;
+        String chosen = screen.answer(m.id());
+        scrolling(p, x, y, w, bottom, sy -> {
+            int yy = words(p, Component.translatable(m.key()), x, sy, w, Desk.INK, open) + 4;
+            int col = (w - 4) / 2, row = 0;
+            for (Childhood.ChoiceView c : m.choices()) {
+                int tx = x + (row % 2) * (col + 4), ty = yy + row / 2 * 23;
+                boolean on = c.id().equals(chosen);
+                strip(p, "trade_" + c.id(), tx, ty, col, 21, on, () -> {
+                    screen.answer(m.id(), c.id());
+                    CreatorSounds.brush();
+                }, does(c));
+                g.renderItem(new net.minecraft.world.item.ItemStack(TOOLS.getOrDefault(c.id(), net.minecraft.world.item.Items.CRAFTING_TABLE)), tx + 4, ty + 2);
+                Desk.ink(g, p.font, Component.translatable(m.key() + "." + c.id()), tx + 24, ty + 7, col - 28, on ? Desk.RED : Desk.INK);
+                row++;
+            }
+            yy += (row + 1) / 2 * 23 + 3;
+            for (Childhood.ChoiceView c : m.choices()) {
+                if (c.id().equals(chosen)) {
+                    yy = words(p, Component.translatable(m.key() + "." + c.id() + ".then"), x, yy, w, Desk.INK, 1f) + 2;
+                    yy = Desk.words(g, p.font, does(c), x, yy, w, Desk.INK_DIM) + 4;
+                }
+            }
+            return words(p, Component.translatable("creator.noirm.childhood.house_tip"), x, yy, w, Desk.INK_FAINT, open) + 2;
+        });
+    }
+
+    private com.noirm.entity.SparringNinja body;
+    private String whose = "";
+
+    /** The one you grew up with, as they will stand in front of you, and how it was between you. */
+    private void friend(Pad p, Childhood.View m, int x, int y, int w, int bottom) {
+        GuiGraphics g = p.g;
+        com.noirm.creator.Kin.View kin = state().kin();
+        int tall = 78, wide = 64;
+        Desk.nine(g, "card", x, y, wide, tall, 9, 1f);
+        portrait(p, kin, x + wide / 2, y + tall - 6, x, y, wide, tall);
+        int tx = x + wide + 8, room = w - wide - 8;
+        Crests.draw(g, kin.friendId(), tx, y + 2, 16, 0xFF000000 | Crests.colour(kin.friendId()));
+        Desk.ink(g, p.font, Component.literal(kin.friend()), tx + 20, y + 6, room - 20, Desk.INK);
+        words(p, Component.translatable(m.key()), tx, y + 24, room, Desk.INK, open);
+        choices(p, m, x, y + tall + 5, w, bottom, sy -> sy, yy -> words(p, Component.translatable("creator.noirm.childhood.friend_tip"), x, yy + 2, w, Desk.INK_FAINT, open) + 2);
+    }
+
+    private void portrait(Pad p, com.noirm.creator.Kin.View kin, int cx, int feet, int x, int y, int w, int h) {
+        net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();
+        if (mc.level == null) {
+            return;
+        }
+        if (body == null || !whose.equals(kin.friendLook())) {
+            whose = kin.friendLook();
+            body = com.noirm.registry.NoirmEntities.SPARRING_NINJA.get().create(mc.level);
+            if (body == null) {
+                return;
+            }
+            body.previewLook(whose);
+        }
+        float turn = net.minecraft.util.Mth.clamp((cx - p.mx) * 0.4f, -35f, 35f);
+        body.tickCount = (int) (net.minecraft.Util.getMillis() / 50L);
+        body.yBodyRot = body.yBodyRotO = 180f + turn * 0.6f;
+        body.yHeadRot = body.yHeadRotO = 180f + turn;
+        body.setYRot(180f + turn);
+        p.g.flush();
+        p.g.enableScissor(x + 4, y + 4, x + w - 4, y + h - 4);
+        com.noirm.client.anim.HumanoidAnimator.portrait(body, () -> net.minecraft.client.gui.screens.inventory.InventoryScreen.renderEntityInInventory(p.g, cx, feet + 26, 42,
+                new org.joml.Quaternionf().rotateZ((float) Math.PI), null, body));
+        p.g.flush();
+        p.g.disableScissor();
     }
 
     private void origin(Pad p, int x, int y, int w, int bottom) {
@@ -137,10 +236,15 @@ final class ChildhoodPage extends FatePage {
         g.enableScissor(x, y - 4, x + seen, y + 80);
         y += Signs.scene(g, moment.id(), x, y - 3, w, 0.92f) + 2;
         g.disableScissor();
+        choices(p, moment, x, y, w, bottom, sy -> words(p, Component.translatable(moment.key()), x, sy, w, Desk.INK, open) + 6, yy -> yy);
+    }
+
+    /** The answers to a moment on strips of paper, between what stands over them and what stands under. */
+    private void choices(Pad p, Childhood.View moment, int x, int top, int w, int bottom, java.util.function.IntUnaryOperator over, java.util.function.IntUnaryOperator under) {
+        GuiGraphics g = p.g;
         String chosen = screen.answer(moment.id());
-        int top = y;
         scrolling(p, x, top, w, bottom, sy -> {
-            int yy = words(p, Component.translatable(moment.key()), x, sy, w, Desk.INK, open) + 6;
+            int yy = over.applyAsInt(sy);
             for (Childhood.ChoiceView choice : moment.choices()) {
                 boolean on = choice.id().equals(chosen);
                 String key = moment.key() + "." + choice.id();
@@ -167,7 +271,7 @@ final class ChildhoodPage extends FatePage {
                 g.drawString(p.font, Desk.fitted(p.font, does, w - 18), x + 9, ty + 1, Desk.INK_DIM, false);
                 yy += sh + 3;
             }
-            return yy;
+            return under.applyAsInt(yy);
         });
     }
 

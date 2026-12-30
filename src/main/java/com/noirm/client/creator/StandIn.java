@@ -38,6 +38,24 @@ final class StandIn {
     private float time = 100f;
     private float since;
     private boolean begun;
+    private boolean runs;
+
+    /** Somebody shown standing or running in one way: {@code shown} as {@link HumanoidAnimator#show} takes it. */
+    static StandIn moving(PlayerLook look, String shown) {
+        StandIn out = new StandIn(look, Map.of(), "");
+        out.runs = shown.startsWith("run");
+        HumanoidAnimator.show(out.body.getId(), shown);
+        return out;
+    }
+
+    void wear(PlayerLook look, Map<EquipmentSlot, ItemStack> clothes) {
+        ShinobiCapability.get(body).ifPresent(d -> d.creator().setLook(look));
+        for (EquipmentSlot slot : EquipmentSlot.values()) {
+            if (slot.isArmor()) {
+                body.setItemSlot(slot, clothes.getOrDefault(slot, ItemStack.EMPTY));
+            }
+        }
+    }
 
     StandIn(PlayerLook look, Map<EquipmentSlot, ItemStack> clothes, String pose) {
         Minecraft mc = Minecraft.getInstance();
@@ -72,7 +90,11 @@ final class StandIn {
     /** Lets {@code ticks} go by. */
     void live(float ticks) {
         if (move == null) {
+            int before = Mth.floor(time);
             time += ticks;
+            for (int i = Mth.floor(time) - before; runs && i > 0; i--) {
+                body.walkAnimation.update(1f, 1f);
+            }
         } else if (since < best) {
             since = Math.min(best, since + ticks);
         }

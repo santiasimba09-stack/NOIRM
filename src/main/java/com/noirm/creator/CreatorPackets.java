@@ -218,7 +218,7 @@ public final class CreatorPackets {
     public record State(int mode, boolean held, int rerollsLeft, int chosen, List<RollView> rolls, PlayerLook look, int talentRerollsLeft,
                         String origin, int originRerollsLeft, String birth, float birthQuality, String birthRarity, int birthRerollsLeft,
                         RunView run, String name, List<Childhood.View> moments, List<String> childhood, String dream,
-                        List<String> clothes) {
+                        List<String> clothes, Kin.View kin, List<Childhood.ChoiceView> chakras, float rareChakra) {
         public static State of(ServerPlayer player, ShinobiData data) {
             CreatorData creator = data.creator();
             List<RollView> rolls = new ArrayList<>();
@@ -240,7 +240,8 @@ public final class CreatorPackets {
                     com.noirm.dna.Births.get(creator.birthSecret() ? com.noirm.dna.Births.VILLAGE : creator.birth()).rarity(),
                     creator.birthRerollsLeft(), RunView.of(player, creator),
                     creator.name(), creator.moments().stream().map(Childhood::view).filter(java.util.Objects::nonNull).toList(), creator.childhood(), creator.dream(),
-                    com.noirm.living.origin.Origins.clothes(creator.origin()));
+                    com.noirm.living.origin.Origins.clothes(creator.origin()), Kin.View.of(player.server, creator),
+                    com.noirm.chakra.ChakraLooks.common(), com.noirm.chakra.ChakraLooks.rareChance());
         }
 
         public CreatorData.Mode modeEnum() {
@@ -268,6 +269,9 @@ public final class CreatorPackets {
             buf.writeCollection(childhood, (b, c) -> b.writeUtf(c, 128));
             buf.writeUtf(dream, 32);
             buf.writeCollection(clothes, (b, c) -> b.writeUtf(c, 128));
+            kin.encode(buf);
+            buf.writeCollection(chakras, (b, c) -> c.encode(b));
+            buf.writeFloat(rareChakra);
         }
 
         public static State decode(FriendlyByteBuf buf) {
@@ -285,7 +289,8 @@ public final class CreatorPackets {
             return new State(mode, held, left, chosen, rolls, look, talentLeft, buf.readUtf(64), buf.readByte(),
                     buf.readUtf(64), buf.readFloat(), buf.readUtf(32), buf.readByte(), RunView.decode(buf),
                     buf.readUtf(64), buf.readList(Childhood.View::decode), buf.readList(b -> b.readUtf(128)), buf.readUtf(32),
-                    buf.readList(b -> b.readUtf(128)));
+                    buf.readList(b -> b.readUtf(128)), Kin.View.decode(buf),
+                    buf.readList(Childhood.ChoiceView::decode), buf.readFloat());
         }
 
         void handle(Supplier<NetworkEvent.Context> context) {
@@ -451,12 +456,12 @@ public final class CreatorPackets {
     }
 
     /**
-     * Client → server: "done": the look, and who you are. {@code pose} and {@code light}: how your ninja card shows you.
+     * Client → server: "done": the look, and who you are. {@code chakra}: the shape picked for it ("": as it is born). {@code pose} and {@code light}: how your ninja card shows you.
      */
-    public record Finish(PlayerLook look, String name, List<String> childhood, String dream, String pose, String light) {
+    public record Finish(PlayerLook look, String name, List<String> childhood, String dream, String pose, String light, String chakra) {
         /** Only a look: what the appearance mode changes. */
         public Finish(PlayerLook look) {
-            this(look, "", List.of(), "", "", "");
+            this(look, "", List.of(), "", "", "", "");
         }
 
         public void encode(FriendlyByteBuf buf) {
@@ -466,6 +471,7 @@ public final class CreatorPackets {
             buf.writeUtf(dream, 32);
             buf.writeUtf(pose, 16);
             buf.writeUtf(light, 16);
+            buf.writeUtf(chakra, 32);
         }
 
         public static Finish decode(FriendlyByteBuf buf) {
@@ -476,7 +482,7 @@ public final class CreatorPackets {
             for (int i = 0; i < n; i++) {
                 childhood.add(buf.readUtf(128));
             }
-            return new Finish(look, name, childhood, buf.readUtf(32), buf.readUtf(16), buf.readUtf(16));
+            return new Finish(look, name, childhood, buf.readUtf(32), buf.readUtf(16), buf.readUtf(16), buf.readUtf(32));
         }
 
         void handle(Supplier<NetworkEvent.Context> context) {

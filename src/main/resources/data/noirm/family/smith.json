@@ -1,0 +1,22 @@
+{
+  "corner": [
+    "minecraft:blast_furnace",
+    "minecraft:anvil",
+    "minecraft:grindstone",
+    "minecraft:iron_bars"
+  ],
+  "gifts": [
+    {
+      "item": "noirm:kunai",
+      "count": 6
+    },
+    {
+      "item": "noirm:shuriken",
+      "count": 8
+    },
+    {
+      "item": "minecraft:iron_ingot",
+      "count": 2
+    }
+  ]
+}

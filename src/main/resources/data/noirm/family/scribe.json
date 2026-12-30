@@ -1,0 +1,22 @@
+{
+  "corner": [
+    "minecraft:lectern",
+    "minecraft:bookshelf",
+    "minecraft:bookshelf",
+    "minecraft:potted_bamboo"
+  ],
+  "gifts": [
+    {
+      "item": "minecraft:paper",
+      "count": 8
+    },
+    {
+      "item": "noirm:sealing_scroll",
+      "count": 1
+    },
+    {
+      "item": "noirm:explosive_tag",
+      "count": 2
+    }
+  ]
+}

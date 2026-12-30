@@ -1,0 +1,22 @@
+{
+  "corner": [
+    "minecraft:smoker",
+    "minecraft:crafting_table",
+    "minecraft:barrel",
+    "minecraft:potted_red_mushroom"
+  ],
+  "gifts": [
+    {
+      "item": "noirm:dango",
+      "count": 3
+    },
+    {
+      "item": "noirm:ramen",
+      "count": 1
+    },
+    {
+      "item": "noirm:curry_rice",
+      "count": 1
+    }
+  ]
+}

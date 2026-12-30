@@ -66,6 +66,9 @@ public final class CreatorData {
     private List<String> moments = List.of();
     private List<String> childhood = List.of();
     private String dream = "";
+    private Kin kin = Kin.NOBODY;
+    /** The shape of your chakra, picked on the screen; "": as it was born. */
+    private String chakra = "";
     private String pose = "", light = "";
     /** The day the hair last grew; -1 before the first look at it. */
     private long hairDay = -1;
@@ -385,6 +388,23 @@ public final class CreatorData {
         moments = List.copyOf(ids);
     }
 
+    /** The people you already know. */
+    public Kin kin() {
+        return kin;
+    }
+
+    void setKin(Kin kin) {
+        this.kin = kin;
+    }
+
+    public String chakra() {
+        return chakra;
+    }
+
+    void setChakra(String texture) {
+        chakra = texture;
+    }
+
     /** What you did in them: {@code moment/choice}. */
     public List<String> childhood() {
         return childhood;
@@ -445,6 +465,8 @@ public final class CreatorData {
         tag.put("Moments", strings(moments));
         tag.put("Childhood", strings(childhood));
         tag.putString("Dream", dream);
+        tag.put("Kin", kin.save());
+        tag.putString("Chakra", chakra);
         tag.putLong("HairDay", hairDay);
         tag.putString("Pose", pose);
         tag.putString("Light", light);
@@ -493,6 +515,8 @@ public final class CreatorData {
         moments = strings(tag.getList("Moments", Tag.TAG_STRING));
         childhood = strings(tag.getList("Childhood", Tag.TAG_STRING));
         dream = tag.getString("Dream");
+        kin = Kin.load(tag.getCompound("Kin"));
+        chakra = tag.getString("Chakra");
         hairDay = tag.contains("HairDay") ? tag.getLong("HairDay") : -1;
         pose = tag.getString("Pose");
         light = tag.getString("Light");
