@@ -168,11 +168,10 @@ public final class HairOrnaments {
             return;
         }
         for (Knot k : tied) {
-            float r = k.bun() ? k.r() * 0.86f : k.r();
-            float[] foot = k.bun() ? add(k.at(), -k.r() * 0.45f, k.to()) : k.at();
-            ring(foot, k.to(), r, 0.95f, 0.3f, "cloth");
+            float[] foot = foot(k);
+            ring(foot, k.to(), k.r(), 0.95f, 0.3f, "cloth");
             float[] out = outward(k);
-            bow(add(foot, r + 0.25f, out), unit(add(out, 0.45f, k.to())), tied.size() > 1 ? 0.8f : 1.08f, k.bun() ? 3.4f : 5f);
+            bow(add(add(foot, k.r() + 0.4f, out), k.bun() ? 0.5f : 0f, k.to()), unit(add(out, 0.45f, k.to())), tied.size() > 1 ? 0.8f : 1.08f, k.bun() ? 3.4f : 5f);
         }
     }
 
@@ -212,6 +211,7 @@ public final class HairOrnaments {
     /** Cloth wound around the tail; around the forehead when the hair is loose. */
     private void bandage() {
         if (tied.isEmpty()) {
+            float r = round();
             for (int turn = 0; turn < 2; turn++) {
                 int n = near ? 24 : 12;
                 float[][] line = new float[n + 1][];
@@ -220,23 +220,24 @@ public final class HairOrnaments {
                     double a = Math.toRadians(360.0 * i / n + 180);
                     float tilt = turn == 0 ? 0.28f : -0.34f;
                     float y = -6.55f + tilt * (float) Math.sin(a) + (turn == 0 ? -0.42f : 0.42f) + 0.25f * (float) Math.cos(a);
-                    line[i] = onSquare(a, (hair.count() == 0 ? 4.22f : 4.98f) + (turn == 0 ? 0.08f : 0f), y);
+                    line[i] = onSquare(a, r + (turn == 0 ? 0.08f : 0f), y);
                     out[i] = unit(new float[]{line[i][0], 0f, line[i][2]});
                 }
                 float[] w = new float[n + 1];
                 Arrays.fill(w, 1.5f);
                 strip(line, out, w, 0.22f, "wrap", 0f, null);
             }
-            float[] at = {1.6f, -6.5f, hair.count() == 0 ? 4.5f : 5.3f};
+            float[] at = {1.6f, -6.5f, r + 0.3f};
             knotEnds(at, new float[]{0.2f, 0f, 1f}, "wrap", 4.6f);
             return;
         }
         for (Knot k : tied) {
             if (k.bun()) {
-                float[] foot = add(k.at(), -k.r() * 0.5f, k.to());
-                ring(foot, k.to(), k.r() * 0.84f, 0.9f, 0.3f, "wrap");
-                ring(add(foot, 0.75f, k.to()), unit(add(k.to(), 0.18f, DOWN)), k.r() * 0.98f, 0.85f, 0.28f, "wrap");
-                knotEnds(add(foot, k.r() * 0.9f, outward(k)), outward(k), "wrap", 2.8f);
+                float[] foot = foot(k);
+                float[] lean = cross(k.to(), outward(k));
+                ring(foot, unit(add(k.to(), 0.12f, lean)), k.r() + 0.04f, 0.95f, 0.3f, "wrap");
+                ring(add(foot, 0.8f, k.to()), unit(add(k.to(), -0.16f, lean)), k.r() + 0.02f, 0.9f, 0.28f, "wrap");
+                knotEnds(add(add(foot, k.r() + 0.25f, outward(k)), 0.4f, k.to()), outward(k), "wrap", 2.8f);
                 continue;
             }
             Tail tail = tail(k);
@@ -255,6 +256,16 @@ public final class HairOrnaments {
             end(at, out, new float[]{0.1f, 1f, 0.12f}, 2.6f, 0.72f, "wrap", 0.9f);
             end(at, out, new float[]{-0.32f, 1f, 0.2f}, 1.9f, 0.66f, "wrap", 0.9f);
         }
+    }
+
+    /** How far out a band around the head lies: on the pressed hair, or on the skin where the sides are shaved. */
+    private float round() {
+        float[] found = new float[12];
+        for (int i = 0; i < 12; i++) {
+            found[i] = reach(way(i * 30f + 15f, 26f)) * (float) Math.cos(Math.toRadians(26)) * 0.96f;
+        }
+        Arrays.sort(found);
+        return Math.min(4.98f, Math.max(4.22f, found[4] + 0.2f));
     }
 
     /** A small knot and its two loose ends. */
@@ -292,15 +303,15 @@ public final class HairOrnaments {
             return;
         }
         for (Knot k : tied) {
-            float r = k.bun() ? k.r() * 0.84f : k.r();
-            float[] foot = k.bun() ? add(k.at(), -k.r() * 0.45f, k.to()) : k.at();
+            float r = k.r();
+            float[] foot = foot(k);
             ring(foot, k.to(), r, 0.42f, 0.36f, "cord");
             ring(add(foot, 0.4f, k.to()), k.to(), r - 0.03f, 0.42f, 0.34f, "cord");
             float[] out = outward(k);
             if (out[1] < -0.6f) { // tied on top: they hang down beside it, not onto it
                 out = unit(new float[]{k.at()[0] < -1f ? -1f : 1f, -0.1f, 0.25f});
             }
-            float[] at = add(foot, r + 0.25f, out);
+            float[] at = add(add(foot, r + 0.3f, out), k.bun() ? 0.4f : 0f, k.to());
             float[] side = unit(cross(DOWN, out));
             loop(at, out, side);
             bell(at, add(add(at, 0.65f, out), 0.55f, side), 1.9f, tied.size() > 1 ? 0.86f : 1f);
@@ -537,6 +548,11 @@ public final class HairOrnaments {
         return new float[]{(float) (x * k), y, (float) (z * k)};
     }
 
+    /** Where a tie goes: right on the knot, or around the lower half of a bun. */
+    private static float[] foot(Knot k) {
+        return k.bun() ? add(k.at(), -k.r() * 0.2f, k.to()) : k.at();
+    }
+
     /** The side of a knot people see: up and back for what hangs behind, outward for what hangs beside the face. */
     private static float[] outward(Knot k) {
         float[] want = Math.abs(k.at()[0]) > 2.5f ? new float[]{Math.signum(k.at()[0]) * 0.55f, -0.35f, -0.9f} : new float[]{0f, k.to()[1] > 0.6f ? 0f : -0.85f, k.to()[1] > 0.6f ? 1f : 0.35f};
@@ -571,8 +587,46 @@ public final class HairOrnaments {
         }
     }
 
+    /** A braid hangs in short plaits, one under the other: its middle line goes through all of them. */
+    private Tail braid(Knot k, List<Lock> plaits, int n) {
+        float far = 0f;
+        for (Lock l : plaits) {
+            far = Math.max(far, len(sub(middle(l), k.at())));
+        }
+        float[][] line = new float[n + 1][];
+        float[] r = new float[n + 1];
+        for (int i = 0; i <= n; i++) {
+            float s = far * i / n;
+            float[] sum = new float[3];
+            float weight = 0f;
+            float wide = 0f;
+            for (Lock l : plaits) {
+                float[] m = middle(l);
+                float w = Math.max(0f, 1f - Math.abs(len(sub(m, k.at())) - s) / 1.6f);
+                sum = add(sum, w, m);
+                wide += w * l.width();
+                weight += w;
+            }
+            line[i] = weight < 1e-3f ? i == 0 ? k.at() : line[i - 1] : scale(sum, 1f / weight);
+            r[i] = weight < 1e-3f ? k.r() : 0.62f * wide / weight + 0.35f;
+        }
+        return new Tail(line, r, far, plaits.get(0).swing());
+    }
+
+    private static float[] middle(Lock l) {
+        float[] sum = new float[3];
+        for (int i = 0; i < l.pts().length; i++) {
+            sum[i % 3] += l.pts()[i] / l.points();
+        }
+        return sum;
+    }
+
     private Tail tail(Knot k) {
         int n = 10;
+        List<Lock> plaits = locks.stream().filter(l -> !l.front() && l.swing() > 0.3f && len(sub(l.pivot(), k.at())) < 1.5f).toList();
+        if (plaits.stream().filter(l -> len(sub(new float[]{l.pts()[0], l.pts()[1], l.pts()[2]}, k.at())) > 3f).count() > plaits.size() / 2 && !plaits.isEmpty()) {
+            return braid(k, plaits, n);
+        }
         List<float[][]> lines = new ArrayList<>();
         List<Lock> own = new ArrayList<>();
         for (Lock l : locks) {

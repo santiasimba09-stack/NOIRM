@@ -263,10 +263,18 @@ public final class NinjaLook {
             values.put("beard", "none");
         } else if (values.get("age").equals("older")) {
             String gray = rng.pick(all.getAsJsonArray("older_hair"));
-            if (!gray.isEmpty()) {
+            if (!gray.isEmpty() && !pale(values.get("hair_color"))) {
                 values.put("hair_color", gray);
             }
         }
+        values.put("ornament", rng.pick(theirs.getAsJsonArray("ornament"))); // what they wear in their hair
+        values.put("ornament_color", rng.pick(all.getAsJsonObject("everybody").getAsJsonArray("ornament_color")));
+    }
+
+    /** Hair that was as good as white all along (a Kaguya's, a Hatake's) doesn't turn grey. */
+    private static boolean pale(String hex) {
+        int rgb = Integer.parseInt(hex.substring(1), 16);
+        return ((rgb >> 16 & 255) * 299 + (rgb >> 8 & 255) * 587 + (rgb & 255) * 114) / 1000 > 190;
     }
 
     private static boolean holds(JsonArray list, String value) {

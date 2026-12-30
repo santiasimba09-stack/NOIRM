@@ -792,6 +792,7 @@ MEN = {
     "strength": [["0", 2], ["1", 5], ["2", 4], ["3", 1]],
     "width": [["-2", 1], ["-1", 3], ["0", 5], ["1", 3], ["2", 2], ["3", 1]],
     "fringe": [["own", 10], ["swept_left", 1], ["swept_right", 1], ["messy", 1], ["wisps", 1], ["one_eye", 1], ["strands", 1]],
+    "ornament": [["none", 30], ["bandage", 2], ["feather", 1], ["beads", 1]],
 }
 WOMEN = {
     "jaw": [["soft", 5], ["heart", 5], ["round", 2], ["sharp", 2]],
@@ -803,6 +804,7 @@ WOMEN = {
     "strength": [["0", 5], ["1", 5], ["2", 1]],
     "width": [["-3", 1], ["-2", 3], ["-1", 4], ["0", 3], ["1", 1]],
     "fringe": [["own", 8], ["sidelocks", 3], ["swept_left", 1], ["swept_right", 1], ["parted", 1], ["curtain", 1], ["one_eye", 1], ["strands", 1], ["short", 1]],
+    "ornament": [["none", 14], ["pins", 2], ["ribbon", 2], ["flower", 2], ["sticks", 1], ["beads", 1], ["bells", 1]],
 }
 EVERYBODY = {
     "expression": [["calm", 12], ["bored", 1], ["smirk", 1], ["sad", 1]],
@@ -811,6 +813,7 @@ EVERYBODY = {
     "detail": [["none", 12], ["bags", 2], ["dark_circles", 1]],
     "wrap_style": [["clean", 4], ["loose", 3], ["crossed", 2], ["torn", 1]],
     "scruff": [["none", 5], ["light", 2], ["worn", 1]],
+    "ornament_color": [["#b8261f", 4], ["#2b3a6e", 2], ["#d8d4cc", 2], ["#e0a030", 1], ["#5a2a8a", 1], ["#3aa8a0", 1], ["#f0b8c8", 1]],
 }
 # What one clan has its own way: these tables stand in for the ones above, for men and women alike.
 OWN_WAY = {

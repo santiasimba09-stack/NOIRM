@@ -71,7 +71,8 @@ public class HairLayer<T extends LivingEntity, M extends HumanoidModel<T>> exten
         }
         long spec = spec(entity);
         PlayerLook look = entity instanceof Player player ? PlayerSkins.lookFor(player) : null;
-        String ornament = look == null ? "none" : look.id(PlayerLook.Slot.ORNAMENT);
+        Worn wears = look != null ? new Worn(look.id(PlayerLook.Slot.ORNAMENT), look.color(PlayerLook.Tone.ORNAMENT), look.mirrored(PlayerLook.Slot.ORNAMENT)) : worn(entity);
+        String ornament = wears.id();
         if (spec == NONE && !ornament.equals("bandage")) {
             return;
         }
@@ -89,7 +90,7 @@ public class HairLayer<T extends LivingEntity, M extends HumanoidModel<T>> exten
             color2 = look.color(PlayerLook.Tone.HAIR2);
         }
         Detail detail = detail(entity);
-        Mesh worn = ornament.equals("none") ? HairShape.EMPTY : ornament(spec, ornament, look.mirrored(PlayerLook.Slot.ORNAMENT), cover, detail);
+        Mesh worn = ornament.equals("none") ? HairShape.EMPTY : ornament(spec, ornament, wears.other(), cover, detail);
         Mesh mesh = spec == NONE ? HairShape.EMPTY : mesh(spec, altMode(dye), under(ornament, spec, cover), detail);
         if (mesh.count() == 0 && worn.count() == 0) {
             return;
@@ -107,7 +108,7 @@ public class HairLayer<T extends LivingEntity, M extends HumanoidModel<T>> exten
         if (texture != null) {
             draw(poseStack, buffers.getBuffer(RenderType.entityCutout(texture)), mesh, light, overlay, motion, head.xRot, head.yRot, rise, ageInTicks);
         }
-        texture = worn.count() == 0 ? null : OrnamentTextures.get(look.color(PlayerLook.Tone.ORNAMENT));
+        texture = worn.count() == 0 ? null : OrnamentTextures.get(wears.color());
         if (texture != null) {
             draw(poseStack, buffers.getBuffer(RenderType.entityCutout(texture)), worn, light, overlay, motion, head.xRot, head.yRot, 0f, ageInTicks);
         }
@@ -271,6 +272,36 @@ public class HairLayer<T extends LivingEntity, M extends HumanoidModel<T>> exten
         return ((long) style << 40) | ((long) fringe << 32) | ((long) (volume & 15) << 28) | ((long) (length & 15) << 24) | (color & 0xFFFFFFL);
     }
 
+    /** What somebody wears in their hair, in which colour, and whether on the other side. */
+    private record Worn(String id, int color, boolean other) {
+        private static final Worn NOTHING = new Worn("none", 0, false);
+    }
+
+    private static final java.util.Map<Object, Worn> NPC_WORN = new java.util.HashMap<>();
+
+    /** What a ninja or a villager wears in their hair, by their look key. */
+    private static Worn worn(LivingEntity entity) {
+        Object who = entity instanceof SparringNinja ninja ? NinjaLook.drawn(ninja) : entity instanceof VillageMerchant ? entity.getUUID() : "";
+        if (who.equals("")) {
+            return Worn.NOTHING;
+        }
+        Worn worn = NPC_WORN.get(who);
+        if (worn == null) {
+            try {
+                NinjaLook.Features f = NinjaLook.decode(entity instanceof VillageMerchant merchant ? VillageMerchantRenderer.lookKey(merchant) : (String) who);
+                String id = f.or("ornament", "none");
+                worn = id.equals("none") ? Worn.NOTHING : new Worn(id, f.color("ornament_color"), (who.hashCode() & 1) == 0);
+            } catch (RuntimeException e) {
+                worn = Worn.NOTHING;
+            }
+            if (NPC_WORN.size() > 512) {
+                NPC_WORN.clear();
+            }
+            NPC_WORN.put(who, worn);
+        }
+        return worn;
+    }
+
     /** The hair this entity is drawn with, or {@link #NONE} (bald, an account skin, no look). */
     static long spec(LivingEntity entity) {
         if (entity instanceof Player player) {
@@ -401,6 +432,7 @@ public class HairLayer<T extends LivingEntity, M extends HumanoidModel<T>> exten
     static void clear() {
         MESHES.clear();
         ORNAMENTS.clear();
+        NPC_WORN.clear();
         com.noirm.creator.HairOrnaments.clear();
         NPC_SPECS.clear();
         MERCHANT_SPECS.clear();

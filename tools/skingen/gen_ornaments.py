@@ -204,7 +204,10 @@ def tied():
             near = [np.array(p) for l in locks for p in l["p"] if not l.get("front")]
             if bun:
                 own = [np.array(p) for l in locks if l.get("c") and np.linalg.norm(np.array(l["c"]) - at) < 1 for p in l["p"]]
-                r = float(np.percentile([np.linalg.norm(p - at) for p in own], 80)) + .35
+                lift = np.array([(p - at) @ to for p in own])
+                off = np.array([np.linalg.norm(p - at - to * ((p - at) @ to)) for p in own])
+                r = float(np.percentile(off, 85)) + .35
+                at = np.array(at) + to * float(lift.min() * .5 + lift.max() * .5)  # the middle of the ball as it is drawn
             else:
                 ring = [(np.array(p), l["w"]) for l in locks if l.get("c") and np.linalg.norm(np.array(l["c"]) - at) < 1.6 for p in l["p"]]
                 off = [p - at for p in near]
