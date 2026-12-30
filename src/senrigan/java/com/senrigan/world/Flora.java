@@ -88,7 +88,8 @@ public final class Flora {
         return Math.max(Math.abs(map.column(s.x + 2, s.z).height - s.height), Math.abs(map.column(s.x, s.z + 2).height - s.height)) / 2;
     }
 
-    private Plant small(int i, int j) {
+    /** The plant of a small cell, if one stands there. */
+    Plant small(int i, int j) {
         long h = Rand.hash(seed, i, j, 22);
         double u = Rand.unit(h), v = Rand.unit(Rand.mix(h + 1)), w = Rand.unit(Rand.mix(h + 2));
         if (u > .8) {

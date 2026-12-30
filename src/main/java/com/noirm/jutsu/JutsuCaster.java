@@ -770,6 +770,7 @@ public final class JutsuCaster {
     }
 
     private static void afterCast(LivingEntity caster, ResourceLocation id, JutsuDefinition def) {
+        com.noirm.world.GreatPower.cast(caster, id, def); // seen from kilometres away (Senrigan)
         if (caster instanceof Player player) {
             com.noirm.combat.PatternMemory.onJutsu(player, id); // ninjas fighting you notice a spammed jutsu
             com.noirm.training.TrainingSystem.onJutsuCast(player, def.behavior()); // Body Flicker trains speed; kill XP

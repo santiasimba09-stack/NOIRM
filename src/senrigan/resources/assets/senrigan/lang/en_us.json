@@ -235,5 +235,15 @@
   "encounter.senrigan.samurai": "Samurai of the Land of Iron",
   "encounter.senrigan.bandits": "A band of bandits",
   "encounter.senrigan.watch": "Somebody on watch",
-  "encounter.senrigan.highwaymen": "Highwaymen"
+  "encounter.senrigan.highwaymen": "Highwaymen",
+  "senrigan.horizon.shown": "Look at the horizon.",
+  "senrigan.horizon.challenger": "%s saw your chakra from far away and came to test you.",
+  "senrigan.fires.hunt.title": "Red smoke on the hills",
+  "senrigan.fires.hunt": "The signal fires are lit. Someone is being hunted, and the villages pass it on.",
+  "senrigan.fires.beast.title": "Black smoke on the hills",
+  "senrigan.fires.beast": "The signal fires are lit. A tailed beast walks the land.",
+  "senrigan.fires.war.title": "Orange smoke on the hills",
+  "senrigan.fires.war": "The signal fires are lit. Two villages are at war. Look for the light on the horizon.",
+  "senrigan.fires.attack.title": "White smoke on the hills",
+  "senrigan.fires.attack": "The signal fires are lit. A place near you is under attack."
 }

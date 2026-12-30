@@ -235,5 +235,15 @@
   "encounter.senrigan.samurai": "Samuráis del País del Hierro",
   "encounter.senrigan.bandits": "Una banda de bandidos",
   "encounter.senrigan.watch": "Alguien de guardia",
-  "encounter.senrigan.highwaymen": "Salteadores de caminos"
+  "encounter.senrigan.highwaymen": "Salteadores de caminos",
+  "senrigan.horizon.shown": "Mira el horizonte.",
+  "senrigan.horizon.challenger": "%s vio tu chakra desde lejos y vino a ponerte a prueba.",
+  "senrigan.fires.hunt.title": "Humo rojo en las colinas",
+  "senrigan.fires.hunt": "Se encendieron los fuegos de aviso. Alguien es perseguido y las aldeas corren la voz.",
+  "senrigan.fires.beast.title": "Humo negro en las colinas",
+  "senrigan.fires.beast": "Se encendieron los fuegos de aviso. Una bestia con cola recorre la tierra.",
+  "senrigan.fires.war.title": "Humo naranja en las colinas",
+  "senrigan.fires.war": "Se encendieron los fuegos de aviso. Dos aldeas están en guerra. Busca la luz en el horizonte.",
+  "senrigan.fires.attack.title": "Humo blanco en las colinas",
+  "senrigan.fires.attack": "Se encendieron los fuegos de aviso. Atacan un lugar cerca de ti."
 }

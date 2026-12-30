@@ -247,10 +247,14 @@ public final class RinneArts {
         } else if (which == 0) {
             float great = held.ticks <= TAP ? light(player, rinne) : gathered(held.ticks, great(player, data));
             push(player, great, power, Rinnegan.grown(rinne, held.path));
+            if (great > 0.6f) {
+                com.noirm.world.GreatPower.show(player, 0x9A7BE0, 0.8f + great);
+            }
             rinne.rest(held.path, 0, now, Math.round(PUSH_REST * rests));
             practise(player, rinne, held.path, great > 0.5f ? 4 : 1);
         } else if (held.ticks >= MOON && LittleMoon.hasSky(player.serverLevel(), aim(player, 70)) && data.tryConsumeChakra(data.getMaxChakra() * MOON_SHARE)) {
             pose(player, "moon", 64);
+            com.noirm.world.GreatPower.show(player, 0x9A7BE0, 2f);
             LittleMoon.call(player, aim(player, 70), power, Rinnegan.grown(rinne, held.path));
             rinne.rest(held.path, 1, now, Math.round(MOON_REST * rests));
             practise(player, rinne, held.path, 6);

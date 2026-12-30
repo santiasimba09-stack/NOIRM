@@ -229,8 +229,32 @@ public final class Nooks {
 
     /** Before plants: soils and holes. */
     void ground(Canvas c) {
-        Nook n = at(c.x0, c.z0);
-        if (n == null || !c.touches(n.x - n.kind.reach, n.z - n.kind.reach, n.x + n.kind.reach, n.z + n.kind.reach)) {
+        for (Nook n : near(c)) {
+            ground(c, n);
+        }
+    }
+
+    /** The nooks of the squares a canvas lies on: one for a chunk, up to four for a piece of the far view. */
+    private java.util.List<Nook> near(Canvas c) {
+        int i0 = Math.floorDiv(c.x0, CELL), i1 = Math.floorDiv(c.x1, CELL), j0 = Math.floorDiv(c.z0, CELL), j1 = Math.floorDiv(c.z1, CELL);
+        if (i0 == i1 && j0 == j1) {
+            Nook n = at(c.x0, c.z0);
+            return n == null ? java.util.List.of() : java.util.List.of(n);
+        }
+        java.util.List<Nook> all = new java.util.ArrayList<>();
+        for (int j = j0; j <= j1; j++) {
+            for (int i = i0; i <= i1; i++) {
+                Nook n = at(i * CELL, j * CELL);
+                if (n != null) {
+                    all.add(n);
+                }
+            }
+        }
+        return all;
+    }
+
+    private void ground(Canvas c, Nook n) {
+        if (!c.touches(n.x - n.kind.reach, n.z - n.kind.reach, n.x + n.kind.reach, n.z + n.kind.reach)) {
             return;
         }
         if (n.kind == Kind.OASIS || n.kind == Kind.SPRINGS || n.kind == Kind.SHRINE || n.kind == Kind.WHIRL) {
@@ -268,8 +292,13 @@ public final class Nooks {
 
     /** After plants: whatever stands there. */
     void build(Canvas c) {
-        Nook n = at(c.x0, c.z0);
-        if (n == null || !c.touches(n.x - n.kind.reach - 4, n.z - n.kind.reach - 4, n.x + n.kind.reach + 4, n.z + n.kind.reach + 4)) {
+        for (Nook n : near(c)) {
+            build(c, n);
+        }
+    }
+
+    private void build(Canvas c, Nook n) {
+        if (!c.touches(n.x - n.kind.reach - 4, n.z - n.kind.reach - 4, n.x + n.kind.reach + 4, n.z + n.kind.reach + 4)) {
             return;
         }
         Rand r = new Rand(n.seed);

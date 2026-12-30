@@ -141,7 +141,12 @@ public final class SkyClient {
         if (event.getCamera().getFluidInCamera() != net.minecraft.world.level.material.FogType.NONE) {
             return;
         }
-        float partial = (float) event.getPartialTick(), far = event.getFarPlaneDistance(), near = event.getNearPlaneDistance(), was = far;
+        float partial = (float) event.getPartialTick(), far = event.getFarPlaneDistance(), near = event.getNearPlaneDistance();
+        if (!event.isCanceled() && com.senrigan.client.far.FarView.on()) { // the weather closes in from the horizon, not from the last chunk
+            far = com.senrigan.client.far.FarView.range();
+            near = far * .8f;
+        }
+        float was = far;
         for (int i = 0; i < 6; i++) {
             float f = Mth.lerp(partial, BEFORE[i], FELT[i]);
             if (f > .01f && SEE[i] > 0 && SEE[i] < was) {

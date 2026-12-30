@@ -10,6 +10,7 @@
     "BiomeColourMixin",
     "ChickenLifeMixin",
     "HorseLifeMixin",
+    "LandLeftMixin",
     "LevelRainMixin",
     "LevelRendererRainMixin",
     "QuadrupedLifeMixin",

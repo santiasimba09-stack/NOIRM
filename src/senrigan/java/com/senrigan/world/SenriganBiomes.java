@@ -31,13 +31,27 @@ public final class SenriganBiomes extends BiomeSource {
 
     private final Holder<Biome>[] biomes;
 
+    /** The name of every biome here, in the order {@link #surface} counts them. */
+    public static String[] names() {
+        String[] out = new String[ALL];
+        for (int i = 0; i < ALL; i++) {
+            out[i] = id(i).toString();
+        }
+        return out;
+    }
+
+    private static final String[] MORE = {"sea", "sea_warm", "sea_cold", "sea_mist", "coast", "coast_cold", "river", "river_cold", "snow_peaks"};
+
+    private static ResourceLocation id(int i) {
+        return i < SEA ? Senrigan.id(LANDS[i].name().toLowerCase(Locale.ROOT)) : i < TOADS ? Senrigan.id(MORE[i - SEA])
+                : i == TOADS ? new ResourceLocation("noirm", "myoboku") : new ResourceLocation(i == LUSH ? "lush_caves" : i == DRIP ? "dripstone_caves" : "deep_dark");
+    }
+
     @SuppressWarnings("unchecked")
     public SenriganBiomes(HolderGetter<Biome> getter) {
         biomes = new Holder[ALL];
-        String[] more = {"sea", "sea_warm", "sea_cold", "sea_mist", "coast", "coast_cold", "river", "river_cold", "snow_peaks"};
         for (int i = 0; i < ALL; i++) {
-            ResourceLocation id = i < SEA ? Senrigan.id(LANDS[i].name().toLowerCase(Locale.ROOT)) : i < TOADS ? Senrigan.id(more[i - SEA])
-                    : i == TOADS ? new ResourceLocation("noirm", "myoboku") : new ResourceLocation(i == LUSH ? "lush_caves" : i == DRIP ? "dripstone_caves" : "deep_dark");
+            ResourceLocation id = id(i);
             biomes[i] = getter.getOrThrow(ResourceKey.create(Registries.BIOME, id));
         }
     }
