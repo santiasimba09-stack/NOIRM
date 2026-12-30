@@ -40,7 +40,7 @@ import java.util.Map;
 public final class SmokeColumns {
     /** Under this many blocks the game's own smoke rises; between the two they change over. */
     private static final double OWN = 14, WHOLE = 26, GONE = 260;
-    private static final int PUFFS = 9, FAR_PUFFS = 5;
+    private static final int PUFFS = 14, FAR_PUFFS = 8;
     private static final float TALL = 13f, RISE_SECONDS = 11f;
     private static final RenderType SMOKE = RenderType.entityTranslucent(new ResourceLocation(Noirm.MOD_ID, "textures/environment/chimney_smoke.png"));
 
@@ -122,8 +122,8 @@ public final class SmokeColumns {
             float x = x0 + Mth.cos(wind) * drift + side * (0.2f + 1.3f * age) + 0.25f * Mth.sin(seconds * 0.7f + i * 2.1f) * age;
             float y = y0 + h;
             float z = z0 + Mth.sin(wind) * drift + depth * (0.2f + 1.3f * age);
-            float size = (0.32f + 1.45f * (float) Math.pow(age, 0.7)) * (puffs == PUFFS ? 1f : 1.35f);
-            float a = alpha * Math.min(1f, age * 9f) * (1f - age) * (1f - age * 0.35f) * 0.62f;
+            float size = (0.42f + 1.75f * (float) Math.pow(age, 0.75)) * (puffs == PUFFS ? 1f : 1.35f);
+            float a = alpha * Math.min(1f, age * 9f) * (float) Math.pow(1f - age, 0.8) * 0.95f;
             if (a < 0.01f) {
                 continue;
             }
@@ -131,7 +131,7 @@ public final class SmokeColumns {
             float c = Mth.cos(turn) * size, s = Mth.sin(turn) * size;
             int cell = which >>> 15 & 3;
             float u = (cell & 1) * 0.5f, v = (cell >> 1) * 0.5f;
-            float grey = 0.72f + 0.2f * age;
+            float grey = 0.56f + 0.3f * age;
             corner(out, pose, normal, x, y, z, left, up, -c + s, -s - c, u, v + 0.5f, grey, a, light);
             corner(out, pose, normal, x, y, z, left, up, c + s, s - c, u + 0.5f, v + 0.5f, grey, a, light);
             corner(out, pose, normal, x, y, z, left, up, c - s, s + c, u + 0.5f, v, grey, a, light);
