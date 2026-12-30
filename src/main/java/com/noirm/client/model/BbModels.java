@@ -3,17 +3,17 @@ package com.noirm.client.model;
 import com.noirm.Noirm;
 import com.noirm.model.BbModel;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
-import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
+import net.minecraft.server.packs.resources.SimplePreparableReloadListener;
+import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.RegisterClientReloadListenersEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
 import java.io.InputStream;
-import java.util.HashMap;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Every Blockbench model in {@code assets/<namespace>/models/bb/} ({@code .bbmodel} files), read and baked when
@@ -25,37 +25,43 @@ import java.util.Map;
  * ({@code relative_path}, e.g. {@code ../../textures/entity/aburame/giant_insect.png} from {@code models/bb/}),
  * else {@code textures/entity/<texture name>}.
  */
-public final class BbModels implements ResourceManagerReloadListener {
+public final class BbModels extends SimplePreparableReloadListener<Map<ResourceLocation, BakedBbModel>> {
     public static final String FOLDER = "models/bb";
-    private static final Map<ResourceLocation, BakedBbModel> MODELS = new HashMap<>();
+    private static volatile Map<ResourceLocation, BakedBbModel> models = Map.of();
 
     private BbModels() {}
 
     /** The baked model {@code <namespace>:<name>} (file {@code assets/<namespace>/models/bb/<name>.bbmodel}), or null. */
     public static BakedBbModel get(ResourceLocation id) {
-        return MODELS.get(id);
+        return models.get(id);
     }
 
     public static Map<ResourceLocation, BakedBbModel> all() {
-        return MODELS;
+        return models;
     }
 
+    /** Read beside the rest of the game's start, each file on a thread of its own: the start waits for none of it. */
     @Override
-    public void onResourceManagerReload(ResourceManager manager) {
-        MODELS.clear();
-        Map<ResourceLocation, Resource> found = manager.listResources(FOLDER, id -> id.getPath().endsWith(".bbmodel"));
-        for (Map.Entry<ResourceLocation, Resource> e : found.entrySet()) {
+    protected Map<ResourceLocation, BakedBbModel> prepare(ResourceManager manager, ProfilerFiller profiler) {
+        Map<ResourceLocation, BakedBbModel> read = new ConcurrentHashMap<>();
+        manager.listResources(FOLDER, id -> id.getPath().endsWith(".bbmodel")).entrySet().parallelStream().forEach(e -> {
             ResourceLocation file = e.getKey();
             String path = file.getPath();
             ResourceLocation id = new ResourceLocation(file.getNamespace(), path.substring(FOLDER.length() + 1, path.length() - ".bbmodel".length()));
             try (InputStream in = e.getValue().open()) {
                 BbModel model = BbModel.read(in);
-                MODELS.put(id, new BakedBbModel(id, texture(file, model), model));
+                read.put(id, new BakedBbModel(id, texture(file, model), model));
             } catch (Exception ex) {
                 Noirm.LOGGER.warn("Couldn't load Blockbench model {}: {}", file, ex.toString());
             }
-        }
-        Noirm.LOGGER.info("Loaded {} Blockbench models", MODELS.size());
+        });
+        return read;
+    }
+
+    @Override
+    protected void apply(Map<ResourceLocation, BakedBbModel> read, ResourceManager manager, ProfilerFiller profiler) {
+        models = read;
+        Noirm.LOGGER.info("Loaded {} Blockbench models", read.size());
     }
 
     /** Resolves the model's first texture to a resource location (see the class comment). */

@@ -20,8 +20,6 @@ public final class OtherMods {
         REST("dynamic_fps", "dynamicfps"),
         /** Entering a world sooner. */
         QUICK_START("fastload"),
-        /** The light table, painted only on change. */
-        LIGHT("badoptimizations"),
         /** Experience in clumps. */
         ORBS("clumps"),
         /** Saving without a stop. */

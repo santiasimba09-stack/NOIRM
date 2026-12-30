@@ -2,6 +2,7 @@ package com.noirm.client.speed;
 
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.noirm.Noirm;
+import com.noirm.speed.SlowWatch;
 import com.noirm.speed.SpeedSettings;
 import net.minecraft.client.Minecraft;
 import net.minecraft.util.Mth;
@@ -9,6 +10,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import org.joml.Matrix4f;
@@ -94,12 +96,17 @@ public final class Speed {
 
     // ---------------------------------------------------------------- the watch over the frames
 
-    @SubscribeEvent
+    @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void speedFrame(TickEvent.RenderTickEvent event) {
         if (event.phase != TickEvent.Phase.START) {
             return;
         }
         Minecraft mc = Minecraft.getInstance();
+        if (mc.level == null) {
+            SlowWatch.PICTURE.rest(); // (opening a world is slow, but not a slow moment)
+        } else {
+            SlowWatch.PICTURE.step();
+        }
         long now = System.nanoTime();
         float took = (now - last) / 1e9f;
         last = now;
@@ -108,10 +115,14 @@ public final class Speed {
             return;
         }
         frame += (took - frame) * Math.min(1f, took * 1.5f);
+        if (Rest.resting()) { // few frames on purpose
+            lately = now;
+            return;
+        }
         if (now - lately < 3_000_000_000L) { // (the first seconds after a screen or a pause say nothing)
             return;
         }
-        if (!SpeedSettings.giveWay()) {
+        if (!SpeedSettings.giveWay() || SpeedTest.running()) {
             strain = 0f;
             return;
         }

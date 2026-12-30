@@ -2,6 +2,8 @@ package com.noirm.speed;
 
 import net.minecraftforge.common.ForgeConfigSpec;
 
+import java.util.ArrayDeque;
+import java.util.Deque;
 import java.util.Locale;
 
 /**
@@ -36,10 +38,10 @@ public final class SpeedSettings {
     }
 
     private static ForgeConfigSpec.EnumValue<Level> LEVEL;
-    private static ForgeConfigSpec.BooleanValue HIDE, REST, GIVE_WAY, TESTED, QUICK_START, LIGHT;
+    private static ForgeConfigSpec.BooleanValue HIDE, REST, GIVE_WAY, TESTED, QUICK_START, SAVING;
 
     private static volatile Level level = Level.HIGH;
-    private static volatile boolean hide = true, rest = true, giveWay = true, tested, quickStart = true, light = true;
+    private static volatile boolean hide = true, rest = true, giveWay = true, tested, quickStart = true, saving = true;
 
     private SpeedSettings() {}
 
@@ -55,13 +57,13 @@ public final class SpeedSettings {
                 .define("speedGiveWay", true);
         QUICK_START = builder.comment("Enter a world as soon as the land round you is there, instead of waiting for all of the spawn's land (off by itself beside the mod Fastload).")
                 .define("speedQuickStart", true);
-        LIGHT = builder.comment("Paint the game's light table only when the light really changed (off by itself beside the mod BadOptimizations).")
-                .define("speedLightOnChange", true);
+        SAVING = builder.comment("Every five minutes, leave the land to the game's own slow saving instead of writing it all down in one go (off by itself beside Fast Async World Save).")
+                .define("speedSmoothSaving", true);
         TESTED = builder.comment("Whether the 30 second speed test has been done (or turned down) once.").define("speedTested", false);
     }
 
     public static void read() {
-        if (LEVEL == null) {
+        if (LEVEL == null || !TO_WRITE.isEmpty()) { // (what waits to be written is newer than the file)
             return;
         }
         level = LEVEL.get();
@@ -70,7 +72,7 @@ public final class SpeedSettings {
         giveWay = GIVE_WAY.get();
         tested = TESTED.get();
         quickStart = QUICK_START.get();
-        light = LIGHT.get();
+        saving = SAVING.get();
     }
 
     public static Level level() {
@@ -93,8 +95,8 @@ public final class SpeedSettings {
         return quickStart && !OtherMods.does(OtherMods.Job.QUICK_START);
     }
 
-    public static boolean lightOnChange() {
-        return light && !OtherMods.does(OtherMods.Job.LIGHT);
+    public static boolean smoothSaving() {
+        return saving && !OtherMods.does(OtherMods.Job.SAVING);
     }
 
     public static boolean tested() {
@@ -106,17 +108,32 @@ public final class SpeedSettings {
         save(() -> LEVEL.set(value));
     }
 
+    /** For the length of the speed test only: nothing is written down. */
+    public static void trial(Level value) {
+        level = value;
+    }
+
     public static void setTested() {
         tested = true;
         save(() -> TESTED.set(true));
     }
 
+    /** Changes on their way to the file: one at a time, since the file is read again after every write. */
+    private static final Deque<Runnable> TO_WRITE = new ArrayDeque<>();
+
     private static void save(Runnable write) {
-        try {
-            write.run();
-            com.noirm.gore.GoreSettings.SPEC.save();
-        } catch (RuntimeException ignored) {
-            // not loaded yet (tests, early start): the session keeps the value
+        TO_WRITE.add(write);
+    }
+
+    /** Writes the next change down. Called now and then by the client. */
+    public static void writeNext() {
+        Runnable write = TO_WRITE.poll();
+        if (write != null) {
+            try {
+                write.run(); // (the file saves itself with the change)
+            } catch (RuntimeException ignored) {
+                // not loaded yet: the session keeps the value
+            }
         }
     }
 }

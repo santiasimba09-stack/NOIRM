@@ -62,6 +62,11 @@ public final class SlowWatch {
         }
     }
 
+    /** Nothing to watch right now (no world is open). */
+    public void rest() {
+        began = 0;
+    }
+
     private static synchronized void start() {
         if (looker == null) {
             looker = new Thread(SlowWatch::look, "NOIRM slow watch");
@@ -210,13 +215,6 @@ public final class SlowWatch {
     public static void slowTickBegins(TickEvent.ServerTickEvent event) {
         if (event.phase == TickEvent.Phase.START) {
             WORLD.step();
-        }
-    }
-
-    @SubscribeEvent(priority = EventPriority.HIGHEST)
-    public static void slowFrameBegins(TickEvent.RenderTickEvent event) {
-        if (event.phase == TickEvent.Phase.START) {
-            PICTURE.step();
         }
     }
 

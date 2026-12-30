@@ -11,13 +11,16 @@
     "ItemStackWearMixin",
     "GameTestRegistryMixin",
     "RangedAttributeMixin",
-    "MinecraftServerMixin"
+    "MinecraftServerMixin",
+    "LoggerChunkProgressListenerMixin",
+    "ChunkMapMixin"
   ],
   "client": [
     "CampfireBlockEntityMixin",
     "AbstractClientPlayerMixin",
     "CameraMixin",
     "GameRendererMixin",
+    "MinecraftMixin",
     "ModelPartMixin",
     "TimerMixin"
   ],

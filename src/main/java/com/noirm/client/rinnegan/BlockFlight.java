@@ -110,7 +110,7 @@ public final class BlockFlight {
         }
         float a = random.nextFloat() * Mth.TWO_PI, d = 1.4f + random.nextFloat() * (2f + 7f * much);
         double x = who.getX() + Mth.cos(a) * d, z = who.getZ() + Mth.sin(a) * d;
-        int top = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Mth.floor(x), Mth.floor(z));
+        int top = com.noirm.client.Underfoot.height(level, Mth.floor(x), Mth.floor(z));
         BlockState state = level.getBlockState(new BlockPos(Mth.floor(x), top - 1, Mth.floor(z)));
         if (Math.abs(top - who.getY()) > 9 || state.isAir() || state.getRenderShape() != RenderShape.MODEL || !state.getFluidState().isEmpty()) {
             return;
