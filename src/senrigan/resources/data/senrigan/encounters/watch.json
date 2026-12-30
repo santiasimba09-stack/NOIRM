@@ -1,0 +1,10 @@
+{
+  "weight": 0,
+  "night_weight": 0,
+  "min_size": 2,
+  "max_size": 4,
+  "hostile": true,
+  "leader_strength": 1.15,
+  "member_strength": 0.9,
+  "outfit": "rogue"
+}

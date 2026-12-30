@@ -65,13 +65,18 @@ final class Trees {
     }
 
     /** A limb from one point to another, {@code r0} to {@code r1} thick (0 is one block). */
+    /** Bark on every side: roots and branches end in the open, where a log would show its rings. */
+    private static final java.util.Map<Block, Block> BARK = java.util.Map.of(Blocks.OAK_LOG, Blocks.OAK_WOOD, Blocks.DARK_OAK_LOG, Blocks.DARK_OAK_WOOD, Blocks.SPRUCE_LOG, Blocks.SPRUCE_WOOD,
+            Blocks.BIRCH_LOG, Blocks.BIRCH_WOOD, Blocks.JUNGLE_LOG, Blocks.JUNGLE_WOOD, Blocks.ACACIA_LOG, Blocks.ACACIA_WOOD, Blocks.MANGROVE_LOG, Blocks.MANGROVE_WOOD,
+            Blocks.CHERRY_LOG, Blocks.CHERRY_WOOD, Blocks.STRIPPED_OAK_LOG, Blocks.STRIPPED_OAK_WOOD);
+
     static void limb(Canvas c, double ax, double ay, double az, double bx, double by, double bz, double r0, double r1, Block log) {
         double most = Math.max(r0, r1) + 1;
         if (!c.touches(Math.min(ax, bx) - most, Math.min(az, bz) - most, Math.max(ax, bx) + most, Math.max(az, bz) + most)) {
             return;
         }
         double dx = bx - ax, dy = by - ay, dz = bz - az, len = Math.sqrt(dx * dx + dy * dy + dz * dz);
-        BlockState s = along(log, dx, dy, dz);
+        BlockState s = along(BARK.getOrDefault(log, log), dx, dy, dz);
         int n = (int) Math.ceil(len * 1.6) + 1;
         for (int i = 0; i <= n; i++) {
             double t = i / (double) n, r = r0 + (r1 - r0) * t, x = ax + dx * t, y = ay + dy * t, z = az + dz * t;

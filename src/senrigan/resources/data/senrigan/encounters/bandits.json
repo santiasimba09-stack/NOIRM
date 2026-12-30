@@ -1,0 +1,10 @@
+{
+  "weight": 0,
+  "night_weight": 0,
+  "min_size": 1,
+  "max_size": 2,
+  "hostile": true,
+  "leader_strength": 0.9,
+  "member_strength": 0.75,
+  "outfit": "bandit"
+}

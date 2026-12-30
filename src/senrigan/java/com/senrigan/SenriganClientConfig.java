@@ -6,7 +6,7 @@ import net.minecraftforge.common.ForgeConfigSpec;
 public final class SenriganClientConfig {
     public static final ForgeConfigSpec SPEC;
     public static final ForgeConfigSpec.DoubleValue WEATHER, DRIFT;
-    public static final ForgeConfigSpec.BooleanValue HORIZON, FARM_LIFE;
+    public static final ForgeConfigSpec.BooleanValue HORIZON, FARM_LIFE, NAMES;
 
     static {
         var b = new ForgeConfigSpec.Builder();
@@ -17,6 +17,9 @@ public final class SenriganClientConfig {
         b.pop();
         b.push("animals");
         FARM_LIFE = b.comment("Cows, pigs, sheep, chickens, wolves and horses graze, rest and lie down (a look only).").define("smallMovements", true);
+        b.pop();
+        b.push("names");
+        NAMES = b.comment("The name of a region when you walk into it.").define("regions", true);
         b.pop();
         SPEC = b.build();
     }

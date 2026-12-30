@@ -21,6 +21,8 @@ public final class Senrigan {
     public static final String ID = "senrigan";
     public static final Logger LOG = LogUtils.getLogger();
 
+    public static net.minecraftforge.registries.RegistryObject<net.minecraft.world.item.Item> OLD_SCROLL;
+
     public Senrigan() {
         var bus = FMLJavaModLoadingContext.get().getModEventBus();
         LandMap.MAKERS.put(AtlasMap.KIND, AtlasMap::of);
@@ -32,6 +34,15 @@ public final class Senrigan {
         biomes.register(bus);
         SenriganSounds.SOUNDS.register(bus);
         WildRegistry.register(bus);
+        var items = DeferredRegister.create(net.minecraftforge.registries.ForgeRegistries.ITEMS, ID);
+        OLD_SCROLL = items.register("old_scroll", com.senrigan.life.OldScroll::new);
+        items.register(bus);
+        bus.addListener((net.minecraftforge.event.BuildCreativeModeTabContentsEvent e) -> {
+            if (e.getTabKey() == net.minecraft.world.item.CreativeModeTabs.TOOLS_AND_UTILITIES) {
+                e.accept(OLD_SCROLL);
+            }
+        });
+        com.senrigan.net.SenriganNet.register();
         com.senrigan.world.Beginning.register();
         ModLoadingContext.get().registerConfig(ModConfig.Type.COMMON, SenriganConfig.SPEC);
         ModLoadingContext.get().registerConfig(ModConfig.Type.CLIENT, SenriganClientConfig.SPEC);

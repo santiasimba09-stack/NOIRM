@@ -14,7 +14,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
  *   <li>{@code leader_strength} / {@code member_strength}: multiplies the area's danger level
  *       (see {@link WildSpawner#danger}) to give their speed and taijutsu.</li>
  *   <li>{@code outfit}: {@code clan} (their clan's clothes), {@code village} (their village's
- *       uniform; the leader in the jōnin vest) or {@code rogue} (a rogue's cloak and slashed headband).</li>
+ *       uniform; the leader in the jōnin vest) or {@code rogue} (a rogue's cloak and slashed headband), {@code samurai} (plate), {@code bandit} (whatever they took).</li>
  *   <li>{@code same_clan}: everyone in the group shares one clan.</li>
  *   <li>{@code hunts_rogues}: they go after hostile rogues they see.</li>
  *   <li>{@code defends_players}: when a rogue attacks a player near them, they join the fight
@@ -27,7 +27,15 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
  */
 public record EncounterType(int weight, int nightWeight, int minSize, int maxSize, boolean hostile, float sparChance,
                             float leaderStrength, float memberStrength, String outfit, boolean sameClan, boolean huntsRogues,
-                            int minDistance, int minPlayedMinutes, boolean defendsPlayers, float koteChance, boolean kara) {
+                            int minDistance, int minPlayedMinutes, boolean defendsPlayers, float koteChance, More more) {
+    /** What didn't fit the codec's sixteen: {@code kara}, and {@code land} (the only land they turn up in by themselves, such as {@code iron}). */
+    public record More(boolean kara, String land) {
+        static final com.mojang.serialization.MapCodec<More> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
+                Codec.BOOL.optionalFieldOf("kara", false).forGetter(More::kara),
+                Codec.STRING.optionalFieldOf("land", "").forGetter(More::land)
+        ).apply(i, More::new));
+    }
+
     public static final Codec<EncounterType> CODEC = RecordCodecBuilder.create(i -> i.group(
             Codec.INT.optionalFieldOf("weight", 10).forGetter(EncounterType::weight),
             Codec.INT.optionalFieldOf("night_weight", -1).forGetter(EncounterType::nightWeight),
@@ -44,8 +52,17 @@ public record EncounterType(int weight, int nightWeight, int minSize, int maxSiz
             Codec.INT.optionalFieldOf("min_played_minutes", 0).forGetter(EncounterType::minPlayedMinutes),
             Codec.BOOL.optionalFieldOf("defends_players", false).forGetter(EncounterType::defendsPlayers),
             Codec.FLOAT.optionalFieldOf("kote_chance", 0f).forGetter(EncounterType::koteChance),
-            Codec.BOOL.optionalFieldOf("kara", false).forGetter(EncounterType::kara)
+            More.CODEC.forGetter(EncounterType::more)
     ).apply(i, EncounterType::new));
+
+    public boolean kara() {
+        return more.kara;
+    }
+
+    /** The only land this group turns up in by itself, or "". */
+    public String land() {
+        return more.land;
+    }
 
     /** The weight by day or at night (night falls back to the day weight). */
     public int weightAt(boolean night) {

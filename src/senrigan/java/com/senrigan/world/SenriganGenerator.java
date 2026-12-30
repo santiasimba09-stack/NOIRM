@@ -92,6 +92,13 @@ public final class SenriganGenerator extends LandsChunkGenerator {
     }
 
     @Override
+    public void applyBiomeDecoration(net.minecraft.world.level.WorldGenLevel level, ChunkAccess chunk, StructureManager structures) {
+        super.applyBiomeDecoration(level, chunk, structures);
+        var pos = chunk.getPos();
+        com.senrigan.life.Masonry.dress(level, pos, structures, map(level.getLevel().getChunkSource().randomState()).column(pos.getMiddleBlockX(), pos.getMiddleBlockZ()).kind);
+    }
+
+    @Override
     public int getBaseHeight(int x, int z, Heightmap.Types type, LevelHeightAccessor level, RandomState random) {
         return Builder.surface(map(random).column(x, z), type == Heightmap.Types.WORLD_SURFACE_WG || type == Heightmap.Types.WORLD_SURFACE
                 || type == Heightmap.Types.MOTION_BLOCKING || type == Heightmap.Types.MOTION_BLOCKING_NO_LEAVES);

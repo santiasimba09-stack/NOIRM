@@ -270,7 +270,12 @@ public final class WildSpawner {
         return BASE_DANGER + distance + time;
     }
 
-    /** Picks an encounter that may turn up here (distance, play time, night, difficulty), by weight. */
+    private static String landAt(ServerLevel level, BlockPos pos) {
+        var map = com.noirm.world.lands.LandMap.forLevelSeed(level.getSeed());
+        return map == null ? "" : map.column(pos.getX(), pos.getZ()).kind.id;
+    }
+
+    /** Picks an encounter that may turn up here (land, distance, play time, night, difficulty), by weight. */
     public static ResourceLocation pick(ServerLevel level, BlockPos pos, long playedTicks, RandomSource random) {
         double distance = fromSpawn(level, pos);
         long minutes = playedTicks / 1200L;
@@ -282,7 +287,7 @@ public final class WildSpawner {
         int[] weights = new int[ids.size()];
         for (int i = 0; i < ids.size(); i++) {
             EncounterType type = Encounters.get(ids.get(i));
-            boolean allowed = distance >= type.minDistance() && minutes >= type.minPlayedMinutes() && !(peaceful && type.hostile());
+            boolean allowed = (type.land().isEmpty() || type.land().equals(landAt(level, pos))) && distance >= type.minDistance() && minutes >= type.minPlayedMinutes() && !(peaceful && type.hostile());
             weights[i] = allowed ? type.weightAt(night) * (type.hostile() ? com.noirm.world.event.WorldEvents.rogueWeightMultiplier() : 1) : 0;
             total += weights[i];
         }
@@ -477,6 +482,8 @@ public final class WildSpawner {
                 uniform.put(EquipmentSlot.CHEST, leader ? NoirmGear.JONIN_VEST.get() : ClanOutfits.villageVest(palette));
                 yield uniform;
             }
+            case "samurai" -> ClanOutfits.samurai(random);
+            case "bandit" -> ClanOutfits.bandit(random);
             default -> ClanOutfits.roll(clan.id(), random);
         };
         ninja.setGearRolled(true);

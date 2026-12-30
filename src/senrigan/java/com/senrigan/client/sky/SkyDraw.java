@@ -39,7 +39,7 @@ final class SkyDraw {
 
     // ------------------------------------------------------------------ the horizon
     private static final Kind[] WALLS = {Kind.STORM, Kind.SAND, Kind.FOG, Kind.SNOW};
-    private static final float[] TALL = {430, 190, 60, 240};
+    private static final float[] TALL = {260, 125, 50, 150};
     private static final int WAYS = 160, ROWS = 7;
     private static final double[] FAR = {320, 650, 1100, 1800, 2700};
     private static final float[][] THICK = new float[4][WAYS], HIGH = new float[4][WAYS], THICKS = new float[4][WAYS], HIGHS = new float[4][WAYS];

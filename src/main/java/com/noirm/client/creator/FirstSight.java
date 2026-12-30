@@ -345,14 +345,6 @@ public final class FirstSight {
         }
     }
 
-    /** No name tags over the people in the picture. */
-    @SubscribeEvent
-    public static void firstNames(net.minecraftforge.client.event.RenderNameTagEvent event) {
-        if (out()) {
-            event.setResult(net.minecraftforge.eventbus.api.Event.Result.DENY);
-        }
-    }
-
     @SubscribeEvent(priority = net.minecraftforge.eventbus.api.EventPriority.HIGHEST)
     public static void firstHand(RenderHandEvent event) {
         if (out()) {

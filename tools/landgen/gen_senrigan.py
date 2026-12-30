@@ -255,13 +255,19 @@ write("senrigan/loot_tables/chests/ruin.json", {"type": "minecraft:chest", "pool
          item("minecraft:paper", 6, 1, 5), item("minecraft:string", 4, 1, 4), item("minecraft:iron_ingot", 5, 1, 4), item("minecraft:lantern", 3), item("chakra_paper", 3)),
     pool(1, 2, item("umeboshi", 5, 1, 3), item("field_ration", 6, 1, 3), item("soldier_pill", 3, 1, 2), item("bloodleaf", 3, 1, 3), item("moonroot", 3, 1, 3), item("mistcap", 3, 1, 3),
          item("minecraft:bone", 3, 1, 3), item("minecraft:gold_nugget", 5, 2, 9)),
-    pool(0, 1, item("tanto", 5, 1, 1, worn(.2, .7)), item("ninjato", 4, 1, 1, worn(.2, .7)), item("kasa_hat", 4), item("travel_cloak", 3), item("mesh_shirt", 3), item("sealed_scroll", 3), item("jutsu_scroll_c", 2))]})
+    pool(0, 1, item("tanto", 5, 1, 1, worn(.2, .7)), item("ninjato", 4, 1, 1, worn(.2, .7)), item("kasa_hat", 4), item("travel_cloak", 3), item("mesh_shirt", 3), item("sealed_scroll", 3), item("jutsu_scroll_c", 2)),
+    pool(0, 1, item("senrigan:old_scroll", 1))]})
 write("senrigan/loot_tables/chests/relic.json", {"type": "minecraft:chest", "pools": [
     pool(2, 3, item("ryo_pouch", 8, 2, 4), item("minecraft:gold_ingot", 6, 2, 7), item("minecraft:diamond", 3, 1, 3), item("minecraft:emerald", 4, 2, 6), item("explosive_kunai", 5, 2, 5),
          item("fuma_shuriken", 4), item("chakra_pill", 5, 1, 3), item("blood_pill", 3), item("sealing_scroll", 4, 1, 2)),
     pool(1, 2, *SCROLLS, item("jutsu_scroll_c", 6), item("jutsu_scroll_b", 4), item("style_scroll", 4), item("medical_scroll", 4), item("sealed_scroll", 6)),
     pool(1, 1, item("katana", 6, 1, 1, worn(.5, 1)), item("yari", 4, 1, 1, worn(.5, 1)), item("kusarigama", 3, 1, 1, worn(.5, 1)), item("tessen", 3, 1, 1, worn(.5, 1)), item("tekko_kagi", 3, 1, 1, worn(.5, 1)),
-         item("flak_vest", 4), item("minecraft:golden_apple", 4), item("minecraft:name_tag", 2), item("minecraft:music_disc_relic", 1))]})
+         item("flak_vest", 4), item("minecraft:golden_apple", 4), item("minecraft:name_tag", 2), item("minecraft:music_disc_relic", 1)),
+    pool(1, 1, item("senrigan:old_scroll", 1))]})
+# added to what the game's own old buildings hold (life/OldHouses)
+write("senrigan/loot_tables/chests/old_house.json", {"type": "minecraft:chest", "pools": [
+    pool(1, 3, item("ryo_pouch", 6, 1, 3), item("kunai", 6, 2, 6), item("shuriken", 6, 2, 8), item("explosive_tag", 4, 1, 3), item("soldier_pill", 3, 1, 2), item("blank_scroll", 4, 1, 3), item("chakra_paper", 3), item("medical_scroll", 1)),
+    pool(0, 1, item("tanto", 5, 1, 1, worn(.3, .9)), item("ninjato", 4, 1, 1, worn(.3, .9)), item("sealed_scroll", 4), item("jutsu_scroll_c", 3), item("senrigan:old_scroll", 6))]})
 
 
 def drop(item, a, b, looting=1, burn=None):

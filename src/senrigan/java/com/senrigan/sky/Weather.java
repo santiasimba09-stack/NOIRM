@@ -10,13 +10,13 @@ import com.senrigan.atlas.Noise2;
 public final class Weather {
     public enum Kind {
         /** A black wall of cloud, then hard rain and thunder. */
-        STORM(1700, 3.2, .30, 1.15),
+        STORM(1700, 3.2, 0.37, 1.15),
         /** Sand on the wind, thick enough to lose the horizon. */
-        SAND(1500, 4.2, .27, 1.05),
+        SAND(1500, 4.2, .34, 1.05),
         /** A white bank rolling over low ground, thickest around dawn. */
-        FOG(1100, 1.1, .22, .95),
+        FOG(1100, 1.1, .30, .95),
         /** Snow driven sideways. */
-        SNOW(1600, 3.4, .28, 1.05),
+        SNOW(1600, 3.4, .33, 1.05),
         /** Rain with the sun out, and a rainbow. */
         SUN_SHOWER(800, 2.0, .36, 1.3),
         /** Wind that carries leaves. */
