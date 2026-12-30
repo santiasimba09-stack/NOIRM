@@ -689,7 +689,8 @@ public final class HumanoidAnimator {
                 && !entity.isAutoSpinAttack() && entity.getPose() != Pose.DYING && !entity.isInWater()
                 && !(entity instanceof Player p && p.getAbilities().flying);
         boolean onGround = grounded(entity);
-        boolean running = state.procedural && onGround && (entity.isSprinting() || state.speed > RUN_SPEED)
+        boolean ninja = com.noirm.movement.NinjaRun.running(entity); // they keep the pose from branch to branch
+        boolean running = state.procedural && (onGround || ninja) && (entity.isSprinting() || state.speed > RUN_SPEED)
                 && state.currentWeight < 0.5f && state.guardWeight < 0.5f;
         state.runWeight = approach(state.runWeight, running ? 1f : 0f, dt / RUN_FADE);
         if (onGround) {
@@ -822,7 +823,7 @@ public final class HumanoidAnimator {
             }
         }
         if (state.airWeight > 0f) {
-            air(pose, state.airWeight, state.rising, armsFree);
+            air(pose, state.airWeight, state.rising, armsFree && !(state.runWeight > 0.5f && com.noirm.movement.NinjaRun.running(entity)));
         }
         float land = landingKnees(state, time);
         if (land > 0f) {

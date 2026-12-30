@@ -32,6 +32,8 @@ import net.minecraftforge.fml.common.Mod;
 public final class NinjaRunClient {
     /** Speed kept each tick in the air while running (the game itself keeps 0.91). */
     private static final double AIR_KEEP = 0.985, GAME_KEEP = 0.91;
+    /** A plain running jump is this much faster than the run. */
+    private static final double LONG = 1.12;
     /** The view may widen this much at full speed. */
     private static final float WIDE = 1.16f;
     private static final int SEEN = 48;
@@ -39,7 +41,6 @@ public final class NinjaRunClient {
     private static Leap.Plan plan;
     private static int left;
     private static boolean jumped;
-    private static double pace;
 
     private NinjaRunClient() {}
 
@@ -54,26 +55,28 @@ public final class NinjaRunClient {
             return;
         }
         if (event.phase == TickEvent.Phase.START) {
-            if (me.onGround()) {
-                pace = Math.max(pace * 0.9, me.getDeltaMovement().horizontalDistance() / 0.546);
-            }
             return;
         }
         if (!NinjaRun.running(me)) {
             plan = null;
             jumped = false;
-            pace = 0;
             return;
         }
         Vec3 motion = me.getDeltaMovement();
+        double pace = NinjaRun.pace(me);
         if (jumped) {
             jumped = false;
             double gravity = MovementFeel.wantsHeavyGravity(me) ? 0.08 * MovementFeel.GRAVITY_MULTIPLIER : 0.08;
-            plan = me.input.forwardImpulse > 0 ? Leap.find(me.level(), me, me.getLookAngle(), Math.max(0.45, pace), gravity) : null;
+            plan = me.input.forwardImpulse > 0 ? Leap.find(me.level(), me, me.getLookAngle(), pace, gravity) : null;
             if (plan != null) {
                 left = plan.ticks();
                 me.setDeltaMovement(plan.motion());
                 return;
+            }
+            double fast = motion.horizontalDistance(), most = pace * LONG; // an ordinary jump only goes a little further than the run
+            if (fast > most) {
+                motion = new Vec3(motion.x * most / fast, motion.y, motion.z * most / fast);
+                me.setDeltaMovement(motion);
             }
         }
         if (me.onGround() || me.isInWater() || me.onClimbable()) {
@@ -85,7 +88,7 @@ public final class NinjaRunClient {
         }
         if (plan != null) { // on its way: straight there
             me.setDeltaMovement(plan.motion().x, motion.y, plan.motion().z);
-        } else if (me.input.forwardImpulse > 0 && motion.horizontalDistance() / GAME_KEEP * AIR_KEEP <= Math.max(pace, 0.5) * 1.1) {
+        } else if (me.input.forwardImpulse > 0 && motion.horizontalDistance() / GAME_KEEP * AIR_KEEP <= pace * LONG) {
             me.setDeltaMovement(motion.x / GAME_KEEP * AIR_KEEP, motion.y, motion.z / GAME_KEEP * AIR_KEEP);
         }
     }

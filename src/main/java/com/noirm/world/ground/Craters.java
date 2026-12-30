@@ -186,6 +186,7 @@ public final class Craters {
             }
         }
         // The ground: wide, and never deep.
+        List<int[]> settled = new ArrayList<>();
         double phase = dig.random.nextDouble() * Math.PI * 2;
         int w = (int) Math.ceil(wide);
         for (int x = cx - w; x <= cx + w; x++) {
@@ -197,9 +198,15 @@ public final class Craters {
                 }
                 int g = slope(level, x, foot, z);
                 if (g != NOTHING) {
-                    dig.column(x, g, z, d < edge * 0.6 ? depth : d < edge * 0.82 ? Math.max(1, depth - 1) : 1);
+                    double t = d / edge, one = 1 / Math.max(1, edge);
+                    dig.column(x, g, z, t < 0.6 ? depth : t < 0.82 ? Math.max(1, depth - 1) : 1);
+                    boolean step = t > 1 - one || depth > 1 && t < 0.6 && t > 0.6 - one || depth > 2 && t < 0.82 && t > 0.82 - one;
+                    settled.add(new int[] {x, foot, z, step ? 1 : 0});
                 }
             }
+        }
+        for (int[] c : settled) {
+            crumble(dig, c[0], c[1], c[2], c[3] == 1);
         }
         if (dig.hard > 0) {
             sideways(dig, center, foot, ground, Math.max(radius, wide), Math.min(dig.hard, 90));
@@ -278,10 +285,25 @@ public final class Craters {
         return slab == null ? null : GroundMemory.slab(slab);
     }
 
+    /** What fell back in: half blocks at the foot of each step, so anybody can walk out, and stones in the earth. */
+    private static void crumble(Dig dig, int x, int foot, int z, boolean step) {
+        int g = top(dig.level, x, foot, z, 2, 6);
+        if (g == NOTHING) {
+            return;
+        }
+        BlockPos at = new BlockPos(x, g, z);
+        BlockState floor = dig.level.getBlockState(at), slab = plate(floor);
+        if (step && slab != null && dig.random.nextFloat() < 0.55f && dig.level.getBlockState(at.above()).isAir() && clear(dig.level, at.above())) {
+            Destruction.shape(dig.level, at.above(), slab);
+        } else if (floor.is(Blocks.DIRT) && dig.random.nextInt(6) == 0) {
+            Destruction.shape(dig.level, at, Blocks.COARSE_DIRT.defaultBlockState());
+        }
+    }
+
     /** Slabs stand up on the rim, and cracks run out from it. Only half blocks, so nobody trips. */
     private static void dress(Dig dig, Vec3 center, int foot, double wide, Kind kind) {
         int w = (int) Math.ceil(wide * 1.3) + 1;
-        double inner = wide * 0.95, outer = wide * 1.3 + 0.6;
+        double inner = wide * 0.86, outer = wide * 1.16 + 0.8;
         for (int x = Mth.floor(center.x) - w; x <= center.x + w; x++) {
             for (int z = Mth.floor(center.z) - w; z <= center.z + w; z++) {
                 double d = Math.hypot(x + 0.5 - center.x, z + 0.5 - center.z);

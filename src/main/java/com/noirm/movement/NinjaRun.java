@@ -58,6 +58,8 @@ public final class NinjaRun {
         int sprinting, running, still;
         boolean tired;
         long fought = -AFTER_FIGHT;
+        /** Where they last had ground under them: those who follow jump there. */
+        Vec3 stood;
     }
 
     private static final Map<Player, State> STATES = com.noirm.data.BodyMaps.weak();
@@ -68,6 +70,11 @@ public final class NinjaRun {
     public static boolean running(LivingEntity who) {
         AttributeInstance speed = who.getAttribute(Attributes.MOVEMENT_SPEED);
         return speed != null && speed.getModifier(SPEED_ID) != null;
+    }
+
+    /** How fast this player runs right now on ordinary ground, in blocks a tick. */
+    public static double pace(Player player) {
+        return player.getAttributeValue(Attributes.MOVEMENT_SPEED) * GROUND;
     }
 
     /** Top speed in blocks a tick for a speed stat. */
@@ -100,6 +107,9 @@ public final class NinjaRun {
             return;
         }
         state.still = 0;
+        if (player.onGround()) {
+            state.stood = player.position();
+        }
         if (state.running == 0) {
             if (++state.sprinting < WIND_UP || !player.onGround()) {
                 return;
@@ -222,7 +232,7 @@ public final class NinjaRun {
             return false;
         }
         double distance = mob.distanceTo(leader);
-        if (distance > 44) {
+        if (distance > 26) { // (then they flicker to your side)
             return false;
         }
         Vec3 way = leader.getDeltaMovement().multiply(1, 0, 1);
@@ -240,13 +250,42 @@ public final class NinjaRun {
         mob.getMoveControl().setWantedPosition(aim.x, slot.y, aim.z, 1.0);
         mob.getLookControl().setLookAt(aim.x, mob.getEyeY(), aim.z);
         mob.fallDistance = 0;
-        double up = slot.y - mob.getY();
-        boolean blocked = mob.horizontalCollision || behind > 14 || up > 1.6 && behind < 12 || up < -3;
-        if (mob.onGround() && blocked && mob.tickCount % 6 == 0) {
-            Leap.Plan plan = Leap.to(mob.position(), leader.onGround() ? slot.add(way.scale(4)) : slot.add(way.scale(8)), 0.08, 1.5);
+        State state = STATES.get(leader);
+        Vec3 stood = state == null || state.stood == null ? leader.position() : state.stood;
+        if (!mob.onGround() && stood.y - mob.getY() > 6 && mob.getDeltaMovement().y < 0) { // it missed: a flicker, and it is with you again
+            mob.teleportTo(stood.x, stood.y, stood.z);
+            mob.setDeltaMovement(way.scale(0.4));
+            if (mob.level() instanceof ServerLevel level) {
+                level.sendParticles(net.minecraft.core.particles.ParticleTypes.CLOUD, stood.x, stood.y + 1, stood.z, 8, 0.3, 0.5, 0.3, 0.02);
+            }
+            return true;
+        }
+        if (!mob.onGround() || mob.tickCount % 3 != 0) {
+            return true;
+        }
+        double up = stood.y - mob.getY();
+        boolean gap = drops(mob, way);
+        if (gap || mob.horizontalCollision || up > 1.6 && behind < 12) {
+            // over a gap to where you have ground under you, over an obstacle to their own place
+            Vec3 to = gap || up > 1.6 ? stood : slot.add(way.scale(5));
+            Leap.Plan plan = Leap.to(mob.position(), to, 0.08, 1.7);
             if (plan != null) {
-                mob.setDeltaMovement(plan.motion().scale(1.25).multiply(1, 0.8, 1)); // (its sideways speed wears off in the air)
+                double keep = (1 - Math.pow(0.91, plan.ticks())) / (0.09 * plan.ticks()); // sideways speed wears off in the air
+                mob.setDeltaMovement(plan.motion().x / keep, plan.motion().y, plan.motion().z / keep);
                 mob.hasImpulse = true;
+            }
+        }
+        return true;
+    }
+
+    /** Nothing to stand on just ahead? */
+    private static boolean drops(Mob mob, Vec3 way) {
+        for (double ahead : new double[] {1.2, 2.2}) {
+            BlockPos at = BlockPos.containing(mob.position().add(way.scale(ahead)));
+            for (int i = 0; i < 5; i++) {
+                if (!mob.level().getBlockState(at.below(i)).getCollisionShape(mob.level(), at.below(i)).isEmpty() || !mob.level().getFluidState(at.below(i)).isEmpty()) {
+                    return false;
+                }
             }
         }
         return true;
