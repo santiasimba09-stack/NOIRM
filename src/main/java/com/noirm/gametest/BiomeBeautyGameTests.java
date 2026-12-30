@@ -378,8 +378,8 @@ public final class BiomeBeautyGameTests {
     // ================================================================ cheap
 
     /**
-     * The land features stay cheap: decoration costs at most a quarter of the terrain's time (before this
-     * pass it was about 0.14 of it; a quarter is the old total plus about 10 %).
+     * The land features stay cheap: decoration costs at most 0.35 of the terrain's time. It was a quarter until
+     * 0.61.0 made the terrain itself about 30 % cheaper; decoration costs what it did.
      */
     @GameTest(template = "empty", batch = "noirm_biome_speed", timeoutTicks = 4000)
     public static void landFeaturesStayCheap(GameTestHelper helper) {
@@ -398,7 +398,7 @@ public final class BiomeBeautyGameTests {
         int n = biomes.size();
         Noirm.LOGGER.info("Chunk generation: terrain {} ms/chunk, decoration {} ms/chunk (ratio {})", String.format("%.1f", terrain / n),
                 String.format("%.1f", decoration / n), String.format("%.3f", decoration / terrain));
-        helper.assertTrue(decoration < terrain * 0.25, String.format("decoration stays cheap: %.1f vs terrain %.1f", decoration / n, terrain / n));
+        helper.assertTrue(decoration < terrain * 0.35, String.format("decoration stays cheap: %.1f vs terrain %.1f", decoration / n, terrain / n));
         helper.succeed();
     }
 }

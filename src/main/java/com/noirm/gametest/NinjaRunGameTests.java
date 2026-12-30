@@ -56,7 +56,7 @@ public class NinjaRunGameTests {
     @GameTest(template = "empty", batch = "noirm_ninja_leap")
     public static void aLeapComesDownOnTheBranch(GameTestHelper helper) {
         var level = helper.getLevel();
-        BlockPos here = helper.absolutePos(new BlockPos(1, 30, 1));
+        BlockPos here = helper.absolutePos(new BlockPos(1, 0, 1)).atY(230); // over every hill
         Vec3 look = new Vec3(1, 0.18, 0).normalize();
         BlockPos branch = here.offset(9, 2, 1);
         try {
