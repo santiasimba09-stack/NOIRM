@@ -52,7 +52,7 @@ public final class SenriganGenerator extends LandsChunkGenerator {
         return CODEC;
     }
 
-    static AtlasMap map(RandomState random) {
+    public static AtlasMap map(RandomState random) {
         return LandDensity.mapOf(random) instanceof AtlasMap m ? m : AtlasMap.of(0);
     }
 

@@ -10954,5 +10954,6 @@
   "creator.noirm.wake.ledge": "The ground ends here. The world doesn't.",
   "creator.noirm.wake.horizon": "Every road begins with one long look.",
   "creator.noirm.wake.grass": "You fell asleep under the open sky.",
-  "creator.noirm.wake.fire": "The fire lasted the night. So did you."
+  "creator.noirm.wake.fire": "The fire lasted the night. So did you.",
+  "run.noirm.screen.see_map": "See the whole world"
 }

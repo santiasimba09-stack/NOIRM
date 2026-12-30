@@ -35,6 +35,20 @@ import java.util.function.Consumer;
  * the seed) as a code. The choice waits in {@link PendingRunSettings} until the new world starts.
  */
 public final class NoirmWorldScreen extends Screen implements NoirmStyled {
+    /** A mod with land of its own can lay the new world's real map on this table (Senrigan does). */
+    public interface WorldPicture {
+        /** Whether the world being made has that land. */
+        boolean has(Screen createWorld);
+
+        /** Draws it into this box. */
+        void draw(GuiGraphics g, Screen createWorld, int x, int y, int w, int h, float alpha, boolean over);
+
+        /** The whole map, on a screen of its own. */
+        Screen open(Screen createWorld, Screen back);
+    }
+
+    public static WorldPicture picture;
+
     private static final String[] TABS = {"story", "rolls", "odds", "rules"};
     static final float[] MULT_STEPS = {0f, 0.1f, 0.25f, 0.5f, 0.75f, 1f, 1.25f, 1.5f, 2f, 3f, 4f, 6f, 8f, 10f};
     private static final float[] JIN_STEPS = {0f, 0.01f, 0.02f, 0.03f, 0.05f, 0.08f, 0.10f, 0.15f, 0.20f, 0.25f, 0.5f, 0.75f, 1f};
@@ -342,12 +356,22 @@ public final class NoirmWorldScreen extends Screen implements NoirmStyled {
 
     /** The map: the ink land, the preset's seal pressed onto it, the era written across the top, the summary below. */
     private void mapColumn(GuiGraphics g, int mx, int my, long now) {
-        int mh = WorldTableSkin.map(g, lx, top, lw, 0.9f * contentAlpha);
-        WorldTableSkin.compass(g, lx + 2, top + 2, 22, 0.75f * contentAlpha);
-        // pins where the great villages are on this map
-        int[][] pins = {{55, 42}, {33, 60}, {70, 66}, {48, 78}, {62, 30}};
-        for (int[] p : pins) {
-            WorldTableSkin.pin(g, lx + lw * p[0] / 100 - 6, top + mh * p[1] / 100 - 10);
+        boolean real = picture != null && picture.has(parent);
+        int mh = real ? lw * 176 / 256 : WorldTableSkin.map(g, lx, top, lw, 0.9f * contentAlpha);
+        if (real) {
+            boolean over = mx >= lx && mx < lx + lw && my >= top && my < top + mh;
+            picture.draw(g, parent, lx, top, lw, mh, contentAlpha, over);
+            hits.add(new Hit(lx, top, lw, mh, () -> Minecraft.getInstance().setScreen(picture.open(parent, this)), null, null));
+            if (over) {
+                tooltip = List.of(Component.translatable("run.noirm.screen.see_map"));
+            }
+        } else {
+            WorldTableSkin.compass(g, lx + 2, top + 2, 22, 0.75f * contentAlpha);
+            // pins where the great villages are on this map
+            int[][] pins = {{55, 42}, {33, 60}, {70, 66}, {48, 78}, {62, 30}};
+            for (int[] p : pins) {
+                WorldTableSkin.pin(g, lx + lw * p[0] / 100 - 6, top + mh * p[1] / 100 - 10);
+            }
         }
         // the preset's seal, pressed slightly crooked on the map's corner
         RunPreset preset = settings.preset();

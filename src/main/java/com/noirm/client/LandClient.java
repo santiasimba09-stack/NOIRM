@@ -40,6 +40,9 @@ public final class LandClient {
     private static final Set<CreateWorldScreen> SET_UP = Collections.newSetFromMap(new WeakHashMap<>());
     private static float mist;
 
+    /** The world type a fresh Create World screen starts with (Senrigan puts its own here). */
+    public static net.minecraft.resources.ResourceKey<net.minecraft.world.level.levelgen.presets.WorldPreset> newWorlds = NOIRM_PRESET;
+
     private LandClient() {}
 
     @SubscribeEvent
@@ -52,8 +55,14 @@ public final class LandClient {
         if (current == null || !current.is(WorldPresets.NORMAL)) {
             return; // re-creating a world, or the player already chose
         }
-        state.getSettings().worldgenLoadContext().registryOrThrow(Registries.WORLD_PRESET).getHolder(NOIRM_PRESET)
+        state.getSettings().worldgenLoadContext().registryOrThrow(Registries.WORLD_PRESET).getHolder(newWorlds)
                 .ifPresent(holder -> state.setWorldType(new WorldCreationUiState.WorldTypeEntry(holder)));
+    }
+
+    /** Whether the screen is about to make a world of a type of ours. */
+    public static boolean ours(CreateWorldScreen screen) {
+        var preset = screen.getUiState().getWorldType().preset();
+        return preset != null && preset.unwrapKey().map(k -> k.equals(NOIRM_PRESET) || k.equals(newWorlds)).orElse(false);
     }
 
     @SubscribeEvent

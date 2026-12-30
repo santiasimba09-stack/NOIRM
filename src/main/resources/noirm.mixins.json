@@ -22,7 +22,8 @@
     "GameRendererMixin",
     "MinecraftMixin",
     "ModelPartMixin",
-    "TimerMixin"
+    "TimerMixin",
+    "WorldOpenFlowsMixin"
   ],
   "injectors": {
     "defaultRequire": 1

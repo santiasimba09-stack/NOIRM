@@ -27,12 +27,20 @@ public final class MapSketch {
     private final short[] land = new short[SIZE * SIZE];
     private final Tile tile;
 
+    /** The finished picture, with which land and region each pixel is (-1: the sea) and where the names go. */
+    public record Picture(int[] pixels, short[] lands, short[] regions, java.util.List<Label> labels, Tile tile) {}
+
+    /** A land's name (peak -1), or a peak's (its number); pixels. */
+    public record Label(int land, int peak, float x, float y, float room) {}
+
+    private final short[] region = new short[SIZE * SIZE];
+
     private MapSketch(Tile tile) {
         this.tile = tile;
     }
 
     /** {@link #SIZE} squared pixels, red green blue. */
-    public static int[] draw(Tile tile) {
+    public static Picture draw(Tile tile) {
         MapSketch m = new MapSketch(tile);
         m.survey();
         m.sizes();
@@ -46,6 +54,79 @@ public final class MapSketch {
         int[] out = new int[SIZE * SIZE];
         for (int i = 0; i < out.length; i++) {
             out[i] = part(m.r[i]) << 16 | part(m.g[i]) << 8 | part(m.b[i]);
+        }
+        for (int i = 0; i < out.length; i++) {
+            if (m.wet[i] && m.off[i] > 4) {
+                m.land[i] = m.region[i] = -1;
+            }
+        }
+        return new Picture(out, m.land, m.region, m.labels(), tile);
+    }
+
+    /** Lands are named near their middle, clear of the villages; the highest mountains get their own names. */
+    private java.util.List<Label> labels() {
+        java.util.List<Label> out = new java.util.ArrayList<>();
+        int lands = tile.atlas.lands;
+        double[] x = new double[lands], y = new double[lands], n = new double[lands];
+        for (int k = 0; k < land.length; k += 3) {
+            int l = land[k];
+            if (l >= 0 && !wet[k]) {
+                x[l] += k % SIZE;
+                y[l] += k / SIZE;
+                n[l]++;
+            }
+        }
+        for (int l = 0; l < lands; l++) {
+            if (n[l] < 60) {
+                continue;
+            }
+            double cx = x[l] / n[l], cy = y[l] / n[l], best = 1e9, bx = cx, by = cy;
+            for (int j = 24; j < SIZE - 24; j += 6) {
+                for (int i = 40; i < SIZE - 40; i += 6) {
+                    if (land[j * SIZE + i] != l) {
+                        continue;
+                    }
+                    double d = Math.hypot(i - cx, (j - cy) * 1.4);
+                    for (int q = -30; q <= 30; q += 10) { // room to the left and right
+                        d += land[j * SIZE + i + q] == l ? 0 : 14;
+                    }
+                    for (Settlement s : tile.plan.capitals) {
+                        if (s != null) {
+                            double dx = Math.abs((s.x() - tile.ox) / STEP - i), dy = Math.abs((s.z() - tile.oz) / STEP - j);
+                            d += dx < 70 && dy < 28 ? 400 : 0;
+                        }
+                    }
+                    for (Label o : out) {
+                        d += Math.abs(o.x - i) < 110 && Math.abs(o.y - j) < 26 ? 300 : 0;
+                    }
+                    if (d < best) {
+                        best = d;
+                        bx = i;
+                        by = j;
+                    }
+                }
+            }
+            out.add(new Label(l, -1, (float) bx, (float) by, (float) Math.sqrt(n[l] * 3)));
+        }
+        for (int p = 0; p < 6; p++) {
+            int top = -1;
+            float up = 215;
+            for (int k = 0; k < high.length; k++) {
+                if (high[k] > up && k / SIZE > 12) {
+                    boolean free = true;
+                    for (Label o : out) {
+                        free &= o.peak < 0 ? Math.abs(o.x - k % SIZE) > 60 || Math.abs(o.y - k / SIZE) > 16 : Math.hypot(o.x - k % SIZE, o.y - k / SIZE) > 105;
+                    }
+                    if (free) {
+                        top = k;
+                        up = high[k];
+                    }
+                }
+            }
+            if (top < 0) {
+                break;
+            }
+            out.add(new Label(land[top], p, top % SIZE, top / SIZE, up));
         }
         return out;
     }
@@ -65,6 +146,7 @@ public final class MapSketch {
                 high[k] = (float) s.h;
                 wet[k] = s.h < Atlas.SEA - .5 || (s.flags & Ground.LAKE) != 0 && s.water != Ground.DRY && s.water > s.h;
                 kind[k] = tile.atlas.regions[s.own.region].terrain;
+                region[k] = (short) s.own.region;
                 land[k] = (short) tile.atlas.regions[s.own.region].land;
             }
         });
