@@ -1,0 +1,34 @@
+{
+ "sky.wind": {
+  "sounds": [
+   {
+    "name": "senrigan:sky/wind",
+    "stream": true
+   }
+  ]
+ },
+ "sky.sand": {
+  "sounds": [
+   {
+    "name": "senrigan:sky/sand",
+    "stream": true
+   }
+  ]
+ },
+ "sky.leaves": {
+  "sounds": [
+   {
+    "name": "senrigan:sky/leaves",
+    "stream": true
+   }
+  ]
+ },
+ "sky.snow": {
+  "sounds": [
+   {
+    "name": "senrigan:sky/snow",
+    "stream": true
+   }
+  ]
+ }
+}

@@ -1,0 +1,22 @@
+package com.senrigan;
+
+import net.minecraftforge.common.ForgeConfigSpec;
+
+/** What each player can turn down for their own eyes ({@code config/senrigan-client.toml}). */
+public final class SenriganClientConfig {
+    public static final ForgeConfigSpec SPEC;
+    public static final ForgeConfigSpec.DoubleValue WEATHER, DRIFT;
+    public static final ForgeConfigSpec.BooleanValue HORIZON;
+
+    static {
+        var b = new ForgeConfigSpec.Builder();
+        b.push("weather");
+        WEATHER = b.comment("How strong the new land's weather gets: 0 none, 1 full.").defineInRange("strength", 1.0, 0, 1);
+        DRIFT = b.comment("How much flies past you in it (sand, snow, leaves): 0 none, 1 full, 2 double.").defineInRange("drift", 1.0, 0, 2);
+        HORIZON = b.comment("Whether you see weather coming on the horizon.").define("horizon", true);
+        b.pop();
+        SPEC = b.build();
+    }
+
+    private SenriganClientConfig() {}
+}

@@ -7,7 +7,9 @@ import com.senrigan.world.SenriganBiomes;
 import com.senrigan.world.SenriganGenerator;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraftforge.fml.ModLoadingContext;
 import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.fml.config.ModConfig;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 import net.minecraftforge.registries.DeferredRegister;
 import org.slf4j.Logger;
@@ -27,6 +29,8 @@ public final class Senrigan {
         var biomes = DeferredRegister.create(Registries.BIOME_SOURCE, ID);
         biomes.register("land", () -> SenriganBiomes.CODEC);
         biomes.register(bus);
+        SenriganSounds.SOUNDS.register(bus);
+        ModLoadingContext.get().registerConfig(ModConfig.Type.CLIENT, SenriganClientConfig.SPEC);
     }
 
     public static ResourceLocation id(String path) {

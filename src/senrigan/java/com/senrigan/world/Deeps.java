@@ -160,7 +160,8 @@ public final class Deeps {
                         for (int y = from; y <= to; y++) {
                             if (y <= gap0 || y >= gap1) {
                                 double u = Kit.unit(d.seed, x, y, z);
-                                if (u > edge && c.get(x, y, z).getBlock() instanceof Block k && (k == Blocks.STONE || k == Blocks.DEEPSLATE)) {
+                                Block k = u > edge ? c.get(x, y, z).getBlock() : null;
+                                if (k == Blocks.STONE || k == Blocks.DEEPSLATE) {
                                     BlockState r = rock(d.kind, u, x, y, z);
                                     if (r != null) {
                                         c.set(x, y, z, r);
