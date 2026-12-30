@@ -983,13 +983,13 @@ def hang(H, angles, y, part=0.0, w=3.3, t=.55, lift=.6, inward=.92, tip=.42, ton
         end = y + ((i * 5) % 3 - 1) * uneven
         back = abs((a + 180) % 360 - 180) > 100
         low = max(p[2], z) if back else p[2]                    # behind the shoulders it has to clear the back
-        pts = [On(part + (p[0] - part) * .12, -9.2, max(-2.6, min(3.4, p[2] * .72)), .05), S(a, 50, lift), S(a, 18, lift), p]
-        steps = (1 if end < 1 else 2 if end < 5 else 3) + (2 if wave else 0)
+        pts = [On(part + (p[0] - part) * .12, -9.2, max(-2.6, min(3.4, p[2] * .72)), .05), S(a, 50, lift)] + ([] if wave else [S(a, 18, lift)]) + [p]
+        steps = (1 if end < 1 else 2 if end < 5 else 3) + (1 if wave else 0)
         for k in range(1, steps + 1):
             f = k / steps
             side = wave * (1 if (k + i) % 2 else -1)
             pts.append(V(p[0] * (1 + (inward - 1) * f) + side, p[1] + (end - p[1]) * f, p[2] + (low * (1 if back else inward) - p[2]) * min(1, f * 1.4) + out * f))
-        H.lock(pts, w, t, tones[i % len(tones)], seg + steps, .5, tip, base=.85, split=False, pivot=S(a, -10, .3))
+        H.lock(pts, w, t, tones[i % len(tones)], min(14, seg + steps), .5, tip, base=.85, split=False, pivot=S(a, -10, .3))
 
 
 ROUND = (62, 84, 106, 128, 150, 172, 194, 216, 238, 260, 280, 298)      # every direction but the face
@@ -1062,9 +1062,9 @@ def s_plain_long(H):                                 # long and smooth, down the
 @style("open", 199, shards=0)
 def s_soft_waves(H):                                 # loose waves to below the shoulders
     H.hairline(46, -12, -38)
-    hang(H, (100, 122, 144, 168, 192, 216, 238, 260), 5.4, 0, 3.4, .7, .75, .95, .3, wave=.55, uneven=.5, seg=14)
+    hang(H, (100, 122, 144, 168, 192, 216, 238, 260), 5.4, 0, 3.4, .7, .75, .95, .3, wave=.42, uneven=.5, seg=14)
     for a in ((62, 84), (276, 298)):
-        hang(H, a, 2.6, 0, 3.1, .65, .8, 1.0, .3, wave=.45, seg=13)
+        hang(H, a, 2.6, 0, 3.1, .65, .8, 1.0, .3, wave=.36, seg=13)
 
 
 def combed_to(H, knot, part=0.0, w=2.7, t=.5):
