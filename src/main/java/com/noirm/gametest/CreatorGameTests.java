@@ -140,7 +140,7 @@ public final class CreatorGameTests {
         helper.succeed();
     }
 
-    /** Height 0.85–1.15 scales the hitbox and the eyes; values outside are clamped. */
+    /** Height 0.80–1.25 scales the hitbox and the eyes, but nobody gets too tall for a door (0.60.0); values outside are clamped. */
     @GameTest(template = "empty", batch = "noirm_creator")
     public static void heightScalesTheHitbox(GameTestHelper helper) {
         FakePlayer player = newcomer(helper);
@@ -150,9 +150,11 @@ public final class CreatorGameTests {
         float baseWidth = player.getBbWidth();
         float baseEyes = player.getEyeHeight();
         CharacterCreator.setLook(player, data, new PlayerLook().setHeight(1.15f));
-        helper.assertTrue(Math.abs(player.getBbHeight() - baseHeight * 1.15f) < 0.01f, "tall: hitbox " + player.getBbHeight());
+        helper.assertTrue(Math.abs(player.getBbHeight() - com.noirm.creator.Stature.TALLEST_BOX) < 0.01f, "tall: hitbox " + player.getBbHeight());
         helper.assertTrue(Math.abs(player.getBbWidth() - baseWidth * 1.15f) < 0.01f, "tall: wider too");
-        helper.assertTrue(Math.abs(player.getEyeHeight() - baseEyes * 1.15f) < 0.01f, "tall: eyes " + player.getEyeHeight());
+        helper.assertTrue(Math.abs(player.getEyeHeight() - com.noirm.creator.Stature.HIGHEST_EYES) < 0.01f, "tall: eyes " + player.getEyeHeight());
+        CharacterCreator.setLook(player, data, new PlayerLook().setHeight(1.05f));
+        helper.assertTrue(Math.abs(player.getBbHeight() - baseHeight * 1.05f) < 0.01f && Math.abs(player.getEyeHeight() - baseEyes * 1.05f) < 0.01f, "a little taller: all of it");
         CharacterCreator.setLook(player, data, new PlayerLook().setHeight(0.85f));
         helper.assertTrue(Math.abs(player.getBbHeight() - baseHeight * 0.85f) < 0.01f, "short: hitbox " + player.getBbHeight());
         helper.assertTrue(Math.abs(player.getEyeHeight() - baseEyes * 0.85f) < 0.01f, "short: eyes");

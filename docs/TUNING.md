@@ -472,6 +472,18 @@ editing the JSON is fine for trying a number.
 | The Uchiha canon names | `data/noirm/living/named/uchiha.json` | Who walks the world, how strong, their bounty; how often one more is seen | 8% a day, 2 at once | tuning data pack, `/reload` |
 | How often ninjas have a Mangekyō | `dojutsu/MangekyoNpcs.java` → `NPC_CHANCE`; crew: `ally/CrewMangekyo.java` → `EDGE_CHANCE` | Share of 3-tomoe Uchiha; a crew mate's chance when it nearly dies | 8%; 12% | code (ask Claude) |
 
+### Bodies and the creator (docs/WAVE_CREATOR_SCREEN.md, 0.60.0)
+
+| Wish | Where | What it does | Default | How |
+|---|---|---|---|---|
+| Height only for looks | `config/noirm-common.toml` → `body.heightMatters` | Whether tall arms reach further and short legs are quicker | true | config file |
+| How much height matters | top of `creator/Stature.java` | Reach and speed at the tallest and the shortest; how tall a body's box may get | +0.45 / -0.30 blocks; -5% / +6%; 1.95 | code (ask Claude) |
+| When training shows | `creator/Stature.java` → `SHOWS` | (Taijutsu + durability) / 2 for each step of muscle | 22, 38, 56, 78 | code (ask Claude) |
+| How fast hair grows | `config/noirm-common.toml` → `body.hairGrowthDays` | Days for one step of length; 0: never | 8 | config file |
+| The childhood moments and what they give | `data/noirm/childhood/*.json` | Three moments for each age (4, 8, 12), three choices each | +1 to a stat, or a small perk | tuning data pack, `/reload` |
+| The creator's music | the note in its tray, or `config/noirm-client.toml` → `creatorMusic`; how loud: the game's Music slider | Quiet strings while you make yourself | on | in game |
+| What each clan's children wear, their painted signs | `gear/StartingClothes.java`, `creator/ClanMarks.java` | Items a newcomer starts with; the sign that is on by default | see the files | code (ask Claude) |
+
 ### Both eyes (docs/WAVE_BOTH_EYES.md, 0.56.0)
 
 | Wish | Where | What it does | Default | How |

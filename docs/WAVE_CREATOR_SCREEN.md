@@ -37,14 +37,38 @@ One room, one person, one page.
 | Right | A parchment page with the choices. |
 | Bottom | A lacquer tray: undo, redo, random, light, poses, clothes, code; back and next. |
 
-### Pictures of yourself
-`client/creator/Tiles`: a tile is **your own head (or body) with one thing changed**, drawn live in 3D with the same painter and hair
-as in the game. Faces are painted once per change and kept (`FaceChips`); hair is drawn from its mesh.
+## As built
 
-## Order of work
-1. The room (`tools/uigen/gen_dojo.py`), the layout, the Look step with live tiles. First picture to the owner.
-2. Hover preview, undo and redo, locks, random per section, lights, poses, share code.
-3. Fate: the scroll reel, clan page, kept rolls, Childhood, You (name, gifts), Dream, quick mode.
-4. The card: item, portrait, reveal, save as a picture.
-5. In the world: ornaments, hair growth and scissors, height, training body, starting clothes.
-6. Sound, tests, docs, release.
+**Code:** `client/creator/` (all of the screen), `client/LookPictures`, `creator/` (what the server keeps and decides). Art:
+`tools/uigen/gen_{dojo,crests,creator_ui,glyphs,scenes}.py`, `tools/skingen/gen_ornaments.py`, `tools/icons/gen_creator_icons.py`.
+Sounds: `docs/SOUND.md`. Numbers: `docs/TUNING.md`. Tests: `NewLifeGameTests`.
+
+| File | What it holds |
+|---|---|
+| `CreatorScreen` | The room, you, the tray, the steps, undo and locks, how it begins and ends. Its own GUI scale: about 640 x 360 on every monitor. |
+| `Life`, `LifeStrip` | Who you are so far, kept while the pause menu is open; the strip at the left. |
+| `WorldPage`, `BirthPage`, `ChildhoodPage`, `YouPage`, `LookPage`, `DreamPage`, `QuickPage` | One page each. `FatePage` is what the told ones share, `Reel` the scroll that runs. |
+| `Parts` | What the Look step shows where: sections, parts, the camera for each. New slot: put it here. |
+| `Pad`, `Desk` | Buttons, words, sliders, hover; the furniture's atlas. `Signs`, `Crests`: brushed signs and clan crests. |
+| `CardPainter`, `CardShow`, `NinjaCardScreen`, `StandIn` | The ninja card: painted to a picture, flown in, looked at; the person sitting for the portrait. |
+| `Waking` | The camera from your face, round, and home into your eyes; the lids. `/noirm feel camera false` leaves it out. |
+| `CreatorSounds`, `CreatorMusic` | What you hear. |
+
+**Pictures of yourself** (`LookPictures`): a tile is your own head or body with one thing changed, painted by the same code as in the
+game, a few a frame, and kept until something changes. Resting on one wears it until the mouse leaves.
+
+**What the server trusts:** nothing it did not roll. `Finish` carries the look, name, answers, dream, pose and light; names are cleaned
+(`NinjaNames.clean`), answers must belong to the moments rolled for you, scissors change hair only and make nothing longer (`HairGrowth.cut`).
+
+**In the world:** `Stature` (reach, speed, a box that still fits a door; muscle that training puts on), `HairGrowth`, `HairScissorsItem`,
+`StartingClothes` (clan's clothes and the origin's, as items), `ClanMarks` (signs that are on by default), `HairOrnaments` (eight things to wear, built
+on whatever hair is there: tied styles have their knots in `hair/knots.json`, on loose hair rays feel for the surface), `LookCode`
+(`NL1-`), `NinjaCard` and `NinjaCardItem`. Ninja and villagers wear ornaments too (`ninja/looks.json`).
+
+**Rules learned**
+- Packet handlers swallow exceptions: a creator that "does not open" is a crash in its constructor. Look for it with a try and a log line.
+- A `Slot` list may only grow at its end (saved looks and share codes hold numbers).
+- The dev client never compiles while it starts.
+
+**Later, on purpose:** a life that starts as a child, the disguise for the Transformation Jutsu, personality, the medic who changes your body,
+where the headband sits (with the clothing wave), the long road to a dream.

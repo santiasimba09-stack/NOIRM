@@ -244,7 +244,7 @@ public final class CreatorPackets {
             return CreatorData.Mode.byId(mode);
         }
 
-        void encode(FriendlyByteBuf buf) {
+        public void encode(FriendlyByteBuf buf) {
             buf.writeByte(mode);
             buf.writeBoolean(held);
             buf.writeByte(rerollsLeft);
@@ -267,7 +267,7 @@ public final class CreatorPackets {
             buf.writeCollection(clothes, (b, c) -> b.writeUtf(c, 128));
         }
 
-        static State decode(FriendlyByteBuf buf) {
+        public static State decode(FriendlyByteBuf buf) {
             int mode = buf.readByte();
             boolean held = buf.readBoolean();
             int left = buf.readByte();

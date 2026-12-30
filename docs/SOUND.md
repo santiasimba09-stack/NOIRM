@@ -46,7 +46,7 @@ file plus contact sheets, so you can see a sound's shape.
 
 ### Size
 
-About 3.3 MB for all 54 sounds (152 files), well under the 8 MB budget. Vorbis quality 4, mono.
+About 9.5 MB (2026-12-30), mono Vorbis quality 4. The creator's 64-second music is half a megabyte of it.
 
 ## Volume, distance and sliders
 
@@ -121,6 +121,18 @@ impact or held). Jutsu behaviours call it through `JutsuBehaviors.castSound` / `
 projectiles use it when they land. A few vanilla sounds stay where they already fit (heartbeats,
 beast roars, armor rustle, book pages, the raid horn), and so do the vanilla sounds outside fights
 (crew, shops, missions' small cues).
+
+### The character creator (0.60.0)
+
+All of it is ours; `client/creator/CreatorSounds` plays it, `CreatorMusic` fades the music.
+
+| Sound id | What it sounds like / how it's made | Where it plays |
+|---|---|---|
+| `creator.music` | A koto that leaves room between its phrases (the old "in" scale: D, E flat, G, A, B flat), low strings, one bamboo flute, a bowl, evening air (seamless 64 s loop, streamed) | The creator; quieter while something rare is told, behind the ninja card and until your eyes shut. Follows the **Music** slider; the note in the tray switches it off (`creatorMusic` in `noirm-client.toml`) |
+| `creator.brush` / `page` / `tick` / `stamp` | One short dry brush stroke / heavy paper lifted and laid down / a wooden peg past a leaf spring / a stone seal: knock, desk, a sticky lift | Choosing an answer / turning a leaf / each crest that runs past / the seal on the ninja card |
+| `creator.common` / `rare` / `epic` / `legend` | Wood and one low string / four strings and a bowl / a drum, a run up the strings, two bowls / the great bell and every string there is | The scroll stops, by how rare it is |
+| `creator.card` / `wake` | A stiff card turning through the air / a breath in, one warm string, leaves | The ninja card flies in / your eyes open in the world |
+| `creator.snip` | Two blades sliding, the hair giving way, the snap | Scissors, for everybody near |
 
 ## Tests
 
