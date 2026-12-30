@@ -36,3 +36,16 @@ Distant Horizons 3.5.0 (LGPL), Turbo for Distant Horizons (MIT, leaves worlds wi
 Noisium (LGPL), Embeddium and Oculus (LGPL), ModernFix (LGPL), FerriteCore (MIT), Entity Culling (own licence), Tectonic
 (MIT), C2MEF (an unofficial alpha port). Not there: Voxy (all rights reserved), C2ME, Bobby, Nvidium, Sodium.
 Ideas only: no code or art is copied.
+
+## The owner's answers (2026-12-30), in short
+The name is **Senrigan**. The second round of questions (https://claude.ai/artifact/AARo1kzA91wYchGrBfRpKQ) wins where it differs.
+- **Speed (inside NOIRM):** 80 to 90 FPS on 15 chunks; big fights and the start of the game hurt most; start in half the time;
+  no stutter first; the ideas of the big speed mods go into ours, so nothing is doubled. Jutsu effects keep their look (own wave later).
+- **Far view (second jar, needs NOIRM):** 16 km and a slider, blocks to about 2 km, then ink; works with shaders; remembered land;
+  undiscovered villages show only light and smoke; the Mist is a white wall. First: wars, chakra pillars, scars, lanterns, signal
+  fires (message birds are an animated picture with sound), fast travel. Later: beasts on the horizon, planet jutsu, orbit view.
+- **World:** no more "pond" (300 valleys on 12 worlds: ground 60 blocks higher closes half of the horizon within 4 km). Close to the
+  anime's lands, but more water and a new coast in every world. Giant forests, big deserts, huge mountains, Rain, many small lands.
+  Wonders once per world, very rare, no beast skeleton. No chakra crystals. New animals, better vanilla weather and structures.
+- **Fights that sink:** `Destruction.crater` starts at the feet of whoever is hit, so holes add up downwards, and the ground heals
+  block by block after 60 s except where someone stands. Goes into the first release.

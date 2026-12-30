@@ -18,7 +18,7 @@ Inuzuka hound) on top of NOIRM APX 0.1 (= v0.18.0, the baseline). Details: [`CHA
 ## In progress
 
 - **The far view mod** (asked 2026-12-29): a second jar for world generation, render distance and speed. Research and measurements:
-  [`WAVE_FAR_VIEW.md`](WAVE_FAR_VIEW.md). **Waits for the owner's answers to 70 questions**; nothing is built yet.
+  [`WAVE_FAR_VIEW.md`](WAVE_FAR_VIEW.md). The first 70 questions are answered; **a second round of 65 waits** ([doc](https://claude.ai/artifact/AARo1kzA91wYchGrBfRpKQ)); nothing is built yet.
 - **The character creator** (2026-12-30, v0.60.0, PR 62): the screen, childhood and dreams, the ninja card, waking up, ornaments, hair that grows, height
   that matters, starting clothes, its own music, twelve calm hairstyles, and bodies that show beside Oculus, Rubidium and Embeddium
   (`mixin/ModelPartMixin`). [`WAVE_CREATOR_SCREEN.md`](WAVE_CREATOR_SCREEN.md). 1271 tests. **Waits for the owner's playtest.** Next: a release from
