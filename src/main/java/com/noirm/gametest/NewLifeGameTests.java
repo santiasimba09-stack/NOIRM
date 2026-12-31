@@ -260,12 +260,12 @@ public final class NewLifeGameTests {
         ShinobiData data = data(player);
         data.creator().setLook(PlayerLook.random(RandomSource.create(9)).setDial(Dial.MUSCLE, 0));
         int last = -1;
-        for (int stat : new int[]{10, 25, 40, 60, 90}) {
-            data.setTaijutsu(stat);
-            data.setDurability(stat);
-            int now = Stature.seen(data).dial(Dial.MUSCLE);
-            helper.assertTrue(now == last + 1, "at " + stat + ": " + now);
-            last = now;
+        for (int level : new int[]{10, 22, 40, 60, 90, 150}) {
+            data.body().setLevel(com.noirm.workout.Exercise.Part.ARMS, level);
+            PlayerLook now = Stature.seen(data);
+            helper.assertTrue(now.dial(Dial.ARMS) == last + 1, "arms at " + level + ": " + now.dial(Dial.ARMS));
+            helper.assertTrue(now.dial(Dial.LEGS) == 0, "the legs did nothing");
+            last = now.dial(Dial.ARMS);
         }
         helper.assertTrue(data.creator().look().dial(Dial.MUSCLE) == 0, "the look you chose stays");
         helper.succeed();

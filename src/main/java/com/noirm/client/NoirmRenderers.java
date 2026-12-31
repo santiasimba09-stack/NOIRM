@@ -19,6 +19,8 @@ public final class NoirmRenderers {
     @SubscribeEvent
     public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerBlockEntityRenderer(com.noirm.clanlife.ClanRegistry.TABLET_ENTITY.get(), com.noirm.client.clan.TabletRenderer::new);
+        event.registerEntityRenderer(NoirmEntities.LIFT.get(), com.noirm.client.workout.LiftRenderer::new);
+        event.registerBlockEntityRenderer(com.noirm.registry.NoirmBlocks.LEAPING_HEMP_ENTITY.get(), com.noirm.client.workout.SaplingRenderer::new);
         event.registerEntityRenderer(NoirmEntities.SPARRING_NINJA.get(), SparringNinjaRenderer::new);
         event.registerEntityRenderer(com.noirm.dojutsu.kamui.KamuiRegistry.KAMUI_VORTEX.get(), com.noirm.client.eyes.KamuiVortexRenderer::new); // docs/WAVE_EYES.md
         event.registerEntityRenderer(NoirmEntities.SHADOW_CLONE.get(), ShadowCloneRenderer::new);

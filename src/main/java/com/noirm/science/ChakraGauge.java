@@ -73,7 +73,7 @@ public final class ChakraGauge {
                     boosts.add(Component.translatable(com.noirm.pills.PillEffects.itemKey(b.source)));
                 }
             }
-            if (WeightedTraining_weighted(p)) {
+            if (weighted(p)) {
                 boosts.add(Component.translatable("item.noirm.training_weights"));
             }
             if (TrainingGear.suitLevel(p) > 0) {
@@ -110,8 +110,8 @@ public final class ChakraGauge {
                 chakra, max, regen, costCut, strainCut, boosts, TechAge.modern(viewer.level()));
     }
 
-    private static boolean WeightedTraining_weighted(Player p) {
-        return com.noirm.training.WeightedTraining.weighted(p);
+    private static boolean weighted(Player p) {
+        return com.noirm.workout.Weights.worn(p) > 0f;
     }
 
     /** Everything multiplying this stat's XP right now: meals and drugs, weights or the suit, the drain band. */
@@ -119,7 +119,7 @@ public final class ChakraGauge {
         float m = com.noirm.pills.PillEffects.trainingXpMultiplier(data) * com.noirm.pills.PillEffects.statXpMultiplier(data, key)
                 * TrainingGear.drainMultiplier(data, key);
         if (stat != null) {
-            m *= com.noirm.training.WeightedTraining.xpMultiplier(p, stat);
+            m *= com.noirm.workout.Weights.teaches(p, stat);
         }
         return m;
     }

@@ -882,7 +882,7 @@ public final class HumanoidAnimator {
         // An exercise is drawn exactly as it was made: nothing smooths it, or hands would slide on the ground (docs/WAVE_TRAINING.md).
         float gym = com.noirm.client.workout.GymView.sample(entity, state.gymPose);
         state.gym = gym;
-        if (gym > 0f) {
+        if (gym > 0f && state.gymPose.isSet(Bone.BODY, SkeletonPose.PY)) { // carrying leaves the walk alone
             state.scratch.clear();
             for (int c = 0; c < SkeletonPose.CHANNELS; c++) {
                 state.scratch.set(Bone.BODY, c, state.gymPose.get(Bone.BODY, c));

@@ -70,9 +70,6 @@ public final class TrainingSystem {
     public static final double CHASE_MAX_DISTANCE = 24.0;
     /** Body Flicker: speed XP per cast (in a fight × how much the opponent teaches; alone, a drill). */
     public static final float FLICKER_XP = 3f;
-    /** Running: 1 speed XP every 2 seconds of sprinting. */
-    public static final float SPRINT_XP = 1f;
-    public static final int SPRINT_INTERVAL = 40;
     /** A real fight teaches more than a drill, scaled by how strong the opponent is compared to you. */
     public static final float REAL_FIGHT_BONUS = 1.5f;
     public static final float MIN_OPPONENT_RATIO = 0.25f;
@@ -278,12 +275,6 @@ public final class TrainingSystem {
      * movement speed, max health and max chakra.
      */
     public static void tick(Player player, ShinobiData data) {
-        if (player.isSprinting() && player.onGround() && data.training().sprintTick(SPRINT_INTERVAL)) {
-            grant(player, Stat.SPEED, drillFactor(player, Stat.SPEED) * SPRINT_XP);
-            if (WeightedTraining.xpMultiplier(player, Stat.SPEED) > 1f) {
-                Skills.drill(player, Skills.Skill.STRENGTH, 2f); // running in weights
-            }
-        }
         Skills.tick(player, data);
         float spent = data.training().takeChakraSpent();
         if (spent > 0 && !player.getAbilities().instabuild) {
@@ -375,19 +366,24 @@ public final class TrainingSystem {
 
     /** As {@link #opponentFactor}, for a skill: the dummy only teaches it to the drill cap. */
     static float opponent(Player player, Entity target, Skills.Skill skill) {
-        return target instanceof TrainingDummy ? Skills.of(player, skill) < DRILL_CAP ? 1f : 0f : opponentFactor(player, target, Stat.TAIJUTSU);
+        return target instanceof TrainingDummy ? alone(Skills.of(player, skill)) : opponentFactor(player, target, Stat.TAIJUTSU);
     }
 
-    /** 1 below {@link #DRILL_CAP}, 0 at or above it. */
+    /** What training without a real enemy is worth at this value: all of it below {@link #DRILL_CAP}, then less and less, but never nothing (docs/WAVE_TRAINING.md). */
+    public static float alone(float value) {
+        return value < DRILL_CAP ? 1f : 0.35f * DRILL_CAP / value;
+    }
+
+    /** The same for a stat of theirs. */
     public static float drillFactor(Player player, Stat stat) {
-        return ShinobiCapability.get(player).map(d -> stat(d, stat) < DRILL_CAP ? 1f : 0f).orElse(0f);
+        return ShinobiCapability.get(player).map(d -> alone(stat(d, stat))).orElse(0f);
     }
 
     /** Adds XP and raises the stat for every threshold crossed. */
     public static void grant(Player player, Stat stat, float baseXp) {
         float xp = baseXp * com.noirm.config.NoirmConfig.f(com.noirm.config.NoirmConfig.TRAINING_SPEED) // config: progression.trainingSpeed
                 * com.noirm.pills.PillEffects.trainingXpMultiplier(player) // a training meal (foods)
-                * WeightedTraining.xpMultiplier(player, stat) // training weights
+                * com.noirm.workout.Weights.teaches(player, stat) // training weights
                 * com.noirm.living.history.LastOfClan.xpMultiplier(player); // the last of a nearly extinct clan (docs/WAVE_UNIQUE.md)
         if (!(xp > 0f) || !Float.isFinite(xp)) {
             return; // nothing, NaN or infinite (v0.35.1: never let one absurd hit max a stat)
@@ -403,6 +399,10 @@ public final class TrainingSystem {
                     * com.noirm.science.TrainingGear.drainMultiplier(data, stat.key()); // the chakra drain band
             int gained = 0;
             while (total >= xpToNext(value) && value < ShinobiData.MAX_STAT) {
+                if (stat == Stat.SPEED && com.noirm.workout.Walls.stops(player, com.noirm.workout.Walls.Of.SPEED, value + 1f)) {
+                    total = Math.min(total, xpToNext(value)); // before the wall
+                    break;
+                }
                 total -= xpToNext(value);
                 value = Math.min(ShinobiData.MAX_STAT, (float) Math.floor(value) + 1f);
                 gained++;

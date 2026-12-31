@@ -340,6 +340,179 @@ def _(p):
     return Step((0, 11 + 0.5 * math.sin(2 * a), 0), torso=(8, 0, 0), head=(-10, 0, 0), rh=arm(-1), lh=arm(1), rf=leg(-1), lf=leg(1))
 
 
+# ------------------------------------------------------------------ on the way: carrying, on the hands, up a wall
+
+@exercise("carry", only=("right_arm", "left_arm", "head", "torso"), extra=(((130, 126, 120), (-5, 29, -3), (5, 37, 5)),))
+def _(p):
+    b = 0.35 * math.sin(2 * math.pi * p)
+    return Step((0, 11.1, 0), torso=(-3, 0, 0), head=(5, 0, 0), **held(29.0 + b, 0.2, 5.8), elbows=(-11, 20, 6))
+
+
+@exercise("handwalk", ticks=20, steps=20, yaw=70)
+def _(p):
+    a = 2 * math.pi * p
+    up = lambda s: 2.6 * max(0.0, math.sin(a + (0 if s < 0 else math.pi)))
+    fwd = lambda s: 3.4 * math.cos(a + (0 if s < 0 else math.pi))
+    sway = 1.0 * math.sin(a)
+    return Step((-sway, 9.1 + 9.375, 1.4), pitch=180, roll=3.5 * math.sin(a), head=(-62, 0, 0), rh=((-4.6 - sway * 0.2, up(-1), fwd(-1)), PALM), lh=((4.6 - sway * 0.2, up(1), fwd(1)), PALM),
+                elbows=(-12, 6, -8), rf=dict(rot=(-34 + 10 * math.sin(a), 0, 4), bend=64 + 8 * math.sin(a)), lf=dict(rot=(-24 - 10 * math.sin(a), 0, -4), bend=52 - 8 * math.sin(a)))
+
+
+def climb_step(p, one=False):
+    """Up a wall 5 px before the hips. Phase 0..0.5 the right hand and left foot reach, 0.5..1 the others; holds pass under them by 12 px a cycle."""
+    def hold(q):
+        """0..0.5 reaches up, 0.5..1 pulled down as the body rises: height against the middle, and how far off the wall."""
+        q %= 1.0
+        if q < 0.42:
+            t = q / 0.42
+            t = t * t * (3 - 2 * t)
+            return -6 + 12 * t, 2.2 * math.sin(math.pi * t)
+        return 6 - 12 * (q - 0.42) / 0.58, 0.0
+    rh, ro = hold(p)
+    lh, lo = hold(p + 0.5)
+    lf, lfo = hold(p + 0.04)
+    rf, rfo = hold(p + 0.54)
+    wall = 6.4
+    sway = 1.0 * math.sin(2 * math.pi * p)
+    st = Step((sway, 11.0, 0.6), torso=(6, -8 * math.sin(2 * math.pi * p), -4 * math.sin(2 * math.pi * p)), head=(-24, 10 * math.sin(2 * math.pi * p), 0),
+              rh=((-5.4, 25.4 + rh * 0.55, wall - ro), PALM), lh=((5.4, 25.4 + lh * 0.55, wall - lo), PALM),
+              rf=((-3.6, 4.4 + rf * 0.42, wall - 1.2 - rfo), TOES), lf=((3.6, 4.4 + lf * 0.42, wall - 1.2 - lfo), TOES), elbows=(-11, 17, -2), knees=(-9, 9, 6))
+    if one:
+        st.limbs["left_arm"] = dict(rot=(38, -34, 14), bend=96)
+        st.limbs["right_arm"] = ((-2.6, 26.0 + rh * 0.5, wall - ro), PALM)
+    return st
+
+
+@exercise("climb", ticks=24, steps=24, yaw=130)
+def _(p):
+    return climb_step(p)
+
+
+@exercise("climb_one", ticks=24, steps=24, yaw=130)
+def _(p):
+    return climb_step(p, one=True)
+
+
+# ------------------------------------------------------------------ standing still, and against wood
+
+@exercise("stance", ticks=40)
+def _(p):
+    b = math.sin(2 * math.pi * p)
+    return Step((0, 7.3 + 0.18 * b, -0.6), torso=(3, 0, 0), waist=2, head=(-2, 0, 0), rh=((-3.4, 15.6, 7.4), PALM), lh=((3.4, 15.6, 7.4), PALM), elbows=(-11, 13, 1),
+                rf=((-7.2, 0, 0), SOLE), lf=((7.2, 0, 0), SOLE), knees=(-12, 7, 6))
+
+
+@exercise("balance", ticks=40)
+def _(p):
+    b = math.sin(2 * math.pi * p)
+    return Step((0.9, 11.0, 0), torso=(4, 0, 3 * b), head=(-3, 0, -2 * b), rh=dict(rot=(-20, 0, 74 + 7 * b), bend=12), lh=dict(rot=(-20, 0, -74 + 7 * b), bend=12),
+                rf=dict(rot=(-86, 10, 0), bend=104), lf=((0.6, 0, 0), SOLE), knees=(-3, 6, 9))
+
+
+@exercise("stretch", ticks=60, steps=30)
+def _(p):
+    side = math.sin(2 * math.pi * p)
+    k = abs(side) ** 0.7
+    s = 1 if side > 0 else -1
+    return Step((0, 10.6 - 1.6 * k, -2.6 * k), torso=(66 * k, 0, 14 * s * k), waist=16 * k, head=(6 * k, 0, 0),
+                rh=(mix((-6.2, 12.5, 0.6), (4.8 * s - 1.6, 3.4, 3.0), k), PALM), lh=(mix((6.2, 12.5, 0.6), (4.8 * s + 1.6, 3.4, 3.0), k), PALM),
+                elbows=(-12, 12, 4), rf=((-5.6, 0, 0), SOLE), lf=((5.6, 0, 0), SOLE), knees=(-7, 6, 6))
+
+
+def strike(p, right_hit, left_hit, base, twist=26):
+    """Two halves: first the right strikes, then the left; `hit(t)` 0 in guard, 1 out on the wood."""
+    def out(q):
+        q %= 1.0
+        if q < 0.16:
+            t = q / 0.16
+            return t * t
+        if q < 0.24:
+            return 1.0
+        return max(0.0, 1 - (q - 0.24) / 0.22)
+    r, l = out(p), out(p + 0.5)
+    st = base(r, l)
+    st.torso = (st.torso[0], twist * (l - r) * -1, 0)
+    st.limbs["right_arm"], st.limbs["left_arm"] = right_hit(r), left_hit(l)
+    return st
+
+
+def fighting(r, l):
+    return Step((0, 9.6, -0.8 + 1.0 * max(r, l)), torso=(8, 0, 0), waist=3, head=(-4, 0, 0), rf=((-4.0, 0, -4.4), SOLE), lf=((3.6, 0, 4.4), SOLE), knees=(-7, 6, 9), elbows=(-10, 13, 0))
+
+
+@exercise("post", ticks=20, steps=40)
+def _(p):
+    return strike(p, lambda k: (mix((-4.6, 15.0, 4.0), (-1.2, 19.4, 13.2), k), PALM), lambda k: (mix((4.6, 15.0, 4.0), (1.2, 19.4, 13.2), k), PALM), fighting)
+
+
+@exercise("wooden_man", ticks=20, steps=40)
+def _(p):
+    st = strike(p, lambda k: (mix((-3.6, 17.6, 6.4), (2.4, 21.0, 10.6), k), PALM), lambda k: (mix((3.6, 17.6, 6.4), (-2.4, 21.0, 10.6), k), PALM), fighting, twist=18)
+    return st
+
+
+@exercise("dodge", ticks=24, steps=24)
+def _(p):
+    a = 2 * math.pi * p
+    s = math.sin(a)
+    return Step((4.6 * s, 9.2 - 1.8 * abs(s), -0.5), torso=(14, 0, 24 * s), waist=5, head=(-8, 0, -16 * s), rh=dict(rot=(-74, -8, 6), bend=100), lh=dict(rot=(-74, 8, -6), bend=100),
+                rf=((-5.4, 0, -1.5), SOLE), lf=((5.4, 0, 1.5), SOLE), knees=(-8, 6, 9))
+
+
+@exercise("sit", ticks=60, steps=12)
+def _(p):
+    b = 0.8 * math.sin(2 * math.pi * p)
+    return Step((0, 2.6, 0), torso=(4 + b, 0, 0), waist=4, head=(10, 0, 0), rh=dict(rot=(-34, -14, 2), bend=36), lh=dict(rot=(-34, 14, -2), bend=36),
+                rf=dict(rot=(-88, 44, 0), bend=112), lf=dict(rot=(-88, -44, 0), bend=112))
+
+
+@exercise("armwrestle", ticks=40, steps=20)
+def _(p):
+    """Phase 0 losing (the back of the hand goes down), 0.5 even, 1 won."""
+    w = mix(-1.0, 1.0, p)
+    return Step((0, 6.4, -5.0), torso=(26, 0, -10 * w), waist=6, head=(-6, 0, 8 * w), rh=((-1.6 - 5.0 * w, mix(20.4, 16.8, abs(w)), 9.4), PALM), elbows=(-6, 10, 9),
+                lh=((6.4, 14.4, 6.0), PALM), rf=((-4.4, 0, -4), SOLE), lf=((4.4, 0, 0), SOLE), knees=(-6, 7, 9))
+
+
+# ------------------------------------------------------------------ once: played by time, not by phase
+
+@exercise("strain", ticks=24, steps=24, loop=False, extra=(((130, 126, 120), (-6, 0, 3), (6, 10, 13)),))
+def _(p):
+    k = math.sin(math.pi * min(1, p * 1.15)) if p < 0.87 else 0
+    shake = 0.35 * math.sin(p * 90) * k
+    return Step((0, mix(11.1, 7.4, k), -4.8 * k), torso=(mix(0, 58, k) + 3 * shake, 0, shake * 3), waist=8 * k, head=(-30 * k, shake * 5, 0),
+                rh=(mix((-6.2, 12.2, 0.6), (-5.4, 4.4 + shake, 5.4), k), PALM), lh=(mix((6.2, 12.2, 0.6), (5.4, 4.4 + shake, 5.4), k), PALM),
+                rf=((-3.8, 0, 0), SOLE), lf=((3.8, 0, 0), SOLE), elbows=(-9, 12, 0), knees=(-7, 6, 9))
+
+
+@exercise("hurl", ticks=14, steps=14, loop=False)
+def _(p):
+    back = math.sin(math.pi * min(1, p / 0.45)) if p < 0.45 else 0
+    out = 0 if p < 0.3 else min(1, (p - 0.3) / 0.25)
+    end = 0 if p < 0.7 else (p - 0.7) / 0.3
+    y, z = mix(29.4, 17.5, out), mix(0.2, 11.0, out) - 3.4 * back * (1 - out)
+    y, z = mix(y, 12.4, end), mix(z, 1.0, end)
+    return Step((0, 10.4 + 0.7 * end, 2.6 * out * (1 - end) - 1.4 * back), torso=(mix(-20 * back, 30, out) * (1 - end), 0, 0), waist=6 * out * (1 - end), head=(-10 * out * (1 - end), 0, 0),
+                **held(y, z, 5.6), elbows=(-11, 18, 2), rf=((-3.4, 0, -4.6 * (1 - end)), SOLE), lf=((3.4, 0, 5.0 * (1 - end)), SOLE), knees=(-5, 6, 9))
+
+
+@exercise("tear", ticks=20, steps=20, loop=False)
+def _(p):
+    k = math.sin(math.pi * 0.5 * min(1, p / 0.3)) if p < 0.55 else max(0, 1 - (p - 0.55) / 0.3)
+    pull = 0 if p < 0.4 else min(1, (p - 0.4) / 0.3)
+    shake = 0.4 * math.sin(p * 110) if 0.2 < p < 0.55 else 0
+    return Step((0, mix(11.1, 6.6, k), -5.0 * k), torso=(mix(0, 62, k) - 14 * pull * (1 - k), 0, shake * 3), waist=8 * k, head=(-26 * k, 0, 0),
+                rh=(mix((-6.2, 12.2, 0.6), (-5.0, 2.6 + shake, 6.6), k), PALM), lh=(mix((6.2, 12.2, 0.6), (5.0, 2.6 + shake, 6.6), k), PALM),
+                rf=((-4.4, 0, 0), SOLE), lf=((4.4, 0, 0), SOLE), elbows=(-9, 12, 0), knees=(-7, 6, 9))
+
+
+@exercise("drop_weights", ticks=18, steps=18, loop=False)
+def _(p):
+    k = math.sin(math.pi * p) ** 0.6 if 0 < p < 1 else 0
+    return Step((0, 11.1, 0), torso=(-6 * k, 0, 0), head=(10 * k, 0, 0), rh=dict(rot=(8 * k, 0, 6 + 34 * k), bend=6), lh=dict(rot=(8 * k, 0, -6 - 34 * k), bend=6),
+                rf=((-2.2 - 1.6 * k, 0, 0), SOLE), lf=((2.2 + 1.6 * k, 0, 0), SOLE))
+
+
 def main():
     args = sys.argv[1:]
     out = None
@@ -352,12 +525,16 @@ def main():
         if args and not any(a in name for a in args):
             continue
         a = bake("gym_" + name, f, **{k: v for k, v in kw.items() if k in ("ticks", "steps", "near", "loop", "worst")})
+        if "only" in kw:
+            for _, pose in a.frames:
+                for bone in [b for b in pose.bones if b not in kw["only"]]:
+                    del pose.bones[bone]
         a.yaw = kw.get("yaw", 60)
         a.extra = kw.get("extra", ())
         a.write()
         done.append(a)
     if out:
-        sheet(done, out)
+        sheet([a for a in done if "body" in a.frames[0][1].bones], out)
     print(len(done), "exercises")
 
 

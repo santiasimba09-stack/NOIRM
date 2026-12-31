@@ -60,6 +60,9 @@ public final class Wearables {
 
     /** The place an item belongs in, or null if it can't be worn. */
     public static WearSlot place(ItemStack stack) {
+        if (stack.getItem() instanceof com.noirm.workout.Weights.WeightsItem) {
+            return WearSlot.WEIGHTS;
+        }
         Wardrobe.Look look = look(stack);
         if (look != null) {
             return look.slot();
@@ -177,7 +180,7 @@ public final class Wearables {
             WardrobeData data = of(player);
             if (data != null) {
                 for (WearSlot slot : WearSlot.OURS) {
-                    if (!data.get(slot).isEmpty() && Carry.way(data.get(slot)) == null) {
+                    if (slot != WearSlot.WEIGHTS && !data.get(slot).isEmpty() && Carry.way(data.get(slot)) == null) {
                         out.add(data.get(slot));
                     }
                 }

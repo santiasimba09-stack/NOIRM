@@ -28,6 +28,10 @@ public final class GymView {
         public float phase, phaseBefore, rate;
         /** 0 fresh to 1 the last one that goes: they shake. */
         public float effort;
+        /** It goes no further than this (0.5 the bottom, 1 the top) until told, or on and on when below 0. */
+        public float stop = -1f;
+        /** Where the body faces while they train, or NaN: wherever they look. */
+        public float facing = Float.NaN;
         private float weight, weightBefore;
         private boolean leaving;
 
@@ -54,6 +58,10 @@ public final class GymView {
     }
 
     /** {@code entity} starts (or goes on with) an exercise. */
+    public static Shown byId(int entity) {
+        return SHOWN.get(entity);
+    }
+
     public static Shown begin(int entity, Exercise exercise, String lift, float kilos) {
         Shown s = SHOWN.get(entity);
         if (s == null) {
@@ -69,6 +77,8 @@ public final class GymView {
         s.leaving = false;
         s.rate = 0f;
         s.effort = 0f;
+        s.stop = -1f;
+        s.facing = Float.NaN;
         return s;
     }
 
@@ -77,6 +87,19 @@ public final class GymView {
         if (s != null) {
             s.leaving = true;
         }
+    }
+
+    /** Down to the bottom, or up again, at {@code rate} of a repetition each tick. */
+    public static void move(int entity, boolean down, float rate) {
+        Shown s = SHOWN.get(entity);
+        if (s == null) {
+            return;
+        }
+        if (down && s.phase >= 0.999f) {
+            s.phase = s.phaseBefore = 0f;
+        }
+        s.stop = down ? 0.5f : 1f;
+        s.rate = rate;
     }
 
     public static void clear() {
@@ -91,12 +114,17 @@ public final class GymView {
             Shown s = e.getValue();
             s.weightBefore = s.weight;
             if (!s.leaving && Minecraft.getInstance().level != null && Minecraft.getInstance().level.getEntity(e.getKey()) instanceof LivingEntity body) {
-                body.yBodyRot = Mth.rotLerp(0.35f, body.yBodyRot, body.getYRot()); // the whole body faces where they train
+                if (!s.exercise.group().equals("carry")) {
+                    body.yBodyRot = Mth.rotLerp(0.35f, body.yBodyRot, Float.isNaN(s.facing) ? body.getYRot() : s.facing); // the whole body faces where they train
+                }
             }
             s.weight = Mth.clamp(s.weight + (s.leaving ? -1f : 1f) / FADE, 0f, 1f);
             s.phaseBefore = s.phase;
             s.phase += s.rate;
-            if (s.phase >= 1f && s.phaseBefore >= 1f) {
+            if (s.stop >= 0f && s.phaseBefore <= s.stop && s.phase > s.stop) {
+                s.phase = s.stop;
+            }
+            if (s.stop < 0f && s.phase >= 1f && s.phaseBefore >= 1f) {
                 s.phase -= 1f;
                 s.phaseBefore -= 1f;
             }

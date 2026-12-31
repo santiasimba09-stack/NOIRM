@@ -13,8 +13,15 @@ import net.minecraft.world.item.context.UseOnContext;
 
 /** Places a {@link TrainingDummy} on the clicked block, facing whoever placed it. */
 public class TrainingDummyItem extends Item {
+    private final TrainingDummy.Stuff stuff;
+
     public TrainingDummyItem(Properties properties) {
+        this(TrainingDummy.Stuff.STRAW, properties);
+    }
+
+    public TrainingDummyItem(TrainingDummy.Stuff stuff, Properties properties) {
         super(properties);
+        this.stuff = stuff;
     }
 
     @Override
@@ -30,6 +37,7 @@ public class TrainingDummyItem extends Item {
         float yaw = context.getPlayer() == null ? 0f : Mth.wrapDegrees(context.getPlayer().getYRot() + 180f);
         yaw = Math.round(yaw / 45f) * 45f;
         dummy.moveTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, yaw, 0f);
+        dummy.madeOf(stuff);
         dummy.setYHeadRot(yaw);
         dummy.setYBodyRot(yaw);
         level.addFreshEntity(dummy);

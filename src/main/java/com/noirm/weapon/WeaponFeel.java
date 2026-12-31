@@ -130,7 +130,8 @@ public final class WeaponFeel {
             return 0f;
         }
         if (moveset == null) {
-            return gloves(attacker) ? least(attacker, target, moveDamage, EDGE_GLOVES) : 0f;
+            float fist = com.noirm.workout.Posts.fist(attacker); // hands hardened on wood and stone
+            return Math.max(gloves(attacker) ? least(attacker, target, moveDamage, Math.max(EDGE_GLOVES, fist + 0.1f)) : 0f, fist > 0f ? least(attacker, target, moveDamage, fist) : 0f);
         }
         var attack = attacker.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE);
         float bonus = attack == null ? 0f : (float) Math.max(0, attack.getValue() - attack.getBaseValue());

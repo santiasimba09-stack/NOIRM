@@ -1,0 +1,159 @@
+"""What the screen shows while you train: brush numbers, the ink ring that closes, the little ink figure whose tired parts darken, and a picture for every exercise.
+
+    python3 tools/uigen/gen_gym_ui.py [out folder]
+
+Writes textures/gui/gym/{digits,ring,figure,moves}.png (and moves.json: which cell is which exercise). client/workout/GymHud and GymWheel draw them.
+"""
+import json
+import math
+import os
+import random
+import sys
+
+from PIL import Image, ImageChops, ImageDraw, ImageFilter
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+sys.path.insert(0, os.path.join(HERE, "../animgen"))
+from gen_creator_ui import Piece  # noqa: E402
+
+OUT = os.path.join(HERE, "../../src/main/resources/assets/noirm/textures/gui/gym")
+
+# each digit as strokes on a field 0..1 across and down
+DIGITS = {
+    "0": [[(.52, .10), (.24, .24), (.15, .56), (.34, .90), (.66, .88), (.86, .54), (.74, .20), (.44, .12)]],
+    "1": [[(.30, .26), (.52, .10), (.51, .50), (.50, .92)]],
+    "2": [[(.20, .28), (.44, .10), (.74, .22), (.66, .48), (.38, .72), (.18, .88)], [(.18, .87), (.52, .82), (.86, .88)]],
+    "3": [[(.22, .18), (.56, .10), (.74, .28), (.44, .46)], [(.42, .46), (.80, .60), (.70, .86), (.38, .92), (.17, .80)]],
+    "4": [[(.58, .08), (.36, .36), (.13, .64), (.50, .62), (.88, .60)], [(.64, .34), (.62, .64), (.60, .94)]],
+    "5": [[(.34, .14), (.29, .46), (.58, .44), (.80, .64), (.62, .90), (.20, .86)], [(.33, .14), (.58, .13), (.82, .10)]],
+    "6": [[(.68, .08), (.36, .32), (.18, .64), (.36, .91), (.70, .84), (.76, .60), (.50, .52), (.24, .68)]],
+    "7": [[(.15, .17), (.50, .15), (.84, .12), (.62, .46), (.44, .92)]],
+    "8": [[(.70, .18), (.40, .10), (.24, .28), (.52, .48), (.80, .70), (.56, .92), (.22, .80), (.36, .56), (.70, .34), (.68, .18)]],
+    "9": [[(.74, .28), (.46, .12), (.22, .32), (.44, .52), (.74, .38), (.75, .28), (.70, .60), (.50, .93)]],
+}
+
+
+def dry(piece, seed, much):
+    """Bristle lines and specks: white scratches cut out of the ink."""
+    r = random.Random(seed)
+    w, h = piece.im.size
+    d = ImageDraw.Draw(piece.im)
+    for _ in range(much):
+        x, y, a, n = r.uniform(0, w), r.uniform(h * .2, h), r.uniform(-.5, .5) + math.pi / 2, r.uniform(.04, .16) * h
+        d.line([(x, y), (x + math.cos(a) * n, y + math.sin(a) * n)], fill=(0, 0, 0, 0), width=r.choice((3, 4, 6)))
+
+
+def digits():
+    w, h = 22, 28
+    out = Image.new("RGBA", (w * 3 * 10, h * 3))
+    for i, strokes in DIGITS.items():
+        p = Piece(w, h)
+        for k, s in enumerate(strokes):
+            p.stroke([(1.5 + x * (w - 3), 1.5 + y * (h - 3)) for x, y in s], 5.2, "#ffffff", ends=(.55, .12))
+        dry(p, 40 + int(i), 9)
+        out.alpha_composite(p.done(), (int(i) * w * 3, 0))
+    return out
+
+
+def ring():
+    """Two cells: the resting ring, thick, drawn in one pull of the brush; and the thin one that closes on it."""
+    n = 64
+    out = Image.new("RGBA", (n * 3 * 2, n * 3))
+    p = Piece(n, n)
+    pts = [(32 + 24 * math.cos(-1.2 + i / 60 * 6.75) * (1 + .012 * math.sin(i * .9)), 32 + 24 * math.sin(-1.2 + i / 60 * 6.75)) for i in range(61)]
+    p.stroke(pts, 4.6, "#ffffff", ends=(.5, .05), smooth=False)
+    dry(p, 5, 26)
+    out.alpha_composite(p.done(), (0, 0))
+    p = Piece(n, n)
+    pts = [(32 + 28 * math.cos(i / 90 * 2 * math.pi), 32 + 28 * math.sin(i / 90 * 2 * math.pi)) for i in range(92)]
+    p.stroke(pts, 1.5, "#ffffff", ends=(1, 1), smooth=False)
+    out.alpha_composite(p.done(), (n * 3, 0))
+    return out
+
+
+def figure():
+    """Five cells of a standing body in brush strokes: head and outline, arms, legs, core, lungs."""
+    w, h = 26, 40
+    cells = [Piece(w, h) for _ in range(5)]
+    base, arms, legs, core, lungs = cells
+    base.disc(13, 5.4, 3.6, "#ffffff", 4)
+    for s in (-1, 1):
+        arms.stroke([(13 + s * 5.0, 11.6), (13 + s * 7.8, 17.0), (13 + s * 9.0, 24.4)], 3.8, "#ffffff", ends=(.8, .35))
+        legs.stroke([(13 + s * 2.4, 23.6), (13 + s * 3.6, 30.6), (13 + s * 4.2, 38.4)], 4.6, "#ffffff", ends=(.8, .4))
+        lungs.stroke([(13 + s * 2.3, 10.6), (13 + s * 3.1, 13.0), (13 + s * 2.6, 15.8)], 4.0, "#ffffff", ends=(.6, .6))
+    core.stroke([(13, 16.6), (13, 19.6), (13, 22.8)], 7.4, "#ffffff", ends=(.8, .8))
+    out = Image.new("RGBA", (w * 3 * 5, h * 3))
+    for i, c in enumerate(cells):
+        dry(c, 60 + i, 3)
+        out.alpha_composite(c.done(), (i * w * 3, 0))
+    return out
+
+
+# which moment of the movement tells what it is, and from where it is seen
+MOMENT = {"pushup": .32, "pushup_one": .3, "plank": 0, "situp": .22, "squat": .5, "handstand": .1, "handstand_one": .1, "burpee": .1, "jumprope": .25, "press": .08, "press_one": 0,
+          "deadlift": .4, "front_squat": .4, "back_squat": .4, "row": .3, "curl": .5, "hammer": .5, "pullup": .1, "crawl": .2, "breaststroke": .3, "butterfly": .3, "backstroke": .2,
+          "tread": .2, "stance": 0, "stretch": .25, "balance": .25, "post": .2, "wooden_man": .2, "dodge": .25, "climb": .3, "climb_one": .3, "carry": 0, "handwalk": .2, "run": 0}
+VIEW = {"balance": 20, "stance": 30, "dodge": 10, "press": 40, "press_one": 25, "jumprope": 25, "breaststroke": 50, "tread": 25, "back_squat": 40, "climb": 125, "climb_one": 125, "carry": 40}
+STONE = {"press": ((-5, 28, -4), (5, 37, 5)), "press_one": ((-9, 28, -3), (-2, 35, 4)), "deadlift": ((-5, 0, 2), (5, 9, 11)), "front_squat": ((-5, 9, 4), (5, 18, 12)),
+         "row": ((-5, 3, 2), (5, 11, 10)), "curl": ((-4, 17, 5), (4, 24, 12)), "back_squat": ((-15, 16, -6), (15, 20, -2)), "carry": ((-6, 28, -5), (6, 38, 6)),
+         "hammer": ((-3, 24, -14), (3, 30, -6)), "pullup": ((-14, 38, -1), (14, 40, 1)), "post": ((-2, 0, 13), (2, 26, 16)), "wooden_man": ((-3, 0, 11), (3, 28, 16)),
+         "climb": ((-10, 0, 7), (10, 34, 10)), "climb_one": ((-10, 0, 7), (10, 34, 10)), "balance": ((-2, -9, -2), (3, 0, 3))}
+
+
+def moves():
+    import gen_gym
+    import gym
+    from gen_gym import ALL, Step
+    ALL["run"] = (lambda p: Step((0, 11.4, 0), torso=(22, 0, 0), waist=4, head=(-16, 0, 0), rh=dict(rot=(-70, 0, 6), bend=96), lh=dict(rot=(46, 0, -6), bend=84),
+                                 rf=dict(rot=(46, 0, 0), bend=74), lf=dict(rot=(-58, 0, 0), bend=46)), {})
+    n, across = 96, 8
+    names = [k for k in MOMENT if k in ALL]
+    out = Image.new("RGBA", (n * across, n * ((len(names) + across - 1) // across)))
+    where = {}
+    for i, name in enumerate(names):
+        f, kw = ALL[name]
+        # a cheap single pose: solve only that moment
+        anim = gym.bake("tmp", lambda p, f=f, name=name: f(MOMENT[name]), ticks=4, steps=1, loop=False)
+        big = Image.new("RGB", (n * 4, n * 4), (255, 255, 255))
+        flat = gym.draw
+        stone = [((120, 120, 120),) + STONE[name]] if name in STONE else []
+        flat(big, anim.frames[0][1], n * 2, n * 3.25, n * 4 / 56, VIEW.get(name, 62), extra=stone)
+        # the floor away, the tones to three greys, an ink line round it
+        px = big.load()
+        mask = Image.new("L", big.size, 0)
+        mp = mask.load()
+        for y in range(big.size[1]):
+            for x in range(big.size[0]):
+                c = px[x, y]
+                if c not in ((255, 255, 255), (232, 228, 216), (200, 194, 180)):
+                    mp[x, y] = 255
+        grey = big.convert("L").point(lambda v: 60 if v < 70 else 150 if v < 118 else 205 if v < 165 else 250)
+        edge = mask.filter(ImageFilter.MaxFilter(9))
+        icon = Image.merge("RGBA", (grey, grey, grey, mask))
+        ink = Image.new("RGBA", big.size, (20, 14, 14, 0))
+        ink.putalpha(edge)
+        ink.alpha_composite(icon)
+        box = edge.getbbox()
+        cut = ink.crop(box)
+        k = min((n - 8) * 4 / cut.size[0], (n - 8) * 4 / cut.size[1], 1.35)
+        cut = cut.resize((max(1, int(cut.size[0] * k / 4)), max(1, int(cut.size[1] * k / 4))), Image.LANCZOS)
+        cx, cy = (i % across) * n, (i // across) * n
+        out.alpha_composite(cut, (cx + (n - cut.size[0]) // 2, cy + (n - cut.size[1]) // 2))
+        where[name] = i
+    return out, where
+
+
+def main():
+    out = sys.argv[1] if len(sys.argv) > 1 else OUT
+    os.makedirs(out, exist_ok=True)
+    digits().save(os.path.join(out, "digits.png"))
+    ring().save(os.path.join(out, "ring.png"))
+    figure().save(os.path.join(out, "figure.png"))
+    im, where = moves()
+    im.save(os.path.join(out, "moves.png"))
+    json.dump(dict(cell=96, across=8, cells=where), open(os.path.join(out, "moves.json"), "w"), indent=1)
+
+
+if __name__ == "__main__":
+    main()

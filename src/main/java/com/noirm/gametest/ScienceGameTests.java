@@ -36,7 +36,6 @@ import com.noirm.science.TrainingDart;
 import com.noirm.science.TrainingGear;
 import com.noirm.training.Supplementary;
 import com.noirm.training.TrainingSystem;
-import com.noirm.training.WeightedTraining;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -327,7 +326,7 @@ public final class ScienceGameTests {
         float body = TrainingGear.suitMultiplier(p, TrainingSystem.Stat.TAIJUTSU);
         helper.assertTrue(Math.abs(body - 1.6f) < 1e-4, "level 5: × 1.6, got " + body);
         helper.assertTrue(TrainingGear.suitMultiplier(p, TrainingSystem.Stat.RESERVES) == 1f, "not Reserves");
-        helper.assertTrue(Math.abs(WeightedTraining.xpMultiplier(p, TrainingSystem.Stat.SPEED) - 1.6f) < 1e-4, "the training XP uses it");
+        helper.assertTrue(Math.abs(com.noirm.workout.Weights.teaches(p, TrainingSystem.Stat.SPEED) - 1.6f) < 1e-4, "the training XP uses it");
         double speed = p.getAttributeValue(Attributes.MOVEMENT_SPEED);
         TrainingGear.tick(p, d);
         helper.assertTrue(p.getAttributeValue(Attributes.MOVEMENT_SPEED) < speed * 0.8, "25% slower");

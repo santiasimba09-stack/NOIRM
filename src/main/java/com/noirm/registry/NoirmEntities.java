@@ -40,6 +40,14 @@ public final class NoirmEntities {
                     .clientTrackingRange(10)
                     .build(Noirm.id("training_dummy").toString()));
 
+    /** A stone, a log, a bar with stone discs: something heavy to train with ({@code workout/LiftEntity}). */
+    public static final RegistryObject<EntityType<com.noirm.workout.LiftEntity>> LIFT = ENTITY_TYPES.register("lift",
+            () -> EntityType.Builder.<com.noirm.workout.LiftEntity>of(com.noirm.workout.LiftEntity::new, MobCategory.MISC)
+                    .sized(0.6f, 0.6f)
+                    .clientTrackingRange(8)
+                    .updateInterval(2)
+                    .build(Noirm.id("lift").toString()));
+
     /** Base size of a one-tailed beast; more tails scale it up (see {@link TailedBeast#scaleFor}). */
     public static final RegistryObject<EntityType<TailedBeast>> TAILED_BEAST = ENTITY_TYPES.register("tailed_beast",
             () -> EntityType.Builder.of(TailedBeast::new, MobCategory.MONSTER)

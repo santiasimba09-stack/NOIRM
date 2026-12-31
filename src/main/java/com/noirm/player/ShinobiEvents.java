@@ -59,7 +59,6 @@ public final class ShinobiEvents {
             }
             TrainingSystem.tick(player, data);
             com.noirm.training.CloneTraining.tick(player, data);
-            com.noirm.training.WeightedTraining.tick(player, data);
             com.noirm.training.ChakraDrills.tick(player, data);
             if (data.consumeDirty()) {
                 NoirmNetwork.sendToPlayer(player, SyncShinobiDataPacket.of(data));
