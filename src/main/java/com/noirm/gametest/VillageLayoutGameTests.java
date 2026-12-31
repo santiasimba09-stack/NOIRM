@@ -299,7 +299,7 @@ public final class VillageLayoutGameTests {
 
         // The people.
         Map<Role, Long> people = plan.spawns.stream().collect(Collectors.groupingBy(VillagePlan.Spawn::role, Collectors.counting()));
-        helper.assertTrue(plan.spawns.size() <= 145, name + ": at most ~140 residents: " + plan.spawns.size());
+        helper.assertTrue(plan.spawns.stream().filter(s -> s.role() != Role.DUMMY && s.role() != Role.LIFT).count() <= 145, name + ": at most ~140 residents: " + plan.spawns.size());
         helper.assertTrue(plan.spawns.stream().anyMatch(s -> s.role() == Role.KAGE && s.x() == plan.towerX && s.z() == plan.towerZ
                 && s.y() == VillageBuilder.TOWER_HEIGHT + 1), name + ": the Kage in the tower");
         helper.assertTrue(people.getOrDefault(Role.GUARD, 0L) >= 2L * plan.gates.size() + 2, name + ": guards " + people);

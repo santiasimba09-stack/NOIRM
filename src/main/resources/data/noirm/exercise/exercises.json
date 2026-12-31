@@ -32,5 +32,6 @@
   "climb_one": {"group": "climb", "kind": "stroke", "pace": 28, "mult": 1.15, "body": 0.95, "load": "none", "stamina": 3.0, "train": {"strength": 0.9, "stamina": 0.35, "willpower": 0.3}, "parts": {"arms": 0.75, "core": 0.25}, "need": {"arms": 40}},
   "carry": {"group": "carry", "kind": "hold", "pace": 24, "mult": 1.8, "body": 0, "load": "two", "stamina": 0, "train": {"strength": 0.4}, "parts": {"legs": 0.5, "core": 0.35, "arms": 0.15}},
   "run": {"group": "run", "kind": "stroke", "pace": 20, "mult": 1, "body": 0, "load": "none", "stamina": 0, "train": {"speed": 0.5, "stamina": 0.5}, "parts": {"legs": 0.55, "lungs": 0.45}},
-  "handwalk": {"group": "run", "kind": "stroke", "pace": 20, "mult": 1, "body": 0, "load": "none", "stamina": 0, "train": {"speed": 0.2, "stamina": 0.4, "strength": 0.5}, "parts": {"arms": 0.6, "core": 0.2, "lungs": 0.2}, "need": {"arms": 40}}
+  "handwalk": {"group": "run", "kind": "stroke", "pace": 20, "mult": 1, "body": 0, "load": "none", "stamina": 0, "train": {"speed": 0.2, "stamina": 0.4, "strength": 0.5}, "parts": {"arms": 0.6, "core": 0.2, "lungs": 0.2}, "need": {"arms": 40}},
+  "soak": {"group": "none", "kind": "hold", "pace": 80, "mult": 9, "body": 0, "load": "none", "stamina": 0, "train": {}, "parts": {"core": 1.0}}
 }

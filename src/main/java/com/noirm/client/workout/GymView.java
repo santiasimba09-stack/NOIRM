@@ -35,6 +35,8 @@ public final class GymView {
         private float turned = Float.NaN;
         private float weight, weightBefore;
         private boolean leaving;
+        /** Goes on by itself until nobody tells us any more: ticks left, or -1. */
+        private int told = -1;
 
         public float phase(float partial) {
             return Mth.lerp(partial, phaseBefore, phase);
@@ -80,7 +82,21 @@ public final class GymView {
         s.effort = 0f;
         s.stop = -1f;
         s.facing = Float.NaN;
+        s.told = -1;
         return s;
+    }
+
+    /** On and on by the world's clock at {@code rate} (0: not so): everybody who does the same moves as one. */
+    static void loops(Shown s, float rate) {
+        if (rate <= 0f || Minecraft.getInstance().level == null) {
+            return;
+        }
+        s.rate = rate;
+        s.told = 90;
+        float phase = (float) (Minecraft.getInstance().level.getGameTime() * (double) rate % 1.0);
+        if (Math.abs(Mth.wrapDegrees((phase - s.phase) * 360f)) > 20f) {
+            s.phase = s.phaseBefore = phase;
+        }
     }
 
     public static void end(int entity) {
@@ -114,6 +130,9 @@ public final class GymView {
         SHOWN.entrySet().removeIf(e -> {
             Shown s = e.getValue();
             s.weightBefore = s.weight;
+            if (s.told > 0 && --s.told == 0) {
+                s.leaving = true;
+            }
             if (!s.leaving && Minecraft.getInstance().level != null && Minecraft.getInstance().level.getEntity(e.getKey()) instanceof LivingEntity body) {
                 if (!s.exercise.group().equals("carry")) {
                     // the whole body faces where they train, whatever the eyes look at

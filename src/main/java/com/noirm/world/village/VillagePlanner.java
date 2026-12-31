@@ -580,8 +580,7 @@ final class VillagePlanner {
             add(Spawn.at(Role.GUARD, post.cx(), 0, post.cz(), 3));
         }
         if (ground != null) {
-            add(Spawn.at(Role.TRAINEE, ground.cx(), 0, ground.cz(), 6));
-            add(Spawn.at(Role.DUMMY, ground.cx() + 2, 0, ground.z1() + 4, 0));
+            yardPeople(ground, 3);
         }
         add(Spawn.at(Role.NINJA, 0, 0, 10, 30));
         shopkeepers(8);
@@ -1921,12 +1920,9 @@ final class VillagePlanner {
         }
         patrols(6, fan);
         runners(8);
+        int grounds = 0;
         for (Lot ground : lots(LotType.TRAINING_GROUND)) {
-            for (int i = 0; i < 3; i++) {
-                add(Spawn.at(Role.TRAINEE, ground.cx() - 4 + i * 4, 0, ground.cz() + 2, 8));
-            }
-            add(Spawn.at(Role.DUMMY, ground.cx() + 1, 0, ground.cz() - 4, 0));
-            add(Spawn.at(Role.DUMMY, ground.cx() - 3, 0, ground.cz() - 4, 0));
+            yardPeople(ground, grounds++ == 0 ? 5 : 4);
         }
         // The Leaf's taijutsu master trains at its first training ground (see data/noirm/masters/).
         Lot dojo = plan.first(LotType.TRAINING_GROUND);
@@ -2130,7 +2126,7 @@ final class VillagePlanner {
     private void animals(int maxCats, int maxChickens, int maxKoi, int budget) {
         List<Lot> houses = lots(LotType.HOUSE);
         int cats = Math.min(maxCats, Math.max(1, houses.size() / 8));
-        for (int i = 0; i < cats && plan.spawns.size() < budget && !houses.isEmpty(); i++) {
+        for (int i = 0; i < cats && people() < budget && !houses.isEmpty(); i++) {
             Lot home = houses.get((int) ((long) i * houses.size() / cats + rnd.nextInt(Math.max(1, houses.size() / cats))) % houses.size());
             Direction f = home.facing();
             int x = f.getStepX() > 0 ? home.x2() : f.getStepX() < 0 ? home.x1() : home.cx() + 1;
@@ -2139,14 +2135,14 @@ final class VillagePlanner {
         }
         int chickens = 0;
         for (Lot yard : lots(LotType.YARD)) {
-            if (chickens >= maxChickens || plan.spawns.size() >= budget) {
+            if (chickens >= maxChickens || people() >= budget) {
                 break;
             }
             if (yard.style() != 0 || ring(yard.cx(), yard.cz()) == 2 && plan.kind == VillageKind.CAPITAL) {
                 continue;
             }
             int hens = Math.min(2 + rnd.nextInt(3), maxChickens - chickens);
-            for (int k = 0; k < hens && plan.spawns.size() < budget; k++) {
+            for (int k = 0; k < hens && people() < budget; k++) {
                 add(Spawn.at(Role.CHICKEN, yard.cx() + (k % 2), 0, yard.cz() + k / 2, 3));
                 chickens++;
             }
@@ -2155,16 +2151,16 @@ final class VillagePlanner {
         for (Lot compound : maxKoi > 0 ? lots(LotType.CLAN_COMPOUND) : List.<Lot>of()) {
             int[] at = ClanCompounds.pond(palette, compound.style(), frameW(compound), frameD(compound));
             int[] pond = framePoint(compound, at[0], at[1]);
-            for (int k = 0; k < 2 && koi < maxKoi && plan.spawns.size() < budget; k++, koi++) {
+            for (int k = 0; k < 2 && koi < maxKoi && people() < budget; k++, koi++) {
                 add(Spawn.at(Role.KOI, pond[0] + k, -1, pond[1], 3));
             }
         }
         for (Lot yard : lots(LotType.YARD)) {
-            if (koi >= maxKoi || plan.spawns.size() >= budget) {
+            if (koi >= maxKoi || people() >= budget) {
                 break;
             }
             if (yard.style() == 4) {
-                for (int k = 0; k < 2 && koi < maxKoi && plan.spawns.size() < budget; k++, koi++) {
+                for (int k = 0; k < 2 && koi < maxKoi && people() < budget; k++, koi++) {
                     add(Spawn.at(Role.KOI, yard.cx(), -1, yard.cz(), 2));
                 }
             }
@@ -2205,6 +2201,46 @@ final class VillagePlanner {
         int x = f.getStepX() > 0 ? lot.x2() + 2 : f.getStepX() < 0 ? lot.x1() - 2 : lot.cx();
         int z = f.getStepZ() > 0 ? lot.z2() + 2 : f.getStepZ() < 0 ? lot.z1() - 2 : lot.cz();
         return new int[] {x, z};
+    }
+
+    /** Everybody who lives and moves here (posts and stones don't). */
+    private long people() {
+        return plan.spawns.stream().filter(s -> s.role() != Role.DUMMY && s.role() != Role.LIFT).count();
+    }
+
+    /**
+     * The people and the things of a training ground (its blocks: {@link Landmarks#trainingGround}): {@code ninjas} who drill together, know the middle of the field and the track
+     * round it, the loud owner of the hall, posts, and stones for everybody.
+     */
+    private void yardPeople(Lot ground, int ninjas) {
+        boolean big = frameW(ground) >= 36;
+        int[][] track = big ? new int[][] {{27, 20}, {15, 12}, {39, 12}, {39, 28}, {15, 28}} : new int[][] {{13, 12}, {7, 6}, {19, 6}, {19, 18}, {7, 18}};
+        List<int[]> route = new ArrayList<>();
+        for (int[] at : track) {
+            int[] p = framePoint(ground, at[0], at[1]);
+            route.add(new int[] {p[0], 0, p[1]});
+        }
+        for (int i = 0; i < ninjas; i++) {
+            int[] p = framePoint(ground, track[0][0] - 4 + 4 * (i % 3), track[0][1] + 3 * (i / 3));
+            add(new Spawn(Role.TRAINEE, p[0], 0, p[1], route.get(0)[0], 0, route.get(0)[2], big ? 26 : 15, p[0], p[1], 0, route));
+        }
+        int[] hall = big ? framePoint(ground, 8, 7) : framePoint(ground, 4, 17);
+        add(new Spawn(Role.MERCHANT, hall[0], 0, hall[1], hall[0], 0, hall[1], 3, hall[0], hall[1], 7, List.of()));
+        // u, v, which stuff
+        int[][] posts = big ? ground.style() == 1
+                ? new int[][] {{18, 14, 1}, {22, 14, 4}, {26, 14, 2}, {30, 14, 5}, {34, 14, 0}, {17, 3, 7}, {20, 3, 7}}
+                : new int[][] {{18, 14, 1}, {22, 14, 4}, {26, 14, 3}, {30, 14, 5}, {34, 14, 0}, {17, 3, 7}, {20, 3, 7}, {25, 6, 6}}
+                : new int[][] {{4, 3, 1}, {8, 3, 4}, {12, 3, 0}, {17, 3, 7}};
+        for (int[] at : posts) {
+            int[] p = framePoint(ground, at[0], at[1]), to = framePoint(ground, at[0], at[1] + 5);
+            add(new Spawn(Role.DUMMY, p[0], 0, p[1], p[0], 0, p[1], 0, p[0], p[1], at[2], List.of(new int[] {to[0], 0, to[1]})));
+        }
+        int[][] lifts = big ? new int[][] {{3, 15, 2}, {6, 15, 3}, {10, 15, 4}, {4, 19, 5}, {9, 19, 6}, {4, 23, 7}, {9, 23, 1}, {11, 21, 8}, {12, 17, 0}, {4, 5, 9}}
+                : new int[][] {{3, 8, 2}, {3, 11, 4}, {4, 14, 5}};
+        for (int[] at : lifts) {
+            int[] p = framePoint(ground, at[0], at[1]);
+            add(new Spawn(Role.LIFT, p[0], 0, p[1], p[0], 0, p[1], 0, p[0], p[1], at[2], List.of()));
+        }
     }
 
     private void add(Spawn spawn) {

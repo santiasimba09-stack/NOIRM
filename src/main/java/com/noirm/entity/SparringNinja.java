@@ -1041,6 +1041,16 @@ public class SparringNinja extends PathfinderMob implements CombatStats, CombatL
         clearRestriction();
     }
 
+    private com.noirm.workout.NinjaDrills drills;
+
+    /** What they do on a training ground. */
+    public com.noirm.workout.NinjaDrills drills() {
+        if (drills == null) {
+            drills = new com.noirm.workout.NinjaDrills(this);
+        }
+        return drills;
+    }
+
     public String villageRole() {
         return villageRole;
     }

@@ -39,6 +39,8 @@ public final class Body {
     /** Counters that outlive a day: total reps, metres swum, jumps over the plant... */
     final Map<String, Integer> counts = new LinkedHashMap<>();
     final Map<UUID, Integer> partners = new HashMap<>();
+    /** Not kept: seconds in a hot spring, and sitting still there. */
+    int soaking, sits;
     int streak, bestStreak, restDays, wallsBroken, wallsBrokenSpeed, wallsBrokenStamina;
     /** The day (game day) of the last training, and of the last night slept. */
     long lastDay = -1, lastSlept = -1;
@@ -207,6 +209,17 @@ public final class Body {
     }
 
     // ------------------------------------------------------------ change
+
+    /** Warm water: everything aches less, and what is strained heals twice as fast meanwhile. */
+    void eased(float much) {
+        for (int i = 0; i < N; i++) {
+            sore[i] = Math.max(0f, sore[i] - much);
+            tired[i] = Math.max(0f, tired[i] - much);
+            if (strainUntil[i] > 0) {
+                strainUntil[i] -= 6000; // four rounds of it: a whole day
+            }
+        }
+    }
 
     /** Experience for a part, on the same curve as every stat. */
     void addPart(Part part, float amount) {

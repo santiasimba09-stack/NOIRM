@@ -126,6 +126,19 @@ public final class Posts {
         level.broadcastEntityEvent(post, (byte) 2);
     }
 
+    /** A ninja's blow on a post: the sound, the dust, the wobble. */
+    static void struckBy(TrainingDummy post, net.minecraft.world.entity.LivingEntity who) {
+        if (!(post.level() instanceof ServerLevel level)) {
+            return;
+        }
+        Vec3 at = post.position().add(who.position().subtract(post.position()).normalize().scale(0.3)).add(0, 1.2, 0);
+        level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, DUST.get(post.stuff()).defaultBlockState()), at.x, at.y, at.z, 2, 0.08, 0.08, 0.08, 0.05);
+        level.playSound(null, post.blockPosition(), post.stuff() == Stuff.STONE ? SoundEvents.STONE_HIT : post.stuff() == Stuff.STRAW ? SoundEvents.ARMOR_STAND_HIT : SoundEvents.WOOD_HIT,
+                SoundSource.NEUTRAL, 0.5f, 0.8f);
+        post.hurtTime = post.hurtDuration = 6;
+        level.broadcastEntityEvent(post, (byte) 2);
+    }
+
     /** Off the beat: the log takes them along, the wooden man's arm finds their ribs. */
     static void missed(ServerPlayer player, Workouts.Session s) {
         TrainingDummy post = s.post;

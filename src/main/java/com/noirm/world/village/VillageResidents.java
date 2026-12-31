@@ -68,7 +68,13 @@ public final class VillageResidents {
         switch (s.role()) {
             case KAGE -> kage(level, pos, 120 + r.nextFloat() * 80, 120 + r.nextFloat() * 80, plan.palette.kageTitle, plan.palette);
             case GUARD -> resident(level, pos, home, s.radius(), 20 + r.nextFloat() * 15, 20 + r.nextFloat() * 15, "GUARD", null, null, plan.palette);
-            case TRAINEE -> resident(level, pos, home, s.radius(), 12 + r.nextFloat() * 15, 12 + r.nextFloat() * 15, "TRAINEE", null, null);
+            case TRAINEE -> {
+                List<BlockPos> track = new ArrayList<>(); // the middle of the field, then the way round it (workout/NinjaDrills)
+                for (int[] point : s.route()) {
+                    track.add(c.world(point[0], point[1], point[2]));
+                }
+                resident(level, pos, home, s.radius(), 12 + r.nextFloat() * 15, 12 + r.nextFloat() * 15, "TRAINEE", null, track.isEmpty() ? null : track);
+            }
             case NINJA -> resident(level, pos, home, 24, 15 + r.nextFloat() * 15, 15 + r.nextFloat() * 15, "", null, null);
             case CLAN_NINJA, SECOND_CLAN_NINJA -> resident(level, pos, home, s.radius(), 20 + r.nextFloat() * 20, 20 + r.nextFloat() * 20, "",
                     s.role() == VillagePlan.Role.CLAN_NINJA ? plan.compoundClan : plan.secondClan, null);
@@ -89,7 +95,21 @@ public final class VillageResidents {
                 resident(level, pos, home, 128, speed, 18 + r.nextFloat() * 15, s.role().name(), null, route, plan.palette);
             }
             case MERCHANT, CIVILIAN, CHILD, CHIEF -> villager(level, pos, s, home, work, plan.palette);
-            case DUMMY -> dummy(level, pos);
+            case DUMMY -> {
+                TrainingDummy.Stuff stuff = TrainingDummy.Stuff.values()[Math.floorMod(s.shop(), TrainingDummy.Stuff.values().length)];
+                TrainingDummy dummy = dummy(level, pos, stuff);
+                if (dummy != null && !s.route().isEmpty()) { // it looks that way
+                    BlockPos to = c.world(s.route().get(0)[0], 0, s.route().get(0)[2]);
+                    float yaw = (float) Math.toDegrees(Math.atan2(-(to.getX() - pos.getX()), to.getZ() - pos.getZ()));
+                    dummy.moveTo(dummy.getX(), dummy.getY(), dummy.getZ(), yaw, 0f);
+                    dummy.yBodyRot = dummy.yBodyRotO = dummy.yHeadRot = dummy.yHeadRotO = yaw;
+                }
+            }
+            case LIFT -> {
+                Thing thing = LIFTS.get(Math.floorMod(s.shop(), LIFTS.size()));
+                level.addFreshEntity(com.noirm.workout.LiftEntity.make(level.getLevel(), com.noirm.workout.Lift.get(thing.kind()), thing.kilos(),
+                        new net.minecraft.world.phys.Vec3(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5), 90f * r.nextInt(4)).stays());
+            }
             case CAT -> animal(level, net.minecraft.world.entity.EntityType.CAT, pos, s.radius());
             case CHICKEN -> animal(level, net.minecraft.world.entity.EntityType.CHICKEN, pos, s.radius());
             case KOI -> animal(level, net.minecraft.world.entity.EntityType.TROPICAL_FISH, pos, s.radius());
@@ -229,13 +249,23 @@ public final class VillageResidents {
         return place(level, merchant);
     }
 
+    /** What stands in an iron yard. */
+    public record Thing(String kind, float kilos) {}
+
+    public static final List<Thing> LIFTS = List.of(new Thing("lock", 16), new Thing("ring", 30), new Thing("stone", 40), new Thing("stone", 80), new Thing("stone", 140), new Thing("bar", 60),
+            new Thing("bar", 120), new Thing("bar", 240), new Thing("hammer", 12), new Thing("stone", 300));
+
     public static TrainingDummy dummy(ServerLevelAccessor level, BlockPos pos) {
+        return dummy(level, pos, TrainingDummy.Stuff.STRAW);
+    }
+
+    public static TrainingDummy dummy(ServerLevelAccessor level, BlockPos pos, TrainingDummy.Stuff stuff) {
         TrainingDummy dummy = NoirmEntities.TRAINING_DUMMY.get().create(level.getLevel());
         if (dummy == null) {
             return null;
         }
         dummy.moveTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, level.getRandom().nextFloat() * 360f, 0f);
-        return place(level, dummy);
+        return place(level, dummy.madeOf(stuff));
     }
 
     /** Adds a mob that's already positioned and set up to the world (persistent: it never despawns). */

@@ -192,7 +192,9 @@ public final class VillagePlan {
         /** A master who tests and teaches (Might Guy, in the Leaf). */
         MASTER,
         /** The ninjutsu master (in a capital's Academy) and the medical ninja (in its hospital): see data/noirm/masters/. */
-        SCHOLAR, MEDIC }
+        SCHOLAR, MEDIC,
+        /** Something to lift at a training ground ({@code shop} picks from {@link VillageResidents#LIFTS}). */
+        LIFT }
 
     /**
      * A resident: where they spawn ({@code x, y, z}), where they belong ({@code homeX/Z},

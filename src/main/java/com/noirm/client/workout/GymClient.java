@@ -26,11 +26,12 @@ public final class GymClient {
         } else {
             GymView.Shown s = GymView.begin(p.entity(), e, p.lift(), p.kilos());
             s.facing = p.facing();
-            if (e.group().equals("carry") || e.group().equals("run") || e.kind() == Exercise.Kind.HOLD) {
+            GymView.loops(s, p.rate());
+            if (p.rate() <= 0f && (e.group().equals("carry") || e.group().equals("run") || e.kind() == Exercise.Kind.HOLD)) {
                 s.rate = 1f / e.pace();
             }
         }
-        if (me(p.entity())) {
+        if (me(p.entity()) && p.rate() <= 0f) {
             GymPlay.shown(e, p);
         }
     }

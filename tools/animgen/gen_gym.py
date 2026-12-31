@@ -332,6 +332,13 @@ def _(p):
                 rf=swim_kick(p, 3, 15, -1), lf=swim_kick(p, 3, 15, 1))
 
 
+@exercise("soak", ticks=80, steps=20)
+def _(p):
+    b = math.sin(2 * math.pi * p)
+    return Step((0, 2.2 + 0.15 * b, -2), torso=(-14 + b, 0, 0), waist=-4, head=(-8 + 2 * b, 0, 3), rh=dict(rot=(-28, 0, 66), bend=26), lh=dict(rot=(-28, 0, -66), bend=26),
+                rf=dict(rot=(-82, 8, 0), bend=10), lf=dict(rot=(-76, -8, 0), bend=22))
+
+
 @exercise("tread", ticks=30, steps=36)
 def _(p):
     a = 2 * math.pi * p

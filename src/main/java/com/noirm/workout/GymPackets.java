@@ -118,8 +118,12 @@ public final class GymPackets {
 
     // ------------------------------------------------------------ to the players
 
-    /** {@code entity} trains now (an empty exercise: they stopped). */
-    public record Show(int entity, String exercise, String lift, float kilos, float facing) {
+    /** {@code entity} trains now (an empty exercise: they stopped). {@code rate} above 0: on and on by the world's clock, so a whole class moves as one (told again every two seconds). */
+    public record Show(int entity, String exercise, String lift, float kilos, float facing, float rate) {
+        public Show(int entity, String exercise, String lift, float kilos, float facing) {
+            this(entity, exercise, lift, kilos, facing, 0f);
+        }
+
         public Show(int entity, String exercise, String lift, float kilos) {
             this(entity, exercise, lift, kilos, Float.NaN);
         }
@@ -130,10 +134,11 @@ public final class GymPackets {
             buf.writeUtf(lift);
             buf.writeFloat(kilos);
             buf.writeFloat(facing);
+            buf.writeFloat(rate);
         }
 
         static Show decode(FriendlyByteBuf buf) {
-            return new Show(buf.readVarInt(), buf.readUtf(), buf.readUtf(), buf.readFloat(), buf.readFloat());
+            return new Show(buf.readVarInt(), buf.readUtf(), buf.readUtf(), buf.readFloat(), buf.readFloat(), buf.readFloat());
         }
 
         void handle(Supplier<NetworkEvent.Context> context) {

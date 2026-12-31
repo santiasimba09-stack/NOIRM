@@ -6,6 +6,7 @@ import com.noirm.registry.NoirmItems;
 import com.noirm.world.ground.Craters;
 import java.util.List;
 import java.util.UUID;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
@@ -55,6 +56,9 @@ public class LiftEntity extends Entity {
     private double fell;
     private double carriedFrom;
     private Vec3 lastCarried;
+    /** Where it belongs (a training ground's stones): nobody takes it away, and it comes back. */
+    private BlockPos home;
+    private int away;
 
     public LiftEntity(EntityType<? extends LiftEntity> type, Level level) {
         super(type, level);
@@ -67,6 +71,12 @@ public class LiftEntity extends Entity {
         e.setKilos(kilos);
         e.moveTo(at.x, at.y, at.z, yaw, 0f);
         return e;
+    }
+
+    /** It belongs where it lies now. */
+    public LiftEntity stays() {
+        home = blockPosition();
+        return this;
     }
 
     @Override
@@ -242,6 +252,14 @@ public class LiftEntity extends Entity {
             if (flying > 0 && ++flying > 200) {
                 flying = 0;
             }
+            if (home != null && home.distManhattan(blockPosition()) > 2) {
+                if (++away > 1200) { // somebody brings it back
+                    away = 0;
+                    moveTo(home.getX() + 0.5, home.getY(), home.getZ() + 0.5, getYRot(), 0f);
+                }
+            } else {
+                away = 0;
+            }
             if (lift().id().equals("field_stone") && ++untouched > CRUMBLES) {
                 crumble();
             }
@@ -389,6 +407,10 @@ public class LiftEntity extends Entity {
             return true;
         }
         if (source.getEntity() instanceof Player player && player.isShiftKeyDown() && !rough() && holder() < 0) {
+            if (home != null && !player.getAbilities().instabuild) {
+                player.displayClientMessage(net.minecraft.network.chat.Component.translatable("message.noirm.gym.not_yours"), true);
+                return false;
+            }
             spawnAtLocation(LiftItem.of(lift(), kilos()));
             level().playSound(null, blockPosition(), SoundEvents.CHAIN_BREAK, SoundSource.BLOCKS, 1f, 0.8f);
             discard();
@@ -440,6 +462,7 @@ public class LiftEntity extends Entity {
         }
         setKilos(tag.contains("Kilos") ? tag.getFloat("Kilos") : 40f);
         untouched = tag.getInt("Untouched");
+        home = tag.contains("Home") ? BlockPos.of(tag.getLong("Home")) : null;
     }
 
     @Override
@@ -447,6 +470,9 @@ public class LiftEntity extends Entity {
         tag.putString("Lift", entityData.get(KIND));
         tag.putFloat("Kilos", kilos());
         tag.putInt("Untouched", untouched);
+        if (home != null) {
+            tag.putLong("Home", home.asLong());
+        }
     }
 
     @Override

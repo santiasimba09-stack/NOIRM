@@ -643,57 +643,74 @@ final class Landmarks {
     // ================================================================ training grounds
 
     /**
-     * A training ground in the woods: three wooden posts, targets, a log bench, the memorial stone,
-     * trees for climbing practice, and (style 1) a lake with posts to practise water walking on.
+     * A training ground in the woods. The big one: a hall with a loud owner, the iron yard before it, a field of beaten earth with a running track and its flag round it, the three
+     * posts of the bell test, a bar to hang from, the memorial stone, and behind the field a lake with posts to stand on (style 1) or an obstacle course (style 0). A town's (style
+     * 2) has the field, the track and the bar. The posts, targets, stones and people: {@link VillagePlanner}'s yardPeople; the ninjas drill there (workout/NinjaDrills).
      */
     static void trainingGround(LotFrame f) {
         int w = f.w, d = f.d;
+        boolean big = w >= 36;
         for (int u = 0; u < w; u++) {
             for (int v = 0; v < d; v++) {
-                f.set(u, -1, v, f.rnd.nextInt(3) == 0 ? Blocks.GRASS_BLOCK : Blocks.COARSE_DIRT);
+                f.set(u, -1, v, f.rnd.nextInt(5) == 0 ? Blocks.COARSE_DIRT : Blocks.GRASS_BLOCK);
             }
         }
-        int mid = w / 2;
+        // The field, and the track round it.
+        int u1 = big ? 15 : 7, v1 = big ? 12 : 6, u2 = big ? 39 : 19, v2 = big ? 28 : 18;
+        for (int u = u1; u <= u2; u++) {
+            for (int v = v1; v <= v2; v++) {
+                boolean track = u == u1 || u == u2 || v == v1 || v == v2;
+                f.set(u, -1, v, track ? Blocks.DIRT_PATH : f.rnd.nextInt(6) == 0 ? Blocks.PACKED_MUD : f.rnd.nextInt(9) == 0 ? Blocks.GRASS_BLOCK : Blocks.COARSE_DIRT);
+            }
+        }
+        f.set(u1 + 1, 0, (v1 + v2) / 2, com.noirm.registry.NoirmBlocks.RUN_FLAG.get());
+        BlockState across = f.p.log.defaultBlockState().setValue(RotatedPillarBlock.AXIS, Direction.Axis.X);
         // The three posts (the bell test), near the front.
+        int posts = big ? 23 : 13;
         for (int k = -1; k <= 1; k++) {
-            f.fill(mid + k * 4, 0, d - 6, mid + k * 4, 2, d - 6, f.p.log);
+            f.fill(posts + k * 4, 0, v2 - 2, posts + k * 4, 2, v2 - 2, f.p.log);
         }
-        // Targets.
-        for (int u = 2; u < w - 2; u += 4) {
-            f.fill(u, 0, 2, u, 1, 2, f.p.fence);
-            f.set(u, 2, 2, Blocks.TARGET);
-        }
-        // A log bench and the memorial stone.
-        BlockState bench = f.p.log.defaultBlockState().setValue(RotatedPillarBlock.AXIS, Direction.Axis.X);
-        f.fill(2, 0, d - 3, 5, 0, d - 3, bench);
-        if (f.lot.style() != 2) {
-            f.fill(w - 4, 0, d - 4, w - 4, 2, d - 4, Blocks.POLISHED_DEEPSLATE);
-            f.set(w - 4, 3, d - 4, Blocks.CHISELED_DEEPSLATE);
-            f.set(w - 5, 0, d - 4, Blocks.POTTED_WHITE_TULIP);
-        }
-        if (f.lot.style() == 1) {
-            // The lake, with posts sticking out of the water.
-            int lu = w / 2, lv = d / 3 + 2, rx = Math.max(4, w / 3), rz = Math.max(3, d / 5);
-            for (int u = lu - rx; u <= lu + rx; u++) {
-                for (int v = lv - rz; v <= lv + rz; v++) {
-                    double e = Math.pow((u - lu) / (double) rx, 2) + Math.pow((v - lv) / (double) rz, 2);
-                    if (e <= 1) {
-                        f.set(u, -3, v, Blocks.CLAY);
-                        f.set(u, -2, v, Blocks.WATER);
-                        f.set(u, -1, v, Blocks.WATER);
-                        f.set(u, 0, v, Blocks.AIR);
-                    }
+        // A log bench, and a bar to hang from.
+        f.fill(2, 0, d - 3, 5, 0, d - 3, across);
+        int bar = big ? 8 : 1;
+        f.fill(bar, 0, d - 2, bar, 3, d - 2, f.p.log);
+        f.fill(bar + 4, 0, d - 2, bar + 4, 3, d - 2, f.p.log);
+        f.fill(bar + 1, 3, d - 2, bar + 3, 3, d - 2, across);
+        if (big) {
+            f.fill(w - 5, 0, d - 4, w - 5, 2, d - 4, Blocks.POLISHED_DEEPSLATE);
+            f.set(w - 5, 3, d - 4, Blocks.CHISELED_DEEPSLATE);
+            f.set(w - 6, 0, d - 4, Blocks.POTTED_WHITE_TULIP);
+            hall(f, 2, 2, 14, 11);
+            // The iron yard: gravel under the stones.
+            for (int u = 2; u <= 13; u++) {
+                for (int v = 13; v <= 25; v++) {
+                    f.set(u, -1, v, f.rnd.nextInt(4) == 0 ? Blocks.COBBLESTONE : Blocks.GRAVEL);
                 }
             }
-            for (int k = -2; k <= 2; k++) {
-                f.fill(lu + k * 3, -2, lv, lu + k * 3, 0, lv, f.p.log);
+            if (f.lot.style() == 1) {
+                // The lake, with posts sticking out of the water: stand on one leg.
+                int lu = 31, lv = 6;
+                for (int u = lu - 8; u <= lu + 8; u++) {
+                    for (int v = lv - 4; v <= lv + 4; v++) {
+                        if (Math.pow((u - lu) / 8.4, 2) + Math.pow((v - lv) / 4.4, 2) <= 1) {
+                            f.set(u, -4, v, Blocks.CLAY);
+                            f.fill(u, -3, v, u, -1, v, Blocks.WATER);
+                            f.set(u, 0, v, Blocks.AIR);
+                        }
+                    }
+                }
+                for (int k = -2; k <= 2; k++) {
+                    f.fill(lu + k * 3, -3, lv + (k & 1), lu + k * 3, k == 0 ? 1 : 0, lv + (k & 1), f.p.log);
+                }
+            } else {
+                obstacles(f, across);
             }
         }
         // Trees round the edges (the training grounds sit in the woods).
         for (int i = 0; i < (w + d) / 4; i++) {
             int u, v;
             if (f.rnd.nextBoolean()) {
-                u = f.rnd.nextBoolean() ? 1 : w - 2;
+                u = f.rnd.nextInt(3) == 0 && !big ? 1 : w - 1;
                 v = 4 + f.rnd.nextInt(Math.max(1, d - 8));
             } else {
                 u = 4 + f.rnd.nextInt(Math.max(1, w - 8));
@@ -701,6 +718,52 @@ final class Landmarks {
             }
             Buildings.tree(f, u, v, 5 + f.rnd.nextInt(3), 2 + f.rnd.nextInt(2));
         }
+    }
+
+    /** The hall: planks, a mat of straw, a lantern in every corner, the records on the wall. */
+    private static void hall(LotFrame f, int u1, int v1, int u2, int v2) {
+        Block wall = f.p.houseWalls.get(0);
+        Buildings.shell(f, u1, v1, u2, v2, 1, wall);
+        int mid = (u1 + u2) / 2;
+        Buildings.door(f, mid, 0, v2, Direction.SOUTH);
+        Buildings.noren(f, mid - 1, mid + 1, v2, Blocks.RED_WALL_BANNER);
+        Buildings.pitchedRoof(f, u1, v1, u2, v2, STOREY - 1, wall);
+        f.fill(u1 + 3, -1, v1 + 2, u2 - 3, -1, v2 - 3, Blocks.HAY_BLOCK);
+        for (int u : new int[] {u1 + 1, u2 - 1}) {
+            for (int v : new int[] {v1 + 1, v2 - 1}) {
+                f.set(u, 0, v, Blocks.LANTERN);
+            }
+        }
+        f.set(mid, 0, v1 + 1, Blocks.LECTERN);
+        f.fill(mid - 3, 1, v1 + 1, mid - 2, 2, v1 + 1, Blocks.DARK_OAK_PLANKS); // the boards with the names
+        f.fill(mid + 2, 1, v1 + 1, mid + 3, 2, v1 + 1, Blocks.DARK_OAK_PLANKS);
+        for (int u : new int[] {mid - 3, mid - 2, mid + 2, mid + 3}) {
+            for (int y = 1; y <= 2; y++) {
+                f.set(u, y, v1 + 2, Blocks.DARK_OAK_WALL_SIGN.defaultBlockState().setValue(net.minecraft.world.level.block.WallSignBlock.FACING, Direction.SOUTH));
+            }
+        }
+        f.set(u2 - 1, 0, v1 + 3, Blocks.BARREL);
+        f.set(u2 - 1, 0, v1 + 4, Blocks.BARREL);
+    }
+
+    /** Behind the field: a rock wall to climb, stepping posts, a beam to walk, a wall to vault. The swinging log hangs at (25, 6). */
+    private static void obstacles(LotFrame f, BlockState across) {
+        for (int u = 35; u <= 39; u++) {
+            int top = 4 + f.rnd.nextInt(3);
+            for (int y = 0; y <= top; y++) {
+                f.set(u, y, 3, f.rnd.nextInt(3) == 0 ? Blocks.MOSSY_COBBLESTONE : f.rnd.nextBoolean() ? Blocks.STONE : Blocks.ANDESITE);
+                if (y < top - 1) {
+                    f.set(u, y, 2, Blocks.STONE);
+                }
+            }
+        }
+        for (int k = 0; k < 5; k++) {
+            f.fill(29 + (k & 1), 0, 2 + k * 2, 29 + (k & 1), k % 3, 2 + k * 2, f.p.log);
+        }
+        f.fill(33, 0, 7, 33, 1, 7, f.p.log);
+        f.fill(39, 0, 7, 39, 1, 7, f.p.log);
+        f.fill(34, 1, 7, 38, 1, 7, across);
+        f.fill(33, 0, 10, 38, 0, 10, Blocks.COBBLESTONE_WALL);
     }
 
     // ================================================================ the hot spring
@@ -729,7 +792,8 @@ final class Landmarks {
                     f.set(u, -1, v, f.rnd.nextBoolean() ? Blocks.MOSSY_COBBLESTONE : Blocks.STONE_BRICKS);
                 } else {
                     f.set(u, -3, v, Blocks.STONE_BRICKS);
-                    f.set(u, -2, v, Blocks.WATER);
+                    boolean ledge = v == pv1 + 1 || v == pv2 - 1; // sit on it, up to the chest
+                    f.set(u, -2, v, ledge ? Blocks.STONE_BRICKS : Blocks.WATER);
                     f.set(u, -1, v, Blocks.WATER);
                 }
             }

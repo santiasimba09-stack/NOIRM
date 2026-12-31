@@ -132,6 +132,14 @@ public final class Journal {
         }
     }
 
+    /** A record in words: "120 kg", "3200 m", "80". */
+    public static String told(String key, float value) {
+        if (key.startsWith("reps_") || key.equals("wooden_man")) {
+            return "x" + Math.round(value);
+        }
+        return key.endsWith("_far") || key.endsWith("_high") || key.endsWith("_deep") ? Math.round(value) + " m" : LiftEntity.kilos(value);
+    }
+
     /** A new best, on the screen of whoever made it ("kg_press", "thrown", "run_fast"...). */
     public static void record(Player player, String key, float value) {
         if (player instanceof ServerPlayer server) {
