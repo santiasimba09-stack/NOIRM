@@ -6,6 +6,7 @@ import com.noirm.vfx.ink.InkLook;
 import com.noirm.clan.Nature;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.core.BlockPos;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
@@ -152,7 +153,14 @@ public final class KekkeiVfxA {
     public static void iceShatter(Level level, Vec3 at, float r) {
         Ink.of(InkKind.SLIVERS, InkLook.ICE).at(at).size(r).life(22).near().send(level);
         Ink.of(InkKind.FLASH, InkLook.ICE).at(at).size(r * 0.8).life(7).near().send(level);
-        Ink.of(InkKind.PUFF, InkLook.COLOR).edge(0xDCF2FF).at(at).size(r * 0.8).life(28).near().send(level);
+        if (r < 1.5f) {
+            Ink.of(InkKind.PUFF, InkLook.COLOR).edge(0xDCF2FF).at(at).size(r * 0.45).life(20).near().send(level);
+            return;
+        }
+        Vec3 floor = FireVfx.floorBelow(level, at, 4);
+        Ink.of(InkKind.SPIKES, InkLook.ICE).at(floor).size(r * 1.15).wide(r * 0.7).power(1).life(46).near().send(level);
+        Ink.of(InkKind.SPIKE_RING, InkLook.ICE).at(floor).size(r * 0.6).wide(r * 1.1).life(40).near().send(level);
+        Ink.of(InkKind.MIST, InkLook.WHITE).at(floor).size(r * 1.2).wide(0.9).life(34).near().send(level);
         if (r >= 2.5f) {
             Vfx.quake(level, at, Math.min(1f, r * 0.12f), r * 5);
         }
@@ -160,7 +168,7 @@ public final class KekkeiVfxA {
 
     /** One tick of ground freezing over in a ring from {@code inner} to {@code outer}: frost light, crystals sprouting, mist. */
     public static void frostRing(Level level, Vec3 center, float inner, float outer) {
-        Ink.of(InkKind.SPIKE_RING, InkLook.ICE).at(center).size(0.5 + outer * 0.09).wide(outer).life(26).near().send(level);
+        Ink.of(InkKind.SPIKE_RING, InkLook.ICE).at(center).size(0.8 + outer * 0.26).wide(outer).life(54).near().send(level);
         Ink.of(InkKind.POOL, InkLook.ICE).at(center).size(outer).life(60).near().send(level);
     }
 
@@ -169,7 +177,7 @@ public final class KekkeiVfxA {
      * pane faces {@code normal} (toward the dome's centre).
      */
     public static void mirror(Level level, Vec3 base, Vec3 normal, float width, float height, boolean flash) {
-        Ink.of(InkKind.PANE, InkLook.ICE).at(base).along(normal).size(height).wide(width).life(5).near().send(level);
+        Ink.of(InkKind.PANE, InkLook.ICE).at(base).along(normal).size(height).wide(width).life(12).near().key(0x4600000 + (BlockPos.containing(base.scale(4)).hashCode() & 0xFFFFF)).send(level);
         if (flash) {
             Ink.of(InkKind.FLASH, InkLook.ICE).at(base.add(normal.scale(0.5)).add(0, height * 0.5, 0)).size(0.9).life(6).near().send(level);
         }
@@ -212,12 +220,12 @@ public final class KekkeiVfxA {
 
     /** Quicklime in flight: a grey-white glob of setting cement. */
     public static void limeGlob(Level level, Vec3 at, Vec3 motion, float size) {
-        Ink.of(InkKind.BALL, InkLook.CLAY).at(at).size(size * 0.6).life(3).near().send(level);
+        Ink.of(InkKind.BALL, InkLook.CLAY).at(at).size(size * 1.1).life(3).near().send(level);
     }
 
     /** A body set in quicklime: grey cement climbing it, hardening chips, white dust. */
     public static void limeEncase(Level level, Entity body, float progress) {
-        Ink.of(InkKind.DOME, InkLook.CLAY).on(body).size(body.getBbWidth() * 0.62).wide(body.getBbHeight() * Math.min(1f, 0.3f + progress)).power(1).life(5).key(body, 11).send(level);
+        Ink.of(InkKind.ENCASE, InkLook.CLAY).on(body).size(body.getBbWidth() * 0.62).wide(body.getBbHeight()).life(6).key(body, 11).send(level);
     }
 
     /** Lava armour: magma plates crawling over the body, heat haze and smoke rising off it. */
@@ -232,6 +240,20 @@ public final class KekkeiVfxA {
 
     // ================================================================ boil
 
+    /** Unrivalled Strength: jets of steam out of shoulders and back, harder with every stride; the body glows with heat. */
+    public static void vents(Level level, Entity body, int tick) {
+        Vec3 back = Vec3.directionFromRotation(0, body.getYRot()).scale(-1), side = new Vec3(-back.z, 0, back.x);
+        double hard = 1 + Math.min(1.5, body.getDeltaMovement().horizontalDistance() * 4) + 0.35 * Math.sin(tick * 0.4);
+        for (int k = 0; k < 4 && tick % 4 == 0; k++) {
+            int s = k % 2 == 0 ? 1 : -1;
+            Vec3 at = new Vec3(0, body.getBbHeight() * (k < 2 ? 0.8 : 0.58), 0).add(side.scale(s * body.getBbWidth() * (k < 2 ? 0.42 : 0.3))).add(back.scale(body.getBbWidth() * 0.3));
+            Ink.of(InkKind.JET, InkLook.STEAM).on(body).at(at).to(at.add(back.scale(0.8 * hard)).add(side.scale(s * 0.55 * hard)).add(0, (k < 2 ? 0.75 : 0.15) * hard, 0)).size(0.24 * hard).life(7).key(body, 11 + k).send(level);
+        }
+        if (tick % 8 == 0) {
+            Ink.of(InkKind.AURA, InkLook.BOIL).on(body).size(0.35).power(0.7).life(12).key(body, 15).send(level);
+        }
+    }
+
     /** A burst of boiling steam: a hot flash under thick billows rolling outward and up. */
     public static void steamBurst(Level level, Vec3 at, float r) {
         Ink.of(InkKind.BLAST, InkLook.STEAM).at(at).size(r).power(-1).life((int) (20 + r * 5)).near().send(level);
@@ -239,7 +261,8 @@ public final class KekkeiVfxA {
 
     /** One tick of a cone of steam along {@code dir} ({@code color} tints it: acid is faintly yellow). */
     public static void steamCone(Level level, Vec3 from, Vec3 dir, double range, int color) {
-        Ink.of(InkKind.JET, color == ACID ? InkLook.POISON : InkLook.STEAM).at(from.add(dir.scale(0.4))).to(from.add(dir.scale(range))).size(0.5 + range * 0.14).life(5).near().send(level);
+        boolean acid = color == ACID; // acid: the colour of bile
+        Ink.of(InkKind.JET, acid ? InkLook.ACID : InkLook.STEAM).at(from.add(dir.scale(0.4))).to(from.add(dir.scale(range))).size(0.8 + range * 0.24).life(16).near().key(0x4700000 + (BlockPos.containing(from.scale(8)).hashCode() & 0xFFFFF)).send(level);
     }
 
     /** One tick of a geyser column {@code height} tall: a scalding jet of water and steam. */
@@ -262,26 +285,41 @@ public final class KekkeiVfxA {
     public static void vapourArmor(Level level, Entity body, Vec3 motion) {
         if (level.getGameTime() % 3 == 0) {
             Ink.of(InkKind.AURA, InkLook.STEAM).on(body).size(0.7).power(0.8).life(8).key(body, 13).send(level);
-            Ink.of(InkKind.PUFF, InkLook.STEAM).at(body.position().add(0, body.getBbHeight() * 0.6, 0).subtract(motion)).size(0.6).life(18).send(level);
+            Vec3 way = motion.horizontalDistanceSqr() > 0.01 ? motion.normalize() : body.getLookAngle().multiply(1, 0, 1).normalize(), side = new Vec3(-way.z, 0, way.x);
+            for (int k = -1; k <= 1; k += 2) { // steam shot out of its elbows, backwards
+                Vec3 elbow = new Vec3(0, body.getBbHeight() * 0.62, 0).add(side.scale(k * body.getBbWidth() * 0.6));
+                Ink.of(InkKind.JET, InkLook.STEAM).on(body).at(elbow).to(elbow.subtract(way.scale(1.6)).add(side.scale(k * 0.7)).add(0, 0.5, 0)).size(0.34).life(6).key(body, 15 + (k + 1) / 2).send(level);
+            }
         }
     }
 
     /** One tick of a pressure dome: steam swirling on a hemisphere of {@code radius}, tighter and hotter as it builds. */
     public static void pressureDome(Level level, Vec3 center, float radius, float progress, int tick) {
-        Ink.of(InkKind.DOME, InkLook.BOIL).at(center).size(radius).life(5).near().send(level);
-        Ink.of(InkKind.LINES_IN, InkLook.BOIL).at(center.add(0, 1, 0)).size(radius).life(8).near().send(level);
+        for (int i = 0; i < 2; i++) { // a wall of steam running round and round
+            double a = tick * 0.5 + i * Math.PI;
+            Ink.of(InkKind.PUFF, InkLook.BOIL).at(center.add(Math.cos(a) * radius * 0.85, 0.4 + radius * progress * 0.7, Math.sin(a) * radius * 0.85)).size(radius * 0.5).life(16).send(level);
+        }
+        if (tick % 4 == 0) {
+            Ink.of(InkKind.PUFF, InkLook.BOIL).at(center.add(0, radius * (0.5 + 0.5 * progress), 0)).size(radius * 0.8).life(20).send(level);
+        }
+        Ink.of(InkKind.LINES_ROUND, InkLook.WHITE).at(center.add(0, 0.3, 0)).size(radius * 1.15).wide(radius).life(6).near().send(level);
     }
 
     // ================================================================ storm
 
     /** A dark thundercloud of {@code radius}: blue-black billows, a flicker of light inside. */
     public static void cloud(Level level, Vec3 center, float radius, boolean flicker) {
-        if (level.getGameTime() % 4 == 0) {
-            Ink.of(InkKind.PUFF, InkLook.COLOR).edge(CLOUD_DARK).at(center).size(radius).life(24).send(level);
-        }
-        if (flicker) {
-            Ink.of(InkKind.ARCS, InkLook.STORM).at(center.subtract(0, radius * 0.5, 0)).size(radius * 0.7).wide(4).power(radius).life(6).near().send(level);
-        }
+        cloud(level, center, radius, 9);
+    }
+
+    /** The same for one that stands by itself for {@code life} ticks. */
+    public static void cloud(Level level, Vec3 center, float radius, int life) {
+        Ink.of(InkKind.THUNDERHEAD, InkLook.STORM).at(center).size(radius).life(life).near().send(level);
+    }
+
+    /** A ray that swings {@code bend} out of its way, to the side {@code round} (turns). */
+    public static void ray(Level level, Vec3 from, Vec3 to, float width, double bend, double round, int life) {
+        Ink.of(InkKind.RAY, InkLook.STORM).at(from).to(to).size(width).wide(bend).power(round).life(life).send(level);
     }
 
     /**
@@ -289,8 +327,8 @@ public final class KekkeiVfxA {
      * blue sheath, black flecks spinning round it, bolts crackling along it, a burst at the end.
      */
     public static void laser(Level level, Vec3 from, Vec3 to, float width) {
-        Ink.of(InkKind.BEAM, InkLook.STORM).at(from).to(to).size(width * 0.55).power(1).life(5).near().send(level);
-        Ink.of(InkKind.FLASH, InkLook.STORM).at(to).size(width * 2.4).life(6).near().send(level);
+        Ink.of(InkKind.BEAM, InkLook.STORM).at(from).to(to).size(width * 0.95).power(1).life(5).near().send(level);
+        Ink.of(InkKind.FLASH, InkLook.STORM).at(to).size(width * 4).life(6).near().send(level);
     }
 
     /** A dark cloud gathering in the hands before a laser fires (the anticipation). */

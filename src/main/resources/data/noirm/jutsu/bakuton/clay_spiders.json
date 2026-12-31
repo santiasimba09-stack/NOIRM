@@ -1,0 +1,21 @@
+{
+  "nature": "explosion",
+  "behavior": "clay_spiders",
+  "rank": "B",
+  "chakra_cost": 26,
+  "cooldown": 220,
+  "unlock": {
+    "after": "noirm:bakuton/clay_swallows",
+    "mastery": 2
+  },
+  "params": {
+    "count": 6,
+    "spread": 150,
+    "speed": 0.34,
+    "duration": 120,
+    "radius": 1.9,
+    "damage": 5,
+    "knockback": 0.6,
+    "posture": 16
+  }
+}

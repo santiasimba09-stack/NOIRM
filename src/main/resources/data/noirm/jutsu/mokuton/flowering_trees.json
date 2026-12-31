@@ -1,0 +1,21 @@
+{
+  "nature": "wood",
+  "behavior": "flowering_trees",
+  "rank": "S",
+  "chakra_cost": 95,
+  "cooldown": 1500,
+  "unlock": {
+    "after": "noirm:mokuton/deep_forest_emergence",
+    "mastery": 3
+  },
+  "params": {
+    "range": 26,
+    "radius": 13,
+    "count": 14,
+    "damage": 8,
+    "knockback": 0.6,
+    "posture": 40,
+    "stun": 25,
+    "duration": 200
+  }
+}

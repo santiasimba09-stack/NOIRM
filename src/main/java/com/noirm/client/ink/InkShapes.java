@@ -35,6 +35,8 @@ public final class InkShapes {
     public static final InkMesh CRESCENT = crescent(30, 0.34f, 0.10f), DISC = disc(48), RING = ring(56, 0.13f, 0.16f), DOME = dome(9, 32);
     /** Four big blades round a hub (the Rasenshuriken). */
     public static final InkMesh STAR = star();
+    /** Links along the spine, every second one standing across. */
+    public static final InkMesh LINKS = links(22);
     public static final InkMesh SHEET = sheet(), CUBE = cube(), CONE = cone(20, 8), DROP = drop();
 
     private InkShapes() {}
@@ -102,6 +104,40 @@ public final class InkShapes {
                 m.corner(0, 0, 0, 0, 0, end * 2 - 1, u, end);
                 m.corner(Mth.cos(u * TAU), Mth.sin(u * TAU), 0, 0, 0, end * 2 - 1, u, end);
                 m.corner(Mth.cos(w * TAU), Mth.sin(w * TAU), 0, 0, 0, end * 2 - 1, w, end);
+            }
+        }
+        return m;
+    }
+
+    /** Chain links: rounded loops of square iron, for {@code InkPass.SPINE}; x and y are in thicknesses, how far along stands in v. */
+    static InkMesh links(int n) {
+        InkMesh m = new InkMesh();
+        int round = 14;
+        float half = 0.72f / n, rod = 0.3f;
+        for (int i = 0; i < n; i++) {
+            float mid = (i + 0.5f) / n;
+            boolean across = i % 2 == 1;
+            float[][] c = new float[round][];
+            for (int k = 0; k < round; k++) {
+                float a = k / (float) round * TAU, cos = Mth.cos(a), sin = Mth.sin(a);
+                c[k] = new float[] {Math.signum(cos) * (float) Math.pow(Math.abs(cos), 0.7), Math.signum(sin) * (float) Math.pow(Math.abs(sin), 0.7)};
+            }
+            for (int k = 0; k < round; k++) {
+                float[] a = c[k], b = c[(k + 1) % round];
+                for (int f = 0; f < 4; f++) { // the four faces of the rod: outer, one side, inner, other side
+                    float[] o = {1, 1, 1 - rod, 1 - rod}, h = {rod * 0.5f, -rod * 0.5f, -rod * 0.5f, rod * 0.5f};
+                    int g = (f + 1) % 4;
+                    float[][] q = {{a[0], a[1], o[f], h[f]}, {b[0], b[1], o[f], h[f]}, {b[0], b[1], o[g], h[g]}, {a[0], a[1], o[f], h[f]}, {b[0], b[1], o[g], h[g]}, {a[0], a[1], o[g], h[g]}};
+                    for (float[] p : q) {
+                        float x = p[0] * p[2], v = mid + p[1] * p[2] * half, y = p[3];
+                        float nx = f == 0 ? p[0] : f == 2 ? -p[0] : 0, ny = f == 1 ? -1 : f == 3 ? 1 : 0;
+                        if (across) {
+                            m.corner(-y, x, 0, -ny, nx, 0, 0, v);
+                        } else {
+                            m.corner(x, y, 0, nx, ny, 0, 0, v);
+                        }
+                    }
+                }
             }
         }
         return m;

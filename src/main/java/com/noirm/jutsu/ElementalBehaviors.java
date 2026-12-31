@@ -37,6 +37,9 @@ import java.util.Set;
  * </ul>
  */
 public final class ElementalBehaviors {
+    /** How high a thunder cloud hangs over what it strikes. */
+    static final double CLOUD_HANGS = 9;
+
     private ElementalBehaviors() {}
 
     static void bind(JutsuContext ctx) {
@@ -146,6 +149,10 @@ public final class ElementalBehaviors {
         if (p.block().contains("mud")) {
             com.noirm.world.Destruction.swamp(ctx.level(), at, p.radius());
         }
+        com.noirm.clan.Nature nature = JutsuBehaviors.nature(ctx);
+        InkLook what = p.effect().contains("poison") ? InkLook.POISON : nature == com.noirm.clan.Nature.BOIL ? InkLook.ACID : InkLook.of(nature);
+        Arts.show(InkKind.MIST, what, at).size(p.radius() * 1.1).wide(1.5).power(1.5).life(p.duration()).send(ctx.level());
+        Arts.show(InkKind.JET, what, Arts.mouth(caster)).to(at.add(0, 0.8, 0)).size(p.radius() * 0.6).life(14).send(ctx.level());
         JutsuAreas.add(new JutsuAreas.Area(ctx.level(), at, null, caster, JutsuAreas.Mode.CLOUD, p.radius(),
                 ctx.level().getGameTime() + p.duration(), 10, p.damage() * ctx.power(), p.effect(), Math.max(20, p.effectTicks()), 0, look(ctx)));
         JutsuBehaviors.sound(caster, SoundEvents.FIRE_EXTINGUISH, 1f, 0.6f);
@@ -156,6 +163,7 @@ public final class ElementalBehaviors {
         LivingEntity caster = ctx.caster();
         Vec3 at = ground(ctx.level(), aim(caster, p.range()));
         int interval = Math.max(1, p.duration() / Math.max(1, p.count()));
+        com.noirm.vfx.KekkeiVfxA.cloud(ctx.level(), at.add(0, CLOUD_HANGS, 0), p.radius() * 1.25f, p.duration() + 14);
         JutsuAreas.add(new JutsuAreas.Area(ctx.level(), at, null, caster, JutsuAreas.Mode.RAIN, p.radius(),
                 ctx.level().getGameTime() + p.duration(), interval, p.damage() * ctx.power(), p.effect(), p.effectTicks(), p.stun(), look(ctx)));
         JutsuBehaviors.sound(caster, SoundEvents.LIGHTNING_BOLT_THUNDER, 0.6f, 1.4f);

@@ -285,6 +285,8 @@ public final class ModeSystem {
                 SpiritTechniques.yangModeAura(entity); // Yang: a solid golden body glow
             } else if (nature == Nature.LAVA) {
                 com.noirm.vfx.KekkeiVfxA.lavaArmor(entity.level(), entity, entity.tickCount); // magma plates, not a glow
+            } else if (nature == Nature.BOIL) {
+                com.noirm.vfx.KekkeiVfxA.vents(entity.level(), entity, entity.tickCount); // steam shot out of the back
             } else if (nature != Nature.LIGHTNING) {
                 Vfx.aura(entity.level(), entity.position(), entity.getBbWidth(), entity.getBbHeight(), palette, 5 + 2 * mode.gate());
             }

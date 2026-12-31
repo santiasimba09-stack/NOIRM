@@ -419,7 +419,12 @@ public final class InkPass {
             z = b.place.m32();
         }
         SPOT.set(Mth.floor(eye.x + x), Mth.floor(eye.y + y + 0.5), Mth.floor(eye.z + z));
-        return light(mc, SPOT);
+        float here = light(mc, SPOT);
+        if (b.hasSpine && here < 0.5f) { // its middle may still be under the ground
+            SPOT.set(Mth.floor(eye.x + b.spine[44]), Mth.floor(eye.y + b.spine[45] + 0.5), Mth.floor(eye.z + b.spine[46]));
+            here = Math.max(here, light(mc, SPOT));
+        }
+        return here;
     }
 
     public static float light(Minecraft mc, BlockPos at) {

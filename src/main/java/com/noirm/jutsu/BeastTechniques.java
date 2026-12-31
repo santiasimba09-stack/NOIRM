@@ -61,7 +61,7 @@ public final class BeastTechniques {
         ServerLevel level = ctx.level();
         boolean shark = "shark".equals(p.look());
         Nature nature = ctx.def().nature().orElse(null);
-        InkLook look = InkLook.of(nature);
+        InkLook look = nature == Nature.EXPLOSION ? InkLook.CLAY : InkLook.of(nature);
         double range = p.range() > 0 ? p.range() : 32;
         Vec3 pool = nature == Nature.WATER ? water(level, caster) : null;
         float better = pool == null ? 1 : FROM_WATER;

@@ -1,0 +1,26 @@
+{
+  "nature": "scorch",
+  "cast": "charge",
+  "behavior": "great_sun",
+  "rank": "S",
+  "chakra_cost": 95,
+  "cooldown": 1200,
+  "min_charge": 20,
+  "max_charge": 60,
+  "unlock": {
+    "after": "noirm:shakuton/swarm_of_suns",
+    "mastery": 3
+  },
+  "params": {
+    "range": 26,
+    "radius": 5,
+    "speed": 0.8,
+    "damage": 14,
+    "charge_damage": 16,
+    "knockback": 1.2,
+    "posture": 80,
+    "fire_seconds": 8,
+    "effect": "hunger:3,weakness:1",
+    "effect_ticks": 160
+  }
+}

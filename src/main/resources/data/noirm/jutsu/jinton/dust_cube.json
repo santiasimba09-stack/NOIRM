@@ -1,6 +1,6 @@
 {
   "nature": "dust",
-  "behavior": "pillar",
+  "behavior": "dust_cube",
   "rank": "S",
   "starter": true,
   "chakra_cost": 60,

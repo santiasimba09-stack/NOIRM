@@ -20,8 +20,8 @@ public final class CastPoses {
             "caged_bird", "protective_palms", "lion_fists", "lotus", "flurry", "frog_kata", "genjutsu_release", "summoning", "reverse_summoning", "sage_mode", "toad_sage_mode",
             "nature_gathering", "nature_purge", "medic_palm", "scalpel", "scalpel_strike", "fang_over_fang", "two_headed_wolf", "ninken_pack", "blast_fist", "shed_skin", "kusanagi",
             "clone_swap", "hundred_healings", "heal", "healing_field", "extraction", "derangement");
-    private static final Set<String> RAISE = Set.of("wave", "geyser", "sand_tide", "tornado", "dome", "maelstrom", "storm_tide", "equilibrium", "repulsion", "black_sea");
-    private static final Set<String> HEAVEN = Set.of("strike", "rain", "storm_cloud", "needle_rain");
+    private static final Set<String> RAISE = Set.of("wave", "geyser", "sand_tide", "tornado", "dome", "maelstrom", "storm_tide", "equilibrium", "repulsion", "black_sea", "ice_whale", "molten_fists", "iron_gathering", "wooden_hands", "flowering_trees", "deep_forest");
+    private static final Set<String> HEAVEN = Set.of("strike", "rain", "storm_cloud", "needle_rain", "great_sun", "kirin");
     private static final Set<String> SEALS = Set.of("shadow_bind", "shadow_neck_bind", "shadow_stitch", "genjutsu", "mirage", "tree_bind", "evil_sealing", "barrier_dome", "edo_tensei",
             "shadow_clone", "wood_clone", "lightning_clone", "five_seal", "five_unseal", "five_prong", "izanagi", "izanami");
 

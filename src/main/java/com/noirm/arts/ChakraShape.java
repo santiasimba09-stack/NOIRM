@@ -32,22 +32,22 @@ public enum ChakraShape {
             Set.of("wind_crescent", "dash_strike", "scalpel_strike")),
     /** A long, piercing line (False Darkness, Light Fang). */
     SPEAR("spear", "槍", 0xFFE8A0, "beam", 6.5f, 0.5f, 16f, 1f,
-            Set.of("beam", "laser", "bending_laser", "needle_rain")),
+            Set.of("beam", "laser", "bending_laser", "needle_rain", "laser_circus", "dust_ray", "ice_lance", "false_darkness", "wood_spears")),
     /** A rolling wall of chakra that sweeps forward (Great Fire Annihilation). */
     WAVE("wave", "波", 0x6FB3E8, "wave", 5f, 3f, 16f, 0.8f,
             Set.of("wave", "stream", "storm_tide", "sand_tide")),
     /** A barrier around you (Earth Wall, Gale Wall). */
     WALL("wall", "壁", 0xB89A70, "ward_shell", 2f, 1.8f, 0f, 1f,
-            Set.of("wall", "dome", "ward_shell", "wood_dome", "rampart")),
+            Set.of("wall", "dome", "ward_shell", "wood_dome", "rampart", "ice_wall", "magma_wall")),
     /** A living shape that hunts: a dragon, a hound, a bird (Fire Dragon, Chakra Hawks). */
     BEAST("beast", "獣", 0xFF8C5A, "projectile", 7f, 2.5f, 24f, 0.6f,
-            Set.of("hawks", "rock_hounds", "wood_dragon", "clay_bomb")),
+            Set.of("hawks", "rock_hounds", "beast", "lightning_beast", "storm_hounds", "clay_spiders", "ice_whale", "wood_dragon", "clay_bomb")),
     /** Chakra spread around you in all directions at once (Chidori Current). */
     FIELD("field", "陣", 0xB89AE8, "nova", 4.5f, 3.5f, 0f, 1f,
             Set.of("nova", "cloud", "rain", "frost_field", "healing_field", "ash_cloud", "poison_mist")),
     /** Chakra that grips: chains, roots, shadows (Wood Binding, Shadow Imitation). */
     BIND("bind", "縛", 0x9AD8A0, "bind", 3f, 1f, 10f, 1f,
-            Set.of("bind", "shadow_bind", "wood_roots", "shadow_neck_bind", "shadow_stitch"));
+            Set.of("bind", "shadow_bind", "wood_roots", "shadow_neck_bind", "shadow_stitch", "wood_binding", "pillar_prison", "ice_prison", "sand_bind", "water_prison", "four_pillars"));
 
     /**
      * Forms are never shapes: names the workshop refuses outright, whatever is asked (armour, a

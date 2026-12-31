@@ -117,11 +117,11 @@ public final class JutsuBehaviors {
             Map.entry("clay_bomb", KekkeiTechniquesAStormBlast::clayBomb),
             Map.entry("mega_blast", KekkeiTechniquesAStormBlast::megaBlast),
             // Wood Release (WoodTechniques)
-            Map.entry("wood_roots", WoodTechniques::roots),
+            Map.entry("wood_roots", WoodArts::snare),
             Map.entry("wood_clone", WoodTechniques::clones),
-            Map.entry("wood_dome", WoodTechniques::dome),
+            Map.entry("wood_dome", WoodArts::house),
             Map.entry("wood_dragon", WoodTechniques::dragon),
-            Map.entry("deep_forest", WoodTechniques::forest),
+            Map.entry("deep_forest", WoodArts::forest),
             Map.entry("wood_colossus", WoodTechniques::colossus),
             // Water Release's own S-rank (WaterTechniques): the Leviathan Maelstrom
             Map.entry("maelstrom", WaterTechniques::maelstrom),
@@ -227,7 +227,31 @@ public final class JutsuBehaviors {
             Map.entry("prison_dome", EarthArts::dome),
             Map.entry("opening_earth", EarthArts::open),
             Map.entry("sandwich", EarthArts::sandwich),
-            Map.entry("light_rock", LightRock::cast));
+            Map.entry("light_rock", LightRock::cast),
+            // Wood
+            Map.entry("wood_binding", WoodArts::binding),
+            Map.entry("wood_spears", WoodArts::spears),
+            Map.entry("great_forest", WoodArts::arm),
+            Map.entry("wooden_hands", WoodArts::hands),
+            Map.entry("pillar_prison", WoodArts::prison),
+            Map.entry("flowering_trees", WoodArts::flowers),
+            // Ice, lava, storm, explosion, scorch, dust, iron sand
+            Map.entry("ice_lance", KekkeiArts::iceLance),
+            Map.entry("ice_prison", KekkeiArts::icePrison),
+            Map.entry("ice_wall", KekkeiArts::iceWall),
+            Map.entry("ice_whale", KekkeiArts::whale),
+            Map.entry("magma_wall", KekkeiArts::magmaWall),
+            Map.entry("molten_fists", KekkeiArts::moltenFists),
+            Map.entry("laser_circus", KekkeiTechniquesAStormBlast::laserCircus),
+            Map.entry("storm_hounds", KekkeiArts::stormHounds),
+            Map.entry("landmine", KekkeiArts::landmine),
+            Map.entry("clay_spiders", KekkeiArts::spiders),
+            Map.entry("great_sun", KekkeiArts::greatSun),
+            Map.entry("dust_cube", KekkeiArts::dustCube),
+            Map.entry("dust_ray", KekkeiArts::dustRay),
+            Map.entry("dust_grains", KekkeiArts::dustGrains),
+            Map.entry("sand_bind", KekkeiArts::sandBind),
+            Map.entry("iron_gathering", KekkeiArts::gathering));
 
     public static JutsuBehavior get(String name) {
         JutsuBehavior b = BEHAVIORS.get(name);
@@ -256,6 +280,8 @@ public final class JutsuBehaviors {
             case WATER -> "needle".equals(p.look()) ? 1.5f : 2.3f;
             case WIND -> "needle".equals(p.look()) ? 2f : 1.8f;
             case LIGHTNING -> "needle".equals(p.look()) ? 1.5f : 1.7f;
+            case LAVA, SCORCH -> 1.8f;
+            case BOIL, ICE, MAGNET -> 1.3f;
             default -> 1f;
         });
         float damage = (p.damage() + p.chargeDamage() * charge) * ctx.power();

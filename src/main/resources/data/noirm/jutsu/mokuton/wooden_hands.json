@@ -1,0 +1,20 @@
+{
+  "nature": "wood",
+  "behavior": "wooden_hands",
+  "rank": "S",
+  "chakra_cost": 75,
+  "cooldown": 900,
+  "unlock": {
+    "after": "noirm:mokuton/wood_dragon",
+    "mastery": 3
+  },
+  "params": {
+    "range": 22,
+    "radius": 4,
+    "count": 2,
+    "damage": 16,
+    "knockback": 0.8,
+    "posture": 60,
+    "stun": 24
+  }
+}

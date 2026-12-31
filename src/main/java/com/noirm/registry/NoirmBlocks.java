@@ -20,6 +20,12 @@ public final class NoirmBlocks {
             () -> new EarthWallBlock(BlockBehaviour.Properties.of().mapColor(MapColor.DIRT).strength(2f, 6f)
                     .sound(SoundType.PACKED_MUD).noLootTable().noOcclusion()));
 
+    /** What stands inside the drawn wood and ice of a jutsu: unseen, solid, gone by itself (jutsu/WoodArts, jutsu/KekkeiArts). */
+    public static final RegistryObject<Block> TIMBER = BLOCKS.register("timber",
+            () -> new EarthWallBlock(BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(2.5f, 5f).sound(SoundType.WOOD).noLootTable().noOcclusion()));
+    public static final RegistryObject<Block> RIME = BLOCKS.register("rime",
+            () -> new EarthWallBlock(BlockBehaviour.Properties.of().mapColor(MapColor.ICE).strength(1.2f, 2f).sound(SoundType.GLASS).noLootTable().noOcclusion()));
+
     /** Earth torn up by a blow: the slabs on a crater's rim and the cracks round it (world/ground/Craters). Vanilla's coarse dirt. */
     public static final RegistryObject<Block> TORN_EARTH = BLOCKS.register("torn_earth",
             () -> new com.noirm.world.ground.TornEarthBlock(BlockBehaviour.Properties.of().mapColor(MapColor.DIRT).strength(0.5f)

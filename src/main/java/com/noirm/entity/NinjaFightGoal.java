@@ -156,7 +156,9 @@ public class NinjaFightGoal extends Goal {
     /** Jutsu behaviors by when they're used. */
     private static final Set<String> RANGED = union(Set.of("projectile", "genjutsu", "beam", "bind", "pillar", "rain", "cloud", "strike", "wave", "ash_cloud", "chain",
             "mirage", "tree_bind", "shadow_stitch", "attraction", "equilibrium", "poison_mist",
-            "wood_roots", "wood_dragon", "deep_forest", "wood_colossus", "maelstrom"),
+            "wood_roots", "wood_dragon", "deep_forest", "wood_colossus", "maelstrom",
+            "phoenix", "net", "running_fire", "spiral", "rolling_blast", "water_prison", "water_whip", "pressure", "dust_cloud", "air_drill", "sickle_weasel", "rasenshuriken", "murder", "four_pillars", "lightning_beast", "kirin", "false_darkness", "earth_fist", "mud_swamp", "prison_dome", "opening_earth", "sandwich", "beast",
+            "wood_binding", "wood_spears", "great_forest", "wooden_hands", "pillar_prison", "flowering_trees", "ice_lance", "ice_prison", "ice_whale", "molten_fists", "laser_circus", "storm_hounds", "landmine", "clay_spiders", "great_sun", "dust_cube", "dust_ray", "dust_grains", "sand_bind", "iron_gathering"),
             com.noirm.jutsu.KekkeiTechniquesA.NPC_RANGED, com.noirm.jutsu.KekkeiTechniquesB.NPC_RANGED);
     private static final Set<String> CLOSE = union(Set.of("burst", "nova", "rasengan", "palms", "susanoo",
             "giant_fist", "repulsion", "derangement", "scalpel_strike"),
@@ -164,7 +166,7 @@ public class NinjaFightGoal extends Goal {
     private static final Set<String> DASH = Set.of("dash_strike");
     private static final Set<String> FLICKER = Set.of("flicker");
     private static final Set<String> OPENERS = Set.of("mode", "shadow_clone", "wood_clone", "buff", "susanoo", "hawks", "hundred_healings");
-    private static final Set<String> DEFENSIVE = union(Set.of("dome", "wall", "wood_dome", "susanoo", "regen_burst", "renewal", "healing_field"),
+    private static final Set<String> DEFENSIVE = union(Set.of("dome", "wall", "wood_dome", "ice_wall", "magma_wall", "susanoo", "regen_burst", "renewal", "healing_field"),
             com.noirm.jutsu.KekkeiTechniquesB.NPC_DEFENSIVE);
 
     /** Two behaviour sets as one (each nature family lists its own, see e.g. KekkeiTechniquesA). */

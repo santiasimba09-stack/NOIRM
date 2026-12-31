@@ -17,7 +17,7 @@ import static com.noirm.client.ink.InkPass.*;
  */
 final class InkKinds {
     /** The ink line round big bodies, in blocks at most. */
-    private static final float INK = 0.075f;
+    static final float INK = 0.075f;
 
     private InkKinds() {}
 
@@ -61,17 +61,19 @@ final class InkKinds {
             case CUBE -> 16;
             case WHIRL, FLAMES, FLAME_ROW, FLAME_RING, DOME, POOL, HOOP, SPIRAL -> 12;
             case MIST -> 40;
+            case ROOT, RIBS -> 22;
+            case THUNDERHEAD, ENCASE, COIL, HAND, MASS -> 14;
             case ARM, SURGE -> 14;
             default -> 7;
         };
     }
 
-    private static float ease(float t) {
+    static float ease(float t) {
         t = Mth.clamp(t, 0, 1);
         return 1 - (1 - t) * (1 - t) * (1 - t);
     }
 
-    private static float smooth(float a, float b, float t) {
+    static float smooth(float a, float b, float t) {
         t = Mth.clamp((t - a) / (b - a), 0, 1);
         return t * t * (3 - 2 * t);
     }
@@ -150,7 +152,7 @@ final class InkKinds {
                 float broken = fx.kept ? end / 7f : smooth(life - 5, life, age);
                 Vec3 way = to.subtract(at);
                 float len = (float) way.length();
-                body(InkShapes.CONE, LUMP, PLAIN, t).at(to).facing(way.scale(-1)).size(s * ease(age / 4f), s * ease(age / 4f), len).solid(0.34f).life(1, broken).ink(0.05f).seed(seed).bothSides();
+                body(InkShapes.CONE, LUMP, MUD, t).at(at).facing(way).size(s * ease(age / 4f), s * ease(age / 4f), len).solid(0.3f).life(1, broken).ink(0.05f).seed(seed).bothSides();
                 body(InkShapes.LINES, LINES, STROKE, t).at(at.lerp(to, 0.5)).facing(way.scale(-1)).p(s * 0.6f, len * 0.3f, 0.05f, len).life(age / 8f, 0).seed(seed);
             }
             case PANE -> {
@@ -158,8 +160,8 @@ final class InkKinds {
                 body(InkShapes.CUBE, LUMP, ICE, t).at(at.x, at.y + s * 0.5f * up, at.z).facing(flat(to.subtract(at))).size(w * 0.5f, s * 0.5f * up, 0.06f).p(0.02f, 2, 0, 0).life(1, broken).ink(0.045f).seed(seed);
             }
             case FIST -> {
-                if (stuff == STONE) {
-                    stoneFist(t, at, to.subtract(at), s, fx.kept ? end / 7f : smooth(life - 5, life, age), seed);
+                if (stuff == STONE || stuff == WOOD || stuff == LAVA || stuff == METAL || stuff == SAND) {
+                    stoneFist(t, stuff, at, to.subtract(at), s, fx.kept ? end / 7f : smooth(life - 5, life, age), seed);
                     return;
                 }
                 Vec3 way = to.subtract(at);
@@ -315,6 +317,7 @@ final class InkKinds {
                 body(InkShapes.SLAB_RING, GROWN, stuff, t).at(at).size(w * 0.75f, 1, w * 0.75f).p(0.5f, 0.14f, 0, 0).q(0, w * 0.9f, 0, 0).life(age / 7f, broken).ink(INK).seed(seed);
                 dust(at, w * 1.5f, age, 18, seed, 0.8f);
             }
+            case SPEAR, ENCASE, COIL, SUN, THUNDERHEAD, RAY, MASS, EFFIGY, SPIDER, ROOT, RIBS, STAKES, HAND, WHALE, CHAIN, UNMAKE, FRAME -> InkKekkei.draw(fx, t, stuff, at, to, age, end, mc);
             case RINGS -> {
                 float r = Mth.lerp(ease(u), w, s);
                 Body b = body(InkShapes.RING, LUMP, stuff == LIGHTNING || stuff == PLAIN ? WIND : stuff, t).at(at).facing(to.subtract(at));
@@ -330,14 +333,14 @@ final class InkKinds {
     }
 
     /** A fist hewn from rock: forearm, back of the hand, four fingers folded over, the thumb across them. */
-    private static void stoneFist(InkTones t, Vec3 at, Vec3 way, float s, float broken, float seed) {
+    static void stoneFist(InkTones t, int stuff, Vec3 at, Vec3 way, float s, float broken, float seed) {
         // x, y, z, half sizes, turn about x: across the hand, out of its back, along the punch
         float[][] parts = {{0, 0, -1.55f, 0.27f, 0.24f, 1.05f, 0}, {0, 0.02f, -0.68f, 0.34f, 0.29f, 0.2f, 0}, {0, 0.03f, 0, 0.5f, 0.36f, 0.42f, 0},
                 {-0.38f, 0.13f, 0.5f, 0.115f, 0.2f, 0.17f, 0.12f}, {-0.13f, 0.15f, 0.54f, 0.118f, 0.21f, 0.18f, 0.12f}, {0.12f, 0.14f, 0.53f, 0.118f, 0.21f, 0.18f, 0.12f}, {0.37f, 0.11f, 0.48f, 0.112f, 0.19f, 0.16f, 0.12f},
                 {-0.38f, -0.2f, 0.42f, 0.108f, 0.17f, 0.15f, -0.25f}, {-0.13f, -0.2f, 0.45f, 0.11f, 0.17f, 0.15f, -0.25f}, {0.12f, -0.2f, 0.44f, 0.11f, 0.17f, 0.15f, -0.25f}, {0.37f, -0.2f, 0.4f, 0.105f, 0.16f, 0.14f, -0.25f}, {-0.3f, -0.36f, 0.3f, 0.34f, 0.12f, 0.15f, 0.1f}};
         for (int i = 0; i < parts.length; i++) {
             float[] q = parts[i];
-            Body b = body(InkShapes.CUBE, LUMP, STONE, t).at(at).facing(way);
+            Body b = body(InkShapes.CUBE, LUMP, stuff, t).at(at).facing(way);
             b.place.translate(q[0] * s, q[1] * s, q[2] * s).rotateX(q[6]).rotateZ((hash(seed + i) - 0.5f) * 0.08f);
             b.size(q[3] * s, q[4] * s, q[5] * s).p(0.03f, 2, 0, 0).life(1, broken).ink(i < 3 ? INK : INK * 0.8f).seed(seed + i * 3);
         }
@@ -456,7 +459,7 @@ final class InkKinds {
 
     // ------------------------------------------------------------------ the single things
 
-    private static void flash(InkTones t, Vec3 at, float s, float age, float life, float seed) {
+    static void flash(InkTones t, Vec3 at, float s, float age, float life, float seed) {
         float k = age / life;
         if (age < 3) {
             body(InkShapes.BALL, LUMP, PLAIN, t).at(at).size(s * 0.55f * (1 - age / 4f)).p(0.2f, 3, 8, 0).seed(seed);
@@ -502,7 +505,7 @@ final class InkKinds {
         cloud(t, at, s * 1.15f, k, 0, s * 0.7f, 0, 1, seed);
     }
 
-    private static void splash(InkTones t, int stuff, Vec3 at, float s, float age, float life, float seed) {
+    static void splash(InkTones t, int stuff, Vec3 at, float s, float age, float life, float seed) {
         float k = Mth.clamp(age / life, 0, 1);
         int what = stuff == LIGHTNING ? CHAKRA : stuff;
         body(InkShapes.SKIRT, PIECES, what, t).at(at).size(s * 0.9f, s * 6f, s * 0.9f).p(0.1f + s * 0.12f, 1.8f, s * 1.1f, 0.12f).q(0, 0.4f, 0, 1).life(k, 0).ink(0.025f).seed(seed);
@@ -569,6 +572,20 @@ final class InkKinds {
         if (stuff == LIGHTNING) {
             bolt(t, at, to, s * 0.12f, s * 0.7f, age % 5, 6, seed + (int) (age / 5) * 3, 1);
             bolt(t, at, to, s * 0.07f, s * 1.1f, age % 4, 5, seed + 50 + (int) (age / 4) * 3, 1);
+            return;
+        }
+        if (stuff == SMOKE) { // steam and gas: clouds shot out one behind the other, each bigger and slower
+            int n = (int) Mth.clamp(4 + len * 0.9, 5, 12);
+            for (int i = 0; i < n; i++) {
+                float turn = age / 13f + i / (float) n, f = turn % 1f, k = 1 - (1 - f) * (1 - f);
+                if (f * 13 > age || (1 - f) * 13 < end) { // not out yet; none follow once it has stopped
+                    continue;
+                }
+                float g = hash(seed + i * 1.7f + (int) turn) * Mth.TWO_PI, off = s * 0.3f * k;
+                Vec3 p = at.add(way.scale(k)).add(Math.cos(g) * off, Math.sin(g) * off * 0.7 + s * 0.25 * f, Math.sin(g + 1) * off);
+                cloud(t, p, s * (0.16f + 0.85f * k), 0.12f + 0.75f * f, 0, s * 0.3f * k, 0, 1, seed + i + (int) turn * 7);
+            }
+            body(InkShapes.LINES, LINES, STROKE, t).at(at.add(way.scale(0.5))).facing(way.scale(-1)).p(s * 1.1f, (float) len * 0.35f, 0.02f + s * 0.02f, (float) len).life(age / 9f % 1, 0).seed(seed);
             return;
         }
         Body b = body(InkShapes.TUBE, SPINE, stuff == STONE ? MUD : stuff, t);
@@ -648,7 +665,7 @@ final class InkKinds {
     }
 
     /** A dragon or shark of water, fire or stone: rises out of the ground at {@code at}, bends over and flies at {@code to}. */
-    private static void flyingBeast(Ink a, InkTones t, int stuff, Vec3 at, Vec3 to, float s, float age, float life, float seed, boolean shark) {
+    static void flyingBeast(Ink a, InkTones t, int stuff, Vec3 at, Vec3 to, float s, float age, float life, float seed, boolean shark) {
         float u = Mth.clamp(age / (life * 0.7f), 0, 1), broken = smooth(life * 0.7f, life, age);
         Vec3 way = to.subtract(at);
         double len = Math.max(1, way.length());

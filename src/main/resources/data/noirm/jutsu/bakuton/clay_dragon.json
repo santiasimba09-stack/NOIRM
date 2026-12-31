@@ -1,0 +1,22 @@
+{
+  "nature": "explosion",
+  "behavior": "beast",
+  "rank": "S",
+  "chakra_cost": 80,
+  "cooldown": 900,
+  "unlock": {
+    "after": "noirm:bakuton/clay_effigy",
+    "mastery": 2
+  },
+  "params": {
+    "range": 36,
+    "radius": 6,
+    "speed": 0.65,
+    "homing": 0.14,
+    "damage": 26,
+    "knockback": 1.6,
+    "posture": 75,
+    "fire_seconds": 4,
+    "look": "dragon"
+  }
+}

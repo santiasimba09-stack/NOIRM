@@ -6,7 +6,8 @@ import com.noirm.clan.Nature;
 public enum InkLook {
     FIRE, BLACK_FIRE, WATER, LIGHTNING, BLACK_LIGHTNING, PURPLE_LIGHTNING, WIND, EARTH, MUD, ICE, LAVA, STORM, BOIL, EXPLOSION, SCORCH, DUST, IRON_SAND, GOLD, SAND,
     WOOD, SHADOW, YIN, YANG, YIN_YANG, CHAKRA, SMOKE, STEAM, POISON, HEAL, CLAY, BLOOD, LEAVES, HAZE, WHITE, RED_LIGHTNING, BLUE_FIRE, BEAST,
-    /** Chakra, or smoke, in the colour of {@link Ink#edge}. */ COLOR;
+    /** Chakra, or smoke, in the colour of {@link Ink#edge}. */ COLOR,
+    /** Acid mist. */ ACID;
 
     /** The look closest to a palette of the older effects ({@code Vfx.Palette}): its nature's, or plain chakra of its colour. */
     public static InkLook of(com.noirm.vfx.Vfx.Palette palette) {

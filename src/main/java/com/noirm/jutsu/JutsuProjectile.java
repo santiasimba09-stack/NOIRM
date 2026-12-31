@@ -41,7 +41,9 @@ public class JutsuProjectile extends Projectile {
      */
     public enum Look {
         ORB, FIREBALL, BULLET, DRAGON, OIL, NEEDLE,
-        /** A shuriken in a flame: it goes on through whoever it hits. */ NAILS;
+        /** A shuriken in a flame: it goes on through whoever it hits. */ NAILS,
+        /** A great lance (ice, iron sand, wood). */ LANCE,
+        /** A little bird of it. */ SWALLOW;
 
         public static Look of(String name) {
             for (Look look : values()) {

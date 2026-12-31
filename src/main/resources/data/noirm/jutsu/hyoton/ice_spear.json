@@ -1,18 +1,21 @@
 {
   "nature": "ice",
-  "behavior": "projectile",
+  "behavior": "ice_lance",
   "rank": "C",
   "starter": true,
   "chakra_cost": 15,
   "cooldown": 80,
   "params": {
-    "count": 1,
-    "speed": 1.9,
-    "damage": 6,
-    "knockback": 0.4,
+    "speed": 2.1,
+    "damage": 5,
+    "knockback": 0.7,
     "posture": 15,
     "effect": "slowness:1",
     "effect_ticks": 40,
-    "look": "needle"
-  }
+    "charge_damage": 7,
+    "radius": 1.6
+  },
+  "cast": "charge",
+  "min_charge": 4,
+  "max_charge": 26
 }

@@ -25,6 +25,7 @@
     "GameRendererMixin",
     "HumanoidArmorLayerMixin",
     "ItemRendererMixin",
+    "LivingEntityRendererMixin",
     "MinecraftMixin",
     "ModelPartMixin",
     "TimerMixin",

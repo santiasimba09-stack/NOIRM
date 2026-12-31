@@ -1,0 +1,19 @@
+{
+  "nature": "dust",
+  "behavior": "dust_grains",
+  "rank": "A",
+  "chakra_cost": 48,
+  "cooldown": 380,
+  "unlock": {
+    "after": "noirm:jinton/cone_detachment",
+    "mastery": 2
+  },
+  "params": {
+    "range": 18,
+    "radius": 1.1,
+    "count": 8,
+    "damage": 5,
+    "knockback": 0.3,
+    "posture": 15
+  }
+}

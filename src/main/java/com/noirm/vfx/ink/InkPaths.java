@@ -10,6 +10,24 @@ public final class InkPaths {
 
     private InkPaths() {}
 
+    /** Where a root or trunk ({@link InkKind#ROOT}) runs, {@code k} of its way from {@code at} to {@code to}. */
+    public static Vec3 root(Vec3 at, Vec3 to, double k, double thick, double bend, double seed) {
+        Vec3 way = to.subtract(at), side = way.cross(new Vec3(0, 1, 0));
+        side = side.lengthSqr() < 1e-6 ? new Vec3(1, 0, 0) : side.normalize();
+        double swing = Math.min(way.length() * 0.07, thick * 1.5) * Math.min(1, k * 3);
+        return at.add(way.scale(k)).add(0, Math.sin(k * Math.PI * 0.86) * bend, 0).add(side.scale(Math.sin(k * 7.3 + seed) * swing)).add(side.cross(way.normalize()).scale(Math.cos(k * 6.1 + seed * 1.7) * swing));
+    }
+
+    /** How thick it is there. */
+    public static double rootThick(double k, double thick) {
+        return thick * (1 - 0.8 * Math.pow(k, 1.25)) * (1 + 0.75 * Math.max(0, 1 - k * 7));
+    }
+
+    /** What the client makes of an effect's seed. */
+    public static float seed(int asked) {
+        return (asked & 0x7FFF) * 0.37f % 97f;
+    }
+
     /** How far along its way the head is, 0-1 (a little over 1 at the end), {@code age} of {@code life} ticks in. */
     public static float head(float age, float life) {
         float u = Mth.clamp(age / (life * FLIES), 0, 1);

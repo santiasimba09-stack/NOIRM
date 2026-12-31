@@ -56,6 +56,18 @@ public final class JutsuBallRenderer extends EntityRenderer<JutsuProjectile> {
             orb(t, CHAKRA, at, way, s * 0.6f * up, age, seed);
             return;
         }
+        if (look == JutsuProjectile.Look.LANCE) {
+            InkLook what = InkLook.of(nature);
+            InkKekkei.spear(t, InkLooks.stuff(what), at, way, s * 4.6f, 1, age * 3, 0, seed);
+            speed(t, at, way, s * 0.8f, age, seed);
+            return;
+        }
+        if (look == JutsuProjectile.Look.SWALLOW) {
+            Vec3 to = way;
+            InkHeads.bird(b -> b.at(at).facing(to), InkLooks.stuff(InkLook.of(nature)), t, Math.max(0.42f, s) * up, Mth.sin(age * 1.3f + seed) * 0.8f, 0.035f, 0, seed);
+            speed(t, at, way, s * 0.5f, age, seed);
+            return;
+        }
         switch (nature) {
             case FIRE -> {
                 if (look == JutsuProjectile.Look.OIL) {
@@ -71,10 +83,7 @@ public final class JutsuBallRenderer extends EntityRenderer<JutsuProjectile> {
                     }
                 }
             }
-            case SCORCH -> {
-                fire(t, FIRE, at, way, s * 0.5f * up, age, seed);
-                body(InkShapes.LINES, LINES, STROKE, t).at(at).p(s * 1.1f, s * 0.6f, s * 0.05f, 0).q(1, 0, 0, 0).life(age / 10, 0).seed(seed);
-            }
+            case SCORCH -> InkKekkei.sun(t, at, s * 0.62f * up, age, 0, seed);
             case WATER -> {
                 if (look == JutsuProjectile.Look.NEEDLE) {
                     spear(t, at, way, s * 5.5f * up, s * 0.42f, age, seed);
@@ -109,7 +118,7 @@ public final class JutsuBallRenderer extends EntityRenderer<JutsuProjectile> {
             case EXPLOSION -> {
                 Vec3 to = way;
                 float size = Math.max(0.4f, s * 0.75f) * up;
-                InkHeads.bird(b -> b.at(at).facing(to), PLAIN, InkLooks.tones(InkLook.CLAY), size, Mth.sin(age * 1.1f) * 0.7f, 0.035f, 0, seed);
+                InkHeads.bird(b -> b.at(at).facing(to), MUD, InkLooks.tones(InkLook.CLAY), size, Mth.sin(age * 1.1f) * 0.7f, 0.035f, 0, seed);
             }
             case DUST -> {
                 body(InkShapes.CUBE, LUMP, PLAIN, t).at(at).facing(way).turn(age * 0.1f, age * 0.14f, 0).size(s * 0.45f * up).solid(0.45f).ink(0.04f).bothSides().seed(seed);

@@ -1,15 +1,14 @@
 {
   "nature": "magnet",
-  "behavior": "bind",
+  "behavior": "sand_bind",
   "rank": "A",
   "starter": true,
   "chakra_cost": 30,
   "cooldown": 300,
   "params": {
-    "range": 10,
+    "range": 14,
     "stun": 70,
     "damage": 2,
-    "posture": 25,
-    "block": "minecraft:black_concrete_powder"
+    "posture": 25
   }
 }

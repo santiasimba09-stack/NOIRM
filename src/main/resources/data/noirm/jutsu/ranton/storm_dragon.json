@@ -1,0 +1,22 @@
+{
+  "nature": "storm",
+  "behavior": "beast",
+  "rank": "S",
+  "chakra_cost": 80,
+  "cooldown": 850,
+  "unlock": {
+    "after": "noirm:ranton/thunder_tide",
+    "mastery": 3
+  },
+  "params": {
+    "range": 36,
+    "radius": 5,
+    "speed": 0.75,
+    "homing": 0.16,
+    "damage": 24,
+    "stun": 25,
+    "knockback": 1.2,
+    "posture": 70,
+    "look": "dragon"
+  }
+}

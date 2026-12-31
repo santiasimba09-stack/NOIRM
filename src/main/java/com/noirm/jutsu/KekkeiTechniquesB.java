@@ -8,6 +8,8 @@ import com.noirm.vfx.ScorchDustMagnetVfx;
 import com.noirm.vfx.Vfx;
 import com.noirm.vfx.WindEarthVfx;
 import com.noirm.world.Destruction;
+import com.noirm.vfx.ink.InkKind;
+import com.noirm.vfx.ink.InkLook;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -16,7 +18,6 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
-import net.minecraft.world.entity.Display;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.projectile.Projectile;
@@ -25,11 +26,8 @@ import net.minecraft.world.item.ArmorMaterials;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TieredItem;
 import net.minecraft.world.item.Tiers;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import org.joml.Quaternionf;
-import org.joml.Vector3f;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -380,16 +378,11 @@ public final class KekkeiTechniquesB {
         int grow = Math.max(4, p.duration());
         int end = CUBE_GATHER + grow + CUBE_HOLD + CUBE_COLLAPSE;
         Set<LivingEntity> caught = new HashSet<>();
-        Display.BlockDisplay[] cube = {null};
         int[] age = {0};
         level.playSound(null, center.x, center.y, center.z, SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, 1.2f, 1.8f);
         GreatTechniques.later(now -> {
             age[0]++;
             int t = age[0];
-            if (t == 1) {
-                cube[0] = RockAndCubeDisplays.spawn(level, center, Blocks.WHITE_STAINED_GLASS.defaultBlockState(), cubeSize(0.05f),
-                        RockAndCubeDisplays.centred(cubeSize(0.05f), new Quaternionf()), new Quaternionf(), true);
-            }
             if (t <= CUBE_GATHER) {
                 // Anticipation: light falling into one point.
                 Vfx.gather(level, center, Vfx.palette(Nature.DUST), half * 1.4f, 14);
@@ -402,13 +395,11 @@ public final class KekkeiTechniquesB {
             int g = t - CUBE_GATHER;
             if (g <= grow) {
                 double now2 = half * g / (double) grow;
-                // The glass grows a step each tick (one long slide drifts out of step with the edges on a slow client).
-                Vector3f size = cubeSize((float) now2 * 2);
-                RockAndCubeDisplays.animate(cube[0], size, RockAndCubeDisplays.centred(size, new Quaternionf()), new Quaternionf(), 1);
                 ScorchDustMagnetVfx.cube(level, center, now2, 0.14f + 0.06f * (float) (now2 / half), 3);
                 eraseCube(level, center, now2, power * 1.6f);
                 if (g % 3 == 0) {
                     for (LivingEntity victim : inCube(caster, level, center, now2)) {
+                        KekkeiArts.unmake(victim, 26);
                         caught.add(victim);
                         JutsuEffects.hit(caster, victim, p.damage() * power * 0.25f, 0, p.posture() * power * 0.3f, 0, Vec3.ZERO);
                         victim.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 20, 4, false, false));
@@ -424,12 +415,9 @@ public final class KekkeiTechniquesB {
             if (t < end) {
                 double shrink = half * (end - t) / (double) CUBE_COLLAPSE;
                 ScorchDustMagnetVfx.cube(level, center, shrink, 0.2f, 3);
-                Vector3f size = cubeSize((float) shrink * 2);
-                RockAndCubeDisplays.animate(cube[0], size, RockAndCubeDisplays.centred(size, new Quaternionf()), new Quaternionf(), 1);
                 return false;
             }
             // The collapse: everything inside comes apart in one white flash.
-            RockAndCubeDisplays.remove(cube[0]);
             Vfx.burst(level, Vfx.glow(0xFFFFFF, ScorchDustMagnetVfx.DUST_PALE, half * 3f, half * 0.5f, 5), center, 1, 0, 0);
             Vfx.burst(level, Vfx.ring(ScorchDustMagnetVfx.DUST_PALE, half * 1.4f, 10), center, 1, 0, 0);
             ScorchDustMagnetVfx.motes(level, center, 40, half * 0.7);
@@ -446,10 +434,6 @@ public final class KekkeiTechniquesB {
             level.playSound(null, center.x, center.y, center.z, com.noirm.sound.NoirmSounds.ICE_SHATTER.get(), SoundSource.PLAYERS, 1f, 0.77f);
             return true;
         });
-    }
-
-    private static Vector3f cubeSize(float side) {
-        return new Vector3f(side, side, side);
     }
 
     /** Every block inside the cube that this power can take apart goes, with a mote of light. */
@@ -489,7 +473,7 @@ public final class KekkeiTechniquesB {
                 e -> JutsuEffects.isTarget(caster, e) && e.isAlive() && !e.isSpectator() && inCone(apex, dir, length, radius, chest(e), e.getBbWidth() * 0.5))) {
             JutsuEffects.hit(caster, victim, p.damage() * power, p.knockback(), p.posture() * power, 0, dir);
             JutsuEffects.applyEffects(victim, p.effect(), p.effectTicks());
-            ScorchDustMagnetVfx.cube(level, chest(victim), victim.getBbWidth() * 0.7, 0.1f, 5);
+            KekkeiArts.unmake(victim, 18);
             ScorchDustMagnetVfx.motes(level, chest(victim), 12, 0.3);
         }
         // And every block it can take apart (a handful a tick would look timid: it all goes at once).
@@ -622,16 +606,16 @@ public final class KekkeiTechniquesB {
                 // The arm pours up and over: drawn a little further each tick, the fist rearing high.
                 double grown = Math.min(1, age[0] / (double) (rise - 2));
                 Vec3 reared = ScorchDustMagnetVfx.curve(shoulder, bend, fist, 0.7 + 0.3 * grown);
-                ScorchDustMagnetVfx.stream(level, shoulder, bend.add(0, 1.5 * grown, 0), reared.add(0, 3 * grown, 0), grown, 0.9f);
-                ScorchDustMagnetVfx.sandMass(level, reared.add(0, 3 * grown, 0), Vec3.ZERO, 1.5f);
+                ScorchDustMagnetVfx.stream(level, shoulder, bend.add(0, 1.5 * grown, 0), reared.add(0, 3 * grown, 0), 1, 0.5f + 0.7f * (float) grown);
+                Arts.show(InkKind.FIST, InkLook.IRON_SAND, reared.add(0, 3 * grown, 0)).along(fist.subtract(bend)).size(0.6 + 1.5 * grown).life(4).key(caster, 18).send(level);
                 if (age[0] % 3 == 0) {
                     ScorchDustMagnetVfx.sandImpact(level, shoulder, 0.6f);
                 }
                 return false;
             }
             // The slam.
-            ScorchDustMagnetVfx.stream(level, shoulder, bend, fist, 1, 1.0f);
-            ScorchDustMagnetVfx.sandMass(level, fist, new Vec3(0, -0.3, 0), 2f);
+            ScorchDustMagnetVfx.stream(level, shoulder, bend, fist, 1, 1.2f);
+            Arts.show(InkKind.FIST, InkLook.IRON_SAND, fist).along(fist.subtract(bend)).size(2.2).life(9).key(caster, 18).send(level);
             ScorchDustMagnetVfx.sandImpact(level, spot[0], radius);
             WindEarthVfx.groundBurst(level, spot[0], radius);
             Vfx.quake(level, spot[0], 0.7f, radius * 7);
@@ -675,11 +659,7 @@ public final class KekkeiTechniquesB {
             }
             // The cloud: a black, slowly turning mass with a glitter in it.
             double grown = Math.min(1, age[0] / (double) RAIN_GATHER);
-            for (int i = 0; i < 4; i++) {
-                double a = now * 0.12 + i * Math.PI / 2;
-                Vec3 at = cloud.add(Math.cos(a) * radius * 0.7 * grown, Math.sin(now * 0.2 + i) * 0.3, Math.sin(a) * radius * 0.7 * grown);
-                ScorchDustMagnetVfx.sandMass(level, at, new Vec3(-Math.sin(a), 0, Math.cos(a)).scale(0.1), 1.2f * (float) grown + 0.3f);
-            }
+            Arts.show(InkKind.MASS, InkLook.IRON_SAND, cloud).size(radius * 1.15 * (0.3 + 0.7 * grown)).wide(radius * 0.36).life(9).near().send(level);
             if (age[0] <= RAIN_GATHER) {
                 ScorchDustMagnetVfx.stream(level, hands, hands.add(cloud).scale(0.5).add(0, 2, 0), cloud, grown, 0.4f);
                 return false;
@@ -695,10 +675,7 @@ public final class KekkeiTechniquesB {
                     strike = under.get(level.random.nextInt(under.size())).position();
                 }
                 Vec3 from = cloud.add((level.random.nextDouble() - 0.5) * radius, 0, (level.random.nextDouble() - 0.5) * radius);
-                Vec3 down = strike.subtract(from).normalize();
-                for (double s = 0; s < from.distanceTo(strike); s += 0.6) {
-                    ScorchDustMagnetVfx.needle(level, from.add(down.scale(s)), down.scale(0.6));
-                }
+                ScorchDustMagnetVfx.needle(level, from, strike.subtract(from));
                 ScorchDustMagnetVfx.sandImpact(level, strike, 0.5f);
                 for (LivingEntity victim : level.getEntitiesOfClass(LivingEntity.class, new AABB(strike, strike).inflate(0.9, 2.2, 0.9),
                         e -> JutsuEffects.isTarget(caster, e) && e.isAlive() && !e.isSpectator())) {
@@ -758,12 +735,7 @@ public final class KekkeiTechniquesB {
                 // The sphere: iron sand streaming in from the ground all around and churning into a ball.
                 double grown = age[0] / (double) gather;
                 float r = radius * (float) (0.3 + 0.7 * grown);
-                for (int i = 0; i < 8; i++) {
-                    Vec3 off = new Vec3(level.random.nextGaussian(), level.random.nextGaussian(), level.random.nextGaussian()).normalize().scale(r);
-                    Vec3 along = off.cross(new Vec3(0, 1, 0)).scale(0.15);
-                    ScorchDustMagnetVfx.sandMass(level, sphere.add(off), along, 0.8f);
-                }
-                Vfx.one(level, ScorchDustMagnetVfx.billow(r * 0.9f, 4), sphere, Vec3.ZERO);
+                Arts.show(InkKind.MASS, InkLook.IRON_SAND, sphere).size(r).wide(r * 0.85).life(6).near().send(level);
                 if (age[0] % 3 == 1) {
                     double a = level.random.nextDouble() * Math.PI * 2;
                     Vec3 ground = caster.position().add(Math.cos(a) * 4, 0.1, Math.sin(a) * 4);
@@ -796,13 +768,6 @@ public final class KekkeiTechniquesB {
                 Vec3 floor = ElementalBehaviors.ground(level, next);
                 next = new Vec3(next.x, Mth.lerp(0.5, next.y, floor.y + 0.8), next.z);
                 ScorchDustMagnetVfx.stream(level, b.tip, b.tip.add(next).scale(0.5).add(0, 0.3, 0), next, 1, b.thickness);
-                for (int s = 0; s < 3; s++) {
-                    // Spikes bristling off the branch.
-                    Vec3 spike = new Vec3(level.random.nextGaussian(), Math.abs(level.random.nextGaussian()) + 0.4, level.random.nextGaussian()).normalize();
-                    for (double k = 0; k < 1.4; k += 0.35) {
-                        Vfx.one(level, ScorchDustMagnetVfx.grain(0.16f - (float) k * 0.08f, 12), next.add(spike.scale(k)), Vec3.ZERO);
-                    }
-                }
                 for (LivingEntity victim : near(caster, level, next, 1.4 + b.thickness)) {
                     if (hit.add(victim)) {
                         JutsuEffects.hit(caster, victim, p.damage() * power, p.knockback(), p.posture() * power, 0, d);
@@ -814,7 +779,7 @@ public final class KekkeiTechniquesB {
                     }
                 }
                 if (b.travelled >= 4 && (int) (b.travelled / speed) % 4 == 1) {
-                    Destruction.spikes(level, floor, 0.5f, Blocks.COAL_BLOCK.defaultBlockState(), 1 + Math.round(Math.min(1f, power)));
+                    Arts.show(InkKind.SPIKES, InkLook.IRON_SAND, floor).along(d).size(2.6 + power * 0.5).wide(1.2).life(34).send(level);
                 }
                 b.tip = next;
                 b.travelled += speed;

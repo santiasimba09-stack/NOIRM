@@ -207,6 +207,17 @@ public final class InkWorld {
         }
     }
 
+    /** How white a body is because it is being taken apart (0-1). */
+    public static float blank(Entity body, float partial) {
+        for (Fx fx : SHOWN) {
+            if (fx.ask.kind == InkKind.UNMAKE && fx.ask.on == body.getId()) {
+                float k = (clock - fx.start + partial) / fx.ask.life;
+                return k < 0.75f ? 1 : Math.max(0, (1 - k) * 4);
+            }
+        }
+        return 0;
+    }
+
     static boolean any(InkKind kind) {
         for (Fx fx : SHOWN) {
             if (fx.ask.kind == kind) {

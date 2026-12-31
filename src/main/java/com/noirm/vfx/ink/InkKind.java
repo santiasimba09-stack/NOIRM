@@ -54,5 +54,23 @@ public enum InkKind {
     /** The great shuriken of wind round a ball of chakra: {@code size} from its middle to its tips, {@code to} its axis. */ STAR,
     /** A ball full of tiny blades that cut and cut. */ SLICES,
     /** A hound running on {@code at}, its face to {@code to}, {@code size} high at its shoulders; {@code power} 1: a panther. */ HOUND,
-    /** One hewn pillar of {@code size} high, {@code wide} thick, leaning a little to {@code to}. */ PRISM
+    /** One hewn pillar of {@code size} high, {@code wide} thick, leaning a little to {@code to}. */ PRISM,
+    // --- the combined natures (client/ink/InkKekkei)
+    /** A great lance hanging in the air, turning slowly, its point to {@code to}: {@code size} long, {@code wide} thick (1: as it grows by itself). */ SPEAR,
+    /** Something that has closed round a body of {@code size} round and {@code wide} high: crystals of ice, else wet lumps up to its neck. */ ENCASE,
+    /** Ropes of it winding up round a body of {@code size} round and {@code wide} high, {@code power} thick. */ COIL,
+    /** A little sun. */ SUN,
+    /** A dark cloud hanging in the air, {@code size} round. */ THUNDERHEAD,
+    /** A ray of light that bends on its way from {@code at} to {@code to}, {@code size} thick, {@code wide} how far it swings out, {@code power} to which side (turns). */ RAY,
+    /** A heavy mass floating and churning, {@code size} round and {@code wide} high. */ MASS,
+    /** A great clay figure standing on {@code at}, its face to {@code to}, {@code size} high, {@code power} how far it has swollen (0-1). */ EFFIGY,
+    /** A clay spider running, its face to {@code to}. */ SPIDER,
+    /** A root or trunk grown from {@code at} to {@code to}, {@code size} thick, {@code wide} how high it bends, {@code power} how much leaf it bears (0-1). */ ROOT,
+    /** Ribs of wood closing overhead: {@code size} round, {@code wide} high. */ RIBS,
+    /** Sharpened branches shooting out of the ground, {@code size} high, {@code wide} round. */ STAKES,
+    /** A great open hand on its wrist {@code at}, its palm to {@code to}, {@code size} high, {@code wide} arm under it, {@code power} how far it has closed (0-1). */ HAND,
+    /** A horned whale leaping from {@code at} to {@code to}. */ WHALE,
+    /** A chain from {@code at} to {@code to}, {@code size} thick, {@code wide} how far it hangs or swings. */ CHAIN,
+    /** Whoever it is on goes white and comes apart into motes. */ UNMAKE,
+    /** The Particle Style's edges only: a clear box, {@code size} wide. */ FRAME
 }

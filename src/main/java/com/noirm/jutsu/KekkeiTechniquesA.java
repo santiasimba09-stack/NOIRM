@@ -6,15 +6,15 @@ import com.noirm.combat.CombatSystem;
 import com.noirm.vfx.KekkeiVfxA;
 import com.noirm.vfx.Vfx;
 import com.noirm.world.Destruction;
+import com.noirm.vfx.ink.InkKind;
+import com.noirm.vfx.ink.InkLook;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.event.entity.living.LivingHurtEvent;
@@ -102,6 +102,19 @@ public final class KekkeiTechniquesA {
                     playAt(level, at, SoundEvents.LAVA_AMBIENT, 1f, 0.6f);
                 }
             }
+            case "ice_lance" -> { // it hangs beside the shoulder, turning, growing out of the cold
+                Vec3 look = caster.getViewVector(1f), at = KekkeiArts.beside(caster);
+                Arts.show(InkKind.SPEAR, InkLook.ICE, at.subtract(caster.position())).on(caster).along(look).size(1.1 + 2.9 * progress).life(5).key(caster, 20).seed(5).send(level);
+                if (caster.tickCount % 8 == 0) {
+                    playAt(level, at, SoundEvents.AMETHYST_BLOCK_CHIME, 0.8f, 0.6f + progress);
+                }
+            }
+            case "great_sun" -> {
+                Arts.show(InkKind.SUN, InkLook.SCORCH, new Vec3(0, caster.getBbHeight() + 1.2 + 2.6 * progress, 0)).on(caster).size(0.35 + def.params().radius() * 0.62 * progress).life(5).key(caster, 20).seed(9).send(level);
+                if (caster.tickCount % 10 == 0) {
+                    playAt(level, caster.position(), com.noirm.sound.NoirmSounds.SCORCH_SIZZLE.get(), 1f, 0.6f + 0.3f * progress);
+                }
+            }
             case "mega_blast" -> {
                 KekkeiVfxA.bodyCracks(level, caster, progress);
                 if (caster.tickCount % 8 == 0) {
@@ -144,7 +157,6 @@ public final class KekkeiTechniquesA {
         int[] age = {0};
         // The first frame: a burst of cold light at the feet and a crack of ice.
         Vfx.burst(level, Vfx.glow(0xFFFFFF, KekkeiVfxA.ICE_PALE, 2.4f, 0.6f, 5), center.add(0, 0.4, 0), 1, 0, 0);
-        KekkeiVfxA.groundLight(level, center, 0x6AB8E8, 0x0A2040, radius * 1.2f, 30);
         Vfx.quake(level, center, 0.35f, radius + 8);
         playAt(level, center, com.noirm.sound.NoirmSounds.ICE_SHATTER.get(), 1.2f, 0.77f);
         playAt(level, center, SoundEvents.POWDER_SNOW_STEP, 1.5f, 0.5f);
@@ -170,7 +182,7 @@ public final class KekkeiTechniquesA {
                 victim.setTicksFrozen(Math.max(victim.getTicksFrozen(), 140)); // the frost creeps over the screen too
                 Vec3 feet = victim.position();
                 KekkeiVfxA.iceShatter(level, feet.add(0, 0.6, 0), 1.0f);
-                Destruction.spikes(level, feet, 1.4f, Blocks.PACKED_ICE.defaultBlockState(), 2);
+                KekkeiArts.encase(caster, victim, InkLook.ICE, Math.max(20, p.stun()));
                 playAt(level, feet, com.noirm.sound.NoirmSounds.ICE_SHATTER.get(), 0.8f, 1.14f);
             }
             return age[0] >= duration;
@@ -196,7 +208,6 @@ public final class KekkeiTechniquesA {
         List<Vec3> mirrors = new ArrayList<>();
         List<Vec3> normals = new ArrayList<>();
         List<BlockPos> placed = new ArrayList<>();
-        BlockState ice = Blocks.ICE.defaultBlockState();
         double turn = level.random.nextDouble() * Math.PI;
         for (int i = 0; i < count; i++) {
             double a = turn + i * Math.PI * 2 / count;
@@ -208,7 +219,7 @@ public final class KekkeiTechniquesA {
             for (int h = 0; h < 3; h++) {
                 BlockPos at = foot.above(h);
                 if (level.getBlockState(at).isAir() && level.getEntities(null, new AABB(at)).isEmpty()
-                        && Destruction.temporary(level, at, ice, 0.1f)) {
+                        && WoodArts.set(level, at, com.noirm.registry.NoirmBlocks.RIME.get(), duration + 4)) {
                     placed.add(at.immutable());
                 }
             }
@@ -226,8 +237,13 @@ public final class KekkeiTechniquesA {
             age[0]++;
             boolean alive = target.isAlive() && target.level() == level;
             for (int i = 0; i < mirrors.size(); i++) {
-                if ((i + age[0]) % 2 == 0 || age[0] < 10) {
-                    KekkeiVfxA.mirror(level, mirrors.get(i), normals.get(i), 1.1f, 2.8f, false);
+                if ((i + age[0]) % 4 == 0 || age[0] == 1) { // the ring, a second one leaning in over it, one for a roof
+                    KekkeiVfxA.mirror(level, mirrors.get(i), normals.get(i), radius * 0.8f, 3.9f, false);
+                    Vec3 high = center.add(mirrors.get(i).subtract(center).yRot(0.39f).scale(0.72)).add(0, 3.7, 0);
+                    KekkeiVfxA.mirror(level, high, center.subtract(high).multiply(1, 0, 1).normalize().add(0, -0.9, 0), radius * 0.66f, 2.7f, false);
+                    if (i == 0) {
+                        KekkeiVfxA.mirror(level, center.add(0, 5.8, 0), new Vec3(0.02, -1, 0), radius * 0.9f, radius * 0.9f, false);
+                    }
                 }
             }
             if (alive && target.position().distanceTo(center) > radius - 0.6) {
@@ -239,7 +255,7 @@ public final class KekkeiTechniquesA {
             if (alive && age[0] < duration && age[0] % MIRROR_THROW_INTERVAL == 0) {
                 int i = level.random.nextInt(mirrors.size());
                 throwSenbon(caster, level, mirrors.get(i), normals.get(i), target, p, power, 1f);
-                KekkeiVfxA.mirror(level, mirrors.get(i), normals.get(i), 1.1f, 2.8f, true);
+                KekkeiVfxA.mirror(level, mirrors.get(i), normals.get(i), radius * 0.8f, 3.9f, true);
             }
             if (age[0] < duration && alive) {
                 return false;
@@ -252,8 +268,7 @@ public final class KekkeiTechniquesA {
                 KekkeiVfxA.iceShatter(level, mirrors.get(i).add(0, 1.4, 0), 1.3f);
             }
             for (BlockPos at : placed) {
-                if (level.getBlockState(at).is(Blocks.ICE)) {
-                    level.levelEvent(2001, at, net.minecraft.world.level.block.Block.getId(ice));
+                if (level.getBlockState(at).is(com.noirm.registry.NoirmBlocks.RIME.get())) {
                     level.setBlock(at, Blocks.AIR.defaultBlockState(), 3);
                 }
             }
@@ -273,15 +288,9 @@ public final class KekkeiTechniquesA {
         for (int k = -1; k <= 1; k++) { // a fan of three senbon
             Vec3 start = from.add(side.scale(k * 0.25)).add(0, k * 0.15, 0);
             Vec3 path = to.subtract(start);
-            double length = path.length();
-            Vec3 step = path.scale(1 / length);
-            for (double d = 0; d < length; d += 0.3) {
-                Vfx.one(level, Vfx.glow(0xFFFFFF, KekkeiVfxA.ICE_BLUE, 0.22f, 0.06f, 5), start.add(step.scale(d)), step.scale(0.05));
-            }
-            Vfx.one(level, KekkeiVfxA.crystal(0.35f, 0.3f, 4, 0f), start.add(step.scale(length * 0.5)), step.scale(0.3));
+            Arts.show(com.noirm.vfx.ink.InkKind.LANCE, com.noirm.vfx.ink.InkLook.ICE, start).to(to).size(1.1).wide(0.08).life(5).send(level);
         }
-        Vfx.burst(level, KekkeiVfxA.crystal(0.3f, 0.1f, 14, 0.04f), to, 3, 0.2, 0.06);
-        Vfx.burst(level, KekkeiVfxA.glint(0.2f, 6), to, 2, 0.1, 0.1);
+        Arts.show(com.noirm.vfx.ink.InkKind.SLIVERS, com.noirm.vfx.ink.InkLook.ICE, to).size(0.5).life(12).near().send(level);
         JutsuEffects.hit(caster, target, p.damage() * power * share, 0, p.posture() * power * share, 0, Vec3.ZERO);
         JutsuEffects.applyEffects(target, p.effect(), p.effectTicks());
         if (p.stun() > 0) {

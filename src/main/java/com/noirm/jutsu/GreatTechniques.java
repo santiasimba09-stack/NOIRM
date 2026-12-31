@@ -145,7 +145,7 @@ public final class GreatTechniques {
         int life = Math.round((float) (p.range() / speed / com.noirm.vfx.ink.InkPaths.ROLLS)), rolls = Math.round(life * com.noirm.vfx.ink.InkPaths.ROLLS);
         Vec3 from = ElementalBehaviors.ground(level, origin), goal = ElementalBehaviors.ground(level, origin.add(dir.scale(p.range())));
         if (!fire) {
-            Arts.show(com.noirm.vfx.ink.InkKind.WAVE, com.noirm.vfx.ink.InkLook.of(nature), from).to(goal).size(height).wide(halfWidth * 2.2).life(life).send(level);
+            Arts.show(com.noirm.vfx.ink.InkKind.WAVE, nature == Nature.BOIL ? com.noirm.vfx.ink.InkLook.WATER : com.noirm.vfx.ink.InkLook.of(nature), from).to(goal).size(height).wide(halfWidth * 2.2).life(life).send(level);
             com.noirm.vfx.Vfx.quake(level, origin, 0.6f, halfWidth * 4);
         }
         int[] age = {0};
@@ -163,6 +163,13 @@ public final class GreatTechniques {
                 for (double s = -halfWidth; s <= halfWidth; s += step) {
                     com.noirm.vfx.FireVfx.wallSlice(level, front.add(side.scale(s)), height * (1.0 - 0.35 * Math.abs(s) / Math.max(1, halfWidth)), dir, (float) step);
                 }
+            }
+            if (nature == Nature.BOIL && age[0] % 2 == 0) { // it boils as it comes
+                for (int i = -1; i <= 1; i++) {
+                    Arts.show(com.noirm.vfx.ink.InkKind.PUFF, com.noirm.vfx.ink.InkLook.STEAM, front.add(side.scale(i * halfWidth * 0.6 + level.random.nextGaussian())).add(0, height * (0.9 - 0.3 * Math.abs(i)), 0)).size(halfWidth * 0.4).life(20).send(level);
+                }
+            } else if (nature == Nature.LAVA && age[0] % 4 == 0) { // and leaves this behind
+                Arts.show(com.noirm.vfx.ink.InkKind.POOL, com.noirm.vfx.ink.InkLook.LAVA, ElementalBehaviors.ground(level, front)).size(halfWidth * 0.7).life(60).send(level);
             }
             AABB band = new AABB(front.add(side.scale(-halfWidth)).add(0, -1, 0), front.add(side.scale(halfWidth)).add(0, height, 0)).inflate(0.8);
             for (LivingEntity victim : level.getEntitiesOfClass(LivingEntity.class, band, e -> JutsuEffects.isTarget(caster, e) && e.isAlive() && !e.isSpectator())) {

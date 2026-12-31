@@ -36,7 +36,8 @@ public final class Mastery {
     private static final Set<String> POURS = Set.of("projectile", "beast", "wave", "burst", "cloud", "pillar", "wall", "rampart", "beam", "strike", "dome", "deep_forest",
             "needle_rain", "nova", "rain", "rock_hounds", "chain", "geyser", "ash_cloud", "wood_dragon", "storm_tide", "bending_laser", "wind_crescent", "detach_cube",
             "pressure_dome", "sand_arm", "steam_mummify", "falling_mountain", "phoenix", "net", "running_fire", "encampment", "spiral", "rolling_blast", "hidden_mist", "pressure",
-            "dust_cloud", "sickle_weasel", "murder", "kirin", "false_darkness", "earth_fist", "mud_swamp", "prison_dome", "opening_earth", "sandwich");
+            "dust_cloud", "sickle_weasel", "murder", "kirin", "false_darkness", "earth_fist", "mud_swamp", "prison_dome", "opening_earth", "sandwich",
+            "ice_wall", "magma_wall", "wood_binding", "wood_spears", "great_forest", "wooden_hands", "pillar_prison", "flowering_trees", "ice_lance", "ice_prison", "ice_whale", "molten_fists", "laser_circus", "storm_hounds", "landmine", "clay_spiders", "great_sun", "dust_cube", "dust_ray", "dust_grains", "sand_bind", "iron_gathering");
 
     private record Last(ResourceLocation id, long at) {}
 

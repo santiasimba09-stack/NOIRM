@@ -32,19 +32,23 @@ final class EarthArts {
 
     /** Keeps the drawn slabs up as long as enough of the blocks behind them stand. {@code facing}: where their face looks. */
     static void slabs(LivingEntity caster, Vec3 foot, Vec3 facing, float wide, float tall, List<BlockPos> blocks, int ticks) {
+        slabs(caster, foot, facing, wide, tall, blocks, ticks, InkLook.EARTH, NoirmBlocks.EARTH_WALL.get());
+    }
+
+    static void slabs(LivingEntity caster, Vec3 foot, Vec3 facing, float wide, float tall, List<BlockPos> blocks, int ticks, InkLook look, net.minecraft.world.level.block.Block made) {
         ServerLevel level = (ServerLevel) caster.level();
         int key = 0x4000000 + (++walls & 0xFFFF);
         goesOn(caster, t -> {
             if (t % 10 == 1) {
-                long left = blocks.stream().filter(b -> level.getBlockState(b).is(NoirmBlocks.EARTH_WALL.get())).count();
+                long left = blocks.stream().filter(b -> level.getBlockState(b).is(made)).count();
                 if (t > 14 && left < Math.max(1, blocks.size() * FALLS) || t >= ticks) {
-                    blocks.stream().filter(b -> level.getBlockState(b).is(NoirmBlocks.EARTH_WALL.get())).forEach(b -> level.removeBlock(b, false));
-                    show(InkKind.STONES, InkLook.EARTH, foot.add(0, tall * 0.4, 0)).size(wide * 0.45).life(26).send(level);
+                    blocks.stream().filter(b -> level.getBlockState(b).is(made)).forEach(b -> level.removeBlock(b, false));
+                    show(look == InkLook.ICE ? InkKind.SLIVERS : InkKind.STONES, look, foot.add(0, tall * 0.4, 0)).size(wide * 0.45).life(26).send(level);
                     show(InkKind.SKIRT, InkLook.SMOKE, foot).size(wide * 0.6).wide(0.9).life(26).send(level);
-                    sound(level, foot, NoirmSounds.EARTH_CRACK.get(), 1f, 0.9f);
+                    sound(level, foot, look == InkLook.ICE ? NoirmSounds.ICE_SHATTER.get() : NoirmSounds.EARTH_CRACK.get(), 1f, 0.9f);
                     return true;
                 }
-                show(InkKind.WALL, InkLook.EARTH, foot).along(facing).size(tall).wide(wide).life(13).key(key).seed(key).send(level);
+                show(InkKind.WALL, look, foot).along(facing).size(tall).wide(wide).life(13).key(key).seed(key).send(level);
             }
             return false;
         });

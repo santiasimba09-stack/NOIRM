@@ -1,0 +1,21 @@
+{
+  "nature": "boil",
+  "behavior": "wave",
+  "rank": "A",
+  "chakra_cost": 42,
+  "cooldown": 380,
+  "unlock": {
+    "after": "noirm:futton/scalding_geyser",
+    "mastery": 2
+  },
+  "params": {
+    "range": 16,
+    "radius": 4.5,
+    "speed": 0.55,
+    "damage": 11,
+    "knockback": 0.9,
+    "posture": 32,
+    "effect": "weakness:1",
+    "effect_ticks": 80
+  }
+}

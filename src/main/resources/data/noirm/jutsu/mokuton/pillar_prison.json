@@ -1,0 +1,20 @@
+{
+  "nature": "wood",
+  "behavior": "pillar_prison",
+  "rank": "B",
+  "chakra_cost": 32,
+  "cooldown": 420,
+  "unlock": {
+    "after": "noirm:mokuton/wood_locking_wall",
+    "mastery": 2
+  },
+  "params": {
+    "range": 14,
+    "radius": 2.6,
+    "duration": 140,
+    "damage": 2,
+    "posture": 20,
+    "effect": "weakness:0",
+    "effect_ticks": 80
+  }
+}

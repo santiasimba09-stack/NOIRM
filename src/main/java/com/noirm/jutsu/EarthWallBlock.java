@@ -40,8 +40,8 @@ public class EarthWallBlock extends Block {
         level.removeBlock(pos, false);
         level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, state), pos.getX() + 0.5, pos.getY() + 0.5,
                 pos.getZ() + 0.5, 8, 0.3, 0.3, 0.3, 0.05);
-        if (random.nextInt(3) == 0) {
-            level.playSound(null, pos, com.noirm.sound.NoirmSounds.EARTH_CRACK.get(), SoundSource.BLOCKS, 0.6f, 0.89f);
+        if (random.nextInt(state.is(com.noirm.registry.NoirmBlocks.EARTH_WALL.get()) ? 3 : 12) == 0) {
+            level.playSound(null, pos, state.is(com.noirm.registry.NoirmBlocks.EARTH_WALL.get()) ? com.noirm.sound.NoirmSounds.EARTH_CRACK.get() : state.getSoundType().getBreakSound(), SoundSource.BLOCKS, 0.6f, 0.89f);
         }
     }
 }

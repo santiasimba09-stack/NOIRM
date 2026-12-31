@@ -45,7 +45,7 @@ public final class ScorchDustMagnetVfx {
 
     /** One tick of a scorch orb of {@code size}: solid white core, orange body, pale rim, heat haze. */
     public static void sun(Level level, Vec3 at, Vec3 motion, float size) {
-        Ink.of(InkKind.BALL, InkLook.SCORCH).at(at).size(size * 0.6).life(3).near().send(level);
+        Ink.of(InkKind.SUN, InkLook.SCORCH).at(at).size(size).life(3).near().send(level);
         if (level.random.nextInt(3) == 0) {
             Vfx.one(level, FireVfx.ember(16), at, motion.scale(-0.2).add(level.random.nextGaussian() * 0.04, 0.06, level.random.nextGaussian() * 0.04));
         }
@@ -85,7 +85,7 @@ public final class ScorchDustMagnetVfx {
 
     /** The twelve edges of a cube of half-size {@code half} at {@code center}, plus a faint glow on the faces. */
     public static void cube(Level level, Vec3 center, double half, float width, int life) {
-        Ink.of(InkKind.CUBE, InkLook.DUST).at(center).size(half * 2).life(life + 2).near().send(level);
+        Ink.of(InkKind.FRAME, InkLook.DUST).at(center).size(half * 2).power(half > 0.5 ? 1 : 0).life(life + 2).near().send(level);
     }
 
     /** Motes of matter coming apart: tiny white sparks drifting up and out. */
@@ -106,7 +106,7 @@ public final class ScorchDustMagnetVfx {
 
     /** A Dust shell around a body: a slowly turning cube of edges. */
     public static void dustShell(Level level, Vec3 center, double half, long tick) {
-        Ink.of(InkKind.CUBE, InkLook.DUST).at(center).size(half * 2).power(1).life(5).near().send(level);
+        Ink.of(InkKind.FRAME, InkLook.DUST).at(center).size(half * 2.1).life(5).near().send(level);
     }
 
     // ================================================================ Magnet
@@ -156,12 +156,12 @@ public final class ScorchDustMagnetVfx {
 
     /** Iron sand dome around a body (the shield): grains running over a sphere's surface, billows at the base. */
     public static void sandDome(Level level, Vec3 feet, double radius, long tick) {
-        Ink.of(InkKind.DOME, InkLook.IRON_SAND).at(feet).size(radius).life(5).near().send(level);
+        Ink.of(InkKind.DOME, InkLook.IRON_SAND).at(feet).size(radius * 1.08).power(1).wide(Math.max(2.5, radius * 1.5)).life(5).near().send(level);
     }
 
     /** A thrown needle of iron sand: a dark streak and a glint at the tip. */
     public static void needle(Level level, Vec3 at, Vec3 motion) {
-        Ink.of(InkKind.LANCE, InkLook.IRON_SAND).at(at).to(at.add(motion.scale(3))).size(0.9).wide(0.06).life(3).send(level);
+        Ink.of(InkKind.LANCE, InkLook.IRON_SAND).at(at).to(at.add(motion)).size(1.9).wide(0.17).life(6).send(level);
     }
 
     /** Iron sand hitting the ground: a dark splash of grains, a ring, a glitter. */
