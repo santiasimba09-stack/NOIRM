@@ -33,6 +33,24 @@ public final class Substitution {
         return until != null && entity.level().getGameTime() <= until;
     }
 
+    public static final net.minecraft.resources.ResourceLocation ID = com.noirm.Noirm.id("universal/substitution");
+    /** Further off than this there is nobody to appear behind. */
+    private static final double ESCAPE_REACH = 24.0;
+
+    /**
+     * The dodge key right after a blow landed: the body they hit was a log all along. Costs the jutsu's chakra and starts its rest. False if it can't be
+     * done now.
+     */
+    public static boolean escape(LivingEntity entity) {
+        LivingEntity attacker = entity.getLastHurtByMob();
+        if (attacker == null || !attacker.isAlive() || attacker.distanceTo(entity) > ESCAPE_REACH || com.noirm.rinnegan.RinneArts.drawn(entity)
+                || !JutsuCaster.castAsEvasion(entity, ID, false)) {
+            return false;
+        }
+        arm(entity, 2);
+        return trySubstitute(entity, attacker);
+    }
+
     /** If armed, dodges this hit by swapping with a log. Returns true if the hit is avoided. */
     public static boolean trySubstitute(LivingEntity target, Entity attacker) {
         if (com.noirm.rinnegan.RinneArts.drawn(target)) {

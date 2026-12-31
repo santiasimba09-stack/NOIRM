@@ -259,6 +259,12 @@ public record JutsuDefinition(Optional<Nature> nature, CastType cast, String beh
                 .xmap(pair -> pair.getFirst().withLook(pair.getSecond()), params -> com.mojang.datafixers.util.Pair.of(params, params.look()))
                 .codec();
 
+        /** With {@code g} times the chakra in it: that much bigger, and it reaches farther, hits harder and lasts longer. */
+        public Params grown(float g) {
+            return new Params(damage * (1 + (g - 1) * 0.6f), chargeDamage * (1 + (g - 1) * 0.6f), speed, radius * g, range * (1 + (g - 1) * 0.5f), knockback * (1 + (g - 1) * 0.5f),
+                    posture * g, Math.round(duration * (1 + (g - 1) * 0.35f)), stun, fireSeconds, count, spread, block, effect, effectTicks, homing, look);
+        }
+
         public Params withLook(String newLook) {
             return new Params(damage, chargeDamage, speed, radius, range, knockback, posture, duration, stun, fireSeconds,
                     count, spread, block, effect, effectTicks, homing, newLook);

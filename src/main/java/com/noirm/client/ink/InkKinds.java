@@ -91,7 +91,7 @@ final class InkKinds {
             case SHOCK -> shock(t, stuff, at, s, age, life, seed);
             case LINES_OUT -> body(InkShapes.MANY_LINES, LINES, STROKE, t).at(at).p(s, s * 0.55f, s * 0.045f, 0).q(1, 1, 0, 0).size(1).life(u, 0).ink(0.012f).seed(seed);
             case LINES_IN -> body(InkShapes.MANY_LINES, LINES, STROKE, t).at(at).p(s, s * 0.4f, s * 0.03f, 0).q(4, 0, 0, 0).life(age / 12f, 0).solid(1).seed(seed);
-            case LINES_UP -> body(InkShapes.LINES, LINES, STROKE, t).at(at).p(w, s * 0.5f, 0.035f + s * 0.012f, s).q(2, 0, 0, 0).life(age / 14f, 0).seed(seed);
+            case LINES_UP -> body(InkShapes.LINES, LINES, STROKE, t).at(at).p(w * 0.8f, s * 0.5f, 0.012f + s * 0.005f, s).q(2, 0, 0, 0).life(age / 14f, 0).seed(seed);
             case LINES_ROUND -> body(InkShapes.LINES, LINES, STROKE, t).at(at).size(1, s, 1).p(w, 1, 0.03f + s * 0.012f, 1.2f).q(3, 0, 0, 0).life(age / 14f, 0).seed(seed);
             case JET -> jet(a, t, stuff, at, to, s, age, end, seed);
             case BEAM -> beam(a, t, stuff, at, to, s, age, end, seed);
@@ -227,7 +227,7 @@ final class InkKinds {
             case AURA -> {
                 net.minecraft.world.entity.Entity body = mc.level.getEntity(a.on);
                 float up = ease(age / 8f) * (1 - (fx.kept ? end / 7f : smooth(life - 8, life, age)));
-                InkAura.draw(t, at, body == null ? w : body.getBbWidth(), body == null ? 1.8f : body.getBbHeight(), s * up, a.power, seed);
+                InkAura.draw(t, at, body == null ? w : body.getBbWidth(), body == null ? 1.8f : body.getBbHeight(), s * up, a.power, seed, body == null ? 0 : Math.round(w) - 1);
             }
             case RINGS -> {
                 float r = Mth.lerp(ease(u), w, s);
@@ -284,12 +284,28 @@ final class InkKinds {
         InkTones g = ground(at, InkLooks.GREY);
         InkTones d = new InkTones(g.core(), Chakra.lerp(g.light(), 0xEDE4D2, 0.55f), Chakra.lerp(g.light(), 0xC8BCA4, 0.45f), Chakra.lerp(g.mid(), 0x8C8070, 0.4f), g.dark());
         float k = age / life;
-        body(InkShapes.SKIRT, PIECES, SMOKE, d).at(at).size(r * 1.25f, r * 0.8f, r * 1.25f).p((0.2f + r * 0.13f) * (0.5f + 0.5f * much), 3.2f, -r * 0.1f, 0.1f).q(1, 0.3f, 0, 0.45f).life(k, 0).ink(r > 2 ? 0.03f : 0).seed(seed);
+cloud(d, at, r * 1.25f, k, 1, 0.25f + r * 0.12f, 0, 0.75f + 0.5f * much, seed);
+    }
+
+    /**
+     * A drawn cloud ({@code noirm_ink.fsh}, shape 10) on a sheet that always faces the eye. {@code way} 0 a ball, 1 a ring over the ground,
+     * 2 a trail along x; {@code fire} 0-1 how much burns under it.
+     */
+    static void cloud(InkTones t, Vec3 at, float r, float grown, int way, float rise, float fire, float billows, float seed) {
+        if (grown <= 0 || grown >= 1 || r < 0.05f) {
+            return;
+        }
+        Vec3 eye = InkPass.eye().subtract(at);
+        float yaw = (float) Math.atan2(eye.x, eye.z), down = (float) Math.atan2(eye.y, Math.sqrt(eye.x * eye.x + eye.z * eye.z));
+        Body b = body(InkShapes.SHEET, InkPass.CLOUD, SMOKE, t).at(at);
+        b.place.rotateY(yaw).rotateX(-down);
+        float up = r * 1.7f + rise * 2;
+        b.size(r * 1.95f, up, 1).p(r, grown, way, rise).q(fire, billows, yaw, down).seed(seed).bothSides();
     }
 
     private static void puff(InkTones t, int stuff, Vec3 at, float s, float age, float life, float seed, float hot) {
         float k = Mth.clamp(age / life, 0, 1);
-        body(InkShapes.PUFFS, PIECES, stuff, t).at(at).size(s, s * 0.8f, s).p(s * 0.34f, 2.8f, -s * 0.5f, 0.12f).q(1, 0.25f, 0.6f, 1).life(k, 0).ink(s > 1.5f ? 0.035f : 0).seed(seed);
+cloud(t, at, s * 1.15f, k, 0, s * 0.7f, 0, 1, seed);
     }
 
     private static void splash(InkTones t, int stuff, Vec3 at, float s, float age, float life, float seed) {
@@ -333,7 +349,7 @@ final class InkKinds {
         }
         if (hot && age > 5) { // what it leaves: its smoke, longer for bigger ones
             float g = Mth.clamp((age - 5) / Math.max(1, life - 5), 0, 1);
-            body(InkShapes.PUFFS, PIECES, SMOKE, InkLooks.SMOKE).at(at.x, at.y + s * 0.25, at.z).turn(0, 1.3f, 0).size(s * 0.85f, s * 0.75f, s * 0.85f).p(s * 0.29f, 2.2f, -s * 0.95f, 0.18f).q(1, 0.2f, 0.8f, 1).life(g, 0).ink(0.04f).seed(seed + 7);
+            cloud(InkLooks.SMOKE, new Vec3(at.x, at.y + s * 0.5, at.z), s * 1.25f, g, 0, s * 1.15f, 1, 1, seed + 7);
         }
         shock(hot ? t : new InkTones(0xFFFFFF, 0xF4F4F0, 0xD0D4D4, 0x90989A, 0x30383A), WIND, at, s * 2.1f, age, 12, seed);
         if (a.power >= 0) {
@@ -379,7 +395,7 @@ final class InkKinds {
         body(InkShapes.LINES, LINES, STROKE, t).at(at.add(way.scale(0.5 * out))).facing(way.scale(-1)).p(s * 1.1f, (float) len * 0.3f, 0.02f + s * 0.02f, (float) len).life(age / 9f, 0).seed(seed);
         if (burns(stuff) && out >= 0.8f) {
             float f = (age / 26f) % 1f;
-            body(InkShapes.FEW_PUFFS, PIECES, SMOKE, InkLooks.SMOKE).at(tip.x, tip.y + s * 0.5, tip.z).size(s, s * 0.7f, s).p(s * 0.4f, 2, -s * 1.3f, 0.2f).q(1, 0.2f, 0, 1).life(f, 0).ink(0.03f).seed(seed + (int) (age / 26f));
+            cloud(InkLooks.SMOKE, new Vec3(tip.x, tip.y + s * 0.6, tip.z), s * 1.3f, f, 0, s * 1.3f, 0.8f, 1, seed + (int) (age / 26f));
         }
     }
 
@@ -415,7 +431,7 @@ final class InkKinds {
                 float f = (age - 6 - i * life / 4) / (life * 0.6f);
                 if (f > 0 && f < 1) {
                     Vec3 q = at.lerp(to, Mth.clamp((6 + i * life / 4) / life * 0.9f, 0, 1));
-                    body(InkShapes.PUFFS, PIECES, SMOKE, InkLooks.SMOKE).at(q.x, q.y + s * 0.8, q.z).facing(way).size(w * 0.5f, s * 0.5f, s * 0.5f).p(s * 0.42f, 2, -s * 1.1f, 0.2f).q(1, 0.2f, 0, 1).life(f, 0).ink(0.05f).seed(seed + i);
+                    cloud(InkLooks.SMOKE, new Vec3(q.x, q.y + s * 0.9, q.z), Math.max(s * 0.8f, w * 0.32f), f, 0, s * 1.2f, 0.9f, 1, seed + i);
                 }
             }
         } else if (stuff == WATER) {

@@ -1,0 +1,12 @@
+{
+    "vertex": "noirm:noirm_shine",
+    "fragment": "noirm:noirm_shine",
+    "attributes": [ "Position" ],
+    "samplers": [ { "name": "Sampler0" }, { "name": "Sampler1" } ],
+    "uniforms": [
+        { "name": "Way", "type": "int", "count": 1, "values": [ 0 ] },
+        { "name": "Step", "type": "float", "count": 2, "values": [ 0.0, 0.0 ] },
+        { "name": "Time", "type": "float", "count": 1, "values": [ 0.0 ] },
+        { "name": "Much", "type": "float", "count": 1, "values": [ 1.0 ] }
+    ]
+}

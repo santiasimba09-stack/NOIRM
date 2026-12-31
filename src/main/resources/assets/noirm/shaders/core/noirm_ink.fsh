@@ -6,6 +6,10 @@
 // 18 written seals, 19 line.
 
 uniform sampler2D Sampler0;
+uniform sampler2D Sampler2;
+// Shine: below 0 the usual drawing; else only its light, this strong, and how hot it is (InkShine). Page: how large that picture is
+uniform vec2 Shine;
+uniform vec2 Page;
 uniform int Shape;
 uniform int Stuff;
 uniform float Time;
@@ -80,12 +84,26 @@ vec4 lump(vec3 p) {
 // one flame of an aura: how deep inside it b is, in blocks (below 0: outside). It stands at x, half as wide as w, straight up to h, and tears to a
 // point `tip` above that, leaning; spikes run up its sides and peel off
 float lick(vec2 b, float x, float w, float h, float tip, float lean, float t, float key) {
+    int way = int(Q.z + 0.5); // 0 smooth, 1 jagged, 2 heavy, 3 cold, 4 warm, 5 electric, 6 radiant, 7 regal, 8 abyssal
+    if (way == 2) { tip *= 0.4; t *= 0.55; }
+    if (way == 3) { tip *= 0.3; t *= -0.5; }
+    if (way == 4) tip *= 1.25;
+    if (way == 7) t *= 0.45;
+    if (way == 8) t *= 0.7;
     float y = b.y, over = clamp((y - h * 0.55) / (h * 0.45 + tip), 0.0, 1.0);
     float mid = x + lean * over * over * (h * 0.45 + tip) + sin(y * 2.1 - t * 3.1 + key * 2.0) * 0.09 * over * (1.0 + tip) + (noise(vec3(y * 1.3 - t * 1.6, key, Seed)) - 0.5) * 0.34 * over;
+    if (way == 0 || way == 7) mid += sin(y * 1.1 - t * 2.0 + key) * 0.12 * over * (1.0 + tip * 0.5);
+    if (way == 5) mid += (hash(vec3(floor(y * 4.0), floor(t * 6.0), key)) - 0.5) * 0.5 * smoothstep(0.1, 0.6, over);
     float side = b.x < mid ? 1.0 : 2.0;
     float f1 = y * 1.35 - t * 1.25 + side * 0.47 + key * 0.31, f2 = y * 3.1 - t * 2.3 + side * 0.71 + key;
     float big = 0.35 + 0.65 * hash(vec3(floor(f1), side, key)), small = hash(vec3(floor(f2), side, key + 7.0));
     float spikes = (pow(fract(f1), 1.6) * 0.26 * big + pow(fract(f2), 1.5) * 0.1 * small) * (0.35 + P.z * 0.9) * (0.45 + P.w * 0.75) * smoothstep(0.0, 0.5, y);
+    if (way == 0) spikes *= 0.3;
+    if (way == 1) spikes = spikes * 1.9 + 0.03;
+    if (way == 4 || way == 7) spikes *= 0.55;
+    if (way == 5) spikes = step(0.45, hash(vec3(floor(y * 6.0), floor(t * 7.0), key + side))) * 0.2 * (0.3 + P.z);
+    if (way == 2) w += (0.35 + 0.9 * P.z) * exp(-max(y, 0.0) * 2.6) * (0.75 + 0.5 * noise(vec3(b.x * 2.2 - t * side, y * 2.0, key)));
+    if (way == 3) w += (0.2 + 1.1 * P.z) * exp(-max(y, 0.0) * 1.7) * (0.6 + 0.7 * noise(vec3(b.x * 1.6, y * 1.4 - t, key)));
     float wide = (w + (0.05 + 0.1 * P.z) * smoothstep(-0.1, h * 0.6, y)) * pow(1.0 - over, 0.75);
     return (wide + spikes * (1.0 - over * over)) * step(over, 0.999) - abs(b.x - mid) - (over >= 0.999 ? 1.0 : 0.0);
 }
@@ -109,7 +127,8 @@ void main() {
 
     // where it has come apart: pieces, on the grid
     float hole = fbm(q * f * 2.4 + seed);
-    float gone = Shape == 9 ? 0.0 : torn * 1.12;
+    float far = length(viewPos);
+    float gone = Shape >= 9 ? 0.0 : torn * 1.12;
     if (gone > 0.001 && hole * 0.86 + 0.1 < gone) discard;
     float rim = gone > 0.001 ? 1.0 - smoothstep(0.0, 0.07, hole * 0.86 + 0.1 - gone) : 0.0;
 
@@ -146,16 +165,111 @@ void main() {
             // drops of it torn off above
             vec2 g = vec2(b.x, b.y - t * 1.5);
             vec2 cell = floor(g * vec2(3.2, 1.6));
-            float here = hash(vec3(cell, floor(seed)));
+            float here = int(Q.z + 0.5) == 2 || int(Q.z + 0.5) == 3 ? 0.0 : hash(vec3(cell, floor(seed)));
             vec2 o = (fract(g * vec2(3.2, 1.6)) - 0.5) * vec2(1.0, 0.8);
             float drop = 0.2 * (1.0 - smoothstep(h * 0.9, h + 0.7 + 1.9 * P.z, b.y)) - abs(o.x) - abs(o.y) * 0.5;
             if (here > 0.72 && b.y > h * 0.7 && abs(b.x) < w * 2.0 + 0.3 * P.z) k = max(k, drop * 0.5);
+            int way = int(Q.z + 0.5);
+            vec2 c = b - vec2(0.0, h * 0.62);
+            if (way == 5) { // sparks jumping off it
+                float a = floor(t * 7.0), x0 = (hash(vec3(a, 1.0, seed)) - 0.5) * 2.6 * (w + 0.3 + P.z * 0.6);
+                float jag = x0 + (hash(vec3(floor(b.y * 5.0), a, seed)) - 0.5) * 0.4;
+                if (abs(b.x - jag) < 0.045 && b.y > hash(vec3(a, 2.0, seed)) * h * 0.7 && b.y < h * (0.7 + 0.6 * hash(vec3(a, 3.0, seed)))) k = max(k, 0.4 * grow);
+            }
+            if (way == 6) { // rays standing out behind it, turning slowly
+                float a = atan(c.x, c.y), ray = abs(fract(a * 14.0 / TAU + t * 0.03) - 0.5) * 2.0;
+                float far = (0.9 + 1.5 * P.z) * (0.7 + 0.5 * hash(vec3(floor(a * 14.0 / TAU + t * 0.03), 4.0, seed)));
+                if (length(c) < far && ray < 0.22 * (1.0 - length(c) / far) + 0.03 && c.y > -h * 0.5) k = max(k, 0.1 * grow);
+            }
+            if (way == 7) { // five points standing over the head
+                float x = b.x / (w * 0.75 + 0.12), top = h + 0.28 + 0.1 * P.z;
+                float point = 0.16 + (0.3 + 0.35 * P.z) * (1.0 - abs(floor(x * 2.5 + 0.5)) / 3.2) * (1.0 - abs(fract(x * 2.5 + 0.5) - 0.5) * 2.0);
+                if (abs(x) < 1.0 && b.y > top && b.y < top + point && P.z > 0.3) k = max(k, 0.3 * grow);
+            }
             if (k < 0.0 || b.y < -0.05) discard;
             float n = noise(vec3(b.x * 3.0, b.y * 1.6 - t * 1.8, seed + 9.0)) - 0.5;
             float at = k / grow + n * 0.05;
             colour = k < 0.022 ? InkColor : at < 0.08 ? Dark : at < 0.23 ? Mid : at < 0.42 ? Light : Core;
+            if (way == 8) colour = k < 0.045 ? Light : k < 0.08 ? Mid : at < 0.3 ? Dark * 0.35 : vec3(0.01, 0.005, 0.02); // it eats the light: black, with a burning edge
+            if (way == 3 && at > 0.23) colour = mix(colour, Core, 0.35);
         }
         alpha = Solid;
+    } else if (Shape == 10) {
+        // a cloud: round billows standing in space round its middle, each one seen as a disc with its own light and shade, one ink line round
+        // them all. P: x how wide, y how far on it is (0-1), z 0 a ball, 1 a ring over the ground, 2 a trail lying along x, w how high it rises;
+        // Q: x fire under it (0-1), y how big its billows are, z and w how the eye stands to it (round, down)
+        float grid = far > 26.0 ? 8.0 : 16.0;
+        vec2 b = (floor(rest.xy * grid) + 0.5) / grid;
+        float R = P.x, cy = cos(Q.z), sy = sin(Q.z), cp = cos(Q.w), sp = sin(Q.w);
+        float top = -1e9, edge = -1e9;
+        vec3 nn = vec3(0.0, 0.0, 1.0);
+        float own = 0.0, size = 1.0, rimOf = 0.0;
+        int most = P.z > 0.5 && P.z < 1.5 ? 30 : 26;
+        for (int i = 0; i < most; i++) {
+            float fi = float(i);
+            float h1 = hash(vec3(fi, seed, 1.0)), h2 = hash(vec3(fi, seed, 2.0)), h3 = hash(vec3(fi, seed, 3.0));
+            float t0 = clamp((P.y - h1 * 0.1) / (1.0 - h1 * 0.1), 0.0, 1.0);
+            if (t0 <= 0.0) continue;
+            float go = 1.0 - pow(1.0 - t0, 3.2);
+            float a = fi * 2.39996 + seed + t0 * (0.7 - h1);
+            vec3 c;
+            float l;
+            if (P.z < 0.5) {
+                float y = 1.0 - 2.0 * (fi + 0.5) / 26.0, r = sqrt(1.0 - y * y);
+                c = vec3(cos(a) * r, y * 0.72, sin(a) * r) * R * (go * (0.46 + 0.36 * h2));
+                c.y += P.w * t0 * (0.5 + 0.8 * h3) + (y > 0.0 ? P.w * 0.25 * t0 : 0.0);
+                l = R * (0.2 + 0.26 * h3 * h3 + 0.08 * h1) * Q.y * mix(0.5, 1.0, go);
+                l *= 1.0 - 0.6 * smoothstep(0.35, 1.0, t0);
+            } else if (P.z < 1.5) {
+                float r = go * (0.62 + 0.42 * h2);
+                l = R * (0.07 + 0.11 * h3) * Q.y * (0.5 + 0.9 * go) * (1.0 - smoothstep(0.3 + 0.35 * h2, 0.95, t0));
+                c = vec3(cos(a) * r * R, l * 0.35 + P.w * t0 * h3, sin(a) * r * R);
+            } else {
+                float k = (fi + 0.5) / 22.0;
+                c = vec3((k - 0.5) * 2.0 * R, (h1 - 0.5) * R * 0.1 + P.w * t0 * h3, (h2 - 0.5) * R * 0.14);
+                l = R * (0.08 + 0.1 * h3) * Q.y * (0.5 + go) * (1.0 - smoothstep(0.35 * k + 0.2, 0.55 + 0.45 * k, t0));
+            }
+            if (l < 0.03) continue;
+            vec3 e = vec3(c.x * cy - c.z * sy, c.y, c.x * sy + c.z * cy);
+            e = vec3(e.x, e.y * cp - e.z * sp, e.y * sp + e.z * cp);
+            vec2 v = b - e.xy;
+            if (P.z > 0.5) v.y *= 1.35;
+            float ang = atan(v.y, v.x);
+            float round_ = l * (0.94 + 0.13 * abs(sin(ang * 3.0 + h1 * 20.0 + Time * 0.5)));
+            float in_ = round_ - length(v);
+            edge = max(edge, in_);
+            if (in_ > 0.0) {
+                // drawn one over the other, whole: those nearer and lower in front
+                float z = sqrt(max(0.0, round_ * round_ - dot(v, v))), before = e.z - c.y * 0.6 - l * 0.4;
+                if (before > top) {
+                    top = before;
+                    nn = vec3(v, z) / round_;
+                    own = h2;
+                    rimOf = in_;
+                    size = l;
+                }
+            }
+        }
+        float line = max(0.035 + R * 0.008, far * 0.0024);
+        float high = clamp(b.y / max(R, 0.1), -1.2, 1.2);
+        float eaten = fbm(vec3(b.x * 2.3 + sin(b.y * 1.7) * 0.4, b.y * 1.1 - Time * 0.5, seed) / pow(max(R, 0.5), 0.6));
+        if (edge < 0.0 || eaten < 0.75 * smoothstep(0.4, 1.0, P.y - high * 0.16)) discard;
+        // every billow flat and light with one dark sickle under it, and a drawn line where it lies over the next
+        float curl = fbm(vec3(nn.xy * 2.2 + own * 17.0, seed + Time * 0.15)) - 0.5;
+        float k = nn.y * 0.62 - nn.x * 0.3 + nn.z * 0.34 + 0.5 * high + 0.1 * (own - 0.5) + curl * 0.75;
+        colour = k > 0.88 ? mix(Light, vec3(1.0), 0.4) : k > 0.34 ? Light : k > -0.06 ? Mid : Dark;
+        // the drawn line of a billow over the next, only here and there
+        if (rimOf < line * 0.7 && edge > line * 2.0 && nn.y > -0.1 && curl > -0.03) colour = k > 0.34 ? Mid : Dark;
+        lit = 0.14;
+        float under = Q.x * (1.0 - smoothstep(0.12, 0.6, P.y)) * (0.5 - 0.75 * nn.y - 0.5 * high + 0.3 * nn.z) + 0.3 * (eaten - 0.5);
+        if (Q.x > 0.0 && under > 0.4) {
+            colour = under > 1.0 ? vec3(1.0, 0.86, 0.45) : under > 0.72 ? vec3(0.98, 0.55, 0.14) : vec3(0.66, 0.24, 0.1);
+            lit = 1.0;
+        }
+        if (edge < line) {
+            colour = mix(InkColor, Dark, 0.35);
+            lit = 0.05;
+        }
     } else if (Stuff == 1 || Stuff == 9) {
         // fire: hot inside, bands that lick backwards (or up), dark red where it thins
         vec3 flow = Shape == 1 ? vec3(0.0, 0.0, Time * 7.0) : Shape == 0 ? vec3(0.0, 0.0, Time * 4.0) : vec3(0.0, -Time * 4.0, 0.0);
@@ -308,6 +422,12 @@ void main() {
     }
 
     if (rim > 0.35 && (Stuff == 5 || Stuff == 13)) colour *= 0.6;
+    if (Shine.x >= 0.0) {
+        if (gl_FragCoord.z > texture(Sampler2, gl_FragCoord.xy / Page).r + 0.00002) discard;
+        float bright = smoothstep(0.55, 1.0, lit) * Shine.x;
+        fragColor = vec4(colour * colour * bright, bright > 0.0 ? Shine.y : 0.0);
+        return;
+    }
     colour *= mix(Day, 1.0, lit);
     colour = mix(colour, FogColor.rgb, smoothstep(FogStart, FogEnd, length(viewPos)) * FogColor.a);
     fragColor = vec4(colour, alpha);

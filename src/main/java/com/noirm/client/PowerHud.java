@@ -24,7 +24,7 @@ import net.minecraftforge.fml.common.Mod;
 /**
  * Powers on the HUD, kept quiet: under the vitals ({@link ShinobiHudOverlay}) only what matters now
  * (meditation and nature energy, the eyes while active or in combat, Resolve in combat mode, a stat for a moment when it grows, locked in / exhausted, the cloak). The clan
- * shows for a few seconds after joining. Bottom-right in combat mode: the four jutsu slots.
+ * shows for a few seconds after joining. Bottom-right in combat mode: client/jutsu/QuickBar.
  * Eye warnings: {@link EyeEffects}.
  */
 public final class PowerHud {
@@ -35,9 +35,7 @@ public final class PowerHud {
     private static final String[] STAT_KEYS = {"hud.noirm.training.taijutsu", "hud.noirm.training.speed", "hud.noirm.training.vitality",
             "hud.noirm.training.reserves", "hud.noirm.training.control", "hud.noirm.training.willpower", "hud.noirm.training.durability"};
     private static final int STAT_COLUMN = 48;
-    private static final int SLOT_ROW = 13;
     private static final int CLAN_SHOW_MS = 6000;
-    private static final int HINT_SHOW_MS = 5000;
 
     private static final Smooth RESOLVE = new Smooth(Anim.BAR_TAU_MS);
     private static final Smooth NATURE = new Smooth(Anim.BAR_TAU_MS);
@@ -49,7 +47,6 @@ public final class PowerHud {
     private static final Smooth[] STAT_PROGRESS = new Smooth[STAT_KEYS.length];
     private static final float[] STATS = new float[STAT_KEYS.length];
     private static final float[] PROGRESS = new float[STAT_KEYS.length];
-    private static final Smooth[] SLOT_CAST = new Smooth[8];
     private static String lastClan = "";
     private static long clanSeenAt = Long.MIN_VALUE / 2;
     private static boolean wasCombat;
@@ -59,9 +56,6 @@ public final class PowerHud {
         for (int i = 0; i < STAT_KEYS.length; i++) {
             STAT_VALUE[i] = new Smooth(Anim.BAR_TAU_MS);
             STAT_PROGRESS[i] = new Smooth(Anim.BAR_TAU_MS);
-        }
-        for (int i = 0; i < SLOT_CAST.length; i++) {
-            SLOT_CAST[i] = new Smooth(40f);
         }
     }
 
@@ -81,7 +75,7 @@ public final class PowerHud {
             combatSince = Anim.now();
         }
         if (combat) {
-            drawSlots(graphics, minecraft.font, powers, width, height);
+            com.noirm.client.jutsu.QuickBar.draw(graphics, minecraft.font, powers, width, height, combatSince);
         }
     }
 
@@ -284,82 +278,8 @@ public final class PowerHud {
         return Math.min(1f, Math.max(0f, (powers.sharinganXp() - from) / (float) Math.max(1, powers.sharinganNextXp() - from)));
     }
 
-    /**
-     * Bottom-right, clear of the hotbar and the hunger/air rows: the jutsu slots, one quiet row each
-     * (key, name in its nature colour, cooldown or mastery on the right; a hairline for the cooldown
-     * and the cast). The width fits the screen, so nothing runs off the right edge.
-     */
-    private static void drawSlots(GuiGraphics graphics, Font font, PowerPackets.SyncPowers powers, int width, int height) {
-        int right = width - HudLayout.MARGIN;
-        int w = Math.max(96, Math.min(150, right - HudLayout.bottomRightMinX(width)));
-        int x = right - w;
-        int count = powers.loadout().size();
-        int top = height - HudLayout.MARGIN - SLOT_ROW * count;
-        // Above the chat (which draws at z 50), so recent chat lines never cover the slots.
-        graphics.pose().pushPose();
-        graphics.pose().translate(0f, 0f, 100f);
-        for (int slot = 0; slot < count; slot++) {
-            int y = top + slot * SLOT_ROW;
-            String id = powers.loadout().get(slot);
-            PowerPackets.JutsuEntry entry = ClientPowers.entry(id);
-            Ui.roundRect(graphics, x, y, w, SLOT_ROW - 1, 0x78000000);
-            int color = Theme.TEXT;
-            if (entry != null && entry.nature() >= 0) {
-                color = 0xFF000000 | Nature.values()[entry.nature()].color();
-            }
-            int cooldown = ClientPowers.cooldown(slot);
-            boolean cooling = entry != null && cooldown > 0;
-            String key = String.valueOf(slot + 1);
-            graphics.drawString(font, key, x + 4, y + 2, cooling ? Theme.TEXT_FAINT : Theme.TEXT_DIM, false);
-            String side;
-            int sideColor;
-            if (cooling) {
-                side = String.format(java.util.Locale.ROOT, "%.1fs", cooldown / 20f);
-                sideColor = Theme.RED;
-            } else if (entry != null) {
-                side = "★" + entry.mastery();
-                sideColor = Theme.GOLD;
-            } else {
-                side = "";
-                sideColor = Theme.TEXT_FAINT;
-            }
-            int sideW = font.width(side);
-            int nameX = x + 4 + font.width("4") + 5;
-            Component name = entry == null ? Component.translatable("hud.noirm.jutsu.empty")
-                    : com.noirm.dojutsu.Sharingan.jutsuName(entry.id());
-            Ui.text(graphics, font, shortName(name), nameX, y + 2, x + w - 4 - sideW - 4 - nameX,
-                    entry == null ? Theme.TEXT_FAINT : cooling ? Theme.mix(color, 0xFF000000, 0.45f) : color);
-            graphics.drawString(font, side, x + w - 4 - sideW, y + 2, sideColor, false);
-            if (cooling) {
-                float fraction = Math.min(1f, cooldown / (float) Math.max(1, entry.maxCooldown()));
-                graphics.fill(x + 1, y + SLOT_ROW - 2, x + 1 + Math.round((w - 2) * fraction), y + SLOT_ROW - 1, Theme.fade(Theme.RED, 0.7f));
-            }
-            if (slot >= SLOT_CAST.length) {
-                continue;
-            }
-            if (powers.castingSlot() == slot && powers.castingMax() > 0) {
-                int ticks = powers.castingTicks() + ClientPowers.ticksSinceSync();
-                float progress = Math.min(1f, ticks / (float) powers.castingMax());
-                if (!powers.castingIsCharge()) {
-                    progress = 1f - progress; // channels drain down
-                }
-                float shownProgress = SLOT_CAST[slot].update(progress);
-                graphics.fill(x + 1, y + SLOT_ROW - 3, x + 1 + Math.round((w - 2) * shownProgress), y + SLOT_ROW - 1, Theme.CHAKRA_LIGHT);
-            } else {
-                SLOT_CAST[slot].snap(0f);
-            }
-        }
-        // The hint, for a few seconds after entering combat mode.
-        float hint = Anim.holdThenFade(combatSince, HINT_SHOW_MS, 600);
-        if (hint > 0.03f) {
-            String text = Ui.fit(font, Component.translatable("hud.noirm.ui.jutsu_hint").getString(), w);
-            HudKit.text(graphics, font, text, right - font.width(text), top - 11, Theme.TEXT_DIM, hint);
-        }
-        graphics.pose().popPose();
-    }
-
     /** A jutsu's own name without its release ("Fire Release: Great Fireball" is "Great Fireball"): the row's colour says the nature. */
-    static Component shortName(Component name) {
+    public static Component shortName(Component name) {
         String full = name.getString();
         int colon = full.indexOf(": ");
         String own = colon < 0 ? full : full.substring(colon + 2);

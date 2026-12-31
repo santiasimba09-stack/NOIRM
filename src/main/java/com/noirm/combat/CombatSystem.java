@@ -233,6 +233,9 @@ public final class CombatSystem {
 
     /** Starts an attack now if possible, otherwise remembers it briefly. Returns true if it started. */
     public static boolean requestAttack(LivingEntity entity, AttackInput input) {
+        if (com.noirm.chakra.Charging.charging(entity)) {
+            return false; // gathering chakra takes the whole body
+        }
         if (Struggle.press(entity)) {
             return false; // locked in a struggle: every press pushes
         }
@@ -278,6 +281,9 @@ public final class CombatSystem {
         return requestDodge(entity, forward, strafe, false);
     }
 
+    /** The dodge key this soon after a blow landed swaps you for a log (the Substitution, if you know it and it's rested). */
+    public static final int LOG_WINDOW = 9;
+
     /**
      * The dodge key: the context ({@link Evasions#context}) picks the evasion. {@code backHeld}: S has been held for a
      * moment (a backflip rather than the roll).
@@ -288,6 +294,9 @@ public final class CombatSystem {
 
     /** The dodge key in a given context (what {@link Evasions#context} sees; tests craft their own). */
     public static boolean requestDodge(LivingEntity entity, EvasionContext c) {
+        if (com.noirm.chakra.Charging.charging(entity)) {
+            return false;
+        }
         if (com.noirm.aburame.Drain.isDrained(entity)) {
             return false; // eaten down to nothing: no strength left to dodge (docs/ABURAME.md)
         }
@@ -310,6 +319,11 @@ public final class CombatSystem {
         if (canDodge(state)) {
             ResourceLocation id = Evasions.choose(entity, c);
             return performEvasion(entity, state, id, Evasions.orRoll(id), c, 1f, 1f, null);
+        }
+        if (state.phase == CombatPhase.STAGGER && now - state.lastHitTaken <= LOG_WINDOW && com.noirm.jutsu.Substitution.escape(entity)) {
+            enterPhase(entity, state, CombatPhase.IDLE, 0); // what they are beating on was a log
+            focus(entity);
+            return true;
         }
         float forward = c.forward(), strafe = c.strafe();
         boolean backHeld = c.backHeld();
@@ -348,6 +362,7 @@ public final class CombatSystem {
      * evasive style never blocks, it sways out of the way (a short dodge).
      */
     public static void setGuard(LivingEntity entity, boolean raised) {
+        raised &= !com.noirm.chakra.Charging.charging(entity);
         CombatState state = CombatStates.get(entity);
         boolean pressed = raised && !state.guardHeld;
         state.guardHeld = raised;
@@ -376,7 +391,7 @@ public final class CombatSystem {
     /** Free to start a jutsu: not mid-attack, dodging, staggered or guarding. */
     public static boolean canAct(LivingEntity entity) {
         CombatState state = CombatStates.getIfPresent(entity);
-        return state == null || (!state.guarding
+        return !com.noirm.chakra.Charging.charging(entity) && (state == null || !state.guarding
                 && (state.phase == CombatPhase.IDLE || state.phase == CombatPhase.RECOVERY
                 || state.phase == CombatPhase.DODGE && CombatState.open(entity.level().getGameTime(), state.jutsuFollowOpen, state.jutsuFollowClose)));
     }

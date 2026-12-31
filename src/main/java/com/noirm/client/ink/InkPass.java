@@ -34,7 +34,7 @@ import java.util.List;
  */
 @Mod.EventBusSubscriber(modid = Noirm.MOD_ID, value = Dist.CLIENT)
 public final class InkPass {
-    public static final int LUMP = 0, SPINE = 1, PIECES = 2, GROWN = 3, WAVE = 4, LINES = 5, FLAMES = 6, BOLT = 7, WHIRL = 8, SHEET = 9;
+    public static final int LUMP = 0, SPINE = 1, PIECES = 2, GROWN = 3, WAVE = 4, LINES = 5, FLAMES = 6, BOLT = 7, WHIRL = 8, SHEET = 9, CLOUD = 10;
     public static final int FIRE = 1, WATER = 2, LIGHTNING = 3, WIND = 4, STONE = 5, ICE = 6, SMOKE = 7, LAVA = 8, BLACK_FIRE = 9, CHAKRA = 10, SAND = 11,
             AURA = 12, WOOD = 13, SHADOW = 14, MUD = 15, METAL = 16, PLAIN = 17, SEAL = 18, STROKE = 19;
     /** How many bodies are drawn at most in one frame (the farthest fall away first). */
@@ -44,6 +44,9 @@ public final class InkPass {
 
     private static final List<Body> POOL = new ArrayList<>(), DRAWN = new ArrayList<>();
     private static ShaderInstance shader;
+    /** How much light a stuff throws round it, and how hot the air over it gets (InkShine); by stuff. */
+    private static final float[] SHINES = {0, 1, 0.1f, 1.25f, 0.08f, 0, 0.16f, 0.9f, 0.8f, 0.35f, 1, 0, 0.7f, 0, 0, 0, 0, 0.9f, 0.6f, 0.35f},
+            HOT = {0, 1, 0, 0.25f, 0, 0, 0, 0.6f, 1, 0.8f, 0.2f, 0, 0, 0, 0, 0, 0, 0.3f, 0, 0};
     private static Uniform[] u;
     private static final String[] NAMES = {"ModelViewMat", "Shape", "Stuff", "Seed", "Grow", "Break", "Line", "Day", "Solid", "Size", "P", "Q", "Core", "Light", "Mid", "Dark", "InkColor", "SpineA", "SpineB", "SpineC", "Time"};
     private static int used;
@@ -233,8 +236,8 @@ public final class InkPass {
             used = 0;
             return;
         }
-        // before the water's surface, so that it covers what is under it; with a shader pack only after its own drawing is done
-        RenderLevelStageEvent.Stage when = Speed.shaderPack() ? RenderLevelStageEvent.Stage.AFTER_PARTICLES : RenderLevelStageEvent.Stage.AFTER_BLOCK_ENTITIES;
+        // before the water's surface, so that it covers what is under it; with a shader pack only after the pack is done with its picture
+        RenderLevelStageEvent.Stage when = Speed.shaderPack() ? RenderLevelStageEvent.Stage.AFTER_LEVEL : RenderLevelStageEvent.Stage.AFTER_BLOCK_ENTITIES;
         if (event.getStage() != when) {
             return;
         }
@@ -280,11 +283,50 @@ public final class InkPass {
         RenderSystem.blendFuncSeparate(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA, GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA);
         RenderSystem.enableCull();
         s.apply();
+        paint(mc, view, from, time, false);
+        VertexBuffer.unbind();
+        s.clear();
+        boolean shines = false;
+        for (int i = from; i < DRAWN.size() && !shines; i++) {
+            shines = SHINES[DRAWN.get(i).stuff] >= 0.3f && DRAWN.get(i).far < 9216;
+        }
+        float much = InkShine.shader == null ? 0 : com.noirm.vfx.VfxSettings.jutsuGlow();
+        if (shines && much > 0) {
+            RenderSystem.disableBlend();
+            InkShine.draw(mc, much, time, depth -> {
+                RenderSystem.disableBlend();
+                RenderSystem.enableDepthTest();
+                RenderSystem.depthFunc(515);
+                RenderSystem.depthMask(true);
+                s.setSampler("Sampler2", depth);
+                s.safeGetUniform("Page").set((float) (mc.getMainRenderTarget().width / 3), (float) (mc.getMainRenderTarget().height / 3));
+                s.apply();
+                paint(mc, view, from, time, true);
+                VertexBuffer.unbind();
+                s.clear();
+            });
+        }
+        s.safeGetUniform("Shine").set(-1f, 0f);
+        RenderSystem.enableCull();
+        RenderSystem.depthMask(true);
+        RenderSystem.defaultBlendFunc();
+        RenderSystem.disableBlend();
+    }
+
+    /** Draws all of them; {@code glowing}: only the light they throw, for {@link InkShine}. */
+    private static void paint(Minecraft mc, Matrix4f view, int from, float time, boolean glowing) {
+        Uniform shine = shader.getUniform("Shine");
+        shine.set(-1f, 0f);
+        shine.upload();
         Matrix4f model = new Matrix4f();
         boolean light = false;
         for (int i = from; i < DRAWN.size(); i++) {
             Body b = DRAWN.get(i);
-            if (b.glow && !light) {
+            if (glowing) {
+                shine.set(SHINES[b.stuff], HOT[b.stuff]);
+                shine.upload();
+            }
+            if (b.glow && !light && !glowing) {
                 light = true;
                 RenderSystem.depthMask(false);
                 RenderSystem.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE);
@@ -329,7 +371,7 @@ public final class InkPass {
             VertexBuffer mesh = b.mesh.buffer();
             mesh.bind();
             float dist = Mth.sqrt(b.far);
-            if (b.line > 0 && dist < 90) {
+            if (b.line > 0 && dist < 90 && !glowing) {
                 float line = Mth.clamp(dist * 0.0032f, 0.012f, Math.max(0.012f, b.line)); // never thicker than asked, never finer than a point
                 up(6).set(b.shape == BOLT ? b.line : line);
                 u[6].upload();
@@ -352,12 +394,6 @@ public final class InkPass {
             }
             mesh.draw();
         }
-        VertexBuffer.unbind();
-        s.clear();
-        RenderSystem.enableCull();
-        RenderSystem.depthMask(true);
-        RenderSystem.defaultBlendFunc();
-        RenderSystem.disableBlend();
     }
 
     private static Uniform up(int i) {
@@ -402,6 +438,7 @@ public final class InkPass {
                 shader = loaded;
                 u = null;
             });
+            event.registerShader(new ShaderInstance(event.getResourceProvider(), Noirm.id("noirm_shine"), com.mojang.blaze3d.vertex.DefaultVertexFormat.POSITION), loaded -> InkShine.shader = loaded);
         }
     }
 }

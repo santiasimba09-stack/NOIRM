@@ -15,7 +15,7 @@ import org.spongepowered.asm.mixin.injection.ModifyVariable;
 public abstract class CameraMixin {
     @ModifyVariable(method = {"getMaxZoom(D)D", "m_90566_(D)D"}, at = @At("HEAD"), argsOnly = true, ordinal = 0, remap = false)
     private double noirm$stepBack(double distance) {
-        return distance + ClientSusanoo.stepBack() + com.noirm.client.rinnegan.ClientRinne.stepBack() + com.noirm.client.wear.HeldCamera.back();
+        return distance + ClientSusanoo.stepBack() + com.noirm.client.rinnegan.ClientRinne.stepBack() + com.noirm.client.wear.HeldCamera.back() + com.noirm.client.chakra.ChargeClient.stepBack();
     }
 
     /** The step back itself (the only long move back there is): beside a big weapon, it goes a little up and to the free side too. */

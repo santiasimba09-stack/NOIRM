@@ -8,7 +8,6 @@ import com.noirm.dojutsu.Sharingan;
 import com.noirm.dojutsu.SharinganAwakening;
 import com.noirm.player.ShinobiCapability;
 import com.noirm.player.ShinobiData;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundSetSubtitleTextPacket;
 import net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket;
@@ -179,16 +178,6 @@ public final class AwakeningSystem {
         AwakeningData awakening = data.awakening();
         if (awakening.isLockedIn()) {
             awakening.setLockedInTicks(awakening.lockedInTicks() - 1);
-            if (player.tickCount % 4 == 0 && player.level() instanceof ServerLevel level) {
-                int c = com.noirm.chakra.ChakraIdentity.displayColor(data); // the aura in the character's own chakra colour, shaded (wave 5)
-                com.noirm.chakra.ChakraLooks.show(player, player.position().add(0, 1, 0), 2, 0.4); // and its texture
-                if (c == 0) {
-                    level.sendParticles(ParticleTypes.END_ROD, player.getX(), player.getY() + 1, player.getZ(), 2, 0.4, 0.6, 0.4, 0.02);
-                } else {
-                    com.noirm.vfx.Vfx.aura(level, player.position(), player.getBbWidth(), player.getBbHeight(),
-                            new com.noirm.vfx.Vfx.Palette(0xFFFFFF, c, 0x101018, c), 3);
-                }
-            }
             if (!awakening.isLockedIn()) {
                 awakening.setNatureSurge(false);
                 awakening.setExhaustionTicks(EXHAUSTION_TICKS);
@@ -221,7 +210,9 @@ public final class AwakeningSystem {
         player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.TOTEM_USE, SoundSource.PLAYERS, 0.8f, 0.7f);
         player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BEACON_POWER_SELECT, SoundSource.PLAYERS, 1f, 0.6f);
         if (player.level() instanceof ServerLevel level) {
-            level.sendParticles(ParticleTypes.TOTEM_OF_UNDYING, player.getX(), player.getY() + 1, player.getZ(), 60, 0.6, 1, 0.6, 0.4);
+            com.noirm.chakra.Aura.stir(player, 1.2f);
+            com.noirm.chakra.Aura.ink(player, 1.6f, 1.5f).life(40).send(level);
+            com.noirm.vfx.ink.Ink.of(com.noirm.vfx.ink.InkKind.LINES_UP, com.noirm.vfx.ink.InkLook.COLOR).edge(com.noirm.vfx.Vfx.chakraColor(player)).on(player).size(4).wide(1.4).life(24).send(level);
         }
         if (subtitleKey != null && player instanceof ServerPlayer serverPlayer) {
             serverPlayer.connection.send(new ClientboundSetTitlesAnimationPacket(5, 40, 15));

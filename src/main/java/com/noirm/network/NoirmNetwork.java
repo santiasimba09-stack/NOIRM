@@ -151,6 +151,7 @@ public final class NoirmNetwork {
         id = com.noirm.run.RunPackets.register(CHANNEL, id); // run settings and the run card (protocol 55)
         id = com.noirm.impact.ImpactPackets.register(CHANNEL, id); // hits that land and power moments (protocol 56)
         id = com.noirm.vfx.EffectPackets.register(CHANNEL, id); // the VFX base and the beast cloak (protocol 58)
+        id = com.noirm.chakra.ChakraPackets.register(CHANNEL, id); // gathering chakra (protocol 81)
         // Drawn jutsu (protocol 81)
         CHANNEL.messageBuilder(com.noirm.vfx.ink.Ink.class, id++, NetworkDirection.PLAY_TO_CLIENT).encoder(com.noirm.vfx.ink.Ink::encode)
                 .decoder(com.noirm.vfx.ink.Ink::decode).consumerMainThread(com.noirm.vfx.ink.Ink::handle).add();

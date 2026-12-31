@@ -11,7 +11,7 @@ public final class InkAura {
     private InkAura() {}
 
     /** {@code much} 0-1.6, {@code wild} 0-1.5. */
-    public static void draw(InkTones t, Vec3 feet, float wide, float high, float much, float wild, float seed) {
+    public static void draw(InkTones t, Vec3 feet, float wide, float high, float much, float wild, float seed, int style) {
         if (much <= 0.02f) {
             return;
         }
@@ -23,7 +23,7 @@ public final class InkAura {
             InkPass.Body b = InkPass.body(InkShapes.SHEET, InkPass.SHEET, InkPass.AURA, t).at(feet);
             b.place.rotateY(yaw).translate(0, high * 0.5f, 0).rotateX(pitch).translate(0, -high * 0.5f, layer == 0 ? -wide * 0.62f : wide * 0.75f);
             float reach = 1.3f + 2f * much;
-            b.size(reach, high + 1.2f + 3.2f * much, 1).p(w, high, Math.min(1.6f, much), wild).q(layer, 0.5f, 0, 0).seed(seed + layer * 11).bothSides();
+            b.size(reach, high + 1.2f + 3.2f * much, 1).p(w, high, Math.min(1.6f, much), wild).q(layer, 0.5f, style, 0).seed(seed + layer * 11).bothSides();
         }
     }
 

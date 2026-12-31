@@ -6,7 +6,7 @@ import com.noirm.vfx.ink.InkLook;
 public final class InkLooks {
     static final InkTones BONE = new InkTones(0xFFFFFF, 0xFFF9E8, 0xEFE3C8, 0xC2AE8C, 0x1A120C), EYES = new InkTones(0xFFFFFF, 0xFFF7A0, 0xFFE040, 0xE09010, 0x100804),
             RED_EYES = new InkTones(0xFFFFFF, 0xFFB0A0, 0xFF3020, 0xA00808, 0x100404);
-    static final InkTones SMOKE = new InkTones(0xFF9A3A, 0x8E8580, 0x655C5A, 0x3E3738, 0x120E0F), GREY = new InkTones(0xE4DED2, 0xCFC6B6, 0xA39884, 0x6E6353, 0x2B241B),
+    static final InkTones SMOKE = new InkTones(0xFF9A3A, 0x9A918B, 0x6E6562, 0x453D3E, 0x120E0F), GREY = new InkTones(0xE4DED2, 0xCFC6B6, 0xA39884, 0x6E6353, 0x2B241B),
             STEAM = new InkTones(0xFFFFFF, 0xF6F9FA, 0xD3DEE3, 0x9DB0BA, 0x47565F), FOAM = new InkTones(0xFFFFFF, 0xFFFFFF, 0xCFF1FB, 0x7FC4E6, 0x1B4C78);
 
     private static final InkTones[] TONES = new InkTones[InkLook.values().length];

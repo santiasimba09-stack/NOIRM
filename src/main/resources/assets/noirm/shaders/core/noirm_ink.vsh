@@ -4,7 +4,7 @@
 // card, from a few numbers a body. Position: the mesh at rest. Around: x round it, y along it. Part: which piece of the mesh this
 // is (its own place or random numbers, w its number 0-1). Shapes: 0 a lumpy body, 1 a body laid along a spine of 12 points, 2 pieces
 // flying apart, 3 things growing out of the ground, 4 a wave, 5 lines of speed, 6 flames standing on their feet, 7 a bolt,
-// 8 a whirl, 9 a sheet turned to the eye.
+// 8 a whirl, 9 a sheet turned to the eye (an aura), 10 the same (a cloud).
 
 in vec3 Position;
 in vec3 Normal;
@@ -303,8 +303,8 @@ void main() {
         rest = at;
         heat = Part.w > 0.0 ? 0.4 : 1.0;
         torn = 0.0;
-    } else if (Shape == 9) {
-        // a sheet turned to the eye (its place does the turning): the aura is drawn on it. P: x half the body's width, y its height
+    } else if (Shape == 9 || Shape == 10) {
+        // a sheet turned to the eye (its place does the turning): the aura is drawn on it. P: x half the body's width, y its height; a cloud's numbers: see the other half
         at = Position * Size;
         rest = at;
         around = Around;

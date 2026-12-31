@@ -312,7 +312,22 @@ public final class Vfx {
 
     /** A shimmering aura around a body (cloaks, armor). */
     public static void aura(Level level, Vec3 feet, float width, float height, Palette palette, int count) {
-        ink(InkKind.AURA, palette).at(feet).size(Math.min(1, 0.3 + count * 0.05)).wide(width).power(0.5).life(6).send(level);
+        net.minecraft.world.entity.LivingEntity body = null;
+        for (var e : level.getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class, new net.minecraft.world.phys.AABB(feet, feet).inflate(0.4))) {
+            if (Math.abs(e.getY() - feet.y) < 0.6 && (body == null || e.position().distanceToSqr(feet) < body.position().distanceToSqr(feet))) {
+                body = e;
+            }
+        }
+        Ink shown = ink(InkKind.AURA, palette).size(Math.min(1.2, 0.3 + count * 0.05)).wide(1).power(Math.min(1.3, 0.35 + count * 0.05)).life(12);
+        if (body == null) {
+            shown.at(feet).wide(width);
+        } else {
+            shown.on(body).seed(body.getId() * 131 + 7).key(body, 2);
+            if (!level.isClientSide()) {
+                com.noirm.chakra.Aura.special(body);
+            }
+        }
+        shown.send(level);
     }
 
     /** A line of energy from {@code from} to {@code to} (beams, chakra threads). */
