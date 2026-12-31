@@ -142,7 +142,7 @@ public final class Posts {
     }
 
     /** One log, then five, then five with the eyes bound (a blindfold on): what somebody's dodges so far allow. */
-    static int logs(ServerPlayer player) {
+    public static int logs(ServerPlayer player) {
         Body body = Body.of(player);
         int done = body == null ? 0 : body.count("dodged");
         return done < FIVE_LOGS ? 1 : done < BLIND_LOGS || !com.noirm.science.TrainingGear.blindfolded(player) ? 2 : 3;

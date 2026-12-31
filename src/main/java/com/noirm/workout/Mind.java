@@ -40,7 +40,7 @@ public final class Mind {
         return null;
     }
 
-    static void begin(ServerPlayer player, String id) {
+    public static void begin(ServerPlayer player, String id) {
         Game g = game(id);
         if (g == null || Workouts.of(player) != null) {
             return;

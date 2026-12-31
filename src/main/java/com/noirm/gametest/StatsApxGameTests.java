@@ -228,9 +228,10 @@ public final class StatsApxGameTests {
         data.setDurability(TrainingSystem.DRILL_CAP);
         data.training().setXp(Stat.DURABILITY, 0f);
         Durability.onHitTaken(player, null, 5f);
-        near(helper, 0f, data.training().xp(Stat.DURABILITY), "drills stop at 30");
+        float past = data.training().xp(Stat.DURABILITY);
+        helper.assertTrue(past > 0f && past < percent * Durability.XP_PER_PERCENT * 0.6f, "drills teach far less from 30, but never nothing: " + past);
         Durability.onHitTaken(player, zombie, 5f);
-        helper.assertTrue(data.training().xp(Stat.DURABILITY) > 0f, "real fights keep teaching past 30");
+        helper.assertTrue(data.training().xp(Stat.DURABILITY) > past * 2.5f, "real fights keep teaching past 30");
         // Through the real damage path too.
         data.setDurability(10f);
         data.training().setXp(Stat.DURABILITY, 0f);
