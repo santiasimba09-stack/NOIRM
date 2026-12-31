@@ -1,6 +1,7 @@
 package com.senrigan.client.life;
 
 import com.noirm.client.run.WorldTableSkin;
+import com.noirm.client.NewsPopups;
 import com.senrigan.Senrigan;
 import com.senrigan.SenriganClientConfig;
 import com.senrigan.net.SenriganNet;
@@ -39,7 +40,16 @@ public final class PlaceCard {
 
     @SubscribeEvent
     public static void cardTick(TickEvent.ClientTickEvent event) {
-        if (event.phase == TickEvent.Phase.END && name != null && !Minecraft.getInstance().isPaused() && ++age > last) {
+        if (event.phase != TickEvent.Phase.END || name == null || Minecraft.getInstance().isPaused()) {
+            return;
+        }
+        if (NewsPopups.busy()) { // a letter hangs in the same place: wait for it, or make room
+            if (age == 0) {
+                return;
+            }
+            age = Math.max(age, last - 22);
+        }
+        if (++age > last) {
             name = null;
         }
     }
@@ -47,7 +57,7 @@ public final class PlaceCard {
     @SubscribeEvent
     public static void card(RenderGuiEvent.Post event) {
         Minecraft mc = Minecraft.getInstance();
-        if (name == null || mc.options.hideGui || mc.screen != null || com.noirm.client.creator.FirstSight.fair() >= 1) {
+        if (name == null || age == 0 || mc.options.hideGui || mc.screen != null || com.noirm.client.creator.FirstSight.fair() >= 1) {
             return;
         }
         float t = age + event.getPartialTick(), in = Mth.clamp(t / 14, 0, 1), out = Mth.clamp((last - t) / 22, 0, 1), a = in * out;

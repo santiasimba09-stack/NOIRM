@@ -36,7 +36,7 @@ public final class Speed {
     private static float frame = 1f / 60f;
     private static float strain;
     private static long last, lately;
-    private static MethodHandle shadows;
+    private static MethodHandle shadows, pack;
     private static boolean lookedForShadows;
 
     private Speed() {}
@@ -140,24 +140,39 @@ public final class Speed {
 
     /** Whether a shader pack is drawing its shadows right now (Oculus). */
     public static boolean inShadowPass() {
-        if (!lookedForShadows) {
-            lookedForShadows = true;
-            try {
-                Class<?> api = Class.forName("net.irisshaders.iris.api.v0.IrisApi");
-                Object it = MethodHandles.publicLookup().findStatic(api, "getInstance", MethodType.methodType(api)).invoke();
-                shadows = MethodHandles.publicLookup().findVirtual(api, "isRenderingShadowPass", MethodType.methodType(boolean.class)).bindTo(it);
-            } catch (Throwable e) {
-                shadows = null; // no shader mod here
-            }
-        }
-        if (shadows == null) {
-            return false;
-        }
+        lookForShaders();
         try {
-            return (boolean) shadows.invokeExact();
+            return shadows != null && (boolean) shadows.invokeExact();
         } catch (Throwable e) {
             shadows = null;
             return false;
+        }
+    }
+
+    /** Whether a shader pack draws the world (Oculus). */
+    public static boolean shaderPack() {
+        lookForShaders();
+        try {
+            return pack != null && (boolean) pack.invokeExact();
+        } catch (Throwable e) {
+            pack = null;
+            return false;
+        }
+    }
+
+    private static void lookForShaders() {
+        if (lookedForShadows) {
+            return;
+        }
+        lookedForShadows = true;
+        try {
+            Class<?> api = Class.forName("net.irisshaders.iris.api.v0.IrisApi");
+            Object it = MethodHandles.publicLookup().findStatic(api, "getInstance", MethodType.methodType(api)).invoke();
+            MethodType yes = MethodType.methodType(boolean.class);
+            shadows = MethodHandles.publicLookup().findVirtual(api, "isRenderingShadowPass", yes).bindTo(it);
+            pack = MethodHandles.publicLookup().findVirtual(api, "isShaderPackInUse", yes).bindTo(it);
+        } catch (Throwable e) {
+            shadows = pack = null; // no shader mod here
         }
     }
 }

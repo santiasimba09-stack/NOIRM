@@ -105,7 +105,9 @@ final class Kit {
         t.putInt("z", z);
         t.putString("LootTable", table);
         t.putLong("LootTableSeed", seed | 1);
-        c.chunk.setBlockEntityNbt(t);
+        if (c.chunk != null) {
+            c.chunk.setBlockEntityNbt(t);
+        }
     }
 
     /** A banner, a sign or anything else whose data is only its default. */
@@ -117,7 +119,9 @@ final class Kit {
             t.putInt("x", x);
             t.putInt("y", y);
             t.putInt("z", z);
-            c.chunk.setBlockEntityNbt(t);
+            if (c.chunk != null) {
+                c.chunk.setBlockEntityNbt(t);
+            }
         }
     }
 

@@ -22,6 +22,7 @@ public final class SeasonColours {
                 return;
             }
             mc.level.clearTintCaches();
+            com.senrigan.client.far.FarView.again();
             int view = mc.options.getEffectiveRenderDistance(), cx = mc.player.chunkPosition().x, cz = mc.player.chunkPosition().z;
             for (int x = -view; x <= view; x++) {
                 for (int z = -view; z <= view; z++) {

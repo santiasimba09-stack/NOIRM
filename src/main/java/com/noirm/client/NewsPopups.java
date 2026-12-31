@@ -32,7 +32,7 @@ public final class NewsPopups {
         long millis() {
             return switch (tier) {
                 case LOCAL -> 4500L;
-                case REGIONAL -> 6500L;
+                case REGIONAL -> Long.MAX_VALUE; // the bird says when it is over
                 case WORLD -> 7500L;
             };
         }
@@ -41,8 +41,14 @@ public final class NewsPopups {
     private static final Deque<Popup> QUEUE = new ArrayDeque<>();
     private static Popup current;
     private static long startedAt;
+    private static MessageBird bird;
 
     private NewsPopups() {}
+
+    /** Whether something is being told at the top of the screen now. */
+    public static boolean busy() {
+        return current != null;
+    }
 
     public static void show(NewsTier tier, Component title, Component text) {
         if (QUEUE.size() < 6) {
@@ -55,7 +61,7 @@ public final class NewsPopups {
         startedAt = System.currentTimeMillis();
         Minecraft mc = Minecraft.getInstance();
         if (popup.tier == NewsTier.REGIONAL) {
-            mc.getSoundManager().play(SimpleSoundInstance.forUI(NoirmSounds.NEWS_SCROLL.get(), 1f, 0.9f));
+            bird = new MessageBird(popup.title, popup.text);
         } else if (popup.tier == NewsTier.WORLD) {
             mc.getSoundManager().play(SimpleSoundInstance.forUI(NoirmSounds.NEWS_DRUM.get(), 1f, 1f));
         }
@@ -76,7 +82,12 @@ public final class NewsPopups {
         Font font = Minecraft.getInstance().font;
         switch (current.tier) {
             case LOCAL -> banner(g, font, width, t, fade);
-            case REGIONAL -> scroll(g, font, width, t, fade);
+            case REGIONAL -> {
+                if (!bird.draw(g, font, width)) {
+                    current = null;
+                    bird = null;
+                }
+            }
             case WORLD -> brush(g, font, width, height, t, fade);
         }
     }
@@ -91,39 +102,6 @@ public final class NewsPopups {
         g.fill(x + 6, y + 8, x + 10, y + 12, Theme.fade(Theme.SEAL, fade));
         HudKit.text(g, font, current.title, x + 14, y + 3, Theme.GOLD, fade);
         HudKit.text(g, font, cut(font, current.text, w - 20), x + 14, y + 13, Theme.TEXT_DIM, fade);
-    }
-
-    /** Regional: a parchment scroll that unrolls sideways from its centre, wooden rods at both ends, ink text. */
-    private static void scroll(GuiGraphics g, Font font, int width, float t, float fade) {
-        int full = Math.min(300, width - 30);
-        float open = Mth.clamp(t / 0.15f, 0f, 1f);
-        open = 1f - (1f - open) * (1f - open);
-        int w = Math.max(8, Math.round(full * open));
-        List<FormattedCharSequence> lines = font.split(current.text, full - 24);
-        int h = 26 + Math.min(3, lines.size()) * 10;
-        int x = width / 2 - w / 2;
-        int y = 56; // under the HUD bars (top left)
-        int paper = 0xFFE9DDC0, shade = 0xFFD2C29E, ink = 0xFF1A1410;
-        g.fill(x, y, x + w, y + h, Theme.fade(paper, fade));
-        g.fill(x, y + h - 3, x + w, y + h, Theme.fade(shade, fade));
-        for (int i = 0; i < w; i += 7) { // fibres
-            g.fill(x + i, y + 2 + (i * 13) % (h - 4), x + i + 3, y + 3 + (i * 13) % (h - 4), Theme.fade(shade, fade * 0.6f));
-        }
-        g.fill(x - 4, y - 3, x, y + h + 3, Theme.fade(0xFF4A2E1C, fade)); // rods
-        g.fill(x + w, y - 3, x + w + 4, y + h + 3, Theme.fade(0xFF4A2E1C, fade));
-        if (open >= 0.98f) {
-            Component title = current.title;
-            g.drawString(font, title, width / 2 - font.width(title) / 2, y + 5, Theme.fade(0xFF8A1E18, Math.max(fade, 0.02f)), false); // ink on paper: no dark edge
-            g.fill(width / 2 - font.width(title) / 2, y + 15, width / 2 + font.width(title) / 2, y + 16, Theme.fade(0xFF8A1E18, fade * 0.7f));
-            int ly = y + 20;
-            for (int i = 0; i < Math.min(3, lines.size()); i++) {
-                FormattedCharSequence line = lines.get(i);
-                int lw = font.width(line);
-                int a = Mth.clamp(Math.round(fade * 255), 4, 255);
-                g.drawString(font, line, width / 2 - lw / 2, ly, (a << 24) | (ink & 0xFFFFFF), false);
-                ly += 10;
-            }
-        }
     }
 
     /** World: the screen dims, a black brush stroke sweeps across the middle, a big title, then the line under it. */

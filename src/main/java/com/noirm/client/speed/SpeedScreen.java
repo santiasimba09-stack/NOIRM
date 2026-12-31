@@ -34,6 +34,9 @@ public final class SpeedScreen extends Screen implements NoirmStyled {
     private static final long LITTLE = 5_600L << 20;
     private static final int MANY_MODS = 60;
 
+    /** The companion mod's page about the far view, when it is there: gives the page for the screen to come back to. */
+    public static java.util.function.UnaryOperator<Screen> far;
+
     private final ScreenMotion motion = new ScreenMotion();
     private final HoverTracker hover = new HoverTracker();
     private int px, py, pw, ph, left, right, rightW, scroll;
@@ -126,7 +129,15 @@ public final class SpeedScreen extends Screen implements NoirmStyled {
                 }
             }
         }
-        Ui.button(g, font, x, testY, w, 16, Component.translatable("speed.noirm.test"), hover.get(10, mx, my, x, testY, w, 16), true, Theme.GOLD, true);
+        int tw = testW();
+        Ui.button(g, font, x, testY, tw, 16, Component.translatable("speed.noirm.test"), hover.get(10, mx, my, x, testY, tw, 16), true, Theme.GOLD, true);
+        if (far != null) {
+            Ui.button(g, font, x + tw + 6, testY, tw, 16, Component.translatable("speed.noirm.far"), hover.get(13, mx, my, x + tw + 6, testY, tw, 16), true, Theme.GOLD, false);
+        }
+    }
+
+    private int testW() {
+        return far == null ? left : (left - 6) / 2;
     }
 
     private int number(GuiGraphics g, int x, int y, int w, String key, String value, float part, int color) {
@@ -229,7 +240,12 @@ public final class SpeedScreen extends Screen implements NoirmStyled {
                     return true;
                 }
             }
-            if (Ui.in(mx, my, x, testY, left, 16)) {
+            if (far != null && Ui.in(mx, my, x + testW() + 6, testY, testW(), 16)) {
+                UiSounds.click();
+                Minecraft.getInstance().setScreen(far.apply(this));
+                return true;
+            }
+            if (Ui.in(mx, my, x, testY, testW(), 16)) {
                 UiSounds.click();
                 SpeedTest.start();
                 return true;

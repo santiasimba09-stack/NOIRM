@@ -1,6 +1,7 @@
 package com.senrigan.net;
 
 import com.senrigan.Senrigan;
+import com.senrigan.horizon.Sight;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.fml.DistExecutor;
@@ -11,7 +12,7 @@ import net.minecraftforge.network.simple.SimpleChannel;
 
 /** Senrigan's own packets. */
 public final class SenriganNet {
-    private static final String VERSION = "1";
+    private static final String VERSION = "2";
     private static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(Senrigan.id("main"), () -> VERSION, VERSION::equals, VERSION::equals);
 
     /** You walked into a region (its kind of country, its word, its land), or found a wonder (its name; word -1). */
@@ -41,6 +42,10 @@ public final class SenriganNet {
                 .encoder((m, b) -> b.writeFloat(m.at))
                 .decoder(b -> new Season(b.readFloat()))
                 .consumerMainThread((m, c) -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> com.senrigan.client.life.SeasonColours.now(m.at))).add();
+        CHANNEL.messageBuilder(Sight.class, 3, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(Sight::write)
+                .decoder(Sight::read)
+                .consumerMainThread((m, c) -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> com.senrigan.client.far.Sights.show(m))).add();
     }
 
     public static void send(ServerPlayer to, Object packet) {

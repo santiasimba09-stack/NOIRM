@@ -184,6 +184,8 @@ public final class NoirmSounds {
     /** World news popups (docs/WAVE_UNIQUE.md): the regional scroll and the world drum. */
     public static final RegistryObject<SoundEvent> NEWS_SCROLL = register("news.scroll");
     public static final RegistryObject<SoundEvent> NEWS_DRUM = register("news.drum");
+    public static final RegistryObject<SoundEvent> NEWS_BIRD_CRY = register("news.bird_cry");
+    public static final RegistryObject<SoundEvent> NEWS_BIRD_WINGS = register("news.bird_wings");
     /** Hits that land (docs/WAVE_UNIQUE_RUNS.md wave 2): the echo, the ground giving, the impact frame, power moments. */
     public static final RegistryObject<SoundEvent> IMPACT_ECHO = register("impact.echo");
     public static final RegistryObject<SoundEvent> IMPACT_GROUND = register("impact.ground");

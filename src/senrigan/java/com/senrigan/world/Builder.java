@@ -47,6 +47,23 @@ public final class Builder {
         relics = new Relics(map);
     }
 
+    Painter painter() {
+        return painter;
+    }
+
+    Flora flora() {
+        return flora;
+    }
+
+    Relics relics() {
+        return relics;
+    }
+
+    /** How far a steep face sticks out at a spot, about -1 to 1. */
+    double crag(double x, double y, double z) {
+        return .75 * face.at(x / 24, y / 15, z / 24) + .35 * face.at(x / 9, y / 8, z / 9);
+    }
+
     private record At(int blockX, int blockY, int blockZ) implements DensityFunction.FunctionContext {}
 
     /** @param house somebody's house or temple stands in this chunk: no cave opens under it */

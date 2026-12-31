@@ -6,8 +6,11 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.LevelChunkSection;
 
-/** One chunk to draw on: anything drawn outside it is left to the chunk it falls in, so big things need no neighbours. */
-public final class Canvas {
+/**
+ * One chunk to draw on: anything drawn outside it is left to the chunk it falls in, so big things need no neighbours.
+ * The far view draws the same things on a canvas of its own ({@link FarCanvas}), which has no chunk.
+ */
+public class Canvas {
     static final BlockState AIR = Blocks.AIR.defaultBlockState();
 
     public final ChunkAccess chunk;
@@ -16,6 +19,22 @@ public final class Canvas {
     private int peak = -64;
     /** Every chunk's own columns with a rim of {@link Builder#RIM}. */
     final Spot[] spots;
+    private final int rim, side;
+
+    /** A piece of land that isn't a chunk. */
+    protected Canvas(int x0, int z0, int x1, int z1, int low, int high, Spot[] spots, int rim) {
+        chunk = null;
+        parts = null;
+        this.spots = spots;
+        this.x0 = x0;
+        this.z0 = z0;
+        this.x1 = x1;
+        this.z1 = z1;
+        this.low = low;
+        this.high = high;
+        this.rim = rim;
+        side = x1 - x0 + 1 + 2 * rim;
+    }
 
     Canvas(ChunkAccess chunk, Spot[] spots) {
         this.chunk = chunk;
@@ -27,6 +46,8 @@ public final class Canvas {
         low = chunk.getMinBuildHeight();
         high = chunk.getMaxBuildHeight();
         parts = chunk.getSections();
+        rim = Builder.RIM;
+        side = Builder.SIDE;
     }
 
     public boolean holds(int x, int y, int z) {
@@ -72,14 +93,15 @@ public final class Canvas {
     private static final com.senrigan.atlas.Noise2 GAPS = new com.senrigan.atlas.Noise2(0x11647L);
 
     private boolean shaft(int x, int z) {
+        int wide = x1 - x0 + 1;
         if (shafts == null) {
-            shafts = new boolean[256];
-            for (int k = 0; k < 256; k++) {
-                Spot s = spot(x0 + (k & 15), z0 + (k >> 4));
+            shafts = new boolean[wide * (z1 - z0 + 1)];
+            for (int k = 0; k < shafts.length; k++) {
+                Spot s = spot(x0 + k % wide, z0 + k / wide);
                 shafts[k] = s.terrain == com.senrigan.atlas.Terrain.ELDER_FOREST && GAPS.at(s.x / 9.5, s.z / 9.5) > .47;
             }
         }
-        return shafts[(z & 15) << 4 | x & 15];
+        return shafts[(z - z0) * wide + x - x0];
     }
 
     public void leaf(int x, int y, int z, BlockState s) {
@@ -114,6 +136,6 @@ public final class Canvas {
     }
 
     public Spot spot(int x, int z) {
-        return spots[(z - z0 + Builder.RIM) * Builder.SIDE + x - x0 + Builder.RIM];
+        return spots[(z - z0 + rim) * side + x - x0 + rim];
     }
 }
