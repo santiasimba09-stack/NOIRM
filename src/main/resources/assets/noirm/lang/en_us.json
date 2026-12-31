@@ -11243,5 +11243,9 @@
   "wear.noirm.band.arm": "Worn on the arm",
   "wear.noirm.band.waist": "Worn at the waist",
   "wear.noirm.band.tilt": "Worn tilted over one eye",
-  "itemGroup.noirm.clothes": "NOIRM: Clothes"
+  "itemGroup.noirm.clothes": "NOIRM: Clothes",
+  "screen.noirm.clothes": "Clothes",
+  "screen.noirm.clothes.roll": "Sleeve and leg length: %s",
+  "screen.noirm.clothes.turn": "Wear it another way: %s",
+  "key.noirm.clothes": "Clothes"
 }

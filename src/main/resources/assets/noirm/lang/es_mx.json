@@ -11243,5 +11243,9 @@
   "wear.noirm.band.arm": "Puesta en el brazo",
   "wear.noirm.band.waist": "Puesta en la cintura",
   "wear.noirm.band.tilt": "Puesta inclinada sobre un ojo",
-  "itemGroup.noirm.clothes": "NOIRM: Ropa"
+  "itemGroup.noirm.clothes": "NOIRM: Ropa",
+  "screen.noirm.clothes": "Ropa",
+  "screen.noirm.clothes.roll": "Largo de mangas y piernas: %s",
+  "screen.noirm.clothes.turn": "Llevarlo de otra forma: %s",
+  "key.noirm.clothes": "Ropa"
 }

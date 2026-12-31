@@ -32,6 +32,11 @@ public final class WardrobeData {
         revision++;
     }
 
+    /** Something about a worn thing changed (its sleeves, its colours). */
+    public void touch() {
+        revision++;
+    }
+
     public int revision() {
         return revision;
     }

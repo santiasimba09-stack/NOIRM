@@ -116,6 +116,7 @@ public final class WardrobeSlots {
         public Place(Rack rack, WearSlot slot) {
             super(rack, slot.index(), WardrobeSlots.x(slot), WardrobeSlots.y(slot));
             this.slot = slot;
+            setBackground(net.minecraft.world.inventory.InventoryMenu.BLOCK_ATLAS, com.noirm.Noirm.id("item/wear/slot_" + slot.key()));
         }
 
         @Override

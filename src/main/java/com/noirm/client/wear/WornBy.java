@@ -139,6 +139,23 @@ public final class WornBy {
         SEEN.put(entity, new Seen(armour, tags, data == null ? 0 : data.revision(), clothes.stream().sorted(Comparator.comparing(w -> w.garment().slot())).toList(), carried, hides));
     }
 
+    /** For one picture: dressed as they are, but with this thing in its place. {@link #forget} afterwards. */
+    public static void tryOn(Player player, ItemStack stack) {
+        com.noirm.wear.WearSlot at = Wearables.place(stack);
+        Seen now = seen(player);
+        List<Worn> clothes = new ArrayList<>(now.clothes);
+        List<Worn> old = new ArrayList<>(), put = new ArrayList<>();
+        add(old, Wearables.worn(player, at));
+        add(put, stack);
+        old.forEach(o -> clothes.removeIf(c -> c.garment() == o.garment()));
+        clothes.addAll(put);
+        show(player, clothes, now.carried);
+    }
+
+    public static void forget(LivingEntity entity) {
+        SEEN.remove(entity);
+    }
+
     public static void clear() {
         SEEN.clear();
     }

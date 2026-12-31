@@ -24,6 +24,8 @@ public final class WearPackets {
                 .encoder(Hide::encode).decoder(Hide::decode).consumerMainThread(Hide::handle).add();
         channel.messageBuilder(CreativeWear.class, id++, NetworkDirection.PLAY_TO_SERVER)
                 .encoder(CreativeWear::encode).decoder(CreativeWear::decode).consumerMainThread(CreativeWear::handle).add();
+        channel.messageBuilder(Adjust.class, id++, NetworkDirection.PLAY_TO_SERVER)
+                .encoder(Adjust::encode).decoder(Adjust::decode).consumerMainThread(Adjust::handle).add();
         return id;
     }
 
@@ -82,6 +84,26 @@ public final class WearPackets {
             if (data != null && player.isCreative() && slot >= 0 && slot < WearSlot.OURS.size()
                     && (stack.isEmpty() || Wearables.fits(stack, WearSlot.OURS.get(slot)))) {
                 data.set(WearSlot.OURS.get(slot), stack.copyWithCount(Math.min(1, stack.getCount())));
+            }
+            context.get().setPacketHandled(true);
+        }
+    }
+
+    /** Rolling sleeves or legs up (length 0 to 1), or, with a length below 0, wearing it the next way (a headband's places, a mask aside, a hood down). */
+    public record Adjust(int slot, float length) {
+        void encode(FriendlyByteBuf buf) {
+            buf.writeByte(slot);
+            buf.writeFloat(length);
+        }
+
+        static Adjust decode(FriendlyByteBuf buf) {
+            return new Adjust(buf.readByte(), buf.readFloat());
+        }
+
+        void handle(Supplier<NetworkEvent.Context> context) {
+            ServerPlayer player = context.get().getSender();
+            if (player != null && slot >= 0 && slot < WearSlot.values().length && !Float.isNaN(length)) {
+                Wearables.adjust(player, WearSlot.values()[slot], length);
             }
             context.get().setPacketHandled(true);
         }

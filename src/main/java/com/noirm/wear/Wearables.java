@@ -112,6 +112,43 @@ public final class Wearables {
         return net.minecraft.network.chat.Component.translatable(aside ? "message.noirm.mask.aside" : "message.noirm.mask.face");
     }
 
+    /** What a player wears in a place, armour too. */
+    public static ItemStack worn(Player player, WearSlot slot) {
+        if (slot.kind == WearSlot.Kind.ARMOUR) {
+            for (EquipmentSlot at : ARMOUR) {
+                if (armour(at) == slot) {
+                    return player.getItemBySlot(at);
+                }
+            }
+        }
+        WardrobeData data = of(player);
+        return data == null ? ItemStack.EMPTY : data.get(slot);
+    }
+
+    /** Has it sleeves or legs that can be rolled up? */
+    public static boolean rolls(ItemStack stack) {
+        Wardrobe.Look look = look(stack);
+        return look != null && !look.garments().isEmpty() && (look.garments().get(0).garment().sleeve() > Garment.SHORTEST || look.garments().get(0).garment().leg() > Garment.SHORTEST);
+    }
+
+    /** Rolls a worn thing's sleeves or legs to a length, or (below 0) wears it the next way. */
+    public static void adjust(Player player, WearSlot slot, float length) {
+        ItemStack stack = worn(player, slot);
+        WardrobeData data = of(player);
+        if (data == null || stack.isEmpty()) {
+            return;
+        }
+        if (length < 0f) {
+            if (!turns(stack)) {
+                return;
+            }
+            turn(stack);
+        } else if (rolls(stack)) {
+            stack.getOrCreateTagElement(Worn.TAG).putFloat("L", Math.min(1f, length));
+        }
+        data.touch();
+    }
+
     /** Does something somebody wears hide their face (and their name)? */
     public static boolean masked(LivingEntity entity) {
         for (ItemStack stack : all(entity)) {
