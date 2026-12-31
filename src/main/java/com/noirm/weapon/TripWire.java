@@ -163,6 +163,7 @@ public class TripWire extends Entity {
     /** {@code e} ran into it. */
     public void spring(ServerLevel level, LivingEntity e) {
         LivingEntity mine = owner();
+        // technique: a trap, hurting through techniqueHurt below
         DamageSource source = mine instanceof Player p ? level.damageSources().playerAttack(p) : level.damageSources().generic();
         switch (kind()) {
             case WIRE -> {
@@ -170,7 +171,7 @@ public class TripWire extends Entity {
                 CombatSystem.stun(e, 24);
                 e.setDeltaMovement(on.x * 1.4, 0.22, on.z * 1.4);
                 e.hurtMarked = true;
-                e.hurt(source, TRIP_DAMAGE);
+                CombatSystem.techniqueHurt(e, source, TRIP_DAMAGE);
                 level.playSound(null, e.getX(), e.getY(), e.getZ(), NoirmSounds.BODY_THUD.get(), SoundSource.PLAYERS, 0.8f, 1f);
                 discard();
             }

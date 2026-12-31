@@ -147,7 +147,9 @@ public final class FamousMoves {
         return true;
     }
 
+    /** Theirs, but for a great move, not a blow. */
     private static DamageSource by(LivingEntity user) {
+        // technique: everything that hurts with it goes through CombatSystem.techniqueHurt or asTechnique
         return user instanceof Player p ? user.level().damageSources().playerAttack(p) : user.level().damageSources().mobAttack(user);
     }
 
@@ -163,7 +165,7 @@ public final class FamousMoves {
     }
 
     private static void hurt(LivingEntity user, LivingEntity target, float damage) {
-        MistBladeEvents.extraHit(user, target, damage, by(user));
+        CombatSystem.asTechnique(() -> MistBladeEvents.extraHit(user, target, damage, by(user)));
     }
 
     private static void shove(LivingEntity target, Vec3 dir, double flat, double up) {
@@ -535,7 +537,7 @@ public final class FamousMoves {
             if (taken) {
                 later(level, 16, () -> {
                     if (e.isAlive()) {
-                        e.hurt(by(user), Float.MAX_VALUE);
+                        CombatSystem.techniqueHurt(e, by(user), Float.MAX_VALUE);
                         sound(level, user, SoundEvents.BOTTLE_FILL_DRAGONBREATH, 1.2f, 0.6f);
                     }
                 });
@@ -591,7 +593,7 @@ public final class FamousMoves {
                 }
                 boolean cursed = CURSED.getOrDefault(e, 0L) > level.getGameTime();
                 if (cursed && e.getMaxHealth() < 400 && e.getHealth() <= Math.max(20f, e.getMaxHealth() * 0.6f)) {
-                    e.hurt(by(user), Float.MAX_VALUE);
+                    CombatSystem.techniqueHurt(e, by(user), Float.MAX_VALUE);
                     Vfx.gather(level, user.getEyePosition().add(user.getLookAngle()), new Vfx.Palette(0xFFFFFF, 0xFF6050, 0x601010, 0xFFFFFF), 2.5f, 26);
                     sound(level, user, SoundEvents.BOTTLE_FILL_DRAGONBREATH, 1.3f, 0.5f);
                 } else {
