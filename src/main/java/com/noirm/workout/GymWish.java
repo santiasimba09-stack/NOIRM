@@ -22,7 +22,9 @@ public enum GymWish {
     /** A promise to themselves for the week: {@code word} what, {@code number} how many. */
     VOW,
     /** A game for the head ({@link Mind}): {@code word} which; {@code number} -1 it begins, -2 it goes on, else the score. */
-    MIND;
+    MIND,
+    /** Up a trunk ({@link TreeRun}): {@code number} -1 it begins, 1 they reached the crown, else they came off. */
+    TREE;
 
     void grant(ServerPlayer player, int number, String word) {
         Body body = Body.of(player);
@@ -82,6 +84,13 @@ public enum GymWish {
                     Mind.goesOn(player);
                 } else {
                     Mind.finish(player, number);
+                }
+            }
+            case TREE -> {
+                if (number == -1) {
+                    TreeRun.begin(player);
+                } else {
+                    TreeRun.end(player, number == 1);
                 }
             }
             case VOW -> Journal.vow(player, body, word, number);

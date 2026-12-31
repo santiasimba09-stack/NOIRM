@@ -167,9 +167,11 @@ public final class Posts {
         int ring = off < 0.08 ? 10 : off < 0.14 ? 9 : off < 0.21 ? 8 : off < 0.29 ? 7 : off < 0.37 ? 6 : off < 0.48 ? 5 : meet > 0 ? 0 : 2;
         body.throwRow = ring >= 9 ? body.throwRow + 1 : 0;
         float worth = ring * 0.22f * (float) Mth.clamp(far / 10.0, 0.25, 3.0);
+        boolean air = !player.onGround() && !player.isInWater() && !player.getAbilities().flying;
+        worth *= (air ? 1.6f : 1f) * (1f + 0.4f * target.sliding());
         Gains.work(player, "throwing", worth);
         Gains.work(player, "perception", worth * 0.4f);
-        player.displayClientMessage(Component.translatable("message.noirm.target", ring, String.format(java.util.Locale.ROOT, "%.0f", far)), true);
+        player.displayClientMessage(Component.translatable(air ? "message.noirm.target.air" : "message.noirm.target", ring, String.format(java.util.Locale.ROOT, "%.0f", far)), true);
         if (ring >= 9) {
             Workouts.golden(player.serverLevel(), target, 14);
             player.playNotifySound(SoundEvents.ARROW_HIT_PLAYER, SoundSource.PLAYERS, 0.6f, 1.1f);

@@ -11970,5 +11970,14 @@
   "book.noirm.jutsu.1": "Every village swears it invented the fireball.",
   "book.noirm.jutsu.2": "Chakra is like water in a sack. Find the corner with the hole.",
   "book.noirm.jutsu.3": "If your eyebrows are gone, you did step three before step two.",
-  "book.noirm.jutsu.4": "This last one saved my life in the rain. It is yours now."
+  "book.noirm.jutsu.4": "This last one saved my life in the rain. It is yours now.",
+  "hud.noirm.gym.wish.tree": "Run up the trunk",
+  "hud.noirm.tree.how": "Hold %s: more chakra to your feet. Keep it in the golden part.",
+  "message.noirm.tree.mark": "%s m. Your kunai stays there.",
+  "message.noirm.tree.crown": "%s m, all the way to the crown!",
+  "message.noirm.tree.under": "%s m, %s m under your kunai",
+  "message.noirm.target.air": "%s from the air, %s m away",
+  "message.noirm.target.slide.0": "The target stands still",
+  "message.noirm.target.slide.1": "The target slides from side to side",
+  "message.noirm.target.slide.2": "The target slides fast"
 }

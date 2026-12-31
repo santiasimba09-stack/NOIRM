@@ -103,6 +103,9 @@ public final class GymWheel extends Screen {
             if (wall) {
                 Exercise.group("climb").forEach(e -> add(player, e));
             }
+            if (!Float.isNaN(com.noirm.workout.TreeRun.trunk(player))) {
+                spots.add(new Spot("tree_run", Component.translatable("hud.noirm.gym.wish.tree"), Component.empty(), true, TreeRunPlay::begin));
+            }
             if (bar) {
                 Exercise.group("bar").forEach(e -> add(player, e));
             }

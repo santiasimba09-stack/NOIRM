@@ -94,6 +94,11 @@ public class TrainingDummy extends Mob {
     public void addAdditionalSaveData(net.minecraft.nbt.CompoundTag tag) {
         super.addAdditionalSaveData(tag);
         tag.putString("Stuff", stuff().key());
+        if (slide != 0 && slideHome != null) {
+            tag.putInt("Slide", slide);
+            tag.putDouble("SlideX", slideHome.x);
+            tag.putDouble("SlideZ", slideHome.z);
+        }
     }
 
     @Override
@@ -104,11 +109,23 @@ public class TrainingDummy extends Mob {
                 madeOf(s);
             }
         }
+        slide(tag.getInt("Slide"));
+        if (slide != 0 && tag.contains("SlideX")) {
+            slideHome = new net.minecraft.world.phys.Vec3(tag.getDouble("SlideX"), getY(), tag.getDouble("SlideZ"));
+        }
     }
 
     /** With nothing in the hand: train on it. */
     @Override
     protected net.minecraft.world.InteractionResult mobInteract(Player player, net.minecraft.world.InteractionHand hand) {
+        if (stuff() == Stuff.TARGET && hand == net.minecraft.world.InteractionHand.MAIN_HAND && player.getMainHandItem().isEmpty()) {
+            if (player instanceof ServerPlayer p) {
+                slide(slide + 1);
+                p.displayClientMessage(net.minecraft.network.chat.Component.translatable("message.noirm.target.slide." + slide), true);
+                playSound(SoundEvents.WOODEN_BUTTON_CLICK_ON, 0.8f, 0.8f + 0.2f * slide);
+            }
+            return net.minecraft.world.InteractionResult.sidedSuccess(level().isClientSide());
+        }
         if (hand != net.minecraft.world.InteractionHand.MAIN_HAND || !player.getMainHandItem().isEmpty() || stuff().exercise.isEmpty()) {
             return super.mobInteract(player, hand);
         }
@@ -116,6 +133,37 @@ public class TrainingDummy extends Mob {
             com.noirm.workout.Posts.begin(p, this);
         }
         return net.minecraft.world.InteractionResult.sidedSuccess(level().isClientSide());
+    }
+
+    /** A target slides from side to side: 0 still, 1 slow, 2 fast (an empty hand changes it). */
+    private int slide;
+    private float slideAt;
+    private net.minecraft.world.phys.Vec3 slideHome;
+
+    public int sliding() {
+        return slide;
+    }
+
+    public void slide(int how) {
+        if (slideHome != null) {
+            setPos(slideHome);
+        }
+        slide = how % 3;
+        slideHome = slide == 0 ? null : position();
+        slideAt = 0f;
+    }
+
+    private void slides() {
+        if (slide == 0 || slideHome == null) {
+            return;
+        }
+        slideAt += slide == 1 ? 0.045f : 0.1f;
+        net.minecraft.world.phys.Vec3 side = net.minecraft.world.phys.Vec3.directionFromRotation(0, getYRot() + 90), to = slideHome.add(side.scale(2.4 * Math.sin(slideAt)));
+        if (level().noCollision(this, getBoundingBox().move(to.subtract(position())))) {
+            setPos(to.x, getY(), to.z);
+        } else {
+            slideAt = (float) Math.PI - slideAt; // back the way it came
+        }
     }
 
     /** The puppet was struck: it turns, and its arm comes round. */
@@ -229,6 +277,9 @@ public class TrainingDummy extends Mob {
         super.aiStep();
         if (stuff() == Stuff.PUPPET) {
             puppet();
+        }
+        if (stuff() == Stuff.TARGET && !level().isClientSide()) {
+            slides();
         }
         // Planted in the ground: no sliding, no launching.
         Vec3 motion = getDeltaMovement();

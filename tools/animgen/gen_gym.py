@@ -332,6 +332,15 @@ def _(p):
                 rf=swim_kick(p, 3, 15, -1), lf=swim_kick(p, 3, 15, 1))
 
 
+@exercise("tree_run", ticks=10, steps=20, yaw=70)
+def _(p):
+    """Up a trunk 5 px before the hips: the body lies in the air with its feet on the bark, arms trailing like a ninja's."""
+    a = 2 * math.pi * p
+    s = math.sin(a)
+    return Step((0, 7.6 + 0.5 * abs(s), -6.2), pitch=-76, torso=(14, 5 * s, 0), head=(-22, 0, 0), rh=dict(rot=(56 + 6 * s, 0, 10), bend=14), lh=dict(rot=(56 - 6 * s, 0, -10), bend=14),
+                rf=dict(rot=(-8 - 48 * s, 0, 0), bend=30 + 34 * math.cos(a)), lf=dict(rot=(-8 + 48 * s, 0, 0), bend=30 - 34 * math.cos(a)))
+
+
 def signs(p):
     from seals import SEAL_SHAPES
     names = ["rat", "ox", "tiger", "hare", "dragon", "snake", "horse", "ram", "monkey", "bird", "dog", "boar"]

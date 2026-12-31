@@ -58,6 +58,7 @@ public final class BodyEvents {
     public static void tick(ServerPlayer player, Body body) {
         Workouts.tick(player);
         Running.tick(player, body);
+        TreeRun.tick(player);
         Running.travel(player);
         Sapling.tick(player, body);
         long now = player.level().getGameTime();
@@ -358,6 +359,7 @@ public final class BodyEvents {
     @SubscribeEvent
     public static void left(PlayerEvent.PlayerLoggedOutEvent event) {
         Mind.gone(event.getEntity());
+        TreeRun.gone(event.getEntity());
         if (event.getEntity() instanceof ServerPlayer player) {
             Workouts.end(player, false);
             Running.end(player);

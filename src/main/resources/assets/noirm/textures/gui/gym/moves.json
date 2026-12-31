@@ -37,8 +37,9 @@
   "handwalk": 32,
   "run": 33,
   "seals": 34,
-  "listen": 35,
-  "leaves": 36,
-  "sit": 37
+  "tree_run": 35,
+  "listen": 36,
+  "leaves": 37,
+  "sit": 38
  }
 }

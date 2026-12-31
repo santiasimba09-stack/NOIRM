@@ -94,7 +94,7 @@ def figure():
 MOMENT = {"pushup": .32, "pushup_one": .3, "plank": 0, "situp": .22, "squat": .5, "handstand": .1, "handstand_one": .1, "burpee": .1, "jumprope": .25, "press": .08, "press_one": 0,
           "deadlift": .4, "front_squat": .4, "back_squat": .4, "row": .3, "curl": .5, "hammer": .5, "pullup": .1, "crawl": .2, "breaststroke": .3, "butterfly": .3, "backstroke": .2,
           "tread": .2, "stance": 0, "stretch": .25, "balance": .25, "post": .2, "wooden_man": .2, "dodge": .25, "climb": .3, "climb_one": .3, "carry": 0, "handwalk": .2, "run": 0,
-          "seals": .2, "listen": 0, "leaves": .25, "sit": 0}
+          "seals": .2, "tree_run": .25, "listen": 0, "leaves": .25, "sit": 0}
 VIEW = {"seals": 20, "listen": 25, "leaves": 20, "sit": 40, "balance": 20, "stance": 30, "dodge": 10, "press": 40, "press_one": 25, "jumprope": 25, "breaststroke": 50, "tread": 25, "back_squat": 40, "climb": 125, "climb_one": 125, "carry": 40}
 STONE = {"press": ((-5, 28, -4), (5, 37, 5)), "press_one": ((-9, 28, -3), (-2, 35, 4)), "deadlift": ((-5, 0, 2), (5, 9, 11)), "front_squat": ((-5, 9, 4), (5, 18, 12)),
          "row": ((-5, 3, 2), (5, 11, 10)), "curl": ((-4, 17, 5), (4, 24, 12)), "back_squat": ((-15, 16, -6), (15, 20, -2)), "carry": ((-6, 28, -5), (6, 38, 6)),

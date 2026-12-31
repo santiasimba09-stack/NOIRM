@@ -11970,5 +11970,14 @@
   "book.noirm.jutsu.1": "Cada aldea jura que inventó la bola de fuego.",
   "book.noirm.jutsu.2": "El chakra es como agua en un saco. Busca la esquina con el agujero.",
   "book.noirm.jutsu.3": "Si te quedaste sin cejas, hiciste el paso tres antes que el dos.",
-  "book.noirm.jutsu.4": "Este último me salvó la vida bajo la lluvia. Ahora es tuyo."
+  "book.noirm.jutsu.4": "Este último me salvó la vida bajo la lluvia. Ahora es tuyo.",
+  "hud.noirm.gym.wish.tree": "Subir corriendo por el tronco",
+  "hud.noirm.tree.how": "Mantén %s: más chakra a los pies. Mantenlo en la parte dorada.",
+  "message.noirm.tree.mark": "%s m. Tu kunai se queda ahí.",
+  "message.noirm.tree.crown": "%s m, ¡hasta la copa!",
+  "message.noirm.tree.under": "%s m, a %s m de tu kunai",
+  "message.noirm.target.air": "%s desde el aire, a %s m",
+  "message.noirm.target.slide.0": "El blanco se queda quieto",
+  "message.noirm.target.slide.1": "El blanco se mueve de lado a lado",
+  "message.noirm.target.slide.2": "El blanco se mueve rápido"
 }
