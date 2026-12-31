@@ -50,6 +50,8 @@ public class HandbookScreen extends Screen implements NoirmStyled {
             new Control(() -> Minecraft.getInstance().options.keyHotbarSlots[0], "jutsu"),
             new Control(() -> PowerKeys.JUTSU_SCREEN, "jutsu_screen"),
             new Control(() -> PowerKeys.MEDITATE, "meditate"),
+            new Control(() -> com.noirm.client.workout.GymWheel.KEY, "train"),
+            new Control(() -> com.noirm.client.workout.GymWheel.DROP, "drop_weights"),
             new Control(() -> CrewOrdersScreen.KEY, "crew"),
             new Control(() -> PowerKeys.SHARINGAN, "eyes"),
             new Control(() -> PowerKeys.CLOAK, "cloak"));
