@@ -96,7 +96,7 @@ public final class GymWheel extends Screen {
                 }
             }
             wish("carry", "carry", lift.kilos() <= Load.most(player, Exercise.get("carry")), GymWish.CARRY, lift.getId());
-        } else if (player.isInWater()) {
+        } else if (player.isInWater() && !com.noirm.workout.WildPlaces.underFall(player)) {
             Exercise.group("water").forEach(e -> add(player, e));
         } else {
             boolean wall = !Float.isNaN(Workouts.wall(player)), bar = Workouts.bar(player) != null;

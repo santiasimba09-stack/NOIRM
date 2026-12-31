@@ -70,6 +70,7 @@ public final class BodyEvents {
         }
         if (player.tickCount % 20 == 0) {
             Soak.tick(player, body);
+            WildPlaces.tick(player, body);
             second(player, body, now);
         }
         if (body.dirty && player.tickCount % 10 == 0) {

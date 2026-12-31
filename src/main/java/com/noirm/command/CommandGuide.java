@@ -382,6 +382,7 @@ public final class CommandGuide {
                 .add("set", "/noirm body set <arms|legs|core|lungs|all> <level>", "/noirm body set all 60", true)
                 .add("hands", "/noirm body set hands <0-200>", "/noirm body set hands 120", true)
                 .add("rest", "/noirm body rest", "/noirm body rest", true)
+                .add("place", "/noirm body place <fall|boulders|crater|old_ground>", "/noirm body place fall", true)
                 .add("weights", "/noirm body weights <kilos>", "/noirm body weights 60", true)
                 .add("lift", "/noirm body lift <kind> <kilos>", "/noirm body lift stone 100", true);
         section("feel")

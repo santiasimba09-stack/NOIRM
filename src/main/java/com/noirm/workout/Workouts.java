@@ -97,7 +97,7 @@ public final class Workouts {
                 return Component.translatable("message.noirm.gym.needs", need.getKey().label(), need.getValue(), Math.round(body.level(need.getKey())));
             }
         }
-        if (e.inWater() != player.isInWater()) {
+        if (e.inWater() != player.isInWater() && !(WildPlaces.underFall(player) && !e.inWater())) { // under a waterfall they stand
             return Component.translatable(e.inWater() ? "message.noirm.gym.water" : "message.noirm.gym.dry");
         }
         if (e.group().equals("climb") && Float.isNaN(wall(player))) {
@@ -286,6 +286,9 @@ public final class Workouts {
         }
         Journal.trained(player, body, s.exercise, s.kilos, s.total);
         player.causeFoodExhaustion(0.10f + 0.16f * s.heavy());
+        if (s.reps == 1 && s.thing >= 0 && player.level().getEntity(s.thing) instanceof LiftEntity stone) {
+            WildPlaces.lifted(player, stone);
+        }
         if (s.set == 1 && s.kilos > 0f && Load.reps(s.most, s.total) <= 2) {
             Walls.feat(player, Walls.Of.STRENGTH);
         }

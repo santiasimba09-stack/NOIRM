@@ -1,0 +1,17 @@
+{
+  "replace": false,
+  "values": [
+    "#minecraft:is_forest",
+    "#minecraft:is_taiga",
+    "#minecraft:is_hill",
+    "#minecraft:is_mountain",
+    "#minecraft:is_savanna",
+    "#minecraft:is_badlands",
+    "minecraft:plains",
+    "minecraft:meadow",
+    "noirm:earth_wastes",
+    "noirm:fire_forest",
+    "noirm:lightning_peaks",
+    "noirm:wind_canyons"
+  ]
+}

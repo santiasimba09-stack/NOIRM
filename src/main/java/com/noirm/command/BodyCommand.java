@@ -54,6 +54,9 @@ public final class BodyCommand {
                     Gains.sleep(player, 1f);
                     return show(ctx);
                 }))
+                .then(Commands.literal("place").requires(s -> s.hasPermission(2)).then(Commands.argument("kind", StringArgumentType.word())
+                        .suggests((ctx, b) -> SharedSuggestionProvider.suggest(java.util.Arrays.stream(com.noirm.world.wild.WildTraining.Kind.values()).map(k -> k.key()), b))
+                        .executes(BodyCommand::place)))
                 .then(Commands.literal("weights").requires(s -> s.hasPermission(2)).then(Commands.argument("kilos", FloatArgumentType.floatArg(1f, 100000f)).executes(ctx -> {
                     ServerPlayer player = Cmd.player(ctx.getSource());
                     ItemStack stack = Weights.WeightsItem.of(FloatArgumentType.getFloat(ctx, "kilos"));
@@ -63,6 +66,21 @@ public final class BodyCommand {
                 .then(Commands.literal("lift").requires(s -> s.hasPermission(2)).then(Commands.argument("kind", StringArgumentType.word())
                         .suggests((ctx, b) -> SharedSuggestionProvider.suggest(Lift.all().keySet(), b))
                         .then(Commands.argument("kilos", FloatArgumentType.floatArg(1f, 1000000f)).executes(BodyCommand::lift))))));
+    }
+
+    /** Builds one of the wild training places round them. */
+    private static int place(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
+        ServerPlayer player = Cmd.player(ctx.getSource());
+        for (var kind : com.noirm.world.wild.WildTraining.Kind.values()) {
+            if (kind.key().equals(StringArgumentType.getString(ctx, "kind"))) {
+                net.minecraft.core.BlockPos at = com.noirm.world.wild.WildTraining.ground(player.serverLevel(), player.blockPosition());
+                com.noirm.world.wild.WildTraining.draw(kind, new com.noirm.world.village.VillageCanvas(player.serverLevel(),
+                        net.minecraft.world.level.levelgen.structure.BoundingBox.fromCorners(at.offset(-24, -12, -24), at.offset(24, 28, 24)), at, net.minecraft.world.level.block.Rotation.NONE));
+                com.noirm.workout.WildPlaces.built(player, kind, at);
+                return 1;
+            }
+        }
+        return 0;
     }
 
     private static int lift(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
