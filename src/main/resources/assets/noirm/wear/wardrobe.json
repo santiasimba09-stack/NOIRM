@@ -1,0 +1,334 @@
+{
+ "net_shirt": {
+  "slot": "under",
+  "colours": [
+   "#2a2b33",
+   "#2a2b33",
+   "#15161b"
+  ],
+  "skin": [
+   "0"
+  ],
+  "sleeve": 5.2
+ },
+ "tank": {
+  "slot": "under",
+  "colours": [
+   "#1f2027"
+  ],
+  "skin": [
+   "0"
+  ]
+ },
+ "tee": {
+  "slot": "under",
+  "colours": [
+   "#2b3350"
+  ],
+  "skin": [
+   "0"
+  ],
+  "sleeve": 3.6
+ },
+ "shirt_long": {
+  "slot": "under",
+  "colours": [
+   "#2b3350"
+  ],
+  "skin": [
+   "0"
+  ],
+  "sleeve": 10.2
+ },
+ "shirt_neck": {
+  "slot": "under",
+  "colours": [
+   "#2b3350"
+  ],
+  "skin": [
+   "0"
+  ],
+  "sleeve": 10.2
+ },
+ "pants_ninja": {
+  "slot": "bottom",
+  "colours": [
+   "#2b3350"
+  ],
+  "skin": [
+   "0"
+  ],
+  "leg": 10.3
+ },
+ "pants_wide": {
+  "slot": "bottom",
+  "colours": [
+   "#f0ece2",
+   "#22232b",
+   "#22232b"
+  ],
+  "skin": [],
+  "leg": 11,
+  "mesh": [
+   "0",
+   "1"
+  ]
+ },
+ "shorts_loose": {
+  "slot": "bottom",
+  "colours": [
+   "#ece8dd"
+  ],
+  "skin": [],
+  "leg": 7.2,
+  "mesh": [
+   "0"
+  ]
+ },
+ "sandals": {
+  "slot": "feet",
+  "colours": [
+   "#2b3452",
+   "#434f74",
+   "#181e32"
+  ],
+  "skin": [
+   "0"
+  ],
+  "mesh": [
+   "0",
+   "2"
+  ]
+ },
+ "trainers": {
+  "slot": "feet",
+  "colours": [
+   "#e9e6df",
+   "#1d1e25",
+   "#d23b34"
+  ],
+  "skin": [
+   "1"
+  ],
+  "mesh": [
+   "0",
+   "1",
+   "2",
+   "r"
+  ]
+ },
+ "jacket_street": {
+  "slot": "top",
+  "colours": [
+   "#23242c",
+   "#e8e4da",
+   "#c9362f"
+  ],
+  "skin": [],
+  "sleeve": 10.2,
+  "mesh": [
+   "0",
+   "1",
+   "2"
+  ]
+ },
+ "tunic_collar": {
+  "slot": "top",
+  "colours": [
+   "#2c3557",
+   "#2c3557",
+   "#e9e6df"
+  ],
+  "skin": [],
+  "sleeve": 4.2,
+  "mesh": [
+   "0",
+   "r"
+  ]
+ },
+ "yukata": {
+  "slot": "top",
+  "colours": [
+   "#33406e",
+   "#f4eee6",
+   "#e2574c"
+  ],
+  "skin": [],
+  "sleeve": 9.6,
+  "mesh": [
+   "0",
+   "1",
+   "2"
+  ]
+ },
+ "obi": {
+  "slot": "belt",
+  "colours": [
+   "#c9403a",
+   "#f1d9a8",
+   "#8f2430"
+  ],
+  "skin": [],
+  "mesh": [
+   "0",
+   "1",
+   "2"
+  ]
+ },
+ "geta": {
+  "slot": "feet",
+  "colours": [
+   "#b0834f",
+   "#c9403a"
+  ],
+  "skin": [
+   "1"
+  ],
+  "mesh": [
+   "0"
+  ]
+ },
+ "vest_leaf": {
+  "slot": "armor_chest",
+  "colours": [
+   "#5d7048",
+   "#7d8f63",
+   "#b8322c"
+  ],
+  "skin": [],
+  "mesh": [
+   "0",
+   "2",
+   "r"
+  ]
+ },
+ "gloves_plate": {
+  "slot": "hands",
+  "colours": [
+   "#23242c",
+   "#23242c",
+   "#9aa1ab"
+  ],
+  "skin": [
+   "0"
+  ],
+  "mesh": [
+   "r"
+  ]
+ },
+ "leg_wraps": {
+  "slot": "legs",
+  "colours": [
+   "#e6dfcf"
+  ],
+  "skin": [
+   "0"
+  ]
+ },
+ "holster": {
+  "slot": "pouch",
+  "colours": [
+   "#e6dfcf",
+   "#2b2d36",
+   "#9aa1ab"
+  ],
+  "skin": [
+   "0"
+  ],
+  "mesh": [
+   "0",
+   "1",
+   "r"
+  ]
+ },
+ "hip_pouch": {
+  "slot": "pouch",
+  "colours": [
+   "#6f5a3e",
+   "#4b3b28",
+   "#9aa1ab"
+  ],
+  "skin": [],
+  "mesh": [
+   "0",
+   "1",
+   "r"
+  ]
+ },
+ "headband_leaf": {
+  "slot": "forehead",
+  "colours": [
+   "#2f3f74",
+   "#2f3f74",
+   "#a7aeb9"
+  ],
+  "skin": [],
+  "mesh": [
+   "0",
+   "r"
+  ]
+ },
+ "chain": {
+  "slot": "neck",
+  "colours": [
+   "#d9b14a"
+  ],
+  "skin": [],
+  "mesh": [
+   "0"
+  ]
+ },
+ "belt_long": {
+  "slot": "belt",
+  "colours": [
+   "#c9362f",
+   "#c9362f",
+   "#9aa1ab"
+  ],
+  "skin": [],
+  "mesh": [
+   "0",
+   "2",
+   "r"
+  ]
+ },
+ "robe_war": {
+  "slot": "top",
+  "colours": [
+   "#20222c",
+   "#20222c",
+   "#11121a"
+  ],
+  "skin": [],
+  "sleeve": 10.6,
+  "mesh": [
+   "0"
+  ]
+ },
+ "hakama_dark": {
+  "slot": "bottom",
+  "colours": [
+   "#262833"
+  ],
+  "skin": [],
+  "leg": 10.6,
+  "mesh": [
+   "0"
+  ]
+ },
+ "armour_war": {
+  "slot": "armor_chest",
+  "colours": [
+   "#a3231f",
+   "#1f2129",
+   "#c9a24a"
+  ],
+  "skin": [],
+  "mesh": [
+   "0",
+   "1",
+   "2",
+   "r"
+  ]
+ }
+}

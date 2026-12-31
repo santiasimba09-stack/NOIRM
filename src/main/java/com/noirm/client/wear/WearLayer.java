@@ -1,0 +1,161 @@
+package com.noirm.client.wear;
+
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.noirm.client.BendyModel;
+import com.noirm.client.wear.GarmentMesh.Bone;
+import com.noirm.client.wear.GarmentMesh.Piece;
+import com.noirm.wear.Worn;
+import net.minecraft.client.model.HumanoidModel;
+import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.entity.LivingEntityRenderer;
+import net.minecraft.client.renderer.entity.RenderLayerParent;
+import net.minecraft.client.renderer.entity.layers.RenderLayer;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.LivingEntity;
+import org.joml.Matrix3f;
+import org.joml.Matrix4f;
+import org.joml.Vector3f;
+
+/** Draws what stands off the body of somebody's clothes ({@link GarmentMesh}). Cloth curves around the elbows, knees and waist like the skin under it. */
+public class WearLayer<T extends LivingEntity, M extends HumanoidModel<T>> extends RenderLayer<T, M> {
+    /** How much of a joint's bend a height takes, from the top of a 12-pixel box: the skin's own curve ({@code BendBox}). */
+    private static final float[] ROWS = {4f, 5f, 6f, 7f, 8f};
+    private static final float[] FOLLOWS = {0f, 0.156f, 0.5f, 0.844f, 1f};
+    private static final Vector3f POS = new Vector3f();
+    private static final Vector3f NRM = new Vector3f();
+
+    public WearLayer(RenderLayerParent<T, M> parent) {
+        super(parent);
+    }
+
+    @Override
+    public void render(PoseStack stack, MultiBufferSource buffers, int light, T entity, float limbSwing, float limbSwingAmount, float partialTick, float age,
+                       float yaw, float pitch) {
+        if (entity.isInvisible()) {
+            return;
+        }
+        int overlay = LivingEntityRenderer.getOverlayCoords(entity, 0f);
+        int cut = getParentModel() instanceof BendyModel<?> bendy ? bendy.severedMask : 0;
+        for (Worn worn : WornBy.of(entity)) {
+            if (worn.garment().mesh().isEmpty()) {
+                continue;
+            }
+            VertexConsumer out = buffers.getBuffer(RenderType.entityCutoutNoCull(WearTextures.of(worn)));
+            float sleeve = squash(worn, worn.garment().sleeve());
+            float leg = squash(worn, worn.garment().leg());
+            for (Piece piece : GarmentMesh.of(worn.garment().id()).pieces) {
+                draw(piece, stack, out, light, overlay, cut, sleeve, leg);
+            }
+        }
+    }
+
+    private static float squash(Worn worn, float made) {
+        return made <= 0f ? 1f : Math.min(1f, worn.limb(made) / made);
+    }
+
+    private void draw(Piece piece, PoseStack stack, VertexConsumer out, int light, int overlay, int cut, float sleeve, float leg) {
+        M m = getParentModel();
+        BendyModel<?> b = m instanceof BendyModel<?> bendy ? bendy : null;
+        switch (piece.bone()) {
+            case BODY -> part(piece, m.body, b == null ? null : b.upperTorso, 0, 1f, stack, out, light, overlay);
+            case HEAD -> {
+                if ((cut & 1) == 0) {
+                    part(piece, m.head, null, 0, 1f, stack, out, light, overlay);
+                }
+            }
+            case ARMS, RARM, LARM -> {
+                if (piece.bone() != Bone.LARM && (cut & 2) == 0) {
+                    part(piece, m.rightArm, b == null ? null : b.rightForearm, -1, sleeve, stack, out, light, overlay);
+                }
+                if (piece.bone() != Bone.RARM && (cut & 4) == 0) {
+                    part(piece, m.leftArm, b == null ? null : b.leftForearm, 1, sleeve, stack, out, light, overlay);
+                }
+            }
+            case LEGS, RLEG, LLEG -> {
+                if (piece.bone() != Bone.LLEG && (cut & 8) == 0) {
+                    part(piece, m.rightLeg, b == null ? null : b.rightShin, -2, leg, stack, out, light, overlay);
+                }
+                if (piece.bone() != Bone.RLEG && (cut & 16) == 0) {
+                    part(piece, m.leftLeg, b == null ? null : b.leftShin, 2, leg, stack, out, light, overlay);
+                }
+            }
+        }
+    }
+
+    /** @param side 0: the body or head; 1 and -1: the left and right arm; 2 and -2: the legs */
+    private void part(Piece piece, ModelPart bone, ModelPart joint, int side, float tall, PoseStack stack, VertexConsumer out, int light, int overlay) {
+        stack.pushPose();
+        if (getParentModel().young) {
+            BendyModel.childBody(stack);
+            if (piece.bone() == Bone.HEAD) {
+                BendyModel.childHead(stack, bone);
+            }
+        }
+        bone.translateAndRotate(stack);
+        Matrix4f pose = stack.last().pose();
+        Matrix3f normal = stack.last().normal();
+        float flip = side < 0 ? -1f : 1f;
+        float x0 = side == 0 ? 0f : Math.abs(side) == 1 ? -1f : -2f; // where a limb's inner side is, from its pivot
+        float y0 = Math.abs(side) == 1 ? -2f : 0f;
+        float bend = joint == null ? 0f : joint.xRot;
+        float midSin = Mth.sin(bend / 2f), midCos = Mth.cos(bend / 2f);
+        boolean torso = side == 0;
+        boolean stiff = !Float.isNaN(piece.rigid());
+        float k0 = stiff ? follow(piece.rigid(), torso) : 0f;
+        float[] p = piece.points(), n = piece.normals(), t = piece.uv();
+        int count = p.length / 3;
+        for (int i = 0; i < count; i++) {
+            int a = i * 3;
+            float x = (p[a] + x0) * flip;
+            float py = p[a + 1] * tall;
+            float z = p[a + 2];
+            float y = py;
+            float nx = n[a] * flip, ny = n[a + 1], nz = n[a + 2];
+            if (bend != 0f) {
+                float k = (stiff ? k0 : follow(py, torso)) * bend;
+                float s = Mth.sin(k), c = Mth.cos(k);
+                float dy = py - 6f;
+                y = dy * c - z * s;
+                float zz = dy * s + z * c;
+                if (!stiff) {
+                    float past = y * midCos + zz * midSin; // in the crook neither half goes past the line between them
+                    if (py < 6f ? past > 0f : past < 0f) {
+                        y -= past * midCos;
+                        zz -= past * midSin;
+                    }
+                }
+                y += 6f;
+                z = zz;
+                float ty = ny * c - nz * s;
+                nz = ny * s + nz * c;
+                ny = ty;
+            }
+            pose.transformPosition(x / 16f, (y + y0) / 16f, z / 16f, POS);
+            normal.transform(nx, ny, nz, NRM);
+            out.vertex(POS.x(), POS.y(), POS.z(), 1f, 1f, 1f, 1f, t[i * 2], t[i * 2 + 1], overlay, light, NRM.x(), NRM.y(), NRM.z());
+        }
+        stack.popPose();
+    }
+
+    private static float follow(float y, boolean torso) {
+        float k;
+        if (y <= ROWS[0]) {
+            k = 0f;
+        } else if (y >= ROWS[4]) {
+            k = 1f;
+        } else {
+            int i = (int) (y - ROWS[0]);
+            k = Mth.lerp(y - ROWS[i], FOLLOWS[i], FOLLOWS[i + 1]);
+        }
+        return torso ? 1f - k : k;
+    }
+
+    /** Reads everything again (resource reload). */
+    public static void clear() {
+        GarmentMesh.clear();
+        WearTextures.clear();
+    }
+}

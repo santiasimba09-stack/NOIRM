@@ -47,6 +47,8 @@ public class NoirmPlayerRenderer extends PlayerRenderer {
         addLayer(new GoreMarksLayer<>(this)); // bruises, dirt, soot, cuts and blood
         addLayer(new GoreArmorLayer<>(this)); // and on worn clothes
         addLayer(new com.noirm.client.star.StarWearLayer<>(this)); // the star armour's hot rings, and its splinters (0.58.0)
+        addLayer(new com.noirm.client.wear.WearLayer<>(this)); // what stands off the body of the clothes (docs/WAVE_WARDROBE.md)
+        addLayer(new com.noirm.client.wear.CarryLayer<>(this)); // weapons on the back and hips
         addLayer(new DrapeLayer<>(this)); // capes, robe skirts, collars, hoods, hats in 3D (gear/Drapes)
         addLayer(new HairLayer<>(this)); // 3D hair from the look
         addLayer(new SageLayer<>(this)); // sage marks and eyes, the stone skin of petrification

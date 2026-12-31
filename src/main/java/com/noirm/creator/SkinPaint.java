@@ -141,6 +141,7 @@ public final class SkinPaint {
         int[] table = tones == null ? null : Tones.table(tones);
         int[] other = layer.mirrored() ? mirror() : null;
         int[] from = part.argb();
+        boolean rolled = layer.arm() < 20f || layer.leg() < 20f;
         for (int y = 0; y < part.h(); y++) {
             int to = (part.y() + y) * SIZE + part.x();
             int at = y * part.w();
@@ -151,6 +152,15 @@ public final class SkinPaint {
                     continue;
                 }
                 int argb = table == null ? src : a << 24 | table[src >> 16 & 255];
+                if (rolled) {
+                    float past = pastHem(part.x() + x, part.y() + y, layer.arm(), layer.leg());
+                    if (past > 0f) {
+                        continue;
+                    }
+                    if (tones != null && past > -0.5f) { // the cuff: a lit fold, then its shadow line
+                        argb = a << 24 | Tones.tone(tones, past > -0.13f ? 3.4f : past > -0.38f ? 0.6f : 2.2f);
+                    }
+                }
                 int i = other == null ? to + x : other[to + x];
                 if (face != null) {
                     int fx = i % SIZE - FACE_AT;
@@ -163,6 +173,25 @@ public final class SkinPaint {
                 out[i] = blend(out[i], argb);
             }
         }
+    }
+
+    /** How far a pixel of the layout lies below where a sleeve or trouser leg ends (below 0: it is still on it), in model pixels. */
+    private static float pastHem(int px, int py, float arm, float leg) {
+        float u = (px + 0.5f) / FacePaint.P;
+        float v = (py + 0.5f) / FacePaint.P;
+        if (v >= 20f && v < 32f && u >= 40f && u < 56f) {
+            return v - 20f - arm;
+        }
+        if (v >= 52f && v < 64f && u >= 32f && u < 48f) {
+            return v - 52f - arm;
+        }
+        if (v >= 20f && v < 32f && u < 16f) {
+            return v - 20f - leg;
+        }
+        if (v >= 52f && v < 64f && u >= 16f && u < 32f) {
+            return v - 52f - leg;
+        }
+        return -99f;
     }
 
     /** One ARGB colour over another. */

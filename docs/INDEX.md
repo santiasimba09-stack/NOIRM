@@ -46,6 +46,7 @@ the part you need: `python3 tools/dev/docsec.py docs/X.md` prints the outline, `
 | `WAVE_SENRIGAN_1.md` | 6 | Senrigan 1 (0.61.0): the ground in a fight and its scars, ninja running, no waiting for land, drawing less, the speed page. Before any work on destruction, movement, speed or the client's drawing cost. |
 | `WAVE_ROOTS.md` | 4 | 0.63.0: family and home, the childhood friend who becomes your rival, stance and run, the look of your chakra. Before work on childhood, parents or the rival. |
 | `WAVE_SENRIGAN_3.md` | 9 | Senrigan 3 (0.64.0): 16 km of far land, what you have seen remembered, the Mist's wall, the living horizon, the message bird; how it is built and its traps. Before any work on the far view. |
+| `WAVE_WARDROBE.md` | 5 | Clothing and weapons (0.65.0): what the owner decided, how garments are painted, bent and worn, 3D weapons at real sizes. Before any work on clothes, armour or weapon looks. |
 | `WAVE_SENRIGAN_2.md` | 9 | Senrigan 2 (0.62.0): the new land and the second jar: the owner's answers, the map, what lives on it. Before any work on the new world. |
 | `WAVE_CLAN_REVISION.md` | 5 | The clan revision (v0.35.2): power types, homes, family-level names made notable families, canon fixes with mechanics, 7 new clans, clan relations, per-clan table. Clan work, the Bloodlines wave. |
 | `WAVE_V03.md`, `WAVE_STYLES_CLANS.md`, `WAVE_CREATOR_UI.md`, `WAVE_JUTSU_VISUALS.md`, `CHAKRA_WAVE.md`, `WAVE_HYUGA.md` | 2-24 | One owner brief per wave (what was asked, in the owner's words). When working on that wave. |
