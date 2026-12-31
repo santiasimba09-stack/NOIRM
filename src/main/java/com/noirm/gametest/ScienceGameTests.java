@@ -21,7 +21,6 @@ import com.noirm.science.DrugNotesItem;
 import com.noirm.science.Drugs;
 import com.noirm.science.InnerWorlds;
 import com.noirm.science.LabRecipes;
-import com.noirm.science.Machines;
 import com.noirm.science.PotentialScan;
 import com.noirm.science.Science;
 import com.noirm.science.ScienceData;
@@ -32,7 +31,6 @@ import com.noirm.science.SimRecords;
 import com.noirm.science.Simulator;
 import com.noirm.science.TechAge;
 import com.noirm.science.TechViews;
-import com.noirm.science.TrainingDart;
 import com.noirm.science.TrainingGear;
 import com.noirm.training.Supplementary;
 import com.noirm.training.TrainingSystem;
@@ -129,7 +127,7 @@ public final class ScienceGameTests {
             TechAge.set(server, TechAge.MODERN);
             helper.assertTrue(TechAge.modern(helper.getLevel()), "set to modern");
             helper.assertTrue(price(store, Science.CHAKRA_GAUGE.get()) == ScienceShop.GAUGE, "a modern store sells gauges");
-            helper.assertTrue(price(store, Science.SIMULATOR_POD_ITEM.get()) == ScienceShop.POD, "and simulator pods");
+            helper.assertTrue(price(store, Science.CHAKRA_GAUGE.get()) != ScienceShop.GAUGE * 2, "at the plain price");
             helper.assertTrue(price(smith, Science.DRAIN_BAND.get()) == ScienceShop.BAND, "the smith sells the drain band now");
             helper.assertTrue(price(market, Science.CHAKRA_GAUGE.get()) < 0, "the black market doesn't bother with what shops sell");
         } finally {
@@ -293,19 +291,30 @@ public final class ScienceGameTests {
         helper.succeed();
     }
 
-    /** The simulation is a dimension of its own, and an arena is built on glowing grid tiles. */
+    /** The dream is a dimension of its own; its places have ground to stand on, and a session leaves nothing behind. */
     @GameTest(template = "empty", batch = "noirm_science_dim", timeoutTicks = 200)
     public static void theSimulationIsItsOwnDimension(GameTestHelper helper) {
         ServerLevel sim = InnerWorlds.level(helper.getLevel().getServer(), InnerWorlds.SIMULATION);
         helper.assertTrue(sim != null, "the simulation dimension exists");
         helper.assertTrue(InnerWorlds.inner(sim) && !InnerWorlds.inner(helper.getLevel()), "it's an inner world; the overworld isn't");
-        BlockPos origin = new BlockPos(900 * Simulator.SLOT_SPACING, Simulator.ARENA_Y, 0);
-        SimArena.build(sim, origin, Simulator.Arena.GRID, RandomSource.create(1));
-        try {
-            helper.assertTrue(sim.getBlockState(origin.below()).is(Science.SIM_GRID.get()), "a grid floor");
-            helper.assertTrue(sim.getBlockState(origin.offset(SimArena.HALF + 1, 1, 0)).is(Science.SIM_WALL.get()), "walls of light");
-        } finally {
-            SimArena.clear(sim, origin);
+        int slot = 900;
+        for (Simulator.Arena arena : Simulator.Arena.values()) {
+            BlockPos origin = new BlockPos(slot++ * Simulator.SLOT_SPACING, Simulator.ARENA_Y, 0);
+            SimArena.build(sim, origin, arena, RandomSource.create(1));
+            try {
+                for (BlockPos feet : List.of(BlockPos.containing(SimArena.playerSpot(origin)), BlockPos.containing(SimArena.copySpot(origin, 0, 1)))) {
+                    helper.assertTrue(sim.getBlockState(feet).getCollisionShape(sim, feet).isEmpty()
+                            && sim.getBlockState(feet.above()).getCollisionShape(sim, feet.above()).isEmpty(), arena + ": room to stand");
+                    boolean ground = false;
+                    for (int d = 1; d <= 4; d++) {
+                        ground |= !sim.getBlockState(feet.below(d)).isAir();
+                    }
+                    helper.assertTrue(ground, arena + ": ground (or water) below");
+                }
+            } finally {
+                SimArena.clear(sim, origin);
+            }
+            helper.assertTrue(sim.getBlockState(origin.below()).isAir(), arena + ": cleared");
         }
         helper.succeed();
     }
@@ -412,63 +421,6 @@ public final class ScienceGameTests {
 
     // ================================================================ machines
 
-    /** A dart dodged in the dodge's frames teaches Speed; one that lands only costs posture. Interval ramps 30 → 8. */
-    @GameTest(template = "empty", batch = "noirm_science_reflex")
-    public static void theReflexTrainerTeachesDodgesAndBruisesHits(GameTestHelper helper) {
-        ServerPlayer p = player(helper);
-        ShinobiData d = ProgressGameTests.data(p);
-        helper.assertTrue(Machines.reflexInterval(0) == Machines.REFLEX_START_INTERVAL
-                && Machines.reflexInterval(Machines.REFLEX_TICKS) == Machines.REFLEX_END_INTERVAL, "faster and faster");
-        Machines.startReflex(p, helper.absolutePos(new BlockPos(1, 1, 6)));
-        helper.assertTrue(Machines.reflexRunning(p), "a round starts");
-        TrainingDart dart = new TrainingDart(Science.TRAINING_DART.get(), helper.getLevel());
-        dart.setup(p, new Vec3(0, 0, -0.9));
-        helper.assertTrue(CombatSystem.requestDodge(p, -1f, 0f), "you dodge");
-        float xp = d.training().xp(TrainingSystem.Stat.SPEED);
-        float speed = TrainingSystem.stat(d, TrainingSystem.Stat.SPEED);
-        helper.assertTrue(Machines.dartReached(dart, p), "the dart flies through");
-        helper.assertTrue(d.training().xp(TrainingSystem.Stat.SPEED) > xp || TrainingSystem.stat(d, TrainingSystem.Stat.SPEED) > speed,
-                "Speed XP for the dodge");
-
-        ServerPlayer still = player(helper);
-        Machines.startReflex(still, helper.absolutePos(new BlockPos(1, 1, 6)));
-        float posture = CombatStates.get(still).posture();
-        helper.assertFalse(Machines.dartReached(dart, still), "standing still, it lands");
-        helper.assertTrue(CombatStates.get(still).posture() > posture, "posture, not health: " + CombatStates.get(still).posture());
-        helper.assertTrue(still.getHealth() >= still.getMaxHealth() - 0.01f, "no damage");
-        Machines.stopReflex(still, "stop");
-        Machines.stopReflex(p, "stop");
-        helper.assertFalse(Machines.reflexRunning(p), "stopped");
-        helper.assertTrue(ScienceData.count(p, "ReflexRounds") == 1 && ScienceData.best(p, "Reflex") >= 2, "the round and its best are kept");
-        dart.discard();
-        helper.succeed();
-    }
-
-    /** A press in the band teaches CTL and shrinks the band; a miss costs chakra. */
-    @GameTest(template = "empty", batch = BATCH)
-    public static void theChakraPressTeachesControlInTheBand(GameTestHelper helper) {
-        ServerPlayer p = player(helper);
-        ShinobiData d = ProgressGameTests.data(p);
-        BlockPos pos = p.blockPosition();
-        Machines.press(p, pos);
-        helper.assertTrue(Machines.pressing(p), "a round starts");
-        double[] band = Machines.pressBand(p);
-        float xp = d.training().xp(Supplementary.Stat.CONTROL);
-        float control = d.getControl();
-        helper.assertTrue(Machines.pressAt(p, pos, band[0]), "in the band: a hit");
-        helper.assertTrue(d.training().xp(Supplementary.Stat.CONTROL) > xp || d.getControl() > control, "CTL XP");
-        double[] after = Machines.pressBand(p);
-        helper.assertTrue(after[1] < band[1], "the band shrinks: " + band[1] + " → " + after[1]);
-        d.setChakra(d.getMaxChakra());
-        float chakra = d.getChakra();
-        helper.assertFalse(Machines.pressAt(p, pos, after[0] > 0.5 ? 0.0 : 1.0), "far off: a miss");
-        helper.assertTrue(d.getChakra() < chakra - 1f, "a miss costs chakra");
-        Machines.stopPress(p, "stop");
-        helper.assertFalse(Machines.pressing(p), "stopped");
-        helper.assertTrue(ScienceData.best(p, "Press") >= 1, "the best streak is kept");
-        helper.succeed();
-    }
-
     // ================================================================ masters and the bench
 
     /** Within 3 days of tech training, Jiraiya frowns (−2 bond), Amado likes it (+1), once a day; Kakashi shrugs; a classic
@@ -511,7 +463,7 @@ public final class ScienceGameTests {
     public static void theBenchMakesLabScience(GameTestHelper helper) {
         ServerPlayer p = player(helper);
         LabRecipes.Recipe gauge = LabRecipes.byKey("chakra_gauge");
-        helper.assertTrue(gauge != null && LabRecipes.ALL.size() == 9, "nine recipes");
+        helper.assertTrue(gauge != null && LabRecipes.ALL.size() == 7, "seven recipes");
         helper.assertTrue(LabRecipes.make(p, gauge) == ToolBench.Result.NO_BENCH, "no bench, nothing");
         helper.setBlock(new BlockPos(2, 1, 1), BodyTech.TOOL_BENCH.get());
         helper.assertTrue(LabRecipes.make(p, gauge) == ToolBench.Result.NO_MATERIALS, "no materials, nothing");

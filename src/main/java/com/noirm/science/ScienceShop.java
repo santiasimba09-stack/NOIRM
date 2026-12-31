@@ -13,14 +13,14 @@ import java.util.List;
 
 /**
  * Science in the shops (docs/WAVE_SCIENCE.md). Weighted suits and blindfolds are old ninja gear: every weaponsmith has
- * them. The rest depends on the world's tech age: in a <b>modern</b> world general stores sell the gauge, reagents and
- * the lab machines, weaponsmiths the drain band, scroll sellers the drug notes. In a <b>classic</b> world only the black
+ * them. The rest depends on the world's tech age: in a <b>modern</b> world general stores sell the gauge and
+ * reagents, weaponsmiths the drain band, scroll sellers the drug notes. In a <b>classic</b> world only the black
  * market has tech, dearer. The black market always has a few training drugs, and is the only shop with Kara's overdrive
  * formula.
  */
 public final class ScienceShop {
     public static final int SUIT = 600, BLINDFOLD = 80, GAUGE = 900, REAGENT = 60, BAND = 1500, NOTES = 1200, FORMULA = 9000;
-    public static final int POD = 12000, SCANNER = 4000, REFLEX = 3000, PRESS = 3000;
+    public static final int DREAM = 1500, BLOOD = 250;
     /** What the black market charges for tech in a classic world, × the modern price. */
     public static final float CLASSIC_MARKUP = 1.6f;
     /** Training drugs the black market has each day, and their price range. */
@@ -45,10 +45,10 @@ public final class ScienceShop {
         if (modern && shop == VillageMerchant.SHOP_GENERAL) {
             row(rows, Science.CHAKRA_GAUGE.get(), 1, GAUGE, PlayerRank.ACADEMY);
             row(rows, Science.LAB_REAGENT.get(), 4, REAGENT * 4, PlayerRank.ACADEMY);
-            row(rows, Science.BODY_SCANNER_ITEM.get(), 1, SCANNER, PlayerRank.GENIN);
-            row(rows, Science.REFLEX_TRAINER_ITEM.get(), 1, REFLEX, PlayerRank.GENIN);
-            row(rows, Science.CHAKRA_PRESS_ITEM.get(), 1, PRESS, PlayerRank.GENIN);
-            row(rows, Science.SIMULATOR_POD_ITEM.get(), 1, POD, PlayerRank.CHUNIN);
+        }
+        if (shop == VillageMerchant.SHOP_SCROLLS) { // old as the hills: every world has them
+            row(rows, Science.DREAM_SCROLL.get(), 1, DREAM, PlayerRank.GENIN);
+            row(rows, Science.BLOOD_PAPER.get(), 1, BLOOD, PlayerRank.ACADEMY);
         }
         if (modern && shop == VillageMerchant.SHOP_SCROLLS) {
             row(rows, Science.DRUG_NOTES.get(), 1, NOTES, PlayerRank.CHUNIN);

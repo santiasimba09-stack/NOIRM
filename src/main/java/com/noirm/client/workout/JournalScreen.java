@@ -384,7 +384,7 @@ public final class JournalScreen extends Screen {
         for (int i = 0; i < Math.min(8, crew.size()); i++) {
             CompoundTag one = crew.getCompound(i);
             String plan = one.getString("plan");
-            write(g, fit(one.getString("name"), w - 78), r, row + 3, INK);
+            write(g, fit(com.noirm.client.science.Paper.who(one.getString("name")), w - 78), r, row + 3, INK);
             button(g, Component.translatable("crewplan.noirm." + (plan.isEmpty() ? "none" : plan)), r + w - 74, row, 74, true, plan.isEmpty() ? FADED : RED,
                     () -> wish(GymWish.PLAN, one.getInt("id"), plans.get((plans.indexOf(plan) + 1) % plans.size())));
             row += 18;

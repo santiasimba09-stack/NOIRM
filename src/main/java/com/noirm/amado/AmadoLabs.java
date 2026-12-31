@@ -503,9 +503,8 @@ public final class AmadoLabs {
         }
         w.set(-13, fy, -9, Blocks.TARGET);
         w.fill(-22, fy + ROOM_HEIGHT - 1, -10, -22, fy + ROOM_HEIGHT - 1, 10, Blocks.CHAIN); // cables along the ceiling
-        // the chakra press (docs/WAVE_SCIENCE.md)
-        w.set(-19, fy, 0, com.noirm.science.Science.CHAKRA_PRESS.get().defaultBlockState()
-                .setValue(net.minecraft.world.level.block.HorizontalDirectionalBlock.FACING, Direction.EAST));
+        // the furnace the metal comes out of
+        w.set(-19, fy, 0, Blocks.BLAST_FURNACE);
         w.chest(-25, fy, 0, Direction.EAST, c -> {
             c.setItem(0, new ItemStack(Items.IRON_INGOT, 4 + random.nextInt(8)));
             c.setItem(1, new ItemStack(Items.COPPER_INGOT, 6 + random.nextInt(10)));
@@ -679,9 +678,7 @@ public final class AmadoLabs {
             c.setItem(16, new ItemStack(com.noirm.science.Science.LAB_REAGENT.get(), 3 + random.nextInt(4)));
             c.setItem(20, new ItemStack(com.noirm.science.Science.CHAKRA_GAUGE.get()));
         });
-        // the body scanner (docs/WAVE_SCIENCE.md)
-        w.set(24, fy, 6, com.noirm.science.Science.BODY_SCANNER.get().defaultBlockState()
-                .setValue(net.minecraft.world.level.block.HorizontalDirectionalBlock.FACING, Direction.WEST));
+        w.set(24, fy, 6, Blocks.LODESTONE);
     }
 
     private static void arena(W w, RandomSource random, int fy) {
@@ -699,11 +696,8 @@ public final class AmadoLabs {
         }
         w.fill(22, fy + 1, -14, 26, fy + 2, -14, Blocks.TINTED_GLASS);
         w.fill(23, fy, -24, 24, fy + 1, -23, Blocks.IRON_BLOCK); // a battered test block
-        // a simulator pod by the window and a reflex trainer facing the floor (docs/WAVE_SCIENCE.md)
-        w.set(18, fy, -16, com.noirm.science.Science.SIMULATOR_POD.get().defaultBlockState()
-                .setValue(net.minecraft.world.level.block.HorizontalDirectionalBlock.FACING, Direction.SOUTH));
-        w.set(29, fy, -27, com.noirm.science.Science.REFLEX_TRAINER.get().defaultBlockState()
-                .setValue(net.minecraft.world.level.block.HorizontalDirectionalBlock.FACING, Direction.WEST));
+        w.set(18, fy, -16, Blocks.CAULDRON);
+        w.set(29, fy, -27, Blocks.TARGET);
     }
 
     private static void kama(W w, RandomSource random, int fy) {

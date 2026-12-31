@@ -195,7 +195,10 @@ public class SparringNinja extends PathfinderMob implements CombatStats, CombatL
         entityData.set(MIND_FORM, (byte) form);
     }
 
-    /** Whether this is a holographic copy in the simulation (docs/WAVE_SCIENCE.md). */
+    /** Client: the tick ink last ran off them ({@code client/science/DreamInk}). */
+    public int dreamInk;
+
+    /** Whether this is only somebody's memory of them ({@code science/Simulator}). */
     public boolean isSimCopy() {
         return entityData.get(SIM_COPY);
     }

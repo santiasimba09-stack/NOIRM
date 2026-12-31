@@ -191,12 +191,11 @@ public final class PotentialScan {
         return (p >= 0 ? "+" : "") + p + "%";
     }
 
-    /** Runs the scan for {@code player}: the screen, a sound, and a reveal. */
+    /** The blood paper read by {@code player}: the screen, a sound, and a reveal. */
     public static void use(ServerPlayer player) {
         Result result = scan(player, true);
         SciencePackets.sendScan(player, result);
-        ScienceData.usedTech(player, "scan");
-        player.level().playSound(null, player.blockPosition(), SoundEvents.BEACON_POWER_SELECT, SoundSource.BLOCKS, 0.9f, 1.7f);
+        player.level().playSound(null, player.blockPosition(), SoundEvents.BOOK_PAGE_TURN, SoundSource.PLAYERS, 0.9f, 0.7f);
     }
 
     /** The scan as chat lines (the command). */

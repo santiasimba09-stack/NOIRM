@@ -169,19 +169,20 @@ def sweep():
     return Image.fromarray(im)
 
 
-def journal():
-    """An open notebook, 376 by 228: rough paper, a sewn spine, thumbed corners, ink where a brush rested."""
+def paper(w, h, seed, tint=(226, 211, 178), spine=False, specks=26):
+    """Rough old paper with thumbed corners and a ragged edge."""
     import numpy as np
-    w, h, r = 376, 228, np.random.default_rng(12)
+    r = np.random.default_rng(seed)
 
     def cloud(n, a):
         t = Image.fromarray((r.random((h // n + 2, w // n + 2)) * 255).astype("uint8")).resize((w, h), Image.BICUBIC)
         return (np.asarray(t) / 255. - .5) * a
     y, x = np.mgrid[0:h, 0:w].astype(float)
-    base = np.zeros((h, w, 3)) + (226, 211, 178)
+    base = np.zeros((h, w, 3)) + tint
     shade = cloud(40, 26) + cloud(9, 12) + cloud(2, 10) + r.normal(0, 3.2, (h, w))
-    spine = np.abs(x - w / 2)
-    shade -= 74 * np.exp(-spine / 7) - 12 * np.exp(-((spine - 17) / 9) ** 2)
+    if spine:
+        spine = np.abs(x - w / 2)
+        shade -= 74 * np.exp(-spine / 7) - 12 * np.exp(-((spine - 17) / 9) ** 2)
     edge = np.minimum(np.minimum(x, w - 1 - x), np.minimum(y, h - 1 - y))
     shade -= 46 * np.exp(-edge / 6)
     for cx, cy, k in ((10, h - 8, 34), (w - 9, h - 10, 38), (w - 12, 8, 20)):  # thumbed corners
@@ -192,16 +193,65 @@ def journal():
     out[..., 3] = np.where(edge < ragged, 0, 255)
     img = Image.fromarray(out.astype("uint8"))
     d = ImageDraw.Draw(img)
-    for yy in range(14, h - 12, 22):  # the thread
-        d.line((w / 2 - 1, yy, w / 2 - 1, yy + 11), fill=(92, 40, 32, 255), width=2)
-    for _ in range(26):  # ink from the brush
+    if spine is not False:
+        for yy in range(14, h - 12, 22):  # the thread
+            d.line((w / 2 - 1, yy, w / 2 - 1, yy + 11), fill=(92, 40, 32, 255), width=2)
+    for _ in range(specks):  # ink from the brush
         px, py, s = r.integers(12, w - 12), r.integers(10, h - 10), r.choice([.5, .5, 1, 1.4])
         d.ellipse((px - s, py - s, px + s, py + s), fill=(60, 44, 36, 110))
+    return img
+
+
+def journal():
+    """An open notebook, 384 by 236."""
+    w, h = 376, 228
     back = Image.new("RGBA", (w + 8, h + 8), (0, 0, 0, 0))
-    b = ImageDraw.Draw(back)
-    b.rounded_rectangle((0, 0, w + 7, h + 7), 5, fill=(52, 27, 24, 255), outline=(24, 12, 12, 255), width=2)
-    back.alpha_composite(img, (4, 4))
+    ImageDraw.Draw(back).rounded_rectangle((0, 0, w + 7, h + 7), 5, fill=(52, 27, 24, 255), outline=(24, 12, 12, 255), width=2)
+    back.alpha_composite(paper(w, h, 12, spine=True), (4, 4))
     return back
+
+
+def scroll():
+    """The scroll of remembered fights, 384 by 236, unrolled between two dark rods, a night sky brushed along its top."""
+    import numpy as np
+    w, h = 356, 216
+    sheet = paper(w, h, 31, tint=(206, 200, 190), specks=40)
+    a = np.asarray(sheet).astype(float).copy()
+    y, x = np.mgrid[0:h, 0:w].astype(float)
+    r = np.random.default_rng(5)
+    drift = np.asarray(Image.fromarray((r.random((6, 14)) * 255).astype("uint8")).resize((w, h), Image.BICUBIC)) / 255.
+    dry = np.asarray(Image.fromarray((r.random((h // 2, 9)) * 255).astype("uint8")).resize((w, h), Image.BICUBIC)) / 255.
+    night = np.clip((44 + 26 * drift - y) / 22, 0, 1) * (0.72 + 0.28 * dry)
+    moon = np.clip(1.2 - np.hypot(x - w * .5, y - 24) / 1.0 + 13, 0, 1)
+    night = night * (1 - moon)
+    ink = np.array([34, 36, 52.])
+    a[..., :3] = a[..., :3] * (1 - night[..., None] * .9) + ink * night[..., None] * .9
+    img = Image.fromarray(a.astype("uint8"))
+    back = Image.new("RGBA", (384, 236), (0, 0, 0, 0))
+    back.alpha_composite(img, (14, 10))
+    d = ImageDraw.Draw(back)
+    for x0 in (2, 366):  # the rods
+        for k in range(16):
+            c = np.array([58, 38, 34]) * (0.55 + 0.9 * np.sin(np.pi * (k + 1) / 17))
+            d.line((x0 + k, 6, x0 + k, 229), fill=tuple(int(v) for v in c) + (255,))
+        for yy in (0, 228):
+            d.rounded_rectangle((x0 + 2, yy, x0 + 13, yy + 7), 2, fill=(122, 92, 52, 255), outline=(48, 32, 22, 255))
+    return back
+
+
+def blood():
+    """Blood paper, 300 by 236: a medic's sheet, a drop that ran along its fibres in the corner."""
+    import numpy as np
+    w, h = 300, 236
+    a = np.asarray(paper(w, h, 77, tint=(228, 220, 202), specks=8)).astype(float).copy()
+    y, x = np.mgrid[0:h, 0:w].astype(float)
+    r = np.random.default_rng(9)
+    n = np.asarray(Image.fromarray((r.random((30, 38)) * 255).astype("uint8")).resize((w, h), Image.BICUBIC)) / 255.
+    ang, dist = np.arctan2(y - 50, x - 54), np.hypot(x - 54, y - 50)
+    reach = 31 + 7 * n * 2 + 3 * np.sin(ang * 3 + 1) + 1.5 * np.sin(ang * 9)
+    k = np.clip((reach - dist) / 3, 0, 1) * (0.62 + 0.38 * np.clip(dist / reach, 0, 1) ** 3)
+    a[..., :3] = a[..., :3] * (1 - k[..., None] * .86) + np.array([112, 18, 20.]) * k[..., None] * .86
+    return Image.fromarray(a.astype("uint8"))
 
 
 def main():
@@ -212,6 +262,8 @@ def main():
     sweep().save(os.path.join(out, "sweep.png"))
     figure().save(os.path.join(out, "figure.png"))
     journal().save(os.path.join(out, "journal.png"))
+    scroll().save(os.path.join(out, "scroll.png"))
+    blood().save(os.path.join(out, "blood.png"))
     im, where = moves()
     im.save(os.path.join(out, "moves.png"))
     json.dump(dict(cell=96, across=8, cells=where), open(os.path.join(out, "moves.json"), "w"), indent=1)

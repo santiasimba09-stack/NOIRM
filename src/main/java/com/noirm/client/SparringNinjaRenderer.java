@@ -55,8 +55,8 @@ public class SparringNinjaRenderer extends HumanoidMobRenderer<SparringNinja, Pl
     }
 
     /**
-     * A figure in someone's mind is drawn in its form's look over rippling water (client/mind/MindFigures); a simulator
-     * copy as a hologram, full bright, over a projector ring (client/science/Hologram).
+     * A figure in someone's mind is drawn in its form's look over rippling water (client/mind/MindFigures); someone
+     * remembered in a dream as they were, with ink running off them (client/science/DreamInk).
      */
     @Override
     public void render(SparringNinja ninja, float yaw, float partialTick, PoseStack poseStack, MultiBufferSource buffers, int light) {
@@ -67,9 +67,7 @@ public class SparringNinjaRenderer extends HumanoidMobRenderer<SparringNinja, Pl
             return;
         }
         if (ninja.isSimCopy()) {
-            com.noirm.client.science.Hologram.projector(ninja, partialTick, poseStack, buffers);
-            super.render(ninja, yaw, partialTick, poseStack, com.noirm.client.science.Hologram.buffers(buffers), LightTexture.FULL_BRIGHT);
-            return;
+            com.noirm.client.science.DreamInk.trails(ninja);
         }
         super.render(ninja, yaw, partialTick, poseStack, buffers, light);
     }

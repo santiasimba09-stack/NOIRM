@@ -41,11 +41,9 @@ public final class LabRecipes {
             new Recipe("blindfold", () -> Science.BLINDFOLD.get(), 1, List.of(c(() -> Items.BLACK_WOOL, 1), c(() -> Items.STRING, 2))),
             new Recipe("lab_reagent", () -> Science.LAB_REAGENT.get(), 4, List.of(c(PARTS, 1), c(() -> Items.GLASS_BOTTLE, 4), c(() -> Items.REDSTONE, 2),
                     c(() -> Items.SUGAR, 1))),
-            new Recipe("simulator_pod", () -> Science.SIMULATOR_POD_ITEM.get(), 1, List.of(c(IRON, 12), c(PARTS, 8), c(GLASS, 6),
-                    c(() -> Items.ENDER_PEARL, 1))),
-            new Recipe("body_scanner", () -> Science.BODY_SCANNER_ITEM.get(), 1, List.of(c(IRON, 8), c(PARTS, 5), c(GLASS, 4))),
-            new Recipe("reflex_trainer", () -> Science.REFLEX_TRAINER_ITEM.get(), 1, List.of(c(IRON, 6), c(PARTS, 3), c(() -> Items.DISPENSER, 1))),
-            new Recipe("chakra_press", () -> Science.CHAKRA_PRESS_ITEM.get(), 1, List.of(c(IRON, 6), c(PARTS, 3), c(GLASS, 2), c(() -> Items.LAPIS_BLOCK, 1))));
+            new Recipe("dream_scroll", () -> Science.DREAM_SCROLL.get(), 1, List.of(c(() -> Items.PAPER, 6), c(() -> Items.INK_SAC, 2),
+                    c(() -> Items.AMETHYST_SHARD, 2), c(() -> Items.PHANTOM_MEMBRANE, 1))),
+            new Recipe("blood_paper", () -> Science.BLOOD_PAPER.get(), 2, List.of(c(() -> Items.PAPER, 2), c(() -> Science.LAB_REAGENT.get(), 1))));
 
     private LabRecipes() {}
 

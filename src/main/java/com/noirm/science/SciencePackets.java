@@ -37,10 +37,6 @@ public final class SciencePackets {
                 .encoder(SimState::encode).decoder(SimState::decode).consumerMainThread(SimState::handle).add();
         channel.messageBuilder(SimResult.class, id++, NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(SimResult::encode).decoder(SimResult::decode).consumerMainThread(SimResult::handle).add();
-        channel.messageBuilder(ReflexState.class, id++, NetworkDirection.PLAY_TO_CLIENT)
-                .encoder(ReflexState::encode).decoder(ReflexState::decode).consumerMainThread(ReflexState::handle).add();
-        channel.messageBuilder(PressState.class, id++, NetworkDirection.PLAY_TO_CLIENT)
-                .encoder(PressState::encode).decoder(PressState::decode).consumerMainThread(PressState::handle).add();
         channel.messageBuilder(SimStart.class, id++, NetworkDirection.PLAY_TO_SERVER)
                 .encoder(SimStart::encode).decoder(SimStart::decode).consumerMainThread(SimStart::handle).add();
         channel.messageBuilder(SimRecordAction.class, id++, NetworkDirection.PLAY_TO_SERVER)
@@ -177,28 +173,22 @@ public final class SciencePackets {
         }
     }
 
-    /** The pod's menu: the records (newest first), the pod, whether the world is modern, the best scores. */
-    public record SimMenu(BlockPos pod, boolean modern, List<Entry> entries, int reflexBest, int pressBest, int wins, int losses) {
+    /** The scroll: the people you remember (newest first), dreams won and lost. */
+    public record SimMenu(List<Entry> entries, int wins, int losses) {
         public void encode(FriendlyByteBuf buf) {
-            buf.writeBlockPos(pod);
-            buf.writeBoolean(modern);
             buf.writeVarInt(entries.size());
             entries.forEach(e -> e.encode(buf));
-            buf.writeVarInt(reflexBest);
-            buf.writeVarInt(pressBest);
             buf.writeVarInt(wins);
             buf.writeVarInt(losses);
         }
 
         public static SimMenu decode(FriendlyByteBuf buf) {
-            BlockPos pod = buf.readBlockPos();
-            boolean modern = buf.readBoolean();
             int n = Math.min(SimRecords.MAX + 4, buf.readVarInt());
             List<Entry> entries = new ArrayList<>();
             for (int i = 0; i < n; i++) {
                 entries.add(Entry.decode(buf));
             }
-            return new SimMenu(pod, modern, entries, buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readVarInt());
+            return new SimMenu(entries, buf.readVarInt(), buf.readVarInt());
         }
 
         public void handle(Supplier<NetworkEvent.Context> context) {
@@ -207,7 +197,7 @@ public final class SciencePackets {
         }
     }
 
-    /** What a record's hologram needs: skin, eyes, tails, style, armour and held items. */
+    /** What a figure on the scroll needs: skin, eyes, tails, style, armour and held items. */
     static CompoundTag preview(SimRecords.Record r) {
         CompoundTag body = r.body();
         CompoundTag t = new CompoundTag();
@@ -226,7 +216,7 @@ public final class SciencePackets {
         return t;
     }
 
-    public static SimMenu menu(ServerPlayer player, BlockPos pod) {
+    public static SimMenu menu(ServerPlayer player) {
         List<SimRecords.Record> records = SimRecords.list(player);
         List<Entry> entries = new ArrayList<>();
         for (int i = records.size() - 1; i >= 0; i--) {
@@ -234,17 +224,16 @@ public final class SciencePackets {
             entries.add(new Entry(r.id(), r.name(), r.classCode(), r.clan(), r.power(), r.wins(), r.losses(), r.bestTicks(), r.pinned(),
                     r.source(), preview(r)));
         }
-        return new SimMenu(pod, TechAge.modern(player.level()), entries, ScienceData.best(player, "Reflex"), ScienceData.best(player, "Press"),
-                ScienceData.count(player, "SimWins"), ScienceData.count(player, "SimLosses"));
+        return new SimMenu(entries, ScienceData.count(player, "SimWins"), ScienceData.count(player, "SimLosses"));
     }
 
-    /** Opens the pod's menu for {@code player} (or says why not). */
-    public static void openSimMenu(ServerPlayer player, BlockPos pod) {
+    /** Opens the scroll for {@code player} (or says why not). */
+    public static void openSimMenu(ServerPlayer player) {
         if (Simulator.inSession(player) || InnerWorlds.inner(player.level())) {
             player.displayClientMessage(Component.translatable("sim.noirm.busy").withStyle(net.minecraft.ChatFormatting.AQUA), true);
             return;
         }
-        NoirmNetwork.sendToPlayer(player, menu(player, pod));
+        NoirmNetwork.sendToPlayer(player, menu(player));
     }
 
     // ================================================================ the simulator's HUD
@@ -360,79 +349,11 @@ public final class SciencePackets {
                 now == null ? 0 : now.bestTicks(), gains));
     }
 
-    // ================================================================ the machines' HUDs
-
-    /** The reflex trainer's round: ticks left, score, darts fired, hits, streak. */
-    public record ReflexState(boolean running, int left, int score, int fired, int dodged, int hit, int streak, int best) {
-        public void encode(FriendlyByteBuf buf) {
-            buf.writeBoolean(running);
-            buf.writeVarInt(left);
-            buf.writeVarInt(score);
-            buf.writeVarInt(fired);
-            buf.writeVarInt(dodged);
-            buf.writeVarInt(hit);
-            buf.writeVarInt(streak);
-            buf.writeVarInt(best);
-        }
-
-        public static ReflexState decode(FriendlyByteBuf buf) {
-            return new ReflexState(buf.readBoolean(), buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readVarInt(),
-                    buf.readVarInt(), buf.readVarInt());
-        }
-
-        public void handle(Supplier<NetworkEvent.Context> context) {
-            DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> com.noirm.client.science.ScienceClient.reflex(this));
-            context.get().setPacketHandled(true);
-        }
-    }
-
-    static void sendReflex(ServerPlayer player, Machines.Reflex r, boolean running, int left) {
-        NoirmNetwork.sendToPlayer(player, new ReflexState(running, left, r.score(), r.fired, r.dodged + r.perfect + r.slipped, r.hit, r.streak,
-                ScienceData.best(player, "Reflex")));
-    }
-
-    /**
-     * The chakra press's dial: the needle (0–1), which way and how fast it moves, the band, the streak. {@code result}: 1
-     * a hit just now, -1 a miss, 0 nothing new.
-     */
-    public record PressState(boolean running, float needle, float dir, float speed, float centre, float width, int streak, int best,
-                             int hits, int misses, int result) {
-        public void encode(FriendlyByteBuf buf) {
-            buf.writeBoolean(running);
-            buf.writeFloat(needle);
-            buf.writeFloat(dir);
-            buf.writeFloat(speed);
-            buf.writeFloat(centre);
-            buf.writeFloat(width);
-            buf.writeVarInt(streak);
-            buf.writeVarInt(best);
-            buf.writeVarInt(hits);
-            buf.writeVarInt(misses);
-            buf.writeByte(result);
-        }
-
-        public static PressState decode(FriendlyByteBuf buf) {
-            return new PressState(buf.readBoolean(), buf.readFloat(), buf.readFloat(), buf.readFloat(), buf.readFloat(), buf.readFloat(),
-                    buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readByte());
-        }
-
-        public void handle(Supplier<NetworkEvent.Context> context) {
-            DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> com.noirm.client.science.ScienceClient.press(this));
-            context.get().setPacketHandled(true);
-        }
-    }
-
-    static void sendPress(ServerPlayer player, Machines.Press p, boolean running, int result) {
-        NoirmNetwork.sendToPlayer(player, new PressState(running, (float) p.needle, (float) p.dir, (float) p.speed, (float) p.centre,
-                (float) p.width, p.streak, Math.max(p.bestStreak, ScienceData.best(player, "Press")), p.hits, p.misses, result));
-    }
-
     // ================================================================ client → server
 
-    /** Start a simulation from the pod's menu. */
-    public record SimStart(BlockPos pod, String recordId, String arena, int count, int level, boolean crew) {
+    /** Lie down and dream of one of them. */
+    public record SimStart(String recordId, String arena, int count, int level, boolean crew) {
         public void encode(FriendlyByteBuf buf) {
-            buf.writeBlockPos(pod);
             buf.writeUtf(recordId, 64);
             buf.writeUtf(arena, 16);
             buf.writeByte(count);
@@ -441,7 +362,7 @@ public final class SciencePackets {
         }
 
         public static SimStart decode(FriendlyByteBuf buf) {
-            return new SimStart(buf.readBlockPos(), buf.readUtf(64), buf.readUtf(16), buf.readByte(), buf.readByte(), buf.readBoolean());
+            return new SimStart(buf.readUtf(64), buf.readUtf(16), buf.readByte(), buf.readByte(), buf.readBoolean());
         }
 
         public void handle(Supplier<NetworkEvent.Context> context) {
@@ -450,11 +371,14 @@ public final class SciencePackets {
             if (player == null) {
                 return;
             }
-            if (!podInReach(player, pod)) {
-                player.displayClientMessage(Component.translatable("sim.noirm.no_pod").withStyle(net.minecraft.ChatFormatting.RED), true);
+            if (!DreamScroll.carries(player)) {
+                player.displayClientMessage(Component.translatable("sim.noirm.no_scroll").withStyle(net.minecraft.ChatFormatting.RED), true);
                 return;
             }
             int index = SimRecords.indexOf(player, recordId);
+            if (index >= 0 && !DreamScroll.pays(player)) {
+                return;
+            }
             Simulator.Result result = Simulator.start(player, index, Simulator.Arena.byKey(arena), count, level, crew);
             if (result != Simulator.Result.OK) {
                 player.displayClientMessage(Component.translatable("sim.noirm.result." + result.name().toLowerCase(java.util.Locale.ROOT))
@@ -463,22 +387,21 @@ public final class SciencePackets {
         }
     }
 
-    /** Pin, unpin or forget a record from the pod's menu (then the menu is sent again). */
-    public record SimRecordAction(BlockPos pod, String recordId, String action) {
+    /** Pin, unpin or forget one of them (then the scroll is sent again). */
+    public record SimRecordAction(String recordId, String action) {
         public void encode(FriendlyByteBuf buf) {
-            buf.writeBlockPos(pod);
             buf.writeUtf(recordId, 64);
             buf.writeUtf(action, 16);
         }
 
         public static SimRecordAction decode(FriendlyByteBuf buf) {
-            return new SimRecordAction(buf.readBlockPos(), buf.readUtf(64), buf.readUtf(16));
+            return new SimRecordAction(buf.readUtf(64), buf.readUtf(16));
         }
 
         public void handle(Supplier<NetworkEvent.Context> context) {
             ServerPlayer player = context.get().getSender();
             context.get().setPacketHandled(true);
-            if (player == null || !podInReach(player, pod)) {
+            if (player == null || !DreamScroll.carries(player)) {
                 return;
             }
             int index = SimRecords.indexOf(player, recordId);
@@ -493,13 +416,7 @@ public final class SciencePackets {
                     return;
                 }
             }
-            NoirmNetwork.sendToPlayer(player, menu(player, pod));
+            NoirmNetwork.sendToPlayer(player, menu(player));
         }
-    }
-
-    /** {@code player} stands within {@link Simulator#POD_REACH} of a simulator pod at {@code pod}. */
-    static boolean podInReach(ServerPlayer player, BlockPos pod) {
-        return player.level().getBlockState(pod).is(Science.SIMULATOR_POD.get())
-                && player.position().distanceTo(net.minecraft.world.phys.Vec3.atCenterOf(pod)) <= Simulator.POD_REACH;
     }
 }

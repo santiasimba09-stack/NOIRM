@@ -8,7 +8,6 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.noirm.Noirm;
 import com.noirm.entity.SparringNinja;
 import com.noirm.science.ChakraGauge;
-import com.noirm.science.Machines;
 import com.noirm.science.PotentialScan;
 import com.noirm.science.Science;
 import com.noirm.science.ScienceData;
@@ -45,13 +44,12 @@ import java.util.Map;
  * Science that trains (docs/WAVE_SCIENCE.md): a command for every detail, for testing.
  * <ul>
  *   <li>{@code /noirm gauge} — your gauge reading (screen and chat); {@code gauge <player>}, {@code gauge look} (the
- *   ninja you look at, recorded for the simulator) (cheats)</li>
- *   <li>{@code /noirm scan [player]} — a potential scan that reveals, as the machine does (cheats)</li>
- *   <li>{@code /noirm sim} — the records; {@code sim record} (the ninja you look at), {@code sim start <n> [arena]
- *   [count] [level %] [crew]}, {@code sim leave}, {@code sim pin|unpin|forget <n>}, {@code sim win}, {@code sim clear}</li>
+ *   ninja you look at, remembered for the dream scroll) (cheats)</li>
+ *   <li>{@code /noirm scan [player]} — a potential scan that reveals, as blood paper does (cheats)</li>
+ *   <li>{@code /noirm dream} — the records; {@code dream record} (the ninja you look at), {@code dream start <n> [arena]
+ *   [count] [level %] [crew]}, {@code dream leave}, {@code dream pin|unpin|forget <n>}, {@code dream win}, {@code dream clear}</li>
  *   <li>{@code /noirm gear} — training gear state; {@code gear weights <0-5>}, {@code gear drain <on|off>},
  *   {@code gear blindfold}, {@code gear drop} (cheats)</li>
- *   <li>{@code /noirm reflex [start|stop]}, {@code /noirm press [start|hit <0-100>|stop]}</li>
  *   <li>{@code /noirm tech} — the last tech training and every master's view; {@code tech use <what>}, {@code tech clear}
  *   (cheats); {@code /noirm world tech [classic|modern]} (cheats)</li>
  * </ul>
@@ -59,7 +57,7 @@ import java.util.Map;
 @Mod.EventBusSubscriber(modid = Noirm.MOD_ID)
 public final class ScienceCommand {
     private static final String[] ARENAS = Arrays.stream(Simulator.Arena.values()).map(Simulator.Arena::key).toArray(String[]::new);
-    private static final String[] TECH = {"gauge", "scan", "sim", "drug", "reflex", "press", "weighted_suit", "drain_band"};
+    private static final String[] TECH = {"gauge", "drug", "weighted_suit", "drain_band"};
 
     private ScienceCommand() {}
 
@@ -67,7 +65,7 @@ public final class ScienceCommand {
     public static void register(RegisterCommandsEvent event) {
         var d = event.getDispatcher();
         d.register(Commands.literal("noirm").then(gaugeNode()).then(scanNode()).then(simNode()).then(gearNode())
-                .then(reflexNode()).then(pressNode()).then(techNode()));
+                .then(techNode()));
         d.register(Commands.literal("noirm").then(Commands.literal("world").requires(s -> s.hasPermission(Cmd.CHEATS))
                 .then(Commands.literal("tech").executes(ctx -> worldTech(ctx.getSource(), null))
                         .then(Commands.argument("age", StringArgumentType.word()).suggests((c, b) -> SharedSuggestionProvider.suggest(
@@ -94,13 +92,13 @@ public final class ScienceCommand {
     }
 
     private static LiteralArgumentBuilder<CommandSourceStack> simNode() {
-        return Commands.literal("sim")
+        return Commands.literal("dream")
                 .executes(ctx -> records(ctx.getSource()))
                 .then(Commands.literal("records").executes(ctx -> records(ctx.getSource())))
                 .then(Commands.literal("record").requires(s -> s.hasPermission(Cmd.CHEATS)).executes(ctx -> recordLook(ctx.getSource())))
                 .then(Commands.literal("start").requires(s -> s.hasPermission(Cmd.CHEATS))
                         .then(Commands.argument("n", IntegerArgumentType.integer(1, SimRecords.MAX))
-                                .executes(ctx -> start(ctx.getSource(), IntegerArgumentType.getInteger(ctx, "n"), "grid", 1, 100, false))
+                                .executes(ctx -> start(ctx.getSource(), IntegerArgumentType.getInteger(ctx, "n"), "field", 1, 100, false))
                                 .then(Commands.argument("arena", StringArgumentType.word()).suggests((c, b) -> SharedSuggestionProvider.suggest(ARENAS, b))
                                         .executes(ctx -> start(ctx.getSource(), IntegerArgumentType.getInteger(ctx, "n"),
                                                 StringArgumentType.getString(ctx, "arena"), 1, 100, false))
@@ -138,23 +136,6 @@ public final class ScienceCommand {
                         .then(Commands.literal("off").executes(ctx -> drain(ctx.getSource(), false))))
                 .then(Commands.literal("blindfold").requires(s -> s.hasPermission(Cmd.CHEATS)).executes(ctx -> blindfold(ctx.getSource())))
                 .then(Commands.literal("drop").requires(s -> s.hasPermission(Cmd.CHEATS)).executes(ctx -> drop(ctx.getSource())));
-    }
-
-    private static LiteralArgumentBuilder<CommandSourceStack> reflexNode() {
-        return Commands.literal("reflex")
-                .executes(ctx -> reflexInfo(ctx.getSource()))
-                .then(Commands.literal("start").requires(s -> s.hasPermission(Cmd.CHEATS)).executes(ctx -> reflexStart(ctx.getSource())))
-                .then(Commands.literal("stop").executes(ctx -> reflexStop(ctx.getSource())));
-    }
-
-    private static LiteralArgumentBuilder<CommandSourceStack> pressNode() {
-        return Commands.literal("press")
-                .executes(ctx -> pressInfo(ctx.getSource()))
-                .then(Commands.literal("start").requires(s -> s.hasPermission(Cmd.CHEATS)).executes(ctx -> pressStart(ctx.getSource())))
-                .then(Commands.literal("hit").requires(s -> s.hasPermission(Cmd.CHEATS))
-                        .then(Commands.argument("at", IntegerArgumentType.integer(0, 100))
-                                .executes(ctx -> pressHit(ctx.getSource(), IntegerArgumentType.getInteger(ctx, "at")))))
-                .then(Commands.literal("stop").executes(ctx -> pressStop(ctx.getSource())));
     }
 
     private static LiteralArgumentBuilder<CommandSourceStack> techNode() {
@@ -219,7 +200,7 @@ public final class ScienceCommand {
         for (int i = 0; i < list.size(); i++) {
             SimRecords.Record r = list.get(i);
             int n = i + 1;
-            String run = "/noirm sim start " + n;
+            String run = "/noirm dream start " + n;
             MutableComponent line = Component.translatable("command.noirm.sim.line", n, r.name(), NinjaClass.tag(r.classCode()),
                             Math.round(r.power()), r.wins(), r.losses(), r.bestTicks() > 0 ? Simulator.formatTime(r.bestTicks()) : "—")
                     .withStyle(s -> s.withColor(ChatFormatting.GRAY)
@@ -388,68 +369,6 @@ public final class ScienceCommand {
 
     static int drop(CommandSourceStack source) throws CommandSyntaxException {
         TrainingGear.dropWeights(Cmd.player(source));
-        return 1;
-    }
-
-    // ---------------------------------------------------------------- reflex trainer and chakra press
-
-    static int reflexInfo(CommandSourceStack source) throws CommandSyntaxException {
-        ServerPlayer player = Cmd.player(source);
-        return Cmd.ok(source, "command.noirm.reflex.info", ScienceData.best(player, "Reflex"), ScienceData.count(player, "ReflexRounds"),
-                yesNo(Machines.reflexRunning(player)));
-    }
-
-    static int reflexStart(CommandSourceStack source) throws CommandSyntaxException {
-        ServerPlayer player = Cmd.player(source);
-        if (Machines.reflexRunning(player)) {
-            return Cmd.fail(source, "command.noirm.reflex.running");
-        }
-        BlockPos at = BlockPos.containing(Cmd.inFront(source, 7)).above();
-        Machines.startReflex(player, at);
-        return 1;
-    }
-
-    static int reflexStop(CommandSourceStack source) throws CommandSyntaxException {
-        ServerPlayer player = Cmd.player(source);
-        if (!Machines.reflexRunning(player)) {
-            return Cmd.fail(source, "command.noirm.reflex.not_running");
-        }
-        Machines.stopReflex(player, "stop");
-        return 1;
-    }
-
-    static int pressInfo(CommandSourceStack source) throws CommandSyntaxException {
-        ServerPlayer player = Cmd.player(source);
-        double[] band = Machines.pressBand(player);
-        if (band == null) {
-            return Cmd.ok(source, "command.noirm.press.info", ScienceData.best(player, "Press"), ScienceData.count(player, "PressRounds"));
-        }
-        return Cmd.ok(source, "command.noirm.press.band", Math.round(band[0] * 100), Math.round(band[1] * 100), Math.round(band[3]),
-                Math.round(band[4]));
-    }
-
-    static int pressStart(CommandSourceStack source) throws CommandSyntaxException {
-        ServerPlayer player = Cmd.player(source);
-        if (Machines.pressing(player)) {
-            return Cmd.fail(source, "command.noirm.press.running");
-        }
-        Machines.press(player, player.blockPosition());
-        return 1;
-    }
-
-    static int pressHit(CommandSourceStack source, int at) throws CommandSyntaxException {
-        ServerPlayer player = Cmd.player(source);
-        BlockPos pos = player.blockPosition();
-        boolean hit = Machines.pressAt(player, pos, at / 100.0);
-        return Cmd.ok(source, hit ? "command.noirm.press.hit" : "command.noirm.press.miss", at);
-    }
-
-    static int pressStop(CommandSourceStack source) throws CommandSyntaxException {
-        ServerPlayer player = Cmd.player(source);
-        if (!Machines.pressing(player)) {
-            return Cmd.fail(source, "command.noirm.press.not_running");
-        }
-        Machines.stopPress(player, "stop");
         return 1;
     }
 
