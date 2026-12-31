@@ -83,13 +83,14 @@ public final class WardrobePanel {
         return x >= box[0] && y >= box[1] && x < box[0] + box[2] && y < box[1] + box[3];
     }
 
-    /** The place a slot of the window stands for: one of ours, or one of Minecraft's four of armour. */
+    /** The place a slot of the window stands for: one of ours, or one of Minecraft's four of armour.
+     *  {@code getSlotIndex}, never {@code getContainerSlot}: the creative window wraps every slot, and a wrapper's own number is its place in the window (the 0.66.0 crash). */
     private static WearSlot place(AbstractContainerScreen<?> screen, Slot slot) {
         if (slot.container instanceof WardrobeSlots.Rack) {
-            return WearSlot.OURS.get(slot.getContainerSlot());
+            return WearSlot.OURS.get(slot.getSlotIndex());
         }
-        if (slot.container == Minecraft.getInstance().player.getInventory() && slot.getContainerSlot() >= 36 && slot.getContainerSlot() < 40) {
-            return Wearables.armour(EquipmentSlot.byTypeAndIndex(EquipmentSlot.Type.ARMOR, slot.getContainerSlot() - 36));
+        if (slot.container == Minecraft.getInstance().player.getInventory() && slot.getSlotIndex() >= 36 && slot.getSlotIndex() < 40) {
+            return Wearables.armour(EquipmentSlot.byTypeAndIndex(EquipmentSlot.Type.ARMOR, slot.getSlotIndex() - 36));
         }
         return null;
     }
@@ -110,7 +111,7 @@ public final class WardrobePanel {
         if (screen instanceof CreativeModeInventoryScreen) {
             for (Slot slot : screen.getMenu().slots) { // the creative window lays every slot out itself, ours among the hotbar
                 if (slot.container instanceof WardrobeSlots.Rack) {
-                    WearSlot at = WearSlot.OURS.get(slot.getContainerSlot());
+                    WearSlot at = place(screen, slot);
                     move(slot, WardrobeSlots.x(at), WardrobeSlots.y(at));
                 }
             }
