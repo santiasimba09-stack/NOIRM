@@ -28,7 +28,7 @@ public record Worn(Garment garment, int main, int second, int trim, float length
         CompoundTag tag = stack.hasTag() ? stack.getTagElement(TAG) : null;
         return tag == null ? this : new Worn(garment, tag.contains("A") ? tag.getInt("A") : main, tag.contains("B") ? tag.getInt("B") : second,
                 tag.contains("C") ? tag.getInt("C") : trim, tag.contains("L") ? Math.max(0f, Math.min(1f, tag.getFloat("L"))) : length,
-                tag.getInt("P"), tag.contains("Pc") ? tag.getInt("Pc") : patternColour, tag.getString("K"), tag.getByteArray("Own"), tag.getInt("Kp"));
+                tag.contains("P") ? tag.getInt("P") : pattern, tag.contains("Pc") ? tag.getInt("Pc") : patternColour, tag.getString("K"), tag.getByteArray("Own"), tag.getInt("Kp"));
     }
 
     public int colour(char channel) {
@@ -49,9 +49,16 @@ public record Worn(Garment garment, int main, int second, int trim, float length
         return crest.isEmpty() ? s : s + ".k" + crest + crestPlace + (own.length == 0 ? "" : "." + Arrays.hashCode(own));
     }
 
-    /** "id", "id#rrggbb#rrggbb#rrggbb", "id@0.5": the short way to write one (wear/looks.json). */
+    /** "id", "id#rrggbb#rrggbb#rrggbb", "id@0.5", "id%pattern:rrggbb": the short way to write one (wear/looks.json). */
     public static Worn parse(String s) {
         float length = 1f;
+        int pattern = 0, ink = 0xFFFFFF, p = s.indexOf('%');
+        if (p >= 0) {
+            String[] how = s.substring(p + 1).split(":");
+            pattern = Integer.parseInt(how[0]);
+            ink = Integer.parseInt(how[1], 16);
+            s = s.substring(0, p);
+        }
         int at = s.indexOf('@');
         if (at >= 0) {
             length = Float.parseFloat(s.substring(at + 1));
@@ -68,6 +75,6 @@ public record Worn(Garment garment, int main, int second, int trim, float length
                 c[i - 1] = Integer.parseInt(a[i], 16);
             }
         }
-        return new Worn(g, c[0], c[1], c[2], length, 0, 0xFFFFFF, "", NONE, 0);
+        return new Worn(g, c[0], c[1], c[2], length, pattern, ink, "", NONE, 0);
     }
 }

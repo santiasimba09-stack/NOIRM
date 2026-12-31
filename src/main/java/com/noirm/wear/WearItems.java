@@ -26,6 +26,9 @@ public final class WearItems {
                 ALL.put(g.id(), ITEMS.register(g.id(), () -> new WearItem(g.id(), new Item.Properties())));
             }
         }
+        for (String id : SpecialPieces.all().keySet()) {
+            ALL.put(id, ITEMS.register(id, () -> new SpecialPieces.PieceItem(id)));
+        }
         TABS.register("clothes", () -> CreativeModeTab.builder().title(Component.translatable("itemGroup.noirm.clothes"))
                 .icon(() -> new ItemStack(ALL.values().iterator().next().get()))
                 .displayItems((parameters, out) -> {
@@ -46,6 +49,7 @@ public final class WearItems {
 
     public static void register(IEventBus modBus) {
         ITEMS.register(modBus);
+        SpecialPieces.register(modBus);
         TABS.register(modBus);
     }
 }

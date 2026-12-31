@@ -120,18 +120,39 @@ public final class WeaponFeel {
         return heft == Heft.GREAT ? Mth.lerp(k, GREAT_RAW, GREAT_MASTER) : heft == Heft.LIGHT ? Mth.lerp(k, 1f, MASTER) : Mth.lerp(k, RAW, MASTER);
     }
 
+    /** What a fist in chakra gloves bites, of a katana's edge, and the share of all chakra each blow takes. */
+    private static final float EDGE_GLOVES = 0.5f, GLOVES_COST = 0.004f;
+
     /** The least a clean blow of {@code moveDamage} with the weapon in hand does to another ninja, before what their body shrugs off. */
     public static float edge(LivingEntity attacker, LivingEntity target, float moveDamage) {
         Moveset moveset = WeaponMoves.movesetOf(attacker);
-        if (moveset == null || !(target instanceof Player) && !(target instanceof com.noirm.entity.SparringNinja)) {
+        if (!(target instanceof Player) && !(target instanceof com.noirm.entity.SparringNinja)) {
             return 0f;
+        }
+        if (moveset == null) {
+            return gloves(attacker) ? least(attacker, target, moveDamage, EDGE_GLOVES) : 0f;
         }
         var attack = attacker.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE);
         float bonus = attack == null ? 0f : (float) Math.max(0, attack.getValue() - attack.getBaseValue());
         if (bonus <= 0.5f) {
             return 0f;
         }
-        float sharp = (float) Math.pow(Mth.clamp(bonus / EDGE_KATANA, 0.2f, 2f), 0.35) * (moveset.cuts() ? 1f : 0.75f);
+        return least(attacker, target, moveDamage, (float) Math.pow(Mth.clamp(bonus / EDGE_KATANA, 0.2f, 2f), 0.35) * (moveset.cuts() ? 1f : 0.75f));
+    }
+
+    /** Bare hands in chakra gloves, with chakra to spare: a little of it goes into every blow. */
+    private static boolean gloves(LivingEntity attacker) {
+        if (!attacker.getMainHandItem().isEmpty() || !(attacker instanceof Player player)) {
+            return false;
+        }
+        var wear = com.noirm.wear.Wearables.of(player);
+        if (wear == null || !wear.get(com.noirm.wear.WearSlot.HANDS).is(com.noirm.wear.WearItems.get("chakra_gloves"))) {
+            return false;
+        }
+        return com.noirm.player.ShinobiCapability.get(player).map(d -> d.getChakra() > d.getMaxChakra() * 0.05f && d.tryConsumeChakra(d.getMaxChakra() * GLOVES_COST)).orElse(false);
+    }
+
+    private static float least(LivingEntity attacker, LivingEntity target, float moveDamage, float sharp) {
         float weight = (float) Math.pow(Mth.clamp(moveDamage / EDGE_KATANA, 0.2f, 2.2f), 0.6);
         float level = Mth.clamp((com.noirm.combat.Perception.fighting(attacker) + 10f) / (com.noirm.combat.Perception.basePower(target) + 10f), 0.25f, 1.6f);
         float legend = com.noirm.bounty.Legendary.isLegendary(target) ? EDGE_LEGEND : 1f;

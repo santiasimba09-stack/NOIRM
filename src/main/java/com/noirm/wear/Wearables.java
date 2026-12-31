@@ -269,6 +269,12 @@ public final class Wearables {
         Map<Attribute, double[]> sum = new HashMap<>();
         for (WearSlot slot : WearSlot.OURS) {
             ItemStack stack = data.get(slot);
+            if (stack.getItem() instanceof SpecialPieces.PieceItem piece && piece.gives() != null) {
+                Attribute attribute = net.minecraftforge.registries.ForgeRegistries.ATTRIBUTES.getValue(piece.gives().attribute());
+                if (attribute != null) {
+                    sum.computeIfAbsent(attribute, a -> new double[3])[piece.gives().how().toValue()] += piece.gives().amount();
+                }
+            }
             if (slot.kind == WearSlot.Kind.CARRIED || !(stack.getItem() instanceof GearItem gear)) {
                 continue;
             }

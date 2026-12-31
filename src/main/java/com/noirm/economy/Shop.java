@@ -60,6 +60,8 @@ public final class Shop {
         EXTRAS.put(NinjaBlades.NODACHI, 480);
         EXTRAS.put(NoirmGear.JONIN_VEST, 600);
         EXTRAS.put(NinjaWeapons.CHAKRA_BLADE, 1500);
+        EXTRAS.put(() -> com.noirm.wear.WearItems.get("chakra_gloves"), 1800);
+        EXTRAS.put(com.noirm.weapon.WardrobeArms.CHAKRA_METAL_INGOT, 900); // the ANBU's own supply
         EXTRAS.put(NoirmGear.ANBU_MASK, 400);
         EXTRAS.put(NoirmGear.ANBU_ARMOR, 900);
         EXTRAS.put(NoirmGear.ANBU_UNIFORM, 900);
@@ -79,10 +81,10 @@ public final class Shop {
         if (path.startsWith("kage_")) {
             return PlayerRank.KAGE_CANDIDATE;
         }
-        if (path.startsWith("anbu_")) {
+        if (path.startsWith("anbu_") || path.equals("chakra_metal_ingot")) {
             return PlayerRank.ANBU;
         }
-        if (path.equals("jonin_vest") || path.equals("samurai_cuirass") || path.equals("chakra_blade")) {
+        if (path.equals("jonin_vest") || path.equals("samurai_cuirass") || path.equals("chakra_blade") || path.equals("chakra_gloves")) {
             return PlayerRank.JONIN;
         }
         if (path.equals("flak_vest") || path.startsWith("vest_") || path.equals("katana") || path.equals("nodachi") || path.equals("tessen")) {

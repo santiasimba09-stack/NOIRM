@@ -333,6 +333,7 @@ public final class MasterSystem {
         } else {
             MasterPerks.granted(player, data, lesson);
         }
+        com.noirm.wear.SpecialPieces.taught(player, data, masterId, def);
         data.markDirty();
         data.markPowersDirty();
         player.sendSystemMessage(Component.translatable("message.noirm.master.learned", Component.translatable(def.name()),

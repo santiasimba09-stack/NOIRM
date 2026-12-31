@@ -33,6 +33,9 @@ public final class BlackMarket {
     public static final float MIN_PURITY = 0.4f, MAX_PURITY = 0.85f;
     /** Chance the day's stock holds Hashirama cells, and their price. */
     public static final float CELLS_CHANCE = 0.15f;
+    /** How often a dealer has chakra metal, and what one bar costs. */
+    private static final float METAL_CHANCE = 0.5f;
+    private static final int METAL_PRICE = 1400;
     public static final int CELLS_PRICE = 8000;
     /** What the dealer pays. */
     public static final int BUYS_SAMPLE = 100, BUYS_CELLS = 3000;
@@ -53,6 +56,9 @@ public final class BlackMarket {
                 rows.add(new Shop.Row(Samples.create(clan.id(), purity, now), PRICE_BASE + Math.round(purity * PRICE_PER_PURITY),
                         false, PlayerRank.ACADEMY));
             }
+        }
+        if (random.nextFloat() < METAL_CHANCE) { // fell off an ANBU cart
+            rows.add(new Shop.Row(new ItemStack(com.noirm.weapon.WardrobeArms.CHAKRA_METAL_INGOT.get()), METAL_PRICE, false, PlayerRank.ACADEMY));
         }
         if (random.nextFloat() < CELLS_CHANCE) {
             rows.add(new Shop.Row(new ItemStack(DnaRegistry.HASHIRAMA_CELLS.get()), CELLS_PRICE, false, PlayerRank.ACADEMY));

@@ -5981,5 +5981,130 @@
    "1",
    "2"
   ]
+ },
+ "coat_dark": {
+  "slot": "cloak",
+  "colours": [
+   "#17171e",
+   "#5a1218",
+   "#8d95a1"
+  ],
+  "skin": [],
+  "sleeve": 10.4,
+  "item": false,
+  "crests": [
+   [
+    0,
+    "m",
+    34.1,
+    21.839,
+    3.8,
+    3.677
+   ],
+   [
+    1,
+    "m",
+    25.0,
+    22.516,
+    1.9,
+    1.839
+   ],
+   [
+    2,
+    "m",
+    40.8,
+    53.615,
+    2.4,
+    2.769
+   ]
+  ],
+  "drapes": [
+   {
+    "type": "skirt",
+    "length": 15.2,
+    "top": 3.4,
+    "flare": 0.3,
+    "stiff": 0.2,
+    "open": 1.2,
+    "paint": 0
+   }
+  ],
+  "drape": [
+   "0"
+  ],
+  "mesh": [
+   "0",
+   "r"
+  ]
+ },
+ "cape_feather": {
+  "slot": "cloak",
+  "colours": [
+   "#1a1b24",
+   "#3d4a78",
+   "#8d95a1"
+  ],
+  "skin": [],
+  "item": false,
+  "crests": [
+   [
+    0,
+    "d0",
+    3.85,
+    4.0,
+    4.8,
+    4.8
+   ]
+  ],
+  "drapes": [
+   {
+    "type": "cape",
+    "length": 18.5,
+    "width": 12.5,
+    "wrap": 1.9,
+    "flare": 0.34,
+    "stiff": 0.12,
+    "paint": 0
+   }
+  ],
+  "drape": [
+   "01"
+  ],
+  "mesh": [
+   "0",
+   "2",
+   "r"
+  ]
+ },
+ "necklace_comma": {
+  "slot": "neck",
+  "colours": [
+   "#c22b34",
+   "#2f8f6a",
+   "#23242c"
+  ],
+  "skin": [],
+  "mesh": [
+   "0",
+   "1",
+   "2"
+  ]
+ },
+ "gloves_chakra": {
+  "slot": "hands",
+  "colours": [
+   "#23242c",
+   "#4fb6e8",
+   "#9aa1ab"
+  ],
+  "skin": [
+   "0",
+   "1",
+   "2"
+  ],
+  "mesh": [
+   "1",
+   "r"
+  ]
  }
 }

@@ -81,9 +81,11 @@ LOOKS = {
 def write():
     items = {gid for gid, g in Garment.ALL.items() if g.more.get("item")}
     out = {}
+    with open(os.path.join(DATA, "../../../data/noirm/wear/special.json")) as f:                   # the pieces with a story
+        LOOKS.update({k: (v["slot"], *v["wear"]) for k, v in json.load(f).items()})
     for item, (slot, *wear) in LOOKS.items():
         for w in wear:
-            if w.split("#")[0] not in Garment.ALL:
+            if w.split("#")[0].split("%")[0] not in Garment.ALL:
                 raise SystemExit("%s wears %s, which there is not" % (item, w))
         out[item] = {"slot": slot, "wear": wear}
     with open(os.path.join(DATA, "looks.json"), "w") as f:

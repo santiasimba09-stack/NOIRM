@@ -271,7 +271,7 @@ def garment_icon(g):
 def gear_icon(item):
     garments = []
     for spec in LOOKS[item].get("wear", ()):
-        bits = spec.split("#")
+        bits = spec.split("%")[0].split("#")
         own = W[bits[0]]["colours"]
         cols = [("#" + bits[i + 1]) if len(bits) > i + 1 and bits[i + 1] else own[min(i, len(own) - 1)] for i in range(3)]
         garments.append((bits[0], cols))
