@@ -102,9 +102,10 @@ public final class Gains {
         }
         Map<String, Float> now = new LinkedHashMap<>(body.sleep);
         body.sleep.clear();
+        float good = quality * (Books.read(body, "sleep") ? 1.1f : 1f);
         now.forEach((key, much) -> {
             float before = exact(player, key);
-            give(player, key, much * quality);
+            give(player, key, much * good);
             float after = exact(player, key);
             if (after - before >= 0.05f) {
                 out.add(new Grew(key, before, after));

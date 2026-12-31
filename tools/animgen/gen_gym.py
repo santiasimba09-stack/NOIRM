@@ -332,6 +332,49 @@ def _(p):
                 rf=swim_kick(p, 3, 15, -1), lf=swim_kick(p, 3, 15, 1))
 
 
+def signs(p):
+    from seals import SEAL_SHAPES
+    names = ["rat", "ox", "tiger", "hare", "dragon", "snake", "horse", "ram", "monkey", "bird", "dog", "boar"]
+    r, l, turn = SEAL_SHAPES[names[int(p * 12) % 12]]
+    return Step((0, 11.2, 0), torso=(4, turn, 0), head=(6, -turn, 0), rh=dict(rot=(r[0] + 26, r[1], 0), bend=r[3] - 34), lh=dict(rot=(l[0] + 26, l[1], 0), bend=l[3] - 34),
+                rf=((-3.6, 0, 1.4), SOLE), lf=((3.6, 0, -1.4), SOLE), knees=(-4, 6, 6))
+
+
+@exercise("seals", ticks=48, steps=48)
+def _(p):
+    return signs(min(p, 0.9999))
+
+
+@exercise("listen", ticks=80, steps=20)
+def _(p):
+    b = math.sin(2 * math.pi * p)
+    return Step((0, 10.4 + 0.12 * b, 0), torso=(6, 0, 0), head=(16, 6 * b, 0), rh=dict(rot=(-34, 0, 14), bend=52), lh=dict(rot=(-22, 0, -16), bend=44),
+                rf=((-4.6, 0, 2.6), SOLE), lf=((4.6, 0, -2.6), SOLE), knees=(-6, 6, 6))
+
+
+@exercise("leaves", ticks=80, steps=40)
+def _(p):
+    a = 2 * math.pi * p
+    r, l = max(0, math.sin(a)) ** 2, max(0, -math.sin(a)) ** 2
+    return Step((1.2 * math.sin(a), 10.6, 0), torso=(-4, 14 * math.sin(a), 0), head=(-20, -10 * math.sin(a), 0), rh=dict(rot=(-40 - 105 * r, 0, 10), bend=70 - 50 * r),
+                lh=dict(rot=(-40 - 105 * l, 0, -10), bend=70 - 50 * l), rf=((-4.6, 0, 1.6), SOLE), lf=((4.6, 0, -1.6), SOLE), knees=(-6, 6, 6))
+
+
+@exercise("sit", ticks=80, steps=20)
+def _(p):
+    b = math.sin(2 * math.pi * p)
+    return Step((0, 3.6 + 0.08 * b, 0), torso=(12, 0, 0), waist=4, head=(16, 0, 0), rh=dict(rot=(-34, 0, 8), bend=44), lh=dict(rot=(-34, 0, -8), bend=44),
+                rf=dict(rot=(-86, 34, 0), bend=112), lf=dict(rot=(-86, -34, 0), bend=112))
+
+
+@exercise("read", ticks=100, steps=25)
+def _(p):
+    b = math.sin(2 * math.pi * p)
+    turn = max(0, 1 - abs(p - 0.9) / 0.08)
+    return Step((0, 11.6, 0), torso=(2, 0, 0), head=(24, 5 * b, 0), rh=dict(rot=(-46 - 8 * turn, -18 - 16 * turn, 0), bend=62), lh=dict(rot=(-46, 18, 0), bend=62),
+                rf=((-2.6, 0, 0.6), SOLE), lf=((2.6, 0, -0.6), SOLE), knees=(-3, 6, 9))
+
+
 @exercise("soak", ticks=80, steps=20)
 def _(p):
     b = math.sin(2 * math.pi * p)

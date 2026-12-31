@@ -60,6 +60,15 @@ public final class GymWheel extends Screen {
     private int over = -1;
     private float[] grown = new float[0];
 
+    private boolean mind;
+
+    /** The games for hands and head. */
+    static GymWheel mind() {
+        GymWheel w = new GymWheel(null);
+        w.mind = true;
+        return w;
+    }
+
     GymWheel(LiftEntity lift) {
         super(Component.translatable("key.noirm.train"));
         this.lift = lift;
@@ -73,7 +82,13 @@ public final class GymWheel extends Screen {
             onClose();
             return;
         }
-        if (lift != null) {
+        if (mind) {
+            for (com.noirm.workout.Mind.Game m : com.noirm.workout.Mind.GAMES) {
+                if (!m.id().equals("shogi")) {
+                    spots.add(new Spot(m.pose(), Component.translatable("mind.noirm." + m.id()), Component.empty(), true, () -> com.noirm.client.workout.mind.MindClient.begin(m.id())));
+                }
+            }
+        } else if (lift != null) {
             String kind = lift.lift().id();
             for (Exercise e : Exercise.group("weight")) {
                 if (e.id().equals("hammer") == kind.equals("hammer")) {
@@ -92,6 +107,7 @@ public final class GymWheel extends Screen {
                 Exercise.group("bar").forEach(e -> add(player, e));
             }
             Exercise.group("floor").forEach(e -> add(player, e));
+            spots.add(new Spot("seals", Component.translatable("hud.noirm.gym.wish.mind"), Component.empty(), true, () -> minecraft.setScreen(mind())));
             boolean runs = GymClient.run != null;
             wish("run", runs ? "run_stop" : "run", true, GymWish.RUN, 0);
             if (!runs) {
@@ -133,7 +149,7 @@ public final class GymWheel extends Screen {
     @Override
     public void tick() {
         // quick: tap the key and it stays until a click; hold it and letting go chooses
-        if (lift == null && !held(KEY) && System.currentTimeMillis() - opened > 220 && over >= 0) {
+        if (lift == null && !mind && !held(KEY) && System.currentTimeMillis() - opened > 220 && over >= 0) {
             choose();
         } else if (lift != null && (lift.isRemoved() || lift.holder() >= 0)) {
             onClose();

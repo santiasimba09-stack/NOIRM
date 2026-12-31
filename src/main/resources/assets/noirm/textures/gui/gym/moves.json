@@ -35,6 +35,10 @@
   "climb_one": 30,
   "carry": 31,
   "handwalk": 32,
-  "run": 33
+  "run": 33,
+  "seals": 34,
+  "listen": 35,
+  "leaves": 36,
+  "sit": 37
  }
 }

@@ -69,7 +69,7 @@ public final class GymHud {
     }
 
     /** A painted number with its shadow of ink. */
-    static void number(GuiGraphics g, int n, float cx, float cy, float h, int color, float alpha) {
+    public static void number(GuiGraphics g, int n, float cx, float cy, float h, int color, float alpha) {
         String s = Integer.toString(Math.max(0, n));
         float w = h * 66f / 84f, step = w * 0.8f, x = cx - step * (s.length() - 1) / 2f;
         for (int pass = 0; pass < 2; pass++) {

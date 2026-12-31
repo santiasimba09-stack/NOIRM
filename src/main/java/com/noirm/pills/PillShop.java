@@ -53,6 +53,11 @@ public final class PillShop {
         add(VillageMerchant.SHOP_FLOWERS, () -> PillItems.SEEDS.get("ashthorn").get(), 2, 80, PlayerRank.CHUNIN);
         // Scroll seller: a medical scroll (one recipe you don't know).
         add(VillageMerchant.SHOP_SCROLLS, PillItems.MEDICAL_SCROLL, 1, 400, PlayerRank.CHUNIN);
+        // And his second-hand books: small habits of dead ninjas.
+        for (String book : com.noirm.workout.Books.ALL) {
+            add(VillageMerchant.SHOP_SCROLLS, () -> com.noirm.workout.Books.ITEMS.get(book).get(), 1, book.equals("jutsu") ? 900 : 260, book.equals("jutsu") ? PlayerRank.GENIN : PlayerRank.ACADEMY);
+        }
+        add(VillageMerchant.SHOP_TEAHOUSE, com.noirm.registry.NoirmItems.SHOGI_BOARD, 1, 90, PlayerRank.ACADEMY);
     }
 
     // ---------------------------------------------------------------- mission pay (chances 0..1)

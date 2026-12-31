@@ -187,7 +187,9 @@ public final class Skills {
 
     /** {@code ticks} of seals with these hands. */
     public static int sealTicks(LivingEntity caster, int ticks) {
-        return ticks <= 0 ? ticks : Math.max(1, Math.round(ticks * (1f - above(of(caster, Skill.SEALS), SEAL_SPEED, SEAL_SPEED_MAX))));
+        com.noirm.workout.Body body = caster instanceof net.minecraft.world.entity.player.Player p ? com.noirm.workout.Body.of(p) : null;
+        float read = body != null && com.noirm.workout.Books.read(body, "seals") ? 0.92f : 1f;
+        return ticks <= 0 ? ticks : Math.max(1, Math.round(ticks * read * (1f - above(of(caster, Skill.SEALS), SEAL_SPEED, SEAL_SPEED_MAX))));
     }
 
     /** The hand seals {@code def}'s rank asks for before one hand is enough. */

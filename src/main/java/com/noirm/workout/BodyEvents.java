@@ -357,6 +357,7 @@ public final class BodyEvents {
 
     @SubscribeEvent
     public static void left(PlayerEvent.PlayerLoggedOutEvent event) {
+        Mind.gone(event.getEntity());
         if (event.getEntity() instanceof ServerPlayer player) {
             Workouts.end(player, false);
             Running.end(player);

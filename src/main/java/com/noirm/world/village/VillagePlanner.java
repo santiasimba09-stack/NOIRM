@@ -2226,6 +2226,10 @@ final class VillagePlanner {
         }
         int[] hall = big ? framePoint(ground, 8, 7) : framePoint(ground, 4, 17);
         add(new Spawn(Role.MERCHANT, hall[0], 0, hall[1], hall[0], 0, hall[1], 3, hall[0], hall[1], 7, List.of()));
+        if (big) { // the old player, by his board
+            int[] old = framePoint(ground, 4, 7);
+            add(new Spawn(Role.CIVILIAN, old[0], 0, old[1], old[0], 0, old[1], 1, old[0], old[1], 0, List.of()));
+        }
         // u, v, which stuff
         int[][] posts = big ? ground.style() == 1
                 ? new int[][] {{18, 14, 1}, {22, 14, 4}, {26, 14, 2}, {30, 14, 5}, {34, 14, 0}, {17, 3, 7}, {20, 3, 7}}

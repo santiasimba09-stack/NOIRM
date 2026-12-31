@@ -59,6 +59,7 @@ public final class NoirmItems {
     }
 
     public static final RegistryObject<Item> RUN_FLAG = ITEMS.register("run_flag", () -> new net.minecraft.world.item.BlockItem(NoirmBlocks.RUN_FLAG.get(), new Item.Properties()));
+    public static final RegistryObject<Item> SHOGI_BOARD = ITEMS.register("shogi_board", () -> new net.minecraft.world.item.BlockItem(NoirmBlocks.SHOGI_BOARD.get(), new Item.Properties()));
     public static final RegistryObject<Item> LEAPING_HEMP = ITEMS.register("leaping_hemp", () -> new net.minecraft.world.item.BlockItem(NoirmBlocks.LEAPING_HEMP.get(), new Item.Properties()));
     public static final java.util.List<RegistryObject<Item>> LIFTS = java.util.List.of(lift("lock", 16), lift("ring", 30), lift("stone", 40), lift("bar", 60), lift("hammer", 12));
 
@@ -140,6 +141,8 @@ public final class NoirmItems {
         } else if (event.getTabKey() == CreativeModeTabs.COMBAT) {
             event.accept(TRAINING_DUMMY);
             event.accept(TRAINING_WEIGHTS);
+            event.accept(SHOGI_BOARD);
+            com.noirm.workout.Books.ITEMS.values().forEach(event::accept);
             LIFTS.forEach(event::accept);
             DUMMIES.values().forEach(event::accept);
             event.accept(RUN_FLAG);

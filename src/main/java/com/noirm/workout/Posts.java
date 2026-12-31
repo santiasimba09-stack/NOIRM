@@ -89,7 +89,7 @@ public final class Posts {
         }
         boolean wraps = !Wearables.worn(player, WearSlot.HANDS).isEmpty();
         float room = Mth.clamp((stuff.hardens - body.hands) / 40f, 0f, 1f);
-        body.hands = Math.min(200f, body.hands + 0.045f * worth * (0.4f + stuff.bites / 80f) * room);
+        body.hands = Math.min(200f, body.hands + 0.045f * worth * (0.4f + stuff.bites / 80f) * room * (Books.read(body, "hands") ? 1.2f : 1f));
         float bite = Mth.clamp((stuff.bites - body.hands) / 90f, 0f, 1f) * (wraps ? 0.35f : 1f);
         if (bite > 0f) {
             body.knuckles = Math.min(1f, body.knuckles + 0.02f * bite * worth);

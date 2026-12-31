@@ -60,6 +60,8 @@ public final class NoirmBlocks {
     public static final RegistryObject<Block> RUN_FLAG = BLOCKS.register("run_flag",
             () -> new com.noirm.workout.Flag(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_RED).strength(0.4f).noOcclusion().noCollission().sound(SoundType.WOOD)
                     .pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY)));
+    public static final RegistryObject<Block> SHOGI_BOARD = BLOCKS.register("shogi_board",
+            () -> new com.noirm.workout.ShogiBoard(BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(0.8f).noOcclusion().sound(SoundType.WOOD)));
     public static final RegistryObject<Block> LEAPING_HEMP = BLOCKS.register("leaping_hemp",
             () -> new com.noirm.workout.Sapling(BlockBehaviour.Properties.of().mapColor(MapColor.PLANT).strength(0.6f).noOcclusion().noCollission().sound(SoundType.GRASS)
                     .pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY)));

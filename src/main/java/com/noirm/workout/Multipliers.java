@@ -22,6 +22,8 @@ public final class Multipliers {
         if (body.fuelUntil > now) {
             m += body.fuel; // the curry
         }
+        m += Books.read(body, "body") ? 0.05f : 0f;
+        m += e.parts().containsKey(Part.LUNGS) && Books.read(body, "breath") ? 0.1f : 0f;
         return m * clan(player, e);
     }
 

@@ -20,7 +20,9 @@ public enum GymWish {
     /** Settings of their own body: "easy", "grows", "daily". */
     TOGGLE,
     /** A promise to themselves for the week: {@code word} what, {@code number} how many. */
-    VOW;
+    VOW,
+    /** A game for the head ({@link Mind}): {@code word} which; {@code number} -1 it begins, -2 it goes on, else the score. */
+    MIND;
 
     void grant(ServerPlayer player, int number, String word) {
         Body body = Body.of(player);
@@ -71,6 +73,15 @@ public enum GymWish {
                 player.displayClientMessage(Component.translatable("message.noirm.gym." + word + (now ? ".on" : ".off")), true);
                 if (word.equals("grows")) {
                     com.noirm.creator.CharacterCreator.broadcastLook(player);
+                }
+            }
+            case MIND -> {
+                if (number == -1) {
+                    Mind.begin(player, word);
+                } else if (number == -2) {
+                    Mind.goesOn(player);
+                } else {
+                    Mind.finish(player, number);
                 }
             }
             case VOW -> Journal.vow(player, body, word, number);

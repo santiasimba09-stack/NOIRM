@@ -744,6 +744,10 @@ final class Landmarks {
         }
         f.set(u2 - 1, 0, v1 + 3, Blocks.BARREL);
         f.set(u2 - 1, 0, v1 + 4, Blocks.BARREL);
+        // A board by the wall, and the old player's place behind it.
+        f.set(u1 + 2, 0, v2 - 3, com.noirm.registry.NoirmBlocks.SHOGI_BOARD.get());
+        f.set(u1 + 2, 0, v2 - 2, Blocks.BROWN_CARPET);
+        f.set(u1 + 2, 0, v2 - 4, Blocks.BROWN_CARPET);
     }
 
     /** Behind the field: a rock wall to climb, stepping posts, a beam to walk, a wall to vault. The swinging log hangs at (25, 6). */

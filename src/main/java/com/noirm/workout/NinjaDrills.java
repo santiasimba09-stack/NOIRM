@@ -299,6 +299,7 @@ public final class NinjaDrills {
         float rate = 0.8f / doing.pace();
         if (now - shownAt >= SEEN_EVERY) {
             shownAt = now;
+            ninja.setDrill(doing.id());
             GymPackets.showNear(ninja, new GymPackets.Show(ninja.getId(), doing.id(), lift == null ? "" : lift.lift().id(), lift == null ? 0f : lift.kilos(), facing, rate));
         }
         if (doing.kind() != Exercise.Kind.HOLD && (int) (now * (double) rate) != (int) ((now - 1) * (double) rate)) {
@@ -327,6 +328,7 @@ public final class NinjaDrills {
         if (lift != null && lift.holder() == ninja.getId()) {
             lift.letGo(ninja, false);
         }
+        ninja.setDrill("");
         doing = null;
         lift = null;
         post = null;

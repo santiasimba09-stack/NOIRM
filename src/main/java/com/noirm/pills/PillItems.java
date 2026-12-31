@@ -118,6 +118,7 @@ public final class PillItems {
 
     static {
         com.noirm.workout.Dishes.register((name, make) -> ITEMS.register(name, make)); // the training wave's table
+        com.noirm.workout.Books.register((name, make) -> ITEMS.register(name, make)); // and its books
     }
 
     // ---------------------------------------------------------------- pills
