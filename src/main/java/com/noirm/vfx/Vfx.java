@@ -1,6 +1,9 @@
 package com.noirm.vfx;
 
 import com.noirm.clan.Nature;
+import com.noirm.vfx.ink.Ink;
+import com.noirm.vfx.ink.InkKind;
+import com.noirm.vfx.ink.InkLook;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
@@ -60,16 +63,70 @@ public final class Vfx {
         };
     }
 
-    /**
-     * A palette tinted by a caster's own chakra colour: the accent becomes it and the middle leans halfway
-     * to it, so a jutsu keeps its nature's look but carries who cast it. No colour: unchanged.
-     */
+    /** A jutsu in its nature's colours; the caster's own colour shows only on a master's edges ({@link Ink#edge}). */
     public static Palette tint(net.minecraft.world.entity.LivingEntity caster, Palette palette) {
-        int c = caster == null ? 0 : com.noirm.chakra.ChakraIdentity.displayColor(caster); // shaded by hatred or peace (wave 5)
-        if (c == 0) {
-            return palette;
+        return palette;
+    }
+
+    /** The colour of a body's own chakra; plain blue for whoever has none of their own. */
+    public static int chakraColor(net.minecraft.world.entity.LivingEntity body) {
+        int c = body == null ? 0 : com.noirm.chakra.ChakraIdentity.displayColor(body);
+        return c == 0 ? 0x55B4FF : c;
+    }
+
+    /** A drawn body in {@code palette}'s look, or in its colour when it is no nature's. */
+    public static Ink ink(InkKind kind, Palette palette) {
+        InkLook look = InkLook.of(palette);
+        return Ink.of(kind, look).edge(look == InkLook.COLOR ? palette.mid() : 0).near();
+    }
+
+    /**
+     * The older calls for big soft particles, drawn as what they stood for: a ring runs over the ground, a big puff is a cloud, a big
+     * glow is a flash. False: it is small, and stays a spark or fleck.
+     */
+    private static boolean drawn(Level level, ParticleOptions options, Vec3 at, int count, double spread, double speed) {
+        if (!(options instanceof VfxOptions o)) {
+            return false;
         }
-        return new Palette(palette.core(), com.noirm.clan.Bloodlines.blend(palette.mid(), c), palette.edge(), c);
+        float big = Math.max(o.size(), o.endSize());
+        switch (o.kind()) {
+            case RING -> {
+                if (big > 0.6f) {
+                    colored(InkKind.SHOCK, o.endColor()).at(at).size(big).life(Math.max(8, o.lifetime())).near().send(level);
+                }
+                return true;
+            }
+            case SMOKE, SOOT, STEAM -> {
+                double size = spread * 1.5 + big * 0.55 + speed * 2;
+                if (count < 2 && big < 0.75f || size < 0.4) {
+                    return false;
+                }
+                Ink.of(InkKind.PUFF, InkLook.COLOR).edge(o.color()).at(at).size(Math.min(7, size)).life(Math.max(10, (int) (o.lifetime() * 0.8))).near().send(level);
+                return true;
+            }
+            case GLOW -> {
+                if (big < 0.85f) {
+                    return false;
+                }
+                if (o.lifetime() <= 12) {
+                    colored(InkKind.FLASH, o.color() == 0xFFFFFF ? o.endColor() : o.color()).at(at).size(Math.min(3, big * 0.6)).life(6).near().send(level);
+                }
+                return true;
+            }
+            default -> {
+                return false;
+            }
+        }
+    }
+
+    private static Ink colored(InkKind kind, int color) {
+        for (Nature nature : Nature.values()) {
+            Palette p = palette(nature);
+            if (p.mid() == color || p.accent() == color && color != 0xFFFFFF) {
+                return Ink.of(kind, InkLook.of(nature));
+            }
+        }
+        return Ink.of(kind, InkLook.COLOR).edge(color);
     }
 
     // ---------------------------------------------------------------- building blocks
@@ -96,6 +153,9 @@ public final class Vfx {
 
     /** {@code count} particles in a cloud of {@code spread}, flying out at about {@code speed}. */
     public static void burst(Level level, ParticleOptions options, Vec3 at, int count, double spread, double speed) {
+        if (drawn(level, options, at, count, spread, speed)) {
+            return;
+        }
         if (level instanceof ServerLevel server) {
             server.sendParticles(options, at.x, at.y, at.z, count, spread, spread, spread, speed);
             return;
@@ -109,6 +169,9 @@ public final class Vfx {
 
     /** One particle with an exact velocity. */
     public static void one(Level level, ParticleOptions options, Vec3 at, Vec3 velocity) {
+        if (drawn(level, options, at, 1, 0, 0)) {
+            return;
+        }
         if (level instanceof ServerLevel server) {
             server.sendParticles(options, at.x, at.y, at.z, 0, velocity.x, velocity.y, velocity.z, 1);
         } else {
@@ -129,15 +192,12 @@ public final class Vfx {
 
     /** A blinding flash: the moment of impact, with a halo in the accent colour. */
     public static void flash(Level level, Vec3 at, Palette palette, float size) {
-        burst(level, glow(palette.core(), palette.mid(), size * 1.2f, size * 0.3f, 5), at, 1, 0, 0);
-        burst(level, glow(palette.mid(), palette.edge(), size * 0.8f, size * 1.4f, 9), at, 3, size * 0.12, 0);
-        burst(level, glow(palette.accent(), palette.mid(), size * 1.6f, size * 0.2f, 4), at, 1, 0, 0);
+        ink(InkKind.FLASH, palette).at(at).size(size * 0.75).life(7).send(level);
     }
 
     /** A flat ring spreading over the ground: the nature's colour, then a thinner accent ring outside it. */
     public static void shockwave(Level level, Vec3 at, Palette palette, float radius) {
-        burst(level, ring(palette.mid(), radius, 9), at.add(0, 0.05, 0), 1, 0, 0);
-        burst(level, ring(palette.accent(), radius * 1.35f, 12), at.add(0, 0.08, 0), 1, 0, 0);
+        ink(InkKind.SHOCK, palette).at(at).size(radius).life(8 + (int) (radius * 0.8f)).send(level);
     }
 
     /** Shakes the camera of every player within {@code radius} (stronger closer in). */
@@ -156,25 +216,18 @@ public final class Vfx {
     }
 
     /**
-     * Every jutsu's opening: a flash at the hands and a ring at the feet; A and S rank jutsu also
-     * raise a pillar of the nature's light. The "here it comes" moment.
+     * Every jutsu's opening: the chakra pulled together at the hands. A and S rank jutsu also set the whole body alight with the
+     * caster's own chakra and drive the dust away from their feet.
      */
     public static void castFlourish(Level level, net.minecraft.world.entity.LivingEntity caster, Palette palette, String rank) {
-        palette = tint(caster, palette); // the caster's own chakra colour runs through it (docs/WAVE_UNIQUE.md A.8)
         Vec3 hands = caster.getEyePosition().add(caster.getViewVector(1f).scale(0.6)).add(0, -0.45, 0);
         boolean big = "A".equals(rank) || "S".equals(rank);
-        burst(level, glow(palette.core(), palette.mid(), big ? 0.9f : 0.5f, 0.1f, 6), hands, 1, 0, 0);
-        radial(level, spark(palette.accent(), 0.14f, 8), hands, big ? 12 : 6, 0.3);
-        com.noirm.chakra.ChakraLooks.show(caster, hands, big ? 8 : 4, 0.25); // the caster's chakra texture (wave 5)
-        burst(level, ring(palette.mid(), big ? 2.6f : 1.4f, 10), caster.position().add(0, 0.06, 0), 1, 0, 0);
+        ink(InkKind.FLASH, palette).at(hands).size(big ? 0.7 : 0.3).life(6).send(level);
         if (big) {
-            for (int i = 0; i < 10; i++) {
-                one(level, glow(palette.mid(), palette.accent(), 0.5f, 0.1f, 14), caster.position().add(
-                        (level.random.nextDouble() - 0.5) * 0.8, 0.1, (level.random.nextDouble() - 0.5) * 0.8), new Vec3(0, 0.25 + level.random.nextDouble() * 0.2, 0));
-            }
-            if ("S".equals(rank)) {
-                quake(level, caster.position(), 0.3f, 16);
-            }
+            boolean most = "S".equals(rank);
+            Ink.of(InkKind.AURA, InkLook.COLOR).edge(chakraColor(caster)).on(caster).size(most ? 1.1 : 0.7).power(most ? 1 : 0.6)
+                    .life(most ? 34 : 24).key(caster, 1).send(level);
+            Ink.of(InkKind.SKIRT, InkLook.SMOKE).at(caster.position()).size(most ? 3 : 2).wide(0.8).life(16).send(level);
         }
     }
 
@@ -183,43 +236,20 @@ public final class Vfx {
      * with distance, accent streaks racing outward, smoke at the edges (Air Palm, fire streams).
      */
     public static void cone(Level level, Vec3 from, Vec3 dir, double range, Palette palette, float density) {
-        RandomSource random = level.random;
-        for (double d = 0.8; d <= range; d += 0.7) {
-            double width = 0.2 + d * 0.22;
-            Vec3 at = from.add(dir.scale(d));
-            int count = Math.max(1, Math.round(density * (2 + (float) d * 0.6f)));
-            for (int i = 0; i < count; i++) {
-                Vec3 jitter = new Vec3(random.nextGaussian(), random.nextGaussian(), random.nextGaussian()).scale(width * 0.5);
-                float size = (float) (0.35 + d * 0.08);
-                int color = random.nextInt(4) == 0 ? palette.core() : palette.mid();
-                one(level, glow(color, palette.edge(), size, size * 1.6f, 9 + random.nextInt(6)), at.add(jitter), dir.scale(0.25));
-            }
-            if (random.nextInt(2) == 0) {
-                one(level, spark(palette.accent(), 0.16f, 7), at, dir.scale(0.8));
-            }
-            if (d > range * 0.6 && random.nextInt(2) == 0) {
-                one(level, smoke(palette.edge(), (float) width * 0.8f, 24), at, dir.scale(0.06).add(0, 0.03, 0));
-            }
-        }
+        ink(InkKind.JET, palette).at(from.add(dir.scale(0.4))).to(from.add(dir.scale(range))).size(Math.min(2.4, 0.35 + range * 0.13) * Math.min(1.3f, 0.7f + density * 0.3f)).life(5).send(level);
     }
 
     /** Energy gathering into a point (anticipation): particles start around it and fall inward. */
     public static void gather(Level level, Vec3 at, Palette palette, float radius, int count) {
-        RandomSource random = level.random;
-        for (int i = 0; i < count; i++) {
-            Vec3 dir = new Vec3(random.nextGaussian(), random.nextGaussian(), random.nextGaussian()).normalize();
-            Vec3 from = at.add(dir.scale(radius));
-            one(level, glow(palette.mid(), palette.core(), 0.18f, 0.05f, 10), from, dir.scale(-radius / 8));
-        }
+        ink(InkKind.GATHER, palette).at(at).size(Math.max(0.35, radius * 0.45)).wide(8).life(4).send(level);
     }
 
     /** A hit landing: flash, sparks, a puff; heavies add a shockwave ring. */
     public static void hit(Level level, Vec3 at, Palette palette, boolean heavy) {
-        flash(level, at, palette, heavy ? 1.1f : 0.6f);
-        radial(level, spark(palette.mid(), heavy ? 0.22f : 0.15f, 8), at, heavy ? 14 : 7, heavy ? 0.6 : 0.4);
-        burst(level, smoke(palette.edge(), 0.3f, 16), at, heavy ? 4 : 2, 0.15, 0.02);
+        flash(level, at, palette, heavy ? 1.3f : 0.7f);
         if (heavy) {
-            shockwave(level, at.subtract(0, 0.8, 0), palette, 1.6f);
+            ink(InkKind.SLIVERS, palette).at(at).size(0.9).life(9).send(level);
+            shockwave(level, at.subtract(0, 0.8, 0), palette, 1.8f);
         }
     }
 
@@ -229,20 +259,7 @@ public final class Vfx {
      */
     public static void explosion(Level level, Vec3 at, Palette palette, float radius) {
         float r = Math.max(0.8f, radius);
-        flash(level, at, palette, r * 1.6f);
-        radial(level, glow(palette.core(), palette.mid(), r * 0.6f, r * 0.25f, 10), at, (int) (10 + r * 5), r * 0.2);
-        radial(level, glow(palette.mid(), palette.edge(), r * 0.5f, r * 0.9f, 18), at, (int) (10 + r * 5), r * 0.14);
-        radial(level, glow(palette.accent(), palette.mid(), r * 0.3f, r * 0.1f, 8), at, (int) (6 + r * 3), r * 0.28);
-        shockwave(level, at, palette, r * 1.8f);
-        // A column of fire/energy punching upward: the mushroom of a big blast.
-        for (int i = 0; i < 6 + (int) r * 2; i++) {
-            one(level, glow(palette.mid(), palette.edge(), r * 0.35f, r * 0.6f, 20), at.add((level.random.nextDouble() - 0.5) * r * 0.4, 0,
-                    (level.random.nextDouble() - 0.5) * r * 0.4), new Vec3(0, 0.12 + 0.08 * r * level.random.nextDouble(), 0));
-        }
-        radial(level, spark(palette.accent(), 0.28f, 16), at, (int) (14 + r * 8), r * 0.4);
-        radial(level, shard(palette.edge(), 0.22f, 34), at, (int) (5 + r * 3), r * 0.28);
-        burst(level, new VfxOptions(VfxKind.SOOT, palette.edge(), 0x2A2A2E, r * 0.4f, r * 0.9f, 60, -0.004f, 0.92f), at.add(0, r * 0.3, 0), (int) (6 + r * 2), r * 0.45, 0.03);
-        burst(level, new VfxOptions(VfxKind.GLOW, palette.accent(), palette.edge(), 0.1f, 0.02f, 45, -0.01f, 0.95f), at, (int) (8 + r * 4), r * 0.55, 0.06);
+        ink(InkKind.BLAST, palette).at(at).size(r).life((int) (20 + r * 5)).send(level);
         if (r >= 2.5f) {
             quake(level, at, Math.min(1.2f, r * 0.15f), r * 6);
         }
@@ -250,24 +267,7 @@ public final class Vfx {
 
     /** A ball of energy for one tick of a projectile's flight: hot core, coloured shell, a tail. */
     public static void orb(Level level, Vec3 at, Vec3 motion, Palette palette, float size) {
-        burst(level, glow(palette.core(), palette.mid(), size * 0.9f, size * 0.45f, 3), at, 1, 0, 0);
-        burst(level, glow(palette.mid(), palette.edge(), size * 1.0f, size * 0.25f, 9), at, 2, size * 0.25, 0.005);
-        burst(level, glow(palette.accent(), palette.mid(), size * 1.3f, size * 0.6f, 2), at, 1, 0, 0);
-        // Two ribbons spiralling around the ball as it flies.
-        double spin = level.getGameTime() * 0.9;
-        Vec3 dir = motion.lengthSqr() < 1e-6 ? new Vec3(0, 0, 1) : motion.normalize();
-        Vec3 side = dir.cross(new Vec3(0, 1, 0)).lengthSqr() < 1e-6 ? new Vec3(1, 0, 0) : dir.cross(new Vec3(0, 1, 0)).normalize();
-        Vec3 up = side.cross(dir).normalize();
-        for (int k = 0; k < 2; k++) {
-            double a = spin + k * Math.PI;
-            Vec3 offset = side.scale(Math.cos(a) * size * 0.7).add(up.scale(Math.sin(a) * size * 0.7));
-            one(level, glow(palette.accent(), palette.edge(), size * 0.25f, 0.02f, 10), at.add(offset), Vec3.ZERO);
-        }
-        Vec3 behind = at.subtract(motion.scale(0.5));
-        one(level, smoke(palette.edge(), size * 0.5f, 18), behind, motion.scale(-0.05));
-        if (level.random.nextInt(3) == 0) {
-            one(level, spark(palette.mid(), 0.12f, 10), at, motion.scale(-0.2).add(level.random.nextGaussian() * 0.05, 0.05, level.random.nextGaussian() * 0.05));
-        }
+        ink(InkKind.BALL, palette).at(at).size(size * 0.5).life(3).send(level);
     }
 
     /**
@@ -275,54 +275,24 @@ public final class Vfx {
      * Two strands, the nature's colour and the accent, winding {@code turns} times.
      */
     public static void spiral(Level level, Vec3 feet, Palette palette, float radius, float height, float turns) {
-        int steps = Math.max(12, (int) (turns * 16));
-        for (int i = 0; i <= steps; i++) {
-            double t = i / (double) steps;
-            double a = t * turns * Math.PI * 2;
-            for (int strand = 0; strand < 2; strand++) {
-                double angle = a + strand * Math.PI;
-                Vec3 at = feet.add(Math.cos(angle) * radius, t * height, Math.sin(angle) * radius);
-                one(level, glow(strand == 0 ? palette.mid() : palette.accent(), palette.edge(), 0.22f, 0.05f, 10 + (int) (t * 8)), at,
-                        new Vec3(-Math.sin(angle) * 0.03, 0.02, Math.cos(angle) * 0.03));
-            }
-        }
+        ink(InkKind.LINES_ROUND, palette).at(feet).size(height).wide(radius).life(10 + (int) (turns * 6)).send(level);
     }
 
     /** A blur from {@code from} to {@code to}: someone moving too fast to see (Body Flicker). */
     public static void streak(Level level, Vec3 from, Vec3 to, Palette palette) {
-        double length = from.distanceTo(to);
-        Vec3 dir = length < 1e-3 ? Vec3.ZERO : to.subtract(from).normalize();
-        for (double d = 0; d <= length; d += 0.4) {
-            for (double y = 0.2; y < 1.8; y += 0.4) {
-                one(level, glow(palette.core(), palette.mid(), 0.3f, 0.02f, 6), from.add(dir.scale(d)).add(0, y, 0), dir.scale(0.05));
-            }
+        for (Vec3 end : new Vec3[]{from, to}) {
+            Ink.of(InkKind.SKIRT, InkLook.SMOKE).at(end).size(0.9).wide(0.4).life(10).near().send(level);
         }
-        burst(level, ring(palette.accent(), 1.2f, 8), from.add(0, 0.06, 0), 1, 0, 0);
-        burst(level, ring(palette.accent(), 1.2f, 8), to.add(0, 0.06, 0), 1, 0, 0);
     }
 
     /** A shimmering aura around a body (cloaks, armor). */
     public static void aura(Level level, Vec3 feet, float width, float height, Palette palette, int count) {
-        RandomSource random = level.random;
-        for (int i = 0; i < count; i++) {
-            Vec3 at = feet.add((random.nextDouble() - 0.5) * width * 1.4, random.nextDouble() * height, (random.nextDouble() - 0.5) * width * 1.4);
-            boolean pop = random.nextInt(4) == 0;
-            one(level, new VfxOptions(VfxKind.GLOW, pop ? palette.accent() : palette.mid(), palette.edge(), pop ? 0.18f : 0.28f, 0.05f, 12,
-                    -0.02f, 0.9f), at, new Vec3(0, pop ? 0.08 : 0.04, 0));
-        }
+        ink(InkKind.AURA, palette).at(feet).size(Math.min(1, 0.3 + count * 0.05)).wide(width).power(0.5).life(6).send(level);
     }
 
     /** A line of energy from {@code from} to {@code to} (beams, chakra threads). */
     public static void line(Level level, Vec3 from, Vec3 to, Palette palette, float width) {
-        double length = from.distanceTo(to);
-        Vec3 dir = to.subtract(from).normalize();
-        for (double d = 0; d <= length; d += 0.35) {
-            Vec3 at = from.add(dir.scale(d));
-            burst(level, glow(palette.core(), palette.mid(), width, width * 0.3f, 6), at, 1, 0, 0);
-            if (level.random.nextInt(3) == 0) {
-                burst(level, glow(palette.mid(), palette.edge(), width * 1.4f, width * 0.4f, 9), at, 1, width * 0.3, 0.01);
-            }
-        }
+        ink(InkKind.BEAM, palette).at(from).to(to).size(Math.max(0.03, width * 0.4)).life(3).send(level);
     }
 
     // ------------------------------------------------------------------ lightning

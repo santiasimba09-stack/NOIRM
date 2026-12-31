@@ -1,0 +1,29 @@
+package com.noirm.vfx.ink;
+
+import net.minecraft.util.Mth;
+import net.minecraft.world.phys.Vec3;
+
+/** The way a drawn beast flies ({@link InkKind#DRAGON}, {@link InkKind#SHARK}): the client draws it there, the server hits there. */
+public final class InkPaths {
+    /** The share of its time it takes to arrive; the rest it comes apart. */
+    public static final float FLIES = 0.7f;
+
+    private InkPaths() {}
+
+    /** How far along its way the head is, 0-1 (a little over 1 at the end), {@code age} of {@code life} ticks in. */
+    public static float head(float age, float life) {
+        float u = Mth.clamp(age / (life * FLIES), 0, 1);
+        return (float) (1.12 * u * u * (3 - 2 * u) * 0.5 + 1.12 * u * 0.5);
+    }
+
+    /** Up out of the ground in a coil, over the top, down on the target. {@code k}: how far along, {@code size} its head. */
+    public static Vec3 beast(Vec3 at, Vec3 to, float k, float age, float seed, float size, boolean shark) {
+        Vec3 way = to.subtract(at), flat = new Vec3(way.x, 0, way.z);
+        double len = flat.length();
+        Vec3 ahead = len < 1e-3 ? new Vec3(0, 0, 1) : flat.scale(1 / len), side = new Vec3(-ahead.z, 0, ahead.x);
+        double rise = shark ? size * 1.5 : Math.min(Math.max(4.5, len * 0.6), size * 7);
+        double go = shark ? k : Math.pow(k, 1.7), up = Math.sin(Math.pow(k, 0.62) * Math.PI) * rise;
+        double coil = shark ? 0 : Math.sin(k * 9.5 + seed) * size * 2.3 * (1 - k) * Math.min(1, k * 5) + Math.sin(k * 14 - age * 0.35) * size * 0.35 * (1 - k);
+        return new Vec3(at.x + ahead.x * len * go + side.x * coil, Mth.lerp(k, at.y, to.y) + up, at.z + ahead.z * len * go + side.z * coil);
+    }
+}

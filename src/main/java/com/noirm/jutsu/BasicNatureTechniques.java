@@ -96,7 +96,10 @@ public final class BasicNatureTechniques {
         for (int i = 0; i < count; i++) {
             double offset = ring ? i * 360.0 / count : count == 1 ? 0 : p.spread() * (i / (double) (count - 1) - 0.5);
             Vec3 dir = (ring ? ctx.flatLook() : ctx.look()).yRot((float) Math.toRadians(-offset)).normalize();
-            blades.add(new Blade(hands.add(dir.scale(ring ? 0.8 : 1.0)), dir));
+            Vec3 start = hands.add(dir.scale(ring ? 0.8 : 1.0)), end = start.add(dir.scale(p.range()));
+            blades.add(new Blade(start, dir));
+            Vec3 stop = level.clip(new net.minecraft.world.level.ClipContext(start, end, net.minecraft.world.level.ClipContext.Block.COLLIDER, net.minecraft.world.level.ClipContext.Fluid.NONE, caster)).getLocation();
+            com.noirm.vfx.ink.Ink.of(com.noirm.vfx.ink.InkKind.BLADE, com.noirm.vfx.ink.InkLook.WIND).at(start).to(stop).wide(width * 1.35).life(Math.max(3, (int) Math.ceil(stop.distanceTo(start) / Math.max(0.3, p.speed())))).send(level);
         }
         // The swing: a flash of pressure at the hands, a ring round the caster for the big ones.
         // (Kept small and, for the ring, low: in first person a big flash at the hands whites out the screen.)
@@ -119,7 +122,6 @@ public final class BasicNatureTechniques {
                 any = true;
                 blade.pos = blade.pos.add(blade.dir.scale(speed));
                 blade.travelled += speed;
-                WindEarthVfx.crescent(level, blade.pos, blade.dir, width, blade.dir.scale(speed * 0.5));
                 BlockPos block = BlockPos.containing(blade.pos);
                 Destruction.shatterFragile(level, block, 0);
                 if (!level.getBlockState(block).getCollisionShape(level, block).isEmpty()) {
@@ -137,10 +139,10 @@ public final class BasicNatureTechniques {
                         hit.add(victim);
                         JutsuEffects.hit(caster, victim, p.damage() * power, p.knockback(), p.posture() * power, 0, blade.dir);
                         JutsuEffects.applyEffects(victim, p.effect(), p.effectTicks());
-                        // The cut: a bright slash across the body and a spray of grey.
-                        Vfx.burst(level, Vfx.glow(0xFFFFFF, WindEarthVfx.WIND_PALE, 0.9f, 0.1f, 4), c, 1, 0, 0);
-                        Vfx.radial(level, Vfx.spark(WindEarthVfx.WIND_PALE, 0.15f, 8), c, 8, 0.4);
-                        Vfx.burst(level, WindEarthVfx.windSmoke(0.35f, 16), c, 3, 0.25, 0.04);
+                        // the cut runs on through the body and out behind it
+                        Vec3 across = new Vec3(-blade.dir.z, 0.5, blade.dir.x).normalize().scale(0.8 + width * 0.5);
+                        com.noirm.vfx.ink.Ink.of(com.noirm.vfx.ink.InkKind.CUT, com.noirm.vfx.ink.InkLook.WIND).at(c.subtract(across)).to(c.add(across)).size(0.3).life(9).send(level);
+                        Vfx.hit(level, c, Vfx.palette(com.noirm.clan.Nature.WIND), false);
                         level.playSound(null, c.x, c.y, c.z, com.noirm.sound.NoirmSounds.SWING_HEAVY.get(), SoundSource.PLAYERS, 0.9f, 1.18f);
                     }
                 }

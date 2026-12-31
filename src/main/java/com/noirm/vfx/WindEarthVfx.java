@@ -1,5 +1,8 @@
 package com.noirm.vfx;
 
+import com.noirm.vfx.ink.Ink;
+import com.noirm.vfx.ink.InkKind;
+import com.noirm.vfx.ink.InkLook;
 import com.noirm.clan.Nature;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
@@ -53,19 +56,7 @@ public final class WindEarthVfx {
      * to tip: a bright leading edge thickest in the middle, tips swept back, a grey wake.
      */
     public static void crescent(Level level, Vec3 center, Vec3 dir, double width, Vec3 velocity) {
-        Vec3 side = dir.cross(new Vec3(0, 1, 0));
-        side = side.lengthSqr() < 1e-6 ? new Vec3(1, 0, 0) : side.normalize();
-        int n = Math.max(4, (int) (width * 3));
-        for (int i = -n; i <= n; i++) {
-            double t = i / (double) n;
-            double a = t * 1.2;
-            Vec3 p = center.add(side.scale(Math.sin(a) * width * 0.5)).add(dir.scale((Math.cos(a) - 1) * width * 0.35));
-            float s = (float) (0.26 * (1 - 0.7 * Math.abs(t)));
-            Vfx.one(level, Vfx.glow(WIND_WHITE, WIND_PALE, s, s * 0.3f, 3), p, velocity);
-            if ((i & 1) == 0) {
-                Vfx.one(level, windSmoke(s * 1.3f, 10), p.subtract(dir.scale(0.3)), velocity.scale(0.2));
-            }
-        }
+        Ink.of(InkKind.BLADE, InkLook.WIND).at(center).to(center.add(velocity.lengthSqr() < 1e-4 ? dir.scale(0.6) : velocity.scale(8))).wide(width).life(8).near().send(level);
     }
 
     /**
@@ -73,29 +64,12 @@ public final class WindEarthVfx {
      * visibly swells and thins out.
      */
     public static void pressureRing(Level level, Vec3 center, Vec3 axis, double radius, double expand, int life) {
-        Vec3 a = axis.lengthSqr() < 1e-6 ? new Vec3(0, 1, 0) : axis.normalize();
-        Vec3 u = a.cross(Math.abs(a.y) > 0.9 ? new Vec3(1, 0, 0) : new Vec3(0, 1, 0)).normalize();
-        Vec3 v = a.cross(u).normalize();
-        int n = Math.max(10, (int) (radius * 10));
-        for (int i = 0; i < n; i++) {
-            double ang = i * Math.PI * 2 / n;
-            Vec3 out = u.scale(Math.cos(ang)).add(v.scale(Math.sin(ang)));
-            Vfx.one(level, Vfx.glow(WIND_PALE, WIND_GREY, 0.18f, 0.05f, life), center.add(out.scale(radius)), out.scale(expand));
-            if (i % 3 == 0) {
-                Vfx.one(level, windSmoke(0.25f, life + 6), center.add(out.scale(radius)), out.scale(expand * 0.6));
-            }
-        }
+        Ink.of(InkKind.RINGS, InkLook.WIND).at(center).along(axis.lengthSqr() < 1e-6 ? new Vec3(0, 1, 0) : axis).size(radius + expand * life).wide(radius).life(life).near().send(level);
     }
 
     /** Dust skirting outward over the ground (a gust landing, a tornado's foot). */
     public static void dustSkirt(Level level, Vec3 at, float r, int count) {
-        RandomSource random = level.random;
-        for (int i = 0; i < count; i++) {
-            double a = random.nextDouble() * Math.PI * 2;
-            Vec3 out = new Vec3(Math.cos(a), 0, Math.sin(a));
-            Vfx.one(level, windDust(r * 0.3f + 0.2f, 24 + random.nextInt(12)), at.add(out.scale(r * 0.5)).add(0, 0.15, 0),
-                    out.scale(0.2 + r * 0.04).add(0, 0.02, 0));
-        }
+        Ink.of(InkKind.SKIRT, InkLook.SMOKE).at(at).size(r * 1.1).wide(Math.min(1, 0.3 + count * 0.04)).life(18 + (int) (r * 3)).near().send(level);
     }
 
     /**
@@ -103,57 +77,17 @@ public final class WindEarthVfx {
      * grey dust and the ground's own blocks dragged up, a ring of dust at its foot.
      */
     public static void tornado(Level level, Vec3 base, double radius, double height, long tick) {
-        RandomSource random = level.random;
-        int layers = (int) Math.max(4, height / 0.9);
-        for (int k = 0; k < layers; k++) {
-            double t = k / (double) (layers - 1);
-            double r = radius * (0.35 + 0.85 * t);
-            double y = t * height;
-            double spin = tick * 0.55 + k * 0.7;
-            for (int j = 0; j < 2; j++) {
-                double ang = spin + j * Math.PI;
-                Vec3 p = base.add(Math.cos(ang) * r, y, Math.sin(ang) * r);
-                Vec3 tangent = new Vec3(-Math.sin(ang), 0.15, Math.cos(ang));
-                crescentArc(level, p, tangent, r * 0.9, tangent.scale(0.25));
-            }
-            if (random.nextInt(2) == 0) {
-                double ang = random.nextDouble() * Math.PI * 2;
-                Vfx.one(level, windDust(0.4f + (float) t * 0.5f, 18), base.add(Math.cos(ang) * r, y, Math.sin(ang) * r),
-                        new Vec3(-Math.sin(ang) * 0.3, 0.08, Math.cos(ang) * 0.3));
-            }
-        }
-        if (tick % 4 == 0) {
-            Vfx.burst(level, Vfx.ring(WIND_PALE, (float) radius * 1.6f, 10), base.add(0, 0.06, 0), 1, 0, 0);
-            dustSkirt(level, base, (float) radius, 4);
-        }
-        if (level instanceof ServerLevel server && tick % 3 == 0) {
+        Ink.of(InkKind.WHIRL, InkLook.WIND).at(base).size(height).wide(radius).life(6).near().send(level);
+        if (level instanceof ServerLevel server && tick % 6 == 0) {
             BlockState ground = groundBlock(server, base);
-            server.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, ground), base.x, base.y + 0.5, base.z, 4, radius * 0.5, 0.3, radius * 0.5, 0.2);
+            server.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, ground), base.x, base.y + 0.5, base.z, 6, radius * 0.5, 0.3, radius * 0.5, 0.2);
         }
     }
 
-    /** A short arc of a crescent (tornado walls): a few bright points along {@code tangent}. */
-    private static void crescentArc(Level level, Vec3 center, Vec3 tangent, double length, Vec3 velocity) {
-        Vec3 dir = tangent.normalize();
-        for (int i = -2; i <= 2; i++) {
-            float s = 0.22f - Math.abs(i) * 0.04f;
-            Vfx.one(level, Vfx.glow(WIND_WHITE, WIND_PALE, s, s * 0.3f, 4), center.add(dir.scale(i * length * 0.15)), velocity);
-        }
-        Vfx.one(level, windSmoke(0.35f, 10), center, velocity.scale(0.5));
-    }
 
     /** A vortex wrapping a body (Gale Wall): crescents racing round it at {@code radius}. */
     public static void windWall(Level level, Vec3 feet, double radius, double height, long tick) {
-        for (int k = 0; k < 3; k++) {
-            double ang = tick * 0.6 + k * Math.PI * 2 / 3;
-            double y = 0.2 + ((tick * 0.15 + k * 0.33) % 1.0) * height;
-            Vec3 p = feet.add(Math.cos(ang) * radius, y, Math.sin(ang) * radius);
-            Vec3 tangent = new Vec3(-Math.sin(ang), 0.1, Math.cos(ang));
-            crescentArc(level, p, tangent, radius * 1.2, tangent.scale(0.2));
-        }
-        if (tick % 5 == 0) {
-            dustSkirt(level, feet, (float) radius, 3);
-        }
+        Ink.of(InkKind.WHIRL, InkLook.WIND).at(feet).size(height).wide(radius).life(6).near().send(level);
     }
 
     // ================================================================ Earth
@@ -184,68 +118,25 @@ public final class WindEarthVfx {
      * rocks arcing out and falling, a heavy billow of dust that hangs, a ring.
      */
     public static void groundBurst(Level level, Vec3 at, float r) {
-        RandomSource random = level.random;
-        for (int i = 0; i < 5 + (int) (r * 4); i++) {
-            Vec3 dir = new Vec3(random.nextGaussian() * 0.6, 0.6 + random.nextDouble() * 0.8, random.nextGaussian() * 0.6).normalize();
-            Vfx.one(level, rock(0.2f + random.nextFloat() * 0.15f * r, 30 + random.nextInt(10)), at.add(0, 0.2, 0), dir.scale(0.3 + r * 0.07));
-        }
-        for (int i = 0; i < 4 + (int) (r * 3); i++) {
-            double a = random.nextDouble() * Math.PI * 2;
-            Vec3 out = new Vec3(Math.cos(a), 0, Math.sin(a));
-            Vfx.one(level, earthDust(r * 0.35f + 0.3f, 40 + random.nextInt(20)), at.add(out.scale(r * 0.3)).add(0, 0.3, 0),
-                    out.scale(0.08 + r * 0.03).add(0, 0.03, 0));
-        }
-        Vfx.burst(level, Vfx.ring(0xC8A878, r * 1.4f, 12), at.add(0, 0.06, 0), 1, 0, 0);
+        Ink.of(InkKind.STONES, InkLook.EARTH).at(at).size(r).life(22 + (int) (r * 3)).near().send(level);
+        Ink.of(InkKind.SKIRT, InkLook.SMOKE).at(at).size(r * 1.4).wide(0.9).life(22 + (int) (r * 4)).near().send(level);
         if (level instanceof ServerLevel server) {
             BlockState ground = groundBlock(server, at);
-            server.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, ground), at.x, at.y + 0.3, at.z, (int) (10 + r * 8),
+            server.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, ground), at.x, at.y + 0.3, at.z, (int) (8 + r * 6),
                     r * 0.4, 0.2, r * 0.4, 0.25);
         }
     }
 
     /** A rock mass's surface churning (a hound's head, a boulder): dark billows and chips. */
     public static void rockMass(Level level, Vec3 at, Vec3 motion, float size) {
-        RandomSource random = level.random;
-        Vfx.one(level, new VfxOptions(VfxKind.SOOT, ROCK, ROCK_DARK, size, size * 0.8f, 4, 0f, 1f), at, motion);
-        Vfx.one(level, new VfxOptions(VfxKind.SOOT, ROCK_DARK, ROCK, size * 0.7f, size * 0.5f, 3, 0f, 1f),
-                at.add(random.nextGaussian() * size * 0.2, random.nextGaussian() * size * 0.2, random.nextGaussian() * size * 0.2), motion);
-        if (random.nextInt(2) == 0) {
-            Vfx.one(level, rock(0.14f, 20), at, motion.scale(0.3).add(random.nextGaussian() * 0.08, 0.12, random.nextGaussian() * 0.08));
-        }
-        if (random.nextInt(2) == 0) {
-            Vfx.one(level, earthDust(size * 0.6f, 30), at.subtract(motion.scale(0.6)), motion.scale(0.05));
-        }
+        Ink.of(InkKind.STONES, InkLook.EARTH).at(at).size(size * 0.6).life(14).near().send(level);
     }
 
     /** Heavy rock rings pressing down around a body (Added-Weight Rock). */
     public static void weightRings(Level level, Vec3 feet, double width, double height) {
-        for (int i = 0; i < 12; i++) {
-            double a = i * Math.PI / 6;
-            Vec3 p = feet.add(Math.cos(a) * width, height, Math.sin(a) * width);
-            Vfx.one(level, new VfxOptions(VfxKind.SOOT, ROCK, ROCK_DARK, 0.3f, 0.2f, 10, 0.02f, 1f), p, new Vec3(0, -0.12, 0));
-        }
+        Ink.of(InkKind.HOOP, InkLook.EARTH).at(feet.add(0, height * 0.6, 0)).size(width).wide(0.14).life(12).near().send(level);
     }
 
     // ================================================================ projectile trails
 
-    static boolean projectileTrail(Level level, Nature nature, Vec3 at, Vec3 motion, float size, int age) {
-        Vec3 dir = motion.lengthSqr() < 1e-6 ? new Vec3(0, 0, 1) : motion.normalize();
-        if (nature == Nature.WIND) {
-            // A compressed ball of air: a bright, tight core, a crescent at its front, pressure rings shed behind.
-            Vfx.one(level, Vfx.glow(WIND_WHITE, WIND_PALE, size * 0.6f, size * 0.3f, 3), at, motion);
-            crescent(level, at.add(dir.scale(size * 0.3)), dir, Math.max(0.8, size * 1.6), motion.scale(0.6));
-            if (age % 3 == 0) {
-                pressureRing(level, at.subtract(dir.scale(0.4)), dir, Math.max(0.3, size * 0.5), 0.08, 6);
-            }
-            return true;
-        }
-        if (nature == Nature.EARTH) {
-            rockMass(level, at, motion, Math.max(0.6f, size * 1.1f));
-            if (age % 2 == 0) {
-                Vfx.one(level, rock(0.18f, 24), at, motion.scale(0.2).add(level.random.nextGaussian() * 0.1, 0.1, level.random.nextGaussian() * 0.1));
-            }
-            return true;
-        }
-        return false;
-    }
 }

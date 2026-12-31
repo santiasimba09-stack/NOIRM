@@ -38,6 +38,7 @@ import java.util.Map;
 public final class JutsuBehaviors {
     private static final Map<String, JutsuBehavior> BEHAVIORS = Map.ofEntries(
             Map.entry("projectile", JutsuBehaviors::projectile),
+            Map.entry("beast", BeastTechniques::beast),
             Map.entry("burst", JutsuBehaviors::burst),
             Map.entry("wall", JutsuBehaviors::wall),
             Map.entry("dash_strike", JutsuBehaviors::dashStrike),
@@ -221,7 +222,7 @@ public final class JutsuBehaviors {
         // More chakra and mastery: a bigger ball and a bigger blast (√power, so it grows without exploding).
         float grow = (float) Math.sqrt(Math.max(0.3f, ctx.power()));
         float blast = p.radius() * (0.6f + 0.4f * charge) * grow;
-        float size = (0.35f + 0.3f * blast) * (p.radius() >= 3f ? 1.4f : 1f);
+        float size = (0.35f + 0.3f * blast) * ("fireball".equals(p.look()) ? 2.1f : p.radius() >= 3f ? 1.4f : 1f);
         float damage = (p.damage() + p.chargeDamage() * charge) * ctx.power();
         int count = Math.max(1, p.count());
         for (int i = 0; i < count; i++) {

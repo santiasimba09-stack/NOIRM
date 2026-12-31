@@ -1,6 +1,6 @@
 {
   "nature": "earth",
-  "behavior": "projectile",
+  "behavior": "beast",
   "rank": "B",
   "chakra_cost": 35,
   "cooldown": 240,
@@ -16,6 +16,8 @@
     "posture": 45,
     "effect": "slowness:1",
     "effect_ticks": 60,
-    "homing": 0.06
+    "homing": 0.06,
+    "look": "dragon",
+    "range": 30
   }
 }
