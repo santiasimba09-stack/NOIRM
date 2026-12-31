@@ -2,6 +2,41 @@
 
 Newest first. One entry per working session or PR.
 
+## 2026-12-31 — Real training (= v0.66.0) (branch `claude/project-thread-5to2jb`, PR 69; protocol 80)
+
+From the owner's 168 answers. Brief and as built: `WAVE_TRAINING.md`.
+
+**Training**
+- **Hold `;` for the training wheel** (the Ñ key on a Spanish keyboard). Push-ups, squats, pull-ups, handstands, burpees, a jump rope, stretching and more: hold to go down, let go
+  when the ring closes. Easy to do okay, hard to do perfectly. A perfect set ends in a golden twinkle.
+- **Lift real kilos.** Stones, bars, rings, hammers, boulders and whole trunks you tear out of the land, and what you lift you can throw. Your strength against the weight decides
+  how many times. There is no hard limit.
+- **Run, swim, climb.** Breath, laps and courses with flags, four strokes, bare hands up a wall and chakra up a tree.
+- **Posts, the wooden man, targets and swinging logs.** Dodge one log, then five, then five blindfolded.
+- **For the head:** hand seals, listening, falling leaves, who moved, small shogi against a player who gets better, and eight books.
+- **Your fighting style** has its own skill and its own kata.
+
+**Your body**
+- **Arms, legs, core and lungs** get tired, sore and strong on their own, and the muscle shows.
+- **A third of what you earn comes at once, a third when you eat, a third when you sleep.** 28 new dishes, and you can eat ahead before a long trip.
+- **Wear weights** under your clothes. Drop them with `'` and the ground breaks.
+- **Walls** at 50, 100, 200 and up fall only to something great. Surviving a fight that nearly killed you gives the big jumps.
+- **A training journal** with records, streaks, weekly promises and a daily hundred.
+
+**People and places**
+- **Fifteen masters train you for 7 to 30 days,** up to four sessions a day with Might Guy. Or let days pass in one scene.
+- **Training grounds** in hidden villages have a hall, an iron yard and a track, and the ninjas there really drill together.
+- **Places in the wild:** a waterfall, a field of the strong's stones, a crater where everything weighs more, a forgotten ground.
+- **Your crew trains on a plan, your rival trains near you,** children copy you, and somebody waits at a barrel to arm wrestle for money.
+- **Training clothes,** and Guy's green suit if you finish with him.
+
+**Gone and changed**
+- **The lab machines are gone.** A **dream scroll** lets you fight anybody you fought before under a painted moon, in four places. A **blood paper** shows what you were born with.
+- **Calmer kills:** no more impact frames and far less broken ground when something dies.
+
+**Fixed**
+- The Rinnegan's little moon comes out whole over peaks and cliffs.
+
 ## 2026-12-31 — Clothes and weapons (= v0.65.0) (branch `claude/project-thread-5to2jb`, PR 67; protocol 79)
 
 From the owner's 145 answers. Brief and as built: `WAVE_WARDROBE.md`. The tailor comes later, as they asked.

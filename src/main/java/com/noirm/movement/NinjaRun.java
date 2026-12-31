@@ -98,7 +98,7 @@ public final class NinjaRun {
         long now = player.level().getGameTime();
         boolean able = data != null && NoirmConfig.NINJA_RUN.get() && player.isSprinting() && !player.isSwimming() && !player.isPassenger() && !player.isFallFlying()
                 && !player.getAbilities().flying && !player.isInLava() && !player.isSpectator() && !player.isUsingItem()
-                && player.isAlive() && now - state.fought >= AFTER_FIGHT && (!player.isInWater() || com.noirm.chakra.WaterWalking.isOnSurface(player));
+                && player.isAlive() && !data.body().strained(com.noirm.workout.Exercise.Part.LEGS, now) && now - state.fought >= AFTER_FIGHT && (!player.isInWater() || com.noirm.chakra.WaterWalking.isOnSurface(player));
         if (!able) {
             // one tick without sprint (a bump into a leaf, a landing) doesn't break the run
             if (state.running == 0 || ++state.still > 6 || now - state.fought < AFTER_FIGHT) {

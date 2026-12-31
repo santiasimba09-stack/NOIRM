@@ -116,6 +116,11 @@ public final class PillItems {
         });
     }
 
+    static {
+        com.noirm.workout.Dishes.register((name, make) -> ITEMS.register(name, make)); // the training wave's table
+        com.noirm.workout.Books.register((name, make) -> ITEMS.register(name, make)); // and its books
+    }
+
     // ---------------------------------------------------------------- pills
     public static final RegistryObject<Item> STAMINA_PILL = pill("stamina_pill", Rarity.COMMON);
     public static final RegistryObject<Item> SOLDIER_PILL = pill("soldier_pill", Rarity.COMMON);

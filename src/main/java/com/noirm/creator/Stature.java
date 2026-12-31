@@ -2,6 +2,7 @@ package com.noirm.creator;
 
 import com.noirm.config.NoirmConfig;
 import com.noirm.player.ShinobiData;
+import com.noirm.workout.Exercise.Part;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
@@ -14,15 +15,13 @@ import java.util.UUID;
 
 /**
  * What a body's size does. Tall arms reach further, short legs are quicker; in the middle nothing changes. And what training does to a
- * body: the muscle you see grows with taijutsu and durability, whatever build was chosen.
+ * body: the parts that work grow ({@code workout/Body}), whatever build was chosen.
  */
 public final class Stature {
     /** At the tallest (1.25) and the shortest (0.80): blocks of reach, share of speed. */
     public static final float TALL_REACH = 0.45f, SHORT_REACH = -0.30f, TALL_SPEED = -0.05f, SHORT_SPEED = 0.06f;
     /** Nobody is too tall for a door. */
     public static final float TALLEST_BOX = 1.95f, HIGHEST_EYES = 1.80f;
-    /** (Taijutsu + durability) / 2 from which the body shows it, one step of the muscle slider each. */
-    public static final float[] SHOWS = {22f, 38f, 56f, 78f};
     private static final UUID SPEED_ID = UUID.fromString("6b1f5a52-4b0c-4c1e-9f53-2d60a7c0e601"), HAND_ID = UUID.fromString("6b1f5a52-4b0c-4c1e-9f53-2d60a7c0e602"),
             BLOCK_ID = UUID.fromString("6b1f5a52-4b0c-4c1e-9f53-2d60a7c0e603");
 
@@ -72,20 +71,19 @@ public final class Stature {
 
     // ------------------------------------------------------------ training
 
-    /** How many steps of muscle training has put on this body. */
-    public static int trained(ShinobiData data) {
-        float much = (data.getTaijutsu() + data.getDurability()) / 2f;
-        int steps = 0;
-        for (float at : SHOWS) {
-            steps += much >= at ? 1 : 0;
-        }
-        return steps;
+    /** What training has put on this body, for telling when it changed: a digit for the arms, the legs and the core. */
+    public static String trained(ShinobiData data) {
+        var body = data.body();
+        return !NoirmConfig.BODIES_GROW.get() ? "000" : "" + body.grown(Part.ARMS) + body.grown(Part.LEGS) + body.grown(Part.CORE);
     }
 
     /** The look others see: the one that was chosen, on a body that has trained. */
     public static PlayerLook seen(ShinobiData data) {
         PlayerLook look = data.creator().look();
-        int steps = look == null ? 0 : trained(data);
-        return steps == 0 ? look : look.copy().setDial(PlayerLook.Dial.MUSCLE, look.dial(PlayerLook.Dial.MUSCLE) + steps);
+        String steps = trained(data);
+        if (look == null || steps.equals("000")) {
+            return look;
+        }
+        return look.copy().setDial(PlayerLook.Dial.ARMS, steps.charAt(0) - '0').setDial(PlayerLook.Dial.LEGS, steps.charAt(1) - '0').setDial(PlayerLook.Dial.CORE, steps.charAt(2) - '0');
     }
 }

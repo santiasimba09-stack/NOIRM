@@ -16,7 +16,7 @@ public final class WardrobeSlots {
     private static final List<List<WearSlot>> COLUMNS = List.of(
             List.of(WearSlot.UNDER, WearSlot.TOP, WearSlot.HANDS, WearSlot.BOTTOM, WearSlot.LEGS, WearSlot.FEET),
             List.of(WearSlot.FOREHEAD, WearSlot.FACE, WearSlot.NECK, WearSlot.CLOAK, WearSlot.BELT),
-            List.of(WearSlot.BACK, WearSlot.LEFT_HIP, WearSlot.RIGHT_HIP, WearSlot.POUCH));
+            List.of(WearSlot.BACK, WearSlot.LEFT_HIP, WearSlot.RIGHT_HIP, WearSlot.POUCH, WearSlot.WEIGHTS));
     /** This computer's inventory shows the panel now (only ever false on a client). */
     public static boolean shown = true;
 

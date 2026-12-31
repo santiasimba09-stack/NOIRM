@@ -11,7 +11,7 @@ import net.minecraftforge.network.simple.SimpleChannel;
 /** NOIRM's network channel: every packet between server and client is registered here. */
 public final class NoirmNetwork {
     /** Bump this when packets change, so mismatched client/server versions refuse to connect. */
-    private static final String PROTOCOL_VERSION = "79";
+    private static final String PROTOCOL_VERSION = "80";
 
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             Noirm.id("main"),
@@ -191,6 +191,7 @@ public final class NoirmNetwork {
         id = com.noirm.wear.WearPackets.register(CHANNEL, id); // clothes (protocol 79)
         id = com.noirm.weapon.WeaponPackets.register(CHANNEL, id); // the weapon keys and the forge (protocol 79)
         id = com.noirm.training.SkillPackets.register(CHANNEL, id); // the skills beside the stats (protocol 79)
+        id = com.noirm.workout.GymPackets.register(CHANNEL, id); // training (protocol 80)
         id = com.noirm.rinnegan.RinneScreens.register(CHANNEL, id); // the Rinnegan (protocol 72)
     }
 
@@ -217,6 +218,11 @@ public final class NoirmNetwork {
     /** Fake players (game tests, other mods' machines) have no network connection to send to. */
     private static boolean isConnected(ServerPlayer player) {
         return player.connection != null && player.connection.connection.channel() != null;
+    }
+
+    /** Everybody who sees {@code entity} but themselves (they know already). */
+    public static void sendToTracking(Entity entity, Object packet) {
+        CHANNEL.send(PacketDistributor.TRACKING_ENTITY.with(() -> entity), packet);
     }
 
     public static void sendToServer(Object packet) {

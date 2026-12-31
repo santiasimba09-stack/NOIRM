@@ -60,7 +60,8 @@ public final class BlindfoldSight {
         box(vc, pose.last().pose(), 0.5f, cloth ? DARK : BLIND[blind - 1]);
         float t = mc.level.getGameTime() + event.getPartialTick();
         List<LivingEntity> near = mc.level.getEntitiesOfClass(LivingEntity.class, mc.player.getBoundingBox().inflate(range),
-                e -> e != mc.player && e.isAlive() && !e.isInvisible());
+                e -> e != mc.player && e.isAlive() && !e.isInvisible()
+                        && !(e instanceof com.noirm.entity.TrainingDummy)); // wood has no chakra
         near.sort((a, b) -> Double.compare(a.distanceToSqr(mc.player), b.distanceToSqr(mc.player)));
         int shown = 0;
         for (LivingEntity e : near) {

@@ -62,7 +62,8 @@ public final class TrainingGameTests {
         data(player).setTaijutsu(TrainingSystem.DRILL_CAP);
         data(player).training().setXp(Stat.TAIJUTSU, 0f);
         TrainingSystem.onHitLanded(player, dummy, false, false);
-        assertNear(helper, 0f, data(player).training().xp(Stat.TAIJUTSU), "past the drill cap the dummy teaches nothing");
+        float past = data(player).training().xp(Stat.TAIJUTSU);
+        helper.assertTrue(past > 0f && past < TrainingSystem.HIT_XP * 0.6f, "past the drill cap the dummy teaches little, but never nothing: " + past);
         helper.succeed();
     }
 

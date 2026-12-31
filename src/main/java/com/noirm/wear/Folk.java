@@ -132,6 +132,7 @@ public final class Folk {
                     case VillageMerchant.SHOP_FLOWERS -> "flowers";
                     case VillageMerchant.SHOP_TEAHOUSE -> "tea";
                     case VillageMerchant.SHOP_BLACK_MARKET -> "black";
+                    case VillageMerchant.SHOP_GYM -> "gym";
                     default -> "";
                 };
                 default -> "";

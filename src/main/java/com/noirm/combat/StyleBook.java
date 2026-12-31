@@ -22,6 +22,17 @@ public final class StyleBook {
     /** Weapon moveset key -> the chosen weapon style id. */
     private final Map<String, String> weaponPicks = new LinkedHashMap<>();
 
+    /** Style id -> how practised they are in it, 0 to 100 ({@link StyleSkill}). */
+    private final Map<String, Float> skills = new LinkedHashMap<>();
+
+    public float skill(String style) {
+        return skills.getOrDefault(style, 0f);
+    }
+
+    public void setSkill(String style, float to) {
+        skills.put(style, Float.isFinite(to) ? Math.max(0f, Math.min(100f, to)) : 0f);
+    }
+
     public boolean knows(String style) {
         return known.containsKey(style);
     }
@@ -64,6 +75,7 @@ public final class StyleBook {
     public void clear() {
         known.clear();
         weaponPicks.clear();
+        skills.clear();
     }
 
     public CompoundTag save() {
@@ -79,6 +91,9 @@ public final class StyleBook {
         CompoundTag picks = new CompoundTag();
         weaponPicks.forEach(picks::putString);
         tag.put("WeaponPicks", picks);
+        CompoundTag practised = new CompoundTag();
+        skills.forEach(practised::putFloat);
+        tag.put("Skills", practised);
         return tag;
     }
 
@@ -88,6 +103,8 @@ public final class StyleBook {
             CompoundTag entry = (CompoundTag) t;
             known.put(entry.getString("Id"), entry.getString("How"));
         }
+        CompoundTag practised = tag.getCompound("Skills");
+        practised.getAllKeys().forEach(key -> setSkill(key, practised.getFloat(key)));
         CompoundTag picks = tag.getCompound("WeaponPicks");
         for (String key : picks.getAllKeys()) {
             weaponPicks.put(key, picks.getString(key));

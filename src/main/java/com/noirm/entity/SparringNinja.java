@@ -100,6 +100,8 @@ public class SparringNinja extends PathfinderMob implements CombatStats, CombatL
     /** What they wear besides their gear ({@link com.noirm.wear.Folk}). */
     private static final EntityDataAccessor<String> CLOTHES = SynchedEntityData.defineId(SparringNinja.class, EntityDataSerializers.STRING);
     private static final EntityDataAccessor<String> SKIN = SynchedEntityData.defineId(SparringNinja.class, EntityDataSerializers.STRING);
+    /** What they are training just now ({@code Workouts.code}), or nothing. */
+    private static final EntityDataAccessor<String> DRILL = SynchedEntityData.defineId(SparringNinja.class, EntityDataSerializers.STRING);
     /** Whether their clan gear was handed out already (see {@code gear/ClanOutfits}). */
     private boolean gearRolled;
     /** Not grown up yet: small, with a child's head (clanlife). */
@@ -166,6 +168,7 @@ public class SparringNinja extends PathfinderMob implements CombatStats, CombatL
         entityData.define(IN_CREW, false);
         entityData.define(CHILD, false);
         entityData.define(SKIN, "");
+        entityData.define(DRILL, "");
         entityData.define(CLOTHES, "");
         entityData.define(ANIMATION, "");
         entityData.define(ANIMATION_TICKS, 0);
@@ -192,7 +195,10 @@ public class SparringNinja extends PathfinderMob implements CombatStats, CombatL
         entityData.set(MIND_FORM, (byte) form);
     }
 
-    /** Whether this is a holographic copy in the simulation (docs/WAVE_SCIENCE.md). */
+    /** Client: the tick ink last ran off them ({@code client/science/DreamInk}). */
+    public int dreamInk;
+
+    /** Whether this is only somebody's memory of them ({@code science/Simulator}). */
     public boolean isSimCopy() {
         return entityData.get(SIM_COPY);
     }
@@ -642,6 +648,7 @@ public class SparringNinja extends PathfinderMob implements CombatStats, CombatL
         }
         if (tickCount % 100 == 0) {
             com.noirm.ally.AllyMind.drift(this, player);
+            com.noirm.workout.CrewPlans.tick(this);
         }
         com.noirm.ally.AllyMind.support(this, player);
         com.noirm.ally.NatureTeaching.tick(this, player);
@@ -1038,6 +1045,16 @@ public class SparringNinja extends PathfinderMob implements CombatStats, CombatL
         clearRestriction();
     }
 
+    private com.noirm.workout.NinjaDrills drills;
+
+    /** What they do on a training ground. */
+    public com.noirm.workout.NinjaDrills drills() {
+        if (drills == null) {
+            drills = new com.noirm.workout.NinjaDrills(this);
+        }
+        return drills;
+    }
+
     public String villageRole() {
         return villageRole;
     }
@@ -1272,6 +1289,15 @@ public class SparringNinja extends PathfinderMob implements CombatStats, CombatL
             loadout.forEach(id -> loadoutTag.add(net.minecraft.nbt.StringTag.valueOf(id.toString())));
             tag.put("Loadout", loadoutTag);
         }
+    }
+
+    /** What they are training ({@code com.noirm.workout.NinjaDrills}), as its code; empty: nothing. */
+    public String drill() {
+        return entityData.get(DRILL);
+    }
+
+    public void setDrill(String code) {
+        entityData.set(DRILL, code);
     }
 
     @Override

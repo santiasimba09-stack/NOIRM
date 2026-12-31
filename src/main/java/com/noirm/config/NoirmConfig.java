@@ -146,6 +146,8 @@ public final class NoirmConfig {
     public static final Value<Double> GORE_INTENSITY = value("gore.intensity", 1.0);
     // ---------------------------------------------------------------- progression
     public static final Value<Double> TRAINING_SPEED = value("progression.trainingSpeed", 1.0);
+    public static final Value<Boolean> TRAINING_TIREDNESS = value("progression.trainingTiredness", true);
+    public static final Value<Boolean> BODIES_GROW = value("progression.bodiesGrow", true);
     public static final Value<Double> DRILL_TIME = value("progression.drillTime", 1.0);
     public static final Value<Double> RYO_REWARDS = value("progression.ryoRewards", 1.0);
     // ---------------------------------------------------------------- medicine (foods and pills)
@@ -323,6 +325,10 @@ public final class NoirmConfig {
         b.comment("Progression speed. 1.0 = normal.").push("progression");
         TRAINING_SPEED.spec = b.comment("Stat XP from training and fights (2.0 = stats grow twice as fast).")
                 .defineInRange("trainingSpeed", 1.0, 0.1, 10.0);
+        TRAINING_TIREDNESS.spec = b.comment("Do arms, legs, core and lungs get tired, sore and strained from training?")
+                .define("trainingTiredness", true);
+        BODIES_GROW.spec = b.comment("Does training show on a body (arms, legs, trunk)?")
+                .define("bodiesGrow", true);
         DRILL_TIME.spec = b.comment("How long a nature drill takes (0.5 = half as long).")
                 .defineInRange("drillTime", 1.0, 0.05, 10.0);
         RYO_REWARDS.spec = b.comment("Ryo paid by missions and bounties.")

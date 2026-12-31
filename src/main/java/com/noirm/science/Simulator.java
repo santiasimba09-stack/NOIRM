@@ -6,9 +6,9 @@ import com.noirm.player.ShinobiCapability;
 import com.noirm.player.ShinobiData;
 import com.noirm.training.Supplementary;
 import com.noirm.training.TrainingSystem;
-import com.noirm.vfx.Vfx;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -42,19 +42,16 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * The training simulator (docs/WAVE_SCIENCE.md). Lie in a simulator pod and your mind enters the simulation, where
- * holographic copies of ninjas you've met ({@link SimRecords}) fight you the way the originals would.
+ * Remembered fights (0.66.0; the simulator pod until then). With a {@link DreamScroll} somebody puts themselves to sleep and
+ * meets the ninjas they have fought ({@link SimRecords}) again, in a moonlit place of their own mind, and those fight the way they did.
  *
  * <ul>
- *   <li><b>XP:</b> a sim fight teaches like a real one × {@link #SHARE}, but only for stats below {@link #CAP} (solo
- *       drills stop at {@link TrainingSystem#DRILL_CAP}). The neural accelerator (boost {@code sim_xp}) multiplies the
- *       share and adds {@link #CAP_BONUS} to the cap.</li>
- *   <li><b>No harm:</b> when you would die, the simulation ends and you wake at full health. Copies drop nothing and
- *       bring no heat, bounty or kill credit; when beaten they break apart into light.</li>
- *   <li><b>Crew:</b> crew mates within {@link #CREW_REACH} blocks of you come in, fight with you, train, and can't die:
- *       a crew mate who would is thrown back out.</li>
- *   <li><b>Ending:</b> beat every copy, fall, run out of time ({@link #MAX_TICKS}), or hold sneak for
- *       {@link #EJECT_TICKS} ticks to eject.</li>
+ *   <li><b>XP:</b> a dream teaches like a real fight × {@link #SHARE}, but only stats below {@link #CAP}. Dream powder (the pill boost
+ *       {@code sim_xp}) multiplies the share and adds {@link #CAP_BONUS} to the cap.</li>
+ *   <li><b>No harm:</b> whoever would die wakes up at full health. The remembered drop nothing and bring no heat, bounty or kill
+ *       credit; when beaten they run like ink.</li>
+ *   <li><b>Crew:</b> crew mates within {@link #CREW_REACH} blocks fall asleep with you, train, and can't die: they wake up early.</li>
+ *   <li><b>Ending:</b> beat everyone, fall, run out of time ({@link #MAX_TICKS}), or hold sneak for {@link #EJECT_TICKS} ticks to wake.</li>
  * </ul>
  */
 @Mod.EventBusSubscriber(modid = Noirm.MOD_ID)
@@ -70,16 +67,15 @@ public final class Simulator {
     public static final int END_DELAY = 50;
     public static final int EJECT_TICKS = 60;
     public static final int CREW_REACH = 12;
-    public static final int POD_REACH = 6;
     public static final int MAX_COPIES = 3;
     public static final float[] LEVELS = {0.75f, 1f, 1.25f, 1.5f};
     /** Arenas sit this far apart along X, one slot per running session. */
     public static final int SLOT_SPACING = 1024;
     public static final int ARENA_Y = 80;
 
-    /** The arena programs. */
+    /** Where it is dreamt. */
     public enum Arena {
-        GRID, FOREST, LAKE, RUINS;
+        FIELD, FOREST, LAKE, RUINS;
 
         public String key() {
             return name().toLowerCase(Locale.ROOT);
@@ -96,7 +92,7 @@ public final class Simulator {
     }
 
     /** How a start went. */
-    public enum Result { OK, NO_RECORD, BUSY, NO_DIMENSION, NO_POD }
+    public enum Result { OK, NO_RECORD, BUSY, NO_DIMENSION }
 
     /** One running simulation. */
     public static final class Session {
@@ -252,7 +248,7 @@ public final class Simulator {
         }
         int slot = freeSlot();
         BlockPos origin = new BlockPos(slot * SLOT_SPACING, ARENA_Y, 0);
-        SimArena.build(sim, origin, arena == null ? Arena.GRID : arena, sim.getRandom());
+        SimArena.build(sim, origin, arena == null ? Arena.FIELD : arena, sim.getRandom());
         List<SparringNinja> crew = new ArrayList<>();
         if (withCrew) {
             for (SparringNinja ninja : player.level().getEntitiesOfClass(SparringNinja.class, player.getBoundingBox().inflate(CREW_REACH),
@@ -260,7 +256,7 @@ public final class Simulator {
                 crew.add(ninja);
             }
         }
-        Session s = new Session(player.getUUID(), record, clampCount(count), level(levelIndex), arena == null ? Arena.GRID : arena, true,
+        Session s = new Session(player.getUUID(), record, clampCount(count), level(levelIndex), arena == null ? Arena.FIELD : arena, true,
                 sim, origin, slot, sim.getGameTime());
         snapshotStats(player, s);
         InnerWorlds.saveReturn(player);
@@ -287,7 +283,7 @@ public final class Simulator {
             return Result.BUSY;
         }
         ServerLevel level = player.serverLevel();
-        Session s = new Session(player.getUUID(), record, clampCount(count), level(levelIndex), Arena.GRID, false, level, origin, -1,
+        Session s = new Session(player.getUUID(), record, clampCount(count), level(levelIndex), Arena.FIELD, false, level, origin, -1,
                 level.getGameTime());
         snapshotStats(player, s);
         SESSIONS.put(player.getUUID(), s);
@@ -296,13 +292,12 @@ public final class Simulator {
     }
 
     private static void begin(ServerPlayer player, Session s) {
-        ScienceData.usedTech(player, "sim");
         ScienceData.add(player, "SimSessions", 1);
         player.setHealth(player.getMaxHealth());
         player.sendSystemMessage(Component.translatable("sim.noirm.start", s.record.name(), s.count, Math.round(s.strength * 100),
-                Component.translatable("sim.noirm.arena." + s.arena.key())).withStyle(ChatFormatting.AQUA));
-        player.sendSystemMessage(Component.translatable("sim.noirm.eject_hint").withStyle(ChatFormatting.DARK_AQUA));
-        player.level().playSound(null, player.blockPosition(), SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, 0.8f, 1.6f);
+                Component.translatable("sim.noirm.arena." + s.arena.key())).withStyle(ChatFormatting.GRAY));
+        player.sendSystemMessage(Component.translatable("sim.noirm.eject_hint").withStyle(ChatFormatting.DARK_GRAY));
+        player.level().playSound(null, player.blockPosition(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 1f, 0.5f);
         SciencePackets.sendSimState(player, s);
     }
 
@@ -387,22 +382,19 @@ public final class Simulator {
 
     private static void materialize(ServerLevel level, LivingEntity copy) {
         Vec3 feet = copy.position();
-        Vfx.spiral(level, feet, HOLO, 0.7f, 2.0f, 2.5f);
-        Vfx.burst(level, Vfx.glow(0x6FF4FF, 0x1A6CFF, 0.35f, 0.05f, 18), feet.add(0, 1, 0), 30, 0.5, 0.05);
-        level.playSound(null, copy.blockPosition(), SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.HOSTILE, 1f, 1.4f);
+        level.sendParticles(ParticleTypes.SQUID_INK, feet.x, feet.y + 0.9, feet.z, 40, 0.25, 0.55, 0.25, 0.03);
+        level.sendParticles(ParticleTypes.CLOUD, feet.x, feet.y + 0.1, feet.z, 14, 0.6, 0.05, 0.6, 0.02);
+        level.playSound(null, copy.blockPosition(), SoundEvents.SOUL_ESCAPE, SoundSource.HOSTILE, 2f, 0.7f);
     }
 
-    /** The hologram's colours (core, glow, shadow, flash). */
-    public static final Vfx.Palette HOLO = new Vfx.Palette(0xC8FFFF, 0x4FE8FF, 0x0A2A44, 0xFFFFFF);
-
-    /** A copy breaks apart into light. */
+    /** Someone remembered runs like wet ink, and is gone. */
     static void shatter(ServerLevel level, LivingEntity copy) {
         Vec3 c = copy.position().add(0, copy.getBbHeight() * 0.5, 0);
-        Vfx.burst(level, Vfx.shard(0x7FF6FF, 0.22f, 26), c, 60, 0.6, 0.35);
-        Vfx.burst(level, Vfx.glow(0xFFFFFF, 0x2A8CFF, 0.5f, 0.02f, 14), c, 24, 0.4, 0.12);
-        Vfx.shockwave(level, copy.position().add(0, 0.1, 0), HOLO, 3.0f);
-        level.playSound(null, copy.blockPosition(), SoundEvents.AMETHYST_CLUSTER_BREAK, SoundSource.HOSTILE, 1.2f, 0.7f);
-        level.playSound(null, copy.blockPosition(), SoundEvents.GLASS_BREAK, SoundSource.HOSTILE, 0.8f, 1.6f);
+        level.sendParticles(ParticleTypes.SQUID_INK, c.x, c.y, c.z, 70, 0.25, 0.5, 0.25, 0.06);
+        level.sendParticles(ParticleTypes.ASH, c.x, c.y, c.z, 60, 0.5, 0.7, 0.5, 0);
+        level.sendParticles(ParticleTypes.CHERRY_LEAVES, c.x, c.y + 0.5, c.z, 16, 0.6, 0.5, 0.6, 0.02);
+        level.playSound(null, copy.blockPosition(), SoundEvents.SOUL_ESCAPE, SoundSource.HOSTILE, 3f, 0.55f);
+        level.playSound(null, copy.blockPosition(), SoundEvents.SLIME_SQUISH, SoundSource.HOSTILE, 0.7f, 0.5f);
     }
 
     /** {@code copy} was beaten (it would have died): it breaks apart and the fight's XP is given. */
@@ -456,14 +448,14 @@ public final class Simulator {
         s.copies.clear();
         player.setHealth(player.getMaxHealth());
         player.clearFire();
-        player.level().playSound(null, player.blockPosition(), won ? SoundEvents.UI_TOAST_CHALLENGE_COMPLETE : SoundEvents.BEACON_DEACTIVATE,
+        player.level().playSound(null, player.blockPosition(), won ? SoundEvents.UI_TOAST_CHALLENGE_COMPLETE : SoundEvents.AMETHYST_BLOCK_RESONATE,
                 SoundSource.PLAYERS, 0.7f, won ? 1.2f : 0.8f);
         if (player instanceof ServerPlayer sp) {
             SciencePackets.sendSimState(sp, s);
         }
     }
 
-    /** Ends at once (no delay): back to the pod, results shown. */
+    /** Ends at once (no delay): awake again, results shown. */
     public static void finish(Player player) {
         Session s = SESSIONS.remove(player.getUUID());
         if (s == null) {
@@ -683,7 +675,7 @@ public final class Simulator {
             if (!s.over) {
                 s.why = "left";
             }
-            finish(player); // back to the pod before the save
+            finish(player); // awake before the save
         }
     }
 
@@ -705,7 +697,7 @@ public final class Simulator {
         }
         LAST_RECORDED.put(player.getUUID(), foe.getUUID());
         if (SimRecords.record(player, ninja, "fought") && player instanceof ServerPlayer sp && SimRecords.list(sp).size() <= 3) {
-            sp.sendSystemMessage(Component.translatable("sim.noirm.recorded_first", ninja.getDisplayName()).withStyle(ChatFormatting.DARK_AQUA));
+            sp.sendSystemMessage(Component.translatable("sim.noirm.recorded_first", ninja.getDisplayName()).withStyle(ChatFormatting.GRAY));
         }
     }
 

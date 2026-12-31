@@ -67,14 +67,15 @@ public final class MasterPackets {
 
     /** Everything the master screen shows. {@code sparBlocker} is empty if you can spar now. */
     public record Info(int entityId, String nameKey, String greetingKey, String styleKey, boolean passed, boolean styleGranted,
-                       int hits, int postureBreaks, int seconds, Component sparBlocker, List<LessonRow> lessons, List<Component> apprentice) {
+                       int hits, int postureBreaks, int seconds, Component sparBlocker, List<LessonRow> lessons, List<Component> apprentice,
+                       int days, int aDay, int on) {
         public static Info of(ServerPlayer player, MasterNinja master) {
             MasterDefinition def = master.definition();
             ShinobiData data = ShinobiCapability.get(player).orElse(null);
             ResourceLocation id = master.masterId();
             if (def == null || data == null || id == null) {
                 return new Info(master.getId(), "entity.noirm.master", "", "", false, false, 0, 0, 0,
-                        Component.translatable("screen.noirm.master.why.unknown"), List.of(), List.of());
+                        Component.translatable("screen.noirm.master.why.unknown"), List.of(), List.of(), 0, 0, -1);
             }
             List<LessonRow> rows = new ArrayList<>();
             for (MasterDefinition.Lesson lesson : def.lessons()) {
@@ -87,11 +88,14 @@ public final class MasterPackets {
                         blocker == null ? Component.empty() : blocker, needs(def, lesson), lesson.ryo(), lesson.isService()));
             }
             Component blocker = MasterSystem.sparBlocker(player, master);
+            var p = com.noirm.workout.Programme.get(id.getPath());
+            var going = data.body().programme();
             String style = def.style().map(StyleSystem::translationKey).orElse("");
             return new Info(master.getId(), def.name(), def.greeting(), style, data.masters().passed(id.toString()),
                     def.style().map(s -> data.masters().hasStyle(s.toString())).orElse(false),
                     def.test().hits(), def.test().postureBreaks(), def.test().seconds(),
-                    blocker == null ? Component.empty() : blocker, rows, Apprentices.status(player, data, id, def));
+                    blocker == null ? Component.empty() : blocker, rows, Apprentices.status(player, data, id, def),
+                    p == null ? 0 : p.days(), p == null ? 0 : p.aDay(), going.id.isEmpty() ? -1 : going.id.equals(id.getPath()) ? going.day : -2);
         }
 
         /** "200 ryo · after Gate of Opening · a trial (3 steps)", or "Pass the test". */
@@ -133,12 +137,15 @@ public final class MasterPackets {
             buf.writeComponent(sparBlocker);
             buf.writeCollection(lessons, (b, row) -> row.encode(b));
             buf.writeCollection(apprentice, FriendlyByteBuf::writeComponent);
+            buf.writeVarInt(days);
+            buf.writeVarInt(aDay);
+            buf.writeInt(on);
         }
 
         public static Info decode(FriendlyByteBuf buf) {
             return new Info(buf.readVarInt(), buf.readUtf(128), buf.readUtf(128), buf.readUtf(128), buf.readBoolean(), buf.readBoolean(),
                     buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readComponent(), buf.readList(LessonRow::decode),
-                    buf.readList(FriendlyByteBuf::readComponent));
+                    buf.readList(FriendlyByteBuf::readComponent), buf.readVarInt(), buf.readVarInt(), buf.readInt());
         }
 
         public void handle(Supplier<NetworkEvent.Context> context) {
@@ -147,7 +154,7 @@ public final class MasterPackets {
         }
     }
 
-    public enum Action { SPAR, LEARN }
+    public enum Action { SPAR, LEARN, PROGRAMME }
 
     /** The Handbook's "Masters" pages for this player ({@link Apprentices#journal}), sent when they open the Handbook. */
     public record Journal(List<Component> lines) {
@@ -195,6 +202,7 @@ public final class MasterPackets {
                     }
                 }
                 case LEARN -> MasterSystem.learn(player, master.masterId(), arg);
+                case PROGRAMME -> com.noirm.workout.Programme.begin(player, master.masterId().getPath());
             }
             open(player, master); // refresh the screen
         }

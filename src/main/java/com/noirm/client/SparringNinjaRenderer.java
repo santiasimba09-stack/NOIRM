@@ -43,6 +43,7 @@ public class SparringNinjaRenderer extends HumanoidMobRenderer<SparringNinja, Pl
         layers.removeIf(layer -> layer.getClass() == net.minecraft.client.renderer.entity.layers.ItemInHandLayer.class);
         addLayer(new com.noirm.client.wear.Drawing.HandLayer<>(this, context.getItemInHandRenderer())); // (a weapon is in the hand only once it is drawn)
         addLayer(new com.noirm.client.wear.CarryLayer<>(this)); // weapons on the back and hips
+        addLayer(new com.noirm.client.workout.LoadLayer<>(this)); // what they are lifting (docs/WAVE_TRAINING.md)
         addLayer(new DrapeLayer<>(this)); // capes, robe skirts, collars, hoods, hats in 3D (gear/Drapes)
         addLayer(new HairLayer<>(this)); // 3D hair from their look
         addLayer(new com.noirm.client.rinnegan.SixLayer<>(this, false)); // and the black rods that hold them up
@@ -54,8 +55,8 @@ public class SparringNinjaRenderer extends HumanoidMobRenderer<SparringNinja, Pl
     }
 
     /**
-     * A figure in someone's mind is drawn in its form's look over rippling water (client/mind/MindFigures); a simulator
-     * copy as a hologram, full bright, over a projector ring (client/science/Hologram).
+     * A figure in someone's mind is drawn in its form's look over rippling water (client/mind/MindFigures); someone
+     * remembered in a dream as they were, with ink running off them (client/science/DreamInk).
      */
     @Override
     public void render(SparringNinja ninja, float yaw, float partialTick, PoseStack poseStack, MultiBufferSource buffers, int light) {
@@ -66,9 +67,7 @@ public class SparringNinjaRenderer extends HumanoidMobRenderer<SparringNinja, Pl
             return;
         }
         if (ninja.isSimCopy()) {
-            com.noirm.client.science.Hologram.projector(ninja, partialTick, poseStack, buffers);
-            super.render(ninja, yaw, partialTick, poseStack, com.noirm.client.science.Hologram.buffers(buffers), LightTexture.FULL_BRIGHT);
-            return;
+            com.noirm.client.science.DreamInk.trails(ninja);
         }
         super.render(ninja, yaw, partialTick, poseStack, buffers, light);
     }

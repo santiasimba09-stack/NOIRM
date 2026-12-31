@@ -1,0 +1,7 @@
+{
+  "type": "noirm:wild_training",
+  "biomes": "#noirm:has_structure/wild_training",
+  "step": "surface_structures",
+  "terrain_adaptation": "beard_thin",
+  "spawn_overrides": {}
+}

@@ -47,7 +47,7 @@ public final class ImpactFrame {
 
     /** Starts a frame centred on {@code where} (world space) in {@code colour}; false if off or too soon. */
     public static boolean trigger(Vec3 where, int colour) {
-        if (!FeelSettings.flashes()) {
+        if (!FeelSettings.frames()) {
             return false;
         }
         long now = System.currentTimeMillis();

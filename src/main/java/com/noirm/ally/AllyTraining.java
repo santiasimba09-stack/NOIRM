@@ -47,6 +47,13 @@ public final class AllyTraining {
         }
     }
 
+    /** A repetition of a crew's drill (workout/NinjaDrills). */
+    public static void onDrill(SparringNinja ninja) {
+        if (grows(ninja)) {
+            drill(ninja, ninja.getRandom().nextBoolean() ? Stat.TAIJUTSU : Stat.SPEED, HIT_XP * 0.6f);
+        }
+    }
+
     public static void onDamageTaken(SparringNinja ninja, Entity attacker, float amount) {
         if (grows(ninja) && attacker != null && amount > 0) {
             grant(ninja, Stat.VITALITY, amount * VITALITY_XP_PER_DAMAGE / com.noirm.health.HealthCurve.ratio(ninja)); // per point of the old bar

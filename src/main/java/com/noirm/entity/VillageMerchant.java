@@ -59,8 +59,10 @@ public class VillageMerchant extends AbstractVillager implements com.noirm.wear.
     public static final int SHOP_GENERAL = 0, SHOP_RAMEN = 1, SHOP_WEAPONS = 2, SHOP_SCROLLS = 3, SHOP_FLOWERS = 4, SHOP_TEAHOUSE = 5;
     /** The masked dealer of the black market: DNA samples (docs/WAVE_DNA.md, dna/BlackMarket). Never planned in a village. */
     public static final int SHOP_BLACK_MARKET = 6;
+    /** The owner of a training ground's hall. */
+    public static final int SHOP_GYM = 7;
     private static final String[] SHOP_KEYS = {"merchant", "ramen_chef", "weaponsmith", "scroll_seller", "florist", "teahouse_keeper",
-            "black_market_dealer"};
+            "black_market_dealer", "hall_owner"};
     /** How many things each kind of person can say (lang keys {@code villager.noirm.line.<kind>.<n>}). */
     private static final int ADULT_LINES = 10, CHILD_LINES = 6, CHIEF_LINES = 4;
 
@@ -196,6 +198,7 @@ public class VillageMerchant extends AbstractVillager implements com.noirm.wear.
         if (tickCount % 40 == 0) {
             followSchedule();
         }
+        com.noirm.workout.GymHall.tick(this);
         if (chatTicks > 0) {
             chatTicks--;
         }
@@ -437,6 +440,10 @@ public class VillageMerchant extends AbstractVillager implements com.noirm.wear.
                 offers.add(sell(1, new ItemStack(NoirmItems.RAMEN.get(), 2), 16));
                 offers.add(buy(new ItemStack(Items.SUGAR, 16)));
                 offers.add(buy(new ItemStack(Items.SWEET_BERRIES, 20)));
+            }
+            case SHOP_GYM -> {
+                offers.add(sell(1, new ItemStack(Items.COOKED_BEEF, 2), 16));
+                offers.add(sell(1, new ItemStack(Items.WHITE_WOOL, 2), 8)); // towels, he says
             }
             case SHOP_BLACK_MARKET -> {
                 offers.add(sell(3, new ItemStack(com.noirm.dna.DnaRegistry.SAMPLE_KIT.get()), 4));

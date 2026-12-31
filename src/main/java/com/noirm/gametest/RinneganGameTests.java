@@ -211,9 +211,12 @@ public final class RinneganGameTests {
         helper.assertTrue(landing(plain, 40f) == 1f, "and nobody else is spared");
         RinneArts.push(player, 0.2f, 0.4f);
         helper.assertTrue(player.hasEffect(net.minecraft.world.effect.MobEffects.SLOW_FALLING), "a great push lets its caster down slowly, whoever they are");
-        heal(helper, 24);
-        TestKit.clearStrays(helper, 14);
-        helper.succeed();
+        player.discard();
+        helper.runAfterDelay(70, () -> { // (the wave still walks: ended at once, it staggers the fighters of the next test)
+            heal(helper, 24);
+            TestKit.clearStrays(helper, 14);
+            helper.succeed();
+        });
     }
 
     private static float landing(ServerPlayer player, float blocks) {
@@ -373,6 +376,38 @@ public final class RinneganGameTests {
                     "and leaves nothing hanging: " + left(helper, heart));
             com.noirm.config.NoirmConfig.GREAT_SCARS_HEAL.reset();
             heal(helper, 120);
+        });
+    }
+
+    /** Called over the tip of a rock, where all the land round it lies far lower, it is as whole as over a meadow. */
+    @GameTest(template = "empty", batch = "noirm_rinne_moon_peak", timeoutTicks = 420)
+    public static void aMoonOverAPeakIsWholeToo(GameTestHelper helper) {
+        TestKit.floor(helper);
+        ServerPlayer player = ringed(helper, RinneData.Eyes.BOTH, "senju");
+        com.noirm.config.NoirmConfig.GREAT_SCARS_HEAL.override(true);
+        net.minecraft.server.level.ServerLevel level = helper.getLevel();
+        BlockPos at = helper.absolutePos(new BlockPos(1, 1, 1));
+        BlockPos foot = level.getHeightmapPos(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, at);
+        for (int i = 0; i < 24; i++) {
+            level.setBlockAndUpdate(foot.above(i), Blocks.STONE.defaultBlockState());
+        }
+        LittleMoon moon = LittleMoon.call(player, helper.absoluteVec(new Vec3(1.5, 1, 1.5)), 0.4f);
+        BlockPos heart = BlockPos.containing(moon.to());
+        long[] solid = {0};
+        helper.onEachTick(() -> {
+            if (solid[0] == 0 && moon.phase() == LittleMoon.Phase.WHOLE) {
+                solid[0] = BlockPos.betweenClosedStream(heart.offset(-11, -11, -11), heart.offset(11, 11, 11)).filter(p -> !level.getBlockState(p).isAir()).count();
+                moon.bringDown(moon.to().subtract(0, 40, 0));
+            }
+        });
+        helper.succeedWhen(() -> {
+            helper.assertTrue(solid[0] > 0 && moon.isRemoved(), "still " + moon.phase());
+            com.noirm.config.NoirmConfig.GREAT_SCARS_HEAL.reset();
+            heal(helper, 400);
+            for (int i = 0; i < 24; i++) {
+                level.setBlockAndUpdate(foot.above(i), Blocks.AIR.defaultBlockState());
+            }
+            helper.assertTrue(solid[0] > 1200, "real ground, from round the foot of the rock too: " + solid[0]);
         });
     }
 

@@ -1,6 +1,6 @@
 # Project status
 
-_Last updated: 2026-12-31 · 0.65.0 (clothes and weapons) · protocol 79 · a short dashboard: history lives in
+_Last updated: 2026-12-31 · 0.66.0 (real training) · protocol 80 · a short dashboard: history lives in
 
 [`status/history.md`](status/history.md) and [`CHANGELOG.md`](CHANGELOG.md)._
 
@@ -17,8 +17,10 @@ Inuzuka hound) on top of NOIRM APX 0.1 (= v0.18.0, the baseline). Details: [`CHA
 
 ## In progress
 
+- **Real training** (2026-12-31, v0.66.0, PR 69): the owner's 168 answers in one release. [`WAVE_TRAINING.md`](WAVE_TRAINING.md). **Waits for the owner's playtest.** Next: jutsu
+  looks and effects, the Rinnegan's third round, the tailed beasts, Strong Fist, the Tenseigan. Later: the tailor, the deadly forest, students of your own.
 - **Clothes and weapons** (2026-12-31, v0.65.0, PR 67): the owner's 145 answers in one release. [`WAVE_WARDROBE.md`](WAVE_WARDROBE.md). **Waits for the owner's
-  playtest.** Left for later: the tailor. Next: the training wave (bare fists are now much weaker than steel), jutsu looks, the Rinnegan's third round, the tailed beasts.
+  playtest.** Left for later: the tailor.
 - **Senrigan** (asked 2026-12-29, both question rounds answered): three releases. **1 is out as v0.61.0** (PR 63): speed, fights that stay above ground, ninja running, `/noirm speed`:
   [`WAVE_SENRIGAN_1.md`](WAVE_SENRIGAN_1.md). **2 is v0.62.0** (PR 64): the new land, a second jar: [`WAVE_SENRIGAN_2.md`](WAVE_SENRIGAN_2.md). **Both wait for the owner's playtest.**
   Between them, v0.63.0: the creator's additions they asked for (family and house, friend who becomes the rival, stance and run, chakra look): [`WAVE_ROOTS.md`](WAVE_ROOTS.md). **3 is v0.64.0**: the far view, 16 km, with ideas from

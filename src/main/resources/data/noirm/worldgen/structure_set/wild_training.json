@@ -1,0 +1,18 @@
+{
+  "structures": [
+    {
+      "structure": "noirm:wild_training",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 44,
+    "separation": 20,
+    "salt": 558120937,
+    "exclusion_zone": {
+      "other_set": "noirm:hidden_villages",
+      "chunk_count": 12
+    }
+  }
+}

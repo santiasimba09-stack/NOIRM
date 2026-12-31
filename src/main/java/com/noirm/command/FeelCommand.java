@@ -46,6 +46,8 @@ public final class FeelCommand {
                         .executes(ctx -> client(ctx.getSource(), "shake", String.valueOf(IntegerArgumentType.getInteger(ctx, "percent"))))))
                 .then(Commands.literal("flash").then(Commands.argument("on", BoolArgumentType.bool())
                         .executes(ctx -> client(ctx.getSource(), "flash", String.valueOf(BoolArgumentType.getBool(ctx, "on"))))))
+                .then(Commands.literal("frames").then(Commands.argument("on", BoolArgumentType.bool())
+                        .executes(ctx -> client(ctx.getSource(), "frames", String.valueOf(BoolArgumentType.getBool(ctx, "on"))))))
                 .then(Commands.literal("moments").then(Commands.argument("level", StringArgumentType.word())
                         .suggests((ctx, b) -> SharedSuggestionProvider.suggest(Arrays.stream(FeelSettings.Moments.values())
                                 .map(m -> m.name().toLowerCase(Locale.ROOT)), b))

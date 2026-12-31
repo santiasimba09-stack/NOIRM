@@ -505,7 +505,7 @@ public final class FlowSystem {
 
     /** Ticks mastery cuts off {@code move}'s recovery (one per two levels; the wind-up never changes, to keep the look). */
     public static int recoveryCut(LivingEntity entity, ResourceLocation moveId, CombatMove move) {
-        return move.flow().isEmpty() ? 0 : mastery(entity, moveId) / 2;
+        return Math.max(StyleSkill.recoveryCut(entity), move.flow().isEmpty() ? 0 : mastery(entity, moveId) / 2);
     }
 
     // ---------------------------------------------------------------- events
@@ -514,6 +514,9 @@ public final class FlowSystem {
     static void onHitLanded(LivingEntity attacker, CombatState attackerState, LivingEntity target, CombatState targetState,
                             ResourceLocation moveId, CombatMove move, boolean guarded) {
         long now = attacker.level().getGameTime();
+        if (attacker instanceof Player player && !guarded && attackerState.firstContact(target) && worthMastering(target)) {
+            StyleSkill.practise(player, CombatSystem.styleFor(player), 1f);
+        }
         FlowStyle own = flowOf(attacker);
         // flow mastery is for the style's own moves; a borrowed move (Garou's Mimic) trains by its own practice count
         boolean firstPalm = attackerState.firstContact(target); // a many-palm move counts once, on its first contact

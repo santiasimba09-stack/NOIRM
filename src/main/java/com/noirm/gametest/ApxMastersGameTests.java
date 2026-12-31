@@ -373,6 +373,9 @@ public final class ApxMastersGameTests {
         helper.assertTrue(data.guide().step() == 3, "board used: next, the apothecary");
         data.pills().addSwallowed(); // a first pill (or a first brew) ticks it off
         FirstSteps.tick(player, data, 1080);
+        helper.assertTrue(data.guide().step() == 4, "a pill: next, training");
+        com.noirm.workout.Gains.work(player, "strength", 3f);
+        FirstSteps.tick(player, data, 1100);
         helper.assertTrue(data.guide().step() == FirstSteps.Step.values().length, "all done");
         // Skippable: with the tips off, nothing more is said.
         data.guide().reset();
@@ -411,7 +414,7 @@ public final class ApxMastersGameTests {
                 }
             }
             for (String key : List.of("combat_mode", "light", "heavy", "guard", "dodge", "lock_on", "grab", "style", "jutsu", "jutsu_screen",
-                    "meditate", "crew", "eyes", "cloak")) {
+                    "meditate", "crew", "eyes", "cloak", "train", "drop_weights")) {
                 helper.assertTrue(json.has("handbook.noirm.key." + key), lang + " names the control " + key);
             }
             for (var id : List.of(SCHOLAR, MEDIC)) {

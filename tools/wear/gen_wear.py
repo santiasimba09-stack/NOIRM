@@ -11,6 +11,7 @@ import clothes  # noqa: E402,F401
 import armour  # noqa: E402,F401
 import heads  # noqa: E402,F401
 import special  # noqa: E402,F401
+import training  # noqa: E402,F401
 import gear_looks  # noqa: E402
 from wear_kit import write_all  # noqa: E402
 

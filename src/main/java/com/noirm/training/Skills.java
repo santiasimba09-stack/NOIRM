@@ -187,7 +187,9 @@ public final class Skills {
 
     /** {@code ticks} of seals with these hands. */
     public static int sealTicks(LivingEntity caster, int ticks) {
-        return ticks <= 0 ? ticks : Math.max(1, Math.round(ticks * (1f - above(of(caster, Skill.SEALS), SEAL_SPEED, SEAL_SPEED_MAX))));
+        com.noirm.workout.Body body = caster instanceof net.minecraft.world.entity.player.Player p ? com.noirm.workout.Body.of(p) : null;
+        float read = body != null && com.noirm.workout.Books.read(body, "seals") ? 0.92f : 1f;
+        return ticks <= 0 ? ticks : Math.max(1, Math.round(ticks * read * (1f - above(of(caster, Skill.SEALS), SEAL_SPEED, SEAL_SPEED_MAX))));
     }
 
     /** The hand seals {@code def}'s rank asks for before one hand is enough. */
@@ -221,7 +223,12 @@ public final class Skills {
             float total = skills.xp(skill) + xp * (skill == Skill.INTELLIGENCE ? 1f : learning(data))
                     * com.noirm.traits.Perks.statXpMultiplier(data, skill.key(), value);
             boolean up = false;
+            com.noirm.workout.Walls.Of wall = skill == Skill.STRENGTH ? com.noirm.workout.Walls.Of.STRENGTH : skill == Skill.STAMINA ? com.noirm.workout.Walls.Of.STAMINA : null;
             while (total >= TrainingSystem.xpToNext(value) && value < ShinobiData.MAX_STAT) {
+                if (wall != null && com.noirm.workout.Walls.stops(player, wall, value + 1f)) {
+                    total = Math.min(total, TrainingSystem.xpToNext(value)); // before the wall
+                    break;
+                }
                 total -= TrainingSystem.xpToNext(value);
                 value = Math.min(ShinobiData.MAX_STAT, (float) Math.floor(value) + 1f);
                 up = true;
@@ -237,11 +244,9 @@ public final class Skills {
         });
     }
 
-    /** A drill: only teaches below {@link TrainingSystem#DRILL_CAP}. */
+    /** A drill: teaches all it can below {@link TrainingSystem#DRILL_CAP}, less and less above. */
     public static void drill(Player player, Skill skill, float base) {
-        if (of(player, skill) < TrainingSystem.DRILL_CAP) {
-            grant(player, skill, base);
-        }
+        grant(player, skill, base * TrainingSystem.alone(of(player, skill)));
     }
 
     /** In a fight as much as the foe teaches, alone a drill. */

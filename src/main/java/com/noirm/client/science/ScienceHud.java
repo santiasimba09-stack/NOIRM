@@ -1,6 +1,10 @@
 package com.noirm.client.science;
 
 import com.noirm.Noirm;
+import com.noirm.client.ui.HudKit;
+import com.noirm.client.ui.Skin;
+import com.noirm.client.ui.Theme;
+import com.noirm.client.workout.GymHud;
 import com.noirm.science.SciencePackets;
 import com.noirm.science.Simulator;
 import net.minecraft.client.Minecraft;
@@ -15,20 +19,15 @@ import net.minecraftforge.client.gui.overlay.ForgeGui;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
+import java.util.List;
 import java.util.Locale;
 
-/**
- * The science HUDs (docs/WAVE_SCIENCE.md): the simulation's (record name, timer, copies left as diamonds, the 3-2-1
- * countdown, a frame of light, a glitch when a copy breaks, the eject bar, the end banner), the results card after a
- * run (what each stat learned), the reflex trainer's round, the chakra press's dial and the data rush.
- */
+/** On the screen while somebody dreams of a fight (0.66.0): who it is and who still stands, a brushed count before it begins, how it ended, and what it taught. */
 public final class ScienceHud {
-    /** How long the results card stays up. */
-    public static final int RESULT_TICKS = 20 * 12;
+    /** How long the last card stays up. */
+    public static final int RESULT_TICKS = 20 * 10;
 
     private ScienceHud() {}
-
-    // ---------------------------------------------------------------- the simulation
 
     static void renderSim(ForgeGui gui, GuiGraphics g, float partialTick, int width, int height) {
         Minecraft mc = gui.getMinecraft();
@@ -38,74 +37,46 @@ public final class ScienceHud {
         }
         Font font = mc.font;
         float age = ScienceClient.simAge() + partialTick;
-        float t = ScienceClient.now() + partialTick;
-        HoloUi.screenFrame(g, width, height, t, 1f);
-        // Glitch after a copy breaks: shifted bars and a tint.
-        float glitch = Math.max(0f, 1f - ScienceClient.sinceGlitch() / 10f);
-        if (glitch > 0) {
-            for (int i = 0; i < 6; i++) {
-                int y = (int) ((Mth.sin(t * 13 + i * 7) * 0.5f + 0.5f) * height);
-                g.fill(0, y, width, y + 2 + i % 3, HoloUi.alpha(i % 2 == 0 ? HoloUi.CYAN : HoloUi.PINK, glitch * 0.3f));
-            }
-        }
-        // Top centre: name, timer, copies.
         int cx = width / 2;
-        int top = 6;
-        String name = s.name().getString();
-        g.fill(cx - 80, top - 2, cx + 80, top + 30, 0x80051424);
-        HoloUi.brackets(g, cx - 80, top - 2, 160, 32, HoloUi.CYAN, 4);
-        HoloUi.glowText(g, font, name, cx - font.width(name) / 2, top + 1, HoloUi.WHITE);
-        int left = Math.max(0, s.left() - (s.countdown() > 0 || s.over() ? 0 : (int) age));
-        String time = Simulator.formatTime(left);
-        g.drawString(font, time, cx - font.width(time) / 2, top + 12, left < 20 * 30 ? HoloUi.PINK : HoloUi.CYAN, false);
+        // who, and a stroke for each of them that still stands
+        String name = Paper.who(s.name().getString());
+        HudKit.text(g, font, name, cx - font.width(name) / 2, 8, Theme.TEXT, 1f);
         for (int i = 0; i < s.count(); i++) {
-            float x = cx - (s.count() - 1) * 6 + i * 12;
-            boolean alive = i < s.copiesLeft() || s.countdown() > 0;
-            HoloUi.diamond(g, x, top + 25, 3.5f, alive ? HoloUi.CYAN : HoloUi.alpha(HoloUi.CYAN_DIM, 0.5f));
+            boolean up = i < s.copiesLeft() || s.countdown() > 0;
+            Skin.stroke(g, cx - s.count() * 11 + i * 22 + 1, 20, 20, 4, up ? Theme.TEXT : 0xFF7A241C, up ? 0.95f : 0.6f);
         }
-        Component meta = Component.translatable("hud.noirm.sim.meta", Component.translatable("sim.noirm.arena." + s.arena()), s.strength());
-        g.pose().pushPose();
-        g.pose().translate(cx + 84, top + 2, 0);
-        g.pose().scale(0.7f, 0.7f, 1f);
-        g.drawString(font, meta, 0, 0, HoloUi.CYAN_DIM, false);
-        g.pose().popPose();
-
-        // The countdown.
+        int left = Math.max(0, s.left() - (s.countdown() > 0 || s.over() ? 0 : (int) age));
+        if (left < 20 * 60 && s.countdown() <= 0) { // the last minute of the night
+            String time = Simulator.formatTime(left);
+            HudKit.text(g, font, time, cx - font.width(time) / 2, 28, 0xFFC96A5C, 1f);
+        }
+        // three, two, one
         int countdown = (int) Math.max(0, s.countdown() - age);
-        if (countdown > 0 || (s.countdown() > 0 && countdown == 0 && age - s.countdown() < 12)) {
+        if (countdown > 0) {
             int n = (countdown + 19) / 20;
             float within = 1f - (countdown % 20) / 20f;
-            String text = n > 0 ? String.valueOf(n) : Component.translatable("hud.noirm.sim.fight").getString().toUpperCase(Locale.ROOT);
-            float scale = 5f - within * 1.5f;
-            int color = HoloUi.alpha(n > 0 ? HoloUi.CYAN : HoloUi.WHITE, 1f - within * 0.6f);
-            HoloUi.arc(g, cx, height / 2f - 30, 26 + within * 12, -Mth.HALF_PI, -Mth.HALF_PI + Mth.TWO_PI * (1 - within), 2f, HoloUi.alpha(HoloUi.CYAN, 0.7f));
-            HoloUi.bigText(g, font, text, cx, height / 2f - 30, scale, color);
+            GymHud.number(g, n, cx, height * 0.36f, 46f * (1.25f - 0.25f * Math.min(1f, within * 4f)), Theme.TEXT, Math.min(1f, (1f - within) * 2.5f));
         }
-
-        // The eject bar (holding sneak).
-        if (s.eject() > 0 && !s.over()) {
+        if (s.eject() > 0 && !s.over()) { // waking up
             float f = s.eject() / (float) Simulator.EJECT_TICKS;
-            int w = 120;
-            int y = height / 2 + 30;
-            Component eject = Component.translatable("hud.noirm.sim.ejecting");
-            g.drawString(font, eject, cx - font.width(eject) / 2, y - 11, HoloUi.PINK, false);
-            HoloUi.bar(g, cx - w / 2, y, w, 4, f, HoloUi.PINK, t);
+            g.fill(0, 0, width, height, Theme.alpha(0xFFE8E2D4, f * f * 0.8f));
+            Component wake = Component.translatable("hud.noirm.sim.ejecting");
+            HudKit.text(g, font, wake, cx - font.width(wake) / 2, height / 2 + 24, Theme.TEXT, 1f);
         }
-
-        // The end banner.
         if (s.over()) {
-            String banner = Component.translatable(s.won() ? "hud.noirm.sim.complete" : "hud.noirm.sim.fallen." + s.why()).getString()
-                    .toUpperCase(Locale.ROOT);
-            float in = HoloUi.ease(age, 0, 10);
-            int y = height / 2 - 40;
-            g.fill(0, y - 14, width, y + 14, HoloUi.alpha(0xFF020A14, 0.7f * in));
-            g.fill(0, y - 14, width, y - 13, HoloUi.alpha(s.won() ? HoloUi.CYAN : HoloUi.PINK, in));
-            g.fill(0, y + 13, width, y + 14, HoloUi.alpha(s.won() ? HoloUi.CYAN : HoloUi.PINK, in));
-            HoloUi.bigText(g, font, HoloUi.decode(banner, in * 1.3f, 21), cx, y, 2.2f, s.won() ? HoloUi.CYAN : HoloUi.PINK);
+            float in = Mth.clamp(age / 8f, 0f, 1f);
+            String how = Component.translatable(s.won() ? "hud.noirm.sim.complete" : "hud.noirm.sim.fallen." + (s.why().isEmpty() ? "left" : s.why())).getString();
+            int y = Math.round(height * 0.36f), w = Math.max(150, font.width(how) * 2 + 60);
+            Skin.stroke(g, cx - Math.round(w / 2f * in), y - 15, Math.round(w * in), 30, s.won() ? 0xFF14121A : 0xFF4A1512, 0.9f);
+            g.pose().pushPose();
+            g.pose().translate(cx, y - 7, 0);
+            g.pose().scale(2f, 2f, 1f);
+            g.drawString(font, how, -font.width(how) / 2, 0, Theme.alpha(s.won() ? 0xFFF0E8D8 : 0xFFE7B9AE, Math.max(0.05f, in)), false);
+            g.pose().popPose();
         }
     }
 
-    // ---------------------------------------------------------------- the results card
+    // ---------------------------------------------------------------- what it taught
 
     static void renderResult(ForgeGui gui, GuiGraphics g, float partialTick, int width, int height) {
         Minecraft mc = gui.getMinecraft();
@@ -113,93 +84,43 @@ public final class ScienceHud {
         if (r == null || mc.options.hideGui) {
             return;
         }
-        float age = ScienceClient.resultAge() + partialTick;
+        float age = ScienceClient.resultAge() + partialTick - DreamVeil.TICKS * 0.6f;
+        if (age < 0) {
+            return;
+        }
         if (age > RESULT_TICKS) {
             ScienceClient.dismissResult();
             return;
         }
-        float fade = age > RESULT_TICKS - 20 ? (RESULT_TICKS - age) / 20f : 1f;
-        Font font = mc.font;
-        int shown = 0;
-        for (SciencePackets.Gain gain : r.gains()) {
-            if (gain.xp() > 0.05f || gain.points() > 0) {
-                shown++;
-            }
-        }
-        int w = 170, h = 52 + Math.max(1, shown) * 11;
-        int x = width - w - 10, y = height / 2 - h / 2;
-        g.pose().pushPose();
-        g.pose().translate((1 - HoloUi.ease(age, 0, 12)) * 60, 0, 0);
-        HoloUi.panel(g, x, y, w, h, age, Math.min(1f, age / 10f) * fade);
-        if (age > 8) {
-            int titleColor = HoloUi.alpha(r.won() ? HoloUi.CYAN : HoloUi.PINK, fade);
-            boolean ejected = "eject".equals(r.why()) || "left".equals(r.why()) || r.why().isEmpty();
-            String title = Component.translatable(r.won() ? "hud.noirm.sim.result.won" : ejected ? "hud.noirm.sim.result.eject"
-                    : "hud.noirm.sim.result.lost").getString().toUpperCase(Locale.ROOT);
-            HoloUi.glowText(g, font, HoloUi.decode(title, HoloUi.ease(age, 8, 12) * 1.3f, 4), x + 6, y + 5, titleColor);
-            g.drawString(font, font.plainSubstrByWidth(r.name().getString(), w - 12), x + 6, y + 16, HoloUi.alpha(HoloUi.WHITE, fade), false);
-            Component line = Component.translatable("hud.noirm.sim.result.line", r.beaten(), r.count(), Simulator.formatTime(r.ticks()));
-            g.drawString(font, line, x + 6, y + 27, HoloUi.alpha(HoloUi.CYAN_DIM, fade), false);
-            if (r.best()) {
-                Component best = Component.translatable("hud.noirm.sim.result.best");
-                HoloUi.chip(g, font, best, x + w - 10 - font.width(best), y + 26, HoloUi.alpha(HoloUi.GOLD, fade));
-            }
-            int ly = y + 40;
-            int i = 0;
-            if (shown == 0) {
-                g.drawString(font, Component.translatable("hud.noirm.sim.result.nothing"), x + 6, ly, HoloUi.alpha(HoloUi.CYAN_DIM, fade), false);
-            }
-            for (SciencePackets.Gain gain : r.gains()) {
-                if (gain.xp() <= 0.05f && gain.points() <= 0) {
-                    continue;
-                }
-                float in = HoloUi.ease(age, 14 + i * 4, 8) * fade;
-                String stat = Component.translatable("stat.noirm." + gain.key().toLowerCase(Locale.ROOT)).getString();
-                g.drawString(font, stat, x + 8, ly, HoloUi.alpha(HoloUi.WHITE, in), false);
-                String xp = "+" + String.format(Locale.ROOT, "%.1f", gain.xp() * Math.min(1f, (age - 14 - i * 4) / 16f)) + " XP";
-                g.drawString(font, xp, x + 92, ly, HoloUi.alpha(HoloUi.CYAN, in), false);
-                if (gain.points() > 0) {
-                    g.drawString(font, "+" + gain.points(), x + w - 34, ly, HoloUi.alpha(HoloUi.GOLD, in), false);
-                }
-                if (gain.capped()) {
-                    g.drawString(font, "■", x + w - 12, ly, HoloUi.alpha(HoloUi.AMBER, in), false);
-                }
-                ly += 11;
-                i++;
-            }
-        }
-        g.pose().popPose();
-    }
-
-    // ---------------------------------------------------------------- the reflex trainer
-
-    static void renderReflex(ForgeGui gui, GuiGraphics g, float partialTick, int width, int height) {
-        Minecraft mc = gui.getMinecraft();
-        SciencePackets.ReflexState s = ScienceClient.reflexState();
-        if (s == null || mc.options.hideGui) {
+        float a = Math.min(Mth.clamp(age / 8f, 0f, 1f), Mth.clamp((RESULT_TICKS - age) / 20f, 0f, 1f));
+        if (a < 0.05f) {
             return;
         }
         Font font = mc.font;
-        float t = ScienceClient.now() + partialTick;
-        int left = Math.max(0, s.left() - (int) ScienceClient.reflexAge());
-        int cx = width / 2, y = 8;
-        g.fill(cx - 70, y - 2, cx + 70, y + 30, 0x80051424);
-        HoloUi.brackets(g, cx - 70, y - 2, 140, 32, HoloUi.CYAN, 4);
-        Component title = Component.translatable("hud.noirm.reflex.title");
-        g.drawString(font, title, cx - 66, y + 1, HoloUi.CYAN, false);
-        String time = Simulator.formatTime(left);
-        g.drawString(font, time, cx + 66 - font.width(time), y + 1, left < 200 ? HoloUi.PINK : HoloUi.WHITE, false);
-        HoloUi.bar(g, cx - 66, y + 12, 132, 3, left / (float) com.noirm.science.Machines.REFLEX_TICKS, HoloUi.CYAN, t);
-        Component score = Component.translatable("hud.noirm.reflex.score", s.score(), s.dodged(), s.fired(), s.hit());
-        g.pose().pushPose();
-        g.pose().translate(cx - 66, y + 19, 0);
-        g.pose().scale(0.75f, 0.75f, 1f);
-        g.drawString(font, score, 0, 0, HoloUi.WHITE, false);
-        g.pose().popPose();
-        if (s.streak() >= 3) {
-            String streak = "×" + s.streak();
-            float pulse = 1.2f + 0.1f * Mth.sin(t * 0.6f);
-            HoloUi.bigText(g, font, streak, cx + 84, y + 14, pulse, s.streak() >= 10 ? HoloUi.GOLD : HoloUi.CYAN);
+        List<SciencePackets.Gain> gains = r.gains().stream().filter(x -> x.xp() > 0.05f || x.points() > 0).toList();
+        int w = 164, h = 46 + Math.max(1, gains.size()) * 11, x = width - w - 10, y = height / 2 - h / 2;
+        g.fill(x, y, x + w, y + h, Theme.alpha(0xFFDDD3BD, 0.93f * a));
+        g.fill(x + 2, y + 2, x + w - 2, y + 3, Theme.alpha(Paper.INK, 0.25f * a));
+        g.fill(x + 2, y + h - 3, x + w - 2, y + h - 2, Theme.alpha(Paper.INK, 0.25f * a));
+        boolean woke = "eject".equals(r.why()) || "left".equals(r.why()) || r.why().isEmpty();
+        g.drawString(font, Component.translatable(r.won() ? "hud.noirm.sim.result.won" : woke ? "hud.noirm.sim.result.eject" : "hud.noirm.sim.result.lost"), x + 8, y + 7,
+                Theme.alpha(r.won() ? Paper.INK : Paper.RED, a), false);
+        g.drawString(font, font.plainSubstrByWidth(Paper.who(r.name().getString()), w - 16), x + 8, y + 18, Theme.alpha(Paper.FADED, a), false);
+        String line = Component.translatable("hud.noirm.sim.result.line", r.beaten(), r.count(), Simulator.formatTime(r.ticks())).getString();
+        if (r.best()) {
+            String best = Component.translatable("hud.noirm.sim.result.best").getString();
+            g.drawString(font, best, x + w - 8 - font.width(best), y + 28, Theme.alpha(Paper.GOLD, a), false);
+        }
+        g.drawString(font, line, x + 8, y + 28, Theme.alpha(Paper.FADED, a), false);
+        int ly = y + 41;
+        if (gains.isEmpty()) {
+            g.drawString(font, Component.translatable("hud.noirm.sim.result.nothing"), x + 8, ly, Theme.alpha(Paper.FADED, a), false);
+        }
+        for (SciencePackets.Gain gain : gains) {
+            g.drawString(font, Component.translatable("stat.noirm." + gain.key().toLowerCase(Locale.ROOT)), x + 8, ly, Theme.alpha(Paper.INK, a), false);
+            String much = gain.points() > 0 ? "+" + gain.points() : String.format(Locale.ROOT, "+%.1f XP", gain.xp());
+            g.drawString(font, much, x + w - 8 - font.width(much), ly, Theme.alpha(gain.points() > 0 ? Paper.GOLD : Paper.FADED, a), false);
+            ly += 11;
         }
     }
 
@@ -213,13 +134,7 @@ public final class ScienceHud {
         public static void registerScienceOverlays(RegisterGuiOverlaysEvent event) {
             event.registerAboveAll("science_sim", ScienceHud::renderSim);
             event.registerAboveAll("science_result", ScienceHud::renderResult);
-            event.registerAboveAll("science_reflex", ScienceHud::renderReflex);
-            event.registerAboveAll("science_press", (gui, g, partialTick, width, height) -> {
-                if (!gui.getMinecraft().options.hideGui) {
-                    PressHud.render(g, width, height, partialTick);
-                }
-            });
-            event.registerAboveAll("science_data_rush", (gui, g, partialTick, width, height) -> DataRush.render(g, width, height, partialTick));
+            event.registerAboveAll("dream_veil", (gui, g, partialTick, width, height) -> DreamVeil.render(g, width, height, partialTick));
         }
     }
 
@@ -230,6 +145,14 @@ public final class ScienceHud {
         @SubscribeEvent
         public static void scienceLoggingOut(ClientPlayerNetworkEvent.LoggingOut event) {
             ScienceClient.reset();
+        }
+
+        /** Between the two worlds the eyes are shut: no "joining world". */
+        @SubscribeEvent
+        public static void shutEyes(net.minecraftforge.client.event.ScreenEvent.Render.Post event) {
+            if (event.getScreen() instanceof net.minecraft.client.gui.screens.ReceivingLevelScreen && (DreamSky.inside() || ScienceClient.sim().active() || DreamVeil.covers())) {
+                event.getGuiGraphics().fill(0, 0, event.getScreen().width, event.getScreen().height, 600, DreamVeil.ink());
+            }
         }
     }
 }

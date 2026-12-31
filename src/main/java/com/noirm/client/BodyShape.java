@@ -38,12 +38,15 @@ public final class BodyShape {
 
     public static void apply(HumanoidModel<?> model, LivingEntity entity) {
         int width = 0;
-        int muscle = 0;
+        int muscle = 0, arms = 0, legs = 0, core = 0;
         if (entity instanceof Player player) {
             PlayerLook look = PlayerSkins.lookFor(player);
             if (look != null) {
                 width = look.dial(PlayerLook.Dial.WIDTH);
                 muscle = look.dial(PlayerLook.Dial.MUSCLE);
+                arms = look.dial(PlayerLook.Dial.ARMS);
+                legs = look.dial(PlayerLook.Dial.LEGS);
+                core = look.dial(PlayerLook.Dial.CORE);
             }
         } else {
             String key = entity instanceof SparringNinja ninja ? com.noirm.entity.NinjaLook.drawn(ninja) : entity instanceof VillageMerchant merchant ? VillageMerchantRenderer.lookKey(merchant) : "";
@@ -53,14 +56,19 @@ public final class BodyShape {
                 muscle = (build & 255) - 5;
             }
         }
-        shape(model, width, muscle);
+        shape(model, width, muscle, arms, legs, core);
     }
 
     static void shape(HumanoidModel<?> model, int width, int muscle) {
-        float torso = 1f + 0.020f * width + 0.010f * Math.max(0, muscle);
-        float depth = 1f + 0.022f * width + 0.006f * Math.max(0, muscle);
-        float arm = 1f + 0.014f * width + 0.024f * muscle;
-        float leg = 1f + 0.013f * width + 0.008f * muscle;
+        shape(model, width, muscle, 0, 0, 0);
+    }
+
+    /** arms, legs, core: what training has put on them, 0 to 5 each. */
+    static void shape(HumanoidModel<?> model, int width, int muscle, int arms, int legs, int core) {
+        float torso = 1f + 0.020f * width + 0.010f * Math.max(0, muscle) + 0.024f * core + 0.008f * arms;
+        float depth = 1f + 0.022f * width + 0.006f * Math.max(0, muscle) + 0.032f * core;
+        float arm = 1f + 0.014f * width + 0.024f * muscle + 0.044f * arms;
+        float leg = 1f + 0.013f * width + 0.008f * muscle + 0.034f * legs;
         // the model is shared by everyone drawn with it: always set the scales, even back to 1
         model.body.xScale = torso;
         model.body.zScale = depth;
@@ -72,7 +80,7 @@ public final class BodyShape {
         model.rightLeg.zScale = leg;
         model.leftLeg.xScale = leg;
         model.leftLeg.zScale = leg;
-        if (width != 0 || muscle != 0) {
+        if (torso != 1f || arm != 1f) {
             float out = (torso - 1f) * 4f + (arm - 1f) * 2f; // the shoulders move with the torso's edge
             model.rightArm.x -= out;
             model.leftArm.x += out;

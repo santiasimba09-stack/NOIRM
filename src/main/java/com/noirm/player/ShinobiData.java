@@ -135,6 +135,13 @@ public final class ShinobiData {
     /** Ninjutsu, genjutsu, intelligence, strength, stamina, seals, kenjutsu, throwing, perception ({@code training.Skills}). */
     private final com.noirm.training.SkillData skills = new com.noirm.training.SkillData();
 
+    /** The body that trains (0.66.0, docs/WAVE_TRAINING.md). */
+    private final com.noirm.workout.Body body = new com.noirm.workout.Body();
+
+    public com.noirm.workout.Body body() {
+        return body;
+    }
+
     public com.noirm.training.SkillData skills() {
         return skills;
     }
@@ -553,6 +560,7 @@ public final class ShinobiData {
         tag.put("Creator", creator.save());
         tag.put("Wear", wear.save());
         tag.put("Skills", skills.save());
+        tag.put("Body", body.save());
         tag.put("Career", career.save());
         tag.put("NatureTraining", natureTraining.save());
         tag.put("Guide", guide.save());
@@ -604,6 +612,10 @@ public final class ShinobiData {
         skills.load(tag.getCompound("Skills"));
         if (!tag.contains("Skills")) {
             skills.seed(this); // a world from before 0.65.0: what this body already trained
+        }
+        body.load(tag.getCompound("Body"));
+        if (!tag.contains("Body")) {
+            body.seed(this); // a world from before 0.66.0: a body as strong as its stats say
         }
         career.load(tag.getCompound("Career"));
         natureTraining.load(tag.getCompound("NatureTraining"));

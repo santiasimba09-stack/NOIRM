@@ -163,6 +163,9 @@ public final class CrewBrain {
         if (ally.getPose() == Pose.CROUCHING && !ally.isYielded()) {
             ally.setPose(Pose.STANDING);
         }
+        if (order != Order.TRAIN || ally.getTarget() != null) {
+            ally.drills().stop();
+        }
         if (ally.getTarget() == null) {
             move(ally, leader, order);
             if (ally.tickCount % 20 == 0 && ally.getHealth() < ally.getMaxHealth()) {
@@ -208,6 +211,9 @@ public final class CrewBrain {
             return attacker;
         }
         if (order == Order.TRAIN) {
+            if (leader instanceof net.minecraft.server.level.ServerPlayer p && com.noirm.workout.Workouts.of(p) != null) {
+                return null; // you train: they train with you
+            }
             return ally.tickCount % 20 == 0 ? nearest(ally, TrainingDummy.class, ally.position(), 24, d -> true) : null;
         }
         if (order.usesPost() && state.post() != null) {
@@ -281,7 +287,8 @@ public final class CrewBrain {
         AllyState state = ally.allyState();
         switch (order) {
             case FOLLOW -> follow(ally, leader);
-            case WAIT, TRAIN -> ally.getNavigation().stop();
+            case WAIT -> ally.getNavigation().stop();
+            case TRAIN -> ally.drills().tick();
             case GUARD -> {
                 BlockPos post = state.post();
                 if (post != null && ally.distanceToSqr(Vec3.atBottomCenterOf(post)) > 2.5 * 2.5) {

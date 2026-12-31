@@ -1,0 +1,370 @@
+{
+ "might_guy": {
+  "days": 21,
+  "a_day": 4,
+  "sessions": [
+   {
+    "pushup": 120,
+    "squat": 120,
+    "situp": 60
+   },
+   {
+    "run": 1500
+   },
+   {
+    "post": 150,
+    "wooden_man": 60
+   },
+   {
+    "handwalk": 150,
+    "kata": 60
+   }
+  ],
+  "style": "noirm:strong_fist",
+  "wall": "speed",
+  "gift": "noirm:green_training_suit",
+  "train": {
+   "taijutsu": 1,
+   "speed": 1,
+   "willpower": 0.6
+  }
+ },
+ "taiko": {
+  "days": 14,
+  "a_day": 2,
+  "sessions": [
+   {
+    "pushup": 60,
+    "stance": 30
+   },
+   {
+    "kata": 60,
+    "post": 60
+   },
+   {
+    "run": 900,
+    "jumprope": 80
+   },
+   {
+    "stretch": 20,
+    "plank": 30
+   }
+  ],
+  "wall": "stamina",
+  "train": {
+   "taijutsu": 1,
+   "stamina": 0.8
+  }
+ },
+ "suiryu": {
+  "days": 12,
+  "a_day": 2,
+  "sessions": [
+   {
+    "kata": 80
+   },
+   {
+    "jumprope": 100,
+    "dodge": 30
+   },
+   {
+    "run": 1000,
+    "squat": 50
+   }
+  ],
+  "style": "noirm:void_fist",
+  "wall": "speed",
+  "train": {
+   "taijutsu": 1,
+   "speed": 0.8
+  }
+ },
+ "silver_fang": {
+  "days": 14,
+  "a_day": 1,
+  "sessions": [
+   {
+    "kata": 100,
+    "stance": 40
+   },
+   {
+    "wooden_man": 80,
+    "mind_listen": 1
+   },
+   {
+    "weight": 30,
+    "stance": 40
+   }
+  ],
+  "style": "noirm:water_stream",
+  "wall": "strength",
+  "train": {
+   "taijutsu": 1,
+   "perception": 0.8
+  }
+ },
+ "garou": {
+  "days": 10,
+  "a_day": 3,
+  "sessions": [
+   {
+    "run": 1200,
+    "burpee": 40
+   },
+   {
+    "dodge": 50,
+    "post": 100
+   },
+   {
+    "kata": 60,
+    "pullup": 20
+   }
+  ],
+  "style": "noirm:garou",
+  "wall": "strength",
+  "train": {
+   "taijutsu": 1,
+   "strength": 0.7
+  }
+ },
+ "stone_hermit": {
+  "days": 30,
+  "a_day": 1,
+  "sessions": [
+   {
+    "stance": 60
+   },
+   {
+    "weight": 40,
+    "plank": 40
+   },
+   {
+    "mind_leaves": 2,
+    "balance": 40
+   },
+   {
+    "climb": 60
+   }
+  ],
+  "wall": "strength",
+  "train": {
+   "strength": 1,
+   "willpower": 0.8
+  }
+ },
+ "kakashi": {
+  "days": 14,
+  "a_day": 2,
+  "sessions": [
+   {
+    "climb_one": 40
+   },
+   {
+    "mind_seals": 2,
+    "kata": 40
+   },
+   {
+    "tree_run": 3,
+    "run": 800
+   },
+   {
+    "throw": 60,
+    "mind_mat": 1
+   }
+  ],
+  "wall": "speed",
+  "train": {
+   "speed": 0.8,
+   "control": 1,
+   "perception": 0.6
+  }
+ },
+ "jiraiya": {
+  "days": 30,
+  "a_day": 1,
+  "sessions": [
+   {
+    "tree_run": 4,
+    "swim": 60
+   },
+   {
+    "pushup": 100,
+    "run": 1200
+   },
+   {
+    "mind_seals": 2,
+    "situp": 80
+   },
+   {
+    "climb": 60,
+    "squat": 80
+   }
+  ],
+  "wall": "stamina",
+  "train": {
+   "reserves": 1,
+   "stamina": 0.8
+  }
+ },
+ "orochimaru": {
+  "days": 12,
+  "a_day": 2,
+  "sessions": [
+   {
+    "swim": 80
+   },
+   {
+    "stretch": 40,
+    "plank": 40
+   },
+   {
+    "mind_seals": 3
+   },
+   {
+    "kata": 60
+   }
+  ],
+  "wall": "stamina",
+  "train": {
+   "control": 1,
+   "reserves": 0.8
+  }
+ },
+ "zabuza": {
+  "days": 14,
+  "a_day": 2,
+  "sessions": [
+   {
+    "swim": 100
+   },
+   {
+    "weight": 50
+   },
+   {
+    "mind_listen": 2,
+    "stance": 40
+   },
+   {
+    "run": 1200
+   }
+  ],
+  "style": "noirm:silent_killing",
+  "wall": "strength",
+  "train": {
+   "strength": 1,
+   "perception": 0.6
+  }
+ },
+ "mist_swordsman": {
+  "days": 10,
+  "a_day": 2,
+  "sessions": [
+   {
+    "swim": 80
+   },
+   {
+    "weight": 40
+   },
+   {
+    "mind_listen": 1,
+    "kata": 40
+   }
+  ],
+  "style": "noirm:silent_killing",
+  "wall": "strength",
+  "train": {
+   "strength": 0.9,
+   "taijutsu": 0.6
+  }
+ },
+ "shibi": {
+  "days": 10,
+  "a_day": 1,
+  "sessions": [
+   {
+    "mind_mat": 2,
+    "stretch": 30
+   },
+   {
+    "mind_leaves": 2
+   },
+   {
+    "run": 900,
+    "stance": 30
+   }
+  ],
+  "wall": "stamina",
+  "train": {
+   "perception": 1,
+   "control": 0.8
+  }
+ },
+ "medic_tsubaki": {
+  "days": 10,
+  "a_day": 2,
+  "sessions": [
+   {
+    "stretch": 40,
+    "plank": 20
+   },
+   {
+    "mind_seals": 2
+   },
+   {
+    "swim": 60
+   },
+   {
+    "run": 700
+   }
+  ],
+  "wall": "stamina",
+  "train": {
+   "control": 1,
+   "vitality": 0.7
+  }
+ },
+ "scholar_rensai": {
+  "days": 7,
+  "a_day": 2,
+  "sessions": [
+   {
+    "mind_mat": 1
+   },
+   {
+    "mind_leaves": 1
+   },
+   {
+    "mind_seals": 1
+   },
+   {
+    "mind_listen": 1
+   }
+  ],
+  "wall": "",
+  "train": {
+   "perception": 1,
+   "control": 0.7
+  }
+ },
+ "amado": {
+  "days": 7,
+  "a_day": 2,
+  "sessions": [
+   {
+    "dodge": 40
+   },
+   {
+    "mind_mat": 2
+   },
+   {
+    "run": 900,
+    "pushup": 50
+   }
+  ],
+  "wall": "speed",
+  "train": {
+   "perception": 0.9,
+   "speed": 0.6
+  }
+ }
+}

@@ -68,6 +68,8 @@ public class LittleMoon extends Entity {
     public static final int TAILS = 8;
     /** Water deeper than this is left alone. */
     private static final int SHALLOW = 5;
+    /** Land lower than the bowl still gives this share of the bowl's depth. */
+    private static final float STEEP = 0.7f;
     /** Minutes of regrowth its blocks get, as a share of the usual: longer than it stays. */
     private static final float KEEPS = 60f;
 
@@ -310,7 +312,10 @@ public class LittleMoon extends Entity {
                 }
                 int x = middle.getX() + dx, z = middle.getZ() + dz;
                 int top = Math.min(level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z), middle.getY() + 20);
-                int bottom = Mth.floor(middle.getY() - deep * (1 - d * d / (wide * wide)));
+                float share = 1 - d * d / (wide * wide);
+                // on a peak or a cliff the land beside the middle lies under the bowl: a shallower one is taken out of it there, or
+                // the moon stays almost empty (0.65.0: 129 blocks of 2,800 over windswept hills)
+                int bottom = Mth.floor(Math.min(middle.getY() - deep * share, top - deep * STEEP * share));
                 int bed = level.getHeight(Heightmap.Types.OCEAN_FLOOR, x, z);
                 boolean sea = top - bed > SHALLOW && level.getFluidState(new BlockPos(x, bed, z)).is(FluidTags.WATER); // the water stays where it is and the bed comes up through it
                 if (sea) {

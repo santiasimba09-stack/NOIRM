@@ -148,10 +148,10 @@ public final class Impact {
             Vfx.burst(level, Vfx.glow(0xFFFFFF, colour, 0.5f + 0.6f * w, 0.1f, 5), chest, 1, 0, 0);
         }
         boolean grounded = target.onGround() || !level.getBlockState(target.blockPosition().below()).isAir();
-        if (w >= CRATER_WEIGHT && grounded && !dummy && target.isPushable()) { // planted things stay planted
+        if (w >= CRATER_WEIGHT && grounded && !dummy && !lethal && target.isPushable()) { // planted things stay planted; whoever falls just falls
             crater(level, target, w);
         }
-        int flags = (chakra ? ImpactPackets.Hit.CHAKRA : 0) | (grounded ? ImpactPackets.Hit.GROUNDED : 0);
+        int flags = (chakra ? ImpactPackets.Hit.CHAKRA : 0) | (grounded && !lethal ? ImpactPackets.Hit.GROUNDED : 0);
         NoirmNetwork.sendNear(level, chest, SEND_RADIUS, new ImpactPackets.Hit(target.getId(), attacker == null ? -1 : attacker.getId(),
                 chest.x, target.getY(), chest.z, w, colour, flags));
     }
@@ -165,7 +165,7 @@ public final class Impact {
         }
         CRATERED.put(target, now);
         craters++;
-        float radius = 1.2f + (w - CRATER_WEIGHT) * 6f;
+        float radius = 1.1f + (w - CRATER_WEIGHT) * 4f;
         com.noirm.world.ground.Craters.dig(level, target.position().add(0, -0.3, 0), radius, 0.6f + w * 0.5f, com.noirm.world.ground.Craters.Kind.SLAM);
         BlockPos below = target.blockPosition().below();
         var ground = level.getBlockState(below);
@@ -199,7 +199,7 @@ public final class Impact {
         FRAMED.put(target, now);
         frames++;
         Vec3 chest = target.position().add(0, target.getBbHeight() * 0.6, 0);
-        level.playSound(null, chest.x, chest.y, chest.z, NoirmSounds.IMPACT_FRAME.get(), SoundSource.PLAYERS, 1.1f, 1f);
+        level.playSound(null, chest.x, chest.y, chest.z, NoirmSounds.IMPACT_FRAME.get(), SoundSource.PLAYERS, 0.5f, 1f);
         NoirmNetwork.sendNear(level, chest, FRAME_RADIUS, new ImpactPackets.Frame(target.getId(), attacker == null ? -1 : attacker.getId(),
                 chest.x, chest.y, chest.z, sparkColour(attacker)));
     }

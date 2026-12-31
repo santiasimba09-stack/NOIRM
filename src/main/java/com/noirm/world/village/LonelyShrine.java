@@ -116,6 +116,16 @@ public final class LonelyShrine extends Structure {
             }
         }
         ClanCompounds.nakaShrine(f, f.w / 2, 2);
+        // the stones that prove one's strength, with the names of who lifted them (workout/WildPlaces)
+        float[] kilos = {90, 320, 1200};
+        for (int i = 0; i < 3; i++) {
+            int u = f.w / 2 + 5 + (i == 1 ? 1 : 0), v = 13 + i * 3;
+            f.fill(u, 0, v, u, 2, v, Blocks.AIR);
+            f.set(u, -1, v, Blocks.POLISHED_ANDESITE);
+            com.noirm.world.wild.WildTraining.stone(canvas, f.x(u, v), f.z(u, v), "stone", kilos[i], true);
+            f.fill(u - 1, 0, v, u - 1, 1, v, Blocks.AIR);
+            com.noirm.world.wild.WildTraining.sign(canvas, f.x(u - 1, v), f.z(u - 1, v), 4);
+        }
         for (int i = 0; i < 26; i++) { // moss on the roof, vines of leaves over the walls
             int u = 2 + r.nextInt(f.w - 4), v = 1 + r.nextInt(12);
             for (int y = 12; y > 3; y--) {

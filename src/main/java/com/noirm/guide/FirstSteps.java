@@ -43,7 +43,7 @@ import net.minecraftforge.fml.common.Mod;
 @Mod.EventBusSubscriber(modid = Noirm.MOD_ID)
 public final class FirstSteps {
     /** The steps, in order. */
-    public enum Step { HANDBOOK, COMBAT, BOARD, APOTHECARY }
+    public enum Step { HANDBOOK, COMBAT, BOARD, APOTHECARY, TRAIN }
 
     /** The first tip, this long after the handbook is given (3 s). */
     public static final int FIRST_TIP_TICKS = 60;
@@ -142,6 +142,7 @@ public final class FirstSteps {
             case COMBAT -> guide.triedCombat();
             case BOARD -> guide.usedBoard() || data.career().mission() != null || data.career().rank().atLeast(PlayerRank.GENIN);
             case APOTHECARY -> data.pills().brewed() > 0 || data.pills().swallowed() > 0;
+            case TRAIN -> data.body().workToday() > 0f || data.body().waiting(true) > 0f || !data.body().records().isEmpty();
         };
     }
 
@@ -153,6 +154,7 @@ public final class FirstSteps {
             case COMBAT -> Component.translatable(key, Component.keybind("key.noirm.combat_mode").withStyle(ChatFormatting.YELLOW),
                     Component.keybind("key.noirm.jutsu_screen").withStyle(ChatFormatting.YELLOW));
             case BOARD, APOTHECARY -> Component.translatable(key);
+            case TRAIN -> Component.translatable(key, Component.keybind("key.noirm.train").withStyle(ChatFormatting.YELLOW));
         };
         MutableComponent skip = Component.translatable("guide.noirm.skip").withStyle(style -> style.withColor(ChatFormatting.DARK_GRAY)
                 .withUnderlined(true)

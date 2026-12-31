@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "LLL",
+    "R R",
+    "LGL"
+  ],
+  "key": {
+    "L": {
+      "item": "minecraft:stick"
+    },
+    "R": {
+      "item": "minecraft:lead"
+    },
+    "G": {
+      "item": "minecraft:spruce_log"
+    }
+  },
+  "result": {
+    "item": "noirm:post_log"
+  }
+}

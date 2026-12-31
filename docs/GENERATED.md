@@ -17,6 +17,8 @@ Paths are under `src/main/resources/` unless they start with `docs/`.
 ## Combat and animation
 | Files | Script | Regenerate |
 |---|---|---|
+| `assets/noirm/player_animation/gym_*.json` | `tools/animgen/gen_gym.py` (solver `gym.py`) | `python3 tools/animgen/gen_gym.py --sheet /tmp/gym.png [names]` draws a contact sheet too. |
+| `assets/noirm/models/item/3d/lift_*`, `textures/item/3d/lift_*.png`, `assets/noirm/gym/lifts.json` | `tools/weapongen/lifts.py` | `python3 tools/weapongen/lifts.py [names]`; look with `tools/weapongen/draw.py`. |
 | `data/noirm/combat/moves/<style>/`, `combat/styles/<style>.json` for the redesign's flow styles (Untrained, Garou, then the other four) | `tools/animgen/gen_flow_styles.py` (then `check_moves.py`, which also checks decks, positions and the N28 wind-up holds) | Same as above. |
 | `assets/noirm/player_animation/*.json` (moves, stances, dodges) | `tools/animgen/gen_anims.py` (`motion.py` = kit), `gen_styles.py`, `gen_flow_styles.py`, `gen_own_stances.py` (stances picked in the creator); blades: `tools/weapongen/gen_blade_anims.py` | Order: `gen_moves*.py` → `gen_anims.py` → `gen_blade_anims.py`; check with `check_moves.py`, `check_uv.py`. |
 | `data/noirm/jutsu_seals/**`, `player_animation/seals_*.json` | `tools/animgen/seals.py` | `python3 tools/animgen/seals.py` after editing `SEQUENCES`. |
@@ -41,6 +43,11 @@ Paths are under `src/main/resources/` unless they start with `docs/`.
 | `textures/entity/wear/`, `assets/noirm/wear/{wardrobe,looks}.json`, garment meshes | `tools/wear/gen_wear.py [names]` (run from `tools/wear`; `raw.py` = folds, thread, wear; `special.py` = the pieces with a story; `gear_looks.py` = what the older outfits look like, with `data/noirm/wear/special.json`) | Rerun, then `gen_icons.py`. |
 | `textures/item/wear/`, icons and item models of clothes | `tools/wear/gen_icons.py [names]` | Rerun after `gen_wear.py`. |
 | The clothes window's slots | `tools/wear/gen_slots.py` | Rerun. |
+| Training clothes and the green suit (garments) | `tools/wear/training.py` (part of `gen_wear.py`) | `gen_wear.py`, then `gen_icons.py`. |
+| `player_animation/gym_*.json` (every exercise, one rep each) | `tools/animgen/gen_gym.py [--sheet out.png] [names]` (`gym.py` = where hands and feet are) | Rerun from the repo root. |
+| Stones, bars, rings, hammers, weights, posts, dishes, books: icons and models | `tools/weapongen/gen_gym_items.py` | Rerun. |
+| `textures/gui/gym/*` (digits, ring, figure, moves + `moves.json`, journal, dream scroll, blood paper) | `tools/uigen/gen_gym_ui.py` | Rerun. |
+| `textures/gui/gym/*` for the mind (seals, leaves, shogi, the arm barrel) | `tools/uigen/gen_mind_ui.py` | Rerun. |
 | The skin's fine grain | `tools/skingen/gen_grain.py` | Rerun. |
 | `player_animation/{draw,sheathe}_*.json` | `tools/weapongen/gen_draw_anims.py` | Rerun. |
 | `player_animation/<weapon moveset>_*.json` | `tools/weapongen/swordplay.py [word]` with `wield.py` | Rerun; `gen_anims.py` no longer writes over them. |

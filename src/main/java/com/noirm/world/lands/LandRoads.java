@@ -44,6 +44,12 @@ public final class LandRoads {
         return LandDensity.mapOf(level.getChunkSource().randomState());
     }
 
+    /** Whether a road passes within {@code reach} of (x, z) in a world made like this; false in worlds without roads. */
+    public static boolean near(net.minecraft.world.level.levelgen.RandomState state, int x, int z, int reach) {
+        LandMap map = LandDensity.mapOf(state);
+        return map != null && nearestRoad(map, x, z, reach) != null;
+    }
+
     /** The nearest road within {@code reach} of (x, z): {road, x, z, segment, fraction}, or null. */
     static Object[] nearestRoad(LandMap map, double x, double z, int reach) {
         Road best = null;

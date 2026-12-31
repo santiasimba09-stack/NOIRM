@@ -40,9 +40,33 @@ public final class NoirmItems {
                     BEAST_EGG_COLORS[t - 1][0], BEAST_EGG_COLORS[t - 1][1], new Item.Properties())))
             .toList();
 
-    /** Training weights: slower, but body-stat XP ×1.5 while carried (training/WeightedTraining). */
+    /** Weights worn under the clothes ({@code workout/Weights}). */
     public static final RegistryObject<Item> TRAINING_WEIGHTS = ITEMS.register("training_weights",
-            () -> new Item(new Item.Properties().stacksTo(1)));
+            () -> new com.noirm.workout.Weights.WeightsItem(new Item.Properties().stacksTo(1)));
+
+    /** Things to lift, as you carry them home: they stand in the world as {@code workout/LiftEntity}. */
+    /** Everything else that stands in a training yard: posts, the wooden man, the puppet, the log, the target. */
+    public static final java.util.Map<com.noirm.entity.TrainingDummy.Stuff, RegistryObject<Item>> DUMMIES = dummies();
+
+    private static java.util.Map<com.noirm.entity.TrainingDummy.Stuff, RegistryObject<Item>> dummies() {
+        var all = new java.util.EnumMap<com.noirm.entity.TrainingDummy.Stuff, RegistryObject<Item>>(com.noirm.entity.TrainingDummy.Stuff.class);
+        for (var stuff : com.noirm.entity.TrainingDummy.Stuff.values()) {
+            if (stuff != com.noirm.entity.TrainingDummy.Stuff.STRAW) {
+                all.put(stuff, ITEMS.register("post_" + stuff.key(), () -> new com.noirm.training.TrainingDummyItem(stuff, new Item.Properties().stacksTo(8))));
+            }
+        }
+        return all;
+    }
+
+    public static final RegistryObject<Item> RUN_FLAG = ITEMS.register("run_flag", () -> new net.minecraft.world.item.BlockItem(NoirmBlocks.RUN_FLAG.get(), new Item.Properties()));
+    public static final RegistryObject<Item> SHOGI_BOARD = ITEMS.register("shogi_board", () -> new net.minecraft.world.item.BlockItem(NoirmBlocks.SHOGI_BOARD.get(), new Item.Properties()));
+    public static final RegistryObject<Item> ARM_BARREL = ITEMS.register("arm_barrel", () -> new net.minecraft.world.item.BlockItem(NoirmBlocks.ARM_BARREL.get(), new Item.Properties()));
+    public static final RegistryObject<Item> LEAPING_HEMP = ITEMS.register("leaping_hemp", () -> new net.minecraft.world.item.BlockItem(NoirmBlocks.LEAPING_HEMP.get(), new Item.Properties()));
+    public static final java.util.List<RegistryObject<Item>> LIFTS = java.util.List.of(lift("lock", 16), lift("ring", 30), lift("stone", 40), lift("bar", 60), lift("hammer", 12));
+
+    private static RegistryObject<Item> lift(String id, float kilos) {
+        return ITEMS.register("lift_" + id, () -> new com.noirm.workout.LiftItem(id, kilos, new Item.Properties().stacksTo(1)));
+    }
 
     /** A bowl of ramen from a village stand: a filling meal (gives the bowl back). */
     public static final RegistryObject<Item> RAMEN = ITEMS.register("ramen",
@@ -118,6 +142,13 @@ public final class NoirmItems {
         } else if (event.getTabKey() == CreativeModeTabs.COMBAT) {
             event.accept(TRAINING_DUMMY);
             event.accept(TRAINING_WEIGHTS);
+            event.accept(SHOGI_BOARD);
+            event.accept(ARM_BARREL);
+            com.noirm.workout.Books.ITEMS.values().forEach(event::accept);
+            LIFTS.forEach(event::accept);
+            DUMMIES.values().forEach(event::accept);
+            event.accept(RUN_FLAG);
+            event.accept(LEAPING_HEMP);
             event.accept(SEALING_SCROLL);
             event.accept(com.noirm.dojutsu.MangekyoTransplant.EyeInfo.sharingan(3, "").toStack());
         }

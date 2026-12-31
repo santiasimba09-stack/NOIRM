@@ -59,6 +59,8 @@ Goal: after the fix a red test is always a real failure. Don't "fix" by adding r
 16. **What lies outside the arena.** A blow knocks a fighter off the 3x3 floor, now and then into water or a hole; a
    neighbour test's crater closes under yours (`Destruction` heals by the clock). Wall the floor in (`ring` in
    `WaterStreamGameTests`) or `Destruction.healNear` first (`stillWaterFillsTheBar`, `colossusFistsCrashOnTheEnemy`, 2026-12-23).
+   The same goes for anything that walks by itself: a circle three blocks wide leaves the floor, and there can be lava out there.
+   `TestKit.openHall` over the whole path (`izanamiHoldsThemUntilTheyAccept`, 2026-12-31).
    The arena lies underground, so gravel can fall in from an opened ceiling: use `TestKit.openHall` (walls and a roof)
    for anything that flies far (`theUltimateFromRealPresses`, 2026-12-23). Since 0.62.0 `TestWorld.litterFalls` stops sand and gravel
    that starts from a ceiling (`shieldsBlockWhileGuarding` lost 1.25 health: `inWall`, buried).
@@ -78,7 +80,10 @@ Goal: after the fix a red test is always a real failure. Don't "fix" by adding r
 21. **A ninja saved and loaded gets another clan.** The `TestClans` clans aren't in the world's list, so a loaded ninja rolls a new
    clan, now and then one with great eyes that write over what the test checks. Give the test such a ninja on purpose
    (`sixWhoFellStandUpWithYourEyes`, 2026-12-30: a real bug, raised bodies lost their master's eyes).
-22. **Machine load / timeouts:** only after 1-21 are ruled out, raise `timeoutTicks`, never the assertion.
+22. **A wave still under way.** `RinneArts.push` lets off a `GroundWave` that travels for a few seconds; a test that
+   succeeds at once leaves it to stagger the next test's fighters (`nobodyDiesInTheirOwnCrater` broke
+   `aMetGuardIsRaisedAgainForTheNextBlow`, 2026-12-31). Wait it out before `succeed`.
+23. **Machine load / timeouts:** only after 1-22 are ruled out, raise `timeoutTicks`, never the assertion.
 
 ## 3. Fix and prove
 - **To catch a rare one,** loop it: a throwaway class with a `@GameTestGenerator` that returns a few hundred `TestFunction`s

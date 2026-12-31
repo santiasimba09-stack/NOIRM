@@ -37,8 +37,6 @@ public class VillageRoutineGoal extends Goal {
     /** Leaps in a row that didn't land on their roof. */
     private int misses;
     private Vec3 aim;
-    private long practiceUntil;
-    private long nextPractice;
 
     public VillageRoutineGoal(SparringNinja ninja) {
         this.ninja = ninja;
@@ -55,16 +53,12 @@ public class VillageRoutineGoal extends Goal {
             return false;
         }
         LivingEntity target = ninja.getTarget();
-        if (target instanceof TrainingDummy && ninja.level().getGameTime() > practiceUntil) {
-            ninja.setTarget(null); // practice is over
-            target = null;
-        }
         if (target != null) {
             return false;
         }
         return switch (role()) {
             case "RUNNER", "PATROL" -> !ninja.route().isEmpty();
-            case "TRAINEE" -> ninja.level().getGameTime() >= nextPractice;
+            case "TRAINEE" -> true;
             default -> false;
         };
     }
@@ -93,7 +87,7 @@ public class VillageRoutineGoal extends Goal {
         switch (role()) {
             case "RUNNER" -> runner();
             case "PATROL" -> patrol();
-            case "TRAINEE" -> practice();
+            case "TRAINEE" -> ninja.drills().tick();
             default -> {
             }
         }
@@ -219,18 +213,5 @@ public class VillageRoutineGoal extends Goal {
             step = -step;
         }
         index += step;
-    }
-
-    // ------------------------------------------------------------ trainees
-
-    private void practice() {
-        nextPractice = ninja.level().getGameTime() + 300 + ninja.getRandom().nextInt(500);
-        List<TrainingDummy> dummies = ninja.level().getEntitiesOfClass(TrainingDummy.class, ninja.getBoundingBox().inflate(12));
-        if (dummies.isEmpty()) {
-            return;
-        }
-        TrainingDummy dummy = dummies.get(ninja.getRandom().nextInt(dummies.size()));
-        practiceUntil = ninja.level().getGameTime() + 100 + ninja.getRandom().nextInt(140);
-        ninja.setTarget(dummy);
     }
 }

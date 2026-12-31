@@ -166,8 +166,11 @@ public final class HeartGameTests {
     @GameTest(template = "empty", batch = "noirm_izanami", timeoutTicks = 400)
     public static void izanamiHoldsThemUntilTheyAccept(GameTestHelper helper) {
         ServerPlayer player = uchiha(helper, 3);
+        // the circle is three blocks wide and leaves the 3x3 arena: whatever lies out there (lava, a hole) would end them before they accept
+        TestKit.openHall(helper, -2, -2, 5, 6, 4);
         SparringNinja foe = helper.spawn(NoirmEntities.SPARRING_NINJA.get(), new Vec3(1.5, 1, 1.5));
         TestKit.steady(foe);
+        foe.setYRot(0); // round the middle of the hall
         SparringNinja second = helper.spawnWithNoFreeWill(NoirmEntities.SPARRING_NINJA.get(), 2.5f, 1f, 2.5f);
         helper.assertTrue(Izanami.canCatch(foe), "a ninja can choose");
         Izanami.begin(player, foe);
@@ -177,6 +180,7 @@ public final class HeartGameTests {
         // the two ways out of it
         Izanami.accepts(second, player, 0.99f);
         helper.assertTrue(second.isRemoved(), "most go their own way");
-        helper.succeedWhen(() -> helper.assertTrue(!Izanami.isCaught(foe) && Izanami.peace(foe, player.getUUID()), "they accept it in the end"));
+        helper.succeedWhen(() -> helper.assertTrue(!Izanami.isCaught(foe) && Izanami.peace(foe, player.getUUID()),
+                "they accept it in the end (alive " + foe.isAlive() + ", health " + foe.getHealth() + ", at " + helper.relativeVec(foe.position()) + ")"));
     }
 }

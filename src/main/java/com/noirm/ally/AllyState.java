@@ -56,6 +56,9 @@ public final class AllyState {
     public long lastEyeMoment = -100000L;
     /** Game time until which they don't pick new fights (after "fall back"). */
     public long holdFireUntil;
+    /** What they train by themselves (workout/CrewPlans), and the last day that was counted. */
+    public String plan = "";
+    public long planDay;
     /** Where they were at the last progress check, and for how long they've been stuck. */
     public double lastX, lastZ;
     public int stuckSeconds;
@@ -213,6 +216,8 @@ public final class AllyState {
             tag.putFloat("FusionSeconds", fusionSeconds);
         }
         tag.putFloat("EyeXp", eyeXp);
+        tag.putString("Plan", plan);
+        tag.putLong("PlanDay", planDay);
         tag.putBoolean("EyeImplanted", eyeImplanted);
         return tag;
     }
@@ -258,6 +263,8 @@ public final class AllyState {
         fusion = nature(tag.getString("Fusion"));
         fusionSeconds = fusion == null ? 0f : Math.max(0f, tag.getFloat("FusionSeconds"));
         eyeXp = Math.max(0f, tag.getFloat("EyeXp"));
+        plan = tag.getString("Plan");
+        planDay = tag.getLong("PlanDay");
         eyeImplanted = tag.getBoolean("EyeImplanted");
     }
 

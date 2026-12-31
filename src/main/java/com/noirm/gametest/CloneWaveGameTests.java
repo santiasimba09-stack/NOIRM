@@ -22,7 +22,6 @@ import com.noirm.training.ChakraDrills;
 import com.noirm.training.CloneTraining;
 import com.noirm.training.Supplementary;
 import com.noirm.training.TrainingSystem;
-import com.noirm.training.WeightedTraining;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -145,20 +144,6 @@ public final class CloneWaveGameTests {
                 "the plain jutsu still has its usual cap");
         helper.assertTrue(JutsuData.get(Noirm.id("universal/multi_shadow_clone")) != null, "the Multi Shadow Clone Jutsu exists");
         helper.assertTrue(JutsuData.get(Noirm.id("universal/clone_swap")) != null, "Clone Swap exists");
-        helper.succeed();
-    }
-
-    @GameTest(template = "empty", batch = BATCH)
-    public static void weightsSlowYouButTeachMore(GameTestHelper helper) {
-        Player player = player(helper, plain());
-        helper.assertTrue(WeightedTraining.xpMultiplier(player, TrainingSystem.Stat.SPEED) == 1f, "no weights: normal XP");
-        player.getInventory().add(new ItemStack(NoirmItems.TRAINING_WEIGHTS.get()));
-        helper.assertTrue(WeightedTraining.xpMultiplier(player, TrainingSystem.Stat.SPEED) == WeightedTraining.XP_MULTIPLIER, "weights: more speed XP");
-        helper.assertTrue(WeightedTraining.xpMultiplier(player, TrainingSystem.Stat.RESERVES) == 1f, "but not chakra XP");
-        double before = player.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED);
-        player.tickCount = 10;
-        WeightedTraining.tick(player, data(player));
-        helper.assertTrue(player.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED) < before, "and slow you down");
         helper.succeed();
     }
 

@@ -37,7 +37,7 @@ public final class HotSprings {
         boolean near = jiraiya != null && jiraiya.level() == player.level() && jiraiya.distanceTo(player) < NEAR;
         player.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 60, near ? 1 : 0, true, false));
         if (player.tickCount % 60 == 0) {
-            player.serverLevel().sendParticles(ParticleTypes.CLOUD, player.getX(), player.getY() + 0.8, player.getZ(), 3, 0.6, 0.1, 0.6, 0.01);
+            player.serverLevel().sendParticles(ParticleTypes.CLOUD, player.getX(), player.getY() + 0.9, player.getZ(), 4, 1.6, 0.1, 1.6, 0.01);
         }
         if (near && jiraiya.mode() == MasterNinja.Mode.CALM && !jiraiya.isSparring()) {
             ApprenticeRecord rec = Apprentices.record(data, Jiraiya.ID);

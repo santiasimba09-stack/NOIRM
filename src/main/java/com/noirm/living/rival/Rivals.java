@@ -249,6 +249,7 @@ public final class Rivals {
     }
 
     static void forget(ServerPlayer player) {
+        RivalTrains.forget(player);
         BODIES.remove(player.getUUID());
     }
 
@@ -321,6 +322,9 @@ public final class Rivals {
             if (n.getTarget() != player && n.distanceTo(player) < 32 && !player.isCreative()) {
                 n.setTarget(player);
             }
+            return;
+        }
+        if (RivalTrains.tick(player, r)) {
             return;
         }
         boolean outside = com.noirm.world.village.VillageAtmosphere.paletteAt(level, player) < 0;
@@ -397,7 +401,8 @@ public final class Rivals {
     @SubscribeEvent
     public static void rivalJoins(EntityJoinLevelEvent event) {
         if (!event.getLevel().isClientSide() && event.loadedFromDisk() && event.getEntity() instanceof SparringNinja n
-                && n.getPersistentData().contains(TAG) && !BODIES.containsValue(n)) {
+                && (n.getPersistentData().contains(TAG) && !BODIES.containsValue(n) || n.getPersistentData().getBoolean(RivalTrains.TAG)
+                || n.getPersistentData().getBoolean("NoirmFamous"))) {
             event.setCanceled(true);
         }
     }
@@ -405,5 +410,6 @@ public final class Rivals {
     @SubscribeEvent
     public static void rivalsStopped(ServerStoppedEvent event) {
         BODIES.clear();
+        RivalTrains.clear();
     }
 }
