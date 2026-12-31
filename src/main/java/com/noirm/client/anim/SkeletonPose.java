@@ -21,7 +21,9 @@ package com.noirm.client.anim;
 public final class SkeletonPose {
     public enum Bone {
         BODY("body"), TORSO("torso"), HEAD("head"), RIGHT_ARM("right_arm"), LEFT_ARM("left_arm"),
-        RIGHT_LEG("right_leg"), LEFT_LEG("left_leg");
+        RIGHT_LEG("right_leg"), LEFT_LEG("left_leg"),
+        /** What the hand holds, turned about the grip (0.65.0): a sword has a wrist behind it. */
+        RIGHT_ITEM("right_item"), LEFT_ITEM("left_item");
 
         public final String jsonName;
 

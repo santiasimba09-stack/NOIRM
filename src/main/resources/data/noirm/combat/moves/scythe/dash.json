@@ -1,0 +1,6 @@
+{
+  "animation": "noirm:scythe_dash",
+  "timing": { "windup": 6, "active": 3, "recovery": 9, "cancel_after": 5 },
+  "hit": { "damage": 8, "posture": 22, "range": 4.2, "arc": 180, "knockback": 0.4, "lunge": 1.1, "hitstun": 13, "hitstop": 4, "shake": 0.7 },
+  "next": { "light": "noirm:scythe/reap_back", "heavy": "noirm:scythe/harvest" }
+}

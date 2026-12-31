@@ -52,7 +52,8 @@ public final class NoirmCommand {
                         .then(statArgument("reserves", ShinobiData::setReserves))
                         .then(statArgument("ctl", ShinobiData::setControl))
                         .then(statArgument("wil", ShinobiData::setWillpower))
-                        .then(statArgument("dur", ShinobiData::setDurability)))
+                        .then(statArgument("dur", ShinobiData::setDurability))
+                        .then(skillArgument()))
                 .then(Commands.literal("refill").requires(s -> s.hasPermission(CHEAT_PERMISSION))
                         .executes(ctx -> {
                             data(ctx.getSource()).refill();
@@ -66,6 +67,22 @@ public final class NoirmCommand {
                     setter.accept(data(ctx.getSource()), FloatArgumentType.getFloat(ctx, "value"));
                     return showStats(ctx.getSource());
                 }));
+    }
+
+    /** {@code /noirm stat skill <which> <value>}: the arts beside the stats ({@code training.Skills}). */
+    private static LiteralArgumentBuilder<CommandSourceStack> skillArgument() {
+        LiteralArgumentBuilder<CommandSourceStack> node = Commands.literal("skill");
+        for (com.noirm.training.Skills.Skill skill : com.noirm.training.Skills.Skill.values()) {
+            node.then(Commands.literal(skill.key()).then(Commands.argument("value", FloatArgumentType.floatArg(1f, ShinobiData.MAX_STAT))
+                    .executes(ctx -> {
+                        ShinobiData data = data(ctx.getSource());
+                        data.skills().set(skill, FloatArgumentType.getFloat(ctx, "value"));
+                        ctx.getSource().sendSuccess(() -> Component.translatable("command.noirm.skill", skill.label(),
+                                Math.round(data.skills().get(skill))), false);
+                        return 1;
+                    })));
+        }
+        return node;
     }
 
     private static LiteralArgumentBuilder<CommandSourceStack> statArgument(String name, BiConsumer<ShinobiData, Float> setter) {

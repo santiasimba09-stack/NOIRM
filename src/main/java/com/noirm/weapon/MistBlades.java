@@ -28,13 +28,13 @@ public final class MistBlades {
     /** 11 damage, 0.8 swings/s, +0.75 reach. */
     public static final RegistryObject<MistBladeItem> KUBIKIRIBOCHO = blade("kubikiribocho", 7, -3.2f, Moveset.GREATSWORD, 0.75, MistBladeItem.Power.BLOOD_MEND);
     /** 10 damage, 1 swing/s, +0.5 reach. */
-    public static final RegistryObject<MistBladeItem> SAMEHADA = blade("samehada", 6, -3.0f, Moveset.GREATSWORD, 0.5, MistBladeItem.Power.DEVOUR);
+    public static final RegistryObject<MistBladeItem> SAMEHADA = blade("samehada", 6, -3.0f, Moveset.SHARK, 0.5, MistBladeItem.Power.DEVOUR);
     /** 7 damage, 1.9 swings/s. */
     public static final RegistryObject<MistBladeItem> KIBA = blade("kiba", 3, -2.1f, Moveset.SWORD, 0, MistBladeItem.Power.TWIN_THUNDER);
     /** 7 damage, 2 swings/s, +1.5 reach. */
     public static final RegistryObject<MistBladeItem> NUIBARI = blade("nuibari", 3, -2.0f, Moveset.SPEAR, 1.5, MistBladeItem.Power.NEEDLE);
     /** 11 damage, 0.7 swings/s. */
-    public static final RegistryObject<MistBladeItem> KABUTOWARI = blade("kabutowari", 7, -3.3f, Moveset.GREATSWORD, 0.25, MistBladeItem.Power.SPLIT);
+    public static final RegistryObject<MistBladeItem> KABUTOWARI = blade("kabutowari", 7, -3.3f, Moveset.HAMMER, 0.25, MistBladeItem.Power.SPLIT);
     /** 9 damage, 1 swing/s, +0.5 reach. */
     public static final RegistryObject<MistBladeItem> SHIBUKI = blade("shibuki", 5, -3.0f, Moveset.GREATSWORD, 0.5, MistBladeItem.Power.BLAST);
     /** 9 damage, 1.2 swings/s, +0.5 reach. */

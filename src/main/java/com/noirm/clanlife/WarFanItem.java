@@ -57,7 +57,7 @@ public class WarFanItem extends SpecialWeaponItem {
     private static boolean returning;
 
     public WarFanItem(Properties properties) {
-        super(WeaponTiers.LEGENDARY, 6, -3.2f, Moveset.GREATSWORD, 0.8, Power.WAR, properties);
+        super(WeaponTiers.LEGENDARY, 6, -3.2f, Moveset.GREATFAN, 0.8, Power.WAR, properties);
     }
 
     @Override
@@ -174,7 +174,7 @@ public class WarFanItem extends SpecialWeaponItem {
         }
         String move = state.moveId().getPath();
         long now = user.level().getGameTime();
-        if ((move.equals("greatsword/cleave") || move.equals("greatsword/charge") || move.equals("greatsword/spin")) && now - SWUNG.getOrDefault(user, 0L) > 16) {
+        if ((move.equals("greatfan/gust") || move.equals("greatfan/smash") || move.equals("greatfan/whirlwind")) && now - SWUNG.getOrDefault(user, 0L) > 16) {
             SWUNG.put(user, now);
             blow(user, 0.12f);
         }

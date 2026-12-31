@@ -1,0 +1,6 @@
+{
+  "animation": "noirm:tonfa_whirl",
+  "timing": { "windup": 4, "active": 4, "recovery": 9, "cancel_after": 4 },
+  "hit": { "damage": 5.5, "posture": 26, "range": 2.6, "arc": 360, "knockback": 0.9, "hitstun": 12, "hitstop": 4, "shake": 0.6, "ender": "splat" },
+  "next": { "light": "noirm:tonfa/jab_l", "heavy": "noirm:tonfa/hammer" }
+}

@@ -1,0 +1,6 @@
+{
+  "animation": "noirm:chain_dash",
+  "timing": { "windup": 4, "active": 2, "recovery": 8, "cancel_after": 4 },
+  "hit": { "damage": 5.5, "posture": 16, "range": 3.2, "arc": 80, "knockback": 0.4, "lunge": 1.1, "hitstun": 10, "hitstop": 3, "shake": 0.5, "pierce": 0.2 },
+  "next": { "light": "noirm:chain/sickle", "heavy": "noirm:chain/whirl" }
+}

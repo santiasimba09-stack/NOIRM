@@ -1,0 +1,6 @@
+{
+  "animation": "noirm:twin_cut",
+  "timing": { "windup": 3, "active": 2, "recovery": 4, "cancel_after": 2 },
+  "hit": { "damage": 4, "posture": 10, "range": 2.9, "arc": 120, "knockback": 0.15, "lunge": 0.3, "hitstun": 7, "hitstop": 2, "shake": 0.3 },
+  "next": { "light": "noirm:twin/cut_l", "heavy": "noirm:twin/scissor", "launcher": "noirm:twin/rising" }
+}

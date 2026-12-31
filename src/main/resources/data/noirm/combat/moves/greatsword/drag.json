@@ -1,0 +1,7 @@
+{
+  "animation": "noirm:greatsword_drag",
+  "timing": { "windup": 8, "active": 3, "recovery": 11, "cancel_after": 6 },
+  "hit": { "damage": 9, "posture": 26, "range": 4.0, "arc": 130, "knockback": 0.3, "lift": 0.7, "lunge": 0.6, "hitstun": 20, "hitstop": 5, "shake": 0.9, "ender": "launch" },
+  "next": { "light": "noirm:greatsword/return_sweep", "heavy": "noirm:greatsword/cleave" },
+  "effects": { "armour": 0.25 }
+}

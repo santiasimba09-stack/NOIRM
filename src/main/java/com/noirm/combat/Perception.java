@@ -39,7 +39,7 @@ public final class Perception {
 
     /** How well a fighter reads combat: the average of speed (on the curve above) and taijutsu, times eyes and states. */
     public static float perception(LivingEntity entity) {
-        return (perceptionSpeed(speed(entity)) + taijutsu(entity)) / 2f * ocularMultiplier(entity);
+        return ((perceptionSpeed(speed(entity)) + taijutsu(entity)) / 2f + com.noirm.training.Skills.reading(entity)) * ocularMultiplier(entity);
     }
 
     /** The speed stat as perception sees it (the curve above). */
@@ -73,7 +73,17 @@ public final class Perception {
      * tailed beast's cloak.
      */
     public static float damageMultiplier(LivingEntity entity) {
-        return statPower(taijutsu(entity)) * stateMultiplier(entity);
+        return statPower(fighting(entity)) * com.noirm.training.Skills.blow(entity) * stateMultiplier(entity);
+    }
+
+    /** What a blow is worth: taijutsu with bare hands; with a weapon mostly kenjutsu, and some taijutsu. */
+    public static float fighting(LivingEntity entity) {
+        float body = taijutsu(entity);
+        if (!(entity instanceof Player) || com.noirm.weapon.WeaponMoves.movesetOf(entity) == null) {
+            return body;
+        }
+        float share = com.noirm.training.Skills.KENJUTSU_SHARE;
+        return body * (1f - share) + com.noirm.training.Skills.of(entity, com.noirm.training.Skills.Skill.KENJUTSU) * share;
     }
 
     /**

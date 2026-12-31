@@ -1,0 +1,7 @@
+{
+  "animation": "noirm:greatfan_dash",
+  "timing": { "windup": 6, "active": 3, "recovery": 9, "cancel_after": 5 },
+  "hit": { "damage": 7, "posture": 24, "range": 3.6, "arc": 150, "knockback": 1.2, "lunge": 1.0, "hitstun": 12, "hitstop": 4, "shake": 0.7 },
+  "next": { "light": "noirm:greatfan/sweep_back", "heavy": "noirm:greatfan/gust" },
+  "effects": { "armour": 0.25 }
+}

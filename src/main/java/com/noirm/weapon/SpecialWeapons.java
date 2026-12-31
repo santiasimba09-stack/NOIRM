@@ -69,7 +69,7 @@ public final class SpecialWeapons {
                     new Item.Properties().rarity(Rarity.UNCOMMON)));
     /** 5 damage, 1.4 swings/s, staff moveset, +2 reach. Drags the target in. */
     public static final RegistryObject<SpecialWeaponItem> KUSARIGAMA = item("kusarigama",
-            () -> new SpecialWeaponItem(WeaponTiers.NINJATO, 2, -2.6f, Moveset.STAFF, 2.0, SpecialWeaponItem.Power.CHAIN,
+            () -> new SpecialWeaponItem(WeaponTiers.NINJATO, 2, -2.6f, Moveset.CHAIN, 2.0, SpecialWeaponItem.Power.CHAIN,
                     new Item.Properties().rarity(Rarity.UNCOMMON)));
 
     private SpecialWeapons() {}

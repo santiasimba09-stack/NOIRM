@@ -1,0 +1,7 @@
+{
+  "animation": "noirm:shark_grind",
+  "timing": { "windup": 6, "active": 5, "recovery": 9, "cancel_after": 4 },
+  "hit": { "damage": 8, "posture": 30, "range": 3.8, "arc": 50, "knockback": 0.3, "lunge": 0.6, "hitstun": 18, "hitstop": 6, "shake": 0.8, "chakra": 30, "guard_break": true },
+  "next": { "light": "noirm:shark/spin", "heavy": "noirm:shark/maul" },
+  "effects": { "armour": 0.25 }
+}

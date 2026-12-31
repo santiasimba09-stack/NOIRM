@@ -202,7 +202,7 @@ public class ThrownWeapon extends AbstractArrow {
         if (!level().isClientSide()) {
             float damage = stats.damage();
             if (owner instanceof LivingEntity thrower) {
-                damage *= throwPower(thrower);
+                damage *= throwPower(thrower) * com.noirm.training.Skills.throwPower(thrower);
             }
             if (target instanceof LivingEntity living) {
                 damage += EnchantmentHelper.getDamageBonus(stack, living.getMobType());
@@ -213,6 +213,10 @@ public class ThrownWeapon extends AbstractArrow {
                     : target.hurt(source, damage));
             if (hurt && target instanceof LivingEntity living) {
                 afterHurt(living, stack, stats, owner);
+                if (owner instanceof net.minecraft.world.entity.player.Player thrower) {
+                    com.noirm.training.Skills.grant(thrower, com.noirm.training.Skills.Skill.THROWING,
+                            2f * com.noirm.training.TrainingSystem.opponentFactor(thrower, living, com.noirm.training.TrainingSystem.Stat.SPEED));
+                }
             }
         }
         playSound(hurt ? com.noirm.sound.NoirmSounds.WEAPON_IMPACT.get() : com.noirm.sound.NoirmSounds.BLADE_CLASH.get(), 0.7f, stats.flat() ? 1.5f : 1.2f);

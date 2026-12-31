@@ -1,0 +1,20 @@
+{
+  "openers": {
+    "light": "noirm:chain/lash",
+    "heavy": "noirm:chain/drag",
+    "launcher": "noirm:chain/rising",
+    "forward_light": "noirm:chain/dash",
+    "forward_heavy": "noirm:chain/dash",
+    "back_light": "noirm:chain/sickle",
+    "back_heavy": "noirm:chain/whirl"
+  },
+  "npc_weight": 0,
+  "playable": false,
+  "stances": {
+    "neutral": {
+      "animation": "noirm:stance_chain",
+      "switch": 2
+    }
+  },
+  "counter": "noirm:chain/counter"
+}

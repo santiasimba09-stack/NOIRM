@@ -137,6 +137,17 @@ public final class Drawing {
         pose.mulPose(Axis.XP.rotationDegrees(-90f));
         pose.mulPose(Axis.YP.rotationDegrees(180f));
         pose.translate((left ? -1f : 1f) / 16f, 0.125f, -0.625f);
+        float[] wrist = HumanoidAnimator.wrist(who, !left);
+        if (wrist != null) {
+            // the turn is written in the forearm's own space (down the arm +y, ahead -z); here we already stand in the item's
+            pose.translate(0, GRIP_Y, GRIP_Z);
+            pose.mulPose(Axis.YP.rotationDegrees(-180f));
+            pose.mulPose(Axis.XP.rotationDegrees(90f));
+            pose.mulPose(new org.joml.Quaternionf().rotationZYX(wrist[2], wrist[1], wrist[0]));
+            pose.mulPose(Axis.XP.rotationDegrees(-90f));
+            pose.mulPose(Axis.YP.rotationDegrees(180f));
+            pose.translate(0, -GRIP_Y, -GRIP_Z);
+        }
         if (down > 0f) {
             pose.translate(0, GRIP_Y, GRIP_Z);
             pose.mulPose(Axis.XP.rotationDegrees(LOOSE * down));

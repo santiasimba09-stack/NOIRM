@@ -1,0 +1,6 @@
+{
+  "animation": "noirm:katana_draw",
+  "timing": { "windup": 3, "active": 2, "recovery": 8, "cancel_after": 4 },
+  "hit": { "damage": 8.5, "posture": 24, "range": 3.5, "arc": 150, "knockback": 0.6, "lunge": 0.8, "hitstun": 13, "hitstop": 5, "shake": 0.7, "pierce": 0.35, "ender": "splat" },
+  "next": { "light": "noirm:katana/draw_2", "heavy": "noirm:katana/finisher", "launcher": "noirm:katana/rising" }
+}

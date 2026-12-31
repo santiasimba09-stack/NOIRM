@@ -1,0 +1,7 @@
+{
+  "animation": "noirm:greatsword_ram",
+  "timing": { "windup": 5, "active": 2, "recovery": 9, "cancel_after": 4 },
+  "hit": { "damage": 5, "posture": 34, "range": 2.6, "arc": 60, "knockback": 1.2, "lunge": 0.6, "hitstun": 14, "hitstop": 4, "shake": 0.7, "guard_break": true },
+  "next": { "light": "noirm:greatsword/sweep", "heavy": "noirm:greatsword/cleave" },
+  "effects": { "armour": 0.25 }
+}

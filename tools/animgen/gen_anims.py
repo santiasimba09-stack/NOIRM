@@ -661,6 +661,17 @@ for i, tick in enumerate([5, 7, 9, 11]):
     seals.key(tick, base.add(right_arm=(-shift, 0, 0, 8), left_arm=(shift, 0, 0, -8), torso=(0, shift * 0.5, 0, 0)), "easeInOutQuad")
 seals.key(14, base, "easeOutQuad")
 add(seals)
+# One hand weaves at the chest, the other keeps the weapon low and back (0.65.0, enough skill in hand seals).
+one = Anim("cast_seals_one", 14)
+ONE = P(torso=(4, -24, 0, 2), left_arm=(-62, 34, 0, 82), right_arm=(24, 0, 26, 18), head=(-4, 14, 0), left_leg=(-20, 0, -8, 26),
+        right_leg=(18, 0, 12, 22), body=dict(pos=(0, -1, 0)))
+one.key(0, NEUTRAL)
+one.key(3, ONE, "easeOutQuad")
+for i, tick in enumerate([5, 7, 9, 11]):
+    shift = 9 if i % 2 == 0 else -9
+    one.key(tick, ONE.add(left_arm=(shift, shift, 0, -shift), torso=(0, shift * 0.3, 0, 0)), "easeInOutQuad")
+one.key(14, ONE, "easeOutQuad")
+add(one)
 release = Anim("cast_release", 10)
 release.key(0, base)
 release.key(2, base.add(torso=(-10, 0, 0, -6), right_arm=(20, 0, 0, 0), left_arm=(20, 0, 0, 0)), "easeOutQuad")

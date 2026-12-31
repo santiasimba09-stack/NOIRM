@@ -132,6 +132,13 @@ public final class ShinobiData {
         return colony;
     }
 
+    /** Ninjutsu, genjutsu, intelligence, strength, stamina, seals, kenjutsu, throwing, perception ({@code training.Skills}). */
+    private final com.noirm.training.SkillData skills = new com.noirm.training.SkillData();
+
+    public com.noirm.training.SkillData skills() {
+        return skills;
+    }
+
     public ClanIdentity identity() {
         return identity;
     }
@@ -398,6 +405,7 @@ public final class ShinobiData {
             return false;
         }
         setStamina(stamina - amount);
+        skills.spentStamina(amount);
         staminaRegenDelay = STAMINA_REGEN_DELAY_TICKS;
         return true;
     }
@@ -450,6 +458,7 @@ public final class ShinobiData {
         }
         multiplier *= com.noirm.pills.PillEffects.staminaRegenMultiplier(this); // foods and pills
         multiplier *= com.noirm.traits.Perks.mult(this, com.noirm.traits.Perk.STAMINA_REGEN); // clan blood, talents
+        multiplier *= com.noirm.training.Skills.staminaRegen(this);
         return biju.cloakStage() > 0 ? multiplier * 1.5f : multiplier;
     }
 
@@ -543,6 +552,7 @@ public final class ShinobiData {
         tag.put("Senjutsu", senjutsu.save());
         tag.put("Creator", creator.save());
         tag.put("Wear", wear.save());
+        tag.put("Skills", skills.save());
         tag.put("Career", career.save());
         tag.put("NatureTraining", natureTraining.save());
         tag.put("Guide", guide.save());
@@ -590,6 +600,10 @@ public final class ShinobiData {
         creator.load(tag.getCompound("Creator"));
         if (tag.contains("Wear")) {
             wear.load(tag.getCompound("Wear"));
+        }
+        skills.load(tag.getCompound("Skills"));
+        if (!tag.contains("Skills")) {
+            skills.seed(this); // a world from before 0.65.0: what this body already trained
         }
         career.load(tag.getCompound("Career"));
         natureTraining.load(tag.getCompound("NatureTraining"));

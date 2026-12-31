@@ -1,0 +1,6 @@
+{
+  "animation": "noirm:sai_cross",
+  "timing": { "windup": 3, "active": 2, "recovery": 5, "cancel_after": 2 },
+  "hit": { "damage": 5, "posture": 14, "range": 2.6, "arc": 120, "knockback": 0.3, "lunge": 0.3, "hitstun": 8, "hitstop": 3, "shake": 0.4 },
+  "next": { "light": "noirm:sai/spin", "heavy": "noirm:sai/twist", "launcher": "noirm:sai/rising" }
+}

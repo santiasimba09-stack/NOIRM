@@ -314,6 +314,9 @@ public final class KeyframeAnimation {
             out.blendIn = json.get("blend_in").getAsFloat() * 20f;
         }
         out.snapWindows = snapWindows(out.tracks);
+        if (json.has("exact")) { // tools/weapongen/wield.py: every tick is written, so no spring may round the arc off
+            out.snapWindows = new float[] {json.getAsJsonArray("exact").get(0).getAsFloat() * 20f, json.getAsJsonArray("exact").get(1).getAsFloat() * 20f};
+        }
         return out;
     }
 

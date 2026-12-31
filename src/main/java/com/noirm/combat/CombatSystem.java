@@ -840,7 +840,7 @@ public final class CombatSystem {
             }
         }
         CombatStyle style = CombatData.style(styleFor(entity));
-        return style == null ? null : style.opener(input);
+        return style == null ? null : com.noirm.weapon.WeaponFeel.instead(entity, style.opener(input), false, input == AttackInput.BACK_LIGHT);
     }
 
     private static ResourceLocation route(CombatMove move, AttackInput input) {
@@ -854,10 +854,10 @@ public final class CombatSystem {
     /** The fighting style an entity uses: a player's choice, or an NPC's own. */
     public static ResourceLocation styleFor(LivingEntity entity) {
         // A weapon in hand (kunai, staff, sword) brings its own moveset.
-        ResourceLocation weapon = com.noirm.weapon.WeaponMoves.styleFor(entity.getMainHandItem());
+        ResourceLocation weapon = com.noirm.weapon.WeaponMoves.styleFor(entity);
         if (weapon != null) {
             // ...or the weapon style the fighter chose for it (an iai katana, a reverse-grip tantō).
-            ResourceLocation alt = StyleSystem.weaponStyle(entity, com.noirm.weapon.WeaponMoves.movesetFor(entity.getMainHandItem()));
+            ResourceLocation alt = StyleSystem.weaponStyle(entity, com.noirm.weapon.WeaponMoves.movesetOf(entity));
             return alt != null && CombatData.style(alt) != null ? alt : weapon;
         }
         if (entity instanceof Player player) {
@@ -946,7 +946,7 @@ public final class CombatSystem {
         LivingEntity target = dodgeCounter ? dodged
                 : findTarget(entity, move.hit().range() + com.noirm.senjutsu.SageMode.reachBonus(entity) + com.noirm.creator.Stature.reach(entity) + 1.5f);
         float slow = target == null ? 1f : Perception.slowFactor(target, entity);
-        float windup = move.timing().windup() * slow;
+        float windup = move.timing().windup() * slow * com.noirm.weapon.WeaponFeel.windup(entity);
         if (dodgeCounter) {
             windup = Math.min(windup, DODGE_COUNTER_WINDUP);
         } else if (riposte) {
@@ -1462,6 +1462,7 @@ public final class CombatSystem {
             entity.hurtMarked = true;
         }
         CombatEffects.swing(entity, state.move);
+        com.noirm.weapon.WeaponFeel.followThrough(entity, state.move);
         MoveFlow flow = FlowSystem.flowFor(entity, state, state.moveId, state.move);
         if (flow != null && flow.palms() > 1) {
             FlowSystem.palm(entity, state); // a flood's first palm (the later ones come from sweep)
@@ -1552,6 +1553,9 @@ public final class CombatSystem {
             outcome = Outcome.GUARDED; // Garou has seen this one: he blocks it by himself
             CombatEffects.guarded(target);
         }
+        if (outcome == Outcome.GUARDED || outcome == Outcome.PARRIED) {
+            com.noirm.weapon.WeaponFeel.sparks(attacker, target, outcome == Outcome.PARRIED);
+        }
         // A counter (after a just-frame parry) can't be guarded or parried.
         boolean counter = attackerState.hasCounter();
         // ...and neither can a blow whose red tell said so (a strong NPC's unblockable move): only a dodge works.
@@ -1615,6 +1619,9 @@ public final class CombatSystem {
         // The defender's style: an armoured strike in progress shrugs off part of the hit and doesn't flinch.
         StyleIdentity.Guard defence = StyleSystem.identityOf(target).guard();
         float armour = armourOf(targetState);
+        if (armour > 0f && (hit.isHeavy() || hit.knockdown()) && com.noirm.weapon.WeaponFeel.great(target)) {
+            armour = 0f; // a great blade's own weight carries it through light hits, never through a heavy one
+        }
         if (armour > 0f && !guardBroken) {
             damage *= 1f - armour;
             CombatEffects.armoured(target);
@@ -1686,6 +1693,10 @@ public final class CombatSystem {
         float yaw = attacker.getYHeadRot() * Mth.DEG_TO_RAD;
         float knockback = (hit.knockback() + KNOCKBACK_PER_LEVEL * EnchantmentHelper.getKnockbackBonus(attacker)) * (guarded ? 0.4f : 1f)
                 * (armour > 0f ? ARMOUR_KNOCKBACK : 1f);
+        boolean great = com.noirm.weapon.WeaponFeel.great(attacker);
+        if (great) {
+            knockback *= com.noirm.weapon.WeaponFeel.GREAT_KNOCKBACK;
+        }
         if (ender == CombatMove.Hit.Ender.SPLAT) {
             knockback = Math.max(knockback, ENDER_SPLAT_KNOCKBACK);
         }
@@ -1736,6 +1747,9 @@ public final class CombatSystem {
                 : FlowSystem.weight(attacker, attackerState, attackerState.moveId, move);
         if (heft != null) {
             hitstop = Math.max(hitstop, FightCore.hitstop(heft)); // K14: a jab ticks, a break bites, a finisher holds
+        }
+        if (great && attackerState.palmBeat <= 0) {
+            hitstop += com.noirm.weapon.WeaponFeel.GREAT_HITSTOP;
         }
         if (!guarded) {
             // Hits that land (wave 2): the heavier the blow against their health, the longer the world holds.
@@ -2471,6 +2485,11 @@ public final class CombatSystem {
     public static float weaponDamage(LivingEntity attacker, LivingEntity target, float moveDamage) {
         AttributeInstance attack = attacker.getAttribute(Attributes.ATTACK_DAMAGE);
         float bonus = attack == null ? 0f : Math.max(0f, (float) (attack.getValue() - attack.getBaseValue()));
+        if (com.noirm.weapon.WeaponMoves.movesetOf(attacker) == com.noirm.weapon.Moveset.TWIN) {
+            for (var modifier : attacker.getOffhandItem().getAttributeModifiers(net.minecraft.world.entity.EquipmentSlot.MAINHAND).get(Attributes.ATTACK_DAMAGE)) {
+                bonus += (float) modifier.getAmount() * com.noirm.weapon.WeaponFeel.SECOND_BLADE; // the other blade
+            }
+        }
         float weight = Mth.clamp(moveDamage / WEAPON_REFERENCE_DAMAGE, WEAPON_WEIGHT_MIN, WEAPON_WEIGHT_MAX);
         float enchanted = target == null ? 0f : EnchantmentHelper.getDamageBonus(attacker.getMainHandItem(), target.getMobType());
         float extra = bonus * WEAPON_DAMAGE_SHARE * weight + enchanted;

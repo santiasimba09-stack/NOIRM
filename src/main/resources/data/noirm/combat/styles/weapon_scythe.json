@@ -1,0 +1,19 @@
+{
+  "openers": {
+    "light": "noirm:scythe/reap",
+    "heavy": "noirm:scythe/fell",
+    "launcher": "noirm:scythe/rising",
+    "forward_light": "noirm:scythe/dash",
+    "forward_heavy": "noirm:scythe/dash",
+    "back_heavy": "noirm:scythe/harvest"
+  },
+  "npc_weight": 0,
+  "playable": false,
+  "stances": {
+    "neutral": {
+      "animation": "noirm:stance_scythe",
+      "switch": 2
+    }
+  },
+  "counter": "noirm:scythe/counter"
+}

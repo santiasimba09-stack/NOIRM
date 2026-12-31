@@ -78,6 +78,8 @@ public final class HumanoidAnimator {
             {5.5f, 0.55f, 1.5f},  // left arm
             {6.5f, 0.75f, 1.0f},  // right leg
             {6.5f, 0.75f, 1.0f},  // left leg
+            {9.0f, 0.9f, 1.0f},   // what the right hand holds
+            {9.0f, 0.9f, 1.0f},   // what the left hand holds
     };
 
     private static final Map<LivingEntity, State> STATES = com.noirm.data.BodyMaps.weak();
@@ -287,6 +289,16 @@ public final class HumanoidAnimator {
     public static float loose(LivingEntity entity) {
         State state = STATES.get(entity);
         return state == null ? 0f : state.loose;
+    }
+
+    /** How the thing in a hand is turned about its grip by the pose being drawn (radians, ZYX), or null when no pose says so. */
+    public static float[] wrist(LivingEntity entity, boolean right) {
+        SkeletonPose parts = lastParts(entity);
+        Bone bone = right ? Bone.RIGHT_ITEM : Bone.LEFT_ITEM;
+        if (parts == null || !parts.isSet(bone, SkeletonPose.RX)) {
+            return null;
+        }
+        return new float[] {parts.get(bone, SkeletonPose.RX), parts.get(bone, SkeletonPose.RY), parts.get(bone, SkeletonPose.RZ)};
     }
 
     /** How strongly the stance is held (0 = not fighting). */
@@ -540,7 +552,7 @@ public final class HumanoidAnimator {
             // The server's pick for the sub-stance first; else the weapon's or the style's own stance.
             ResourceLocation stance = ninja.syncedStance().isEmpty() ? null : ResourceLocation.tryParse(ninja.syncedStance());
             if (stance == null || NpcAnimations.get(stance) == null) {
-                stance = WeaponStances.stanceFor(ninja.getMainHandItem());
+                stance = WeaponStances.stanceFor(ninja);
             }
             if (stance == null) {
                 stance = styleStance(ninja.syncedStyle());
@@ -563,7 +575,7 @@ public final class HumanoidAnimator {
             if (fighting) {
                 stance = local ? com.noirm.client.ClientPlayerState.stance() : null; // the server's sub-stance pick
                 if (stance == null || NpcAnimations.get(stance) == null) {
-                    stance = WeaponStances.stanceFor(player.getMainHandItem());
+                    stance = WeaponStances.stanceFor(player);
                 }
                 if (stance == null) {
                     stance = styleStance(local ? com.noirm.client.ClientPlayerState.style() : "");
@@ -710,7 +722,7 @@ public final class HumanoidAnimator {
                 }
             }
             state.stanceUpper.clear();
-            for (Bone bone : new Bone[]{Bone.TORSO, Bone.HEAD, Bone.RIGHT_ARM, Bone.LEFT_ARM}) {
+            for (Bone bone : new Bone[]{Bone.TORSO, Bone.HEAD, Bone.RIGHT_ARM, Bone.LEFT_ARM, Bone.RIGHT_ITEM, Bone.LEFT_ITEM}) {
                 for (int c = 0; c < SkeletonPose.CHANNELS; c++) {
                     if (state.stancePose.isSet(bone, c)) {
                         state.stanceUpper.set(bone, c, state.stancePose.get(bone, c));

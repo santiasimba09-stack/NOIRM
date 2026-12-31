@@ -1,0 +1,6 @@
+{
+  "animation": "noirm:spear_return",
+  "timing": { "windup": 4, "active": 3, "recovery": 7, "cancel_after": 3 },
+  "hit": { "damage": 5, "posture": 16, "range": 4.4, "arc": 170, "knockback": 0.7, "lunge": 0.1, "hitstun": 9, "hitstop": 3, "shake": 0.4 },
+  "next": { "light": "noirm:spear/lunge_thrust", "heavy": "noirm:spear/nail", "launcher": "noirm:spear/vault" }
+}

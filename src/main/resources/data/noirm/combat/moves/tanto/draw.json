@@ -1,0 +1,6 @@
+{
+  "animation": "noirm:tanto_draw",
+  "timing": { "windup": 1, "active": 2, "recovery": 5, "cancel_after": 2 },
+  "hit": { "damage": 4, "posture": 14, "range": 2.7, "arc": 110, "knockback": 0.2, "lunge": 0.7, "hitstun": 9, "hitstop": 3, "shake": 0.35, "pierce": 0.25 },
+  "next": { "light": "noirm:tanto/cut_2", "heavy": "noirm:tanto/stab", "launcher": "noirm:tanto/rising" }
+}

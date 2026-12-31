@@ -23,7 +23,7 @@ import org.joml.Vector3f;
 public final class Rig {
     /** Rest pivots (pixels) of each bone in model space; BODY is unused. */
     public static final float[][] REST = {
-            {0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {-5, 2, 0}, {5, 2, 0}, {-1.9f, 12, 0}, {1.9f, 12, 0}};
+            {0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {-5, 2, 0}, {5, 2, 0}, {-1.9f, 12, 0}, {1.9f, 12, 0}, {0, 0, 0}, {0, 0, 0}};
     /** The torso turns about the hips… */
     public static final float HIP_Y = 12f;
     /** …and bends at the waist (halfway down). */

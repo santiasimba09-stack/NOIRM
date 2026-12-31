@@ -2,6 +2,7 @@ package com.noirm.weapon;
 
 import com.noirm.combat.CombatData;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.SwordItem;
 
@@ -29,6 +30,41 @@ public final class WeaponMoves {
             return Moveset.SWORD;
         }
         return null;
+    }
+
+    /** Strength from which one hand is enough for a katana, for a spear or staff, and for a great blade. */
+    public static final float KATANA_ONE_HAND = 40f, GREAT_ONE_HAND = 110f;
+
+    /**
+     * How {@code entity} fights with what is in both hands: two blades at once are a style of their own ({@link Moveset#TWIN}),
+     * if the arms are strong enough for each; otherwise the main hand decides.
+     */
+    public static Moveset movesetOf(LivingEntity entity) {
+        Moveset main = movesetFor(entity.getMainHandItem());
+        if (main == null || entity.getOffhandItem().isEmpty()) {
+            return main;
+        }
+        return oneHand(entity, main) && oneHand(entity, movesetFor(entity.getOffhandItem())) ? Moveset.TWIN : main;
+    }
+
+    /** True if {@code entity} can swing a weapon of this kind with one arm, beside another. */
+    public static boolean oneHand(LivingEntity entity, Moveset moveset) {
+        if (moveset == null) {
+            return false;
+        }
+        float need = switch (moveset) {
+            case SWORD, TANTO, KUNAI -> 0f;
+            case KATANA -> KATANA_ONE_HAND;
+            case GREATSWORD, SHARK -> GREAT_ONE_HAND;
+            default -> Float.MAX_VALUE;
+        };
+        return need <= 0f || need < Float.MAX_VALUE && com.noirm.training.Skills.of(entity, com.noirm.training.Skills.Skill.STRENGTH) >= need;
+    }
+
+    /** The style {@code entity} fights with what is in its hands, or null (fists). */
+    public static ResourceLocation styleFor(LivingEntity entity) {
+        Moveset moveset = movesetOf(entity);
+        return moveset == null || CombatData.style(moveset.style()) == null ? null : moveset.style();
     }
 
     /**

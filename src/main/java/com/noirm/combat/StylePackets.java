@@ -118,7 +118,7 @@ public final class StylePackets {
                     .filter(e -> e.getValue().playable())
                     .sorted(Map.Entry.comparingByKey())
                     .forEach(e -> rows.add(Row.of(data, e.getKey(), e.getValue())));
-            Moveset held = WeaponMoves.movesetFor(player.getMainHandItem());
+            Moveset held = WeaponMoves.movesetOf(player);
             return new Info(open, StyleSystem.styleOf(data).toString(), Map.copyOf(data.styles().weaponPicks()),
                     held == null ? "" : held.key(), rows);
         }

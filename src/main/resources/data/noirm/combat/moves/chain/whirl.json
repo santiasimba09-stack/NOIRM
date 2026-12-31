@@ -1,0 +1,6 @@
+{
+  "animation": "noirm:chain_whirl",
+  "timing": { "windup": 6, "active": 5, "recovery": 10, "cancel_after": 6 },
+  "hit": { "damage": 6, "posture": 22, "range": 4.8, "arc": 360, "knockback": 0.9, "hitstun": 13, "hitstop": 4, "shake": 0.6, "ender": "splat" },
+  "next": { "light": "noirm:chain/lash" }
+}

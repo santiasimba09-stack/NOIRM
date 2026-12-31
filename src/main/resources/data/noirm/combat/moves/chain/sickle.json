@@ -1,0 +1,6 @@
+{
+  "animation": "noirm:chain_sickle",
+  "timing": { "windup": 3, "active": 2, "recovery": 6, "cancel_after": 3 },
+  "hit": { "damage": 5.5, "posture": 14, "range": 2.8, "arc": 120, "knockback": 0.2, "lunge": 0.6, "hitstun": 9, "hitstop": 3, "shake": 0.4 },
+  "next": { "light": "noirm:chain/whirl", "heavy": "noirm:chain/slam", "launcher": "noirm:chain/rising" }
+}
