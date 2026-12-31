@@ -292,6 +292,7 @@ final class FarDraw {
             vector(land, "Up", air.up);
             GL20.glUniform1f(place(land, "Time"), air.time);
             GL20.glUniform1f(place(land, "Tall"), air.tall);
+            GL20.glUniform1f(place(land, "Edge"), Minecraft.getInstance().options.getEffectiveRenderDistance() * 16f);
             GL30.glBindVertexArray(gpu.vao());
             zeros.position(0).limit(counts.remaining());
             GL32.glMultiDrawElementsBaseVertex(GL11.GL_TRIANGLES, counts, GL11.GL_UNSIGNED_INT, zeros, bases);

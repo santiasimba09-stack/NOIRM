@@ -128,4 +128,20 @@ public final class FarGameTests {
             helper.succeed();
         });
     }
+
+    /** Small plants are nothing from afar, plants under water are water, and trees, lamps and stairs still show. */
+    @GameTest(templateNamespace = "noirm", template = "empty", batch = "senrigan_far")
+    public static void smallPlantsAreNotBlocksFromAfar(GameTestHelper helper) {
+        int plains = Mats.biome("minecraft:plains"), water = Mats.of(Blocks.WATER.defaultBlockState(), plains);
+        for (var b : new net.minecraft.world.level.block.Block[] {Blocks.GRASS, Blocks.FERN, Blocks.TALL_GRASS, Blocks.POPPY, Blocks.SUGAR_CANE, Blocks.VINE}) {
+            helper.assertTrue(Mats.of(b.defaultBlockState(), plains) == Mats.NONE, b + " would stand as a block");
+        }
+        for (var b : new net.minecraft.world.level.block.Block[] {Blocks.SEAGRASS, Blocks.TALL_SEAGRASS, Blocks.KELP, Blocks.KELP_PLANT}) {
+            helper.assertTrue(Mats.of(b.defaultBlockState(), plains) == water, b + " would be a hole in the sea");
+        }
+        for (var b : new net.minecraft.world.level.block.Block[] {Blocks.OAK_LEAVES, Blocks.LANTERN, Blocks.TORCH, Blocks.OAK_STAIRS, Blocks.GRASS_BLOCK}) {
+            helper.assertTrue(Mats.of(b.defaultBlockState(), plains) != Mats.NONE, b + " would be missing");
+        }
+        helper.succeed();
+    }
 }

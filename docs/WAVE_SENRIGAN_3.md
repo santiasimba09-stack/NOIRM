@@ -1,7 +1,8 @@
 # Senrigan 3: the far view (0.64.0, inside the `senrigan` jar)
 
 The owner's answers: `/mnt/project-files/research/far-view/answers.md` (second round wins), and 2026-12-30: "get some heavy inspiration from
-voxy, you can figure it out". Public ideas only (table in [`WAVE_FAR_VIEW.md`](WAVE_FAR_VIEW.md)); our own code. Distant Horizons keeps every world that isn't ours.
+voxy, you can figure it out". Public ideas only (table in [`WAVE_FAR_VIEW.md`](WAVE_FAR_VIEW.md)); our own code. Distant Horizons keeps every world that isn't ours
+(`client/far/OtherHorizon` asks it to rest in ours, through its public API).
 
 ## What you see
 - **16 km** in every direction from the first minute, with a slider (off, 2, 4, 8, 12, 16 km). Real blocks to about 2 km, then the land turns into ink and
@@ -33,3 +34,27 @@ voxy, you can figure it out". Public ideas only (table in [`WAVE_FAR_VIEW.md`](W
 ## Order
 Tiles, plan source, mesher (tests without a screen) → drawing → recorder and store → ink, haze, Mist, lights and smoke → wars, pillars, signal fires, birds → eyes, settings,
 shaders → full test, release.
+
+## As built (2026-12-30)
+| Part | Where | Worth knowing |
+|---|---|---|
+| Land from the map | `world/FarLand` on `FarCanvas` | The same `Painter`, `Flora`, `Nooks` and `Relics` that build the world draw on a coarser canvas. Levels 0 to 6 |
+| Land as it was seen | `far/FarSeen` (a chunk let go, by `mixin/LandLeftMixin`) → `far/FarStore` (`<world>/senrigan/far/`) | Laid over the plan column by column, passed up every level. Files keep block names, not numbers |
+| What a block is from afar | `far/Mats` | Nothing you can walk through counts, except lamps; plants under water are water |
+| Faces, card memory, which tiles | `far/Mesher`, `client/far/FarGpu`, `FarTree` | 8 bytes a face; a tile not ready is stood in for by its parent; coarser by itself when memory or speed runs short |
+| Picture | `client/far/FarDraw` + `shaders/far/` | After the sky; with a shader pack after the whole level, with the matrices of AFTER_SKY |
+| Where near land has taken over | `FarView.near` | A chunk counts when its sections are compiled |
+| The Mist's wall | `client/far/MistWall`, `ink.fsh` | A wobbly ring about 1080 m round its capital |
+| Horizon | `horizon/Horizon` (server), `client/far/Sights` | Packet `Sight`; NOIRM only says "a great art was used" (`world/GreatPower`) |
+| Message bird | NOIRM `client/MessageBird`, `NewsPopups` | Regional news; only big news fills the screen |
+
+**Tests:** `far/FarGameTests`, `horizon/HorizonGameTests` (`tools/dev/test.sh senrigan_far,senrigan_horizon`).
+
+**Traps:** short grass, ferns and kelp have a big outline but no body: as blocks they were grey cubes on the land and holes in the sea. Clear near water ends where
+its floor ends and showed the sky, so the far sea reaches in under it and melts (`land.fsh`). Counts in `FarCanvas` are shorts: a level-6 step holds 262,144 blocks.
+Coarse cubes round the sea's height up, so `land.vsh` holds it at 63.
+
+**Not measured:** frames a second on a real graphics card (the test machine draws in software). The numbers above are goals, not results.
+
+## Not in 0.64.0
+Multiplayer servers and worlds of the old land have no far view (Distant Horizons still draws there). Tiles behind mountains are not skipped yet.

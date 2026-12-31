@@ -121,6 +121,7 @@ public final class FarView {
                 tree = new FarTree(store, gpu, Mth.clamp(Runtime.getRuntime().availableProcessors() / 3, 1, 4));
             }
         }
+        OtherHorizon.rest(tree != null);
         if (tree != null && !mc.isPaused()) {
             near(mc);
             Sights.tick(mc, world);

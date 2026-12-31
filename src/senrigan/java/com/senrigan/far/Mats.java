@@ -33,7 +33,7 @@ public final class Mats {
     private static final ConcurrentHashMap<Long, Integer> NUMBERS = new ConcurrentHashMap<>();
     private static final ConcurrentHashMap<String, Integer> BIOMES = new ConcurrentHashMap<>();
     private static final List<String> BIOME_NAMES = new ArrayList<>();
-    /** By block state: 0 not asked yet, 1 nothing, 2 a plain block, 3 one with the biome's colour. */
+    /** By block state: 0 not asked yet, 1 nothing, 2 a plain block, 3 one with the biome's colour, 4 a plant under water: water. */
     private static volatile byte[] sorts = new byte[0];
     private static volatile int size;
 
@@ -63,6 +63,9 @@ public final class Mats {
         int sort = sort(s);
         if (sort == 1) {
             return NONE;
+        }
+        if (sort == 4) {
+            return of(Blocks.WATER.defaultBlockState(), biome);
         }
         long key = (long) BuiltInRegistries.BLOCK.getId(s.getBlock()) << 32 | (sort == 3 ? biome : 0);
         Integer n = NUMBERS.get(key);
@@ -142,6 +145,10 @@ public final class Mats {
         }
         double full;
         try {
+            // Grass, ferns and kelp have a large outline but nothing you bump into: as blocks they would be grey cubes on the land and holes in the sea.
+            if (s.getCollisionShape(EmptyBlockGetter.INSTANCE, BlockPos.ZERO).isEmpty()) {
+                return s.getFluidState().is(net.minecraft.tags.FluidTags.WATER) ? 4 : 1;
+            }
             VoxelShape shape = s.getShape(EmptyBlockGetter.INSTANCE, BlockPos.ZERO);
             if (shape.isEmpty()) {
                 return 1;

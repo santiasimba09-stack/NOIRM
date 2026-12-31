@@ -8,6 +8,7 @@ uniform mat4 Matrix;
 uniform ivec3 Eye;
 uniform vec3 EyePart;
 uniform vec3 Sun;
+uniform float Edge;    // blocks to where the near world ends
 uniform float Tall;    // how much far mountains tower, as in a painting
 
 out vec3 rel;
@@ -56,6 +57,7 @@ void main() {
     if (kind == 1 && (side == 0 || side > 1 && k.y > 0.5)) far.y -= 0.115; // water doesn't fill its block
     rel = vec3(cube.xyz - Eye) + far - EyePart;
     float away = length(rel.xz);
+    if (kind == 1 && (side == 0 || side > 1 && k.y > 0.5)) rel.y -= 0.4 * (1.0 - smoothstep(Edge - 12.0, Edge + 28.0, away)); // under the near sea it lies a little deeper
     rel.y += Tall * max(rel.y + float(Eye.y) + EyePart.y - 80.0, 0.0) * smoothstep(2500.0, 11000.0, away);
     spot = side < 2 ? far.xz : side < 4 ? vec2(far.z, -far.y) : vec2(far.x, -far.y);
     gl_Position = Matrix * vec4(rel, 1.0);

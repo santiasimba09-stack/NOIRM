@@ -2,6 +2,20 @@
 
 Newest first. One entry per working session or PR.
 
+## 2026-12-30 — Senrigan: the far view (= v0.64.0, two jars) (branch `claude/project-thread-5to2jb`; protocol 78)
+
+The third Senrigan release, with public ideas from Voxy and our own code. Brief and as built: `WAVE_SENRIGAN_3.md`. Needs a world of the new land, in single-player.
+
+- **You see 16 km,** from the first minute: mountains, forests, lakes, islands. Beyond about 2 km the land turns into ink and watercolour.
+- **What you have seen is remembered** as it was: your house, a crater, a village with its lamps lit at night. A village you haven't found is only lights and smoke.
+- **The Land of the Mist** stands behind a white wall. Inside it you see about 20 blocks, and hear bells and ships.
+- **A living horizon:** far battles that are really there when you go, a pillar of chakra over the greatest arts, signal fires in colours when you are hunted.
+- **A message bird** brings the news with a cry and wing beats, and drops a letter. Enter opens it.
+- **Your eyes see farther:** the Byakugan and Sharingan sharpen far land and thin its haze.
+- **Its own page** (the speed page, "Far view..."): distance, detail, ink, mountains, memory.
+- Works beside Embeddium and Oculus, with MakeUp and Complementary. **Distant Horizons** rests by itself in these worlds and draws every other world as before.
+- `/senrigan horizon battle|pillar|ashes|hunt|beast|war|attack [blocks]` shows each thing on the horizon (cheats).
+
 ## 2026-12-30 — Where you come from (= v0.63.0) (branch `claude/project-thread-5to2jb`; protocol 78)
 
 The additions the owner asked for in the character creator. Brief and as built: `WAVE_ROOTS.md`. New characters only.

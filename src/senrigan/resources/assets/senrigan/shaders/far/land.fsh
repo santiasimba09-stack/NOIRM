@@ -7,6 +7,7 @@ uniform vec3 Sun;
 uniform vec3 Sky;
 uniform vec3 Up;
 uniform float Time;
+uniform float Edge;    // blocks to where the near world ends
 
 in vec3 rel;
 in vec2 spot;
@@ -43,7 +44,11 @@ void main() {
     vec2 inChunk = vec2(Eye.xz & 15) + EyePart.xz + rel.xz;
     ivec2 chunk = (Eye.xz >> 4) + ivec2(floor(inChunk / 16.0));
     ivec2 off = abs(chunk - (Eye.xz >> 4));
-    if (max(off.x, off.y) < 64 && float(texelFetch(Near, chunk & 127, 0).r) / 255.0 > grain) discard;
+    float near = max(off.x, off.y) < 64 ? float(texelFetch(Near, chunk & 127, 0).r) / 255.0 : 0.0;
+    // Clear water ends where its floor ends, and past that you would see the sky: the far sea reaches in under it and melts away.
+    float under = near;
+    if (kind == 1) near *= 1.0 - smoothstep(Edge - 64.0, Edge - 24.0, length(rel.xz));
+    if (near > grain) discard;
 
     float dist = length(rel);
     vec3 c = plain;
@@ -56,14 +61,14 @@ void main() {
         c = mix(body, mix(Sky, Up, clamp(abs(way.y) * 2.5 + ripple * 0.1, 0.0, 1.0)), side == 0 ? 0.16 + 0.74 * glance : 0.1);
         vec3 back = reflect(way, normalize(vec3(ripple * 0.10, 1.0, ripple * 0.07)));
         c += vec3(1.0, 0.86, 0.62) * pow(max(dot(back, Sun), 0.0), 220.0) * step(0.02, Sun.y) * 0.9 * float(side == 0);
-        colour = vec4(c, 1.0);
+        colour = vec4(c * (1.0 + 0.3 * under), 1.0); // the near water over it darkens it
         return;
     }
     if (level <= 2) {
         vec2 dx = dFdx(spot) * sprite.zw, dy = dFdy(spot) * sprite.zw;
         vec4 t = textureGrad(Blocks, sprite.xy + fract(spot) * sprite.zw, dx, dy);
-        vec3 near = t.a < 0.4 ? plain * 0.55 : t.rgb * tint;
-        c = mix(near, plain, smoothstep(500.0, 1100.0, dist));
+        vec3 close = t.a < 0.4 ? plain * 0.55 : t.rgb * tint;
+        c = mix(close, plain, smoothstep(500.0, 1100.0, dist));
     }
     // no two patches of far ground are quite the same
     vec2 w = vec2(Eye.xz & 65535) + EyePart.xz + rel.xz;
