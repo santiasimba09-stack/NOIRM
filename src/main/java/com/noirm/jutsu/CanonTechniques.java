@@ -174,7 +174,7 @@ public final class CanonTechniques {
         if (caster.tickCount % 2 == 0) {
             Vec3 hand = Arts.hands(caster).subtract(caster.position());
             float big = com.noirm.jutsu.JutsuCaster.castingId(caster) != null && com.noirm.jutsu.JutsuCaster.castingId(caster).getPath().contains("big_ball") ? 2.6f : 1;
-            Arts.show(InkKind.RASENGAN, InkLook.of(nature), hand).on(caster).size((0.12 + 0.22 * progress) * big).power(loose(caster, JutsuCaster.castingId(caster))).life(5).key(caster, 9).send(caster.level());
+            Arts.show(InkKind.RASENGAN, InkLook.of(nature), hand).on(caster).size((0.15 + 0.24 * progress) * big).power(loose(caster, JutsuCaster.castingId(caster))).life(5).key(caster, 9).send(caster.level());
         }
     }
 
