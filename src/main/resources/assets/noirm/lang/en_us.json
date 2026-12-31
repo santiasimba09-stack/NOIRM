@@ -11870,5 +11870,18 @@
   "villager.noirm.spring.6": "Move over, you're sitting in the hot spot.",
   "villager.noirm.spring.7": "I counted my scars. I'm two ahead of you.",
   "villager.noirm.spring.8": "Do you ever think about just staying here?",
-  "villager.noirm.spring.9": "Same time tomorrow?"
+  "villager.noirm.spring.9": "Same time tomorrow?",
+  "board.noirm.kg_press": "Overhead press",
+  "board.noirm.kg_deadlift": "Deadlift",
+  "board.noirm.reps_pushup": "Push-ups",
+  "board.noirm.reps_pullup": "Pull-ups",
+  "board.noirm.run_far": "Longest run",
+  "board.noirm.swim_far": "Longest swim",
+  "board.noirm.climb_high": "Highest climb",
+  "board.noirm.wooden_man": "Wooden man",
+  "board.noirm.thrown": "Thrown",
+  "record.noirm.run_far": "Longest run",
+  "record.noirm.swim_far": "Longest swim",
+  "record.noirm.climb_high": "Highest climb",
+  "record.noirm.wooden_man": "Blows on the wooden man in a row"
 }

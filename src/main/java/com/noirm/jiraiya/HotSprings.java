@@ -33,7 +33,6 @@ public final class HotSprings {
         if (!MasterRoaming.inHotSpring(player.serverLevel(), player.blockPosition()) || Meditation.inFight(player)) {
             return;
         }
-        com.noirm.workout.Soak.tick(player, data.body());
         MasterNinja jiraiya = MasterRoaming.body(player.serverLevel(), Jiraiya.ID);
         boolean near = jiraiya != null && jiraiya.level() == player.level() && jiraiya.distanceTo(player) < NEAR;
         player.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 60, near ? 1 : 0, true, false));

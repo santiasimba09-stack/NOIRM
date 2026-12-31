@@ -68,6 +68,7 @@ public final class BodyEvents {
             peril(player, body, now);
         }
         if (player.tickCount % 20 == 0) {
+            Soak.tick(player, body);
             second(player, body, now);
         }
         if (body.dirty && player.tickCount % 10 == 0) {

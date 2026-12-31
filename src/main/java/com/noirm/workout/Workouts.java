@@ -282,6 +282,12 @@ public final class Workouts {
         if (s.set == 1 && s.kilos > 0f && Load.reps(s.most, s.total) <= 2) {
             Walls.feat(player, Walls.Of.STRENGTH);
         }
+        if (s.exercise.id().equals("wooden_man") && s.set >= 20 && s.set % 10 == 0) {
+            Records.offer(player, "wooden_man", s.set);
+            if (s.set == 60) {
+                Walls.feat(player, Walls.Of.SPEED);
+            }
+        }
         if (player.level() instanceof ServerLevel level) {
             if (s.effort > 0.35f || player.level().random.nextInt(4) == 0) {
                 level.sendParticles(ParticleTypes.FALLING_WATER, player.getX(), player.getY() + 0.9, player.getZ(), s.effort > 0.7f ? 3 : 1, 0.25, 0.3, 0.25, 0);

@@ -8,7 +8,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.phys.AABB;
 
 /**
- * Sitting in a hot spring (told by jiraiya/HotSprings, once a second or so, while they are in one): muscles stop aching faster, strains heal twice as fast, and for half a day
+ * Sitting in a hot spring: water with a lit campfire or lava close by (so anybody can build one at home). Once a second: muscles stop aching faster, strains heal twice as fast, and for half a day
  * training tires less. Whoever stands still sits down; the crew comes in too, and talks.
  */
 public final class Soak {
@@ -19,6 +19,19 @@ public final class Soak {
 
     public static void tick(ServerPlayer player, Body body) {
         long now = player.level().getGameTime();
+        if (!hot(player)) {
+            if (body.sits >= 2) {
+                GymPackets.showNear(player, new GymPackets.Show(player.getId(), "", "", 0f));
+            }
+            body.sits = body.soaking = 0;
+            return;
+        }
+        if (player.level() instanceof net.minecraft.server.level.ServerLevel level) { // steam
+            level.sendParticles(net.minecraft.core.particles.ParticleTypes.CLOUD, player.getX(), Math.floor(player.getY()) + 1.0, player.getZ(), 3, 1.8, 0.1, 1.8, 0.004);
+            if (player.getHealth() < player.getMaxHealth()) {
+                player.heal(player.getMaxHealth() * 0.01f);
+            }
+        }
         boolean still = player.getDeltaMovement().horizontalDistanceSqr() < 0.0004 && player.xxa == 0f && player.zza == 0f && Workouts.of(player) == null;
         int sat = still ? body.sits + 1 : 0;
         if (still && sat >= 2) {
@@ -40,6 +53,21 @@ public final class Soak {
         if (sat > 5 && sat % 8 == 0) {
             crew(player);
         }
+    }
+
+    /** In water that something heats. */
+    public static boolean hot(net.minecraft.world.entity.LivingEntity who) {
+        if (!who.isInWater() || who.isUnderWater()) {
+            return false;
+        }
+        for (net.minecraft.core.BlockPos p : net.minecraft.core.BlockPos.betweenClosed(who.blockPosition().offset(-8, -3, -8), who.blockPosition().offset(8, 1, 8))) {
+            var state = who.level().getBlockState(p);
+            if (state.getBlock() instanceof net.minecraft.world.level.block.CampfireBlock && state.getValue(net.minecraft.world.level.block.CampfireBlock.LIT) || state.is(net.minecraft.world.level.block.Blocks.LAVA)
+                    || state.is(net.minecraft.world.level.block.Blocks.MAGMA_BLOCK)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** They come in and say something. */

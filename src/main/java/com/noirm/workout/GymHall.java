@@ -124,7 +124,7 @@ public final class GymHall {
             sign.getPersistentData().putBoolean("noirm_board", true);
             sign.getPersistentData().putString("noirm_says", now);
             SignText text = new SignText().setColor(h.player() ? DyeColor.YELLOW : DyeColor.WHITE).setHasGlowingText(h.player())
-                    .setMessage(0, Component.translatable("record.noirm." + key))
+                    .setMessage(0, Component.translatable("board.noirm." + key))
                     .setMessage(1, Component.literal(Journal.told(key, h.value())).withStyle(ChatFormatting.BOLD))
                     .setMessage(3, Component.literal(h.who()));
             sign.setText(text, true);

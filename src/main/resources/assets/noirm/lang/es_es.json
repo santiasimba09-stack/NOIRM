@@ -11870,5 +11870,18 @@
   "villager.noirm.spring.6": "Muévete, estás en el lado caliente.",
   "villager.noirm.spring.7": "Conté mis cicatrices. Te llevo dos.",
   "villager.noirm.spring.8": "¿Nunca piensas en quedarte aquí?",
-  "villager.noirm.spring.9": "¿Mañana a la misma hora?"
+  "villager.noirm.spring.9": "¿Mañana a la misma hora?",
+  "board.noirm.kg_press": "Press de hombro",
+  "board.noirm.kg_deadlift": "Peso muerto",
+  "board.noirm.reps_pushup": "Flexiones",
+  "board.noirm.reps_pullup": "Dominadas",
+  "board.noirm.run_far": "Carrera más larga",
+  "board.noirm.swim_far": "Nado más largo",
+  "board.noirm.climb_high": "Escalada más alta",
+  "board.noirm.wooden_man": "Hombre de madera",
+  "board.noirm.thrown": "Lanzado",
+  "record.noirm.run_far": "Carrera más larga",
+  "record.noirm.swim_far": "Nado más largo",
+  "record.noirm.climb_high": "Escalada más alta",
+  "record.noirm.wooden_man": "Golpes seguidos al hombre de madera"
 }
