@@ -3,6 +3,7 @@ package com.noirm.gametest;
 import static com.noirm.gametest.TestKit.*;
 
 import com.noirm.Noirm;
+import com.noirm.combat.CombatData;
 import com.noirm.entity.SparringNinja;
 import com.noirm.player.ShinobiCapability;
 import com.noirm.registry.NoirmEntities;
