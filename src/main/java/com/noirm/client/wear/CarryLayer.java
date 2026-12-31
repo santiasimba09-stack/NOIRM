@@ -43,6 +43,10 @@ public class CarryLayer<T extends LivingEntity, M extends HumanoidModel<T>> exte
         ItemStack main = Drawing.shown(entity, entity.getMainHandItem()), off = Drawing.sealing(entity) ? ItemStack.EMPTY : entity.getOffhandItem();
         for (Map.Entry<WearSlot, ItemStack> e : WornBy.hung(entity).entrySet()) { // one that is in a hand has only its sheath here
             boolean there = true;
+            if (e.getValue().getItem() == entity.getMainHandItem().getItem() && swingsSheath(entity) && sheathInHand(stack, buffers, light, overlay, entity, e.getValue())) {
+                main = ItemStack.EMPTY;
+                continue;
+            }
             if (ItemStack.isSameItem(e.getValue(), main)) {
                 there = false;
                 main = ItemStack.EMPTY;
@@ -52,6 +56,28 @@ public class CarryLayer<T extends LivingEntity, M extends HumanoidModel<T>> exte
             }
             hang(stack, buffers, light, overlay, entity, e.getKey(), e.getValue(), there, step);
         }
+    }
+
+    /** The other hand is striking with the sheath (weapon/WeaponFeel's second weapon). */
+    private static boolean swingsSheath(LivingEntity entity) {
+        var doing = com.noirm.client.anim.HumanoidAnimator.doing(entity);
+        return doing != null && doing.move().startsWith("sheath_") && entity.getOffhandItem().isEmpty();
+    }
+
+    private boolean sheathInHand(PoseStack stack, MultiBufferSource buffers, int light, int overlay, T entity, ItemStack weapon) {
+        Carry.Way way = Carry.way(weapon);
+        if (way == null || way.sheath().isEmpty()) {
+            return false;
+        }
+        boolean left = entity.getMainArm() == net.minecraft.world.entity.HumanoidArm.RIGHT;
+        stack.pushPose();
+        getParentModel().translateToHand(entity.getMainArm().getOpposite(), stack);
+        stack.mulPose(Axis.XP.rotationDegrees(-90f));
+        stack.mulPose(Axis.YP.rotationDegrees(180f));
+        stack.translate((left ? -1f : 1f) / 16f, 0.125f, -0.625f); // the grip in the palm, as the weapons themselves
+        Minecraft.getInstance().getItemRenderer().render(weapon, left ? ItemDisplayContext.THIRD_PERSON_LEFT_HAND : ItemDisplayContext.THIRD_PERSON_RIGHT_HAND, left, stack, buffers, light, overlay, part(way.sheath()));
+        stack.popPose();
+        return true;
     }
 
     private void hang(PoseStack stack, MultiBufferSource buffers, int light, int overlay, T entity, WearSlot slot, ItemStack weapon, boolean there, float step) {
