@@ -67,7 +67,8 @@ public final class SpecialPiecesGameTests {
             if (piece.mob().contains(":")) {
                 helper.assertTrue(ForgeRegistries.ENTITY_TYPES.containsKey(new ResourceLocation(piece.mob())), id + ": no such creature " + piece.mob());
             }
-            boolean elsewhere = id.equals("warlords_cloak") || id.equals("chakra_gloves"); // the Regent leaves it; the smith sells them
+            boolean elsewhere = id.equals("warlords_cloak") || id.equals("chakra_gloves") // the Regent leaves it; the smith sells them
+                || com.noirm.workout.Programme.all().values().stream().anyMatch(p -> Noirm.id(id).equals(p.gift())); // the end of a master's programme
             helper.assertTrue(elsewhere || !piece.chests().isEmpty() || !piece.master().isEmpty() || !piece.mob().isEmpty(), id + " can be got");
             if (piece.gives() != null) {
                 helper.assertTrue(ForgeRegistries.ATTRIBUTES.containsKey(piece.gives().attribute()), id + " gives " + piece.gives().attribute());
@@ -117,7 +118,7 @@ public final class SpecialPiecesGameTests {
         }
     }
 
-    /** Bare fists don't bite; in chakra gloves they do, for a little chakra, and still less than a katana. */
+    /** Bare fists bite little; in chakra gloves they bite more, for a little chakra, and still less than a katana. */
     @GameTest(template = "empty", batch = "noirm_special_gloves")
     public static void chakraGlovesMakeFistsBite(GameTestHelper helper) {
         floor(helper);
@@ -133,12 +134,12 @@ public final class SpecialPiecesGameTests {
         var hand = player.getMainHandItem().getAttributeModifiers(net.minecraft.world.entity.EquipmentSlot.MAINHAND);
         player.getAttributes().addTransientAttributeModifiers(hand); // (the game does it on the player's next tick)
         float steel = WeaponFeel.edge(player, target, 5f);
-        helper.assertTrue(bare == 0f && gloved > 0f && steel > gloved, "bare " + bare + ", gloved " + gloved + ", steel " + steel);
+        helper.assertTrue(gloved > bare && steel > gloved, "bare " + bare + ", gloved " + gloved + ", steel " + steel);
         helper.assertTrue(left < 200f, "it costs a little: " + left);
         player.getAttributes().removeAttributeModifiers(hand);
         data.setChakra(0);
         player.getInventory().setItem(player.getInventory().selected, net.minecraft.world.item.ItemStack.EMPTY);
-        helper.assertTrue(WeaponFeel.edge(player, target, 5f) == 0f, "nothing without chakra");
+        helper.assertTrue(WeaponFeel.edge(player, target, 5f) <= bare, "nothing more without chakra");
         clearAround(helper);
         helper.succeed();
     }
