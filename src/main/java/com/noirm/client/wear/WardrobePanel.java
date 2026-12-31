@@ -61,6 +61,11 @@ public final class WardrobePanel {
         return screen instanceof InventoryScreen || screen instanceof CreativeModeInventoryScreen c && c.isInventoryOpen();
     }
 
+    /** The window's place on the screen, if it is open (for {@link com.noirm.client.JeiSide}). */
+    public static List<net.minecraft.client.renderer.Rect2i> area(AbstractContainerScreen<?> screen) {
+        return open(screen) ? List.of(new net.minecraft.client.renderer.Rect2i(screen.getGuiLeft() + LEFT, screen.getGuiTop(), W, H)) : List.of();
+    }
+
     private static boolean open(Screen screen) {
         return ours(screen) && VfxSettings.clothesPanel() && !(screen instanceof InventoryScreen i && i.getRecipeBookComponent().isVisible());
     }
