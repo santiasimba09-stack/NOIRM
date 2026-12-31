@@ -127,7 +127,8 @@ public final class GymHud {
         };
         ring(g, cx + 1.5f, cy + 1.5f, r, 0, SHADE, 0.75f * in);
         ring(g, cx, cy, r * (1f + 0.10f * flash), 0, Theme.mix(INK, color, flash), in);
-        if (near >= 0f) {
+        boolean blind = GymPlay.logs == 3; // the ears have to do it
+        if (near >= 0f && !blind) {
             float w = GymPlay.window() / Math.max(8f, e.pace() * 0.5f);
             boolean open = near < w;
             ring(g, cx, cy, r * (1f + 1.25f * near), 1, open ? GOLD : INK, in * (open ? 1f : 0.35f + 0.6f * (1f - near)));
@@ -141,8 +142,10 @@ public final class GymHud {
         // whose turn: the left hand, the right one, or a breath
         if (e.kind() == Kind.BEAT && e.group().equals("post") || e.kind() == Kind.STROKE && !e.id().equals("climb_one")) {
             boolean breath = GymPlay.breathe;
-            side(g, font, cx - r - 15, cy, breath ? "" : key(e, true), GymPlay.left && !breath, in);
-            side(g, font, cx + r + 15, cy, breath ? "" : key(e, false), !GymPlay.left && !breath, in);
+            if (!blind) {
+                side(g, font, cx - r - 15, cy, breath ? "" : key(e, true), GymPlay.left && !breath, in);
+                side(g, font, cx + r + 15, cy, breath ? "" : key(e, false), !GymPlay.left && !breath, in);
+            }
             if (breath) {
                 Component c = Component.translatable("hud.noirm.gym.breathe");
                 HudKit.text(g, font, c, Math.round(cx - font.width(c) / 2f), Math.round(cy - r - 14), Theme.CHAKRA_LIGHT, in);
@@ -172,7 +175,7 @@ public final class GymHud {
 
     /** The hint for this exercise. */
     private static String how(Exercise e) {
-        return e.inWater() ? e.kind() == Kind.HOLD ? "hold" : "swim" : e.group().equals("climb") ? e.id() : e.group().equals("post") && e.kind() == Kind.BEAT ? e.id().equals("dodge") ? "dodge" : "post"
+        return e.inWater() ? e.kind() == Kind.HOLD ? "hold" : "swim" : e.group().equals("climb") ? e.id() : e.group().equals("post") && e.kind() == Kind.BEAT ? e.id().equals("dodge") ? GymPlay.logs == 3 ? "dodge_blind" : GymPlay.logs == 2 ? "dodge_five" : "dodge" : "post"
                 : e.kind().name().toLowerCase(Locale.ROOT);
     }
 

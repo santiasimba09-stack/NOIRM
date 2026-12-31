@@ -53,6 +53,20 @@ public class TrainingDummyRenderer extends EntityRenderer<TrainingDummy> {
                 part(stack, buffers, light, "post_puppet");
             }
             case LOG -> {
+                if (logs(e) > 1) { // five beams like the spokes of a wheel, five logs held up by their ropes
+                    for (int i = 0; i < 5; i++) {
+                        stack.pushPose();
+                        stack.mulPose(Axis.YP.rotationDegrees(i * 36f));
+                        stack.translate(0, i * 0.9 / 16.0, 0);
+                        part(stack, buffers, light, "post_log_frame");
+                        stack.translate(0, 44.0 / 16.0, 0);
+                        stack.mulPose(Axis.ZP.rotationDegrees(com.noirm.client.workout.GymPlay.log(i, partial)));
+                        stack.mulPose(Axis.YP.rotationDegrees(90f));
+                        part(stack, buffers, light, "post_log");
+                        stack.popPose();
+                    }
+                    break;
+                }
                 part(stack, buffers, light, "post_log_frame");
                 stack.translate(0, 44.0 / 16.0, 0);
                 stack.mulPose(Axis.ZP.rotationDegrees(swing(e, partial)));
@@ -63,6 +77,17 @@ public class TrainingDummyRenderer extends EntityRenderer<TrainingDummy> {
         }
         stack.popPose();
         super.render(e, yaw, partial, stack, buffers, light);
+    }
+
+    /** How many logs swing here: five when somebody good enough stands among them. */
+    private static int logs(TrainingDummy e) {
+        for (LivingEntity who : e.level().getEntitiesOfClass(LivingEntity.class, e.getBoundingBox().inflate(0.6), w -> w != e)) {
+            GymView.Shown s = GymView.of(who);
+            if (s != null && s.exercise.id().equals("dodge") && !s.leaving()) {
+                return s.logs;
+            }
+        }
+        return 1;
     }
 
     /** Through the place where they stand, from side to side in time with their steps; still when nobody is there. */

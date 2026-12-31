@@ -12182,5 +12182,10 @@
   "item.noirm.wristbands": "Wristbands",
   "item.noirm.towel": "Neck Towel",
   "item.noirm.green_training_suit": "Green Training Suit",
-  "item.noirm.green_training_suit.story": "Twenty-one days are sewn into it. Nobody looks good in it. Nobody who earned it cares."
+  "item.noirm.green_training_suit.story": "Twenty-one days are sewn into it. Nobody looks good in it. Nobody who earned it cares.",
+  "hud.noirm.gym.how.dodge_five": "Lean away from the log that is let go, when the ring closes. Sneak to stop.",
+  "hud.noirm.gym.how.dodge_blind": "Listen. From the right: lean left. From the left: lean right. Sneak to stop.",
+  "message.noirm.dodge.five": "One log is nothing to you now. Next time there will be five.",
+  "message.noirm.dodge.blind": "You stopped looking at them long ago. Try it with a blindfold on.",
+  "record.noirm.logs_blind": "Logs dodged blindfolded, in a row"
 }

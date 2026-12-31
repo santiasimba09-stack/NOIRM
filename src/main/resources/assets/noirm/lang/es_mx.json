@@ -12182,5 +12182,10 @@
   "item.noirm.wristbands": "Muñequeras",
   "item.noirm.towel": "Toalla al cuello",
   "item.noirm.green_training_suit": "Traje verde de entrenamiento",
-  "item.noirm.green_training_suit.story": "Lleva veintiún días cosidos. A nadie le queda bien. A quien se lo ganó le da igual."
+  "item.noirm.green_training_suit.story": "Lleva veintiún días cosidos. A nadie le queda bien. A quien se lo ganó le da igual.",
+  "hud.noirm.gym.how.dodge_five": "Inclínate al lado contrario del tronco que sueltan, cuando se cierre el anillo. Agáchate para parar.",
+  "hud.noirm.gym.how.dodge_blind": "Escucha. Si viene por la derecha, inclínate a la izquierda, y al revés. Agáchate para parar.",
+  "message.noirm.dodge.five": "Un tronco ya no es nada para ti. La próxima vez serán cinco.",
+  "message.noirm.dodge.blind": "Hace rato que ya no los miras. Prueba con una venda en los ojos.",
+  "record.noirm.logs_blind": "Troncos esquivados a ciegas, seguidos"
 }

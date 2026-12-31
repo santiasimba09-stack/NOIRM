@@ -60,6 +60,8 @@ public final class Workouts {
         /** The post they stand before, or null; and when it last hit them. */
         public com.noirm.entity.TrainingDummy post;
         long hurtAt;
+        /** Dodging: 1 one log, 2 five of them, 3 five with the eyes bound. */
+        public int logs = 1;
         /** How far they swam in it. */
         float metres;
 
@@ -172,6 +174,10 @@ public final class Workouts {
         }
         s.facing = e.inWater() ? Float.NaN : e.group().equals("climb") ? wall(player) : player.getYRot();
         String what = s.lift;
+        if (e.id().equals("dodge")) {
+            s.logs = Posts.logs(player);
+            what = Integer.toString(s.logs);
+        }
         if (e.id().equals("kata")) { // the blows of their own style
             what = String.join(",", com.noirm.combat.StyleSkill.kata(com.noirm.combat.CombatSystem.styleFor(player)).stream().map(Object::toString).toList());
         }
@@ -245,6 +251,9 @@ public final class Workouts {
         }
         if (s.post != null) {
             Posts.beat(player, s.post, quality);
+            if (s.exercise.id().equals("dodge")) {
+                Posts.dodged(player, s, body, quality);
+            }
         }
         GymPackets.showNear(player, new GymPackets.Done(player.getId(), s.set, quality, s.effort));
         state(player, s);
@@ -266,7 +275,7 @@ public final class Workouts {
         float heavy = s.heavy();
         float timing = body.easy ? EASY : 0.5f + (PERFECT - 0.5f) * quality;
         float last = s.effort > 0.7f ? 1.5f : 1f; // the last hard ones teach the most
-        float worth = 2.4f * timing * last * Multipliers.of(player, body, e);
+        float worth = 2.4f * timing * last * Multipliers.of(player, body, e) * (s.logs == 3 ? 2.2f : s.logs == 2 ? 1.5f : 1f);
         boolean steady = e.kind() == Kind.HOLD || e.kind() == Kind.BEAT || e.kind() == Kind.STROKE;
         for (var train : e.train().entrySet()) {
             float share = train.getValue();

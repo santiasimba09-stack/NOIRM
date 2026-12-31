@@ -26,6 +26,8 @@ import net.minecraft.world.phys.Vec3;
 public final class Posts {
     /** How far from a post's middle they stand, so that the fists land on it. */
     public static final double REACH = 0.98, UNDER_THE_LOG = 0.1;
+    /** So many good dodges until five logs swing at once, and until somebody may try it blindfolded. */
+    public static final int FIVE_LOGS = 40, BLIND_LOGS = 150;
     /** What a bare fist does of a katana's cut: soft hands, and hands as hard as {@link #HARD}. */
     public static final float SOFT_FIST = 0.28f, HARD_FIST = 0.8f, HARD = 120f;
     private static final Map<Stuff, Block> DUST = new EnumMap<>(Map.of(Stuff.STRAW, Blocks.HAY_BLOCK, Stuff.WOOD, Blocks.SPRUCE_LOG, Stuff.STONE, Blocks.STONE, Stuff.IRON, Blocks.IRON_BLOCK,
@@ -139,6 +141,31 @@ public final class Posts {
         level.broadcastEntityEvent(post, (byte) 2);
     }
 
+    /** One log, then five, then five with the eyes bound (a blindfold on): what somebody's dodges so far allow. */
+    static int logs(ServerPlayer player) {
+        Body body = Body.of(player);
+        int done = body == null ? 0 : body.count("dodged");
+        return done < FIVE_LOGS ? 1 : done < BLIND_LOGS || !com.noirm.science.TrainingGear.blindfolded(player) ? 2 : 3;
+    }
+
+    /** They got out of its way. */
+    static void dodged(ServerPlayer player, Workouts.Session s, Body body, float quality) {
+        if (quality < 0.7f) {
+            return;
+        }
+        int done = body.add("dodged", 1);
+        if (done == FIVE_LOGS || done == BLIND_LOGS) {
+            say(player, Component.translatable(done == FIVE_LOGS ? "message.noirm.dodge.five" : "message.noirm.dodge.blind"));
+            player.playNotifySound(SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.6f, 0.8f);
+        }
+        if (s.logs == 3) {
+            Gains.work(player, "perception", 1.2f * quality);
+            if (s.set >= 10 && s.set % 5 == 0 && body.best("logs_blind", s.set)) {
+                Journal.record(player, "logs_blind", s.set);
+            }
+        }
+    }
+
     /** Off the beat: the log takes them along, the wooden man's arm finds their ribs. */
     static void missed(ServerPlayer player, Workouts.Session s) {
         TrainingDummy post = s.post;
@@ -146,7 +173,7 @@ public final class Posts {
             s.hurtAt = player.level().getGameTime();
             player.level().playSound(null, player.blockPosition(), SoundEvents.PLAYER_ATTACK_KNOCKBACK, SoundSource.PLAYERS, 0.7f, 0.7f);
             if (post.stuff() == Stuff.LOG && player.getHealth() > 4f) {
-                player.hurt(player.damageSources().generic(), 1f);
+                player.hurt(player.damageSources().generic(), s.logs);
             }
             Gains.work(player, "durability", 0.6f);
         }

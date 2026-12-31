@@ -29,6 +29,8 @@ public final class GymView {
         /** A kata: the blows, one after the other, and which one comes now. */
         public net.minecraft.resources.ResourceLocation[] blows;
         public int blow;
+        /** Dodging: how many swing (1 one log, 2 five, 3 five and the eyes bound). */
+        public int logs = 1;
         /** 0 fresh to 1 the last one that goes: they shake. */
         public float effort;
         /** It goes no further than this (0.5 the bottom, 1 the top) until told, or on and on when below 0. */
@@ -82,6 +84,10 @@ public final class GymView {
         s.blows = null;
         if (exercise.id().equals("kata")) {
             s.blows = java.util.Arrays.stream(lift.split(",")).filter(x -> !x.isEmpty()).map(net.minecraft.resources.ResourceLocation::new).toArray(net.minecraft.resources.ResourceLocation[]::new);
+            lift = "";
+        }
+        if (exercise.id().equals("dodge")) {
+            s.logs = lift.isEmpty() ? 1 : lift.charAt(0) - '0';
             lift = "";
         }
         s.exercise = exercise;
@@ -163,7 +169,7 @@ public final class GymView {
             if (s.stop >= 0f && s.phaseBefore <= s.stop && s.phase > s.stop) {
                 s.phase = s.stop;
             }
-            if (s.stop < 0f && s.phase >= 1f && s.phaseBefore >= 1f) {
+            if (s.stop < 0f && s.phase >= 1f && s.phaseBefore >= 1f) { // round again
                 s.phase -= 1f;
                 s.phaseBefore -= 1f;
                 s.blow++;

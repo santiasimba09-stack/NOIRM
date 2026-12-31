@@ -49,6 +49,13 @@ public final class GymPlay {
     /** The hand whose turn it is on a beat or a stroke; and whether this one is for breathing. */
     static boolean left, breathe, struck;
     static int strokes;
+    /** Five logs: the one that comes next and the one before it, from which side each, and how far along they are (0 let go, 0.5 through the middle, 1 across). */
+    static final int[] LOG = {-1, -1};
+    static final float[] WAY = {0f, 0f};
+    static final int[] SIDE = {1, -1, 1, -1, 1};
+    static float wayBefore, wayBeforeLast;
+    static int logs = 1;
+    private static boolean leans;
     private static float held;
     private static boolean wasDown, wasLeft, wasRight, wasBreath;
     private static CameraType before;
@@ -96,6 +103,8 @@ public final class GymPlay {
             }
         }
         exercise = e;
+        logs = e.id().equals("dodge") && !p.lift().isEmpty() ? p.lift().charAt(0) - '0' : 1;
+        LOG[0] = LOG[1] = -1;
         kilos = p.kilos();
         at = At.TOP;
         phase = phaseBefore = effort = 0f;
@@ -107,7 +116,7 @@ public final class GymPlay {
         wasDown = true; // the click that started it doesn't count
         if (mc.player != null && !Float.isNaN(p.facing()) && (e.group().equals("floor") || e.group().equals("weight") || e.group().equals("bar") || e.group().equals("post"))) {
             home = p.facing();
-            float turn = e.group().equals("post") ? 82f : 128f; // before a post both have to be seen
+            float turn = e.id().equals("dodge") ? 0f : e.group().equals("post") ? 82f : 128f; // before a post both have to be seen
             float side = room(mc.player, p.facing() + turn) >= room(mc.player, p.facing() - turn) ? turn : -turn;
             swing(mc.player, p.facing() + side, e.load() != Exercise.Load.NONE ? 6f : 16f);
         }
@@ -313,6 +322,15 @@ public final class GymPlay {
             shown.rate = 0f;
             shown.phaseBefore = phaseBefore;
             shown.phase = phase;
+            if (logs > 1) { // to the side this log wants, whichever came before
+                float now = phase % 0.5f, was = (phaseBefore + 1f) % 0.5f;
+                if (now < was) { // the ring closed: upright, and off to the next side
+                    leans = left;
+                    was = now;
+                }
+                shown.phaseBefore = was + (leans ? 0f : 0.5f);
+                shown.phase = now + (leans ? 0f : 0.5f);
+            }
             shown.effort = effort;
             if (exercise.group().equals("bar")) {
                 hang(player);
@@ -406,7 +424,8 @@ public final class GymPlay {
     /** One blow, or one jump, each time the ring closes. On posts the hands take turns: left button left, right button right. */
     private static void beat(LocalPlayer player, boolean l, boolean r, boolean space) {
         boolean two = exercise.group().equals("post");
-        float speed = exercise.id().equals("wooden_man") ? 1f + Math.min(1.1f, count * 0.012f) : 1f; // it turns faster and faster
+        boolean many = logs > 1;
+        float speed = exercise.id().equals("wooden_man") ? 1f + Math.min(1.1f, count * 0.012f) : many ? 1f + Math.min(0.6f, count * 0.01f) : 1f; // faster and faster
         float each = speed / exercise.pace();
         phase += each * (two ? 0.5f : 1f);
         float beat = two ? (phase * 2f) % 1f : phase % 1f, off = Math.min(beat, 1f - beat) / each;
@@ -415,25 +434,33 @@ public final class GymPlay {
         wasRight = r;
         wasBreath = space;
         boolean any = hitL || hitR || hitS;
+        if (many) {
+            fly(each);
+        }
         if (any && age > 8) {
             boolean right = !two || (left ? hitL : hitR);
-            float w = window() * 0.75f;
+            float w = window() * (logs == 3 ? 1.5f : 0.75f);
             if (!struck && right && off < 5f) {
                 rep(off <= w ? 1f : Mth.clamp(0.95f - (off - w) * 0.22f, 0.1f, 0.9f));
                 struck = true;
-                left = !left;
-                if (two) {
+                if (!many) {
+                    left = !left;
+                }
+                if (two && !exercise.id().equals("dodge")) {
                     player.playSound(exercise.id().equals("post") ? SoundEvents.WOOD_HIT : SoundEvents.BAMBOO_WOOD_HIT, 0.9f, 0.7f + 0.2f * player.getRandom().nextFloat());
                 }
             } else if (!struck) {
                 missed();
             }
         }
-        if (beat > 0.45f && beat < 0.45f + each * 1.5f) { // the middle between two beats: was the last one hit?
+        if (beat >= 0.45f && beat - each < 0.45f) { // once, in the middle between two beats: was the last one hit?
             if (!struck && age > exercise.pace() * 2 && count > 0) {
                 missed();
             }
             struck = false;
+            if (many) {
+                next(player);
+            }
         }
         if (phase >= 1f) {
             phase -= 1f;
@@ -443,6 +470,50 @@ public final class GymPlay {
                 shown.blow++;
             }
         }
+    }
+
+    /** The next of the five is let go. From the front on the right they lean left, and the other way round. */
+    private static void next(LocalPlayer player) {
+        LOG[1] = LOG[0];
+        WAY[1] = WAY[0];
+        wayBeforeLast = wayBefore;
+        if (LOG[1] >= 0) {
+            SIDE[LOG[1]] = -SIDE[LOG[1]];
+        }
+        int k = player.getRandom().nextInt(LOG[1] < 0 ? 5 : 4);
+        LOG[0] = LOG[1] >= 0 && k >= LOG[1] ? k + 1 : k;
+        WAY[0] = wayBefore = 0f;
+        // which way it comes from, seen from them: right is 1
+        boolean fromRight = SIDE[LOG[0]] * Mth.cos(LOG[0] * 36f * Mth.DEG_TO_RAD) > 0f;
+        left = fromRight;
+        Vec3 aside = Vec3.directionFromRotation(0, (Float.isNaN(home) ? player.getYRot() : home) + (fromRight ? 90f : -90f));
+        Vec3 at = player.getEyePosition().add(aside.scale(3.5));
+        player.level().playLocalSound(at.x, at.y, at.z, SoundEvents.LEASH_KNOT_BREAK, net.minecraft.sounds.SoundSource.PLAYERS, 1.2f, 0.6f, false);
+        player.level().playLocalSound(at.x, at.y, at.z, SoundEvents.WOOD_STEP, net.minecraft.sounds.SoundSource.PLAYERS, 1.2f, 0.5f, false);
+    }
+
+    private static void fly(float each) {
+        wayBefore = WAY[0];
+        wayBeforeLast = WAY[1];
+        WAY[0] = Math.min(1f, WAY[0] + each * 0.5f);
+        WAY[1] = Math.min(1f, WAY[1] + each * 0.5f);
+        LocalPlayer player = Minecraft.getInstance().player;
+        if (LOG[0] >= 0 && wayBefore < 0.22f && WAY[0] >= 0.22f && player != null) { // the air it pushes before it
+            Vec3 at = player.getEyePosition().add(Vec3.directionFromRotation(0, (Float.isNaN(home) ? player.getYRot() : home) + (left ? 90f : -90f)).scale(2.5));
+            player.level().playLocalSound(at.x, at.y, at.z, SoundEvents.PLAYER_ATTACK_SWEEP, net.minecraft.sounds.SoundSource.PLAYERS, logs == 3 ? 1f : 0.5f, 0.5f, false);
+        }
+    }
+
+    /** Where the {@code i}th of five logs hangs: degrees out of the middle, held up until it is let go. */
+    public static float log(int i, float partial) {
+        float up = 78f;
+        for (int k = 0; k < 2; k++) {
+            if (LOG[k] == i) {
+                float w = k == 0 ? Mth.lerp(partial, wayBefore, WAY[0]) : Mth.lerp(partial, wayBeforeLast, WAY[1]);
+                return (k == 0 ? 1 : -1) * SIDE[i] * up * Mth.cos(w * Mth.PI);
+            }
+        }
+        return SIDE[i] * up;
     }
 
     /** Arm after arm: left key, right key, each when its turn comes; every fifth stroke a breath (jump) in the water. */
