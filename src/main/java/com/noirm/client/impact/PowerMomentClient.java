@@ -65,9 +65,10 @@ public final class PowerMomentClient {
         double d = entity == null ? 0 : entity.distanceTo(mc.player);
         float near = me ? 1f : (float) Mth.clamp(1 - d / 32, 0, 1);
         float scale = mode == FeelSettings.Moments.SHORT ? 0.6f : 1f;
-        fovPunch = Math.max(fovPunch, near * scale);
-        if (m.shake() && near > 0f) {
-            ClientCombat.addShake((me ? 0.7f : 0.45f) * near * scale);
+        float beside = me ? 1f : (float) Mth.clamp(1 - d / 12, 0, 1); // somebody else's moment moves your view only from close by
+        fovPunch = Math.max(fovPunch, beside * scale);
+        if (m.shake() && beside > 0.2f) {
+            ClientCombat.addShake((me ? 0.7f : 0.45f) * beside * scale);
         }
         if (m.sky() != 0 && FeelSettings.flashes()) {
             skyColour = m.sky();

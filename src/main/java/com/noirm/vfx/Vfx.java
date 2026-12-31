@@ -206,13 +206,38 @@ public final class Vfx {
             return;
         }
         for (net.minecraft.server.level.ServerPlayer player : server.players()) {
-            double distance = player.position().distanceTo(at);
-            if (distance < radius) {
-                float felt = strength * (float) (1 - distance / radius);
-                com.noirm.network.NoirmNetwork.sendToPlayer(player, com.noirm.network.CombatClientPackets.Feedback.simple(
-                        com.noirm.network.CombatClientPackets.Feedback.Kind.SHAKE, Math.min(1.5f, felt)));
+            float felt = felt(strength, player.position().distanceTo(at), radius);
+            if (felt <= 0) {
+                continue;
             }
+            // one push, never a tremble that goes on: only a clearly harder one comes through while the last is still fresh
+            Push last = PUSHED.get(player);
+            long now = server.getGameTime();
+            if (last != null && now - last.at < PUSH_REST && now >= last.at && felt < last.felt * 1.5f) {
+                continue;
+            }
+            PUSHED.put(player, new Push(now, felt));
+            com.noirm.network.NoirmNetwork.sendToPlayer(player, com.noirm.network.CombatClientPackets.Feedback.simple(
+                    com.noirm.network.CombatClientPackets.Feedback.Kind.SHAKE, Math.min(1.5f, felt)));
         }
+    }
+
+    private record Push(long at, float felt) {}
+
+    private static final java.util.Map<net.minecraft.world.entity.player.Player, Push> PUSHED = com.noirm.data.BodyMaps.weak();
+    /** Ticks after a push in which weaker ones aren't felt, and the weakest one that is felt at all. */
+    public static final int PUSH_REST = 24;
+    public static final float LEAST_PUSH = 0.14f;
+
+    /** How much of a quake is felt {@code distance} away: it falls off fast, so other people's fights and training don't rattle your view. */
+    public static float felt(float strength, double distance, double radius) {
+        double reach = Math.min(radius, 6 + strength * 16);
+        if (distance >= reach) {
+            return 0;
+        }
+        double near = 1 - distance / reach;
+        float felt = (float) (strength * near * near);
+        return felt < LEAST_PUSH ? 0 : felt;
     }
 
     /**

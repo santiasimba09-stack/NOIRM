@@ -37,6 +37,8 @@ public final class ImpactClient {
 
     private static final List<Echo> ECHOES = new ArrayList<>();
 
+    private static final float OTHERS_WEIGHT = 0.7f, OTHERS_NEAR = 6;
+
     private ImpactClient() {}
 
     public static void hit(ImpactPackets.Hit p) {
@@ -52,7 +54,7 @@ public final class ImpactClient {
         } else if (p.attacker() == mc.player.getId()) {
             shake = 0.1f + 0.4f * w;
         } else {
-            shake = d < Impact.SHAKE_RADIUS ? w * 0.45f * (float) (1 - d / Impact.SHAKE_RADIUS) : 0f;
+            shake = w >= OTHERS_WEIGHT && d < OTHERS_NEAR ? w * 0.35f * (float) (1 - d / OTHERS_NEAR) : 0f; // other people's fights: only a hard blow right beside you
         }
         if (shake > 0.02f) {
             ClientCombat.addShake(shake);
