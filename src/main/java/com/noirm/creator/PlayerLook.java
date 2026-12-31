@@ -238,7 +238,14 @@ public final class PlayerLook {
         EYE_SIZE("eye_size"), EYE_HEIGHT("eye_height"), EYE_SPACE("eye_space"), NOSE_HEIGHT("nose_height"), MOUTH_HEIGHT("mouth_height"),
         /** Thin to wide, and soft to strong (client/BodyShape, and which body is painted). */
         WIDTH("width"), MUSCLE("muscle"),
-        HAIR_LENGTH("hair_length");
+        HAIR_LENGTH("hair_length"),
+        /** What training has put on each part, 0 to 5: never chosen, always from the body itself (workout/Body; protocol 80). */
+        ARMS("grown_arms"), LEGS("grown_legs"), CORE("grown_core");
+
+        /** Chosen in the creator, or grown by itself. */
+        public boolean chosen() {
+            return this != ARMS && this != LEGS && this != CORE;
+        }
 
         /** How far a slider goes each way. */
         public static final int REACH = 5;
@@ -326,7 +333,7 @@ public final class PlayerLook {
 
     /** How strong the body is painted: 0 soft to 3 ripped. */
     public int strength() {
-        int muscle = dial(Dial.MUSCLE);
+        int muscle = dial(Dial.MUSCLE) + Math.round((dial(Dial.ARMS) + dial(Dial.LEGS) + dial(Dial.CORE)) * 0.55f);
         return muscle <= -3 ? 0 : muscle <= 0 ? 1 : muscle <= 3 ? 2 : 3;
     }
 

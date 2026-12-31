@@ -40,7 +40,7 @@ public final class LookCode {
             }
             out.writeByte(Dial.values().length);
             for (Dial dial : Dial.values()) {
-                out.writeByte(look.dial(dial));
+                out.writeByte(dial.chosen() ? look.dial(dial) : 0); // what training grew is yours alone
             }
             long mirrored = 0;
             for (Slot slot : Slot.values()) {

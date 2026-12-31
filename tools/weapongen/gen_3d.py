@@ -174,7 +174,8 @@ class Weapon(Garment):
     def write3d(self):
         import zlib
         name = self.id
-        wk.raw.weather({"raw": self.sheet["raw"].a}, zlib.crc32(name.encode()), "steel")
+        if getattr(self, "stuff", "steel"):                                  # stones are painted rough already (lifts.py)
+            wk.raw.weather({"raw": self.sheet["raw"].a}, zlib.crc32(name.encode()), "steel")
         a = self.sheet["raw"].a
         used = int(np.ceil((self.shelf[0] + self.shelf[2]) * P / 64.0) * 64)
         a = a[:used]

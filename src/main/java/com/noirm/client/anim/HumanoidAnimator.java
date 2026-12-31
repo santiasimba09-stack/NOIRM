@@ -232,7 +232,12 @@ public final class HumanoidAnimator {
         }
         compose(entity, model, state, pose, limbSwing, limbAmount);
         state.springs(pose, state.partsDt, state.partsTime != state.partsTime || !state.partsValid, state.pin);
-        plantFeet(entity, state, pose, limbAmount);
+        if (state.gym < 1f) {
+            plantFeet(entity, state, pose, limbAmount);
+        }
+        if (state.gym > 0f) {
+            pose.blend(state.gymPose, state.gym);
+        }
         state.parts.copyFrom(pose);
         state.partsTime = time;
         state.partsValid = true;
@@ -353,6 +358,9 @@ public final class HumanoidAnimator {
     }
 
     static final class State {
+        /** The exercise they are in, and how much of it counts. */
+        final SkeletonPose gymPose = new SkeletonPose();
+        float gym;
         float lastTime = Float.NaN;
         float dt;
         /** The clock moves would play on: it stands still during hit-stop. */
@@ -871,6 +879,16 @@ public final class HumanoidAnimator {
         body.blend(DOWNED_BODY, state.downedWeight);
         body.blend(state.carriedOnShoulders ? CARRIED_ON_SHOULDERS : CARRIED_ON_BACK, state.carriedWeight);
         smoothBody(state, body, dt);
+        // An exercise is drawn exactly as it was made: nothing smooths it, or hands would slide on the ground (docs/WAVE_TRAINING.md).
+        float gym = com.noirm.client.workout.GymView.sample(entity, state.gymPose);
+        state.gym = gym;
+        if (gym > 0f) {
+            state.scratch.clear();
+            for (int c = 0; c < SkeletonPose.CHANNELS; c++) {
+                state.scratch.set(Bone.BODY, c, state.gymPose.get(Bone.BODY, c));
+            }
+            state.bodyOut.blend(state.scratch, gym);
+        }
     }
 
     private static void smoothBody(State state, SkeletonPose body, float dt) {

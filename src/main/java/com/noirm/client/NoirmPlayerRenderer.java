@@ -86,6 +86,7 @@ public class NoirmPlayerRenderer extends PlayerRenderer {
         wear = new com.noirm.client.wear.WearLayer<>(this);
         addLayer(wear); // what stands off the body of the clothes (docs/WAVE_WARDROBE.md)
         addLayer(new com.noirm.client.wear.CarryLayer<>(this)); // weapons on the back and hips
+        addLayer(new com.noirm.client.workout.LoadLayer<>(this)); // what they are lifting (docs/WAVE_TRAINING.md)
         addLayer(new DrapeLayer<>(this)); // capes, robe skirts, collars, hoods, hats in 3D (gear/Drapes)
         addLayer(new HairLayer<>(this)); // 3D hair from the look
         addLayer(new SageLayer<>(this)); // sage marks and eyes, the stone skin of petrification
@@ -118,28 +119,34 @@ public class NoirmPlayerRenderer extends PlayerRenderer {
     /** The animation's {@code body} bone moves the whole character (lunges, spins, bob, lean). */
     @Override
     protected void setupRotations(AbstractClientPlayer player, PoseStack poseStack, float ageInTicks, float rotationYaw, float partialTicks) {
-        if (!player.isInWater() && (com.noirm.client.DownedClient.isDowned(player) || HumanoidAnimator.lyingWeight(player) > 0f)) {
+        float gym = com.noirm.client.workout.GymView.weight(player, partialTicks);
+        if (gym > 0.5f && com.noirm.client.workout.GymView.swims(player) || !player.isInWater() && (com.noirm.client.DownedClient.isDowned(player) || HumanoidAnimator.lyingWeight(player) > 0f)) {
             // Down or carried: our posture lays the body down; vanilla's swim tilt (the prone pose) would double it.
             poseStack.mulPose(com.mojang.math.Axis.YP.rotationDegrees(180f - rotationYaw));
         } else {
             super.setupRotations(player, poseStack, ageInTicks, rotationYaw, partialTicks);
         }
         applyBody(HumanoidAnimator.bodyTransform(player, ageInTicks, player.walkAnimation.position(partialTicks),
-                player.walkAnimation.speed(partialTicks)), poseStack);
+                player.walkAnimation.speed(partialTicks)), poseStack, net.minecraft.util.Mth.lerp(gym, 1f, PlayerSkins.renderHeight(player)));
     }
 
     /** Offset, then roll / yaw / pitch around a point 0.7 blocks above the feet (as PlayerAnimator did). */
     static void applyBody(SkeletonPose body, PoseStack poseStack) {
+        applyBody(body, poseStack, 1f);
+    }
+
+    /** {@code size}: how tall they are drawn, where the pose has to touch the ground (an exercise). */
+    static void applyBody(SkeletonPose body, PoseStack poseStack, float size) {
         if (!body.isSet(Bone.BODY, SkeletonPose.RX) && !body.isSet(Bone.BODY, SkeletonPose.PX)
                 && !body.isSet(Bone.BODY, SkeletonPose.PY) && !body.isSet(Bone.BODY, SkeletonPose.RZ)) {
             return;
         }
-        poseStack.translate(body.get(Bone.BODY, SkeletonPose.PX), body.get(Bone.BODY, SkeletonPose.PY) + 0.7f,
-                body.get(Bone.BODY, SkeletonPose.PZ));
+        poseStack.translate(body.get(Bone.BODY, SkeletonPose.PX) * size, (body.get(Bone.BODY, SkeletonPose.PY) + 0.7f) * size,
+                body.get(Bone.BODY, SkeletonPose.PZ) * size);
         poseStack.mulPose(Axis.ZP.rotation(body.get(Bone.BODY, SkeletonPose.RZ)));
         poseStack.mulPose(Axis.YP.rotation(body.get(Bone.BODY, SkeletonPose.RY)));
         poseStack.mulPose(Axis.XP.rotation(body.get(Bone.BODY, SkeletonPose.RX)));
-        poseStack.translate(0, -0.7f, 0);
+        poseStack.translate(0, -0.7f * size, 0);
     }
 
     /** Swaps our renderer in for every player drawn in the world (and in the inventory). */

@@ -43,6 +43,7 @@ public class SparringNinjaRenderer extends HumanoidMobRenderer<SparringNinja, Pl
         layers.removeIf(layer -> layer.getClass() == net.minecraft.client.renderer.entity.layers.ItemInHandLayer.class);
         addLayer(new com.noirm.client.wear.Drawing.HandLayer<>(this, context.getItemInHandRenderer())); // (a weapon is in the hand only once it is drawn)
         addLayer(new com.noirm.client.wear.CarryLayer<>(this)); // weapons on the back and hips
+        addLayer(new com.noirm.client.workout.LoadLayer<>(this)); // what they are lifting (docs/WAVE_TRAINING.md)
         addLayer(new DrapeLayer<>(this)); // capes, robe skirts, collars, hoods, hats in 3D (gear/Drapes)
         addLayer(new HairLayer<>(this)); // 3D hair from their look
         addLayer(new com.noirm.client.rinnegan.SixLayer<>(this, false)); // and the black rods that hold them up

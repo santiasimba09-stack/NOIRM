@@ -1,0 +1,143 @@
+package com.noirm.client.workout;
+
+import com.noirm.client.anim.KeyframeAnimation;
+import com.noirm.client.anim.NpcAnimations;
+import com.noirm.client.anim.SkeletonPose;
+import com.noirm.workout.Exercise;
+import java.util.HashMap;
+import java.util.Map;
+import net.minecraft.client.Minecraft;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.LivingEntity;
+
+/**
+ * Who is training, as this client sees it: which exercise, how far into the repetition, with what in their hands. The body is drawn from the exercise's own movement at
+ * that phase ({@link com.noirm.client.anim.HumanoidAnimator} asks here last), so hands and feet stay exactly where they were put.
+ */
+public final class GymView {
+    /** Ticks to get into the first position and out of the last. */
+    static final float FADE = 7f;
+
+    /** Somebody at it. */
+    public static final class Shown {
+        public Exercise exercise;
+        /** What is lifted ("" nothing) and its kilos. */
+        public String lift = "";
+        public float kilos;
+        /** Where in the repetition: 0 and 1 the start, 0.5 the bottom; and how much of it passes in a tick. */
+        public float phase, phaseBefore, rate;
+        /** 0 fresh to 1 the last one that goes: they shake. */
+        public float effort;
+        private float weight, weightBefore;
+        private boolean leaving;
+
+        public float phase(float partial) {
+            return Mth.lerp(partial, phaseBefore, phase);
+        }
+
+        public float weight(float partial) {
+            float w = Mth.lerp(partial, weightBefore, weight);
+            return w * w * (3f - 2f * w);
+        }
+
+        public boolean leaving() {
+            return leaving;
+        }
+    }
+
+    private static final Map<Integer, Shown> SHOWN = new HashMap<>();
+
+    private GymView() {}
+
+    public static Shown of(LivingEntity entity) {
+        return SHOWN.isEmpty() ? null : SHOWN.get(entity.getId());
+    }
+
+    /** {@code entity} starts (or goes on with) an exercise. */
+    public static Shown begin(int entity, Exercise exercise, String lift, float kilos) {
+        Shown s = SHOWN.get(entity);
+        if (s == null) {
+            s = new Shown();
+            SHOWN.put(entity, s);
+        }
+        if (s.exercise != exercise) {
+            s.phase = s.phaseBefore = 0f;
+        }
+        s.exercise = exercise;
+        s.lift = lift;
+        s.kilos = kilos;
+        s.leaving = false;
+        s.rate = 0f;
+        s.effort = 0f;
+        return s;
+    }
+
+    public static void end(int entity) {
+        Shown s = SHOWN.get(entity);
+        if (s != null) {
+            s.leaving = true;
+        }
+    }
+
+    public static void clear() {
+        SHOWN.clear();
+    }
+
+    static void tick() {
+        if (SHOWN.isEmpty()) {
+            return;
+        }
+        SHOWN.entrySet().removeIf(e -> {
+            Shown s = e.getValue();
+            s.weightBefore = s.weight;
+            if (!s.leaving && Minecraft.getInstance().level != null && Minecraft.getInstance().level.getEntity(e.getKey()) instanceof LivingEntity body) {
+                body.yBodyRot = Mth.rotLerp(0.35f, body.yBodyRot, body.getYRot()); // the whole body faces where they train
+            }
+            s.weight = Mth.clamp(s.weight + (s.leaving ? -1f : 1f) / FADE, 0f, 1f);
+            s.phaseBefore = s.phase;
+            s.phase += s.rate;
+            if (s.phase >= 1f && s.phaseBefore >= 1f) {
+                s.phase -= 1f;
+                s.phaseBefore -= 1f;
+            }
+            return s.leaving && s.weight <= 0f && s.weightBefore <= 0f;
+        });
+    }
+
+    /** The whole pose of {@code entity} into {@code out}; returns how much of it counts (0: they aren't training). */
+    public static float sample(LivingEntity entity, SkeletonPose out) {
+        Shown s = of(entity);
+        if (s == null) {
+            return 0f;
+        }
+        KeyframeAnimation movement = NpcAnimations.get(s.exercise.animation());
+        if (movement == null) {
+            return 0f;
+        }
+        float partial = Minecraft.getInstance().getFrameTime(), phase = s.phase(partial);
+        out.clear();
+        movement.sample(phase * movement.lengthTicks, out);
+        if (s.effort > 0.35f) { // the last ones shake
+            float t = entity.tickCount + partial, k = (s.effort - 0.35f) / 0.65f;
+            float shake = (Mth.sin(t * 2.9f) * 0.6f + Mth.sin(t * 4.7f + 1f) * 0.4f) * 0.035f * k * k;
+            for (SkeletonPose.Bone bone : new SkeletonPose.Bone[] {SkeletonPose.Bone.RIGHT_ARM, SkeletonPose.Bone.LEFT_ARM}) {
+                out.set(bone, SkeletonPose.RZ, out.get(bone, SkeletonPose.RZ) + shake * (bone == SkeletonPose.Bone.LEFT_ARM ? -1f : 1f));
+                out.set(bone, SkeletonPose.BEND, Math.max(0f, out.get(bone, SkeletonPose.BEND) + Math.abs(shake) * 1.5f));
+            }
+            out.set(SkeletonPose.Bone.HEAD, SkeletonPose.RX, out.get(SkeletonPose.Bone.HEAD, SkeletonPose.RX) + shake * 0.8f);
+        }
+        return s.weight(partial);
+    }
+
+    /** Lying in the water by their own movement: the game's swimming tilt stays out of it. */
+    public static boolean swims(LivingEntity entity) {
+        Shown s = of(entity);
+        return s != null && s.exercise.inWater();
+    }
+
+    /** How much of an exercise {@code entity} is in, for whoever draws them. */
+    public static float weight(LivingEntity entity, float partial) {
+        Shown s = of(entity);
+        return s == null ? 0f : s.weight(partial);
+    }
+}

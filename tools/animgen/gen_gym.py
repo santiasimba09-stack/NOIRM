@@ -51,11 +51,11 @@ def plank_line(shoulder_y, toes_z=-19.0, toe_y=0.0, sag=0.0):
     return pitch, (0, hy + sag, hz)
 
 
-def pushup(p, hands=5.6, hand_z=None, low=3.7, high=9.0, one=False):
+def pushup(p, hands=5.6, hand_z=None, low=4.1, high=9.0, one=False):
     k = dip(p)
     pitch, hips = plank_line(mix(high, low, k))
     z = hips[2] + 9.4 * math.sin(math.radians(pitch)) if hand_z is None else hand_z
-    st = Step(hips, pitch=pitch, head=(-34 + 8 * k, 0, 0),
+    st = Step(hips, pitch=pitch, head=(-44 - 10 * k, 0, 0),
               rh=((-hands, 0, 0.5), PALM), lh=((hands, 0, 0.5), PALM),
               rf=((-1.9, 0, -19.0), TOES), lf=((1.9, 0, -19.0), TOES), elbows=(-hands - 6, 6, -7), knees=(-1.9, 6, -4))
     return st
@@ -115,17 +115,17 @@ def _(p):
 def _(p):
     k = dip(p)
     # upside down over the hands: pitch 180, the shoulders 9.4 up with long arms
-    sh = mix(9.3, 4.6, k)
+    sh = mix(9.3, 6.4, k)
     hips = (0, sh + 9.375, mix(0.6, -0.8, k))
-    return Step(hips, pitch=180, head=(-30, 0, 0), rh=((-5.4, 0, 0), PALM), lh=((5.4, 0, 0), PALM), elbows=(-12, 6, -8),
+    return Step(hips, pitch=180, head=(-52 - 26 * k, 0, 0), rh=((-5.4, 0, 0), PALM), lh=((5.4, 0, 0), PALM), elbows=(-12, 6, -8),
                 rf=dict(rot=(-6 + 5 * k, 0, 0), bend=4 + 6 * k), lf=dict(rot=(3 - 3 * k, 0, 0), bend=2 + 10 * k))
 
 
 @exercise("handstand_one", yaw=70)
 def _(p):
     k = dip(p)
-    sh = mix(9.2, 5.4, k)
-    return Step((1.2, sh + 9.375, mix(0.6, -0.6, k)), pitch=180, roll=6, head=(-30, 0, 0), rh=((-3.4, 0, 0), PALM), elbows=(-12, 6, -8),
+    sh = mix(9.2, 6.6, k)
+    return Step((1.2, sh + 9.375, mix(0.6, -0.6, k)), pitch=180, roll=6, head=(-52 - 26 * k, 0, 0), rh=((-3.4, 0, 0), PALM), elbows=(-12, 6, -8),
                 lh=dict(rot=(-10, 0, -78 + 8 * k), bend=8), rf=dict(rot=(-14, 0, 16), bend=10), lf=dict(rot=(8, 0, -16), bend=6))
 
 
@@ -180,7 +180,7 @@ def held(y, z, half=5.4):
 @exercise("press", extra=(((130, 126, 120), (-5, 27, -3), (5, 35, 5)),))
 def _(p):
     k = dip(p)
-    y, z = mix(29.6, 19.0, k), mix(0.8, 5.6, math.sin(math.pi * min(1.0, k)) * 0.55 + 0.45 * k)
+    y, z = mix(30.2, 19.0, k), mix(0.8, 5.6, math.sin(math.pi * min(1.0, k)) * 0.55 + 0.45 * k)
     bow = math.sin(math.pi * k)
     return Step((0, 11.1 - 0.3 * bow, 0.9 * bow), torso=(-9 * bow - 3 * k, 0, 0), waist=-3 * bow, head=(-10 * bow, 0, 0), **held(y, z),
                 rf=((-3.6, 0, 1.2), SOLE), lf=((3.6, 0, -1.2), SOLE), elbows=(-9, 12, 7), knees=(-5, 6, 9))

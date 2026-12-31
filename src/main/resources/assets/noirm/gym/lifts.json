@@ -1,0 +1,66 @@
+{
+ "stone": {
+  "model": "lift_stone",
+  "base": 100,
+  "up": 4.51,
+  "down": 4.7,
+  "front": 4.8,
+  "wide": 10.8
+ },
+ "field_stone": {
+  "model": "lift_field_stone",
+  "base": 100,
+  "up": 4.0,
+  "down": 4.23,
+  "front": 4.3,
+  "wide": 10.63
+ },
+ "boulder": {
+  "model": "lift_boulder",
+  "base": 2600,
+  "up": 8.19,
+  "down": 7.91,
+  "front": 8.23,
+  "wide": 17.64
+ },
+ "lock": {
+  "model": "lift_lock",
+  "base": 16,
+  "up": 1.7,
+  "down": 4.8,
+  "front": 1.45,
+  "wide": 6.0
+ },
+ "log": {
+  "model": "lift_log",
+  "base": 120,
+  "up": 5.9,
+  "down": 3.74,
+  "front": 3.69,
+  "wide": 34.0
+ },
+ "bar": {
+  "model": "lift_bar",
+  "base": 80,
+  "up": 5.62,
+  "down": 5.64,
+  "front": 5.46,
+  "wide": 33.0
+ },
+ "hammer": {
+  "model": "lift_hammer",
+  "base": 12,
+  "up": 16.6,
+  "down": 1.6,
+  "front": 2.95,
+  "wide": 5.9
+ },
+ "ring": {
+  "model": "lift_ring",
+  "base": 30,
+  "up": 2.2,
+  "down": 11.0,
+  "front": 1.23,
+  "wide": 13.2
+ }
+}
