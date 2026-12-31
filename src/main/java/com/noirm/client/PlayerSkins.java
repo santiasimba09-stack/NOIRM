@@ -90,7 +90,7 @@ public final class PlayerSkins {
         Optional<LiveSkin> found = SKINS.get(key);
         if (found == null) {
             try {
-                found = Optional.of(new LiveSkin(Noirm.id("dynamic/player_look_" + counter++), SkinComposer.paint(LookLayers.portrait(look).dress(clothes))));
+                found = Optional.of(new LiveSkin(Noirm.id("dynamic/player_look_" + counter++), SkinComposer.paint(LookLayers.portrait(look).dress(clothes, com.noirm.client.wear.WearTextures::crestOnSkin))));
             } catch (Exception e) {
                 Noirm.LOGGER.warn("Could not paint the player skin {}", key, e);
                 found = Optional.empty();

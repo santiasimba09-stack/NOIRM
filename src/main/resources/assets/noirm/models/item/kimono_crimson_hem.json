@@ -1,1 +1,6 @@
-{ "parent": "minecraft:item/generated", "textures": { "layer0": "noirm:item/kimono_crimson_hem" } }
+{
+ "parent": "minecraft:item/generated",
+ "textures": {
+  "layer0": "noirm:item/kimono_crimson_hem"
+ }
+}

@@ -75,6 +75,8 @@ public final class ShinobiData {
     /** Meditation and nature energy (senjutsu). */
     private final com.noirm.senjutsu.MeditationData senjutsu = new com.noirm.senjutsu.MeditationData();
     /** Character creation: your look, the creation screen and its clan rolls. */
+    /** What is worn beside the armour ({@code wear}); sent by its own packet. */
+    private final com.noirm.wear.WardrobeData wear = new com.noirm.wear.WardrobeData();
     private final com.noirm.creator.CreatorData creator = new com.noirm.creator.CreatorData();
     /** Hidden natures, the chakra paper and nature drills ({@code nature.NatureDrills}). */
     private final com.noirm.nature.NatureTraining natureTraining = new com.noirm.nature.NatureTraining();
@@ -151,6 +153,10 @@ public final class ShinobiData {
     }
 
     /** Your look and the character creation state. */
+    public com.noirm.wear.WardrobeData wear() {
+        return wear;
+    }
+
     public com.noirm.creator.CreatorData creator() {
         return creator;
     }
@@ -536,6 +542,7 @@ public final class ShinobiData {
         tag.put("Masters", masters.save());
         tag.put("Senjutsu", senjutsu.save());
         tag.put("Creator", creator.save());
+        tag.put("Wear", wear.save());
         tag.put("Career", career.save());
         tag.put("NatureTraining", natureTraining.save());
         tag.put("Guide", guide.save());
@@ -581,6 +588,9 @@ public final class ShinobiData {
         masters.load(tag.getCompound("Masters"));
         senjutsu.load(tag.getCompound("Senjutsu"));
         creator.load(tag.getCompound("Creator"));
+        if (tag.contains("Wear")) {
+            wear.load(tag.getCompound("Wear"));
+        }
         career.load(tag.getCompound("Career"));
         natureTraining.load(tag.getCompound("NatureTraining"));
         guide.load(tag.getCompound("Guide"));

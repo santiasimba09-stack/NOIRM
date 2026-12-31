@@ -1,1 +1,6 @@
-{ "parent": "minecraft:item/generated", "textures": { "layer0": "noirm:item/kage_hat_red" } }
+{
+ "parent": "minecraft:item/generated",
+ "textures": {
+  "layer0": "noirm:item/kage_hat_red"
+ }
+}

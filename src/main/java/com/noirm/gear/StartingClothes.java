@@ -76,25 +76,10 @@ public final class StartingClothes {
 
     /** Puts them on; what doesn't fit over the clan's goes in the bag, and so does whatever they already wore. */
     public static void dress(ServerPlayer player, String clan, List<String> plain) {
-        Map<EquipmentSlot, ItemStack> on = worn(clan, plain);
-        on.forEach((slot, stack) -> {
-            ItemStack before = player.getItemBySlot(slot);
-            if (before.isEmpty()) {
-                player.setItemSlot(slot, stack);
-            } else {
-                give(player, stack);
+        for (List<Item> from : List.of(ofClan(clan), items(plain))) {
+            for (Item item : from) {
+                com.noirm.wear.Wearables.wear(player, new ItemStack(item));
             }
-        });
-        for (Item item : items(plain)) {
-            if (!on.get(LivingEntity.getEquipmentSlotForItem(new ItemStack(item))).is(item)) {
-                give(player, new ItemStack(item));
-            }
-        }
-    }
-
-    private static void give(ServerPlayer player, ItemStack stack) {
-        if (!player.addItem(stack)) {
-            player.drop(stack, false);
         }
     }
 }

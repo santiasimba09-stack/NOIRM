@@ -18,6 +18,9 @@ public class VillageMerchantRenderer extends HumanoidMobRenderer<VillageMerchant
         super(context, new PlayerModel<>(context.bakeLayer(ModelLayers.PLAYER), false), 0.5f);
         addLayer(new GoreMarksLayer<>(this)); // bruises, dirt, soot and cuts
         addLayer(new SharinganEyesLayer<>(this));
+        addLayer(new com.noirm.client.wear.SkinLayer<>(this, true)); // their clothes (docs/WAVE_WARDROBE.md)
+        addLayer(new com.noirm.client.wear.WearLayer<>(this));
+        addLayer(new DrapeLayer<>(this));
         addLayer(new HairLayer<>(this));
         addLayer(new com.noirm.client.eyes.HyugaLayer<>(this)); // chakra lines for an open Byakugan
     }

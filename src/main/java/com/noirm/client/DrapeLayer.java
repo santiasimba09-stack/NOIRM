@@ -6,6 +6,9 @@ import com.noirm.gear.ClothSim;
 import com.noirm.gear.Drapes;
 import com.noirm.gear.Drapes.Kind;
 import com.noirm.gear.Drapes.Part;
+import com.noirm.client.wear.WearTextures;
+import com.noirm.client.wear.WornBy;
+import com.noirm.wear.Worn;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelPart;
@@ -17,9 +20,7 @@ import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
-import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.item.DyeableLeatherItem;
 import net.minecraft.world.item.ItemStack;
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;
@@ -42,14 +43,13 @@ import java.util.Set;
  * swinging behind; a skirt always wraps the leg that steps forward and the one left behind.
  */
 public class DrapeLayer<T extends LivingEntity, M extends HumanoidModel<T>> extends RenderLayer<T, M> {
-    private static final EquipmentSlot[] SLOTS = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
     /** Cape: columns across, and how far it sits behind the back (armour grows the body by 1 pixel). */
     private static final int COLS = 6;
     private static final float BACK = 3.2f;
     /** Skirts: points around the ring and rows down. */
     private static final int RING = 20, SKIRT_ROWS = 4;
     /** How far the lining sits inside the outside (pixels), so both faces draw. */
-    private static final float SKIN = 0.06f;
+    private static final float SKIN = 0.1f;
 
     private static final Int2ObjectOpenHashMap<State> STATES = new Int2ObjectOpenHashMap<>();
     private static int frames;
@@ -66,10 +66,18 @@ public class DrapeLayer<T extends LivingEntity, M extends HumanoidModel<T>> exte
     /** The wearer being drawn is far away: fewer, larger pieces of cloth, and no lining of its own. */
     private boolean far;
     private int across = 1;
+    /** The picture of the part being drawn. */
+    private net.minecraft.resources.ResourceLocation picture;
+    /** It is a garment's: there is cloth over the shoulders already. */
+    private boolean made;
 
     // scratch (render thread only)
     private final float[][] grid = new float[ClothSim.ROWS + 2][(COLS + 1) * 3];
     private final float[][] ring = new float[SKIRT_ROWS + 1][(RING + 1) * 3];
+    private final float[][] gridNormals = new float[ClothSim.ROWS + 2][(COLS + 1) * 3];
+    private final float[][] ringNormals = new float[SKIRT_ROWS + 1][(RING + 1) * 3];
+    /** The smooth normals along the upper and lower edge of the cell being drawn; null: it is flat. */
+    private float[] upper, lower;
     private final Vector3f n = new Vector3f();
     private final Vector3f a = new Vector3f();
     private final Vector3f b = new Vector3f();
@@ -86,13 +94,11 @@ public class DrapeLayer<T extends LivingEntity, M extends HumanoidModel<T>> exte
         if (entity.isInvisible()) {
             return;
         }
-        boolean any = false;
-        for (EquipmentSlot slot : SLOTS) {
-            ItemStack stack = entity.getItemBySlot(slot);
-            if (!stack.isEmpty() && (!Drapes.of(stack.getItem()).isEmpty() || (slot == EquipmentSlot.CHEST && !Drapes.sewnCape(stack).isEmpty()))) {
-                any = true;
-                break;
-            }
+        List<Worn> clothes = WornBy.of(entity);
+        List<Part> props = props(entity);
+        boolean any = !props.isEmpty();
+        for (int i = 0; i < clothes.size() && !any; i++) {
+            any = !clothes.get(i).garment().drapes().isEmpty();
         }
         if (!any) {
             return;
@@ -102,34 +108,36 @@ public class DrapeLayer<T extends LivingEntity, M extends HumanoidModel<T>> exte
         ClothSim sim = far ? shared(entity) : sim(entity);
         int overlay = LivingEntityRenderer.getOverlayCoords(entity, 0f);
         int cut = GoreClient.severed(entity.getId());
-        for (EquipmentSlot slot : SLOTS) {
-            ItemStack stack = entity.getItemBySlot(slot);
-            if (stack.isEmpty()) {
-                continue;
+        for (Worn worn : clothes) {
+            List<Part> parts = worn.garment().drapes();
+            for (int n = 0; n < parts.size(); n++) {
+                draw(List.of(parts.get(n)), WearTextures.cloth(worn, n), poseStack, buffers, light, overlay, sim, partialTick, cut);
             }
-            draw(com.noirm.gear.WheelCoatItem.cut(stack, Drapes.of(stack.getItem())), stack, poseStack, buffers, light, overlay, sim, partialTick, cut, false);
-            if (slot == EquipmentSlot.CHEST) {
-                ItemStack cape = Drapes.sewnCape(stack);
-                if (!cape.isEmpty()) {
-                    draw(Drapes.of(cape.getItem()), cape, poseStack, buffers, light, overlay, sim, partialTick, cut, true);
+        }
+        draw(props, null, poseStack, buffers, light, overlay, sim, partialTick, cut);
+    }
+
+    /** What somebody carries that is no cloth: a gourd, a jar. */
+    private static List<Part> props(LivingEntity entity) {
+        List<Part> out = List.of();
+        for (ItemStack stack : com.noirm.wear.Wearables.all(entity)) {
+            for (Part part : Drapes.of(stack.getItem())) {
+                if (part.kind() == Kind.PROP) {
+                    out = out.isEmpty() ? new java.util.ArrayList<>(2) : out;
+                    out.add(part);
                 }
             }
         }
+        return out;
     }
 
-    private void draw(List<Part> parts, ItemStack stack, PoseStack ps, MultiBufferSource buffers, int light, int overlay, ClothSim sim,
-                      float partial, int cut, boolean capesOnly) {
+    /** @param texture their picture; null: each part's own */
+    private void draw(List<Part> parts, net.minecraft.resources.ResourceLocation texture, PoseStack ps, MultiBufferSource buffers, int light, int overlay, ClothSim sim,
+                      float partial, int cut) {
         for (Part part : parts) {
-            if (capesOnly && part.kind() != Kind.CAPE) {
-                continue;
-            }
+            picture = texture == null ? part.texture() : texture;
+            made = texture != null;
             float r = 1f, g = 1f, bl = 1f;
-            if (part.tinted() && stack.getItem() instanceof DyeableLeatherItem dye) {
-                int c = dye.getColor(stack);
-                r = (c >> 16 & 255) / 255f;
-                g = (c >> 8 & 255) / 255f;
-                bl = (c & 255) / 255f;
-            }
             ps.pushPose();
             if (getParentModel().young) {
                 BendyModel.childBody(ps);
@@ -212,10 +220,10 @@ public class DrapeLayer<T extends LivingEntity, M extends HumanoidModel<T>> exte
         for (int c = 0; c <= COLS; c += across) {
             float xn = c / (float) COLS * 2f - 1f;
             // row 0: over the top of the shoulders (the cape bends there)
-            float yokeY = -7.15f, yokeZ = 0.9f - 1.4f * xn * xn;
+            float yokeY = made ? -6.5f : -7.15f, yokeZ = made ? 2.2f : 0.9f - 1.4f * xn * xn;
             put(grid[0], c, xn * half * 0.8f, 6f + yokeY * cw - yokeZ * sw, yokeY * sw + yokeZ * cw);
             // row 1: the top of the back, where the cape hangs from
-            float topY = -6.6f, topZ = BACK - part.wrap() * xn * xn;
+            float topY = -6.6f, topZ = made ? BACK + 0.1f : BACK - part.wrap() * xn * xn;
             float x = xn * half;
             float y = 6f + topY * cw - topZ * sw;
             float z = topY * sw + topZ * cw;
@@ -235,7 +243,8 @@ public class DrapeLayer<T extends LivingEntity, M extends HumanoidModel<T>> exte
                 put(grid[row + 2], c, px, y, pz);
             }
         }
-        RenderType type = RenderType.entityCutoutNoCull(part.texture());
+        smooth(grid, gridNormals, COLS, false);
+        RenderType type = RenderType.entityCutoutNoCull(picture);
         VertexConsumer vc = buffers.getBuffer(type);
         int rows = ClothSim.ROWS + 2;
         int down = far ? 3 : 1; // (from the yoke's edge)
@@ -245,9 +254,12 @@ public class DrapeLayer<T extends LivingEntity, M extends HumanoidModel<T>> exte
             float v1 = 0.05f + 0.95f * (end - 1) / ClothSim.ROWS;
             for (int c = 0; c < COLS; c += across) {
                 float u0 = (1f - c / (float) COLS) * 0.5f, u1 = (1f - (c + across) / (float) COLS) * 0.5f;
+                upper = gridNormals[row];
+                lower = gridNormals[end];
                 cell(ps, vc, grid[row], grid[end], c, false, u0, u1, 1f - u0, 1f - u1, v0, v1, light, overlay, r, g, bl);
             }
         }
+        upper = lower = null;
     }
 
     /** The least z a cape point may have at (x, y) in body space: behind the back, the legs and arms swinging back. */
@@ -267,6 +279,32 @@ public class DrapeLayer<T extends LivingEntity, M extends HumanoidModel<T>> exte
         row[c * 3] = x;
         row[c * 3 + 1] = y;
         row[c * 3 + 2] = z;
+    }
+
+    /** The way the cloth faces at each of its points, from the points around it, so that its folds are shaded softly. */
+    private void smooth(float[][] points, float[][] normals, int columns, boolean round) {
+        int down = far && points == grid ? 3 : far ? 2 : 1;
+        for (int row = 0; row < points.length; row++) {
+            float[] over = points[Math.max(0, row - down)], under = points[Math.min(points.length - 1, row + down)], here = points[row];
+            for (int c = 0; c <= columns; c += across) {
+                int l = (c > 0 ? c - across : round ? columns - across : c) * 3, m = (c < columns ? c + across : round ? across : c) * 3, i = c * 3;
+                a.set(here[m] - here[l], here[m + 1] - here[l + 1], here[m + 2] - here[l + 2]);
+                b.set(under[i] - over[i], under[i + 1] - over[i + 1], under[i + 2] - over[i + 2]);
+                a.cross(b, n);
+                if (n.lengthSquared() < 1e-8f) {
+                    n.set(0, 0, 1);
+                }
+                n.normalize();
+                put(normals[row], c, n.x, n.y, n.z);
+            }
+        }
+    }
+
+    private void corner(VertexConsumer vc, Matrix4f pose, Matrix3f normal, float[] row, float[] normals, int i, float turn, float in, float u, float v,
+                        int light, int overlay, float r, float g, float bl) {
+        float nx = normals == null ? n.x : normals[i] * turn, ny = normals == null ? n.y : normals[i + 1] * turn, nz = normals == null ? n.z : normals[i + 2] * turn;
+        float side = in == 0f ? 1f : -1f; // the lining looks the other way
+        vertex(vc, pose, normal, row[i] - nx * in, row[i + 1] - ny * in, row[i + 2] - nz * in, u, v, nx * side, ny * side, nz * side, light, overlay, r, g, bl);
     }
 
     /**
@@ -296,20 +334,20 @@ public class DrapeLayer<T extends LivingEntity, M extends HumanoidModel<T>> exte
             }
         }
         n.normalize();
-        float ox = n.x * SKIN, oy = n.y * SKIN, oz = n.z * SKIN;
         Matrix4f pose = ps.last().pose();
         Matrix3f normal = ps.last().normal();
-        vertex(vc, pose, normal, top[i] + ox, top[i + 1] + oy, top[i + 2] + oz, u0, v0, n.x, n.y, n.z, light, overlay, r, g, bl);
-        vertex(vc, pose, normal, bottom[i] + ox, bottom[i + 1] + oy, bottom[i + 2] + oz, u0, v1, n.x, n.y, n.z, light, overlay, r, g, bl);
-        vertex(vc, pose, normal, bottom[j] + ox, bottom[j + 1] + oy, bottom[j + 2] + oz, u1, v1, n.x, n.y, n.z, light, overlay, r, g, bl);
-        vertex(vc, pose, normal, top[j] + ox, top[j + 1] + oy, top[j + 2] + oz, u1, v0, n.x, n.y, n.z, light, overlay, r, g, bl);
+        float turn = flip ? -1f : 1f;
+        corner(vc, pose, normal, top, upper, i, turn, 0f, u0, v0, light, overlay, r, g, bl);
+        corner(vc, pose, normal, bottom, lower, i, turn, 0f, u0, v1, light, overlay, r, g, bl);
+        corner(vc, pose, normal, bottom, lower, j, turn, 0f, u1, v1, light, overlay, r, g, bl);
+        corner(vc, pose, normal, top, upper, j, turn, 0f, u1, v0, light, overlay, r, g, bl);
         if (far) {
             return; // (the sheet is drawn from both sides anyway)
         }
-        vertex(vc, pose, normal, top[j] - ox, top[j + 1] - oy, top[j + 2] - oz, lu1, v0, -n.x, -n.y, -n.z, light, overlay, r, g, bl);
-        vertex(vc, pose, normal, bottom[j] - ox, bottom[j + 1] - oy, bottom[j + 2] - oz, lu1, v1, -n.x, -n.y, -n.z, light, overlay, r, g, bl);
-        vertex(vc, pose, normal, bottom[i] - ox, bottom[i + 1] - oy, bottom[i + 2] - oz, lu0, v1, -n.x, -n.y, -n.z, light, overlay, r, g, bl);
-        vertex(vc, pose, normal, top[i] - ox, top[i + 1] - oy, top[i + 2] - oz, lu0, v0, -n.x, -n.y, -n.z, light, overlay, r, g, bl);
+        corner(vc, pose, normal, top, upper, j, turn, SKIN, lu1, v0, light, overlay, r, g, bl);
+        corner(vc, pose, normal, bottom, lower, j, turn, SKIN, lu1, v1, light, overlay, r, g, bl);
+        corner(vc, pose, normal, bottom, lower, i, turn, SKIN, lu0, v1, light, overlay, r, g, bl);
+        corner(vc, pose, normal, top, upper, i, turn, SKIN, lu0, v0, light, overlay, r, g, bl);
     }
 
     private static void vertex(VertexConsumer vc, Matrix4f pose, Matrix3f normal, float x, float y, float z, float u, float v,
@@ -362,7 +400,8 @@ public class DrapeLayer<T extends LivingEntity, M extends HumanoidModel<T>> exte
                 put(ring[row], k, x, y, z);
             }
         }
-        VertexConsumer vc = buffers.getBuffer(RenderType.entityCutoutNoCull(part.texture()));
+        smooth(ring, ringNormals, RING, true);
+        VertexConsumer vc = buffers.getBuffer(RenderType.entityCutoutNoCull(picture));
         int panels = part.panels();
         for (int k = 0; k < RING; k += across) {
             float mid = (k + across * 0.5f) / RING * Mth.TWO_PI;
@@ -378,10 +417,13 @@ public class DrapeLayer<T extends LivingEntity, M extends HumanoidModel<T>> exte
             }
             float u0 = k / (float) RING * 0.5f, u1 = (k + across) / (float) RING * 0.5f;
             for (int row = 0; row < SKIRT_ROWS; row += down) {
+                upper = ringNormals[row];
+                lower = ringNormals[row + down];
                 cell(ps, vc, ring[row], ring[row + down], k, true, u0, u1, 0.5f + u0, 0.5f + u1, row / (float) SKIRT_ROWS,
                         (row + (float) down) / SKIRT_ROWS, light, overlay, r, g, bl);
             }
         }
+        upper = lower = null;
     }
 
     /** How far back (+) a point {@code d} pixels down the leg sits, with the hip at {@code hip} and the knee bent by {@code knee}. */
@@ -434,7 +476,7 @@ public class DrapeLayer<T extends LivingEntity, M extends HumanoidModel<T>> exte
             put(low, k, sx * 4.7f, 1.2f, sz * 4.7f);
             put(high, k, sx * 5.0f, -h, sz * 5.0f);
         }
-        VertexConsumer vc = buffers.getBuffer(RenderType.entityCutoutNoCull(part.texture()));
+        VertexConsumer vc = buffers.getBuffer(RenderType.entityCutoutNoCull(picture));
         for (int k = 0; k < n; k++) {
             float u0 = k / (float) n * 0.5f, u1 = (k + 1) / (float) n * 0.5f;
             cell(ps, vc, high, low, k, true, u0, u1, 0.5f + u0, 0.5f + u1, 0f, 1f, light, overlay, r, g, bl);
@@ -446,7 +488,7 @@ public class DrapeLayer<T extends LivingEntity, M extends HumanoidModel<T>> exte
     private void hood(Part part, PoseStack ps, MultiBufferSource buffers, int light, int overlay, float r, float g, float bl) {
         getParentModel().head.translateAndRotate(ps);
         ModelPart shell = PROPS.computeIfAbsent("hood", k -> hoodShell());
-        shell.render(ps, buffers.getBuffer(RenderType.entityCutoutNoCull(part.texture())), light, overlay, r, g, bl, 1f);
+        shell.render(ps, buffers.getBuffer(RenderType.entityCutoutNoCull(picture)), light, overlay, r, g, bl, 1f);
     }
 
     /** The hood: a shell around the head open at the face, a stiff rim, and cloth falling to the shoulders. */
@@ -480,7 +522,7 @@ public class DrapeLayer<T extends LivingEntity, M extends HumanoidModel<T>> exte
         if (!(model instanceof BendyModel<?> bendy)) {
             return;
         }
-        VertexConsumer vc = buffers.getBuffer(RenderType.entityCutoutNoCull(part.texture()));
+        VertexConsumer vc = buffers.getBuffer(RenderType.entityCutoutNoCull(picture));
         float lift = sim.lift(partial);
         if ((cut & 2) == 0) {
             sleeve(part, ps, vc, model.rightArm, bendy.rightForearm, light, overlay, lift, r, g, bl);
@@ -538,7 +580,7 @@ public class DrapeLayer<T extends LivingEntity, M extends HumanoidModel<T>> exte
 
     private void shoulders(Part part, PoseStack ps, MultiBufferSource buffers, int light, int overlay, float r, float g, float bl, int cut) {
         M model = getParentModel();
-        VertexConsumer vc = buffers.getBuffer(RenderType.entityCutoutNoCull(part.texture()));
+        VertexConsumer vc = buffers.getBuffer(RenderType.entityCutoutNoCull(picture));
         if ((cut & 2) == 0) {
             ps.pushPose();
             model.rightArm.translateAndRotate(ps);
@@ -573,7 +615,7 @@ public class DrapeLayer<T extends LivingEntity, M extends HumanoidModel<T>> exte
     private void hat(Part part, PoseStack ps, MultiBufferSource buffers, int light, int overlay, ClothSim sim, float partial,
                      float r, float g, float bl) {
         getParentModel().head.translateAndRotate(ps);
-        VertexConsumer vc = buffers.getBuffer(RenderType.entityCutoutNoCull(part.texture()));
+        VertexConsumer vc = buffers.getBuffer(RenderType.entityCutoutNoCull(picture));
         float radius = part.width();
         float brimY = -6.6f, apexY = brimY - part.height();
         int n = 16;
@@ -634,7 +676,7 @@ public class DrapeLayer<T extends LivingEntity, M extends HumanoidModel<T>> exte
             ps.translate(0, 6f / 16f, 0);
         }
         ModelPart shape = PROPS.computeIfAbsent("prop_" + part.shape(), k -> propShape(part.shape()));
-        shape.render(ps, buffers.getBuffer(RenderType.entityCutoutNoCull(part.texture())), light, overlay, r, g, bl, 1f);
+        shape.render(ps, buffers.getBuffer(RenderType.entityCutoutNoCull(picture)), light, overlay, r, g, bl, 1f);
     }
 
     /** A gourd (two bulbs, slung across the back) or a jar (a squat pot with a lid, at the small of the back). */

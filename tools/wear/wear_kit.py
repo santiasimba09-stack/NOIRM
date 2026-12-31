@@ -8,6 +8,7 @@ its top (0 to 12), z from the front (-2) to the back (2). The body has x -4 (the
 """
 import json
 import math
+import multiprocessing
 import os
 import sys
 
@@ -16,12 +17,14 @@ from PIL import Image, ImageDraw
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "skingen"))
 import look_kit as lk  # noqa: E402
+import raw  # noqa: E402
 from look_kit import DARK, INK, K, LINE, P, SHADE, SKIN, Pane, Part  # noqa: E402,F401
 
 ROOT = lk.ROOT
 TEX = os.path.join(ROOT, "src/main/resources/assets/noirm/textures/entity/wear")
 DATA = os.path.join(ROOT, "src/main/resources/assets/noirm/wear")
 CHANNELS = (0, 1, 2, "raw")
+HARD = ("mask_", "star_", "kabuto", "armour_", "plate", "greaves", "earrings", "necklace", "chain")
 WIDE, HIGH = 64, 96  # a mesh's own picture, in model pixels
 
 SIDES4 = ("right", "front", "left", "back")
@@ -103,6 +106,8 @@ class Garment:
         self.solids = {}
         self.taken = set()
         self.uses_skin = self.uses_mesh = False
+        self.cloths = []                                           # cloth that hangs and moves (gear/Drapes): (its data, its picture by channel)
+        self.first = {}                                            # where the first shell round a box is painted: (left, top, first and last row)
         Garment.ALL[gid] = self
 
     # ------------------------------------------------------------ on the skin
@@ -171,11 +176,18 @@ class Garment:
         picture 12 high (8 for the head) from the first row to the last. opening(t): where the front is open, (from, to) in its own width.
         """
         box = self.BONES[bone]
+        if bone == "body" and rows[0][0] < -.6 and rows[-1][0] > 0:       # a collar: the head (8 deep on a body 4 deep) has to fit in it
+            r = min(r, .5)
+            at = [np.interp(0, [r[0] for r in rows], [r[k] for r in rows]) for k in range(4)] if all(a[0] < b[0] for a, b in zip(rows, rows[1:])) else None
+            rows = [tuple(r) if r[0] > 0 else (r[0], max(r[1], .25), max(r[2], 2.2), max(r[3], 2.2)) + tuple(r[4:]) for r in rows]
+            if at and not any(r[0] == 0 for r in rows):
+                rows = sorted(rows + [(0, max(at[1], .25), max(at[2], 2.2), max(at[3], 2.2))])
         u0, v0, w, h, d = lk.BOXES[box]
         if box in self.taken:                                            # its usual place in the picture is used: another strip as big
             u0, v0 = self.strip(2 * (w + d), h)
             v0 -= d
         self.taken.add(box)
+        self.first.setdefault(box, (u0, v0 + d, rows[0][0], rows[-1][0]))
         for s in sides:
             panes = []
             for c in CHANNELS:
@@ -394,6 +406,31 @@ class Garment:
             for a, b in zip(edge, edge[1:]):
                 self.face(bone, [a, b, b + nrm, a + nrm], dark, rigid)
 
+    def cloth(self, kind, size, paint, lining=2.6, inside=None, **data):
+        """
+        Cloth that hangs and moves with the wearer: cape, skirt, sleeves, collar, hat (gear/Drapes has their numbers). It is painted as seen
+        from outside, left to right: a cape from their left shoulder to the right; a skirt from their left side over the back (a quarter of
+        the way) and the right side to the front (three quarters).
+        """
+        w, h = (math.ceil(k * P) / P for k in size)
+        sheets = {}
+        for c in CHANNELS:
+            sheets[c] = Sheet()
+            sheets[c].a = np.zeros((round(h * P), round(2 * w * P), 4), np.float32)
+        q = Quad4([Patch(sheets[c], 0, 0, w, h, name="back") for c in CHANNELS])
+        paint(q)
+        q.done()
+        q = Quad4([Patch(sheets[c], w, 0, w, h, name="inside") for c in CHANNELS])
+        if inside:
+            inside(q)
+        else:
+            q[0].fill(lining)
+            for i in range(int(w / 2.2)):
+                x = 1 + 2.2 * i
+                q[0].stroke([(x, h * .1), (x + .3, h * .5), (x, h)], .05, .12, lining + .7, .4)
+        q.done()
+        self.cloths.append((dict({"type": kind}, **data), sheets))
+
     # ------------------------------------------------------------ writing it down
 
     @staticmethod
@@ -408,7 +445,51 @@ class Garment:
         Image.fromarray(a, "RGBA").save(path, optimize=True)
         return True
 
+    def crests(self):
+        """Where a crest can be sewn on: [0 back, 1 chest, 2 shoulders; the picture; left, top, wide, high], in its model pixels."""
+        out = []
+        for n, (data, _) in enumerate(self.cloths):
+            if data["type"] == "cape":
+                w = data["width"]
+                out.append([0, "d%d" % n, w / 2 - 2.4, 4.0, 4.8, 4.8])
+
+        def spot(where, box, side, x, y, w):
+            if box in self.first:
+                u0, v0, a, b = self.first[box]
+                if a > y or b < y + w * .8:
+                    return
+                k = 12 / (b - a)
+                out.append([where, "m", u0 + side + x, round(v0 + (y - a) * k, 3), w, round(w * k, 3)])
+            elif self.uses_skin:
+                u, v, _, _, d = lk.BOXES[box]
+                out.append([where, "s", u + side + x, v + d + y, w, w])
+        if not out:
+            spot(0, "body", 16, 2.1, 1.9, 3.8)
+        spot(1, "body", 4, 5.0, 2.6, 1.9)
+        spot(2, "larm", 8, .8, 1.2, 2.4)
+        return out
+
+    def used(self):
+        """Wear and tear on everything painted (raw.py)."""
+        import zlib
+        seed = zlib.crc32(self.id.split("_tilt")[0].encode())
+        stuff = self.more.pop("stuff", None) or ("hard" if self.id.startswith(HARD) else "cloth")
+        if self.uses_skin:
+            h = np.full((64 * P, 64 * P), 6, np.float32)
+            for box, (u, v, w, tall, d) in lk.BOXES.items():
+                if box != "head":
+                    h[(v + d) * P:(v + d + tall) * P, u * P:(u + 2 * (w + d)) * P] = (np.arange(tall * P) / P + (12 if "leg" in box else 0))[:, None]
+            raw.weather({c: self.skin[c].a for c in CHANNELS}, seed, stuff, h)
+        if self.uses_mesh:
+            a = {c: self.sheet[c].a for c in CHANNELS}
+            raw.weather(a, seed + 1, stuff, raw.heights(self.quads, *a[0].shape[:2], WIDE, HIGH))
+        for n, (data, sheets) in enumerate(self.cloths):
+            a = {c: sheets[c].a for c in CHANNELS}
+            top = 6 + data.get("top", 3) if data["type"] == "skirt" else 0
+            raw.weather(a, seed + 2 + n, stuff, np.linspace(top, top + data.get("length", 12), a[0].shape[0])[:, None] * np.ones((1, a[0].shape[1])))
+
     def write(self):
+        self.used()
         skin = [str(c) for c in CHANNELS if self.picture(self.skin[c].a, os.path.join(TEX, "%s_s%s.png" % (self.id, str(c)[0])))]
         mesh = [str(c) for c in CHANNELS if self.picture(self.sheet[c].a if self.uses_mesh else np.zeros((8, 8, 4)), os.path.join(TEX, "%s_m%s.png" % (self.id, str(c)[0])))]
         o = {"slot": self.slot, "colours": self.colours, "skin": [c[0] for c in skin]}
@@ -419,6 +500,14 @@ class Garment:
         if self.hides:
             o["hides"] = list(self.hides)
         o.update(self.more)
+        if self.slot in ("under", "top", "cloak", "armor_chest") and "crests" not in o:
+            o["crests"] = self.crests()
+        if self.cloths:
+            o["drapes"], o["drape"] = [], []
+            for n, (data, sheets) in enumerate(self.cloths):
+                on = [str(c)[0] for c in CHANNELS if self.picture(sheets[c].a, os.path.join(TEX, "%s_d%d%s.png" % (self.id, n, str(c)[0])))]
+                o["drapes"].append(dict(data, paint=n))
+                o["drape"].append("".join(on))
         path = os.path.join(DATA, "mesh", self.id + ".json")
         if self.uses_mesh:
             o["mesh"] = [c[0] for c in mesh]
@@ -435,20 +524,31 @@ class Garment:
         return o
 
 
+def make(job):
+    gid, build = job
+    g = Garment.ALL[gid]
+    build = g.more.pop("build", None)
+    if build:
+        build(g)
+    return gid, g.write(), len(g.quads)
+
+
 def write_all(only=()):
     os.makedirs(DATA, exist_ok=True)
     index = os.path.join(DATA, "wardrobe.json")
     old = json.load(open(index)) if os.path.exists(index) and only else {}
-    out = {}
-    for gid, g in Garment.ALL.items():
-        if only and not any(gid.startswith(o) for o in only) and gid in old:
-            out[gid] = old[gid]
-            continue
-        build = g.more.pop("build", None)
-        if build:
-            build(g)
-        out[gid] = g.write()
-        print("%-22s %5d quads" % (gid, len(g.quads)))
+    jobs = [(gid, None) for gid in Garment.ALL if not only or gid not in old or any(gid.startswith(o) for o in only)]
+    with multiprocessing.get_context("fork").Pool(4) as pool:
+        made = {gid: o for gid, o, quads in pool.imap(make, jobs)}
+    out = {gid: made.get(gid) or old[gid] for gid in Garment.ALL}
+    keep = {f for gid in out for f in os.listdir(TEX) if f[:-4].rsplit("_", 1)[0] == gid}
+    for f in os.listdir(TEX):                                            # what an earlier run left
+        if f not in keep:
+            os.remove(os.path.join(TEX, f))
+    for f in os.listdir(os.path.join(DATA, "mesh")):
+        if "mesh" not in out.get(f[:-5], {}):
+            os.remove(os.path.join(DATA, "mesh", f))
+    print(len(out), "garments,", len(made), "made")
     with open(index, "w") as f:
         json.dump(out, f, indent=1)
         f.write("\n")

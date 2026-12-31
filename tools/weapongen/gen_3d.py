@@ -155,7 +155,9 @@ class Weapon(Garment):
     # ------------------------------------------------------------ files
 
     def write3d(self):
+        import zlib
         name = self.id
+        wk.raw.weather({"raw": self.sheet["raw"].a}, zlib.crc32(name.encode()), "steel")
         a = self.sheet["raw"].a
         used = int(np.ceil((self.shelf[0] + self.shelf[2]) * P / 64.0) * 64)
         a = a[:used]
@@ -463,33 +465,41 @@ def _(w):
         rows.append((y, [(r * np.cos(t) + .12 * np.sin(i * 2.3), r * .78 * np.sin(t)) for t in a]))
 
     def side(i):
-        base = wound(CLOTHW, 1.05, .32, 11)
+        base = wound(("#d8ccb2", "#b3a486", "#8b7c61", "#5b4e3b", "#241d16"), 1.05, .32, 11)
 
         def paint(q):
             base(q)
             r = q["raw"]
             rng = np.random.default_rng(i)
+            for k in np.arange(0, r.h * .3, .42):                                     # the end has eaten through its cloth: scales in rows
+                for x in np.arange(-.2, r.w, .5):
+                    x += .25 * (round(k / .42) % 2)
+                    r.poly([(x, k), (x + .5, k), (x + .25, k - .75)], "#1d1b28")
+                    r.poly([(x + .06, k - .04), (x + .44, k - .04), (x + .25, k - .62)], ("#4a4860", "#3b3a50", "#56536c")[int(rng.integers(3))])
+            for x in np.arange(0, r.w, .5):                                           # a torn border
+                r.poly([(x, r.h * .3 - rng.uniform(0, .9)), (x + .3, r.h * .3 + rng.uniform(0, .8)), (x + .55, r.h * .3 - .1), (x + .3, r.h * .3 - .6)], "#1d1b28")
             for _ in range(2):                                                    # rents where the scales look through
                 x, y = rng.uniform(.1, .6) * r.w, rng.uniform(.08, .6) * r.h
                 h = rng.uniform(.8, 1.7)
                 r.poly([(x, y), (x + .35, y - .2), (x + .6, y + h * .5), (x + .3, y + h), (x - .05, y + h * .6)], "#241f2a")
-                r.poly([(x + .08, y + .12), (x + .34, y), (x + .46, y + h * .5), (x + .26, y + h * .8), (x + .06, y + h * .5)], "#5a4a86")
-                r.stroke([(x + .14, y + .15), (x + .3, y + h * .6)], .04, .04, "#9484c9", .08)
+                r.poly([(x + .08, y + .12), (x + .34, y), (x + .46, y + h * .5), (x + .26, y + h * .8), (x + .06, y + h * .5)], "#4a4860")
+                r.stroke([(x + .14, y + .15), (x + .3, y + h * .6)], .04, .04, "#7d7a96", .08)
         return paint
     w.loft(rows[::-1], [side(i) for i in range(n)])
     rng = np.random.default_rng(8)
-    for _ in range(46):                                                           # the scales that stick out
-        t, y = rng.uniform(0, 2 * np.pi), rng.uniform(-22.4, -9)
+    for _ in range(84):                                                           # the scales that stick out, long and leaning to the end
+        t = rng.uniform(0, 2 * np.pi)
+        y = rng.uniform(-23.2, -17.5) if rng.random() < .72 else rng.uniform(-17.5, -8)
         r = np.interp(-y, [-p[0] for p in prof], [p[1] for p in prof])
         o = np.array((np.cos(t), 0, np.sin(t) * .78))
-        side_ = np.array((-np.sin(t), 0, np.cos(t) * .78)) * rng.uniform(.28, .42)
-        p = o * (r - .1) + (0, y, 0)
-        tip = o * (r + rng.uniform(.45, .8)) + (0, y - rng.uniform(.5, .95), 0)
-        up, lo = p + (0, -.75, 0), p + (0, .35, 0)
-        for f, c in (([lo - side_, lo + side_, tip, tip], "#8674c4"), ([lo + side_, up, tip, tip], "#4c3f78"), ([up, lo - side_, tip, tip], "#3a305e")):
+        side_ = np.array((-np.sin(t), 0, np.cos(t) * .78)) * rng.uniform(.2, .34)
+        p = o * (r - .12) + (0, y, 0)
+        tip = o * (r + rng.uniform(.35, .75)) + (0, y - rng.uniform(1.1, 2.0), 0)
+        up, lo = p + (0, -.9, 0), p + (0, .4, 0)
+        for f, c in (([lo - side_, lo + side_, tip, tip], "#6b6882"), ([lo + side_, up, tip, tip], "#393750"), ([up, lo - side_, tip, tip], "#29283a")):
             w.face("w", f[::-1], w.solid(c, "raw"))
-    w.rod(-3.8, 5.0, .5, wound(("#b9a7dd", "#6e5fa0", "#51457d", "#352c56", "#17122a"), .9, .3), n=8)
-    w.rod(-4.0, -3.3, .85, "#3a305e", n=8)
+    w.rod(-3.8, 5.0, .5, wound(("#8f88a8", "#57516e", "#3f3a54", "#292539", "#121019"), .9, .3), n=8)
+    w.rod(-4.0, -3.3, .85, "#292539", n=8)
     # a small skull at the end of the grip
     bone = "#e9e2d0"
 
@@ -555,7 +565,27 @@ def write_items(name):
         f.write("\n")
 
 
+# Where each weapon hangs on the body: over the back, on a hip, or either. The small throwing things live in the pouch.
+CARRY = {
+    "back": "kubikiribocho samehada hiramekarei shibuki kabutowari nuibari sharkskin_greatsword crescent_cleaver nodachi star_nodachi yari bo_staff "
+            "war_fan gale_gunbai fuma_shuriken reedcutter",
+    "hip": "katana star_katana tekko_kagi tonfa tessen arrest_rope kusarigama",
+    "both": "ninjato tanto chakra_blade white_chakra_sabre kusanagi kiba thunder_fangs",
+}
+
+
+def write_carry():
+    out = {}
+    for at, names in CARRY.items():
+        for n in names.split():
+            out[n] = {"at": at, **({"sheath": True} if n + "_sheath" in ALL else {})}
+    with open(os.path.join(A, "wear/carry.json"), "w") as f:
+        json.dump(out, f, indent=1, sort_keys=True)
+        f.write("\n")
+
+
 if __name__ == "__main__":
+    write_carry()
     for n, one in ALL.items():
         if sys.argv[1:] and n not in sys.argv[1:]:
             continue

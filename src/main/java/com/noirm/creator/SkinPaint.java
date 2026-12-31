@@ -104,9 +104,10 @@ public final class SkinPaint {
     public static Skin paint(Portrait who, Function<String, Part> parts) {
         Skin skin = new Skin(who.face);
         int[] out = skin.pixels;
+        Part grain = parts.apply("grain");
         for (Layer layer : who.layers) {
             if (layer.place() == Place.UNDER) {
-                draw(out, null, parts.apply(layer.part()), layer);
+                draw(out, null, picture(layer, parts), layer, layer.ink() == Portrait.Ink.SKIN && grain != null && grain.w() == SIZE ? grain.argb() : null);
             }
         }
         hair(out, who);
@@ -116,7 +117,7 @@ public final class SkinPaint {
         for (Layer layer : who.layers) {
             if (layer.place() != Place.UNDER) {
                 boolean across = layer.place() == Place.ACROSS;
-                draw(out, across ? skin.across : skin.over, parts.apply(layer.part()), layer);
+                draw(out, across ? skin.across : skin.over, picture(layer, parts), layer);
             }
         }
         int[] face = new int[FACE * FACE];
@@ -127,8 +128,26 @@ public final class SkinPaint {
         return skin;
     }
 
+    private static Part picture(Layer layer, Function<String, Part> parts) {
+        return layer.given() != null ? layer.given() : parts.apply(layer.part());
+    }
+
+    /** Paints only what is worn, on nothing: for a body whose skin is not ours to paint. */
+    public static int[] clothes(Portrait who, Function<String, Part> parts) {
+        int[] out = new int[SIZE * SIZE];
+        for (Layer layer : who.layers) {
+            draw(out, null, picture(layer, parts), layer);
+        }
+        return out;
+    }
+
     /** Draws a part in its tones. What falls on the face goes to {@code face} instead, if there is one. */
     private static void draw(int[] out, int[] face, Part part, Layer layer) {
+        draw(out, face, part, layer, null);
+    }
+
+    /** @param grain what each pixel's tone is moved by (128: not at all), or null */
+    private static void draw(int[] out, int[] face, Part part, Layer layer, int[] grain) {
         if (part == null || part.w() == 0) {
             return;
         }
@@ -139,6 +158,7 @@ public final class SkinPaint {
             case RAW -> null;
         };
         int[] table = tones == null ? null : Tones.table(tones);
+        int[] printed = layer.pattern() == 0 || table == null ? null : Tones.table(Tones.cloth(layer.patternColor()));
         int[] other = layer.mirrored() ? mirror() : null;
         int[] from = part.argb();
         boolean rolled = layer.arm() < 20f || layer.leg() < 20f;
@@ -151,7 +171,8 @@ public final class SkinPaint {
                 if (a == 0) {
                     continue;
                 }
-                int argb = table == null ? src : a << 24 | table[src >> 16 & 255];
+                int argb = table == null ? src : a << 24 | (printed != null && com.noirm.wear.Patterns.at(layer.pattern(), (part.x() + x + 0.5f) / FacePaint.P, (part.y() + y + 0.5f) / FacePaint.P)
+                        ? printed : table)[grain == null ? src >> 16 & 255 : Math.max(0, Math.min(255, (src >> 16 & 255) + (grain[to + x] & 255) - 128))];
                 if (rolled) {
                     float past = pastHem(part.x() + x, part.y() + y, layer.arm(), layer.leg());
                     if (past > 0f) {

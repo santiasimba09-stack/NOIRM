@@ -49,6 +49,12 @@ public class WearLayer<T extends LivingEntity, M extends HumanoidModel<T>> exten
             for (Piece piece : GarmentMesh.of(worn.garment().id()).pieces) {
                 draw(piece, stack, out, light, overlay, cut, sleeve, leg);
             }
+            if (worn.garment().glows()) {
+                VertexConsumer lit = buffers.getBuffer(RenderType.eyes(WearTextures.glow(worn)));
+                for (Piece piece : GarmentMesh.of(worn.garment().id()).pieces) {
+                    draw(piece, stack, lit, net.minecraft.client.renderer.LightTexture.FULL_BRIGHT, overlay, cut, sleeve, leg);
+                }
+            }
         }
     }
 
@@ -114,6 +120,14 @@ public class WearLayer<T extends LivingEntity, M extends HumanoidModel<T>> exten
             float z = p[a + 2];
             float y = py;
             float nx = n[a] * flip, ny = n[a + 1], nz = n[a + 2];
+            if (torso && py < -0.1f && piece.bone() == Bone.BODY) { // a collar turns with the head in it, or the jaw would come through
+                float k = getParentModel().head.yRot * Math.min(1f, (-0.1f - py) * 2f);
+                float s = Mth.sin(k), c = Mth.cos(k), xx = x * c + z * s, nn = nx * c + nz * s;
+                z = z * c - x * s;
+                nz = nz * c - nx * s;
+                x = xx;
+                nx = nn;
+            }
             if (bend != 0f) {
                 float k = (stiff ? k0 : follow(py, torso)) * bend;
                 float s = Mth.sin(k), c = Mth.cos(k);

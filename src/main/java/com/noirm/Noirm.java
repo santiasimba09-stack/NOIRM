@@ -35,6 +35,7 @@ public final class Noirm {
         com.noirm.aburame.AburameRegistry.register(modBus); // the Aburame: swarms, hives, jars, wild insects (docs/ABURAME.md)
         NoirmItems.register(modBus);
         com.noirm.gear.NoirmGear.register(modBus);
+        com.noirm.wear.WearItems.register(modBus);
         com.noirm.weapon.NinjaWeapons.register(modBus);
         com.noirm.weapon.SpecialWeapons.register(modBus);
         com.noirm.weapon.MistBlades.register(modBus); // the Seven Swordsmen's blades (docs/WAVE_UNIQUE.md)

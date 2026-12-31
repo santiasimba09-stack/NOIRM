@@ -1,0 +1,9 @@
+{
+ "parent": "minecraft:item/generated",
+ "textures": {
+  "layer0": "noirm:item/wear/mask_spiral_0",
+  "layer1": "noirm:item/wear/none",
+  "layer2": "noirm:item/wear/none",
+  "layer3": "noirm:item/wear/mask_spiral_r"
+ }
+}

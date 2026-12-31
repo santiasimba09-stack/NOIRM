@@ -1,0 +1,9 @@
+{
+ "parent": "minecraft:item/generated",
+ "textures": {
+  "layer0": "noirm:item/wear/sleeves_loose_0",
+  "layer1": "noirm:item/wear/sleeves_loose_1",
+  "layer2": "noirm:item/wear/sleeves_loose_2",
+  "layer3": "noirm:item/wear/sleeves_loose_r"
+ }
+}

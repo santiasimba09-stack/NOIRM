@@ -39,6 +39,9 @@ public class SparringNinjaRenderer extends HumanoidMobRenderer<SparringNinja, Pl
                 context.getModelManager()));
         addLayer(new GoreArmorLayer<>(this)); // dirt, soot, cuts and blood on their clothes
         addLayer(new com.noirm.client.star.StarWearLayer<>(this)); // the star armour's hot rings, and its splinters (0.58.0)
+        addLayer(new com.noirm.client.wear.SkinLayer<>(this, true)); // the clothes that lie on the skin (docs/WAVE_WARDROBE.md)
+        addLayer(new com.noirm.client.wear.WearLayer<>(this)); // and what stands off the body
+        addLayer(new com.noirm.client.wear.CarryLayer<>(this)); // weapons on the back and hips
         addLayer(new DrapeLayer<>(this)); // capes, robe skirts, collars, hoods, hats in 3D (gear/Drapes)
         addLayer(new HairLayer<>(this)); // 3D hair from their look
         addLayer(new com.noirm.client.rinnegan.SixLayer<>(this, false)); // and the black rods that hold them up

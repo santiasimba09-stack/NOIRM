@@ -1,0 +1,93 @@
+{
+ "arrest_rope": {
+  "at": "hip"
+ },
+ "bo_staff": {
+  "at": "back"
+ },
+ "chakra_blade": {
+  "at": "both"
+ },
+ "crescent_cleaver": {
+  "at": "back"
+ },
+ "fuma_shuriken": {
+  "at": "back"
+ },
+ "gale_gunbai": {
+  "at": "back"
+ },
+ "hiramekarei": {
+  "at": "back"
+ },
+ "kabutowari": {
+  "at": "back"
+ },
+ "katana": {
+  "at": "hip",
+  "sheath": true
+ },
+ "kiba": {
+  "at": "both"
+ },
+ "kubikiribocho": {
+  "at": "back"
+ },
+ "kusanagi": {
+  "at": "both"
+ },
+ "kusarigama": {
+  "at": "hip"
+ },
+ "ninjato": {
+  "at": "both"
+ },
+ "nodachi": {
+  "at": "back"
+ },
+ "nuibari": {
+  "at": "back"
+ },
+ "reedcutter": {
+  "at": "back"
+ },
+ "samehada": {
+  "at": "back"
+ },
+ "sharkskin_greatsword": {
+  "at": "back"
+ },
+ "shibuki": {
+  "at": "back"
+ },
+ "star_katana": {
+  "at": "hip"
+ },
+ "star_nodachi": {
+  "at": "back"
+ },
+ "tanto": {
+  "at": "both"
+ },
+ "tekko_kagi": {
+  "at": "hip"
+ },
+ "tessen": {
+  "at": "hip"
+ },
+ "thunder_fangs": {
+  "at": "both"
+ },
+ "tonfa": {
+  "at": "hip"
+ },
+ "war_fan": {
+  "at": "back"
+ },
+ "white_chakra_sabre": {
+  "at": "both"
+ },
+ "yari": {
+  "at": "back"
+ }
+}

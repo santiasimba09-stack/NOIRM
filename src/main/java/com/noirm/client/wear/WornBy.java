@@ -1,38 +1,145 @@
 package com.noirm.client.wear;
 
+import com.noirm.wear.Wardrobe;
+import com.noirm.wear.WardrobeData;
 import com.noirm.wear.WearSlot;
+import com.noirm.wear.Wearables;
 import com.noirm.wear.Worn;
+import net.minecraft.client.Minecraft;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 
-import java.util.HashMap;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.EnumMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.UUID;
+import java.util.Set;
 
-/** What somebody wears, as this client knows it: bottom first. */
+/** What somebody wears, as this client draws it: worked out from their armour slots and clothes places, and kept until one of them changes. */
 public final class WornBy {
-    private static final Map<UUID, List<Worn>> TRIED = new HashMap<>();
+    private static final Map<LivingEntity, Seen> SEEN = com.noirm.data.BodyMaps.weak();
 
-    private static final Map<UUID, Map<WearSlot, ItemStack>> CARRIED = new HashMap<>();
+    private record Seen(ItemStack[] armour, int[] tags, int revision, List<Worn> clothes, Map<WearSlot, ItemStack> carried, Set<String> hides) {}
 
     private WornBy() {}
 
+    /** Its garments, bottom first. */
+    public static List<Worn> of(LivingEntity entity) {
+        return seen(entity).clothes;
+    }
+
     /** The weapons that hang on somebody's back and hips. */
     public static Map<WearSlot, ItemStack> carried(LivingEntity entity) {
-        return CARRIED.getOrDefault(entity.getUUID(), Map.of());
+        return seen(entity).carried;
     }
 
-    public static void carry(LivingEntity entity, Map<WearSlot, ItemStack> weapons) {
-        CARRIED.put(entity.getUUID(), weapons);
+    /** Is this part of the body covered whole ("feet", "hands", "hair", "crown", "face")? */
+    public static boolean hides(LivingEntity entity, String what) {
+        return seen(entity).hides.contains(what);
     }
 
-    public static List<Worn> of(LivingEntity entity) {
-        return TRIED.getOrDefault(entity.getUUID(), List.of());
+    private static Seen seen(LivingEntity entity) {
+        WardrobeData data = entity instanceof Player player ? Wearables.of(player) : null;
+        int revision = data == null ? 0 : data.revision();
+        Seen seen = SEEN.get(entity);
+        if (seen != null && seen.revision == revision) {
+            boolean same = true;
+            for (int i = 0; i < 4 && same; i++) {
+                ItemStack now = entity.getItemBySlot(Wearables.ARMOUR[i]);
+                same = now == seen.armour[i] && tag(now) == seen.tags[i];
+            }
+            if (same) {
+                return seen;
+            }
+        }
+        seen = look(entity, data, revision);
+        SEEN.put(entity, seen);
+        return seen;
     }
 
-    /** Dresses somebody on this screen only (the mirror, the creator). */
-    public static void show(LivingEntity entity, List<Worn> clothes) {
-        TRIED.put(entity.getUUID(), clothes.stream().sorted(java.util.Comparator.comparing(w -> w.garment().slot())).toList());
+    private static int tag(ItemStack stack) {
+        return stack.isEmpty() || !stack.hasTag() ? 0 : System.identityHashCode(stack.getTag()) * 31 + stack.getTag().size();
+    }
+
+    private static Seen look(LivingEntity entity, WardrobeData data, int revision) {
+        ItemStack[] armour = new ItemStack[4];
+        int[] tags = new int[4];
+        List<Worn> clothes = new ArrayList<>();
+        for (int i = 0; i < 4; i++) {
+            armour[i] = entity.getItemBySlot(Wearables.ARMOUR[i]);
+            tags[i] = tag(armour[i]);
+            if (data == null || !data.hidden(Wearables.armour(Wearables.ARMOUR[i]))) {
+                add(clothes, armour[i]);
+                if (Wearables.ARMOUR[i] == net.minecraft.world.entity.EquipmentSlot.CHEST) {
+                    add(clothes, com.noirm.gear.Drapes.sewnCape(armour[i]));
+                }
+            }
+        }
+        Map<WearSlot, ItemStack> carried = Map.of();
+        if (data != null) {
+            for (WearSlot slot : WearSlot.OURS) {
+                ItemStack stack = data.get(slot);
+                if (stack.isEmpty() || data.hidden(slot)) {
+                    continue;
+                }
+                if (com.noirm.wear.Carry.way(stack) != null) {
+                    if (carried.isEmpty()) {
+                        carried = new EnumMap<>(WearSlot.class);
+                    }
+                    carried.put(slot, stack);
+                } else {
+                    add(clothes, stack);
+                }
+            }
+        }
+        clothes.sort(Comparator.comparing(w -> w.garment().slot())); // stable: what is worn in the same place keeps its order
+        Set<String> hides = new HashSet<>();
+        clothes.forEach(w -> hides.addAll(w.garment().hides()));
+        return new Seen(armour, tags, revision, List.copyOf(clothes), carried, hides);
+    }
+
+    private static void add(List<Worn> out, ItemStack stack) {
+        Wardrobe.Look look = Wearables.look(stack);
+        if (look == null) {
+            return;
+        }
+        for (int i = 0; i < look.garments().size(); i++) { // the colours an item was given are for its first garment
+            Worn one = com.noirm.client.wear.SpecialLooks.of(stack, look.garments().get(i));
+            if (one != null) {
+                out.add(i == 0 ? one.with(stack) : one);
+            }
+        }
+    }
+
+    /** The server says what a player wears. */
+    public static void receive(int id, CompoundTag wear) {
+        if (Minecraft.getInstance().level != null && Minecraft.getInstance().level.getEntity(id) instanceof Player player) {
+            WardrobeData data = Wearables.of(player);
+            if (data != null) {
+                data.load(wear);
+            }
+        }
+    }
+
+    /** Dresses somebody on this screen only (a picture in the creator, a developer's line-up). */
+    public static void show(LivingEntity entity, List<Worn> clothes, Map<WearSlot, ItemStack> carried) {
+        Set<String> hides = new HashSet<>();
+        clothes.forEach(w -> hides.addAll(w.garment().hides()));
+        ItemStack[] armour = new ItemStack[4];
+        int[] tags = new int[4];
+        for (int i = 0; i < 4; i++) {
+            armour[i] = entity.getItemBySlot(Wearables.ARMOUR[i]);
+            tags[i] = tag(armour[i]);
+        }
+        WardrobeData data = entity instanceof Player player ? Wearables.of(player) : null;
+        SEEN.put(entity, new Seen(armour, tags, data == null ? 0 : data.revision(), clothes.stream().sorted(Comparator.comparing(w -> w.garment().slot())).toList(), carried, hides));
+    }
+
+    public static void clear() {
+        SEEN.clear();
     }
 }

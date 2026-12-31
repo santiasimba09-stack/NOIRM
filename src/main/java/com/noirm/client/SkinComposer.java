@@ -60,6 +60,11 @@ public final class SkinComposer {
         }).orElse(null);
     }
 
+    /** Only what somebody wears, for a body whose skin we don't paint; put on the card. */
+    public static AbstractTexture clothes(java.util.List<com.noirm.wear.Worn> worn) {
+        return new Painted(SkinPaint.clothes(new Portrait().dress(worn, com.noirm.client.wear.WearTextures::crestOnSkin), SkinComposer::part));
+    }
+
     /** Forgets the part images (resource reload). */
     static synchronized void clear() {
         PARTS.clear();

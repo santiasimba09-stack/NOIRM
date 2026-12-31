@@ -29,7 +29,7 @@ public class MaskItem extends GearItem {
     }
 
     public static boolean isAside(ItemStack stack) {
-        return stack.getItem() instanceof MaskItem && stack.hasTag() && stack.getTag().getBoolean(ASIDE);
+        return stack.hasTag() && stack.getTag().getBoolean(ASIDE);
     }
 
     public static void setAside(ItemStack stack, boolean aside) {

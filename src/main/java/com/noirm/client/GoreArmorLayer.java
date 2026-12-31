@@ -87,7 +87,7 @@ public class GoreArmorLayer<T extends LivingEntity, M extends HumanoidModel<T>> 
         float br = 1f + (GoreClient.DRY_R - 1f) * dry, bg = 1f + (GoreClient.DRY_G - 1f) * dry, bb = 1f + (GoreClient.DRY_B - 1f) * dry;
         for (EquipmentSlot slot : SLOTS) {
             ItemStack stack = entity.getItemBySlot(slot);
-            if (!(stack.getItem() instanceof ArmorItem armor) || armor.getEquipmentSlot() != slot) {
+            if (com.noirm.wear.Wearables.look(stack) != null || !(stack.getItem() instanceof ArmorItem armor) || armor.getEquipmentSlot() != slot) {
                 continue;
             }
             RenderType[] types = typesFor(pieceTexture(entity, stack, slot));

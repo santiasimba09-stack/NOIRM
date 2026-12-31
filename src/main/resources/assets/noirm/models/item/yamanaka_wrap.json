@@ -1,6 +1,6 @@
 {
-  "parent": "minecraft:item/generated",
-  "textures": {
-    "layer0": "noirm:item/yamanaka_wrap"
-  }
+ "parent": "minecraft:item/generated",
+ "textures": {
+  "layer0": "noirm:item/yamanaka_wrap"
+ }
 }

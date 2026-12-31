@@ -143,7 +143,7 @@ public final class Drapes {
         return out;
     }
 
-    private static Part parse(String owner, JsonObject o) {
+    public static Part parse(String owner, JsonObject o) {
         Kind kind;
         try {
             kind = Kind.valueOf(str(o, "type", "").toUpperCase(Locale.ROOT));
@@ -152,7 +152,7 @@ public final class Drapes {
             return null;
         }
         String tex = str(o, "texture", "");
-        if (tex.isEmpty()) {
+        if (tex.isEmpty() && !o.has("paint")) {
             problems.add(owner + ": no texture");
             return null;
         }
