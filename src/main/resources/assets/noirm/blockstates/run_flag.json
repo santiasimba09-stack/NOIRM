@@ -1,0 +1,20 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "noirm:block/run_flag",
+      "y": 180
+    },
+    "facing=east": {
+      "model": "noirm:block/run_flag",
+      "y": 270
+    },
+    "facing=south": {
+      "model": "noirm:block/run_flag",
+      "y": 0
+    },
+    "facing=west": {
+      "model": "noirm:block/run_flag",
+      "y": 90
+    }
+  }
+}

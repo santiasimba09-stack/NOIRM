@@ -1,0 +1,16 @@
+{
+  "loader": "forge:obj",
+  "model": "noirm:models/item/3d/post_flag.obj",
+  "flip_v": true,
+  "render_type": "minecraft:cutout",
+  "transform": {
+    "translation": [
+      0,
+      -0.5,
+      0
+    ]
+  },
+  "textures": {
+    "particle": "minecraft:block/oak_planks"
+  }
+}
