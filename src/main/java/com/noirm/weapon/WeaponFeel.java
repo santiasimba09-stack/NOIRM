@@ -159,7 +159,8 @@ public final class WeaponFeel {
         float wanted = EDGE * sharp * weight * level * legend * Math.min(EDGE_HEALTH, target.getMaxHealth());
         float shrugged = com.noirm.combat.ChakraReinforcement.combined(com.noirm.training.Durability.negation(com.noirm.training.Durability.of(target)),
                 com.noirm.combat.ChakraReinforcement.reduction(com.noirm.combat.ChakraReinforcement.chakraStat(target)));
-        return wanted * com.noirm.combat.Perception.durability(target) / Math.max(0.2f, 1f - shrugged);
+        float enchanted = net.minecraft.world.item.enchantment.EnchantmentHelper.getDamageBonus(attacker.getMainHandItem(), target.getMobType());
+        return wanted * com.noirm.combat.Perception.durability(target) / Math.max(0.2f, 1f - shrugged) + enchanted; // Sharpness still counts
     }
 
     // ---------------------------------------------------------------- sound and dust

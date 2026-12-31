@@ -55,6 +55,8 @@ public final class KeyframeAnimation {
     public float strikeTick = -1f;
     /** How many ticks the strike pose is held after {@link #strikeTick}. */
     public float strikeHold;
+    /** A weapon's cut written tick by tick (tools/weapongen/wield.py): the blade sweeps through the hit instead of stopping on it. */
+    public boolean sweeps;
     /**
      * Ticks this animation takes to blend in when it starts (-1 = the animator's default). Copied moves set it longer,
      * so a stolen move eases out of the Garou crouch instead of popping into another style's stance.
@@ -315,6 +317,7 @@ public final class KeyframeAnimation {
         }
         out.snapWindows = snapWindows(out.tracks);
         if (json.has("exact")) { // tools/weapongen/wield.py: every tick is written, so no spring may round the arc off
+            out.sweeps = true;
             out.snapWindows = new float[] {json.getAsJsonArray("exact").get(0).getAsFloat() * 20f, json.getAsJsonArray("exact").get(1).getAsFloat() * 20f};
         }
         return out;

@@ -61,8 +61,8 @@ public final class AllyGameTests {
         sword.enchant(Enchantments.FIRE_ASPECT, 2);
         attacker.setItemSlot(EquipmentSlot.MAINHAND, sword);
         face(attacker, target);
-        // A tick for the sword's attack damage to apply, then a jab.
-        helper.runAfterDelay(2, () -> {
+        // The first cut out of the sheath is a drawing cut (its own move, WardrobeArmsGameTests): let that pass, then a jab.
+        helper.runAfterDelay(com.noirm.weapon.WeaponFeel.DRAW_CUT_TICKS + 2, () -> {
             face(attacker, target);
             CombatSystem.requestAttack(attacker, AttackInput.LIGHT);
         });

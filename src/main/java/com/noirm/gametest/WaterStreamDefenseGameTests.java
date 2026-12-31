@@ -228,8 +228,8 @@ public final class WaterStreamDefenseGameTests {
             }
             face(fighters[i], ws);
         }
-        // a tick for the sword's attack damage to reach the attribute (vanilla reads held items in the entity's tick)
-        helper.runAfterDelay(2, () -> {
+        // the sword's attack damage reaches the attribute, and the drawing cut (a heavier move of its own) is past
+        helper.runAfterDelay(com.noirm.weapon.WeaponFeel.DRAW_CUT_TICKS + 2, () -> {
             for (int i = 0; i < 4; i++) {
                 helper.assertTrue(CombatSystem.requestAttack(fighters[i], i < 2 ? AttackInput.LIGHT : AttackInput.HEAVY), "blow " + i);
             }
