@@ -16,7 +16,7 @@
   "row": {"group": "weight", "kind": "reps", "pace": 24, "mult": 1.1, "body": 0, "load": "two", "stamina": 2.4, "train": {"strength": 1, "stamina": 0.1}, "parts": {"arms": 0.7, "core": 0.3}},
   "curl": {"group": "weight", "kind": "reps", "pace": 22, "mult": 0.55, "body": 0, "load": "two", "stamina": 1.8, "train": {"strength": 0.8, "stamina": 0.1}, "parts": {"arms": 1.0}},
   "hammer": {"group": "weight", "kind": "reps", "pace": 30, "mult": 0.4, "body": 0, "load": "shaft", "stamina": 2.6, "train": {"strength": 0.8, "stamina": 0.3}, "parts": {"arms": 0.5, "core": 0.5}},
-  "pullup": {"group": "bar", "kind": "reps", "pace": 30, "mult": 1.25, "body": 0.95, "load": "back", "stamina": 3.0, "train": {"strength": 0.7, "stamina": 0.15}, "parts": {"arms": 0.85, "core": 0.15}},
+  "pullup": {"group": "bar", "kind": "reps", "pace": 30, "mult": 1.8, "body": 0.95, "load": "back", "stamina": 3.0, "train": {"strength": 0.7, "stamina": 0.15}, "parts": {"arms": 0.85, "core": 0.15}},
   "crawl": {"group": "water", "kind": "stroke", "pace": 30, "mult": 0, "body": 0, "load": "none", "stamina": 1.2, "train": {"stamina": 0.8, "strength": 0.3, "speed": 0.2}, "parts": {"lungs": 0.45, "arms": 0.35, "legs": 0.2}, "speed": 1.0},
   "breaststroke": {"group": "water", "kind": "stroke", "pace": 36, "mult": 0, "body": 0, "load": "none", "stamina": 0.9, "train": {"stamina": 0.7, "strength": 0.25, "speed": 0.1}, "parts": {"lungs": 0.45, "legs": 0.35, "arms": 0.2}, "speed": 0.8},
   "butterfly": {"group": "water", "kind": "stroke", "pace": 28, "mult": 0, "body": 0, "load": "none", "stamina": 2.2, "train": {"stamina": 0.9, "strength": 0.6, "speed": 0.25}, "parts": {"lungs": 0.35, "arms": 0.4, "core": 0.25}, "speed": 1.15, "need": {"lungs": 30}},

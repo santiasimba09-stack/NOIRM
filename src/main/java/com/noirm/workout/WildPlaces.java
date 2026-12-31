@@ -54,9 +54,31 @@ public final class WildPlaces {
 
     /** Under falling water, with ground to stand on. */
     public static boolean underFall(Player player) {
-        BlockPos head = BlockPos.containing(player.getEyePosition());
-        var fluid = player.level().getFluidState(head);
-        return fluid.is(FluidTags.WATER) && !fluid.isSource() && player.level().getFluidState(head.above()).is(FluidTags.WATER) && player.onGround();
+        return fall(player) != null;
+    }
+
+    /** Where they would stand right under falling water: its foot, a step away at most (the current pushes them off), or null. */
+    public static net.minecraft.world.phys.Vec3 fall(Player player) {
+        BlockPos feet = BlockPos.containing(player.getX(), player.getY() + 0.2, player.getZ());
+        if (!player.isInWater() && !player.onGround()) {
+            return null;
+        }
+        net.minecraft.world.phys.Vec3 best = null;
+        for (BlockPos p : BlockPos.betweenClosed(feet.offset(-1, 0, -1), feet.offset(1, 0, 1))) {
+            if (falls(player, p.above()) && falls(player, p.above(2)) && player.level().getBlockState(p.below()).isFaceSturdy(player.level(), p.below(), net.minecraft.core.Direction.UP)) {
+                net.minecraft.world.phys.Vec3 at = net.minecraft.world.phys.Vec3.atBottomCenterOf(p);
+                double d = at.distanceToSqr(player.position());
+                if (d < 1.9 && (best == null || d < best.distanceToSqr(player.position()))) {
+                    best = at;
+                }
+            }
+        }
+        return best;
+    }
+
+    private static boolean falls(Player player, BlockPos p) {
+        var fluid = player.level().getFluidState(p);
+        return fluid.is(FluidTags.WATER) && !fluid.isSource() && player.level().getBlockState(p).getCollisionShape(player.level(), p).isEmpty();
     }
 
     static float teaches(Player player, Exercise e) {
@@ -71,6 +93,9 @@ public final class WildPlaces {
 
     /** Once a second. */
     static void tick(ServerPlayer player, Body body) {
+        if (player.isInWater() && underFall(player)) { // it breaks over them; there is air behind it
+            player.setAirSupply(player.getMaxAirSupply());
+        }
         Here before = AT.get(player), now = find(player);
         pull(player, now != null && now.kind == Kind.CRATER && player.position().distanceToSqr(now.origin.getX(), now.origin.getY(), now.origin.getZ()) < 14 * 14);
         if (now == null) {

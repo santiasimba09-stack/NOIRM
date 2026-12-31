@@ -25,6 +25,7 @@ public final class RivalTrains {
     /** Days between two such meetings, at least. */
     public static final int EVERY = 3;
     private static final int STAYS = 60;
+    static final String TAG = "NoirmRivalTrains";
 
     private static final class There {
         SparringNinja who;
@@ -101,7 +102,7 @@ public final class RivalTrains {
         OldFriend.dress(n, r);
         n.setCustomName(Component.translatable("living.rival.name", r.name));
         n.setCustomNameVisible(true);
-        n.getPersistentData().putBoolean("NoirmRivalTrains", true);
+        n.getPersistentData().putBoolean(TAG, true);
         if (!level.addFreshEntity(n)) {
             return;
         }
@@ -120,6 +121,10 @@ public final class RivalTrains {
         r.trainedDay = com.noirm.master.Apprentices.day(level);
         RivalBook.get(player.server).setDirty();
         THERE.put(player.getUUID(), t);
+    }
+
+    static void clear() {
+        THERE.clear();
     }
 
     static void forget(ServerPlayer player) {

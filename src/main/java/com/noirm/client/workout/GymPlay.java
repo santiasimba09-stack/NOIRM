@@ -254,6 +254,9 @@ public final class GymPlay {
         if (!swims) {
             in.forwardImpulse = 0f;
             in.up = in.down = in.left = in.right = false;
+            if (event.getEntity().isInWater() && !exercise.group().equals("run") && !exercise.group().equals("climb")) { // the foot of a waterfall: they stand against it
+                event.getEntity().setDeltaMovement(0, event.getEntity().getDeltaMovement().y, 0);
+            }
         } else {
             in.forwardImpulse *= 0.25f;
             in.left = in.right = false;

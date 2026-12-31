@@ -167,6 +167,10 @@ public final class Workouts {
             return false;
         }
         s.began = s.lastRep = player.level().getGameTime();
+        Vec3 fall = e.inWater() || e.group().equals("run") ? null : WildPlaces.fall(player);
+        if (fall != null) {
+            player.teleportTo(fall.x, fall.y, fall.z);
+        }
         s.at = player.position();
         SESSIONS.put(player.getUUID(), s);
         if (weights) {

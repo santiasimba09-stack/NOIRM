@@ -199,7 +199,7 @@ public class TrainingDummy extends Mob {
                     if (e instanceof ServerPlayer p) {
                         com.noirm.workout.Gains.work(p, "perception", 1.2f); // it went over them
                     }
-                } else if (e.hurt(damageSources().mobAttack(this), 2f)) {
+                } else if (e.hurt(damageSources().mobAttack(this), 2f)) { // blow: its turning arms
                     e.knockback(0.45, getX() - e.getX(), getZ() - e.getZ());
                 }
             }
