@@ -1,6 +1,6 @@
 {
   "animation": "noirm:greatsword_drop",
   "timing": { "windup": 11, "active": 3, "recovery": 13, "cancel_after": 8 },
-  "hit": { "damage": 14, "posture": 46, "range": 4.0, "arc": 70, "knockback": 0.4, "lunge": 0.9, "hitstun": 26, "hitstop": 7, "shake": 1.0, "knockdown": true, "ender": "knockdown", "guard_break": true },
+  "hit": { "damage": 14, "posture": 46, "range": 4.0, "arc": 70, "knockback": 0.4, "lunge": 0.9, "hitstun": 26, "hitstop": 5, "shake": 1.0, "knockdown": true, "ender": "knockdown", "guard_break": true },
   "effects": { "armour": 0.25 }
 }

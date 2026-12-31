@@ -1,7 +1,7 @@
 {
   "animation": "noirm:shark_maul",
   "timing": { "windup": 10, "active": 3, "recovery": 13, "cancel_after": 7 },
-  "hit": { "damage": 11, "posture": 40, "range": 3.8, "arc": 70, "knockback": 0.4, "lunge": 0.3, "hitstun": 24, "hitstop": 6, "shake": 1.0, "knockdown": true, "chakra": 22, "ender": "knockdown", "guard_break": true },
+  "hit": { "damage": 11, "posture": 40, "range": 3.8, "arc": 70, "knockback": 0.4, "lunge": 0.3, "hitstun": 24, "hitstop": 5, "shake": 1.0, "knockdown": true, "chakra": 22, "ender": "knockdown", "guard_break": true },
   "next": { "light": "noirm:shark/shave" },
   "effects": { "armour": 0.25 }
 }

@@ -110,6 +110,7 @@ def move(path, anim, timing, hit, nxt=None, paced=False):
         timing, hit["hitstop"] = pace(timing, hit["hitstop"])
     timing = (GATHER.get(path, timing[0]),) + tuple(timing[1:])
     hit.update(FLAGS.get(path, {}))
+    hit["hitstop"] = min(5, hit["hitstop"])  # CombatSystem.MAX_HITSTOP (WeaponFeel.GREAT_HITSTOP comes on top for great weapons)
     nxt = dict(nxt or {})
     for k, v in EXTRA_NEXT.get(path, {}).items():
         nxt[k] = v
