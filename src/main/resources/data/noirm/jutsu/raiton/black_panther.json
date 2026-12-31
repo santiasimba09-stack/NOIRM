@@ -1,0 +1,25 @@
+{
+  "nature": "lightning",
+  "cast": "charge",
+  "behavior": "lightning_beast",
+  "rank": "S",
+  "chakra_cost": 90,
+  "cooldown": 900,
+  "min_charge": 16,
+  "max_charge": 50,
+  "unlock": {
+    "after": "noirm:raiton/kirin",
+    "mastery": 3
+  },
+  "params": {
+    "range": 40,
+    "radius": 4.5,
+    "speed": 1.15,
+    "damage": 24,
+    "charge_damage": 10,
+    "stun": 36,
+    "knockback": 2,
+    "posture": 90,
+    "look": "panther"
+  }
+}

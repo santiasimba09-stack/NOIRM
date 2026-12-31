@@ -99,7 +99,7 @@ public final class Ink {
     /** Things that go on for as long as they are asked for; the others happen once. */
     public static boolean goesOn(InkKind kind) {
         return switch (kind) {
-            case CUBE, CONE, PANE, FIST, BIRD, JET, BEAM, WHIRL, AURA, HOOP, DOME, BALL, POOL, FLAMES, FLAME_ROW, ARM, GATHER, SHADOW, SEAL, LINES_ROUND, LINES_UP, SURGE -> true;
+            case CUBE, CONE, PANE, FIST, BIRD, JET, BEAM, WHIRL, AURA, HOOP, DOME, BALL, POOL, FLAMES, FLAME_ROW, ARM, GATHER, SHADOW, SEAL, LINES_ROUND, LINES_UP, SURGE, STAR, SLICES, HOUND -> true;
             default -> false;
         };
     }

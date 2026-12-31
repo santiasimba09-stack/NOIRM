@@ -4,6 +4,8 @@ import com.noirm.Noirm;
 import com.noirm.clan.Nature;
 import com.noirm.combat.CombatSystem;
 import com.noirm.vfx.Vfx;
+import com.noirm.vfx.ink.InkKind;
+import com.noirm.vfx.ink.InkLook;
 import com.noirm.world.Destruction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
@@ -200,15 +202,27 @@ public final class GreatTechniques {
         Vfx.flash(level, center, palette, radius * 0.8f);
         Vfx.shockwave(level, caster.position().add(0, 0.2, 0), palette, radius);
         if (nature == Nature.LIGHTNING) {
-            Vfx.arcs(level, caster, 6, Vfx.LIGHTNING);
-            com.noirm.vfx.LightningVfx.armor(level, caster, 0);
-            com.noirm.vfx.LightningVfx.groundForks(level, caster.position(), radius * 1.5f, 8);
-            Vfx.discharge(level, center, radius, 4, Vfx.LIGHTNING);
+            Arts.show(InkKind.ARCS, InkLook.LIGHTNING, Vec3.ZERO).on(caster).size(caster.getBbWidth()).wide(7).power(caster.getBbHeight()).life(20).send(level);
+            for (int i = 0; i < 3; i++) { // it runs out over the ground in three beats, thick and long
+                int late = i * 4;
+                float r = radius * (1.1f + 0.35f * i);
+                Arts.goesOn(caster, t -> {
+                    if (t > late) {
+                        Arts.show(InkKind.FORKS, InkLook.LIGHTNING, caster.position()).size(r).wide(11).life(11).send(level);
+                    }
+                    return t > late;
+                });
+            }
+            for (int i = 0; i < 7; i++) {
+                double g = i * 0.9 + level.random.nextDouble();
+                Vec3 out = new Vec3(Math.cos(g), 0.35 + level.random.nextDouble() * 0.6, Math.sin(g)).scale(radius * 0.9);
+                Arts.show(InkKind.BOLT, InkLook.LIGHTNING, center).to(center.add(out)).size(0.12).wide(0.9).power(1).life(12).send(level);
+            }
         }
         for (LivingEntity victim : level.getEntitiesOfClass(LivingEntity.class, caster.getBoundingBox().inflate(radius),
                 e -> JutsuEffects.isTarget(caster, e) && e.isAlive() && e.distanceTo(caster) <= radius)) {
             if (nature == Nature.LIGHTNING) {
-                com.noirm.vfx.LightningVfx.forked(level, center, victim.position().add(0, victim.getBbHeight() * 0.5, 0), 0.09f, 7);
+                Arts.show(InkKind.BOLT, InkLook.LIGHTNING, center).to(Arts.chest(victim)).size(0.17).wide(0.7).power(1).life(12).send(level);
             }
             JutsuEffects.hit(caster, victim, p.damage() * power, p.knockback(), p.posture() * power, p.fireSeconds(), victim.position().subtract(caster.position()));
             if (p.stun() > 0) {

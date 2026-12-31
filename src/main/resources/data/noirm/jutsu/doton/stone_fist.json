@@ -1,6 +1,6 @@
 {
   "nature": "earth",
-  "behavior": "pillar",
+  "behavior": "earth_fist",
   "rank": "B",
   "chakra_cost": 26,
   "cooldown": 160,
@@ -9,7 +9,10 @@
     "radius": 1.4,
     "damage": 9,
     "knockback": 1.2,
-    "posture": 35,
-    "block": "minecraft:cobblestone"
+    "posture": 35
+  },
+  "unlock": {
+    "after": "noirm:doton/earth_wall",
+    "mastery": 1
   }
 }

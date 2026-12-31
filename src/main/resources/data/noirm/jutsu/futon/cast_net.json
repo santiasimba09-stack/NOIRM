@@ -1,0 +1,19 @@
+{
+  "nature": "wind",
+  "behavior": "net",
+  "rank": "B",
+  "chakra_cost": 26,
+  "cooldown": 200,
+  "unlock": {
+    "after": "noirm:futon/wind_blade",
+    "mastery": 3
+  },
+  "params": {
+    "range": 18,
+    "radius": 3.2,
+    "speed": 1.1,
+    "damage": 8,
+    "knockback": 0.5,
+    "posture": 25
+  }
+}

@@ -35,7 +35,8 @@ public final class Mastery {
     public static final float POUR_COST = 1.25f;
     private static final Set<String> POURS = Set.of("projectile", "beast", "wave", "burst", "cloud", "pillar", "wall", "rampart", "beam", "strike", "dome", "deep_forest",
             "needle_rain", "nova", "rain", "rock_hounds", "chain", "geyser", "ash_cloud", "wood_dragon", "storm_tide", "bending_laser", "wind_crescent", "detach_cube",
-            "pressure_dome", "sand_arm", "steam_mummify", "falling_mountain", "swamp");
+            "pressure_dome", "sand_arm", "steam_mummify", "falling_mountain", "phoenix", "net", "running_fire", "encampment", "spiral", "rolling_blast", "hidden_mist", "pressure",
+            "dust_cloud", "sickle_weasel", "murder", "kirin", "false_darkness", "earth_fist", "mud_swamp", "prison_dome", "opening_earth", "sandwich");
 
     private record Last(ResourceLocation id, long at) {}
 

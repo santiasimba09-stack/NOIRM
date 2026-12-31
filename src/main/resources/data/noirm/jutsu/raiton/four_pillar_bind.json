@@ -1,0 +1,18 @@
+{
+  "nature": "lightning",
+  "behavior": "four_pillars",
+  "rank": "B",
+  "chakra_cost": 32,
+  "cooldown": 320,
+  "unlock": {
+    "after": "noirm:raiton/thunder_snare",
+    "mastery": 2
+  },
+  "params": {
+    "range": 16,
+    "radius": 1.7,
+    "damage": 2.5,
+    "stun": 60,
+    "posture": 30
+  }
+}

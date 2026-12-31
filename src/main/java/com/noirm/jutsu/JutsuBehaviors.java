@@ -211,7 +211,23 @@ public final class JutsuBehaviors {
             Map.entry("water_whip", WaterArts::whip),
             Map.entry("water_clone", WaterArts::clones),
             Map.entry("hidden_mist", WaterArts::mist),
-            Map.entry("wave_ride", WaterArts::ride));
+            Map.entry("wave_ride", WaterArts::ride),
+            Map.entry("pressure", WindArts::pressure),
+            Map.entry("dust_cloud", WindArts::dust),
+            Map.entry("air_drill", WindArts::drill),
+            Map.entry("sickle_weasel", WindArts::weasel),
+            Map.entry("rasenshuriken", WindArts::rasenshuriken),
+            Map.entry("murder", LightningArts::murder),
+            Map.entry("four_pillars", LightningArts::pillars),
+            Map.entry("lightning_beast", LightningArts::beast),
+            Map.entry("kirin", LightningArts::kirin),
+            Map.entry("false_darkness", LightningArts::darkness),
+            Map.entry("earth_fist", EarthArts::fist),
+            Map.entry("mud_swamp", EarthArts::swamp),
+            Map.entry("prison_dome", EarthArts::dome),
+            Map.entry("opening_earth", EarthArts::open),
+            Map.entry("sandwich", EarthArts::sandwich),
+            Map.entry("light_rock", LightRock::cast));
 
     public static JutsuBehavior get(String name) {
         JutsuBehavior b = BEHAVIORS.get(name);
@@ -236,7 +252,12 @@ public final class JutsuBehaviors {
         // More chakra and mastery: a bigger ball and a bigger blast (√power, so it grows without exploding).
         float grow = (float) Math.sqrt(Math.max(0.3f, ctx.power()));
         float blast = p.radius() * (0.6f + 0.4f * charge) * grow;
-        float size = (0.35f + 0.3f * blast) * ("fireball".equals(p.look()) ? 2.1f : p.radius() >= 3f ? 1.4f : nature(ctx) == Nature.WATER ? "needle".equals(p.look()) ? 1.5f : 2.3f : 1f);
+        float size = (0.35f + 0.3f * blast) * ("fireball".equals(p.look()) ? 2.1f : p.radius() >= 3f ? 1.4f : switch (nature(ctx) == null ? Nature.YIN : nature(ctx)) {
+            case WATER -> "needle".equals(p.look()) ? 1.5f : 2.3f;
+            case WIND -> "needle".equals(p.look()) ? 2f : 1.8f;
+            case LIGHTNING -> "needle".equals(p.look()) ? 1.5f : 1.7f;
+            default -> 1f;
+        });
         float damage = (p.damage() + p.chargeDamage() * charge) * ctx.power();
         int count = Math.max(1, p.count());
         for (int i = 0; i < count; i++) {
@@ -290,19 +311,33 @@ public final class JutsuBehaviors {
             projectile.setDeltaMovement(projectile.getDeltaMovement().scale(-1.2));
             projectile.setOwner(caster);
         }
-        ParticleOptions particle = JutsuProjectile.particle(nature(ctx));
-        Vec3 eye = caster.getEyePosition().add(0, -0.3, 0);
-        com.noirm.vfx.Vfx.Palette palette = com.noirm.vfx.Vfx.palette(nature(ctx));
-        com.noirm.vfx.Vfx.cone(ctx.level(), eye, look, p.range(), palette, 2.2f);
-        com.noirm.vfx.Vfx.quake(ctx.level(), caster.position(), 0.35f, p.range() + 4);
+        Vec3 eye = caster.getEyePosition().add(0, -0.3, 0), from = eye.add(look.scale(0.5));
+        com.noirm.vfx.ink.InkLook what = com.noirm.vfx.ink.InkLook.of(nature(ctx));
+        float grow = Arts.grow(ctx), wide = (0.7f + p.range() * 0.2f) * grow;
+        double far = Arts.free(caster, from, ctx.look(), p.range());
+        boolean great = p.range() > 8;
+        Arts.show(com.noirm.vfx.ink.InkKind.JET, what, from).to(from.add(ctx.look().scale(far))).size(wide).life(great ? 18 : 8).send(ctx.level());
+        for (int i = 0; i < (great ? 4 : 2); i++) { // rings of pressure standing in its way, one after the other
+            int late = i * 3;
+            double k = far * (0.25 + 0.22 * i);
+            float r = wide * (0.7f + 0.35f * i);
+            Arts.goesOn(caster, t -> {
+                if (t > late) {
+                    Arts.show(com.noirm.vfx.ink.InkKind.RINGS, what, from.add(ctx.look().scale(k))).along(ctx.look()).size(r * 1.5).wide(r * 0.5).life(9).send(ctx.level());
+                    Arts.show(com.noirm.vfx.ink.InkKind.SKIRT, com.noirm.vfx.ink.InkLook.SMOKE, Arts.ground(ctx.level(), from.add(look.scale(k)))).size(r).wide(0.8).life(18).send(ctx.level());
+                }
+                return t > late;
+            });
+        }
+        Arts.show(com.noirm.vfx.ink.InkKind.FLASH, what, from).size(great ? 1.4 : 0.8).life(6).send(ctx.level());
+        com.noirm.vfx.Vfx.quake(ctx.level(), caster.position(), great ? 0.7f : 0.35f, p.range() + 4);
         for (double d = 1; d <= p.range(); d += 0.75) {
             Vec3 at = eye.add(look.scale(d));
-            JutsuEffects.particlesAt(ctx.level(), at, particle, 3, d * 0.15, 0.05);
             // The blast tears up what's in its way: leaves, glass, plants (and fire scorches).
             if (nature(ctx) == Nature.FIRE || nature(ctx) == Nature.SCORCH) {
                 com.noirm.world.Destruction.scorch(ctx.level(), at, (float) (0.8 + d * 0.15));
             } else {
-                com.noirm.world.Destruction.shatterFragile(ctx.level(), BlockPos.containing(at), 1);
+                com.noirm.world.Destruction.shatterFragile(ctx.level(), BlockPos.containing(at), great ? 2 : 1);
             }
         }
         sound(caster, com.noirm.sound.NoirmSounds.WIND_GUST.get(), 1f, 1.22f);
@@ -320,21 +355,19 @@ public final class JutsuBehaviors {
         BlockPos center = caster.blockPosition().relative(facing, 2);
         int half = Math.max(0, Math.round(p.radius()));
         BlockState wall = NoirmBlocks.EARTH_WALL.get().defaultBlockState();
-        int placed = 0;
+        java.util.List<BlockPos> stands = new java.util.ArrayList<>();
         for (int w = -half; w <= half; w++) {
             for (int h = 0; h < Math.max(3, p.count()); h++) {
                 BlockPos pos = center.relative(side, w).above(h);
                 if (level.getBlockState(pos).canBeReplaced() && level.getEntities(null, new AABB(pos)).isEmpty()) {
                     level.setBlock(pos, wall, 3);
                     level.scheduleTick(pos, wall.getBlock(), p.duration() + level.random.nextInt(10));
-                    placed++;
+                    stands.add(pos);
                 }
             }
         }
-        JutsuEffects.particlesAt(level, Vec3.atCenterOf(center).add(0, 1, 0), JutsuProjectile.particle(Nature.EARTH), 30 + placed * 4, 1.5, 0.1);
-        com.noirm.vfx.Vfx.Palette earth = com.noirm.vfx.Vfx.palette(Nature.EARTH);
-        com.noirm.vfx.Vfx.burst(level, com.noirm.vfx.Vfx.smoke(earth.edge(), 1.0f, 40), Vec3.atCenterOf(center).add(0, 0.5, 0), 10, 1.2, 0.04);
-        com.noirm.vfx.Vfx.radial(level, com.noirm.vfx.Vfx.shard(earth.mid(), 0.25f, 30), Vec3.atCenterOf(center).add(0, 1, 0), 14, 0.5);
+        EarthArts.slabs(caster, Vec3.atBottomCenterOf(center), Vec3.atLowerCornerOf(facing.getNormal()), half * 2 + 1.6f, Math.max(3, p.count()) + 0.7f, stands, p.duration());
+        Arts.show(com.noirm.vfx.ink.InkKind.STONES, com.noirm.vfx.ink.InkLook.EARTH, Vec3.atBottomCenterOf(center)).size(half * 0.8 + 1).life(26).send(level);
         com.noirm.vfx.Vfx.quake(level, caster.position(), 0.4f, 12);
         sound(caster, com.noirm.sound.NoirmSounds.EARTH_CRACK.get(), 1.2f, 0.71f);
     }

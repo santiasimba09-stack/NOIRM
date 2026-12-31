@@ -15,5 +15,9 @@
     "effect": "weakness:0",
     "effect_ticks": 40,
     "look": "needle"
+  },
+  "unlock": {
+    "after": "noirm:futon/wind_blade",
+    "mastery": 2
   }
 }

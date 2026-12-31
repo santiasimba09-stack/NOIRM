@@ -14,6 +14,8 @@ public final class InkHeads {
     static final InkMesh DRAGON_TOP = new InkMesh(), DRAGON_JAW = new InkMesh(), DRAGON_HORNS = new InkMesh(), DRAGON_FANGS = new InkMesh(), DRAGON_LOWER_FANGS = new InkMesh(),
             DRAGON_EYES = new InkMesh(), DRAGON_MANE = new InkMesh(), DRAGON_BROWS = new InkMesh();
     static final InkMesh SHARK_TOP = new InkMesh(), SHARK_JAW = new InkMesh(), SHARK_TEETH = new InkMesh(), SHARK_LOWER_TEETH = new InkMesh(), SHARK_EYES = new InkMesh(), SHARK_FIN = new InkMesh();
+    static final InkMesh HOUND_TOP = new InkMesh(), HOUND_JAW = new InkMesh(), HOUND_EARS = new InkMesh(), CAT_EARS = new InkMesh(), HOUND_FANGS = new InkMesh(), HOUND_LOWER_FANGS = new InkMesh(), HOUND_EYES = new InkMesh(),
+            HOUND_MANE = new InkMesh();
     static final InkMesh BIRD_BODY = new InkMesh(), BIRD_WING = new InkMesh();
 
     private InkHeads() {}
@@ -192,6 +194,25 @@ public final class InkHeads {
             }
         }
 
+        // ---- the hound and the panther
+        loft(HOUND_TOP, new float[][] {{-0.7f, 0.02f, 0.44f, 0.4f, 0.4f, 0.95f}, {-0.3f, 0.12f, 0.56f, 0.46f, 0.32f, 0.85f}, {0.05f, 0.14f, 0.54f, 0.4f, 0.2f, 0.75f}, {0.3f, 0.12f, 0.4f, 0.26f, 0.14f, 0.7f}, {0.7f, 0.08f, 0.29f, 0.17f, 0.12f, 0.7f},
+                {1.08f, 0.08f, 0.25f, 0.17f, 0.13f, 0.75f}, {1.22f, 0.08f, 0.16f, 0.12f, 0.1f, 0.9f}, {1.27f, 0.08f, 0.04f, 0.03f, 0.03f, 1f}}, 14, 3);
+        loft(HOUND_JAW, new float[][] {{-0.35f, -0.02f, 0.34f, 0.08f, 0.2f, 0.85f}, {0.1f, -0.03f, 0.33f, 0.06f, 0.18f, 0.75f}, {0.6f, 0f, 0.22f, 0.05f, 0.13f, 0.75f}, {1.0f, 0.03f, 0.17f, 0.04f, 0.1f, 0.85f}, {1.08f, 0.04f, 0.04f, 0.02f, 0.03f, 1f}}, 12, 3);
+        horns(HOUND_EARS, 0.19f, 0.5f, 0.32f, 0.4f, -0.22f, 0.46f, 0.82f, -0.4f, 0.5f, 1.1f, -0.72f);
+        horns(HOUND_EARS, 0.11f, 0.6f, 0.2f, 0.38f, 0.34f, 0.42f, 0.5f, 0.12f, 0.6f, 0.58f, -0.2f); // brows
+        horns(CAT_EARS, 0.17f, 0.75f, 0.34f, 0.36f, -0.3f, 0.48f, 0.62f, -0.44f, 0.5f, 0.72f, -0.62f);
+        horns(CAT_EARS, 0.1f, 0.6f, 0.2f, 0.38f, 0.34f, 0.42f, 0.48f, 0.12f, 0.58f, 0.5f, -0.2f);
+        float[][] bites = {{0.19f, 1.04f, 0.36f}, {0.23f, 0.8f, 0.16f}, {0.26f, 0.62f, 0.18f}, {0.3f, 0.42f, 0.14f}, {0.09f, 1.16f, 0.12f}};
+        for (float[] f : bites) {
+            horns(HOUND_FANGS, 0.05f + f[2] * 0.08f, 0.9f, f[0], 0f, f[1], f[0] * 1.02f, -f[2] * 0.5f, f[1] + 0.02f, f[0] * 0.95f, -f[2], f[1] - f[2] * 0.25f);
+            horns(HOUND_LOWER_FANGS, 0.045f + f[2] * 0.06f, 0.9f, f[0] * 0.84f, 0.02f, f[1] - 0.12f, f[0] * 0.86f, f[2] * 0.4f, f[1] - 0.1f, f[0] * 0.84f, f[2] * 0.75f, f[1] - 0.14f);
+        }
+        eye(HOUND_EYES, 0.38f, 0.3f, 0.24f, 0.15f, -0.4f);
+        for (int i = 0; i < 9; i++) { // the ruff on its neck
+            float a = (i / 8f * 2 - 1) * 1.9f + Mth.HALF_PI, x = Mth.cos(a), y = Mth.sin(a), l = 0.7f + (i * 7 % 5) * 0.12f;
+            horn(HOUND_MANE, 0.17f, 0.55f, x * 0.4f, y * 0.4f, -0.4f, x * 0.68f, y * 0.66f, -0.8f, x * 0.86f, y * 0.86f + 0.06f, -0.8f - l);
+        }
+
         // ---- the clay bird: a round body, a beak, a tail, two bent wings
         loft(BIRD_BODY, new float[][] {{-0.9f, 0.08f, 0.12f, 0.05f, 0.05f, 1f}, {-0.4f, 0f, 0.3f, 0.24f, 0.24f, 1f}, {0.1f, 0f, 0.34f, 0.3f, 0.32f, 1f}, {0.42f, 0.16f, 0.2f, 0.2f, 0.2f, 1f}, {0.7f, 0.3f, 0.22f, 0.22f, 0.18f, 1f}, {0.92f, 0.28f, 0.1f, 0.08f, 0.08f, 1f}, {1.2f, 0.2f, 0.02f, 0.02f, 0.02f, 1f}}, 12, 3);
         horns(BIRD_BODY, 0.16f, 0.3f, 0.02f, 0.06f, -0.75f, 0.14f, 0.1f, -1.2f, 0.3f, 0.12f, -1.6f);
@@ -240,6 +261,23 @@ public final class InkHeads {
         part(SHARK_EYES, InkPass.PLAIN, eyes, place, size, line, broken, seed, -open * 0.42f, 0);
         part(SHARK_JAW, stuff, tones, place, size, line, broken, seed + 2, open * 0.6f, 0.03f);
         part(SHARK_LOWER_TEETH, InkPass.PLAIN, bone, place, size, line * 0.6f, broken, seed, open * 0.6f, 0);
+    }
+
+    /** A hound's head (or a panther's: shorter, flat ears, no ruff). */
+    static void hound(Consumer<InkPass.Body> place, int stuff, InkTones tones, InkTones bone, InkTones eyes, float size, float open, boolean cat, float line, float broken, float seed) {
+        Consumer<InkPass.Body> at = cat ? b -> {
+            place.accept(b);
+            b.place.scale(1.06f, 1, 0.8f);
+        } : place;
+        part(HOUND_TOP, stuff, tones, at, size, line, broken, seed, -open * 0.3f, 0.04f);
+        part(cat ? CAT_EARS : HOUND_EARS, stuff, tones, at, size, line, broken, seed + 1, -open * 0.3f, 0.02f);
+        part(HOUND_FANGS, InkPass.PLAIN, bone, at, size, line * 0.5f, broken, seed, -open * 0.3f, 0);
+        part(HOUND_EYES, InkPass.PLAIN, eyes, at, size, line * 0.7f, broken, seed, -open * 0.3f, 0);
+        part(HOUND_JAW, stuff, tones, at, size, line, broken, seed + 2, open * 0.6f, 0.03f);
+        part(HOUND_LOWER_FANGS, InkPass.PLAIN, bone, at, size, line * 0.5f, broken, seed, open * 0.6f, 0);
+        if (!cat) {
+            part(HOUND_MANE, stuff, tones, at, size, line, broken, seed + 3, 0, 0.08f);
+        }
     }
 
     private static void part(InkMesh mesh, int stuff, InkTones tones, Consumer<InkPass.Body> place, float size, float line, float broken, float seed, float pitch, float lumps) {

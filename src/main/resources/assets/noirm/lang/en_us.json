@@ -12195,5 +12195,21 @@
   "jutsu.noirm.suiton.water_clone": "Water Release: Water Clone",
   "jutsu.noirm.suiton.hidden_mist": "Hidden Mist Technique",
   "jutsu.noirm.suiton.water_shark": "Water Release: Water Shark Bullet",
-  "jutsu.noirm.suiton.exploding_wave": "Water Release: Exploding Water Wave"
+  "jutsu.noirm.suiton.exploding_wave": "Water Release: Exploding Water Wave",
+  "jutsu.noirm.futon.dust_cloud": "Wind Release: Dust Cloud",
+  "jutsu.noirm.futon.drilling_air_bullet": "Wind Release: Drilling Air Bullet",
+  "jutsu.noirm.futon.cast_net": "Wind Release: Cast Net",
+  "jutsu.noirm.futon.sickle_weasel": "Wind Release: Great Sickle Weasel",
+  "jutsu.noirm.futon.rasenshuriken": "Wind Release: Rasenshuriken",
+  "jutsu.noirm.raiton.lightning_ball": "Lightning Release: Lightning Ball",
+  "jutsu.noirm.raiton.electromagnetic_murder": "Lightning Release: Electromagnetic Murder",
+  "jutsu.noirm.raiton.four_pillar_bind": "Lightning Release: Four Pillar Bind",
+  "jutsu.noirm.raiton.lightning_beast": "Lightning Release: Lightning Beast Tracking Fang",
+  "jutsu.noirm.raiton.black_panther": "Lightning Release: Black Panther",
+  "jutsu.noirm.doton.earth_spear": "Earth Release: Earth Spear",
+  "jutsu.noirm.doton.prison_dome": "Earth Release: Earth Prison Dome",
+  "jutsu.noirm.doton.opening_earth": "Earth Release: Opening Earth",
+  "jutsu.noirm.doton.sandwich": "Earth Release: Sandwich Technique",
+  "jutsu.noirm.doton.light_rock": "Earth Release: Light-Weight Rock",
+  "message.noirm.kirin.no_storm": "The sky is empty: Kirin comes small. Call it in a storm, or heat the sky with great fire first."
 }

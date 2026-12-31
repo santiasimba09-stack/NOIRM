@@ -1,0 +1,18 @@
+{
+  "nature": "earth",
+  "behavior": "sandwich",
+  "rank": "A",
+  "chakra_cost": 50,
+  "cooldown": 460,
+  "unlock": {
+    "after": "noirm:doton/opening_earth",
+    "mastery": 2
+  },
+  "params": {
+    "range": 20,
+    "radius": 3.4,
+    "damage": 17,
+    "stun": 24,
+    "posture": 60
+  }
+}

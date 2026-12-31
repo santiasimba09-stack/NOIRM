@@ -1,0 +1,23 @@
+{
+  "nature": "wind",
+  "cast": "charge",
+  "behavior": "air_drill",
+  "rank": "B",
+  "chakra_cost": 30,
+  "cooldown": 220,
+  "min_charge": 6,
+  "max_charge": 26,
+  "unlock": {
+    "after": "noirm:futon/vacuum_blast",
+    "mastery": 2
+  },
+  "params": {
+    "range": 30,
+    "radius": 2.5,
+    "speed": 1.3,
+    "damage": 8,
+    "charge_damage": 5,
+    "knockback": 2,
+    "posture": 40
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "nature": "lightning",
+  "behavior": "murder",
+  "rank": "C",
+  "chakra_cost": 20,
+  "cooldown": 140,
+  "unlock": {
+    "after": "noirm:raiton/lightning_ball",
+    "mastery": 1
+  },
+  "params": {
+    "range": 9,
+    "spread": 70,
+    "damage": 5,
+    "stun": 18,
+    "knockback": 0.1,
+    "posture": 20
+  }
+}

@@ -5,8 +5,8 @@
   "chakra_cost": 35,
   "cooldown": 240,
   "unlock": {
-    "after": "noirm:doton/earth_wall",
-    "mastery": 2
+    "after": "noirm:doton/earth_spikes",
+    "mastery": 3
   },
   "params": {
     "damage": 11,

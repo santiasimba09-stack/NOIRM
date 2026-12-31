@@ -1,0 +1,18 @@
+{
+  "nature": "wind",
+  "behavior": "dust_cloud",
+  "rank": "C",
+  "chakra_cost": 14,
+  "cooldown": 140,
+  "unlock": {
+    "after": "noirm:futon/air_palm",
+    "mastery": 1
+  },
+  "params": {
+    "range": 11,
+    "radius": 22,
+    "damage": 1.5,
+    "knockback": 0.3,
+    "posture": 8
+  }
+}

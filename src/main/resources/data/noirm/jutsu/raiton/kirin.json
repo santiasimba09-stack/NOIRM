@@ -1,20 +1,20 @@
 {
   "nature": "lightning",
-  "behavior": "strike",
+  "behavior": "kirin",
   "rank": "S",
   "chakra_cost": 80,
   "cooldown": 900,
   "unlock": {
-    "after": "noirm:raiton/false_darkness",
+    "after": "noirm:raiton/lightning_beast",
     "mastery": 2
   },
   "params": {
-    "range": 30,
-    "radius": 6,
+    "range": 36,
+    "radius": 7,
     "damage": 40,
     "knockback": 2.5,
     "posture": 100,
     "stun": 30,
-    "duration": 30
+    "duration": 34
   }
 }

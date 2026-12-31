@@ -1,16 +1,16 @@
 {
   "nature": "lightning",
-  "behavior": "beam",
+  "behavior": "false_darkness",
   "rank": "B",
   "chakra_cost": 30,
   "cooldown": 220,
   "unlock": {
-    "after": "noirm:raiton/lightning_armor",
-    "mastery": 2
+    "after": "noirm:raiton/electromagnetic_murder",
+    "mastery": 3
   },
   "params": {
-    "range": 18,
-    "damage": 8,
+    "range": 22,
+    "damage": 10,
     "stun": 20,
     "posture": 30,
     "knockback": 0.4

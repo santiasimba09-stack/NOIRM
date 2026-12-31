@@ -827,6 +827,9 @@ public final class JutsuCaster {
             if (!"mode".equals(def.behavior()) || !ModeSystem.isActive(caster, id)) {
                 flourish(caster, id, def);
             }
+            if (def.nature().orElse(null) == com.noirm.clan.Nature.FIRE && def.chakraCost() >= 45 && caster.level() instanceof net.minecraft.server.level.ServerLevel level) {
+                LightningArts.heat(level, caster.position()); // the hot air piles up clouds: a sky for Kirin
+            }
             if (def.chakraCost() > 0) {
                 Mastery.cast(caster, id);
                 com.noirm.chakra.Aura.stir(caster, Mastery.great(def) ? 0.25f * context.grown() : 0.08f);

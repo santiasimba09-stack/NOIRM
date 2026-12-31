@@ -1,0 +1,18 @@
+{
+  "nature": "earth",
+  "behavior": "prison_dome",
+  "rank": "B",
+  "chakra_cost": 34,
+  "cooldown": 420,
+  "unlock": {
+    "after": "noirm:doton/earth_flow_rampart",
+    "mastery": 2
+  },
+  "params": {
+    "range": 14,
+    "radius": 2.3,
+    "duration": 130,
+    "damage": 2,
+    "posture": 10
+  }
+}

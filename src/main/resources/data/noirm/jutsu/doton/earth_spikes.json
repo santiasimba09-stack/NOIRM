@@ -13,7 +13,6 @@
     "radius": 1.8,
     "damage": 7,
     "knockback": 0.9,
-    "posture": 30,
-    "block": "minecraft:packed_mud"
+    "posture": 30
   }
 }

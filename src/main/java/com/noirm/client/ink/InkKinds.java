@@ -110,7 +110,7 @@ final class InkKinds {
             case BLADE -> thrownBlade(t, stuff, at, to, s, w, u, age, seed);
             case SPIKES, SPIKE_RING, SPIKE_LINE -> spikes(a, t, stuff, at, to, s, w, age, life, seed);
             case WALL -> {
-                float broken = smooth(life - 8, life, age);
+                float broken = fx.kept ? end / 7f : smooth(life - 8, life, age);
                 body(InkShapes.SLAB_LINE, GROWN, stuff, t).at(at).facing(flat(to.subtract(at))).size(w / 2, 1, 1).p(0.45f, 0.12f, 0, 0).q(0, s, 0, 0).life(age / 9f, broken).ink(INK).seed(seed);
                 dust(at, w * 0.6f, age, 20, seed, 0.5f);
             }
@@ -158,6 +158,10 @@ final class InkKinds {
                 body(InkShapes.CUBE, LUMP, ICE, t).at(at.x, at.y + s * 0.5f * up, at.z).facing(flat(to.subtract(at))).size(w * 0.5f, s * 0.5f * up, 0.06f).p(0.02f, 2, 0, 0).life(1, broken).ink(0.045f).seed(seed);
             }
             case FIST -> {
+                if (stuff == STONE) {
+                    stoneFist(t, at, to.subtract(at), s, fx.kept ? end / 7f : smooth(life - 5, life, age), seed);
+                    return;
+                }
                 Vec3 way = to.subtract(at);
                 float broken = fx.kept ? end / 7f : smooth(life - 5, life, age);
                 body(InkShapes.BIG_BALL, LUMP, stuff, t).at(at).facing(way).size(s * 0.5f, s * 0.42f, s * 0.44f).p(0.03f, 2, 5, 0).life(1, broken).ink(INK).seed(seed);
@@ -249,11 +253,26 @@ final class InkKinds {
             case CRACK -> {
                 Vec3 way = to.subtract(at);
                 float len = (float) way.horizontalDistance(), out = ease(age / (4 + len * 0.4f)), shut = smooth(life - 8, life, age);
-                Body b = body(InkShapes.DISC, LUMP, SHADOW, InkLooks.tones(InkLook.SHADOW)).at(at.x + way.x / 2 * out, at.y + 0.04, at.z + way.z / 2 * out).facing(flat(way));
-                b.size(w / 2 * (1 - shut), 1, len / 2 * out).life(1, 0).seed(seed);
-                for (int k = -1; k <= 1; k += 2) {
-                    Vec3 right = new Vec3(-flat(way).z, 0, flat(way).x).scale(k * w * 0.5 * (1 - shut));
-                    body(InkShapes.SLAB_LINE, GROWN, STONE, ground(at, t)).at(at.add(way.scale(0.5)).add(right)).facing(new Vec3(-flat(way).z, 0, flat(way).x).scale(k)).size(len / 2, 1, 0.8f).p(0.8f, 0.3f, 0, 0).q(shut, 0.5f + w * 0.12f, 0, 0).life(age / (5 + len * 0.4f), 0).ink(INK).seed(seed + k);
+                Vec3 ahead = flat(way), right = new Vec3(-ahead.z, 0, ahead.x);
+                int n = Math.max(4, Math.round(len / 2.2f));
+                Vec3 last = at;
+                float open = (1 - shut) * (1 - shut);
+                for (int i = 1; i <= n && (i - 1f) / n < out; i++) { // it runs in jags: dark below, torn slabs standing up along both lips
+                    float k = i / (float) n, thin = Mth.sin(Math.min(1, 0.22f + k * 0.92f) * Mth.PI * 0.9f) * 0.75f + 0.25f;
+                    Vec3 next = at.add(way.scale(k)).add(right.scale((i % 2 == 0 ? 1 : -1) * w * (0.12 + 0.22 * hash(seed + i)) * (i == n ? 0 : 1)));
+                    Vec3 leg = next.subtract(last), mid = last.lerp(next, 0.5), across = new Vec3(-flat(leg).z, 0, flat(leg).x);
+                    float half = (float) leg.length() * 0.5f, big = w * 0.5f * thin * ease((out * n - i + 1) * 0.7f);
+                    body(InkShapes.DISC, LUMP, SHADOW, InkLooks.tones(InkLook.SHADOW)).at(mid.x, at.y + 0.07 + 0.002 * i, mid.z).facing(leg).size(big * open, 1, half * 1.45f).p(0.05f, 2.6f, 0, 0).life(1, 0).ink(0.05f).seed(seed + i);
+                    for (int c = -1; c <= 1; c += 2) {
+                        for (int j = 0; j < 3; j++) { // the crust broken off and tipped outward
+                            float h = hash(seed + i * 7 + c * 3 + j * 1.7f), up = ease((age - i * 0.8f - j * 0.7f) / 5f) * (0.4f + 0.6f * open), g = half * (0.36f + 0.14f * h);
+                            Vec3 foot = mid.add(across.scale(c * (big * open * 0.96 + 0.16 * h))).add(flat(leg).scale((j - 1) * half * 0.72));
+                            Body crust = body(InkShapes.CUBE, LUMP, stuff, ground(at, t)).at(foot.x, at.y + (0.1 + 0.16 * h) * up - 0.2 * (1 - up), foot.z).facing(across.scale(c)).turn(-(0.35f + 0.6f * h) * up * thin, (h - 0.5f) * 0.5f, (h - 0.4f) * 0.35f);
+                            crust.place.translate(0, 0, w * 0.16f);
+                            crust.size(g, 0.12f + 0.1f * h, w * (0.2f + 0.1f * h) * thin).p(0.07f, 2.3f, 0, 0).life(1, 0).ink(INK * 0.8f).seed(seed + i * 5 + c + j * 9);
+                        }
+                    }
+                    last = next;
                 }
                 dust(at.lerp(to, out), w * 0.8f, age, 16, seed, 0.8f);
             }
@@ -283,6 +302,19 @@ final class InkKinds {
                 }
                 body(InkShapes.LINES, LINES, STROKE, t).at(at.add(0, s * 0.6, 0)).facing(way.scale(-1)).p(w * 0.5f, s, 0.03f, s * 3).life(age / 8f, 0).seed(seed);
             }
+            case STAR -> star(t, at, to, s, age, fx.kept ? end / 7f : smooth(life - 5, life, age), seed);
+            case SLICES -> slices(t, stuff, at, s, age, fx.kept ? end / 7f : smooth(life - 5, life, age), seed);
+            case HOUND -> hound(t, stuff, at, to, s, age, a.power > 0.5f, fx.kept ? end / 7f : smooth(life - 6, life, age), seed);
+            case PRISM -> {
+                float up = ease(age / 6f), broken = smooth(life - 8, life, age);
+                Body b = body(InkShapes.CUBE, LUMP, stuff, t).at(at.x, at.y - s * 0.5f * (1 - up) * 2 + s * 0.42f, at.z).facing(flat(to.subtract(at))).turn(0.09f, 0, 0);
+                b.size(w * 0.5f, s * 0.5f, w * 0.5f).p(0.06f, 2.2f, 0, 0).life(1, broken).ink(INK).seed(seed);
+                Body cap = body(InkShapes.CUBE, LUMP, stuff, t).at(at.x, at.y + s * (up * 0.92 - 0.02), at.z).facing(flat(to.subtract(at))).turn(0.09f, 0.35f, 0.05f);
+                cap.place.translate(0, 0, s * 0.045f * up);
+                cap.size(w * 0.64f, w * 0.3f, w * 0.64f).p(0.08f, 2.2f, 0, 0).life(1, broken).ink(INK).seed(seed + 3);
+                body(InkShapes.SLAB_RING, GROWN, stuff, t).at(at).size(w * 0.75f, 1, w * 0.75f).p(0.5f, 0.14f, 0, 0).q(0, w * 0.9f, 0, 0).life(age / 7f, broken).ink(INK).seed(seed);
+                dust(at, w * 1.5f, age, 18, seed, 0.8f);
+            }
             case RINGS -> {
                 float r = Mth.lerp(ease(u), w, s);
                 Body b = body(InkShapes.RING, LUMP, stuff == LIGHTNING || stuff == PLAIN ? WIND : stuff, t).at(at).facing(to.subtract(at));
@@ -295,6 +327,114 @@ final class InkKinds {
                 body(InkShapes.LINES, LINES, STROKE, t).at(at).facing(way).turn(Mth.HALF_PI, 0, 0).size(1, s * 2.4f, 1).p(s * 0.8f, 1, 0.05f, 2.4f).q(3, 0, 0, 0).life(age / 8f, 0).seed(seed);
             }
         }
+    }
+
+    /** A fist hewn from rock: forearm, back of the hand, four fingers folded over, the thumb across them. */
+    private static void stoneFist(InkTones t, Vec3 at, Vec3 way, float s, float broken, float seed) {
+        // x, y, z, half sizes, turn about x: across the hand, out of its back, along the punch
+        float[][] parts = {{0, 0, -1.55f, 0.27f, 0.24f, 1.05f, 0}, {0, 0.02f, -0.68f, 0.34f, 0.29f, 0.2f, 0}, {0, 0.03f, 0, 0.5f, 0.36f, 0.42f, 0},
+                {-0.38f, 0.13f, 0.5f, 0.115f, 0.2f, 0.17f, 0.12f}, {-0.13f, 0.15f, 0.54f, 0.118f, 0.21f, 0.18f, 0.12f}, {0.12f, 0.14f, 0.53f, 0.118f, 0.21f, 0.18f, 0.12f}, {0.37f, 0.11f, 0.48f, 0.112f, 0.19f, 0.16f, 0.12f},
+                {-0.38f, -0.2f, 0.42f, 0.108f, 0.17f, 0.15f, -0.25f}, {-0.13f, -0.2f, 0.45f, 0.11f, 0.17f, 0.15f, -0.25f}, {0.12f, -0.2f, 0.44f, 0.11f, 0.17f, 0.15f, -0.25f}, {0.37f, -0.2f, 0.4f, 0.105f, 0.16f, 0.14f, -0.25f}, {-0.3f, -0.36f, 0.3f, 0.34f, 0.12f, 0.15f, 0.1f}};
+        for (int i = 0; i < parts.length; i++) {
+            float[] q = parts[i];
+            Body b = body(InkShapes.CUBE, LUMP, STONE, t).at(at).facing(way);
+            b.place.translate(q[0] * s, q[1] * s, q[2] * s).rotateX(q[6]).rotateZ((hash(seed + i) - 0.5f) * 0.08f);
+            b.size(q[3] * s, q[4] * s, q[5] * s).p(0.03f, 2, 0, 0).life(1, broken).ink(i < 3 ? INK : INK * 0.8f).seed(seed + i * 3);
+        }
+        body(InkShapes.LINES, LINES, STROKE, t).at(at).facing(way).p(s * 0.7f, s * 0.9f, 0.03f, s * 2.4f).life(broken, 0).seed(seed);
+    }
+
+    /** Rasenshuriken: four great blades spinning so fast that a second set blurs behind them, a white ball in the middle, the air torn in rings. */
+    private static void star(InkTones t, Vec3 at, Vec3 to, float s, float age, float broken, float seed) {
+        Vec3 up = to.subtract(at);
+        for (int i = 0; i < 3; i++) {
+            Body b = body(InkShapes.STAR, LUMP, i == 0 ? PLAIN : WIND, t).at(at).facing(up);
+            b.place.rotateX(Mth.HALF_PI).rotateY(age * 1.25f - i * 0.26f);
+            b.size(s * (1 - 0.05f * i), s * (2.6f - 0.7f * i), s * (1 - 0.05f * i)).p(0.01f, 3, 6, 0).life(1, Math.max(broken, i * 0.32f)).ink(i == 0 ? INK * 1.3f : 0).seed(seed + i).bothSides();
+        }
+        ball(InkLooks.tones(InkLook.CHAKRA), CHAKRA, at, s * 0.2f * (1 + 0.06f * Mth.sin(age * 2.3f)), age, broken, seed);
+        for (int i = 0; i < 2; i++) { // the threads winding round the ball
+            Body b = body(InkShapes.RING, LUMP, PLAIN, t).at(at).turn(age * (0.7f + 0.2f * i) + i, age * 0.9f + i * 2, 0);
+            b.size(s * 0.25f, s * 0.05f, s * 0.25f).p(0.02f, 3, 6, 0).life(1, Math.max(broken, 0.25f)).seed(seed + i).bothSides();
+        }
+        Body l = body(InkShapes.LINES, LINES, STROKE, t).at(at).facing(up);
+        l.place.rotateX(Mth.HALF_PI);
+        l.size(1, s * 0.12f, 1).p(s * 1.12f, 1, 0.02f + s * 0.006f, 1.5f).q(3, 0, 0, 0).life(age / 7f, 0).seed(seed);
+    }
+
+    /** Where the Rasenshuriken opened: a clear ball with a white heart, full of cuts that change every other tick. */
+    private static void slices(InkTones t, int stuff, Vec3 at, float s, float age, float broken, float seed) {
+        for (int i = 0; i < 2; i++) { // its skin: two torn shells turning against each other
+            body(InkShapes.BIG_BALL, LUMP, i == 0 ? WIND : PLAIN, t).at(at).turn(0.3f * i, age * (i == 0 ? 0.5f : -0.7f), 0.2f).size(s * (1 - 0.06f * i)).p(0.05f, 3.2f, 6, 0).life(1, Math.max(broken, 0.5f + 0.12f * i)).ink(i == 0 ? INK : 0).seed(seed + i * 3).bothSides();
+        }
+        ball(InkLooks.tones(InkLook.CHAKRA), CHAKRA, at, s * (0.2f + 0.04f * Mth.sin(age * 2.1f)), age, broken, seed);
+        for (int i = 0; i < 3; i++) {
+            Body b = body(InkShapes.STAR, LUMP, WIND, t).at(at).turn(i * 1.05f + age * 0.05f, age * (0.9f + 0.13f * i), i * 0.8f);
+            b.size(s * 0.96f, s * 0.3f, s * 0.96f).p(0.02f, 3, 6, 0).life(1, Math.max(broken, 0.3f)).seed(seed + i).bothSides();
+        }
+        int step = (int) (age / 1.6f);
+        for (int i = 0; i < 22; i++) {
+            float k = seed + (step + i % 3) / 3 * 17.3f + i * 4.7f, g = hash(k) * Mth.TWO_PI, h = hash(k + 1) * 2 - 1, r = s * (0.4f + 0.66f * hash(k + 2)), flat = Mth.sqrt(1 - h * h);
+            Vec3 p = at.add(Mth.cos(g) * flat * r, h * r, Mth.sin(g) * flat * r), d = new Vec3(hash(k + 3) - 0.5, hash(k + 4) - 0.5, hash(k + 5) - 0.5).normalize().scale(s * (0.16 + 0.2 * hash(k + 6)));
+            cut(t, stuff, p.subtract(d), p.add(d), 0.05f + s * 0.035f, 0.25f + ((age / 1.6f + i % 3) % 3) / 3 * 0.6f, k);
+        }
+        body(InkShapes.MANY_LINES, LINES, STROKE, t).at(at.add(0, -s * 0.8, 0)).size(1, s * 0.55f, 1).p(s * 1.06f, 1, 0.02f + s * 0.01f, 1.2f).q(3, 0, 0, 0).life(age / 8f, 0).seed(seed);
+    }
+
+    /**
+     * A beast at full gallop: spine, four legs that reach and gather, neck, tail, head. Of lightning it crackles, of rock it is hewn. Its feet
+     * are on {@code at}.
+     */
+    private static void hound(InkTones t, int stuff, Vec3 at, Vec3 to, float s, float age, boolean panther, float broken, float seed) {
+        Vec3 way = flat(to.subtract(at)), side = new Vec3(-way.z, 0, way.x);
+        float g = age * (panther ? 0.85f : 1.0f) + seed, bend = Mth.sin(g), hop = (0.5f + 0.5f * Mth.cos(g)) * 0.16f * s, long_ = panther ? 0.95f : 0.78f, slim = panther ? 0.88f : 1;
+        Vec3 up = new Vec3(0, 1, 0), hip = at.add(way.scale(-long_ * s * (1 - 0.1 * bend))).add(0, s * 0.86 + hop * 1.2, 0), chest = at.add(way.scale(long_ * 0.72 * s * (1 - 0.1 * bend))).add(0, s * 0.84 + hop * 0.7, 0);
+        int what = stuff == LIGHTNING ? CHAKRA : stuff;
+        float bark = stuff == STONE ? 0.12f : 0.05f;
+        Vec3 neck = chest.add(way.scale(s * 0.5)).add(0, s * (panther ? 0.16 : 0.42), 0);
+        Body b = body(InkShapes.TUBE, SPINE, what, t);
+        for (int i = 0; i < 12; i++) { // rump, belly, ribs, neck
+            float k = i / 11f;
+            Vec3 p = k < 0.72f ? hip.lerp(chest, k / 0.72f).add(0, Math.sin(k / 0.72f * Math.PI) * s * (0.05 + 0.13 * bend), 0) : chest.lerp(neck, (k - 0.72f) / 0.28f);
+            float thick = k < 0.08f ? 0.17f : k < 0.3f ? 0.27f : k < 0.5f ? 0.24f : k < 0.78f ? 0.33f : 0.25f - (k - 0.78f) * 0.25f;
+            b.spine(i, p.x, p.y, p.z, s * thick * slim);
+        }
+        b.size(1, 1, s * 2.6f).p(0, 1, bark, 5).life(1, broken).ink(INK).seed(seed);
+        for (int leg = 0; leg < 4; leg++) {
+            boolean fore = leg < 2;
+            int hand = leg % 2 == 0 ? 1 : -1;
+            float f = g + (fore ? 0.3f : 2.7f) + hand * 0.35f, reach = Mth.sin(f), lift = Math.max(0, Mth.cos(f));
+            Vec3 root = (fore ? chest.add(0, -s * 0.06, 0) : hip.add(0, -s * 0.02, 0)).add(side.scale(hand * s * 0.2 * slim));
+            Vec3 paw = new Vec3(root.x, at.y + s * 0.06 + lift * s * 0.34 + hop * 0.5, root.z).add(way.scale(reach * s * 0.62));
+            Vec3 knee = root.lerp(paw, 0.5).add(way.scale(s * (fore ? 0.12 : -0.2) * (0.6 + 0.6 * lift)));
+            Body l = body(InkShapes.TUBE, SPINE, what, t);
+            for (int i = 0; i < 12; i++) {
+                float k = i / 11f;
+                Vec3 p = k < 0.92f ? root.scale((1 - k) * (1 - k)).add(knee.scale(2 * k * (1 - k))).add(paw.scale(k * k)) : paw.add(way.scale((k - 0.92f) * s * 1.6)).add(0, -s * 0.02, 0);
+                l.spine(i, p.x, p.y, p.z, s * (k > 0.86f ? 0.085f : (fore ? 0.17f : 0.21f) * (1 - k * 0.68f)) * slim);
+            }
+            l.size(1, 1, s).p(0, 1, bark, 5).life(1, broken).ink(INK * 0.8f).seed(seed + leg * 3);
+        }
+        Body tail = body(InkShapes.TUBE, SPINE, what, t);
+        for (int i = 0; i < 12; i++) {
+            float k = i / 11f;
+            Vec3 p = hip.add(way.scale(-s * (0.1 + k * (panther ? 1.35 : 0.85)))).add(0, s * (0.08 + (panther ? 0.1 : 0.34) * k + 0.16 * Math.sin(k * 4 - g)), 0).add(side.scale(Math.sin(k * 3 + g * 0.5) * s * 0.12 * k));
+            tail.spine(i, p.x, p.y, p.z, s * (panther ? 0.075f * (1 - k * 0.5f) : 0.12f * Mth.sin((0.2f + k * 0.8f) * Mth.PI) + 0.01f));
+        }
+        tail.size(1, 1, s).p(0, 1, bark, 5).life(1, broken).ink(INK * 0.8f).seed(seed + 21);
+        Vec3 look = way.add(0, panther ? -0.06 : -0.02 + 0.06 * bend, 0);
+        InkHeads.hound(q -> q.at(neck.add(way.scale(s * 0.1))).facing(look), what, t, InkLooks.BONE, stuff == STONE ? InkLooks.RED_EYES : InkLooks.EYES, s * (panther ? 0.4f : 0.42f), 0.35f + 0.3f * bend, panther, INK * 0.9f, broken, seed);
+        if (stuff == LIGHTNING) { // the current jumping off its back and legs
+            int step = (int) (age / 2);
+            for (int i = 0; i < 9; i++) {
+                float k = seed + step * 9.1f + i * 3.7f;
+                Vec3 p = hip.lerp(neck, hash(k)).add(side.scale((hash(k + 1) - 0.5) * s * 0.5)), q = i < 3 ? new Vec3(p.x, at.y, p.z).add(way.scale((hash(k + 2) - 0.5) * s)) : p.add(way.scale(-s * (0.4 + hash(k + 3)))).add(side.scale((hash(k + 4) - 0.5) * s * 1.3)).add(0, (hash(k + 5) - 0.1) * s * 0.7, 0);
+                body(InkShapes.BOLT, BOLT, LIGHTNING, t).at(p).p(0.02f + s * 0.022f, s * 0.35f, 0.4f, 0).q((float) (q.x - p.x), (float) (q.y - p.y), (float) (q.z - p.z), 1).ink(0.03f).seed(k);
+            }
+        } else {
+            dust(at.add(way.scale(-s * 0.6)), s * 0.7f, age % 8, 8, seed + (int) (age / 8), 0.6f);
+        }
+        body(InkShapes.LINES, LINES, STROKE, t).at(at.add(0, s * 0.8, 0)).facing(way).p(s * 0.8f, s * 1.4f, 0.03f, s * 3).life(age / 6f, 0).seed(seed);
     }
 
     private static Body hoop;
@@ -513,6 +653,8 @@ final class InkKinds {
         Vec3 way = to.subtract(at);
         double len = Math.max(1, way.length());
         float head = com.noirm.vfx.ink.InkPaths.head(age, life), long_ = shark ? (float) (s * 5 / len) : 1f;
+        boolean crackles = stuff == LIGHTNING;
+        stuff = crackles ? CHAKRA : stuff; // lightning itself is all white: its shape would drown in it
         Body b = body(InkShapes.TUBE, SPINE, stuff, t);
         Vec3[] at_ = new Vec3[12];
         for (int i = 0; i < 12; i++) {
@@ -538,6 +680,14 @@ final class InkKinds {
         } else {
             InkHeads.dragon(q -> q.at(nose).facing(dir), stuff, t, InkLooks.BONE, eyes, s * 1.3f, open, stuff == STONE ? 0 : stuff, INK, broken, seed);
             whiskers(t, stuff, nose, dir, s * 1.3f, age, broken, seed);
+        }
+        if (crackles) {
+            int step = (int) (age / 2);
+            for (int i = 0; i < 12; i++) {
+                float k = seed + step * 9.1f + i * 3.7f;
+                Vec3 p = at_[Math.min(11, 3 + (int) (hash(k) * 9))], d = new Vec3(hash(k + 1) - 0.5, hash(k + 2) - 0.5, hash(k + 3) - 0.5).normalize().scale(s * (1.2 + 1.8 * hash(k + 4)));
+                body(InkShapes.BOLT, BOLT, LIGHTNING, t).at(p).p(0.03f + s * 0.035f, s * 0.6f, 0.4f, 0).q((float) d.x, (float) d.y, (float) d.z, 1).ink(0.03f).seed(k);
+            }
         }
         if (age < 16 && !burns(stuff)) {
             if (stuff == WATER) {
@@ -635,7 +785,7 @@ final class InkKinds {
     }
 
     private static void spikes(Ink a, InkTones t, int stuff, Vec3 at, Vec3 to, float s, float w, float age, float life, float seed) {
-        boolean slab = stuff == STONE || stuff == MUD || stuff == LAVA;
+        boolean slab = (stuff == STONE || stuff == MUD || stuff == LAVA) && a.power <= 0; // power 1: pointed ones
         float back = smooth(life - 7, life, age), broken = stuff == ICE || stuff == LAVA ? smooth(life - 6, life, age) : 0;
         InkMesh m = switch (a.kind) {
             case SPIKES -> slab ? InkShapes.SLABS : InkShapes.CRYSTALS;

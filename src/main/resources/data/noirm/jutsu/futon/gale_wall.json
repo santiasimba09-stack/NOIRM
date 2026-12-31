@@ -10,7 +10,7 @@
   },
   "params": {
     "duration": 120,
-    "radius": 1.8,
+    "radius": 2.4,
     "damage": 2,
     "knockback": 1.4,
     "posture": 15

@@ -50,5 +50,9 @@ public enum InkKind {
     /** Flames in a ring of {@code size} round, {@code power} high. */ FLAME_RING,
     /** Thrown-up ground: a crack opening from {@code at} to {@code to}, {@code wide} across. */ CRACK,
     /** Mist or dust lying over the ground, {@code size} round and {@code wide} high. */ MIST,
-    /** A wave that stands under or before somebody and rolls on with them, {@code size} high and {@code wide} across, its face to {@code to}. */ SURGE
+    /** A wave that stands under or before somebody and rolls on with them, {@code size} high and {@code wide} across, its face to {@code to}. */ SURGE,
+    /** The great shuriken of wind round a ball of chakra: {@code size} from its middle to its tips, {@code to} its axis. */ STAR,
+    /** A ball full of tiny blades that cut and cut. */ SLICES,
+    /** A hound running on {@code at}, its face to {@code to}, {@code size} high at its shoulders; {@code power} 1: a panther. */ HOUND,
+    /** One hewn pillar of {@code size} high, {@code wide} thick, leaning a little to {@code to}. */ PRISM
 }

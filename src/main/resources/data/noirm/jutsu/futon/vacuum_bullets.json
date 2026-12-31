@@ -14,6 +14,7 @@
     "speed": 2.2,
     "damage": 4,
     "knockback": 0.6,
-    "posture": 15
+    "posture": 15,
+    "radius": 0.8
   }
 }

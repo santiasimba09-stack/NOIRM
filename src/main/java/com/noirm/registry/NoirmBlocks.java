@@ -18,7 +18,7 @@ public final class NoirmBlocks {
     /** Raised by Doton: Earth Wall; crumbles by itself. Uses the vanilla packed-mud texture. */
     public static final RegistryObject<Block> EARTH_WALL = BLOCKS.register("earth_wall",
             () -> new EarthWallBlock(BlockBehaviour.Properties.of().mapColor(MapColor.DIRT).strength(2f, 6f)
-                    .sound(SoundType.PACKED_MUD).noLootTable()));
+                    .sound(SoundType.PACKED_MUD).noLootTable().noOcclusion()));
 
     /** Earth torn up by a blow: the slabs on a crater's rim and the cracks round it (world/ground/Craters). Vanilla's coarse dirt. */
     public static final RegistryObject<Block> TORN_EARTH = BLOCKS.register("torn_earth",

@@ -12195,5 +12195,21 @@
   "jutsu.noirm.suiton.water_clone": "Elemento Agua: Clon de Agua",
   "jutsu.noirm.suiton.hidden_mist": "Técnica de la Niebla Oculta",
   "jutsu.noirm.suiton.water_shark": "Elemento Agua: Proyectil Tiburón",
-  "jutsu.noirm.suiton.exploding_wave": "Elemento Agua: Ola Explosiva"
+  "jutsu.noirm.suiton.exploding_wave": "Elemento Agua: Ola Explosiva",
+  "jutsu.noirm.futon.dust_cloud": "Elemento Viento: Nube de Polvo",
+  "jutsu.noirm.futon.drilling_air_bullet": "Elemento Viento: Bala de Aire Perforante",
+  "jutsu.noirm.futon.cast_net": "Elemento Viento: Red Lanzada",
+  "jutsu.noirm.futon.sickle_weasel": "Elemento Viento: Gran Comadreja Cortante",
+  "jutsu.noirm.futon.rasenshuriken": "Elemento Viento: Rasenshuriken",
+  "jutsu.noirm.raiton.lightning_ball": "Elemento Rayo: Bola de Rayo",
+  "jutsu.noirm.raiton.electromagnetic_murder": "Elemento Rayo: Asesinato Electromagnético",
+  "jutsu.noirm.raiton.four_pillar_bind": "Elemento Rayo: Prisión de Cuatro Pilares",
+  "jutsu.noirm.raiton.lightning_beast": "Elemento Rayo: Colmillo Rastreador",
+  "jutsu.noirm.raiton.black_panther": "Elemento Rayo: Pantera Negra",
+  "jutsu.noirm.doton.earth_spear": "Elemento Tierra: Lanza de Tierra",
+  "jutsu.noirm.doton.prison_dome": "Elemento Tierra: Prisión de la Cúpula de Tierra",
+  "jutsu.noirm.doton.opening_earth": "Elemento Tierra: Tierra Abierta",
+  "jutsu.noirm.doton.sandwich": "Elemento Tierra: Técnica del Emparedado",
+  "jutsu.noirm.doton.light_rock": "Elemento Tierra: Roca Ligera",
+  "message.noirm.kirin.no_storm": "El cielo está vacío: Kirin llega pequeño. Llámalo en una tormenta, o calienta antes el cielo con un gran fuego."
 }

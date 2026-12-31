@@ -1,0 +1,17 @@
+{
+  "nature": "lightning",
+  "behavior": "projectile",
+  "rank": "D",
+  "starter": true,
+  "chakra_cost": 14,
+  "cooldown": 60,
+  "params": {
+    "damage": 5,
+    "speed": 1.7,
+    "radius": 0.9,
+    "knockback": 0.4,
+    "posture": 14,
+    "effect": "slowness:1",
+    "effect_ticks": 20
+  }
+}
