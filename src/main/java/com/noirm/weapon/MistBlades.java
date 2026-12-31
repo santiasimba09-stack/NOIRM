@@ -40,7 +40,27 @@ public final class MistBlades {
     /** 9 damage, 1.2 swings/s, +0.5 reach. */
     public static final RegistryObject<MistBladeItem> HIRAMEKAREI = blade("hiramekarei", 5, -2.8f, Moveset.GREATSWORD, 0.5, MistBladeItem.Power.STORE);
 
+    /** The other great weapons (0.65.0): lightning in a hilt, a sword nobody has seen, and four of the Sage's five tools. */
+    public static final List<RegistryObject<MistBladeItem>> LEGENDS = new ArrayList<>();
+    public static final RegistryObject<MistBladeItem> RAIJIN_SWORD = legend("raijin_sword", 4, -2.0f, Moveset.SWORD, 0.25, MistBladeItem.Power.RAIJIN);
+    public static final RegistryObject<MistBladeItem> TOTSUKA = legend("totsuka", 6, -2.4f, Moveset.KATANA, 2.0, MistBladeItem.Power.TOTSUKA);
+    public static final RegistryObject<MistBladeItem> SEVEN_STAR_SWORD = legend("seven_star_sword", 5, -2.3f, Moveset.SWORD, 0.25, MistBladeItem.Power.SEVEN_STAR);
+    public static final RegistryObject<MistBladeItem> BANANA_FAN = legend("banana_fan", 2, -2.6f, Moveset.FAN, 0.25, MistBladeItem.Power.BANANA_FAN);
+    public static final RegistryObject<MistBladeItem> GOLDEN_ROPE = legend("golden_rope", 1, -2.4f, Moveset.CHAIN, 1.5, MistBladeItem.Power.GOLDEN_ROPE);
+    public static final RegistryObject<MistBladeItem> CRIMSON_GOURD = legend("crimson_gourd", 3, -3.0f, Moveset.HAMMER, 0, MistBladeItem.Power.GOURD);
+
     private MistBlades() {}
+
+    private static RegistryObject<MistBladeItem> legend(String id, int damage, float speed, Moveset moveset, double reach, MistBladeItem.Power power) {
+        RegistryObject<MistBladeItem> item = ITEMS.register(id, () -> new MistBladeItem(damage, speed, moveset, reach, power));
+        LEGENDS.add(item);
+        return item;
+    }
+
+    /** All thirteen. */
+    public static java.util.stream.Stream<RegistryObject<MistBladeItem>> great() {
+        return java.util.stream.Stream.concat(ALL.stream(), LEGENDS.stream());
+    }
 
     private static RegistryObject<MistBladeItem> blade(String id, int damage, float speed, Moveset moveset, double reach, MistBladeItem.Power power) {
         RegistryObject<MistBladeItem> item = ITEMS.register(id, () -> new MistBladeItem(damage, speed, moveset, reach, power));
@@ -55,13 +75,13 @@ public final class MistBlades {
     /** The blade with this id ({@code noirm:samehada}), or null. */
     public static MistBladeItem byId(String id) {
         ResourceLocation rl = ResourceLocation.tryParse(id);
-        return rl == null ? null : ALL.stream().filter(r -> r.getId().equals(rl)).map(RegistryObject::get).findFirst().orElse(null);
+        return rl == null ? null : great().filter(r -> r.getId().equals(rl)).map(RegistryObject::get).findFirst().orElse(null);
     }
 
     @SubscribeEvent
     public static void addMistBladesToTab(BuildCreativeModeTabContentsEvent event) {
         if (event.getTabKey() == CreativeModeTabs.COMBAT) {
-            ALL.forEach(item -> event.accept(item.get()));
+            great().forEach(item -> event.accept(item.get()));
         }
     }
 }

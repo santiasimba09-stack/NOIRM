@@ -65,6 +65,12 @@ public class ThrowingWeaponItem extends Item implements WeaponMoves.Armed {
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
+        if (player.isShiftKeyDown() && !fan && NinjaWire.holds(player) && NinjaWire.anyOut(player)) {
+            if (!level.isClientSide()) {
+                NinjaWire.pull(player);
+            }
+            return InteractionResultHolder.sidedSuccess(stack, level.isClientSide());
+        }
         if (!level.isClientSide()) {
             boolean spread = fan && player.isShiftKeyDown();
             Throwing.playerThrow(player, hand, stack, this, spread);
@@ -108,7 +114,14 @@ public class ThrowingWeaponItem extends Item implements WeaponMoves.Armed {
 
     @Override
     public void appendHoverText(ItemStack stack, Level level, List<Component> tooltip, TooltipFlag flag) {
+        if (stats.burst() != ThrowStats.Burst.NONE) {
+            tooltip.add(Component.translatable("tooltip.noirm.weapon.burst." + stats.burst().name().toLowerCase(java.util.Locale.ROOT)).withStyle(net.minecraft.ChatFormatting.GRAY));
+            return;
+        }
         tooltip.add(Component.translatable("tooltip.noirm.weapon.throw", stats.damage()).withStyle(net.minecraft.ChatFormatting.GRAY));
+        if (stats == ThrowStats.FUMA_SHURIKEN) {
+            tooltip.add(Component.translatable("tooltip.noirm.weapon.shadow").withStyle(net.minecraft.ChatFormatting.DARK_GRAY));
+        }
         if (fan) {
             tooltip.add(Component.translatable("tooltip.noirm.weapon.fan").withStyle(net.minecraft.ChatFormatting.DARK_GRAY));
         }

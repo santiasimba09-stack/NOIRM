@@ -114,5 +114,13 @@
     "layer0": "noirm:item/sai"
    }
   }
- }
+ },
+ "overrides": [
+  {
+   "predicate": {
+    "noirm:dyed": 1
+   },
+   "model": "noirm:item/sai_dyed"
+  }
+ ]
 }

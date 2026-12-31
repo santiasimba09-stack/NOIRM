@@ -114,5 +114,13 @@
     "layer0": "noirm:item/shibuki"
    }
   }
- }
+ },
+ "overrides": [
+  {
+   "predicate": {
+    "noirm:dyed": 1
+   },
+   "model": "noirm:item/shibuki_dyed"
+  }
+ ]
 }

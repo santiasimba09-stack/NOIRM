@@ -1994,6 +1994,7 @@ public final class CombatSystem {
                     defender.level().getGameTime() - defenderState.guardStartTick <= PERFECT_PARRY);
             FlowSystem.parried(defender, defenderState, livingAttacker, attackerState, false); // Water Stream's Redirect
             checkBroken(livingAttacker, defender);
+            com.noirm.weapon.Disarm.parried(defender, livingAttacker);
             FlowSystem.blowParried(livingAttacker, attackerState, defender);
             attackerState.parriedBlow = -1f;
             riposteIfCounterStance(defender, defenderState);
@@ -2123,6 +2124,7 @@ public final class CombatSystem {
                 && state.lastPostureBreak == target.level().getGameTime()) {
             state.duel.finisherFor = state.lastPostureBreak;
             Scenes.broken(attacker, target);
+            com.noirm.weapon.Disarm.broken(target, attacker);
         }
     }
 

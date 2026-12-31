@@ -11,6 +11,7 @@
     "noirm:reflex_trainer",
     "noirm:chakra_press",
     "noirm:star_heart",
-    "noirm:star_metal_block"
+    "noirm:star_metal_block",
+    "noirm:chakra_metal_ore"
   ]
 }

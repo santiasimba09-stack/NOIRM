@@ -114,5 +114,13 @@
     "layer0": "noirm:item/kusarigama"
    }
   }
- }
+ },
+ "overrides": [
+  {
+   "predicate": {
+    "noirm:dyed": 1
+   },
+   "model": "noirm:item/kusarigama_dyed"
+  }
+ ]
 }

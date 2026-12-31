@@ -406,6 +406,9 @@ for key, slots in {
 # The blades' own numbers (read by weapon/BladeStats when the game starts). damage: the tooltip's
 # attack damage (a fist is 1); speed: swings a second; reach: extra blocks.
 STATS = {
+    # The wardrobe wave (0.65.0).
+    "scythe": {"moveset": "scythe", "damage": 8.0, "speed": 1.1, "reach": 1.0, "durability": 500, "enchantability": 14, "trait": "bleed"},
+    "sai": {"moveset": "sai", "damage": 4.5, "speed": 2.2, "reach": 0.0, "durability": 350, "enchantability": 16, "trait": "catch"},
     "tanto": {"moveset": "tanto", "damage": 4.5, "speed": 2.4, "reach": 0.0, "durability": 300, "enchantability": 16, "trait": "backstab",
               # Lightning (White Fang's glowing short blade): a stab in the back paralyses.
               "flow": {"nature": "lightning", "damage": 1.1, "chakra": 1.5, "backstab_stun": 14}},

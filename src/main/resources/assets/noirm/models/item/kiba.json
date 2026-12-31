@@ -114,5 +114,13 @@
     "layer0": "noirm:item/kiba"
    }
   }
- }
+ },
+ "overrides": [
+  {
+   "predicate": {
+    "noirm:dyed": 1
+   },
+   "model": "noirm:item/kiba_dyed"
+  }
+ ]
 }

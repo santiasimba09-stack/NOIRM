@@ -114,5 +114,13 @@
     "layer0": "noirm:item/kubikiribocho"
    }
   }
- }
+ },
+ "overrides": [
+  {
+   "predicate": {
+    "noirm:dyed": 1
+   },
+   "model": "noirm:item/kubikiribocho_dyed"
+  }
+ ]
 }

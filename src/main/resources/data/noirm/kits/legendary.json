@@ -2,16 +2,22 @@
   "wear": false,
   "items": [
     {
-      "item": "noirm:crescent_cleaver"
+      "item": "noirm:raijin_sword"
     },
     {
-      "item": "noirm:sharkskin_greatsword"
+      "item": "noirm:totsuka"
     },
     {
-      "item": "noirm:thunder_fangs"
+      "item": "noirm:seven_star_sword"
     },
     {
-      "item": "noirm:reedcutter"
+      "item": "noirm:banana_fan"
+    },
+    {
+      "item": "noirm:golden_rope"
+    },
+    {
+      "item": "noirm:crimson_gourd"
     }
   ]
 }

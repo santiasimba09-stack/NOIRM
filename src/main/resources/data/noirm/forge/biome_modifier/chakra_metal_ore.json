@@ -1,0 +1,6 @@
+{
+  "type": "forge:add_features",
+  "biomes": "#minecraft:is_overworld",
+  "features": "noirm:chakra_metal_ore",
+  "step": "underground_ores"
+}

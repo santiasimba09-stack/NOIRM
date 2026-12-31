@@ -36,6 +36,9 @@ import net.minecraft.world.phys.Vec3;
  */
 public class ThrownWeapon extends AbstractArrow {
     private static final EntityDataAccessor<ItemStack> ITEM = SynchedEntityData.defineId(ThrownWeapon.class, EntityDataSerializers.ITEM_STACK);
+    /** Tied to a wire (its other end is in the thrower's hand), and whom it caught (entity id + 1). */
+    private static final EntityDataAccessor<Boolean> WIRED = SynchedEntityData.defineId(ThrownWeapon.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Integer> TIED = SynchedEntityData.defineId(ThrownWeapon.class, EntityDataSerializers.INT);
     /** Thrown copies of ninjas vanish soon after landing; players' stay this long (ticks). */
     private static final int PLAYER_DESPAWN = 2400;
     private static final int NPC_DESPAWN = 100;
@@ -49,6 +52,12 @@ public class ThrownWeapon extends AbstractArrow {
     private boolean npcThrown;
     private int groundTicks;
     private int flightTicks;
+    /** × its damage: a bow drawn halfway, a throw out of a shadow. */
+    private float power = 1f;
+    /** A thread from the archer's fingers steers it to this one (entity id, or 0). */
+    private int guided;
+    /** Coming back along its wire. */
+    private boolean returning;
     private final IntOpenHashSet pierced = new IntOpenHashSet();
     /** Client: spin angle for the renderer (degrees), this tick and last. */
     public float spin;
@@ -92,6 +101,90 @@ public class ThrownWeapon extends AbstractArrow {
     protected void defineSynchedData() {
         super.defineSynchedData();
         entityData.define(ITEM, ItemStack.EMPTY);
+        entityData.define(WIRED, false);
+        entityData.define(TIED, 0);
+    }
+
+    public boolean isWired() {
+        return entityData.get(WIRED);
+    }
+
+    public void setWired(boolean wired) {
+        entityData.set(WIRED, wired);
+    }
+
+    /** Whoever its wire has wound itself around, or null. */
+    public LivingEntity tiedTo() {
+        int id = entityData.get(TIED);
+        return id > 0 && level().getEntity(id - 1) instanceof LivingEntity living ? living : null;
+    }
+
+    public void untie() {
+        entityData.set(TIED, 0);
+    }
+
+    public boolean isReturning() {
+        return returning;
+    }
+
+    /** Pulled out of where it is, back to the hand that holds the wire. */
+    public void comeBack() {
+        untie();
+        returning = true;
+        dealtDamage = false;
+        inGround = false;
+        pierced.clear();
+        setNoPhysics(true);
+        playSound(com.noirm.sound.NoirmSounds.WEAPON_SWING_CHAIN.get(), 0.5f, 1.5f);
+    }
+
+    public ThrownWeapon power(float times) {
+        power = times;
+        return this;
+    }
+
+    public ThrownWeapon guide(LivingEntity target) {
+        guided = target == null ? 0 : target.getId();
+        return this;
+    }
+
+    public void noPickup() {
+        pickup = Pickup.DISALLOWED;
+    }
+
+    private void tieTick() {
+        LivingEntity tied = tiedTo();
+        if (tied != null) {
+            if (!tied.isAlive() || !(getOwner() instanceof LivingEntity owner) || owner.distanceTo(this) > NinjaWire.LENGTH || tickCount % 20 == 0 && ++groundTicks > NinjaWire.HOLDS / 20) {
+                groundTicks = 0;
+                untie();
+                return;
+            }
+            setPos(tied.getX(), tied.getY() + tied.getBbHeight() * 0.55, tied.getZ());
+            setDeltaMovement(Vec3.ZERO);
+            return;
+        }
+        if (returning) {
+            Entity owner = getOwner();
+            if (owner == null || !owner.isAlive()) {
+                returning = false;
+                setNoPhysics(false);
+                return;
+            }
+            Vec3 to = owner.getEyePosition().add(0, -0.4, 0).subtract(position());
+            if (to.length() < 1.4) {
+                if (owner instanceof Player player && pickup == Pickup.ALLOWED) {
+                    ItemStack back = getItem().copy();
+                    if (!player.getInventory().add(back)) {
+                        spawnAtLocation(back);
+                    }
+                }
+                playSound(SoundEvents.ITEM_PICKUP, 0.4f, 1.2f);
+                discard();
+                return;
+            }
+            setDeltaMovement(to.normalize().scale(Math.min(2.2, 0.5 + to.length() * 0.2)));
+        }
     }
 
     public ItemStack getItem() {
@@ -135,7 +228,29 @@ public class ThrownWeapon extends AbstractArrow {
             return;
         }
         ThrowStats stats = stats();
-        if (!inGround && !isNoPhysics()) {
+        if (!level().isClientSide() && isWired()) {
+            tieTick();
+            if (isRemoved()) {
+                return;
+            }
+        }
+        if (guided != 0 && !level().isClientSide() && !inGround && !dealtDamage) {
+            if (level().getEntity(guided) instanceof LivingEntity target && target.isAlive()) {
+                Vec3 way = getDeltaMovement(), want = target.position().add(0, target.getBbHeight() * 0.6, 0).subtract(position()).normalize();
+                if (way.normalize().dot(want) > 0.2) { // it bends its path, it does not turn round
+                    setDeltaMovement(way.normalize().scale(0.78).add(want.scale(0.22)).normalize().scale(way.length()));
+                    hasImpulse = true;
+                }
+            }
+            if (tickCount > 60) {
+                guided = 0;
+            }
+        }
+        if (stats.burst() != ThrowStats.Burst.NONE && !level().isClientSide() && (inGround || dealtDamage || flightTicks > 40)) {
+            burst(stats.burst());
+            return;
+        }
+        if (!inGround && !isNoPhysics() && tiedTo() == null) {
             setDeltaMovement(getDeltaMovement().add(0, -stats.gravity(), 0));
             flightTicks++;
         }
@@ -200,7 +315,17 @@ public class ThrownWeapon extends AbstractArrow {
         Entity owner = getOwner();
         boolean hurt = false;
         if (!level().isClientSide()) {
-            float damage = stats.damage();
+            float damage = stats.damage() * power * (returning ? NinjaWire.RETURN_DAMAGE : 1f);
+            if (stats == ThrowStats.BULLET && target instanceof LivingEntity living) {
+                float bite = GunItem.against(living, this);
+                if (bite <= 0f) {
+                    pierced.add(target.getId()); // cut out of the air, or simply not there any more
+                    dealtDamage = true;
+                    discard();
+                    return;
+                }
+                damage *= bite;
+            }
             if (owner instanceof LivingEntity thrower) {
                 damage *= throwPower(thrower) * com.noirm.training.Skills.throwPower(thrower);
             }
@@ -211,6 +336,11 @@ public class ThrownWeapon extends AbstractArrow {
             hurt = damage > 0 && (target instanceof LivingEntity living
                     ? com.noirm.combat.ChakraReinforcement.hurt(living, source, damage, com.noirm.combat.ChakraReinforcement.Kind.WEAPON)
                     : target.hurt(source, damage));
+            if (hurt && isWired() && !returning && target instanceof LivingEntity living && living.isAlive()) {
+                entityData.set(TIED, living.getId() + 1);
+                groundTicks = 0;
+                NinjaWire.caught(living, owner);
+            }
             if (hurt && target instanceof LivingEntity living) {
                 afterHurt(living, stack, stats, owner);
                 if (owner instanceof net.minecraft.world.entity.player.Player thrower) {
@@ -224,7 +354,14 @@ public class ThrownWeapon extends AbstractArrow {
             pierced.add(target.getId()); // the big blades carry on into the next one
             return;
         }
+        if (returning) {
+            pierced.add(target.getId());
+            return;
+        }
         dealtDamage = true;
+        if (tiedTo() != null) {
+            return;
+        }
         if (stats.fuse() > 0 && fuse < 0 && !level().isClientSide()) {
             fuse = HIT_FUSE;
         }
@@ -286,11 +423,33 @@ public class ThrownWeapon extends AbstractArrow {
         return Destruction.enabled(level) && (owner instanceof Player || level.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING));
     }
 
+    /** A bomb goes off: smoke or light. */
+    private void burst(ThrowStats.Burst burst) {
+        if (level() instanceof ServerLevel level) {
+            if (burst == ThrowStats.Burst.SMOKE) {
+                SmokeCloud.at(level, position(), getOwner());
+            } else {
+                SmokeCloud.flash(level, position().add(0, 0.6, 0), getOwner());
+            }
+        }
+        discard();
+    }
+
     // ---------------------------------------------------------------- arrow plumbing
 
     @Override
     protected ItemStack getPickupItem() {
         return getItem().copy();
+    }
+
+    /** Its owner whistled for it: into their pockets, wherever it stuck. */
+    public boolean gather(Player player) {
+        if (pickup != Pickup.ALLOWED || isPlacedTag() || fuse >= 0 || !tryPickup(player)) {
+            return false;
+        }
+        player.take(this, 1);
+        discard();
+        return true;
     }
 
     @Override
@@ -305,6 +464,7 @@ public class ThrownWeapon extends AbstractArrow {
         tag.putInt("Fuse", fuse);
         tag.putBoolean("DealtDamage", dealtDamage);
         tag.putBoolean("NpcThrown", npcThrown);
+        tag.putFloat("Power", power);
     }
 
     @Override
@@ -316,6 +476,7 @@ public class ThrownWeapon extends AbstractArrow {
         fuse = tag.contains("Fuse") ? tag.getInt("Fuse") : -1;
         dealtDamage = tag.getBoolean("DealtDamage");
         npcThrown = tag.getBoolean("NpcThrown");
+        power = tag.contains("Power") ? tag.getFloat("Power") : 1f;
     }
 
     @Override

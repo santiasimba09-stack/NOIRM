@@ -114,5 +114,13 @@
     "layer0": "noirm:item/star_katana"
    }
   }
- }
+ },
+ "overrides": [
+  {
+   "predicate": {
+    "noirm:dyed": 1
+   },
+   "model": "noirm:item/star_katana_dyed"
+  }
+ ]
 }

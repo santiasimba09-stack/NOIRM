@@ -114,5 +114,13 @@
     "layer0": "noirm:item/kabutowari"
    }
   }
- }
+ },
+ "overrides": [
+  {
+   "predicate": {
+    "noirm:dyed": 1
+   },
+   "model": "noirm:item/kabutowari_dyed"
+  }
+ ]
 }

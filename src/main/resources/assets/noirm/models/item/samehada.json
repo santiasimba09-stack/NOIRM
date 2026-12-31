@@ -114,5 +114,13 @@
     "layer0": "noirm:item/samehada"
    }
   }
- }
+ },
+ "overrides": [
+  {
+   "predicate": {
+    "noirm:dyed": 1
+   },
+   "model": "noirm:item/samehada_dyed"
+  }
+ ]
 }

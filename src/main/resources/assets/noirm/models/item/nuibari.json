@@ -114,5 +114,13 @@
     "layer0": "noirm:item/nuibari"
    }
   }
- }
+ },
+ "overrides": [
+  {
+   "predicate": {
+    "noirm:dyed": 1
+   },
+   "model": "noirm:item/nuibari_dyed"
+  }
+ ]
 }

@@ -24,6 +24,7 @@
     "CameraMixin",
     "GameRendererMixin",
     "HumanoidArmorLayerMixin",
+    "ItemRendererMixin",
     "MinecraftMixin",
     "ModelPartMixin",
     "TimerMixin",

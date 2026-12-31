@@ -95,7 +95,7 @@ def tassel(w, x, y, z, long, m=RED, n=7):
         a = i / n * 2 * np.pi
         dx, dz = np.cos(a), np.sin(a)
         l = long * rng.uniform(.8, 1.1)
-        w.tube("w", [(x + dx * .2, y, z + dz * .2), (x + dx * .75, y + l * .45, z + dz * .75), (x + dx * .7, y + l, z + dz * .7)], .17, tone=m[1 + i % 3], n=4, seg=5)
+        w.tube("cord", [(x + dx * .2, y, z + dz * .2), (x + dx * .75, y + l * .45, z + dz * .75), (x + dx * .7, y + l, z + dz * .7)], .17, tone=m[1 + i % 3], n=4, seg=5)
 
 
 def ringat(w, x, y, r, t, tone):
@@ -715,3 +715,19 @@ def plain_sheath(w, hilt, length, wide, curve, cord, cap):
             r.rect(0, r.h * .78, r.w, .14, cord[0])
         return paint
     w.loft(rows[::-1], [lacquer(i) for i in range(8)])
+
+
+@weapon("war_arrow", tilt=0)
+def _(w):
+    """The war bow's arrow: a metre of the same hard gold thread, a drill for a head."""
+    m = GOLD
+    w.rod(6.2, -5.4, .2, wound(m, .5, .5, 5), n=6)
+    rows = [(-5.0, .34), (-5.6, .62), (-7.0, .44), (-9.4, .03)]
+    ring = np.linspace(0, 2 * np.pi, 7)[:-1]
+    w.loft([(y, [(r * np.cos(t + y * .5), r * np.sin(t + y * .5)) for t in ring]) for y, r in rows[::-1]], [m[1], m[2], m[0]])
+    for i in range(3):
+        t = i * 2 * np.pi / 3
+        c, z = np.cos(t), np.sin(t)
+        for s in (1, -1):
+            f = [(.18 * c, 3.6, .18 * z), (1.0 * c, 4.6, 1.0 * z), (1.0 * c, 6.3, 1.0 * z), (.18 * c, 5.9, .18 * z)]
+            w.face("w", f if s > 0 else [f[1], f[0], f[3], f[2]], w.solid(m[1 if s > 0 else 2], "raw"))

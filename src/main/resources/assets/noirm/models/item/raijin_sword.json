@@ -114,5 +114,13 @@
     "layer0": "noirm:item/raijin_sword"
    }
   }
- }
+ },
+ "overrides": [
+  {
+   "predicate": {
+    "noirm:dyed": 1
+   },
+   "model": "noirm:item/raijin_sword_dyed"
+  }
+ ]
 }

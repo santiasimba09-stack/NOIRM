@@ -142,17 +142,15 @@ public final class SpecialGearGameTests {
             }
         }
         helper.assertTrue(rogueCloaks > 30, "often the rogue cloak (about 44%): " + rogueCloaks);
-        // Legendary blades: only rogues, and rarely.
-        int legends = 0;
+        // Guns, scythes and field swords: only wanderers. Nobody just finds a famous blade in their hand.
+        int guns = 0;
         for (int i = 0; i < 6000; i++) {
-            Item resident = NinjaArsenal.mainWeapon(false, r);
-            helper.assertFalse(resident != null && SpecialWeapons.LEGENDARY.stream().anyMatch(l -> l.get() == resident), "residents never carry legends");
-            Item rogue = NinjaArsenal.mainWeapon(true, r);
-            if (rogue != null && SpecialWeapons.LEGENDARY.stream().anyMatch(l -> l.get() == rogue)) {
-                legends++;
-            }
+            Item resident = NinjaArsenal.mainWeapon(false, r), rogue = NinjaArsenal.mainWeapon(true, r);
+            helper.assertFalse(resident == com.noirm.weapon.WardrobeArms.GUN.get() || resident == com.noirm.weapon.WardrobeArms.SCYTHE.get(), "villagers carry no guns or scythes");
+            helper.assertFalse(resident instanceof com.noirm.weapon.MistBladeItem || rogue instanceof com.noirm.weapon.MistBladeItem, "famous weapons have owners");
+            guns += rogue == com.noirm.weapon.WardrobeArms.GUN.get() ? 1 : 0;
         }
-        helper.assertTrue(legends > 20 && legends < 200, "about 1 rogue in 85 carries a legend: " + legends + "/6000");
+        helper.assertTrue(guns > 40 && guns < 160, "about 1 rogue in 65 has a gun: " + guns + "/6000");
         // A village's Kage spawns dressed in its look.
         SparringNinja kage = VillageResidents.kage(helper.getLevel(), helper.absolutePos(new BlockPos(1, 1, 1)), 100, 100,
                 VillagePalette.MIST.kageTitle, VillagePalette.MIST);
@@ -167,80 +165,24 @@ public final class SpecialGearGameTests {
     @GameTest(template = "empty", batch = "noirm_gear_roles")
     public static void specialWeaponsBasics(GameTestHelper helper) {
         var recipes = helper.getLevel().getRecipeManager();
-        helper.assertTrue(SpecialWeapons.ALL.size() == 6 && SpecialWeapons.LEGENDARY.size() == 4, "six special weapons, four legendary");
-        for (var weapon : SpecialWeapons.ALL) {
-            boolean legendary = SpecialWeapons.LEGENDARY.contains(weapon);
-            helper.assertTrue(recipes.byKey(weapon.getId()).isPresent() != legendary,
-                    weapon.getId() + (legendary ? " is drop-only" : " has a recipe"));
+        for (var weapon : java.util.List.of(SpecialWeapons.KUSARIGAMA, com.noirm.weapon.WardrobeArms.GIANT_FAN, com.noirm.weapon.WardrobeArms.SCYTHE, com.noirm.weapon.WardrobeArms.SAI,
+                com.noirm.weapon.WardrobeArms.BOW)) {
+            helper.assertTrue(recipes.byKey(weapon.getId()).isPresent(), weapon.getId() + " has a recipe");
             helper.assertTrue(WeaponMoves.movesetFor(new ItemStack(weapon.get())) != null, weapon.getId() + " fights with a moveset");
         }
-        helper.assertTrue(WeaponMoves.movesetFor(new ItemStack(SpecialWeapons.THUNDER_FANGS.get())) == Moveset.KUNAI, "fangs: kunai moveset");
-        helper.assertTrue(WeaponMoves.movesetFor(new ItemStack(SpecialWeapons.KUSARIGAMA.get())) == Moveset.STAFF, "kusarigama: staff moveset");
+        com.noirm.weapon.MistBlades.great().forEach(w -> helper.assertTrue(recipes.byKey(w.getId()).isEmpty(), w.getId() + " can't be made"));
+        helper.assertTrue(WeaponMoves.movesetFor(new ItemStack(SpecialWeapons.KUSARIGAMA.get())) == Moveset.CHAIN, "kusarigama: chain moveset");
         double reach = SpecialWeapons.KUSARIGAMA.get().getAttributeModifiers(EquipmentSlot.MAINHAND, new ItemStack(SpecialWeapons.KUSARIGAMA.get()))
                 .get(ForgeMod.ENTITY_REACH.get()).stream().mapToDouble(m -> m.getAmount()).sum();
         helper.assertTrue(reach >= 2, "the chain reaches 2 blocks further: " + reach);
-        double fast = SpecialWeapons.REEDCUTTER.get().getAttributeModifiers(EquipmentSlot.MAINHAND, new ItemStack(SpecialWeapons.REEDCUTTER.get()))
-                .get(Attributes.ATTACK_SPEED).stream().mapToDouble(m -> m.getAmount()).sum();
-        double slow = SpecialWeapons.CRESCENT_CLEAVER.get().getAttributeModifiers(EquipmentSlot.MAINHAND, new ItemStack(SpecialWeapons.CRESCENT_CLEAVER.get()))
-                .get(Attributes.ATTACK_SPEED).stream().mapToDouble(m -> m.getAmount()).sum();
-        helper.assertTrue(fast > slow + 1, "the reedcutter swings far faster than the cleaver");
-        helper.assertTrue(new ItemStack(SpecialWeapons.GALE_GUNBAI.get()).canPerformAction(net.minecraftforge.common.ToolActions.SHIELD_BLOCK),
-                "the gunbai guards like a shield");
+        helper.assertTrue(new ItemStack(com.noirm.weapon.WardrobeArms.GIANT_FAN.get()).canPerformAction(net.minecraftforge.common.ToolActions.SHIELD_BLOCK),
+                "the giant fan guards like a shield");
         helper.succeed();
     }
 
-    /** The Crescent Cleaver heals its wielder and mends itself. */
-    @GameTest(template = "empty", batch = "noirm_special_cleaver")
-    public static void cleaverHealsWielder(GameTestHelper helper) {
-        floor(helper);
-        SparringNinja attacker = ninja(helper, 1.5f, 0.5f);
-        SparringNinja target = ninja(helper, 1.5f, 2.5f);
-        target.setInvulnerable(false);
-        ItemStack cleaver = new ItemStack(SpecialWeapons.CRESCENT_CLEAVER.get());
-        cleaver.setDamageValue(100);
-        attacker.setItemInHand(InteractionHand.MAIN_HAND, cleaver);
-        attacker.setHealth(10f);
-        target.hurt(attacker.damageSources().mobAttack(attacker), 8f);
-        float healed = attacker.getHealth() - 10f;
-        helper.assertTrue(healed > 1f && healed <= SpecialWeapons.LIFESTEAL_MAX, "healed 20% of 8: " + healed);
-        helper.assertTrue(attacker.getMainHandItem().getDamageValue() == 100 - SpecialWeapons.LIFESTEAL_MEND, "the blade mends itself");
-        clearAround(helper);
-    }
-
-    /** The Sharkskin Greatsword eats the target's chakra and feeds the wielder. */
-    @GameTest(template = "empty", batch = "noirm_special_drain")
-    public static void sharkskinDrainsChakra(GameTestHelper helper) {
-        Player wielder = helper.makeMockPlayer();
-        Player victim = helper.makeMockPlayer();
-        wielder.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(SpecialWeapons.SHARKSKIN_GREATSWORD.get()));
-        var w = ShinobiCapability.get(wielder).orElseThrow(IllegalStateException::new);
-        var v = ShinobiCapability.get(victim).orElseThrow(IllegalStateException::new);
-        w.setChakra(20f);
-        v.setChakra(v.getMaxChakra());
-        float before = v.getChakra();
-        victim.hurt(victim.damageSources().playerAttack(wielder), 3f);
-        helper.assertTrue(Math.abs(before - v.getChakra() - SpecialWeapons.DRAIN_CHAKRA) < 0.01f, "the victim lost 8 chakra: " + before + " -> " + v.getChakra());
-        helper.assertTrue(Math.abs(w.getChakra() - 28f) < 0.01f, "the wielder gained it: " + w.getChakra());
-        helper.succeed();
-    }
-
-    /** Thunder Fangs stun what they cut. */
-    @GameTest(template = "empty", batch = "noirm_special_thunder")
-    public static void thunderFangsStun(GameTestHelper helper) {
-        floor(helper);
-        SparringNinja attacker = ninja(helper, 1.5f, 0.5f);
-        SparringNinja target = ninja(helper, 1.5f, 2.5f);
-        target.setInvulnerable(false);
-        attacker.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(SpecialWeapons.THUNDER_FANGS.get()));
-        helper.assertFalse(CombatSystem.isStaggered(target), "not stunned yet");
-        target.hurt(attacker.damageSources().mobAttack(attacker), 3f);
-        helper.assertTrue(CombatSystem.isStaggered(target), "lightning numbs the target");
-        clearAround(helper);
-    }
-
-    /** The gunbai blows enemies back, and its guard turns arrows around. */
+    /** The giant fan blows enemies back, and its guard turns arrows around. */
     @GameTest(template = "empty", batch = "noirm_special_gale", timeoutTicks = 60)
-    public static void gunbaiBlowsBackAndReflects(GameTestHelper helper) {
+    public static void giantFanBlowsBackAndReflects(GameTestHelper helper) {
         floor(helper);
         SparringNinja defender = ninja(helper, 1.5f, 0.5f);
         SparringNinja shooter = ninja(helper, 1.5f, 2.5f);
@@ -248,7 +190,7 @@ public final class SpecialGearGameTests {
         defender.setInvulnerable(false);
         face(defender, shooter);
         face(shooter, defender);
-        defender.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(SpecialWeapons.GALE_GUNBAI.get()));
+        defender.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(com.noirm.weapon.WardrobeArms.GIANT_FAN.get()));
         shooter.hurt(defender.damageSources().mobAttack(defender), 2f);
         Vec3 push = shooter.getDeltaMovement();
         helper.assertTrue(push.z > 0.7, "the fan blows the target back hard: " + push);

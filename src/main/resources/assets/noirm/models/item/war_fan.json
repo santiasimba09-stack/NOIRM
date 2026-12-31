@@ -114,5 +114,13 @@
     "layer0": "noirm:item/war_fan"
    }
   }
- }
+ },
+ "overrides": [
+  {
+   "predicate": {
+    "noirm:dyed": 1
+   },
+   "model": "noirm:item/war_fan_dyed"
+  }
+ ]
 }

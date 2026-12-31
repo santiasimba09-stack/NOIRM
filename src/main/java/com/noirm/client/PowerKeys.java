@@ -111,6 +111,7 @@ public final class PowerKeys {
         public static void register(RegisterKeyMappingsEvent event) {
             event.register(SHARINGAN);
             event.register(EYES_SCREEN);
+            event.register(CLOTHES);
             event.register(CLOAK);
             event.register(JUTSU_SCREEN);
             event.register(MEDITATE);

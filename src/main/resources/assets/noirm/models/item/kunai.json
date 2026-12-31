@@ -114,5 +114,13 @@
     "layer0": "noirm:item/kunai"
    }
   }
- }
+ },
+ "overrides": [
+  {
+   "predicate": {
+    "noirm:dyed": 1
+   },
+   "model": "noirm:item/kunai_dyed"
+  }
+ ]
 }

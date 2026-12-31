@@ -118,9 +118,9 @@
  "overrides": [
   {
    "predicate": {
-    "noirm:flow": 1
+    "noirm:dyed": 1
    },
-   "model": "noirm:item/white_chakra_sabre_flow"
+   "model": "noirm:item/white_chakra_sabre_dyed"
   }
  ]
 }

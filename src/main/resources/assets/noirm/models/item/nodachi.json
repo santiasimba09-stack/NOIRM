@@ -118,9 +118,9 @@
  "overrides": [
   {
    "predicate": {
-    "noirm:flow": 1
+    "noirm:dyed": 1
    },
-   "model": "noirm:item/nodachi_flow"
+   "model": "noirm:item/nodachi_dyed"
   }
  ]
 }

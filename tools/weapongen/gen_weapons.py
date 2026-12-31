@@ -930,104 +930,6 @@ def explosive_tag():
 
 # ---------------------------------------------------------------- special weapons (our designs)
 
-def crescent_cleaver():
-    cv = Canvas()
-    along(cv, (1.4, 14.6), (14.2, 1.8), [
-        (0.00, 0.06, 0.95, 0.95, metal(DSTEEL, 191)),
-        (0.06, 0.30, 0.85, 0.85, wrap_spiral(CLOTH, 192, 0.7)),
-        (0.30, 0.36, 1.7, 1.7, metal(DSTEEL, 193)),
-        (0.36, 1.00, 3.1, 3.1, blade(STEEL, 194, nicks=(0.5, 0.66, 0.8, 0.93), blood=0.1)),  # a wide, square-ended slab
-    ])
-    punch(cv, 10.6, 4.6, 1.15)   # the round hole near the end
-    punch(cv, 7.0, 4.6, 1.2)     # the crescent bite out of the back edge
-    outline(cv)
-    return cv
-
-
-def sharkskin_greatsword():
-    cv = Canvas()
-
-    def scales(c):
-        row = int(c.lt * 2.6)
-        q = (c.lt * 2.6) % 1
-        col = SCALE_SKIN.light if c.n < -0.3 else SCALE_SKIN.mid if c.n < 0.4 else SCALE_SKIN.dark
-        if q < 0.2 + 0.15 * abs(math.sin(c.s * 3 + row)):
-            col = SCALE_SKIN.deep  # the scale's dark lip
-        elif q < 0.35:
-            col = SCALE_SKIN.hi if c.n < 0.2 else SCALE_SKIN.light
-        if abs(c.n) > 0.88:
-            col = SCALE_SKIN.deep
-            if row % 2 == 0 and q < 0.5:
-                return None  # spines leave notches in the silhouette
-        return gritty(col, c.x, c.y, 201, 0.07, 0.03)
-    along(cv, (1.2, 14.8), (14.4, 1.6), [
-        (0.00, 0.06, 1.0, 1.0, metal(LACQ_BLACK, 202)),
-        (0.06, 0.30, 0.85, 0.85, wrap_diamond(CLOTH, CLOTH_RED, 203, 1.0)),
-        (0.30, 0.35, 1.8, 1.8, metal(DSTEEL, 204)),
-        (0.35, 0.92, 2.4, 2.9, scales),
-        (0.92, 1.00, 2.9, 1.3, scales),            # a blunt, rounded head
-    ])
-    outline(cv)
-    return cv
-
-
-def thunder_fangs():
-    cv = Canvas()
-    for i, off in enumerate((-2.0, 2.0)):
-        a, b = offset_line(*DIAG, off * 0.75)
-        along(cv, a, b, [
-            (0.06, 0.36, 0.66, 0.66, wrap_spiral(CLOTH, 211 + i, 0.55)),
-            (0.36, 0.42, 1.35, 1.35, metal(BRASS, 213 + i)),
-            (0.42, 0.95, 0.95, 0.95, blade(BOLT_STEEL, 215 + i, double=True, nicks=(0.7,))),
-            (0.95, 1.00, 0.95, 0.0, blade(BOLT_STEEL, 215 + i, double=True)),
-        ])
-    # a forked spark crawling between the fangs
-    along(cv, (8.2, 3.6), (11.6, 6.8), [(0.0, 1.0, 0.28, 0.28, lambda c: LIGHTNING.hi if abs(math.sin(c.lt * 5)) < 0.7 else None)])
-    outline(cv)
-    return cv
-
-
-def reedcutter():
-    cv = Canvas()
-    along(cv, (1.0, 15.0), (15.2, 0.8), [
-        (0.00, 0.05, 0.8, 0.8, metal(DSTEEL, 221)),
-        (0.05, 0.27, 0.66, 0.66, wrap_spiral(CLOTH_RED, 222, 0.55)),
-        (0.27, 0.30, 1.05, 1.05, metal(BRASS, 223)),
-        (0.30, 0.94, 0.62, 0.62, blade(STEEL, 224, double=True)),    # a long, slim blade
-        (0.94, 1.00, 0.62, 0.0, blade(STEEL, 224, double=True)),
-    ])
-    outline(cv)
-    return cv
-
-
-def gale_gunbai():
-    cv = Canvas()
-    along(cv, (1.2, 14.8), (8.2, 7.8), [
-        (0.0, 0.12, 0.85, 0.85, metal(DSTEEL, 231)),
-        (0.12, 1.0, 0.75, 0.75, wood(DARK_WOOD, 232)),
-    ])
-    cx, cy = 10.0, 6.0
-
-    def leaf(c):
-        d = math.hypot(c.u - cx, (c.v - cy) * 1.1)
-        side = -(c.u - cx) - (c.v - cy)
-        col = LACQ_RED.light if side > 2.2 else LACQ_RED.dark if side < -2.2 else LACQ_RED.mid
-        if 1.6 < side < 2.4:
-            col = LACQ_RED.hi  # the lacquer's hard shine
-        if 2.5 <= d <= 3.3:
-            col = PAPER.light if side > -1 else PAPER.mid  # our ring
-        elif d < 1.1:
-            col = LACQ_BLACK.mid
-        elif d > 4.8:
-            col = DSTEEL.mid if side > 0 else DSTEEL.dark  # an iron rim
-        return gritty(col, c.x, c.y, 233, 0.05, 0.02)
-    disc(cv, cx, cy, 5.35, leaf, squash=1.1)
-    # a rope tassel from the handle's end
-    along(cv, (1.6, 14.4), (0.6, 15.6), [(0.0, 1.0, 0.45, 0.3, rope(ROPE, 234, 0.4))])
-    outline(cv)
-    return cv
-
-
 def kusarigama():
     cv = Canvas()
     along(cv, (3.0, 13.4), (8.6, 4.4), [
@@ -1310,11 +1212,6 @@ ICONS = {
     "bo_staff": bo_staff,
     "ninjato": ninjato,
     "chakra_blade": chakra_blade,
-    "crescent_cleaver": crescent_cleaver,
-    "sharkskin_greatsword": sharkskin_greatsword,
-    "thunder_fangs": thunder_fangs,
-    "reedcutter": reedcutter,
-    "gale_gunbai": gale_gunbai,
     "kusarigama": kusarigama,
     "war_fan": war_fan,
     "arrest_rope": arrest_rope,

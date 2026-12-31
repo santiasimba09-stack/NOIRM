@@ -189,6 +189,7 @@ public final class NoirmNetwork {
         id = com.noirm.clanlife.ClanPackets.register(CHANNEL, id); // the Naka tablet, the great clans' life (protocol 71)
         id = com.noirm.rinnegan.RinnePackets.register(CHANNEL, id); // the Rinnegan (protocol 72)
         id = com.noirm.wear.WearPackets.register(CHANNEL, id); // clothes (protocol 79)
+        id = com.noirm.weapon.WeaponPackets.register(CHANNEL, id); // the weapon keys and the forge (protocol 79)
         id = com.noirm.training.SkillPackets.register(CHANNEL, id); // the skills beside the stats (protocol 79)
         id = com.noirm.rinnegan.RinneScreens.register(CHANNEL, id); // the Rinnegan (protocol 72)
     }

@@ -114,5 +114,13 @@
     "layer0": "noirm:item/seven_star_sword"
    }
   }
- }
+ },
+ "overrides": [
+  {
+   "predicate": {
+    "noirm:dyed": 1
+   },
+   "model": "noirm:item/seven_star_sword_dyed"
+  }
+ ]
 }

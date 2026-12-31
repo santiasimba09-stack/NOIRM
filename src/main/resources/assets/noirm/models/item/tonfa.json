@@ -114,13 +114,5 @@
     "layer0": "noirm:item/tonfa"
    }
   }
- },
- "overrides": [
-  {
-   "predicate": {
-    "noirm:flow": 1
-   },
-   "model": "noirm:item/tonfa_flow"
-  }
- ]
+ }
 }

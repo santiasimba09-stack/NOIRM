@@ -114,5 +114,13 @@
     "layer0": "noirm:item/bo_staff"
    }
   }
- }
+ },
+ "overrides": [
+  {
+   "predicate": {
+    "noirm:dyed": 1
+   },
+   "model": "noirm:item/bo_staff_dyed"
+  }
+ ]
 }

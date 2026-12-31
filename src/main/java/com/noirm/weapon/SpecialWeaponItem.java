@@ -32,15 +32,7 @@ import java.util.UUID;
 public class SpecialWeaponItem extends SwordItem implements WeaponMoves.Armed {
     /** What the weapon does beyond cutting. */
     public enum Power {
-        /** Crescent Cleaver: heals its wielder a little on every hit, and mends itself. */
-        LIFESTEAL,
-        /** Sharkskin Greatsword: eats the target's chakra and feeds it to the wielder. */
-        CHAKRA_DRAIN,
-        /** Thunder Fangs: lightning numbs (stuns) what they cut, for a little chakra. */
-        THUNDER,
-        /** Reedcutter: just very fast (and a little longer than it looks). */
-        SWIFT,
-        /** Gale Gunbai: hits blow enemies back; guarding blocks like a shield and turns projectiles back. */
+        /** The giant fan (GiantFanItem): hits blow enemies back; guarding blocks like a shield and turns projectiles back. */
         GALE,
         /** Kusarigama: the chain reaches far and drags the target in. */
         CHAIN,

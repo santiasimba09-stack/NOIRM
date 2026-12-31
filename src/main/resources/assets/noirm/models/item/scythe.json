@@ -114,5 +114,13 @@
     "layer0": "noirm:item/scythe"
    }
   }
- }
+ },
+ "overrides": [
+  {
+   "predicate": {
+    "noirm:dyed": 1
+   },
+   "model": "noirm:item/scythe_dyed"
+  }
+ ]
 }

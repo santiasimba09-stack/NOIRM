@@ -7,6 +7,7 @@ shows it in the hand, on the ground and on the body; the inventory keeps the dra
 Coordinates while drawing: 16 units are a metre, y runs DOWN: the grip's middle is 0, the tip is far below zero (up). The blade lies in the
 x-y plane: its edge looks to +x, its spine to -x, z is its thickness.
 """
+import contextlib
 import json
 import os
 import sys
@@ -139,6 +140,7 @@ class Weapon(Garment):
         rx = rx or r
         a = np.linspace(0, 2 * np.pi, n + 1)[:-1] + np.pi / n
         ring = [(x + rx * np.cos(t), r * np.sin(t)) for t in a]
+        part = getattr(paint, "part", None) or "w"
         around = 2 * np.pi * (r + rx) / 2
         at = self.patch(around, abs(y1 - y0), paint) if not isinstance(paint, str) else self.solid(paint, "raw")
         for i in range(n):
@@ -148,15 +150,24 @@ class Weapon(Garment):
             quad = [(A_[0], y0, A_[1]), (B[0], y0, B[1]), (x + (B[0] - x) * t, y1, B[1] * t), (x + (A_[0] - x) * t, y1, A_[1] * t)]
             u, v, w, h = at
             if isinstance(paint, str):
-                self.face("w", quad, at)
+                self.face(part, quad, at)
             else:
-                self.quad("w", quad, (u + w * i / n, v, u + w * (i + 1) / n, v + h))
+                self.quad(part, quad, (u + w * i / n, v, u + w * (i + 1) / n, v + h))
         for y, up in ((y0, True), (y1, False)):
             k = 1 if up else taper
             for i in range(0, n - 2, 2):
                 f = [ring[0], ring[i + 1], ring[i + 2], ring[(i + 3) % n] if i + 3 < n else ring[0]]
                 f = [(x + (px - x) * k, y, pz * k) for px, pz in f]
                 self.face("w", f if up else f[::-1], self.solid(paint if isinstance(paint, str) else "#23252c", "raw"))
+
+    @contextlib.contextmanager
+    def dyes(self, part):
+        """What is made in here is the weapon's guard or cord: a smith can give it another colour."""
+        kept, n = self.solids, len(self.quads)
+        self.solids = {}
+        yield
+        self.solids = kept
+        self.quads[n:] = [(part, *q[1:]) if q[0] == "w" else q for q in self.quads[n:]]
 
     # ------------------------------------------------------------ files
 
@@ -188,13 +199,39 @@ class Weapon(Garment):
             f.append("f " + " ".join(idx[::-1]))
         d = os.path.join(A, "models/item/3d")
         os.makedirs(d, exist_ok=True)
-        with open(os.path.join(d, name + ".obj"), "w") as o:
-            o.write("mtllib %s.mtl\no weapon\nusemtl skin\n" % name)
-            for t, rows in (("v", v), ("vt", vt), ("vn", vn)):
-                o.writelines("%s %s\n" % (t, " ".join("%.5f" % c for c in r)) for r in rows)
-            o.write("\n".join(f) + "\n")
-        with open(os.path.join(d, name + ".mtl"), "w") as o:
-            o.write("newmtl skin\nKd 1 1 1\nmap_Kd noirm:item/3d/%s\n" % name)
+
+        def obj(id_, parts):
+            with open(os.path.join(d, id_ + ".obj"), "w") as o:
+                o.write("mtllib %s.mtl\no weapon\nusemtl skin\n" % id_)
+                for t, rows in (("v", v), ("vt", vt), ("vn", vn)):
+                    o.writelines("%s %s\n" % (t, " ".join("%.5f" % c for c in r)) for r in rows)
+                for part in parts:
+                    o.write("usemtl %s\n" % ("skin" if part == "w" else part))
+                    o.write("\n".join(l for l, q in zip(f, self.quads) if len(parts) == 1 or q[0] == part) + "\n")
+            with open(os.path.join(d, id_ + ".mtl"), "w") as o:
+                for part in parts:
+                    o.write("newmtl %s\nKd 1 1 1\nmap_Kd noirm:item/3d/%s\n" % ("skin" if part == "w" else part, id_))
+                    if part != "w":
+                        o.write("forge_TintIndex %d\n" % PARTS_DYED.index(part))
+        obj(name, ["w"])
+        dyed = [p for p in PARTS_DYED if any(q[0] == p for q in self.quads)]
+        self.dyed = len(dyed) > 1
+        if self.dyed:                                                     # the same weapon with its wrap, guard and cord bleached, for the smith's dyes
+            b = a.astype(float)
+            for part in dyed[1:]:
+                mask = np.zeros(b.shape[:2], bool)
+                for q in self.quads:
+                    if q[0] == part:
+                        t = np.array(q[3])
+                        x0, y0 = np.floor(t.min(0) * P).astype(int)
+                        x1, y1 = np.ceil(t.max(0) * P).astype(int)
+                        mask[max(0, y0 - 1):y1 + 1, max(0, x0 - 1):x1 + 1] = True
+                mask &= b[..., 3] > 0
+                light = b[mask][:, :3].max(1)
+                top = np.percentile(light, 80)
+                b[mask, :3] = np.clip(light / max(top, 1) * 225, 0, 255)[:, None]
+            self.picture(b.astype(a.dtype), os.path.join(A, "textures/item/3d", name + "_dyed.png"))
+            obj(name + "_dyed", dyed)
         solid = {"loader": "forge:obj", "model": "noirm:models/item/3d/%s.obj" % name, "flip_v": True, "render_type": "minecraft:cutout",
                  "textures": {"particle": "noirm:item/3d/" + name}}
         s = round(1 / .9375, 3)
@@ -207,7 +244,13 @@ class Weapon(Garment):
         }
         with open(os.path.join(d, name + ".json"), "w") as o:
             json.dump(solid, o, indent=1)
+        if self.dyed:
+            with open(os.path.join(d, name + "_dyed.json"), "w") as o:
+                json.dump(solid | {"model": "noirm:models/item/3d/%s_dyed.obj" % name, "textures": {"particle": "noirm:item/3d/%s_dyed" % name}}, o, indent=1)
         print("%-18s %4d quads, %d x %d" % (name, len(self.quads), wide, used))
+
+
+PARTS_DYED = ["w", "wrap", "guard", "cord"]                              # their tint numbers in the model
 
 
 def shade(c, k):
@@ -250,6 +293,7 @@ def grip(cloth, skin="#e6e0d2", step=1.0):
                 r.stroke(p, .66 * step, .66 * step, e, .66 * step)
                 r.stroke(p, .5 * step, .5 * step, b if s > 0 else c, .5 * step)
                 r.stroke([(p[0][0], p[0][1] - .12 * step), (p[1][0], p[1][1] - .12 * step)], .1, .1, a if s > 0 else b, .1)
+    paint.part = "wrap"
     return paint
 
 
@@ -269,6 +313,7 @@ def wound(cloth, step=.8, slope=.5, seed=3):
             r.stroke([(-.1, y + s + j + .28), (r.w / 2, y + j + .28), (r.w + .1, y - s + j + .28)], .26, .26, a, .3)
             r.stroke([(-.1, y + s + j - .22), (r.w / 2, y + j - .22), (r.w + .1, y - s + j - .22)], .16, .16, c, .2)
             y += step
+    paint.part = "wrap"
     return paint
 
 
@@ -348,7 +393,8 @@ def sword(w, length, hilt, wide, curve, cord, guard, steel=STEEL, straight=False
     # sections run spine, near face, near edge, far edge, far face; the order must turn the way the loft expects
     w.loft([(y, p) for y, p in rows][::-1], [back, flat(-1), bevel(-1), bevel(1), flat(1)])
     w.rod(top - .42, top + .02, .3, GOLD[2], rx=wide * .62, x=wide * .45, n=8)
-    guard(w, top, wide * .42, tsuba, square)
+    with w.dyes("guard"):
+        guard(w, top, wide * .42, tsuba, square)
     w.rod(top + .3, top + .3 + hilt * .93, .36, grip(cord), rx=.5, x=wide * .3, n=8)
     w.rod(top + .3 + hilt * .93, top + .55 + hilt * .93, .4, GOLD[2], rx=.54, x=wide * .3, n=8)
 
@@ -409,7 +455,7 @@ def _(w):
         return paint
     w.loft(rows[::-1], [lacquer(i) for i in range(8)])
     x = wide * .42 - .05
-    w.tube("w", [(x + .5, top - 2.4, .4), (x + 1.3, top - 3.4, .6), (x + 1.0, top - 5.2, .7), (x + .4, top - 6.2, .5)], .13, tone=RED[1], n=5)
+    w.tube("cord", [(x + .5, top - 2.4, .4), (x + 1.3, top - 3.4, .6), (x + 1.0, top - 5.2, .7), (x + .4, top - 6.2, .5)], .13, tone=RED[1], n=5)
 
 
 def arc(cx, cy, r, a0, a1, n, ry=None):
@@ -565,8 +611,25 @@ def write_items(name):
         solid = json.load(f)
     out = {"loader": "forge:separate_transforms", "textures": {"particle": w.icon}, "base": solid,
            "perspectives": {"gui": flat, "fixed": flat}}
-    if "overrides" in old:
-        out["overrides"] = old["overrides"]
+    more = [o for o in old.get("overrides", []) if not {"noirm:flow", "noirm:dyed"} & set(o["predicate"])]
+    if w.dyed:
+        more.append({"predicate": {"noirm:dyed": 1}, "model": "noirm:item/%s_dyed" % name})
+        with open(os.path.join(A, "models/item/3d", name + "_dyed.json")) as f:
+            out["base"] = json.load(f)
+        with open(path[:-5] + "_dyed.json", "w") as f:
+            json.dump(out, f, indent=1)
+            f.write("\n")
+        out["base"] = solid
+    if name == "giant_fan":                                               # folded until its first moon is open
+        with open(os.path.join(A, "models/item/3d/giant_fan_closed.json")) as f:
+            out["base"] = json.load(f)
+        with open(os.path.join(A, "models/item/giant_fan_closed.json"), "w") as f:
+            json.dump(out, f, indent=1)
+            f.write("\n")
+        out["base"] = solid
+        more = [{"predicate": {"noirm:closed": 1}, "model": "noirm:item/giant_fan_closed"}] + [o for o in more if "noirm:closed" not in o["predicate"]]
+    if more:
+        out["overrides"] = more
     with open(path, "w") as f:
         json.dump(out, f, indent=1)
         f.write("\n")

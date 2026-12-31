@@ -114,5 +114,13 @@
     "layer0": "noirm:item/banana_fan"
    }
   }
- }
+ },
+ "overrides": [
+  {
+   "predicate": {
+    "noirm:dyed": 1
+   },
+   "model": "noirm:item/banana_fan_dyed"
+  }
+ ]
 }

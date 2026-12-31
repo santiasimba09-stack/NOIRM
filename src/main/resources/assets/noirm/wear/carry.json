@@ -198,6 +198,11 @@
   "butt": 0.34,
   "tip": 1.75
  },
+ "war_arrow": {
+  "at": "hand",
+  "butt": 0.55,
+  "tip": 0.82
+ },
  "war_fan": {
   "at": "back",
   "butt": 0.6,
