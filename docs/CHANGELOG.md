@@ -2,6 +2,14 @@
 
 Newest first. One entry per working session or PR.
 
+## 2026-12-30 — v0.64.1: the crash after the creator
+
+- **Fixed:** the game crashed when you closed the ninja card at the end of the character creator, if the land had been found while the card
+  was still out (the waking-up scene started twice).
+- **Fixed:** NOIRM and Fastload-Reforged could not start together. NOIRM now leaves its own faster world opening out when Fastload is there
+  (`mixin/MixinChoice`). Not tried with Fastload itself yet.
+- No new packets: works with 0.64.0 worlds and with Senrigan 0.64.0.
+
 ## 2026-12-30 — Senrigan: the far view (= v0.64.0, two jars) (branch `claude/project-thread-5to2jb`; protocol 78)
 
 The third Senrigan release, with public ideas from Voxy and our own code. Brief and as built: `WAVE_SENRIGAN_3.md`. Needs a world of the new land, in single-player.

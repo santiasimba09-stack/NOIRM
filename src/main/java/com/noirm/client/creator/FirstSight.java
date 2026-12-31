@@ -91,7 +91,7 @@ public final class FirstSight {
     public static void seen(Opening.Seen s) {
         seen = s;
         there = !Double.isNaN(s.y());
-        if (black < 0f && !com.noirm.client.ClientCreator.busy()) { // the view was found after the creator had closed
+        if (black < 0f && !com.noirm.client.ClientCreator.busy() && !(Minecraft.getInstance().screen instanceof CreatorScreen)) { // the view was found after the creator had closed (its card can still lie there: then closing it begins)
             Waking.leave();
             begin();
         }
@@ -100,6 +100,9 @@ public final class FirstSight {
     /** The creator is closing. False: this world has no view for you. */
     static boolean begin() {
         Minecraft mc = Minecraft.getInstance();
+        if (black >= 0f) {
+            return true; // it plays already
+        }
         if (seen == null || mc.player == null || mc.level == null || SceneCamera.playing() || !FeelSettings.sceneCamera() || mc.getCameraEntity() != mc.player) {
             seen = null;
             return false;
@@ -250,7 +253,7 @@ public final class FirstSight {
             return;
         }
         Minecraft mc = Minecraft.getInstance();
-        if (mc.player == null || mc.level == null || !mc.player.isAlive() || eye != null && (eye.level() != mc.level || mc.getCameraEntity() != eye)) {
+        if (seen == null || mc.player == null || mc.level == null || !mc.player.isAlive() || eye != null && (eye.level() != mc.level || mc.getCameraEntity() != eye)) {
             stop();
             return;
         }
