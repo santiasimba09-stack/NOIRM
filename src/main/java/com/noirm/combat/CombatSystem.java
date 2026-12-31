@@ -2291,7 +2291,7 @@ public final class CombatSystem {
             applyingHit = false;
         }
         stagger(target, targetState, WALL_SPLAT_STUN);
-        if (target.level() instanceof net.minecraft.server.level.ServerLevel level) {
+        if (target.isAlive() && target.level() instanceof net.minecraft.server.level.ServerLevel level) { // the last blow leaves the house standing
             float taijutsu = attacker instanceof Player player
                     ? ShinobiCapability.get(player).map(d -> d.getTaijutsu()).orElse(10f)
                     : attacker instanceof CombatStats stats ? stats.combatTaijutsu() : 10f;

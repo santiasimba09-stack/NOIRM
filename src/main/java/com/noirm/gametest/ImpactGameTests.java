@@ -133,12 +133,14 @@ public final class ImpactGameTests {
                 Impact.resetCounts();
                 Impact.land(level, p, zombie, 0.6f, false, false);
                 helper.assertTrue(Impact.counts()[1] == 0, "0.6 cracks but doesn't crater");
+                Impact.land(level, p, zombie, 1f, false, true);
+                helper.assertTrue(Impact.counts()[1] == 0, "nor does a killing blow break the ground");
                 Impact.land(level, p, zombie, 0.95f, false, false);
                 helper.assertTrue(Impact.counts()[1] == 1, "0.95 craters");
                 Impact.land(level, p, zombie, 0.95f, false, false);
                 helper.assertTrue(Impact.counts()[1] == 1, "not twice in two seconds");
                 Impact.land(level, p, zombie, 0.1f, false, false);
-                helper.assertTrue(Impact.counts()[2] == 3, "a tap isn't felt");
+                helper.assertTrue(Impact.counts()[2] == 4, "a tap isn't felt");
             } finally {
                 level.getGameRules().getRule(Destruction.TERRAIN_DAMAGE).set(was, level.getServer());
                 zombie.discard();

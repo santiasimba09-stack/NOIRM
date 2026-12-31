@@ -6472,7 +6472,7 @@
   "help.noirm.section.feel": "Cómo se sienten las peleas: tu temblor, destellos, momentos de poder y líneas de velocidad, y cada efecto a pedido",
   "help.noirm.feel.show": "Muestra tus ajustes de sensación (son solo tuyos, guardados en tu computador).",
   "help.noirm.feel.shake": "Qué tan fuerte es cada temblor de cámara, en % (0 lo apaga).",
-  "help.noirm.feel.flash": "Activa o desactiva los cuadros de impacto, los cielos teñidos y los destellos blancos.",
+  "help.noirm.feel.flash": "Activa o quita los tintes del cielo y los destellos blancos.",
   "help.noirm.feel.moments": "Momentos de poder: completos, cortos (sin título ni cuadros lentos) o apagados.",
   "help.noirm.feel.lines": "Líneas de velocidad al moverte rápido. Sin valor, las muestra dos segundos.",
   "help.noirm.feel.forget": "Olvida qué formas has tomado, para que sus títulos vuelvan a salir.",
@@ -11839,5 +11839,6 @@
   "command.noirm.body.given": "Ahí tienes: %s",
   "command.noirm.body.no_lift": "No existe eso para levantar. Hay: %s",
   "command.noirm.body.part": "%s: %s (cansancio %s%%, agujetas %s%%)",
-  "command.noirm.body.most": "Lo máximo del suelo: %s, sobre la cabeza: %s. Manos %s. Días seguidos: %s."
+  "command.noirm.body.most": "Lo máximo del suelo: %s, sobre la cabeza: %s. Manos %s. Días seguidos: %s.",
+  "help.noirm.feel.frames": "Activa o quita la congelación en blanco y negro del golpe final (viene quitada)."
 }

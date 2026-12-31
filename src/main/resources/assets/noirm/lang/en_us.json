@@ -6472,7 +6472,7 @@
   "help.noirm.section.feel": "How fights feel: your shake, flash, power-moment and speed-line settings, and every effect on demand",
   "help.noirm.feel.show": "Shows your feel settings (they're yours alone, saved on your computer).",
   "help.noirm.feel.shake": "How strong every camera shake is, in % (0 turns shaking off).",
-  "help.noirm.feel.flash": "Turns impact frames, sky tints and white flashes on or off.",
+  "help.noirm.feel.flash": "Turns sky tints and white flashes on or off.",
   "help.noirm.feel.moments": "Power moments: full, short (no title card or slow frames) or off.",
   "help.noirm.feel.lines": "Speed lines while you move fast. With no value, shows them for two seconds.",
   "help.noirm.feel.forget": "Forgets which forms you've taken, so their title cards show again.",
@@ -11839,5 +11839,6 @@
   "command.noirm.body.given": "There you go: %s",
   "command.noirm.body.no_lift": "No such thing to lift. There are: %s",
   "command.noirm.body.part": "%s: %s (tired %s%%, sore %s%%)",
-  "command.noirm.body.most": "Most off the ground: %s, over your head: %s. Hands %s. Days in a row: %s."
+  "command.noirm.body.most": "Most off the ground: %s, over your head: %s. Hands %s. Days in a row: %s.",
+  "help.noirm.feel.frames": "Turns the black and white freeze on a killing blow on or off (off from the start)."
 }

@@ -388,6 +388,7 @@ public final class CommandGuide {
                 .add("show", "/noirm feel", "/noirm feel", false)
                 .add("shake", "/noirm feel shake <0-100>", "/noirm feel shake 50", false)
                 .add("flash", "/noirm feel flash <true|false>", "/noirm feel flash false", false)
+                .add("frames", "/noirm feel frames <true|false>", "/noirm feel frames true", false)
                 .add("moments", "/noirm feel moments <full|short|off>", "/noirm feel moments short", false)
                 .add("lines", "/noirm feel lines [true|false]", "/noirm feel lines false", false)
                 .add("director", "/noirm feel director <off|light|full|cinematic>", "/noirm feel director cinematic", false)
