@@ -40,9 +40,17 @@ public class NoirmPlayerRenderer extends PlayerRenderer {
                     super.render(stack, buffers, light, player, swing, amount, partial, age, yaw, pitch);
                 }
             }
+
+            @Override
+            protected void renderArmWithItem(net.minecraft.world.entity.LivingEntity who, net.minecraft.world.item.ItemStack item, net.minecraft.world.item.ItemDisplayContext how,
+                                             net.minecraft.world.entity.HumanoidArm arm, com.mojang.blaze3d.vertex.PoseStack stack, net.minecraft.client.renderer.MultiBufferSource buffers, int light) {
+                net.minecraft.world.item.ItemStack seen = arm == who.getMainArm() ? com.noirm.client.wear.Drawing.shown(who, item) : item;
+                if (!com.noirm.client.wear.Drawing.hold(who, getParentModel(), seen, how, arm, stack, buffers, light, context.getItemInHandRenderer())) {
+                    super.renderArmWithItem(who, seen, how, arm, stack, buffers, light);
+                }
+            }
         });
         addLayer(new SharinganEyesLayer<>(this)); // the living face, and the eyes that glow in it
-        addLayer(new WeaponTrails.Layer<>(this)); // blade arcs through the air
         addLayer(new com.noirm.client.flow.StyleTrails.Layer<>(this)); // the flow styles' limb trails
         addLayer(new GoreMarksLayer<>(this)); // bruises, dirt, soot, cuts and blood
         addLayer(new GoreArmorLayer<>(this)); // and on worn clothes

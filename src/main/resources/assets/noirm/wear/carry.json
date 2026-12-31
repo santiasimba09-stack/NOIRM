@@ -1,93 +1,217 @@
 {
  "arrest_rope": {
-  "at": "hip"
+  "at": "hip",
+  "butt": 0.61,
+  "tip": 0.09
+ },
+ "banana_fan": {
+  "at": "back",
+  "butt": 0.41,
+  "tip": 1.08
  },
  "bo_staff": {
-  "at": "back"
+  "at": "back",
+  "butt": 1.08,
+  "tip": 1.08
+ },
+ "bow": {
+  "at": "back",
+  "butt": 0.98,
+  "tip": 0.98
  },
  "chakra_blade": {
-  "at": "both"
+  "at": "both",
+  "butt": 0.24,
+  "tip": 0.8
  },
- "crescent_cleaver": {
-  "at": "back"
+ "crimson_gourd": {
+  "at": "both",
+  "butt": 0.43,
+  "tip": 0.41
+ },
+ "explosive_kunai": {
+  "at": "hand",
+  "butt": 0.24,
+  "tip": 0.56
  },
  "fuma_shuriken": {
-  "at": "back"
+  "at": "back",
+  "body": "fuma_shuriken_folded",
+  "butt": 0.83,
+  "tip": 0.83
  },
- "gale_gunbai": {
-  "at": "back"
+ "giant_fan": {
+  "at": "back",
+  "body": "giant_fan_closed",
+  "butt": 0.34,
+  "tip": 1.37
+ },
+ "golden_rope": {
+  "at": "both",
+  "butt": 0.65,
+  "tip": 0.1
+ },
+ "gun": {
+  "at": "back",
+  "butt": 0.54,
+  "tip": 1.17
+ },
+ "hiraishin_kunai": {
+  "at": "hand",
+  "butt": 0.33,
+  "tip": 0.62
  },
  "hiramekarei": {
-  "at": "back"
+  "at": "back",
+  "butt": 0.41,
+  "tip": 1.7
  },
  "kabutowari": {
-  "at": "back"
+  "at": "back",
+  "butt": 0.72,
+  "tip": 1.44
  },
  "katana": {
   "at": "hip",
-  "sheath": true
+  "butt": 0.24,
+  "sheath": "katana_sheath",
+  "tip": 1.17
  },
  "kiba": {
-  "at": "both"
+  "at": "both",
+  "butt": 0.24,
+  "tip": 1.22
  },
  "kubikiribocho": {
-  "at": "back"
+  "at": "back",
+  "butt": 0.53,
+  "tip": 2.15
+ },
+ "kunai": {
+  "at": "hand",
+  "butt": 0.21,
+  "tip": 0.48
  },
  "kusanagi": {
-  "at": "both"
+  "at": "both",
+  "butt": 0.27,
+  "sheath": "sheath_kusanagi",
+  "tip": 1.43
  },
  "kusarigama": {
-  "at": "hip"
+  "at": "hip",
+  "butt": 1.05,
+  "tip": 0.66
  },
  "ninjato": {
-  "at": "both"
+  "at": "both",
+  "butt": 0.22,
+  "sheath": "sheath_blade",
+  "tip": 0.98
  },
  "nodachi": {
-  "at": "back"
+  "at": "back",
+  "butt": 0.34,
+  "sheath": "sheath_long",
+  "tip": 1.77
  },
  "nuibari": {
-  "at": "back"
+  "at": "back",
+  "butt": 0.68,
+  "tip": 1.87
  },
- "reedcutter": {
-  "at": "back"
+ "raijin_sword": {
+  "at": "both",
+  "butt": 0.49,
+  "tip": 1.44
+ },
+ "sai": {
+  "at": "both",
+  "butt": 0.31,
+  "tip": 1.08
  },
  "samehada": {
-  "at": "back"
+  "at": "back",
+  "butt": 0.55,
+  "tip": 2.01
  },
- "sharkskin_greatsword": {
-  "at": "back"
+ "scythe": {
+  "at": "back",
+  "butt": 1.61,
+  "tip": 1.38
+ },
+ "senbon": {
+  "at": "hand",
+  "butt": 0.23,
+  "tip": 0.6
+ },
+ "seven_star_sword": {
+  "at": "both",
+  "butt": 0.67,
+  "tip": 1.44
  },
  "shibuki": {
-  "at": "back"
+  "at": "back",
+  "butt": 0.46,
+  "tip": 1.64
+ },
+ "shuriken": {
+  "at": "hand",
+  "butt": 0.25,
+  "tip": 0.25
  },
  "star_katana": {
-  "at": "hip"
+  "at": "hip",
+  "butt": 0.25,
+  "sheath": "katana_sheath",
+  "tip": 1.27
  },
  "star_nodachi": {
-  "at": "back"
+  "at": "back",
+  "butt": 0.34,
+  "sheath": "sheath_long",
+  "tip": 1.77
  },
  "tanto": {
-  "at": "both"
+  "at": "both",
+  "butt": 0.16,
+  "sheath": "sheath_short",
+  "tip": 0.57
  },
  "tekko_kagi": {
-  "at": "hip"
+  "at": "hip",
+  "butt": 0.15,
+  "tip": 0.77
  },
  "tessen": {
-  "at": "hip"
- },
- "thunder_fangs": {
-  "at": "both"
+  "at": "hip",
+  "butt": 0.21,
+  "tip": 0.63
  },
  "tonfa": {
-  "at": "hip"
+  "at": "hip",
+  "butt": 0.77,
+  "tip": 0.34
+ },
+ "totsuka": {
+  "at": "both",
+  "butt": 0.34,
+  "tip": 1.75
  },
  "war_fan": {
-  "at": "back"
+  "at": "back",
+  "butt": 0.6,
+  "tip": 1.78
  },
  "white_chakra_sabre": {
-  "at": "both"
+  "at": "both",
+  "butt": 0.19,
+  "sheath": "sheath_short",
+  "tip": 0.78
  },
  "yari": {
-  "at": "back"
+  "at": "back",
+  "butt": 1.23,
+  "tip": 1.68
  }
 }

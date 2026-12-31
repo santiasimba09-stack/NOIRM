@@ -58,12 +58,12 @@ public final class VfxSettings {
 
     private static ForgeConfigSpec.EnumValue<Intensity> INTENSITY;
     private static ForgeConfigSpec.IntValue DISTANCE;
-    private static ForgeConfigSpec.BooleanValue EYE_ICONS, GREAT_FROM_OUTSIDE, CREATOR_MUSIC, CLOTHES_PANEL;
+    private static ForgeConfigSpec.BooleanValue EYE_ICONS, GREAT_FROM_OUTSIDE, CREATOR_MUSIC, CLOTHES_PANEL, WEAPON_CAMERA;
     private static ForgeConfigSpec.IntValue EYE_VOLUME, DARK_VIEW, POWER_MUSIC;
 
     private static volatile Intensity intensity = Intensity.HIGH;
     private static volatile int distance = DEFAULT_DISTANCE;
-    private static volatile boolean eyeIcons = true, greatFromOutside, creatorMusic = true, clothesPanel = true;
+    private static volatile boolean eyeIcons = true, greatFromOutside, creatorMusic = true, clothesPanel = true, weaponCamera = true;
     private static volatile int eyeVolume = 100, darkView = 100, powerMusic = 100;
 
     private VfxSettings() {}
@@ -86,6 +86,8 @@ public final class VfxSettings {
                 .define("creatorMusic", true);
         CLOTHES_PANEL = builder.comment("The clothes part of the inventory is open (the shirt button beside the recipe book opens and closes it).")
                 .define("clothesPanel", true);
+        WEAPON_CAMERA = builder.comment("In third person the camera steps back and aside while a very big weapon is in your hand, so it doesn't fill the screen.")
+                .define("bigWeaponCamera", true);
     }
 
     public static void read() {
@@ -101,6 +103,7 @@ public final class VfxSettings {
         powerMusic = POWER_MUSIC.get();
         creatorMusic = CREATOR_MUSIC.get();
         clothesPanel = CLOTHES_PANEL.get();
+        weaponCamera = WEAPON_CAMERA.get();
     }
 
     public static Intensity intensity() {
@@ -114,6 +117,10 @@ public final class VfxSettings {
 
     public static int distance() {
         return distance;
+    }
+
+    public static boolean weaponCamera() {
+        return weaponCamera;
     }
 
     /** Is the clothes part of the inventory open? */

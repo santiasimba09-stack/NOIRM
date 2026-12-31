@@ -421,6 +421,212 @@
       "noirm:weapon/clash_3"
     ]
   },
+  "weapon.draw": {
+    "subtitle": "subtitles.noirm.weapon.draw",
+    "sounds": [
+      "noirm:weapon/draw_1",
+      "noirm:weapon/draw_2",
+      "noirm:weapon/draw_3"
+    ]
+  },
+  "weapon.sheathe": {
+    "subtitle": "subtitles.noirm.weapon.sheathe",
+    "sounds": [
+      "noirm:weapon/sheathe_1",
+      "noirm:weapon/sheathe_2",
+      "noirm:weapon/sheathe_3"
+    ]
+  },
+  "weapon.draw_big": {
+    "subtitle": "subtitles.noirm.weapon.draw_big",
+    "sounds": [
+      "noirm:weapon/draw_big_1",
+      "noirm:weapon/draw_big_2"
+    ]
+  },
+  "weapon.swing_blade": {
+    "subtitle": "subtitles.noirm.weapon.swing_blade",
+    "sounds": [
+      "noirm:weapon/swing_blade_1",
+      "noirm:weapon/swing_blade_2",
+      "noirm:weapon/swing_blade_3",
+      "noirm:weapon/swing_blade_4"
+    ]
+  },
+  "weapon.swing_big": {
+    "subtitle": "subtitles.noirm.weapon.swing_big",
+    "sounds": [
+      "noirm:weapon/swing_big_1",
+      "noirm:weapon/swing_big_2",
+      "noirm:weapon/swing_big_3"
+    ]
+  },
+  "weapon.swing_pole": {
+    "subtitle": "subtitles.noirm.weapon.swing_pole",
+    "sounds": [
+      "noirm:weapon/swing_pole_1",
+      "noirm:weapon/swing_pole_2",
+      "noirm:weapon/swing_pole_3"
+    ]
+  },
+  "weapon.swing_chain": {
+    "subtitle": "subtitles.noirm.weapon.swing_chain",
+    "sounds": [
+      "noirm:weapon/swing_chain_1",
+      "noirm:weapon/swing_chain_2",
+      "noirm:weapon/swing_chain_3"
+    ]
+  },
+  "weapon.cut": {
+    "subtitle": "subtitles.noirm.weapon.cut",
+    "sounds": [
+      "noirm:weapon/cut_1",
+      "noirm:weapon/cut_2",
+      "noirm:weapon/cut_3",
+      "noirm:weapon/cut_4"
+    ]
+  },
+  "weapon.cut_deep": {
+    "subtitle": "subtitles.noirm.weapon.cut_deep",
+    "sounds": [
+      "noirm:weapon/cut_deep_1",
+      "noirm:weapon/cut_deep_2",
+      "noirm:weapon/cut_deep_3"
+    ]
+  },
+  "weapon.hit_big": {
+    "subtitle": "subtitles.noirm.weapon.hit_big",
+    "sounds": [
+      {
+        "name": "noirm:weapon/hit_big_1",
+        "attenuation_distance": 28
+      },
+      {
+        "name": "noirm:weapon/hit_big_2",
+        "attenuation_distance": 28
+      },
+      {
+        "name": "noirm:weapon/hit_big_3",
+        "attenuation_distance": 28
+      }
+    ]
+  },
+  "weapon.hit_wood": {
+    "subtitle": "subtitles.noirm.weapon.hit_wood",
+    "sounds": [
+      "noirm:weapon/hit_wood_1",
+      "noirm:weapon/hit_wood_2",
+      "noirm:weapon/hit_wood_3",
+      "noirm:weapon/hit_wood_4"
+    ]
+  },
+  "weapon.stab": {
+    "subtitle": "subtitles.noirm.weapon.stab",
+    "sounds": [
+      "noirm:weapon/stab_1",
+      "noirm:weapon/stab_2",
+      "noirm:weapon/stab_3"
+    ]
+  },
+  "weapon.fan_gust": {
+    "subtitle": "subtitles.noirm.weapon.fan_gust",
+    "sounds": [
+      {
+        "name": "noirm:weapon/fan_gust_1",
+        "attenuation_distance": 32
+      },
+      {
+        "name": "noirm:weapon/fan_gust_2",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "weapon.bow": {
+    "subtitle": "subtitles.noirm.weapon.bow",
+    "sounds": [
+      "noirm:weapon/bow_1",
+      "noirm:weapon/bow_2",
+      "noirm:weapon/bow_3"
+    ]
+  },
+  "weapon.gun": {
+    "subtitle": "subtitles.noirm.weapon.gun",
+    "sounds": [
+      {
+        "name": "noirm:weapon/gun_1",
+        "attenuation_distance": 64
+      },
+      {
+        "name": "noirm:weapon/gun_2",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "weapon.smoke": {
+    "subtitle": "subtitles.noirm.weapon.smoke",
+    "sounds": [
+      "noirm:weapon/smoke_1",
+      "noirm:weapon/smoke_2"
+    ]
+  },
+  "weapon.flash": {
+    "subtitle": "subtitles.noirm.weapon.flash",
+    "sounds": [
+      {
+        "name": "noirm:weapon/flash_1",
+        "attenuation_distance": 32
+      },
+      {
+        "name": "noirm:weapon/flash_2",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "weapon.bell": {
+    "subtitle": "subtitles.noirm.weapon.bell",
+    "sounds": [
+      "noirm:weapon/bell_1",
+      "noirm:weapon/bell_2"
+    ]
+  },
+  "weapon.forge": {
+    "subtitle": "subtitles.noirm.weapon.forge",
+    "sounds": [
+      "noirm:weapon/forge_1",
+      "noirm:weapon/forge_2",
+      "noirm:weapon/forge_3",
+      "noirm:weapon/forge_4"
+    ]
+  },
+  "weapon.quench": {
+    "subtitle": "subtitles.noirm.weapon.quench",
+    "sounds": [
+      "noirm:weapon/quench_1",
+      "noirm:weapon/quench_2"
+    ]
+  },
+  "weapon.shark_purr": {
+    "subtitle": "subtitles.noirm.weapon.shark_purr",
+    "sounds": [
+      "noirm:weapon/shark_purr_1",
+      "noirm:weapon/shark_purr_2"
+    ]
+  },
+  "weapon.shark_growl": {
+    "subtitle": "subtitles.noirm.weapon.shark_growl",
+    "sounds": [
+      "noirm:weapon/shark_growl_1",
+      "noirm:weapon/shark_growl_2"
+    ]
+  },
+  "weapon.shark_eat": {
+    "subtitle": "subtitles.noirm.weapon.shark_eat",
+    "sounds": [
+      "noirm:weapon/shark_eat_1",
+      "noirm:weapon/shark_eat_2",
+      "noirm:weapon/shark_eat_3"
+    ]
+  },
   "nature.fire_roar": {
     "subtitle": "subtitles.noirm.nature.fire_roar",
     "sounds": [

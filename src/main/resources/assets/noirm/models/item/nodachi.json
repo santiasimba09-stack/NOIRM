@@ -1,121 +1,126 @@
 {
-  "loader": "forge:separate_transforms",
+ "loader": "forge:separate_transforms",
+ "textures": {
+  "particle": "noirm:item/nodachi"
+ },
+ "base": {
+  "loader": "forge:obj",
+  "model": "noirm:models/item/3d/nodachi.obj",
+  "flip_v": true,
+  "render_type": "minecraft:cutout",
   "textures": {
-    "particle": "noirm:item/nodachi"
+   "particle": "noirm:item/3d/nodachi"
   },
-  "base": {
-    "parent": "minecraft:item/handheld",
-    "loader": "forge:item_layers",
-    "textures": {
-      "layer0": "noirm:item/held/nodachi"
-    },
-    "display": {
-      "thirdperson_righthand": {
-        "rotation": [
-          0,
-          -90,
-          10
-        ],
-        "translation": [
-          -0.0,
-          5.34,
-          0.264
-        ],
-        "scale": [
-          0.1937,
-          1.55,
-          0.9775
-        ]
-      },
-      "thirdperson_lefthand": {
-        "rotation": [
-          0,
-          90,
-          -10
-        ],
-        "translation": [
-          0.0,
-          5.34,
-          0.264
-        ],
-        "scale": [
-          0.1937,
-          1.55,
-          0.9775
-        ]
-      },
-      "firstperson_righthand": {
-        "rotation": [
-          0.0,
-          -49.0,
-          32.0
-        ],
-        "translation": [
-          -0.165,
-          2.291,
-          -1.839
-        ],
-        "scale": [
-          0.1066,
-          0.8525,
-          0.782
-        ]
-      },
-      "firstperson_lefthand": {
-        "rotation": [
-          0.0,
-          49.0,
-          -32.0
-        ],
-        "translation": [
-          0.165,
-          2.291,
-          -1.839
-        ],
-        "scale": [
-          0.1066,
-          0.8525,
-          0.782
-        ]
-      }
-    }
+  "display": {
+   "thirdperson_righthand": {
+    "rotation": [
+     0,
+     -90,
+     6
+    ],
+    "translation": [
+     0,
+     -1.33,
+     1.44
+    ],
+    "scale": [
+     1.067,
+     1.067,
+     1.067
+    ]
+   },
+   "thirdperson_lefthand": {
+    "rotation": [
+     0,
+     90,
+     -6
+    ],
+    "translation": [
+     0,
+     -1.33,
+     1.44
+    ],
+    "scale": [
+     1.067,
+     1.067,
+     1.067
+    ]
+   },
+   "firstperson_righthand": {
+    "rotation": [
+     0,
+     -90,
+     15
+    ],
+    "translation": [
+     1.13,
+     0.2,
+     1.13
+    ],
+    "scale": [
+     0.8,
+     0.8,
+     0.8
+    ]
+   },
+   "firstperson_lefthand": {
+    "rotation": [
+     0,
+     90,
+     -15
+    ],
+    "translation": [
+     1.13,
+     0.2,
+     1.13
+    ],
+    "scale": [
+     0.8,
+     0.8,
+     0.8
+    ]
+   },
+   "ground": {
+    "rotation": [
+     90,
+     0,
+     45
+    ],
+    "translation": [
+     0,
+     1,
+     0
+    ],
+    "scale": [
+     0.8,
+     0.8,
+     0.8
+    ]
+   }
+  }
+ },
+ "perspectives": {
+  "gui": {
+   "parent": "minecraft:item/handheld",
+   "loader": "forge:item_layers",
+   "textures": {
+    "layer0": "noirm:item/nodachi"
+   }
   },
-  "perspectives": {
-    "gui": {
-      "parent": "minecraft:item/handheld",
-      "loader": "forge:item_layers",
-      "textures": {
-        "layer0": "noirm:item/nodachi"
-      }
-    },
-    "ground": {
-      "parent": "minecraft:item/handheld",
-      "loader": "forge:item_layers",
-      "textures": {
-        "layer0": "noirm:item/nodachi"
-      }
-    },
-    "fixed": {
-      "parent": "minecraft:item/handheld",
-      "loader": "forge:item_layers",
-      "textures": {
-        "layer0": "noirm:item/nodachi"
-      }
-    },
-    "head": {
-      "parent": "minecraft:item/handheld",
-      "loader": "forge:item_layers",
-      "textures": {
-        "layer0": "noirm:item/nodachi"
-      }
-    }
-  },
-  "overrides": [
-    {
-      "predicate": {
-        "noirm:flow": 1
-      },
-      "model": "noirm:item/nodachi_flow"
-    }
-  ]
+  "fixed": {
+   "parent": "minecraft:item/handheld",
+   "loader": "forge:item_layers",
+   "textures": {
+    "layer0": "noirm:item/nodachi"
+   }
+  }
+ },
+ "overrides": [
+  {
+   "predicate": {
+    "noirm:flow": 1
+   },
+   "model": "noirm:item/nodachi_flow"
+  }
+ ]
 }

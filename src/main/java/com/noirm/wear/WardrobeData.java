@@ -6,9 +6,14 @@ import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.world.item.ItemStack;
 
+import java.util.EnumMap;
+import java.util.Map;
+
 /** What a player wears in the places Minecraft doesn't have ({@link WearSlot#OURS}), and which worn things are not shown. Kept through death. */
 public final class WardrobeData {
     private final NonNullList<ItemStack> worn = NonNullList.withSize(WearSlot.OURS.size(), ItemStack.EMPTY);
+    /** The hotbar's weapons and where they hang ({@link Carry#hang}): worked out by the server, told to whoever sees the player, never saved. */
+    private Map<WearSlot, ItemStack> hung = Map.of();
     private int hidden;
     /** Goes up with every change, so whoever draws or counts it knows to look again. */
     private int revision;
@@ -39,6 +44,30 @@ public final class WardrobeData {
 
     public int revision() {
         return revision;
+    }
+
+    public Map<WearSlot, ItemStack> hung() {
+        return hung;
+    }
+
+    /** The server's look at the hotbar: true if something else hangs there now. */
+    boolean hang(Map<WearSlot, ItemStack> now) {
+        boolean same = now.size() == hung.size() && now.entrySet().stream().allMatch(e -> hung.containsKey(e.getKey()) && ItemStack.isSameItem(e.getValue(), hung.get(e.getKey())));
+        if (!same) {
+            Map<WearSlot, ItemStack> copy = new EnumMap<>(WearSlot.class);
+            now.forEach((slot, stack) -> copy.put(slot, stack.copyWithCount(1)));
+            hung = copy;
+        }
+        return !same;
+    }
+
+    /** All of it for a client: what is worn and what hangs there. */
+    public CompoundTag sync() {
+        CompoundTag tag = save();
+        CompoundTag hang = new CompoundTag();
+        hung.forEach((slot, stack) -> hang.put(slot.key(), stack.save(new CompoundTag())));
+        tag.put("Hung", hang);
+        return tag;
     }
 
     public boolean isEmpty() {
@@ -74,6 +103,16 @@ public final class WardrobeData {
             }
         }
         hidden = tag.getInt("Hidden");
+        if (tag.contains("Hung")) {
+            Map<WearSlot, ItemStack> now = new EnumMap<>(WearSlot.class);
+            CompoundTag hang = tag.getCompound("Hung");
+            for (WearSlot slot : WearSlot.OURS) {
+                if (hang.contains(slot.key())) {
+                    now.put(slot, ItemStack.of(hang.getCompound(slot.key())));
+                }
+            }
+            hung = now;
+        }
         revision++;
     }
 }

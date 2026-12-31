@@ -238,6 +238,9 @@ public final class Wearables {
         if (data == null) {
             return;
         }
+        if (player.tickCount % 3 == 0 && data.hang(Carry.hang(player, data))) {
+            data.touch();
+        }
         Counted before = COUNTED.get(player.getUUID());
         if (before == null || before.player != System.identityHashCode(player) || before.revision != data.revision()) {
             if (before == null || before.player != System.identityHashCode(player)) {
@@ -245,7 +248,7 @@ public final class Wearables {
             }
             List<Attribute> on = count(player, data, before == null ? List.of() : before.on);
             COUNTED.put(player.getUUID(), new Counted(System.identityHashCode(player), data.revision(), on));
-            NoirmNetwork.sendToTrackingAndSelf(player, new WearPackets.Sync(player.getId(), data.save()));
+            NoirmNetwork.sendToTrackingAndSelf(player, new WearPackets.Sync(player.getId(), data.sync()));
         }
     }
 
@@ -300,7 +303,7 @@ public final class Wearables {
         if (event.getEntity() instanceof ServerPlayer viewer && event.getTarget() instanceof Player target) {
             WardrobeData data = of(target);
             if (data != null) {
-                NoirmNetwork.sendToPlayer(viewer, new WearPackets.Sync(target.getId(), data.save()));
+                NoirmNetwork.sendToPlayer(viewer, new WearPackets.Sync(target.getId(), data.sync()));
             }
         }
     }

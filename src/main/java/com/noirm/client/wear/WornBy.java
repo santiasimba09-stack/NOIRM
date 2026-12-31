@@ -37,6 +37,29 @@ public final class WornBy {
         return seen(entity).carried;
     }
 
+    /** The weapons that hang there out of the hotbar ({@link com.noirm.wear.Carry#hang}), or a resting ninja's own. */
+    public static Map<WearSlot, ItemStack> hung(LivingEntity entity) {
+        if (entity instanceof Player player) {
+            WardrobeData data = Wearables.of(player);
+            return data == null ? Map.of() : data.hung();
+        }
+        ItemStack held = entity.getMainHandItem();
+        WearSlot at = com.noirm.wear.Carry.place(held);
+        return at == null ? Map.of() : Map.of(at, held);
+    }
+
+    /** Where this weapon hangs, or null if nowhere. */
+    public static WearSlot hangs(LivingEntity entity, ItemStack weapon) {
+        for (Map<WearSlot, ItemStack> place : List.of(hung(entity), carried(entity))) {
+            for (Map.Entry<WearSlot, ItemStack> e : place.entrySet()) {
+                if (ItemStack.isSameItem(e.getValue(), weapon)) {
+                    return e.getKey();
+                }
+            }
+        }
+        return com.noirm.wear.Carry.place(weapon);
+    }
+
     /** Is this part of the body covered whole ("feet", "hands", "hair", "crown", "face")? */
     public static boolean hides(LivingEntity entity, String what) {
         return seen(entity).hides.contains(what);

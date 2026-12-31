@@ -21,14 +21,20 @@ import gen_look as gl  # noqa: E402
 
 A = os.path.join(wk.ROOT, "src/main/resources/assets/noirm")
 ALL = {}
+# Anime sizes: the drawings are true to life, and true to life looks tiny on a body made of blocks (the owner, 2026-12-30: "the sword looks tiny").
+GROW = {"kubikiribocho": 1.25, "samehada": 1.28, "nodachi": 1.25, "sheath_long": 1.25, "star_nodachi": 1.25, "yari": 1.12, "bo_staff": 1.12, "scythe": 1.22, "hiramekarei": 1.2,
+        "shibuki": 1.22, "kabutowari": 1.25, "nuibari": 1.15, "war_fan": 1.2, "giant_fan": 1.0, "giant_fan_closed": 1.1, "bow": 1.15, "gun": 1.2, "kunai": 1.5,
+        "explosive_kunai": 1.5, "hiraishin_kunai": 1.5, "shuriken": 1.6, "senbon": 1.4, "fuma_shuriken": 1.25, "fuma_shuriken_folded": 1.25, "arrest_rope": 1.2,
+        "golden_rope": 1.2, "crimson_gourd": 1.1, "banana_fan": 1.3, "totsuka": 1.25, "tekko_kagi": 1.25, "tonfa": 1.25}
 
 
 class Weapon(Garment):
-    def __init__(self, name, icon=None, grip=(0, 0), tilt=10, texel=1.0):
-        """texel: picture sizes are shrunk by this (big weapons need less)."""
+    def __init__(self, name, icon=None, grow=None, tilt=10, texel=1.0):
+        """texel: picture sizes are shrunk by this (big weapons need less). grow: how much larger than drawn it is made (GROW)."""
         super().__init__(name, "", [])
         Garment.ALL.pop(name)
         self.icon, self.tilt, self.k = icon or "noirm:item/" + name, tilt, texel
+        self.grow = grow or GROW.get(name, 1.4)
         self.shelf = [0.0, 0.0, 0.0]
         self.waiting = []
         ALL[name] = self
@@ -175,7 +181,8 @@ class Weapon(Garment):
             vn.append((n[0], -n[1], -n[2]))
             idx = []
             for q, t in zip(pts, uv):
-                v.append((q[0] / 16 + .5, -q[1] / 16 + .5, -q[2] / 16 + .5))
+                g = self.grow / 16
+                v.append((q[0] * g + .5, -q[1] * g + .5, -q[2] * g + .5))
                 vt.append((t[0] / wk.WIDE * sx, 1 - t[1] / wk.HIGH * sy))
                 idx.append("%d/%d/%d" % (len(v), len(vt), len(vn)))
             f.append("f " + " ".join(idx[::-1]))
@@ -567,29 +574,43 @@ def write_items(name):
 
 # Where each weapon hangs on the body: over the back, on a hip, or either. The small throwing things live in the pouch.
 CARRY = {
-    "back": "kubikiribocho samehada hiramekarei shibuki kabutowari nuibari sharkskin_greatsword crescent_cleaver nodachi star_nodachi yari bo_staff "
-            "war_fan gale_gunbai fuma_shuriken reedcutter",
+    "back": "kubikiribocho samehada hiramekarei shibuki kabutowari nuibari nodachi star_nodachi yari bo_staff scythe "
+            "war_fan giant_fan fuma_shuriken bow gun banana_fan",
     "hip": "katana star_katana tekko_kagi tonfa tessen arrest_rope kusarigama",
-    "both": "ninjato tanto chakra_blade white_chakra_sabre kusanagi kiba thunder_fangs",
+    "both": "ninjato tanto chakra_blade white_chakra_sabre kusanagi kiba sai raijin_sword totsuka seven_star_sword golden_rope crimson_gourd",
 }
 
 
 def write_carry():
+    """Where each hangs, with which sheath or folded shape, and how far it reaches from the hand (blocks: tip, butt)."""
+    place = {n: at for at, names in CARRY.items() for n in names.split()}
     out = {}
-    for at, names in CARRY.items():
-        for n in names.split():
-            out[n] = {"at": at, **({"sheath": True} if n + "_sheath" in ALL else {})}
+    for n, w in ALL.items():
+        if n in PARTS:
+            continue
+        ys = [p[1] * w.grow / 16 for _, _, pts, _ in w.quads for p in pts]
+        out[n] = {"at": place.get(n, "hand"), "tip": round(-min(ys), 2), "butt": round(max(ys), 2), **({"sheath": SHEATHS[n]} if n in SHEATHS else {}),
+                  **({"body": BODY[n]} if n in BODY else {})}
     with open(os.path.join(A, "wear/carry.json"), "w") as f:
         json.dump(out, f, indent=1, sort_keys=True)
         f.write("\n")
 
 
+# The body's own model of what is carried: another one than the hand's.
+SHEATHS = {"katana": "katana_sheath", "star_katana": "katana_sheath", "ninjato": "sheath_blade", "tanto": "sheath_short", "white_chakra_sabre": "sheath_short",
+           "kusanagi": "sheath_kusanagi", "nodachi": "sheath_long", "star_nodachi": "sheath_long"}
+BODY = {"giant_fan": "giant_fan_closed", "fuma_shuriken": "fuma_shuriken_folded"}
+PARTS = {"giant_fan_closed", "fuma_shuriken_folded"} | set(SHEATHS.values())           # models that are no item of their own
+
+
 if __name__ == "__main__":
-    write_carry()
+    sys.modules["gen_3d"] = sys.modules["__main__"]
+    import arms  # noqa: E402,F401
     for n, one in ALL.items():
+        one.build(one)
         if sys.argv[1:] and n not in sys.argv[1:]:
             continue
-        one.build(one)
         one.write3d()
-        if not n.endswith("_sheath"):
+        if n not in PARTS:
             write_items(n)
+    write_carry()

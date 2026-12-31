@@ -30,7 +30,6 @@ public class SparringNinjaRenderer extends HumanoidMobRenderer<SparringNinja, Pl
         super(context, new BendyModel<>(), 0.5f);
         addLayer(new com.noirm.client.rinnegan.SixLayer<>(this, true)); // the ash-grey skin of the six, under everything (0.58.0)
         addLayer(new SharinganEyesLayer<>(this)); // the living face, and the eyes that glow in it
-        addLayer(new WeaponTrails.Layer<>(this)); // blade arcs through the air
         addLayer(new com.noirm.client.flow.StyleTrails.Layer<>(this)); // the flow styles' limb trails
         addLayer(new GoreMarksLayer<>(this)); // bruises, dirt, soot and cuts
         // What their leader dresses them in.
@@ -41,6 +40,8 @@ public class SparringNinjaRenderer extends HumanoidMobRenderer<SparringNinja, Pl
         addLayer(new com.noirm.client.star.StarWearLayer<>(this)); // the star armour's hot rings, and its splinters (0.58.0)
         addLayer(new com.noirm.client.wear.SkinLayer<>(this, true)); // the clothes that lie on the skin (docs/WAVE_WARDROBE.md)
         addLayer(new com.noirm.client.wear.WearLayer<>(this)); // and what stands off the body
+        layers.removeIf(layer -> layer.getClass() == net.minecraft.client.renderer.entity.layers.ItemInHandLayer.class);
+        addLayer(new com.noirm.client.wear.Drawing.HandLayer<>(this, context.getItemInHandRenderer())); // (a weapon is in the hand only once it is drawn)
         addLayer(new com.noirm.client.wear.CarryLayer<>(this)); // weapons on the back and hips
         addLayer(new DrapeLayer<>(this)); // capes, robe skirts, collars, hoods, hats in 3D (gear/Drapes)
         addLayer(new HairLayer<>(this)); // 3D hair from their look
