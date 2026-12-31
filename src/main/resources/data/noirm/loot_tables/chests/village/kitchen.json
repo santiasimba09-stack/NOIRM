@@ -280,6 +280,184 @@
           ]
         }
       ]
+    },
+    {
+      "rolls": {
+        "type": "minecraft:uniform",
+        "min": 1,
+        "max": 3
+      },
+      "bonus_rolls": 0.0,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "noirm:boiled_egg",
+          "weight": 8,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1,
+                "max": 4
+              },
+              "add": false
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "noirm:rolled_omelette",
+          "weight": 6,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1,
+                "max": 2
+              },
+              "add": false
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "noirm:tofu",
+          "weight": 7,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1,
+                "max": 3
+              },
+              "add": false
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "noirm:green_beans",
+          "weight": 6,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1,
+                "max": 3
+              },
+              "add": false
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "noirm:miso_soup",
+          "weight": 7
+        },
+        {
+          "type": "minecraft:item",
+          "name": "noirm:gyoza",
+          "weight": 5,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1,
+                "max": 3
+              },
+              "add": false
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "noirm:chicken_skewer",
+          "weight": 6,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1,
+                "max": 3
+              },
+              "add": false
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "noirm:fried_chicken",
+          "weight": 5,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1,
+                "max": 2
+              },
+              "add": false
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "noirm:sweet_potato",
+          "weight": 6,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1,
+                "max": 3
+              },
+              "add": false
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "noirm:buckwheat_noodles",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "noirm:thick_noodles",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "noirm:beef_bowl",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "noirm:cutlet_bowl",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "noirm:winter_stew",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "noirm:red_bean_soup",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "noirm:snapping_turtle_soup",
+          "weight": 1
+        }
+      ]
     }
   ],
   "random_sequence": "noirm:chests/village/kitchen"

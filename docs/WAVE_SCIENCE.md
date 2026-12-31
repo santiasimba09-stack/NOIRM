@@ -1,5 +1,8 @@
 # Wave: science that trains (owner's brief, 2026-12-10)
 
+> **Since 0.66.0** the four lab machines are gone (the owner: "delete them and reword it all, the idea was nice, tho poorly executed"). The simulator is the **dream scroll**, the
+> scanner the **blood paper**, the reflex trainer the swinging logs, the chakra press the hand-seal drill. See `WAVE_TRAINING.md`.
+
 ## The owner's words
 On the "Training and Bodies Ideas" page (https://claude.ai/artifact/JPVrQJG4T2Xagmf1amdie6), idea *lab_training*:
 > "it sounds GREAT, i love this one, this will be the first one implemented, go crazy on it, i love the idea of being

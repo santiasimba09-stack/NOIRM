@@ -33,6 +33,20 @@ https://claude.ai/artifact/PqWZtSAXrRC6DvfzNuKofP . What differs from the defaul
 | Piece | Where |
 |---|---|
 | Exercises drawn by phase (0 to 1 is one rep), hands and feet solved so they stay where they are put | `tools/animgen/gen_gym.py` -> `player_animation/gym_*.json` |
-| What an exercise trains and asks | `data/noirm/exercise/*.json`, `com.noirm.workout.Exercise` |
+| What an exercise trains and asks | `data/noirm/exercise/exercises.json`, `com.noirm.workout.Exercise` |
 | A session (server: load, stamina, gains; client: rhythm, camera, count) | `com.noirm.workout`, `client/workout` |
-| The body: parts, tiredness, gains that wait, records, streak | `workout/BodyData` in `ShinobiData` |
+| The body: parts, tiredness, gains that wait, records, streak | `workout/Body` in `ShinobiData` |
+| Masters' programmes, days in one scene, promises and journal | `workout/{Programme,Montage,Journal}`, `data/noirm/exercise/programmes.json`, `client/workout/{MontageScreen,JournalScreen}` |
+| Posts, logs, targets, the wooden man, partners | `workout/{Posts,Partner}`, `entity/TrainingDummy` |
+| Games for the head | `workout/Mind`, `client/workout/mind/` |
+| Grounds with a hall, ninjas who drill, people who watch, the rival | `workout/{GymHall,NinjaDrills,Onlookers}`, `living/rival/RivalTrains` |
+| Wild places | `world/wild/WildTraining`, `workout/WildPlaces`; `/noirm body place <fall\|boulders\|crater\|old_ground>` |
+| Skill in a style, taijutsu that rests on the body | `combat/StyleSkill` |
+| The lab machines' ideas again: dream scroll, blood paper | `science/{DreamScroll,Simulator,SimArena,BloodPaper}`, `client/science/Dream*`, dimension `noirm:simulation` with biome `noirm:dream` |
+
+## Good to know
+- Try it: `/noirm body` (`set all 60`, `rest`, `lift stone 200`, `weights 80`, `place fall`), `/noirm dream`. Everything else is on the training wheel (`;`).
+- A rep is played **by phase, not by time**: the client moves the phase, the server only counts reps and refuses ones faster than a body moves.
+- Under a waterfall the current pushes people off: a session moves them to its foot and holds them there (`WildPlaces.fall`).
+- Old worlds: a simulator pod in a bag becomes a dream scroll, a scanner blood paper; placed machines are gone (`Science.oldNames`).
+- **Not built:** a toad on your back for push-ups, balancing on a narrow beam. **Later:** the deadly forest, students of your own.

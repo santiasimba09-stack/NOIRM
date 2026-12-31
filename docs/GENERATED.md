@@ -43,6 +43,11 @@ Paths are under `src/main/resources/` unless they start with `docs/`.
 | `textures/entity/wear/`, `assets/noirm/wear/{wardrobe,looks}.json`, garment meshes | `tools/wear/gen_wear.py [names]` (run from `tools/wear`; `raw.py` = folds, thread, wear; `special.py` = the pieces with a story; `gear_looks.py` = what the older outfits look like, with `data/noirm/wear/special.json`) | Rerun, then `gen_icons.py`. |
 | `textures/item/wear/`, icons and item models of clothes | `tools/wear/gen_icons.py [names]` | Rerun after `gen_wear.py`. |
 | The clothes window's slots | `tools/wear/gen_slots.py` | Rerun. |
+| Training clothes and the green suit (garments) | `tools/wear/training.py` (part of `gen_wear.py`) | `gen_wear.py`, then `gen_icons.py`. |
+| `player_animation/gym_*.json` (every exercise, one rep each) | `tools/animgen/gen_gym.py [--sheet out.png] [names]` (`gym.py` = where hands and feet are) | Rerun from the repo root. |
+| Stones, bars, rings, hammers, weights, posts, dishes, books: icons and models | `tools/weapongen/gen_gym_items.py` | Rerun. |
+| `textures/gui/gym/*` (digits, ring, figure, moves + `moves.json`, journal, dream scroll, blood paper) | `tools/uigen/gen_gym_ui.py` | Rerun. |
+| `textures/gui/gym/*` for the mind (seals, leaves, shogi, the arm barrel) | `tools/uigen/gen_mind_ui.py` | Rerun. |
 | The skin's fine grain | `tools/skingen/gen_grain.py` | Rerun. |
 | `player_animation/{draw,sheathe}_*.json` | `tools/weapongen/gen_draw_anims.py` | Rerun. |
 | `player_animation/<weapon moveset>_*.json` | `tools/weapongen/swordplay.py [word]` with `wield.py` | Rerun; `gen_anims.py` no longer writes over them. |

@@ -401,7 +401,8 @@ public final class Rivals {
     @SubscribeEvent
     public static void rivalJoins(EntityJoinLevelEvent event) {
         if (!event.getLevel().isClientSide() && event.loadedFromDisk() && event.getEntity() instanceof SparringNinja n
-                && (n.getPersistentData().contains(TAG) && !BODIES.containsValue(n) || n.getPersistentData().getBoolean(RivalTrains.TAG))) {
+                && (n.getPersistentData().contains(TAG) && !BODIES.containsValue(n) || n.getPersistentData().getBoolean(RivalTrains.TAG)
+                || n.getPersistentData().getBoolean("NoirmFamous"))) {
             event.setCanceled(true);
         }
     }

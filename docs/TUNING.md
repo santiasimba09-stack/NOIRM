@@ -255,7 +255,7 @@ Ranges are "safe" in the sense that nothing breaks; outside them, things still w
 | Nature drills take less time | config `progression.drillTime` | 0.5 = half as long | 0.05–10 | config |
 | More ryo | config `progression.ryoRewards` | Missions and bounties | 0–10 | config |
 | One clan trains a stat faster | `data/noirm/clans/<clan>.json` → `perks.xp_taijutsu` (or `xp_speed`, `xp_reserves`…) | +fraction (`3.0` = ×4) | −0.9…5 | data + `/reload` |
-| The solo-drill cap (30) and XP per hit, dodge, parry | constants at the top of `com.noirm.training.TrainingSystem` (`DRILL_CAP`, `HIT_XP`, `PARRY_XP`…) | XP points | — | code (rebuild) |
+| Where drills begin to teach less (30) and XP per hit, dodge, parry | constants at the top of `com.noirm.training.TrainingSystem` (`DRILL_CAP`, `HIT_XP`, `PARRY_XP`…) | XP points | — | code (rebuild) |
 | Shadow clone training: share each idle clone banks, fatigue per clone/XP, tired/exhausted lines, decay | constants at the top of `com.noirm.training.CloneTraining` (`CLONE_TRAIN_SHARE` 0.8, `FATIGUE_PER_CLONE` 3, `TIRED_AT` 40, `EXHAUSTED_AT` 75, `NO_CLONES_AT` 95) | shares and fatigue points (0–100) | — | code (rebuild) |
 | Shadow clones: solid hit, feint stun, Rasengan bonus, Multi cap, chakra per clone | constants at the top of `com.noirm.entity.ShadowClone` (`SOLID_HIT` 1.5, `FEINT_STUN_TICKS` 16, `RASENGAN_CLONE_BONUS` 1.5, `MULTI_MAX` 24, `MIN_CHAKRA_SHARE` 10) | damage, ticks, multipliers, counts | — | code (rebuild) |
 | Training weights, leaf and climbing drills | `com.noirm.training.WeightedTraining` (`XP_MULTIPLIER` 1.5, `SLOW` 0.2), `ChakraDrills` (`LEAF_XP`, `CLIMB_XP`, `WALL_CONTROL` 30) | multipliers, XP | — | code (rebuild) |
@@ -366,14 +366,12 @@ Ranges are "safe" in the sense that nothing breaks; outside them, things still w
 | Wish | File and key | What the number means | Safe range | Apply |
 |---|---|---|---|---|
 | More (or fewer) modern worlds | data `living/tuning.json` → `tech.modern_weight` (40), `tech.classic_weight` (60) | Relative odds of each tech age when a world rolls its history (`/noirm world tech` sets it) | 0–100 | data + `/reload` (new worlds) |
-| The simulator teaches more / higher | code `science/Simulator` → `SHARE` (0.8), `CAP` (60), `CAP_BONUS` (15), `MAX_TICKS` (12000) | A sim fight's XP × a real one; the stat it stops teaching at; what the neural accelerator adds; a session's length in ticks | 0.3–1; 30–100 | code |
-| Squad sizes and levels | code `Simulator` → `MAX_COPIES` (3), `LEVELS` (0.75, 1, 1.25, 1.5) | Copies per session; copy strength choices | | code |
+| The dream scroll teaches more / higher | code `science/Simulator` → `SHARE` (0.8), `CAP` (60), `CAP_BONUS` (15), `MAX_TICKS` (12000) | A dreamt fight's XP × a real one; the stat it stops teaching at; what the dream powder adds; a session's length in ticks | 0.3–1; 30–100 | code |
+| How many you dream of, how strong | code `Simulator` → `MAX_COPIES` (3), `LEVELS` (0.75, 1, 1.25, 1.5) | Copies per session; copy strength choices | | code |
 | Weighted suit | code `science/TrainingGear` → `SUIT_SLOW_PER_LEVEL` (0.05), `SUIT_XP_PER_LEVEL` (0.12), `SUIT_VITALITY_FROM` (3), `DROP_AFTER_TICKS` (6000), `LIGHT_SPEED` (0.25), `LIGHT_TICKS` (1200) | Speed lost and body XP gained per dial level; when Vitality counts; how long to wear it before dropping it pays; the speed boost and how long | | code |
 | Drain band, blindfold | code `TrainingGear` → `DRAIN_PER_SECOND` (0.02), `DRAIN_XP` (1.6), `BLIND_XP` (2) | Share of max chakra drained a second; Reserves and CTL XP ×; dodge XP × blindfolded | | code |
 | Training drugs | data `pills/<drug>.json` → `effects[].amount`, `seconds`, `crash`, `toxicity`, `cooldown`, `recipe` | XP ×, length, the crash, toxicity, the wait before another, the brew | | data + `/reload` |
 | Overdrive harm | code `science/Drugs` → `harmChance` (crude 0.25, standard 0.12, refined 0.05, perfect 0), `HARM_POINTS` (1) | Chance the serum takes a stat point for good, by grade | 0–1 | code |
-| Reflex trainer | code `science/Machines` → `REFLEX_TICKS` (1200), `REFLEX_START_INTERVAL` (30), `REFLEX_END_INTERVAL` (8), `DART_POSTURE` (8) | Round length; ticks between darts at the start and the end; posture a hit costs | | code |
-| Chakra press | code `Machines` → `PRESS_WIDTH` (0.24), `PRESS_SHRINK` (0.85), `PRESS_SPEED` (0.025), `PRESS_XP` (4), `PRESS_MISS_CHAKRA` (3), `PRESS_MAX_MISSES` (10) | The band's starting width and how it shrinks per hit; needle speed; CTL XP per hit; chakra a miss costs; misses before the round ends | | code |
 | The way into the mindscape | code `mind/MindWays` → `ALONE` (180), `WAY` (45), `FALLS` (15), `SEAL` (5), `FALLS_BLOCKS` (6), `FALLS_REACH` (4) | Seconds of meditation before the door opens: alone, with Taiko's The Way In, at falling water, with the mind seal; falling-water blocks needed and how far to look | 1–600 | code |
 | Mindscape gifts | code `mind/Mindscape` → `CHAIN_WIL` (2), `CHAIN_CTL` (1), `ACCEPT_WIL` (3), `INHABITANT_WIL` (1), `WEAKNESS_CHANCE` (0.35), `WEAKNESS_CHANCE_STEP` (0.15), `WEAKNESS_CHANCE_MAX` (0.8) | Willpower and control per chain win; for the dark self; per inhabitant; the chance your fear takes a weakness and how it grows per try | 0–5; 0–1 | code |
 | Waking shaken, time limits | code `Mindscape` → `SHAKEN_TICKS` (3600), `SHAKEN_CHAKRA` (0.5), `MAX_TICKS` (12000), `WAKE_SNEAK_TICKS` (60), `LEASH` (22) | How long a loss weakens you and the chakra kept; the longest visit; sneak time to wake; how far from the hall before you wake | | code |
@@ -381,7 +379,7 @@ Ranges are "safe" in the sense that nothing breaks; outside them, things still w
 | Genjutsu resistance from the mind | code `mind/MindData` → `ENDURE_STEP` (600), `ENDURE_RESIST` (0.05), `ENDURE_CAP` (0.25), `HALL_RESIST` (0.05), `ACCEPT_RESIST` (0.10), `RESIST_CAP` (0.35); `MindWays.ILLUSION_RESIST` (0.05) | Ticks of genjutsu endured per step and what a step gives, its cap; the hall and acceptance bonuses; the total cap; Taiko's lesson | 0–0.6 | code |
 | Calmer inhabitants | code `MindWays` → `KAMA_RESOLVE_FACTOR` (0.6), `CURSE_QUIET_FACTOR` (0.5), `CELLS_HOLD_FACTOR` (0.6) | Kāma feeding ×, curse mark takeover odds ×, Hashirama cell change × after beating their trial | 0–1 | code |
 | Masters' views on tech | data `science/tech_views.json` → `views.<master>` (`scorn`, `frown`, `shrug`, `likes`) | What each master thinks; scorn −4 bond, frown −2, likes +1 (classic masters without bond: a day without lessons) | | data + `/reload` |
-| Prices | code `science/ScienceShop` → `SUIT`, `GAUGE`, `POD`… , `CLASSIC_MARKUP` (1.6) | Ryo per item; the black market's markup in a classic world | | code |
+| Prices | code `science/ScienceShop` → `SUIT`, `GAUGE`, `DREAM`, `BLOOD`… , `CLASSIC_MARKUP` (1.6) | Ryo per item; the black market's markup in a classic world | | code |
 | Kara cell loot | code `science/ScienceLoot` → `REAGENT_CHANCE` (0.6), `DRUG_CHANCE` (0.4), `NOTES_CHANCE` (0.12), `FORMULA_CHANCE` (0.2) | Chance per Kara cell member | 0–1 | code |
 | Bench recipes | code `science/LabRecipes.ALL` | What each lab item costs at the tool bench | | code |
 
@@ -552,6 +550,25 @@ editing the JSON is fine for trying a number.
 | The great push | `rinnegan/RinneArts.java` → `GREAT`, `GREAT_SHARE`; `GroundWave.reach` | Ticks to gather, share of all your chakra, how far it goes | 300; 0.5; 82 to 124 blocks | code (ask Claude) |
 | How much the open rings protect | `rinnegan/RinneBody.java` → `ONE_TAKES`, `BOTH_TAKE`, `MASTERED_TAKE` | Share of a blow that still reaches you | 0.7; 0.5; 0.3 | code (ask Claude) |
 | Stars | `rinnegan/RinneStar.java` → `crater`, `count` | How wide each hole is, when the second and third come | 25 to 45; at 30% and 62% | code (ask Claude) |
+
+### Real training (docs/WAVE_TRAINING.md, 0.66.0)
+
+| Wish | File and key | What the number means | Safe range | Apply |
+|---|---|---|---|---|
+| Training faster, or without getting tired | config `progression.trainingSpeed`, `progression.trainingTiredness` | × all of it; false = parts never tire | 0.1–10 | config |
+| An exercise: how fast, how heavy, what it trains | data `exercise/exercises.json` → `pace` (ticks a rep), `mult` (how much strength it finds), `body` (share of your own weight), `stamina`, `train`, `parts` | One line per exercise | pace 10–80 | rebuild |
+| A master's programme | data `exercise/programmes.json` → `days`, `a_day`, `sessions`, `wall`, `gift`, `train` | What each session asks at the start (it grows with your body and 3 % a day) | days 1–60 | rebuild |
+| Kilos for a strength | code `workout/Load.press` | 40 kg at 10, 360 at 30, 4 t at 100 | | code |
+| Perfect and easy | code `workout/Workouts` → `PERFECT` (2), `EASY` (0.25), `CAPACITY` (70), `REST` (200) | XP of a perfect rep, of easy mode; reps until a part is spent; ticks to catch your breath | | code |
+| Now, food, sleep | code `workout/Gains` → `NOW`, `FOOD`, `SLEEP` (a third each), `MEAL` (14) | When what you earned arrives; hunger points of a full meal | sum 1 | code |
+| Worn weights | code `workout/Weights` → `SLOW` (0.42), `SLOWEST` (0.65), `TEACH` (1.2), `TEACH_MAX` (1) | Speed lost and learning gained when they weigh what you press once | | code |
+| Walls | code `workout/Body` → `WALLS` (50, 100, 200, 400, 800), `SHOWS` (20, 34, 54, 85, 140) | Where a feat is needed; when muscle shows | | code |
+| Company, streak, your own yard | code `workout/Multipliers` → `STREAK` (0.2), `SHAPE` (0.1), `COMPANY` (0.2), `YARD` (0.15) | The most each adds | 0–1 | code |
+| Days in one scene | code `workout/Montage` → `DAYS` (3, 7, 30), `HUNGRY` (0.5), `FED` (0.7), `EATS` (4) | What the days are worth against doing them yourself, hungry or fed | | code |
+| A style's skill | code `combat/StyleSkill` → `DAMAGE` (0.3), `POSTURE` (0.25), `QUICK` (40), `QUICKER` (80), `RANKS` | What 100 in a style adds | 0–1 | code |
+| Dodging logs | code `workout/Posts` → `FIVE_LOGS` (40), `BLIND_LOGS` (150) | Good dodges until five logs, until the blindfold | | code |
+| Arm wrestling | code `workout/ArmWrestle` → `PUSH` (0.125), `BEAT` (18), `SURGE_BEAT` (9), `BETS`, `FAMOUS` (9) | How far a push goes; ticks a beat; one table in nine has somebody famous | | code |
+| Places in the wild | data `worldgen/structure_set/wild_training.json` → `spacing` (44), `separation` (20); code `workout/WildPlaces` → `UNDER_WATER` (0.5), `HEAVY` (0.45), `OLD` (0.2) | Chunks between them; what each adds | | data (new land) / code |
 
 ## Telling Claude what you changed
 
