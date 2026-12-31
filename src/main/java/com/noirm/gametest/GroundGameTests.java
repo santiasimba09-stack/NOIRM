@@ -145,9 +145,9 @@ public class GroundGameTests {
             int[] fresh = holes(level, mid);
             GroundMemory memory = GroundMemory.of(level);
             long now = level.getGameTime();
-            helper.assertTrue(level.getBlockState(mid.below(2)).is(Blocks.DIRT), "bare earth at the bottom");
+            helper.assertTrue(bare(level, mid.below(2)), "bare earth at the bottom");
             ages(level, mid, memory, now + 24000L * 2);
-            helper.assertTrue(level.getBlockState(mid.below(2)).is(Blocks.DIRT), "two days later too");
+            helper.assertTrue(bare(level, mid.below(2)), "two days later too");
             ages(level, mid, memory, now + 24000L * NoirmConfig.SCAR_GRASS_DAYS.get() + 10);
             helper.assertTrue(level.getBlockState(mid.below(2)).is(Blocks.GRASS_BLOCK), "then grass covers it");
             helper.assertTrue(holes(level, mid)[1] == fresh[1], "in the same shape");
@@ -159,6 +159,11 @@ public class GroundGameTests {
             clear(helper, mid);
         }
         helper.succeed();
+    }
+
+    /** Earth without grass: one block in six at the bottom of a crater is stony (Craters.crumble). */
+    private static boolean bare(ServerLevel level, BlockPos pos) {
+        return level.getBlockState(pos).is(Blocks.DIRT) || level.getBlockState(pos).is(Blocks.COARSE_DIRT);
     }
 
     private static void ages(ServerLevel level, BlockPos mid, GroundMemory memory, long when) {
