@@ -1,0 +1,9 @@
+{
+ "parent": "minecraft:item/generated",
+ "textures": {
+  "layer0": "noirm:item/wear/cape_fur_0",
+  "layer1": "noirm:item/wear/cape_fur_1",
+  "layer2": "noirm:item/wear/cape_fur_2",
+  "layer3": "noirm:item/wear/cape_fur_r"
+ }
+}

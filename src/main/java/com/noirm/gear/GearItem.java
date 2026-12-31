@@ -65,6 +65,19 @@ public class GearItem extends ArmorItem {
         return perkPower;
     }
 
+    /** Clothes go in the clothes places, real armour where Minecraft puts it. */
+    @Override
+    public net.minecraft.world.InteractionResultHolder<ItemStack> use(Level level, net.minecraft.world.entity.player.Player player, net.minecraft.world.InteractionHand hand) {
+        com.noirm.wear.WearSlot place = com.noirm.wear.Wearables.place(player.getItemInHand(hand));
+        return place != null && place.index() >= 0 ? com.noirm.wear.Wearables.putOn(player, hand) : super.use(level, player, hand);
+    }
+
+    @Override
+    public boolean canEquip(ItemStack stack, EquipmentSlot slot, Entity entity) {
+        com.noirm.wear.WearSlot place = com.noirm.wear.Wearables.place(stack);
+        return super.canEquip(stack, slot, entity) && !(entity instanceof net.minecraft.world.entity.player.Player && place != null && place.index() >= 0);
+    }
+
     @Override
     public String getArmorTexture(ItemStack stack, Entity entity, EquipmentSlot slot, String type) {
         int layer = slot == EquipmentSlot.LEGS ? 2 : 1;

@@ -80,7 +80,10 @@ public class HairLayer<T extends LivingEntity, M extends HumanoidModel<T>> exten
         if (!head.visible) {
             return;
         }
-        Cover cover = HairStyles.cover(entity.getItemBySlot(EquipmentSlot.HEAD));
+        net.minecraft.world.item.ItemStack hat = entity.getItemBySlot(EquipmentSlot.HEAD);
+        Cover cover = com.noirm.client.wear.WornBy.hides(entity, "hair") ? Cover.ALL : com.noirm.client.wear.WornBy.hides(entity, "crown") ? Cover.CROWN
+                : com.noirm.client.wear.WornBy.hides(entity, "squash") ? Cover.SQUASH : com.noirm.wear.Wearables.look(hat) != null || com.noirm.wear.Wearables.hidden(entity, EquipmentSlot.HEAD)
+                ? Cover.NONE : HairStyles.cover(hat);
         // a player's dye: the second colour and how it's used (NPCs have plain hair)
         int color = (int) (spec & 0xFFFFFF);
         int color2 = color;

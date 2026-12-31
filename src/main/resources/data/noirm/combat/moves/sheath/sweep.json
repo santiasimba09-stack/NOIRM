@@ -1,0 +1,6 @@
+{
+  "animation": "noirm:sheath_sweep",
+  "timing": { "windup": 4, "active": 3, "recovery": 6, "cancel_after": 3 },
+  "hit": { "damage": 5, "posture": 24, "range": 3.0, "arc": 160, "knockback": 0.3, "lift": 0.25, "lunge": 0.2, "hitstun": 14, "hitstop": 3, "shake": 0.5 },
+  "next": { "light": "noirm:sheath/finish", "heavy": "noirm:sheath/finish" }
+}

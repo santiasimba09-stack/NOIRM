@@ -71,6 +71,7 @@ public final class PerkEvents {
         data.setWillpower(data.getWillpower() + t.getOrDefault(Perk.START_WILLPOWER, 0f));
         data.setVitality(data.getVitality() + t.getOrDefault(Perk.START_VITALITY, 0f));
         data.setDurability(data.getDurability() + t.getOrDefault(Perk.START_DURABILITY, 0f));
+        data.skills().seed(data); // good blood shows in the arts beside it too
     }
 
     /** A brand-new character without the creator (gamerule off): roll talents now. */

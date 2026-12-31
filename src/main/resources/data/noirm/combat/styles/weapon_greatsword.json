@@ -4,7 +4,8 @@
     "heavy": "noirm:greatsword/cleave",
     "launcher": "noirm:greatsword/rising",
     "forward_light": "noirm:greatsword/charge",
-    "forward_heavy": "noirm:greatsword/charge",
+    "forward_heavy": "noirm:greatsword/drop",
+    "back_light": "noirm:greatsword/ram",
     "back_heavy": "noirm:greatsword/spin"
   },
   "npc_weight": 0,

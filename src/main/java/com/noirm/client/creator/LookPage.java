@@ -51,7 +51,7 @@ final class LookPage {
     /** With scissors a beard is hair too. */
     private List<Part> parts() {
         if (!screen.hairOnly()) {
-            return section.parts;
+            return screen.dressing() ? section.parts : section.parts.stream().filter(p -> !Parts.dresses(p)).toList();
         }
         List<Part> hair = new java.util.ArrayList<>(Section.HAIR.parts);
         Section.FACE.parts.stream().filter(p -> p.key().equals("beard")).forEach(hair::add);
@@ -291,12 +291,23 @@ final class LookPage {
         String shown = slot.key() + "/" + slot.option(option);
         StandIn you = movers.computeIfAbsent(shown, k -> StandIn.moving(screen.draft(), k));
         PlayerLook look = screen.draft().copy();
-        look.set(Slot.STANCE, 0).set(Slot.RUN, 0); // one skin for all of them
-        you.wear(look, screen.worn());
+        look.set(slot, option);
+        var things = Parts.dresses(slot) ? screen.wardrobe(look) : screen.worn();
+        look.set(Slot.STANCE, 0).set(Slot.RUN, 0).set(Slot.OUTFIT, 0).set(Slot.NECKLACE, 0); // one skin for all of them
+        you.wear(look, things);
         you.live(p.dt / 3f);
         p.g.flush();
         p.g.pose().pushPose();
         p.g.pose().translate(0, 0, 60);
+        if (slot == Slot.NECKLACE) { // from the chin to the belt
+            float scale = h * 0.95f;
+            p.g.enableScissor(x + 3, y + 3, x + w - 3, y + h - 3);
+            you.draw(p.g.pose(), p.g.bufferSource(), x + w * 0.5f, y + h * 0.42f + scale * 1.28f, scale, 14f, 0f, 0f);
+            p.g.flush();
+            p.g.disableScissor();
+            p.g.pose().popPose();
+            return;
+        }
         you.draw(p.g.pose(), p.g.bufferSource(), x + w * (slot == Slot.RUN ? 0.63f : 0.52f), y + h - 9, (h - 17) / (slot == Slot.RUN ? 2.15f : 1.95f), slot == Slot.RUN ? 58f : 30f, 0f, 0f);
         p.g.pose().popPose();
         p.g.flush();

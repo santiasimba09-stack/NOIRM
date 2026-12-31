@@ -24,6 +24,34 @@ import net.minecraftforge.fml.common.Mod;
  * the vanilla player renderer at draw time (the vanilla one is still used for first-person hands).
  */
 public class NoirmPlayerRenderer extends PlayerRenderer {
+    private com.noirm.client.wear.WearLayer<net.minecraft.client.player.AbstractClientPlayer, net.minecraft.client.model.PlayerModel<net.minecraft.client.player.AbstractClientPlayer>> wear;
+
+    /** The loose sleeves and gloves over arms drawn by themselves (first person): 1 the right, 2 the left, 3 both. */
+    public void sleeves(com.mojang.blaze3d.vertex.PoseStack stack, net.minecraft.client.renderer.MultiBufferSource buffers, int light,
+                        net.minecraft.client.player.AbstractClientPlayer player, int which) {
+        wear.sleeves(stack, buffers, light, player, which);
+    }
+
+    /** An empty hand in first person is drawn by Minecraft's own renderer: this puts the sleeve and glove over it, on an arm held the same way. */
+    @Mod.EventBusSubscriber(modid = Noirm.MOD_ID, value = Dist.CLIENT)
+    public static final class BareHandSleeve {
+        @SubscribeEvent(priority = EventPriority.LOWEST)
+        public static void sleeveOverHand(net.minecraftforge.client.event.RenderArmEvent event) {
+            NoirmPlayerRenderer renderer = Swap.rendererFor(event.getPlayer());
+            if (renderer == null || !(renderer.getModel() instanceof BendyModel<?> model)) {
+                return;
+            }
+            boolean right = event.getArm() == net.minecraft.world.entity.HumanoidArm.RIGHT;
+            net.minecraft.client.model.geom.ModelPart arm = right ? model.rightArm : model.leftArm, elbow = right ? model.rightForearm : model.leftForearm;
+            arm.setPos(right ? -5f : 5f, 2f, 0f);
+            arm.setRotation(0f, 0f, right ? 0.1f : -0.1f);
+            if (elbow != null) {
+                elbow.setRotation(0f, 0f, 0f);
+            }
+            renderer.sleeves(event.getPoseStack(), event.getMultiBufferSource(), event.getPackedLight(), event.getPlayer(), right ? 1 : 2);
+        }
+    }
+
     public NoirmPlayerRenderer(EntityRendererProvider.Context context, boolean slim) {
         super(context, slim);
         this.model = new BendyModel<>(slim);
@@ -40,13 +68,24 @@ public class NoirmPlayerRenderer extends PlayerRenderer {
                     super.render(stack, buffers, light, player, swing, amount, partial, age, yaw, pitch);
                 }
             }
+
+            @Override
+            protected void renderArmWithItem(net.minecraft.world.entity.LivingEntity who, net.minecraft.world.item.ItemStack item, net.minecraft.world.item.ItemDisplayContext how,
+                                             net.minecraft.world.entity.HumanoidArm arm, com.mojang.blaze3d.vertex.PoseStack stack, net.minecraft.client.renderer.MultiBufferSource buffers, int light) {
+                net.minecraft.world.item.ItemStack seen = arm == who.getMainArm() ? com.noirm.client.wear.Drawing.shown(who, item) : com.noirm.client.wear.Drawing.sealing(who) ? net.minecraft.world.item.ItemStack.EMPTY : item;
+                if (!com.noirm.client.wear.Drawing.hold(who, getParentModel(), seen, how, arm, stack, buffers, light, context.getItemInHandRenderer())) {
+                    super.renderArmWithItem(who, seen, how, arm, stack, buffers, light);
+                }
+            }
         });
         addLayer(new SharinganEyesLayer<>(this)); // the living face, and the eyes that glow in it
-        addLayer(new WeaponTrails.Layer<>(this)); // blade arcs through the air
         addLayer(new com.noirm.client.flow.StyleTrails.Layer<>(this)); // the flow styles' limb trails
         addLayer(new GoreMarksLayer<>(this)); // bruises, dirt, soot, cuts and blood
         addLayer(new GoreArmorLayer<>(this)); // and on worn clothes
         addLayer(new com.noirm.client.star.StarWearLayer<>(this)); // the star armour's hot rings, and its splinters (0.58.0)
+        wear = new com.noirm.client.wear.WearLayer<>(this);
+        addLayer(wear); // what stands off the body of the clothes (docs/WAVE_WARDROBE.md)
+        addLayer(new com.noirm.client.wear.CarryLayer<>(this)); // weapons on the back and hips
         addLayer(new DrapeLayer<>(this)); // capes, robe skirts, collars, hoods, hats in 3D (gear/Drapes)
         addLayer(new HairLayer<>(this)); // 3D hair from the look
         addLayer(new SageLayer<>(this)); // sage marks and eyes, the stone skin of petrification

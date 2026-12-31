@@ -65,6 +65,13 @@ public final class CombatRebuildGameTests {
             near(helper, move.timing().windup(), anim.strikeTick, name + "'s strike marker is " + id + "'s hit tick");
             helper.assertTrue(anim.strikeHold >= 1f, name + " holds its strike pose");
             helper.assertTrue(anim.snapWeight(anim.strikeTick) == 1f, name + " snaps into its strike (springs pinned)");
+            if (anim.sweeps) { // a weapon's cut goes through the hit: the springs stay off it from the strike to the end of the arc
+                for (float t = anim.strikeTick; t <= anim.strikeTick + anim.strikeHold; t += 0.5f) {
+                    helper.assertTrue(anim.snapWeight(t) == 1f, name + " follows its arc through the hit (tick " + t + ")");
+                }
+                checked[0]++;
+                continue;
+            }
             at.clear();
             held.clear();
             anim.sample(anim.strikeTick, at);
@@ -160,9 +167,9 @@ public final class CombatRebuildGameTests {
             // The redesign's flow styles keep their own pace (N3: jabs wind up in 3-5 ticks, breaks and finishers hold a
             // readable key pose): FlowGameTests.flowMovesFollowTheirWeight checks it.
             if (style.flow().isEmpty() && (style.playable() || sid.getPath().startsWith("weapon_"))) {
-                // Fists: a 2-tick wind-up, 8 ticks in all. Weapons: even the nodachi's sweep is under a second.
+                // Fists: a 2-tick wind-up, 8 ticks in all. Weapons: even the nodachi's sweep (heavier since 0.65.0) is under a second.
                 boolean fists = style.playable() && !style.isWeaponStyle(); // weapon styles (the styles wave) count as weapons
-                helper.assertTrue(fists ? light.timing().windup() <= 2 && light.totalTicks() <= 8 : light.totalTicks() <= 17,
+                helper.assertTrue(fists ? light.timing().windup() <= 2 && light.totalTicks() <= 8 : light.totalTicks() < 20,
                         sid + "'s light is quick: " + light.timing());
                 CombatMove h = CombatData.move(style.opener(AttackInput.HEAVY));
                 helper.assertTrue(h.totalTicks() > light.totalTicks(), sid + "'s heavy stays heavier than its light");

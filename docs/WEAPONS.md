@@ -87,7 +87,7 @@ _Code: `weapon/NinjaBlades` (the items), `NinjaBladeItem`, `BladeStats` (reads t
 **Damage, speed, reach, durability, moveset, trait and chakra flow are data:**
 `data/noirm/weapons/stats.json` (read when the game starts: a change needs a restart). Moves:
 `data/noirm/combat/moves/<moveset>/`. Both are written by `tools/weapongen/gen_moves.py`;
-animations by `tools/weapongen/gen_blade_anims.py` (timed to the moves). Try them: `/noirm kit arsenal`._
+animations by `tools/weapongen/swordplay.py` with `wield.py` (timed to the moves). Try them: `/noirm kit arsenal`._
 
 Seven weapons, picked so each **feels** different, not just bigger numbers: a very fast one
 (tantō), a strong clean one (katana), a slow crowd-clearer (nodachi), a two-armed blunt one
@@ -127,16 +127,9 @@ whatever nature you have; these two take one nature but hit harder with it.)
 - **Tantō + Lightning** (the White Fang's glowing blade): ×1.1 damage and a stab **in the back
   paralyses** (14-tick stun). 1.5 chakra a hit.
 
-Each glows with its own 64×64 layer (`nodachi_glow` flames, `yari_glow` wind, `tonfa_glow` glowing
-cracks in stone, `tanto_glow` white light). Tooltips are per blade: `tooltip.noirm.blade.flow.<id>`.
+The glow is drawn by the game over the solid blade (`client/WeaponGlow`). Tooltips are per blade: `tooltip.noirm.blade.flow.<id>`.
 
-**Long held models:** the yari (2.2 blocks), nodachi (1.55) and bō staff (1.75) are held at full
-length in first and third person. `tools/weapongen/gen_held.py` draws a straight 16×128 "held"
-texture for each (`textures/item/held/`, same shaders as the icons, plus a glow for the flows) and
-writes the item models: Forge's `separate_transforms` uses the long texture in the hands and the
-usual icon everywhere else (inventory, ground, frames). The hand transforms are computed so the grip
-sits where vanilla holds a sword's handle and the weapon points the same way, so every sword
-animation holds them right. Weapon trails match (spear 1.45, greatsword 1.25 blocks).
+**Solid models:** every weapon is a 3D model at its real length (`tools/weapongen/gen_3d.py`, `arms.py`; `models/item/3d/`), with the icon in the pack.
 
 **Ninjas:** about 1 ninja in 10 now holds one of these (tantō 3%, katana 2%, yari 2%, tonfa 1.5%,
 tekko-kagi 1%, tessen 0.8%; the nodachi 1.2%, wanderers only). They fight with the blade's
@@ -169,7 +162,21 @@ style comes back when you put it away). The weapon's stance replaces the style's
 
 Shuriken, senbon and the fūma always throw on right click, in combat mode too.
 
+Since 0.65.0 there are more: **scythe**, **chain** (kusarigama), **sai**, **great fan**, **hammer**, **Sharkskin** and **two blades at once** (one in each hand; a katana
+needs strength 40 for it, a great blade 110). Every weapon hangs on back or hip and is drawn from there (key ` : draw or put away). Attacking while you draw is a cut of its own.
+
+## Tools of the wardrobe wave (v0.65)
+
+- **Chakra metal** (deep underground; ANBU and black dealers sell it): blades of it can be filled slowly with chakra (hold Caps Lock) and bite deeper.
+- **The smith:** hammer in hand at an anvil. The better your timing, the better the blade; five steps, a mark and a name of your own.
+- **Traps:** ninja wire from block to block (nine at most), bare or with a bell, spikes or a tag. Rogues lay them round their places too.
+- **Smoke and flash bombs, war bow, folding fuma shuriken, weapon scrolls** (throw a whole scroll's worth), and rare **guns** that hardly work on a ninja.
+- **Coatings** on a blade: numbing, weakening or fire. **Famous weapons** have one great move each: tap the chakra key.
+- **Chakra gloves:** bare fists that bite like half a katana, for a little chakra. At the weaponsmith for jonin.
+
 ## Ninjas
+
+- Hostile groups have trip wires round their place about a third of the time (`traps.chance`).
 
 - When a ninja first joins its clan: 22% hold a kunai, 8% a ninjatō, 6% a staff, 2% chakra
   blades; 40% keep throwables in the off hand (mostly shuriken or kunai, some senbon, rarely a

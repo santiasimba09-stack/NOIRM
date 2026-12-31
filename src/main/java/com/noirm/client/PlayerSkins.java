@@ -4,12 +4,14 @@ import com.noirm.Noirm;
 import com.noirm.creator.LookLayers;
 import com.noirm.creator.PlayerLook;
 import com.noirm.player.ShinobiCapability;
+import com.noirm.wear.Worn;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
 
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
@@ -54,7 +56,7 @@ public final class PlayerSkins {
     /** The skin to draw instead of the account skin, or null to keep the account skin. */
     public static ResourceLocation override(AbstractClientPlayer player) {
         PlayerLook look = lookFor(player);
-        return look == null ? null : texture(look);
+        return look == null ? null : texture(look, com.noirm.client.wear.WornBy.of(player));
     }
 
     /** How tall to draw this player (the draft's height on the creation screen). */
@@ -64,17 +66,31 @@ public final class PlayerSkins {
     }
 
     public static ResourceLocation texture(PlayerLook look) {
-        LiveSkin skin = skin(look);
+        return texture(look, List.of());
+    }
+
+    static ResourceLocation texture(PlayerLook look, List<Worn> clothes) {
+        LiveSkin skin = skin(look, clothes);
         return skin == null ? NinjaSkins.FALLBACK : skin.texture;
     }
 
-    /** The painted skin of a look, or null if it can't be painted. */
     static LiveSkin skin(PlayerLook look) {
-        String key = look.key();
+        return skin(look, List.of());
+    }
+
+    /** The painted skin of a look with clothes on, or null if it can't be painted. */
+    static LiveSkin skin(PlayerLook look, List<Worn> clothes) {
+        StringBuilder all = new StringBuilder(look.key());
+        for (Worn worn : clothes) {
+            if (!worn.garment().skin().isEmpty()) {
+                all.append('|').append(worn.key()).append('@').append(Math.round(worn.length() * 100));
+            }
+        }
+        String key = all.toString();
         Optional<LiveSkin> found = SKINS.get(key);
         if (found == null) {
             try {
-                found = Optional.of(new LiveSkin(Noirm.id("dynamic/player_look_" + counter++), SkinComposer.paint(LookLayers.portrait(look))));
+                found = Optional.of(new LiveSkin(Noirm.id("dynamic/player_look_" + counter++), SkinComposer.paint(LookLayers.portrait(look).dress(clothes, com.noirm.client.wear.WearTextures::crestOnSkin))));
             } catch (Exception e) {
                 Noirm.LOGGER.warn("Could not paint the player skin {}", key, e);
                 found = Optional.empty();

@@ -22,6 +22,7 @@ public final class ArtsScreens {
     public static final int TAB_TREE = 1;
     public static final int TAB_TRAINING = 2;
     public static final int TAB_WORKSHOP = 3;
+    public static final int TAB_STATS = 4;
 
     private ArtsScreens() {}
 
@@ -30,7 +31,8 @@ public final class ArtsScreens {
         return new String[]{Component.translatable("screen.noirm.jutsu.tab.jutsu").getString(),
                 Component.translatable("screen.noirm.jutsu.tab.tree").getString(),
                 Component.translatable("screen.noirm.jutsu.tab.training").getString(),
-                Component.translatable("screen.noirm.jutsu.tab.workshop").getString()};
+                Component.translatable("screen.noirm.jutsu.tab.workshop").getString(),
+                Component.translatable("screen.noirm.jutsu.tab.stats").getString()};
     }
 
     /** Opens the screen for a tab. */
@@ -39,6 +41,7 @@ public final class ArtsScreens {
         switch (tab) {
             case TAB_TRAINING -> mc.setScreen(new TrainingScreen());
             case TAB_WORKSHOP -> mc.setScreen(new WorkshopScreen());
+            case TAB_STATS -> mc.setScreen(new StatsScreen());
             default -> mc.setScreen(new JutsuScreen(tab));
         }
     }

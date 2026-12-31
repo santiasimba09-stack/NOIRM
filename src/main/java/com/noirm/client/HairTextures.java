@@ -81,9 +81,10 @@ public final class HairTextures {
                     continue;
                 }
                 int c = tall || k >= 5 ? one[k] : mix(one[k], two[k], amount(pattern, (along[i] & 255) / 255f, (across[i] & 255) / 255f));
-                image.setPixelRGBA(x, y, abgr(c));
+                float strand = k < 5 ? strand(x, across[i] & 255, along[i] & 255) : 1f;
+                image.setPixelRGBA(x, y, abgr(times(c, strand)));
                 if (tall) {
-                    image.setPixelRGBA(x, y + height, abgr(two[k]));
+                    image.setPixelRGBA(x, y + height, abgr(times(two[k], strand)));
                 }
             }
         }
@@ -91,6 +92,30 @@ public final class HairTextures {
         Minecraft.getInstance().getTextureManager().register(id, new DynamicTexture(image));
         TEXTURES.put(key, id);
         return id;
+    }
+
+    /** Single strands along a lock, lighter and darker, some of them broken off: so it is hair and not something moulded. */
+    private static float strand(int x, int across, int along) {
+        float a = noise(x * 1.9f + 7f, along * 0.012f), b = noise(x * 0.63f + 90f, along * 0.03f), c = noise(across * 0.05f + 300f, along * 0.045f);
+        return 1f + (a - 0.5f) * 0.34f + (b - 0.5f) * 0.26f + (c - 0.5f) * 0.18f;
+    }
+
+    /** Smooth along y only, 0 to 1. */
+    private static float noise(float x, float y) {
+        int i = (int) Math.floor(x), j = (int) Math.floor(y);
+        float t = y - j;
+        t = t * t * (3f - 2f * t);
+        return hash(i, j) * (1f - t) + hash(i, j + 1) * t;
+    }
+
+    private static float hash(int i, int j) {
+        int h = i * 374761393 + j * 668265263;
+        h = (h ^ h >>> 13) * 1274126177;
+        return ((h ^ h >>> 16) & 0xFFFF) / 65535f;
+    }
+
+    private static int times(int rgb, float k) {
+        return Math.min(255, (int) ((rgb >> 16 & 255) * k)) << 16 | Math.min(255, (int) ((rgb >> 8 & 255) * k)) << 8 | Math.min(255, (int) ((rgb & 255) * k));
     }
 
     /** NativeImage is ABGR. */

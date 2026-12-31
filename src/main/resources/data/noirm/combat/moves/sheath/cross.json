@@ -1,0 +1,6 @@
+{
+  "animation": "noirm:sheath_cross",
+  "timing": { "windup": 3, "active": 2, "recovery": 5, "cancel_after": 2 },
+  "hit": { "damage": 6.5, "posture": 18, "range": 3.0, "arc": 130, "knockback": 0.3, "lunge": 0.3, "hitstun": 9, "hitstop": 3, "shake": 0.45 },
+  "next": { "light": "noirm:sheath/sweep", "heavy": "noirm:sheath/finish" }
+}

@@ -1,0 +1,6 @@
+{
+  "animation": "noirm:sai_spin",
+  "timing": { "windup": 4, "active": 4, "recovery": 8, "cancel_after": 5 },
+  "hit": { "damage": 6, "posture": 20, "range": 2.7, "arc": 360, "knockback": 0.8, "lunge": 0.4, "hitstun": 12, "hitstop": 4, "shake": 0.5, "ender": "splat" },
+  "next": { "light": "noirm:sai/poke" }
+}

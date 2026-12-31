@@ -35,11 +35,13 @@ public final class Noirm {
         com.noirm.aburame.AburameRegistry.register(modBus); // the Aburame: swarms, hives, jars, wild insects (docs/ABURAME.md)
         NoirmItems.register(modBus);
         com.noirm.gear.NoirmGear.register(modBus);
+        com.noirm.wear.WearItems.register(modBus);
         com.noirm.weapon.NinjaWeapons.register(modBus);
         com.noirm.weapon.SpecialWeapons.register(modBus);
         com.noirm.weapon.MistBlades.register(modBus); // the Seven Swordsmen's blades (docs/WAVE_UNIQUE.md)
         com.noirm.living.LivingItems.register(modBus); // clan relics and heirlooms (docs/WAVE_UNIQUE.md)
         com.noirm.weapon.NinjaBlades.register(modBus);
+        com.noirm.weapon.WardrobeArms.register(modBus);
         com.noirm.star.StarMetal.register(modBus); // star metal: the heart of a fallen star, and what is forged from it (docs/WAVE_RINNEGAN_2.md)
         com.noirm.nature.NatureItems.register(modBus); // chakra paper, nature and jutsu scrolls (+ their chest loot)
         com.noirm.combat.StyleItems.register(modBus); // the style scroll (fighting styles found as loot)

@@ -9,7 +9,7 @@ That is the whole look of this metal: blue-black, crossed with pale bands, and r
 Writes, all of them HD (64x64) with a second layer that shines in the dark (``<name>_glow``):
 * the item icons (raw metal, ingot, two swords, four tools, four pieces of armour) and their models;
 * the two blocks (the heart of a star, the forged block), their models and block states;
-* the held textures and models of the long sword (as gen_held.py does for the nodachi).
+(The two swords in the hand are solid models: gen_3d.py; here only their icons.)
 The worn armour is painted by tools/gear/star_wear.py.
 """
 import json
@@ -19,7 +19,6 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import gen_weapons as gw  # noqa: E402
-import gen_held as gh  # noqa: E402
 from PIL import Image  # noqa: E402
 
 ASSETS = "src/main/resources/assets/noirm"
@@ -207,25 +206,6 @@ def nodachi(glow=False):
         (0.44, 0.88, 1.35, 1.2, star_blade(436)),
         (0.88, 1.00, 1.2, 0.0, star_blade(436)),
     ], curve=-0.4, curve_from=0.42)
-    gw.outline(cv)
-    return cv
-
-
-def held_nodachi(glow=False):
-    cv = gh.canvas()
-    if glow:
-        gw.along(cv, gh.START, gh.END, [(0.355, 0.56, 1.25, 1.2, rings_on(2.0, gh.START[1] + (gh.END[1] - gh.START[1]) * 0.33, 1.5, 0.16, 1.7, lambda c: -0.66 < c.n < 0.9))], curve=-0.35, curve_from=0.36)
-        gw.along(cv, gh.START, gh.END, [(0.35, 0.985, 1.25, 0.8, groove(0.02, 0.2, 0.95))], curve=-0.35, curve_from=0.36)
-        return cv
-    gw.along(cv, gh.START, gh.END, [
-        (0.00, 0.025, 0.95, 0.95, star_metal(441)),
-        (0.025, 0.28, 0.82, 0.82, gw.wrap_diamond(CORD, SKIN, 442, 1.25)),
-        (0.28, 0.30, 0.95, 0.95, gw.metal(gw.BRASS, 443)),
-        (0.30, 0.325, 1.95, 1.95, star_metal(444)),
-        (0.325, 0.35, 1.15, 1.15, gw.metal(gw.BRASS, 445)),
-        (0.35, 0.92, 1.25, 1.1, star_blade(446)),
-        (0.92, 1.00, 1.1, 0.0, star_blade(446)),
-    ], curve=-0.35, curve_from=0.36)
     gw.outline(cv)
     return cv
 
@@ -472,9 +452,10 @@ def main():
         gw.configure(4)
         images[name] = draw().image()
         images[name + "_glow"] = draw(True).image()
-        for n in (name, name + "_glow"):
+        solid = os.path.exists(f"{ASSETS}/models/item/3d/{name}.obj")
+        for n in (name,) if solid else (name, name + "_glow"):
             images[n].save(f"{ASSETS}/textures/item/{n}.png")
-        if name != "star_nodachi":
+        if not solid:
             write(f"{ASSETS}/models/item/{name}.json", {
                 "parent": "minecraft:item/handheld" if name in IN_HAND else "minecraft:item/generated", "loader": "forge:item_layers",
                 "textures": {"layer0": f"noirm:item/{name}", "layer1": f"noirm:item/{name}_glow"},
@@ -496,12 +477,6 @@ def main():
                  "faces": {f: {"texture": "#hot", "cullface": f, "forge_data": {"block_light": 15, "sky_light": 15}} for f in faces}}]})
         write(f"{ASSETS}/blockstates/{name}.json", {"variants": {"": {"model": f"noirm:block/{name}"}}})
         write(f"{ASSETS}/models/item/{name}.json", {"parent": f"noirm:block/{name}"})
-    held = held_nodachi().image()
-    held.save(f"{ASSETS}/textures/item/held/star_nodachi.png")
-    lit = held_nodachi(True).image()
-    lit.save(f"{ASSETS}/textures/item/held/star_nodachi_glow.png")
-    _, length, grip, _ = gh.HELD["nodachi"]
-    write(f"{ASSETS}/models/item/star_nodachi.json", gh.model("star_nodachi", length, grip, True))
     if "--preview" in sys.argv:
         out = sys.argv[sys.argv.index("--preview") + 1]
         names = list(ITEMS) + list(BLOCKS)
@@ -513,11 +488,8 @@ def main():
             sheet.alpha_composite(both.resize((256, 256), Image.NEAREST), (ox, oy))
             sheet.alpha_composite(both.resize((32, 32), Image.BOX), (ox, oy + 262))
             sheet.alpha_composite(both.resize((16, 16), Image.BOX), (ox + 40, oy + 262))
-        h = held.copy()
-        h.alpha_composite(lit)
-        sheet.alpha_composite(h.resize((h.width * 2, h.height * 2), Image.NEAREST), (100, 270))
         sheet.save(out)
-    print("star metal:", len(images) + 2, "textures")
+    print("star metal:", len(images), "textures")
 
 
 if __name__ == "__main__":

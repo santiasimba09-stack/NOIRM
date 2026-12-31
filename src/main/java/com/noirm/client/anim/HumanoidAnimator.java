@@ -78,6 +78,8 @@ public final class HumanoidAnimator {
             {5.5f, 0.55f, 1.5f},  // left arm
             {6.5f, 0.75f, 1.0f},  // right leg
             {6.5f, 0.75f, 1.0f},  // left leg
+            {9.0f, 0.9f, 1.0f},   // what the right hand holds
+            {9.0f, 0.9f, 1.0f},   // what the left hand holds
     };
 
     private static final Map<LivingEntity, State> STATES = com.noirm.data.BodyMaps.weak();
@@ -123,6 +125,13 @@ public final class HumanoidAnimator {
         PlayerAction old = PLAYER_ACTIONS.get(entityId);
         PLAYER_ACTIONS.put(entityId, new PlayerAction(old == null ? 1 : old.seq + 1, animation.toString(), Math.max(1, ticks), gameTime,
                 Math.max(0, blendTicks)));
+    }
+
+    /** Something this client shows by itself: a weapon drawn or put away ({@code client/wear/Drawing}). */
+    public static void playHere(LivingEntity entity, ResourceLocation animation, int ticks) {
+        PlayerAction old = PLAYER_ACTIONS.get(entity.getId());
+        PLAYER_ACTIONS.put(entity.getId(), new PlayerAction(old == null ? 1 : old.seq + 1, animation.toString(), ticks, entity.level().getGameTime(),
+                entity instanceof SparringNinja ninja ? -1 - ninja.animationSeq() : 0));
     }
 
     /** A hit landed: the animation of {@code entity} holds still for {@code ticks} (hit-stop). */
@@ -276,6 +285,22 @@ public final class HumanoidAnimator {
         }
     }
 
+    /** How much the weapon in the hand is simply being carried about (0: a stance, a blow, a run). */
+    public static float loose(LivingEntity entity) {
+        State state = STATES.get(entity);
+        return state == null ? 0f : state.loose;
+    }
+
+    /** How the thing in a hand is turned about its grip by the pose being drawn (radians, ZYX), or null when no pose says so. */
+    public static float[] wrist(LivingEntity entity, boolean right) {
+        SkeletonPose parts = lastParts(entity);
+        Bone bone = right ? Bone.RIGHT_ITEM : Bone.LEFT_ITEM;
+        if (parts == null || !parts.isSet(bone, SkeletonPose.RX)) {
+            return null;
+        }
+        return new float[] {parts.get(bone, SkeletonPose.RX), parts.get(bone, SkeletonPose.RY), parts.get(bone, SkeletonPose.RZ)};
+    }
+
     /** How strongly the stance is held (0 = not fighting). */
     public static float stanceWeight(LivingEntity entity) {
         State state = STATES.get(entity);
@@ -358,6 +383,8 @@ public final class HumanoidAnimator {
         float guardDownAt = Float.NEGATIVE_INFINITY;
         float staggerWeight;
         float downedWeight;
+        /** A weapon carried, not used: 0 to 1, and when that last moved. */
+        float loose, looseAt;
         /** Closed points (dojutsu/Tenketsu): the arms hang, and the last one brings the body to its knees. */
         float hangWeight, kneelWeight, clutchWeight;
         float carriedWeight;
@@ -525,10 +552,15 @@ public final class HumanoidAnimator {
             // The server's pick for the sub-stance first; else the weapon's or the style's own stance.
             ResourceLocation stance = ninja.syncedStance().isEmpty() ? null : ResourceLocation.tryParse(ninja.syncedStance());
             if (stance == null || NpcAnimations.get(stance) == null) {
-                stance = WeaponStances.stanceFor(ninja.getMainHandItem());
+                stance = WeaponStances.stanceFor(ninja);
             }
             if (stance == null) {
                 stance = styleStance(ninja.syncedStyle());
+            }
+            PlayerAction own = PLAYER_ACTIONS.get(ninja.getId()); // a weapon drawn or put away: only this client's business, until the server's next move
+            if (own != null && own.blendTicks == -1 - ninja.animationSeq()) {
+                return new Inputs(own.seq * 100_000 + ninja.animationSeq(), own.id, own.ticks, stance, ninja.isFighting(), false, false, ninja.ninjaPose(),
+                        Math.max(1, ninja.syncedStanceSwitch()));
             }
             return new Inputs(ninja.animationSeq(), ninja.animationId(), ninja.animationTicks(), stance, ninja.isFighting(),
                     ninja.ninjaPose() == SparringNinja.Pose.GUARD, ninja.ninjaPose() == SparringNinja.Pose.STAGGER, ninja.ninjaPose(),
@@ -543,7 +575,7 @@ public final class HumanoidAnimator {
             if (fighting) {
                 stance = local ? com.noirm.client.ClientPlayerState.stance() : null; // the server's sub-stance pick
                 if (stance == null || NpcAnimations.get(stance) == null) {
-                    stance = WeaponStances.stanceFor(player.getMainHandItem());
+                    stance = WeaponStances.stanceFor(player);
                 }
                 if (stance == null) {
                     stance = styleStance(local ? com.noirm.client.ClientPlayerState.style() : "");
@@ -690,7 +722,7 @@ public final class HumanoidAnimator {
                 }
             }
             state.stanceUpper.clear();
-            for (Bone bone : new Bone[]{Bone.TORSO, Bone.HEAD, Bone.RIGHT_ARM, Bone.LEFT_ARM}) {
+            for (Bone bone : new Bone[]{Bone.TORSO, Bone.HEAD, Bone.RIGHT_ARM, Bone.LEFT_ARM, Bone.RIGHT_ITEM, Bone.LEFT_ITEM}) {
                 for (int c = 0; c < SkeletonPose.CHANNELS; c++) {
                     if (state.stancePose.isSet(bone, c)) {
                         state.stanceUpper.set(bone, c, state.stancePose.get(bone, c));
@@ -886,6 +918,23 @@ public final class HumanoidAnimator {
         float land = landingKnees(state, time);
         if (land > 0f) {
             kneel(pose, land);
+        }
+        // A weapon at rest: a great one lies on the shoulder, a long shaft stands upright; the rest hang from the arm (Drawing turns their tips down).
+        com.noirm.wear.Carry.Way held = armsFree ? com.noirm.wear.Carry.way(com.noirm.client.wear.Drawing.shown(entity, entity.getMainHandItem())) : null;
+        boolean loose = held != null && state.stanceWeight <= 0f && state.currentWeight <= 0f && state.runWeight < 0.5f && state.downedWeight <= 0f;
+        state.loose = approach(state.loose, loose ? 1f : 0f, 0.12f * Mth.clamp(time - state.looseAt, 0f, 3f));
+        state.looseAt = time;
+        if (held != null && held.big() && state.loose > 0f) {
+            boolean pole = held.butt() > 0.8f, right = entity.getMainArm() == net.minecraft.world.entity.HumanoidArm.RIGHT;
+            Bone arm = right ? Bone.RIGHT_ARM : Bone.LEFT_ARM;
+            float sway = Mth.cos(limbSwing * 0.6662f) * Math.min(1f, limbAmount) * 0.07f + Mth.sin(time * 0.06f) * 0.015f, k = Mth.sin(state.loose * Mth.HALF_PI);
+            SkeletonPose rest = state.scratch;
+            rest.clear();
+            rest.set(arm, SkeletonPose.RX, (pole ? -0.15f : -0.62f) + sway);
+            rest.set(arm, SkeletonPose.RY, 0f);
+            rest.set(arm, SkeletonPose.RZ, (right ? 1f : -1f) * (pole ? 0.2f : 0.1f));
+            rest.set(arm, SkeletonPose.BEND, (pole ? 1.42f : 2.02f) - sway * 0.5f);
+            pose.blend(rest, k);
         }
         // Stance: the upper body always; the legs only while standing still.
         if (state.stance != null && state.stanceWeight > 0f) {

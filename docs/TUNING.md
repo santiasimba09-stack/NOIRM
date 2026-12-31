@@ -164,6 +164,13 @@ Ranges are "safe" in the sense that nothing breaks; outside them, things still w
 | The Hero Hunt is harder or easier | `com.noirm.combat.HeroHunt` → `WAVE_SIZE` (1, 2, 3), `WAVE_STRENGTH` (0.85, 0.9, 1.0), `MIN_STAT` 12, `WAVE_GAP` 60, `ESCAPE_RANGE` 64, `TIMEOUT` 6 min, `RYO` 300, `REWARD_COOLDOWN` 24000, `START_COOLDOWN` 6000 | Heroes per wave; their stats as a share of yours; the floor for a new character; ticks between waves; blocks you may run; time limit; ryo for clearing it (× config `progression.ryoRewards`); ticks before another win pays; ticks before you may call another hunt without cheats | strength 0.6–1.3; size 1–5 | code (rebuild) |
 | Garou's spar and his lesson | `data/noirm/masters/garou.json` → `test`, `stats`, the lesson `way_of_the_monster` → `trial` | The spar (clean hits, posture breaks, seconds); his stats at full strength; the lesson's trial (one cleared Hero Hunt) | as for other masters | data + `/reload` |
 | Enemies read your patterns faster or forget slower | `PatternMemory` constants: `READ_AT` 3, `DECAY_PER_SECOND` 0.92, `ADAPT` per class, `READ_REACT_BONUS` 0.6 | Repeats to be read (÷ adapt rate); share kept per second | READ_AT 2–6; decay 0.85–0.97 | code (rebuild) |
+| How deep steel bites | `weapon/WeaponFeel.java` → `EDGE` (0.21), `EDGE_LEGEND` (0.55), `EDGE_HEALTH` (800) | The share of a same-level ninja's health that one clean katana blow takes (0.21 = about five blows); how much of that a famous legend feels; health above this is not counted | 0.1–0.35; 0.3–1 | code (rebuild) |
+| Chakra gloves | `weapon/WeaponFeel.java` → `EDGE_GLOVES` (0.5), `GLOVES_COST` (0.004) | How much of a katana's bite a bare fist gets in them; the share of all your chakra each blow takes | 0.2–1; 0–0.02 | code (rebuild) |
+| Where the pieces with a story come from | `data/noirm/wear/special.json` → `from`, `gives` | Which creature, chests or master has each, how often (`chance`, 1 = always), and what it does while worn | 0.01–1 | code (rebuild) |
+| Rogues' trip wires | `data/noirm/living/tuning.json` → `traps.chance` | How often a hostile group has wires round its place (0 = never) | 0–1 | data pack, `/reload` |
+| Twisting a weapon out of a hand | `weapon/Disarm.java` → `SAI` (0.22), `PARRY` (0.03), `BROKEN` (0.1) | The chance on a parry with prongs, on any parry, and when a guard breaks | 0–0.5 | code (rebuild) |
+| The first clothes in the creator | `data/noirm/wear/first_clothes.json` | What each choice puts on you | any garment | code (rebuild) |
+| What villagers wear | `data/noirm/wear/folk.json` | Clothes by village and trade | any garment | code (rebuild) |
 
 ### The world
 

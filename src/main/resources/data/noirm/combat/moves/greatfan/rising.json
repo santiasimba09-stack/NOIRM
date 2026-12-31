@@ -1,0 +1,7 @@
+{
+  "animation": "noirm:greatfan_rising",
+  "timing": { "windup": 6, "active": 3, "recovery": 9, "cancel_after": 5 },
+  "hit": { "damage": 5.5, "posture": 18, "range": 3.6, "arc": 110, "knockback": 0.2, "lift": 1.0, "hitstun": 22, "hitstop": 4, "shake": 0.7, "ender": "launch" },
+  "next": { "light": "noirm:greatfan/sweep" },
+  "effects": { "armour": 0.25 }
+}

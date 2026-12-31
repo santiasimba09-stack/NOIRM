@@ -34,11 +34,16 @@ public final class Throwing {
         ThrowStats stats = item.stats();
         boolean creative = player.getAbilities().instabuild;
         int count = fan ? Math.min(FAN_COUNT, creative ? FAN_COUNT : stack.getCount()) : 1;
+        boolean wired = count == 1 && NinjaWire.ties(player, stats);
         for (int i = 0; i < count; i++) {
             float yaw = player.getYRot() + (i - (count - 1) / 2f) * FAN_SPREAD;
             ThrownWeapon weapon = ThrownWeapon.thrownBy(player, stack);
             weapon.shootFromRotation(player, player.getXRot(), yaw, 0f, stats.speed(), 1f);
+            weapon.setWired(wired);
             player.level().addFreshEntity(weapon);
+        }
+        if (stats == ThrowStats.FUMA_SHURIKEN && player.isShiftKeyDown()) {
+            shadowed(player, stack, stats);
         }
         if (!creative) {
             stack.shrink(count);
@@ -47,6 +52,21 @@ public final class Throwing {
         player.awardStat(Stats.ITEM_USED.get(item));
         effects(player, stats);
         return count;
+    }
+
+    /** Thrown low out of a crouch, a second one flies in the first one's shadow. */
+    public static final float SHADOW_CHAKRA = 12f;
+
+    private static void shadowed(Player player, ItemStack stack, ThrowStats stats) {
+        if (!player.getAbilities().instabuild
+                && !com.noirm.player.ShinobiCapability.get(player).map(d -> d.tryConsumeChakra(SHADOW_CHAKRA)).orElse(false)) {
+            return;
+        }
+        ThrownWeapon second = ThrownWeapon.thrownBy(player, stack);
+        second.setPos(second.getX(), second.getY() - 0.85, second.getZ());
+        second.shootFromRotation(player, player.getXRot() - 1.5f, player.getYRot(), 0f, stats.speed() * 0.92f, 0.5f);
+        second.noPickup();
+        player.level().addFreshEntity(second);
     }
 
     /**
@@ -71,7 +91,13 @@ public final class Throwing {
                 first = weapon;
             }
         }
-        effects(thrower, stats);
+        if (stats == ThrowStats.BULLET) {
+            GunItem.effects(thrower, thrower.getEyePosition().add(thrower.getLookAngle().scale(1.3)), thrower.getLookAngle());
+        } else if (stats == ThrowStats.WAR_ARROW) {
+            thrower.level().playSound(null, thrower.getX(), thrower.getEyeY(), thrower.getZ(), com.noirm.sound.NoirmSounds.WEAPON_BOW.get(), thrower.getSoundSource(), 1f, 1f);
+        } else {
+            effects(thrower, stats);
+        }
         return first;
     }
 

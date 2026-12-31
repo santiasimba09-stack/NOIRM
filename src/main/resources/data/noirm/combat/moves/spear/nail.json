@@ -1,0 +1,5 @@
+{
+  "animation": "noirm:spear_nail",
+  "timing": { "windup": 8, "active": 2, "recovery": 11, "cancel_after": 6 },
+  "hit": { "damage": 9, "posture": 30, "range": 4.4, "arc": 45, "knockback": 0.3, "lunge": 0.7, "hitstun": 20, "hitstop": 5, "shake": 0.8, "pierce": 0.3, "ender": "knockdown", "guard_break": true }
+}

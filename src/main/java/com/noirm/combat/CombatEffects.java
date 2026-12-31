@@ -125,8 +125,9 @@ public final class CombatEffects {
             level.sendParticles(new net.minecraft.core.particles.BlockParticleOption(ParticleTypes.BLOCK, ground),
                     target.getX(), target.getY() + 0.1, target.getZ(), Math.round(8 * amount), 0.35, 0.05, 0.35, 0.15);
         }
-        if (com.noirm.gore.Gore.BLOOD_SHOWN && com.noirm.gore.Gore.enabled(level) && com.noirm.gore.Gore.marksOn(target)) {
-            int drops = Math.round(4 * amount * com.noirm.gore.Gore.intensity());
+        if (com.noirm.gore.Gore.BLOOD_SHOWN && com.noirm.gore.Gore.enabled(level) && com.noirm.gore.Gore.marksOn(target)
+                && com.noirm.gore.Gore.mark(target, com.noirm.gore.Gore.Mark.BLOOD) > 0.02f) {
+            int drops = Math.round(2 * amount * com.noirm.gore.Gore.intensity());
             if (drops > 0) {
                 level.sendParticles(com.noirm.gore.GoreParticles.BLOOD_DROP.get(), target.getX(), target.getY() + target.getBbHeight() * 0.62,
                         target.getZ(), drops, 0.15, 0.12, 0.15, 0.2);
@@ -135,6 +136,9 @@ public final class CombatEffects {
     }
 
     static void swing(LivingEntity entity, CombatMove move) {
+        if (com.noirm.weapon.WeaponFeel.swing(entity, move)) {
+            return;
+        }
         sound(entity, move.hit().isHeavy() ? NoirmSounds.SWING_HEAVY.get() : NoirmSounds.SWING_LIGHT.get(), 0.7f, 1f);
     }
 
@@ -159,6 +163,11 @@ public final class CombatEffects {
             if (palm % 2 == 0) {
                 com.noirm.vfx.Vfx.hit(target.level(), chest, com.noirm.vfx.Vfx.HIT, false);
             }
+        } else if (!guarded && com.noirm.weapon.WeaponFeel.landed(attacker, target, move, chest)) {
+            sound(target, NoirmSounds.HIT_LIGHT.get(), 0.4f, 0.8f); // the body under the edge
+            if (hit.isHeavy()) {
+                heavyImpact(target, com.noirm.weapon.WeaponFeel.great(attacker) ? 1.8f : 1f);
+            }
         } else if (!guarded) {
             sound(target, hit.isHeavy() ? NoirmSounds.HIT_HEAVY.get() : NoirmSounds.HIT_LIGHT.get(), 1f, 1f);
             com.noirm.vfx.Vfx.hit(target.level(), chest, com.noirm.vfx.Vfx.HIT, hit.isHeavy());
@@ -170,7 +179,8 @@ public final class CombatEffects {
         } else {
             com.noirm.vfx.Vfx.burst(target.level(), com.noirm.vfx.Vfx.spark(0x9AC8FF, 0.15f, 6), chest, 5, 0.1, 0.25);
         }
-        float shake = (guarded ? hit.shake() * 0.4f : hit.shake()) * (palm > 0 ? 0.5f : 1f);
+        float shake = (guarded ? hit.shake() * 0.4f : hit.shake()) * (palm > 0 ? 0.5f : 1f)
+                * (com.noirm.weapon.WeaponFeel.great(attacker) ? com.noirm.weapon.WeaponFeel.GREAT_SHAKE : 1f);
         if (attacker instanceof ServerPlayer player) {
             NoirmNetwork.sendToPlayer(player, new Feedback(Feedback.Kind.HIT_DEALT, shake * 0.6f,
                     target.getId(), targetState.posture(), targetState.maxPosture()));
@@ -195,11 +205,6 @@ public final class CombatEffects {
                     com.noirm.vfx.Vfx.one(level, com.noirm.vfx.Vfx.spark(0xFFFFFF, 0.12f, 5), chest.subtract(dir.scale(i * 0.45)), dir.scale(0.4));
                 }
             }
-            case "weapon_kunai", "weapon_sword", "weapon_tanto", "weapon_katana", "weapon_greatsword", "weapon_spear", "weapon_claws" -> {
-                sound(target, NoirmSounds.WEAPON_IMPACT.get(), 0.6f, heavy ? 0.9f : 1.15f);
-                particles(target, ParticleTypes.CRIT, heavy ? 8 : 4, 0.25);
-            }
-            case "weapon_staff", "weapon_tonfa", "weapon_fan" -> sound(target, SoundEvents.WOOD_HIT, 0.9f, heavy ? 0.7f : 1.0f);
             case "gentle_fist" -> {
                 sound(target, NoirmSounds.MEDICAL_CHIME.get(), 0.35f, 1.8f); // Gentle Fist: chakra, not muscle
                 com.noirm.vfx.Vfx.burst(level, com.noirm.vfx.Vfx.glow(0xE8FAFF, 0x6FB8FF, 0.25f, 0.05f, 7), chest, 4, 0.1, 0.06);

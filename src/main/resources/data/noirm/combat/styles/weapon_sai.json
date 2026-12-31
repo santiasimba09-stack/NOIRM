@@ -1,0 +1,20 @@
+{
+  "openers": {
+    "light": "noirm:sai/poke",
+    "heavy": "noirm:sai/twist",
+    "launcher": "noirm:sai/rising",
+    "forward_light": "noirm:sai/dash",
+    "forward_heavy": "noirm:sai/dash",
+    "back_light": "noirm:sai/cross",
+    "back_heavy": "noirm:sai/spin"
+  },
+  "npc_weight": 0,
+  "playable": false,
+  "stances": {
+    "neutral": {
+      "animation": "noirm:stance_sai",
+      "switch": 2
+    }
+  },
+  "counter": "noirm:sai/counter"
+}

@@ -275,17 +275,44 @@ public final class NewLifeGameTests {
     @GameTest(template = "empty", batch = BATCH)
     public static void newcomersStartDressed(GameTestHelper helper) {
         FakePlayer player = newcomer(helper);
-        Item trousers = BuiltInRegistries.ITEM.stream().filter(i -> i.getDescriptionId().startsWith("item.noirm.") && i instanceof net.minecraft.world.item.ArmorItem a
-                && a.getEquipmentSlot() == EquipmentSlot.LEGS).findFirst().orElseThrow();
-        ItemStack before = new ItemStack(net.minecraft.world.item.Items.LEATHER_CHESTPLATE);
-        player.setItemSlot(EquipmentSlot.CHEST, before);
+        Item trousers = com.noirm.gear.NoirmGear.SHINOBI_PANTS.get();
+        ItemStack vest = new ItemStack(net.minecraft.world.item.Items.LEATHER_CHESTPLATE);
+        player.setItemSlot(EquipmentSlot.CHEST, vest);
         StartingClothes.dress(player, "uchiha", List.of(BuiltInRegistries.ITEM.getKey(trousers).toString(), "noirm:no_such_shirt"));
-        Map<EquipmentSlot, ItemStack> clan = StartingClothes.worn("uchiha", List.of());
+        List<Item> clan = StartingClothes.ofClan("uchiha");
         helper.assertTrue(clan.size() >= 2, "the Uchiha have a tunic and trousers");
+        for (Item item : clan) {
+            var place = com.noirm.wear.Wearables.place(new ItemStack(item));
+            helper.assertTrue(com.noirm.wear.Wearables.worn(player, place).is(item), item + " is on, in its place: " + place);
+        }
         helper.assertTrue(player.getItemBySlot(EquipmentSlot.CHEST).is(net.minecraft.world.item.Items.LEATHER_CHESTPLATE), "what you wore stays on");
-        helper.assertTrue(player.getItemBySlot(EquipmentSlot.LEGS).is(clan.get(EquipmentSlot.LEGS).getItem()), "the clan's trousers win");
-        helper.assertTrue(player.getInventory().contains(new ItemStack(clan.get(EquipmentSlot.CHEST).getItem())), "the clan's tunic is in the bag");
-        helper.assertTrue(player.getInventory().contains(new ItemStack(trousers)), "and so are the plain trousers");
+        helper.assertTrue(player.getInventory().contains(new ItemStack(trousers)), "the plain trousers are in the bag");
+        helper.succeed();
+    }
+
+    /** The creator's own sets: every piece exists, everybody ends up in a top, something below it, and shoes; the necklace comes along. */
+    @GameTest(template = "empty", batch = BATCH)
+    public static void theFirstClothesAreWhole(GameTestHelper helper) {
+        Slot outfit = Slot.OUTFIT;
+        for (int i = 1; i < outfit.size(); i++) {
+            helper.assertTrue(StartingClothes.sets().containsKey(outfit.option(i)), "a set for " + outfit.option(i));
+        }
+        PlayerLook look = new PlayerLook();
+        for (int n = 1; n < Slot.NECKLACE.size(); n++) {
+            helper.assertFalse(StartingClothes.read(Slot.NECKLACE.option(n)).isEmpty(), "a necklace: " + Slot.NECKLACE.option(n));
+        }
+        look.set(Slot.NECKLACE, 1);
+        for (int i = 1; i < outfit.size(); i++) {
+            look.set(outfit, i);
+            List<ItemStack> out = StartingClothes.outfit("uchiha", List.of("minecraft:leather_boots"), look);
+            helper.assertTrue(out.size() == StartingClothes.sets().get(outfit.option(i)).size() + 1, outfit.option(i) + " is whole: " + out);
+            var places = StartingClothes.worn(out).stream().map(com.noirm.wear.Wearables::place).toList();
+            helper.assertTrue(places.contains(com.noirm.wear.WearSlot.TOP) || places.contains(com.noirm.wear.WearSlot.UNDER), outfit.option(i) + " covers the chest: " + places);
+            helper.assertTrue(places.contains(com.noirm.wear.WearSlot.BOTTOM), outfit.option(i) + " covers the legs: " + places);
+            for (ItemStack one : out) {
+                helper.assertTrue(ItemStack.isSameItemSameTags(one, StartingClothes.read(StartingClothes.write(one))), "written and read: " + StartingClothes.write(one));
+            }
+        }
         helper.succeed();
     }
 

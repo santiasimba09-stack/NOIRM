@@ -74,7 +74,7 @@ public final class AllyPackets {
                     : new Lesson(current.ordinal(), ally.allyState().lessonSeconds(), NatureTeaching.secondsNeeded(current), pace.rate(), flags);
             String clan = player.getServer() == null ? "" : com.noirm.clan.WorldClans.get(player.getServer()).find(ally.clanId())
                     .map(com.noirm.clan.Clan::name).orElse("");
-            ResourceLocation weapon = com.noirm.weapon.WeaponMoves.styleFor(ally.getMainHandItem());
+            ResourceLocation weapon = com.noirm.weapon.WeaponMoves.styleFor(ally);
             byte[] queue = new byte[state.queue().size()];
             for (int i = 0; i < queue.length; i++) {
                 queue[i] = (byte) state.queue().get(i).ordinal();

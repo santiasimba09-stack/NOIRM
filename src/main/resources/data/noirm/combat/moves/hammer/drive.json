@@ -1,0 +1,6 @@
+{
+  "animation": "noirm:hammer_drive",
+  "timing": { "windup": 10, "active": 3, "recovery": 13, "cancel_after": 8 },
+  "hit": { "damage": 14, "posture": 55, "range": 3.0, "arc": 70, "knockback": 0.3, "lunge": 0.8, "hitstun": 26, "hitstop": 5, "shake": 1.0, "pierce": 0.5, "knockdown": true, "ender": "knockdown", "guard_break": true },
+  "effects": { "armour": 0.25 }
+}

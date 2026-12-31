@@ -282,7 +282,7 @@ public final class Regent {
     private static void dress(SparringNinja he) {
         he.setGearRolled(true);
         he.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(ClanRegistry.WAR_FAN.get()));
-        he.setItemSlot(EquipmentSlot.CHEST, gear("tattered_cloak"));
+        he.setItemSlot(EquipmentSlot.CHEST, gear("warlords_cloak"));
         he.setItemSlot(EquipmentSlot.LEGS, gear("hakama"));
         he.setItemSlot(EquipmentSlot.FEET, gear("jika_tabi_ash"));
         for (EquipmentSlot slot : EquipmentSlot.values()) {
@@ -893,6 +893,7 @@ public final class Regent {
         SparringNinja he = m.he;
         Vec3 at = he.position();
         drop(level, at, new ItemStack(ClanRegistry.WAR_FAN.get()));
+        drop(level, at, gear("warlords_cloak"));
         if (eyes) {
             ItemStack eye = MangekyoNpcs.eyesFor(he, level.damageSources().generic(), 0f);
             if (!eye.isEmpty()) {

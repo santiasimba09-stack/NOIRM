@@ -290,7 +290,7 @@ public final class Perks {
     public static float genjutsuTakeMultiplier(LivingEntity target) {
         float mind = target instanceof net.minecraft.world.entity.player.Player p
                 ? ShinobiCapability.get(p).map(d -> com.noirm.mind.MindWays.genjutsuResist(p, d)).orElse(0f) : 0f; // the mindscape
-        return Math.max(0.2f, 1f - get(target, Perk.GENJUTSU_RESIST) - mind);
+        return Math.max(0.2f, 1f - get(target, Perk.GENJUTSU_RESIST) - mind - com.noirm.training.Skills.genjutsuWard(target));
     }
 
     /** The starting-stat bonus of some perks and talents (creation). */

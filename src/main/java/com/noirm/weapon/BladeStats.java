@@ -43,6 +43,8 @@ public record BladeStats(Moveset moveset, float damage, float speed, double reac
         BLEED,
         /** Tessen: swats arrows and thrown weapons out of the air while attacking or guarding. */
         DEFLECT,
+        /** Sai: the prongs catch a blade, a parry may twist it out of a hand ({@link Disarm}). */
+        CATCH,
         /** Nodachi: every hit pushes the target back hard (it's a lot of steel). */
         CLEAVE,
         /** The star swords: whoever is in the air goes down; every seventh blow calls a small star (com.noirm.star.StarWear). */

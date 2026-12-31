@@ -99,7 +99,7 @@ public final class SpeedTest {
             };
             ninja.setId(ids--);
             ShinobiCapability.get(ninja).ifPresent(d -> d.creator().setLook(PlayerLook.random(RANDOM)));
-            StartingClothes.worn(i % 2 == 0 ? "uchiha" : "", List.of()).forEach(ninja::setItemSlot);
+            com.noirm.client.wear.WornBy.dress(ninja, StartingClothes.worn(StartingClothes.outfit(i % 2 == 0 ? "uchiha" : "", List.of(), null)));
             place(ninja, i, me, true);
             in.addPlayer(ninja.getId(), ninja);
             RUNNERS.add(ninja);

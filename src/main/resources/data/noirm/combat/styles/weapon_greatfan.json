@@ -1,0 +1,19 @@
+{
+  "openers": {
+    "light": "noirm:greatfan/sweep",
+    "heavy": "noirm:greatfan/gust",
+    "launcher": "noirm:greatfan/rising",
+    "forward_light": "noirm:greatfan/dash",
+    "forward_heavy": "noirm:greatfan/dash",
+    "back_heavy": "noirm:greatfan/whirlwind"
+  },
+  "npc_weight": 0,
+  "playable": false,
+  "stances": {
+    "neutral": {
+      "animation": "noirm:stance_greatfan",
+      "switch": 2
+    }
+  },
+  "counter": "noirm:greatfan/counter"
+}

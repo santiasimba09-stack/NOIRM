@@ -124,7 +124,7 @@ public final class LivingWorldGameTests {
             helper.assertTrue(java.util.Arrays.equals(again.beasts, beasts), "the same beasts");
             helper.assertTrue(again.swordsmen.stream().map(s -> s.id + s.fallen).toList().equals(swords), "the same swordsmen");
             long pages = book.entries().stream().filter(e -> HistoryRoll.SWORDSMAN.equals(e.role)).count();
-            helper.assertTrue(pages == again.swordsmen.stream().filter(s -> !s.fallen).count(), "a re-roll replaces the old pages: " + pages);
+            helper.assertTrue(pages == com.noirm.living.history.FamousBlades.all(again).stream().filter(s -> !s.fallen).count(), "a re-roll replaces the old pages: " + pages);
             // the power map weighs clan rolls
             String some = power.keySet().iterator().next();
             again.power.put(some, ClanPower.DOMINANT);

@@ -20,7 +20,7 @@ for small items, the **hand** (4 px wide).
 | Use | how it is held (one or two hands, reverse grip), how it moves in a swing or a throw |
 
 ## Into the game
-- Icons, held models and movesets: `tools/weapongen/gen_weapons.py`, `gen_held.py`, `gen_moves.py` (skill
+- Icons, held models and movesets: `tools/weapongen/gen_weapons.py`, `gen_3d.py`, `gen_moves.py` (skill
   `textures`); stats in `data/noirm/weapons/stats.json`; `docs/WEAPONS.md`.
 - The 16 px icon must keep the silhouette: exaggerate the identity feature (a curve, a hook, a big ring) rather than
   shrinking everything evenly. Blockout = the held model in flat colours; compare, check in, then paint.

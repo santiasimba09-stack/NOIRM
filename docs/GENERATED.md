@@ -10,7 +10,7 @@ Paths are under `src/main/resources/` unless they start with `docs/`.
 ## Hybrid files (data the generator writes AND the owner/code may tune)
 | Files | Script | Rule |
 |---|---|---|
-| `data/noirm/combat/moves/{kunai,staff,sword}/`, `combat/styles/weapon_*.json`, `weapons/stats.json` | `tools/weapongen/gen_moves.py` | Change numbers in the script, rerun it, then `gen_blade_anims.py`. The script's own header allows "edit the JSON and **stop running** the script": do that only for a whole move set and say so in the commit. |
+| `data/noirm/combat/moves/{kunai,staff,sword}/`, `combat/styles/weapon_*.json`, `weapons/stats.json` | `tools/weapongen/gen_moves.py` | Change numbers in the script, rerun it, then `swordplay.py` (the weapon animations follow the moves). The script's own header allows "edit the JSON and **stop running** the script": do that only for a whole move set and say so in the commit. |
 | `data/noirm/combat/moves/{basic,brawler,strong_fist,gentle_fist,clinch,beast}/`, `combat/styles/{basic,brawler,strong_fist,gentle_fist,beast}.json` | `tools/animgen/gen_moves_unarmed.py` | Fields it sets are overwritten; fields it doesn't set (chakra, pierce, clinch…) survive. New behaviour like **tells** goes in code or in a field the script leaves alone, not in a field it writes. |
 | `data/noirm/combat/moves/<style>/`, `combat/styles/<style>.json` for the ten styles and four weapon styles | `tools/animgen/gen_styles.py` (then `check_moves.py`) | Same as above. |
 
@@ -38,7 +38,14 @@ Paths are under `src/main/resources/` unless they start with `docs/`.
 | Snake model and texture (`models/bb/snake.bbmodel`, `textures/entity/snake/snake*.png`) | `tools/beastgen/gen_snake.py` | Rerun (the owner's Blockbench edits win). |
 | Curse Mark skin overlays (`textures/entity/curse/curse_mark_{1,2}.png`) | `tools/skingen/gen_curse_marks.py` | Rerun. |
 | Master item icons, training icons, guide icons, effect icons | `tools/icons/gen_master_icons.py`, `gen_training_icons.py`, `gen_guide_icons.py`, `gen_effect_icons.py` | Rerun. |
-| `textures/item/` weapon icons, `textures/item/held/`, `models/item/` for weapons | `tools/weapongen/gen_weapons.py`, `gen_held.py` | Rerun. |
+| `textures/entity/wear/`, `assets/noirm/wear/{wardrobe,looks}.json`, garment meshes | `tools/wear/gen_wear.py [names]` (run from `tools/wear`; `raw.py` = folds, thread, wear; `special.py` = the pieces with a story; `gear_looks.py` = what the older outfits look like, with `data/noirm/wear/special.json`) | Rerun, then `gen_icons.py`. |
+| `textures/item/wear/`, icons and item models of clothes | `tools/wear/gen_icons.py [names]` | Rerun after `gen_wear.py`. |
+| The clothes window's slots | `tools/wear/gen_slots.py` | Rerun. |
+| The skin's fine grain | `tools/skingen/gen_grain.py` | Rerun. |
+| `player_animation/{draw,sheathe}_*.json` | `tools/weapongen/gen_draw_anims.py` | Rerun. |
+| `player_animation/<weapon moveset>_*.json` | `tools/weapongen/swordplay.py [word]` with `wield.py` | Rerun; `gen_anims.py` no longer writes over them. |
+| `textures/item/` weapon icons | `tools/weapongen/gen_weapons.py`, `gen_star.py`, then `gen_item_icons.py` (pictures of the solid models) | Rerun. |
+| `models/item/3d/*`, `textures/item/3d/*`, `models/item/` for weapons | `tools/weapongen/gen_3d.py` (with `arms.py`; run it from `tools/weapongen`) | Rerun, then `gen_item_icons.py`. |
 | `models/bb/<id>.bbmodel`, `textures/entity/beast/<id>.png`, `<id>_glow.png` | `tools/beastgen/gen_<id>.py` (`beastkit.py`) | Rerun. Edited-in-Blockbench models: the owner's file wins; stop running that generator (say so in the commit). |
 | `models/bb/*.bbmodel` (beetle) | `tools/models/export_beetle.py` | Rerun. |
 | `assets/noirm/hound/atlas.json`, `textures/entity/hound/` | `tools/houndgen/gen_hound.py` | Rerun. |

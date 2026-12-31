@@ -1,0 +1,7 @@
+newmtl skin
+Kd 1 1 1
+map_Kd noirm:item/3d/crimson_gourd_dyed
+newmtl cord
+Kd 1 1 1
+map_Kd noirm:item/3d/crimson_gourd_dyed
+forge_TintIndex 3

@@ -1,0 +1,7 @@
+{
+  "animation": "noirm:greatfan_whirlwind",
+  "timing": { "windup": 7, "active": 5, "recovery": 11, "cancel_after": 7 },
+  "hit": { "damage": 7, "posture": 28, "range": 4.2, "arc": 360, "knockback": 1.8, "lift": 0.2, "hitstun": 14, "hitstop": 5, "shake": 0.8, "ender": "splat" },
+  "next": { "light": "noirm:greatfan/sweep" },
+  "effects": { "armour": 0.25 }
+}

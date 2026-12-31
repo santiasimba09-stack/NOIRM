@@ -117,7 +117,11 @@ public final class PlayerLook {
         /** How you stand up to somebody with bare hands until you learn a style (the {@code stance_own_*} animations). */
         STANCE("stance", "book", "loose", "hidden", "wide", "side", "folded"),
         /** How you run (client/anim/HumanoidAnimator). */
-        RUN("run", "swept", "one_back", "strides", "low", "sleeves");
+        RUN("run", "swept", "one_back", "strides", "low", "sleeves"),
+        // ---- the wardrobe (2026-12-31, protocol 79): what a new character starts in (gear/StartingClothes); nothing after that
+        /** "home": what your clan and your family dress you in; the others: data/noirm/wear/first_clothes.json. */
+        OUTFIT("outfit", "home", "streets", "scholar", "training", "wide", "traveller", "festival", "jacket", "loud", "night", "winter", "worker", "bomber"),
+        NECKLACE("necklace", "none", "chain", "necklace_beads", "necklace_gem", "necklace_fang", "necklace_rings", "choker", "scarf");
 
         private final String key;
         private final String[] options;
@@ -432,6 +436,11 @@ public final class PlayerLook {
         }
         // everyone starts (and re-rolls) in the default black boxers; the Body tab changes them
         look.set(Slot.UNDERWEAR, 0);
+        for (Slot own : new Slot[]{Slot.OUTFIT, Slot.NECKLACE}) {
+            if (random.nextFloat() < 0.65f) {
+                look.set(own, 0); // mostly what their family dresses them in
+            }
+        }
         look.setColor(Tone.UNDERWEAR, Tone.UNDERWEAR.defaultColor());
         look.setHeight(0.95f + random.nextFloat() * 0.1f);
         return look;

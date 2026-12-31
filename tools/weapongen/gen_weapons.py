@@ -15,10 +15,8 @@ Long weapons are drawn along the diagonal, tip to the top right, like a vanilla 
 thrown-weapon renderer relies on that to point kunai and senbon along their flight, and stars are
 drawn centred so they spin flat.
 
-The *_glow textures are layers for chakra flow (katana: lightning, tekko-kagi: wind, nodachi: fire,
-yari: wind, tonfa: earth, tantō: white lightning): the item model draws them full-bright over the
-weapon while its wielder's chakra flows into it. Long weapons also get a straight "held" texture
-and model (tools/weapongen/gen_held.py).
+What is held in the hand is a solid model (tools/weapongen/gen_3d.py); the glow of chakra on a blade is
+drawn by the game (client/WeaponGlow).
 """
 import json
 import math
@@ -31,6 +29,17 @@ OUT = "src/main/resources/assets/noirm/textures/item"
 S = 4  # pixels per icon unit (set by --scale)
 N = 16 * S
 W = H = N  # the canvas being drawn (pixels): N x N for icons, long and narrow for held models
+
+
+def solid(name):
+    """Weapons with a solid model (gen_3d.py) get their item model there."""
+    return os.path.exists(f"src/main/resources/assets/noirm/models/item/3d/{name}.obj")
+
+
+def photographed(name):
+    """Icons taken from the solid model by gen_item_icons.py."""
+    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "gen_item_icons.py")) as f:
+        return f'"{name}": (' in f.read()
 
 
 def configure(scale):
@@ -930,104 +939,6 @@ def explosive_tag():
 
 # ---------------------------------------------------------------- special weapons (our designs)
 
-def crescent_cleaver():
-    cv = Canvas()
-    along(cv, (1.4, 14.6), (14.2, 1.8), [
-        (0.00, 0.06, 0.95, 0.95, metal(DSTEEL, 191)),
-        (0.06, 0.30, 0.85, 0.85, wrap_spiral(CLOTH, 192, 0.7)),
-        (0.30, 0.36, 1.7, 1.7, metal(DSTEEL, 193)),
-        (0.36, 1.00, 3.1, 3.1, blade(STEEL, 194, nicks=(0.5, 0.66, 0.8, 0.93), blood=0.1)),  # a wide, square-ended slab
-    ])
-    punch(cv, 10.6, 4.6, 1.15)   # the round hole near the end
-    punch(cv, 7.0, 4.6, 1.2)     # the crescent bite out of the back edge
-    outline(cv)
-    return cv
-
-
-def sharkskin_greatsword():
-    cv = Canvas()
-
-    def scales(c):
-        row = int(c.lt * 2.6)
-        q = (c.lt * 2.6) % 1
-        col = SCALE_SKIN.light if c.n < -0.3 else SCALE_SKIN.mid if c.n < 0.4 else SCALE_SKIN.dark
-        if q < 0.2 + 0.15 * abs(math.sin(c.s * 3 + row)):
-            col = SCALE_SKIN.deep  # the scale's dark lip
-        elif q < 0.35:
-            col = SCALE_SKIN.hi if c.n < 0.2 else SCALE_SKIN.light
-        if abs(c.n) > 0.88:
-            col = SCALE_SKIN.deep
-            if row % 2 == 0 and q < 0.5:
-                return None  # spines leave notches in the silhouette
-        return gritty(col, c.x, c.y, 201, 0.07, 0.03)
-    along(cv, (1.2, 14.8), (14.4, 1.6), [
-        (0.00, 0.06, 1.0, 1.0, metal(LACQ_BLACK, 202)),
-        (0.06, 0.30, 0.85, 0.85, wrap_diamond(CLOTH, CLOTH_RED, 203, 1.0)),
-        (0.30, 0.35, 1.8, 1.8, metal(DSTEEL, 204)),
-        (0.35, 0.92, 2.4, 2.9, scales),
-        (0.92, 1.00, 2.9, 1.3, scales),            # a blunt, rounded head
-    ])
-    outline(cv)
-    return cv
-
-
-def thunder_fangs():
-    cv = Canvas()
-    for i, off in enumerate((-2.0, 2.0)):
-        a, b = offset_line(*DIAG, off * 0.75)
-        along(cv, a, b, [
-            (0.06, 0.36, 0.66, 0.66, wrap_spiral(CLOTH, 211 + i, 0.55)),
-            (0.36, 0.42, 1.35, 1.35, metal(BRASS, 213 + i)),
-            (0.42, 0.95, 0.95, 0.95, blade(BOLT_STEEL, 215 + i, double=True, nicks=(0.7,))),
-            (0.95, 1.00, 0.95, 0.0, blade(BOLT_STEEL, 215 + i, double=True)),
-        ])
-    # a forked spark crawling between the fangs
-    along(cv, (8.2, 3.6), (11.6, 6.8), [(0.0, 1.0, 0.28, 0.28, lambda c: LIGHTNING.hi if abs(math.sin(c.lt * 5)) < 0.7 else None)])
-    outline(cv)
-    return cv
-
-
-def reedcutter():
-    cv = Canvas()
-    along(cv, (1.0, 15.0), (15.2, 0.8), [
-        (0.00, 0.05, 0.8, 0.8, metal(DSTEEL, 221)),
-        (0.05, 0.27, 0.66, 0.66, wrap_spiral(CLOTH_RED, 222, 0.55)),
-        (0.27, 0.30, 1.05, 1.05, metal(BRASS, 223)),
-        (0.30, 0.94, 0.62, 0.62, blade(STEEL, 224, double=True)),    # a long, slim blade
-        (0.94, 1.00, 0.62, 0.0, blade(STEEL, 224, double=True)),
-    ])
-    outline(cv)
-    return cv
-
-
-def gale_gunbai():
-    cv = Canvas()
-    along(cv, (1.2, 14.8), (8.2, 7.8), [
-        (0.0, 0.12, 0.85, 0.85, metal(DSTEEL, 231)),
-        (0.12, 1.0, 0.75, 0.75, wood(DARK_WOOD, 232)),
-    ])
-    cx, cy = 10.0, 6.0
-
-    def leaf(c):
-        d = math.hypot(c.u - cx, (c.v - cy) * 1.1)
-        side = -(c.u - cx) - (c.v - cy)
-        col = LACQ_RED.light if side > 2.2 else LACQ_RED.dark if side < -2.2 else LACQ_RED.mid
-        if 1.6 < side < 2.4:
-            col = LACQ_RED.hi  # the lacquer's hard shine
-        if 2.5 <= d <= 3.3:
-            col = PAPER.light if side > -1 else PAPER.mid  # our ring
-        elif d < 1.1:
-            col = LACQ_BLACK.mid
-        elif d > 4.8:
-            col = DSTEEL.mid if side > 0 else DSTEEL.dark  # an iron rim
-        return gritty(col, c.x, c.y, 233, 0.05, 0.02)
-    disc(cv, cx, cy, 5.35, leaf, squash=1.1)
-    # a rope tassel from the handle's end
-    along(cv, (1.6, 14.4), (0.6, 15.6), [(0.0, 1.0, 0.45, 0.3, rope(ROPE, 234, 0.4))])
-    outline(cv)
-    return cv
-
-
 def kusarigama():
     cv = Canvas()
     along(cv, (3.0, 13.4), (8.6, 4.4), [
@@ -1139,6 +1050,8 @@ def write_clan_models():
         "arrest_rope": {"parent": "minecraft:item/generated", "textures": {"layer0": "noirm:item/arrest_rope"}},
     }
     for name, model in models.items():
+        if solid(name):
+            continue
         with open(os.path.join(OUT, "..", "..", "models", "item", name + ".json"), "w") as f:
             json.dump(model, f, indent=2)
             f.write("\n")
@@ -1284,6 +1197,8 @@ def write_mist_blade_models():
     """Plain handheld item models for the seven blades."""
     for name in MIST_BLADES:
         path = "src/main/resources/assets/noirm/models/item/" + name + ".json"
+        if solid(name):
+            continue
         with open(path, "w") as f:
             f.write('{ "parent": "minecraft:item/handheld", "textures": { "layer0": "noirm:item/' + name + '" } }\n')
 
@@ -1310,11 +1225,6 @@ ICONS = {
     "bo_staff": bo_staff,
     "ninjato": ninjato,
     "chakra_blade": chakra_blade,
-    "crescent_cleaver": crescent_cleaver,
-    "sharkskin_greatsword": sharkskin_greatsword,
-    "thunder_fangs": thunder_fangs,
-    "reedcutter": reedcutter,
-    "gale_gunbai": gale_gunbai,
     "kusarigama": kusarigama,
     "war_fan": war_fan,
     "arrest_rope": arrest_rope,
@@ -1332,45 +1242,16 @@ ICONS = {
     **MIST_BLADES,
 }
 
-# Chakra-flow glow layers (drawn full-bright over the weapon by the item model).
-GLOWS = {
-    "katana_glow": lambda: katana(glow=True),
-    "tekko_kagi_glow": lambda: tekko_kagi(glow=True),
-    "nodachi_glow": lambda: nodachi(glow=True),
-    "yari_glow": lambda: yari(glow=True),
-    "tonfa_glow": lambda: tonfa(glow=True),
-    "tanto_glow": lambda: tanto(glow=True),
-    "white_chakra_sabre_glow": lambda: white_chakra_sabre(glow=True),
-    "kusanagi_glow": lambda: kusanagi(glow=True),
-}
-
-
-def write_sabre_models():
-    """Item models for the sabre, shaped like tanto.json / tanto_flow.json (a glow layer while chakra flows)."""
-    mdir = "src/main/resources/assets/noirm/models/item"
-    plain = {"parent": "minecraft:item/handheld", "textures": {"layer0": "noirm:item/white_chakra_sabre"},
-             "overrides": [{"predicate": {"noirm:flow": 1}, "model": "noirm:item/white_chakra_sabre_flow"}]}
-    flow = {"parent": "minecraft:item/handheld", "loader": "forge:item_layers",
-            "textures": {"layer0": "noirm:item/white_chakra_sabre", "layer1": "noirm:item/white_chakra_sabre_glow"},
-            "forge_data": {"layers": {"1": {"block_light": 15, "sky_light": 15}}}}
-    k_plain = {"parent": "minecraft:item/handheld", "textures": {"layer0": "noirm:item/kusanagi"},
-               "overrides": [{"predicate": {"noirm:flow": 1}, "model": "noirm:item/kusanagi_flow"}]}
-    k_flow = {"parent": "minecraft:item/handheld", "loader": "forge:item_layers",
-              "textures": {"layer0": "noirm:item/kusanagi", "layer1": "noirm:item/kusanagi_glow"},
-              "forge_data": {"layers": {"1": {"block_light": 15, "sky_light": 15}}}}
-    for name, data in (("white_chakra_sabre", plain), ("white_chakra_sabre_flow", flow), ("kusanagi", k_plain), ("kusanagi_flow", k_flow)):
-        with open(os.path.join(mdir, name + ".json"), "w") as f:
-            f.write(json.dumps(data, indent=2) + "\n")
-
 
 def main():
     if "--scale" in sys.argv:
         configure(int(sys.argv[sys.argv.index("--scale") + 1]))
     os.makedirs(OUT, exist_ok=True)
     images = {}
-    for name, draw in list(ICONS.items()) + list(GLOWS.items()):
+    for name, draw in ICONS.items():
         images[name] = draw().image()
-        images[name].save(os.path.join(OUT, name + ".png"))
+        if not photographed(name):
+            images[name].save(os.path.join(OUT, name + ".png"))
     if "--preview" in sys.argv:
         out = sys.argv[sys.argv.index("--preview") + 1]
         cell = N * 2 + 8
@@ -1384,7 +1265,6 @@ def main():
             sheet.alpha_composite(img.resize((16, 16), Image.BOX), (ox, oy + N * 2 + 8))
             sheet.alpha_composite(img.resize((32, 32), Image.BOX), (ox + 24, oy + N * 2 + 8))
         sheet.save(out)
-    write_sabre_models()
     write_mist_blade_models()
     write_clan_models()
     print("wrote", len(images), f"textures ({N}x{N}) to", OUT)

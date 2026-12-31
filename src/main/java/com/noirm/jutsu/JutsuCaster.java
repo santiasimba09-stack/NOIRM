@@ -194,7 +194,7 @@ public final class JutsuCaster {
         JutsuSeals.Sequence seals = JutsuSeals.get(id);
         com.noirm.dojutsu.Insight.seals(caster, id, casting.sealTicks);
         if (seals != null) {
-            castAnimation(caster, seals.animation(id), animationTicks);
+            castAnimation(caster, FreeHands.oneHanded(caster, casting.def) ? FreeHands.ONE_HAND : seals.animation(id), animationTicks);
         }
         if (casting.sealTicks > 0) {
             startWeaving(caster);
@@ -377,7 +377,7 @@ public final class JutsuCaster {
         com.noirm.rinnegan.Rinnegan.makeWay(player, data, id); // a Mangekyō's art needs its eye back from the rings
         if (def.cast() == CastType.TAP) {
             int seals = com.noirm.run.RunRules.sealless(player) || com.noirm.dojutsu.EyeFight.sameSeals(player, id) ? 0 // the Sealless gift: no seals at all
-                    : com.noirm.master.MasterPerks.sealTicks(player, sealPhaseTicks(id, def)); // Swift Seals: faster hands
+                    : com.noirm.jutsu.FreeHands.ticks(player, def, com.noirm.master.MasterPerks.sealTicks(player, sealPhaseTicks(id, def))); // Swift Seals: faster hands
             if (seals == 0) {
                 execute(player, id, def, 1f); // no seals, or a reflex jutsu: at once
             } else {
@@ -389,7 +389,7 @@ public final class JutsuCaster {
         } else {
             JutsuSeals.Sequence seals = def.quick() || def.isAburame() ? null : JutsuSeals.get(id);
             // Charged and channelled jutsu keep their flow: the seals they form while charging are the seal phase.
-            int sealTicks = seals == null ? 0 : com.noirm.master.MasterPerks.sealTicks(player, seals.ticks());
+            int sealTicks = seals == null ? 0 : FreeHands.ticks(player, def, com.noirm.master.MasterPerks.sealTicks(player, seals.ticks()));
             Casting casting = new Casting(id, def, slot, paid, false, 1f, sealTicks);
             CASTING.put(player, casting);
             com.noirm.dojutsu.Izanagi.warn(player, def.behavior());
@@ -774,6 +774,7 @@ public final class JutsuCaster {
         if (caster instanceof Player player) {
             com.noirm.combat.PatternMemory.onJutsu(player, id); // ninjas fighting you notice a spammed jutsu
             com.noirm.training.TrainingSystem.onJutsuCast(player, def.behavior()); // Body Flicker trains speed; kill XP
+            FreeHands.trained(player, id, def);
             com.noirm.progress.JutsuTrigger.cast(player, def.rank()); // "Path of the Shinobi"
             com.noirm.prosthetic.Prosthetics.onJutsuCast(player, id); // a prosthetic's module wears the arm
             ShinobiCapability.get(player).ifPresent(data -> {
@@ -784,6 +785,7 @@ public final class JutsuCaster {
                 int whole = (int) xp;
                 data.jutsu().addXp(id, whole + (player.getRandom().nextFloat() < xp - whole ? 1 : 0)); // talents (Prodigy), clan
                 if (data.jutsu().masteryLevel(id) > before) {
+                    com.noirm.training.Skills.grant(player, com.noirm.training.Skills.Skill.INTELLIGENCE, 12f);
                     com.noirm.clan.NatureSystem.checkMasteryUnlocks(player, data, id, true); // Reserves gate (playthrough)
                 }
                 data.markPowersDirty();
@@ -900,6 +902,9 @@ public final class JutsuCaster {
                 // Taijutsu techniques hit as hard as your body is trained, not your chakra.
                 power *= chakraPower(taijutsu ? data.getTaijutsu() : data.getReserves());
                 power *= masteryPower(data.jutsu().masteryLevel(id));
+                if (!taijutsu) {
+                    power *= com.noirm.training.Skills.jutsuPower(caster, com.noirm.traits.Perks.GENJUTSU_BEHAVIORS.contains(def.behavior()));
+                }
                 if (!com.noirm.workshop.JutsuDesign.isCreation(id)) {
                     power *= com.noirm.arts.ShapeTraining.canonPower(data, def); // a shape you've trained
                 }

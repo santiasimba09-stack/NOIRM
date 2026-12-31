@@ -1,0 +1,7 @@
+{
+  "animation": "noirm:shark_dash",
+  "timing": { "windup": 8, "active": 3, "recovery": 10, "cancel_after": 5 },
+  "hit": { "damage": 9, "posture": 26, "range": 3.8, "arc": 110, "knockback": 0.8, "lunge": 1.0, "hitstun": 14, "hitstop": 5, "shake": 0.8, "chakra": 14 },
+  "next": { "light": "noirm:shark/shave_back", "heavy": "noirm:shark/maul" },
+  "effects": { "armour": 0.25 }
+}

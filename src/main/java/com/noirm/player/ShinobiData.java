@@ -75,6 +75,8 @@ public final class ShinobiData {
     /** Meditation and nature energy (senjutsu). */
     private final com.noirm.senjutsu.MeditationData senjutsu = new com.noirm.senjutsu.MeditationData();
     /** Character creation: your look, the creation screen and its clan rolls. */
+    /** What is worn beside the armour ({@code wear}); sent by its own packet. */
+    private final com.noirm.wear.WardrobeData wear = new com.noirm.wear.WardrobeData();
     private final com.noirm.creator.CreatorData creator = new com.noirm.creator.CreatorData();
     /** Hidden natures, the chakra paper and nature drills ({@code nature.NatureDrills}). */
     private final com.noirm.nature.NatureTraining natureTraining = new com.noirm.nature.NatureTraining();
@@ -130,6 +132,13 @@ public final class ShinobiData {
         return colony;
     }
 
+    /** Ninjutsu, genjutsu, intelligence, strength, stamina, seals, kenjutsu, throwing, perception ({@code training.Skills}). */
+    private final com.noirm.training.SkillData skills = new com.noirm.training.SkillData();
+
+    public com.noirm.training.SkillData skills() {
+        return skills;
+    }
+
     public ClanIdentity identity() {
         return identity;
     }
@@ -151,6 +160,10 @@ public final class ShinobiData {
     }
 
     /** Your look and the character creation state. */
+    public com.noirm.wear.WardrobeData wear() {
+        return wear;
+    }
+
     public com.noirm.creator.CreatorData creator() {
         return creator;
     }
@@ -392,6 +405,7 @@ public final class ShinobiData {
             return false;
         }
         setStamina(stamina - amount);
+        skills.spentStamina(amount);
         staminaRegenDelay = STAMINA_REGEN_DELAY_TICKS;
         return true;
     }
@@ -444,6 +458,7 @@ public final class ShinobiData {
         }
         multiplier *= com.noirm.pills.PillEffects.staminaRegenMultiplier(this); // foods and pills
         multiplier *= com.noirm.traits.Perks.mult(this, com.noirm.traits.Perk.STAMINA_REGEN); // clan blood, talents
+        multiplier *= com.noirm.training.Skills.staminaRegen(this);
         return biju.cloakStage() > 0 ? multiplier * 1.5f : multiplier;
     }
 
@@ -536,6 +551,8 @@ public final class ShinobiData {
         tag.put("Masters", masters.save());
         tag.put("Senjutsu", senjutsu.save());
         tag.put("Creator", creator.save());
+        tag.put("Wear", wear.save());
+        tag.put("Skills", skills.save());
         tag.put("Career", career.save());
         tag.put("NatureTraining", natureTraining.save());
         tag.put("Guide", guide.save());
@@ -581,6 +598,13 @@ public final class ShinobiData {
         masters.load(tag.getCompound("Masters"));
         senjutsu.load(tag.getCompound("Senjutsu"));
         creator.load(tag.getCompound("Creator"));
+        if (tag.contains("Wear")) {
+            wear.load(tag.getCompound("Wear"));
+        }
+        skills.load(tag.getCompound("Skills"));
+        if (!tag.contains("Skills")) {
+            skills.seed(this); // a world from before 0.65.0: what this body already trained
+        }
         career.load(tag.getCompound("Career"));
         natureTraining.load(tag.getCompound("NatureTraining"));
         guide.load(tag.getCompound("Guide"));

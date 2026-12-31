@@ -175,48 +175,27 @@ public final class BladeFlowGameTests {
 
     // ---------------------------------------------------------------- models
 
-    /** The six flow blades each have a glowing model (glow texture 64x64); the long weapons hold a long model in the hand. */
+    /** Eight blades take a chakra flow, and every blade is a solid model in the hand with its icon in the pack. */
     @GameTest(template = "empty", batch = "noirm_blades_data")
     public static void flowAndHeldModelsAreComplete(GameTestHelper helper) {
         JsonObject lang = json("/assets/noirm/lang/en_us.json");
         int flows = 0;
         for (RegistryObject<NinjaBladeItem> blade : NinjaBlades.ALL) {
             String id = blade.getId().getPath();
-            BladeStats.Flow flow = blade.get().stats().flow();
-            if (flow == null) {
-                continue;
+            if (blade.get().stats().flow() != null) {
+                flows++;
+                helper.assertTrue(lang.has("tooltip.noirm.blade.flow." + id), "a flow tooltip for " + id);
             }
-            flows++;
-            helper.assertTrue(lang.has("tooltip.noirm.blade.flow." + id), "a flow tooltip for " + id);
-            JsonObject model = json("/assets/noirm/models/item/" + id + ".json");
-            helper.assertTrue(model.has("overrides") && model.getAsJsonArray("overrides").toString().contains("noirm:item/" + id + "_flow"),
-                    id + " swaps to its glowing model");
-            JsonObject glowing = json("/assets/noirm/models/item/" + id + "_flow.json");
-            helper.assertTrue(glowing.toString().contains("noirm:item/" + id + "_glow"), id + "'s glowing model draws its glow");
-            image(helper, "/assets/noirm/textures/item/" + id + "_glow.png", 64, 64);
-        }
-        helper.assertTrue(flows == 8, "six blades, the master's sabre and the Kusanagi take a chakra flow, got " + flows);
-        for (String id : List.of("yari", "nodachi", "bo_staff")) {
             JsonObject model = json("/assets/noirm/models/item/" + id + ".json");
             helper.assertTrue("forge:separate_transforms".equals(model.get("loader").getAsString()), id + ": a held model and an icon");
-            JsonObject gui = model.getAsJsonObject("perspectives").getAsJsonObject("gui");
-            helper.assertTrue(gui.getAsJsonObject("textures").get("layer0").getAsString().equals("noirm:item/" + id), id + " keeps its icon in the inventory");
             JsonObject base = model.getAsJsonObject("base");
-            helper.assertTrue(base.getAsJsonObject("textures").get("layer0").getAsString().equals("noirm:item/held/" + id), id + " holds its long texture");
+            helper.assertTrue(BladeFlowGameTests.class.getResource("/assets/" + base.get("model").getAsString().replace(':', '/')) != null, id + " has its solid model");
             for (String hand : List.of("thirdperson_righthand", "thirdperson_lefthand", "firstperson_righthand", "firstperson_lefthand")) {
-                JsonObject t = base.getAsJsonObject("display").getAsJsonObject(hand);
-                helper.assertTrue(t != null, id + " has a " + hand + " transform");
-                float length = t.getAsJsonArray("scale").get(1).getAsFloat();
-                float min = hand.startsWith("third") ? 1.4f : 0.8f; // (first person draws it shorter: it sits under the camera)
-                helper.assertTrue(length >= min && length <= 4f, id + " is long in the " + hand + ": " + length);
+                helper.assertTrue(base.getAsJsonObject("display").has(hand), id + " has a " + hand + " transform");
             }
-            image(helper, "/assets/noirm/textures/item/held/" + id + ".png", 16, 128);
-            if (model.has("overrides")) {
-                JsonObject glowing = json("/assets/noirm/models/item/" + id + "_flow.json");
-                helper.assertTrue(glowing.getAsJsonObject("base").toString().contains("noirm:item/held/" + id + "_glow"), id + " glows at full length");
-                image(helper, "/assets/noirm/textures/item/held/" + id + "_glow.png", 16, 128);
-            }
+            helper.assertTrue(model.getAsJsonObject("perspectives").getAsJsonObject("gui").toString().contains("noirm:item/" + id), id + " keeps its icon in the inventory");
         }
+        helper.assertTrue(flows == 8, "six blades, the master's sabre and the Kusanagi take a chakra flow, got " + flows);
         helper.succeed();
     }
 

@@ -1,0 +1,20 @@
+{
+  "openers": {
+    "light": "noirm:shark/shave",
+    "heavy": "noirm:shark/maul",
+    "launcher": "noirm:shark/rising",
+    "forward_light": "noirm:shark/dash",
+    "forward_heavy": "noirm:shark/dash",
+    "back_light": "noirm:shark/grind",
+    "back_heavy": "noirm:shark/spin"
+  },
+  "npc_weight": 0,
+  "playable": false,
+  "stances": {
+    "neutral": {
+      "animation": "noirm:stance_shark",
+      "switch": 2
+    }
+  },
+  "counter": "noirm:shark/counter"
+}

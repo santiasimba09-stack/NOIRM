@@ -1,1 +1,6 @@
-{ "parent": "minecraft:item/generated", "textures": { "layer0": "noirm:item/mask_hawk" } }
+{
+ "parent": "minecraft:item/generated",
+ "textures": {
+  "layer0": "noirm:item/mask_hawk"
+ }
+}

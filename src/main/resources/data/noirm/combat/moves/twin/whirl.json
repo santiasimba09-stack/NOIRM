@@ -1,0 +1,6 @@
+{
+  "animation": "noirm:twin_whirl",
+  "timing": { "windup": 5, "active": 5, "recovery": 9, "cancel_after": 6 },
+  "hit": { "damage": 8, "posture": 24, "range": 3.1, "arc": 360, "knockback": 0.9, "lunge": 0.3, "hitstun": 14, "hitstop": 5, "shake": 0.7, "ender": "splat" },
+  "next": { "light": "noirm:twin/cut" }
+}

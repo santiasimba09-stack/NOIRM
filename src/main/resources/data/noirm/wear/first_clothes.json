@@ -1,0 +1,17 @@
+{
+  "_comment": "The sets of the creator's clothes page (gear/StartingClothes): what a new character starts in instead of their family's clothes. 'item#main#second#trim'; items of this mod.",
+  "sets": {
+    "streets": ["hoodie#8a3a32", "joggers", "trainers"],
+    "scholar": ["robe_plain#3f5a6a", "skirt_robe#3f5a6a", "geta"],
+    "training": ["tank", "pants_ninja", "hand_wraps", "leg_wraps", "shinobi_sandals"],
+    "wide": ["tee#23242c", "pants_wide", "sash_wide#22232b", "trainers"],
+    "traveller": ["robe_short", "pants_cargo", "cape_travel", "boots_combat"],
+    "festival": ["yukata", "kimono_indigo_hem", "obi", "geta"],
+    "jacket": ["tee#e9e6df", "jacket_street", "pants_ripped", "trainers"],
+    "loud": ["shirt_open", "shorts_loose", "shinobi_sandals"],
+    "night": ["shirt_neck#23242c", "pants_ninja#23242c", "gloves_cut", "boots_ninja"],
+    "winter": ["puffer", "joggers", "scarf", "beanie", "boots_snow"],
+    "worker": ["robe_sleeveless#7a3b2e", "hakama_wide#d8cdb4", "belt_rope#3a3228", "waraji"],
+    "bomber": ["tee#e9e6df", "bomber", "pants_baggy", "trainers"]
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "animation": "noirm:shark_rising",
+  "timing": { "windup": 8, "active": 3, "recovery": 11, "cancel_after": 6 },
+  "hit": { "damage": 8, "posture": 24, "range": 3.6, "arc": 120, "knockback": 0.1, "lift": 0.85, "hitstun": 22, "hitstop": 5, "shake": 0.8, "chakra": 12, "ender": "launch" },
+  "next": { "light": "noirm:shark/shave" },
+  "effects": { "armour": 0.25 }
+}

@@ -88,7 +88,7 @@ public final class VillageResidents {
                 float speed = runner ? 25 + r.nextFloat() * 20 : 18 + r.nextFloat() * 12;
                 resident(level, pos, home, 128, speed, 18 + r.nextFloat() * 15, s.role().name(), null, route, plan.palette);
             }
-            case MERCHANT, CIVILIAN, CHILD, CHIEF -> villager(level, pos, s, home, work);
+            case MERCHANT, CIVILIAN, CHILD, CHIEF -> villager(level, pos, s, home, work, plan.palette);
             case DUMMY -> dummy(level, pos);
             case CAT -> animal(level, net.minecraft.world.entity.EntityType.CAT, pos, s.radius());
             case CHICKEN -> animal(level, net.minecraft.world.entity.EntityType.CHICKEN, pos, s.radius());
@@ -154,7 +154,7 @@ public final class VillageResidents {
         place(level, ninja);
     }
 
-    private static void villager(ServerLevelAccessor level, BlockPos pos, VillagePlan.Spawn s, BlockPos home, BlockPos work) {
+    private static void villager(ServerLevelAccessor level, BlockPos pos, VillagePlan.Spawn s, BlockPos home, BlockPos work, VillagePalette palette) {
         VillageMerchant villager = NoirmEntities.VILLAGE_MERCHANT.get().create(level.getLevel());
         if (villager == null) {
             return;
@@ -167,6 +167,7 @@ public final class VillageResidents {
         };
         villager.moveTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, level.getRandom().nextFloat() * 360f, 0f);
         villager.setup(role, s.shop(), home, work, role == VillageMerchant.Role.MERCHANT ? s.radius() : 10);
+        villager.setStyle(palette.name().toLowerCase(java.util.Locale.ROOT));
         if (role == VillageMerchant.Role.CHIEF) {
             villager.setCustomName(Component.translatable("entity.noirm.villager.village_chief"));
         }

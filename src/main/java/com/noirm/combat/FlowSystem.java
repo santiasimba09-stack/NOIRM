@@ -190,7 +190,7 @@ public final class FlowSystem {
 
     /** True if {@code entity} fights with empty hands: no weapon moveset in the main hand, and not a weapon style. */
     public static boolean bareHanded(LivingEntity entity) {
-        if (entity == null || WeaponMoves.styleFor(entity.getMainHandItem()) != null) {
+        if (entity == null || WeaponMoves.styleFor(entity) != null) {
             return false;
         }
         CombatStyle style = CombatData.style(CombatSystem.styleFor(entity));

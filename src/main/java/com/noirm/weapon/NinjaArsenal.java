@@ -14,11 +14,6 @@ import net.minecraft.world.item.ItemStack;
  */
 public final class NinjaArsenal {
     public static final float DROP_CHANCE = 0.06f;
-    /** Share of sword-carrying rogues whose sword is a legendary blade (about 1 rogue in 85). */
-    public static final float LEGENDARY_CHANCE = 0.15f;
-    /** Chance a legendary blade drops when its rogue swordsman falls. */
-    public static final float LEGENDARY_DROP_CHANCE = 0.3f;
-
     private NinjaArsenal() {}
 
     /** A ninja's weapons when it first joins its clan (only if its hands are empty). */
@@ -28,9 +23,10 @@ public final class NinjaArsenal {
         }
         Item main = mainWeapon(!ninja.isResident(), r);
         if (main != null) {
-            give(ninja, EquipmentSlot.MAINHAND, new ItemStack(main));
-            if (main instanceof SpecialWeaponItem && SpecialWeapons.LEGENDARY.stream().anyMatch(l -> l.get() == main)) {
-                ninja.setDropChance(EquipmentSlot.MAINHAND, LEGENDARY_DROP_CHANCE);
+            give(ninja, EquipmentSlot.MAINHAND, made(new ItemStack(main), r));
+            if (pair(main, r)) {
+                give(ninja, EquipmentSlot.OFFHAND, made(new ItemStack(main), r));
+                return;
             }
         }
         if (r.nextFloat() < 0.4f) {
@@ -43,20 +39,23 @@ public final class NinjaArsenal {
         }
     }
 
-    /**
-     * A ninja's main weapon, or null for fists. Some carry a kusarigama or a war fan; a rogue
-     * (a wandering ninja, not a village resident) who would carry a sword sometimes carries one of
-     * the legendary blades instead ({@link #LEGENDARY_CHANCE}).
-     */
+    /** Real weapons were made by somebody, well or badly; throwing knives are just throwing knives. */
+    public static ItemStack made(ItemStack stack, RandomSource r) {
+        return WeaponCare.isWeapon(stack) ? Smithing.found(stack, r) : stack;
+    }
+
+    /** Sai come in twos, tonfa are two already, and now and then somebody fights with two swords. */
+    private static boolean pair(Item main, RandomSource r) {
+        return main == WardrobeArms.SAI.get() || (main == NinjaWeapons.NINJATO.get() || main == NinjaBlades.TANTO.get() || main == NinjaWeapons.CHAKRA_BLADE.get()) && r.nextFloat() < 0.22f;
+    }
+
+    /** A ninja's main weapon, or null for fists. Guns, scythes and field swords are a wanderer's weapons ({@code rogue}). */
     public static Item mainWeapon(boolean rogue, RandomSource r) {
         float roll = r.nextFloat();
         if (roll < 0.22f) {
             return NinjaWeapons.KUNAI.get();
         }
         if (roll < 0.30f) {
-            if (rogue && r.nextFloat() < LEGENDARY_CHANCE) {
-                return SpecialWeapons.LEGENDARY.get(r.nextInt(SpecialWeapons.LEGENDARY.size())).get();
-            }
             return NinjaWeapons.NINJATO.get();
         }
         if (roll < 0.36f) {
@@ -69,7 +68,7 @@ public final class NinjaArsenal {
             return SpecialWeapons.KUSARIGAMA.get();
         }
         if (roll < 0.405f) {
-            return SpecialWeapons.GALE_GUNBAI.get();
+            return WardrobeArms.GIANT_FAN.get();
         }
         // The v0.13 blades (NinjaBlades): about 1 ninja in 10 carries one.
         if (roll < 0.435f) {
@@ -93,6 +92,15 @@ public final class NinjaArsenal {
         if (roll < 0.52f && rogue) {
             return NinjaBlades.NODACHI.get(); // big field swords are a wanderer's weapon
         }
+        if (roll < 0.535f) {
+            return WardrobeArms.SAI.get();
+        }
+        if (roll < 0.55f) {
+            return WardrobeArms.BOW.get();
+        }
+        if (roll < 0.575f && rogue) {
+            return roll < 0.56f ? WardrobeArms.SCYTHE.get() : WardrobeArms.GUN.get();
+        }
         return null;
     }
 
@@ -106,10 +114,9 @@ public final class NinjaArsenal {
         }
     }
 
-    /** Does a wandering ninja holding this look like a rogue swordsman (a legendary blade or a nodachi)? */
+    /** Does a wandering ninja holding this look like a rogue swordsman? */
     public static boolean isRogueBlade(Item item) {
-        return item instanceof SpecialWeaponItem && SpecialWeapons.LEGENDARY.stream().anyMatch(l -> l.get() == item)
-                || item == NinjaBlades.NODACHI.get();
+        return item == NinjaBlades.NODACHI.get() || item == WardrobeArms.SCYTHE.get();
     }
 
     /** Guards and patrols: a kunai in hand and shuriken ready. */
@@ -129,6 +136,12 @@ public final class NinjaArsenal {
 
     /** The throwable a ninja would throw: its off hand's, else a throwable main-hand weapon (kunai). */
     public static ItemStack throwable(SparringNinja ninja) {
+        if (ninja.getMainHandItem().getItem() instanceof WarBowItem) {
+            return new ItemStack(WardrobeArms.WAR_ARROW.get());
+        }
+        if (ninja.getMainHandItem().getItem() instanceof GunItem) {
+            return new ItemStack(WardrobeArms.BULLET.get());
+        }
         if (WeaponMoves.throwsOnUse(ninja.getOffhandItem())) {
             return ninja.getOffhandItem();
         }

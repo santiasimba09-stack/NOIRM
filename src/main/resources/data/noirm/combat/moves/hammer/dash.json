@@ -1,0 +1,7 @@
+{
+  "animation": "noirm:hammer_dash",
+  "timing": { "windup": 6, "active": 3, "recovery": 9, "cancel_after": 5 },
+  "hit": { "damage": 7, "posture": 30, "range": 2.8, "arc": 80, "knockback": 1.1, "lunge": 1.0, "hitstun": 14, "hitstop": 5, "shake": 0.8 },
+  "next": { "light": "noirm:hammer/chop_back", "heavy": "noirm:hammer/split" },
+  "effects": { "armour": 0.25 }
+}

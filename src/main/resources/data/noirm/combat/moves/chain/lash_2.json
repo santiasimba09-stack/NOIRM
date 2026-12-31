@@ -1,0 +1,6 @@
+{
+  "animation": "noirm:chain_lash_2",
+  "timing": { "windup": 4, "active": 3, "recovery": 6, "cancel_after": 3 },
+  "hit": { "damage": 4, "posture": 14, "range": 4.8, "arc": 150, "knockback": 0.4, "hitstun": 9, "hitstop": 3, "shake": 0.4 },
+  "next": { "light": "noirm:chain/sickle", "heavy": "noirm:chain/drag", "launcher": "noirm:chain/rising" }
+}

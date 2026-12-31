@@ -1,0 +1,6 @@
+{
+  "animation": "noirm:scythe_hook",
+  "timing": { "windup": 5, "active": 2, "recovery": 7, "cancel_after": 3 },
+  "hit": { "damage": 5.5, "posture": 18, "range": 4.2, "arc": 90, "knockback": -0.7, "lunge": 0.1, "hitstun": 14, "hitstop": 3, "shake": 0.5 },
+  "next": { "light": "noirm:scythe/harvest", "heavy": "noirm:scythe/fell", "launcher": "noirm:scythe/rising" }
+}

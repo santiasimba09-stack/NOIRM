@@ -71,10 +71,29 @@ public final class Tones {
         return tones;
     }
 
-    /** Cloth's six tones: like hair, with a softer light. */
+    /** Cloth's six tones: worn and washed out rather than fresh, with no shine, and shadows that turn to earth instead of to violet. */
     public static int[] cloth(int rgb) {
-        int[] tones = hair(rgb);
-        tones[LIGHT] = mix(tones[BASE], tones[LIGHT], 0.55f);
+        double r = (rgb >> 16 & 255) / 255.0, g = (rgb >> 8 & 255) / 255.0, b = (rgb & 255) / 255.0;
+        double luma = r * 0.299 + g * 0.587 + b * 0.114;
+        double[] c = {r, g, b};
+        double[] dust = {0.30, 0.28, 0.25}; // black cloth is never black
+        double lift = Math.max(0, 1 - luma / 0.16) * 0.35;
+        double[] shade = {0.67, 0.63, 0.59}, dark = {0.40, 0.35, 0.31}, line = {0.17, 0.14, 0.12};
+        double[][] out = new double[6][3];
+        for (int k = 0; k < 3; k++) {
+            double v = luma + (c[k] - luma) * 0.80;
+            v = (v + (dust[k] - v) * lift) * 0.95;
+            out[LIGHT][k] = v * 0.80 + (0.90 - 0.03 * k) * 0.20;
+            out[BASE][k] = v;
+            out[SHADE][k] = v * shade[k];
+            out[DARK][k] = v * dark[k];
+            out[LINE][k] = v * line[k];
+            out[INK][k] = v * 0.07 + 0.018;
+        }
+        int[] tones = new int[6];
+        for (int i = 0; i < 6; i++) {
+            tones[i] = pack(out[i][0], out[i][1], out[i][2]);
+        }
         return tones;
     }
 

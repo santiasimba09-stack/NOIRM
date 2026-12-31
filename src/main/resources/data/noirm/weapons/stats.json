@@ -1,4 +1,22 @@
 {
+  "scythe": {
+    "moveset": "scythe",
+    "damage": 8.0,
+    "speed": 1.1,
+    "reach": 1.0,
+    "durability": 500,
+    "enchantability": 14,
+    "trait": "bleed"
+  },
+  "sai": {
+    "moveset": "sai",
+    "damage": 4.5,
+    "speed": 2.2,
+    "reach": 0.0,
+    "durability": 350,
+    "enchantability": 16,
+    "trait": "catch"
+  },
   "tanto": {
     "moveset": "tanto",
     "damage": 4.5,

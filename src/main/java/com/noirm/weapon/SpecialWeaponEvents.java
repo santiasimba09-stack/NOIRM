@@ -47,31 +47,6 @@ public final class SpecialWeaponEvents {
         ServerLevel level = (ServerLevel) attacker.level();
         Vec3 chest = target.position().add(0, target.getBbHeight() * 0.6, 0);
         switch (power) {
-            case LIFESTEAL -> {
-                float heal = Math.min(SpecialWeapons.LIFESTEAL_MAX, amount * SpecialWeapons.LIFESTEAL_SHARE);
-                attacker.heal(heal);
-                if (weapon.isDamaged()) {
-                    weapon.setDamageValue(Math.max(0, weapon.getDamageValue() - SpecialWeapons.LIFESTEAL_MEND));
-                }
-                level.sendParticles(ParticleTypes.DAMAGE_INDICATOR, chest.x, chest.y, chest.z, 4, 0.2, 0.2, 0.2, 0.05);
-            }
-            case CHAKRA_DRAIN -> {
-                float eaten = drain(target);
-                if (attacker instanceof Player player) {
-                    ShinobiCapability.get(player).ifPresent(d -> d.setChakra(Math.min(d.getMaxChakra(), d.getChakra() + eaten)));
-                } else {
-                    attacker.heal(SpecialWeapons.DRAIN_NPC_HEAL);
-                }
-                level.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, chest.x, chest.y, chest.z, 10, 0.3, 0.3, 0.3, 0.03);
-            }
-            case THUNDER -> {
-                if (!pay(attacker, SpecialWeapons.THUNDER_CHAKRA)) {
-                    return;
-                }
-                CombatSystem.stun(target, SpecialWeapons.THUNDER_STUN);
-                level.sendParticles(ParticleTypes.ELECTRIC_SPARK, chest.x, chest.y, chest.z, 14, 0.3, 0.4, 0.3, 0.15);
-                level.playSound(null, target.getX(), target.getY(), target.getZ(), SoundEvents.TRIDENT_THUNDER, SoundSource.PLAYERS, 0.25f, 1.9f);
-            }
             case GALE -> {
                 Vec3 away = horizontal(target.position().subtract(attacker.position()), attacker);
                 target.push(away.x * SpecialWeapons.GALE_PUSH, SpecialWeapons.GALE_LIFT, away.z * SpecialWeapons.GALE_PUSH);
@@ -111,30 +86,6 @@ public final class SpecialWeaponEvents {
             flat = Vec3.directionFromRotation(0, attacker.getYRot());
         }
         return flat.normalize();
-    }
-
-    /** Takes chakra from a player target (returns what was taken); ninjas lose posture instead. */
-    private static float drain(LivingEntity target) {
-        if (target instanceof Player player) {
-            return ShinobiCapability.get(player).map(d -> {
-                float taken = Math.min(d.getChakra(), SpecialWeapons.DRAIN_CHAKRA);
-                d.setChakra(d.getChakra() - taken);
-                return taken;
-            }).orElse(0f);
-        }
-        CombatSystem.addPostureDamage(target, SpecialWeapons.DRAIN_POSTURE);
-        return SpecialWeapons.DRAIN_CHAKRA;
-    }
-
-    /** Players pay chakra for charged hits; ninjas (and creative players) don't. */
-    private static boolean pay(LivingEntity attacker, float chakra) {
-        if (attacker instanceof Player player) {
-            if (player.getAbilities().instabuild) {
-                return true;
-            }
-            return ShinobiCapability.get(player).map(d -> d.tryConsumeChakra(chakra)).orElse(false);
-        }
-        return true;
     }
 
     /** A gunbai's guard turns projectiles from the front back where they came from. */

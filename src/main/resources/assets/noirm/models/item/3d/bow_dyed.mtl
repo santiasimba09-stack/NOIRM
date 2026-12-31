@@ -1,0 +1,7 @@
+newmtl skin
+Kd 1 1 1
+map_Kd noirm:item/3d/bow_dyed
+newmtl wrap
+Kd 1 1 1
+map_Kd noirm:item/3d/bow_dyed
+forge_TintIndex 1

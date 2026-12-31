@@ -140,7 +140,15 @@ public final class TrainingSystem {
     public static void onHitLanded(LivingEntity attacker, LivingEntity target, boolean heavy, boolean guarded) {
         if (attacker instanceof Player player && !player.level().isClientSide()) {
             float xp = (HIT_XP + (heavy ? HEAVY_HIT_BONUS : 0f)) * (guarded ? GUARDED_FACTOR : 1f);
-            grant(player, Stat.TAIJUTSU, xp * opponentFactor(player, target, Stat.TAIJUTSU));
+            float teaches = opponentFactor(player, target, Stat.TAIJUTSU);
+            com.noirm.weapon.Moveset armed = com.noirm.weapon.WeaponMoves.movesetOf(player);
+            grant(player, Stat.TAIJUTSU, xp * teaches * (armed == null ? 1f : 0.4f)); // a blade teaches the blade first
+            if (armed != null) {
+                Skills.grant(player, Skills.Skill.KENJUTSU, xp * opponent(player, target, Skills.Skill.KENJUTSU));
+            }
+            if (heavy) {
+                Skills.grant(player, Skills.Skill.STRENGTH, 1.5f * opponent(player, target, Skills.Skill.STRENGTH));
+            }
             Supplementary.onExchange(player, target);
             com.noirm.arts.SpiritPaths.noteBody(player); // body training: Yang's drill
             if (target instanceof TrainingDummy) {
@@ -166,6 +174,8 @@ public final class TrainingSystem {
         if (defender instanceof Player player && !player.level().isClientSide()) {
             grant(player, Stat.TAIJUTSU, PARRY_XP * opponentFactor(player, attacker, Stat.TAIJUTSU)
                     * com.noirm.science.TrainingGear.blindMultiplier(player)); // a blindfold: you sense instead of see
+            Skills.grant(player, Skills.Skill.PERCEPTION, 5f * opponent(player, attacker, Skills.Skill.PERCEPTION));
+            Skills.grant(player, Skills.Skill.INTELLIGENCE, opponent(player, attacker, Skills.Skill.INTELLIGENCE)); // reading them
             com.noirm.dojutsu.BlindFight.onEvaded(player);
             ShinobiCapability.get(player).ifPresent(d -> d.training().fight().parried(player));
             com.noirm.clanlife.HouseLessons.turned(player, attacker instanceof LivingEntity by ? by : null);
@@ -206,6 +216,7 @@ public final class TrainingSystem {
             grant(player, Stat.SPEED, DODGE_REAL_XP * opponentFactor(player, attacker, Stat.SPEED) * blind);
         }
         if (known) {
+            Skills.grant(player, Skills.Skill.PERCEPTION, (perfect ? 5f : 2f) * opponent(player, attacker, Skills.Skill.PERCEPTION) * blind);
             com.noirm.dojutsu.BlindFight.onEvaded(player);
             ShinobiCapability.get(player).ifPresent(d -> d.training().fight().dodged(player, perfect));
             com.noirm.clanlife.HouseLessons.turned(player, attacker instanceof LivingEntity by ? by : null);
@@ -269,7 +280,11 @@ public final class TrainingSystem {
     public static void tick(Player player, ShinobiData data) {
         if (player.isSprinting() && player.onGround() && data.training().sprintTick(SPRINT_INTERVAL)) {
             grant(player, Stat.SPEED, drillFactor(player, Stat.SPEED) * SPRINT_XP);
+            if (WeightedTraining.xpMultiplier(player, Stat.SPEED) > 1f) {
+                Skills.drill(player, Skills.Skill.STRENGTH, 2f); // running in weights
+            }
         }
+        Skills.tick(player, data);
         float spent = data.training().takeChakraSpent();
         if (spent > 0 && !player.getAbilities().instabuild) {
             grant(player, Stat.RESERVES, spendXp(data, spent));
@@ -358,6 +373,11 @@ public final class TrainingSystem {
         return com.noirm.science.Simulator.isCopy(target) ? com.noirm.science.Simulator.factor(player, stat, factor) : factor; // a sim copy: a share, to the sim cap
     }
 
+    /** As {@link #opponentFactor}, for a skill: the dummy only teaches it to the drill cap. */
+    static float opponent(Player player, Entity target, Skills.Skill skill) {
+        return target instanceof TrainingDummy ? Skills.of(player, skill) < DRILL_CAP ? 1f : 0f : opponentFactor(player, target, Stat.TAIJUTSU);
+    }
+
     /** 1 below {@link #DRILL_CAP}, 0 at or above it. */
     public static float drillFactor(Player player, Stat stat) {
         return ShinobiCapability.get(player).map(d -> stat(d, stat) < DRILL_CAP ? 1f : 0f).orElse(0f);
@@ -378,7 +398,7 @@ public final class TrainingSystem {
             if (value >= ShinobiData.MAX_STAT) {
                 return;
             }
-            float total = data.training().xp(stat) + xp * com.noirm.traits.Perks.statXpMultiplier(data, stat) // talents, clan
+            float total = data.training().xp(stat) + xp * Skills.learning(data) * com.noirm.traits.Perks.statXpMultiplier(data, stat) // talents, clan
                     * com.noirm.pills.PillEffects.statXpMultiplier(data, stat.key()) // a training drug (docs/WAVE_SCIENCE.md)
                     * com.noirm.science.TrainingGear.drainMultiplier(data, stat.key()); // the chakra drain band
             int gained = 0;

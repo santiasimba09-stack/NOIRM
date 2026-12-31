@@ -50,12 +50,7 @@ public record NinjaCard(String owner, PlayerLook look, List<String> worn, String
         ShinobiData data = ShinobiCapability.get(player).orElseThrow(IllegalStateException::new);
         CreatorData made = data.creator();
         List<String> worn = new ArrayList<>();
-        for (EquipmentSlot slot : EquipmentSlot.values()) {
-            ItemStack stack = player.getItemBySlot(slot);
-            if (slot.isArmor() && !stack.isEmpty()) {
-                worn.add(ForgeRegistries.ITEMS.getKey(stack.getItem()).toString());
-            }
-        }
+        com.noirm.wear.Wearables.all(player).forEach(stack -> worn.add(StartingClothes.write(stack)));
         List<String> gifts = new ArrayList<>();
         for (String raw : data.talents().marked()) {
             gifts.add(Talents.isHidden(raw) ? "?" : Talents.bare(raw));
@@ -153,8 +148,8 @@ public record NinjaCard(String owner, PlayerLook look, List<String> worn, String
     }
 
     /** What they wear in the picture. */
-    public Map<EquipmentSlot, ItemStack> clothes() {
-        return StartingClothes.worn("", worn);
+    public List<ItemStack> clothes() {
+        return worn.stream().map(StartingClothes::read).filter(s -> !s.isEmpty()).toList();
     }
 
     /** The clans by name: "Uchiha", "Uchiha and Senju". */

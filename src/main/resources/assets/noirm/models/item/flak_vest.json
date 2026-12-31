@@ -1,1 +1,6 @@
-{ "parent": "minecraft:item/generated", "textures": { "layer0": "noirm:item/flak_vest" } }
+{
+ "parent": "minecraft:item/generated",
+ "textures": {
+  "layer0": "noirm:item/flak_vest"
+ }
+}

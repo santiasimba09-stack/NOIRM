@@ -295,6 +295,245 @@ def weapon_clash(rng, v):
     return reverb(saturate(x, 1.4), rng, 1.0, 0.25, wet=0.2, brightness=8000)
 
 
+def _steel(rng, p, dur, f0=1900, long=1.0):
+    """The ring of a thin blade."""
+    return modal([f0 * p * r for r in (1.0, 1.51, 2.27, 3.1, 4.3)], [0.5 * long, 0.36 * long, 0.24 * long, 0.15 * long, 0.09 * long], [1, 0.7, 0.6, 0.35, 0.2], dur, rng, jitter=0.02)
+
+
+def _wet(rng, dur, lo=250, hi=2600, tau=0.05):
+    """Cloth and flesh giving way: a tearing noise in many small steps."""
+    n = bandpass(white(dur, rng), lo, hi, order=1) * env_ad(dur, 0.002, tau)
+    return n * (0.45 + 0.55 * np.abs(smooth_random(dur, rng, 160)))
+
+
+def weapon_draw(rng, v):
+    """A blade leaving its sheath: a rising scrape, a small ring as the tip comes free."""
+    p, dur = vary(rng, 0.06), 0.75
+    n, x = samples(0.24), np.linspace(0, 1, samples(0.24))
+    scrape = sweep_filter(white(0.24, rng), 2200 + 4200 * x ** 1.5, q=2.5) * np.sin(np.pi * x) ** 0.6 * (0.6 + 0.4 * x)
+    out = np.zeros(samples(dur))
+    place(out, norm(scrape, 0), 0, 0.5)
+    place(out, _steel(rng, p, 0.5, 2300), samples(0.2), 0.32)
+    place(out, click(rng, 0.004, 3000, 12000), samples(0.2), 0.4)
+    return reverb(out, rng, 0.5, 0.12, wet=0.12, brightness=8000)
+
+
+def weapon_sheathe(rng, v):
+    """The blade going home: a falling scrape and the guard's wooden click."""
+    p, dur = vary(rng, 0.06), 0.5
+    x = np.linspace(0, 1, samples(0.22))
+    scrape = sweep_filter(white(0.22, rng), 5600 - 3600 * x, q=2.3) * np.sin(np.pi * x) ** 0.7
+    out = np.zeros(samples(dur))
+    place(out, norm(scrape, 0), 0, 0.36)
+    place(out, modal([520 * p, 1240 * p, 2100 * p], [0.05, 0.03, 0.02], [1, 0.6, 0.3], 0.2, rng), samples(0.21), 0.9)
+    place(out, thump(210, 120, 0.09, 0.02), samples(0.21), 0.6)
+    return out
+
+
+def weapon_draw_big(rng, v):
+    """Something heavy lifted off a back: cloth, a strap, a low iron groan, and its weight arriving in two hands."""
+    p, dur = vary(rng, 0.06), 1.1
+    cloth = bandpass(pink(0.35, rng), 400, 3000) * env_swell(0.35, 0.5)
+    iron = modal([140 * p, 331 * p, 612 * p, 960 * p], [0.5, 0.4, 0.25, 0.15], [1, 0.7, 0.4, 0.3], 0.8, rng, jitter=0.02)
+    out = np.zeros(samples(dur))
+    place(out, cloth, 0, 0.55)
+    place(out, iron, samples(0.26), 0.5)
+    place(out, thump(110, 55, 0.25, 0.06), samples(0.42), 0.9)
+    place(out, click(rng, 0.008, 900, 5000), samples(0.42), 0.5)
+    return reverb(body(out), rng, 0.6, 0.12, wet=0.12, brightness=3500)
+
+
+def weapon_swing_blade(rng, v):
+    """A sword's cut through air: thin, fast, with a hiss of steel in it."""
+    p, dur = vary(rng, 0.1), 0.26 * vary(rng, 0.1)
+    air = whoosh(rng, dur, 1000 * p, 4600 * p, peak_at=rng.uniform(0.42, 0.55), q=2.4)
+    t = t_axis(dur)
+    sing = sine(3300 * p * (1 + 0.05 * t / dur)) * np.exp(-((t / dur - 0.5) / 0.16) ** 2)
+    return mix((norm(air, 0), 1.0), (sing, 0.05), (lowpass(air, 900), 0.5))
+
+
+def weapon_swing_big(rng, v):
+    """Twenty kilos of steel coming round: a long low rush, the air beating against the flat of it."""
+    p, dur = vary(rng, 0.08), 0.62 * vary(rng, 0.08)
+    air = norm(whoosh(rng, dur, 170 * p, 950 * p, peak_at=0.52, q=1.2, body=1.0), 0)
+    t = t_axis(dur)
+    beat = 0.62 + 0.38 * np.sin(2 * np.pi * np.cumsum(9 + 26 * np.exp(-((t / dur - 0.52) / 0.2) ** 2)) / SR)
+    hum = modal([96 * p, 143 * p, 238 * p], [0.35, 0.28, 0.2], [1, 0.8, 0.4], dur, rng) * np.exp(-((t / dur - 0.5) / 0.22) ** 2)
+    return body(mix((air * beat, 1.0), (hum, 0.4)))
+
+
+def weapon_swing_pole(rng, v):
+    """A staff or a spear's shaft: a hollow whup."""
+    p, dur = vary(rng, 0.1), 0.34
+    air = norm(whoosh(rng, dur, 330 * p, 1500 * p, peak_at=0.5, q=3.2, body=0.4), 0)
+    return mix((air, 1.0), (whoosh(rng, dur, 700 * p, 2400 * p, peak_at=0.5, q=5), 0.6))
+
+
+def weapon_swing_chain(rng, v):
+    """A chain thrown out: links running over each other."""
+    dur = 0.6
+    links = grains(0.5, rng, 70, lambda r: modal([r.uniform(2300, 3900), r.uniform(4300, 7000)], [0.03, 0.02], [1, 0.6], 0.09, r) * r.uniform(0.2, 0.7), density_env=lambda u: 1 - u * 0.8)
+    out = np.zeros(samples(dur))
+    place(out, links, 0, 0.6)
+    place(out, norm(whoosh(rng, 0.4, 500, 2200, q=1.8), 0), 0, 0.5)
+    return out
+
+
+def weapon_cut(rng, v):
+    """A blade going through: the edge's hiss, cloth and flesh parting, a short thud under it."""
+    p, dur = vary(rng, 0.1), 0.42
+    out = np.zeros(samples(dur))
+    place(out, _wet(rng, 0.2, 500, 5200, 0.045), 0, 1.6)
+    place(out, bandpass(white(0.07, rng), 4000, 11000) * env_ad(0.07, 0.001, 0.016), 0, 0.6)
+    place(out, thump(170 * p, 80 * p, 0.14, 0.035), samples(0.004), 0.8)
+    place(out, _steel(rng, p, 0.3, 2700, 0.35), 0, 0.09)
+    return reverb(saturate(out, 1.7), rng, 0.3, 0.06, wet=0.08)
+
+
+def weapon_cut_deep(rng, v):
+    """The cut that ends something: bone in it, and a beat of low weight."""
+    p, dur = vary(rng, 0.07), 0.8
+    out = np.zeros(samples(dur))
+    place(out, _wet(rng, 0.34, 260, 4200, 0.08), 0, 1.7)
+    place(out, thump(130 * p, 46 * p, 0.34, 0.09), 0, 1.2)
+    for _ in range(3):
+        place(out, crack(rng, 0.04, 500, 3600, 0.007), samples(rng.uniform(0.005, 0.05)), 0.8)
+    place(out, _steel(rng, p, 0.6, 1500, 0.7), samples(0.01), 0.12)
+    return reverb(body(saturate(out, 2.2)), rng, 0.5, 0.1, wet=0.12, brightness=4500)
+
+
+def weapon_hit_big(rng, v):
+    """A great blade landing: iron, ground and bone at once. It should be felt in the chair."""
+    p, dur = vary(rng, 0.06), 1.3
+    out = np.zeros(samples(dur))
+    place(out, thump(120 * p, 34 * p, 0.6, 0.15), 0, 1.5)
+    place(out, _wet(rng, 0.3, 200, 3000, 0.07), 0, 1.2)
+    place(out, modal([118 * p, 283 * p, 517 * p, 866 * p, 1420 * p], [0.7, 0.5, 0.34, 0.2, 0.1], [1, 0.8, 0.6, 0.4, 0.3], 1.0, rng, jitter=0.03), 0, 0.5)
+    for _ in range(5):
+        place(out, crack(rng, 0.06, 250, 3000, 0.012), samples(rng.uniform(0.0, 0.09)), rng.uniform(0.5, 1.0))
+    place(out, click(rng, 0.008, 1200, 9000), 0, 1.0)
+    return reverb(body(saturate(out, 2.8), 0.7), rng, 0.9, 0.18, wet=0.2, brightness=3500)
+
+
+def weapon_hit_wood(rng, v):
+    """A staff or a club on a body: a hard dry knock."""
+    p, dur = vary(rng, 0.08), 0.4
+    out = np.zeros(samples(dur))
+    place(out, modal([410 * p, 1030 * p, 1890 * p, 2700 * p], [0.05, 0.035, 0.02, 0.012], [1, 0.8, 0.5, 0.3], 0.3, rng), 0, 1.0)
+    place(out, thump(180 * p, 70 * p, 0.2, 0.05), 0, 1.0)
+    place(out, click(rng, 0.005, 1800, 9000), 0, 0.8)
+    return reverb(saturate(out, 1.9), rng, 0.3, 0.06, wet=0.1)
+
+
+def weapon_stab(rng, v):
+    """A point going in: short, close, final."""
+    p, dur = vary(rng, 0.1), 0.35
+    out = np.zeros(samples(dur))
+    place(out, _wet(rng, 0.12, 350, 3000, 0.028), 0, 1.7)
+    place(out, thump(210 * p, 90 * p, 0.12, 0.03), 0, 1.0)
+    place(out, bandpass(white(0.09, rng), 2500, 7000) * env_ad(0.09, 0.02, 0.02), samples(0.06), 0.25)
+    return saturate(out, 1.8)
+
+
+def weapon_fan_gust(rng, v):
+    """A fan as tall as its owner beating the air once: the wall of wind it makes."""
+    dur = 1.6
+    t = t_axis(dur)
+    wind = sweep_filter(pink(dur, rng), 260 + 900 * np.exp(-((t - 0.28) / 0.25) ** 2), q=0.9) * env_points(dur, [(0, 0), (0.24, 1), (0.6, 0.55), (dur, 0)])
+    flap = thump(95, 38, 0.4, 0.1)
+    return reverb(body(mix((norm(wind, 0), 1.0), (pad_to(flap, dur), 1.0), (pad_to(crack(rng, 0.05, 700, 5000, 0.01), dur), 0.7))), rng, 0.8, 0.2, wet=0.15)
+
+
+def weapon_bow(rng, v):
+    """A great bow let go: the string's slap, the limbs' groan, the arrow gone."""
+    p, dur = vary(rng, 0.05), 0.7
+    out = np.zeros(samples(dur))
+    place(out, modal([92 * p, 187 * p, 366 * p, 640 * p], [0.22, 0.16, 0.1, 0.05], [1, 0.8, 0.5, 0.3], 0.5, rng), 0, 1.0)
+    place(out, click(rng, 0.007, 1500, 9000), 0, 0.9)
+    place(out, norm(whoosh(rng, 0.4, 900, 4200, peak_at=0.25, q=2), 0), 0, 0.5)
+    return reverb(out, rng, 0.4, 0.08, wet=0.12)
+
+
+def weapon_gun(rng, v):
+    """Black powder: a flat ugly bang and its echo off everything."""
+    dur = 1.8
+    out = np.zeros(samples(dur))
+    place(out, white(0.25, rng) * env_ad(0.25, 0.0003, 0.03), 0, 1.4)
+    place(out, thump(150, 38, 0.5, 0.1), 0, 1.6)
+    place(out, lowpass(pink(1.2, rng), 900) * env_ad(1.2, 0.004, 0.22), 0, 0.9)
+    return reverb(body(saturate(out, 3.0)), rng, 1.6, 0.4, wet=0.3, brightness=3500)
+
+
+def weapon_smoke(rng, v):
+    """A smoke bomb: a pop and a long soft breath."""
+    dur = 1.2
+    puff = bandpass(pink(dur, rng), 250, 2600) * env_points(dur, [(0, 0), (0.03, 1), (0.3, 0.45), (dur, 0)])
+    return mix((norm(puff, 0), 0.9), (pad_to(thump(240, 80, 0.12, 0.03), dur), 0.9), (pad_to(click(rng, 0.006, 900, 7000), dur), 0.8))
+
+
+def weapon_flash(rng, v):
+    """A flash bomb: a crack so sharp the ears close after it."""
+    dur = 1.4
+    t = t_axis(dur)
+    out = pad_to(white(0.12, rng) * env_ad(0.12, 0.0002, 0.012), dur) * 1.5
+    out = out + 0.10 * sine(6100.0, dur) * np.exp(-t / 0.5) * np.minimum(1, t / 0.02)
+    return reverb(saturate(out, 2.0), rng, 0.6, 0.12, wet=0.15, brightness=10000)
+
+
+def weapon_bell(rng, v):
+    """A trap's little bell."""
+    p, dur = vary(rng, 0.05), 1.0
+    out = np.zeros(samples(dur))
+    for i, at in enumerate((0, 0.13, 0.22)):
+        place(out, modal([2900 * p, 4650 * p, 7100 * p], [0.35, 0.22, 0.1], [1, 0.5, 0.3], 0.7, rng), samples(at), 0.6 - 0.15 * i)
+    return out
+
+
+def weapon_forge(rng, v):
+    """The smith's hammer: hot steel on an anvil."""
+    p, dur = vary(rng, 0.05), 1.2
+    ring = modal([820 * p, 1370 * p, 2240 * p, 3610 * p, 5200 * p], [0.5, 0.4, 0.3, 0.16, 0.1], [1, 0.8, 0.7, 0.4, 0.3], dur, rng, jitter=0.01)
+    return reverb(mix((ring, 0.6), (pad_to(thump(180, 70, 0.2, 0.05), dur), 1.0), (pad_to(click(rng, 0.005, 2000, 12000), dur), 1.0)), rng, 0.8, 0.15, wet=0.15)
+
+
+def weapon_quench(rng, v):
+    """Red steel into water."""
+    dur = 1.8
+    hiss = bandpass(white(dur, rng), 1800, 9000) * env_points(dur, [(0, 0), (0.03, 1), (0.5, 0.5), (dur, 0)])
+    bub = grains(1.4, rng, 45, lambda r: bubble(r.uniform(250, 900), 0.07) * r.uniform(0.2, 0.7))
+    return mix((norm(hiss, 0), 0.6), (pad_to(bub, dur), 0.7))
+
+
+def _beast(rng, dur, f, rough, env):
+    t = t_axis(dur)
+    pitch = f * (1 + 0.08 * smooth_random(dur, rng, 5)) * (1 + 0.02 * np.sin(2 * np.pi * rough * t))
+    v = saw(pitch, harmonics=24) * (0.55 + 0.45 * np.maximum(0, np.sin(2 * np.pi * np.cumsum(rough * (1 + 0.1 * smooth_random(dur, rng, 9))) / SR)))
+    return (bandpass(v, 180, 620) + 0.6 * bandpass(v, 900, 1700) + 0.25 * bandpass(white(dur, rng), 700, 3500)) * env
+
+
+def shark_purr(rng, v):
+    """The shark skin likes who holds it."""
+    dur = 1.5
+    return body(_beast(rng, dur, 58 * vary(rng, 0.05), 23, env_swell(dur, 0.45)))
+
+
+def shark_growl(rng, v):
+    """And this is what it says to somebody it doesn't."""
+    dur = 1.1
+    return reverb(body(saturate(_beast(rng, dur, 86 * vary(rng, 0.05), 38, env_points(dur, [(0, 0), (0.08, 1), (0.6, 0.8), (dur, 0)])), 2.4)), rng, 0.5, 0.1, wet=0.12)
+
+
+def shark_eat(rng, v):
+    """Teeth and a gulp: chakra going down."""
+    dur = 0.7
+    out = np.zeros(samples(dur))
+    for at in (0.0, 0.1, 0.19):
+        place(out, crack(rng, 0.05, 400, 3200, 0.01), samples(at), 0.9)
+        place(out, _wet(rng, 0.09, 300, 2200, 0.025), samples(at), 0.9)
+    place(out, sine(glide(330, 90, 0.2)) * env_ad(0.2, 0.01, 0.07), samples(0.36), 1.0)
+    return body(out)
+
+
 # ------------------------------------------------------------------ fire
 
 def fire_roar(rng, v):
@@ -2489,6 +2728,29 @@ SOUNDS = {
     "weapon.throw": (weapon_throw, 4, -4.0, False),
     "weapon.impact": (weapon_impact, 4, -2.0, False),
     "weapon.clash": (weapon_clash, 3, -1.5, False),
+    "weapon.draw": (weapon_draw, 3, -5.0, False),
+    "weapon.sheathe": (weapon_sheathe, 3, -7.0, False),
+    "weapon.draw_big": (weapon_draw_big, 2, -4.0, False),
+    "weapon.swing_blade": (weapon_swing_blade, 4, -4.0, False),
+    "weapon.swing_big": (weapon_swing_big, 3, -2.0, False),
+    "weapon.swing_pole": (weapon_swing_pole, 3, -4.0, False),
+    "weapon.swing_chain": (weapon_swing_chain, 3, -4.0, False),
+    "weapon.cut": (weapon_cut, 4, -2.0, False),
+    "weapon.cut_deep": (weapon_cut_deep, 3, -1.0, False),
+    "weapon.hit_big": (weapon_hit_big, 3, -0.5, False),
+    "weapon.hit_wood": (weapon_hit_wood, 4, -1.5, False),
+    "weapon.stab": (weapon_stab, 3, -2.0, False),
+    "weapon.fan_gust": (weapon_fan_gust, 2, -1.5, False),
+    "weapon.bow": (weapon_bow, 3, -2.5, False),
+    "weapon.gun": (weapon_gun, 2, -0.8, False),
+    "weapon.smoke": (weapon_smoke, 2, -3.0, False),
+    "weapon.flash": (weapon_flash, 2, -1.5, False),
+    "weapon.bell": (weapon_bell, 2, -7.0, False),
+    "weapon.forge": (weapon_forge, 4, -2.0, False),
+    "weapon.quench": (weapon_quench, 2, -4.0, False),
+    "weapon.shark_purr": (shark_purr, 2, -5.0, False),
+    "weapon.shark_growl": (shark_growl, 2, -2.5, False),
+    "weapon.shark_eat": (shark_eat, 3, -3.0, False),
     "nature.fire_roar": (fire_roar, 3, -1.5, False),
     "nature.fire_crackle": (fire_crackle, 3, -3.0, False),
     "nature.fire_burst": (fire_burst, 3, -1.0, False),

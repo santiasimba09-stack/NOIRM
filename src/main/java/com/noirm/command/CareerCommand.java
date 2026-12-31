@@ -213,7 +213,11 @@ public final class CareerCommand {
         }
         ServerPlayer player = Cmd.player(source);
         CareerData career = Cmd.data(source).career();
+        boolean up = rank.compareTo(career.rank()) > 0;
         career.setRank(rank);
+        if (up) {
+            com.noirm.wear.UniformBringer.send(source.getPlayerOrException(), rank); // their uniform is on its way
+        }
         career.setPoints(Math.max(career.points(), rank.points()));
         player.refreshDisplayName();
         return Cmd.ok(source, "command.noirm.rank.set", rank.title());

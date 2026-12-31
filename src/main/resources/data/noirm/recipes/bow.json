@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " IG",
+    "S G",
+    " IG"
+  ],
+  "key": {
+    "I": {
+      "item": "minecraft:stick"
+    },
+    "G": {
+      "item": "minecraft:string"
+    },
+    "S": {
+      "item": "noirm:chakra_metal_ingot"
+    }
+  },
+  "result": {
+    "item": "noirm:bow",
+    "count": 1
+  }
+}

@@ -197,7 +197,7 @@ public final class Rivals {
                     }
                 }
                 BingoBook bingo = BingoBook.get(level.getServer());
-                for (WorldHistory.Swordsman s : h.swordsmen) {
+                for (WorldHistory.Swordsman s : com.noirm.living.history.FamousBlades.all(h)) {
                     BingoEntry e = bingo.find(s.entry);
                     MistBladeItem blade = MistBlades.byId(s.blade);
                     if (!s.fallen && s.holder.isEmpty() && e != null && e.active() && blade != null
@@ -209,7 +209,7 @@ public final class Rivals {
                         s.holder = "rival:" + player.getUUID();
                         bingo.setDirty();
                         h.setDirty();
-                        r.stash.add(new ItemStack(blade));
+                        r.stash.addAll(MistBlades.whole(blade));
                         r.deed("living.rival.deed.blade", e.given);
                         WorldNews.post(level.getServer(), NewsTier.REGIONAL, "living.news.rival_blade", name, Component.literal(e.given),
                                 Component.translatable(blade.getDescriptionId()));

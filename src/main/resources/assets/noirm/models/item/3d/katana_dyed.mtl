@@ -1,0 +1,11 @@
+newmtl skin
+Kd 1 1 1
+map_Kd noirm:item/3d/katana_dyed
+newmtl wrap
+Kd 1 1 1
+map_Kd noirm:item/3d/katana_dyed
+forge_TintIndex 1
+newmtl guard
+Kd 1 1 1
+map_Kd noirm:item/3d/katana_dyed
+forge_TintIndex 2

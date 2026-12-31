@@ -1,1 +1,6 @@
-{"parent": "minecraft:item/generated", "textures": {"layer0": "noirm:item/snake_sannin_trousers"}}
+{
+ "parent": "minecraft:item/generated",
+ "textures": {
+  "layer0": "noirm:item/snake_sannin_trousers"
+ }
+}

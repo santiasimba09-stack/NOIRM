@@ -1,0 +1,9 @@
+{
+ "parent": "minecraft:item/generated",
+ "textures": {
+  "layer0": "noirm:item/wear/swim_shorts_0",
+  "layer1": "noirm:item/wear/swim_shorts_1",
+  "layer2": "noirm:item/wear/swim_shorts_2",
+  "layer3": "noirm:item/wear/swim_shorts_r"
+ }
+}

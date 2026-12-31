@@ -1,0 +1,19 @@
+{
+  "openers": {
+    "light": "noirm:hammer/chop",
+    "heavy": "noirm:hammer/split",
+    "launcher": "noirm:hammer/rising",
+    "forward_light": "noirm:hammer/dash",
+    "forward_heavy": "noirm:hammer/drive",
+    "back_heavy": "noirm:hammer/spin"
+  },
+  "npc_weight": 0,
+  "playable": false,
+  "stances": {
+    "neutral": {
+      "animation": "noirm:stance_hammer",
+      "switch": 2
+    }
+  },
+  "counter": "noirm:hammer/counter"
+}

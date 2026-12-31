@@ -31,6 +31,9 @@ public final class PowerKeys {
     public static final KeyMapping JUTSU_SCREEN = key("jutsu_screen", GLFW.GLFW_KEY_J);
     public static final KeyMapping MEDITATE = key("meditate", GLFW.GLFW_KEY_N);
 
+    /** The inventory with its clothes part open. */
+    public static final KeyMapping CLOTHES = key("clothes", GLFW.GLFW_KEY_UNKNOWN);
+
     private static final boolean[] HELD = new boolean[JutsuBook.SLOTS];
 
     private PowerKeys() {}
@@ -76,6 +79,10 @@ public final class PowerKeys {
         }
         ClientPowers.tick();
         // (the Sharingan's own key: client/eyes/GazeWheel, which tells a tap from a hold)
+        while (CLOTHES.consumeClick()) {
+            com.noirm.vfx.VfxSettings.setClothesPanel(true);
+            minecraft.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(minecraft.player));
+        }
         while (EYES_SCREEN.consumeClick()) {
             minecraft.setScreen(new com.noirm.client.eyes.EyesScreen());
         }
@@ -104,6 +111,7 @@ public final class PowerKeys {
         public static void register(RegisterKeyMappingsEvent event) {
             event.register(SHARINGAN);
             event.register(EYES_SCREEN);
+            event.register(CLOTHES);
             event.register(CLOAK);
             event.register(JUTSU_SCREEN);
             event.register(MEDITATE);

@@ -47,6 +47,7 @@ public final class NoirmRenderers {
         event.registerEntityRenderer(com.noirm.science.Science.TRAINING_DART.get(), NoopRenderer::new); // a streak of light (particles)
         // Kunai, shuriken, senbon, explosive tags in flight or stuck in a wall.
         event.registerEntityRenderer(com.noirm.weapon.NinjaWeapons.THROWN_WEAPON.get(), ThrownWeaponRenderer::new);
+        event.registerEntityRenderer(com.noirm.weapon.WardrobeArms.TRIP_WIRE.get(), com.noirm.client.wear.TripWireRenderer::new);
         // Gore: a severed arm, leg or head in the victim's skin and armor.
         event.registerEntityRenderer(NoirmEntities.SEVERED_LIMB.get(), SeveredLimbRenderer::new);
         // Wood Release: clones of bark, the Wood Dragon and the Thousand-Arm Colossus (drawn as bark boxes).

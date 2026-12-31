@@ -1,0 +1,6 @@
+{
+  "animation": "noirm:twin_cross",
+  "timing": { "windup": 4, "active": 2, "recovery": 6, "cancel_after": 3 },
+  "hit": { "damage": 6, "posture": 16, "range": 2.9, "arc": 130, "knockback": 0.3, "lunge": 0.4, "hitstun": 9, "hitstop": 3, "shake": 0.45 },
+  "next": { "light": "noirm:twin/whirl", "heavy": "noirm:twin/thrust", "launcher": "noirm:twin/rising" }
+}

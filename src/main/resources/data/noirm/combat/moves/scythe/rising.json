@@ -1,0 +1,6 @@
+{
+  "animation": "noirm:scythe_rising",
+  "timing": { "windup": 6, "active": 3, "recovery": 9, "cancel_after": 5 },
+  "hit": { "damage": 6, "posture": 18, "range": 3.8, "arc": 110, "knockback": 0.1, "lift": 0.8, "hitstun": 20, "hitstop": 4, "shake": 0.6, "ender": "launch" },
+  "next": { "light": "noirm:scythe/reap" }
+}

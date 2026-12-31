@@ -40,7 +40,24 @@ public class MistBladeItem extends SwordItem implements WeaponMoves.Armed {
         /** Shibuki: the tags on the blade blow up on a hit (now and then). */
         BLAST,
         /** Hiramekarei: hits store chakra; right click lets it out as a blade wave. */
-        STORE
+        STORE,
+        // The other great weapons of the old stories (0.65.0): one of each in a world, and mostly nobody knows where.
+        /** The Raijin sword: a blade of lightning; what guards it is cut through. */
+        RAIJIN,
+        /** The Totsuka blade: an ethereal edge; it seals what it runs through. */
+        TOTSUKA,
+        /** The Seven Star Sword: curses the words the Golden Rope draws out. */
+        SEVEN_STAR,
+        /** The Banana Palm Fan: all five natures, one sweep each, for a sea of chakra. */
+        BANANA_FAN,
+        /** The Golden Rope: whoever it touches leaves their word-soul on it. */
+        GOLDEN_ROPE,
+        /** The Crimson Gourd: takes in whoever the sword has cursed. */
+        GOURD;
+
+        public boolean mist() {
+            return ordinal() <= STORE.ordinal();
+        }
     }
 
     private static final UUID REACH_ID = UUID.fromString("5c1e7a2d-3b4f-4e6a-9d8c-7f1a2b3c4d5e");
@@ -91,9 +108,10 @@ public class MistBladeItem extends SwordItem implements WeaponMoves.Armed {
 
     @Override
     public void appendHoverText(ItemStack stack, Level level, List<Component> tooltip, TooltipFlag flag) {
-        tooltip.add(Component.translatable("tooltip.noirm.mist_blade").withStyle(ChatFormatting.DARK_AQUA));
+        tooltip.add(Component.translatable(power.mist() ? "tooltip.noirm.mist_blade" : power == Power.RAIJIN || power == Power.TOTSUKA ? "tooltip.noirm.legend_blade" : "tooltip.noirm.sage_tool").withStyle(ChatFormatting.DARK_AQUA));
         tooltip.add(Component.translatable("tooltip.noirm.mist_blade." + power.name().toLowerCase(java.util.Locale.ROOT))
                 .withStyle(ChatFormatting.GOLD));
+        tooltip.add(Component.translatable("tooltip.noirm.great." + power.name().toLowerCase(java.util.Locale.ROOT)).withStyle(ChatFormatting.GRAY));
         if (power == Power.STORE) {
             tooltip.add(Component.translatable("tooltip.noirm.mist_blade.stored", MistBladeEvents.stored(stack))
                     .withStyle(ChatFormatting.AQUA));

@@ -442,6 +442,9 @@ public final class WildSpawner {
                 WildNinjas.forget(ninja);
             }
         }
+        if (type.hostile() && !group.isEmpty()) {
+            com.noirm.weapon.WildTraps.lay(level, group.get(0), spot, random);
+        }
         return group;
     }
 

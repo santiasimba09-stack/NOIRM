@@ -73,6 +73,7 @@ public final class MistBladeEvents {
                 } else {
                     attacker.heal(LivingData.num("blades.samehada_npc_heal", 2f));
                 }
+                FamousMoves.ate(attacker, weapon);
                 level.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, chest.x, chest.y, chest.z, 16, 0.35, 0.35, 0.35, 0.04);
             }
             case TWIN_THUNDER -> {
@@ -137,10 +138,11 @@ public final class MistBladeEvents {
                 weapon.getOrCreateTag().putInt(STORED, Math.min(max, stored(weapon) + 1));
                 level.sendParticles(ParticleTypes.GLOW, chest.x, chest.y, chest.z, 5, 0.2, 0.2, 0.2, 0.02);
             }
+            case RAIJIN, TOTSUKA, SEVEN_STAR, BANANA_FAN, GOLDEN_ROPE, GOURD -> FamousMoves.touch(attacker, target, power, chest);
         }
     }
 
-    private static void extraHit(LivingEntity attacker, LivingEntity target, float damage, net.minecraft.world.damagesource.DamageSource source) {
+    static void extraHit(LivingEntity attacker, LivingEntity target, float damage, net.minecraft.world.damagesource.DamageSource source) {
         inside = true;
         try {
             com.noirm.combat.CombatSystem.techniqueHurt(target, source, damage);

@@ -59,7 +59,7 @@ public final class GoreGameTests {
     }
 
     /**
-     * Fire blackens, falls dirty, fists bruise (lightly); blades leave no cut and no blood since 0.47.1; healing makes
+     * Fire blackens, falls dirty, fists bruise (lightly); blades leave a thin cut and a little blood; healing makes
      * the marks fade.
      */
     @GameTest(template = "empty", batch = "noirm_gore_marks", timeoutTicks = 100)
@@ -70,7 +70,7 @@ public final class GoreGameTests {
         helper.assertTrue(Gore.mark(ninja, Gore.Mark.SOOT) > 0.03f, "fire leaves soot");
         helper.assertTrue(Gore.mark(ninja, Gore.Mark.CUT) == 0f && Gore.mark(ninja, Gore.Mark.BRUISE) == 0f, "and nothing else");
         hurt(ninja, sources.playerAttack(swordsman(helper)), 4f);
-        helper.assertTrue(Gore.mark(ninja, Gore.Mark.CUT) == 0f && Gore.mark(ninja, Gore.Mark.BLOOD) == 0f, "a sword leaves no gash and no blood");
+        helper.assertTrue(Gore.mark(ninja, Gore.Mark.CUT) > 0f && Gore.mark(ninja, Gore.Mark.BLOOD) > 0f, "a sword leaves a cut and some blood");
         hurt(ninja, sources.fall(), 3f);
         helper.assertTrue(Gore.mark(ninja, Gore.Mark.DIRT) > 0.03f, "a fall dirties");
         SparringNinja brawler = helper.spawn(NoirmEntities.SPARRING_NINJA.get(), 0.5f, 1f, 0.5f);
@@ -179,12 +179,9 @@ public final class GoreGameTests {
         helper.succeed();
     }
 
-    /**
-     * No blood since 0.47.1 (the owner): blades, blasts and fists leave no blood on the body, no drops fly, the badly
-     * hurt leave no trail, bodies leave no pool; bruises stay light however hard the beating.
-     */
+    /** Light since 0.65.0: fists don't bleed anybody, blades do a little, and however hard the beating it stays under its caps. */
     @GameTest(template = "empty", batch = "noirm_gore_blood", timeoutTicks = 100)
-    public static void noBloodAndOnlyLightInjuries(GameTestHelper helper) {
+    public static void aLittleBloodAndOnlyLightInjuries(GameTestHelper helper) {
         SparringNinja ninja = ninja(helper);
         long sent = Gore.bloodSent();
         var sources = helper.getLevel().damageSources();
@@ -192,30 +189,24 @@ public final class GoreGameTests {
         SparringNinja brawler = helper.spawn(NoirmEntities.SPARRING_NINJA.get(), 0.5f, 1f, 0.5f);
         brawler.setNoAi(true);
         brawler.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
-        for (int i = 0; i < 8; i++) {
-            hurt(ninja, sources.playerAttack(swordsman), 3f);
+        for (int i = 0; i < 6; i++) {
             hurt(ninja, sources.mobAttack(brawler), 3f);
-            hurt(ninja, sources.explosion(null, null), 2f);
             ninja.setHealth(ninja.getMaxHealth());
         }
-        helper.assertTrue(Gore.mark(ninja, Gore.Mark.BLOOD) == 0f && Gore.freshness(ninja) == 0f, "no blood on the body");
-        helper.assertTrue(Gore.mark(ninja, Gore.Mark.CUT) == 0f, "no gashes");
-        helper.assertTrue(Gore.mark(ninja, Gore.Mark.BRUISE) <= Gore.INJURY_MAX + 1e-4f, "bruises stay light, got " + Gore.mark(ninja, Gore.Mark.BRUISE));
-        helper.assertTrue(Gore.bloodSent() == sent, "not a drop flew");
-        ninja.setHealth(ninja.getMaxHealth() * 0.2f); // badly hurt and pacing: once a trail of drops
-        double x = ninja.getX(), y = ninja.getY(), z = ninja.getZ();
-        for (int i = 1; i <= Gore.BLEED_INTERVAL * 4; i++) {
-            int step = i;
-            helper.runAfterDelay(i, () -> ninja.teleportTo(x + (step % 2 == 0 ? 0.6 : -0.6), y, z));
+        helper.assertTrue(Gore.mark(ninja, Gore.Mark.BLOOD) == 0f && Gore.mark(ninja, Gore.Mark.CUT) == 0f && Gore.bloodSent() == sent, "fists draw no blood");
+        for (int i = 0; i < 12; i++) {
+            hurt(ninja, sources.playerAttack(swordsman), 3f);
+            ninja.setHealth(ninja.getMaxHealth());
         }
-        helper.runAfterDelay(Gore.BLEED_INTERVAL * 4 + 1, () -> {
-            helper.assertTrue(Gore.bloodSent() == sent, "no trail, got " + (Gore.bloodSent() - sent));
-            hurt(ninja, sources.playerAttack(swordsman), 1000f); // and no pool under the body
-            helper.assertTrue(Gore.bloodSent() == sent, "no pool");
-            brawler.discard();
-            tidy(helper);
-            helper.succeed();
-        });
+        float blood = Gore.mark(ninja, Gore.Mark.BLOOD), cut = Gore.mark(ninja, Gore.Mark.CUT);
+        helper.assertTrue(blood > 0.02f && blood <= Gore.BLOOD_MAX + 1e-4f, "a little blood: " + blood);
+        helper.assertTrue(cut > 0.02f && cut <= Gore.CUT_MAX + 1e-4f, "thin cuts: " + cut);
+        helper.assertTrue(Gore.mark(ninja, Gore.Mark.BRUISE) <= Gore.INJURY_MAX + 1e-4f, "bruises stay light, got " + Gore.mark(ninja, Gore.Mark.BRUISE));
+        long flew = Gore.bloodSent() - sent;
+        helper.assertTrue(flew > 0 && flew <= 12L * Gore.SPLATTER_MAX, "a few drops: " + flew);
+        brawler.discard();
+        tidy(helper);
+        helper.succeed();
     }
 
     /** Heavy blunt killing blows sever only now and then since 0.47.1 (20 %), and never the head. */

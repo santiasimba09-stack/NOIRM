@@ -2,7 +2,6 @@ package com.noirm.gear;
 
 import com.noirm.Noirm;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
@@ -44,21 +43,19 @@ public final class GearPerks {
     public static final int MEND_TICKS = 160;
 
     private static final UUID SWIFT_ID = UUID.fromString("5d0c8a3e-21b4-4c7f-9e86-3f1a2b4c5d61");
-    private static final EquipmentSlot[] ARMOR = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
 
     private GearPerks() {}
 
     /** Is {@code entity} wearing a piece with this perk (a cape sewn onto the chest piece counts)? */
     public static boolean wears(LivingEntity entity, GearPerk perk) {
-        for (EquipmentSlot slot : ARMOR) {
-            ItemStack stack = entity.getItemBySlot(slot);
+        for (ItemStack stack : com.noirm.wear.Wearables.all(entity)) {
             if (stack.getItem() instanceof GearItem gear && gear.perk() == perk) {
                 if (perk == GearPerk.HIDE_NAME && MaskItem.isAside(stack)) {
                     continue; // a mask pushed aside shows the face
                 }
                 return true;
             }
-            if (slot == EquipmentSlot.CHEST && stack.hasTag() && Drapes.sewnCape(stack).getItem() instanceof GearItem cape && cape.perk() == perk) {
+            if (stack.hasTag() && Drapes.sewnCape(stack).getItem() instanceof GearItem cape && cape.perk() == perk) {
                 return true;
             }
         }
@@ -68,8 +65,7 @@ public final class GearPerks {
     /** How many worn pieces carry this perk. */
     public static int count(LivingEntity entity, GearPerk perk) {
         int n = 0;
-        for (EquipmentSlot slot : ARMOR) {
-            ItemStack stack = entity.getItemBySlot(slot);
+        for (ItemStack stack : com.noirm.wear.Wearables.all(entity)) {
             if (stack.getItem() instanceof GearItem gear && gear.perk() == perk) {
                 n++;
             }
@@ -93,7 +89,7 @@ public final class GearPerks {
 
     /** True if a mask or hood hides this entity's face (and name tag); a mask pushed aside doesn't. */
     public static boolean hidesName(Entity entity) {
-        return entity instanceof LivingEntity living && wears(living, GearPerk.HIDE_NAME);
+        return entity instanceof LivingEntity living && (wears(living, GearPerk.HIDE_NAME) || com.noirm.wear.Wearables.masked(living));
     }
 
     /** Adds or removes the cloak's sprint bonus. */

@@ -40,7 +40,7 @@ public final class SkinComposer {
 
     private static synchronized SkinPaint.Part part(String name) {
         return PARTS.computeIfAbsent(name, n -> {
-            ResourceLocation id = Noirm.id(LOOK + n + ".png");
+            ResourceLocation id = Noirm.id((n.startsWith("wear/") ? "textures/entity/" : LOOK) + n + ".png");
             Optional<Resource> resource = Minecraft.getInstance().getResourceManager().getResource(id);
             if (resource.isEmpty()) {
                 Noirm.LOGGER.warn("Missing skin part {}", id);
@@ -58,6 +58,11 @@ public final class SkinComposer {
                 return Optional.empty();
             }
         }).orElse(null);
+    }
+
+    /** Only what somebody wears, for a body whose skin we don't paint; put on the card. */
+    public static AbstractTexture clothes(java.util.List<com.noirm.wear.Worn> worn) {
+        return new Painted(SkinPaint.clothes(new Portrait().dress(worn, com.noirm.client.wear.WearTextures::crestOnSkin), SkinComposer::part));
     }
 
     /** Forgets the part images (resource reload). */

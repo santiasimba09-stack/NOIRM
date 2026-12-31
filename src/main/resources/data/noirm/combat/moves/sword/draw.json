@@ -1,0 +1,6 @@
+{
+  "animation": "noirm:sword_draw",
+  "timing": { "windup": 2, "active": 2, "recovery": 6, "cancel_after": 3 },
+  "hit": { "damage": 6.5, "posture": 20, "range": 3.1, "arc": 130, "knockback": 0.4, "lunge": 0.7, "hitstun": 11, "hitstop": 4, "shake": 0.5, "pierce": 0.25 },
+  "next": { "light": "noirm:sword/cross", "heavy": "noirm:sword/thrust", "launcher": "noirm:sword/rising" }
+}

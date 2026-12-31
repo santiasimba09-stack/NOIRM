@@ -1,0 +1,19 @@
+{
+  "openers": {
+    "light": "noirm:twin/cut",
+    "heavy": "noirm:twin/scissor",
+    "launcher": "noirm:twin/rising",
+    "forward_light": "noirm:twin/dash",
+    "forward_heavy": "noirm:twin/thrust",
+    "back_heavy": "noirm:twin/whirl"
+  },
+  "npc_weight": 0,
+  "playable": false,
+  "stances": {
+    "neutral": {
+      "animation": "noirm:stance_twin",
+      "switch": 2
+    }
+  },
+  "counter": "noirm:twin/counter"
+}

@@ -75,7 +75,7 @@ public final class Ruins {
     static java.util.List<ItemStack> loot(WorldHistory.Cache cache, RandomSource r) {
         if ("blade".equals(cache.kind)) {
             MistBladeItem blade = MistBlades.byId(cache.what);
-            return blade == null ? java.util.List.of() : java.util.List.of(new ItemStack(blade));
+            return blade == null ? java.util.List.of() : MistBlades.whole(blade);
         }
         return java.util.List.of(ClanRelicItem.of(cache.what, null), NatureItems.jutsuScroll(r.nextBoolean() ? "B" : "C"));
     }

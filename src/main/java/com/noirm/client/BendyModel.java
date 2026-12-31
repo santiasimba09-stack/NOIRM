@@ -243,13 +243,13 @@ public class BendyModel<T extends LivingEntity> extends PlayerModel<T> {
     }
 
     /** A child's body: half an adult's, feet on the ground (vanilla's baby scaling, which drawing the parts one by one skips). */
-    static void childBody(PoseStack poseStack) {
+    public static void childBody(PoseStack poseStack) {
         poseStack.scale(0.5f, 0.5f, 0.5f);
         poseStack.translate(0f, 1.5f, 0f);
     }
 
     /** From a child's body to their head: larger than the rest, growing from the neck wherever the torso has carried it. */
-    static void childHead(PoseStack poseStack, ModelPart head) {
+    public static void childHead(PoseStack poseStack, ModelPart head) {
         float x = head.x / 16f;
         float y = head.y / 16f;
         float z = head.z / 16f;

@@ -33,6 +33,15 @@
     "relic_ryo": 600,
     "talk_chance": 0.5
   },
+  "legends": {
+    "owner_chance": 0.35,
+    "grave_chance": 0.4,
+    "turns_up_chance": 0.05,
+    "talk_chance": 0.3,
+    "test_strength": 90,
+    "rival_chance": 0.22,
+    "rivals_take": true
+  },
   "swordsmen": {
     "strength_min": 120,
     "strength_max": 170,
@@ -113,6 +122,10 @@
     "hiramekarei_max": 3,
     "hiramekarei_wave_base": 4,
     "hiramekarei_wave_per_charge": 4
+  },
+  "traps": {
+    "_comment": "Trip wires rogues lay round the place they wait at (docs/WAVE_WARDROBE.md): how often a hostile group has any (0 = never).",
+    "chance": 0.3
   },
   "tech": {
     "_comment": "The world's tech age (docs/WAVE_SCIENCE.md): odds that a new world is modern (labs, simulators and drugs in shops) or classic (tech is rare: black market, Amado's labs, Kara cells). /noirm world tech sets it.",

@@ -64,7 +64,7 @@ public final class FirstPersonArms {
         BendyModel<net.minecraft.client.player.AbstractClientPlayer> model = (BendyModel<net.minecraft.client.player.AbstractClientPlayer>) raw;
         float partial = event.getPartialTick();
         pose(model, player, partial);
-        draw(model, player, partial, event.getPoseStack(), event.getMultiBufferSource(), event.getPackedLight());
+        draw(renderer, model, player, partial, event.getPoseStack(), event.getMultiBufferSource(), event.getPackedLight());
     }
 
     /** Runs the full animation for this frame, facing where the camera faces. */
@@ -80,7 +80,7 @@ public final class FirstPersonArms {
         model.setupAnim(player, player.walkAnimation.position(partial), player.walkAnimation.speed(partial), age, 0f, 0f);
     }
 
-    private static void draw(BendyModel<net.minecraft.client.player.AbstractClientPlayer> model, LocalPlayer player, float partial,
+    private static void draw(NoirmPlayerRenderer renderer, BendyModel<net.minecraft.client.player.AbstractClientPlayer> model, LocalPlayer player, float partial,
                              PoseStack poseStack, MultiBufferSource buffers, int light) {
         float want = HumanoidAnimator.inRinneGesture(player) ? inTheWay(model, player, partial, poseStack) : 0f;
         lowered += (want - lowered) * (want > lowered ? 0.6f : 0.15f);
@@ -89,14 +89,15 @@ public final class FirstPersonArms {
         RenderType type = RenderType.entityTranslucent(player.getSkinTextureLocation());
         model.rightArm.render(poseStack, buffers.getBuffer(type), light, OverlayTexture.NO_OVERLAY);
         model.leftArm.render(poseStack, buffers.getBuffer(type), light, OverlayTexture.NO_OVERLAY);
+        renderer.sleeves(poseStack, buffers, light, player, 3);
         MultiBufferSource lit = com.noirm.client.rinnegan.HungerView.lit(buffers, player, partial); // too much chakra under the skin
         if (lit != null) {
             model.rightArm.render(poseStack, lit.getBuffer(type), light, OverlayTexture.NO_OVERLAY);
             model.leftArm.render(poseStack, lit.getBuffer(type), light, OverlayTexture.NO_OVERLAY);
         }
         if (!HumanoidAnimator.inRinneGesture(player)) {
-            item(model, player, HumanoidArm.RIGHT, player.getMainHandItem(), poseStack, buffers, light);
-            item(model, player, HumanoidArm.LEFT, player.getOffhandItem(), poseStack, buffers, light);
+            item(model, player, HumanoidArm.RIGHT, com.noirm.client.wear.Drawing.shown(player, player.getMainHandItem()), poseStack, buffers, light);
+            item(model, player, HumanoidArm.LEFT, com.noirm.client.wear.Drawing.sealing(player) ? ItemStack.EMPTY : player.getOffhandItem(), poseStack, buffers, light);
         }
         com.noirm.client.rinnegan.HoardLayer.draw(model, poseStack, buffers, player, partial); // rings of what was eaten
         com.noirm.client.eyes.HyugaLayer.firstPerson(model, poseStack, buffers, player, partial); // lion heads over the fists

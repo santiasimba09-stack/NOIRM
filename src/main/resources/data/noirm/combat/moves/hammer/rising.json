@@ -1,0 +1,7 @@
+{
+  "animation": "noirm:hammer_rising",
+  "timing": { "windup": 7, "active": 3, "recovery": 10, "cancel_after": 6 },
+  "hit": { "damage": 8, "posture": 26, "range": 3.0, "arc": 110, "knockback": 0.1, "lift": 0.85, "hitstun": 22, "hitstop": 5, "shake": 0.8, "ender": "launch" },
+  "next": { "light": "noirm:hammer/chop" },
+  "effects": { "armour": 0.25 }
+}

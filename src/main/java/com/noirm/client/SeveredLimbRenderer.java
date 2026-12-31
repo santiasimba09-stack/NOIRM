@@ -105,7 +105,7 @@ public class SeveredLimbRenderer extends EntityRenderer<SeveredLimb> {
         Part part = limb.part();
         ItemStack armor = limb.armor();
         EquipmentSlot slot = part == Part.HEAD ? EquipmentSlot.HEAD : part.isLeg() ? EquipmentSlot.LEGS : EquipmentSlot.CHEST;
-        if (armor.getItem() instanceof ArmorItem) {
+        if (armor.getItem() instanceof ArmorItem && com.noirm.wear.Wearables.look(armor) == null) {
             look.armor = armorTexture(limb, armor, slot, null);
             look.armorFoil = armor.hasFoil();
             if (armor.getItem() instanceof DyeableLeatherItem dye) {
@@ -114,7 +114,7 @@ public class SeveredLimbRenderer extends EntityRenderer<SeveredLimb> {
             }
         }
         ItemStack boots = limb.boots();
-        if (part.isLeg() && boots.getItem() instanceof ArmorItem) {
+        if (part.isLeg() && boots.getItem() instanceof ArmorItem && com.noirm.wear.Wearables.look(boots) == null) {
             look.boots = armorTexture(limb, boots, EquipmentSlot.FEET, null);
             look.bootsFoil = boots.hasFoil();
             if (boots.getItem() instanceof DyeableLeatherItem dye) {

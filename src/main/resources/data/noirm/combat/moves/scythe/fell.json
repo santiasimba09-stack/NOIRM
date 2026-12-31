@@ -1,0 +1,6 @@
+{
+  "animation": "noirm:scythe_fell",
+  "timing": { "windup": 8, "active": 3, "recovery": 12, "cancel_after": 7 },
+  "hit": { "damage": 10, "posture": 32, "range": 4.2, "arc": 70, "knockback": 0.4, "lunge": 0.3, "hitstun": 20, "hitstop": 5, "shake": 0.9, "knockdown": true, "ender": "knockdown", "guard_break": true },
+  "next": { "light": "noirm:scythe/reap" }
+}

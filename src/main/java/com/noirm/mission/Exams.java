@@ -319,18 +319,7 @@ public final class Exams {
             sp.connection.send(new ClientboundSetSubtitleTextPacket(Component.translatable("rank.noirm.promoted.sub")));
         }
         player.level().playSound(null, player.blockPosition(), com.noirm.sound.NoirmSounds.RANK_UP.get(), SoundSource.PLAYERS, 0.8f, 1.0f);
-        Item gift = switch (rank) {
-            case GENIN -> NoirmGear.FOREHEAD_PROTECTOR_NAVY.get();
-            case CHUNIN -> NoirmGear.FLAK_VEST.get();
-            case JONIN -> NoirmGear.JONIN_VEST.get();
-            case ANBU -> NoirmGear.ANBU_MASK.get();
-            case KAGE_CANDIDATE -> NoirmGear.KAGE_HAT_RED.get();
-            default -> null;
-        };
-        if (gift != null) {
-            Missions.give(player, new ItemStack(gift));
-            player.sendSystemMessage(Component.translatable("rank.noirm.gift", new ItemStack(gift).getHoverName()).withStyle(ChatFormatting.GRAY));
-        }
+        com.noirm.wear.UniformBringer.send(player, rank);
         player.refreshDisplayName();
         afterPoints(player);
     }

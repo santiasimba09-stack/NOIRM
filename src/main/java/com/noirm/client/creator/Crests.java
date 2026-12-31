@@ -64,6 +64,39 @@ public final class Crests {
         cell(g, CLANS.size() + SHAPES + h / SHAPES % FRAMES, x, y, size, argb);
     }
 
+    /** A clan's crest as a picture of its own: how much of it is there (0 to 255), {@code size} pixels square. */
+    public static int[] stencil(String clan, int size) {
+        int[] out = new int[size * size];
+        try (java.io.InputStream in = net.minecraft.client.Minecraft.getInstance().getResourceManager().open(SHEET);
+             com.mojang.blaze3d.platform.NativeImage sheet = com.mojang.blaze3d.platform.NativeImage.read(in)) {
+            int known = CLANS.indexOf(clan);
+            int h = hash(clan);
+            int inset = Math.round(size * 0.16f);
+            stencil(out, size, sheet, known >= 0 ? known : CLANS.size() + h % SHAPES, known >= 0 ? 0 : inset);
+            if (known < 0) {
+                stencil(out, size, sheet, CLANS.size() + SHAPES + h / SHAPES % FRAMES, 0);
+            }
+        } catch (java.io.IOException e) {
+            com.noirm.Noirm.LOGGER.warn("Could not read the crests", e);
+        }
+        return out;
+    }
+
+    private static void stencil(int[] out, int size, com.mojang.blaze3d.platform.NativeImage sheet, int cell, int inset) {
+        int n = size - inset * 2;
+        for (int y = 0; y < n; y++) {
+            for (int x = 0; x < n; x++) {
+                int sum = 0;
+                for (int k = 0; k < 4; k++) { // four looks into the bigger picture
+                    int sx = (int) ((x + 0.25f + 0.5f * (k & 1)) / n * CELL), sy = (int) ((y + 0.25f + 0.5f * (k >> 1)) / n * CELL);
+                    sum += sheet.getPixelRGBA(cell % COLS * CELL + sx, cell / COLS * CELL + sy) >>> 24;
+                }
+                int i = (y + inset) * size + x + inset;
+                out[i] = Math.max(out[i], sum / 4);
+            }
+        }
+    }
+
     private static void cell(GuiGraphics g, int i, int x, int y, int size, int argb) {
         Desk.tint(g, argb);
         g.blit(SHEET, x, y, size, size, i % COLS * CELL, i / COLS * CELL, CELL, CELL, COLS * CELL, ROWS * CELL);

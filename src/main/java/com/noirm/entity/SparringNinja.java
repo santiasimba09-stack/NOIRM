@@ -51,7 +51,7 @@ import java.util.List;
  * {@code /summon noirm:sparring_ninja ~ ~ ~ {Speed:15,Taijutsu:15,Clan:"uchiha"}}.
  */
 public class SparringNinja extends PathfinderMob implements CombatStats, CombatListener, JutsuUser, com.noirm.combat.CombatAnimated,
-        com.noirm.chakra.WaterWalker {
+        com.noirm.chakra.WaterWalker, com.noirm.wear.Folk.Dressed {
     /** What the model should show. Synced to clients. */
     public enum Pose { IDLE, WINDUP_LIGHT, WINDUP_HEAVY, ACTIVE, GUARD, STAGGER }
 
@@ -97,6 +97,8 @@ public class SparringNinja extends PathfinderMob implements CombatStats, CombatL
     private java.util.UUID yieldedTo;
     private long yieldedUntil;
     /** Their look: a {@link NinjaLook} key ({@code "<clan folder>:<hex seed>"}), picked for the clan. */
+    /** What they wear besides their gear ({@link com.noirm.wear.Folk}). */
+    private static final EntityDataAccessor<String> CLOTHES = SynchedEntityData.defineId(SparringNinja.class, EntityDataSerializers.STRING);
     private static final EntityDataAccessor<String> SKIN = SynchedEntityData.defineId(SparringNinja.class, EntityDataSerializers.STRING);
     /** Whether their clan gear was handed out already (see {@code gear/ClanOutfits}). */
     private boolean gearRolled;
@@ -164,6 +166,7 @@ public class SparringNinja extends PathfinderMob implements CombatStats, CombatL
         entityData.define(IN_CREW, false);
         entityData.define(CHILD, false);
         entityData.define(SKIN, "");
+        entityData.define(CLOTHES, "");
         entityData.define(ANIMATION, "");
         entityData.define(ANIMATION_TICKS, 0);
         entityData.define(ANIMATION_SEQ, 0);
@@ -219,6 +222,9 @@ public class SparringNinja extends PathfinderMob implements CombatStats, CombatL
         if (!level().isClientSide() && isSimCopy() && !com.noirm.science.Simulator.owns(this) && !com.noirm.mind.Mindscape.owns(this)) {
             discard(); // a copy whose simulation ended (or a copy saved by a crash): it was never real
             return;
+        }
+        if (!level().isClientSide() && tickCount % 40 == 5) {
+            entityData.set(CLOTHES, com.noirm.wear.Folk.of(this)); // gloves, a pouch, a coat when it rains
         }
         if (!level().isClientSide() && clanId.isEmpty() && rollsClan() && level().getServer() != null) {
             // NPCs roll one or two clans like the player (docs/WAVE_UNIQUE.md A.6)
@@ -322,6 +328,11 @@ public class SparringNinja extends PathfinderMob implements CombatStats, CombatL
 
     public java.util.UUID leaderId() {
         return leader;
+    }
+
+    @Override
+    public String clothes() {
+        return entityData.get(CLOTHES);
     }
 
     /** Their look key ({@link NinjaLook}), or "" before a clan is known. */
