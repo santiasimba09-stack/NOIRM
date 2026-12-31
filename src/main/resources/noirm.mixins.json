@@ -2,6 +2,7 @@
   "required": true,
   "minVersion": "0.8",
   "package": "com.noirm.mixin",
+  "plugin": "com.noirm.mixin.MixinChoice",
   "compatibilityLevel": "JAVA_17",
   "mixins": [
     "BlockStateBaseMixin",
@@ -12,6 +13,7 @@
     "GameTestRegistryMixin",
     "RangedAttributeMixin",
     "MinecraftServerMixin",
+    "QuickStartMixin",
     "LoggerChunkProgressListenerMixin",
     "ChunkMapMixin"
   ],
