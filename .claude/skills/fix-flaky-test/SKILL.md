@@ -80,7 +80,10 @@ Goal: after the fix a red test is always a real failure. Don't "fix" by adding r
 21. **A ninja saved and loaded gets another clan.** The `TestClans` clans aren't in the world's list, so a loaded ninja rolls a new
    clan, now and then one with great eyes that write over what the test checks. Give the test such a ninja on purpose
    (`sixWhoFellStandUpWithYourEyes`, 2026-12-30: a real bug, raised bodies lost their master's eyes).
-22. **Machine load / timeouts:** only after 1-21 are ruled out, raise `timeoutTicks`, never the assertion.
+22. **A wave still under way.** `RinneArts.push` lets off a `GroundWave` that travels for a few seconds; a test that
+   succeeds at once leaves it to stagger the next test's fighters (`nobodyDiesInTheirOwnCrater` broke
+   `aMetGuardIsRaisedAgainForTheNextBlow`, 2026-12-31). Wait it out before `succeed`.
+23. **Machine load / timeouts:** only after 1-22 are ruled out, raise `timeoutTicks`, never the assertion.
 
 ## 3. Fix and prove
 - **To catch a rare one,** loop it: a throwaway class with a `@GameTestGenerator` that returns a few hundred `TestFunction`s

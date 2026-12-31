@@ -211,9 +211,12 @@ public final class RinneganGameTests {
         helper.assertTrue(landing(plain, 40f) == 1f, "and nobody else is spared");
         RinneArts.push(player, 0.2f, 0.4f);
         helper.assertTrue(player.hasEffect(net.minecraft.world.effect.MobEffects.SLOW_FALLING), "a great push lets its caster down slowly, whoever they are");
-        heal(helper, 24);
-        TestKit.clearStrays(helper, 14);
-        helper.succeed();
+        player.discard();
+        helper.runAfterDelay(70, () -> { // (the wave still walks: ended at once, it staggers the fighters of the next test)
+            heal(helper, 24);
+            TestKit.clearStrays(helper, 14);
+            helper.succeed();
+        });
     }
 
     private static float landing(ServerPlayer player, float blocks) {

@@ -399,7 +399,7 @@ public final class WaterStreamGuardGameTests {
         helper.runAfterDelay(10, () -> helper.assertTrue(CombatSystem.requestAttack(foe, AttackInput.LIGHT), "a claw thrown at the guard"));
         float[] before = new float[1];
         helper.runAfterDelay(40, () -> {
-            helper.assertTrue(state.isGuarding() && state.guardMet(), "the guard is still up and met the claw");
+            helper.assertTrue(state.isGuarding() && state.guardMet(), "the guard is still up and met the claw: " + state.isGuarding() + " " + state.guardMet() + " " + ws.position().subtract(foe.position()) + " " + theirs.phase() + " hp " + ws.getHealth());
             helper.assertTrue(theirs.phase() == com.noirm.combat.CombatPhase.IDLE, "the claw is done: " + theirs.phase());
             before[0] = WaterStreamStyle.flow(state);
             helper.assertTrue(CombatSystem.requestAttack(foe, AttackInput.HEAVY), "now the slam");
