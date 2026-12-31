@@ -119,11 +119,14 @@ public final class Journal {
     static void finished(Player player, Body body, Workouts.Session s) {
         Exercise e = s.exercise;
         if (e.kind() == Kind.REPS && s.kilos > 0f) {
-            if (body.best("kg_" + e.id(), s.kilos)) {
+            boolean first = body.record("kg_" + e.id()) <= 0f; // the very first one is only noted down
+            if (body.best("kg_" + e.id(), s.kilos) && !first) {
                 record(player, "kg_" + e.id(), s.kilos);
             }
-        } else if (s.best > 2 && e.kind() != Kind.STROKE && body.best("reps_" + e.id(), s.best)) {
-            if (s.best >= 10) {
+        } else if (s.best > 2 && e.kind() != Kind.STROKE && s.best > body.record("reps_" + e.id())) {
+            boolean first = body.record("reps_" + e.id()) <= 0f;
+            body.best("reps_" + e.id(), s.best);
+            if (s.best >= 10 && !first) {
                 record(player, "reps_" + e.id(), s.best);
             }
         }

@@ -54,6 +54,9 @@ public final class GymPlay {
     private static CameraType before;
     private static double climbLeft;
     private static int slip;
+    /** The view swings round to where the movement shows best, and back at the end. */
+    private static float swingTo = Float.NaN, home = Float.NaN, swingSaw, swingPitch;
+    private static int swing;
 
     private GymPlay() {}
 
@@ -102,6 +105,41 @@ public final class GymPlay {
         left = breathe = struck = false;
         climbLeft = 0;
         wasDown = true; // the click that started it doesn't count
+        if (mc.player != null && !Float.isNaN(p.facing()) && (e.group().equals("floor") || e.group().equals("weight") || e.group().equals("bar") || e.group().equals("post"))) {
+            home = p.facing();
+            float turn = e.group().equals("post") ? 82f : 128f; // before a post both have to be seen
+            float side = room(mc.player, p.facing() + turn) >= room(mc.player, p.facing() - turn) ? turn : -turn;
+            swing(mc.player, p.facing() + side, e.load() != Exercise.Load.NONE ? 6f : 16f);
+        }
+    }
+
+    private static void swing(LocalPlayer player, float yaw, float pitch) {
+        swingTo = yaw;
+        swingPitch = pitch;
+        swingSaw = player.getYRot();
+        swing = 0;
+    }
+
+    /** How far the view can step back when they look along {@code yaw}. */
+    private static double room(LocalPlayer player, float yaw) {
+        Vec3 eye = player.getEyePosition(), to = eye.subtract(Vec3.directionFromRotation(8f, yaw).scale(5));
+        return player.level().clip(new net.minecraft.world.level.ClipContext(eye, to, net.minecraft.world.level.ClipContext.Block.VISUAL, net.minecraft.world.level.ClipContext.Fluid.NONE, player))
+                .getLocation().distanceTo(eye);
+    }
+
+    /** One step of the swing; the mouse ends it at once. */
+    private static void swings(LocalPlayer player) {
+        if (Float.isNaN(swingTo)) {
+            return;
+        }
+        if (Math.abs(Mth.wrapDegrees(player.getYRot() - swingSaw)) > 0.6f || ++swing > 26) {
+            swingTo = Float.NaN;
+            return;
+        }
+        float k = Mth.clamp(swing / 24f, 0f, 1f), step = 0.06f + 0.16f * k;
+        player.setYRot(player.getYRot() + Mth.wrapDegrees(swingTo - player.getYRot()) * step);
+        player.setXRot(player.getXRot() + (swingPitch - player.getXRot()) * step);
+        swingSaw = player.getYRot();
     }
 
     private static void stop() {
@@ -110,6 +148,13 @@ public final class GymPlay {
         }
         Minecraft mc = Minecraft.getInstance();
         exercise = null;
+        if (mc.player != null && !Float.isNaN(home)) { // the eyes come back to where the body looks
+            mc.player.setYRot(mc.player.getYRot() + Mth.wrapDegrees(home - mc.player.getYRot()));
+            mc.player.yRotO = mc.player.getYRot();
+            mc.player.setXRot(0f);
+            home = Float.NaN;
+        }
+        swingTo = Float.NaN;
         if (before != null) {
             mc.options.setCameraType(before);
             before = null;
@@ -247,6 +292,7 @@ public final class GymPlay {
             return;
         }
         age++;
+        swings(player);
         if (age > 5) {
             count = effort <= 0f && System.currentTimeMillis() - countAt > 6000 ? 0 : count;
         }
@@ -402,6 +448,7 @@ public final class GymPlay {
         wasLeft = l;
         wasRight = r;
         wasBreath = space;
+        idle++;
         boolean moving = climbLeft > 0;
         float each = 1f / exercise.pace();
         if (climbLeft > 0) {
@@ -409,6 +456,14 @@ public final class GymPlay {
             climbLeft -= each;
         } else if (water) {
             phase += each * 0.25f; // drifting
+        }
+        if (water && !exercise.id().equals("tread")) { // the body lies at the surface unless they look down into the deep
+            double deep = player.getFluidHeight(net.minecraft.tags.FluidTags.WATER);
+            Vec3 v = player.getDeltaMovement();
+            if (player.getXRot() < 38f || !player.isUnderWater()) {
+                double rise = Mth.clamp((deep - 0.38) * 0.16, -0.05, 0.11);
+                player.setDeltaMovement(v.x, v.y * 0.7 + rise * 0.55, v.z);
+            }
         }
         if (!water) {
             climbs(player, moving, each);
@@ -473,19 +528,18 @@ public final class GymPlay {
 
     /** On a wall: held by the fingers, up with every reach, and over the edge at the top. */
     private static void climbs(LocalPlayer player, boolean moving, float each) {
-        idle++;
         GymView.Shown shown = GymView.of(player);
         float yaw = shown == null || Float.isNaN(shown.facing) ? player.getYRot() : shown.facing;
         Vec3 to = Vec3.directionFromRotation(0, yaw);
         net.minecraft.core.BlockPos chest = net.minecraft.core.BlockPos.containing(player.position().add(to.scale(0.8)).add(0, 1.2, 0));
-        net.minecraft.core.BlockPos feet = net.minecraft.core.BlockPos.containing(player.position().add(to.scale(0.8)).add(0, 0.2, 0));
+        net.minecraft.core.BlockPos feet = net.minecraft.core.BlockPos.containing(player.position().add(to.scale(0.8)).add(0, 0.01, 0));
         var level = player.level();
         boolean high = !level.getBlockState(chest).getCollisionShape(level, chest).isEmpty(), low = !level.getBlockState(feet).getCollisionShape(level, feet).isEmpty();
         player.setNoGravity(true);
         player.fallDistance = 0;
         if (!high && !low) { // over it
             player.setNoGravity(false);
-            player.setDeltaMovement(to.x * 0.22, 0.12, to.z * 0.22);
+            player.setDeltaMovement(to.x * 0.18, 0.22, to.z * 0.18);
             leave();
             return;
         }

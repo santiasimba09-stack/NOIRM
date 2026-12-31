@@ -32,6 +32,7 @@ public final class GymView {
         public float stop = -1f;
         /** Where the body faces while they train, or NaN: wherever they look. */
         public float facing = Float.NaN;
+        private float turned = Float.NaN;
         private float weight, weightBefore;
         private boolean leaving;
 
@@ -115,7 +116,15 @@ public final class GymView {
             s.weightBefore = s.weight;
             if (!s.leaving && Minecraft.getInstance().level != null && Minecraft.getInstance().level.getEntity(e.getKey()) instanceof LivingEntity body) {
                 if (!s.exercise.group().equals("carry")) {
-                    body.yBodyRot = Mth.rotLerp(0.35f, body.yBodyRot, Float.isNaN(s.facing) ? body.getYRot() : s.facing); // the whole body faces where they train
+                    // the whole body faces where they train, whatever the eyes look at
+                    float to = Float.isNaN(s.facing) ? body.getYRot() : s.facing;
+                    s.turned = Float.isNaN(s.turned) ? body.yBodyRot : s.turned;
+                    body.yBodyRotO = s.turned;
+                    body.yBodyRot = s.turned = s.turned + Mth.wrapDegrees(to - s.turned) * 0.35f;
+                    if (!Float.isNaN(s.facing)) {
+                        body.yHeadRotO = body.yBodyRotO;
+                        body.yHeadRot = body.yBodyRot;
+                    }
                 }
             }
             s.weight = Mth.clamp(s.weight + (s.leaving ? -1f : 1f) / FADE, 0f, 1f);

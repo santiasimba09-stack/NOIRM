@@ -11828,5 +11828,16 @@
   "block.noirm.run_flag": "Running Flag",
   "block.noirm.leaping_hemp": "Leaping Hemp",
   "entity.noirm.lift": "Weight",
-  "hud.noirm.run.pace.4": "Flat out"
+  "hud.noirm.run.pace.4": "Flat out",
+  "help.noirm.section.body": "Your body and training",
+  "help.noirm.body.show": "What training has made of you: arms, legs, core, lungs, and how much you can lift.",
+  "help.noirm.body.set": "Sets how trained a part of your body is.",
+  "help.noirm.body.hands": "Sets how hard your hands are.",
+  "help.noirm.body.rest": "Three quiet days in a moment: fresh again, and all that waited for food and sleep is yours.",
+  "help.noirm.body.weights": "Gives you training weights this heavy.",
+  "help.noirm.body.lift": "Puts something to lift before you.",
+  "command.noirm.body.given": "There you go: %s",
+  "command.noirm.body.no_lift": "No such thing to lift. There are: %s",
+  "command.noirm.body.part": "%s: %s (tired %s%%, sore %s%%)",
+  "command.noirm.body.most": "Most off the ground: %s, over your head: %s. Hands %s. Days in a row: %s."
 }

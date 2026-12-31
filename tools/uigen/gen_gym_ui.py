@@ -2,7 +2,7 @@
 
     python3 tools/uigen/gen_gym_ui.py [out folder]
 
-Writes textures/gui/gym/{digits,ring,figure,moves}.png (and moves.json: which cell is which exercise). client/workout/GymHud and GymWheel draw them.
+Writes textures/gui/gym/{digits,ring,sweep,figure,moves}.png (and moves.json: which cell is which exercise). client/workout/GymHud and GymWheel draw them.
 """
 import json
 import math
@@ -144,11 +144,36 @@ def moves():
     return out, where
 
 
+def sweep():
+    """One wide pull of a big brush, left to right: full where it lands, split into bristles where it runs dry. The ground under records and good mornings."""
+    import numpy as np
+    w, h, r = 512, 160, np.random.default_rng(66)
+
+    def smooth(a, k):
+        return np.convolve(np.pad(a, k, mode="edge"), np.ones(2 * k + 1) / (2 * k + 1), "same")[k:-k]
+    y, x = np.mgrid[0:h, 0:w].astype(float)
+    top, low = 12 + smooth(r.normal(0, 26, w), 9) * .8 + 7 * np.cos(np.linspace(0, 5, w)), h - 13 + smooth(r.normal(0, 26, w), 9) * .8 + 6 * np.sin(np.linspace(1, 5, w))
+    a = np.clip((y - top) / 2.5, 0, 1) * np.clip((low - y) / 2.5, 0, 1)
+    rows = smooth(r.normal(0, 1, h), 1) * 1.7
+    left = 15 + rows * 9 + 20 * np.abs(np.linspace(-1, 1, h)) ** 2.4
+    right = w - 58 + smooth(r.normal(0, 1, h), 2) * 62
+    a *= np.clip((x - left[:, None]) / 3, 0, 1) * np.clip((right[:, None] - x) / 5, 0, 1)
+    dry_ = smooth(r.normal(0, 1, h), 1) * 1.4
+    split = np.clip((x / w - .62) * 2.4, 0, 1) * (dry_[:, None] > .35) + np.clip((x / w - .35) * .8, 0, 1) * (dry_[:, None] > 1.25)
+    a *= 1 - .85 * np.clip(split, 0, 1)
+    grain = Image.fromarray((r.random((h // 2, w // 6)) * 255).astype("uint8")).resize((w, h), Image.BILINEAR)
+    a *= .84 + .16 * np.asarray(grain) / 255
+    im = np.full((h, w, 4), 255, "uint8")
+    im[..., 3] = (a * 255).astype("uint8")
+    return Image.fromarray(im)
+
+
 def main():
     out = sys.argv[1] if len(sys.argv) > 1 else OUT
     os.makedirs(out, exist_ok=True)
     digits().save(os.path.join(out, "digits.png"))
     ring().save(os.path.join(out, "ring.png"))
+    sweep().save(os.path.join(out, "sweep.png"))
     figure().save(os.path.join(out, "figure.png"))
     im, where = moves()
     im.save(os.path.join(out, "moves.png"))

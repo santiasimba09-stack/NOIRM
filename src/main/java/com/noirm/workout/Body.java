@@ -99,6 +99,20 @@ public final class Body {
         return this;
     }
 
+    public void setHands(float to) {
+        hands = Mth.clamp(to, 0f, 200f);
+        dirty = true;
+    }
+
+    /** Fresh as after three quiet days: nothing tired, sore, strained or bleeding. */
+    public void rest() {
+        java.util.Arrays.fill(tired, 0f);
+        java.util.Arrays.fill(sore, 0f);
+        java.util.Arrays.fill(strainUntil, 0L);
+        knuckles = 0f;
+        dirty = true;
+    }
+
     public float tired(Part part) {
         return tired[part.ordinal()];
     }

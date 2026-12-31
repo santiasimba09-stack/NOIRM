@@ -143,7 +143,7 @@ public final class GymWheel extends Screen {
     private void choose() {
         Spot s = over >= 0 && over < spots.size() ? spots.get(over) : null;
         onClose();
-        if (s != null && s.can()) {
+        if (s != null) { // too heavy: they pull, and it stays where it is
             minecraft.player.playSound(SoundEvents.BOOK_PAGE_TURN, 0.7f, 0.8f);
             s.go().run();
         }
@@ -178,8 +178,8 @@ public final class GymWheel extends Screen {
         float in = Mth.clamp((System.currentTimeMillis() - opened) / 160f, 0f, 1f);
         in = 1f - (1f - in) * (1f - in);
         g.fill(0, 0, width, height, Theme.alpha(0xFF0A0706, 0.38f * in));
-        float cx = width / 2f, cy = height / 2f, rx = Math.min(width * 0.36f, 44f + n * 8.5f), ry = Math.min(height * 0.37f, rx);
-        rx = Math.max(rx, ry);
+        float cx = width / 2f, cy = height / 2f, rx = Math.min(width * 0.36f, 44f + n * 8.5f), ry = Math.min(height * 0.37f, Math.max(82f, rx));
+        rx = Math.max(rx, ry * 1.12f);
         double dx = (mouseX - cx) / rx, dy = (mouseY - cy) / ry;
         over = -1;
         if (dx * dx + dy * dy > 0.1) {

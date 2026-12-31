@@ -377,6 +377,13 @@ public final class CommandGuide {
                 .add("test", "/noirm speed test", "/noirm speed test", false)
                 .add("level", "/noirm speed level <low|medium|high|insane>", "/noirm speed level high", false)
                 .add("later", "/noirm speed later", "/noirm speed later", false);
+        section("body")
+                .add("show", "/noirm body", "/noirm body", false)
+                .add("set", "/noirm body set <arms|legs|core|lungs|all> <level>", "/noirm body set all 60", true)
+                .add("hands", "/noirm body set hands <0-200>", "/noirm body set hands 120", true)
+                .add("rest", "/noirm body rest", "/noirm body rest", true)
+                .add("weights", "/noirm body weights <kilos>", "/noirm body weights 60", true)
+                .add("lift", "/noirm body lift <kind> <kilos>", "/noirm body lift stone 100", true);
         section("feel")
                 .add("show", "/noirm feel", "/noirm feel", false)
                 .add("shake", "/noirm feel shake <0-100>", "/noirm feel shake 50", false)

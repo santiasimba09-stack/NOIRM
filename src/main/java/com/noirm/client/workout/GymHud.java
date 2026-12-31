@@ -31,7 +31,8 @@ import net.minecraftforge.fml.common.Mod;
  * small figure whose parts darken as they tire, a gold twinkle for a perfect one; while running a line with your heart on it; and a card for records and good mornings.
  */
 public final class GymHud {
-    private static final ResourceLocation DIGITS = Noirm.id("textures/gui/gym/digits.png"), RING = Noirm.id("textures/gui/gym/ring.png"), FIGURE = Noirm.id("textures/gui/gym/figure.png");
+    private static final ResourceLocation DIGITS = Noirm.id("textures/gui/gym/digits.png"), RING = Noirm.id("textures/gui/gym/ring.png"), FIGURE = Noirm.id("textures/gui/gym/figure.png"),
+            SWEEP = Noirm.id("textures/gui/gym/sweep.png");
     private static final int INK = 0xF4F1EADB, SHADE = 0xFF120D0B, GOLD = 0xFFFFC94A, BLOOD = 0xFFC23A2C;
     private static final Deque<GymPackets.Moment> MOMENTS = new ArrayDeque<>();
     private static long momentAt;
@@ -253,6 +254,20 @@ public final class GymHud {
         HudKit.text(g, font, time, width / 2 - font.width(time) / 2, y - 14, Theme.TEXT_DIM, runShown);
     }
 
+    /** The brush pulls the ground for a card, left to right. */
+    private static void sweep(GuiGraphics g, float cx, float cy, float w, float h, float t, float alpha) {
+        float k = Mth.clamp(t * 4.5f, 0f, 1f);
+        k = 1f - (1f - k) * (1f - k);
+        int cut = Math.max(1, Math.round(512 * k));
+        tint(SHADE, alpha);
+        g.pose().pushPose();
+        g.pose().translate(cx - w / 2f, cy - h / 2f, 0);
+        g.pose().scale(w / 512f, h / 160f, 1f);
+        g.blit(SWEEP, 0, 0, 0, 0, cut, 160, 512, 160);
+        g.pose().popPose();
+        RenderSystem.setShaderColor(1f, 1f, 1f, 1f);
+    }
+
     /** A record in gold, or what a good night gave. */
     private static void moments(GuiGraphics g, Font font, int width, int height) {
         GymPackets.Moment m = MOMENTS.peek();
@@ -271,7 +286,7 @@ public final class GymHud {
             Gains.Grew l = m.lines().isEmpty() ? new Gains.Grew("", 0, 0) : m.lines().get(0);
             Component title = Component.translatable("hud.noirm.gym.record"), what = Component.translatable("record.noirm." + m.title());
             int w = Math.max(110, font.width(what) + 30);
-            Skin.stroke(g, cx - w / 2, y - 6, w, 52, SHADE, 0.78f * a);
+            sweep(g, cx, y + 20, w + 46, 66, t, 0.86f * a);
             HudKit.text(g, font, title, cx - font.width(title) / 2, y, GOLD, a);
             number(g, Math.round(l.after()), cx, y + 22, 22f, GOLD, a);
             HudKit.text(g, font, what, cx - font.width(what) / 2, y + 35, Theme.TEXT, a);
@@ -282,7 +297,7 @@ public final class GymHud {
         }
         Component title = Component.translatable("hud.noirm.gym." + m.kind(), m.title());
         int w = Math.max(150, font.width(title) + 24), h = 18 + m.lines().size() * 11;
-        Skin.stroke(g, cx - w / 2, y - 6, w, h + 8, SHADE, 0.78f * a);
+        sweep(g, cx, y + h / 2f - 2, w + 56, h + 28, t, 0.86f * a);
         HudKit.text(g, font, title, cx - font.width(title) / 2, y, GOLD, a);
         int row = y + 14;
         for (Gains.Grew l : m.lines()) {

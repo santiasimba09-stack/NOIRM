@@ -11828,5 +11828,16 @@
   "block.noirm.run_flag": "Bandera de carrera",
   "block.noirm.leaping_hemp": "Cáñamo del salto",
   "entity.noirm.lift": "Peso",
-  "hud.noirm.run.pace.4": "A tope"
+  "hud.noirm.run.pace.4": "A tope",
+  "help.noirm.section.body": "Tu cuerpo y tu entrenamiento",
+  "help.noirm.body.show": "Lo que el entrenamiento ha hecho de ti: brazos, piernas, abdomen, pulmones y cuánto puedes levantar.",
+  "help.noirm.body.set": "Pone cuánto has entrenado una parte del cuerpo.",
+  "help.noirm.body.hands": "Pone lo duras que son tus manos.",
+  "help.noirm.body.rest": "Tres días de calma en un momento: fresco otra vez, y todo lo que esperaba comida y sueño ya es tuyo.",
+  "help.noirm.body.weights": "Te da pesas de entrenamiento de ese peso.",
+  "help.noirm.body.lift": "Pone algo que levantar delante de ti.",
+  "command.noirm.body.given": "Ahí tienes: %s",
+  "command.noirm.body.no_lift": "No existe eso para levantar. Hay: %s",
+  "command.noirm.body.part": "%s: %s (cansancio %s%%, agujetas %s%%)",
+  "command.noirm.body.most": "Lo máximo del suelo: %s, sobre la cabeza: %s. Manos %s. Días seguidos: %s."
 }

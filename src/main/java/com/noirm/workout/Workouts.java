@@ -198,7 +198,7 @@ public final class Workouts {
             Posts.missed(player, s);
             return false;
         }
-        if (now - s.lastRep < Math.max(3, Math.round(s.exercise.pace() * (s.exercise.kind() == Kind.BEAT ? 0.35f : 0.55f)))) {
+        if (now - s.lastRep < Math.max(3, Math.round(s.exercise.pace() * (s.exercise.kind() == Kind.BEAT || s.exercise.kind() == Kind.STROKE ? 0.35f : 0.55f)))) {
             return false; // faster than a body can
         }
         Body body = Body.of(player);
