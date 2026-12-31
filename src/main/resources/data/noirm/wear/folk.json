@@ -1,0 +1,60 @@
+{
+  "_comment": "What the people of the villages wear (com.noirm.wear.Folk). One line is one outfit: garments of assets/noirm/wear/wardrobe.json, '#rrggbb' their colours, '$' one of the village's own colours, '!' a dark one for trousers. A person always picks the same line.",
+  "styles": {
+    "leaf": {
+      "colours": ["4e6243", "7a3b2e", "33406e", "8a6a48", "5d3b78", "b0572f", "3f6b63", "8f2f45"],
+      "day": ["tee#$ pants_ninja#! sandals", "robe_short#$ pants_ninja#! waraji", "kimono_top#$ skirt_kimono#$ obi geta", "shirt_open#$ pants_cargo sandals", "haori#$ pants_ninja#! sandals",
+        "jacket_street##$ joggers trainers", "hoodie#$ pants_baggy trainers", "robe_plain#$ skirt_robe#$ belt_rope#! geta", "tank#$ pants_wide sash_wide#$ waraji", "robe_sleeveless#$ pants_ninja#! hand_wraps sandals"]
+    },
+    "sand": {
+      "colours": ["c9a767", "a8623a", "d8c9a4", "8a4a34", "6f7a5a", "b98a4a"],
+      "day": ["robe_plain#$ skirt_robe#$ scarf_face#$ sandals_wrapped", "robe_sleeveless#$ pants_wide#e6dfcf hand_wraps sandals_wrapped", "poncho#$ pants_ninja#! sandals", "tunic_rope#$ pants_ninja#! scarf#$ sandals_wrapped",
+        "robe_short#$ shorts_loose#$ hat_straw sandals", "shirt_open#$ shorts_loose sandals", "tank#$ hakama_wide#$ sash_wide#$ waraji"]
+    },
+    "snow": {
+      "colours": ["5a6f96", "8f2430", "6b7f8c", "3f4a66", "7a6a8a", "d9dde6"],
+      "day": ["coat_fur#$ pants_ninja#! boots_snow", "puffer#$ joggers boots_snow beanie#$", "coat_long#$ pants_ninja#! scarf#$ boots_snow", "haori#$ hakama_dark scarf#$ boots_snow mittens#$",
+        "jacket_high#$ pants_cargo boots_snow earmuffs", "robe_plain#$ skirt_robe#$ cape_fur boots_snow"]
+    },
+    "mist": {
+      "colours": ["2f5666", "4a5f73", "6b7f8c", "35506b", "4f6b66", "7d8794"],
+      "day": ["jacket_high#$ pants_ninja#! leg_warmers#$ sandals", "robe_half#$ hakama_dark sandals", "shirt_neck#$ pants_ninja#! belt_rope sandals", "kimono_top#$ skirt_kimono#$ obi#$ geta",
+        "cape_mist#$ shirt_neck#$ pants_ninja#! sandals", "robe_short#$ pants_ninja#! waraji"]
+    },
+    "cloud": {
+      "colours": ["d9d4c4", "8a6a30", "5b5570", "b0572f", "3f5a7a", "8f2f45"],
+      "day": ["robe_sleeveless#$ pants_ninja#! shin_guards sandals", "tank#$ pants_baggy trainers", "bomber#$ joggers trainers chain", "tee#$ pants_cargo trainers", "robe_short#$ hakama_wide#$ sash_wide#$ waraji",
+        "kimono_top#$ skirt_kimono#$ obi#$ geta", "shirt_open#$ pants_ninja#! sandals"]
+    },
+    "stone": {
+      "colours": ["8a4a34", "7a6146", "6b3f2e", "9a7a50", "5f5a4c", "a3452f"],
+      "day": ["tunic_rope#$ pants_ninja#! sandals", "robe_half#$ pants_ninja#! waraji", "haori#$ pants_ninja#! sandals", "robe_plain#$ skirt_robe#$ belt_rope#! geta", "coat_long#$ pants_ninja#! boots_ninja",
+        "robe_short#$ hakama_wide#$ sash_wide#$ waraji", "poncho#$ pants_cargo sandals"]
+    }
+  },
+  "work": {
+    "ramen": ["robe_short#f0ece2#f0ece2#33406e pants_ninja#! cap#f0ece2 geta"],
+    "weapons": ["tank#3a3d4a hakama_dark gloves_cut belt_pouches boots_ninja", "robe_sleeveless#4b3b28 pants_ninja#! hand_wraps belt_pouches boots_ninja"],
+    "scrolls": ["robe_gown#33406e#e9e6db skirt_robe#33406e sandals", "haori#2b3350 hakama_dark necklace_beads geta"],
+    "flowers": ["yukata#e8a0b4#f4eee6#7a9a4a obi#7a9a4a geta", "robe_short#7a9a4a pants_ninja#4a3a2a sandals"],
+    "tea": ["kimono_top#4e6243 skirt_kimono#4e6243 obi#c9a03a geta", "kimono_top#7a3b2e skirt_kimono#7a3b2e obi#e6dfcf geta"],
+    "black": ["robe_war hakama_dark hood_dark scarf_face#23242c boots_ninja"],
+    "chief": ["robe_gown#5a2a2a#e9e6db#c9a03a skirt_robe#5a2a2a haori#23252e geta"]
+  },
+  "child": ["tee#$ shorts_loose#! sandals", "robe_short#$ shorts_loose#$ sandals", "hoodie#$ shorts_loose#! trainers", "tee#$ pants_ninja#! scarf#$ sandals", "shirt_long#$ shorts_loose trainers goggles"],
+  "night": ["pajama_top#$ pajama_pants#$ nightcap#$", "pajama_top#$ pajama_pants#$", "yukata#e9e6df#9fb0c9 pajama_pants", "tee#$ pajama_pants#$"],
+  "festival": ["yukata#33406e#f4eee6#e2574c obi geta", "yukata#8f2f45#f4eee6#f1d9a8 obi#f1d9a8#8f2430 geta mask_fox_aside", "yukata#f4eee6#c9403a obi#33406e geta", "yukata#4e6243#f1d9a8 obi#c9a03a geta mask_cat_aside", "yukata#5d3b78#e8a0b4 obi#e8a0b4 geta"],
+  "rain": ["poncho#$ hat_kasa", "cape_travel#$ hat_kasa", "cape_travel#$ hat_straw", "poncho#$"],
+  "ninja": {
+    "under": ["", "", "", "net_long", "shirt_neck#!", "shirt_long#!", "net_shirt"],
+    "bottom": ["pants_ninja#!"],
+    "hands": ["", "", "gloves_cut", "gloves_plate", "hand_wraps", "arm_guards"],
+    "legs": ["", "", "leg_wraps", "leg_wraps"],
+    "pouch": ["holster", "holster", "hip_pouch", ""],
+    "belt": ["", "", "", "", "belt_pouches", "bandolier"],
+    "neck": ["", "", "", "", "", "", "chain", "necklace_beads", "necklace_fang", "earrings_stud", "earrings_hoop", "scarf#$"],
+    "face": ["", "", "", "", "", "", "", "mask_cloth#!"],
+    "rain": ["cape_travel#! hat_kasa", "poncho#!", "cape_travel#!", "", ""]
+  },
+  "dark": ["23242c", "2b3350", "3a3228", "2f3a33", "33303f", "2a2b33"]
+}

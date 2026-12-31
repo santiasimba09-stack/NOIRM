@@ -275,17 +275,18 @@ public final class NewLifeGameTests {
     @GameTest(template = "empty", batch = BATCH)
     public static void newcomersStartDressed(GameTestHelper helper) {
         FakePlayer player = newcomer(helper);
-        Item trousers = BuiltInRegistries.ITEM.stream().filter(i -> i.getDescriptionId().startsWith("item.noirm.") && i instanceof net.minecraft.world.item.ArmorItem a
-                && a.getEquipmentSlot() == EquipmentSlot.LEGS).findFirst().orElseThrow();
-        ItemStack before = new ItemStack(net.minecraft.world.item.Items.LEATHER_CHESTPLATE);
-        player.setItemSlot(EquipmentSlot.CHEST, before);
+        Item trousers = com.noirm.gear.NoirmGear.SHINOBI_PANTS.get();
+        ItemStack vest = new ItemStack(net.minecraft.world.item.Items.LEATHER_CHESTPLATE);
+        player.setItemSlot(EquipmentSlot.CHEST, vest);
         StartingClothes.dress(player, "uchiha", List.of(BuiltInRegistries.ITEM.getKey(trousers).toString(), "noirm:no_such_shirt"));
-        Map<EquipmentSlot, ItemStack> clan = StartingClothes.worn("uchiha", List.of());
+        List<Item> clan = StartingClothes.ofClan("uchiha");
         helper.assertTrue(clan.size() >= 2, "the Uchiha have a tunic and trousers");
+        for (Item item : clan) {
+            var place = com.noirm.wear.Wearables.place(new ItemStack(item));
+            helper.assertTrue(com.noirm.wear.Wearables.worn(player, place).is(item), item + " is on, in its place: " + place);
+        }
         helper.assertTrue(player.getItemBySlot(EquipmentSlot.CHEST).is(net.minecraft.world.item.Items.LEATHER_CHESTPLATE), "what you wore stays on");
-        helper.assertTrue(player.getItemBySlot(EquipmentSlot.LEGS).is(clan.get(EquipmentSlot.LEGS).getItem()), "the clan's trousers win");
-        helper.assertTrue(player.getInventory().contains(new ItemStack(clan.get(EquipmentSlot.CHEST).getItem())), "the clan's tunic is in the bag");
-        helper.assertTrue(player.getInventory().contains(new ItemStack(trousers)), "and so are the plain trousers");
+        helper.assertTrue(player.getInventory().contains(new ItemStack(trousers)), "the plain trousers are in the bag");
         helper.succeed();
     }
 

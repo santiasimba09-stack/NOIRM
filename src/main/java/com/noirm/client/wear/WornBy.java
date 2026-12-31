@@ -67,7 +67,7 @@ public final class WornBy {
 
     private static Seen seen(LivingEntity entity) {
         WardrobeData data = entity instanceof Player player ? Wearables.of(player) : null;
-        int revision = data == null ? 0 : data.revision();
+        int revision = data != null ? data.revision() : entity instanceof com.noirm.wear.Folk.Dressed folk ? folk.clothes().hashCode() : 0;
         Seen seen = SEEN.get(entity);
         if (seen != null && seen.revision == revision) {
             boolean same = true;
@@ -116,6 +116,15 @@ public final class WornBy {
                     carried.put(slot, stack);
                 } else {
                     add(clothes, stack);
+                }
+            }
+        }
+        if (entity instanceof com.noirm.wear.Folk.Dressed folk) { // a village's clothes, a ninja's gloves and pouch: where nothing else is worn
+            Set<WearSlot> taken = java.util.EnumSet.noneOf(WearSlot.class);
+            clothes.forEach(w -> taken.add(w.garment().slot()));
+            for (Worn one : com.noirm.wear.Folk.read(folk.clothes())) {
+                if (!taken.contains(one.garment().slot())) {
+                    clothes.add(one);
                 }
             }
         }

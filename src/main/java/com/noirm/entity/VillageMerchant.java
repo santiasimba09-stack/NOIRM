@@ -49,7 +49,11 @@ import net.minecraft.world.level.Level;
  * </ul>
  * Right-click one who isn't trading and they'll say something.
  */
-public class VillageMerchant extends AbstractVillager {
+public class VillageMerchant extends AbstractVillager implements com.noirm.wear.Folk.Dressed {
+    /** What they wear now ({@link com.noirm.wear.Folk}). */
+    private static final net.minecraft.network.syncher.EntityDataAccessor<String> CLOTHES = net.minecraft.network.syncher.SynchedEntityData.defineId(VillageMerchant.class,
+            net.minecraft.network.syncher.EntityDataSerializers.STRING);
+
     public enum Role { MERCHANT, CIVILIAN, CHILD, CHIEF }
 
     public static final int SHOP_GENERAL = 0, SHOP_RAMEN = 1, SHOP_WEAPONS = 2, SHOP_SCROLLS = 3, SHOP_FLOWERS = 4, SHOP_TEAHOUSE = 5;
@@ -65,6 +69,8 @@ public class VillageMerchant extends AbstractVillager {
     private BlockPos home;
     private BlockPos work;
     private int workRadius = 8;
+    /** The village's way of dressing (a palette's name), "" until it is known. */
+    private String style = "";
 
     public VillageMerchant(EntityType<? extends VillageMerchant> type, Level level) {
         super(type, level);
@@ -95,6 +101,43 @@ public class VillageMerchant extends AbstractVillager {
         goalSelector.addGoal(6, new WaterAvoidingRandomStrollGoal(this, 0.35));
         goalSelector.addGoal(8, new LookAtPlayerGoal(this, Player.class, 8f));
         goalSelector.addGoal(9, new RandomLookAroundGoal(this));
+    }
+
+    // ------------------------------------------------------------ what they wear
+
+    @Override
+    protected void defineSynchedData() {
+        super.defineSynchedData();
+        entityData.define(CLOTHES, "");
+    }
+
+    @Override
+    public String clothes() {
+        return entityData.get(CLOTHES);
+    }
+
+    public String style() {
+        return style;
+    }
+
+    public void setStyle(String style) {
+        this.style = style;
+    }
+
+    @Override
+    public void aiStep() {
+        super.aiStep();
+        if (!level().isClientSide() && tickCount % 40 == 1) {
+            dress();
+        }
+    }
+
+    /** Looks at the sky, the hour and the day, and dresses for them. */
+    public void dress() {
+        if (style.isEmpty()) {
+            style = com.noirm.wear.Folk.styleOf(level(), blockPosition());
+        }
+        entityData.set(CLOTHES, com.noirm.wear.Folk.of(this));
     }
 
     // ------------------------------------------------------------ who they are
@@ -476,6 +519,7 @@ public class VillageMerchant extends AbstractVillager {
         super.addAdditionalSaveData(tag);
         tag.putString("Role", role.name());
         tag.putInt("Shop", shop);
+        tag.putString("Style", style);
         if (home != null) {
             tag.putLong("HomePos", home.asLong());
         }
@@ -498,6 +542,7 @@ public class VillageMerchant extends AbstractVillager {
             role = Role.MERCHANT;
         }
         shop = tag.getInt("Shop");
+        style = tag.getString("Style");
         if (tag.contains("HomePos")) {
             home = BlockPos.of(tag.getLong("HomePos"));
         }
