@@ -1,6 +1,6 @@
 # Project status
 
-_Last updated: 2026-12-31 · 0.66.0 (real training) · protocol 80 · a short dashboard: history lives in
+_Last updated: 2026-12-31 · 0.66.1 (real training + creative inventory crash fixed) · protocol 80 · a short dashboard: history lives in
 
 [`status/history.md`](status/history.md) and [`CHANGELOG.md`](CHANGELOG.md)._
 

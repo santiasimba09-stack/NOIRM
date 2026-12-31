@@ -2,6 +2,13 @@
 
 Newest first. One entry per working session or PR.
 
+## 2026-12-31 — The creative inventory opens again (= v0.66.1) (branch `claude/project-thread-5to2jb`; protocol 80)
+
+- **Fixed: the game crashed when you opened your own inventory page in creative mode** (the chest tab). The clothes window beside it looked up its places by the wrong number.
+  It was not the weights themselves. In survival it never happened.
+- Weights, clothes and armour can be put on, taken off and hidden in both modes again.
+- Safe over an existing 0.66.0 world. Senrigan is the same as before.
+
 ## 2026-12-31 — Real training (= v0.66.0) (branch `claude/project-thread-5to2jb`, PR 69; protocol 80)
 
 From the owner's 168 answers. Brief and as built: `WAVE_TRAINING.md`.
