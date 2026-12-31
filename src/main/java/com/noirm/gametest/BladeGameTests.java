@@ -119,15 +119,13 @@ public final class BladeGameTests {
         helper.succeed();
     }
 
-    /** Every weapon texture is HD (64x64); the flow glows exist too. */
+    /** Every weapon icon is HD (64x64). */
     @GameTest(template = "empty", batch = "noirm_blades_data")
     public static void weaponTexturesAreHd(GameTestHelper helper) {
         List<String> names = new ArrayList<>();
         NinjaWeapons.ALL.forEach(w -> names.add(w.getId().getPath()));
         SpecialWeapons.ALL.forEach(w -> names.add(w.getId().getPath()));
         NinjaBlades.ALL.forEach(w -> names.add(w.getId().getPath()));
-        names.add("katana_glow");
-        names.add("tekko_kagi_glow");
         for (String name : names) {
             String path = "/assets/noirm/textures/item/" + name + ".png";
             try (InputStream in = BladeGameTests.class.getResourceAsStream(path)) {

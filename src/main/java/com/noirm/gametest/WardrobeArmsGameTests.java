@@ -59,6 +59,41 @@ public final class WardrobeArmsGameTests {
         clearAround(helper);
     }
 
+    /** Steel bites: a katana beats a ninja of your level in four to six clean blows, whatever the level; a kunai needs more, a great blade fewer. */
+    @GameTest(template = "empty", batch = "noirm_arms_edge")
+    public static void fourToSixCleanCuts(GameTestHelper helper) {
+        floor(helper);
+        for (float stat : new float[] {20, 60, 120}) {
+            SparringNinja attacker = ninja(helper, 1.5f, 0.5f);
+            SparringNinja target = ninja(helper, 1.5f, 2.5f);
+            attacker.setCombatStats(stat, stat);
+            target.setCombatStats(stat, stat);
+            target.setInvulnerable(false);
+            float kunai = share(attacker, target, NinjaWeapons.KUNAI.get());
+            float katana = share(attacker, target, NinjaBlades.KATANA.get());
+            float great = share(attacker, target, NinjaBlades.NODACHI.get());
+            int blows = (int) Math.ceil(1f / katana);
+            helper.assertTrue(blows >= 4 && blows <= 6, "at " + stat + ": " + blows + " cuts of " + katana);
+            helper.assertTrue(kunai < katana && katana < great && great < 0.5f, "small and great blades: " + kunai + ", " + katana + ", " + great);
+            attacker.discard();
+            target.discard();
+        }
+        clearAround(helper);
+    }
+
+    /** The share of {@code target}'s health that a clean opening blow with {@code item} takes. */
+    private static float share(SparringNinja attacker, SparringNinja target, net.minecraft.world.item.Item item) {
+        var hand = net.minecraft.world.entity.EquipmentSlot.MAINHAND;
+        attacker.getAttributes().removeAttributeModifiers(attacker.getMainHandItem().getAttributeModifiers(hand));
+        attacker.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(item));
+        attacker.getAttributes().addTransientAttributeModifiers(attacker.getMainHandItem().getAttributeModifiers(hand));
+        var move = CombatData.move(CombatData.style(com.noirm.combat.CombatSystem.styleFor(attacker)).opener(com.noirm.combat.AttackInput.LIGHT));
+        target.setHealth(target.getMaxHealth());
+        target.invulnerableTime = 0;
+        target.hurt(attacker.damageSources().mobAttack(attacker), com.noirm.weapon.WeaponFeel.edge(attacker, target, move.hit().damage()));
+        return 1f - target.getHealth() / target.getMaxHealth();
+    }
+
     /** The smith's work: a mark and a name, then better steel step by step, and nothing without a hammer and an anvil. */
     @GameTest(template = "empty", batch = "noirm_arms_forge")
     public static void theForgeMakesItBetter(GameTestHelper helper) {

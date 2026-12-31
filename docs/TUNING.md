@@ -164,6 +164,7 @@ Ranges are "safe" in the sense that nothing breaks; outside them, things still w
 | The Hero Hunt is harder or easier | `com.noirm.combat.HeroHunt` → `WAVE_SIZE` (1, 2, 3), `WAVE_STRENGTH` (0.85, 0.9, 1.0), `MIN_STAT` 12, `WAVE_GAP` 60, `ESCAPE_RANGE` 64, `TIMEOUT` 6 min, `RYO` 300, `REWARD_COOLDOWN` 24000, `START_COOLDOWN` 6000 | Heroes per wave; their stats as a share of yours; the floor for a new character; ticks between waves; blocks you may run; time limit; ryo for clearing it (× config `progression.ryoRewards`); ticks before another win pays; ticks before you may call another hunt without cheats | strength 0.6–1.3; size 1–5 | code (rebuild) |
 | Garou's spar and his lesson | `data/noirm/masters/garou.json` → `test`, `stats`, the lesson `way_of_the_monster` → `trial` | The spar (clean hits, posture breaks, seconds); his stats at full strength; the lesson's trial (one cleared Hero Hunt) | as for other masters | data + `/reload` |
 | Enemies read your patterns faster or forget slower | `PatternMemory` constants: `READ_AT` 3, `DECAY_PER_SECOND` 0.92, `ADAPT` per class, `READ_REACT_BONUS` 0.6 | Repeats to be read (÷ adapt rate); share kept per second | READ_AT 2–6; decay 0.85–0.97 | code (rebuild) |
+| How deep steel bites | `weapon/WeaponFeel.java` → `EDGE` (0.21), `EDGE_LEGEND` (0.55), `EDGE_HEALTH` (800) | The share of a same-level ninja's health that one clean katana blow takes (0.21 = about five blows); how much of that a famous legend feels; health above this is not counted | 0.1–0.35; 0.3–1 | code (rebuild) |
 
 ### The world
 

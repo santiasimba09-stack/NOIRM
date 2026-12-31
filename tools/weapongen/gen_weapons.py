@@ -15,10 +15,8 @@ Long weapons are drawn along the diagonal, tip to the top right, like a vanilla 
 thrown-weapon renderer relies on that to point kunai and senbon along their flight, and stars are
 drawn centred so they spin flat.
 
-The *_glow textures are layers for chakra flow (katana: lightning, tekko-kagi: wind, nodachi: fire,
-yari: wind, tonfa: earth, tantō: white lightning): the item model draws them full-bright over the
-weapon while its wielder's chakra flows into it. Long weapons also get a straight "held" texture
-and model (tools/weapongen/gen_held.py).
+What is held in the hand is a solid model (tools/weapongen/gen_3d.py); the glow of chakra on a blade is
+drawn by the game (client/WeaponGlow).
 """
 import json
 import math
@@ -31,6 +29,17 @@ OUT = "src/main/resources/assets/noirm/textures/item"
 S = 4  # pixels per icon unit (set by --scale)
 N = 16 * S
 W = H = N  # the canvas being drawn (pixels): N x N for icons, long and narrow for held models
+
+
+def solid(name):
+    """Weapons with a solid model (gen_3d.py) get their item model there."""
+    return os.path.exists(f"src/main/resources/assets/noirm/models/item/3d/{name}.obj")
+
+
+def photographed(name):
+    """Icons taken from the solid model by gen_item_icons.py."""
+    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "gen_item_icons.py")) as f:
+        return f'"{name}": (' in f.read()
 
 
 def configure(scale):
@@ -1041,6 +1050,8 @@ def write_clan_models():
         "arrest_rope": {"parent": "minecraft:item/generated", "textures": {"layer0": "noirm:item/arrest_rope"}},
     }
     for name, model in models.items():
+        if solid(name):
+            continue
         with open(os.path.join(OUT, "..", "..", "models", "item", name + ".json"), "w") as f:
             json.dump(model, f, indent=2)
             f.write("\n")
@@ -1186,6 +1197,8 @@ def write_mist_blade_models():
     """Plain handheld item models for the seven blades."""
     for name in MIST_BLADES:
         path = "src/main/resources/assets/noirm/models/item/" + name + ".json"
+        if solid(name):
+            continue
         with open(path, "w") as f:
             f.write('{ "parent": "minecraft:item/handheld", "textures": { "layer0": "noirm:item/' + name + '" } }\n')
 
@@ -1229,45 +1242,16 @@ ICONS = {
     **MIST_BLADES,
 }
 
-# Chakra-flow glow layers (drawn full-bright over the weapon by the item model).
-GLOWS = {
-    "katana_glow": lambda: katana(glow=True),
-    "tekko_kagi_glow": lambda: tekko_kagi(glow=True),
-    "nodachi_glow": lambda: nodachi(glow=True),
-    "yari_glow": lambda: yari(glow=True),
-    "tonfa_glow": lambda: tonfa(glow=True),
-    "tanto_glow": lambda: tanto(glow=True),
-    "white_chakra_sabre_glow": lambda: white_chakra_sabre(glow=True),
-    "kusanagi_glow": lambda: kusanagi(glow=True),
-}
-
-
-def write_sabre_models():
-    """Item models for the sabre, shaped like tanto.json / tanto_flow.json (a glow layer while chakra flows)."""
-    mdir = "src/main/resources/assets/noirm/models/item"
-    plain = {"parent": "minecraft:item/handheld", "textures": {"layer0": "noirm:item/white_chakra_sabre"},
-             "overrides": [{"predicate": {"noirm:flow": 1}, "model": "noirm:item/white_chakra_sabre_flow"}]}
-    flow = {"parent": "minecraft:item/handheld", "loader": "forge:item_layers",
-            "textures": {"layer0": "noirm:item/white_chakra_sabre", "layer1": "noirm:item/white_chakra_sabre_glow"},
-            "forge_data": {"layers": {"1": {"block_light": 15, "sky_light": 15}}}}
-    k_plain = {"parent": "minecraft:item/handheld", "textures": {"layer0": "noirm:item/kusanagi"},
-               "overrides": [{"predicate": {"noirm:flow": 1}, "model": "noirm:item/kusanagi_flow"}]}
-    k_flow = {"parent": "minecraft:item/handheld", "loader": "forge:item_layers",
-              "textures": {"layer0": "noirm:item/kusanagi", "layer1": "noirm:item/kusanagi_glow"},
-              "forge_data": {"layers": {"1": {"block_light": 15, "sky_light": 15}}}}
-    for name, data in (("white_chakra_sabre", plain), ("white_chakra_sabre_flow", flow), ("kusanagi", k_plain), ("kusanagi_flow", k_flow)):
-        with open(os.path.join(mdir, name + ".json"), "w") as f:
-            f.write(json.dumps(data, indent=2) + "\n")
-
 
 def main():
     if "--scale" in sys.argv:
         configure(int(sys.argv[sys.argv.index("--scale") + 1]))
     os.makedirs(OUT, exist_ok=True)
     images = {}
-    for name, draw in list(ICONS.items()) + list(GLOWS.items()):
+    for name, draw in ICONS.items():
         images[name] = draw().image()
-        images[name].save(os.path.join(OUT, name + ".png"))
+        if not photographed(name):
+            images[name].save(os.path.join(OUT, name + ".png"))
     if "--preview" in sys.argv:
         out = sys.argv[sys.argv.index("--preview") + 1]
         cell = N * 2 + 8
@@ -1281,7 +1265,6 @@ def main():
             sheet.alpha_composite(img.resize((16, 16), Image.BOX), (ox, oy + N * 2 + 8))
             sheet.alpha_composite(img.resize((32, 32), Image.BOX), (ox + 24, oy + N * 2 + 8))
         sheet.save(out)
-    write_sabre_models()
     write_mist_blade_models()
     write_clan_models()
     print("wrote", len(images), f"textures ({N}x{N}) to", OUT)

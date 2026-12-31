@@ -17,7 +17,7 @@ Run every script from the repository root.
 | Masters' outfits (Copy Ninja armour set), plus the master items' icons | `tools/gear/master_wear.py` (`--preview out.png`), `tools/icons/gen_master_icons.py` (joke novel, training bell, master letter) | `textures/models/armor/copy_ninja_layer_*.png`, item icons and models |
 | The Toad Sage's outfit and the Jiraiya-wave items | `tools/gear/toad_sage_wear.py` (`--preview out.png`), `tools/icons/gen_jiraiya_icons.py` | `textures/models/armor/toad_sage_layer_*.png`, item icons and models |
 | The toads of Myōboku (every kind) | `tools/beastgen/gen_toad.py` | `models/bb/toad.bbmodel`, `textures/entity/toad/toad.png`, `toad_glow.png` |
-| Weapon icons, held models, weapon moves | `tools/weapongen/gen_weapons.py`, `gen_held.py`, `gen_moves.py`, `gen_blade_anims.py` | `textures/item/`, `data/noirm/weapons/stats.json`, moves |
+| Weapon icons, held models, weapon moves | `tools/weapongen/gen_weapons.py`, `gen_3d.py`, `gen_moves.py`, `swordplay.py` | `textures/item/`, `data/noirm/weapons/stats.json`, moves |
 | Animations (moves, styles, seals) | `tools/animgen/gen_anims.py`, `gen_styles.py`, `seals.py` (`motion.py` = the authoring kit) | `assets/noirm/player_animation/`, `data/noirm/jutsu_seals/` |
 | Creatures from the entity skills (Shukaku first) | `tools/beastgen/gen_<id>.py` (model + texture + glow from one script; `beastkit.py` = the shared ink painter with round masses, limbs and scale cards; skill `noirm-entity-textures`) | `models/bb/<id>.bbmodel`, `textures/entity/beast/<id>.png`, `<id>_glow.png` |
 | Hound fur atlas and layers | `tools/houndgen/gen_hound.py` (`atlas.py`, `paint.py`) | `assets/noirm/hound/atlas.json`, `textures/entity/hound/` |

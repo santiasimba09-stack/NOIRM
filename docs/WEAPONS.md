@@ -87,7 +87,7 @@ _Code: `weapon/NinjaBlades` (the items), `NinjaBladeItem`, `BladeStats` (reads t
 **Damage, speed, reach, durability, moveset, trait and chakra flow are data:**
 `data/noirm/weapons/stats.json` (read when the game starts: a change needs a restart). Moves:
 `data/noirm/combat/moves/<moveset>/`. Both are written by `tools/weapongen/gen_moves.py`;
-animations by `tools/weapongen/gen_blade_anims.py` (timed to the moves). Try them: `/noirm kit arsenal`._
+animations by `tools/weapongen/swordplay.py` with `wield.py` (timed to the moves). Try them: `/noirm kit arsenal`._
 
 Seven weapons, picked so each **feels** different, not just bigger numbers: a very fast one
 (tantō), a strong clean one (katana), a slow crowd-clearer (nodachi), a two-armed blunt one
@@ -127,16 +127,9 @@ whatever nature you have; these two take one nature but hit harder with it.)
 - **Tantō + Lightning** (the White Fang's glowing blade): ×1.1 damage and a stab **in the back
   paralyses** (14-tick stun). 1.5 chakra a hit.
 
-Each glows with its own 64×64 layer (`nodachi_glow` flames, `yari_glow` wind, `tonfa_glow` glowing
-cracks in stone, `tanto_glow` white light). Tooltips are per blade: `tooltip.noirm.blade.flow.<id>`.
+The glow is drawn by the game over the solid blade (`client/WeaponGlow`). Tooltips are per blade: `tooltip.noirm.blade.flow.<id>`.
 
-**Long held models:** the yari (2.2 blocks), nodachi (1.55) and bō staff (1.75) are held at full
-length in first and third person. `tools/weapongen/gen_held.py` draws a straight 16×128 "held"
-texture for each (`textures/item/held/`, same shaders as the icons, plus a glow for the flows) and
-writes the item models: Forge's `separate_transforms` uses the long texture in the hands and the
-usual icon everywhere else (inventory, ground, frames). The hand transforms are computed so the grip
-sits where vanilla holds a sword's handle and the weapon points the same way, so every sword
-animation holds them right. Weapon trails match (spear 1.45, greatsword 1.25 blocks).
+**Solid models:** every weapon is a 3D model at its real length (`tools/weapongen/gen_3d.py`, `arms.py`; `models/item/3d/`), with the icon in the pack.
 
 **Ninjas:** about 1 ninja in 10 now holds one of these (tantō 3%, katana 2%, yari 2%, tonfa 1.5%,
 tekko-kagi 1%, tessen 0.8%; the nodachi 1.2%, wanderers only). They fight with the blade's

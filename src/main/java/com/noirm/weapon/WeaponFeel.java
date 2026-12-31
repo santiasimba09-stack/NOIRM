@@ -49,6 +49,13 @@ public final class WeaponFeel {
     /** What the second weapon adds to a blow: this share of its own bonus. */
     public static final float SECOND_BLADE = 0.35f;
 
+    /**
+     * Steel goes through skin (the owner: four to six clean hits with a good sword beat a ninja of your level): an unguarded blow with a
+     * katana takes about this share of an equal's health, a heavier one more, a kunai half. {@link #EDGE_KATANA} is a katana's own numbers. Counted up to {@link #EDGE_HEALTH} health,
+     * so giants and legends still stand longer. Armour and guards take their part off it afterwards.
+     */
+    public static final float EDGE = 0.21f, EDGE_KATANA = 7f, EDGE_HEALTH = 800f, EDGE_LEGEND = 0.55f;
+
     private static final ResourceLocation SHEATH_BASH = Noirm.id("sheath/bash");
     private static final Map<LivingEntity, Long> DRAWN = BodyMaps.weak();
 
@@ -111,6 +118,27 @@ public final class WeaponFeel {
         }
         float k = Mth.clamp((trained(entity) - 10f) / (MASTER_AT - 10f), 0f, 1f);
         return heft == Heft.GREAT ? Mth.lerp(k, GREAT_RAW, GREAT_MASTER) : heft == Heft.LIGHT ? Mth.lerp(k, 1f, MASTER) : Mth.lerp(k, RAW, MASTER);
+    }
+
+    /** The least a clean blow of {@code moveDamage} with the weapon in hand does to another ninja, before what their body shrugs off. */
+    public static float edge(LivingEntity attacker, LivingEntity target, float moveDamage) {
+        Moveset moveset = WeaponMoves.movesetOf(attacker);
+        if (moveset == null || !(target instanceof Player) && !(target instanceof com.noirm.entity.SparringNinja)) {
+            return 0f;
+        }
+        var attack = attacker.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE);
+        float bonus = attack == null ? 0f : (float) Math.max(0, attack.getValue() - attack.getBaseValue());
+        if (bonus <= 0.5f) {
+            return 0f;
+        }
+        float sharp = (float) Math.pow(Mth.clamp(bonus / EDGE_KATANA, 0.2f, 2f), 0.35) * (moveset.cuts() ? 1f : 0.75f);
+        float weight = (float) Math.pow(Mth.clamp(moveDamage / EDGE_KATANA, 0.2f, 2.2f), 0.6);
+        float level = Mth.clamp((com.noirm.combat.Perception.fighting(attacker) + 10f) / (com.noirm.combat.Perception.basePower(target) + 10f), 0.25f, 1.6f);
+        float legend = com.noirm.bounty.Legendary.isLegendary(target) ? EDGE_LEGEND : 1f;
+        float wanted = EDGE * sharp * weight * level * legend * Math.min(EDGE_HEALTH, target.getMaxHealth());
+        float shrugged = com.noirm.combat.ChakraReinforcement.combined(com.noirm.training.Durability.negation(com.noirm.training.Durability.of(target)),
+                com.noirm.combat.ChakraReinforcement.reduction(com.noirm.combat.ChakraReinforcement.chakraStat(target)));
+        return wanted * com.noirm.combat.Perception.durability(target) / Math.max(0.2f, 1f - shrugged);
     }
 
     // ---------------------------------------------------------------- sound and dust
