@@ -36,24 +36,29 @@ public final class WildTraps {
             if (Math.abs(at.getY() - spot.getY()) > 6 || !free(level, at)) {
                 continue;
             }
-            Direction to = Direction.Plane.HORIZONTAL.getRandomDirection(random);
-            BlockPos a = at, b = at;
-            for (int n = 0; n < 6 && free(level, a.relative(to)); n++) {
-                a = a.relative(to);
+            if (across(level, by, at, Direction.Plane.HORIZONTAL.getRandomDirection(random), TripWire.Kind.values()[random.nextInt(TripWire.Kind.values().length)])) {
+                laid++;
             }
-            for (int n = 0; n < 6 && free(level, b.relative(to.getOpposite())); n++) {
-                b = b.relative(to.getOpposite());
-            }
-            int wide = a.distManhattan(b) + 1;
-            if (wide < 2 || wide > TripWire.LONGEST - 1 || !holds(level, a.relative(to)) || !holds(level, b.relative(to.getOpposite()))) {
-                continue; // it needs something to hang on at both ends
-            }
-            Vec3 step = Vec3.atLowerCornerOf(to.getNormal()).scale(0.48);
-            TripWire.Kind kind = TripWire.Kind.values()[random.nextInt(TripWire.Kind.values().length)];
-            TripWire.place(level, by, Vec3.atBottomCenterOf(a).add(step).add(0, 0.35, 0), Vec3.atBottomCenterOf(b).subtract(step).add(0, 0.35, 0), kind);
-            laid++;
         }
         return laid;
+    }
+
+    /** A wire through {@code at} from whatever stands on one side of it to whatever stands on the other. False if nothing does. */
+    public static boolean across(ServerLevel level, SparringNinja by, BlockPos at, Direction to, TripWire.Kind kind) {
+        BlockPos a = at, b = at;
+        for (int n = 0; n < 6 && free(level, a.relative(to)); n++) {
+            a = a.relative(to);
+        }
+        for (int n = 0; n < 6 && free(level, b.relative(to.getOpposite())); n++) {
+            b = b.relative(to.getOpposite());
+        }
+        int wide = a.distManhattan(b) + 1;
+        if (wide < 2 || wide > TripWire.LONGEST - 1 || !holds(level, a.relative(to)) || !holds(level, b.relative(to.getOpposite()))) {
+            return false; // it needs something to hang on at both ends
+        }
+        Vec3 step = Vec3.atLowerCornerOf(to.getNormal()).scale(0.48);
+        TripWire.place(level, by, Vec3.atBottomCenterOf(a).add(step).add(0, 0.35, 0), Vec3.atBottomCenterOf(b).subtract(step).add(0, 0.35, 0), kind);
+        return true;
     }
 
     private static boolean free(ServerLevel level, BlockPos at) {
