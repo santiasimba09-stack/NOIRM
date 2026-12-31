@@ -61,6 +61,8 @@ public final class HistoryTicker {
         WorldHistory h = WorldHistory.get(server);
         if (!h.rolled) {
             HistoryRoll.ensure(level);
+        } else if (h.legends.isEmpty()) {
+            FamousBlades.roll(level, h, h.seed); // a world from before 0.65.0
         }
         long day = Apprentices.day(level);
         if (day > h.lastDay) {
@@ -80,6 +82,7 @@ public final class HistoryTicker {
                 if (!p.isSpectator()) {
                     LastOfClan.tellStory(p);
                     near(level, p);
+                    BladeDuels.arrives(p);
                 }
             }
         }
@@ -101,6 +104,8 @@ public final class HistoryTicker {
             }
         }
         Chronicle.rollDay(level, h, level.getRandom());
+        FamousBlades.newDay(level, h, level.getRandom());
+        BladeDuels.newDay(level);
         NamedUchiha.newDay(level, level.getRandom());
         com.noirm.rinnegan.RinneLegends.newDay(level, level.getRandom());
         com.noirm.living.origin.Parents.newDay(level, day);

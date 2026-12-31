@@ -357,24 +357,40 @@ def _(w):
     w.rod(.4, 2.4, .36, "#474d59", n=6)
 
 
-@weapon("giant_fan", tilt=6)
-def _(w):
-    """The desert's great folding fan, open: cream paper, three purple moons, iron ribs. Two metres."""
+def desert_fan(w, half, moons):
     def paint(q):
         r = q["raw"]
         r.fill("#ece2c8")
         cx, cy = r.w / 2, 23.0
-        for t in np.radians(np.linspace(-150, -30, 17)):
+        for t in np.radians(np.linspace(-90 - half * 5 / 6, -90 + half * 5 / 6, int(half * .28) + 1)):
             r.stroke([(cx + 6 * np.cos(t), cy + 6 * np.sin(t)), (cx + 23 * np.cos(t), cy + 23 * np.sin(t))], .06, .06, "#b7a888", .16)
-        for deg in (-128, -90, -52):
-            t = np.radians(deg)
+        for deg in moons:
+            t = np.radians(-90 + deg)
             r.ell(cx + 16 * np.cos(t), cy + 16 * np.sin(t), 2.5, 2.5, "#6a4c8c")
             r.ell(cx + 16 * np.cos(t) - .5, cy + 16 * np.sin(t) - .6, 1.7, 1.7, "#8464a8")
         r.ring(cx, cy, 22.6, 1.0, "#3a3540")
         r.ring(cx, cy, 7.4, .8, "#3a3540")
     w.k = .55
-    fan(w, 6.0, 23.0, 60, 8, lambda q: paint(Scaled(q, .55)), .5, 1.5, "#3f434f")
+    fan(w, 6.0, 23.0, half, max(3, round(half / 7.5)), lambda q: paint(Scaled(q, .55)), .5, 1.5, "#3f434f")
     w.rod(.4, 5.4, .6, wound(BLACK, .9, .3), n=8)
+
+
+@weapon("giant_fan", tilt=6)
+def _(w):
+    """The desert's great folding fan, open: cream paper, three purple moons, iron ribs. Two metres."""
+    desert_fan(w, 60, (-38, 0, 38))
+
+
+@weapon("giant_fan_1", icon="noirm:item/giant_fan", grow=1.0, tilt=6)
+def _(w):
+    """Open to its first moon."""
+    desert_fan(w, 21, (0,))
+
+
+@weapon("giant_fan_2", icon="noirm:item/giant_fan", grow=1.0, tilt=6)
+def _(w):
+    """Open to its second."""
+    desert_fan(w, 40, (-19, 19))
 
 
 class Scaled:
@@ -731,3 +747,84 @@ def _(w):
         for s in (1, -1):
             f = [(.18 * c, 3.6, .18 * z), (1.0 * c, 4.6, 1.0 * z), (1.0 * c, 6.3, 1.0 * z), (.18 * c, 5.9, .18 * z)]
             w.face("w", f if s > 0 else [f[1], f[0], f[3], f[2]], w.solid(m[1 if s > 0 else 2], "raw"))
+
+
+def ball(w, y, r, m, band=None, cross=False, sides=8):
+    """A round clay ball, wound with cord or painted: rows down its height, darker below."""
+    a = np.linspace(0, 2 * np.pi, sides + 1)[:-1] + np.pi / sides
+
+    def side(i):
+        def paint(q):
+            p = q["raw"]
+            p.fill(m[1])
+            p.rect(0, p.h * .62, p.w, p.h * .38, m[2])
+            p.rect(0, p.h * .84, p.w, p.h * .16, m[3])
+            if i % 4 == 1:
+                p.rect(p.w * .3, p.h * .12, p.w * .3, p.h * .3, m[0])
+            if band:
+                p.rect(0, p.h * .44, p.w, p.h * .16, band[1])
+                p.rect(0, p.h * .56, p.w, p.h * .04, band[3])
+            if cross and i % 4 == 2:
+                p.rect(p.w * .4, p.h * .08, p.w * .2, p.h * .3, m[4])
+                p.rect(p.w * .15, p.h * .17, p.w * .7, p.h * .11, m[4])
+        return paint
+    rows = [(y - r * np.cos(t), [(max(.12, r * np.sin(t)) * np.cos(s), max(.12, r * np.sin(t)) * np.sin(s)) for s in a]) for t in np.linspace(.05, np.pi - .05, 7)]
+    w.loft(rows, [side(i) for i in range(sides)])
+
+
+@weapon("smoke_bomb", tilt=0)
+def _(w):
+    """A clay ball packed with powder and wound with black cord, a short fuse on top."""
+    ball(w, 0, 1.7, DARKSTEEL)
+    for y in (-.7, 0, .7):
+        r = (1.7 ** 2 - y * y) ** .5
+        w.tube("w", [(r * np.cos(t), y, r * np.sin(t)) for t in np.linspace(0, 2 * np.pi, 13)], .17, tone=BLACK[1], n=5, seg=14)
+    w.tube("w", [(0, -1.6, 0), (.15, -2.2, .1), (.6, -2.7, .1)], .16, tone=PAPER[2], n=5, seg=5)
+
+
+@weapon("flash_bomb", tilt=0)
+def _(w):
+    """The same ball in white paper with a red belt and a cross: don't look at it."""
+    ball(w, 0, 1.7, PAPER, band=RED, cross=True)
+    w.tube("w", [(0, -1.6, 0), (-.1, -2.2, .1), (.4, -2.8, .1)], .16, tone=GOLD[1], n=5, seg=5)
+
+
+@weapon("weapon_scroll", tilt=0)
+def _(w):
+    """A roll of paper as long as a forearm, black ends, bound in red."""
+    def paper(q):
+        p = q["raw"]
+        p.fill(PAPER[1])
+        p.rect(0, 0, p.w * .5, p.h, PAPER[2])
+        p.rect(p.w * .8, 0, .1, p.h, PAPER[3])
+        for y in (p.h * .1, p.h * .8):
+            p.rect(0, y, p.w, p.h * .1, RED[1])
+            p.rect(0, y + p.h * .08, p.w, p.h * .02, RED[3])
+    w.rod(-3.6, 3.6, 1.15, paper, n=10)
+    for a, b in ((-4.6, -3.6), (3.6, 4.6)):
+        w.rod(a, b, .75, wood(DARKWOOD, False), n=8)
+    for y in (-4.7, 4.5):
+        w.rod(y, y + .25, .9, GOLD[2], n=8)
+    w.tube("w", [(1.24 * np.cos(t), 0, 1.24 * np.sin(t)) for t in np.linspace(0, 2 * np.pi, 13)], .2, tone=RED[1], n=5, seg=14)
+    tassel(w, 1.3, .1, 0, 2.2, RED, 5)
+
+
+@weapon("ninja_wire", tilt=0)
+def _(w):
+    """A reel of steel wire too thin to see, with a ring for the finger."""
+    for y in (-1.7, 1.5):
+        w.rod(y, y + .45, 1.5, wood(WOOD, False), n=10)
+    w.rod(-1.5, 1.6, .95, wound(STEEL, .16, .16, 8), n=9)
+    ringat(w, 0, 2.9, .75, .16, STEEL[2])
+    w.tube("w", [(.9, -.9, .3), (1.9, -.6, .5), (2.6, .6, .3), (2.4, 2.2, .1)], .05, tone=STEEL[0], n=4, seg=9)
+
+
+@weapon("smith_hammer", tilt=0)
+def _(w):
+    """Short in the handle and heavy in the head, one face flat and one drawn to an edge."""
+    w.rod(-6.2, 4.6, .48, wood(WOOD), n=8)
+    w.rod(2.4, 4.7, .56, wound(BLACK, .4, .4, 5), n=8)
+    w.box("w", (.5, -6.4, 0), (4.0, 2.4, 2.2), metal(DARKSTEEL), bevel=.3, tone=DARKSTEEL[2])
+    w.box("w", (2.7, -6.4, 0), (.8, 2.7, 2.5), metal(STEEL), bevel=.25, tone=STEEL[2])
+    w.box("w", (-2.0, -6.4, 0), (1.4, 1.5, 2.0), metal(DARKSTEEL), bevel=.35, tone=DARKSTEEL[2])
+    w.box("w", (.2, -7.7, 0), (.8, .5, .8), metal(STEEL), bevel=.1, tone=STEEL[2])

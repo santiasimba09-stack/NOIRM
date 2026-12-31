@@ -14,6 +14,7 @@ import com.noirm.living.Lineage;
 import com.noirm.living.history.Chronicle;
 import com.noirm.living.history.ClanPower;
 import com.noirm.living.history.HistoryRoles;
+import com.noirm.living.history.FamousBlades;
 import com.noirm.living.history.HistoryRoll;
 import com.noirm.living.history.HistoryTicker;
 import com.noirm.living.history.WorldHistory;
@@ -75,8 +76,8 @@ public final class LivingCommand {
                 .then(Commands.literal("list").executes(ctx -> swordsmen(ctx.getSource())))
                 .then(Commands.literal("spawn").requires(s -> s.hasPermission(Cmd.CHEATS))
                         .then(Commands.argument("id", StringArgumentType.word())
-                                .suggests((ctx, b) -> SharedSuggestionProvider.suggest(WorldHistory.get(ctx.getSource().getServer())
-                                        .swordsmen.stream().map(s -> s.id), b))
+                                .suggests((ctx, b) -> SharedSuggestionProvider.suggest(FamousBlades.all(WorldHistory.get(ctx.getSource().getServer()))
+                                        .stream().map(s -> s.id), b))
                                 .executes(ctx -> spawnSwordsman(ctx.getSource(), StringArgumentType.getString(ctx, "id")))))));
         d.register(Commands.literal("noirm").then(Commands.literal("rival")
                 .executes(ctx -> rival(ctx.getSource()))
@@ -199,7 +200,12 @@ public final class LivingCommand {
         BingoBook book = BingoBook.get(source.getServer());
         source.sendSuccess(() -> Component.translatable("command.noirm.swordsman.head", Component.translatable("living.era." + h.era))
                 .withStyle(ChatFormatting.DARK_AQUA), false);
-        for (WorldHistory.Swordsman s : h.swordsmen) {
+        boolean sees = source.hasPermission(Cmd.CHEATS); // others hear what people say
+        for (WorldHistory.Swordsman s : FamousBlades.all(h)) {
+            if (!sees) {
+                source.sendSuccess(() -> FamousBlades.said(source.getServer(), s), false);
+                continue;
+            }
             BingoEntry e = book.find(s.entry);
             Component name = e == null ? Component.translatable("living.swordsman.unnamed") : Component.literal(e.given);
             String state = !s.holder.isEmpty() ? "held" : s.fallen ? "fallen" : "at_large";
@@ -208,7 +214,7 @@ public final class LivingCommand {
                     Component.translatable("command.noirm.swordsman." + state, s.holder),
                     e == null ? 0 : e.area.getX(), e == null ? 0 : e.area.getZ()), false);
         }
-        return h.swordsmen.size();
+        return h.swordsmen.size() + h.legends.size();
     }
 
     private static int spawnSwordsman(CommandSourceStack source, String id) throws CommandSyntaxException {

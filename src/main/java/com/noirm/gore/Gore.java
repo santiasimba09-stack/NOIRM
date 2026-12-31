@@ -61,19 +61,20 @@ import net.minecraftforge.fml.common.Mod;
  * The {@code noirmGore} game rule (default on) turns all of it off; each player can turn it down
  * on their own screen ({@link GoreSettings}).
  *
- * <p><b>Since 0.47.1 (the owner: "remove the blood and injuries... you can still get an arm cut, but lessen a lot
- * the injuries"):</b> no blood anywhere ({@link #BLOOD_SHOWN}: no blood marks, drops, trails, pools or spurts), no
- * cut marks, bruises build at a quarter and stay light ({@link #INJURY_SCALE}, {@link #INJURY_MAX}), killing blows
- * sever far less often and never the head, and the cut where a limb was is a dark, sealed burn. Dirt and soot stay.
+ * <p><b>Light since 0.65.0</b> (0.47.1 took the blood out; the owner, 2026-12-30: "a bit of blood and lets bring back the
+ * gore system, light tho"): only blades and blasts bleed, a third as much as they once did ({@link #BLOOD_SCALE}, {@link #BLOOD_MAX});
+ * cuts show but stay thin ({@link #CUT_SCALE}, {@link #CUT_MAX}); a few drops fly, bruises stay light, limbs come off rarely and heads never.
  */
 @Mod.EventBusSubscriber(modid = Noirm.MOD_ID)
 public final class Gore {
     // ---------------------------------------------------------------- tuning
 
-    /** Blood at all (bodies, clothes, drops, trails, pools, spurts). Off since 0.47.1, the owner's call. */
-    public static final boolean BLOOD_SHOWN = false;
-    /** Cut marks (red gashes) at all. Off since 0.47.1 with the blood. */
-    public static final boolean CUTS_SHOWN = false;
+    /** Blood at all (bodies, clothes, drops, trails, pools, spurts): back since 0.65.0, the owner's call. */
+    public static final boolean BLOOD_SHOWN = true;
+    /** Cut marks (red gashes) at all. */
+    public static final boolean CUTS_SHOWN = true;
+    /** Blood and cuts build at this share of what they once did, and never past this (0 to 1). */
+    public static final float BLOOD_SCALE = 0.35f, BLOOD_MAX = 0.4f, CUT_SCALE = 0.6f, CUT_MAX = 0.55f;
     /** Bruises build at this share of what they used to (0.47.1: "lessen a lot the injuries")... */
     public static final float INJURY_SCALE = 0.25f;
     /** ...and never get darker than this (0–1). */
@@ -100,20 +101,20 @@ public final class Gore {
     public static final float FRESH_SECONDS = 45f;
 
     /** Drops a bleeding hit flings: this × the blood it adds, up to {@link #SPLATTER_MAX}. */
-    public static final float SPLATTER_PER_BLOOD = 40f;
-    public static final int SPLATTER_MAX = 16;
+    public static final float SPLATTER_PER_BLOOD = 45f;
+    public static final int SPLATTER_MAX = 5;
     /** Every this many ticks, fresh wounds may drip and the badly hurt leave a trail. */
     public static final int BLEED_INTERVAL = 5;
     /** Chance per check that a wound drips: freshness × blood × this. */
-    public static final float DRIP_CHANCE = 0.6f;
+    public static final float DRIP_CHANCE = 0.3f;
     /** Below this share of health, someone who has bled leaves a trail of drops as they move. */
-    public static final float TRAIL_HEALTH = 0.4f;
+    public static final float TRAIL_HEALTH = 0.15f;
     /** A severed body spurts from the stump for this many ticks (it falls for 20). */
-    public static final int SPURT_TICKS = 18;
+    public static final int SPURT_TICKS = 7;
     /** Pools under bodies: a base size (blocks, half-width), more per blood level, more if severed. */
-    public static final float POOL_BODY = 0.35f;
-    public static final float POOL_PER_BLOOD = 0.45f;
-    public static final float POOL_SEVERED = 0.35f;
+    public static final float POOL_BODY = 0.16f;
+    public static final float POOL_PER_BLOOD = 0.4f;
+    public static final float POOL_SEVERED = 0.16f;
 
     /** A hit at least this big (or this share of max health) counts as heavy. */
     public static final float HEAVY_DAMAGE = 8f;
@@ -269,7 +270,7 @@ public final class Gore {
         }
         if (bloodAdded > 0f) {
             marks.fresh = 1f;
-            int drops = Math.min(SPLATTER_MAX, Math.round(bloodAdded * SPLATTER_PER_BLOOD) + (heavy ? 3 : 0));
+            int drops = Math.min(SPLATTER_MAX, Math.round(bloodAdded * SPLATTER_PER_BLOOD) + (heavy ? 1 : 0));
             if (drops > 0) {
                 splatter(level, target, marks.pendingFrom, drops);
             }
@@ -357,7 +358,6 @@ public final class Gore {
             return Blow.BLADE;
         }
         add(marks, Mark.BRUISE, gain);
-        add(marks, Mark.BLOOD, gain * (heavy ? 0.6f : 0.2f)); // split lips, broken noses
         if (target.onGround()) {
             add(marks, Mark.DIRT, gain * 0.15f);
         }
@@ -378,9 +378,16 @@ public final class Gore {
 
     private static void add(GoreMarks marks, Mark mark, float amount) {
         if (mark == Mark.BLOOD && !BLOOD_SHOWN || mark == Mark.CUT && !CUTS_SHOWN) {
-            return; // 0.47.1: no blood, no gashes
+            return;
         }
         float cap = 1f;
+        if (mark == Mark.BLOOD) {
+            amount *= BLOOD_SCALE;
+            cap = BLOOD_MAX;
+        } else if (mark == Mark.CUT) {
+            amount *= CUT_SCALE;
+            cap = CUT_MAX;
+        }
         if (mark == Mark.BRUISE) {
             amount *= INJURY_SCALE;
             cap = INJURY_MAX;

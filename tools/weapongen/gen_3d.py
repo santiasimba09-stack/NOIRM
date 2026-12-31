@@ -26,7 +26,7 @@ ALL = {}
 GROW = {"kubikiribocho": 1.25, "samehada": 1.28, "nodachi": 1.25, "sheath_long": 1.25, "star_nodachi": 1.25, "yari": 1.12, "bo_staff": 1.12, "scythe": 1.22, "hiramekarei": 1.2,
         "shibuki": 1.22, "kabutowari": 1.25, "nuibari": 1.15, "war_fan": 1.2, "giant_fan": 1.0, "giant_fan_closed": 1.1, "bow": 1.15, "gun": 1.2, "kunai": 1.5,
         "explosive_kunai": 1.5, "hiraishin_kunai": 1.5, "shuriken": 1.6, "senbon": 1.4, "fuma_shuriken": 1.25, "fuma_shuriken_folded": 1.25, "arrest_rope": 1.2,
-        "golden_rope": 1.2, "crimson_gourd": 1.1, "banana_fan": 1.3, "totsuka": 1.25, "tekko_kagi": 1.25, "tonfa": 1.25}
+        "golden_rope": 1.2, "crimson_gourd": 1.1, "smoke_bomb": 1.2, "flash_bomb": 1.2, "weapon_scroll": 1.3, "ninja_wire": 1.2, "smith_hammer": 1.3, "banana_fan": 1.3, "totsuka": 1.25, "tekko_kagi": 1.25, "tonfa": 1.25}
 
 
 class Weapon(Garment):
@@ -621,13 +621,26 @@ def write_items(name):
             f.write("\n")
         out["base"] = solid
     if name == "giant_fan":                                               # folded until its first moon is open
-        with open(os.path.join(A, "models/item/3d/giant_fan_closed.json")) as f:
-            out["base"] = json.load(f)
-        with open(os.path.join(A, "models/item/giant_fan_closed.json"), "w") as f:
+        more = [o for o in more if "noirm:closed" not in o["predicate"]]
+        for shut, part in ((.25, "giant_fan_2"), (.5, "giant_fan_1"), (1, "giant_fan_closed")):
+            with open(os.path.join(A, "models/item/3d", part + ".json")) as f:
+                out["base"] = json.load(f)
+            with open(os.path.join(A, "models/item", part + ".json"), "w") as f:
+                json.dump(out, f, indent=1)
+                f.write("\n")
+            more.append({"predicate": {"noirm:closed": shut}, "model": "noirm:item/" + part})
+        out["base"] = solid
+    if name == "gun":                                                     # loaded: it lies along the arms that hold it out
+        aimed = json.loads(json.dumps(solid))
+        for hand in ("thirdperson_righthand", "thirdperson_lefthand"):
+            aimed["display"][hand]["rotation"][0] = -80
+            aimed["display"][hand]["translation"] = [0, 1.5, -1]
+        out["base"] = aimed
+        with open(os.path.join(A, "models/item/gun_aimed.json"), "w") as f:
             json.dump(out, f, indent=1)
             f.write("\n")
         out["base"] = solid
-        more = [{"predicate": {"noirm:closed": 1}, "model": "noirm:item/giant_fan_closed"}] + [o for o in more if "noirm:closed" not in o["predicate"]]
+        more = [o for o in more if "noirm:aimed" not in o["predicate"]] + [{"predicate": {"noirm:aimed": 1}, "model": "noirm:item/gun_aimed"}]
     if more:
         out["overrides"] = more
     with open(path, "w") as f:
@@ -663,7 +676,7 @@ def write_carry():
 SHEATHS = {"katana": "katana_sheath", "star_katana": "katana_sheath", "ninjato": "sheath_blade", "tanto": "sheath_short", "white_chakra_sabre": "sheath_short",
            "kusanagi": "sheath_kusanagi", "nodachi": "sheath_long", "star_nodachi": "sheath_long"}
 BODY = {"giant_fan": "giant_fan_closed", "fuma_shuriken": "fuma_shuriken_folded"}
-PARTS = {"giant_fan_closed", "fuma_shuriken_folded"} | set(SHEATHS.values())           # models that are no item of their own
+PARTS = {"giant_fan_closed", "giant_fan_1", "giant_fan_2", "fuma_shuriken_folded"} | set(SHEATHS.values())           # models that are no item of their own
 
 
 if __name__ == "__main__":
@@ -674,6 +687,7 @@ if __name__ == "__main__":
         if sys.argv[1:] and n not in sys.argv[1:]:
             continue
         one.write3d()
-        if n not in PARTS:
+    for n in ALL:
+        if n not in PARTS and (not sys.argv[1:] or n in sys.argv[1:]):
             write_items(n)
     write_carry()

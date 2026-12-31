@@ -52,7 +52,9 @@ public final class WeaponGlow {
             for (Item item : weapons()) {
                 ItemProperties.register(item, Noirm.id("dyed"), (stack, level, entity, seed) -> dyed(stack) ? 1f : 0f);
             }
-            ItemProperties.register(WardrobeArms.GIANT_FAN.get(), Noirm.id("closed"), (stack, level, entity, seed) -> GiantFanItem.moons(stack) == 0 ? 1f : 0f);
+            ItemProperties.register(WardrobeArms.GUN.get(), Noirm.id("aimed"), (stack, level, entity, seed) -> entity != null && !entity.isUsingItem()
+                    && com.noirm.weapon.GunItem.loaded(stack) && entity.getMainHandItem() == stack ? 1f : 0f);
+            ItemProperties.register(WardrobeArms.GIANT_FAN.get(), Noirm.id("closed"), (stack, level, entity, seed) -> new float[] {1f, 0.5f, 0.25f, 0f}[GiantFanItem.moons(stack)]);
         });
     }
 

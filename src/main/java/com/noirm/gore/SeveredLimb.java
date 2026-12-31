@@ -34,9 +34,9 @@ public class SeveredLimb extends Entity {
     /** How long a limb lies there before it starts to burn away: 15 s. */
     public static final int LIFE_TICKS = 300;
     /** Blood pumps from the cut for this long. */
-    public static final int SPURT_TICKS = 40;
+    public static final int SPURT_TICKS = 12;
     /** The pool it leaves where it lands (half-width, blocks). */
-    public static final float POOL_SIZE = 0.45f;
+    public static final float POOL_SIZE = 0.22f;
     /** How long the chakra flame takes to eat it. */
     public static final int DISSOLVE_TICKS = 30;
     /** The most limbs alive at once (the oldest goes first). */
@@ -224,7 +224,7 @@ public class SeveredLimb extends Entity {
 
     /** Client: blood spurting from the cut for a moment, and a pool where it comes to rest. */
     private void bleed() {
-        if (!Gore.BLOOD_SHOWN || !GoreSettings.any()) { // no blood since 0.47.1
+        if (!Gore.BLOOD_SHOWN || !GoreSettings.any()) {
             return;
         }
         if (tickCount < SPURT_TICKS && (tickCount & 1) == 0) {

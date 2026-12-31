@@ -135,4 +135,9 @@ public class GunItem extends Item {
         tooltip.add(Component.translatable(loaded(stack) ? "tooltip.noirm.gun.loaded" : "tooltip.noirm.gun").withStyle(ChatFormatting.GRAY));
         tooltip.add(Component.translatable("tooltip.noirm.gun.ninja").withStyle(ChatFormatting.DARK_GRAY));
     }
+
+    @Override
+    public void initializeClient(java.util.function.Consumer<net.minecraftforge.client.extensions.common.IClientItemExtensions> consumer) {
+        consumer.accept(new com.noirm.client.wear.GunAim());
+    }
 }

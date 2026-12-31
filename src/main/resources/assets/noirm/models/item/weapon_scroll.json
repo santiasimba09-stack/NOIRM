@@ -1,6 +1,126 @@
 {
-  "parent": "minecraft:item/generated",
+ "loader": "forge:separate_transforms",
+ "textures": {
+  "particle": "noirm:item/weapon_scroll"
+ },
+ "base": {
+  "loader": "forge:obj",
+  "model": "noirm:models/item/3d/weapon_scroll.obj",
+  "flip_v": true,
+  "render_type": "minecraft:cutout",
   "textures": {
-    "layer0": "noirm:item/weapon_scroll"
+   "particle": "noirm:item/3d/weapon_scroll"
+  },
+  "display": {
+   "thirdperson_righthand": {
+    "rotation": [
+     0,
+     -90,
+     0
+    ],
+    "translation": [
+     0,
+     -1.33,
+     1.44
+    ],
+    "scale": [
+     1.067,
+     1.067,
+     1.067
+    ]
+   },
+   "thirdperson_lefthand": {
+    "rotation": [
+     0,
+     90,
+     0
+    ],
+    "translation": [
+     0,
+     -1.33,
+     1.44
+    ],
+    "scale": [
+     1.067,
+     1.067,
+     1.067
+    ]
+   },
+   "firstperson_righthand": {
+    "rotation": [
+     0,
+     -90,
+     15
+    ],
+    "translation": [
+     1.13,
+     0.2,
+     1.13
+    ],
+    "scale": [
+     0.8,
+     0.8,
+     0.8
+    ]
+   },
+   "firstperson_lefthand": {
+    "rotation": [
+     0,
+     90,
+     -15
+    ],
+    "translation": [
+     1.13,
+     0.2,
+     1.13
+    ],
+    "scale": [
+     0.8,
+     0.8,
+     0.8
+    ]
+   },
+   "ground": {
+    "rotation": [
+     90,
+     0,
+     45
+    ],
+    "translation": [
+     0,
+     1,
+     0
+    ],
+    "scale": [
+     0.8,
+     0.8,
+     0.8
+    ]
+   }
   }
+ },
+ "perspectives": {
+  "gui": {
+   "parent": "minecraft:item/handheld",
+   "loader": "forge:item_layers",
+   "textures": {
+    "layer0": "noirm:item/weapon_scroll"
+   }
+  },
+  "fixed": {
+   "parent": "minecraft:item/handheld",
+   "loader": "forge:item_layers",
+   "textures": {
+    "layer0": "noirm:item/weapon_scroll"
+   }
+  }
+ },
+ "overrides": [
+  {
+   "predicate": {
+    "noirm:dyed": 1
+   },
+   "model": "noirm:item/weapon_scroll_dyed"
+  }
+ ]
 }

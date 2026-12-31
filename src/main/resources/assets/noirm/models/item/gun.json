@@ -114,5 +114,13 @@
     "layer0": "noirm:item/gun"
    }
   }
- }
+ },
+ "overrides": [
+  {
+   "predicate": {
+    "noirm:aimed": 1
+   },
+   "model": "noirm:item/gun_aimed"
+  }
+ ]
 }

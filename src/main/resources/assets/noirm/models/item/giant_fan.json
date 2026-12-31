@@ -118,15 +118,27 @@
  "overrides": [
   {
    "predicate": {
-    "noirm:closed": 1
-   },
-   "model": "noirm:item/giant_fan_closed"
-  },
-  {
-   "predicate": {
     "noirm:dyed": 1
    },
    "model": "noirm:item/giant_fan_dyed"
+  },
+  {
+   "predicate": {
+    "noirm:closed": 0.25
+   },
+   "model": "noirm:item/giant_fan_2"
+  },
+  {
+   "predicate": {
+    "noirm:closed": 0.5
+   },
+   "model": "noirm:item/giant_fan_1"
+  },
+  {
+   "predicate": {
+    "noirm:closed": 1
+   },
+   "model": "noirm:item/giant_fan_closed"
   }
  ]
 }

@@ -122,6 +122,7 @@ public final class Crew {
         com.noirm.training.KillXp.onDefeated(victor, ninja); // a yield is a win: kill XP (APX 0.1)
         com.noirm.clanlife.WarFanStory.thiefBeaten(ninja); // the scroll they stole
         com.noirm.clanlife.HouseOrders.beaten(ninja); // an errand of the Hyūga
+        com.noirm.living.history.BladeDuels.beaten(ninja, victor); // they came for a famous blade, or guarded one
         com.noirm.bounty.BingoEvents.onYield(ninja, victor); // and a listed rogue's bounty
         if (victor instanceof net.minecraft.server.level.ServerPlayer player) {
             com.noirm.rinnegan.RinneReckoning.down(player, ninja); // and a village whose leader this was

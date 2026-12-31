@@ -33,6 +33,15 @@
     "relic_ryo": 600,
     "talk_chance": 0.5
   },
+  "legends": {
+    "owner_chance": 0.35,
+    "grave_chance": 0.4,
+    "turns_up_chance": 0.05,
+    "talk_chance": 0.3,
+    "test_strength": 90,
+    "rival_chance": 0.22,
+    "rivals_take": true
+  },
   "swordsmen": {
     "strength_min": 120,
     "strength_max": 170,

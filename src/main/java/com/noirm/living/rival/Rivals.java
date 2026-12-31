@@ -197,7 +197,7 @@ public final class Rivals {
                     }
                 }
                 BingoBook bingo = BingoBook.get(level.getServer());
-                for (WorldHistory.Swordsman s : h.swordsmen) {
+                for (WorldHistory.Swordsman s : com.noirm.living.history.FamousBlades.all(h)) {
                     BingoEntry e = bingo.find(s.entry);
                     MistBladeItem blade = MistBlades.byId(s.blade);
                     if (!s.fallen && s.holder.isEmpty() && e != null && e.active() && blade != null

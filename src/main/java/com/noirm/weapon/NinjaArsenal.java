@@ -40,7 +40,7 @@ public final class NinjaArsenal {
     }
 
     /** Real weapons were made by somebody, well or badly; throwing knives are just throwing knives. */
-    private static ItemStack made(ItemStack stack, RandomSource r) {
+    public static ItemStack made(ItemStack stack, RandomSource r) {
         return WeaponCare.isWeapon(stack) ? Smithing.found(stack, r) : stack;
     }
 

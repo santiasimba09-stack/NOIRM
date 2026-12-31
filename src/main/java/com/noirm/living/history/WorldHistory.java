@@ -37,9 +37,12 @@ public final class WorldHistory extends SavedData {
         public boolean fallen;
         /** Who holds the blade now: "" (the swordsman or a cache), a player's name, or the rival ("rival:<uuid>"). */
         public String holder = "";
+        /** Do people know where it is? (FamousBlades: some do, of some nobody can say.) */
+        public boolean known = true;
 
         CompoundTag save() {
             CompoundTag t = new CompoundTag();
+            t.putBoolean("Known", known);
             t.putString("Id", id);
             t.putString("Blade", blade);
             t.putInt("Entry", entry);
@@ -55,6 +58,7 @@ public final class WorldHistory extends SavedData {
             s.entry = t.getInt("Entry");
             s.fallen = t.getBoolean("Fallen");
             s.holder = t.getString("Holder");
+            s.known = !t.contains("Known") || t.getBoolean("Known");
             return s;
         }
     }
@@ -119,6 +123,8 @@ public final class WorldHistory extends SavedData {
     public String techAge = "";
     public final Map<String, ClanPower> power = new TreeMap<>();
     public final List<Swordsman> swordsmen = new ArrayList<>();
+    /** The six great weapons that are not the Mist's ({@link FamousBlades}): id = the weapon's path. */
+    public final List<Swordsman> legends = new ArrayList<>();
     public final BeastState[] beasts = new BeastState[10];
     public final BlockPos[] beastPos = new BlockPos[10];
     public final int[] beastEntry = new int[10];
@@ -170,6 +176,7 @@ public final class WorldHistory extends SavedData {
         techAge = "";
         power.clear();
         swordsmen.clear();
+        legends.clear();
         java.util.Arrays.fill(beasts, BeastState.CAPTURED);
         java.util.Arrays.fill(beastPos, BlockPos.ZERO);
         java.util.Arrays.fill(beastEntry, -1);
@@ -201,7 +208,7 @@ public final class WorldHistory extends SavedData {
     }
 
     public Swordsman swordsman(String id) {
-        return swordsmen.stream().filter(s -> s.id.equals(id)).findFirst().orElse(null);
+        return java.util.stream.Stream.concat(swordsmen.stream(), legends.stream()).filter(s -> s.id.equals(id)).findFirst().orElse(null);
     }
 
     public boolean purgeActive() {
@@ -245,6 +252,9 @@ public final class WorldHistory extends SavedData {
         ListTag sw = new ListTag();
         swordsmen.forEach(s -> sw.add(s.save()));
         tag.put("Swordsmen", sw);
+        ListTag lg = new ListTag();
+        legends.forEach(s -> lg.add(s.save()));
+        tag.put("Legends", lg);
         ListTag b = new ListTag();
         for (int i = 1; i < 10; i++) {
             CompoundTag t = new CompoundTag();
@@ -286,6 +296,7 @@ public final class WorldHistory extends SavedData {
         h.techAge = tag.getString("TechAge");
         CompoundTag p = tag.getCompound("Power");
         p.getAllKeys().forEach(k -> h.power.put(k, ClanPower.byKey(p.getString(k))));
+        tag.getList("Legends", Tag.TAG_COMPOUND).forEach(t -> h.legends.add(Swordsman.load((CompoundTag) t)));
         tag.getList("Swordsmen", Tag.TAG_COMPOUND).forEach(t -> h.swordsmen.add(Swordsman.load((CompoundTag) t)));
         ListTag b = tag.getList("Beasts", Tag.TAG_COMPOUND);
         for (int i = 1; i < 10 && i - 1 < b.size(); i++) {
