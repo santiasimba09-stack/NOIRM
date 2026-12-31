@@ -443,7 +443,7 @@ void main() {
     if (rim > 0.35 && (Stuff == 5 || Stuff == 13)) colour *= 0.6;
     if (Shine.x >= 0.0) {
         if (gl_FragCoord.z > texture(Sampler2, gl_FragCoord.xy / Page).r + 0.00002) discard;
-        float bright = smoothstep(0.55, 1.0, lit) * Shine.x;
+        float bright = smoothstep(0.55, 1.0, lit) * Shine.x * Solid * Solid;
         fragColor = vec4(colour * colour * bright, bright > 0.0 ? Shine.y : 0.0);
         return;
     }

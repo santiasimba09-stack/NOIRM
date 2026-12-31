@@ -200,15 +200,9 @@ public final class HoundTechniques {
 
     /** The drill's wake: a grey spiral of wind and grit. */
     public static void drillTrail(ServerLevel level, LivingEntity e) {
-        double h = e.getBbHeight() * 0.5;
-        double r = Math.max(0.5, e.getBbWidth() * 0.7);
-        float a = e.tickCount * 1.3f;
-        for (int i = 0; i < 3; i++) {
-            double ang = a + i * 2.094;
-            Vec3 at = e.position().add(Math.cos(ang) * r, h + Math.sin(ang) * r, Math.sin(ang * 0.5) * 0.3);
-            Vfx.one(level, Vfx.smoke(0xC8C2B8, 0.4f, 8), at, Vec3.ZERO);
-        }
-        level.sendParticles(ParticleTypes.SWEEP_ATTACK, e.getX(), e.getY() + h, e.getZ(), 1, 0.2, 0.2, 0.2, 0);
+        Vec3 way = e.getDeltaMovement().lengthSqr() < 0.01 ? e.getLookAngle() : e.getDeltaMovement();
+        com.noirm.vfx.ink.Ink.of(com.noirm.vfx.ink.InkKind.CORKSCREW, com.noirm.vfx.ink.InkLook.HAZE).at(new Vec3(0, e.getBbHeight() * 0.5, 0)).along(way).on(e)
+                .size(Math.max(0.75, e.getBbWidth() * 1.05)).wide(Math.max(2.4, e.getBbWidth() * 3)).life(4).key(e, 18).send(level);
     }
 
     private static Vec3 flat(Vec3 v) {
@@ -309,7 +303,7 @@ public final class HoundTechniques {
         level.addFreshEntity(clone);
         hound.setHidden(true, clone.getUUID());
         CLONE_STATE.put(clone.getUUID(), new float[]{1f, (float) clone.getX(), (float) clone.getY(), (float) clone.getZ()});
-        level.sendParticles(ParticleTypes.POOF, hound.getX(), hound.getY() + 0.6, hound.getZ(), 25, 0.4, 0.5, 0.4, 0.03);
+        com.noirm.vfx.ink.Ink.of(com.noirm.vfx.ink.InkKind.PUFF, com.noirm.vfx.ink.InkLook.STEAM).at(hound.position().add(0, 0.6, 0)).size(1.1).life(28).send(level);
         level.playSound(null, hound.blockPosition(), SoundEvents.CHICKEN_EGG, SoundSource.NEUTRAL, 1f, 0.6f);
         Hounds.addXp(hound, 4f);
     }
@@ -338,7 +332,7 @@ public final class HoundTechniques {
             CLONE_STATE.remove(cloneId);
         }
         hound.setHidden(false, null);
-        level.sendParticles(ParticleTypes.POOF, hound.getX(), hound.getY() + 0.5, hound.getZ(), 15, 0.3, 0.3, 0.3, 0.02);
+        com.noirm.vfx.ink.Ink.of(com.noirm.vfx.ink.InkKind.PUFF, com.noirm.vfx.ink.InkLook.STEAM).at(hound.position().add(0, 0.5, 0)).size(1.0).life(28).send(level);
     }
 
     // ================================================================ Two-Headed Wolf
@@ -369,8 +363,7 @@ public final class HoundTechniques {
         }
         owner.addEffect(new MobEffectInstance(MobEffects.INVISIBILITY, ticks + 10, 0, false, false));
         hound.setHealth(hound.getMaxHealth());
-        level.sendParticles(ParticleTypes.POOF, hound.getX(), hound.getY() + 1.5, hound.getZ(), 60, 1.2, 1.2, 1.2, 0.05);
-        Vfx.burst(level, Vfx.smoke(0xE8E4DC, 1.2f, 40), hound.position().add(0, 1.5, 0), 20, 1.2, 0.05);
+        com.noirm.vfx.ink.Ink.of(com.noirm.vfx.ink.InkKind.PUFF, com.noirm.vfx.ink.InkLook.STEAM).at(hound.position().add(0, 1.5, 0)).size(2.0).life(28).send(level);
         level.playSound(null, hound.blockPosition(), SoundEvents.WOLF_HOWL, SoundSource.NEUTRAL, 2f, 0.5f);
         Hounds.addXp(hound, 10f);
     }
@@ -395,7 +388,7 @@ public final class HoundTechniques {
             }
         }
         if (hound.level() instanceof ServerLevel level) {
-            level.sendParticles(ParticleTypes.POOF, hound.getX(), hound.getY() + 1, hound.getZ(), 40, 1, 1, 1, 0.04);
+            com.noirm.vfx.ink.Ink.of(com.noirm.vfx.ink.InkKind.PUFF, com.noirm.vfx.ink.InkLook.STEAM).at(hound.position().add(0, 1, 0)).size(1.8).life(28).send(level);
             level.playSound(null, hound.blockPosition(), SoundEvents.CHICKEN_EGG, SoundSource.NEUTRAL, 1.5f, 0.5f);
         }
     }

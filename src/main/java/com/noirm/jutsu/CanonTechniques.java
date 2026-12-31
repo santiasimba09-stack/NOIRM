@@ -9,7 +9,6 @@ import com.noirm.vfx.ink.InkKind;
 import com.noirm.vfx.ink.InkLook;
 import com.noirm.world.Destruction;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
@@ -114,11 +113,8 @@ public final class CanonTechniques {
             LivingEntity target = JutsuBehaviors.lookTarget(caster, ctx.params().range(), 20);
             LivingEntity patient = target != null ? target : caster;
             patient.heal(ctx.params().damage() * ctx.power() / 20f);
-            Vec3 hand = caster.getEyePosition().add(caster.getViewVector(1f).scale(0.7)).add(0, -0.4, 0);
-            Vfx.Palette palette = Vfx.palette(com.noirm.clan.Nature.YANG);
-            Vfx.burst(caster.level(), Vfx.glow(palette.core(), palette.mid(), 0.3f, 0.1f, 6), hand, 1, 0.1, 0.01);
-            if (tick % 3 == 0) {
-                Vfx.aura(caster.level(), patient.position(), patient.getBbWidth(), patient.getBbHeight(), palette, 3);
+            if (tick % 2 == 0) {
+                com.noirm.vfx.SpiritVfx.mend(caster.level(), patient, Arts.hands(caster), 2);
             }
         }
     };
@@ -129,13 +125,26 @@ public final class CanonTechniques {
         LivingEntity caster = ctx.caster();
         ServerLevel level = ctx.level();
         float power = ctx.power() * (0.6f + 0.4f * ctx.charge());
+        float loose = loose(caster, ctx.id());
+        if (caster instanceof Player player && !player.getAbilities().instabuild && caster.getRandom().nextFloat() < (loose - 0.6f) * 0.75f) {
+            // It gets away from those who are still learning it.
+            Vec3 hand = Arts.hands(caster);
+            com.noirm.vfx.SpiritVfx.push(level, hand, 2);
+            JutsuEffects.hit(caster, caster, 2f, 0, 10, 0, Vec3.ZERO);
+            caster.setDeltaMovement(caster.getViewVector(1f).multiply(-0.7, 0, -0.7).add(0, 0.3, 0));
+            caster.hurtMarked = true;
+            JutsuBehaviors.message(caster, Component.translatable("message.noirm.rasengan.lost"));
+            level.playSound(null, caster.blockPosition(), com.noirm.sound.NoirmSounds.WIND_GUST.get(), SoundSource.PLAYERS, 1.2f, 1.3f);
+            return;
+        }
+        power *= 1 - 0.3f * loose;
         LivingEntity target = JutsuBehaviors.lookTarget(caster, ctx.params().range(), 30);
         // The canon Rasengan is pure chakra; a nature-shaped ball (a workshop creation) takes its nature's colours.
         Vfx.Palette palette = ctx.def().nature().isPresent() ? Vfx.palette(ctx.def().nature().get()) : new Vfx.Palette(0xFFFFFF, 0x7FC8FF, 0x2050A0);
         if (target == null) {
             // Nothing to hit: it bursts against whatever is in front.
             Vec3 front = caster.getEyePosition().add(caster.getViewVector(1f).scale(2));
-            Vfx.explosion(level, front, palette, 1.2f * power);
+            burst(level, front, caster.getViewVector(1f), InkLook.of(palette), ctx.params().radius() * 0.8f * power);
             Destruction.crater(level, front, 1.2f * power, power);
             return;
         }
@@ -162,25 +171,26 @@ public final class CanonTechniques {
 
     /** The same orb in a nature's colours (a creation's ball), with that nature's edge spinning round it. */
     public static void rasenganOrb(LivingEntity caster, float progress, com.noirm.clan.Nature nature) {
-        Vec3 hand = caster.getEyePosition().add(caster.getViewVector(1f).scale(0.8)).add(0, -0.4, 0);
-        float size = 0.25f + 0.45f * progress;
-        Vfx.Palette p = nature == null ? new Vfx.Palette(0xFFFFFF, 0x7FC8FF, 0x2050A0) : Vfx.palette(nature);
-        Vfx.burst(caster.level(), Vfx.glow(p.core(), p.mid(), size, size * 0.6f, 3), hand, 1, 0, 0);
-        long t = caster.level().getGameTime();
-        for (int i = 0; i < 4; i++) {
-            double a = t * 0.9 + i * Math.PI / 2;
-            Vec3 ring = new Vec3(Math.cos(a) * size * 0.8, Math.sin(a * 1.3) * size * 0.8, Math.sin(a) * size * 0.8);
-            Vfx.one(caster.level(), Vfx.glow(nature == null ? 0xBFE6FF : p.mid(), p.edge(), 0.12f, 0.04f, 5), hand.add(ring), Vec3.ZERO);
+        if (caster.tickCount % 2 == 0) {
+            Vec3 hand = Arts.hands(caster).subtract(caster.position());
+            float big = com.noirm.jutsu.JutsuCaster.castingId(caster) != null && com.noirm.jutsu.JutsuCaster.castingId(caster).getPath().contains("big_ball") ? 2.6f : 1;
+            Arts.show(InkKind.RASENGAN, InkLook.of(nature), hand).on(caster).size((0.12 + 0.22 * progress) * big).power(loose(caster, JutsuCaster.castingId(caster))).life(5).key(caster, 9).send(caster.level());
         }
-        if (nature != null && (t & 1) == 0) {
-            // The nature's own edge: a flat spinning ring around the ball (wind blades, flame, sparks…).
-            for (int i = 0; i < 6; i++) {
-                double a = -t * 0.7 + i * Math.PI / 3;
-                double r = size * (1.6 + 0.6 * progress);
-                Vfx.one(caster.level(), Vfx.spark(p.accent() == 0 ? p.core() : p.accent(), 0.07f, 4),
-                        hand.add(Math.cos(a) * r, 0, Math.sin(a) * r), Vec3.ZERO);
-            }
+    }
+
+    /** How badly the ball still holds together in this one's hand: 1 for a beginner, 0 once it is their own. */
+    private static float loose(LivingEntity caster, net.minecraft.resources.ResourceLocation id) {
+        return id == null || !(caster instanceof Player) ? 0 : Math.max(0, 1 - Mastery.level(caster, id) / (float) Mastery.OWN);
+    }
+
+    /** It lets go: a drill of chakra through whatever is behind, rings, strokes wound round the way. */
+    private static void burst(ServerLevel level, Vec3 at, Vec3 way, InkLook look, float r) {
+        Arts.show(InkKind.DRILL, look, at).along(way).size(r * 0.8).life(22).send(level);
+        Arts.show(InkKind.FLASH, look, at).size(r * 0.9).life(8).send(level);
+        for (int i = 0; i < 3; i++) {
+            Arts.show(InkKind.RINGS, look, at.add(way.scale(i * 0.5))).along(way).size(r * (0.7 + i * 0.25)).wide(0.2).life(9 + i * 3).send(level);
         }
+        Arts.show(InkKind.SKIRT, InkLook.EARTH, Arts.ground(level, at)).size(r * 1.2).wide(1).life(24).send(level);
     }
 
     // ---------------------------------------------------------------- Shadow Imitation
@@ -207,7 +217,6 @@ public final class CanonTechniques {
                 return;
             }
             bind.lastTick = caster.level().getGameTime();
-            Vfx.Palette palette = Vfx.palette(com.noirm.clan.Nature.YIN);
             Vec3 goal = bind.target.position();
             if (!bind.caught) {
                 // The shadow runs along the ground toward the target.
@@ -219,13 +228,8 @@ public final class CanonTechniques {
                     JutsuBehaviors.message(caster, Component.translatable("message.noirm.shadow.caught", bind.target.getDisplayName()));
                 }
             }
-            // Draw the shadow: a dark line on the ground from the caster to its tip.
-            Vec3 from = caster.position().add(0, 0.05, 0);
-            Vec3 to = bind.tip.add(0, 0.05, 0);
-            double length = from.distanceTo(to);
-            for (double d = 0; d < length; d += 0.5) {
-                Vec3 at = from.add(to.subtract(from).normalize().scale(d));
-                Vfx.one(caster.level(), new com.noirm.vfx.VfxOptions(com.noirm.vfx.VfxKind.SMOKE, 0x0A0A10, 0x000000, 0.45f, 0.5f, 4, 0f, 0.5f), at, Vec3.ZERO);
+            if (tick % 2 == 0) {
+                com.noirm.vfx.SpiritVfx.shadow(caster.level(), caster, 0, caster.position(), bind.tip, 0.42f);
             }
             if (bind.caught) {
                 LivingEntity target = bind.target;
@@ -236,8 +240,8 @@ public final class CanonTechniques {
                 target.setYRot(caster.getYRot());
                 target.setYHeadRot(caster.getYHeadRot());
                 target.hurtMarked = true;
-                if (tick % 4 == 0) {
-                    Vfx.aura(caster.level(), target.position(), target.getBbWidth(), 0.4f, palette, 2);
+                if (tick % 3 == 0) {
+                    com.noirm.vfx.SpiritVfx.inkWrap(caster.level(), target, 0.42f); // it has them by the legs
                 }
             }
         }
@@ -309,7 +313,7 @@ public final class CanonTechniques {
                 clone.setChakraShare(share);
             }
             level.addFreshEntity(clone);
-            Arts.show(com.noirm.vfx.ink.InkKind.PUFF, com.noirm.vfx.ink.InkLook.SMOKE, at.add(0, 0.9, 0)).size(1.25).life(28).send(level);
+            Arts.show(InkKind.PUFF, InkLook.STEAM, at.add(0, 0.9, 0)).size(1.25).life(28).send(level);
         }
         level.playSound(null, caster.blockPosition(), SoundEvents.CHICKEN_EGG, SoundSource.PLAYERS, 1f, 0.5f);
     }
@@ -364,8 +368,9 @@ public final class CanonTechniques {
         caster.teleportTo(theirs.x, theirs.y, theirs.z);
         caster.fallDistance = 0;
         pick.moveTo(mine.x, mine.y, mine.z, yaw, 0f);
-        level.sendParticles(ParticleTypes.POOF, mine.x, mine.y + 1, mine.z, 20, 0.3, 0.6, 0.3, 0.03);
-        level.sendParticles(ParticleTypes.POOF, theirs.x, theirs.y + 1, theirs.z, 20, 0.3, 0.6, 0.3, 0.03);
+        for (Vec3 at : new Vec3[] {mine, theirs}) {
+            Arts.show(InkKind.PUFF, InkLook.STEAM, at.add(0, 0.9, 0)).size(1.1).life(24).send(level);
+        }
         level.playSound(null, caster.blockPosition(), SoundEvents.CHICKEN_EGG, SoundSource.PLAYERS, 1f, 0.8f);
     }
 
@@ -425,12 +430,12 @@ public final class CanonTechniques {
             // The sphere holds them in place while it grinds.
             target.setDeltaMovement(Vec3.ZERO);
             target.hurtMarked = true;
-            for (int i = 0; i < 6; i++) {
-                double a = caster.level().getGameTime() * 1.3 + i;
-                Vfx.one(caster.level(), Vfx.glow(palette.core(), palette.mid(), 0.35f, 0.1f, 6), contact,
-                        new Vec3(Math.cos(a) * 0.35, Math.sin(a * 0.7) * 0.2, Math.sin(a) * 0.35));
-            }
-            Vfx.radial(caster.level(), Vfx.spark(palette.mid(), 0.18f, 6), contact, 4, 0.5);
+            Vec3 way = contact.subtract(Arts.hands(caster));
+            Vec3 ball = target.position().add(0, target.getBbHeight() * 0.55, 0).subtract(way.normalize().scale(target.getBbWidth() * 0.5));
+            Arts.show(InkKind.RASENGAN, InkLook.of(palette), ball).size(0.26 + 0.09 * grind.radius).life(4).key(caster, 9).send(caster.level());
+            Arts.show(InkKind.CORKSCREW, InkLook.of(palette), contact.add(way.normalize().scale(0.9))).along(way).size(0.5 + 0.12 * grind.radius).wide(1.4).life(4).key(caster, 8).send(caster.level());
+            target.setYRot(target.getYRot() + 50); // it turns them with it
+            target.yBodyRot = target.getYRot();
             return;
         }
         // The spiral blast: the rest of the damage, a big throw, a crater.
@@ -442,12 +447,32 @@ public final class CanonTechniques {
         target.setDeltaMovement(flat.scale(grind.knockback).add(0, 0.35, 0));
         target.hurtMarked = true;
         if (caster.level() instanceof ServerLevel level) {
-            Vfx.explosion(level, contact, palette, 1.4f * grind.power);
-            Vfx.shockwave(level, target.position(), palette, 3f * grind.power);
+            burst(level, contact, flat, InkLook.of(palette), grind.radius);
+            whirled(level, caster, target, InkLook.of(palette), flat, grind);
             Destruction.crater(level, target.position(), grind.radius, grind.power);
             Destruction.shatterFragile(level, BlockPos.containing(contact), 2);
             level.playSound(null, target.blockPosition(), com.noirm.sound.NoirmSounds.EXPLOSION_BOOM.get(), SoundSource.PLAYERS, 1f, 1.18f);
         }
+    }
+
+    /** Thrown off spinning, wound in the ball's chakra; whoever they are thrown into takes a share. */
+    private static void whirled(ServerLevel level, LivingEntity caster, LivingEntity target, InkLook look, Vec3 way, Grind grind) {
+        java.util.Set<LivingEntity> met = new java.util.HashSet<>();
+        Arts.goesOn(caster, t -> {
+            Vec3 go = target.getDeltaMovement();
+            if (t > 14 || t > 3 && go.horizontalDistance() < 0.12) {
+                return true;
+            }
+            target.setYRot(target.getYRot() + 65);
+            target.yBodyRot = target.getYRot();
+            Arts.show(InkKind.CORKSCREW, look, new Vec3(0, target.getBbHeight() * 0.5, 0)).along(way).on(target).size(0.75 * (1 - t / 22.0)).wide(2.2).life(4).key(target, 18).send(level);
+            for (LivingEntity e : Arts.near(caster, Arts.chest(target), 1.1)) {
+                if (e != target && met.add(e)) {
+                    JutsuEffects.hit(caster, e, grind.damagePerTick * 3, 0.8f, 15, 0, way);
+                }
+            }
+            return false;
+        });
     }
 
     public static boolean hasDome(LivingEntity entity) {

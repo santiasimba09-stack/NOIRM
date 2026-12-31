@@ -12232,5 +12232,10 @@
   "jutsu.noirm.bakuton.clay_dragon": "Elemento Explosión: Dragón de Arcilla",
   "jutsu.noirm.shakuton.great_sun": "Elemento Calor: Gran Sol",
   "jutsu.noirm.jinton.scattered_grains": "Elemento Polvo: Granos Dispersos",
-  "jutsu.noirm.jiton.iron_sand_gathering": "Arena de Hierro: Asalto de Reunión"
+  "jutsu.noirm.jiton.iron_sand_gathering": "Arena de Hierro: Asalto de Reunión",
+  "jutsu.noirm.clan.adamantine_lances": "Lanzas de Cadenas Adamantinas",
+  "jutsu.noirm.clan.adamantine_cage": "Jaula de Cadenas Adamantinas",
+  "jutsu.noirm.fuinjutsu.four_violet_flames": "Formación de las Cuatro Llamas Violetas",
+  "jutsu.noirm.fuinjutsu.four_red_yang": "Formación de los Cuatro Yang Rojos",
+  "message.noirm.rasengan.lost": "El Rasengan se te va de control y te estalla en la mano."
 }

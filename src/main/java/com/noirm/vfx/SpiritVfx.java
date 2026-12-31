@@ -43,6 +43,18 @@ public final class SpiritVfx {
         return new VfxOptions(VfxKind.SOOT, INK, 0x000000, size, size * 1.4f, life, -0.002f, 0.86f);
     }
 
+    /** The same for one caster's shadow ({@code which} of several), its owner's until it lets go. */
+    public static void shadow(Level level, Entity caster, int which, Vec3 from, Vec3 to, float width) {
+        Ink.of(InkKind.SHADOW, InkLook.SHADOW).at(from).to(to).size(width).life(7).key(caster, 22 + which).send(level);
+    }
+
+    /** Everything thrown back from a point: air only, no fire in it. */
+    public static void push(Level level, Vec3 at, double radius) {
+        Ink.of(InkKind.PUSH, InkLook.WIND).at(at).size(radius).life((int) (12 + radius)).send(level);
+        Ink.of(InkKind.SKIRT, InkLook.EARTH).at(at.add(0, -0.8, 0)).size(radius * 0.9).wide(1.1).life(26).send(level);
+        Ink.of(InkKind.STONES, InkLook.EARTH).at(at.add(0, -0.8, 0)).size(radius * 0.5).life(24).send(level);
+    }
+
     /** A violet rim light for ink. */
     public static VfxOptions rim(float size, int life) {
         return Vfx.glow(YIN.mid(), YIN.edge(), size, size * 0.3f, life);
@@ -67,12 +79,12 @@ public final class SpiritVfx {
      * its height, a violet glint at each tip.
      */
     public static void inkWrap(Level level, Entity target, float progress) {
-        Ink.of(InkKind.HOOP, InkLook.SHADOW).on(target).at(new Vec3(0, target.getBbHeight() * progress * 0.6, 0)).size(target.getBbWidth() * 0.62).wide(0.09).power(target.getBbHeight() * progress).life(6).key(target, 15).send(level);
+        Ink.of(InkKind.GRIP, InkLook.SHADOW).on(target).size(target.getBbWidth() * 0.5).wide(target.getBbHeight()).power(progress).life(7).key(target, 15).send(level);
     }
 
     /** A spike of ink bursting up out of the ground at {@code base}, {@code height} tall, tipped with violet. */
     public static void inkSpike(Level level, Vec3 base, float height) {
-        Ink.of(InkKind.SPIKES, InkLook.SHADOW).at(base).size(height).wide(0.45).life(18).near().send(level);
+        Ink.of(InkKind.NEEDLES, InkLook.SHADOW).at(base.add(0, height * 0.42, 0)).size(1.15).wide(height).life(40).near().send(level);
     }
 
     /**
@@ -102,7 +114,9 @@ public final class SpiritVfx {
     /** A genjutsu taking hold of {@code target}: an ink ring closing in, a violet spiral, the light dimming. */
     public static void takeHold(Level level, Entity target) {
         Ink.of(InkKind.LINES_IN, InkLook.YIN).at(target.position().add(0, target.getBbHeight() * 0.85, 0)).size(1.1).life(12).send(level);
-        Ink.of(InkKind.SHOCK, InkLook.YIN).at(target.position()).size(1.6).life(12).send(level);
+        for (int i = 0; i < 3; i++) { // leaves out of nowhere, turning round them
+            Ink.of(InkKind.SLIVERS, InkLook.LEAVES).at(target.position().add(0, 0.5 + i * 0.6, 0)).size(0.55 + i * 0.12).life(26 + i * 5).send(level);
+        }
     }
 
     /** A genjutsu breaking: the false world shatters into violet shards, with a crisp white ring. */
@@ -168,7 +182,7 @@ public final class SpiritVfx {
      * tail, wings flapping (one white, one black).
      */
     public static void hawk(Level level, Vec3 at, Vec3 dir, int seed) {
-        Ink.of(InkKind.BIRD, InkLook.YIN_YANG).at(at).along(dir).size(0.5).seed(seed).life(4).key(seed * 37 + 5000000).send(level);
+        Ink.of(InkKind.BIRD, InkLook.YIN_YANG).at(at).along(dir).size(0.75).seed(seed).life(4).key(seed * 37 + 5000000).send(level);
     }
 
     // ---------------------------------------------------------------- Medical
@@ -176,7 +190,8 @@ public final class SpiritVfx {
     /** Soft green light on a patient: motes rising slowly off them, a glow at the hands of the healer. */
     public static void mend(Level level, Entity patient, Vec3 hands, int count) {
         if (hands != null) {
-            Ink.of(InkKind.BALL, InkLook.HEAL).at(hands).size(0.24).life(4).near().send(level);
+            Ink.of(InkKind.FLAMES, InkLook.HEAL).at(hands.add(0, -0.12, 0)).size(0.16).power(0.42).life(5).near().send(level);
+            Ink.of(InkKind.BALL, InkLook.HEAL).at(hands).size(0.17).life(5).near().send(level);
         }
         if (level.getGameTime() % 4 == 0 || count > 4) {
             Ink.of(InkKind.AURA, InkLook.HEAL).on(patient).size(count > 4 ? 0.5 : 0.25).power(0.15).life(10).key(patient, 17).send(level);
@@ -185,7 +200,8 @@ public final class SpiritVfx {
 
     /** A slow, calm green ring: a medic's circle or a healing pulse. */
     public static void pulse(Level level, Vec3 feet, float radius) {
-        Ink.of(InkKind.SHOCK, InkLook.HEAL).at(feet).size(radius).life(16).near().send(level);
+        // one body mended: strokes of it rise, no ring
+        Ink.of(InkKind.LINES_UP, InkLook.HEAL).at(feet).size(1.6).wide(radius > 2.5f ? radius * 0.9 : radius * 0.45).life(14).near().send(level);
     }
 
     /** A poison cloud of {@code radius}: violet mist rolling slowly, sickly green specks hanging in it. */

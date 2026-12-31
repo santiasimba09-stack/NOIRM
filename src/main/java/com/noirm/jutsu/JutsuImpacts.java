@@ -26,6 +26,20 @@ public final class JutsuImpacts {
     }
 
     /** Only what is seen. */
+    /** What isn't of a nature's making: bees that close over someone, bones that go in. False: it lands like its nature. */
+    static boolean own(ServerLevel level, JutsuProjectile.Look look, Vec3 at, Vec3 way) {
+        if (look == JutsuProjectile.Look.BEES) {
+            Ink.of(InkKind.MASS, InkLook.BEES).at(at).size(0.9).wide(0.9).life(44).send(level);
+            return true;
+        }
+        if (look == JutsuProjectile.Look.BONE) {
+            Ink.of(InkKind.FLASH, InkLook.BONE).at(at).size(0.45).life(5).near().send(level);
+            Ink.of(InkKind.SLIVERS, InkLook.BONE).at(at).size(0.4).life(14).near().send(level);
+            return true;
+        }
+        return false;
+    }
+
     public static void burst(ServerLevel level, Nature nature, Vec3 at, float r) {
         if (nature == null) {
             Vfx.explosion(level, at, Vfx.NEUTRAL, r);

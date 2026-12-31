@@ -1,0 +1,18 @@
+{
+  "behavior": "great_barrier",
+  "rank": "A",
+  "chakra_cost": 55,
+  "cooldown": 900,
+  "unlock": {
+    "after": "noirm:fuinjutsu/barrier_encampment",
+    "mastery": 2
+  },
+  "params": {
+    "range": 14,
+    "radius": 5,
+    "duration": 240,
+    "damage": 3,
+    "posture": 10,
+    "fire_seconds": 4
+  }
+}

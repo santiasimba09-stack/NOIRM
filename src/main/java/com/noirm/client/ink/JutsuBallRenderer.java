@@ -52,6 +52,31 @@ public final class JutsuBallRenderer extends EntityRenderer<JutsuProjectile> {
             dragon(ball, InkLook.of(nature), t, at, way, s, age, partial, seed);
             return;
         }
+        if (look == JutsuProjectile.Look.TIGER) {
+            InkSpirit.tigerHead(InkLooks.tones(InkLook.WHITE), at, way.normalize(), s * 0.8f * up, Math.min(s * 4, age * (float) way.length()), 0.35f + 0.65f * Math.min(1, age / 10), 0, age, seed);
+            return;
+        }
+        if (look == JutsuProjectile.Look.BEES) {
+            for (int i = 0; i < 9; i++) {
+                float g = seed + i * 2.4f + age * (0.5f + 0.1f * i), far = 0.12f + 0.3f * InkKinds.hash(seed + i);
+                Vec3 q = at.add(Mth.cos(g) * far, Mth.sin(g * 1.7f + i) * far * 0.8, Mth.sin(g) * far), to = way;
+                body(InkShapes.BALL, LUMP, SAND, InkLooks.tones(i % 3 == 0 ? InkLook.BUGS : InkLook.BEES)).at(q).facing(to).size(0.05f, 0.05f, 0.09f).ink(0.018f).seed(seed + i);
+                body(InkShapes.SHEET, LUMP, PLAIN, InkLooks.tones(InkLook.WHITE)).at(q.add(0, 0.05, 0)).turn(1.2f, g, 0).size(0.075f, 0.03f, 1).solid(0.6f).seed(seed).bothSides();
+            }
+            return;
+        }
+        if (look == JutsuProjectile.Look.BONE) {
+            InkTones bone = InkLooks.BONE;
+            body(InkShapes.ONE_CRYSTAL, LUMP, MUD, bone).at(at).facing(way).turn(Mth.HALF_PI, 0, age * 1.4f).size(0.09f, 0.62f, 0.09f).ink(0.022f).seed(seed);
+            body(InkShapes.BALL, LUMP, MUD, bone).at(at).facing(way).size(0.075f, 0.075f, 0.06f).p(0.02f, 3, 0, 0).ink(0.022f).seed(seed);
+            speed(t, at, way, 0.16f, age, seed);
+            return;
+        }
+        if (nature == Nature.YIN_YANG) {
+            InkSpirit.orb(at, s * 0.42f * up, seed, 0.03f);
+            speed(InkLooks.tones(InkLook.WHITE), at, way, s * 0.5f, age, seed);
+            return;
+        }
         if (nature == null) {
             orb(t, CHAKRA, at, way, s * 0.6f * up, age, seed);
             return;

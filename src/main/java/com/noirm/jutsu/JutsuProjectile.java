@@ -43,7 +43,10 @@ public class JutsuProjectile extends Projectile {
         ORB, FIREBALL, BULLET, DRAGON, OIL, NEEDLE,
         /** A shuriken in a flame: it goes on through whoever it hits. */ NAILS,
         /** A great lance (ice, iron sand, wood). */ LANCE,
-        /** A little bird of it. */ SWALLOW;
+        /** A little bird of it. */ SWALLOW,
+        /** The Daytime Tiger. */ TIGER,
+        /** A handful of bees. */ BEES,
+        /** The bones of the fingers. */ BONE;
 
         public static Look of(String name) {
             for (Look look : values()) {
@@ -346,9 +349,11 @@ public class JutsuProjectile extends Projectile {
                     serverLevel.playSound(null, getX(), getY(), getZ(), com.noirm.sound.NoirmSounds.forNature(Nature.EXPLOSION, com.noirm.sound.NoirmSounds.Kind.IMPACT),
                             SoundSource.PLAYERS, 0.8f + blastRadius * 0.1f, 1.15f - Math.min(0.3f, blastRadius * 0.04f));
                 } else {
+                    if (!JutsuImpacts.own(serverLevel, look(), position(), getDeltaMovement()))
                     JutsuImpacts.land(serverLevel, nature(), position(), getDeltaMovement(), blastRadius, damage);
                 }
             } else {
+                if (!JutsuImpacts.own(serverLevel, look(), position(), getDeltaMovement()))
                 JutsuImpacts.burst(serverLevel, nature(), position(), Math.max(0.5f, size()) * 0.9f);
                 com.noirm.world.Destruction.shatterFragile(serverLevel, blockPosition(), 1);
                 serverLevel.playSound(null, getX(), getY(), getZ(), com.noirm.sound.NoirmSounds.forNature(nature(), com.noirm.sound.NoirmSounds.Kind.IMPACT),

@@ -2,7 +2,7 @@
 flame, splinters, and the circle of written seals. Everything has hard edges on a pixel grid and two or three flat tones; nothing is a
 soft round light. The big shapes are not here: client/ink draws those as solid bodies.
 
-Writes textures/particle/*.png with their lists in particles/, and textures/vfx/seal_circle.png.
+Writes textures/particle/*.png with their lists in particles/, and textures/vfx/seal_{circle,strip,mark}.png.
 Run from the repository root: python3 tools/vfxgen/gen_particles.py
 """
 import json
@@ -192,6 +192,45 @@ def seals(n=256):
     a[..., 3] = np.where(a[..., 3] > 127, 255, 0)
     os.makedirs(BASE + "textures/vfx", exist_ok=True)
     Image.fromarray(a, "RGBA").save(BASE + "textures/vfx/seal_circle.png")
+
+    # two columns of writing between two thin lines, to lay along the ground or up a wall
+    im = Image.new("RGBA", (64, 128))
+    d = ImageDraw.Draw(im)
+    for x in (4, 59):
+        d.line([x, 0, x, 128], fill=ink, width=2)
+    for k in range(5):
+        mark(21, 13 + k * 25.6, 0, 8.5)
+        mark(44, 13 + k * 25.6, 0, 8.5)
+    hard(im, "seal_strip")
+
+    # a mark set on a body: a spiral, five prongs of writing round it
+    n = 128
+    c = n / 2
+    im = Image.new("RGBA", (n, n))
+    d = ImageDraw.Draw(im)
+    for k in range(900):
+        t = k / 900
+        g, r, w = t * math.tau * 2.6, 3 + t * n * 0.2, 2.4 + 4.2 * t * (1 - t) * 2
+        x, y = c + math.cos(g) * r, c + math.sin(g) * r
+        d.ellipse([x - w / 2, y - w / 2, x + w / 2, y + w / 2], fill=ink)
+    for k in range(5):
+        g = k / 5 * math.tau - math.pi / 2
+        for j in range(3):
+            r = n * (0.29 + j * 0.075)
+            mark(c + math.cos(g) * r, c + math.sin(g) * r, g + math.pi / 2, n * (0.045 - j * 0.007))
+        for i in range(40):
+            t, r = i / 39, n * 0.255
+            h = g + (t - 0.5) * 0.9
+            w = 3.2 * math.sin(t * math.pi) + 0.6
+            x, y = c + math.cos(h) * r, c + math.sin(h) * r
+            d.ellipse([x - w / 2, y - w / 2, x + w / 2, y + w / 2], fill=ink)
+    hard(im, "seal_mark")
+
+
+def hard(im, name):
+    a = np.array(im)
+    a[..., 3] = np.where(a[..., 3] > 127, 255, 0)
+    Image.fromarray(a, "RGBA").save(BASE + f"textures/vfx/{name}.png")
 
 
 def main():

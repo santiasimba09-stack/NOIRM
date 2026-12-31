@@ -161,6 +161,12 @@ public final class JutsuCaster {
         return entity == null ? null : CASTING.get(entity);
     }
 
+    /** What this one is casting or holding right now, or null. */
+    public static ResourceLocation castingId(LivingEntity entity) {
+        Casting casting = CASTING.get(entity);
+        return casting == null ? null : casting.id;
+    }
+
     /** How long this jutsu's seals take before it fires: 2 ticks a seal, at most 12; 0 if it has none or is quick. */
     public static int sealPhaseTicks(ResourceLocation id, JutsuDefinition def) {
         JutsuSeals.Sequence seals = def.quick() || def.isAburame() ? null : JutsuSeals.get(id); // insects need no seals

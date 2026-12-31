@@ -288,6 +288,9 @@ public final class ModeSystem {
             } else if (nature == Nature.BOIL) {
                 com.noirm.vfx.KekkeiVfxA.vents(entity.level(), entity, entity.tickCount); // steam shot out of the back
             } else if (nature != Nature.LIGHTNING) {
+                if (active.id().getPath().endsWith("chili_pill")) { // everything they ever ate, burning on their back
+                    com.noirm.vfx.ink.Ink.of(com.noirm.vfx.ink.InkKind.WINGS, com.noirm.vfx.ink.InkLook.CHAKRA).at(net.minecraft.world.phys.Vec3.ZERO).on(entity).size(2.7).life(9).key(entity, 19).send(entity.level());
+                }
                 Vfx.aura(entity.level(), entity.position(), entity.getBbWidth(), entity.getBbHeight(), palette, 5 + 2 * mode.gate());
             }
             if (mode.gate() >= 2) {

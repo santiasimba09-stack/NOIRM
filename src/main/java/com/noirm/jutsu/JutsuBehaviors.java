@@ -84,6 +84,11 @@ public final class JutsuBehaviors {
             Map.entry("high_sun", com.noirm.dojutsu.SunsEye::cast),
             Map.entry("caged_bird", com.noirm.clanlife.CagedSeal::cast),
             Map.entry("bind", ElementalBehaviors::bind),
+            Map.entry("chains", SealArts::chains),
+            Map.entry("chain_lances", SealArts::chainLances),
+            Map.entry("chain_cage", SealArts::chainCage),
+            Map.entry("great_barrier", SealArts::barrier),
+            Map.entry("truth_orbs", TruthOrbs::cast),
             Map.entry("pillar", ElementalBehaviors::pillar),
             Map.entry("cloud", ElementalBehaviors::cloud),
             Map.entry("rain", ElementalBehaviors::rain),
@@ -404,6 +409,11 @@ public final class JutsuBehaviors {
      * Charges forward up to {@code range} (scaled by charge) and strikes the first enemy in the
      * way: damage, {@code stun} ticks, posture damage. Stops at walls.
      */
+    /** Something that plays out tick by tick until {@code step} (it gets the game time) says it is done. */
+    public static void goOn(java.util.function.LongPredicate step) {
+        GreatTechniques.later(step);
+    }
+
     private static void dashStrike(JutsuContext ctx) {
         JutsuDefinition.Params p = ctx.params();
         LivingEntity caster = ctx.caster();
@@ -426,15 +436,12 @@ public final class JutsuBehaviors {
                 break;
             }
         }
-        for (double d = 0; d <= start.distanceTo(end); d += 0.8) {
-            JutsuEffects.particlesAt(level, start.add(direction.scale(d)).add(0, 1, 0), ParticleTypes.ELECTRIC_SPARK, 2, 0.2, 0.05);
-        }
         caster.teleportTo(end.x, end.y, end.z);
-        com.noirm.vfx.Vfx.line(level, start.add(0, 1, 0), end.add(0, 1, 0), com.noirm.vfx.Vfx.palette(Nature.LIGHTNING), 0.18f);
-        com.noirm.vfx.LightningVfx.forked(level, start.add(0, 1, 0), end.add(0, 1, 0), 0.1f, 8);
-        // The hand drags lightning along the ground behind the charge: a forking furrow.
-        com.noirm.vfx.LightningVfx.bolt(level, start.add(0, 0.1, 0), end.add(0, 0.1, 0), com.noirm.vfx.LightningVfx.BLUE_WHITE, 0.07f, 10, 4,
-                com.noirm.vfx.LightningVfx.GROUND | com.noirm.vfx.LightningVfx.FORKY);
+        // Nothing but the strokes of the run, and the furrow the hand drags behind it.
+        Arts.show(com.noirm.vfx.ink.InkKind.STREAK, com.noirm.vfx.ink.InkLook.LIGHTNING, start.add(0, 0.9, 0)).to(end.add(0, 0.9, 0)).size(0.95).life(12).send(level);
+        if (start.distanceTo(end) > 2) {
+            Arts.show(com.noirm.vfx.ink.InkKind.CRACK, com.noirm.vfx.ink.InkLook.EARTH, start).to(end).wide(0.42).size(0.4).life(30).send(level);
+        }
         for (double d = 0; d <= start.distanceTo(end); d += 1) {
             com.noirm.world.Destruction.shatterFragile(level, BlockPos.containing(start.add(direction.scale(d))), 1);
         }
@@ -457,8 +464,11 @@ public final class JutsuBehaviors {
             JutsuEffects.hit(caster, victim, (p.damage() + p.chargeDamage() * ctx.charge()) * ctx.power(), p.knockback(),
                     p.posture() * ctx.power(), p.fireSeconds(), direction);
             CombatSystem.stun(victim, p.stun());
-            JutsuEffects.particles(victim, ParticleTypes.ELECTRIC_SPARK, 20, 0.5, 0.3);
             Vec3 contact = victim.position().add(0, victim.getBbHeight() * 0.6, 0);
+            if (!victim.isAlive()) { // through the chest and out of the back
+                Arts.show(com.noirm.vfx.ink.InkKind.DRILL, com.noirm.vfx.ink.InkLook.LIGHTNING, contact).along(direction).size(1.1).life(20).send(level);
+                Arts.show(com.noirm.vfx.ink.InkKind.SPLASH, com.noirm.vfx.ink.InkLook.BLOOD, contact.add(direction.scale(0.6))).size(0.7).life(16).send(level);
+            }
             com.noirm.vfx.LightningVfx.contact(level, contact, 1.4f);
             com.noirm.vfx.Vfx.discharge(level, contact, 3.5f, 4, com.noirm.vfx.Vfx.LIGHTNING);
             com.noirm.vfx.LightningVfx.groundForks(level, victim.position(), 3.5f, 5);

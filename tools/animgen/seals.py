@@ -122,6 +122,10 @@ SEQUENCES = {
     "yin/shadow_imitation": ["rat"],
     # clan secret techniques (docs/CLANS.md)
     "clan/adamantine_sealing_chains": ["ram", "boar", "dog", "snake"],
+    "clan/adamantine_lances": ["ram", "boar", "snake"],
+    "clan/adamantine_cage": ["ram", "boar", "dog", "snake", "tiger"],
+    "fuinjutsu/four_violet_flames": ["ram", "snake", "tiger", "bird"],
+    "fuinjutsu/four_red_yang": ["ram", "snake", "tiger", "bird", "dragon"],
     "clan/shadow_possession": ["rat"],
     "clan/multi_size": ["boar", "ram"],
     "clan/mind_disturbance": ["ram", "tiger"],

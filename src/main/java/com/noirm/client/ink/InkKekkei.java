@@ -33,11 +33,17 @@ public final class InkKekkei {
         switch (a.kind) {
             case SPEAR -> spear(t, stuff, at, to.subtract(at), s, w, age, broken, seed);
             case ENCASE -> encase(t, stuff, at, s, w, age, broken, seed);
-            case COIL -> coil(t, stuff, at, s, w, a.power, age, broken, seed);
+            case COIL -> coil(t, stuff, at, s, w, a.power, a.look == InkLook.HAIR, age, broken, seed);
             case SUN -> sun(t, at, s * ease(age / 5f), age, broken, seed);
             case THUNDERHEAD -> thunderhead(a.look == InkLook.STORM ? STORM : t, at, s * ease(age / 10f + 0.2f), broken, seed, age, a.look == InkLook.STORM);
             case RAY -> ray(t, at, to, s, w, a.power, age, life, seed);
-            case MASS -> mass(t, stuff, at, s, w, age, broken, seed);
+            case MASS -> {
+                if (a.look == InkLook.BUGS || a.look == InkLook.BEES) {
+                    InkSpirit.swarm(t, at, s, w, age, broken, seed);
+                } else {
+                    mass(t, stuff, at, s, w, age, broken, seed);
+                }
+            }
             case EFFIGY -> effigy(t, at, to.subtract(at), s, a.power, age, broken, seed);
             case SPIDER -> spider(t, at, to.subtract(at), s, age, broken, seed);
             case ROOT -> root(InkLooks.tones(a.look), stuff, at, to, s, w, a.power, a.edge != 0, age, broken, seed);
@@ -139,8 +145,8 @@ public final class InkKekkei {
     // ------------------------------------------------------------------ what grips
 
     /** Ropes climbing round a body, pulling tight at the end; wood puts out twigs and leaves. */
-    private static void coil(InkTones t, int stuff, Vec3 at, float r, float h, float thick, float age, float broken, float seed) {
-        int n = stuff == METAL ? 2 : 3;
+    private static void coil(InkTones t, int stuff, Vec3 at, float r, float h, float thick, boolean hair, float age, float broken, float seed) {
+        int n = stuff == METAL ? 2 : hair ? 4 : 3;
         float up = ease(age / 10f), turns = 1.75f;
         for (int j = 0; j < n; j++) {
             float from = seed + j * Mth.TWO_PI / n, way = j == 2 ? -1 : 1;
@@ -150,7 +156,13 @@ public final class InkKekkei {
                 b.spine(i, at.x + Mth.cos(g) * r * tight, at.y - 0.15 + k * h * (0.7f + 0.14f * j) + (j - 1) * h * 0.1 + 0.06 * Mth.sin(k * 9 + j * 2), at.z + Mth.sin(g) * r * tight, thick * (1.25f - 0.75f * k));
             }
             b.size(1, 1, h * 3).p(0, up, stuff == METAL ? 0 : 0.14f, stuff == SAND ? 5 : 0).life(1, broken).ink(INK * 0.8f).seed(seed + j);
-            if (stuff == WOOD && up > 0.7f) {
+            if (hair) { // it stands on end: needles all along it
+                for (int i = 0; i < 12; i++) {
+                    float k = 0.08f + 0.075f * i, g = from + way * k * turns * Mth.TWO_PI, tight = 1 + 0.05f * Mth.sin(age * 0.5f + k * 6 + j);
+                    Vec3 out = new Vec3(Mth.cos(g), 0.35 + 0.5 * hash(seed + i), Mth.sin(g)), p = at.add(Mth.cos(g) * r * tight, k * h * (0.7f + 0.14f * j) + (j - 1) * h * 0.1, Mth.sin(g) * r * tight);
+                    body(InkShapes.ONE_CRYSTAL, LUMP, stuff, t).at(p).facing(out).turn(Mth.HALF_PI, 0, 0).size(thick * 0.5f, thick * (3.2f + 2 * hash(seed + i * 3)) * up, thick * 0.5f).life(1, broken).ink(INK * 0.4f).seed(seed + i);
+                }
+            } else if (stuff == WOOD && up > 0.7f) {
                 for (int i = 0; i < 2; i++) {
                     float k = 0.42f + 0.33f * i + 0.08f * j, g = from + way * k * turns * Mth.TWO_PI, grown = ease((age - 9 - i * 3 - j) / 6f);
                     Vec3 p = at.add(Mth.cos(g) * r, k * h * 0.85, Mth.sin(g) * r);

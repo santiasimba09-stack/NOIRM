@@ -26,6 +26,15 @@ final class InkKinds {
         if (ask.look == InkLook.COLOR) {
             return ask.kind == com.noirm.vfx.ink.InkKind.PUFF || ask.kind == com.noirm.vfx.ink.InkKind.SKIRT ? InkLooks.smoke(ask.edge) : InkAura.of(ask.edge);
         }
+        if (ask.look == InkLook.HAIR) {
+            Minecraft mc = Minecraft.getInstance();
+            int hair = mc.level == null ? 0 : com.noirm.client.HairLayer.colour(mc.level.getEntity(ask.on));
+            if (hair == 0) {
+                return t;
+            }
+            hair &= 0xFFFFFF;
+            return new InkTones(com.noirm.client.vfx.Chakra.lerp(hair, 0xFFFFFF, 0.42f), com.noirm.client.vfx.Chakra.lerp(hair, 0xFFFFFF, 0.2f), hair, com.noirm.client.vfx.Chakra.lerp(hair, 0x000000, 0.45f), com.noirm.client.vfx.Chakra.lerp(hair, 0x000000, 0.82f));
+        }
         if (ask.look == InkLook.EARTH) {
             t = ground(ask.at, t);
         }
@@ -63,7 +72,8 @@ final class InkKinds {
             case MIST -> 40;
             case ROOT, RIBS -> 22;
             case THUNDERHEAD, ENCASE, COIL, HAND, MASS -> 14;
-            case ARM, SURGE -> 14;
+            case ARM, SURGE, GULLET, MIRE, BARRIER -> 14;
+            case SHADOW, GRIP, WINGS, MARK -> 10;
             default -> 7;
         };
     }
@@ -160,7 +170,7 @@ final class InkKinds {
                 body(InkShapes.CUBE, LUMP, ICE, t).at(at.x, at.y + s * 0.5f * up, at.z).facing(flat(to.subtract(at))).size(w * 0.5f, s * 0.5f * up, 0.06f).p(0.02f, 2, 0, 0).life(1, broken).ink(0.045f).seed(seed);
             }
             case FIST -> {
-                if (stuff == STONE || stuff == WOOD || stuff == LAVA || stuff == METAL || stuff == SAND) {
+                if (stuff == STONE || stuff == WOOD || stuff == LAVA || stuff == METAL || stuff == SAND || a.look == com.noirm.vfx.ink.InkLook.YANG) {
                     stoneFist(t, stuff, at, to.subtract(at), s, fx.kept ? end / 7f : smooth(life - 5, life, age), seed);
                     return;
                 }
@@ -196,7 +206,7 @@ final class InkKinds {
             }
             case SEAL -> {
                 float broken = fx.kept ? end / 7f : smooth(life - 6, life, age);
-                body(InkShapes.DISC, LUMP, SEAL, t).at(at.x, at.y + 0.04, at.z).turn(0, age * 0.01f, 0).size(s * ease(age / 7f)).life(1, broken).picture(SEALS).seed(seed);
+                body(InkShapes.DISC, LUMP, SEAL, InkSpirit.written(t)).at(at.x, at.y + 0.04, at.z).turn(0, age * 0.01f, 0).size(s * ease(age / 7f)).life(1, broken).picture(SEALS).seed(seed);
             }
             case PILLAR -> {
                 float broken = smooth(life * 0.6f, life, age), up = ease(age / 5f);
@@ -237,7 +247,7 @@ final class InkKinds {
                 body(InkShapes.LINES, LINES, STROKE, t).at(p).facing(way).p(w * 1.6f, s, 0.03f, s * 2).life(age / 8f, 0).seed(seed);
             }
             case ARM -> arm(t, stuff, at, to, s, w, age, fx.kept ? end / 14f : smooth(life - 12, life, age), seed);
-            case SHADOW -> shadow(t, at, to, s, age, fx.kept ? end / 7f : smooth(life - 6, life, age), seed);
+            case SHADOW -> InkSpirit.shadow(t, at, to, s, age, fx.kept ? end / 10f : smooth(life - 6, life, age), seed, mc);
             case AURA -> {
                 net.minecraft.world.entity.Entity body = mc.level.getEntity(a.on);
                 float up = ease(age / 8f) * (1 - (fx.kept ? end / 7f : smooth(life - 8, life, age)));
@@ -318,6 +328,7 @@ final class InkKinds {
                 dust(at, w * 1.5f, age, 18, seed, 0.8f);
             }
             case SPEAR, ENCASE, COIL, SUN, THUNDERHEAD, RAY, MASS, EFFIGY, SPIDER, ROOT, RIBS, STAKES, HAND, WHALE, CHAIN, UNMAKE, FRAME -> InkKekkei.draw(fx, t, stuff, at, to, age, end, mc);
+            case GRIP, NEEDLES, BARRIER, MARK, SCRIPT, ORBS, RASENGAN, CORKSCREW, WINGS, FAN, TIGER, GULLET, COFFIN, MIRE, PUSH, STREAK -> InkSpirit.draw(fx, t, stuff, at, to, age, end, mc);
             case RINGS -> {
                 float r = Mth.lerp(ease(u), w, s);
                 Body b = body(InkShapes.RING, LUMP, stuff == LIGHTNING || stuff == PLAIN ? WIND : stuff, t).at(at).facing(to.subtract(at));
@@ -441,7 +452,7 @@ final class InkKinds {
     }
 
     private static Body hoop;
-    private static final net.minecraft.resources.ResourceLocation SEALS = com.noirm.Noirm.id("textures/vfx/seal_circle.png");
+    static final net.minecraft.resources.ResourceLocation SEALS = com.noirm.Noirm.id("textures/vfx/seal_circle.png");
 
     static void spineOf(Body b, int i, Vec3 p, float thick) {
         b.spine(i, p.x, p.y, p.z, thick);
@@ -878,12 +889,5 @@ final class InkKinds {
         if (age < 14) {
             dust(at, s * 2.6f, age, 14, seed, 0.7f);
         }
-    }
-
-    private static void shadow(InkTones t, Vec3 at, Vec3 to, float s, float age, float broken, float seed) {
-        Vec3 way = to.subtract(at);
-        float len = (float) way.horizontalDistance();
-        Body b = body(InkShapes.DISC, LUMP, SHADOW, t).at(at.x + way.x / 2, Math.max(at.y, to.y) + 0.03, at.z + way.z / 2).facing(flat(way));
-        b.size(s, 1, len / 2 * ease(age / 6f)).life(1, broken).seed(seed);
     }
 }

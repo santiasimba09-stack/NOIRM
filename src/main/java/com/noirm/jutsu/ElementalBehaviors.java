@@ -150,8 +150,14 @@ public final class ElementalBehaviors {
             com.noirm.world.Destruction.swamp(ctx.level(), at, p.radius());
         }
         com.noirm.clan.Nature nature = JutsuBehaviors.nature(ctx);
-        InkLook what = p.effect().contains("poison") ? InkLook.POISON : nature == com.noirm.clan.Nature.BOIL ? InkLook.ACID : InkLook.of(nature);
-        Arts.show(InkKind.MIST, what, at).size(p.radius() * 1.1).wide(1.5).power(1.5).life(p.duration()).send(ctx.level());
+        InkLook what = p.effect().contains("poison") ? InkLook.POISON : nature == com.noirm.clan.Nature.BOIL ? InkLook.ACID
+                : p.block().contains("black_concrete") ? InkLook.BUGS : p.block().contains("gray_concrete") ? InkLook.SMOKE : InkLook.of(nature);
+        if (what == InkLook.BUGS) { // the hive closes over them
+            Arts.show(InkKind.MASS, what, at.add(0, 1, 0)).size(p.radius() * 0.72).wide(1.05).life(p.duration()).send(ctx.level());
+        } else {
+            boolean smoke = what == InkLook.SMOKE;
+            Arts.show(InkKind.MIST, what, at).size(p.radius() * 1.1).wide(smoke ? 2.4 : 1.5).power(smoke ? 2.2 : 1.5).life(p.duration()).send(ctx.level());
+        }
         Arts.show(InkKind.JET, what, Arts.mouth(caster)).to(at.add(0, 0.8, 0)).size(p.radius() * 0.6).life(14).send(ctx.level());
         JutsuAreas.add(new JutsuAreas.Area(ctx.level(), at, null, caster, JutsuAreas.Mode.CLOUD, p.radius(),
                 ctx.level().getGameTime() + p.duration(), 10, p.damage() * ctx.power(), p.effect(), Math.max(20, p.effectTicks()), 0, look(ctx)));

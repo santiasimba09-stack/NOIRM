@@ -72,5 +72,22 @@ public enum InkKind {
     /** A horned whale leaping from {@code at} to {@code to}. */ WHALE,
     /** A chain from {@code at} to {@code to}, {@code size} thick, {@code wide} how far it hangs or swings. */ CHAIN,
     /** Whoever it is on goes white and comes apart into motes. */ UNMAKE,
-    /** The Particle Style's edges only: a clear box, {@code size} wide. */ FRAME
+    /** The Particle Style's edges only: a clear box, {@code size} wide. */ FRAME,
+    // --- shadow, seals and the body's own chakra (client/ink/InkSpirit)
+    /** Hands of shadow climbing a body of {@code size} round and {@code wide} high, {@code power} how far up (0-1). */ GRIP,
+    /** Threads of shadow rising out of the ground {@code size} round and stabbing into {@code at}, {@code wide} high. */ NEEDLES,
+    /** A clear box of light standing on {@code at}: {@code size} half its side, {@code wide} high; {@code power} 1: writing runs along its foot. */ BARRIER,
+    /** A seal set on something, its face to {@code to}, {@code size} round; {@code power} 1: the spiral with five prongs, else the great circle. */ MARK,
+    /** Writing running over the ground from {@code at} to {@code to}, {@code size} wide, or in {@code power} arms round {@code at} of that length; {@code wide} under 0: it runs inward. */ SCRIPT,
+    /** {@code power} black orbs floating behind the back of the one it is on, in a ring of {@code size}. */ ORBS,
+    /** The spiralling sphere: {@code size} round, {@code power} how badly it holds together (0-1). */ RASENGAN,
+    /** Somebody spinning like a drill on {@code to}: {@code size} round, {@code wide} long. */ CORKSCREW,
+    /** Butterfly wings of chakra on the back of the one it is on, {@code size} from the back to the tip. */ WINGS,
+    /** A fan of flames standing open round {@code at}, its face to {@code to}, {@code size} long. */ FAN,
+    /** A tiger's head of pressed air flying from {@code at} to {@code to}. */ TIGER,
+    /** The inside of a mouth grown out of the ground: {@code size} round, {@code wide} high. */ GULLET,
+    /** A coffin rising out of the ground, its lid to {@code to}, {@code size} high. */ COFFIN,
+    /** A bottomless mire, {@code size} round. */ MIRE,
+    /** Everything pushed away from {@code at}, out to {@code size}. */ PUSH,
+    /** The strokes left behind by somebody too fast to see, from {@code at} to {@code to}. */ STREAK
 }
