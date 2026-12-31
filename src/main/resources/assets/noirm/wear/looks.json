@@ -168,7 +168,7 @@
  "white_hunter": {"slot": "cloak", "wear": ["cape_fur#d9dde2#8d97a5#b9c7d6"]},
  "drowned_coat": {"slot": "top", "wear": ["coat_long#33525a#20353b#b9a25a"]},
  "archive_haori": {"slot": "top", "wear": ["haori#3a4a3a#e9e4d8#c9a03a%9:c9a03a"]},
- "court_yukata": {"slot": "top", "wear": ["yukata#2a2438#c9a03a#c9a03a%6:c9a03a"]},
+ "court_yukata": {"slot": "top", "wear": ["yukata#2a2438#c9a03a#c9a03a%6:6e5a2a"]},
  "silent_boots": {"slot": "feet", "wear": ["boots_ninja#10171c#1f5a60"]},
  "grave_shroud": {"slot": "cloak", "wear": ["cape_torn#8f8a78#5d5846#c9a03a"]},
  "council_beads": {"slot": "neck", "wear": ["necklace_beads#8f1f28#e0b23a"]},

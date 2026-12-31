@@ -26,8 +26,7 @@ public final class HistoryRoles {
             WorldHistory.Swordsman s = WorldHistory.get(ninja.getServer()).swordsman(e.roleData);
             MistBladeItem blade = s == null ? null : MistBlades.byId(s.blade);
             if (blade != null && s.holder.isEmpty()) {
-                ninja.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(blade));
-                ninja.setDropChance(EquipmentSlot.MAINHAND, 0f); // given by onDefeat instead
+                MistBlades.arm(ninja, blade); // given by onDefeat, not dropped
             }
         }
         if (com.noirm.living.origin.Parents.ROLE.equals(e.role)) {
@@ -61,10 +60,10 @@ public final class HistoryRoles {
                 s.known = true;
                 h.setDirty();
                 body.setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
-                ItemStack stack = new ItemStack(blade);
-                if (!victor.addItem(stack)) {
-                    victor.drop(stack, false);
+                if (body.getOffhandItem().is(blade)) {
+                    body.setItemSlot(EquipmentSlot.OFFHAND, ItemStack.EMPTY);
                 }
+                MistBlades.give(victor, blade);
                 WorldNews.post(server, NewsTier.REGIONAL, "living.news.swordsman_beaten", victor.getDisplayName(),
                         Component.literal(e.given), Component.translatable(blade.getDescriptionId()));
             }

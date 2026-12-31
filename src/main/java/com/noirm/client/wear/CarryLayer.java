@@ -40,7 +40,7 @@ public class CarryLayer<T extends LivingEntity, M extends HumanoidModel<T>> exte
         float step = Mth.cos(limbSwing * 0.6662f) * limbSwingAmount;
         int overlay = LivingEntityRenderer.getOverlayCoords(entity, 0f);
         WornBy.carried(entity).forEach((slot, weapon) -> hang(stack, buffers, light, overlay, entity, slot, weapon, true, step));
-        ItemStack main = Drawing.shown(entity, entity.getMainHandItem()), off = entity.getOffhandItem();
+        ItemStack main = Drawing.shown(entity, entity.getMainHandItem()), off = Drawing.sealing(entity) ? ItemStack.EMPTY : entity.getOffhandItem();
         for (Map.Entry<WearSlot, ItemStack> e : WornBy.hung(entity).entrySet()) { // one that is in a hand has only its sheath here
             boolean there = true;
             if (ItemStack.isSameItem(e.getValue(), main)) {

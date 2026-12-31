@@ -204,11 +204,8 @@ public final class BladeDuels {
         s.holder = com.noirm.creator.NinjaNames.of(player);
         s.known = true;
         h.setDirty();
-        ItemStack stack = new ItemStack(blade);
-        Component name = stack.getHoverName();
-        if (!player.addItem(stack)) {
-            player.drop(stack, false);
-        }
+        Component name = new ItemStack(blade).getHoverName();
+        MistBlades.give(player, blade);
         WorldNews.post(player.server, NewsTier.REGIONAL, "living.news.mist_gives", player.getDisplayName(), name);
     }
 
@@ -228,12 +225,14 @@ public final class BladeDuels {
         if (blade == null || !LivingData.flag("legends.rivals_take", true) || player.level().getGameRules().getBoolean(net.minecraft.world.level.GameRules.RULE_KEEPINVENTORY)) {
             return; // (a world that keeps what you carry keeps this too)
         }
-        for (ItemStack stack : player.getInventory().items) {
+        EquipmentSlot to = EquipmentSlot.MAINHAND; // (both swords of a pair, also the one in the other hand)
+        for (int i = 0; i < player.getInventory().getContainerSize() && to != null; i++) {
+            ItemStack stack = player.getInventory().getItem(i);
             if (stack.is(blade)) {
-                n.setItemSlot(EquipmentSlot.MAINHAND, stack.copy());
-                n.setGuaranteedDrop(EquipmentSlot.MAINHAND);
+                n.setItemSlot(to, stack.copy());
+                n.setGuaranteedDrop(to);
                 stack.setCount(0);
-                break;
+                to = to == EquipmentSlot.MAINHAND ? EquipmentSlot.OFFHAND : null;
             }
         }
         for (WorldHistory.Swordsman s : FamousBlades.all(WorldHistory.get(player.server))) {

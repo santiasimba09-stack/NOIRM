@@ -58,6 +58,26 @@ public class WearLayer<T extends LivingEntity, M extends HumanoidModel<T>> exten
         }
     }
 
+    /** The sleeves and gloves alone, over arms that are drawn by themselves (first person). {@code which}: 1 the right, 2 the left, 3 both. */
+    public void sleeves(PoseStack stack, MultiBufferSource buffers, int light, T entity, int which) {
+        int cut = 1 | 8 | 16 | ((which & 1) == 0 ? 2 : 0) | ((which & 2) == 0 ? 4 : 0) | (getParentModel() instanceof BendyModel<?> bendy ? bendy.severedMask : 0);
+        for (Worn worn : WornBy.of(entity)) {
+            if (worn.garment().mesh().isEmpty()) {
+                continue;
+            }
+            float sleeve = squash(worn, worn.garment().sleeve());
+            for (Piece piece : GarmentMesh.of(worn.garment().id()).pieces) {
+                if (piece.bone() == Bone.ARMS || piece.bone() == Bone.RARM || piece.bone() == Bone.LARM) {
+                    draw(piece, stack, buffers.getBuffer(RenderType.entityCutoutNoCull(WearTextures.of(worn))), light, net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY, cut, sleeve, 1f);
+                    if (worn.garment().glows()) {
+                        draw(piece, stack, buffers.getBuffer(RenderType.eyes(WearTextures.glow(worn))), net.minecraft.client.renderer.LightTexture.FULL_BRIGHT,
+                                net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY, cut, sleeve, 1f);
+                    }
+                }
+            }
+        }
+    }
+
     private static float squash(Worn worn, float made) {
         return made <= 0f ? 1f : Math.min(1f, worn.limb(made) / made);
     }

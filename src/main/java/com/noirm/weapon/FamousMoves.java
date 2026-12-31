@@ -228,7 +228,8 @@ public final class FamousMoves {
         near.sort(Comparator.comparingDouble(e -> e.distanceToSqr(user)));
         Vfx.arcs(level, user, 6, Vfx.LIGHTNING);
         sound(level, user, SoundEvents.TRIDENT_THUNDER, 0.7f, 1.4f);
-        for (int i = 0; i < 5; i++) {
+        int bolts = user.getOffhandItem().is(user.getMainHandItem().getItem()) ? 5 : 2; // one of the two swords calls little
+        for (int i = 0; i < bolts; i++) {
             LivingEntity e = near.isEmpty() ? null : near.get(i % near.size());
             Vec3 look = user.getLookAngle().multiply(1, 0, 1).normalize();
             Vec3 empty = user.position().add(look.scale(3 + i * 2.2));

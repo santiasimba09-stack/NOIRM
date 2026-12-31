@@ -209,7 +209,7 @@ public final class Rivals {
                         s.holder = "rival:" + player.getUUID();
                         bingo.setDirty();
                         h.setDirty();
-                        r.stash.add(new ItemStack(blade));
+                        r.stash.addAll(MistBlades.whole(blade));
                         r.deed("living.rival.deed.blade", e.given);
                         WorldNews.post(level.getServer(), NewsTier.REGIONAL, "living.news.rival_blade", name, Component.literal(e.given),
                                 Component.translatable(blade.getDescriptionId()));

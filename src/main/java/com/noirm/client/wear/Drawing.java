@@ -111,8 +111,17 @@ public final class Drawing {
         return !ninja.isFighting() && !ninja.isAggressive() && Carry.way(ninja.getMainHandItem()) != null;
     }
 
+    /** Making seals with both hands: what they held hangs in its place meanwhile (one-handed seals leave the weapon where it is). */
+    public static boolean sealing(LivingEntity who) {
+        HumanoidAnimator.Doing doing = HumanoidAnimator.doing(who);
+        return doing != null && (doing.move().startsWith("seals_") || doing.move().equals("cast_seals"));
+    }
+
     /** What is in somebody's main hand to look at: not yet the weapon they reach for, or still the one they put away. */
     public static ItemStack shown(LivingEntity who, ItemStack held) {
+        if (sealing(who)) {
+            return ItemStack.EMPTY;
+        }
         Hands hands = HANDS.get(who);
         if (hands != null && hands.left > hands.grab && busyDrawing(who)) {
             return hands.from;
@@ -172,7 +181,7 @@ public final class Drawing {
 
         @Override
         protected void renderArmWithItem(LivingEntity who, ItemStack stack, ItemDisplayContext how, HumanoidArm arm, PoseStack pose, MultiBufferSource buffers, int light) {
-            ItemStack seen = arm == who.getMainArm() ? shown(who, stack) : stack;
+            ItemStack seen = arm == who.getMainArm() ? shown(who, stack) : sealing(who) ? ItemStack.EMPTY : stack;
             if (!hold(who, getParentModel(), seen, how, arm, pose, buffers, light, items)) {
                 super.renderArmWithItem(who, seen, how, arm, pose, buffers, light);
             }

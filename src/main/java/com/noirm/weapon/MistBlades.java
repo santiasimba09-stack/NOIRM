@@ -1,6 +1,7 @@
 package com.noirm.weapon;
 
 import com.noirm.Noirm;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
@@ -76,6 +77,32 @@ public final class MistBlades {
     public static MistBladeItem byId(String id) {
         ResourceLocation rl = ResourceLocation.tryParse(id);
         return rl == null ? null : great().filter(r -> r.getId().equals(rl)).map(RegistryObject::get).findFirst().orElse(null);
+    }
+
+    /** All of it: Kiba is two swords, everything else is one. */
+    public static java.util.List<ItemStack> whole(MistBladeItem blade) {
+        ItemStack one = new ItemStack(blade);
+        return blade.power() == MistBladeItem.Power.TWIN_THUNDER ? java.util.List.of(one, one.copy()) : java.util.List.of(one);
+    }
+
+    /** {@code to} gets it, whole. */
+    public static void give(net.minecraft.world.entity.player.Player to, MistBladeItem blade) {
+        for (ItemStack stack : whole(blade)) {
+            if (!to.addItem(stack)) {
+                to.drop(stack, false);
+            }
+        }
+    }
+
+    /** {@code who} carries it from now on: the second sword of a pair goes to the other hand. */
+    public static void arm(net.minecraft.world.entity.Mob who, MistBladeItem blade) {
+        java.util.List<ItemStack> all = whole(blade);
+        who.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, all.get(0));
+        who.setDropChance(net.minecraft.world.entity.EquipmentSlot.MAINHAND, 0f);
+        if (all.size() > 1) {
+            who.setItemSlot(net.minecraft.world.entity.EquipmentSlot.OFFHAND, all.get(1));
+            who.setDropChance(net.minecraft.world.entity.EquipmentSlot.OFFHAND, 0f);
+        }
     }
 
     @SubscribeEvent
