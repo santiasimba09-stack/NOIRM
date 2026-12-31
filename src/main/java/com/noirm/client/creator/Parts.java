@@ -104,6 +104,8 @@ final class Parts {
         part(Section.MARKS, "marking", HEAD, s(Slot.MARKING), null);
         part(Section.MARKS, "weathering", CHEST, s(Slot.WEATHERING), null);
 
+        part(Section.WORN, "clothes", WHOLE, s(Slot.OUTFIT), null);
+        part(Section.WORN, "necklace", CHEST, s(Slot.NECKLACE), null);
         part(Section.WORN, "earrings", HEAD, s(Slot.EARRINGS), null);
         part(Section.WORN, "eyewear", HEAD, s(Slot.EYEWEAR), null);
         part(Section.WORN, "bandages", CHEST, s(Slot.WRAPS, Slot.WRAP_STYLE), null, Tone.WRAP);
@@ -114,7 +116,16 @@ final class Parts {
 
     /** The options of these are shown by a small you that moves. */
     static boolean moves(Slot slot) {
-        return slot == Slot.STANCE || slot == Slot.RUN;
+        return slot == Slot.STANCE || slot == Slot.RUN || dresses(slot);
+    }
+
+    /** These choose the clothes a new character starts in: only when there is one to be made. */
+    static boolean dresses(Slot slot) {
+        return slot == Slot.OUTFIT || slot == Slot.NECKLACE;
+    }
+
+    static boolean dresses(Part part) {
+        return part.slots() != null && part.slots().length > 0 && dresses(part.slots()[0]);
     }
 
     private Parts() {}
@@ -151,6 +162,8 @@ final class Parts {
             case MOUTH, LIPS -> new Grid(4, 0.6f);
             case FRAME, UNDERWEAR, BODY -> new Grid(5, 1.62f);
             case STANCE, RUN -> new Grid(3, 1.3f);
+            case OUTFIT -> new Grid(4, 1.75f);
+            case NECKLACE -> new Grid(4, 1f);
             default -> new Grid(5, 1f);
         };
     }

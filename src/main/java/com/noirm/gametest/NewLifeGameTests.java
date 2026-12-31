@@ -290,6 +290,32 @@ public final class NewLifeGameTests {
         helper.succeed();
     }
 
+    /** The creator's own sets: every piece exists, everybody ends up in a top, something below it, and shoes; the necklace comes along. */
+    @GameTest(template = "empty", batch = BATCH)
+    public static void theFirstClothesAreWhole(GameTestHelper helper) {
+        Slot outfit = Slot.OUTFIT;
+        for (int i = 1; i < outfit.size(); i++) {
+            helper.assertTrue(StartingClothes.sets().containsKey(outfit.option(i)), "a set for " + outfit.option(i));
+        }
+        PlayerLook look = new PlayerLook();
+        for (int n = 1; n < Slot.NECKLACE.size(); n++) {
+            helper.assertFalse(StartingClothes.read(Slot.NECKLACE.option(n)).isEmpty(), "a necklace: " + Slot.NECKLACE.option(n));
+        }
+        look.set(Slot.NECKLACE, 1);
+        for (int i = 1; i < outfit.size(); i++) {
+            look.set(outfit, i);
+            List<ItemStack> out = StartingClothes.outfit("uchiha", List.of("minecraft:leather_boots"), look);
+            helper.assertTrue(out.size() == StartingClothes.sets().get(outfit.option(i)).size() + 1, outfit.option(i) + " is whole: " + out);
+            var places = StartingClothes.worn(out).stream().map(com.noirm.wear.Wearables::place).toList();
+            helper.assertTrue(places.contains(com.noirm.wear.WearSlot.TOP) || places.contains(com.noirm.wear.WearSlot.UNDER), outfit.option(i) + " covers the chest: " + places);
+            helper.assertTrue(places.contains(com.noirm.wear.WearSlot.BOTTOM), outfit.option(i) + " covers the legs: " + places);
+            for (ItemStack one : out) {
+                helper.assertTrue(ItemStack.isSameItemSameTags(one, StartingClothes.read(StartingClothes.write(one))), "written and read: " + StartingClothes.write(one));
+            }
+        }
+        helper.succeed();
+    }
+
     /** A clan's sign goes on and comes off, and leaves what somebody else painted alone. */
     @GameTest(template = "empty", batch = BATCH)
     public static void clanSignsGoOnAndOff(GameTestHelper helper) {

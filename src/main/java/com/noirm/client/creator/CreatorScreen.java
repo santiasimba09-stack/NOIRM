@@ -925,16 +925,28 @@ public final class CreatorScreen extends Screen implements NoirmStyled {
     }
 
     /** What you wear on the screen when the shirt is lit: what you will start with, or what you have on. */
-    private java.util.Map<net.minecraft.world.entity.EquipmentSlot, ItemStack> wardrobe() {
+    private List<ItemStack> wardrobe() {
+        return state.modeEnum().genetics() ? wardrobe(draft()) : null;
+    }
+
+    private final java.util.Map<String, List<ItemStack>> wardrobes = new java.util.HashMap<>();
+
+    /** What somebody who looks like this starts in. */
+    List<ItemStack> wardrobe(PlayerLook look) {
         CreatorPackets.RollView roll = roll();
-        return !state.modeEnum().genetics() || state.clothes().isEmpty() ? null
-                : com.noirm.gear.StartingClothes.worn(roll != null && told("clan") ? roll.clanId() : "", state.clothes());
+        String clan = roll != null && told("clan") ? roll.clanId() : "";
+        return wardrobes.computeIfAbsent(look.id(PlayerLook.Slot.OUTFIT) + "/" + look.id(PlayerLook.Slot.NECKLACE) + "/" + clan + state.clothes(),
+                k -> com.noirm.gear.StartingClothes.worn(com.noirm.gear.StartingClothes.outfit(clan, state.clothes(), look)));
+    }
+
+    boolean dressing() {
+        return state.modeEnum().genetics();
     }
 
     /** The clothes the figure has on now: none while the shirt is off. */
-    java.util.Map<net.minecraft.world.entity.EquipmentSlot, ItemStack> worn() {
+    List<ItemStack> worn() {
         var start = clothes ? wardrobe() : null;
-        return start == null ? java.util.Map.of() : start;
+        return start == null ? List.of() : start;
     }
 
     String chakra() {
@@ -1011,13 +1023,17 @@ public final class CreatorScreen extends Screen implements NoirmStyled {
         List<ItemStack> armour = new ArrayList<>(bag.armor);
         ItemStack held = bag.items.get(bag.selected);
         ItemStack other = bag.offhand.get(0);
-        var start = begun && card != null ? null : wardrobe();
-        for (int i = 0; i < 4; i++) {
-            bag.armor.set(i, !clothes && !begun ? ItemStack.EMPTY : start == null ? armour.get(i)
-                    : start.getOrDefault(net.minecraft.world.entity.EquipmentSlot.byTypeAndIndex(net.minecraft.world.entity.EquipmentSlot.Type.ARMOR, i), ItemStack.EMPTY));
+        boolean trying = !begun && step == Step.LOOK && !life.quick && Parts.dresses(lookPage.part());
+        var start = begun && card != null ? null : !clothes && !begun && !trying ? List.<ItemStack>of() : wardrobe();
+        if (start != null) {
+            for (int i = 0; i < 4; i++) {
+                bag.armor.set(i, ItemStack.EMPTY);
+            }
+            com.noirm.client.wear.WornBy.dress(player, start);
         }
         bag.items.set(bag.selected, ItemStack.EMPTY);
         bag.offhand.set(0, ItemStack.EMPTY);
+        com.noirm.client.wear.WornBy.unarmed = player;
         try {
             g.pose().pushPose();
             g.pose().translate(x, y, 50);
@@ -1036,8 +1052,12 @@ public final class CreatorScreen extends Screen implements NoirmStyled {
             for (int i = 0; i < 4; i++) {
                 bag.armor.set(i, armour.get(i));
             }
+            if (start != null) {
+                com.noirm.client.wear.WornBy.forget(player);
+            }
             bag.items.set(bag.selected, held);
             bag.offhand.set(0, other);
+            com.noirm.client.wear.WornBy.unarmed = null;
             player.yBodyRot = kept[0];
             player.yBodyRotO = kept[1];
             player.setYRot(kept[2]);

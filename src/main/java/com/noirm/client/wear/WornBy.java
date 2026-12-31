@@ -37,8 +37,14 @@ public final class WornBy {
         return seen(entity).carried;
     }
 
+    /** Whose picture is being drawn without their weapons, if anybody's. */
+    public static LivingEntity unarmed;
+
     /** The weapons that hang there out of the hotbar ({@link com.noirm.wear.Carry#hang}), or a resting ninja's own. */
     public static Map<WearSlot, ItemStack> hung(LivingEntity entity) {
+        if (entity == unarmed) {
+            return Map.of();
+        }
         if (entity instanceof Player player) {
             WardrobeData data = Wearables.of(player);
             return data == null ? Map.of() : data.hung();
@@ -169,6 +175,13 @@ public final class WornBy {
         }
         WardrobeData data = entity instanceof Player player ? Wearables.of(player) : null;
         SEEN.put(entity, new Seen(armour, tags, data == null ? 0 : data.revision(), clothes.stream().sorted(Comparator.comparing(w -> w.garment().slot())).toList(), carried, hides));
+    }
+
+    /** Dresses somebody on this screen only in these things, bottom ones first or not: each goes where it belongs. */
+    public static void dress(LivingEntity entity, List<ItemStack> things) {
+        List<Worn> clothes = new ArrayList<>();
+        things.forEach(thing -> add(clothes, thing));
+        show(entity, clothes, Map.of());
     }
 
     /** For one picture: dressed as they are, but with this thing in its place. {@link #forget} afterwards. */

@@ -1,16 +1,17 @@
 package com.noirm.gear;
 
+import com.noirm.creator.PlayerLook;
+import com.noirm.wear.WearSlot;
+import com.noirm.wear.Wearables;
+import com.noirm.wear.Worn;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.entity.EquipmentSlot;
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraftforge.registries.ForgeRegistries;
 
 import java.util.ArrayList;
-import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 
@@ -63,23 +64,85 @@ public final class StartingClothes {
         return out;
     }
 
-    /** Who wins where both dress the same part: the clan. */
-    public static Map<EquipmentSlot, ItemStack> worn(String clan, List<String> plain) {
-        Map<EquipmentSlot, ItemStack> out = new EnumMap<>(EquipmentSlot.class);
-        for (List<Item> from : List.of(ofClan(clan), items(plain))) {
-            for (Item item : from) {
-                out.putIfAbsent(LivingEntity.getEquipmentSlotForItem(new ItemStack(item)), new ItemStack(item));
+    /**
+     * What somebody starts in: the set they chose in the creator, or else their clan's clothes and under them the plain ones of where they
+     * grew up; and the necklace they chose. One thing in a place: the first in the list wears it.
+     */
+    public static List<ItemStack> outfit(String clan, List<String> plain, PlayerLook look) {
+        List<ItemStack> out = new ArrayList<>();
+        List<String> chosen = look == null ? List.of() : sets().getOrDefault(look.id(PlayerLook.Slot.OUTFIT), List.of());
+        if (chosen.isEmpty()) {
+            for (List<Item> from : List.of(ofClan(clan), items(plain))) {
+                from.forEach(item -> out.add(new ItemStack(item)));
             }
+        } else {
+            chosen.forEach(one -> out.add(read(one)));
         }
+        if (look != null && look.get(PlayerLook.Slot.NECKLACE) > 0) {
+            out.add(read(look.id(PlayerLook.Slot.NECKLACE)));
+        }
+        out.removeIf(ItemStack::isEmpty);
         return out;
     }
 
-    /** Puts them on; what doesn't fit over the clan's goes in the bag, and so does whatever they already wore. */
-    public static void dress(ServerPlayer player, String clan, List<String> plain) {
-        for (List<Item> from : List.of(ofClan(clan), items(plain))) {
-            for (Item item : from) {
-                com.noirm.wear.Wearables.wear(player, new ItemStack(item));
+    /** {@link #outfit} without what doesn't fit over something before it: how they look in it. */
+    public static List<ItemStack> worn(List<ItemStack> outfit) {
+        java.util.Set<WearSlot> taken = java.util.EnumSet.noneOf(WearSlot.class);
+        return outfit.stream().filter(s -> Wearables.place(s) != null && taken.add(Wearables.place(s))).toList();
+    }
+
+    /** "item#main#second#trim" of this mod, or a whole item id. */
+    public static ItemStack read(String one) {
+        String[] a = one.split("#", -1);
+        ResourceLocation at = ResourceLocation.tryParse(a[0].indexOf(':') < 0 ? "noirm:" + a[0] : a[0]);
+        Item item = at == null ? null : ForgeRegistries.ITEMS.getValue(at);
+        if (item == null || item == Items.AIR) {
+            return ItemStack.EMPTY;
+        }
+        ItemStack stack = new ItemStack(item);
+        for (int i = 1; i < a.length && i <= 3; i++) {
+            if (!a[i].isEmpty()) {
+                stack.getOrCreateTagElement(Worn.TAG).putInt(String.valueOf((char) ('A' + i - 1)), Integer.parseInt(a[i], 16));
             }
+        }
+        return stack;
+    }
+
+    /** The other way round. */
+    public static String write(ItemStack stack) {
+        StringBuilder out = new StringBuilder(String.valueOf(ForgeRegistries.ITEMS.getKey(stack.getItem())));
+        var tag = stack.getTagElement(Worn.TAG);
+        for (char c = 'A'; tag != null && c <= 'C'; c++) {
+            out.append('#').append(tag.contains(String.valueOf(c)) ? Integer.toHexString(tag.getInt(String.valueOf(c)) & 0xFFFFFF) : "");
+        }
+        return out.toString();
+    }
+
+    private static Map<String, List<String>> sets;
+
+    /** The sets of the creator's clothes page. */
+    public static synchronized Map<String, List<String>> sets() {
+        if (sets == null) {
+            Map<String, List<String>> out = new java.util.LinkedHashMap<>();
+            try (var in = new java.io.InputStreamReader(StartingClothes.class.getResourceAsStream("/data/noirm/wear/first_clothes.json"), java.nio.charset.StandardCharsets.UTF_8)) {
+                com.google.gson.JsonParser.parseReader(in).getAsJsonObject().getAsJsonObject("sets").entrySet().forEach(e -> {
+                    List<String> things = new ArrayList<>();
+                    e.getValue().getAsJsonArray().forEach(t -> things.add(t.getAsString()));
+                    out.put(e.getKey(), things);
+                });
+            } catch (java.io.IOException e) {
+                throw new java.io.UncheckedIOException(e);
+            }
+            sets = out;
+        }
+        return sets;
+    }
+
+    /** Puts them on; what doesn't fit over the first goes in the bag, and so does whatever they already wore. */
+    public static void dress(ServerPlayer player, String clan, List<String> plain) {
+        PlayerLook look = com.noirm.player.ShinobiCapability.get(player).map(d -> d.creator().hasLook() ? d.creator().look() : null).orElse(null);
+        for (ItemStack stack : outfit(clan, plain, look)) {
+            Wearables.wear(player, stack);
         }
     }
 }

@@ -9,6 +9,7 @@ import com.noirm.registry.NoirmEntities;
 import com.noirm.wear.Folk;
 import com.noirm.wear.Wardrobe;
 import com.noirm.wear.WearSlot;
+import com.noirm.wear.Uniforms;
 import com.noirm.wear.Worn;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
@@ -79,6 +80,38 @@ public final class FolkGameTests {
             level.setDayTime(before);
         }
         clearAround(helper);
+        helper.succeed();
+    }
+
+    /** What clothes say: the loudest of them; and who takes you for one of theirs. */
+    @GameTest(template = "empty", batch = "noirm_uniforms")
+    public static void clothesSayWhoYouAre(GameTestHelper helper) {
+        SparringNinja sand = helper.spawnWithNoFreeWill(NoirmEntities.SPARRING_NINJA.get(), 0.5f, 1f, 0.5f), other = helper.spawnWithNoFreeWill(NoirmEntities.SPARRING_NINJA.get(), 2.5f, 1f, 2.5f);
+        for (SparringNinja n : List.of(sand, other)) {
+            n.setGearRolled(true);
+            for (var slot : net.minecraft.world.entity.EquipmentSlot.values()) {
+                n.setItemSlot(slot, net.minecraft.world.item.ItemStack.EMPTY);
+            }
+        }
+        helper.assertTrue(Uniforms.of(sand).sign() == Uniforms.Sign.NONE, "bare: nothing");
+        var chest = net.minecraft.world.entity.EquipmentSlot.CHEST;
+        sand.setItemSlot(chest, new net.minecraft.world.item.ItemStack(com.noirm.gear.NoirmGear.VEST_SAND.get()));
+        other.setItemSlot(chest, new net.minecraft.world.item.ItemStack(com.noirm.gear.NoirmGear.VEST_SAND.get()));
+        helper.assertTrue(Uniforms.of(sand).equals(new Uniforms.Colours(Uniforms.Sign.VILLAGE, com.noirm.world.village.VillagePalette.SAND)), "the Sand's vest");
+        helper.assertFalse(Uniforms.fooled(sand, other), "too near to be fooled");
+        other.moveTo(other.getX() + 20, other.getY(), other.getZ());
+        helper.assertTrue(Uniforms.fooled(sand, other), "from afar: one of ours");
+        other.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD, new net.minecraft.world.item.ItemStack(com.noirm.gear.NoirmGear.KAGE_HAT_RED.get()));
+        helper.assertTrue(Uniforms.of(other).sign() == Uniforms.Sign.KAGE, "the hat is louder than the vest");
+        helper.assertFalse(Uniforms.fooled(sand, other), "nobody takes a Kage for one of the guards");
+        sand.discard();
+        other.discard();
+        for (com.noirm.mission.PlayerRank rank : com.noirm.mission.PlayerRank.values()) {
+            for (var village : com.noirm.world.village.VillagePalette.values()) {
+                int n = com.noirm.wear.UniformBringer.uniform(rank, village).size();
+                helper.assertTrue(rank == com.noirm.mission.PlayerRank.ACADEMY ? n == 0 : n > 0, rank + " of " + village + ": " + n);
+            }
+        }
         helper.succeed();
     }
 }

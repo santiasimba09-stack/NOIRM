@@ -15,12 +15,11 @@ import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
 import net.minecraft.util.Mth;
-import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
 import org.joml.Matrix4f;
 import org.joml.Quaternionf;
 
-import java.util.Map;
+import java.util.List;
 import java.util.UUID;
 
 /**
@@ -42,22 +41,23 @@ final class StandIn {
 
     /** Somebody shown standing or running in one way: {@code shown} as {@link HumanoidAnimator#show} takes it. */
     static StandIn moving(PlayerLook look, String shown) {
-        StandIn out = new StandIn(look, Map.of(), "");
+        StandIn out = new StandIn(look, List.of(), "");
         out.runs = shown.startsWith("run");
         HumanoidAnimator.show(out.body.getId(), shown);
         return out;
     }
 
-    void wear(PlayerLook look, Map<EquipmentSlot, ItemStack> clothes) {
+    private List<ItemStack> clothes;
+
+    void wear(PlayerLook look, List<ItemStack> things) {
         ShinobiCapability.get(body).ifPresent(d -> d.creator().setLook(look));
-        for (EquipmentSlot slot : EquipmentSlot.values()) {
-            if (slot.isArmor()) {
-                body.setItemSlot(slot, clothes.getOrDefault(slot, ItemStack.EMPTY));
-            }
+        if (things != clothes) {
+            clothes = things;
+            com.noirm.client.wear.WornBy.dress(body, things);
         }
     }
 
-    StandIn(PlayerLook look, Map<EquipmentSlot, ItemStack> clothes, String pose) {
+    StandIn(PlayerLook look, List<ItemStack> clothes, String pose) {
         Minecraft mc = Minecraft.getInstance();
         body = new RemotePlayer(mc.level, look == null && mc.player != null ? mc.player.getGameProfile() : new com.mojang.authlib.GameProfile(UUID.randomUUID(), "card")) {
             @Override
@@ -66,8 +66,7 @@ final class StandIn {
             }
         };
         body.setId(ids--);
-        ShinobiCapability.get(body).ifPresent(d -> d.creator().setLook(look));
-        clothes.forEach(body::setItemSlot);
+        wear(look, clothes);
         body.setOnGround(true);
         if (look == null && mc.player != null && mc.player.getEntityData().getNonDefaultValues() != null) {
             body.getEntityData().assignValues(mc.player.getEntityData().getNonDefaultValues()); // both layers of the account's own skin

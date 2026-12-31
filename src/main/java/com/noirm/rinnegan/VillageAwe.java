@@ -92,7 +92,7 @@ public final class VillageAwe {
         return "";
     }
 
-    static Village at(ServerLevel level, BlockPos pos) {
+    public static Village at(ServerLevel level, BlockPos pos) {
         if (!Land.ready(level, pos)) {
             return null;
         }
