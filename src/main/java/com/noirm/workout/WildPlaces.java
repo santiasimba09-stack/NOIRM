@@ -129,30 +129,47 @@ public final class WildPlaces {
 
     /** What stands on the signs of the place: who lifted the stones, or a few last words. */
     private static void names(ServerLevel level, Here here) {
-        RandomSource r = RandomSource.create(here.origin.asLong());
         BoundingBox box = BoundingBox.fromCorners(here.origin.offset(-20, -8, -20), here.origin.offset(20, 8, 20));
         for (int cx = box.minX() >> 4; cx <= box.maxX() >> 4; cx++) {
             for (int cz = box.minZ() >> 4; cz <= box.maxZ() >> 4; cz++) {
                 for (var e : level.getChunk(cx, cz).getBlockEntities().values()) {
                     if (e instanceof SignBlockEntity sign && box.isInside(e.getBlockPos()) && !sign.isWaxed()) {
-                        SignText text = new SignText().setColor(DyeColor.GRAY);
                         if (here.kind == Kind.BOULDERS) {
-                            int strong = r.nextInt(3); // the heavier ones have fewer names; a free line stays for theirs
-                            LiftEntity stone = near(level, sign);
-                            int lines = stone == null ? 0 : stone.kilos() > 3000 ? Math.min(1, strong) : stone.kilos() > 1000 ? 1 : 2;
-                            text = text.setMessage(0, Component.literal(stone == null ? "" : LiftEntity.kilos(stone.kilos())));
-                            for (int i = 0; i < lines; i++) {
-                                text = text.setMessage(1 + i, Component.literal(NinjaNames.random(r, r.nextInt(3) == 0)));
-                            }
-                        } else {
-                            for (int i = 0; i < 4; i++) {
-                                text = text.setMessage(i, Component.translatable("place.noirm." + here.kind.key() + ".sign." + i));
-                            }
+                            engrave(level, sign, near(level, sign));
+                            continue;
+                        }
+                        SignText text = new SignText().setColor(DyeColor.WHITE);
+                        for (int i = 0; i < 4; i++) {
+                            text = text.setMessage(i, Component.translatable("place.noirm." + here.kind.key() + ".sign." + i));
                         }
                         sign.setText(text, true);
                         sign.setWaxed(true);
                         level.sendBlockUpdated(sign.getBlockPos(), sign.getBlockState(), sign.getBlockState(), 3);
                     }
+                }
+            }
+        }
+    }
+
+    /** Its weight and who has lifted it: the heavier ones have fewer names, and a free line stays for theirs. */
+    private static void engrave(ServerLevel level, SignBlockEntity sign, @javax.annotation.Nullable LiftEntity stone) {
+        RandomSource r = RandomSource.create(sign.getBlockPos().asLong() * 31);
+        int lines = stone == null ? 0 : stone.kilos() > 3000 ? r.nextInt(2) : stone.kilos() > 1000 ? 1 : 2;
+        SignText text = new SignText().setColor(DyeColor.WHITE).setMessage(0, Component.literal(stone == null ? "" : LiftEntity.kilos(stone.kilos())));
+        for (int i = 0; i < lines; i++) {
+            text = text.setMessage(1 + i, Component.literal(NinjaNames.random(r, r.nextInt(3) == 0)));
+        }
+        sign.setText(text, true);
+        sign.setWaxed(true);
+        level.sendBlockUpdated(sign.getBlockPos(), sign.getBlockState(), sign.getBlockState(), 3);
+    }
+
+    /** A stone with names that nobody wrote yet (a shrine's): the sign beside it. */
+    static void nameIt(LiftEntity stone) {
+        if (stone.level() instanceof ServerLevel level) {
+            for (BlockPos p : BlockPos.betweenClosed(stone.blockPosition().offset(-3, -1, -3), stone.blockPosition().offset(3, 2, 3))) {
+                if (level.getBlockEntity(p) instanceof SignBlockEntity sign && !sign.isWaxed() && near(level, sign) == stone) {
+                    engrave(level, sign, stone);
                 }
             }
         }

@@ -31,5 +31,6 @@
  "hermits_beads": {"slot": "neck", "wear": ["necklace_beads#8d9096#5a5e66"], "from": {"master": "stone_hermit"}, "gives": ["minecraft:generic.knockback_resistance", 0.05, "add"]},
  "champions_jacket": {"slot": "top", "wear": ["jacket_crop#1f6f8f#e9e6df#e0b23a"], "from": {"master": "suiryu"}, "gives": ["minecraft:generic.attack_speed", 0.03, "mul"]},
  "old_fists_belt": {"slot": "belt", "wear": ["belt_long#e9e4d8#8d95a1"], "from": {"master": "silver_fang"}},
- "hunters_shirt": {"slot": "under", "wear": ["shirt_neck#17171e"], "from": {"master": "garou"}}
+ "hunters_shirt": {"slot": "under", "wear": ["shirt_neck#17171e"], "from": {"master": "garou"}},
+ "green_training_suit": {"slot": "under", "wear": ["jumpsuit", "jumpsuit_legs"], "from": {"programme": "might_guy"}, "gives": ["minecraft:generic.movement_speed", 0.05, "mul"]}
 }

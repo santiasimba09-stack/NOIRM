@@ -404,11 +404,11 @@ public final class WildTraining extends Structure {
         stone(c, -8, 7, "lock", 24, true);
     }
 
-    private static void sign(VillageCanvas c, int x, int z, int turn) {
+    public static void sign(VillageCanvas c, int x, int z, int turn) {
         c.set(x, 0, z, Blocks.SPRUCE_SIGN.defaultBlockState().setValue(StandingSignBlock.ROTATION, turn));
     }
 
-    private static void stone(VillageCanvas c, int x, int z, String kind, float kilos, boolean named) {
+    public static void stone(VillageCanvas c, int x, int z, String kind, float kilos, boolean named) {
         BlockPos at = c.world(x, 0, z);
         if (!c.clip.isInside(at)) {
             return;

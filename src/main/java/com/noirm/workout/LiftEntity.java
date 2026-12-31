@@ -221,6 +221,9 @@ public class LiftEntity extends Entity {
     @Override
     public void tick() {
         super.tick();
+        if (tickCount == 20 && getTags().contains(WildPlaces.NAMED)) {
+            WildPlaces.nameIt(this);
+        }
         if (holder() >= 0) {
             held();
             return;

@@ -4,12 +4,12 @@
     "leaf": {
       "colours": ["4e6243", "7a3b2e", "33406e", "8a6a48", "5d3b78", "b0572f", "3f6b63", "8f2f45"],
       "day": ["tee#$ pants_ninja#! sandals", "robe_short#$ pants_ninja#! waraji", "kimono_top#$ skirt_kimono#$ obi geta", "shirt_open#$ pants_cargo sandals", "haori#$ pants_ninja#! sandals",
-        "jacket_street##$ joggers trainers", "hoodie#$ pants_baggy trainers", "robe_plain#$ skirt_robe#$ belt_rope#! geta", "tank#$ pants_wide sash_wide#$ waraji", "robe_sleeveless#$ pants_ninja#! hand_wraps sandals"]
+        "jacket_street##$ joggers trainers", "hoodie#$ pants_baggy trainers", "robe_plain#$ skirt_robe#$ belt_rope#! geta", "tank#$ pants_wide sash_wide#$ waraji", "gi_torn#$ pants_training#! waraji", "robe_sleeveless#$ pants_ninja#! hand_wraps sandals"]
     },
     "sand": {
       "colours": ["c9a767", "a8623a", "d8c9a4", "8a4a34", "6f7a5a", "b98a4a"],
       "day": ["robe_plain#$ skirt_robe#$ scarf_face#$ sandals_wrapped", "robe_sleeveless#$ pants_wide#e6dfcf hand_wraps sandals_wrapped", "poncho#$ pants_ninja#! sandals", "tunic_rope#$ pants_ninja#! scarf#$ sandals_wrapped",
-        "robe_short#$ shorts_loose#$ hat_straw sandals", "shirt_open#$ shorts_loose sandals", "tank#$ hakama_wide#$ sash_wide#$ waraji"]
+        "robe_short#$ shorts_loose#$ hat_straw sandals", "shirt_open#$ shorts_loose sandals", "tank#$ hakama_wide#$ sash_wide#$ waraji", "tank#! pants_training#$ towel wristbands#$ waraji"]
     },
     "snow": {
       "colours": ["5a6f96", "8f2430", "6b7f8c", "3f4a66", "7a6a8a", "d9dde6"],

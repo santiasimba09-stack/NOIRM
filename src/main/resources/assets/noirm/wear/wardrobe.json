@@ -6106,5 +6106,98 @@
    "1",
    "r"
   ]
+ },
+ "gi_torn": {
+  "slot": "top",
+  "colours": [
+   "#d9d2c2",
+   "#efe9dc",
+   "#1f2027"
+  ],
+  "skin": [],
+  "item": true,
+  "price": 40,
+  "crests": [
+   [
+    0,
+    "m",
+    34.1,
+    21.869,
+    3.8,
+    3.738
+   ],
+   [
+    1,
+    "m",
+    25.0,
+    22.557,
+    1.9,
+    1.869
+   ]
+  ],
+  "mesh": [
+   "0",
+   "1",
+   "2"
+  ]
+ },
+ "pants_training": {
+  "slot": "bottom",
+  "colours": [
+   "#23242c",
+   "#e6dfcf",
+   "#e6dfcf"
+  ],
+  "skin": [
+   "1"
+  ],
+  "leg": 11.2,
+  "item": true,
+  "price": 40,
+  "mesh": [
+   "0"
+  ]
+ },
+ "sweatband": {
+  "slot": "forehead",
+  "colours": [
+   "#b3262b",
+   "#f1ece2"
+  ],
+  "skin": [],
+  "item": true,
+  "price": 10,
+  "mesh": [
+   "0",
+   "1"
+  ]
+ },
+ "wristbands": {
+  "slot": "hands",
+  "colours": [
+   "#b3262b",
+   "#f1ece2"
+  ],
+  "skin": [],
+  "item": true,
+  "price": 10,
+  "mesh": [
+   "0",
+   "1"
+  ]
+ },
+ "towel": {
+  "slot": "neck",
+  "colours": [
+   "#efe9dc",
+   "#5f8fb5"
+  ],
+  "skin": [],
+  "item": true,
+  "price": 15,
+  "mesh": [
+   "0",
+   "1"
+  ]
  }
 }

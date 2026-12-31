@@ -12175,5 +12175,12 @@
   "exercise.noirm.iron_body": "Cuerpo de hierro",
   "exercise.noirm.arm_wrestle": "Pulso",
   "message.noirm.gym.partner": "Necesitas a alguien que te golpee: tu grupo, un maestro, un clon de sombra",
-  "record.noirm.reps_iron_body": "Golpes aguantados seguidos"
+  "record.noirm.reps_iron_body": "Golpes aguantados seguidos",
+  "item.noirm.gi_torn": "Gi de entrenamiento roto",
+  "item.noirm.pants_training": "Pantalón de entrenamiento",
+  "item.noirm.sweatband": "Cinta para el sudor",
+  "item.noirm.wristbands": "Muñequeras",
+  "item.noirm.towel": "Toalla al cuello",
+  "item.noirm.green_training_suit": "Traje verde de entrenamiento",
+  "item.noirm.green_training_suit.story": "Lleva veintiún días cosidos. A nadie le queda bien. A quien se lo ganó le da igual."
 }

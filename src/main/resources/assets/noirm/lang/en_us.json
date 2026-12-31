@@ -12175,5 +12175,12 @@
   "exercise.noirm.iron_body": "Iron body",
   "exercise.noirm.arm_wrestle": "Arm wrestling",
   "message.noirm.gym.partner": "You need somebody to hit you: your crew, a master, a shadow clone",
-  "record.noirm.reps_iron_body": "Blows taken in a row"
+  "record.noirm.reps_iron_body": "Blows taken in a row",
+  "item.noirm.gi_torn": "Torn Training Gi",
+  "item.noirm.pants_training": "Training Trousers",
+  "item.noirm.sweatband": "Sweatband",
+  "item.noirm.wristbands": "Wristbands",
+  "item.noirm.towel": "Neck Towel",
+  "item.noirm.green_training_suit": "Green Training Suit",
+  "item.noirm.green_training_suit.story": "Twenty-one days are sewn into it. Nobody looks good in it. Nobody who earned it cares."
 }
