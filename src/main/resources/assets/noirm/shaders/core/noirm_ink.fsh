@@ -113,6 +113,13 @@ vec3 bands(float k) {
 }
 
 void main() {
+    // what comes too close to the eye opens up in little squares, so that nobody fights blind inside their own jutsu
+    float close = smoothstep(0.9, 3.4, length(viewPos));
+    if (close < 1.0 && Shape != 9) {
+        ivec2 c = ivec2(gl_FragCoord.xy / 3.0) & 3;
+        int order = ((c.x ^ c.y) & 1) * 8 + (c.y & 1) * 4 + (((c.x >> 1) ^ (c.y >> 1)) & 1) * 2 + ((c.y >> 1) & 1);
+        if ((float(order) + 0.5) / 16.0 > close * 0.92 + 0.08) discard;
+    }
     float px = 16.0;
     // far away the grid is coarser than the screen's own points: let it go
     vec3 q = (floor(rest * px) + 0.5) / px;
@@ -279,7 +286,7 @@ void main() {
         float lines = ridge(s * 1.7 + warp * 2.3 + 9.0);
         float k = 0.2 + (a - 0.5) * 1.5 + ndv * 0.34 + heat * 0.3 + smoothstep(0.86, 0.97, lines) * 0.35;
         k -= rim * 0.4;
-        if (Shape == 6) k = 0.1 + heat * 0.75 + ndv * 0.35 + (a - 0.5) * 0.7;
+        if (Shape == 6) k = -0.08 + heat * 0.62 + ndv * 0.3 + (a - 0.5) * 1.25 - smoothstep(0.9, 0.97, ridge(s * 0.9 + warp * 1.4)) * 0.28;
         if (Shape == 2) k = 0.05 + heat * 0.65 + ndv * 0.25 + (a - 0.5) * 1.1;
         colour = bands(k);
         if (k < 0.12) colour = Dark * 0.55;

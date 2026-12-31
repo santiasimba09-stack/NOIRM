@@ -1,0 +1,23 @@
+{
+  "nature": "fire",
+  "behavior": "phoenix",
+  "rank": "C",
+  "chakra_cost": 24,
+  "cooldown": 150,
+  "unlock": {
+    "after": "noirm:katon/phoenix_flower",
+    "mastery": 2
+  },
+  "params": {
+    "count": 7,
+    "spread": 46,
+    "speed": 1.35,
+    "damage": 4,
+    "radius": 0,
+    "knockback": 0.4,
+    "fire_seconds": 4,
+    "posture": 10,
+    "homing": 0.12,
+    "look": "nails"
+  }
+}

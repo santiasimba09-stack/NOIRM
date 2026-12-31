@@ -1,0 +1,19 @@
+{
+  "nature": "fire",
+  "behavior": "encampment",
+  "rank": "B",
+  "chakra_cost": 34,
+  "cooldown": 320,
+  "unlock": {
+    "after": "noirm:katon/running_fire",
+    "mastery": 2
+  },
+  "params": {
+    "radius": 4.2,
+    "duration": 140,
+    "damage": 9,
+    "knockback": 1.0,
+    "posture": 24,
+    "fire_seconds": 5
+  }
+}

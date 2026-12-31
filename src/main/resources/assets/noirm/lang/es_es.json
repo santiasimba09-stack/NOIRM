@@ -12185,5 +12185,10 @@
   "noirm.mastery.4.gives": "Basta con la mitad de los sellos",
   "noirm.mastery.5.gives": "Casi sin sellos, con tu propio color, y crece al máximo",
   "screen.noirm.jutsu.behavior.beast": "Bestia",
-  "help.noirm.vfx.jutsu_glow": "Cuánta luz lanzan el fuego, el rayo y el chakra a su alrededor, y cuánto tiembla el aire sobre el fuego (0: nada, un poco más rápido)."
+  "help.noirm.vfx.jutsu_glow": "Cuánta luz lanzan el fuego, el rayo y el chakra a su alrededor, y cuánto tiembla el aire sobre el fuego (0: nada, un poco más rápido).",
+  "jutsu.noirm.katon.running_fire": "Elemento Fuego: Fuego Corredor",
+  "jutsu.noirm.katon.phoenix_nails": "Elemento Fuego: Uñas Rojas del Fénix",
+  "jutsu.noirm.katon.flame_encampment": "Elemento Fuego: Campamento de Llamas",
+  "jutsu.noirm.katon.blast_wave_dance": "Elemento Fuego: Danza Salvaje de la Onda Explosiva",
+  "jutsu.noirm.katon.searing_migraine": "Elemento Fuego: Migraña Abrasadora"
 }

@@ -1,0 +1,23 @@
+{
+  "nature": "fire",
+  "cast": "charge",
+  "behavior": "rolling_blast",
+  "rank": "A",
+  "chakra_cost": 58,
+  "cooldown": 520,
+  "min_charge": 8,
+  "max_charge": 30,
+  "unlock": {
+    "after": "noirm:katon/burning_ash",
+    "mastery": 2
+  },
+  "params": {
+    "count": 5,
+    "range": 24,
+    "radius": 4,
+    "damage": 17,
+    "knockback": 1.2,
+    "posture": 46,
+    "fire_seconds": 7
+  }
+}

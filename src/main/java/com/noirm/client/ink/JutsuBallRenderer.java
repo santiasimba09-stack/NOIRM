@@ -62,7 +62,13 @@ public final class JutsuBallRenderer extends EntityRenderer<JutsuProjectile> {
                     drop(InkLooks.tones(InkLook.LAVA), LAVA, at, way, s * 0.5f * up, seed);
                     fire(t, FIRE, at, way, s * 0.55f * up, age, seed);
                 } else {
-                    fire(t, FIRE, at, way, s * (look == JutsuProjectile.Look.BULLET ? 0.42f : 0.62f) * up, age, seed);
+                    fire(t, FIRE, at, way, s * (look == JutsuProjectile.Look.BULLET || look == JutsuProjectile.Look.NAILS ? 0.5f : 0.62f) * up, age, seed);
+                    if (look == JutsuProjectile.Look.NAILS) { // four blades of dark steel spinning in it
+                        InkTones steel = InkLooks.tones(InkLook.IRON_SAND);
+                        for (int i = 0; i < 2; i++) {
+                            body(InkShapes.ONE_CRYSTAL, LUMP, METAL, steel).at(at).facing(way).turn(Mth.HALF_PI + 0.35f, 0, age * 0.9f + i * Mth.HALF_PI).turn(0, 0, 0).size(s * 0.5f, s * 1.5f, s * 0.2f).ink(0.03f).seed(seed + i);
+                        }
+                    }
                 }
             }
             case SCORCH -> {

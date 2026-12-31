@@ -32,7 +32,30 @@ public final class BeastTechniques {
 
     private BeastTechniques() {}
 
+    /** {@code count} of them, one after the other from different sides, each after its own prey if there are several. */
     static void beast(JutsuContext ctx) {
+        int count = Math.max(1, ctx.params().count());
+        if (count == 1) {
+            one(ctx, 0, JutsuBehaviors.lookTarget(ctx.caster(), ctx.params().range() > 0 ? ctx.params().range() : 32, 25));
+            return;
+        }
+        LivingEntity seen = JutsuBehaviors.lookTarget(ctx.caster(), ctx.params().range(), 25);
+        java.util.List<LivingEntity> all = new java.util.ArrayList<>(Arts.cone(ctx.caster(), ctx.caster().getEyePosition(), ctx.look(), ctx.params().range(), 50));
+        all.remove(seen);
+        all.sort(java.util.Comparator.comparingDouble(ctx.caster()::distanceToSqr));
+        if (seen != null) {
+            all.add(0, seen);
+        }
+        Arts.play(ctx.caster(), t -> {
+            int i = (t - 1) / 4;
+            if ((t - 1) % 4 == 0) {
+                one(ctx, i + 1, all.isEmpty() ? null : all.get(i % all.size()));
+            }
+            return i + 1 >= count;
+        });
+    }
+
+    private static void one(JutsuContext ctx, int nth, LivingEntity prey) {
         JutsuDefinition.Params p = ctx.params();
         LivingEntity caster = ctx.caster();
         ServerLevel level = ctx.level();
@@ -40,17 +63,16 @@ public final class BeastTechniques {
         Nature nature = ctx.def().nature().orElse(null);
         InkLook look = InkLook.of(nature);
         double range = p.range() > 0 ? p.range() : 32;
-        LivingEntity prey = JutsuBehaviors.lookTarget(caster, range, 25);
         Vec3 pool = nature == Nature.WATER ? water(level, caster) : null;
         float better = pool == null ? 1 : FROM_WATER;
         float power = ctx.power() * better, grow = (float) Math.sqrt(Math.max(0.3f, power));
         float charge = 0.7f + 0.3f * ctx.charge(), size = Mth.clamp((0.5f + p.radius() * 0.25f) * grow * charge, 0.5f, 4.2f), radius = p.radius() * grow * charge;
         float damage = (p.damage() + p.chargeDamage() * ctx.charge()) * power;
         Vec3 side = ctx.flatLook().yRot(Mth.HALF_PI);
-        Vec3 from = pool != null ? pool : ElementalBehaviors.ground(level, caster.position().subtract(ctx.flatLook().scale(1.4)).add(side.scale(caster.getRandom().nextBoolean() ? 2.2 : -2.2)));
-        Vec3[] to = {prey != null ? chest(prey) : ElementalBehaviors.aim(caster, range)};
+        Vec3 from = pool != null ? pool : ElementalBehaviors.ground(level, caster.position().subtract(ctx.flatLook().scale(1.4)).add(side.scale(nth == 0 ? caster.getRandom().nextBoolean() ? 2.2 : -2.2 : (nth % 2 == 0 ? 1 : -1) * (1.6 + nth * 1.5))));
+        Vec3[] to = {(prey != null ? chest(prey) : ElementalBehaviors.aim(caster, range)).add(nth < 2 ? Vec3.ZERO : side.scale((nth % 2 == 0 ? 1 : -1) * p.radius() * 0.8))};
         int life = Mth.clamp((int) (from.distanceTo(to[0]) / Math.max(0.3f, p.speed()) / InkPaths.FLIES) + 22, 34, 76), lands = Math.round(life * InkPaths.FLIES);
-        int seed = caster.getRandom().nextInt(30000), which = 20 + caster.getRandom().nextInt(6);
+        int seed = caster.getRandom().nextInt(30000), which = nth > 0 ? 40 + nth : 20 + caster.getRandom().nextInt(6);
         InkKind kind = shark ? InkKind.SHARK : InkKind.DRAGON;
         Ink.of(kind, look).at(from).to(to[0]).size(size).life(life).seed(seed).key(caster, which).send(level);
         level.playSound(null, from.x, from.y, from.z, voice(nature), SoundSource.PLAYERS, 2f, 0.6f);

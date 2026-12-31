@@ -44,5 +44,10 @@ public enum InkKind {
     /** A cone of dust, its point at {@code at}, {@code size} wide at {@code to}. */ CONE,
     /** A standing sheet of ice, its face to {@code to}. */ PANE,
     /** A fist of chakra. */ FIST,
-    /** A bird. */ BIRD
+    /** A bird. */ BIRD,
+    /** A net {@code wide} across flying from {@code at} to {@code to}, its strings {@code size} thick. */ NET,
+    /** Three strands winding round each other from {@code at} to {@code to}, {@code size} thick, {@code wide} round at the end. */ SPIRAL,
+    /** Flames in a ring of {@code size} round, {@code power} high. */ FLAME_RING,
+    /** Thrown-up ground: a crack opening from {@code at} to {@code to}, {@code wide} across. */ CRACK,
+    /** Mist or dust lying over the ground, {@code size} round and {@code wide} high. */ MIST
 }

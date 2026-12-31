@@ -12185,5 +12185,10 @@
   "noirm.mastery.4.gives": "Half the seals are enough",
   "noirm.mastery.5.gives": "Hardly a seal, your own colour in it, and it grows the biggest",
   "screen.noirm.jutsu.behavior.beast": "Beast",
-  "help.noirm.vfx.jutsu_glow": "How much light fire, lightning and chakra throw around them, and how much the air trembles over fire (0: off, a little faster)."
+  "help.noirm.vfx.jutsu_glow": "How much light fire, lightning and chakra throw around them, and how much the air trembles over fire (0: off, a little faster).",
+  "jutsu.noirm.katon.running_fire": "Fire Release: Running Fire",
+  "jutsu.noirm.katon.phoenix_nails": "Fire Release: Phoenix Sage Flower Nails",
+  "jutsu.noirm.katon.flame_encampment": "Fire Release: Flame Encampment",
+  "jutsu.noirm.katon.blast_wave_dance": "Fire Release: Blast Wave Wild Dance",
+  "jutsu.noirm.katon.searing_migraine": "Fire Release: Searing Migraine"
 }

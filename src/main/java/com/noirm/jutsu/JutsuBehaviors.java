@@ -199,13 +199,22 @@ public final class JutsuBehaviors {
     /** The Aburame's insect techniques (aburame.AburameBehaviors). */
     private static final Map<String, JutsuBehavior> ABURAME = com.noirm.aburame.AburameBehaviors.all();
 
+    /** The five natures' own ways (the chakra wave): FireArts, LightningArts, WaterArts, WindArts, EarthArts. */
+    private static final Map<String, JutsuBehavior> ARTS = Map.ofEntries(
+            Map.entry("phoenix", FireArts::phoenix),
+            Map.entry("net", FireArts::net),
+            Map.entry("running_fire", FireArts::running),
+            Map.entry("encampment", FireArts::encampment),
+            Map.entry("spiral", FireArts::spiral),
+            Map.entry("rolling_blast", FireArts::rolling));
+
     public static JutsuBehavior get(String name) {
         JutsuBehavior b = BEHAVIORS.get(name);
-        return b != null ? b : ABURAME.get(name);
+        return b != null ? b : ARTS.getOrDefault(name, ABURAME.get(name));
     }
 
     public static boolean exists(String name) {
-        return BEHAVIORS.containsKey(name) || ABURAME.containsKey(name);
+        return BEHAVIORS.containsKey(name) || ARTS.containsKey(name) || ABURAME.containsKey(name);
     }
 
     // ------------------------------------------------------------ projectile: fireball, water bullet…

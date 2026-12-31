@@ -40,7 +40,8 @@ public class JutsuProjectile extends Projectile {
      * lightning needle.
      */
     public enum Look {
-        ORB, FIREBALL, BULLET, DRAGON, OIL, NEEDLE;
+        ORB, FIREBALL, BULLET, DRAGON, OIL, NEEDLE,
+        /** A shuriken in a flame: it goes on through whoever it hits. */ NAILS;
 
         public static Look of(String name) {
             for (Look look : values()) {
@@ -60,6 +61,8 @@ public class JutsuProjectile extends Projectile {
     private static final net.minecraft.core.particles.DustParticleOptions BEAST_RED =
             new net.minecraft.core.particles.DustParticleOptions(new org.joml.Vector3f(0.9f, 0.1f, 0.1f), 1.5f);
 
+    /** Whom a NAILS shot already went through. */
+    private final java.util.Set<Integer> pierced = new java.util.HashSet<>();
     private float damage;
     private float knockback;
     private float posture;
@@ -285,6 +288,9 @@ public class JutsuProjectile extends Projectile {
         if (owner != null && (entity == owner || com.noirm.jutsu.JutsuEffects.isFriendly(owner, entity))) {
             return false;
         }
+        if (pierced.contains(entity.getId())) {
+            return false;
+        }
         return super.canHitEntity(entity);
     }
 
@@ -295,6 +301,12 @@ public class JutsuProjectile extends Projectile {
             JutsuEffects.hit(this, target, damage, knockback, posture, fireSeconds, getDeltaMovement());
             if (target instanceof LivingEntity living) {
                 JutsuEffects.applyEffects(living, effect, effectTicks);
+            }
+            if (look() == Look.NAILS && pierced.add(target.getId())) {
+                if (level() instanceof ServerLevel serverLevel) {
+                    JutsuImpacts.burst(serverLevel, nature(), position(), size() * 0.7f);
+                }
+                return;
             }
         }
         burst();
