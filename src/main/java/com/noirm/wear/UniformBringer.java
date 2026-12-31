@@ -49,7 +49,7 @@ public final class UniformBringer {
     private static final String WAITS = "NoirmUniform", TAG = "NoirmUniformBringer";
     /** Ticks after the promotion before anybody comes; after this long with no place to stand, it is simply given. */
     private static final int SOON = 60, GIVE_UP = 900;
-    private static final double NEAR = 2.5;
+    private static final double NEAR = 3.6;
 
     private static final class Scene {
         final SparringNinja who;
