@@ -81,7 +81,7 @@ public final class GymPlay {
     // ------------------------------------------------------------ from the server
 
     static void shown(Exercise e, GymPackets.Show p) {
-        if (e != null && (e.group().equals("carry") || e.group().equals("run"))) {
+        if (e != null && (e.group().equals("carry") || e.group().equals("run") || e.group().equals("none"))) {
             return; // on your way with it: you keep your legs
         }
         Minecraft mc = Minecraft.getInstance();

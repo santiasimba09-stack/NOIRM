@@ -57,6 +57,8 @@ public final class BodyEvents {
     /** One tick (public for tests). */
     public static void tick(ServerPlayer player, Body body) {
         Workouts.tick(player);
+        Montage.tick(player);
+        ArmWrestle.tick(player);
         Running.tick(player, body);
         TreeRun.tick(player);
         Running.travel(player);
@@ -71,6 +73,7 @@ public final class BodyEvents {
         if (player.tickCount % 20 == 0) {
             Soak.tick(player, body);
             WildPlaces.tick(player, body);
+            Onlookers.tick(player, body);
             second(player, body, now);
         }
         if (body.dirty && player.tickCount % 10 == 0) {
@@ -360,6 +363,10 @@ public final class BodyEvents {
     @SubscribeEvent
     public static void left(PlayerEvent.PlayerLoggedOutEvent event) {
         Mind.gone(event.getEntity());
+        Montage.gone(event.getEntity());
+        if (event.getEntity() instanceof ServerPlayer player) {
+            ArmWrestle.gone(player);
+        }
         TreeRun.gone(event.getEntity());
         if (event.getEntity() instanceof ServerPlayer player) {
             Workouts.end(player, false);

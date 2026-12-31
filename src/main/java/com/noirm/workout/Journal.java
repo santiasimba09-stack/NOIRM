@@ -24,6 +24,31 @@ public final class Journal {
 
     private Journal() {}
 
+    /** The journal opens: the land's records and the crew, which only the server knows. */
+    static void pages(ServerPlayer player) {
+        net.minecraft.nbt.CompoundTag tag = new net.minecraft.nbt.CompoundTag();
+        net.minecraft.nbt.ListTag land = new net.minecraft.nbt.ListTag(), crew = new net.minecraft.nbt.ListTag();
+        Records.of(player.serverLevel()).held().forEach((key, h) -> {
+            net.minecraft.nbt.CompoundTag one = new net.minecraft.nbt.CompoundTag();
+            one.putString("key", key);
+            one.putString("who", h.who());
+            one.putFloat("value", h.value());
+            one.putBoolean("mine", h.player() && h.who().equals(player.getScoreboardName()));
+            land.add(one);
+        });
+        for (com.noirm.entity.SparringNinja n : com.noirm.ally.CrewPackets.loaded(player)) {
+            net.minecraft.nbt.CompoundTag one = new net.minecraft.nbt.CompoundTag();
+            one.putInt("id", n.getId());
+            one.putString("name", n.getDisplayName().getString());
+            one.putString("plan", n.allyState().plan);
+            crew.add(one);
+        }
+        tag.put("land", land);
+        tag.put("crew", crew);
+        tag.putString("skip", Montage.refuses(player) == null ? "" : net.minecraft.network.chat.Component.Serializer.toJson(Montage.refuses(player)));
+        NoirmNetwork.sendToPlayer(player, new GymPackets.Pages(tag));
+    }
+
     /** The day in the game, from its clock. */
     public static long day(Player player) {
         return player.level().getDayTime() / Body.DAY;
@@ -44,6 +69,7 @@ public final class Journal {
         if (body.vowGoal > 0 && body.vow.equals(e.id())) {
             vowed(player, body, 1);
         }
+        Programme.did(player, body, e);
         came(player, body);
     }
 
@@ -123,6 +149,11 @@ public final class Journal {
             if (body.best("kg_" + e.id(), s.kilos) && !first) {
                 record(player, "kg_" + e.id(), s.kilos);
             }
+        } else if (e.inWater() && s.metres > 30f) {
+            boolean first = body.record("swim_far") <= 0f;
+            if (body.best("swim_far", Math.round(s.metres)) && !first) {
+                record(player, "swim_far", Math.round(s.metres));
+            }
         } else if (s.best > 2 && e.kind() != Kind.STROKE && s.best > body.record("reps_" + e.id())) {
             boolean first = body.record("reps_" + e.id()) <= 0f;
             body.best("reps_" + e.id(), s.best);
@@ -185,6 +216,10 @@ public final class Journal {
 
     /** A new day: promises that ran out, and a body that did nothing for five days. */
     static void newDay(Player player, Body body) {
+        body.page();
+        if (player instanceof ServerPlayer server) {
+            Programme.today(server, body);
+        }
         long today = day(player);
         if (body.vowGoal > 0 && today - body.vowDay > VOW_DAYS) {
             body.vowGoal = body.vowDone = 0;

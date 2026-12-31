@@ -278,6 +278,68 @@ public final class GymPackets {
         }
     }
 
+    /** Arm wrestling: against whom ({@code foe}), how far it leans (1 won), ticks a beat (0: over, or not begun), whether they push with all they have, whose match, and a word. */
+    public record Arm(int foe, float tilt, int beat, boolean surge, int who, String word) {
+        void encode(FriendlyByteBuf buf) {
+            buf.writeVarInt(foe);
+            buf.writeFloat(tilt);
+            buf.writeVarInt(beat);
+            buf.writeBoolean(surge);
+            buf.writeInt(who);
+            buf.writeUtf(word);
+        }
+
+        static Arm decode(FriendlyByteBuf buf) {
+            return new Arm(buf.readVarInt(), buf.readFloat(), buf.readVarInt(), buf.readBoolean(), buf.readInt(), buf.readUtf());
+        }
+
+        void handle(Supplier<NetworkEvent.Context> context) {
+            DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> com.noirm.client.workout.ArmScreen.receive(this));
+            context.get().setPacketHandled(true);
+        }
+    }
+
+    /** {@code days} pass in one scene (client/workout/MontageScreen): the days done before, of how many, whose programme, and the movements to show. */
+    public record Scene(int days, int from, int of, String master, String shows) {
+        void encode(FriendlyByteBuf buf) {
+            buf.writeVarInt(days);
+            buf.writeVarInt(from);
+            buf.writeVarInt(of);
+            buf.writeUtf(master);
+            buf.writeUtf(shows);
+        }
+
+        static Scene decode(FriendlyByteBuf buf) {
+            return new Scene(buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readUtf(), buf.readUtf());
+        }
+
+        void handle(Supplier<NetworkEvent.Context> context) {
+            DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> com.noirm.client.workout.MontageScreen.open(this));
+            context.get().setPacketHandled(true);
+        }
+    }
+
+    /** What the journal can't know by itself: who holds the land's records, and the crew with what each trains. */
+    public record Pages(CompoundTag tag) {
+        void encode(FriendlyByteBuf buf) {
+            buf.writeNbt(tag);
+        }
+
+        static Pages decode(FriendlyByteBuf buf) {
+            return new Pages(buf.readNbt());
+        }
+
+        void handle(Supplier<NetworkEvent.Context> context) {
+            DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> com.noirm.client.workout.JournalScreen.open(tag));
+            context.get().setPacketHandled(true);
+        }
+    }
+
+    /** The same for others who make somebody move. */
+    public static void show(LivingEntity who, Show packet) {
+        showNear(who, packet);
+    }
+
     static void showNear(LivingEntity who, Object packet) {
         NoirmNetwork.sendToTrackingAndSelf(who, packet);
     }
@@ -294,6 +356,9 @@ public final class GymPackets {
         channel.messageBuilder(BodySync.class, id++, NetworkDirection.PLAY_TO_CLIENT).encoder(BodySync::encode).decoder(BodySync::decode).consumerMainThread(BodySync::handle).add();
         channel.messageBuilder(Moment.class, id++, NetworkDirection.PLAY_TO_CLIENT).encoder(Moment::encode).decoder(Moment::decode).consumerMainThread(Moment::handle).add();
         channel.messageBuilder(RunState.class, id++, NetworkDirection.PLAY_TO_CLIENT).encoder(RunState::encode).decoder(RunState::decode).consumerMainThread(RunState::handle).add();
+        channel.messageBuilder(Scene.class, id++, NetworkDirection.PLAY_TO_CLIENT).encoder(Scene::encode).decoder(Scene::decode).consumerMainThread(Scene::handle).add();
+        channel.messageBuilder(Arm.class, id++, NetworkDirection.PLAY_TO_CLIENT).encoder(Arm::encode).decoder(Arm::decode).consumerMainThread(Arm::handle).add();
+        channel.messageBuilder(Pages.class, id++, NetworkDirection.PLAY_TO_CLIENT).encoder(Pages::encode).decoder(Pages::decode).consumerMainThread(Pages::handle).add();
         return id;
     }
 }

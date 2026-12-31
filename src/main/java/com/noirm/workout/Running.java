@@ -218,7 +218,9 @@ public final class Running {
         body.warmUntil = Math.max(body.warmUntil, player.level().getGameTime() + 1200);
         body.sweatUntil = player.level().getGameTime() + 900;
         Journal.came(player, body);
-        Journal.daily(player, body, 3, Math.round((float) (4.3 * PACE[run.pace])));
+        int metres = Math.round((float) (4.3 * PACE[run.pace]));
+        Journal.daily(player, body, 3, metres);
+        Programme.did(player, body, run.hands ? "handwalk" : "run", metres);
         if (Multipliers.tiredness() && body.tired(Part.LEGS) > 0.97f && player.getRandom().nextInt(60) == 0) {
             Workouts.strain(player, body, Part.LEGS);
             end(player);

@@ -187,6 +187,34 @@ def write(path, data):
         f.write("\n")
 
 
+def arm_top():
+    """The lid of a barrel, 32 by 32: planks, an iron hoop, two leather pads for the elbows, scratches and rings of cups between them."""
+    r = random.Random(77)
+    im = Image.new("RGBA", (32, 32))
+    px = im.load()
+    for y in range(32):
+        for x in range(32):
+            plank = (y + 1) // 6
+            v = 118 + (plank * 37 % 5 - 2) * 7 + r.randint(-7, 7) + (4 if (x * 7 + plank * 13) % 9 < 2 else 0)
+            if (y + 1) % 6 == 0:
+                v -= 42
+            c = (v, int(v * .73), int(v * .45))
+            if min(x, y, 31 - x, 31 - y) < 2:
+                g = 74 + r.randint(-9, 9) + (18 if y < 2 or x < 2 else 0)
+                c = (g, g, g + 3)
+            px[x, y] = c + (255,)
+    d = ImageDraw.Draw(im)
+    for cx, cy in ((20, 9), (11, 22)):
+        d.ellipse((cx - 5, cy - 4, cx + 5, cy + 4), fill=(74, 40, 27, 255), outline=(38, 20, 15, 255))
+        d.arc((cx - 4, cy - 3, cx + 3, cy + 2), 190, 300, fill=(112, 66, 44, 255))
+        for k in range(5):
+            px[cx - 3 + k * 2 - (k > 3), cy + r.choice((-1, 0, 1, 2))] = (92, 54, 37, 255)
+    d.arc((21, 18, 28, 25), 0, 300, fill=(82, 56, 36, 255))
+    d.line((5, 6, 12, 11), fill=(76, 52, 33, 255))
+    d.line((6, 12, 9, 7), fill=(150, 112, 72, 255))
+    return im
+
+
 def things():
     a, d = os.path.join(HERE, "../../src/main/resources/assets/noirm"), os.path.join(HERE, "../../src/main/resources/data/noirm")
     for i, (name, (colour, sign)) in enumerate(BOOKS.items()):
@@ -204,6 +232,14 @@ def things():
     write(os.path.join(d, "loot_tables/blocks/shogi_board.json"), {"type": "minecraft:block", "pools": [{"rolls": 1, "entries": [{"type": "minecraft:item", "name": "noirm:shogi_board"}]}]})
     write(os.path.join(d, "recipes/shogi_board.json"), {"type": "minecraft:crafting_shaped", "category": "misc", "pattern": ["BBB", "PPP", "S S"], "key": {"B": {"item": "minecraft:birch_button"}, "P": {"tag": "minecraft:planks"}, "S": {"item": "minecraft:stick"}},
                                                         "result": {"item": "noirm:shogi_board"}})
+    # the barrel two elbows have been leaning on for years
+    arm_top().save(os.path.join(a, "textures/block/arm_barrel_top.png"))
+    write(os.path.join(a, "models/block/arm_barrel.json"), {"parent": "minecraft:block/cube_bottom_top", "textures": {"top": "noirm:block/arm_barrel_top", "side": "minecraft:block/barrel_side", "bottom": "minecraft:block/barrel_bottom"}})
+    write(os.path.join(a, "blockstates/arm_barrel.json"), {"variants": {"": {"model": "noirm:block/arm_barrel"}}})
+    write(os.path.join(a, "models/item/arm_barrel.json"), {"parent": "noirm:block/arm_barrel"})
+    write(os.path.join(d, "loot_tables/blocks/arm_barrel.json"), {"type": "minecraft:block", "pools": [{"rolls": 1, "entries": [{"type": "minecraft:item", "name": "noirm:arm_barrel"}]}]})
+    write(os.path.join(d, "recipes/arm_barrel.json"), {"type": "minecraft:crafting_shapeless", "category": "misc", "ingredients": [{"item": "minecraft:barrel"}, {"item": "minecraft:leather"}, {"item": "minecraft:leather"}],
+                                                        "result": {"item": "noirm:arm_barrel"}})
 
 
 def main():

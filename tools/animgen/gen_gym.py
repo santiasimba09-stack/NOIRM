@@ -541,6 +541,25 @@ def _(p):
                 lh=((6.4, 14.4, 6.0), PALM), rf=((-4.4, 0, -4), SOLE), lf=((4.4, 0, 0), SOLE), knees=(-6, 7, 9))
 
 
+# ------------------------------------------------------------------ against somebody
+
+@exercise("arm_wrestle", ticks=40, steps=20, loop=False, extra=(((120, 86, 52), (-7.5, 0, 6), (7.5, 17, 21)),))
+def _(p):
+    """0: their hand has mine down; 0.5 even; 1: theirs is down. The elbow stays on the barrel."""
+    w = p * 2 - 1
+    k = abs(w)
+    return Step((0, 9.6, -4.0), torso=(30 + 3 * k, 0, 11 * w), waist=8, head=(-20, 0, -9 * w), rh=((-0.4 + 5.2 * w, 23.2 - 3.4 * k * k, 10.8 - 1.2 * k), PALM), elbows=(-8, 15, 9),
+                lh=((6.6, 17.6, 8.6), PALM), rf=((-4.6, 0, -8.6), SOLE), lf=((4.6, 0, 1.2), SOLE), knees=(-6, 7, 9))
+
+
+@exercise("iron_body", ticks=40)
+def _(p):
+    """Hands behind the back, the belly open; at the start of every beat the whole body closes."""
+    k = max(0, math.cos(2 * math.pi * p)) ** 3
+    return Step((0, mix(10.9, 9.7, k), -0.6), torso=(mix(-4, 9, k), 0, 0), waist=mix(-3, 7, k), head=(mix(2, 8, k), 0, 0), rh=((-4.4, mix(12.4, 14.6, k), mix(-3.4, 1.4, k)), PALM),
+                lh=((4.4, mix(12.4, 14.6, k), mix(-3.4, 1.4, k)), PALM), elbows=(-13, 15, mix(-5, -1, k)), rf=((-5.4, 0, 0), SOLE), lf=((5.4, 0, 0), SOLE), knees=(-9, 7, 6))
+
+
 # ------------------------------------------------------------------ once: played by time, not by phase
 
 @exercise("strain", ticks=24, steps=24, loop=False, extra=(((130, 126, 120), (-6, 0, 3), (6, 10, 13)),))

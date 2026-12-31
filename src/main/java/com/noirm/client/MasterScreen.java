@@ -192,11 +192,13 @@ public class MasterScreen extends Screen implements NoirmStyled {
         Ui.card(g, x, y, w, h, ready ? Theme.GOLD : 0);
         Component spar = own("spar");
         int buttonW = Math.max(64, font.width(spar) + 16);
-        int textW = w - buttonW - 22;
+        Component train = info.on() >= 0 ? Component.translatable("programme.noirm.button.on", info.on() + 1, info.days()) : Component.translatable("programme.noirm.button");
+        int trainW = info.days() == 0 ? 0 : Math.max(72, font.width(train) + 16);
+        int textW = w - buttonW - 22 - (trainW == 0 ? 0 : trainW + 6);
         Ui.text(g, font, own("test"), x + Theme.S4, y + 6, textW, Theme.GOLD);
         Component rules = own("test.rules", info.hits(), info.postureBreaks(), info.seconds());
         Ui.text(g, font, rules, x + Theme.S4, y + 19, textW, Theme.TEXT_DIM);
-        hits.add(new Hit(x, y, w - buttonW - 10, h, null, List.of(own("test").copy().withStyle(s -> s.withColor(Theme.GOLD)), rules, own("test.safe"))));
+        hits.add(new Hit(x, y, w - buttonW - 10 - trainW, h, null, List.of(own("test").copy().withStyle(s -> s.withColor(Theme.GOLD)), rules, own("test.safe"))));
         // The button: live if you can spar now; otherwise greyed, with the reason.
         int bx = x + w - buttonW - 8;
         int by = y + (h - BUTTON_H) / 2;
@@ -204,6 +206,13 @@ public class MasterScreen extends Screen implements NoirmStyled {
         Ui.button(g, font, bx, by, buttonW, BUTTON_H, spar, hover.get(HoverTracker.key(1, 0), over), ready, Theme.SEAL, true);
         hits.add(new Hit(bx, by, buttonW, BUTTON_H, ready ? () -> send(MasterPackets.Action.SPAR, "") : null,
                 ready ? List.of(own("spar.tip")) : List.of(info.sparBlocker())));
+        if (trainW > 0) { // days of training under them
+            int tx = bx - trainW - 6;
+            boolean free = info.on() == -1, onIt = free && !motion.closing() && Ui.in(mouseX, mouseY, tx, by, trainW, BUTTON_H);
+            Ui.button(g, font, tx, by, trainW, BUTTON_H, train, hover.get(HoverTracker.key(1, 1), onIt), free, LEAF, true);
+            Component tip = Component.translatable(info.on() == -2 ? "programme.noirm.button.busy" : info.on() >= 0 ? "programme.noirm.button.going" : "programme.noirm.button.tip", info.days(), info.aDay());
+            hits.add(new Hit(tx, by, trainW, BUTTON_H, free ? () -> send(MasterPackets.Action.PROGRAMME, "") : null, List.of(tip)));
+        }
         return y + h;
     }
 

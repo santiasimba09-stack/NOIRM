@@ -645,6 +645,7 @@ public class SparringNinja extends PathfinderMob implements CombatStats, CombatL
         }
         if (tickCount % 100 == 0) {
             com.noirm.ally.AllyMind.drift(this, player);
+            com.noirm.workout.CrewPlans.tick(this);
         }
         com.noirm.ally.AllyMind.support(this, player);
         com.noirm.ally.NatureTeaching.tick(this, player);

@@ -24,7 +24,13 @@ public enum GymWish {
     /** A game for the head ({@link Mind}): {@code word} which; {@code number} -1 it begins, -2 it goes on, else the score. */
     MIND,
     /** Up a trunk ({@link TreeRun}): {@code number} -1 it begins, 1 they reached the crown, else they came off. */
-    TREE;
+    TREE,
+    /** The journal: {@code word} "" asks for its pages, "quit" ends a master's programme, "skip" lets {@code number} days pass ({@link Montage}). */
+    JOURNAL,
+    /** What somebody of the crew trains while you do something else: {@code number} the ninja's id, {@code word} the plan ({@link CrewPlans}). */
+    PLAN,
+    /** Arm wrestling ({@link ArmWrestle}): {@code number} how well a push was timed (0 to 1000), or -1 to give up. */
+    PUSH;
 
     void grant(ServerPlayer player, int number, String word) {
         Body body = Body.of(player);
@@ -94,6 +100,15 @@ public enum GymWish {
                 }
             }
             case VOW -> Journal.vow(player, body, word, number);
+            case JOURNAL -> {
+                switch (word) {
+                    case "quit" -> Programme.quit(player);
+                    case "skip" -> Montage.begin(player, number);
+                    default -> Journal.pages(player);
+                }
+            }
+            case PLAN -> CrewPlans.set(player, number, word);
+            case PUSH -> ArmWrestle.push(player, number);
         }
     }
 }

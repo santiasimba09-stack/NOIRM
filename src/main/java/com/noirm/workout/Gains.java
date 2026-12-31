@@ -34,6 +34,7 @@ public final class Gains {
             return;
         }
         give(player, key, amount * NOW);
+        body.workToday += amount;
         body.food.merge(key, amount * FOOD, Float::sum);
         body.sleep.merge(key, amount * SLEEP, Float::sum);
         body.touch();

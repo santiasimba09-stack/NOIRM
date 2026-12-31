@@ -554,9 +554,8 @@ final class Buildings {
         for (int u = u1 + 2; u <= u2 - 2; u += 3) {
             table(f, u, v2 - 2, 0);
         }
-        if (!ramen) { // tea goes with small shogi
-            f.set(u2 - 1, 0, (v1 + v2) / 2 + 1, com.noirm.registry.NoirmBlocks.SHOGI_BOARD.get());
-        }
+        // tea goes with small shogi, ramen with strong arms
+        f.set(u2 - 1, 0, (v1 + v2) / 2 + 1, ramen ? com.noirm.registry.NoirmBlocks.ARM_BARREL.get() : com.noirm.registry.NoirmBlocks.SHOGI_BOARD.get());
         f.set(mid, 2, (v1 + v2) / 2 + 1, HANGING_LANTERN);
         ladder(f, u2 - 1, v1 + 1, 0, floors * STOREY - 1, floors);
         bed(f, u1 + 1, v1 + 2, STOREY);

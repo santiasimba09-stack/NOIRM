@@ -249,6 +249,7 @@ public final class Rivals {
     }
 
     static void forget(ServerPlayer player) {
+        RivalTrains.forget(player);
         BODIES.remove(player.getUUID());
     }
 
@@ -321,6 +322,9 @@ public final class Rivals {
             if (n.getTarget() != player && n.distanceTo(player) < 32 && !player.isCreative()) {
                 n.setTarget(player);
             }
+            return;
+        }
+        if (RivalTrains.tick(player, r)) {
             return;
         }
         boolean outside = com.noirm.world.village.VillageAtmosphere.paletteAt(level, player) < 0;

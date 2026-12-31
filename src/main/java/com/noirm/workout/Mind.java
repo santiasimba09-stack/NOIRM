@@ -85,6 +85,9 @@ public final class Mind {
         } else if (body.best(key, score) && score > g.full / 4) {
             Journal.record(player, key, score);
         }
+        if (score >= g.full / 3) {
+            Programme.did(player, body, key, 1);
+        }
         Journal.came(player, body);
         return worth;
     }

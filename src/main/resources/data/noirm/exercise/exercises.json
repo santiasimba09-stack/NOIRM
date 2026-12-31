@@ -40,5 +40,7 @@
   "leaves": {"group": "none", "kind": "hold", "pace": 80, "mult": 9, "body": 0, "load": "none", "stamina": 0, "train": {}, "parts": {"core": 1.0}},
   "sit": {"group": "none", "kind": "hold", "pace": 80, "mult": 9, "body": 0, "load": "none", "stamina": 0, "train": {}, "parts": {"core": 1.0}},
   "read": {"group": "none", "kind": "hold", "pace": 100, "mult": 9, "body": 0, "load": "none", "stamina": 0, "train": {}, "parts": {"core": 1.0}},
-  "tree_run": {"group": "none", "kind": "hold", "pace": 10, "mult": 9, "body": 0, "load": "none", "stamina": 0, "train": {}, "parts": {"legs": 1.0}}
+  "tree_run": {"group": "none", "kind": "hold", "pace": 10, "mult": 9, "body": 0, "load": "none", "stamina": 0, "train": {}, "parts": {"legs": 1.0}},
+  "iron_body": {"group": "floor", "kind": "beat", "pace": 40, "mult": 3.0, "body": 0.4, "load": "none", "stamina": 1.2, "train": {"durability": 1.1, "vitality": 0.5, "willpower": 0.4}, "parts": {"core": 0.7, "arms": 0.15, "legs": 0.15}},
+  "arm_wrestle": {"group": "none", "kind": "hold", "pace": 40, "mult": 3.0, "body": 0, "load": "none", "stamina": 0, "train": {}, "parts": {"arms": 1.0}}
 }

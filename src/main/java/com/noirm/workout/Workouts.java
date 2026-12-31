@@ -60,6 +60,8 @@ public final class Workouts {
         /** The post they stand before, or null; and when it last hit them. */
         public com.noirm.entity.TrainingDummy post;
         long hurtAt;
+        /** How far they swam in it. */
+        float metres;
 
         Session(Exercise exercise, String lift, float kilos, int thing) {
             this.exercise = exercise;
@@ -89,7 +91,7 @@ public final class Workouts {
     /** Why somebody can't start this now, or null. */
     public static Component refuses(Player player, Exercise e) {
         Body body = Body.of(player);
-        if (body == null || player.isSpectator() || player.isPassenger() || player.isSleeping() || com.noirm.downed.Downed.isDowned(player)) {
+        if (body == null || player.isSpectator() || player.isPassenger() || player.isSleeping() || Montage.on(player) || com.noirm.downed.Downed.isDowned(player)) {
             return Component.translatable("message.noirm.gym.not_now");
         }
         for (var need : e.need().entrySet()) {
@@ -102,6 +104,9 @@ public final class Workouts {
         }
         if (e.group().equals("climb") && Float.isNaN(wall(player))) {
             return Component.translatable("message.noirm.gym.wall");
+        }
+        if (e.id().equals("iron_body") && Partner.of(player) == null) {
+            return Component.translatable("message.noirm.gym.partner");
         }
         if (e.group().equals("bar") && bar(player) == null) {
             return Component.translatable("message.noirm.gym.bar");
@@ -200,6 +205,9 @@ public final class Workouts {
             s.set = 0;
             s.perfect = 0;
             Posts.missed(player, s);
+            if (s.exercise.id().equals("iron_body")) {
+                Partner.strikes(player, 0f);
+            }
             return false;
         }
         if (now - s.lastRep < Math.max(3, Math.round(s.exercise.pace() * (s.exercise.kind() == Kind.BEAT || s.exercise.kind() == Kind.STROKE ? 0.35f : 0.55f)))) {
@@ -209,8 +217,9 @@ public final class Workouts {
         measure(player, s);
         quality = Mth.clamp(quality, 0f, 1f);
         int possible = s.possible();
+        s.helped &= s.set > 0;
         float cost = 1f / Math.max(1, possible) * (1.12f - 0.24f * quality);
-        if (possible == 0 || s.effort + cost * 0.5f > 1f) {
+        if (possible == 0 || s.effort + cost * 0.5f > 1f && !Partner.oneMore(player, s)) {
             fail(player, s, body);
             return false;
         }
@@ -231,6 +240,9 @@ public final class Workouts {
             com.noirm.combat.StyleSkill.practise(player, com.noirm.combat.CombatSystem.styleFor(player), 0.35f + 0.75f * quality * quality);
         }
         after(player, s, body, now);
+        if (s.exercise.id().equals("iron_body")) {
+            Partner.strikes(player, quality);
+        }
         if (s.post != null) {
             Posts.beat(player, s.post, quality);
         }

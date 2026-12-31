@@ -111,6 +111,7 @@ public final class GymWheel extends Screen {
             }
             Exercise.group("floor").forEach(e -> add(player, e));
             spots.add(new Spot("seals", Component.translatable("hud.noirm.gym.wish.mind"), Component.empty(), true, () -> minecraft.setScreen(mind())));
+            wish("read", "journal", true, GymWish.JOURNAL, 0);
             boolean runs = GymClient.run != null;
             wish("run", runs ? "run_stop" : "run", true, GymWish.RUN, 0);
             if (!runs) {

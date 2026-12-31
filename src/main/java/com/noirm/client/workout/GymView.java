@@ -37,6 +37,8 @@ public final class GymView {
         public float facing = Float.NaN;
         private float turned = Float.NaN;
         private float weight, weightBefore;
+        /** The place in the movement somebody else decides (arm wrestling), or NaN. */
+        public float to = Float.NaN;
         private boolean leaving;
         /** Goes on by itself until nobody tells us any more: ticks left, or -1. */
         private int told = -1;
@@ -91,6 +93,7 @@ public final class GymView {
         s.stop = -1f;
         s.facing = Float.NaN;
         s.told = -1;
+        s.to = Float.NaN;
         return s;
     }
 
@@ -156,7 +159,7 @@ public final class GymView {
             }
             s.weight = Mth.clamp(s.weight + (s.leaving ? -1f : 1f) / FADE, 0f, 1f);
             s.phaseBefore = s.phase;
-            s.phase += s.rate;
+            s.phase += Float.isNaN(s.to) ? s.rate : (s.to - s.phase) * 0.3f;
             if (s.stop >= 0f && s.phaseBefore <= s.stop && s.phase > s.stop) {
                 s.phase = s.stop;
             }

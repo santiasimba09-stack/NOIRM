@@ -25,6 +25,7 @@ public final class Multipliers {
         m += Books.read(body, "body") ? 0.05f : 0f;
         m += e.parts().containsKey(Part.LUNGS) && Books.read(body, "breath") ? 0.1f : 0f;
         m += WildPlaces.teaches(player, e);
+        m += Programme.teaches(player, body, e);
         return m * clan(player, e);
     }
 

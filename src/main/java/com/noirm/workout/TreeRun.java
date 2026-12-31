@@ -116,6 +116,7 @@ public final class TreeRun {
         if (body.best("climb_high", (float) high) && high > 6) {
             Journal.record(player, "climb_high", (float) high);
         }
+        Programme.did(player, body, "tree_run", 1);
         Journal.came(player, body);
         body.touch();
         return high;

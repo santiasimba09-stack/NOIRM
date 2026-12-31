@@ -20,6 +20,8 @@ public final class Rival {
     public float level;
     public long lastDay = -1;
     public int wins, losses;
+    /** The day they were last seen training. */
+    public long trainedDay = -10;
     /** Show up and fight the next time you're out of a village. */
     public boolean showUp;
     /** A challenge's meeting point (null = none) and the day it expires. */
@@ -46,6 +48,7 @@ public final class Rival {
         t.putFloat("Level", level);
         t.putLong("LastDay", lastDay);
         t.putInt("Wins", wins);
+        t.putLong("Trained", trainedDay);
         t.putInt("Losses", losses);
         t.putBoolean("ShowUp", showUp);
         if (!bond.isEmpty()) {
@@ -77,6 +80,7 @@ public final class Rival {
         r.level = t.getFloat("Level");
         r.lastDay = t.getLong("LastDay");
         r.wins = t.getInt("Wins");
+        r.trainedDay = t.contains("Trained") ? t.getLong("Trained") : -10;
         r.losses = t.getInt("Losses");
         r.showUp = t.getBoolean("ShowUp");
         r.bond = t.getString("Bond");

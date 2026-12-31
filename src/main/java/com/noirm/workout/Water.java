@@ -95,7 +95,9 @@ public final class Water {
         boolean deep = !player.onGround() && player.level().getFluidState(player.blockPosition()).is(FluidTags.WATER);
         if (deep && way > 0.5 && way < 12 && !player.isPassenger()) {
             boolean stroke = Workouts.of(player) != null && Workouts.of(player).exercise.inWater();
-            if (!stroke) { // paddling along: a little
+            if (stroke) {
+                Workouts.of(player).metres += (float) way;
+            } else { // paddling along: a little
                 Gains.work(player, "stamina", 0.35f);
                 Gains.work(player, "lungs", 0.5f);
                 Gains.work(player, "arms", 0.3f);

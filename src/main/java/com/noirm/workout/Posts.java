@@ -182,6 +182,7 @@ public final class Posts {
                 Journal.record(player, "bullseyes", body.throwRow);
             }
         }
+        Programme.did(player, body, "throw", ring);
         Journal.came(player, body);
     }
 }

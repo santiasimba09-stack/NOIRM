@@ -94,8 +94,8 @@ def figure():
 MOMENT = {"pushup": .32, "pushup_one": .3, "plank": 0, "situp": .22, "squat": .5, "handstand": .1, "handstand_one": .1, "burpee": .1, "jumprope": .25, "press": .08, "press_one": 0,
           "deadlift": .4, "front_squat": .4, "back_squat": .4, "row": .3, "curl": .5, "hammer": .5, "pullup": .1, "crawl": .2, "breaststroke": .3, "butterfly": .3, "backstroke": .2,
           "tread": .2, "stance": 0, "stretch": .25, "balance": .25, "post": .2, "wooden_man": .2, "dodge": .25, "climb": .3, "climb_one": .3, "carry": 0, "handwalk": .2, "run": 0,
-          "seals": .2, "kata": .4, "tree_run": .25, "listen": 0, "leaves": .25, "sit": 0}
-VIEW = {"seals": 20, "listen": 25, "leaves": 20, "sit": 40, "balance": 20, "stance": 30, "dodge": 10, "press": 40, "press_one": 25, "jumprope": 25, "breaststroke": 50, "tread": 25, "back_squat": 40, "climb": 125, "climb_one": 125, "carry": 40}
+          "seals": .2, "kata": .4, "tree_run": .25, "listen": 0, "leaves": .25, "sit": 0, "iron_body": 0, "arm_wrestle": .5, "read": 0}
+VIEW = {"iron_body": 35, "arm_wrestle": 40, "seals": 20, "listen": 25, "leaves": 20, "sit": 40, "balance": 20, "stance": 30, "dodge": 10, "press": 40, "press_one": 25, "jumprope": 25, "breaststroke": 50, "tread": 25, "back_squat": 40, "climb": 125, "climb_one": 125, "carry": 40}
 STONE = {"press": ((-5, 28, -4), (5, 37, 5)), "press_one": ((-9, 28, -3), (-2, 35, 4)), "deadlift": ((-5, 0, 2), (5, 9, 11)), "front_squat": ((-5, 9, 4), (5, 18, 12)),
          "row": ((-5, 3, 2), (5, 11, 10)), "curl": ((-4, 17, 5), (4, 24, 12)), "back_squat": ((-15, 16, -6), (15, 20, -2)), "carry": ((-6, 28, -5), (6, 38, 6)),
          "hammer": ((-3, 24, -14), (3, 30, -6)), "pullup": ((-14, 38, -1), (14, 40, 1)), "post": ((-2, 0, 13), (2, 26, 16)), "wooden_man": ((-3, 0, 11), (3, 28, 16)),
@@ -169,6 +169,41 @@ def sweep():
     return Image.fromarray(im)
 
 
+def journal():
+    """An open notebook, 376 by 228: rough paper, a sewn spine, thumbed corners, ink where a brush rested."""
+    import numpy as np
+    w, h, r = 376, 228, np.random.default_rng(12)
+
+    def cloud(n, a):
+        t = Image.fromarray((r.random((h // n + 2, w // n + 2)) * 255).astype("uint8")).resize((w, h), Image.BICUBIC)
+        return (np.asarray(t) / 255. - .5) * a
+    y, x = np.mgrid[0:h, 0:w].astype(float)
+    base = np.zeros((h, w, 3)) + (226, 211, 178)
+    shade = cloud(40, 26) + cloud(9, 12) + cloud(2, 10) + r.normal(0, 3.2, (h, w))
+    spine = np.abs(x - w / 2)
+    shade -= 74 * np.exp(-spine / 7) - 12 * np.exp(-((spine - 17) / 9) ** 2)
+    edge = np.minimum(np.minimum(x, w - 1 - x), np.minimum(y, h - 1 - y))
+    shade -= 46 * np.exp(-edge / 6)
+    for cx, cy, k in ((10, h - 8, 34), (w - 9, h - 10, 38), (w - 12, 8, 20)):  # thumbed corners
+        shade -= k * np.exp(-((x - cx) ** 2 + (y - cy) ** 2) / 700)
+    im = np.clip(base + shade[..., None] * (1, 1.04, 1.16), 0, 255)
+    out = np.dstack([im, np.full((h, w), 255.)])
+    ragged = 2 + np.abs(cloud(5, 5))
+    out[..., 3] = np.where(edge < ragged, 0, 255)
+    img = Image.fromarray(out.astype("uint8"))
+    d = ImageDraw.Draw(img)
+    for yy in range(14, h - 12, 22):  # the thread
+        d.line((w / 2 - 1, yy, w / 2 - 1, yy + 11), fill=(92, 40, 32, 255), width=2)
+    for _ in range(26):  # ink from the brush
+        px, py, s = r.integers(12, w - 12), r.integers(10, h - 10), r.choice([.5, .5, 1, 1.4])
+        d.ellipse((px - s, py - s, px + s, py + s), fill=(60, 44, 36, 110))
+    back = Image.new("RGBA", (w + 8, h + 8), (0, 0, 0, 0))
+    b = ImageDraw.Draw(back)
+    b.rounded_rectangle((0, 0, w + 7, h + 7), 5, fill=(52, 27, 24, 255), outline=(24, 12, 12, 255), width=2)
+    back.alpha_composite(img, (4, 4))
+    return back
+
+
 def main():
     out = sys.argv[1] if len(sys.argv) > 1 else OUT
     os.makedirs(out, exist_ok=True)
@@ -176,6 +211,7 @@ def main():
     ring().save(os.path.join(out, "ring.png"))
     sweep().save(os.path.join(out, "sweep.png"))
     figure().save(os.path.join(out, "figure.png"))
+    journal().save(os.path.join(out, "journal.png"))
     im, where = moves()
     im.save(os.path.join(out, "moves.png"))
     json.dump(dict(cell=96, across=8, cells=where), open(os.path.join(out, "moves.json"), "w"), indent=1)

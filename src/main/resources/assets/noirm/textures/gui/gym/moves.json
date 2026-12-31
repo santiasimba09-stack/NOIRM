@@ -41,6 +41,9 @@
   "tree_run": 36,
   "listen": 37,
   "leaves": 38,
-  "sit": 39
+  "sit": 39,
+  "iron_body": 40,
+  "arm_wrestle": 41,
+  "read": 42
  }
 }

@@ -744,6 +744,7 @@ final class Landmarks {
         }
         f.set(u2 - 1, 0, v1 + 3, Blocks.BARREL);
         f.set(u2 - 1, 0, v1 + 4, Blocks.BARREL);
+        f.set(u2 - 3, 0, v2 - 3, com.noirm.registry.NoirmBlocks.ARM_BARREL.get());
         // A board by the wall, and the old player's place behind it.
         f.set(u1 + 2, 0, v2 - 3, com.noirm.registry.NoirmBlocks.SHOGI_BOARD.get());
         f.set(u1 + 2, 0, v2 - 2, Blocks.BROWN_CARPET);

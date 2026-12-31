@@ -80,7 +80,7 @@ public final class GymHud {
         }
     }
 
-    private static void ring(GuiGraphics g, float cx, float cy, float r, int which, int color, float alpha) {
+    static void ring(GuiGraphics g, float cx, float cy, float r, int which, int color, float alpha) {
         cell(g, RING, cx, cy, r * 2f, r * 2f, which, 192, 192, 2, color, alpha);
     }
 
@@ -255,7 +255,7 @@ public final class GymHud {
     }
 
     /** The brush pulls the ground for a card, left to right. */
-    private static void sweep(GuiGraphics g, float cx, float cy, float w, float h, float t, float alpha) {
+    static void sweep(GuiGraphics g, float cx, float cy, float w, float h, float t, float alpha) {
         float k = Mth.clamp(t * 4.5f, 0f, 1f);
         k = 1f - (1f - k) * (1f - k);
         int cut = Math.max(1, Math.round(512 * k));

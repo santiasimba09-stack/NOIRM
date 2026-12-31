@@ -5,8 +5,10 @@ import com.noirm.player.ShinobiData;
 import com.noirm.training.Skills;
 import com.noirm.training.TrainingSystem;
 import com.noirm.workout.Exercise.Part;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import net.minecraft.nbt.CompoundTag;
@@ -61,6 +63,11 @@ public final class Body {
     final int[] today = new int[4];
     long todayDay = -1;
     int dailyStreak;
+    /** A master's programme they follow. */
+    final Programme.Going programme = new Programme.Going();
+    /** For the journal: what all of it came to at the end of each day, and how much work each day had; the newest last. */
+    final List<Float> curve = new ArrayList<>(), worked = new ArrayList<>();
+    float workToday;
     /** A meal that makes training worth more: by how much, until when. */
     float fuel;
     long fuelUntil;
@@ -175,6 +182,65 @@ public final class Body {
 
     public int count(String id) {
         return counts.getOrDefault(id, 0);
+    }
+
+    public Programme.Going programme() {
+        return programme;
+    }
+
+    /** All four parts and the way to the next step. */
+    public float sum() {
+        float sum = 0f;
+        for (Part p : Part.values()) {
+            sum += exact(p);
+        }
+        return sum;
+    }
+
+    public List<Float> curve() {
+        return curve;
+    }
+
+    public List<Float> worked() {
+        return worked;
+    }
+
+    public float workToday() {
+        return workToday;
+    }
+
+    public String vow() {
+        return vow;
+    }
+
+    public int vowDone() {
+        return vowDone;
+    }
+
+    public int vowGoal() {
+        return vowGoal;
+    }
+
+    public boolean daily() {
+        return daily;
+    }
+
+    /** Today's part of the daily set: push-ups, sit-ups, squats, metres. */
+    public int today(int slot, long day) {
+        return todayDay == day ? today[slot] : 0;
+    }
+
+    /** A day is over: the journal's page of it. */
+    void page() {
+        curve.add(sum());
+        worked.add(workToday);
+        workToday = 0f;
+        while (curve.size() > 60) {
+            curve.remove(0);
+        }
+        while (worked.size() > 14) {
+            worked.remove(0);
+        }
     }
 
     public float waiting(boolean forSleep) {
@@ -330,6 +396,10 @@ public final class Body {
         t.putString("vow", vow);
         t.putIntArray("vowed", new int[] {vowDone, vowGoal});
         t.putIntArray("today", today);
+        t.put("programme", programme.save());
+        t.putIntArray("curve", curve.stream().mapToInt(f -> Math.round(f * 10f)).toArray());
+        t.putIntArray("worked", worked.stream().mapToInt(Math::round).toArray());
+        t.putFloat("workToday", workToday);
         return t;
     }
 
@@ -379,6 +449,16 @@ public final class Body {
         easy = t.getBoolean("easy");
         daily = t.getBoolean("daily");
         vow = t.getString("vow");
+        programme.load(t.getCompound("programme"));
+        curve.clear();
+        for (int f : t.getIntArray("curve")) {
+            curve.add(f / 10f);
+        }
+        worked.clear();
+        for (int f : t.getIntArray("worked")) {
+            worked.add((float) f);
+        }
+        workToday = Math.max(0f, sane(t.getFloat("workToday")));
         dirty = true;
     }
 
