@@ -1802,6 +1802,8 @@ public final class CombatSystem {
         float damage = hit.damage() * Perception.damageMultiplier(attacker) + weaponDamage(attacker, target, hit.damage()) / palms;
         // Chakra reinforcement: Reserves and CTL harden the fist (or the blade's edge); costs a little chakra.
         damage = Math.max(damage, com.noirm.weapon.WeaponFeel.edge(attacker, target, hit.damage()) / palms); // steel goes through skin
+        damage *= StyleSkill.damage(attacker); // how well they know the style
+        posture *= StyleSkill.posture(attacker);
         damage *= com.noirm.workout.Body.arms(attacker); // trained arms, sore or strained ones
         damage *= ChakraReinforcement.strike(attacker, target, target.position().add(0, target.getBbHeight() * 0.6, 0));
         if (attackerState.dashStrike) {

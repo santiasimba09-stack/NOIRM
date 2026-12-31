@@ -438,6 +438,10 @@ public final class GymPlay {
         if (phase >= 1f) {
             phase -= 1f;
             phaseBefore -= 1f;
+            GymView.Shown shown = GymView.of(player);
+            if (shown != null) {
+                shown.blow++;
+            }
         }
     }
 

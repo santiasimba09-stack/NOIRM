@@ -394,7 +394,7 @@ public final class TrainingSystem {
             if (value >= ShinobiData.MAX_STAT) {
                 return;
             }
-            float total = data.training().xp(stat) + xp * Skills.learning(data) * com.noirm.traits.Perks.statXpMultiplier(data, stat) // talents, clan
+            float total = data.training().xp(stat) + xp * (stat == Stat.TAIJUTSU ? com.noirm.combat.StyleSkill.rests(player, data) : 1f) * Skills.learning(data) * com.noirm.traits.Perks.statXpMultiplier(data, stat) // talents, clan
                     * com.noirm.pills.PillEffects.statXpMultiplier(data, stat.key()) // a training drug (docs/WAVE_SCIENCE.md)
                     * com.noirm.science.TrainingGear.drainMultiplier(data, stat.key()); // the chakra drain band
             int gained = 0;

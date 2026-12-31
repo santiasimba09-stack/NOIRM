@@ -239,6 +239,13 @@ public class StylePickerScreen extends Screen implements NoirmStyled {
             Ui.text(g, font, Component.translatable("screen.noirm.styles.for", String.join(", ", names)), x, y, w, Theme.TEXT_DIM);
             y += Theme.LINE + 2;
         }
+        if (row.usable()) { // how practised they are
+            Ui.text(g, font, Component.translatable("screen.noirm.styles.skill", com.noirm.combat.StyleSkill.rankName(row.skill()), Math.round(row.skill())), x, y, w, Theme.TEXT);
+            y += Theme.LINE;
+            g.fill(x, y, x + w, y + 2, 0x60000000);
+            g.fill(x, y, x + Math.round(w * row.skill() / 100f), y + 2, Theme.GOLD);
+            y += 5;
+        }
         // Status: in use / how learned / why locked.
         Component status;
         int color;

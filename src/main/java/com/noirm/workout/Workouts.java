@@ -166,7 +166,11 @@ public final class Workouts {
             thing.takenBy(player);
         }
         s.facing = e.inWater() ? Float.NaN : e.group().equals("climb") ? wall(player) : player.getYRot();
-        GymPackets.showNear(player, new GymPackets.Show(player.getId(), e.id(), s.lift, s.kilos, s.facing));
+        String what = s.lift;
+        if (e.id().equals("kata")) { // the blows of their own style
+            what = String.join(",", com.noirm.combat.StyleSkill.kata(com.noirm.combat.CombatSystem.styleFor(player)).stream().map(Object::toString).toList());
+        }
+        GymPackets.showNear(player, new GymPackets.Show(player.getId(), e.id(), what, s.kilos, s.facing));
         state(player, s);
         com.noirm.progress.BeginningsTrigger.training(player); // "Path of the Shinobi": first training
         return true;
@@ -223,6 +227,9 @@ public final class Workouts {
         boolean perfect = quality >= 0.95f;
         s.perfect = perfect ? s.perfect + 1 : 0;
         teach(player, s, body, quality);
+        if (s.exercise.id().equals("kata")) {
+            com.noirm.combat.StyleSkill.practise(player, com.noirm.combat.CombatSystem.styleFor(player), 0.35f + 0.75f * quality * quality);
+        }
         after(player, s, body, now);
         if (s.post != null) {
             Posts.beat(player, s.post, quality);

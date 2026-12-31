@@ -26,6 +26,9 @@ public final class GymView {
         public float kilos;
         /** Where in the repetition: 0 and 1 the start, 0.5 the bottom; and how much of it passes in a tick. */
         public float phase, phaseBefore, rate;
+        /** A kata: the blows, one after the other, and which one comes now. */
+        public net.minecraft.resources.ResourceLocation[] blows;
+        public int blow;
         /** 0 fresh to 1 the last one that goes: they shake. */
         public float effort;
         /** It goes no further than this (0.5 the bottom, 1 the top) until told, or on and on when below 0. */
@@ -73,6 +76,11 @@ public final class GymView {
         }
         if (s.exercise != exercise) {
             s.phase = s.phaseBefore = 0f;
+        }
+        s.blows = null;
+        if (exercise.id().equals("kata")) {
+            s.blows = java.util.Arrays.stream(lift.split(",")).filter(x -> !x.isEmpty()).map(net.minecraft.resources.ResourceLocation::new).toArray(net.minecraft.resources.ResourceLocation[]::new);
+            lift = "";
         }
         s.exercise = exercise;
         s.lift = lift;
@@ -155,6 +163,7 @@ public final class GymView {
             if (s.stop < 0f && s.phase >= 1f && s.phaseBefore >= 1f) {
                 s.phase -= 1f;
                 s.phaseBefore -= 1f;
+                s.blow++;
             }
             return s.leaving && s.weight <= 0f && s.weightBefore <= 0f;
         });
@@ -165,6 +174,16 @@ public final class GymView {
         Shown s = of(entity);
         if (s == null) {
             return 0f;
+        }
+        if (s.blows != null && s.blows.length > 0) { // the fist arrives when the ring closes
+            float t = s.phase(Minecraft.getInstance().getFrameTime()) + 0.55f;
+            int which = s.blow + (t >= 1f ? 1 : 0);
+            KeyframeAnimation blow = NpcAnimations.get(s.blows[which % s.blows.length]);
+            if (blow != null) {
+                out.clear();
+                blow.sample(t % 1f * blow.lengthTicks, out);
+                return s.weight(Minecraft.getInstance().getFrameTime());
+            }
         }
         KeyframeAnimation movement = NpcAnimations.get(s.exercise.animation());
         if (movement == null) {

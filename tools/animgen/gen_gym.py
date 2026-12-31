@@ -341,6 +341,14 @@ def _(p):
                 rf=dict(rot=(-8 - 48 * s, 0, 0), bend=30 + 34 * math.cos(a)), lf=dict(rot=(-8 + 48 * s, 0, 0), bend=30 - 34 * math.cos(a)))
 
 
+@exercise("kata", ticks=17, yaw=130)
+def _(p):
+    """Only for the wheel's picture and for ninjas without a style: a deep step and a straight fist (the game plays the style's own blows)."""
+    k = dip(p)
+    return Step((0, 9.6 - 0.8 * k, 1.4 * k), torso=(8 * k, -34 + 62 * k, 0), head=(0, 26 - 44 * k, 0), rh=dict(rot=(-60 - 28 * k, 6, 6), bend=96 * (1 - k)), lh=dict(rot=(-78 + 62 * k, 0, -6), bend=30 + 70 * k),
+                rf=((-3.8, 0, -4.6), SOLE), lf=((3.8, 0, 5.4), SOLE), knees=(-5, 6, 8))
+
+
 def signs(p):
     from seals import SEAL_SHAPES
     names = ["rat", "ox", "tiger", "hare", "dragon", "snake", "horse", "ram", "monkey", "bird", "dog", "boar"]

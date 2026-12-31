@@ -22,6 +22,7 @@
   "butterfly": {"group": "water", "kind": "stroke", "pace": 28, "mult": 0, "body": 0, "load": "none", "stamina": 2.2, "train": {"stamina": 0.9, "strength": 0.6, "speed": 0.25}, "parts": {"lungs": 0.35, "arms": 0.4, "core": 0.25}, "speed": 1.15, "need": {"lungs": 30}},
   "backstroke": {"group": "water", "kind": "stroke", "pace": 30, "mult": 0, "body": 0, "load": "none", "stamina": 0.9, "train": {"stamina": 0.7, "strength": 0.25, "speed": 0.1}, "parts": {"lungs": 0.5, "arms": 0.3, "legs": 0.2}, "speed": 0.85},
   "tread": {"group": "water", "kind": "hold", "pace": 30, "mult": 0, "body": 0, "load": "none", "stamina": 0.6, "train": {"stamina": 0.4, "strength": 0.1}, "parts": {"lungs": 0.5, "legs": 0.5}},
+  "kata": {"group": "floor", "kind": "beat", "pace": 17, "mult": 4.0, "body": 0.35, "load": "none", "stamina": 1.1, "train": {"taijutsu": 0.9, "speed": 0.25, "willpower": 0.15}, "parts": {"legs": 0.4, "arms": 0.35, "core": 0.25}},
   "stance": {"group": "floor", "kind": "hold", "pace": 40, "mult": 1.9, "body": 0.7, "load": "none", "stamina": 1.0, "train": {"strength": 0.3, "stamina": 0.3, "willpower": 0.25}, "parts": {"legs": 0.8, "core": 0.2}},
   "stretch": {"group": "floor", "kind": "hold", "pace": 50, "mult": 9.0, "body": 0.2, "load": "none", "stamina": 0.3, "train": {"stamina": 0.05}, "parts": {"core": 0.4, "legs": 0.4, "arms": 0.2}},
   "balance": {"group": "post", "kind": "hold", "pace": 40, "mult": 6.0, "body": 0.4, "load": "none", "stamina": 0.7, "train": {"speed": 0.45, "control": 0.45, "perception": 0.2}, "parts": {"legs": 0.6, "core": 0.4}},

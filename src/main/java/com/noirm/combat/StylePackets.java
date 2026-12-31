@@ -64,14 +64,14 @@ public final class StylePackets {
      * @param flags    bit 0 feints, 1 backstab, 2 aerial, 3 stamina drain, 4 momentum, 5 irregular timing
      */
     public record Row(String id, String blocker, String how, float taijutsu, List<String> weapons, String footwork, String rhythm,
-                      String guard, String dodge, float moveSpeed, float parryWindow, int flags, float backstab, float aerial) {
+                      String guard, String dodge, float moveSpeed, float parryWindow, int flags, float backstab, float aerial, float skill) {
         static Row of(ShinobiData data, ResourceLocation id, CombatStyle style) {
             StyleIdentity i = style.identity();
             int flags = (i.feint().isPresent() ? 1 : 0) | (i.strike().backstab() > 1f ? 2 : 0) | (i.strike().aerial() > 1f ? 4 : 0)
                     | (i.strike().staminaDrain() > 0f ? 8 : 0) | (i.strike().momentum() > 0f ? 16 : 0) | (i.strike().jitter() > 0 ? 32 : 0);
             return new Row(id.toString(), StyleSystem.blocker(data, id, style), data.styles().howLearned(id.toString()), style.taijutsu(),
                     style.weapons(), i.footwork(), i.rhythm(), i.guard().type(), i.dodge().kind(), i.moveSpeed(), i.guard().parryWindow(),
-                    flags, i.strike().backstab(), i.strike().aerial());
+                    flags, i.strike().backstab(), i.strike().aerial(), data.styles().skill(id.toString()));
         }
 
         void encode(FriendlyByteBuf buf) {
@@ -89,11 +89,12 @@ public final class StylePackets {
             buf.writeVarInt(flags);
             buf.writeFloat(backstab);
             buf.writeFloat(aerial);
+            buf.writeFloat(skill);
         }
 
         static Row decode(FriendlyByteBuf buf) {
             return new Row(buf.readUtf(), buf.readUtf(), buf.readUtf(), buf.readFloat(), buf.readList(FriendlyByteBuf::readUtf), buf.readUtf(),
-                    buf.readUtf(), buf.readUtf(), buf.readUtf(), buf.readFloat(), buf.readFloat(), buf.readVarInt(), buf.readFloat(), buf.readFloat());
+                    buf.readUtf(), buf.readUtf(), buf.readUtf(), buf.readFloat(), buf.readFloat(), buf.readVarInt(), buf.readFloat(), buf.readFloat(), buf.readFloat());
         }
 
         public boolean usable() {
