@@ -2,6 +2,35 @@
 
 Newest first. One entry per working session or PR.
 
+## 2026-12-31 — Clothes and weapons (= v0.65.0) (branch `claude/project-thread-5to2jb`, PR 67; protocol 79)
+
+From the owner's 145 answers. Brief and as built: `WAVE_WARDROBE.md`. The tailor comes later, as they asked.
+
+**Clothes**
+- **A clothes window on your inventory** with 15 more places: under, shirt, trousers, hands, legs, feet, cloak, neck, belt, headband, face, back, both hips, pouch. Hide any
+  piece, wear a headband five ways, roll sleeves up. Clothes stay on you when you die.
+- **285 garments, drawn rough and used,** on the body instead of floating round it. Everything you already owned simply looks new. Capes, coats and wide trousers bend and move.
+- **33 pieces with a story:** the dark cloak of the Ash Regent, a crow mantle, comma beads and more, from bosses, the strongest creatures, rare chests, and a master who has
+  nothing left to teach you.
+- **First clothes and necklaces** when you make a character. **A ninja brings your uniform** when you rise in rank.
+- **People read what you wear.** Guards draw at another village's colours, people bow to a Kage's robe and whisper at a rogue's cloak. The enemy's uniform fools them from afar.
+- Every village and trade dresses its own way, with rain coats, sleepwear and festival yukatas.
+
+**Weapons**
+- **Every weapon is a real 3D thing** at its real size. It hangs on your back or hip and is drawn from there (key: `). The camera steps back for great blades. No more trails.
+- **Weight:** new moves and sounds for every kind, great blades that go into the ground, and steel that bites: four to six clean katana hits beat a ninja of your level.
+- **Two blades at once,** the sheath as a second weapon, and blades twisted out of a hand.
+- **Famous weapons** are redone, with one great move each, one owner each in the world, graves, rivals who come for yours, and the Mist's test. Kiba is two swords.
+- **New:** scythe, sai, great fan, war bow, bombs, wire traps, weapon scrolls, coatings, rare guns, chakra gloves, a smith's forge and chakra metal.
+- **Rogues lay trip wires** round the place where they wait.
+- The five early legendary blades are gone.
+
+**You**
+- **Sixteen skills** on a new page: kenjutsu, strength, hand seals, perception and more. Good hands weave seals with one hand and keep the sword in the other.
+- **Light blood and cuts are back.**
+- **Bare fists hit much softer than steel now.** Chakra gloves help; the training wave will look at it.
+- `/noirm kit arsenal` and `/noirm me skill` to try things (cheats). JEI goes round the clothes window.
+
 ## 2026-12-30 — v0.64.1: the crash after the creator
 
 - **Fixed:** the game crashed when you closed the ninja card at the end of the character creator, if the land had been found while the card

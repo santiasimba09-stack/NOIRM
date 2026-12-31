@@ -35,3 +35,25 @@ Every answer that differs from the default, with quotes: project files `research
 | Skin paint | `creator/LookLayers.dress` adds the worn panes to a `Portrait` |
 | Things that stand off the body | `client/wear/WearLayer`: a mesh per garment that bends like the body (`BendBox`) |
 | Weapon models | `tools/weapongen/gen_3d.py` -> OBJ + texture, held through Forge's OBJ loader; the icon stays in the inventory |
+
+## As built (0.65.0)
+| What | Where |
+|---|---|
+| 19 places (15 of ours beside the four armour slots), the window on the inventory, hide, turn, sleeves | `wear/WardrobeData`, `WearSlot`, `client/wear/WardrobePanel`; JEI goes round it (`client/JeiSide`) |
+| 285 garments and every older outfit redrawn (old items keep their ids and simply look new) | `tools/wear/`, `wear/looks.json`; `Worn.parse` reads `id#main#second#trim%pattern:ink@length` |
+| 33 pieces with a story | `data/noirm/wear/special.json`, `wear/SpecialPieces` (drops, chests, masters, effects); the Regent leaves the dark cloak and the war fan |
+| Uniforms | `wear/UniformBringer` (a ninja brings it), `wear/Uniforms` (guards, bows, whispers, disguise) |
+| First clothes and necklaces in the creator | `data/noirm/wear/first_clothes.json`, `gear/StartingClothes` |
+| Everybody dressed | `data/noirm/wear/folk.json`, `wear/Folk*` |
+| Weapons hang on back and hips and are drawn from there; both hands free for seals | `wear/Carry`, `client/wear/{Drawing,CarryLayer,HeldCamera}` |
+| Weight | `weapon/WeaponFeel` (speed by kenjutsu, hit stop, sheath, steel that bites), `WeaponCare` (coatings, pouring chakra) |
+| Smith, chakra metal, traps, bombs, bow, guns, scrolls | `weapon/{Smithing,WardrobeArms,TripWire,WildTraps,...}` |
+| Famous weapons: great moves, owners, graves, rivals, the Mist's test; Kiba is two swords | `weapon/FamousMoves`, `living/history/{FamousBlades,BladeDuels}` |
+| Skills beside the stats, one-handed seals | `training/Skills`, `jutsu/FreeHands` |
+
+**Left for later (the owner):** the tailor (table, colours, patterns, painting your own crest). The data for it is there: every garment has three colours, twelve
+patterns and a crest place.
+
+**Traps:** a new subscriber or registry item needs a restart, not a hot swap. `looks.json` and `special.json` are read when the game starts. First person draws
+sleeves by itself (`WearLayer.sleeves`): Minecraft's own renderer still draws the bare hand. Bare fists are now far weaker than steel against ninjas; the training wave
+has to look at that.

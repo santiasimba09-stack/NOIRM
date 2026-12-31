@@ -1150,9 +1150,15 @@ add(rest)
 
 
 if __name__ == "__main__":
+    # Which to write: names on the command line, "all", or nothing = only what doesn't exist yet. 41 older ones were tuned by hand since, and the
+    # weapon moves belong to tools/weapongen/swordplay.py now: "all" would write over them.
+    import sys
+    want = sys.argv[1:]
     for anim in ANIMS:
-        anim.write()
-        print("wrote", anim.name)
+        there = os.path.exists(os.path.join("src/main/resources/assets/noirm/player_animation", anim.name + ".json"))
+        if "all" in want or anim.name in want or not want and not there:
+            anim.write()
+            print("wrote", anim.name)
     # Old files whose animations no longer exist here are left alone; list them so they can be reviewed.
     names = {a.name for a in ANIMS}
     for f in sorted(glob.glob(os.path.join("src/main/resources/assets/noirm/player_animation", "*.json"))):

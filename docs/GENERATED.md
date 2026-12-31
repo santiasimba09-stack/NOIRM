@@ -38,6 +38,12 @@ Paths are under `src/main/resources/` unless they start with `docs/`.
 | Snake model and texture (`models/bb/snake.bbmodel`, `textures/entity/snake/snake*.png`) | `tools/beastgen/gen_snake.py` | Rerun (the owner's Blockbench edits win). |
 | Curse Mark skin overlays (`textures/entity/curse/curse_mark_{1,2}.png`) | `tools/skingen/gen_curse_marks.py` | Rerun. |
 | Master item icons, training icons, guide icons, effect icons | `tools/icons/gen_master_icons.py`, `gen_training_icons.py`, `gen_guide_icons.py`, `gen_effect_icons.py` | Rerun. |
+| `textures/entity/wear/`, `assets/noirm/wear/{wardrobe,looks}.json`, garment meshes | `tools/wear/gen_wear.py [names]` (run from `tools/wear`; `raw.py` = folds, thread, wear; `special.py` = the pieces with a story; `gear_looks.py` = what the older outfits look like, with `data/noirm/wear/special.json`) | Rerun, then `gen_icons.py`. |
+| `textures/item/wear/`, icons and item models of clothes | `tools/wear/gen_icons.py [names]` | Rerun after `gen_wear.py`. |
+| The clothes window's slots | `tools/wear/gen_slots.py` | Rerun. |
+| The skin's fine grain | `tools/skingen/gen_grain.py` | Rerun. |
+| `player_animation/{draw,sheathe}_*.json` | `tools/weapongen/gen_draw_anims.py` | Rerun. |
+| `player_animation/<weapon moveset>_*.json` | `tools/weapongen/swordplay.py [word]` with `wield.py` | Rerun; `gen_anims.py` no longer writes over them. |
 | `textures/item/` weapon icons | `tools/weapongen/gen_weapons.py`, `gen_star.py`, then `gen_item_icons.py` (pictures of the solid models) | Rerun. |
 | `models/item/3d/*`, `textures/item/3d/*`, `models/item/` for weapons | `tools/weapongen/gen_3d.py` (with `arms.py`; run it from `tools/weapongen`) | Rerun, then `gen_item_icons.py`. |
 | `models/bb/<id>.bbmodel`, `textures/entity/beast/<id>.png`, `<id>_glow.png` | `tools/beastgen/gen_<id>.py` (`beastkit.py`) | Rerun. Edited-in-Blockbench models: the owner's file wins; stop running that generator (say so in the commit). |

@@ -162,7 +162,21 @@ style comes back when you put it away). The weapon's stance replaces the style's
 
 Shuriken, senbon and the fūma always throw on right click, in combat mode too.
 
+Since 0.65.0 there are more: **scythe**, **chain** (kusarigama), **sai**, **great fan**, **hammer**, **Sharkskin** and **two blades at once** (one in each hand; a katana
+needs strength 40 for it, a great blade 110). Every weapon hangs on back or hip and is drawn from there (key ` : draw or put away). Attacking while you draw is a cut of its own.
+
+## Tools of the wardrobe wave (v0.65)
+
+- **Chakra metal** (deep underground; ANBU and black dealers sell it): blades of it can be filled slowly with chakra (hold Caps Lock) and bite deeper.
+- **The smith:** hammer in hand at an anvil. The better your timing, the better the blade; five steps, a mark and a name of your own.
+- **Traps:** ninja wire from block to block (nine at most), bare or with a bell, spikes or a tag. Rogues lay them round their places too.
+- **Smoke and flash bombs, war bow, folding fuma shuriken, weapon scrolls** (throw a whole scroll's worth), and rare **guns** that hardly work on a ninja.
+- **Coatings** on a blade: numbing, weakening or fire. **Famous weapons** have one great move each: tap the chakra key.
+- **Chakra gloves:** bare fists that bite like half a katana, for a little chakra. At the weaponsmith for jonin.
+
 ## Ninjas
+
+- Hostile groups have trip wires round their place about a third of the time (`traps.chance`).
 
 - When a ninja first joins its clan: 22% hold a kunai, 8% a ninjatō, 6% a staff, 2% chakra
   blades; 40% keep throwables in the off hand (mostly shuriken or kunai, some senbon, rarely a
