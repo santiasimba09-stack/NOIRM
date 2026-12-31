@@ -12190,5 +12190,10 @@
   "jutsu.noirm.katon.phoenix_nails": "Elemento Fuego: Uñas Rojas del Fénix",
   "jutsu.noirm.katon.flame_encampment": "Elemento Fuego: Campamento de Llamas",
   "jutsu.noirm.katon.blast_wave_dance": "Elemento Fuego: Danza Salvaje de la Onda Explosiva",
-  "jutsu.noirm.katon.searing_migraine": "Elemento Fuego: Migraña Abrasadora"
+  "jutsu.noirm.katon.searing_migraine": "Elemento Fuego: Migraña Abrasadora",
+  "jutsu.noirm.suiton.water_whip": "Elemento Agua: Látigo de Agua",
+  "jutsu.noirm.suiton.water_clone": "Elemento Agua: Clon de Agua",
+  "jutsu.noirm.suiton.hidden_mist": "Técnica de la Niebla Oculta",
+  "jutsu.noirm.suiton.water_shark": "Elemento Agua: Proyectil Tiburón",
+  "jutsu.noirm.suiton.exploding_wave": "Elemento Agua: Ola Explosiva"
 }

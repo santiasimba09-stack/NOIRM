@@ -1,0 +1,16 @@
+{
+  "nature": "water",
+  "cast": "tap",
+  "behavior": "water_clone",
+  "rank": "C",
+  "chakra_cost": 22,
+  "cooldown": 400,
+  "unlock": {
+    "after": "noirm:suiton/water_whip",
+    "mastery": 1
+  },
+  "params": {
+    "count": 2,
+    "duration": 500
+  }
+}

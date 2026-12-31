@@ -5,6 +5,8 @@ import com.noirm.entity.ShadowClone;
 import com.noirm.player.ShinobiCapability;
 import com.noirm.registry.NoirmEntities;
 import com.noirm.vfx.Vfx;
+import com.noirm.vfx.ink.InkKind;
+import com.noirm.vfx.ink.InkLook;
 import com.noirm.world.Destruction;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -93,7 +95,8 @@ public final class CanonTechniques {
         if (dome == null || target.level().getGameTime() > dome.until()) {
             return false;
         }
-        Vfx.hit(target.level(), target.position().add(0, 1, 0), Vfx.palette(com.noirm.clan.Nature.WATER), false);
+        Vec3 way = attacker == null ? target.getLookAngle() : attacker.position().subtract(target.position()).multiply(1, 0, 1).normalize();
+        Arts.show(InkKind.SPLASH, InkLook.WATER, target.position().add(way.scale(dome.radius())).add(0, 0.8, 0)).size(1).life(12).send(target.level());
         return true;
     }
 
@@ -306,8 +309,7 @@ public final class CanonTechniques {
                 clone.setChakraShare(share);
             }
             level.addFreshEntity(clone);
-            level.sendParticles(ParticleTypes.POOF, at.x, at.y + 1, at.z, 25, 0.3, 0.6, 0.3, 0.03);
-            Vfx.burst(level, Vfx.smoke(0xE8E8E8, 0.8f, 30), at.add(0, 1, 0), 8, 0.4, 0.03);
+            Arts.show(com.noirm.vfx.ink.InkKind.PUFF, com.noirm.vfx.ink.InkLook.SMOKE, at.add(0, 0.9, 0)).size(1.25).life(28).send(level);
         }
         level.playSound(null, caster.blockPosition(), SoundEvents.CHICKEN_EGG, SoundSource.PLAYERS, 1f, 0.5f);
     }
@@ -390,17 +392,15 @@ public final class CanonTechniques {
     }
 
     private static void tickDome(LivingEntity caster, Dome dome) {
+        long left = dome.until() - caster.level().getGameTime();
         Vfx.Palette palette = Vfx.palette(com.noirm.clan.Nature.WATER);
-        long t = caster.level().getGameTime();
-        for (int i = 0; i < 14; i++) {
-            double a = t * 0.35 + i * (Math.PI * 2 / 14);
-            double h = (i % 4) * 0.6;
-            double r = dome.radius() * Math.sqrt(Math.max(0.1, 1 - Math.pow(h / 2.6, 2)));
-            Vec3 at = caster.position().add(Math.cos(a) * r, 0.2 + h, Math.sin(a) * r);
-            Vfx.one(caster.level(), Vfx.glow(palette.core(), palette.mid(), 0.45f, 0.2f, 6), at, new Vec3(0, 0.08, 0));
-            if (i % 3 == 0) {
-                Vfx.burst(caster.level(), ParticleTypes.SPLASH, at, 2, 0.1, 0.05);
-            }
+        if (left % 2 == 0 && left > 4) { // a wall of water shot up round the caster, turning
+            float r = dome.radius();
+            Arts.show(InkKind.WHIRL, InkLook.WATER, Vec3.ZERO).size(r * 0.8 + 0.9).wide(r).power(-1).life(5).on(caster).key(caster, 13).send(caster.level());
+            Arts.show(InkKind.FLAME_RING, InkLook.WATER, Vec3.ZERO).size(r * 1.04).power(0.55 + r * 0.12).life(5).on(caster).key(caster, 14).send(caster.level());
+        }
+        if (left % 9 == 0) {
+            Arts.sound((ServerLevel) caster.level(), caster.position(), com.noirm.sound.NoirmSounds.WATER_SURGE.get(), 0.7f, 1.1f);
         }
         for (Projectile projectile : caster.level().getEntitiesOfClass(Projectile.class, caster.getBoundingBox().inflate(dome.radius() + 1),
                 p -> p.getOwner() != caster && p.distanceTo(caster) <= dome.radius() + 1)) {

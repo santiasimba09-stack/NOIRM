@@ -16,10 +16,23 @@ public final class InkPaths {
         return (float) (1.12 * u * u * (3 - 2 * u) * 0.5 + 1.12 * u * 0.5);
     }
 
+    /** The share of its time a wave rolls; the rest it breaks. */
+    public static final float ROLLS = 0.82f;
+
+    /** How far along its way a rolling wave is, 0-1. */
+    public static float wave(float age, float life) {
+        float k = Mth.clamp(age / (life * ROLLS), 0, 1);
+        return k * (2 - k) * 0.35f + k * 0.65f;
+    }
+
     /** Up out of the ground in a coil, over the top, down on the target. {@code k}: how far along, {@code size} its head. */
     public static Vec3 beast(Vec3 at, Vec3 to, float k, float age, float seed, float size, boolean shark) {
         Vec3 way = to.subtract(at), flat = new Vec3(way.x, 0, way.z);
         double len = flat.length();
+        if (len < 1.5 && !shark) { // it hunts what stands where it rises: up round it in a spiral, over, straight down
+            double g = seed + Math.min(k, 0.75f) * 11, r = size * 2 * Math.sin(Math.min(1, k * 1.25) * Math.PI) * (0.6 + 0.4 * k);
+            return new Vec3(at.x + Math.cos(g) * r, Mth.lerp(k, at.y, to.y) + Math.sin(Math.pow(k, 0.85) * Math.PI) * size * 6.5, at.z + Math.sin(g) * r);
+        }
         Vec3 ahead = len < 1e-3 ? new Vec3(0, 0, 1) : flat.scale(1 / len), side = new Vec3(-ahead.z, 0, ahead.x);
         double rise = shark ? size * 1.5 : Math.min(Math.max(4.5, len * 0.6), size * 7);
         double go = shark ? k : Math.pow(k, 1.7), up = Math.sin(Math.pow(k, 0.62) * Math.PI) * rise;

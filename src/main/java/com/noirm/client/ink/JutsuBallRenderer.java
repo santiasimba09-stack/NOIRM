@@ -75,7 +75,14 @@ public final class JutsuBallRenderer extends EntityRenderer<JutsuProjectile> {
                 fire(t, FIRE, at, way, s * 0.5f * up, age, seed);
                 body(InkShapes.LINES, LINES, STROKE, t).at(at).p(s * 1.1f, s * 0.6f, s * 0.05f, 0).q(1, 0, 0, 0).life(age / 10, 0).seed(seed);
             }
-            case WATER, LAVA, BOIL -> drop(t, InkLooks.stuff(InkLook.of(nature)), at, way, s * 0.55f * up, seed);
+            case WATER -> {
+                if (look == JutsuProjectile.Look.NEEDLE) {
+                    spear(t, at, way, s * 5.5f * up, s * 0.42f, age, seed);
+                } else {
+                    drop(t, WATER, at, way, s * 0.55f * up, seed);
+                }
+            }
+            case LAVA, BOIL -> drop(t, InkLooks.stuff(InkLook.of(nature)), at, way, s * 0.55f * up, seed);
             case WIND -> {
                 InkKinds.blade(t, WIND, at, way, s * 2.1f, (ball.getId() % 2 == 0 ? 1 : -1) * (0.5f + 0.5f * Math.abs(Mth.sin(seed))), age, 0, seed);
             }
@@ -132,6 +139,24 @@ public final class JutsuBallRenderer extends EntityRenderer<JutsuProjectile> {
         body(InkShapes.BIG_BALL, LUMP, stuff, t).at(at).facing(way).size(r).p(0.08f, 2.2f, 3, 1.6f).q(0.9f, 0, 0, 0).ink(INK).seed(seed);
         body(InkShapes.FEW_PUFFS, PIECES, stuff, t).at(at).facing(way).turn(Mth.HALF_PI, 0, 0).size(r * 0.7f, -r * 3.6f, r * 0.7f).p(r * 0.26f, 1.2f, 0, 0.6f).q(0, 0, 0, 1).life((InkPass.seconds(0) * 1.7f + seed) % 1, 0).ink(0.025f).seed(seed);
         speed(t, at, way, r * 1.6f, InkPass.seconds(0) * 20, seed);
+    }
+
+    /** A long spear of water, its shaft twisting and its end torn off in drops. */
+    private static void spear(InkTones t, Vec3 at, Vec3 way, float long_, float thick, float age, float seed) {
+        Vec3 ahead = way.normalize(), side = ahead.cross(new Vec3(0, 1, 0));
+        side = side.lengthSqr() < 1e-6 ? new Vec3(1, 0, 0) : side.normalize();
+        Vec3 up = side.cross(ahead);
+        for (int strand = 0; strand < 3; strand++) {
+            Body b = body(InkShapes.TUBE, SPINE, WATER, t);
+            for (int i = 0; i < 12; i++) {
+                float k = i / 11f, g = strand * 2.0944f + k * 9 - age * 0.8f, r = strand == 0 ? 0 : thick * 1.25f * Mth.sin(k * 2.9f);
+                Vec3 p = at.add(ahead.scale(long_ * (k - 0.8))).add(side.scale(Math.cos(g) * r)).add(up.scale(Math.sin(g) * r));
+                b.spine(i, p.x, p.y, p.z, thick * (strand == 0 ? 1 : 0.45f) * (k > 0.8f ? (1 - k) * 5 + 0.04f : 0.35f + 0.65f * k));
+            }
+            b.size(1, 1, long_).p(0, 1, 0.12f, 6).ink(strand == 0 ? INK : 0.025f).seed(seed + strand);
+        }
+        body(InkShapes.FEW_PUFFS, PIECES, WATER, t).at(at.subtract(ahead.scale(long_ * 0.5))).facing(way).turn(Mth.HALF_PI, 0, 0).size(thick, -long_ * 0.8f, thick).p(thick * 0.5f, 1.2f, 0, 0.6f).q(0, 0, 0, 1).life((InkPass.seconds(0) * 2.1f + seed) % 1, 0).ink(0.02f).seed(seed);
+        speed(t, at, way, thick * 3, age, seed);
     }
 
     private static void orb(InkTones t, int stuff, Vec3 at, Vec3 way, float r, float age, float seed) {

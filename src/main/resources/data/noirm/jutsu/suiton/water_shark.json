@@ -1,0 +1,25 @@
+{
+  "nature": "water",
+  "cast": "charge",
+  "behavior": "beast",
+  "rank": "B",
+  "chakra_cost": 32,
+  "cooldown": 200,
+  "min_charge": 8,
+  "max_charge": 26,
+  "unlock": {
+    "after": "noirm:suiton/water_dragon",
+    "mastery": 1
+  },
+  "params": {
+    "damage": 8,
+    "charge_damage": 8,
+    "speed": 1.1,
+    "radius": 3,
+    "knockback": 2,
+    "posture": 45,
+    "homing": 0.12,
+    "look": "shark",
+    "range": 30
+  }
+}

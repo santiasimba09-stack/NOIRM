@@ -48,6 +48,11 @@ SEQUENCES = {
     "katon/majestic_destroyer_flame": ["snake", "ram", "monkey", "boar", "horse", "tiger"],
     "katon/flame_bomb": ["boar", "dog", "tiger"],
     # Rensai the Scholar's own jutsu (data/noirm/masters/scholar_rensai.json): short sequences, ours.
+    "katon/running_fire": ["snake", "horse", "tiger"],
+    "katon/phoenix_nails": ["rat", "tiger", "dog", "ox", "hare", "tiger"],
+    "katon/flame_encampment": ["ram", "dog", "horse", "tiger"],
+    "katon/blast_wave_dance": ["ox", "monkey", "horse", "tiger"],
+    "katon/searing_migraine": ["dog", "snake", "ram", "boar", "tiger"],
     "katon/ember_net": ["rat", "dog", "tiger"],
     "suiton/tide_lance": ["ox", "snake", "tiger"],
     "futon/gale_blades": ["dog", "bird"],
@@ -58,6 +63,11 @@ SEQUENCES = {
     "suiton/great_waterfall": ["tiger", "rat", "dog", "ox", "hare", "tiger"],
     "suiton/water_bullet": ["tiger"],
     "suiton/water_prison": ["ram", "snake", "rat"],
+    "suiton/water_whip": ["snake", "ram"],
+    "suiton/water_clone": ["tiger", "clone"],
+    "suiton/hidden_mist": ["ox", "snake", "ram", "hare"],
+    "suiton/water_shark": ["tiger", "ox", "dragon", "hare", "dog", "bird"],
+    "suiton/exploding_wave": ["dragon", "ox", "hare", "snake"],
     "suiton/water_formation_wall": ["tiger", "ox", "dog"],
     # Water Release's own S-rank (ours): the sea opens, closes, and the leviathan rises.
     "suiton/leviathan_maelstrom": ["boar", "dog", "rat", "bird", "dragon", "snake", "ox", "tiger"],

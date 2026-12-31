@@ -1,0 +1,18 @@
+{
+  "nature": "water",
+  "cast": "tap",
+  "behavior": "water_whip",
+  "rank": "C",
+  "chakra_cost": 16,
+  "cooldown": 110,
+  "unlock": {
+    "after": "noirm:suiton/water_bullet",
+    "mastery": 1
+  },
+  "params": {
+    "range": 8,
+    "damage": 6,
+    "knockback": 0.6,
+    "posture": 18
+  }
+}

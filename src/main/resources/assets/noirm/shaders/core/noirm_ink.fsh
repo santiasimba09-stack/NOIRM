@@ -201,6 +201,18 @@ void main() {
             if (way == 3 && at > 0.23) colour = mix(colour, Core, 0.35);
         }
         alpha = Solid;
+    } else if (Shape == 10 && P.z > 2.5) {
+        // mist: torn bands lying over the ground, thin enough to see through in little squares. P: x half how wide, y how thick (0-1), w how high
+        float grid = far > 26.0 ? 6.0 : 10.0;
+        vec2 b = (floor(rest.xy * grid) + 0.5) / grid;
+        float y = b.y / max(P.w, 0.1);
+        float band = fbm(vec3(b.x * 0.3 + Time * 0.12, b.y * 1.25, seed)), torn_ = fbm(vec3(b.x * 0.9 - Time * 0.2, b.y * 2.6, seed + 7.0));
+        float d = (0.92 - y * 0.95 + (band - 0.5) * 2.1 + (torn_ - 0.5) * 0.7) * (1.0 - smoothstep(0.45, 1.0, abs(b.x) / P.x)) * P.y;
+        ivec2 cell = ivec2(mod(floor(rest.xy * grid), 4.0));
+        int order = (cell.x ^ cell.y) & 1; order = order * 2 + (cell.y & 1); int hi = ((cell.x >> 1) ^ (cell.y >> 1)) & 1; order = order * 4 + hi * 2 + ((cell.y >> 1) & 1);
+        if (d < 0.18 + 0.62 * (float(order) + 0.5) / 16.0) discard;
+        colour = d + torn_ * 0.5 > 1.15 ? Light : d > 0.6 ? mix(Light, Mid, 0.6) : Mid;
+        lit = 0.08;
     } else if (Shape == 10) {
         // a cloud: round billows standing in space round its middle, each one seen as a disc with its own light and shade, one ink line round
         // them all. P: x how wide, y how far on it is (0-1), z 0 a ball, 1 a ring over the ground, 2 a trail lying along x, w how high it rises;

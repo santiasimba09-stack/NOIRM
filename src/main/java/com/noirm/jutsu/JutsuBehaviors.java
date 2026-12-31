@@ -206,7 +206,12 @@ public final class JutsuBehaviors {
             Map.entry("running_fire", FireArts::running),
             Map.entry("encampment", FireArts::encampment),
             Map.entry("spiral", FireArts::spiral),
-            Map.entry("rolling_blast", FireArts::rolling));
+            Map.entry("rolling_blast", FireArts::rolling),
+            Map.entry("water_prison", WaterArts::prison),
+            Map.entry("water_whip", WaterArts::whip),
+            Map.entry("water_clone", WaterArts::clones),
+            Map.entry("hidden_mist", WaterArts::mist),
+            Map.entry("wave_ride", WaterArts::ride));
 
     public static JutsuBehavior get(String name) {
         JutsuBehavior b = BEHAVIORS.get(name);
@@ -231,7 +236,7 @@ public final class JutsuBehaviors {
         // More chakra and mastery: a bigger ball and a bigger blast (√power, so it grows without exploding).
         float grow = (float) Math.sqrt(Math.max(0.3f, ctx.power()));
         float blast = p.radius() * (0.6f + 0.4f * charge) * grow;
-        float size = (0.35f + 0.3f * blast) * ("fireball".equals(p.look()) ? 2.1f : p.radius() >= 3f ? 1.4f : 1f);
+        float size = (0.35f + 0.3f * blast) * ("fireball".equals(p.look()) ? 2.1f : p.radius() >= 3f ? 1.4f : nature(ctx) == Nature.WATER ? "needle".equals(p.look()) ? 1.5f : 2.3f : 1f);
         float damage = (p.damage() + p.chargeDamage() * charge) * ctx.power();
         int count = Math.max(1, p.count());
         for (int i = 0; i < count; i++) {

@@ -49,5 +49,6 @@ public enum InkKind {
     /** Three strands winding round each other from {@code at} to {@code to}, {@code size} thick, {@code wide} round at the end. */ SPIRAL,
     /** Flames in a ring of {@code size} round, {@code power} high. */ FLAME_RING,
     /** Thrown-up ground: a crack opening from {@code at} to {@code to}, {@code wide} across. */ CRACK,
-    /** Mist or dust lying over the ground, {@code size} round and {@code wide} high. */ MIST
+    /** Mist or dust lying over the ground, {@code size} round and {@code wide} high. */ MIST,
+    /** A wave that stands under or before somebody and rolls on with them, {@code size} high and {@code wide} across, its face to {@code to}. */ SURGE
 }

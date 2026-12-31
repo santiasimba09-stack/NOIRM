@@ -137,32 +137,29 @@ public final class GreatTechniques {
         double speed = Math.max(0.2, p.speed());
         Set<LivingEntity> hit = new HashSet<>();
         double[] travelled = {0};
-        Vfx.Palette palette = Vfx.palette(nature);
+        boolean fire = nature == Nature.FIRE;
+        // Water towers over whoever stands before it: a small tsunami.
+        double height = fire ? 1.5 + halfWidth * 0.5 : nature == Nature.WATER ? 2.2 + halfWidth * 0.75 : 1.2 + halfWidth * 0.55;
+        int life = Math.round((float) (p.range() / speed / com.noirm.vfx.ink.InkPaths.ROLLS)), rolls = Math.round(life * com.noirm.vfx.ink.InkPaths.ROLLS);
+        Vec3 from = ElementalBehaviors.ground(level, origin), goal = ElementalBehaviors.ground(level, origin.add(dir.scale(p.range())));
+        if (!fire) {
+            Arts.show(com.noirm.vfx.ink.InkKind.WAVE, com.noirm.vfx.ink.InkLook.of(nature), from).to(goal).size(height).wide(halfWidth * 2.2).life(life).send(level);
+            com.noirm.vfx.Vfx.quake(level, origin, 0.6f, halfWidth * 4);
+        }
+        int[] age = {0};
         PENDING.add(now -> {
-            travelled[0] += speed;
-            if (travelled[0] > p.range() || !caster.isAlive()) {
+            travelled[0] = fire ? travelled[0] + speed : p.range() * com.noirm.vfx.ink.InkPaths.wave(++age[0], life);
+            if ((fire ? travelled[0] > p.range() : age[0] > rolls) || !caster.isAlive()) {
+                if (nature == Nature.WATER && caster.isAlive()) {
+                    WaterArts.flood(caster, goal, halfWidth, 160);
+                }
                 return true;
             }
             Vec3 front = origin.add(dir.scale(travelled[0]));
-            double height = 1.5 + halfWidth * 0.5;
-            // The wall itself: a sheet of the nature's particles, thickest at the base.
-            double step = nature == Nature.FIRE ? Math.max(1.0, halfWidth / 8) : 0.8;
-            for (double s = -halfWidth; s <= halfWidth; s += step) {
-                Vec3 base = front.add(side.scale(s));
-                if (nature == Nature.FIRE) {
-                    // A towering wall of flame cells and tongues (taller in the middle).
-                    double tall = height * (1.0 - 0.35 * Math.abs(s) / Math.max(1, halfWidth));
-                    com.noirm.vfx.FireVfx.wallSlice(level, base, tall, dir, (float) step);
-                    continue;
-                }
-                Vfx.burst(level, Vfx.glow(palette.core(), palette.mid(), 0.7f, 0.3f, 8), base.add(0, height * level.random.nextDouble(), 0), 1, 0.3, 0.05);
-                Vfx.one(level, Vfx.smoke(palette.edge(), 1.0f, 18), base.add(0, height, 0), dir.scale(0.1).add(0, 0.06, 0));
-                if (nature == Nature.WATER) {
-                    level.sendParticles(ParticleTypes.SPLASH, base.x, base.y + height * 0.5, base.z, 6, 0.3, height * 0.4, 0.3, 0.1);
-                } else if (nature == Nature.FIRE) {
-                    level.sendParticles(ParticleTypes.FLAME, base.x, base.y + height * 0.5, base.z, 4, 0.3, height * 0.4, 0.3, 0.03);
-                } else {
-                    level.sendParticles(ParticleTypes.CLOUD, base.x, base.y + height * 0.5, base.z, 3, 0.3, height * 0.4, 0.3, 0.08);
+            if (fire) { // a towering wall of flame, taller in the middle
+                double step = Math.max(1.0, halfWidth / 8);
+                for (double s = -halfWidth; s <= halfWidth; s += step) {
+                    com.noirm.vfx.FireVfx.wallSlice(level, front.add(side.scale(s)), height * (1.0 - 0.35 * Math.abs(s) / Math.max(1, halfWidth)), dir, (float) step);
                 }
             }
             AABB band = new AABB(front.add(side.scale(-halfWidth)).add(0, -1, 0), front.add(side.scale(halfWidth)).add(0, height, 0)).inflate(0.8);

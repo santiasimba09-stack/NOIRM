@@ -5,6 +5,9 @@ import com.noirm.player.ShinobiCapability;
 import com.noirm.training.TrainingSystem.Stat;
 import com.noirm.training.TrainingSystem;
 import com.noirm.vfx.Vfx;
+import com.noirm.vfx.ink.Ink;
+import com.noirm.vfx.ink.InkKind;
+import com.noirm.vfx.ink.InkLook;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -76,6 +79,10 @@ public class ShadowClone extends SparringNinja {
 
     private static final EntityDataAccessor<Optional<UUID>> OWNER = SynchedEntityData.defineId(ShadowClone.class, EntityDataSerializers.OPTIONAL_UUID);
 
+    /** What a clone is made of. Only the ones of smoke (real shadow clones) are perfect: water drips, lightning sparks. */
+    public enum Made { SMOKE, WATER, LIGHTNING }
+
+    private Made madeOf = Made.SMOKE;
     private LivingEntity owner;
     private int life = 600;
     private final com.noirm.training.CloneTraining.Memories memories = new com.noirm.training.CloneTraining.Memories();
@@ -134,6 +141,24 @@ public class ShadowClone extends SparringNinja {
             health.setBaseValue(Math.max(MIN_HEALTH, owner.getMaxHealth() * HEALTH_SHARE));
         }
         setHealth(getMaxHealth());
+    }
+
+    public void setMadeOf(Made made) {
+        madeOf = made;
+    }
+
+    public Made madeOf() {
+        return madeOf;
+    }
+
+    /** What gives a clone of water or lightning away. */
+    private void mark() {
+        if (madeOf == Made.WATER && tickCount % 16 == 0) {
+            Ink.of(InkKind.SPLASH, InkLook.WATER).at(position()).size(0.32).life(9).send(level());
+            Ink.of(InkKind.POOL, InkLook.WATER).at(position()).size(0.42).life(24).send(level());
+        } else if (madeOf == Made.LIGHTNING && tickCount % 14 == 0) {
+            Ink.of(InkKind.ARCS, InkLook.LIGHTNING).at(Vec3.ZERO).on(this).size(0.42).wide(2).power(1.7).life(5).send(level());
+        }
     }
 
     /** Your jutsu, your eyes, your active mode, your beast's cloak. */
@@ -241,6 +266,7 @@ public class ShadowClone extends SparringNinja {
             dispel();
             return;
         }
+        mark();
         // Fight what the owner fights; otherwise stay close.
         LivingEntity target = getTarget();
         if (target == null || !target.isAlive() || isFriend(target) || target instanceof TrainingDummy) {
@@ -344,8 +370,16 @@ public class ShadowClone extends SparringNinja {
 
     /** How it goes: a puff of smoke (a wood clone splinters instead). */
     protected void dispelEffects(ServerLevel level, Vec3 at) {
-        level.sendParticles(ParticleTypes.POOF, at.x, at.y, at.z, 30, 0.3, 0.6, 0.3, 0.04);
-        Vfx.burst(level, Vfx.smoke(0xE8E8E8, 0.9f, 30), at, 10, 0.4, 0.04);
+        if (madeOf == Made.WATER) {
+            Ink.of(InkKind.SPLASH, InkLook.WATER).at(position()).size(1.7).life(18).send(level);
+            Ink.of(InkKind.POOL, InkLook.WATER).at(position()).size(1.4).life(60).send(level);
+            level.playSound(null, getX(), getY(), getZ(), com.noirm.sound.NoirmSounds.WATER_SPLASH.get(), getSoundSource(), 1f, 1.1f);
+            if (getLastHurtByMob() != null && getLastHurtByMob().distanceTo(this) < 5) {
+                com.noirm.jutsu.JutsuEffects.applyEffects(getLastHurtByMob(), "slowness:2", 40);
+            }
+            return;
+        }
+        Ink.of(InkKind.PUFF, InkLook.SMOKE).at(at).size(1.25).life(26).send(level);
         level.playSound(null, getX(), getY(), getZ(), SoundEvents.CHICKEN_EGG, getSoundSource(), 1f, 0.6f);
     }
 

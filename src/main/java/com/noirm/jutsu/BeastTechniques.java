@@ -136,6 +136,10 @@ public final class BeastTechniques {
 
     /** The top of the nearest open water around a body, or null. */
     static Vec3 water(ServerLevel level, LivingEntity caster) {
+        Vec3 flood = WaterArts.flooded(level, caster.position(), WATER_NEAR);
+        if (flood != null) {
+            return flood;
+        }
         net.minecraft.core.BlockPos feet = caster.blockPosition();
         net.minecraft.core.BlockPos best = null;
         double near = 1e9;
