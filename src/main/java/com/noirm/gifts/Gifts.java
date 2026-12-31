@@ -144,7 +144,7 @@ public final class Gifts {
 
     /** Born day, the time of day's factor, reveals, wakes and the dream. Public for tests. */
     public static void tick(Player player, ShinobiData data) {
-        if (data.creator().mode() != CreatorData.Mode.NONE || data.creator().held()) {
+        if (data.creator().mode() != CreatorData.Mode.NONE || data.creator().held() || com.noirm.workout.Montage.justOver(player)) {
             return;
         }
         TalentData talents = data.talents();

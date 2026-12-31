@@ -29,6 +29,7 @@ public final class MontageScreen extends Screen {
     private final String[] shows;
     private int age, cut = -1, cutFrom, cutLength = CUT;
     private CameraType before;
+    private boolean hidden;
     private float yaw, pitch, turn, rainBefore;
     private long clock;
     private boolean ended;
@@ -47,6 +48,8 @@ public final class MontageScreen extends Screen {
     protected void init() {
         if (before == null && minecraft.player != null && minecraft.level != null) {
             before = minecraft.options.getCameraType();
+            hidden = minecraft.options.hideGui;
+            minecraft.options.hideGui = true;
             minecraft.options.setCameraType(CameraType.THIRD_PERSON_BACK);
             yaw = minecraft.player.getYRot();
             pitch = minecraft.player.getXRot();
@@ -121,13 +124,17 @@ public final class MontageScreen extends Screen {
     private void sky(ClientLevel level, LocalPlayer player) {
         float p = part(), suns = p * Math.min(6f, scene.days()), f = suns % 1f;
         // the nights go by faster than the days
-        level.setDayTime((long) ((Math.floor(suns) + (f < 0.78f ? f / 0.78f * 0.53f : 0.53f + (f - 0.78f) / 0.22f * 0.47f)) * 24000) + clock / 24000 * 24000);
+        level.setDayTime((long) ((Math.floor(suns) + (f < 0.87f ? f / 0.87f * 0.54f : 0.54f + (f - 0.87f) / 0.13f * 0.46f)) * 24000) + clock / 24000 * 24000);
         boolean rain = p > 0.36f && p < 0.62f, snow = p >= 0.66f && p < 0.94f;
         level.setRainLevel(Mth.approach(level.getRainLevel(1f), rain ? 1f : 0f, 0.09f));
         RandomSource r = level.random;
         if (snow) {
+            var eye = minecraft.gameRenderer.getMainCamera().getPosition();
             for (int i = 0; i < 46; i++) {
-                level.addParticle(ParticleTypes.SNOWFLAKE, player.getX() + (r.nextFloat() - 0.5) * 18, player.getY() + 1 + r.nextFloat() * 7, player.getZ() + (r.nextFloat() - 0.5) * 18, -0.03, -0.12, 0.02);
+                double x = player.getX() + (r.nextFloat() - 0.5) * 18, y = player.getY() + 1 + r.nextFloat() * 7, z = player.getZ() + (r.nextFloat() - 0.5) * 18;
+                if (eye.distanceToSqr(x, y, z) > 14) { // none right on the lens
+                    level.addParticle(ParticleTypes.SNOWFLAKE, x, y, z, -0.03, -0.12, 0.02);
+                }
             }
             if (age % 5 == 0) { // breath
                 level.addParticle(ParticleTypes.CLOUD, player.getX(), player.getY() + 1.4, player.getZ(), 0, 0.02, 0);
@@ -152,6 +159,7 @@ public final class MontageScreen extends Screen {
             minecraft.level.setRainLevel(rainBefore);
         }
         if (before != null) {
+            minecraft.options.hideGui = hidden;
             minecraft.options.setCameraType(before);
         }
         minecraft.setScreen(null);

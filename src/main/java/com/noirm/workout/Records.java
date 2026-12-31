@@ -19,7 +19,7 @@ public final class Records extends SavedData {
         KEPT.put("kg_deadlift", new float[] {350f, 2600f, 20000f});
         KEPT.put("reps_pushup", new float[] {60f, 180f, 500f});
         KEPT.put("reps_pullup", new float[] {20f, 60f, 150f});
-        KEPT.put("run_far", new float[] {800f, 3000f, 10000f});
+        KEPT.put("run_far", new float[] {1500f, 5000f, 20000f});
         KEPT.put("swim_far", new float[] {150f, 600f, 2500f});
         KEPT.put("climb_high", new float[] {25f, 70f, 160f});
         KEPT.put("wooden_man", new float[] {20f, 60f, 140f});
@@ -34,8 +34,10 @@ public final class Records extends SavedData {
         Records r = level.getServer().overworld().getDataStorage().computeIfAbsent(Records::load, Records::new, ID);
         if (r.held.isEmpty()) {
             RandomSource random = RandomSource.create(level.getServer().overworld().getSeed() ^ 0x57A0L);
+            float strongest = random.nextFloat();
             KEPT.forEach((key, at) -> {
-                float roll = random.nextFloat();
+                // the bars and the throw go together: one age is stronger than another
+                float roll = key.startsWith("kg_") || key.equals("thrown") ? strongest : random.nextFloat();
                 float value = roll < 0.45f ? at[0] : roll < 0.85f ? at[1] : at[2];
                 r.held.put(key, new Held(com.noirm.creator.NinjaNames.random(random, random.nextInt(3) == 0), Math.round(value * (0.85f + 0.4f * random.nextFloat())), false));
             });

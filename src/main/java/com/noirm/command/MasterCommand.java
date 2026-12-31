@@ -211,7 +211,7 @@ public final class MasterCommand {
 
     /** "might_guy" or "noirm:might_guy". */
     private static ResourceLocation parse(String text) {
-        return text.contains(":") ? ResourceLocation.tryParse(text) : Noirm.id(text);
+        return text.contains(":") ? ResourceLocation.tryParse(text) : ResourceLocation.tryBuild(Noirm.MOD_ID, text);
     }
 
     private static int list(CommandSourceStack source) {

@@ -25,9 +25,10 @@ public final class Montage {
     /** Hunger points a day of it asks for. */
     public static final float EATS = 4f;
 
-    private record On(int days, long over) {}
+    private record On(int days, long over, @javax.annotation.Nullable com.noirm.entity.MasterNinja master) {}
 
     private static final Map<UUID, On> ON = new ConcurrentHashMap<>();
+    private static final Map<UUID, Long> WOKE = new ConcurrentHashMap<>();
 
     private Montage() {}
 
@@ -45,7 +46,7 @@ public final class Montage {
             return Component.translatable("programme.noirm.skip.others");
         }
         if (!player.onGround() || player.isPassenger() || player.isSleeping() || !player.level().dimensionType().natural() || com.noirm.training.Supplementary.fighting(player)
-                || !player.level().getEntitiesOfClass(Monster.class, player.getBoundingBox().inflate(14, 6, 14)).isEmpty()) {
+                || !player.level().getEntitiesOfClass(Monster.class, player.getBoundingBox().inflate(8, 4, 8)).isEmpty()) {
             return Component.translatable("programme.noirm.skip.danger");
         }
         return null;
@@ -77,14 +78,40 @@ public final class Montage {
                 shows.add(more);
             }
         }
-        ON.put(player.getUUID(), new On(days, player.level().getGameTime() + TICKS));
+        com.noirm.entity.MasterNinja master = watches(player, p.id());
+        ON.put(player.getUUID(), new On(days, player.level().getGameTime() + TICKS, master));
         player.setDeltaMovement(0, player.getDeltaMovement().y, 0);
         NoirmNetwork.sendToPlayer(player, new GymPackets.Scene(days, body.programme.day, p.days(), p.id(), String.join(",", shows)));
         return true;
     }
 
+    /** The master is near: they stand a few steps away and watch. */
+    @javax.annotation.Nullable
+    private static com.noirm.entity.MasterNinja watches(ServerPlayer player, String id) {
+        var near = player.level().getEntitiesOfClass(com.noirm.entity.MasterNinja.class, player.getBoundingBox().inflate(24), m -> m.masterId().getPath().equals(id));
+        if (near.isEmpty()) {
+            return null;
+        }
+        var master = near.get(0);
+        for (int turn : new int[] {35, -35, 75, -75, 110, -110}) {
+            var at = player.position().add(net.minecraft.world.phys.Vec3.directionFromRotation(0f, player.getYRot() + turn).scale(3.2));
+            var box = master.getDimensions(master.getPose()).makeBoundingBox(at);
+            if (player.level().noCollision(master, box) && !player.level().noCollision(master, box.move(0, -0.6, 0))) {
+                master.getNavigation().stop();
+                master.teleportTo(at.x, at.y, at.z);
+                master.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, player.getEyePosition());
+                return master;
+            }
+        }
+        return null;
+    }
+
     static void tick(ServerPlayer player) {
         On on = ON.get(player.getUUID());
+        if (on != null && on.master != null && on.master.isAlive()) {
+            on.master.getNavigation().stop();
+            on.master.getLookControl().setLookAt(player);
+        }
         if (on != null && player.level().getGameTime() >= on.over) {
             ON.remove(player.getUUID());
             pass(player, on.days);
@@ -113,6 +140,7 @@ public final class Montage {
         for (int d = 1; d < days; d++) {
             body.page(); // the journal knows of them
         }
+        WOKE.put(player.getUUID(), player.level().getGameTime());
         // the clock: the morning after the last of them
         ServerLevel over = player.server.overworld();
         long day = over.getDayTime() / Body.DAY;
@@ -142,7 +170,14 @@ public final class Montage {
         return grew;
     }
 
+    /** Days went by a moment ago: what they learned comes first, dreams and gifts wait a little. */
+    public static boolean justOver(net.minecraft.world.entity.player.Player player) {
+        Long at = WOKE.get(player.getUUID());
+        return at != null && Math.abs(player.level().getGameTime() - at) < 240;
+    }
+
     static void gone(net.minecraft.world.entity.player.Player player) {
         ON.remove(player.getUUID());
+        WOKE.remove(player.getUUID());
     }
 }

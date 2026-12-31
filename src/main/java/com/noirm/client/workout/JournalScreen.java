@@ -45,7 +45,7 @@ public final class JournalScreen extends Screen {
     private final List<Hit> hits = new ArrayList<>();
     private int x0, y0, scroll, vow, many = 2, mx, my;
     private long quitAt;
-    private float turned = 1f;
+    private long turnedAt;
 
     private JournalScreen(CompoundTag tag) {
         super(Component.translatable("journal.noirm.title"));
@@ -120,7 +120,7 @@ public final class JournalScreen extends Screen {
         boolean over = can && mx >= x && mx < x + w && my >= y && my < y + 14;
         g.fill(x, y, x + w, y + 14, over ? 0x30402010 : 0x14402010);
         g.fill(x, y + 13, x + w, y + 14, Theme.alpha(can ? color : FADED, over ? 1f : 0.55f));
-        String s = fit(label.getString(), w - 4);
+        String s = fit(label.getString(), w);
         write(g, s, x + (w - font.width(s)) / 2, y + 3, can ? over ? RED : color : Theme.alpha(FADED, 0.7f));
         if (can) {
             hits.add(new Hit(x, y, w, 14, go));
@@ -143,11 +143,11 @@ public final class JournalScreen extends Screen {
         hits.clear();
         mx = mouseX;
         my = mouseY;
-        turned = Math.min(1f, turned + 0.12f);
+        float turned = Mth.clamp((System.currentTimeMillis() - turnedAt) / 260f, 0f, 1f);
         g.fill(0, 0, width, height, 0x8C0A0706);
         for (int i = 0; i < PAGES.length; i++) { // ribbons at the top
             Component c = Component.translatable("journal.noirm.page." + PAGES[i]);
-            int w = 78, x = x0 + 22 + i * (w + 8) + (i > 1 ? 10 : 0), y = y0 - (i == page ? 0 : -4);
+            int w = 78, x = x0 + 22 + i * (w + 8) + (i > 1 ? 10 : 0), y = y0 - (i == page ? 4 : 0);
             boolean over = mouseX >= x && mouseX < x + w && mouseY >= y && mouseY < y0 + 18;
             g.fill(x, y, x + w, y0 + 20, i == page ? 0xFF8C2A20 : over ? 0xFF6E2A22 : 0xFF4A211C);
             g.fill(x + 1, y + 1, x + w - 1, y + 2, 0x40FFE0C0);
@@ -158,14 +158,14 @@ public final class JournalScreen extends Screen {
                 if (page != to) {
                     page = to;
                     scroll = 0;
-                    turned = 0f;
+                    turnedAt = System.currentTimeMillis();
                     minecraft.player.playSound(net.minecraft.sounds.SoundEvents.BOOK_PAGE_TURN, 0.8f, 1f);
                 }
             }));
         }
-        g.blit(BOOK, x0, y0 + 14, 0, 0, W, H, W, H);
+        g.blit(BOOK, x0, y0 + 15, 0, 0, W, H, W, H);
         Body b = GymPackets.MINE;
-        int l = x0 + 18, r = x0 + W / 2 + 14, w = W / 2 - 34, y = y0 + 28;
+        int l = x0 + 18, r = x0 + W / 2 + 14, w = W / 2 - 34, y = y0 + 29;
         switch (page) {
             case 0 -> body(g, b, l, r, w, y);
             case 1 -> records(g, b, l, r, w, y);

@@ -268,13 +268,18 @@ public final class GymHud {
         RenderSystem.setShaderColor(1f, 1f, 1f, 1f);
     }
 
+    /** A card is up: other titles wait. */
+    public static boolean busy() {
+        return !MOMENTS.isEmpty() || Minecraft.getInstance().screen instanceof MontageScreen;
+    }
+
     /** A record in gold, or what a good night gave. */
     private static void moments(GuiGraphics g, Font font, int width, int height) {
         GymPackets.Moment m = MOMENTS.peek();
         if (m == null) {
             return;
         }
-        float t = (System.currentTimeMillis() - momentAt) / 1000f, end = m.kind().equals("morning") ? 5.5f : 3.6f;
+        float t = (System.currentTimeMillis() - momentAt) / 1000f, end = m.kind().equals("arc") ? 8f : m.kind().equals("morning") ? 5.5f : 3.6f;
         if (t > end) {
             MOMENTS.poll();
             momentAt = System.currentTimeMillis();

@@ -64,7 +64,7 @@ public class NoirmPlayerRenderer extends PlayerRenderer {
             @Override
             public void render(com.mojang.blaze3d.vertex.PoseStack stack, net.minecraft.client.renderer.MultiBufferSource buffers, int light,
                                net.minecraft.client.player.AbstractClientPlayer player, float swing, float amount, float partial, float age, float yaw, float pitch) {
-                if (!com.noirm.client.anim.HumanoidAnimator.inRinneGesture(player)) { // the Rinnegan's gestures are made with bare hands
+                if (!com.noirm.client.anim.HumanoidAnimator.inRinneGesture(player) && !com.noirm.client.workout.GymView.handsBusy(player)) { // the Rinnegan's gestures are made with bare hands
                     super.render(stack, buffers, light, player, swing, amount, partial, age, yaw, pitch);
                 }
             }

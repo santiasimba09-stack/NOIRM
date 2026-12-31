@@ -68,10 +68,13 @@ public final class NewsPopups {
     }
 
     private static void render(ForgeGui gui, GuiGraphics g, float partialTick, int width, int height) {
+        if (Minecraft.getInstance().screen instanceof com.noirm.client.workout.MontageScreen) {
+            return;
+        }
         long now = System.currentTimeMillis();
         if (current == null || now - startedAt > current.millis()) {
             current = null;
-            Popup next = com.noirm.client.rinnegan.RinneOpening.running() ? null : QUEUE.poll(); // one title at a time
+            Popup next = com.noirm.client.rinnegan.RinneOpening.running() || com.noirm.client.workout.GymHud.busy() ? null : QUEUE.poll(); // one title at a time
             if (next == null) {
                 return;
             }

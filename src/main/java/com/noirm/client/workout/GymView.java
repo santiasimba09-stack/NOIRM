@@ -208,6 +208,12 @@ public final class GymView {
     }
 
     /** Lying in the water by their own movement: the game's swimming tilt stays out of it. */
+    /** Their hands are at work: whatever they held is away for now. */
+    public static boolean handsBusy(LivingEntity entity) {
+        Shown s = SHOWN.get(entity.getId());
+        return s != null && !s.exercise.group().equals("run") && !s.leaving();
+    }
+
     public static boolean swims(LivingEntity entity) {
         Shown s = of(entity);
         return s != null && s.exercise.inWater();
