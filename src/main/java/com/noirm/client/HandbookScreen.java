@@ -30,7 +30,7 @@ import java.util.function.Supplier;
  */
 public class HandbookScreen extends Screen implements NoirmStyled {
     private static final int MAX_W = 392;
-    private static final int MAX_H = 226;
+    private static final int MAX_H = 244;
     private static final int PAD = Theme.S5;
     private static final int LIST_W = 124;
     private static final int ROW_H = 16;
@@ -120,7 +120,7 @@ public class HandbookScreen extends Screen implements NoirmStyled {
     /** Every chapter fits in the list: on a low window the rows draw closer together. */
     private int rowH() {
         int bottom = top + h - PAD;
-        return Mth.clamp((bottom - contentTop()) / Handbook.CHAPTERS.size(), 10, ROW_H);
+        return Mth.clamp((bottom - contentTop()) / Handbook.CHAPTERS.size(), 9, ROW_H);
     }
 
     private Handbook.Chapter current() {
