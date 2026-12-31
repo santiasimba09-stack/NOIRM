@@ -89,5 +89,6 @@ public enum InkKind {
     /** A coffin rising out of the ground, its lid to {@code to}, {@code size} high. */ COFFIN,
     /** A bottomless mire, {@code size} round. */ MIRE,
     /** Everything pushed away from {@code at}, out to {@code size}. */ PUSH,
-    /** The strokes left behind by somebody too fast to see, from {@code at} to {@code to}. */ STREAK
+    /** The strokes left behind by somebody too fast to see, from {@code at} to {@code to}. */ STREAK,
+    /** A second skin of plates over the head and arms of the one it is on (client/ink/BodyCoat). */ COAT
 }

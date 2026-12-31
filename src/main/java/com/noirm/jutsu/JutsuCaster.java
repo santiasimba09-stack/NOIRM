@@ -535,7 +535,7 @@ public final class JutsuCaster {
                 KekkeiTechniquesA.charging(entity, casting.def, progress); // Storm, Lava and Explosion gather their own way
                 if (casting.def.behavior().equals("dash_strike")) {
                     // Chidori: "a thousand birds" chirping in the hand.
-                    com.noirm.vfx.Vfx.radial(entity.level(), com.noirm.vfx.Vfx.spark(0x9AD8FF, 0.15f, 5), hand, 3, 0.3);
+                    com.noirm.vfx.Vfx.ink(com.noirm.vfx.ink.InkKind.ARCS, com.noirm.vfx.Vfx.palette(com.noirm.clan.Nature.LIGHTNING)).at(hand).size(0.45 + 0.5 * progress).wide(5).power(0.6).life(4).key(entity, 6).send(entity.level());
                     // Arcs leap from the hand to the ground, longer as it fills.
                     for (int i = 0; i < 1 + Math.round(progress * 2); i++) {
                         net.minecraft.world.phys.Vec3 ground = hand.add((entity.getRandom().nextDouble() - 0.5) * 2.5 * (0.5 + progress),

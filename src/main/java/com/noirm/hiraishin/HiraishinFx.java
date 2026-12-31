@@ -2,6 +2,9 @@ package com.noirm.hiraishin;
 
 import com.noirm.network.NoirmNetwork;
 import com.noirm.vfx.Vfx;
+import com.noirm.vfx.ink.Ink;
+import com.noirm.vfx.ink.InkKind;
+import com.noirm.vfx.ink.InkLook;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
@@ -59,30 +62,27 @@ public final class HiraishinFx {
                 sound(level, to, com.noirm.sound.NoirmSounds.HIRAISHIN.get(), 1f, 0.84f);
             }
             case RECALL -> {
-                Vfx.burst(level, Vfx.glow(YELLOW.core(), YELLOW.mid(), 0.5f, 0.05f, 5), from, 1, 0, 0);
+                Ink.of(InkKind.FLASH, InkLook.COLOR).edge(YELLOW.mid()).at(from).size(0.35).life(5).near().send(level);
                 sound(level, from, com.noirm.sound.NoirmSounds.HIRAISHIN.get(), 0.5f, 1.4f);
             }
             case FLICKER -> {
-                puff(level, from);
-                puff(level, to);
                 sound(level, from, com.noirm.sound.NoirmSounds.FLICKER.get(), 1f, 1f);
                 sound(level, to, com.noirm.sound.NoirmSounds.FLICKER.get(), 0.7f, 1.15f);
             }
             case LEARNED -> {
-                Vfx.burst(level, Vfx.ring(YELLOW.mid(), 3f, 16), to.add(0, 0.05, 0), 1, 0, 0);
+                burst(level, to);
                 sound(level, to, com.noirm.sound.NoirmSounds.HIRAISHIN.get(), 1f, 0.7f);
             }
             default -> { }
         }
     }
 
-    /** The shared particles of a Flying Raijin end: a tight yellow flash and a few sparks, gone in 4 ticks. */
+    /** One end of a Flying Raijin: a yellow flash, slivers of it, a tear of light standing in the air. */
     private static void burst(ServerLevel level, Vec3 feet) {
         Vec3 chest = feet.add(0, 1.0, 0);
-        Vfx.burst(level, Vfx.glow(YELLOW.core(), YELLOW.mid(), 1.6f, 0.2f, 4), chest, 1, 0, 0);
-        Vfx.burst(level, Vfx.glow(YELLOW.mid(), YELLOW.edge(), 0.9f, 0.1f, 6), chest, 2, 0.25, 0);
-        Vfx.radial(level, Vfx.spark(YELLOW.mid(), 0.18f, 6), chest, 8, 0.35);
-        Vfx.burst(level, Vfx.ring(YELLOW.accent(), 1.3f, 6), feet.add(0, 0.06, 0), 1, 0, 0);
+        Ink.of(InkKind.FLASH, InkLook.COLOR).edge(YELLOW.mid()).at(chest).size(1.25).life(5).send(level);
+        Ink.of(InkKind.SLIVERS, InkLook.COLOR).edge(YELLOW.mid()).at(chest).size(0.8).life(9).send(level);
+        Ink.of(InkKind.STREAK, InkLook.COLOR).edge(YELLOW.mid()).at(feet.add(0, 0.1, 0)).to(feet.add(0, 3.2, 0)).size(0.55).life(7).send(level);
     }
 
     /** The Body Flicker's puff: grey smoke and a spin of leaves. */

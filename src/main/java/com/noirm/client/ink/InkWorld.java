@@ -93,6 +93,16 @@ public final class InkWorld {
         SHOWN.add(new Fx(ask, now));
     }
 
+    /** How far {@code kind} is out on this one now (0-1), and in which colours; null: not at all. */
+    static Fx on(int entity, InkKind kind) {
+        for (Fx fx : SHOWN) {
+            if (fx.ask.on == entity && fx.ask.kind == kind) {
+                return fx;
+            }
+        }
+        return null;
+    }
+
     private static boolean beast(InkKind kind) {
         return kind == InkKind.DRAGON || kind == InkKind.SHARK;
     }

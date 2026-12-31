@@ -287,6 +287,8 @@ public final class ModeSystem {
                 com.noirm.vfx.KekkeiVfxA.lavaArmor(entity.level(), entity, entity.tickCount); // magma plates, not a glow
             } else if (nature == Nature.BOIL) {
                 com.noirm.vfx.KekkeiVfxA.vents(entity.level(), entity, entity.tickCount); // steam shot out of the back
+            } else if (nature == Nature.EARTH) { // the skin itself goes dark and hard, nothing burns round it
+                Arts.show(com.noirm.vfx.ink.InkKind.COAT, com.noirm.vfx.ink.InkLook.IRON_SAND, net.minecraft.world.phys.Vec3.ZERO).on(entity).life(6).key(entity, 10).send(entity.level());
             } else if (nature != Nature.LIGHTNING) {
                 if (active.id().getPath().endsWith("chili_pill")) { // everything they ever ate, burning on their back
                     com.noirm.vfx.ink.Ink.of(com.noirm.vfx.ink.InkKind.WINGS, com.noirm.vfx.ink.InkLook.CHAKRA).at(net.minecraft.world.phys.Vec3.ZERO).on(entity).size(2.7).life(9).key(entity, 19).send(entity.level());
@@ -301,7 +303,7 @@ public final class ModeSystem {
             if (nature == Nature.LIGHTNING) {
                 // The reference aura: arcs wrapping and climbing the body, a flickering blue-white
                 // shell, light pooling underfoot and sparks snapping off the feet.
-                com.noirm.vfx.LightningVfx.armor(entity.level(), entity, entity.tickCount);
+                com.noirm.vfx.LightningVfx.armor(entity.level(), entity, entity.tickCount, Mastery.level(entity, active.id()) >= Mastery.OWN);
             }
         }
         if (nature == Nature.LIGHTNING && entity.tickCount % 12 == 0) {

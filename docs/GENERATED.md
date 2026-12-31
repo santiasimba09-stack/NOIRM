@@ -77,6 +77,7 @@ Paths are under `src/main/resources/` unless they start with `docs/`.
 | Clan quarter blocks and signs | `tools/landgen/gen_clan_art.py` | Rerun. |
 | Gore decals | `tools/goregen/gen_gore.py` | Rerun. |
 | `textures/particle/`, `assets/noirm/particles/*.json` | `tools/vfxgen/gen_particles.py` (hard-edged sprites, the written seal circle), `gen_spacetime.py` | Rerun. |
+| `textures/vfx/coat_*.png` (the plates of a hardened skin) | `tools/vfxgen/gen_coat.py` | Rerun. |
 | `textures/block/mokuton_*` | `tools/woodgen/gen_wood.py` | Rerun. |
 | DNA item icons, the gene lab's textures, models and blockstate, the Rejection icon | `tools/dnagen/gen_dna.py` | Rerun. |
 | `textures/entity/dna/wood_grain_<1-4>.png` (Hashirama cells on the skin) | `tools/skingen/gen_cells.py` | Rerun. |

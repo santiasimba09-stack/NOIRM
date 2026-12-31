@@ -57,8 +57,12 @@ public final class LightningVfx {
      * heights, one crawling from the feet up, a flickering blue-white shell of light, a pool of light
      * underfoot, and sparks snapping off the feet while moving.
      */
-    public static void armor(Level level, Entity body, int tick) {
-        Ink.of(InkKind.ARCS, InkLook.LIGHTNING).on(body).size(body.getBbWidth() * 0.75 + 0.15).wide(4).power(body.getBbHeight()).life(8).key(body, 7).send(level);
+    public static void armor(Level level, Entity body, int tick, boolean full) {
+        Ink.of(InkKind.AURA, InkLook.LIGHTNING).on(body).size(full ? 1 : 0.55).wide(full ? 1.15 : 0.8).power(full ? 0.9 : 0.35).life(6).key(body, 11).send(level);
+        if (full && tick % 10 == 0) { // at its fullest the ground under it can't hold it
+            Ink.of(InkKind.FORKS, InkLook.LIGHTNING).at(body.position()).size(2.4).wide(5).life(6).send(level);
+        }
+        Ink.of(InkKind.ARCS, InkLook.LIGHTNING).on(body).size(body.getBbWidth() * 0.75 + 0.15).wide(full ? 7 : 4).power(body.getBbHeight()).life(8).key(body, 7).send(level);
         Vec3 motion = body.getDeltaMovement();
         if (tick % 6 == 0 && motion.x * motion.x + motion.z * motion.z > 0.004) {
             Ink.of(InkKind.FORKS, InkLook.LIGHTNING).at(body.position()).size(1.6).wide(3).life(5).send(level);

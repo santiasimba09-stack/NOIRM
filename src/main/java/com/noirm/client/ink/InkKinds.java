@@ -73,7 +73,7 @@ final class InkKinds {
             case ROOT, RIBS -> 22;
             case THUNDERHEAD, ENCASE, COIL, HAND, MASS -> 14;
             case ARM, SURGE, GULLET, MIRE, BARRIER -> 14;
-            case SHADOW, GRIP, WINGS, MARK -> 10;
+            case SHADOW, GRIP, WINGS, MARK, COAT -> 10;
             default -> 7;
         };
     }

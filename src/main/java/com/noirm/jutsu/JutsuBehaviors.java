@@ -489,8 +489,6 @@ public final class JutsuBehaviors {
 
     private static void substitution(JutsuContext ctx) {
         Substitution.arm(ctx.caster(), ctx.params().duration());
-        JutsuEffects.particles(ctx.caster(), ParticleTypes.POOF, 6, 0.3, 0.01);
-        com.noirm.vfx.Vfx.burst(ctx.level(), com.noirm.vfx.Vfx.smoke(0xE8E8E8, 0.7f, 22), ctx.caster().position().add(0, 1, 0), 6, 0.35, 0.03);
         sound(ctx.caster(), SoundEvents.ARMOR_EQUIP_LEATHER, 1f, 1.6f);
     }
 
@@ -564,9 +562,8 @@ public final class JutsuBehaviors {
         float chance = eyes && tomoe(caster, com.noirm.dojutsu.EyeSkill.NO_ESCAPE) && SpiritTechniques.mind(target) < SpiritTechniques.mind(caster) ? 1f
                 : SpiritTechniques.genjutsuChance(caster, target, ctx.power());
         chance = master ? Math.max(chance, 0.65f) : chance;
-        DustParticleOptions red = new DustParticleOptions(new Vector3f(0.85f, 0.05f, 0.05f), 1.5f);
         if (caster.getRandom().nextFloat() >= chance) {
-            JutsuEffects.particles(target, ParticleTypes.SMOKE, 15, 0.4, 0.02);
+            com.noirm.vfx.SpiritVfx.shatter(ctx.level(), target.position().add(0, target.getBbHeight() * 0.85, 0));
             message(caster, Component.translatable("message.noirm.genjutsu.resisted", target.getDisplayName()));
             return;
         }
@@ -582,12 +579,11 @@ public final class JutsuBehaviors {
             target.addEffect(new MobEffectInstance(MobEffects.CONFUSION, duration, 0, false, false));
             target.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, stun, 0, false, false));
         }
-        JutsuEffects.particles(target, red, 40, 0.5, 0.05);
         // The illusion takes hold: crimson and black spirals closing in on the mind.
         com.noirm.vfx.Vfx.Palette illusion = nature(ctx) == Nature.YIN ? com.noirm.vfx.Vfx.palette(Nature.YIN)
                 : new com.noirm.vfx.Vfx.Palette(0xFFE0E0, 0xE00010, 0x080000, 0x200000);
         com.noirm.vfx.Vfx.spiral(ctx.level(), target.position(), illusion, target.getBbWidth() + 0.4f, target.getBbHeight() + 0.4f, 3f);
-        com.noirm.vfx.Vfx.burst(ctx.level(), com.noirm.vfx.Vfx.ring(illusion.mid(), 2.2f, 14), target.position().add(0, target.getBbHeight() * 0.8, 0), 1, 0, 0);
+        Arts.show(com.noirm.vfx.ink.InkKind.SLIVERS, eyes ? com.noirm.vfx.ink.InkLook.BLOOD : com.noirm.vfx.ink.InkLook.LEAVES, target.position().add(0, target.getBbHeight() * 0.8, 0)).size(0.7).life(24).send(ctx.level());
         sound(target, com.noirm.sound.NoirmSounds.GENJUTSU.get(), 1f, 0.89f);
         message(caster, Component.translatable("message.noirm.genjutsu.caught", target.getDisplayName()));
     }
