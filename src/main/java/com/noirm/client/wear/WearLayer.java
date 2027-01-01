@@ -17,15 +17,12 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;
-import org.joml.Vector3f;
 
 /** Draws what stands off the body of somebody's clothes ({@link GarmentMesh}). Cloth curves around the elbows, knees and waist like the skin under it. */
 public class WearLayer<T extends LivingEntity, M extends HumanoidModel<T>> extends RenderLayer<T, M> {
     /** How much of a joint's bend a height takes, from the top of a 12-pixel box: the skin's own curve ({@code BendBox}). */
     private static final float[] ROWS = {4f, 5f, 6f, 7f, 8f};
     private static final float[] FOLLOWS = {0f, 0.156f, 0.5f, 0.844f, 1f};
-    private static final Vector3f POS = new Vector3f();
-    private static final Vector3f NRM = new Vector3f();
 
     public WearLayer(RenderLayerParent<T, M> parent) {
         super(parent);
@@ -133,6 +130,13 @@ public class WearLayer<T extends LivingEntity, M extends HumanoidModel<T>> exten
         float k0 = stiff ? follow(piece.rigid(), torso) : 0f;
         float[] p = piece.points(), n = piece.normals(), t = piece.uv();
         int count = p.length / 3;
+        // written out by hand: asking a matrix once for each corner was a third of what a dressed ninja costs to draw
+        float m00 = pose.m00() / 16f, m01 = pose.m01() / 16f, m02 = pose.m02() / 16f, m10 = pose.m10() / 16f, m11 = pose.m11() / 16f, m12 = pose.m12() / 16f;
+        float m20 = pose.m20() / 16f, m21 = pose.m21() / 16f, m22 = pose.m22() / 16f, m30 = pose.m30(), m31 = pose.m31(), m32 = pose.m32();
+        float n00 = normal.m00(), n01 = normal.m01(), n02 = normal.m02(), n10 = normal.m10(), n11 = normal.m11(), n12 = normal.m12();
+        float n20 = normal.m20(), n21 = normal.m21(), n22 = normal.m22();
+        float turn = torso && piece.bone() == Bone.BODY ? getParentModel().head.yRot : 0f;
+        com.noirm.client.speed.Corners.open(out, 1f, 1f, 1f, 1f, overlay, light);
         for (int i = 0; i < count; i++) {
             int a = i * 3;
             float x = (p[a] + x0) * flip;
@@ -140,8 +144,8 @@ public class WearLayer<T extends LivingEntity, M extends HumanoidModel<T>> exten
             float z = p[a + 2];
             float y = py;
             float nx = n[a] * flip, ny = n[a + 1], nz = n[a + 2];
-            if (torso && py < -0.1f && piece.bone() == Bone.BODY) { // a collar turns with the head in it, or the jaw would come through
-                float k = getParentModel().head.yRot * Math.min(1f, (-0.1f - py) * 2f);
+            if (turn != 0f && py < -0.1f) { // a collar turns with the head in it, or the jaw would come through
+                float k = turn * Math.min(1f, (-0.1f - py) * 2f);
                 float s = Mth.sin(k), c = Mth.cos(k), xx = x * c + z * s, nn = nx * c + nz * s;
                 z = z * c - x * s;
                 nz = nz * c - nx * s;
@@ -167,10 +171,12 @@ public class WearLayer<T extends LivingEntity, M extends HumanoidModel<T>> exten
                 nz = ny * s + nz * c;
                 ny = ty;
             }
-            pose.transformPosition(x / 16f, (y + y0) / 16f, z / 16f, POS);
-            normal.transform(nx, ny, nz, NRM);
-            out.vertex(POS.x(), POS.y(), POS.z(), 1f, 1f, 1f, 1f, t[i * 2], t[i * 2 + 1], overlay, light, NRM.x(), NRM.y(), NRM.z());
+            y += y0;
+            com.noirm.client.speed.Corners.put(m00 * x + m10 * y + m20 * z + m30, m01 * x + m11 * y + m21 * z + m31, m02 * x + m12 * y + m22 * z + m32,
+                    t[i * 2], t[i * 2 + 1], com.noirm.client.speed.Corners.way(n00 * nx + n10 * ny + n20 * nz, n01 * nx + n11 * ny + n21 * nz,
+                            n02 * nx + n12 * ny + n22 * nz));
         }
+        com.noirm.client.speed.Corners.close();
         stack.popPose();
     }
 

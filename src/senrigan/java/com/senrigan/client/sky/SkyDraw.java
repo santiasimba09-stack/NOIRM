@@ -1,6 +1,5 @@
 package com.senrigan.client.sky;
 
-import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.BufferUploader;
@@ -201,21 +200,62 @@ final class SkyDraw {
             }
             float much = (1 - inside) * (1 - inside) * SenriganClientConfig.WEATHER.get().floatValue(), day = SkyClient.day(level, partial);
             double time = level.getGameTime() + partial;
-            b.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
             for (int k = 3; k >= 0; k--) {
-                wall(b, m, k, much, day, time, partial);
+                int kind = k;
+                boolean flashes = k == 0 && (flash > 0 || flashed);
+                RING[k].draw(m, level.getGameTime() + k, flashes ? 1 : SLOW, () -> wall(b, kind, much, day, time));
             }
-            BufferUploader.drawWithShader(b.end());
+            flashed = flash > 0; // (one more time when it is over)
         }
         if (shower > .05f) {
-            rainbow(b, m, level, partial, shower);
+            BOWS.draw(m, level.getGameTime(), 3, () -> rainbow(b, level, partial, shower));
         }
         RenderSystem.enableCull();
         RenderSystem.depthMask(true);
         RenderSystem.disableBlend();
     }
 
-    private static void wall(BufferBuilder b, Matrix4f m, int k, float much, float day, double time, float partial) {
+    /** A part of the sky that changes slowly: worked out now and then, kept on the card in between. */
+    private static final class Kept {
+        private com.mojang.blaze3d.vertex.VertexBuffer buffer;
+        private long made = Long.MIN_VALUE;
+        private boolean empty = true;
+
+        /** @param time in ticks @param every how many ticks it may stay as it is @param shape fills the builder, or leaves it empty */
+        void draw(Matrix4f pose, long time, int every, Runnable shape) {
+            long turn = Math.floorDiv(time, every);
+            if (turn != made) {
+                made = turn;
+                BufferBuilder b = Tesselator.getInstance().getBuilder();
+                b.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
+                shape.run();
+                BufferBuilder.RenderedBuffer drawn = b.endOrDiscardIfEmpty();
+                empty = drawn == null;
+                if (!empty) {
+                    if (buffer == null) {
+                        buffer = new com.mojang.blaze3d.vertex.VertexBuffer(com.mojang.blaze3d.vertex.VertexBuffer.Usage.DYNAMIC);
+                    }
+                    buffer.bind();
+                    buffer.upload(drawn);
+                }
+            }
+            if (!empty) {
+                buffer.bind();
+                buffer.drawWithShader(new Matrix4f(RenderSystem.getModelViewMatrix()).mul(pose), RenderSystem.getProjectionMatrix(), RenderSystem.getShader());
+            }
+            com.mojang.blaze3d.vertex.VertexBuffer.unbind();
+        }
+    }
+
+    /** The walls drift so slowly that five pictures a second are as good as sixty. */
+    private static final int SLOW = 4;
+    private static final Kept[] RING = {new Kept(), new Kept(), new Kept(), new Kept()};
+    private static final Kept BOWS = new Kept();
+    private static boolean flashed;
+    /** One wall's points, worked out once each: x, y, z, and red, green, blue, alpha. */
+    private static final float[] POINTS = new float[WAYS * (ROWS + 1) * 7];
+
+    private static void wall(BufferBuilder b, int k, float much, float day, double time) {
         float r, g, bl;
         switch (WALLS[k]) {
             case STORM -> {
@@ -241,20 +281,33 @@ final class SkyDraw {
         }
         float light = day * .85f + .15f;
         for (int w = 0; w < WAYS; w++) {
+            if (THICKS[k][w] < .01f && THICKS[k][(w + 1) % WAYS] < .01f && THICKS[k][(w + WAYS - 1) % WAYS] < .01f) {
+                continue;
+            }
+            for (int row = 0; row <= ROWS; row++) {
+                point(k, w, row, much, r, g, bl, light, time);
+            }
+        }
+        for (int w = 0; w < WAYS; w++) {
             int v = (w + 1) % WAYS;
             if (THICKS[k][w] < .01f && THICKS[k][v] < .01f) {
                 continue;
             }
             for (int row = 0; row < ROWS; row++) {
-                point(b, m, k, w, row, much, r, g, bl, light, time, partial);
-                point(b, m, k, v, row, much, r, g, bl, light, time, partial);
-                point(b, m, k, v, row + 1, much, r, g, bl, light, time, partial);
-                point(b, m, k, w, row + 1, much, r, g, bl, light, time, partial);
+                put(b, w, row);
+                put(b, v, row);
+                put(b, v, row + 1);
+                put(b, w, row + 1);
             }
         }
     }
 
-    private static void point(BufferBuilder b, Matrix4f m, int k, int w, int row, float much, float r, float g, float bl, float light, double time, float partial) {
+    private static void put(BufferBuilder b, int w, int row) {
+        int o = (w * (ROWS + 1) + row) * 7;
+        b.vertex(POINTS[o], POINTS[o + 1], POINTS[o + 2]).color(POINTS[o + 3], POINTS[o + 4], POINTS[o + 5], POINTS[o + 6]).endVertex();
+    }
+
+    private static void point(int k, int w, int row, float much, float r, float g, float bl, float light, double time) {
         double a = w * Math.PI * 2 / WAYS, ca = Math.cos(a), sa = Math.sin(a);
         float t = row / (float) ROWS;
         // The top edge boils: round lumps that rise and drift.
@@ -275,7 +328,14 @@ final class SkyDraw {
             }
         }
         double c = Math.cos(up) * 90;
-        b.vertex(m, (float) (ca * c), (float) (Math.sin(up) * 90), (float) (sa * c)).color(Mth.clamp(r * lit, 0, 1), Mth.clamp(g * lit, 0, 1), Mth.clamp(bl * lit, 0, 1), alpha).endVertex();
+        int o = (w * (ROWS + 1) + row) * 7;
+        POINTS[o] = (float) (ca * c);
+        POINTS[o + 1] = (float) (Math.sin(up) * 90);
+        POINTS[o + 2] = (float) (sa * c);
+        POINTS[o + 3] = Mth.clamp(r * lit, 0, 1);
+        POINTS[o + 4] = Mth.clamp(g * lit, 0, 1);
+        POINTS[o + 5] = Mth.clamp(bl * lit, 0, 1);
+        POINTS[o + 6] = alpha;
     }
 
     /** Its foot is lost in the haze, so it stands behind the land instead of floating over it. */
@@ -286,7 +346,7 @@ final class SkyDraw {
 
     private static final int[] BOW = {0xE8443C, 0xF08A34, 0xF4D84A, 0x63C35C, 0x4A9BE0, 0x5A5FD0, 0x9A55C4};
 
-    private static void rainbow(BufferBuilder b, Matrix4f m, ClientLevel level, float partial, float much) {
+    private static void rainbow(BufferBuilder b, ClientLevel level, float partial, float much) {
         // Always opposite the sun, 42 degrees round its shadow: high in the morning's west, gone at noon.
         double sun = level.getTimeOfDay(partial) * Math.PI * 2;
         double sx = Math.sin(sun), sy = -Math.cos(sun);
@@ -296,8 +356,6 @@ final class SkyDraw {
         }
         // Two directions square to the shadow point (sx, sy, 0).
         double ux = -sy, uy = sx;
-        RenderSystem.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA);
-        b.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
         for (int bow = 0; bow < 2; bow++) {
             for (int i = 0; i < 96; i++) {
                 for (int c = -1; c < 7; c++) {
@@ -308,13 +366,11 @@ final class SkyDraw {
                         double x = sx * cr + ux * sr * Math.cos(p), y = sy * cr + uy * sr * Math.cos(p), z = sr * Math.sin(p);
                         int hue = BOW[Mth.clamp(band, 0, 6)];
                         float al = band < 0 || band > 6 ? 0 : (bow == 0 ? .42f : .15f) * show * (float) Mth.clamp((y + .06) * 6, 0, 1);
-                        b.vertex(m, (float) x * 88, (float) y * 88, (float) z * 88).color((hue >> 16 & 255) / 255f, (hue >> 8 & 255) / 255f, (hue & 255) / 255f, al).endVertex();
+                        b.vertex((float) x * 88, (float) y * 88, (float) z * 88).color((hue >> 16 & 255) / 255f, (hue >> 8 & 255) / 255f, (hue & 255) / 255f, al).endVertex();
                     }
                 }
             }
         }
-        BufferUploader.drawWithShader(b.end());
-        RenderSystem.defaultBlendFunc();
     }
 
     static void drift(PoseStack pose, Camera camera, Vec3 cam, ClientLevel level, float partial) {

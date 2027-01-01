@@ -2,6 +2,7 @@ package com.noirm.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.noirm.client.speed.Corners;
 import com.noirm.gear.ClothSim;
 import com.noirm.gear.Drapes;
 import com.noirm.gear.Drapes.Kind;
@@ -78,6 +79,8 @@ public class DrapeLayer<T extends LivingEntity, M extends HumanoidModel<T>> exte
     private final float[][] ringNormals = new float[SKIRT_ROWS + 1][(RING + 1) * 3];
     /** The smooth normals along the upper and lower edge of the cell being drawn; null: it is flat. */
     private float[] upper, lower;
+    private static final Vector3f AT = new Vector3f();
+    private static final Vector3f WAY = new Vector3f();
     private final Vector3f n = new Vector3f();
     private final Vector3f a = new Vector3f();
     private final Vector3f b = new Vector3f();
@@ -155,6 +158,7 @@ public class DrapeLayer<T extends LivingEntity, M extends HumanoidModel<T>> exte
                 case HAT -> { if ((cut & 1) == 0) hat(part, ps, buffers, light, overlay, sim, partial, r, g, bl); }
                 case PROP -> prop(part, ps, buffers, light, overlay, r, g, bl);
             }
+            Corners.close();
             ps.popPose();
         }
     }
@@ -246,6 +250,7 @@ public class DrapeLayer<T extends LivingEntity, M extends HumanoidModel<T>> exte
         smooth(grid, gridNormals, COLS, false);
         RenderType type = RenderType.entityCutoutNoCull(picture);
         VertexConsumer vc = buffers.getBuffer(type);
+        Corners.open(vc, r, g, bl, 1f, overlay, light);
         int rows = ClothSim.ROWS + 2;
         int down = far ? 3 : 1; // (from the yoke's edge)
         for (int row = 0; row < rows - 1; row += row == 0 ? 1 : down) {
@@ -256,7 +261,7 @@ public class DrapeLayer<T extends LivingEntity, M extends HumanoidModel<T>> exte
                 float u0 = (1f - c / (float) COLS) * 0.5f, u1 = (1f - (c + across) / (float) COLS) * 0.5f;
                 upper = gridNormals[row];
                 lower = gridNormals[end];
-                cell(ps, vc, grid[row], grid[end], c, false, u0, u1, 1f - u0, 1f - u1, v0, v1, light, overlay, r, g, bl);
+                cell(ps, grid[row], grid[end], c, false, u0, u1, 1f - u0, 1f - u1, v0, v1);
             }
         }
         upper = lower = null;
@@ -300,11 +305,10 @@ public class DrapeLayer<T extends LivingEntity, M extends HumanoidModel<T>> exte
         }
     }
 
-    private void corner(VertexConsumer vc, Matrix4f pose, Matrix3f normal, float[] row, float[] normals, int i, float turn, float in, float u, float v,
-                        int light, int overlay, float r, float g, float bl) {
+    private void corner(Matrix4f pose, Matrix3f normal, float[] row, float[] normals, int i, float turn, float in, float u, float v) {
         float nx = normals == null ? n.x : normals[i] * turn, ny = normals == null ? n.y : normals[i + 1] * turn, nz = normals == null ? n.z : normals[i + 2] * turn;
         float side = in == 0f ? 1f : -1f; // the lining looks the other way
-        vertex(vc, pose, normal, row[i] - nx * in, row[i + 1] - ny * in, row[i + 2] - nz * in, u, v, nx * side, ny * side, nz * side, light, overlay, r, g, bl);
+        vertex(pose, normal, row[i] - nx * in, row[i + 1] - ny * in, row[i + 2] - nz * in, u, v, nx * side, ny * side, nz * side);
     }
 
     /**
@@ -312,8 +316,8 @@ public class DrapeLayer<T extends LivingEntity, M extends HumanoidModel<T>> exte
      * at u0..u1, the lining at lu0..lu1 (facing the other way). {@code flip}: the points go round
      * the other way, so the outside's normal is flipped to point out.
      */
-    private void cell(PoseStack ps, VertexConsumer vc, float[] top, float[] bottom, int c, boolean flip, float u0, float u1,
-                      float lu0, float lu1, float v0, float v1, int light, int overlay, float r, float g, float bl) {
+    private void cell(PoseStack ps, float[] top, float[] bottom, int c, boolean flip, float u0, float u1,
+                      float lu0, float lu1, float v0, float v1) {
         int i = (flip ? c + across : c) * 3, j = (flip ? c : c + across) * 3;
         if (flip) {
             float t = u0;
@@ -323,6 +327,27 @@ public class DrapeLayer<T extends LivingEntity, M extends HumanoidModel<T>> exte
             lu0 = lu1;
             lu1 = t;
         }
+        if (upper == null || lower == null) {
+            flat(top, bottom, i, j);
+        }
+        Matrix4f pose = ps.last().pose();
+        Matrix3f normal = ps.last().normal();
+        float turn = flip ? -1f : 1f;
+        corner(pose, normal, top, upper, i, turn, 0f, u0, v0);
+        corner(pose, normal, bottom, lower, i, turn, 0f, u0, v1);
+        corner(pose, normal, bottom, lower, j, turn, 0f, u1, v1);
+        corner(pose, normal, top, upper, j, turn, 0f, u1, v0);
+        if (far) {
+            return; // (the sheet is drawn from both sides anyway)
+        }
+        corner(pose, normal, top, upper, j, turn, SKIN, lu1, v0);
+        corner(pose, normal, bottom, lower, j, turn, SKIN, lu1, v1);
+        corner(pose, normal, bottom, lower, i, turn, SKIN, lu0, v1);
+        corner(pose, normal, top, upper, i, turn, SKIN, lu0, v0);
+    }
+
+    /** The direction of a cell nobody has smoothed. */
+    private void flat(float[] top, float[] bottom, int i, int j) {
         a.set(top[j] - top[i], top[j + 1] - top[i + 1], top[j + 2] - top[i + 2]);
         b.set(bottom[i] - top[i], bottom[i + 1] - top[i + 1], bottom[i + 2] - top[i + 2]);
         a.cross(b, n);
@@ -334,26 +359,13 @@ public class DrapeLayer<T extends LivingEntity, M extends HumanoidModel<T>> exte
             }
         }
         n.normalize();
-        Matrix4f pose = ps.last().pose();
-        Matrix3f normal = ps.last().normal();
-        float turn = flip ? -1f : 1f;
-        corner(vc, pose, normal, top, upper, i, turn, 0f, u0, v0, light, overlay, r, g, bl);
-        corner(vc, pose, normal, bottom, lower, i, turn, 0f, u0, v1, light, overlay, r, g, bl);
-        corner(vc, pose, normal, bottom, lower, j, turn, 0f, u1, v1, light, overlay, r, g, bl);
-        corner(vc, pose, normal, top, upper, j, turn, 0f, u1, v0, light, overlay, r, g, bl);
-        if (far) {
-            return; // (the sheet is drawn from both sides anyway)
-        }
-        corner(vc, pose, normal, top, upper, j, turn, SKIN, lu1, v0, light, overlay, r, g, bl);
-        corner(vc, pose, normal, bottom, lower, j, turn, SKIN, lu1, v1, light, overlay, r, g, bl);
-        corner(vc, pose, normal, bottom, lower, i, turn, SKIN, lu0, v1, light, overlay, r, g, bl);
-        corner(vc, pose, normal, top, upper, i, turn, SKIN, lu0, v0, light, overlay, r, g, bl);
     }
 
-    private static void vertex(VertexConsumer vc, Matrix4f pose, Matrix3f normal, float x, float y, float z, float u, float v,
-                               float nx, float ny, float nz, int light, int overlay, float r, float g, float b) {
-        vc.vertex(pose, x / 16f, y / 16f, z / 16f).color(r, g, b, 1f).uv(u, v).overlayCoords(overlay).uv2(light)
-                .normal(normal, nx, ny, nz).endVertex();
+    /** A corner of what {@link Corners#open} began. */
+    private static void vertex(Matrix4f pose, Matrix3f normal, float x, float y, float z, float u, float v, float nx, float ny, float nz) {
+        pose.transformPosition(x / 16f, y / 16f, z / 16f, AT);
+        normal.transform(nx, ny, nz, WAY);
+        Corners.put(AT.x, AT.y, AT.z, u, v, Corners.way(WAY.x, WAY.y, WAY.z));
     }
 
     // ------------------------------------------------------------ skirts, coat tails, thigh plates
@@ -402,6 +414,7 @@ public class DrapeLayer<T extends LivingEntity, M extends HumanoidModel<T>> exte
         }
         smooth(ring, ringNormals, RING, true);
         VertexConsumer vc = buffers.getBuffer(RenderType.entityCutoutNoCull(picture));
+        Corners.open(vc, r, g, bl, 1f, overlay, light);
         int panels = part.panels();
         for (int k = 0; k < RING; k += across) {
             float mid = (k + across * 0.5f) / RING * Mth.TWO_PI;
@@ -419,8 +432,8 @@ public class DrapeLayer<T extends LivingEntity, M extends HumanoidModel<T>> exte
             for (int row = 0; row < SKIRT_ROWS; row += down) {
                 upper = ringNormals[row];
                 lower = ringNormals[row + down];
-                cell(ps, vc, ring[row], ring[row + down], k, true, u0, u1, 0.5f + u0, 0.5f + u1, row / (float) SKIRT_ROWS,
-                        (row + (float) down) / SKIRT_ROWS, light, overlay, r, g, bl);
+                cell(ps, ring[row], ring[row + down], k, true, u0, u1, 0.5f + u0, 0.5f + u1, row / (float) SKIRT_ROWS,
+                        (row + (float) down) / SKIRT_ROWS);
             }
         }
         upper = lower = null;
@@ -432,31 +445,6 @@ public class DrapeLayer<T extends LivingEntity, M extends HumanoidModel<T>> exte
             return d * Mth.sin(hip);
         }
         return 6f * Mth.sin(hip) + (d - 6f) * Mth.sin(hip + knee);
-    }
-
-    /** A ring cell: the same as {@link #sheet} with the normal pointing out of the ring. */
-    private void sheetFlipped(PoseStack ps, VertexConsumer vc, float[] top, float[] bottom, int c, float u0, float u1, float v0, float v1,
-                              int light, int overlay, float r, float g, float bl) {
-        // swap the column order so the cross product points outward for a ring that goes round counter-clockwise
-        int i = (c + 1) * 3, j = c * 3;
-        a.set(top[j] - top[i], top[j + 1] - top[i + 1], top[j + 2] - top[i + 2]);
-        b.set(bottom[i] - top[i], bottom[i + 1] - top[i + 1], bottom[i + 2] - top[i + 2]);
-        a.cross(b, n);
-        if (n.lengthSquared() < 1e-8f) {
-            n.set(0, 0, 1);
-        }
-        n.normalize();
-        float ox = n.x * SKIN, oy = n.y * SKIN, oz = n.z * SKIN;
-        Matrix4f pose = ps.last().pose();
-        Matrix3f normal = ps.last().normal();
-        vertex(vc, pose, normal, top[i] + ox, top[i + 1] + oy, top[i + 2] + oz, u1, v0, n.x, n.y, n.z, light, overlay, r, g, bl);
-        vertex(vc, pose, normal, bottom[i] + ox, bottom[i + 1] + oy, bottom[i + 2] + oz, u1, v1, n.x, n.y, n.z, light, overlay, r, g, bl);
-        vertex(vc, pose, normal, bottom[j] + ox, bottom[j + 1] + oy, bottom[j + 2] + oz, u0, v1, n.x, n.y, n.z, light, overlay, r, g, bl);
-        vertex(vc, pose, normal, top[j] + ox, top[j + 1] + oy, top[j + 2] + oz, u0, v0, n.x, n.y, n.z, light, overlay, r, g, bl);
-        vertex(vc, pose, normal, top[j] - ox, top[j + 1] - oy, top[j + 2] - oz, 0.5f + u0, v0, -n.x, -n.y, -n.z, light, overlay, r, g, bl);
-        vertex(vc, pose, normal, bottom[j] - ox, bottom[j + 1] - oy, bottom[j + 2] - oz, 0.5f + u0, v1, -n.x, -n.y, -n.z, light, overlay, r, g, bl);
-        vertex(vc, pose, normal, bottom[i] - ox, bottom[i + 1] - oy, bottom[i + 2] - oz, 0.5f + u1, v1, -n.x, -n.y, -n.z, light, overlay, r, g, bl);
-        vertex(vc, pose, normal, top[i] - ox, top[i + 1] - oy, top[i + 2] - oz, 0.5f + u1, v0, -n.x, -n.y, -n.z, light, overlay, r, g, bl);
     }
 
     // ------------------------------------------------------------ collars
@@ -477,9 +465,10 @@ public class DrapeLayer<T extends LivingEntity, M extends HumanoidModel<T>> exte
             put(high, k, sx * 5.0f, -h, sz * 5.0f);
         }
         VertexConsumer vc = buffers.getBuffer(RenderType.entityCutoutNoCull(picture));
+        Corners.open(vc, r, g, bl, 1f, overlay, light);
         for (int k = 0; k < n; k++) {
             float u0 = k / (float) n * 0.5f, u1 = (k + 1) / (float) n * 0.5f;
-            cell(ps, vc, high, low, k, true, u0, u1, 0.5f + u0, 0.5f + u1, 0f, 1f, light, overlay, r, g, bl);
+            cell(ps, high, low, k, true, u0, u1, 0.5f + u0, 0.5f + u1, 0f, 1f);
         }
     }
 
@@ -523,6 +512,7 @@ public class DrapeLayer<T extends LivingEntity, M extends HumanoidModel<T>> exte
             return;
         }
         VertexConsumer vc = buffers.getBuffer(RenderType.entityCutoutNoCull(picture));
+        Corners.open(vc, r, g, bl, 1f, overlay, light);
         float lift = sim.lift(partial);
         if ((cut & 2) == 0) {
             sleeve(part, ps, vc, model.rightArm, bendy.rightForearm, light, overlay, lift, r, g, bl);
@@ -570,7 +560,7 @@ public class DrapeLayer<T extends LivingEntity, M extends HumanoidModel<T>> exte
         for (int s = 0; s < 2; s++) {
             for (int k = 0; k < loop; k++) {
                 float u0 = k / (float) loop * 0.5f, u1 = (k + 1) / (float) loop * 0.5f;
-                cell(ps, vc, rows[s], rows[s + 1], k, true, u0, u1, 0.5f + u0, 0.5f + u1, s / 2f, (s + 1) / 2f, light, overlay, r, g, bl);
+                cell(ps, rows[s], rows[s + 1], k, true, u0, u1, 0.5f + u0, 0.5f + u1, s / 2f, (s + 1) / 2f);
             }
         }
         ps.popPose();
@@ -616,6 +606,7 @@ public class DrapeLayer<T extends LivingEntity, M extends HumanoidModel<T>> exte
                      float r, float g, float bl) {
         getParentModel().head.translateAndRotate(ps);
         VertexConsumer vc = buffers.getBuffer(RenderType.entityCutoutNoCull(picture));
+        Corners.open(vc, r, g, bl, 1f, overlay, light);
         float radius = part.width();
         float brimY = -6.6f, apexY = brimY - part.height();
         int n = 16;
@@ -628,7 +619,7 @@ public class DrapeLayer<T extends LivingEntity, M extends HumanoidModel<T>> exte
         // the cone: straw on the left half (u round the brim, v from the tip), the same on the underside
         for (int k = 0; k < n; k++) {
             float u0 = k / (float) n * 0.4f, u1 = (k + 1) / (float) n * 0.4f;
-            cell(ps, vc, apex, rim, k, true, u0, u1, 0.5f + u0, 0.5f + u1, 0f, 1f, light, overlay, r, g, bl);
+            cell(ps, apex, rim, k, true, u0, u1, 0.5f + u0, 0.5f + u1, 0f, 1f);
         }
         // strips hanging from the brim (not in front of the face); they swing back as you run
         int strips = Math.max(0, part.panels());
@@ -661,7 +652,7 @@ public class DrapeLayer<T extends LivingEntity, M extends HumanoidModel<T>> exte
             put(t0, 1, bx + tx, brimY + 0.2f, bz + tz);
             put(t1, 0, bx - tx + dx, brimY + 0.2f + dy, bz - tz + dz);
             put(t1, 1, bx + tx + dx, brimY + 0.2f + dy, bz + tz + dz);
-            cell(ps, vc, t0, t1, 0, false, 0.92f, 1f, 0.92f, 1f, 0f, 1f, light, overlay, r, g, bl);
+            cell(ps, t0, t1, 0, false, 0.92f, 1f, 0.92f, 1f, 0f, 1f);
         }
     }
 

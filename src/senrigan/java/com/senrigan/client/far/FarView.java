@@ -117,6 +117,7 @@ public final class FarView {
                 gpu = new FarGpu(SenriganClientConfig.FAR_MEMORY.get());
                 look = new FarLook();
                 java.util.Arrays.fill(NEAR, 0);
+                nearX = NOWHERE;
                 store = found;
                 tree = new FarTree(store, gpu, Mth.clamp(Runtime.getRuntime().availableProcessors() / 3, 1, 4));
             }
@@ -238,31 +239,61 @@ public final class FarView {
     private static final double[] FINER = {2, 1.35, 1, .7};
     private static float eyes;
     private static final float[] NEAR = new float[FarDraw.SQUARE * FarDraw.SQUARE];
-    private static int nearX, nearZ;
+    private static final int NOWHERE = 99_999_999;
+    private static int nearX = NOWHERE, nearZ, nearR;
 
-    /** A chunk has taken over when it is there and drawn; it melts in over half a second. */
+    /**
+     * A chunk has taken over when it is there and drawn; it melts in over half a second. Only the squares round the near world are looked at,
+     * and those that have long taken over one tick in eight.
+     */
     private static void near(Minecraft mc) {
         ByteBuffer out = draw.squares();
         Vec3 eye = mc.gameRenderer.getMainCamera().getPosition();
         int cx = Mth.floor(eye.x) >> 4, cz = Mth.floor(eye.z) >> 4, r = Math.min(62, mc.options.getEffectiveRenderDistance());
+        if (Math.abs(cx - nearX) > 1 || Math.abs(cz - nearZ) > 1 || r != nearR) { // a great step, or another view distance
+            for (int k = 0; k < NEAR.length; k++) {
+                int dx = wrap(k % FarDraw.SQUARE - cx), dz = wrap(k / FarDraw.SQUARE - cz);
+                if (dx * dx + dz * dz > (r + 1) * (r + 1)) {
+                    NEAR[k] = 0;
+                }
+                out.put(k, (byte) (int) (NEAR[k] * 255));
+            }
+        }
+        nearX = cx;
+        nearZ = cz;
+        nearR = r;
+        int turn = (int) (world.getGameTime() & 7), reach = Math.min(63, r + 3);
         BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos();
-        for (int k = 0; k < NEAR.length; k++) {
-            int i = k % FarDraw.SQUARE, j = k / FarDraw.SQUARE, x = cx + wrap(i - cx), z = cz + wrap(j - cz), dx = x - cx, dz = z - cz;
-            boolean there = false;
-            if (Math.abs(dx) <= r && Math.abs(dz) <= r && dx * dx + dz * dz <= r * r) {
-                var chunk = world.getChunkSource().getChunkNow(x, z);
-                if (chunk != null) {
-                    there = true;
-                    for (int p = 0; p < 5 && there; p++) { // the corners and the middle: a slope lies in several sections
-                        int px = p == 4 ? 8 : (p & 1) * 15, pz = p == 4 ? 8 : (p >> 1) * 15;
-                        at.set((x << 4) + px, Math.max(world.getMinBuildHeight(), chunk.getHeight(Heightmap.Types.WORLD_SURFACE, px, pz)), (z << 4) + pz);
-                        there = mc.levelRenderer.isChunkCompiled(at);
-                    }
+        for (int dz = -reach; dz <= reach; dz++) {
+            for (int dx = -reach; dx <= reach; dx++) {
+                int x = cx + dx, z = cz + dz, k = (z & FarDraw.SQUARE - 1) * FarDraw.SQUARE + (x & FarDraw.SQUARE - 1), far = dx * dx + dz * dz;
+                float was = NEAR[k];
+                if (far > r * r && was == 0 || was == 1 && far <= r * r && (x + z * 3 & 7) != turn) {
+                    continue;
+                }
+                boolean there = far <= r * r && drawn(mc, x, z, at);
+                float now = there ? Math.min(1, was + .1f) : far > (r + 1) * (r + 1) ? 0 : Math.max(0, was - .25f);
+                if (now != was) {
+                    NEAR[k] = now;
+                    out.put(k, (byte) (int) (now * 255));
                 }
             }
-            NEAR[k] = there ? Math.min(1, NEAR[k] + .1f) : dx * dx + dz * dz > (r + 1) * (r + 1) ? 0 : Math.max(0, NEAR[k] - .25f);
-            out.put(k, (byte) (int) (NEAR[k] * 255));
         }
+    }
+
+    private static boolean drawn(Minecraft mc, int x, int z, BlockPos.MutableBlockPos at) {
+        var chunk = world.getChunkSource().getChunkNow(x, z);
+        if (chunk == null) {
+            return false;
+        }
+        for (int p = 0; p < 5; p++) { // the corners and the middle: a slope lies in several sections
+            int px = p == 4 ? 8 : (p & 1) * 15, pz = p == 4 ? 8 : (p >> 1) * 15;
+            at.set((x << 4) + px, Math.max(world.getMinBuildHeight(), chunk.getHeight(Heightmap.Types.WORLD_SURFACE, px, pz)), (z << 4) + pz);
+            if (!mc.levelRenderer.isChunkCompiled(at)) {
+                return false;
+            }
+        }
+        return true;
     }
 
     private static int wrap(int d) {

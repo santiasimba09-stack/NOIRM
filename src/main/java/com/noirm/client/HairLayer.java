@@ -250,19 +250,26 @@ public class HairLayer<T extends LivingEntity, M extends HumanoidModel<T>> exten
         float[] uv = mesh.uv();
         float[] normals = mesh.normals();
         int count = mesh.count();
+        com.noirm.client.speed.Corners.open(consumer, 1f, 1f, 1f, 1f, overlay, light);
+        boolean eye = com.noirm.client.speed.Drawing.fromEye();
         for (int f = 0; f < count; f++) {
+            if (eye && com.noirm.client.speed.Corners.away(m, faces[f * 4] * 3, faces[f * 4 + 1] * 3, faces[f * 4 + 2] * 3, faces[f * 4 + 3] * 3)) {
+                continue; // (the graphics card would drop it anyway, after all the work)
+            }
             float nx = normals[f * 3];
             float ny = normals[f * 3 + 1];
             float nz = normals[f * 3 + 2];
             float ox = n00 * nx + n10 * ny + n20 * nz;
             float oy = n01 * nx + n11 * ny + n21 * nz;
             float oz = n02 * nx + n12 * ny + n22 * nz;
+            int way = com.noirm.client.speed.Corners.way(ox, oy, oz);
             for (int v = 0; v < 4; v++) {
                 int o = faces[f * 4 + v] * 3;
                 int t = f * 8 + v * 2;
-                consumer.vertex(m[o], m[o + 1], m[o + 2], 1f, 1f, 1f, 1f, uv[t], uv[t + 1], overlay, light, ox, oy, oz);
+                com.noirm.client.speed.Corners.put(m[o], m[o + 1], m[o + 2], uv[t], uv[t + 1], way);
             }
         }
+        com.noirm.client.speed.Corners.close();
     }
 
     // ------------------------------------------------------------ who wears what
