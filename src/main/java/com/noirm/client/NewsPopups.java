@@ -32,8 +32,7 @@ public final class NewsPopups {
         long millis() {
             return switch (tier) {
                 case LOCAL -> 4500L;
-                case REGIONAL -> Long.MAX_VALUE; // the bird says when it is over
-                case WORLD -> 7500L;
+                case REGIONAL, WORLD -> 7500L;
             };
         }
     }
@@ -41,7 +40,6 @@ public final class NewsPopups {
     private static final Deque<Popup> QUEUE = new ArrayDeque<>();
     private static Popup current;
     private static long startedAt;
-    private static MessageBird bird;
 
     private NewsPopups() {}
 
@@ -51,7 +49,7 @@ public final class NewsPopups {
     }
 
     public static void show(NewsTier tier, Component title, Component text) {
-        if (QUEUE.size() < 6) {
+        if (tier != NewsTier.REGIONAL && QUEUE.size() < 6) {
             QUEUE.add(new Popup(tier, title, text));
         }
     }
@@ -60,9 +58,7 @@ public final class NewsPopups {
         current = popup;
         startedAt = System.currentTimeMillis();
         Minecraft mc = Minecraft.getInstance();
-        if (popup.tier == NewsTier.REGIONAL) {
-            bird = new MessageBird(popup.title, popup.text);
-        } else if (popup.tier == NewsTier.WORLD) {
+        if (popup.tier == NewsTier.WORLD) {
             mc.getSoundManager().play(SimpleSoundInstance.forUI(NoirmSounds.NEWS_DRUM.get(), 1f, 1f));
         }
     }
@@ -85,12 +81,7 @@ public final class NewsPopups {
         Font font = Minecraft.getInstance().font;
         switch (current.tier) {
             case LOCAL -> banner(g, font, width, t, fade);
-            case REGIONAL -> {
-                if (!bird.draw(g, font, width)) {
-                    current = null;
-                    bird = null;
-                }
-            }
+            case REGIONAL -> {} // comes by hawk (living/news/LetterHawk)
             case WORLD -> brush(g, font, width, height, t, fade);
         }
     }

@@ -11000,8 +11000,6 @@
   "command.noirm.friend.head": "Tu amistad de la infancia: %s (%s), %s. Nivel %s (tú: %s). Victorias %s, derrotas %s.",
   "subtitles.noirm.news.bird_cry": "Chilla un ave mensajera",
   "subtitles.noirm.news.bird_wings": "Baten unas alas",
-  "gui.noirm.letter.open": "%s: abrir la carta",
-  "key.noirm.open_letter": "Abrir la carta de un ave mensajera",
   "speed.noirm.far": "Vista lejana...",
   "item.noirm.tank": "Camiseta sin mangas",
   "item.noirm.tee": "Camiseta",
@@ -12561,5 +12559,13 @@
   "jutsu.noirm.jinton.bewildering_cover": "Cobertura Desconcertante sin Polvo",
   "jutsu.noirm.jinton.bewildering_cover.about": "La luz y el chakra pasan a tu alrededor. Ningún ojo te encuentra, ni siquiera un Byakugan. Quédate quieto hasta dominarlo.",
   "message.noirm.cover.slips": "Demasiado rápido: la cobertura falla y se te ve.",
-  "message.noirm.cover.broken": "Tu cobertura se ha roto."
+  "message.noirm.cover.broken": "Tu cobertura se ha roto.",
+  "entity.noirm.letter_hawk": "Halcón mensajero",
+  "item.noirm.letter": "Carta",
+  "item.noirm.letter.desc": "Úsala para leerla. Agáchate y úsala para quemarla.",
+  "gui.noirm.letter.day": "Día %s",
+  "gui.noirm.letter.burn": "Agáchate y usa la carta para quemarla",
+  "message.noirm.letter.hawk": "Un halcón tiene una carta para ti. Clic derecho para tomarla.",
+  "message.noirm.letter.taken": "Una carta. Clic derecho para leerla.",
+  "message.noirm.letter.not_yours": "Esta carta no es para ti."
 }

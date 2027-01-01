@@ -58,6 +58,7 @@ public final class Cover {
         }
         HIDDEN.put(body, new Hidden(Mastery.level(body, ctx.id())));
         Arts.show(InkKind.RINGS, InkLook.HAZE, body.position().add(0, 0.1, 0)).along(new Vec3(0, 1, 0)).size(1.1).wide(0.5).life(12).send(ctx.level());
+        Arts.show(InkKind.LINES_ROUND, InkLook.WHITE, body.position()).size(body.getBbHeight() * 0.8).wide(body.getBbWidth()).life(14).send(ctx.level());
         Arts.sound(ctx.level(), body.position(), com.noirm.sound.NoirmSounds.WIND_GUST.get(), 0.5f, 1.9f);
         drop(body);
     }
@@ -77,6 +78,7 @@ public final class Cover {
         if (HIDDEN.remove(body) == null || !(body.level() instanceof ServerLevel level)) {
             return;
         }
+        body.setInvisible(body.hasEffect(net.minecraft.world.effect.MobEffects.INVISIBILITY));
         Ink.of(InkKind.VEIL, InkLook.HAZE).on(body).power(2).life(1).key(body, 25).send(level);
         Arts.show(InkKind.RINGS, InkLook.HAZE, body.position().add(0, 0.1, 0)).along(new Vec3(0, 1, 0)).size(1.2).wide(0.3).life(10).send(level);
         if (!softly && body instanceof Player player) {
@@ -113,9 +115,12 @@ public final class Cover {
             h.warned = true;
             player.displayClientMessage(Component.translatable("message.noirm.cover.slips"), true);
         }
+        if (body.isInvisible() == h.slips > 0) {
+            body.setInvisible(h.slips <= 0); // no shadow, no name over the head
+        }
         if (h.age % 2 == 0) {
             float shiver = h.slips > 0 ? 1 : (float) Math.min(0.9, fast * 2.2 * (1.2 - 0.2 * h.level));
-            Ink.of(InkKind.VEIL, InkLook.HAZE).on(body).power(shiver).life(5).key(body, 25).send(level);
+            Ink.of(InkKind.VEIL, InkLook.HAZE).on(body).power(shiver).life(16).key(body, 25).send(level);
         }
         if (h.age % 8 == 0) {
             drop(body);

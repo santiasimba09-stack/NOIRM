@@ -63,6 +63,14 @@ public final class NoirmEntities {
                     .updateInterval(1)
                     .build(Noirm.id("eye_crow").toString()));
 
+    public static final RegistryObject<EntityType<com.noirm.living.news.LetterHawk>> LETTER_HAWK = ENTITY_TYPES.register("letter_hawk",
+            () -> EntityType.Builder.<com.noirm.living.news.LetterHawk>of(com.noirm.living.news.LetterHawk::new, MobCategory.MISC)
+                    .sized(0.9f, 1.0f)
+                    .clientTrackingRange(8)
+                    .updateInterval(1)
+                    .noSave()
+                    .build(Noirm.id("letter_hawk").toString()));
+
     public static final RegistryObject<EntityType<ShadowClone>> SHADOW_CLONE = ENTITY_TYPES.register("shadow_clone",
             () -> EntityType.Builder.<ShadowClone>of(ShadowClone::new, MobCategory.MISC)
                     .sized(0.6f, 1.8f)
@@ -163,6 +171,7 @@ public final class NoirmEntities {
     public static void attributes(EntityAttributeCreationEvent event) {
         event.put(SPARRING_NINJA.get(), SparringNinja.createAttributes().build());
         event.put(EYE_CROW.get(), com.noirm.entity.EyeCrow.createAttributes().build());
+        event.put(LETTER_HAWK.get(), com.noirm.living.news.LetterHawk.createAttributes().build());
         event.put(SHADOW_CLONE.get(), SparringNinja.createAttributes().build());
         event.put(WOOD_CLONE.get(), SparringNinja.createAttributes().build());
         event.put(MASTER.get(), SparringNinja.createAttributes().build());

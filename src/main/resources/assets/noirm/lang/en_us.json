@@ -11000,8 +11000,6 @@
   "command.noirm.friend.head": "Your childhood friend: %s (%s), %s. Level %s (you: %s). Wins %s, losses %s.",
   "subtitles.noirm.news.bird_cry": "A message bird cries",
   "subtitles.noirm.news.bird_wings": "Wings beat",
-  "gui.noirm.letter.open": "%s: open the letter",
-  "key.noirm.open_letter": "Open a message bird's letter",
   "speed.noirm.far": "Far view...",
   "item.noirm.tank": "Tank Top",
   "item.noirm.tee": "T-Shirt",
@@ -12561,5 +12559,13 @@
   "jutsu.noirm.jinton.bewildering_cover": "Dustless Bewildering Cover",
   "jutsu.noirm.jinton.bewildering_cover.about": "Light and chakra both go round you. No eye finds you, not even a Byakugan. Hold still until you have mastered it.",
   "message.noirm.cover.slips": "Too fast: the cover slips and you can be seen.",
-  "message.noirm.cover.broken": "Your cover is broken."
+  "message.noirm.cover.broken": "Your cover is broken.",
+  "entity.noirm.letter_hawk": "Messenger hawk",
+  "item.noirm.letter": "Letter",
+  "item.noirm.letter.desc": "Use it to read it. Sneak and use it to burn it.",
+  "gui.noirm.letter.day": "Day %s",
+  "gui.noirm.letter.burn": "Sneak and use the letter to burn it",
+  "message.noirm.letter.hawk": "A hawk has a letter for you. Right click to take it.",
+  "message.noirm.letter.taken": "A letter. Right click to read it.",
+  "message.noirm.letter.not_yours": "This letter is not for you."
 }
